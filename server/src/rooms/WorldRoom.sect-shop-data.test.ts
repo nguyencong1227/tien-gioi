@@ -10,7 +10,7 @@
 //   req 5 — Thiếu cống hiến (`no_contrib`) và túi đầy: không mất gì.
 //   req 6 — Một người mua mọi món: tổng cống hiến tiêu = tổng `cost`.
 //   (req 7, bảng đột biến -> đỏ: ghi ở PR.)
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -41,6 +41,10 @@ let server: Server;
 const rooms: Room[] = [];
 const DAY = 86_400_000;
 const now = Date.now();
+// Hạn chờ một tin từ máy chủ. 4 giây từng đỏ trên CI chậm (run 51288205126: req3 hết chờ toast, log không có lỗi phía máy chủ)
+const WAIT_MS = 10_000;
+// Mỗi ca duyệt cả bảng món (mỗi món một tông + một người chơi mới) nên cần hạn dài hơn mặc định 15 giây
+vi.setConfig({ testTimeout: 60_000 });
 
 beforeAll(async () => {
   process.env.DATA_DIR = dataDir;
@@ -67,7 +71,7 @@ afterAll(async () => {
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 async function waitFor<T>(
   fn: () => T | undefined | false,
-  ms = 5000,
+  ms = WAIT_MS,
   what = "điều kiện",
 ): Promise<T> {
   const end = Date.now() + ms;
@@ -109,7 +113,7 @@ async function join(name: string): Promise<Hero> {
   rooms.push(room);
   const h: Hero = { name, room, snaps: [], halls: [], toasts: [] };
   listen(room, h);
-  await waitFor(() => (room.state as any)?.players?.get(room.sessionId), 4000, "vào phòng");
+  await waitFor(() => (room.state as any)?.players?.get(room.sessionId), WAIT_MS, "vào phòng");
   const w = worldOf(room);
   w.state.monsters.clear(); // không để quái hoang làm phiền
   w.mctrl.clear();
@@ -149,7 +153,11 @@ async function mkSectAt(
     }),
   );
   const H = await join(name);
-  await waitFor(() => lastHall(H)?.me?.contrib === contrib, 4000, "ảnh chụp sectHall có contrib");
+  await waitFor(
+    () => lastHall(H)?.me?.contrib === contrib,
+    WAIT_MS,
+    "ảnh chụp sectHall có contrib",
+  );
   return { H, sectId, soulKey };
 }
 
@@ -169,8 +177,8 @@ function bagCount(h: Hero, itemId: string): number {
 async function buy(h: Hero, soulKey: string, itemId: string, qty = 1): Promise<string> {
   const before = h.toasts.length;
   h.room.send(SECT_MSG.shopBuy, { itemId, qty });
-  await waitFor(() => h.toasts.length > before, 4000, `${itemId}: toast trả lời`);
-  await waitFor(() => !worldOf(h.room).hub.sects.busy.has(soulKey), 4000, `${itemId}: nhả busy`);
+  await waitFor(() => h.toasts.length > before, WAIT_MS, `${itemId}: toast trả lời`);
+  await waitFor(() => !worldOf(h.room).hub.sects.busy.has(soulKey), WAIT_MS, `${itemId}: nhả busy`);
   return h.toasts[before]!;
 }
 
@@ -178,155 +186,161 @@ async function buy(h: Hero, soulKey: string, itemId: string, qty = 1): Promise<s
 const memberOf = (sectId: string, soulKey: string) =>
   sectDataOf(sectId).members.find((x: any) => x.soulKey === soulKey);
 
-describe(`Cửa hàng tông môn — bảng THẬT SECT_SHOP (${SECT_SHOP.length} món, #969)`, () => {
-  it(`req1: MỌI món (${SECT_SHOP.length}) mua được ở ĐÚNG cấp mở với ĐÚNG mức cống hiến: túi +1, contrib giảm đúng cost, buys = 1, left = limitDay-1`, async () => {
-    for (const e of SECT_SHOP) {
-      const { H, sectId, soulKey } = await mkSectAt(e.minLevel, e.cost);
-      const before = lastHall(H)?.me?.contrib;
-      expect(before, `${e.itemId}: contrib ban đầu`).toBe(e.cost);
+describe(
+  `Cửa hàng tông môn — bảng THẬT SECT_SHOP (${SECT_SHOP.length} món, #969)`,
+  { timeout: 60_000 },
+  () => {
+    it(`req1: MỌI món (${SECT_SHOP.length}) mua được ở ĐÚNG cấp mở với ĐÚNG mức cống hiến: túi +1, contrib giảm đúng cost, buys = 1, left = limitDay-1`, async () => {
+      for (const e of SECT_SHOP) {
+        const { H, sectId, soulKey } = await mkSectAt(e.minLevel, e.cost);
+        const before = lastHall(H)?.me?.contrib;
+        expect(before, `${e.itemId}: contrib ban đầu`).toBe(e.cost);
 
-      H.room.send(SECT_MSG.shopBuy, { itemId: e.itemId, qty: 1 });
+        H.room.send(SECT_MSG.shopBuy, { itemId: e.itemId, qty: 1 });
 
-      // Toast thành công với đúng giá
-      await waitFor(
-        () => H.toasts.some((t) => t.includes("Đã đổi 1") && t.includes(`-${e.cost} cống hiến`)),
-        4000,
-        `${e.itemId}: toast mua thành công`,
-      );
-      // contrib giảm đúng cost → 0
-      await waitFor(() => lastHall(H)?.me?.contrib === 0, 4000, `${e.itemId}: contrib về 0`);
-      // sectHall `left` = limitDay - 1
-      const row = lastHall(H)?.shop.find((r) => r.itemId === e.itemId);
-      expect(row?.left, `${e.itemId}: lượt còn hôm nay`).toBe(e.limitDay - 1);
-      // Túi nhận đúng 1
-      expect(bagCount(H, e.itemId), `${e.itemId}: túi +1`).toBe(1);
-      // Đĩa: contrib = 0, buys[itemId] = 1 (khớp theo soulKey: name giữ hoa thường, soulKey thường — cleanName KHÔNG thường hoá)
-      const m = sectDataOf(sectId).members.find((x: any) => x.soulKey === soulKey);
-      // contrib về 0 thì sanitize KHÔNG lưu trường (0 = vắng) → coi là 0
-      expect(m.contrib ?? 0, `${e.itemId}: contrib trên đĩa`).toBe(0);
-      expect(m.today?.buys?.[e.itemId], `${e.itemId}: buys`).toBe(1);
-    }
-  });
-
-  it(`req2: MỌI món ở cấp DƯỚI ngưỡng (minLevel-1, nếu ≥ 1) bị khoá ` + "`level`", async () => {
-    // contrib = giá cao nhất trong bảng: dư đủ mua MỌI món (nếu bỏ kiểm CẤP thì mua được → test đỏ), nhưng < 1000 (ngưỡng cấp 2)
-    // nên sanitize giữ tông ở ĐÚNG cấpBelow (points = max(ngưỡng_cấp, contrib) vẫn < ngưỡng cấp kế). Kiểm CẤP chạy TRƯỚC kiểm cống hiến.
-    const maxShopCost = Math.max(...SECT_SHOP.map((e) => e.cost));
-    // Tái sử dụng ≤ 4 tông (cấp 1..4): mỗi món minLevel>1 mua từ người ở tông cấp minLevel-1 (dư contrib, vẫn bị khoá bởi cấp)
-    const lockedMsg = sectFailMessage("shop_locked"); // "Tông môn chưa đủ cấp để mở món hàng này."
-    const byBelow: Record<number, { H: Hero; sectId: string; soulKey: string }> = {};
-    for (const e of SECT_SHOP) {
-      if (e.minLevel <= 1) continue; // không có cấp dưới mức 1
-      const below = e.minLevel - 1;
-      let buyer = byBelow[below];
-      if (!buyer) {
-        buyer = await mkSectAt(below, maxShopCost);
-        byBelow[below] = buyer;
+        // Toast thành công với đúng giá
+        await waitFor(
+          () => H.toasts.some((t) => t.includes("Đã đổi 1") && t.includes(`-${e.cost} cống hiến`)),
+          WAIT_MS,
+          `${e.itemId}: toast mua thành công`,
+        );
+        // contrib giảm đúng cost → 0
+        await waitFor(() => lastHall(H)?.me?.contrib === 0, WAIT_MS, `${e.itemId}: contrib về 0`);
+        // sectHall `left` = limitDay - 1
+        const row = lastHall(H)?.shop.find((r) => r.itemId === e.itemId);
+        expect(row?.left, `${e.itemId}: lượt còn hôm nay`).toBe(e.limitDay - 1);
+        // Túi nhận đúng 1
+        expect(bagCount(H, e.itemId), `${e.itemId}: túi +1`).toBe(1);
+        // Đĩa: contrib = 0, buys[itemId] = 1 (khớp theo soulKey: name giữ hoa thường, soulKey thường — cleanName KHÔNG thường hoá)
+        const m = sectDataOf(sectId).members.find((x: any) => x.soulKey === soulKey);
+        // contrib về 0 thì sanitize KHÔNG lưu trường (0 = vắng) → coi là 0
+        expect(m.contrib ?? 0, `${e.itemId}: contrib trên đĩa`).toBe(0);
+        expect(m.today?.buys?.[e.itemId], `${e.itemId}: buys`).toBe(1);
       }
-      const before = lastHall(buyer.H)?.me?.contrib;
-      // CÁC MÓN CÙNG minLevel DÙNG CHUNG NGƯỜI MUA → phải đợi toast RIÊNG của món này (chỉ số `nToastBefore`), KHÔNG phải toast cũ của món trước
-      const nToastBefore = buyer.H.toasts.length;
-      buyer.H.room.send(SECT_MSG.shopBuy, { itemId: e.itemId, qty: 1 });
-      // Chờ một toast MỚI về tới, rồi khẳng định ĐÚNG là tin khoá cấp (nit A: waitFor `.some(===lockedMsg)` trước đây chạm toast cũ -> báo giả dương)
-      await waitFor(
-        () => buyer.H.toasts.length > nToastBefore,
-        4000,
-        `${e.itemId}: toast khoá cấp về tới`,
-      );
-      expect(buyer.H.toasts[nToastBefore], `${e.itemId}: toast mới là khoá cấp`).toBe(lockedMsg);
-      // contrib KHÔNG đổi, túi KHÔNG có món
-      expect(lastHall(buyer.H)?.me?.contrib, `${e.itemId}: contrib giữ nguyên`).toBe(before);
-      expect(bagCount(buyer.H, e.itemId), `${e.itemId}: túi không đổi`).toBe(0);
-      // NGUOI CHOI THAY: hang của món này trong sectHall hiện khoá `level` (nit A: kiểm cả MÀN HÌNH, không chỉ kết quả mua).
-      // `sectShopLock` CHỈ cấp dữ liệu hiển thị này (lỗi mua thật do `svc.shopBuy` tự kiểm riêng) -> mutation bỏ kiểm cấp trong `sectShopLock` sẽ làm dòng dưới ĐỎ.
-      const row = lastHall(buyer.H)?.shop.find((r) => r.itemId === e.itemId);
-      expect(row?.locked, `${e.itemId}: sectHall hiện khoá cấp (player-side)`).toBe("level");
-      // Đĩa: contrib giữ nguyên, buys KHÔNG ghi (khớp theo soulKey: name giữ hoa thường, soulKey thường — cleanName KHÔNG thường hoá)
-      const m = sectDataOf(buyer.sectId).members.find((x: any) => x.soulKey === buyer.soulKey);
-      expect(m.contrib, `${e.itemId}: contrib đĩa`).toBe(before);
-      expect(m.today?.buys?.[e.itemId], `${e.itemId}: buys không ghi`).toBeUndefined();
-    }
-  });
+    });
 
-  it("req3: mua hết hạn mức ngày thì lượt kế bị `limit`; sang ngày mới mua lại được", async () => {
-    for (const e of SECT_SHOP) {
-      // Đủ cống hiến cho cả hạn mức + 2 lượt nữa: lượt bị từ chối chỉ có thể do hạn mức, không do thiếu cống hiến
-      const { H, sectId, soulKey } = await mkSectAt(e.minLevel, e.cost * (e.limitDay + 2));
-      expect(await buy(H, soulKey, e.itemId, e.limitDay), e.itemId).toContain("Đã đổi");
-      expect(await buy(H, soulKey, e.itemId), e.itemId).toBe(sectFailMessage("shop_limit"));
-      expect(bagCount(H, e.itemId), `${e.itemId}: túi`).toBe(e.limitDay);
-      expect(memberOf(sectId, soulKey).contrib, `${e.itemId}: contrib`).toBe(e.cost * 2);
+    it(`req2: MỌI món ở cấp DƯỚI ngưỡng (minLevel-1, nếu ≥ 1) bị khoá ` + "`level`", async () => {
+      // contrib = giá cao nhất trong bảng: dư đủ mua MỌI món (nếu bỏ kiểm CẤP thì mua được → test đỏ), nhưng < 1000 (ngưỡng cấp 2)
+      // nên sanitize giữ tông ở ĐÚNG cấpBelow (points = max(ngưỡng_cấp, contrib) vẫn < ngưỡng cấp kế). Kiểm CẤP chạy TRƯỚC kiểm cống hiến.
+      const maxShopCost = Math.max(...SECT_SHOP.map((e) => e.cost));
+      // Tái sử dụng ≤ 4 tông (cấp 1..4): mỗi món minLevel>1 mua từ người ở tông cấp minLevel-1 (dư contrib, vẫn bị khoá bởi cấp)
+      const lockedMsg = sectFailMessage("shop_locked"); // "Tông môn chưa đủ cấp để mở món hàng này."
+      const byBelow: Record<number, { H: Hero; sectId: string; soulKey: string }> = {};
+      for (const e of SECT_SHOP) {
+        if (e.minLevel <= 1) continue; // không có cấp dưới mức 1
+        const below = e.minLevel - 1;
+        let buyer = byBelow[below];
+        if (!buyer) {
+          buyer = await mkSectAt(below, maxShopCost);
+          byBelow[below] = buyer;
+        }
+        const before = lastHall(buyer.H)?.me?.contrib;
+        // CÁC MÓN CÙNG minLevel DÙNG CHUNG NGƯỜI MUA → phải đợi toast RIÊNG của món này (chỉ số `nToastBefore`), KHÔNG phải toast cũ của món trước
+        const nToastBefore = buyer.H.toasts.length;
+        buyer.H.room.send(SECT_MSG.shopBuy, { itemId: e.itemId, qty: 1 });
+        // Chờ một toast MỚI về tới, rồi khẳng định ĐÚNG là tin khoá cấp (nit A: waitFor `.some(===lockedMsg)` trước đây chạm toast cũ -> báo giả dương)
+        await waitFor(
+          () => buyer.H.toasts.length > nToastBefore,
+          WAIT_MS,
+          `${e.itemId}: toast khoá cấp về tới`,
+        );
+        expect(buyer.H.toasts[nToastBefore], `${e.itemId}: toast mới là khoá cấp`).toBe(lockedMsg);
+        // contrib KHÔNG đổi, túi KHÔNG có món
+        expect(lastHall(buyer.H)?.me?.contrib, `${e.itemId}: contrib giữ nguyên`).toBe(before);
+        expect(bagCount(buyer.H, e.itemId), `${e.itemId}: túi không đổi`).toBe(0);
+        // NGUOI CHOI THAY: hang của món này trong sectHall hiện khoá `level` (nit A: kiểm cả MÀN HÌNH, không chỉ kết quả mua).
+        // `sectShopLock` CHỈ cấp dữ liệu hiển thị này (lỗi mua thật do `svc.shopBuy` tự kiểm riêng) -> mutation bỏ kiểm cấp trong `sectShopLock` sẽ làm dòng dưới ĐỎ.
+        const row = lastHall(buyer.H)?.shop.find((r) => r.itemId === e.itemId);
+        expect(row?.locked, `${e.itemId}: sectHall hiện khoá cấp (player-side)`).toBe("level");
+        // Đĩa: contrib giữ nguyên, buys KHÔNG ghi (khớp theo soulKey: name giữ hoa thường, soulKey thường — cleanName KHÔNG thường hoá)
+        const m = sectDataOf(buyer.sectId).members.find((x: any) => x.soulKey === buyer.soulKey);
+        expect(m.contrib, `${e.itemId}: contrib đĩa`).toBe(before);
+        expect(m.today?.buys?.[e.itemId], `${e.itemId}: buys không ghi`).toBeUndefined();
+      }
+    });
 
-      // Sang ngày mới: sổ trong ngày của bản ghi thuộc về một ngày khác hôm nay
-      const wrMod = await import("./WorldRoom");
-      await wrMod.WorldRoom.sectService()!.store.update(sectId, (s) => ({
-        ...s,
-        members: s.members.map((m) => ({ ...m, today: { ...m.today!, day: "2000-01-01" } })),
-      }));
-      ctrlOf(H).inv.fill(null);
-      expect(await buy(H, soulKey, e.itemId), `${e.itemId}: ngày mới`).toContain("Đã đổi 1");
-      expect(memberOf(sectId, soulKey).today.buys[e.itemId], `${e.itemId}: sổ mới`).toBe(1);
-    }
-  });
+    it("req3: mua hết hạn mức ngày thì lượt kế bị `limit`; sang ngày mới mua lại được", async () => {
+      for (const e of SECT_SHOP) {
+        // Đủ cống hiến cho cả hạn mức + 2 lượt nữa: lượt bị từ chối chỉ có thể do hạn mức, không do thiếu cống hiến
+        const { H, sectId, soulKey } = await mkSectAt(e.minLevel, e.cost * (e.limitDay + 2));
+        expect(await buy(H, soulKey, e.itemId, e.limitDay), e.itemId).toContain("Đã đổi");
+        expect(await buy(H, soulKey, e.itemId), e.itemId).toBe(sectFailMessage("shop_limit"));
+        expect(bagCount(H, e.itemId), `${e.itemId}: túi`).toBe(e.limitDay);
+        expect(memberOf(sectId, soulKey).contrib, `${e.itemId}: contrib`).toBe(e.cost * 2);
 
-  const books = SECT_SHOP.filter((e) => ITEM_BY_ID[e.itemId]?.type === "book");
+        // Sang ngày mới: sổ trong ngày của bản ghi thuộc về một ngày khác hôm nay
+        const wrMod = await import("./WorldRoom");
+        await wrMod.WorldRoom.sectService()!.store.update(sectId, (s) => ({
+          ...s,
+          members: s.members.map((m) => ({ ...m, today: { ...m.today!, day: "2000-01-01" } })),
+        }));
+        ctrlOf(H).inv.fill(null);
+        expect(await buy(H, soulKey, e.itemId), `${e.itemId}: ngày mới`).toContain("Đã đổi 1");
+        expect(memberOf(sectId, soulKey).today.buys[e.itemId], `${e.itemId}: sổ mới`).toBe(1);
+      }
+    });
 
-  it(`req4: kinh quyển (${books.length}) đã học chiêu thì bị khoá \`known\`, không mất cống hiến`, async () => {
-    expect(books.length).toBeGreaterThan(0);
-    for (const e of books) {
-      const { H, sectId, soulKey } = await mkSectAt(e.minLevel, e.cost);
-      ctrlOf(H).skills.learned[ITEM_BY_ID[e.itemId]!.teaches!] = 1;
-      expect(await buy(H, soulKey, e.itemId), e.itemId).toBe(sectFailMessage("shop_known"));
-      expect(bagCount(H, e.itemId), `${e.itemId}: túi`).toBe(0);
-      expect(memberOf(sectId, soulKey).contrib, `${e.itemId}: contrib`).toBe(e.cost);
-      // Màn hình "Nội vụ" cũng hiện khoá
-      const n = H.halls.length;
-      H.room.send(SECT_MSG.hallGet, {});
-      await waitFor(() => H.halls.length > n, 4000, `${e.itemId}: sectHall mới`);
-      expect(lastHall(H)?.shop.find((r) => r.itemId === e.itemId)?.locked, e.itemId).toBe("known");
-    }
-  });
+    const books = SECT_SHOP.filter((e) => ITEM_BY_ID[e.itemId]?.type === "book");
 
-  it("req5a: thiếu 1 cống hiến thì `no_contrib`, không mất gì", async () => {
-    for (const e of SECT_SHOP) {
-      const { H, sectId, soulKey } = await mkSectAt(e.minLevel, e.cost - 1);
-      expect(await buy(H, soulKey, e.itemId), e.itemId).toBe(sectFailMessage("no_contrib"));
-      expect(bagCount(H, e.itemId), `${e.itemId}: túi`).toBe(0);
-      // contrib 0 thì sanitize không lưu trường
-      expect(memberOf(sectId, soulKey).contrib ?? 0, `${e.itemId}: contrib`).toBe(e.cost - 1);
-    }
-  });
+    it(`req4: kinh quyển (${books.length}) đã học chiêu thì bị khoá \`known\`, không mất cống hiến`, async () => {
+      expect(books.length).toBeGreaterThan(0);
+      for (const e of books) {
+        const { H, sectId, soulKey } = await mkSectAt(e.minLevel, e.cost);
+        ctrlOf(H).skills.learned[ITEM_BY_ID[e.itemId]!.teaches!] = 1;
+        expect(await buy(H, soulKey, e.itemId), e.itemId).toBe(sectFailMessage("shop_known"));
+        expect(bagCount(H, e.itemId), `${e.itemId}: túi`).toBe(0);
+        expect(memberOf(sectId, soulKey).contrib, `${e.itemId}: contrib`).toBe(e.cost);
+        // Màn hình "Nội vụ" cũng hiện khoá
+        const n = H.halls.length;
+        H.room.send(SECT_MSG.hallGet, {});
+        await waitFor(() => H.halls.length > n, WAIT_MS, `${e.itemId}: sectHall mới`);
+        expect(lastHall(H)?.shop.find((r) => r.itemId === e.itemId)?.locked, e.itemId).toBe(
+          "known",
+        );
+      }
+    });
 
-  it("req5b: túi đầy thì từ chối, không trừ cống hiến, không ghi sổ mua", async () => {
-    for (const e of SECT_SHOP) {
-      const { H, sectId, soulKey } = await mkSectAt(e.minLevel, e.cost);
-      // Lấp mọi ô bằng một món KHÁC (không gộp chồng được với món đang mua)
-      const junk = SECT_SHOP.find((x) => x.itemId !== e.itemId)!.itemId;
-      const inv = ctrlOf(H).inv;
-      for (let i = 0; i < INVENTORY_SLOTS; i++) inv[i] = { itemId: junk, qty: 99 };
-      expect(await buy(H, soulKey, e.itemId), e.itemId).toBe(sectFailMessage("bag_full"));
-      expect(bagCount(H, e.itemId), `${e.itemId}: túi`).toBe(0);
-      const m = memberOf(sectId, soulKey);
-      expect(m.contrib, `${e.itemId}: contrib`).toBe(e.cost);
-      expect(m.today?.buys?.[e.itemId], `${e.itemId}: buys`).toBeUndefined();
-    }
-  });
+    it("req5a: thiếu 1 cống hiến thì `no_contrib`, không mất gì", async () => {
+      for (const e of SECT_SHOP) {
+        const { H, sectId, soulKey } = await mkSectAt(e.minLevel, e.cost - 1);
+        expect(await buy(H, soulKey, e.itemId), e.itemId).toBe(sectFailMessage("no_contrib"));
+        expect(bagCount(H, e.itemId), `${e.itemId}: túi`).toBe(0);
+        // contrib 0 thì sanitize không lưu trường
+        expect(memberOf(sectId, soulKey).contrib ?? 0, `${e.itemId}: contrib`).toBe(e.cost - 1);
+      }
+    });
 
-  it("req6: một người mua MỌI món, mỗi món đúng một lần, tổng tiêu = tổng `cost`", async () => {
-    const total = SECT_SHOP.reduce((s, e) => s + e.cost, 0);
-    const { H, sectId, soulKey } = await mkSectAt(SECT_LEVELS.length, total);
-    let spent = 0;
-    for (const e of SECT_SHOP) {
-      ctrlOf(H).inv.fill(null); // bảng nhiều món hơn số ô túi
-      expect(await buy(H, soulKey, e.itemId), e.itemId).toContain("Đã đổi 1");
-      expect(bagCount(H, e.itemId), `${e.itemId}: túi +1`).toBe(1);
-      spent += e.cost;
-      expect(memberOf(sectId, soulKey).contrib ?? 0, `${e.itemId}: contrib`).toBe(total - spent);
-      // Giãn nhịp dưới giới hạn tần suất mặc định của phòng (8 tin/giây)
-      await sleep(130);
-    }
-    const buys = memberOf(sectId, soulKey).today.buys;
-    expect(Object.keys(buys).sort()).toEqual(SECT_SHOP.map((e) => e.itemId).sort());
-    expect(Object.values(buys).every((n) => n === 1)).toBe(true);
-  });
-});
+    it("req5b: túi đầy thì từ chối, không trừ cống hiến, không ghi sổ mua", async () => {
+      for (const e of SECT_SHOP) {
+        const { H, sectId, soulKey } = await mkSectAt(e.minLevel, e.cost);
+        // Lấp mọi ô bằng một món KHÁC (không gộp chồng được với món đang mua)
+        const junk = SECT_SHOP.find((x) => x.itemId !== e.itemId)!.itemId;
+        const inv = ctrlOf(H).inv;
+        for (let i = 0; i < INVENTORY_SLOTS; i++) inv[i] = { itemId: junk, qty: 99 };
+        expect(await buy(H, soulKey, e.itemId), e.itemId).toBe(sectFailMessage("bag_full"));
+        expect(bagCount(H, e.itemId), `${e.itemId}: túi`).toBe(0);
+        const m = memberOf(sectId, soulKey);
+        expect(m.contrib, `${e.itemId}: contrib`).toBe(e.cost);
+        expect(m.today?.buys?.[e.itemId], `${e.itemId}: buys`).toBeUndefined();
+      }
+    });
+
+    it("req6: một người mua MỌI món, mỗi món đúng một lần, tổng tiêu = tổng `cost`", async () => {
+      const total = SECT_SHOP.reduce((s, e) => s + e.cost, 0);
+      const { H, sectId, soulKey } = await mkSectAt(SECT_LEVELS.length, total);
+      let spent = 0;
+      for (const e of SECT_SHOP) {
+        ctrlOf(H).inv.fill(null); // bảng nhiều món hơn số ô túi
+        expect(await buy(H, soulKey, e.itemId), e.itemId).toContain("Đã đổi 1");
+        expect(bagCount(H, e.itemId), `${e.itemId}: túi +1`).toBe(1);
+        spent += e.cost;
+        expect(memberOf(sectId, soulKey).contrib ?? 0, `${e.itemId}: contrib`).toBe(total - spent);
+        // Giãn nhịp dưới giới hạn tần suất mặc định của phòng (8 tin/giây)
+        await sleep(130);
+      }
+      const buys = memberOf(sectId, soulKey).today.buys;
+      expect(Object.keys(buys).sort()).toEqual(SECT_SHOP.map((e) => e.itemId).sort());
+      expect(Object.values(buys).every((n) => n === 1)).toBe(true);
+    });
+  },
+);
