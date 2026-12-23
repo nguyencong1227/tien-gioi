@@ -30,7 +30,7 @@ import {
   type AmbushResult,
   type AmbushTier,
 } from "@tien-gioi/shared";
-import { countdownText, fmtInt } from "./world-boss-view";
+import { countdownText, fmtInt } from "./num-fmt";
 
 /** Gửi lựa chọn mà chừng này (ms) chưa có `ambushEnd` thì mở lại nút (lưu hỏng ở máy chủ không báo gì). Lớn hơn một lượt lưu bình thường. */
 export const AMBUSH_RETRY_MS = 6_000;

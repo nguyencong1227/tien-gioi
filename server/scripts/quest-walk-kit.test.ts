@@ -50,7 +50,7 @@ import {
   isFleeThreat,
   listSideQuestsForMap,
   questGiverMapId,
-  MAP_ORDER,
+  QUEST_MAP_IDS,
   pickKitCast,
   questsForWalk,
   pushDeathSample,
@@ -504,6 +504,52 @@ describe("quest-walk: báo điểm gục (#1757 việc 3)", () => {
     expect(result.error).toContain("nhận tin limbo");
     expect(result.error).toContain("| điểm gục:");
   }, 30_000);
+  /** Đi một nhiệm vụ trên máy chủ thật với hạn săn ép 1,5 s (chắc chắn hết hạn khi bot còn đang đi tới bãi), trả lỗi của bot. */
+  const walkHetHan = async (q: QuestDef, tag: string) => {
+    const tempDir = mkdtempSync(path.join(os.tmpdir(), `tien-gioi-qw-hethan-${tag}-`));
+    process.env.DATA_DIR = path.join(tempDir, "players");
+    const server = new Server({ transport: new WebSocketTransport(), gracefullyShutdown: false });
+    defineRooms(server);
+    const port = await listenWithRetry({
+      listen: (p) => {
+        assertNotProd(p, "quest-walk-hethan-test");
+        return server.listen(p);
+      },
+    });
+    const client = new Client(`ws://127.0.0.1:${port}`);
+    try {
+      return await walkSingleQuest(client, q, {
+        silent: true,
+        timeoutSec: 60,
+        huntTimeoutMs: 1500,
+      });
+    } finally {
+      await server.gracefullyShutdown(false);
+      rmSync(tempDir, { recursive: true, force: true });
+    }
+  };
+  const DIAG_TAIL =
+    "\\[chẩn đoán săn: \\d+ ms \\/ hạn 1500 ms; vật phẩm \\d+ -> \\d+; đồ rơi thấy \\d+ \\(bỏ qua \\d+, thử nhặt rồi mà còn nằm đất \\d+\\); quái đích còn sống \\d+; khí huyết bot [^\\]]+\\]";
+  it("máy chủ thật: hết hạn SĂN QUÁI thì lỗi mang chẩn đoán '[chẩn đoán săn: ...]' (giữ dây nối `huntDiag` vào luồng thật, nit B ở #2362)", async () => {
+    // `tru_tho`: hạ 5 thỏ rồi gom 3 `long_tho`; bước đầu là hạ thỏ
+    const result = await walkHetHan(QUEST_BY_ID.tru_tho, "san");
+    expect(result.success).toBe(false);
+    expect(result.error).toMatch(
+      new RegExp(`^Quá thời gian săn quái 'tho' \\(5\\)\\. ${DIAG_TAIL}`),
+    );
+  }, 60_000);
+  it("máy chủ thật: hết hạn THU THẬP đồ rơi thì lỗi cũng mang chẩn đoán (nhánh thông báo thứ hai)", async () => {
+    // cùng nhiệm vụ nhưng bước duy nhất là gom 3 `long_tho` (chỉ phía bot; máy chủ không bị hỏi tới bước này vì hết hạn ngay vòng săn)
+    const q: QuestDef = {
+      ...QUEST_BY_ID.tru_tho,
+      steps: [{ kind: "collect", itemId: "long_tho", count: 3 }],
+    };
+    const result = await walkHetHan(q, "nhat");
+    expect(result.success).toBe(false);
+    expect(result.error).toMatch(
+      new RegExp(`^Quá thời gian thu thập đồ rơi 'long_tho' \\(\\d+/3\\)\\. ${DIAG_TAIL}`),
+    );
+  }, 60_000);
   it("máy chủ thật: gục GIỮA vòng săn (sau khi bot đã bấm chiêu) thì điểm gục có mẫu thật (quái quanh bot, linh lực), không phải 'không có mẫu'", async () => {
     const tempDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-qw-guc2-"));
     process.env.DATA_DIR = path.join(tempDir, "players");
@@ -753,20 +799,24 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
       const rm = await (origJoin as any)(...args);
       roomId = rm.roomId;
       sessionId = rm.sessionId;
-      // Ghi hướng (dx) của TÁM input RÚT đầu tiên NGAY Ở DÂY GỬI ĐI (bot tăng `botFleeStats.frames` trước khi gửi nên input nào làm `frames` tăng là input rút): bắt cả đột biến đảo dấu
-      // ở đúng dòng gửi input; đo hướng chứ không đo vị trí về sau vì bot đảo hướng chạy vào đàn sói rồi vòng qua, vị trí không còn phân biệt được
+      // Ghi tổng hướng (dx) của MỌI input RÚT trong cửa sổ quan sát NGAY Ở DÂY GỬI ĐI (bot tăng `botFleeStats.frames` trước khi gửi nên input nào làm `frames` tăng là input rút): bắt đột biến đảo dấu
+      // ở đúng dòng gửi input. Dồn CẢ cửa sổ (KHÔNG chỉ tám đầu): dưới tải full-suite, vài khung rút đầu bot có thể đang xoay `fleeAngle` tránh vật cản (cây) => cos gần 0,
+      // cộng dồn tám đầu ra ~0 (H đo +0.08, flake 3,3 %) => đỏ oan. Cửa sổ chạy đến khi bot rút net 40 px tây nên khung chạy thẳng tây chiếm đa số => net dx âm vững.
       const origSend = rm.send.bind(rm);
       rm.send = (type: string | number, message?: any, ...rest: any[]) => {
         if (type === "input" && botFleeStats.frames > seenFleeFrames) {
           seenFleeFrames = botFleeStats.frames;
-          if (sentFleeDx.length < FLEE_DIR_SAMPLE) sentFleeDx.push(message?.dx);
+          sentFleeDxSum += message?.dx ?? 0;
+          sentFleeCount++;
         }
         return (origSend as any)(type, message, ...rest);
       };
       return rm;
     };
-    const FLEE_DIR_SAMPLE = 8;
-    const sentFleeDx: number[] = [];
+    // Phải có >= FLEE_DIR_MIN input rút đã gửi (răng: bot thực sự vào rút đủ lâu, KHÔNG bỏ nhánh gửi input rút).
+    const FLEE_DIR_MIN = 8;
+    let sentFleeDxSum = 0;
+    let sentFleeCount = 0;
     let seenFleeFrames = 0;
     botKitStats.casts = 0;
     botFleeStats.entered = 0;
@@ -831,7 +881,7 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
         // (result sẽ trả bot_died async từ tin limbo — walkSingleQuest bắt vào result.error nên đã sẵn khi await xong, không cần chờ.)
         if (
           observeFrom > 0 &&
-          ((-fleeDx >= FLEE_MOVED_PX && sentFleeDx.length >= FLEE_DIR_SAMPLE) ||
+          ((-fleeDx >= FLEE_MOVED_PX && sentFleeCount >= FLEE_DIR_MIN) ||
             Date.now() - observeFrom >= FLEE_OBSERVE_MAX_MS)
         ) {
           ended = true;
@@ -864,19 +914,18 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
     expect(botFleeStats.entered).toBeGreaterThan(0);
     expect(botFleeStats.frames).toBeGreaterThan(0);
     expect(result.error).toContain("bot_died");
-    // (a) chạy NGƯỢC phía sói (sói ở phía đông => bot gửi input hướng tây): bắt đột biến đảo dấu hướng ở dòng gửi input (đo hướng đã gửi ở tám input rút đầu, xem trên)
-    expect(sentFleeDx.length).toBe(FLEE_DIR_SAMPLE);
-    const dirSum = sentFleeDx.reduce((a, b) => a + b, 0);
-    // Rút NGƯỢC phía sói: bot gửi input có tổng dx âm mạnh (sói đông => fleeAngle chỉ về tây).
-    // Ngưỡng nới xuống -1 (trung bình dx < -0.125) thay vì -2 (#2031 flake CI full-suite, A gặp `dirSum=-3.50`):
-    // dx = Math.cos(fleeAngle) là giá trị LIÊN TỤC, và fleeAngle XOAY hướng rút tránh vật cản (cây) — vị trí bot lúc
-    // thả sói phụ thuộc nhịp (dưới full-suite RAM/IO contention thì lệch vài khung) nên dirSum hợp lệ dao động.
-    // Idle/CPU-load đo được -7.6..-8.0; ngay ca -3.50 bot vẫn rút NET-tây (dirSum âm + fleeDx>0 dưới) => KHÔNG phải lỗi mã.
-    // Răng KHÔNG mất: đột biến đảo dấu hướng gửi input => bot chạy INTO sói => dirSum dương mạnh => ĐỎ.
+    // (a) chạy NGƯỢC phía sói (sói ở phía đông => bot gửi input hướng tây): bắt đột biến đảo dấu hướng ở dòng gửi input (tích dồn dx của MỌI input rút trong cửa sổ, xem trên)
+    expect(sentFleeCount).toBeGreaterThanOrEqual(FLEE_DIR_MIN);
+    const dirSum = sentFleeDxSum;
+    // Rút NGƯỢC phía sói: bot gửi input có tổng dx âm mạnh (sói đông => fleeAngle chỉ về tây). Dưới tải full-suite, vài khung rút ĐẦU
+    // bot có thể xoay fleeAngle tránh vật cản (cây) => cos gần 0; A gặp cộng dồn tám đầu ra -3.50, H gặp +0.08 (flake 3,3 %) — đều KHÔNG
+    // phải lỗi mã (fleeDx vẫn > 0: bot rút net tây thật). VÁ: dồn dx CẢ cửa sổ (chạy đến khi bot rút net 40 px tây) nên khung chạy thẳng
+    // tây chiếm đa số => net dx âm vững. Ngưỡng -3 (trung bình < -0.375/input trên >= 8 khung): idle đo âm rất mạnh; răng KHÔNG mất:
+    // đột biến đảo dấu gửi input => mọi khung chạy INTO sói => net dx dương mạnh => ĐỎ.
     expect(
       dirSum,
-      `tổng dx của ${FLEE_DIR_SAMPLE} input rút đầu = ${dirSum.toFixed(2)} (bot phải rút net về phía tây, ngược đàn sói phía đông)`,
-    ).toBeLessThan(-1);
+      `tổng dx của ${sentFleeCount} input rút = ${dirSum.toFixed(2)} (bot phải rút net về phía tây, ngược đàn sói phía đông)`,
+    ).toBeLessThan(-3);
     expect(
       -fleeDx,
       `bot rút ${Math.round(-fleeDx)} px về phía tây (botDied=${botDied}: bot KHÔNG chết nên không có hồi sinh dịch chuyển làm hỏng phép đo)`,
@@ -1411,12 +1460,12 @@ describe("quest-walk: listSideQuestsForMap (việc phụ theo bản đồ, #2041
   });
 
   it("dữ liệu thật: mọi bản đồ — chuỗi chính ∪ việc phụ = đúng tập nhiệm vụ có giver, mỗi nhiệm vụ MỘT lần (KHÔNG bỏ sót/trùng)", () => {
-    // Bất biến phủ: với mọi bản đồ trong MAP_ORDER, hợp của việc phụ phải khít với mọi nhiệm vụ KHÔNG thuộc chuỗi chính.
+    // Bất biến phủ: với mọi bản đồ có NPC giao việc (QUEST_MAP_IDS = MAP_ORDER + nhánh phụ), hợp của việc phụ phải khít với mọi nhiệm vụ KHÔNG thuộc chuỗi chính.
     // Đây là ca bắt được loại lỗi "bản đồ mặc định không khai mapId" cho MỌI bản đồ sau này (không chỉ lac_ha hôm nay).
     const main = mainChainIdSet();
     const sideUnion = new Set<string>();
     let sideTotal = 0;
-    for (const mId of MAP_ORDER) {
+    for (const mId of QUEST_MAP_IDS) {
       const side = listSideQuestsForMap(mId);
       sideTotal += side.length;
       for (const q of side) sideUnion.add(q.id);
@@ -1564,7 +1613,7 @@ describe("quest-walk: questsForWalk — chọn nhiệm vụ theo cờ --quest/--
   it("--phu all: hợp của việc phụ mọi bản đồ, KHÔNG lặp, KHÔNG có nhiệm vụ chính", () => {
     const phu = questsForWalk({ phu: "all" });
     const expected = new Set<string>();
-    for (const mId of MAP_ORDER) for (const q of listSideQuestsForMap(mId)) expected.add(q.id);
+    for (const mId of QUEST_MAP_IDS) for (const q of listSideQuestsForMap(mId)) expected.add(q.id);
     const got = phu.map((q) => q.id);
     expect(new Set(got).size).toBe(got.length); // không trùng
     expect(new Set(got)).toEqual(expected);
@@ -1616,5 +1665,7 @@ describe("quest-walk: bot đi VIỆC PHỤ trên máy chủ thật (#2041, mục
     expect(result.error).toBeUndefined();
     expect(result.success).toBe(true);
     expect(result.mapId).toBe("hac_phong");
-  }, 180_000);
+    // Hạn 300 s (trước 180 s): vòng áp sát cổng nay có hạn theo tiến độ tới trần `APPROACH_CAP_MS` 240 s (#2031); hạn của vitest phải ĐỨNG TRÊN trần đó + phần săn / trả,
+    // nếu không bot chậm nhưng vẫn tiến bị vitest cắt ngang bằng thông báo hết giờ mù. Ca xanh vẫn xong trong ~75-100 s. Hạn này tính cho CẢ ca (áp sát + săn + trả): hai lần áp sát cùng chạm trần vẫn có thể bị vitest cắt, ca xấu nhất đó chấp nhận.
+  }, 300_000);
 });

@@ -300,22 +300,22 @@ describe("thong-ke-tien-do: mô hình tối ưu simulate & buildProgressReport",
     const model = getOptimalModel();
     // #1333 bước 2 (mục 66.4): thưởng nhiệm vụ một lần nâng lên sàn 5 % / 2 % thanh bậc nhận rút ngắn Trúc Cơ ~2,4 phút, Kim Đan Hậu kỳ ~4 %, hết Kim Đan ~4 %
     // (trước: 2,86 / 5,97 / 8,21 giờ, ngưỡng 5,03 / 6,86 giờ; #756 từng rút ~4 phút bằng việc phụ Âm Sương +1500 exp)
-    expect(model.preKdFinishHours).toBeCloseTo(2.82, 1);
-    expect(model.kdHauKyReachHours).toBeCloseTo(5.73, 1);
-    expect(model.kdFinishHours).toBeCloseTo(7.87, 1);
+    expect(model.preKdFinishHours).toBeCloseTo(2.77, 1); // #2106 lát 1: thêm việc phụ Hồ Lâm Hải (Trúc Cơ +100 exp, Kim Đan +2.150): 2,78 -> 2,77
+    expect(model.kdHauKyReachHours).toBeCloseTo(5.62, 1); // 5,68 -> 5,62
+    expect(model.kdFinishHours).toBeCloseTo(7.75, 1); // 7,83 -> 7,75
     // Ngưỡng Kim Đan Hậu kỳ = preKd + 0.7 * (kdHauKyReach - preKd) ~ 4.86h
-    expect(model.kdHauKyThresholdHours).toBeCloseTo(4.86, 1);
+    expect(model.kdHauKyThresholdHours).toBeCloseTo(4.77, 1);
     // Ngưỡng hết Kim Đan = preKd + 4.0 = ~6.82h
-    expect(model.postKdThresholdHours).toBeCloseTo(6.82, 1);
+    expect(model.postKdThresholdHours).toBeCloseTo(6.77, 1);
   });
 
-  it("cảnh báo QUÁ NHANH khi trung vị Kim Đan Hậu kỳ < ngưỡng ~5.03h", () => {
-    // 5 mẫu với 4.8h (< 5.03h) -> cảnh báo
+  it("cảnh báo QUÁ NHANH khi trung vị Kim Đan Hậu kỳ < ngưỡng ~4.77h", () => {
+    // 5 mẫu với 4.6h (< 4.77h; ngưỡng 4.77 sau việc phụ Hồ Lâm Hải #2106, trước đó ~4.81h) -> cảnh báo
     const records = [
       {
         realm: KD_REALM,
         tier: KD_HAU_KY_TIER,
-        playMs: 4.5 * 3600000,
+        playMs: 4.3 * 3600000,
         kills: 100,
         bossKills: 1,
         mapId: "am_suong",
@@ -323,7 +323,7 @@ describe("thong-ke-tien-do: mô hình tối ưu simulate & buildProgressReport",
       {
         realm: KD_REALM,
         tier: KD_HAU_KY_TIER,
-        playMs: 4.7 * 3600000,
+        playMs: 4.5 * 3600000,
         kills: 110,
         bossKills: 1,
         mapId: "am_suong",
@@ -331,7 +331,7 @@ describe("thong-ke-tien-do: mô hình tối ưu simulate & buildProgressReport",
       {
         realm: KD_REALM,
         tier: KD_HAU_KY_TIER,
-        playMs: 4.8 * 3600000,
+        playMs: 4.6 * 3600000,
         kills: 120,
         bossKills: 2,
         mapId: "am_suong",
@@ -339,7 +339,7 @@ describe("thong-ke-tien-do: mô hình tối ưu simulate & buildProgressReport",
       {
         realm: KD_REALM,
         tier: KD_HAU_KY_TIER,
-        playMs: 4.9 * 3600000,
+        playMs: 4.7 * 3600000,
         kills: 130,
         bossKills: 2,
         mapId: "am_suong",
@@ -347,7 +347,7 @@ describe("thong-ke-tien-do: mô hình tối ưu simulate & buildProgressReport",
       {
         realm: KD_REALM,
         tier: KD_HAU_KY_TIER,
-        playMs: 5.0 * 3600000,
+        playMs: 4.8 * 3600000,
         kills: 140,
         bossKills: 3,
         mapId: "am_suong",
@@ -356,7 +356,7 @@ describe("thong-ke-tien-do: mô hình tối ưu simulate & buildProgressReport",
 
     const report = buildProgressReport(records, 0);
     expect(report.kdHauKyCount).toBe(5);
-    expect(report.kdHauKyMedianHours).toBeCloseTo(4.8);
+    expect(report.kdHauKyMedianHours).toBeCloseTo(4.6);
     expect(report.verdict).toContain("🚨 CẢNH BÁO (QUÁ NHANH)");
     expect(report.verdict).toContain("Trung vị giờ chơi tích luỹ tới Kim Đan Hậu kỳ");
   });

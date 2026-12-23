@@ -14,6 +14,7 @@ import {
 } from "./avatar-system";
 import { readPerfExtras } from "../perf-overlay";
 import { AvatarLayerStore } from "./layer-store";
+import { RowAtlas } from "./row-atlas";
 import { AVATAR_ART_L0 } from "./look-assets";
 import type { PageTexture } from "./row-surface";
 
@@ -143,6 +144,34 @@ describe("AvatarSystem", () => {
     );
   });
 
+  it("cỡ trang atlas theo cỡ U 40x52 (mục 89): nhẹ hơn trang cũ 21 x 8 ô 48x64 (2,06 MB) và vừa trọn bộ L0 (idle + walk + slash x ba hướng) cho >= 4 người / trang", () => {
+    expect(AVATAR_FRAME).toEqual({ w: 40, h: 52 });
+    const pageW = AVATAR_FRAME.w * AVATAR_PAGE_COLS;
+    const pageH = AVATAR_FRAME.h * AVATAR_PAGE_LINES;
+    expect(pageW).toBeLessThanOrEqual(1024);
+    expect(pageW * pageH * 4).toBeLessThan(1008 * 512 * 4); // nhẹ hơn trang của cỡ 48x64 (tải lại CẢ trang mỗi lần refresh)
+    const atlas = new RowAtlas({
+      cellW: AVATAR_FRAME.w,
+      cellH: AVATAR_FRAME.h,
+      pageW,
+      pageH,
+      maxPages: 1,
+    });
+    const rows = [4, 4, 4, 6, 6, 6, 5, 5, 5]; // idle / walk / slash x down / up / right (số khung theo AVATAR_ANIMS)
+    let people = 0;
+    for (;;) {
+      let ok = true;
+      for (const [i, n] of rows.entries())
+        if (!atlas.acquire(`p${people}|${i}`, n, 0)) {
+          ok = false;
+          break;
+        }
+      if (!ok) break;
+      people++;
+    }
+    expect(people).toBeGreaterThanOrEqual(4); // cỡ cũ 21 x 8 chỉ vừa 3 người
+  });
+
   it("chỗ ngồi của bậc chất lượng ĐẾN được controller (#2137): bậc Thấp 12 chỗ; người thứ 13 chỉ cướp được chỗ khi gần hơn người yếu nhất QUÁ đệm 96 px", () => {
     const { sys } = make("low");
     const key = sys.lookKeyFor(view());
@@ -227,10 +256,11 @@ describe("AvatarSystem", () => {
     const idle = sys.frame(user, key, "idle", "down", false, 200);
     const hurt = sys.frame(user, key, "hurt", "down", true, 210);
     expect(hurt.step).toBe("use");
+    expect(hurt.state).toBe("idle"); // `hurt` xin hàng `idle` (gói chưa vẽ bị đánh)
     expect(hurt.anim?.key).toBe(idle.anim?.key);
     expect(user.want).toBeDefined();
     const die = sys.frame(user, key, "die", "down", true, 220);
-    expect(die).toEqual({ step: "fallback", anim: null });
+    expect(die).toEqual({ step: "fallback", anim: null, state: null });
     expect(user.want).toBeUndefined();
   });
 
@@ -255,7 +285,7 @@ describe("AvatarSystem", () => {
     await flush();
     const o = sys.offsets()!;
     expect(o).not.toBeNull();
-    expect(o.baseY).toBe(-22);
+    expect(o.baseY).toBe(-17); // gói L0 cỡ U 40x52 (cỡ 48x64 trước đây: -22)
     expect(o.extraH).toBeGreaterThan(0);
     expect(o.labelY).toBe(-54 - o.extraH);
     expect(sys.offsets()).toBe(o);

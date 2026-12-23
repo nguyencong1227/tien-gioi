@@ -155,18 +155,27 @@ try {
     } else {
       await send("Emulation.setTouchEmulationEnabled", { enabled: false });
     }
-    await evalJs("window.__isOldPage = true");
-    await send("Page.navigate", { url: `http://127.0.0.1:${HTTP_PORT}/?skills=mock&n=2&debug=1` });
-    const ready = await waitUntilTrue(
-      async () =>
-        Boolean(
-          await evalJs(
-            "Boolean(!window.__isOldPage && window.__scene && window.__scene.me && window.__scene.me())",
+    // Thử điều hướng TỐI ĐA hai lần: trên runner CI chậm, cảnh đôi khi chưa sẵn sàng sau 45 s (chập chờn ghi ở #2304 ngày 19/12 và ở run e2e 21/12: lần 1 đỏ 'Không thể khởi động cảnh'
+    // sau ~170 ca, lần chạy lại cả kịch bản xanh). Thử lại NGAY ở đây đỡ tốn ~150 s chạy lại cả kịch bản; hỏng cả hai lần vẫn ĐỎ (không che lỗi dựng cảnh thật).
+    let ready = false;
+    for (let lan = 1; lan <= 2 && !ready; lan++) {
+      await evalJs("window.__isOldPage = true");
+      await send("Page.navigate", {
+        url: `http://127.0.0.1:${HTTP_PORT}/?skills=mock&n=2&debug=1`,
+      });
+      ready = await waitUntilTrue(
+        async () =>
+          Boolean(
+            await evalJs(
+              "Boolean(!window.__isOldPage && window.__scene && window.__scene.me && window.__scene.me())",
+            ),
           ),
-        ),
-      45000,
-      100,
-    );
+        45000,
+        100,
+      );
+      if (!ready && lan === 1)
+        console.log(`  ⚠ cảnh chưa sẵn sàng sau 45 s (${w}x${h}): điều hướng lại một lần`);
+    }
     if (!ready) throw new Error("Không thể khởi động cảnh kiểm thử.");
     await frames(5);
     // bắt mọi tin gửi lên máy chủ liên quan: ambush*, input, cast, attack (nếu chưa được hook bởi addScriptToEvaluateOnNewDocument)
@@ -743,7 +752,14 @@ try {
 
   await clearSent();
   await evalJs(`window.__ui.onAmbushState(${AST()}); 1`);
-  await waitUntilTrue(async () => (await arena()).hud && (await arena()).inArena, 5000, 50);
+  await waitUntilTrue(
+    async () => {
+      const cur = await arena();
+      return cur.hud && cur.inArena;
+    },
+    5000,
+    50,
+  );
   let a = await arena();
   check(a.hud && a.inArena, "ambushState hiện HUD đấu trường (body.in-arena)");
   check(/^01:2\d$/.test(a.clock) && !a.urgent, `đồng hồ theo msLeft ('${a.clock}')`);
@@ -1151,7 +1167,14 @@ try {
     m.filter((x) => x.t === "ambushChoose" && x.d.choice === "fight").length === 1,
     "bấm Chiến: gửi ambushChoose { fight } tới máy chủ giả",
   );
-  await waitUntilTrue(async () => (await arena()).hud && (await arena()).inArena, 5000, 50);
+  await waitUntilTrue(
+    async () => {
+      const cur = await arena();
+      return cur.hud && cur.inArena;
+    },
+    5000,
+    50,
+  );
   s = await state();
   let mockState = await arena();
   check(
@@ -1201,7 +1224,16 @@ try {
       /^Đang thoát…/.test(fleeStarted.note),
     `MỤC 53: máy chủ giả VẬN 1 giây (ambushState.fleeMs qua reg): HUD còn, chưa kết thúc, thanh vận hiện ('${fleeStarted.note}')`,
   );
-  await waitUntilTrue(async () => !(await arena()).hud && (await arena()).result, 5000, 50);
+  // Chờ THEO ĐIỀU KIỆN kết thúc vận thoát (mục 53): máy chủ giả VẬN 1s (fleeMs) rồi ambushEnd mới cập nhật DOM.
+  // Runner CI SwiftShader chậm ~1,5x (#2376): gộp 2 arena() -> 1 (giảm nửa vòng CDP/nhịp) + nới hạn 5000 -> 15000 ms để khỏi hết hạn trước ambushEnd.
+  await waitUntilTrue(
+    async () => {
+      const cur = await arena();
+      return !cur.hud && cur.result;
+    },
+    15000,
+    50,
+  );
   mockState = await arena();
   check(
     !mockState.hud &&

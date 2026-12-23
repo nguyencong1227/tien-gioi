@@ -20,11 +20,9 @@ import {
   ITEM_BY_ID,
   EQUIP_SLOT_NAMES,
   equipBonus,
-  RECIPES,
   questDefAny,
   NPC_BY_ID,
   emptyInventory,
-  countItem,
   statsFor,
   canEquip,
   realmLabel,
@@ -49,9 +47,6 @@ import {
   CURRENCY_NAME,
   DEFAULT_MAP_ID,
   getMap,
-  buyPrice,
-  sellPrice,
-  SHOP_BY_NPC,
   type WalletMsg,
   type SkillSlot,
   type LimboMsg,
@@ -84,60 +79,14 @@ import {
   cleanSectName,
   cleanSectTag,
   cleanMotd,
-  BOARD_IDS,
-  BOARD_LABELS,
   type BoardId,
-  WORLD_BOSS_SCHEDULE,
-  type WorldBossMsg,
-  type AchievementsMsg,
-  AMBUSH_OFFER_MS,
   type AmbushChooseMsg,
   type AmbushFleeMsg,
   type AmbushSeenMsg,
   type FinalChoiceId,
   type TowerEnterMsg,
 } from "@tien-gioi/shared";
-import {
-  arenaHudView,
-  fleeArena,
-  parseAmbushState,
-  setFleeConfirm,
-  updateArenaHud,
-  type ArenaHud,
-} from "./arena-hud-view";
-import {
-  ambushDialogView,
-  ambushEndToast,
-  ambushEndView,
-  ambushChoiceForKey,
-  ambushMarkSeen,
-  ambushNeedsSeen,
-  ambushRemainingMs,
-  chooseAmbush,
-  openAmbush,
-  parseAmbushEnd,
-  parseAmbushOffer,
-  potionCountOf,
-  type AmbushDialog,
-} from "./ambush-view";
-import { REFRESH_NOTE, asBoardId, boardView, sanitizeBoardsMsg } from "./board-view";
 import { chatPlaceholderText, chatSpeaker } from "./chat-view";
-import {
-  AskGate,
-  achievementsView,
-  sanitizeAchievementNewMsg,
-  sanitizeAchievementsMsg,
-  splitTitles,
-  titleUnlockToast,
-} from "./achievement-view";
-import {
-  SCHEDULE_TZ_NOTE,
-  WB_OVERDUE_MS,
-  bannerShown,
-  sanitizeWorldBossMsg,
-  scheduleRows,
-  worldBossView,
-} from "./world-boss-view";
 import {
   TOWER_LEAVE_CONFIRM_TEXT,
   readTowerBest,
@@ -182,7 +131,6 @@ import {
   sectConfirmText,
   type SectConfirmKind,
 } from "./sect";
-import { canAffordFee, feeChipText, recipeFee } from "./forge-fee";
 import { perfRttText } from "./net-latency";
 import {
   isQuestRewardEchoToast,
@@ -237,17 +185,13 @@ import {
 } from "./final-choice-flow";
 import type { SectTabsDeps } from "./panels/sect-tabs";
 import type { LimboDeps } from "./panels/limbo";
+import type { ShopForgeDeps } from "./panels/shop-forge-modal";
+import type { SocialDeps } from "./panels/social-modal";
+import type { AmbushDeps } from "./panels/ambush-modal";
 import { elementColor } from "./skill-bar";
 import { LEAVE_BUTTONS, pickPromptButton, pickVisible, type PromptAnswer } from "./prompts";
 import { dirOfArrowKey, moveFocus, ownsArrowKeys, withFocusKept } from "./panel-nav";
 import { skillIconSvg } from "./skill-icon";
-import {
-  SHOP_FILTER_MIN,
-  cleanShopQuery,
-  filterShopIds,
-  shopFilterActive,
-  shopFilterSummary,
-} from "./shop-filter";
 import {
   DEFAULT_SKILL_FILTER,
   cleanSkillFilter,
@@ -284,8 +228,6 @@ import {
   sectCreateStillValid,
   sectDepositPlan,
   sectDepositStillValid,
-  sellPlan,
-  sellStillValid,
   type ConfirmSpec,
 } from "./act-confirm";
 import { PREFER_TARGET_STORAGE_KEY, parsePreferTarget } from "./aim-order";
@@ -297,7 +239,6 @@ import {
   parseAimMode,
   type AimMode,
 } from "./auto-target";
-import { craftButtonText, craftFeeHint, craftSubtitle, craftTitle } from "./craft-ui";
 import {
   CHAT_PREF_KEY,
   DUNGEON_HUD_PREF_KEY,
@@ -339,7 +280,6 @@ import { packs } from "./gfx/packs";
 import { renderPrivateCredits } from "./private-credits";
 import { describeStep, renderQuestTrackerView } from "./ui-quest-tracker";
 import { createQtyStepper, type QtyStepper } from "./qty-stepper";
-import { buyQtyMax, sellQtyMax } from "./shop-qty";
 import { createTapDedupe } from "./tap-dedupe";
 import { installHideGhostClick } from "./hide-ghost-click";
 import { createConfirmGuard } from "./confirm-guard";
@@ -464,7 +404,6 @@ let selectedSlot = 0;
 let invOpen = false;
 let charModalOpen = false;
 let forgeModalOpen = false;
-let forgeNpcId = "tho_ren";
 let lastForgedItemId: string | null = null;
 let previewEquipItemId: string | null = null;
 let questModalOpen = false;
@@ -565,826 +504,30 @@ let currentSectPresence: SectPresenceMsg | null = null;
 let sectModalOpen = false;
 let sectTab: "overview" | "members" | "treasury" | "vault" | "hall" = "overview";
 // Bảng Xã hội (M9, #1025): khung ba tab; mặc định BẬT, `?social=0` tắt (`socialEnabled`)
+// Cờ ý định + lựa chọn ở đây; phần vẽ, kho tin và hẹn giờ ở `panels/social-modal.ts` (NẠP LƯỜI, #2383 ứng viên 4).
 let socialModalOpen = false;
 let socialTab: SocialTabId = DEFAULT_SOCIAL_TAB;
-
-/** Đồng bộ thanh tab + thân tab Xã hội theo `socialTab` (aria-selected, tabindex lăn, ẩn / hiện thân). */
-function renderSocialTabs() {
-  for (const t of SOCIAL_TABS) {
-    const on = t.id === socialTab;
-    const btn = $(`social-tab-btn-${t.id}`);
-    btn.classList.toggle("active", on);
-    btn.setAttribute("aria-selected", on ? "true" : "false");
-    btn.tabIndex = on ? 0 : -1;
-    $(`social-tab-${t.id}`).hidden = !on;
-  }
-}
-// Tab Xếp hạng (M9.6, #1025): bốn bảng, mỗi bảng giữ bản MỚI NHẤT đã làm sạch + đồng hồ máy khách lúc nhận (chỉ để đo khoảng trôi của "tuổi bản chụp")
-let socialBoard: BoardId = BOARD_IDS[0];
-const socialBoards = new Map<
-  BoardId,
-  { msg: NonNullable<ReturnType<typeof sanitizeBoardsMsg>>; at: number }
->();
-/** Bộ điều tiết xin của TỪNG bảng (`AskGate`, dùng chung với thành tựu và trùm thế giới): không xin lại trong 20 giây khi đã có bản; quá 6 giây chưa thấy trả lời thì hiện nút "Tải lại". */
-const socialBoardGates = new Map<BoardId, AskGate>();
-const boardGate = (board: BoardId): AskGate => {
-  let g = socialBoardGates.get(board);
-  if (!g) socialBoardGates.set(board, (g = new AskGate()));
-  return g;
-};
-let socialBoardTimer: ReturnType<typeof setTimeout> | null = null;
-
-function clearSocialBoardTimer() {
-  if (socialBoardTimer !== null) {
-    clearTimeout(socialBoardTimer);
-    socialBoardTimer = null;
-  }
-}
-
-/** Xin bảng `board` từ máy chủ (bỏ qua nếu vừa xin chưa lâu và đã có bản; `force` = bấm "Tải lại"). Có hẹn giờ để hiện nút thử lại nếu máy chủ im. */
-function requestSocialBoard(board: BoardId, force = false) {
-  const gate = boardGate(board);
-  if (!gate.tryAsk(performance.now(), socialBoards.has(board), force)) return;
-  callbacks?.onBoardsGet?.(board);
-  clearSocialBoardTimer();
-  if (!socialBoards.has(board)) {
-    socialBoardTimer = setTimeout(() => {
-      socialBoardTimer = null;
-      if (socialModalOpen && socialTab === "rank") renderSocialRank();
-    }, gate.waitMsValue + 50);
-  }
-}
-
-/** Vẽ tab Xếp hạng: thanh tab phụ, câu "Hạng của bạn", bảng (đạo hiệu / danh hiệu / cột theo `BOARD_COLUMNS`), tuổi bản chụp, trạng thái tải / trống. Đổ chữ bằng `textContent`. */
-function renderSocialRank() {
-  for (const id of BOARD_IDS) {
-    const on = id === socialBoard;
-    const btn = $(`social-board-btn-${id}`);
-    btn.classList.toggle("active", on);
-    btn.setAttribute("aria-selected", on ? "true" : "false");
-    btn.tabIndex = on ? 0 : -1;
-  }
-  $("social-board-panel").setAttribute("aria-labelledby", `social-board-btn-${socialBoard}`);
-  const entry = socialBoards.get(socialBoard);
-  const status = $("social-board-status");
-  const wrap = $("social-board-wrap");
-  const retry = $("social-board-retry");
-  const mine = $("social-board-mine");
-  const age = $("social-board-age");
-  if (!entry) {
-    const stale = boardGate(socialBoard).stale(performance.now(), false);
-    status.hidden = false;
-    status.textContent = stale
-      ? "Chưa nhận được bảng. Thử tải lại nhé."
-      : `Đang tải bảng ${BOARD_LABELS[socialBoard]}…`;
-    wrap.hidden = true;
-    retry.hidden = !stale;
-    mine.textContent = "";
-    age.textContent = "";
-    return;
-  }
-  const v = boardView(entry.msg, performance.now() - entry.at, currentSect === null);
-  retry.hidden = true;
-  mine.textContent = v.mineText;
-  const ageLine = v.ageText ? v.ageText.charAt(0).toUpperCase() + v.ageText.slice(1) + ". " : "";
-  age.textContent = v.empty ? "" : `${ageLine}${REFRESH_NOTE}`;
-  status.hidden = !v.empty;
-  status.textContent = v.empty ? "Chưa có ai trên bảng này." : "";
-  wrap.hidden = v.empty;
-  const head = $("social-board-head");
-  head.textContent = "";
-  const th = (t: string, cls: string) => {
-    const e = document.createElement("th");
-    e.scope = "col";
-    e.textContent = t;
-    e.className = cls;
-    head.appendChild(e);
-  };
-  th("Hạng", "c-rank");
-  th(v.board === "tongmon" ? "Tông môn" : "Đạo hiệu", "c-name");
-  for (const c of v.columns) th(c, "c-num");
-  $("social-board-caption").textContent = `${v.label}: ${v.rows.length} dòng đầu bảng`;
-  const body = $("social-board-body");
-  body.textContent = "";
-  const addRow = (r: (typeof v.rows)[number], extra = "") => {
-    const tr = document.createElement("tr");
-    tr.className = `${r.mine ? "mine" : ""} ${extra}`.trim();
-    const rank = document.createElement("td");
-    rank.className = "c-rank";
-    rank.textContent = String(r.rank);
-    const name = document.createElement("td");
-    name.className = "c-name";
-    const n = document.createElement("span");
-    n.className = "n";
-    n.textContent = r.name;
-    name.appendChild(n);
-    if (r.title) {
-      const t = document.createElement("span");
-      t.className = "t";
-      t.textContent = r.title;
-      name.appendChild(t);
-    }
-    if (r.test) {
-      const t = document.createElement("span");
-      t.className = "test";
-      t.textContent = "thử nghiệm";
-      name.appendChild(t);
-    }
-    tr.append(rank, name);
-    for (const c of r.cells) {
-      const td = document.createElement("td");
-      // ô SỐ ("40.000", "—") không xuống dòng; ô CHỮ nhiều từ (tên cảnh giới) xuống dòng ở khoảng trắng
-      td.className = /\s/.test(c) ? "c-num" : "c-num nw";
-      td.textContent = c;
-      tr.appendChild(td);
-    }
-    body.appendChild(tr);
-  };
-  for (const r of v.rows) addRow(r);
-  if (v.mineRow) {
-    const gap = document.createElement("tr");
-    gap.className = "gap";
-    const td = document.createElement("td");
-    td.colSpan = 2 + v.columns.length;
-    td.textContent = "…";
-    td.setAttribute("aria-hidden", "true");
-    gap.appendChild(td);
-    body.appendChild(gap);
-    addRow(v.mineRow, "outside");
-  }
-}
-
-// ---- Gặp chặn đường (mục 52, CD7 #1067): hộp thoại Chiến / Bỏ chạy, vẽ từ `ambush-view.ts` (thuần) ----
-/** Hộp thoại đang mở (null = không có). Đồng hồ cục bộ chỉ để đo KHOẢNG TRÔI; máy chủ mới quyết (hết giờ = Chiến). */
-let ambushDlg: AmbushDialog | null = null;
-let ambushTimer: ReturnType<typeof setInterval> | null = null;
-const AMBUSH_TICK_MS = 250;
-const AMBUSH_BTN_ID: Readonly<Record<string, string>> = {
-  fight: "ambush-fight",
-  flee_coin: "ambush-flee-coin",
-  flee_exp: "ambush-flee-exp",
-};
-
-function setTextIfChanged(el: Element | null, text: string): void {
-  if (el && el.textContent !== text) el.textContent = text;
-}
-
-/** Vẽ lại hộp thoại theo đồng hồ hiện tại và gửi `ambushSeen` nếu đến lúc. Gọi mỗi `AMBUSH_TICK_MS`, khi nhận tin, khi trang hiện lại. */
-function renderAmbush(): void {
-  const d = ambushDlg;
-  if (!d) return;
-  const now = performance.now();
-  const v = ambushDialogView(d, now, potionCountOf(invSlots));
-  const reconnecting = document.body.classList.contains("reconnecting");
-  setTextIfChanged(document.getElementById("ambush-foe"), v.foe);
-  setTextIfChanged(document.getElementById("ambush-death-note"), v.deathNote); // mục 53: dòng cố định dưới nút Chiến
-  setTextIfChanged(document.getElementById("ambush-potion-note"), v.potionNote); // túi < 2 Hồi Huyết Đan: nhắc (rỗng thì ẩn)
-  // màn ngang thấp: có dòng nhắc đan thì nhãn "hoặc bỏ chạy, mất:" nhường chỗ (CSS `.has-potion-note`) để cả ba nút vẫn hiện, không phải cuộn
-  document.getElementById("ambush-modal")?.classList.toggle("has-potion-note", v.potionNote !== "");
-  const danger = document.getElementById("ambush-danger");
-  if (danger && danger.hidden === v.danger) danger.hidden = !v.danger; // mức tinh anh / cầm đầu: nhãn NGUY HIỂM
-  setTextIfChanged(document.getElementById("ambush-scene"), v.scene);
-  // đang nối lại: máy chủ ĐÓNG BĂNG đồng hồ, nên không đếm tiếp trên màn hình
-  setTextIfChanged(
-    document.getElementById("ambush-countdown"),
-    reconnecting ? "Tạm dừng" : v.waitingServer ? "Chờ…" : v.countdown,
+/** Bảng xếp hạng đang chọn. Giá trị đầu = `BOARD_IDS[0]` (`social-modal-wiring.test.ts` canh); `ui.ts` không import `shared/src/social.ts` để gói khởi động không kéo nó về. */
+let socialBoard: BoardId = "tuvi";
+const SOCIAL_BOARD_BTN = "social-board-btn-";
+/** Id các bảng xếp hạng theo thứ tự trên màn hình, đọc từ các nút của `index.html` (`social-modal-wiring.test.ts` canh khớp `BOARD_IDS`). */
+function socialBoardIds(): string[] {
+  return Array.from(
+    document.querySelectorAll<HTMLElement>(`#social-board-tabs [id^="${SOCIAL_BOARD_BTN}"]`),
+    (e) => e.id.slice(SOCIAL_BOARD_BTN.length),
   );
-  const fill = document.getElementById("ambush-bar-fill");
-  if (fill) {
-    const pct = Math.round((ambushRemainingMs(d, now) / AMBUSH_OFFER_MS) * 100);
-    const w = `${Math.min(100, Math.max(0, pct))}%`;
-    if (fill.style.width !== w) fill.style.width = w;
-  }
-  for (const b of v.buttons) {
-    const el = document.getElementById(AMBUSH_BTN_ID[b.choice]);
-    if (!el) continue;
-    setTextIfChanged(el.querySelector(".ab-label"), b.label);
-    // gợi ý phím chỉ có nghĩa khi có chuột / bàn phím (điện thoại cảm ứng không có Enter)
-    const keyHint = b.choice === "fight" && window.matchMedia("(pointer: fine)").matches;
-    setTextIfChanged(el.querySelector(".ab-sub"), keyHint ? `${b.sub} · Enter` : b.sub);
-    el.setAttribute("aria-disabled", String(!b.enabled || reconnecting));
-    el.setAttribute("aria-label", b.aria);
-  }
-  setTextIfChanged(
-    document.getElementById("ambush-note"),
-    reconnecting ? "Đang nối lại… đồng hồ tạm dừng." : v.note,
-  );
-  if (!reconnecting && ambushNeedsSeen(d, document.visibilityState === "visible")) {
-    // chỉ coi là ĐÃ GỬI khi tin thật sự đi (callback trả true); không thì lần vẽ sau thử lại
-    if (callbacks?.onAmbushSeen?.({ id: d.offer.id }) === true) ambushDlg = ambushMarkSeen(d);
-  }
 }
 
-/** Người chơi chọn (bấm nút / Enter / Y): `ambush-view.ts` quyết có gửi không (khoá 700 ms, đang chờ, nút mờ). */
-function pickAmbush(choice: unknown): void {
-  const d = ambushDlg;
-  if (!d || document.body.classList.contains("reconnecting")) return;
-  const r = chooseAmbush(d, choice, performance.now());
-  // như `pickFlee`: tin trả lời đến đồng bộ (máy chủ giả: đổi phòng đóng hộp thoại ngay) thì KHÔNG ghi đè trạng thái mới bằng bản cũ
-  if (r.send !== null && callbacks?.onAmbushChoose?.(r.send) === true && ambushDlg === d)
-    ambushDlg = r.dialog; // ngoại-lệ-talk-dialog: `dialog` của hộp thoại phục kích, KHÔNG phải `NpcDef.dialog` (client/build/strip-server-text.test.ts)
-  renderAmbush();
-}
-
-function hideAmbushImpl(): void {
-  hideArenaImpl();
-  hideArenaResult();
-  if (ambushTimer !== null) {
-    clearInterval(ambushTimer);
-    ambushTimer = null;
-  }
-  ambushDlg = null;
-  const el = document.getElementById("ambush-modal");
-  if (el) el.hidden = true;
-  document.body.classList.remove("in-ambush");
-  if (modalStack.remove("ambush-modal")) returnFocus(null);
-}
-
-/** Gắn sự kiện một lần lúc khởi tạo: bấm ba nút, phím Enter / Y = Chiến, trang hiện lại thì gửi `ambushSeen` đang nợ. */
-function bindAmbushDom(): void {
-  for (const id of Object.values(AMBUSH_BTN_ID)) {
-    const el = document.getElementById(id);
-    el?.addEventListener("click", () => pickAmbush(el.dataset.choice));
-  }
-  // pha BẮT: chạy trước bộ phím của thế giới. Enter trên NÚT đang có focus để nút đó nhận (click gốc); Enter / Y khi focus ở khung = Chiến. KHÔNG phím chữ nào chọn bỏ chạy.
-  window.addEventListener(
-    "keydown",
-    (e) => {
-      if (!ambushDlg || e.defaultPrevented || e.repeat || e.ctrlKey || e.altKey || e.metaKey)
-        return;
-      const choice = ambushChoiceForKey(e.code);
-      if (choice === null) return;
-      const active = document.activeElement;
-      if (
-        e.code !== "KeyY" &&
-        active instanceof HTMLButtonElement &&
-        active.closest("#ambush-modal")
-      )
-        return;
-      e.preventDefault();
-      pickAmbush(choice);
-    },
-    true,
-  );
-  document.addEventListener("visibilitychange", () => {
-    if (ambushDlg) renderAmbush();
-  });
-}
-
-// ---- Đấu trường gặp chặn đường (mục 52, CD7 bước 3): HUD + bảng xác nhận bỏ chạy + thẻ kết quả, vẽ từ `arena-hud-view.ts` (thuần) ----
-/** HUD đang hiện (null = không ở đấu trường). Mỗi `ambushState` (mỗi giây) làm mới đồng hồ + giá; máy chủ quyết kết cục. */
-let arenaHud: ArenaHud | null = null;
-let arenaTimer: ReturnType<typeof setInterval> | null = null;
-let arenaResultTimer: ReturnType<typeof setTimeout> | null = null;
-const ARENA_RESULT_MS = 6_000;
-const FLEE_BTN_ID: Readonly<Record<string, string>> = {
-  flee_coin: "aflee-coin",
-  flee_exp: "aflee-exp",
-};
-
+// ---- Gặp chặn đường + đấu trường (mục 52, CD7): NẠP LƯỜI (`panels/ambush-modal.ts`, #2383 ứng viên 5) ----
+// `ui.ts` giữ vỏ mỏng các phương thức (`onAmbushOffer` / `onAmbushEnd` / `onAmbushState` / `hideAmbush`) và hai phép đọc DOM (`isAmbushOpen`, `fleeSheetOpen`); trạng thái + phần vẽ + nối nút / phím ở panel.
+/** Bảng xác nhận bỏ chạy ở đấu trường đang mở? (đọc DOM: `closeAllModals` cần biết mà không phải kéo chunk) */
 function fleeSheetOpen(): boolean {
   const el = document.getElementById("ambush-flee-modal");
   return Boolean(el && !el.hidden);
 }
 
-/** Vẽ lại HUD (và bảng xác nhận nếu đang mở) theo đồng hồ hiện tại. */
-function renderArena(): void {
-  const h = arenaHud;
-  if (!h) return;
-  const v = arenaHudView(h, performance.now());
-  const reconnecting = document.body.classList.contains("reconnecting");
-  const clock = document.getElementById("ahud-clock");
-  setTextIfChanged(clock, reconnecting ? "Tạm dừng" : v.waitingServer ? "Chờ…" : v.countdown);
-  clock?.classList.toggle("urgent", v.urgent && !reconnecting);
-  const flee = document.getElementById("ahud-flee");
-  flee?.setAttribute("aria-disabled", String(!v.canOpenFlee || reconnecting));
-  flee?.setAttribute("aria-label", `Bỏ chạy giữa trận. ${v.announce}`);
-  setTextIfChanged(
-    document.getElementById("ahud-note"),
-    reconnecting ? "Đang nối lại…" : v.confirming ? "" : v.note,
-  );
-  // vận bỏ chạy (mục 53): thanh đầy dần trong 1 giây; bảng xác nhận đóng để người chơi thấy trận (vận KHÔNG bất khả xâm phạm)
-  const fleeBar = document.getElementById("ahud-flee-bar");
-  if (fleeBar) {
-    const show = v.fleeing && !reconnecting;
-    if (fleeBar.hidden === show) fleeBar.hidden = !show;
-    const fill = document.getElementById("ahud-flee-fill");
-    const w = `${Math.round(v.fleeFrac * 100)}%`;
-    if (fill && fill.style.width !== w) fill.style.width = w;
-  }
-  if (!h.confirming && fleeSheetOpen()) closeFleeSheet();
-  if (!fleeSheetOpen()) return;
-  setTextIfChanged(document.getElementById("aflee-text"), v.confirmText);
-  v.buttons.forEach((b) => {
-    const el = document.getElementById(FLEE_BTN_ID[b.choice]);
-    if (!el) return;
-    setTextIfChanged(el.querySelector(".ab-label"), b.label);
-    setTextIfChanged(el.querySelector(".ab-sub"), b.sub);
-    el.setAttribute("aria-disabled", String(!b.enabled || reconnecting));
-    el.setAttribute("aria-label", b.aria);
-  });
-  setTextIfChanged(
-    document.getElementById("aflee-note"),
-    reconnecting ? "Đang nối lại… chưa bỏ chạy được." : v.note,
-  );
-}
-
-function openFleeSheet(): void {
-  const h = arenaHud;
-  if (!h || document.body.classList.contains("reconnecting") || fleeSheetOpen()) return;
-  arenaHud = setFleeConfirm(h, true, performance.now());
-  const el = document.getElementById("ambush-flee-modal");
-  if (!el) return;
-  el.hidden = false;
-  modalStack.push("ambush-flee-modal", document.getElementById("ahud-flee"));
-  // focus vào KHUNG, không vào nút giá: đang bấm phím chiến đấu thì không được chọn nhầm cách trả
-  el.focus();
-  renderArena();
-}
-
-/** Đóng bảng xác nhận ("Ở lại đánh" / Esc). Đang chờ phản hồi của lựa chọn đã gửi thì giữ (không rút lại giữa chừng). */
-function closeFleeSheet(): void {
-  const el = document.getElementById("ambush-flee-modal");
-  if (!el || el.hidden) return;
-  if (arenaHud) {
-    const next = setFleeConfirm(arenaHud, false, performance.now());
-    if (next.confirming) return;
-    arenaHud = next;
-  }
-  el.hidden = true;
-  if (modalStack.remove("ambush-flee-modal")) returnFocus(document.getElementById("ahud-flee"));
-  renderArena();
-}
-
-/** Người chơi chọn cách trả ở bảng xác nhận (chỉ nút giá mới gửi; không phím tắt chữ cái). */
-function pickFlee(choice: unknown): void {
-  const h = arenaHud;
-  if (!h || document.body.classList.contains("reconnecting")) return;
-  const r = fleeArena(h, choice, performance.now());
-  if (r.send !== null && callbacks?.onAmbushFlee?.(r.send) === true) {
-    // tin trả lời (`ambushState` có `fleeMs`) có thể đến ĐỒNG BỘ ngay trong lúc gửi (máy chủ giả `?ambush=mock`) và đã làm mới `arenaHud`: chỉ ghi thêm dấu "đã gửi", KHÔNG ghi đè bản mới
-    arenaHud =
-      arenaHud === h ? r.hud : arenaHud === null ? null : { ...arenaHud, sent: r.hud.sent };
-  }
-  renderArena();
-}
-
-function hideArenaResult(): void {
-  if (arenaResultTimer !== null) {
-    clearTimeout(arenaResultTimer);
-    arenaResultTimer = null;
-  }
-  const card = document.getElementById("ambush-result");
-  if (card) card.hidden = true;
-}
-
-/** Thẻ kết quả ở đấu trường (thắng liệt kê thưởng; bỏ chạy / thua / hết giờ nói đúng cái giá). Tự ẩn sau `ARENA_RESULT_MS` hoặc khi đổi phòng. */
-function showArenaResult(end: Parameters<typeof ambushEndView>[0]): void {
-  const v = ambushEndView(end);
-  const card = document.getElementById("ambush-result");
-  const title = document.getElementById("ar-title");
-  const list = document.getElementById("ar-lines");
-  if (!card || !title || !list || v.silent) return;
-  card.className = `ambush-result ${v.tone}`;
-  title.textContent = v.title;
-  list.replaceChildren(
-    ...v.lines.map((t) => {
-      const li = document.createElement("li");
-      li.textContent = t;
-      return li;
-    }),
-  );
-  card.hidden = false;
-  if (arenaResultTimer !== null) clearTimeout(arenaResultTimer);
-  arenaResultTimer = setTimeout(hideArenaResult, ARENA_RESULT_MS);
-}
-
-/** Gỡ HUD đấu trường + bảng xác nhận (hết trận / đổi phòng); KHÔNG đụng thẻ kết quả. */
-function hideArenaImpl(): void {
-  if (arenaTimer !== null) {
-    clearInterval(arenaTimer);
-    arenaTimer = null;
-  }
-  arenaHud = null;
-  const hud = document.getElementById("ambush-hud");
-  if (hud) hud.hidden = true;
-  const sheet = document.getElementById("ambush-flee-modal");
-  if (sheet) sheet.hidden = true;
-  document.body.classList.remove("in-arena");
-  modalStack.remove("ambush-flee-modal");
-}
-
-/** Gắn sự kiện một lần lúc khởi tạo: nút Bỏ chạy ở HUD (mở xác nhận), hai nút giá, "Ở lại đánh". */
-function bindArenaDom(): void {
-  const flee = document.getElementById("ahud-flee");
-  flee?.addEventListener("click", () => {
-    if (flee.getAttribute("aria-disabled") !== "true") openFleeSheet();
-  });
-  for (const id of Object.values(FLEE_BTN_ID)) {
-    const el = document.getElementById(id);
-    el?.addEventListener("click", () => pickFlee(el.dataset.choice));
-  }
-  document.getElementById("aflee-cancel")?.addEventListener("click", closeFleeSheet);
-}
-
-// ---- Trùm thế giới (M9.7, #1026): banner + tab Sự kiện, vẽ từ `world-boss-view.ts` ----
-/** Tin `worldBoss` MỚI NHẤT (mọi phase) + đồng hồ máy khách lúc nhận (chỉ để đo KHOẢNG TRÔI của đồng hồ đếm ngược, không phải giờ tuyệt đối). */
-let wbLast: { msg: WorldBossMsg; at: number } | null = null;
-/** Kết quả của sự kiện vừa kết thúc, hiện thay banner một lúc (`WB_RESULT_MS`). */
-let wbResult: { text: string; tone: "info" | "good" | "bad" } | null = null;
-let wbResultTimer: ReturnType<typeof setTimeout> | null = null;
-/** Bộ điều tiết xin sự kiện trùm thế giới (`AskGate`): không xin lại trong 20 giây khi đã có tin; quá 6 giây chưa thấy tin thì hiện nút "Tải lại". */
-const wbGate = new AskGate();
-let wbTabTimer: ReturnType<typeof setTimeout> | null = null;
-let wbTickTimer: ReturnType<typeof setInterval> | null = null;
-/** Danh sách đóng góp mở sẵn trên màn rộng; điện thoại / khung thấp thu gọn (bấm "Xem đóng góp" để mở). */
-let wbExpanded =
-  typeof window !== "undefined" && window.innerWidth >= 900 && window.innerHeight >= 500;
-let wbTopKey = "";
-let wbScheduleBuilt = false;
-const WB_RESULT_MS = 10_000;
-/** Tin kết thúc giống hệt đến lại trong chừng này thì không toast lần hai (gửi lại khi vào phòng / nối lại). */
-const WB_DUP_MS = 60_000;
-
 function socialFlagOn(): boolean {
   return typeof window !== "undefined" && socialEnabled(window.location.search);
-}
-
-function setWbText(id: string, t: string) {
-  const e = $(id);
-  if (e.textContent !== t) e.textContent = t;
-}
-
-/** Xin sự kiện trùm thế giới (bỏ qua nếu vừa xin chưa lâu và đã có tin; `force` = bấm "Tải lại" / tin đã quá hạn). */
-function requestWorldBoss(force = false) {
-  if (!wbGate.tryAsk(performance.now(), wbLast !== null, force)) return;
-  callbacks?.onWorldBossGet?.();
-  if (wbTabTimer !== null) clearTimeout(wbTabTimer);
-  wbTabTimer = null;
-  if (!wbLast) {
-    wbTabTimer = setTimeout(() => {
-      wbTabTimer = null;
-      renderWbTab();
-    }, wbGate.waitMsValue + 50);
-  }
-}
-
-/** Banner đầu màn hình: đếm ngược / máu / phần đóng góp của mình / danh sách đóng góp, hoặc kết quả vừa kết thúc. Trả `true` nếu cần đồng hồ chạy. */
-function renderWbBanner(): boolean {
-  const banner = $("wb-banner");
-  const hide = () => {
-    if (!banner.hidden) banner.hidden = true;
-    return false;
-  };
-  if (!socialFlagOn()) return hide();
-  if (wbResult) {
-    banner.hidden = false;
-    banner.dataset.tone = wbResult.tone;
-    for (const id of ["wb-title", "wb-hp", "wb-mine"]) setWbText(id, "");
-    $("wb-timer").parentElement!.hidden = true;
-    $("wb-title").parentElement!.hidden = true;
-    $("wb-mine").hidden = true;
-    $("wb-toggle").hidden = true;
-    $("wb-top").hidden = true;
-    const r = $("wb-result");
-    r.hidden = false;
-    setWbText("wb-result", wbResult.text);
-    return false;
-  }
-  if (!wbLast) return hide();
-  const v = worldBossView(wbLast.msg, performance.now() - wbLast.at);
-  if (!bannerShown(v)) return hide();
-  banner.hidden = false;
-  banner.dataset.tone = "info";
-  $("wb-result").hidden = true;
-  $("wb-title").parentElement!.hidden = false;
-  $("wb-timer").parentElement!.hidden = v.leftMs === null;
-  setWbText("wb-title", v.title);
-  setWbText("wb-hp", v.hp);
-  setWbText("wb-timer-label", v.timerLabel);
-  setWbText("wb-timer", v.timer);
-  setWbText("wb-mine", v.mineText);
-  $("wb-mine").hidden = v.mineText === "";
-  $("wb-mine").classList.toggle("low", v.mineEligible === false);
-  const hasTop = v.top.length > 0;
-  const toggle = $("wb-toggle");
-  toggle.hidden = !hasTop;
-  toggle.setAttribute("aria-expanded", wbExpanded ? "true" : "false");
-  setWbText("wb-toggle", wbExpanded ? "Ẩn đóng góp" : "Xem đóng góp");
-  const list = $("wb-top");
-  list.hidden = !(hasTop && wbExpanded);
-  const key = v.top.map((r) => `${r.rank}|${r.name}|${r.title}|${r.pct}`).join("\n");
-  if (key !== wbTopKey) {
-    wbTopKey = key;
-    list.textContent = "";
-    for (const r of v.top) {
-      const li = document.createElement("li");
-      const n = document.createElement("span");
-      n.className = "n";
-      n.textContent = r.name;
-      li.append(n);
-      if (r.title) {
-        const t = document.createElement("span");
-        t.className = "t";
-        t.textContent = r.title;
-        li.append(t);
-      }
-      const pct = document.createElement("span");
-      pct.className = "pct";
-      pct.textContent = r.pct;
-      li.append(pct);
-      list.append(li);
-    }
-  }
-  return v.leftMs !== null;
-}
-
-/** Tab "Sự kiện": trạng thái hiện tại (đếm ngược / đang diễn ra / kết quả / chưa có) + bảng lịch hằng ngày (dữ liệu tĩnh của shared, giờ máy chủ). Trả `true` nếu cần đồng hồ chạy. */
-function renderWbTab(): boolean {
-  if (!socialModalOpen || socialTab !== "event") return false;
-  if (!wbScheduleBuilt) {
-    wbScheduleBuilt = true;
-    const rows = scheduleRows(WORLD_BOSS_SCHEDULE);
-    $("wbt-empty").hidden = rows.length > 0;
-    $("wbt-wrap").hidden = rows.length === 0;
-    const body = $("wbt-body");
-    body.textContent = "";
-    for (const r of rows) {
-      const tr = document.createElement("tr");
-      const cells: [string, string][] = [
-        [r.time, "c-time"],
-        [r.boss, "c-name"],
-        [r.map, ""],
-        [r.duration, "c-num nw"],
-      ];
-      for (const [t, cls] of cells) {
-        const td = document.createElement("td");
-        td.textContent = t;
-        if (cls) td.className = cls;
-        tr.append(td);
-      }
-      body.append(tr);
-    }
-    setWbText("wbt-tz", rows.length > 0 ? SCHEDULE_TZ_NOTE : "");
-  }
-  const retry = $("wbt-retry");
-  if (!wbLast) {
-    const stale = wbGate.stale(performance.now(), false);
-    setWbText(
-      "wbt-status",
-      stale ? "Chưa nhận được thông tin sự kiện. Thử tải lại nhé." : "Đang tải sự kiện…",
-    );
-    setWbText("wbt-detail", "");
-    retry.hidden = !stale;
-    return false;
-  }
-  retry.hidden = true;
-  const v = worldBossView(wbLast.msg, performance.now() - wbLast.at);
-  if (v.active && v.overdueMs > WB_OVERDUE_MS) {
-    setWbText("wbt-status", "Đang cập nhật sự kiện…");
-    setWbText("wbt-detail", "");
-    return false;
-  }
-  let status: string;
-  let detail = "";
-  if (v.phase === "none" || v.phase === "ended") status = v.resultText;
-  else if (v.phase === "soon")
-    status = `${v.title}: ${v.timerLabel.toLowerCase()} ${v.timer}`.trim();
-  else {
-    status = `${v.title}: đang diễn ra${v.timer ? `, còn ${v.timer}` : ""}.`;
-    detail = [v.hp, v.mineText].filter(Boolean).join(" · ");
-  }
-  setWbText("wbt-status", status);
-  setWbText("wbt-detail", detail);
-  return v.active && v.leftMs !== null;
-}
-
-/** Bật / tắt đồng hồ 1 giây theo nhu cầu (banner hoặc tab Sự kiện đang hiện đồng hồ); không có gì đếm thì KHÔNG chạy gì nền. */
-function syncWbTick() {
-  // vẽ CẢ HAI trước rồi mới gộp (`a || b` sẽ bỏ qua vế sau khi vế đầu đúng: tab Sự kiện không được vẽ lại khi banner đang đếm)
-  const banner = renderWbBanner();
-  const tab = renderWbTab();
-  const need = banner || tab;
-  if (need && wbTickTimer === null) {
-    wbTickTimer = setInterval(() => {
-      const b = renderWbBanner();
-      const t = renderWbTab();
-      if (!b && !t) syncWbTick();
-    }, 1000);
-  } else if (!need && wbTickTimer !== null) {
-    clearInterval(wbTickTimer);
-    wbTickTimer = null;
-  }
-}
-
-// ---- Thành tựu + danh hiệu (M9.8, #1027): tab Thành tựu, vẽ từ `achievement-view.ts` ----
-/** Sổ thành tựu MỚI NHẤT (đã làm sạch) của chính mình; `null` = chưa nhận. Danh hiệu đang đeo lấy từ đây, KHÔNG đoán trước khi bấm. */
-let achLast: AchievementsMsg | null = null;
-/** Thành tựu mới đạt mà chưa xem (đánh dấu "Mới" + chấm trên nút HUD); xoá khi rời tab Thành tựu / đóng bảng. */
-const achNew = new Set<string>();
-const achGate = new AskGate();
-let achTimer: ReturnType<typeof setTimeout> | null = null;
-/** Đang chờ máy chủ trả lời việc đổi danh hiệu (`undefined` = không chờ; `null` = đang gỡ). Hết `ACH_TITLE_WAIT_MS` mà chưa thấy thì thôi chờ. */
-let achPending: string | null | undefined;
-let achPendingTimer: ReturnType<typeof setTimeout> | null = null;
-/** Nhóm mở / đóng do NGƯỜI CHƠI chọn (vẽ lại không làm mất lựa chọn). */
-const achOpen = new Map<string, boolean>();
-/** Mục gập "Còn N danh hiệu chưa mở" của tab Thành tựu đang mở? (mặc định gập; giữ qua các lần vẽ lại) */
-let achLockedOpen = false;
-const ACH_TITLE_WAIT_MS = 5_000;
-/** Đã hiện danh sách thành tựu cho người chơi thấy kể từ lúc vào tab (điều kiện để xoá dấu "Mới" khi rời). */
-let achViewed = false;
-
-function achEl(id: string): HTMLElement {
-  return $(id);
-}
-
-/** Chấm "có thành tựu mới" trên nút HUD Xã hội (hình tròn, không chỉ màu) + nhãn đọc màn hình. */
-function syncAchDot() {
-  const btn = $("btn-social");
-  const on = achNew.size > 0 && !(socialModalOpen && socialTab === "ach");
-  btn.classList.toggle("has-new", on);
-  const base = "Xã hội: xếp hạng, thành tựu, sự kiện (Phím Shift+G)";
-  btn.setAttribute("aria-label", on ? `${base}. Có thành tựu mới` : base);
-}
-
-/** Rời tab Thành tựu (đổi tab / đóng bảng): nếu người chơi ĐÃ thấy danh sách thì xoá dấu "Mới" + chấm trên nút HUD; chưa từng thấy (mới đạt lúc đang ở tab khác) thì giữ. */
-function leaveAch() {
-  if (!achViewed) return;
-  achViewed = false;
-  if (achNew.size === 0) return;
-  achNew.clear();
-  syncAchDot();
-}
-
-function requestAch(force = false) {
-  const now = performance.now();
-  if (!achGate.tryAsk(now, achLast !== null, force)) return;
-  callbacks?.onAchievementsGet?.();
-  if (achTimer !== null) clearTimeout(achTimer);
-  achTimer = null;
-  if (!achLast) {
-    achTimer = setTimeout(() => {
-      achTimer = null;
-      renderAch();
-    }, achGate.waitMsValue + 50);
-  }
-}
-
-/** Vẽ tab Thành tựu: tóm tắt, danh hiệu (radiogroup), thành tựu theo nhóm (details). Đổ chữ bằng `textContent`; vẽ lại giữ nhóm người chơi đã mở / đóng. */
-function renderAch() {
-  if (!socialModalOpen || socialTab !== "ach") return;
-  const status = achEl("ach-status");
-  const retry = achEl("ach-retry");
-  const body = achEl("ach-body");
-  if (!achLast) {
-    const stale = achGate.stale(performance.now(), false);
-    status.hidden = false;
-    status.textContent = stale
-      ? "Chưa nhận được sổ thành tựu. Thử tải lại nhé."
-      : "Đang tải sổ thành tựu…";
-    retry.hidden = !stale;
-    body.hidden = true;
-    achEl("ach-summary").textContent = "";
-    return;
-  }
-  status.hidden = true;
-  retry.hidden = true;
-  body.hidden = false;
-  const v = achievementsView(achLast, achNew);
-  achViewed = true;
-  achEl("ach-summary").textContent = v.summary;
-  achEl("ach-worn").textContent = achPending !== undefined ? "Đang đổi danh hiệu…" : v.wornText;
-  // danh hiệu: một nút "Không đeo" + mỗi danh hiệu một nút (khoá thì aria-disabled + nói cách mở bằng CHỮ)
-  const titles = achEl("ach-titles");
-  titles.textContent = "";
-  const mkTitle = (
-    id: string | null,
-    text: string,
-    checked: boolean,
-    locked: boolean,
-    hint: string,
-  ) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "ach-title" + (checked ? " on" : "") + (locked ? " locked" : "");
-    b.setAttribute("role", "radio");
-    b.setAttribute("aria-checked", checked ? "true" : "false");
-    if (locked) b.setAttribute("aria-disabled", "true");
-    const t = document.createElement("span");
-    t.className = "ach-title-text";
-    t.textContent = text;
-    b.append(t);
-    if (hint) {
-      const h = document.createElement("span");
-      h.className = "ach-title-hint";
-      h.textContent = hint;
-      b.append(h);
-    }
-    b.addEventListener("click", () => {
-      if (locked || checked || achPending !== undefined) return;
-      achPending = id;
-      if (achPendingTimer !== null) clearTimeout(achPendingTimer);
-      achPendingTimer = setTimeout(() => {
-        achPendingTimer = null;
-        achPending = undefined;
-        renderAch();
-      }, ACH_TITLE_WAIT_MS);
-      callbacks?.onTitleSet?.(id);
-      renderAch();
-    });
-    titles.append(b);
-  };
-  mkTitle(null, "Không đeo", v.worn === null, false, "");
-  const split = splitTitles(v.titles);
-  for (const t of split.open) mkTitle(t.id, t.text, t.worn, false, "");
-  // danh hiệu CHƯA mở: một mục gập "Còn N danh hiệu chưa mở" (giữ trạng thái mở / đóng người chơi đã chọn), mỗi cái chỉ là chữ: tên + cách mở
-  const lockedBox = achEl("ach-locked") as HTMLDetailsElement;
-  lockedBox.hidden = split.locked.length === 0;
-  achEl("ach-locked-sum").textContent = split.lockedLabel;
-  lockedBox.open = achLockedOpen;
-  if (!lockedBox.dataset.wired) {
-    lockedBox.dataset.wired = "1";
-    lockedBox.addEventListener("toggle", () => (achLockedOpen = lockedBox.open));
-  }
-  const lockedList = achEl("ach-locked-list");
-  lockedList.textContent = "";
-  for (const t of split.locked) {
-    const li = document.createElement("li");
-    li.className = "ach-item";
-    const name = document.createElement("b");
-    name.className = "ach-name";
-    name.textContent = t.text;
-    const how = document.createElement("p");
-    how.className = "ach-desc";
-    how.textContent = t.hint;
-    li.append(name, how);
-    lockedList.append(li);
-  }
-  // thành tựu theo nhóm
-  const groups = achEl("ach-groups");
-  groups.textContent = "";
-  const few = v.total <= 12;
-  v.groups.forEach((g, gi) => {
-    const det = document.createElement("details");
-    det.className = "ach-group";
-    const hasNew = g.items.some((i) => i.isNew);
-    det.open = achOpen.get(g.id) ?? (few || gi === 0 || hasNew);
-    det.addEventListener("toggle", () => achOpen.set(g.id, det.open));
-    const sum = document.createElement("summary");
-    sum.textContent = `${g.label} (${g.done} / ${g.total})`;
-    det.append(sum);
-    const ul = document.createElement("ul");
-    ul.className = "ach-list";
-    for (const it of g.items) {
-      const li = document.createElement("li");
-      li.className = "ach-item" + (it.done ? " done" : "") + (it.isNew ? " new" : "");
-      const head = document.createElement("div");
-      head.className = "ach-head";
-      const name = document.createElement("b");
-      name.className = "ach-name";
-      name.textContent = it.name;
-      head.append(name);
-      if (it.isNew) {
-        const n = document.createElement("span");
-        n.className = "ach-badge";
-        n.textContent = "Mới";
-        head.append(n);
-      }
-      const st = document.createElement("span");
-      st.className = "ach-state";
-      st.textContent = it.done ? (it.at ? `Hoàn thành · ${it.at}` : "Hoàn thành") : it.progress;
-      head.append(st);
-      li.append(head);
-      const d = document.createElement("p");
-      d.className = "ach-desc";
-      d.textContent = it.desc;
-      li.append(d);
-      if (!it.done) {
-        const bar = document.createElement("div");
-        bar.className = "ach-bar";
-        bar.setAttribute("role", "progressbar");
-        bar.setAttribute("aria-label", `Tiến độ: ${it.name}`);
-        bar.setAttribute("aria-valuemin", "0");
-        bar.setAttribute("aria-valuemax", "100");
-        bar.setAttribute("aria-valuenow", String(it.pct));
-        bar.setAttribute("aria-valuetext", it.progress);
-        const fill = document.createElement("i");
-        fill.style.width = `${it.pct}%`;
-        bar.append(fill);
-        li.append(bar);
-      }
-      if (it.reward) {
-        const r = document.createElement("p");
-        r.className = "ach-reward";
-        r.textContent = it.reward;
-        li.append(r);
-      }
-      ul.append(li);
-    }
-    det.append(ul);
-    groups.append(det);
-  });
 }
 
 /** Hai ô nhập Linh thạch của tab Quỹ (qty-stepper.ts, mục 47), gắn một lần ở `init`. Trạng thái của hai tab Kho đồ / Nội vụ nằm ở `panels/sect-tabs.ts` (nạp lười, #1702 P2 PR 2). */
@@ -2233,6 +1376,94 @@ const limboDeps: LimboDeps = { askActConfirm, ghostClick, toast: (m) => ui.toast
 /** Hàng đợi lời gọi vào module màn Hoàng Tuyền (đã nạp thì đồng bộ; chưa thì xếp hàng đúng thứ tự `show` -> `update` -> `hide`). */
 const limboRunner = createPanelRunner(uiPanelsLoader, (m) => m.limbo.init(limboDeps));
 
+// ---- Bảng Xã hội (Xếp hạng + Thành tựu + Sự kiện) và banner trùm thế giới: NẠP LƯỜI (`panels/social-modal.ts`, #2383 ứng viên 4) ----
+// `ui.ts` giữ cờ ý định mở (`socialModalOpen`), tab và bảng đang chọn, nối nút / phím và vỏ mỏng các phương thức; kho tin, phần vẽ, hẹn giờ và đồng hồ banner ở panel.
+const socialDeps: SocialDeps = {
+  open: () => socialModalOpen,
+  tab: () => socialTab,
+  board: () => socialBoard,
+  noSect: () => currentSect === null,
+  callbacks: () => callbacks,
+  toast: (m) => ui.toast(m),
+};
+const socialRunner = createPanelRunner(uiPanelsLoader, (m) => m.social.init(socialDeps));
+type SocialApi = Awaited<ReturnType<typeof loadUiPanels>>["social"];
+
+/**
+ * Chạy `fn` với module bảng Xã hội. Chunk đã nạp thì chạy ĐỒNG BỘ (như khi còn ở `ui.ts`); chưa thì chờ chunk rồi chạy, giữ đúng thứ tự gọi (tin cũ không đè tin mới).
+ * `load: false` = việc dọn dẹp, chỉ chạy nếu chunk đã nạp hoặc đang có lời gọi chờ. Tải lỗi: bỏ lời gọi; `userAction` thì báo, lần mở sau thử tải lại.
+ */
+function withSocial(
+  fn: (s: SocialApi) => void,
+  opts: { load?: boolean; userAction?: boolean } = {},
+) {
+  socialRunner.run((m) => fn(m.social), {
+    load: opts.load,
+    onFail: opts.userAction
+      ? () => showToastLine({ text: "Chưa tải được bảng Xã hội, hãy thử lại.", tone: "bad" }, 4000)
+      : undefined,
+  });
+}
+
+// ---- Gặp chặn đường + đấu trường: NẠP LƯỜI (`panels/ambush-modal.ts`, #2383 ứng viên 5) ----
+const ambushDeps: AmbushDeps = {
+  invSlots: () => invSlots,
+  callbacks: () => callbacks,
+  toast: (m) => ui.toast(m),
+  closeOthersForOffer: () => {
+    ui.closeAllModals();
+    ui.closeDuelEndModal();
+    ui.closeDialog();
+    ui.closePlayerMenu();
+  },
+};
+const ambushRunner = createPanelRunner(uiPanelsLoader, (m) => m.ambush.init(ambushDeps));
+type AmbushApi = Awaited<ReturnType<typeof loadUiPanels>>["ambush"];
+
+/**
+ * Chạy `fn` với module chặn đường. Chunk đã nạp thì chạy ĐỒNG BỘ (như khi còn ở `ui.ts`); chưa thì chờ chunk rồi chạy, giữ đúng thứ tự tin (`offer` -> `state` -> `end`).
+ * `load: false` = việc dọn dẹp (đóng hộp thoại, bảng bỏ chạy): chỉ chạy nếu chunk đã nạp hoặc đang có lời gọi chờ. Tải lỗi: bỏ lời gọi (tin máy chủ, người chơi không thao tác).
+ */
+function withAmbush(fn: (a: AmbushApi) => void, opts: { load?: boolean } = {}) {
+  ambushRunner.run((m) => fn(m.ambush), { load: opts.load });
+}
+
+// ---- Cửa hàng NPC + Lò Rèn / Lò Đan / Bàn Phù: NẠP LƯỜI (`panels/shop-forge-modal.ts`, #1702 P2, #2383 ứng viên 2) ----
+// `ui.ts` giữ cờ ý định mở (`shopModalOpen`, `forgeModalOpen`), ví, túi và vỏ mỏng `toggleShopModal` / `toggleForgeModal`; phần vẽ và trạng thái riêng của cửa hàng (NPC, tab, chuỗi tìm, số lượng) ở panel.
+const shopForgeDeps: ShopForgeDeps = {
+  invSlots: () => invSlots,
+  coin: () => currentCoin,
+  realm: () => currentRealm,
+  tier: () => currentTier,
+  lastForgedItemId: () => lastForgedItemId,
+  callbacks: () => callbacks,
+  toast: (m) => ui.toast(m),
+  askActConfirm,
+  ghostClick,
+  applyItemVisual,
+  markConfirmFromShop: () => {
+    actConfirmFromShop = true;
+  },
+};
+const shopForgeRunner = createPanelRunner(uiPanelsLoader, (m) => m.shopForge.init(shopForgeDeps));
+type ShopForgeApi = Awaited<ReturnType<typeof loadUiPanels>>["shopForge"];
+
+/** Chạy `fn` với module cửa hàng / lò rèn: chunk đã nạp thì ĐỒNG BỘ (như khi còn ở `ui.ts`), chưa thì chờ chunk rồi chạy, giữ đúng thứ tự gọi. Tải lỗi: bỏ lời gọi và báo người chơi thử lại. */
+function withShopForge(fn: (s: ShopForgeApi) => void) {
+  shopForgeRunner.run((m) => fn(m.shopForge), {
+    onFail: () =>
+      showToastLine({ text: "Chưa tải được cửa hàng / lò rèn, hãy thử lại.", tone: "bad" }, 4000),
+  });
+}
+
+function renderForgeModal() {
+  withShopForge((s) => s.renderForge());
+}
+
+function renderShopModal() {
+  withShopForge((s) => s.renderShop());
+}
+
 /** Giới hạn thành viên theo cấp tông, lấy từ ảnh chụp Nội vụ (chunk tab chưa nạp / chưa có ảnh chụp thì mức cấp 1). */
 const hallMembersCap = () => sectMembersCap(peekUiPanels()?.sectTabs.hallView()?.caps.members);
 
@@ -2723,110 +1954,6 @@ function renderCharModalImpl() {
   }
 }
 
-// ---------- Giao diện rèn đồ ở Thợ rèn (#32) ----------
-
-function renderForgeModal() {
-  withFocusKept($("forge-modal"), renderForgeModalImpl);
-}
-
-function renderForgeModalImpl() {
-  const npc = NPC_BY_ID[forgeNpcId];
-  // Tiêu đề, dòng phụ và nút theo TRẠM của NPC (#514): Lò Rèn / Lò Đan / Bàn Phù, chữ từ `CRAFT_STATIONS` (shared); NPC cũ không có `station` = Lò Rèn
-  $("forge-title").textContent = craftTitle(npc);
-  $("forge-sub").textContent = craftSubtitle(npc);
-  const list = $("forge-list");
-  list.replaceChildren();
-
-  const recipes = RECIPES.filter((r) => r.npcId === forgeNpcId);
-  for (const rec of recipes) {
-    const outDef = ITEM_BY_ID[rec.output.itemId];
-    if (!outDef) continue;
-
-    const card = document.createElement("div");
-    card.className = `forge-card${lastForgedItemId === outDef.id ? " forged-flash" : ""}`;
-
-    const top = document.createElement("div");
-    top.className = "forge-top";
-
-    const info = document.createElement("div");
-    info.className = "forge-item-info";
-
-    const icon = document.createElement("i");
-    icon.className = "slot-icon";
-    applyItemVisual(icon, outDef);
-
-    const titleCol = document.createElement("div");
-    titleCol.className = "forge-title-col";
-
-    const nameEl = document.createElement("b");
-    nameEl.textContent = outDef.name;
-    applyRarityText(nameEl, outDef.rarity);
-
-    const statLine = document.createElement("small");
-    if (outDef.equip) {
-      const slotName = EQUIP_SLOT_NAMES[outDef.equip.slot];
-      const statsStr = describeEquipStats(outDef.equip.stats, outDef.equip.treasure);
-      const reqStr = realmLabel(outDef.equip.reqRealm, outDef.equip.reqTier);
-      const okRealm = canEquip(outDef.id, currentRealm, currentTier);
-      statLine.textContent = `${slotName} · ${statsStr} · `;
-      const reqSpan = document.createElement("span");
-      reqSpan.className = okRealm ? "req-ok" : "req-warn";
-      reqSpan.textContent = okRealm ? `Đủ cảnh giới (${reqStr})` : `Cần ${reqStr} mới mặc được`;
-      statLine.append(reqSpan);
-    } else {
-      statLine.textContent = outDef.desc;
-    }
-
-    titleCol.append(nameEl, statLine);
-    info.append(icon, titleCol);
-
-    let canCraft = true;
-    const matsRow = document.createElement("div");
-    matsRow.className = "forge-mats";
-
-    for (const inp of rec.inputs) {
-      const matDef = ITEM_BY_ID[inp.itemId];
-      const have = countItem(invSlots, inp.itemId);
-      const enough = have >= inp.qty;
-      if (!enough) canCraft = false;
-
-      const chip = document.createElement("span");
-      chip.className = `forge-mat ${enough ? "ok" : "missing"}`;
-      chip.textContent = `${matDef?.name ?? inp.itemId} ${have}/${inp.qty}`;
-      matsRow.append(chip);
-    }
-
-    // Phí Linh thạch (M6): chip "Linh thạch có/cần" như nguyên liệu; thiếu tiền thì nút Rèn tắt (server cũng từ chối)
-    const fee = recipeFee(rec.coin);
-    if (fee > 0) {
-      const enoughCoin = canAffordFee(fee, currentCoin);
-      if (!enoughCoin) canCraft = false;
-      const feeChip = document.createElement("span");
-      feeChip.className = `forge-mat forge-fee ${enoughCoin ? "ok" : "missing"}`;
-      feeChip.textContent = feeChipText(fee, currentCoin);
-      feeChip.title = `Phí rèn: ${fee.toLocaleString("vi-VN")} ${CURRENCY_NAME}`;
-      matsRow.append(feeChip);
-    }
-
-    const forgeBtn = document.createElement("button");
-    forgeBtn.type = "button";
-    forgeBtn.className = "forge-btn";
-    forgeBtn.disabled = !canCraft;
-    forgeBtn.textContent = craftButtonText(npc);
-    if (fee > 0)
-      forgeBtn.title = craftFeeHint(npc, `${fee.toLocaleString("vi-VN")} ${CURRENCY_NAME}`);
-    forgeBtn.addEventListener("click", (e) => {
-      e.preventDefault();
-      if (!canCraft) return;
-      callbacks?.onCraft(rec.id);
-    });
-
-    top.append(info, forgeBtn);
-    card.append(top, matsRow);
-    list.append(card);
-  }
-}
-
 // ---------- Giao diện Cửa hàng Lão Dược Sư (#100) ----------
 
 let shopModalOpen = false;
@@ -2841,409 +1968,7 @@ let wardrobeRaw: unknown;
 let salonOpen = false;
 let salonNpc = "";
 
-let shopNpcId = "duoc_su";
-let shopTab: "buy" | "sell" = "buy";
-/** Chuỗi tìm ở tab Mua (rà giao diện 25/11: cửa hàng 22 món); trống = không lọc. Về trống mỗi lần mở cửa hàng. */
-let shopQuery = "";
-const shopBuyQuantities: Record<string, number> = {};
-/** Số lượng định bán theo `ô:món` (không chỉ theo ô: ô đổi sang món khác thì không thừa kế số lượng của món cũ) */
-const shopSellQuantities: Record<string, number> = {};
 let currentCoin = 0;
-
-/**
- * Ô SỐ LƯỢNG của một thẻ cửa hàng NPC (mục 47): ô gõ số dùng chung (− / +, ×10 / ×100, Tối đa, giữ nút tăng nhanh dần, Enter xác nhận).
- * Cả danh sách vẽ lại khi ví / túi đổi nên số chọn nhớ trong `store[key]` (chỉ ghi số HỢP LỆ: đang gõ dở / ô trống thì giữ số cũ); vẽ lại xong, ô dựng lại từ số đó.
- * Đổi số chỉ cập nhật nút Mua / Bán tại chỗ (`onQty`), KHÔNG vẽ lại cả danh sách: vẽ lại sẽ làm mất con trỏ đang gõ. `nav` giữ `data-nav` cho điều hướng bằng mũi tên và
- * `withFocusKept`; `onConfirm` = Enter trong ô (gọi nút Mua / Bán của chính thẻ).
- */
-function createShopQty(args: {
-  idKey: string;
-  nav: string;
-  store: Record<string, number>;
-  key: string;
-  max: number;
-  label: string;
-  preview: (q: number) => string;
-  onQty: () => void;
-  onConfirm: () => void;
-}): QtyStepper {
-  const max = Math.max(1, Math.floor(args.max));
-  // `createQtyStepper` báo `onChange` ngay lúc dựng (số khởi đầu): chỉ chuyển tiếp cho nơi dùng SAU khi dựng xong (nơi dùng còn chưa có ô để đọc)
-  let ready = false;
-  const stepper = createQtyStepper({
-    label: args.label,
-    max,
-    initial: Math.min(max, Math.max(1, args.store[args.key] ?? 1)),
-    ids: { input: `shop-qty-${args.idKey}` },
-    preview: args.preview,
-    onChange: (q) => {
-      if (q !== null) args.store[args.key] = q;
-      if (ready) args.onQty();
-    },
-    onConfirm: args.onConfirm,
-  });
-  ready = true;
-  const q0 = stepper.getQty();
-  if (q0 !== null) args.store[args.key] = q0; // đã kẹp theo giới hạn hiện tại (ví / số đang có đổi)
-  const btns = stepper.el.querySelectorAll("button"); // thứ tự của `qty-stepper`: − + ×10 ×100 Tối đa
-  btns[0]!.dataset.nav = `${args.nav}:minus`;
-  btns[1]!.dataset.nav = `${args.nav}:plus`;
-  stepper.el.querySelector("input")!.dataset.nav = `${args.nav}:input`;
-  return stepper;
-}
-
-function renderShopModal() {
-  const npc = NPC_BY_ID[shopNpcId];
-  $("shop-title").textContent = npc ? `Cửa Hàng · ${npc.name}` : "Cửa Hàng Lão Dược Sư";
-  $("shop-coin").textContent = currentCoin.toLocaleString("vi-VN");
-
-  const tabBuy = $("tab-shop-buy");
-  const tabSell = $("tab-shop-sell");
-  const listBuy = $("shop-buy-list");
-  const listSell = $("shop-sell-list");
-
-  if (shopTab === "buy") {
-    tabBuy.classList.add("active");
-    tabSell.classList.remove("active");
-    listBuy.hidden = false;
-    listSell.hidden = true;
-    renderShopBuy();
-  } else {
-    tabBuy.classList.remove("active");
-    tabSell.classList.add("active");
-    listBuy.hidden = true;
-    listSell.hidden = false;
-    $("shop-filter").hidden = true;
-    $("shop-nomatch").hidden = true;
-    renderShopSell();
-  }
-}
-
-/** Thanh tìm món (không đụng danh sách, để ô tìm giữ nguyên con trỏ khi gõ): hiện / ẩn, dòng đếm "Hiện X / Y món", nút Bỏ lọc, dòng "không khớp". */
-function renderShopFilterBar(show: boolean, shown: number, total: number) {
-  const active = show && shopFilterActive(shopQuery);
-  $("shop-filter").hidden = !show;
-  $("shop-count").textContent = shopFilterSummary(shown, total, active);
-  $("shop-filter-clear").hidden = !active;
-  $("shop-nomatch").hidden = !(show && total > 0 && shown === 0);
-}
-
-/** Nối ô tìm món (một lần lúc dựng giao diện). Chuỗi gõ vào đi qua `cleanShopQuery` trước khi dùng. */
-function bindShopFilter() {
-  const input = document.getElementById("shop-q") as HTMLInputElement | null;
-  if (!input) return;
-  input.addEventListener("input", () => {
-    shopQuery = cleanShopQuery(input.value);
-    renderShopBuy();
-  });
-  input.addEventListener("keydown", (e) => {
-    // Esc trong ô tìm: có chữ thì xoá chữ (không đóng bảng); hết chữ thì bỏ focus để Esc đóng bảng như thường (như ô tìm chiêu)
-    if (e.key !== "Escape") return;
-    if (shopQuery !== "") {
-      e.preventDefault();
-      e.stopPropagation();
-      input.value = "";
-      shopQuery = "";
-      renderShopBuy();
-    } else {
-      input.blur();
-    }
-  });
-  document.getElementById("shop-filter-clear")?.addEventListener("click", () => {
-    shopQuery = "";
-    input.value = "";
-    renderShopBuy();
-    input.focus();
-  });
-}
-
-function renderShopBuy() {
-  withFocusKept($("shop-modal"), renderShopBuyImpl);
-}
-
-function renderShopBuyImpl() {
-  const list = $("shop-buy-list");
-  list.replaceChildren();
-
-  const shop = SHOP_BY_NPC[shopNpcId];
-  if (!shop || shop.itemIds.length === 0) {
-    renderShopFilterBar(false, 0, 0);
-    const emptyP = document.createElement("p");
-    emptyP.className = "shop-empty";
-    emptyP.textContent = "Cửa hàng hiện chưa có mặt hàng nào.";
-    list.append(emptyP);
-    return;
-  }
-
-  // ô tìm chỉ hiện khi cửa hàng bán nhiều món (rà giao diện 25/11); dưới ngưỡng thì luôn hiện đủ, bất kể chuỗi tìm cũ
-  const showBar = shop.itemIds.length >= SHOP_FILTER_MIN;
-  const shownIds = showBar
-    ? filterShopIds(shop.itemIds, shopQuery, (id) => ITEM_BY_ID[id])
-    : shop.itemIds;
-  renderShopFilterBar(showBar, shownIds.length, shop.itemIds.length);
-
-  for (const itemId of shownIds) {
-    const def = ITEM_BY_ID[itemId];
-    if (!def) continue;
-
-    const unitPrice = buyPrice(itemId);
-    // giới hạn = trần một lần của máy chủ, kẹp theo ví (tối thiểu 1: ví không đủ cả một cái thì nút Mua báo "Thiếu N")
-    const maxBuyQty = buyQtyMax(currentCoin, unitPrice);
-
-    const card = document.createElement("div");
-    card.className = "shop-card";
-
-    // Cột trái: Icon + Thông tin
-    const left = document.createElement("div");
-    left.className = "shop-card-left";
-
-    const icon = document.createElement("i");
-    icon.className = "slot-icon";
-    applyItemVisual(icon, def);
-
-    const info = document.createElement("div");
-    info.className = "shop-item-info";
-
-    const nameRow = document.createElement("div");
-    nameRow.className = "shop-item-name-row";
-
-    const name = document.createElement("b");
-    name.className = "shop-item-name";
-    name.textContent = def.name;
-    applyRarityText(name, def.rarity);
-
-    const priceTag = document.createElement("span");
-    priceTag.className = "shop-price-tag";
-    setGdText(priceTag, `${unitPrice} 💎 / cái`, "linh-thach");
-
-    nameRow.append(name, priceTag);
-
-    const desc = document.createElement("div");
-    desc.className = "shop-item-desc";
-    desc.textContent = def.desc;
-
-    info.append(nameRow, desc);
-    left.append(icon, info);
-
-    // Cột phải: ô số lượng + nút mua
-    const right = document.createElement("div");
-    right.className = "shop-card-right";
-
-    const buyBtn = document.createElement("button");
-    buyBtn.type = "button";
-    buyBtn.className = "shop-act-btn buy";
-    const buyBtnText = document.createElement("span");
-    buyBtn.append(buyBtnText);
-
-    const qtyStepper = createShopQty({
-      idKey: `mua-${itemId}`,
-      nav: `buy:${itemId}`,
-      store: shopBuyQuantities,
-      key: itemId,
-      max: maxBuyQty,
-      label: `Số lượng ${def.name} muốn mua`,
-      preview: (q) =>
-        `Tổng ${(unitPrice * q).toLocaleString("vi-VN")} 💎, ví còn ${Math.max(0, currentCoin - unitPrice * q).toLocaleString("vi-VN")}.`,
-      onQty: () => refreshBuyBtn(),
-      onConfirm: () => buyBtn.click(),
-    });
-    /** Nút Mua theo số đang chọn: ô đang trống / sai thì mờ ("Nhập số lượng"), ví không đủ thì mờ kèm "Thiếu N 💎" */
-    const refreshBuyBtn = () => {
-      const q = qtyStepper.getQty();
-      if (q === null) {
-        buyBtn.disabled = true;
-        buyBtnText.textContent = "Nhập số lượng";
-        return;
-      }
-      const total = unitPrice * q;
-      const canAfford = currentCoin >= total;
-      buyBtn.disabled = !canAfford;
-      setGdText(
-        buyBtnText,
-        canAfford ? `Mua (${total} 💎)` : `Thiếu ${total - currentCoin} 💎`,
-        "linh-thach",
-      );
-    };
-    refreshBuyBtn();
-
-    buyBtn.addEventListener("click", (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      // đọc lại chữ ĐANG có trong ô (không tin số cũ); trống / sai thì không mua, đưa focus về ô
-      const qty = qtyStepper.read();
-      if (qty === null) {
-        ui.toast({ text: "Nhập số lượng từ 1 trở lên.", tone: "bad" });
-        qtyStepper.focus();
-        return;
-      }
-      if (currentCoin < unitPrice * qty) return;
-      sound.pickup();
-      callbacks?.onBuy?.(shopNpcId, itemId, qty);
-    });
-
-    right.append(qtyStepper.el, buyBtn);
-    card.append(left, right);
-    list.append(card);
-  }
-}
-
-function renderShopSell() {
-  withFocusKept($("shop-modal"), renderShopSellImpl);
-}
-
-function renderShopSellImpl() {
-  const list = $("shop-sell-list");
-  list.replaceChildren();
-
-  let sellableCount = 0;
-
-  for (let i = 0; i < invSlots.length; i++) {
-    const slot = invSlots[i];
-    if (!slot) continue;
-    const def = ITEM_BY_ID[slot.itemId];
-    if (!def) continue;
-
-    const unitPrice = sellPrice(slot.itemId);
-    const canSell = unitPrice > 0;
-    if (canSell) sellableCount++;
-
-    // trần một lần của máy chủ (`SHOP_MAX_QTY`): ngăn xếp lớn hơn thì bán từng đợt
-    const maxQty = sellQtyMax(slot.qty);
-    const sellKey = `${i}:${slot.itemId}`;
-
-    const card = document.createElement("div");
-    card.className = `shop-card${canSell ? "" : " unsellable"}`;
-
-    // Cột trái: Icon + Thông tin
-    const left = document.createElement("div");
-    left.className = "shop-card-left";
-
-    const icon = document.createElement("i");
-    icon.className = "slot-icon";
-    applyItemVisual(icon, def);
-
-    const info = document.createElement("div");
-    info.className = "shop-item-info";
-
-    const nameRow = document.createElement("div");
-    nameRow.className = "shop-item-name-row";
-
-    const name = document.createElement("b");
-    name.className = "shop-item-name";
-    name.textContent = `${def.name} ×${slot.qty}`;
-    applyRarityText(name, def.rarity);
-
-    const priceTag = document.createElement("span");
-    priceTag.className = "shop-price-tag";
-    setGdText(priceTag, canSell ? `Thu mua: ${unitPrice} 💎 / cái` : "Không thể bán", "linh-thach");
-
-    nameRow.append(name, priceTag);
-
-    const desc = document.createElement("div");
-    desc.className = "shop-item-desc";
-    desc.textContent = canSell
-      ? def.desc
-      : "Vật phẩm đặc biệt hoặc đồ nhiệm vụ không thể bán cho NPC.";
-
-    info.append(nameRow, desc);
-    left.append(icon, info);
-
-    // Cột phải: ô số lượng + nút bán
-    const right = document.createElement("div");
-    right.className = "shop-card-right";
-
-    if (canSell) {
-      const sellBtn = document.createElement("button");
-      sellBtn.type = "button";
-      sellBtn.className = "shop-act-btn sell";
-      const sellBtnText = document.createElement("span");
-      sellBtn.append(sellBtnText);
-
-      const qtyStepper = createShopQty({
-        idKey: `ban-${i}`,
-        nav: `sell:${i}`,
-        store: shopSellQuantities,
-        key: sellKey,
-        max: maxQty,
-        label: `Số lượng ${def.name} muốn bán`,
-        preview: (q) =>
-          `Nhận ${(unitPrice * q).toLocaleString("vi-VN")} 💎, ví lên ${(currentCoin + unitPrice * q).toLocaleString("vi-VN")}.`,
-        onQty: () => refreshSellBtn(),
-        onConfirm: () => sellBtn.click(),
-      });
-      /** Nút Bán theo số đang chọn: ô đang trống / sai thì mờ ("Nhập số lượng") */
-      const refreshSellBtn = () => {
-        const q = qtyStepper.getQty();
-        sellBtn.disabled = q === null;
-        setGdText(
-          sellBtnText,
-          q === null ? "Nhập số lượng" : `Bán (+${unitPrice * q} 💎)`,
-          "linh-thach",
-        );
-      };
-      refreshSellBtn();
-
-      sellBtn.addEventListener("click", (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        // click "ma" sau khi vừa xác nhận / giữ lại ở hộp (cảm ứng): không mở lại hộp, không bán lần nữa
-        if (ghostClick(e)) return;
-        // đọc lại chữ ĐANG có trong ô (không tin số cũ); trống / sai thì không bán, đưa focus về ô
-        const qty = qtyStepper.read();
-        if (qty === null) {
-          ui.toast({ text: "Nhập số lượng từ 1 trở lên.", tone: "bad" });
-          qtyStepper.focus();
-          return;
-        }
-        // Đồ quý / trang bị: hộp xác nhận (issue #779); đồ thường bán thẳng
-        const plan = sellPlan(invSlots, i, qty, unitPrice, {
-          name: def.name,
-          type: def.type,
-          rarity: def.rarity,
-          rarityName: rarityStyle(def.rarity).name,
-        });
-        if (!plan) {
-          sound.pickup();
-          callbacks?.onSell?.(shopNpcId, i, qty);
-          return;
-        }
-        const npc = shopNpcId;
-        askActConfirm(
-          plan.spec,
-          () => {
-            // túi có thể đổi trong lúc hộp mở (nhặt, dùng, máy chủ gửi lại): kiểm lại ĐÚNG món + số lượng, không bán món khác
-            if (!sellStillValid(invSlots, plan)) {
-              ui.toast({ text: "Túi vừa đổi, chưa bán gì. Hãy chọn lại món.", tone: "info" });
-              renderShopSell();
-              return;
-            }
-            sound.pickup();
-            callbacks?.onSell?.(npc, plan.index, plan.qty);
-          },
-          sellBtn,
-        );
-        actConfirmFromShop = true;
-      });
-
-      right.append(qtyStepper.el, sellBtn);
-    } else {
-      const lockLabel = document.createElement("span");
-      lockLabel.className = "shop-lock-label";
-      lockLabel.textContent = "Đồ khóa";
-      right.append(lockLabel);
-    }
-
-    card.append(left, right);
-    list.append(card);
-  }
-
-  if (sellableCount === 0) {
-    const emptyP = document.createElement("p");
-    emptyP.className = "shop-empty";
-    emptyP.textContent = "Túi đồ hiện không có vật phẩm nào có thể bán.";
-    list.prepend(emptyP);
-  }
-}
 
 // ---------- Hộp thoại NPC (Typewriter + Options) ----------
 
@@ -4208,8 +2933,6 @@ export const ui = {
     // Đóng bằng closePlayerMenu (gỡ khỏi modalStack): ẩn thẳng `hidden = true` để sót mục "player-menu" trong modalStack làm
     // `isKeyboardCaptured()` kẹt true, WASD / phím thế giới không chạy cho tới khi bấm Esc (lỗi nền của #468, gặp khi dùng chuột bấm nút menu).
     bindTap("pm-close", () => this.closePlayerMenu());
-    bindAmbushDom();
-    bindArenaDom();
     bindTap("pm-invite-btn", () => {
       this.closePlayerMenu();
       if (selectedPlayerName) callbacks?.onPartyInvite?.(selectedPlayerName);
@@ -4235,20 +2958,13 @@ export const ui = {
     bindTap("social-close", () => this.toggleSocialModal(false));
     for (const t of SOCIAL_TABS)
       bindTap(`social-tab-btn-${t.id}`, () => this.switchSocialTab(t.id));
-    for (const id of BOARD_IDS) bindTap(`social-board-btn-${id}`, () => this.switchSocialBoard(id));
-    bindTap("social-board-retry", () => requestSocialBoard(socialBoard, true));
-    bindTap("ach-retry", () => {
-      requestAch(true);
-      renderAch();
-    });
-    bindTap("wbt-retry", () => {
-      requestWorldBoss(true);
-      renderWbTab();
-    });
-    bindTap("wb-toggle", () => {
-      wbExpanded = !wbExpanded;
-      renderWbBanner();
-    });
+    // id các bảng xếp hạng lấy từ chính các nút trong `index.html` (không import `BOARD_IDS`: xem `socialBoard`); id lạ vẫn bị `switchSocialBoard` bỏ
+    for (const id of socialBoardIds())
+      bindTap(`${SOCIAL_BOARD_BTN}${id}`, () => this.switchSocialBoard(id));
+    bindTap("social-board-retry", () => withSocial((s) => s.retryBoard(), { userAction: true }));
+    bindTap("ach-retry", () => withSocial((s) => s.retryAch(), { userAction: true }));
+    bindTap("wbt-retry", () => withSocial((s) => s.retryWorldBoss(), { userAction: true }));
+    bindTap("wb-toggle", () => withSocial((s) => s.toggleWbExpanded(), { userAction: true }));
     // banner trùm thế giới nằm TRÊN thanh trùm: đo chiều cao banner vào biến CSS `--wb-h` để thanh trùm tự xuống theo (0 khi banner ẩn)
     if (typeof ResizeObserver !== "undefined") {
       const wb = $("wb-banner");
@@ -4259,7 +2975,7 @@ export const ui = {
     }
     $("social-board-tabs").addEventListener("keydown", (e) => {
       if (e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
-      const next = tabByKey(BOARD_IDS, socialBoard, e.code);
+      const next = tabByKey(socialBoardIds(), socialBoard as string, e.code);
       if (next === null) return;
       e.preventDefault();
       this.switchSocialBoard(next, true);
@@ -4583,14 +3299,8 @@ export const ui = {
     bindTap("char-close", () => this.toggleCharModal(false));
     bindTap("forge-close", () => this.toggleForgeModal(false));
     bindTap("shop-close", () => this.toggleShopModal(false));
-    bindTap("tab-shop-buy", () => {
-      shopTab = "buy";
-      renderShopModal();
-    });
-    bindTap("tab-shop-sell", () => {
-      shopTab = "sell";
-      renderShopModal();
-    });
+    bindTap("tab-shop-buy", () => withShopForge((s) => s.setShopTab("buy")));
+    bindTap("tab-shop-sell", () => withShopForge((s) => s.setShopTab("sell")));
 
     // Sổ nhiệm vụ
     bindTap("btn-quest", () => this.toggleQuestModal());
@@ -4598,7 +3308,6 @@ export const ui = {
     bindTap("btn-skills", () => this.toggleSkillsModal());
     bindTap("skills-close", () => this.toggleSkillsModal(false));
     bindSkillFilter();
-    bindShopFilter();
     bindTap("tab-q-active", () => {
       questTab = "active";
       $("tab-q-active").classList.add("active");
@@ -5140,7 +3849,7 @@ export const ui = {
   },
 
   openForgeModal(npcId = "tho_ren") {
-    forgeNpcId = npcId;
+    withShopForge((s) => s.setForgeNpc(npcId));
     this.toggleForgeModal(true);
   },
 
@@ -5162,7 +3871,7 @@ export const ui = {
   },
 
   openShopModal(npcId = "duoc_su") {
-    shopNpcId = npcId;
+    withShopForge((s) => s.setShopNpc(npcId));
     this.toggleShopModal(true);
   },
 
@@ -5171,9 +3880,7 @@ export const ui = {
     $("shop-modal").hidden = !shopModalOpen;
     if (shopModalOpen) {
       // mở cửa hàng nào cũng bắt đầu không lọc (chuỗi tìm của lần trước không được giấu món của cửa hàng này)
-      shopQuery = "";
-      const q = document.getElementById("shop-q") as HTMLInputElement | null;
-      if (q) q.value = "";
+      withShopForge((s) => s.resetShopQuery());
       modalStack.push("shop-modal");
       focusModal($("shop-modal"));
       renderShopModal();
@@ -5504,7 +4211,7 @@ export const ui = {
       closedAny = true;
     }
     if (fleeSheetOpen()) {
-      closeFleeSheet();
+      withAmbush((a) => a.closeFlee(), { load: false });
       closedAny = true;
     }
     modalStack.clear();
@@ -5575,7 +4282,7 @@ export const ui = {
         this.dismissNewbieGuide();
         return true;
       case "ambush-flee-modal":
-        closeFleeSheet(); // Esc = "Ở lại đánh" (đang chờ phản hồi thì giữ)
+        withAmbush((a) => a.closeFlee(), { load: false }); // Esc = "Ở lại đánh" (đang chờ phản hồi thì giữ)
         return true;
       case "ambush-modal":
         return true; // Esc KHÔNG đóng hộp thoại chặn đường (phải chọn, hoặc hết giờ = Chiến): nuốt phím, không bỏ chọn mục tiêu
@@ -5865,7 +4572,7 @@ export const ui = {
     renderInventory();
     renderQuestTracker();
     if (questModalOpen) renderQuestModal();
-    if (shopModalOpen && shopTab === "sell") renderShopSell();
+    if (shopModalOpen) withShopForge((s) => s.renderShopIfSell());
     if (sectModalOpen && sectTab === "vault") withSectTabs((s) => s.renderVault()); // túi đổi (góp xong, nhặt): lưới túi trong tab Kho đồ cũng đổi
   },
 
@@ -6568,64 +5275,24 @@ export const ui = {
     limboRunner.run((p) => p.limbo.hide(), { load: false }); // chunk chưa nạp (và không có gì đang chờ) thì chưa có trạng thái nào để bỏ
   },
 
-  /** Tin `ambushOffer` (mục 52): làm sạch rồi mở / CẬP NHẬT hộp thoại (cùng `id` sau nối lại = cập nhật, không đóng bảng, không tính lại khoá 700 ms). */
+  /** Tin `ambushOffer` (mục 52): làm sạch rồi mở / CẬP NHẬT hộp thoại (cùng `id` sau nối lại = cập nhật, không đóng bảng, không tính lại khoá 700 ms). Phần việc ở `panels/ambush-modal.ts`. */
   onAmbushOffer(raw: unknown) {
-    const offer = parseAmbushOffer(raw);
-    if (offer === null) return;
-    const { dialog, fresh } = openAmbush(ambushDlg, offer, performance.now()); // ngoại-lệ-talk-dialog: hộp thoại phục kích, không phải `NpcDef.dialog`
-    ambushDlg = dialog;
-    const el = $("ambush-modal");
-    if (fresh) {
-      // lời đề nghị MỚI: bỏ mọi bảng đang mở (người chơi đọc và chọn, không bị che), rồi giữ bàn phím cho hộp thoại
-      this.closeAllModals();
-      this.closeDuelEndModal();
-      this.closeDialog();
-      this.closePlayerMenu();
-      el.setAttribute(
-        "aria-label",
-        ambushDialogView(dialog, performance.now(), potionCountOf(invSlots)).announce,
-      );
-      el.hidden = false;
-      document.body.classList.add("in-ambush");
-      modalStack.push("ambush-modal", null);
-      // focus vào KHUNG, không vào nút: người vừa đang bấm Enter / Cách không được chọn nhầm; nút nào cũng phải do Tab / mũi tên / bấm mới tới
-      el.focus();
-    }
-    renderAmbush();
-    if (ambushTimer === null) ambushTimer = setInterval(renderAmbush, AMBUSH_TICK_MS);
+    withAmbush((a) => a.onOffer(raw));
   },
 
   /** Tin `ambushEnd`: đóng hộp thoại (nếu mở) và báo kết cục; huỷ lặng lẽ (`canceled`) không báo gì. */
   onAmbushEnd(raw: unknown) {
-    const end = parseAmbushEnd(raw);
-    if (end === null) return;
-    const inArena = arenaHud !== null; // kết cục của TRẬN trong đấu trường: hiện thẻ kết quả, không chỉ toast
-    hideAmbushImpl();
-    if (inArena) {
-      showArenaResult(end);
-      return;
-    }
-    const text = ambushEndToast(end);
-    if (text !== "") this.toast({ text, tone: ambushEndView(end).tone });
+    withAmbush((a) => a.onEnd(raw));
   },
 
   /** Tin `ambushState` (mỗi giây trong đấu trường): làm sạch rồi hiện / làm mới HUD. Tin sai dạng bị bỏ. */
   onAmbushState(raw: unknown) {
-    const st = parseAmbushState(raw);
-    if (st === null) return;
-    arenaHud = updateArenaHud(arenaHud, st, performance.now());
-    const hud = $("ambush-hud");
-    if (hud.hidden) {
-      hud.hidden = false;
-      document.body.classList.add("in-arena");
-    }
-    renderArena();
-    if (arenaTimer === null) arenaTimer = setInterval(renderArena, AMBUSH_TICK_MS);
+    withAmbush((a) => a.onState(raw));
   },
 
-  /** Đóng hộp thoại chặn đường không báo gì (đổi phòng / chuyển cảnh). */
+  /** Đóng hộp thoại chặn đường không báo gì (đổi phòng / chuyển cảnh). Chunk chưa nạp (và không có gì đang chờ) thì chưa có hộp thoại nào để đóng. */
   hideAmbush() {
-    hideAmbushImpl();
+    withAmbush((a) => a.hide(), { load: false });
   },
 
   isAmbushOpen(): boolean {
@@ -7195,6 +5862,7 @@ export const ui = {
   },
 
   // ---------- Xã hội (M9, #1025) ----------
+  // Cờ ý định + hiện / ẩn hộp ở đây; phần vẽ và kho tin ở `panels/social-modal.ts` (nạp lười): chunk chưa về thì mở hộp trước, nội dung vẽ ngay khi chunk về.
   /** Mở / đóng bảng Xã hội. Cờ tắt (`?social=0`) thì KHÔNG mở (phím Shift+G chạy tới đây nhưng không làm gì). */
   toggleSocialModal(force?: boolean) {
     const target = force ?? !socialModalOpen;
@@ -7208,29 +5876,14 @@ export const ui = {
       $("btn-social").classList.add("active");
       $("btn-social").setAttribute("aria-expanded", "true");
       modalStack.push("social-modal", $("btn-social"));
-      renderSocialTabs();
-      renderSocialRank();
-      if (socialTab === "rank") requestSocialBoard(socialBoard);
-      if (socialTab === "event") requestWorldBoss();
-      if (socialTab === "ach") {
-        requestAch();
-        renderAch();
-      }
-      syncAchDot();
-      syncWbTick();
+      withSocial((s) => s.onOpen(), { userAction: true });
       focusModal($("social-modal"));
     } else {
       $("social-modal").hidden = true;
       $("btn-social").classList.remove("active");
       $("btn-social").setAttribute("aria-expanded", "false");
       modalStack.remove("social-modal");
-      clearSocialBoardTimer();
-      if (wbTabTimer !== null) clearTimeout(wbTabTimer);
-      wbTabTimer = null;
-      if (achTimer !== null) clearTimeout(achTimer);
-      achTimer = null;
-      if (socialTab === "ach") leaveAch();
-      syncWbTick();
+      withSocial((s) => s.onClose(), { load: false }); // chunk chưa nạp (và không có gì đang chờ) thì chưa có hẹn giờ / đồng hồ nào để dọn
       returnFocus($("btn-social"));
     }
   },
@@ -7243,32 +5896,16 @@ export const ui = {
   switchSocialTab(tab: string, focus = false) {
     const prevTab = socialTab;
     socialTab = asSocialTab(tab);
-    if (prevTab === "ach" && socialTab !== "ach") leaveAch();
-    renderSocialTabs();
-    if (socialTab === "rank" && socialModalOpen) {
-      renderSocialRank();
-      requestSocialBoard(socialBoard);
-    }
-    if (socialTab === "event" && socialModalOpen) requestWorldBoss();
-    if (socialModalOpen) {
-      if (socialTab === "ach") {
-        requestAch();
-        renderAch();
-      }
-      syncAchDot();
-    }
-    syncWbTick();
+    withSocial((s) => s.onTabChange(prevTab), { userAction: true });
     if (focus) $(`social-tab-btn-${socialTab}`).focus();
   },
 
   /** Đổi bảng xếp hạng (tab phụ). Id lạ bị bỏ qua. `focus` = đưa focus về nút tab (đổi bằng mũi tên). */
   switchSocialBoard(board: string, focus = false) {
-    const id = asBoardId(board);
-    if (id === null) return;
-    socialBoard = id;
-    renderSocialRank();
-    if (socialModalOpen && socialTab === "rank") requestSocialBoard(id);
-    if (focus) $(`social-board-btn-${id}`).focus();
+    if (!socialBoardIds().includes(board)) return;
+    socialBoard = board as BoardId;
+    withSocial((s) => s.onBoardChange(), { userAction: true });
+    if (focus) $(`${SOCIAL_BOARD_BTN}${board}`).focus();
   },
 
   getSocialBoard(): BoardId {
@@ -7277,46 +5914,16 @@ export const ui = {
 
   /** Nhận tin `boards` từ máy chủ (M9.6): làm sạch, cất bản mới nhất, vẽ lại nếu đang xem tab Xếp hạng. Tin sai kiểu bị bỏ, không sập. */
   setBoards(raw: unknown) {
-    const msg = sanitizeBoardsMsg(raw);
-    if (msg === null) return;
-    socialBoards.set(msg.board, { msg, at: performance.now() });
-    if (msg.board === socialBoard) clearSocialBoardTimer();
-    if (socialModalOpen && socialTab === "rank") renderSocialRank();
+    withSocial((s) => s.setBoards(raw));
   },
 
   /**
    * Nhận tin `worldBoss` từ máy chủ (M9.7): làm sạch, cất bản mới nhất, vẽ banner + tab Sự kiện. Cờ tắt (`?social=0`) thì BỎ tin (người chơi chưa thấy gì).
-   * `ended` hiện kết quả thay banner `WB_RESULT_MS` + một toast (không lặp nếu vừa nhận đúng sự kiện đó); tin sai kiểu bị bỏ, không sập.
+   * Tin sai kiểu bị bỏ, không sập. Cờ kiểm ở đây để người chơi tắt tính năng không bị kéo chunk chỉ vì tin này.
    */
   setWorldBoss(raw: unknown) {
     if (!socialFlagOn()) return;
-    const msg = sanitizeWorldBossMsg(raw);
-    if (msg === null) return;
-    const prev = wbLast;
-    wbLast = { msg, at: performance.now() };
-    if (wbTabTimer !== null) clearTimeout(wbTabTimer);
-    wbTabTimer = null;
-    if (wbResultTimer !== null) clearTimeout(wbResultTimer);
-    wbResultTimer = null;
-    wbResult = null;
-    if (msg.phase === "ended") {
-      const v = worldBossView(msg);
-      wbResult = { text: v.resultText, tone: v.tone };
-      wbResultTimer = setTimeout(() => {
-        wbResultTimer = null;
-        wbResult = null;
-        syncWbTick();
-      }, WB_RESULT_MS);
-      // `id` là KHUNG GIỜ của lịch (lặp mỗi ngày), không phải mã lần xảy ra: chỉ coi là tin LẶP khi cùng khung giờ + cùng kết quả + đến trong `WB_DUP_MS`
-      const dup =
-        prev !== null &&
-        prev.msg.phase === "ended" &&
-        prev.msg.id === msg.id &&
-        prev.msg.outcome === msg.outcome &&
-        wbLast.at - prev.at < WB_DUP_MS;
-      if (!dup) this.toast({ text: v.resultText, tone: v.tone });
-    }
-    syncWbTick();
+    withSocial((s) => s.setWorldBoss(raw));
   },
 
   /**
@@ -7325,15 +5932,7 @@ export const ui = {
    */
   setAchievements(raw: unknown) {
     if (!socialFlagOn()) return;
-    const msg = sanitizeAchievementsMsg(raw);
-    if (msg === null) return;
-    achLast = msg;
-    achPending = undefined;
-    if (achPendingTimer !== null) clearTimeout(achPendingTimer);
-    achPendingTimer = null;
-    if (achTimer !== null) clearTimeout(achTimer);
-    achTimer = null;
-    renderAch();
+    withSocial((s) => s.setAchievements(raw));
   },
 
   /**
@@ -7342,13 +5941,7 @@ export const ui = {
    */
   onAchievementNew(raw: unknown) {
     if (!socialFlagOn()) return;
-    const msg = sanitizeAchievementNewMsg(raw);
-    if (msg === null) return;
-    achNew.add(msg.id);
-    syncAchDot();
-    renderAch();
-    const t = titleUnlockToast(msg.id);
-    if (t) this.toast({ text: t, tone: "good" });
+    withSocial((s) => s.onAchievementNew(raw));
   },
 
   getSocialTab(): SocialTabId {
@@ -7393,7 +5986,8 @@ export const ui = {
 
   onSect(m: SectMsg) {
     currentSect = m.sect;
-    if (socialModalOpen && socialTab === "rank") renderSocialRank(); // câu "Hạng của bạn" của bảng Tông môn phụ thuộc có tông môn hay không
+    if (socialModalOpen && socialTab === "rank")
+      withSocial((s) => s.rerenderRank(), { load: false }); // câu "Hạng của bạn" của bảng Tông môn phụ thuộc có tông môn hay không
     // Không còn tông môn (bị trục xuất / giải tán): hộp xác nhận cũ không còn ý nghĩa, kho đồ cũng không còn
     if (!m.sect) {
       closeSectConfirm();

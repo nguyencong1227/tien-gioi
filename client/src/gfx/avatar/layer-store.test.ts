@@ -81,8 +81,8 @@ describe("AvatarLayerStore", () => {
       "outfit",
       "weapon",
     ]);
-    expect(a.anchors.frame).toEqual({ w: 48, h: 64 });
-    expect(a.images.body!.w).toBe(15 * 48);
+    expect(a.anchors.frame).toEqual({ w: 40, h: 52 }); // cỡ U người dùng chốt (mục 89)
+    expect(a.images.body!.w).toBe(35 * 40); // idle 4 + walk 6 + slash 5 + năm cast_* x 4 (#2002)
     expect(store.assets(key)).toBe(a);
     expect(a.palettes.body).toBe(a.palettes.outfit); // một bảng dùng chung các lớp
     expect(store.loadedAnchors()).toBe(a.anchors);
@@ -96,12 +96,12 @@ describe("AvatarLayerStore", () => {
     store.register(spec("nu", 0)); // gọi lại
     await flush();
     const want = new Set([
-      "/assets/avatar/48x64/anchors.json",
+      "/assets/avatar/40x52/anchors.json",
       ...Object.values(layerFilesOf(spec("nam"), AVATAR_ART_L0)).map(
-        (f) => `/assets/avatar/48x64/${f}`,
+        (f) => `/assets/avatar/40x52/${f}`,
       ),
       ...Object.values(layerFilesOf(spec("nu"), AVATAR_ART_L0)).map(
-        (f) => `/assets/avatar/48x64/${f}`,
+        (f) => `/assets/avatar/40x52/${f}`,
       ),
     ]);
     expect(new Set(calls)).toEqual(want);

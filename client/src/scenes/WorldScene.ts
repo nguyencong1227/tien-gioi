@@ -238,6 +238,10 @@ import {
   type SectInvitedMsg,
   T,
   BLOCKING,
+  type AvatarDir,
+  type Element as SkillElement, // tên khác để không che kiểu `Element` của DOM dùng ở nơi khác trong tệp
+  avatarAnimOf,
+  castStateOf,
 } from "@tien-gioi/shared";
 import { preloadAssets, makeTextures, dirFromAngle, TILESET_KEY, ATLAS_KEY } from "../textures";
 import { mapHint } from "../map-hint";
@@ -248,6 +252,19 @@ import { avatarLayersOn } from "../gfx/avatar/avatar-flag";
 import { isSalonNpc } from "../salon-npc";
 import { AvatarSystem } from "../gfx/avatar/avatar-system";
 import { sharedLayerStore } from "../gfx/avatar/shared-store";
+import { decodePngUrl, fetchJsonUrl } from "../gfx/avatar/layer-store";
+import { AVATAR_ART_L0 } from "../gfx/avatar/look-assets";
+import {
+  FX_ANIM_LIST,
+  FX_PACK_BASE_URL,
+  FxTrailStore,
+  fxFrameOf,
+  fxTextureKey,
+  fxTrailAllowed,
+  tintedFxImage,
+} from "../gfx/avatar/fx-trail";
+import { avatarWantedState, type CastInfo } from "../gfx/avatar/avatar-state";
+import { castPoseOf } from "../gfx/avatar/cast-pose";
 import type { AvatarControllerScene, AvatarUser } from "../gfx/avatar/avatar-controller";
 import { PLAYER_LABEL_Y } from "../gfx/avatar/avatar-offsets";
 import {
@@ -438,6 +455,11 @@ interface Entity {
   avatarUser?: AvatarUser;
   avatarLook?: string;
   avatarShown?: boolean;
+  /** Vệt chiêu bám neo của thân ghép theo lớp (#2365 PR 3; chỉ khi cờ `?avatar=lop` bật): ảnh con của `root`, ngay trên `sprite`; dựng lười lần đầu có vệt. */
+  fxTrail?: Phaser.GameObjects.Image;
+  /** Tư thế niệm chiêu đang diễn ra (#2365 PR 4; chỉ khi cờ `?avatar=lop` bật): đặt ở `castVisuals`, hết ở `castUntil`; `castElement` = hệ của chiêu, để nhuộm vệt. */
+  cast?: CastInfo;
+  castElement?: SkillElement;
   lastEquipKey?: string;
   /** Phần cao thêm trên đầu khi người chơi dùng thân Xianxia cao hơn chibi (`gfx/body-pack.ts`): thanh máu dời lên chừng này. 0 / thiếu = chibi. */
   bodyExtraH?: number;
@@ -681,6 +703,10 @@ export class WorldScene extends Phaser.Scene {
   fx!: FxSystem;
   /** Ngoại hình nhân vật theo lớp (L2): chỉ có khi cờ `?avatar=lop` bật; thiếu thì mọi đường đi cũ giữ nguyên. */
   private avatar?: AvatarSystem;
+  /** Kho tờ vệt chiêu bám neo (#2365 PR 3): cùng điều kiện với `avatar` (cờ `?avatar=lop`). */
+  private fxStore?: FxTrailStore;
+  /** Những người đang hiện vệt (để đếm trần `FX_TRAIL_MAX`). Thực thể bị gỡ / huỷ phải RA khỏi tập này ngay (`syncPlayers`, `clearEntities`); vòng đếm vẫn lọc `root.active` cho chắc. */
+  private readonly fxShown = new Set<Entity>();
   /** Báo trước đòn + đạn tầm xa của quái (M7.7, #508): Graphics từ pool, không tốn ngân sách hạt */
   telegraphs!: TelegraphLayer;
   /** Đạn bay của người chơi (`fx` `pbolt`, CT11b bước 2): vẽ theo từng đoạn máy chủ gửi, không mô phỏng */
@@ -890,6 +916,14 @@ export class WorldScene extends Phaser.Scene {
         tier: getQuality().tier,
         store: sharedLayerStore(), // dùng chung kho ảnh với màn tạo nhân vật: gói hình chỉ giải mã một lần cho cả phiên
       });
+    if (this.avatar)
+      this.fxStore = new FxTrailStore({
+        baseUrl: FX_PACK_BASE_URL,
+        size: AVATAR_ART_L0.size,
+        fetchJson: fetchJsonUrl,
+        decode: decodePngUrl,
+      });
+    for (const anim of FX_ANIM_LIST) this.fxStore?.get(anim); // tải sẵn sáu tờ vệt (đòn đánh + năm tư thế niệm, mỗi tờ hai tệp nhỏ ~1,5 KB) để đòn / chiêu ĐẦU TIÊN đã có vệt
     this.fx = createFxSystem(this, { getProfile: getQuality, depth: () => this.map.worldH });
     this.telegraphs = new TelegraphLayer(this, {
       emitterBudget: () => getQuality().emitterBudget,
@@ -938,6 +972,7 @@ export class WorldScene extends Phaser.Scene {
       this.unregisterRendererStat = undefined;
       this.avatar?.destroy();
       this.avatar = undefined;
+      this.fxStore = undefined;
       this.fx.destroy();
       this.telegraphs.destroy();
       this.pbolts.destroy();
@@ -1479,7 +1514,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /**
-   * Cảnh quan đa dạng (L2 của #2146, `docs/THIET_KE_CANH_DA_DANG.md`), CHỈ khi `?scenery=1`: bắt đầu việc rải (`SceneryJob`, chia lát) bằng catalog + hình TẠM (`scenery-temp.ts`: khung `tg-tree` đổi màu / cỡ). Cây mặc định
+   * Cảnh quan đa dạng (L2 của #2146, `docs/THIET_KE_CANH_DA_DANG.md`), BẬT mặc định trừ khi `?scenery=0` (L5 PR3; `?scenery=1` = tường minh, cho phép hình TẠM): bắt đầu việc rải (`SceneryJob`, chia lát) bằng catalog + hình TẠM (`scenery-temp.ts`: khung `tg-tree` đổi màu / cỡ). Cây mặc định
    * vẫn hiện trong lúc chờ; xong thì `applyScenery` thay MỘT lần.
    */
   private startScenery() {
@@ -3224,6 +3259,7 @@ export class WorldScene extends Phaser.Scene {
       e.root.destroy();
     }
     this.players.clear();
+    this.fxShown.clear(); // cùng lý do với đường gỡ người chơi ở `syncPlayers`
 
     for (const [, e] of this.monsters) {
       e.root.destroy();
@@ -4326,10 +4362,12 @@ export class WorldScene extends Phaser.Scene {
     e.playerAnimState = state;
     // Ngoại hình theo lớp (cờ `?avatar=lop`): hàng ghép sẵn sàng thì phát nó; đang hiện bằng hình ghép mà hàng mới chưa xong thì giữ nguyên; còn lại rơi xuống đường cũ
     if (this.avatar && e.avatarLook) {
+      // đang niệm chiêu thì hình ghép phát `cast_<tư thế>` (thay đòn đánh / đi / đứng, không đè gục / bị đánh); bản dựng sẵn vẫn theo `state`
+      const avState = avatarWantedState(state, e.cast, this.time.now);
       const f = this.avatar.frame(
         (e.avatarUser ??= {}),
         e.avatarLook,
-        state,
+        avState,
         dir,
         e.avatarShown === true,
         this.time.now,
@@ -4339,10 +4377,13 @@ export class WorldScene extends Phaser.Scene {
         this.setAvatarShown(e, true);
         if (e.sprite.anims.currentAnim?.key !== f.anim.key) e.sprite.play(f.anim.key, true);
         e.sprite.setFlipX(f.anim.flip);
+        // vệt theo ĐÚNG hoạt ảnh thân đang phát (gói thiếu thân niệm chiêu thì thân lùi về `slash`, vệt cũng vậy)
+        this.syncFxTrail(e, who === "me", f.state ?? avState, dir);
         return;
       }
       if (f.step === "keep") return;
       this.setAvatarShown(e, false);
+      this.hideFxTrail(e);
     }
     const prefix = e.animPrefix ?? who;
     const animKey = playerAnimKey(prefix, state, dir);
@@ -4366,6 +4407,68 @@ export class WorldScene extends Phaser.Scene {
     } else {
       e.sprite.setFlipX(Math.cos(angle) < 0);
     }
+  }
+
+  /**
+   * Vệt chiêu bám neo (#2365 PR 3; chỉ khi cờ `?avatar=lop` bật): phát vệt của tờ `<state>` đúng khung thân đang phát (`anims.currentFrame`), đặt ô vệt lệch
+   * `-lề` so với khung thân (tâm ô trùng tâm khung: cùng gốc quay `origin` quy đổi theo lề), lật theo hướng `left`, luôn NGAY TRÊN thân. Hiện nay chỉ `slash` có thân
+   * (gói L0: idle / walk / slash); tư thế niệm chiêu tự chạy khi thân `cast_*` vào. Giảm chuyển động tắt hẳn; bậc Thấp chỉ người của mình; trần `FX_TRAIL_MAX`.
+   */
+  private syncFxTrail(e: Entity, isMe: boolean, state: string, dir: AvatarDir) {
+    const store = this.fxStore;
+    const idx = (e.sprite.anims.currentFrame?.index ?? 0) - 1; // chỉ số khung Phaser tính từ 1
+    const f = store && idx >= 0 ? fxFrameOf(store, state, dir, idx) : null;
+    // Hàm này chạy mỗi lần `updatePlayerAnim` cho MỌI người chơi: không có ô vệt thì thoát NGAY (không đếm), và đếm bằng vòng lặp (không dựng mảng mới trong vòng nóng)
+    if (!f) {
+      this.hideFxTrail(e);
+      return;
+    }
+    const q = getQuality();
+    let active = 0;
+    for (const o of this.fxShown) if (o !== e && o.root.active && o.fxTrail?.visible) active++;
+    if (!fxTrailAllowed({ reducedMotion: q.reducedMotion, tier: q.tier, isMe, active })) {
+      this.hideFxTrail(e);
+      return;
+    }
+    const { sheet } = f.ready;
+    // chiêu có hệ thì nhuộm ba sắc quy ước của tờ sang dải màu hệ (một texture cho mỗi cặp tờ x hệ, dựng lười MỘT lần); đòn đánh thường `slash` giữ sắc gốc
+    const element = f.anim === "slash" ? undefined : e.castElement;
+    const key = fxTextureKey(f.anim, element);
+    if (!this.textures.exists(key)) {
+      const image = tintedFxImage(f.ready, element);
+      const c = document.createElement("canvas");
+      c.width = image.w;
+      c.height = image.h;
+      c.getContext("2d")?.putImageData(
+        new ImageData(new Uint8ClampedArray(image.data), image.w, image.h),
+        0,
+        0,
+      );
+      this.textures.addCanvas(key, c);
+    }
+    const tex = this.textures.get(key);
+    const frame = `${f.draw.sx},${f.draw.sy}`;
+    if (!tex.has(frame)) tex.add(frame, 0, f.draw.sx, f.draw.sy, f.draw.sw, f.draw.sh);
+    const img = e.fxTrail ?? this.add.image(0, 0, key, frame);
+    if (!e.fxTrail) {
+      e.fxTrail = img;
+      e.root.addAt(img, e.root.getIndex(e.sprite) + 1); // ngay trên thân, dưới nhãn tên / thanh máu
+    } else if (img.texture.key !== key || img.frame.name !== frame) {
+      img.setTexture(key, frame);
+    }
+    const s = e.sprite;
+    img.setOrigin(
+      (sheet.margin.x + s.originX * sheet.body.w) / sheet.cell.w,
+      (sheet.margin.y + s.originY * sheet.body.h) / sheet.cell.h,
+    );
+    img.setPosition(s.x, s.y).setScale(s.scaleX, s.scaleY).setAlpha(s.alpha);
+    img.setFlipX(f.draw.flipX).setVisible(true);
+    this.fxShown.add(e);
+  }
+
+  private hideFxTrail(e: Entity) {
+    if (e.fxTrail?.visible) e.fxTrail.setVisible(false);
+    this.fxShown.delete(e);
   }
 
   /** Đổi giữa hình ghép theo lớp và bản dựng sẵn: làm mới ngay độ lệch sprite / thanh máu / nhãn / màu nhuộm / thanh kiếm sau lưng (`applyPlayerEquip` đọc `avatarShown`). */
@@ -4653,6 +4756,7 @@ export class WorldScene extends Phaser.Scene {
     for (const [id, e] of this.players)
       if (!seen.has(id)) {
         if (e.avatarUser) this.avatar?.unbind(e.avatarUser);
+        this.fxShown.delete(e); // không giữ thực thể đã huỷ (nit của A ở #2401)
         e.root.destroy();
         this.players.delete(id);
       }
@@ -5499,6 +5603,21 @@ export class WorldScene extends Phaser.Scene {
 
   /** Phát các điểm hạt của một kế hoạch (có trễ thì hẹn giờ theo đồng hồ cảnh; đóng cảnh thì tự huỷ). */
   /**
+   * Đánh dấu người `e` vừa niệm chiêu `def` để đường hình ghép (cờ `?avatar=lop`) vẽ tư thế `cast_<tư thế>` đủ một hoạt ảnh (số khung / fps của `AVATAR_ANIMS`) và nhuộm vệt theo hệ
+   * (#2365 PR 4). Cờ tắt thì KHÔNG làm gì (không đổi trạng thái thực thể): đường bản dựng sẵn vẫn chỉ dùng `slashUntil`.
+   */
+  private markCast(e: Entity | undefined, def: SkillDef) {
+    if (!this.avatar || !e) return;
+    const pose = castPoseOf(def);
+    const a = avatarAnimOf(castStateOf(pose));
+    e.cast = {
+      pose,
+      until: this.time.now + (a ? Math.round((a.frames * 1000) / a.fps) : SLASH_MS),
+    };
+    e.castElement = def.element;
+  }
+
+  /**
    * Hình + tiếng của MỘT lần dùng chiêu (hạt theo hình / hệ, tô số sát thương đòn của mình, hoạt ảnh chém): chiêu tức thời gọi ngay khi nhận `fx cast`; chiêu vận gọi lúc ĐÁP
    * (hết `windupMs`) với vị trí HIỆN TẠI của người vận (máy chủ đáp từ đó) và hướng lúc bắt đầu.
    */
@@ -5520,6 +5639,7 @@ export class WorldScene extends Phaser.Scene {
       const other = this.players.get(by);
       if (other) other.slashUntil = this.time.now + SLASH_MS;
     }
+    this.markCast(this.players.get(by), def);
     // Tiếng chiêu (#508 (a), tổng hợp bằng mã): của mình luôn nghe; của người khác chỉ khi trong tầm nhìn (nhỏ hơn)
     if (mine || this.inView(x, y, range + 96)) sound.cast(def.element, def.shape, mine);
     if (!this.inView(x, y, range + 96)) return;

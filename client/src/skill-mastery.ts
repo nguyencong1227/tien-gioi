@@ -8,7 +8,7 @@
  * `SkillTracker.masteryKnown`): máy chủ chưa gửi (bản cũ) thì không vẽ thanh luôn kẹt ở 0.
  */
 import { masteryNeedOf, skillOf, type SkillDef } from "@tien-gioi/shared";
-import { fmtInt } from "./world-boss-view";
+import { fmtInt } from "./num-fmt";
 
 const isObj = (v: unknown): v is Record<string, unknown> =>
   v !== null && typeof v === "object" && !Array.isArray(v);

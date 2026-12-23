@@ -93,46 +93,54 @@ const PREFIX =
   /^html\.gd-tulam(:not\(\[data-(form|input)="[a-z]+"\]\)|\[data-(form|input)="[a-z]+"\])* \S/;
 const isPseudo = (sel: string) => /::(before|after)$/.test(sel);
 
-describe("công tắc ?gd=tulam", () => {
-  it("chỉ đúng giá trị tulam mới bật; thiếu / lạ / hỏng -> tắt", () => {
-    expect(parseGdTuLam("?gd=tulam")).toBe(true);
-    expect(parseGdTuLam("?duel=mock&gd=tulam&debug=1")).toBe(true);
+describe("công tắc giao diện tự làm: BẬT mặc định, ?gd=cu quay về bản cũ (mục 90)", () => {
+  it("chỉ đúng giá trị cu mới tắt; thiếu / tulam / lạ / hỏng / không đọc được -> bật", () => {
+    expect(parseGdTuLam("?gd=cu")).toBe(false);
+    expect(parseGdTuLam("?duel=mock&gd=cu&debug=1")).toBe(false);
     for (const s of [
       "",
       "?",
       "?gd=",
+      "?gd=tulam",
+      "?duel=mock&gd=tulam&debug=1",
       "?gd=1",
-      "?gd=TULAM",
-      "?gd=tulam2",
-      "?fx=tulam",
-      "?xgd=tulam",
+      "?gd=CU",
+      "?gd=cu2",
+      "?gd=0",
+      "?fx=cu",
+      "?xgd=cu",
+      "?%E0%A4%A",
     ])
-      expect(parseGdTuLam(s), s).toBe(false);
-    for (const s of [undefined, null, 1, {}, ["?gd=tulam"]]) expect(parseGdTuLam(s)).toBe(false);
+      expect(parseGdTuLam(s), s).toBe(true);
+    for (const s of [undefined, null, 1, {}, ["?gd=cu"]]) expect(parseGdTuLam(s)).toBe(true);
   });
 
   it("applyGdVariant gắn / gỡ đúng lớp gd-tulam trên phần tử gốc; không có phần tử thì không ném", () => {
     const calls: Array<[string, boolean]> = [];
     const root = { classList: { toggle: (n: string, on: boolean) => calls.push([n, on]) } };
+    expect(applyGdVariant(root, "")).toBe(true);
+    expect(applyGdVariant(root, "?gd=cu")).toBe(false);
     expect(applyGdVariant(root, "?gd=tulam")).toBe(true);
-    expect(applyGdVariant(root, "")).toBe(false);
     expect(calls).toEqual([
       [GD_TU_LAM_CLASS, true],
       [GD_TU_LAM_CLASS, false],
+      [GD_TU_LAM_CLASS, true],
     ]);
     expect(GD_TU_LAM_CLASS).toBe("gd-tulam");
-    expect(applyGdVariant(null, "?gd=tulam")).toBe(true);
+    expect(applyGdVariant(null, "?gd=cu")).toBe(false);
   });
 
-  it("nối thật: main.ts áp công tắc lên <html> theo location.search; index.html nạp gd-tulam.css SAU ba tệp CSS gốc; không nơi nào khác gắn lớp", () => {
+  it("nối thật: main.ts áp công tắc lên <html> theo location.search; index.html mang SẴN lớp (không nhấp nháy bản cũ lúc tải JS) và nạp gd-tulam.css SAU ba tệp CSS gốc; không nơi nào khác gắn lớp", () => {
     expect(read("./main.ts")).toContain(
       "applyGdVariant(document.documentElement, location.search);",
     );
     const html = read("../index.html");
+    // đúng MỘT chỗ mang lớp: thẻ <html> (mặc định BẬT); mọi phần tử khác KHÔNG
+    expect(html).toMatch(/<html lang="vi" class="gd-tulam">/);
+    expect(html.match(/class="[^"]*\bgd-tulam\b/g) ?? []).toHaveLength(1);
     const at = (f: string) => html.indexOf(`href="/src/${f}"`);
     expect(at("gd-tulam.css")).toBeGreaterThan(at("text-scale.css"));
     expect(at("text-scale.css")).toBeGreaterThan(at("style.css"));
-    expect(html).not.toMatch(/class="[^"]*gd-tulam/);
     for (const f of ["./style.css", "./sheet.css", "./text-scale.css"])
       expect(read(f)).not.toContain("gd-tulam");
   });
@@ -775,7 +783,8 @@ describe("gd-tulam.css", () => {
       /Số dư quỹ tông môn:<\/small><div class="sect-treasury-amount"><span class="coin-gem"><span class="gd-cu">💎<\/span><svg class="gd-moi gd-ico-linh-thach" viewBox="0 0 16 16" role="img" aria-label="Linh thạch"/,
     );
     // nối thật: không còn chỗ nào trong ui.ts gán thẳng chuỗi có 💎 / ⚔ vào textContent
-    const ui = read("./ui.ts");
+    // (cửa hàng NPC nằm ở panel nạp lười từ #2383: cùng một nối thật, đếm gộp ui.ts + panel)
+    const ui = read("./ui.ts") + "\n" + read("./panels/shop-forge-modal.ts");
     expect(ui).not.toMatch(/textContent =[^;]*[💎⚔]/u);
     expect(ui.match(/setGdText\(/g)).toHaveLength(5);
     expect(ui.match(/setGdText\([^;]*"linh-thach",?\s*\);/g)).toHaveLength(5);

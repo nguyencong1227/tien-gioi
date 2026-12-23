@@ -73,15 +73,17 @@ describe("feeChipText", () => {
   });
 });
 
-describe("ui.ts dùng phí rèn", () => {
+describe("bảng Lò Rèn dùng phí rèn", () => {
   const ui = readFileSync(new URL("./ui.ts", import.meta.url), "utf-8");
+  // phần vẽ nằm ở panel nạp lười (#2383 ứng viên 2); `ui.ts` còn lại phần nối ví
+  const panel = readFileSync(new URL("./panels/shop-forge-modal.ts", import.meta.url), "utf-8");
   it("bảng Lò Rèn tính phí bằng recipeFee, tắt nút Rèn khi thiếu tiền và vẽ lại khi ví đổi", () => {
-    expect(ui).toContain("recipeFee(rec.coin)");
-    expect(ui).toContain("feeChipText(fee, currentCoin)");
-    // phép so ví / phí đi qua hàm thuần đã test biên, KHÔNG so thẳng trong ui.ts
-    expect(ui).toContain("canAffordFee(fee, currentCoin)");
-    expect(ui).not.toMatch(/currentCoin\s*>=?\s*fee\b/);
-    expect(ui).toMatch(/if \(!enoughCoin\) canCraft = false;/);
+    expect(panel).toContain("recipeFee(rec.coin)");
+    expect(panel).toContain("feeChipText(fee, coin())");
+    // phép so ví / phí đi qua hàm thuần đã test biên, KHÔNG so thẳng trong panel
+    expect(panel).toContain("canAffordFee(fee, coin())");
+    expect(panel).not.toMatch(/coin\(\)\s*>=?\s*fee\b/);
+    expect(panel).toMatch(/if \(!enoughCoin\) canCraft = false;/);
     // onWallet vẽ lại bảng rèn khi đang mở
     const wallet = ui.slice(ui.indexOf("onWallet(m: WalletMsg)"));
     expect(wallet.slice(0, 900)).toContain("if (forgeModalOpen) renderForgeModal();");

@@ -10,7 +10,6 @@ import {
 } from "@tien-gioi/shared";
 import type { Tier } from "../quality";
 import { registerPerfStat } from "../perf-overlay";
-import type { PlayerAnimState } from "../anim/player-anim";
 import { avatarOffsets, type AvatarOffsets } from "./avatar-offsets";
 import { avatarStateFor, avatarStep, type AvatarStep } from "./avatar-state";
 import {
@@ -28,8 +27,11 @@ import {
 import { AVATAR_ART_L0, robeDefaults, type AvatarArtManifest } from "./look-assets";
 import { AVATAR_PACK_BASE_URL } from "./shared-store";
 
-/** Trang atlas: 21 cột x 8 dòng ô 48x64 = 1008x512 px (~2 MB). Phaser 3.90 tải lại CẢ trang mỗi lần `refresh`, nên trang nhỏ rẻ hơn (thiết kế mục 7). */
-export const AVATAR_PAGE_COLS = 21;
+/**
+ * Trang atlas: 25 cột x 8 dòng ô 40x52 = 1000x416 px (~1,66 MB; cỡ U người dùng chốt 21/12, mục 86 + 89; trước đó 21 x 8 ô 48x64 = 1008x512 = 2,06 MB). Phaser 3.90 tải lại CẢ trang mỗi lần `refresh`,
+ * nên trang nhỏ rẻ hơn (thiết kế mục 7). Giữ 8 dòng, nới lên 25 cột (cột còn lọt 1024 px): hàng 6 khung xếp 4 hàng / dòng thay vì 3, nên số người ghép trọn bộ L0 (idle + walk + slash x 3 hướng) vừa MỘT trang tăng 3 -> 4 mà trang nhẹ hơn 19 %.
+ */
+export const AVATAR_PAGE_COLS = 25;
 export const AVATAR_PAGE_LINES = 8;
 
 /**
@@ -83,6 +85,8 @@ export interface AvatarFrame {
   step: AvatarStep;
   /** Có khi `step === "use"`. */
   anim: AvatarAnim | null;
+  /** Trạng thái hoạt ảnh lớp THỰC SỰ xin / phát (`avatarStateFor` với bộ trạng thái của gói; vd niệm chiêu lùi về `slash` khi gói thiếu thân niệm chiêu), `null` khi gói không có hình nào dùng được. Vệt chiêu theo đúng trạng thái này. */
+  state: AvatarState | null;
 }
 
 export class AvatarSystem {
@@ -141,7 +145,7 @@ export class AvatarSystem {
   frame(
     user: AvatarUser,
     lookKey: string,
-    state: PlayerAnimState,
+    state: AvatarState,
     dir: AvatarDir,
     shown: boolean,
     now: number,
@@ -150,11 +154,11 @@ export class AvatarSystem {
     const want = avatarStateFor(state, this.states);
     if (want === null) {
       this.controller.unbind(user);
-      return { step: avatarStep(shown, false, null), anim: null };
+      return { step: avatarStep(shown, false, null), anim: null, state: null };
     }
     const anim = this.controller.bind(user, lookKey, want, dir, now, priority);
     // `keep` (cảnh giữ hoạt ảnh cũ) CHỈ khi controller còn giữ hàng đang hiện: đã thả (chờ quá hạn / đã unbind) thì hoạt ảnh cũ có thể đã bị gỡ khỏi trang, phải về bản dựng sẵn (#2134)
-    return { step: avatarStep(shown && user.shown !== undefined, true, anim), anim };
+    return { step: avatarStep(shown && user.shown !== undefined, true, anim), anim, state: want };
   }
 
   /** Độ lệch sprite / thanh máu / nhãn của hình ghép, tính từ bảng neo ĐÃ TẢI (null khi chưa tải xong). Tính một lần. */

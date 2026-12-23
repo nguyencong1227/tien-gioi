@@ -44,7 +44,7 @@
 | **Đoạn Trường Chỉ** | `doan_truong_chi_phap` | Kim Đan | Huyền | Tia thẳng | 5s | Độc 4,5s (25% sát thương gốc mỗi giây), xác suất 60% | Rơi từ Độc Tước 1,2% |
 | **Khô Mộc Phùng Xuân** | `kho_moc_phung_xuan_quyet` | Kim Đan | Huyền | Hộ thể quanh mình | 7s | Hồi phục 3s (hồi 15% khí huyết tối đa mỗi giây), cho bản thân | Rơi từ Độc Tước 1,2% |
 | **Mạn Đà Hoa Vũ** | `man_da_hoa_kinh` | Nguyên Anh | Địa | Quạt trước mặt | 7s | Độc 4,5s (30% sát thương gốc mỗi giây), xác suất 70% | Rơi từ Phong Nha 0,8% |
-| **Tử Trúc Phi Diệp** | `tu_truc_phi_lep` | Hóa Thần | Địa | Toả nhiều tia | 5,5s | Độc 4,5s (30% sát thương gốc mỗi giây), xác suất 60% | Rơi từ Dã Lang 0,8% |
+| **Tử Trúc Phi Diệp** | `tu_truc_phi_diep` | Hóa Thần | Địa | Toả nhiều tia | 5,5s | Độc 4,5s (30% sát thương gốc mỗi giây), xác suất 60% | Rơi từ Dã Lang 0,8% |
 | **Khô Vinh Nhất Niệm** | `kho_vinh_nhat_niem` | Luyện Hư | Địa | Tia thẳng | 6s | Độc 4,5s (30% sát thương gốc mỗi giây), xác suất 70% | Rơi từ Thủy Thi 0,8% |
 | **Độc Hoa Khai Nở** | `doc_hoa_khai_no` | Hợp Thể | Địa | Vùng duy trì | 9,5s | Độc 7,5s (30% sát thương gốc mỗi giây), xác suất 70% | Rơi từ Thiên Độc Hạt 0,8%, Tử Sa Hạt Vương 20%, Hạt Hoàng Thủ Lăng 25% |
 

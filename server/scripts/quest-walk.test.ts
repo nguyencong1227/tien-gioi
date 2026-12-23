@@ -14,9 +14,14 @@ import {
   type QuestDef,
 } from "@tien-gioi/shared";
 import {
+  APPROACH_CAP_MS,
+  APPROACH_STALL_MS,
+  approachByProgress,
   buildDangerPenaltyMap,
   estimateDropsRequired,
   findDropsFor,
+  huntDiag,
+  lootAttemptStats,
   findMapForMonster,
   findPortalTo,
   getPatrolPoints,
@@ -480,5 +485,176 @@ describe("quest-walk: kiểm tra tính khả thi tĩnh của nhiệm vụ (Issue
       expect(chainIds[0]).toBe("nhap_the");
       expect(chainIds[chainIds.length - 1]).toBe("thien_mon_ha_chan_tuong");
     });
+  });
+});
+
+describe("quest-walk: vòng áp sát cổng theo TIẾN ĐỘ, không theo ngân sách cố định (#2031)", () => {
+  /** Dựng đồng hồ giả + bước giả: mỗi lượt `moveTo` tốn `stepMs` và đổi khoảng cách `gain` px (dương = lại gần). Chặn chạy vô hạn (vi tác vụ không nhường bộ hẹn giờ). */
+  const rig = (
+    startDist: number,
+    stepMs: number,
+    gain: number | ((call: number) => number),
+    arriveAt = 48,
+  ) => {
+    let t = 1_000_000;
+    let d = startDist;
+    let calls = 0;
+    return {
+      opts: {
+        now: () => t,
+        dist: () => d,
+        checkAbort: () => {},
+        step: async () => {
+          if (++calls > 1000) throw new Error("chạy vô hạn: thiếu hạn dừng");
+          t += stepMs;
+          d -= typeof gain === "function" ? gain(calls) : gain;
+          return d <= arriveAt;
+        },
+      },
+      calls: () => calls,
+    };
+  };
+
+  it("bot CHẬM nhưng còn tiến: tới nơi dù tổng thời gian vượt ngân sách cố định cũ (90 s)", async () => {
+    const r = rig(1400, 15_000, 130); // 11 lượt x 15 s = 165 s > 90 s, mỗi lượt gần thêm 130 px
+    const out = await approachByProgress(r.opts);
+    expect(out.arrived).toBe(true);
+    expect(out.loops).toBe(11);
+    expect(out.elapsedMs).toBe(165_000);
+    expect(out.elapsedMs).toBeGreaterThan(90_000); // ngân sách cố định cũ đã bỏ cuộc ở đây
+    expect(out.startDist).toBe(1400);
+  });
+
+  it("bot KẸT (đứng im): bỏ đúng hạn không-tiến-thêm, không kéo dài", async () => {
+    const r = rig(800, 20_000, 0);
+    const out = await approachByProgress(r.opts);
+    expect(out.arrived).toBe(false);
+    expect(out.elapsedMs).toBeGreaterThanOrEqual(APPROACH_STALL_MS);
+    expect(out.elapsedMs).toBeLessThan(APPROACH_STALL_MS + 20_000 + 1); // dừng ngay lượt đầu vượt hạn
+    expect(out.loops).toBe(5);
+    expect(out.startDist).toBe(800);
+    expect(out.endDist).toBe(800);
+  });
+
+  it("bot TIẾN một đoạn rồi KẸT: hạn không-tiến-thêm tính từ lần tiến CUỐI, không kéo tới trần (B bắt đột biến sống ở #2361)", async () => {
+    // 4 lượt đầu gần thêm 130 px (1400 -> 880) rồi đứng im ở 880: mốc tiến cuối ở 80 s, hạn 90 s tính từ đó => dừng ở lượt 9 (180 s), KHÔNG chạy tới trần 240 s (lượt 12).
+    // Nếu mốc tiến (`bestDist`) không dời theo, mỗi lượt vẫn "gần hơn điểm xuất phát 60 px" nên hạn bị gia hạn mãi: ca này đỏ.
+    const r = rig(1400, 20_000, (call) => (call <= 4 ? 130 : 0));
+    const out = await approachByProgress(r.opts);
+    expect(out.arrived).toBe(false);
+    expect(out.loops).toBe(9);
+    expect(out.elapsedMs).toBe(180_000);
+    expect(out.elapsedMs).toBeLessThan(APPROACH_CAP_MS);
+    expect(out.startDist).toBe(1400);
+    expect(out.endDist).toBe(880);
+  });
+
+  it("nhích vài px mỗi lượt (dưới ngưỡng) KHÔNG tính là tiến: vẫn bỏ đúng hạn", async () => {
+    const r = rig(800, 20_000, 10); // 10 px mỗi lượt < APPROACH_MIN_GAIN_PX, cộng dồn qua 5 lượt chưa tới mốc 60 px
+    const out = await approachByProgress(r.opts);
+    expect(out.arrived).toBe(false);
+    expect(out.loops).toBeLessThanOrEqual(6);
+  });
+
+  it("còn tiến mãi nhưng quá chậm: dừng ở trần tuyệt đối", async () => {
+    const r = rig(1_000_000, 30_000, 80); // luôn "còn tiến" (80 px >= ngưỡng) nên chỉ trần cắt được
+    const out = await approachByProgress(r.opts);
+    expect(out.arrived).toBe(false);
+    expect(out.elapsedMs).toBeGreaterThanOrEqual(APPROACH_CAP_MS);
+    expect(out.elapsedMs).toBeLessThan(APPROACH_CAP_MS + 30_000 + 1);
+    expect(out.loops).toBe(8);
+  });
+
+  it("tới nơi đúng lúc hết hạn vẫn là TỚI (không bị hạn nuốt)", async () => {
+    const r = rig(500, 200_000, 500); // một lượt tốn 200 s > hạn 90 s, nhưng đã tới
+    const out = await approachByProgress({ ...r.opts, stallMs: 90_000 });
+    expect(out.arrived).toBe(true);
+    expect(out.loops).toBe(1);
+  });
+
+  it("chưa đọc được vị trí bot (Infinity) KHÔNG gia hạn: bỏ đúng hạn, không chạy tới trần", async () => {
+    let t = 0;
+    let calls = 0;
+    const out = await approachByProgress({
+      now: () => t,
+      dist: () => Infinity,
+      checkAbort: () => {},
+      step: async () => {
+        if (++calls > 1000) throw new Error("chạy vô hạn: thiếu hạn dừng");
+        t += 30_000;
+        return false;
+      },
+    });
+    expect(out.arrived).toBe(false);
+    expect(out.elapsedMs).toBeLessThan(APPROACH_CAP_MS);
+    expect(out.loops).toBe(3);
+  });
+
+  it("checkAbort ném (rớt mạng / hủy) thì ném ra ngay, không nuốt", async () => {
+    const r = rig(1000, 1000, 10);
+    let n = 0;
+    await expect(
+      approachByProgress({
+        ...r.opts,
+        checkAbort: () => {
+          if (++n === 2) throw new Error("connection_closed: test");
+        },
+      }),
+    ).rejects.toThrow("connection_closed");
+    expect(r.calls()).toBe(1);
+  });
+});
+
+describe("quest-walk: chẩn đoán lúc hết hạn săn (#2031, ca 'long_tho' CI 21/12)", () => {
+  const base = {
+    elapsedMs: 100_012,
+    budgetMs: 100_000,
+    qtyStart: 0,
+    qtyNow: 2,
+    lootVisible: 3,
+    lootSkipped: 1,
+    lootTried: 2,
+    targetsAlive: 4,
+    hp: 812.4,
+    maxHp: 1000,
+  };
+
+  it("nêu đủ từng số liệu, đúng nghĩa từng chỗ (không đảo bỏ qua / đã thử, vật phẩm đầu -> nay)", () => {
+    const s = huntDiag(base);
+    expect(s).toContain("100012 ms / hạn 100000 ms");
+    expect(s).toContain("vật phẩm 0 -> 2");
+    expect(s).toContain("đồ rơi thấy 3 (bỏ qua 1, thử nhặt rồi mà còn nằm đất 2)");
+    expect(s).toContain("quái đích còn sống 4");
+    expect(s).toContain("khí huyết bot 812/1000");
+  });
+
+  it("không thấy bot thì nói rõ, không in NaN / null", () => {
+    const s = huntDiag({ ...base, hp: null, maxHp: null });
+    expect(s).toContain("khí huyết bot không thấy bot");
+    expect(s).not.toMatch(/NaN|null|undefined/);
+  });
+});
+
+describe("quest-walk: lootAttemptStats chỉ đếm đồ còn nằm đất (nit B ở #2362)", () => {
+  const attempts = new Map<string, number>([
+    ["a", 1], // thử nhặt 1 lần, còn nằm đất: kẹt khâu nhặt
+    ["b", 3], // thử 3 lần, còn nằm đất
+    ["c", 99], // bỏ qua, còn nằm đất
+    ["d", 2], // đã NHẶT ĐƯỢC (không còn nằm đất): KHÔNG tính
+    ["e", 99], // bỏ qua nhưng đã biến mất: KHÔNG tính
+    ["f", 0], // chưa từng thử: không tính
+  ]);
+  const onGround = (id: string) => ["a", "b", "c", "f"].includes(id);
+
+  it("tách đúng 'bỏ qua' (99) và 'thử nhặt rồi mà còn nằm đất' (1-98), bỏ đồ đã mất và đồ chưa thử", () => {
+    expect(lootAttemptStats(attempts, onGround)).toEqual({ skipped: 1, tried: 2 });
+  });
+
+  it("không còn đồ nào nằm đất: cả hai bằng 0 dù lịch sử nhặt dài", () => {
+    expect(lootAttemptStats(attempts, () => false)).toEqual({ skipped: 0, tried: 0 });
+  });
+
+  it("bản đồ rỗng: cả hai bằng 0", () => {
+    expect(lootAttemptStats(new Map(), () => true)).toEqual({ skipped: 0, tried: 0 });
   });
 });

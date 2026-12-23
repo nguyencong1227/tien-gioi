@@ -15,6 +15,7 @@
  *   node client/scripts/measure-mobile-perf.mjs --scenery-pairs [--repeat 3] [--tier low] [--only id,...] [--write]   (CẶP cảnh quan, #2156: nền `visual=1` / ứng viên `+ scenery=1` cho
  *     kiem_trach + lac_ha (thêm `--strict-js`: JS p95 vượt trần là vi phạm kể cả khi tải máy cao; `--js-report-only`: JS p95 vượt trần luôn chỉ báo kể cả khi tải <= 4, dùng trên runner CI SwiftShader 4 vCPU), đo XEN KẼ `--repeat` lượt, in hiệu trung vị so với trần mục 6.2 `THIET_KE_CANH_DA_DANG.md`; `--write` ghi docs/perf-scenery-results.json cho `perf-gate.mjs`; chạy MỘT PHẦN thì GHÉP vào mốc cũ theo `id`, cả bộ thì ghi đè)
  *   TG_PERF_EXTRA=fx=goc node client/scripts/measure-mobile-perf.mjs --only combat-low-4x   (nối tham số URL vào mọi kịch bản: đo A / B)
+ *   node client/scripts/measure-mobile-perf.mjs --cast [--cpu 4|6] [--tier low|mid|high]   (NIỆM CHIÊU #2365 PR 4: cặp `crowd-castref-*` (cờ ngoại hình TẮT) / `crowd-cast-*` (BẬT), 50 bot, ~10 người niệm cùng lúc đủ năm hệ: hiệu draw call / JS = giá của thân `cast_*` + vệt nhuộm)
  *   node client/scripts/measure-mobile-perf.mjs --avatar [--cpu 4|6] [--tier low|mid|high]   (ngoại hình theo lớp, #2004 L7: Trấn đông 50 người, 50 ngoại hình khác nhau; kịch bản `optIn` KHÔNG chạy mặc định;
  *     máy chủ tạm phục vụ gói hình L0 từ docs/art/ngoai-hinh/l0 ở /assets/avatar/; in số hàng / trang / lần tải trang lên GPU / thời gian ghép CPU; thoát mã 1 nếu hệ ngoại hình không dựng hoặc không hàng nào sẵn sàng)
  */
@@ -39,6 +40,7 @@ import {
   summarizeAvatarWindow,
 } from "./avatar-perf.mjs";
 import {
+  AVATAR_CAST_PLAN,
   AVATAR_DRIVER_SOURCE,
   MIN_DRIVER_BOTS,
   parseAvatarDriverReport,
@@ -76,11 +78,11 @@ const DIST = path.join(REPO, "client/dist");
 const DOC_PATH = path.join(REPO, "docs/HIEU_NANG_DI_DONG.md");
 const BUDGET_PATH = path.join(REPO, "client/perf-budget.json");
 const RESULTS_JSON_PATH = path.join(REPO, "docs/perf-mobile-results.json");
-// Gói hình ngoại hình theo lớp L0 (mục 81) CHƯA nằm trong `client/dist` (chờ người dùng chốt cỡ khung): kịch bản `?avatar=lop` cần nó, nên phục vụ thẳng từ `docs/art` ở `/assets/avatar/`
+// Gói hình ngoại hình theo lớp L0 (mục 81) CHƯA nằm trong `client/dist` (cỡ khung đã chốt 40x52, mục 86 + 89; gói vào `client/public` là lát sau của #2365): kịch bản `?avatar=lop` cần nó, nên phục vụ thẳng từ `docs/art` ở `/assets/avatar/`
 // (cùng cách `server/scripts/e2e-ngoai-hinh-lop.ts`; KHÔNG ghi gì vào kho)
 const AVATAR_PACK_DIR = path.join(REPO, "docs/art/ngoai-hinh/l0");
-// Trang atlas ngoại hình: 21 x 8 ô 48x64 = 1008 x 512 px RGBA (`AVATAR_PAGE_COLS` / `AVATAR_PAGE_LINES` ở `gfx/avatar/avatar-system.ts`)
-const AVATAR_PAGE_BYTES = 1008 * 512 * 4;
+// Trang atlas ngoại hình: 25 x 8 ô 40x52 = 1000 x 416 px RGBA (`AVATAR_PAGE_COLS` / `AVATAR_PAGE_LINES` ở `gfx/avatar/avatar-system.ts`; trước cỡ U là 21 x 8 ô 48x64 = 1008 x 512)
+const AVATAR_PAGE_BYTES = 1000 * 416 * 4;
 
 const MIMES = {
   ".html": "text/html; charset=utf-8",
@@ -265,6 +267,34 @@ export const ALL_SCENARIOS = [
       sampleMs: 10_000, // 10 s: phủ ít nhất hai nhịp ra / vào (4 s) và mười nhịp chém (1 s) của bộ điều khiển bot
     })),
   ),
+  // NIỆM CHIÊU (#2365 PR 4): cùng trấn đông 50 bot, thêm ~10 người niệm CÙNG LÚC mỗi 350 ms (`AVATAR_CAST_PLAN`: năm chiêu thật khác tư thế + khác hệ, qua `onFx cast`). `crowd-castref-*` = cờ ngoại hình TẮT
+  // (chỉ hạt chiêu cũ), `crowd-cast-*` = cờ BẬT (thân `cast_*` + vệt nhuộm theo hệ): HIỆU hai nhóm cùng bậc / CPU là giá của tính năng. `castPerf` + `optIn`: chỉ chạy bằng `--cast` hoặc `--only <id>` (KHÔNG
+  // nằm trong `--avatar`, để bảng ngoại hình cũ không đổi).
+  ...["castref", "cast"].flatMap((kind) =>
+    [
+      ["low", 4],
+      ["mid", 4],
+      ["high", 4],
+      ["low", 6],
+      ["mid", 6],
+      ["high", 6],
+    ].map(([tier, cpuRate]) => ({
+      id: `crowd-${kind}-${tier}-${cpuRate}x`,
+      name:
+        kind === "castref"
+          ? "Trấn đông (50 bot, ~10 người niệm chiêu cùng lúc, cờ ngoại hình TẮT: tham chiếu)"
+          : "Trấn đông (50 bot, ~10 người niệm chiêu cùng lúc, thân cast_* + vệt nhuộm theo hệ)",
+      query: `crowd=50&looks=many&${kind === "cast" ? "avatar=lop&" : ""}debug=1&perf=1`,
+      tier,
+      cpuRate,
+      optIn: true,
+      castPerf: true,
+      drive: true,
+      driverPlan: AVATAR_CAST_PLAN,
+      avatar: kind === "cast",
+      sampleMs: 10_000,
+    })),
+  ),
   // Chế độ combat (chiến đấu có hiệu ứng fx)
   // `fx`: kế hoạch bắn hiệu ứng THẬT trong cửa sổ lấy mẫu (fx-driver.mjs, #400): mock không tự phát hạt / chữ bay đúng lúc lấy mẫu
   {
@@ -425,7 +455,7 @@ export const ALL_SCENARIOS = [
   ...["low", "high"].map((tier) => ({
     id: `han-van-cay-${tier}-4x`,
     name: "Hàn Vân Lĩnh (lớp hình Tiled, cụm cây dày nhất)",
-    query: `${AMBIENT_QUERY("han_van")}&visual=1`,
+    query: `${AMBIENT_QUERY("han_van")}&visual=1&scenery=0`, // L5 PR3: cảnh quan BẬT mặc định, ca này đo cây MẶC ĐỊNH nên tắt tường minh (cặp cảnh quan ở scenery-perf.mjs)
     tier,
     cpuRate: 4,
     treeCluster: true,
@@ -490,13 +520,16 @@ export const ALL_SCENARIOS = [
 
 // Lọc kịch bản theo cờ. Kịch bản `optIn` (ngoại hình theo lớp) chỉ chạy khi gọi `--avatar` (CHỈ nhóm đó) hoặc `--only <id>`.
 const wantAvatar = args.includes("--avatar");
-let scenariosToRun = wantAvatar
-  ? ALL_SCENARIOS.filter((s) => s.optIn && !s.pair)
-  : wantSceneryPairs
-    ? ALL_SCENARIOS.filter((s) => s.pair)
-    : filterOnly
-      ? ALL_SCENARIOS
-      : ALL_SCENARIOS.filter((s) => !s.optIn);
+const wantCast = args.includes("--cast");
+let scenariosToRun = wantCast
+  ? ALL_SCENARIOS.filter((s) => s.castPerf)
+  : wantAvatar
+    ? ALL_SCENARIOS.filter((s) => s.optIn && !s.pair && !s.castPerf)
+    : wantSceneryPairs
+      ? ALL_SCENARIOS.filter((s) => s.pair)
+      : filterOnly
+        ? ALL_SCENARIOS
+        : ALL_SCENARIOS.filter((s) => !s.optIn);
 if (isQuick) {
   // Chế độ nhanh: chỉ đo 3 ca tiêu biểu của Trấn đông 50 bot ở CPU 4x cho 3 bậc
   scenariosToRun = ALL_SCENARIOS.filter((s) =>
@@ -741,7 +774,7 @@ try {
     let driverStart = null;
     if (sc.drive) {
       const started = await cdpSend("Runtime.evaluate", {
-        expression: `${AVATAR_DRIVER_SOURCE}\n;JSON.stringify(window.__tgAvatarDriver.start())`,
+        expression: `${AVATAR_DRIVER_SOURCE}\n;JSON.stringify(window.__tgAvatarDriver.start(${JSON.stringify(sc.driverPlan ?? null)}))`,
         returnByValue: true,
       });
       try {
@@ -1061,6 +1094,7 @@ console.table(
 const isFiltered =
   isQuick ||
   wantAvatar ||
+  wantCast ||
   wantSceneryPairs ||
   Boolean(filterTier) ||
   Boolean(filterCpu) ||

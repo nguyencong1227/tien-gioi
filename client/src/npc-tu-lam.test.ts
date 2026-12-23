@@ -615,3 +615,170 @@ describe("NPC ở trang duyệt (docs/art/tu-lam)", () => {
     },
   );
 });
+
+/** NPC tự làm CHỜ DUYỆT (`NPC_TU_LAM_CHO`, lô 1 của 137 mã GIU, mục 89, #2378): chỉ ở trang duyệt, atlas game vẫn là hình cũ. */
+const CHO_CASES = [
+  ["tho_ren_tuyet_dao", "NPC-16"],
+  ["quan_uy_tuyet_dao", "NPC-17"],
+  ["lai_buon_tuyet_dao", "NPC-18"],
+  ["do_thap_tam_nuong", "NPC-19"],
+  ["doan_moc_thu", "NPC-20"],
+] as const;
+const maskOf = (p: Img) => {
+  let s = "";
+  for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) s += solid(p, x, y) ? "1" : "0";
+  return s;
+};
+
+describe("NPC tự làm CHỜ DUYỆT (NPC_TU_LAM_CHO): trang duyệt có, game chưa", () => {
+  it("bảng CHO_CASES khớp NPC_TU_LAM_CHO trong gen-assets.mjs", () => {
+    const block = /const NPC_TU_LAM_CHO = \{([\s\S]*?)\n\};/.exec(SCRIPT_TEXT);
+    expect(block, "không thấy NPC_TU_LAM_CHO").not.toBeNull();
+    const ids = [...block![1]!.matchAll(/^ {2}([a-z_]+): \{/gm)].map((m) => m[1]);
+    const mas = [...block![1]!.matchAll(/ma: "([A-Z]+-\d+)"/g)].map((m) => m[1]);
+    expect(ids.map((id, i) => [id, mas[i]])).toEqual(CHO_CASES.map((c) => [...c]));
+    // một NPC không được nằm ở CẢ hai bảng (bảng game thắng thì bản chờ không bao giờ được xem)
+    for (const [id] of CHO_CASES) expect(CASES.map(([c]) => c)).not.toContain(id);
+  });
+
+  it.each(CHO_CASES)(
+    "%s: 36x42, đường chân lệch tối đa 2 px so với bản đang dùng, không chạm mép, nhiều tông hơn bản cũ",
+    (id) => {
+      const p = moi(id);
+      expect([p.w, p.h]).toEqual([36, 42]);
+      expect(Math.abs(bottomRow(p) - bottomRow(cu(id)))).toBeLessThanOrEqual(2);
+      for (let y = 0; y < p.h; y++) expect(solid(p, 0, y) || solid(p, p.w - 1, y)).toBe(false);
+      for (let x = 0; x < p.w; x++) expect(solid(p, x, 0) || solid(p, x, p.h - 1)).toBe(false);
+      expect(count(p, OUT)).toBeGreaterThan(100);
+      expect(tones(p)).toBeGreaterThanOrEqual(tones(cu(id)) + 5);
+    },
+  );
+
+  it.each(CHO_CASES)("%s: dáng khác ít nhất 12 điểm so với MỌI NPC tự làm khác", (id) => {
+    const a = maskOf(moi(id));
+    for (const other of [...CASES, ...CHO_CASES].map(([o]) => o).filter((o) => o !== id)) {
+      const b = maskOf(moi(other));
+      let d = 0;
+      for (let k = 0; k < a.length; k++) if (a[k] !== b[k]) d++;
+      expect(d, `${id} / ${other}`).toBeGreaterThanOrEqual(12);
+    }
+  });
+
+  it.each(CHO_CASES)(
+    "%s: CHƯA vào game: khung `npc-<id>` trong atlas.png vẫn là hình đang dùng (người dùng chưa tick T)",
+    (id) => {
+      const atlas = JSON.parse(fs.readFileSync(path.join(ASSETS, "atlas.json"), "utf-8")) as {
+        frames: Record<string, { frame: { x: number; y: number; w: number; h: number } }>;
+      };
+      const sheet = decode(fs.readFileSync(path.join(ASSETS, "atlas.png")));
+      const f = atlas.frames[`npc-${id}`]!.frame;
+      const data = new Uint8Array(f.w * f.h * 4);
+      for (let y = 0; y < f.h; y++) {
+        const src = ((f.y + y) * sheet.w + f.x) * 4;
+        data.set(sheet.data.subarray(src, src + f.w * 4), y * f.w * 4);
+      }
+      const cut = { w: f.w, h: f.h, data };
+      expect(sha(cut)).toBe(sha(cu(id)));
+      expect(sha(cut)).not.toBe(sha(moi(id)));
+    },
+  );
+
+  it.each(CHO_CASES)(
+    "%s: trang duyệt có T.png = bản tự làm, manifest đúng hợp đồng, tệp trong repo khớp bản sinh",
+    (id, ma) => {
+      const t = decode(fs.readFileSync(path.join(outDir, ma, "T.png")));
+      expect(sha(t)).toBe(sha(moi(id)));
+      const read = (dir: string) =>
+        (
+          JSON.parse(fs.readFileSync(path.join(dir, "manifest.json"), "utf-8")) as {
+            ma: Record<string, { phuong_an: Record<string, unknown>[] }>;
+          }
+        ).ma[ma];
+      expect(read(outDir)!.phuong_an).toHaveLength(1);
+      expect(read(outDir)!.phuong_an[0]).toMatchObject({
+        chu: "T",
+        anh: `${ma}/T.png`,
+        co_goc: [36, 42],
+        so_khung: 1,
+      });
+      expect(String(read(outDir)!.phuong_an[0]!.chu_thich).length).toBeLessThanOrEqual(200);
+      expect(read(REPO_TU_LAM)).toEqual(read(outDir));
+      expect(
+        fs
+          .readFileSync(path.join(REPO_TU_LAM, ma, "T.png"))
+          .equals(fs.readFileSync(path.join(outDir, ma, "T.png"))),
+      ).toBe(true);
+    },
+  );
+
+  it("Thợ rèn Tuyết Đao (NPC-16): kìm kẹp sắt NUNG ĐỎ bên trái, da sói sẫm choàng vai, vành mũ lông trắng, búa bên phải", () => {
+    const p = moi("tho_ren_tuyet_dao");
+    const box = (hex: number, x0: number, x1: number, y0: number, y1: number) => {
+      let n = 0;
+      for (let y = y0; y <= y1; y++)
+        for (let x = x0; x <= x1; x++) if (solid(p, x, y) && hexAt(p, x, y) === hex) n++;
+      return n;
+    };
+    // thanh sắt nung: đầu vàng rực + cam + đỏ ở mỏ kìm, ngoài thân người (x <= 5)
+    expect(box(0xffe08a, 1, 5, 25, 28) + box(0xfff6d0, 1, 5, 25, 28)).toBeGreaterThanOrEqual(3);
+    expect(box(0xff8a2a, 1, 5, 22, 28)).toBeGreaterThanOrEqual(2);
+    // da sói: dải sẫm phủ ngang vai (hàng 17-23), trải cả hai bên cổ
+    expect(box(0x5c6270, 8, 17, 17, 23)).toBeGreaterThanOrEqual(15);
+    expect(box(0x5c6270, 19, 28, 17, 23) + box(0x444953, 19, 28, 17, 23)).toBeGreaterThanOrEqual(
+      15,
+    );
+    // vành lông trắng ngang trán + búa thép bên phải
+    expect(box(0xf4f6f8, 9, 26, 9, 11)).toBeGreaterThanOrEqual(18);
+    expect(box(0x6e737b, 26, 34, 9, 15)).toBeGreaterThanOrEqual(10);
+  });
+
+  const boxCho = (id: string, hex: number, x0: number, x1: number, y0: number, y1: number) => {
+    const p = moi(id);
+    let n = 0;
+    for (let y = y0; y <= y1; y++)
+      for (let x = x0; x <= x1; x++) if (solid(p, x, y) && hexAt(p, x, y) === hex) n++;
+    return n;
+  };
+
+  it("Quan úy Tuyết Đao (NPC-17): mũ SẮT (chỏm thép + che gáy) có chùm lông xanh, giáp, giáo; mày mảnh (không thành dải kính đen)", () => {
+    expect(boxCho("quan_uy_tuyet_dao", 0x6e7884, 11, 25, 2, 10)).toBeGreaterThanOrEqual(30);
+    expect(boxCho("quan_uy_tuyet_dao", 0x5a626c, 10, 11, 10, 15)).toBeGreaterThanOrEqual(8);
+    expect(boxCho("quan_uy_tuyet_dao", 0x3a6ab0, 8, 18, 1, 6)).toBeGreaterThanOrEqual(5);
+    expect(boxCho("quan_uy_tuyet_dao", 0xc8d4dc, 27, 34, 1, 10)).toBeGreaterThanOrEqual(6); // đầu giáo
+    expect(boxCho("quan_uy_tuyet_dao", 0x3a3a42, 15, 21, 12, 12)).toBe(0); // mày không dùng màu tóc sẫm
+  });
+
+  it("Lái buôn qua ải (NPC-18): mũ nỉ VÀNH RỘNG quá đầu + lông chim đỏ, chòm râu dê, khung gùi", () => {
+    expect(
+      boxCho("lai_buon_tuyet_dao", 0x5a4632, 7, 10, 7, 10) +
+        boxCho("lai_buon_tuyet_dao", 0x5a4632, 26, 29, 7, 10),
+    ).toBeGreaterThanOrEqual(4);
+    expect(boxCho("lai_buon_tuyet_dao", 0xc8323a, 22, 28, 1, 6)).toBeGreaterThanOrEqual(4);
+    expect(boxCho("lai_buon_tuyet_dao", 0x4a3f38, 17, 18, 19, 24)).toBeGreaterThanOrEqual(6); // râu dê
+    expect(boxCho("lai_buon_tuyet_dao", 0x9c6d44, 2, 9, 18, 25)).toBeGreaterThanOrEqual(10); // hòm hàng
+  });
+
+  it("Tán tu nữ (NPC-19): MẶT NỮ (không râu, không nếp má, môi hồng), búi + trâm, tóc mai dài, cung cao hơn người, bầu rượu", () => {
+    const id = "do_thap_tam_nuong";
+    expect(boxCho(id, 0x2b2623, 14, 22, 15, 26)).toBe(0); // không ria / râu màu tóc
+    expect(boxCho(id, 0xd06a6a, 17, 18, 17, 17)).toBe(2); // môi hồng
+    expect(boxCho(id, 0xe8a8a0, 14, 22, 16, 16)).toBe(2); // má hồng, không nếp má
+    expect(boxCho(id, 0xc9a24a, 13, 23, 4, 6)).toBeGreaterThanOrEqual(6); // trâm
+    expect(boxCho(id, 0x2b2623, 11, 12, 14, 20)).toBeGreaterThanOrEqual(10); // tóc mai dài
+    // cung: thân gỗ trải gần hết chiều cao khung (cao hơn người)
+    let hang = 0;
+    for (let y = 2; y <= 38; y++)
+      if (boxCho(id, 0x7a5230, 29, 34, y, y) + boxCho(id, 0xa8794a, 29, 34, y, y) > 0) hang++;
+    expect(hang).toBeGreaterThanOrEqual(30);
+    expect(boxCho(id, 0xb07a24, 6, 12, 30, 36)).toBeGreaterThanOrEqual(6); // bầu rượu
+  });
+
+  it("Người xem cờ (NPC-20): ôm BÀN CỜ trước bụng (mặt gỗ + lưới + quân đen / trắng), khăn nho sinh", () => {
+    const id = "doan_moc_thu";
+    expect(boxCho(id, 0xd6ac68, 12, 24, 25, 31)).toBeGreaterThanOrEqual(30);
+    expect(boxCho(id, 0xa8814a, 12, 24, 25, 31)).toBeGreaterThanOrEqual(20);
+    expect(boxCho(id, 0x1d1a16, 12, 24, 25, 31)).toBe(3);
+    expect(boxCho(id, 0xf3ecda, 12, 24, 25, 31)).toBe(3);
+    expect(boxCho(id, 0x6a8ab0, 7, 24, 7, 12)).toBeGreaterThanOrEqual(10); // đai khăn nho sinh
+  });
+});

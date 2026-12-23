@@ -22,7 +22,7 @@ import {
   type AmbushStateMsg,
 } from "@tien-gioi/shared";
 import { AMBUSH_RETRY_MS, parseAmbushPrice } from "./ambush-view";
-import { countdownText, fmtInt } from "./world-boss-view";
+import { countdownText, fmtInt } from "./num-fmt";
 
 /** Giá vừa ĐỔI thì khoá nút giá chừng này (ms) để ngón tay không trúng một con số khác với số vừa nhìn. */
 export const AMBUSH_FLEE_ARM_MS = 400;

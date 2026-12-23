@@ -323,9 +323,10 @@ const CASES = [
   ["kinh_kho_vinh_nhat_niem", "VP-267", 0x241a12],
   ["kinh_thien_loi_cuu_giang", "VP-268", 0x241a12],
 ] as const;
-/** Lần duyệt 14/12 (QUYET_DINH_M3 mục 81) gồm VP-001..236: các mã này ĐÃ vào game. Mã từ VP-237 CHỜ người dùng tick: chỉ ở trang duyệt (`VAT_PHAM_CHO_TICK` trong gen-assets.mjs). */
-const DA_TICK = CASES.filter(([, ma]) => Number(ma.slice(3)) <= 236);
-const CHO_TICK = CASES.filter(([, ma]) => Number(ma.slice(3)) >= 237);
+/** Lần duyệt 14/12 (QUYET_DINH_M3 mục 81) gồm VP-001..236, lần duyệt 21/12 (mục 86, #2366) gồm VP-237..264, và đợt 8 (23/12, #2039) gồm VP-265..268 sách chiêu tồn kho: các mã này ĐÃ vào game. Main (23/12) đã hưu cơ chế chờ tick (`VAT_PHAM_CHO_TICK` rỗng) → mọi icon tự làm vào game ngay, `CHO_TICK` hiện RỖNG. */
+const MA_DA_DUYET_TOI = 268;
+const DA_TICK = CASES.filter(([, ma]) => Number(ma.slice(3)) <= MA_DA_DUYET_TOI);
+const CHO_TICK = CASES.filter(([, ma]) => Number(ma.slice(3)) > MA_DA_DUYET_TOI);
 const FANG = 0xf6f0e2;
 
 let img: Record<string, Img>;
@@ -479,7 +480,7 @@ describe("icon vật phẩm tự làm: khung chung", () => {
   });
 
   it.each(DA_TICK)(
-    "%s: ĐÃ thay hình thật (người dùng duyệt, QUYET_DINH_M3 mục 81): khung `item-<id>` trong atlas.png và tệp `items/<id>.png` là bản TỰ LÀM",
+    "%s: ĐÃ thay hình thật (người dùng duyệt, QUYET_DINH_M3 mục 81 và 86): khung `item-<id>` trong atlas.png và tệp `items/<id>.png` là bản TỰ LÀM",
     (id) => {
       const atlas = JSON.parse(fs.readFileSync(path.join(ASSETS, "atlas.json"), "utf-8")) as {
         frames: Record<string, { frame: { x: number; y: number; w: number; h: number } }>;
@@ -504,36 +505,34 @@ describe("icon vật phẩm tự làm: khung chung", () => {
       expect(build![0]).not.toMatch(/const icon = drawItemIcon\(id\)/);
     },
   );
-  it("mã CHƯA tick (VP-237 trở đi): bảng `VAT_PHAM_CHO_TICK` của gen-assets.mjs khớp đúng các dòng `CASES` chưa tick", () => {
+  it("bảng `VAT_PHAM_CHO_TICK` của gen-assets.mjs khớp đúng các dòng `CASES` chưa tick (hiện RỖNG: VP-001..264 đã duyệt, đã vào game)", () => {
     const m = /const VAT_PHAM_CHO_TICK = new Set\(\[([\s\S]*?)\]\);/.exec(SCRIPT_TEXT);
     expect(m, "không thấy VAT_PHAM_CHO_TICK").not.toBeNull();
     expect([...m![1]!.matchAll(/"([a-z_]+)"/g)].map((x) => x[1])).toEqual(
       CHO_TICK.map(([id]) => id),
     );
-    expect(CHO_TICK.length).toBe(32);
+    expect(CHO_TICK.length).toBe(0);
+    expect(DA_TICK.length).toBe(268);
   });
-  it.each(CHO_TICK)(
-    "%s: CHƯA tick nên CHƯA vào game: khung `item-<id>` trong atlas.png và tệp `items/<id>.png` vẫn là hình NỀN; bản tự làm chỉ ở trang duyệt (`<mã>/T.png`) và khác hình nền",
-    (id, ma) => {
-      const atlas = JSON.parse(fs.readFileSync(path.join(ASSETS, "atlas.json"), "utf-8")) as {
-        frames: Record<string, { frame: { x: number; y: number; w: number; h: number } }>;
-      };
-      const sheet = decode(fs.readFileSync(path.join(ASSETS, "atlas.png")));
-      const f = atlas.frames[`item-${id}`]!.frame;
-      const data = new Uint8Array(f.w * f.h * 4);
-      for (let y = 0; y < f.h; y++) {
-        const src = ((f.y + y) * sheet.w + f.x) * 4;
-        data.set(sheet.data.subarray(src, src + f.w * 4), y * f.w * 4);
-      }
-      const cut = { w: f.w, h: f.h, data };
-      expect(sha(cut)).toBe(sha(cu(id)));
-      expect(sha(decode(fs.readFileSync(path.join(ASSETS, "items", `${id}.png`))))).toBe(
-        sha(cu(id)),
-      );
-      expect(sha(moi(id))).not.toBe(sha(cu(id)));
-      expect(sha(decode(fs.readFileSync(path.join(REPO_TU_LAM, ma, "T.png"))))).toBe(sha(moi(id)));
-    },
-  );
+  it("lần duyệt 21/12 (mục 86): đủ 28 mã VP-237..264 ĐÃ vào game, không còn mã nào chờ tick", () => {
+    // Giới hạn trên <= MA_DA_DUYET_TOI (264): bộ "duyệt 21/12" chỉ gồm VP-237..264;
+    // bộ Đợt 8 (VP-265..268) do ca "đợt 8" riêng bên dưới canh, KHÔNG tính vào bộ 21/12.
+    const moi28 = DA_TICK.filter(
+      ([, ma]) => Number(ma.slice(3)) >= 237 && Number(ma.slice(3)) <= 264,
+    );
+    expect(moi28.length).toBe(28);
+    expect(moi28.map(([, ma]) => ma)).toEqual(
+      Array.from({ length: 28 }, (_, i) => `VP-${237 + i}`),
+    );
+    expect(SCRIPT_TEXT).not.toMatch(/const VAT_PHAM_CHO_TICK = new Set\(\[\s*"/);
+  });
+  it("đợt 8 (23/12; #2039): đủ 4 mã VP-265..268 sách chiêu tồn kho ĐÃ vào game (theo main, hưu cơ chế chờ tick)", () => {
+    const moi4 = DA_TICK.filter(([, ma]) => Number(ma.slice(3)) >= 265);
+    expect(moi4.length).toBe(4);
+    expect(moi4.map(([, ma]) => ma)).toEqual(
+      Array.from({ length: 4 }, (_, i) => `VP-${265 + i}`),
+    );
+  });
 });
 
 describe("Hồi Huyết Đan tự làm (VP-001)", () => {

@@ -207,7 +207,7 @@ async function main() {
     };
 
     // ---------------------------------------------------------------- 0. mặc định: không đổi gì
-    await open("map=kiem_trach&crowd=3&debug=1&visual=1");
+    await open("map=kiem_trach&crowd=3&debug=1&visual=1&scenery=0"); // L5 PR3: mặc định BẬT nên ca "không đổi gì" phải TẮT tường minh
     await mustBeOnMap("kiem_trach");
     await sleep(2500);
     const d0 = JSON.parse(
@@ -590,7 +590,7 @@ async function main() {
       sceneryHits = 0;
       await T.send("Page.navigate", { url: "about:blank" });
       await T.send("Page.navigate", {
-        url: `http://127.0.0.1:${PORT}/?map=kiem_trach&crowd=3&debug=1&visual=1&scenery=${flag}`,
+        url: `http://127.0.0.1:${PORT}/?map=kiem_trach&crowd=3&debug=1&visual=1${flag === "" ? "" : `&scenery=${flag}`}`,
       });
       await T.waitFor(
         `!!window.__scene && !!window.__scene.state?.players`,
@@ -732,12 +732,12 @@ async function main() {
     ok(
       `?scenery=auto + tệp thật của kiem_trach (${hasTempTrees ? "còn cây hình tạm" : "đủ khung thật"}): ${autoFile.s.state} / ${autoFile.s.source}`,
     );
-    // cờ tắt: `?scenery=0` và KHÔNG cờ: `scenery` giữ undefined, không sprite cảnh quan, đúng cây mặc định
-    for (const flag of ["0", ""]) {
+    // cờ TẮT `?scenery=0`: `scenery` giữ undefined, không sprite cảnh quan, đúng cây mặc định (cổng `perf-scenery` của C dựa vào đó)
+    {
       sceneryMode = "good";
       await T.send("Page.navigate", { url: "about:blank" });
       await T.send("Page.navigate", {
-        url: `http://127.0.0.1:${PORT}/?map=kiem_trach&crowd=3&debug=1&visual=1${flag === "" ? "" : `&scenery=${flag}`}`,
+        url: `http://127.0.0.1:${PORT}/?map=kiem_trach&crowd=3&debug=1&visual=1&scenery=0`,
       });
       await T.waitFor(
         `!!window.__scene && !!window.__scene.state?.players && window.__scene.visualTrees.length > 0`,
@@ -749,11 +749,21 @@ async function main() {
         (await ev(`window.__scene.scenery === undefined`)) === true &&
           (await scSpritesOf()) === 0 &&
           (await defaultsOf()) === treeCellsOf,
-        `cờ tắt (${flag === "" ? "không cờ" : `scenery=${flag}`}): window.__scene.scenery phải undefined và giữ cây mặc định`,
+        "?scenery=0: window.__scene.scenery phải undefined và giữ cây mặc định",
       );
-      ok(
-        `cờ tắt (${flag === "" ? "không có cờ" : `?scenery=${flag}`}): scenery = undefined, ${treeCellsOf} cây mặc định`,
+      ok(`cờ tắt (?scenery=0): scenery = undefined, ${treeCellsOf} cây mặc định`);
+    }
+    // L5 PR3 (đảo mặc định, CÓ CHỦ Ý đổi ca "không cờ": trước PR3 giữ `undefined`): KHÔNG cờ = chế độ `auto`, y hệt `?scenery=auto`: gói THẬT thì rải, thiếu / còn hình tạm thì bỏ hẳn
+    for (const mode of ["good", "frames", "none"] as const) {
+      const r = await runPack(mode, "");
+      const keep = mode !== "frames";
+      must(
+        keep
+          ? r.s.state === "kept" && r.s.source === "none" && (await scSpritesOf()) === 0
+          : r.s.state === "done" && r.s.source === "pack" && r.s.covered === r.s.treeCells,
+        `không cờ + gói "${mode}": phải như ?scenery=auto (${keep ? "bỏ hẳn" : "rải bằng gói"}): ${JSON.stringify(r.s)}`,
       );
+      ok(`không cờ + gói "${mode}": như ?scenery=auto (${r.s.state} / ${r.s.source})`);
     }
 
     // ---------------------------------------------------------------- 7. L4 (#2141): gói có KHUNG THẬT của tờ cảnh quan

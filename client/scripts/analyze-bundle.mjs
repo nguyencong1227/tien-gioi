@@ -22,7 +22,7 @@ import zlib from "node:zlib";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { transformSync } from "esbuild";
-import { MAP_FILES_CHUNK_RE } from "./check-perf-budget.mjs";
+import { LAZY_UI_CHUNK_RE, MAP_FILES_CHUNK_RE } from "./check-perf-budget.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -159,12 +159,30 @@ export const UI_PANEL_SECTIONS = [
 ];
 
 /**
+ * Chuẩn hoá đường dẫn module của Rollup về dạng tương đối so với gốc repo (bỏ ký tự `\0` của virtual module).
+ * Không cứng tên thư mục `tien-gioi-c` để chạy đúng ở mọi bản sao (`tien-gioi-a`, `tien-gioi-b`, runner CI).
+ * @param {string} id
+ * @param {string} [rootDir]
+ * @returns {string}
+ */
+export function cleanModuleId(id, rootDir = ROOT_DIR) {
+  const noNull = String(id).replace(/\0/g, "");
+  const norm = noNull.replace(/\\/g, "/");
+  const prefix = rootDir.replace(/\\/g, "/").replace(/\/+$/, "") + "/";
+  if (norm.startsWith(prefix)) return norm.slice(prefix.length);
+  return norm.replace(/^.*?\/tien-gioi(?:-[a-z])?\//, "");
+}
+
+/**
  * Thu thập và phân loại danh sách module từ bundle Rollup
- * @param {Record<string, { renderedLength?: number, code?: string, minBytes?: number }>} modules
+ * @param {Record<string, { renderedLength?: number, code?: string, minBytes?: number, importers?: string[] }>} modules
  * @param {number} totalGzipSize
+ * @param {{ importersById?: Map<string, { importers?: string[], dynamicImporters?: string[] }>, rootDir?: string }} [opts]
  * @returns {object}
  */
-export function classifyModules(modules, totalGzipSize) {
+export function classifyModules(modules, totalGzipSize, opts = {}) {
+  const importersById = opts.importersById;
+  const rootDir = opts.rootDir ?? ROOT_DIR;
   let totalRenderedLength = 0;
   let totalMinBytes = 0;
   const moduleList = [];
@@ -172,14 +190,18 @@ export function classifyModules(modules, totalGzipSize) {
   for (const [id, mod] of Object.entries(modules)) {
     const rawLen = mod.renderedLength || 0;
     let minLen;
+    let soloGzipBytes = 0;
 
     if (mod.code) {
+      let minCode = mod.code;
       try {
         const res = transformSync(mod.code, { minify: true });
-        minLen = res.code.length;
+        minCode = res.code;
+        minLen = minCode.length;
       } catch {
         minLen = mod.renderedLength || mod.code.length;
       }
+      soloGzipBytes = zlib.gzipSync(minCode, { level: 9 }).length;
     } else if (typeof mod.minBytes === "number") {
       minLen = mod.minBytes;
     } else {
@@ -188,10 +210,23 @@ export function classifyModules(modules, totalGzipSize) {
 
     if (rawLen === 0 && minLen === 0) continue;
 
-    const cleanId = id.replace(/.*\/tien-gioi-c\//, "").replace(String.fromCharCode(0), "");
+    const cleanId = cleanModuleId(id, rootDir);
+    const info = importersById?.get(id);
+    const rawImporters = info?.importers ?? mod.importers ?? [];
+    const rawDynImporters = info?.dynamicImporters ?? [];
+    const importers = rawImporters.map((imp) => cleanModuleId(imp, rootDir));
+    const dynamicImporters = rawDynImporters.map((imp) => cleanModuleId(imp, rootDir));
+
     totalRenderedLength += rawLen;
     totalMinBytes += minLen;
-    moduleList.push({ id: cleanId, rawBytes: rawLen, minBytes: minLen });
+    moduleList.push({
+      id: cleanId,
+      rawBytes: rawLen,
+      minBytes: minLen,
+      soloGzipBytes,
+      importers,
+      dynamicImporters,
+    });
   }
 
   // Khởi tạo các nhóm
@@ -271,6 +306,10 @@ export function classifyModules(modules, totalGzipSize) {
       minPct: Number(minPct.toFixed(1)),
       estGzipBytes,
       estGzipKb: Number((estGzipBytes / 1024).toFixed(2)),
+      soloGzipBytes: m.soloGzipBytes,
+      soloGzipKb: Number((m.soloGzipBytes / 1024).toFixed(2)),
+      importers: m.importers,
+      dynamicImporters: m.dynamicImporters,
     };
   });
 
@@ -281,6 +320,46 @@ export function classifyModules(modules, totalGzipSize) {
     categories: categoryResults,
     topModules,
   };
+}
+
+/**
+ * Bóc tách RIÊNG gói khởi động (`entryChunk`, tải trước màn đăng nhập; Refs #2383):
+ * không gộp các chunk tải sau (`phaser`, `WorldScene`, `map-files`, `ui-panels`), kèm đồ thị `importers`,
+ * kích thước gzip đứng riêng (`soloGzipKb`) và gzip ước tính theo tỉ lệ `minBytes` (`estGzipKb`) cộng khớp `gzipKb` của entry.
+ * @param {{ fileName: string, code: string, modules: Record<string, any> }} entryChunk
+ * @param {Map<string, { importers?: string[], dynamicImporters?: string[] }>} [importersById]
+ * @param {{ rootDir?: string }} [opts]
+ */
+export function analyzeStartupChunk(entryChunk, importersById, opts = {}) {
+  const rawBytes = entryChunk.code.length;
+  const gzipBytes = zlib.gzipSync(entryChunk.code, { level: 9 }).length;
+  const breakdown = classifyModules(entryChunk.modules ?? {}, gzipBytes, {
+    importersById,
+    rootDir: opts.rootDir,
+  });
+  return {
+    fileName: entryChunk.fileName,
+    rawBytes,
+    rawKb: Number((rawBytes / 1024).toFixed(2)),
+    gzipBytes,
+    gzipKb: Number((gzipBytes / 1024).toFixed(2)),
+    totalModules: breakdown.totalModules,
+    categories: breakdown.categories,
+    topModules: breakdown.topModules,
+  };
+}
+
+/**
+ * Rút gọn danh sách `importers` để hiển thị trong bảng console / Markdown (giữ tối đa `limit` mục).
+ * @param {string[] | undefined} importers
+ * @param {number} [limit]
+ * @returns {string}
+ */
+export function formatImporters(importers, limit = 3) {
+  if (!Array.isArray(importers) || importers.length === 0) return "-";
+  const shown = importers.slice(0, limit);
+  const more = importers.length - shown.length;
+  return more > 0 ? `${shown.join(", ")} (+${more})` : shown.join(", ");
 }
 
 /**
@@ -299,14 +378,20 @@ export function splitCodeAndMapData(chunks, mapFilesLimitKb) {
 }
 
 /**
- * Số liệu ngân sách của báo cáo (#1283): dư địa so với trần MÃ (`totalJsGzipKb`) chỉ tính chunk mã, dữ liệu bản đồ báo riêng. `CI` = gzip mức 9 theo KiB (như `check:budget`),
- * `Vite` = gzip mức mặc định theo KB thập phân (như log của Vite).
+ * Số liệu ngân sách của báo cáo (#1283, #1702): dư địa so với trần MÃ (`totalJsGzipKb`) chỉ tính chunk mã,
+ * tách riêng dữ liệu bản đồ (`map-files-*.js`) và chunk UI nạp lười (`ui-panels-*.js`) khi được khai báo trần riêng,
+ * khớp cùng luật với `checkTotalJsGzip` trong `check-perf-budget.mjs`.
  * @param {Array<{ fileName: string, code: string }>} jsChunks
  * @param {number} budgetMaxGzipKb trần tổng MÃ
  * @param {number | undefined} mapFilesLimitKb trần riêng của dữ liệu bản đồ
+ * @param {number | undefined} [lazyUiLimitKb] trần riêng của chunk UI nạp lười
  */
-export function budgetFigures(jsChunks, budgetMaxGzipKb, mapFilesLimitKb) {
-  const { code, data } = splitCodeAndMapData(jsChunks, mapFilesLimitKb);
+export function budgetFigures(jsChunks, budgetMaxGzipKb, mapFilesLimitKb, lazyUiLimitKb) {
+  const { code: nonMap, data } = splitCodeAndMapData(jsChunks, mapFilesLimitKb);
+  const lazyDeclared = typeof lazyUiLimitKb === "number";
+  const isLazy = (c) => lazyDeclared && LAZY_UI_CHUNK_RE.test(path.basename(c.fileName));
+  const lazy = nonMap.filter(isLazy);
+  const code = nonMap.filter((c) => !isLazy(c));
   const gz9 = (list) => list.reduce((a, c) => a + zlib.gzipSync(c.code, { level: 9 }).length, 0);
   const gzDefault = (list) => list.reduce((a, c) => a + zlib.gzipSync(c.code).length, 0);
   const codeGzipKb = Number((gz9(code) / 1024).toFixed(2));
@@ -315,6 +400,7 @@ export function budgetFigures(jsChunks, budgetMaxGzipKb, mapFilesLimitKb) {
     codeGzipKb,
     viteCodeGzipKb,
     mapFilesGzipKb: Number((gz9(data) / 1024).toFixed(2)),
+    lazyUiGzipKb: Number((gz9(lazy) / 1024).toFixed(2)),
     remainingBudgetKb: Number((budgetMaxGzipKb - codeGzipKb).toFixed(2)),
     viteRemainingBudgetKb: Number((budgetMaxGzipKb - viteCodeGzipKb).toFixed(2)),
   };
@@ -332,6 +418,8 @@ export async function analyzeClientBundle(options = {}) {
   const { build } = await import("vite");
 
   let capturedBundle = null;
+  /** @type {Map<string, { importers: string[], dynamicImporters: string[] }>} */
+  const importersById = new Map();
 
   await build({
     root: clientDir,
@@ -346,6 +434,17 @@ export async function analyzeClientBundle(options = {}) {
         name: "bundle-breakdown-collector",
         generateBundle(_opts, bundle) {
           capturedBundle = bundle;
+          for (const item of Object.values(bundle)) {
+            if (item.type !== "chunk" || !item.fileName.endsWith(".js")) continue;
+            for (const id of Object.keys(item.modules ?? {})) {
+              if (importersById.has(id)) continue;
+              const info = this.getModuleInfo(id);
+              importersById.set(id, {
+                importers: info?.importers ? [...info.importers] : [],
+                dynamicImporters: info?.dynamicImporters ? [...info.dynamicImporters] : [],
+              });
+            }
+          }
         },
       },
     ],
@@ -376,16 +475,28 @@ export async function analyzeClientBundle(options = {}) {
   const rawBytes = jsChunks.reduce((a, c) => a + c.code.length, 0);
   const gzipBytes = jsChunks.reduce((a, c) => a + zlib.gzipSync(c.code, { level: 9 }).length, 0);
   const gzipDefaultBytes = jsChunks.reduce((a, c) => a + zlib.gzipSync(c.code).length, 0);
-  const startupGzipKb = Number(
-    (zlib.gzipSync(entryChunk.code, { level: 9 }).length / 1024).toFixed(2),
-  );
+  const startupBreakdown = analyzeStartupChunk(entryChunk, importersById);
+  const startupGzipKb = startupBreakdown.gzipKb;
+  const chunksSummary = jsChunks
+    .map((c) => ({
+      fileName: c.fileName,
+      isEntry: Boolean(c.isEntry),
+      rawKb: Number((c.code.length / 1024).toFixed(2)),
+      gzipKb: Number((zlib.gzipSync(c.code, { level: 9 }).length / 1024).toFixed(2)),
+      moduleCount: Object.keys(c.modules ?? {}).length,
+    }))
+    .sort((a, b) => b.gzipKb - a.gzipKb);
 
-  const breakdown = classifyModules(mainChunk.modules, gzipBytes);
+  const breakdown = classifyModules(mainChunk.modules, gzipBytes, { importersById });
 
   // Đọc giới hạn ngân sách tĩnh để so sánh
   let budgetMaxGzipKb = 540; // trần TỔNG MÃ JS (`totalJsGzipKb`)
   /** @type {number | undefined} */
+  let startupBudgetGzipKb;
+  /** @type {number | undefined} */
   let mapFilesLimitKb; // trần RIÊNG của dữ liệu bản đồ (`mapFilesGzipKb`, #1283)
+  /** @type {number | undefined} */
+  let lazyUiLimitKb; // trần RIÊNG của chunk UI nạp lười (`lazyUiGzipKb`, #1702)
   const budgetPath = path.resolve(clientDir, "perf-budget.json");
   if (fs.existsSync(budgetPath)) {
     try {
@@ -395,17 +506,29 @@ export async function analyzeClientBundle(options = {}) {
       } else if (budget.mainJsGzipMaxKb) {
         budgetMaxGzipKb = budget.mainJsGzipMaxKb;
       }
+      if (typeof budget.static?.startupGzipKb === "number") {
+        startupBudgetGzipKb = budget.static.startupGzipKb;
+      }
       if (typeof budget.static?.mapFilesGzipKb === "number") {
         mapFilesLimitKb = budget.static.mapFilesGzipKb;
+      }
+      if (typeof budget.static?.lazyUiGzipKb === "number") {
+        lazyUiLimitKb = budget.static.lazyUiGzipKb;
       }
     } catch {
       // Dùng mặc định
     }
   }
 
-  // Dữ liệu bản đồ có trần riêng (#1283): số dư địa so với trần MÃ chỉ tính chunk mã, đúng như `check:budget`
-  const { codeGzipKb, viteCodeGzipKb, mapFilesGzipKb, remainingBudgetKb, viteRemainingBudgetKb } =
-    budgetFigures(jsChunks, budgetMaxGzipKb, mapFilesLimitKb);
+  // Dữ liệu bản đồ và chunk UI nạp lười có trần riêng (#1283, #1702): số dư địa so với trần MÃ khớp `check:budget`
+  const {
+    codeGzipKb,
+    viteCodeGzipKb,
+    mapFilesGzipKb,
+    lazyUiGzipKb,
+    remainingBudgetKb,
+    viteRemainingBudgetKb,
+  } = budgetFigures(jsChunks, budgetMaxGzipKb, mapFilesLimitKb, lazyUiLimitKb);
   const totalGzipKb = Number((gzipBytes / 1024).toFixed(2));
 
   // Kích thước hiển thị dạng thập phân (decimal KB) như Vite build log
@@ -431,6 +554,9 @@ export async function analyzeClientBundle(options = {}) {
   return {
     chunkFileName: mainChunk.fileName,
     startupGzipKb,
+    startupBudgetGzipKb,
+    startupBreakdown,
+    chunksSummary,
     rawBytes,
     rawKb: Number((rawBytes / 1024).toFixed(2)),
     gzipBytes,
@@ -445,6 +571,8 @@ export async function analyzeClientBundle(options = {}) {
     viteCodeGzipKb,
     mapFilesGzipKb,
     mapFilesLimitKb,
+    lazyUiGzipKb,
+    lazyUiLimitKb,
     breakdown,
     uiPanels: UI_PANEL_SECTIONS,
     lazyOptimization: {
@@ -464,6 +592,42 @@ export async function analyzeClientBundle(options = {}) {
 }
 
 /**
+ * Định dạng riêng bảng top module trong GÓI KHỞI ĐỘNG (`entryChunk`: gzip ước tính theo tỉ lệ,
+ * gzip đứng riêng sau minify, và danh sách `importers`; Refs #2383).
+ * @param {object} startupBreakdown
+ * @param {number} [topN]
+ * @returns {string}
+ */
+export function formatStartupConsoleTable(startupBreakdown, topN = 25) {
+  const lines = [];
+  lines.push(
+    `GÓI KHỞI ĐỘNG (${startupBreakdown.fileName} — ${startupBreakdown.totalModules} module, ${startupBreakdown.rawKb} KiB thô, ${startupBreakdown.gzipKb} KiB gzip [level 9]):`,
+  );
+  lines.push(
+    "--------------------------------------------------------------------------------------------------------------------------",
+  );
+  lines.push(
+    "STT Module                                              Min (KiB)  Ước Gzip   Gzip riêng  Ai import",
+  );
+  lines.push(
+    "--------------------------------------------------------------------------------------------------------------------------",
+  );
+  startupBreakdown.topModules.slice(0, topN).forEach((m, idx) => {
+    const rank = String(idx + 1).padStart(2);
+    const id = m.id.length > 50 ? `...${m.id.slice(-47)}` : m.id.padEnd(50);
+    const min = `${m.minKb}`.padStart(9);
+    const est = `~${m.estGzipKb}`.padStart(9);
+    const solo = `${m.soloGzipKb ?? 0}`.padStart(11);
+    const imp = formatImporters(m.importers, 3);
+    lines.push(`${rank}. ${id} ${min} ${est} ${solo}  ${imp}`);
+  });
+  lines.push(
+    "--------------------------------------------------------------------------------------------------------------------------",
+  );
+  return lines.join("\n");
+}
+
+/**
  * Định dạng báo cáo dòng lệnh
  * @param {object} report
  * @returns {string}
@@ -477,8 +641,12 @@ export function formatConsoleReport(report) {
     `Chunk chính      : ${report.chunkFileName} (${report.rawKb} KiB thô, ${report.gzipKb} KiB gzip [level 9])`,
   );
   if (report.startupGzipKb !== undefined) {
+    const cap =
+      report.startupBudgetGzipKb !== undefined
+        ? ` / ${report.startupBudgetGzipKb} KiB (Dư: ${Number((report.startupBudgetGzipKb - report.startupGzipKb).toFixed(2))} KiB)`
+        : "";
     lines.push(
-      `Gói khởi động    : ${report.startupGzipKb} KiB gzip (JS cần để hiện màn đăng nhập)`,
+      `Gói khởi động    : ${report.startupGzipKb} KiB gzip${cap} (JS cần để hiện màn đăng nhập)`,
     );
   }
   lines.push(`Theo chuẩn Vite  : ${report.viteRawKb} KB thô, ${report.viteGzipKb} KB gzip`);
@@ -495,6 +663,16 @@ export function formatConsoleReport(report) {
     lines.push(
       `Dữ liệu bản đồ   : ${report.mapFilesGzipKb} / ${report.mapFilesLimitKb} KiB (trần riêng, không tính vào trần mã)`,
     );
+  }
+  if (report.lazyUiLimitKb !== undefined) {
+    lines.push(
+      `Chunk UI lười    : ${report.lazyUiGzipKb} / ${report.lazyUiLimitKb} KiB (trần riêng, không tính vào trần mã)`,
+    );
+  }
+  if (report.startupBreakdown) {
+    lines.push("");
+    lines.push("0. TOP 25 MODULE TRONG GÓI KHỞI ĐỘNG (ENTRY CHUNK — THEO MINIFIED):");
+    lines.push(formatStartupConsoleTable(report.startupBreakdown, 25));
   }
   lines.push("");
   lines.push("1. CƠ CẤU THEO NHÓM THÀNH PHẦN:");
@@ -595,6 +773,26 @@ export function formatMarkdownReport(report) {
     lines.push(
       `> Dữ liệu bản đồ Tiled (\`map-files-*.js\`): **${report.mapFilesGzipKb} KiB** / trần riêng **${report.mapFilesLimitKb} KB** (#1283).`,
     );
+  }
+  if (report.lazyUiLimitKb !== undefined) {
+    lines.push(
+      `> Chunk UI nạp lười (\`ui-panels-*.js\`): **${report.lazyUiGzipKb} KiB** / trần riêng **${report.lazyUiLimitKb} KB** (#1702).`,
+    );
+  }
+  if (report.startupBreakdown) {
+    const sb = report.startupBreakdown;
+    lines.push("");
+    lines.push(
+      `## 0. Top 25 Module trong Gói khởi động (\`${sb.fileName}\` — **${sb.gzipKb} KiB** gzip, ${sb.totalModules} module)`,
+    );
+    lines.push("");
+    lines.push("| STT | Module | Minified | Ước Gzip (tỉ lệ) | Gzip đứng riêng | Ai import |");
+    lines.push("| :---: | :--- | :---: | :---: | :---: | :--- |");
+    sb.topModules.slice(0, 25).forEach((m, idx) => {
+      lines.push(
+        `| ${idx + 1} | \`${m.id}\` | ${m.minKb} KiB | ~${m.estGzipKb} KiB | ${m.soloGzipKb ?? 0} KiB | ${formatImporters(m.importers, 3)} |`,
+      );
+    });
   }
   lines.push("");
   lines.push("## 1. Cơ cấu theo Nhóm thành phần");
@@ -721,12 +919,15 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
   const isJson = args.includes("--json");
   const isMarkdown = args.includes("--markdown");
+  const isStartupOnly = args.includes("--startup");
   const shouldSave = args.includes("--save");
 
   analyzeClientBundle()
     .then((report) => {
       if (isJson) {
-        console.log(JSON.stringify(report, null, 2));
+        console.log(JSON.stringify(isStartupOnly ? report.startupBreakdown : report, null, 2));
+      } else if (isStartupOnly) {
+        console.log(formatStartupConsoleTable(report.startupBreakdown, 25));
       } else if (isMarkdown) {
         console.log(formatMarkdownReport(report));
       } else {

@@ -14,6 +14,7 @@ import {
   HAC_PHONG_ID,
   MAPS,
   HAN_VAN_ID,
+  HO_LAM_HAI_ID,
   LANG_HOANG_ID,
   TRIEU_KHU_ID,
   U_HON_DIEN_ID,
@@ -144,6 +145,11 @@ describe("chuyển bản đồ: hợp đồng (M3 bước 1)", () => {
       "phong_chu_tam_thien",
       "nguoi_dem_nam",
     ]);
+    // Hồ Lâm Hải (#2106 lát 1): hai NPC Mị Ảnh Trạm (trạm trưởng giao hai việc, chủ quán trà giao một việc)
+    expect(npcsOfMap(HO_LAM_HAI_ID).map((n) => n.id)).toEqual([
+      "tram_truong_mi_anh",
+      "ba_tra_mi_anh",
+    ]);
     // mọi NPC thuộc đúng một bản đồ có thật
     expect(
       npcsOfMap(DEFAULT_MAP_ID).length +
@@ -155,7 +161,8 @@ describe("chuyển bản đồ: hợp đồng (M3 bước 1)", () => {
         npcsOfMap(TRIEU_KHU_ID).length +
         npcsOfMap(U_HON_DIEN_ID).length +
         npcsOfMap(KIEM_TRACH_ID).length +
-        npcsOfMap(THIEN_MON_HA_ID).length,
+        npcsOfMap(THIEN_MON_HA_ID).length +
+        npcsOfMap(HO_LAM_HAI_ID).length,
     ).toBe(NPCS.length);
     expect(npcsOfMap("constructor")).toEqual([]);
   });

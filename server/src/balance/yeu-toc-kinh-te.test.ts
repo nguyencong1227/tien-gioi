@@ -218,11 +218,11 @@ describe("Hồ tộc: hai trùm (lát Hồ-A2): kind `boss: true` mượn khung 
   });
 });
 
-// ---- Xà tộc ở Ma Xà Hoang (mục 83 lát Xà-A, #2104): sáu loài thường, CHƯA SINH. ----
+// ---- Xà tộc ở Ma Xà Hoang (mục 83 lát Xà-A, #2104): sáu loài thường (sinh từ lát Xà-B). ----
 // Đo bằng CHÍNH mô hình cân bằng của `simulate.ts`. Luật: cả bản đồ một bậc Kim Đan (3);
 // loài Kim Đan cùng nhịp Sương Hồ / Thạch Quy (0,8-1,2x) và KHÔNG an toàn cho người Trúc Cơ (không cày sớm);
 // hình MƯỢN khung `han_giao_au` (loài — giao/rắn con non có khung atlas); không đường tắt (Linh thạch <= 2x bãi cùng bậc).
-describe("Xà tộc: dữ liệu (hình mượn han_giao_au, bậc Kim Đan, chưa sinh)", () => {
+describe("Xà tộc: dữ liệu (hình mượn han_giao_au, bậc Kim Đan, sinh ở Ma Xà Hoang)", () => {
   it("đủ sáu loài, bậc Kim Đan (3), `art` mượn khung `han_giao_au` có tranh thật (khung atlas) và qua `monsterArtViolations`, `radius` gần quái mượn (<= 6 px)", () => {
     for (const id of XA_TOC) expect(MONSTER_BY_ID[id], id).toBeDefined();
     for (const id of XA_TOC) expect(MONSTER_REALM[id], id).toBe(3);
@@ -241,19 +241,23 @@ describe("Xà tộc: dữ liệu (hình mượn han_giao_au, bậc Kim Đan, ch�
     }
   });
 
-  it("CHƯA SINH (lát Xà-B): Ma Xà Hoang (bản đồ một bậc) và Lạc Hà / Hồ Lâm Hải đều 0 mọi loài, tổng 0", () => {
+  it("SINH ở lát Xà-B: Lạc Hà / Hồ Lâm Hải không sinh loài Xà nào; Ma Xà Hoang (bản đồ một bậc) sinh ĐÚNG sáu loài + hai trùm (tổng 64 < 70, hai trùm), mọi loài khác 0", () => {
     const maxHoang = getMap("ma_xa_hoang")!;
     const lacHa = getMap("lac_ha");
     const hlh = getMap("ho_lam_hai");
-    for (const id of XA_TOC) expect(maxHoang.monsterCapOf(id), `ma_xa_hoang ${id}`).toBe(0);
-    for (const id of XA_TOC) {
+    const muon = [...XA_TOC, ...TRUM_XA];
+    for (const id of muon) {
       expect(lacHa?.monsterCapOf(id), `lac_ha ${id}`).toBe(0);
       expect(hlh?.monsterCapOf(id), `ho_lam_hai ${id}`).toBe(0);
+      expect(maxHoang.monsterCapOf(id), `ma_xa_hoang ${id}`).toBeGreaterThan(0);
     }
-    let total = 0;
-    for (const map of [lacHa, hlh, maxHoang])
-      if (map) for (const id of XA_TOC) total += map.monsterCapOf(id);
-    expect(total).toBe(0);
+    for (const m of MONSTERS)
+      if (!muon.includes(m.id as (typeof muon)[number]))
+        expect(maxHoang.monsterCapOf(m.id), `ma_xa_hoang ${m.id}`).toBe(0);
+    const total = muon.reduce((a, id) => a + maxHoang.monsterCapOf(id), 0);
+    expect(total).toBe(64);
+    expect(total).toBeLessThan(70);
+    for (const id of TRUM_XA) expect(maxHoang.monsterCapOf(id), id).toBe(1);
   });
 
   it("không loài thường nào `boss: true` và `exp` > 0; đúng sáu loài thường", () => {
@@ -293,10 +297,10 @@ describe("Xà tộc: Kim Đan, cùng nhịp Sương Hồ / Thạch Quy (không c
   });
 });
 
-// ---- Hai trùm Xà tộc ở Ma Xà Hoang (mục 83 lát Xà-A2, #2104): CHƯA SINH. ----
+// ---- Hai trùm Xà tộc ở Ma Xà Hoang (mục 83 lát Xà-A2, #2104; sinh từ lát Xà-B). ----
 // Khuôn hai trùm Hồ-A2 (#2099): kind `boss: true` mượn khung `han_giao_au`, bộ chiêu mượn HÌNH có sẵn qua `bossViolations`, đo `trum.ts` (đội 1-2 không hạ, đội 3-4 hạ <= 3 phút).
 describe("Xà tộc: hai trùm (lát Xà-A2): kind `boss: true` mượn khung han_giao_au, bộ chiêu qua `bossViolations`, không solo được", () => {
-  it("dữ liệu: hai kind trùm, bậc Kim Đan, `art` mượn `han_giao_au` (radius <= 6 px), CHƯA SINH ở đâu, trùm nhỏ ~0,55x máu trùm chương và công thấp hơn", () => {
+  it("dữ liệu: hai kind trùm, bậc Kim Đan, `art` mượn `han_giao_au` (radius <= 6 px), chỉ sinh ở Ma Xà Hoang (không ở Lạc Hà), trùm nhỏ ~0,55x máu trùm chương và công thấp hơn", () => {
     for (const id of TRUM_XA) {
       const m = MONSTER_BY_ID[id];
       expect(m.boss, id).toBe(true);
@@ -304,7 +308,7 @@ describe("Xà tộc: hai trùm (lát Xà-A2): kind `boss: true` mượn khung ha
       expect(m.art?.like, id).toBe("han_giao_au");
       expect(Math.abs(m.radius - MONSTER_BY_ID.han_giao_au.radius), id).toBeLessThanOrEqual(6);
       expect(getMap("lac_ha")?.monsterCapOf(id), id).toBe(0);
-      expect(getMap("ma_xa_hoang")?.monsterCapOf(id), id).toBe(0);
+      expect(getMap("ma_xa_hoang")?.monsterCapOf(id), id).toBe(1); // sinh ở lát Xà-B (#2104)
       expect(bossDef(id), id).toBeDefined();
     }
     expect(monsterArtViolations()).toEqual([]);
@@ -436,6 +440,156 @@ describe("Hùng tộc: Nguyên Anh, gấu máu dày (không cày sớm, bãi via
         const coin = monsterEconomy(MONSTER_BY_ID[id], 4, t)!.totalCoinPerHour;
         const refCoin = monsterEconomy(MONSTER_BY_ID.cot_tuong, 4, t)!.totalCoinPerHour;
         expect(coin / refCoin, `${id} t${t} coin so với Cốt Tượng`).toBeLessThanOrEqual(2);
+      }
+    }
+  });
+});
+
+const HO_COP_TOC = [
+  "ho_au",
+  "bach_van_thieu_ho",
+  "ho_van",
+  "ho_kim_cuong",
+  "bach_van_manh_ho",
+  "ho_liet_vuong",
+  "bach_ngach_ho",
+] as const;
+const HO_COP_GONG_LAO = ["ho_au", "bach_van_thieu_ho", "ho_van", "ho_liet_vuong"];
+
+describe("Hổ tộc (Liệt Hổ Hoang): dữ liệu (hình mượn ho, bậc Hóa Thần, sinh ở Liệt Hổ Hoang)", () => {
+  it("đủ bảy loài, bậc Hóa Thần (5), `art` mượn khung `ho` có tranh thật và qua `monsterArtViolations`, `radius` gần quái mượn (<= 6 px)", () => {
+    expect(MONSTER_BY_ID.ho.art, "ho phải là quái có tranh thật").toBeUndefined();
+    for (const id of HO_COP_TOC) {
+      const m = MONSTER_BY_ID[id];
+      expect(m, id).toBeDefined();
+      expect(MONSTER_REALM[id], id).toBe(5);
+      expect(m.art?.like, `${id}.art.like`).toBe("ho");
+      expect(Math.abs(m.radius - MONSTER_BY_ID.ho.radius), id).toBeLessThanOrEqual(6);
+    }
+    expect(monsterArtViolations()).toEqual([]);
+  });
+
+  it("cọp không bắn đạn: chỉ gồng lao (`charger`) hoặc đòn nặng cận chiến, không trùm; tu vi tăng theo `minDanger`", () => {
+    for (const id of HO_COP_TOC) {
+      const m = MONSTER_BY_ID[id];
+      expect(m.boltSpeed, id).toBeUndefined();
+      expect(m.behavior, id).toBe(HO_COP_GONG_LAO.includes(id) ? "charger" : undefined);
+      expect(m.boss, id).toBeFalsy();
+    }
+    const byDanger = [...HO_COP_TOC].sort(
+      (a, b) => MONSTER_BY_ID[a].minDanger - MONSTER_BY_ID[b].minDanger,
+    );
+    for (let i = 1; i < byDanger.length; i++)
+      expect(MONSTER_BY_ID[byDanger[i]].exp, byDanger[i]).toBeGreaterThan(
+        MONSTER_BY_ID[byDanger[i - 1]].exp,
+      );
+  });
+
+  it("SINH ở lát Hổ-B: Lạc Hà / Lang Hoang không sinh loài Hổ nào; Liệt Hổ Hoang sinh ĐÚNG bảy loài (tổng 64 < 70), mọi loài khác 0", () => {
+    const lhh = getMap("liet_ho_hoang")!;
+    for (const map of ["lac_ha", "lang_hoang"])
+      for (const id of HO_COP_TOC) expect(getMap(map)!.monsterCapOf(id), `${map} ${id}`).toBe(0);
+    for (const id of HO_COP_TOC) expect(lhh.monsterCapOf(id), id).toBeGreaterThan(0);
+    for (const m of MONSTERS)
+      if (!HO_COP_TOC.includes(m.id as (typeof HO_COP_TOC)[number]))
+        expect(lhh.monsterCapOf(m.id), `liet_ho_hoang ${m.id}`).toBe(0);
+    expect(HO_COP_TOC.reduce((a, id) => a + lhh.monsterCapOf(id), 0)).toBe(64);
+  });
+});
+
+describe("Hổ tộc: Hóa Thần, cùng nhịp sói Lang Hoang (không cày sớm, không đường tắt)", () => {
+  it("KHÔNG an toàn solo cho người Nguyên Anh mọi bậc", () => {
+    for (let t = 0; t < 3; t++)
+      for (const id of HO_COP_TOC) expect(rate(id, 4, t), `${id} t${t}`).toBeNull();
+  });
+
+  it("an toàn solo ở mọi bậc Hóa Thần, tu vi / giờ trong 0,9-1,25x và Linh thạch / giờ <= 2x Dã Lang cùng bậc", () => {
+    for (let t = 0; t < 3; t++) {
+      const soi = perHour(rate("da_lang", 5, t));
+      const soiCoin = monsterEconomy(MONSTER_BY_ID.da_lang, 5, t)!.totalCoinPerHour;
+      expect(soi, `da_lang t${t}`).toBeGreaterThan(0);
+      for (const id of HO_COP_TOC) {
+        const r = perHour(rate(id, 5, t));
+        expect(r / soi, `${id} t${t} tu vi`).toBeGreaterThanOrEqual(0.9);
+        expect(r / soi, `${id} t${t} tu vi`).toBeLessThanOrEqual(1.25);
+        const e = monsterEconomy(MONSTER_BY_ID[id], 5, t)!;
+        expect(e.totalCoinPerHour / soiCoin, `${id} t${t} Linh thạch`).toBeLessThanOrEqual(2);
+      }
+    }
+  });
+});
+
+const VIEN_TOC = [
+  "da_vien",
+  "vien_con",
+  "vien_linh",
+  "thong_ty_vien",
+  "vien_tinh_anh",
+  "thinh_kinh_bach_vien",
+  "bach_mi_vien_ton",
+] as const;
+const VIEN_LAO = ["da_vien", "vien_con"];
+const VIEN_BAN = ["vien_linh", "thong_ty_vien", "thinh_kinh_bach_vien"];
+
+describe("Viên tộc (Linh Viên Sơn): dữ liệu (hình mượn, bậc Hóa Thần, chưa sinh)", () => {
+  it("đủ bảy loài, bậc Hóa Thần (5), `art` mượn khung `lang` / `ho` có tranh thật, `radius` gần quái mượn (<= 6 px)", () => {
+    for (const id of VIEN_TOC) {
+      const m = MONSTER_BY_ID[id];
+      expect(m, id).toBeDefined();
+      expect(MONSTER_REALM[id], id).toBe(5);
+      const like = MONSTER_BY_ID[m.art!.like];
+      expect(["lang", "ho"], id).toContain(like.id);
+      expect(like.art, `${like.id} phải là quái có tranh thật`).toBeUndefined();
+      expect(Math.abs(m.radius - like.radius), id).toBeLessThanOrEqual(6);
+    }
+    expect(monsterArtViolations()).toEqual([]);
+  });
+
+  it("vượn non gồng lao, vượn ném đá bắn đạn né được, còn lại cận chiến; không trùm; tu vi tăng theo `minDanger`", () => {
+    for (const id of VIEN_TOC) {
+      const m = MONSTER_BY_ID[id];
+      const behavior = VIEN_LAO.includes(id)
+        ? "charger"
+        : VIEN_BAN.includes(id)
+          ? "ranged"
+          : undefined;
+      expect(m.behavior, id).toBe(behavior);
+      expect(m.boltSpeed !== undefined && m.boltRange !== undefined, id).toBe(
+        VIEN_BAN.includes(id),
+      );
+      expect(m.boss, id).toBeFalsy();
+    }
+    const byDanger = [...VIEN_TOC].sort(
+      (a, b) => MONSTER_BY_ID[a].minDanger - MONSTER_BY_ID[b].minDanger,
+    );
+    for (let i = 1; i < byDanger.length; i++)
+      expect(MONSTER_BY_ID[byDanger[i]].exp, byDanger[i]).toBeGreaterThan(
+        MONSTER_BY_ID[byDanger[i - 1]].exp,
+      );
+  });
+
+  it("CHƯA SINH: Linh Viên Sơn + Lạc Hà + Uy Vân Kinh đều 0", () => {
+    for (const map of ["linh_vien_son", "lac_ha", "uy_van"])
+      for (const id of VIEN_TOC) expect(getMap(map)!.monsterCapOf(id), `${map} ${id}`).toBe(0);
+  });
+});
+
+describe("Viên tộc: Hóa Thần, cùng nhịp Dã Lang (không cày sớm, không đường tắt)", () => {
+  it("KHÔNG an toàn solo cho người Nguyên Anh mọi bậc", () => {
+    for (let t = 0; t < 3; t++)
+      for (const id of VIEN_TOC) expect(rate(id, 4, t), `${id} t${t}`).toBeNull();
+  });
+
+  it("an toàn solo ở mọi bậc Hóa Thần, tu vi / giờ trong 0,9-1,25x và Linh thạch / giờ <= 2x Dã Lang cùng bậc", () => {
+    for (let t = 0; t < 3; t++) {
+      const soi = perHour(rate("da_lang", 5, t));
+      const soiCoin = monsterEconomy(MONSTER_BY_ID.da_lang, 5, t)!.totalCoinPerHour;
+      for (const id of VIEN_TOC) {
+        const r = perHour(rate(id, 5, t));
+        expect(r / soi, `${id} t${t} tu vi`).toBeGreaterThanOrEqual(0.9);
+        expect(r / soi, `${id} t${t} tu vi`).toBeLessThanOrEqual(1.25);
+        const e = monsterEconomy(MONSTER_BY_ID[id], 5, t)!;
+        expect(e.totalCoinPerHour / soiCoin, `${id} t${t} Linh thạch`).toBeLessThanOrEqual(2);
       }
     }
   });

@@ -4,6 +4,7 @@ import {
   DEFAULT_MAP_ID,
   HAC_PHONG_ID,
   HAN_VAN_ID,
+  HO_LAM_HAI_ID,
   LANG_HOANG_ID,
   TOWN_PX,
   TRIEU_KHU_ID,
@@ -60,11 +61,11 @@ export const NPCS: NpcDef[] = [
     y: TOWN_PX.y + 30,
     dialog: [
       "Đan dược cứu mạng, nhưng nguyên liệu phải do chính tay ngươi mang về.",
-      "Mang da lông yêu thú tới, lão phu luyện cho ngươi vài viên.",
+      "Mang da lông yêu thú tới, lão thân luyện cho ngươi vài viên.",
       "Vào sâu mà không dự phòng đan dược thì đừng trách số mình hẩm hiu.",
       "Mai rùa từ đầm Âm Sương cho dược liệu bổ huyết tốt nhất, hiếm mà quý.",
       // Móc truyện chương 1 (#1464): bia không chữ đếm năm (lore.thien_mon_bia_dem_nam)
-      "Lão từng áp tay lên một tấm bia không chữ, cỏ chẳng mọc quanh chân. Bia thì thầm đếm năm, mà chưa tới số cuối.",
+      "Lão thân từng áp tay lên một tấm bia không chữ, cỏ chẳng mọc quanh chân. Bia thì thầm đếm năm, mà chưa tới số cuối.",
     ],
     color: 0x4f8a5b,
   },
@@ -846,6 +847,42 @@ export const NPCS: NpcDef[] = [
       "Ngươi có muốn cùng ta đi tìm nước không? Giữa sa mạc này, kẻ biết theo dấu một ao sen còn may hơn kẻ giữ đầy túi Linh thạch.",
     ],
     color: 0x5a8a8a,
+  },
+  // Mị Ảnh Trạm (Hồ Lâm Hải, #2106 lát 1; A làm thay E vì máy model Ornith chưa sẵn sàng): hai NPC cho chuỗi việc phụ Hồ tộc. Tâm trấn (2048, 3136, r 160) là điểm HỒI SINH:
+  // không đặt đè, đứng ở ô đi được trong trấn (`circleBlocked` bán kính 14), cách tâm > 48 px và cách nhau 86 px (> 64). Lời thoại viết lại từ sổ lore `docs/SO_LORE_YEU_TOC.md` mục 1
+  // (mô tả Ngân Hồ / Ngũ Vĩ Yêu Hồ / Vạn Tướng Hồ Vương của nguồn VKTT, ghi ở `docs/NGUON_NOI_DUNG.md` mục 3), KHÔNG chữ Hán.
+  {
+    id: "tram_truong_mi_anh",
+    mapId: HO_LAM_HAI_ID,
+    name: "Cung Vọng Nguyệt",
+    title: "Trạm trưởng Mị Ảnh",
+    // (2048, 3056): bắc tâm trấn 80 px
+    x: 2048,
+    y: 3056,
+    dialog: [
+      "Mị Ảnh Trạm dựng ở đầu rừng, đèn thắp suốt đêm để người lạc biết đường về. Ra ngoài vòng đèn thì đừng tin tiếng ai gọi tên mình.",
+      "Trong rừng này cáo không chỉ là cáo. Ngân Hồ lông bạc dưới trăng như sương; nó hóa người ở đầu cầu, đến khi đuôi lòi ra mới biết.",
+      "Gặp Ngũ Vĩ Yêu Hồ thì giữ chặt tai mình. Năm cái đuôi, mỗi cái giữ một gương mặt người nó từng ăn; nó nói chuyện bằng giọng của kẻ ngươi quen.",
+      "Kẻ đứng đầu bãi này, người ta kể đã thấy hắn ngồi uống trà trong phủ một thế gia bên nhân tộc. Ta chỉ giữ trạm, không bàn chuyện thế gia.",
+      "Có việc săn hồ thì nói với ta. Trạm không đủ người, ai chịu ra tay đều được trả bằng đan dược và tu vi.",
+    ],
+    color: 0x5a3a7a,
+  },
+  {
+    id: "ba_tra_mi_anh",
+    mapId: HO_LAM_HAI_ID,
+    name: "Bà Diệp",
+    title: "Chủ quán trà Mị Ảnh",
+    // (1968, 3088): tây-bắc tâm trấn 93 px, cách trạm trưởng 86 px
+    x: 1968,
+    y: 3088,
+    dialog: [
+      "Trà ta pha bằng nước suối đầu nguồn, uống một chén thì tỉnh người. Trong rừng này, tỉnh táo quý hơn Linh thạch.",
+      "Khách quen kể: có kẻ thề thấy một người lạ mặt ngồi uống trà ở quán, chén vừa cạn đã không còn ai. Bà rót trà cả đời, chưa thấy khách nào đi mà không để dấu chân.",
+      "Mật Hồ khử được mị khí, Châu Mị Hồ thì ngược lại, cầm gần thái dương là mơ màng. Đồ nghề của thợ săn cả, bà chỉ nghe kể.",
+      "Hồng Diệp Hồ nằm giữa đống lá, lá quanh nó cháy âm ỉ không khói. Thấy lá cháy mà không có lửa thì lùi lại.",
+    ],
+    color: 0x8a5a3a,
   },
   {
     // Cổng vào bí cảnh (docs/THIET_KE_BI_CANH.md): chỉ đội trưởng mở được, nút do server dựng theo điều kiện của đội

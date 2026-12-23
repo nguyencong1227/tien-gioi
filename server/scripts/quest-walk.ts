@@ -22,6 +22,7 @@ import {
   EQUIP_SLOTS,
   HAC_PHONG_ID,
   HAN_VAN_ID,
+  HO_LAM_HAI_ID,
   LANG_HOANG_ID,
   UY_VAN_ID,
   TRIEU_KHU_ID,
@@ -81,6 +82,15 @@ export const MAP_ORDER = [
   KIEM_TRACH_ID,
   THIEN_MON_HA_ID,
 ] as const;
+
+/**
+ * Bản đồ NHÁNH PHỤ (ngoài mạch chính `MAP_ORDER`) đã có NPC / nhiệm vụ: id -> bản đồ cha có cổng phụ dẫn vào (#2106 lát 1: Hồ Lâm Hải vào từ Hắc Phong Cốc).
+ * Giữ `MAP_ORDER` là chuỗi tuyến tính (đi tới / lui bằng chỉ số); nhánh phụ chỉ là một bước rẽ từ cha, nên `findPortalTo` và `isMapReachableForQuest` đi qua cha.
+ */
+export const BRANCH_PARENT: Readonly<Record<string, string>> = { [HO_LAM_HAI_ID]: HAC_PHONG_ID };
+
+/** Mọi bản đồ có NPC giao nhiệm vụ: mạch chính + nhánh phụ (nguồn cho `--phu all` và các bất biến phủ nhiệm vụ). */
+export const QUEST_MAP_IDS: readonly string[] = [...MAP_ORDER, ...Object.keys(BRANCH_PARENT)];
 
 /** Tầng chiêu nạp sẵn cho bot (đầy đủ: hồi chiêu ngắn nhất, sát thương cao nhất). */
 export const BOT_SKILL_LEVEL = 3;
@@ -299,6 +309,108 @@ export function needReapproachPortal(toast: string, dist: number, portalR: numbe
   return toast.includes("Phải đứng gần cổng") && dist > portalR + PORTAL_SLACK;
 }
 
+/** Hạn "không tiến thêm được" khi áp sát cổng (ms): bot đứng im / lùi quá chừng này thì bỏ. Bằng ngân sách cố định cũ (90 s) nên bot kẹt thật vẫn đỏ đúng hạn cũ. */
+export const APPROACH_STALL_MS = 90_000;
+/** Trần tuyệt đối cho cả vòng áp sát (ms), kể cả khi bot vẫn nhích dần. */
+export const APPROACH_CAP_MS = 240_000;
+/** Phải gần đích thêm ít nhất chừng này (px) so với mốc tiến cuối mới tính là "còn tiến" (nhích vài px do va chạm không tính). */
+export const APPROACH_MIN_GAIN_PX = 60;
+
+/** Kết quả vòng áp sát; đi kèm thông báo lỗi để một lượt đỏ trên CI tự giải thích được (bot chậm hay bot kẹt). */
+export interface ApproachResult {
+  arrived: boolean;
+  loops: number;
+  startDist: number;
+  endDist: number;
+  elapsedMs: number;
+}
+
+/** Số liệu lúc hết hạn săn, để thông báo lỗi tự giải thích một lượt đỏ trên CI (bot chậm / hết quái / đồ rơi kẹt / bot chết) mà không phải đoán. */
+export interface HuntDiagInput {
+  /** Đã săn bao lâu (ms) và hạn là bao nhiêu (ms). */
+  elapsedMs: number;
+  budgetMs: number;
+  /** Số vật phẩm cần thu thập lúc vào bước săn và lúc hết hạn (chỉ có nghĩa khi bước là `collect`). */
+  qtyStart: number;
+  qtyNow: number;
+  /** Đồ rơi đang thấy trên bản đồ; trong số đó: số cái bot BỎ QUA (không có đường / không tới được: `pickupAttempts` = 99) và số cái đã thử nhặt (1-98 lần) mà VẪN nằm đất. Chỉ đếm đồ còn nằm đất (đồ đã nhặt được / đã biến mất không tính: nhầm 'đã thử nhặt 15' là kẹt). */
+  lootVisible: number;
+  lootSkipped: number;
+  lootTried: number;
+  /** Quái đích còn sống thấy được lúc hết hạn. */
+  targetsAlive: number;
+  hp: number | null;
+  maxHp: number | null;
+}
+
+/** Đếm đồ rơi theo số lần nhặt, CHỈ tính đồ còn nằm đất (`onGround`): `skipped` = bot đã bỏ qua (99), `tried` = đã thử nhặt (1-98 lần) mà vẫn còn đó (dấu hiệu kẹt khâu nhặt). */
+export function lootAttemptStats(
+  attempts: ReadonlyMap<string, number>,
+  onGround: (id: string) => boolean,
+): { skipped: number; tried: number } {
+  let skipped = 0;
+  let tried = 0;
+  for (const [id, n] of attempts) {
+    if (!onGround(id)) continue;
+    if (n >= 99) skipped++;
+    else if (n > 0) tried++;
+  }
+  return { skipped, tried };
+}
+
+export function huntDiag(i: HuntDiagInput): string {
+  const hp =
+    i.hp === null || i.maxHp === null
+      ? "không thấy bot"
+      : `${Math.round(i.hp)}/${Math.round(i.maxHp)}`;
+  return (
+    `[chẩn đoán săn: ${i.elapsedMs} ms / hạn ${i.budgetMs} ms; vật phẩm ${i.qtyStart} -> ${i.qtyNow}; ` +
+    `đồ rơi thấy ${i.lootVisible} (bỏ qua ${i.lootSkipped}, thử nhặt rồi mà còn nằm đất ${i.lootTried}); quái đích còn sống ${i.targetsAlive}; khí huyết bot ${hp}]`
+  );
+}
+
+/**
+ * Lặp `step` (một lượt `moveTo`, `true` khi bot đã vào tầm) tới khi tới nơi, với hạn THEO TIẾN ĐỘ thay vì ngân sách cố định 90 s (flake #2031: dưới tải bot
+ * chậm hơn hẳn nhưng vẫn đang đi, hết 90 s là bỏ -> "Không tới được portal"; H đo 1/20 đỏ khi hai bản chạy song song, 0/20 khi chạy riêng, và CI main 21/12). Mỗi lần
+ * cách đích gần hơn `APPROACH_MIN_GAIN_PX` so với mốc tiến cuối thì hạn được tính lại từ lúc đó; không tiến thêm được trong `stallMs` thì bỏ (bot kẹt thật vẫn đỏ
+ * đúng hạn cũ); trần `capMs` cho cả vòng. `now` chèn được để test bằng đồng hồ giả. Luôn chạy ít nhất một lượt.
+ */
+export async function approachByProgress(opts: {
+  step: () => Promise<boolean>;
+  dist: () => number;
+  checkAbort: () => void;
+  now?: () => number;
+  stallMs?: number;
+  capMs?: number;
+  minGainPx?: number;
+}): Promise<ApproachResult> {
+  const now = opts.now ?? Date.now;
+  const stallMs = opts.stallMs ?? APPROACH_STALL_MS;
+  const capMs = opts.capMs ?? APPROACH_CAP_MS;
+  const minGain = opts.minGainPx ?? APPROACH_MIN_GAIN_PX;
+  const t0 = now();
+  const startDist = opts.dist();
+  let bestDist = startDist;
+  let bestAt = t0;
+  let loops = 0;
+  for (;;) {
+    opts.checkAbort();
+    loops++;
+    const arrived = await opts.step();
+    const t = now();
+    const d = opts.dist();
+    if (arrived || t - bestAt >= stallMs || t - t0 >= capMs) {
+      // `arrived` thắng hạn: vừa tới đúng lúc hết hạn vẫn là tới.
+      return { arrived, loops, startDist, endDist: d, elapsedMs: t - t0 };
+    }
+    // Chưa đọc được vị trí (`Infinity`) thì KHÔNG tính là tiến: `Infinity <= Infinity - 60` đúng và sẽ gia hạn mãi tới trần.
+    if (Number.isFinite(d) && d <= bestDist - minGain) {
+      bestDist = d;
+      bestAt = t;
+    }
+  }
+}
+
 /**
  * Rút sớm theo TỐC ĐỘ mất máu: nhận sát thương >= `FLEE_LOSS_ENTER` khí huyết tối đa trong `FLEE_LOSS_WINDOW_MS` (đòn dồn: 6/6 lượt bot gục
  * ở bước Cương Thi rơi từ > 80 % xuống gần 0 trong < 10 s, quá nhanh cho mốc 50 %). Đo bằng tin `dmg` của máy chủ chứ KHÔNG bằng chênh lệch
@@ -459,7 +571,7 @@ export interface DropEstimate {
 
 /** Tìm bản đồ đầu tiên mà loài quái này sinh ra */
 export function findMapForMonster(monsterId: string): string | null {
-  for (const mapId of MAP_ORDER) {
+  for (const mapId of QUEST_MAP_IDS) {
     const map = getMap(mapId);
     if (map && map.monsterCapOf(monsterId) > 0) return mapId;
   }
@@ -566,8 +678,9 @@ export function isMapReachableForQuest(
   minRealm?: { realm: number; tier: number },
 ): boolean {
   if (fromMapId === targetMapId) return true;
-  const fromIdx = MAP_ORDER.indexOf(fromMapId as any);
-  const targetIdx = MAP_ORDER.indexOf(targetMapId as any);
+  // nhánh phụ: tính theo bản đồ cha của nó (vào được nhánh khi vào được cha, rồi thêm đòi hỏi cảnh giới của chính nhánh)
+  const fromIdx = MAP_ORDER.indexOf((BRANCH_PARENT[fromMapId] ?? fromMapId) as any);
+  const targetIdx = MAP_ORDER.indexOf((BRANCH_PARENT[targetMapId] ?? targetMapId) as any);
   if (fromIdx < 0 || targetIdx < 0) return false;
 
   const mapReqRealm: Record<string, number> = {
@@ -581,6 +694,7 @@ export function isMapReachableForQuest(
     [U_HON_DIEN_ID]: 7,
     [KIEM_TRACH_ID]: 8,
     [THIEN_MON_HA_ID]: 9,
+    [HO_LAM_HAI_ID]: 2, // nhánh phụ Trúc Cơ - Kim Đan (cha Hắc Phong Cốc, đòi 1)
   };
   const r = minRealm?.realm ?? 0;
   const targetReq = mapReqRealm[targetMapId] ?? 0;
@@ -862,6 +976,8 @@ export interface QuestWalkOptions {
   repeat?: number;
   /** Mốc (ms) không thấy quái đích để mở rộng tuần tra mức 1, 2 (mặc định `PATROL_WIDEN_AFTER_MS`); test hạ xuống để khỏi chờ cả phút. */
   patrolWidenAfterMs?: readonly [number, number];
+  /** Hạn săn (ms) ép từ ngoài; mặc định theo công thức `max(timeoutSec * 1000, expectedKills * 25000)`. Test hạ xuống để ép hết hạn mà khỏi chờ cả phút. */
+  huntTimeoutMs?: number;
 }
 
 export interface QuestWalkResult {
@@ -884,6 +1000,21 @@ export function findPortalTo(
   currentMapId: string,
   destMapId: string,
 ): { id: string; x: number; y: number; r: number } | null {
+  if (currentMapId === destMapId) return null;
+  // nhánh phụ: vào nhánh từ đúng bản đồ cha bằng cổng phụ; từ nhánh ra thì quay về cha trước; từ nơi khác thì đi tới cha (rồi mới rẽ vào nhánh)
+  const parentOfDest = BRANCH_PARENT[destMapId];
+  if (parentOfDest !== undefined) {
+    if (currentMapId === parentOfDest) {
+      const into = getMap(currentMapId)?.portals.find((p) => p.toMap === destMapId);
+      return into ? { id: into.id, x: into.x, y: into.y, r: into.r } : null;
+    }
+    return findPortalTo(currentMapId, parentOfDest);
+  }
+  const parentOfCur = BRANCH_PARENT[currentMapId];
+  if (parentOfCur !== undefined) {
+    const back = getMap(currentMapId)?.portals.find((p) => p.toMap === parentOfCur);
+    return back ? { id: back.id, x: back.x, y: back.y, r: back.r } : null;
+  }
   const curIdx = MAP_ORDER.indexOf(currentMapId as any);
   const dstIdx = MAP_ORDER.indexOf(destMapId as any);
   if (curIdx < 0 || dstIdx < 0 || curIdx === dstIdx) return null;
@@ -1642,24 +1773,28 @@ export async function walkSingleQuest(
         // ngân sách (checkAbort ném khi abort / rớt mạng). moveTo dừng ở dist<=48 < portal.r+PORTAL_SLACK
         // (portal.r=64, PORTAL_SLACK=24 -> server chấp nhận dist<=88) nên đạt là đảm bảo server nhận.
         const atPortalDist = 48;
-        let atPortal = false;
-        const approachDeadline = Date.now() + 90000; // ngân sách tổng tới cổng (mỗi moveTo ~22 s)
-        while (!atPortal && Date.now() < approachDeadline) {
-          checkAbort();
-          atPortal = await moveTo(
-            room!,
-            portal.x,
-            portal.y,
-            atPortalDist,
-            currentMapId,
-            undefined,
-            undefined,
-            checkAbort,
-          );
-        }
-        if (!atPortal) {
+        const distToPortalNow = () => {
+          const me0 = room!.state.players?.get(room!.sessionId);
+          return me0 ? Math.hypot(me0.x - portal.x, me0.y - portal.y) : Infinity;
+        };
+        const approach = await approachByProgress({
+          step: () =>
+            moveTo(
+              room!,
+              portal.x,
+              portal.y,
+              atPortalDist,
+              currentMapId,
+              undefined,
+              undefined,
+              checkAbort,
+            ),
+          dist: distToPortalNow,
+          checkAbort,
+        });
+        if (!approach.arrived) {
           throw new Error(
-            `Không tới được portal '${portal.id}' trong ngân sách. Toast: ${lastToast}`,
+            `Không tới được portal '${portal.id}' (hạn theo tiến độ: ${approach.loops} lượt moveTo, cách cổng ${Math.round(approach.startDist)} -> ${Math.round(approach.endDist)} px sau ${approach.elapsedMs} ms; không tiến thêm ${APPROACH_STALL_MS} ms hoặc quá trần ${APPROACH_CAP_MS} ms). Toast: ${lastToast}`,
           );
         }
 
@@ -1774,7 +1909,8 @@ export async function walkSingleQuest(
         isCollect && collectItemId
           ? estimateDropsRequired(collectItemId, targetCount).expectedKills
           : targetCount;
-      const huntTimeoutMs = Math.max(timeoutSec * 1000, expectedKills * 25000);
+      const huntTimeoutMs =
+        options.huntTimeoutMs ?? Math.max(timeoutSec * 1000, expectedKills * 25000);
       const huntStart = Date.now();
       let nextPillAt = 0;
       let nextSmallPillAt = 0;
@@ -2226,12 +2362,33 @@ export async function walkSingleQuest(
         await new Promise((res) => setTimeout(res, 50));
       }
 
+      const meEnd = room!.state.players?.get(room!.sessionId);
+      const { skipped: lootSkipped, tried: lootTried } = lootAttemptStats(
+        pickupAttempts,
+        (id) => room!.state.loot?.has(id) === true,
+      );
+      let targetsAlive = 0;
+      room!.state.monsters?.forEach((m: any) => {
+        if (isValidTarget(m)) targetsAlive++;
+      });
+      const diag = huntDiag({
+        elapsedMs: Date.now() - huntStart,
+        budgetMs: huntTimeoutMs,
+        qtyStart: initialQty,
+        qtyNow: getItemQty(),
+        lootVisible: room!.state.loot?.size ?? 0,
+        lootSkipped,
+        lootTried,
+        targetsAlive,
+        hp: meEnd ? meEnd.hp : null,
+        maxHp: meEnd ? meEnd.maxHp : null,
+      });
       if (isCollect) {
         throw new Error(
-          `Quá thời gian thu thập đồ rơi '${collectItemId}' (${getItemQty()}/${targetCount}).`,
+          `Quá thời gian thu thập đồ rơi '${collectItemId}' (${getItemQty()}/${targetCount}). ${diag}`,
         );
       } else {
-        throw new Error(`Quá thời gian săn quái '${monsterKind}' (${targetCount}).`);
+        throw new Error(`Quá thời gian săn quái '${monsterKind}' (${targetCount}). ${diag}`);
       }
     };
 
@@ -2536,7 +2693,7 @@ export function questsForWalk(options: {
   if (options.phu) {
     // --phu <mapId>: chỉ việc phụ có giver ở bản đồ đó; --phu all: việc phụ của mọi bản đồ (xếp theo listSideQuestsForMap)
     return options.phu === "all"
-      ? MAP_ORDER.flatMap((mId) => listSideQuestsForMap(mId))
+      ? QUEST_MAP_IDS.flatMap((mId) => listSideQuestsForMap(mId))
       : listSideQuestsForMap(options.phu);
   }
   return QUESTS;
@@ -2713,9 +2870,9 @@ if (isDirectCli) {
   const chain = args.includes("--chain");
   const giveAll = args.includes("--give-all");
   const phuArg = args.find((a) => a.startsWith("--phu="))?.split("=")[1];
-  if (phuArg !== undefined && phuArg !== "all" && !MAP_ORDER.includes(phuArg as any)) {
+  if (phuArg !== undefined && phuArg !== "all" && !QUEST_MAP_IDS.includes(phuArg)) {
     console.error(
-      `Lỗi: Tham số --phu phải là 'all' hoặc id bản đồ hợp lệ (nhận '${phuArg}'). Bản đồ hợp lệ: ${MAP_ORDER.join(", ")}.`,
+      `Lỗi: Tham số --phu phải là 'all' hoặc id bản đồ hợp lệ (nhận '${phuArg}'). Bản đồ hợp lệ: ${QUEST_MAP_IDS.join(", ")}.`,
     );
     process.exit(2);
   }

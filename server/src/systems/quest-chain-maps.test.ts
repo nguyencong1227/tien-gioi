@@ -6,6 +6,7 @@ import {
   DEFAULT_MAP_ID,
   HAC_PHONG_ID,
   HAN_VAN_ID,
+  HO_LAM_HAI_ID,
   LANG_HOANG_ID,
   UY_VAN_ID,
   TRIEU_KHU_ID,
@@ -56,6 +57,8 @@ function fourRooms() {
     [KIEM_TRACH_ID]: mk(KIEM_TRACH_ID),
     // Phòng thứ mười (#1703 lát 10-C): NPC chuỗi chương 10 đứng ở Thiên Môn Hạ
     [THIEN_MON_HA_ID]: mk(THIEN_MON_HA_ID),
+    // Phòng thứ mười một (#2106 lát 1): hai NPC Mị Ảnh Trạm giao ba việc phụ Hồ Lâm Hải (nhánh phụ của Hắc Phong Cốc)
+    [HO_LAM_HAI_ID]: mk(HO_LAM_HAI_ID),
   };
   const all = Object.values(rooms);
   const base = all[0];

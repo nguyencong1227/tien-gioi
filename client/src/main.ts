@@ -1,6 +1,6 @@
-import { installMockAmbush, isMockAmbushEnabled, mockAmbushOutcome } from "./ambush-mock";
+import { isMockAmbushEnabled, mockAmbushOutcome } from "./ambush-mock-flag";
 import { applyGdVariant } from "./gd-variant";
-import { Client, type Room } from "colyseus.js";
+import type { Client, Room } from "colyseus.js";
 import {
   DEFAULT_GENDER,
   DEFAULT_MAP_ID,
@@ -18,10 +18,6 @@ import {
   QUESTS,
   RECIPES,
   SHOPS,
-  sampleSectHall,
-  sampleBoards,
-  sampleWorldBossEvent,
-  sampleAchievements,
   SKILLS_M7,
   getMap,
   isDungeonMap,
@@ -30,7 +26,12 @@ import {
   type SkillsMsg,
 } from "@tien-gioi/shared";
 import type { WorldScene } from "./scenes/WorldScene";
-import { loadGameModules, prefetchGameModulesWhenIdle } from "./game-modules";
+import {
+  loadColyseus,
+  loadGameModules,
+  prefetchColyseus,
+  prefetchGameModulesWhenIdle,
+} from "./game-modules";
 import { loadUiPanels, prefetchUiPanelsWhenIdle } from "./panels-loader";
 import { ui } from "./ui";
 import { setBossCardOverride } from "./boss-card";
@@ -99,7 +100,7 @@ import { bindHdGate, createHdGate } from "./gfx/hd-gate";
 import { isReducedMotion } from "./a11y";
 
 // Lõi hiển thị M5 (#322): đặt data-form / data-orient / data-input và --safe-*, --vw, --vh lên <html> SỚM, trước khi dựng giao diện.
-applyGdVariant(document.documentElement, location.search); // `?gd=tulam`: giao diện bản tự làm (#1830), mặc định TẮT
+applyGdVariant(document.documentElement, location.search); // giao diện bản tự làm (#1830) BẬT mặc định (mục 90); `?gd=cu` gỡ lớp quay về bản cũ
 initDisplay();
 // Chặn cử chỉ mặc định của trình duyệt trên cảm ứng (phóng to hai ngón / chạm đúp, trình đơn nhấn giữ) (#327)
 installTouchGuards();
@@ -387,9 +388,13 @@ function pendingLook(): string | undefined {
   return readPendingLook(localStorage, readPendingGender(localStorage) ?? DEFAULT_GENDER);
 }
 
+// `colyseus.js` KHÔNG nằm trong gói khởi động (#2383, ứng viên 1): bắt đầu tải ngay lúc dựng màn đăng nhập, chunk nhỏ về xong trước khi người chơi kịp bấm Vào
+prefetchColyseus();
+
 initAuthUi({
   onTokenAuth: async (token, charName) => {
-    const client = new Client(serverUrl());
+    const { Client: ColyseusClient } = await loadColyseus();
+    const client = new ColyseusClient(serverUrl());
     activeClient = client;
     try {
       const { room, mapId } = await joinWithRedirect({
@@ -419,7 +424,8 @@ initAuthUi({
     }
   },
   onLegacyAuth: async (name) => {
-    const client = new Client(serverUrl());
+    const { Client: ColyseusClient } = await loadColyseus();
+    const client = new ColyseusClient(serverUrl());
     activeClient = client;
     try {
       const { room, mapId } = await joinWithRedirect({
@@ -485,28 +491,33 @@ if (
     isMockSkillsEnabled() ? mockRealm(location.search, mockSkillCount(location.search)) : 1,
   );
   if (isMockSkillsEnabled()) installMockSkills(mockRoom);
-  // `?ambush=mock`: máy chủ giả chạy trọn luồng chặn đường (hộp thoại -> đấu trường -> kết quả) qua `room.emit`, đi ĐÚNG đường nhận tin của cảnh
-  const ambushMock = isMockAmbushEnabled()
-    ? installMockAmbush(mockRoom, {
-        onTravel: () => ui.hideAmbush(),
-        outcome: mockAmbushOutcome(),
-        // chết thật (`?ambush=mock&die=1`): màn Hoàng Tuyền mẫu ngay sau `ambushEnd`, như tin `limbo` của máy chủ thật
-        onDied: () => (window as any).__debugLimbo?.(),
-      })
-    : null;
-  if (ambushMock) (window as any).__ambushMock = ambushMock;
-  start(mockRoom, startMapId)
-    .then(() => {
-      if (ambushMock) setTimeout(() => ambushMock.begin(), 600);
-      if (isFallen) {
-        setTimeout(() => {
-          (window as any).__mockDungeon?.showFallen?.();
-        }, 150);
-      } else if (isMockSectEnabled()) {
-        setTimeout(() => {
-          (window as any).__mockSect?.showLeader?.();
-        }, 150);
-      }
+  // `?ambush=mock`: máy chủ giả chạy trọn luồng chặn đường (hộp thoại -> đấu trường -> kết quả) qua `room.emit`, đi ĐÚNG đường nhận tin của cảnh.
+  // Phần dựng máy chủ giả (`ambush-mock.ts`) nằm ở chunk UI nạp lười (#2383 ứng viên 5): chỉ tải khi cờ bật; `__ambushMock` có mặt TRƯỚC khi `start` chạy như trước
+  const ambushMockLoading = isMockAmbushEnabled()
+    ? loadUiPanels().then((p) =>
+        p.ambushMock.installMockAmbush(mockRoom, {
+          onTravel: () => ui.hideAmbush(),
+          outcome: mockAmbushOutcome(),
+          // chết thật (`?ambush=mock&die=1`): màn Hoàng Tuyền mẫu ngay sau `ambushEnd`, như tin `limbo` của máy chủ thật
+          onDied: () => (window as any).__debugLimbo?.(),
+        }),
+      )
+    : Promise.resolve(null);
+  ambushMockLoading
+    .then((ambushMock) => {
+      if (ambushMock) (window as any).__ambushMock = ambushMock;
+      return start(mockRoom, startMapId).then(() => {
+        if (ambushMock) setTimeout(() => ambushMock.begin(), 600);
+        if (isFallen) {
+          setTimeout(() => {
+            (window as any).__mockDungeon?.showFallen?.();
+          }, 150);
+        } else if (isMockSectEnabled()) {
+          setTimeout(() => {
+            (window as any).__mockSect?.showLeader?.();
+          }, 150);
+        }
+      });
     })
     .catch((err) => {
       console.error("Lỗi khởi động máy chủ giả lập:", err);
@@ -744,10 +755,16 @@ function setupRoomLifecycle(room: Room) {
 async function start(room: Room, mapId: string) {
   captureEarlyMessages(room); // trước mọi await: tin lúc vào phòng tới trước khi cảnh đăng ký handler
   // Phaser + WorldScene ở chunk riêng (#1097): thường đã được tải sẵn lúc người chơi còn ở màn đăng nhập; chưa thì tải song song với chờ phông. Lỗi tải gói thành `null` ngay
-  // (không để lời hứa bị từ chối khi chưa ai chờ) rồi báo bên dưới.
+  // (không để lời hứa bị từ chối khi chưa ai chờ) rồi báo bên dưới. LỖI GỐC được giữ (`console.error` + `cause` của lỗi ném ra, #2425): nightly 22/12 `e2e:warn-bolt-fx` chập chờn mà
+  // chỉ còn câu "Không tải được gói..." nên không biết vì sao tải hỏng. Người chơi vẫn thấy đúng câu cũ.
+  let modulesLoadError: unknown;
   const modulesLoading = loadGameModules().then(
     (m) => m,
-    () => null,
+    (err: unknown) => {
+      modulesLoadError = err;
+      console.error("Không tải được gói trò chơi:", err);
+      return null;
+    },
   );
   // Chờ font tiếng Việt tải xong trước khi Phaser vẽ Text lên canvas lần đầu
   await Promise.race([
@@ -758,9 +775,21 @@ async function start(room: Room, mapId: string) {
   if (!modules) {
     // mất mạng / gói trò chơi không tải được: rời phòng vừa vào (không để nhân vật đứng ngoài đó) rồi báo người chơi bấm Vào lại
     room.leave?.();
-    throw new Error("Không tải được gói trò chơi. Kiểm tra mạng rồi bấm Vào lại.");
+    throw new Error("Không tải được gói trò chơi. Kiểm tra mạng rồi bấm Vào lại.", {
+      cause: modulesLoadError,
+    });
   }
   const { Phaser, WorldScene } = modules;
+  // Tin MẪU cho script kiểm (`?debug=1`) nằm ở chunk UI nạp lười (`panels/debug-samples.ts`): chờ chunk TRƯỚC khi dựng cảnh để `window.__sample` có mặt cùng lúc với `window.__ui`
+  const debugOn =
+    import.meta.env.DEV ||
+    (typeof location !== "undefined" && new URLSearchParams(location.search).has("debug"));
+  const debugSamples = debugOn
+    ? await loadUiPanels().then(
+        (p) => p.debugSamples,
+        () => null,
+      )
+    : null;
   ui.show();
   ui.setCurrentMapId(mapId);
   const currentMap = getMap(mapId) || getMap(DEFAULT_MAP_ID)!;
@@ -783,13 +812,14 @@ async function start(room: Room, mapId: string) {
     // Cho `check-craft-ui.mjs` (#769): đối tượng dữ liệu DÙNG CHUNG để script chèn NPC / đan / công thức THỬ (nghề nhỏ chưa có dữ liệu thật: D làm ở #763) rồi dọn
     (window as any).__craftData = { NPC_BY_ID, ITEM_BY_ID, RECIPES };
     // Cho `check-sect-hall.mjs` (M8.6, #843): ảnh chụp "Nội vụ" MẪU khớp kiểu thật (`sampleSectHall` của `shared/`) để nạp vào bảng Tông môn
-    (window as any).__sampleSectHall = sampleSectHall;
+    if (debugSamples) (window as any).__sampleSectHall = debugSamples.sampleSectHall;
     // Cho `check-social-shell.mjs` (M9): tin MẪU khớp kiểu thật (`shared/src/social.ts`) để nạp vào bảng Xã hội khi chưa có máy chủ M9
-    (window as any).__sample = {
-      boards: sampleBoards,
-      worldBoss: sampleWorldBossEvent,
-      achievements: sampleAchievements,
-    };
+    if (debugSamples)
+      (window as any).__sample = {
+        boards: debugSamples.sampleBoards,
+        worldBoss: debugSamples.sampleWorldBossEvent,
+        achievements: debugSamples.sampleAchievements,
+      };
     (window as any).__catalog = () => ({
       recipes: RECIPES.map((r) => ({
         id: r.id,

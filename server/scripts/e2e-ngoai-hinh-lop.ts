@@ -1,5 +1,5 @@
 // E2E THẬT ngoại hình nhân vật THEO LỚP (mục 81, L2 / #1999): máy chủ Colyseus thật + Chrome headless + client đã build, điều khiển bằng PHÍM THẬT (mũi tên, J).
-// Gói hình L0 của Dev I (`docs/art/ngoai-hinh/l0/`) CHƯA nằm trong `client/public/` (chờ người dùng chốt cỡ khung 48x64 / 40x52), nên kịch bản phục vụ nó tạm qua một route
+// Gói hình L0 của Dev I (`docs/art/ngoai-hinh/l0/`) CHƯA nằm trong `client/public/` (cỡ khung đã chốt 40x52, mục 86 + 89; gói vào `client/public` là lát sau của #2365), nên kịch bản phục vụ nó tạm qua một route
 // `/assets/avatar/` của CHÍNH máy chủ thử (không ghi gì vào repo). Kiểm:
 //   A. Cờ `?avatar=lop` BẬT: người chơi hiện bằng hàng ghép (texture `avatar-page-*`, hoạt ảnh `av|...`), chân khớp mặt đất theo bảng neo (sprite.y = baseY khi đứng yên,
 //      nhãn tên dời lên `labelY`); đi trái = LẬT hàng `right`; đi phải không lật; đánh phát `slash-*` rồi về `idle`; người thứ hai mặc pháp bào khác có khoá ngoại hình KHÁC;
@@ -19,8 +19,19 @@ import express from "express";
 import { Server, matchMaker } from "colyseus";
 import { WebSocketTransport } from "@colyseus/ws-transport";
 import { Client } from "colyseus.js";
-import { DEFAULT_MAP_ID, PROTOCOL_VERSION, decodeLook, encodeLook } from "@tien-gioi/shared";
-import { Tab, sleep, listenWithRetry, removeTmpDirs, killChrome } from "./e2e-kit";
+import {
+  CAST_POSES,
+  DEFAULT_MAP_ID,
+  LEARNABLE_SKILLS,
+  PROTOCOL_VERSION,
+  castStateOf,
+  decodeLook,
+  encodeLook,
+  type CastPose,
+  type SkillDef,
+} from "@tien-gioi/shared";
+import { castPoseOf } from "../../client/src/gfx/avatar/cast-pose";
+import { Tab, sleep, listenWithRetry, removeTmpDirs, killChrome, waitVulnerable } from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
 import { slowFrameMs, slowFrameSource } from "./chrome-slow-frame";
 import { freePort } from "../src/test-port.js";
@@ -42,8 +53,13 @@ async function main() {
   const { hurtPlayer } = await import("../src/systems/combat.js");
 
   let avatarHits = 0; // số yêu cầu tới /assets/avatar/ (cờ tắt thì phải đứng yên)
+  let fxHits = 0; // số yêu cầu tới /assets/avatar-fx/ (tờ vệt chiêu, #2365 PR 3; phục vụ từ client/dist; cờ tắt thì phải đứng yên)
   const app = express();
   app.get("/health", (_req, res) => res.json({ ok: true }));
+  app.use("/assets/avatar-fx", (_req, _res, next) => {
+    fxHits++;
+    next();
+  });
   app.use(
     "/assets/avatar",
     (_req, _res, next) => {
@@ -195,7 +211,7 @@ async function main() {
       s.anim.startsWith("av|") && s.anim.endsWith("|idle-down"),
       `hoạt ảnh đứng yên theo lớp (${s.anim})`,
     );
-    must(s.w === 48 && s.h === 64, `khung 48x64 (${s.w}x${s.h})`);
+    must(s.w === 40 && s.h === 52, `khung 40x52 (${s.w}x${s.h})`);
     ok(`hiện bằng hàng ghép: ${s.tex}, ${s.anim.split("|").pop()}`);
     const off = (await ev(`window.__scene.avatar.offsets()`)) as {
       baseY: number;
@@ -242,8 +258,15 @@ async function main() {
     // Lấy mẫu MỖI KHUNG (trong trang, sau bước cập nhật của Phaser) từ trước đòn đánh ĐẦU TIÊN: hàng `slash` chưa ghép ở khung đó (bước `keep`), người chơi KHÔNG được nhảy về
     // bản dựng sẵn giữa đòn (thiết kế mục 7); đột biến `keep` -> `fallback` làm một khung có `me-slash-*` trong atlas.
     await ev(
-      `(() => { const sc = window.__scene; window.__shownLog = []; const tick = () => { const e = sc.players.get(sc.room.sessionId); window.__shownLog.push({ ok: !!e && e.avatarShown === true && e.sprite.texture.key.startsWith("avatar-page-"), anim: e ? (e.sprite.anims.currentAnim?.key ?? "").split("|").pop() : "", tex: e ? e.sprite.texture.key : "", shown: e ? e.avatarShown : null, st: e ? e.playerAnimState : null }); window.__shownRaf = requestAnimationFrame(tick); }; tick(); return 1; })()`,
+      `(() => { const sc = window.__scene; window.__shownLog = []; const tick = () => { const e = sc.players.get(sc.room.sessionId); window.__shownLog.push({ ok: !!e && e.avatarShown === true && e.sprite.texture.key.startsWith("avatar-page-"), anim: e ? (e.sprite.anims.currentAnim?.key ?? "").split("|").pop() : "", tex: e ? e.sprite.texture.key : "", shown: e ? e.avatarShown : null, st: e ? e.playerAnimState : null, fxv: !!(e && e.fxTrail && e.fxTrail.visible), fxf: e && e.fxTrail ? e.fxTrail.frame.name : "", fxflip: e && e.fxTrail ? e.fxTrail.flipX : null, flip: e ? e.sprite.flipX : null }); window.__shownRaf = requestAnimationFrame(tick); }; tick(); return 1; })()`,
     );
+    // Tờ vệt của đòn đánh thường được tải SẴN lúc dựng hệ (hai tệp nhỏ): chờ nạp xong để đòn đầu tiên đã có vệt (ca vệt bên dưới không phụ thuộc tốc độ mạng của runner)
+    await T.waitFor(
+      `!!window.__scene.fxStore && window.__scene.fxStore.slots.get("slash")?.state === "ready"`, // KHÔNG gọi `get` (sẽ tự kích hoạt tải): chỉ đúng nếu cảnh đã TẢI SẴN lúc dựng
+      "tờ vệt slash đã nạp",
+      20000,
+    );
+    ok("tờ vệt `slash` tải sẵn (json + png) và đọc được");
     // Bấm J như người chơi (phím CDP thật) và GIỮ tới khi bộ lấy mẫu từng khung TRONG TRANG (cộng dồn, nên thấy đòn dù lệnh CDP đến muộn khi máy tải cao) thấy hàng `slash-*`, rồi thả;
     // hết hạn (2,5 s) mà chưa thấy thì thả và bấm lại, tối đa 10 lần. Không `sleep` cố định: khung chậm thì chờ lâu hơn chứ không bấm hụt / thả sớm (#2115, AGENTS.md bài học (1)-(2)).
     let slashed = false;
@@ -256,6 +279,7 @@ async function main() {
           2500,
         );
         slashed = true;
+        await screenshot("A-chem"); // phím J còn giữ: cung chém cũ (`fxSlash`) + vệt bám neo cùng hiện (chỉ khi đặt `E2E_SHOTS`; quyết định "vẽ hai lần" của #2365)
       } catch {
         /* chưa thấy đòn: thả phím rồi bấm lại */
       } finally {
@@ -264,6 +288,43 @@ async function main() {
     }
     must(slashed, "đánh phát hàng slash");
     ok("đánh: hàng `slash-*`");
+    // Vệt chém chỉ có ở các khung 2-4 của hàng (khung 0-1 trống) tức từ ~100 ms sau lúc bắt đầu đòn, mà trạng thái `slash` chỉ giữ SLASH_MS = 220 ms: ở khung chậm của runner
+    // (SwiftShader, một lõi) bộ lấy mẫu mỗi khung chỉ trúng khung 0. Nên KÉO DÀI trạng thái đánh (đặt lại `slashUntil` mỗi 50 ms trong trang) để hàng `slash` chạy hết 5 khung,
+    // rồi thả: kết quả không phụ thuộc tốc độ khung (đòn thật ở 60 fps đã kiểm bằng tay / ảnh).
+    const holdSlash = async (cond: string, label: string) => {
+      await ev(
+        `(() => { const sc = window.__scene; const e = sc.players.get(sc.room.sessionId); window.__holdSlash = setInterval(() => { e.slashUntil = sc.time.now + 600; }, 50); return 1; })()`,
+      );
+      try {
+        await T.waitFor(cond, label, 30000);
+      } finally {
+        await ev(
+          `(() => { clearInterval(window.__holdSlash); const sc = window.__scene; sc.players.get(sc.room.sessionId).slashUntil = 0; return 1; })()`,
+        );
+      }
+    };
+    // quay sang PHẢI (phím thật) trước: đòn thường tự nhắm nên hướng nhìn sau các lần bấm J không chắc là phải
+    await key("keyDown", "ArrowRight", "ArrowRight", 39);
+    try {
+      await whenEnt(`!s.flipX && s.anim.includes("|walk-right")`, "quay sang phải (không lật)");
+    } finally {
+      await key("keyUp", "ArrowRight", "ArrowRight", 39);
+    }
+    await holdSlash(
+      `window.__shownLog.some((x) => x.fxv && x.flip === false) && new Set(window.__shownLog.filter((x) => x.fxv).map((x) => x.fxf)).size >= 2`,
+      "thấy vệt chém quay phải, ở ít nhất hai khung khác nhau",
+    );
+    // quay sang TRÁI (phím thật) rồi kéo dài đòn lần nữa: hướng `left` dùng hàng `right` LẬT ngang, vệt phải lật theo thân
+    await key("keyDown", "ArrowLeft", "ArrowLeft", 37);
+    try {
+      await whenEnt(`s.flipX`, "quay sang trái (lật)");
+    } finally {
+      await key("keyUp", "ArrowLeft", "ArrowLeft", 37);
+    }
+    await holdSlash(
+      `window.__shownLog.some((x) => x.fxv && x.flip === true)`,
+      "thấy vệt chém khi quay trái",
+    );
     await whenEnt(
       `s.anim.includes("|idle-") && s.shown`,
       "xong đòn về đứng yên (vẫn hình ghép)",
@@ -272,13 +333,137 @@ async function main() {
     ok("hết đòn: về `idle`, vẫn hiện bằng hình ghép");
     const shownLog = (await ev(
       `(() => { cancelAnimationFrame(window.__shownRaf); return window.__shownLog; })()`,
-    )) as { ok: boolean; anim: string; tex: string; shown: boolean | null; st: string | null }[];
+    )) as {
+      ok: boolean;
+      anim: string;
+      tex: string;
+      shown: boolean | null;
+      st: string | null;
+      fxv: boolean;
+      fxf: string;
+      fxflip: boolean | null;
+      flip: boolean | null;
+    }[];
     must(shownLog.length > 5, `đã lấy mẫu nhiều khung (${shownLog.length})`);
     must(
       shownLog.every((x) => x.ok),
       `đánh lần đầu: KHÔNG khung nào nhảy về bản dựng sẵn (${shownLog.filter((x) => !x.ok).length}/${shownLog.length} khung sai: ${JSON.stringify(shownLog.filter((x) => !x.ok).slice(0, 3))})`,
     );
     ok(`đòn đầu tiên (hàng chưa ghép): giữ hình ghép ở cả ${shownLog.length} khung lấy mẫu`);
+    // Vệt chiêu bám neo (#2365 PR 3): hiện TRONG đòn (hàng `slash-*`) và CHỈ trong đòn; ô cắt khác nhau theo khung; ảnh vệt nằm trên thân (chỉ số con của `root`)
+    const fxSamples = shownLog.filter((x) => x.fxv);
+    must(
+      fxSamples.some((x) => x.anim.startsWith("slash-")),
+      `vệt chém HIỆN trong đòn (${fxSamples.length} khung lấy mẫu có vệt)`,
+    );
+    must(
+      fxSamples.every((x) => x.anim.startsWith("slash-")),
+      `vệt KHÔNG hiện ngoài đòn: mọi khung có vệt đều ở hàng slash (${JSON.stringify(fxSamples.filter((x) => !x.anim.startsWith("slash-")).slice(0, 3))})`,
+    );
+    must(
+      fxSamples.every((x) => x.fxflip === x.flip),
+      "vệt lật ngang ĐÚNG như thân ở mọi khung có vệt (hướng left = lật hàng right)",
+    );
+    must(
+      fxSamples.some((x) => x.flip === true) && fxSamples.some((x) => x.flip === false),
+      "đã kiểm vệt ở cả hướng trái (lật) lẫn phải (không lật)",
+    );
+    must(
+      new Set(fxSamples.map((x) => x.fxf)).size >= 2,
+      `vệt đổi ô cắt theo khung thân (${[...new Set(fxSamples.map((x) => x.fxf))].join(" ; ")})`,
+    );
+    const fxState = (await ev(
+      `(() => { const sc = window.__scene; const e = sc.players.get(sc.room.sessionId); const i = e.root.getIndex(e.fxTrail); return { vis: e.fxTrail.visible, above: i === e.root.getIndex(e.sprite) + 1, tex: e.fxTrail.texture.key }; })()`,
+    )) as { vis: boolean; above: boolean; tex: string };
+    must(!fxState.vis, "hết đòn: vệt ẩn");
+    must(fxState.above, "ảnh vệt nằm NGAY TRÊN thân trong `root`");
+    must(
+      fxState.tex === "avatar-fx-slash",
+      `ảnh vệt dùng texture \`avatar-fx-slash\` (${fxState.tex})`,
+    );
+    must(fxHits >= 2, `đã tải tờ vệt từ /assets/avatar-fx/ (${fxHits} yêu cầu)`);
+    ok("vệt chém: hiện đúng trong đòn, ẩn ngoài đòn, nằm trên thân, tải lười tờ slash");
+
+    // Tư thế niệm chiêu + vệt nhuộm theo hệ (#2365 PR 4). Phát `fx cast` GIỐNG tin máy chủ vào ĐÚNG đường nhận tin của cảnh (`onFx` -> `castVisuals` -> `markCast`), mỗi tư thế một chiêu thật
+    // (không chiêu vận: `castVisuals` chạy ngay), ưu tiên hệ KHÁC NHAU. Hoạt ảnh niệm chỉ ~333 ms nên (như `holdSlash`) giữ trạng thái niệm bằng cách đặt lại `cast.until` mỗi 50 ms trong
+    // trang để hàng `cast_*` chạy đủ khung ở khung chậm; thả ra thì thân phải về `idle` và vệt phải tắt.
+    const pickCastSkill = (pose: CastPose, usedEl: Set<string>): SkillDef => {
+      const cand = LEARNABLE_SKILLS.filter(
+        (d) => castPoseOf(d) === pose && d.windupMs === undefined && d.element !== "none",
+      );
+      const def = cand.find((d) => !usedEl.has(d.element)) ?? cand[0];
+      if (!def) throw new Error(`không có chiêu nào cho tư thế ${pose}`);
+      usedEl.add(def.element);
+      return def;
+    };
+    const usedElements = new Set<string>();
+    await ev(
+      `(() => { const sc = window.__scene; window.__castLog = []; const tick = () => { const e = sc.players.get(sc.room.sessionId); window.__castLog.push({ anim: e ? (e.sprite.anims.currentAnim?.key ?? "").split("|").pop() : "", fxv: !!(e && e.fxTrail && e.fxTrail.visible), fxk: e && e.fxTrail ? e.fxTrail.texture.key : "", fxf: e && e.fxTrail ? e.fxTrail.frame.name : "", flip: e ? e.sprite.flipX : null, fxflip: e && e.fxTrail ? e.fxTrail.flipX : null }); window.__castRaf = requestAnimationFrame(tick); }; tick(); return 1; })()`,
+    );
+    for (const pose of CAST_POSES) {
+      const state = castStateOf(pose);
+      const def = pickCastSkill(pose, usedElements);
+      await T.waitFor(
+        `!!window.__scene.fxStore && window.__scene.fxStore.slots.get(${JSON.stringify(state)})?.state === "ready"`,
+        `tờ vệt ${state} đã nạp (tải sẵn lúc dựng)`,
+        20000,
+      );
+      await ev(`window.__castLog.length = 0; 1`);
+      await ev(
+        `(() => { const sc = window.__scene; const e = sc.players.get(sc.room.sessionId); sc.onFx({ kind: "cast", by: sc.room.sessionId, skill: ${JSON.stringify(def.id)}, x: e.root.x, y: e.root.y, angle: 0, range: ${def.range} }); window.__holdCast = setInterval(() => { if (e.cast) e.cast.until = sc.time.now + 600; }, 50); return 1; })()`,
+      );
+      try {
+        await T.waitFor(
+          `window.__castLog.some((x) => x.anim.startsWith(${JSON.stringify(state + "-")})) && window.__castLog.some((x) => x.fxv && x.anim.startsWith(${JSON.stringify(state + "-")}))`,
+          `thân phát ${state} và vệt hiện trong tư thế đó`,
+          30000,
+        );
+        await screenshot(`A-niem-${pose}`); // ảnh SAU (cờ bật): thân `cast_*` + vệt nhuộm theo hệ (chỉ khi đặt `E2E_SHOTS`)
+      } finally {
+        await ev(`(() => { clearInterval(window.__holdCast); return 1; })()`);
+      }
+      const log = (await ev(`window.__castLog`)) as {
+        anim: string;
+        fxv: boolean;
+        fxk: string;
+        fxf: string;
+      }[];
+      const vet = log.filter((x) => x.fxv && x.anim.startsWith(`${state}-`));
+      must(vet.length > 0, `${state} (${def.id}, hệ ${def.element}): có khung vệt`);
+      const want = `avatar-fx-${state}-${def.element}`;
+      must(
+        vet.every((x) => x.fxk === want),
+        `${state}: vệt nhuộm theo hệ ${def.element}, texture ${want} (${[...new Set(vet.map((x) => x.fxk))].join(" ; ")})`,
+      );
+      must(
+        log.filter((x) => x.fxv).every((x) => x.anim.startsWith(`${state}-`)),
+        `${state}: vệt KHÔNG hiện ngoài tư thế niệm (${JSON.stringify(log.filter((x) => x.fxv && !x.anim.startsWith(`${state}-`)).slice(0, 2))})`,
+      );
+      // thả giữ: hết niệm thì thân về đứng yên và vệt tắt
+      await whenEnt(
+        `s.anim.includes("|idle-") && s.shown`,
+        `${state}: xong niệm về đứng yên`,
+        8000,
+      );
+      const after = (await ev(
+        `(() => { const sc = window.__scene; const e = sc.players.get(sc.room.sessionId); return { vis: !!(e.fxTrail && e.fxTrail.visible), cast: !!e.cast && sc.time.now < e.cast.until }; })()`,
+      )) as { vis: boolean; cast: boolean };
+      must(
+        !after.vis && !after.cast,
+        `${state}: hết niệm thì vệt tắt và không còn trạng thái niệm`,
+      );
+      ok(`niệm ${pose}: thân ${state} + vệt nhuộm hệ ${def.element} (${def.id}), tắt khi xong`);
+    }
+    // mỗi tư thế đã dựng đúng một texture vệt nhuộm theo hệ (khoá `avatar-fx-cast_<tư thế>-<hệ>`)
+    const castTex = (await ev(
+      `window.__scene.textures.getTextureKeys().filter((k) => k.startsWith("avatar-fx-cast_"))`,
+    )) as string[];
+    must(
+      castTex.length >= CAST_POSES.length,
+      `đã dựng texture vệt nhuộm cho cả ${CAST_POSES.length} tư thế (${castTex.join(" ; ")})`,
+    );
+    ok(`vệt niệm chiêu: ${castTex.length} texture nhuộm theo hệ`);
+    await ev(`(() => { cancelAnimationFrame(window.__castRaf); return 1; })()`);
 
     // người thứ hai (qua colyseus.js) mặc pháp bào khác: khoá ngoại hình KHÁC, cùng hiện bằng hàng ghép
     const roomId = (await ev(`window.__scene.room.roomId`)) as string;
@@ -311,10 +496,21 @@ async function main() {
       await screenshot("A-hai-nguoi");
       // người 2 rời: thực thể bị gỡ và các hàng họ giữ được THẢ (rút khỏi bộ nhớ đệm khi cắt tỉa; hàng còn người giữ thì không bị rút)
       const look2 = ((await ev(ent(room2.sessionId))) as { look: string }).look;
+      // giả lúc người 2 đang giữa đòn (đã được đếm vào `fxShown`): gỡ thực thể phải rút nó khỏi tập, không giữ tham chiếu tới thực thể đã huỷ (nit của A ở #2401)
+      // (`hideFxTrail` bị chặn tới khi kiểm xong: nếu không, khung kế tiếp tự rút người 2 khỏi tập vì họ không đánh, và kiểm không còn đo ĐƯỜNG GỠ thực thể)
+      await ev(
+        `(() => { const sc = window.__scene; const e2 = sc.players.get(${JSON.stringify(room2.sessionId)}); window.__fxProbe = e2; sc.fxShown.add(e2); sc.hideFxTrail = () => {}; return sc.fxShown.has(e2); })()`,
+      );
       room2.leave();
       await T.waitFor(
         `!window.__scene.players.has(${JSON.stringify(room2.sessionId)})`,
         "người 2 rời: thực thể bị gỡ",
+      );
+      must(
+        (await ev(
+          `(() => { const sc = window.__scene; const held = sc.fxShown.has(window.__fxProbe); delete sc.hideFxTrail; return held; })()`,
+        )) === false,
+        "người 2 rời: `fxShown` không còn giữ thực thể đã huỷ",
       );
       const evicted = (await ev(
         `(() => { const sc = window.__scene; return sc.avatar.controller.cache.trim(sc.time.now + 1e7, 1000).evicted.filter((k) => k.startsWith(${JSON.stringify(look2)})).length; })()`,
@@ -340,7 +536,10 @@ async function main() {
     ok("chỉ đổi `look` (nhuộm A) cũng dựng lại ngoại hình, vẫn hiện bằng hàng ghép");
 
     // gục: gói L0 chưa có hình `die` -> lùi về bản dựng sẵn, nhãn / độ lệch trở lại như cũ
-    hurtPlayer(world, sid1, me1, 1_000_000, { kind: "tho" });
+    // chờ hết hộ thể mạng / hồn lìa xác rồi ra đòn ĐỒNG BỘ, và KIỂM đòn được nhận (trước đây đòn bị nuốt thì chờ `me-die` tới hết hạn: đỏ muộn, chẩn đoán mù; #2360)
+    await waitVulnerable(world, sid1);
+    const hurt = hurtPlayer(world, sid1, me1, 1_000_000, { kind: "tho" });
+    must(hurt === true, "đòn của quái được nhận (không bị hộ thể mạng / hồn lìa xác nuốt)");
     await whenEnt(
       `!s.shown && s.anim.startsWith("me-die")`,
       "gục: lùi về bản dựng sẵn (khung ngã của atlas)",
@@ -360,9 +559,16 @@ async function main() {
     // ============ B. Cờ TẮT ============
     out("B. Cờ TẮT (mặc định)");
     const hitsBefore = avatarHits;
+    const fxBefore = fxHits;
     await login(NAME_B, "");
     // Cửa sổ "không có gì xảy ra" đo theo KHUNG (90 khung, ~1,5 s ở 60 fps; khung chậm thì dài ra): hệ ngoại hình mà dựng muộn / tải muộn vẫn bị bắt trước khi khẳng định
     await frames(90);
+    // ảnh TRƯỚC (cờ tắt): cùng chiêu `hoa_van_kiem` (thrust / hoa) niệm bằng đường cũ, để so với `A-niem-thrust` (chỉ khi đặt `E2E_SHOTS`)
+    await ev(
+      `(() => { const sc = window.__scene; const e = sc.players.get(sc.room.sessionId); sc.onFx({ kind: "cast", by: sc.room.sessionId, skill: "hoa_van_kiem", x: e.root.x, y: e.root.y, angle: 0, range: 160 }); return 1; })()`,
+    );
+    await frames(4);
+    await screenshot("B-niem-thrust");
     s = (await ev(ent())) as typeof s;
     must(
       (await ev(`window.__scene.avatar === undefined`)) === true,
@@ -378,6 +584,17 @@ async function main() {
         `window.__scene.textures.getTextureKeys().filter((k) => k.startsWith("avatar-page-")).length`,
       )) === 0,
       "không có trang ghép nào",
+    );
+    must(
+      (await ev(`window.__scene.fxStore === undefined`)) === true &&
+        (await ev(
+          `window.__scene.textures.getTextureKeys().filter((k) => k.startsWith("avatar-fx-")).length`,
+        )) === 0,
+      "cờ tắt: không dựng kho vệt, không có texture vệt",
+    );
+    must(
+      fxHits === fxBefore,
+      `cờ tắt: không tải gì từ /assets/avatar-fx/ (${fxHits - fxBefore} yêu cầu)`,
     );
     must(
       avatarHits === hitsBefore,

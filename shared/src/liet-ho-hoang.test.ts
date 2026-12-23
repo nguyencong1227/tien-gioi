@@ -1,5 +1,5 @@
-// Liệt Hổ Hoang: bản đồ yêu tộc thứ tư (mục 83 đợt 4, A5-4), NHÁNH PHỤ của Lang Hoang, MỞ NHƯNG TRỐNG. Cũng là bản đồ SỬA TAY: mọi ca đọc BẢN DỰNG TỪ TỆP (`adoptTiledMapFiles`).
-// Giữ: cặp cổng `lang_hoang_dong` <-> `liet_ho_hoang_nam` trỏ ngược nhau, cổng phụ không phá luật của Lang Hoang (cổng nam vẫn đứng đầu, ô cũ không đổi), bản đồ trống thật sự trống.
+// Liệt Hổ Hoang: bản đồ yêu tộc thứ tư (mục 83 đợt 4, A5-4), NHÁNH PHỤ của Lang Hoang, Hổ tộc đã sinh quái từ lát Hổ-B (#2431). Cũng là bản đồ SỬA TAY: mọi ca đọc BẢN DỰNG TỪ TỆP (`adoptTiledMapFiles`).
+// Giữ: cặp cổng `lang_hoang_dong` <-> `liet_ho_hoang_nam` trỏ ngược nhau, cổng phụ không phá luật của Lang Hoang (cổng nam vẫn đứng đầu, ô cũ không đổi), bản đồ sinh đúng quái Hổ.
 import { beforeAll, describe, expect, it } from "vitest";
 import { MONSTER_CAP, PLAYER_RADIUS } from "./game";
 import { portalLinkViolations } from "./map-checks";
@@ -80,9 +80,21 @@ describe("Liệt Hổ Hoang: đăng ký bản đồ yêu tộc thứ tư (mục 
     expect(ho.inSafe(ho.townPx.x, ho.townPx.y)).toBe(true);
   });
 
-  it("MỞ NHƯNG TRỐNG: `monsterCap {}` ở sổ và tệp, KHÔNG rơi về MONSTER_CAP mặc định của Lạc Hà (mọi loài sinh 0)", () => {
-    expect(ho.def.monsterCap).toEqual({});
-    for (const kind of Object.keys(MONSTER_CAP)) expect(ho.monsterCapOf(kind), kind).toBe(0);
+  it("CHO SINH (#2431 Hổ-B): `monsterCap` bảy loài Hổ tộc, tổng 64 (< 70), loài nhẹ đông hơn loài nặng, KHÔNG rơi về MONSTER_CAP mặc định của Lạc Hà", () => {
+    const cap = {
+      ho_au: 14,
+      bach_van_thieu_ho: 12,
+      ho_van: 12,
+      ho_kim_cuong: 8,
+      bach_van_manh_ho: 8,
+      ho_liet_vuong: 4,
+      bach_ngach_ho: 6,
+    };
+    expect(ho.def.monsterCap).toEqual(cap);
+    expect(Object.values(cap).reduce((a, n) => a + n, 0)).toBe(64);
+    for (const [kind, n] of Object.entries(cap)) expect(ho.monsterCapOf(kind), kind).toBe(n);
+    for (const kind of Object.keys(MONSTER_CAP))
+      if (!(kind in cap)) expect(ho.monsterCapOf(kind), kind).toBe(0);
   });
 
   it("cổng phụ KHÔNG đổi số quái của Lang Hoang (chỉ thêm khu an toàn quanh cổng)", () => {

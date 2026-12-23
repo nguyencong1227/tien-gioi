@@ -33,7 +33,7 @@
   },
   {
    "name": "monsterCap",
-   "value": "{}"
+   "value": "{\"thanh_lan_mang\":16,\"xa_tram\":12,\"thanh_lan_xa\":8,\"bich_lan_xa\":10,\"xa_ma_mang\":10,\"kim_lan_mang\":6,\"huyen_lan_xa_quan\":1,\"bach_mieu_xa_vuong\":1}"
   },
   {
    "name": "handEdited",
