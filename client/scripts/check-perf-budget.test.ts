@@ -9,6 +9,7 @@ import {
   validatePackFilePath,
   checkWorstCaseTextureMemoryByTier,
   checkAvatarMemory,
+  decodedSheetBytes,
   checkBundleGzip,
   checkTotalJsGzip,
   MAP_FILES_CHUNK_RE,
@@ -28,6 +29,7 @@ import {
   checkPerfBudget,
 } from "./check-perf-budget.mjs";
 import { writePacksManifest } from "./build-packs.mjs";
+import { Surface } from "./avatar/surface.mjs";
 
 describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", () => {
   it("readPngDimensions: đọc chính xác kích thước PNG từ header IHDR", () => {
@@ -1745,5 +1747,44 @@ describe("#2576: chunk UI NẠP THEO NHU CẦU (ui-sect-panel-*.js) có trần R
     } finally {
       fs.rmSync(tmpRoot, { recursive: true, force: true });
     }
+  });
+});
+
+describe("decodedSheetBytes: byte RAM thực giữ của một tờ lớp (dạng chỉ số màu, #2580)", () => {
+  const sheet = (w: number, h: number, fill: (s: any) => void) => {
+    const surf = new Surface(w, h);
+    fill(surf);
+    const buf = surf.toPNG();
+    return { buf, dim: { width: w, height: h } };
+  };
+  const put = (s: any, x: number, y: number, r: number, g: number, b: number, a = 255) => {
+    const o = (y * s.w + x) * 4;
+    s.data[o] = r;
+    s.data[o + 1] = g;
+    s.data[o + 2] = b;
+    s.data[o + 3] = a;
+  };
+
+  it("alpha 0 / 255 và <= 255 màu: w * h byte chỉ số + 4 byte mỗi mục bảng màu (kể cả mục 0)", () => {
+    const { buf, dim } = sheet(100, 20, (s) => {
+      put(s, 0, 0, 1, 2, 3);
+      put(s, 5, 5, 4, 5, 6);
+      put(s, 6, 5, 1, 2, 3); // màu lặp không tính thêm
+    });
+    expect(decodedSheetBytes(buf, dim)).toBe(100 * 20 + 3 * 4);
+  });
+
+  it("có điểm bán trong suốt, hoặc hơn 255 màu đặc, hoặc PNG không giải mã được: RGBA w * h * 4", () => {
+    const semi = sheet(10, 10, (s) => put(s, 1, 1, 1, 2, 3, 128));
+    expect(decodedSheetBytes(semi.buf, semi.dim)).toBe(400);
+    const many = sheet(32, 32, (s) => {
+      for (let i = 0; i < 256; i++) put(s, i % 32, Math.floor(i / 32), i, 7, 9);
+    });
+    expect(decodedSheetBytes(many.buf, many.dim)).toBe(32 * 32 * 4);
+    const ok255 = sheet(32, 32, (s) => {
+      for (let i = 0; i < 255; i++) put(s, i % 32, Math.floor(i / 32), i, 7, 9);
+    });
+    expect(decodedSheetBytes(ok255.buf, ok255.dim)).toBe(32 * 32 + 256 * 4);
+    expect(decodedSheetBytes(Buffer.from("không phải PNG"), { width: 8, height: 8 })).toBe(256);
   });
 });

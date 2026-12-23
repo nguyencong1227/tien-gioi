@@ -20,6 +20,7 @@ import crypto from "node:crypto";
 import process from "node:process";
 import { Buffer } from "node:buffer";
 import { fileURLToPath } from "node:url";
+import { decodePNG } from "./avatar/surface.mjs";
 import {
   DEFAULT_PACKS_DIR,
   DEFAULT_MANIFEST_PATH,
@@ -541,6 +542,29 @@ function avatarSheetSlot(fileName) {
  *   cả gói phải vừa `decodedMaxMb` (cách tính cũ).
  * - VRAM: chỉ các trang ghép hàng được tải lên GPU, tối đa `pagesByTier` trang theo bậc.
  */
+/**
+ * Byte RAM thực giữ của MỘT tờ lớp đã giải mã, đúng cách kho tính (`client/src/gfx/avatar/indexed.ts`, `imageBytes`, #2580): đổi được sang dạng CHỈ SỐ MÀU (mọi điểm alpha 0 hoặc 255,
+ * <= 255 màu đặc) thì `w * h` byte chỉ số + 4 byte mỗi mục bảng màu (kể cả mục 0 không dùng); không đổi được (hoặc PNG không giải mã được ở đây) thì RGBA `w * h * 4`.
+ * `client/src/goi-avatar-game.test.ts` canh số này khớp `imageBytes(toIndexed(...))` trên gói thật.
+ */
+export function decodedSheetBytes(buf, dim) {
+  const rgba = dim.width * dim.height * 4;
+  try {
+    const { data } = decodePNG(buf);
+    const seen = new Set();
+    for (let i = 0; i < data.length; i += 4) {
+      const a = data[i + 3];
+      if (a === 0) continue;
+      if (a !== 255) return rgba;
+      seen.add((data[i] << 16) | (data[i + 1] << 8) | data[i + 2]);
+      if (seen.size > 255) return rgba;
+    }
+    return dim.width * dim.height + (seen.size + 1) * 4;
+  } catch {
+    return rgba;
+  }
+}
+
 export function checkAvatarMemory(assetsDir, limits = DEFAULT_AVATAR_LIMITS) {
   let bytes = 0;
   let maxSheetBytes = 0;
@@ -553,9 +577,10 @@ export function checkAvatarMemory(assetsDir, limits = DEFAULT_AVATAR_LIMITS) {
       else {
         const ext = path.extname(e.name).toLowerCase();
         if (ext !== ".png" && ext !== ".webp") continue;
-        const dim = readImageDimensions(fs.readFileSync(full), ext);
+        const buf = fs.readFileSync(full);
+        const dim = readImageDimensions(buf, ext);
         if (!dim) continue;
-        const n = dim.width * dim.height * 4;
+        const n = ext === ".png" ? decodedSheetBytes(buf, dim) : dim.width * dim.height * 4;
         bytes += n;
         maxSheetBytes = Math.max(maxSheetBytes, n);
         const slot = avatarSheetSlot(e.name);

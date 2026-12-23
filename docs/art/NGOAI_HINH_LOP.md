@@ -2,7 +2,7 @@
 
 > Hợp đồng giữa hình (Dev I) và bộ ghép của client (Dev B, L2). Thiết kế tổng: `docs/THIET_KE_NGOAI_HINH.md` (mục 3, 4, 7). Quyết định: QUYET_DINH_M3 mục 81.
 > Mọi thứ ở đây sinh bằng mã, tất định: `node client/scripts/avatar/gen-avatar.mjs` (test `client/scripts/avatar/avatar.test.ts` đỏ nếu tệp trong repo lệch bản sinh).
-> **Trạng thái: MẪU chờ người dùng chốt cỡ khung + phong cách** (thẻ `NV-05` ở trang duyệt: T = 48x64, U = 40x52). Chưa có gì vào `client/public/`.
+> **Trạng thái (24/12):** người dùng đã chốt khung U = **40x52** (`NV-05`, QUYET_DINH_M3 mục 89); bộ 40x52 đã vào gói game ở `client/public/assets/avatar/40x52/`, client chỉ vẽ khi bật cờ `?avatar=lop` (mặc định TẮT). Cỡ 48x64 chỉ còn để đối chiếu ở `docs/art/`.
 
 ## 1. Tệp
 
@@ -10,11 +10,12 @@
 
 | Tệp | Lưới | Ghi chú |
 | --- | --- | --- |
-| `body-<nam\|nu>.png` | 15 cột x 3 hàng khung | thân trần theo dải DA + đồ lót trắng cố định |
-| `boots-<mã>-<giới>.png` | như trên | hài; mã theo ô `boots` của `shared/src/cosmetics.ts` (1 = mẫu, 3 = `boots_xich_mang`), bảng số `HAI` ở `client/scripts/avatar/hai.mjs`; bảng nhuộm riêng: mã 1 dùng `BOOTS_MAIN` / `BOOTS_SUB`, mã khác dùng cặp `HAI_MAU`. Mã 1 ở `l0/`; mã khác ở `docs/art/ngoai-hinh/hai/<cỡ>/`, đã chép vào gói game (client chưa chọn) |
+| `body-<nam\|nu>.png` | 52 cột x 3 hàng khung | thân trần theo dải DA + đồ lót trắng cố định |
+| `boots-<mã>-<giới>.png` | như trên | hài; mã theo ô `boots` của `shared/src/cosmetics.ts` (1 = mẫu, 3 = `boots_xich_mang`), bảng số `HAI` ở `client/scripts/avatar/hai.mjs`; bảng nhuộm riêng: mã 1 dùng `BOOTS_MAIN` / `BOOTS_SUB`, mã khác dùng cặp `HAI_MAU`. Mã 1 ở `l0/`; mã khác ở `docs/art/ngoai-hinh/hai/<cỡ>/`, đã chép vào gói game; gói L0 khai `boots: [1, 3]` nên client vẽ khi mặc |
 | `outfit-<id>-<giới>.png` | như trên | y phục theo bậc áo bào, `OUTFIT_BAC` ở `compose.mjs`: `vai_tho` (0 Phàm Nhân), `dao_bao` (1), `phap_y` (2), `kim_van` (3), `vu_y` (4), `tien_bao` (5 trở lên). `dao_bao` ở `l0/`; năm bộ kia ở `docs/art/ngoai-hinh/y-phuc/<cỡ>/`, đã chép vào gói game. **Client chọn theo bậc từ 24/12 (B, #2542):** bậc = `reqRealm` của pháp bào đang mặc (`robeBacOf`; không mặc = 0 = `vai_tho`), bộ thiếu hình thì lùi về bậc thấp hơn gần nhất có hình (`outfitByBac`); bản xem trước không biết bậc thì dùng bộ mẫu `dao_bao` (mục đầu của `AvatarArtManifest.outfits`) |
 | `outfit-<mã>-<giới>.png` | như trên | y phục NGOẠI TRANG, mã theo ô `outfit` của `shared/src/cosmetics.ts` (3 Hắc Phong, 4 Âm Sương, 5 Hàn Vân); bảng số `OUTFITS_NT` ở `compose.mjs`; màu gốc khi chưa nhuộm là cặp `Y_PHUC_MAU` (thay màu pháp bào). **Client đọc từ 24/12 (B, #2542):** `look.outfit` ∈ `AvatarArtManifest.outfitCodes` thì dùng tờ này (đè bộ theo bậc, màu gốc = `OUTFIT_COLORS` khớp `Y_PHUC_MAU`), không thì bộ theo bậc; gói L0 khai `outfitCodes: [3, 4, 5]`. Ở `docs/art/ngoai-hinh/ngoai-trang/<cỡ>/`, đã chép vào gói game (kho lớp bỏ tờ dùng lâu nhất khi vượt trần RAM 24 MiB: #2564) |
 | `cloak-<mã>-<giới>.png` | như trên | áo choàng, mã theo ô `cloak` (2 Hàn Địa, 3 Yêu Huyết); bảng số `CHOANG` ở `client/scripts/avatar/ao-choang.mjs`; bảng nhuộm RIÊNG `CHOANG_MAU` (không theo màu áo). Vị trí lớp: ngay SAU `outfit` trong `thu_tu_lop` ở cả ba hướng (tức trên áo, dưới mặt và tóc); `anchors.json` đã ghi `cloak` ở cả hai cỡ, không mặc áo choàng thì không có tờ nên bỏ qua. **Client dùng bảng nhuộm riêng từ 24/12 (B):** `CLOAK_COLORS` (= `CHOANG_MAU`, test canh) khi mặc áo choàng có hình; không theo màu pháp bào, không theo `dyeA` / `dyeB`. Ở `docs/art/ngoai-hinh/ngoai-trang/<cỡ>/`, đã chép vào gói game; gói L0 khai `cloak: [2, 3]` nên client vẽ khi mặc |
+| `hat-<mã>.png` | 1 cột x 3 hàng ô đầu (như tờ tóc) | mũ, ô `hat`, CHUNG hai giới, đặt ở điểm neo `head`; vẽ TRÊN mọi lớp đầu ở cả ba hướng, tự phủ búi tóc nên không cần cắt tóc. Bảng số `MU` ở `client/scripts/avatar/mu.mjs` (1 Phát quan, 2 Mũ toả la, 3 Mũ ngọc nghi, 4 Mũ thiên phong); bảng nhuộm RIÊNG `MU_MAU`. **Mã 1-4 là ĐỀ XUẤT** (ô `hat` có trong `COSMETIC_SLOTS` nhưng `COSMETICS` chưa có món nào); client chưa có lớp `hat` nên `anchors.json` CHƯA ghi tên này. Ở `docs/art/ngoai-hinh/mu/<cỡ>/`, chưa vào gói game |
 | `hair-<mã>-back.png` | 2 cột (tư thế lay 0 / 1) x 3 hàng Ô ĐẦU | phần tóc sau |
 | `hair-<mã>-front.png` | 1 cột x 3 hàng ô đầu | mái + búi + trâm |
 | `face-<mã>.png` | 2 cột (0 = mở mắt, 1 = nhắm mắt) x 3 hàng ô đầu | mắt, mày, miệng + nét riêng; mã 1-6 theo ô `face` của `shared/src/cosmetics.ts`, bảng số `MAT` ở `client/scripts/avatar/mat.mjs` |
@@ -45,7 +46,7 @@ Dải CỐ ĐỊNH (giữ nguyên khi ghép): thép `#f4f8ff #c2ccdc #8490a8 #2c
 
 - sáng = trộn `c` với `#fff8e8` 42 %; gốc = `c`; tối = trộn `c` với `#1a1830` 34 %; mực = trộn `c` với `#0c0a1c` 72 % (làm tròn từng kênh).
 
-Lớp nào dùng dải nào: xem bảng `allowed` trong `avatar.test.ts` (thân: da + trắng; hài: chính + phụ; y phục: chính + phụ + trắng, thêm vàng cố định từ Kim Đan; tóc: tóc + phụ + vàng; mặt: tóc + mắt + trắng + môi, thêm vàng ở mặt 5 (ấn), da ở mặt 6 (sẹo); kiếm 1: thép + vàng + chuôi; kiếm khác thêm chính + phụ + trắng, dùng BẢNG RIÊNG như hài: chính = `ItemDef.color`, phụ = màu độ hiếm, ngoại trang lấy `KIEM_MAU`).
+Lớp nào dùng dải nào: xem bảng `allowed` trong `avatar.test.ts` (thân: da + trắng; hài: chính + phụ; y phục: chính + phụ + trắng, thêm vàng cố định từ Kim Đan; tóc: tóc + phụ + vàng; mặt: tóc + mắt + trắng + môi, thêm vàng ở mặt 5 (ấn), da ở mặt 6 (sẹo); mũ: chính + phụ, thêm vàng ở mũ 1, 3, 4 và thép ở mũ 4, dùng BẢNG RIÊNG `MU_MAU`; kiếm 1: thép + vàng + chuôi; kiếm khác thêm chính + phụ + trắng, dùng BẢNG RIÊNG như hài: chính = `ItemDef.color`, phụ = màu độ hiếm, ngoại trang lấy `KIEM_MAU`).
 
 ## 3. Bảng neo (`anchors.json`)
 
@@ -87,12 +88,16 @@ Mã 1-8 = ô `hair` của `shared/src/cosmetics.ts`. Kiểu 1 là mẫu L0 (`lay
 
 - Kiểu tóc dùng chung hai giới; mặt nhìn ngang còn đơn giản.
 - Kiếm ngắn (13 / 10,5 px) và đòn chém lùi người để mọi khung nằm trong khung hình; muốn kiếm dài hơn thì bộ ghép phải cho lớp vũ khí tràn khung.
-- Chưa có: mặt 2-6, mũ, áo choàng, phụ kiện, y phục theo bậc (L3).
+- Mọi mã trong `shared/src/cosmetics.ts` đã có hình. Bốn mũ đã vẽ (24/12, `docs/art/ngoai-hinh/mu/`) nhưng CHƯA vào gói. Chưa vẽ: sáu phụ kiện của ô `accessory` (tên ở `docs/NGOAI_TRANG_DE_XUAT.md`).
 
-## 8. Bộ nhớ: tờ lớp giải mã ra RAM, kho chỉ giữ một phần (#2542)
+## 8. Bộ nhớ: tờ lớp giải mã ra RAM, kho chỉ giữ một phần (#2542, #2580)
 
-Mỗi tờ lớp giải mã thành `w x h x 4` byte (tờ thân / áo / hài 2080 x 156 = 1,24 MiB). Trần RAM của cả hệ là `static.avatar.decodedMaxMb` = **32 MB** (A chốt, KHÔNG nâng). Kho lớp (`client/src/gfx/avatar/layer-store.ts`) chỉ GIỮ tối đa `AVATAR_STORE_CAP_MB` = **24 MiB** (`static.avatar.storeCapMb` ở `client/perf-budget.json` phải bằng số này, `scripts/avatar-budget.test.ts` canh): vượt thì bỏ tờ dùng lâu nhất (cùng các bản dựng tham chiếu nó), ngoại hình cần lại thì nạp lại từ bộ nhớ đệm của trình duyệt. Hệ quả cho người làm hình:
+**Dạng chỉ số màu (#2580).** Tờ thân / hài / y phục / áo choàng là lưới 2080 x 156 nhưng chỉ 3-20 % điểm đặc, alpha chỉ 0 hoặc 255 và mỗi tờ dùng <= 16 màu quy ước. Kho (`layer-store.ts`) đổi mỗi tờ đã giải mã sang **chỉ số màu** (`client/src/gfx/avatar/indexed.ts`: một byte mỗi điểm + bảng màu nhỏ) khi tờ đó thoả hai điều kiện: MỌI điểm alpha 0 hoặc 255, và <= 255 màu đặc. Không thoả thì giữ RGBA `w x h x 4` như cũ (bộ ghép nhận cả hai dạng, cùng kết quả từng byte: `compose.test.ts`). Một tờ lớn **0,31 MiB** thay vì 1,24 MiB; cả gói 64 tệp **8,92 MB** thay vì 35,65 MB; một ngoại hình 1,26 MB thay vì 5,05 MB. Trước đó đông người mặc đồ khác nhau (phủ đủ 64 tệp) làm kho bỏ rồi nạp lại 124-353 lần (C đo ở #2004; MID 6x còn 55 FPS).
 
-- **Số tờ trong gói KHÔNG bị chặn bởi 32 MB nữa**; `npm run check:budget -w client` mục 3b in "RAM thực giữ tối đa" = `min(cả gói, 24 MB)` + một tờ đang giải mã, phải <= 32 MB.
-- **Một ngoại hình phải vừa trong kho**: tờ lớn nhất của mỗi ô (thân, hài, áo, áo choàng, tóc trước / sau, mặt, vũ khí) cộng lại <= 24 MB (hiện 3,81 MB; thêm áo choàng +1,24 MB). Tờ mới LỚN HƠN nhiều so với 1,24 MiB (vd đổi cỡ khung) thì báo B / A trước khi chép vào gói.
-- Cảnh đông (nhiều bộ áo khác nhau trên màn hình cùng lúc, vượt khoảng 19 tờ lớn) làm kho bỏ rồi nạp lại liên tục: hàng ghép chờ như lúc chưa tải xong, không lỗi; số tờ đã bỏ ở `store.stats().evicted`.
+**Hệ quả cho người làm hình: tờ mới PHẢI đổi được sang chỉ số màu**: alpha chỉ 0 hoặc 255 (không bán trong suốt, không khử răng cưa mờ), và <= 255 màu đặc. `goi-avatar-game.test.ts` đỏ nếu một tờ trong gói không đổi được (tờ như vậy tốn gấp bốn RAM). Tờ nằm ngoài quy tắc thì báo B / A trước khi chép vào gói.
+
+Trần RAM của cả hệ là `static.avatar.decodedMaxMb` = **32 MB** (A chốt, KHÔNG nâng). Kho giữ tối đa `AVATAR_STORE_CAP_MB` = **24 MiB** (`static.avatar.storeCapMb` ở `client/perf-budget.json` phải bằng số này, `scripts/avatar-budget.test.ts` canh); số byte kho đếm là `imageBytes` (chỉ số + bảng màu, hoặc `w x h x 4` cho RGBA) và `npm run check:budget -w client` mục 3b đếm đúng cách đó (`decodedSheetBytes`, `goi-avatar-game.test.ts` canh hai số khớp). Vượt trần thì bỏ tờ dùng lâu nhất (cùng các bản dựng tham chiếu nó), ngoại hình cần lại thì nạp lại từ bộ nhớ đệm của trình duyệt. Hệ quả:
+
+- `check:budget` mục 3b in "RAM thực giữ tối đa" = `min(cả gói, 24 MB)` + một tờ đang giải mã, phải <= 32 MB. Với dạng chỉ số, gói còn dư chỗ gấp ba lần trước khi chạm trần 24 MB.
+- **Một ngoại hình phải vừa trong kho**: tờ lớn nhất của mỗi ô (thân, hài, áo, áo choàng, tóc trước / sau, mặt, vũ khí) cộng lại <= 24 MB.
+- Nếu gói lớn lên quá trần, cảnh đông làm kho bỏ rồi nạp lại: hàng ghép chờ như lúc chưa tải xong, không lỗi; số tờ đã bỏ ở `store.stats().evicted`.
