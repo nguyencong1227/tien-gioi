@@ -1429,6 +1429,11 @@ describe("phụ kiện (ô `accessory`, L3, #2001)", () => {
           const huy = ve(S, "4", g, d);
           expect(mau(huy, M.phu).length, `${nhan} huy hiệu`).toBeGreaterThanOrEqual(4);
           expect(mau(huy, M.vang).length).toBeGreaterThan(2);
+          // nhìn ngang: huy hiệu nhô ra trước ngực, không lùi vào sau cánh tay
+          if (d === "right")
+            expect(Math.max(...mau(huy, M.phu).map((p) => p[0]))).toBeGreaterThanOrEqual(
+              Math.floor(J.shC.x + J.G.chestD),
+            );
         }
       for (const g of GENDERS) {
         const tren = ve(S, "5", g, "down");
@@ -1463,8 +1468,12 @@ describe("phụ kiện (ô `accessory`, L3, #2001)", () => {
   it("dải lụa phất theo nhịp đứng thở và bay ra sau khi chạy; mặt nạ chỉ che NỬA mặt bên phải của nhân vật", () => {
     for (const S of SZ)
       for (const g of GENDERS) {
-        const nhip = [0, 1, 2, 3].map((f) => JSON.stringify(ve(S, "2", g, "up", "idle", f)));
-        expect(new Set(nhip).size).toBeGreaterThan(1);
+        // đuôi lụa xoè rộng hơn ở khung tóc phất (nhịp thở chỉ đổi chiều cao nên không tính)
+        const xoe = (phat: number) =>
+          [0, 1, 2, 3]
+            .filter((f) => (skeleton(S, g, "up", "idle", f) as any).pose.hair === phat)
+            .map((f) => Math.max(...ve(S, "2", g, "up", "idle", f).map((p) => p[0])));
+        expect(Math.min(...xoe(1))).toBeGreaterThan(Math.max(...xoe(0)));
         const trai = (a: string, f: number) => Math.min(...ngangHong(a, f).map((p) => p[0]));
         // đo ở hàng ngang hông: cuối đuôi lụa lúc chạy đã chạm giới hạn mép khung; so với vai vì người chạy đổ về trước
         const ngangHong = (a: string, f: number) => {
