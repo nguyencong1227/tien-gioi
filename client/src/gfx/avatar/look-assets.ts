@@ -22,7 +22,13 @@ export interface AvatarArtManifest {
   readonly hair: readonly number[];
   readonly face: readonly number[];
   readonly boots: readonly number[];
+  /** Mã kiếm: `1` = kiếm mẫu (mặc định, mục đầu) và mã ô ngoại trang `weaponSkin` CÓ hình (`weapon-<mã>.png`, vd `4` = `ws_giao_hon`). */
   readonly weapon: readonly number[];
+  /**
+   * id VŨ KHÍ đang trang bị CÓ hình (`weapon-<id>.png`, hình theo trang bị; id là món `slot: "weapon"` của `ITEM_BY_ID`). TÙY CHỌN: thiếu / rỗng = mọi người dùng kiếm mẫu. Vũ khí không có
+   * hình (món mới chưa vẽ) cũng dùng kiếm mẫu. Ngoại trang `weaponSkin` có hình THẮNG vũ khí trang bị.
+   */
+  readonly weaponItems?: readonly string[];
   /**
    * id y phục THEO BẬC áo bào có hình (`outfit-<id>-<giới>.png`, id thuộc `OUTFIT_BAC`); mục đầu là mặc định. Người chơi mặc bậc nào dùng bộ của bậc đó; bậc đó thiếu hình thì lùi về
    * bậc thấp hơn gần nhất CÓ hình (rồi mới tới mục đầu).
@@ -40,13 +46,27 @@ export interface AvatarArtManifest {
   readonly states: readonly AvatarState[];
 }
 
-/** Mẫu L0 của Dev I (#1996/#2009): tám kiểu tóc, sáu mặt, hai hài, một kiếm, sáu y phục theo bậc áo bào. Thay bằng bảng của gói thật khi có (cỡ khung đã chốt 40x52, #2365). */
+/** Mẫu L0 của Dev I (#1996/#2009): tám kiểu tóc, sáu mặt, hai hài, mười ba kiếm (mẫu + mười hai vũ khí theo trang bị) + một kiếm ngoại trang, sáu y phục theo bậc áo bào. Thay bằng bảng của gói thật khi có (cỡ khung đã chốt 40x52, #2365). */
 export const AVATAR_ART_L0: AvatarArtManifest = {
   size: "40x52",
   hair: [1, 2, 3, 4, 5, 6, 7, 8],
   face: [1, 2, 3, 4, 5, 6],
   boots: [1, 3],
-  weapon: [1],
+  weapon: [1, 4],
+  weaponItems: [
+    "lang_nha_kiem",
+    "hac_ho_kiem",
+    "xich_mang_kiem",
+    "huyen_quy_kiem",
+    "suong_vu_kiem",
+    "hac_giao_kiem",
+    "han_vu_kiem",
+    "kiem_nanh_nguyet",
+    "kiem_giac_giao",
+    "kiem_hat_vi",
+    "kiem_tan_y",
+    "kiem_pha_an",
+  ],
   outfits: ["dao_bao", "vai_tho", "phap_y", "kim_van", "vu_y", "tien_bao"],
   states: [
     "idle",
@@ -68,6 +88,8 @@ export interface AvatarLookSpec {
   defaults: { main: Rgb; sub: Rgb };
   /** Bậc áo bào đang mặc (`robeBacOf`: `reqRealm` của pháp bào, 0 = không mặc / Phàm Nhân). THIẾU = chưa biết (bản xem trước): dùng bộ mẫu (mục đầu của `outfits`). */
   bac?: number;
+  /** id vũ khí đang trang bị (`Player.weapon`, "" = tay không). THIẾU = chưa biết (bản xem trước cũ): kiếm mẫu. */
+  weapon?: string;
 }
 
 const hasOwn = (o: object, k: string): boolean => Object.prototype.hasOwnProperty.call(o, k);
@@ -146,6 +168,49 @@ export const CLOAK_COLORS: Readonly<Record<number, readonly [Rgb, Rgb]>> = {
   3: [0x33262f, 0xa81f30],
 };
 
+/**
+ * Màu (chính, phụ) của kiếm NGOẠI TRANG `weaponSkin` theo mã (`KIEM_MAU` của I ở `client/scripts/avatar/kiem.mjs`, test canh): không có vật phẩm để lấy màu nên ghi ở bảng này.
+ * Kiếm theo trang bị lấy màu từ chính món đó (`ItemDef.color` + màu độ hiếm, như thanh kiếm đeo sau lưng của bản dựng sẵn).
+ */
+export const WEAPON_SKIN_COLORS: Readonly<Record<number, readonly [Rgb, Rgb]>> = {
+  4: [0x2a3550, 0x8a6ae0],
+};
+
+/** Hình kiếm của một người: `key` = phần giữa của tên tệp (`weapon-<key>.png`), `colors` = bảng nhuộm riêng (kiếm mẫu `1` không có: chỉ dùng dải thép / vàng / chuôi cố định). */
+export interface WeaponArt {
+  key: string;
+  colors?: readonly [Rgb, Rgb];
+}
+
+/**
+ * Kiếm CÓ hình mà người này cầm: ngoại trang `weaponSkin` có hình (mã trong `weapon`, kèm bảng màu) thắng; không thì vũ khí đang trang bị có hình (`weaponItems`, màu theo món);
+ * không thì kiếm mẫu. Id lạ / khoá prototype / món không phải vũ khí -> kiếm mẫu.
+ */
+export function weaponArtOf(spec: AvatarLookSpec, m: AvatarArtManifest): WeaponArt {
+  const skin = spec.look.weaponSkin;
+  const skinColors = typeof skin === "number" ? WEAPON_SKIN_COLORS[skin] : undefined;
+  if (typeof skin === "number" && skin > 0 && skinColors && m.weapon.includes(skin))
+    return { key: String(skin), colors: skinColors };
+  const id = spec.weapon;
+  if (
+    typeof id === "string" &&
+    (m.weaponItems ?? []).includes(id) &&
+    hasOwn(ITEM_BY_ID, id) &&
+    ITEM_BY_ID[id]!.equip?.slot === "weapon"
+  ) {
+    const def = ITEM_BY_ID[id]!;
+    const sub = RARITY_COLORS[def.rarity];
+    return {
+      key: id,
+      colors: [
+        Number.isInteger(def.color) ? def.color : DEFAULT_MAIN,
+        typeof sub === "number" ? sub : DEFAULT_SUB,
+      ],
+    };
+  }
+  return { key: String(artCode(0, m.weapon)) };
+}
+
 /** Màu hài (không có ô nhuộm riêng): sẫm trung tính + viền xám nhạt, như bản tham chiếu của I. */
 export const BOOTS_MAIN: Rgb = 0x3a3f52;
 export const BOOTS_SUB: Rgb = 0xd8dce6;
@@ -183,7 +248,7 @@ export function layerFilesOf(spec: AvatarLookSpec, m: AvatarArtManifest): LayerF
   const hair = artCode(spec.look.hair, m.hair);
   const face = artCode(spec.look.face, m.face);
   const boots = artCode(spec.look.boots, m.boots); // ô `boots` của Look = ngoại trang hài; mã chưa có hình về mục đầu
-  const weapon = artCode(0, m.weapon);
+  const weapon = weaponArtOf(spec, m).key;
   const outfitCode = outfitCodeOf(spec, m);
   const cloak = cloakCodeOf(spec, m);
   return {
@@ -226,6 +291,8 @@ export function layerPalettesOf(
   const boots = { ...pal, main: rampOf(bootsMain), sub: rampOf(bootsSub) };
   const cc = CLOAK_COLORS[cloakCodeOf(spec, m)]; // chỉ có khi mặc áo choàng CÓ hình: không mặc thì lớp này không vẽ, bảng nào cũng vô hại
   const cloak = cc ? { ...pal, main: rampOf(cc[0]), sub: rampOf(cc[1]) } : pal;
+  const wc = weaponArtOf(spec, m).colors;
+  const weapon = wc ? { ...pal, main: rampOf(wc[0]), sub: rampOf(wc[1]) } : pal; // kiếm khác mẫu: bảng riêng như hài (không theo màu áo / nhuộm)
   return {
     body: pal,
     outfit: pal,
@@ -233,7 +300,7 @@ export function layerPalettesOf(
     hairBack: pal,
     hairFront: pal,
     face: pal,
-    weapon: pal,
+    weapon,
     boots,
   };
 }

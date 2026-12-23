@@ -101,6 +101,17 @@ describe("previewSpec", () => {
     expect(layerFilesOf(s, AVATAR_ART_L0).outfit).toBe("outfit-vai_tho-nam.png");
   });
 
+  it("không truyền vũ khí = kiếm mẫu; có vũ khí: tờ kiếm + màu của chính món đó (bản xem trước khớp người trong game)", () => {
+    const look = defaultLook("nam");
+    expect(previewSpec("nam", look).weapon).toBe("");
+    expect(layerFilesOf(previewSpec("nam", look), AVATAR_ART_L0).weapon).toBe("weapon-1.png");
+    const s = previewSpec("nam", look, "", "han_vu_kiem");
+    expect(s.weapon).toBe("han_vu_kiem");
+    expect(layerFilesOf(s, AVATAR_ART_L0).weapon).toBe("weapon-han_vu_kiem.png");
+    for (const bad of [7, null, undefined, {}])
+      expect(previewSpec("nam", look, "", bad).weapon, String(bad)).toBe("");
+  });
+
   it("có pháp bào: bộ y phục + màu gốc của pháp bào đó (bản xem trước ở tủ ngoại trang / thợ tóc khớp người trong game)", () => {
     const s = previewSpec("nu", defaultLook("nu"), "suong_ho_bao");
     expect(s.bac).toBe(3);
@@ -222,6 +233,16 @@ describe("LookPreviewCore", () => {
     expect(h.src.registered[1]!.defaults).toEqual(robeDefaults("suong_ho_bao"));
     h.core.setLook("nam", LOOK, "bao_hao_quang");
     expect(h.src.registered.map((x) => x.bac)).toEqual([0, 3, 9]);
+  });
+
+  it("setLook theo vũ khí (#2001): đổi vũ khí (cùng ngoại hình, cùng pháp bào) thì đăng ký lại với đúng vũ khí, cùng vũ khí thì không", () => {
+    const h = harness();
+    h.core.setLook("nam", LOOK, "", "");
+    h.core.setLook("nam", LOOK, "", "han_vu_kiem");
+    h.core.setLook("nam", LOOK, "", "han_vu_kiem");
+    expect(h.src.registered.map((x) => x.weapon)).toEqual(["", "han_vu_kiem"]);
+    h.core.setLook("nam", LOOK, "", "hac_ho_kiem");
+    expect(h.src.registered.map((x) => x.weapon)).toEqual(["", "han_vu_kiem", "hac_ho_kiem"]);
   });
 
   it("chưa có ảnh: vẽ 'trống' MỘT lần (không vẽ lại mỗi khung), trạng thái loading rồi missing sau PREVIEW_MISSING_MS", () => {

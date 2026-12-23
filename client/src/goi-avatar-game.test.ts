@@ -74,6 +74,21 @@ describe("gói L0 trong game (client/public/assets/avatar)", () => {
     }
   });
 
+  it("MỌI kiếm mà mẫu L0 khai (`weapon` mã + `weaponItems` id vũ khí) có đủ tệp ở game; mọi vũ khí có hình ra đúng tệp từ `layerFilesOf`", () => {
+    const keys = [...AVATAR_ART_L0.weapon.map(String), ...(AVATAR_ART_L0.weaponItems ?? [])];
+    expect(keys.length).toBeGreaterThanOrEqual(14);
+    for (const k of keys) expect(fs.existsSync(path.join(GAME, `weapon-${k}.png`)), k).toBe(true);
+    for (const id of AVATAR_ART_L0.weaponItems ?? []) {
+      const spec = {
+        gender: "nam" as const,
+        look: defaultLook("nam"),
+        defaults: { main: 0, sub: 0 },
+        weapon: id,
+      };
+      expect(layerFilesOf(spec, AVATAR_ART_L0).weapon).toBe(`weapon-${id}.png`);
+    }
+  });
+
   it("cỡ 48x64 KHÔNG đi vào game (chỉ ở docs/art làm bản đối chiếu)", () => {
     expect(fs.existsSync(repo("client/public/assets/avatar/48x64"))).toBe(false);
   });
