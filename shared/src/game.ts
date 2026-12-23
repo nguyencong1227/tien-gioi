@@ -2396,7 +2396,7 @@ export const MONSTER_CAP: Record<string, number> = {
   // Hai trùm Xà (#2104 lát Xà-A2): CHƯA sinh ở đâu (lát Xà-B khai `monsterCap` của `ma_xa_hoang`, mỗi trùm 1)
   huyen_lan_xa_quan: 0,
   bach_mieu_xa_vuong: 0,
-  // Hùng tộc ở U Hùng Lĩnh (#2290 lát Hùng-A1): CHƯA sinh ở đâu (lát Hùng-B khai `monsterCap` của `u_hung_linh`); Lạc Hà / các bản đồ khác không có
+  // Hùng tộc ở U Hùng Lĩnh (#2290 lát Hùng-A1): sinh theo `monsterCap` của `u_hung_linh` (#2508), giữ 0 ở bản đồ mặc định
   hung_au: 0,
   hung_non: 0,
   thiet_bi_hung: 0,
