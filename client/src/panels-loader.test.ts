@@ -350,6 +350,55 @@ describe("chunk UI nạp lười KHÔNG lọt vào gói khởi động (#1702 P2
     );
   });
 
+  it("module CHỈ gặp chặn đường / đấu trường dùng (ambush-view, arena-hud-view, ambush-mock, panels/ambush-modal) nằm trong chunk lười, KHÔNG trong bao đóng tĩnh của main.ts; cờ máy chủ giả là module lá (#2383 ứng viên 5)", () => {
+    const fromPanels = new Set([...staticClosure(path.join(here, "ui-panels.ts"))].map(rel));
+    for (const f of [
+      "ambush-view.ts",
+      "arena-hud-view.ts",
+      "ambush-mock.ts",
+      "panels/ambush-modal.ts",
+    ]) {
+      expect(fromPanels.has(f), `${f} phải nằm trong chunk lười`).toBe(true);
+      expect(
+        startup.has(f),
+        `${f} bị kéo vào gói khởi động (ai đó import tĩnh nó ở ui.ts / main.ts?)`,
+      ).toBe(false);
+    }
+    // `main.ts` chỉ cần hai phép đọc URL, ở module lá (không import gì ngoài kiểu / môi trường)
+    expect(startup.has("ambush-mock-flag.ts")).toBe(true);
+    expect(fs.readFileSync(path.join(here, "ambush-mock-flag.ts"), "utf8")).not.toMatch(
+      /^import /m,
+    );
+  });
+
+  it("`ui.ts` nối chặn đường qua bộ chạy có hàng đợi, không giữ lại trạng thái / phần vẽ; `main.ts` chỉ nạp máy chủ giả khi cờ bật (qua `loadUiPanels`)", () => {
+    const ui = fs.readFileSync(path.join(here, "ui.ts"), "utf8");
+    expect(ui).toMatch(
+      /createPanelRunner\(uiPanelsLoader, \(m\) => m\.ambush\.init\(ambushDeps\)\)/,
+    );
+    for (const gone of [
+      "function renderAmbush",
+      "function renderArena",
+      "function pickAmbush",
+      "function pickFlee",
+      "function openFleeSheet",
+      "function showArenaResult",
+      "let ambushDlg",
+      "let arenaHud",
+      "function bindAmbushDom",
+      "function bindArenaDom",
+    ])
+      expect(ui.includes(gone), `${gone} còn trong ui.ts`).toBe(false);
+    for (const mod of ["./ambush-view", "./arena-hud-view", "./ambush-mock"])
+      expect(ui.includes(`from "${mod}"`), `ui.ts import tĩnh ${mod}`).toBe(false);
+    const main = fs.readFileSync(path.join(here, "main.ts"), "utf8");
+    expect(main).not.toMatch(/from "\.\/ambush-mock"/);
+    expect(main).toMatch(/p\.ambushMock\.installMockAmbush\(/);
+    const panels = fs.readFileSync(path.join(here, "ui-panels.ts"), "utf8");
+    expect(panels).toContain('export * as ambush from "./panels/ambush-modal"');
+    expect(panels).toContain('export * as ambushMock from "./ambush-mock"');
+  });
+
   it("mã trong panels/ chỉ import module LÁ: KHÔNG import ui.ts (vòng phụ thuộc với vỏ mỏng của ui.ts)", () => {
     const dir = path.join(here, "panels");
     const panels = fs.readdirSync(dir).filter((f) => f.endsWith(".ts") && !f.endsWith(".test.ts"));

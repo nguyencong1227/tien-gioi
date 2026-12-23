@@ -313,7 +313,7 @@ describe("client không đọc lời thoại chỉ máy chủ dùng (`QuestDef.t
     expect(readsServerText("const { a } = def; // không liên quan")).toEqual([]);
   });
 
-  it("các ngoại lệ hiện có đều là `dialog` của hộp thoại phục kích (ui.ts), không phải NpcDef", () => {
+  it("các ngoại lệ hiện có đều là `dialog` của hộp thoại phục kích (panels/ambush-modal.ts, trước #2383 ứng viên 5 ở ui.ts), không phải NpcDef", () => {
     const hits = clientSources(join(ROOT, "client/src")).flatMap((f) =>
       readFileSync(f, "utf-8")
         .split("\n")
@@ -322,7 +322,7 @@ describe("client không đọc lời thoại chỉ máy chủ dùng (`QuestDef.t
     );
     expect(hits).toHaveLength(2);
     for (const h of hits) {
-      expect(h).toContain("client/src/ui.ts");
+      expect(h).toContain("client/src/panels/ambush-modal.ts");
       expect(h).toMatch(/[Aa]mbush|phục kích/);
     }
   });

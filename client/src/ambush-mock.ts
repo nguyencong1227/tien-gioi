@@ -25,6 +25,7 @@ import {
   type AmbushOfferMsg,
   type AmbushPrice,
 } from "@tien-gioi/shared";
+import { isMockAmbushEnabled, mockAmbushOutcome, type MockAmbushOutcome } from "./ambush-mock-flag";
 
 /** Tự thắng sau chừng này (ms) kể từ lúc vào đấu trường nếu người chơi không bỏ chạy (đủ xem HUD, bảng xác nhận, thẻ kết quả). */
 export const AMBUSH_MOCK_FIGHT_MS = 25_000;
@@ -34,24 +35,8 @@ export const AMBUSH_MOCK_REOFFER_MS = 6_000;
 export const MOCK_OFFER_PRICE: AmbushPrice = { exp: 420, coin: { price: 60, enough: true } };
 export const MOCK_MID_PRICE: AmbushPrice = { exp: 840, coin: { price: 120, enough: true } };
 
-/** Kết cục của trận trong máy chủ giả: `won` (mặc định) hoặc `died` (`?ambush=mock&die=1`: bị hạ = chết thật, mục 53). */
-export type MockAmbushOutcome = "won" | "died";
-
-export function mockAmbushOutcome(
-  search: string = typeof location !== "undefined" ? location.search : "",
-): MockAmbushOutcome {
-  return new URLSearchParams(search).get("die") === "1" ? "died" : "won";
-}
-
-/** `?ambush=mock`: chỉ bật ở môi trường DEV hoặc URL có `?debug` (như `?skills=mock`, `?duel=mock`). */
-export function isMockAmbushEnabled(
-  search: string = typeof location !== "undefined" ? location.search : "",
-  isDev: boolean = typeof import.meta !== "undefined" && Boolean(import.meta.env?.DEV),
-): boolean {
-  const params = new URLSearchParams(search);
-  if (params.get("ambush") !== "mock") return false;
-  return isDev || params.has("debug");
-}
+// Hai phép đọc URL ở module lá `ambush-mock-flag.ts` (để `main.ts` không phải kéo cả tệp này về gói khởi động); xuất lại cho import cũ và test.
+export { isMockAmbushEnabled, mockAmbushOutcome, type MockAmbushOutcome };
 
 /** Phòng giả tối thiểu: `send` (client -> máy chủ) và `emit` (máy chủ -> client) như `createMockDungeonRoom`. */
 export interface MockAmbushRoom {
