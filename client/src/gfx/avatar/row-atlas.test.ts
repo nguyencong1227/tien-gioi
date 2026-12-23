@@ -345,3 +345,27 @@ describe("RowAtlas: gỡ có điều kiện (`canEvict`) và `fits` (#2458)", ()
     expect(mk(0).fits(4)).toBe(false); // không trang nào được phép
   });
 });
+
+describe("RowAtlas.lastPageFill (#2594): tỉ lệ ô đã dùng của trang CUỐI", () => {
+  it("0 khi chưa có trang; chỉ tính trang cuối (trang trước đầy không làm tăng); tăng theo số ô; về 0 khi gỡ hết", () => {
+    // trang 4 cột x 1 dòng (hàng 2 ô): hai hàng đầy một trang, hàng thứ ba sang trang mới
+    const a = new RowAtlas({ cellW: 10, cellH: 10, pageW: 40, pageH: 10, maxPages: 3 });
+    expect(a.lastPageFill()).toBe(0);
+    expect(a.acquire("r0", 2, 0)).not.toBeNull();
+    expect(a.lastPageFill()).toBe(0.5);
+    expect(a.acquire("r1", 2, 0)).not.toBeNull();
+    expect(a.lastPageFill()).toBe(1);
+    expect(a.acquire("r2", 2, 0)).not.toBeNull(); // trang 1 mới
+    expect(a.pageCount).toBe(2);
+    expect(a.lastPageFill()).toBe(0.5); // trang 0 đầy nhưng KHÔNG phải trang cuối
+    expect(a.acquire("r3", 1, 0)).not.toBeNull(); // 1 ô nữa vào trang 1
+    expect(a.lastPageFill()).toBe(0.75);
+    a.release("r2");
+    a.release("r3");
+    a.trim(1e9, 0);
+    expect(a.lastPageFill()).toBe(0);
+    a.shrink();
+    expect(a.pageCount).toBe(1);
+    expect(a.lastPageFill()).toBe(1); // trang 0 còn r0 + r1
+  });
+});

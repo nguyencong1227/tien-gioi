@@ -140,6 +140,8 @@ export class AvatarSystem {
       seatHysteresis: AVATAR_SEAT_HYSTERESIS_PX,
       castRowsPerSec: b.castRowsPerSec,
     });
+    // Tạo trước các trang đầu ngay lúc dựng hệ (màn tải, ngoài khung chơi): ghép hàng không phải dựng canvas giữa trận (#2594). Cờ tắt thì `AvatarSystem` không được dựng nên không có trang nào.
+    this.controller.prewarmInitialPages();
     // Lớp phủ `?perf=1` (và `perf:mobile` đọc `controller.stats()`): một dòng "av" cho cả hệ (#2004 L7). Đăng ký theo tên: dựng lại cảnh thì dòng mới đè dòng cũ, `destroy` gỡ.
     this.unregisterPerf = registerPerfStat("av", () => {
       const s = this.controller.stats();
