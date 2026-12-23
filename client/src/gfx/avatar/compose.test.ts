@@ -184,6 +184,20 @@ describe("parseAnchors: bảng neo thật của I", () => {
     /thiếu lớp thân/,
   );
   bad("thu_tu_lop có lớp lạ", (a) => a.thu_tu_lop.up.push("cape"));
+  bad("thu_tu_lop có lớp cloak trùng", (a) => a.thu_tu_lop.up.push("cloak", "cloak"));
+
+  it("`cloak` (áo choàng) được phép có trong thu_tu_lop của mỗi hướng (tùy chọn; gói hiện tại không có)", () => {
+    for (const size of SIZES) expect(rawAnchors(size).thu_tu_lop.down).not.toContain("cloak");
+    const r = mutate((a) => {
+      a.thu_tu_lop.down.unshift("cloak");
+      a.thu_tu_lop.up.splice(a.thu_tu_lop.up.indexOf("outfit") + 1, 0, "cloak");
+    });
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.anchors.order.get("down")![0]).toBe("cloak");
+      expect(r.anchors.order.get("up")).toContain("cloak");
+    }
+  });
   bad("thu_tu_lop có lớp trùng", (a) => a.thu_tu_lop.up.push("body"));
   bad("o_dau.tam ngoài ô", (a) => (a.o_dau.tam = [26, 15]));
   bad("o_vu_khi.so_goc = 0", (a) => (a.o_vu_khi.so_goc = 0));
@@ -467,6 +481,55 @@ describe("composeFrameInto / composeFrame: hành vi", () => {
     expect(at()).toEqual([0, 255, 0, 255]); // facePose 1: cột nhắm mắt
     f.facePose = 0;
     expect(at()).toEqual([255, 0, 0, 255]);
+  });
+
+  it("áo choàng (`cloak`): vẽ theo vị trí trong thu_tu_lop của hướng (sau thân ở hướng xuống, trên áo ở hướng lên); không có trong thu_tu_lop hoặc không có tờ thì KHÔNG vẽ", () => {
+    const a = A();
+    const { w, h } = a.frame;
+    const big = (rgb: number) => solid(60 * w, 3 * h, rgb);
+    const body = big(0x0000ff);
+    const outfit = big(0x00ff00);
+    const cloak = big(0xff0000);
+    const f = a.frames.get("down")!.get("idle")![0]!;
+    // `anchors.order` chỉ đọc theo kiểu; ca này tự đặt thứ tự lớp trên bản sao riêng của mình
+    const setOrder = (d: "down" | "up", list: string[]) =>
+      (a.order as unknown as Map<string, readonly string[]>).set(d, list);
+    const at = (dir: "down" | "up", imgs: Record<string, RawImage>) =>
+      px(composeFrame(a, imgs, {}, dir, "idle", 0)!, f.head[0] + 0, f.head[1] + 20);
+    const RED = [255, 0, 0, 255];
+    const BLUE = [0, 0, 255, 255];
+    const GREEN = [0, 255, 0, 255];
+    // hướng xuống: cloak đứng TRƯỚC thân trong danh sách => thân che cloak
+    setOrder("down", ["cloak", "body", "outfit"]);
+    expect(at("down", { body, cloak })).toEqual(BLUE);
+    // cloak SAU thân => cloak che thân
+    setOrder("down", ["body", "cloak"]);
+    expect(at("down", { body, cloak })).toEqual(RED);
+    // hướng lên: trên áo (sau áo trong danh sách), nên che áo
+    setOrder("up", ["body", "outfit", "cloak"]);
+    expect(at("up", { body, outfit, cloak })).toEqual(RED);
+    // cloak ĐỨNG TRƯỚC áo => áo che cloak
+    setOrder("up", ["body", "cloak", "outfit"]);
+    expect(at("up", { body, outfit, cloak })).toEqual(GREEN);
+    // không có trong thu_tu_lop: có tờ cũng không vẽ
+    setOrder("down", ["body"]);
+    expect(at("down", { body, cloak })).toEqual(BLUE);
+    // cột nguồn theo hoạt ảnh (cùng y phục): tờ cloak chia đôi (cột < 4 đỏ, từ cột 4 xanh lá); `walk` bắt đầu ở cột 4 nên khung 0 của `walk` phải lấy phần XANH LÁ
+    const split = big(0xff0000);
+    for (let y = 0; y < split.h; y++)
+      for (let x = 4 * w; x < split.w; x++) split.data.set([0, 255, 0, 255], (y * split.w + x) * 4);
+    setOrder("down", ["body", "cloak"]);
+    const fw0 = a.frames.get("down")!.get("walk")![0]!;
+    expect(a.anims.get("walk")!.col).toBe(4);
+    expect(
+      px(composeFrame(a, { cloak: split }, {}, "down", "walk", 0)!, fw0.head[0], fw0.head[1] + 20),
+    ).toEqual(GREEN);
+    expect(
+      px(composeFrame(a, { cloak: split }, {}, "down", "idle", 0)!, f.head[0], f.head[1] + 20),
+    ).toEqual(RED);
+    // có trong thu_tu_lop nhưng thiếu tờ: không vẽ, không ném
+    setOrder("down", ["body", "cloak"]);
+    expect(at("down", { body })).toEqual(BLUE);
   });
 
   it("vũ khí `front` vẽ TRÊN mọi lớp, `back` vẽ DƯỚI mọi lớp", () => {
