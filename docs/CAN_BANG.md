@@ -1335,6 +1335,7 @@ Thời gian thật = giây mô phỏng / 0.6 (né làm đánh chậm đi; `ASSUM
 | Bách Miếu Xà Vương | bậc 15 (khí huyết 2.236) | không hạ nổi | không hạ nổi | 2,1 phút, 22,3 chiêu (100% thắng, 0,1 chết) | 2,5 phút, 25,6 chiêu (100% thắng, 1,4 chết) |
 | Đại Thánh Viên | bậc 21 (khí huyết 6.825) | 1,8 phút, 13,3 chiêu (100% thắng, 0 chết) | 0,9 phút, 7 chiêu (100% thắng, 0 chết) | 0,6 phút, 5 chiêu (100% thắng, 0 chết) | 0,4 phút, 3 chiêu (100% thắng, 0 chết) |
 | Thính Pháp Viên Vương | bậc 21 (khí huyết 6.825) | không hạ nổi | không hạ nổi | 1,8 phút, 17,6 chiêu (63% thắng, 1,5 chết) | 2 phút, 20,6 chiêu (100% thắng, 0,9 chết) |
+| Bạch Sát Hổ Vương | bậc 21 (khí huyết 6.825) | không hạ nổi | không hạ nổi | 1,8 phút, 18,4 chiêu (100% thắng, 0,1 chết) | 1,4 phút, 13,9 chiêu (100% thắng, 0 chết) |
 
 ### 2. Sát thương mỗi đòn và cuồng nộ
 
@@ -1369,6 +1370,7 @@ Mỗi đòn / khí huyết tối đa của người đúng bậc, hệ số côn
 | Bách Miếu Xà Vương | 4 chiêu / 3 giai đoạn | 2 | xa_siet 25% (568) | không có | 0% / 0% / 0% / 0% |
 | Đại Thánh Viên | 3 chiêu / 2 giai đoạn | 3 | manh_phac 19% (1.265) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
 | Thính Pháp Viên Vương | 6 chiêu / 3 giai đoạn | 3 | phuc_ma 44% (3.007) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
+| Bạch Sát Hổ Vương | 6 chiêu / 3 giai đoạn | 3 | phac_sat 42% (2.835) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
 
 ### 3. Tỉ lệ trúng: bot né hoàn hảo vs bot đứng yên
 
@@ -1403,6 +1405,7 @@ Bot né: phản xạ 400 ms rồi chạy 150 px/giây (`boss-dodge-bot.ts`, lờ
 | Bách Miếu Xà Vương | 47 | 0 | 47 | 47 (100%) |
 | Đại Thánh Viên | 56 | 0 | 56 | 56 (100%) |
 | Thính Pháp Viên Vương | 71 | 0 | 71 | 71 (100%) |
+| Bạch Sát Hổ Vương | 75 | 0 | 75 | 75 (100%) |
 
 ### 4. Hồi máu "cắt được" (chiêu `heal`, #1606)
 
@@ -1418,6 +1421,7 @@ Số lần trùm HỒI được / số lần đội CẮT được, trung bình 
 | Tàn hồn Yêu Hoàng | 0 / 0 | 0 / 1 | 0 / 1 | 0 / 0,3 |
 | Vạn Tướng Hồ Vương | 0 / 0 | 0 / 0 | 0 / 1 | 0 / 1 |
 | Thính Pháp Viên Vương | 3 / 0 | 4,4 / 0,8 | 1,4 / 1,6 | 0,8 / 1,3 |
+| Bạch Sát Hổ Vương | 3 / 0 | 1,3 / 1,8 | 0,8 / 1,3 | 0,8 / 1,3 |
 
 **Không vi phạm bất biến nào** (mọi đòn <= ngưỡng, bot né hoàn hảo không bị trúng, bot đứng yên bị trúng).
 

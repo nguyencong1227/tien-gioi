@@ -1302,7 +1302,7 @@ export function veTrum(id, buoc) {
       ongChan(hx0 - 5, hy0 + 12, bx, 76, 3.6, 2.8, R); // cẳng
     };
     // chân phía xa (tối hơn)
-    chanSau(46, 56, 40 - buoc, TX);
+    chanSau(54, 55, 50 - buoc, TX); // bước lên trước chân gần: thấy đủ hai chân sau (góp ý B #2469)
     ongChan(84, 56, 84 + buoc, 76, 4.6, 3, TX);
     // thân: hông gọn, eo thót, ngực sâu + vai u cao, cổ
     khoi(42, 52, 12, 11, T, { lech: 0.02 }); // hông
@@ -2171,15 +2171,41 @@ export function veTrum(id, buoc) {
         const h = (((x >> 1) * 2654435761) ^ ((y >> 1) * 40503)) >>> 0;
         if (h % 100 < 12) v.px(x, y, h % 2 ? G[2] : G[3]);
       }
-    // --- MŨ RẮN xoè sau đầu: đá viền vàng, hoa văn vàng giữa
-    v.elip(47 + lac, Y(24), 6.2, 8.4, (x, y, nx, ny) =>
-      nx * nx + ny * ny > 0.72
-        ? bac(G, Math.max(0, Math.min(1, sang(nx, ny) + 0.1)), x, y)
-        : bac(S, Math.max(0, Math.min(1, sang(nx, ny) * 0.8 + 0.1)), x, y),
+    // --- MŨ RẮN bành hai bên cổ, vuốt liền xuống cổ (góp ý B #2456: vòng vàng khép kín dưới cằm như huy chương):
+    // vảy ngang theo hàng, viền vàng chỉ ở mép ngoài bên trái, không có hoa văn giữa
+    v.da(
+      [
+        [47 + lac, Y(14)],
+        [41 + lac, Y(18)],
+        [38.5 + lac, Y(24)],
+        [40 + lac, Y(30)],
+        [46 + lac, Y(38)],
+        [53 + lac, Y(38)],
+        [57.5 + lac, Y(30)],
+        [57 + lac, Y(24)],
+        [54 + lac, Y(18)],
+      ],
+      (x, y) => {
+        const u = (x - 48 - lac) / 9.5;
+        if (Math.round(y - Y(0)) % 4 === 0 && Math.abs(u) < 0.75) return S[1];
+        return bac(S, Math.max(0, Math.min(1, 0.56 - u * 0.42 - (y - Y(24)) * 0.012)), x, y);
+      },
     );
-    for (let a = 0; a < 2 * P; a += P / 3)
-      v.px(47 + lac + Math.cos(a) * 3, Y(25) + Math.sin(a) * 4.2, G[2]);
-    khoi(47 + lac, Y(25), 1.4, 1.7, G, { lech: 0.15 });
+    for (const [[x0, y0], [x1, y1]] of [
+      [
+        [46, 15],
+        [41, 18.5],
+      ],
+      [
+        [41, 18.5],
+        [39, 24],
+      ],
+      [
+        [39, 24],
+        [40.5, 30],
+      ],
+    ])
+      net(x0 + lac, Y(y0), x1 + lac, Y(y1), 1.4, y1 > 26 ? G[1] : G[2]);
     // --- đầu: hình nêm hướng phải, mắt hổ phách, gờ mày
     const hx = 51 + lac;
     const hy = Y(17);

@@ -2,12 +2,12 @@
 //  - HÌNH: mỗi hình một hàm vẽ một khung (k = 0..so_khung-1) ở CỠ CHUẨN; game phóng theo tầm thật (nearest).
 //      cone: dải 5 khung 64x96, NEO người dùng tại (2, 48), hướng PHẢI; vệt lửa hình trăng khuyết quét ±60° ở bán kính chuẩn 44..56.
 //      zone: dải 4 khung 96x96 LẶP, tâm (48, 48), bán kính chuẩn 44 (vùng trên đất, nhìn từ trên xuống).
-//  - HỆ: bảng màu + motif (Hỏa: lưỡi lửa lông phượng, tàn lửa, khói). Hệ khác thêm dần (Kim, Mộc, Thủy, Thổ, Băng, Phong, Lôi, Âm, Vô sắc).
+//  - HỆ: bảng màu + motif (Hỏa: lưỡi lửa lông phượng, tàn lửa). Hệ khác thêm dần (Kim, Mộc, Thủy, Thổ, Băng, Phong, Lôi, Âm, Vô sắc).
 //  - BẢNG ÁNH XẠ `HU_TU_LAM`: mã trang duyệt -> (hình, hệ, chú thích). CHỜ DUYỆT: chỉ ra trang duyệt, game vẫn dùng hiệu ứng hạt hiện tại.
-// Nền trong suốt; phần cháy / khói bán trong suốt. Tất định (không Math.random).
+// Nền trong suốt; phần cháy / tàn bán trong suốt. Tất định (không Math.random).
 import { mix, Ve } from "../so-sanh-opus/ve.mjs";
 
-/** Bảng màu theo hệ: lõi (trắng nóng) -> sáng -> giữa -> mép -> tối; tàn (đốm), khói. */
+/** Bảng màu theo hệ: lõi (trắng nóng) -> sáng -> giữa -> mép -> tối; tàn (đốm). */
 export const HE = {
   hoa: {
     loi: 0xfff6d0,
@@ -16,7 +16,6 @@ export const HE = {
     mep: 0xd2321a,
     toi: 0x6a1410,
     tan: 0xffe070,
-    khoi: 0x4a2a2a,
   },
 };
 
@@ -44,7 +43,7 @@ export const HINH = {
 
 /**
  * CONE: vệt trăng khuyết quét từ -60° (trên) xuống +60° (dưới) quanh neo; khung 0-2 đầu vệt tiến dần (đầu nóng, đuôi nguội dần),
- * khung 3 đủ cung và bắt đầu tàn, khung 4 chỉ còn tàn lửa + khói. Mép NGOÀI có lưỡi lửa nhọn (lông phượng), mép trong mềm.
+ * khung 3 đủ cung và bắt đầu tàn, khung 4 chỉ còn tàn lửa nguội mờ dần. Mép NGOÀI có lưỡi lửa nhọn (lông phượng), mép trong mềm.
  */
 function veCone(B, k) {
   const { w, h, neo } = HINH.cone;
@@ -84,24 +83,20 @@ function veCone(B, k) {
         const a = Math.round(255 * Math.min(1, 0.35 + u * 1.2) * (1 - tan * 0.55));
         v.px(x, y, nhiet(B, Math.max(0, Math.min(1, t))), a >= 250 ? 255 : a);
       }
-  // tàn lửa bay ra ngoài cung (nhiều dần theo khung), khói mờ ở khung cuối
-  const soTan = [3, 6, 10, 14, 12][k];
+  // tàn lửa bay ra ngoài, rải đều theo cung; khung tàn (3, 4) nguội dần và mờ dần theo CHÍNH màu lửa, không dùng khói xám
+  // (góp ý B #2464: đốm tối ở khung cuối trông bẩn)
+  const soTan = [3, 6, 10, 16, 20][k];
   for (let i = 0; i < soTan; i++) {
-    const g = A0 + bam(i, 7) * (Math.min(dau, A1) - A0);
-    const r = R1 + 2 + bam(i, 11) * (6 + k * 3);
+    const g = A0 + ((i + 0.2 + bam(i, 7) * 0.6) / soTan) * (Math.min(dau, A1) - A0);
+    const r = (k === 4 ? R0 + 6 : R1 + 2) + bam(i, 11) * (k === 4 ? 18 : 6 + k * 3);
     const x = ox + Math.cos(g) * r;
     const y = oy + Math.sin(g) * r - k * bam(i, 3) * 2;
-    v.px(x, y, i % 3 ? B.tan : B.loi);
-    if (k < 4 && i % 2 === 0) v.px(x - Math.cos(g), y - Math.sin(g), B.giua, 200);
+    const nong = (k < 3 ? 0.8 : k === 3 ? 0.62 : 0.4) + bam(i, 5) * 0.2;
+    const a = k < 3 ? 255 : k === 3 ? 230 : 110 + Math.round(bam(i, 13) * 90);
+    v.px(x, y, nhiet(B, nong), a);
+    if (i % 2 === 0)
+      v.px(x - Math.cos(g), y - Math.sin(g), nhiet(B, nong - 0.25), Math.round(a * 0.6));
   }
-  if (k >= 3)
-    for (let i = 0; i < 30; i++) {
-      const g = A0 + bam(i, 21) * (A1 - A0);
-      const r = R0 + bam(i, 23) * (R1 - R0 + 6);
-      const x = ox + Math.cos(g) * r;
-      const y = oy + Math.sin(g) * r - (k - 2) * 2;
-      for (let d = 0; d < 3; d++) v.hoa(x + d * 0.5, y - d, B.khoi, k === 4 ? 70 : 45);
-    }
   return v;
 }
 
@@ -186,7 +181,7 @@ export const HU_TU_LAM = {
     hinh: "cone",
     he: "hoa",
     chu_thich:
-      "Hỏa Vân Kiếm (Hỏa, cone): MẪU thư viện hình x hệ, 5 khung 64x96 neo người dùng (2, 48) hướng phải, vệt trăng khuyết lửa quét ±60°, mép ngoài lưỡi lửa lông phượng, tàn lửa + khói",
+      "Hỏa Vân Kiếm (Hỏa, cone): MẪU thư viện hình x hệ, 5 khung 64x96 neo người dùng (2, 48) hướng phải, vệt trăng khuyết lửa quét ±60°, mép ngoài lưỡi lửa lông phượng, tàn lửa nguội dần",
   },
   "HU-27": {
     hinh: "zone",
