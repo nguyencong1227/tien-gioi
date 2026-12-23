@@ -32,7 +32,7 @@ import {
   Y_PHUC_MOI,
   Y_PHUC_NT,
 } from "./gen-avatar.mjs";
-import { CHOANG_MAU, choangLayer, MA_CHOANG, thuTuChoang } from "./ao-choang.mjs";
+import { CHOANG_MAU, choangLayer, MA_CHOANG } from "./ao-choang.mjs";
 import { HAI, HAI_MAU, haiLayer, MA_HAI } from "./hai.mjs";
 import {
   composeGlow,
@@ -1206,7 +1206,6 @@ describe("áo choàng ngoại trang (L3, #2001)", () => {
       expect(khong.order).not.toContain("cloak");
       expect(co.order.filter((n: string) => n !== "cloak")).toEqual(khong.order);
       expect(co.order[co.order.indexOf("cloak") - 1]).toBe("outfit");
-      expect(thuTuChoang(["outfit", "face"])).toEqual(["outfit", "cloak", "face"]);
     }
   });
 

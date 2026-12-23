@@ -175,6 +175,7 @@ async function main() {
   // `store.ts` đọc DATA_DIR LÚC NẠP MODULE: nạp WorldRoom (kéo theo store) SAU khi đặt biến môi trường
   process.env.DATA_DIR = dataDir;
   const { defineRooms, WorldRoom } = await import("../src/rooms/WorldRoom.js");
+  const { syncPublicPos } = await import("../src/systems/movement.js");
 
   // Hai nhân vật Luyện Khí 9 (đủ `minStep`), đứng cạnh Thủ môn
   const gate = NPC_BY_ID.thu_mon;
@@ -331,11 +332,18 @@ async function main() {
     if (Math.abs(boss.x - lair.x) > 1 || Math.abs(boss.y - lair.y) > 1)
       throw new Error("Trùm không ở tâm hang");
     boss.hp = 1;
+    const tx = Math.round(lair.x);
+    const ty = Math.round(lair.y + 70);
     world.state.players.forEach((p: any) => {
-      p.x = lair.x;
-      p.y = lair.y + 70;
+      p.x = tx;
+      p.y = ty;
+      syncPublicPos(p);
     });
-    await sleep(300);
+    for (const tab of [ta, tb])
+      await tab.waitFor(
+        `(() => { const ps = [...window.__scene.state.players.values()]; return ps.length === 2 && ps.every(p => Math.abs(p.px - ${tx}) <= 2 && Math.abs(p.py - ${ty}) <= 2); })()`,
+        "hai người tới cạnh trùm bí cảnh",
+      );
     for (let i = 0; i < 40 && world.state.monsters.has(bossId); i++) {
       await ta.ev(`window.__scene.slash(-Math.PI / 2); 1`);
       await sleep(250);

@@ -59,6 +59,21 @@ describe("gói L0 trong game (client/public/assets/avatar)", () => {
     },
   );
 
+  it("MỌI y phục mà mẫu L0 khai (`outfits`, sáu bộ theo bậc áo bào) và MỌI mã ngoại trang khai (`outfitCodes`) có đủ tệp ở game cho hai giới; bộ theo bậc nào cũng ra được từ bậc 0..9", () => {
+    expect(AVATAR_ART_L0.outfits).toHaveLength(6);
+    for (const g of ["nam", "nu"] as const) {
+      for (const id of AVATAR_ART_L0.outfits)
+        expect(fs.existsSync(path.join(GAME, `outfit-${id}-${g}.png`)), `${id} ${g}`).toBe(true);
+      for (const c of AVATAR_ART_L0.outfitCodes ?? [])
+        expect(fs.existsSync(path.join(GAME, `outfit-${c}-${g}.png`)), `${c} ${g}`).toBe(true);
+      for (let bac = 0; bac <= 9; bac++) {
+        const spec = { gender: g, look: defaultLook(g), defaults: { main: 0, sub: 0 }, bac };
+        const f = layerFilesOf(spec, AVATAR_ART_L0).outfit;
+        expect(fs.existsSync(path.join(GAME, f)), `bậc ${bac} ${g}: ${f}`).toBe(true);
+      }
+    }
+  });
+
   it("cỡ 48x64 KHÔNG đi vào game (chỉ ở docs/art làm bản đối chiếu)", () => {
     expect(fs.existsSync(repo("client/public/assets/avatar/48x64"))).toBe(false);
   });

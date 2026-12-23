@@ -1,7 +1,7 @@
 // Bộ ghép THAM CHIẾU của mẫu nhân vật theo lớp (mục 81, #1996): ghép các lớp theo `Z_ORDER` + điểm neo, tô bằng bảng màu thật.
 // Client (Dev B, L2) ghép theo đúng cách này từ PNG lớp + bảng neo; ở đây chỉ dùng để dựng ảnh mẫu và kiểm thử.
 import { bodyLayer, headTileSize, MARKER, outfitLayer, RAMP, Z_ORDER } from "./layers.mjs";
-import { CHOANG, choangLayer, thuTuChoang } from "./ao-choang.mjs";
+import { CHOANG, choangLayer } from "./ao-choang.mjs";
 import { haiLayer } from "./hai.mjs";
 import { kiemTile } from "./kiem.mjs";
 import { matTile } from "./mat.mjs";
@@ -205,11 +205,9 @@ export function frameLayers(S, look, dir, anim, f) {
     face: { layer: matTile(S, dir, J.pose.mat, look.mat), x: hx, y: hy },
     weapon: { layer: wt, x: J.weapon.x - wt.w / 2, y: J.weapon.y - wt.h / 2 },
   };
-  let order = [...Z_ORDER[dir]];
-  if (CHOANG[look.choang]) {
-    parts.cloak = { layer: choangLayer(S, J, look.choang), x: 0, y: 0 };
-    order = thuTuChoang(order);
-  }
+  if (CHOANG[look.choang]) parts.cloak = { layer: choangLayer(S, J, look.choang), x: 0, y: 0 };
+  // không mặc áo choàng thì không có lớp `cloak` (client: thiếu tờ thì bỏ qua)
+  const order = Z_ORDER[dir].filter((n) => parts[n]);
   if (J.weapon.z === "front") order.push("weapon");
   else order.unshift("weapon");
   return { J, parts, order };

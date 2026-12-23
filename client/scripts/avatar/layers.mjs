@@ -782,9 +782,9 @@ export function weaponTile(S, ang) {
   return L.finish();
 }
 
-/** Thứ tự lớp theo hướng (dưới -> trên). Hướng `up`: tóc sau phủ lên y phục. Vũ khí thêm ở đầu / cuối theo `weapon.z` của khung. */
+/** Thứ tự lớp theo hướng (dưới -> trên). Hướng `up`: tóc sau phủ lên y phục. `cloak` chỉ vẽ khi có áo choàng. Vũ khí thêm ở đầu / cuối theo `weapon.z` của khung. */
 export const Z_ORDER = {
-  down: ["hairBack", "body", "boots", "outfit", "face", "hairFront"],
-  right: ["hairBack", "body", "boots", "outfit", "face", "hairFront"],
-  up: ["body", "boots", "outfit", "hairFront", "hairBack"],
+  down: ["hairBack", "body", "boots", "outfit", "cloak", "face", "hairFront"],
+  right: ["hairBack", "body", "boots", "outfit", "cloak", "face", "hairFront"],
+  up: ["body", "boots", "outfit", "cloak", "hairFront", "hairBack"],
 };
