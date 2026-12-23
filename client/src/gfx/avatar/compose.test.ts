@@ -4,6 +4,7 @@
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { beforeAll, describe, expect, it } from "vitest";
+import { defaultLook, ITEMS, RARITY_COLORS } from "@tien-gioi/shared";
 import {
   ANCHORS_VERSION,
   LAYER_NAMES,
@@ -19,6 +20,7 @@ import {
   type RawImage,
 } from "./compose";
 import { recolor } from "./dye";
+import { AVATAR_ART_L0, layerFilesOf, layerPalettesOf, robeDefaults } from "./look-assets";
 
 const repo = (rel: string) => fileURLToPath(new URL(`../../../../${rel}`, import.meta.url));
 const script = (name: string) => repo(`client/scripts/avatar/${name}`);
@@ -823,5 +825,67 @@ describe("composeFrameInto / composeFrame: hành vi", () => {
       expect([...d2.data]).toEqual([...solid(w, h, 0x123456).data]);
     }
     expect(() => composeFrame(a, images, {}, "up", "slash", 4)).not.toThrow();
+  });
+});
+
+describe("kiếm theo trang bị / ngoại trang == khung của bản tham chiếu (từng byte), tờ + bảng nhuộm riêng (#2001, B 24/12)", () => {
+  // MỖI vũ khí có hình (món `slot: "weapon"`) và kiếm ngoại trang mã 4: tờ lấy theo TÊN TỆP mà `layerFilesOf` chọn, bảng nhuộm lấy từ `layerPalettesOf` (client), so với bản
+  // tham chiếu dựng bằng `look.kiem` + `look.kiemMau` tính ĐỘC LẬP (`ItemDef.color` + màu độ hiếm; ngoại trang: `KIEM_MAU` của I)
+  const size = "40x52";
+  const vuKhi = ITEMS.filter((i) => i.equip?.slot === "weapon");
+  const ca: { ten: string; key: string; weapon: string; skin: number; mau: [number, number] }[] = [
+    ...vuKhi.map((i) => ({
+      ten: i.id,
+      key: i.id,
+      weapon: i.id,
+      skin: 0,
+      mau: [i.color, RARITY_COLORS[i.rarity]!] as [number, number],
+    })),
+    // ngoại trang THẮNG vũ khí đang cầm
+    {
+      ten: "ngoại trang 4 (đè vũ khí)",
+      key: "4",
+      weapon: vuKhi[0]!.id,
+      skin: 4,
+      mau: [0x2a3550, 0x8a6ae0],
+    },
+  ];
+
+  it("có đủ vũ khí để so (khớp bộ `KIEM` của I)", () => {
+    expect(vuKhi.length).toBeGreaterThanOrEqual(12);
+    expect([...(AVATAR_ART_L0.weaponItems ?? [])].sort()).toEqual(vuKhi.map((i) => i.id).sort());
+  });
+
+  it.each(ca.map((c) => [c.ten, c] as const))("%s: mọi hoạt ảnh x mọi khung x 4 hướng", (_t, c) => {
+    const a = anchorsOf(size);
+    const S = (Object.values(rig.SIZES) as any[]).find((x) => x.id === size);
+    const spec = {
+      gender: "nam" as const,
+      look: { ...defaultLook("nam"), weaponSkin: c.skin },
+      defaults: robeDefaults(""),
+      bac: 1,
+      weapon: c.weapon,
+    };
+    const file = layerFilesOf(spec, AVATAR_ART_L0).weapon;
+    expect(file).toBe(`weapon-${c.key}.png`);
+    const images = { ...layersOf(size, "nam"), weapon: loadPng(`${dirOf(size)}/${file}`) };
+    const look = { ...ref.LOOKS.nam, kiem: c.key, kiemMau: c.mau };
+    const pals: LayerPalettes = {
+      ...palettesOf(look),
+      weapon: layerPalettesOf(spec, AVATAR_ART_L0).weapon!,
+    };
+    let frames = 0;
+    for (const dir of DIRS)
+      for (const [anim, info] of a.anims)
+        for (let f = 0; f < info.count; f++) {
+          const got = composeFrame(a, images, pals, dir, anim, f)!;
+          const want = ref.composeFrame(S, look, dir, anim, f);
+          expect(
+            Buffer.from(got.data.buffer).equals(Buffer.from(want.data)),
+            `${c.ten} ${dir} ${anim} ${f}`,
+          ).toBe(true);
+          frames++;
+        }
+    expect(frames).toBe(4 * 52);
   });
 });

@@ -1650,6 +1650,526 @@
         }
       ]
     },
+    "Q-49": {
+      "doi_tuong": "Ngân Hồ",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-49/hien-tai.png",
+        "chu_thich": "đang mượn hình Hôi Lang đổi màu",
+        "co_goc": [40, 40]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-49/T.png",
+          "chu_thich": "Ngân Hồ 40x40 x2 nhịp: cáo lông bạc chạy nhẹ, chân và tai xám sẫm, vệt trăng khuyết trên trán, bụi trăng rơi từ chóp đuôi",
+          "co_goc": [40, 40],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-50": {
+      "doi_tuong": "Nhị Vĩ Linh Hồ",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-50/hien-tai.png",
+        "chu_thich": "đang mượn hình Hôi Lang đổi màu",
+        "co_goc": [40, 40]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-50/T.png",
+          "chu_thich": "Nhị Vĩ Linh Hồ 40x40 x2 nhịp: hồ trắng ngồi ngoan như mèo, hai đuôi chóp hồng, nhịp 1 nhắm mắt cười, nhịp 2 mở mắt đỏ lạnh",
+          "co_goc": [40, 40],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-51": {
+      "doi_tuong": "Hồng Diệp Hồ",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-51/hien-tai.png",
+        "chu_thich": "đang mượn hình Hắc Hổ đổi màu",
+        "co_goc": [48, 48]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-51/T.png",
+          "chu_thich": "Hồng Diệp Hồ 48x48 x2 nhịp: cáo đỏ phục giữa đống lá phong, lá cháy âm ỉ quanh mình, tàn lửa bay lên",
+          "co_goc": [48, 48],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-52": {
+      "doi_tuong": "Huyễn Hồ",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-52/hien-tai.png",
+        "chu_thich": "đang mượn hình Hôi Lang đổi màu",
+        "co_goc": [40, 40]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-52/T.png",
+          "chu_thich": "Huyễn Hồ 40x40 x2 nhịp: cáo tím ba đuôi, hai bóng ảo mờ đứng lệch hai bên và đổi chỗ theo nhịp",
+          "co_goc": [40, 40],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-53": {
+      "doi_tuong": "Ngũ Vĩ Yêu Hồ",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-53/hien-tai.png",
+        "chu_thich": "đang mượn hình Hắc Hổ đổi màu",
+        "co_goc": [48, 48]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-53/T.png",
+          "chu_thich": "Ngũ Vĩ Yêu Hồ 48x48 x2 nhịp: cáo đỏ sẫm gầm gừ, năm đuôi xoè, mỗi chóp đuôi mang một mặt nạ người, nhịp 2 các mặt nạ há miệng",
+          "co_goc": [48, 48],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-54": {
+      "doi_tuong": "Cửu Vĩ Thiên Hồ",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-54/hien-tai.png",
+        "chu_thich": "đang mượn hình Hắc Hổ đổi màu",
+        "co_goc": [48, 48]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-54/T.png",
+          "chu_thich": "Cửu Vĩ Thiên Hồ 48x48 x2 nhịp: thiên hồ lông vàng nhạt ngồi thẳng, chín đuôi xoè như chín cành đèn lụa, chóp đuôi sáng luân phiên",
+          "co_goc": [48, 48],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-55": {
+      "doi_tuong": "Thanh Lân Mãng",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-55/hien-tai.png",
+        "chu_thich": "đang mượn hình Thanh Xà đổi màu",
+        "co_goc": [64, 64]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-55/T.png",
+          "chu_thich": "Thanh Lân Mãng 64x64 x2 nhịp: mãng xanh dài uốn khúc, gai lưng và vảy cứng ánh ngọc, nhịp 2 rướn tới há miệng",
+          "co_goc": [64, 64],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-56": {
+      "doi_tuong": "Miếu Xà",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-56/hien-tai.png",
+        "chu_thich": "đang mượn hình Thanh Xà đổi màu",
+        "co_goc": [64, 64]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-56/T.png",
+          "chu_thich": "Miếu Xà 64x64 x2 nhịp: rắn thần làng thân to như cột đình dựng thẳng trên khúc cuộn, cổ buộc lụa đỏ, khói hương quấn quanh",
+          "co_goc": [64, 64],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-57": {
+      "doi_tuong": "Thanh Lân Xà",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-57/hien-tai.png",
+        "chu_thich": "đang mượn hình Thanh Xà đổi màu",
+        "co_goc": [64, 64]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-57/T.png",
+          "chu_thich": "Thanh Lân Xà 64x64 x2 nhịp: rắn lam nhạt hai sừng nhú, ngoi lên từ mặt đầm lạnh, nhịp 2 phun sương giá",
+          "co_goc": [64, 64],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-58": {
+      "doi_tuong": "Bích Lân Xà",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-58/hien-tai.png",
+        "chu_thich": "đang mượn hình Thanh Xà đổi màu",
+        "co_goc": [64, 64]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-58/T.png",
+          "chu_thich": "Bích Lân Xà 64x64 x2 nhịp: rắn xanh biếc vắt mình trên thanh xà miếu gãy, chóp đuôi quấn nén hương tàn, nanh nhỏ độc",
+          "co_goc": [64, 64],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-59": {
+      "doi_tuong": "Ma Xà Thủ",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-59/hien-tai.png",
+        "chu_thich": "đang mượn hình Thanh Xà đổi màu",
+        "co_goc": [64, 64]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-59/T.png",
+          "chu_thich": "Ma Xà Thủ 64x64 x2 nhịp: rắn đen bóng như sơn bạnh mang canh bãi, ba đốm lửa của ba ngôi miếu cháy lơ lửng quanh mình",
+          "co_goc": [64, 64],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-60": {
+      "doi_tuong": "Kim Lân Mãng",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-60/hien-tai.png",
+        "chu_thich": "đang mượn hình Thanh Xà đổi màu",
+        "co_goc": [64, 64]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-60/T.png",
+          "chu_thich": "Kim Lân Mãng 64x64 x2 nhịp: thần sông vảy vàng, mào đỏ và râu dài, cuộn trên sóng nước cạnh sọ trâu cúng",
+          "co_goc": [64, 64],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-61": {
+      "doi_tuong": "Hùng Ấu",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-61/hien-tai.png",
+        "chu_thich": "đang mượn hình Hắc Hổ đổi màu",
+        "co_goc": [48, 48]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-61/T.png",
+          "chu_thich": "Hùng Ấu 48x48 x2 nhịp: gấu non lông đen xù ngồi bệt, chỏm tuyết trên đầu, nhịp 2 há miệng gầm và vung chân trước cào",
+          "co_goc": [48, 48],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-62": {
+      "doi_tuong": "Hắc Hùng",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-62/hien-tai.png",
+        "chu_thich": "đang mượn hình Hắc Hổ đổi màu",
+        "co_goc": [48, 48]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-62/T.png",
+          "chu_thich": "Hắc Hùng 48x48 x2 nhịp: gấu đen đứng thẳng hai chân, khoang lông trắng trước ngực, thở ra luồng khói lớn dần ở nhịp 2",
+          "co_goc": [48, 48],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-63": {
+      "doi_tuong": "Thiết Bì Hùng",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-63/hien-tai.png",
+        "chu_thich": "đang mượn hình Hắc Hổ đổi màu",
+        "co_goc": [48, 48]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-63/T.png",
+          "chu_thich": "Thiết Bì Hùng 48x48 x2 nhịp: gấu xám bốn chân, lưng da sắt xếp lớp có đinh tán, tia lửa toé trên lưng ở nhịp 2",
+          "co_goc": [48, 48],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-64": {
+      "doi_tuong": "Bàn Sơn Hùng",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-64/hien-tai.png",
+        "chu_thich": "đang mượn hình Hắc Hổ đổi màu",
+        "co_goc": [48, 48]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-64/T.png",
+          "chu_thich": "Bàn Sơn Hùng 48x48 x2 nhịp: gấu nâu to nhấc tảng đá phủ rêu qua đầu, nhịp 2 hạ gối lấy đà, vụn đá rơi",
+          "co_goc": [48, 48],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-65": {
+      "doi_tuong": "Kim Bối Hùng",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-65/hien-tai.png",
+        "chu_thich": "đang mượn hình Hắc Hổ đổi màu",
+        "co_goc": [48, 48]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-65/T.png",
+          "chu_thich": "Kim Bối Hùng 48x48 x2 nhịp: gấu nâu sẫm, lưng dựng lông cứng ánh vàng, một thanh phi kiếm gãy còn cắm, ánh kim chạy dọc lưng",
+          "co_goc": [48, 48],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-66": {
+      "doi_tuong": "Thái Nhạc Hùng",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-66/hien-tai.png",
+        "chu_thich": "đang mượn hình Hắc Hổ đổi màu",
+        "co_goc": [48, 48]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-66/T.png",
+          "chu_thich": "Thái Nhạc Hùng 48x48 x2 nhịp: gấu nằm phục như ngọn núi, rêu và ba cây thông mọc trên lưng, nhịp 1 ngủ, nhịp 2 mở mắt, đá lăn",
+          "co_goc": [48, 48],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-67": {
+      "doi_tuong": "U Lĩnh Hùng",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-67/hien-tai.png",
+        "chu_thich": "đang mượn hình Hắc Hổ đổi màu",
+        "co_goc": [48, 48]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-67/T.png",
+          "chu_thich": "U Lĩnh Hùng 48x48 x2 nhịp: gấu xanh xám chồm trên gờ đá, vuốt băng ghim vào đá nứt, dây thề đỏ quấn cổ bay theo nhịp",
+          "co_goc": [48, 48],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-68": {
+      "doi_tuong": "Hổ Ấu",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-68/hien-tai.png",
+        "chu_thich": "đang mượn hình Hắc Hổ đổi màu",
+        "co_goc": [48, 48]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-68/T.png",
+          "chu_thich": "Hổ Ấu 48x48 x2 nhịp: hổ con đầu to chân ngắn, vằn còn mờ, thiếu một răng nanh, nhịp 2 chồm hai chân trước, đuôi dựng",
+          "co_goc": [48, 48],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-69": {
+      "doi_tuong": "Bạch Văn Thiếu Hổ",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-69/hien-tai.png",
+        "chu_thich": "đang mượn hình Hắc Hổ đổi màu",
+        "co_goc": [48, 48]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-69/T.png",
+          "chu_thich": "Bạch Văn Thiếu Hổ 48x48 x2 nhịp: hổ trắng choai mảnh dẻ ép sát đất rình mồi sau bụi cỏ, mông nhổm, đuôi ngoắc theo nhịp",
+          "co_goc": [48, 48],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-70": {
+      "doi_tuong": "Ban Văn Hổ",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-70/hien-tai.png",
+        "chu_thich": "đang mượn hình Hắc Hổ đổi màu",
+        "co_goc": [48, 48]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-70/T.png",
+          "chu_thich": "Ban Văn Hổ 48x48 x2 nhịp: hổ vàng cam vằn đen dày sải bước giữa lau sậy, bông lau đung đưa che một phần chân",
+          "co_goc": [48, 48],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-71": {
+      "doi_tuong": "Kim Trảo Hổ",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-71/hien-tai.png",
+        "chu_thich": "đang mượn hình Hắc Hổ đổi màu",
+        "co_goc": [48, 48]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-71/T.png",
+          "chu_thich": "Kim Trảo Hổ 48x48 x2 nhịp: hổ đứng chồm giơ bộ vuốt vàng dài, há miệng gầm, lá rụng bay NGƯỢC lên quanh đầu",
+          "co_goc": [48, 48],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-72": {
+      "doi_tuong": "Bạch Văn Mãnh Hổ",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-72/hien-tai.png",
+        "chu_thich": "đang mượn hình Hắc Hổ đổi màu",
+        "co_goc": [48, 48]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-72/T.png",
+          "chu_thich": "Bạch Văn Mãnh Hổ 48x48 x2 nhịp: hổ trắng to như trâu, vai u, cổ bờm dày, một vằn ngang đậm giữa trán, bước nặng tung bụi",
+          "co_goc": [48, 48],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-73": {
+      "doi_tuong": "Liệt Hổ Tướng",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-73/hien-tai.png",
+        "chu_thich": "đang mượn hình Hắc Hổ đổi màu",
+        "co_goc": [48, 48]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-73/T.png",
+          "chu_thich": "Liệt Hổ Tướng 48x48 x2 nhịp: hổ đỏ ngồi thẳng như tướng, miệng ngậm kín, vết đao cũ chéo trán qua mắt, khăn choàng rách sau vai",
+          "co_goc": [48, 48],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-74": {
+      "doi_tuong": "Bạch Ngạch Hổ",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-74/hien-tai.png",
+        "chu_thich": "đang mượn hình Hắc Hổ đổi màu",
+        "co_goc": [48, 48]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-74/T.png",
+          "chu_thich": "Bạch Ngạch Hổ 48x48 x2 nhịp: hổ xám nâu cúi đầu rón bước, trán trắng có một vằn chữ V dày, đom đóm tắt dần quanh chân",
+          "co_goc": [48, 48],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
     "Q-75": {
       "doi_tuong": "Dã Viên",
       "nhom": "Q",

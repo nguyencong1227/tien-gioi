@@ -34,7 +34,9 @@ describe("WorldScene nối ngoại hình theo lớp (cờ ?avatar=lop)", () => {
   it("khoá trang bị gồm `look` khi bật cờ (chỉ đổi ngoại hình cũng dựng lại); cờ tắt giữ khoá cũ", () => {
     expect(scene).toContain('const fullKey = avatar ? `${equipKey}|${p.look ?? ""}` : equipKey;');
     expect(scene).toContain("if (e.lastEquipKey === fullKey) return;");
-    expect(scene).toContain("e.avatarLook = avatar.lookKeyFor({ look: p.look, gender, robe });");
+    expect(scene).toContain(
+      "e.avatarLook = avatar.lookKeyFor({ look: p.look, gender, robe, weapon });",
+    );
   });
 
   it("hoạt ảnh: hỏi hàng ghép TRƯỚC đường playerAnimKey cũ; use phát + lật, keep giữ nguyên, còn lại thả xuống đường cũ", () => {

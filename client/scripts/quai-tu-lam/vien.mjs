@@ -285,9 +285,14 @@ export function veVien(id, buoc) {
     v.chunhat(19, 20 + b, 25, 26 + b, (x, y) =>
       x === 19 || x === 25 || y === 20 + b || y === 26 + b ? A[0] : y < 23 + b ? A[3] : A[2],
     );
-    v.net(21, 22 + b, 23, 22 + b, A[1]);
-    v.net(21, 24 + b, 23, 24 + b, A[1]);
-    v.px(22, 23 + b, A[1]);
+    // mặt khắc hình thoi rỗng (hoa văn, không có dạng chữ)
+    for (const [x, y] of [
+      [22, 22],
+      [21, 23],
+      [23, 23],
+      [22, 24],
+    ])
+      v.px(x, y + b, A[1]);
   }
 
   if (id === "vien_tinh_anh") {

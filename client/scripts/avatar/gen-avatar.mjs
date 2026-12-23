@@ -132,7 +132,7 @@ export function writeYPhuc(dir) {
         );
 }
 
-/** Y phục ngoại trang (khoá = mã ô `outfit`) + áo choàng: thư mục RIÊNG `ngoai-trang/<cỡ>/`, CHƯA vào gói game (mỗi tờ 1,24 MB RAM, trần 32 MB; chờ kho lớp #2542). */
+/** Y phục ngoại trang (khoá = mã ô `outfit`) + áo choàng: thư mục RIÊNG `ngoai-trang/<cỡ>/`, đã chép vào gói game (mỗi tờ 1,24 MB RAM; kho lớp giữ tối đa 24 MiB, #2542). */
 export const Y_PHUC_NT = Object.keys(OUTFITS_NT);
 export function writeNgoaiTrang(dir) {
   for (const S of Object.values(SIZES))

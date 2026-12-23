@@ -1094,7 +1094,9 @@ export class WorldScene extends Phaser.Scene {
       onLookSalon: (msg) => !this.isReconnecting && this.room.send(LOOK_MSG.salon, msg),
       getMyAppearance: () => {
         const me = this.me();
-        return me ? { look: me.look, gender: me.gender, robe: me.robe } : undefined;
+        return me
+          ? { look: me.look, gender: me.gender, robe: me.robe, weapon: me.weapon }
+          : undefined;
       },
       onDuelChallenge: (name) =>
         !this.isReconnecting && this.room.send(DUEL_MSG.challenge, { name }),
@@ -4515,7 +4517,7 @@ export class WorldScene extends Phaser.Scene {
     const fullKey = avatar ? `${equipKey}|${p.look ?? ""}` : equipKey; // ngoại hình theo lớp đổi cả khi chỉ đổi `look`
     if (e.lastEquipKey === fullKey) return;
     e.lastEquipKey = fullKey;
-    if (avatar) e.avatarLook = avatar.lookKeyFor({ look: p.look, gender, robe });
+    if (avatar) e.avatarLook = avatar.lookKeyFor({ look: p.look, gender, robe, weapon });
     if (avatar && isMe) ui.onMyLookChanged(); // bảng Ngoại trang đang mở: đọc lại `Player.look` vừa đổi
 
     // 1. Pháp bào + giới tính: ưu tiên bộ frame vẽ sẵn (robe-<id>[-nu]), không có thì thân: chibi `me` nhuộm màu pháp bào, còn thân Xianxia (`me-nu`) KHÔNG nhuộm (xoá tint bên dưới); thiếu ảnh nữ thì lùi về dáng nam
