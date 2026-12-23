@@ -8,6 +8,7 @@
 // vừa chạm là mới nhất nên bị bỏ SAU CÙNG: bộ ghép dùng `LookAssets` đồng bộ ngay trong cuộc gọi `assets`, không ai giữ tờ đã bỏ. `check:budget` (mục 3b) đo đúng trần này.
 import { parseAnchors, type AvatarAnchors, type LayerName } from "./anchors";
 import type { LayerImages, RawImage } from "./compose";
+import { imageBytes, toIndexed, type LayerImage } from "./indexed";
 import {
   avatarLookKey,
   layerFilesOf,
@@ -51,7 +52,7 @@ type Slot<T> =
 export class AvatarLayerStore {
   private readonly specs = new Map<string, AvatarLookSpec>();
   private readonly built = new Map<string, LookAssets>();
-  private readonly images = new Map<string, Slot<RawImage>>();
+  private readonly images = new Map<string, Slot<LayerImage>>();
   /** Tệp lớp của từng khoá (tính một lần ở `register`): chạm / bỏ tờ tra ở đây, khỏi dựng lại bảng mỗi lần gọi. */
   private readonly filesOf = new Map<string, readonly string[]>();
   /** Lượt chạm gần nhất của từng tờ (số thứ tự tăng dần): nhỏ nhất = dùng lâu nhất = bỏ trước. */
@@ -92,7 +93,7 @@ export class AvatarLayerStore {
     this.ensureLoading(lookKey);
     if (this.anchors?.state !== "ready") return null;
     const files = layerFilesOf(spec, this.o.manifest);
-    const images: Partial<Record<LayerName, RawImage>> = {};
+    const images: Partial<Record<LayerName, LayerImage>> = {};
     for (const [layer, file] of Object.entries(files) as [LayerName, string][]) {
       const s = this.images.get(file);
       if (s?.state !== "ready") return null;
@@ -148,7 +149,7 @@ export class AvatarLayerStore {
     }
     for (const file of Object.values(layerFilesOf(spec, this.o.manifest))) {
       if (!this.stale(this.images.get(file) ?? null, now)) continue;
-      const slot: Slot<RawImage> = { state: "loading" };
+      const slot: Slot<LayerImage> = { state: "loading" };
       this.images.set(file, slot);
       void this.o
         .decode(`${this.o.baseUrl}${this.o.manifest.size}/${file}`)
@@ -158,8 +159,10 @@ export class AvatarLayerStore {
             this.images.set(file, { state: "failed", at: this.clock() });
             return;
           }
-          this.images.set(file, { state: "ready", value: img });
-          this.heldBytes += img.w * img.h * 4;
+          // dạng chỉ số màu khi đổi được (một byte / điểm thay vì bốn, #2580); không đổi được thì giữ RGBA
+          const kept = toIndexed(img) ?? img;
+          this.images.set(file, { state: "ready", value: kept });
+          this.heldBytes += imageBytes(kept);
           this.trim();
         })
         .catch(() => {
@@ -191,7 +194,7 @@ export class AvatarLayerStore {
       }
       if (victim === null) return;
       const s = this.images.get(victim);
-      if (s?.state === "ready") this.heldBytes -= s.value.w * s.value.h * 4;
+      if (s?.state === "ready") this.heldBytes -= imageBytes(s.value);
       this.images.delete(victim);
       this.evictedCount++;
       for (const [key, files] of this.filesOf) {

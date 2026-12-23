@@ -6,6 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { defaultLook, type Gender } from "@tien-gioi/shared";
+import { imageBytes, isIndexed, toIndexed } from "./gfx/avatar/indexed";
 import { AVATAR_ART_L0, layerFilesOf } from "./gfx/avatar/look-assets";
 import { AVATAR_PACK_BASE_URL } from "./gfx/avatar/shared-store";
 
@@ -91,6 +92,32 @@ describe("gói L0 trong game (client/public/assets/avatar)", () => {
       };
       expect(layerFilesOf(spec, AVATAR_ART_L0).weapon).toBe(`weapon-${id}.png`);
     }
+  });
+
+  it("MỌI tờ của gói đổi được sang dạng chỉ số màu (alpha 0 / 255, <= 255 màu), cả gói giữ <= 10 MB RAM, và số ở `check:budget` (`decodedSheetBytes`) KHỚP số kho tính (`imageBytes`)", async () => {
+    const { decodePNG } = (await import(
+      fileURLToPath(new URL("../scripts/avatar/surface.mjs", import.meta.url))
+    )) as { decodePNG: (b: Buffer) => { w: number; h: number; data: Uint8ClampedArray } };
+    const { decodedSheetBytes, checkAvatarMemory } = (await import(
+      fileURLToPath(new URL("../scripts/check-perf-budget.mjs", import.meta.url))
+    )) as {
+      decodedSheetBytes: (b: Buffer, d: { width: number; height: number }) => number;
+      checkAvatarMemory: (dir: string) => { decodedMb: number };
+    };
+    let total = 0;
+    for (const f of list(GAME).filter((n) => n.endsWith(".png"))) {
+      const buf = fs.readFileSync(path.join(GAME, f));
+      const raw = decodePNG(buf);
+      const idx = toIndexed(raw);
+      expect(idx, `${f} đổi được sang chỉ số màu`).not.toBeNull();
+      expect(isIndexed(idx!)).toBe(true);
+      expect(decodedSheetBytes(buf, { width: raw.w, height: raw.h }), f).toBe(imageBytes(idx!));
+      total += imageBytes(idx!);
+    }
+    expect(total).toBeLessThan(10 * 1024 * 1024);
+    expect(checkAvatarMemory(repo("client/public/assets")).decodedMb).toBe(
+      Number((total / (1024 * 1024)).toFixed(2)),
+    );
   });
 
   it("cỡ 48x64 KHÔNG đi vào game (chỉ ở docs/art làm bản đối chiếu)", () => {
