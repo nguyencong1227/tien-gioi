@@ -57,6 +57,13 @@ describe("createTapDedupe (bindTap: ghép cặp pointerdown <-> click)", () => {
     expect(d.ignoreClick(performance.now())).toBe(false);
   });
 
+  it("`click` gọi bằng mã / bàn phím (detail 0) không bị khoản nợ treo nuốt, và không tiêu khoản nợ (#2535)", () => {
+    const d = createTapDedupe();
+    d.down(0); // nút tự ẩn ở `pointerdown`: `click` của cú chạm không bao giờ tới nút
+    expect(d.ignoreClick(100, 0)).toBe(false); // phím X: `el.click()`
+    expect(d.ignoreClick(110, 1)).toBe(true); // `click` chuột thật vẫn trả được nợ
+  });
+
   it("mỗi lần bấm chỉ nuốt ĐÚNG MỘT click: click thứ hai liền sau là click độc lập", () => {
     const d = createTapDedupe();
     d.down(0);

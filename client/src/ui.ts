@@ -2801,7 +2801,7 @@ export const ui = {
       });
       el.addEventListener("pointerup", () => tap.up(performance.now()));
       el.addEventListener("click", (e) => {
-        if (tap.ignoreClick(performance.now())) return;
+        if (tap.ignoreClick(performance.now(), e.detail)) return;
         e.preventDefault();
         fn();
       });
