@@ -1255,10 +1255,14 @@ describe("áo choàng ngoại trang (L3, #2001)", () => {
             ([x, y]) => Math.abs(x + 0.5 - S.cx) < 2 && y > T.waistC.y,
           );
           expect(bung).toEqual([]);
-          const run = Math.min(
-            ...[0, 1, 2, 3, 4, 5].map((f) => trai(ve(S, m, g, "right", "run", f))),
-          );
-          expect(run).toBeLessThan(trai(ve(S, m, g, "right", "idle", 0)) - 3);
+          // chạy: ở MỌI khung gấu choàng trùm quá cổ chân sau (không thò vạt áo ra sau choàng)
+          for (let f = 0; f < SHEET_ANIMS.run; f++) {
+            const R = J("right", "run", f);
+            const sau = Math.min(R.legR.ankle.x, R.legL.ankle.x);
+            expect(trai(ve(S, m, g, "right", "run", f)), `${m} ${g} chạy ${f}`).toBeLessThanOrEqual(
+              Math.max(1, sau - 2),
+            );
+          }
           const N = J("down", "meditate", 0);
           expect(day(ve(S, m, g, "down", "meditate", 0))).toBeLessThanOrEqual(N.hipC.y + 1);
         }
