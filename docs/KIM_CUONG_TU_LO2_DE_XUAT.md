@@ -1,5 +1,7 @@
 # Kim Cương Tự — lô 2 (#2036): dữ liệu đề xuất sứ giả (A chốt (b) Ma Xà Hoang)
 
+> **CẬP NHẬT (24/12, lượt E 198):** E quét lưới tìm chỗ đặt sứ giả `hue_nghiem` ở Hương Hỏa Trạm (theo ràng buộc `ma-xa-hoang.test.ts`: trong trấn, ô đi được, `circleBlocked(14)` không chạm, cách tâm >48, cách 2 NPC trạm >64) — **53 ứng viên hợp**; DỰ KIẾN `(2144, 3232)` (nam-đông tâm trấn, giữa trấn không sát rìa, cách Trầm Thạch 244 / Chu Bảo 226 px), ghi vào bảng thiết kế. **Là prep cho lô ii, KHÔNG mở PR** (lô ii vẫn cần trần Kim Đan nới để thêm việc phụ có exp; E KHÔNG tự sửa hằng số). Trạng thái chính KHÔNG đổi: vẫn CHỜ người dùng trả lời nới trần Kim Đan.
+>
 > **CẬP NHẬT (24/12):** #2543 (rà lời thoại + tên năm bản đồ yêu tộc Hồ/Xà/Hùng/Hổ/Viên) **ĐÃ XONG** — Dev E rà `shared/src/ambush-data.ts` / `game.ts` / `items.ts`, KHÔNG có gì cần sửa, đóng issue kèm danh sách đã rà; Ma Xà Hoang (địa điểm lô 2) qua rà, chữ khớp Từ điển. **Trạng thái chính KHÔNG đổi:** vẫn CHỜ người dùng trả lời nới trần Kim Đan (A đã hỏi, chưa trả) thì E mới làm lô ii (Huệ Nghiêm + việc phụ); các issue dev-e nội dung khác vẫn chặn bên ngoài.
 >
 > **CẬP NHẬT (23/12, lượt E 186):** A đã chốt **(b) Ma Xà Hoang** (Hương Hỏa Trạm) — KHÔNG chọn (a) Hàn Vân (trái mục 90 'h合 địa lý'). **LÔ (i) ĐÃ XONG + MỞ PR #2462:** 2 NPC trạm Hương Hỏa (`huong_hoa_tram_truong` Trầm Thạch + `huong_hoa_mi_dien` Chu Bảo) — CHỈ lời thoại + móc truyện, KHÔNG việc phụ / exp. **CÒN CHỜ trần Kim Đan việc phụ nới** (A đã hỏi người dùng, chưa trả): xong thì E đưa sứ giả Huệ Nghiêm + việc phụ (lô ii) vào `shared/src/npcs.ts` + `quests.ts`, chạy full kiểm, mở PR (A review).
@@ -23,7 +25,7 @@
 | `name` | "Huệ Nghiêm" |
 | `title` | "Sứ giả Kim Cương" |
 | `mapId` | **(b) CHỐT:** `MA_XA_HOANG_ID` / trạm Hương Hỏa (hợp Viêm nhất, quái Xà đã có #2407). Đặt cùng NPC với 2 trạm đã dựng ở PR #2462, ô đi được, cách NPC khác > 64 px, KHÔNG đè `townPx`. |
-| `x` / `y` | theo vị trí A chốt; ô đi được, trong trấn, cách NPC khác > 64 px, KHÔNG đè điểm hồi sinh `townPx` (theo nit Tầm Thủy / khuôn `uy_tri_han`) |
+| `x` / `y` | ô đi được, trong trấn, cách NPC khác > 64 px, KHÔNG đè điểm hồi sinh `townPx` (theo nit Tầm Thủy / khuôn `uy_tri_han`). **DỰ KIẾN (quét lưới lượt E 198): `(2144, 3232)`** — nam-đông tâm trấn `townPx` (2048,3136) ~136 px (trong bán kính trấn 160, KHÔNG đè tâm), cách Trầm Thạch 244 px + cách Chu Bảo 226 px (cả hai > 64); cân bằng với 2 NPC trạm đang ở bắc / bắc-tây. Quét 53 ứng viên hợp ràng buộc (`inTown` + `!isBlockedPx` + `!circleBlocked(.,.,14)` + cách tâm >48 + cách 2 NPC cũ >64); tọa độ này chọn ở giữa trấn, không sát rìa. XÁC NHẬN lại khi dựng thật (quét lại nếu 2 NPC trạm dời). |
 | `color` | `0xc9a227` (vàng kim — hệ kim, Phật môn; phân biệt với `uy_tri_han` 0x3a6a7a) |
 
 **Lời thoại** (dòng đầu = giới thiệu, giữ nguyên khi mở rộng; nguồn = `loi_gap` `npc.hue_nghiem` + viết lại giọng Tiên Giới, KHÔNG chữ Hán):
