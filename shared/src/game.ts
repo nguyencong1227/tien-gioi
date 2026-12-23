@@ -399,6 +399,8 @@ export const MONSTERS: MonsterKind[] = [
     element: "tho",
     behavior: "charger",
     windupMs: 900,
+    // Mượn khung quadruped `ho` + tint nâu đậm (A chốt mục 9.7): KHÔNG vẽ mới, "gấu to lì" nằm ở radius 30 + thanh máu + vết thệ ấn trong lời kể
+    art: { like: "ho", tint: 0x7a5638 },
     // Hám Sơn Trọng Chưởng một phần: vừa lao vừa ĐẬP ĐẤT vòng lớn (gồng 1,2 s, vòng 150 px, x1,85 công, 7 s một lần) — "to lớn lì lợm" nằm ở radius + thanh máu + vết thệ ấn trong lời kể (tranh cỡ `ho`)
     slam: { windupMs: 1200, radius: 150, mult: 1.85, cdMs: 7000 },
   },
