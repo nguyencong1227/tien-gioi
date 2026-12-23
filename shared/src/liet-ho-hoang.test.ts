@@ -80,7 +80,7 @@ describe("Liệt Hổ Hoang: đăng ký bản đồ yêu tộc thứ tư (mục 
     expect(ho.inSafe(ho.townPx.x, ho.townPx.y)).toBe(true);
   });
 
-  it("CHO SINH (#2431 Hổ-B): `monsterCap` bảy loài Hổ tộc, tổng 64 (< 70), loài nhẹ đông hơn loài nặng, KHÔNG rơi về MONSTER_CAP mặc định của Lạc Hà", () => {
+  it("CHO SINH (#2431 Hổ-B, #2480 Hổ-C): `monsterCap` bảy loài Hổ tộc + một trùm chương, tổng 65 (< 70), loài nhẹ đông hơn loài nặng, KHÔNG rơi về MONSTER_CAP mặc định của Lạc Hà", () => {
     const cap = {
       ho_au: 14,
       bach_van_thieu_ho: 12,
@@ -89,9 +89,10 @@ describe("Liệt Hổ Hoang: đăng ký bản đồ yêu tộc thứ tư (mục 
       bach_van_manh_ho: 8,
       ho_liet_vuong: 4,
       bach_ngach_ho: 6,
+      bach_sat_ho_vuong: 1,
     };
     expect(ho.def.monsterCap).toEqual(cap);
-    expect(Object.values(cap).reduce((a, n) => a + n, 0)).toBe(64);
+    expect(Object.values(cap).reduce((a, n) => a + n, 0)).toBe(65);
     for (const [kind, n] of Object.entries(cap)) expect(ho.monsterCapOf(kind), kind).toBe(n);
     for (const kind of Object.keys(MONSTER_CAP))
       if (!(kind in cap)) expect(ho.monsterCapOf(kind), kind).toBe(0);
