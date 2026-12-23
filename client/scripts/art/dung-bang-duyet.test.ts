@@ -271,11 +271,13 @@ describe("dung-bang-duyet.py: mã ỔN ĐỊNH của tờ duyệt (ma-co-dinh.js
     const skillIds = new Set(LEARNABLE_SKILLS.map((k) => k.id));
     const bossIds = new Set(MONSTERS.filter((m) => m.boss).map((m) => m.id));
     const quaiIds = new Set(MONSTERS.filter((m) => !m.boss).map((m) => m.id));
+    const npcIds = new Set(NPCS.map((n) => n.id));
     for (const [kind, known] of [
       ["vp", itemIds],
       ["hu", skillIds],
       ["t", bossIds],
       ["q", quaiIds],
+      ["n", npcIds],
     ] as const) {
       const nums = Object.values(t[kind]).sort((a, b) => a - b);
       expect(nums, `${kind}: số liên tục từ 1`).toEqual(nums.map((_, i) => i + 1));
@@ -323,6 +325,50 @@ describe("dung-bang-duyet.py: mã ỔN ĐỊNH của tờ duyệt (ma-co-dinh.js
     expect((doc.match(/^\| Q-\d+ \|/gm) ?? []).length).toBeGreaterThanOrEqual(DONG_BANG.q);
     expect(trumDocErrors(doc, t.n, DONG_BANG.n, npcs, "NPC")).toEqual([]);
     expect((doc.match(/^\| NPC-\d+ \|/gm) ?? []).length).toBeGreaterThanOrEqual(DONG_BANG.n);
+  });
+
+  // Người dùng tick THEO MÃ, nên mã đã có thẻ / bản tự làm mà chưa ghi bảng thì lần dựng lại trang duyệt sẽ cấp mã đó cho đối tượng KHÁC (24/12: đo được 13 mã NPC-16..28 và 93 mã VP-172..264 lệch).
+  it("mã ĐÃ GIAO không đổi chủ: mọi thẻ NPC / Q / T / VP / HU của duyet.json và mọi bản tự làm trong manifest có dòng trong bảng, đúng đối tượng (riêng trùm mới chưa ghi bảng thì số phải ở CUỐI)", () => {
+    const t = maTable();
+    const nameOf = {
+      NPC: ["n", new Map(NPCS.map((n) => [n.id, `${n.name} — ${n.title}`]))],
+      Q: ["q", new Map(MONSTERS.filter((m) => !m.boss).map((m) => [m.id, m.name]))],
+      T: ["t", new Map(MONSTERS.filter((m) => m.boss).map((m) => [m.id, m.name]))],
+      VP: ["vp", new Map(ITEMS.map((i) => [i.id, i.name]))],
+      HU: ["hu", new Map(LEARNABLE_SKILLS.map((k) => [k.id, k.name]))],
+    } as const;
+    const read = (f: string) => JSON.parse(fs.readFileSync(path.join(repo, f), "utf8")) as unknown;
+    const the = (read("docs/art/huong-moi/duyet.json") as DuyetJson).nhom.flatMap((g) =>
+      g.ma.map((m) => [m.ma, m.doi_tuong, "duyet.json"] as const),
+    );
+    const tuLam = Object.entries(
+      (read("docs/art/tu-lam/manifest.json") as { ma: Record<string, { doi_tuong?: string }> }).ma,
+    ).map(([ma, m]) => [ma, m.doi_tuong, "manifest"] as const);
+    const errs: string[] = [];
+    const seen = { NPC: 0, Q: 0, T: 0, VP: 0, HU: 0 };
+    for (const [ma, ten, tu] of [...the, ...tuLam]) {
+      const m = /^(NPC|Q|T|VP|HU)-(\d+)$/.exec(ma);
+      if (!m) continue; // NV, UI, NEN, FX...: không cấp số theo bảng
+      const kieu = m[1] as keyof typeof nameOf;
+      const [kind, names] = nameOf[kieu];
+      seen[kieu]++;
+      const id = Object.keys(t[kind]).find((k) => t[kind][k] === Number(m[2]));
+      if (id === undefined) {
+        const cuoi = Number(m[2]) > Math.max(...Object.values(t[kind]));
+        if (!(kieu === "T" && tu === "duyet.json" && cuoi))
+          errs.push(`${ma} (${tu}): chưa ghi vào ma-co-dinh.json`);
+        continue;
+      }
+      if (ten === undefined || t.mo_coi[`${kind}:${id}`]) continue;
+      const dung = names.get(id);
+      // manifest ghi tên không kèm chức danh; thẻ HU kèm "(hệ, hình)"
+      const khop =
+        kieu === "HU" ? ten.startsWith(`${dung} (`) : ten === dung || ten === dung?.split(" — ")[0];
+      if (!khop) errs.push(`${ma} (${tu}): bảng nói ${id} (${dung}), thẻ ghi ${ten}`);
+    }
+    expect(errs).toEqual([]);
+    for (const [kieu, n] of Object.entries(seen))
+      expect(n, `${kieu}: có thẻ để kiểm`).toBeGreaterThan(15);
   });
 
   it("trumDocErrors: hàng T MỚI tạm (trùm chưa vào bảng, số CUỐI, ghi MỚI) được chấp nhận; mọi kiểu lệch khác bị bắt", () => {
@@ -781,6 +827,8 @@ describe.skipIf(!can)("dung-bang-duyet.py: dựng thật (nhóm 10-17)", () => {
 
   it("nhóm 13 (trùm): chèn trùm MỚI lên ĐẦU danh sách và đảo thứ tự trùm cũ KHÔNG làm T-01..04 đổi nghĩa; trùm mới ở CUỐI, ghi MỚI; --ghi-ma ghi đúng số đã in (#1446)", () => {
     const repo = path.join(here, "..", "..", "..");
+    const bang = maTable().t; // mọi mã đã ghi bảng (tờ 23/11 + các mã đã giao sau đó)
+    const cuoi = Math.max(...Object.values(bang)); // số mới nối ngay sau số này
     const tmp = fs.mkdtempSync(path.join(dir, "trum-"));
     const names = JSON.parse(fs.readFileSync(namesFile, "utf8")) as {
       mons: { id: string; name: string; boss: boolean }[];
@@ -829,28 +877,28 @@ describe.skipIf(!can)("dung-bang-duyet.py: dựng thật (nhóm 10-17)", () => {
         mới: / · MỚI \(sau 23\/11\)$/.test(m[2]),
       });
     const byId = new Map(MONSTERS.map((m) => [m.id, m.name] as const));
-    // bốn trùm của tờ 23/11: ĐÚNG số, ĐÚNG tên, không ghi MỚI, dù danh sách đảo và có trùm chèn đầu
-    for (const [id, n] of Object.entries(DONG_BANG_T)) {
+    // mọi mã đã ghi bảng: ĐÚNG số, ĐÚNG tên, dù danh sách đảo và có trùm chèn đầu
+    for (const [id, n] of Object.entries(bang)) {
       const row = rows.find((x) => x.n === n);
       expect(row?.shown, `T-${n} (${id})`).toBe(byId.get(id));
-      expect(row?.mới, `T-${n} không phải MỚI`).toBe(false);
+      expect(row?.mới, `T-${n}: nhãn MỚI đúng khi số vượt mốc 23/11`).toBe(n > DONG_BANG.t);
     }
-    // trùm mới: số CUỐI (5, 6), theo thứ tự xuất hiện trong danh sách, ghi MỚI
+    // trùm mới: số CUỐI (ngay sau bảng), theo thứ tự xuất hiện trong danh sách, ghi MỚI
     const zz = rows.find((x) => x.shown === "Trùm Z");
     const aa = rows.find((x) => x.shown === "Trùm A");
-    expect([zz?.n, zz?.mới, aa?.n, aa?.mới]).toEqual([5, true, 6, true]);
-    // trùm THẬT chưa đóng băng (vd Thanh Xà của #1445, CD5 #1065) nhận số sau hai trùm giả, theo thứ tự xuất hiện trong danh sách (đã đảo): test KHÔNG viết cứng số trùm hiện có
-    const themThat = [...oldBosses].reverse().filter((m) => !(m.id in DONG_BANG_T));
+    expect([zz?.n, zz?.mới, aa?.n, aa?.mới]).toEqual([cuoi + 1, true, cuoi + 2, true]);
+    // trùm THẬT chưa ghi bảng (vd Thanh Xà của #1445, CD5 #1065) nhận số sau hai trùm giả, theo thứ tự xuất hiện trong danh sách (đã đảo): test KHÔNG viết cứng số trùm hiện có
+    const themThat = [...oldBosses].reverse().filter((m) => !(m.id in bang));
     expect(rows.map((x) => x.n)).toEqual(
-      Array.from({ length: 6 + themThat.length }, (_, i) => i + 1),
+      Array.from({ length: cuoi + 2 + themThat.length }, (_, i) => i + 1),
     ); // tờ: hàng cũ theo số trước, hàng MỚI sau
     // --ghi-ma: số ghi vào bảng == số in trên tờ; phần đóng băng không bị đụng
     const written = (JSON.parse(fs.readFileSync(maFile, "utf8")) as MaTable).t;
     expect(written).toEqual({
-      ...DONG_BANG_T,
-      zz_trum_a: 5,
-      aa_trum_b: 6,
-      ...Object.fromEntries(themThat.map((m, i) => [m.id, 7 + i])),
+      ...bang,
+      zz_trum_a: cuoi + 1,
+      aa_trum_b: cuoi + 2,
+      ...Object.fromEntries(themThat.map((m, i) => [m.id, cuoi + 3 + i])),
     });
 
     // luồng PR nội dung (#1445): dựng lại tờ bằng `--groups 13 --md` KHÔNG `--ghi-ma` => bảng không đổi, tờ có hàng MỚI tạm, và kiểm tài liệu chấp nhận đúng tờ này
@@ -879,15 +927,17 @@ describe.skipIf(!can)("dung-bang-duyet.py: dựng thật (nhóm 10-17)", () => {
       { encoding: "utf8" },
     );
     expect(r2.status, String(r2.stderr)).toBe(0);
-    expect((JSON.parse(fs.readFileSync(ma2, "utf8")) as MaTable).t).toEqual(DONG_BANG_T); // không --ghi-ma: bảng giữ nguyên
+    expect((JSON.parse(fs.readFileSync(ma2, "utf8")) as MaTable).t).toEqual(bang); // không --ghi-ma: bảng giữ nguyên
     const allBosses = new Map(names.mons.filter((m) => m.boss).map((m) => [m.id, m.name] as const));
     const doc2 = fs.readFileSync(md2, "utf8");
-    expect((doc2.match(/^\| T-\d+ \|/gm) ?? []).length).toBe(6 + themThat.length);
-    expect(trumDocErrors(doc2, DONG_BANG_T, DONG_BANG.t, allBosses)).toEqual([]);
+    expect((doc2.match(/^\| T-\d+ \|/gm) ?? []).length).toBe(cuoi + 2 + themThat.length);
+    expect(trumDocErrors(doc2, bang, DONG_BANG.t, allBosses)).toEqual([]);
   }, 120_000);
 
   it("nhóm 12 (quái thường): chèn quái MỚI lên ĐẦU danh sách và đảo thứ tự quái cũ KHÔNG làm Q-01..12 đổi nghĩa; quái mới ở CUỐI, ghi MỚI; --ghi-ma ghi đúng số đã in (A và B chốt 28/11)", () => {
     const repo = path.join(here, "..", "..", "..");
+    const bang = maTable().q; // mọi mã đã ghi bảng (tờ 23/11 + các mã đã giao sau đó)
+    const cuoi = Math.max(...Object.values(bang)); // số mới nối ngay sau số này
     const tmp = fs.mkdtempSync(path.join(dir, "quai-"));
     const names = JSON.parse(fs.readFileSync(namesFile, "utf8")) as {
       mons: { id: string; name: string; boss: boolean }[];
@@ -936,28 +986,28 @@ describe.skipIf(!can)("dung-bang-duyet.py: dựng thật (nhóm 10-17)", () => {
         mới: / · MỚI \(sau 23\/11\)$/.test(m[2]),
       });
     const byId = new Map(MONSTERS.map((m) => [m.id, m.name] as const));
-    // mười hai quái của tờ 23/11: ĐÚNG số, ĐÚNG tên, không ghi MỚI, dù danh sách đảo và có quái chèn đầu
-    for (const [id, n] of Object.entries(DONG_BANG_Q)) {
+    // mọi mã đã ghi bảng: ĐÚNG số, ĐÚNG tên, dù danh sách đảo và có quái chèn đầu
+    for (const [id, n] of Object.entries(bang)) {
       const row = rows.find((x) => x.n === n);
       expect(row?.shown, `Q-${n} (${id})`).toBe(byId.get(id));
-      expect(row?.mới, `Q-${n} không phải MỚI`).toBe(false);
+      expect(row?.mới, `Q-${n}: nhãn MỚI đúng khi số vượt mốc 23/11`).toBe(n > DONG_BANG.q);
     }
-    // quái mới: số CUỐI (13, 14), theo thứ tự xuất hiện trong danh sách, ghi MỚI
+    // quái mới: số CUỐI (ngay sau bảng), theo thứ tự xuất hiện trong danh sách, ghi MỚI
     const zz = rows.find((x) => x.shown === "Quái Z");
     const aa = rows.find((x) => x.shown === "Quái A");
-    expect([zz?.n, zz?.mới, aa?.n, aa?.mới]).toEqual([13, true, 14, true]);
-    // quái THẬT chưa đóng băng (vd sáu sói Hóa Thần của Lang Hoang) nhận số sau hai quái giả, theo thứ tự xuất hiện trong danh sách (đã đảo): test KHÔNG viết cứng số quái hiện có
-    const themThat = [...oldQuai].reverse().filter((m) => !(m.id in DONG_BANG_Q));
+    expect([zz?.n, zz?.mới, aa?.n, aa?.mới]).toEqual([cuoi + 1, true, cuoi + 2, true]);
+    // quái THẬT chưa ghi bảng (vd sáu sói Hóa Thần của Lang Hoang) nhận số sau hai quái giả, theo thứ tự xuất hiện trong danh sách (đã đảo): test KHÔNG viết cứng số quái hiện có
+    const themThat = [...oldQuai].reverse().filter((m) => !(m.id in bang));
     expect(rows.map((x) => x.n)).toEqual(
-      Array.from({ length: 14 + themThat.length }, (_, i) => i + 1),
+      Array.from({ length: cuoi + 2 + themThat.length }, (_, i) => i + 1),
     ); // tờ: hàng cũ theo số trước, hàng MỚI sau
     // --ghi-ma: số ghi vào bảng == số in trên tờ; phần đóng băng không bị đụng
     const written = (JSON.parse(fs.readFileSync(maFile, "utf8")) as MaTable).q;
     expect(written).toEqual({
-      ...DONG_BANG_Q,
-      zz_quai_a: 13,
-      aa_quai_b: 14,
-      ...Object.fromEntries(themThat.map((m, i) => [m.id, 15 + i])),
+      ...bang,
+      zz_quai_a: cuoi + 1,
+      aa_quai_b: cuoi + 2,
+      ...Object.fromEntries(themThat.map((m, i) => [m.id, cuoi + 3 + i])),
     });
 
     // luồng PR nội dung: dựng lại tờ bằng `--groups 12 --md` KHÔNG `--ghi-ma` => bảng không đổi, tờ có hàng MỚI tạm, và kiểm tài liệu chấp nhận đúng tờ này
@@ -986,15 +1036,17 @@ describe.skipIf(!can)("dung-bang-duyet.py: dựng thật (nhóm 10-17)", () => {
       { encoding: "utf8" },
     );
     expect(r2.status, String(r2.stderr)).toBe(0);
-    expect((JSON.parse(fs.readFileSync(ma2, "utf8")) as MaTable).q).toEqual(DONG_BANG_Q); // không --ghi-ma: bảng giữ nguyên
+    expect((JSON.parse(fs.readFileSync(ma2, "utf8")) as MaTable).q).toEqual(bang); // không --ghi-ma: bảng giữ nguyên
     const allQuai = new Map(names.mons.filter((m) => !m.boss).map((m) => [m.id, m.name] as const));
     const doc2 = fs.readFileSync(md2, "utf8");
-    expect((doc2.match(/^\| Q-\d+ \|/gm) ?? []).length).toBe(14 + themThat.length);
-    expect(trumDocErrors(doc2, DONG_BANG_Q, DONG_BANG.q, allQuai, "Q")).toEqual([]);
+    expect((doc2.match(/^\| Q-\d+ \|/gm) ?? []).length).toBe(cuoi + 2 + themThat.length);
+    expect(trumDocErrors(doc2, bang, DONG_BANG.q, allQuai, "Q")).toEqual([]);
   }, 120_000);
 
   it("nhóm 11 (NPC): chèn NPC MỚI lên ĐẦU danh sách và đảo thứ tự NPC cũ KHÔNG làm NPC-01..15 đổi nghĩa; NPC mới ở CUỐI, ghi MỚI; --ghi-ma ghi đúng số đã in (A đóng băng 28/11)", () => {
     const repo = path.join(here, "..", "..", "..");
+    const bang = maTable().n; // mọi mã đã ghi bảng (tờ 23/11 + các mã đã giao sau đó)
+    const cuoi = Math.max(...Object.values(bang)); // số mới nối ngay sau số này
     const tmp = fs.mkdtempSync(path.join(dir, "npc-"));
     const names = JSON.parse(fs.readFileSync(namesFile, "utf8")) as {
       npcs: { id: string; name: string; title: string }[];
@@ -1042,28 +1094,28 @@ describe.skipIf(!can)("dung-bang-duyet.py: dựng thật (nhóm 10-17)", () => {
         mới: / · MỚI \(sau 23\/11\)$/.test(m[2]),
       });
     const byId = new Map(NPCS.map((n) => [n.id, `${n.name} — ${n.title}`] as const));
-    // mười lăm NPC của tờ 23/11: ĐÚNG số, ĐÚNG tên, không ghi MỚI, dù danh sách đảo và có NPC chèn đầu
-    for (const [id, n] of Object.entries(DONG_BANG_N)) {
+    // mọi mã đã ghi bảng: ĐÚNG số, ĐÚNG tên, dù danh sách đảo và có NPC chèn đầu
+    for (const [id, n] of Object.entries(bang)) {
       const row = rows.find((x) => x.n === n);
       expect(row?.shown, `NPC-${n} (${id})`).toBe(byId.get(id));
-      expect(row?.mới, `NPC-${n} không phải MỚI`).toBe(false);
+      expect(row?.mới, `NPC-${n}: nhãn MỚI đúng khi số vượt mốc 23/11`).toBe(n > DONG_BANG.n);
     }
-    // NPC mới: số CUỐI (16, 17), theo thứ tự xuất hiện trong danh sách, ghi MỚI
+    // NPC mới: số CUỐI (ngay sau bảng), theo thứ tự xuất hiện trong danh sách, ghi MỚI
     const zz = rows.find((x) => x.shown === "Người Z — Khách Z");
     const aa = rows.find((x) => x.shown === "Người A — Khách A");
-    expect([zz?.n, zz?.mới, aa?.n, aa?.mới]).toEqual([16, true, 17, true]);
-    // NPC THẬT chưa đóng băng (vd ba NPC Tuyết Đao Quan) nhận số sau hai NPC giả, theo thứ tự xuất hiện trong danh sách (đã đảo): test KHÔNG viết cứng số NPC hiện có
-    const themThat = [...oldNpcs].reverse().filter((n) => !(n.id in DONG_BANG_N));
+    expect([zz?.n, zz?.mới, aa?.n, aa?.mới]).toEqual([cuoi + 1, true, cuoi + 2, true]);
+    // NPC THẬT chưa ghi bảng (vd ba NPC Tuyết Đao Quan) nhận số sau hai NPC giả, theo thứ tự xuất hiện trong danh sách (đã đảo): test KHÔNG viết cứng số NPC hiện có
+    const themThat = [...oldNpcs].reverse().filter((n) => !(n.id in bang));
     expect(rows.map((x) => x.n)).toEqual(
-      Array.from({ length: 17 + themThat.length }, (_, i) => i + 1),
+      Array.from({ length: cuoi + 2 + themThat.length }, (_, i) => i + 1),
     ); // tờ: hàng cũ theo số trước, hàng MỚI sau
     // --ghi-ma: số ghi vào bảng == số in trên tờ; phần đóng băng không bị đụng
     const written = (JSON.parse(fs.readFileSync(maFile, "utf8")) as MaTable).n;
     expect(written).toEqual({
-      ...DONG_BANG_N,
-      zz_npc_a: 16,
-      aa_npc_b: 17,
-      ...Object.fromEntries(themThat.map((n, i) => [n.id, 18 + i])),
+      ...bang,
+      zz_npc_a: cuoi + 1,
+      aa_npc_b: cuoi + 2,
+      ...Object.fromEntries(themThat.map((n, i) => [n.id, cuoi + 3 + i])),
     });
 
     // luồng PR nội dung: dựng lại tờ bằng `--groups 11 --md` KHÔNG `--ghi-ma` => bảng không đổi, tờ có hàng MỚI tạm, và kiểm tài liệu chấp nhận đúng tờ này
@@ -1092,11 +1144,11 @@ describe.skipIf(!can)("dung-bang-duyet.py: dựng thật (nhóm 10-17)", () => {
       { encoding: "utf8" },
     );
     expect(r2.status, String(r2.stderr)).toBe(0);
-    expect((JSON.parse(fs.readFileSync(ma2, "utf8")) as MaTable).n).toEqual(DONG_BANG_N); // không --ghi-ma: bảng giữ nguyên
+    expect((JSON.parse(fs.readFileSync(ma2, "utf8")) as MaTable).n).toEqual(bang); // không --ghi-ma: bảng giữ nguyên
     const allNpcs = new Map(names.npcs.map((n) => [n.id, `${n.name} — ${n.title}`] as const));
     const doc2 = fs.readFileSync(md2, "utf8");
-    expect((doc2.match(/^\| NPC-\d+ \|/gm) ?? []).length).toBe(17 + themThat.length);
-    expect(trumDocErrors(doc2, DONG_BANG_N, DONG_BANG.n, allNpcs, "NPC")).toEqual([]);
+    expect((doc2.match(/^\| NPC-\d+ \|/gm) ?? []).length).toBe(cuoi + 2 + themThat.length);
+    expect(trumDocErrors(doc2, bang, DONG_BANG.n, allNpcs, "NPC")).toEqual([]);
   }, 120_000);
 
   it("dựng đủ 4 nhóm: mỗi nhóm một tờ công khai + một tờ đầy đủ, đúng số mã", () => {

@@ -177,7 +177,16 @@ import {
   type SocialTabId,
 } from "./social-tabs";
 import { primaryKeyLabel } from "./keybinds";
-import { createPanelRunner, loadUiPanels, peekUiPanels, uiPanelsLoader } from "./panels-loader";
+import {
+  createPanelRunner,
+  loadSectPanel,
+  loadUiPanels,
+  peekSectPanel,
+  peekUiPanels,
+  prefetchSectPanelWhenIdle,
+  sectPanelLoader,
+  uiPanelsLoader,
+} from "./panels-loader";
 import {
   INITIAL_FINAL_CHOICE_FLOW,
   parseFinalChoiceState,
@@ -553,7 +562,7 @@ function askSectConfirm(kind: SectConfirmKind, name: string, onOk: () => void) {
   const { text, ok } = sectConfirmText(
     kind,
     name,
-    kind === "leave" ? (peekUiPanels()?.sectTabs.leaveWarning() ?? "") : "",
+    kind === "leave" ? (peekSectPanel()?.sectTabs.leaveWarning() ?? "") : "",
   );
   sectConfirmAction = onOk;
   $("sect-action-confirm-text").textContent = text;
@@ -1372,9 +1381,11 @@ const sectTabsDeps: SectTabsDeps = {
   applyItemVisual,
 };
 
-type SectTabsApi = Awaited<ReturnType<typeof loadUiPanels>>["sectTabs"];
+/** Đã hẹn tải sẵn chunk Tông môn lúc rảnh trong phiên này (chỉ hẹn một lần khi người chơi có tông môn). */
+let sectPanelPrefetchScheduled = false;
+type SectTabsApi = Awaited<ReturnType<typeof loadSectPanel>>["sectTabs"];
 /** Hàng đợi lời gọi vào module hai tab (giữ thứ tự gọi khi chunk chưa về; xem `createPanelRunner`). `init` chạy trước mỗi lời gọi nhưng chỉ gắn MỘT lần. */
-const sectTabsRunner = createPanelRunner(uiPanelsLoader, (m) => m.sectTabs.init(sectTabsDeps));
+const sectTabsRunner = createPanelRunner(sectPanelLoader, (m) => m.sectTabs.init(sectTabsDeps));
 
 /**
  * Chạy `fn` với module hai tab Tông môn. Chunk đã nạp thì chạy ĐỒNG BỘ (như khi còn ở `ui.ts`); chưa thì chờ chunk rồi chạy, theo đúng thứ tự gọi.
@@ -1486,7 +1497,7 @@ function renderShopModal() {
 }
 
 /** Giới hạn thành viên theo cấp tông, lấy từ ảnh chụp Nội vụ (chunk tab chưa nạp / chưa có ảnh chụp thì mức cấp 1). */
-const hallMembersCap = () => sectMembersCap(peekUiPanels()?.sectTabs.hallView()?.caps.members);
+const hallMembersCap = () => sectMembersCap(peekSectPanel()?.sectTabs.hallView()?.caps.members);
 
 /**
  * Điền dòng "Thưởng: ..." vào `el`. Mỗi món thưởng là một <span> tô màu + dấu theo độ hiếm (như túi / cửa hàng); tu vi và dấu phẩy giữ màu vàng của dòng.
@@ -2542,7 +2553,7 @@ function renderSectMembersTab() {
         btnPromote.className = "sect-action-btn";
         btnPromote.textContent = "Thăng TL";
         // Giới hạn Trưởng lão theo CẤP TÔNG (3 ở cấp 1, tới 7 ở cấp 5): lấy từ ảnh chụp Nội vụ, không cứng 3 (máy chủ cho thăng tới mức này)
-        const eldersCap = sectEldersCap(peekUiPanels()?.sectTabs.hallView()?.caps.elders);
+        const eldersCap = sectEldersCap(peekSectPanel()?.sectTabs.hallView()?.caps.elders);
         btnPromote.disabled = elderCount >= eldersCap;
         btnPromote.title =
           elderCount >= eldersCap ? `Đã tối đa ${eldersCap} Trưởng lão` : "Thăng làm Trưởng lão";
@@ -2670,7 +2681,7 @@ function renderSectModalImpl() {
   $("sect-tab-treasury").hidden = sectTab !== "treasury";
   $("sect-tab-vault").hidden = sectTab !== "vault";
   $("sect-tab-hall").hidden = sectTab !== "hall";
-  peekUiPanels()?.sectTabs.syncHallClock(); // rời tab Nội vụ thì dừng đồng hồ (chunk chưa nạp thì chưa có đồng hồ nào)
+  peekSectPanel()?.sectTabs.syncHallClock(); // rời tab Nội vụ thì dừng đồng hồ (chunk chưa nạp thì chưa có đồng hồ nào)
 
   if (sectTab === "overview") {
     $("sect-meta-tag").textContent = `[${currentSect.tag}]`;
@@ -3023,7 +3034,7 @@ export const ui = {
       max: currentCoin,
       initial: 1,
       ids: { input: "sect-input-deposit" },
-      preview: (q) => peekUiPanels()?.sectTabs.depositPreview(q, currentCoin) ?? "",
+      preview: (q) => peekSectPanel()?.sectTabs.depositPreview(q, currentCoin) ?? "",
       onConfirm: () => ($("sect-form-deposit") as HTMLFormElement).requestSubmit(),
     });
     $("sect-deposit-qty").append(depositStepper.el);
@@ -5154,7 +5165,7 @@ export const ui = {
 
   toast(m: ToastMsg) {
     // đang chờ máy chủ trả lời thao tác kho đồ mà có toast tới: coi là lời từ chối / báo (`sectFailMessage`), mở khoá nút (ảnh chụp kho mới tới riêng)
-    peekUiPanels()?.sectTabs.endBusy(); // thao tác Kho đồ / Nội vụ có toast trả lời (kết quả / từ chối): mở khoá nút
+    peekSectPanel()?.sectTabs.endBusy(); // thao tác Kho đồ / Nội vụ có toast trả lời (kết quả / từ chối): mở khoá nút
     // đang chờ máy chủ trả lời "đầu thai" mà có toast TỪ CHỐI tới (`isRebirthRefusal`): là lời từ chối (lựa chọn không hợp lệ, chưa ghi sổ...): giữ lý do trên màn Hoàng Tuyền
     peekUiPanels()?.limbo.onToast(m); // đang chờ "đầu thai" mà có toast TỪ CHỐI tới: mở khoá nút, giữ lý do trên màn (chunk chưa nạp thì chưa thể đang chờ)
     showToastLine(m, 3000);
@@ -5874,7 +5885,7 @@ export const ui = {
       $("btn-sect")?.setAttribute("aria-expanded", "false");
       modalStack.remove("sect-modal");
       returnFocus($("btn-sect"));
-      peekUiPanels()?.sectTabs.syncHallClock(); // đóng bảng thì dừng đồng hồ tab Nội vụ (trước đây chạy tiếp mỗi giây trên tab ẩn); qua mốc đặt lại đã có hẹn giờ nền (`scheduleHallRefresh`)
+      peekSectPanel()?.sectTabs.syncHallClock(); // đóng bảng thì dừng đồng hồ tab Nội vụ (trước đây chạy tiếp mỗi giây trên tab ẩn); qua mốc đặt lại đã có hẹn giờ nền (`scheduleHallRefresh`)
     }
   },
 
@@ -5996,17 +6007,22 @@ export const ui = {
       },
       { load: raw != null },
     );
-    if (raw == null && !peekUiPanels() && sectModalOpen && sectTab === "overview")
+    if (raw == null && !peekSectPanel() && sectModalOpen && sectTab === "overview")
       renderSectModal();
   },
 
   /** Bản sao ảnh chụp "Nội vụ" hiện tại (cho script kiểm / gỡ lỗi); `null` khi chưa có hoặc chunk tab chưa nạp. */
   getSectHall() {
-    return peekUiPanels()?.sectTabs.hallView() ?? null;
+    return peekSectPanel()?.sectTabs.hallView() ?? null;
   },
 
   onSect(m: SectMsg) {
     currentSect = m.sect;
+    // Người chơi CÓ tông môn: hẹn tải sẵn chunk hai tab Kho đồ / Nội vụ lúc rảnh (#2576; người chưa vào tông môn không tải nó). Hẹn MỘT lần: tin `sect` đến nhiều lần mỗi phiên.
+    if (m.sect && !sectPanelPrefetchScheduled) {
+      sectPanelPrefetchScheduled = true;
+      prefetchSectPanelWhenIdle();
+    }
     if (socialModalOpen && socialTab === "rank")
       withSocial((s) => s.rerenderRank(), { load: false }); // câu "Hạng của bạn" của bảng Tông môn phụ thuộc có tông môn hay không
     // Không còn tông môn (bị trục xuất / giải tán): hộp xác nhận cũ không còn ý nghĩa, kho đồ cũng không còn
@@ -6027,7 +6043,7 @@ export const ui = {
 
   /** Bản sao ảnh chụp kho đồ hiện tại (cho script kiểm / gỡ lỗi); `null` khi chưa có hoặc chunk tab chưa nạp. */
   getSectVault(): SectVaultView | null {
-    return peekUiPanels()?.sectTabs.vaultView() ?? null;
+    return peekSectPanel()?.sectTabs.vaultView() ?? null;
   },
 
   onSectPresence(m: SectPresenceMsg) {
