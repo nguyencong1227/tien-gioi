@@ -329,7 +329,7 @@ export const TRANG_THAI = [
   {
     id: "windup",
     hai: false,
-    m: [0x4a5ab0, 0x7890e8, 0xb8c8ff, 0xffffff],
+    m: [0x7a6a48, 0xc8b484, 0xf4e6c0, 0xffffff], // trắng ngà: tách khỏi khiên xanh lam ở cỡ 20 px (góp ý B ở #2498)
     v: [
       "....2222....",
       "..22....33..",
