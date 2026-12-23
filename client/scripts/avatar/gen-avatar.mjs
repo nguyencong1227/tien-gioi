@@ -14,16 +14,10 @@ import { writeFx, writeFxShots, writeFxTuLam } from "./fx-slash.mjs";
 import { writeSlam, writeSlamShots, writeSlamTuLam } from "./fx-slam.mjs";
 import { writeSweep, writeSweepShots, writeSweepTuLam } from "./fx-sweep.mjs";
 import { writeThrust, writeThrustShots, writeThrustTuLam } from "./fx-thrust.mjs";
-import {
-  headTileSize,
-  hairBackTile,
-  hairFrontTile,
-  faceTile,
-  weaponTile,
-  Z_ORDER,
-} from "./layers.mjs";
+import { headTileSize, faceTile, weaponTile, Z_ORDER } from "./layers.mjs";
 import { ANIMS, BODY_ANIMS, FX_ANIMS, SIZES, skeleton } from "./rig.mjs";
 import { decodePNG, Surface } from "./surface.mjs";
+import { MA_TOC, tocSau, tocTruoc } from "./toc.mjs";
 
 /** Mã ở trang duyệt + ngày vẽ. */
 export const MA = "NV-05";
@@ -129,11 +123,16 @@ export function writeLayers(dir) {
       for (const id of Object.keys(OUTFITS))
         write(path.join(d, `outfit-${id}-${g}.png`), bodySheet(S, g, "outfit").toPNG());
     }
-    write(
-      path.join(d, "hair-1-back.png"),
-      tileSheet(S, 2, (dr, c) => hairBackTile(S, dr, c)).toPNG(),
-    );
-    write(path.join(d, "hair-1-front.png"), tileSheet(S, 1, (dr) => hairFrontTile(S, dr)).toPNG());
+    for (const m of MA_TOC) {
+      write(
+        path.join(d, `hair-${m}-back.png`),
+        tileSheet(S, 2, (dr, c) => tocSau(S, dr, c, m)).toPNG(),
+      );
+      write(
+        path.join(d, `hair-${m}-front.png`),
+        tileSheet(S, 1, (dr) => tocTruoc(S, dr, m)).toPNG(),
+      );
+    }
     write(path.join(d, "face-1.png"), tileSheet(S, 1, (dr) => faceTile(S, dr)).toPNG());
     const w0 = weaponTile(S, 0);
     const ws = new Surface(8 * w0.w, w0.h);

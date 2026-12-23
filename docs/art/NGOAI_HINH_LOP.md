@@ -13,8 +13,8 @@
 | `body-<nam\|nu>.png` | 15 cột x 3 hàng khung | thân trần theo dải DA + đồ lót trắng cố định |
 | `boots-1-<giới>.png` | như trên | hài |
 | `outfit-dao_bao-<giới>.png` | như trên | y phục (đạo bào cổ chéo) |
-| `hair-1-back.png` | 2 cột (tư thế lay 0 / 1) x 3 hàng Ô ĐẦU | phần tóc sau |
-| `hair-1-front.png`, `face-1.png` | 1 cột x 3 hàng ô đầu | mái + búi + trâm; mắt, mày, miệng |
+| `hair-<mã>-back.png` | 2 cột (tư thế lay 0 / 1) x 3 hàng Ô ĐẦU | phần tóc sau |
+| `hair-<mã>-front.png`, `face-1.png` | 1 cột x 3 hàng ô đầu | mái + búi + trâm; mắt, mày, miệng |
 | `weapon-1.png` | 8 ô vuông | kiếm ở 8 góc (0 = chỉ sang phải, mỗi bước 45 độ theo chiều kim đồng hồ), chuôi ở tâm ô |
 | `anchors.json` | | bảng neo (mục 3) |
 
@@ -54,7 +54,7 @@ Dùng CHUNG cho hai giới (khớp vai `shJX` trùng nhau; chỉ bề rộng th�
 - `o_dau` `{rong, cao, tam}`: cỡ ô đầu và vị trí TÂM ĐẦU trong ô. Đặt ô đầu sao cho `tam` trùng `head` của khung.
 - `o_vu_khi` `{canh, tam, so_goc}`: ô kiếm vuông, chuôi ở `tam`. Đặt sao cho `tam` trùng `weapon.x, weapon.y`.
 - `thu_tu_lop`: thứ tự vẽ dưới -> trên THEO HƯỚNG. **Hướng `up`: `hairBack` vẽ TRÊN y phục** (tóc phủ lưng); hai hướng kia `hairBack` ở dưới thân.
-- `khung_hinh[hướng][hoạt ảnh][i]`: `head`, `hairPose` (cột của `hair-1-back.png`), `handR`, `handL`, `footR`, `footL`, `weapon {x, y, ang, z}`; `weapon.z = "front"` thì kiếm vẽ TRÊN mọi lớp, `"back"` thì DƯỚI mọi lớp.
+- `khung_hinh[hướng][hoạt ảnh][i]`: `head`, `hairPose` (cột của `hair-<mã>-back.png`), `handR`, `handL`, `footR`, `footL`, `weapon {x, y, ang, z}`; `weapon.z = "front"` thì kiếm vẽ TRÊN mọi lớp, `"back"` thì DƯỚI mọi lớp.
 
 ## 4. Hai điều bộ ghép cần biết
 
@@ -75,8 +75,12 @@ dao_bao: {
 
 `sleeve.len` 0..1 = phần cẳng tay được che, `flare` = độ loe cổ tay (px ở khung 48); `skirt.len` 0..2 = vạt dài tới đâu (1 = gối, 2 = cổ chân), `flare` = độ xoè. Hoạ tiết theo tên áo (`ROBE_PATTERN`, thiết kế mục 4.3) là việc của L3.
 
-## 6. Giới hạn của mẫu L0
+## 6. Kiểu tóc
 
-- Một kiểu tóc dùng cho cả hai giới nên hai mẫu chỉ khác thân, áo và màu; mặt nhìn ngang còn đơn giản.
+Mã 1-8 = ô `hair` của `shared/src/cosmetics.ts`. Kiểu 1 là mẫu L0 (`layers.mjs`); kiểu 2-8 là các dòng của bảng `TOC` (`client/scripts/avatar/toc.mjs`): độ dài, độ rộng đuôi, kiểu mái (`ngoi` / `thua` / `lech` / `vuot`), tóc mai, kiểu búi (`cao` / `thap` / `quan` / `tram` / `duoi`), dải lụa, sợi bạc, tết. Thêm kiểu = thêm một dòng; test đòi đủ mọi mã của `shared/`, không che mắt, không chạm mép ô. Sợi bạc dùng dải TRẮNG cố định (không theo màu tóc), dải lụa và dây buộc dùng dải PHỤ (theo `dyeB`).
+
+## 7. Giới hạn của mẫu L0
+
+- Kiểu tóc dùng chung hai giới; mặt nhìn ngang còn đơn giản.
 - Kiếm ngắn (13 / 10,5 px) và đòn chém lùi người để mọi khung nằm trong khung hình; muốn kiếm dài hơn thì bộ ghép phải cho lớp vũ khí tràn khung.
-- Chưa có: chạy, niệm chiêu, bị đánh, ngã, đả toạ (L4); da / tóc / mắt nhiều màu, mũ, áo choàng, phụ kiện (L3).
+- Chưa có: mặt 2-6, mũ, áo choàng, phụ kiện, y phục theo bậc (L3).
