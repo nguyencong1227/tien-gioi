@@ -1793,6 +1793,32 @@
         }
       ]
     },
+    "UI-05": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "UI-05/T.png",
+          "chu_thich": "con trỏ kiếm ngọc 32x32 (chỉ máy tính có chuột), điểm bấm ở mũi kiếm: thường (thép lam) / bấm được (rực vàng) / không được (xỉn + vòng cấm đỏ)",
+          "co_goc": [32, 32],
+          "so_khung": 3,
+          "ngay": "2026-12-23"
+        }
+      ]
+    },
+    "UI-09": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "UI-09/T.png",
+          "chu_thich": "huy hiệu 20x20 đứng cạnh tên + số giây: đế vát son = có hại, đế tròn ngọc = có lợi; 14 trạng thái + mẫu phù hệ và dấu hệ (Hỏa)",
+          "co_goc": [20, 20],
+          "so_khung": 16,
+          "ngay": "2026-12-23"
+        }
+      ]
+    },
     "VP-001": {
       "phuong_an": [
         {
