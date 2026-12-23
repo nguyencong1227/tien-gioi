@@ -155,6 +155,7 @@ try {
         applyText: apply.textContent, applyDisabled: apply.disabled,
         minBtn: Math.min(...q('#salon-modal button').filter((b) => b.getBoundingClientRect().width > 0).map((b) => { const x = b.getBoundingClientRect(); return Math.min(x.width, x.height); })),
         inside: m.contains(act),
+        onCanvas: !!act && act.tagName === 'CANVAS' && !!act.closest('#game'), activeTag: act ? act.tagName : null,
         status: document.getElementById('sl-status').textContent,
         sent: window.__sent.filter((s) => s[0] === 'lookSalon').map((s) => s[1]),
         sentOther: window.__sent.filter((s) => s[0] !== 'lookSalon').length,
@@ -362,6 +363,7 @@ try {
   await key("Escape");
   p = await probe();
   check(!p.open && !p.uiOpen && p.sent.length === 0, "Esc: đóng hộp, KHÔNG gửi gì dù đã chọn dở");
+  check(p.onCanvas, `Esc: focus trả về canvas game, không rơi về BODY (${p.activeTag})`);
   await openSalon({ free: true, fee: 200, coin: 0 });
   p = await probe();
   check(
@@ -371,6 +373,13 @@ try {
   await click("#sl-close");
   p = await probe();
   check(!p.open && !p.uiOpen && p.sent.length === 0, "bấm ✕: đóng hộp, không gửi gì");
+  check(p.onCanvas, `bấm ✕: focus trả về canvas game (${p.activeTag})`);
+  check(
+    (await evalJs(
+      "(() => { const c = document.querySelector('#game canvas'); return c.getAttribute('tabindex') === '-1' && getComputedStyle(c).outlineStyle === 'none'; })()",
+    )) === true,
+    "canvas game: tabindex=-1 (không vào vòng Tab) và không vẽ vòng focus",
+  );
   check(pageErrors === 0, `0 lỗi trang (${pageErrors})`);
 
   // ---------------- Điện thoại ----------------

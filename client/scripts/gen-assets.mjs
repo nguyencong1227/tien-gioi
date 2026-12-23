@@ -10458,6 +10458,39 @@ function drawItemIcon(id) {
     s.line(8.4, 14.2, 14.6, 8, 0xf6f0d8, 1.1); // ánh sáng
     s.set(12.8, 12.4, 0xc89830, 230); // vân ngân vàng
     s.set(11.4, 13.8, 0xc89830, 200);
+  } else if (id === "vien_mao") {
+    // Viên Mao (#2472 lát Viên-A3, ẢNH TẠM): một lọn lông xám dài buộc dây nâu ở gốc
+    for (const [x, c] of [
+      [5, 0x55524c],
+      [8.5, 0xa8a49c],
+      [12, 0x8a867e],
+      [15.5, 0xc4c0b8],
+      [19, 0x55524c],
+    ]) {
+      s.line(12, 7, x, 20.5, c, 2.4); // sợi toả xuống
+      s.line(12, 7, 12 + (x - 12) * 0.45, 2.8, c, 1.8); // gốc lọn
+    }
+    s.line(9.2, 7.4, 14.8, 7.4, 0x8a4a20, 2.6); // dây buộc
+  } else if (id === "vien_tam_huyet") {
+    // Viên Tâm Huyết (#2472 lát Viên-A3, ẢNH TẠM): giọt huyết đỏ trong, viền sẫm, đốm sáng
+    s.tri(12, 2, 5.6, 13.4, 18.4, 13.4, 0x4a0c14); // viền chóp
+    s.circle(12, 15, 6.8, 0x4a0c14);
+    s.tri(12, 4, 7, 13.6, 17, 13.6, 0xc0303c); // thân giọt
+    s.circle(12, 15, 5.7, 0xc0303c);
+    s.ellipse(10, 14, 1.4, 2.6, 0xf49098); // ánh sáng
+    s.set(14.6, 17.6, 0xffd070, 230); // ấm
+  } else if (id === "xuyen_bich_giac") {
+    // Xuyên Bích Giác (#2472 lát Viên-A3, ẢNH TẠM): sừng xoắn xanh xám, đầu mòn tù
+    s.tri(3.5, 18, 10, 22, 20.5, 3.5, 0x243a38); // viền
+    s.tri(5.4, 18, 10, 20.4, 18.8, 5.6, 0x7aa8a0); // thân sừng
+    for (const [x, y, w] of [
+      [8, 16.4, 3.6],
+      [11, 12.8, 2.8],
+      [14, 9.4, 2],
+    ])
+      s.line(x - w / 2, y - 0.8, x + w / 2, y + 1.6, 0x243a38, 1.1); // vòng xoắn
+    s.line(8, 18, 16.6, 8, 0xd4ece6, 0.9); // ánh sáng
+    s.circle(19, 5, 1.6, 0xd8ceaa); // đầu mòn
   } else if (id === "xa_thue") {
     // Xà Thuế (#2104 lát Xà-A3, ẢNH TẠM): xác rắn lột mỏng như giấy dầu, một dải da uốn lượn màu ngà xám có viền sẫm, vân vảy chấm dọc lưng, đầu lột có lỗ mắt rỗng
     const pts = [
@@ -13555,6 +13588,10 @@ function buildAtlas() {
     "ho_bi",
     "ho_nha",
     "ho_cot",
+    // Nguyên liệu Viên tộc (#2472 lát Viên-A3): icon tạm bằng mã
+    "vien_mao",
+    "vien_tam_huyet",
+    "xuyen_bich_giac",
     // Đại Thừa của Kiếm Trạch (#1703 lát 9-B1): 5 nguyên liệu + kiếm / bào / phù bộ VIII (hài và ngọc bội vẽ theo bảng BOOTS / JADES)
     "tan_kiem_y",
     "co_khoi_tan_giap",
