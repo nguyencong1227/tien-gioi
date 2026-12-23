@@ -1770,6 +1770,126 @@
         }
       ]
     },
+    "Q-55": {
+      "doi_tuong": "Thanh Lân Mãng",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-55/hien-tai.png",
+        "chu_thich": "đang mượn hình Thanh Xà đổi màu",
+        "co_goc": [64, 64]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-55/T.png",
+          "chu_thich": "Thanh Lân Mãng 64x64 x2 nhịp: mãng xanh dài uốn khúc, gai lưng và vảy cứng ánh ngọc, nhịp 2 rướn tới há miệng",
+          "co_goc": [64, 64],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-56": {
+      "doi_tuong": "Miếu Xà",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-56/hien-tai.png",
+        "chu_thich": "đang mượn hình Thanh Xà đổi màu",
+        "co_goc": [64, 64]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-56/T.png",
+          "chu_thich": "Miếu Xà 64x64 x2 nhịp: rắn thần làng thân to như cột đình dựng thẳng trên khúc cuộn, cổ buộc lụa đỏ, khói hương quấn quanh",
+          "co_goc": [64, 64],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-57": {
+      "doi_tuong": "Thanh Lân Xà",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-57/hien-tai.png",
+        "chu_thich": "đang mượn hình Thanh Xà đổi màu",
+        "co_goc": [64, 64]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-57/T.png",
+          "chu_thich": "Thanh Lân Xà 64x64 x2 nhịp: rắn lam nhạt hai sừng nhú, ngoi lên từ mặt đầm lạnh, nhịp 2 phun sương giá",
+          "co_goc": [64, 64],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-58": {
+      "doi_tuong": "Bích Lân Xà",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-58/hien-tai.png",
+        "chu_thich": "đang mượn hình Thanh Xà đổi màu",
+        "co_goc": [64, 64]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-58/T.png",
+          "chu_thich": "Bích Lân Xà 64x64 x2 nhịp: rắn xanh biếc vắt mình trên thanh xà miếu gãy, chóp đuôi quấn nén hương tàn, nanh nhỏ độc",
+          "co_goc": [64, 64],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-59": {
+      "doi_tuong": "Ma Xà Thủ",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-59/hien-tai.png",
+        "chu_thich": "đang mượn hình Thanh Xà đổi màu",
+        "co_goc": [64, 64]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-59/T.png",
+          "chu_thich": "Ma Xà Thủ 64x64 x2 nhịp: rắn đen bóng như sơn bạnh mang canh bãi, ba đốm lửa của ba ngôi miếu cháy lơ lửng quanh mình",
+          "co_goc": [64, 64],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-60": {
+      "doi_tuong": "Kim Lân Mãng",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-60/hien-tai.png",
+        "chu_thich": "đang mượn hình Thanh Xà đổi màu",
+        "co_goc": [64, 64]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-60/T.png",
+          "chu_thich": "Kim Lân Mãng 64x64 x2 nhịp: thần sông vảy vàng, mào đỏ và râu dài, cuộn trên sóng nước cạnh sọ trâu cúng",
+          "co_goc": [64, 64],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
     "Q-61": {
       "doi_tuong": "Hùng Ấu",
       "nhom": "Q",
