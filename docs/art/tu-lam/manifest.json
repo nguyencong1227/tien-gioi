@@ -1650,6 +1650,146 @@
         }
       ]
     },
+    "Q-61": {
+      "doi_tuong": "Hùng Ấu",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-61/hien-tai.png",
+        "chu_thich": "đang mượn hình Hắc Hổ đổi màu",
+        "co_goc": [48, 48]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-61/T.png",
+          "chu_thich": "Hùng Ấu 48x48 x2 nhịp: gấu non lông đen xù ngồi bệt, chỏm tuyết trên đầu, nhịp 2 há miệng gầm và vung chân trước cào",
+          "co_goc": [48, 48],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-62": {
+      "doi_tuong": "Hắc Hùng",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-62/hien-tai.png",
+        "chu_thich": "đang mượn hình Hắc Hổ đổi màu",
+        "co_goc": [48, 48]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-62/T.png",
+          "chu_thich": "Hắc Hùng 48x48 x2 nhịp: gấu đen đứng thẳng hai chân, khoang lông trắng trước ngực, thở ra luồng khói lớn dần ở nhịp 2",
+          "co_goc": [48, 48],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-63": {
+      "doi_tuong": "Thiết Bì Hùng",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-63/hien-tai.png",
+        "chu_thich": "đang mượn hình Hắc Hổ đổi màu",
+        "co_goc": [48, 48]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-63/T.png",
+          "chu_thich": "Thiết Bì Hùng 48x48 x2 nhịp: gấu xám bốn chân, lưng da sắt xếp lớp có đinh tán, tia lửa toé trên lưng ở nhịp 2",
+          "co_goc": [48, 48],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-64": {
+      "doi_tuong": "Bàn Sơn Hùng",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-64/hien-tai.png",
+        "chu_thich": "đang mượn hình Hắc Hổ đổi màu",
+        "co_goc": [48, 48]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-64/T.png",
+          "chu_thich": "Bàn Sơn Hùng 48x48 x2 nhịp: gấu nâu to nhấc tảng đá phủ rêu qua đầu, nhịp 2 hạ gối lấy đà, vụn đá rơi",
+          "co_goc": [48, 48],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-65": {
+      "doi_tuong": "Kim Bối Hùng",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-65/hien-tai.png",
+        "chu_thich": "đang mượn hình Hắc Hổ đổi màu",
+        "co_goc": [48, 48]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-65/T.png",
+          "chu_thich": "Kim Bối Hùng 48x48 x2 nhịp: gấu nâu sẫm, lưng dựng lông cứng ánh vàng, một thanh phi kiếm gãy còn cắm, ánh kim chạy dọc lưng",
+          "co_goc": [48, 48],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-66": {
+      "doi_tuong": "Thái Nhạc Hùng",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-66/hien-tai.png",
+        "chu_thich": "đang mượn hình Hắc Hổ đổi màu",
+        "co_goc": [48, 48]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-66/T.png",
+          "chu_thich": "Thái Nhạc Hùng 48x48 x2 nhịp: gấu nằm phục như ngọn núi, rêu và ba cây thông mọc trên lưng, nhịp 1 ngủ, nhịp 2 mở mắt, đá lăn",
+          "co_goc": [48, 48],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-67": {
+      "doi_tuong": "U Lĩnh Hùng",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-67/hien-tai.png",
+        "chu_thich": "đang mượn hình Hắc Hổ đổi màu",
+        "co_goc": [48, 48]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-67/T.png",
+          "chu_thich": "U Lĩnh Hùng 48x48 x2 nhịp: gấu xanh xám chồm trên gờ đá, vuốt băng ghim vào đá nứt, dây thề đỏ quấn cổ bay theo nhịp",
+          "co_goc": [48, 48],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
     "Q-68": {
       "doi_tuong": "Hổ Ấu",
       "nhom": "Q",
