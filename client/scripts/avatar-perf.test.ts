@@ -7,6 +7,7 @@ import {
   AVATAR_BUDGET,
   AVATAR_PACK_URL,
   AVATAR_STAT_KEYS,
+  STORE_STAT_KEYS,
   avatarPackFile,
   avatarBudgetLines,
   avatarTableMd,
@@ -14,7 +15,9 @@ import {
   RENDERER_JS,
   avatarVerdict,
   parseAvatarStats,
+  parseLayerStoreStats,
   summarizeAvatarWindow,
+  summarizeLayerStoreWindow,
 } from "./avatar-perf.mjs";
 
 const stats = (o: Record<string, number> = {}) => ({
@@ -433,5 +436,88 @@ describe("avatarPackFile (máy chủ tạm phục vụ gói thật ở client/di
         'path.join(DIST, "assets/avatar")',
       );
     }
+  });
+});
+
+describe("parseLayerStoreStats & summarizeLayerStoreWindow (RAM kho tờ lớp, #2004 / #2564)", () => {
+  const MB = 1024 * 1024;
+  const st = (o: Record<string, number> = {}) => ({
+    sheets: 41,
+    bytes: Math.round(21.5 * MB),
+    capBytes: 24 * MB,
+    evicted: 2,
+    ...o,
+  });
+
+  it("đủ 4 trường số hữu hạn thì trả đúng; thiếu trường / rác / null thì null", () => {
+    expect(STORE_STAT_KEYS).toEqual(["sheets", "bytes", "capBytes", "evicted"]);
+    expect(parseLayerStoreStats(JSON.stringify(st()))).toEqual(st());
+    for (const k of STORE_STAT_KEYS) {
+      const o: Record<string, unknown> = st();
+      delete o[k];
+      expect(parseLayerStoreStats(JSON.stringify(o)), `thiếu ${k}`).toBeNull();
+      expect(parseLayerStoreStats(JSON.stringify({ ...o, [k]: "1" })), `${k} chuỗi`).toBeNull();
+    }
+    for (const bad of ["null", "", "rác", "[]", undefined, null])
+      expect(parseLayerStoreStats(bad as never), String(bad)).toBeNull();
+  });
+
+  it("summarizeLayerStoreWindow tính MB, trần kho, hiệu evicted và tổng evicted; đối chiếu ngân sách 32 MB + trần kho", () => {
+    const start = st({ evicted: 1 });
+    const end = st({ sheets: 39, bytes: Math.round(23.1 * MB), capBytes: 24 * MB, evicted: 4 });
+    const sum = summarizeLayerStoreWindow(start, end);
+    expect(sum).toEqual({
+      sheets: 39,
+      ramMb: 23.1,
+      capMb: 24,
+      evicted: 3,
+      totalEvicted: 4,
+    });
+    expect(summarizeLayerStoreWindow(null, end)).toBeNull();
+    expect(summarizeLayerStoreWindow(start, null)).toBeNull();
+
+    const PAGE = 1000 * 416 * 4;
+    const avatar = summarizeAvatarWindow(stats(), stats({ pages: 2, pageCap: 2 }), 5000, PAGE);
+    const okLines = avatarBudgetLines({ avatar, store: sum, cpu: 4 });
+    const ramOk = okLines.find((l: { metric: string }) => l.metric.startsWith("RAM kho"));
+    expect(ramOk).toMatchObject({ measured: 23.1, verdict: "ĐẠT" });
+    expect(ramOk.note).toContain("39 tờ");
+    expect(ramOk.note).toContain("bỏ 4 lần");
+
+    // Vượt trần kho (25 MB > 24 MB) hoặc vượt ngân sách 32 MB -> LỆCH
+    const overCap = summarizeLayerStoreWindow(
+      start,
+      st({ bytes: Math.round(25 * MB), capBytes: 24 * MB }),
+    );
+    expect(
+      avatarBudgetLines({ avatar, store: overCap, cpu: 4 }).find((l: { metric: string }) =>
+        l.metric.startsWith("RAM kho"),
+      ).verdict,
+    ).toBe("LỆCH");
+    const overBudget = summarizeLayerStoreWindow(
+      start,
+      st({ bytes: Math.round(33 * MB), capBytes: 40 * MB }),
+    );
+    expect(
+      avatarBudgetLines({ avatar, store: overBudget, cpu: 4 }).find((l: { metric: string }) =>
+        l.metric.startsWith("RAM kho"),
+      ).verdict,
+    ).toBe("LỆCH");
+
+    const md = avatarTableMd([
+      {
+        id: "crowd-walk-low-4x",
+        tier: "LOW",
+        cpu: "4x",
+        renderer: "Google SwiftShader",
+        avatar,
+        store: sum,
+        drawCallsP95: 5,
+        jsP95Ms: 6,
+        lines: okLines,
+      },
+    ]);
+    expect(md).toContain("| RAM kho lớp |");
+    expect(md).toContain("23.1/24 MB (39 tờ, bỏ 4)");
   });
 });
