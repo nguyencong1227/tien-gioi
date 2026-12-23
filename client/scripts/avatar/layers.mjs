@@ -474,6 +474,8 @@ function hoaTietVat(L, S, J, def, rows, top, bottom) {
       if ((y - top) % 4 === 2) vat(giua, y, RAMP.GOLD, 1);
     }
   }
+  if (def.nui || def.suong || def.long_gau || def.may)
+    hoaTietNgoaiTrang(L, S, J, def, rows, top, bottom);
   // gợn sóng / chỉ vàng: đi theo mép gấu của TỪNG cột nên không đứt khi vạt lệch
   if (def.song || def.kim_gau)
     for (let x = 0; x < S.W; x++) {
@@ -486,6 +488,49 @@ function hoaTietVat(L, S, J, def, rows, top, bottom) {
         const g = y - (def.kim_gau ? 3 : 2);
         vat(x, g, RAMP.SUB, 1);
         if (buoc === 1 || buoc === 2) vat(x, g - 1, RAMP.SUB, 0);
+      }
+    }
+}
+
+/** Mây cuộn 6x3 của y phục Hàn Vân. */
+const MAY = [".##...", "#..##.", "######"];
+/** Ma trận rải điểm 4x4 (0..15): điểm trắng thưa dần theo chiều cao mà không cần nửa trong suốt. */
+const RAI = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+
+/** Hoạ tiết vạt của y phục NGOẠI TRANG: dãy núi, sương, mây, gấu lông. Mọi vị trí tính từ HÔNG nên hoạ tiết đi theo người. */
+function hoaTietNgoaiTrang(L, S, J, def, rows, top, bottom) {
+  const cx = Math.round(J.hipC.x);
+  const vat = (x, y, ramp, tone) => L.decal(x, y, ramp, PART.SKIRT, tone);
+  const du = (n, m) => ((n % m) + m) % m;
+  if (def.may)
+    for (const [y, lo, hi] of rows) {
+      const r = y - top - Math.round((bottom - top) * 0.3);
+      const o = Math.floor(r / 4);
+      if (r < 0 || r % 4 > 2 || y > bottom - 4) continue;
+      for (let x = lo; x <= hi; x++)
+        if (MAY[r % 4][du(x - cx + (o & 1 ? 9 : 3), 12)] === "#") vat(x, y, RAMP.SUB, 1);
+    }
+  if (def.suong)
+    for (const [y, lo, hi] of rows) {
+      const v = (y - top) / Math.max(1, bottom - top);
+      const day = (v - 0.4) * 1.7 * 16;
+      for (let x = lo; x <= hi; x++)
+        if (RAI[du(y, 4) * 4 + du(x - cx, 4)] < day) vat(x, y, RAMP.WHITE, x > cx + 2 ? 1 : 0);
+    }
+  if (def.nui || def.long_gau)
+    for (let x = 0; x < S.W; x++) {
+      let y = S.H - 1;
+      while (y >= top && !(L.at(x, y) >= 0 && L.part[y * S.W + x] === PART.SKIRT)) y--;
+      if (y < top + 4) continue;
+      if (def.long_gau)
+        for (let i = 0; i < 3 + (du(x - cx, 3) === 0); i++)
+          vat(x, y - i, RAMP.WHITE, i > 1 ? 0 : 1);
+      if (def.nui) {
+        // hai đỉnh cao thấp xen nhau, sườn phải tối
+        const p = du(x - cx + 3, 10);
+        const cao = Math.max(6 - Math.abs(p - 3) * 1.6, 3 - Math.abs(p - 8));
+        for (let i = 0; i <= Math.round(cao) + 1; i++)
+          vat(x, y - i, RAMP.SUB, p <= 3 || p >= 7 ? 1 : 2);
       }
     }
 }
@@ -513,6 +558,7 @@ function khoacVai(L, S, J, def) {
   const sau = (J.dir === "right" ? Math.max(J.armR.sh.d, J.shC.d) : J.shC.d) + 1.05;
   const day = (au) => {
     if (def.vai === "mui") return cao * (0.72 + 0.28 * Math.cos(au * Math.PI * 3));
+    if (def.vai === "long") return cao * (au > 0.86 ? 0.5 : 0.62);
     if (def.vai === "nhon") return cao * (0.95 - 0.55 * au);
     return cao * Math.sqrt(Math.max(0, 1 - (au * 0.8) ** 2));
   };
@@ -527,7 +573,7 @@ function khoacVai(L, S, J, def) {
       L.put(
         x,
         y,
-        def.kim_vai && y === duoi - 1 ? RAMP.GOLD : RAMP.SUB,
+        def.vai === "long" ? RAMP.WHITE : def.kim_vai && y === duoi - 1 ? RAMP.GOLD : RAMP.SUB,
         u < -0.35 ? 0 : u > 0.5 ? 2 : 1,
         PART.VAI,
         sau,

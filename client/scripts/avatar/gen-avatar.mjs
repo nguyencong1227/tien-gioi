@@ -10,7 +10,7 @@ import path from "node:path";
 import process from "node:process";
 import { MA_HAI } from "./hai.mjs";
 import { fileURLToPath, URL } from "node:url";
-import { composeFrame, frameLayers, LOOKS, OUTFIT_BAC } from "./compose.mjs";
+import { composeFrame, frameLayers, LOOKS, OUTFIT_BAC, OUTFITS_NT } from "./compose.mjs";
 import { writeGlow, writeGlowShots, writeGlowTuLam } from "./fx-glow.mjs";
 import { writeFx, writeFxShots, writeFxTuLam } from "./fx-slash.mjs";
 import { writeSlam, writeSlamShots, writeSlamTuLam } from "./fx-slam.mjs";
@@ -125,6 +125,18 @@ export function writeYPhuc(dir) {
   for (const S of Object.values(SIZES))
     for (const g of GENDERS)
       for (const id of Y_PHUC_MOI)
+        write(
+          path.join(dir, S.id, `outfit-${id}-${g}.png`),
+          bodySheet(S, g, "outfit", { ...LOOKS[g], outfit: id }).toPNG(),
+        );
+}
+
+/** Y phục ngoại trang (khoá = mã ô `outfit`): thư mục RIÊNG `ngoai-trang/<cỡ>/`, CHƯA vào gói game (6 tờ = 7,4 MB RAM, sát trần 32 MB). */
+export const Y_PHUC_NT = Object.keys(OUTFITS_NT);
+export function writeNgoaiTrang(dir) {
+  for (const S of Object.values(SIZES))
+    for (const g of GENDERS)
+      for (const id of Y_PHUC_NT)
         write(
           path.join(dir, S.id, `outfit-${id}-${g}.png`),
           bodySheet(S, g, "outfit", { ...LOOKS[g], outfit: id }).toPNG(),
@@ -325,6 +337,7 @@ export function writeShots(dir) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   writeLayers(arg("--lop", "docs/art/ngoai-hinh/l0"));
   writeYPhuc(arg("--y-phuc", "docs/art/ngoai-hinh/y-phuc"));
+  writeNgoaiTrang(arg("--ngoai-trang", "docs/art/ngoai-hinh/ngoai-trang"));
   writeHai(arg("--hai", "docs/art/ngoai-hinh/hai"));
   writeTuLam(arg("--tu-lam", "docs/art/tu-lam"));
   writeFxTuLam(arg("--tu-lam", "docs/art/tu-lam"));
