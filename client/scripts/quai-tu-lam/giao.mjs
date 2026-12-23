@@ -279,15 +279,15 @@ export function veGiao(id, buoc) {
     // đuôi dày cụt gai xương (trái)
     ong(
       [
-        [4, 46 + s],
-        [7, 42 + s * 0.4],
+        [5.2, 46 + s],
+        [8, 42 + s * 0.4],
         [12, 38],
       ],
-      (t) => 1.6 + t * 4.4,
+      (t) => 2.6 + t * 3.4,
       T,
       B,
     );
-    gai(5, 46 + s, 2, nhip ? 33 : 51, 1.4, X); // gai đuôi: rủ xuống / quất ngược lên
+    gai(6, 46 + s, 3, nhip ? 33 : 51, 2, X); // gai đuôi: rủ xuống / quất ngược lên; gốc nằm trong khối đuôi
     // thân: khối lớn + bụng sáng
     khoi(30, 35, 22.5, 14, T, { lech: 0.17 });
     khoi(26, 44, 11, 4.4, B, { lech: -0.12 });
@@ -311,14 +311,14 @@ export function veGiao(id, buoc) {
     // cổ dày + đầu nặng
     ong(
       [
-        [40, 33],
-        [46, 26 + hs],
+        [41, 34],
+        [46.5, 26.5 + hs],
         [51, 21 + hs],
       ],
       (t) => 6.2 - t * 1.6,
       T,
       B,
-      { bung: false },
+      { bung: false, toi: -0.15 }, // ngực bớt mảng tối chéo (góp ý B ở #2490)
     );
     // chân phía gần (sau cổ: bắp vai trước đè lên gốc cổ)
     chanTru(15, 39, T, !nhip);

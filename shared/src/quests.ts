@@ -2481,6 +2481,33 @@ export const QUESTS: QuestDef[] = [
       ],
     },
   },
+  // ---------- Việc phụ Liệt Hổ Hoang (Tranh Cường Trạm; #2496, mục 83) ----------
+  // CHỈ MỘT việc (A chốt 23/12): trần việc phụ Hóa Thần 5 % còn 63.024, ba việc ở sàn 2 % cần >= 103.680. Hai việc còn lại chờ người dùng quyết nới trần.
+  // Tổng việc phụ Hóa Thần 237.000 + 36.000 = 273.000 / 6.000.480 = 4,55 %.
+  {
+    id: "tranh_cuong_da_ho",
+    title: "Tấm da đầu tiên",
+    giver: "tram_truong_tranh_cuong",
+    desc: "Việc phụ (không bắt buộc): Hoắc Thiết Sơn muốn biết ngươi có đáng đứng ở đất Hổ tộc không. Hạ 12 Hổ Ấu, mang về 4 tấm Hổ Bì.",
+    steps: [
+      { kind: "kill", monster: "ho_au", count: 12 },
+      { kind: "collect", itemId: "ho_bi", count: 4 },
+    ],
+    rewards: { exp: 36000, items: [{ itemId: "thuong_hoi_huyet_dan", qty: 4 }] },
+    minRealm: { realm: 5, tier: 0 },
+    talk: {
+      offer: [
+        "Người mới tới trạm này ai cũng nói mình mạnh. Hổ tộc không nghe lời nói, ta cũng vậy.",
+        "Hạ mười hai con Hổ Ấu ở rìa rừng, mang về bốn tấm da. Nó còn non mà đã biết gồng mình rồi lao, đừng đứng thẳng trước mặt nó.",
+      ],
+      progress: [
+        "Hổ Ấu ở rìa rừng gần trạm. Thấy nó chùng chân xuống là sắp lao, né sang bên rồi hãy chém.",
+      ],
+      complete: [
+        "Bốn tấm da, vằn còn rõ. Ngươi đủ sức đứng ở đất này. Cầm đan, rừng sâu còn nhiều thứ dữ hơn.",
+      ],
+    },
+  },
 ];
 
 export const QUEST_BY_ID: Record<string, QuestDef> = Object.fromEntries(

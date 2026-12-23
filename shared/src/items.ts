@@ -2024,7 +2024,7 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: "dai_hoi_linh_dan", chance: 0.09, min: 1, max: 1 },
     { itemId: "tu_khi_dan", chance: 0.05, min: 1, max: 1 },
   ],
-  // Hai trùm Viên (#2443 lát Viên-A2): CHƯA SINH — tạm chỉ đan Hóa Thần sẵn có, nguyên liệu / sách là lát sau
+  // Hai trùm Viên (#2443 lát Viên-A2, sinh từ #2486): tạm chỉ đan Hóa Thần sẵn có, nguyên liệu / sách là lát sau
   vien_lao_to: [
     { itemId: "thuong_hoi_huyet_dan", chance: 0.6, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.5, min: 1, max: 1 },
