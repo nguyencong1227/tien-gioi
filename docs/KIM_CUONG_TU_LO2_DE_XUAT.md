@@ -1,5 +1,7 @@
 # Kim Cương Tự — lô 2 (#2036): dữ liệu đề xuất sứ giả (A chốt (b) Ma Xà Hoang)
 
+> **CẬP NHẬT (24/12):** #2543 (rà lời thoại + tên năm bản đồ yêu tộc Hồ/Xà/Hùng/Hổ/Viên) **ĐÃ XONG** — Dev E rà `shared/src/ambush-data.ts` / `game.ts` / `items.ts`, KHÔNG có gì cần sửa, đóng issue kèm danh sách đã rà; Ma Xà Hoang (địa điểm lô 2) qua rà, chữ khớp Từ điển. **Trạng thái chính KHÔNG đổi:** vẫn CHỜ người dùng trả lời nới trần Kim Đan (A đã hỏi, chưa trả) thì E mới làm lô ii (Huệ Nghiêm + việc phụ); các issue dev-e nội dung khác vẫn chặn bên ngoài.
+>
 > **CẬP NHẬT (23/12, lượt E 186):** A đã chốt **(b) Ma Xà Hoang** (Hương Hỏa Trạm) — KHÔNG chọn (a) Hàn Vân (trái mục 90 'h合 địa lý'). **LÔ (i) ĐÃ XONG + MỞ PR #2462:** 2 NPC trạm Hương Hỏa (`huong_hoa_tram_truong` Trầm Thạch + `huong_hoa_mi_dien` Chu Bảo) — CHỈ lời thoại + móc truyện, KHÔNG việc phụ / exp. **CÒN CHỜ trần Kim Đan việc phụ nới** (A đã hỏi người dùng, chưa trả): xong thì E đưa sứ giả Huệ Nghiêm + việc phụ (lô ii) vào `shared/src/npcs.ts` + `quests.ts`, chạy full kiểm, mở PR (A review).
 >
 > **Ràng buộc còn nguyên:** thêm việc phụ ở bất kỳ cảnh giới nào trong dải canon đều đụng cửa "phải hỏi A" (`server/src/balance/quest-reward.test.ts`); vị trí đặt NPC theo A chốt. Phần dưới là LÕI CHUNG của lô 2 — NPC sứ giả — đã chốt vị trí (b).
