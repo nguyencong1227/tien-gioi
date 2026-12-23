@@ -350,6 +350,26 @@ describe("chunk UI nạp lười KHÔNG lọt vào gói khởi động (#1702 P2
     );
   });
 
+  it("móc `?debug=1` của main.ts đọc RECIPES / SHOPS qua debugSamples, KHÔNG import tĩnh từ shared (#2488, ứng viên 1 bước 1 của báo cáo #2484)", () => {
+    const main = fs.readFileSync(path.join(here, "main.ts"), "utf8");
+    // bỏ dòng chú thích (có nhắc tên để giải thích), rồi bỏ chỗ đọc ĐÚNG đường (`debugSamples?.RECIPES`): còn sót tên nào là import / dùng tĩnh
+    const code = main
+      .split("\n")
+      .filter((l) => !/^\s*(\/\/|\/\*|\*)/.test(l))
+      .join("\n")
+      .replace(/debugSamples\?\.(RECIPES|SHOPS)\b/g, "");
+    expect(code, "main.ts import / dùng tĩnh RECIPES / SHOPS của shared").not.toMatch(
+      /\b(RECIPES|SHOPS)\b(?!\s*:)/,
+    );
+    // đường đọc phải còn đủ: hai bảng đi qua debugSamples
+    expect(main).toMatch(/debugSamples\?\.RECIPES/);
+    expect(main).toMatch(/debugSamples\?\.SHOPS/);
+    // và chunk lười phải xuất hai bảng đó
+    const samples = fs.readFileSync(path.join(here, "panels", "debug-samples.ts"), "utf8");
+    expect(samples).toMatch(/\bRECIPES,/);
+    expect(samples).toMatch(/\bSHOPS,/);
+  });
+
   it("module CHỈ gặp chặn đường / đấu trường dùng (ambush-view, arena-hud-view, ambush-mock, panels/ambush-modal) nằm trong chunk lười, KHÔNG trong bao đóng tĩnh của main.ts; cờ máy chủ giả là module lá (#2383 ứng viên 5)", () => {
     const fromPanels = new Set([...staticClosure(path.join(here, "ui-panels.ts"))].map(rel));
     for (const f of [
