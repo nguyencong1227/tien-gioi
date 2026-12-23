@@ -243,4 +243,48 @@ describe("Giao tộc tự làm: mỗi loài một nét nhận dạng", () => {
     }
     expect(khuc).toBeGreaterThanOrEqual(3);
   });
+  /** Cụm vuốt sáng ở 8 hàng cuối: [cột đầu, cột cuối, hàng thấp nhất], tách khi hở quá 3 cột. */
+  const cumVuot = (p: Img, f: (r: number, g: number, b: number) => boolean) => {
+    const cot = new Map<number, number>();
+    for (let y = p.h - 8; y < p.h; y++)
+      for (let x = 0; x < p.w; x++) if (solid(p, x, y) && f(...rgb(p, x, y))) cot.set(x, y);
+    const out: [number, number, number][] = [];
+    for (const x of [...cot.keys()].sort((a, b) => a - b)) {
+      const c = out[out.length - 1];
+      if (c && x - c[1] <= 3) {
+        c[1] = x;
+        c[2] = Math.max(c[2], cot.get(x)!);
+      } else out.push([x, x, cot.get(x)!]);
+    }
+    return out;
+  };
+  it.each([
+    ["huyen_bang_giao", 38, (r: number, g: number, b: number) => r > 220 && g > 240 && b > 250],
+    ["han_giao_ho_ve", 42, (r: number, g: number, b: number) => r > 230 && g > 230 && b > 220],
+  ] as const)(
+    "%s (tinh chỉnh theo B): VUỐT to đọc được, chân nhấc / đạp CHÉO ở mỗi nhịp, hai nhịp đổi bước rõ; đùi gần có viền tối tách khỏi thân",
+    (id, bung, f) => {
+      const cum = [0, 1].map((b) => cumVuot(moi(id, b), f));
+      for (const c of cum) {
+        expect(c.length).toBeGreaterThanOrEqual(2);
+        expect(c.reduce((n, [a, b]) => n + b - a + 1, 0)).toBeGreaterThanOrEqual(16);
+        // có chân nhấc cao hơn chân đang đạp
+        const day = c.map((q) => q[2]);
+        expect(Math.max(...day) - Math.min(...day)).toBeGreaterThanOrEqual(1);
+      }
+      // chân gần-sau (cụm trái nhất) dời chỗ >= 5 px giữa hai nhịp
+      expect(Math.abs(cum[0]![0]![0] - cum[1]![0]![0])).toBeGreaterThanOrEqual(5);
+      // ngang bụng: ít nhất hai nét viền tối NẰM TRONG thân (mép đùi trước và đùi sau)
+      for (const b of [0, 1]) {
+        const p = moi(id, b);
+        let net = 0;
+        for (let x = 10, truoc = false; x < 42; x++) {
+          const toi = solid(p, x, bung) && rgb(p, x, bung).reduce((a, c) => a + c, 0) < 150;
+          if (toi && !truoc) net++;
+          truoc = toi;
+        }
+        expect(net).toBeGreaterThanOrEqual(2);
+      }
+    },
+  );
 });
