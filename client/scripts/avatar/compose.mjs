@@ -6,6 +6,7 @@ import { haiLayer } from "./hai.mjs";
 import { kiemTile } from "./kiem.mjs";
 import { matTile } from "./mat.mjs";
 import { MU, muTile } from "./mu.mjs";
+import { PHU_KIEN, phuKienLayer } from "./phu-kien.mjs";
 import { skeleton } from "./rig.mjs";
 import { Surface } from "./surface.mjs";
 import { tocSau, tocTruoc } from "./toc.mjs";
@@ -183,6 +184,8 @@ function palette(look, layer) {
   // kiếm có bảng riêng như hài: chính = màu vũ khí, phụ = màu độ hiếm (không theo màu áo)
   if (layer === "weapon" && look.kiemMau)
     [p[RAMP.MAIN], p[RAMP.SUB]] = look.kiemMau.map((c) => rampOf(c));
+  if (layer === "accessory" && look.phuKienMau)
+    [p[RAMP.MAIN], p[RAMP.SUB]] = look.phuKienMau.map((c) => rampOf(c));
   if (layer === "hat" && look.muMau) [p[RAMP.MAIN], p[RAMP.SUB]] = look.muMau.map((c) => rampOf(c));
   return p;
 }
@@ -210,6 +213,11 @@ export function frameLayers(S, look, dir, anim, f) {
   if (CHOANG[look.choang]) parts.cloak = { layer: choangLayer(S, J, look.choang), x: 0, y: 0 };
   // không mặc áo choàng thì không có lớp `cloak` (client: thiếu tờ thì bỏ qua)
   const order = Z_ORDER[dir].filter((n) => parts[n]);
+  // phụ kiện nằm ngay dưới `hairFront` ở cả ba hướng; như mũ, CHƯA ghi vào `Z_ORDER` / `anchors.json`
+  if (PHU_KIEN[look.phuKien]) {
+    parts.accessory = { layer: phuKienLayer(S, J, look.phuKien), x: 0, y: 0 };
+    order.splice(order.indexOf("hairFront"), 0, "accessory");
+  }
   // mũ nằm trên mọi lớp đầu ở cả ba hướng; CHƯA ghi vào `Z_ORDER` / `anchors.json` vì client chưa biết tên lớp `hat` (`parseAnchors` sẽ từ chối)
   if (MU[look.mu]) {
     parts.hat = { layer: muTile(S, dir, look.mu), x: hx, y: hy };
