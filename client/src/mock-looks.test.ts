@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  COSMETICS,
   GENDERS,
   ITEM_BY_ID,
   LOOK_PALETTE_MAX,
@@ -25,6 +26,7 @@ import {
   MOCK_CLOAK_CODES,
   MOCK_FACE_CODES,
   MOCK_HAIR_CODES,
+  MOCK_HAT_CODES,
   MOCK_LOOK_COUNT,
   MOCK_OUTFIT_CODES,
   MOCK_ROBE_IDS,
@@ -116,6 +118,13 @@ describe("mockLookOf", () => {
     ]);
     expect(MOCK_OUTFIT_CODES.filter((c) => c > 0)).toEqual([...(AVATAR_ART_L0.outfitCodes ?? [])]);
     expect(MOCK_CLOAK_CODES.filter((c) => c > 0)).toEqual([...(AVATAR_ART_L0.cloak ?? [])]);
+    // mũ: gói có thể đi TRƯỚC bảng ngoại trang; tờ của mã chưa có món thì không ai đội được nên không đòi phủ
+    const hatItems = COSMETICS.filter((c) => c.slot === "hat").map((c) => c.code);
+    expect(MOCK_HAT_CODES).toEqual([0, ...hatItems]);
+    for (const c of hatItems) expect(AVATAR_ART_L0.hat ?? [], `mũ ${c} có hình`).toContain(c);
+    const hatNoItem = (AVATAR_ART_L0.hat ?? [])
+      .filter((c) => !hatItems.includes(c))
+      .map((c) => `hat-${c}.png`);
     expect(MOCK_WEAPON_SKIN_CODES.filter((c) => c > 0)).toEqual(
       AVATAR_ART_L0.weapon.filter((c) => c > 1),
     );
@@ -185,7 +194,7 @@ describe("mockLookOf", () => {
     );
     const packPngs = fs
       .readdirSync(packDir)
-      .filter((f) => f.endsWith(".png"))
+      .filter((f) => f.endsWith(".png") && !hatNoItem.includes(f))
       .sort();
     expect([...touchedFiles].sort()).toEqual(packPngs);
   });
