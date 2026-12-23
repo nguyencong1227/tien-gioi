@@ -490,10 +490,10 @@ if (
   );
   if (isMockSkillsEnabled()) installMockSkills(mockRoom);
   // `?ambush=mock`: máy chủ giả chạy trọn luồng chặn đường (hộp thoại -> đấu trường -> kết quả) qua `room.emit`, đi ĐÚNG đường nhận tin của cảnh.
-  // Phần dựng máy chủ giả (`ambush-mock.ts`) nằm ở chunk UI nạp lười (#2383 ứng viên 5): chỉ tải khi cờ bật; `__ambushMock` có mặt TRƯỚC khi `start` chạy như trước
+  // Phần dựng máy chủ giả (`ambush-mock.ts`) nằm ở chunk mã gỡ lỗi `ui-debug-mock` (#2516; trước đó ở `ui-panels`, #2383 ứng viên 5): chỉ tải khi cờ bật, KHÔNG prefetch; `__ambushMock` có mặt TRƯỚC khi `start` chạy như trước
   const ambushMockLoading = isMockAmbushEnabled()
-    ? loadUiPanels().then((p) =>
-        p.ambushMock.installMockAmbush(mockRoom, {
+    ? import("./ui-debug-mock").then((m) =>
+        m.ambushMock.installMockAmbush(mockRoom, {
           onTravel: () => ui.hideAmbush(),
           outcome: mockAmbushOutcome(),
           // chết thật (`?ambush=mock&die=1`): màn Hoàng Tuyền mẫu ngay sau `ambushEnd`, như tin `limbo` của máy chủ thật
@@ -782,12 +782,17 @@ async function start(room: Room, mapId: string) {
   const debugOn =
     import.meta.env.DEV ||
     (typeof location !== "undefined" && new URLSearchParams(location.search).has("debug"));
-  const debugSamples = debugOn
-    ? await loadUiPanels().then(
-        (p) => p.debugSamples,
+  const debugModules = debugOn
+    ? await Promise.all([loadUiPanels(), import("./ui-debug-mock")]).then(
+        ([panels, dbg]) => ({
+          samples: dbg.debugSamples,
+          recipes: panels.shopForge.RECIPES,
+          shops: panels.shopForge.SHOPS,
+        }),
         () => null,
       )
     : null;
+  const debugSamples = debugModules?.samples ?? null;
   ui.show();
   ui.setCurrentMapId(mapId);
   const currentMap = getMap(mapId) || getMap(DEFAULT_MAP_ID)!;
@@ -808,10 +813,10 @@ async function start(room: Room, mapId: string) {
     // Cho `check-quest-log.mjs` (#409): id mọi nhiệm vụ chính tuyến / lặp THẬT của game để nạp vào sổ nhiệm vụ
     // Cho `check-forge-shop.mjs` (#409): công thức rèn + cửa hàng THẬT của game (nguyên liệu, phí) để nạp túi / ví đúng ca "đủ" / "thiếu"
     // Cho `check-craft-ui.mjs` (#769): đối tượng dữ liệu DÙNG CHUNG để script chèn NPC / đan / công thức THỬ (nghề nhỏ chưa có dữ liệu thật: D làm ở #763) rồi dọn
-    // Bảng công thức / cửa hàng của móc gỡ lỗi đọc qua `debugSamples` (chunk UI nạp lười), KHÔNG import tĩnh từ shared: nếu không, `recipes.ts` bị neo ở gói khởi động chỉ vì móc `?debug=1` (#2488).
+    // Bảng công thức / cửa hàng của móc gỡ lỗi đọc qua `shopForge` của `ui-panels` (nạp lười), KHÔNG import tĩnh từ shared (nếu không `recipes.ts` bị neo ở gói khởi động, #2488) và KHÔNG qua `debug-samples` (sẽ kéo `recipes.ts` ra chunk chung, #2516).
     // `debugRecipes` là CHÍNH mảng `RECIPES` của shared (cùng tham chiếu) nên `check-craft-ui.mjs` chèn / dọn công thức thử vẫn thấy ở bảng Rèn.
-    const debugRecipes = debugSamples?.RECIPES ?? [];
-    const debugShops = debugSamples?.SHOPS ?? [];
+    const debugRecipes = debugModules?.recipes ?? [];
+    const debugShops = debugModules?.shops ?? [];
     (window as any).__craftData = { NPC_BY_ID, ITEM_BY_ID, RECIPES: debugRecipes };
     // Cho `check-sect-hall.mjs` (M8.6, #843): ảnh chụp "Nội vụ" MẪU khớp kiểu thật (`sampleSectHall` của `shared/`) để nạp vào bảng Tông môn
     if (debugSamples) (window as any).__sampleSectHall = debugSamples.sampleSectHall;
