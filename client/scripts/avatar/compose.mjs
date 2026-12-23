@@ -1,6 +1,7 @@
 // Bộ ghép THAM CHIẾU của mẫu nhân vật theo lớp (mục 81, #1996): ghép các lớp theo `Z_ORDER` + điểm neo, tô bằng bảng màu thật.
 // Client (Dev B, L2) ghép theo đúng cách này từ PNG lớp + bảng neo; ở đây chỉ dùng để dựng ảnh mẫu và kiểm thử.
 import { bodyLayer, headTileSize, MARKER, outfitLayer, RAMP, Z_ORDER } from "./layers.mjs";
+import { CHOANG, choangLayer, thuTuChoang } from "./ao-choang.mjs";
 import { haiLayer } from "./hai.mjs";
 import { kiemTile } from "./kiem.mjs";
 import { matTile } from "./mat.mjs";
@@ -176,6 +177,8 @@ function palette(look, layer) {
   p[RAMP.SUB] = layer === "boots" ? rampOf(0xd8dce6) : look.sub;
   if (layer === "boots" && look.haiMau)
     [p[RAMP.MAIN], p[RAMP.SUB]] = look.haiMau.map((c) => rampOf(c));
+  if (layer === "cloak" && look.choangMau)
+    [p[RAMP.MAIN], p[RAMP.SUB]] = look.choangMau.map((c) => rampOf(c));
   // kiếm có bảng riêng như hài: chính = màu vũ khí, phụ = màu độ hiếm (không theo màu áo)
   if (layer === "weapon" && look.kiemMau)
     [p[RAMP.MAIN], p[RAMP.SUB]] = look.kiemMau.map((c) => rampOf(c));
@@ -202,7 +205,11 @@ export function frameLayers(S, look, dir, anim, f) {
     face: { layer: matTile(S, dir, J.pose.mat, look.mat), x: hx, y: hy },
     weapon: { layer: wt, x: J.weapon.x - wt.w / 2, y: J.weapon.y - wt.h / 2 },
   };
-  const order = [...Z_ORDER[dir]];
+  let order = [...Z_ORDER[dir]];
+  if (CHOANG[look.choang]) {
+    parts.cloak = { layer: choangLayer(S, J, look.choang), x: 0, y: 0 };
+    order = thuTuChoang(order);
+  }
   if (J.weapon.z === "front") order.push("weapon");
   else order.unshift("weapon");
   return { J, parts, order };
