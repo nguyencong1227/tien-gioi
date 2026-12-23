@@ -48,6 +48,7 @@ const CASES = [
   ["ngoc_dien_ho_co", "T-22", "moi"],
   ["van_tuong_ho_vuong", "T-23", "moi"],
   ["huyen_lan_xa_quan", "T-24", "moi"],
+  ["bach_mieu_xa_vuong", "T-25", "moi"],
 ] as const;
 /**
  * Trùm khung MỚI (`goi: "moi"`): game chưa có hình thân riêng (mượn hình quái khác qua `art` trong `shared/src/game.ts`), nên không có
@@ -60,6 +61,8 @@ const KHUNG_MOI: Record<string, readonly [number, number, number]> = {
   van_tuong_ho_vuong: [72, 72, 65],
   // trùm NHỎ Kim Đan bán kính 19 (mượn Hàn Giao Ấu): cùng cỡ + hàng chân với trùm nhỏ Hồ Cơ
   huyen_lan_xa_quan: [64, 64, 58],
+  // trùm CHƯƠNG Kim Đan bán kính 20 (mượn Hàn Giao Ấu): to hơn trùm nhỏ Huyền Lân, cùng cỡ + hàng chân với trùm chương Vạn Tướng
+  bach_mieu_xa_vuong: [72, 72, 66],
 };
 const GAME_TS = fileURLToPath(new URL("../../shared/src/game.ts", import.meta.url));
 const ATLAS_CHINH = fileURLToPath(new URL("../public/assets/atlas.json", import.meta.url));
@@ -515,6 +518,57 @@ describe("Trùm tự làm: Huyền Lân Xà Quân (T-24)", () => {
     expect(dem(moi("huyen_lan_xa_quan", 0), luoi)).toBe(0);
     expect(dem(moi("huyen_lan_xa_quan", 1), luoi)).toBeGreaterThanOrEqual(5);
   });
+});
+
+describe("Trùm tự làm: Bách Miếu Xà Vương (T-25)", () => {
+  const dem4 = (
+    p: Img,
+    f: (r: number, g: number, b: number, a: number) => boolean,
+    [x0, x1, y0, y1] = [0, p.w, 0, p.h],
+  ) => {
+    let n = 0;
+    for (let y = y0; y < y1; y++)
+      for (let x = x0; x < x1; x++) {
+        const i = (y * p.w + x) * 4;
+        if (f(p.data[i]!, p.data[i + 1]!, p.data[i + 2]!, p.data[i + 3]!)) n++;
+      }
+    return n;
+  };
+  const vang = (r: number, g: number, b: number, a: number) =>
+    a === 255 && r > 190 && g > 150 && b < 140 && r > b + 70;
+  it.each([0, 1])(
+    "nhịp %i: thân cuộn ĐÁ RÊU có mảng thếp vàng, mũ rắn viền vàng + vương miện vàng có đúng 1 ngọc đỏ, đúng 2 điểm mắt hổ phách, dải lụa đỏ, khói hương bán trong suốt chảy về, xác da lột nhạt bên trái",
+    (b) => {
+      const p = moi("bach_mieu_xa_vuong", b);
+      expect(
+        dem4(
+          p,
+          (r, g, bb, a) => a === 255 && g >= r && g > bb && r + g + bb < 420 && r + g + bb > 120,
+          [10, 62, 38, 62],
+        ),
+      ).toBeGreaterThanOrEqual(600);
+      expect(dem4(p, vang, [8, 62, 38, 62])).toBeGreaterThanOrEqual(18);
+      expect(dem4(p, vang, [38, 64, 0, 32])).toBeGreaterThanOrEqual(35);
+      // ngọn vương miện nhô TRÊN dải vành (vàng nhạt cũng tính) + viền vàng mép trái mũ rắn (đầu không che chỗ này)
+      const vangNhat = (r: number, g: number, bb: number, a: number) =>
+        a === 255 && r > 190 && g > 150 && r > bb + 40 && g > bb + 20;
+      expect(dem4(p, vangNhat, [44, 58, 0, 6])).toBeGreaterThanOrEqual(5);
+      expect(dem4(p, vangNhat, [38, 45, 12, 30])).toBeGreaterThanOrEqual(10);
+      const mau = (c: number) => (r: number, g: number, bb: number) =>
+        r === c >> 16 && g === ((c >> 8) & 255) && bb === (c & 255);
+      expect(dem(p, mau(0xe02020))).toBe(1);
+      expect(dem(p, mau(0xff8a30))).toBe(2);
+      expect(
+        dem4(p, (r, g, bb, a) => a === 255 && r > 120 && g < 60 && bb < 60),
+      ).toBeGreaterThanOrEqual(45);
+      expect(dem4(p, (_r, _g, _b, a) => a >= 20 && a < 255, [0, 72, 0, 30])).toBeGreaterThanOrEqual(
+        110,
+      );
+      expect(
+        dem4(p, (r, g, bb, a) => a === 255 && r > 200 && g > 195 && bb > 170, [0, 26, 52, 70]),
+      ).toBeGreaterThanOrEqual(30);
+    },
+  );
 });
 
 /** Cắt cột [x0, x1) của hình (cùng chiều cao). */
