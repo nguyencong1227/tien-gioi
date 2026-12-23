@@ -132,6 +132,10 @@ export const ITEM_VALUE: Record<string, number> = {
   linh_xa_chau: 160,
   // Xà Quân Nghịch Lân: vật chứng nhiệm vụ, giá trị 0 = KHÔNG bán được (như van_tuong_ho_dien); ITEM_VALUE vẫn KHAI khoá (currency.test.ts + data-integrity.test.ts).
   xa_quan_nghich_lan: 0,
+  // Nguyên liệu Hổ tộc (#2439 lát Hổ-A3): giá ĐÚNG BẰNG nguyên liệu sói bị thay trong công thức `*_cop` (Da Lang / Nanh Trăng 380, Cốt Lang Vương 500) để đổi 1:1 không rẻ hơn; đo bằng yeu-toc-kinh-te.test.ts
+  ho_bi: 380,
+  ho_nha: 380,
+  ho_cot: 500,
   // Bộ V Hóa Thần (D1 lát A2): ~x2,8 bộ IV, luôn thấp hơn phí rèn + nguyên liệu
   kiem_nanh_nguyet: 42000,
   bao_huyet_nguyet: 33600,
@@ -291,6 +295,25 @@ export const COIN_DROPS: Record<string, CoinDrop> = {
   ban_son_hung: { chance: 0.9, min: 202, max: 292 },
   kim_boi_hung: { chance: 0.9, min: 216, max: 312 },
   thai_nhac_hung: { chance: 0.9, min: 230, max: 330 },
+  // Hổ tộc ở Liệt Hổ Hoang (#2419 lát Hổ-A1): CHƯA SINH (nhóm "bi_canh" của `currency.test.ts`: phải hơn Linh Hư Yêu Vương 400 và tăng theo `exp`); đo lại khi cho sinh (Hổ-B)
+  ho_au: { chance: 0.9, min: 380, max: 550 },
+  bach_van_thieu_ho: { chance: 0.9, min: 390, max: 570 },
+  ho_van: { chance: 0.9, min: 400, max: 600 },
+  ho_kim_cuong: { chance: 0.9, min: 450, max: 710 },
+  bach_van_manh_ho: { chance: 0.9, min: 480, max: 760 },
+  ho_liet_vuong: { chance: 0.9, min: 520, max: 810 },
+  bach_ngach_ho: { chance: 0.9, min: 550, max: 850 },
+  // Viên tộc ở Linh Viên Sơn (#2420 lát Viên-A1): CHƯA SINH (nhóm "bi_canh" của `currency.test.ts`: chen giữa Hổ tộc theo `exp`); đo lại khi cho sinh
+  da_vien: { chance: 0.9, min: 370, max: 540 },
+  vien_con: { chance: 0.9, min: 384, max: 560 },
+  vien_linh: { chance: 0.9, min: 395, max: 585 },
+  thong_ty_vien: { chance: 0.9, min: 420, max: 640 },
+  vien_tinh_anh: { chance: 0.9, min: 470, max: 730 },
+  thinh_kinh_bach_vien: { chance: 0.9, min: 500, max: 780 },
+  bach_mi_vien_ton: { chance: 0.9, min: 570, max: 890 },
+  // Hai trùm Viên (#2443 lát Viên-A2): CHƯA SINH, quanh dải trùm Uy Vân Kinh cùng bậc
+  vien_lao_to: { chance: 1, min: 1120, max: 1820 },
+  thinh_phap_vien_vuong: { chance: 1, min: 2520, max: 4040 },
   // Quái Nguyên Anh (M7.5b): cao hơn loài Kim Đan cùng vai nhưng PHẢI giữ thứ tự theo `exp` với mọi loài khác (`currency.test.ts`: Xích Mãng exp 900 rơi ~225,
   // Hắc Giao exp 3200 rơi ~395 nên Cốt Tượng / Độc Tước, exp ~1300, nằm giữa hai mức đó). Số khởi đầu, M7.9 hiệu chỉnh theo `docs/CAN_BANG.md`
   han_lang: { chance: 0.8, min: 75, max: 165 },

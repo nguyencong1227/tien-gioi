@@ -757,6 +757,32 @@
         }
       ]
     },
+    "HU-22": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-22/T.png",
+          "chu_thich": "Hỏa Vân Kiếm (Hỏa, cone): MẪU thư viện hình x hệ, 5 khung 64x96 neo người dùng (2, 48) hướng phải, vệt trăng khuyết lửa quét ±60°, mép ngoài lưỡi lửa lông phượng, tàn lửa + khói",
+          "co_goc": [64, 96],
+          "so_khung": 5,
+          "ngay": "2026-12-23"
+        }
+      ]
+    },
+    "HU-27": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-27/T.png",
+          "chu_thich": "Liệt Diễm Trận (Hỏa, zone): MẪU thư viện hình x hệ, 4 khung 96x96 lặp, tâm (48, 48), trận lửa trên đất: vòng sáng, sao sáu cánh mờ xoay, mười sáu lưỡi lửa dựng quanh vòng, tàn lửa",
+          "co_goc": [96, 96],
+          "so_khung": 4,
+          "ngay": "2026-12-23"
+        }
+      ]
+    },
     "KK-01": {
       "doi_tuong": "Kiếm khí (đòn Ngự Kiếm cơ bản)",
       "hien_tai": {
@@ -928,6 +954,19 @@
           "co_goc": [320, 180],
           "so_khung": 1,
           "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "NEN-13": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NEN-13/T.png",
+          "chu_thich": "nền trùm thế giới 320x180 vẽ bằng mã: đỉnh sét thiên kiếp, đêm bão tím, mắt mây kiếp xoáy có lõi sáng, sét giáng xuống đỉnh núi đá, hai nhánh sét phụ, đá vụn lơ lửng, nền đá cháy nứt sáng, mưa xiên",
+          "co_goc": [320, 180],
+          "so_khung": 1,
+          "ngay": "2026-12-23"
         }
       ]
     },
@@ -1684,6 +1723,71 @@
           "anh": "T-20/T.png",
           "chu_thich": "Hổ Hoàng Tàn Hồn 126x88 x2 nhịp: hổ hồn tàn đen than vai u cao, vằn than hồng rực, bờm lửa dọc gáy, mắt rực, nanh kiếm; nửa sau tan thành tàn tro bay, đuôi cháy thành ngọn lửa",
           "co_goc": [126, 88],
+          "so_khung": 2,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "T-21": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "T-21/T.png",
+          "chu_thich": "Tàn hồn Yêu Hoàng 120x108 x2 nhịp: đế vương áo bào tím đen viền vàng, vương miện gãy một ngọn + đôi sừng ngà, mắt vàng, giáp vai gai, xích phong ấn đứt ở cổ tay, gấu áo tan khói",
+          "co_goc": [120, 108],
+          "so_khung": 2,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "T-22": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "T-22/T.png",
+          "chu_thich": "Ngọc Diện Hồ Cơ 64x64 x2 nhịp (khung MỚI): hồ nữ hoá hình, mặt ngọc trắng, tai cáo, búi tóc đen trâm vàng, áo lụa hồng, quạt vàng, ba đuôi cáo kem xoè sau lưng, hồ hoả hồng bay quanh",
+          "co_goc": [64, 64],
+          "so_khung": 2,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "T-23": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "T-23/T.png",
+          "chu_thich": "Vạn Tướng Hồ Vương 72x72 x2 nhịp (khung MỚI): hồ vương lông vàng kim đứng nghiêng, chín đuôi xoè quạt sau lưng mũi bạc, mặt che mặt nạ trắng vân vàng chỉ lộ khe mắt đỏ, bóng ảo phân thân mờ phía sau",
+          "co_goc": [72, 72],
+          "so_khung": 2,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "T-24": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "T-24/T.png",
+          "chu_thich": "Huyền Lân Xà Quân 64x64 x2 nhịp (khung MỚI): mãng xà vảy đen ánh lục cuộn hai vòng, cổ dựng cao bụng ngà, mắt vàng lục, vảy bám tro hương xám, ba nén hương cháy đỏ cắm giữa vòng cuộn, khói hương bay",
+          "co_goc": [64, 64],
+          "so_khung": 2,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "T-25": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "T-25/T.png",
+          "chu_thich": "Bách Miếu Xà Vương 72x72 x2 nhịp (khung MỚI): mãng xà như pho tượng đá rêu được thờ, vảy nứt thếp vàng bong, mũ rắn viền vàng, vương miện, dải lụa đỏ buộc cổ, khói hương chảy về thân, xác da lột",
+          "co_goc": [72, 72],
           "so_khung": 2,
           "ngay": "2026-12-21"
         }

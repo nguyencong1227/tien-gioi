@@ -10416,6 +10416,48 @@ function drawItemIcon(id) {
     s.ring(12, 12, 4.2, 1, 0xc8c4b8); // vân mây vòng 2
     s.ellipse(10.4, 10.4, 2.2, 1.8, 0xffffff, 200); // bóng hình sáng
     s.set(12, 12, 0xffffff, 230); // điểm cốt
+  } else if (id === "ho_bi") {
+    // Hổ Bì (#2439 lát Hổ-A3, ẢNH TẠM): tấm da hổ căng bốn chân, nền cam vàng, vằn đen ngang, mép sẫm
+    s.tri(5, 3.5, 10, 8, 6.5, 10.5, 0x6a3a18); // chân trước trái
+    s.tri(19, 3.5, 14, 8, 17.5, 10.5, 0x6a3a18); // chân trước phải
+    s.tri(4.5, 20.5, 10, 15, 6.5, 13, 0x6a3a18); // chân sau trái
+    s.tri(19.5, 20.5, 14, 15, 17.5, 13, 0x6a3a18); // chân sau phải
+    s.ellipse(12, 12, 6.8, 8.4, 0x6a3a18); // viền
+    s.ellipse(12, 12, 5.8, 7.4, 0xe09a48); // lòng da
+    for (const y of [7.6, 11.2, 14.8]) {
+      s.line(6.8, y, 10.4, y + 1.2, 0x241408, 1.2); // vằn trái
+      s.line(17.2, y, 13.6, y + 1.2, 0x241408, 1.2); // vằn phải
+    }
+    s.line(12, 5.4, 12, 18.6, 0xf4c078, 0.9); // sống lưng sáng
+  } else if (id === "ho_nha") {
+    // Hổ Nha (#2439 lát Hổ-A3, ẢNH TẠM): một nanh hổ cong dài trắng ngà, gốc nanh vàng sẫm, xỏ dây đỏ làm bùa
+    s.tri(6.4, 7, 15.4, 6, 17.4, 21.6, 0x5a4a30); // viền
+    s.tri(7.8, 8, 14.2, 7.2, 16.6, 19.6, 0xf2ead2); // thân nanh
+    s.line(12.8, 8.6, 16, 18, 0xc8b890, 1.1); // bóng mặt phải
+    s.line(9.6, 9.4, 13.4, 14.6, 0xffffff, 0.9); // ánh sáng
+    s.ellipse(11, 6.8, 4.8, 2.4, 0x9a7a3a); // gốc nanh
+    s.ring(11, 3.8, 2.4, 1.1, 0xc03028); // vòng dây đỏ
+  } else if (id === "ho_cot") {
+    // Hổ Cốt (#2439 lát Hổ-A3, ẢNH TẠM): một khúc xương ống to nằm chéo, hai đầu khớp tròn đôi, màu ngà xỉn, vân ngân vàng
+    for (const [x, y] of [
+      [4.8, 16.4],
+      [7.6, 19.2],
+      [16.4, 4.8],
+      [19.2, 7.6],
+    ])
+      s.circle(x, y, 3.2, 0x4a4028); // viền khớp
+    s.line(6.6, 17.4, 17.4, 6.6, 0x4a4028, 5.6); // viền thân
+    for (const [x, y] of [
+      [4.8, 16.4],
+      [7.6, 19.2],
+      [16.4, 4.8],
+      [19.2, 7.6],
+    ])
+      s.circle(x, y, 2.3, 0xd8ceaa); // khớp
+    s.line(6.6, 17.4, 17.4, 6.6, 0xd8ceaa, 3.8); // thân xương
+    s.line(8.4, 14.2, 14.6, 8, 0xf6f0d8, 1.1); // ánh sáng
+    s.set(12.8, 12.4, 0xc89830, 230); // vân ngân vàng
+    s.set(11.4, 13.8, 0xc89830, 200);
   } else if (id === "xa_thue") {
     // Xà Thuế (#2104 lát Xà-A3, ẢNH TẠM): xác rắn lột mỏng như giấy dầu, một dải da uốn lượn màu ngà xám có viền sẫm, vân vảy chấm dọc lưng, đầu lột có lỗ mắt rỗng
     const pts = [
@@ -13529,6 +13571,10 @@ function buildAtlas() {
     "xa_dam",
     "linh_xa_chau",
     "xa_quan_nghich_lan",
+    // Nguyên liệu riêng của Hổ tộc ở Liệt Hổ Hoang (#2439 lát Hổ-A3): ba món, icon tạm bằng mã ở nhánh drawItemIcon
+    "ho_bi",
+    "ho_nha",
+    "ho_cot",
     // Đại Thừa của Kiếm Trạch (#1703 lát 9-B1): 5 nguyên liệu + kiếm / bào / phù bộ VIII (hài và ngọc bội vẽ theo bảng BOOTS / JADES)
     "tan_kiem_y",
     "co_khoi_tan_giap",
@@ -14426,13 +14472,15 @@ if (xemThu >= 0) {
         drawGiaoTuLam(id, step).toPNG(),
       );
     }
-  // Trùm tự làm chờ duyệt: khung thô 1x (`cu` = đang dùng trong gói trùm, `moi` = tự làm), hai nhịp: `client/src/trum-tu-lam.test.ts` giải mã
+  // Trùm tự làm chờ duyệt: khung thô 1x (`cu` = đang dùng trong gói trùm, `moi` = tự làm), hai nhịp: `client/src/trum-tu-lam.test.ts` giải mã.
+  // Trùm khung MỚI (`goi: "moi"`, T-22..: game mới mượn hình quái khác qua `art`) chưa có hình thân riêng nên không có `cu`.
   for (const id of Object.keys(TRUM_TU_LAM))
     for (const step of [0, 1]) {
-      fs.writeFileSync(
-        path.join(dir, `trum-cu-${id}-${step}.png`),
-        drawMonsterFrame(id, step).toPNG(),
-      );
+      if (TRUM_TU_LAM[id].goi !== "moi")
+        fs.writeFileSync(
+          path.join(dir, `trum-cu-${id}-${step}.png`),
+          drawMonsterFrame(id, step).toPNG(),
+        );
       fs.writeFileSync(
         path.join(dir, `trum-moi-${id}-${step}.png`),
         drawTrumTuLam(id, step).toPNG(),

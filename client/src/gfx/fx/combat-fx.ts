@@ -145,6 +145,24 @@ export const MONSTER_FX_TINT: Readonly<Record<string, number>> = {
   kim_boi_hung: 0xc89a4a, // vàng đồng (Kim Bối)
   thai_nhac_hung: 0x6a7a52, // ô liu (Thái Nhạc; hệ băng)
   hung_u_lanh: 0x7a6850, // nâu thẫm (U Lĩnh; hệ băng)
+  // Hổ tộc ở Liệt Hổ Hoang (#2419 lát Hổ-A1)
+  ho_au: 0xd8b060, // vàng nhạt
+  bach_van_thieu_ho: 0xe8e4da, // trắng ngà
+  ho_van: 0xc98a2a, // cam vằn
+  ho_kim_cuong: 0xe0a020, // vàng móng
+  bach_van_manh_ho: 0xf4f0e8, // trắng
+  ho_liet_vuong: 0xb0401a, // đỏ sẫm
+  bach_ngach_ho: 0xcfc7b0, // xám trắng
+  // Viên tộc ở Linh Viên Sơn (#2420 lát Viên-A1)
+  da_vien: 0x8a6a4a,
+  vien_con: 0xe6e2d4,
+  vien_linh: 0x6a8a5a,
+  thong_ty_vien: 0xb08a3a,
+  vien_tinh_anh: 0xb87333,
+  thinh_kinh_bach_vien: 0xf2efe4,
+  bach_mi_vien_ton: 0xbfc4cc,
+  vien_lao_to: 0x6a5038, // nâu cụ (trùm nhỏ Viên)
+  thinh_phap_vien_vuong: 0xc8c4bc, // xám trắng (trùm chương Viên)
 };
 
 /** Quái `kind` trong sổ game; id lạ / độc ("constructor", "__proto__") là `undefined` (state do server gửi, không tin). */

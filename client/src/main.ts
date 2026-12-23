@@ -1,4 +1,4 @@
-import { installMockAmbush, isMockAmbushEnabled, mockAmbushOutcome } from "./ambush-mock";
+import { isMockAmbushEnabled, mockAmbushOutcome } from "./ambush-mock-flag";
 import { applyGdVariant } from "./gd-variant";
 import type { Client, Room } from "colyseus.js";
 import {
@@ -491,28 +491,33 @@ if (
     isMockSkillsEnabled() ? mockRealm(location.search, mockSkillCount(location.search)) : 1,
   );
   if (isMockSkillsEnabled()) installMockSkills(mockRoom);
-  // `?ambush=mock`: máy chủ giả chạy trọn luồng chặn đường (hộp thoại -> đấu trường -> kết quả) qua `room.emit`, đi ĐÚNG đường nhận tin của cảnh
-  const ambushMock = isMockAmbushEnabled()
-    ? installMockAmbush(mockRoom, {
-        onTravel: () => ui.hideAmbush(),
-        outcome: mockAmbushOutcome(),
-        // chết thật (`?ambush=mock&die=1`): màn Hoàng Tuyền mẫu ngay sau `ambushEnd`, như tin `limbo` của máy chủ thật
-        onDied: () => (window as any).__debugLimbo?.(),
-      })
-    : null;
-  if (ambushMock) (window as any).__ambushMock = ambushMock;
-  start(mockRoom, startMapId)
-    .then(() => {
-      if (ambushMock) setTimeout(() => ambushMock.begin(), 600);
-      if (isFallen) {
-        setTimeout(() => {
-          (window as any).__mockDungeon?.showFallen?.();
-        }, 150);
-      } else if (isMockSectEnabled()) {
-        setTimeout(() => {
-          (window as any).__mockSect?.showLeader?.();
-        }, 150);
-      }
+  // `?ambush=mock`: máy chủ giả chạy trọn luồng chặn đường (hộp thoại -> đấu trường -> kết quả) qua `room.emit`, đi ĐÚNG đường nhận tin của cảnh.
+  // Phần dựng máy chủ giả (`ambush-mock.ts`) nằm ở chunk UI nạp lười (#2383 ứng viên 5): chỉ tải khi cờ bật; `__ambushMock` có mặt TRƯỚC khi `start` chạy như trước
+  const ambushMockLoading = isMockAmbushEnabled()
+    ? loadUiPanels().then((p) =>
+        p.ambushMock.installMockAmbush(mockRoom, {
+          onTravel: () => ui.hideAmbush(),
+          outcome: mockAmbushOutcome(),
+          // chết thật (`?ambush=mock&die=1`): màn Hoàng Tuyền mẫu ngay sau `ambushEnd`, như tin `limbo` của máy chủ thật
+          onDied: () => (window as any).__debugLimbo?.(),
+        }),
+      )
+    : Promise.resolve(null);
+  ambushMockLoading
+    .then((ambushMock) => {
+      if (ambushMock) (window as any).__ambushMock = ambushMock;
+      return start(mockRoom, startMapId).then(() => {
+        if (ambushMock) setTimeout(() => ambushMock.begin(), 600);
+        if (isFallen) {
+          setTimeout(() => {
+            (window as any).__mockDungeon?.showFallen?.();
+          }, 150);
+        } else if (isMockSectEnabled()) {
+          setTimeout(() => {
+            (window as any).__mockSect?.showLeader?.();
+          }, 150);
+        }
+      });
     })
     .catch((err) => {
       console.error("Lỗi khởi động máy chủ giả lập:", err);
@@ -750,10 +755,16 @@ function setupRoomLifecycle(room: Room) {
 async function start(room: Room, mapId: string) {
   captureEarlyMessages(room); // trước mọi await: tin lúc vào phòng tới trước khi cảnh đăng ký handler
   // Phaser + WorldScene ở chunk riêng (#1097): thường đã được tải sẵn lúc người chơi còn ở màn đăng nhập; chưa thì tải song song với chờ phông. Lỗi tải gói thành `null` ngay
-  // (không để lời hứa bị từ chối khi chưa ai chờ) rồi báo bên dưới.
+  // (không để lời hứa bị từ chối khi chưa ai chờ) rồi báo bên dưới. LỖI GỐC được giữ (`console.error` + `cause` của lỗi ném ra, #2425): nightly 22/12 `e2e:warn-bolt-fx` chập chờn mà
+  // chỉ còn câu "Không tải được gói..." nên không biết vì sao tải hỏng. Người chơi vẫn thấy đúng câu cũ.
+  let modulesLoadError: unknown;
   const modulesLoading = loadGameModules().then(
     (m) => m,
-    () => null,
+    (err: unknown) => {
+      modulesLoadError = err;
+      console.error("Không tải được gói trò chơi:", err);
+      return null;
+    },
   );
   // Chờ font tiếng Việt tải xong trước khi Phaser vẽ Text lên canvas lần đầu
   await Promise.race([
@@ -764,7 +775,9 @@ async function start(room: Room, mapId: string) {
   if (!modules) {
     // mất mạng / gói trò chơi không tải được: rời phòng vừa vào (không để nhân vật đứng ngoài đó) rồi báo người chơi bấm Vào lại
     room.leave?.();
-    throw new Error("Không tải được gói trò chơi. Kiểm tra mạng rồi bấm Vào lại.");
+    throw new Error("Không tải được gói trò chơi. Kiểm tra mạng rồi bấm Vào lại.", {
+      cause: modulesLoadError,
+    });
   }
   const { Phaser, WorldScene } = modules;
   // Tin MẪU cho script kiểm (`?debug=1`) nằm ở chunk UI nạp lười (`panels/debug-samples.ts`): chờ chunk TRƯỚC khi dựng cảnh để `window.__sample` có mặt cùng lúc với `window.__ui`

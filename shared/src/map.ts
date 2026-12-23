@@ -1181,8 +1181,16 @@ export const PROCEDURAL_MAPS: readonly MapDef[] = [
         toPortal: "lang_hoang_dong",
       },
     ],
-    // MỞ NHƯNG TRỐNG: chưa có quái / NPC (D dữ liệu quái, E nhiệm vụ). Phải khớp thuộc tính `monsterCap` = "{}" trong `shared/maps/liet_ho_hoang.json`: sửa cả hai chỗ.
-    monsterCap: {},
+    // Hổ tộc (#2431 lát Hổ-B): sáu loài thường + một tinh anh, tổng 64; trùm Bạch Sát Hổ Vương là lát Hổ-A2. Chưa có NPC. Phải khớp thuộc tính `monsterCap` trong `shared/maps/liet_ho_hoang.json`: sửa cả hai chỗ.
+    monsterCap: {
+      ho_au: 14,
+      bach_van_thieu_ho: 12,
+      ho_van: 12,
+      ho_kim_cuong: 8,
+      bach_van_manh_ho: 8,
+      ho_liet_vuong: 4,
+      bach_ngach_ho: 6,
+    },
   },
   {
     id: LINH_VIEN_SON_ID,
@@ -1210,8 +1218,16 @@ export const PROCEDURAL_MAPS: readonly MapDef[] = [
         toPortal: "uy_van_dong",
       },
     ],
-    // MỞ NHƯNG TRỐNG: chưa có quái / NPC (D dữ liệu quái, E nhiệm vụ). Phải khớp thuộc tính `monsterCap` = "{}" trong `shared/maps/linh_vien_son.json`: sửa cả hai chỗ.
-    monsterCap: {},
+    // Viên tộc (#2465 lát Viên-B): bảy loài, tổng 64 (< 70). Phải khớp thuộc tính `monsterCap` trong `shared/maps/linh_vien_son.json` / `.logic.json`: sửa cả ba chỗ.
+    monsterCap: {
+      da_vien: 14,
+      vien_con: 12,
+      vien_linh: 12,
+      thong_ty_vien: 8,
+      vien_tinh_anh: 4,
+      thinh_kinh_bach_vien: 8,
+      bach_mi_vien_ton: 6,
+    },
   },
 ];
 

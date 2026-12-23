@@ -10,7 +10,6 @@ import {
 } from "@tien-gioi/shared";
 import type { Tier } from "../quality";
 import { registerPerfStat } from "../perf-overlay";
-import type { PlayerAnimState } from "../anim/player-anim";
 import { avatarOffsets, type AvatarOffsets } from "./avatar-offsets";
 import { avatarStateFor, avatarStep, type AvatarStep } from "./avatar-state";
 import {
@@ -86,6 +85,8 @@ export interface AvatarFrame {
   step: AvatarStep;
   /** Có khi `step === "use"`. */
   anim: AvatarAnim | null;
+  /** Trạng thái hoạt ảnh lớp THỰC SỰ xin / phát (`avatarStateFor` với bộ trạng thái của gói; vd niệm chiêu lùi về `slash` khi gói thiếu thân niệm chiêu), `null` khi gói không có hình nào dùng được. Vệt chiêu theo đúng trạng thái này. */
+  state: AvatarState | null;
 }
 
 export class AvatarSystem {
@@ -144,7 +145,7 @@ export class AvatarSystem {
   frame(
     user: AvatarUser,
     lookKey: string,
-    state: PlayerAnimState,
+    state: AvatarState,
     dir: AvatarDir,
     shown: boolean,
     now: number,
@@ -153,11 +154,11 @@ export class AvatarSystem {
     const want = avatarStateFor(state, this.states);
     if (want === null) {
       this.controller.unbind(user);
-      return { step: avatarStep(shown, false, null), anim: null };
+      return { step: avatarStep(shown, false, null), anim: null, state: null };
     }
     const anim = this.controller.bind(user, lookKey, want, dir, now, priority);
     // `keep` (cảnh giữ hoạt ảnh cũ) CHỈ khi controller còn giữ hàng đang hiện: đã thả (chờ quá hạn / đã unbind) thì hoạt ảnh cũ có thể đã bị gỡ khỏi trang, phải về bản dựng sẵn (#2134)
-    return { step: avatarStep(shown && user.shown !== undefined, true, anim), anim };
+    return { step: avatarStep(shown && user.shown !== undefined, true, anim), anim, state: want };
   }
 
   /** Độ lệch sprite / thanh máu / nhãn của hình ghép, tính từ bảng neo ĐÃ TẢI (null khi chưa tải xong). Tính một lần. */

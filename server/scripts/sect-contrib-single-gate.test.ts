@@ -21,7 +21,7 @@
 //   server/src/sect-store.ts
 //     - `sanitizeSect`: chuẩn hoá bản ghi khi NẠP — kẹp `const contrib = Math.min(...)`, `const points = Math.max(...)`
 //                   (đọc hỏng thì kẹp về giới hạn, KHÔNG phải logic game kiếm điểm); kẹp GÁN vào biến tên đúng nên detector bắt được -> cần whitelist.
-//   shared/src/social.ts
+//   shared/src/social-samples.ts   (trước #2425 là shared/src/social.ts; hàm không đổi, chỉ chuyển tệp)
 //     - `sampleBoardRow`: dữ liệu MẪU bảng xếp hạng (mock `points` giảm dần theo chỉ số `i`), KHÔNG ghi `Sect.points` thật.
 //   server/src/store-contract.ts
 //     - Module HỢP ĐỒNG KIỂM THỬ (import `vitest`, chứa `it()` / `describe()`); mọi chỗ ghi contrib/points/merit
@@ -63,7 +63,7 @@ const WHITELIST: Record<string, { reason: string; funcs?: string[] }> = {
       "Chuẩn hoá bản ghi khi NẠP: kẹp contrib/points về giới hạn bằng `const <thuộc tính> = Math.min/Math.max(...)` " +
       "(đọc hỏng thì kẹp, KHÔNG phải logic game kiếm điểm); kẹp gán vào biến tên đúng nên detector bắt được -> cần whitelist.",
   },
-  "shared/src/social.ts": {
+  "shared/src/social-samples.ts": {
     funcs: ["sampleBoardRow"],
     reason:
       "Dữ liệu MẪU bảng xếp hạng (mock points giảm dần theo chỉ số i); KHÔNG ghi Sect.points thật.",

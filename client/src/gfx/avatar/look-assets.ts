@@ -2,8 +2,10 @@
 // Thuần (không DOM): test bằng mẫu L0. Mã ngoại trang CHƯA có hình (D / E thêm tóc, mặt mới khi Dev I đã tắt, mục 82) VẼ NHƯ BỘ KHỞI ĐẦU CỦA Ô ĐÓ (mục đầu của danh sách có hình):
 // người vẫn hiện, không trống; hai người khác mã nhưng cùng hình dùng CHUNG hàng (khoá quy về mã CÓ HÌNH).
 import {
+  CAST_POSES,
   ITEM_BY_ID,
   RARITY_COLORS,
+  castStateOf,
   type AvatarState,
   type Gender,
   type Look,
@@ -23,7 +25,7 @@ export interface AvatarArtManifest {
   readonly weapon: readonly number[];
   /** id y phục có hình (`outfit-<id>-<giới>.png`); mục đầu là mặc định. */
   readonly outfits: readonly string[];
-  /** Trạng thái hoạt ảnh CÓ hình (L0: `idle` / `walk` / `slash`; `hurt` / `die` / niệm chiêu chưa vẽ): trạng thái ngoài danh sách thì cảnh giữ bản dựng sẵn / hàng cũ. */
+  /** Trạng thái hoạt ảnh CÓ hình (L0: `idle` / `walk` / `slash` + năm tư thế niệm chiêu `cast_*` từ #2430; `hurt` / `die` chưa vẽ): trạng thái ngoài danh sách thì cảnh giữ bản dựng sẵn / hàng cũ. */
   readonly states: readonly AvatarState[];
 }
 
@@ -35,7 +37,7 @@ export const AVATAR_ART_L0: AvatarArtManifest = {
   boots: [1],
   weapon: [1],
   outfits: ["dao_bao"],
-  states: ["idle", "walk", "slash"],
+  states: ["idle", "walk", "slash", ...CAST_POSES.map(castStateOf)],
 };
 
 /** Mọi thứ cần để dựng ngoại hình của MỘT người. */

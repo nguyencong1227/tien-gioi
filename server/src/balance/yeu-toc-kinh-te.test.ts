@@ -444,3 +444,217 @@ describe("Hùng tộc: Nguyên Anh, gấu máu dày (không cày sớm, bãi via
     }
   });
 });
+
+const HO_COP_TOC = [
+  "ho_au",
+  "bach_van_thieu_ho",
+  "ho_van",
+  "ho_kim_cuong",
+  "bach_van_manh_ho",
+  "ho_liet_vuong",
+  "bach_ngach_ho",
+] as const;
+const HO_COP_GONG_LAO = ["ho_au", "bach_van_thieu_ho", "ho_van", "ho_liet_vuong"];
+
+describe("Hổ tộc (Liệt Hổ Hoang): dữ liệu (hình mượn ho, bậc Hóa Thần, sinh ở Liệt Hổ Hoang)", () => {
+  it("đủ bảy loài, bậc Hóa Thần (5), `art` mượn khung `ho` có tranh thật và qua `monsterArtViolations`, `radius` gần quái mượn (<= 6 px)", () => {
+    expect(MONSTER_BY_ID.ho.art, "ho phải là quái có tranh thật").toBeUndefined();
+    for (const id of HO_COP_TOC) {
+      const m = MONSTER_BY_ID[id];
+      expect(m, id).toBeDefined();
+      expect(MONSTER_REALM[id], id).toBe(5);
+      expect(m.art?.like, `${id}.art.like`).toBe("ho");
+      expect(Math.abs(m.radius - MONSTER_BY_ID.ho.radius), id).toBeLessThanOrEqual(6);
+    }
+    expect(monsterArtViolations()).toEqual([]);
+  });
+
+  it("cọp không bắn đạn: chỉ gồng lao (`charger`) hoặc đòn nặng cận chiến, không trùm; tu vi tăng theo `minDanger`", () => {
+    for (const id of HO_COP_TOC) {
+      const m = MONSTER_BY_ID[id];
+      expect(m.boltSpeed, id).toBeUndefined();
+      expect(m.behavior, id).toBe(HO_COP_GONG_LAO.includes(id) ? "charger" : undefined);
+      expect(m.boss, id).toBeFalsy();
+    }
+    const byDanger = [...HO_COP_TOC].sort(
+      (a, b) => MONSTER_BY_ID[a].minDanger - MONSTER_BY_ID[b].minDanger,
+    );
+    for (let i = 1; i < byDanger.length; i++)
+      expect(MONSTER_BY_ID[byDanger[i]].exp, byDanger[i]).toBeGreaterThan(
+        MONSTER_BY_ID[byDanger[i - 1]].exp,
+      );
+  });
+
+  it("SINH ở lát Hổ-B: Lạc Hà / Lang Hoang không sinh loài Hổ nào; Liệt Hổ Hoang sinh ĐÚNG bảy loài (tổng 64 < 70), mọi loài khác 0", () => {
+    const lhh = getMap("liet_ho_hoang")!;
+    for (const map of ["lac_ha", "lang_hoang"])
+      for (const id of HO_COP_TOC) expect(getMap(map)!.monsterCapOf(id), `${map} ${id}`).toBe(0);
+    for (const id of HO_COP_TOC) expect(lhh.monsterCapOf(id), id).toBeGreaterThan(0);
+    for (const m of MONSTERS)
+      if (!HO_COP_TOC.includes(m.id as (typeof HO_COP_TOC)[number]))
+        expect(lhh.monsterCapOf(m.id), `liet_ho_hoang ${m.id}`).toBe(0);
+    expect(HO_COP_TOC.reduce((a, id) => a + lhh.monsterCapOf(id), 0)).toBe(64);
+  });
+});
+
+describe("Hổ tộc: Hóa Thần, cùng nhịp sói Lang Hoang (không cày sớm, không đường tắt)", () => {
+  it("KHÔNG an toàn solo cho người Nguyên Anh mọi bậc", () => {
+    for (let t = 0; t < 3; t++)
+      for (const id of HO_COP_TOC) expect(rate(id, 4, t), `${id} t${t}`).toBeNull();
+  });
+
+  it("an toàn solo ở mọi bậc Hóa Thần, tu vi / giờ trong 0,9-1,25x và Linh thạch / giờ <= 2x Dã Lang cùng bậc", () => {
+    for (let t = 0; t < 3; t++) {
+      const soi = perHour(rate("da_lang", 5, t));
+      const soiCoin = monsterEconomy(MONSTER_BY_ID.da_lang, 5, t)!.totalCoinPerHour;
+      expect(soi, `da_lang t${t}`).toBeGreaterThan(0);
+      for (const id of HO_COP_TOC) {
+        const r = perHour(rate(id, 5, t));
+        expect(r / soi, `${id} t${t} tu vi`).toBeGreaterThanOrEqual(0.9);
+        expect(r / soi, `${id} t${t} tu vi`).toBeLessThanOrEqual(1.25);
+        const e = monsterEconomy(MONSTER_BY_ID[id], 5, t)!;
+        expect(e.totalCoinPerHour / soiCoin, `${id} t${t} Linh thạch`).toBeLessThanOrEqual(2);
+      }
+    }
+  });
+});
+
+const VIEN_TOC = [
+  "da_vien",
+  "vien_con",
+  "vien_linh",
+  "thong_ty_vien",
+  "vien_tinh_anh",
+  "thinh_kinh_bach_vien",
+  "bach_mi_vien_ton",
+] as const;
+const VIEN_LAO = ["da_vien", "vien_con"];
+const VIEN_BAN = ["vien_linh", "thong_ty_vien", "thinh_kinh_bach_vien"];
+
+describe("Viên tộc (Linh Viên Sơn): dữ liệu (hình mượn, bậc Hóa Thần, sinh ở Linh Viên Sơn)", () => {
+  it("đủ bảy loài, bậc Hóa Thần (5), `art` mượn khung `lang` / `ho` có tranh thật, `radius` gần quái mượn (<= 6 px)", () => {
+    for (const id of VIEN_TOC) {
+      const m = MONSTER_BY_ID[id];
+      expect(m, id).toBeDefined();
+      expect(MONSTER_REALM[id], id).toBe(5);
+      const like = MONSTER_BY_ID[m.art!.like];
+      expect(["lang", "ho"], id).toContain(like.id);
+      expect(like.art, `${like.id} phải là quái có tranh thật`).toBeUndefined();
+      expect(Math.abs(m.radius - like.radius), id).toBeLessThanOrEqual(6);
+    }
+    expect(monsterArtViolations()).toEqual([]);
+  });
+
+  it("vượn non gồng lao, vượn ném đá bắn đạn né được, còn lại cận chiến; không trùm; tu vi tăng theo `minDanger`", () => {
+    for (const id of VIEN_TOC) {
+      const m = MONSTER_BY_ID[id];
+      const behavior = VIEN_LAO.includes(id)
+        ? "charger"
+        : VIEN_BAN.includes(id)
+          ? "ranged"
+          : undefined;
+      expect(m.behavior, id).toBe(behavior);
+      expect(m.boltSpeed !== undefined && m.boltRange !== undefined, id).toBe(
+        VIEN_BAN.includes(id),
+      );
+      expect(m.boss, id).toBeFalsy();
+    }
+    const byDanger = [...VIEN_TOC].sort(
+      (a, b) => MONSTER_BY_ID[a].minDanger - MONSTER_BY_ID[b].minDanger,
+    );
+    for (let i = 1; i < byDanger.length; i++)
+      expect(MONSTER_BY_ID[byDanger[i]].exp, byDanger[i]).toBeGreaterThan(
+        MONSTER_BY_ID[byDanger[i - 1]].exp,
+      );
+  });
+
+  it("SINH ở lát Viên-B: Lạc Hà / Uy Vân Kinh không sinh loài Viên nào; Linh Viên Sơn sinh ĐÚNG bảy loài (tổng 64 < 70), mọi loài khác (kể cả hai trùm) 0", () => {
+    const lvs = getMap("linh_vien_son")!;
+    for (const map of ["lac_ha", "uy_van"])
+      for (const id of VIEN_TOC) expect(getMap(map)!.monsterCapOf(id), `${map} ${id}`).toBe(0);
+    for (const id of VIEN_TOC) expect(lvs.monsterCapOf(id), id).toBeGreaterThan(0);
+    for (const m of MONSTERS)
+      if (!VIEN_TOC.includes(m.id as (typeof VIEN_TOC)[number]))
+        expect(lvs.monsterCapOf(m.id), `linh_vien_son ${m.id}`).toBe(0);
+    expect(VIEN_TOC.reduce((a, id) => a + lvs.monsterCapOf(id), 0)).toBe(64);
+  });
+});
+
+describe("Viên tộc: Hóa Thần, cùng nhịp Dã Lang (không cày sớm, không đường tắt)", () => {
+  it("KHÔNG an toàn solo cho người Nguyên Anh mọi bậc", () => {
+    for (let t = 0; t < 3; t++)
+      for (const id of VIEN_TOC) expect(rate(id, 4, t), `${id} t${t}`).toBeNull();
+  });
+
+  it("an toàn solo ở mọi bậc Hóa Thần, tu vi / giờ trong 0,9-1,25x và Linh thạch / giờ <= 2x Dã Lang cùng bậc", () => {
+    for (let t = 0; t < 3; t++) {
+      const soi = perHour(rate("da_lang", 5, t));
+      const soiCoin = monsterEconomy(MONSTER_BY_ID.da_lang, 5, t)!.totalCoinPerHour;
+      for (const id of VIEN_TOC) {
+        const r = perHour(rate(id, 5, t));
+        expect(r / soi, `${id} t${t} tu vi`).toBeGreaterThanOrEqual(0.9);
+        expect(r / soi, `${id} t${t} tu vi`).toBeLessThanOrEqual(1.25);
+        const e = monsterEconomy(MONSTER_BY_ID[id], 5, t)!;
+        expect(e.totalCoinPerHour / soiCoin, `${id} t${t} Linh thạch`).toBeLessThanOrEqual(2);
+      }
+    }
+  });
+});
+
+// ---- Hai trùm Viên tộc ở Linh Viên Sơn (lát Viên-A2, #2443): CHƯA SINH. ----
+const TRUM_VIEN = ["vien_lao_to", "thinh_phap_vien_vuong"] as const;
+
+describe("Viên tộc: hai trùm (lát Viên-A2): kind `boss: true` mượn khung ho, bộ chiêu qua `bossViolations`", () => {
+  it("dữ liệu: bậc Hóa Thần, `art` mượn `ho` (radius <= 6 px), CHƯA SINH, máu / công ngang trùm Uy Vân Kinh cùng vai", () => {
+    for (const id of TRUM_VIEN) {
+      const m = MONSTER_BY_ID[id];
+      expect(m.boss, id).toBe(true);
+      expect(MONSTER_REALM[id], id).toBe(5);
+      expect(m.art?.like, id).toBe("ho");
+      expect(Math.abs(m.radius - MONSTER_BY_ID.ho.radius), id).toBeLessThanOrEqual(6);
+      for (const map of ["linh_vien_son", "lac_ha", "uy_van"])
+        expect(getMap(map)!.monsterCapOf(id), `${map} ${id}`).toBe(0);
+    }
+    expect(monsterArtViolations()).toEqual([]);
+    const pairs = [
+      ["vien_lao_to", "huyet_hai_lao_ma"],
+      ["thinh_phap_vien_vuong", "huyet_ma_ho_phap"],
+    ] as const;
+    for (const [id, neo] of pairs) {
+      expect(MONSTER_BY_ID[id].hp, id).toBe(MONSTER_BY_ID[neo].hp);
+      expect(MONSTER_BY_ID[id].atk, id).toBe(MONSTER_BY_ID[neo].atk);
+      expect(bossStep(bossDef(id)).step, id).toBe(bossStep(bossDef(neo)).step);
+    }
+  });
+
+  it("bộ chiêu: Đại Thánh không triệu hồi / hồi máu, cuồng nộ từ 55 %; Thính Pháp gọi một Thính Kinh Bạch Viên từ 50 %, cuồng nộ từ 25 %, có chiêu hồi cắt được", () => {
+    const nho = bossDef("vien_lao_to");
+    const chuong = bossDef("thinh_phap_vien_vuong");
+    expect(nho.maxAdds).toBe(0);
+    expect(nho.abilities.some((a) => a.shape.t === "heal" || a.shape.t === "summon")).toBe(false);
+    expect(nho.phases.map((p) => p.fromHp)).toEqual([1, 0.55]);
+    expect(chuong.maxAdds).toBe(1);
+    expect(chuong.phases.map((p) => p.fromHp)).toEqual([1, 0.5, 0.25]);
+    expect(chuong.abilities.find((a) => a.shape.t === "summon")?.shape).toEqual({
+      t: "summon",
+      kind: "thinh_kinh_bach_vien",
+      count: 1,
+    });
+    expect(chuong.abilities.some((a) => a.shape.t === "heal")).toBe(true);
+    expect(bossViolations([nho, chuong])).toEqual([]);
+  });
+
+  it("mỗi đòn <= 55 % khí huyết tối đa; trùm chương cần ĐỘI (1-2 người không hạ, 3-4 người hạ trong <= 3 phút)", () => {
+    for (const id of TRUM_VIEN)
+      for (const h of hitFractions(bossDef(id)))
+        expect(h.fraction, `${id}.${h.ability}`).toBeLessThanOrEqual(ASSUME_BOSS.maxHitFraction);
+    const d = bossDef("thinh_phap_vien_vuong");
+    for (const party of [1, 2])
+      expect(summarizeBossFights(d, party, 3).winRate, `${party}`).toBe(0);
+    for (const party of [3, 4]) {
+      const s = summarizeBossFights(d, party, 3);
+      expect(s.winRate, `${party}`).toBe(1);
+      expect(s.realMinutes!, `${party}`).toBeLessThanOrEqual(3);
+    }
+  });
+});

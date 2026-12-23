@@ -256,10 +256,11 @@ describe("AvatarSystem", () => {
     const idle = sys.frame(user, key, "idle", "down", false, 200);
     const hurt = sys.frame(user, key, "hurt", "down", true, 210);
     expect(hurt.step).toBe("use");
+    expect(hurt.state).toBe("idle"); // `hurt` xin hàng `idle` (gói chưa vẽ bị đánh)
     expect(hurt.anim?.key).toBe(idle.anim?.key);
     expect(user.want).toBeDefined();
     const die = sys.frame(user, key, "die", "down", true, 220);
-    expect(die).toEqual({ step: "fallback", anim: null });
+    expect(die).toEqual({ step: "fallback", anim: null, state: null });
     expect(user.want).toBeUndefined();
   });
 

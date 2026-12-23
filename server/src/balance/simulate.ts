@@ -97,6 +97,22 @@ export const ASSUME = {
     ban_son_hung: 13,
     kim_boi_hung: 13,
     thai_nhac_hung: 14,
+    // Hổ tộc ở Liệt Hổ Hoang (#2419 lát Hổ-A1): cọp nhanh tìm mồi như sói Lang Hoang; con lớn chậm hơn. CHƯA đo `search-check.ts` (bản đồ chưa sinh)
+    ho_au: 10,
+    bach_van_thieu_ho: 10,
+    ho_van: 11,
+    ho_kim_cuong: 12,
+    bach_van_manh_ho: 12,
+    ho_liet_vuong: 13,
+    bach_ngach_ho: 13,
+    // Viên tộc ở Linh Viên Sơn (#2420 lát Viên-A1): vượn nhanh, tìm như cọp. CHƯA đo `search-check.ts` (bản đồ chưa sinh)
+    da_vien: 10,
+    vien_con: 10,
+    vien_linh: 11,
+    thong_ty_vien: 11,
+    vien_tinh_anh: 12,
+    thinh_kinh_bach_vien: 12,
+    bach_mi_vien_ton: 13,
   } as Record<string, number>,
   /** Tỉ lệ đòn của quái thực sự trúng (người chơi né / lùi được một phần) */
   hitTaken: 0.8,
