@@ -5,7 +5,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, URL } from "node:url";
-import { AVATAR_ANIMS } from "@tien-gioi/shared";
+import { AVATAR_ANIMS, COSMETICS } from "@tien-gioi/shared";
 import { describe, expect, it } from "vitest";
 import { composeFrame, frameLayers, LOOKS, OUTFITS, rampOf } from "./compose.mjs";
 import {
@@ -93,9 +93,10 @@ import {
   writeThrustShots,
   writeThrustTuLam,
 } from "./fx-thrust.mjs";
-import { outfitLayer } from "./layers.mjs";
+import { faceTile, headTileSize, outfitLayer } from "./layers.mjs";
 import { ANIMS, BODY_ANIMS, FX_ANIMS, lerpPose, pose, SIZES, skeleton } from "./rig.mjs";
 import { decodePNG } from "./surface.mjs";
+import { MA_TOC, TOC, tocSau, tocTruoc } from "./toc.mjs";
 
 const repo = (rel: string) => fileURLToPath(new URL(`../../../${rel}`, import.meta.url));
 // Bảng màu quy ước ghi CỨNG ở đây (không import `MARKER`): đổi màu trong mã mà test vẫn xanh thì bộ ghép của client sẽ thay nhầm màu.
@@ -429,6 +430,14 @@ describe("quy ước nhuộm: lớp chỉ dùng ĐÚNG bảng màu quy ước", 
     "outfit-dao_bao-nu": [M.chinh, M.phu, M.trang],
     "hair-1-back": [M.toc, M.phu, M.vang],
     "hair-1-front": [M.toc, M.phu, M.vang],
+    ...Object.fromEntries(
+      Object.entries(TOC).flatMap(([m, d]: [string, any]) =>
+        ["back", "front"].map((p) => [
+          `hair-${m}-${p}`,
+          [M.toc, M.phu, M.vang, ...(d.bac ? [M.trang] : [])],
+        ]),
+      ),
+    ),
     "face-1": [M.toc, M.mat, M.trang, M.moi],
     "weapon-1": [M.thep, M.vang, M.chuoi],
   };
@@ -458,6 +467,120 @@ describe("quy ước nhuộm: lớp chỉ dùng ĐÚNG bảng màu quy ước", 
       expect(lum(r[2]!)).toBeGreaterThan(lum(r[3]!));
     }
   });
+});
+
+describe("kiểu tóc (L3, #2001)", () => {
+  /** Điểm đặc của một ô: `[x, y, màu]`, toạ độ tính từ tâm đầu. */
+  const diem = (S: any, layer: any) => {
+    const T = headTileSize(S);
+    const im = layer.paint() as Img;
+    const out: [number, number, number][] = [];
+    for (let y = 0; y < im.h; y++)
+      for (let x = 0; x < im.w; x++) {
+        const i = (y * im.w + x) * 4;
+        if (im.data[i + 3])
+          out.push([
+            x - T.ox,
+            y - T.oy,
+            (im.data[i]! << 16) | (im.data[i + 1]! << 8) | im.data[i + 2]!,
+          ]);
+      }
+    return out;
+  };
+  const day = (d: [number, number, number][]) => Math.max(...d.map((q) => q[1]));
+
+  it("có hình cho ĐÚNG mọi mã ô `hair` của shared", () => {
+    const ma = COSMETICS.filter((c) => c.slot === "hair").map((c) => c.code);
+    expect(MA_TOC).toEqual([...ma].sort((a, b) => a - b));
+  });
+
+  it.each(SZ.map((s) => [s.id, s]))(
+    "%s: ở mỗi hướng tám kiểu cho tám hình khác nhau; không điểm nào chạm mép ô (không bị cắt)",
+    (_id, S) => {
+      const T = headTileSize(S);
+      for (const d of DRAWN_DIRS) {
+        const hinh = new Set<string>();
+        for (const m of MA_TOC) {
+          hinh.add(key(composeFrame(S, { ...LOOKS.nam, toc: m }, d, "idle", 0) as Img));
+          for (const l of [tocSau(S, d, 0, m), tocSau(S, d, 1, m), tocTruoc(S, d, m)])
+            for (const [x, y] of diem(S, l))
+              expect(
+                x + T.ox > 0 && x + T.ox < T.w - 1 && y + T.oy > 0 && y + T.oy < T.h - 1,
+                `kiểu ${m} ${d}: (${x},${y})`,
+              ).toBe(true);
+        }
+        expect(hinh.size, d).toBe(MA_TOC.length);
+      }
+    },
+  );
+
+  it.each(SZ.map((s) => [s.id, s]))(
+    "%s: tóc không che mắt ở kiểu nào (thẳng + ngang)",
+    (_id, S) => {
+      const mat = new Set(M.mat);
+      for (const d of ["down", "right"])
+        for (const m of MA_TOC) {
+          const toc = new Set(diem(S, tocTruoc(S, d, m)).map(([x, y]) => `${x},${y}`));
+          const con = diem(S, faceTile(S, d)).filter(([, , c]) => mat.has(c));
+          expect(con.length).toBeGreaterThan(0);
+          for (const [x, y] of con) expect(toc.has(`${x},${y}`), `kiểu ${m} ${d}`).toBe(false);
+        }
+    },
+  );
+
+  it.each(SZ.map((s) => [s.id, s]))(
+    "%s: mỗi kiểu một nét nhận dạng: xoã dài / mái thưa ngắn / búi thấp / dải lụa / sợi bạc / trâm / bím",
+    (_id, S) => {
+      const R = S.headR;
+      const sau = (m: number, d = "up") => diem(S, tocSau(S, d, 0, m));
+      const truoc = (m: number, d = "down") => diem(S, tocTruoc(S, d, m));
+      // 2: dài nhất nhì, tóc mai rủ quá cằm; 3: chỉ chấm vai; 4: gáy gọn
+      expect(day(sau(2))).toBeGreaterThan(R * 2.8);
+      expect(day(truoc(2))).toBeGreaterThan(R * 1.4);
+      expect(day(sau(3))).toBeGreaterThan(R * 1.2);
+      expect(day(sau(3))).toBeLessThan(R * 2);
+      expect(day(sau(4))).toBeLessThan(R * 1.7);
+      // 3: mái thưa: hàng tóc ngay trên mày đứt thành nhiều lọn; kiểu 2 rẽ ngôi thì không
+      const lon = (m: number) => {
+        const y = Math.round(-R * 0.3);
+        const xs = truoc(m)
+          .filter((q) => q[1] === y)
+          .map((q) => q[0])
+          .sort((a, b) => a - b);
+        return xs.filter((x, i) => i === 0 || x - xs[i - 1]! > 1).length;
+      };
+      expect(lon(3)).toBeGreaterThanOrEqual(4);
+      expect(lon(2)).toBeLessThanOrEqual(2);
+      // 4: nhìn ngang búi nhô ra sau gáy xa hơn kiểu 3
+      const trai = (m: number) => Math.min(...sau(m, "right").map((q) => q[0]));
+      expect(trai(4)).toBeLessThan(trai(3) - 1);
+      // 5: dải lụa (màu phụ) buông hai bên, ra ngoài đầu
+      const lua = sau(5, "down").filter(([, , c]) => M.phu.includes(c));
+      expect(lua.some(([x]) => x < -R)).toBe(true);
+      expect(lua.some(([x]) => x >= R)).toBe(true);
+      // 6: sợi bạc ở cả ba hướng nhưng chỉ là vài sợi
+      for (const d of DRAWN_DIRS) {
+        const p = diem(S, tocSau(S, d, 0, 6));
+        const b = p.filter(([, , c]) => M.trang.includes(c)).length;
+        expect(b, d).toBeGreaterThan(5);
+        expect(b, d).toBeLessThan(p.length * 0.2);
+      }
+      // 7: trâm cài CHÉO (vàng trải nhiều hàng); kiểu 1 trâm ngang một hàng
+      const hang = (m: number) =>
+        new Set(
+          truoc(m)
+            .filter(([, , c]) => M.vang.includes(c))
+            .map((q) => q[1]),
+        ).size;
+      expect(hang(1)).toBe(1);
+      expect(hang(7)).toBeGreaterThanOrEqual(4);
+      // 8: đuôi tóc buộc cao, nhìn ngang tách khỏi gáy và lay khi `sway`
+      expect(trai(8)).toBeLessThan(-R * 1.3);
+      expect(key(tocSau(S, "right", 1, 8).paint() as Img)).not.toBe(
+        key(tocSau(S, "right", 0, 8).paint() as Img),
+      );
+    },
+  );
 });
 
 describe("hai giới, hai cỡ, áo sinh từ dữ liệu", () => {
@@ -505,7 +628,7 @@ describe("sinh lại không lệch", () => {
       for (const S of SZ) {
         const files = fs.readdirSync(path.join(tmp, "lop", S.id)).sort();
         expect(files).toEqual(fs.readdirSync(repo(`docs/art/ngoai-hinh/l0/${S.id}`)).sort());
-        expect(files).toHaveLength(11);
+        expect(files).toHaveLength(9 + 2 * MA_TOC.length); // mỗi kiểu tóc hai tệp
         for (const f of files)
           expect(
             fs

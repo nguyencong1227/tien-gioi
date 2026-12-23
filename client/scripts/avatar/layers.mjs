@@ -173,7 +173,7 @@ const PART = {
   HAND_R: 9,
   HAND_L: 10,
 };
-const lerp = (a, b, t) => a + (b - a) * t;
+export const lerp = (a, b, t) => a + (b - a) * t;
 const mix = (p, q, t) => ({ x: lerp(p.x, q.x, t), y: lerp(p.y, q.y, t), d: lerp(p.d, q.d, t) });
 /** Nội suy từng khúc qua các mốc `[t, giá trị]`. */
 function curve(pts, t) {
@@ -466,7 +466,7 @@ export function headTileSize(S) {
   return { w: 2 * R + 12, h: 3 * R + 20, ox: R + 6, oy: R + 8 };
 }
 
-function knot(L, T, R, cx, d, ribbon = true) {
+export function knot(L, T, R, cx, d, ribbon = true) {
   const rx = R * 0.42;
   const ry = R * 0.38;
   const cy = T.oy - R - ry + 0.6;

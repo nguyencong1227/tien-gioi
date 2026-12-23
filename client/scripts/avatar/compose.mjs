@@ -4,8 +4,6 @@ import {
   bodyLayer,
   bootsLayer,
   faceTile,
-  hairBackTile,
-  hairFrontTile,
   headTileSize,
   MARKER,
   outfitLayer,
@@ -15,6 +13,7 @@ import {
 } from "./layers.mjs";
 import { skeleton } from "./rig.mjs";
 import { Surface } from "./surface.mjs";
+import { tocSau, tocTruoc } from "./toc.mjs";
 
 /** Dải bốn sắc [sáng, gốc, tối, mực] sinh từ MỘT màu gốc (quy ước nhuộm: `docs/art/NGOAI_HINH_LOP.md`). */
 export function rampOf(hex) {
@@ -79,8 +78,8 @@ export function frameLayers(S, look, dir, anim, f) {
     body: { layer: bodyLayer(S, J), x: 0, y: 0 },
     boots: { layer: bootsLayer(S, J), x: 0, y: 0 },
     outfit: { layer: outfitLayer(S, J, OUTFITS[look.outfit]), x: 0, y: 0 },
-    hairBack: { layer: hairBackTile(S, dir, J.pose.hair), x: hx, y: hy },
-    hairFront: { layer: hairFrontTile(S, dir), x: hx, y: hy },
+    hairBack: { layer: tocSau(S, dir, J.pose.hair, look.toc), x: hx, y: hy },
+    hairFront: { layer: tocTruoc(S, dir, look.toc), x: hx, y: hy },
     face: { layer: faceTile(S, dir), x: hx, y: hy },
     weapon: { layer: wt, x: J.weapon.x - wt.w / 2, y: J.weapon.y - wt.h / 2 },
   };
