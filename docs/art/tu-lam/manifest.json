@@ -1793,6 +1793,45 @@
         }
       ]
     },
+    "UI-01": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm (ảnh chụp trong game)",
+          "anh": "UI-01/T.png",
+          "chu_thich": "ảnh chụp bản tự làm ĐANG BẬT trong game: góc trên trái hộp 'Đạo Thể', nét viền kép, góc ke vàng, nền mực",
+          "co_goc": [150, 84],
+          "so_khung": 1,
+          "ngay": "2026-12-23"
+        }
+      ]
+    },
+    "UI-03": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm (ảnh chụp trong game)",
+          "anh": "UI-03/T.png",
+          "chu_thich": "ảnh chụp bản tự làm ĐANG BẬT trong game: ba thanh khí huyết / linh lực / tu vi có vạch chia, chữ số nằm trên thanh",
+          "co_goc": [244, 52],
+          "so_khung": 1,
+          "ngay": "2026-12-23"
+        }
+      ]
+    },
+    "UI-04": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm (ảnh chụp trong game)",
+          "anh": "UI-04/T.png",
+          "chu_thich": "ảnh chụp bản tự làm ĐANG BẬT trong game: ô 'Huyết' còn đan (sáng) và ô 'Linh' đã hết (mờ)",
+          "co_goc": [116, 54],
+          "so_khung": 1,
+          "ngay": "2026-12-23"
+        }
+      ]
+    },
     "UI-05": {
       "phuong_an": [
         {
@@ -1802,6 +1841,32 @@
           "chu_thich": "con trỏ kiếm ngọc 32x32 (chỉ máy tính có chuột), điểm bấm ở mũi kiếm: thường (thép lam) / bấm được (rực vàng) / không được (xỉn + vòng cấm đỏ)",
           "co_goc": [32, 32],
           "so_khung": 3,
+          "ngay": "2026-12-23"
+        }
+      ]
+    },
+    "UI-06": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm (ảnh chụp trong game)",
+          "anh": "UI-06/T.png",
+          "chu_thich": "ảnh chụp bản tự làm ĐANG BẬT trong game: khung 1 vạch nét bút dưới tiêu đề, khung 2 góc ke dưới trái của hộp 'Đạo Thể'",
+          "co_goc": [215, 32],
+          "so_khung": 2,
+          "ngay": "2026-12-23"
+        }
+      ]
+    },
+    "UI-08": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm (ảnh chụp trong game)",
+          "anh": "UI-08/T.png",
+          "chu_thich": "ảnh chụp bản tự làm ĐANG BẬT trong game: Đột phá, Đả tọa, Kiếm khí, Chém; ký hiệu nét bút, vành vàng",
+          "co_goc": [156, 156],
+          "so_khung": 1,
           "ngay": "2026-12-23"
         }
       ]
