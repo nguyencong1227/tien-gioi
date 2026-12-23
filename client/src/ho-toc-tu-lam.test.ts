@@ -223,15 +223,17 @@ describe("Hổ tộc tự làm: nét riêng từng loài", () => {
     const co: Mau = (r, g, b) => g > r + 15 && g > b + 25;
     const chopDuoi = (b: number) => {
       const p = moi("bach_van_thieu_ho", b);
-      for (let x = 24; x > 0; x--) if (solid(p, x, 10)) return x;
-      return -1;
+      let xa = -1;
+      for (let y = 0; y < 10; y++)
+        for (let x = 0; x < 24; x++) if (solid(p, x, y)) xa = Math.max(xa, x);
+      return xa;
     };
     for (const b of [0, 1]) {
       const p = moi("bach_van_thieu_ho", b);
       expect(dem(p, co, [36, 47, 22, 42])).toBeGreaterThanOrEqual(25);
       expect(dem(p, () => true, [27, 48, 0, 15])).toBe(0);
     }
-    expect(chopDuoi(1) - chopDuoi(0)).toBeGreaterThanOrEqual(2);
+    expect(chopDuoi(1) - chopDuoi(0)).toBeGreaterThanOrEqual(5);
   });
   it.each([0, 1])("Ban Văn Hổ nhịp %i: vằn đen dày, bông lau trước và sau thân", (b) => {
     const p = moi("ho_van", b);
@@ -257,13 +259,15 @@ describe("Hổ tộc tự làm: nét riêng từng loài", () => {
         hangTB(moi("ho_kim_cuong", 1), dung(c)) - hangTB(moi("ho_kim_cuong", 0), dung(c)),
       ).toBeLessThanOrEqual(-2);
   });
-  it("Bạch Văn Mãnh Hổ: to nhất bầy, vằn ngang liền giữa trán, chỉ nhịp 2 mới gầm", () => {
+  it("Bạch Văn Mãnh Hổ: to nhất bầy, vai u cao ngang đỉnh đầu, vằn ngang liền giữa trán, chỉ nhịp 2 mới gầm", () => {
     const to = dienTich("bach_van_manh_ho");
     for (const id of IDS) if (id !== "bach_van_manh_ho") expect(dienTich(id)).toBeLessThan(to);
     for (const b of [0, 1])
       expect(
         dem(moi("bach_van_manh_ho", b), dung(0x262a3a), [32, 42, 10 + b, 12 + b]),
       ).toBeGreaterThanOrEqual(10);
+    for (const b of [0, 1])
+      expect(dem(moi("bach_van_manh_ho", b), () => true, [19, 27, 7 + b, 8 + b])).toBe(8);
     expect(dem(moi("bach_van_manh_ho", 0), MIENG)).toBe(0);
     expect(dem(moi("bach_van_manh_ho", 1), MIENG)).toBeGreaterThanOrEqual(4);
   });
