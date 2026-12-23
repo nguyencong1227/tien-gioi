@@ -510,6 +510,42 @@ export const AMBUSH_SCENES: readonly AmbushScene[] = [
     tiers: ["leader"],
     source: "site/assets/content-ClG6Ha-i.json#ev.hd_rung_tang_le_vuon",
   },
+  // === U HÙNG LĨNH (núi tuyết của Hùng tộc, giữ lời thề; Nguyên Anh): #2508 lát Hùng-B ===
+  {
+    id: "u_hung_linh_hang_am",
+    text: "Một cửa hang giữa tuyết {dia_danh} ấm lạ thường, hơi trắng phả ra từng nhịp. Ngươi vừa ghé mắt vào thì một {ke_dich} đang ngủ đông mở mắt, chậm rãi chống người đứng dậy.",
+    mapIds: ["u_hung_linh"],
+    tiers: ["normal"],
+    source: "/content/encounters/bien_co/hoang_da.yaml#ev.bc_hd_gau_thuc_giac",
+  },
+  {
+    id: "u_hung_linh_loi_the",
+    text: "Một {ke_dich} ngồi chắn bên bia đá phủ tuyết ở {dia_danh}, đòi người qua đường lập lời thề. Ngươi không đáp, nó gầm một tiếng rồi đứng lên bít lối.",
+    mapIds: ["u_hung_linh"],
+    tiers: ["normal"],
+    source: "/content/encounters/hoang_da/yeu_vuc.yaml#ev.hd_yeu_hung_loi_the",
+  },
+  {
+    id: "u_hung_linh_bia_nghieng",
+    text: "Tấm bia thề ở {dia_danh} nghiêng trong tuyết, chẳng còn gấu nào canh. Một {ke_dich} đã chiếm chỗ dưới chân bia, ngẩng lên khi nghe tiếng chân ngươi.",
+    mapIds: ["u_hung_linh"],
+    tiers: ["elite"],
+    source: "/content/encounters/giao_chien.yaml#ev.yeu_thu_lang_thang",
+  },
+  {
+    id: "u_hung_linh_doi_ngu",
+    text: "Ngọn đồi phủ tuyết dưới chân ngươi ở {dia_danh} bỗng phập phồng. Đó không phải đồi: một {ke_dich} bị đánh thức, rũ tuyết khỏi lưng và cúi xuống nhìn ngươi.",
+    mapIds: ["u_hung_linh"],
+    tiers: ["normal"],
+    source: "/content/encounters/di_bao.yaml#ev.di_bao_van_son",
+  },
+  {
+    id: "u_hung_linh_hang_bi_chiem",
+    text: "Hang gấu trên sườn {dia_danh} lạnh ngắt, rơm lót bị ủi tung. Một {ke_dich} to lớn đã chiếm hang, ngóc đầu chặn ngang lối núi hẹp duy nhất.",
+    mapIds: ["u_hung_linh"],
+    tiers: ["leader"],
+    source: "/content/encounters/giao_chien.yaml#ev.yeu_thu_lang_thang",
+  },
 ];
 /**
  * Bảng kẻ chặn đường thật (CD5b #1065; A nhập vì D / E / G chưa kịp, chọn từ THỰC ĐƠN do `server/src/balance/chan-duong.ts` đo: người chơi đúng bậc `minStep` mặc đồ tốt nhất chỉ đánh thường, thắng
@@ -1175,6 +1211,52 @@ export const AMBUSH_FOES: readonly AmbushFoeGroup[] = [
     maxStep: 21,
     tier: "leader",
     foes: [{ kind: "hac_giao", count: 1 }],
+  },
+  // === U HÙNG LĨNH (Nguyên Anh, bậc 16-18): #2508 lát Hùng-B ===
+  {
+    id: "u_hung_linh_au_doi",
+    name: "Đôi Hùng Ấu Giành Ăn",
+    mapId: "u_hung_linh",
+    minStep: 16,
+    maxStep: 18,
+    tier: "normal",
+    foes: [{ kind: "hung_au", count: 2 }],
+  },
+  {
+    id: "u_hung_linh_hac_le",
+    name: "Hắc Hùng Lạc Đàn",
+    mapId: "u_hung_linh",
+    minStep: 16,
+    maxStep: 18,
+    tier: "normal",
+    foes: [{ kind: "hung_non", count: 1 }],
+  },
+  {
+    id: "u_hung_linh_thiet_bi_le",
+    name: "Thiết Bì Hùng Canh Hang",
+    mapId: "u_hung_linh",
+    minStep: 17,
+    maxStep: 18,
+    tier: "normal",
+    foes: [{ kind: "thiet_bi_hung", count: 1 }],
+  },
+  {
+    id: "u_hung_linh_lang_bia",
+    name: "Bầy Sói Chiếm Bia Thề",
+    mapId: "u_hung_linh",
+    minStep: 16,
+    maxStep: 18,
+    tier: "elite",
+    foes: [{ kind: "lang", count: 3 }],
+  },
+  {
+    id: "u_hung_linh_mang_hang",
+    name: "Xích Mãng Chiếm Hang Gấu",
+    mapId: "u_hung_linh",
+    minStep: 16,
+    maxStep: 18,
+    tier: "leader",
+    foes: [{ kind: "mang", count: 1 }],
   },
 ];
 

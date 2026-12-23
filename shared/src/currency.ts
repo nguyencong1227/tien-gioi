@@ -133,6 +133,11 @@ export const ITEM_VALUE: Record<string, number> = {
   // Xà Quân Nghịch Lân: vật chứng nhiệm vụ, giá trị 0 = KHÔNG bán được (như van_tuong_ho_dien); ITEM_VALUE vẫn KHAI khoá (currency.test.ts + data-integrity.test.ts).
   xa_quan_nghich_lan: 0,
   // Nguyên liệu Hổ tộc (#2439 lát Hổ-A3): giá ĐÚNG BẰNG nguyên liệu sói bị thay trong công thức `*_cop` (Da Lang / Nanh Trăng 380, Cốt Lang Vương 500) để đổi 1:1 không rẻ hơn; đo bằng yeu-toc-kinh-te.test.ts
+  // Nguyên liệu Hùng tộc (#2526 lát Hùng-A3): giá ĐÚNG BẰNG nguyên liệu Hàn Vân cùng nhịp (tượng cốt / độc tước nang)
+  hung_bi: 180,
+  hung_dam: 270,
+  hung_chuong: 180,
+  thai_nhac_dam: 270,
   ho_bi: 380,
   ho_nha: 380,
   ho_cot: 500,
