@@ -72,7 +72,18 @@ describe("tư thế niệm chiêu + nhuộm vệt theo hệ (#2365 PR 4)", () =>
   });
 
   it("đường hình ghép hỏi hàng theo `avatarWantedState(state, e.cast, now)` (không đè gục / bị đánh) và vệt theo trạng thái thân THẬT SỰ phát (`f.state`)", () => {
-    expect(scene).toContain("avatarWantedState(state, e.cast, this.time.now)");
+    expect(scene).toMatch(
+      /avatarWantedState\(state, e\.cast, this\.time\.now, \{\s*meditating: ext\?\.meditating === true,\s*running: tr\.running,\s*\}\)/,
+    );
+    // vận tốc đo từ vị trí vẽ, có độ trễ vào / ra; tốc độ cơ bản = `statsFor` (cùng công thức với dự đoán di chuyển), đả tọa = `p.meditating`, ở CẢ hai chỗ gọi (mình + người khác)
+    expect(scene).toContain(
+      "tr.running = nextRunning(tr.running, isMoving ? v : 0, ext?.base ?? 0);",
+    );
+    expect(
+      scene.match(
+        /\{ base: statsFor\(p\.realm, p\.tier, p\)\.speed, meditating: Boolean\(p\.meditating\) \}/g,
+      )?.length,
+    ).toBe(2);
     expect(scene).toContain('this.syncFxTrail(e, who === "me", f.state ?? avState, dir);');
     // bản dựng sẵn vẫn theo trạng thái cũ (`animKey` dùng `state`, không phải `avState`)
     expect(scene).toContain("const animKey = playerAnimKey(prefix, state, dir);");

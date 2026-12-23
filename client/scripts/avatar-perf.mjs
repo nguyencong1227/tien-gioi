@@ -6,7 +6,7 @@ import path from "node:path";
 export const AVATAR_PACK_URL = "/assets/avatar/";
 
 /**
- * Đường dẫn tệp thật của một yêu cầu `/assets/avatar/<...>` trong thư mục gói `packDir` (gói L0 ở `docs/art/ngoai-hinh/l0`, chưa nằm trong `client/dist`), hoặc `null` nếu địa chỉ không thuộc gói,
+ * Đường dẫn tệp thật của một yêu cầu `/assets/avatar/<...>` trong thư mục gói `packDir` (mặc định là bản dựng thật `client/dist/assets/avatar`), hoặc `null` nếu địa chỉ không thuộc gói,
  * thoát khỏi thư mục (`..`, kể cả `%2e%2e`), là thư mục, hoặc không có. Dùng chung cho `measure-mobile-perf.mjs` và `leak-test.mjs`; KHÔNG ghi gì.
  */
 export function avatarPackFile(urlPath, packDir) {

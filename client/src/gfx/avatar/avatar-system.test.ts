@@ -246,21 +246,34 @@ describe("AvatarSystem", () => {
     expect(r.anim?.flip).toBe(true);
   });
 
-  it("hurt dùng hàng idle (L0 chưa có hình bị đánh); die không có hình: fallback và THẢ hàng đang giữ", async () => {
+  it("gói L0 có hình hurt / die / meditate / run (#2002): mỗi trạng thái xin ĐÚNG hàng của mình", async () => {
     const { sys } = make();
     const key = sys.lookKeyFor(view());
     const user: AvatarUser = {};
     await flush();
     sys.frame(user, key, "idle", "down", false, 0);
     ticks(sys, 0);
-    const idle = sys.frame(user, key, "idle", "down", false, 200);
-    const hurt = sys.frame(user, key, "hurt", "down", true, 210);
-    expect(hurt.step).toBe("use");
-    expect(hurt.state).toBe("idle"); // `hurt` xin hàng `idle` (gói chưa vẽ bị đánh)
-    expect(hurt.anim?.key).toBe(idle.anim?.key);
+    for (const st of ["hurt", "die", "meditate", "run"] as const) {
+      sys.frame(user, key, st, "down", true, 300);
+      ticks(sys, 300);
+      const g = sys.frame(user, key, st, "down", true, 700);
+      expect(g.state, st).toBe(st);
+      expect(["use", "keep"], st).toContain(g.step);
+    }
+  });
+
+  it("trạng thái KHÔNG có hình (gói cũ thiếu die): fallback và THẢ hàng đang giữ", async () => {
+    const { sys } = make();
+    const key = sys.lookKeyFor(view());
+    const user: AvatarUser = {};
+    await flush();
+    sys.frame(user, key, "idle", "down", false, 0);
+    ticks(sys, 0);
     expect(user.want).toBeDefined();
-    const die = sys.frame(user, key, "die", "down", true, 220);
-    expect(die).toEqual({ step: "fallback", anim: null, state: null });
+    const die = (sys as unknown as { states: Set<string> }).states;
+    die.delete("die");
+    const f = sys.frame(user, key, "die", "down", true, 220);
+    expect(f).toEqual({ step: "fallback", anim: null, state: null });
     expect(user.want).toBeUndefined();
   });
 

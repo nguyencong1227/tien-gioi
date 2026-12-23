@@ -3,15 +3,31 @@ import { describe, expect, it } from "vitest";
 import { AVATAR_STATES, CAST_POSES, castStateOf, type AvatarState } from "@tien-gioi/shared";
 import type { PlayerAnimState } from "../anim/player-anim";
 import { AVATAR_ART_L0 } from "./look-assets";
-import { avatarStateFor, avatarStep, avatarWantedState } from "./avatar-state";
+import {
+  avatarStateFor,
+  avatarStep,
+  avatarWantedState,
+  newSpeedTrack,
+  nextRunning,
+  RUN_ENTER_RATIO,
+  RUN_EXIT_RATIO,
+  SPEED_TELEPORT_PX_S,
+  stepSpeedTrack,
+} from "./avatar-state";
 
 const L0 = new Set<AvatarState>(AVATAR_ART_L0.states);
 const ALL = new Set<AvatarState>(AVATAR_STATES);
 const PLAYER_STATES: PlayerAnimState[] = ["idle", "walk", "slash", "hurt", "die"];
 
 describe("avatarStateFor", () => {
-  it("gói L0 (idle / walk / slash): ba trạng thái có hình giữ nguyên, hurt dùng idle, die không có hình", () => {
-    expect(PLAYER_STATES.map((s) => avatarStateFor(s, L0))).toEqual([
+  it("gói L0 hiện nay (#2002) có đủ năm trạng thái người chơi: mỗi trạng thái xin đúng hàng của mình", () => {
+    expect(PLAYER_STATES.map((s) => avatarStateFor(s, L0))).toEqual(PLAYER_STATES);
+    for (const st of ["run", "hurt", "die", "meditate"] as const) expect(L0.has(st), st).toBe(true);
+  });
+
+  it("gói CŨ (idle / walk / slash): ba trạng thái có hình giữ nguyên, hurt dùng idle, die không có hình", () => {
+    const old = new Set<AvatarState>(["idle", "walk", "slash"]);
+    expect(PLAYER_STATES.map((s) => avatarStateFor(s, old))).toEqual([
       "idle",
       "walk",
       "slash",
@@ -87,5 +103,95 @@ describe("niệm chiêu (#2365 PR 4)", () => {
     const got = CAST_POSES.map((pose) => avatarWantedState("slash", { pose, until: 10 }, 0));
     expect(new Set(got).size).toBe(CAST_POSES.length);
     expect(got).toEqual(POSES);
+  });
+});
+
+describe("avatarWantedState: meditate / run (#2002)", () => {
+  const none = undefined;
+  it("đứng yên mà đang đả tọa: meditate; đang đi thì KHÔNG (đả tọa chỉ khi đứng yên)", () => {
+    expect(avatarWantedState("idle", none, 0, { meditating: true })).toBe("meditate");
+    expect(avatarWantedState("walk", none, 0, { meditating: true })).toBe("walk");
+    expect(avatarWantedState("idle", none, 0, { meditating: false })).toBe("idle");
+    expect(avatarWantedState("idle", none, 0)).toBe("idle");
+  });
+
+  it("đang đi mà chạy nhanh: run; đứng yên / đánh không bị đổi", () => {
+    expect(avatarWantedState("walk", none, 0, { running: true })).toBe("run");
+    expect(avatarWantedState("walk", none, 0, { running: false })).toBe("walk");
+    expect(avatarWantedState("idle", none, 0, { running: true })).toBe("idle");
+    expect(avatarWantedState("slash", none, 0, { running: true, meditating: true })).toBe("slash");
+  });
+
+  it("gục / bị đánh thắng đả tọa và chạy; niệm chiêu thắng cả hai", () => {
+    for (const st of ["die", "hurt"] as const)
+      expect(avatarWantedState(st, none, 0, { running: true, meditating: true }), st).toBe(st);
+    const cast = { pose: CAST_POSES[0], until: 100 };
+    expect(avatarWantedState("walk", cast, 50, { running: true })).toBe(castStateOf(CAST_POSES[0]));
+    expect(avatarWantedState("idle", cast, 50, { meditating: true })).toBe(
+      castStateOf(CAST_POSES[0]),
+    );
+    expect(avatarWantedState("walk", cast, 150, { running: true })).toBe("run"); // hết niệm
+  });
+});
+
+describe("đo vận tốc + nextRunning (#2002: run khi >= 1,25 x tốc độ cơ bản, có độ trễ)", () => {
+  const BASE = 200;
+  /** Đi thẳng `speed` px / giây trong `ms` ms, mẫu mỗi 50 ms; trả vận tốc đo cuối. */
+  const walk = (tr: ReturnType<typeof newSpeedTrack>, speed: number, ms: number, t0 = 0) => {
+    let v = 0;
+    let t = t0;
+    for (; t <= t0 + ms; t += 50) v = stepSpeedTrack(tr, (speed * t) / 1000, 0, t);
+    return v;
+  };
+
+  it("đi đều ở tốc độ cơ bản: vận tốc đo ~ tốc độ cơ bản, KHÔNG chạy; đi 1,5 lần: chạy", () => {
+    const a = newSpeedTrack();
+    const v1 = walk(a, BASE, 2000);
+    expect(v1).toBeGreaterThan(BASE * 0.9);
+    expect(v1).toBeLessThan(BASE * 1.1);
+    expect(nextRunning(false, v1, BASE)).toBe(false);
+    const b = newSpeedTrack();
+    const v2 = walk(b, BASE * 1.5, 2000);
+    expect(nextRunning(false, v2, BASE)).toBe(true);
+  });
+
+  it("độ trễ: vào ở >= 1,25 lần, ra ở < 1,1 lần, giữa hai ngưỡng giữ nguyên", () => {
+    expect(RUN_ENTER_RATIO).toBe(1.25);
+    expect(RUN_EXIT_RATIO).toBe(1.1);
+    expect(nextRunning(false, BASE * 1.25, BASE)).toBe(true);
+    expect(nextRunning(false, BASE * 1.24, BASE)).toBe(false);
+    expect(nextRunning(true, BASE * 1.12, BASE)).toBe(true); // giữa hai ngưỡng: giữ
+    expect(nextRunning(false, BASE * 1.12, BASE)).toBe(false);
+    expect(nextRunning(true, BASE * 1.09, BASE)).toBe(false);
+  });
+
+  it("tốc độ cơ bản không hợp lệ / vận tốc lạ: không chạy, không ném", () => {
+    for (const base of [0, -5, NaN, Infinity * 0])
+      expect(nextRunning(true, 999, base), String(base)).toBe(false);
+    expect(nextRunning(true, NaN, BASE)).toBe(false);
+  });
+
+  it("làm mượt: một mẫu nhảy đơn lẻ không bật chạy ngay; dịch chuyển tức thời (qua cổng) đặt lại về 0", () => {
+    const tr = newSpeedTrack();
+    walk(tr, BASE, 1000);
+    // một bước dài bất thường nhưng dưới ngưỡng dịch chuyển (vd người khác cập nhật vị trí dồn): EMA không vọt qua ngưỡng chạy
+    const before = tr.v;
+    const t = tr.t + 100;
+    const v = stepSpeedTrack(tr, tr.x + 40, 0, t); // 400 px / s tức thời
+    expect(v).toBeLessThan(BASE * 1.25);
+    expect(v).toBeGreaterThan(before);
+    const tp = stepSpeedTrack(tr, tr.x + 500, 0, t + 100); // 5000 px / s: dịch chuyển
+    expect(SPEED_TELEPORT_PX_S).toBeLessThan(5000);
+    expect(tp).toBe(0);
+    expect(tr.v).toBe(0);
+  });
+
+  it("mẫu đầu tiên, thời gian đứng / lùi, toạ độ hỏng: vận tốc 0, không ném", () => {
+    const tr = newSpeedTrack();
+    expect(stepSpeedTrack(tr, 10, 10, 1000)).toBe(0);
+    expect(stepSpeedTrack(tr, 20, 10, 1000)).toBe(0); // dt = 0
+    expect(stepSpeedTrack(tr, 30, 10, 900)).toBe(0); // thời gian lùi
+    expect(stepSpeedTrack(tr, NaN, 0, 1100)).toBe(0);
+    expect(stepSpeedTrack(tr, 40, 10, 1200)).toBe(0); // sau toạ độ hỏng, mẫu kế đặt lại
   });
 });

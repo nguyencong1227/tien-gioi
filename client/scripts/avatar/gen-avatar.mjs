@@ -8,9 +8,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
+import { MA_CHOANG } from "./ao-choang.mjs";
 import { MA_HAI } from "./hai.mjs";
 import { fileURLToPath, URL } from "node:url";
-import { composeFrame, frameLayers, LOOKS, OUTFIT_BAC } from "./compose.mjs";
+import { composeFrame, frameLayers, LOOKS, OUTFIT_BAC, OUTFITS_NT } from "./compose.mjs";
 import { writeGlow, writeGlowShots, writeGlowTuLam } from "./fx-glow.mjs";
 import { writeFx, writeFxShots, writeFxTuLam } from "./fx-slash.mjs";
 import { writeSlam, writeSlamShots, writeSlamTuLam } from "./fx-slam.mjs";
@@ -129,6 +130,18 @@ export function writeYPhuc(dir) {
           path.join(dir, S.id, `outfit-${id}-${g}.png`),
           bodySheet(S, g, "outfit", { ...LOOKS[g], outfit: id }).toPNG(),
         );
+}
+
+/** Y phục ngoại trang (khoá = mã ô `outfit`) + áo choàng: thư mục RIÊNG `ngoai-trang/<cỡ>/`, CHƯA vào gói game (mỗi tờ 1,24 MB RAM, trần 32 MB; chờ kho lớp #2542). */
+export const Y_PHUC_NT = Object.keys(OUTFITS_NT);
+export function writeNgoaiTrang(dir) {
+  for (const S of Object.values(SIZES))
+    for (const g of GENDERS) {
+      const ghi = (ten, lop, look) =>
+        write(path.join(dir, S.id, `${ten}-${g}.png`), bodySheet(S, g, lop, look).toPNG());
+      for (const id of Y_PHUC_NT) ghi(`outfit-${id}`, "outfit", { ...LOOKS[g], outfit: id });
+      for (const m of MA_CHOANG) ghi(`cloak-${m}`, "cloak", { ...LOOKS[g], choang: m });
+    }
 }
 
 /** Hài ngoại trang (mã 1 ở `l0/`): thư mục RIÊNG `hai/<cỡ>/`, chép vào gói game cùng `l0/`. */
@@ -325,6 +338,7 @@ export function writeShots(dir) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   writeLayers(arg("--lop", "docs/art/ngoai-hinh/l0"));
   writeYPhuc(arg("--y-phuc", "docs/art/ngoai-hinh/y-phuc"));
+  writeNgoaiTrang(arg("--ngoai-trang", "docs/art/ngoai-hinh/ngoai-trang"));
   writeHai(arg("--hai", "docs/art/ngoai-hinh/hai"));
   writeTuLam(arg("--tu-lam", "docs/art/tu-lam"));
   writeFxTuLam(arg("--tu-lam", "docs/art/tu-lam"));

@@ -88,6 +88,40 @@ describe("AvatarLayerStore", () => {
     expect(store.loadedAnchors()).toBe(a.anchors);
   });
 
+  it("áo choàng (`cloak`, B 23/12): người mặc áo choàng CÓ hình nạp thêm đúng tờ `cloak-<mã>-<giới>.png` và `assets.images.cloak` có mặt; người không mặc thì không nạp tờ nào của cloak", async () => {
+    const calls: string[] = [];
+    const store = new AvatarLayerStore({
+      manifest: { ...AVATAR_ART_L0, cloak: [2] },
+      baseUrl: "/assets/avatar/",
+      retryMs: 1000,
+      clock: () => 0,
+      fetchJson: async () => JSON.parse(fs.readFileSync(dir + "anchors.json", "utf-8")),
+      decode: async (url) => {
+        const file = url.slice(url.lastIndexOf("/") + 1);
+        calls.push(file);
+        if (file.startsWith("cloak-")) return { w: 1, h: 1, data: new Uint8ClampedArray(4) };
+        return decodePNG(fs.readFileSync(dir + file));
+      },
+    });
+    const wearing = (cloak: number): AvatarLookSpec => ({
+      ...spec(),
+      look: { ...spec().look, cloak },
+    });
+    const k2 = store.register(wearing(2));
+    const k0 = store.register(wearing(0));
+    expect(k2).not.toBe(k0);
+    await flush();
+    expect(store.assets(k2)!.images.cloak).toBeDefined();
+    expect(store.assets(k2)!.palettes.cloak).toBe(store.assets(k2)!.palettes.outfit);
+    expect(store.assets(k0)!.images.cloak).toBeUndefined();
+    expect(calls.filter((f) => f.startsWith("cloak-"))).toEqual(["cloak-2-nam.png"]);
+    // mã 3 chưa có hình trong bộ hình này: coi như không mặc, không nạp tờ nào
+    const k3 = store.register(wearing(3));
+    await flush();
+    expect(store.assets(k3)!.images.cloak).toBeUndefined();
+    expect(calls.filter((f) => f.startsWith("cloak-"))).toEqual(["cloak-2-nam.png"]);
+  });
+
   it("dùng chung tệp: hai người khác giới / khác màu nạp mỗi tệp ĐÚNG MỘT lần, bảng neo một lần", async () => {
     const { store, calls } = harness();
     store.register(spec("nam", 0));
