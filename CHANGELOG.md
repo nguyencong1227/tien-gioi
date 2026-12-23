@@ -5,6 +5,7 @@
 ## [Chưa phát hành] — sau v0.7.0
 
 ### Máy chủ
+- **Thính Kinh Trạm (Linh Viên Sơn) có hai người để trò chuyện (#2499):** trạm trưởng Tạ Thanh Lam và người chép kinh Tô Mặc. Chỉ có lời thoại, chưa có nhiệm vụ hay mua bán.
 - **Hai trùm Viên tộc đã xuất hiện ở Linh Viên Sơn (#2486):** Đại Thánh Viên (trùm nhỏ) và Thính Pháp Viên Vương (trùm chương) mỗi loài một con ở vùng sâu. Chưa có nguyên liệu riêng và nhiệm vụ của hai trùm này.
 - **Ba nguyên liệu riêng của Viên tộc (Viên Mao, Viên Tâm Huyết, Xuyên Bích Giác) rơi ở Linh Viên Sơn, và ba cách rèn thay thế nữa cho kiếm / bào / phù Hóa Thần ở thợ rèn Tuyết Đao Quan (#2472):** đổi một phần nguyên liệu sói sang nguyên liệu vượn cùng giá; vẫn cần nguyên liệu Lang Hoang, công thức cũ giữ nguyên. Icon tạm.
 - **Ba nguyên liệu riêng của Hổ tộc (Hổ Bì, Hổ Nha, Hổ Cốt) rơi ở Liệt Hổ Hoang, và ba cách rèn thay thế cho kiếm / bào / phù Hóa Thần ở thợ rèn Tuyết Đao Quan (#2439):** đổi một phần nguyên liệu sói sang nguyên liệu hổ cùng giá; vẫn cần nguyên liệu Lang Hoang, công thức cũ giữ nguyên. Icon tạm.

@@ -17,6 +17,7 @@ import {
   HO_LAM_HAI_ID,
   LIET_HO_HOANG_ID,
   LANG_HOANG_ID,
+  LINH_VIEN_SON_ID,
   TRIEU_KHU_ID,
   U_HON_DIEN_ID,
   KIEM_TRACH_ID,
@@ -156,6 +157,11 @@ describe("chuyển bản đồ: hợp đồng (M3 bước 1)", () => {
       "tram_truong_mi_anh",
       "ba_tra_mi_anh",
     ]);
+    // Linh Viên Sơn (#2499): hai NPC trạm, chỉ lời thoại
+    expect(npcsOfMap(LINH_VIEN_SON_ID).map((n) => n.id)).toEqual([
+      "thinh_kinh_tram_truong",
+      "thinh_kinh_chep_kinh",
+    ]);
     // mọi NPC thuộc đúng một bản đồ có thật
     expect(
       npcsOfMap(DEFAULT_MAP_ID).length +
@@ -169,6 +175,7 @@ describe("chuyển bản đồ: hợp đồng (M3 bước 1)", () => {
         npcsOfMap(KIEM_TRACH_ID).length +
         npcsOfMap(THIEN_MON_HA_ID).length +
         npcsOfMap(HO_LAM_HAI_ID).length +
+        npcsOfMap(LINH_VIEN_SON_ID).length +
         npcsOfMap(LIET_HO_HOANG_ID).length,
     ).toBe(NPCS.length);
     expect(npcsOfMap("constructor")).toEqual([]);

@@ -188,4 +188,26 @@ describe("UI-09 huy hiệu trạng thái", () => {
       for (let b = a + 1; b < mat.length; b++)
         expect(mat[a]!.filter((v, i) => v !== mat[b]![i]).length).toBeGreaterThanOrEqual(25);
   });
+  it("khiên và tụ lực (vòng đồng tâm) khác TÔNG chứ không chỉ khác dáng (góp ý B #2498): khiên lam, tụ lực trắng ngà ấm", () => {
+    const tong = (id: string) => {
+      const p = khung(
+        "UI-09",
+        20,
+        trangThai().findIndex(([x]) => x === id),
+      );
+      let s = 0;
+      let n = 0;
+      for (let y = 4; y < 16; y++)
+        for (let x = 4; x < 16; x++) {
+          const [r, g, b] = px(p, x, y);
+          if (r! + g! + b! < 300) continue; // nền đế
+          s += r! - b!;
+          n++;
+        }
+      expect(n).toBeGreaterThanOrEqual(30);
+      return s / n;
+    };
+    expect(tong("shield")).toBeLessThan(-40);
+    expect(tong("windup")).toBeGreaterThan(20);
+  });
 });
