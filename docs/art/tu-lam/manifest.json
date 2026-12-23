@@ -1650,6 +1650,146 @@
         }
       ]
     },
+    "Q-75": {
+      "doi_tuong": "Dã Viên",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-75/hien-tai.png",
+        "chu_thich": "đang mượn hình Hôi Lang đổi màu",
+        "co_goc": [40, 40]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-75/T.png",
+          "chu_thich": "Dã Viên 40x40 x2 nhịp: vượn hoang nhỏ chạy bốn chân, đuôi dài cong móc câu, vác túi vải giật được, tay cầm hòn đá",
+          "co_goc": [40, 40],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-76": {
+      "doi_tuong": "Bạch Viên",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-76/hien-tai.png",
+        "chu_thich": "đang mượn hình Hôi Lang đổi màu",
+        "co_goc": [40, 40]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-76/T.png",
+          "chu_thich": "Bạch Viên 40x40 x2 nhịp: vượn trắng con ngồi xếp bằng trên phiến đá, tay lần chuỗi quả rừng đỏ, nhịp 2 mở miệng nhại kinh",
+          "co_goc": [40, 40],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-77": {
+      "doi_tuong": "Linh Viên",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-77/hien-tai.png",
+        "chu_thich": "đang mượn hình Hôi Lang đổi màu",
+        "co_goc": [40, 40]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-77/T.png",
+          "chu_thich": "Linh Viên 40x40 x2 nhịp: vượn lông xanh rêu đứng hai chân, vòng lá trên đầu, nâng quả cầu linh khí xanh, nhịp 2 cầu lớn lên",
+          "co_goc": [40, 40],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-78": {
+      "doi_tuong": "Thông Tý Viên",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-78/hien-tai.png",
+        "chu_thich": "đang mượn hình Hôi Lang đổi màu",
+        "co_goc": [40, 40]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-78/T.png",
+          "chu_thich": "Thông Tý Viên 40x40 x2 nhịp: vượn vàng nâu thân nhỏ, hai tay dài chạm đất đung đưa ngược nhịp, ấn đồng vuông đeo trước ngực",
+          "co_goc": [40, 40],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-79": {
+      "doi_tuong": "Kim Cương Viên",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-79/hien-tai.png",
+        "chu_thich": "đang mượn hình Hắc Hổ đổi màu",
+        "co_goc": [48, 48]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-79/T.png",
+          "chu_thich": "Kim Cương Viên 48x48 x2 nhịp: vượn đồng vai rộng chống nắm đấm, da kim loại bóng, hai hàng sẹo hương đốt trên lưng, đai sắt đinh tán",
+          "co_goc": [48, 48],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-80": {
+      "doi_tuong": "Thính Kinh Bạch Viên",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-80/hien-tai.png",
+        "chu_thich": "đang mượn hình Hắc Hổ đổi màu",
+        "co_goc": [48, 48]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-80/T.png",
+          "chu_thich": "Thính Kinh Bạch Viên 48x48 x2 nhịp: vượn trắng già đứng, khăn cam vắt vai, mở cuộn kinh trước ngực, nhịp 2 giơ ngón tay giảng",
+          "co_goc": [48, 48],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-81": {
+      "doi_tuong": "Bạch Mi Viên Tôn",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-81/hien-tai.png",
+        "chu_thich": "đang mượn hình Hắc Hổ đổi màu",
+        "co_goc": [48, 48]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-81/T.png",
+          "chu_thich": "Bạch Mi Viên Tôn 48x48 x2 nhịp: vượn xám bạc lưng còng, lông mày trắng dài chấm vai bay theo nhịp, móng dài cào vách đá toé mảnh vụn",
+          "co_goc": [48, 48],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
     "T-01": {
       "phuong_an": [
         {
