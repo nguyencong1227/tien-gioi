@@ -103,3 +103,13 @@ Trần RAM của cả hệ là `static.avatar.decodedMaxMb` = **32 MB** (A chố
 - `check:budget` mục 3b in "RAM thực giữ tối đa" = `min(cả gói, 24 MB)` + một tờ đang giải mã, phải <= 32 MB. Với dạng chỉ số, gói còn dư chỗ gấp ba lần trước khi chạm trần 24 MB.
 - **Một ngoại hình phải vừa trong kho**: tờ lớn nhất của mỗi ô (thân, hài, áo, áo choàng, tóc trước / sau, mặt, vũ khí) cộng lại <= 24 MB.
 - Nếu gói lớn lên quá trần, cảnh đông làm kho bỏ rồi nạp lại: hàng ghép chờ như lúc chưa tải xong, không lỗi; số tờ đã bỏ ở `store.stats().evicted`.
+
+**Trang ghép hàng được tạo TRƯỚC (#2594).** Hàng ghép của mọi người ghép lên các trang canvas 1000 x 416 (1,66 MB mỗi trang, trần theo bậc máy: Thấp 2 / Vừa 4 / Cao 8 / Rất cao 16, ghi ở `perf-budget.json` `pagesByTier`). Tạo một canvas mới tốn ~2,5 ms thật (~15 ms khi CPU chậm 6 lần) và không chia nhỏ được, nên nếu để lúc ghép thì khung đó vượt ngân sách "ghép CPU khung lâu nhất" (<= 4 ms quy về CPU 4x). Vì vậy:
+
+- **Lúc dựng hệ (màn tải):** `AvatarController.prewarmInitialPages()` tạo sẵn `AVATAR_PREWARM_PAGES` = 4 trang đầu, kẹp bởi trần trang của bậc (Thấp 2, các bậc còn lại 4; các trang sau 4 vẫn tạo ở khung rảnh). Đông người vào cùng một lượt thì hàng chờ ghép không rỗng trong ~2 s đầu, không có khung rảnh nào để tạo trước từng trang, nên phải làm ở đây.
+- **Giữa lúc chơi:** ở KHUNG RẢNH (không ghép hàng nào) sau khi có hàng được ghép, nếu trang cuối đầy >= `AVATAR_PREWARM_FILL` = 75 % và còn dưới trần thì tạo trước trang kế (`RowAtlas.lastPageFill`, `AvatarRowSurface.prewarm`). Số lần tạo ghi ở `createStats` của bề mặt.
+- **Dọn:** khi bộ xếp hàng thu nhỏ thì chỉ huỷ trang NGOÀI số trang giữ sẵn (`warmFloor` = `prewarmPages` kẹp trong `[0, maxPages]`); `prewarmPages: 1` đúng bằng chỉ tạo trước trang đầu.
+- **Giá phải trả:** tối đa 4 x 1,66 = 6,6 MB canvas dựng sẵn ngay ở màn tải, nằm trong ngân sách trang ghép đã tính, KHÔNG cộng thêm vào kho tờ lớp (24 MiB).
+- **Số đo (50 bot, 390x844 DPR2, GPU thật, CPU 6x, thô / quy về 4x):** MID 16-19 / 10-13 ms -> 5,1-6,7 / 3,4-4,5 ms; LOW 22-23 / 14,5-15,5 -> 5,4-5,7 / 3,6-3,8; HIGH 14,4 / 9,6 -> 11,3 / 7,5 (đỉnh còn lại là một hàng ghép chậm, không phải tạo trang). FPS giữ 59,9-60.
+
+Người đổi bậc máy hay kích thước trang: nâng trần trang thì nâng cả số trang tạo trước tương ứng, rồi đo lại bằng `node client/scripts/measure-mobile-perf.mjs --avatar --tier <bậc> --cpu 6` và đọc dòng "Ghép CPU khung lâu nhất".
