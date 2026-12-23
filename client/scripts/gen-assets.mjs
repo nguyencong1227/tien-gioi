@@ -10,6 +10,7 @@ import { sigilRows } from "./book-marks.mjs";
 import { GIAO_NGAY, GIAO_TU_LAM, veGiao } from "./quai-tu-lam/giao.mjs";
 import { HAT_NGAY, HAT_TU_LAM, veHat } from "./quai-tu-lam/hat.mjs";
 import { HO_NGAY, HO_TU_LAM, veHo } from "./quai-tu-lam/ho.mjs";
+import { HO_LY_NGAY, HO_LY_TU_LAM, veHoLy } from "./quai-tu-lam/ho-ly.mjs";
 import { HUNG_NGAY, HUNG_TU_LAM, veHung } from "./quai-tu-lam/hung.mjs";
 import { TRUM_NGAY, TRUM_TU_LAM, veTrum } from "./quai-tu-lam/trum.mjs";
 import { VIEN_NGAY, VIEN_TU_LAM, veVien } from "./quai-tu-lam/vien.mjs";
@@ -3540,13 +3541,14 @@ function drawTrumTuLam(id, step) {
 }
 
 /**
- * Quái yêu tộc TỰ LÀM CHỜ DUYỆT (#2556): Viên tộc Q-75..81 (`quai-tu-lam/vien.mjs`), Hổ tộc Q-68..74 (`ho.mjs`), Hùng tộc Q-61..67 (`hung.mjs`). CHỈ ra trang duyệt (`--tu-lam`,
+ * Quái yêu tộc TỰ LÀM CHỜ DUYỆT (#2556): Viên tộc Q-75..81 (`quai-tu-lam/vien.mjs`), Hổ tộc Q-68..74 (`ho.mjs`), Hùng tộc Q-61..67 (`hung.mjs`), Hồ tộc Q-49..54 (`ho-ly.mjs`). CHỈ ra trang duyệt (`--tu-lam`,
  * `--xem-thu-tu-lam`); game vẫn mượn khung khác qua `art` cho tới khi người dùng tick T.
  */
 const YEU_TOC_TU_LAM = [
   { ten: "vien", bang: VIEN_TU_LAM, ve: veVien, ngay: VIEN_NGAY },
   { ten: "ho", bang: HO_TU_LAM, ve: veHo, ngay: HO_NGAY },
   { ten: "hung", bang: HUNG_TU_LAM, ve: veHung, ngay: HUNG_NGAY },
+  { ten: "ho-ly", bang: HO_LY_TU_LAM, ve: veHoLy, ngay: HO_LY_NGAY },
 ];
 function drawYeuTocTuLam(ve, id, step) {
   const r = ve(id, step);
@@ -14683,7 +14685,7 @@ if (xemThu >= 0) {
         drawGiaoTuLam(id, step).toPNG(),
       );
     }
-  // Quái yêu tộc tự làm chờ duyệt: khung thô 1x, hai nhịp: `client/src/{vien,ho,hung}-toc-tu-lam.test.ts` giải mã
+  // Quái yêu tộc tự làm chờ duyệt: khung thô 1x, hai nhịp: `client/src/{vien,ho,hung,ho-ly}-toc-tu-lam.test.ts` giải mã
   for (const { ten, bang, ve } of YEU_TOC_TU_LAM)
     for (const id of Object.keys(bang))
       for (const step of [0, 1])

@@ -83,7 +83,7 @@ export const HO_TU_LAM = {
     van: 0x201c20,
     mat: 0xb0ff80,
     chu_thich:
-      "Bạch Ngạch Hổ 48x48 x2 nhịp: hổ xám nâu cúi đầu rón bước, trán trắng có vằn nhọn xếp tầng, đom đóm tắt dần quanh chân",
+      "Bạch Ngạch Hổ 48x48 x2 nhịp: hổ xám nâu cúi đầu rón bước, trán trắng có một vằn chữ V dày, đom đóm tắt dần quanh chân",
   },
 };
 
@@ -569,14 +569,11 @@ export function veHo(id, buoc) {
     const hy = 25 + b;
     dau(37, hy, 8, { tai: 0.08 });
     vanMat(37, hy, 8, false);
-    // trán TRẮNG, vằn chữ V xếp tầng (hoa văn, tránh mọi nét ghép thành chữ Hán)
+    // trán TRẮNG, một vằn chữ V dày (hoa văn, tránh mọi nét ghép thành chữ Hán)
     khoiV(38, hy - 4.6, 5, 2.9, [0xd8d4c8, 0xf4f2ea, 0xffffff], tron);
-    for (const [dy, r] of [
-      [-5, 3],
-      [-2, 2],
-    ]) {
-      v.net(38 - r, hy + dy - r, 38, hy + dy, V);
-      v.net(38, hy + dy, 38 + r, hy + dy - r, V);
+    for (const dy of [-5, -4]) {
+      v.net(35, hy + dy - 3, 38, hy + dy, V);
+      v.net(38, hy + dy, 41, hy + dy - 3, V);
     }
     // đom đóm: nhịp 1 còn sáng, nhịp 2 tắt
     for (const [x, y] of [
