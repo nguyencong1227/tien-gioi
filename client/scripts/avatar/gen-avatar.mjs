@@ -22,7 +22,7 @@ import {
   weaponTile,
   Z_ORDER,
 } from "./layers.mjs";
-import { ANIMS, SIZES, skeleton } from "./rig.mjs";
+import { ANIMS, FX_ANIMS, SIZES, skeleton } from "./rig.mjs";
 import { decodePNG, Surface } from "./surface.mjs";
 
 /** Mã ở trang duyệt + ngày vẽ. */
@@ -31,7 +31,17 @@ export const NGAY = "2026-12-14";
 /** Hướng VẼ (hướng `left` = gương của `right`). */
 export const DRAWN_DIRS = ["down", "right", "up"];
 const GENDERS = ["nam", "nu"];
-const ANIM_LIST = Object.entries(ANIMS);
+/**
+ * Năm tư thế niệm chiêu (L4, #2002) có HÀNG THÂN riêng trong tờ lớp, NỐI SAU idle / walk / slash theo thứ tự của `AVATAR_ANIMS` (`shared/src/avatar-anim.ts`):
+ * cột cũ không dời (gói đã phát hành đọc theo `cot`). Tư thế + số khung lấy từ `FX_ANIMS` của `rig.mjs` (cùng bộ xương với vệt hiệu ứng FX-02..06).
+ */
+export const CAST_ROWS = ["cast_thrust", "cast_sweep", "cast_raise", "cast_slam", "cast_channel"];
+/** Mọi trạng thái có cột trong tờ lớp (thứ tự = thứ tự cột). */
+export const SHEET_ANIMS = {
+  ...ANIMS,
+  ...Object.fromEntries(CAST_ROWS.map((a) => [a, FX_ANIMS[a]])),
+};
+const ANIM_LIST = Object.entries(SHEET_ANIMS);
 const COLS = ANIM_LIST.reduce((n, [, k]) => n + k, 0);
 
 const repo = (rel) => fileURLToPath(new URL(`../../../${rel}`, import.meta.url));
@@ -72,7 +82,7 @@ export function anchorsOf(S, gender = "nam") {
     phien_ban: 1,
     khung: [S.W, S.H],
     neo_chan: [S.cx, S.ground],
-    hoat_anh: ANIMS,
+    hoat_anh: SHEET_ANIMS,
     // cột ĐẦU của mỗi trạng thái trong lưới khung: trạng thái mới chỉ NỐI THÊM cột ở cuối (hoặc tệp riêng), không dời cột cũ (B đọc từ đây, không suy từ thứ tự)
     cot: Object.fromEntries(
       ANIM_LIST.map(([a], i) => [a, ANIM_LIST.slice(0, i).reduce((n, [, k]) => n + k, 0)]),
@@ -90,7 +100,7 @@ export function anchorsOf(S, gender = "nam") {
   };
 }
 
-/** Tờ lớp theo lưới khung: cột = idle 4 + walk 6 + slash 5, hàng = down / right / up. */
+/** Tờ lớp theo lưới khung: cột = idle 4 + walk 6 + slash 5 + năm tư thế `cast_*` x 4 (L4), hàng = down / right / up. */
 function bodySheet(S, gender, name) {
   const sheet = new Surface(COLS * S.W, DRAWN_DIRS.length * S.H);
   each((dir, anim, f, col) => {
