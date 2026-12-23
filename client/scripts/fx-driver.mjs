@@ -176,6 +176,11 @@ export const FX_CAST_SKILLS = [
   "cuu_tieu_than_loi",
   "phan_thien_liet_diem",
   "huyet_son_bat_dong",
+  // Tồn kho lấp ô hệ đợt 8 (#2039, D): nón suy yếu (punch_earth) / quạt lá độc (needle_wood) / luồng rút sinh khí độc (needle_wood) / tia sét gắn dấu (bolt)
+  "thi_hong_chan_hon",
+  "tu_truc_phi_lep",
+  "kho_vinh_nhat_niem",
+  "thien_loi_cuu_giang",
 ];
 
 /** Màu chữ (trùng `FX_COLOR` trong `recipes-combat.ts`; test đối chiếu). */
