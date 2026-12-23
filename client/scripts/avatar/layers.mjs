@@ -161,7 +161,7 @@ export class Layer {
   }
 }
 
-const PART = {
+export const PART = {
   HEAD: 1,
   NECK: 2,
   TORSO: 3,
@@ -259,7 +259,7 @@ function drawHand(L, S, J, side, ramp, bias = 0) {
   const r = J.G.rArm + 0.15;
   L.capsule(A.hand, A.hand, r, r, ramp, side > 0 ? PART.HAND_R : PART.HAND_L, 0.6 + bias, far);
 }
-function drawLeg(L, S, J, side, ramp, grow = 0, from = 0, to = 2, bias = 0) {
+export function drawLeg(L, S, J, side, ramp, grow = 0, from = 0, to = 2, bias = 0) {
   const G = side > 0 ? J.legR : J.legL;
   const part = side > 0 ? PART.LEG_R : PART.LEG_L;
   const r = J.G.rLeg + grow;
@@ -283,7 +283,7 @@ function drawLeg(L, S, J, side, ramp, grow = 0, from = 0, to = 2, bias = 0) {
   seg(G.hip, G.knee, 0, 1, r + 0.2, r - 0.1);
   seg(G.knee, G.ankle, 1, 2, r - 0.1, r - 0.6);
 }
-function drawFoot(L, S, J, side, ramp, grow = 0, bias = 0) {
+export function drawFoot(L, S, J, side, ramp, grow = 0, bias = 0) {
   const G = side > 0 ? J.legR : J.legL;
   const far = J.dir === "right" && side < 0 ? 1 : 0;
   const r = S.footH / 2 + 0.55 + grow;

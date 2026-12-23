@@ -8,6 +8,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
+import { MA_HAI } from "./hai.mjs";
 import { fileURLToPath, URL } from "node:url";
 import { composeFrame, frameLayers, LOOKS, OUTFIT_BAC } from "./compose.mjs";
 import { writeGlow, writeGlowShots, writeGlowTuLam } from "./fx-glow.mjs";
@@ -127,6 +128,18 @@ export function writeYPhuc(dir) {
         write(
           path.join(dir, S.id, `outfit-${id}-${g}.png`),
           bodySheet(S, g, "outfit", { ...LOOKS[g], outfit: id }).toPNG(),
+        );
+}
+
+/** Hài ngoại trang (mã 1 ở `l0/`): thư mục RIÊNG `hai/<cỡ>/`, CHƯA vào gói game vì cùng cỡ tờ với y phục. */
+export const HAI_MOI = MA_HAI.filter((m) => m !== "1");
+export function writeHai(dir) {
+  for (const S of Object.values(SIZES))
+    for (const g of GENDERS)
+      for (const hai of HAI_MOI)
+        write(
+          path.join(dir, S.id, `boots-${hai}-${g}.png`),
+          bodySheet(S, g, "boots", { ...LOOKS[g], hai }).toPNG(),
         );
 }
 
@@ -312,6 +325,7 @@ export function writeShots(dir) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   writeLayers(arg("--lop", "docs/art/ngoai-hinh/l0"));
   writeYPhuc(arg("--y-phuc", "docs/art/ngoai-hinh/y-phuc"));
+  writeHai(arg("--hai", "docs/art/ngoai-hinh/hai"));
   writeTuLam(arg("--tu-lam", "docs/art/tu-lam"));
   writeFxTuLam(arg("--tu-lam", "docs/art/tu-lam"));
   writeThrustTuLam(arg("--tu-lam", "docs/art/tu-lam"));
