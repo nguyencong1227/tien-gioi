@@ -5,8 +5,11 @@ import {
   LEAK_MAP_IDS,
   LEAK_WARMUP_CYCLES,
   evaluateLeakResults,
+  leakPlan,
+  readAvatarDefault,
   rebuildMapExpr,
 } from "./leak-test.mjs";
+import { AVATAR_LAYERS_DEFAULT, parseAvatarLayers } from "../src/gfx/avatar/avatar-flag";
 
 describe("evaluateLeakResults (kiểm tra rò rỉ tài nguyên client)", () => {
   it("trả về ok = true khi tài nguyên ổn định và không vượt ngân sách", () => {
@@ -192,5 +195,30 @@ describe("leak-test đi qua nhiều bản đồ (#408 bước 4)", () => {
     expect(beforeInit).toContain("__tgAvatarDriver.stop()");
     expect(between).toContain("__tgAvatarDriver.start()");
     expect(between).toContain("__tgAvatarDriver.stop()");
+  });
+});
+
+describe("leak-test theo cờ ngoại hình (#2610)", () => {
+  it("đọc đúng hằng mặc định của avatar-flag.ts, thiếu thì ném", () => {
+    expect(readAvatarDefault()).toBe(AVATAR_LAYERS_DEFAULT);
+    expect(readAvatarDefault("export const AVATAR_LAYERS_DEFAULT: boolean = true;")).toBe(true);
+    expect(() => readAvatarDefault("")).toThrow(/AVATAR_LAYERS_DEFAULT/);
+  });
+
+  it("chế độ khớp parseAvatarLayers ở cả hai giá trị hằng", () => {
+    const raws = ["", "crowd=3", "avatar=lop", "&avatar=cu", "?avatar=x", "avatar=cu&avatar=lop"];
+    for (const def of [false, true])
+      for (const raw of raws)
+        expect(leakPlan(raw, def).avatarMode, `${raw} ${def}`).toBe(
+          parseAvatarLayers(raw.replace(/^[?&]/, ""), def),
+        );
+  });
+
+  it("bật mà thiếu crowd thì thêm bot; có crowd hoặc tắt thì giữ nguyên", () => {
+    expect(leakPlan(undefined, false).query).toBe("");
+    expect(leakPlan(undefined, true).query).toBe("&crowd=30&looks=many");
+    expect(leakPlan("avatar=lop", false).query).toBe("&avatar=lop&crowd=30&looks=many");
+    expect(leakPlan("?crowd=5&avatar=lop", false).query).toBe("&crowd=5&avatar=lop");
+    expect(leakPlan("avatar=cu", true).query).toBe("&avatar=cu");
   });
 });
