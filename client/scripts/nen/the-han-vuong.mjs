@@ -10,22 +10,22 @@ const HAT = 2026122109;
 const GIUA = 90;
 
 const P = {
-  troi0: 0x4a5a74,
-  troi1: 0x8a9ab4,
-  troi2: 0xd0dcea,
-  quang: 0xf0f8ff,
-  nuiXa: 0x8a9cb8,
-  nuiGan: 0x5a6a88,
-  tuyet: 0xf0f6fc,
+  troi0: 0x141c30,
+  troi1: 0x2a3854,
+  troi2: 0x4e6484,
+  quang: 0x8cacd0,
+  nuiXa: 0x34456a,
+  nuiGan: 0x263250,
+  tuyet: 0xc4d4e8,
   bangSang: 0xeaf8ff,
   bang: 0xaed4f0,
   bangVua: 0x7eaad8,
-  bangToi: 0x4a6a9e,
-  bangSau: 0x2e4676,
-  vien: 0x16223e,
+  bangToi: 0x5c8acc,
+  bangSau: 0x3c5e98,
+  vien: 0x0c1428,
   sang: 0x9af4ff,
   loi: 0xffffff,
-  ho: 0x9ab8d8,
+  ho: 0x3e587e,
 };
 
 /** Đối xứng một đa giác qua trục giữa thân (giữ chiều vòng). */
@@ -110,7 +110,7 @@ export function theHanVuong() {
     [1, P.troi2],
   ]);
   // quầng sáng lạnh sau đầu khổng lồ (nắng lọt qua mây bão)
-  n.trang(GIUA, 46, 1, { mau: P.troi2, quang: P.quang, quangR: 60, quangA: 0.55 });
+  n.trang(GIUA, 46, 1, { mau: P.troi2, quang: P.quang, quangR: 62, quangA: 0.6 });
   // vách núi tuyết hai bên + rặng xa
   n.nui(HAT + 1, {
     y: 128,
@@ -148,6 +148,7 @@ export function theHanVuong() {
   n.suong(HAT + 2, { y: 132, day: 10, mau: P.troi2, dac: 0.7 });
 
   // ===== người khổng lồ băng (vẽ từ sau ra trước) =====
+  const truoc = Uint8Array.from(n.s.data); // cảnh trước khi vẽ thân: để dò mặt nạ thân
   // vương miện: gai băng toả quanh đỉnh đầu (gai giữa cao nhất)
   for (const [dx, cao, rong] of [
     [0, 30, 4],
@@ -376,6 +377,29 @@ export function theHanVuong() {
   );
   n.set(GIUA, 75, P.loi);
   n.set(GIUA, 76, P.loi);
+
+  // góp ý B (#2402): thân chìm vào nền -> tách bằng viền ngoài sẫm bao quanh cả thân + quầng hàn khí sáng sát ngoài viền
+  const than = new Uint8Array(W * H);
+  for (let i = 0; i < W * H; i++)
+    if ([0, 1, 2].some((k) => n.s.data[i * 4 + k] !== truoc[i * 4 + k])) than[i] = 1;
+  const gan = (x, y, R) => {
+    let d = 99;
+    for (let yy = -R; yy <= R; yy++)
+      for (let xx = -R; xx <= R; xx++) {
+        const X = x + xx;
+        const Y = y + yy;
+        if (X >= 0 && Y >= 0 && X < W && Y < H && than[Y * W + X])
+          d = Math.min(d, Math.hypot(xx, yy));
+      }
+    return d;
+  };
+  for (let y = 0; y < MAT_HO + 9; y++)
+    for (let x = 0; x < W; x++) {
+      if (than[y * W + x]) continue;
+      const d = gan(x, y, 7);
+      if (d < 1.5) n.set(x, y, P.vien);
+      else if (d < 7) n.phu(x, y, P.quang, 0.5 * (1 - (d - 1.5) / 5.5));
+    }
 
   // cụm băng nhọn quanh chân
   cumBang(n, HAT + 3, 62, 150, 14);
