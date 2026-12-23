@@ -529,9 +529,7 @@ describe("icon vật phẩm tự làm: khung chung", () => {
   it("đợt 8 (23/12; #2039): đủ 4 mã VP-265..268 sách chiêu tồn kho ĐÃ vào game (theo main, hưu cơ chế chờ tick)", () => {
     const moi4 = DA_TICK.filter(([, ma]) => Number(ma.slice(3)) >= 265);
     expect(moi4.length).toBe(4);
-    expect(moi4.map(([, ma]) => ma)).toEqual(
-      Array.from({ length: 4 }, (_, i) => `VP-${265 + i}`),
-    );
+    expect(moi4.map(([, ma]) => ma)).toEqual(Array.from({ length: 4 }, (_, i) => `VP-${265 + i}`));
   });
 });
 
