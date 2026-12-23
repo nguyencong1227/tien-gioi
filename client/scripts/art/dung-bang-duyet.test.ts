@@ -271,11 +271,13 @@ describe("dung-bang-duyet.py: mã ỔN ĐỊNH của tờ duyệt (ma-co-dinh.js
     const skillIds = new Set(LEARNABLE_SKILLS.map((k) => k.id));
     const bossIds = new Set(MONSTERS.filter((m) => m.boss).map((m) => m.id));
     const quaiIds = new Set(MONSTERS.filter((m) => !m.boss).map((m) => m.id));
+    const npcIds = new Set(NPCS.map((n) => n.id));
     for (const [kind, known] of [
       ["vp", itemIds],
       ["hu", skillIds],
       ["t", bossIds],
       ["q", quaiIds],
+      ["n", npcIds],
     ] as const) {
       const nums = Object.values(t[kind]).sort((a, b) => a - b);
       expect(nums, `${kind}: số liên tục từ 1`).toEqual(nums.map((_, i) => i + 1));
@@ -323,6 +325,50 @@ describe("dung-bang-duyet.py: mã ỔN ĐỊNH của tờ duyệt (ma-co-dinh.js
     expect((doc.match(/^\| Q-\d+ \|/gm) ?? []).length).toBeGreaterThanOrEqual(DONG_BANG.q);
     expect(trumDocErrors(doc, t.n, DONG_BANG.n, npcs, "NPC")).toEqual([]);
     expect((doc.match(/^\| NPC-\d+ \|/gm) ?? []).length).toBeGreaterThanOrEqual(DONG_BANG.n);
+  });
+
+  // Người dùng tick THEO MÃ, nên mã đã có thẻ / bản tự làm mà chưa ghi bảng thì lần dựng lại trang duyệt sẽ cấp mã đó cho đối tượng KHÁC (24/12: đo được 13 mã NPC-16..28 và 93 mã VP-172..264 lệch).
+  it("mã ĐÃ GIAO không đổi chủ: mọi thẻ NPC / Q / T / VP / HU của duyet.json và mọi bản tự làm trong manifest có dòng trong bảng, đúng đối tượng (riêng trùm mới chưa ghi bảng thì số phải ở CUỐI)", () => {
+    const t = maTable();
+    const nameOf = {
+      NPC: ["n", new Map(NPCS.map((n) => [n.id, `${n.name} — ${n.title}`]))],
+      Q: ["q", new Map(MONSTERS.filter((m) => !m.boss).map((m) => [m.id, m.name]))],
+      T: ["t", new Map(MONSTERS.filter((m) => m.boss).map((m) => [m.id, m.name]))],
+      VP: ["vp", new Map(ITEMS.map((i) => [i.id, i.name]))],
+      HU: ["hu", new Map(LEARNABLE_SKILLS.map((k) => [k.id, k.name]))],
+    } as const;
+    const read = (f: string) => JSON.parse(fs.readFileSync(path.join(repo, f), "utf8")) as unknown;
+    const the = (read("docs/art/huong-moi/duyet.json") as DuyetJson).nhom.flatMap((g) =>
+      g.ma.map((m) => [m.ma, m.doi_tuong, "duyet.json"] as const),
+    );
+    const tuLam = Object.entries(
+      (read("docs/art/tu-lam/manifest.json") as { ma: Record<string, { doi_tuong?: string }> }).ma,
+    ).map(([ma, m]) => [ma, m.doi_tuong, "manifest"] as const);
+    const errs: string[] = [];
+    const seen = { NPC: 0, Q: 0, T: 0, VP: 0, HU: 0 };
+    for (const [ma, ten, tu] of [...the, ...tuLam]) {
+      const m = /^(NPC|Q|T|VP|HU)-(\d+)$/.exec(ma);
+      if (!m) continue; // NV, UI, NEN, FX...: không cấp số theo bảng
+      const kieu = m[1] as keyof typeof nameOf;
+      const [kind, names] = nameOf[kieu];
+      seen[kieu]++;
+      const id = Object.keys(t[kind]).find((k) => t[kind][k] === Number(m[2]));
+      if (id === undefined) {
+        const cuoi = Number(m[2]) > Math.max(...Object.values(t[kind]));
+        if (!(kieu === "T" && tu === "duyet.json" && cuoi))
+          errs.push(`${ma} (${tu}): chưa ghi vào ma-co-dinh.json`);
+        continue;
+      }
+      if (ten === undefined || t.mo_coi[`${kind}:${id}`]) continue;
+      const dung = names.get(id);
+      // manifest ghi tên không kèm chức danh; thẻ HU kèm "(hệ, hình)"
+      const khop =
+        kieu === "HU" ? ten.startsWith(`${dung} (`) : ten === dung || ten === dung?.split(" — ")[0];
+      if (!khop) errs.push(`${ma} (${tu}): bảng nói ${id} (${dung}), thẻ ghi ${ten}`);
+    }
+    expect(errs).toEqual([]);
+    for (const [kieu, n] of Object.entries(seen))
+      expect(n, `${kieu}: có thẻ để kiểm`).toBeGreaterThan(15);
   });
 
   it("trumDocErrors: hàng T MỚI tạm (trùm chưa vào bảng, số CUỐI, ghi MỚI) được chấp nhận; mọi kiểu lệch khác bị bắt", () => {
