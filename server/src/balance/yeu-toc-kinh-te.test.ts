@@ -531,7 +531,7 @@ const VIEN_TOC = [
 const VIEN_LAO = ["da_vien", "vien_con"];
 const VIEN_BAN = ["vien_linh", "thong_ty_vien", "thinh_kinh_bach_vien"];
 
-describe("Viên tộc (Linh Viên Sơn): dữ liệu (hình mượn, bậc Hóa Thần, chưa sinh)", () => {
+describe("Viên tộc (Linh Viên Sơn): dữ liệu (hình mượn, bậc Hóa Thần, sinh ở Linh Viên Sơn)", () => {
   it("đủ bảy loài, bậc Hóa Thần (5), `art` mượn khung `lang` / `ho` có tranh thật, `radius` gần quái mượn (<= 6 px)", () => {
     for (const id of VIEN_TOC) {
       const m = MONSTER_BY_ID[id];
@@ -568,9 +568,15 @@ describe("Viên tộc (Linh Viên Sơn): dữ liệu (hình mượn, bậc Hóa 
       );
   });
 
-  it("CHƯA SINH: Linh Viên Sơn + Lạc Hà + Uy Vân Kinh đều 0", () => {
-    for (const map of ["linh_vien_son", "lac_ha", "uy_van"])
+  it("SINH ở lát Viên-B: Lạc Hà / Uy Vân Kinh không sinh loài Viên nào; Linh Viên Sơn sinh ĐÚNG bảy loài (tổng 64 < 70), mọi loài khác (kể cả hai trùm) 0", () => {
+    const lvs = getMap("linh_vien_son")!;
+    for (const map of ["lac_ha", "uy_van"])
       for (const id of VIEN_TOC) expect(getMap(map)!.monsterCapOf(id), `${map} ${id}`).toBe(0);
+    for (const id of VIEN_TOC) expect(lvs.monsterCapOf(id), id).toBeGreaterThan(0);
+    for (const m of MONSTERS)
+      if (!VIEN_TOC.includes(m.id as (typeof VIEN_TOC)[number]))
+        expect(lvs.monsterCapOf(m.id), `linh_vien_son ${m.id}`).toBe(0);
+    expect(VIEN_TOC.reduce((a, id) => a + lvs.monsterCapOf(id), 0)).toBe(64);
   });
 });
 
