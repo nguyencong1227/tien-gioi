@@ -144,6 +144,11 @@ const ORIG_INTROS: Record<string, string> = {
     "Mị Ảnh Trạm dựng ở đầu rừng, đèn thắp suốt đêm để người lạc biết đường về. Ra ngoài vòng đèn thì đừng tin tiếng ai gọi tên mình.",
   ba_tra_mi_anh:
     "Trà ta pha bằng nước suối đầu nguồn, uống một chén thì tỉnh người. Trong rừng này, tỉnh táo quý hơn Linh thạch.",
+  // Hai NPC Tranh Cường Trạm (#2496)
+  tram_truong_tranh_cuong:
+    "Tranh Cường Trạm không dựng tường cao. Ở đất của Hổ tộc, tường chỉ khiến chúng nghĩ bên trong có thứ đáng tranh.",
+  tho_san_tranh_cuong:
+    "Chân này là quà của một con Kim Trảo Hổ. Tiếng gầm của nó làm lá rụng ngược, ta mải nhìn lá, quên nhìn vuốt.",
 };
 
 /** Phạm vi chữ Hán (CJK) — lời thoại Tiên Giới tiếng Việt, KHÔNG được có. */
