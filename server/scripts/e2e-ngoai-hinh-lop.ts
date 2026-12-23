@@ -535,22 +535,24 @@ async function main() {
     );
     ok("chỉ đổi `look` (nhuộm A) cũng dựng lại ngoại hình, vẫn hiện bằng hàng ghép");
 
-    // gục: gói L0 chưa có hình `die` -> lùi về bản dựng sẵn, nhãn / độ lệch trở lại như cũ
+    // đả tọa (#2002): đứng yên + `meditating` công khai => thân `meditate` (hàng không hướng); tắt thì về `idle`. Máy chủ đặt cờ, client tự chọn hàng
+    await ev(`window.__scene.room.send("meditate", { on: true }); 1`);
+    await whenEnt(`s.shown && s.anim.includes("meditate")`, "đả tọa: hàng ghép `meditate`");
+    ok("đả tọa: hiện bằng hàng ghép `meditate` (không rơi về bản dựng sẵn)");
+    await ev(`window.__scene.room.send("meditate", { on: false }); 1`);
+    await whenEnt(`s.shown && s.anim.includes("idle")`, "hết đả tọa: về `idle`");
+    ok("hết đả tọa: về hàng `idle`");
+
+    // gục: gói L0 có hình `die` (#2002) -> VẪN hiện bằng hàng ghép `die` (hàng không hướng); nhãn theo hình ghép như lúc sống
     // chờ hết hộ thể mạng / hồn lìa xác rồi ra đòn ĐỒNG BỘ, và KIỂM đòn được nhận (trước đây đòn bị nuốt thì chờ `me-die` tới hết hạn: đỏ muộn, chẩn đoán mù; #2360)
     await waitVulnerable(world, sid1);
     const hurt = hurtPlayer(world, sid1, me1, 1_000_000, { kind: "tho" });
     must(hurt === true, "đòn của quái được nhận (không bị hộ thể mạng / hồn lìa xác nuốt)");
-    await whenEnt(
-      `!s.shown && s.anim.startsWith("me-die")`,
-      "gục: lùi về bản dựng sẵn (khung ngã của atlas)",
-    );
+    await whenEnt(`s.shown && s.anim.includes("die")`, "gục: hàng ghép `die`");
     s = (await ev(ent())) as typeof s;
-    must(s.tex === "atlas", `texture trở về atlas (${s.tex})`);
-    must(
-      s.baseY === -12 && s.extraH === 0 && s.labelY === -54,
-      `độ lệch + nhãn như cũ (${s.baseY}, ${s.extraH}, ${s.labelY})`,
-    );
-    ok("gục: về bản dựng sẵn, nhãn -54, độ lệch cũ");
+    must(s.tex.startsWith("avatar-page-"), `texture là trang ghép (${s.tex})`);
+    must(s.labelY === -65, `nhãn theo hình ghép như lúc sống (${s.labelY})`);
+    ok("gục: hiện bằng hàng ghép `die`, nhãn -65");
     await screenshot("A-guc");
     must(avatarHits > 0, "đã tải ảnh lớp từ /assets/avatar/");
     must(T.errors.length === 0, `0 lỗi console ở phần A (${T.errors.join(" | ").slice(0, 300)})`);
