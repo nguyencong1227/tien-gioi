@@ -242,7 +242,7 @@ describe("Xà tộc tự làm: nét riêng từng loài", () => {
     };
     expect(matX(c) - matX(a)).toBe(3);
   });
-  it("Miếu Xà: thân dựng to như cột (>= 16 px), lụa đỏ buộc cổ, BA dải khói hương trôi theo nhịp", () => {
+  it("Miếu Xà: thân dựng to như cột (>= 22 px), lụa đỏ buộc cổ, BA dải khói hương trôi theo nhịp", () => {
     const lua: Mau = (r, g, b) => r > 180 && g < 70 && b < 70;
     const khoi = (b: number) => {
       const p = moi("xa_tram", b);
@@ -255,8 +255,9 @@ describe("Xà tộc tự làm: nét riêng từng loài", () => {
         const n = demMo(p, (r, g, bb) => r > 200 && g > 200 && bb > 190, [x0, x1, 5, 40]);
         expect(n).toBeGreaterThanOrEqual(12);
       }
-      for (let y = 5; y < 40; y++)
-        for (let x = 0; x < p.w; x++) {
+      for (let y = 8; y < 28; y++)
+        for (let x = 0; x < 13; x++) {
+          // chỉ khúc trên của dải bên trái: chỗ thân rắn nhún không che tới
           const a = p.data[(y * p.w + x) * 4 + 3]!;
           if (a > 0 && a < 255) o.push(`${x},${y}`);
         }
@@ -264,7 +265,7 @@ describe("Xà tộc tự làm: nét riêng từng loài", () => {
     };
     for (const b of [0, 1]) {
       const p = moi("xa_tram", b);
-      expect(dem(p, () => true, [8, 36, 34, 35])).toBeGreaterThanOrEqual(16);
+      expect(dem(p, () => true, [8, 44, 25, 26])).toBeGreaterThanOrEqual(22);
       expect(dem(p, lua, [12, 40, 22, 42])).toBeGreaterThanOrEqual(25);
     }
     expect(khoi(0)).not.toBe(khoi(1));
@@ -315,7 +316,7 @@ describe("Xà tộc tự làm: nét riêng từng loài", () => {
     expect(tam(0)).not.toBe(tam(1));
     const rong = (b: number) => {
       const p = moi("xa_ma_mang", b);
-      return dem(p, () => true, [11, 50, 27 + b, 28 + b]);
+      return dem(p, () => true, [11, 50, 31 + b, 32 + b]);
     };
     expect(rong(1)).toBeGreaterThan(rong(0));
   });
@@ -330,8 +331,8 @@ describe("Xà tộc tự làm: nét riêng từng loài", () => {
       expect(dem(p, dung(0x201018), [6, 19, 42, 52])).toBe(4);
     }
     const song = (b: number) =>
-      Array.from({ length: 54 }, (_, i) =>
-        dem(moi("kim_lan_mang", b), dung(0xc8f0ff), [5 + i, 6 + i, 53, 57]),
+      Array.from({ length: 34 }, (_, i) =>
+        dem(moi("kim_lan_mang", b), dung(0xc8f0ff), [22 + i, 23 + i, 53, 57]),
       ).join("");
     expect(song(0)).not.toBe(song(1));
   });
