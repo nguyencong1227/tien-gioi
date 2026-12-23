@@ -3,12 +3,19 @@ import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { beforeAll, describe, expect, it } from "vitest";
 import type { RawImage } from "./compose";
+import { ELEMENTS, CAST_POSES, castStateOf } from "@tien-gioi/shared";
+import { ELEMENT_COLOR } from "../../skill-bar";
 import {
+  FX_ANIM_LIST,
+  FX_ELEMENT_BASE,
   FX_PACK_BASE_URL,
   FX_TRAIL_MAX,
   FxTrailStore,
+  fxElementRamp,
   fxFrameOf,
+  fxTextureKey,
   fxTrailAllowed,
+  tintedFxImage,
 } from "./fx-trail";
 
 const repo = (rel: string) => fileURLToPath(new URL(`../../../../${rel}`, import.meta.url));
@@ -207,6 +214,87 @@ describe("fxTrailAllowed", () => {
       expect(fxTrailAllowed({ ...base, tier, active: FX_TRAIL_MAX - 1 })).toBe(true);
       expect(fxTrailAllowed({ ...base, tier, active: FX_TRAIL_MAX })).toBe(false);
       expect(fxTrailAllowed({ ...base, tier, isMe: true, active: FX_TRAIL_MAX })).toBe(true);
+    }
+  });
+});
+
+describe("nhuộm vệt theo hệ chiêu (#2365 PR 4)", () => {
+  it("bảng hệ -> sắc phủ MỌI hệ của shared (thêm hệ mới thì tsc đỏ + ca này đỏ); `none` giữ sắc gốc, còn lại KHỚP `ELEMENT_COLOR` của thanh chiêu", () => {
+    for (const el of ELEMENTS) {
+      expect(Object.prototype.hasOwnProperty.call(FX_ELEMENT_BASE, el.id), el.id).toBe(true);
+      const base = FX_ELEMENT_BASE[el.id];
+      if (el.id === "none") expect(base).toBeNull();
+      else
+        expect(`#${(base as number).toString(16).padStart(6, "0")}`, el.id).toBe(
+          ELEMENT_COLOR[el.id],
+        );
+    }
+    expect(Object.keys(FX_ELEMENT_BASE).sort()).toEqual(ELEMENTS.map((e) => e.id).sort());
+  });
+
+  it("fxElementRamp: hệ lạ / `none` / không phải chuỗi / khoá của Object.prototype đều null (không ném); hệ thật cho dải bốn sắc", () => {
+    for (const bad of [
+      "none",
+      "xyz",
+      "",
+      "constructor",
+      "__proto__",
+      "toString",
+      5,
+      null,
+      undefined,
+      {},
+    ])
+      expect(fxElementRamp(bad), String(bad)).toBeNull();
+    const r = fxElementRamp("hoa");
+    expect(r).toHaveLength(4);
+    expect(r![1]).toBe(0xe8573a); // sắc giữa = sắc gốc của hệ
+  });
+
+  it("fxTextureKey: không hệ / hệ không nhuộm được = khoá gốc `avatar-fx-<anim>`; có hệ = thêm đuôi `-<hệ>` (mỗi cặp tờ x hệ một texture)", () => {
+    expect(fxTextureKey("slash", undefined)).toBe("avatar-fx-slash");
+    expect(fxTextureKey("cast_thrust", "none")).toBe("avatar-fx-cast_thrust");
+    expect(fxTextureKey("cast_thrust", "bogus")).toBe("avatar-fx-cast_thrust");
+    expect(fxTextureKey("cast_thrust", "loi")).toBe("avatar-fx-cast_thrust-loi");
+    expect(fxTextureKey("cast_slam", "loi")).not.toBe(fxTextureKey("cast_thrust", "loi"));
+  });
+
+  it("FX_ANIM_LIST = đòn đánh + năm tư thế niệm (đúng bộ tờ đã chép vào game)", () => {
+    expect(FX_ANIM_LIST).toEqual(["slash", ...CAST_POSES.map(castStateOf)]);
+  });
+
+  it("tintedFxImage trên tờ THẬT: không hệ trả đúng ảnh gốc; có hệ trả BẢN SAO đã đổi sắc, ảnh gốc không bị đụng, alpha giữ nguyên, hai hệ khác nhau cho hai ảnh khác nhau", async () => {
+    const { store } = harness();
+    for (const a of FX_ANIM_LIST) store.get(a);
+    await flush();
+    for (const anim of FX_ANIM_LIST) {
+      const ready = store.get(anim)!;
+      expect(ready, anim).not.toBeNull();
+      expect(tintedFxImage(ready, undefined)).toBe(ready.image);
+      expect(tintedFxImage(ready, "none")).toBe(ready.image);
+      const before = new Uint8ClampedArray(ready.image.data);
+      const hoa = tintedFxImage(ready, "hoa");
+      const bang = tintedFxImage(ready, "bang");
+      expect(hoa).not.toBe(ready.image);
+      expect(
+        Buffer.from(ready.image.data).equals(Buffer.from(before)),
+        `${anim}: ảnh gốc bị sửa`,
+      ).toBe(true);
+      let changed = 0;
+      for (let i = 0; i < before.length; i += 4) {
+        expect(hoa.data[i + 3], `${anim} alpha @${i}`).toBe(before[i + 3]);
+        if (
+          hoa.data[i] !== before[i] ||
+          hoa.data[i + 1] !== before[i + 1] ||
+          hoa.data[i + 2] !== before[i + 2]
+        )
+          changed++;
+      }
+      expect(
+        changed,
+        `${anim}: không điểm ảnh nào được nhuộm (ba sắc quy ước lệch tờ?)`,
+      ).toBeGreaterThan(0);
+      expect(Buffer.from(hoa.data).equals(Buffer.from(bang.data)), anim).toBe(false);
     }
   });
 });

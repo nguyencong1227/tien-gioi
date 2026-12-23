@@ -54,3 +54,34 @@ describe("WorldScene nối ngoại hình theo lớp (cờ ?avatar=lop)", () => {
     );
   });
 });
+
+describe("tư thế niệm chiêu + nhuộm vệt theo hệ (#2365 PR 4)", () => {
+  it("`castVisuals` (mọi chiêu của mình lẫn người khác, kể cả chiêu vận lúc vận xong) gọi `markCast` cho NGƯỜI NIỆM; `markCast` thoát ngay khi cờ tắt (không đổi trạng thái thực thể)", () => {
+    const cv = scene.slice(
+      scene.indexOf("private castVisuals("),
+      scene.indexOf("private windupWatch("),
+    );
+    expect(cv).toContain("this.markCast(this.players.get(by), def);");
+    const mc = scene.slice(
+      scene.indexOf("private markCast("),
+      scene.indexOf("private castVisuals("),
+    );
+    expect(mc).toContain("if (!this.avatar || !e) return;");
+    expect(mc).toContain("castPoseOf(def)");
+    expect(mc).toContain("e.castElement = def.element;");
+  });
+
+  it("đường hình ghép hỏi hàng theo `avatarWantedState(state, e.cast, now)` (không đè gục / bị đánh) và vệt theo trạng thái thân THẬT SỰ phát (`f.state`)", () => {
+    expect(scene).toContain("avatarWantedState(state, e.cast, this.time.now)");
+    expect(scene).toContain('this.syncFxTrail(e, who === "me", f.state ?? avState, dir);');
+    // bản dựng sẵn vẫn theo trạng thái cũ (`animKey` dùng `state`, không phải `avState`)
+    expect(scene).toContain("const animKey = playerAnimKey(prefix, state, dir);");
+  });
+
+  it("tải sẵn cả sáu tờ vệt (`FX_ANIM_LIST`) khi cờ bật; vệt nhuộm theo hệ trừ đòn đánh thường `slash` (giữ sắc gốc)", () => {
+    expect(scene).toContain("for (const anim of FX_ANIM_LIST) this.fxStore?.get(anim);");
+    expect(scene).toContain('const element = f.anim === "slash" ? undefined : e.castElement;');
+    expect(scene).toContain("const key = fxTextureKey(f.anim, element);");
+    expect(scene).toContain("tintedFxImage(f.ready, element)");
+  });
+});
