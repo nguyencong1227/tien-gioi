@@ -96,6 +96,56 @@ export const OUTFITS = {
 /** Y phục của từng bậc áo bào, chỉ số = `reqRealm` (0 Phàm Nhân ... 5 Hóa Thần); bậc cao hơn dùng bộ cuối. */
 export const OUTFIT_BAC = ["vai_tho", "dao_bao", "phap_y", "kim_van", "vu_y", "tien_bao"];
 
+/**
+ * Y phục NGOẠI TRANG (ô `outfit` của `shared/src/cosmetics.ts`), khoá = mã ô. Cùng dạng bảng với `OUTFITS`; gấu dừng trên cổ chân để còn thấy hài.
+ */
+export const OUTFITS_NT = {
+  // Hắc Phong: tay bó, khoác vai nhọn, gấu áo là dãy núi đen
+  3: {
+    collar: "cheo",
+    belt: true,
+    chua_mep: true,
+    hem: true,
+    cuff: true,
+    vai: "nhon",
+    nui: true,
+    nam: { sleeve: { len: 0.7, flare: 0.8 }, skirt: { len: 1.4, flare: 1.5 } },
+    nu: { sleeve: { len: 0.74, flare: 1 }, skirt: { len: 1.36, flare: 2.1 } },
+  },
+  // Âm Sương: tay rộng, vạt tan dần thành sương trắng, không viền gấu
+  4: {
+    collar: "cheo",
+    belt: true,
+    chua_mep: true,
+    hem: false,
+    cuff: true,
+    vai: "tron",
+    suong: true,
+    nam: { sleeve: { len: 0.88, flare: 2.3 }, skirt: { len: 1.45, flare: 1.9 } },
+    nu: { sleeve: { len: 0.9, flare: 2.6 }, skirt: { len: 1.4, flare: 2.5 } },
+  },
+  // Hàn Vân: cổ + gấu viền lông trắng, vạt điểm mây
+  5: {
+    collar: "cheo",
+    belt: true,
+    chua_mep: true,
+    hem: false,
+    cuff: true,
+    vai: "long",
+    long_gau: true,
+    may: true,
+    boi: true,
+    nam: { sleeve: { len: 0.82, flare: 2 }, skirt: { len: 1.45, flare: 1.8 } },
+    nu: { sleeve: { len: 0.86, flare: 2.3 }, skirt: { len: 1.4, flare: 2.4 } },
+  },
+};
+/** Màu gốc (chính, phụ) của y phục ngoại trang khi người chơi chưa nhuộm. */
+export const Y_PHUC_MAU = {
+  3: [0x94a0b4, 0x2a2d3c],
+  4: [0xa3c0cc, 0x4a7084],
+  5: [0xcfe0f2, 0x4f86c8],
+};
+
 /** Ngoại hình mẫu của hai giới (màu thật để xem thử). */
 export const LOOKS = {
   nam: {
@@ -142,7 +192,11 @@ export function frameLayers(S, look, dir, anim, f) {
   const parts = {
     body: { layer: bodyLayer(S, J), x: 0, y: 0 },
     boots: { layer: haiLayer(S, J, look.hai), x: 0, y: 0 },
-    outfit: { layer: outfitLayer(S, J, OUTFITS[look.outfit]), x: 0, y: 0 },
+    outfit: {
+      layer: outfitLayer(S, J, OUTFITS[look.outfit] ?? OUTFITS_NT[look.outfit]),
+      x: 0,
+      y: 0,
+    },
     hairBack: { layer: tocSau(S, dir, J.pose.hair, look.toc), x: hx, y: hy },
     hairFront: { layer: tocTruoc(S, dir, look.toc), x: hx, y: hy },
     face: { layer: matTile(S, dir, J.pose.mat, look.mat), x: hx, y: hy },
