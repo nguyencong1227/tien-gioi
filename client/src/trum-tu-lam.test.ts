@@ -47,6 +47,7 @@ const CASES = [
   ["tan_hon_yeu_hoang", "T-21", "atlas-do_kiep"],
   ["ngoc_dien_ho_co", "T-22", "moi"],
   ["van_tuong_ho_vuong", "T-23", "moi"],
+  ["huyen_lan_xa_quan", "T-24", "moi"],
 ] as const;
 /**
  * Trùm khung MỚI (`goi: "moi"`): game chưa có hình thân riêng (mượn hình quái khác qua `art` trong `shared/src/game.ts`), nên không có
@@ -57,6 +58,8 @@ const KHUNG_MOI: Record<string, readonly [number, number, number]> = {
   ngoc_dien_ho_co: [64, 64, 57],
   // trùm CHƯƠNG Kim Đan bán kính 22 (mượn Hắc Hổ 48x48): to hơn trùm nhỏ Hồ Cơ, bằng Yêu Vương 72x72 (trùm chương cùng dải), dáng bốn chân + chín đuôi cần ngang rộng
   van_tuong_ho_vuong: [72, 72, 65],
+  // trùm NHỎ Kim Đan bán kính 19 (mượn Hàn Giao Ấu): cùng cỡ + hàng chân với trùm nhỏ Hồ Cơ
+  huyen_lan_xa_quan: [64, 64, 58],
 };
 const GAME_TS = fileURLToPath(new URL("../../shared/src/game.ts", import.meta.url));
 const ATLAS_CHINH = fileURLToPath(new URL("../public/assets/atlas.json", import.meta.url));
@@ -464,6 +467,54 @@ describe("Trùm tự làm: Vạn Tướng Hồ Vương (T-23)", () => {
       );
     },
   );
+});
+
+describe("Trùm tự làm: Huyền Lân Xà Quân (T-24)", () => {
+  const dem3 = (
+    p: Img,
+    f: (r: number, g: number, b: number, a: number) => boolean,
+    [x0, x1, y0, y1] = [0, p.w, 0, p.h],
+  ) => {
+    let n = 0;
+    for (let y = y0; y < y1; y++)
+      for (let x = x0; x < x1; x++) {
+        const i = (y * p.w + x) * 4;
+        if (f(p.data[i]!, p.data[i + 1]!, p.data[i + 2]!, p.data[i + 3]!)) n++;
+      }
+    return n;
+  };
+  const mau = (c: number) => (r: number, g: number, b: number, a: number) =>
+    a === 255 && r === c >> 16 && g === ((c >> 8) & 255) && b === (c & 255);
+  it.each([0, 1])(
+    "nhịp %i: thân cuộn VẢY ĐEN ánh lục, cổ dựng có dải bụng ngà, đúng 2 điểm mắt vàng lục, BA nén hương cháy đỏ + que, khói hương bán trong suốt bay lên, tro xám bám lưng",
+    (b) => {
+      const p = moi("huyen_lan_xa_quan", b);
+      expect(
+        dem3(p, (r, g, bb, a) => a === 255 && r + g + bb < 200 && g >= r, [4, 60, 30, 60]),
+      ).toBeGreaterThanOrEqual(600);
+      expect(
+        dem3(
+          p,
+          (r, g, bb, a) => a === 255 && r > 150 && g > 140 && bb > 100 && r > bb + 20,
+          [38, 58, 8, 44],
+        ),
+      ).toBeGreaterThanOrEqual(50);
+      expect(dem3(p, mau(0xd8f060))).toBe(2);
+      expect(dem3(p, mau(0xffa040))).toBe(3);
+      expect(dem3(p, mau(0x9a4028))).toBeGreaterThanOrEqual(20);
+      expect(
+        dem3(p, (_r, _g, _b, a) => a >= 20 && a < 255, [14, 44, 0, 28]),
+      ).toBeGreaterThanOrEqual(35);
+      expect(
+        dem3(p, (r, g, bb, a) => mau(0x8a8680)(r, g, bb, a) || mau(0xb0aca4)(r, g, bb, a)),
+      ).toBeGreaterThanOrEqual(8);
+    },
+  );
+  it("lưỡi chẻ đỏ chỉ thè ra ở nhịp 2 (hai nhịp khác nhau ở nét động, không chỉ dời chỗ)", () => {
+    const luoi = (r: number, g: number, b: number) => r === 0xd0 && g === 0x28 && b === 0x38;
+    expect(dem(moi("huyen_lan_xa_quan", 0), luoi)).toBe(0);
+    expect(dem(moi("huyen_lan_xa_quan", 1), luoi)).toBeGreaterThanOrEqual(5);
+  });
 });
 
 /** Cắt cột [x0, x1) của hình (cùng chiều cao). */
