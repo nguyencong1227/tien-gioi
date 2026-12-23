@@ -110,7 +110,8 @@ describe("pháp bảo: món <-> nội tại", () => {
 describe("đồ ba ô riêng: công thức rèn và giá", () => {
   it("mỗi món có đúng MỘT công thức; Lạc Hà (miễn phí) cho bậc Luyện Khí / Trúc Cơ, Vọng Sương (có phí) cho bậc Kim Đan và pháp bảo, Hàn Vân (có phí) cho bậc Nguyên Anh, Uy Vân Kinh (có phí) cho bậc Hóa Thần", () => {
     for (const it of OWNER_GEAR_ITEMS) {
-      const rs = RECIPES.filter((r) => r.output.itemId === it.id);
+      // bản thay thế nguyên liệu Hùng (#2526) không tính: cùng phí / NPC với công thức gốc
+      const rs = RECIPES.filter((r) => r.output.itemId === it.id && !r.id.endsWith("_hung"));
       expect(rs, it.id).toHaveLength(1);
       const r = rs[0];
       const kimDan = it.equip!.reqRealm >= 3;

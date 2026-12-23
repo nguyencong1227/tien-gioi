@@ -2,7 +2,7 @@
 
 > File này **SINH TỰ ĐỘNG** từ `server/src/balance/so-tay-quai.ts`, đọc dữ liệu thật ở `shared/` (`MONSTERS`, `DROP_TABLES`, `COIN_DROPS`, `ITEMS`, `MONSTER_REALM`, bản đồ).
 > Sau khi sửa số liệu quái / rơi đồ / bản đồ, chạy `npm run so-tay-quai -w server` để cập nhật; test `server/src/balance/so-tay-quai-sync.test.ts` bắt tài liệu lệch bản sinh.
-> Trạng thái: **110 quái**, **519 dòng rơi đồ**.
+> Trạng thái: **110 quái**, **527 dòng rơi đồ**.
 
 ---
 
@@ -147,6 +147,10 @@
 | **Tượng cốt** | `tuong_cot` | Nguyên liệu | Bảo phẩm | Cốt Tượng 50% |
 | **Độc tước nang** | `doc_tuoc_nang` | Nguyên liệu | Bảo phẩm | Độc Tước 45%, Thiên Hàn Vương 80%, U Hùng Vương 80% |
 | **Thiên Hàn châu** | `thien_han_chau` | Nguyên liệu | Thần phẩm | Thiên Hàn Vương 100%, U Hùng Vương 100% |
+| **Tuyết Hùng Bì** | `hung_bi` | Nguyên liệu | Bảo phẩm | Hùng Ấu 35%, Hắc Hùng 35% |
+| **Hùng Đảm** | `hung_dam` | Nguyên liệu | Bảo phẩm | Thiết Bì Hùng 30%, Bàn Sơn Hùng 30%, U Lĩnh Hùng 35% |
+| **Hùng Chưởng** | `hung_chuong` | Nguyên liệu | Bảo phẩm | Kim Bối Hùng 30%, Thái Nhạc Hùng 25% |
+| **Thái Nhạc Hùng Đởm** | `thai_nhac_dam` | Nguyên liệu | Tiên phẩm | Thái Nhạc Hùng 20% |
 | **Hổ Bì** | `ho_bi` | Nguyên liệu | Tiên phẩm | Hổ Ấu 35%, Bạch Văn Thiếu Hổ 25% |
 | **Hổ Nha** | `ho_nha` | Nguyên liệu | Tiên phẩm | Bạch Văn Thiếu Hổ 25%, Ban Văn Hổ 40% |
 | **Hổ Cốt** | `ho_cot` | Nguyên liệu | Thần phẩm | Kim Trảo Hổ 20%, Bạch Văn Mãnh Hổ 25%, Liệt Hổ Tướng 35%, Bạch Ngạch Hổ 30% |

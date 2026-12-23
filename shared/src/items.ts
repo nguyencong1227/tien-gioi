@@ -453,6 +453,43 @@ export const ITEMS: ItemDef[] = [
     desc: "Viên châu băng kết tinh từ hàn khí của Thiên Hàn Vương, lạnh tới tận linh hồn.",
     color: 0x4a9ed8,
   },
+  // Nguyên liệu riêng của Hùng tộc ở U Hùng Lĩnh (#2526 lát Hùng-A3, `docs/QUAI_YEU_TOC_DE_XUAT.md` mục 9.5): nguồn `item.yeu_bi` / `item.hung_dam` / `item.hung_chuong` / `item.thai_nhac_hung_dom` (`NGUON_NOI_DUNG.md` mục 3).
+  {
+    id: "hung_bi",
+    name: "Tuyết Hùng Bì",
+    type: "material",
+    stack: 99,
+    rarity: 2,
+    desc: "Da gấu tuyết dày, lông trắng xám còn vương hơi lạnh. Thợ may pháp y thu mua.",
+    color: 0xd8e4ec,
+  },
+  {
+    id: "hung_dam",
+    name: "Hùng Đảm",
+    type: "material",
+    stack: 99,
+    rarity: 2,
+    desc: "Mật gấu phơi khô, đắng chát. Đan sư dùng làm dẫn thuốc trị thương.",
+    color: 0x6a7a2a,
+  },
+  {
+    id: "hung_chuong",
+    name: "Hùng Chưởng",
+    type: "material",
+    stack: 99,
+    rarity: 2,
+    desc: "Bàn tay gấu yêu, chai dày như đá. Đan sư lấy gân ở trong.",
+    color: 0x7a5232,
+  },
+  {
+    id: "thai_nhac_dam",
+    name: "Thái Nhạc Hùng Đởm",
+    type: "material",
+    stack: 99,
+    rarity: 3,
+    desc: "Mật gấu núi đã sống nghìn năm, nặng như đá, vỏ ánh nâu vàng.",
+    color: 0xb8902a,
+  },
   // Nguyên liệu riêng của Hổ tộc ở Liệt Hổ Hoang (#2439 lát Hổ-A3, `docs/QUAI_YEU_TOC_DE_XUAT.md` mục 10.5): nguồn `item.yeu_bi` / `item.ho_cop_nha` / `item.ho_cot` (`NGUON_NOI_DUNG.md` mục 3).
   {
     id: "ho_bi",
@@ -1912,37 +1949,45 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: "tu_khi_dan", chance: 0.5, min: 1, max: 1 },
   ],
   // Hùng tộc ở U Hùng Lĩnh (#2290 lát Hùng-A1): CHƯA SINH, bậc Nguyên Anh (4), quái thường — tạm mượn đan hồi phục sẵn có (chance < 1, tăng theo bậc);
-  // nguyên liệu riêng (lông / trảo Hùng) + sách chiêu là lát A3/B, đo lại bằng `can-bang`; KHÔNG rơi sách nên book-drop-realm KHÔNG đổi
+  // nguyên liệu riêng Hùng tộc rơi từ lát Hùng-A3 (#2526); KHÔNG rơi sách nên book-drop-realm KHÔNG đổi
   hung_au: [
     { itemId: "dai_hoi_huyet_dan", chance: 0.08, min: 1, max: 1 },
     { itemId: "dai_hoi_linh_dan", chance: 0.05, min: 1, max: 1 },
+    { itemId: "hung_bi", chance: 0.35, min: 1, max: 1 },
   ],
   hung_non: [
     { itemId: "dai_hoi_huyet_dan", chance: 0.1, min: 1, max: 1 },
     { itemId: "dai_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
+    { itemId: "hung_bi", chance: 0.35, min: 1, max: 1 },
   ],
   hung_u_lanh: [
     { itemId: "dai_hoi_huyet_dan", chance: 0.14, min: 1, max: 1 },
     { itemId: "dai_hoi_linh_dan", chance: 0.08, min: 1, max: 1 },
     { itemId: "tu_khi_dan", chance: 0.04, min: 1, max: 1 },
+    { itemId: "hung_dam", chance: 0.35, min: 1, max: 1 },
   ],
   thiet_bi_hung: [
     { itemId: "dai_hoi_huyet_dan", chance: 0.12, min: 1, max: 1 },
     { itemId: "dai_hoi_linh_dan", chance: 0.07, min: 1, max: 1 },
+    { itemId: "hung_dam", chance: 0.3, min: 1, max: 1 },
   ],
   ban_son_hung: [
     { itemId: "dai_hoi_huyet_dan", chance: 0.13, min: 1, max: 1 },
     { itemId: "dai_hoi_linh_dan", chance: 0.08, min: 1, max: 1 },
+    { itemId: "hung_dam", chance: 0.3, min: 1, max: 1 },
   ],
   kim_boi_hung: [
     { itemId: "dai_hoi_huyet_dan", chance: 0.15, min: 1, max: 1 },
     { itemId: "dai_hoi_linh_dan", chance: 0.09, min: 1, max: 1 },
     { itemId: "tu_khi_dan", chance: 0.05, min: 1, max: 1 },
+    { itemId: "hung_chuong", chance: 0.3, min: 1, max: 1 },
   ],
   thai_nhac_hung: [
     { itemId: "dai_hoi_huyet_dan", chance: 0.16, min: 1, max: 1 },
     { itemId: "dai_hoi_linh_dan", chance: 0.1, min: 1, max: 1 },
     { itemId: "tu_khi_dan", chance: 0.06, min: 1, max: 1 },
+    { itemId: "hung_chuong", chance: 0.25, min: 1, max: 1 },
+    { itemId: "thai_nhac_dam", chance: 0.2, min: 1, max: 1 },
   ],
   // Hổ tộc ở Liệt Hổ Hoang (#2419 lát Hổ-A1): CHƯA SINH, bậc Hóa Thần — tạm chỉ đan hồi phục sẵn có; nguyên liệu riêng là lát Hổ-A3; KHÔNG rơi sách
   ho_au: [
