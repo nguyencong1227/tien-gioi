@@ -5,6 +5,7 @@
 ## [Chưa phát hành] — sau v0.7.0
 
 ### Máy chủ
+- **Thệ Ấn Trạm (U Hùng Lĩnh) có hai người để trò chuyện (#2514):** trạm trưởng Phùng Trọng Thạch và người giữ sổ thề Sầm Tam Cô. Chỉ có lời thoại, chưa có nhiệm vụ hay mua bán.
 - **Thính Kinh Trạm (Linh Viên Sơn) có hai người để trò chuyện (#2499):** trạm trưởng Tạ Thanh Lam và người chép kinh Tô Mặc. Chỉ có lời thoại, chưa có nhiệm vụ hay mua bán.
 - **Hai trùm Viên tộc đã xuất hiện ở Linh Viên Sơn (#2486):** Đại Thánh Viên (trùm nhỏ) và Thính Pháp Viên Vương (trùm chương) mỗi loài một con ở vùng sâu. Chưa có nguyên liệu riêng và nhiệm vụ của hai trùm này.
 - **Ba nguyên liệu riêng của Viên tộc (Viên Mao, Viên Tâm Huyết, Xuyên Bích Giác) rơi ở Linh Viên Sơn, và ba cách rèn thay thế nữa cho kiếm / bào / phù Hóa Thần ở thợ rèn Tuyết Đao Quan (#2472):** đổi một phần nguyên liệu sói sang nguyên liệu vượn cùng giá; vẫn cần nguyên liệu Lang Hoang, công thức cũ giữ nguyên. Icon tạm.

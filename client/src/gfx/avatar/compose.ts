@@ -3,7 +3,7 @@
 // Không đụng Phaser / DOM: nhận mảng điểm ảnh, trả mảng điểm ảnh. Việc nạp PNG, trang atlas, hàng đợi, bộ nhớ đệm là của các bước sau.
 //
 // Quy ước hình (`docs/art/NGOAI_HINH_LOP.md`): lưới KHUNG (thân, hài, y phục) cột = `cot[hoạt ảnh] + số khung`, hàng = vị trí hướng trong `huong_ve`;
-// lưới Ô ĐẦU (tóc sau 2 cột theo `hairPose`, tóc trước, mặt 1 cột) hàng theo hướng; lưới Ô VŨ KHÍ 1 hàng `so_goc` ô. Hướng `left` = lật ngang CẢ khung đã ghép
+// lưới Ô ĐẦU (tóc sau 2 cột theo `hairPose`, tóc trước, mặt 1 cột + các cột nét mặt theo `facePose`, thiếu = 0) hàng theo hướng; lưới Ô VŨ KHÍ 1 hàng `so_goc` ô. Hướng `left` = lật ngang CẢ khung đã ghép
 // của `right`. Đối chiếu từng byte với `composeFrame` của I (`client/scripts/avatar/compose.mjs`) ở `compose.test.ts`.
 import type { AvatarDir } from "@tien-gioi/shared";
 import { dyeLookup, type DyePalette } from "./dye";
@@ -169,7 +169,7 @@ export function composeFrameInto(
   const hy = anchor.head[1] - T.cy;
   setPlace(places.hairBack, anchor.hairPose * T.w, row * T.h, T.w, T.h, hx, hy);
   setPlace(places.hairFront, 0, row * T.h, T.w, T.h, hx, hy);
-  setPlace(places.face, 0, row * T.h, T.w, T.h, hx, hy);
+  setPlace(places.face, anchor.facePose * T.w, row * T.h, T.w, T.h, hx, hy);
   setPlace(
     places.weapon,
     anchor.weapon.ang * Wp.side,
