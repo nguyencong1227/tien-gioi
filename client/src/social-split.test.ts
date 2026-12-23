@@ -46,13 +46,13 @@ describe("tách social.ts: gói khởi động không mang bảng của panel X�
       `import { titleOf, TITLE_BY_ID, SOCIAL_MSG } from "@tien-gioi/shared";
        console.log(titleOf("lh2"), TITLE_BY_ID, SOCIAL_MSG.boards);`,
     );
-    expect(code, "bảng danh hiệu phải có (khởi động cần)").toContain('"Tái Sinh"');
+    expect(code.includes('"Tái Sinh"'), "bảng danh hiệu phải có (khởi động cần)").toBe(true);
     expect(
-      code,
+      code.includes(ACH),
       "bảng thành tựu lọt vào gói khởi động (thiếu @__PURE__ ở ACHIEVEMENT_BY_ID?)",
-    ).not.toContain(ACH);
-    expect(code, "cột bảng xếp hạng lọt vào gói khởi động").not.toContain(BOARD);
-    expect(code, "lịch trùm thế giới lọt vào gói khởi động").not.toContain(WBOSS);
+    ).toBe(false);
+    expect(code.includes(BOARD), "cột bảng xếp hạng lọt vào gói khởi động").toBe(false);
+    expect(code.includes(WBOSS), "lịch trùm thế giới lọt vào gói khởi động").toBe(false);
   }, 120_000);
 
   it("ĐỐI CHỨNG: dùng ACHIEVEMENTS / BOARD_COLUMNS / WORLD_BOSS_SCHEDULE thì bảng CÓ trong gói (phép đo có răng)", async () => {
@@ -60,9 +60,9 @@ describe("tách social.ts: gói khởi động không mang bảng của panel X�
       `import { ACHIEVEMENTS, ACHIEVEMENT_BY_ID, BOARD_COLUMNS, WORLD_BOSS_SCHEDULE } from "@tien-gioi/shared";
        console.log(ACHIEVEMENTS, ACHIEVEMENT_BY_ID, BOARD_COLUMNS, WORLD_BOSS_SCHEDULE);`,
     );
-    expect(code).toContain(ACH);
-    expect(code).toContain(BOARD);
-    expect(code).toContain(WBOSS);
+    expect(code.includes(ACH), "bảng thành tựu phải có khi được dùng").toBe(true);
+    expect(code.includes(BOARD), "cột bảng xếp hạng phải có khi được dùng").toBe(true);
+    expect(code.includes(WBOSS), "lịch trùm phải có khi được dùng").toBe(true);
   }, 120_000);
 });
 
