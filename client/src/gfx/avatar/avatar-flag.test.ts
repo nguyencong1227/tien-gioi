@@ -1,6 +1,11 @@
-// Cờ `?avatar=lop` (mục 81): mặc định TẮT, chỉ đúng giá trị `lop` mới bật, đọc một lần.
+// Cờ `?avatar=lop` / `?avatar=cu` (mục 81, #2593): URL ghi đè hằng `AVATAR_LAYERS_DEFAULT` (đang TẮT), giá trị khác theo hằng, đọc một lần.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { avatarLayersOn, parseAvatarLayers, resetAvatarLayersForTest } from "./avatar-flag";
+import {
+  AVATAR_LAYERS_DEFAULT,
+  avatarLayersOn,
+  parseAvatarLayers,
+  resetAvatarLayersForTest,
+} from "./avatar-flag";
 
 afterEach(() => {
   resetAvatarLayersForTest();
@@ -38,6 +43,31 @@ describe("parseAvatarLayers", () => {
       },
     );
     expect(parseAvatarLayers("?avatar=lop")).toBe(false);
+  });
+});
+
+describe("parseAvatarLayers theo hằng mặc định (#2593)", () => {
+  it("hằng đang TẮT (người chơi không thấy gì đổi)", () => {
+    expect(AVATAR_LAYERS_DEFAULT).toBe(false);
+  });
+
+  it.each([false, true])("`lop` bật và `cu` tắt dù hằng là %s", (def) => {
+    expect(parseAvatarLayers("?avatar=lop", def)).toBe(true);
+    expect(parseAvatarLayers("?perf=1&avatar=cu", def)).toBe(false);
+  });
+
+  it.each([false, true])("thiếu / lạ / không phải chuỗi -> theo hằng %s", (def) => {
+    for (const v of ["", "?perf=1", "?avatar=", "?avatar=CU", "?avatar=goc", undefined, 5])
+      expect(parseAvatarLayers(v, def)).toBe(def);
+    vi.stubGlobal(
+      "URLSearchParams",
+      class {
+        constructor() {
+          throw new Error("hỏng");
+        }
+      },
+    );
+    expect(parseAvatarLayers("?avatar=cu", def)).toBe(def);
   });
 });
 

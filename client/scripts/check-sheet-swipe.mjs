@@ -119,7 +119,7 @@ try {
     deviceScaleFactor: 1,
     mobile: false,
   });
-  await send("Page.navigate", { url: `${BASE_URL}/?duel=mock&debug=1&crowd=6&social=1` });
+  await send("Page.navigate", { url: `${BASE_URL}/?avatar=cu&duel=mock&debug=1&crowd=6&social=1` });
   check(
     await until(
       () => evalJs("Boolean(window.__scene && window.__scene.me && window.__scene.me())"),

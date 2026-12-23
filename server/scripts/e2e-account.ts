@@ -219,7 +219,7 @@ try {
     deviceScaleFactor: 1,
     mobile: false,
   });
-  await send("Page.navigate", { url: `http://localhost:${PORT}/?debug` });
+  await send("Page.navigate", { url: `http://localhost:${PORT}/?debug&avatar=cu` });
 
   // 1. Phát hiện chế độ account từ /health: màn hình đăng nhập, KHÔNG có ô tên cũ / link chế độ cũ
   await waitFor(visible("login"), 10000, "màn hình đăng nhập (authMode=account)");
@@ -373,9 +373,9 @@ try {
       (failed ? failed + "; " : "") + `sau khôi phục tài khoản đã có nhân vật lại hiện: ${after}`;
 
   // 7. Tài khoản thứ hai nhận nhân vật cũ (tên + mã bí mật) cùng chân linh (Kiếp 3, 17 Duyên)
-  await send("Page.navigate", { url: `http://localhost:${PORT}/?debug` });
+  await send("Page.navigate", { url: `http://localhost:${PORT}/?debug&avatar=cu` });
   await ev(`localStorage.clear(); 1`);
-  await send("Page.navigate", { url: `http://localhost:${PORT}/?debug` });
+  await send("Page.navigate", { url: `http://localhost:${PORT}/?debug&avatar=cu` });
   await waitFor(visible("login"), 10000, "đăng nhập (tài khoản 2)");
   await click("link-to-register");
   await fill("auth-reg-user", "kiem_tu_02");

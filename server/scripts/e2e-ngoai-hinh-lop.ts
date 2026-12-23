@@ -707,10 +707,10 @@ async function main() {
     ok(`0 lỗi console; ${avatarHits} yêu cầu tới /assets/avatar/`);
 
     // ============ B. Cờ TẮT ============
-    out("B. Cờ TẮT (mặc định)");
+    out("B. Cờ TẮT (?avatar=cu)");
     const hitsBefore = avatarHits;
     const fxBefore = fxHits;
-    await login(NAME_B, "");
+    await login(NAME_B, "avatar=cu");
     // Cửa sổ "không có gì xảy ra" đo theo KHUNG (90 khung, ~1,5 s ở 60 fps; khung chậm thì dài ra): hệ ngoại hình mà dựng muộn / tải muộn vẫn bị bắt trước khi khẳng định
     await frames(90);
     // ảnh TRƯỚC (cờ tắt): cùng chiêu `hoa_van_kiem` (thrust / hoa) niệm bằng đường cũ, để so với `A-niem-thrust` (chỉ khi đặt `E2E_SHOTS`)
