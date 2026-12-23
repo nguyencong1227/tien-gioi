@@ -231,6 +231,7 @@ describe("nội dung nhiệm vụ (#19)", () => {
         "mi_anh_tieng_cuoi", // Việc phụ Hồ Lâm Hải #2106 lát 1: Cung Vọng Nguyệt (Trúc Cơ)
         "mi_anh_mat_ho", // Việc phụ Hồ Lâm Hải #2106 lát 1: Cung Vọng Nguyệt (Kim Đan sơ kỳ)
         "mi_anh_nguoi_deo_mat", // Việc phụ Hồ Lâm Hải #2106 lát 1: Bà Diệp (Kim Đan trung kỳ)
+        "tranh_cuong_da_ho", // Việc phụ Liệt Hổ Hoang #2496: Hoắc Thiết Sơn (Hóa Thần sơ kỳ)
         "tmh_dem_nam_tren_dai",
         "tmh_khach_ao_xam",
         "tmh_ngon_den_hao_quang",
@@ -330,6 +331,7 @@ describe("nội dung nhiệm vụ (#19)", () => {
       "tmh_dem_nam_tren_dai",
       "tmh_khach_ao_xam",
       "tmh_ngon_den_hao_quang",
+      "tranh_cuong_da_ho",
       "uv_chuong_thu_hon",
       "uv_dan_huyet_te",
     ]);

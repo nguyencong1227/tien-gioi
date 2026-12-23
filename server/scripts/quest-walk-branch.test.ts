@@ -13,8 +13,8 @@ import {
 
 describe("quest-walk: bản đồ nhánh phụ Hồ Lâm Hải", () => {
   it("QUEST_MAP_IDS = MAP_ORDER + nhánh phụ; MAP_ORDER KHÔNG chứa nhánh (vẫn là chuỗi tuyến tính)", () => {
-    expect(BRANCH_PARENT).toEqual({ [HO_LAM_HAI_ID]: HAC_PHONG_ID });
-    expect(QUEST_MAP_IDS).toEqual([...MAP_ORDER, HO_LAM_HAI_ID]);
+    expect(BRANCH_PARENT).toEqual({ [HO_LAM_HAI_ID]: HAC_PHONG_ID, liet_ho_hoang: "lang_hoang" });
+    expect(QUEST_MAP_IDS).toEqual([...MAP_ORDER, HO_LAM_HAI_ID, "liet_ho_hoang"]);
     expect(MAP_ORDER as readonly string[]).not.toContain(HO_LAM_HAI_ID);
   });
 
@@ -35,6 +35,16 @@ describe("quest-walk: bản đồ nhánh phụ Hồ Lâm Hải", () => {
       false,
     );
     expect(isMapReachableForQuest(HO_LAM_HAI_ID, HO_LAM_HAI_ID, { realm: 2, tier: 0 })).toBe(true);
+  });
+
+  it("Liệt Hổ Hoang (nhánh của Lang Hoang): vào / ra đúng cổng phụ, tới được từ Nguyên Anh (chênh một cấp như mọi bản đồ)", () => {
+    expect(findPortalTo("lang_hoang", "liet_ho_hoang")?.id).toBe("lang_hoang_dong");
+    expect(findPortalTo("liet_ho_hoang", "lang_hoang")?.id).toBe("liet_ho_hoang_nam");
+    expect(isMapReachableForQuest("lang_hoang", "liet_ho_hoang", { realm: 3, tier: 2 })).toBe(
+      false,
+    );
+    expect(isMapReachableForQuest("lang_hoang", "liet_ho_hoang", { realm: 4, tier: 0 })).toBe(true);
+    expect(findMapForMonster("ho_au")).toBe("liet_ho_hoang");
   });
 
   it("findMapForMonster: loài Hồ sinh ở Hồ Lâm Hải (nhánh) tìm ra đúng bản đồ; loài Lạc Hà vẫn ra Lạc Hà", () => {

@@ -1,8 +1,11 @@
 // Tranh Cường Trạm (Liệt Hổ Hoang, #2496): hai NPC trạm ở đất Hổ tộc. Giữ: NPC đứng trong trấn, ô đi được, KHÔNG đè điểm hồi sinh (`townPx`), cách nhau > 64 px.
 import { beforeAll, describe, expect, it } from "vitest";
+import { DROP_TABLES } from "./items";
 import { adoptTiledMapFiles } from "./map-files";
 import { LIET_HO_HOANG_ID, getMap, type GameMap } from "./map";
 import { NPCS } from "./npcs";
+import { QUESTS, QUEST_BY_ID } from "./quests";
+import { expToNext } from "./realms";
 
 const NPC_IDS = ["tram_truong_tranh_cuong", "tho_san_tranh_cuong"] as const;
 
@@ -35,5 +38,33 @@ describe("NPC Tranh Cường Trạm", () => {
     }
     const [a, b] = npcs();
     expect(Math.hypot(a.x - b.x, a.y - b.y), "hai NPC cách nhau").toBeGreaterThan(64);
+  });
+});
+
+describe("việc phụ Tranh Cường Trạm", () => {
+  const quest = () => QUEST_BY_ID.tranh_cuong_da_ho!;
+
+  it("MỘT việc phụ (A chốt #2496), do trạm trưởng giao, không lặp, không `next`; NPC thợ săn chỉ có lời thoại", () => {
+    expect(QUESTS.filter((q) => (NPC_IDS as readonly string[]).includes(q.giver))).toEqual([
+      quest(),
+    ]);
+    expect(quest().giver).toBe("tram_truong_tranh_cuong");
+    expect(quest().desc.startsWith("Việc phụ (không bắt buộc)")).toBe(true);
+    expect(quest().daily).toBeFalsy();
+    expect(quest().next).toBeUndefined();
+  });
+
+  it("`kill` nhắm loài Hổ SINH ở Liệt Hổ Hoang, `collect` là nguyên liệu loài đó rơi", () => {
+    const [kill, collect] = quest().steps;
+    expect(kill?.kind).toBe("kill");
+    expect(collect?.kind).toBe("collect");
+    if (kill?.kind !== "kill" || collect?.kind !== "collect") return;
+    expect(map.monsterCapOf(kill.monster)).toBeGreaterThan(0);
+    expect(DROP_TABLES[kill.monster]!.map((e) => e.itemId)).toContain(collect.itemId);
+  });
+
+  it("nhận từ Hóa Thần sơ kỳ, thưởng từ sàn 2 % thanh bậc nhận", () => {
+    expect(quest().minRealm).toEqual({ realm: 5, tier: 0 });
+    expect(quest().rewards.exp ?? 0).toBeGreaterThanOrEqual(Math.ceil(0.02 * expToNext(5, 0)));
   });
 });
