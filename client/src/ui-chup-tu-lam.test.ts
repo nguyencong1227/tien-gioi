@@ -9,11 +9,7 @@ import { describe, expect, it } from "vitest";
 // @ts-expect-error mô-đun .mjs không có kiểu
 import { decodePNG as decodeJs, Surface as SurfaceJs } from "../scripts/avatar/surface.mjs";
 // @ts-expect-error mô-đun .mjs không có kiểu
-import {
-  cat as catJs,
-  CHUP as CHUP_JS,
-  docHop as docHopJs,
-} from "../scripts/giao-dien/chup-ui.mjs";
+import * as chup from "../scripts/giao-dien/chup-ui.mjs";
 
 interface Img {
   w: number;
@@ -22,9 +18,9 @@ interface Img {
 }
 type Hop = Record<string, [number, number, number, number]>;
 const decodePNG = decodeJs as (b: Buffer) => Img;
-const cat = catJs as (img: Img, goc: number[][], co: number[]) => Img;
-const docHop = docHopJs as (t: string) => Hop;
-const CHUP = CHUP_JS as Record<
+const cat = chup.cat as (img: Img, goc: number[][], co: number[]) => Img;
+const docHop = chup.docHop as (t: string) => Hop;
+const CHUP = chup.CHUP as Record<
   string,
   { co: [number, number]; goc: (h: Hop) => number[][]; chu_thich: string }
 >;
