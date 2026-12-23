@@ -30,6 +30,7 @@ import {
   type AmbushOfferMsg,
   type AmbushSeenMsg,
   type GameMap,
+  type InvMsg,
   type Inventory,
   type SkillBook,
   type TravelToMsg,
@@ -44,13 +45,17 @@ import {
   tryCastLearnedSkill,
   type SkillCaster,
 } from "./bots";
-import { buildBotKit } from "./quest-walk";
+import { buildBotKit, buildFullBestGear } from "./quest-walk";
 import { classifyServerLogLine } from "./soak-analysis";
 import {
   allocateSoakMapRoles,
+  ambushEvadeDist,
+  buildBotInventory,
   evaluateSoakMap,
+  findItemSlot,
   formatSoakMapMarkdown,
   inspectMapMonsters,
+  nextAmbushRetreatState,
   parseSoakMapArgs,
   type SoakMapMetricsInput,
   type SoakMapRole,
@@ -141,12 +146,11 @@ function seedMapBotSave(
   skills: SkillBook,
   hpPotionId: string,
   mpPotionId: string,
-): void {
+): Inventory {
   mkdirSync(playersDir, { recursive: true });
   const key = crypto.createHash("sha1").update(name.normalize("NFC").toLowerCase()).digest("hex");
-  const inventory: Inventory = Array.from({ length: 20 }, () => null);
-  inventory[0] = { itemId: hpPotionId, qty: 20 };
-  inventory[1] = { itemId: mpPotionId, qty: 15 };
+  const inventory = buildBotInventory(hpPotionId, mpPotionId);
+  const equipment = buildFullBestGear(realm, tier);
   const now = new Date().toISOString();
   const saved: SavedPlayer = {
     name,
@@ -159,11 +163,13 @@ function seedMapBotSave(
     x: Math.round(x),
     y: Math.round(y),
     inventory,
+    equipment,
     skills,
     createdAt: now,
     updatedAt: now,
   };
   writeFileSync(path.join(playersDir, `${key}.json`), JSON.stringify(saved, null, 1));
+  return inventory;
 }
 
 interface TrackedMonster {
@@ -184,6 +190,8 @@ interface BotState {
   mapId: string;
   inArena: boolean;
   travelling: boolean;
+  retreating: boolean;
+  inv: Inventory;
   patrolIdx: number;
   wanderAngle: number;
   nextTurnAt: number;
@@ -197,12 +205,14 @@ interface BotState {
   attacks: number;
   casts: number;
   pickups: number;
+  rebornCount: number;
   offers: number;
   arenaEntries: number;
   diedInArena: number;
   choices: Record<string, number>;
   results: Record<string, number>;
   offerScenes: Record<string, number>;
+  offerFoes: Record<string, number>;
   errors: number;
 }
 
@@ -228,6 +238,7 @@ async function runSoakMap(): Promise<number> {
   const botKit = buildBotKit(profile.recommendedRealm, profile.recommendedTier);
   const patrolPoints = buildPatrolPoints(map);
   const normalSet = new Set(profile.normalKinds);
+  const evadeDist = ambushEvadeDist(profile.expectedCap);
 
   console.log(
     `=== SOAK:MAP ${profile.mapName} (${profile.mapId}) | ${args.secs}s | ${args.bots} bot (${huntCount} hunt + ${ambushCount} ambush, ${realmLabel(profile.recommendedRealm, profile.recommendedTier)}) | ambush=${args.ambush ? "on" : "off"} | port=${port} ===`,
@@ -351,8 +362,10 @@ async function runSoakMap(): Promise<number> {
       }
 
       room.onMessage("skills", (m) => applySkillsMsg(b.caster, m));
+      room.onMessage("inv", (m: InvMsg) => {
+        if (m && Array.isArray(m.slots)) b.inv = m.slots;
+      });
       for (const quiet of [
-        "inv",
         "wallet",
         "sys",
         "fx",
@@ -374,6 +387,7 @@ async function runSoakMap(): Promise<number> {
         room.onMessage(quiet, () => {});
       }
       room.onMessage("limbo", () => {
+        b.rebornCount++;
         setTimeout(() => {
           try {
             b.room.send("rebirth", {});
@@ -386,6 +400,8 @@ async function runSoakMap(): Promise<number> {
       room.onMessage(AMBUSH_MSG.offer, (msg: AmbushOfferMsg) => {
         b.offers++;
         b.offerScenes[msg.scene] = (b.offerScenes[msg.scene] ?? 0) + 1;
+        const foeKey = `${msg.foe.name} (${msg.foe.tier})`;
+        b.offerFoes[foeKey] = (b.offerFoes[foeKey] ?? 0) + 1;
         room.send(AMBUSH_MSG.seen, { id: msg.id } satisfies AmbushSeenMsg);
         const idx = b.offers + b.index;
         const choice: AmbushChoice =
@@ -457,7 +473,7 @@ async function runSoakMap(): Promise<number> {
         }
       }
 
-      seedMapBotSave(
+      const initialInv = seedMapBotSave(
         playersDir,
         name,
         secret,
@@ -485,6 +501,8 @@ async function runSoakMap(): Promise<number> {
         mapId: profile.mapId,
         inArena: false,
         travelling: false,
+        retreating: false,
+        inv: initialInv,
         patrolIdx: i % Math.max(1, patrolPoints.length),
         wanderAngle: (i / Math.max(1, args.bots)) * Math.PI * 2,
         nextTurnAt: 0,
@@ -498,12 +516,14 @@ async function runSoakMap(): Promise<number> {
         attacks: 0,
         casts: 0,
         pickups: 0,
+        rebornCount: 0,
         offers: 0,
         arenaEntries: 0,
         diedInArena: 0,
         choices: {},
         results: {},
         offerScenes: {},
+        offerFoes: {},
         errors: 0,
       };
       bindRoom(b, room, profile.mapId);
@@ -568,8 +588,11 @@ async function runSoakMap(): Promise<number> {
         };
         samples.push(s);
         const killedNormal = profile.normalKinds.filter((k) => (killedByKind[k] ?? 0) >= 1).length;
+        const onMap = bots.filter((x) => x.mapId === profile.mapId || x.inArena).length;
+        const offersSoFar = bots.reduce((acc, x) => acc + x.offers, 0);
+        const ambushSuffix = args.ambush ? ` offers=${offersSoFar}` : "";
         console.log(
-          `[t=${String(elapsedSec).padStart(3)}s] RSS=${s.rssMb}MB tickP95=${s.tickP95}ms overrun=${s.overrun} mon=${s.monsters} killedNormal=${killedNormal}/${profile.normalKinds.length} wFail=${s.writesFailed}`,
+          `[t=${String(elapsedSec).padStart(3)}s] RSS=${s.rssMb}MB tickP95=${s.tickP95}ms overrun=${s.overrun} mon=${s.monsters} onMap=${onMap}/${args.bots} killedNormal=${killedNormal}/${profile.normalKinds.length}${ambushSuffix} wFail=${s.writesFailed}`,
         );
       } catch (err) {
         console.warn("[soak:map] Lỗi đọc /metrics:", err);
@@ -663,21 +686,27 @@ async function runSoakMap(): Promise<number> {
           b.tracked.delete(id);
         }
 
-        // Uống đan hồi huyết / hồi linh
-        if (me.hp > 0 && me.maxHp > 0 && me.hp / me.maxHp < 0.65 && now >= b.nextHealAt) {
-          try {
-            b.room.send("useItem", { slot: 0 });
-            b.nextHealAt = now + 2000;
-          } catch {
-            // bỏ qua
+        // Uống đan hồi huyết / hồi linh theo ô còn đan trong túi (tự chuyển chồng khi cạn ô 0)
+        if (me.hp > 0 && me.maxHp > 0 && me.hp / me.maxHp < 0.7 && now >= b.nextHealAt) {
+          const slot = findItemSlot(b.inv, profile.hpPotionId);
+          if (slot >= 0) {
+            try {
+              b.room.send("useItem", { slot });
+              b.nextHealAt = now + 2000;
+            } catch {
+              // bỏ qua
+            }
           }
         }
         if (me.mp >= 0 && me.maxMp > 0 && me.mp / me.maxMp < 0.3 && now >= b.nextMpAt) {
-          try {
-            b.room.send("useItem", { slot: 1 });
-            b.nextMpAt = now + 2500;
-          } catch {
-            // bỏ qua
+          const slot = findItemSlot(b.inv, profile.mpPotionId);
+          if (slot >= 0) {
+            try {
+              b.room.send("useItem", { slot });
+              b.nextMpAt = now + 2500;
+            } catch {
+              // bỏ qua
+            }
           }
         }
 
@@ -704,73 +733,91 @@ async function runSoakMap(): Promise<number> {
             if (tryCastLearnedSkill(b.caster, me, bestDist, angle, now, true)) b.casts++;
           }
         } else if (b.role === "hunt") {
-          // Nhặt đồ rơi gần
+          // Nhặt đồ rơi gần (khớp `PickupMsg`: `{ lootId }`)
           st.loot?.forEach((l: any, id: string) => {
             if (Math.hypot(l.x - me.x, l.y - me.y) < 64) {
               try {
-                b.room.send("pickup", { id });
+                b.room.send("pickup", { lootId: id });
                 b.pickups++;
               } catch {
                 // bỏ qua
               }
             }
           });
-          // Nếu còn loài thường chưa bị hạ mà quanh đây không thấy loài thiếu nào -> tuần tra tiếp qua lưới bản đồ
-          const shouldEngage =
-            bestTarget !== null && (bestIsMissingNormal || !missingNormalsExist || bestDist < 120);
-          if (shouldEngage && bestTarget) {
-            const angle = Math.atan2(bestTarget.y - me.y, bestTarget.x - me.x);
-            if (bestDist > 42) {
+          // Nếu máu xuống thấp (< 45%) khi đan còn hồi -> tạm lùi tránh bị quái bậc cao vây đánh chết
+          if (me.maxHp > 0 && me.hp / me.maxHp < 0.45 && nearestAny && nearestAnyDist < 180) {
+            const away = Math.atan2(me.y - nearestAny.y, me.x - nearestAny.x);
+            dx = Math.cos(away);
+            dy = Math.sin(away);
+          } else {
+            // Nếu còn loài thường chưa bị hạ mà quanh đây không thấy loài thiếu nào -> tuần tra tiếp qua lưới bản đồ
+            const shouldEngage =
+              bestTarget !== null &&
+              (bestIsMissingNormal || !missingNormalsExist || bestDist < 120);
+            if (shouldEngage && bestTarget) {
+              const angle = Math.atan2(bestTarget.y - me.y, bestTarget.x - me.x);
+              if (bestDist > 42) {
+                dx = Math.cos(angle);
+                dy = Math.sin(angle);
+              }
+              if (bestDist <= SKILLS.slash.range + 15 && now >= b.nextSlashAt) {
+                b.room.send("attack", { angle });
+                b.attacks++;
+                b.nextSlashAt = now + SKILLS.slash.cooldown + 50;
+              }
+              if (bestDist <= SKILLS.sword.range && now >= b.nextSwordAt) {
+                b.room.send("skill", { id: "sword", angle });
+                b.casts++;
+                b.nextSwordAt = now + SKILLS.sword.cooldown + 80;
+              }
+              if (tryCastLearnedSkill(b.caster, me, bestDist, angle, now, true)) b.casts++;
+            } else if (patrolPoints.length > 0) {
+              const pt = patrolPoints[b.patrolIdx % patrolPoints.length]!;
+              const distPt = Math.hypot(pt.x - me.x, pt.y - me.y);
+              if (distPt < 96 || now >= b.nextTurnAt) {
+                b.patrolIdx = (b.patrolIdx + 1) % patrolPoints.length;
+                b.nextTurnAt = now + 9000;
+              }
+              const nextPt = patrolPoints[b.patrolIdx % patrolPoints.length]!;
+              const angle = Math.atan2(nextPt.y - me.y, nextPt.x - me.x);
               dx = Math.cos(angle);
               dy = Math.sin(angle);
             }
-            if (bestDist <= SKILLS.slash.range + 15 && now >= b.nextSlashAt) {
-              b.room.send("attack", { angle });
-              b.attacks++;
-              b.nextSlashAt = now + SKILLS.slash.cooldown + 50;
-            }
-            if (bestDist <= SKILLS.sword.range && now >= b.nextSwordAt) {
-              b.room.send("skill", { id: "sword", angle });
-              b.casts++;
-              b.nextSwordAt = now + SKILLS.sword.cooldown + 80;
-            }
-            if (tryCastLearnedSkill(b.caster, me, bestDist, angle, now, true)) b.casts++;
-          } else if (patrolPoints.length > 0) {
-            const pt = patrolPoints[b.patrolIdx % patrolPoints.length]!;
-            const distPt = Math.hypot(pt.x - me.x, pt.y - me.y);
-            if (distPt < 96 || now >= b.nextTurnAt) {
-              b.patrolIdx = (b.patrolIdx + 1) % patrolPoints.length;
-              b.nextTurnAt = now + 9000;
-            }
-            const nextPt = patrolPoints[b.patrolIdx % patrolPoints.length]!;
-            const angle = Math.atan2(nextPt.y - me.y, nextPt.x - me.x);
-            dx = Math.cos(angle);
-            dy = Math.sin(angle);
           }
         } else {
-          // Vai ambush: đi hoang liên tục ngoài khu an toàn, né quái gần để không bị khoá giao chiến
-          if (nearestAny && nearestAnyDist < 280) {
-            b.wanderAngle = Math.atan2(me.y - nearestAny.y, me.x - nearestAny.x);
-            b.nextTurnAt = now + 1200;
-          } else if (now >= b.nextTurnAt) {
-            b.wanderAngle += (Math.random() - 0.5) * 1.1;
-            b.nextTurnAt = now + 1400 + Math.random() * 1400;
-          }
+          // Vai ambush: đi hoang liên tục ngoài khu an toàn, né quái ngoài tầm aggro tối đa của bản đồ,
+          // và rút về khu an toàn cắt aggro / hồi máu khi hp < 70% (tránh bị rượt chết đầu thai sang Lạc Hà).
           const town = map.townPx;
           const distTown = Math.hypot(me.x - town.x, me.y - town.y);
-          if (distTown < town.r + 120) {
-            b.wanderAngle = Math.atan2(me.y - town.y, me.x - town.x);
-          } else if (
-            distTown > town.r + 800 ||
-            me.x < 160 ||
-            me.x > map.worldW - 160 ||
-            me.y < 160 ||
-            me.y > map.worldH - 160
-          ) {
-            b.wanderAngle = Math.atan2(town.y - 320 - me.y, town.x - me.x);
+          b.retreating = nextAmbushRetreatState(b.retreating, me.hp, me.maxHp);
+          if (b.retreating) {
+            if (distTown > town.r * 0.5) {
+              const toTown = Math.atan2(town.y - me.y, town.x - me.x);
+              dx = Math.cos(toTown);
+              dy = Math.sin(toTown);
+            }
+          } else {
+            if (nearestAny && nearestAnyDist < evadeDist) {
+              b.wanderAngle = Math.atan2(me.y - nearestAny.y, me.x - nearestAny.x);
+              b.nextTurnAt = now + 1000;
+            } else if (now >= b.nextTurnAt) {
+              b.wanderAngle += (Math.random() - 0.5) * 1.1;
+              b.nextTurnAt = now + 1400 + Math.random() * 1400;
+            }
+            if (distTown < town.r + 180) {
+              b.wanderAngle = Math.atan2(me.y - town.y, me.x - town.x);
+            } else if (
+              distTown > town.r + 1800 ||
+              me.x < 160 ||
+              me.x > map.worldW - 160 ||
+              me.y < 160 ||
+              me.y > map.worldH - 160
+            ) {
+              b.wanderAngle = Math.atan2(town.y - 360 - me.y, town.x - me.x);
+            }
+            dx = Math.cos(b.wanderAngle);
+            dy = Math.sin(b.wanderAngle);
           }
-          dx = Math.cos(b.wanderAngle);
-          dy = Math.sin(b.wanderAngle);
         }
 
         try {
@@ -796,6 +843,7 @@ async function runSoakMap(): Promise<number> {
     const choices: Record<string, number> = {};
     const results: Record<string, number> = {};
     const offerScenes: Record<string, number> = {};
+    const offerFoes: Record<string, number> = {};
     let totalOffers = 0;
     let totalArenaEntries = 0;
     let totalDiedInArena = 0;
@@ -803,6 +851,7 @@ async function runSoakMap(): Promise<number> {
     let totalAttacks = 0;
     let totalCasts = 0;
     let totalPickups = 0;
+    let totalReborn = 0;
     let totalBotErrors = 0;
 
     for (const b of bots) {
@@ -813,11 +862,13 @@ async function runSoakMap(): Promise<number> {
       totalAttacks += b.attacks;
       totalCasts += b.casts;
       totalPickups += b.pickups;
+      totalReborn += b.rebornCount;
       totalBotErrors += b.errors;
       for (const [k, v] of Object.entries(b.choices)) choices[k] = (choices[k] ?? 0) + v;
       for (const [k, v] of Object.entries(b.results)) results[k] = (results[k] ?? 0) + v;
       for (const [k, v] of Object.entries(b.offerScenes))
         offerScenes[k] = (offerScenes[k] ?? 0) + v;
+      for (const [k, v] of Object.entries(b.offerFoes)) offerFoes[k] = (offerFoes[k] ?? 0) + v;
     }
 
     const metricsInput: SoakMapMetricsInput = {
@@ -839,6 +890,7 @@ async function runSoakMap(): Promise<number> {
       totalAttacks,
       totalCasts,
       totalPickups,
+      rebornCount: totalReborn,
       avgKbPerSecPerBot: Number((totalBytes / 1024 / args.secs / args.bots).toFixed(2)),
       rssStartMb: samples[0]?.rssMb ?? 0,
       rssEndMb: samples[samples.length - 1]?.rssMb ?? 0,
@@ -862,6 +914,7 @@ async function runSoakMap(): Promise<number> {
         choices,
         results,
         offerScenes,
+        offerFoes,
       },
     };
 
