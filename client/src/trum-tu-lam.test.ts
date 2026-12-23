@@ -492,6 +492,10 @@ describe("Trùm tự làm: Vạn Tướng Hồ Vương (T-23)", () => {
           22,
         ),
       ).toBeGreaterThanOrEqual(4);
+      // mặt nạ mờ trên hai đầu ảo (trắng bán trong suốt): cùng gương mặt với thân thật
+      expect(
+        dem2(p, (r, g, bb, a) => a > 0 && a < 255 && r > 235 && g > 230 && bb > 215, 16, 56, 0, 22),
+      ).toBeGreaterThanOrEqual(40);
     },
   );
   it.each([0, 1])(
