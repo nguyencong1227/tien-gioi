@@ -133,6 +133,9 @@ export const MONSTER_REALM: Readonly<Record<string, number>> = {
   vien_tinh_anh: 5,
   thinh_kinh_bach_vien: 5,
   bach_mi_vien_ton: 5,
+  // Hai trùm Viên (#2443 lát Viên-A2): cùng bậc Hóa Thần
+  vien_lao_to: 5,
+  thinh_phap_vien_vuong: 5,
   bach_sat_ho_vuong: 5, // trùm Hổ (lát Hổ-A2)
 };
 

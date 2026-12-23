@@ -21,6 +21,8 @@ export const MAX_SOAK_MAP_BOTS = 10;
 export const DEFAULT_SOAK_MAP_SECS = 60;
 /** Ngân sách tick p95 tối đa của phòng mục tiêu (ms). */
 export const SOAK_MAP_TICK_P95_BUDGET_MS = 10;
+/** Mốc thời gian khởi động (giây): mẫu `t <= SOAK_MAP_WARMUP_SEC` (mẫu `t=0s` lúc vừa mở phòng & nối bot) được tách riêng khỏi phép chấm `tickP95 < 10 ms` (#2457). */
+export const SOAK_MAP_WARMUP_SEC = 0;
 /** Khoảng lấy mẫu `/metrics` mặc định (giây). */
 export const DEFAULT_SAMPLE_INTERVAL_SEC = 10;
 /** Số ô túi đồ chuẩn gieo cho bot `soak:map`. */
@@ -363,6 +365,61 @@ export function classifyLogLines(lines: readonly string[], readyAtIndex = 0): Cl
   return { errors, warns };
 }
 
+export interface SoakMapTickSample {
+  /** Mốc thời gian lấy mẫu tính từ đầu bài soak (giây). */
+  t: number;
+  tickP95: number;
+  tickMax: number;
+}
+
+export interface SoakMapTickSummary {
+  warmupSec: number;
+  /** Số mẫu vận hành sau mốc khởi động (`t > warmupSec`). */
+  steadyCount: number;
+  /** Đỉnh `tickP95` trên các mẫu vận hành (`t > warmupSec`); `null` nếu không có mẫu vận hành nào. */
+  steadyMaxTickP95Ms: number | null;
+  /** Đỉnh `tickMax` trên các mẫu vận hành (`t > warmupSec`); `null` nếu không có mẫu vận hành nào. */
+  steadyMaxTickMs: number | null;
+  /** Đỉnh `tickP95` trên các mẫu khởi động (`t <= warmupSec`); `null` nếu không có mẫu khởi động. */
+  warmupTickP95Ms: number | null;
+}
+
+/**
+ * Tách mẫu `tickP95` theo MỐC THỜI GIAN (`t <= warmupSec` là khởi động, `t > warmupSec` là vận hành),
+ * tuyệt đối KHÔNG lọc bỏ mẫu xấu nhất ở `t > warmupSec` (#2457).
+ */
+export function summarizeTickSamples(
+  samples: readonly SoakMapTickSample[],
+  warmupSec = SOAK_MAP_WARMUP_SEC,
+): SoakMapTickSummary {
+  let steadyCount = 0;
+  let steadyMaxTickP95Ms: number | null = null;
+  let steadyMaxTickMs: number | null = null;
+  let warmupTickP95Ms: number | null = null;
+
+  for (const s of samples) {
+    if (s.t <= warmupSec) {
+      if (warmupTickP95Ms === null || s.tickP95 > warmupTickP95Ms) warmupTickP95Ms = s.tickP95;
+    } else {
+      steadyCount++;
+      if (steadyMaxTickP95Ms === null || s.tickP95 > steadyMaxTickP95Ms) {
+        steadyMaxTickP95Ms = s.tickP95;
+      }
+      if (steadyMaxTickMs === null || s.tickMax > steadyMaxTickMs) {
+        steadyMaxTickMs = s.tickMax;
+      }
+    }
+  }
+
+  return {
+    warmupSec,
+    steadyCount,
+    steadyMaxTickP95Ms,
+    steadyMaxTickMs,
+    warmupTickP95Ms,
+  };
+}
+
 export interface SoakMapAmbushStats {
   enabled: boolean;
   offers: number;
@@ -402,6 +459,10 @@ export interface SoakMapMetricsInput {
   rssMaxMb: number;
   maxTickP95Ms: number;
   maxTickMs: number;
+  /** Danh sách mẫu tick theo mốc thời gian `t` (giây). Khi có, `evaluateSoakMap` bỏ mẫu khởi động `t <= warmupSec` khi chấm ngưỡng `tickP95` và đòi có >= 1 mẫu `t > warmupSec` (#2457). */
+  tickSamples?: readonly SoakMapTickSample[];
+  /** Mốc thời gian khởi động (giây, mặc định `SOAK_MAP_WARMUP_SEC = 0`). */
+  warmupSec?: number;
   totalOverruns: number;
   maxLoopLagP99Ms: number;
   writesFailed: number;
@@ -420,11 +481,13 @@ export interface SoakMapEvaluation {
   pass: boolean;
   failures: string[];
   capCheck: MonsterCapComparison;
+  tickSummary?: SoakMapTickSummary;
 }
 
 /** Chấm đạt/không đạt cho một lượt chạy `soak:map`. */
 export function evaluateSoakMap(input: SoakMapMetricsInput): SoakMapEvaluation {
   const budgetMs = input.tickP95BudgetMs ?? SOAK_MAP_TICK_P95_BUDGET_MS;
+  const warmupSec = input.warmupSec ?? SOAK_MAP_WARMUP_SEC;
   const capCheck = compareMonsterCap(
     input.expectedCap,
     input.actualInitialMonsters,
@@ -447,7 +510,20 @@ export function evaluateSoakMap(input: SoakMapMetricsInput): SoakMapEvaluation {
   if (capCheck.missingNormalKills.length > 0) {
     failures.push(`Thiếu loài thường bị hạ >= 1 lần: ${capCheck.missingNormalKills.join(", ")}`);
   }
-  if (!(input.maxTickP95Ms < budgetMs)) {
+
+  let tickSummary: SoakMapTickSummary | undefined;
+  if (input.tickSamples !== undefined) {
+    tickSummary = summarizeTickSamples(input.tickSamples, warmupSec);
+    if (tickSummary.steadyCount === 0 || tickSummary.steadyMaxTickP95Ms === null) {
+      failures.push(
+        `Không có mẫu vận hành nào sau mốc khởi động (t > ${warmupSec}s) để chấm tickP95`,
+      );
+    } else if (!(tickSummary.steadyMaxTickP95Ms < budgetMs)) {
+      failures.push(
+        `tickP95 đỉnh sau khởi động (${tickSummary.steadyMaxTickP95Ms.toFixed(2)} ms) không dưới ngân sách < ${budgetMs} ms`,
+      );
+    }
+  } else if (!(input.maxTickP95Ms < budgetMs)) {
     failures.push(
       `tickP95 đỉnh (${input.maxTickP95Ms.toFixed(2)} ms) không dưới ngân sách < ${budgetMs} ms`,
     );
@@ -477,6 +553,7 @@ export function evaluateSoakMap(input: SoakMapMetricsInput): SoakMapEvaluation {
     pass: failures.length === 0,
     failures,
     capCheck,
+    ...(tickSummary ? { tickSummary } : {}),
   };
 }
 
@@ -491,6 +568,25 @@ export function formatSoakMapMarkdown(
     (r) => !r.isBoss && r.kills >= 1,
   ).length;
   const verdict = evaluation.pass ? "**ĐẠT**" : "**KHÔNG ĐẠT**";
+  const ts = evaluation.tickSummary;
+  const tickPass = ts
+    ? ts.steadyCount > 0 && ts.steadyMaxTickP95Ms !== null && ts.steadyMaxTickP95Ms < budgetMs
+    : input.maxTickP95Ms < budgetMs;
+  const tickCell = (() => {
+    if (!ts) {
+      return `\`${input.maxTickP95Ms.toFixed(2)} ms\` (max \`${input.maxTickMs.toFixed(2)} ms\`, overrun \`${input.totalOverruns}\`)`;
+    }
+    const warmupNote =
+      ts.warmupTickP95Ms !== null
+        ? `; khởi động t<=${ts.warmupSec}s: \`${ts.warmupTickP95Ms.toFixed(2)} ms\``
+        : "";
+    if (ts.steadyCount === 0 || ts.steadyMaxTickP95Ms === null) {
+      return `không có mẫu \`t > ${ts.warmupSec}s\` (overrun \`${input.totalOverruns}\`${warmupNote})`;
+    }
+    const maxPart =
+      ts.steadyMaxTickMs !== null ? `max \`${ts.steadyMaxTickMs.toFixed(2)} ms\`, ` : "";
+    return `\`${ts.steadyMaxTickP95Ms.toFixed(2)} ms\` (${maxPart}overrun \`${input.totalOverruns}\`${warmupNote})`;
+  })();
   const lines: string[] = [
     `## Kiểm Chạy Thật \`soak:map\` — ${input.mapName} (\`${input.mapId}\`, ${input.dateStr})`,
     "",
@@ -503,7 +599,7 @@ export function formatSoakMapMarkdown(
     `| Số quái phòng \`world_${input.mapId}\` (đầu / thấp / cao) | \`${input.actualInitialMonsters}\` / \`${input.minMonstersSeen}\` / \`${input.maxMonstersSeen}\` | Khớp \`${evaluation.capCheck.expectedTotal}\` (\`monsterCap\`) | ${evaluation.capCheck.capMatched && !evaluation.capCheck.overCap ? "ĐẠT" : "ĐỎ"} |`,
     `| Loài thường bị hạ >= 1 lần | \`${normalKilledCount}/${normalCount}\` | Đủ \`${normalCount}/${normalCount}\` | ${evaluation.capCheck.missingNormalKills.length === 0 ? "ĐẠT" : "ĐỎ"} |`,
     `| Chiến đấu (đánh thường / chiêu / nhặt đồ) | \`${input.totalAttacks}\` / \`${input.totalCasts}\` / \`${input.totalPickups}\` | Giao chiến thật | ĐẠT |`,
-    `| \`tickP95\` đỉnh (max / overrun) | \`${input.maxTickP95Ms.toFixed(2)} ms\` (max \`${input.maxTickMs.toFixed(2)} ms\`, overrun \`${input.totalOverruns}\`) | \`< ${budgetMs} ms\` | ${input.maxTickP95Ms < budgetMs ? "ĐẠT" : "ĐỎ"} |`,
+    `| \`tickP95\` đỉnh (sau khởi động / overrun) | ${tickCell} | \`< ${budgetMs} ms\` | ${tickPass ? "ĐẠT" : "ĐỎ"} |`,
     `| \`VmRSS\` server (đầu / đỉnh / cuối) | \`${input.rssStartMb.toFixed(1)}\` / \`${input.rssMaxMb.toFixed(1)}\` / \`${input.rssEndMb.toFixed(1)} MB\` | \`<= 3.072 MB\` (mục 92) | ĐẠT |`,
     `| Độ trễ vòng lặp p99 / Băng thông WS | \`${input.maxLoopLagP99Ms.toFixed(1)} ms\` / \`${input.avgKbPerSecPerBot.toFixed(2)} KB/s/bot\` | Ổn định | ĐẠT |`,
     `| \`writes.failed\` / Lỗi server / Lỗi bot | \`${input.writesFailed}\` / \`${input.serverErrors.length}\` / \`${input.totalBotErrors}\` | \`0 / 0 / 0\` | ${input.writesFailed === 0 && input.serverErrors.length === 0 && input.totalBotErrors === 0 ? "ĐẠT" : "ĐỎ"} |`,
