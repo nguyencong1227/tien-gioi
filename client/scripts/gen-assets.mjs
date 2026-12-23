@@ -14406,13 +14406,15 @@ if (xemThu >= 0) {
         drawGiaoTuLam(id, step).toPNG(),
       );
     }
-  // Trùm tự làm chờ duyệt: khung thô 1x (`cu` = đang dùng trong gói trùm, `moi` = tự làm), hai nhịp: `client/src/trum-tu-lam.test.ts` giải mã
+  // Trùm tự làm chờ duyệt: khung thô 1x (`cu` = đang dùng trong gói trùm, `moi` = tự làm), hai nhịp: `client/src/trum-tu-lam.test.ts` giải mã.
+  // Trùm khung MỚI (`goi: "moi"`, T-22..: game mới mượn hình quái khác qua `art`) chưa có hình thân riêng nên không có `cu`.
   for (const id of Object.keys(TRUM_TU_LAM))
     for (const step of [0, 1]) {
-      fs.writeFileSync(
-        path.join(dir, `trum-cu-${id}-${step}.png`),
-        drawMonsterFrame(id, step).toPNG(),
-      );
+      if (TRUM_TU_LAM[id].goi !== "moi")
+        fs.writeFileSync(
+          path.join(dir, `trum-cu-${id}-${step}.png`),
+          drawMonsterFrame(id, step).toPNG(),
+        );
       fs.writeFileSync(
         path.join(dir, `trum-moi-${id}-${step}.png`),
         drawTrumTuLam(id, step).toPNG(),

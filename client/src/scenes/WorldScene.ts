@@ -239,6 +239,9 @@ import {
   T,
   BLOCKING,
   type AvatarDir,
+  type Element as SkillElement, // tên khác để không che kiểu `Element` của DOM dùng ở nơi khác trong tệp
+  avatarAnimOf,
+  castStateOf,
 } from "@tien-gioi/shared";
 import { preloadAssets, makeTextures, dirFromAngle, TILESET_KEY, ATLAS_KEY } from "../textures";
 import { mapHint } from "../map-hint";
@@ -251,7 +254,17 @@ import { AvatarSystem } from "../gfx/avatar/avatar-system";
 import { sharedLayerStore } from "../gfx/avatar/shared-store";
 import { decodePngUrl, fetchJsonUrl } from "../gfx/avatar/layer-store";
 import { AVATAR_ART_L0 } from "../gfx/avatar/look-assets";
-import { FX_PACK_BASE_URL, FxTrailStore, fxFrameOf, fxTrailAllowed } from "../gfx/avatar/fx-trail";
+import {
+  FX_ANIM_LIST,
+  FX_PACK_BASE_URL,
+  FxTrailStore,
+  fxFrameOf,
+  fxTextureKey,
+  fxTrailAllowed,
+  tintedFxImage,
+} from "../gfx/avatar/fx-trail";
+import { avatarWantedState, type CastInfo } from "../gfx/avatar/avatar-state";
+import { castPoseOf } from "../gfx/avatar/cast-pose";
 import type { AvatarControllerScene, AvatarUser } from "../gfx/avatar/avatar-controller";
 import { PLAYER_LABEL_Y } from "../gfx/avatar/avatar-offsets";
 import {
@@ -444,6 +457,9 @@ interface Entity {
   avatarShown?: boolean;
   /** Vệt chiêu bám neo của thân ghép theo lớp (#2365 PR 3; chỉ khi cờ `?avatar=lop` bật): ảnh con của `root`, ngay trên `sprite`; dựng lười lần đầu có vệt. */
   fxTrail?: Phaser.GameObjects.Image;
+  /** Tư thế niệm chiêu đang diễn ra (#2365 PR 4; chỉ khi cờ `?avatar=lop` bật): đặt ở `castVisuals`, hết ở `castUntil`; `castElement` = hệ của chiêu, để nhuộm vệt. */
+  cast?: CastInfo;
+  castElement?: SkillElement;
   lastEquipKey?: string;
   /** Phần cao thêm trên đầu khi người chơi dùng thân Xianxia cao hơn chibi (`gfx/body-pack.ts`): thanh máu dời lên chừng này. 0 / thiếu = chibi. */
   bodyExtraH?: number;
@@ -907,7 +923,7 @@ export class WorldScene extends Phaser.Scene {
         fetchJson: fetchJsonUrl,
         decode: decodePngUrl,
       });
-    this.fxStore?.get("slash"); // tải sẵn tờ vệt của đòn đánh thường (hai tệp nhỏ) để đòn ĐẦU TIÊN đã có vệt; tờ niệm chiêu tải lười lúc cần
+    for (const anim of FX_ANIM_LIST) this.fxStore?.get(anim); // tải sẵn sáu tờ vệt (đòn đánh + năm tư thế niệm, mỗi tờ hai tệp nhỏ ~1,5 KB) để đòn / chiêu ĐẦU TIÊN đã có vệt
     this.fx = createFxSystem(this, { getProfile: getQuality, depth: () => this.map.worldH });
     this.telegraphs = new TelegraphLayer(this, {
       emitterBudget: () => getQuality().emitterBudget,
@@ -4346,10 +4362,12 @@ export class WorldScene extends Phaser.Scene {
     e.playerAnimState = state;
     // Ngoại hình theo lớp (cờ `?avatar=lop`): hàng ghép sẵn sàng thì phát nó; đang hiện bằng hình ghép mà hàng mới chưa xong thì giữ nguyên; còn lại rơi xuống đường cũ
     if (this.avatar && e.avatarLook) {
+      // đang niệm chiêu thì hình ghép phát `cast_<tư thế>` (thay đòn đánh / đi / đứng, không đè gục / bị đánh); bản dựng sẵn vẫn theo `state`
+      const avState = avatarWantedState(state, e.cast, this.time.now);
       const f = this.avatar.frame(
         (e.avatarUser ??= {}),
         e.avatarLook,
-        state,
+        avState,
         dir,
         e.avatarShown === true,
         this.time.now,
@@ -4359,7 +4377,8 @@ export class WorldScene extends Phaser.Scene {
         this.setAvatarShown(e, true);
         if (e.sprite.anims.currentAnim?.key !== f.anim.key) e.sprite.play(f.anim.key, true);
         e.sprite.setFlipX(f.anim.flip);
-        this.syncFxTrail(e, who === "me", state, dir);
+        // vệt theo ĐÚNG hoạt ảnh thân đang phát (gói thiếu thân niệm chiêu thì thân lùi về `slash`, vệt cũng vậy)
+        this.syncFxTrail(e, who === "me", f.state ?? avState, dir);
         return;
       }
       if (f.step === "keep") return;
@@ -4411,9 +4430,12 @@ export class WorldScene extends Phaser.Scene {
       this.hideFxTrail(e);
       return;
     }
-    const { sheet, image } = f.ready;
-    const key = `avatar-fx-${f.anim}`;
+    const { sheet } = f.ready;
+    // chiêu có hệ thì nhuộm ba sắc quy ước của tờ sang dải màu hệ (một texture cho mỗi cặp tờ x hệ, dựng lười MỘT lần); đòn đánh thường `slash` giữ sắc gốc
+    const element = f.anim === "slash" ? undefined : e.castElement;
+    const key = fxTextureKey(f.anim, element);
     if (!this.textures.exists(key)) {
+      const image = tintedFxImage(f.ready, element);
       const c = document.createElement("canvas");
       c.width = image.w;
       c.height = image.h;
@@ -5581,6 +5603,21 @@ export class WorldScene extends Phaser.Scene {
 
   /** Phát các điểm hạt của một kế hoạch (có trễ thì hẹn giờ theo đồng hồ cảnh; đóng cảnh thì tự huỷ). */
   /**
+   * Đánh dấu người `e` vừa niệm chiêu `def` để đường hình ghép (cờ `?avatar=lop`) vẽ tư thế `cast_<tư thế>` đủ một hoạt ảnh (số khung / fps của `AVATAR_ANIMS`) và nhuộm vệt theo hệ
+   * (#2365 PR 4). Cờ tắt thì KHÔNG làm gì (không đổi trạng thái thực thể): đường bản dựng sẵn vẫn chỉ dùng `slashUntil`.
+   */
+  private markCast(e: Entity | undefined, def: SkillDef) {
+    if (!this.avatar || !e) return;
+    const pose = castPoseOf(def);
+    const a = avatarAnimOf(castStateOf(pose));
+    e.cast = {
+      pose,
+      until: this.time.now + (a ? Math.round((a.frames * 1000) / a.fps) : SLASH_MS),
+    };
+    e.castElement = def.element;
+  }
+
+  /**
    * Hình + tiếng của MỘT lần dùng chiêu (hạt theo hình / hệ, tô số sát thương đòn của mình, hoạt ảnh chém): chiêu tức thời gọi ngay khi nhận `fx cast`; chiêu vận gọi lúc ĐÁP
    * (hết `windupMs`) với vị trí HIỆN TẠI của người vận (máy chủ đáp từ đó) và hướng lúc bắt đầu.
    */
@@ -5602,6 +5639,7 @@ export class WorldScene extends Phaser.Scene {
       const other = this.players.get(by);
       if (other) other.slashUntil = this.time.now + SLASH_MS;
     }
+    this.markCast(this.players.get(by), def);
     // Tiếng chiêu (#508 (a), tổng hợp bằng mã): của mình luôn nghe; của người khác chỉ khi trong tầm nhìn (nhỏ hơn)
     if (mine || this.inView(x, y, range + 96)) sound.cast(def.element, def.shape, mine);
     if (!this.inView(x, y, range + 96)) return;
