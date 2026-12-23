@@ -79,6 +79,32 @@ describe("M7.15: stamp-sw (Đóng dấu Service Worker và chỉ precache gói c
     }
   });
 
+  it("chunk mã gỡ lỗi `ui-debug-mock-*.js` KHÔNG vào PRECACHE_URLS (người chơi thật không tải), các chunk khác của assets/ vẫn vào (#2516)", () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-stamp-dbg-"));
+    try {
+      const all = [
+        "/index.html",
+        "/assets/index-abc.js",
+        "/assets/ui-panels-DEF456.js",
+        "/assets/social-world-boss-TaWPQ-bO.js",
+        "/assets/ui-debug-mock-DVOmxgNQ.js",
+      ];
+      const precache = buildPrecacheUrls(tmpDir, all);
+      expect(precache).not.toContain("/assets/ui-debug-mock-DVOmxgNQ.js");
+      for (const keep of all.filter((f) => !f.includes("ui-debug-mock")))
+        expect(precache, keep).toContain(keep);
+      // chỉ đúng chunk đó: tên gần giống thì VẪN precache (không loại nhầm)
+      const p2 = buildPrecacheUrls(tmpDir, [
+        "/assets/ui-debug-mocker-x.js",
+        "/assets/ui-debug-mock-a.css",
+      ]);
+      expect(p2).toContain("/assets/ui-debug-mocker-x.js");
+      expect(p2).toContain("/assets/ui-debug-mock-a.css");
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
   it("gói ảnh minh hoạ AI `art` (art-trum, art-npc, art/boss) KHÔNG vào PRECACHE_URLS: thêm gói art không làm đổi danh sách precache", () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-stamp-art-"));
     try {
