@@ -7,9 +7,9 @@ import {
   MARKER,
   outfitLayer,
   RAMP,
-  weaponTile,
   Z_ORDER,
 } from "./layers.mjs";
+import { kiemTile } from "./kiem.mjs";
 import { matTile } from "./mat.mjs";
 import { skeleton } from "./rig.mjs";
 import { Surface } from "./surface.mjs";
@@ -131,6 +131,9 @@ function palette(look, layer) {
   const p = { ...MARKER, [RAMP.SKIN]: look.skin, [RAMP.HAIR]: look.hair, [RAMP.EYE]: look.eye };
   p[RAMP.MAIN] = layer === "boots" ? look.boots : look.main;
   p[RAMP.SUB] = layer === "boots" ? rampOf(0xd8dce6) : look.sub;
+  // kiếm có bảng riêng như hài: chính = màu vũ khí, phụ = màu độ hiếm (không theo màu áo)
+  if (layer === "weapon" && look.kiemMau)
+    [p[RAMP.MAIN], p[RAMP.SUB]] = look.kiemMau.map((c) => rampOf(c));
   return p;
 }
 
@@ -140,7 +143,7 @@ export function frameLayers(S, look, dir, anim, f) {
   const T = headTileSize(S);
   const hx = J.headAnchor.x - T.ox;
   const hy = J.headAnchor.y - T.oy;
-  const wt = weaponTile(S, J.weapon.ang);
+  const wt = kiemTile(S, J.weapon.ang, look.kiem);
   const parts = {
     body: { layer: bodyLayer(S, J), x: 0, y: 0 },
     boots: { layer: bootsLayer(S, J), x: 0, y: 0 },
