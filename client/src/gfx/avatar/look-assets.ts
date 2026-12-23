@@ -44,7 +44,7 @@ export interface AvatarArtManifest {
   readonly cloak?: readonly number[];
   /**
    * Mã mũ (ô ngoại trang `hat`, #2581) CÓ hình (`hat-<mã>.png`, ô ĐẦU 1 cột x 3 hàng như tờ tóc, CHUNG hai giới). TÙY CHỌN: thiếu / rỗng = không ai bị vẽ mũ. Lớp chỉ hiện khi `anchors.json` có tên `hat`
-   * trong `thu_tu_lop` của hướng đó (Dev I ghi sau khi client đọc được) VÀ người chơi đội mũ có hình.
+   * trong `thu_tu_lop` của hướng đó (đã ghi ở cuối cả ba hướng) VÀ người chơi đội mũ có hình.
    */
   readonly hat?: readonly number[];
   /**
@@ -79,6 +79,7 @@ export const AVATAR_ART_L0: AvatarArtManifest = {
   ],
   outfits: ["dao_bao", "vai_tho", "phap_y", "kim_van", "vu_y", "tien_bao"],
   outfitCodes: [3, 4, 5],
+  hat: [1, 2, 3, 4],
   cloak: [2, 3],
   states: [
     "idle",

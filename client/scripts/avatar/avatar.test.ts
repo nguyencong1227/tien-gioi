@@ -1641,7 +1641,7 @@ describe("mũ (ô `hat`, L3, #2001)", () => {
       expect(MU[c.code]?.id, c.id).toBe(c.id);
   });
 
-  it("nằm trên mọi lớp đầu ở cả ba hướng, chỉ có khi đội; `anchors.json` CHƯA khai lớp `hat` (client chưa biết tên lớp này)", () => {
+  it("nằm trên mọi lớp đầu ở cả ba hướng, chỉ có khi đội; `anchors.json` khai `hat` ở CUỐI mỗi hướng", () => {
     const S = SZ[1];
     for (const d of DRAWN_DIRS) {
       const khong = frameLayers(S, LOOKS.nam, d, "idle", 0);
@@ -1651,7 +1651,11 @@ describe("mũ (ô `hat`, L3, #2001)", () => {
       const o = co.order.filter((n: string) => n !== "weapon");
       expect(o[o.length - 1]).toBe("hat");
     }
-    expect(JSON.stringify(anchorsOf(S).thu_tu_lop)).not.toContain("hat");
+    for (const s of SZ)
+      for (const d of DRAWN_DIRS) {
+        const o = anchorsOf(s).thu_tu_lop[d] as string[];
+        expect(o.indexOf("hat"), `${s.id} ${d}`).toBe(o.length - 1);
+      }
   });
 
   it.each(SZ.map((s) => [s.id, s]))(

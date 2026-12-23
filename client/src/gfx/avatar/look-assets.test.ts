@@ -637,7 +637,8 @@ describe("weaponArtOf / layerFilesOf / layerPalettesOf: kiếm", () => {
 
 // ---- Mũ (lớp `hat`, ô ngoại trang `hat`; #2581, B 24/12) ----
 describe("mũ (lớp `hat`)", () => {
-  const withHat: AvatarArtManifest = { ...AVATAR_ART_L0, hat: [1, 2, 3, 4] };
+  const withHat = AVATAR_ART_L0;
+  const noHat: AvatarArtManifest = { ...AVATAR_ART_L0, hat: undefined };
 
   it("đội mũ CÓ hình: thêm lớp `hat` = `hat-<mã>.png` (CHUNG hai giới); mọi lớp khác giữ nguyên", () => {
     for (const g of ["nam", "nu"] as const) {
@@ -651,13 +652,15 @@ describe("mũ (lớp `hat`)", () => {
     );
   });
 
-  it("không có mũ khi: mã 0, mã chưa có hình, mã rác, bộ hình không khai `hat` (mẫu L0 hiện tại: gói chưa có tờ mũ), danh sách rỗng", () => {
+  it("không có mũ khi: mã 0, mã chưa có hình, mã rác, bộ hình không khai `hat`, danh sách rỗng; gói L0 khai đủ bốn mũ có tờ", () => {
     for (const v of [0, 5, 99, -1, 2.5, NaN])
       expect(layerFilesOf(spec({ hat: v }), withHat), String(v)).not.toHaveProperty("hat");
-    expect(layerFilesOf(spec({ hat: 2 }), AVATAR_ART_L0)).not.toHaveProperty("hat");
+    expect(AVATAR_ART_L0.hat).toEqual([1, 2, 3, 4]);
+    expect(layerFilesOf(spec({ hat: 2 }), AVATAR_ART_L0).hat).toBe("hat-2.png");
+    expect(layerFilesOf(spec({ hat: 2 }), noHat)).not.toHaveProperty("hat");
     expect(layerFilesOf(spec({ hat: 2 }), { ...AVATAR_ART_L0, hat: [] })).not.toHaveProperty("hat");
     expect(hatCodeOf(spec({ hat: 4 }), withHat)).toBe(4);
-    expect(hatCodeOf(spec({ hat: 4 }), AVATAR_ART_L0)).toBe(0);
+    expect(hatCodeOf(spec({ hat: 4 }), noHat)).toBe(0);
   });
 
   it("khoá nhận dạng ĐỔI theo mũ (hai người khác mũ không dùng chung hàng ghép) và KHÔNG đổi khi mã chưa có hình", () => {
@@ -665,9 +668,7 @@ describe("mũ (lớp `hat`)", () => {
     expect(k(1)).not.toBe(k(2));
     expect(k(1)).not.toBe(k(0));
     expect(k(5)).toBe(k(0)); // mã 5 chưa có hình: coi như không đội
-    expect(avatarLookKey(spec({ hat: 2 }), AVATAR_ART_L0)).toBe(
-      avatarLookKey(spec({}), AVATAR_ART_L0),
-    );
+    expect(avatarLookKey(spec({ hat: 2 }), noHat)).toBe(avatarLookKey(spec({}), noHat));
   });
 
   it("bảng nhuộm mũ: RIÊNG theo mã (`HAT_COLORS`), KHÔNG theo màu pháp bào, KHÔNG theo `dyeA` / `dyeB`; không đội mũ có hình thì dùng bảng chung", () => {
@@ -681,7 +682,7 @@ describe("mũ (lớp `hat`)", () => {
       expect(q.hat!.main).toEqual(p.hat!.main);
       expect(p.body).toBe(p.outfit);
     }
-    const none = layerPalettesOf(spec({ hat: 2 }), AVATAR_ART_L0);
+    const none = layerPalettesOf(spec({ hat: 2 }), noHat);
     expect(none.hat).toBe(none.outfit);
     expect(layerPalettesOf(spec({ hat: 1 }), withHat).hat!.main).not.toEqual(
       layerPalettesOf(spec({ hat: 2 }), withHat).hat!.main,

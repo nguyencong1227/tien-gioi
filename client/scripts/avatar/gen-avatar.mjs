@@ -159,7 +159,7 @@ export function writeHai(dir) {
         );
 }
 
-/** Mũ (ô `hat`): lớp đầu chung hai giới, một cột x 3 hàng ô đầu; thư mục RIÊNG `mu/<cỡ>/`, CHƯA vào gói game (client chưa có lớp `hat`). */
+/** Mũ (ô `hat`): lớp đầu chung hai giới, một cột x 3 hàng ô đầu; thư mục RIÊNG `mu/<cỡ>/`, đã chép vào gói game (B đọc lớp `hat`: #2581). */
 export function writeMu(dir) {
   for (const S of Object.values(SIZES))
     for (const m of MA_MU)
