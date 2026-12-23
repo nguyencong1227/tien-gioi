@@ -208,13 +208,9 @@ export function frameLayers(S, look, dir, anim, f) {
     weapon: { layer: wt, x: J.weapon.x - wt.w / 2, y: J.weapon.y - wt.h / 2 },
   };
   if (CHOANG[look.choang]) parts.cloak = { layer: choangLayer(S, J, look.choang), x: 0, y: 0 };
-  // không mặc áo choàng thì không có lớp `cloak` (client: thiếu tờ thì bỏ qua)
+  if (MU[look.mu]) parts.hat = { layer: muTile(S, dir, look.mu), x: hx, y: hy };
+  // không mặc áo choàng / không đội mũ thì không có lớp đó (client: thiếu tờ thì bỏ qua)
   const order = Z_ORDER[dir].filter((n) => parts[n]);
-  // mũ nằm trên mọi lớp đầu ở cả ba hướng; CHƯA ghi vào `Z_ORDER` / `anchors.json` vì client chưa biết tên lớp `hat` (`parseAnchors` sẽ từ chối)
-  if (MU[look.mu]) {
-    parts.hat = { layer: muTile(S, dir, look.mu), x: hx, y: hy };
-    order.push("hat");
-  }
   if (J.weapon.z === "front") order.push("weapon");
   else order.unshift("weapon");
   return { J, parts, order };

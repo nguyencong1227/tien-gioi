@@ -594,6 +594,16 @@ async function main() {
       await screenshot(`A-y-phuc-${outfit}`);
     }
     ok("ba y phục ngoại trang (mã 3-5) hiện bằng đúng tờ trong gói");
+    // bốn MŨ trong gói (mã 1-4, #2581): đội mũ nào thì nạp đúng tờ `hat-<mã>.png`, vẫn hiện bằng hàng ghép
+    for (const hat of [1, 2, 3, 4]) {
+      me1.look = encodeLook({ ...l, dyeA: 0, dyeB: 0, hat });
+      await whenEnt(
+        `s.shown && s.look.includes("|hat-${hat}.png|")`,
+        `mũ mã ${hat}: nạp đúng tờ, vẫn hàng ghép`,
+      );
+      await screenshot(`A-mu-${hat}`);
+    }
+    ok("bốn mũ (mã 1-4) hiện bằng đúng tờ trong gói");
 
     // đả tọa (#2002): đứng yên + `meditating` công khai => thân `meditate` (hàng không hướng); tắt thì về `idle`. Máy chủ đặt cờ, client tự chọn hàng
     await ev(`window.__scene.room.send("meditate", { on: true }); 1`);

@@ -22,7 +22,6 @@ import {
 import { MARKER_RAMPS, rampOf, recolor } from "./dye";
 import { toIndexed } from "./indexed";
 import { AVATAR_ART_L0, layerFilesOf, layerPalettesOf, robeDefaults } from "./look-assets";
-import type { AvatarArtManifest } from "./look-assets";
 
 const repo = (rel: string) => fileURLToPath(new URL(`../../../../${rel}`, import.meta.url));
 const script = (name: string) => repo(`client/scripts/avatar/${name}`);
@@ -1011,11 +1010,10 @@ describe("tờ dạng CHỈ SỐ MÀU == RGBA (từng byte), #2580", () => {
 describe("mũ (lớp `hat`) == khung của bản tham chiếu (từng byte), tờ `docs/art/ngoai-hinh/mu` + bảng nhuộm MU_MAU (#2581)", () => {
   const size = "40x52";
   const MU_DIR = repo(`docs/art/ngoai-hinh/mu/${size}`);
-  const withHat: AvatarArtManifest = { ...AVATAR_ART_L0, hat: [1, 2, 3, 4] };
-  // `anchors.json` của gói CHƯA ghi `hat` vào `thu_tu_lop` (Dev I ghi sau khi client đọc được): thêm vào cuối mỗi hướng, đúng vị trí bản tham chiếu đặt mũ ("trên mọi lớp đầu")
+  const withHat = AVATAR_ART_L0;
+  // `anchors.json` THẬT của gói: `hat` ở cuối mỗi hướng (trên mọi lớp đầu)
   const anchorsWithHat = (): AvatarAnchors => {
     const raw = rawAnchors(size);
-    for (const d of ["down", "right", "up"]) raw.thu_tu_lop[d].push("hat");
     const r = parseAnchors(raw);
     if (!r.ok) throw new Error(r.error);
     return r.anchors;
@@ -1032,7 +1030,7 @@ describe("mũ (lớp `hat`) == khung của bản tham chiếu (từng byte), t�
       expect(o[o.length - 1]).toBe("hat");
     }
     const raw = rawAnchors(size);
-    raw.thu_tu_lop.down.push("hat", "hat");
+    raw.thu_tu_lop.down.push("hat"); // gói đã có một `hat`: thêm lần nữa là trùng
     expect(parseAnchors(raw).ok).toBe(false);
     const cape = rawAnchors(size);
     cape.thu_tu_lop.down.push("mu");
