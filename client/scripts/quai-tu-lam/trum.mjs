@@ -283,27 +283,202 @@ export function veTrum(id, buoc) {
         v.hoa(x, y, p.hon, Math.round(150 * (1 - t)));
         v.hoa(x + 1, y, p.hon, Math.round(90 * (1 - t)));
       }
-    // --- tay (sau thân): cánh tay buông xuống, bao tay giáp
-    for (const [s, hxx, hyy] of [
-      [-1, 26, 92],
-      [1, 77, 90],
-    ]) {
-      net(cx + s * 19, Y(58), hxx, Y(hyy - 10), 6.5, G[1]);
-      net(cx + s * 19, Y(58), hxx, Y(hyy - 10), 4, s < 0 ? G[3] : G[2]);
-      khoi(hxx, Y(hyy - 6), 4.6, 5.4, G, { lech: 0.05 });
+    // --- GIÁP TẤM cắt mặt (góp ý B #2411: trước đây thân là quả bóng, tay là ống kết thúc bằng khối tròn, mắt quá nhỏ)
+    const A = [0x0c1426, 0x24365a, 0x44608c, 0x7496c4, 0xa9c4e4, 0xe6f0fc];
+    /** Một tấm giáp: đa giác, sáng từ trái sang phải theo [xa, xb] + tối dần xuống, `lech` chỉnh cả tấm; mép trên bắt sáng. */
+    const giapTam = (pts, xa, xb, lech = 0) => {
+      const y0 = Math.min(...pts.map((q) => q[1]));
+      const y1 = Math.max(...pts.map((q) => q[1]));
+      const o = new Set();
+      v.da(
+        pts.map(([x, y]) => [x, Y(y)]),
+        (x, y) => {
+          o.add(y * p.w + x);
+          const l = 0.74 - ((x - xa) / (xb - xa)) * 0.5 - ((y - Y(y0)) / (y1 - y0)) * 0.2 + lech;
+          return A[Math.max(1, Math.min(4, Math.round(l * 5)))];
+        },
+      );
+      for (const k of o) {
+        const x = k % p.w;
+        const y = (k - x) / p.w;
+        if (!o.has(k - p.w)) v.px(x, y, x < (xa + xb) / 2 ? A[5] : A[4]);
+        else if (!o.has(k + p.w)) v.px(x, y, A[0]);
+      }
+    };
+    // --- tay: bắp tay -> giáp khuỷu nhọn -> ống tay loe -> găng có ngón
+    for (const s of [-1, 1]) {
+      const X = (x) => cx + s * x;
+      const [xa, xb] = s < 0 ? [X(30), X(18)] : [X(18), X(31)];
+      const lech = s < 0 ? 0 : -0.12;
+      giapTam(
+        [
+          [X(17), 58],
+          [X(26), 58],
+          [X(28.5), 72],
+          [X(20), 73],
+        ],
+        xa,
+        xb,
+        lech - 0.16,
+      );
+      giapTam(
+        [
+          [X(19.5), 73],
+          [X(29), 72],
+          [X(31), 86],
+          [X(20.5), 87],
+        ],
+        xa,
+        xb,
+        lech,
+      );
+      giapTam(
+        [
+          [X(19), 70],
+          [X(25), 67.5],
+          [X(33), 69],
+          [X(29), 76],
+          [X(20), 77],
+        ],
+        xa,
+        xb,
+        lech + 0.1,
+      );
+      // găng: mu bàn tay + bốn ngón (tay phải nắm chuôi kiếm nên ngón cụt)
+      giapTam(
+        [
+          [X(20), 86],
+          [X(31), 85],
+          [X(31), 91],
+          [X(21), 92],
+        ],
+        xa,
+        xb,
+        lech + 0.06,
+      );
+      for (let i = 0; i < 4; i++) {
+        const x = X(22 + i * 2.7);
+        const dai = s < 0 ? 5 + (i === 1 || i === 2 ? 2 : 0) : 2;
+        net(x, Y(91), x + (s < 0 ? -0.6 : 0), Y(91 + dai), 1.8, i % 2 ? A[2] : A[3]);
+        if (s < 0) v.px(x - 0.6, Y(92 + dai), A[5]);
+      }
     }
     // trọng kiếm gãy trong tay phải (bên PHẢI hình), mũi gãy chĩa xuống đất
-    kiem(77, Y(84), 81, Y(110), 2.2, { gay: 0.85 });
-    // --- thân giáp: ngực, giáp bụng nhiều lớp, đai
-    khoi(cx, Y(70), 17, 15, G, { lech: 0.04 });
-    for (let i = 0; i < 3; i++)
-      khoi(cx, Y(80 + i * 3.4), 14 - i * 1.5, 2.6, G, { lech: 0.12 - i * 0.05 });
-    v.chunhat(cx - 13, Math.round(Y(76)), cx + 13, Math.round(Y(77)), G[0]);
-    // giáp vai lớn có gai
+    kiem(77, Y(88), 81, Y(110), 2.4, { gay: 0.85 });
+    // --- cổ tối + thân giáp: tấm ngực hai mảnh vai rộng, eo thót ba lá, giáp hông xoè
+    v.da(
+      [
+        [cx - 6, Y(47)],
+        [cx + 6, Y(47)],
+        [cx + 9, Y(57)],
+        [cx - 9, Y(57)],
+      ],
+      A[0],
+    );
+    for (const s of [-1, 0, 1]) {
+      const X = (x) => cx + s * 9 + x;
+      giapTam(
+        [
+          [X(-5), 83],
+          [X(5), 83],
+          [X(6 + s), 93 - Math.abs(s) * 2],
+          [X(s), 97 - Math.abs(s) * 2],
+          [X(-6 + s), 93 - Math.abs(s) * 2],
+        ],
+        cx - 15,
+        cx + 15,
+        -0.06,
+      );
+    }
+    for (let i = 2; i >= 0; i--) {
+      const r = 10.5 + i * 0.9;
+      giapTam(
+        [
+          [cx - r, 74 + i * 3.4],
+          [cx + r, 74 + i * 3.4],
+          [cx + r + 0.5, 79 + i * 3.4],
+          [cx, 80.5 + i * 3.4],
+          [cx - r - 0.5, 79 + i * 3.4],
+        ],
+        cx - 13,
+        cx + 13,
+        -0.04,
+      );
+    }
+    giapTam(
+      [
+        [cx, 54],
+        [cx, 77],
+        [cx - 9, 75],
+        [cx - 14, 68],
+        [cx - 18, 57],
+        [cx - 10, 53],
+      ],
+      cx - 18,
+      cx + 10,
+      0.08,
+    );
+    giapTam(
+      [
+        [cx, 54],
+        [cx + 10, 53],
+        [cx + 18, 57],
+        [cx + 14, 68],
+        [cx + 9, 75],
+        [cx, 77],
+      ],
+      cx - 6,
+      cx + 18,
+      -0.06,
+    );
+    net(cx, Y(55), cx, Y(76), 1, A[5]); // sống ngực
+    // --- giáp vai ba lá chồng, gai nhọn
     for (const s of [-1, 1]) {
-      khoi(cx + s * 19, Y(56), 10, 7.5, G, { lech: 0.08 });
-      khoi(cx + s * 19, Y(60), 8, 4, G, { lech: -0.05 });
-      net(cx + s * 22, Y(51), cx + s * 27, Y(43), 2, G[4]);
+      const X = (x) => cx + s * x;
+      const [xa, xb] = s < 0 ? [X(33), X(11)] : [X(11), X(35)];
+      const lech = s < 0 ? 0.06 : -0.08;
+      giapTam(
+        [
+          [X(18), 60],
+          [X(32), 59],
+          [X(31), 67],
+          [X(20), 68],
+        ],
+        xa,
+        xb,
+        lech - 0.14,
+      );
+      giapTam(
+        [
+          [X(14), 55],
+          [X(33), 54],
+          [X(33), 62],
+          [X(17), 64],
+        ],
+        xa,
+        xb,
+        lech - 0.04,
+      );
+      giapTam(
+        [
+          [X(11), 52],
+          [X(20), 47],
+          [X(31), 49],
+          [X(34), 56],
+          [X(16), 59],
+        ],
+        xa,
+        xb,
+        lech + 0.06,
+      );
+      v.da(
+        [
+          [X(20), Y(49)],
+          [X(29), Y(37)],
+          [X(27), Y(50)],
+        ],
+        s < 0 ? A[5] : A[4],
+      );
     }
     // --- KIẾM GÃY CẮM KÍN THÂN: chuôi + đoạn lưỡi lộ ra, cắm chéo nhiều hướng
     for (const [hx, hy, tx, ty] of [
@@ -315,34 +490,76 @@ export function veTrum(id, buoc) {
       [70, 50, 64, 57],
     ])
       kiem(hx, Y(hy), tx, Y(ty), 1.1, { gay: 0.9 });
-    // --- đầu: mũ trụ có chóp, mặt nạ tối, hai mắt sáng có quầng
-    khoi(cx, Y(42), 9.5, 10, G, { lech: 0.06 });
-    v.da(
+    // --- ĐẦU: mũ trụ góc cạnh, vành trán nhọn, tấm má, hốc mặt TỐI với hai mắt lớn xếch rực (hồn không mặt)
+    giapTam(
       [
-        [cx - 3, Y(34)],
-        [cx, Y(20)],
-        [cx + 3, Y(34)],
+        [cx, 29],
+        [cx + 8, 33],
+        [cx + 11, 42],
+        [cx + 9, 53],
+        [cx + 3, 57],
+        [cx - 3, 57],
+        [cx - 9, 53],
+        [cx - 11, 42],
+        [cx - 8, 33],
       ],
-      G[4],
+      cx - 11,
+      cx + 11,
+      0.04,
     );
     v.da(
       [
-        [cx + 0.5, Y(34)],
-        [cx, Y(20)],
-        [cx + 3, Y(34)],
+        [cx - 8, Y(42)],
+        [cx, Y(45)],
+        [cx + 8, Y(42)],
+        [cx + 7, Y(50)],
+        [cx + 3, Y(55)],
+        [cx - 3, Y(55)],
+        [cx - 7, Y(50)],
       ],
-      G[2],
+      0x0a1020,
     );
-    // khe mắt: dải tối hẹp ôm theo mũ (không phải ô vuông), sống mũi giáp chia đôi
-    v.elip(cx, Y(45), 7.5, 2.2, 0x0a1020);
-    v.chunhat(cx, Math.round(Y(43)), cx, Math.round(Y(47)), G[3]);
-    // mặt dưới tối (hồn không mặt) dưới khe mắt
-    v.elip(cx, Y(49.5), 5, 2.5, G[0]);
-    for (const ex of [cx - 4, cx + 3]) {
-      for (let yy = -2; yy <= 2; yy++)
-        for (let xx = -3; xx <= 3; xx++)
-          if (xx * xx + yy * yy * 2 <= 9) v.hoa(ex + xx, Y(45) + yy, 0x9fe8ff, 80);
-      v.chunhat(ex - 1, Math.round(Y(45)), ex + 1, Math.round(Y(45)), p.mat);
+    net(cx - 10, Y(40), cx, Y(43.4), 1.8, A[4]);
+    net(cx + 10, Y(40), cx, Y(43.4), 1.8, A[2]);
+    v.da(
+      [
+        [cx - 1.6, Y(43)],
+        [cx + 1.6, Y(43)],
+        [cx, Y(51)],
+      ],
+      A[3],
+    ); // sống mũi
+    v.da(
+      [
+        [cx - 2.4, Y(40)],
+        [cx, Y(19)],
+        [cx + 0.4, Y(40)],
+      ],
+      A[5],
+    ); // chóp mũ
+    v.da(
+      [
+        [cx + 0.4, Y(40)],
+        [cx, Y(19)],
+        [cx + 2.4, Y(40)],
+      ],
+      A[2],
+    );
+    for (const s of [-1, 1]) {
+      for (let yy = -4; yy <= 4; yy++)
+        for (let xx = -5; xx <= 5; xx++) {
+          const r = Math.hypot(xx / 5, yy / 4);
+          if (r < 1) v.hoa(cx + s * 4.5 + xx, Y(47) + yy, 0x5fc8ff, Math.round(150 * (1 - r)));
+        }
+      v.da(
+        [
+          [cx + s * 1.8, Y(48.6)],
+          [cx + s * 7, Y(45)],
+          [cx + s * 6.4, Y(48.4)],
+          [cx + s * 3.4, Y(50)],
+        ],
+        p.mat,
+      );
     }
   }
   if (id === "ngu_to_tan_tran") {

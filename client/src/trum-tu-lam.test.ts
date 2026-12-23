@@ -245,6 +245,55 @@ describe("Trùm tự làm: mỗi trùm một nét nhận dạng", () => {
       }
     return n;
   };
+  it.each([0, 1])(
+    "Vạn Kiếm Oán Hồn nhịp %i (tinh chỉnh theo B #2411): MẮT LỚN rực trong hốc tối, eo THÓT tách khỏi hai tay, găng trái có NGÓN tách nhau, khe tối giữa các tấm giáp",
+    (b) => {
+      const p = moi("van_kiem_oan_hon", b);
+      const bob = b ? -1 : 0;
+      const mat = (r: number, g: number, bb: number) => r === 0xe8 && g === 0xfb && bb === 0xff;
+      for (const [x0, x1] of [
+        [40, 51],
+        [52, 62],
+      ] as const)
+        expect(vung(p, mat, x0, x1, 42, 52)).toBeGreaterThanOrEqual(9);
+      expect(
+        vung(p, (r, g, bb) => r === 0x0a && g === 0x10 && bb === 0x20, 42, 60, 42, 56),
+      ).toBeGreaterThanOrEqual(35);
+      // ngang eo: có khoảng hở (không đặc) giữa thân và mỗi tay
+      const doan = (x0: number, x1: number, y: number) => {
+        let n = 0;
+        for (let x = x0, truoc = false; x < x1; x++) {
+          const co = solid(p, x, y);
+          if (co && !truoc) n++;
+          truoc = co;
+        }
+        return n;
+      };
+      expect(doan(14, 88, 79 + bob)).toBeGreaterThanOrEqual(3);
+      // ngang ngón tay trái: ít nhất ba ngón rời nhau (viền tối ở giữa tính là kẽ)
+      let ngon = 0;
+      for (let y = 93; y <= 97; y++) {
+        let n = 0;
+        for (let x = 17, truoc = false; x < 34; x++) {
+          const sang = solid(p, x, y) && rgb(p, x, y)[2] > 120;
+          if (sang && !truoc) n++;
+          truoc = sang;
+        }
+        ngon = Math.max(ngon, n);
+      }
+      expect(ngon).toBeGreaterThanOrEqual(3);
+      expect(
+        vung(
+          p,
+          (r, g, bb, a) => a === 255 && r === 0x0c && g === 0x14 && bb === 0x26,
+          16,
+          88,
+          50,
+          94,
+        ),
+      ).toBeGreaterThanOrEqual(150);
+    },
+  );
   it("Vạn Kiếm Oán Hồn: VÒNG KIẾM sáng xoè quanh đầu và hai bên vai, kiếm gãy cắm thân, mắt sáng trong khe tối, nửa dưới tan thành khói bán trong suốt", () => {
     const p = moi("van_kiem_oan_hon");
     const luoi = (r: number, g: number, b: number, a: number) =>
