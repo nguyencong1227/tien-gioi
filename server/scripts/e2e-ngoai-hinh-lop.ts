@@ -293,9 +293,13 @@ async function main() {
       sub?: number;
       full?: number;
     } = { settled: false };
-    for (let i = 0; i < 40 && !gpu.settled; i++) {
+    // chờ ĐIỀU KIỆN (không `sleep` cố định): không còn trang chờ tải; hàng mới ghép chen vào giữa lệnh chờ và lệnh đọc thì ca đọc trả `settled: false` và chờ lại
+    for (let i = 0; i < 20 && !gpu.settled; i++) {
+      await T.waitFor(
+        `!!window.__scene.avatar && window.__scene.avatar.controller.surface.pendingPages === 0`,
+        "không còn trang ghép chờ tải lên GPU",
+      );
       gpu = (await ev(gpuCheck)) as typeof gpu;
-      if (!gpu.settled) await sleep(250);
     }
     must(gpu.settled, "mọi trang ghép đã tải lên GPU (không còn trang chờ)");
     must(
