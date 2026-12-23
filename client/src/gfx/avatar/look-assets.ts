@@ -134,7 +134,7 @@ export function outfitDefaultsOf(
 /** Mã áo choàng ngoại trang CÓ hình mà người này đang mặc (ô `cloak` của `look`, `AvatarArtManifest.cloak`); 0 = không mặc / mã chưa có hình. */
 export function cloakCodeOf(spec: AvatarLookSpec, m: AvatarArtManifest): number {
   const c = spec.look.cloak;
-  return typeof c === "number" && c > 0 && (m.cloak ?? []).includes(c) ? c : 0;
+  return typeof c === "number" && (m.cloak ?? []).includes(c) ? c : 0;
 }
 
 /**
