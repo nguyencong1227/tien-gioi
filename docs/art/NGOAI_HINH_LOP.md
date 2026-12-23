@@ -16,7 +16,7 @@
 | `hair-<mã>-back.png` | 2 cột (tư thế lay 0 / 1) x 3 hàng Ô ĐẦU | phần tóc sau |
 | `hair-<mã>-front.png` | 1 cột x 3 hàng ô đầu | mái + búi + trâm |
 | `face-<mã>.png` | 2 cột (0 = mở mắt, 1 = nhắm mắt) x 3 hàng ô đầu | mắt, mày, miệng + nét riêng; mã 1-6 theo ô `face` của `shared/src/cosmetics.ts`, bảng số `MAT` ở `client/scripts/avatar/mat.mjs` |
-| `weapon-1.png` | 8 ô vuông | kiếm ở 8 góc (0 = chỉ sang phải, mỗi bước 45 độ theo chiều kim đồng hồ), chuôi ở tâm ô |
+| `weapon-<mã>.png` | 8 ô vuông | mã `1` = kiếm mẫu; mã là id vũ khí (`ITEM_BY_ID`, hình theo trang bị) hoặc số = mã ô `weaponSkin` (ngoại trang, `4` = `ws_giao_hon`); bảng số `KIEM` ở `client/scripts/avatar/kiem.mjs`; kiếm ở 8 góc (0 = chỉ sang phải, mỗi bước 45 độ theo chiều kim đồng hồ), chuôi ở tâm ô |
 | `anchors.json` | | bảng neo (mục 3) |
 
 - **Cột** của lưới khung: `idle` 0-3, `walk` 4-9, `slash` 10-14, `cast_thrust` 15-18, `cast_sweep` 19-22, `cast_raise` 23-26, `cast_slam` 27-30, `cast_channel` 31-34, `run` 35-40, `hurt` 41-42, `die` 43-47, `meditate` 48-51. `die` / `meditate` không hướng ở `shared/`: client đọc hàng `down`, hai hàng kia vẫn vẽ đủ vì `parseAnchors` đòi mỗi hướng đủ mọi trạng thái. **Hàng**: `down`, `right`, `up`.
@@ -43,7 +43,7 @@ Dải CỐ ĐỊNH (giữ nguyên khi ghép): thép `#f4f8ff #c2ccdc #8490a8 #2c
 
 - sáng = trộn `c` với `#fff8e8` 42 %; gốc = `c`; tối = trộn `c` với `#1a1830` 34 %; mực = trộn `c` với `#0c0a1c` 72 % (làm tròn từng kênh).
 
-Lớp nào dùng dải nào: xem bảng `allowed` trong `avatar.test.ts` (thân: da + trắng; hài: chính + phụ; y phục: chính + phụ + trắng, thêm vàng cố định từ Kim Đan; tóc: tóc + phụ + vàng; mặt: tóc + mắt + trắng + môi, thêm vàng ở mặt 5 (ấn), da ở mặt 6 (sẹo); kiếm: thép + vàng + chuôi).
+Lớp nào dùng dải nào: xem bảng `allowed` trong `avatar.test.ts` (thân: da + trắng; hài: chính + phụ; y phục: chính + phụ + trắng, thêm vàng cố định từ Kim Đan; tóc: tóc + phụ + vàng; mặt: tóc + mắt + trắng + môi, thêm vàng ở mặt 5 (ấn), da ở mặt 6 (sẹo); kiếm 1: thép + vàng + chuôi; kiếm khác thêm chính + phụ + trắng, dùng BẢNG RIÊNG như hài: chính = `ItemDef.color`, phụ = màu độ hiếm, ngoại trang lấy `KIEM_MAU`).
 
 ## 3. Bảng neo (`anchors.json`)
 

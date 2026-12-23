@@ -15,6 +15,7 @@ import { writeFx, writeFxShots, writeFxTuLam } from "./fx-slash.mjs";
 import { writeSlam, writeSlamShots, writeSlamTuLam } from "./fx-slam.mjs";
 import { writeSweep, writeSweepShots, writeSweepTuLam } from "./fx-sweep.mjs";
 import { writeThrust, writeThrustShots, writeThrustTuLam } from "./fx-thrust.mjs";
+import { kiemTile, MA_KIEM } from "./kiem.mjs";
 import { headTileSize, weaponTile, Z_ORDER } from "./layers.mjs";
 import { COT_MAT, MA_MAT, matTile } from "./mat.mjs";
 import { ANIMS, BODY_ANIMS, FX_ANIMS, SIZES, skeleton } from "./rig.mjs";
@@ -153,9 +154,11 @@ export function writeLayers(dir) {
         tileSheet(S, COT_MAT, (dr, c) => matTile(S, dr, c, m)).toPNG(),
       );
     const w0 = weaponTile(S, 0);
-    const ws = new Surface(8 * w0.w, w0.h);
-    for (let a = 0; a < 8; a++) ws.blit(weaponTile(S, a).paint(), a * w0.w, 0);
-    write(path.join(d, "weapon-1.png"), ws.toPNG());
+    for (const m of MA_KIEM) {
+      const ws = new Surface(8 * w0.w, w0.h);
+      for (let a = 0; a < 8; a++) ws.blit(kiemTile(S, a, m).paint(), a * w0.w, 0);
+      write(path.join(d, `weapon-${m}.png`), ws.toPNG());
+    }
     write(path.join(d, "anchors.json"), `${JSON.stringify(anchorsOf(S))}\n`);
   }
 }
