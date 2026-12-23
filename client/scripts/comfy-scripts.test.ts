@@ -58,7 +58,10 @@ exit 1
   const isolatedPath = `${stubNvidiaDir}:${process.env.PATH}`;
   // Môi trường cô lập cho MỌI lần gọi comfy-up.sh / comfy-down.sh: PATH có stub, khoá và PID canh rảnh nằm trong thư mục tạm
   // (comfy-down.sh xoá khoá ở $XDG_RUNTIME_DIR và giết PID canh rảnh: không được đụng bản thật của dev đang sinh ảnh).
+  // `TEST_MIN_FREE_KB: "0"`: các ca KHÔNG kiểm đĩa không được phụ thuộc ổ chứa thư mục tạm (chạy với `TMPDIR=/dev/shm` chỉ còn ~7,6 GB < 10 GB làm đỏ oan 4 ca, 24/12);
+  // ca "đĩa trống dưới ngưỡng" tự đặt ngưỡng khổng lồ riêng.
   const isoEnv = {
+    TEST_MIN_FREE_KB: "0",
     PATH: isolatedPath,
     XDG_RUNTIME_DIR: tmpTestDir,
     COMFY_IDLE_PID_FILE: path.join(tmpTestDir, "tg-comfy-idle.pid"),
