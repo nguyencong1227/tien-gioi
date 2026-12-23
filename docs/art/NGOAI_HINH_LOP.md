@@ -88,3 +88,11 @@ Mã 1-8 = ô `hair` của `shared/src/cosmetics.ts`. Kiểu 1 là mẫu L0 (`lay
 - Kiểu tóc dùng chung hai giới; mặt nhìn ngang còn đơn giản.
 - Kiếm ngắn (13 / 10,5 px) và đòn chém lùi người để mọi khung nằm trong khung hình; muốn kiếm dài hơn thì bộ ghép phải cho lớp vũ khí tràn khung.
 - Chưa có: mặt 2-6, mũ, áo choàng, phụ kiện, y phục theo bậc (L3).
+
+## 8. Bộ nhớ: tờ lớp giải mã ra RAM, kho chỉ giữ một phần (#2542)
+
+Mỗi tờ lớp giải mã thành `w x h x 4` byte (tờ thân / áo / hài 2080 x 156 = 1,24 MiB). Trần RAM của cả hệ là `static.avatar.decodedMaxMb` = **32 MB** (A chốt, KHÔNG nâng). Kho lớp (`client/src/gfx/avatar/layer-store.ts`) chỉ GIỮ tối đa `AVATAR_STORE_CAP_MB` = **24 MiB** (`static.avatar.storeCapMb` ở `client/perf-budget.json` phải bằng số này, `scripts/avatar-budget.test.ts` canh): vượt thì bỏ tờ dùng lâu nhất (cùng các bản dựng tham chiếu nó), ngoại hình cần lại thì nạp lại từ bộ nhớ đệm của trình duyệt. Hệ quả cho người làm hình:
+
+- **Số tờ trong gói KHÔNG bị chặn bởi 32 MB nữa**; `npm run check:budget -w client` mục 3b in "RAM thực giữ tối đa" = `min(cả gói, 24 MB)` + một tờ đang giải mã, phải <= 32 MB.
+- **Một ngoại hình phải vừa trong kho**: tờ lớn nhất của mỗi ô (thân, hài, áo, áo choàng, tóc trước / sau, mặt, vũ khí) cộng lại <= 24 MB (hiện 3,81 MB; thêm áo choàng +1,24 MB). Tờ mới LỚN HƠN nhiều so với 1,24 MiB (vd đổi cỡ khung) thì báo B / A trước khi chép vào gói.
+- Cảnh đông (nhiều bộ áo khác nhau trên màn hình cùng lúc, vượt khoảng 19 tờ lớn) làm kho bỏ rồi nạp lại liên tục: hàng ghép chờ như lúc chưa tải xong, không lỗi; số tờ đã bỏ ở `store.stats().evicted`.
