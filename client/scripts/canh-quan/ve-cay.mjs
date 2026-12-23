@@ -716,7 +716,7 @@ function phuGia(c, R) {
     if (!c.has(x, y + 1)) c.put(x, y, gia, 1, 1);
     else {
       c.put(x, y + 1, gia, 0);
-      if (R() < 0.6 && c.has(x, y + 3)) c.put(x, y + 2, gia, 1);
+      if (R() < 0.6 && c.has(x, y + 2) && c.has(x, y + 3)) c.put(x, y + 2, gia, 1);
     }
   }
 }
