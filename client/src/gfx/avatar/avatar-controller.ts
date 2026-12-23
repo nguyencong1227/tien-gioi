@@ -113,6 +113,9 @@ export interface AvatarUser {
 /** Quyết định niệm chiêu (xem `AvatarUser.castDecision`) có hiệu lực chừng này ms (đồng hồ cảnh): dài hơn một lần niệm, ngắn hơn hai lần niệm liền nhau. */
 export const AVATAR_CAST_DECISION_MS = 1500;
 
+/** Trang cuối đầy tới tỉ lệ này thì tạo trước trang kế ở khung rảnh (#2594): tạo canvas ~2,5 ms thật (14,9 ms ở CPU 6x), không chia nhỏ được, nên làm ngoài khung ghép. */
+export const AVATAR_PREWARM_FILL = 0.75;
+
 /** Số khung có ghép được nhớ để tính `composeP95Ms`. */
 const COMPOSE_SAMPLES = 256;
 
@@ -196,6 +199,8 @@ export class AvatarController {
   /** Hàng đã ghép nhưng trang của nó chưa tải lên. */
   private readonly waiting = new Set<string>();
   private lastTrim = 0;
+  /** Có hàng vừa ghép từ lần kiểm trước: cần xem trang cuối đã đầy tới mức tạo trước trang kế chưa (#2594). */
+  private prewarmDue = false;
   /** Lần tải trang gần nhất (đồng hồ cảnh); `-Infinity` = chưa tải lần nào. */
   private lastUpload = Number.NEGATIVE_INFINITY;
   // Bộ đếm cộng dồn cho `stats()` (đo hiệu năng; không ảnh hưởng hành vi)
@@ -249,6 +254,14 @@ export class AvatarController {
       },
       o.cell,
     );
+  }
+
+  /**
+   * Tạo trước trang 0 (#2594): gọi lúc dựng hệ (màn tải) để lần ghép hàng đầu tiên không phải tạo canvas giữa lúc chơi. Trần trang < 1 thì không tạo gì.
+   * Các trang sau được tạo trước ở khung rảnh khi trang cuối đầy (`tick`).
+   */
+  prewarmFirstPage(): void {
+    if (this.o.maxPages >= 1) this.surface.prewarm(0);
   }
 
   /** Khoá hoạt ảnh Phaser của một khoá hàng. */
@@ -423,6 +436,14 @@ export class AvatarController {
       this.makeAnim(key);
       this.waiting.add(key);
     }
+    // Khung RẢNH (không ghép hàng nào) sau khi có hàng được ghép: trang cuối đầy >= AVATAR_PREWARM_FILL và còn dưới trần thì tạo trước trang kế, ngoài cửa sổ đo ghép (#2594)
+    if (r.composed.length > 0) this.prewarmDue = true;
+    else if (this.prewarmDue) {
+      this.prewarmDue = false;
+      const pages = this.atlas.pageCount;
+      if (pages >= 1 && pages < this.o.maxPages && this.atlas.lastPageFill() >= AVATAR_PREWARM_FILL)
+        this.surface.prewarm(pages);
+    }
     if (now - this.lastUpload >= (this.o.minUploadGapMs ?? 0)) {
       const uploaded = this.surface.flush(this.o.maxUploadsPerFrame ?? 1);
       if (uploaded.length > 0) this.lastUpload = now; // chỉ tính lần có tải thật: khung không có trang bẩn không làm trễ lần sau
@@ -442,6 +463,8 @@ export class AvatarController {
       this.lastTrim = now;
       const t = this.cache.trim(now, this.o.idleMs ?? 30_000);
       this.surface.dropPages(t.droppedPages);
+      // trang tạo trước mà bộ xếp hàng đã thu nhỏ qua mất (chỉ giữ MỘT trang tạo trước, đúng chỉ số kế tiếp): huỷ phần thừa
+      this.surface.dropPages(this.surface.pagesAbove(this.atlas.pageCount));
     }
   }
 

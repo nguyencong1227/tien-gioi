@@ -267,6 +267,13 @@ describe("AvatarSystem", () => {
     expect(new Set(kiem).size).toBe(kiem.length); // mỗi tờ nạp ĐÚNG MỘT lần
   });
 
+  it("dựng hệ là TẠO TRƯỚC trang 0 (màn tải), không tạo trang nào khác cho tới khi có hàng ghép đầy (#2594)", () => {
+    const { pages } = make();
+    expect([...pages.keys()]).toEqual(["avatar-page-0"]);
+    for (const tier of ["low", "high", "ultra"] as const)
+      expect([...make(tier).pages.keys()], tier).toEqual(["avatar-page-0"]);
+  });
+
   it("chưa nạp xong: fallback (người vẫn hiện bằng bản dựng sẵn); nạp + ghép + tải trang xong: use, hoạt ảnh Phaser đã đăng ký, trang đã tải lên", async () => {
     const { sys, anims, pages } = make();
     const key = sys.lookKeyFor(view());
