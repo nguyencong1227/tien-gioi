@@ -144,6 +144,11 @@ const ORIG_INTROS: Record<string, string> = {
     "Mị Ảnh Trạm dựng ở đầu rừng, đèn thắp suốt đêm để người lạc biết đường về. Ra ngoài vòng đèn thì đừng tin tiếng ai gọi tên mình.",
   ba_tra_mi_anh:
     "Trà ta pha bằng nước suối đầu nguồn, uống một chén thì tỉnh người. Trong rừng này, tỉnh táo quý hơn Linh thạch.",
+  // Hai NPC Thính Kinh Trạm (Linh Viên Sơn, #2499)
+  thinh_kinh_tram_truong:
+    "Thính Kinh Trạm là chỗ nghỉ cuối trước khi vào núi vượn. Đi theo đường đất; nghe tiếng ai tụng kinh trên cành thì đừng đứng lại mà đáp.",
+  thinh_kinh_chep_kinh:
+    "Ta lên đây chép kinh trên vách núi. Chép được nửa trang thì vượn đã thuộc cả trang, có khi còn nhắc chỗ ta viết sai.",
 };
 
 /** Phạm vi chữ Hán (CJK) — lời thoại Tiên Giới tiếng Việt, KHÔNG được có. */

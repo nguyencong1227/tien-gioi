@@ -12688,6 +12688,23 @@ function drawNpcSprite(id) {
       head: "band",
       bandColor: 0xc9a47a,
     },
+    // Thính Kinh Trạm (Linh Viên Sơn, #2499): dáng cơ bản bằng mã. Màu áo khớp `color` trong shared.
+    thinh_kinh_tram_truong: {
+      robe: 0x4a6a5a,
+      trim: 0xd8e0d0,
+      hair: 0x2b2623,
+      beard: true,
+      prop: "lantern",
+      head: "strawhat",
+    },
+    thinh_kinh_chep_kinh: {
+      robe: 0x7a6a4a,
+      trim: 0xe8dcc0,
+      hair: 0xe8e4da,
+      beard: true,
+      prop: "board",
+      head: "scholar",
+    },
     // (Hai NPC ngoại trang Tống Cẩm Nhi / Cầm Tú CHƯA có sprite: ràng buộc mục 82 — chưa thêm NPC vào main;
     // dữ liệu + lời thoại ở docs/NGOAI_TRANG_DE_XUAT.md, vẽ sprite khi đưa NPC vào NPCS.)
   }[id];
@@ -13488,6 +13505,9 @@ function buildAtlas() {
     // Hai NPC Mị Ảnh Trạm (#2106 lát 1): Cung Vọng Nguyệt (trạm trưởng) + Bà Diệp (chủ quán trà), Hồ Lâm Hải
     "tram_truong_mi_anh",
     "ba_tra_mi_anh",
+    // Hai NPC Thính Kinh Trạm (#2499)
+    "thinh_kinh_tram_truong",
+    "thinh_kinh_chep_kinh",
     // (Hai NPC ngoại trang Tống Cẩm Nhi / Cầm Tú KHÔNG vẽ sprite: ràng buộc mục 82 — chưa thêm NPC vào main)
   ]) {
     // 15 NPC có bản TỰ LÀM đã được người dùng duyệt (QUYET_DINH_M3 mục 81, 14/12/2026: `DUYET_DO_HOA.json` NPC-01..15 = T) dùng bản tự làm; NPC còn lại giữ nét cũ
