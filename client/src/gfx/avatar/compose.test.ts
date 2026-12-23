@@ -990,9 +990,10 @@ describe("tờ dạng CHỈ SỐ MÀU == RGBA (từng byte), #2580", () => {
       const idx = toIdx(raw);
       const pals: Record<string, LayerPalettes[LayerName]> = {};
       for (const n of Object.keys(raw)) pals[n] = randomPalette();
+      // MỌI hoạt ảnh (cột tới 48 + khung cuối, nên có vùng nguồn nằm hẳn ngoài tờ nhỏ hơn lưới) x khung đầu và cuối
       for (const dir of DIRS)
-        for (const anim of ["idle", "walk", "slash"])
-          for (const f of [0, 1]) {
+        for (const [anim, info] of a.anims)
+          for (const f of [0, info.count - 1]) {
             const want = composeFrame(a, raw as LayerImages, pals as LayerPalettes, dir, anim, f)!;
             const got = composeFrame(a, idx, pals as LayerPalettes, dir, anim, f)!;
             expect(

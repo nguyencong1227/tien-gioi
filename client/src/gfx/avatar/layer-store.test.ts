@@ -350,6 +350,29 @@ describe("AvatarLayerStore: trần RAM của tờ đã giải mã (#2542)", () =
     expect(store.stats().bytes).toBeLessThanOrEqual(7 * SHEET);
   });
 
+  it("tờ dạng CHỈ SỐ: trần và việc bỏ tờ tính theo `imageBytes` (không phải w*h*4): `bytes` luôn bằng tổng các tờ còn giữ, về đúng 0 khi mọi tờ bị bỏ", async () => {
+    // tờ giả trong suốt hoàn toàn: đổi được sang chỉ số, 100 x 10 = 1000 byte + bảng màu 4 byte
+    const IDX = 100 * 10 + 4;
+    const store = new AvatarLayerStore({
+      manifest: AVATAR_ART_L0,
+      baseUrl: "/assets/avatar/",
+      capBytes: 10 * IDX,
+      fetchJson: async () => JSON.parse(fs.readFileSync(dir + "anchors.json", "utf-8")),
+      decode: async () => ({ w: 100, h: 10, data: new Uint8ClampedArray(SHEET) }),
+    });
+    const a = store.register(lookA());
+    await flush();
+    expect(store.stats()).toMatchObject({ sheets: 7, bytes: 7 * IDX, evicted: 0 });
+    const b = store.register(lookB());
+    await flush();
+    const st = store.stats();
+    expect(st.sheets).toBe(10); // 13 tờ > trần 10 tờ chỉ số: bỏ 3 (cùng số với tờ RGBA cỡ SHEET ở ca trên)
+    expect(st.evicted).toBe(3);
+    expect(st.bytes).toBe(10 * IDX);
+    expect(store.assets(b)).not.toBeNull();
+    expect(store.assets(a)).toBeNull();
+  });
+
   it("`capBytes: Infinity` không bỏ tờ nào", async () => {
     const { store } = capHarness(Infinity);
     const a = store.register(lookA());
