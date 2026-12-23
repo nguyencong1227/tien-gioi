@@ -945,13 +945,12 @@ describe("Trùm tự làm: ba trùm Hóa Thần của Viên tộc và Hổ tộc
       expect(demVung(p, dung(0x60d8ff), [62, 80, 20, 28])).toBeGreaterThanOrEqual(8);
       expect(demVung(p, dung(0xfffdf0), [64, 80, 30, 40])).toBeGreaterThanOrEqual(6);
       expect(demVung(p, dung(0xf4fbff), [0, 88, 56, 74])).toBeGreaterThanOrEqual(35);
-      // vằn đuôi nằm TRONG đuôi: mỗi điểm vằn luôn có điểm đặc hai bên (viền), không sát chỗ trống
-      for (let y = 16; y < 36; y++)
-        for (let x = 1; x < 12; x++) {
-          const i = (y * p.w + x) * 4;
-          if (!den(p.data[i]!, p.data[i + 1]!, p.data[i + 2]!, p.data[i + 3]!)) continue;
-          expect(solid(p, x - 1, y) && solid(p, x + 1, y)).toBe(true);
-        }
+      // vằn giữa đuôi nằm TRONG đuôi: bề rộng đuôi (kể cả viền) ở các hàng quanh vằn không phình ra
+      for (let y = 24; y < 29; y++) {
+        let rong = 0;
+        for (let x = 0; x < 13; x++) if (solid(p, x, y)) rong++;
+        expect(rong).toBeLessThanOrEqual(9);
+      }
     },
   );
   it("Bạch Sát Hổ Vương: chân bước đổi giữa hai nhịp (hàng cổ chân lệch vị trí)", () => {

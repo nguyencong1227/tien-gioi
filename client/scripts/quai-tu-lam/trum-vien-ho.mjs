@@ -392,7 +392,10 @@ export function veBachSatHoVuong(v, p, nhip) {
     [6, 19],
   ])
     for (let i = -3; i <= 3; i++)
-      if (v.s.alpha(x + i, y + b) === 255) (v.px(x + i, y + b, V), v.px(x + i, y + 1 + b, V));
+      if (v.s.alpha(x + i, y + b) === 255) {
+        v.px(x + i, y + b, V);
+        v.px(x + i, y + 1 + b, V);
+      }
   // chân: gối, cổ, bàn có vuốt
   const chan = (x, y, gx, gy, cx, R, to) => {
     chi(x, y + b, to, gx, gy, to * 0.68, R);
