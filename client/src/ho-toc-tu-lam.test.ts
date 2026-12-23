@@ -283,7 +283,7 @@ describe("Hổ tộc tự làm: nét riêng từng loài", () => {
       expect(dem(p, (r, g, bb) => bb > r + 20 && bb > g + 8)).toBeGreaterThanOrEqual(60);
     },
   );
-  it("Bạch Ngạch Hổ: trán trắng có hai vằn chữ V, đầu thấp hơn vai, đom đóm TẮT ở nhịp 2", () => {
+  it("Bạch Ngạch Hổ: trán trắng có MỘT vằn chữ V dày, đầu thấp hơn vai, đom đóm TẮT ở nhịp 2", () => {
     const dom = dung(0xe8ff90);
     expect(dem(moi("bach_ngach_ho", 0), dom)).toBe(4);
     expect(dem(moi("bach_ngach_ho", 1), dom)).toBe(0);
@@ -291,8 +291,11 @@ describe("Hổ tộc tự làm: nét riêng từng loài", () => {
       const p = moi("bach_ngach_ho", b);
       const o: O = [33, 44, 12 + b, 21 + b];
       expect(dem(p, (r, g, bb) => r > 235 && g > 235 && bb > 225, o)).toBeGreaterThanOrEqual(10);
-      // hai mũi V cách nhau ba hàng, cùng cột giữa trán
-      for (const y of [16, 19]) expect(dem(p, dung(0x201c20), [38, 39, y + b, y + b + 1])).toBe(1);
+      // mũi V dày hai hàng ở cột giữa trán, dưới mũi không còn nét nào (hai vằn xếp tầng từng đọc như dấu X)
+      const cotGiua = [15, 16, 17, 18, 19].map((y) =>
+        dem(p, dung(0x201c20), [38, 39, y + b, y + b + 1]),
+      );
+      expect(cotGiua).toEqual([0, 1, 1, 0, 0]);
       const dinh = (x0: number, x1: number) => {
         for (let y = 0; y < p.h; y++) if (dem(p, () => true, [x0, x1, y, y + 1]) > 3) return y;
         return p.h;

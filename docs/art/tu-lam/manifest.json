@@ -1650,6 +1650,126 @@
         }
       ]
     },
+    "Q-49": {
+      "doi_tuong": "Ngân Hồ",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-49/hien-tai.png",
+        "chu_thich": "đang mượn hình Hôi Lang đổi màu",
+        "co_goc": [40, 40]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-49/T.png",
+          "chu_thich": "Ngân Hồ 40x40 x2 nhịp: cáo lông bạc chạy nhẹ, chân và tai xám sẫm, vệt trăng khuyết trên trán, bụi trăng rơi từ chóp đuôi",
+          "co_goc": [40, 40],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-50": {
+      "doi_tuong": "Nhị Vĩ Linh Hồ",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-50/hien-tai.png",
+        "chu_thich": "đang mượn hình Hôi Lang đổi màu",
+        "co_goc": [40, 40]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-50/T.png",
+          "chu_thich": "Nhị Vĩ Linh Hồ 40x40 x2 nhịp: hồ trắng ngồi ngoan như mèo, hai đuôi chóp hồng, nhịp 1 nhắm mắt cười, nhịp 2 mở mắt đỏ lạnh",
+          "co_goc": [40, 40],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-51": {
+      "doi_tuong": "Hồng Diệp Hồ",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-51/hien-tai.png",
+        "chu_thich": "đang mượn hình Hắc Hổ đổi màu",
+        "co_goc": [48, 48]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-51/T.png",
+          "chu_thich": "Hồng Diệp Hồ 48x48 x2 nhịp: cáo đỏ phục giữa đống lá phong, lá cháy âm ỉ quanh mình, tàn lửa bay lên",
+          "co_goc": [48, 48],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-52": {
+      "doi_tuong": "Huyễn Hồ",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-52/hien-tai.png",
+        "chu_thich": "đang mượn hình Hôi Lang đổi màu",
+        "co_goc": [40, 40]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-52/T.png",
+          "chu_thich": "Huyễn Hồ 40x40 x2 nhịp: cáo tím ba đuôi, hai bóng ảo mờ đứng lệch hai bên và đổi chỗ theo nhịp",
+          "co_goc": [40, 40],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-53": {
+      "doi_tuong": "Ngũ Vĩ Yêu Hồ",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-53/hien-tai.png",
+        "chu_thich": "đang mượn hình Hắc Hổ đổi màu",
+        "co_goc": [48, 48]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-53/T.png",
+          "chu_thich": "Ngũ Vĩ Yêu Hồ 48x48 x2 nhịp: cáo đỏ sẫm gầm gừ, năm đuôi xoè, mỗi chóp đuôi mang một mặt nạ người, nhịp 2 các mặt nạ há miệng",
+          "co_goc": [48, 48],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-54": {
+      "doi_tuong": "Cửu Vĩ Thiên Hồ",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-54/hien-tai.png",
+        "chu_thich": "đang mượn hình Hắc Hổ đổi màu",
+        "co_goc": [48, 48]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-54/T.png",
+          "chu_thich": "Cửu Vĩ Thiên Hồ 48x48 x2 nhịp: thiên hồ lông vàng nhạt ngồi thẳng, chín đuôi xoè như chín cành đèn lụa, chóp đuôi sáng luân phiên",
+          "co_goc": [48, 48],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
     "Q-61": {
       "doi_tuong": "Hùng Ấu",
       "nhom": "Q",
@@ -1923,7 +2043,7 @@
           "chu": "T",
           "ten": "tự làm v1",
           "anh": "Q-74/T.png",
-          "chu_thich": "Bạch Ngạch Hổ 48x48 x2 nhịp: hổ xám nâu cúi đầu rón bước, trán trắng có vằn nhọn xếp tầng, đom đóm tắt dần quanh chân",
+          "chu_thich": "Bạch Ngạch Hổ 48x48 x2 nhịp: hổ xám nâu cúi đầu rón bước, trán trắng có một vằn chữ V dày, đom đóm tắt dần quanh chân",
           "co_goc": [48, 48],
           "so_khung": 2,
           "ngay": "2026-12-24"
