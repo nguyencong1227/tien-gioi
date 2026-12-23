@@ -1702,6 +1702,19 @@
         }
       ]
     },
+    "T-22": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "T-22/T.png",
+          "chu_thich": "Ngọc Diện Hồ Cơ 64x64 x2 nhịp (khung MỚI): hồ nữ hoá hình, mặt ngọc trắng, tai cáo, búi tóc đen trâm vàng, áo lụa hồng, quạt vàng, ba đuôi cáo kem xoè sau lưng, hồ hoả hồng bay quanh",
+          "co_goc": [64, 64],
+          "so_khung": 2,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
     "VP-001": {
       "phuong_an": [
         {
