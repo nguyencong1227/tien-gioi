@@ -52,20 +52,20 @@
 | **Kim Bối Hùng** | `kim_boi_hung` | Thường | Nguyên Anh | 18 | 22000 | 146 | 2900 | 90% × 216-312 | — |
 | **Thái Nhạc Hùng** | `thai_nhac_hung` | Thường | Nguyên Anh | 18 | 24500 | 152 | 3150 | 90% × 230-330 | — |
 | **Thiên Hàn Vương** | `thien_han_vuong` | Trùm | Nguyên Anh | 21 | 123000 | 240 | 38400 | 100% × 900-1470 | Hàn Vân Lĩnh |
-| **Bạch Văn Thiếu Hổ** | `bach_van_thieu_ho` | Thường | Hóa Thần | 19 | 7000 | 420 | 7100 | 90% × 390-570 | — |
+| **Bạch Văn Thiếu Hổ** | `bach_van_thieu_ho` | Thường | Hóa Thần | 19 | 7000 | 420 | 7100 | 90% × 390-570 | Liệt Hổ Hoang |
 | **Dã Lang** | `da_lang` | Thường | Hóa Thần | 19 | 6644 | 394 | 6732 | 80% × 250-540 | Lang Hoang |
-| **Hổ Ấu** | `ho_au` | Thường | Hóa Thần | 19 | 6600 | 390 | 6700 | 90% × 380-550 | — |
-| **Ban Văn Hổ** | `ho_van` | Thường | Hóa Thần | 19 | 7600 | 450 | 7900 | 90% × 400-600 | — |
+| **Hổ Ấu** | `ho_au` | Thường | Hóa Thần | 19 | 6600 | 390 | 6700 | 90% × 380-550 | Liệt Hổ Hoang |
+| **Ban Văn Hổ** | `ho_van` | Thường | Hóa Thần | 19 | 7600 | 450 | 7900 | 90% × 400-600 | Liệt Hổ Hoang |
 | **Luyện Huyết Đệ Tử** | `luyen_huyet_de_tu` | Thường | Hóa Thần | 19 | 7035 | 418 | 7128 | 80% × 340-740 | Uy Vân Kinh |
 | **Ngạ Quỷ** | `nga_quy` | Thường | Hóa Thần | 19 | 6644 | 394 | 6732 | 80% × 330-720 | Uy Vân Kinh |
-| **Bạch Văn Mãnh Hổ** | `bach_van_manh_ho` | Thường | Hóa Thần | 20 | 12400 | 475 | 10200 | 90% × 480-760 | — |
+| **Bạch Văn Mãnh Hổ** | `bach_van_manh_ho` | Thường | Hóa Thần | 20 | 12400 | 475 | 10200 | 90% × 480-760 | Liệt Hổ Hoang |
 | **Cương Thi** | `cuong_thi` | Thường | Hóa Thần | 20 | 30217 | 205 | 14706 | 80% × 550-900 | Uy Vân Kinh |
 | **Hắc Phong Lang** | `hac_phong_lang` | Thường | Hóa Thần | 20 | 7170 | 516 | 8664 | 80% × 270-570 | Lang Hoang |
-| **Kim Trảo Hổ** | `ho_kim_cuong` | Thường | Hóa Thần | 20 | 11000 | 465 | 9600 | 90% × 450-710 | — |
+| **Kim Trảo Hổ** | `ho_kim_cuong` | Thường | Hóa Thần | 20 | 11000 | 465 | 9600 | 90% × 450-710 | Liệt Hổ Hoang |
 | **Huyết Ảnh** | `huyet_anh` | Thường | Hóa Thần | 20 | 7547 | 543 | 9120 | 80% × 380-780 | Uy Vân Kinh |
 | **Thương Nguyệt Lang** | `thuong_nguyet_lang` | Thường | Hóa Thần | 20 | 31807 | 216 | 15480 | 80% × 600-900 | Lang Hoang |
-| **Bạch Ngạch Hổ** | `bach_ngach_ho` | Thường | Hóa Thần | 21 | 13200 | 500 | 11200 | 90% × 550-850 | — |
-| **Liệt Hổ Tướng** | `ho_liet_vuong` | Thường | Hóa Thần | 21 | 10800 | 500 | 10800 | 90% × 520-810 | — |
+| **Bạch Ngạch Hổ** | `bach_ngach_ho` | Thường | Hóa Thần | 21 | 13200 | 500 | 11200 | 90% × 550-850 | Liệt Hổ Hoang |
+| **Liệt Hổ Tướng** | `ho_liet_vuong` | Thường | Hóa Thần | 21 | 10800 | 500 | 10800 | 90% × 520-810 | Liệt Hổ Hoang |
 | **Huyết Mị** | `huyet_mi` | Thường | Hóa Thần | 21 | 11402 | 809 | 14904 | 90% × 560-910 | Uy Vân Kinh |
 | **Huyết Nguyệt Lang** | `huyet_nguyet_lang` | Thường | Hóa Thần | 21 | 8599 | 510 | 8712 | 80% × 280-580 | Lang Hoang |
 | **Huyết Sát Chân Truyền** | `huyet_sat_chan_truyen` | Thường | Hóa Thần | 21 | 13936 | 989 | 18216 | 90% × 850-1300 | Uy Vân Kinh |

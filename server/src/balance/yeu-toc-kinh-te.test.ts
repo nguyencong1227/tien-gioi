@@ -456,7 +456,7 @@ const HO_COP_TOC = [
 ] as const;
 const HO_COP_GONG_LAO = ["ho_au", "bach_van_thieu_ho", "ho_van", "ho_liet_vuong"];
 
-describe("Hổ tộc (Liệt Hổ Hoang): dữ liệu (hình mượn ho, bậc Hóa Thần, chưa sinh)", () => {
+describe("Hổ tộc (Liệt Hổ Hoang): dữ liệu (hình mượn ho, bậc Hóa Thần, sinh ở Liệt Hổ Hoang)", () => {
   it("đủ bảy loài, bậc Hóa Thần (5), `art` mượn khung `ho` có tranh thật và qua `monsterArtViolations`, `radius` gần quái mượn (<= 6 px)", () => {
     expect(MONSTER_BY_ID.ho.art, "ho phải là quái có tranh thật").toBeUndefined();
     for (const id of HO_COP_TOC) {
@@ -485,9 +485,15 @@ describe("Hổ tộc (Liệt Hổ Hoang): dữ liệu (hình mượn ho, bậc H
       );
   });
 
-  it("CHƯA SINH (lát Hổ-B): Liệt Hổ Hoang + Lạc Hà + Lang Hoang đều 0", () => {
-    for (const map of ["liet_ho_hoang", "lac_ha", "lang_hoang"])
+  it("SINH ở lát Hổ-B: Lạc Hà / Lang Hoang không sinh loài Hổ nào; Liệt Hổ Hoang sinh ĐÚNG bảy loài (tổng 64 < 70), mọi loài khác 0", () => {
+    const lhh = getMap("liet_ho_hoang")!;
+    for (const map of ["lac_ha", "lang_hoang"])
       for (const id of HO_COP_TOC) expect(getMap(map)!.monsterCapOf(id), `${map} ${id}`).toBe(0);
+    for (const id of HO_COP_TOC) expect(lhh.monsterCapOf(id), id).toBeGreaterThan(0);
+    for (const m of MONSTERS)
+      if (!HO_COP_TOC.includes(m.id as (typeof HO_COP_TOC)[number]))
+        expect(lhh.monsterCapOf(m.id), `liet_ho_hoang ${m.id}`).toBe(0);
+    expect(HO_COP_TOC.reduce((a, id) => a + lhh.monsterCapOf(id), 0)).toBe(64);
   });
 });
 
