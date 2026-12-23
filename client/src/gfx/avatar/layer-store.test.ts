@@ -14,6 +14,7 @@ import {
   layerFilesOf,
   type AvatarLookSpec,
 } from "./look-assets";
+import { imageBytes, isIndexed } from "./indexed";
 import { AVATAR_STORE_CAP_MB, AvatarLayerStore } from "./layer-store";
 
 const dir = fileURLToPath(
@@ -235,7 +236,10 @@ describe("AvatarLayerStore", () => {
 // ---------------------------------------------------------------- trần RAM (#2542): bỏ tờ dùng lâu nhất, nạp lại khi cần
 
 describe("AvatarLayerStore: trần RAM của tờ đã giải mã (#2542)", () => {
-  /** Mỗi tờ giả 100 x 10 x 4 = 4000 byte; trần tính theo SỐ TỜ để ca kiểm đọc được. Bảng neo là bảng THẬT của mẫu L0. */
+  /**
+   * Mỗi tờ giả 100 x 10 x 4 = 4000 byte; trần tính theo SỐ TỜ để ca kiểm đọc được. Bảng neo là bảng THẬT của mẫu L0. Tờ giả có MỘT điểm bán trong suốt (alpha 128) nên KHÔNG đổi được sang
+   * dạng chỉ số: kho giữ RGBA `w * h * 4` và phép tính trần theo số tờ vẫn đúng (dạng chỉ số có ca riêng ở dưới).
+   */
   const SHEET = 100 * 10 * 4;
   function capHarness(capSheets: number) {
     const decoded: string[] = [];
@@ -246,7 +250,9 @@ describe("AvatarLayerStore: trần RAM của tờ đã giải mã (#2542)", () =
       fetchJson: async () => JSON.parse(fs.readFileSync(dir + "anchors.json", "utf-8")),
       decode: async (url) => {
         decoded.push(url.slice(url.lastIndexOf("/") + 1));
-        return { w: 100, h: 10, data: new Uint8ClampedArray(SHEET) };
+        const data = new Uint8ClampedArray(SHEET);
+        data[3] = 128;
+        return { w: 100, h: 10, data };
       },
     });
     return { store, decoded };
@@ -263,7 +269,7 @@ describe("AvatarLayerStore: trần RAM của tờ đã giải mã (#2542)", () =
   const filesA = Object.values(layerFilesOf(lookA(), AVATAR_ART_L0));
   const filesB = Object.values(layerFilesOf(lookB(), AVATAR_ART_L0));
 
-  it("mặc định trần = AVATAR_STORE_CAP_MB MiB; gói nhỏ hơn trần thì KHÔNG bỏ tờ nào và `bytes` = tổng w*h*4 các tờ đang giữ", async () => {
+  it("mặc định trần = AVATAR_STORE_CAP_MB MiB; gói nhỏ hơn trần thì KHÔNG bỏ tờ nào và `bytes` = tổng `imageBytes` các tờ đang giữ", async () => {
     const { store } = harness();
     expect(store.stats().capBytes).toBe(AVATAR_STORE_CAP_MB * 1024 * 1024);
     const key = store.register(spec());
@@ -273,8 +279,29 @@ describe("AvatarLayerStore: trần RAM của tờ đã giải mã (#2542)", () =
     expect(st.sheets).toBe(7);
     expect(st.evicted).toBe(0);
     expect(st.bytes).toBe(
-      Object.values(store.assets(key)!.images).reduce((n, im) => n + im!.w * im!.h * 4, 0),
+      Object.values(store.assets(key)!.images).reduce((n, im) => n + imageBytes(im!), 0),
     );
+  });
+
+  it("tờ THẬT đổi được thì kho giữ dạng CHỈ SỐ MÀU (#2580): một tờ lớn ~0,31 MiB thay vì 1,24 MiB, cả ngoại hình < 1,5 MiB; tờ không đổi được thì giữ RGBA", async () => {
+    const { store } = harness();
+    const key = store.register(spec());
+    await flush();
+    const imgs = store.assets(key)!.images;
+    expect(Object.keys(imgs)).toHaveLength(7);
+    for (const [layer, im] of Object.entries(imgs)) expect(isIndexed(im!), layer).toBe(true);
+    const outfit = imgs.outfit!;
+    expect(outfit.w * outfit.h).toBe(2080 * 156);
+    expect(imageBytes(outfit)).toBeLessThan(0.35 * 1024 * 1024);
+    expect(store.stats().bytes).toBeLessThan(1.5 * 1024 * 1024);
+    // tờ có điểm bán trong suốt: giữ RGBA nguyên vẹn
+    const { store: s2 } = capHarness(Infinity);
+    const k2 = s2.register(lookA());
+    await flush();
+    for (const im of Object.values(s2.assets(k2)!.images)) {
+      expect(isIndexed(im!)).toBe(false);
+      expect(imageBytes(im!)).toBe(SHEET);
+    }
   });
 
   it("vượt trần thì bỏ tờ dùng LÂU NHẤT, giữ tờ của ngoại hình vừa chạm (và tờ dùng chung với nó); bản dựng của ngoại hình bị bỏ tờ không còn trả về", async () => {

@@ -19,7 +19,8 @@ import {
   type LayerPalettes,
   type RawImage,
 } from "./compose";
-import { recolor } from "./dye";
+import { MARKER_RAMPS, rampOf, recolor } from "./dye";
+import { toIndexed } from "./indexed";
 import { AVATAR_ART_L0, layerFilesOf, layerPalettesOf, robeDefaults } from "./look-assets";
 
 const repo = (rel: string) => fileURLToPath(new URL(`../../../../${rel}`, import.meta.url));
@@ -50,7 +51,12 @@ const anchorsOf = (size: string): AvatarAnchors => {
 };
 const loadPng = (file: string): RawImage => surf.decodePNG(fs.readFileSync(file));
 /** Lớp của một giới, nạp từ PNG thật (tờ nguyên). */
-function layersOf(size: string, g: "nam" | "nu"): LayerImages {
+/** Bảy lớp bắt buộc, dạng RGBA thô (để test đọc `.data`; `LayerImages` còn nhận dạng chỉ số). */
+type RawLayers = Record<
+  "body" | "boots" | "outfit" | "hairBack" | "hairFront" | "face" | "weapon",
+  RawImage
+>;
+function layersOf(size: string, g: "nam" | "nu"): RawLayers {
   const d = dirOf(size);
   return {
     body: loadPng(`${d}/body-${g}.png`),
@@ -887,5 +893,115 @@ describe("kiếm theo trang bị / ngoại trang == khung của bản tham chi�
           frames++;
         }
     expect(frames).toBe(4 * 52);
+  });
+});
+
+describe("tờ dạng CHỈ SỐ MÀU == RGBA (từng byte), #2580", () => {
+  const size = "40x52";
+  const pack = repo(`client/public/assets/avatar/${size}`);
+  const toIdx = (raw: Record<string, RawImage>): LayerImages =>
+    Object.fromEntries(
+      Object.entries(raw).map(([k, v]) => {
+        const r = toIndexed(v);
+        expect(r, `${k} đổi được sang chỉ số`).not.toBeNull();
+        return [k, r!];
+      }),
+    );
+  // Các ngoại hình phủ đủ loại tờ: nam / nữ, mọi bậc y phục, áo ngoại trang, áo choàng, hài 3, kiếm theo vũ khí / ngoại trang, tóc / mặt khác nhau, nhuộm khác nhau
+  const looks = [
+    { g: "nam", bac: 0, over: {}, weapon: "" },
+    { g: "nu", bac: 3, over: { hair: 6, face: 5, dyeA: 4, dyeB: 7 }, weapon: "han_vu_kiem" },
+    { g: "nam", bac: 9, over: { outfit: 5, cloak: 3, boots: 3, hair: 2 }, weapon: "hac_ho_kiem" },
+    { g: "nu", bac: 1, over: { outfit: 4, cloak: 2, weaponSkin: 4, hair: 8, face: 3 }, weapon: "" },
+    { g: "nam", bac: 2, over: { outfit: 3, boots: 3, dyeA: 12, face: 6 }, weapon: "kiem_tan_y" },
+  ] as const;
+
+  it.each(looks.map((l, i) => [i, l] as const))(
+    "ngoại hình #%i: mọi hoạt ảnh x mọi khung x 4 hướng (tờ thật trong gói game, bảng nhuộm thật của client)",
+    (_i, l) => {
+      const spec = {
+        gender: l.g,
+        look: { ...defaultLook(l.g), ...l.over },
+        defaults: robeDefaults(""),
+        bac: l.bac,
+        weapon: l.weapon,
+      };
+      const files = layerFilesOf(spec, AVATAR_ART_L0);
+      const raw = Object.fromEntries(
+        Object.entries(files).map(([layer, f]) => [layer, loadPng(`${pack}/${f}`)]),
+      ) as Record<string, RawImage>;
+      const rgba = raw as LayerImages;
+      const idx = toIdx(raw);
+      const pals = layerPalettesOf(spec, AVATAR_ART_L0);
+      const a = anchorsOf(size);
+      let frames = 0;
+      for (const dir of DIRS)
+        for (const [anim, info] of a.anims)
+          for (let f = 0; f < info.count; f++) {
+            const want = composeFrame(a, rgba, pals, dir, anim, f)!;
+            const got = composeFrame(a, idx, pals, dir, anim, f)!;
+            if (!Buffer.from(got.data.buffer).equals(Buffer.from(want.data.buffer)))
+              expect.fail(`khác byte ở ${dir} ${anim} ${f}`);
+            frames++;
+          }
+      expect(frames).toBe(4 * 52);
+    },
+  );
+
+  it("ảnh ngẫu nhiên (alpha 0 / 255, vài màu quy ước + màu lạ), bảng nhuộm ngẫu nhiên: hai dạng cho cùng một khung ở mọi hướng, cả khung bị cắt biên", () => {
+    // xorshift có hạt giống cố định
+    let st = 0x9e3779b9;
+    const rnd = () => {
+      st ^= st << 13;
+      st ^= st >>> 17;
+      st ^= st << 5;
+      return (st >>> 0) / 4294967296;
+    };
+    const a = anchorsOf(size);
+    // màu quy ước của mọi dải (để bảng nhuộm có chỗ ăn) + ba màu lạ không thuộc dải nào
+    const palette = [...Object.values(MARKER_RAMPS).flat(), 0x123456, 0xabcdef, 0x808080];
+    const sheet = (w: number, h: number): RawImage => {
+      const data = new Uint8ClampedArray(w * h * 4);
+      for (let i = 0; i < w * h; i++) {
+        if (rnd() < 0.4) continue;
+        const c = palette[Math.floor(rnd() * palette.length)]!;
+        data[i * 4] = c >> 16;
+        data[i * 4 + 1] = (c >> 8) & 255;
+        data[i * 4 + 2] = c & 255;
+        data[i * 4 + 3] = 255;
+      }
+      return { w, h, data };
+    };
+    /** Bảng nhuộm ngẫu nhiên: mỗi dải đổi sang một màu bất kỳ hoặc để trống (giữ màu quy ước). */
+    const randomPalette = (): LayerPalettes[LayerName] => {
+      const p: Record<string, readonly number[]> = {};
+      for (const slot of ["main", "sub", "skin", "hair", "eye"])
+        if (rnd() < 0.8) p[slot] = rampOf(Math.floor(rnd() * 0xffffff));
+      return p as LayerPalettes[LayerName];
+    };
+    const ref = loadPng(`${pack}/body-nam.png`);
+    for (let round = 0; round < 6; round++) {
+      // một vài tờ NHỎ HƠN lưới thật: điểm ngoài tờ coi như trong suốt ở cả hai dạng
+      const dims = round % 2 ? [ref.w, ref.h] : [Math.floor(ref.w * 0.6), Math.floor(ref.h * 0.8)];
+      const raw: Record<string, RawImage> = {};
+      for (const name of ["body", "boots", "outfit", "cloak", "hairBack", "hairFront", "face"])
+        raw[name] = sheet(dims[0]!, dims[1]!);
+      raw.weapon = sheet(300, 40);
+      const idx = toIdx(raw);
+      const pals: Record<string, LayerPalettes[LayerName]> = {};
+      for (const n of Object.keys(raw)) pals[n] = randomPalette();
+      for (const dir of DIRS)
+        for (const anim of ["idle", "walk", "slash"])
+          for (const f of [0, 1]) {
+            const want = composeFrame(a, raw as LayerImages, pals as LayerPalettes, dir, anim, f)!;
+            const got = composeFrame(a, idx, pals as LayerPalettes, dir, anim, f)!;
+            expect(
+              Buffer.from(got.data.buffer).equals(Buffer.from(want.data.buffer)),
+              `round ${round} ${dir} ${anim} ${f}`,
+            ).toBe(true);
+            if (round === 1 && dir === "down" && anim === "idle")
+              expect(want.data.some((v) => v !== 0)).toBe(true); // ca kiểm không rỗng
+          }
+    }
   });
 });
