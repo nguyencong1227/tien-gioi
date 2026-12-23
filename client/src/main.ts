@@ -783,10 +783,7 @@ async function start(room: Room, mapId: string) {
   activeScene = new WorldScene(room, currentMap);
   // RTT cho độ bù vùng cảnh báo (#873): đọc từ nhịp tim của phòng ĐANG nối (đổi mỗi lần nối lại / qua cổng), `null` khi chưa đủ mẫu
   activeScene.rttSource = () => activeHeartbeat?.lastRttMs ?? null;
-  if (
-    typeof window !== "undefined" &&
-    (import.meta.env.DEV || new URLSearchParams(location.search).has("debug"))
-  ) {
+  if (typeof window !== "undefined" && debugOn) {
     (window as any).__ui = ui;
     // Cho `check-map-card.mjs`: thử thẻ minh hoạ của màn chuyển cảnh với ảnh thế chỗ (bản chạy thật không có mục ghi đè)
     (window as any).__mapCardOverride = setMapCardOverride;
