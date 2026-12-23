@@ -31,6 +31,11 @@ export const MOCK_HAT_CODES: readonly number[] = [
   0,
   ...COSMETICS.filter((c) => c.slot === "hat").map((c) => c.code),
 ];
+/** Mã phụ kiện: như mũ, lấy thẳng từ `COSMETICS` (ô `accessory`). */
+export const MOCK_ACCESSORY_CODES: readonly number[] = [
+  0,
+  ...COSMETICS.filter((c) => c.slot === "accessory").map((c) => c.code),
+];
 /** Mã ngoại hình vũ khí hợp lệ theo `COSMETICS`: `0` = theo vũ khí trang bị, `4` = Hắc Giao Hồn Kiếm (`weapon-4.png`). */
 export const MOCK_WEAPON_SKIN_CODES = [0, 4] as const;
 /** Vũ khí trang bị phủ đủ `weapon-1.png` (rỗng = kiếm mẫu) và 12 kiếm trang bị trong `AVATAR_ART_L0.weaponItems`. */
@@ -94,6 +99,7 @@ export function mockLookOf(i: number): {
   // Lệch pha để áo choàng (chu kỳ 3) không bị khoá cố định theo chu kỳ 9 của y phục
   value.cloak = MOCK_CLOAK_CODES[(k + Math.floor(k / 3)) % MOCK_CLOAK_CODES.length]!;
   value.hat = MOCK_HAT_CODES[k % MOCK_HAT_CODES.length]!;
+  value.accessory = MOCK_ACCESSORY_CODES[k % MOCK_ACCESSORY_CODES.length]!;
   // Phủ trọn 13 kiếm trang bị (rỗng + 12 `weaponItems`) + 1 kiếm ngoại trang (`weaponSkin = 4`) trong 14 lượt đầu mỗi giới
   const weaponSlot = k % (MOCK_WEAPON_IDS.length + MOCK_WEAPON_SKIN_CODES.length - 1);
   let weapon = "";

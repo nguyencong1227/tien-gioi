@@ -1,5 +1,5 @@
 // PHỤ KIỆN của nhân vật theo lớp (ô `accessory`, #2001 L3): sáu món, cùng lưới khung với y phục nên bám đúng ngực / hông / cổ tay ở mọi tư thế.
-// Tên món theo `docs/NGOAI_TRANG_DE_XUAT.md` (phần của D). `COSMETICS` CHƯA có mục nào của ô này nên mã 1-6 là ĐỀ XUẤT; client cũng chưa có lớp `accessory`.
+// Tên món theo `docs/NGOAI_TRANG_DE_XUAT.md` (phần của D). `COSMETICS` CHƯA có mục nào của ô này nên mã 1-6 là ĐỀ XUẤT; tờ đã vào gói game, chờ `COSMETICS` có món.
 // Cả sáu món dùng MỘT vị trí lớp: ngay DƯỚI `hairFront` (trên áo, áo choàng và mặt; dưới mái tóc nên mặt nạ luồn dưới tóc mái).
 import { drawHead, headHalf, HOLE, Layer, lerp, RAMP } from "./layers.mjs";
 

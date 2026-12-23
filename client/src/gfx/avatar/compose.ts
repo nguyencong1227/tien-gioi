@@ -33,6 +33,7 @@ const PLACES: Record<LayerName, Placement> = {
   boots: mkPlace(),
   outfit: mkPlace(),
   cloak: mkPlace(),
+  accessory: mkPlace(),
   hairBack: mkPlace(),
   hairFront: mkPlace(),
   hat: mkPlace(),
@@ -232,6 +233,7 @@ export function composeFrameInto(
   setPlace(places.body, colX, rowY, fw, fh, 0, 0);
   setPlace(places.boots, colX, rowY, fw, fh, 0, 0);
   setPlace(places.outfit, colX, rowY, fw, fh, 0, 0);
+  setPlace(places.accessory, colX, rowY, fw, fh, 0, 0); // phụ kiện (#2582): lưới khung cùng y phục; chỉ vẽ khi `thu_tu_lop` của hướng có `accessory` và có tờ
   setPlace(places.cloak, colX, rowY, fw, fh, 0, 0); // lưới khung cùng y phục; chỉ vẽ khi `thu_tu_lop` của hướng có `cloak` và có tờ
   const hx = anchor.head[0] - T.cx;
   const hy = anchor.head[1] - T.cy;
