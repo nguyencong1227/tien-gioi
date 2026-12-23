@@ -444,3 +444,71 @@ describe("Hùng tộc: Nguyên Anh, gấu máu dày (không cày sớm, bãi via
     }
   });
 });
+
+const HO_COP_TOC = [
+  "ho_au",
+  "bach_van_thieu_ho",
+  "ho_van",
+  "ho_kim_cuong",
+  "bach_van_manh_ho",
+  "ho_liet_vuong",
+  "bach_ngach_ho",
+] as const;
+const HO_COP_GONG_LAO = ["ho_au", "bach_van_thieu_ho", "ho_van", "ho_liet_vuong"];
+
+describe("Hổ tộc (Liệt Hổ Hoang): dữ liệu (hình mượn ho, bậc Hóa Thần, chưa sinh)", () => {
+  it("đủ bảy loài, bậc Hóa Thần (5), `art` mượn khung `ho` có tranh thật và qua `monsterArtViolations`, `radius` gần quái mượn (<= 6 px)", () => {
+    expect(MONSTER_BY_ID.ho.art, "ho phải là quái có tranh thật").toBeUndefined();
+    for (const id of HO_COP_TOC) {
+      const m = MONSTER_BY_ID[id];
+      expect(m, id).toBeDefined();
+      expect(MONSTER_REALM[id], id).toBe(5);
+      expect(m.art?.like, `${id}.art.like`).toBe("ho");
+      expect(Math.abs(m.radius - MONSTER_BY_ID.ho.radius), id).toBeLessThanOrEqual(6);
+    }
+    expect(monsterArtViolations()).toEqual([]);
+  });
+
+  it("cọp không bắn đạn: chỉ gồng lao (`charger`) hoặc đòn nặng cận chiến, không trùm; tu vi tăng theo `minDanger`", () => {
+    for (const id of HO_COP_TOC) {
+      const m = MONSTER_BY_ID[id];
+      expect(m.boltSpeed, id).toBeUndefined();
+      expect(m.behavior, id).toBe(HO_COP_GONG_LAO.includes(id) ? "charger" : undefined);
+      expect(m.boss, id).toBeFalsy();
+    }
+    const byDanger = [...HO_COP_TOC].sort(
+      (a, b) => MONSTER_BY_ID[a].minDanger - MONSTER_BY_ID[b].minDanger,
+    );
+    for (let i = 1; i < byDanger.length; i++)
+      expect(MONSTER_BY_ID[byDanger[i]].exp, byDanger[i]).toBeGreaterThan(
+        MONSTER_BY_ID[byDanger[i - 1]].exp,
+      );
+  });
+
+  it("CHƯA SINH (lát Hổ-B): Liệt Hổ Hoang + Lạc Hà + Lang Hoang đều 0", () => {
+    for (const map of ["liet_ho_hoang", "lac_ha", "lang_hoang"])
+      for (const id of HO_COP_TOC) expect(getMap(map)!.monsterCapOf(id), `${map} ${id}`).toBe(0);
+  });
+});
+
+describe("Hổ tộc: Hóa Thần, cùng nhịp sói Lang Hoang (không cày sớm, không đường tắt)", () => {
+  it("KHÔNG an toàn solo cho người Nguyên Anh mọi bậc", () => {
+    for (let t = 0; t < 3; t++)
+      for (const id of HO_COP_TOC) expect(rate(id, 4, t), `${id} t${t}`).toBeNull();
+  });
+
+  it("an toàn solo ở mọi bậc Hóa Thần, tu vi / giờ trong 0,9-1,25x và Linh thạch / giờ <= 2x Dã Lang cùng bậc", () => {
+    for (let t = 0; t < 3; t++) {
+      const soi = perHour(rate("da_lang", 5, t));
+      const soiCoin = monsterEconomy(MONSTER_BY_ID.da_lang, 5, t)!.totalCoinPerHour;
+      expect(soi, `da_lang t${t}`).toBeGreaterThan(0);
+      for (const id of HO_COP_TOC) {
+        const r = perHour(rate(id, 5, t));
+        expect(r / soi, `${id} t${t} tu vi`).toBeGreaterThanOrEqual(0.9);
+        expect(r / soi, `${id} t${t} tu vi`).toBeLessThanOrEqual(1.25);
+        const e = monsterEconomy(MONSTER_BY_ID[id], 5, t)!;
+        expect(e.totalCoinPerHour / soiCoin, `${id} t${t} Linh thạch`).toBeLessThanOrEqual(2);
+      }
+    }
+  });
+});
