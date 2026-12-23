@@ -2,7 +2,8 @@
  * Giao diện bản TỰ LÀM (#1830, 2D-6). CHỈ có tác dụng khi `<html>` mang lớp `gd-tulam` (tham số `?gd=tulam`, `gd-variant.ts`; mặc định TẮT).
  * Luật của tệp này (ca canh `gd-tulam.test.ts`): mọi bộ chọn bắt đầu bằng `html.gd-tulam`; KHÔNG đặt thuộc tính đổi bố cục (width, height, padding, margin, font-size,
  * line-height, display, position, border...) trừ ở phần tử giả `::before` / `::after` (hộp mới, bắt buộc `position: absolute` + `pointer-events: none`); không `@media`
- * (ngoại lệ CÓ TÊN duy nhất: khối kê lại bóng của bảng "Phiên bản đã cũ" ở lát 10a), không hoạt ảnh, không `filter` / `backdrop-filter`.
+ * (hai ngoại lệ CÓ TÊN: khối kê lại bóng của bảng "Phiên bản đã cũ" ở lát 10a, khối `forced-colors: none` của UI-07), không hoạt
+ * ảnh, không `filter` / `backdrop-filter`.
  */
 
 /* --- G1: ba thanh chỉ số (Khí huyết / Linh lực / Tu vi) --- */
@@ -715,4 +716,97 @@ html.gd-tulam .limbo-box .stone-buy-btn,
 html.gd-tulam .limbo-box .origin-card,
 html.gd-tulam .limbo-box .relic-item {
   border-radius: 3px;
+}
+
+/* --- UI-02 (#2381): nút thanh menu và nút trong bảng (thường / rê / nhấn / đang mở) --- */
+
+/* cùng góc 3 px và nét mực bên trong như ô túi đồ. Nền, màu viền, màu chữ, độ mờ của từng loại nút (dùng / vứt / mua / bán / khoá) là của style.css. Nút CÓ CHỮ
+   chỉ thêm nét, không thêm lớp sáng (chữ không được nhạt đi); nút thanh menu chỉ có ký hiệu nên thêm nét vàng và lớp sáng từ đỉnh như nút hành động (G5) */
+html.gd-tulam .hud-btn {
+  border-radius: 3px;
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.85),
+    inset 0 0 0 2px rgba(201, 162, 74, 0.22);
+  background-image: linear-gradient(180deg, rgba(243, 236, 218, 0.1) 0, rgba(243, 236, 218, 0) 55%);
+}
+
+/* đang mở: giữ ĐÚNG quầng của style.css, thêm nét kép */
+html.gd-tulam .hud-btn.active {
+  box-shadow:
+    0 0 10px rgba(255, 224, 138, 0.5),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.85),
+    inset 0 0 0 2px rgba(255, 224, 138, 0.5);
+}
+
+html.gd-tulam .act-btn,
+html.gd-tulam .shop-act-btn {
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.55);
+}
+
+/* rê chuột: nét giấy bên trong sáng lên; màn chạm không có con trỏ (`:hover` dính lại sau khi chạm) nên không áp */
+html.gd-tulam:not([data-input="touch"]) .act-btn:hover:not(:active):not(:disabled),
+html.gd-tulam:not([data-input="touch"]) .shop-act-btn:hover:not(:active):not(:disabled) {
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 2px rgba(243, 236, 218, 0.3);
+}
+
+/* đang nhấn: bóng đổ vào trong từ mép trên, nút lún xuống mà hộp không xê dịch. Luật rê chuột tự nhường (`:not(:active)`) */
+html.gd-tulam .hud-btn:active,
+html.gd-tulam .act-btn:active:not(:disabled),
+html.gd-tulam .shop-act-btn:active:not(:disabled) {
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.85),
+    inset 0 4px 5px rgba(0, 0, 0, 0.6);
+}
+
+/* --- UI-07 (#2381): ô tích trên CHÍNH `input` gốc (bàn phím, nhãn, trình đọc màn hình như cũ) --- */
+
+/* cả khối nằm trong `forced-colors: none`: ở chế độ tương phản cao trình duyệt gỡ gradient và bóng, ô bỏ `appearance` sẽ mất dấu tích -> khi đó (và ở trình duyệt chưa
+   biết truy vấn này) dùng nguyên ô của hệ thống. Cỡ ô 22 px và lề do style.css giữ. Thanh trượt GIỮ hình gốc
+   (đã vàng theo `accent-color`): Chrome chỉ nhận hình riêng cho tay kéo khi bỏ cả rãnh gốc, lúc đó phần đã kéo phải tô bằng JS */
+@media (forced-colors: none) {
+  html.gd-tulam .set-row.toggle input[type="checkbox"],
+  html.gd-tulam .sk-filter-check input[type="checkbox"] {
+    -webkit-appearance: none;
+    appearance: none;
+    cursor: pointer;
+    border-radius: 3px;
+    background-color: #0b0a08;
+    box-shadow:
+      inset 0 0 0 1px rgba(201, 162, 74, 0.95),
+      inset 0 0 0 2px rgba(0, 0, 0, 0.85),
+      inset 0 0 0 3px rgba(201, 162, 74, 0.22);
+  }
+
+  /* đã tích: ấn vàng, dấu tích mực kiểu pixel (bảy cột 2 x 4 px, không tải hình) */
+  html.gd-tulam .set-row.toggle input[type="checkbox"]:checked,
+  html.gd-tulam .sk-filter-check input[type="checkbox"]:checked {
+    background-color: rgba(201, 162, 74, 1);
+    background-image:
+      linear-gradient(#0b0a08, #0b0a08), linear-gradient(#0b0a08, #0b0a08),
+      linear-gradient(#0b0a08, #0b0a08), linear-gradient(#0b0a08, #0b0a08),
+      linear-gradient(#0b0a08, #0b0a08), linear-gradient(#0b0a08, #0b0a08),
+      linear-gradient(#0b0a08, #0b0a08);
+    background-repeat: no-repeat;
+    background-size: 2px 4px;
+    background-position:
+      4px 9px,
+      6px 11px,
+      8px 13px,
+      10px 11px,
+      12px 9px,
+      14px 7px,
+      16px 5px;
+    box-shadow:
+      inset 0 0 0 1px rgba(0, 0, 0, 0.55),
+      inset 0 0 0 2px rgba(243, 236, 218, 0.4);
+  }
+
+  html.gd-tulam .set-row.toggle input[type="checkbox"]:focus-visible,
+  html.gd-tulam .sk-filter-check input[type="checkbox"]:focus-visible {
+    outline: 2px solid rgba(243, 236, 218, 0.9);
+    outline-offset: 2px;
+  }
 }
