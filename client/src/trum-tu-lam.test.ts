@@ -356,17 +356,30 @@ describe("Trùm tự làm: mỗi trùm một nét nhận dạng", () => {
       250,
     );
   });
-  it("Ngọc Diện Hồ Cơ: BA đuôi cáo kem đào mũi trắng xoè hai bên NGOÀI thân, áo lụa hồng, tai cáo lòng hồng, mặt ngọc + mắt vàng, quạt vàng, hồ hoả hồng bán trong suốt", () => {
+  it("Ngọc Diện Hồ Cơ: BA đuôi cáo mũi trắng xoè NGANG về bên TRÁI (bên phải không có đuôi: khỏi đọc như hai tay giơ), áo lụa hồng có NẾP VẠT, tai cáo lòng hồng, mắt hồ ly có hàng mi + con ngươi vàng, quạt vàng, hồ hoả hồng bán trong suốt", () => {
     const p = moi("ngoc_dien_ho_co");
     const kem = (r: number, g: number, b: number, a: number) =>
       a === 255 && r > 180 && g > 130 && b > 90 && r > b + 25 && g > b + 5;
     const trang = (r: number, g: number, b: number, a: number) =>
       a === 255 && r > 215 && g > 205 && b > 205;
-    // đuôi trái (hai đuôi) và đuôi phải: lông kem ngoài vùng áo, mũi trắng ở đầu ngọn
-    expect(vung(p, kem, 2, 20, 10, 52)).toBeGreaterThanOrEqual(35);
-    expect(vung(p, kem, 46, 63, 14, 48)).toBeGreaterThanOrEqual(18);
-    expect(vung(p, trang, 2, 20, 5, 36)).toBeGreaterThanOrEqual(100);
-    expect(vung(p, trang, 50, 63, 12, 30)).toBeGreaterThanOrEqual(50);
+    // cả ba đuôi bên trái, ngoài vùng áo (lông kem + mũi trắng); bên phải chỉ còn quạt / tay / hồ hoả
+    const long = (r: number, g: number, b: number, a: number) =>
+      kem(r, g, b, a) || trang(r, g, b, a);
+    expect(vung(p, long, 0, 20, 14, 58)).toBeGreaterThanOrEqual(220);
+    expect(vung(p, trang, 0, 20, 14, 56)).toBeGreaterThanOrEqual(150);
+    expect(vung(p, long, 46, 64, 10, 58)).toBeLessThanOrEqual(45);
+    // mắt: hàng mi đen ba điểm mỗi bên (sáu điểm)
+    expect(dem(p, (r, g, b) => r === 0x1a && g === 0x08 && b === 0x12)).toBe(6);
+    // nếp vạt: vạch tối áo (0x9c456c) liền kề vạch sáng (0xd785a8) bên phải ở thân dưới
+    let nep = 0;
+    for (let y = 42; y < 58; y++)
+      for (let x = 0; x + 1 < p.w; x++) {
+        const c0 = rgb(p, x, y).join();
+        const c1 = rgb(p, x + 1, y).join();
+        if (solid(p, x, y) && solid(p, x + 1, y) && c0 === "156,69,108" && c1 === "215,133,168")
+          nep++;
+      }
+    expect(nep).toBeGreaterThanOrEqual(35);
     // áo lụa hồng: thân giữa
     expect(
       vung(p, (r, g, b, a) => a === 255 && r > 150 && r > g + 40 && b > g + 10, 18, 46, 28, 58),
@@ -465,9 +478,29 @@ describe("Trùm tự làm: Vạn Tướng Hồ Vương (T-23)", () => {
       expect(dem(p, (r, g, bb) => r === 0x7a && g === 0x2a && bb === 0x20)).toBeGreaterThanOrEqual(
         12,
       );
-      expect(dem2(p, (_r, _g, _b, a) => a >= 30 && a < 200, 30, 62, 4, 40)).toBeGreaterThanOrEqual(
-        120,
+      // bóng ảo phân thân = hai ĐẦU hồ mờ (đeo mặt nạ, khe mắt đỏ mờ) phía trên quạt đuôi
+      expect(dem2(p, (_r, _g, _b, a) => a >= 30 && a < 255, 16, 56, 0, 22)).toBeGreaterThanOrEqual(
+        220,
       );
+      expect(
+        dem2(
+          p,
+          (r, g, bb, a) => a > 0 && a < 255 && r > 150 && g < 150 && r > bb + 40,
+          16,
+          56,
+          0,
+          22,
+        ),
+      ).toBeGreaterThanOrEqual(4);
+    },
+  );
+  it.each([0, 1])(
+    "nhịp %i: chân CHẮC (thân hạ thấp, đáy thân ở cột giữa hai cặp chân >= hàng 55; chân như que trước đây đáy thân ~53)",
+    (b) => {
+      const p = moi("van_tuong_ho_vuong", b);
+      let day = -1;
+      for (let y = 0; y < 60; y++) if (solid(p, 38, y)) day = y;
+      expect(day).toBeGreaterThanOrEqual(55);
     },
   );
 });
