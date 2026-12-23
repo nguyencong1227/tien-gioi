@@ -2449,7 +2449,7 @@ export const MONSTER_CAP: Record<string, number> = {
   thinh_phap_vien_vuong: 0,
   // Trùm Hổ: mặc định 0, chỉ sinh ở bản đồ `liet_ho_hoang` (`monsterCap` = 1, lát Hổ-C)
   bach_sat_ho_vuong: 0,
-  // U Hùng Vương (trùm, Hùng-A2 #2290): CHƯA sinh ở đâu (lát Hùng-B khai `monsterCap` của `u_hung_linh`, = 1); Lạc Hà / các bản đồ khác không có
+  // U Hùng Vương (trùm, #2525): 0 ở Lạc Hà; `u_hung_linh` sinh 1
   u_hung_vuong: 0,
 };
 /**
