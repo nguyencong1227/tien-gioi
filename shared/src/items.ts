@@ -2163,6 +2163,15 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     // Trùm rơi kinh quyển chiêu cao cấp nhất (M7.9, #654): Liệt Hỏa Kiếm, hiếm nhưng là phần thưởng hạ trùm
     { itemId: bookIdOf("liet_hoa_kiem"), chance: 0.25, min: 1, max: 1 },
   ],
+  // Trùm Nguyên Anh U Hùng Lĩnh (Hùng-A2 #2290): rơi theo khuôn `thien_han_vuong` — Nguyên Anh châu (nguyên liệu vũ khí bộ IV) + đan hồi + sách chiêu hiếm
+  u_hung_vuong: [
+    { itemId: "thien_han_chau", chance: 1, min: 2, max: 4 },
+    { itemId: "doc_tuoc_nang", chance: 0.8, min: 1, max: 2 },
+    { itemId: "thuong_hoi_huyet_dan", chance: 1, min: 1, max: 2 },
+    { itemId: "thuong_hoi_linh_dan", chance: 1, min: 1, max: 2 },
+    { itemId: "tu_khi_dan", chance: 0.6, min: 1, max: 2 },
+    { itemId: bookIdOf("liet_hoa_kiem"), chance: 0.25, min: 1, max: 1 },
+  ],
   // Quái Hóa Thần của Lang Hoang (D1 #1466 lát A1): CHƯA sinh ngoài hoang. Lát A2: nguyên liệu Hóa Thần riêng (`docs/QUAI_HOA_THAN_DE_XUAT.md` mục 5.1) + đan cấp 3 có sẵn;
   // lát C thêm sách chiêu `reqRealm` 5, lát B thêm trùm (cốt Lang Vương / hồn tinh rơi chắc từ Thiên Lang Vương).
   da_lang: [

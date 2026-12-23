@@ -185,6 +185,7 @@ Tờ ảnh: `13-trum.png` (công khai: hiện tại + CC0) và `/mnt/data/assets
 | T-26 | Đại Thánh Viên · MỚI (sau 23/11) | hiện tại (thân) + thẻ ảnh AI | — | — | — | A (cần xem kỹ) / ảnh AI |
 | T-27 | Thính Pháp Viên Vương · MỚI (sau 23/11) | hiện tại (thân) + thẻ ảnh AI | — | — | — | A (cần xem kỹ) / ảnh AI |
 | T-28 | Bạch Sát Hổ Vương · MỚI (sau 23/11) | hiện tại (thân) + thẻ ảnh AI | — | — | — | A (cần xem kỹ) / ảnh AI |
+| T-29 | U Hùng Vương · MỚI (sau 23/11) | hiện tại (thân) + thẻ ảnh AI | — | — | — | A (cần xem kỹ) / ảnh AI |
 
 <!-- /NHOM 13 -->
 
