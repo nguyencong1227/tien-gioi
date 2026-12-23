@@ -62,6 +62,8 @@ export function parseAvatarStats(raw) {
       out[k] = n(k);
       if (out[k] === null) return null;
     }
+    // Số đo về hàng niệm chiêu (#2458): tuỳ chọn, trang cũ không có thì bỏ qua (không làm `null` cả bản đo)
+    for (const k of ["castDenied", "castGranted"]) if (n(k) !== null) out[k] = n(k);
     return out;
   } catch {
     return null;
@@ -109,6 +111,10 @@ export function summarizeAvatarWindow(start, end, windowMs, pageBytes) {
     seatCap: end.seatCap,
     seatSwaps: diff("seatSwaps"),
     totalSeatSwaps: end.seatSwaps,
+    // Hàng niệm chiêu (#2458): lần được xin hàng MỚI / bị từ chối (thân lùi về `slash`) trong cửa sổ; chỉ có khi trang báo đủ hai số
+    ...(Number.isFinite(end.castDenied) && Number.isFinite(start.castDenied)
+      ? { castDenied: diff("castDenied"), castGranted: diff("castGranted") }
+      : {}),
   };
 }
 

@@ -364,7 +364,7 @@ describe("AvatarSystem.frame: hàng niệm chiêu của người ở xa có phi�
     expect(Number.isFinite(b.ultra.castRowsPerSec)).toBe(false);
   });
 
-  it("bậc Thấp: người xa chỉ có hai hàng niệm chiêu mới liền (burst), sau đó thân LÙI VỀ `slash` (frame trả state `slash` cho cả vệt); mình / người sát bên không bị chặn", async () => {
+  it("bậc Thấp: người xa chỉ có hai hàng niệm chiêu mới liền (burst), sau đó thân LÙI VỀ `slash` (frame trả state `slash` cho cả vệt); mình / người ngay cạnh không bị chặn", async () => {
     const { sys } = make("low");
     const key = sys.lookKeyFor(view());
     await flush();
@@ -372,12 +372,12 @@ describe("AvatarSystem.frame: hàng niệm chiêu của người ở xa có phi�
     const got = poses.map((p) => sys.frame(far, key, p, "down", true, 100, -300).state);
     expect(got).toEqual(["cast_thrust", "cast_sweep", "slash", "slash", "slash"]);
     expect(sys.controller.stats()).toMatchObject({ castGranted: 2, castDenied: 3 });
-    // mình (ưu tiên 0) và người sát bên (-40) luôn được hàng niệm chiêu đúng tư thế, không tốn phiếu
+    // mình (ưu tiên 0) và người ngay cạnh (-4) luôn được hàng niệm chiêu đúng tư thế, không tốn phiếu
     const me = seated(sys, key, 0);
-    const near = seated(sys, key, -40);
+    const near = seated(sys, key, -4);
     for (const p of poses) {
       expect(sys.frame(me, key, p, "down", true, 100, 0).state).toBe(p);
-      expect(sys.frame(near, key, p, "down", true, 100, -40).state).toBe(p);
+      expect(sys.frame(near, key, p, "down", true, 100, -4).state).toBe(p);
     }
     expect(sys.controller.stats().castGranted).toBe(2);
   });

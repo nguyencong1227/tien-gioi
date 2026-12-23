@@ -52,9 +52,9 @@ export const AVATAR_TIER_BUDGET: Readonly<
     }
   >
 > = {
-  low: { maxPages: 2, budgetMs: 2, maxRows: 2, uploadGapMs: 100, seats: 12, castRowsPerSec: 2 },
-  mid: { maxPages: 4, budgetMs: 3, maxRows: 3, uploadGapMs: 67, seats: 24, castRowsPerSec: 4 },
-  high: { maxPages: 8, budgetMs: 4, maxRows: 4, uploadGapMs: 34, seats: 48, castRowsPerSec: 8 },
+  low: { maxPages: 2, budgetMs: 2, maxRows: 2, uploadGapMs: 100, seats: 12, castRowsPerSec: 1 },
+  mid: { maxPages: 4, budgetMs: 3, maxRows: 3, uploadGapMs: 67, seats: 24, castRowsPerSec: 2 },
+  high: { maxPages: 8, budgetMs: 4, maxRows: 4, uploadGapMs: 34, seats: 48, castRowsPerSec: 4 },
   ultra: {
     maxPages: 16,
     budgetMs: 4,

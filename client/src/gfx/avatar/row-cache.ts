@@ -43,7 +43,7 @@ export interface RowWant {
   priority?: number;
   /**
    * Hàng "làm đẹp" (niệm chiêu của người ở xa, #2458): khi hết chỗ chỉ được gỡ hàng niệm chiêu rảnh khác, KHÔNG đuổi hàng đi / đứng / đánh ra khỏi trang
-   * (gỡ rồi ghép lại những hàng đó mới là chỗ làm giật). Có người xin KHÔNG `castOnly` cho cùng hàng (mình / người sát bên) thì hàng không bị hạn chế nữa.
+   * (gỡ rồi ghép lại những hàng đó mới là chỗ làm giật). Có người xin KHÔNG `castOnly` cho cùng hàng (mình / người đứng cạnh) thì hàng không bị hạn chế nữa.
    */
   castOnly?: boolean;
 }

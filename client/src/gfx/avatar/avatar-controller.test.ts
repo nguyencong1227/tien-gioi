@@ -855,7 +855,7 @@ describe("AvatarController.castAllowed: hàng niệm chiêu của người ở x
     expect(ctl.castAllowed(seat(ctl, "A"), "A", "cast_thrust", "left", 20, -300)).toBe(false);
   });
 
-  it("người chưa có chỗ ngồi KHÔNG được đốt phiếu (false); người sát bên / chính mình (ưu tiên >= -64) không cần phiếu và không đếm", () => {
+  it("người chưa có chỗ ngồi KHÔNG được đốt phiếu (false); người đứng ngay cạnh / chính mình (ưu tiên >= -8) không cần phiếu và không đếm", () => {
     const { ctl } = make({ castRowsPerSec: 2, pageCells: 24, lines: 4 });
     const standing = U(); // chưa từng bind: chưa có chỗ
     for (let i = 0; i < 5; i++)
@@ -865,13 +865,13 @@ describe("AvatarController.castAllowed: hàng niệm chiêu của người ở x
     expect(ctl.castAllowed(seated, "A", "cast_sweep", "down", 100, -300)).toBe(true);
     for (const s of ["cast_raise", "cast_slam", "cast_channel"] as const) {
       expect(ctl.castAllowed(seated, "A", s, "down", 100, 0)).toBe(true); // mình
-      expect(ctl.castAllowed(seated, "A", s, "down", 100, -64)).toBe(true); // sát bên (biên)
+      expect(ctl.castAllowed(seated, "A", s, "down", 100, -8)).toBe(true); // ngay cạnh (biên)
     }
-    expect(ctl.castAllowed(seated, "A", "cast_raise", "down", 100, -65)).toBe(false); // vừa quá biên và hết phiếu
+    expect(ctl.castAllowed(seated, "A", "cast_raise", "down", 100, -9)).toBe(false); // vừa quá biên và hết phiếu
     expect(ctl.stats()).toMatchObject({ castGranted: 2, castDenied: 5 + 1 });
   });
 
-  it("trang đầy hàng đi / đứng rảnh (chỉ gỡ được hàng niệm chiêu): người xa bị từ chối dù còn phiếu, người sát bên vẫn được; hàng niệm chiêu rảnh thì gỡ được", () => {
+  it("trang đầy hàng đi / đứng rảnh (chỉ gỡ được hàng niệm chiêu): người xa bị từ chối dù còn phiếu, người ngay cạnh vẫn được; hàng niệm chiêu rảnh thì gỡ được", () => {
     // một trang 12 ô: 3 hàng idle (4 ô) ghép xong rồi thả
     const full = () => {
       const m = make({ castRowsPerSec: 100, pageCells: 12, lines: 1, maxPages: 1 });
@@ -886,7 +886,7 @@ describe("AvatarController.castAllowed: hàng niệm chiêu của người ở x
     const m = full();
     const far = seat(m.ctl, "A", -300); // ghim lại hàng idle của A: chỗ còn lại cũng là hàng thường rảnh
     expect(m.ctl.castAllowed(far, "A", "cast_thrust", "down", 10, -300)).toBe(false);
-    expect(m.ctl.castAllowed(far, "A", "cast_thrust", "down", 10, -50)).toBe(true); // sát bên: được gỡ hàng khác
+    expect(m.ctl.castAllowed(far, "A", "cast_thrust", "down", 10, -5)).toBe(true); // ngay cạnh: được gỡ hàng khác
     // đối chứng: có một hàng niệm chiêu rảnh trong trang thì người xa cũng được (gỡ nó)
     const m2 = make({ castRowsPerSec: 100, pageCells: 12, lines: 1, maxPages: 1 });
     const near = seat(m2.ctl, "A", 0);
@@ -899,13 +899,13 @@ describe("AvatarController.castAllowed: hàng niệm chiêu của người ở x
     expect(m2.ctl.castAllowed(far2, "C", "cast_slam", "down", 10, -300)).toBe(true);
   });
 
-  it("bind của người xa xin hàng niệm chiêu ở chế độ `castOnly` (không đuổi hàng đi / đứng), người sát bên thì không", () => {
+  it("bind của người xa xin hàng niệm chiêu ở chế độ `castOnly` (không đuổi hàng đi / đứng), người ngay cạnh thì không", () => {
     const m = make({ castRowsPerSec: 100, pageCells: 12, lines: 1, maxPages: 1 });
     const seen = (u: AvatarUser) => u.want?.castOnly;
     const far = U();
     m.ctl.bind(far, "A", "cast_thrust", "down", 0, -300);
     const near = U();
-    m.ctl.bind(near, "B", "cast_thrust", "down", 0, -10);
+    m.ctl.bind(near, "B", "cast_thrust", "down", 0, -4);
     const walker = U();
     m.ctl.bind(walker, "C", "walk", "down", 0, -300);
     expect([seen(far), seen(near), seen(walker)]).toEqual([true, false, false]);
