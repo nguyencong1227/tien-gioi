@@ -552,11 +552,12 @@ export function veTrum(id, buoc) {
     };
     // --- bóng
     v.bong(64, 79, 40, 3, 85);
-    // --- đuôi cháy: cong lên-sau, ngọn là lửa
+    // --- đuôi cháy: MỌC LIỀN từ đỉnh hông (gốc nằm trong khối hông), cong lên-sau, ngọn là lửa (góp ý B #2416: đuôi que tách khỏi mông)
     for (let t = 0; t <= 1; t += 0.03) {
-      const x = 26 - t * 16 + Math.sin(t * 3) * 3;
-      const y = 50 - t * 26 + (nhip ? t * 2 : 0);
-      khoi(x, y, 3.2 - t * 1.4, 3.2 - t * 1.4, T, { lech: 0.05 });
+      // cung cong VỒNG lên rồi hạ ngọn (dáng đuôi hổ), dày ở gốc thuôn dần
+      const x = 34 - t * 24;
+      const y = 46 - t * 22 - Math.sin(t * Math.PI) * 7 + (nhip ? t * 2 : 0);
+      khoi(x, y, 4.2 - t * 2.2, 4.2 - t * 2.2, T, { lech: 0.05 });
     }
     for (let i = 0; i < 9; i++) {
       const g = -Math.PI / 2 + (i - 4) * 0.22;
@@ -570,24 +571,32 @@ export function veTrum(id, buoc) {
         (t) => (t > 0.6 ? E[3] : t > 0.3 ? E[2] : E[1]),
       );
     }
-    // --- chân phía xa (tối hơn)
+    // --- DÁNG MÈO LỚN (góp ý B #2416: trước đây ba khối tròn bằng nhau ra dáng gấu / hà mã): ngực sâu, eo thót, hông gọn, cổ rõ,
+    // chân trước thẳng thon, chân sau có đùi + khuỷu gập về sau.
     const TX = T.map((c) => mix(c, 0x000000, 0.35));
-    ongChan(44, 60, 40 - buoc, 76, 5, 3.4, TX);
-    ongChan(80, 60, 82 + buoc, 76, 5.5, 3.6, TX);
-    // --- thân: mông, lưng, vai u cao, ngực
-    khoi(40, 54, 16, 13, T, { lech: 0.02 });
-    khoi(60, 54, 24, 14, T, { lech: 0.04 });
-    khoi(80, 48, 15, 16, T, { lech: 0.06 });
-    khoi(64, 61, 20, 5, T, { lech: -0.1 }); // bụng tối
-    // --- chân phía gần
-    ongChan(36, 62, 32 + buoc, 76, 6, 3.8, T);
-    ongChan(86, 58, 90 - buoc, 76, 6.5, 4, T);
-    for (const bx of [32 + buoc, 90 - buoc]) {
-      khoi(bx + 1.5, 76, 5, 2.6, T, { lech: 0.1 });
+    /** Chân sau: đùi (xuống-sau) rồi cẳng (xuống-trước) tới bàn chân ở (bx, 76). */
+    const chanSau = (hx0, hy0, bx, R) => {
+      ongChan(hx0, hy0, hx0 - 5, hy0 + 12, 7, 4.2, R); // đùi
+      ongChan(hx0 - 5, hy0 + 12, bx, 76, 3.6, 2.8, R); // cẳng
+    };
+    // chân phía xa (tối hơn)
+    chanSau(46, 56, 40 - buoc, TX);
+    ongChan(84, 56, 84 + buoc, 76, 4.6, 3, TX);
+    // thân: hông gọn, eo thót, ngực sâu + vai u cao, cổ
+    khoi(42, 52, 12, 11, T, { lech: 0.02 }); // hông
+    khoi(58, 51, 14, 9, T, { lech: 0.03 }); // eo (thấp, mỏng)
+    khoi(78, 49, 14, 14, T, { lech: 0.06 }); // ngực sâu + vai
+    khoi(92, 44, 9, 10, T, { lech: 0.06 }); // cổ
+    khoi(76, 60, 10, 4, T, { lech: -0.12 }); // ức tối dưới ngực
+    // chân phía gần
+    chanSau(40, 56, 34 + buoc, T);
+    ongChan(88, 56, 90 - buoc, 76, 5, 3.2, T);
+    for (const bx of [34 + buoc, 90 - buoc]) {
+      khoi(bx + 1.5, 76, 4.4, 2.4, T, { lech: 0.1 });
       for (const ox of [-1, 2, 5]) v.px(bx + ox, 78, p.kiem); // móng vuốt trắng xương
     }
     // --- đầu: sọ to, mõm, hàm dưới há, tai, nanh kiếm
-    const hx = 102;
+    const hx = 104;
     const hy = 40 + hs;
     khoi(hx - 6, hy - 9, 4, 4, T, { lech: 0.1 }); // tai sau
     khoi(hx + 3, hy - 10, 4, 4, T, { lech: 0.1 }); // tai trước
@@ -607,11 +616,34 @@ export function veTrum(id, buoc) {
         if (k < dai - 2) v.px(nx + 1, hy + 7 + k, mix(p.kiem, 0x8a7a6a, 0.4));
       }
     // mắt rực có quầng + dấu lửa trên trán (hình thoi, không chữ)
-    for (let yy = -3; yy <= 3; yy++)
-      for (let xx = -3; xx <= 3; xx++)
-        if (xx * xx + yy * yy <= 9) v.hoa(hx + 5 + xx, hy - 2 + yy, p.hon, 100);
-    v.chunhat(hx + 4, Math.round(hy - 2), hx + 6, Math.round(hy - 2), p.mat);
-    v.px(hx + 5, Math.round(hy - 1), p.mat);
+    // mắt TO hơn (góp ý B: mắt nhỏ): hốc mắt tối 5x3, tròng rực 4x2, con ngươi dọc tối, quầng lửa
+    for (let yy = -4; yy <= 4; yy++)
+      for (let xx = -4; xx <= 4; xx++)
+        if (xx * xx + yy * yy <= 16) v.hoa(hx + 5 + xx, hy - 2 + yy, p.hon, 110);
+    // mắt hạnh xếch: mày tối chéo phía trên, tròng rực năm điểm xếch lên về phía mõm, con ngươi dọc tối
+    const ey = Math.round(hy);
+    for (const [x, y] of [
+      [hx + 1, ey - 4],
+      [hx + 2, ey - 4],
+      [hx + 3, ey - 4],
+      [hx + 4, ey - 5],
+      [hx + 5, ey - 5],
+      [hx + 6, ey - 5],
+      [hx + 7, ey - 6],
+      [hx + 2, ey - 1],
+      [hx + 3, ey - 1],
+    ])
+      v.px(x, y, 0x0a0608);
+    for (const [x, y] of [
+      [hx + 2, ey - 2],
+      [hx + 3, ey - 3],
+      [hx + 4, ey - 2],
+      [hx + 5, ey - 3],
+      [hx + 6, ey - 4],
+    ])
+      v.px(x, y, p.mat);
+    v.px(hx + 4, ey - 3, 0x2a0a04); // con ngươi dọc
+    v.px(hx + 3, ey - 2, 0x2a0a04);
     v.da(
       [
         [hx - 2, hy - 8],
@@ -664,13 +696,27 @@ export function veTrum(id, buoc) {
       );
     }
     // --- NỬA SAU TAN THÀNH TÀN TRO: điểm đặc phía sau mông mờ dần theo hoà sắc, tàn lửa bay lên-sau
+    // (góp ý B: mông chưa mờ dần rõ) -> dốc mờ DÀI hơn (x 52 -> 24) và sâu hơn, mép tan có vệt tro xám, mảnh tàn vỡ bay ra sau
     for (let y = 0; y < p.h; y++)
-      for (let x = 0; x < 40; x++) {
-        if (!v.co(x, y) || y < 30) continue;
-        const k = (40 - x) / 22; // 0 ở x = 40, 1 ở x = 18
-        if (k > 0 && ((x * 7 + y * 3 + buoc) % 5) / 5 < k * 0.9)
-          v.px(x, y, v.mau(x, y), Math.max(30, Math.round(255 * (1 - k * 0.75))));
+      for (let x = 0; x < 52; x++) {
+        if (v.s.alpha(x, y) !== 255 || y < 40) continue; // đuôi (y < 40) giữ đặc: ngọn đuôi lửa vẫn rõ
+        const k = (52 - x) / 28; // 0 ở x = 52, 1 ở x = 24
+        if (k <= 0) continue;
+        if (((x * 7 + y * 3 + buoc) % 5) / 5 < k * 1.1) {
+          const xam = k > 0.55 && (x + y) % 3 === 0;
+          v.px(x, y, xam ? 0x8a8288 : v.mau(x, y), Math.max(24, Math.round(255 * (1 - k * 0.9))));
+        }
       }
+    // mảnh tàn vỡ (khối than nhỏ viền hồng) rời khỏi hông bay lên-sau
+    for (const [x, y, r] of [
+      [22, 50, 1.6],
+      [16, 44, 1.2],
+      [26, 62, 1.4],
+      [12, 56, 1],
+    ]) {
+      khoi(x - buoc, y - buoc, r, r, TX, { lech: 0.1 });
+      v.px(x - buoc + 1, y - buoc - 1, E[2]);
+    }
     for (const [x, y] of [
       [20, 40],
       [14, 48],

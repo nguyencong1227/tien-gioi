@@ -318,6 +318,51 @@ describe("Trùm tự làm: mỗi trùm một nét nhận dạng", () => {
       vung(p, (_r, _g, b, a) => a >= 80 && a < 255 && b > 220, 0, p.w, 0, p.h),
     ).toBeGreaterThanOrEqual(8);
   });
+  it.each([0, 1])(
+    "Hổ Hoàng Tàn Hồn nhịp %i (tinh chỉnh theo B #2416): DÁNG MÈO (eo thót hơn ngực >= 10 px, bụng cao để lộ chân), ĐUÔI LIỀN thân (loang từ ngọn lửa tới giữa thân), hông MỜ DẦN rõ (độ đậm TB vùng sau < 170, vùng giữa >= 230), mắt hạnh 5 điểm rực",
+    (b) => {
+      const p = moi("ho_hoang_tan_hon", b);
+      const al = (x: number, y: number) => p.data[(y * p.w + x) * 4 + 3]!;
+      const cot = (x: number) => {
+        let tren = -1;
+        let duoi = -1;
+        for (let y = 30; y < 70; y++)
+          if (al(x, y) === 255) {
+            if (tren < 0) tren = y;
+            duoi = y;
+          }
+        return [tren, duoi, duoi - tren] as const;
+      };
+      expect(cot(58)[2]).toBeLessThanOrEqual(cot(78)[2] - 10);
+      expect(cot(58)[1]).toBeLessThanOrEqual(62);
+      for (let y = 64; y < 76; y++) expect(al(62, y)).toBe(0);
+      // loang các điểm có màu từ ngọn lửa đuôi: phải tới giữa thân (đuôi không rời mông)
+      const seen = new Set<number>();
+      const st: [number, number][] = [[10, 24 + b]];
+      while (st.length) {
+        const [x, y] = st.pop()!;
+        if (x < 0 || y < 0 || x >= p.w || y >= p.h || seen.has(y * p.w + x) || al(x, y) === 0)
+          continue;
+        seen.add(y * p.w + x);
+        st.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+      }
+      expect(seen.has(50 * p.w + 60)).toBe(true);
+      const tb = (x0: number, x1: number) => {
+        let s = 0;
+        let n = 0;
+        for (let y = 44; y < 72; y++)
+          for (let x = x0; x < x1; x++)
+            if (al(x, y) > 0) {
+              s += al(x, y);
+              n++;
+            }
+        return s / n;
+      };
+      expect(tb(24, 32)).toBeLessThan(170);
+      expect(tb(44, 52)).toBeGreaterThanOrEqual(230);
+      expect(dem(p, (r, g, bb) => r === 0xff && g === 0xf0 && bb === 0xa0)).toBe(5);
+    },
+  );
   it("Hổ Hoàng Tàn Hồn: thân lông ĐEN THAN, vằn than hồng trên thân, bờm lửa dọc gáy, đuôi cháy thành lửa, mắt rực + nanh kiếm, nửa sau tan thành tàn tro (bán trong suốt)", () => {
     const p = moi("ho_hoang_tan_hon");
     const than = (r: number, g: number, b: number, a: number) =>
