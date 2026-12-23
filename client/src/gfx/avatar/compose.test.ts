@@ -415,6 +415,19 @@ describe("composeFrameInto / composeFrame: hành vi", () => {
     // không có trong thu_tu_lop: có tờ cũng không vẽ
     setOrder("down", ["body"]);
     expect(at("down", { body, cloak })).toEqual(BLUE);
+    // cột nguồn theo hoạt ảnh (cùng y phục): tờ cloak chia đôi (cột < 4 đỏ, từ cột 4 xanh lá); `walk` bắt đầu ở cột 4 nên khung 0 của `walk` phải lấy phần XANH LÁ
+    const split = big(0xff0000);
+    for (let y = 0; y < split.h; y++)
+      for (let x = 4 * w; x < split.w; x++) split.data.set([0, 255, 0, 255], (y * split.w + x) * 4);
+    setOrder("down", ["body", "cloak"]);
+    const fw0 = a.frames.get("down")!.get("walk")![0]!;
+    expect(a.anims.get("walk")!.col).toBe(4);
+    expect(
+      px(composeFrame(a, { cloak: split }, {}, "down", "walk", 0)!, fw0.head[0], fw0.head[1] + 20),
+    ).toEqual(GREEN);
+    expect(
+      px(composeFrame(a, { cloak: split }, {}, "down", "idle", 0)!, f.head[0], f.head[1] + 20),
+    ).toEqual(RED);
     // có trong thu_tu_lop nhưng thiếu tờ: không vẽ, không ném
     setOrder("down", ["body", "cloak"]);
     expect(at("down", { body })).toEqual(BLUE);
