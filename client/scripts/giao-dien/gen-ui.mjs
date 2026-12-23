@@ -18,29 +18,14 @@ export function dai(khung) {
   return s;
 }
 
-export function ghiTuLam(dir) {
+/** Ghi / thay dòng manifest của các mã trong `moi` (mỗi mã một bản T), giữ nguyên mã khác, xếp theo mã. */
+export function ghiManifest(dir, moi) {
   const file = path.join(dir, "manifest.json");
   const manifest = fs.existsSync(file)
     ? JSON.parse(fs.readFileSync(file, "utf-8"))
     : { phien_ban: 1, ma: {} };
-  for (const [ma, u] of Object.entries(UI_TU_LAM)) {
-    const khung = u.khung();
-    fs.mkdirSync(path.join(dir, ma), { recursive: true });
-    fs.writeFileSync(path.join(dir, ma, "T.png"), dai(khung).toPNG());
-    manifest.ma[ma] = {
-      phuong_an: [
-        {
-          chu: "T",
-          ten: "tự làm v1",
-          anh: `${ma}/T.png`,
-          chu_thich: u.chu_thich,
-          co_goc: [khung[0].w, khung[0].h],
-          so_khung: khung.length,
-          ngay: UI_NGAY,
-        },
-      ],
-    };
-  }
+  for (const [ma, { ten, ...con }] of Object.entries(moi))
+    manifest.ma[ma] = { phuong_an: [{ chu: "T", ten, anh: `${ma}/T.png`, ...con }] };
   manifest.ma = Object.fromEntries(
     Object.entries(manifest.ma).sort(([a], [b]) => (a < b ? -1 : 1)),
   );
@@ -49,6 +34,23 @@ export function ghiTuLam(dir) {
     "[$1, $2]",
   );
   fs.writeFileSync(file, `${text}\n`);
+}
+
+export function ghiTuLam(dir) {
+  const moi = {};
+  for (const [ma, u] of Object.entries(UI_TU_LAM)) {
+    const khung = u.khung();
+    fs.mkdirSync(path.join(dir, ma), { recursive: true });
+    fs.writeFileSync(path.join(dir, ma, "T.png"), dai(khung).toPNG());
+    moi[ma] = {
+      ten: "tự làm v1",
+      chu_thich: u.chu_thich,
+      co_goc: [khung[0].w, khung[0].h],
+      so_khung: khung.length,
+      ngay: UI_NGAY,
+    };
+  }
+  ghiManifest(dir, moi);
 }
 
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]);
