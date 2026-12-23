@@ -1152,7 +1152,7 @@ export const PROCEDURAL_MAPS: readonly MapDef[] = [
         toPortal: "han_van_tay",
       },
     ],
-    // #2508 (lát Hùng-B): bảy loài Hùng tộc SINH (64 con, chừa chỗ cho trùm của Hùng-A2)
+    // #2508 (lát Hùng-B): bảy loài Hùng tộc SINH (64 con); #2525 thêm trùm U Hùng Vương (tổng 65 < 70). Khớp `monsterCap` trong hai tệp Tiled: sửa cả ba chỗ
     monsterCap: {
       hung_au: 14,
       hung_non: 12,
@@ -1161,6 +1161,7 @@ export const PROCEDURAL_MAPS: readonly MapDef[] = [
       kim_boi_hung: 8,
       hung_u_lanh: 4,
       thai_nhac_hung: 6,
+      u_hung_vuong: 1,
     },
   },
   {

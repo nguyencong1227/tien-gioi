@@ -76,7 +76,7 @@
 | **Xích Tước Phù** | `xich_tuoc_phu` | Kim Đan | Huyền | Quạt trước mặt | 5s | Bỏng 4,5s (25% sát thương gốc mỗi giây), xác suất 70% | Rơi từ Độc Thiềm 0,5% |
 | **Huyết Mang Phá Giáp** | `huyet_mang_pha_giap` | Nguyên Anh | Địa | Quạt trước mặt | 5s | Chảy máu 3s (25% sát thương gốc mỗi giây), xác suất 60% | Rơi từ Phong Nha 0,5% |
 | **Phượng Minh Cầu Hoàng** | `phuong_minh_cau_hoang` | Nguyên Anh | Địa | Quạt trước mặt | 7s | Choáng 0,9s, xác suất 70%; Bỏng 3s (20% sát thương gốc mỗi giây), xác suất 50% | Rơi từ Độc Tước 0,6% |
-| **Liệt Hỏa Kiếm** | `liet_hoa_kiem` | Nguyên Anh | Địa | Quạt trước mặt | 3,5s | Bỏng 4,5s (20% sát thương gốc mỗi giây), xác suất 60% | Rơi từ Độc Tước 1,8%, Thiên Hàn Vương 25%; Đổi ở Tàng Kinh Các tông môn (92 cống hiến, từ cấp tông 5) |
+| **Liệt Hỏa Kiếm** | `liet_hoa_kiem` | Nguyên Anh | Địa | Quạt trước mặt | 3,5s | Bỏng 4,5s (20% sát thương gốc mỗi giây), xác suất 60% | Rơi từ Độc Tước 1,8%, Thiên Hàn Vương 25%, U Hùng Vương 25%; Đổi ở Tàng Kinh Các tông môn (92 cống hiến, từ cấp tông 5) |
 | **Âm Hỏa Thiêu Cốt** | `am_hoa_thieu_cot` | Hóa Thần | Địa | Vùng duy trì | 9s | Bỏng 4,5s (30% sát thương gốc mỗi giây), xác suất 60% | Rơi từ Cương Thi 0,8%, Huyết Ma Hộ Pháp 20% |
 | **Huyết Ma Thôn Thiên** | `huyet_ma_thon_thien` | Hóa Thần | Địa | Quạt trước mặt | 6s | Chảy máu 4,5s (25% sát thương gốc mỗi giây), xác suất 60% | Rơi từ Huyết Mị 1%, Huyết Sát Chân Truyền 0,6%, Huyết Ma Hộ Pháp 20% |
 | **Xích Luyện Đoạn Hồn** | `xich_luyen_doan_hon` | Hóa Thần | Địa | Quạt trước mặt | 5,5s | Chảy máu 4,5s (20% sát thương gốc mỗi giây), xác suất 60% | Rơi từ Huyết Nguyệt Lang 0,6%, Xích Diễm Lang 1%, Lang Vương 5%, Thiên Lang Vương 20% |

@@ -332,6 +332,7 @@ export const COIN_DROPS: Record<string, CoinDrop> = {
   cot_tuong: { chance: 0.8, min: 200, max: 400 },
   doc_tuoc: { chance: 0.9, min: 230, max: 430 },
   thien_han_vuong: { chance: 1, min: 900, max: 1470 }, // trùm: chia cho đội
+  u_hung_vuong: { chance: 1, min: 1000, max: 1600 }, // trùm U Hùng Lĩnh (Hùng-A2 #2290): chia cho đội, ~x1,1 Thiên Hàn Vương
   // Sói Hóa Thần của Lang Hoang (D1 #1466 lát A1 / A3): thu nhập ~x2,8-3,6 Nguyên Anh cùng vai (`docs/KHUNG_HOA_THAN.md` mục 3; đo ở `docs/CAN_BANG.md` mục "Hóa Thần sau nội dung"), giữ thứ tự theo `exp`
   // trong cùng bản đồ (`currency.test.ts`: bản đồ nhà = Lang Hoang từ lát A3).
   da_lang: { chance: 0.8, min: 250, max: 540 },
