@@ -1881,89 +1881,62 @@ describe("hài ngoại trang (L3, #2001)", () => {
   });
 });
 
+// Mỗi bộ sinh MỘT ca riêng: dồn tám bộ vào một ca từng quá hạn 15 s trên runner CI chậm khi thêm mười món shop (#2583).
 describe("sinh lại không lệch", () => {
-  it("tệp lớp + bảng neo trong repo khớp bản sinh; thẻ NV-05 (T = 48x64, U = 40x52) khớp và giữ mã khác", () => {
+  const taiTam = (chay: (tmp: string) => void) => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tg-avatar-"));
     try {
-      writeLayers(path.join(tmp, "lop"));
-      writeYPhuc(path.join(tmp, "y-phuc"));
-      writeHai(path.join(tmp, "hai"));
-      writeNgoaiTrang(path.join(tmp, "ngoai-trang"));
-      writeMu(path.join(tmp, "mu"));
-      writePhuKien(path.join(tmp, "phu-kien"));
-      writeShop(path.join(tmp, "shop"));
+      chay(tmp);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  };
+  /** Thư mục vừa sinh và thư mục trong repo có ĐÚNG cùng danh sách tệp, từng tệp trùng từng byte. Trả danh sách tệp. */
+  const khopRepo = (sinh: string, trongRepo: string): string[] => {
+    const co = fs.readdirSync(sinh).sort();
+    expect(co).toEqual(fs.readdirSync(repo(trongRepo)).sort());
+    for (const f of co)
+      expect(
+        fs.readFileSync(path.join(sinh, f)).equals(fs.readFileSync(repo(`${trongRepo}/${f}`))),
+        `${trongRepo}/${f}`,
+      ).toBe(true);
+    return co;
+  };
+
+  it.each([
+    ["y-phuc", writeYPhuc, 2 * Y_PHUC_MOI.length],
+    ["hai", writeHai, 2 * HAI_MOI.length],
+    ["ngoai-trang", writeNgoaiTrang, 2 * (Y_PHUC_NT.length + MA_CHOANG.length)],
+    ["mu", writeMu, MA_MU.length],
+    ["phu-kien", writePhuKien, 2 * MA_PHU_KIEN.length],
+    ["shop", writeShop, 2 * 7 + 3],
+    ["l0", writeLayers, 7 + 2 * MA_TOC.length + MA_MAT.length + MA_KIEM.length], // mỗi kiểu tóc hai tệp, mỗi mặt / kiếm một tệp
+  ] as const)("tờ %s trong repo khớp bản sinh (cả hai cỡ)", (d, ghi, soTep) => {
+    taiTam((tmp) => {
+      ghi(tmp);
       for (const S of SZ) {
-        const co = fs.readdirSync(path.join(tmp, "shop", S.id)).sort();
-        expect(co).toHaveLength(2 * 7 + 3);
-        expect(co).toEqual(fs.readdirSync(repo(`docs/art/ngoai-hinh/shop/${S.id}`)).sort());
-        for (const f of co)
-          expect(
-            fs
-              .readFileSync(path.join(tmp, "shop", S.id, f))
-              .equals(fs.readFileSync(repo(`docs/art/ngoai-hinh/shop/${S.id}/${f}`))),
-            f,
-          ).toBe(true);
+        const co = khopRepo(path.join(tmp, S.id), `docs/art/ngoai-hinh/${d}/${S.id}`);
+        expect(co).toHaveLength(soTep);
+        if (d === "mu") expect(co).toEqual(MA_MU.map((m: string) => `hat-${m}.png`));
+        if (d === "phu-kien")
+          expect(co).toEqual(
+            MA_PHU_KIEN.flatMap((m: string) =>
+              GENDERS.map((g) => `accessory-${m}-${g}.png`),
+            ).sort(),
+          );
       }
-      for (const S of SZ) {
-        const co = fs.readdirSync(path.join(tmp, "phu-kien", S.id)).sort();
-        expect(co).toEqual(
-          MA_PHU_KIEN.flatMap((m: string) => GENDERS.map((g) => `accessory-${m}-${g}.png`)).sort(),
-        );
-        expect(co).toEqual(fs.readdirSync(repo(`docs/art/ngoai-hinh/phu-kien/${S.id}`)).sort());
-        for (const f of co)
-          expect(
-            fs
-              .readFileSync(path.join(tmp, "phu-kien", S.id, f))
-              .equals(fs.readFileSync(repo(`docs/art/ngoai-hinh/phu-kien/${S.id}/${f}`))),
-            f,
-          ).toBe(true);
-      }
-      for (const S of SZ) {
-        const co = fs.readdirSync(path.join(tmp, "mu", S.id)).sort();
-        expect(co).toEqual(MA_MU.map((m: string) => `hat-${m}.png`));
-        expect(co).toEqual(fs.readdirSync(repo(`docs/art/ngoai-hinh/mu/${S.id}`)).sort());
-        for (const f of co)
-          expect(
-            fs
-              .readFileSync(path.join(tmp, "mu", S.id, f))
-              .equals(fs.readFileSync(repo(`docs/art/ngoai-hinh/mu/${S.id}/${f}`))),
-            f,
-          ).toBe(true);
-      }
-      for (const [d, n] of [
-        ["y-phuc", Y_PHUC_MOI.length],
-        ["hai", HAI_MOI.length],
-        ["ngoai-trang", Y_PHUC_NT.length + MA_CHOANG.length],
-      ] as const)
-        for (const S of SZ) {
-          const co = fs.readdirSync(path.join(tmp, d, S.id)).sort();
-          expect(co).toHaveLength(2 * n);
-          expect(co).toEqual(fs.readdirSync(repo(`docs/art/ngoai-hinh/${d}/${S.id}`)).sort());
-          for (const f of co)
-            expect(
-              fs
-                .readFileSync(path.join(tmp, d, S.id, f))
-                .equals(fs.readFileSync(repo(`docs/art/ngoai-hinh/${d}/${S.id}/${f}`))),
-              `${d}/${S.id}/${f}`,
-            ).toBe(true);
-        }
-      for (const S of SZ) {
-        const files = fs.readdirSync(path.join(tmp, "lop", S.id)).sort();
-        expect(files).toEqual(fs.readdirSync(repo(`docs/art/ngoai-hinh/l0/${S.id}`)).sort());
-        expect(files).toHaveLength(7 + 2 * MA_TOC.length + MA_MAT.length + MA_KIEM.length); // mỗi kiểu tóc hai tệp, mỗi mặt / kiếm một tệp
-        for (const f of files)
-          expect(
-            fs
-              .readFileSync(path.join(tmp, "lop", S.id, f))
-              .equals(fs.readFileSync(repo(`docs/art/ngoai-hinh/l0/${S.id}/${f}`))),
-            `${S.id}/${f}`,
-          ).toBe(true);
-        expect(
-          JSON.parse(fs.readFileSync(repo(`docs/art/ngoai-hinh/l0/${S.id}/anchors.json`), "utf-8")),
-        ).toEqual(JSON.parse(JSON.stringify(anchorsOf(S))));
-      }
-      const dir = path.join(tmp, "tu-lam");
-      fs.mkdirSync(dir, { recursive: true });
+    });
+  });
+
+  it("bảng neo trong repo khớp bản sinh", () => {
+    for (const S of SZ)
+      expect(
+        JSON.parse(fs.readFileSync(repo(`docs/art/ngoai-hinh/l0/${S.id}/anchors.json`), "utf-8")),
+      ).toEqual(JSON.parse(JSON.stringify(anchorsOf(S))));
+  });
+
+  it("thẻ NV-05 (T = 48x64, U = 40x52) khớp và giữ mã khác", () => {
+    taiTam((dir) => {
       fs.writeFileSync(
         path.join(dir, "manifest.json"),
         JSON.stringify({ phien_ban: 1, ma: { "Q-02": { phuong_an: [{ chu: "T" }] } } }),
@@ -1984,9 +1957,7 @@ describe("sinh lại không lệch", () => {
             .equals(fs.readFileSync(repo(`docs/art/tu-lam/${MA}/${f}`))),
           f,
         ).toBe(true);
-    } finally {
-      fs.rmSync(tmp, { recursive: true, force: true });
-    }
+    });
   });
 });
 
