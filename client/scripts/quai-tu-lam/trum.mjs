@@ -910,23 +910,24 @@ export function veTrum(id, buoc) {
       khoi(x, y + 0.6, 2.2, 2, F, { lech: 0.25 });
       v.px(x, y, 0xffffff);
     };
-    // --- BA ĐUÔI CÁO xoè sau lưng (bezier bậc hai gốc ở hông): phình giữa thuôn mũi, mũi trắng, lắc theo nhịp
+    // --- BA ĐUÔI CÁO từ hông xoè NGANG ra sau về bên TRÁI (bezier bậc hai): phình giữa thuôn mũi, mũi trắng, lắc theo nhịp.
+    // Cả ba về một phía và thấp hơn đầu: hai đuôi đối xứng cong lên ngang đầu từng đọc như hai cánh tay giơ (góp ý B, #2444).
     const lac = nhip ? 2 : 0;
     const DUOI = [
       [
-        [30, 46],
-        [9, 50],
-        [7 + lac * 0.5, 30 - lac],
+        [28, 48],
+        [12, 56],
+        [5 + lac * 0.5, 46 - lac],
       ],
       [
-        [30, 44],
-        [10, 36],
-        [12 + lac, 9],
+        [28, 46],
+        [8, 44],
+        [6 + lac * 0.5, 31 - lac],
       ],
       [
-        [34, 44],
-        [58, 46],
-        [57 - lac * 0.5, 17 + lac],
+        [29, 44],
+        [14, 32],
+        [11 + lac, 19 + lac * 0.5],
       ],
     ];
     for (const [[x0, y0], [x1, y1], [x2, y2]] of DUOI)
@@ -960,6 +961,20 @@ export function veTrum(id, buoc) {
       ],
       (x, y) => bac(L, Math.max(0, Math.min(1, 0.75 - (x - cx) * 0.08)), x, y),
     );
+    // nếp vạt áo ngoài (vạch tối + vạch sáng cạnh) loe dần xuống gấu, gấu áo có viền sáng lượn (góp ý B: thân dưới phẳng)
+    for (const [x0, x1] of [
+      [cx - 6, cx - 11],
+      [cx - 9, cx - 15],
+      [cx + 9, cx + 12],
+      [cx + 12, cx + 15],
+    ])
+      for (let y = 42; y <= 57; y++) {
+        const x = x0 + ((x1 - x0) * (y - 42)) / 15;
+        v.px(x, Y(y), A[1]);
+        v.px(x + 1, Y(y), A[3]);
+      }
+    for (let x = cx - 15; x <= cx + 15; x++)
+      if (Math.abs(x - cx) > 5) v.px(x, Y(57) + (Math.floor(x / 3) % 2), A[3]);
     // đai lưng đỏ son + dây vàng rủ
     v.chunhat(cx - 10, Math.round(Y(36)), cx + 10, Math.round(Y(38)), (x) =>
       x < cx ? 0xc8303c : 0x9a2030,
@@ -1013,25 +1028,28 @@ export function veTrum(id, buoc) {
     khoi(cx + 6.5, Y(8), 1.3, 1.3, V, { lech: 0.3 });
     net(cx + 7, Y(9), cx + 8, Y(13), 0.6, 0xd83050);
     // mặt ngọc trắng (hơi nghiêng phải), tóc mái
-    khoi(cx + 0.5, Y(20.5), 4.4, 4.8, N, { lech: 0.12 });
+    khoi(cx + 0.5, Y(20.5), 5, 5.4, N, { lech: 0.12 });
     v.chunhat(cx - 5, Math.round(Y(15)), cx + 5, Math.round(Y(16)), (x) =>
       x < cx ? TOC[1] : TOC[0],
     );
-    // mắt hồ ly: nét mi đen xếch lên ngoài + con ngươi vàng, khoé son
+    // mắt hồ ly (to hơn, góp ý B: ở 64x64 khó thấy): hàng mi đen ba điểm xếch lên ngoài, con ngươi vàng dưới mi, khoé son
     for (const [ex, s] of [
-      [-2, -1],
-      [2.5, 1],
+      [-2.5, -1],
+      [3, 1],
     ]) {
-      v.px(cx + ex, Y(20), 0x1a0812);
-      v.px(cx + ex + s, Y(20), p.mat);
-      v.px(cx + ex + s * 2, Y(19), 0xc02848);
+      v.px(cx + ex - s, Y(19), 0x1a0812);
+      v.px(cx + ex, Y(19), 0x1a0812);
+      v.px(cx + ex + s, Y(18), 0x1a0812);
+      v.px(cx + ex - s, Y(20), 0x3a1a20);
+      v.px(cx + ex, Y(20), p.mat);
+      v.px(cx + ex + s * 2, Y(18), 0xc02848);
     }
     // má hồng + môi son
     v.hoa(cx - 3, Y(22), 0xf08aa8, 120);
     v.hoa(cx + 4, Y(22), 0xf08aa8, 120);
     v.px(cx + 0.5, Y(23), 0xd02840);
     // --- hồ hoả bay quanh (vẽ sau cùng: nổi trên mọi lớp)
-    hoaHo(cx - 20, Y(nhip ? 30 : 33), 5);
+    hoaHo(cx + 24, Y(nhip ? 44 : 47), 5);
     hoaHo(cx + 23, Y(nhip ? 22 : 19), 4);
     hoaHo(cx - 13, Y(nhip ? 8 : 11), 4);
   }
@@ -1041,7 +1059,7 @@ export function veTrum(id, buoc) {
     const B = thang(0xe8e0d8, 4, { toi: 0x8a8090, sang: 0xffffff }); // bạc (mũi đuôi, ngực)
     const M = thang(0xf4f0ea, 4, { toi: 0xa09888, sang: 0xffffff }); // mặt nạ
     const bob = nhip ? -1 : 0;
-    const Y = (y) => y + bob;
+    const Y = (y) => y + bob + 2; // thân hạ 2 px, chân giữ nguyên đáy: chân ngắn lại (góp ý B, #2447: chân như que)
     v.bong(38, 66, 22, 2.8, 85);
     /** Hình thân hồ (thân + ngực + đầu + tai) dời (ox, oy); `to(x, y, nx, ny, phan)` trả màu hoặc null. */
     const than = (ox, oy, to) => {
@@ -1069,20 +1087,6 @@ export function veTrum(id, buoc) {
           (x, y) => to(x, y, s * 0.4, -0.6, "tai"),
         );
     };
-    // --- bóng ảo phân thân (Vạn Tướng): hai hình hồ mờ lệch sau lưng, vẽ TRƯỚC để thân thật đè lên
-    for (const [ox, oy, a] of nhip
-      ? [
-          [-7, -5, 95],
-          [-13, -2, 55],
-        ]
-      : [
-          [-6, -4, 95],
-          [-12, -1, 55],
-        ])
-      than(ox, oy, (x, y) => {
-        v.hoa(x, y, p.hon, a);
-        return null;
-      });
     // --- CHÍN ĐUÔI xoè quạt từ mông lên trên-trái: lượt 1 viền tối cả chín đuôi, lượt 2 tô lông từ ngoài vào trong, xen hai tông để tách từng đuôi; mũi bạc
     const goc = [28, Y(46)];
     const lac = nhip ? 0.07 : -0.03;
@@ -1113,22 +1117,50 @@ export function veTrum(id, buoc) {
           lech: t > 0.8 ? 0.15 : i % 2 ? 0.08 : -0.14,
         }),
       );
+    // --- BÓNG ẢO PHÂN THÂN: hai đầu hồ (đầu + mõm + đôi tai) mờ phủ lên quạt đuôi phía trên-trái, lệch theo nhịp.
+    // Chỉ đầu + tai để đọc ra "hồ" (bóng ảo toàn thân trước đây lẫn vào đuôi thành hình gai / cây thông, góp ý B #2447).
+    for (const [ox, oy, a] of nhip
+      ? [
+          [-14, -12, 120],
+          [-27, -7, 80],
+        ]
+      : [
+          [-13, -11, 120],
+          [-26, -6, 80],
+        ]) {
+      than(ox, oy, (x, y, _nx, _ny, phan) => {
+        if (phan === "dau" || phan === "mom" || phan === "tai") v.hoa(x, y, p.hon, a);
+        return null;
+      });
+      // mặt nạ mờ + hai khe mắt đỏ mờ: cùng một gương mặt với thân thật
+      v.elip(57 + ox, Y(27) + oy, 5.6, 4.8, (x, y) => {
+        v.hoa(x, y, 0xffffff, Math.round(a * 0.7));
+        return null;
+      });
+      for (const [ex, ey] of [
+        [55, 26],
+        [56, 25],
+        [59, 26],
+        [60, 25],
+      ])
+        v.hoa(ex + ox, Y(ey) + oy, p.mat, Math.min(230, a + 70));
+    }
     // --- chân: hai chân xa (tối) rồi thân, hai chân gần; bước đổi theo nhịp
     const buoc = nhip ? 2 : -1;
     const chan = (x0, y0, x1, y1, R) => {
-      net(x0, y0, x1, y1, 4.4, R[1]);
-      net(x0 + 0.6, y0, x1 + 0.6, y1, 2.2, R[2]);
+      net(x0, y0, x1, y1, 5, R[1]);
+      net(x0 + 0.6, y0, x1 + 0.6, y1, 2.6, R[2]);
       khoi(x1 + 1, y1 + 0.5, 2.6, 1.6, R, { lech: 0.1 });
     };
-    chan(25, Y(48), 24 - buoc, 63, [F[0], F[1], F[2], F[3]]);
-    chan(47, Y(44), 49 + buoc, 63, [F[0], F[1], F[2], F[3]]);
+    chan(25, Y(48), 24 - buoc, 62, [F[0], F[1], F[2], F[3]]);
+    chan(47, Y(44), 49 + buoc, 62, [F[0], F[1], F[2], F[3]]);
     than(0, 0, (x, y, nx, ny, phan) => {
       if (phan === "nguc") return bac(F, Math.max(0, Math.min(1, sang(nx, ny) + 0.02)), x, y);
       if (phan === "tai") return null;
       return bac(F, Math.max(0, Math.min(1, sang(nx, ny) + (phan === "dau" ? 0.1 : -0.1))), x, y);
     });
-    chan(30, Y(49), 31 + buoc, 64, F);
-    chan(51, Y(45), 52 - buoc, 64, F);
+    chan(30, Y(49), 31 + buoc, 63, F);
+    chan(51, Y(45), 52 - buoc, 63, F);
     // tai: lông vàng, lòng tối đỏ
     for (const [dx, s] of [
       [-4, -1],
