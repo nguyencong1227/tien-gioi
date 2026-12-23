@@ -2071,7 +2071,7 @@ export const MONSTERS: MonsterKind[] = [
     element: "kim",
     art: { like: "ho", tint: 0xcfc7b0 },
   },
-  // ---- Viên tộc ở Linh Viên Sơn (mục 83 lát Viên-A1, #2420; `docs/QUAI_YEU_TOC_DE_XUAT.md` mục 11): CHƯA SINH (`monsterCap` của bản đồ giữ rỗng, bật ở lát sau). ĐẶT Ở CUỐI MONSTERS như Hổ tộc.
+  // ---- Viên tộc ở Linh Viên Sơn (mục 83 lát Viên-A1, #2420; `docs/QUAI_YEU_TOC_DE_XUAT.md` mục 11): sinh ở `linh_vien_son` từ lát Viên-B (#2465). ĐẶT Ở CUỐI MONSTERS như Hổ tộc.
   // Hình MƯỢN (`art`): vượn nhỏ mượn khung `lang`, vượn lớn mượn `ho`, + `tint`, KHÔNG vẽ mới. Cả bản đồ một bậc Hóa Thần (5), BỎ bậc nguồn `canh_gioi`; 6 loài thường + 1 tinh anh.
   // Vai: Gồng lao (vượn non), Bắn đạn (ném đá), Đòn nặng (thân đồng da sắt). Số đo bằng `huntRate` với Dã Lang cùng bậc (`yeu-toc-kinh-te.test.ts`). Hai trùm là lát Viên-A2.
   {
@@ -2213,7 +2213,7 @@ export const MONSTERS: MonsterKind[] = [
     element: "kim",
     art: { like: "ho", tint: 0xbfc4cc },
   },
-  // ---- Hai trùm Viên tộc ở Linh Viên Sơn (mục 83 lát Viên-A2, #2443; `docs/QUAI_YEU_TOC_DE_XUAT.md` mục 11.3): kind trùm mượn hình `ho` + `tint` (KHÔNG vẽ), CHƯA SINH. ĐẶT Ở CUỐI MONSTERS.
+  // ---- Hai trùm Viên tộc ở Linh Viên Sơn (mục 83 lát Viên-A2, #2443; `docs/QUAI_YEU_TOC_DE_XUAT.md` mục 11.3): kind trùm mượn hình `ho` + `tint` (KHÔNG vẽ), sinh ở `linh_vien_son` (#2486). ĐẶT Ở CUỐI MONSTERS.
   {
     id: "vien_lao_to",
     name: "Đại Thánh Viên",
@@ -2420,7 +2420,7 @@ export const MONSTER_CAP: Record<string, number> = {
   vien_tinh_anh: 0,
   thinh_kinh_bach_vien: 0,
   bach_mi_vien_ton: 0,
-  // Hai trùm Viên (#2443 lát Viên-A2): CHƯA sinh
+  // Hai trùm Viên (#2443 lát Viên-A2): 0 ở Lạc Hà; `linh_vien_son` sinh mỗi trùm 1 (#2486)
   vien_lao_to: 0,
   thinh_phap_vien_vuong: 0,
   // Trùm Hổ: mặc định 0, chỉ sinh ở bản đồ `liet_ho_hoang` (`monsterCap` = 1, lát Hổ-C)

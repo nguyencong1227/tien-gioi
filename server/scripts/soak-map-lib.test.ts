@@ -174,7 +174,7 @@ describe("compareMonsterCap & classifyLogLines", () => {
   it("cộng tổng maxAdds của trùm (nhân theo monsterCap) vào trần đỉnh nhưng vẫn giữ chặt initialMonsters === expectedTotal (#2476)", () => {
     expect(bossAddsCapOf(getMap(MA_XA_HOANG_ID)!.def.monsterCap)).toBe(2);
     expect(bossAddsCapOf(getMap(HO_LAM_HAI_ID)!.def.monsterCap)).toBe(2);
-    expect(bossAddsCapOf(getMap(LINH_VIEN_SON_ID)!.def.monsterCap)).toBe(0);
+    expect(bossAddsCapOf(getMap(LINH_VIEN_SON_ID)!.def.monsterCap)).toBe(1);
     // nhân theo monsterCap khi có nhiều trùm cùng loài
     expect(bossAddsCapOf({ bach_mieu_xa_vuong: 2, huyen_lan_xa_quan: 1 })).toBe(4);
 
