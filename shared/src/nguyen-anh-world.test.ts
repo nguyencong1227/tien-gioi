@@ -219,7 +219,10 @@ describe("Nguyên Anh: vật phẩm, rèn, cửa hàng (M7.5c)", () => {
 
   it("rèn: đúng năm công thức ở thợ rèn Hàn Vân, mỗi món bộ IV một công thức, CÓ phí, cao hơn giá bán thành phẩm, nguyên liệu kiếm được ở Hàn Vân", () => {
     expect(NGUYEN_ANH_RECIPES).toHaveLength(5);
-    expect(RECIPES.filter((r) => r.npcId === "tho_ren_han")).toEqual(NGUYEN_ANH_RECIPES);
+    // bản thay thế `*_hung` (#2526) cùng thợ
+    expect(RECIPES.filter((r) => r.npcId === "tho_ren_han" && !r.id.endsWith("_hung"))).toEqual(
+      NGUYEN_ANH_RECIPES,
+    );
     expect(NGUYEN_ANH_RECIPES.map((r) => r.output.itemId).sort()).toEqual([...NA_GEAR].sort());
     const dropped = new Set(NA.flatMap((m) => DROP_TABLES[m].map((d) => d.itemId)));
     for (const r of NGUYEN_ANH_RECIPES) {
