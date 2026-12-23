@@ -2897,7 +2897,7 @@ describe("đi qua cổng giữa hai bản đồ (M3 bước 1)", () => {
     expect(c.me().exp).toBe(120);
   }, 60000);
 
-  it("mục 83 A5-4: cổng phụ Lang Hoang -> Liệt Hổ Hoang (bản đồ yêu tộc MỞ NHƯNG TRỐNG): đúng chỗ xuất hiện, phòng KHÔNG sinh quái nào, giữ tu vi / đồ, quay về đúng cổng phụ", async () => {
+  it("mục 83 A5-4: cổng phụ Lang Hoang -> Liệt Hổ Hoang / #2431 Hổ-B (bản đồ yêu tộc, Hổ tộc sinh quái): đúng chỗ xuất hiện, phòng sinh ĐÚNG số quái của `monsterCap`, giữ tu vi / đồ, quay về đúng cổng phụ", async () => {
     const name = "Ho Hoang Khach";
     const langHoang = getMap(LANG_HOANG_ID)!;
     const lietHo = getMap(LIET_HO_HOANG_ID)!;
@@ -2945,8 +2945,13 @@ describe("đi qua cổng giữa hai bản đồ (M3 bước 1)", () => {
       (await waitFor(() => b.invs[0])).slots.find((s) => s?.itemId === "han_lang_mao")?.qty,
     ).toBe(3);
     expect(fileOf(name).mapId).toBe(LIET_HO_HOANG_ID);
-    // MỞ NHƯNG TRỐNG: `monsterCap {}` nên không sinh con nào (không rơi về quái mặc định của Lạc Hà)
-    expect(serverState(b.room).monsters.size).toBe(0);
+    // Hổ tộc (#2431 lát Hổ-B): sinh đúng tổng `monsterCap` (64), KHÔNG rơi về quái mặc định của Lạc Hà
+    const capSum = Object.values(lietHo.def.monsterCap ?? {}).reduce((x, n) => x + n, 0);
+    expect(capSum).toBe(64);
+    expect(serverState(b.room).monsters.size).toBe(capSum);
+    const loai = new Set<string>();
+    serverState(b.room).monsters.forEach((m) => loai.add(m.kind));
+    expect([...loai].sort()).toEqual(Object.keys(lietHo.def.monsterCap ?? {}).sort());
 
     // quay về: Liệt Hổ Hoang -> Lang Hoang, đúng chỗ xuất hiện của cổng phụ
     const gotB = listenTravel(b.room);

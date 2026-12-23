@@ -44,6 +44,7 @@ const CASES = [
   ["ngu_to_tan_tran", "T-18", "atlas-dai_thua"],
   ["tan_bang_lao_to", "T-19", "atlas-do_kiep"],
   ["ho_hoang_tan_hon", "T-20", "atlas-do_kiep"],
+  ["tan_hon_yeu_hoang", "T-21", "atlas-do_kiep"],
 ] as const;
 const GOI: Record<string, string> = Object.fromEntries(CASES.map(([id, , goi]) => [id, goi]));
 
@@ -292,6 +293,25 @@ describe("Trùm tự làm: mỗi trùm một nét nhận dạng", () => {
     expect(dem(p, (r, g, b) => r === 0xf0 && g === 0xe8 && b === 0xd8)).toBeGreaterThanOrEqual(10);
     expect(vung(p, (_r, _g, _b, a) => a >= 30 && a < 255, 0, 40, 30, 80)).toBeGreaterThanOrEqual(
       200,
+    );
+  });
+  it("Tàn hồn Yêu Hoàng: áo bào TÍM ĐEN, vương miện vàng trên đầu, đôi sừng ngà, mắt vàng rực, xích phong ấn vàng ở HAI cổ tay, gấu áo tan khói", () => {
+    const p = moi("tan_hon_yeu_hoang");
+    const vang = (r: number, g: number, b: number, a: number) =>
+      a === 255 && r > 200 && g > 150 && b < 150 && r > b + 60;
+    expect(
+      vung(p, (r, g, b, a) => a === 255 && b > r && r < 130 && g < r, 30, 90, 40, 86),
+    ).toBeGreaterThanOrEqual(1500);
+    expect(vung(p, vang, 50, 70, 4, 22)).toBeGreaterThanOrEqual(25);
+    // sừng ngà hai bên đầu, NGOÀI vùng vương miện (vương miện vàng sáng cũng gần màu ngà)
+    const nga = (r: number, g: number, b: number, a: number) =>
+      a === 255 && r > 150 && g > 140 && b > 110 && Math.abs(r - g) < 30 && r > b;
+    expect(vung(p, nga, 36, 51, 4, 30) + vung(p, nga, 69, 84, 4, 30)).toBeGreaterThanOrEqual(30);
+    expect(dem(p, (r, g, b) => r === 0xff && g === 0xf0 && b === 0xb0)).toBeGreaterThanOrEqual(4);
+    expect(vung(p, vang, 22, 38, 72, 92)).toBeGreaterThanOrEqual(10);
+    expect(vung(p, vang, 82, 98, 72, 92)).toBeGreaterThanOrEqual(10);
+    expect(vung(p, (_r, _g, _b, a) => a >= 40 && a < 255, 20, 100, 84, 100)).toBeGreaterThanOrEqual(
+      250,
     );
   });
 });
