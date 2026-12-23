@@ -42,6 +42,18 @@ export const TRUM_TU_LAM = {
     chu_thich:
       "Tàn Bằng Lão Tổ 108x84 x2 nhịp: chim Bằng cổ lông băng, một cánh lành xoè cao nhiều lớp lông, một cánh gãy rách rủ sau lưng, mỏ móc vàng, mào vuốt sau, mắt sáng, sương băng bay",
   },
+  ho_hoang_tan_hon: {
+    ma: "T-20",
+    goi: "atlas-do_kiep",
+    w: 126,
+    h: 88,
+    giap: 0x3a3240,
+    hon: 0xffb050,
+    kiem: 0xf0e8d8,
+    mat: 0xfff0a0,
+    chu_thich:
+      "Hổ Hoàng Tàn Hồn 126x88 x2 nhịp: hổ hồn tàn đen than vai u cao, vằn than hồng rực, bờm lửa dọc gáy, mắt rực, nanh kiếm; nửa sau tan thành tàn tro bay, đuôi cháy thành ngọn lửa",
+  },
 };
 
 const NGAY = "2026-12-21";
@@ -473,6 +485,156 @@ export function veTrum(id, buoc) {
     ]) {
       v.hoa(x + vo * 0.3, y, p.hon, 160);
       v.hoa(x + 1 + vo * 0.3, y, p.hon, 90);
+    }
+  }
+  if (id === "ho_hoang_tan_hon") {
+    const T = thang(p.giap, 5, { toi: 0x0a0608, sang: 0x8a7a90 }); // lông than
+    const E = thang(p.hon, 4, { toi: 0x8a2a10, sang: 0xfff0c0 }); // than hồng / lửa
+    const buoc = nhip ? 1 : 0;
+    const hs = nhip ? 1 : 0;
+    /** Ống chân: chuỗi khối từ (x0, y0) tới (x1, y1), bán kính r0 -> r1. */
+    const ongChan = (x0, y0, x1, y1, r0, r1, R) => {
+      const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0));
+      for (let i = 0; i <= n; i++) {
+        const t = i / n;
+        khoi(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, r0 + (r1 - r0) * t, r0 + (r1 - r0) * t, R, {
+          lech: 0.04,
+        });
+      }
+    };
+    // --- bóng
+    v.bong(64, 79, 40, 3, 85);
+    // --- đuôi cháy: cong lên-sau, ngọn là lửa
+    for (let t = 0; t <= 1; t += 0.03) {
+      const x = 26 - t * 16 + Math.sin(t * 3) * 3;
+      const y = 50 - t * 26 + (nhip ? t * 2 : 0);
+      khoi(x, y, 3.2 - t * 1.4, 3.2 - t * 1.4, T, { lech: 0.05 });
+    }
+    for (let i = 0; i < 9; i++) {
+      const g = -Math.PI / 2 + (i - 4) * 0.22;
+      const dai = 9 - Math.abs(i - 4) * 1.4 + (nhip ? 1.5 : 0);
+      net(
+        10,
+        24 + hs,
+        10 + Math.cos(g) * dai,
+        24 + hs + Math.sin(g) * dai,
+        2.2 - Math.abs(i - 4) * 0.2,
+        (t) => (t > 0.6 ? E[3] : t > 0.3 ? E[2] : E[1]),
+      );
+    }
+    // --- chân phía xa (tối hơn)
+    const TX = T.map((c) => mix(c, 0x000000, 0.35));
+    ongChan(44, 60, 40 - buoc, 76, 5, 3.4, TX);
+    ongChan(80, 60, 82 + buoc, 76, 5.5, 3.6, TX);
+    // --- thân: mông, lưng, vai u cao, ngực
+    khoi(40, 54, 16, 13, T, { lech: 0.02 });
+    khoi(60, 54, 24, 14, T, { lech: 0.04 });
+    khoi(80, 48, 15, 16, T, { lech: 0.06 });
+    khoi(64, 61, 20, 5, T, { lech: -0.1 }); // bụng tối
+    // --- chân phía gần
+    ongChan(36, 62, 32 + buoc, 76, 6, 3.8, T);
+    ongChan(86, 58, 90 - buoc, 76, 6.5, 4, T);
+    for (const bx of [32 + buoc, 90 - buoc]) {
+      khoi(bx + 1.5, 76, 5, 2.6, T, { lech: 0.1 });
+      for (const ox of [-1, 2, 5]) v.px(bx + ox, 78, p.kiem); // móng vuốt trắng xương
+    }
+    // --- đầu: sọ to, mõm, hàm dưới há, tai, nanh kiếm
+    const hx = 102;
+    const hy = 40 + hs;
+    khoi(hx - 6, hy - 9, 4, 4, T, { lech: 0.1 }); // tai sau
+    khoi(hx + 3, hy - 10, 4, 4, T, { lech: 0.1 }); // tai trước
+    v.px(hx + 3, hy - 10, E[1]);
+    v.px(hx - 6, hy - 9, E[1]);
+    khoi(hx, hy, 13, 11, T, { lech: 0.06 });
+    khoi(hx + 10, hy + 5, 7.5, 5.5, T, { lech: 0.1 }); // mõm
+    khoi(hx + 8, hy + 11, 7, 3, T, { lech: -0.05 }); // hàm dưới
+    v.elip(hx + 9, hy + 8.5, 5, 1.4, 0x3a0808); // miệng đỏ thẫm
+    v.chunhat(hx + 16, Math.round(hy + 3), hx + 17, Math.round(hy + 4), 0x0a0608); // mũi
+    for (const [nx, dai] of [
+      [hx + 5, 7],
+      [hx + 12, 6],
+    ])
+      for (let k = 0; k < dai; k++) {
+        v.px(nx, hy + 7 + k, p.kiem);
+        if (k < dai - 2) v.px(nx + 1, hy + 7 + k, mix(p.kiem, 0x8a7a6a, 0.4));
+      }
+    // mắt rực có quầng + dấu lửa trên trán (hình thoi, không chữ)
+    for (let yy = -3; yy <= 3; yy++)
+      for (let xx = -3; xx <= 3; xx++)
+        if (xx * xx + yy * yy <= 9) v.hoa(hx + 5 + xx, hy - 2 + yy, p.hon, 100);
+    v.chunhat(hx + 4, Math.round(hy - 2), hx + 6, Math.round(hy - 2), p.mat);
+    v.px(hx + 5, Math.round(hy - 1), p.mat);
+    v.da(
+      [
+        [hx - 2, hy - 8],
+        [hx + 1, hy - 4],
+        [hx - 2, hy],
+        [hx - 5, hy - 4],
+      ],
+      E[2],
+    );
+    v.px(hx - 2, hy - 4, E[3]);
+    // --- VẰN THAN HỒNG: chỉ tô lên điểm đã có lông (không tràn ra ngoài hình), cong theo thân
+    const van = (x0, y0, dai, cong) => {
+      for (let t = 0; t <= 1; t += 0.04) {
+        const x = Math.round(x0 + Math.sin(t * Math.PI) * cong);
+        const y = Math.round(y0 + t * dai);
+        const day = t > 0.2 && t < 0.7 ? 2 : 1; // thuôn hai đầu
+        for (let w = 0; w < day; w++)
+          if (v.co(x + w, y) && v.s.alpha(x + w, y) === 255) v.px(x + w, y, w === 0 ? E[2] : E[1]);
+      }
+    };
+    for (const [x, y, d, c] of [
+      [38, 44, 12, -2],
+      [45, 42, 17, -2.5],
+      [51, 42, 9, -1.5],
+      [57, 41, 18, -3],
+      [63, 41, 10, -1.5],
+      [69, 39, 18, -2.5],
+      [76, 35, 11, -1.5],
+      [83, 34, 16, -2],
+      [96, 31, 8, -1],
+      [104, 31, 6, -0.5],
+      [86, 62, 7, 1],
+      [89, 66, 5, 1],
+      [34, 64, 6, -1],
+      [108, 44, 4, 1],
+    ])
+      van(x, y, d, c);
+    // --- bờm lửa dọc gáy và lưng (ngọn nhọn hắt lên, cao dần về vai)
+    for (let i = 0; i < 9; i++) {
+      const x = 44 + i * 6;
+      const y = (i < 5 ? 41 : 36 - (i - 5) * 1.5) + 1;
+      const cao = 4 + Math.min(i, 6) * 1.1 + ((i + buoc) % 2) * 2;
+      v.da(
+        [
+          [x - 3, y],
+          [x - 1, y - cao],
+          [x + 3, y],
+        ],
+        (xx, yy) => (yy < y - cao * 0.55 ? E[3] : yy < y - cao * 0.25 ? E[2] : E[1]),
+      );
+    }
+    // --- NỬA SAU TAN THÀNH TÀN TRO: điểm đặc phía sau mông mờ dần theo hoà sắc, tàn lửa bay lên-sau
+    for (let y = 0; y < p.h; y++)
+      for (let x = 0; x < 40; x++) {
+        if (!v.co(x, y) || y < 30) continue;
+        const k = (40 - x) / 22; // 0 ở x = 40, 1 ở x = 18
+        if (k > 0 && ((x * 7 + y * 3 + buoc) % 5) / 5 < k * 0.9)
+          v.px(x, y, v.mau(x, y), Math.max(30, Math.round(255 * (1 - k * 0.75))));
+      }
+    for (const [x, y] of [
+      [20, 40],
+      [14, 48],
+      [24, 34],
+      [8, 40],
+      [18, 56],
+      [30, 30],
+      [6, 52],
+      [12, 34],
+    ]) {
+      v.hoa(x - buoc, y - buoc, E[2], 200);
+      v.hoa(x - buoc + 1, y - buoc, E[1], 110);
     }
   }
   v.vien(mix(p.giap, 0x02040c, 0.86), { dam: 0.8 });
