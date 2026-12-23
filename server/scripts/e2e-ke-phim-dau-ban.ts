@@ -187,6 +187,7 @@ async function main() {
   const chromeDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-kph-chrome-"));
   process.env.DATA_DIR = dataDir;
   const { defineRooms } = await import("../src/rooms/WorldRoom.js");
+  const { syncPublicPos } = await import("../src/systems/movement.js");
 
   const app = express();
   app.get("/health", (_req, res) => res.json({ ok: true }));
@@ -275,12 +276,15 @@ async function main() {
             : map0.circleBlocked(x, y, r),
       },
     });
-    me.x = startX;
-    me.y = startY;
+    const sx = Math.round(startX);
+    const sy = Math.round(startY);
+    me.x = sx;
+    me.y = sy;
+    syncPublicPos(me);
     me.hp = me.maxHp;
     world.ctrl.get(sid).lastHitAt = 0;
     await t.waitFor(
-      `Math.abs(window.__scene.predX - ${Math.round(startX)}) < 60 && Math.abs(window.__scene.predY - ${Math.round(startY)}) < 60`,
+      `(() => { const s = window.__scene; const sm = s.state.players.get(s.sid); return !!sm && Math.abs(sm.px - ${sx}) <= 2 && Math.abs(sm.py - ${sy}) <= 2 && Math.abs(s.predX - ${sx}) < 60 && Math.abs(s.predY - ${sy}) < 60; })()`,
       "người chơi tới chỗ xuất phát",
     );
     await sleep(300);

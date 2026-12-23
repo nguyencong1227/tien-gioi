@@ -87,6 +87,7 @@ async function main() {
   // `store.ts` / `sect-store.ts` đọc DATA_DIR khi dùng: đặt TRƯỚC khi nạp WorldRoom
   process.env.DATA_DIR = dataDir;
   const { defineRooms } = await import("../src/rooms/WorldRoom.js");
+  const { syncPublicPos } = await import("../src/systems/movement.js");
 
   const now = new Date().toISOString();
   mkdirSync(path.join(dataDir, "souls"), { recursive: true });
@@ -179,12 +180,17 @@ async function main() {
     // Hai người đứng cạnh nhau trong trấn (cùng thấy nhau, bấm chuột được)
     const pa = playerOf(A.name);
     const pb = playerOf(B.name);
-    pa.x = getMap(DEFAULT_MAP_ID)!.townPx.x - 40;
-    pb.x = getMap(DEFAULT_MAP_ID)!.townPx.x + 40;
-    pa.y = pb.y = getMap(DEFAULT_MAP_ID)!.townPx.y + 60;
+    const ax = Math.round(getMap(DEFAULT_MAP_ID)!.townPx.x - 40);
+    const bx = Math.round(getMap(DEFAULT_MAP_ID)!.townPx.x + 40);
+    const ty = Math.round(getMap(DEFAULT_MAP_ID)!.townPx.y + 60);
+    pa.x = ax;
+    pb.x = bx;
+    pa.y = pb.y = ty;
+    syncPublicPos(pa);
+    syncPublicPos(pb);
     for (const tab of tabs)
       await tab.waitFor(
-        `[...window.__scene.state.players.values()].filter(p => Math.abs((p.px ?? p.x) - ${Math.round(getMap(DEFAULT_MAP_ID)!.townPx.x)}) < 120).length === 2`,
+        `(() => { const ps = [...window.__scene.state.players.values()]; const a = ps.find(p => p.name === ${JSON.stringify(A.name)}); const b = ps.find(p => p.name === ${JSON.stringify(B.name)}); return !!a && !!b && Math.abs(a.px - ${ax}) <= 2 && Math.abs(a.py - ${ty}) <= 2 && Math.abs(b.px - ${bx}) <= 2 && Math.abs(b.py - ${ty}) <= 2; })()`,
         "hai người ở chỗ mới",
       );
     if (ctrlOf(A.name).coin !== A.coin)
