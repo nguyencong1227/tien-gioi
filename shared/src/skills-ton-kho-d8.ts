@@ -33,7 +33,7 @@ export const SKILLS_TON_KHO_D8: readonly SkillDef[] = [
   },
   {
     // moc r5: Tử Trúc Kiếm Kinh (canh_gioi 4, pham_cap 6). Chiêu "Tử Trúc Phi Diệp" — lấy lá trúc làm kiếm, năm phiệp lá độc bay ra tán rộng (fan nhiều mục tiêu + độc).
-    id: "tu_truc_phi_lep",
+    id: "tu_truc_phi_diep",
     name: "Tử Trúc Phi Diệp",
     bookName: "Tử Trúc Kiếm Kinh",
     desc: "Kiếm tu ẩn trong rừng trúc tím trăm năm, lấy lá trúc làm kiếm. Lá bay ra mỏng như lưỡi dao, mép lá rỉ nhựa tím, vết cắt lâu ngày không liền.",

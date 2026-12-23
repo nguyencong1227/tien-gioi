@@ -23,32 +23,32 @@ const NGUON_DOC = readFileSync(
 );
 const IDS = [
   "thi_hong_chan_hon",
-  "tu_truc_phi_lep",
+  "tu_truc_phi_diep",
   "kho_vinh_nhat_niem",
   "thien_loi_cuu_giang",
 ] as const;
 const REQ = {
   thi_hong_chan_hon: 6,
-  tu_truc_phi_lep: 5,
+  tu_truc_phi_diep: 5,
   kho_vinh_nhat_niem: 6,
   thien_loi_cuu_giang: 6,
 } as const;
 const SHAPE = {
   thi_hong_chan_hon: "cone",
-  tu_truc_phi_lep: "fan",
+  tu_truc_phi_diep: "fan",
   kho_vinh_nhat_niem: "line",
   thien_loi_cuu_giang: "bolt",
 } as const;
 const HE = {
   thi_hong_chan_hon: "kim",
-  tu_truc_phi_lep: "moc",
+  tu_truc_phi_diep: "moc",
   kho_vinh_nhat_niem: "moc",
   thien_loi_cuu_giang: "loi",
 } as const;
 // Mỗi ô một nguồn quái thường bậc hợp cảnh giới (r5 -> r5, r6 -> r6), KHÔNG trùng nhau.
 const DROP_FROM = {
   thi_hong_chan_hon: "hai_u_linh",
-  tu_truc_phi_lep: "da_lang",
+  tu_truc_phi_diep: "da_lang",
   kho_vinh_nhat_niem: "thuy_thi",
   thien_loi_cuu_giang: "huyen_bang_giao",
 } as const;
@@ -70,12 +70,12 @@ describe("bốn chiêu tồn kho ĐỢT 8 (#2039)", () => {
     }
     expect(skillViolations(SKILLS_TON_KHO_D8).join("\n")).toBe("");
     // fan nhiều tia: tổng (số tia x mult) trong trần total của khung r5
-    const f = SKILL_BY_ID.tu_truc_phi_lep;
+    const f = SKILL_BY_ID.tu_truc_phi_diep;
     expect(f.count! * f.mult).toBeLessThanOrEqual(SKILL_MULT_CAP[5].total);
     // suy yếu: có trạng thái weaken (khống chế)
     expect(SKILL_BY_ID.thi_hong_chan_hon.effects.some((e) => e.status === "weaken")).toBe(true);
     // độc: có trạng thái poison
-    expect(SKILL_BY_ID.tu_truc_phi_lep.effects.some((e) => e.status === "poison")).toBe(true);
+    expect(SKILL_BY_ID.tu_truc_phi_diep.effects.some((e) => e.status === "poison")).toBe(true);
     expect(SKILL_BY_ID.kho_vinh_nhat_niem.effects.some((e) => e.status === "poison")).toBe(true);
     // dấu sét: gắn mark_loi (dùng chung với chiêu kích `combo.needs: mark_loi`)
     expect(SKILL_BY_ID.thien_loi_cuu_giang.effects.some((e) => e.status === "mark_loi")).toBe(true);

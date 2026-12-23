@@ -6899,7 +6899,7 @@ const KINH_QUYEN_2_TU_LAM = {
   kinh_huyet_son_bat_dong: ["VP-264", "Huyết Sơn Ma Thân"],
   // đợt 8 (21/12; sách chiêu lấp bốn ô hệ mỏng còn ZERO reqRealm 5-6 #2039, rơi hiếm từ quái): cùng khung tự làm chờ tick, mã nối tiếp
   kinh_thi_hong_chan_hon: ["VP-265", "Thi Hống Công"],
-  kinh_tu_truc_phi_lep: ["VP-266", "Tử Trúc Kiếm Kinh"],
+  kinh_tu_truc_phi_diep: ["VP-266", "Tử Trúc Kiếm Kinh"],
   kinh_kho_vinh_nhat_niem: ["VP-267", "Khô Vinh Vạn Mộc Kinh"],
   kinh_thien_loi_cuu_giang: ["VP-268", "Thiên Lôi Chính Pháp"],
 };
@@ -6976,7 +6976,7 @@ const VAT_PHAM_CHO_TICK = new Set([
   "kinh_huyet_son_bat_dong",
   // Đợt 8 (21/12; sách chiêu lấp bốn ô hệ mỏng còn ZERO #2039): bản tự làm chờ người dùng tick, giữ nét cũ trong game tới khi duyệt
   "kinh_thi_hong_chan_hon",
-  "kinh_tu_truc_phi_lep",
+  "kinh_tu_truc_phi_diep",
   "kinh_kho_vinh_nhat_niem",
   "kinh_thien_loi_cuu_giang",
 ]);
@@ -9387,7 +9387,7 @@ const BOOKS = {
   kinh_huyet_son_bat_dong: [0x7a2020, 0xe0a0a0], // Huyết Sơn Thổ: đỏ máu núi đứng, viền hồng máu nhạt
   // Đợt 8 (#2039, D): sách chiêu lấp bốn ô hệ mỏng còn ZERO reqRealm 5-6, bìa mỗi quyển một sắc theo hệ (kim bạc xám / mộc trúc lục / mộc khô nâu / lôi tím sấm), dấu ấn sinh tự động từ id (#1303)
   kinh_thi_hong_chan_hon: [0x6a6a72, 0xe0d8b0], // Thi Hống Kim: bạc xám mộ đất, viền vàng nhạt như xương
-  kinh_tu_truc_phi_lep: [0x3a5a3a, 0xb8e0a0], // Tử Trúc Mộc: lục trúc tím đậm, viền lục sáng lá non
+  kinh_tu_truc_phi_diep: [0x3a5a3a, 0xb8e0a0], // Tử Trúc Mộc: lục trúc tím đậm, viền lục sáng lá non
   kinh_kho_vinh_nhat_niem: [0x6a5a3a, 0xd8c8a0], // Khô Vinh Mộc: nâu héo rễ khô, viền be giấy già
   kinh_thien_loi_cuu_giang: [0x4a2a6a, 0xc8a0ff], // Thiên Lôi: tím sấm trời cao, viền tím sáng điện
 };

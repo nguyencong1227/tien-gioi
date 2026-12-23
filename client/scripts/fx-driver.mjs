@@ -178,7 +178,7 @@ export const FX_CAST_SKILLS = [
   "huyet_son_bat_dong",
   // Tồn kho lấp ô hệ đợt 8 (#2039, D): nón suy yếu (punch_earth) / quạt lá độc (needle_wood) / luồng rút sinh khí độc (needle_wood) / tia sét gắn dấu (bolt)
   "thi_hong_chan_hon",
-  "tu_truc_phi_lep",
+  "tu_truc_phi_diep",
   "kho_vinh_nhat_niem",
   "thien_loi_cuu_giang",
 ];

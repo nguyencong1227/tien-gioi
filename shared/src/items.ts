@@ -1933,7 +1933,7 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: "bi_lang_hoang", chance: 0.5, min: 1, max: 2 },
     { itemId: "thuong_hoi_huyet_dan", chance: 0.06, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.05, min: 1, max: 1 },
-    { itemId: bookIdOf("tu_truc_phi_lep"), chance: 0.008, min: 1, max: 1 }, // Tử Trúc Kiếm Kinh: mộc, phiệp lá độc (tồn kho đợt 8, #2039)
+    { itemId: bookIdOf("tu_truc_phi_diep"), chance: 0.008, min: 1, max: 1 }, // Tử Trúc Kiếm Kinh: mộc, phiệp lá độc (tồn kho đợt 8, #2039)
   ],
   hac_phong_lang: [
     { itemId: "nanh_nguyet", chance: 0.45, min: 1, max: 2 },

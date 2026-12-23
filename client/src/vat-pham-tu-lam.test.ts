@@ -319,7 +319,7 @@ const CASES = [
   ["kinh_huyet_son_bat_dong", "VP-264", 0x241a12],
   // Đợt 8 (22/12; sách chiêu lấp ô hệ mỏng kim r6 / mộc r5-6 / lôi r6 #2039): cùng khung sách khâu chỉ, bìa màu theo hệ, dấu sinh từ id
   ["kinh_thi_hong_chan_hon", "VP-265", 0x241a12],
-  ["kinh_tu_truc_phi_lep", "VP-266", 0x241a12],
+  ["kinh_tu_truc_phi_diep", "VP-266", 0x241a12],
   ["kinh_kho_vinh_nhat_niem", "VP-267", 0x241a12],
   ["kinh_thien_loi_cuu_giang", "VP-268", 0x241a12],
 ] as const;
