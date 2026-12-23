@@ -16,6 +16,7 @@ import { WebSocketTransport } from "@colyseus/ws-transport";
 import { Tab, sleep, shown, killChrome, removeTmpDirs, listenWithRetry } from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
 import { freePort } from "../src/test-port.js";
+import { slowFrameMs, slowFrameSource } from "./chrome-slow-frame";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "../..");
@@ -23,6 +24,9 @@ const clientDist = path.resolve(repoRoot, "client/dist");
 const pickPort = () => 38000 + Math.floor(Math.random() * 2000);
 let PORT = pickPort();
 const out = (m: string) => console.log(m);
+// `--slow-frame <ms>` (hoặc `TG_SLOW_FRAME_MS`): giả khung chậm của runner WebGL phần mềm (`chrome-slow-frame.ts`). e2e:dpr có nhiều
+// `waitCanvas` chờ đổi cỡ canvas — vẫn chờ ĐIỀU KIỆN khi chạy thật, nhưng cần nhận cờ để tái hiện flake runner chậm (mục 91, #2426).
+const SLOW_MS = slowFrameMs();
 
 async function main() {
   out("=== E2E THẬT Scale + DPR + FPS: server Colyseus thật + Chrome headless ===");
@@ -73,13 +77,14 @@ async function main() {
     const NAME = "Do Phan Giai"; // ca 3 dùng đạo hiệu khác: ca 2 vừa rời phòng, nhân vật cũ còn trong thời gian chờ nối lại
     const SECRET = "e2e_secret_dpr_11111111111";
     let scriptId: string | null = null;
+    if (SLOW_MS) out(`  giả khung chậm: mỗi khung bận thêm ${SLOW_MS} ms`);
     const setStorage = async (extra: string) => {
       if (scriptId)
         await T.send("Page.removeScriptToEvaluateOnNewDocument", { identifier: scriptId });
       const r = await T.send("Page.addScriptToEvaluateOnNewDocument", {
         source:
           `localStorage.setItem("tg_newbie_guide_dismissed", "1"); localStorage.setItem("tien-gioi:name", ${JSON.stringify(NAME)});` +
-          ` localStorage.setItem("tien-gioi:secret", ${JSON.stringify(SECRET)}); ${extra}`,
+          ` localStorage.setItem("tien-gioi:secret", ${JSON.stringify(SECRET)}); ${extra}${slowFrameSource(SLOW_MS)}`,
       });
       scriptId = String(r.result?.identifier ?? "");
     };
@@ -118,12 +123,28 @@ async function main() {
         return { cw: c.width, ch: c.height, sw: c.style.width, sh: c.style.height, rw: Math.round(r.width), rh: Math.round(r.height),
           disp: g.scale.displayScale.x, zoom: cam.zoom, vw: cam.worldView.width, vh: cam.worldView.height, dpr: devicePixelRatio,
           rs: Math.round(c.width / innerWidth * 100) / 100 }; })()`)) as any;
-    const waitCanvas = (w: number, h: number, label: string) =>
-      T.waitFor(
+    // Chờ canvas đổi cỡ THEO ĐIỀU KIỆN (không sleep cố định). Hạn 20 s — rộng hơn nhiều so với thời gian đổi cỡ thật (~0,2 s ở khung chậm
+    // 50 ms; đo được 2,7 s ở khung chậm 300 ms) để chịu trang "đứng hình" vài giây dưới tải runner nặng (nightly 8 shard: AGENTS.md mục Test
+    // bài học #1577 — trang đứng hình 1,2-5,7 s GIỮA hai lệnh CDP). Hạn hẹp 8 s từng đỏ oan khi trang đóng băng > 8 s (#2426); nới mà KHÔNG
+    // bỏ điều kiện, nên ca vẫn đỏ nếu canvas thực sự sai cỡ.
+    const waitCanvas = (w: number, h: number, label: string) => {
+      const t0 = Date.now(); // DPR_WAIT_DEBUG: ghi thời gian đổi cỡ canvas thật của mỗi waitCanvas (chẩn đoán flake chờ)
+      const p = T.waitFor(
         `(() => { const c = window.__scene?.game?.canvas; return !!c && c.width === ${w} && c.height === ${h}; })()`,
         label,
-        8000,
+        20000,
       );
+      return p.then(
+        () => {
+          if (process.env.DPR_WAIT_DEBUG) out(`  [dpr-wait] ${Date.now() - t0} ms: ${label}`);
+        },
+        (e: unknown) => {
+          if (process.env.DPR_WAIT_DEBUG)
+            out(`  [dpr-wait] TIMEOUT ${Date.now() - t0} ms: ${label}`);
+          throw e;
+        },
+      );
+    };
     const move = async (x: number, y: number) => {
       await T.send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y, button: "none" });
       await sleep(120);

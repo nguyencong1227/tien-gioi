@@ -167,6 +167,32 @@ export const NGUYEN_ANH_RECIPES: RecipeDef[] = [
   ]),
 ];
 
+// Bộ IV Nguyên Anh: năm công thức THAY THẾ bằng nguyên liệu Hùng tộc (#2526 lát Hùng-A3), cùng khuôn `*_cop` / `*_vien`: cùng đầu ra / phí / NPC, đổi một phần nguyên liệu Hàn Vân sang nguyên liệu Hùng,
+// vẫn cần nguyên liệu Hàn Vân (kiếm vẫn cần Thiên Hàn châu). Không phải đường tắt: `ho-cop-duong-tat.test.ts` canh thời gian gom.
+export const NGUYEN_ANH_HUNG_RECIPES: RecipeDef[] = [
+  rn("ren_han_vu_kiem_hung", "han_vu_kiem", 9000, [
+    ["han_lang_mao", 8],
+    ["thai_nhac_dam", 6],
+    ["thien_han_chau", 2],
+  ]),
+  rn("ren_han_lang_bao_hung", "han_lang_bao", 12000, [
+    ["han_lang_mao", 18],
+    ["hung_bi", 8],
+  ]),
+  rn("ren_phong_nha_phu_hung", "phong_nha_phu", 7500, [
+    ["phong_nha_vu", 10],
+    ["hung_chuong", 6],
+  ]),
+  rn("ren_tuyet_hanh_ngoa_hung", "tuyet_hanh_ngoa", 7500, [
+    ["phong_nha_vu", 8],
+    ["hung_bi", 6],
+  ]),
+  rn("ren_han_tinh_boi_hung", "han_tinh_boi", 7500, [
+    ["doc_tuoc_nang", 6],
+    ["hung_dam", 8],
+  ]),
+];
+
 // Bộ V Hóa Thần (D1 #1466 lát A2): rèn ở thợ rèn Tuyết Đao Quan (`tho_ren_tuyet_dao`, bản đồ `lang_hoang`), nguyên liệu từ chính sáu loài sói Lang Hoang (hồn tinh Thiên Lang chỉ từ Thương Nguyệt Lang,
 // sói già nhất bãi). Phí Linh thạch ~x2,8 phí bộ IV. Hài / ngọc bội cùng bộ và nguyên liệu Uy Vân Kinh (Huyết Ảnh Tinh, Tủy Phi Cương) ở lát sau.
 const rh = (id: string, output: string, coin: number, inputs: [string, number][]): RecipeDef => ({
@@ -636,6 +662,7 @@ export const RECIPES: RecipeDef[] = [
   ...PHU_RECIPES,
   ...HOA_THAN_COP_RECIPES,
   ...HOA_THAN_VIEN_RECIPES,
+  ...NGUYEN_ANH_HUNG_RECIPES,
 ];
 
 export const RECIPE_BY_ID: Record<string, RecipeDef> = Object.fromEntries(
