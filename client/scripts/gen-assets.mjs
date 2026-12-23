@@ -10491,6 +10491,45 @@ function drawItemIcon(id) {
       s.line(x - w / 2, y - 0.8, x + w / 2, y + 1.6, 0x243a38, 1.1); // vòng xoắn
     s.line(8, 18, 16.6, 8, 0xd4ece6, 0.9); // ánh sáng
     s.circle(19, 5, 1.6, 0xd8ceaa); // đầu mòn
+  } else if (id === "hung_bi") {
+    // Tuyết Hùng Bì (#2526 lát Hùng-A3, ẢNH TẠM): tấm da gấu trải, bốn chân chìa, lông trắng xám
+    s.ellipse(12, 12.5, 6.4, 8, 0x4a5560);
+    for (const [x, y] of [
+      [5, 6],
+      [19, 6],
+      [5, 19],
+      [19, 19],
+    ]) {
+      s.line(12, 12, x, y, 0x4a5560, 4.4);
+      s.line(12, 12, x, y, 0xd8e4ec, 2.6);
+    }
+    s.ellipse(12, 12.5, 5.3, 7, 0xd8e4ec);
+    s.ellipse(10.4, 10.5, 2, 3, 0xffffff);
+  } else if (id === "hung_dam") {
+    // Hùng Đảm (#2526 lát Hùng-A3, ẢNH TẠM): túi mật khô xanh ô liu, cuống buộc dây
+    s.ellipse(12, 15, 6.4, 7, 0x222a0c);
+    s.ellipse(12, 15, 5.2, 5.9, 0x6a7a2a);
+    s.tri(10, 9.6, 14, 9.6, 12, 3.2, 0x6a7a2a);
+    s.line(9.4, 8.4, 14.6, 8.4, 0x8a4a20, 2.2);
+    s.ellipse(10, 14, 1.2, 2.4, 0xc4d488);
+  } else if (id === "hung_chuong") {
+    // Hùng Chưởng (#2526 lát Hùng-A3, ẢNH TẠM): bàn chân gấu nâu với bốn móng và đệm thịt
+    for (const x of [6.4, 10.2, 13.8, 17.6]) s.line(x, 8, x, 3.4, 0xe8dcc0, 1.8);
+    s.ellipse(12, 13.5, 7.6, 7.2, 0x3a2414);
+    s.ellipse(12, 13.5, 6.4, 6.1, 0x7a5232);
+    s.ellipse(12, 15.5, 3.2, 2.8, 0xc89478);
+    for (const x of [8, 10.8, 13.6, 16]) s.circle(x, 10, 1.3, 0xc89478);
+    s.line(12, 19, 12, 22, 0x3a2414, 4);
+  } else if (id === "thai_nhac_dam") {
+    // Thái Nhạc Hùng Đởm (#2526 lát Hùng-A3, ẢNH TẠM): mật lớn vỏ nâu vàng, vân nứt, hơi đất bốc lên
+    s.ellipse(12, 15, 7.6, 7.6, 0x4a3408);
+    s.ellipse(12, 15, 6.4, 6.4, 0xb8902a);
+    s.line(9, 11, 12, 15, 0x4a3408, 1);
+    s.line(12, 15, 11, 19.6, 0x4a3408, 1);
+    s.line(12, 15, 15.6, 16.6, 0x4a3408, 1);
+    s.ellipse(9.6, 13, 1.4, 2.4, 0xf4e0a0);
+    s.line(10, 6.8, 9, 2.6, 0xd8ceaa, 1.2);
+    s.line(14.4, 6.8, 15.6, 3, 0xd8ceaa, 1.2);
   } else if (id === "xa_thue") {
     // Xà Thuế (#2104 lát Xà-A3, ẢNH TẠM): xác rắn lột mỏng như giấy dầu, một dải da uốn lượn màu ngà xám có viền sẫm, vân vảy chấm dọc lưng, đầu lột có lỗ mắt rỗng
     const pts = [
@@ -13673,6 +13712,11 @@ function buildAtlas() {
     "vien_mao",
     "vien_tam_huyet",
     "xuyen_bich_giac",
+    // Nguyên liệu Hùng tộc (#2526 lát Hùng-A3): icon tạm bằng mã
+    "hung_bi",
+    "hung_dam",
+    "hung_chuong",
+    "thai_nhac_dam",
     // Đại Thừa của Kiếm Trạch (#1703 lát 9-B1): 5 nguyên liệu + kiếm / bào / phù bộ VIII (hài và ngọc bội vẽ theo bảng BOOTS / JADES)
     "tan_kiem_y",
     "co_khoi_tan_giap",
