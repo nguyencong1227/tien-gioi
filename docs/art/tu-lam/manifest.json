@@ -931,6 +931,19 @@
         }
       ]
     },
+    "NEN-13": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NEN-13/T.png",
+          "chu_thich": "nền trùm thế giới 320x180 vẽ bằng mã: đỉnh sét thiên kiếp, đêm bão tím, mắt mây kiếp xoáy có lõi sáng, sét giáng xuống đỉnh núi đá, hai nhánh sét phụ, đá vụn lơ lửng, nền đá cháy nứt sáng, mưa xiên",
+          "co_goc": [320, 180],
+          "so_khung": 1,
+          "ngay": "2026-12-23"
+        }
+      ]
+    },
     "NPC-01": {
       "phuong_an": [
         {

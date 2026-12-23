@@ -7,6 +7,7 @@ import path from "node:path";
 import { fileURLToPath, URL } from "node:url";
 import { dangNhap } from "./dang-nhap.mjs";
 import { dauTruong } from "./dau-truong.mjs";
+import { dinhSet } from "./dinh-set.mjs";
 import { hoangTuyen } from "./hoang-tuyen.mjs";
 import { theAmSuong } from "./the-am-suong.mjs";
 import { theHacGiao } from "./the-hac-giao.mjs";
@@ -85,6 +86,12 @@ export const NEN_TU_LAM = {
     chu_thich:
       "nền đấu trường chặn đường 320x180 vẽ bằng mã: đèo núi hoang lúc hoàng hôn, đường đất uốn vào khe núi, bãi trống giữa, cờ đỏ rách trên cột nghiêng, cột đá mốc, xe hàng lật bánh gãy, cây khô, quạ",
     ngay: "2026-12-21",
+  },
+  "NEN-13": {
+    ve: dinhSet,
+    chu_thich:
+      "nền trùm thế giới 320x180 vẽ bằng mã: đỉnh sét thiên kiếp, đêm bão tím, mắt mây kiếp xoáy có lõi sáng, sét giáng xuống đỉnh núi đá, hai nhánh sét phụ, đá vụn lơ lửng, nền đá cháy nứt sáng, mưa xiên",
+    ngay: "2026-12-23",
   },
   "NEN-11": {
     ve: hoangTuyen,
