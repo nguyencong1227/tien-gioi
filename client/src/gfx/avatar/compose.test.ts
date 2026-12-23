@@ -21,7 +21,13 @@ import {
 } from "./compose";
 import { MARKER_RAMPS, rampOf, recolor } from "./dye";
 import { toIndexed } from "./indexed";
-import { AVATAR_ART_L0, layerFilesOf, layerPalettesOf, robeDefaults } from "./look-assets";
+import {
+  AVATAR_ART_L0,
+  layerFilesOf,
+  layerPalettesOf,
+  robeDefaults,
+  type AvatarArtManifest,
+} from "./look-assets";
 
 const repo = (rel: string) => fileURLToPath(new URL(`../../../../${rel}`, import.meta.url));
 const script = (name: string) => repo(`client/scripts/avatar/${name}`);
@@ -1011,18 +1017,13 @@ describe("phụ kiện (lớp `accessory`) == khung của bản tham chiếu (t�
   const size = "40x52";
   const PK_DIR = repo(`docs/art/ngoai-hinh/phu-kien/${size}`);
   const MU_DIR = repo(`docs/art/ngoai-hinh/mu/${size}`);
-  const withAll: AvatarArtManifest = {
-    ...AVATAR_ART_L0,
-    accessory: [1, 2, 3, 4, 5, 6],
-    hat: [1, 2, 3, 4],
-  };
-  // `anchors.json` của gói CHƯA ghi hai lớp này vào `thu_tu_lop` (Dev I ghi sau khi client đọc được): phụ kiện NGAY TRƯỚC `hairFront`, mũ ở CUỐI (đúng vị trí bản tham chiếu đặt)
-  const anchorsWith = (names: ("accessory" | "hat")[]): AvatarAnchors => {
+  const withAll: AvatarArtManifest = { ...AVATAR_ART_L0, accessory: [1, 2, 3, 4, 5, 6] };
+  // `anchors.json` THẬT của gói đã có `hat` ở cuối mỗi hướng (#2592) nhưng CHƯA có `accessory` (Dev I ghi sau khi client đọc được): chèn phụ kiện NGAY TRƯỚC `hairFront`, đúng vị trí bản tham chiếu đặt
+  const anchorsWithAcc = (): AvatarAnchors => {
     const raw = rawAnchors(size);
     for (const d of ["down", "right", "up"]) {
       const o: string[] = raw.thu_tu_lop[d];
-      if (names.includes("accessory")) o.splice(o.indexOf("hairFront"), 0, "accessory");
-      if (names.includes("hat")) o.push("hat");
+      if (!o.includes("accessory")) o.splice(o.indexOf("hairFront"), 0, "accessory");
     }
     const r = parseAnchors(raw);
     if (!r.ok) throw new Error(r.error);
@@ -1036,7 +1037,7 @@ describe("phụ kiện (lớp `accessory`) == khung của bản tham chiếu (t�
   });
 
   it("`parseAnchors` nhận tên lớp `accessory` ở `thu_tu_lop`, một lần mỗi hướng, và từ chối trùng", () => {
-    const a = anchorsWith(["accessory"]);
+    const a = anchorsWithAcc();
     for (const d of ["down", "right", "up"] as const) {
       const o = a.order.get(d)!;
       expect(o[o.indexOf("hairFront") - 1], d).toBe("accessory");
@@ -1053,7 +1054,7 @@ describe("phụ kiện (lớp `accessory`) == khung của bản tham chiếu (t�
     (g, ma) => {
       const S = (Object.values(rig.SIZES) as any[]).find((x) => x.id === size);
       for (const hat of [0, ma % 4 || 4]) {
-        const a = anchorsWith(hat ? ["accessory", "hat"] : ["accessory"]);
+        const a = anchorsWithAcc();
         const spec = {
           gender: g,
           look: { ...defaultLook(g), accessory: ma, hat },
@@ -1101,7 +1102,7 @@ describe("phụ kiện (lớp `accessory`) == khung của bản tham chiếu (t�
   );
 
   it("phụ kiện THẬT SỰ hiện ra (khác khung không đeo) ở cả ba hướng nhìn thấy; thiếu tờ thì bỏ lớp, người vẫn hiện", () => {
-    const a = anchorsWith(["accessory"]);
+    const a = anchorsWithAcc();
     const spec = {
       gender: "nam" as const,
       look: { ...defaultLook("nam"), accessory: 4 },
