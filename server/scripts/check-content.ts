@@ -90,13 +90,13 @@ export const CHECKS: readonly Check[] = [
   {
     func: "worldBossViolations",
     name: "trùm thế giới (WORLD_BOSS_SCHEDULE)",
-    file: "shared/src/social.ts",
+    file: "shared/src/social-world-boss.ts",
     run: () => worldBossViolations(),
   },
   {
     func: "achievementViolations",
     name: "thành tựu (ACHIEVEMENTS)",
-    file: "shared/src/social.ts",
+    file: "shared/src/social-achievements.ts",
     run: () => achievementViolations(),
   },
   {
@@ -114,7 +114,7 @@ export const CHECKS: readonly Check[] = [
   {
     func: "titleViolations",
     name: "danh hiệu (TITLES)",
-    file: "shared/src/social.ts",
+    file: "shared/src/social-achievements.ts",
     run: () => titleViolations(),
   },
   {

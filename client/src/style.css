@@ -36,6 +36,11 @@ body {
 #game canvas {
   display: block;
 }
+/* Canvas nhận focus bằng mã (`tabindex="-1"`, `a11y.gameCanvasEl`: trả focus sau khi đóng hộp). Toàn màn hình, không phải điều khiển: không vẽ vòng focus. */
+#game canvas:focus,
+#game canvas:focus-visible {
+  outline: none;
+}
 button {
   font: inherit;
   cursor: pointer;
@@ -2014,8 +2019,24 @@ html[data-form="phone"][data-orient="landscape"] #map-modal.sheet:not(.sheet-car
     pointer-events: none;
     z-index: 1;
   }
+  /* nút tròn (Đột phá V, Đả tọa Z, Kiếm khí K, Mục tiêu T, Chém J; không gồm ô chiêu `.slot`, ô đó đã chừa chỗ riêng): nhãn phím từng ĐÈ lên ký hiệu (đo 1280 x 720: chồng 7,8 px ở nút
+     62 px, 8,5 px ở nút 84 px; Dev I báo 23/12 khi chụp UI-08). Nhãn lên sát mép trên; ký hiệu + chữ dồn xuống đáy (đáy nội dung cách mép dưới 9 px để tên dài như "Kiếm khí"
+     không chạm vành tròn); ký hiệu của nút 62 px thu 14 % cho vừa khoảng giữa nhãn và chữ (nút Chém 84 px giữ cỡ). `check-keycap.mjs` đo lại sau mỗi lần sửa. */
+  .sk:not(.slot) {
+    place-content: end center;
+    padding-bottom: 9px;
+  }
+  .sk:not(.slot):not(.big) span {
+    font-size: calc(var(--fs-22) * 0.86);
+  }
+  .sk:not(.slot) small {
+    line-height: 1.1;
+  }
+  .sk:not(.slot) .keycap {
+    top: 1px;
+  }
   .sk.big .keycap {
-    top: 9px;
+    top: 4px;
   }
   /* nút HUD góc phải: nhãn nằm ở góc trên phải, không che chữ */
   .hud-btn .keycap {
@@ -2146,7 +2167,7 @@ html[data-form="phone"][data-orient="landscape"] #map-modal.sheet:not(.sheet-car
     gap: 8px;
   }
   .sk.slot .keycap {
-    top: 2px;
+    top: 0;
   }
 }
 /* MÁY TÍNH, đủ cao: hàng ô chiêu (#skill-slots: bốn ô 58 px + khe 8 = 256 px, dính mép phải, ngay TRÊN cụm nút kỹ năng) có đáy cách đáy màn 14 + 156 + 10 = 180 px, đỉnh

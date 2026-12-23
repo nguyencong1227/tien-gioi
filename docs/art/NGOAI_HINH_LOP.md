@@ -11,14 +11,17 @@
 | Tệp | Lưới | Ghi chú |
 | --- | --- | --- |
 | `body-<nam\|nu>.png` | 15 cột x 3 hàng khung | thân trần theo dải DA + đồ lót trắng cố định |
-| `boots-1-<giới>.png` | như trên | hài |
-| `outfit-dao_bao-<giới>.png` | như trên | y phục (đạo bào cổ chéo) |
-| `hair-1-back.png` | 2 cột (tư thế lay 0 / 1) x 3 hàng Ô ĐẦU | phần tóc sau |
-| `hair-1-front.png`, `face-1.png` | 1 cột x 3 hàng ô đầu | mái + búi + trâm; mắt, mày, miệng |
-| `weapon-1.png` | 8 ô vuông | kiếm ở 8 góc (0 = chỉ sang phải, mỗi bước 45 độ theo chiều kim đồng hồ), chuôi ở tâm ô |
+| `boots-<mã>-<giới>.png` | như trên | hài; mã theo ô `boots` của `shared/src/cosmetics.ts` (1 = mẫu, 3 = `boots_xich_mang`), bảng số `HAI` ở `client/scripts/avatar/hai.mjs`; bảng nhuộm riêng: mã 1 dùng `BOOTS_MAIN` / `BOOTS_SUB`, mã khác dùng cặp `HAI_MAU`. Mã 1 ở `l0/`; mã khác ở `docs/art/ngoai-hinh/hai/<cỡ>/`, đã chép vào gói game (client chưa chọn) |
+| `outfit-<id>-<giới>.png` | như trên | y phục theo bậc áo bào, `OUTFIT_BAC` ở `compose.mjs`: `vai_tho` (0 Phàm Nhân), `dao_bao` (1), `phap_y` (2), `kim_van` (3), `vu_y` (4), `tien_bao` (5 trở lên). `dao_bao` ở `l0/`; năm bộ kia ở `docs/art/ngoai-hinh/y-phuc/<cỡ>/`, đã chép vào gói game. **Client chọn theo bậc từ 24/12 (B, #2542):** bậc = `reqRealm` của pháp bào đang mặc (`robeBacOf`; không mặc = 0 = `vai_tho`), bộ thiếu hình thì lùi về bậc thấp hơn gần nhất có hình (`outfitByBac`); bản xem trước không biết bậc thì dùng bộ mẫu `dao_bao` (mục đầu của `AvatarArtManifest.outfits`) |
+| `outfit-<mã>-<giới>.png` | như trên | y phục NGOẠI TRANG, mã theo ô `outfit` của `shared/src/cosmetics.ts` (3 Hắc Phong, 4 Âm Sương, 5 Hàn Vân); bảng số `OUTFITS_NT` ở `compose.mjs`; màu gốc khi chưa nhuộm là cặp `Y_PHUC_MAU` (thay màu pháp bào). **Client đọc từ 24/12 (B, #2542):** `look.outfit` ∈ `AvatarArtManifest.outfitCodes` thì dùng tờ này (đè bộ theo bậc, màu gốc = `OUTFIT_COLORS` khớp `Y_PHUC_MAU`), không thì bộ theo bậc; mẫu L0 chưa khai `outfitCodes` nên chưa ai bị đổi cho tới khi I chép tờ vào gói game rồi khai `outfitCodes: [3, 4, 5]`. Ở `docs/art/ngoai-hinh/ngoai-trang/<cỡ>/`, CHƯA vào gói game (sát trần RAM 32 MB; kho lớp bỏ tờ dùng lâu nhất khi vượt trần RAM 24 MiB: #2564) |
+| `cloak-<mã>-<giới>.png` | như trên | áo choàng, mã theo ô `cloak` (2 Hàn Địa, 3 Yêu Huyết); bảng số `CHOANG` ở `client/scripts/avatar/ao-choang.mjs`; bảng nhuộm RIÊNG `CHOANG_MAU` (không theo màu áo). Vị trí lớp: ngay SAU `outfit` trong `thu_tu_lop` ở cả ba hướng (tức trên áo, dưới mặt và tóc); `anchors.json` đã ghi `cloak` ở cả hai cỡ, không mặc áo choàng thì không có tờ nên bỏ qua. Ở `docs/art/ngoai-hinh/ngoai-trang/<cỡ>/`, CHƯA vào gói game |
+| `hair-<mã>-back.png` | 2 cột (tư thế lay 0 / 1) x 3 hàng Ô ĐẦU | phần tóc sau |
+| `hair-<mã>-front.png` | 1 cột x 3 hàng ô đầu | mái + búi + trâm |
+| `face-<mã>.png` | 2 cột (0 = mở mắt, 1 = nhắm mắt) x 3 hàng ô đầu | mắt, mày, miệng + nét riêng; mã 1-6 theo ô `face` của `shared/src/cosmetics.ts`, bảng số `MAT` ở `client/scripts/avatar/mat.mjs` |
+| `weapon-<mã>.png` | 8 ô vuông | mã `1` = kiếm mẫu; mã là id vũ khí (`ITEM_BY_ID`, hình theo trang bị) hoặc số = mã ô `weaponSkin` (ngoại trang, `4` = `ws_giao_hon`); bảng số `KIEM` ở `client/scripts/avatar/kiem.mjs`; kiếm ở 8 góc (0 = chỉ sang phải, mỗi bước 45 độ theo chiều kim đồng hồ), chuôi ở tâm ô |
 | `anchors.json` | | bảng neo (mục 3) |
 
-- **Cột** của lưới khung: `idle` 0-3, `walk` 4-9, `slash` 10-14. **Hàng**: `down`, `right`, `up`.
+- **Cột** của lưới khung: `idle` 0-3, `walk` 4-9, `slash` 10-14, `cast_thrust` 15-18, `cast_sweep` 19-22, `cast_raise` 23-26, `cast_slam` 27-30, `cast_channel` 31-34, `run` 35-40, `hurt` 41-42, `die` 43-47, `meditate` 48-51. `die` / `meditate` không hướng ở `shared/`: client đọc hàng `down`, hai hàng kia vẫn vẽ đủ vì `parseAnchors` đòi mỗi hướng đủ mọi trạng thái. **Hàng**: `down`, `right`, `up`.
 - **Hướng `left` = lật ngang CẢ KHUNG đã ghép của `right`** (kể cả kiếm đổi tay). Lớp nào lệch trái-phải theo thiết kế (`asym`) mới vẽ riêng hàng `left`; mẫu L0 chưa có lớp nào như vậy.
 - Lớp THÂN (`body`, `boots`, `outfit`) riêng mỗi giới; lớp ĐẦU (tóc, mặt) và vũ khí dùng CHUNG hai giới.
 
@@ -42,19 +45,20 @@ Dải CỐ ĐỊNH (giữ nguyên khi ghép): thép `#f4f8ff #c2ccdc #8490a8 #2c
 
 - sáng = trộn `c` với `#fff8e8` 42 %; gốc = `c`; tối = trộn `c` với `#1a1830` 34 %; mực = trộn `c` với `#0c0a1c` 72 % (làm tròn từng kênh).
 
-Lớp nào dùng dải nào: xem bảng `allowed` trong `avatar.test.ts` (thân: da + trắng; hài: chính + phụ; y phục: chính + phụ + trắng; tóc: tóc + phụ + vàng; mặt: tóc + mắt + trắng + môi; kiếm: thép + vàng + chuôi).
+Lớp nào dùng dải nào: xem bảng `allowed` trong `avatar.test.ts` (thân: da + trắng; hài: chính + phụ; y phục: chính + phụ + trắng, thêm vàng cố định từ Kim Đan; tóc: tóc + phụ + vàng; mặt: tóc + mắt + trắng + môi, thêm vàng ở mặt 5 (ấn), da ở mặt 6 (sẹo); kiếm 1: thép + vàng + chuôi; kiếm khác thêm chính + phụ + trắng, dùng BẢNG RIÊNG như hài: chính = `ItemDef.color`, phụ = màu độ hiếm, ngoại trang lấy `KIEM_MAU`).
 
 ## 3. Bảng neo (`anchors.json`)
 
 Dùng CHUNG cho hai giới (khớp vai `shJX` trùng nhau; chỉ bề rộng thân khác). Trường:
 
-- `cot` `{idle: 0, walk: 4, slash: 10}`: cột ĐẦU của mỗi trạng thái trong lưới khung. **Trạng thái mới (L4) chỉ nối thêm cột ở cuối hoặc ở tệp riêng, không dời cột cũ**; bộ ghép đọc `cot`, không suy từ thứ tự của bảng hoạt ảnh.
+- `cot` `{idle: 0, walk: 4, slash: 10, ...}`: cột ĐẦU của mỗi trạng thái trong lưới khung. **Trạng thái mới (L4) chỉ nối thêm cột ở cuối hoặc ở tệp riêng, không dời cột cũ**; bộ ghép đọc `cot`, không suy từ thứ tự của bảng hoạt ảnh.
 - **`phien_ban`** tăng khi đổi bảng màu quy ước, hằng của `rampOf` (`#fff8e8` 42 %, `#1a1830` 34 %, `#0c0a1c` 72 %) hay nghĩa của một trường neo.
-- `khung` `[rộng, cao]`; `neo_chan` `[x, y]`: điểm chân giữa-đáy (đế bàn chân thấp nhất luôn ở hàng `y - 1`: "khoá đất").
+- `khung` `[rộng, cao]`; `neo_chan` `[x, y]`: điểm chân giữa-đáy (đế bàn chân thấp nhất luôn ở hàng `y - 1`: "khoá đất"; riêng khung 2 và 5 của `run` là nhịp bay, cả người nhấc 2 px; `die` từ khung 2 và `meditate` tựa bằng gối / tay).
 - `o_dau` `{rong, cao, tam}`: cỡ ô đầu và vị trí TÂM ĐẦU trong ô. Đặt ô đầu sao cho `tam` trùng `head` của khung.
 - `o_vu_khi` `{canh, tam, so_goc}`: ô kiếm vuông, chuôi ở `tam`. Đặt sao cho `tam` trùng `weapon.x, weapon.y`.
 - `thu_tu_lop`: thứ tự vẽ dưới -> trên THEO HƯỚNG. **Hướng `up`: `hairBack` vẽ TRÊN y phục** (tóc phủ lưng); hai hướng kia `hairBack` ở dưới thân.
-- `khung_hinh[hướng][hoạt ảnh][i]`: `head`, `hairPose` (cột của `hair-1-back.png`), `handR`, `handL`, `footR`, `footL`, `weapon {x, y, ang, z}`; `weapon.z = "front"` thì kiếm vẽ TRÊN mọi lớp, `"back"` thì DƯỚI mọi lớp.
+- **Áo choàng (lớp `cloak`, ô ngoại trang `cloak`; client đọc từ 23/12, B):** tờ `cloak-<mã>-<giới>.png` CÙNG lưới khung với `outfit-<id>-<giới>.png`; lớp chỉ vẽ khi tên `cloak` có trong `thu_tu_lop` của hướng đó (gói thật: ngay SAU `outfit` ở cả ba hướng, tờ đã khoét sẵn chỗ đầu và tay) VÀ người chơi mặc áo choàng có hình (`AvatarArtManifest.cloak`, mặc định rỗng = không ai bị vẽ thêm); bảng nhuộm RIÊNG theo mã (`CHOANG_MAU`), không theo màu áo.
+- `khung_hinh[hướng][hoạt ảnh][i]`: `head`, `hairPose` (cột của `hair-<mã>-back.png`), `facePose` (cột của `face-<mã>.png`: 1 = nhắm mắt ở `meditate` và `die` khung 2-4, còn lại 0; TÙY CHỌN: thiếu = 0), `handR`, `handL`, `footR`, `footL`, `weapon {x, y, ang, z}`; `weapon.z = "front"` thì kiếm vẽ TRÊN mọi lớp, `"back"` thì DƯỚI mọi lớp.
 
 ## 4. Hai điều bộ ghép cần biết
 
@@ -75,8 +79,20 @@ dao_bao: {
 
 `sleeve.len` 0..1 = phần cẳng tay được che, `flare` = độ loe cổ tay (px ở khung 48); `skirt.len` 0..2 = vạt dài tới đâu (1 = gối, 2 = cổ chân), `flare` = độ xoè. Hoạ tiết theo tên áo (`ROBE_PATTERN`, thiết kế mục 4.3) là việc của L3.
 
-## 6. Giới hạn của mẫu L0
+## 6. Kiểu tóc
 
-- Một kiểu tóc dùng cho cả hai giới nên hai mẫu chỉ khác thân, áo và màu; mặt nhìn ngang còn đơn giản.
+Mã 1-8 = ô `hair` của `shared/src/cosmetics.ts`. Kiểu 1 là mẫu L0 (`layers.mjs`); kiểu 2-8 là các dòng của bảng `TOC` (`client/scripts/avatar/toc.mjs`): độ dài, độ rộng đuôi, kiểu mái (`ngoi` / `thua` / `lech` / `vuot`), tóc mai, kiểu búi (`cao` / `thap` / `quan` / `tram` / `duoi`), dải lụa, sợi bạc, tết. Thêm kiểu = thêm một dòng; test đòi đủ mọi mã của `shared/`, không che mắt, không chạm mép ô. Sợi bạc dùng dải TRẮNG cố định (không theo màu tóc), dải lụa và dây buộc dùng dải PHỤ (theo `dyeB`).
+
+## 7. Giới hạn của mẫu L0
+
+- Kiểu tóc dùng chung hai giới; mặt nhìn ngang còn đơn giản.
 - Kiếm ngắn (13 / 10,5 px) và đòn chém lùi người để mọi khung nằm trong khung hình; muốn kiếm dài hơn thì bộ ghép phải cho lớp vũ khí tràn khung.
-- Chưa có: chạy, niệm chiêu, bị đánh, ngã, đả toạ (L4); da / tóc / mắt nhiều màu, mũ, áo choàng, phụ kiện (L3).
+- Chưa có: mặt 2-6, mũ, áo choàng, phụ kiện, y phục theo bậc (L3).
+
+## 8. Bộ nhớ: tờ lớp giải mã ra RAM, kho chỉ giữ một phần (#2542)
+
+Mỗi tờ lớp giải mã thành `w x h x 4` byte (tờ thân / áo / hài 2080 x 156 = 1,24 MiB). Trần RAM của cả hệ là `static.avatar.decodedMaxMb` = **32 MB** (A chốt, KHÔNG nâng). Kho lớp (`client/src/gfx/avatar/layer-store.ts`) chỉ GIỮ tối đa `AVATAR_STORE_CAP_MB` = **24 MiB** (`static.avatar.storeCapMb` ở `client/perf-budget.json` phải bằng số này, `scripts/avatar-budget.test.ts` canh): vượt thì bỏ tờ dùng lâu nhất (cùng các bản dựng tham chiếu nó), ngoại hình cần lại thì nạp lại từ bộ nhớ đệm của trình duyệt. Hệ quả cho người làm hình:
+
+- **Số tờ trong gói KHÔNG bị chặn bởi 32 MB nữa**; `npm run check:budget -w client` mục 3b in "RAM thực giữ tối đa" = `min(cả gói, 24 MB)` + một tờ đang giải mã, phải <= 32 MB.
+- **Một ngoại hình phải vừa trong kho**: tờ lớn nhất của mỗi ô (thân, hài, áo, áo choàng, tóc trước / sau, mặt, vũ khí) cộng lại <= 24 MB (hiện 3,81 MB; thêm áo choàng +1,24 MB). Tờ mới LỚN HƠN nhiều so với 1,24 MiB (vd đổi cỡ khung) thì báo B / A trước khi chép vào gói.
+- Cảnh đông (nhiều bộ áo khác nhau trên màn hình cùng lúc, vượt khoảng 19 tờ lớn) làm kho bỏ rồi nạp lại liên tục: hàng ghép chờ như lúc chưa tải xong, không lỗi; số tờ đã bỏ ở `store.stats().evicted`.

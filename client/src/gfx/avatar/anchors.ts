@@ -8,12 +8,13 @@ import type { AvatarDir } from "@tien-gioi/shared";
 /** Phiên bản `anchors.json` bộ ghép này hiểu. Tệp có `phien_ban` LỚN hơn (bảng màu quy ước / `rampOf` / nghĩa trường neo đã đổi) bị từ chối. */
 export const ANCHORS_VERSION = 1;
 
-/** Tên lớp có thể ghép. `weapon` không nằm trong `thu_tu_lop` của tệp (vị trí theo `weapon.z` của từng khung). */
+/** Tên lớp có thể ghép. `weapon` không nằm trong `thu_tu_lop` của tệp (vị trí theo `weapon.z` của từng khung). `cloak` (áo choàng, ô ngoại trang `cloak`) là lớp TÙY CHỌN: chỉ vẽ khi `thu_tu_lop` của hướng đó có nó VÀ người chơi có tờ cloak. */
 export const LAYER_NAMES = [
   "hairBack",
   "body",
   "boots",
   "outfit",
+  "cloak",
   "face",
   "hairFront",
   "weapon",
@@ -34,6 +35,8 @@ export interface AnchorFrame {
   head: Pt;
   /** Cột của `hair-1-back.png` (tư thế lay của tóc sau). */
   hairPose: number;
+  /** Cột của `face-1.png` (nét mặt: 0 = mở mắt, các cột sau do I thêm, vd nhắm mắt khi gục / đả tọa). TÙY CHỌN trong `anchors.json`: thiếu = 0 (gói cũ chạy như trước). */
+  facePose: number;
   handR: Pt;
   handL: Pt;
   footR: Pt;
@@ -192,6 +195,10 @@ function parse(raw: unknown): AvatarAnchors {
           return {
             head: pt(own(f, "head"), `${w}.head`),
             hairPose: int(own(f, "hairPose"), `${w}.hairPose`, 0, 63),
+            facePose:
+              own(f, "facePose") === undefined
+                ? 0
+                : int(own(f, "facePose"), `${w}.facePose`, 0, 63),
             handR: pt(own(f, "handR"), `${w}.handR`),
             handL: pt(own(f, "handL"), `${w}.handL`),
             footR: pt(own(f, "footR"), `${w}.footR`),

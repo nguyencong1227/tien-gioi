@@ -99,6 +99,9 @@ function make(
     maxRows?: number;
     /** Gọi mỗi lần cảnh TẠO một trang canvas (cho test đo thời gian tạo trang). */
     onCreateCanvas?: () => void;
+    castRowsPerSec?: number;
+    castNearPriority?: number;
+    maxSeats?: number;
   } = {},
 ) {
   const f = fakeScene();
@@ -122,6 +125,9 @@ function make(
     maxUploadsPerFrame: opts.uploads,
     minUploadGapMs: opts.gapMs,
     clock: opts.clock,
+    castRowsPerSec: opts.castRowsPerSec,
+    castNearPriority: opts.castNearPriority,
+    maxSeats: opts.maxSeats,
   });
   return { ...f, ctl, ready };
 }
@@ -170,10 +176,10 @@ describe("AvatarController: luồng bind -> tick -> sẵn sàng", () => {
     expect([...anims.keys()]).toEqual([gr.key]);
   });
 
-  it("trạng thái chưa có hình (run / hurt / die / meditate; cast_* ĐÃ có hàng thân từ #2002) và trạng thái lạ: luôn null, không tạo hoạt ảnh, không ném lỗi", () => {
+  it("trạng thái không có trong bảng (`fly` chưa vẽ; gói đã đủ 12 trạng thái từ #2002) và trạng thái lạ: luôn null, không tạo hoạt ảnh, không ném lỗi", () => {
     const { ctl, anims } = make();
     const u = U();
-    for (const st of ["run", "hurt", "die", "meditate"] as AvatarState[]) {
+    for (const st of ["fly"] as unknown as AvatarState[]) {
       expect(ctl.bind(u, "A", st, "down", 0)).toBeNull();
       ctl.tick(0);
       expect(ctl.bind(u, "A", st, "down", 1), st).toBeNull();
@@ -477,6 +483,8 @@ describe("AvatarController.stats: số đo cho perf:mobile / lớp phủ ?perf=1
       seated: 0,
       seatCap: 0, // không truyền maxSeats = không giới hạn
       seatSwaps: 0,
+      castDenied: 0,
+      castGranted: 0,
     });
   });
 
@@ -793,5 +801,135 @@ describe("AvatarController: hàng ĐANG HIỆN không bị gỡ dưới chân c�
     ctl.tick(4 + 300);
     expect(anims.has(ctl.animKeyOf("A|walk-down"))).toBe(false); // không ai giữ: nhường chỗ cho C
     expect(ctl.bind(c, "C", "walk", "down", 5 + 300)).not.toBeNull();
+  });
+});
+
+describe("AvatarController.castAllowed: hàng niệm chiêu của người ở xa có phiếu + chỗ (#2458)", () => {
+  /** Người đã có chỗ ngồi (bind một hàng thường trước: cùng đường đi thật của cảnh). */
+  const seat = (ctl: AvatarController, look = "A", prio = -300): AvatarUser => {
+    const u = U();
+    ctl.bind(u, look, "idle", "down", 0, prio);
+    return u;
+  };
+
+  it("không phải trạng thái niệm chiêu, hoặc không giới hạn (mặc định / vô hạn): luôn true và không đếm gì", () => {
+    const a = make();
+    const u = seat(a.ctl);
+    expect(a.ctl.castAllowed(u, "A", "walk", "down", 0, -300)).toBe(true);
+    expect(a.ctl.castAllowed(u, "A", "cast_thrust", "down", 0, -300)).toBe(true); // không đặt castRowsPerSec
+    const inf = make({ castRowsPerSec: Number.POSITIVE_INFINITY });
+    const v = seat(inf.ctl);
+    for (const s of ["cast_thrust", "cast_sweep", "cast_slam"] as const)
+      expect(inf.ctl.castAllowed(v, "A", s, "down", 0, -300)).toBe(true);
+    expect(a.ctl.stats()).toMatchObject({ castDenied: 0, castGranted: 0 });
+    expect(inf.ctl.stats()).toMatchObject({ castDenied: 0, castGranted: 0 });
+  });
+
+  it("hàng MỚI tốn phiếu: tối đa max(2, tốc độ) hàng liền, hết phiếu thì false; qua thời gian được cộng phiếu lại theo tốc độ (2 / giây = 1 phiếu mỗi 500 ms)", () => {
+    const { ctl } = make({ castRowsPerSec: 2, pageCells: 24, lines: 4 });
+    // mỗi lần hỏi là MỘT người niệm khác nhau (quyết định được chốt theo người, xem test "chốt một lần")
+    const ask = (s: AvatarState, now: number) =>
+      ctl.castAllowed(seat(ctl), "A", s, "down", now, -300);
+    expect(ask("cast_thrust", 1000)).toBe(true);
+    expect(ask("cast_sweep", 1000)).toBe(true);
+    expect(ask("cast_raise", 1000)).toBe(false); // hết phiếu
+    expect(ask("cast_raise", 1400)).toBe(false); // mới 0,8 phiếu
+    expect(ask("cast_raise", 1500)).toBe(true); // đủ 1 phiếu
+    expect(ctl.stats()).toMatchObject({ castGranted: 3, castDenied: 2 });
+  });
+
+  it("quyết định CHỐT một lần cho mỗi lần niệm (A, #2473): bị từ chối thì suốt lần niệm đó vẫn false dù phiếu đã cộng lại, được phép thì vẫn true; đếm theo lần niệm, không theo khung; hết hạn thì quyết định lại", () => {
+    const { ctl } = make({ castRowsPerSec: 2, pageCells: 24, lines: 4 });
+    const u = seat(ctl);
+    ctl.castAllowed(seat(ctl), "A", "cast_sweep", "down", 1000, -300); // dùng hết burst 2 phiếu
+    ctl.castAllowed(seat(ctl), "A", "cast_raise", "down", 1000, -300);
+    for (const now of [1000, 1050, 1100])
+      // ba khung liền: cùng một lần niệm
+      expect(ctl.castAllowed(u, "A", "cast_thrust", "down", now, -300)).toBe(false);
+    expect(ctl.castAllowed(u, "A", "cast_thrust", "down", 1600, -300)).toBe(false); // phiếu đã cộng lại (1 phiếu) nhưng đã chốt: KHÔNG đổi slash -> cast giữa đòn
+    expect(ctl.stats()).toMatchObject({ castGranted: 2, castDenied: 1 });
+    expect(ctl.castAllowed(u, "A", "cast_thrust", "down", 2500, -300)).toBe(true); // hết hạn (1500 ms): lần niệm mới, quyết định lại, có phiếu
+    expect(ctl.castAllowed(u, "A", "cast_thrust", "down", 2600, -300)).toBe(true);
+    expect(ctl.stats()).toMatchObject({ castGranted: 3, castDenied: 1 });
+    u.castDecision = undefined; // hết niệm chiêu (AvatarSystem.frame xoá): lần niệm kế quyết định lại ngay
+    expect(ctl.castAllowed(u, "A", "cast_thrust", "down", 2700, -300)).toBe(true); // hàng đã sẵn / đang chờ: dùng chung
+  });
+
+  it("hàng ĐÃ có (sẵn sàng hoặc đang chờ vì người khác xin) dùng chung: true, không tốn phiếu, kể cả khi hết phiếu", () => {
+    const { ctl } = make({ castRowsPerSec: 1, pageCells: 24, lines: 4 });
+    const u = seat(ctl);
+    expect(ctl.castAllowed(u, "A", "cast_thrust", "down", 0, -300)).toBe(true);
+    expect(ctl.castAllowed(u, "A", "cast_sweep", "down", 0, -300)).toBe(true);
+    expect(ctl.castAllowed(u, "A", "cast_slam", "down", 0, -300)).toBe(false); // hết phiếu (burst 2)
+    const caster = U();
+    ctl.bind(caster, "A", "cast_thrust", "down", 0, -300); // xin hàng: đang chờ ghép
+    expect(ctl.cache.status("A|cast_thrust-down")).toBe("pending");
+    expect(ctl.castAllowed(U(), "A", "cast_thrust", "down", 0, -300)).toBe(true); // pending: dùng chung
+    ctl.tick(0);
+    ctl.tick(10); // khung đầu tạo trang (đắt) nên dừng sau một hàng
+    expect(ctl.cache.status("A|cast_thrust-down")).toBe("ready");
+    expect(ctl.castAllowed(U(), "A", "cast_thrust", "down", 20, -300)).toBe(true); // sẵn sàng: dùng chung, hết phiếu cũng được
+    // hướng trái dùng hàng `right`: chưa có hàng `right` nên là hàng MỚI, mà phiếu đã cạn (chưa đủ 1 giây)
+    expect(ctl.castAllowed(seat(ctl, "A"), "A", "cast_thrust", "left", 20, -300)).toBe(false);
+  });
+
+  it("người chưa có chỗ ngồi KHÔNG được đốt phiếu (false); người đứng ngay cạnh / chính mình (ưu tiên >= -8) không cần phiếu và không đếm", () => {
+    const { ctl } = make({ castRowsPerSec: 2, pageCells: 24, lines: 4 });
+    const standing = U(); // chưa từng bind: chưa có chỗ
+    for (let i = 0; i < 5; i++)
+      expect(ctl.castAllowed(standing, "A", "cast_thrust", "down", i * 10, -300)).toBe(false);
+    const seated = seat(ctl);
+    expect(ctl.castAllowed(seated, "A", "cast_thrust", "down", 100, -300)).toBe(true); // phiếu vẫn còn nguyên (burst 2)
+    expect(ctl.castAllowed(seated, "A", "cast_sweep", "down", 100, -300)).toBe(true);
+    for (const s of ["cast_raise", "cast_slam", "cast_channel"] as const) {
+      expect(ctl.castAllowed(seated, "A", s, "down", 100, 0)).toBe(true); // mình
+      expect(ctl.castAllowed(seated, "A", s, "down", 100, -8)).toBe(true); // ngay cạnh (biên)
+    }
+    expect(ctl.castAllowed(seated, "A", "cast_raise", "down", 100, -9)).toBe(false); // vừa quá biên và hết phiếu
+    expect(ctl.stats()).toMatchObject({ castGranted: 2, castDenied: 1 + 1 }); // 5 lần hỏi của người đứng = MỘT quyết định đã chốt
+  });
+
+  it("trang đầy hàng đi / đứng rảnh (chỉ gỡ được hàng niệm chiêu): người xa bị từ chối dù còn phiếu, người ngay cạnh vẫn được; hàng niệm chiêu rảnh thì gỡ được", () => {
+    // một trang 12 ô: 3 hàng idle (4 ô) ghép xong rồi thả
+    const full = () => {
+      const m = make({ castRowsPerSec: 100, pageCells: 12, lines: 1, maxPages: 1 });
+      for (const look of ["A", "B", "C"]) {
+        const u = seat(m.ctl, look);
+        m.ctl.tick(0);
+        m.ctl.unbind(u);
+      }
+      expect(m.ctl.stats().evicted).toBe(0);
+      return m;
+    };
+    const m = full();
+    const far = seat(m.ctl, "A", -300); // ghim lại hàng idle của A: chỗ còn lại cũng là hàng thường rảnh
+    expect(m.ctl.castAllowed(far, "A", "cast_thrust", "down", 10, -300)).toBe(false);
+    expect(m.ctl.castAllowed(far, "A", "cast_thrust", "down", 10, -5)).toBe(true); // ngay cạnh: được gỡ hàng khác
+    // đối chứng: có một hàng niệm chiêu rảnh trong trang thì người xa cũng được (gỡ nó)
+    const m2 = make({ castRowsPerSec: 100, pageCells: 12, lines: 1, maxPages: 1 });
+    const near = seat(m2.ctl, "A", 0);
+    m2.ctl.bind(near, "A", "cast_thrust", "down", 0, 0);
+    const other = seat(m2.ctl, "B", 0);
+    m2.ctl.bind(other, "B", "idle", "down", 0, 0);
+    m2.ctl.tick(0);
+    m2.ctl.unbind(near); // thả: hàng cast_thrust của A rảnh
+    const far2 = seat(m2.ctl, "C", -300);
+    expect(m2.ctl.castAllowed(far2, "C", "cast_slam", "down", 10, -300)).toBe(true);
+  });
+
+  it("bind của người xa xin hàng niệm chiêu ở chế độ `castOnly` (không đuổi hàng đi / đứng), người ngay cạnh thì không", () => {
+    const m = make({ castRowsPerSec: 100, pageCells: 12, lines: 1, maxPages: 1 });
+    const seen = (u: AvatarUser) => u.want?.castOnly;
+    const far = U();
+    m.ctl.bind(far, "A", "cast_thrust", "down", 0, -300);
+    const near = U();
+    m.ctl.bind(near, "B", "cast_thrust", "down", 0, -4);
+    const walker = U();
+    m.ctl.bind(walker, "C", "walk", "down", 0, -300);
+    expect([seen(far), seen(near), seen(walker)]).toEqual([true, false, false]);
+    const unlimited = make({ pageCells: 12, lines: 1 });
+    const u = U();
+    unlimited.ctl.bind(u, "A", "cast_thrust", "down", 0, -300);
+    expect(seen(u)).toBe(false); // không giới hạn: hành vi cũ
   });
 });

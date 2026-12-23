@@ -1,11 +1,13 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   ModalStack,
   isTypingElement,
   getFocusableElements,
   focusModal,
+  gameCanvasEl,
+  returnFocus,
   processEscapeKey,
   type EscapeHandlers,
   isReducedMotion,
@@ -658,5 +660,133 @@ describe("a11y: focusModal không cuộn tấm (tấm điện thoại cao hơn m
     const empty = modalOf([]);
     focusModal(empty.modal);
     expect(empty.focus).toHaveBeenCalledWith({ preventScroll: true });
+  });
+});
+
+describe("a11y: canvas game nhận focus bằng mã, trả focus sau khi đóng hộp (#2000 nợ (c), A duyệt 23/12)", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  /** Canvas giả: `attrs` là các thuộc tính; `focus` ghi lại lời gọi. */
+  const fakeCanvas = (attrs: Record<string, string> = {}) => {
+    const a = new Map(Object.entries(attrs));
+    return {
+      attrs: a,
+      focus: vi.fn(),
+      hasAttribute: (k: string) => a.has(k),
+      setAttribute: (k: string, v: string) => void a.set(k, v),
+    };
+  };
+  const stubDoc = (canvas: ReturnType<typeof fakeCanvas> | null, body: Element[] = []) => {
+    const query = vi.fn((sel: string) => (sel === "#game canvas" ? canvas : null));
+    vi.stubGlobal("document", {
+      querySelector: query,
+      body: { contains: (el: Element) => body.includes(el) },
+    });
+    return query;
+  };
+
+  it("gameCanvasEl: CHỈ tìm `#game canvas` (không dính canvas bản đồ nhỏ / xem trước), gắn tabindex=-1 khi chưa có, không đè tabindex đã có, null khi chưa có canvas", () => {
+    const c = fakeCanvas();
+    const q = stubDoc(c);
+    expect(gameCanvasEl()).toBe(c);
+    expect(q).toHaveBeenCalledWith("#game canvas");
+    expect(q).not.toHaveBeenCalledWith(expect.stringMatching(/^canvas|, canvas/));
+    expect(c.attrs.get("tabindex")).toBe("-1");
+    const keep = fakeCanvas({ tabindex: "0" });
+    stubDoc(keep);
+    gameCanvasEl();
+    expect(keep.attrs.get("tabindex")).toBe("0");
+    stubDoc(null);
+    expect(gameCanvasEl()).toBeNull();
+  });
+
+  it("returnFocus không có trigger: focus CANVAS (có tabindex=-1, preventScroll); trigger có `data-a11y-restore` còn trong trang thì focus trigger, KHÔNG đụng canvas", () => {
+    const c = fakeCanvas();
+    stubDoc(c);
+    returnFocus();
+    expect(c.focus).toHaveBeenCalledWith({ preventScroll: true });
+    expect(c.attrs.get("tabindex")).toBe("-1");
+    // trigger đánh dấu: focus trigger
+    const c2 = fakeCanvas();
+    const trigger = { dataset: { a11yRestore: "1" }, focus: vi.fn() } as unknown as HTMLElement;
+    stubDoc(c2, [trigger as unknown as Element]);
+    returnFocus(trigger);
+    expect(trigger.focus).toHaveBeenCalledTimes(1);
+    expect(c2.focus).not.toHaveBeenCalled();
+    // trigger không đánh dấu / đã rời trang: lùi về canvas
+    const loose = { dataset: {}, focus: vi.fn() } as unknown as HTMLElement;
+    returnFocus(loose);
+    expect(loose.focus).not.toHaveBeenCalled();
+    expect(c2.focus).toHaveBeenCalledTimes(1);
+  });
+
+  it("returnFocus (fallback canvas) KHÔNG giật focus khỏi phần tử nhìn thấy đang giữ nó; chỉ lấy lại khi focus lạc (BODY, trong hộp `hidden`, không còn được vẽ) (#2483 hồi quy social-shell)", () => {
+    const body = {} as Element;
+    const stubWithActive = (canvas: ReturnType<typeof fakeCanvas>, active: unknown) => {
+      vi.stubGlobal("document", {
+        querySelector: vi.fn((sel: string) => (sel === "#game canvas" ? canvas : null)),
+        body,
+        documentElement: {},
+        activeElement: active,
+      });
+    };
+    const el = (over: Record<string, unknown> = {}) => ({
+      closest: () => null,
+      getClientRects: () => [{}],
+      ...over,
+    });
+    // nút HUD nhìn thấy đang giữ focus: KHÔNG đụng
+    const c1 = fakeCanvas();
+    stubWithActive(c1, el());
+    returnFocus(null);
+    expect(c1.focus).not.toHaveBeenCalled();
+    // ô nhập (chat) nhìn thấy: cũng không đụng
+    const c1b = fakeCanvas();
+    stubWithActive(c1b, el({ tagName: "INPUT" }));
+    returnFocus();
+    expect(c1b.focus).not.toHaveBeenCalled();
+    // BODY / null: lấy lại
+    for (const lost of [body, null, undefined]) {
+      const c = fakeCanvas();
+      stubWithActive(c, lost);
+      returnFocus();
+      expect(c.focus, String(lost)).toHaveBeenCalledWith({ preventScroll: true });
+    }
+    // phần tử giữ focus nằm trong hộp đã `hidden`
+    const c2 = fakeCanvas();
+    stubWithActive(c2, el({ closest: (sel: string) => (sel === "[hidden]" ? {} : null) }));
+    returnFocus();
+    expect(c2.focus).toHaveBeenCalledTimes(1);
+    // phần tử giữ focus không còn được vẽ (không có hộp)
+    const c3 = fakeCanvas();
+    stubWithActive(c3, el({ getClientRects: () => [] }));
+    returnFocus();
+    expect(c3.focus).toHaveBeenCalledTimes(1);
+    // trigger đánh dấu vẫn thắng mọi thứ (không đổi)
+    const c4 = fakeCanvas();
+    stubWithActive(c4, el());
+    const trigger = { dataset: { a11yRestore: "1" }, focus: vi.fn() } as unknown as HTMLElement;
+    (document.body as unknown as { contains: (e: unknown) => boolean }).contains = () => true;
+    returnFocus(trigger);
+    expect(trigger.focus).toHaveBeenCalledTimes(1);
+    expect(c4.focus).not.toHaveBeenCalled();
+  });
+
+  it("returnFocus khi chưa có canvas: không ném lỗi, không làm gì", () => {
+    stubDoc(null);
+    expect(() => returnFocus()).not.toThrow();
+    expect(() => returnFocus(null)).not.toThrow();
+  });
+
+  it('tabindex=-1 KHÔNG vào bẫy Tab của hộp thoại (bộ chọn phần tử focus được loại `[tabindex="-1"]`), `main.ts` gọi gameCanvasEl lúc dựng game, và CSS tắt vòng focus của canvas', () => {
+    const here = path.dirname(new URL(import.meta.url).pathname);
+    const a11y = readFileSync(path.join(here, "a11y.ts"), "utf8");
+    expect(a11y).toContain(`[tabindex]:not([tabindex="-1"])`);
+    const main = readFileSync(path.join(here, "main.ts"), "utf8");
+    expect(main).toMatch(/import \{[^}]*\bgameCanvasEl\b[^}]*\} from "\.\/a11y";/);
+    expect(main).toMatch(/new Phaser\.Game\([\s\S]*?\n {2}gameCanvasEl\(\);/);
+    expect(main).toMatch(/Phaser\.Core\.Events\.READY, \(\) => void gameCanvasEl\(\)/);
+    const css = readFileSync(path.join(here, "style.css"), "utf8");
+    expect(css).toMatch(/#game canvas:focus,\s*#game canvas:focus-visible \{\s*outline: none;/);
   });
 });

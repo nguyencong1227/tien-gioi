@@ -1,5 +1,5 @@
-// Linh Viên Sơn: bản đồ yêu tộc thứ năm (mục 83 đợt 4, A5-5), NHÁNH PHỤ của Uy Vân Kinh, MỞ NHƯNG TRỐNG. Cũng là bản đồ SỬA TAY: mọi ca đọc BẢN DỰNG TỪ TỆP (`adoptTiledMapFiles`).
-// Giữ: cặp cổng `uy_van_dong` <-> `linh_vien_son_nam` trỏ ngược nhau, cổng phụ không phá luật của Uy Vân Kinh (cổng nam vẫn đứng đầu, ô cũ không đổi), bản đồ trống thật sự trống.
+// Linh Viên Sơn: bản đồ yêu tộc thứ năm (mục 83 đợt 4, A5-5), NHÁNH PHỤ của Uy Vân Kinh, Viên tộc sinh quái từ lát Viên-B (#2465), hai trùm từ Viên-C (#2486). Cũng là bản đồ SỬA TAY: mọi ca đọc BẢN DỰNG TỪ TỆP (`adoptTiledMapFiles`).
+// Giữ: cặp cổng `uy_van_dong` <-> `linh_vien_son_nam` trỏ ngược nhau, cổng phụ không phá luật của Uy Vân Kinh (cổng nam vẫn đứng đầu, ô cũ không đổi), bản đồ sinh đúng quái Viên.
 import { beforeAll, describe, expect, it } from "vitest";
 import { MONSTER_CAP, PLAYER_RADIUS } from "./game";
 import { portalLinkViolations } from "./map-checks";
@@ -76,9 +76,23 @@ describe("Linh Viên Sơn: đăng ký bản đồ yêu tộc thứ năm (mục 8
     expect(vien.inSafe(vien.townPx.x, vien.townPx.y)).toBe(true);
   });
 
-  it("MỞ NHƯNG TRỐNG: `monsterCap {}` ở sổ và tệp, KHÔNG rơi về MONSTER_CAP mặc định của Lạc Hà (mọi loài sinh 0)", () => {
-    expect(vien.def.monsterCap).toEqual({});
-    for (const kind of Object.keys(MONSTER_CAP)) expect(vien.monsterCapOf(kind), kind).toBe(0);
+  it("CHO SINH (#2465 Viên-B, #2486 Viên-C): `monsterCap` bảy loài Viên tộc + hai trùm mỗi con 1, tổng 66 (< 70), KHÔNG rơi về MONSTER_CAP mặc định của Lạc Hà", () => {
+    const cap = {
+      da_vien: 14,
+      vien_con: 12,
+      vien_linh: 12,
+      thong_ty_vien: 8,
+      vien_tinh_anh: 4,
+      thinh_kinh_bach_vien: 8,
+      bach_mi_vien_ton: 6,
+      vien_lao_to: 1,
+      thinh_phap_vien_vuong: 1,
+    };
+    expect(vien.def.monsterCap).toEqual(cap);
+    expect(Object.values(cap).reduce((a, n) => a + n, 0)).toBe(66);
+    for (const [kind, n] of Object.entries(cap)) expect(vien.monsterCapOf(kind), kind).toBe(n);
+    for (const kind of Object.keys(MONSTER_CAP))
+      if (!(kind in cap)) expect(vien.monsterCapOf(kind), kind).toBe(0);
   });
 
   it("cổng phụ KHÔNG đổi số quái của Uy Vân Kinh (chỉ thêm khu an toàn quanh cổng)", () => {

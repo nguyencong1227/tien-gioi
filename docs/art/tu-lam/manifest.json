@@ -757,6 +757,58 @@
         }
       ]
     },
+    "HU-02": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-02/T.png",
+          "chu_thich": "Kim Chung Tráo (Kim, self): MẪU hình hộ thể, 5 khung 64x72 neo chân (32, 62): chuông vàng úp xuống quanh người, lòng trong thấy nhân vật, ngân sóng ở miệng, tan thành đốm",
+          "co_goc": [64, 72],
+          "so_khung": 5,
+          "ngay": "2026-12-23"
+        }
+      ]
+    },
+    "HU-22": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-22/T.png",
+          "chu_thich": "Hỏa Vân Kiếm (Hỏa, cone): MẪU thư viện hình x hệ, 5 khung 64x96 neo người dùng (2, 48) hướng phải, vệt trăng khuyết lửa quét ±60°, mép ngoài lưỡi lửa lông phượng, tàn lửa nguội dần",
+          "co_goc": [64, 96],
+          "so_khung": 5,
+          "ngay": "2026-12-23"
+        }
+      ]
+    },
+    "HU-27": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-27/T.png",
+          "chu_thich": "Liệt Diễm Trận (Hỏa, zone): MẪU thư viện hình x hệ, 4 khung 96x96 lặp, tâm (48, 48), trận lửa trên đất: vòng sáng, sao sáu cánh mờ xoay, mười sáu lưỡi lửa dựng quanh vòng, tàn lửa",
+          "co_goc": [96, 96],
+          "so_khung": 4,
+          "ngay": "2026-12-23"
+        }
+      ]
+    },
+    "HU-38": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-38/T.png",
+          "chu_thich": "Huyền Băng Chỉ (Băng, line): MẪU hình tia, 5 khung 96x32 neo người dùng (2, 16) hướng phải: tụ ở đầu ngón, mũi băng đâm tới, tinh thể mọc hai bên, vỡ mảnh, bụi tuyết",
+          "co_goc": [96, 32],
+          "so_khung": 5,
+          "ngay": "2026-12-23"
+        }
+      ]
+    },
     "KK-01": {
       "doi_tuong": "Kiếm khí (đòn Ngự Kiếm cơ bản)",
       "hien_tai": {
@@ -772,6 +824,175 @@
           "co_goc": [48, 16],
           "so_khung": 1,
           "ngay": "2026-12-06"
+        }
+      ]
+    },
+    "NEN-01": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NEN-01/T.png",
+          "chu_thich": "màn đăng nhập 180x180 vẽ bằng mã: bình minh trên đỉnh núi, mặt trời ló sau núi xa, biển mây ba lớp, lầu gỗ hai tầng mái cong và cây thông cổ trên vách đá, hạc bay xa",
+          "co_goc": [180, 180],
+          "so_khung": 1,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "NEN-02": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NEN-02/T.png",
+          "chu_thich": "thẻ Lạc Hà Trấn 270x180 vẽ bằng mã: chiều xuân ấm, thị trấn nhà gỗ mái ngói bên kia sông, thuyền nhỏ có đèn, nước phản chiếu, hai cây đào hồng, núi xa có sương",
+          "co_goc": [270, 180],
+          "so_khung": 1,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "NEN-03": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NEN-03/T.png",
+          "chu_thich": "thẻ Hắc Phong Cốc 270x180 vẽ bằng mã: hẻm núi xám lam trời u ám, vách đá phân tầng hai bên, lối mòn uốn vào sâu, tháp canh đá đổ nát trên mỏm vách, gió tro, quạ",
+          "co_goc": [270, 180],
+          "so_khung": 1,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "NEN-04": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NEN-04/T.png",
+          "chu_thich": "thẻ Linh Hư Bí Cảnh 270x180 vẽ bằng mã: lòng hang lam ngọc, cột sáng từ khe trời, cụm tinh thể ngọc phát sáng, nấm sáng, hồ tĩnh phản chiếu, nhũ đá, đốm linh quang",
+          "co_goc": [270, 180],
+          "so_khung": 1,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "NEN-05": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NEN-05/T.png",
+          "chu_thich": "thẻ Âm Sương Trạch 270x180 vẽ bằng mã: đầm lầy lục rêu chìm trong sương nhiều lớp, cây chết trơ cành có rêu rủ, gò rêu, lau sậy, nước tù phản chiếu, lửa ma lục",
+          "co_goc": [270, 180],
+          "so_khung": 1,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "NEN-06": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NEN-06/T.png",
+          "chu_thich": "thẻ Hàn Vân Lĩnh 270x180 vẽ bằng mã: băng nguyên lam trắng, núi tuyết răng cưa, hồ đóng băng có vệt nứt, bờ tuyết, đá phủ tuyết, thông phủ tuyết, tuyết rơi",
+          "co_goc": [270, 180],
+          "so_khung": 1,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "NEN-07": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NEN-07/T.png",
+          "chu_thich": "thẻ trùm Xích Mãng 180x180 vẽ bằng mã: trăn đỏ khổng lồ vằn sẫm cuộn khúc trên tảng đá rêu, cổ ngẩng cao lè lưỡi, cành đào hồng hai góc trên, núi đá đỏ nhọn sau sương chiều",
+          "co_goc": [180, 180],
+          "so_khung": 1,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "NEN-08": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NEN-08/T.png",
+          "chu_thich": "thẻ trùm Hắc Giao 180x180 vẽ bằng mã: giao long đen vây gai sống lưng vồng mình trên bãi bùn rêu giữa đầm sương, cổ vươn cao há miệng nhe nanh, cây chết hai bên, nước phản chiếu",
+          "co_goc": [180, 180],
+          "so_khung": 1,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "NEN-09": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NEN-09/T.png",
+          "chu_thich": "thẻ trùm Thiên Hàn Vương 180x180 vẽ bằng mã: người khổng lồ băng cắt mặt như tinh thể, vương miện gai, mắt và lõi ngực sáng lam, viền sẫm và quầng hàn khí nổi trên hồ băng đêm bão tuyết",
+          "co_goc": [180, 180],
+          "so_khung": 1,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "NEN-10": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NEN-10/T.png",
+          "chu_thich": "thẻ trùm Linh Hư Yêu Vương 180x180 vẽ bằng mã: hươu lông lam sẫm đứng nghiêng trên gờ đá trong hang ngọc, gạc ngọc phát sáng nhiều nhánh, bờm sáng ở cổ, tinh thể ngọc và nấm sáng hai bên",
+          "co_goc": [180, 180],
+          "so_khung": 1,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "NEN-11": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NEN-11/T.png",
+          "chu_thich": "Hoàng Tuyền 320x180 vẽ bằng mã: đêm tím, trăng quầng đỏ, cầu Nại Hà vòm đá qua sông Vong Xuyên, Quỷ Môn bên trái, điện Diêm La mờ bên phải, bỉ ngạn đỏ ven bờ, đèn hồn lam ngọc",
+          "co_goc": [320, 180],
+          "so_khung": 1,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "NEN-12": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NEN-12/T.png",
+          "chu_thich": "nền đấu trường chặn đường 320x180 vẽ bằng mã: đèo núi hoang lúc hoàng hôn, đường đất uốn vào khe núi, bãi trống giữa, cờ đỏ rách trên cột nghiêng, cột đá mốc, xe hàng lật bánh gãy, cây khô, quạ",
+          "co_goc": [320, 180],
+          "so_khung": 1,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "NEN-13": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NEN-13/T.png",
+          "chu_thich": "nền trùm thế giới 320x180 vẽ bằng mã: đỉnh sét thiên kiếp, đêm bão tím, mắt mây kiếp xoáy có lõi sáng, sét giáng xuống đỉnh núi đá, hai nhánh sét phụ, đá vụn lơ lửng, nền đá cháy nứt sáng, mưa xiên",
+          "co_goc": [320, 180],
+          "so_khung": 1,
+          "ngay": "2026-12-23"
         }
       ]
     },
@@ -967,6 +1188,71 @@
           "co_goc": [36, 42],
           "so_khung": 1,
           "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "NPC-16": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-16/T.png",
+          "chu_thich": "lão thợ rèn Tuyết Đao 36x42: mũ lông trắng, râu bạc dài, da sói sẫm choàng vai, áo nâu + tạp dề da; búa rèn bên phải, tay trái cầm kìm kẹp sắt nung đỏ; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "NPC-17": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-17/T.png",
+          "chu_thich": "quan úy Tuyết Đao 36x42: mũ sắt chỏm lông xanh có che gáy, giáp lá thép, áo lam xám, ria tỉa; giáo dài bên phải; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "NPC-18": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-18/T.png",
+          "chu_thich": "lái buôn qua ải 36x42: mũ nỉ rộng vành chóp bằng cài lông chim đỏ, chòm râu dê, áo vàng đất viền vàng; gùi hàng có cuộn vải + hòm + bầu nước; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "NPC-19": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-19/T.png",
+          "chu_thich": "tán tu nữ 36x42: búi tóc cao cài trâm đỏ, tóc mai dài, mặt nữ, áo lục viền vàng; cây cung gỗ cao hơn người chống đất bên phải, bầu rượu đeo hông trái; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "NPC-20": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-20/T.png",
+          "chu_thich": "người xem cờ 36x42: khăn nho sinh, ria mảnh, áo lam ngọc viền trắng; hai tay ôm bàn cờ vây nhỏ trước ngực (lưới + quân đen trắng); cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-21"
         }
       ]
     },
@@ -1260,6 +1546,250 @@
         }
       ]
     },
+    "Q-29": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-29/T.png",
+          "chu_thich": "Huyền Băng Giao 66x50 x2 nhịp: giao dài bò thấp thân ống lam huyền, bốn chân vuốt băng bước chéo, hàng tinh thể băng cao dần về cổ, sừng pha lê, mắt trắng sáng, vệt sương dưới thân",
+          "co_goc": [66, 50],
+          "so_khung": 2,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "Q-30": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-30/T.png",
+          "chu_thich": "Hàn Giao Hộ Vệ 72x56 x2 nhịp: giao giáp dày, bốn chân trụ giáp gối vuốt xương bước chéo, tấm giáp rêu dọc lưng, đuôi gai quất, gai xương vai, một sừng gãy, sẹo ngang mặt, mắt vàng",
+          "co_goc": [72, 56],
+          "so_khung": 2,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "Q-31": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-31/T.png",
+          "chu_thich": "Sa Hạt 69x49 x2 nhịp: bọ cạp cát nhỏ thân thon vàng cát, càng mảnh, đuôi năm đốt, vệt cát tung sau chân",
+          "co_goc": [69, 49],
+          "so_khung": 2,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "Q-32": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-32/T.png",
+          "chu_thich": "Mê Hạt Vệ 73x52 x2 nhịp: bọ cạp nâu canh mộ đội MẶT NẠ XƯƠNG trắng hốc mắt lam, hàng gai xương trên lưng, dải vải tang rách",
+          "co_goc": [73, 52],
+          "so_khung": 2,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "Q-33": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-33/T.png",
+          "chu_thich": "Thiết Giáp Hạt 96x68 x2 nhịp: bọ cạp bọc giáp tấm sắt có đinh tán và vệt gỉ, CÀNG RẤT TO, đuôi dày, mắt cam",
+          "co_goc": [96, 68],
+          "so_khung": 2,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "Q-34": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-34/T.png",
+          "chu_thich": "Huyết Vĩ Hạt 83x58 x2 nhịp: thân nâu sẫm, ĐUÔI ĐỎ MÁU rực dần về ngòi, giọt máu nhỏ dưới ngòi, mắt đỏ",
+          "co_goc": [83, 58],
+          "so_khung": 2,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "Q-35": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-35/T.png",
+          "chu_thich": "Cửu Tiết Hạt 106x75 x2 nhịp: bọ cạp vàng đồng, đuôi CHÍN ĐỐT cong rất cao (đốt có vành sáng), bụi cát cuộn dưới chân",
+          "co_goc": [106, 75],
+          "so_khung": 2,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "Q-36": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-36/T.png",
+          "chu_thich": "Thiên Độc Hạt 88x63 x2 nhịp: thân tím, túi độc phát sáng trên lưng, ngòi nhỏ giọt độc tím, sương độc quanh miệng",
+          "co_goc": [88, 63],
+          "so_khung": 2,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "Q-75": {
+      "doi_tuong": "Dã Viên",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-75/hien-tai.png",
+        "chu_thich": "đang mượn hình Hôi Lang đổi màu",
+        "co_goc": [40, 40]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-75/T.png",
+          "chu_thich": "Dã Viên 40x40 x2 nhịp: vượn hoang nhỏ chạy bốn chân, đuôi dài cong móc câu, vác túi vải giật được, tay cầm hòn đá",
+          "co_goc": [40, 40],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-76": {
+      "doi_tuong": "Bạch Viên",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-76/hien-tai.png",
+        "chu_thich": "đang mượn hình Hôi Lang đổi màu",
+        "co_goc": [40, 40]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-76/T.png",
+          "chu_thich": "Bạch Viên 40x40 x2 nhịp: vượn trắng con ngồi xếp bằng trên phiến đá, tay lần chuỗi quả rừng đỏ, nhịp 2 mở miệng nhại kinh",
+          "co_goc": [40, 40],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-77": {
+      "doi_tuong": "Linh Viên",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-77/hien-tai.png",
+        "chu_thich": "đang mượn hình Hôi Lang đổi màu",
+        "co_goc": [40, 40]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-77/T.png",
+          "chu_thich": "Linh Viên 40x40 x2 nhịp: vượn lông xanh rêu đứng hai chân, vòng lá trên đầu, nâng quả cầu linh khí xanh, nhịp 2 cầu lớn lên",
+          "co_goc": [40, 40],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-78": {
+      "doi_tuong": "Thông Tý Viên",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-78/hien-tai.png",
+        "chu_thich": "đang mượn hình Hôi Lang đổi màu",
+        "co_goc": [40, 40]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-78/T.png",
+          "chu_thich": "Thông Tý Viên 40x40 x2 nhịp: vượn vàng nâu thân nhỏ, hai tay dài chạm đất đung đưa ngược nhịp, ấn đồng vuông đeo trước ngực",
+          "co_goc": [40, 40],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-79": {
+      "doi_tuong": "Kim Cương Viên",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-79/hien-tai.png",
+        "chu_thich": "đang mượn hình Hắc Hổ đổi màu",
+        "co_goc": [48, 48]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-79/T.png",
+          "chu_thich": "Kim Cương Viên 48x48 x2 nhịp: vượn đồng vai rộng chống nắm đấm, da kim loại bóng, hai hàng sẹo hương đốt trên lưng, đai sắt đinh tán",
+          "co_goc": [48, 48],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-80": {
+      "doi_tuong": "Thính Kinh Bạch Viên",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-80/hien-tai.png",
+        "chu_thich": "đang mượn hình Hắc Hổ đổi màu",
+        "co_goc": [48, 48]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-80/T.png",
+          "chu_thich": "Thính Kinh Bạch Viên 48x48 x2 nhịp: vượn trắng già đứng, khăn cam vắt vai, mở cuộn kinh trước ngực, nhịp 2 giơ ngón tay giảng",
+          "co_goc": [48, 48],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-81": {
+      "doi_tuong": "Bạch Mi Viên Tôn",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-81/hien-tai.png",
+        "chu_thich": "đang mượn hình Hắc Hổ đổi màu",
+        "co_goc": [48, 48]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "Q-81/T.png",
+          "chu_thich": "Bạch Mi Viên Tôn 48x48 x2 nhịp: vượn xám bạc lưng còng, lông mày trắng dài chấm vai bay theo nhịp, móng dài cào vách đá toé mảnh vụn",
+          "co_goc": [48, 48],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
     "T-01": {
       "phuong_an": [
         {
@@ -1309,6 +1839,292 @@
           "co_goc": [72, 72],
           "so_khung": 2,
           "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "T-17": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "T-17/T.png",
+          "chu_thich": "Vạn Kiếm Oán Hồn 102x126 x2 nhịp: hồn tướng giáp ma lơ lửng, vòng kiếm xoè sau lưng, thân cắm kiếm gãy, mặt nạ tối hai mắt sáng, nửa dưới tan thành khói",
+          "co_goc": [102, 126],
+          "so_khung": 2,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "T-18": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "T-18/T.png",
+          "chu_thich": "Ngũ Tổ Tàn Trận 150x110 x2 nhịp: năm lão tổ năm sắc, mỗi người một dáng + pháp khí (ấn đá, mộc trượng, lửa, cầu nước, kiếm), nhịp 2 cùng giơ lên; đĩa đồng vỡ phía sau, trận đồ sao sáng dưới chân",
+          "co_goc": [150, 110],
+          "so_khung": 2,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "T-19": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "T-19/T.png",
+          "chu_thich": "Tàn Bằng Lão Tổ 108x84 x2 nhịp: chim Bằng cổ lông băng, một cánh lành xoè cao nhiều lớp lông, một cánh gãy rách rủ sau lưng, mỏ móc vàng, mào vuốt sau, mắt sáng, sương băng bay",
+          "co_goc": [108, 84],
+          "so_khung": 2,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "T-20": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "T-20/T.png",
+          "chu_thich": "Hổ Hoàng Tàn Hồn 126x88 x2 nhịp: hổ hồn tàn đen than vai u cao, vằn than hồng rực, bờm lửa dọc gáy, mắt rực, nanh kiếm; nửa sau tan thành tàn tro bay, đuôi cháy thành ngọn lửa",
+          "co_goc": [126, 88],
+          "so_khung": 2,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "T-21": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "T-21/T.png",
+          "chu_thich": "Tàn hồn Yêu Hoàng 120x108 x2 nhịp: đế vương áo bào tím đen viền vàng, vương miện gãy một ngọn + đôi sừng ngà, mắt vàng, giáp vai gai, xích phong ấn đứt ở cổ tay, gấu áo tan khói",
+          "co_goc": [120, 108],
+          "so_khung": 2,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "T-22": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "T-22/T.png",
+          "chu_thich": "Ngọc Diện Hồ Cơ 64x64 x2 nhịp (khung MỚI): hồ nữ hoá hình, mặt ngọc trắng, tai cáo, búi tóc đen trâm vàng, áo lụa hồng, quạt vàng, ba đuôi cáo kem xoè sau lưng, hồ hoả hồng bay quanh",
+          "co_goc": [64, 64],
+          "so_khung": 2,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "T-23": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "T-23/T.png",
+          "chu_thich": "Vạn Tướng Hồ Vương 72x72 x2 nhịp (khung MỚI): hồ vương lông vàng kim đứng nghiêng, chín đuôi xoè quạt sau lưng mũi bạc, mặt che mặt nạ trắng vân vàng chỉ lộ khe mắt đỏ, bóng ảo phân thân mờ phía sau",
+          "co_goc": [72, 72],
+          "so_khung": 2,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "T-24": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "T-24/T.png",
+          "chu_thich": "Huyền Lân Xà Quân 64x64 x2 nhịp (khung MỚI): mãng xà vảy đen ánh lục cuộn hai vòng, cổ dựng cao bụng ngà, mắt vàng lục, vảy bám tro hương xám, ba nén hương cháy đỏ cắm giữa vòng cuộn, khói hương bay",
+          "co_goc": [64, 64],
+          "so_khung": 2,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "T-25": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "T-25/T.png",
+          "chu_thich": "Bách Miếu Xà Vương 72x72 x2 nhịp (khung MỚI): mãng xà như pho tượng đá rêu được thờ, vảy nứt thếp vàng bong, mũ rắn viền vàng, vương miện, dải lụa đỏ buộc cổ, khói hương chảy về thân, xác da lột",
+          "co_goc": [72, 72],
+          "so_khung": 2,
+          "ngay": "2026-12-21"
+        }
+      ]
+    },
+    "T-26": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "T-26/T.png",
+          "chu_thich": "Đại Thánh Viên 80x72 x2 nhịp (khung MỚI): cụ vượn lông nâu chống hai nắm tay, rêu phủ vai và lưng, mầm cây mọc trên lưng, mày và râu bạc, mắt vàng, đốm sáng bay quanh đầu",
+          "co_goc": [80, 72],
+          "so_khung": 2,
+          "ngay": "2026-12-23"
+        }
+      ]
+    },
+    "T-27": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "T-27/T.png",
+          "chu_thich": "Thính Pháp Viên Vương 88x80 x2 nhịp (khung MỚI): vượn trắng đứng tấn, áo tăng cam hở một vai, chuỗi hạt gỗ lớn, vòng vàng trên trán, một tay dựng chưởng, vòng kim thân sau lưng",
+          "co_goc": [88, 80],
+          "so_khung": 2,
+          "ngay": "2026-12-23"
+        }
+      ]
+    },
+    "T-28": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "T-28/T.png",
+          "chu_thich": "Bạch Sát Hổ Vương 88x80 x2 nhịp (khung MỚI): hổ trắng vằn đen vai u, giọt máu đỏ giữa trán, mắt xanh, há miệng lộ nanh, cỏ sắc như lưỡi dao mọc dưới chân, vệt sát khí bạc",
+          "co_goc": [88, 80],
+          "so_khung": 2,
+          "ngay": "2026-12-23"
+        }
+      ]
+    },
+    "T-29": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "T-29/T.png",
+          "chu_thich": "U Hùng Vương 96x88 x2 nhịp (khung MỚI): gấu khổng lồ đứng thẳng, vết thệ ấn Tuyết Bằng hình chim xoè cánh sáng băng trên ngực, đá phủ tuyết mọc trên vai, nhịp 2 giơ chưởng và gầm",
+          "co_goc": [96, 88],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "UI-01": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm (ảnh chụp trong game)",
+          "anh": "UI-01/T.png",
+          "chu_thich": "ảnh chụp bản tự làm ĐANG BẬT trong game: góc trên trái hộp 'Đạo Thể', nét viền kép, góc ke vàng, nền mực",
+          "co_goc": [150, 84],
+          "so_khung": 1,
+          "ngay": "2026-12-23"
+        }
+      ]
+    },
+    "UI-02": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm (ảnh chụp trong game)",
+          "anh": "UI-02/T.png",
+          "chu_thich": "ảnh chụp bản tự làm ĐANG BẬT trong game: hai nút menu, khung 1 cả hai lúc thường, khung 2 nút 'Nhân vật' đang mở bảng (sáng vàng)",
+          "co_goc": [80, 46],
+          "so_khung": 2,
+          "ngay": "2026-12-23"
+        }
+      ]
+    },
+    "UI-03": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm (ảnh chụp trong game)",
+          "anh": "UI-03/T.png",
+          "chu_thich": "ảnh chụp bản tự làm ĐANG BẬT trong game: ba thanh khí huyết / linh lực / tu vi có vạch chia, chữ số nằm trên thanh",
+          "co_goc": [244, 52],
+          "so_khung": 1,
+          "ngay": "2026-12-23"
+        }
+      ]
+    },
+    "UI-04": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm (ảnh chụp trong game)",
+          "anh": "UI-04/T.png",
+          "chu_thich": "ảnh chụp bản tự làm ĐANG BẬT trong game: ô 'Huyết' còn đan (sáng) và ô 'Linh' đã hết (mờ)",
+          "co_goc": [116, 54],
+          "so_khung": 1,
+          "ngay": "2026-12-23"
+        }
+      ]
+    },
+    "UI-05": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "UI-05/T.png",
+          "chu_thich": "con trỏ kiếm ngọc 32x32 (chỉ máy tính có chuột), điểm bấm ở mũi kiếm: thường (thép lam) / bấm được (rực vàng) / không được (xỉn + vòng cấm đỏ)",
+          "co_goc": [32, 32],
+          "so_khung": 3,
+          "ngay": "2026-12-23"
+        }
+      ]
+    },
+    "UI-06": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm (ảnh chụp trong game)",
+          "anh": "UI-06/T.png",
+          "chu_thich": "ảnh chụp bản tự làm ĐANG BẬT trong game: khung 1 vạch nét bút dưới tiêu đề, khung 2 góc ke dưới trái của hộp 'Đạo Thể'",
+          "co_goc": [215, 32],
+          "so_khung": 2,
+          "ngay": "2026-12-23"
+        }
+      ]
+    },
+    "UI-07": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm (ảnh chụp trong game)",
+          "anh": "UI-07/T.png",
+          "chu_thich": "ảnh chụp bản tự làm ĐANG BẬT (Cài đặt), ba lát cắt rời nên chữ bị cụt: 1 thanh trượt (hình gốc, vàng), 2 ô đã tích (ấn vàng, dấu tích pixel), 3 ô chưa tích",
+          "co_goc": [287, 22],
+          "so_khung": 3,
+          "ngay": "2026-12-23"
+        }
+      ]
+    },
+    "UI-08": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm (ảnh chụp trong game)",
+          "anh": "UI-08/T.png",
+          "chu_thich": "ảnh chụp bản tự làm ĐANG BẬT trong game: Đột phá, Đả tọa, Kiếm khí, Chém; ký hiệu nét bút, vành vàng",
+          "co_goc": [156, 156],
+          "so_khung": 1,
+          "ngay": "2026-12-23"
+        }
+      ]
+    },
+    "UI-09": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "UI-09/T.png",
+          "chu_thich": "huy hiệu 20x20 đứng cạnh tên + số giây: đế vát son = có hại, đế tròn ngọc = có lợi; 14 trạng thái + mẫu phù hệ và dấu hệ (Hỏa)",
+          "co_goc": [20, 20],
+          "so_khung": 16,
+          "ngay": "2026-12-23"
         }
       ]
     },
@@ -5295,82 +6111,6 @@
           "chu": "T",
           "ten": "tự làm v1",
           "anh": "VP-264/T.png",
-          "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
-          "so_khung": 1,
-          "ngay": "2026-12-05"
-        }
-      ]
-    },
-    "VP-265": {
-      "doi_tuong": "Thi Hống Công",
-      "nhom": "VP",
-      "hien_tai": {
-        "anh": "VP-265/hien-tai.png",
-        "chu_thich": "hiện tại (hình đang dùng trong game)"
-      },
-      "phuong_an": [
-        {
-          "chu": "T",
-          "ten": "tự làm v1",
-          "anh": "VP-265/T.png",
-          "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
-          "so_khung": 1,
-          "ngay": "2026-12-05"
-        }
-      ]
-    },
-    "VP-266": {
-      "doi_tuong": "Tử Trúc Kiếm Kinh",
-      "nhom": "VP",
-      "hien_tai": {
-        "anh": "VP-266/hien-tai.png",
-        "chu_thich": "hiện tại (hình đang dùng trong game)"
-      },
-      "phuong_an": [
-        {
-          "chu": "T",
-          "ten": "tự làm v1",
-          "anh": "VP-266/T.png",
-          "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
-          "so_khung": 1,
-          "ngay": "2026-12-05"
-        }
-      ]
-    },
-    "VP-267": {
-      "doi_tuong": "Khô Vinh Vạn Mộc Kinh",
-      "nhom": "VP",
-      "hien_tai": {
-        "anh": "VP-267/hien-tai.png",
-        "chu_thich": "hiện tại (hình đang dùng trong game)"
-      },
-      "phuong_an": [
-        {
-          "chu": "T",
-          "ten": "tự làm v1",
-          "anh": "VP-267/T.png",
-          "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
-          "co_goc": [24, 24],
-          "so_khung": 1,
-          "ngay": "2026-12-05"
-        }
-      ]
-    },
-    "VP-268": {
-      "doi_tuong": "Thiên Lôi Chính Pháp",
-      "nhom": "VP",
-      "hien_tai": {
-        "anh": "VP-268/hien-tai.png",
-        "chu_thich": "hiện tại (hình đang dùng trong game)"
-      },
-      "phuong_an": [
-        {
-          "chu": "T",
-          "ten": "tự làm v1",
-          "anh": "VP-268/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
           "co_goc": [24, 24],
           "so_khung": 1,

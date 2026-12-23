@@ -41,7 +41,7 @@ export interface SalonDeps {
   /** Tin `wardrobe` thô gần nhất (chưa tin: `readWardrobe` làm sạch). */
   getWardrobeRaw: () => unknown;
   /** Ngoại hình công khai của chính mình (`Player.look`, `Player.gender`) hoặc `undefined` khi chưa vào phòng. */
-  getAppearance: () => { look: unknown; gender: unknown } | undefined;
+  getAppearance: () => { look: unknown; gender: unknown; robe?: unknown } | undefined;
   /** Linh thạch đang có (chỉ để báo giá / khoá nút; máy chủ kiểm lại). */
   getCoin: () => number;
   /** Gửi `lookSalon` (nội dung đã qua `salonPayload`). */
@@ -92,7 +92,7 @@ function render(): void {
   $("sl-status").textContent = wd
     ? ""
     : "Chưa nhận được bảng giá từ máy chủ: tính theo phí mặc định.";
-  ensurePreview().core.setLook(gender, draft);
+  ensurePreview().core.setLook(gender, draft, app?.robe);
 }
 
 function ensurePreview(): LookPreview {

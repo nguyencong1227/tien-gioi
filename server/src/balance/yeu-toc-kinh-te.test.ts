@@ -3,6 +3,9 @@
 // Lát Ma Xà Hoang-A (D) thêm id vào `YEU_TOC` và bảng bậc tương ứng; lát B (cho sinh) đổi ca "CHƯA SINH" có chủ ý.
 import { describe, expect, it } from "vitest";
 import {
+  COIN_DROPS,
+  MAPS,
+  MONSTER_CAP,
   BOSSES,
   MONSTER_BY_ID,
   MONSTER_REALM,
@@ -372,13 +375,13 @@ describe("Xà tộc: hai trùm (lát Xà-A2): kind `boss: true` mượn khung ha
   });
 });
 
-// ---- Hùng tộc ở U Hùng Lĩnh (mục 83 lát Hùng-A1, #2290): bảy loài (6 thường + tinh anh), CHƯA SINH. ----
+// ---- Hùng tộc ở U Hùng Lĩnh (mục 83 lát Hùng-A1, #2290): bảy loài (6 thường + tinh anh), SINH từ lát Hùng-B (#2508). ----
 // Đo bằng CHÍNH mô hình cân bằng của `simulate.ts`. Luật: bậc Nguyên Anh (4);
 // KHÔNG an toàn cho người Kim Đan (không cày sớm); mỗi loài an toàn solo ở ít nhất một bậc Nguyên Anh (bãi đầy đủ viable cho Nguyên Anh);
 // khi săn được, tu vi / giờ trong 0,8-1,2x Cốt Tượng (vai Đòn nặng neo, an toàn mọi bậc — `doc_tuoc` độc nên KHÔNG solo được, cận lạc quan);
 // hình MƯỢN khung `ho` (gấu quadruped lông); không đường tắt (Linh thạch <= 2x Cốt Tượng cùng bậc).
 // Dải khó dần theo thiết kế (hung_au dễ → thái_nhac_hung khó): con lớn máu dày nên CHƯA an toàn ở bậc thấp, như chính năm vai Nguyên Anh thật (phong_nha / doc_tuoc cũng KHÔNG an toàn mọi bậc).
-describe("Hùng tộc: dữ liệu (hình mượn ho, bậc Nguyên Anh, chưa sinh)", () => {
+describe("Hùng tộc: dữ liệu (hình mượn ho, bậc Nguyên Anh, sinh ở U Hùng Lĩnh)", () => {
   it("đủ bảy loài, bậc Nguyên Anh (4), `art` mượn khung `ho` có tranh thật và qua `monsterArtViolations`, `radius` gần quái mượn (<= 6 px)", () => {
     for (const id of HUNG_TOC) expect(MONSTER_BY_ID[id], id).toBeDefined();
     for (const id of HUNG_TOC) expect(MONSTER_REALM[id], id).toBe(4);
@@ -397,11 +400,18 @@ describe("Hùng tộc: dữ liệu (hình mượn ho, bậc Nguyên Anh, chưa s
     }
   });
 
-  it("CHƯA SINH (lát Hùng-B): U Hùng Lĩnh + Lạc Hà đều 0 mọi loài", () => {
+  it("SINH ở lát Hùng-B (+ trùm #2525): Lạc Hà / Hàn Vân không sinh loài Hùng nào; U Hùng Lĩnh sinh ĐÚNG bảy loài + trùm U Hùng Vương (tổng 65 < 70), mọi loài khác 0", () => {
     const uhl = getMap("u_hung_linh")!;
-    const lacHa = getMap("lac_ha");
-    for (const id of HUNG_TOC) expect(uhl.monsterCapOf(id), `u_hung_linh ${id}`).toBe(0);
-    for (const id of HUNG_TOC) expect(lacHa?.monsterCapOf(id), `lac_ha ${id}`).toBe(0);
+    for (const map of ["lac_ha", "han_van"])
+      for (const id of HUNG_TOC) expect(getMap(map)!.monsterCapOf(id), `${map} ${id}`).toBe(0);
+    for (const id of HUNG_TOC) expect(uhl.monsterCapOf(id), id).toBeGreaterThan(0);
+    for (const m of MONSTERS)
+      if (![...HUNG_TOC, "u_hung_vuong"].includes(m.id as never))
+        expect(uhl.monsterCapOf(m.id), `u_hung_linh ${m.id}`).toBe(0);
+    expect(HUNG_TOC.reduce((a, id) => a + uhl.monsterCapOf(id), 0)).toBe(64);
+    expect(uhl.monsterCapOf("u_hung_vuong")).toBe(1);
+    for (const map of ["lac_ha", "han_van"])
+      expect(getMap(map)!.monsterCapOf("u_hung_vuong"), map).toBe(0);
   });
 
   it("không loài nào `boss: true` và `exp` > 0; đúng bảy loài thường", () => {
@@ -454,6 +464,7 @@ const HO_COP_TOC = [
   "ho_liet_vuong",
   "bach_ngach_ho",
 ] as const;
+const TRUM_HO_COP = "bach_sat_ho_vuong";
 const HO_COP_GONG_LAO = ["ho_au", "bach_van_thieu_ho", "ho_van", "ho_liet_vuong"];
 
 describe("Hổ tộc (Liệt Hổ Hoang): dữ liệu (hình mượn ho, bậc Hóa Thần, sinh ở Liệt Hổ Hoang)", () => {
@@ -491,7 +502,7 @@ describe("Hổ tộc (Liệt Hổ Hoang): dữ liệu (hình mượn ho, bậc H
       for (const id of HO_COP_TOC) expect(getMap(map)!.monsterCapOf(id), `${map} ${id}`).toBe(0);
     for (const id of HO_COP_TOC) expect(lhh.monsterCapOf(id), id).toBeGreaterThan(0);
     for (const m of MONSTERS)
-      if (!HO_COP_TOC.includes(m.id as (typeof HO_COP_TOC)[number]))
+      if (!HO_COP_TOC.includes(m.id as (typeof HO_COP_TOC)[number]) && m.id !== TRUM_HO_COP)
         expect(lhh.monsterCapOf(m.id), `liet_ho_hoang ${m.id}`).toBe(0);
     expect(HO_COP_TOC.reduce((a, id) => a + lhh.monsterCapOf(id), 0)).toBe(64);
   });
@@ -519,6 +530,28 @@ describe("Hổ tộc: Hóa Thần, cùng nhịp sói Lang Hoang (không cày s�
   });
 });
 
+describe("Hổ tộc: trùm chương Bạch Sát Hổ Vương (lát Hổ-C, #2480): sinh đúng một con, không đường tắt", () => {
+  it("CHO SINH: đúng 1 con ở Liệt Hổ Hoang, không ở bản đồ nào khác (kể cả mặc định Lạc Hà)", () => {
+    for (const md of MAPS)
+      expect(getMap(md.id)!.monsterCapOf(TRUM_HO_COP), md.id).toBe(
+        md.id === "liet_ho_hoang" ? 1 : 0,
+      );
+    expect(MONSTER_CAP[TRUM_HO_COP]).toBe(0);
+  });
+
+  it("tu vi và Linh thạch trên mỗi máu trùm không quá 1,1 lần Thiên Lang Vương (trùm Hóa Thần làm mốc)", () => {
+    const perHp = (id: string) => {
+      const m = MONSTER_BY_ID[id]!;
+      const c = COIN_DROPS[id]!;
+      return { exp: m.exp / m.hp, coin: (c.chance * (c.min + c.max)) / 2 / m.hp };
+    };
+    const ho = perHp(TRUM_HO_COP);
+    const moc = perHp("thien_lang_vuong");
+    expect(ho.exp / moc.exp).toBeLessThanOrEqual(1.1);
+    expect(ho.coin / moc.coin).toBeLessThanOrEqual(1.1);
+  });
+});
+
 const VIEN_TOC = [
   "da_vien",
   "vien_con",
@@ -531,7 +564,7 @@ const VIEN_TOC = [
 const VIEN_LAO = ["da_vien", "vien_con"];
 const VIEN_BAN = ["vien_linh", "thong_ty_vien", "thinh_kinh_bach_vien"];
 
-describe("Viên tộc (Linh Viên Sơn): dữ liệu (hình mượn, bậc Hóa Thần, chưa sinh)", () => {
+describe("Viên tộc (Linh Viên Sơn): dữ liệu (hình mượn, bậc Hóa Thần, sinh ở Linh Viên Sơn)", () => {
   it("đủ bảy loài, bậc Hóa Thần (5), `art` mượn khung `lang` / `ho` có tranh thật, `radius` gần quái mượn (<= 6 px)", () => {
     for (const id of VIEN_TOC) {
       const m = MONSTER_BY_ID[id];
@@ -568,9 +601,19 @@ describe("Viên tộc (Linh Viên Sơn): dữ liệu (hình mượn, bậc Hóa 
       );
   });
 
-  it("CHƯA SINH: Linh Viên Sơn + Lạc Hà + Uy Vân Kinh đều 0", () => {
-    for (const map of ["linh_vien_son", "lac_ha", "uy_van"])
+  it("SINH ở lát Viên-B / Viên-C: Lạc Hà / Uy Vân Kinh không sinh loài Viên nào; Linh Viên Sơn sinh ĐÚNG bảy loài + hai trùm (tổng 66 < 70), mọi loài khác 0", () => {
+    const lvs = getMap("linh_vien_son")!;
+    for (const map of ["lac_ha", "uy_van"])
       for (const id of VIEN_TOC) expect(getMap(map)!.monsterCapOf(id), `${map} ${id}`).toBe(0);
+    for (const id of VIEN_TOC) expect(lvs.monsterCapOf(id), id).toBeGreaterThan(0);
+    for (const m of MONSTERS)
+      if (![...VIEN_TOC, ...TRUM_VIEN].includes(m.id as never))
+        expect(lvs.monsterCapOf(m.id), `linh_vien_son ${m.id}`).toBe(0);
+    expect(VIEN_TOC.reduce((a, id) => a + lvs.monsterCapOf(id), 0)).toBe(64);
+    for (const id of TRUM_VIEN) {
+      expect(lvs.monsterCapOf(id), id).toBe(1);
+      expect(getMap("uy_van")!.monsterCapOf(id), id).toBe(0);
+    }
   });
 });
 
@@ -591,6 +634,65 @@ describe("Viên tộc: Hóa Thần, cùng nhịp Dã Lang (không cày sớm, kh
         const e = monsterEconomy(MONSTER_BY_ID[id], 5, t)!;
         expect(e.totalCoinPerHour / soiCoin, `${id} t${t} Linh thạch`).toBeLessThanOrEqual(2);
       }
+    }
+  });
+});
+
+// ---- Hai trùm Viên tộc ở Linh Viên Sơn (lát Viên-A2, #2443; sinh từ #2486). ----
+const TRUM_VIEN = ["vien_lao_to", "thinh_phap_vien_vuong"] as const;
+
+describe("Viên tộc: hai trùm (lát Viên-A2): kind `boss: true` mượn khung ho, bộ chiêu qua `bossViolations`", () => {
+  it("dữ liệu: bậc Hóa Thần, `art` mượn `ho` (radius <= 6 px), chỉ sinh ở Linh Viên Sơn, máu / công ngang trùm Uy Vân Kinh cùng vai", () => {
+    for (const id of TRUM_VIEN) {
+      const m = MONSTER_BY_ID[id];
+      expect(m.boss, id).toBe(true);
+      expect(MONSTER_REALM[id], id).toBe(5);
+      expect(m.art?.like, id).toBe("ho");
+      expect(Math.abs(m.radius - MONSTER_BY_ID.ho.radius), id).toBeLessThanOrEqual(6);
+      for (const map of ["lac_ha", "uy_van"])
+        expect(getMap(map)!.monsterCapOf(id), `${map} ${id}`).toBe(0);
+      expect(getMap("linh_vien_son")!.monsterCapOf(id), id).toBe(1);
+    }
+    expect(monsterArtViolations()).toEqual([]);
+    const pairs = [
+      ["vien_lao_to", "huyet_hai_lao_ma"],
+      ["thinh_phap_vien_vuong", "huyet_ma_ho_phap"],
+    ] as const;
+    for (const [id, neo] of pairs) {
+      expect(MONSTER_BY_ID[id].hp, id).toBe(MONSTER_BY_ID[neo].hp);
+      expect(MONSTER_BY_ID[id].atk, id).toBe(MONSTER_BY_ID[neo].atk);
+      expect(bossStep(bossDef(id)).step, id).toBe(bossStep(bossDef(neo)).step);
+    }
+  });
+
+  it("bộ chiêu: Đại Thánh không triệu hồi / hồi máu, cuồng nộ từ 55 %; Thính Pháp gọi một Thính Kinh Bạch Viên từ 50 %, cuồng nộ từ 25 %, có chiêu hồi cắt được", () => {
+    const nho = bossDef("vien_lao_to");
+    const chuong = bossDef("thinh_phap_vien_vuong");
+    expect(nho.maxAdds).toBe(0);
+    expect(nho.abilities.some((a) => a.shape.t === "heal" || a.shape.t === "summon")).toBe(false);
+    expect(nho.phases.map((p) => p.fromHp)).toEqual([1, 0.55]);
+    expect(chuong.maxAdds).toBe(1);
+    expect(chuong.phases.map((p) => p.fromHp)).toEqual([1, 0.5, 0.25]);
+    expect(chuong.abilities.find((a) => a.shape.t === "summon")?.shape).toEqual({
+      t: "summon",
+      kind: "thinh_kinh_bach_vien",
+      count: 1,
+    });
+    expect(chuong.abilities.some((a) => a.shape.t === "heal")).toBe(true);
+    expect(bossViolations([nho, chuong])).toEqual([]);
+  });
+
+  it("mỗi đòn <= 55 % khí huyết tối đa; trùm chương cần ĐỘI (1-2 người không hạ, 3-4 người hạ trong <= 3 phút)", () => {
+    for (const id of TRUM_VIEN)
+      for (const h of hitFractions(bossDef(id)))
+        expect(h.fraction, `${id}.${h.ability}`).toBeLessThanOrEqual(ASSUME_BOSS.maxHitFraction);
+    const d = bossDef("thinh_phap_vien_vuong");
+    for (const party of [1, 2])
+      expect(summarizeBossFights(d, party, 3).winRate, `${party}`).toBe(0);
+    for (const party of [3, 4]) {
+      const s = summarizeBossFights(d, party, 3);
+      expect(s.winRate, `${party}`).toBe(1);
+      expect(s.realMinutes!, `${party}`).toBeLessThanOrEqual(3);
     }
   });
 });

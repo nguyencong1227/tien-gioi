@@ -2071,7 +2071,7 @@ export const MONSTERS: MonsterKind[] = [
     element: "kim",
     art: { like: "ho", tint: 0xcfc7b0 },
   },
-  // ---- Viên tộc ở Linh Viên Sơn (mục 83 lát Viên-A1, #2420; `docs/QUAI_YEU_TOC_DE_XUAT.md` mục 11): CHƯA SINH (`monsterCap` của bản đồ giữ rỗng, bật ở lát sau). ĐẶT Ở CUỐI MONSTERS như Hổ tộc.
+  // ---- Viên tộc ở Linh Viên Sơn (mục 83 lát Viên-A1, #2420; `docs/QUAI_YEU_TOC_DE_XUAT.md` mục 11): sinh ở `linh_vien_son` từ lát Viên-B (#2465). ĐẶT Ở CUỐI MONSTERS như Hổ tộc.
   // Hình MƯỢN (`art`): vượn nhỏ mượn khung `lang`, vượn lớn mượn `ho`, + `tint`, KHÔNG vẽ mới. Cả bản đồ một bậc Hóa Thần (5), BỎ bậc nguồn `canh_gioi`; 6 loài thường + 1 tinh anh.
   // Vai: Gồng lao (vượn non), Bắn đạn (ném đá), Đòn nặng (thân đồng da sắt). Số đo bằng `huntRate` với Dã Lang cùng bậc (`yeu-toc-kinh-te.test.ts`). Hai trùm là lát Viên-A2.
   {
@@ -2213,6 +2213,91 @@ export const MONSTERS: MonsterKind[] = [
     element: "kim",
     art: { like: "ho", tint: 0xbfc4cc },
   },
+  // ---- Hai trùm Viên tộc ở Linh Viên Sơn (mục 83 lát Viên-A2, #2443; `docs/QUAI_YEU_TOC_DE_XUAT.md` mục 11.3): kind trùm mượn hình `ho` + `tint` (KHÔNG vẽ), sinh ở `linh_vien_son` (#2486). ĐẶT Ở CUỐI MONSTERS.
+  {
+    id: "vien_lao_to",
+    name: "Đại Thánh Viên",
+    minDanger: 0.85,
+    hp: 99500,
+    atk: 190,
+    speed: 130,
+    radius: 22,
+    aggro: 300,
+    attackRange: 50,
+    attackCd: 1500,
+    exp: 104400,
+    level: 22,
+    color: 0x6a5038,
+    boss: true,
+    element: "moc",
+    art: { like: "ho", tint: 0x6a5038 },
+  },
+  {
+    id: "thinh_phap_vien_vuong",
+    name: "Thính Pháp Viên Vương",
+    minDanger: 0.92,
+    hp: 221030,
+    atk: 422,
+    speed: 125,
+    radius: 22,
+    aggro: 300,
+    attackRange: 50,
+    attackCd: 1500,
+    exp: 232000,
+    level: 24,
+    color: 0xc8c4bc,
+    boss: true,
+    element: "kim",
+    art: { like: "ho", tint: 0xc8c4bc },
+  },
+  // ---- Trùm chương Hổ tộc ở Liệt Hổ Hoang (mục 83 lát Hổ-A2; `docs/QUAI_YEU_TOC_DE_XUAT.md` mục 10.3): mượn khung `ho` qua `art` (KHÔNG vẽ). Sinh một con ở Liệt Hổ Hoang (lát Hổ-C). Số neo Thiên Lang Vương. ----
+  {
+    id: "bach_sat_ho_vuong",
+    name: "Bạch Sát Hổ Vương",
+    minDanger: 0.9,
+    hp: 232000,
+    atk: 420,
+    speed: 128,
+    radius: 22,
+    aggro: 320,
+    attackRange: 58,
+    attackCd: 1600,
+    exp: 231000,
+    level: 24,
+    color: 0xf2f4f8,
+    boss: true,
+    element: "kim",
+    behavior: "charger",
+    windupMs: 900,
+    slam: { windupMs: 1200, radius: 130, mult: 1.8, cdMs: 7000 },
+    // Lông trắng từ năm lên ba: bầy hổ bảo trong máu nó có một giọt Bạch Hổ huyết, chỗ nó nằm cỏ mọc sắc như lưỡi dao
+    art: { like: "ho", tint: 0xf2f4f8 },
+  },
+  // U Hùng Vương (trùm, #2525): ĐẶT Ở CUỐI MONSTERS để mã thẻ T-nn của trùm cũ không xê dịch
+  // ---- U HÙNG VƯƠNG (trùm Nguyên Anh, U Hùng Lĩnh; mục 83 lát Hùng-A2, #2290). `u_hung_linh` sinh 1 con (#2525). Mượn khung `ho` + tint nâu (A chốt mục 9.7): boss:true, radius 30, slam đập đất. Năm cơ chế (Hám Sơn Trọng Chưởng = charge + đập đất, Thiết Bì Hộ Thể = buff, Yêu Huyết Tái Sinh = heal cắt được #1606, Gọi con = summon `hung_non` (Hắc Hùng), Cuồng nộ 25%) đều là DỮ LIỆU trong BossDef (server/src/systems/boss.ts), KHÔNG đổi logic combat. ----
+  {
+    id: "u_hung_vuong",
+    name: "U Hùng Vương",
+    minDanger: 0.9,
+    hp: 123000,
+    atk: 200,
+    speed: 100,
+    radius: 30,
+    aggro: 320,
+    attackRange: 60,
+    attackCd: 1600,
+    exp: 45000,
+    level: 22,
+    color: 0x3a2a1a,
+    boss: true,
+    element: "tho",
+    behavior: "charger",
+    windupMs: 900,
+    // Mượn khung quadruped `ho` + tint nâu đậm (A chốt mục 9.7): KHÔNG vẽ mới, "gấu to lì" nằm ở radius 30 + thanh máu + vết thệ ấn trong lời kể
+    art: { like: "ho", tint: 0x7a5638 },
+    // Hám Sơn Trọng Chưởng một phần: vừa lao vừa ĐẬP ĐẤT vòng lớn (gồng 1,2 s, vòng 150 px, x1,85 công, 7 s một lần) — "to lớn lì lợm" nằm ở radius + thanh máu + vết thệ ấn trong lời kể (tranh cỡ `ho`)
+    slam: { windupMs: 1200, radius: 150, mult: 1.85, cdMs: 7000 },
+  },
 ];
 
 /** Người chơi cao hơn quái quá số bậc này thì tu vi bắt đầu giảm */
@@ -2336,7 +2421,7 @@ export const MONSTER_CAP: Record<string, number> = {
   // Hai trùm Xà (#2104 lát Xà-A2): CHƯA sinh ở đâu (lát Xà-B khai `monsterCap` của `ma_xa_hoang`, mỗi trùm 1)
   huyen_lan_xa_quan: 0,
   bach_mieu_xa_vuong: 0,
-  // Hùng tộc ở U Hùng Lĩnh (#2290 lát Hùng-A1): CHƯA sinh ở đâu (lát Hùng-B khai `monsterCap` của `u_hung_linh`); Lạc Hà / các bản đồ khác không có
+  // Hùng tộc ở U Hùng Lĩnh (#2290 lát Hùng-A1): sinh theo `monsterCap` của `u_hung_linh` (#2508), giữ 0 ở bản đồ mặc định
   hung_au: 0,
   hung_non: 0,
   thiet_bi_hung: 0,
@@ -2360,6 +2445,13 @@ export const MONSTER_CAP: Record<string, number> = {
   vien_tinh_anh: 0,
   thinh_kinh_bach_vien: 0,
   bach_mi_vien_ton: 0,
+  // Hai trùm Viên (#2443 lát Viên-A2): 0 ở Lạc Hà; `linh_vien_son` sinh mỗi trùm 1 (#2486)
+  vien_lao_to: 0,
+  thinh_phap_vien_vuong: 0,
+  // Trùm Hổ: mặc định 0, chỉ sinh ở bản đồ `liet_ho_hoang` (`monsterCap` = 1, lát Hổ-C)
+  bach_sat_ho_vuong: 0,
+  // U Hùng Vương (trùm, #2525): 0 ở Lạc Hà; `u_hung_linh` sinh 1
+  u_hung_vuong: 0,
 };
 /**
  * Loài quái CHỈ do trùm triệu hồi (#887): không sinh ngoài hoang, `exp` 0, không bảng rơi đồ / Linh thạch (`DROP_TABLES` / `COIN_DROPS` KHÔNG có mục), không nhiệm vụ / kiếp

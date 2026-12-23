@@ -23,21 +23,41 @@ export interface AvatarArtManifest {
   readonly face: readonly number[];
   readonly boots: readonly number[];
   readonly weapon: readonly number[];
-  /** id y phục có hình (`outfit-<id>-<giới>.png`); mục đầu là mặc định. */
+  /**
+   * id y phục THEO BẬC áo bào có hình (`outfit-<id>-<giới>.png`, id thuộc `OUTFIT_BAC`); mục đầu là mặc định. Người chơi mặc bậc nào dùng bộ của bậc đó; bậc đó thiếu hình thì lùi về
+   * bậc thấp hơn gần nhất CÓ hình (rồi mới tới mục đầu).
+   * Thứ tự KHÔNG phải thứ tự bậc: mục đầu là bộ MẪU (chưa biết bậc, vd bản xem trước), bậc suy từ id bằng `OUTFIT_BAC`.
+   */
   readonly outfits: readonly string[];
+  /**
+   * Mã y phục NGOẠI TRANG (ô `outfit` của `look`, `shared/src/cosmetics.ts`) CÓ hình (`outfit-<mã>-<giới>.png`, cùng lưới khung). TÙY CHỌN: thiếu / rỗng = mọi người dùng bộ theo bậc áo bào.
+   * Mã có hình thì thay bộ theo bậc VÀ thay màu gốc của y phục (`OUTFIT_COLORS`, màu pháp bào không còn tác dụng).
+   */
+  readonly outfitCodes?: readonly number[];
+  /** Mã áo choàng (ô ngoại trang `cloak`) CÓ hình (`cloak-<mã>-<giới>.png`, cùng lưới khung với y phục). TÙY CHỌN: thiếu / rỗng = không có áo choàng nào (người chơi không bị vẽ thêm lớp). */
+  readonly cloak?: readonly number[];
   /** Trạng thái hoạt ảnh CÓ hình (L0: `idle` / `walk` / `slash` + năm tư thế niệm chiêu `cast_*` từ #2430; `hurt` / `die` chưa vẽ): trạng thái ngoài danh sách thì cảnh giữ bản dựng sẵn / hàng cũ. */
   readonly states: readonly AvatarState[];
 }
 
-/** Mẫu L0 của Dev I (#1996/#2009): một kiểu tóc, một mặt, một hài, một kiếm, một y phục. Thay bằng bảng của gói thật khi có (cỡ khung đã chốt 40x52, #2365). */
+/** Mẫu L0 của Dev I (#1996/#2009): tám kiểu tóc, sáu mặt, hai hài, một kiếm, sáu y phục theo bậc áo bào. Thay bằng bảng của gói thật khi có (cỡ khung đã chốt 40x52, #2365). */
 export const AVATAR_ART_L0: AvatarArtManifest = {
   size: "40x52",
-  hair: [1],
-  face: [1],
-  boots: [1],
+  hair: [1, 2, 3, 4, 5, 6, 7, 8],
+  face: [1, 2, 3, 4, 5, 6],
+  boots: [1, 3],
   weapon: [1],
-  outfits: ["dao_bao"],
-  states: ["idle", "walk", "slash", ...CAST_POSES.map(castStateOf)],
+  outfits: ["dao_bao", "vai_tho", "phap_y", "kim_van", "vu_y", "tien_bao"],
+  states: [
+    "idle",
+    "walk",
+    "run",
+    "slash",
+    ...CAST_POSES.map(castStateOf),
+    "hurt",
+    "die",
+    "meditate",
+  ],
 };
 
 /** Mọi thứ cần để dựng ngoại hình của MỘT người. */
@@ -46,6 +66,8 @@ export interface AvatarLookSpec {
   look: Look;
   /** Màu gốc của vùng chính / phụ của y phục khi `dyeA` / `dyeB` = 0 (vd màu pháp bào đang mặc, màu độ hiếm). */
   defaults: { main: Rgb; sub: Rgb };
+  /** Bậc áo bào đang mặc (`robeBacOf`: `reqRealm` của pháp bào, 0 = không mặc / Phàm Nhân). THIẾU = chưa biết (bản xem trước): dùng bộ mẫu (mục đầu của `outfits`). */
+  bac?: number;
 }
 
 const hasOwn = (o: object, k: string): boolean => Object.prototype.hasOwnProperty.call(o, k);
@@ -55,13 +77,72 @@ export function artCode(code: unknown, have: readonly number[]): number {
   return typeof code === "number" && have.includes(code) ? code : (have[0] ?? 1);
 }
 
-function outfitArt(manifest: AvatarArtManifest): string {
-  return manifest.outfits[0] ?? "dao_bao";
+/** Y phục theo bậc áo bào, chỉ số = bậc (`reqRealm` của pháp bào: 0 Phàm Nhân ... 5 Hóa Thần); bậc cao hơn dùng bộ cuối. Khớp `OUTFIT_BAC` ở `client/scripts/avatar/compose.mjs` (test canh). */
+export const OUTFIT_BAC: readonly string[] = [
+  "vai_tho",
+  "dao_bao",
+  "phap_y",
+  "kim_van",
+  "vu_y",
+  "tien_bao",
+];
+
+/** Bậc áo bào của id pháp bào: `reqRealm` của món ô `robe`; không mặc / id lạ / không phải áo bào -> 0 (Phàm Nhân). */
+export function robeBacOf(robeId: unknown): number {
+  if (typeof robeId !== "string" || robeId === "" || !hasOwn(ITEM_BY_ID, robeId)) return 0;
+  const eq = ITEM_BY_ID[robeId]!.equip;
+  return eq?.slot === "robe" && Number.isInteger(eq.reqRealm) && eq.reqRealm > 0 ? eq.reqRealm : 0;
+}
+
+/**
+ * id y phục theo bậc: bộ của bậc đó nếu có hình, không thì bậc thấp hơn gần nhất có hình, không thì mục đầu (danh sách rỗng -> `dao_bao`). CHƯA BIẾT bậc (thiếu, âm, lẻ, NaN, không phải số:
+ * bản xem trước không có pháp bào, số rác) thì dùng bộ mẫu = mục đầu; bậc 0 (Phàm Nhân) là bậc THẬT, ra `vai_tho`.
+ */
+export function outfitByBac(m: AvatarArtManifest, bac: unknown): string {
+  const have = m.outfits;
+  if (typeof bac !== "number" || !Number.isInteger(bac) || bac < 0) return have[0] ?? "dao_bao";
+  for (let i = Math.min(bac, OUTFIT_BAC.length - 1); i >= 0; i--)
+    if (have.includes(OUTFIT_BAC[i]!)) return OUTFIT_BAC[i]!;
+  return have[0] ?? "dao_bao";
+}
+
+/** Mã y phục ngoại trang CÓ hình mà người này đang mặc; 0 = không (mặc bộ theo bậc áo bào). */
+export function outfitCodeOf(spec: AvatarLookSpec, m: AvatarArtManifest): number {
+  const c = spec.look.outfit;
+  return typeof c === "number" && c > 0 && (m.outfitCodes ?? []).includes(c) ? c : 0;
+}
+
+/**
+ * Màu gốc (chính, phụ) của y phục NGOẠI TRANG khi người chơi chưa nhuộm (`Y_PHUC_MAU` của I ở `client/scripts/avatar/compose.mjs`): thay màu pháp bào, vì áo ngoại trang
+ * là áo khác hẳn chứ không phải áo bào đổi màu.
+ */
+export const OUTFIT_COLORS: Readonly<Record<number, readonly [Rgb, Rgb]>> = {
+  3: [0x94a0b4, 0x2a2d3c],
+  4: [0xa3c0cc, 0x4a7084],
+  5: [0xcfe0f2, 0x4f86c8],
+};
+
+/** Màu gốc y phục THẬT SỰ dùng: của áo ngoại trang nếu mặc áo ngoại trang có hình (và có bảng màu), không thì của pháp bào (`spec.defaults`). */
+export function outfitDefaultsOf(
+  spec: AvatarLookSpec,
+  m: AvatarArtManifest,
+): { main: Rgb; sub: Rgb } {
+  const c = OUTFIT_COLORS[outfitCodeOf(spec, m)];
+  return c ? { main: c[0], sub: c[1] } : spec.defaults;
 }
 
 /** Màu hài (không có ô nhuộm riêng): sẫm trung tính + viền xám nhạt, như bản tham chiếu của I. */
 export const BOOTS_MAIN: Rgb = 0x3a3f52;
 export const BOOTS_SUB: Rgb = 0xd8dce6;
+/**
+ * Màu hài (chính, phụ) theo MÃ ngoại trang `boots` CÓ hình: mã 1 là hài mẫu (`BOOTS_MAIN` / `BOOTS_SUB`); mã 3 là hài Xích Mãng (`HAI_MAU` của I ở `client/scripts/avatar/hai.mjs`: da hài đỏ,
+ * viền cổ + mũi bọc vàng). Hài không đi theo màu áo (`dyeA` / `dyeB`) mà theo mã.
+ */
+export const BOOTS_COLORS: Readonly<Record<number, readonly [Rgb, Rgb]>> = {
+  1: [BOOTS_MAIN, BOOTS_SUB],
+  3: [0xa83a30, 0xe6bc62],
+};
+
 /** Màu mặc định khi không có pháp bào (áo khởi đầu của mẫu L0). */
 export const DEFAULT_MAIN: Rgb = 0xc9d6e6;
 export const DEFAULT_SUB: Rgb = 0x2f5fa8;
@@ -78,20 +159,25 @@ export function robeDefaults(robeId: unknown): { main: Rgb; sub: Rgb } {
   };
 }
 
+/** Tên tệp theo lớp: mọi lớp BẮT BUỘC có tệp, riêng `cloak` chỉ có khi người chơi mặc áo choàng CÓ hình. */
+export type LayerFiles = Record<Exclude<LayerName, "cloak">, string> & { cloak?: string };
+
 /** Tên tệp PNG của từng lớp trong gói của `manifest.size` (đường dẫn tương đối trong thư mục cỡ). `weapon` / `hairBack` / `hairFront` / `face` dùng chung hai giới. */
-export function layerFilesOf(
-  spec: AvatarLookSpec,
-  m: AvatarArtManifest,
-): Record<LayerName, string> {
+export function layerFilesOf(spec: AvatarLookSpec, m: AvatarArtManifest): LayerFiles {
   const g = spec.gender;
   const hair = artCode(spec.look.hair, m.hair);
   const face = artCode(spec.look.face, m.face);
-  const boots = artCode(0, m.boots); // ô `boots` của Look là ngoại trang hài; bộ hình hiện có một kiểu: luôn mục đầu
+  const boots = artCode(spec.look.boots, m.boots); // ô `boots` của Look = ngoại trang hài; mã chưa có hình về mục đầu
   const weapon = artCode(0, m.weapon);
+  const outfitCode = outfitCodeOf(spec, m);
+  const cloakCode = spec.look.cloak;
+  const cloak =
+    typeof cloakCode === "number" && (m.cloak ?? []).includes(cloakCode) ? cloakCode : 0;
   return {
+    ...(cloak > 0 ? { cloak: `cloak-${cloak}-${g}.png` } : {}),
     body: `body-${g}.png`,
     boots: `boots-${boots}-${g}.png`,
-    outfit: `outfit-${outfitArt(m)}-${g}.png`,
+    outfit: `outfit-${outfitCode > 0 ? outfitCode : outfitByBac(m, spec.bac)}-${g}.png`,
     hairBack: `hair-${hair}-back.png`,
     hairFront: `hair-${hair}-front.png`,
     face: `face-${face}.png`,
@@ -107,15 +193,32 @@ export function avatarLookKey(spec: AvatarLookSpec, m: AvatarArtManifest): strin
   const f = layerFilesOf(spec, m);
   const l = spec.look;
   const col = [l.skin, l.eyeColor, l.hairColor, l.dyeA, l.dyeB].join(".");
-  return `${m.size}|${spec.gender}|${f.hairBack}|${f.face}|${f.outfit}|${f.boots}|${f.weapon}|${col}|${spec.defaults.main.toString(16)}.${spec.defaults.sub.toString(16)}`;
+  const d = outfitDefaultsOf(spec, m);
+  return `${m.size}|${spec.gender}|${f.hairBack}|${f.face}|${f.outfit}|${f.cloak ?? ""}|${f.boots}|${f.weapon}|${col}|${d.main.toString(16)}.${d.sub.toString(16)}`;
 }
 
 /**
  * Bảng nhuộm từng lớp: MỘT đối tượng bảng dùng chung cho mọi lớp (bộ ghép nhớ bảng tra màu theo định danh đối tượng, nên một bảng = một lần dựng), riêng `boots` có bảng
  * riêng (màu hài cố định, không đi theo `dyeA`). Mỗi lớp chỉ chứa dải màu quy ước của nó nên đưa đủ bảng cho mọi lớp là vô hại.
  */
-export function layerPalettesOf(spec: AvatarLookSpec): LayerPalettes {
-  const pal = dyePaletteOf(spec.look, spec.defaults);
-  const boots = { ...pal, main: rampOf(BOOTS_MAIN), sub: rampOf(BOOTS_SUB) };
-  return { body: pal, outfit: pal, hairBack: pal, hairFront: pal, face: pal, weapon: pal, boots };
+export function layerPalettesOf(
+  spec: AvatarLookSpec,
+  m: AvatarArtManifest = AVATAR_ART_L0,
+): LayerPalettes {
+  const pal = dyePaletteOf(spec.look, outfitDefaultsOf(spec, m));
+  const [bootsMain, bootsSub] = BOOTS_COLORS[artCode(spec.look.boots, m.boots)] ?? [
+    BOOTS_MAIN,
+    BOOTS_SUB,
+  ];
+  const boots = { ...pal, main: rampOf(bootsMain), sub: rampOf(bootsSub) };
+  return {
+    body: pal,
+    outfit: pal,
+    cloak: pal,
+    hairBack: pal,
+    hairFront: pal,
+    face: pal,
+    weapon: pal,
+    boots,
+  };
 }

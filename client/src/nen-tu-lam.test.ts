@@ -48,7 +48,10 @@ const CASES = [
   "NEN-10",
   "NEN-11",
   "NEN-12",
+  "NEN-13",
 ] as const;
+/** Mã chưa có hình hiện tại ở `duyet.json` (`co_goc` null): cỡ KHOÁ ở đây (A chốt: NEN-13 320x180 như các nền trận NEN-11 / NEN-12). */
+const CO_KHOA: Partial<Record<(typeof CASES)[number], [number, number]>> = { "NEN-13": [320, 180] };
 
 type Manifest = { ma: Record<string, { phuong_an: Record<string, unknown>[] }> };
 let outA: string;
@@ -84,7 +87,7 @@ function coHienTai(ma: string): [number, number] | null {
 describe("nền tự làm ở trang duyệt (gen-nen.mjs --tu-lam)", () => {
   it.each(CASES)("%s: cùng cỡ với hình hiện tại ở duyet.json, ảnh ĐỤC toàn bộ", (ma) => {
     const p = img(outA, ma);
-    expect([p.w, p.h]).toEqual(coHienTai(ma));
+    expect([p.w, p.h]).toEqual(CO_KHOA[ma] ?? coHienTai(ma));
     for (let i = 3; i < p.data.length; i += 4) expect(p.data[i]).toBe(255);
   });
 
@@ -523,6 +526,39 @@ describe("thẻ trùm NEN-09 Thiên Hàn Vương: người khổng lồ băng gi
     expect(loi).toBeGreaterThan(20);
     expect(dem(p, lam)).toBe(mat + loi);
   });
+  it("thân băng TÁCH khỏi nền (góp ý B #2402): thân sáng hơn trời >= 80 và hơn mặt hồ >= 40, viền sẫm bao quanh cả thân", () => {
+    const p = img(outA, "NEN-09");
+    const tb = (x0: number, x1: number, y0: number, y1: number) => {
+      let s = 0;
+      for (let y = y0; y < y1; y++)
+        for (let x = x0; x < x1; x++) {
+          const i = (y * p.w + x) * 4;
+          s += (p.data[i]! + p.data[i + 1]! + p.data[i + 2]!) / 3;
+        }
+      return s / ((x1 - x0) * (y1 - y0));
+    };
+    const than = tb(74, 108, 64, 104);
+    expect(than - tb(0, 40, 8, 50)).toBeGreaterThanOrEqual(80);
+    expect(than - tb(0, 40, 152, 178)).toBeGreaterThanOrEqual(40);
+    // viền: ~1870 điểm sẫm nhất quanh thân, bỏ viền ngoài chỉ còn ~680 (nét ghép mảng)
+    expect(dem(p, (r, g, b) => r + g + b < 78, 36, 144, 8, 130)).toBeGreaterThanOrEqual(1300);
+  });
+  it("quầng hàn khí rõ quanh vai và TẮT DẦN xuống chân (góp ý B #2494): thân đứng trên hồ, không như nhãn dán", () => {
+    const p = img(outA, "NEN-09");
+    const tb = (x0: number, x1: number, ys: number[]) => {
+      let s = 0;
+      for (const y of ys)
+        for (let x = x0; x < x1; x++) {
+          const i = (y * p.w + x) * 4;
+          s += (p.data[i]! + p.data[i + 1]! + p.data[i + 2]!) / 3;
+        }
+      return s / ((x1 - x0) * ys.length);
+    };
+    // sát vai trái: quầng sáng hơn trời cách đó 5 px ít nhất 30
+    expect(tb(42, 44, [60, 66]) - tb(36, 38, [60, 66])).toBeGreaterThanOrEqual(30);
+    // khe sát ngoài ống chân: ~101 (quầng cũ không tắt: ~120)
+    expect(tb(66, 69, [126, 130, 134])).toBeLessThan(108);
+  });
   it("vách núi lam sẫm ở HAI bên", () => {
     const p = img(outA, "NEN-09");
     const vach = (r: number, g: number, b: number) => r + g + b < 360 && b > r + 20;
@@ -637,5 +673,83 @@ describe("NEN-12 đấu trường chặn đường: đèo hoang lúc hoàng hôn
     const den = (r: number, g: number, b: number) => r + g + b < 90;
     expect(dem(p, den, 0, 60, 60, 125)).toBeGreaterThan(180);
     expect(dem(p, den, 270, p.w, 60, 130)).toBeGreaterThan(180);
+  });
+});
+
+describe("NEN-13 nền trùm thế giới: đỉnh sét thiên kiếp", () => {
+  const dem = (
+    p: Img,
+    f: (r: number, g: number, b: number) => boolean,
+    x0 = 0,
+    x1 = p.w,
+    y0 = 0,
+    y1 = p.h,
+  ) => {
+    let n = 0;
+    for (let y = y0; y < y1; y++)
+      for (let x = x0; x < x1; x++) {
+        const i = (y * p.w + x) * 4;
+        if (f(p.data[i]!, p.data[i + 1]!, p.data[i + 2]!)) n++;
+      }
+    return n;
+  };
+  const sang = (p: Img, x0: number, x1: number, y0: number, y1: number) => {
+    let s = 0;
+    for (let y = y0; y < y1; y++)
+      for (let x = x0; x < x1; x++) {
+        const i = (y * p.w + x) * 4;
+        s += p.data[i]! + p.data[i + 1]! + p.data[i + 2]!;
+      }
+    return s / 3 / ((y1 - y0) * (x1 - x0));
+  };
+  it("chưa có hình hiện tại ở duyet.json (cỡ khoá 320x180 ở CO_KHOA, không theo thẻ)", () => {
+    expect(coHienTai("NEN-13")).toBeNull();
+  });
+  it("đêm bão TÍM tối: lam TB > đỏ + 10, độ sáng TB < 70", () => {
+    const p = img(outA, "NEN-13");
+    let r = 0;
+    let b = 0;
+    for (let i = 0; i < p.data.length; i += 4) {
+      r += p.data[i]!;
+      b += p.data[i + 2]!;
+    }
+    expect(b).toBeGreaterThan(r + 10 * p.w * p.h);
+    expect(sang(p, 0, p.w, 0, p.h)).toBeLessThan(70);
+  });
+  it("mắt mây kiếp: lõi sáng trắng tím giữa trời trên + dải mây xoáy tím nhạt rộng khắp nửa trên", () => {
+    const p = img(outA, "NEN-13");
+    expect(
+      dem(p, (r, g, b) => r > 215 && g > 210 && b > 240, 148, 172, 18, 34),
+    ).toBeGreaterThanOrEqual(45);
+    expect(dem(p, (r, _g, b) => b > 110 && b > r + 25 && r > 60, 0, p.w, 0, 80)).toBeGreaterThan(
+      3000,
+    );
+  });
+  it("sét: lõi TRẮNG ở tia chính (giữa, xuống đỉnh) và hai nhánh phụ trái / phải", () => {
+    const p = img(outA, "NEN-13");
+    const trang = (r: number, g: number, b: number) => r > 235 && g > 235 && b > 235;
+    expect(dem(p, trang, 140, 180, 36, 96)).toBeGreaterThanOrEqual(90);
+    expect(dem(p, trang, 55, 125, 40, 115)).toBeGreaterThanOrEqual(60);
+    expect(dem(p, trang, 205, 270, 40, 112)).toBeGreaterThanOrEqual(60);
+  });
+  it("núi đỉnh giữa: sườn TRÁI được sét chiếu sáng hơn hẳn sườn phải", () => {
+    const p = img(outA, "NEN-13");
+    expect(sang(p, 112, 148, 112, 134)).toBeGreaterThan(sang(p, 172, 208, 112, 134) + 30);
+  });
+  it("nền đá tiền cảnh có VẾT NỨT sáng tím toả từ giữa; đá vụn lơ lửng trên trời", () => {
+    const p = img(outA, "NEN-13");
+    expect(
+      dem(p, (r, g, b) => r > 180 && g > 165 && b > 235 && b > r + 20, 0, p.w, 137, p.h),
+    ).toBeGreaterThanOrEqual(100);
+    expect(
+      dem(
+        p,
+        (r, g, b) => Math.abs(r - 0x4a) < 8 && Math.abs(g - 0x40) < 8 && Math.abs(b - 0x58) < 8,
+        30,
+        290,
+        60,
+        100,
+      ),
+    ).toBeGreaterThanOrEqual(150);
   });
 });

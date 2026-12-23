@@ -1,6 +1,6 @@
 /**
  * Cửa hàng NPC + Lò Rèn / Lò Đan / Bàn Phù (#32, #100, #514), NẠP LƯỜI (#1702 P2, #2383 ứng viên 2; xem `panels-loader.ts`): chỉ cần khi người chơi nói chuyện với NPC bán hàng / thợ,
- * nên không nằm trong gói khởi động (kéo `forge-fee.ts`, `shop-qty.ts`, `shop-filter.ts` ra khỏi `index-*.js`; `recipes.ts` và `craft-ui.ts` VẪN ở gói khởi động vì móc `?debug=1` `__craftData` / `__catalog` của `main.ts` đọc đồng bộ `RECIPES` và `dialog-opt.ts` dùng `craft-ui.ts`). Chunk `ui-panels-*.js` được tải SẴN lúc rảnh nên lần mở đầu thường không chờ.
+ * nên không nằm trong gói khởi động (kéo `forge-fee.ts`, `shop-qty.ts`, `shop-filter.ts` ra khỏi `index-*.js`; `craft-ui.ts` VẪN ở gói khởi động vì `dialog-opt.ts` dùng nó; móc `?debug=1` `__craftData` / `__catalog` của `main.ts` đọc `RECIPES` / `SHOPS` qua `export` cuối tệp này (#2516; trước đó qua `debug-samples`, #2488); `recipes.ts` đã rời `index-*.js` nhờ `shared/` khai `sideEffects: false`, đo ở `docs/BAO_CAO_SHARED_JS_23_12.md`). Chunk `ui-panels-*.js` được tải SẴN lúc rảnh nên lần mở đầu thường không chờ.
  *
  * `ui.ts` giữ cờ ý định mở (`shopModalOpen`, `forgeModalOpen`), ví, túi đồ, `lastForgedItemId` và vỏ mỏng `toggleShopModal` / `toggleForgeModal` (hiện / ẩn hộp, `modalStack`, trả focus);
  * phần VẼ danh sách, ô số lượng, bộ lọc và trạng thái riêng của cửa hàng (NPC đang mở, tab Mua / Bán, chuỗi tìm, số lượng nhớ) ở đây. Module này chỉ import module LÁ (không import `ui.ts`);
@@ -631,3 +631,6 @@ export function setShopTab(tab: "buy" | "sell"): void {
 export function renderShopIfSell(): void {
   if (shopTab === "sell") renderShopSell();
 }
+
+/** Bảng công thức / cửa hàng THẬT cho móc gỡ lỗi của `main.ts` (`window.__craftData`, `window.__catalog`; `check-forge-shop.mjs`, `check-craft-ui.mjs`). Cùng tham chiếu mảng thật của `shared/`. */
+export { RECIPES, SHOPS } from "@tien-gioi/shared";

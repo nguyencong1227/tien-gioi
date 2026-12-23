@@ -15,7 +15,11 @@ import {
   MAPS,
   HAN_VAN_ID,
   HO_LAM_HAI_ID,
+  LIET_HO_HOANG_ID,
   LANG_HOANG_ID,
+  MA_XA_HOANG_ID,
+  LINH_VIEN_SON_ID,
+  U_HUNG_LINH_ID,
   TRIEU_KHU_ID,
   U_HON_DIEN_ID,
   KIEM_TRACH_ID,
@@ -145,10 +149,30 @@ describe("chuyển bản đồ: hợp đồng (M3 bước 1)", () => {
       "phong_chu_tam_thien",
       "nguoi_dem_nam",
     ]);
+    // Liệt Hổ Hoang (#2496): hai NPC Tranh Cường Trạm
+    expect(npcsOfMap(LIET_HO_HOANG_ID).map((n) => n.id)).toEqual([
+      "tram_truong_tranh_cuong",
+      "tho_san_tranh_cuong",
+    ]);
     // Hồ Lâm Hải (#2106 lát 1): hai NPC Mị Ảnh Trạm (trạm trưởng giao hai việc, chủ quán trà giao một việc)
     expect(npcsOfMap(HO_LAM_HAI_ID).map((n) => n.id)).toEqual([
       "tram_truong_mi_anh",
       "ba_tra_mi_anh",
+    ]);
+    // Ma Xà Hoang (#2036 lô 2): hai NPC trạm Hương Hỏa — CHỈ lời thoại + móc truyện, KHÔNG việc phụ
+    expect(npcsOfMap(MA_XA_HOANG_ID).map((n) => n.id)).toEqual([
+      "huong_hoa_tram_truong",
+      "huong_hoa_mi_dien",
+    ]);
+    // Linh Viên Sơn (#2499): hai NPC trạm, chỉ lời thoại
+    expect(npcsOfMap(LINH_VIEN_SON_ID).map((n) => n.id)).toEqual([
+      "thinh_kinh_tram_truong",
+      "thinh_kinh_chep_kinh",
+    ]);
+    // U Hùng Lĩnh (#2514): hai NPC trạm, chỉ lời thoại
+    expect(npcsOfMap(U_HUNG_LINH_ID).map((n) => n.id)).toEqual([
+      "the_an_tram_truong",
+      "the_an_giu_so",
     ]);
     // mọi NPC thuộc đúng một bản đồ có thật
     expect(
@@ -162,7 +186,11 @@ describe("chuyển bản đồ: hợp đồng (M3 bước 1)", () => {
         npcsOfMap(U_HON_DIEN_ID).length +
         npcsOfMap(KIEM_TRACH_ID).length +
         npcsOfMap(THIEN_MON_HA_ID).length +
-        npcsOfMap(HO_LAM_HAI_ID).length,
+        npcsOfMap(HO_LAM_HAI_ID).length +
+        npcsOfMap(MA_XA_HOANG_ID).length +
+        npcsOfMap(LINH_VIEN_SON_ID).length +
+        npcsOfMap(LIET_HO_HOANG_ID).length +
+        npcsOfMap(U_HUNG_LINH_ID).length,
     ).toBe(NPCS.length);
     expect(npcsOfMap("constructor")).toEqual([]);
   });

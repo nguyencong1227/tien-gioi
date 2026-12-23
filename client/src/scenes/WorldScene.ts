@@ -263,7 +263,14 @@ import {
   fxTrailAllowed,
   tintedFxImage,
 } from "../gfx/avatar/fx-trail";
-import { avatarWantedState, type CastInfo } from "../gfx/avatar/avatar-state";
+import {
+  avatarWantedState,
+  newSpeedTrack,
+  nextRunning,
+  stepSpeedTrack,
+  type CastInfo,
+  type SpeedTrack,
+} from "../gfx/avatar/avatar-state";
 import { castPoseOf } from "../gfx/avatar/cast-pose";
 import type { AvatarControllerScene, AvatarUser } from "../gfx/avatar/avatar-controller";
 import { PLAYER_LABEL_Y } from "../gfx/avatar/avatar-offsets";
@@ -492,6 +499,8 @@ interface Entity {
   /** Hoạt ảnh người chơi (M5.2 #328 phần 2): cờ bị đánh và trạng thái đang phát. */
   playerAnim?: PlayerAnimClock;
   playerAnimState?: PlayerAnimState;
+  /** Bộ đo vận tốc (hình ghép, `?avatar=lop`): chọn thân `run` khi chạy nhanh >= 1,25 lần tốc độ cơ bản (`avatar-state.ts`). */
+  speedTrack?: SpeedTrack;
   /** Mốc phát đốm sáng thiền định kế tiếp (ms, đồng hồ cảnh; M5.2 #329). */
   nextMoteAt?: number;
   /** Lần cập nhật trạng thái hoạt ảnh gần nhất (ms): thực thể ở xa chỉ cập nhật theo `farAnimHz` (M5.2 #328 2b). */
@@ -1085,7 +1094,7 @@ export class WorldScene extends Phaser.Scene {
       onLookSalon: (msg) => !this.isReconnecting && this.room.send(LOOK_MSG.salon, msg),
       getMyAppearance: () => {
         const me = this.me();
-        return me ? { look: me.look, gender: me.gender } : undefined;
+        return me ? { look: me.look, gender: me.gender, robe: me.robe } : undefined;
       },
       onDuelChallenge: (name) =>
         !this.isReconnecting && this.room.send(DUEL_MSG.challenge, { name }),
@@ -4350,6 +4359,8 @@ export class WorldScene extends Phaser.Scene {
     angle: number,
     isMoving: boolean,
     dead = false,
+    /** `base`: tốc độ cơ bản của người này (px / giây, `statsFor`); `meditating`: đang đả tọa. Chỉ dùng cho hình ghép. */
+    ext?: { base: number; meditating: boolean },
   ) {
     const dir = dirFromAngle(angle);
     // Máy trạng thái thuần (gfx/anim/player-anim.ts): gục > bị đánh > đánh > đi > đứng
@@ -4363,7 +4374,14 @@ export class WorldScene extends Phaser.Scene {
     // Ngoại hình theo lớp (cờ `?avatar=lop`): hàng ghép sẵn sàng thì phát nó; đang hiện bằng hình ghép mà hàng mới chưa xong thì giữ nguyên; còn lại rơi xuống đường cũ
     if (this.avatar && e.avatarLook) {
       // đang niệm chiêu thì hình ghép phát `cast_<tư thế>` (thay đòn đánh / đi / đứng, không đè gục / bị đánh); bản dựng sẵn vẫn theo `state`
-      const avState = avatarWantedState(state, e.cast, this.time.now);
+      // vận tốc đo từ vị trí vẽ (làm mượt, có độ trễ vào / ra) để chọn `run` thay `walk`; không đo khi đứng yên (xoá về 0)
+      const tr = (e.speedTrack ??= newSpeedTrack());
+      const v = stepSpeedTrack(tr, e.root.x, e.root.y, this.time.now);
+      tr.running = nextRunning(tr.running, isMoving ? v : 0, ext?.base ?? 0);
+      const avState = avatarWantedState(state, e.cast, this.time.now, {
+        meditating: ext?.meditating === true,
+        running: tr.running,
+      });
       const f = this.avatar.frame(
         (e.avatarUser ??= {}),
         e.avatarLook,
@@ -4600,6 +4618,7 @@ export class WorldScene extends Phaser.Scene {
           this.facing,
           this.moving && !p.dead && !p.meditating,
           Boolean(p.dead),
+          { base: statsFor(p.realm, p.tier, p).speed, meditating: Boolean(p.meditating) },
         );
         this.stepTween(
           e,
@@ -4667,6 +4686,7 @@ export class WorldScene extends Phaser.Scene {
             p.angle,
             dist > 1.5 && !p.dead && !p.meditating,
             Boolean(p.dead),
+            { base: statsFor(p.realm, p.tier, p).speed, meditating: Boolean(p.meditating) },
           );
         this.stepTween(
           e,

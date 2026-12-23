@@ -1,12 +1,19 @@
 // Test đơn vị cho phần thuần của `soak:map` (#2435): không dựng server thật, không dùng mạng.
 import { describe, expect, it } from "vitest";
-import { getMap, LIET_HO_HOANG_ID, MA_XA_HOANG_ID } from "@tien-gioi/shared";
+import {
+  getMap,
+  HO_LAM_HAI_ID,
+  LIET_HO_HOANG_ID,
+  LINH_VIEN_SON_ID,
+  MA_XA_HOANG_ID,
+} from "@tien-gioi/shared";
 import {
   BOT_INVENTORY_SIZE,
   MAX_SOAK_MAP_BOTS,
   MIN_AMBUSH_EVADE_DIST_PX,
   allocateSoakMapRoles,
   ambushEvadeDist,
+  bossAddsCapOf,
   buildBotInventory,
   classifyLogLines,
   compareMonsterCap,
@@ -162,6 +169,45 @@ describe("compareMonsterCap & classifyLogLines", () => {
     const missing = compareMonsterCap(cap, 29, 29, { thanh_lan_mang: 4 });
     expect(missing.ok).toBe(false);
     expect(missing.missingNormalKills).toEqual(["xa_tram"]);
+  });
+
+  it("cộng tổng maxAdds của trùm (nhân theo monsterCap) vào trần đỉnh nhưng vẫn giữ chặt initialMonsters === expectedTotal (#2476)", () => {
+    expect(bossAddsCapOf(getMap(MA_XA_HOANG_ID)!.def.monsterCap)).toBe(2);
+    expect(bossAddsCapOf(getMap(HO_LAM_HAI_ID)!.def.monsterCap)).toBe(2);
+    expect(bossAddsCapOf(getMap(LINH_VIEN_SON_ID)!.def.monsterCap)).toBe(1);
+    // nhân theo monsterCap khi có nhiều trùm cùng loài
+    expect(bossAddsCapOf({ bach_mieu_xa_vuong: 2, huyen_lan_xa_quan: 1 })).toBe(4);
+
+    const capWithSummonBoss = {
+      thanh_lan_mang: 16,
+      xa_tram: 12,
+      bach_mieu_xa_vuong: 1, // maxAdds = 2 -> trần đỉnh 29 + 2 = 31
+    };
+    const withinAdds = compareMonsterCap(capWithSummonBoss, 29, 31, {
+      thanh_lan_mang: 3,
+      xa_tram: 2,
+    });
+    expect(withinAdds.ok).toBe(true);
+    expect(withinAdds.bossAddsCap).toBe(2);
+    expect(withinAdds.maxAllowedTotal).toBe(31);
+    expect(withinAdds.capMatched).toBe(true);
+    expect(withinAdds.overCap).toBe(false);
+
+    const aboveAdds = compareMonsterCap(capWithSummonBoss, 29, 32, {
+      thanh_lan_mang: 3,
+      xa_tram: 2,
+    });
+    expect(aboveAdds.ok).toBe(false);
+    expect(aboveAdds.overCap).toBe(true);
+
+    // lúc khởi tạo phòng vẫn phải khớp chặt expectedTotal (29), không được nhận 30 dù <= 31
+    const wrongInitWithinAdds = compareMonsterCap(capWithSummonBoss, 30, 30, {
+      thanh_lan_mang: 3,
+      xa_tram: 2,
+    });
+    expect(wrongInitWithinAdds.ok).toBe(false);
+    expect(wrongInitWithinAdds.capMatched).toBe(false);
+    expect(wrongInitWithinAdds.overCap).toBe(false);
   });
 
   it("phân loại log server qua classifyServerLogLine", () => {
@@ -370,5 +416,33 @@ describe("evaluateSoakMap & formatSoakMapMarkdown", () => {
     expect(ev3.failures.some((f) => f.includes("t > 10s"))).toBe(true);
 
     expect(summarizeTickSamples([], 0).steadyCount).toBe(0);
+  });
+
+  it("evaluateSoakMap và Markdown phản ánh đúng trần monsterCap + bossAddsCap (#2476)", () => {
+    const cap = {
+      thanh_lan_mang: 16,
+      xa_tram: 12,
+      bach_mieu_xa_vuong: 1,
+    };
+    const okInp = baseInput({
+      expectedCap: cap,
+      actualInitialMonsters: 29,
+      maxMonstersSeen: 31,
+      seenKinds: new Set(["thanh_lan_mang", "xa_tram", "bach_mieu_xa_vuong"]),
+    });
+    const evOk = evaluateSoakMap(okInp);
+    expect(evOk.pass).toBe(true);
+    const mdOk = formatSoakMapMarkdown(okInp, evOk);
+    expect(mdOk).toContain("đỉnh `<= 31` gồm `+2` quái con trùm");
+
+    const badInp = baseInput({
+      expectedCap: cap,
+      actualInitialMonsters: 29,
+      maxMonstersSeen: 32,
+      seenKinds: new Set(["thanh_lan_mang", "xa_tram", "bach_mieu_xa_vuong"]),
+    });
+    const evBad = evaluateSoakMap(badInp);
+    expect(evBad.pass).toBe(false);
+    expect(evBad.failures.some((f) => f.includes("29 + 2 = 31"))).toBe(true);
   });
 });

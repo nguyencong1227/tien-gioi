@@ -61,6 +61,7 @@ export const MONSTER_FX_TINT: Readonly<Record<string, number>> = {
   cot_tuong: 0xe8dfc8, // bụi xương ngà
   doc_tuoc: 0x9be05a, // độc lục sáng (khác vàng lục của Độc Thiềm)
   thien_han_vuong: 0xbff4ff, // băng sâu phát sáng (trùm)
+  u_hung_vuong: 0xb8925e, // nâu đất sáng (trùm U Hùng Vương, gấu mượn khung `ho`)
   thanh_xa: 0x4fd06a, // xanh rắn (trùm CẦM ĐƯỜNG Lạc Hà, CD5 #1065; khác xanh vàng của Độc Thiềm 0xc4f24a)
   // Quái Hóa Thần của Lang Hoang (D1 #1466 lát A1): mỗi loài một màu, khác nhau và khác Hàn Lang xanh lam
   da_lang: 0xc8b48a, // bụi đất nâu xám
@@ -161,6 +162,9 @@ export const MONSTER_FX_TINT: Readonly<Record<string, number>> = {
   vien_tinh_anh: 0xb87333,
   thinh_kinh_bach_vien: 0xf2efe4,
   bach_mi_vien_ton: 0xbfc4cc,
+  vien_lao_to: 0x6a5038, // nâu cụ (trùm nhỏ Viên)
+  thinh_phap_vien_vuong: 0xc8c4bc, // xám trắng (trùm chương Viên)
+  bach_sat_ho_vuong: 0xfff1c2, // trắng ánh kim (trùm Hổ)
 };
 
 /** Quái `kind` trong sổ game; id lạ / độc ("constructor", "__proto__") là `undefined` (state do server gửi, không tin). */

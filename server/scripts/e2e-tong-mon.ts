@@ -87,6 +87,7 @@ async function main() {
   // `store.ts` / `sect-store.ts` đọc DATA_DIR khi dùng: đặt TRƯỚC khi nạp WorldRoom
   process.env.DATA_DIR = dataDir;
   const { defineRooms } = await import("../src/rooms/WorldRoom.js");
+  const { syncPublicPos } = await import("../src/systems/movement.js");
 
   const now = new Date().toISOString();
   mkdirSync(path.join(dataDir, "souls"), { recursive: true });
@@ -179,12 +180,17 @@ async function main() {
     // Hai người đứng cạnh nhau trong trấn (cùng thấy nhau, bấm chuột được)
     const pa = playerOf(A.name);
     const pb = playerOf(B.name);
-    pa.x = getMap(DEFAULT_MAP_ID)!.townPx.x - 40;
-    pb.x = getMap(DEFAULT_MAP_ID)!.townPx.x + 40;
-    pa.y = pb.y = getMap(DEFAULT_MAP_ID)!.townPx.y + 60;
+    const ax = Math.round(getMap(DEFAULT_MAP_ID)!.townPx.x - 40);
+    const bx = Math.round(getMap(DEFAULT_MAP_ID)!.townPx.x + 40);
+    const ty = Math.round(getMap(DEFAULT_MAP_ID)!.townPx.y + 60);
+    pa.x = ax;
+    pb.x = bx;
+    pa.y = pb.y = ty;
+    syncPublicPos(pa);
+    syncPublicPos(pb);
     for (const tab of tabs)
       await tab.waitFor(
-        `[...window.__scene.state.players.values()].filter(p => Math.abs((p.px ?? p.x) - ${Math.round(getMap(DEFAULT_MAP_ID)!.townPx.x)}) < 120).length === 2`,
+        `(() => { const ps = [...window.__scene.state.players.values()]; const a = ps.find(p => p.name === ${JSON.stringify(A.name)}); const b = ps.find(p => p.name === ${JSON.stringify(B.name)}); return !!a && !!b && Math.abs(a.px - ${ax}) <= 2 && Math.abs(a.py - ${ty}) <= 2 && Math.abs(b.px - ${bx}) <= 2 && Math.abs(b.py - ${ty}) <= 2; })()`,
         "hai người ở chỗ mới",
       );
     if (ctrlOf(A.name).coin !== A.coin)
@@ -226,6 +232,14 @@ async function main() {
       await tab.waitFor(
         `(() => { const s = window.__scene; return [...s.players.entries()].some(([id]) => s.state.players.get(id)?.name === ${JSON.stringify(name)}); })()`,
         `thực thể "${name}" trong cảnh`,
+      );
+      // Đứng yên rồi mới bấm (#2551): một lõi / máy bận chỉ vẽ ~1 khung mỗi giây, sau khi dịch chuyển thì camera (lerp theo khung) và hình người kia còn trôi 20-70 px mỗi khung, mà bấm chỉ trúng
+      // trong 28 px: một khung vẽ chen giữa lúc đọc toạ độ và lúc CDP gửi chuột là trượt. Chờ tới khi vị trí trên màn hình không đổi quá 1 px qua 3 khung ĐÃ VẼ.
+      await tab.ev(`window.__settle = null; 1`);
+      await tab.waitFor(
+        `(() => { const s = window.__scene; const cam = s.cameras.main; const f = [...s.players.entries()].find(([id]) => s.state.players.get(id)?.name === ${JSON.stringify(name)}); if (!f) return false; const x = f[1].root.x - cam.worldView.x; const y = f[1].root.y - cam.worldView.y; const fr = s.game.loop.frame; const a = window.__settle; if (!a || Math.abs(x - a.x) > 1 || Math.abs(y - a.y) > 1) { window.__settle = { x, y, fr }; return false; } return fr - a.fr >= 3; })()`,
+        `"${name}" đứng yên trên màn hình`,
+        60000,
       );
       const pos = await tab.ev(
         `(() => { const s = window.__scene; const cam = s.cameras.main; const [, e] = [...s.players.entries()].find(([id]) => s.state.players.get(id)?.name === ${JSON.stringify(name)}); return { x: (e.root.x - cam.worldView.x) * cam.zoom, y: (e.root.y - cam.worldView.y) * cam.zoom }; })()`,

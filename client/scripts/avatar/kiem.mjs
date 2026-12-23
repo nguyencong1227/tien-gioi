@@ -1,0 +1,218 @@
+// KIẾM của nhân vật theo lớp (L3, #2001): `1` là mẫu L0 (`weaponTile`, giữ nguyên từng byte); mỗi thanh khác là một bảng số trong `KIEM`, dựng đủ 8 góc.
+// Khoá = id vũ khí trong `shared/src/items.ts` (hình theo trang bị) hoặc MÃ ô `weaponSkin` của `cosmetics.ts` (ngoại trang). Chiều dài lưỡi giữ như mẫu L0 để vệt chiêu vẫn bám mũi kiếm.
+import { Layer, lerp, RAMP, weaponTile } from "./layers.mjs";
+
+const { MAIN, SUB, STEEL, WHITE, GOLD, GRIP } = RAMP;
+
+/**
+ * `ban`: nửa bề rộng lưỡi [gốc, trước mũi] (tính cả viền mực); `nhon`: phần cuối lưỡi thu nhọn (0..1); `luoi`: dải màu lưỡi (chính = màu vũ khí, phụ = màu độ hiếm);
+ * `song`: dải màu sống kiếm chạy giữa lưỡi; `cong`: lưỡi cong (px ở mũi, dương = về bên phải hướng chỉ); `gon`: lưỡi lượn [biên độ, số nhịp]; `rang`: răng cưa [cao, số răng, hai bên];
+ * `dom`: chấm trên sống [dải, bước]; `gay`: chỗ đứt rời qua lưỡi, `me`: chỗ mẻ một bên lưỡi, ở các mốc 0..1; `moc`: mũi có móc ngược; `chan`: kiểu tay chắn; `mau_chan`: dải màu tay chắn; `tua`: dải tua ở đuôi chuôi.
+ */
+export const KIEM = {
+  lang_nha_kiem: {
+    ban: [2, 2],
+    nhon: 0.4,
+    luoi: MAIN,
+    rang: [1.2, 3, 2],
+    chan: "ngan",
+    mau_chan: GRIP,
+  },
+  hac_ho_kiem: {
+    ban: [2.5, 2.7],
+    nhon: 0.28,
+    luoi: STEEL,
+    song: MAIN,
+    chan: "vuot",
+    mau_chan: MAIN,
+  },
+  xich_mang_kiem: {
+    ban: [2.2, 1.9],
+    nhon: 0.35,
+    luoi: MAIN,
+    gon: [1, 1.5],
+    chan: "ngang",
+    mau_chan: GOLD,
+    tua: SUB,
+  },
+  huyen_quy_kiem: {
+    ban: [3.3, 3.2],
+    nhon: 0.2,
+    luoi: STEEL,
+    song: MAIN,
+    dom: [SUB, 3],
+    chan: "dia",
+    mau_chan: MAIN,
+  },
+  suong_vu_kiem: {
+    ban: [2.1, 2],
+    nhon: 0.6,
+    luoi: MAIN,
+    song: WHITE,
+    chan: "canh",
+    mau_chan: WHITE,
+    tua: WHITE,
+  },
+  hac_giao_kiem: {
+    ban: [2.4, 2.3],
+    nhon: 0.4,
+    luoi: MAIN,
+    song: SUB,
+    rang: [1, 2, 1],
+    chan: "vuot",
+    mau_chan: GOLD,
+  },
+  han_vu_kiem: {
+    ban: [2.1, 2.7],
+    nhon: 0.45,
+    luoi: MAIN,
+    song: WHITE,
+    chan: "canh",
+    mau_chan: MAIN,
+    tua: SUB,
+  },
+  kiem_nanh_nguyet: {
+    ban: [2.4, 1.9],
+    nhon: 0.6,
+    luoi: MAIN,
+    cong: 3.2,
+    chan: "trang",
+    mau_chan: GOLD,
+  },
+  kiem_giac_giao: {
+    ban: [2.9, 1.7],
+    nhon: 0.5,
+    luoi: MAIN,
+    dom: [SUB, 2],
+    cong: -1.6,
+    chan: "vuot",
+    mau_chan: SUB,
+  },
+  kiem_hat_vi: {
+    ban: [2.6, 2.3],
+    nhon: 0.3,
+    luoi: MAIN,
+    dom: [SUB, 3],
+    moc: true,
+    chan: "dia",
+    mau_chan: GOLD,
+    tua: SUB,
+  },
+  kiem_tan_y: {
+    ban: [2.6, 2.5],
+    nhon: 0.35,
+    luoi: MAIN,
+    gay: [0.56],
+    me: [0.24, 0.84],
+    chan: "ngang",
+    mau_chan: STEEL,
+    tua: SUB,
+  },
+  kiem_pha_an: {
+    ban: [2.8, 2.6],
+    nhon: 0.35,
+    luoi: MAIN,
+    song: GOLD,
+    dom: [SUB, 3],
+    chan: "canh",
+    mau_chan: GOLD,
+    tua: SUB,
+  },
+  // ngoại trang "Hắc giao hồn kiếm" (`ws_giao_hon`)
+  4: {
+    ban: [2.8, 2.4],
+    nhon: 0.45,
+    luoi: MAIN,
+    song: SUB,
+    rang: [1, 2, 2],
+    chan: "vuot",
+    mau_chan: SUB,
+    tua: SUB,
+  },
+};
+/** Màu [chính, phụ] của kiếm NGOẠI TRANG: không có vật phẩm để lấy màu nên ghi ở đây. */
+export const KIEM_MAU = { 4: [0x2a3550, 0x8a6ae0] };
+/** Mọi mã kiếm có hình, theo thứ tự tệp. */
+export const MA_KIEM = ["1", ...Object.keys(KIEM).sort()];
+
+/** Tay chắn: danh sách đoạn [t0, s0, t1, s1, bán kính] theo trục kiếm. */
+const CHAN = {
+  ngan: [[2.4, -1.8, 2.4, 1.8, 1.2]],
+  ngang: [[2.4, -3, 2.4, 3, 1.3]],
+  // hai đầu vểnh về phía mũi như vuốt
+  vuot: [
+    [2.2, -2.4, 2.2, 2.4, 1.3],
+    [2.4, -2.8, 4.4, -3.8, 1],
+    [2.4, 2.8, 4.4, 3.8, 1],
+  ],
+  // hai cánh xếch về phía chuôi
+  canh: [
+    [2.6, 0, 1.2, -3.8, 1.2],
+    [2.6, 0, 1.2, 3.8, 1.2],
+  ],
+  dia: [[2.4, -1, 2.4, 1, 2.3]],
+  trang: [
+    [1.6, 0, 2.4, -3, 1.2],
+    [2.4, -3, 4.2, -3.6, 0.9],
+    [1.6, 0, 2.4, 2.4, 1.2],
+  ],
+};
+
+/** Ô kiếm `ma` ở góc `ang` (0..7, mỗi bước 45 độ theo chiều kim đồng hồ), cùng cỡ ô và cùng tâm chuôi với mẫu L0. */
+export function kiemTile(S, ang, ma = "1") {
+  if (String(ma) === "1") return weaponTile(S, ang);
+  const K = KIEM[ma];
+  const n = weaponTile(S, 0).w;
+  const L = new Layer(n, n);
+  const o = n / 2;
+  const th = (ang * Math.PI) / 4;
+  const dx = Math.cos(th);
+  const dy = Math.sin(th);
+  const at = (t, s = 0) => ({ x: o + dx * t - dy * s, y: o + dy * t + dx * s, d: 0 });
+  const k = S.blade / 14;
+  const goc = 3.2;
+  // lưỡi: xét từng điểm trong hệ trục kiếm (t dọc, s ngang)
+  for (let y = 0; y < n; y++)
+    for (let x = 0; x < n; x++) {
+      const px = x + 0.5 - o;
+      const py = y + 0.5 - o;
+      const t = px * dx + py * dy;
+      const v = (t - goc) / (S.blade + 0.9);
+      if (v < 0 || v > 1) continue;
+      const giua =
+        (K.cong ?? 0) * k * v * v + (K.gon ? K.gon[0] * Math.sin(v * K.gon[1] * 2 * Math.PI) : 0);
+      const s = -px * dy + py * dx - giua;
+      let w = lerp(K.ban[0], K.ban[1], Math.min(1, v / (1 - K.nhon)));
+      if (v > 1 - K.nhon) w *= Math.sqrt(Math.max(0, (1 - v) / K.nhon)) * 0.75 + 0.25;
+      if (K.rang && (K.rang[2] === 2 || s > 0) && v < 0.85) {
+        const p = (v * K.rang[1]) % 1;
+        w += K.rang[0] * (1 - p);
+      }
+      if (K.moc && v > 0.72) w += s > 0 ? 2.2 * (1 - Math.abs(v - 0.8) / 0.12) : 0;
+      if (Math.abs(s) > w) continue;
+      if (K.gay?.some((g) => Math.abs(v - g - s * 0.03) < 0.05)) continue;
+      if (s > 0.9 && K.me?.some((g) => Math.abs(v - g) < 0.07)) continue;
+      // sáng theo mặt lưỡi quay về phía trên-trái
+      const d = s < 0 ? -1 : 1;
+      const sang = Layer.lit(-dy * d, dx * d);
+      const buoc = Math.floor(t - goc);
+      let ramp = K.luoi;
+      let tone = sang;
+      if (s > -0.6 && s < 0.3) {
+        if (K.song !== undefined && v < 0.82) [ramp, tone] = [K.song, 1];
+        if (K.dom && buoc % K.dom[1] === 1 && v < 0.8) [ramp, tone] = [K.dom[0], 0];
+      }
+      L.put(x, y, ramp, tone, 42, 0);
+    }
+  L.capsule(at(-2.6), at(1.6), 1.3, 1.3, GRIP, 40);
+  L.capsule(at(-3.4), at(-3), 1.6, 1.6, K.mau_chan === GRIP ? GRIP : GOLD, 41, 0.1);
+  for (const [t0, s0, t1, s1, r] of CHAN[K.chan])
+    L.capsule(at(t0, s0), at(t1, s1), r, r * 0.9, K.mau_chan, 41, 0.2);
+  // tua buông thẳng xuống đất từ đuôi chuôi, không quay theo kiếm
+  if (K.tua !== undefined) {
+    const a = at(-4.2);
+    for (let i = 0; i < 4; i++)
+      L.put(Math.floor(a.x), Math.floor(a.y) + i, K.tua, i < 2 ? 0 : 1, 43, 0.3);
+  }
+  return L.finish();
+}

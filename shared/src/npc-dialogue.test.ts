@@ -144,6 +144,26 @@ const ORIG_INTROS: Record<string, string> = {
     "Mị Ảnh Trạm dựng ở đầu rừng, đèn thắp suốt đêm để người lạc biết đường về. Ra ngoài vòng đèn thì đừng tin tiếng ai gọi tên mình.",
   ba_tra_mi_anh:
     "Trà ta pha bằng nước suối đầu nguồn, uống một chén thì tỉnh người. Trong rừng này, tỉnh táo quý hơn Linh thạch.",
+  // Hai NPC Hương Hỏa Trạm (Ma Xà Hoang, #2036 lô 2): chốt chặn dòng giới thiệu cho trạm trưởng + người giữ miếu
+  huong_hoa_tram_truong:
+    "Hương Hỏa Trạm là chốt cuối trước khi vào bãi Ma Xà. Vào rồi thì bám theo đường đất; lạc khỏi vòng đèn là gặp rắn.",
+  huong_hoa_mi_dien:
+    "Miếu này dựng để nhớ các sư phụ Kim Cương Tự đã trừ tà ở bãi rắn. Khói hương ta thắp mỗi sáng, chẳng biết tổ sư có thấy không.",
+  // Hai NPC Thính Kinh Trạm (Linh Viên Sơn, #2499)
+  thinh_kinh_tram_truong:
+    "Thính Kinh Trạm là chỗ nghỉ cuối trước khi vào núi vượn. Đi theo đường đất; nghe tiếng ai tụng kinh trên cành thì đừng đứng lại mà đáp.",
+  thinh_kinh_chep_kinh:
+    "Ta lên đây chép kinh trên vách núi. Chép được nửa trang thì vượn đã thuộc cả trang, có khi còn nhắc chỗ ta viết sai.",
+  // Hai NPC Thệ Ấn Trạm (U Hùng Lĩnh, #2514)
+  the_an_tram_truong:
+    "Thệ Ấn Trạm lấy tên từ cái lệ cũ: ai qua đây vào núi gấu thì đứng lại nghĩ xem mình định hứa điều gì. Hùng tộc chậm chạp, nhưng lời đã nghe thì nhớ rất lâu.",
+  the_an_giu_so:
+    "Ta ghi lại những lời người ta thề với Hùng tộc. Trang nào giữ được thì ta để trống lề, trang nào thất hứa thì ta gạch một nét.",
+  // Hai NPC Tranh Cường Trạm (#2496)
+  tram_truong_tranh_cuong:
+    "Tranh Cường Trạm không dựng tường cao. Ở đất của Hổ tộc, tường chỉ khiến chúng nghĩ bên trong có thứ đáng tranh.",
+  tho_san_tranh_cuong:
+    "Chân này là quà của một con Kim Trảo Hổ. Tiếng gầm của nó làm lá rụng ngược, ta mải nhìn lá, quên nhìn vuốt.",
 };
 
 /** Phạm vi chữ Hán (CJK) — lời thoại Tiên Giới tiếng Việt, KHÔNG được có. */

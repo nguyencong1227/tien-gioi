@@ -9,7 +9,7 @@
  *   - Đủ điều kiện (tầng cuối, đầy tu vi): bấm / chạm nút Đột phá -> HỘP hiện nêu cảnh giới, xác suất thành công và hậu quả thất bại; CHƯA gửi `breakthrough`;
  *     bấm "Đột phá" NGAY khi hộp vừa mở (click ma) bị bỏ qua; sau cửa sổ chống click ma: đúng MỘT `breakthrough`; "Chưa" / Esc / X không gửi gì.
  *   - Chưa đủ điều kiện: gửi luôn (máy chủ báo lý do, không mất gì), KHÔNG hỏi.
- *   - Phím tắt (V): hộp mở, focus ở "Chưa"; Y xác nhận (sau cửa sổ chống click ma), X giữ lại, Esc giữ lại.
+ *   - Phím tắt (V): hộp mở, focus ở "Chưa"; Y xác nhận (sau cửa sổ chống click ma), X giữ lại (cả ngay sau khi vừa bấm "Chưa", #2535), Esc giữ lại.
  *   - Có đan hộ đạo: xác suất cao hơn, nhắc phần đã cộng. Điều kiện đổi giữa lúc hộp mở (hết đầy tu vi): xác nhận bị huỷ kèm thông báo, không gửi.
  *   - Nối lại mạng: hộp đóng. Nút trong hộp >= 44 px trên cảm ứng và không bị che.
  *   - Đang giữ D mà bấm V: hộp mở thì nhân vật ĐỨNG LẠI (hộp là tầng trên cùng: `ui.isKeyboardCaptured()`), Esc đóng rồi D còn giữ thì đi tiếp, nhả D (kể cả
@@ -349,6 +349,23 @@ async function main() {
       await press2("x", "KeyX");
       await sleep(150);
       check(!(await box()).open && (await sentCount("breakthrough")) === 0, "X = giữ lại");
+      // #2535: nút "Chưa" bấm bằng chuột / chạm tự ẩn ở `pointerdown` nên không nhận `click` đi kèm; `click()` mà phím X gọi ngay sau đó không được bị nuốt. Cả chuỗi chạy trong MỘT lượt JS (không phụ thuộc máy nhanh chậm)
+      await press2("v", "KeyV");
+      await sleep(600); // qua cửa sổ chống click ma
+      const reopened = await evalJs(`(() => {
+        const k = (key, code) => window.dispatchEvent(new KeyboardEvent("keydown", { key, code, bubbles: true, cancelable: true }));
+        const up = (key, code) => window.dispatchEvent(new KeyboardEvent("keyup", { key, code, bubbles: true, cancelable: true }));
+        document.getElementById("act-btn-no").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true, pointerType: "mouse", button: 0 }));
+        const closed = !window.__ui.isActConfirmOpen();
+        k("v", "KeyV"); up("v", "KeyV");
+        const open = window.__ui.isActConfirmOpen();
+        k("x", "KeyX"); up("x", "KeyX");
+        return { closed, open, after: window.__ui.isActConfirmOpen() };
+      })()`);
+      check(
+        reopened.closed && reopened.open && !reopened.after,
+        `X ngay sau khi vừa bấm "Chưa": hộp mở lại vẫn đóng được (${JSON.stringify(reopened)})`,
+      );
       // Y NGAY khi hộp vừa mở: V rồi Y trong CÙNG MỘT lượt JS của trang (keydown tổng hợp, độ trễ ~0 ms) thay vì hai phím CDP cách nhau 80 ms + độ trễ runner
       await evalJs(
         `(() => { const k = (type, key, code) => window.dispatchEvent(new KeyboardEvent(type, { key, code, bubbles: true, cancelable: true })); k("keydown", "v", "KeyV"); k("keyup", "v", "KeyV"); k("keydown", "y", "KeyY"); k("keyup", "y", "KeyY"); return 1; })()`,

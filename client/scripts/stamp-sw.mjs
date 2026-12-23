@@ -44,8 +44,16 @@ export function collectDistFiles(dir, baseDir = dir) {
  */
 export function buildPrecacheUrls(distDir, allFiles) {
   // 1. Lọc các file không thuộc /packs/ và KHÔNG BAO GIỜ đưa gói tài nguyên riêng (/assets-private/, mục 63: cấm phân phối lại, chỉ máy chủ phục vụ) vào precache
+  // Chunk mã GỠ LỖI / GIẢ LẬP (`ui-debug-mock-<băm>.js`, #2516): chỉ `?debug=1` / `?ambush=mock` dùng; người chơi thật không được tải nó, kể cả lúc cài service worker.
   const normalFiles = allFiles.filter(
-    (rel) => !rel.startsWith("/packs/") && !rel.startsWith("/assets-private/"),
+    (rel) =>
+      !rel.startsWith("/packs/") &&
+      !rel.startsWith("/assets-private/") &&
+      // Ngoại hình theo lớp (cờ `?avatar=lop`, MẶC ĐỊNH TẮT; #2001 / #2002): tờ lớp + tờ vệt chiêu chỉ tải khi cờ bật, không precache cho MỌI người chơi lúc cài service worker
+      // (67 tệp ~ 375 KB và còn tăng khi I thêm áo / kiếm). Vẫn chạy được: tệp không precache đi qua đường fetch của `sw.js` (lấy mạng, lưu cache lúc dùng). Gỡ dòng này khi cờ bật mặc định.
+      !rel.startsWith("/assets/avatar/") &&
+      !rel.startsWith("/assets/avatar-fx/") &&
+      !/^\/assets\/ui-debug-mock-[\w-]+\.js$/.test(rel),
   );
   const precacheUrls = ["/", ...normalFiles];
 

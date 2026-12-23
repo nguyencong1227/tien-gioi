@@ -47,6 +47,7 @@ async function main() {
   const chromeDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-xh-chrome-"));
   process.env.DATA_DIR = dataDir; // `store.ts` / `soul.ts` đọc DATA_DIR khi dùng: đặt TRƯỚC khi nạp WorldRoom
   const { defineRooms, WorldRoom } = await import("../src/rooms/WorldRoom.js");
+  const { syncPublicPos } = await import("../src/systems/movement.js");
   const { dealMonsterDamage } = await import("../src/systems/combat.js");
   const { createStores } = await import("../src/stores.js");
   const { LeaderboardService } = await import("../src/leaderboard.js");
@@ -170,14 +171,23 @@ async function main() {
     world.state.players.forEach((p: any, sid: string) => sids.set(p.name, sid));
     const ctrlOf = (n: string) => world.ctrl.get(sids.get(n)!);
     const playerOf = (n: string) => world.state.players.get(sids.get(n)!);
-    for (const [n, dx] of [
-      [A.name, -40],
-      [B.name, 40],
+    const ax = Math.round(getMap(DEFAULT_MAP_ID)!.townPx.x - 40);
+    const bx = Math.round(getMap(DEFAULT_MAP_ID)!.townPx.x + 40);
+    const ty = Math.round(getMap(DEFAULT_MAP_ID)!.townPx.y + 60);
+    for (const [n, x] of [
+      [A.name, ax],
+      [B.name, bx],
     ] as const) {
       const p = playerOf(n);
-      p.x = getMap(DEFAULT_MAP_ID)!.townPx.x + dx;
-      p.y = getMap(DEFAULT_MAP_ID)!.townPx.y + 60;
+      p.x = x;
+      p.y = ty;
+      syncPublicPos(p);
     }
+    for (const tab of tabs)
+      await tab.waitFor(
+        `(() => { const ps = [...window.__scene.state.players.values()]; const a = ps.find(p => p.name === ${JSON.stringify(A.name)}); const b = ps.find(p => p.name === ${JSON.stringify(B.name)}); return !!a && !!b && Math.abs(a.px - ${ax}) <= 2 && Math.abs(a.py - ${ty}) <= 2 && Math.abs(b.px - ${bx}) <= 2 && Math.abs(b.py - ${ty}) <= 2; })()`,
+        "hai người ở chỗ mới",
+      );
     out("  ✓ [1/8] Hai người đăng nhập bằng form thật, đứng trong trấn Lạc Hà");
     // Đặt lịch trùm mẫu SAU khi cả hai đã vào phòng (nightly 47989724854, 08/12: lần 1 chết ở bước 2 sau 205 s, lần 2 qua): `tickWorldBoss` phát dòng 'sẽ xuất hiện' đúng MỘT lần lúc vượt mốc báo trước và KHÔNG bù cho người vào sau; lịch tính từ đầu kịch bản thì mốc đó cách lúc tính 0-60 giây NGẪU NHIÊN, dựng Chrome + đăng nhập trên runner chậm dài hơn khoảng đó thì dòng báo trước mất vĩnh viễn.
     armBossSchedule();

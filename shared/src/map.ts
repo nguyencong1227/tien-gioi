@@ -1152,8 +1152,17 @@ export const PROCEDURAL_MAPS: readonly MapDef[] = [
         toPortal: "han_van_tay",
       },
     ],
-    // MỞ NHƯNG TRỐNG: chưa có quái / NPC (D dữ liệu quái, E nhiệm vụ). Phải khớp thuộc tính `monsterCap` = "{}" trong `shared/maps/u_hung_linh.json`: sửa cả hai chỗ.
-    monsterCap: {},
+    // #2508 (lát Hùng-B): bảy loài Hùng tộc SINH (64 con); #2525 thêm trùm U Hùng Vương (tổng 65 < 70). Khớp `monsterCap` trong hai tệp Tiled: sửa cả ba chỗ
+    monsterCap: {
+      hung_au: 14,
+      hung_non: 12,
+      thiet_bi_hung: 12,
+      ban_son_hung: 8,
+      kim_boi_hung: 8,
+      hung_u_lanh: 4,
+      thai_nhac_hung: 6,
+      u_hung_vuong: 1,
+    },
   },
   {
     id: LIET_HO_HOANG_ID,
@@ -1181,7 +1190,7 @@ export const PROCEDURAL_MAPS: readonly MapDef[] = [
         toPortal: "lang_hoang_dong",
       },
     ],
-    // Hổ tộc (#2431 lát Hổ-B): sáu loài thường + một tinh anh, tổng 64; trùm Bạch Sát Hổ Vương là lát Hổ-A2. Chưa có NPC. Phải khớp thuộc tính `monsterCap` trong `shared/maps/liet_ho_hoang.json`: sửa cả hai chỗ.
+    // Hổ tộc (#2431 lát Hổ-B): sáu loài thường + một tinh anh (64 con) và trùm chương Bạch Sát Hổ Vương (#2480 Hổ-C), tổng 65 (< 70). Chưa có NPC. Phải khớp thuộc tính `monsterCap` trong `shared/maps/liet_ho_hoang.json` (và `.logic.json`): sửa cả ba chỗ.
     monsterCap: {
       ho_au: 14,
       bach_van_thieu_ho: 12,
@@ -1190,6 +1199,7 @@ export const PROCEDURAL_MAPS: readonly MapDef[] = [
       bach_van_manh_ho: 8,
       ho_liet_vuong: 4,
       bach_ngach_ho: 6,
+      bach_sat_ho_vuong: 1,
     },
   },
   {
@@ -1218,8 +1228,18 @@ export const PROCEDURAL_MAPS: readonly MapDef[] = [
         toPortal: "uy_van_dong",
       },
     ],
-    // MỞ NHƯNG TRỐNG: chưa có quái / NPC (D dữ liệu quái, E nhiệm vụ). Phải khớp thuộc tính `monsterCap` = "{}" trong `shared/maps/linh_vien_son.json`: sửa cả hai chỗ.
-    monsterCap: {},
+    // Viên tộc (#2465 lát Viên-B, hai trùm #2486 lát Viên-C): bảy loài + hai trùm, tổng 66 (< 70). Phải khớp thuộc tính `monsterCap` trong `shared/maps/linh_vien_son.json` / `.logic.json`: sửa cả ba chỗ.
+    monsterCap: {
+      da_vien: 14,
+      vien_con: 12,
+      vien_linh: 12,
+      thong_ty_vien: 8,
+      vien_tinh_anh: 4,
+      thinh_kinh_bach_vien: 8,
+      bach_mi_vien_ton: 6,
+      vien_lao_to: 1,
+      thinh_phap_vien_vuong: 1,
+    },
   },
 ];
 

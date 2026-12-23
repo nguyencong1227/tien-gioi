@@ -288,3 +288,60 @@ describe("RowAtlas (xếp hàng hoạt ảnh vào trang dùng chung)", () => {
     expect(a.stats()).toEqual({ pages: 1, rows: 2, pinned: 1, cellsUsed: 10, cellsTotal: 336 });
   });
 });
+
+describe("RowAtlas: gỡ có điều kiện (`canEvict`) và `fits` (#2458)", () => {
+  const isCast = (k: string): boolean => k.includes("cast_");
+  /** Trang một dòng 12 ô, ba hàng 4 ô đã THẢ (rảnh, nằm làm bộ đệm): hai hàng thường và một hàng niệm chiêu ở giữa. */
+  const full = () => {
+    const a = mk(1, { pageW: 48 * 12, pageH: 64 });
+    a.acquire("A|walk-right", 4, 1);
+    a.acquire("A|cast_thrust-right", 4, 2);
+    a.acquire("B|idle-down", 4, 3);
+    for (const k of ["A|walk-right", "A|cast_thrust-right", "B|idle-down"]) a.release(k);
+    return a;
+  };
+
+  it("không có `canEvict`: gỡ hàng rảnh CŨ nhất (hành vi cũ, kể cả hàng đi / đứng)", () => {
+    const a = full();
+    const got = a.acquire("C|walk-up", 4, 10)!;
+    expect(got.evicted).toEqual(["A|walk-right"]);
+  });
+
+  it("có `canEvict`: chỉ gỡ hàng được phép; hàng rảnh khác chắn như hàng đang dùng, nên cũ hơn mà không được gỡ thì bị bỏ qua", () => {
+    const a = full();
+    const got = a.acquire("C|cast_slam-right", 4, 10, isCast)!;
+    expect(got.evicted).toEqual(["A|cast_thrust-right"]);
+    expect(a.has("A|walk-right")).toBe(true);
+    expect(a.has("B|idle-down")).toBe(true);
+    expect(got.slot).toMatchObject({ col: 4, cells: 4 });
+  });
+
+  it("không có hàng nào được phép gỡ thì `null` và KHÔNG đổi gì (nguyên tử)", () => {
+    const a = full();
+    a.acquire("A|cast_thrust-right", 4, 5); // ghim lại hàng niệm chiêu duy nhất
+    const before = a.stats();
+    expect(a.acquire("C|cast_slam-right", 4, 10, isCast)).toBeNull();
+    expect(a.stats()).toEqual(before);
+    expect(a.has("A|walk-right")).toBe(true);
+  });
+
+  it("`fits` chạy thử đúng như `acquire` mà không đổi gì: ô trống / thêm trang / gỡ được hàng cho phép; hết thì false", () => {
+    const empty = mk(1, { pageW: 48 * 12, pageH: 64 });
+    expect(empty.fits(4)).toBe(true); // chưa có trang: thêm được trang
+    const a = full();
+    const before = a.stats();
+    expect(a.fits(4)).toBe(true); // gỡ hàng rảnh bất kỳ
+    expect(a.fits(4, isCast)).toBe(true); // gỡ được hàng niệm chiêu rảnh
+    a.acquire("A|cast_thrust-right", 4, 5); // ghim lại
+    expect(a.fits(4, isCast)).toBe(false); // chỉ còn hàng thường rảnh: không được gỡ
+    expect(a.fits(4)).toBe(true);
+    expect(a.stats().rows).toBe(before.rows);
+    const hasRoom = mk(1, { pageW: 48 * 12, pageH: 64 });
+    hasRoom.acquire("A|walk-right", 4, 1);
+    expect(hasRoom.fits(4, isCast)).toBe(true); // còn ô trống: không cần gỡ gì
+    expect(hasRoom.fits(9, isCast)).toBe(false); // không đủ ô liền nhau mà hàng duy nhất đang dùng
+    expect(hasRoom.fits(0)).toBe(false);
+    expect(hasRoom.fits(13)).toBe(false); // rộng hơn cả dòng
+    expect(mk(0).fits(4)).toBe(false); // không trang nào được phép
+  });
+});

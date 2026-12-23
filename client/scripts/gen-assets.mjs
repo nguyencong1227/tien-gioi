@@ -10,6 +10,7 @@ import { sigilRows } from "./book-marks.mjs";
 import { GIAO_NGAY, GIAO_TU_LAM, veGiao } from "./quai-tu-lam/giao.mjs";
 import { HAT_NGAY, HAT_TU_LAM, veHat } from "./quai-tu-lam/hat.mjs";
 import { TRUM_NGAY, TRUM_TU_LAM, veTrum } from "./quai-tu-lam/trum.mjs";
+import { VIEN_NGAY, VIEN_TU_LAM, veVien } from "./quai-tu-lam/vien.mjs";
 import { syncAssetDocs } from "./sync-asset-docs.mjs";
 
 const OUT_DIR = fileURLToPath(new URL("../public/assets", import.meta.url));
@@ -3526,13 +3527,33 @@ function drawGiaoTuLam(id, step) {
 }
 
 /**
- * Trùm TỰ LÀM CHỜ DUYỆT (thân trên bản đồ, T-17..25, #2378; vẽ ở `quai-tu-lam/trum.mjs`): CHỈ ra trang duyệt (`--tu-lam`, `--xem-thu-tu-lam`),
+ * Trùm TỰ LÀM CHỜ DUYỆT (thân trên bản đồ, T-17..29, #2378; vẽ ở `quai-tu-lam/trum.mjs`): CHỈ ra trang duyệt (`--tu-lam`, `--xem-thu-tu-lam`),
  * KHÔNG vào gói trùm (`atlas:dai_thua`, `atlas:do_kiep`...) cho tới khi người dùng tick T.
  */
 function drawTrumTuLam(id, step) {
   const r = veTrum(id, step);
   const s = new Surface(r.w, r.h);
   s.data.set(r.data);
+  return s;
+}
+
+/**
+ * Viên tộc TỰ LÀM CHỜ DUYỆT (Q-75..81, #2556; vẽ ở `quai-tu-lam/vien.mjs`): CHỈ ra trang duyệt (`--tu-lam`, `--xem-thu-tu-lam`); game vẫn
+ * mượn khung khác qua `art` cho tới khi người dùng tick T.
+ */
+function drawVienTuLam(id, step) {
+  const r = veVien(id, step);
+  const s = new Surface(r.w, r.h);
+  s.data.set(r.data);
+  return s;
+}
+
+/** Hình ĐANG hiện trong game của quái mượn hình (`art: { like, tint }`): khung của `like` nhân màu `tint` (như `Sprite.setTint`). */
+function drawMuonHinh(like, tint, step) {
+  const s = drawMonsterFrameGame(like, step);
+  const t = [(tint >> 16) & 255, (tint >> 8) & 255, tint & 255];
+  for (let i = 0; i < s.data.length; i += 4)
+    for (let c = 0; c < 3; c++) s.data[i + c] = Math.round((s.data[i + c] * t[c]) / 255);
   return s;
 }
 
@@ -10470,6 +10491,78 @@ function drawItemIcon(id) {
     s.line(8.4, 14.2, 14.6, 8, 0xf6f0d8, 1.1); // ánh sáng
     s.set(12.8, 12.4, 0xc89830, 230); // vân ngân vàng
     s.set(11.4, 13.8, 0xc89830, 200);
+  } else if (id === "vien_mao") {
+    // Viên Mao (#2472 lát Viên-A3, ẢNH TẠM): một lọn lông xám dài buộc dây nâu ở gốc
+    for (const [x, c] of [
+      [5, 0x55524c],
+      [8.5, 0xa8a49c],
+      [12, 0x8a867e],
+      [15.5, 0xc4c0b8],
+      [19, 0x55524c],
+    ]) {
+      s.line(12, 7, x, 20.5, c, 2.4); // sợi toả xuống
+      s.line(12, 7, 12 + (x - 12) * 0.45, 2.8, c, 1.8); // gốc lọn
+    }
+    s.line(9.2, 7.4, 14.8, 7.4, 0x8a4a20, 2.6); // dây buộc
+  } else if (id === "vien_tam_huyet") {
+    // Viên Tâm Huyết (#2472 lát Viên-A3, ẢNH TẠM): giọt huyết đỏ trong, viền sẫm, đốm sáng
+    s.tri(12, 2, 5.6, 13.4, 18.4, 13.4, 0x4a0c14); // viền chóp
+    s.circle(12, 15, 6.8, 0x4a0c14);
+    s.tri(12, 4, 7, 13.6, 17, 13.6, 0xc0303c); // thân giọt
+    s.circle(12, 15, 5.7, 0xc0303c);
+    s.ellipse(10, 14, 1.4, 2.6, 0xf49098); // ánh sáng
+    s.set(14.6, 17.6, 0xffd070, 230); // ấm
+  } else if (id === "xuyen_bich_giac") {
+    // Xuyên Bích Giác (#2472 lát Viên-A3, ẢNH TẠM): sừng xoắn xanh xám, đầu mòn tù
+    s.tri(3.5, 18, 10, 22, 20.5, 3.5, 0x243a38); // viền
+    s.tri(5.4, 18, 10, 20.4, 18.8, 5.6, 0x7aa8a0); // thân sừng
+    for (const [x, y, w] of [
+      [8, 16.4, 3.6],
+      [11, 12.8, 2.8],
+      [14, 9.4, 2],
+    ])
+      s.line(x - w / 2, y - 0.8, x + w / 2, y + 1.6, 0x243a38, 1.1); // vòng xoắn
+    s.line(8, 18, 16.6, 8, 0xd4ece6, 0.9); // ánh sáng
+    s.circle(19, 5, 1.6, 0xd8ceaa); // đầu mòn
+  } else if (id === "hung_bi") {
+    // Tuyết Hùng Bì (#2526 lát Hùng-A3, ẢNH TẠM): tấm da gấu trải, bốn chân chìa, lông trắng xám
+    s.ellipse(12, 12.5, 6.4, 8, 0x4a5560);
+    for (const [x, y] of [
+      [5, 6],
+      [19, 6],
+      [5, 19],
+      [19, 19],
+    ]) {
+      s.line(12, 12, x, y, 0x4a5560, 4.4);
+      s.line(12, 12, x, y, 0xd8e4ec, 2.6);
+    }
+    s.ellipse(12, 12.5, 5.3, 7, 0xd8e4ec);
+    s.ellipse(10.4, 10.5, 2, 3, 0xffffff);
+  } else if (id === "hung_dam") {
+    // Hùng Đảm (#2526 lát Hùng-A3, ẢNH TẠM): túi mật khô xanh ô liu, cuống buộc dây
+    s.ellipse(12, 15, 6.4, 7, 0x222a0c);
+    s.ellipse(12, 15, 5.2, 5.9, 0x6a7a2a);
+    s.tri(10, 9.6, 14, 9.6, 12, 3.2, 0x6a7a2a);
+    s.line(9.4, 8.4, 14.6, 8.4, 0x8a4a20, 2.2);
+    s.ellipse(10, 14, 1.2, 2.4, 0xc4d488);
+  } else if (id === "hung_chuong") {
+    // Hùng Chưởng (#2526 lát Hùng-A3, ẢNH TẠM): bàn chân gấu nâu với bốn móng và đệm thịt
+    for (const x of [6.4, 10.2, 13.8, 17.6]) s.line(x, 8, x, 3.4, 0xe8dcc0, 1.8);
+    s.ellipse(12, 13.5, 7.6, 7.2, 0x3a2414);
+    s.ellipse(12, 13.5, 6.4, 6.1, 0x7a5232);
+    s.ellipse(12, 15.5, 3.2, 2.8, 0xc89478);
+    for (const x of [8, 10.8, 13.6, 16]) s.circle(x, 10, 1.3, 0xc89478);
+    s.line(12, 19, 12, 22, 0x3a2414, 4);
+  } else if (id === "thai_nhac_dam") {
+    // Thái Nhạc Hùng Đởm (#2526 lát Hùng-A3, ẢNH TẠM): mật lớn vỏ nâu vàng, vân nứt, hơi đất bốc lên
+    s.ellipse(12, 15, 7.6, 7.6, 0x4a3408);
+    s.ellipse(12, 15, 6.4, 6.4, 0xb8902a);
+    s.line(9, 11, 12, 15, 0x4a3408, 1);
+    s.line(12, 15, 11, 19.6, 0x4a3408, 1);
+    s.line(12, 15, 15.6, 16.6, 0x4a3408, 1);
+    s.ellipse(9.6, 13, 1.4, 2.4, 0xf4e0a0);
+    s.line(10, 6.8, 9, 2.6, 0xd8ceaa, 1.2);
+    s.line(14.4, 6.8, 15.6, 3, 0xd8ceaa, 1.2);
   } else if (id === "xa_thue") {
     // Xà Thuế (#2104 lát Xà-A3, ẢNH TẠM): xác rắn lột mỏng như giấy dầu, một dải da uốn lượn màu ngà xám có viền sẫm, vân vảy chấm dọc lưng, đầu lột có lỗ mắt rỗng
     const pts = [
@@ -12667,6 +12760,75 @@ function drawNpcSprite(id) {
       head: "band",
       bandColor: 0xc9a47a,
     },
+    // Hương Hỏa Trạm (Ma Xà Hoang, #2036 lô 2): trạm trưởng Trầm Thạch (mũ bảo hiểm da, đèn lồng — chốt biên phòng) + người giữ miếu Chu Bảo (trọc, thiền trượng — chùa chiền).
+    huong_hoa_tram_truong: {
+      robe: 0x8a6a3a,
+      trim: 0xe6d9c0,
+      hair: 0x2b2623,
+      beard: true,
+      prop: "lantern",
+      head: "helm",
+    },
+    huong_hoa_mi_dien: {
+      robe: 0x6a6a5a,
+      trim: 0xe6e0d0,
+      hair: 0x9a958c,
+      beard: true,
+      prop: "staff",
+      head: "bald",
+    },
+    // Thính Kinh Trạm (Linh Viên Sơn, #2499): dáng cơ bản bằng mã. Màu áo khớp `color` trong shared.
+    thinh_kinh_tram_truong: {
+      robe: 0x4a6a5a,
+      trim: 0xd8e0d0,
+      hair: 0x2b2623,
+      beard: true,
+      prop: "lantern",
+      head: "strawhat",
+    },
+    thinh_kinh_chep_kinh: {
+      robe: 0x7a6a4a,
+      trim: 0xe8dcc0,
+      hair: 0xe8e4da,
+      beard: true,
+      prop: "board",
+      head: "scholar",
+    },
+    // Hai NPC Thệ Ấn Trạm (U Hùng Lĩnh, #2514): dáng cơ bản bằng mã. Màu áo khớp `color` trong shared.
+    the_an_tram_truong: {
+      robe: 0x55606e,
+      trim: 0xe0e6ee,
+      hair: 0x3a3430,
+      beard: true,
+      prop: "staff",
+      head: "furcap",
+    },
+    the_an_giu_so: {
+      robe: 0x6a4a5a,
+      trim: 0xe6d2b0,
+      hair: 0xb8b2a8,
+      beard: false,
+      prop: "ledger",
+      head: "shawl",
+    },
+    // Hai NPC Tranh Cường Trạm (Liệt Hổ Hoang, #2496): dáng cơ bản bằng mã (KHÔNG hình ngoài). Màu áo khớp `color` trong shared.
+    tram_truong_tranh_cuong: {
+      robe: 0x7a3a2a,
+      trim: 0xd9a066,
+      hair: 0x2b2623,
+      beard: true,
+      prop: "spear",
+      head: "band",
+      bandColor: 0xb0472e,
+    },
+    tho_san_tranh_cuong: {
+      robe: 0x6a5a3a,
+      trim: 0xc9b48a,
+      hair: 0xb8b2a8,
+      beard: true,
+      prop: "bow",
+      head: "furcap",
+    },
     // (Hai NPC ngoại trang Tống Cẩm Nhi / Cầm Tú CHƯA có sprite: ràng buộc mục 82 — chưa thêm NPC vào main;
     // dữ liệu + lời thoại ở docs/NGOAI_TRANG_DE_XUAT.md, vẽ sprite khi đưa NPC vào NPCS.)
   }[id];
@@ -13467,6 +13629,18 @@ function buildAtlas() {
     // Hai NPC Mị Ảnh Trạm (#2106 lát 1): Cung Vọng Nguyệt (trạm trưởng) + Bà Diệp (chủ quán trà), Hồ Lâm Hải
     "tram_truong_mi_anh",
     "ba_tra_mi_anh",
+    // Hai NPC Hương Hỏa Trạm (Ma Xà Hoang, #2036 lô 2): Trầm Thạch (trạm trưởng) + Chu Bảo (giữ miếu)
+    "huong_hoa_tram_truong",
+    "huong_hoa_mi_dien",
+    // Hai NPC Thính Kinh Trạm (#2499)
+    "thinh_kinh_tram_truong",
+    "thinh_kinh_chep_kinh",
+    // Hai NPC Thệ Ấn Trạm (#2514)
+    "the_an_tram_truong",
+    "the_an_giu_so",
+    // Hai NPC Tranh Cường Trạm (#2496), Liệt Hổ Hoang
+    "tram_truong_tranh_cuong",
+    "tho_san_tranh_cuong",
     // (Hai NPC ngoại trang Tống Cẩm Nhi / Cầm Tú KHÔNG vẽ sprite: ràng buộc mục 82 — chưa thêm NPC vào main)
   ]) {
     // 15 NPC có bản TỰ LÀM đã được người dùng duyệt (QUYET_DINH_M3 mục 81, 14/12/2026: `DUYET_DO_HOA.json` NPC-01..15 = T) dùng bản tự làm; NPC còn lại giữ nét cũ
@@ -13567,6 +13741,15 @@ function buildAtlas() {
     "ho_bi",
     "ho_nha",
     "ho_cot",
+    // Nguyên liệu Viên tộc (#2472 lát Viên-A3): icon tạm bằng mã
+    "vien_mao",
+    "vien_tam_huyet",
+    "xuyen_bich_giac",
+    // Nguyên liệu Hùng tộc (#2526 lát Hùng-A3): icon tạm bằng mã
+    "hung_bi",
+    "hung_dam",
+    "hung_chuong",
+    "thai_nhac_dam",
     // Đại Thừa của Kiếm Trạch (#1703 lát 9-B1): 5 nguyên liệu + kiếm / bào / phù bộ VIII (hài và ngọc bội vẽ theo bảng BOOTS / JADES)
     "tan_kiem_y",
     "co_khoi_tan_giap",
@@ -14080,6 +14263,46 @@ if (tuLam >= 0) {
       ],
     };
   }
+  // Viên tộc tự làm CHỜ DUYỆT (Q-75..81): mã MỚI chưa có ở `duyet.json` nên khai `doi_tuong` / `nhom` + ô hiện tại (hình đang mượn, đã nhuộm)
+  for (const id of Object.keys(VIEN_TU_LAM)) {
+    const v = VIEN_TU_LAM[id];
+    const strip = new Surface(v.w * 2, v.h);
+    // chép THẲNG từng hàng (không `blit`: quầng sáng bán trong suốt sẽ bị trộn với nền trống)
+    for (const step of [0, 1]) {
+      const f = drawVienTuLam(id, step);
+      for (let y = 0; y < v.h; y++)
+        strip.data.set(
+          f.data.subarray(y * v.w * 4, (y + 1) * v.w * 4),
+          (y * strip.w + step * v.w) * 4,
+        );
+    }
+    fs.mkdirSync(path.join(dir, v.ma), { recursive: true });
+    fs.writeFileSync(path.join(dir, v.ma, "T.png"), strip.toPNG());
+    fs.writeFileSync(
+      path.join(dir, v.ma, "hien-tai.png"),
+      drawMuonHinh(v.muon, v.nhuom, 0).toPNG(),
+    );
+    manifest.ma[v.ma] = {
+      doi_tuong: v.ten,
+      nhom: "Q",
+      hien_tai: {
+        anh: `${v.ma}/hien-tai.png`,
+        chu_thich: `đang mượn hình ${v.muon === "lang" ? "Hôi Lang" : "Hắc Hổ"} đổi màu`,
+        co_goc: [v.w, v.h],
+      },
+      phuong_an: [
+        {
+          chu: "T",
+          ten: "tự làm v1",
+          anh: `${v.ma}/T.png`,
+          chu_thich: v.chu_thich,
+          co_goc: [v.w, v.h],
+          so_khung: 2,
+          ngay: VIEN_NGAY,
+        },
+      ],
+    };
+  }
   // Giao tộc tự làm CHỜ DUYỆT (Q-29 / Q-30): dải hai nhịp đi, mỗi khung đúng cỡ khung trong gói `atlas:luyen_hu`
   for (const id of Object.keys(GIAO_TU_LAM)) {
     const v = GIAO_TU_LAM[id];
@@ -14125,7 +14348,7 @@ if (tuLam >= 0) {
           chu_thich: v.chu_thich,
           co_goc: [w, h],
           so_khung: frames.length,
-          ngay: TRUM_NGAY,
+          ngay: v.ngay ?? TRUM_NGAY,
         },
       ],
     };
@@ -14464,6 +14687,13 @@ if (xemThu >= 0) {
         drawGiaoTuLam(id, step).toPNG(),
       );
     }
+  // Viên tộc tự làm chờ duyệt: khung thô 1x, hai nhịp: `client/src/vien-toc-tu-lam.test.ts` giải mã
+  for (const id of Object.keys(VIEN_TU_LAM))
+    for (const step of [0, 1])
+      fs.writeFileSync(
+        path.join(dir, `vien-moi-${id}-${step}.png`),
+        drawVienTuLam(id, step).toPNG(),
+      );
   // Trùm tự làm chờ duyệt: khung thô 1x (`cu` = đang dùng trong gói trùm, `moi` = tự làm), hai nhịp: `client/src/trum-tu-lam.test.ts` giải mã.
   // Trùm khung MỚI (`goi: "moi"`, T-22..: game mới mượn hình quái khác qua `art`) chưa có hình thân riêng nên không có `cu`.
   for (const id of Object.keys(TRUM_TU_LAM))

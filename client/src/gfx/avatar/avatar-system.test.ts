@@ -21,6 +21,9 @@ import type { PageTexture } from "./row-surface";
 const dir = fileURLToPath(
   new URL(`../../../../docs/art/ngoai-hinh/l0/${AVATAR_ART_L0.size}/`, import.meta.url),
 );
+/** Tệp lớp nằm ở một trong hai thư mục nguồn: bộ mẫu (`l0`) hoặc y phục theo bậc áo bào (`y-phuc`, người không mặc áo bào dùng `vai_tho`). */
+const dirYPhuc = dir.replace("/l0/", "/y-phuc/");
+const pathOf = (name: string) => (fs.existsSync(dir + name) ? dir + name : dirYPhuc + name);
 let decodePNG: (b: Buffer) => RawImage;
 beforeAll(async () => {
   const s = (await import(
@@ -81,7 +84,7 @@ function make(tier: "low" | "mid" | "high" | "ultra" = "mid") {
     },
     decode: async (url) => {
       urls.push(url);
-      return decodePNG(fs.readFileSync(dir + url.slice(url.lastIndexOf("/") + 1)));
+      return decodePNG(fs.readFileSync(pathOf(url.slice(url.lastIndexOf("/") + 1))));
     },
   });
   return { sys, urls, ...f };
@@ -107,7 +110,7 @@ describe("AvatarSystem", () => {
       },
       decode: async (url) => {
         urls.push(url);
-        return decodePNG(fs.readFileSync(dir + url.slice(url.lastIndexOf("/") + 1)));
+        return decodePNG(fs.readFileSync(pathOf(url.slice(url.lastIndexOf("/") + 1))));
       },
     });
     // màn tạo nhân vật nạp trước
@@ -115,6 +118,7 @@ describe("AvatarSystem", () => {
       gender: "nam" as Gender,
       look: defaultLook("nam"),
       defaults: { main: 0xc9d6e6, sub: 0x2f5fa8 },
+      bac: 0, // người mới tạo chưa có pháp bào = Phàm Nhân, như `previewSpec` và như trong game (`robeBacOf("")`)
     };
     const key = shared.register(spec);
     await flush();
@@ -224,6 +228,27 @@ describe("AvatarSystem", () => {
     expect(urls.filter((u) => u.endsWith(".png")).length).toBeGreaterThanOrEqual(7);
   });
 
+  it("y phục theo BẬC áo bào (#2542): không mặc = vai_tho (Phàm Nhân); pháp bào bậc 1 = dao_bao, bậc 3 = kim_van, bậc 9 = tien_bao; mỗi bộ một khoá và nạp đúng tờ của mình", async () => {
+    const { sys, urls } = make();
+    const none = sys.lookKeyFor(view("nam", ""));
+    const k1 = sys.lookKeyFor(view("nam", "tho_nhung_bao"));
+    const k3 = sys.lookKeyFor(view("nam", "suong_ho_bao"));
+    const k9 = sys.lookKeyFor(view("nam", "bao_hao_quang"));
+    expect(new Set([none, k1, k3, k9]).size).toBe(4);
+    // hai pháp bào cùng bậc khác màu: khác khoá (màu gốc theo pháp bào) nhưng cùng một tờ y phục
+    expect(sys.lookKeyFor(view("nam", "xich_lan_bao"))).not.toBe(
+      sys.lookKeyFor(view("nam", "bao_lan_giao")),
+    );
+    await flush();
+    const outfits = urls
+      .filter((u) => /\/outfit-/.test(u))
+      .map((u) => u.slice(u.lastIndexOf("/") + 1));
+    for (const f of ["vai_tho", "dao_bao", "kim_van", "tien_bao"])
+      expect(outfits, f).toContain(`outfit-${f}-nam.png`);
+    // mỗi tờ nạp ĐÚNG MỘT lần dù nhiều người dùng chung
+    expect(new Set(outfits).size).toBe(outfits.length);
+  });
+
   it("chưa nạp xong: fallback (người vẫn hiện bằng bản dựng sẵn); nạp + ghép + tải trang xong: use, hoạt ảnh Phaser đã đăng ký, trang đã tải lên", async () => {
     const { sys, anims, pages } = make();
     const key = sys.lookKeyFor(view());
@@ -246,21 +271,34 @@ describe("AvatarSystem", () => {
     expect(r.anim?.flip).toBe(true);
   });
 
-  it("hurt dùng hàng idle (L0 chưa có hình bị đánh); die không có hình: fallback và THẢ hàng đang giữ", async () => {
+  it("gói L0 có hình hurt / die / meditate / run (#2002): mỗi trạng thái xin ĐÚNG hàng của mình", async () => {
     const { sys } = make();
     const key = sys.lookKeyFor(view());
     const user: AvatarUser = {};
     await flush();
     sys.frame(user, key, "idle", "down", false, 0);
     ticks(sys, 0);
-    const idle = sys.frame(user, key, "idle", "down", false, 200);
-    const hurt = sys.frame(user, key, "hurt", "down", true, 210);
-    expect(hurt.step).toBe("use");
-    expect(hurt.state).toBe("idle"); // `hurt` xin hàng `idle` (gói chưa vẽ bị đánh)
-    expect(hurt.anim?.key).toBe(idle.anim?.key);
+    for (const st of ["hurt", "die", "meditate", "run"] as const) {
+      sys.frame(user, key, st, "down", true, 300);
+      ticks(sys, 300);
+      const g = sys.frame(user, key, st, "down", true, 700);
+      expect(g.state, st).toBe(st);
+      expect(["use", "keep"], st).toContain(g.step);
+    }
+  });
+
+  it("trạng thái KHÔNG có hình (gói cũ thiếu die): fallback và THẢ hàng đang giữ", async () => {
+    const { sys } = make();
+    const key = sys.lookKeyFor(view());
+    const user: AvatarUser = {};
+    await flush();
+    sys.frame(user, key, "idle", "down", false, 0);
+    ticks(sys, 0);
     expect(user.want).toBeDefined();
-    const die = sys.frame(user, key, "die", "down", true, 220);
-    expect(die).toEqual({ step: "fallback", anim: null, state: null });
+    const die = (sys as unknown as { states: Set<string> }).states;
+    die.delete("die");
+    const f = sys.frame(user, key, "die", "down", true, 220);
+    expect(f).toEqual({ step: "fallback", anim: null, state: null });
     expect(user.want).toBeUndefined();
   });
 
@@ -343,4 +381,82 @@ describe("AvatarSystem", () => {
     // chờ quá hạn: controller thả hàng cũ -> phải về bản dựng sẵn
     expect(sys.frame(user, key, "walk", "right", true, 210 + 5000).step).toBe("fallback");
   });
+});
+
+describe("AvatarSystem.frame: hàng niệm chiêu của người ở xa có phiếu theo bậc (#2458)", () => {
+  const poses = ["cast_thrust", "cast_sweep", "cast_raise", "cast_slam", "cast_channel"] as const;
+
+  /** Người đã có chỗ ngồi (frame một hàng thường trước) ở khoảng cách `prio`. */
+  const seated = (sys: AvatarSystem, key: string, prio: number): AvatarUser => {
+    const u: AvatarUser = {};
+    sys.frame(u, key, "walk", "down", false, 0, prio);
+    return u;
+  };
+
+  it("phiếu theo bậc tăng dần, bậc Rất cao không giới hạn", () => {
+    const b = AVATAR_TIER_BUDGET;
+    expect(b.low.castRowsPerSec).toBeGreaterThan(0);
+    expect(b.low.castRowsPerSec).toBeLessThan(b.mid.castRowsPerSec);
+    expect(b.mid.castRowsPerSec).toBeLessThan(b.high.castRowsPerSec);
+    expect(b.high.castRowsPerSec).toBeLessThan(b.ultra.castRowsPerSec);
+    expect(Number.isFinite(b.ultra.castRowsPerSec)).toBe(false);
+  });
+
+  it("bậc Thấp: người xa chỉ có hai hàng niệm chiêu mới liền (burst), sau đó thân LÙI VỀ `slash` (frame trả state `slash` cho cả vệt); mình / người ngay cạnh không bị chặn", async () => {
+    const { sys } = make("low");
+    const key = sys.lookKeyFor(view());
+    await flush();
+    const far = seated(sys, key, -300);
+    const got = poses.map((p) => sys.frame(far, key, p, "down", true, 100, -300).state);
+    expect(got).toEqual(["cast_thrust", "cast_sweep", "slash", "slash", "slash"]);
+    expect(sys.controller.stats()).toMatchObject({ castGranted: 2, castDenied: 3 });
+    // mình (ưu tiên 0) và người ngay cạnh (-4) luôn được hàng niệm chiêu đúng tư thế, không tốn phiếu
+    const me = seated(sys, key, 0);
+    const near = seated(sys, key, -4);
+    for (const p of poses) {
+      expect(sys.frame(me, key, p, "down", true, 100, 0).state).toBe(p);
+      expect(sys.frame(near, key, p, "down", true, 100, -4).state).toBe(p);
+    }
+    expect(sys.controller.stats().castGranted).toBe(2);
+  });
+
+  it("người CHƯA có chỗ ngồi lùi về `slash` mà không đốt phiếu; bậc Rất cao không chặn ai", async () => {
+    const low = make("low");
+    const key = sys0(low);
+    await flush();
+    const standing: AvatarUser = {}; // frame đầu tiên của họ: chưa ngồi nên cast bị chặn, slash xin chỗ ngồi
+    expect(low.sys.frame(standing, key, "cast_thrust", "down", false, 0, -300).state).toBe("slash");
+    expect(low.sys.controller.stats().castGranted).toBe(0);
+    const ultra = make("ultra");
+    const k2 = ultra.sys.lookKeyFor(view());
+    await flush();
+    const far = seated(ultra.sys, k2, -5000);
+    for (const p of poses)
+      expect(ultra.sys.frame(far, k2, p, "down", true, 100, -5000).state).toBe(p);
+    expect(ultra.sys.controller.stats()).toMatchObject({ castGranted: 0, castDenied: 0 });
+  });
+
+  it("không đổi `slash` <-> `cast_*` giữa một đòn khi phiếu cộng lại (A, #2473); hết niệm chiêu (đi / đứng) thì lần niệm kế quyết định lại và có phiếu mới", async () => {
+    const { sys } = make("low"); // 1 hàng / giây, burst 2
+    const key = sys.lookKeyFor(view());
+    await flush();
+    for (const p of ["cast_sweep", "cast_raise"] as const) {
+      const other = seated(sys, key, -300);
+      expect(sys.frame(other, key, p, "down", true, 1000, -300).state).toBe(p); // dùng hết burst
+    }
+    const far = seated(sys, key, -300);
+    const st = (now: number, p = "cast_thrust" as const) =>
+      sys.frame(far, key, p, "down", true, now, -300).state;
+    expect(st(1000)).toBe("slash"); // hết phiếu
+    expect(st(2200)).toBe("slash"); // phiếu đã cộng lại (>= 1) nhưng lần niệm này đã chốt: không đổi giữa đòn
+    expect(far.castDecision).toMatchObject({ allowed: false });
+    sys.frame(far, key, "walk", "down", true, 2300, -300); // niệm xong: người đi bộ
+    expect(far.castDecision).toBeUndefined();
+    expect(st(2400)).toBe("cast_thrust"); // lần niệm mới: có phiếu
+    expect(sys.controller.stats()).toMatchObject({ castGranted: 3, castDenied: 1 });
+  });
+
+  function sys0(m: ReturnType<typeof make>): string {
+    return m.sys.lookKeyFor(view());
+  }
 });

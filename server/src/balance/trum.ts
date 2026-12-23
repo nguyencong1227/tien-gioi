@@ -65,13 +65,20 @@ export const BOSS_PLAYER_STEP: Readonly<Record<string, number>> = {
   // Hai trùm Xà tộc ở Ma Xà Hoang (lát Xà-A2, #2104): `level` loài 16/17 neo số so sánh với quái thường, nhưng đội tới đánh ở KIM ĐAN (trùm nhỏ Trung kỳ = bước 14, trùm chương Hậu kỳ = bước 15 như Hồ tộc); KHÔNG có mục này sẽ đo ở bước = `level` (16/17 = Nguyên Anh Sơ kỳ, người mạnh hơn thật, trùm trở nên solo được)
   huyen_lan_xa_quan: 14,
   bach_mieu_xa_vuong: 15,
+  // Trùm Hổ ở Liệt Hổ Hoang (lát Hổ-A2): đội tới đánh ở Hóa Thần Hậu kỳ (bước 21) như bốn trùm Hóa Thần
+  bach_sat_ho_vuong: 21,
   thien_han_vuong: 18, // Nguyên Anh Hậu kỳ
+  // Trùm Hùng ở U Hùng Lĩnh (lát Hùng-A2): bậc Nguyên Anh như Thiên Hàn Vương, KHÔNG đo ở bước = `level` (22, Hóa Thần)
+  u_hung_vuong: 18,
   // Bốn trùm Hóa Thần (cấp 22-24, Lang Hoang + Uy Vân Kinh): đội tới đánh ở Hóa Thần Hậu kỳ (bước 21 = `AMBUSH_FOE_LEVEL_CAP[5]`). Trước đây KHÔNG có mục nên đo ở bước = `level` (22 / 24 = Luyện Hư, một cảnh giới
   // quá cao: người mạnh hơn thật), lệch hẳn khi bộ VI vào game (#1663 lát 7-B1: người Luyện Hư mặc bộ VI)
   lang_vuong: 21,
   thien_lang_vuong: 21,
   huyet_hai_lao_ma: 21,
   huyet_ma_ho_phap: 21,
+  // Hai trùm Viên tộc (lát Viên-A2, #2443): cùng Hóa Thần Hậu kỳ như trùm Uy Vân Kinh
+  vien_lao_to: 21,
+  thinh_phap_vien_vuong: 21,
   // Ba trùm Giao của Triều Khư (#1663 lát 7-A2, cấp 25-27): đội tới đánh ở Luyện Hư Hậu kỳ (bước 24 = `AMBUSH_FOE_LEVEL_CAP[6]`), như Thiên Hàn Vương (cấp 21) đo ở Nguyên Anh Hậu kỳ (18)
   giao_hoang: 24,
   // Bốn trùm Kiếm Trạch (#1703 lát 9-A2, cấp 30-33): đội tới đánh ở Đại Thừa Hậu kỳ (bước 30 = `AMBUSH_FOE_LEVEL_CAP[8]`), như Giao ở Luyện Hư Hậu kỳ

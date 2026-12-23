@@ -5,7 +5,11 @@ import {
   HAC_PHONG_ID,
   HAN_VAN_ID,
   HO_LAM_HAI_ID,
+  LIET_HO_HOANG_ID,
   LANG_HOANG_ID,
+  MA_XA_HOANG_ID,
+  LINH_VIEN_SON_ID,
+  U_HUNG_LINH_ID,
   TOWN_PX,
   TRIEU_KHU_ID,
   U_HON_DIEN_ID,
@@ -883,6 +887,143 @@ export const NPCS: NpcDef[] = [
       "Hồng Diệp Hồ nằm giữa đống lá, lá quanh nó cháy âm ỉ không khói. Thấy lá cháy mà không có lửa thì lùi lại.",
     ],
     color: 0x8a5a3a,
+  },
+  // Hương Hỏa Trạm (Ma Xà Hoang, #2036 lô 2; A chốt (b) Kim Cương Tự ở Ma Xà Hoang, 23/12): hai NPC trạm — CHỈ lời thoại + móc truyện, KHÔNG việc phụ / exp (chờ trần Kim Đan nới).
+  // Tâm trấn (2048, 3136, r 160) là điểm HỒI SINH: không đặt đè, đứng ô đi được trong trấn (`circleBlocked` bán kính 14), cách tâm 128 / 91 px (> 48), cách nhau 90 px (> 64) — toạ độ quét lưới quanh townPx.
+  // Lời thoại viết lại từ sổ lore Kim Cương Tự `docs/SO_LORE_DOT_4.md` mục 6 (Huệ Nghiêm / Thích Không Thiền Sư / bia tổ sư / trừ tà) + lore Xà tộc, KHÔNG chữ Hán. Sứ giả Huệ Nghiêm + việc phụ để lát sau (soạn sẵn ở nhánh, chưa mở PR).
+  // CHỈ lời thoại: KHÔNG hứa thưởng / đổi đồ / việc phụ (NPC này chưa có shop / quest — A review #2462). Huệ Nghiêm CHƯA đặt trong game → thoại nhắc ngài viết "chưa tới / đi vắng"; KHI lô ii thêm `hue_nghiem` PHẢI sửa lại 2 dòng đó (trạm trưởng dòng 4 + giữ miếu dòng 5) thành "đã tới".
+  {
+    id: "huong_hoa_tram_truong",
+    mapId: MA_XA_HOANG_ID,
+    name: "Trầm Thạch",
+    title: "Trạm trưởng Hương Hỏa",
+    // (2048, 3008): bắc tâm trấn 128 px
+    x: 2048,
+    y: 3008,
+    dialog: [
+      "Hương Hỏa Trạm là chốt cuối trước khi vào bãi Ma Xà. Vào rồi thì bám theo đường đất; lạc khỏi vòng đèn là gặp rắn.",
+      "Xà tộc thờ rắn làm thần, đốt miếu thì chúng kéo cả bầy tới. Ta đóng ở đây là để chúng nhớ: còn người không sợ mùi hương khói của chúng.",
+      "Thanh Lân Mãng gồng rồi lao — thấy nó ngẩng đầu thì lùi. Ma Xà Thủ vảy đen, đòn nặng, đừng để nó quấn tới.",
+      "Kim Cương Tự đồn tin sẽ sai sư phụ tới trấn thủ biên này — đến nay vẫn chưa thấy bóng. Thí chủ muốn quy y trừ tà, cứ đợi; ta chỉ giữ trạm, không dạy quyền.",
+      "Kẻ vào bãi rồi sống sót nguyên vẹn trở ra đã là chuyện hiếm. Qua được một đêm ở đây mà còn đứng thẳng, đó đã đủ với kẻ thường.",
+    ],
+    color: 0x8a6a3a,
+  },
+  {
+    id: "huong_hoa_mi_dien",
+    mapId: MA_XA_HOANG_ID,
+    name: "Chu Bảo",
+    title: "Người giữ miếu Hương Hỏa",
+    // (1984, 3072): tây-bắc tâm trấn 91 px, cách trạm trưởng 90 px
+    x: 1984,
+    y: 3072,
+    dialog: [
+      "Miếu này dựng để nhớ các sư phụ Kim Cương Tự đã trừ tà ở bãi rắn. Khói hương ta thắp mỗi sáng, chẳng biết tổ sư có thấy không.",
+      "Sau miếu có bia tổ sư. Dòng cuối bia đã bị đục đi — người ta nói khắc lại hai lần. Ta chỉ quét bụi, không dám đọc.",
+      "Phật pháp không phải để nói, là để trừ. Các sư phụ ở đây ít nói, chỉ xách thiền trượng ra bãi rắn khi mùi hương hoá đen.",
+      "Kẻ ăn hương hỏa là kẻ cướp. Thí chủ đến miếu vì Phật hay vì chùa, tự biết trong lòng; ta giữ bia, chẳng hỏi.",
+      "Chờ sư phụ Kim Cương Tự nào đó tới thì miếu này mới đông. Có chuyện gì nặng, thí chủ tự liệu — ta một người giữ miếu, chỉ biết thắp hương.",
+    ],
+    color: 0x6a6a5a,
+  },
+  // Thính Kinh Trạm (Linh Viên Sơn, #2499): hai NPC trạm, CHỈ lời thoại + móc truyện, KHÔNG việc phụ / cửa hàng / rèn (trần việc phụ Hóa Thần hết chỗ, #2496) nên thoại không hứa thưởng hay dịch vụ.
+  // Tên tự đặt; lời thoại viết lại từ sổ lore Viên tộc `docs/SO_LORE_YEU_TOC.md` mục 5. Đứng trong trấn, không đè điểm hồi sinh (kiểm ở `thinh-kinh-tram.test.ts`).
+  {
+    id: "thinh_kinh_tram_truong",
+    mapId: LINH_VIEN_SON_ID,
+    name: "Tạ Thanh Lam",
+    title: "Trạm trưởng Thính Kinh",
+    x: 2048,
+    y: 3008,
+    dialog: [
+      "Thính Kinh Trạm là chỗ nghỉ cuối trước khi vào núi vượn. Đi theo đường đất; nghe tiếng ai tụng kinh trên cành thì đừng đứng lại mà đáp.",
+      "Vượn ở núi này học rất nhanh. Ngươi ra một chiêu trước mặt nó, lần sau nó nhặt đá đánh trả đúng thế ấy. Đừng khoe tuyệt học với lũ vượn.",
+      "Ngoài rìa là Dã Viên ném đá, vào sâu là Kim Cương Viên thân cứng như đồng. Thấy nó gồng vai thì tránh ra trước, đừng đợi nó lao tới.",
+      "Đại Thánh Viên ngồi trên đỉnh núi, Thính Pháp Viên Vương ở sâu hơn nữa. Muốn gặp chúng thì rủ đủ người mà đi; một mình thì quay về sớm.",
+      "Trạm này không có gì để đổi hay bán, chỉ có đèn và chỗ ngồi. Sống mà quay lại được đây là ta mừng rồi.",
+    ],
+    color: 0x4a6a5a,
+  },
+  {
+    id: "thinh_kinh_chep_kinh",
+    mapId: LINH_VIEN_SON_ID,
+    name: "Tô Mặc",
+    title: "Người chép kinh",
+    x: 1984,
+    y: 3072,
+    dialog: [
+      "Ta lên đây chép kinh trên vách núi. Chép được nửa trang thì vượn đã thuộc cả trang, có khi còn nhắc chỗ ta viết sai.",
+      "Vượn nghe kinh dưới mái chùa đã trăm năm. Con nhỏ thì nhại cho vui, con già thì thuộc từng chữ, hiểu hay không ta chịu.",
+      "Có con cổ đeo cái ấn đồng lấy trộm của chùa. Nó không biết ấn dùng làm gì, chỉ thấy người ta quý thì cũng quý theo.",
+      "Trên cao có vách đá khắc kinh bằng móng tay, người ta bảo của Bạch Mi Viên Tôn. Ta mới đọc trộm được mấy dòng đã phải chạy ba ngày.",
+      "Người ta truyền rằng chữ nào Đại Thánh Viên nghe được, chữ ấy thành đạo. Ta chép kinh cả đời, chưa dám mong được như vậy.",
+    ],
+    color: 0x7a6a4a,
+  },
+  // Thệ Ấn Trạm (U Hùng Lĩnh, #2514): hai NPC trạm, CHỈ lời thoại + móc truyện, KHÔNG việc phụ / cửa hàng / rèn nên thoại không hứa thưởng hay dịch vụ.
+  // Tên tự đặt; lời thoại viết lại từ sổ lore Hùng tộc `docs/SO_LORE_YEU_TOC.md` mục 3, không khẳng định trùm đã xuất hiện. Đứng trong trấn, không đè điểm hồi sinh (kiểm ở `the-an-tram.test.ts`).
+  {
+    id: "the_an_tram_truong",
+    mapId: U_HUNG_LINH_ID,
+    name: "Phùng Trọng Thạch",
+    title: "Trạm trưởng Thệ Ấn",
+    x: 2080,
+    y: 3072,
+    dialog: [
+      "Thệ Ấn Trạm lấy tên từ cái lệ cũ: ai qua đây vào núi gấu thì đứng lại nghĩ xem mình định hứa điều gì. Hùng tộc chậm chạp, nhưng lời đã nghe thì nhớ rất lâu.",
+      "Gấu ở lĩnh này không đuổi theo dai, chúng giữ chỗ. Lối hẹp nào có con đứng chắn thì đi vòng, đừng cố chen.",
+      "Hùng tộc là chư hầu của Tuyết Bằng. Người già kể Hùng Vương mang vết thệ ấn của Bằng trên ngực, khắc từ đời ông nó. Ta chưa thấy tận mắt.",
+      "Thấy quả đồi tuyết nào phập phồng như đang thở, tùng mọc kín trên lưng, thì đừng cắm trại lên đó.",
+    ],
+    color: 0x55606e,
+  },
+  {
+    id: "the_an_giu_so",
+    mapId: U_HUNG_LINH_ID,
+    name: "Sầm Tam Cô",
+    title: "Người giữ sổ thề",
+    x: 1984,
+    y: 3088,
+    dialog: [
+      "Ta ghi lại những lời người ta thề với Hùng tộc. Trang nào giữ được thì ta để trống lề, trang nào thất hứa thì ta gạch một nét.",
+      "Chuyện kể có lão Hùng chắn lối, xin người thề không giết gấu trong lĩnh, vì còn ba đứa con ở hang sau núi. Người từ chối, lão cũng tránh đường.",
+      "Gấu con năm xưa lớn lên còn nhớ lời cha dặn: kẻ giữ lời thì cho mượn móng. Một đời người ngắn hơn trí nhớ của chúng.",
+      "Mùa đông đừng chui vào hang ấm tĩnh tọa. Nếu trong góc tối thoảng mùi mật ong thì lui ra, nhẹ chân.",
+      "Thề thì dễ. Đứng trên tuyết ba ngày ba đêm mà vẫn giữ lời, người làm được ta đếm chưa đầy một bàn tay.",
+    ],
+    color: 0x6a4a5a,
+  },
+  // Tranh Cường Trạm (Liệt Hổ Hoang, #2496): hai NPC trạm ở đất Hổ tộc. Tên người GỐC Tiên Giới; lời thoại viết lại từ sổ lore `docs/SO_LORE_YEU_TOC.md` mục 4 (NGUON_NOI_DUNG mục 3).
+  // Tâm trấn (2048, 3136) là điểm HỒI SINH: đứng ở ô đi được trong trấn, cách tâm > 48 px và cách nhau > 64 px.
+  {
+    id: "tram_truong_tranh_cuong",
+    mapId: LIET_HO_HOANG_ID,
+    name: "Hoắc Thiết Sơn",
+    title: "Trạm trưởng Tranh Cường",
+    x: 2048,
+    y: 3056,
+    dialog: [
+      "Tranh Cường Trạm không dựng tường cao. Ở đất của Hổ tộc, tường chỉ khiến chúng nghĩ bên trong có thứ đáng tranh.",
+      "Hổ tộc tôn kẻ mạnh. Ban Văn Hổ đánh ngươi là để thử xem ngươi có đáng sống không, thua thì đừng mong nó tha.",
+      "Liệt Hổ Tướng trên trán có một vết đao cũ. Nó không gầm, vì kẻ mạnh không cần gầm. Thấy rừng đột nhiên im thì nhìn quanh.",
+      "Giữa rừng cỏ mọc sắc như lưỡi dao là chỗ Bạch Sát Hổ Vương nằm. Đi một mình thì đừng tới, gọi đủ ba bốn người.",
+    ],
+    color: 0x7a3a2a,
+  },
+  {
+    id: "tho_san_tranh_cuong",
+    mapId: LIET_HO_HOANG_ID,
+    name: "Vệ Lão Què",
+    title: "Thợ săn già",
+    x: 1968,
+    y: 3088,
+    dialog: [
+      "Chân này là quà của một con Kim Trảo Hổ. Tiếng gầm của nó làm lá rụng ngược, ta mải nhìn lá, quên nhìn vuốt.",
+      "Hổ tộc tranh ngôi đầu yêu tộc với Tuyết Bằng, con nào cũng mang oán khí của kẻ chưa thắng. Chớ tưởng nó đói mới cắn.",
+      "Bạch Sát Hổ Vương lông trắng từ năm lên ba. Bầy hổ bảo trong máu nó có một giọt Bạch Hổ huyết.",
+      "Da, nanh, cốt hổ đều bán được. Lột cho khéo, rách một đường là thợ rèn ép giá.",
+    ],
+    color: 0x6a5a3a,
   },
   {
     // Cổng vào bí cảnh (docs/THIET_KE_BI_CANH.md): chỉ đội trưởng mở được, nút do server dựng theo điều kiện của đội

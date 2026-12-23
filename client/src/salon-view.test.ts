@@ -146,8 +146,8 @@ describe("salon: canh nối dây (mã nguồn)", () => {
     expect(code).toMatch(/^\s*modalStack\.push\(MODAL_ID\);/m);
     expect(code).toMatch(/^\s*modalStack\.remove\(MODAL_ID\);/m);
     expect(code).toMatch(/^\s*focusModal\(\$\(MODAL_ID\)\);/m);
-    // `hide()` trả focus: dòng gọi phải nằm TRONG hàm `hide` (không chỉ đâu đó trong tệp). Lưu ý: ở Chrome thật `returnFocus()` không có người mở (`triggerEl`) chỉ focus canvas khi canvas có tabindex,
-    // mà canvas game không có, nên `document.activeElement` sau khi đóng là BODY dù có gọi hay không (B đo ở #2124): không canh được bằng Chrome, chỉ canh được dòng gọi.
+    // `hide()` trả focus: dòng gọi phải nằm TRONG hàm `hide` (không chỉ đâu đó trong tệp). Từ #2000 nợ (c) canvas game có `tabindex=-1` nên `returnFocus()` không có người mở (`triggerEl`) focus được canvas;
+    // `check-salon.mjs` (Chrome thật) kiểm `document.activeElement` là canvas sau Esc / ✕, ở đây canh thêm dòng gọi.
     const hide = code.slice(
       code.indexOf("export function hide"),
       code.indexOf("export function refresh"),

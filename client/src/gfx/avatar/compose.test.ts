@@ -27,11 +27,13 @@ let ref: any;
 let rig: any;
 let gen: any;
 let surf: any;
+let choang: any;
 beforeAll(async () => {
   ref = await import(script("compose.mjs"));
   rig = await import(script("rig.mjs"));
   gen = await import(script("gen-avatar.mjs"));
   surf = await import(script("surface.mjs"));
+  choang = await import(script("ao-choang.mjs"));
 });
 
 const SIZES = ["48x64", "40x52"] as const;
@@ -101,13 +103,38 @@ describe("parseAnchors: bảng neo thật của I", () => {
         expect(a.frames.get(d)!.get(anim)!.length, `${d} ${anim}`).toBe(list.length);
   });
 
-  it("khung hoạt ảnh khớp bảng hoạt ảnh của bản tham chiếu (idle 4, walk 6, slash 5 + năm cast_* x 4) và cột liền nhau", () => {
+  it("khung hoạt ảnh khớp bảng hoạt ảnh của bản tham chiếu (idle 4, walk 6, slash 5 + năm cast_* x 4 + run 6 + hurt 2 + die 5 + meditate 4) và cột liền nhau", () => {
     for (const size of SIZES) {
       const a = anchorsOf(size);
       expect(Object.fromEntries([...a.anims].map(([k, v]) => [k, v.count]))).toEqual(
         gen.SHEET_ANIMS,
       );
     }
+  });
+
+  it("`facePose` là trường TÙY CHỌN (B, 23/12): gói CŨ không có trường này thì mọi khung đọc ra 0; gói hiện tại (I, 23/12) đọc đúng bảng", () => {
+    for (const size of SIZES) {
+      const raw = rawAnchors(size);
+      const moi = parseAnchors(raw);
+      const cu = structuredClone(raw);
+      for (const anims of Object.values(cu.khung_hinh as Record<string, Record<string, any[]>>))
+        for (const list of Object.values(anims)) for (const f of list) delete f.facePose;
+      const doc = parseAnchors(cu);
+      expect(moi.ok && doc.ok).toBe(true);
+      if (!moi.ok || !doc.ok) continue;
+      let nham = 0;
+      for (const [d, anims] of moi.anchors.frames)
+        for (const [anim, list] of anims)
+          list.forEach((f, i) => {
+            expect(f.facePose).toBe(raw.khung_hinh[d][anim][i].facePose);
+            expect(doc.anchors.frames.get(d)!.get(anim)![i]!.facePose).toBe(0);
+            nham += f.facePose;
+          });
+      expect(nham).toBeGreaterThan(0);
+    }
+    const r = mutate((a) => (a.khung_hinh.down.idle[1].facePose = 3));
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.anchors.frames.get("down")!.get("idle")![1]!.facePose).toBe(3);
   });
 
   const mutate = (fn: (a: any) => void) => {
@@ -144,6 +171,14 @@ describe("parseAnchors: bảng neo thật của I", () => {
   bad("weapon.z lạ", (a) => (a.khung_hinh.right.slash[0].weapon.z = "mid"), /weapon\.z/);
   bad("weapon.ang ngoài số góc", (a) => (a.khung_hinh.right.slash[0].weapon.ang = 8));
   bad("hairPose âm", (a) => (a.khung_hinh.down.idle[0].hairPose = -1));
+  bad("facePose âm", (a) => (a.khung_hinh.down.idle[0].facePose = -1), /facePose/);
+  bad("facePose ngoài 0..63", (a) => (a.khung_hinh.down.idle[0].facePose = 64), /facePose/);
+  bad(
+    "facePose không phải số nguyên",
+    (a) => (a.khung_hinh.down.idle[0].facePose = 1.5),
+    /facePose/,
+  );
+  bad("facePose là chuỗi", (a) => (a.khung_hinh.down.idle[0].facePose = "1"), /facePose/);
   bad("head thiếu toạ độ", (a) => (a.khung_hinh.down.idle[0].head = [3]));
   bad(
     "thu_tu_lop thiếu lớp thân",
@@ -151,6 +186,25 @@ describe("parseAnchors: bảng neo thật của I", () => {
     /thiếu lớp thân/,
   );
   bad("thu_tu_lop có lớp lạ", (a) => a.thu_tu_lop.up.push("cape"));
+  bad("thu_tu_lop có lớp cloak trùng", (a) => a.thu_tu_lop.up.push("cloak"));
+
+  it("`cloak` (áo choàng) được phép có trong thu_tu_lop của mỗi hướng (gói thật: ngay SAU `outfit` ở cả ba hướng) và được phép vắng", () => {
+    for (const size of SIZES)
+      for (const d of ["down", "right", "up"]) {
+        const o = rawAnchors(size).thu_tu_lop[d];
+        expect(o[o.indexOf("outfit") + 1], `${size} ${d}`).toBe("cloak");
+      }
+    const r = mutate((a) => {
+      a.thu_tu_lop.down.splice(a.thu_tu_lop.down.indexOf("cloak"), 1);
+      a.thu_tu_lop.up.splice(a.thu_tu_lop.up.indexOf("cloak"), 1);
+      a.thu_tu_lop.up.unshift("cloak");
+    });
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.anchors.order.get("down")).not.toContain("cloak");
+      expect(r.anchors.order.get("up")![0]).toBe("cloak");
+    }
+  });
   bad("thu_tu_lop có lớp trùng", (a) => a.thu_tu_lop.up.push("body"));
   bad("o_dau.tam ngoài ô", (a) => (a.o_dau.tam = [26, 15]));
   bad("o_vu_khi.so_goc = 0", (a) => (a.o_vu_khi.so_goc = 0));
@@ -227,7 +281,161 @@ describe("composeFrame == khung của bản tham chiếu (từng byte), từ PNG
             ).toBe(true);
             frames++;
           }
-      expect(frames).toBe(4 * 35);
+      expect(frames).toBe(4 * 52);
+    },
+  );
+});
+
+describe("áo choàng: ghép từ tờ `cloak` THẬT == bản tham chiếu (từng byte)", () => {
+  it.each(
+    SIZES.flatMap((s) =>
+      (["nam", "nu"] as const).flatMap((g) => [2, 3].map((ma) => [s, g, ma] as const)),
+    ),
+  )("%s %s mã %i: mọi khung x 4 hướng, bảng nhuộm riêng `CHOANG_MAU`", (size, g, ma) => {
+    const a = anchorsOf(size);
+    const S = (Object.values(rig.SIZES) as any[]).find((x) => x.id === size);
+    const mau: [number, number] = choang.CHOANG_MAU[ma];
+    const look = { ...ref.LOOKS[g], choang: ma, choangMau: mau };
+    const images: LayerImages = {
+      ...layersOf(size, g),
+      cloak: loadPng(repo(`docs/art/ngoai-hinh/ngoai-trang/${size}/cloak-${ma}-${g}.png`)),
+    };
+    const pals = palettesOf(look);
+    const withCloak: LayerPalettes = {
+      ...pals,
+      cloak: { ...pals.cloak!, main: ref.rampOf(mau[0]), sub: ref.rampOf(mau[1]) },
+    };
+    for (const dir of DIRS)
+      for (const [anim, info] of a.anims)
+        for (let f = 0; f < info.count; f++) {
+          const at = `${size} ${g} ${ma} ${dir} ${anim} ${f}`;
+          const got = Buffer.from(composeFrame(a, images, withCloak, dir, anim, f)!.data);
+          expect(got.equals(Buffer.from(ref.composeFrame(S, look, dir, anim, f).data)), at).toBe(
+            true,
+          );
+          // áo choàng thật sự hiện ra: khác khung không mặc
+          const khong = ref.composeFrame(S, ref.LOOKS[g], dir, anim, f);
+          expect(got.equals(Buffer.from(khong.data)), at).toBe(false);
+        }
+  });
+});
+
+describe("hài Xích Mãng (mã 3) == khung của bản tham chiếu (từng byte), tờ + bảng nhuộm HAI_MAU (#2001, B 23/12)", () => {
+  it.each((["nam", "nu"] as const).map((g) => [g] as const))(
+    "40x52 %s: mọi hoạt ảnh x mọi khung x 4 hướng",
+    (g) => {
+      const size = "40x52";
+      const a = anchorsOf(size);
+      const S = (Object.values(rig.SIZES) as any[]).find((x) => x.id === size);
+      const images = {
+        ...layersOf(size, g),
+        boots: loadPng(repo(`docs/art/ngoai-hinh/hai/${size}/boots-3-${g}.png`)),
+      };
+      const HAI_MAU = [0xa83a30, 0xe6bc62] as const;
+      const look = { ...ref.LOOKS[g], hai: 3, haiMau: HAI_MAU };
+      const base = palettesOf(look);
+      const pals: LayerPalettes = {
+        ...base,
+        boots: { ...base.boots!, main: ref.rampOf(HAI_MAU[0]), sub: ref.rampOf(HAI_MAU[1]) },
+      };
+      let frames = 0;
+      for (const dir of DIRS)
+        for (const [anim, info] of a.anims)
+          for (let f = 0; f < info.count; f++) {
+            const got = composeFrame(a, images, pals, dir, anim, f)!;
+            const want = ref.composeFrame(S, look, dir, anim, f);
+            expect(
+              Buffer.from(got.data.buffer).equals(Buffer.from(want.data)),
+              `${g} ${dir} ${anim} ${f}`,
+            ).toBe(true);
+            frames++;
+          }
+      expect(frames).toBe(4 * 52);
+    },
+  );
+});
+
+describe("mọi mã tóc (1..8) và mặt (1..6) dựng được từ tờ THẬT của I (#2001, B 23/12)", () => {
+  const SIZE = "40x52";
+  const HAIRS = [1, 2, 3, 4, 5, 6, 7, 8];
+  const FACES = [1, 2, 3, 4, 5, 6];
+  const opaque = (im: RawImage) => {
+    let n = 0;
+    for (let i = 3; i < im.data.length; i += 4) if (im.data[i]! > 0) n++;
+    return n;
+  };
+
+  it.each(["nam", "nu"] as const)(
+    "%s: mỗi kiểu tóc (với mặt 1) và mỗi khuôn mặt (với tóc 1) dựng được MỌI khung x ba hướng, có điểm ảnh, và có nét riêng so với kiểu 1",
+    (g) => {
+      const a = anchorsOf(SIZE);
+      const d = dirOf(SIZE);
+      const base = layersOf(SIZE, g);
+      const pals = palettesOf(ref.LOOKS[g]);
+      const withHair = (h: number): LayerImages => ({
+        ...base,
+        hairBack: loadPng(`${d}/hair-${h}-back.png`),
+        hairFront: loadPng(`${d}/hair-${h}-front.png`),
+      });
+      const withFace = (f: number): LayerImages => ({
+        ...base,
+        face: loadPng(`${d}/face-${f}.png`),
+      });
+      const sums = (images: LayerImages) => {
+        let total = 0;
+        let hash = 0;
+        for (const dir of ["down", "right", "up"] as const)
+          for (const [anim, info] of a.anims)
+            for (let f = 0; f < info.count; f++) {
+              const im = composeFrame(a, images, pals, dir, anim, f);
+              expect(im, `${g} ${dir} ${anim} ${f}`).not.toBeNull();
+              total += opaque(im!);
+              for (let i = 0; i < im!.data.length; i += 7) hash = (hash * 31 + im!.data[i]!) | 0;
+            }
+        return { total, hash };
+      };
+      const hair1 = sums(withHair(1));
+      for (const h of HAIRS.slice(1)) {
+        const r = sums(withHair(h));
+        expect(r.total, `tóc ${h}`).toBeGreaterThan(0);
+        expect(r.hash, `tóc ${h} khác tóc 1`).not.toBe(hair1.hash);
+      }
+      const face1 = sums(withFace(1));
+      for (const f of FACES.slice(1)) {
+        const r = sums(withFace(f));
+        expect(r.total, `mặt ${f}`).toBeGreaterThan(0);
+        expect(r.hash, `mặt ${f} khác mặt 1`).not.toBe(face1.hash);
+      }
+    },
+  );
+
+  it.each(["nam", "nu"] as const)(
+    "%s: khung có `facePose` = 1 (đả tọa, gục) dựng ra mặt NHẮM MẮT, khác mặt mở mắt, với cả sáu khuôn mặt",
+    (g) => {
+      const a = anchorsOf(SIZE);
+      const d = dirOf(SIZE);
+      const base = layersOf(SIZE, g);
+      const pals = palettesOf(ref.LOOKS[g]);
+      const closed: Array<[string, number]> = [];
+      for (const [anim, info] of a.anims)
+        for (let f = 0; f < info.count; f++)
+          if (a.frames.get("down")!.get(anim)![f]!.facePose === 1) closed.push([anim, f]);
+      expect(closed.some(([n]) => n === "meditate")).toBe(true);
+      expect(closed.some(([n]) => n === "die")).toBe(true);
+      for (const face of FACES) {
+        const images = { ...base, face: loadPng(`${d}/face-${face}.png`) };
+        for (const [anim, f] of closed) {
+          const fr = a.frames.get("down")!.get(anim)![f]!;
+          const shut = composeFrame(a, images, pals, "down", anim, f)!;
+          fr.facePose = 0;
+          const open = composeFrame(a, images, pals, "down", anim, f)!;
+          fr.facePose = 1;
+          expect(
+            Buffer.from(shut.data.buffer).equals(Buffer.from(open.data.buffer)),
+            `mặt ${face} ${anim} ${f}: nhắm mắt phải khác mở mắt`,
+          ).toBe(false);
+        }
+      }
     },
   );
 });
@@ -254,7 +462,7 @@ describe("composeFrameInto / composeFrame: hành vi", () => {
     const images = layersOf("48x64", "nam");
     const dst = blank(a.frame.w, a.frame.h);
     for (const [dir, anim, f] of [
-      ["down", "run", 0],
+      ["down", "fly", 0],
       ["down", "idle", 4],
       ["down", "idle", -1],
       ["down", "idle", 1.5],
@@ -335,10 +543,75 @@ describe("composeFrameInto / composeFrame: hành vi", () => {
     }
   });
 
+  it("`facePose` chọn CỘT của tờ mặt: 0 = cột đầu, 1 = cột thứ hai (nhắm mắt); thiếu trường = cột đầu", () => {
+    const a = A();
+    const T = a.headTile;
+    // tờ mặt hai cột: cột 0 đỏ, cột 1 xanh lá (đủ ba hàng hướng)
+    const face = solid(2 * T.w, 3 * T.h, 0xff0000);
+    for (let y = 0; y < face.h; y++)
+      for (let x = T.w; x < face.w; x++) face.data.set([0, 255, 0, 255], (y * face.w + x) * 4);
+    const f = a.frames.get("down")!.get("idle")![0]!;
+    const at = () => px(composeFrame(a, { face }, {}, "down", "idle", 0)!, f.head[0], f.head[1]);
+    expect(at()).toEqual([255, 0, 0, 255]); // facePose 0 (mặc định)
+    f.facePose = 1;
+    expect(at()).toEqual([0, 255, 0, 255]); // facePose 1: cột nhắm mắt
+    f.facePose = 0;
+    expect(at()).toEqual([255, 0, 0, 255]);
+  });
+
+  it("áo choàng (`cloak`): vẽ theo vị trí trong thu_tu_lop của hướng (sau thân ở hướng xuống, trên áo ở hướng lên); không có trong thu_tu_lop hoặc không có tờ thì KHÔNG vẽ", () => {
+    const a = A();
+    const { w, h } = a.frame;
+    const big = (rgb: number) => solid(60 * w, 3 * h, rgb);
+    const body = big(0x0000ff);
+    const outfit = big(0x00ff00);
+    const cloak = big(0xff0000);
+    const f = a.frames.get("down")!.get("idle")![0]!;
+    // `anchors.order` chỉ đọc theo kiểu; ca này tự đặt thứ tự lớp trên bản sao riêng của mình
+    const setOrder = (d: "down" | "up", list: string[]) =>
+      (a.order as unknown as Map<string, readonly string[]>).set(d, list);
+    const at = (dir: "down" | "up", imgs: Record<string, RawImage>) =>
+      px(composeFrame(a, imgs, {}, dir, "idle", 0)!, f.head[0] + 0, f.head[1] + 20);
+    const RED = [255, 0, 0, 255];
+    const BLUE = [0, 0, 255, 255];
+    const GREEN = [0, 255, 0, 255];
+    // hướng xuống: cloak đứng TRƯỚC thân trong danh sách => thân che cloak
+    setOrder("down", ["cloak", "body", "outfit"]);
+    expect(at("down", { body, cloak })).toEqual(BLUE);
+    // cloak SAU thân => cloak che thân
+    setOrder("down", ["body", "cloak"]);
+    expect(at("down", { body, cloak })).toEqual(RED);
+    // hướng lên: trên áo (sau áo trong danh sách), nên che áo
+    setOrder("up", ["body", "outfit", "cloak"]);
+    expect(at("up", { body, outfit, cloak })).toEqual(RED);
+    // cloak ĐỨNG TRƯỚC áo => áo che cloak
+    setOrder("up", ["body", "cloak", "outfit"]);
+    expect(at("up", { body, outfit, cloak })).toEqual(GREEN);
+    // không có trong thu_tu_lop: có tờ cũng không vẽ
+    setOrder("down", ["body"]);
+    expect(at("down", { body, cloak })).toEqual(BLUE);
+    // cột nguồn theo hoạt ảnh (cùng y phục): tờ cloak chia đôi (cột < 4 đỏ, từ cột 4 xanh lá); `walk` bắt đầu ở cột 4 nên khung 0 của `walk` phải lấy phần XANH LÁ
+    const split = big(0xff0000);
+    for (let y = 0; y < split.h; y++)
+      for (let x = 4 * w; x < split.w; x++) split.data.set([0, 255, 0, 255], (y * split.w + x) * 4);
+    setOrder("down", ["body", "cloak"]);
+    const fw0 = a.frames.get("down")!.get("walk")![0]!;
+    expect(a.anims.get("walk")!.col).toBe(4);
+    expect(
+      px(composeFrame(a, { cloak: split }, {}, "down", "walk", 0)!, fw0.head[0], fw0.head[1] + 20),
+    ).toEqual(GREEN);
+    expect(
+      px(composeFrame(a, { cloak: split }, {}, "down", "idle", 0)!, f.head[0], f.head[1] + 20),
+    ).toEqual(RED);
+    // có trong thu_tu_lop nhưng thiếu tờ: không vẽ, không ném
+    setOrder("down", ["body", "cloak"]);
+    expect(at("down", { body })).toEqual(BLUE);
+  });
+
   it("vũ khí `front` vẽ TRÊN mọi lớp, `back` vẽ DƯỚI mọi lớp", () => {
     const a = A();
     const { w, h } = a.frame;
-    const body = solid(35 * w, 3 * h, 0x0000ff); // đủ cột cho mọi trạng thái (kể cả năm cast_*)
+    const body = solid(52 * w, 3 * h, 0x0000ff); // đủ cột cho mọi trạng thái (12 trạng thái, 52 cột)
     const weapon = solid(8 * a.weaponTile.side, a.weaponTile.side, 0xff0000);
     const seen = new Set<string>();
     for (const dir of ["down", "right", "up"] as const)

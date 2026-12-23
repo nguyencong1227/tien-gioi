@@ -33,7 +33,7 @@
   },
   {
    "name": "monsterCap",
-   "value": "{}"
+   "value": "{\"hung_au\":14,\"hung_non\":12,\"thiet_bi_hung\":12,\"ban_son_hung\":8,\"kim_boi_hung\":8,\"hung_u_lanh\":4,\"thai_nhac_hung\":6,\"u_hung_vuong\":1}"
   },
   {
    "name": "handEdited",

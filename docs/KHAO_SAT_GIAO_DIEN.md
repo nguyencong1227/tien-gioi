@@ -82,3 +82,28 @@ Khi người dùng tick ở trang duyệt, "một PR nhỏ đổi mặc định"
 8. **Khác biệt CÓ CHỦ Ý, không phải lỗi lệch hộp (A chốt ở #1946, làm ở #1950):** ở bản tự làm thanh trùm không còn cao thêm 4 px khi giáp hiện (ở bản cũ ký tự 🛡 đội dòng ghi chú 19 -> 23 px trên phông dự phòng của máy dev, nên thanh nhảy lên rồi tụt lại khi giáp hết; máy có phông emoji khác thì nhảy khác). Hình khiên giữ dòng 19 px ở cả hai trạng thái. Ghim bằng lượt `?gd=tulam` của `client/scripts/check-newbie-guide.mjs` (chiều cao `#boss-bar` có giáp = không giáp, sai số <= 0,5 px). Khi so hộp trước / sau ở lần đổi mặc định, lệch 4 px dọc của thanh trùm lúc có giáp là ĐÚNG.
 
 **Đã quyết KHÔNG làm** (đừng quét lại): thông báo nhận đồ `#gain-feed` ở điện thoại nằm ngang (B đo: giới hạn dòng không đủ, dời chỗ không có chỗ sạch ở 844x390, chỉ chồng 2,8 s và `pointer-events: none`); thêm nét kép cho ba nút ngữ cảnh nhặt / nói / cổng (bóng màu đặt bằng id, dễ chọi) trừ khi thấy lạc bộ ở bản chụp.
+
+## 7. Đối chiếu 9 mã UI-01..09 với giao diện tự làm đang bật mặc định (#2381, 23/12/2026)
+
+Mục 89 giao vẽ bản tự làm cho 9 mã; mục 90 đã bật `gd-tulam` làm mặc định. Bảng này đọc từ `client/src/gd-tulam.css` ở `main`: mã nào đã phủ thì đưa ảnh chụp thật lên trang duyệt làm bản T, chỉ vẽ thêm phần chưa có.
+
+| Mã | Đối tượng | `gd-tulam` đã làm | Còn lại |
+| --- | --- | --- | --- |
+| UI-01 | Khung bảng | ĐÃ PHỦ: G2, G6, lát 10a / 10b (nét kép, bốn góc ke, thanh cuộn) | ảnh chụp thật đã lên trang duyệt (`docs/art/tu-lam/UI-01`) |
+| UI-02 | Nút bấm | ĐÃ PHỦ: nút đóng (G2), nút lựa chọn của hộp thoại NPC (G6), nút thanh menu và nút trong bảng (thường / rê / nhấn / đang mở) | ảnh chụp thật đã lên trang duyệt (`docs/art/tu-lam/UI-02`) |
+| UI-03 | Ba thanh chỉ số | ĐÃ PHỦ: G1 | ảnh chụp thật đã lên trang duyệt (`docs/art/tu-lam/UI-03`) |
+| UI-04 | Ô vật phẩm | ĐÃ PHỦ: G4, G4b, G5 (ô đan dược) | ảnh chụp thật đã lên trang duyệt (`docs/art/tu-lam/UI-04`) |
+| UI-05 | Con trỏ chuột | CHƯA | bản T đã vẽ (`docs/art/tu-lam/UI-05`), ba trạng thái |
+| UI-06 | Đường kẻ + góc trang trí | ĐÃ PHỦ: vạch nét bút dưới tiêu đề và góc ke (G2) | ảnh chụp thật đã lên trang duyệt (`docs/art/tu-lam/UI-06`) |
+| UI-07 | Ô tích + thanh trượt | Ô TÍCH ĐÃ PHỦ: ấn vàng, dấu tích pixel trên chính `input` gốc; chế độ ép màu dùng ô hệ thống | ảnh chụp thật đã lên trang duyệt (`docs/art/tu-lam/UI-07`); thanh trượt giữ hình gốc (đã vàng theo `accent-color`) |
+| UI-08 | Nút hành động tròn | ĐÃ PHỦ: G5 | ảnh chụp thật đã lên trang duyệt (`docs/art/tu-lam/UI-08`) |
+| UI-09 | Huy hiệu trạng thái | CHƯA: ô chữ "tên + số giây" | bản T đã vẽ (`docs/art/tu-lam/UI-09`), 14 trạng thái + mẫu phù hệ / dấu hệ |
+
+Ảnh của bảy mã đã phủ do `client/scripts/giao-dien/chup-ui.mjs` chụp trong Chrome thật (máy tính 1280x720, cắt đúng cỡ cột "Hiện tại"). Đổi `gd-tulam.css` ở các phần này thì build client rồi chạy lại script để ảnh trên trang duyệt không cũ.
+
+Thấy khi chụp: trên máy tính, nhãn phím (V, Z, K) đè lên phần trên ký hiệu của ba nút tròn nhỏ. Dev B nhận sửa trong `style.css` (PR riêng); xong thì chụp lại UI-08.
+
+Khi người dùng tick T cho UI-05 / UI-09, PR nối vào game cần:
+
+- **UI-05:** `cursor: url(...) 1 1, auto` (luôn có giá trị dự phòng), chỉ áp khi `(pointer: fine)`, và trả về con trỏ hệ thống khi `(forced-colors: active)`. Hình tĩnh nên không đụng `prefers-reduced-motion`.
+- **UI-09:** hình đứng cạnh chữ và là trang trí (`aria-hidden`); tên, số giây, câu cho trình đọc màn hình của `status-badges.ts` giữ nguyên. Vẽ nốt 8 hệ còn lại cho phù (`amp_*`) và dấu (`mark_*`).

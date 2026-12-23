@@ -33,7 +33,7 @@
   },
   {
    "name": "monsterCap",
-   "value": "{}"
+   "value": "{\"da_vien\":14,\"vien_con\":12,\"vien_linh\":12,\"thong_ty_vien\":8,\"vien_tinh_anh\":4,\"thinh_kinh_bach_vien\":8,\"bach_mi_vien_ton\":6,\"vien_lao_to\":1,\"thinh_phap_vien_vuong\":1}"
   },
   {
    "name": "handEdited",

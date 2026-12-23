@@ -132,10 +132,19 @@ export const ITEM_VALUE: Record<string, number> = {
   linh_xa_chau: 160,
   // Xà Quân Nghịch Lân: vật chứng nhiệm vụ, giá trị 0 = KHÔNG bán được (như van_tuong_ho_dien); ITEM_VALUE vẫn KHAI khoá (currency.test.ts + data-integrity.test.ts).
   xa_quan_nghich_lan: 0,
+  // Nguyên liệu Hùng tộc (#2526 lát Hùng-A3): giá ĐÚNG BẰNG nguyên liệu Hàn Vân cùng nhịp (tượng cốt / độc tước nang)
+  hung_bi: 180,
+  hung_dam: 270,
+  hung_chuong: 180,
+  thai_nhac_dam: 270,
   // Nguyên liệu Hổ tộc (#2439 lát Hổ-A3): giá ĐÚNG BẰNG nguyên liệu sói bị thay trong công thức `*_cop` (Da Lang / Nanh Trăng 380, Cốt Lang Vương 500) để đổi 1:1 không rẻ hơn; đo bằng yeu-toc-kinh-te.test.ts
   ho_bi: 380,
   ho_nha: 380,
   ho_cot: 500,
+  // Nguyên liệu Viên tộc (#2472 lát Viên-A3): giá ĐÚNG BẰNG nguyên liệu sói bị thay trong công thức `*_vien`
+  vien_mao: 380,
+  vien_tam_huyet: 380,
+  xuyen_bich_giac: 500,
   // Bộ V Hóa Thần (D1 lát A2): ~x2,8 bộ IV, luôn thấp hơn phí rèn + nguyên liệu
   kiem_nanh_nguyet: 42000,
   bao_huyet_nguyet: 33600,
@@ -311,6 +320,11 @@ export const COIN_DROPS: Record<string, CoinDrop> = {
   vien_tinh_anh: { chance: 0.9, min: 470, max: 730 },
   thinh_kinh_bach_vien: { chance: 0.9, min: 500, max: 780 },
   bach_mi_vien_ton: { chance: 0.9, min: 570, max: 890 },
+  // Hai trùm Viên (#2443 lát Viên-A2): CHƯA SINH, quanh dải trùm Uy Vân Kinh cùng bậc
+  vien_lao_to: { chance: 1, min: 1120, max: 1820 },
+  thinh_phap_vien_vuong: { chance: 1, min: 2520, max: 4040 },
+  // Trùm Hổ (lát Hổ-A2): CHƯA SINH; exp nằm giữa Thiên Lang Vương và Thính Pháp Viên Vương nên coin cũng ở giữa, lát cho sinh đo lại bằng `can-bang`
+  bach_sat_ho_vuong: { chance: 1, min: 2510, max: 4020 },
   // Quái Nguyên Anh (M7.5b): cao hơn loài Kim Đan cùng vai nhưng PHẢI giữ thứ tự theo `exp` với mọi loài khác (`currency.test.ts`: Xích Mãng exp 900 rơi ~225,
   // Hắc Giao exp 3200 rơi ~395 nên Cốt Tượng / Độc Tước, exp ~1300, nằm giữa hai mức đó). Số khởi đầu, M7.9 hiệu chỉnh theo `docs/CAN_BANG.md`
   han_lang: { chance: 0.8, min: 75, max: 165 },
@@ -318,6 +332,7 @@ export const COIN_DROPS: Record<string, CoinDrop> = {
   cot_tuong: { chance: 0.8, min: 200, max: 400 },
   doc_tuoc: { chance: 0.9, min: 230, max: 430 },
   thien_han_vuong: { chance: 1, min: 900, max: 1470 }, // trùm: chia cho đội
+  u_hung_vuong: { chance: 1, min: 1000, max: 1600 }, // trùm U Hùng Lĩnh (Hùng-A2 #2290): chia cho đội, ~x1,1 Thiên Hàn Vương
   // Sói Hóa Thần của Lang Hoang (D1 #1466 lát A1 / A3): thu nhập ~x2,8-3,6 Nguyên Anh cùng vai (`docs/KHUNG_HOA_THAN.md` mục 3; đo ở `docs/CAN_BANG.md` mục "Hóa Thần sau nội dung"), giữ thứ tự theo `exp`
   // trong cùng bản đồ (`currency.test.ts`: bản đồ nhà = Lang Hoang từ lát A3).
   da_lang: { chance: 0.8, min: 250, max: 540 },
