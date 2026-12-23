@@ -12688,6 +12688,23 @@ function drawNpcSprite(id) {
       head: "band",
       bandColor: 0xc9a47a,
     },
+    // Hương Hỏa Trạm (Ma Xà Hoang, #2036 lô 2): trạm trưởng Trầm Thạch (mũ bảo hiểm da, đèn lồng — chốt biên phòng) + người giữ miếu Chu Bảo (trọc, thiền trượng — chùa chiền).
+    huong_hoa_tram_truong: {
+      robe: 0x8a6a3a,
+      trim: 0xe6d9c0,
+      hair: 0x2b2623,
+      beard: true,
+      prop: "lantern",
+      head: "helm",
+    },
+    huong_hoa_mi_dien: {
+      robe: 0x6a6a5a,
+      trim: 0xe6e0d0,
+      hair: 0x9a958c,
+      beard: true,
+      prop: "staff",
+      head: "bald",
+    },
     // Thính Kinh Trạm (Linh Viên Sơn, #2499): dáng cơ bản bằng mã. Màu áo khớp `color` trong shared.
     thinh_kinh_tram_truong: {
       robe: 0x4a6a5a,
@@ -13540,6 +13557,9 @@ function buildAtlas() {
     // Hai NPC Mị Ảnh Trạm (#2106 lát 1): Cung Vọng Nguyệt (trạm trưởng) + Bà Diệp (chủ quán trà), Hồ Lâm Hải
     "tram_truong_mi_anh",
     "ba_tra_mi_anh",
+    // Hai NPC Hương Hỏa Trạm (Ma Xà Hoang, #2036 lô 2): Trầm Thạch (trạm trưởng) + Chu Bảo (giữ miếu)
+    "huong_hoa_tram_truong",
+    "huong_hoa_mi_dien",
     // Hai NPC Thính Kinh Trạm (#2499)
     "thinh_kinh_tram_truong",
     "thinh_kinh_chep_kinh",
