@@ -78,6 +78,18 @@ export const TRUM_TU_LAM = {
     chu_thich:
       "Ngọc Diện Hồ Cơ 64x64 x2 nhịp (khung MỚI): hồ nữ hoá hình, mặt ngọc trắng, tai cáo, búi tóc đen trâm vàng, áo lụa hồng, quạt vàng, ba đuôi cáo kem xoè sau lưng, hồ hoả hồng bay quanh",
   },
+  van_tuong_ho_vuong: {
+    ma: "T-23",
+    goi: "moi",
+    w: 72,
+    h: 72,
+    giap: 0xf0c070,
+    hon: 0xfff0c8,
+    kiem: 0xfff4d8,
+    mat: 0xff4030,
+    chu_thich:
+      "Vạn Tướng Hồ Vương 72x72 x2 nhịp (khung MỚI): hồ vương lông vàng kim đứng nghiêng, chín đuôi xoè quạt sau lưng mũi bạc, mặt che mặt nạ trắng vân vàng chỉ lộ khe mắt đỏ, bóng ảo phân thân mờ phía sau",
+  },
 };
 
 const NGAY = "2026-12-21";
@@ -949,6 +961,155 @@ export function veTrum(id, buoc) {
     hoaHo(cx - 20, Y(nhip ? 30 : 33), 5);
     hoaHo(cx + 23, Y(nhip ? 22 : 19), 4);
     hoaHo(cx - 13, Y(nhip ? 8 : 11), 4);
+  }
+  if (id === "van_tuong_ho_vuong") {
+    // Khung MỚI 72x72 (trùm CHƯƠNG Kim Đan bán kính 22, đang mượn Hắc Hổ 48x48): to hơn trùm nhỏ Hồ Cơ 64x64, bằng Yêu Vương 72x72 (trùm chương cùng dải).
+    const F = thang(p.giap, 5, { toi: 0x5a2a10, sang: 0xfff4d0 }); // lông vàng kim
+    const B = thang(0xe8e0d8, 4, { toi: 0x8a8090, sang: 0xffffff }); // bạc (mũi đuôi, ngực)
+    const M = thang(0xf4f0ea, 4, { toi: 0xa09888, sang: 0xffffff }); // mặt nạ
+    const bob = nhip ? -1 : 0;
+    const Y = (y) => y + bob;
+    v.bong(38, 66, 22, 2.8, 85);
+    /** Hình thân hồ (thân + ngực + đầu + tai) dời (ox, oy); `to(x, y, nx, ny, phan)` trả màu hoặc null. */
+    const than = (ox, oy, to) => {
+      v.elip(34 + ox, Y(46) + oy, 15, 8.5, (x, y, nx, ny) => to(x, y, nx, ny, "than"));
+      v.elip(48 + ox, Y(40) + oy, 8, 9, (x, y, nx, ny) => to(x, y, nx, ny, "nguc"));
+      v.elip(56 + ox, Y(27) + oy, 8, 7, (x, y, nx, ny) => to(x, y, nx, ny, "dau"));
+      v.da(
+        [
+          [58 + ox, Y(25) + oy],
+          [68 + ox, Y(30) + oy],
+          [58 + ox, Y(32) + oy],
+        ],
+        (x, y) => to(x, y, 0.3, 0, "mom"),
+      );
+      for (const [dx, s] of [
+        [-4, -1],
+        [2, 1],
+      ])
+        v.da(
+          [
+            [55 + dx - 3 + ox, Y(23) + oy],
+            [55 + dx + s + ox, Y(11) + oy],
+            [55 + dx + 3 + ox, Y(23) + oy],
+          ],
+          (x, y) => to(x, y, s * 0.4, -0.6, "tai"),
+        );
+    };
+    // --- bóng ảo phân thân (Vạn Tướng): hai hình hồ mờ lệch sau lưng, vẽ TRƯỚC để thân thật đè lên
+    for (const [ox, oy, a] of nhip
+      ? [
+          [-7, -5, 95],
+          [-13, -2, 55],
+        ]
+      : [
+          [-6, -4, 95],
+          [-12, -1, 55],
+        ])
+      than(ox, oy, (x, y) => {
+        v.hoa(x, y, p.hon, a);
+        return null;
+      });
+    // --- CHÍN ĐUÔI xoè quạt từ mông lên trên-trái: lượt 1 viền tối cả chín đuôi, lượt 2 tô lông từ ngoài vào trong, xen hai tông để tách từng đuôi; mũi bạc
+    const goc = [28, Y(46)];
+    const lac = nhip ? 0.07 : -0.03;
+    const thuTu = [0, 8, 1, 7, 2, 6, 3, 5, 4]; // ngoài -> trong
+    // tô từ MŨI về GỐC: khối sau nằm dưới-phải khối trước nên mép sáng của nó phủ mép tối khối trước (đi gốc -> mũi thì mép tối phủ tâm, cả đuôi thành tông tối nhất)
+    const duoi = (i, fn) => {
+      const a = -Math.PI * 0.95 + (i / 8) * Math.PI * 0.65 + lac * (1 - Math.abs(i - 4) / 8);
+      const dai = 22 + (4 - Math.abs(i - 4)) * 1.6;
+      const ux = Math.cos(a);
+      const uy = Math.sin(a);
+      const c1 = [goc[0] + ux * dai * 0.5 + 2, goc[1] + uy * dai * 0.5 - 3];
+      const tip = [goc[0] + ux * dai, goc[1] + uy * dai];
+      for (let k = 28; k >= 0; k--) {
+        const t = 0.15 + k * 0.03;
+        const q = 1 - t;
+        fn(
+          q * q * goc[0] + 2 * q * t * c1[0] + t * t * tip[0],
+          q * q * goc[1] + 2 * q * t * c1[1] + t * t * tip[1],
+          1.5 + Math.sin(Math.PI * Math.min(1, t * 0.95)) * 2.3,
+          t,
+        );
+      }
+    };
+    for (const i of thuTu) duoi(i, (x, y, day) => v.elip(x, y, day + 0.9, day + 0.9, F[0]));
+    for (const i of thuTu)
+      duoi(i, (x, y, day, t) =>
+        khoi(x, y, day - 0.2, day - 0.2, t > 0.8 ? B : F, {
+          lech: t > 0.8 ? 0.15 : i % 2 ? 0.08 : -0.14,
+        }),
+      );
+    // --- chân: hai chân xa (tối) rồi thân, hai chân gần; bước đổi theo nhịp
+    const buoc = nhip ? 2 : -1;
+    const chan = (x0, y0, x1, y1, R) => {
+      net(x0, y0, x1, y1, 4.4, R[1]);
+      net(x0 + 0.6, y0, x1 + 0.6, y1, 2.2, R[2]);
+      khoi(x1 + 1, y1 + 0.5, 2.6, 1.6, R, { lech: 0.1 });
+    };
+    chan(25, Y(48), 24 - buoc, 63, [F[0], F[1], F[2], F[3]]);
+    chan(47, Y(44), 49 + buoc, 63, [F[0], F[1], F[2], F[3]]);
+    than(0, 0, (x, y, nx, ny, phan) => {
+      if (phan === "nguc") return bac(F, Math.max(0, Math.min(1, sang(nx, ny) + 0.02)), x, y);
+      if (phan === "tai") return null;
+      return bac(F, Math.max(0, Math.min(1, sang(nx, ny) + (phan === "dau" ? 0.1 : -0.1))), x, y);
+    });
+    chan(30, Y(49), 31 + buoc, 64, F);
+    chan(51, Y(45), 52 - buoc, 64, F);
+    // tai: lông vàng, lòng tối đỏ
+    for (const [dx, s] of [
+      [-4, -1],
+      [2, 1],
+    ]) {
+      v.da(
+        [
+          [55 + dx - 3, Y(23)],
+          [55 + dx + s, Y(11)],
+          [55 + dx + 3, Y(23)],
+        ],
+        s < 0 ? F[2] : F[3],
+      );
+      v.da(
+        [
+          [55 + dx - 1.4, Y(22)],
+          [55 + dx + s * 0.6, Y(15)],
+          [55 + dx + 1.4, Y(22)],
+        ],
+        0x7a2a20,
+      );
+    }
+    // --- MẶT NẠ trắng che mặt (không ai biết mặt thật): phủ đầu + mõm, vân vàng, khe mắt đỏ
+    v.elip(57, Y(27), 5.6, 4.8, (x, y, nx, ny) =>
+      bac(M, Math.max(0, Math.min(1, sang(nx, ny) + 0.15)), x, y),
+    );
+    v.da(
+      [
+        [59, Y(25)],
+        [67, Y(29.5)],
+        [59, Y(31)],
+      ],
+      (x, y) => bac(M, 0.6 - (y - Y(25)) * 0.06, x, y),
+    );
+    // vân vàng trên mặt nạ: vệt trán + hai vạch má
+    net(57, Y(22.5), 57, Y(25), 0.8, p.giap);
+    net(60, Y(29), 64, Y(30), 0.6, F[2]);
+    // khe mắt đỏ rực (hai khe xếch)
+    v.px(55, Y(26), p.mat);
+    v.px(56, Y(25), p.mat);
+    v.px(59, Y(26), p.mat);
+    v.px(60, Y(25), p.mat);
+    v.px(67, Y(29), 0x2a1810); // mũi
+    // --- mảng lông bạc trước ngực (xù ba mũi xuống)
+    khoi(53, Y(37), 3.6, 4.4, B, { lech: 0.1 });
+    for (const dx of [-2, 0, 2])
+      v.da(
+        [
+          [53 + dx - 1.2, Y(40)],
+          [53 + dx, Y(43.5)],
+          [53 + dx + 1.2, Y(40)],
+        ],
+        B[2],
+      );
   }
   v.vien(mix(p.giap, 0x02040c, 0.86), { dam: 0.8 });
   return { w: v.w, h: v.h, data: v.s.data };
