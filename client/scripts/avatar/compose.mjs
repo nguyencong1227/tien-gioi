@@ -1,20 +1,12 @@
 // Bộ ghép THAM CHIẾU của mẫu nhân vật theo lớp (mục 81, #1996): ghép các lớp theo `Z_ORDER` + điểm neo, tô bằng bảng màu thật.
 // Client (Dev B, L2) ghép theo đúng cách này từ PNG lớp + bảng neo; ở đây chỉ dùng để dựng ảnh mẫu và kiểm thử.
-import {
-  bodyLayer,
-  bootsLayer,
-  faceTile,
-  hairBackTile,
-  hairFrontTile,
-  headTileSize,
-  MARKER,
-  outfitLayer,
-  RAMP,
-  weaponTile,
-  Z_ORDER,
-} from "./layers.mjs";
+import { bodyLayer, headTileSize, MARKER, outfitLayer, RAMP, Z_ORDER } from "./layers.mjs";
+import { haiLayer } from "./hai.mjs";
+import { kiemTile } from "./kiem.mjs";
+import { matTile } from "./mat.mjs";
 import { skeleton } from "./rig.mjs";
 import { Surface } from "./surface.mjs";
+import { tocSau, tocTruoc } from "./toc.mjs";
 
 /** Dải bốn sắc [sáng, gốc, tối, mực] sinh từ MỘT màu gốc (quy ước nhuộm: `docs/art/NGOAI_HINH_LOP.md`). */
 export function rampOf(hex) {
@@ -25,7 +17,7 @@ export function rampOf(hex) {
   return [to(hex, 0xfff8e8, 0.42), hex, to(hex, 0x1a1830, 0.34), to(hex, 0x0c0a1c, 0.72)];
 }
 
-/** Y phục 1 "đạo bào": dữ liệu thuần (áo mới = thêm một bảng như thế này). */
+/** Y phục là dữ liệu thuần (áo mới = thêm một bảng như thế này): `dao_bao` là mẫu L0, năm bộ sau dựng cho các bậc áo bào còn lại (`OUTFIT_BAC`). */
 export const OUTFITS = {
   dao_bao: {
     collar: "cheo",
@@ -35,7 +27,74 @@ export const OUTFITS = {
     nam: { sleeve: { len: 0.72, flare: 1.5 }, skirt: { len: 1.62, flare: 1.4 } },
     nu: { sleeve: { len: 0.8, flare: 2 }, skirt: { len: 1.82, flare: 2.2 } },
   },
+  // Phàm Nhân: áo vải ngắn tới gối, tay hẹp xắn cao, không viền
+  vai_tho: {
+    collar: "cheo",
+    belt: true,
+    chua_mep: true,
+    hem: false,
+    cuff: false,
+    nam: { sleeve: { len: 0.45, flare: 0.5 }, skirt: { len: 0.95, flare: 0.9 } },
+    nu: { sleeve: { len: 0.5, flare: 0.6 }, skirt: { len: 1.2, flare: 1.4 } },
+  },
+  // Trúc Cơ: thêm khoác vai tròn + gấu gợn sóng
+  phap_y: {
+    collar: "cheo",
+    belt: true,
+    chua_mep: true,
+    hem: true,
+    cuff: true,
+    vai: "tron",
+    song: true,
+    nam: { sleeve: { len: 0.78, flare: 1.9 }, skirt: { len: 1.7, flare: 1.7 } },
+    nu: { sleeve: { len: 0.84, flare: 2.2 }, skirt: { len: 1.86, flare: 2.4 } },
+  },
+  // Kim Đan: dải giữa vạt điểm vàng, khoá đai vàng, gấu chỉ vàng
+  kim_van: {
+    collar: "cheo",
+    belt: true,
+    chua_mep: true,
+    hem: true,
+    cuff: true,
+    giua: true,
+    boi: true,
+    kim_gau: true,
+    nam: { sleeve: { len: 0.82, flare: 2 }, skirt: { len: 1.75, flare: 1.8 } },
+    nu: { sleeve: { len: 0.86, flare: 2.3 }, skirt: { len: 1.88, flare: 2.5 } },
+  },
+  // Nguyên Anh: vạt xẻ lộ lụa trắng, vân kiên bốn múi viền vàng
+  vu_y: {
+    collar: "cheo",
+    belt: true,
+    chua_mep: true,
+    hem: true,
+    cuff: true,
+    xe: true,
+    vai: "mui",
+    kim_vai: true,
+    boi: true,
+    nam: { sleeve: { len: 0.88, flare: 2.3 }, skirt: { len: 1.8, flare: 2.1 } },
+    nu: { sleeve: { len: 0.9, flare: 2.6 }, skirt: { len: 1.9, flare: 2.7 } },
+  },
+  // Hóa Thần trở lên: vai vểnh viền vàng, dải giữa, gấu vàng + sóng
+  tien_bao: {
+    collar: "cheo",
+    belt: true,
+    chua_mep: true,
+    hem: true,
+    cuff: true,
+    vai: "nhon",
+    kim_vai: true,
+    giua: true,
+    boi: true,
+    kim_gau: true,
+    song: true,
+    nam: { sleeve: { len: 0.9, flare: 2.5 }, skirt: { len: 1.84, flare: 2.3 } },
+    nu: { sleeve: { len: 0.92, flare: 2.7 }, skirt: { len: 1.92, flare: 2.8 } },
+  },
 };
+/** Y phục của từng bậc áo bào, chỉ số = `reqRealm` (0 Phàm Nhân ... 5 Hóa Thần); bậc cao hơn dùng bộ cuối. */
+export const OUTFIT_BAC = ["vai_tho", "dao_bao", "phap_y", "kim_van", "vu_y", "tien_bao"];
 
 /** Ngoại hình mẫu của hai giới (màu thật để xem thử). */
 export const LOOKS = {
@@ -65,6 +124,11 @@ function palette(look, layer) {
   const p = { ...MARKER, [RAMP.SKIN]: look.skin, [RAMP.HAIR]: look.hair, [RAMP.EYE]: look.eye };
   p[RAMP.MAIN] = layer === "boots" ? look.boots : look.main;
   p[RAMP.SUB] = layer === "boots" ? rampOf(0xd8dce6) : look.sub;
+  if (layer === "boots" && look.haiMau)
+    [p[RAMP.MAIN], p[RAMP.SUB]] = look.haiMau.map((c) => rampOf(c));
+  // kiếm có bảng riêng như hài: chính = màu vũ khí, phụ = màu độ hiếm (không theo màu áo)
+  if (layer === "weapon" && look.kiemMau)
+    [p[RAMP.MAIN], p[RAMP.SUB]] = look.kiemMau.map((c) => rampOf(c));
   return p;
 }
 
@@ -74,14 +138,14 @@ export function frameLayers(S, look, dir, anim, f) {
   const T = headTileSize(S);
   const hx = J.headAnchor.x - T.ox;
   const hy = J.headAnchor.y - T.oy;
-  const wt = weaponTile(S, J.weapon.ang);
+  const wt = kiemTile(S, J.weapon.ang, look.kiem);
   const parts = {
     body: { layer: bodyLayer(S, J), x: 0, y: 0 },
-    boots: { layer: bootsLayer(S, J), x: 0, y: 0 },
+    boots: { layer: haiLayer(S, J, look.hai), x: 0, y: 0 },
     outfit: { layer: outfitLayer(S, J, OUTFITS[look.outfit]), x: 0, y: 0 },
-    hairBack: { layer: hairBackTile(S, dir, J.pose.hair), x: hx, y: hy },
-    hairFront: { layer: hairFrontTile(S, dir), x: hx, y: hy },
-    face: { layer: faceTile(S, dir), x: hx, y: hy },
+    hairBack: { layer: tocSau(S, dir, J.pose.hair, look.toc), x: hx, y: hy },
+    hairFront: { layer: tocTruoc(S, dir, look.toc), x: hx, y: hy },
+    face: { layer: matTile(S, dir, J.pose.mat, look.mat), x: hx, y: hy },
     weapon: { layer: wt, x: J.weapon.x - wt.w / 2, y: J.weapon.y - wt.h / 2 },
   };
   const order = [...Z_ORDER[dir]];

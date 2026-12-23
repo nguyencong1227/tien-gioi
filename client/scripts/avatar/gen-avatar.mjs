@@ -1,5 +1,6 @@
 // Sinh MẪU nhân vật theo lớp (QUYET_DINH_M3 mục 81, #1996 L0): `node client/scripts/avatar/gen-avatar.mjs [--lop <thư mục>] [--tu-lam <thư mục>] [--anh <thư mục>]`.
 // - `--lop` (mặc định `docs/art/ngoai-hinh/l0`): PNG từng lớp tô bằng bảng màu QUY ƯỚC + `anchors.json`, cho hai cỡ khung (hợp đồng với bộ ghép của client, L2).
+// - `--y-phuc` (mặc định `docs/art/ngoai-hinh/y-phuc`): y phục của các bậc áo bào khác đạo bào, chưa vào gói game.
 // - `--tu-lam` (mặc định `docs/art/tu-lam`): thẻ `NV-05` ở trang duyệt: T = 48x64, U = 40x52 (người dùng chọn CỠ KHUNG), giữ mọi mã khác của manifest; kèm thẻ `FX-01` (vệt chém bám mũi kiếm, `fx-slash.mjs`).
 // - `--anh` (mặc định `docs/screenshots/tu-lam`): ảnh mẫu trên nền 360x640 và 1366x768 (x1 + x4).
 // - `--fx` (mặc định `docs/art/ngoai-hinh/fx`): lớp HIỆU ỨNG bám neo (#1829 M6: vệt chém bám mũi kiếm, `fx-slash.mjs`; vệt đâm `cast_thrust`, `fx-thrust.mjs`; vệt bổ xuống `cast_slam`, `fx-slam.mjs`; vệt quét ngang `cast_sweep`, `fx-sweep.mjs`; quầng ở tay `cast_raise` + `cast_channel`, `fx-glow.mjs`); thư mục RIÊNG, không thêm tệp vào `l0/<cỡ>/` (hợp đồng lớp của bộ ghép).
@@ -7,23 +8,20 @@
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
+import { MA_HAI } from "./hai.mjs";
 import { fileURLToPath, URL } from "node:url";
-import { composeFrame, frameLayers, LOOKS, OUTFITS } from "./compose.mjs";
+import { composeFrame, frameLayers, LOOKS, OUTFIT_BAC } from "./compose.mjs";
 import { writeGlow, writeGlowShots, writeGlowTuLam } from "./fx-glow.mjs";
 import { writeFx, writeFxShots, writeFxTuLam } from "./fx-slash.mjs";
 import { writeSlam, writeSlamShots, writeSlamTuLam } from "./fx-slam.mjs";
 import { writeSweep, writeSweepShots, writeSweepTuLam } from "./fx-sweep.mjs";
 import { writeThrust, writeThrustShots, writeThrustTuLam } from "./fx-thrust.mjs";
-import {
-  headTileSize,
-  hairBackTile,
-  hairFrontTile,
-  faceTile,
-  weaponTile,
-  Z_ORDER,
-} from "./layers.mjs";
+import { kiemTile, MA_KIEM } from "./kiem.mjs";
+import { headTileSize, weaponTile, Z_ORDER } from "./layers.mjs";
+import { COT_MAT, MA_MAT, matTile } from "./mat.mjs";
 import { ANIMS, BODY_ANIMS, FX_ANIMS, SIZES, skeleton } from "./rig.mjs";
 import { decodePNG, Surface } from "./surface.mjs";
+import { MA_TOC, tocSau, tocTruoc } from "./toc.mjs";
 
 /** Mã ở trang duyệt + ngày vẽ. */
 export const MA = "NV-05";
@@ -73,6 +71,7 @@ export function anchorsOf(S, gender = "nam") {
     ((frames[dir] ??= {})[anim] ??= []).push({
       head: [J.headAnchor.x, J.headAnchor.y],
       hairPose: J.pose.hair,
+      facePose: J.pose.mat,
       handR: pt(J.armR.hand),
       handL: pt(J.armL.hand),
       footR: pt(J.legR.ankle),
@@ -103,10 +102,10 @@ export function anchorsOf(S, gender = "nam") {
 }
 
 /** Tờ lớp theo lưới khung: cột = idle 4 + walk 6 + slash 5 + năm tư thế `cast_*` x 4 + run 6 + hurt 2 (L4), hàng = down / right / up. */
-function bodySheet(S, gender, name) {
+function bodySheet(S, gender, name, look = LOOKS[gender]) {
   const sheet = new Surface(COLS * S.W, DRAWN_DIRS.length * S.H);
   each((dir, anim, f, col) => {
-    const { parts } = frameLayers(S, LOOKS[gender], dir, anim, f);
+    const { parts } = frameLayers(S, look, dir, anim, f);
     sheet.blit(parts[name].layer.paint(), col * S.W, DRAWN_DIRS.indexOf(dir) * S.H);
   });
   return sheet;
@@ -120,25 +119,59 @@ function tileSheet(S, cols, tile) {
   return sheet;
 }
 
+/** Y phục của các bậc áo bào khác đạo bào: thư mục RIÊNG `y-phuc/<cỡ>/`, chép vào gói game cùng `l0/` (mỗi tờ 2080x156, trần RAM 32 MB cả gói ở `perf-budget.json`). */
+export const Y_PHUC_MOI = OUTFIT_BAC.filter((id) => id !== "dao_bao");
+export function writeYPhuc(dir) {
+  for (const S of Object.values(SIZES))
+    for (const g of GENDERS)
+      for (const id of Y_PHUC_MOI)
+        write(
+          path.join(dir, S.id, `outfit-${id}-${g}.png`),
+          bodySheet(S, g, "outfit", { ...LOOKS[g], outfit: id }).toPNG(),
+        );
+}
+
+/** Hài ngoại trang (mã 1 ở `l0/`): thư mục RIÊNG `hai/<cỡ>/`, chép vào gói game cùng `l0/`. */
+export const HAI_MOI = MA_HAI.filter((m) => m !== "1");
+export function writeHai(dir) {
+  for (const S of Object.values(SIZES))
+    for (const g of GENDERS)
+      for (const hai of HAI_MOI)
+        write(
+          path.join(dir, S.id, `boots-${hai}-${g}.png`),
+          bodySheet(S, g, "boots", { ...LOOKS[g], hai }).toPNG(),
+        );
+}
+
 export function writeLayers(dir) {
   for (const S of Object.values(SIZES)) {
     const d = path.join(dir, S.id);
     for (const g of GENDERS) {
       write(path.join(d, `body-${g}.png`), bodySheet(S, g, "body").toPNG());
       write(path.join(d, `boots-1-${g}.png`), bodySheet(S, g, "boots").toPNG());
-      for (const id of Object.keys(OUTFITS))
-        write(path.join(d, `outfit-${id}-${g}.png`), bodySheet(S, g, "outfit").toPNG());
+      write(path.join(d, `outfit-dao_bao-${g}.png`), bodySheet(S, g, "outfit").toPNG());
     }
-    write(
-      path.join(d, "hair-1-back.png"),
-      tileSheet(S, 2, (dr, c) => hairBackTile(S, dr, c)).toPNG(),
-    );
-    write(path.join(d, "hair-1-front.png"), tileSheet(S, 1, (dr) => hairFrontTile(S, dr)).toPNG());
-    write(path.join(d, "face-1.png"), tileSheet(S, 1, (dr) => faceTile(S, dr)).toPNG());
+    for (const m of MA_TOC) {
+      write(
+        path.join(d, `hair-${m}-back.png`),
+        tileSheet(S, 2, (dr, c) => tocSau(S, dr, c, m)).toPNG(),
+      );
+      write(
+        path.join(d, `hair-${m}-front.png`),
+        tileSheet(S, 1, (dr) => tocTruoc(S, dr, m)).toPNG(),
+      );
+    }
+    for (const m of MA_MAT)
+      write(
+        path.join(d, `face-${m}.png`),
+        tileSheet(S, COT_MAT, (dr, c) => matTile(S, dr, c, m)).toPNG(),
+      );
     const w0 = weaponTile(S, 0);
-    const ws = new Surface(8 * w0.w, w0.h);
-    for (let a = 0; a < 8; a++) ws.blit(weaponTile(S, a).paint(), a * w0.w, 0);
-    write(path.join(d, "weapon-1.png"), ws.toPNG());
+    for (const m of MA_KIEM) {
+      const ws = new Surface(8 * w0.w, w0.h);
+      for (let a = 0; a < 8; a++) ws.blit(kiemTile(S, a, m).paint(), a * w0.w, 0);
+      write(path.join(d, `weapon-${m}.png`), ws.toPNG());
+    }
     write(path.join(d, "anchors.json"), `${JSON.stringify(anchorsOf(S))}\n`);
   }
 }
@@ -291,6 +324,8 @@ export function writeShots(dir) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   writeLayers(arg("--lop", "docs/art/ngoai-hinh/l0"));
+  writeYPhuc(arg("--y-phuc", "docs/art/ngoai-hinh/y-phuc"));
+  writeHai(arg("--hai", "docs/art/ngoai-hinh/hai"));
   writeTuLam(arg("--tu-lam", "docs/art/tu-lam"));
   writeFxTuLam(arg("--tu-lam", "docs/art/tu-lam"));
   writeThrustTuLam(arg("--tu-lam", "docs/art/tu-lam"));

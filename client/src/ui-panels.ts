@@ -11,6 +11,4 @@ export * as wardrobe from "./panels/wardrobe-modal";
 export * as salon from "./panels/salon-modal";
 export * as shopForge from "./panels/shop-forge-modal";
 export * as social from "./panels/social-modal";
-export * as debugSamples from "./panels/debug-samples";
 export * as ambush from "./panels/ambush-modal";
-export * as ambushMock from "./ambush-mock";
