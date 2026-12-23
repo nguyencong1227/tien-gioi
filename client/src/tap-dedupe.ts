@@ -18,12 +18,8 @@ export interface TapDedupe {
   down(now: number): void;
   /** `pointerup` tới nút: làm mới mốc của khoản nợ gần nhất (hạn tính từ lúc nhả). */
   up(now: number): void;
-  /**
-   * `click` tại `now`: là cái trả nợ cho một lần bấm đã chạy `fn` (bỏ qua, trả `true`) hay click độc lập (chạy `fn`, trả `false`)?
-   * `detail === 0` là `click` gọi bằng mã / bàn phím (vd phím X bấm hộ nút): không đi kèm cú chạm nào nên không trả nợ. Nút tự ẩn ở `pointerdown` không bao giờ nhận `click` của cú
-   * chạm đó, khoản nợ treo lại và từng nuốt `click()` của phím trong 1,5 giây (#2535).
-   */
-  ignoreClick(now: number, detail?: number): boolean;
+  /** `click` tại `now`: là cái trả nợ cho một lần bấm đã chạy `fn` (bỏ qua, trả `true`) hay click độc lập (chạy `fn`, trả `false`)? */
+  ignoreClick(now: number): boolean;
 }
 
 export function createTapDedupe(maxWaitMs: number = TAP_CLICK_MAX_WAIT_MS): TapDedupe {
@@ -37,8 +33,7 @@ export function createTapDedupe(maxWaitMs: number = TAP_CLICK_MAX_WAIT_MS): TapD
     up(now) {
       if (pending.length > 0) pending[pending.length - 1] = now;
     },
-    ignoreClick(now, detail) {
-      if (detail === 0) return false;
+    ignoreClick(now) {
       // bỏ các khoản quá hạn (lần bấm bị huỷ), rồi trả khoản cũ nhất còn lại
       while (pending.length > 0 && now - pending[0]! >= maxWaitMs) pending.shift();
       return pending.shift() !== undefined;
