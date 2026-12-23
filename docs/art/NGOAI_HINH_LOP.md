@@ -90,10 +90,14 @@ Mã 1-8 = ô `hair` của `shared/src/cosmetics.ts`. Kiểu 1 là mẫu L0 (`lay
 - Kiếm ngắn (13 / 10,5 px) và đòn chém lùi người để mọi khung nằm trong khung hình; muốn kiếm dài hơn thì bộ ghép phải cho lớp vũ khí tràn khung.
 - Mọi mã trong `shared/src/cosmetics.ts` đã có hình. Bốn mũ đã vẽ (24/12, `docs/art/ngoai-hinh/mu/`) nhưng CHƯA vào gói. Chưa vẽ: sáu phụ kiện của ô `accessory` (tên ở `docs/NGOAI_TRANG_DE_XUAT.md`).
 
-## 8. Bộ nhớ: tờ lớp giải mã ra RAM, kho chỉ giữ một phần (#2542)
+## 8. Bộ nhớ: tờ lớp giải mã ra RAM, kho chỉ giữ một phần (#2542, #2580)
 
-Mỗi tờ lớp giải mã thành `w x h x 4` byte (tờ thân / áo / hài 2080 x 156 = 1,24 MiB). Trần RAM của cả hệ là `static.avatar.decodedMaxMb` = **32 MB** (A chốt, KHÔNG nâng). Kho lớp (`client/src/gfx/avatar/layer-store.ts`) chỉ GIỮ tối đa `AVATAR_STORE_CAP_MB` = **24 MiB** (`static.avatar.storeCapMb` ở `client/perf-budget.json` phải bằng số này, `scripts/avatar-budget.test.ts` canh): vượt thì bỏ tờ dùng lâu nhất (cùng các bản dựng tham chiếu nó), ngoại hình cần lại thì nạp lại từ bộ nhớ đệm của trình duyệt. Hệ quả cho người làm hình:
+**Dạng chỉ số màu (#2580).** Tờ thân / hài / y phục / áo choàng là lưới 2080 x 156 nhưng chỉ 3-20 % điểm đặc, alpha chỉ 0 hoặc 255 và mỗi tờ dùng <= 16 màu quy ước. Kho (`layer-store.ts`) đổi mỗi tờ đã giải mã sang **chỉ số màu** (`client/src/gfx/avatar/indexed.ts`: một byte mỗi điểm + bảng màu nhỏ) khi tờ đó thoả hai điều kiện: MỌI điểm alpha 0 hoặc 255, và <= 255 màu đặc. Không thoả thì giữ RGBA `w x h x 4` như cũ (bộ ghép nhận cả hai dạng, cùng kết quả từng byte: `compose.test.ts`). Một tờ lớn **0,31 MiB** thay vì 1,24 MiB; cả gói 64 tệp **8,92 MB** thay vì 35,65 MB; một ngoại hình 1,26 MB thay vì 5,05 MB. Trước đó đông người mặc đồ khác nhau (phủ đủ 64 tệp) làm kho bỏ rồi nạp lại 124-353 lần (C đo ở #2004; MID 6x còn 55 FPS).
 
-- **Số tờ trong gói KHÔNG bị chặn bởi 32 MB nữa**; `npm run check:budget -w client` mục 3b in "RAM thực giữ tối đa" = `min(cả gói, 24 MB)` + một tờ đang giải mã, phải <= 32 MB.
-- **Một ngoại hình phải vừa trong kho**: tờ lớn nhất của mỗi ô (thân, hài, áo, áo choàng, tóc trước / sau, mặt, vũ khí) cộng lại <= 24 MB (hiện 3,81 MB; thêm áo choàng +1,24 MB). Tờ mới LỚN HƠN nhiều so với 1,24 MiB (vd đổi cỡ khung) thì báo B / A trước khi chép vào gói.
-- Cảnh đông (nhiều bộ áo khác nhau trên màn hình cùng lúc, vượt khoảng 19 tờ lớn) làm kho bỏ rồi nạp lại liên tục: hàng ghép chờ như lúc chưa tải xong, không lỗi; số tờ đã bỏ ở `store.stats().evicted`.
+**Hệ quả cho người làm hình: tờ mới PHẢI đổi được sang chỉ số màu**: alpha chỉ 0 hoặc 255 (không bán trong suốt, không khử răng cưa mờ), và <= 255 màu đặc. `goi-avatar-game.test.ts` đỏ nếu một tờ trong gói không đổi được (tờ như vậy tốn gấp bốn RAM). Tờ nằm ngoài quy tắc thì báo B / A trước khi chép vào gói.
+
+Trần RAM của cả hệ là `static.avatar.decodedMaxMb` = **32 MB** (A chốt, KHÔNG nâng). Kho giữ tối đa `AVATAR_STORE_CAP_MB` = **24 MiB** (`static.avatar.storeCapMb` ở `client/perf-budget.json` phải bằng số này, `scripts/avatar-budget.test.ts` canh); số byte kho đếm là `imageBytes` (chỉ số + bảng màu, hoặc `w x h x 4` cho RGBA) và `npm run check:budget -w client` mục 3b đếm đúng cách đó (`decodedSheetBytes`, `goi-avatar-game.test.ts` canh hai số khớp). Vượt trần thì bỏ tờ dùng lâu nhất (cùng các bản dựng tham chiếu nó), ngoại hình cần lại thì nạp lại từ bộ nhớ đệm của trình duyệt. Hệ quả:
+
+- `check:budget` mục 3b in "RAM thực giữ tối đa" = `min(cả gói, 24 MB)` + một tờ đang giải mã, phải <= 32 MB. Với dạng chỉ số, gói còn dư chỗ gấp ba lần trước khi chạm trần 24 MB.
+- **Một ngoại hình phải vừa trong kho**: tờ lớn nhất của mỗi ô (thân, hài, áo, áo choàng, tóc trước / sau, mặt, vũ khí) cộng lại <= 24 MB.
+- Nếu gói lớn lên quá trần, cảnh đông làm kho bỏ rồi nạp lại: hàng ghép chờ như lúc chưa tải xong, không lỗi; số tờ đã bỏ ở `store.stats().evicted`.
