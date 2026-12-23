@@ -222,13 +222,18 @@ describe("Thử tải & Stress test Tông môn (M3.6, Issue #231)", () => {
       await waitFor(() => leader.me()?.sect === "", 3000, `leader ${g} giải tán`);
     }
 
-    // Đo tick World: phải mượt mà < 10ms
-    const t0 = performance.now();
+    // Đo tick World: phải mượt mà < 10ms. Đo CPU time (process.cpuUsage) thay wall-clock
+    // (performance.now): wall-clock phồng lên dưới CPU contention bên ngoài (nhiều dev chạy
+    // vitest song song chiếm CPU) -> red oan ~13 ms dưới full-suite parallel (l179/l184), trong
+    // khi chạy lẻ luôn < 10 ms. CPU time chỉ tính work của process này -> robust với contention
+    // ngoài, vẫn bắt regression thật (tick chậm tiêu tốn CPU). cpuUsage trả microsecond -> /1000 = ms.
+    const cpu0 = process.cpuUsage();
     for (let i = 0; i < 20; i++) {
       WorldRoomClass.hub.worlds.forEach((world) => tickWorld(world, 50));
     }
-    const avgTick = (performance.now() - t0) / 20;
-    expect(avgTick).toBeLessThan(10);
+    const cpu1 = process.cpuUsage();
+    const avgTickMs = (cpu1.user + cpu1.system - cpu0.user - cpu0.system) / 1000 / 20; // tổng CPU / 20 iteration
+    expect(avgTickMs).toBeLessThan(10);
   });
 
   it("2. Đua lập cùng tên / cùng tag: 1 thành công, 1 từ chối và hoàn tiền đầy đủ", async () => {
