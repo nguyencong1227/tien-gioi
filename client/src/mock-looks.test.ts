@@ -22,6 +22,7 @@ import {
   robeDefaults,
 } from "./gfx/avatar/look-assets";
 import {
+  MOCK_ACCESSORY_CODES,
   MOCK_BOOTS_CODES,
   MOCK_CLOAK_CODES,
   MOCK_FACE_CODES,
@@ -118,13 +119,23 @@ describe("mockLookOf", () => {
     ]);
     expect(MOCK_OUTFIT_CODES.filter((c) => c > 0)).toEqual([...(AVATAR_ART_L0.outfitCodes ?? [])]);
     expect(MOCK_CLOAK_CODES.filter((c) => c > 0)).toEqual([...(AVATAR_ART_L0.cloak ?? [])]);
-    // mũ: gói có thể đi TRƯỚC bảng ngoại trang; tờ của mã chưa có món thì không ai đội được nên không đòi phủ
-    const hatItems = COSMETICS.filter((c) => c.slot === "hat").map((c) => c.code);
-    expect(MOCK_HAT_CODES).toEqual([0, ...hatItems]);
-    for (const c of hatItems) expect(AVATAR_ART_L0.hat ?? [], `mũ ${c} có hình`).toContain(c);
-    const hatNoItem = (AVATAR_ART_L0.hat ?? [])
-      .filter((c) => !hatItems.includes(c))
-      .map((c) => `hat-${c}.png`);
+    // mũ, phụ kiện: gói có thể đi TRƯỚC bảng ngoại trang; tờ của mã chưa có món thì không ai mặc được nên không đòi phủ
+    const noItem = new Set<string>();
+    for (const [slot, mock, art, files] of [
+      ["hat", MOCK_HAT_CODES, AVATAR_ART_L0.hat, (c: number) => [`hat-${c}.png`]],
+      [
+        "accessory",
+        MOCK_ACCESSORY_CODES,
+        AVATAR_ART_L0.accessory,
+        (c: number) => [`accessory-${c}-nam.png`, `accessory-${c}-nu.png`],
+      ],
+    ] as const) {
+      const items = COSMETICS.filter((c) => c.slot === slot).map((c) => c.code);
+      expect(mock, slot).toEqual([0, ...items]);
+      for (const c of items) expect(art ?? [], `${slot} ${c} có hình`).toContain(c);
+      for (const c of (art ?? []).filter((x) => !items.includes(x)))
+        for (const f of files(c)) noItem.add(f);
+    }
     expect(MOCK_WEAPON_SKIN_CODES.filter((c) => c > 0)).toEqual(
       AVATAR_ART_L0.weapon.filter((c) => c > 1),
     );
@@ -194,7 +205,7 @@ describe("mockLookOf", () => {
     );
     const packPngs = fs
       .readdirSync(packDir)
-      .filter((f) => f.endsWith(".png") && !hatNoItem.includes(f))
+      .filter((f) => f.endsWith(".png") && !noItem.has(f))
       .sort();
     expect([...touchedFiles].sort()).toEqual(packPngs);
   });

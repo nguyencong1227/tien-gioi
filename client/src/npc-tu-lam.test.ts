@@ -782,3 +782,117 @@ describe("NPC tự làm CHỜ DUYỆT (NPC_TU_LAM_CHO): trang duyệt có, game 
     expect(boxCho(id, 0x6a8ab0, 7, 24, 7, 12)).toBeGreaterThanOrEqual(10); // đai khăn nho sinh
   });
 });
+
+/** NPC ngoại trang CHƯA CÓ trong game (docs/NGOAI_TRANG_DE_XUAT.md): không có hình đang dùng để so, mã `NT-nn` ngoài dãy `NPC-nn`. */
+const NGOAI_TRANG_CASES = [
+  ["tong_cam_nhi", "NT-01"],
+  ["cam_tu_guong", "NT-02"],
+] as const;
+
+describe("NPC ngoại trang tự làm (NPC_NGOAI_TRANG_CHO): thẻ MỚI ở trang duyệt, game chưa có", () => {
+  const dem = (id: string, hex: number, x0: number, x1: number, y0: number, y1: number) => {
+    const p = moi(id);
+    let n = 0;
+    for (let y = y0; y <= y1; y++)
+      for (let x = x0; x <= x1; x++) if (solid(p, x, y) && hexAt(p, x, y) === hex) n++;
+    return n;
+  };
+
+  it("bảng NGOAI_TRANG_CASES khớp NPC_NGOAI_TRANG_CHO, không trùng id với hai bảng NPC tự làm khác", () => {
+    const block = /const NPC_NGOAI_TRANG_CHO = \{([\s\S]*?)\n\};/.exec(SCRIPT_TEXT);
+    expect(block, "không thấy NPC_NGOAI_TRANG_CHO").not.toBeNull();
+    const ids = [...block![1]!.matchAll(/^ {2}([a-z_]+): \{/gm)].map((m) => m[1]);
+    const mas = [...block![1]!.matchAll(/ma: "([A-Z]+-\d+)"/g)].map((m) => m[1]);
+    expect(ids.map((id, i) => [id, mas[i]])).toEqual(NGOAI_TRANG_CASES.map((c) => [...c]));
+    const khac: string[] = [...CASES, ...CHO_CASES].map(([c]) => c);
+    for (const [id] of NGOAI_TRANG_CASES) expect(khac).not.toContain(id);
+  });
+
+  it.each(NGOAI_TRANG_CASES)(
+    "%s: 36x42, đường chân ngang NPC-01 (lệch tối đa 2 px), không chạm mép, viền mực, mặt nữ",
+    (id) => {
+      const p = moi(id);
+      expect([p.w, p.h]).toEqual([36, 42]);
+      expect(Math.abs(bottomRow(p) - bottomRow(moi("truong_tran")))).toBeLessThanOrEqual(2);
+      for (let y = 0; y < p.h; y++) expect(solid(p, 0, y) || solid(p, p.w - 1, y)).toBe(false);
+      for (let x = 0; x < p.w; x++) expect(solid(p, x, 0) || solid(p, x, p.h - 1)).toBe(false);
+      expect(count(p, OUT)).toBeGreaterThan(100);
+      expect(tones(p)).toBeGreaterThanOrEqual(20);
+      expect(dem(id, 0xd06a6a, 17, 18, 17, 17)).toBe(2); // môi hồng
+      expect(dem(id, 0xe8a8a0, 14, 22, 16, 16)).toBe(2); // má hồng
+    },
+  );
+
+  it.each(NGOAI_TRANG_CASES)("%s: dáng khác ít nhất 12 điểm so với MỌI NPC tự làm khác", (id) => {
+    const a = maskOf(moi(id));
+    for (const [other] of [...CASES, ...CHO_CASES, ...NGOAI_TRANG_CASES]) {
+      if (other === id) continue;
+      const b = maskOf(moi(other));
+      let d = 0;
+      for (let k = 0; k < a.length; k++) if (a[k] !== b[k]) d++;
+      expect(d, `${id} / ${other}`).toBeGreaterThanOrEqual(12);
+    }
+  });
+
+  it.each(NGOAI_TRANG_CASES)(
+    "%s: CHƯA vào game (atlas không có khung), thẻ mới khai đủ `doi_tuong` + `nhom`, tệp trong repo khớp bản sinh",
+    (id, ma) => {
+      const atlas = JSON.parse(fs.readFileSync(path.join(ASSETS, "atlas.json"), "utf-8")) as {
+        frames: Record<string, unknown>;
+      };
+      expect(atlas.frames[`npc-${id}`]).toBeUndefined();
+      const t = fs.readFileSync(path.join(outDir, ma, "T.png"));
+      expect(sha(decode(t))).toBe(sha(moi(id)));
+      expect(fs.readFileSync(path.join(REPO_TU_LAM, ma, "T.png")).equals(t)).toBe(true);
+      const read = (dir: string) =>
+        (
+          JSON.parse(fs.readFileSync(path.join(dir, "manifest.json"), "utf-8")) as {
+            ma: Record<
+              string,
+              { doi_tuong?: string; nhom?: string; phuong_an: Record<string, unknown>[] }
+            >;
+          }
+        ).ma[ma]!;
+      const the = read(outDir);
+      expect(the.nhom).toBe("NPC");
+      expect(the.doi_tuong).toContain("(NPC mới)");
+      expect(the).not.toHaveProperty("hien_tai");
+      expect(the.phuong_an).toHaveLength(1);
+      expect(the.phuong_an[0]).toMatchObject({
+        chu: "T",
+        anh: `${ma}/T.png`,
+        co_goc: [36, 42],
+        so_khung: 1,
+      });
+      expect(String(the.phuong_an[0]!.chu_thich).length).toBeLessThanOrEqual(200);
+      expect(read(REPO_TU_LAM)).toEqual(the);
+    },
+  );
+
+  it("Tống Cẩm Nhi (NT-01): hai búi tóc hai bên + hoa đỏ, chồng vải ba màu trước bụng, dải lụa đỏ buông", () => {
+    const id = "tong_cam_nhi";
+    expect(dem(id, 0x3a2620, 9, 14, 2, 7)).toBeGreaterThanOrEqual(12); // búi trái
+    expect(solid(moi(id), 18, 2)).toBe(false); // giữa hai búi trống
+    expect(dem(id, 0xe0524a, 8, 12, 6, 10)).toBeGreaterThanOrEqual(4); // hoa
+    expect(dem(id, 0x4fa88a, 12, 24, 22, 24)).toBeGreaterThanOrEqual(6);
+    expect(dem(id, 0xc2443c, 12, 25, 25, 27)).toBeGreaterThanOrEqual(8);
+    expect(dem(id, 0x4a6fb0, 11, 26, 28, 30)).toBeGreaterThanOrEqual(6);
+    expect(dem(id, 0xc2443c, 15, 17, 31, 34)).toBeGreaterThanOrEqual(5); // dải lụa buông
+  });
+
+  it("Cầm Tú (NT-02): hai vòng tóc RỖNG giữa, gương đồng tròn bên phải, lược gỗ có răng bên trái", () => {
+    const id = "cam_tu_guong";
+    const p = moi(id);
+    // lòng vòng: có điểm trong suốt nằm giữa hai điểm tóc cùng hàng
+    for (const cx of [13, 23]) {
+      expect(solid(p, cx, 5), `lòng vòng x=${cx}`).toBe(false);
+      expect(solid(p, cx - 3, 5) && solid(p, cx + 3, 5)).toBe(true);
+    }
+    expect(dem(id, 0xb8842e, 25, 35, 12, 22)).toBeGreaterThanOrEqual(8); // vành đồng
+    expect(dem(id, 0x9fc4cc, 27, 34, 14, 20)).toBeGreaterThanOrEqual(12); // mặt gương
+    expect(dem(id, 0xeaf8fa, 27, 34, 14, 20)).toBeGreaterThanOrEqual(3); // vệt phản chiếu
+    // răng lược: hàng có răng xen hàng không răng
+    const rang = [25, 26, 27, 28, 29, 30, 31, 32, 33].map((y) => dem(id, 0xe0b070, 3, 6, y, y));
+    expect(rang).toEqual([4, 0, 4, 0, 4, 0, 4, 0, 4]);
+  });
+});

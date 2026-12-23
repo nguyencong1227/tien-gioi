@@ -5283,6 +5283,43 @@ const NPC_TU_LAM_CHO = {
 };
 
 /**
+ * NPC tự làm CHƯA CÓ trong `NPCS` (hai NPC ngoại trang ở `docs/NGOAI_TRANG_DE_XUAT.md`, #2001): chưa có hình đang dùng để so nên bảng riêng, chỉ xuất ra trang duyệt.
+ * Mã `NT-nn` để không giành số của dãy `NPC-nn` (cấp theo thứ tự `NPCS`). Khi NPC vào `shared/` VÀ người dùng đã tick thì chuyển mục sang `NPC_TU_LAM`.
+ */
+const NPC_NGOAI_TRANG_CHO = {
+  // Tống Cẩm Nhi, người bán phục sức: hai búi tóc bên cài hoa, áo nâu vàng; hai tay ôm chồng vải gấp ba màu, dải lụa buông
+  tong_cam_nhi: {
+    ma: "NT-01",
+    ten: "Tống Cẩm Nhi — Người bán phục sức (NPC mới)",
+    robe: 0xb07a4a,
+    trim: 0xf4e2b8,
+    hair: 0x3a2620,
+    skin: 0xf4d8ba,
+    prop: "cloth",
+    head: "twinbuns",
+    beard: "clean",
+    nu: true,
+    chu_thich:
+      "người bán phục sức 36x42: hai búi tóc bên cài hoa đỏ, mặt nữ, áo nâu vàng viền ngà; hai tay ôm chồng vải gấp đỏ / ngọc / lam, dải lụa đỏ buông; cùng phong cách NPC-01",
+  },
+  // Cầm Tú, thợ tóc: tóc vấn hai vòng cao, áo lam xám; tay phải giơ gương đồng tròn, tay trái cầm lược gỗ
+  cam_tu_guong: {
+    ma: "NT-02",
+    ten: "Cầm Tú — Thợ tóc (NPC mới)",
+    robe: 0x6b8e9c,
+    trim: 0xe8eef2,
+    hair: 0x26222c,
+    skin: 0xf2d6ba,
+    prop: "mirror",
+    head: "loops",
+    beard: "clean",
+    nu: true,
+    chu_thich:
+      "thợ tóc 36x42: tóc vấn hai vòng cao cài trâm ngọc, mặt nữ, áo lam xám viền trắng; tay phải giơ gương đồng tròn có đốm sáng, tay trái cầm lược gỗ; cùng phong cách NPC-01",
+  },
+};
+
+/**
  * NPC TỰ LÀM bản mới (2D-1 lát c, #1826): cùng khung 36x42, cùng đường chân và bóng với `drawNpcSprite` (thay được mà không sửa logic), cùng phong cách với
  * `drawCultivatorFrameTuLam` (vai ngang + vạt xoè, ba tông, viền tối, mắt có đốm sáng). MẪU đầu: `truong_tran`. CHƯA dùng trong atlas: hình thật giữ tới khi người dùng tick.
  */
@@ -5356,7 +5393,7 @@ function drawCaoThiTuLam() {
 }
 
 function drawNpcSpriteTuLam(id) {
-  const cfg = NPC_TU_LAM[id] ?? NPC_TU_LAM_CHO[id];
+  const cfg = NPC_TU_LAM[id] ?? NPC_TU_LAM_CHO[id] ?? NPC_NGOAI_TRANG_CHO[id];
   if (!cfg) throw new Error(`drawNpcSpriteTuLam: chưa có bản tự làm cho '${id}'`);
   if (cfg.vat) return drawCaoThiTuLam();
   const s = new Surface(36, 42);
@@ -5619,6 +5656,44 @@ function drawNpcSpriteTuLam(id) {
     s.circle(9.4, 33, 2.2, 0xb07a24);
     s.set(9, 29, 0x5c3d24);
     s.set(8, 32, 0xf2cf6a);
+  } else if (prop === "cloth") {
+    // Hai tay ôm chồng vải gấp trước bụng: ba xấp ngọc / đỏ / lam, mỗi xấp có mặt sáng, thân và nếp gấp sẫm; dải lụa đỏ thêu vàng buông trước vạt
+    const xap = [
+      [13, 22, 11, 0x4fa88a],
+      [12, 25, 13, 0xc2443c],
+      [11, 28, 15, 0x4a6fb0],
+    ];
+    for (const [x, y, w, c] of xap) {
+      s.rect(x, y, w, 3, c);
+      s.rect(x, y, w, 1, shadeHex(c, 1.35));
+      s.rect(x + w - 3, y + 1, 3, 2, shadeHex(c, 0.72));
+      s.rect(x, y + 2, w - 3, 1, shadeHex(c, 0.84));
+    }
+    s.rect(15, 28, 3, 7, 0xc2443c);
+    s.rect(15, 28, 1, 7, 0xe06a5a);
+    s.rect(15, 33, 3, 1, 0xe6c365);
+    s.circle(10.8, 28, 1.6, SKIN);
+    s.circle(25.6, 28, 1.6, SKIN);
+    s.set(26, 29, SKIN_D);
+  } else if (prop === "mirror") {
+    // tay phải giơ gương đồng tròn: vành đồng có mặt sáng / tối, mặt gương xanh nhạt có vệt phản chiếu chéo, cán + tua đỏ
+    s.rect(29, 22, 2, 5, 0x8a5f24);
+    s.circle(29, 17.4, 4.5, 0xb8842e);
+    s.ellipse(28.2, 16.2, 3.2, 3, 0xe6c365);
+    s.circle(29, 17.4, 3.2, 0x9fc4cc);
+    s.line(27.6, 18.8, 30.6, 15.4, 0xeaf8fa, 1);
+    s.set(31, 19, 0x6f98a4);
+    s.set(30, 20, 0x6f98a4);
+    s.ellipse(27.4, 26.4, 2.4, 1.4, trimD);
+    s.circle(29.4, 25.6, 1.7, SKIN);
+    s.set(30, 26, SKIN_D);
+    s.rect(29, 28, 1, 3, 0xc2443c);
+    // tay trái cầm lược gỗ: sống lược sáng, răng lược thưa
+    s.rect(7, 25, 2, 9, 0xd09a58);
+    s.rect(8, 25, 1, 9, 0xa8743c);
+    for (let y = 25; y <= 33; y += 2) s.rect(3, y, 4, 1, 0xe0b070);
+    s.circle(9.6, 30, 1.6, SKIN);
+    s.set(10, 31, SKIN_D);
   } else if (prop === "board") {
     // Hai tay ôm bàn cờ vây nhỏ trước bụng: mặt gỗ vàng có lưới, viền sẫm, vài quân đen / trắng; hai bàn tay ở hai mép
     s.rect(11, 25, 14, 8, 0x8a6236);
@@ -5834,6 +5909,38 @@ function drawNpcSpriteTuLam(id) {
     s.rect(23, 10, 2, 11, hairD);
     s.set(12, 21, hairD);
     s.set(23, 21, hairD);
+  } else if (cfg.head === "twinbuns") {
+    // hai búi tóc tròn hai bên đỉnh đầu, mỗi búi buộc dải vàng; hoa đỏ nhụy vàng cài bên trái, tóc mai ngắn
+    s.erase(14, 0, 9, 4);
+    s.ellipse(18, 7.6, 6.6, 3.4, hair);
+    s.circle(12, 5.4, 3, hair);
+    s.circle(24, 5.4, 3, hairD);
+    s.set(11, 4, shadeHex(hair, 1.6));
+    s.set(23, 4, shadeHex(hair, 1.4));
+    s.line(13.4, 7.6, 14.6, 5.4, 0xe6c365, 1);
+    s.line(22.6, 7.6, 21.4, 5.4, 0xc9a24a, 1);
+    s.circle(10.4, 8.4, 1.8, 0xe0524a);
+    s.set(10, 8, 0xffe08a);
+    s.rect(11, 10, 2, 8, hair);
+    s.rect(23, 10, 2, 8, hairD);
+  } else if (cfg.head === "loops") {
+    // tóc vấn hai vòng cao rỗng giữa, chân vòng buộc dải ngọc, trâm ngọc rủ bên phải; tóc mai dài trước vai
+    s.erase(14, 0, 9, 4);
+    s.ellipse(18, 7.6, 6.6, 3.4, hair);
+    for (const [cx, c] of [
+      [13, hair],
+      [23, hairD],
+    ]) {
+      s.ellipse(cx, 5.6, 4, 3.6, c);
+      s.line(cx - 3, 5, cx - 1, 3, shadeHex(c, 1.5), 1);
+      s.erase(cx - 1, 4, 3, 4);
+    }
+    s.rect(15, 7, 6, 1, 0x8fd6b4);
+    s.set(18, 7, 0xdff7ea);
+    s.rect(25, 8, 1, 4, 0x8fd6b4);
+    s.set(25, 12, 0xe6c365);
+    s.rect(11, 10, 2, 10, hair);
+    s.rect(23, 10, 2, 10, hairD);
   } else if (cfg.head === "band") {
     // khăn buộc trán thấm mồ hôi: dải vải ngà ngang trán, nút thắt + hai đuôi khăn bên trái, tóc đen có vệt bóng
     s.rect(12, 9, 12, 2, 0xe6ddc8);
@@ -14248,6 +14355,27 @@ if (tuLam >= 0) {
       ],
     };
   }
+  // Hai NPC ngoại trang: thẻ MỚI (chưa có ở `duyet.json`, chưa có hình đang dùng) nên khai `doi_tuong` + `nhom`, không có `hien_tai`
+  for (const [id, v] of Object.entries(NPC_NGOAI_TRANG_CHO)) {
+    const f = drawNpcSpriteTuLam(id);
+    fs.mkdirSync(path.join(dir, v.ma), { recursive: true });
+    fs.writeFileSync(path.join(dir, v.ma, "T.png"), f.toPNG());
+    manifest.ma[v.ma] = {
+      doi_tuong: v.ten,
+      nhom: "NPC",
+      phuong_an: [
+        {
+          chu: "T",
+          ten: "tự làm v1",
+          anh: `${v.ma}/T.png`,
+          chu_thich: v.chu_thich,
+          co_goc: [f.w, f.h],
+          so_khung: 1,
+          ngay: "2026-12-24",
+        },
+      ],
+    };
+  }
   // Hạt tộc tự làm CHỜ DUYỆT (Q-31..36): dải hai nhịp đi, mỗi khung đúng cỡ khung trong gói `atlas:hop_the`
   for (const id of Object.keys(HAT_TU_LAM)) {
     const v = HAT_TU_LAM[id];
@@ -14672,6 +14800,8 @@ if (xemThu >= 0) {
       npcTuLamSheet(id).toPNG(),
     );
   }
+  for (const id of Object.keys(NPC_NGOAI_TRANG_CHO))
+    fs.writeFileSync(path.join(dir, `npc-moi-${id}.png`), drawNpcSpriteTuLam(id).toPNG());
   // Hạt tộc tự làm chờ duyệt: khung thô 1x (`cu` = đang dùng trong gói, `moi` = tự làm), hai nhịp: `client/src/hat-toc-tu-lam.test.ts` giải mã
   for (const id of Object.keys(HAT_TU_LAM))
     for (const step of [0, 1]) {
