@@ -96,6 +96,7 @@ import {
 import { faceTile, headTileSize, outfitLayer } from "./layers.mjs";
 import { ANIMS, BODY_ANIMS, FX_ANIMS, lerpPose, pose, SIZES, skeleton } from "./rig.mjs";
 import { decodePNG } from "./surface.mjs";
+import { COT_MAT, MA_MAT, MAT, matTile } from "./mat.mjs";
 import { MA_TOC, TOC, tocSau, tocTruoc } from "./toc.mjs";
 
 const repo = (rel: string) => fileURLToPath(new URL(`../../../${rel}`, import.meta.url));
@@ -438,7 +439,12 @@ describe("quy ước nhuộm: lớp chỉ dùng ĐÚNG bảng màu quy ước", 
         ]),
       ),
     ),
-    "face-1": [M.toc, M.mat, M.trang, M.moi],
+    ...Object.fromEntries(
+      Object.entries(MAT).map(([m, d]: [string, any]) => [
+        `face-${m}`,
+        [M.toc, M.mat, M.trang, M.moi, ...(d.an ? [M.vang] : []), ...(d.seo ? [M.da] : [])],
+      ]),
+    ),
     "weapon-1": [M.thep, M.vang, M.chuoi],
   };
   it.each(SZ.flatMap((s) => Object.keys(allowed).map((n) => [s.id, n])))(
@@ -451,7 +457,7 @@ describe("quy ước nhuộm: lớp chỉ dùng ĐÚNG bảng màu quy ước", 
       const seen = colors(im);
       for (const c of seen) expect(ok.has(c), `${name}: màu lẻ #${c.toString(16)}`).toBe(true);
       // dải đầu tiên của lớp có mặt đủ sắc gốc + tối + mực (không lớp nào chỉ một màu phẳng); ô mặt chỉ vài điểm nên miễn
-      if (name !== "face-1")
+      if (!name.startsWith("face-"))
         for (const c of allowed[name]![0]!.slice(1))
           expect(seen.has(c), `${name}: thiếu #${c.toString(16)}`).toBe(true);
     },
@@ -469,24 +475,25 @@ describe("quy ước nhuộm: lớp chỉ dùng ĐÚNG bảng màu quy ước", 
   });
 });
 
+/** Điểm đặc của một ô: `[x, y, màu]`, toạ độ tính từ tâm đầu. */
+const diem = (S: any, layer: any) => {
+  const T = headTileSize(S);
+  const im = layer.paint() as Img;
+  const out: [number, number, number][] = [];
+  for (let y = 0; y < im.h; y++)
+    for (let x = 0; x < im.w; x++) {
+      const i = (y * im.w + x) * 4;
+      if (im.data[i + 3])
+        out.push([
+          x - T.ox,
+          y - T.oy,
+          (im.data[i]! << 16) | (im.data[i + 1]! << 8) | im.data[i + 2]!,
+        ]);
+    }
+  return out;
+};
+
 describe("kiểu tóc (L3, #2001)", () => {
-  /** Điểm đặc của một ô: `[x, y, màu]`, toạ độ tính từ tâm đầu. */
-  const diem = (S: any, layer: any) => {
-    const T = headTileSize(S);
-    const im = layer.paint() as Img;
-    const out: [number, number, number][] = [];
-    for (let y = 0; y < im.h; y++)
-      for (let x = 0; x < im.w; x++) {
-        const i = (y * im.w + x) * 4;
-        if (im.data[i + 3])
-          out.push([
-            x - T.ox,
-            y - T.oy,
-            (im.data[i]! << 16) | (im.data[i + 1]! << 8) | im.data[i + 2]!,
-          ]);
-      }
-    return out;
-  };
   const day = (d: [number, number, number][]) => Math.max(...d.map((q) => q[1]));
 
   it("có hình cho ĐÚNG mọi mã ô `hair` của shared", () => {
@@ -521,9 +528,12 @@ describe("kiểu tóc (L3, #2001)", () => {
       for (const d of ["down", "right"])
         for (const m of MA_TOC) {
           const toc = new Set(diem(S, tocTruoc(S, d, m)).map(([x, y]) => `${x},${y}`));
-          const con = diem(S, faceTile(S, d)).filter(([, , c]) => mat.has(c));
-          expect(con.length).toBeGreaterThan(0);
-          for (const [x, y] of con) expect(toc.has(`${x},${y}`), `kiểu ${m} ${d}`).toBe(false);
+          for (const f of MA_MAT) {
+            const con = diem(S, matTile(S, d, 0, f)).filter(([, , c]) => mat.has(c));
+            expect(con.length).toBeGreaterThan(0);
+            for (const [x, y] of con)
+              expect(toc.has(`${x},${y}`), `tóc ${m} mặt ${f} ${d}`).toBe(false);
+          }
         }
     },
   );
@@ -583,6 +593,119 @@ describe("kiểu tóc (L3, #2001)", () => {
   );
 });
 
+describe("khuôn mặt (L3, #2001) + cột nhắm mắt (#2002)", () => {
+  const thay = (S: any, d: string, nham: number, m: number, c: number[]) =>
+    diem(S, matTile(S, d, nham, m)).filter((q) => c.includes(q[2]));
+
+  it("có hình cho ĐÚNG mọi mã ô `face` của shared; mặt 1 mở mắt giữ nguyên mẫu L0", () => {
+    const ma = COSMETICS.filter((c) => c.slot === "face").map((c) => c.code);
+    expect(MA_MAT).toEqual([...ma].sort((a, b) => a - b));
+    for (const S of SZ)
+      for (const d of DRAWN_DIRS)
+        expect(key(matTile(S, d, 0, 1).paint() as Img)).toBe(key(faceTile(S, d).paint() as Img));
+  });
+
+  it.each(SZ.map((s) => [s.id, s]))(
+    "%s: với MỌI kiểu tóc, mở mắt thì sáu mặt ra sáu hình khác nhau (mái không che mất nét riêng); hướng lên không có mặt",
+    (_id, S) => {
+      for (const d of ["down", "right"])
+        for (const toc of MA_TOC)
+          for (const [a, f] of [
+            ["idle", 0],
+            ["meditate", 0],
+          ] as const) {
+            const hinh = new Set(
+              MA_MAT.map((mat: number) =>
+                key(composeFrame(S, { ...LOOKS.nam, toc, mat }, d, a, f) as Img),
+              ),
+            );
+            // nhìn ngang + nhắm mắt + mái thưa (tóc 3, 7) che trán: ấn của mặt 5 khuất hẳn nên trùng mặt 2, chấp nhận MỘT cặp
+            const it = d === "right" && a === "meditate" && (toc === 3 || toc === 7) ? 1 : 0;
+            expect(hinh.size, `tóc ${toc} ${d} ${a}`).toBe(MA_MAT.length - it);
+          }
+      for (const m of MA_MAT)
+        for (let c = 0; c < COT_MAT; c++) expect(diem(S, matTile(S, "up", c, m))).toEqual([]);
+    },
+  );
+
+  it.each(SZ.map((s) => [s.id, s]))(
+    "%s: cột 1 nhắm mắt (không còn lòng trắng / con ngươi, còn vệt mi), miệng giữ nguyên",
+    (_id, S) => {
+      for (const d of ["down", "right"])
+        for (const m of MA_MAT) {
+          const nhan = `mặt ${m} ${d}`;
+          expect(thay(S, d, 0, m, M.mat).length, nhan).toBeGreaterThan(0);
+          expect(thay(S, d, 1, m, [...M.mat, ...M.trang]), nhan).toEqual([]);
+          // vệt mi ở hàng dưới mi trên: mỗi mắt ít nhất hai điểm
+          const mi = thay(S, d, 1, m, M.toc).filter((q) => q[1] === 1);
+          expect(mi.length, nhan).toBeGreaterThanOrEqual(d === "down" ? 4 : 2);
+          expect(thay(S, d, 1, m, M.moi), nhan).toEqual(thay(S, d, 0, m, M.moi));
+        }
+    },
+  );
+
+  it.each(SZ.map((s) => [s.id, s]))(
+    "%s: nét riêng từng mặt: mày xếch / má ửng + miệng cười / môi nhạt / ấn vàng + mắt lim dim / sẹo cắt mày",
+    (_id, S) => {
+      // 2: đuôi mày cao hơn đầu mày ở cả hai bên
+      const may = thay(S, "down", 1, 2, M.toc).filter((q) => q[1] <= -2);
+      for (const ben of [may.filter((q) => q[0] < 0), may.filter((q) => q[0] >= 0)]) {
+        const giua = (q: number[]) => Math.abs(q[0]! + 0.5);
+        const xep = [...ben].sort((a, b) => giua(a) - giua(b));
+        expect(xep.at(-1)![1]).toBeLessThan(xep[0]![1]);
+      }
+      // đuôi mi mỗi bên một điểm, NGOÀI con mắt: mặt 2 xếch lên một hàng, mặt 4 ngang mi, mặt 1 không có
+      const tron = (m: number) => thay(S, "down", 0, m, [...M.mat, ...M.trang]).map((q) => q[0]);
+      const duoi = (m: number, hang: number) =>
+        thay(S, "down", 0, m, M.toc)
+          .filter((q) => q[1] === hang)
+          .map((q) => q[0])
+          .filter((x) => x < Math.min(...tron(m)) || x > Math.max(...tron(m)));
+      expect(duoi(2, -1)).toHaveLength(2);
+      expect(duoi(4, 0)).toHaveLength(2);
+      for (const h of [-1, 0]) expect(duoi(1, h)).toEqual([]);
+      // 3: khoé miệng cao hơn giữa miệng, hai má ửng ở ngoài khoé
+      const moi = thay(S, "down", 0, 3, M.moi);
+      const hang = (dk: (x: number) => boolean) => moi.filter((q) => dk(q[0])).map((q) => q[1]);
+      expect(Math.max(...hang((x) => x === 1 || x === -2))).toBeLessThan(
+        Math.min(...hang((x) => x === 0 || x === -1)),
+      );
+      expect(moi.some((q) => q[0] < -3) && moi.some((q) => q[0] >= 3)).toBe(true);
+      // 4: môi chỉ dùng hai sắc nhạt; các mặt khác có sắc sẫm hơn
+      expect(thay(S, "down", 0, 4, M.moi.slice(2))).toEqual([]);
+      // 5: ấn vàng ở giữa hai mày, không có lòng trắng
+      const an = thay(S, "down", 0, 5, M.vang);
+      expect(an.map((q) => q[0]).sort((a, b) => a - b)).toEqual([-1, 0]);
+      expect(thay(S, "down", 0, 5, M.trang)).toEqual([]);
+      for (const m of MA_MAT.filter((k: number) => k !== 5))
+        expect(thay(S, "down", 0, m, M.trang).length, `mặt ${m}`).toBeGreaterThan(0);
+      // 6: sẹo MỘT cột, có điểm trên mày lẫn dưới mắt, chỉ một bên mặt
+      for (const d of ["down", "right"]) {
+        const seo = thay(S, d, 0, 6, M.da);
+        expect(new Set(seo.map((q) => q[0])).size, d).toBe(1);
+        expect(seo.some((q) => q[1] < 0) && seo.some((q) => q[1] > 1), d).toBe(true);
+      }
+    },
+  );
+
+  it("bảng neo: `facePose` = 1 đúng ở đả tọa và ba khung cuối của gục, 0 ở mọi khung khác; tờ mặt đủ cột đó", () => {
+    for (const S of SZ) {
+      const A = anchorsOf(S) as any;
+      for (const [d, a, f] of frames()) {
+        const nham = a === "meditate" || (a === "die" && f >= 2);
+        expect(A.khung_hinh[d][a][f].facePose, `${d} ${a} ${f}`).toBe(nham ? 1 : 0);
+      }
+      const o = headTileSize(S);
+      for (const m of MA_MAT) {
+        const im = decodePNG(
+          fs.readFileSync(repo(`docs/art/ngoai-hinh/l0/${S.id}/face-${m}.png`)),
+        ) as Img;
+        expect([im.w, im.h], `mặt ${m}`).toEqual([COT_MAT * o.w, DRAWN_DIRS.length * o.h]);
+      }
+    }
+  });
+});
+
 describe("hai giới, hai cỡ, áo sinh từ dữ liệu", () => {
   it("thân nam to hơn thân nữ ở cả hai cỡ", () => {
     for (const S of SZ) {
@@ -628,7 +751,7 @@ describe("sinh lại không lệch", () => {
       for (const S of SZ) {
         const files = fs.readdirSync(path.join(tmp, "lop", S.id)).sort();
         expect(files).toEqual(fs.readdirSync(repo(`docs/art/ngoai-hinh/l0/${S.id}`)).sort());
-        expect(files).toHaveLength(9 + 2 * MA_TOC.length); // mỗi kiểu tóc hai tệp
+        expect(files).toHaveLength(8 + 2 * MA_TOC.length + MA_MAT.length); // mỗi kiểu tóc hai tệp, mỗi mặt một tệp
         for (const f of files)
           expect(
             fs

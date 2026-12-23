@@ -14,7 +14,8 @@
 | `boots-1-<giới>.png` | như trên | hài |
 | `outfit-dao_bao-<giới>.png` | như trên | y phục (đạo bào cổ chéo) |
 | `hair-<mã>-back.png` | 2 cột (tư thế lay 0 / 1) x 3 hàng Ô ĐẦU | phần tóc sau |
-| `hair-<mã>-front.png`, `face-1.png` | 1 cột x 3 hàng ô đầu | mái + búi + trâm; mắt, mày, miệng |
+| `hair-<mã>-front.png` | 1 cột x 3 hàng ô đầu | mái + búi + trâm |
+| `face-<mã>.png` | 2 cột (0 = mở mắt, 1 = nhắm mắt) x 3 hàng ô đầu | mắt, mày, miệng + nét riêng; mã 1-6 theo ô `face` của `shared/src/cosmetics.ts`, bảng số `MAT` ở `client/scripts/avatar/mat.mjs` |
 | `weapon-1.png` | 8 ô vuông | kiếm ở 8 góc (0 = chỉ sang phải, mỗi bước 45 độ theo chiều kim đồng hồ), chuôi ở tâm ô |
 | `anchors.json` | | bảng neo (mục 3) |
 
@@ -42,7 +43,7 @@ Dải CỐ ĐỊNH (giữ nguyên khi ghép): thép `#f4f8ff #c2ccdc #8490a8 #2c
 
 - sáng = trộn `c` với `#fff8e8` 42 %; gốc = `c`; tối = trộn `c` với `#1a1830` 34 %; mực = trộn `c` với `#0c0a1c` 72 % (làm tròn từng kênh).
 
-Lớp nào dùng dải nào: xem bảng `allowed` trong `avatar.test.ts` (thân: da + trắng; hài: chính + phụ; y phục: chính + phụ + trắng; tóc: tóc + phụ + vàng; mặt: tóc + mắt + trắng + môi; kiếm: thép + vàng + chuôi).
+Lớp nào dùng dải nào: xem bảng `allowed` trong `avatar.test.ts` (thân: da + trắng; hài: chính + phụ; y phục: chính + phụ + trắng; tóc: tóc + phụ + vàng; mặt: tóc + mắt + trắng + môi, thêm vàng ở mặt 5 (ấn), da ở mặt 6 (sẹo); kiếm: thép + vàng + chuôi).
 
 ## 3. Bảng neo (`anchors.json`)
 
@@ -54,7 +55,7 @@ Dùng CHUNG cho hai giới (khớp vai `shJX` trùng nhau; chỉ bề rộng th�
 - `o_dau` `{rong, cao, tam}`: cỡ ô đầu và vị trí TÂM ĐẦU trong ô. Đặt ô đầu sao cho `tam` trùng `head` của khung.
 - `o_vu_khi` `{canh, tam, so_goc}`: ô kiếm vuông, chuôi ở `tam`. Đặt sao cho `tam` trùng `weapon.x, weapon.y`.
 - `thu_tu_lop`: thứ tự vẽ dưới -> trên THEO HƯỚNG. **Hướng `up`: `hairBack` vẽ TRÊN y phục** (tóc phủ lưng); hai hướng kia `hairBack` ở dưới thân.
-- `khung_hinh[hướng][hoạt ảnh][i]`: `head`, `hairPose` (cột của `hair-<mã>-back.png`), `facePose` (cột của `face-1.png`, TÙY CHỌN: thiếu = 0 = mở mắt; client đọc từ 23/12 (B): cho phép thêm cột nhắm mắt khi gục / đả tọa mà không đổi gói cũ), `handR`, `handL`, `footR`, `footL`, `weapon {x, y, ang, z}`; `weapon.z = "front"` thì kiếm vẽ TRÊN mọi lớp, `"back"` thì DƯỚI mọi lớp.
+- `khung_hinh[hướng][hoạt ảnh][i]`: `head`, `hairPose` (cột của `hair-<mã>-back.png`), `facePose` (cột của `face-<mã>.png`: 1 = nhắm mắt ở `meditate` và `die` khung 2-4, còn lại 0; TÙY CHỌN: thiếu = 0), `handR`, `handL`, `footR`, `footL`, `weapon {x, y, ang, z}`; `weapon.z = "front"` thì kiếm vẽ TRÊN mọi lớp, `"back"` thì DƯỚI mọi lớp.
 
 ## 4. Hai điều bộ ghép cần biết
 

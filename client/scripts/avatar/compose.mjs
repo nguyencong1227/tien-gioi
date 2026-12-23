@@ -3,7 +3,6 @@
 import {
   bodyLayer,
   bootsLayer,
-  faceTile,
   headTileSize,
   MARKER,
   outfitLayer,
@@ -11,6 +10,7 @@ import {
   weaponTile,
   Z_ORDER,
 } from "./layers.mjs";
+import { matTile } from "./mat.mjs";
 import { skeleton } from "./rig.mjs";
 import { Surface } from "./surface.mjs";
 import { tocSau, tocTruoc } from "./toc.mjs";
@@ -80,7 +80,7 @@ export function frameLayers(S, look, dir, anim, f) {
     outfit: { layer: outfitLayer(S, J, OUTFITS[look.outfit]), x: 0, y: 0 },
     hairBack: { layer: tocSau(S, dir, J.pose.hair, look.toc), x: hx, y: hy },
     hairFront: { layer: tocTruoc(S, dir, look.toc), x: hx, y: hy },
-    face: { layer: faceTile(S, dir), x: hx, y: hy },
+    face: { layer: matTile(S, dir, J.pose.mat, look.mat), x: hx, y: hy },
     weapon: { layer: wt, x: J.weapon.x - wt.w / 2, y: J.weapon.y - wt.h / 2 },
   };
   const order = [...Z_ORDER[dir]];

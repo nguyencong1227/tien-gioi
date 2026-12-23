@@ -14,7 +14,8 @@ import { writeFx, writeFxShots, writeFxTuLam } from "./fx-slash.mjs";
 import { writeSlam, writeSlamShots, writeSlamTuLam } from "./fx-slam.mjs";
 import { writeSweep, writeSweepShots, writeSweepTuLam } from "./fx-sweep.mjs";
 import { writeThrust, writeThrustShots, writeThrustTuLam } from "./fx-thrust.mjs";
-import { headTileSize, faceTile, weaponTile, Z_ORDER } from "./layers.mjs";
+import { headTileSize, weaponTile, Z_ORDER } from "./layers.mjs";
+import { COT_MAT, MA_MAT, matTile } from "./mat.mjs";
 import { ANIMS, BODY_ANIMS, FX_ANIMS, SIZES, skeleton } from "./rig.mjs";
 import { decodePNG, Surface } from "./surface.mjs";
 import { MA_TOC, tocSau, tocTruoc } from "./toc.mjs";
@@ -67,6 +68,7 @@ export function anchorsOf(S, gender = "nam") {
     ((frames[dir] ??= {})[anim] ??= []).push({
       head: [J.headAnchor.x, J.headAnchor.y],
       hairPose: J.pose.hair,
+      facePose: J.pose.mat,
       handR: pt(J.armR.hand),
       handL: pt(J.armL.hand),
       footR: pt(J.legR.ankle),
@@ -133,7 +135,11 @@ export function writeLayers(dir) {
         tileSheet(S, 1, (dr) => tocTruoc(S, dr, m)).toPNG(),
       );
     }
-    write(path.join(d, "face-1.png"), tileSheet(S, 1, (dr) => faceTile(S, dr)).toPNG());
+    for (const m of MA_MAT)
+      write(
+        path.join(d, `face-${m}.png`),
+        tileSheet(S, COT_MAT, (dr, c) => matTile(S, dr, c, m)).toPNG(),
+      );
     const w0 = weaponTile(S, 0);
     const ws = new Surface(8 * w0.w, w0.h);
     for (let a = 0; a < 8; a++) ws.blit(weaponTile(S, a).paint(), a * w0.w, 0);

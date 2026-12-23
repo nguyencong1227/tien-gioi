@@ -134,6 +134,7 @@ export function pose(anim, f) {
     ngoi: 0, // 1 = khoá đất theo gối / tay (quỳ, ngồi) thay vì chỉ theo bàn chân
     dau: 0.5, // đầu ngả theo bao nhiêu phần độ ngả của lưng
     hair: 0,
+    mat: 0, // cột tờ mặt: 0 = mở mắt, 1 = nhắm mắt
     legL: { a: 0, k: 0 },
     legR: { a: 0, k: 0 },
     armL: { a: 3, s: 7, e: 8 },
@@ -566,12 +567,14 @@ export function pose(anim, f) {
     p.dau = [0.5, 0.7, 1, 1.2, 1.4][f];
     p.back = [0, 2, 2, 5, 7][f];
     p.hair = f === 0 ? 1 : 0;
+    p.mat = f >= 2 ? 1 : 0; // sụp gối thì mắt khép
   } else if (anim === "meditate") {
     // đả tọa: ngồi xếp bằng, hai tay đặt trong lòng, kiếm gác ngang đùi; chỉ hơi thở nhấp nhô (hai hình, như `idle`)
     const chan = { a: 66, k: 10, s: 60, s2: -74 };
     p.legR = { ...chan };
     p.legL = { ...chan };
     p.ngoi = 1;
+    p.mat = 1; // nhắm mắt suốt
     p.breath = [0, 0, 1, 1][f];
     p.hair = [0, 1, 1, 0][f];
     p.armR = { a: 10, s: 12, e: 58, s2: -40 };
