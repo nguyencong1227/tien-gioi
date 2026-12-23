@@ -1819,6 +1819,58 @@
         }
       ]
     },
+    "T-26": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "T-26/T.png",
+          "chu_thich": "Đại Thánh Viên 80x72 x2 nhịp (khung MỚI): cụ vượn lông nâu chống hai nắm tay, rêu phủ vai và lưng, mầm cây mọc trên lưng, mày và râu bạc, mắt vàng, đốm sáng bay quanh đầu",
+          "co_goc": [80, 72],
+          "so_khung": 2,
+          "ngay": "2026-12-23"
+        }
+      ]
+    },
+    "T-27": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "T-27/T.png",
+          "chu_thich": "Thính Pháp Viên Vương 88x80 x2 nhịp (khung MỚI): vượn trắng đứng tấn, áo tăng cam hở một vai, chuỗi hạt gỗ lớn, vòng vàng trên trán, một tay dựng chưởng, vòng kim thân sau lưng",
+          "co_goc": [88, 80],
+          "so_khung": 2,
+          "ngay": "2026-12-23"
+        }
+      ]
+    },
+    "T-28": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "T-28/T.png",
+          "chu_thich": "Bạch Sát Hổ Vương 88x80 x2 nhịp (khung MỚI): hổ trắng vằn đen vai u, giọt máu đỏ giữa trán, mắt xanh, há miệng lộ nanh, cỏ sắc như lưỡi dao mọc dưới chân, vệt sát khí bạc",
+          "co_goc": [88, 80],
+          "so_khung": 2,
+          "ngay": "2026-12-23"
+        }
+      ]
+    },
+    "T-29": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "T-29/T.png",
+          "chu_thich": "U Hùng Vương 96x88 x2 nhịp (khung MỚI): gấu khổng lồ đứng thẳng, vết thệ ấn Tuyết Bằng hình chim xoè cánh sáng băng trên ngực, đá phủ tuyết mọc trên vai, nhịp 2 giơ chưởng và gầm",
+          "co_goc": [96, 88],
+          "so_khung": 2,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
     "UI-01": {
       "phuong_an": [
         {

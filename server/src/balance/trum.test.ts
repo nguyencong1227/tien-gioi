@@ -1,6 +1,12 @@
 // Cân bằng trùm trên DỮ LIỆU THẬT (T5 #874): bất biến + hàm đo của `trum.ts`. Dữ liệu thật phải sạch; mỗi luật có một trùm GIẢ chứng minh nó đỏ khi bị phá.
 import { describe, expect, it } from "vitest";
-import { BOSSES, MONSTER_BY_ID, bossViolations, type BossDef } from "@tien-gioi/shared";
+import {
+  BOSSES,
+  MONSTER_BY_ID,
+  MONSTER_REALM,
+  bossViolations,
+  type BossDef,
+} from "@tien-gioi/shared";
 import {
   ASSUME_BOSS,
   BOSS_PLAYER_STEP,
@@ -103,6 +109,22 @@ describe("cân bằng trùm trên dữ liệu THẬT (BOSSES, T5 #874)", () => {
     },
     DATA_TEST_TIMEOUT_MS,
   );
+});
+
+// #2555: thiếu mục thì `bossStep` rơi về `level`, mà `level` từ Nguyên Anh trở lên cao hơn bậc người đi đánh (U Hùng Vương từng bị đo ở bước 22 thay vì 18).
+describe("bậc đo của trùm Nguyên Anh trở lên (#2555)", () => {
+  it("mọi trùm có MONSTER_REALM (thiếu thì ca dưới bỏ lọt trùm đó)", () => {
+    for (const d of BOSSES) expect(MONSTER_REALM[d.kind], d.kind).toBeDefined();
+  });
+
+  it("trùm bậc 4 trở lên khai BOSS_PLAYER_STEP, đúng cảnh giới của trùm", () => {
+    for (const d of BOSSES) {
+      const realm = MONSTER_REALM[d.kind]!;
+      if (realm < 4) continue;
+      expect(BOSS_PLAYER_STEP[d.kind], d.kind).toBeDefined();
+      expect(bossStep(d).realm, d.kind).toBe(realm);
+    }
+  });
 });
 
 describe("hàm đo", () => {

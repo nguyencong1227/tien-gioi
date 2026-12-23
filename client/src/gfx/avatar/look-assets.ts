@@ -25,6 +25,8 @@ export interface AvatarArtManifest {
   readonly weapon: readonly number[];
   /** id y phục có hình (`outfit-<id>-<giới>.png`); mục đầu là mặc định. */
   readonly outfits: readonly string[];
+  /** Mã áo choàng (ô ngoại trang `cloak`) CÓ hình (`cloak-<mã>-<giới>.png`, cùng lưới khung với y phục). TÙY CHỌN: thiếu / rỗng = không có áo choàng nào (người chơi không bị vẽ thêm lớp). */
+  readonly cloak?: readonly number[];
   /** Trạng thái hoạt ảnh CÓ hình (L0: `idle` / `walk` / `slash` + năm tư thế niệm chiêu `cast_*` từ #2430; `hurt` / `die` chưa vẽ): trạng thái ngoài danh sách thì cảnh giữ bản dựng sẵn / hàng cũ. */
   readonly states: readonly AvatarState[];
 }
@@ -96,17 +98,21 @@ export function robeDefaults(robeId: unknown): { main: Rgb; sub: Rgb } {
   };
 }
 
+/** Tên tệp theo lớp: mọi lớp BẮT BUỘC có tệp, riêng `cloak` chỉ có khi người chơi mặc áo choàng CÓ hình. */
+export type LayerFiles = Record<Exclude<LayerName, "cloak">, string> & { cloak?: string };
+
 /** Tên tệp PNG của từng lớp trong gói của `manifest.size` (đường dẫn tương đối trong thư mục cỡ). `weapon` / `hairBack` / `hairFront` / `face` dùng chung hai giới. */
-export function layerFilesOf(
-  spec: AvatarLookSpec,
-  m: AvatarArtManifest,
-): Record<LayerName, string> {
+export function layerFilesOf(spec: AvatarLookSpec, m: AvatarArtManifest): LayerFiles {
   const g = spec.gender;
   const hair = artCode(spec.look.hair, m.hair);
   const face = artCode(spec.look.face, m.face);
   const boots = artCode(spec.look.boots, m.boots); // ô `boots` của Look = ngoại trang hài; mã chưa có hình về mục đầu
   const weapon = artCode(0, m.weapon);
+  const cloakCode = spec.look.cloak;
+  const cloak =
+    typeof cloakCode === "number" && (m.cloak ?? []).includes(cloakCode) ? cloakCode : 0;
   return {
+    ...(cloak > 0 ? { cloak: `cloak-${cloak}-${g}.png` } : {}),
     body: `body-${g}.png`,
     boots: `boots-${boots}-${g}.png`,
     outfit: `outfit-${outfitArt(m)}-${g}.png`,
@@ -125,7 +131,7 @@ export function avatarLookKey(spec: AvatarLookSpec, m: AvatarArtManifest): strin
   const f = layerFilesOf(spec, m);
   const l = spec.look;
   const col = [l.skin, l.eyeColor, l.hairColor, l.dyeA, l.dyeB].join(".");
-  return `${m.size}|${spec.gender}|${f.hairBack}|${f.face}|${f.outfit}|${f.boots}|${f.weapon}|${col}|${spec.defaults.main.toString(16)}.${spec.defaults.sub.toString(16)}`;
+  return `${m.size}|${spec.gender}|${f.hairBack}|${f.face}|${f.outfit}|${f.cloak ?? ""}|${f.boots}|${f.weapon}|${col}|${spec.defaults.main.toString(16)}.${spec.defaults.sub.toString(16)}`;
 }
 
 /**
@@ -145,6 +151,7 @@ export function layerPalettesOf(
   return {
     body: pal,
     outfit: pal,
+    cloak: pal,
     hairBack: pal,
     hairFront: pal,
     face: pal,
