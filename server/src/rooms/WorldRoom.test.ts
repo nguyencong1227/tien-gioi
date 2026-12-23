@@ -2945,9 +2945,9 @@ describe("đi qua cổng giữa hai bản đồ (M3 bước 1)", () => {
       (await waitFor(() => b.invs[0])).slots.find((s) => s?.itemId === "han_lang_mao")?.qty,
     ).toBe(3);
     expect(fileOf(name).mapId).toBe(LIET_HO_HOANG_ID);
-    // Hổ tộc (#2431 lát Hổ-B): sinh đúng tổng `monsterCap` (64), KHÔNG rơi về quái mặc định của Lạc Hà
+    // Hổ tộc (#2431 lát Hổ-B, #2480 Hổ-C): sinh đúng tổng `monsterCap` (64 quái + 1 trùm), KHÔNG rơi về quái mặc định của Lạc Hà
     const capSum = Object.values(lietHo.def.monsterCap ?? {}).reduce((x, n) => x + n, 0);
-    expect(capSum).toBe(64);
+    expect(capSum).toBe(65);
     expect(serverState(b.room).monsters.size).toBe(capSum);
     const loai = new Set<string>();
     serverState(b.room).monsters.forEach((m) => loai.add(m.kind));
