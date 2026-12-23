@@ -113,6 +113,7 @@ try {
 
   let nextId = 1;
   const pending = new Map();
+  const eventWaiters = new Map();
   let pageErrors = 0;
   ws.onmessage = (e) => {
     const msg = JSON.parse(e.data);
@@ -120,11 +121,35 @@ try {
       pageErrors++;
       console.error("    [Page Exception]", msg.params?.exceptionDetails?.text);
     }
+    if (msg.method && eventWaiters.has(msg.method)) {
+      const list = eventWaiters.get(msg.method);
+      eventWaiters.delete(msg.method);
+      for (const fn of list) fn(msg.params);
+    }
     if (msg.id && pending.has(msg.id)) {
       pending.get(msg.id)(msg);
       pending.delete(msg.id);
     }
   };
+
+  const waitEvent = (method, maxWaitMs = 30000) =>
+    new Promise((resolve, reject) => {
+      const onEvent = (params) => {
+        globalThis.clearTimeout(timer);
+        resolve(params);
+      };
+      const timer = globalThis.setTimeout(() => {
+        const list = eventWaiters.get(method);
+        if (list) {
+          const idx = list.indexOf(onEvent);
+          if (idx >= 0) list.splice(idx, 1);
+          if (list.length === 0) eventWaiters.delete(method);
+        }
+        reject(new Error(`Hết hạn chờ sự kiện CDP ${method} (${maxWaitMs} ms)`));
+      }, maxWaitMs);
+      if (!eventWaiters.has(method)) eventWaiters.set(method, []);
+      eventWaiters.get(method).push(onEvent);
+    });
 
   const send = (method, params = {}) =>
     new Promise((resolve) => {
@@ -189,8 +214,18 @@ try {
       mobile: vp.mobile,
     });
 
+    // Đặt dấu trên tài liệu CŨ và chờ `Page.loadEventFired` của tài liệu MỚI:
+    // ở khung nhìn thứ hai (cùng URL trên cùng tab), `Page.navigate` trả về trước khi tài liệu cũ
+    // bị huỷ, nên `until(window.__scene ...)` có thể thoát sớm trên trang cũ rồi chết ở `window.__fx.clear()`
+    // khi trang mới vừa đổi ngữ cảnh (FLAKY nightly 51205866547, Shard 4).
+    await evalJs("window.__navMark = 1; 1");
+    const loaded = waitEvent("Page.loadEventFired", 30000);
     await send("Page.navigate", { url: `${BASE_URL}/?duel=mock&debug=1` });
-    await until("Boolean(window.__scene && window.__scene.me && window.__scene.me())", 30000);
+    await loaded;
+    await until(
+      "window.__navMark === undefined && Boolean(window.__scene && window.__fx && window.__scene.me && window.__scene.me())",
+      30000,
+    );
     await frames(4);
 
     // Chế độ mock không chạy đối chiếu máy chủ: đặt vị trí đoán trước tại chỗ nhân vật và đưa camera về đó
