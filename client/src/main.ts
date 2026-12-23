@@ -1,4 +1,4 @@
-import { installMockAmbush, isMockAmbushEnabled, mockAmbushOutcome } from "./ambush-mock";
+import { isMockAmbushEnabled, mockAmbushOutcome } from "./ambush-mock-flag";
 import { applyGdVariant } from "./gd-variant";
 import type { Client, Room } from "colyseus.js";
 import {
@@ -491,28 +491,33 @@ if (
     isMockSkillsEnabled() ? mockRealm(location.search, mockSkillCount(location.search)) : 1,
   );
   if (isMockSkillsEnabled()) installMockSkills(mockRoom);
-  // `?ambush=mock`: máy chủ giả chạy trọn luồng chặn đường (hộp thoại -> đấu trường -> kết quả) qua `room.emit`, đi ĐÚNG đường nhận tin của cảnh
-  const ambushMock = isMockAmbushEnabled()
-    ? installMockAmbush(mockRoom, {
-        onTravel: () => ui.hideAmbush(),
-        outcome: mockAmbushOutcome(),
-        // chết thật (`?ambush=mock&die=1`): màn Hoàng Tuyền mẫu ngay sau `ambushEnd`, như tin `limbo` của máy chủ thật
-        onDied: () => (window as any).__debugLimbo?.(),
-      })
-    : null;
-  if (ambushMock) (window as any).__ambushMock = ambushMock;
-  start(mockRoom, startMapId)
-    .then(() => {
-      if (ambushMock) setTimeout(() => ambushMock.begin(), 600);
-      if (isFallen) {
-        setTimeout(() => {
-          (window as any).__mockDungeon?.showFallen?.();
-        }, 150);
-      } else if (isMockSectEnabled()) {
-        setTimeout(() => {
-          (window as any).__mockSect?.showLeader?.();
-        }, 150);
-      }
+  // `?ambush=mock`: máy chủ giả chạy trọn luồng chặn đường (hộp thoại -> đấu trường -> kết quả) qua `room.emit`, đi ĐÚNG đường nhận tin của cảnh.
+  // Phần dựng máy chủ giả (`ambush-mock.ts`) nằm ở chunk UI nạp lười (#2383 ứng viên 5): chỉ tải khi cờ bật; `__ambushMock` có mặt TRƯỚC khi `start` chạy như trước
+  const ambushMockLoading = isMockAmbushEnabled()
+    ? loadUiPanels().then((p) =>
+        p.ambushMock.installMockAmbush(mockRoom, {
+          onTravel: () => ui.hideAmbush(),
+          outcome: mockAmbushOutcome(),
+          // chết thật (`?ambush=mock&die=1`): màn Hoàng Tuyền mẫu ngay sau `ambushEnd`, như tin `limbo` của máy chủ thật
+          onDied: () => (window as any).__debugLimbo?.(),
+        }),
+      )
+    : Promise.resolve(null);
+  ambushMockLoading
+    .then((ambushMock) => {
+      if (ambushMock) (window as any).__ambushMock = ambushMock;
+      return start(mockRoom, startMapId).then(() => {
+        if (ambushMock) setTimeout(() => ambushMock.begin(), 600);
+        if (isFallen) {
+          setTimeout(() => {
+            (window as any).__mockDungeon?.showFallen?.();
+          }, 150);
+        } else if (isMockSectEnabled()) {
+          setTimeout(() => {
+            (window as any).__mockSect?.showLeader?.();
+          }, 150);
+        }
+      });
     })
     .catch((err) => {
       console.error("Lỗi khởi động máy chủ giả lập:", err);
