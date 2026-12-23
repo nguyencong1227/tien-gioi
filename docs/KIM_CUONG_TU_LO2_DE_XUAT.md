@@ -1,15 +1,15 @@
-# Kim Cương Tự — lô 2 (#2036): dữ liệu đề xuất sứ giả (chờ A chốt vị trí)
+# Kim Cương Tự — lô 2 (#2036): dữ liệu đề xuất sứ giả (A chốt (b) Ma Xà Hoang)
 
-> Lưu trữ dữ liệu **chưa đưa vào `shared/src/npcs.ts`** vì còn chờ A chốt lựa chọn vị trí đặt sứ giả (a)/(b)/(c) — xem comment issue #2036 (E, 22/12). Ràng buộc: **KHÔNG thêm NPC / việc phụ vào `main` khi chưa có quyết định**, vì thêm việc phụ ở bất kỳ cảnh giới nào trong dải canon đều đụng cửa "phải hỏi A" (`server/src/balance/quest-reward.test.ts`), và vị trí đặt NPC phải theo A chốt.
+> **CẬP NHẬT (23/12, lượt E 186):** A đã chốt **(b) Ma Xà Hoang** (Hương Hỏa Trạm) — KHÔNG chọn (a) Hàn Vân (trái mục 90 'h合 địa lý'). **LÔ (i) ĐÃ XONG + MỞ PR #2462:** 2 NPC trạm Hương Hỏa (`huong_hoa_tram_truong` Trầm Thạch + `huong_hoa_mi_dien` Chu Bảo) — CHỈ lời thoại + móc truyện, KHÔNG việc phụ / exp. **CÒN CHỜ trần Kim Đan việc phụ nới** (A đã hỏi người dùng, chưa trả): xong thì E đưa sứ giả Huệ Nghiêm + việc phụ (lô ii) vào `shared/src/npcs.ts` + `quests.ts`, chạy full kiểm, mở PR (A review).
 >
-> **Phần dưới chỉ là LÕI CHUNG của lô 2 — NPC sứ giả — cần trong mọi kịch bản "tiến hành" (a) và (b).** Khi A chốt vị trí, E đưa NPC này vào `shared/src/npcs.ts` (theo khuôn `uy_tri_han` — sứ giả Huyền Vũ lô 1) + dựng việc phụ + chạy full kiểm, mở PR (A review).
+> **Ràng buộc còn nguyên:** thêm việc phụ ở bất kỳ cảnh giới nào trong dải canon đều đụng cửa "phải hỏi A" (`server/src/balance/quest-reward.test.ts`); vị trí đặt NPC theo A chốt. Phần dưới là LÕI CHUNG của lô 2 — NPC sứ giả — đã chốt vị trí (b).
 
 ## Bối cảnh + trạng thái
 
 - **#2036 lô 2** = điểm đến tông môn **Kim Cương Tự** (Viêm Quốc, `the_luc: viem`): sứ giả + việc phụ. Lô 1 (Huyền Vũ Môn) đã merge (#2414, `uy_tri_han` ở Hàn Vân).
-- **Trần thưởng việc phụ** đã nới 4 % → **5 %** (#2399 merge). E đo lại bằng mã thật (main @ b1e864e3): Trúc Cơ (Hắc Phong) side-cap ĐẦY (room 54); Kim Đan (Âm Sương) gần max (room 184/351); Nguyên Anh (Hàn Vân) còn số (room 16920/7226) NHƯNG `quest-reward.test.ts` ghi "KHÔNG thêm việc phụ Nguyên Anh nếu chưa hỏi A".
-- **Xung đột địa lý:** Kim Cương Tự = Viêm; bản đồ hợp Viêm duy nhất (Ma Xà Hoang "Hương Hỏa Trạm") TRỐNG quái (#2104 của G còn mở); bản đồ r2–r4 KHÔNG hợp Viêm; U Hồn Điện/Vọng Quan (giáp Viêm, đã có `minh_do` = tiểu tăng Kim Cương Tự) lại r7 Hợp Thể, sai canon Trúc Cơ–Nguyên Anh.
-- **Ba lựa chọn cho A** (E báo ở issue #2036, 22/12): **(a)** đặt sứ giả + việc phụ ở Hàn Vân (Nguyên Anh r4, tiền lệ lô 1); **(b)** chờ G xong quái Ma Xà Hoang (#2104) rồi đặt ở Hương Hỏa Trạm; **(c)** trì tiếp. **Sứ giả dưới đây dùng được cho (a) lẫn (b) — chỉ khác vị trí đặt.**
+- **Trần thưởng việc phụ** đã nới 4 % → **5 %** (#2399 merge). E đo lại bằng mã thật (main @ b1e864e3): Trúc Cơ (Hắc Phong) side-cap ĐẦY (room 54); Kim Đan (Âm Sương) gần max (room 184/351); Nguyên Anh (Hàn Vân) còn số (room 16920/7226) NHƯNG `quest-reward.test.ts` ghi "KHÔNG thêm việc phụ Nguyên Anh nếu chưa hỏi A". **Trần Kim Đan hết → A hỏi người dùng nới (chưa trả).**
+- **A chốt (b) Ma Xà Hoang** (Hương Hỏa Trạm): quái Xà tộc đã có (#2407, số E trước cũ); nguyên liệu (#2409). Bản đồ hợp Viêm nhất, đúng canon.
+- **Trạng thái lô 2:** (i) 2 NPC trạm Hương Hỏa — **XONG, PR #2462** (chỉ lời thoại); (ii) sứ giả Huệ Nghiêm + việc phụ — **CHỜ trần nới**; (iii) #1464 móc truyện ch.1-4 — chặn trần + sprite.
 
 ## Sứ giả Kim Cương Tự (NPC — lõi chung)
 
@@ -20,7 +20,7 @@
 | `id` | `hue_nghiem` (tra `su_mon.yaml`; KHÔNG trùng NPC nào — kiểm `npc-dialogue.test` / `data-integrity`) |
 | `name` | "Huệ Nghiêm" |
 | `title` | "Sứ giả Kim Cương" |
-| `mapId` | **(a)** `HAN_VAN_ID` (Hàn Vân, Nguyên Anh r4 — khuyến nghị nếu mở ngay); **(b)** `MA_XA_HOANG_ID` / trạm Hương Hỏa (khi G xong quái, hợp Viêm nhất) — **chờ A chốt** |
+| `mapId` | **(b) CHỐT:** `MA_XA_HOANG_ID` / trạm Hương Hỏa (hợp Viêm nhất, quái Xà đã có #2407). Đặt cùng NPC với 2 trạm đã dựng ở PR #2462, ô đi được, cách NPC khác > 64 px, KHÔNG đè `townPx`. |
 | `x` / `y` | theo vị trí A chốt; ô đi được, trong trấn, cách NPC khác > 64 px, KHÔNG đè điểm hồi sinh `townPx` (theo nit Tầm Thủy / khuôn `uy_tri_han`) |
 | `color` | `0xc9a227` (vàng kim — hệ kim, Phật môn; phân biệt với `uy_tri_han` 0x3a6a7a) |
 
@@ -30,7 +30,7 @@
 3. "Biên ải ngoài kia ma khí nặng. Hạ yêu thú, mang nguyên liệu về, ta nhìn được năng lực thật. Làm tròn thì ta có phần thưởng cho ngươi."
 4. "Phật pháp không phải để nói, là để trừ. Ngươi lập uy ở đây, ta dẫn ngươi gặp bậc cao hơn tự môn." *(gốc: "Phật pháp không phải để nói. Là để trừ." — Huệ Chân, gộp giọng)*
 
-> **Khác biệt theo vị trí (A chốt):** ca (a) Hàn Vân — dòng 3 đổi "ma khí nặng" → "gió bắc khắc nghiệt" cho hợp băng nguyên (lệch hệ Lửa, ghi lý do như lô 1 ghi "hợp địa lý + cảnh giới"); ca (b) Hương Hỏa Trạm — giữ nguyên "ma khí nặng"/viêm cảnh. E chỉnh 1 dòng khi dựng.
+> **Vị trí đã chốt (b) Hương Hỏa Trạm (viêm cảnh):** lời thoại dòng 3 giữ nguyên "ma khí nặng" cho hợp viêm cảnh — KHÔNG cần đổi như ca Hàn Vân. Dựng nguyên văn khi trần nới.
 
 ## Việc phụ (chờ A chốt ngân sách + vị trí)
 
