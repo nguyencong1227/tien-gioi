@@ -5603,10 +5603,6 @@ export class WorldScene extends Phaser.Scene {
 
   /** Phát các điểm hạt của một kế hoạch (có trễ thì hẹn giờ theo đồng hồ cảnh; đóng cảnh thì tự huỷ). */
   /**
-   * Hình + tiếng của MỘT lần dùng chiêu (hạt theo hình / hệ, tô số sát thương đòn của mình, hoạt ảnh chém): chiêu tức thời gọi ngay khi nhận `fx cast`; chiêu vận gọi lúc ĐÁP
-   * (hết `windupMs`) với vị trí HIỆN TẠI của người vận (máy chủ đáp từ đó) và hướng lúc bắt đầu.
-   */
-  /**
    * Đánh dấu người `e` vừa niệm chiêu `def` để đường hình ghép (cờ `?avatar=lop`) vẽ tư thế `cast_<tư thế>` đủ một hoạt ảnh (số khung / fps của `AVATAR_ANIMS`) và nhuộm vệt theo hệ
    * (#2365 PR 4). Cờ tắt thì KHÔNG làm gì (không đổi trạng thái thực thể): đường bản dựng sẵn vẫn chỉ dùng `slashUntil`.
    */
@@ -5621,6 +5617,10 @@ export class WorldScene extends Phaser.Scene {
     e.castElement = def.element;
   }
 
+  /**
+   * Hình + tiếng của MỘT lần dùng chiêu (hạt theo hình / hệ, tô số sát thương đòn của mình, hoạt ảnh chém): chiêu tức thời gọi ngay khi nhận `fx cast`; chiêu vận gọi lúc ĐÁP
+   * (hết `windupMs`) với vị trí HIỆN TẠI của người vận (máy chủ đáp từ đó) và hướng lúc bắt đầu.
+   */
   private castVisuals(
     def: SkillDef,
     by: string,
