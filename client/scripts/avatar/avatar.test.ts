@@ -246,7 +246,7 @@ describe("điểm neo", () => {
             // khoá đất, trừ hai nhịp BAY của `run`: cả hai bàn chân rời đất
             const chan = Math.max(fr.footR[1], fr.footL[1]);
             const bay = a === "run" && A.khung_hinh[d][a].indexOf(fr) % 3 === 2;
-            // quỳ / ngồi (`ngoi`): điểm tựa là gối / mông / tay, bàn chân không thấp hơn đất
+            // quỳ / ngồi (`ngoi`): điểm tựa là gối / tay, bàn chân không thấp hơn đất
             if (pose(a, A.khung_hinh[d][a].indexOf(fr)).ngoi)
               expect(chan, `${d} ${a}`).toBeLessThanOrEqual(S.ground - S.footH);
             else if (bay) expect(chan, `${d} ${a}: nhịp bay`).toBeLessThan(S.ground - S.footH);

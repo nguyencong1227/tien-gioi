@@ -131,7 +131,7 @@ export function pose(anim, f) {
     back: 0,
     breath: 0,
     lift: 0, // nhấc cả người khỏi đất (px, nhịp bay khi chạy)
-    ngoi: 0, // 1 = khoá đất theo gối / hông (quỳ, ngồi) thay vì chỉ theo bàn chân
+    ngoi: 0, // 1 = khoá đất theo gối / tay (quỳ, ngồi) thay vì chỉ theo bàn chân
     dau: 0.5, // đầu ngả theo bao nhiêu phần độ ngả của lưng
     hair: 0,
     legL: { a: 0, k: 0 },
@@ -598,7 +598,7 @@ function project(S, dir, p) {
 
 /**
  * Bộ khớp đã chiếu của một khung. `dir` là `down` / `up` / `right` (khung `left` = gương của `right`, làm ở bước ghép).
- * Bàn chân thấp nhất luôn chạm `S.ground` (khoá đất; trừ nhịp bay của `run`, `P.lift`; quỳ / ngồi thì theo gối, hông, `P.ngoi`) nên nhún người khi đi sinh ra tự nhiên từ góc chân.
+ * Bàn chân thấp nhất luôn chạm `S.ground` (khoá đất; trừ nhịp bay của `run`, `P.lift`; quỳ / ngồi thì theo gối, tay, `P.ngoi`) nên nhún người khi đi sinh ra tự nhiên từ góc chân.
  * `P` (tuỳ chọn): tư thế thay cho `pose(anim, f)`, vd tư thế NỘI SUY giữa hai khung (`lerpPose`) để lấy quỹ đạo mũi kiếm.
  */
 export function skeleton(S, gender, dir, anim, f, P = pose(anim, f)) {
@@ -661,15 +661,13 @@ export function skeleton(S, gender, dir, anim, f, P = pose(anim, f)) {
   };
   // khoá đất: bàn chân thấp nhất chạm đất
   let low = Math.max(J.legR.ankle.y, J.legL.ankle.y);
-  // quỳ / ngồi: gối và mông cũng là điểm tựa (trừ bề dày của chúng so với bàn chân)
+  // quỳ / ngồi: gối và bàn tay cũng là điểm tựa (trừ bề dày của chúng so với bàn chân)
   const vai = P.ngoi * 2 * (S.W / 48); // vạt áo phủ gối dày thêm chừng này
   if (P.ngoi)
     low = Math.max(
       low + vai,
       J.legR.knee.y + G0.rLeg + vai - S.footH,
       J.legL.knee.y + G0.rLeg + vai - S.footH,
-      J.hipC.y + G0.hipD - S.footH,
-      J.head.y + S.headR - S.footH, // gập hẳn: cằm chạm đất, không lún xuống dưới
       J.armR.hand.y + G0.rArm - S.footH,
       J.armL.hand.y + G0.rArm - S.footH,
     );
