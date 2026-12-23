@@ -21,7 +21,8 @@ interface Btn {
   label: Box | null;
 }
 const judge = chk.judgeKeycap as (b: Btn[]) => string[];
-const SLOT_TOLERANCE_PX = chk.SLOT_TOLERANCE_PX as number;
+// hợp đồng cố định 2 px (hộp `svg` của ô chiêu có lề trong): KHÔNG đọc từ hằng của mô-đun, để đổi hằng thì ca này đỏ
+const SLOT_TOLERANCE_PX = 2;
 
 const box = (top: number, bottom: number, left: number, right: number): Box => ({
   top,
