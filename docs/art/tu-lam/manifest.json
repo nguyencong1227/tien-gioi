@@ -1903,7 +1903,7 @@
           "chu": "T",
           "ten": "tự làm (ảnh chụp trong game)",
           "anh": "UI-07/T.png",
-          "chu_thich": "ảnh chụp bản tự làm ĐANG BẬT trong game (Cài đặt): khung 1 thanh trượt (giữ hình gốc, vàng), khung 2 ô đã tích (ấn vàng, dấu tích pixel), khung 3 ô chưa tích",
+          "chu_thich": "ảnh chụp bản tự làm ĐANG BẬT (Cài đặt), ba lát cắt rời nên chữ bị cụt: 1 thanh trượt (hình gốc, vàng), 2 ô đã tích (ấn vàng, dấu tích pixel), 3 ô chưa tích",
           "co_goc": [287, 22],
           "so_khung": 3,
           "ngay": "2026-12-23"
