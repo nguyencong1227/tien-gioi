@@ -3526,7 +3526,7 @@ function drawGiaoTuLam(id, step) {
 }
 
 /**
- * Trùm TỰ LÀM CHỜ DUYỆT (thân trên bản đồ, T-17..28, #2378; vẽ ở `quai-tu-lam/trum.mjs`): CHỈ ra trang duyệt (`--tu-lam`, `--xem-thu-tu-lam`),
+ * Trùm TỰ LÀM CHỜ DUYỆT (thân trên bản đồ, T-17..29, #2378; vẽ ở `quai-tu-lam/trum.mjs`): CHỈ ra trang duyệt (`--tu-lam`, `--xem-thu-tu-lam`),
  * KHÔNG vào gói trùm (`atlas:dai_thua`, `atlas:do_kiep`...) cho tới khi người dùng tick T.
  */
 function drawTrumTuLam(id, step) {

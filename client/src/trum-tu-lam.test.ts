@@ -1,4 +1,4 @@
-// TRÙM TỰ LÀM CHỜ DUYỆT (thân trên bản đồ, T-17..28, lô 1 của 137 mã GIU, mục 89, #2378): `client/scripts/quai-tu-lam/trum.mjs` vẽ,
+// TRÙM TỰ LÀM CHỜ DUYỆT (thân trên bản đồ, T-17..29, lô 1 của 137 mã GIU, mục 89, #2378): `client/scripts/quai-tu-lam/trum.mjs` vẽ,
 // `gen-assets.mjs` chỉ xuất ra TRANG DUYỆT (`--tu-lam`) và ảnh thử (`--xem-thu-tu-lam`: `trum-cu-*` = khung đang dùng, `trum-moi-*` = tự làm).
 // Gói trùm trong game KHÔNG đổi cho tới khi người dùng tick T. Giữ cỡ khung + đường chân của hình đang dùng (khung TRONG GÓI của trùm, không phải
 // bí danh mượn hình ở atlas chính) để thanh máu / bóng / vùng bấm không lệch.
@@ -52,6 +52,7 @@ const CASES = [
   ["vien_lao_to", "T-26", "moi"],
   ["thinh_phap_vien_vuong", "T-27", "moi"],
   ["bach_sat_ho_vuong", "T-28", "moi"],
+  ["u_hung_vuong", "T-29", "moi"],
 ] as const;
 /**
  * Trùm khung MỚI (`goi: "moi"`): game chưa có hình thân riêng (mượn hình quái khác qua `art` trong `shared/src/game.ts`), nên không có
@@ -71,6 +72,8 @@ const KHUNG_MOI: Record<string, readonly [number, number, number]> = {
   // hai trùm CHƯƠNG Hóa Thần bán kính 22 (mượn Hắc Hổ): cỡ trùm chương 6 (Hộ Pháp 88x80)
   thinh_phap_vien_vuong: [88, 80, 75],
   bach_sat_ho_vuong: [88, 80, 73],
+  // trùm CHƯƠNG Nguyên Anh bán kính 30, đứng thẳng: to hơn Thiên Hàn Vương 88x80 (cùng bậc) một chút
+  u_hung_vuong: [96, 88, 83],
 };
 const GAME_TS = fileURLToPath(new URL("../../shared/src/game.ts", import.meta.url));
 const ATLAS_CHINH = fileURLToPath(new URL("../public/assets/atlas.json", import.meta.url));
@@ -961,6 +964,56 @@ describe("Trùm tự làm: ba trùm Hóa Thần của Viên tộc và Hổ tộc
     const a = hang(0);
     const c = hang(1);
     expect(a.filter((v, i) => v !== c[i]).length).toBeGreaterThanOrEqual(8);
+  });
+});
+
+describe("Trùm tự làm: U Hùng Vương (T-29)", () => {
+  type Mau = (r: number, g: number, b: number) => boolean;
+  const demVung = (p: Img, f: Mau, [x0, x1, y0, y1]: readonly number[]) => {
+    let n = 0;
+    for (let y = y0!; y < y1!; y++)
+      for (let x = x0!; x < x1!; x++) if (solid(p, x, y) && f(...rgb(p, x, y))) n++;
+    return n;
+  };
+  const bang: Mau = (r, g, b) => b > 140 && b > r + 25 && g > r;
+  const vuot: Mau = (r, g, b) => r === 0xe8 && g === 0xdc && b === 0xc0;
+  const nau: Mau = (r, g, b) => r > g && g > b && r - b > 15 && r < 190;
+
+  it.each([0, 1])(
+    "nhịp %i: gấu nâu to, thệ ấn chim xoè cánh ĐỐI XỨNG trên ngực, đá phủ tuyết hai vai, đúng 4 điểm mắt hổ phách, hai nanh",
+    (b) => {
+      const p = moi("u_hung_vuong", b);
+      expect(demVung(p, nau, [0, 96, 0, 88])).toBeGreaterThanOrEqual(2000);
+      // hai cánh: đủ điểm băng mỗi bên, lệch nhau ít (đầu chim ngoảnh phải nằm ngoài hai vùng này)
+      const trai = demVung(p, bang, [29, 43, 33, 52]);
+      const phai = demVung(p, bang, [53, 67, 33, 52]);
+      expect(trai).toBeGreaterThanOrEqual(45);
+      expect(phai).toBeGreaterThanOrEqual(45);
+      expect(Math.abs(trai - phai)).toBeLessThanOrEqual(12);
+      // thân + đuôi chim ở giữa
+      expect(demVung(p, bang, [44, 52, 36, 56])).toBeGreaterThanOrEqual(50);
+      const tuyet: Mau = (r, g, bb) => r === 0xf2 && g === 0xf8 && bb === 0xff;
+      expect(demVung(p, tuyet, [12, 34, 8, 34])).toBeGreaterThanOrEqual(12);
+      expect(demVung(p, tuyet, [62, 84, 8, 34])).toBeGreaterThanOrEqual(12);
+      expect(
+        demVung(p, (r, g, bb) => r === 0xff && g === 0xb0 && bb === 0x30, [0, 96, 0, 88]),
+      ).toBe(4);
+      expect(
+        demVung(p, (r, g, bb) => r === 0xff && g === 0xf6 && bb === 0xe0, [40, 57, 24, 36]),
+      ).toBeGreaterThanOrEqual(6);
+    },
+  );
+  it("nhịp 2 giơ chưởng cao quá đầu, vuốt chĩa lên; nhịp 1 vuốt ở ngang hông", () => {
+    const [a, c] = [moi("u_hung_vuong", 0), moi("u_hung_vuong", 1)];
+    expect(demVung(a, vuot, [2, 26, 0, 30])).toBe(0);
+    expect(demVung(a, vuot, [2, 26, 58, 76])).toBeGreaterThanOrEqual(20);
+    expect(demVung(c, vuot, [2, 26, 0, 20])).toBeGreaterThanOrEqual(20);
+    expect(demVung(c, vuot, [2, 18, 50, 76])).toBe(0);
+  });
+  it("nhịp 2 há miệng rộng hơn nhịp 1", () => {
+    const do_: Mau = (r, g, b) => r === 0x5a && g === 0x12 && b === 0x18;
+    const n = (b: number) => demVung(moi("u_hung_vuong", b), do_, [38, 60, 22, 40]);
+    expect(n(1) - n(0)).toBeGreaterThanOrEqual(12);
   });
 });
 

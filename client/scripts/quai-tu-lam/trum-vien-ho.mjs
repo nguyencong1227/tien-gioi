@@ -573,3 +573,140 @@ export function veBachSatHoVuong(v, p, nhip) {
       );
     }
 }
+
+/** T-29: gấu khổng lồ đứng thẳng, vết thệ ấn Tuyết Bằng (chim xoè cánh) khắc trên ngực, vai mọc đá phủ tuyết. 96x88, chân ~ hàng 82. */
+export function veUHungVuong(v, p, nhip) {
+  const { chi, khoiV, chom } = co(v);
+  const L = thang(p.giap, 5, { toi: 0x140c08, sang: 0xb08a60, cao: 0.6 });
+  const M = thang(0xa8845c, 4, { toi: 0x3c2818, sang: 0xf0d4a8 }); // mõm, gan bàn chân
+  const A = thang(0x7c8088, 4, { toi: 0x26282e, sang: 0xc8ccd0 }); // đá vai
+  const VUOT = 0xe8dcc0;
+  const b = nhip ? 1 : 0;
+  v.bong(48, 82, 34, 3.8, 95);
+  // chân trụ ngắn, dày
+  for (const [x, cx, lech] of [
+    [35, 30, -0.04],
+    [61, 66, -0.14],
+  ]) {
+    chi(x, 62, 12, cx, 71.5, 9.5, L, { lech });
+    khoiV(cx, 79, 11, 3.4, L, { lech });
+    for (const k of [-8, -4, 0, 4, 8]) chom(cx + k, 80, 0, 4, 3, VUOT);
+  }
+  // tay bên phải màn hình: buông, vuốt chĩa xuống
+  chi(70, 36 + b, 11, 81, 50 + b, 9, L, { lech: -0.1 });
+  chi(81, 50 + b, 9, 80, 61 + b, 8, L, { lech: -0.1 });
+  khoiV(80, 65 + b, 8.5, 6, L, { lech: -0.06 });
+  for (const k of [-6, -2, 2, 6]) chom(80 + k, 69 + b, -1, 7, 3.2, VUOT);
+  // thân: bụng phệ, ngực rộng
+  khoiV(48, 55 + b, 24, 18, L, { lech: -0.03 });
+  khoiV(48, 39 + b, 26, 17, L);
+  khoiV(48, 58 + b, 14, 12, M, { lech: -0.28, vien: false }); // bụng lông nhạt
+  for (const [x, y, dx] of [
+    [36, 66, -2],
+    [42, 69, -1],
+    [48, 70, 0],
+    [54, 69, 1],
+    [60, 66, 2],
+  ])
+    chom(x, y + b, dx, 6, 6, L[2]);
+  // tay bên trái màn hình: nhịp 1 co ngang hông, nhịp 2 giơ cao sắp giáng chưởng
+  const tay = nhip ? { k: [11, 31], c: [12, 20], h: -1 } : { k: [15, 50], c: [16, 60], h: 1 };
+  chi(26, 36 + b, 11, tay.k[0], tay.k[1], 9, L, { lech: 0.03 });
+  chi(tay.k[0], tay.k[1], 9, tay.c[0], tay.c[1], 8, L, { lech: 0.03 });
+  const by = tay.c[1] + tay.h * 4;
+  khoiV(tay.c[0], by, 8.5, 6.5, L, { lech: 0.05 });
+  if (nhip) {
+    khoiV(tay.c[0] + 0.5, by + 1, 4, 3, M, { long: 0, vien: false }); // gan bàn tay
+    for (const k of [-5, -2, 1, 4])
+      khoiV(tay.c[0] + k + 0.5, by - 3.4, 1.2, 1.2, M, { long: 0, vien: false });
+  }
+  for (const k of [-6, -2, 2, 6]) chom(tay.c[0] + k, by + tay.h * 4, 0, tay.h * 6.5, 3.2, VUOT);
+  // đá mọc trên hai vai, đỉnh phủ tuyết
+  for (const [x, y, dx, h, w] of [
+    [22, 32, -7, 14, 9],
+    [29, 27, -5, 15, 10],
+    [67, 27, 5, 15, 10],
+    [74, 32, 7, 14, 9],
+  ]) {
+    chom(x, y + b, dx, -h, w + 2, A[0]);
+    chom(x, y + b, dx, -h + 1.5, w, x < 48 ? A[2] : A[1]);
+    chom(x - 1.5, y + b, dx, -h + 3, w * 0.4, x < 48 ? A[3] : A[2]);
+    chom(x + dx * 0.6, y - h * 0.6 + b, dx * 0.4, -h * 0.4, w * 0.5, 0xf2f8ff);
+  }
+  // THỆ ẤN Tuyết Bằng: bóng chim xoè cánh khắc trên ngực, mép sẹo tối, lòng sáng băng (đậm dần về đầu cánh)
+  const cy = 43 + b;
+  const nua = [
+    [48, cy - 2],
+    [44, cy - 2],
+    [38, cy - 7],
+    [30, cy - 8],
+    [33, cy - 4],
+    [31, cy - 3],
+    [35, cy + 0],
+    [34, cy + 1.5],
+    [39, cy + 3],
+    [44, cy + 4],
+    [46, cy + 6],
+    [43, cy + 11],
+    [48, cy + 9],
+  ];
+  const chim = [...nua, ...nua.map(([x, y]) => [96 - x, y]).reverse()];
+  for (const [ox, oy] of [
+    [-1, 0],
+    [1, 0],
+    [0, -1],
+    [0, 1],
+  ])
+    v.da(
+      chim.map(([x, y]) => [x + ox, y + oy]),
+      L[0],
+    );
+  // hoà một phần vào lông để ra vết khắc, không phải hình dán; rãnh lông cánh để trống thành sẹo tối
+  v.da(chim, (x, y) => {
+    const u = Math.abs(x + 0.5 - 48);
+    if (u > 4 && (Math.round(u * 0.5 + (y - cy) * 1.2) & 3) === 0) return L[0];
+    v.hoa(x, y, p.hon, u < 2 ? 225 : 150 + Math.round(u * 3));
+    return null;
+  });
+  v.elip(48, cy - 4, 2.9, 3.3, () => L[0]); // đầu chim ngoảnh phải
+  v.elip(48, cy - 4, 2, 2.4, () => p.hon);
+  chom(49.5, cy - 4, 3.5, 1, 2.4, p.hon);
+  // đầu: to, tai tròn, trán rộng, mõm vuông
+  for (const x of [36, 60]) {
+    khoiV(x, 12 + b, 5, 5, L, { lech: x < 48 ? 0.05 : -0.08 });
+    khoiV(x, 13 + b, 2.6, 2.6, M, { lech: -0.3, long: 0, vien: false });
+  }
+  khoiV(48, 20 + b, 15.5, 12.5, L, { lech: 0.05 });
+  for (const [x, dx, c] of [
+    [34, -4, L[2]],
+    [38, -3, L[1]],
+    [58, 3, L[1]],
+    [62, 4, L[1]],
+  ])
+    chom(x, 26 + b, dx, 7, 6, c);
+  khoiV(48, 25 + b, 8.5, 7, M, { long: 0 });
+  v.elip(48, 21.5 + b, 3.8, 2.4, () => 0x18100c); // mũi
+  v.px(46, 20 + b, 0x6a5a54);
+  v.net(48, 24 + b, 48, 26 + b, M[0]);
+  // miệng gầm: nhịp 2 há rộng
+  const ha = nhip ? 4 : 2;
+  v.da(
+    [
+      [42, 27 + b],
+      [54, 27 + b],
+      [53, 27 + ha + b],
+      [43, 27 + ha + b],
+    ],
+    0x5a1218,
+  );
+  for (const x of [43.5, 52.5]) chom(x, 27 + b, 0, 4, 2.6, 0xfff6e0);
+  // mắt hổ phách dưới mày sụp
+  for (const x of [39, 54]) {
+    v.chunhat(x, 17 + b, x + 3, 19 + b, () => L[0]);
+    v.chunhat(x + 1, 18 + b, x + 2, 18 + b, () => p.mat);
+  }
+  v.net(37, 14 + b, 43, 17 + b, L[0]);
+  v.net(59, 14 + b, 53, 17 + b, L[0]);
+  // sẹo cũ chéo qua trán
+  v.net(50, 9 + b, 55, 15 + b, M[2]);
+}
