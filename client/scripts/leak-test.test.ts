@@ -180,4 +180,17 @@ describe("leak-test đi qua nhiều bản đồ (#408 bước 4)", () => {
     expect(() => run("khong_co")).toThrow(/khong_co/);
     expect(calls).toEqual(["build"]);
   });
+
+  it("chế độ avatar=lop tạm dừng driver trả đủ bot về TRƯỚC mốc initial rồi bật lại cho pha đo (tránh lệch +churnCount giữa initial và final)", () => {
+    const src = readFileSync(new URL("./leak-test.mjs", import.meta.url), "utf8");
+    const initIdx = src.indexOf("const initial = await readMetrics();");
+    const finalIdx = src.indexOf("const final = await readMetrics();");
+    expect(initIdx).toBeGreaterThan(0);
+    expect(finalIdx).toBeGreaterThan(initIdx);
+    const beforeInit = src.slice(0, initIdx);
+    const between = src.slice(initIdx, finalIdx);
+    expect(beforeInit).toContain("__tgAvatarDriver.stop()");
+    expect(between).toContain("__tgAvatarDriver.start()");
+    expect(between).toContain("__tgAvatarDriver.stop()");
+  });
 });
