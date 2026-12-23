@@ -2,7 +2,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { createPanelLoader, createPanelRunner, prefetchUiPanelsWhenIdle } from "./panels-loader";
+import {
+  createPanelLoader,
+  createPanelRunner,
+  prefetchSectPanelWhenIdle,
+  prefetchUiPanelsWhenIdle,
+} from "./panels-loader";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -154,6 +159,25 @@ describe("createPanelRunner: lời gọi vào module nạp lười giữ THỨ T
   });
 });
 
+describe("prefetchSectPanelWhenIdle (#2576)", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("hẹn tải chunk Tông môn lúc rảnh như ui-panels; bật Tiết kiệm dữ liệu thì KHÔNG hẹn (chỉ tải lúc mở tab)", () => {
+    const ric = vi.fn();
+    vi.stubGlobal("requestIdleCallback", ric);
+    vi.stubGlobal("navigator", { connection: { saveData: false } });
+    const fn = vi.fn();
+    expect(prefetchSectPanelWhenIdle(fn)).toBe(true);
+    expect(ric).toHaveBeenCalledTimes(1);
+    expect(ric.mock.calls[0]![0]).toBe(fn);
+
+    ric.mockClear();
+    vi.stubGlobal("navigator", { connection: { saveData: true } });
+    expect(prefetchSectPanelWhenIdle(fn)).toBe(false);
+    expect(ric).not.toHaveBeenCalled();
+  });
+});
+
 describe("prefetchUiPanelsWhenIdle", () => {
   afterEach(() => vi.unstubAllGlobals());
 
@@ -246,15 +270,9 @@ describe("chunk UI nạp lười KHÔNG lọt vào gói khởi động (#1702 P2
     expect(src).toMatch(/import type \* as UiPanels from "\.\/ui-panels"/);
   });
 
-  it("module CHỈ tab Kho đồ / Nội vụ và màn Hoàng Tuyền dùng (sect-vault, sect-hall, sect-hall-ui, rebirth-choice, engrave) nằm trong chunk lười, KHÔNG trong bao đóng tĩnh của main.ts (đây là chỗ ăn byte của #1702 P2 PR 2)", () => {
+  it("module CHỈ màn Hoàng Tuyền dùng (rebirth-choice, engrave) nằm trong chunk lười `ui-panels`, KHÔNG trong bao đóng tĩnh của main.ts (đây là chỗ ăn byte của #1702 P2 PR 2); tab Kho đồ / Nội vụ đã sang chunk riêng (#2576, ca dưới)", () => {
     const fromPanels = new Set([...staticClosure(path.join(here, "ui-panels.ts"))].map(rel));
-    for (const f of [
-      "sect-vault.ts",
-      "sect-hall.ts",
-      "sect-hall-ui.ts",
-      "rebirth-choice.ts",
-      "engrave.ts",
-    ]) {
+    for (const f of ["rebirth-choice.ts", "engrave.ts"]) {
       expect(fromPanels.has(f), `${f} phải nằm trong chunk lười`).toBe(true);
       expect(
         startup.has(f),
@@ -450,6 +468,76 @@ describe("chunk UI nạp lười KHÔNG lọt vào gói khởi động (#1702 P2
       expect(reached.has("ui.ts"), `panels/${f} kéo ui.ts`).toBe(false);
       expect(reached.has("main.ts"), `panels/${f} kéo main.ts`).toBe(false);
     }
+  });
+
+  // ---- Chunk Tông môn theo nhu cầu (#2576, `docs/BAO_CAO_UI_PANELS_23_12.md` ứng viên 2 / E3) ----
+  const SECT_ONLY = ["panels/sect-tabs.ts", "sect-vault.ts", "sect-hall.ts", "sect-hall-ui.ts"];
+  const sectEntry = path.join(here, "ui-sect-panel.ts");
+
+  it("hai tab Kho đồ / Nội vụ nằm ở chunk RIÊNG `ui-sect-panel`: có đủ sect-tabs / sect-vault / sect-hall / sect-hall-ui, KHÔNG ở `ui-panels`, KHÔNG ở gói khởi động", () => {
+    const fromSect = new Set([...staticClosure(sectEntry)].map(rel));
+    const fromPanels = new Set([...staticClosure(path.join(here, "ui-panels.ts"))].map(rel));
+    for (const f of SECT_ONLY) {
+      expect(fromSect.has(f), `${f} phải nằm trong ui-sect-panel`).toBe(true);
+      expect(fromPanels.has(f), `${f} còn nằm trong ui-panels (nhân đôi chunk)`).toBe(false);
+      expect(startup.has(f), `${f} bị kéo vào gói khởi động`).toBe(false);
+    }
+    expect(startup.has("ui-sect-panel.ts")).toBe(false);
+    expect(fs.readFileSync(path.join(here, "ui-panels.ts"), "utf8")).not.toMatch(
+      /sect-tabs|sectTabs/,
+    );
+    expect(fs.readFileSync(sectEntry, "utf8")).toContain(
+      'export * as sectTabs from "./panels/sect-tabs"',
+    );
+  });
+
+  it("hai chunk `ui-panels` và `ui-sect-panel` KHÔNG chung module nào ngoài gói khởi động (nếu không Rollup sinh chunk chung lọt ngoài mọi trần riêng)", () => {
+    const a = new Set([...staticClosure(path.join(here, "ui-panels.ts"))].map(rel));
+    const b = new Set([...staticClosure(sectEntry)].map(rel));
+    const shared = [...a].filter((f) => b.has(f) && !startup.has(f));
+    expect(shared).toEqual([]);
+  });
+
+  it("panels-loader.ts nhập ui-sect-panel bằng import() ĐỘNG (kiểu chỉ-kiểu ở dòng tĩnh) và KHÔNG tải sẵn nó trong `prefetchUiPanelsWhenIdle`", () => {
+    const src = fs.readFileSync(path.join(here, "panels-loader.ts"), "utf8");
+    expect(src).toMatch(/import\("\.\/ui-sect-panel"\)/);
+    expect(src).toMatch(/import type \* as UiSectPanel from "\.\/ui-sect-panel"/);
+    // `prefetchUiPanels` (hẹn lúc rảnh cho MỌI người) chỉ tải chunk `ui-panels`
+    expect(src).toMatch(/export const prefetchUiPanels = loader\.prefetch;/);
+    expect(src).toMatch(/export const prefetchSectPanel = sectLoader\.prefetch;/);
+    expect(src).not.toMatch(/prefetchUiPanels[^\n]*sect/i);
+  });
+
+  it("`ui.ts` nối hai tab qua `sectPanelLoader` (không còn qua `ui-panels`), chỉ hẹn tải sẵn khi người chơi CÓ tông môn và chỉ MỘT lần", () => {
+    const ui = fs.readFileSync(path.join(here, "ui.ts"), "utf8");
+    expect(ui).toMatch(
+      /createPanelRunner\(sectPanelLoader, \(m\) => m\.sectTabs\.init\(sectTabsDeps\)\)/,
+    );
+    expect(ui).not.toMatch(/peekUiPanels\(\)\?\.sectTabs/);
+    expect(ui).not.toMatch(/uiPanelsLoader, \(m\) => m\.sectTabs/);
+    const i = ui.indexOf("onSect(m: SectMsg) {");
+    expect(i).toBeGreaterThan(-1);
+    const body = ui.slice(i, i + 700);
+    expect(body).toMatch(
+      /if \(m\.sect && !sectPanelPrefetchScheduled\) \{\s*sectPanelPrefetchScheduled = true;\s*prefetchSectPanelWhenIdle\(\);/,
+    );
+    // chỉ MỘT chỗ gọi: không tải sẵn khi chưa biết có tông môn (vd lúc dựng giao diện)
+    expect(ui.match(/prefetchSectPanelWhenIdle\(\)/g)?.length).toBe(1);
+  });
+
+  it("tên tệp `ui-sect-panel.ts` = khoá trần riêng `static.lazyOnDemand` ở perf-budget.json (đổi tên một bên thì chunk rơi lại vào tổng MÃ)", () => {
+    const budget = JSON.parse(fs.readFileSync(path.join(here, "../perf-budget.json"), "utf8")) as {
+      static: {
+        lazyOnDemand?: Record<string, number>;
+        lazyUiGzipKb: number;
+        totalJsGzipKb: number;
+      };
+    };
+    expect(Object.keys(budget.static.lazyOnDemand ?? {})).toEqual(["ui-sect-panel"]);
+    expect(budget.static.lazyOnDemand!["ui-sect-panel"]).toBeGreaterThan(0);
+    // hai trần cũ KHÔNG được nâng để nhường chỗ cho chunk mới (#2576)
+    expect(budget.static.lazyUiGzipKb).toBe(45);
+    expect(budget.static.totalJsGzipKb).toBe(584);
   });
 
   it("tên tệp cửa vào quyết định tên chunk: `ui-panels.ts` ra `ui-panels-<băm>.js` (khớp LAZY_UI_CHUNK_RE của check:budget; đổi tên thì chunk rơi lại vào tổng)", () => {

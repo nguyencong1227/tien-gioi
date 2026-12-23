@@ -10,6 +10,7 @@
  * thì nhận qua tham số lúc `init` (xem `panels/keys-modal.ts`).
  */
 import type * as UiPanels from "./ui-panels";
+import type * as UiSectPanel from "./ui-sect-panel";
 import { schedulePrefetch, type PrefetchEnv } from "./game-modules";
 
 export interface PanelLoader<T> {
@@ -93,6 +94,16 @@ export const prefetchUiPanels = loader.prefetch;
 /** Bộ chạy dùng chung cho chunk `ui-panels`: các bảng gọi `uiPanelsRunner.run(...)` (xem `ui.ts`). */
 export const uiPanelsLoader: PanelLoader<typeof UiPanels> = loader;
 
+const sectLoader = createPanelLoader<typeof UiSectPanel>(() => import("./ui-sect-panel"));
+export const loadSectPanel = sectLoader.load;
+export const peekSectPanel = sectLoader.peek;
+export const prefetchSectPanel = sectLoader.prefetch;
+/**
+ * Chunk hai tab Kho đồ / Nội vụ của Tông môn (`ui-sect-panel`, #2576): NẠP THEO NHU CẦU, tách khỏi `ui-panels` vì chỉ người đã vào tông môn dùng. KHÔNG nằm trong `prefetchUiPanelsWhenIdle`;
+ * chỉ `prefetchSectPanelWhenIdle` (gọi khi biết người chơi CÓ tông môn). Người chưa vào tông môn không bao giờ tải nó trừ khi tự mở một tab đó.
+ */
+export const sectPanelLoader: PanelLoader<typeof UiSectPanel> = sectLoader;
+
 /** Hẹn tải sẵn chunk bảng lúc trình duyệt rảnh (bỏ qua khi bật "Tiết kiệm dữ liệu": khi đó chỉ tải lúc người chơi mở bảng). Trả về `true` nếu đã hẹn. */
 export function prefetchUiPanelsWhenIdle(prefetch: () => void = prefetchUiPanels): boolean {
   const g = globalThis as {
@@ -104,4 +115,9 @@ export function prefetchUiPanelsWhenIdle(prefetch: () => void = prefetchUiPanels
     requestIdleCallback: g.requestIdleCallback?.bind(globalThis),
     setTimeout: (cb, ms) => setTimeout(cb, ms),
   });
+}
+
+/** Như `prefetchUiPanelsWhenIdle` nhưng cho chunk Tông môn: gọi khi người chơi CÓ tông môn (idempotent: `prefetch` dùng chung một lời hứa). Bỏ qua khi bật "Tiết kiệm dữ liệu". */
+export function prefetchSectPanelWhenIdle(prefetch: () => void = prefetchSectPanel): boolean {
+  return prefetchUiPanelsWhenIdle(prefetch);
 }

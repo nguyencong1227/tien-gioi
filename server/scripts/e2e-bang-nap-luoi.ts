@@ -76,18 +76,68 @@ async function main() {
       source: `localStorage.setItem("tg_newbie_guide_dismissed", "1"); localStorage.setItem("tien-gioi:name", "Nap Luoi Anh"); localStorage.setItem("tien-gioi:secret", "e2e_secret_nap_luoi_abcdefg"); window.__pageErrors = 0; window.addEventListener("error", () => { window.__pageErrors++; }); window.addEventListener("unhandledrejection", () => { window.__pageErrors++; });`,
     });
     await T.send("Network.enable", {});
-    // chặn chunk TRƯỚC khi mở trang: tải sẵn lúc rảnh và lần mở đầu đều lỗi
-    await T.send("Network.setBlockedURLs", { urls: ["*ui-panels*"] });
-    await T.send("Page.navigate", { url: `http://127.0.0.1:${PORT}/?debug` });
-    await T.waitFor(
-      `typeof window.__switchAuthView === 'function' && !!document.getElementById('login-form')`,
-      "form đăng nhập",
+    /** Mở trang mới và vào game (form đăng nhập thật). */
+    const enterGame = async () => {
+      await T.send("Page.navigate", { url: `http://127.0.0.1:${PORT}/?debug` });
+      await T.waitFor(
+        `typeof window.__switchAuthView === 'function' && !!document.getElementById('login-form')`,
+        "form đăng nhập",
+      );
+      await T.ev(`document.getElementById('login-form').requestSubmit(); 1`);
+      await T.waitFor(
+        `!document.getElementById('ui')?.hidden && !!window.__scene?.room && !!document.getElementById('hud-name')?.textContent`,
+        "vào game",
+      );
+    };
+    /** Số lần trang đã yêu cầu chunk có tên bắt đầu bằng `name` (bảng tài nguyên của trình duyệt; `import()` động cũng được ghi). */
+    const chunkRequests = async (name: string) =>
+      Number(
+        await T.ev(
+          `performance.getEntriesByType("resource").filter((e) => new RegExp("/assets/${name}-[\\\\w-]+\\\\.js").test(e.name)).length`,
+        ),
+      );
+    const idleFrames = (n: number) =>
+      T.ev(
+        `new Promise((res) => { let k = 0; const f = () => (++k >= ${n} ? res(k) : requestAnimationFrame(f)); requestAnimationFrame(f); })`,
+      );
+
+    out(
+      "[0] chunk Tông môn THEO NHU CẦU (#2576): người chưa vào tông môn KHÔNG tải, có tông môn thì hẹn tải sẵn",
     );
-    await T.ev(`document.getElementById('login-form').requestSubmit(); 1`);
+    await T.send("Network.setBlockedURLs", { urls: [] });
+    await enterGame();
     await T.waitFor(
-      `!document.getElementById('ui')?.hidden && !!window.__scene?.room && !!document.getElementById('hud-name')?.textContent`,
-      "vào game",
+      `performance.getEntriesByType("resource").some((e) => /\\/assets\\/ui-panels-[\\w-]+\\.js/.test(e.name))`,
+      "chunk ui-panels được tải sẵn lúc rảnh (mọi người)",
     );
+    await idleFrames(90); // mọi hẹn lúc rảnh còn lại đã có cơ hội chạy
+    check(
+      "chưa vào tông môn: chunk ui-sect-panel KHÔNG được tải",
+      (await chunkRequests("ui-sect-panel")) === 0,
+      String(await chunkRequests("ui-sect-panel")),
+    );
+    await T.ev(`window.__ui.onSect({ sect: ${SECT} }); 1`);
+    await T.waitFor(
+      `performance.getEntriesByType("resource").some((e) => /\\/assets\\/ui-sect-panel-[\\w-]+\\.js/.test(e.name))`,
+      "có tông môn: chunk ui-sect-panel được hẹn tải sẵn",
+    );
+    await T.ev(`window.__ui.onSect({ sect: ${SECT} }); window.__ui.onSect({ sect: ${SECT} }); 1`);
+    await idleFrames(30);
+    check(
+      "tin tông môn đến nhiều lần: chunk chỉ được yêu cầu MỘT lần",
+      (await chunkRequests("ui-sect-panel")) === 1,
+      String(await chunkRequests("ui-sect-panel")),
+    );
+    check(
+      "chunk ui-sect-panel đã về thì mở tab Kho đồ hiện lưới ĐỒNG BỘ (không chờ tải)",
+      (await T.ev(
+        `(() => { window.__ui.toggleSectModal(true); window.__ui.onSectVault({ vault: ${VAULT(7)} }); window.__ui.switchSectTab("vault"); const n = document.querySelectorAll("#sect-vault-grid button").length; window.__ui.toggleSectModal(false); return n >= 40; })()`,
+      )) === true,
+    );
+
+    // chặn chunk TRƯỚC khi mở trang: tải sẵn lúc rảnh và lần mở đầu đều lỗi (cả hai chunk: ui-panels cho bảng Phím tắt / Hoàng Tuyền, ui-sect-panel cho tab Kho đồ)
+    await T.send("Network.setBlockedURLs", { urls: ["*ui-panels*", "*ui-sect-panel*"] });
+    await enterGame();
     const keysHidden = `document.getElementById("keys-modal").hidden === true`;
     const keysShown = `document.getElementById("keys-modal").hidden === false`;
     const intent = `window.__ui.isKeysModalOpen()`;
@@ -158,6 +208,10 @@ async function main() {
       "getSectVault() trả ảnh chụp mới nhất",
       (await T.ev(`window.__ui.getSectVault()?.slots[0]?.qty === 20`)) === true,
     );
+    // chunk `ui-panels` (Phím tắt, Hoàng Tuyền) chưa nạp: từ #2576 hai tab Tông môn nằm ở chunk RIÊNG nên các bước trên không kéo nó về; mở bảng Phím tắt một lần và chờ hiện (đường chờ chunk)
+    await T.ev(`window.__ui.toggleKeysModal(true); 1`);
+    await T.waitFor(keysShown, "bảng Phím tắt hiện sau khi chunk ui-panels về");
+    await T.ev(`window.__ui.toggleKeysModal(false); 1`);
     // chunk đã nạp: mở / đóng bảng Phím tắt ĐỒNG BỘ (cùng một lượt chạy, không qua microtask)
     const syncOpen = String(
       await T.ev(

@@ -216,6 +216,35 @@ export const MAP_FILES_CHUNK_RE = /^map-files-[\w-]+\.js$/;
 export const LAZY_UI_CHUNK_RE = /^ui-panels-[\w-]+\.js$/;
 
 /**
+ * Chunk UI NẠP THEO NHU CẦU (#2576): một bảng chỉ MỘT NHÓM người chơi dùng (vd hai tab Kho đồ / Nội vụ của Tông môn, chỉ người đã vào tông môn) nên KHÔNG tải sẵn cho mọi người như `ui-panels`.
+ * Mỗi chunk có trần RIÊNG theo tên ở `static.lazyOnDemand` (`{ "<tên>": <KiB> }`, số đo thật x 1,10 làm tròn lên KiB); chunk Vite đặt tên `<tên>-<băm>.js`. FAIL-SAFE: chunk KHÔNG có tên trong bảng
+ * thì không được miễn trừ gì (tính vào tổng MÃ như mọi chunk lạ), nên thêm chunk mới mà quên khai báo thì `totalJsGzipKb` đỏ chứ không lọt ngoài mọi trần. Tên phải khớp `[a-z][a-z0-9-]*` và
+ * KHÔNG được trùng tên đã dành cho hai loại chunk có trần riêng khác (`ui-panels`, `map-files`); tên / trần sai kiểu bị BỎ QUA (không miễn trừ). Khớp theo tên dài nhất trước để `ui-a-b-<băm>.js` không rơi vào `ui-a`.
+ * @param {unknown} limits `static.lazyOnDemand`
+ * @returns {Array<{ name: string, limitKb: number, re: RegExp }>}
+ */
+export function onDemandEntries(limits) {
+  if (!limits || typeof limits !== "object" || Array.isArray(limits)) return [];
+  return Object.entries(limits)
+    .filter(
+      ([name, kb]) =>
+        /^[a-z][a-z0-9-]*$/.test(name) &&
+        name !== "ui-panels" &&
+        name !== "map-files" &&
+        typeof kb === "number" &&
+        Number.isFinite(kb) &&
+        kb > 0,
+    )
+    .map(([name, kb]) => ({ name, limitKb: kb, re: new RegExp(`^${name}-[\\w-]+\\.js$`) }))
+    .sort((a, b) => b.name.length - a.name.length);
+}
+
+/** Tên chunk theo nhu cầu sở hữu tệp `file` (khớp tên dài nhất trước) hoặc `null`. */
+export function onDemandOwner(entries, file) {
+  return entries.find((e) => e.re.test(file))?.name ?? null;
+}
+
+/**
  * Kiểm tra TỔNG JS (mọi tệp `.js` trong dist/assets, gzip mức 9 từng tệp): chặn việc "giấu" mã vào chunk tải sau để né trần gói khởi động (#1097).
  * Khi truyền `mapFilesLimitKb` (số, `static.mapFilesGzipKb`), các chunk dữ liệu bản đồ (`MAP_FILES_CHUNK_RE`) được TÁCH khỏi tổng và kiểm riêng với trần đó (`mapFiles`, #1283).
  * FAIL-SAFE: không truyền `mapFilesLimitKb` (ngân sách chưa khai báo trần riêng) hoặc không thấy chunk nào khớp (đổi tên / gộp chunk) thì KHÔNG miễn trừ gì: mọi JS tính vào tổng,
@@ -229,12 +258,21 @@ export const LAZY_UI_CHUNK_RE = /^ui-panels-[\w-]+\.js$/;
  * @param {number} [mapFilesLimitKb]
  * @param {number} [lazyUiLimitKb]
  * @param {number} [warnKb]
+ * @param {Record<string, number>} [onDemandLimits] `static.lazyOnDemand` (#2576): trần RIÊNG của từng chunk UI nạp theo nhu cầu (`onDemandEntries`); chunk khớp được tách khỏi tổng và kiểm riêng (`onDemand`)
  * @returns {{ files: Array<{ file: string, gzipKb: number }>, gzipBytes: number, gzipKb: number, limitKb: number, ok: boolean,
  *   mapFiles: { files: Array<{ file: string, gzipKb: number }>, gzipBytes: number, gzipKb: number, limitKb: number, ok: boolean } | null,
  *   lazyUi: { files: Array<{ file: string, gzipKb: number }>, gzipBytes: number, gzipKb: number, limitKb: number, ok: boolean, warning: string | null } | null,
+ *   onDemand: Array<{ name: string, files: Array<{ file: string, gzipKb: number }>, gzipBytes: number, gzipKb: number, limitKb: number, ok: boolean, warning: string | null }> | null,
  *   warning: string | null, nearLimit: string | null }}
  */
-export function checkTotalJsGzip(distDir, limitKb, mapFilesLimitKb, lazyUiLimitKb, warnKb) {
+export function checkTotalJsGzip(
+  distDir,
+  limitKb,
+  mapFilesLimitKb,
+  lazyUiLimitKb,
+  warnKb,
+  onDemandLimits,
+) {
   const assetsDir = path.join(distDir, "assets");
   if (!fs.existsSync(assetsDir)) {
     throw new Error(
@@ -251,9 +289,11 @@ export function checkTotalJsGzip(distDir, limitKb, mapFilesLimitKb, lazyUiLimitK
   const lazyDeclared = typeof lazyUiLimitKb === "number";
   const isData = (f) => declared && MAP_FILES_CHUNK_RE.test(f.file);
   const isLazy = (f) => lazyDeclared && LAZY_UI_CHUNK_RE.test(f.file);
+  const od = onDemandEntries(onDemandLimits);
+  const ownerOf = (f) => (isData(f) || isLazy(f) ? null : onDemandOwner(od, f.file));
   const data = all.filter(isData);
   const lazy = all.filter(isLazy);
-  const code = all.filter((f) => !isData(f) && !isLazy(f));
+  const code = all.filter((f) => !isData(f) && !isLazy(f) && ownerOf(f) === null);
   const toKb = (b) => Number((b / 1024).toFixed(2));
   const sum = (list) => list.reduce((a, f) => a + f.bytes, 0);
   const view = (list) => list.map((f) => ({ file: f.file, gzipKb: toKb(f.bytes) }));
@@ -285,6 +325,23 @@ export function checkTotalJsGzip(distDir, limitKb, mapFilesLimitKb, lazyUiLimitK
             : null,
       }
     : null;
+  const onDemand = od.length
+    ? od.map((e) => {
+        const files = all.filter((f) => ownerOf(f) === e.name);
+        return {
+          name: e.name,
+          files: view(files),
+          gzipBytes: sum(files),
+          gzipKb: toKb(sum(files)),
+          limitKb: e.limitKb,
+          ok: toKb(sum(files)) <= e.limitKb,
+          warning:
+            files.length === 0
+              ? `Không thấy chunk UI theo nhu cầu "${e.name}" (${e.re}): đổi tên / gộp chunk? KHÔNG miễn trừ gì cho tên này.`
+              : null,
+        };
+      })
+    : null;
   return {
     files: view(code),
     gzipBytes,
@@ -293,6 +350,7 @@ export function checkTotalJsGzip(distDir, limitKb, mapFilesLimitKb, lazyUiLimitK
     ok: gzipKb <= limitKb,
     mapFiles,
     lazyUi,
+    onDemand,
     warning,
     nearLimit:
       typeof warnKb === "number" && gzipKb <= limitKb && gzipKb > warnKb
@@ -996,6 +1054,7 @@ export function checkPerfBudget(opts = {}) {
           budget.static.mapFilesGzipKb,
           budget.static.lazyUiGzipKb,
           budget.static.totalJsWarnKb,
+          budget.static.lazyOnDemand,
         )
       : null;
   if (totalJs && !totalJs.ok) {
@@ -1013,7 +1072,18 @@ export function checkPerfBudget(opts = {}) {
       `Chunk UI nạp lười (${totalJs.lazyUi.files.map((f) => f.file).join(", ")}) nén gzip ${totalJs.lazyUi.gzipKb} KB vượt ngân sách riêng ${totalJs.lazyUi.limitKb} KB!`,
     );
   }
-  const warnings = [totalJs?.warning, totalJs?.lazyUi?.warning, totalJs?.nearLimit].filter(Boolean);
+  for (const c of totalJs?.onDemand ?? []) {
+    if (!c.ok)
+      errors.push(
+        `Chunk UI theo nhu cầu ${c.name} (${c.files.map((f) => f.file).join(", ")}) nén gzip ${c.gzipKb} KB vượt ngân sách riêng ${c.limitKb} KB!`,
+      );
+  }
+  const warnings = [
+    totalJs?.warning,
+    totalJs?.lazyUi?.warning,
+    ...(totalJs?.onDemand ?? []).map((c) => c.warning),
+    totalJs?.nearLimit,
+  ].filter(Boolean);
 
   // 2. Kiểm tra Atlas + Tileset
   const atlas = checkAtlasTileset(assetsDir, budget.static.atlasTilesetKb);
@@ -1111,7 +1181,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     );
     if (res.totalJs) {
       console.log(
-        `   ${res.totalJs.ok ? "✓" : "✗"} Tổng JS (${res.totalJs.files.length} tệp${res.totalJs.mapFiles ? ", chưa tính dữ liệu bản đồ" : ""}${res.totalJs.lazyUi && res.totalJs.lazyUi.files.length ? ", chưa tính chunk UI nạp lười" : ""}) - ${res.totalJs.gzipKb} KB / Ngân sách: <= ${res.totalJs.limitKb} KB`,
+        `   ${res.totalJs.ok ? "✓" : "✗"} Tổng JS (${res.totalJs.files.length} tệp${res.totalJs.mapFiles ? ", chưa tính dữ liệu bản đồ" : ""}${res.totalJs.lazyUi && res.totalJs.lazyUi.files.length ? ", chưa tính chunk UI nạp lười" : ""}${res.totalJs.onDemand?.some((c) => c.files.length) ? ", chưa tính chunk UI theo nhu cầu" : ""}) - ${res.totalJs.gzipKb} KB / Ngân sách: <= ${res.totalJs.limitKb} KB`,
       );
       if (res.totalJs.mapFiles) {
         const m = res.totalJs.mapFiles;
@@ -1123,6 +1193,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         const u = res.totalJs.lazyUi;
         console.log(
           `   ${u.ok ? "✓" : "✗"} Chunk UI nạp lười (${u.files.length} tệp) - ${u.gzipKb} KB / Ngân sách riêng: <= ${u.limitKb} KB`,
+        );
+      }
+      for (const c of res.totalJs.onDemand ?? []) {
+        console.log(
+          `   ${c.ok ? "✓" : "✗"} Chunk UI theo nhu cầu ${c.name} (${c.files.length} tệp) - ${c.gzipKb} KB / Ngân sách riêng: <= ${c.limitKb} KB`,
         );
       }
     }
