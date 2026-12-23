@@ -227,6 +227,14 @@ async function main() {
         `(() => { const s = window.__scene; return [...s.players.entries()].some(([id]) => s.state.players.get(id)?.name === ${JSON.stringify(name)}); })()`,
         `thực thể "${name}" trong cảnh`,
       );
+      // Đứng yên rồi mới bấm (#2551): một lõi / máy bận chỉ vẽ ~1 khung mỗi giây, sau khi dịch chuyển thì camera (lerp theo khung) và hình người kia còn trôi 20-70 px mỗi khung, mà bấm chỉ trúng
+      // trong 28 px: một khung vẽ chen giữa lúc đọc toạ độ và lúc CDP gửi chuột là trượt. Chờ tới khi vị trí trên màn hình không đổi quá 1 px qua 3 khung ĐÃ VẼ.
+      await tab.ev(`window.__settle = null; 1`);
+      await tab.waitFor(
+        `(() => { const s = window.__scene; const cam = s.cameras.main; const f = [...s.players.entries()].find(([id]) => s.state.players.get(id)?.name === ${JSON.stringify(name)}); if (!f) return false; const x = f[1].root.x - cam.worldView.x; const y = f[1].root.y - cam.worldView.y; const fr = s.game.loop.frame; const a = window.__settle; if (!a || Math.abs(x - a.x) > 1 || Math.abs(y - a.y) > 1) { window.__settle = { x, y, fr }; return false; } return fr - a.fr >= 3; })()`,
+        `"${name}" đứng yên trên màn hình`,
+        60000,
+      );
       const pos = await tab.ev(
         `(() => { const s = window.__scene; const cam = s.cameras.main; const [, e] = [...s.players.entries()].find(([id]) => s.state.players.get(id)?.name === ${JSON.stringify(name)}); return { x: (e.root.x - cam.worldView.x) * cam.zoom, y: (e.root.y - cam.worldView.y) * cam.zoom }; })()`,
       );
