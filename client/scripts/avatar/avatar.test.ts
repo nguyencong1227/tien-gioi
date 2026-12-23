@@ -26,6 +26,7 @@ import {
   SHEET_ANIMS,
   writeHai,
   writeLayers,
+  writeMu,
   writeNgoaiTrang,
   writeTuLam,
   writeYPhuc,
@@ -34,6 +35,7 @@ import {
 } from "./gen-avatar.mjs";
 import { CHOANG_MAU, choangLayer, MA_CHOANG } from "./ao-choang.mjs";
 import { HAI, HAI_MAU, haiLayer, MA_HAI } from "./hai.mjs";
+import { MA_MU, MU, MU_MAU, muTile } from "./mu.mjs";
 import {
   composeGlow,
   GL,
@@ -468,6 +470,10 @@ describe("quy ước nhuộm: lớp chỉ dùng ĐÚNG bảng màu quy ước", 
         [`cloak-3-${g}`, [M.chinh, M.phu]],
       ]),
     ),
+    "hat-1": [M.chinh, M.phu, M.vang],
+    "hat-2": [M.chinh, M.phu],
+    "hat-3": [M.chinh, M.phu, M.vang],
+    "hat-4": [M.chinh, M.phu, M.vang, M.thep],
     "hair-1-back": [M.toc, M.phu, M.vang],
     "hair-1-front": [M.toc, M.phu, M.vang],
     ...Object.fromEntries(
@@ -502,6 +508,7 @@ describe("quy ước nhuộm: lớp chỉ dùng ĐÚNG bảng màu quy ước", 
   };
   const thuMuc = (name: string) => {
     const co = (lop: string, ds: string[]) => ds.some((m) => name.startsWith(`${lop}-${m}-`));
+    if (name.startsWith("hat-")) return "mu";
     if (co("outfit", Y_PHUC_MOI)) return "y-phuc";
     if (co("outfit", Y_PHUC_NT) || co("cloak", MA_CHOANG)) return "ngoai-trang";
     return co("boots", HAI_MOI) ? "hai" : "l0";
@@ -1311,6 +1318,136 @@ describe("áo choàng ngoại trang (L3, #2001)", () => {
   });
 });
 
+describe("mũ (ô `hat`, L3, #2001)", () => {
+  const muc = (im: Img, x: number, y: number) =>
+    x >= 0 && y >= 0 && x < im.w && y < im.h && im.data[(y * im.w + x) * 4 + 3]! > 0;
+
+  it("bốn mũ theo đề xuất ngoại trang (id có trong tài liệu), mỗi mã một cặp màu; mã trong `shared` (khi có) phải có hình", () => {
+    expect(MA_MU).toEqual(["1", "2", "3", "4"]);
+    expect(Object.keys(MU_MAU)).toEqual(MA_MU);
+    const tl = fs.readFileSync(repo("docs/NGOAI_TRANG_DE_XUAT.md"), "utf-8");
+    for (const m of MA_MU) expect(tl).toContain(`| \`${MU[m].id}\` | ${MU[m].ten} |`);
+    for (const c of COSMETICS.filter((x) => x.slot === "hat"))
+      expect(MU[c.code]?.id, c.id).toBe(c.id);
+  });
+
+  it("nằm trên mọi lớp đầu ở cả ba hướng, chỉ có khi đội; `anchors.json` CHƯA khai lớp `hat` (client chưa biết tên lớp này)", () => {
+    const S = SZ[1];
+    for (const d of DRAWN_DIRS) {
+      const khong = frameLayers(S, LOOKS.nam, d, "idle", 0);
+      const co = frameLayers(S, { ...LOOKS.nam, mu: "2" }, d, "idle", 0);
+      expect(khong.order).not.toContain("hat");
+      expect(co.order.filter((n: string) => n !== "hat")).toEqual(khong.order);
+      const o = co.order.filter((n: string) => n !== "weapon");
+      expect(o[o.length - 1]).toBe("hat");
+    }
+    expect(JSON.stringify(anchorsOf(S).thu_tu_lop)).not.toContain("hat");
+  });
+
+  it.each(SZ.map((s) => [s.id, s]))(
+    "%s: không chạm mép ô, không che mắt, không bị khung cắt đỉnh ở MỌI tư thế",
+    (_id, S) => {
+      const T = headTileSize(S);
+      for (const m of MA_MU)
+        for (const d of DRAWN_DIRS) {
+          const im = muTile(S, d, m).paint() as Img;
+          let n = 0;
+          for (let y = 0; y < im.h; y++)
+            for (let x = 0; x < im.w; x++) {
+              if (!muc(im, x, y)) continue;
+              n++;
+              expect(x > 0 && y > 0 && x < im.w - 1 && y < im.h - 1, `${m} ${d} ${x},${y}`).toBe(
+                true,
+              );
+              // hai hàng mắt, phần giữa mặt
+              if (d !== "up" && (y === T.oy || y === T.oy + 1))
+                expect(
+                  Math.abs(x + 0.5 - T.ox) >= S.headR * 0.8 || d === "right",
+                  `${m} ${d} mắt`,
+                ).toBe(true);
+            }
+          expect(n, `${m} ${d}`).toBeGreaterThan(S.headR * 9);
+          let dinh = im.h;
+          for (let y = im.h - 1; y >= 0; y--)
+            for (let x = 0; x < im.w; x++) if (muc(im, x, y)) dinh = y;
+          for (const [a, k] of Object.entries(SHEET_ANIMS))
+            for (let f = 0; f < (k as number); f++) {
+              const J = skeleton(S, "nam", d, a, f) as any;
+              expect(J.headAnchor.y - T.oy + dinh, `${m} ${d} ${a} ${f}`).toBeGreaterThanOrEqual(0);
+            }
+        }
+    },
+  );
+
+  it("khung 40x52: nhìn ngang, mặt (nửa trước, từ mắt xuống) không bị mũ che, trừ dây buộc của mũ toả la", () => {
+    const S = SZ[1];
+    const T = headTileSize(S);
+    for (const m of MA_MU) {
+      const im = muTile(S, "right", m).paint() as Img;
+      for (let y = T.oy; y < T.oy + S.headR; y++)
+        for (let x = T.ox + 1; x < T.ox + S.headR; x++)
+          expect(muc(im, x, y), `${m} ${x},${y}`).toBe(false);
+    }
+  });
+
+  it("khung 40x52: mũ phủ búi của MỌI kiểu tóc (trên trán chỉ lộ tối đa 2 điểm: đầu trâm, dây buộc)", () => {
+    const S = SZ[1];
+    const T = headTileSize(S);
+    for (const m of MA_MU)
+      for (const toc of MA_TOC)
+        for (const d of DRAWN_DIRS) {
+          const { parts } = frameLayers(S, { ...LOOKS.nam, mu: m, toc }, d, "idle", 0);
+          const mu = parts.hat.layer.paint() as Img;
+          let lo = 0;
+          for (const k of ["hairFront", "hairBack"]) {
+            const im = parts[k].layer.paint() as Img;
+            for (let y = 0; y < T.oy - S.headR * 0.95; y++)
+              for (let x = 0; x < im.w; x++) if (muc(im, x, y) && !muc(mu, x, y)) lo++;
+          }
+          expect(lo, `mũ ${m} tóc ${toc} ${d}`).toBeLessThanOrEqual(2);
+        }
+  });
+
+  it.each(SZ.map((s) => [s.id, s]))(
+    "%s: nét riêng: trâm vàng phát quan, vành toả la rộng hơn đầu, chuỗi ngọc hai bên mũ ngọc nghi, hai cánh thiên phong",
+    (_id, S) => {
+      const T = headTileSize(S);
+      const o = (m: string, d: string) => diem(S, muTile(S, d, m)) as [number, number, number][];
+      const rong = (ds: [number, number, number][]) =>
+        Math.max(...ds.map((p) => p[0])) - Math.min(...ds.map((p) => p[0])) + 1;
+      for (const d of DRAWN_DIRS) expect(rong(o("2", d))).toBeGreaterThanOrEqual(2 * S.headR + 7);
+      // chuỗi ngọc: ở mỗi bên một cột màu phụ đủ dài, còn sắc sáng (không bị mực nuốt)
+      for (const s of [-1, 1]) {
+        const cot = o("3", "down").filter(
+          (p) => p[0] * s > S.headR * 1.05 && (p[2] === M.phu[0] || p[2] === M.phu[1]),
+        );
+        expect(cot.length, `chuỗi ${s}`).toBeGreaterThanOrEqual(5);
+      }
+      // cánh: hai bên đều có mảng lông sáng vượt ra ngoài đầu và vểnh cao hơn gốc cánh
+      for (const s of [-1, 1]) {
+        const canh = o("4", "down").filter(
+          (p) => p[0] * s > S.headR * 1.05 && M.chinh.includes(p[2]),
+        );
+        expect(canh.length, `cánh ${s}`).toBeGreaterThanOrEqual(15);
+        const ys = canh.map((p) => p[1]);
+        expect(Math.max(...ys) - Math.min(...ys)).toBeGreaterThanOrEqual(6);
+        expect(canh.some((p) => p[2] === M.chinh[0])).toBe(true);
+      }
+      expect(o("1", "down").some((p) => M.vang.includes(p[2]) && Math.abs(p[0]) > S.headR)).toBe(
+        true,
+      );
+      expect(T.w).toBe(2 * S.headR + 12);
+    },
+  );
+
+  it("bảng màu mũ riêng: áo không đổi theo", () => {
+    const l = { ...LOOKS.nam, mu: "2", muMau: MU_MAU[2] };
+    const c = colors(composeFrame(SZ[1], l, "down", "idle", 0) as Img);
+    expect(c.has(MU_MAU[2][0]!)).toBe(true);
+    expect(c.has(LOOKS.nam.main[1]!)).toBe(true);
+  });
+});
+
 describe("hài ngoại trang (L3, #2001)", () => {
   type D = [number, number, number];
   const ve = (S: any, m: string, g: string, d: string, a: string, f: number) => {
@@ -1439,6 +1576,19 @@ describe("sinh lại không lệch", () => {
       writeYPhuc(path.join(tmp, "y-phuc"));
       writeHai(path.join(tmp, "hai"));
       writeNgoaiTrang(path.join(tmp, "ngoai-trang"));
+      writeMu(path.join(tmp, "mu"));
+      for (const S of SZ) {
+        const co = fs.readdirSync(path.join(tmp, "mu", S.id)).sort();
+        expect(co).toEqual(MA_MU.map((m: string) => `hat-${m}.png`));
+        expect(co).toEqual(fs.readdirSync(repo(`docs/art/ngoai-hinh/mu/${S.id}`)).sort());
+        for (const f of co)
+          expect(
+            fs
+              .readFileSync(path.join(tmp, "mu", S.id, f))
+              .equals(fs.readFileSync(repo(`docs/art/ngoai-hinh/mu/${S.id}/${f}`))),
+            f,
+          ).toBe(true);
+      }
       for (const [d, n] of [
         ["y-phuc", Y_PHUC_MOI.length],
         ["hai", HAI_MOI.length],
