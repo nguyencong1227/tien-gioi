@@ -28,6 +28,35 @@ export const AVATAR_DRIVER_PLAN = {
   churnEveryMs: 4000,
   churnCount: 5,
   churnAwayMs: 1500,
+  /**
+   * NIỆM CHIÊU (#2365 PR 4, đo draw call "nhiều người niệm khác hệ cùng lúc"): cứ `castEveryMs` thì MỘT nhóm bot (chỉ số % `castGroups` = lượt) niệm một chiêu trong `castSkills` (chiêu của bot = `floor(chỉ số
+   * / castGroups) % số chiêu`: trong MỘT nhóm có đủ các hệ). `0` hoặc `castSkills` rỗng = không niệm (kế hoạch mặc định: các kịch bản cũ không đổi). Tin gửi vào ĐÚNG đường thật `scene.onFx({ kind: "cast" })`
+   * -> `castVisuals` -> `markCast` (thân `cast_*` + vệt nhuộm theo hệ khi cờ `?avatar=lop` bật; hạt chiêu cũ luôn có), nên so cặp CÓ / KHÔNG cờ ngoại hình ra phần draw call do thân + vệt.
+   */
+  castEveryMs: 0,
+  castGroups: 5,
+  castSkills: [],
+  castRange: 160,
+};
+
+/**
+ * Năm chiêu THẬT khác tư thế VÀ khác hệ (`castPoseOf`: thrust / sweep / raise / slam / channel; hệ hoa / bang / loi / tho / kim), không chiêu vận (`castVisuals` chạy ngay). `avatar-driver.test.ts` canh
+ * id còn tồn tại và năm tư thế / năm hệ còn khác nhau.
+ */
+export const AVATAR_CAST_SKILLS = [
+  "hoa_van_kiem",
+  "lac_tuyet_phan_phi",
+  "tu_dien_thoa",
+  "cuu_cung_khon_sat",
+  "kim_chung_trao",
+];
+
+/** Kế hoạch của kịch bản niệm chiêu: một nhóm bot niệm mỗi 350 ms (hoạt ảnh niệm ~333 ms) nên LUÔN có ~10 người đang niệm cùng lúc, đủ năm hệ (ca xấu của vệt nhuộm: texture khác nhau). */
+export const AVATAR_CAST_PLAN = {
+  castEveryMs: 350,
+  castGroups: 5,
+  castSkills: AVATAR_CAST_SKILLS,
+  castRange: 160,
 };
 
 export const AVATAR_DRIVER_SOURCE = `(() => {
@@ -35,7 +64,7 @@ export const AVATAR_DRIVER_SOURCE = `(() => {
   const ANGLES = [0, Math.PI / 2, Math.PI, -Math.PI / 2]; // phải, xuống, trái, lên (dirFromAngle)
   const w = window;
   const state = { running: false, timer: null, bots: [], t0: 0, plan: null, report: null };
-  const fresh = () => ({ ticks: 0, turns: 0, slashes: 0, left: 0, returned: 0, bots: 0 });
+  const fresh = () => ({ ticks: 0, turns: 0, slashes: 0, casts: 0, left: 0, returned: 0, bots: 0 });
   w.__tgAvatarDriver = {
     start(plan) {
       const sc = w.__scene;
@@ -55,6 +84,8 @@ export const AVATAR_DRIVER_SOURCE = `(() => {
       let nextChurn = state.t0 + state.plan.churnEveryMs;
       let slashTurn = 0;
       let churnAt = 0;
+      let nextCast = state.t0 + (state.plan.castEveryMs || 0);
+      let castTurn = 0;
       const step = () => {
         const pl = state.plan;
         const now = sc.time.now;
@@ -82,6 +113,16 @@ export const AVATAR_DRIVER_SOURCE = `(() => {
             if (b.away > 0 || b.i % pl.slashGroups !== turn) continue;
             const e = sc.players.get(b.id);
             if (e) { e.slashUntil = now + pl.slashMs; state.report.slashes++; }
+          }
+        }
+        if (pl.castEveryMs > 0 && pl.castSkills.length > 0 && now >= nextCast) {
+          nextCast = now + pl.castEveryMs;
+          const turn = castTurn++ % pl.castGroups;
+          for (const b of state.bots) {
+            if (b.away > 0 || b.i % pl.castGroups !== turn || !sc.players.get(b.id)) continue;
+            const skill = pl.castSkills[Math.floor(b.i / pl.castGroups) % pl.castSkills.length];
+            sc.onFx({ kind: "cast", by: b.id, skill, x: b.p.px, y: b.p.py, angle: ANGLES[b.dir || 0], range: pl.castRange });
+            state.report.casts++;
           }
         }
         if (now >= nextChurn) {
@@ -123,7 +164,7 @@ export function parseAvatarDriverReport(raw) {
     const o = JSON.parse(String(raw ?? "null"));
     if (!o || typeof o !== "object") return null;
     const out = {};
-    for (const k of ["ticks", "turns", "slashes", "left", "returned", "bots"]) {
+    for (const k of ["ticks", "turns", "slashes", "casts", "left", "returned", "bots"]) {
       if (!Number.isFinite(o[k]) || o[k] < 0) return null;
       out[k] = o[k];
     }

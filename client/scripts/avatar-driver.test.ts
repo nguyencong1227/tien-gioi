@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
+import fs from "node:fs";
 import vm from "node:vm";
+import { fileURLToPath } from "node:url";
+import { CAST_POSES, skillOf } from "@tien-gioi/shared";
+import { castPoseOf } from "../src/gfx/avatar/cast-pose";
 import {
+  AVATAR_CAST_PLAN,
+  AVATAR_CAST_SKILLS,
   AVATAR_DRIVER_PLAN,
   AVATAR_DRIVER_SOURCE,
   MIN_DRIVER_BOTS,
@@ -17,6 +23,15 @@ interface Bot {
   y: number;
   angle: number;
 }
+interface FxCall {
+  kind: string;
+  by: string;
+  skill: string;
+  x: number;
+  y: number;
+  angle: number;
+  range: number;
+}
 function makePage(opts: { bots?: number; noScene?: boolean } = {}) {
   const n = opts.bots ?? 10;
   const players = new Map<string, Bot>();
@@ -26,6 +41,7 @@ function makePage(opts: { bots?: number; noScene?: boolean } = {}) {
     ents.set(`mock-bot-${i}`, {});
   }
   players.set("me", { px: 5, py: 5, x: 5, y: 5, angle: 0 }); // KHÔNG phải bot: không được đụng
+  const fxCalls: FxCall[] = [];
   let nowMs = 0;
   let cb: (() => void) | null = null;
   const win: Record<string, unknown> = {};
@@ -34,6 +50,7 @@ function makePage(opts: { bots?: number; noScene?: boolean } = {}) {
     win.__scene = {
       state: { players },
       players: ents,
+      onFx: (m: FxCall) => void fxCalls.push(m),
       time: {
         get now() {
           return nowMs;
@@ -55,7 +72,7 @@ function makePage(opts: { bots?: number; noScene?: boolean } = {}) {
       cb?.();
     }
   };
-  return { driver, players, ents, run, now: () => nowMs, running: () => cb !== null };
+  return { driver, players, ents, fxCalls, run, now: () => nowMs, running: () => cb !== null };
 }
 
 describe("avatar-driver: bot đi lại / chém / ra vào (đo ngoại hình theo lớp)", () => {
@@ -169,7 +186,7 @@ describe("avatar-driver: bot đi lại / chém / ra vào (đo ngoại hình theo
   });
 
   it("parseAvatarDriverReport KHÔNG tin: thiếu trường / số âm / không phải số / JSON hỏng / null -> null", () => {
-    const ok = { ticks: 1, turns: 0, slashes: 0, left: 0, returned: 0, bots: 3 };
+    const ok = { ticks: 1, turns: 0, slashes: 0, casts: 0, left: 0, returned: 0, bots: 3 };
     expect(parseAvatarDriverReport(JSON.stringify(ok))).toEqual(ok);
     for (const k of Object.keys(ok)) {
       const o: Record<string, unknown> = { ...ok };
@@ -180,5 +197,100 @@ describe("avatar-driver: bot đi lại / chém / ra vào (đo ngoại hình theo
     }
     for (const bad of ["", "rác", "null", "[]", undefined, null])
       expect(parseAvatarDriverReport(bad as never)).toBeNull();
+  });
+});
+
+describe("avatar-driver: bot NIỆM CHIÊU (đo draw call nhiều người niệm khác hệ, #2365 PR 4)", () => {
+  const castPlan = AVATAR_CAST_PLAN as {
+    castEveryMs: number;
+    castGroups: number;
+    castSkills: string[];
+    castRange: number;
+  };
+
+  it("kế hoạch MẶC ĐỊNH không niệm (các kịch bản ngoại hình cũ không đổi): không gọi onFx, báo cáo casts = 0", () => {
+    expect(AVATAR_DRIVER_PLAN.castEveryMs).toBe(0);
+    const p = makePage({ bots: 20 });
+    p.driver.start();
+    p.run(10_000);
+    expect(p.fxCalls).toHaveLength(0);
+    expect(JSON.parse(p.driver.stop()!).casts).toBe(0);
+  });
+
+  it("năm chiêu của kịch bản là chiêu THẬT, KHÁC tư thế (đủ năm) và KHÁC hệ (đủ năm), không chiêu vận (`castVisuals` chạy ngay)", () => {
+    const defs = (AVATAR_CAST_SKILLS as string[]).map((id) => {
+      const d = skillOf(id);
+      expect(d, `chiêu ${id} còn tồn tại`).toBeDefined();
+      return d!;
+    });
+    expect(defs).toHaveLength(5);
+    expect(new Set(defs.map((d) => castPoseOf(d)))).toEqual(new Set(CAST_POSES));
+    expect(new Set(defs.map((d) => d.element)).size).toBe(5);
+    for (const d of defs) {
+      expect(d.element, d.id).not.toBe("none");
+      expect(d.windupMs, `${d.id} không phải chiêu vận`).toBeUndefined();
+    }
+  });
+
+  it("niệm: mỗi `castEveryMs` MỘT nhóm bot (chỉ số % castGroups = lượt) gửi `onFx { kind: cast }` ĐÚNG dạng cảnh nhận; 'me' không bao giờ niệm; mỗi nhóm có đủ các hệ", () => {
+    const p = makePage({ bots: 50 });
+    p.driver.start(castPlan);
+    p.run(castPlan.castEveryMs);
+    const first = p.fxCalls.splice(0);
+    expect(first.length).toBeGreaterThan(0);
+    const botIndex = (id: string) => Number(id.replace("mock-bot-", "")) - 1;
+    for (const m of first) {
+      expect(m.kind).toBe("cast");
+      expect(m.by).toMatch(/^mock-bot-\d+$/);
+      expect(botIndex(m.by) % castPlan.castGroups).toBe(0); // lượt đầu = nhóm 0
+      expect(castPlan.castSkills).toContain(m.skill);
+      expect(m.range).toBe(castPlan.castRange);
+      for (const n of [m.x, m.y, m.angle]) expect(Number.isFinite(n)).toBe(true);
+    }
+    expect(new Set(first.map((m) => m.skill)).size).toBe(castPlan.castSkills.length); // đủ năm chiêu (năm hệ) trong MỘT nhóm
+    // lượt sau là nhóm kế
+    p.run(castPlan.castEveryMs);
+    for (const m of p.fxCalls) expect(botIndex(m.by) % castPlan.castGroups).toBe(1);
+    expect(p.fxCalls.every((m) => m.by !== "me")).toBe(true);
+  });
+
+  it("báo cáo đếm đúng số lần niệm; bot đang ở NGOÀI danh sách (ra / vào) không niệm; chạy lại cho cùng chuỗi (tất định)", () => {
+    const go = () => {
+      const p = makePage({ bots: 50 });
+      p.driver.start(castPlan);
+      p.run(10_000);
+      const rep = JSON.parse(p.driver.stop()!);
+      expect(rep.casts).toBe(p.fxCalls.length);
+      return { rep, calls: p.fxCalls.map((m) => `${m.by}|${m.skill}`).join(",") };
+    };
+    const a = go();
+    expect(a.rep.casts).toBeGreaterThan(50);
+    expect(go()).toEqual(a);
+    // bot vắng mặt không niệm: dùng danh sách thực thể thiếu một bot
+    const p = makePage({ bots: 50 });
+    p.driver.start(castPlan);
+    p.ents.delete("mock-bot-1"); // `scene.players` không có thực thể này (bot vừa rời vùng nhìn)
+    p.run(castPlan.castEveryMs);
+    expect(p.fxCalls.some((m) => m.by === "mock-bot-1")).toBe(false);
+  });
+
+  it("kịch bản đo nối đúng: cờ `--cast` chọn `crowd-castref-*` (TẮT) và `crowd-cast-*` (BẬT) cùng bậc / CPU, `--avatar` KHÔNG kéo chúng vào, kế hoạch đi vào `start(...)`", () => {
+    const src = fs.readFileSync(
+      fileURLToPath(new URL("./measure-mobile-perf.mjs", import.meta.url)),
+      "utf-8",
+    );
+    expect(src).toContain('...["castref", "cast"].flatMap((kind) =>');
+    expect(src).toContain(
+      'query: `crowd=50&looks=many&${kind === "cast" ? "avatar=lop&" : ""}debug=1&perf=1`,',
+    );
+    expect(src).toContain('avatar: kind === "cast",');
+    expect(src).toContain("driverPlan: AVATAR_CAST_PLAN,");
+    expect(src).toContain("castPerf: true,");
+    expect(src).toContain('const wantCast = args.includes("--cast");');
+    expect(src).toContain("ALL_SCENARIOS.filter((s) => s.optIn && !s.pair && !s.castPerf)");
+    expect(src).toContain(
+      "window.__tgAvatarDriver.start(${JSON.stringify(sc.driverPlan ?? null)})",
+    );
+    expect(src).toMatch(/isQuick \|\|\s*wantAvatar \|\|\s*wantCast \|\|/); // chạy một phần: không ghi đè bảng docs
   });
 });
