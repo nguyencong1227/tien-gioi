@@ -1,4 +1,4 @@
-// TRÙM TỰ LÀM CHỜ DUYỆT (thân trên bản đồ, T-17..25, lô 1 của 137 mã GIU, mục 89, #2378): `client/scripts/quai-tu-lam/trum.mjs` vẽ,
+// TRÙM TỰ LÀM CHỜ DUYỆT (thân trên bản đồ, T-17..28, lô 1 của 137 mã GIU, mục 89, #2378): `client/scripts/quai-tu-lam/trum.mjs` vẽ,
 // `gen-assets.mjs` chỉ xuất ra TRANG DUYỆT (`--tu-lam`) và ảnh thử (`--xem-thu-tu-lam`: `trum-cu-*` = khung đang dùng, `trum-moi-*` = tự làm).
 // Gói trùm trong game KHÔNG đổi cho tới khi người dùng tick T. Giữ cỡ khung + đường chân của hình đang dùng (khung TRONG GÓI của trùm, không phải
 // bí danh mượn hình ở atlas chính) để thanh máu / bóng / vùng bấm không lệch.
@@ -49,6 +49,9 @@ const CASES = [
   ["van_tuong_ho_vuong", "T-23", "moi"],
   ["huyen_lan_xa_quan", "T-24", "moi"],
   ["bach_mieu_xa_vuong", "T-25", "moi"],
+  ["vien_lao_to", "T-26", "moi"],
+  ["thinh_phap_vien_vuong", "T-27", "moi"],
+  ["bach_sat_ho_vuong", "T-28", "moi"],
 ] as const;
 /**
  * Trùm khung MỚI (`goi: "moi"`): game chưa có hình thân riêng (mượn hình quái khác qua `art` trong `shared/src/game.ts`), nên không có
@@ -63,6 +66,11 @@ const KHUNG_MOI: Record<string, readonly [number, number, number]> = {
   huyen_lan_xa_quan: [64, 64, 58],
   // trùm CHƯƠNG Kim Đan bán kính 20 (mượn Hàn Giao Ấu): to hơn trùm nhỏ Huyền Lân, cùng cỡ + hàng chân với trùm chương Vạn Tướng
   bach_mieu_xa_vuong: [72, 72, 66],
+  // trùm GIỮA Hóa Thần bán kính 22 (mượn Hắc Hổ): cỡ trùm nhỏ của chương 6 (Hải Lão Ma 80x72)
+  vien_lao_to: [80, 72, 66],
+  // hai trùm CHƯƠNG Hóa Thần bán kính 22 (mượn Hắc Hổ): cỡ trùm chương 6 (Hộ Pháp 88x80)
+  thinh_phap_vien_vuong: [88, 80, 75],
+  bach_sat_ho_vuong: [88, 80, 73],
 };
 const GAME_TS = fileURLToPath(new URL("../../shared/src/game.ts", import.meta.url));
 const ATLAS_CHINH = fileURLToPath(new URL("../public/assets/atlas.json", import.meta.url));
@@ -862,6 +870,98 @@ describe("Trùm tự làm: Bách Miếu Xà Vương (T-25)", () => {
       ).toBeGreaterThanOrEqual(30);
     },
   );
+});
+
+describe("Trùm tự làm: ba trùm Hóa Thần của Viên tộc và Hổ tộc (T-26..28)", () => {
+  type Mau = (r: number, g: number, b: number, a: number) => boolean;
+  const demVung = (p: Img, f: Mau, [x0, x1, y0, y1] = [0, p.w, 0, p.h]) => {
+    let n = 0;
+    for (let y = y0; y < y1; y++)
+      for (let x = x0; x < x1; x++) {
+        const i = (y * p.w + x) * 4;
+        if (f(p.data[i]!, p.data[i + 1]!, p.data[i + 2]!, p.data[i + 3]!)) n++;
+      }
+    return n;
+  };
+  const dung =
+    (c: number): Mau =>
+    (r, g, b, a) =>
+      a === 255 && r === c >> 16 && g === ((c >> 8) & 255) && b === (c & 255);
+  const xanhLa: Mau = (r, g, b, a) => a === 255 && g > r + 20 && g > b + 40;
+  const bac: Mau = (r, g, b, a) =>
+    a === 255 && r > 150 && Math.abs(r - g) < 14 && r - b >= 8 && r - b < 40;
+  const den: Mau = (r, g, b, a) => a === 255 && r === 0x20 && g === 0x22 && b === 0x2e;
+  const trang: Mau = (r, g, b, a) => a === 255 && r > 205 && g > 210 && b > 220;
+
+  it.each([0, 1])(
+    "Đại Thánh Viên nhịp %i: rêu phủ lưng, mầm cây nhô trên lưng, râu bạc dưới hàm, đúng 4 điểm mắt vàng, 5 đốm sáng quanh thân",
+    (b) => {
+      const p = moi("vien_lao_to", b);
+      expect(demVung(p, xanhLa, [18, 48, 15, 34])).toBeGreaterThanOrEqual(100);
+      expect(demVung(p, xanhLa, [17, 34, 5, 15])).toBeGreaterThanOrEqual(12);
+      expect(demVung(p, bac, [49, 71, 32, 50])).toBeGreaterThanOrEqual(90);
+      expect(demVung(p, dung(0xffd850))).toBe(4);
+      expect(demVung(p, dung(0xfffbe0))).toBe(5);
+      expect(
+        demVung(p, (r, g, bb, a) => a >= 30 && a < 255 && g > r && r > bb),
+      ).toBeGreaterThanOrEqual(80);
+    },
+  );
+  it.each([0, 1])(
+    "Thính Pháp Viên Vương nhịp %i: áo tăng cam hở vai trái màn hình, tám hạt gỗ, vòng vàng trên trán, vòng kim thân sau lưng, đúng 4 điểm mắt",
+    (b) => {
+      const p = moi("thinh_phap_vien_vuong", b);
+      const cam: Mau = (r, g, bb, a) => a === 255 && r > 160 && g > 70 && g < 170 && r > bb + 100;
+      expect(demVung(p, cam, [26, 66, 24, 70])).toBeGreaterThanOrEqual(500);
+      // vai hở: không có vải cam ở vai / cánh tay bên trái
+      expect(demVung(p, cam, [8, 25, 24, 50])).toBe(0);
+      expect(demVung(p, dung(0xf0b080), [26, 62, 24, 46])).toBe(8);
+      const vang: Mau = (r, g, bb, a) => a === 255 && r > 215 && g > 160 && bb < 210 && r > bb + 50;
+      expect(demVung(p, vang, [33, 56, 9, 17])).toBeGreaterThanOrEqual(14);
+      expect(demVung(p, dung(0xffe860))).toBe(4);
+      // vòng kim thân lộ hai bên đầu (chỉ điểm vàng bán trong suốt, ngoài tầm bóng đổ)
+      const vong: Mau = (r, g, bb, a) => a >= 80 && a < 255 && r > 200 && g > 150 && bb < 200;
+      expect(demVung(p, vong, [12, 34, 2, 30])).toBeGreaterThanOrEqual(40);
+      expect(demVung(p, vong, [54, 78, 2, 30])).toBeGreaterThanOrEqual(25);
+    },
+  );
+  it("Thính Pháp Viên Vương: nhịp 2 co nắm đấm lên thủ quyền (hai nhịp khác tư thế, không chỉ nhún thân)", () => {
+    const da: Mau = (r, g, b, a) => a === 255 && r > 120 && r > g + 35 && g > b;
+    const day = (b: number) => {
+      const p = moi("thinh_phap_vien_vuong", b);
+      for (let y = 66; y > 40; y--) if (demVung(p, da, [14, 27, y, y + 1]) >= 4) return y;
+      return -1;
+    };
+    expect(day(0) - day(1)).toBeGreaterThanOrEqual(2);
+  });
+  it.each([0, 1])(
+    "Bạch Sát Hổ Vương nhịp %i: lông trắng, vằn đen trên thân và đuôi (không thò ra ngoài), giọt máu đỏ giữa trán, mắt xanh, nanh, cỏ dao",
+    (b) => {
+      const p = moi("bach_sat_ho_vuong", b);
+      expect(demVung(p, trang, [12, 70, 20, 52])).toBeGreaterThanOrEqual(600);
+      expect(demVung(p, den, [12, 58, 20, 46])).toBeGreaterThanOrEqual(150);
+      expect(demVung(p, den, [2, 13, 15, 36])).toBeGreaterThanOrEqual(12);
+      expect(demVung(p, dung(0xd02030), [64, 76, 9, 24])).toBeGreaterThanOrEqual(8);
+      expect(demVung(p, dung(0x60d8ff), [62, 80, 20, 28])).toBeGreaterThanOrEqual(8);
+      expect(demVung(p, dung(0xfffdf0), [64, 80, 30, 40])).toBeGreaterThanOrEqual(6);
+      expect(demVung(p, dung(0xf4fbff), [0, 88, 56, 74])).toBeGreaterThanOrEqual(35);
+      // vằn giữa đuôi nằm TRONG đuôi: bề rộng đuôi (kể cả viền) ở các hàng quanh vằn không phình ra
+      for (let y = 24; y < 29; y++) {
+        let rong = 0;
+        for (let x = 0; x < 13; x++) if (solid(p, x, y)) rong++;
+        expect(rong).toBeLessThanOrEqual(9);
+      }
+    },
+  );
+  it("Bạch Sát Hổ Vương: chân bước đổi giữa hai nhịp (hàng cổ chân lệch vị trí)", () => {
+    const hang = (b: number) => {
+      const p = moi("bach_sat_ho_vuong", b);
+      return Array.from({ length: 60 }, (_, x) => (solid(p, x + 8, 60) ? 1 : 0));
+    };
+    const a = hang(0);
+    const c = hang(1);
+    expect(a.filter((v, i) => v !== c[i]).length).toBeGreaterThanOrEqual(8);
+  });
 });
 
 /** Cắt cột [x0, x1) của hình (cùng chiều cao). */
