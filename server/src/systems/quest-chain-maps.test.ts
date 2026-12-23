@@ -8,6 +8,7 @@ import {
   HAN_VAN_ID,
   HO_LAM_HAI_ID,
   LANG_HOANG_ID,
+  LIET_HO_HOANG_ID,
   UY_VAN_ID,
   TRIEU_KHU_ID,
   U_HON_DIEN_ID,
@@ -59,6 +60,8 @@ function fourRooms() {
     [THIEN_MON_HA_ID]: mk(THIEN_MON_HA_ID),
     // Phòng thứ mười một (#2106 lát 1): hai NPC Mị Ảnh Trạm giao ba việc phụ Hồ Lâm Hải (nhánh phụ của Hắc Phong Cốc)
     [HO_LAM_HAI_ID]: mk(HO_LAM_HAI_ID),
+    // Phòng thứ mười hai (#2496): trạm trưởng Tranh Cường giao một việc phụ Liệt Hổ Hoang (nhánh phụ của Lang Hoang)
+    [LIET_HO_HOANG_ID]: mk(LIET_HO_HOANG_ID),
   };
   const all = Object.values(rooms);
   const base = all[0];

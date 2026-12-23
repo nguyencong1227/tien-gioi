@@ -543,6 +543,22 @@ describe("thẻ trùm NEN-09 Thiên Hàn Vương: người khổng lồ băng gi
     // viền: ~1870 điểm sẫm nhất quanh thân, bỏ viền ngoài chỉ còn ~680 (nét ghép mảng)
     expect(dem(p, (r, g, b) => r + g + b < 78, 36, 144, 8, 130)).toBeGreaterThanOrEqual(1300);
   });
+  it("quầng hàn khí rõ quanh vai và TẮT DẦN xuống chân (góp ý B #2494): thân đứng trên hồ, không như nhãn dán", () => {
+    const p = img(outA, "NEN-09");
+    const tb = (x0: number, x1: number, ys: number[]) => {
+      let s = 0;
+      for (const y of ys)
+        for (let x = x0; x < x1; x++) {
+          const i = (y * p.w + x) * 4;
+          s += (p.data[i]! + p.data[i + 1]! + p.data[i + 2]!) / 3;
+        }
+      return s / ((x1 - x0) * ys.length);
+    };
+    // sát vai trái: quầng sáng hơn trời cách đó 5 px ít nhất 30
+    expect(tb(42, 44, [60, 66]) - tb(36, 38, [60, 66])).toBeGreaterThanOrEqual(30);
+    // khe sát ngoài ống chân: ~101 (quầng cũ không tắt: ~120)
+    expect(tb(66, 69, [126, 130, 134])).toBeLessThan(108);
+  });
   it("vách núi lam sẫm ở HAI bên", () => {
     const p = img(outA, "NEN-09");
     const vach = (r: number, g: number, b: number) => r + g + b < 360 && b > r + 20;

@@ -70,7 +70,7 @@ function parseFlat(body: string): Rule[] {
 
 /**
  * Tách phần PHẲNG của tệp CSS thành các luật; ném nếu gặp `@` (keyframes / import / media lồng) hay ngoặc lồng. Khối `@media` một tầng được tách riêng
- * (`parseMedia`) và bị ca canh "lát 10a" giới hạn ở ĐÚNG MỘT khối có tên.
+ * (`parseMedia`) và bị ca canh "lát 10a" giới hạn ở hai khối có tên (lát 10a, UI-07).
  */
 function parse(css: string): Rule[] {
   const { flat } = splitMedia(css);
@@ -1115,14 +1115,15 @@ describe("gd-tulam.css", () => {
     );
     expect(cu.get("background-image")!.match(/rgba\(201, 162, 74, 0\.9\)/g)).toHaveLength(16);
     // ... và bản ĐẬM của style.css ở máy cảm ứng / cửa sổ hẹp (`@media (pointer: coarse), (max-width: 640px)`: 0.8 / 0.95) cũng kê lại nguyên văn. Đây là khối
-    // `@media` DUY NHẤT của tệp: cùng điều kiện, cùng bộ chọn với luật khung, chỉ `box-shadow`, đứng SAU luật khung (cùng độ ưu tiên thì luật sau thắng)
+    // `@media` ĐẦU của tệp (khối thứ hai: ô tích UI-07, có ca riêng): cùng điều kiện, cùng bộ chọn với luật khung, chỉ `box-shadow`, đứng SAU luật khung (cùng độ ưu tiên thì luật sau thắng)
     const media = parseMedia(CSS);
     const mediaCu = /\n(@media [^{]+) \{\n {2}\.sheet\.outdated-modal \{([^}]*)\}\n\}/.exec(base)!;
     const bongDam = /box-shadow:\s*([^;]+);/.exec(mediaCu[2]!)![1]!.replace(/\s+/g, " ");
     expect(mediaCu[1]).toBe("@media (pointer: coarse), (max-width: 640px)");
     expect(bongDam).toBe("0 0 0 100vmax rgba(0, 0, 0, 0.8), 0 16px 40px rgba(0, 0, 0, 0.95)");
     expect(base.match(/\.sheet\.outdated-modal \{/g)).toHaveLength(2);
-    expect(media).toEqual([
+    expect(media).toHaveLength(2);
+    expect(media.slice(0, 1)).toEqual([
       {
         prelude: mediaCu[1],
         rules: [
@@ -1140,7 +1141,7 @@ describe("gd-tulam.css", () => {
     ]);
     const tran = CSS.replace(/\/\*[\s\S]*?\*\//g, "");
     expect(tran.indexOf("@media")).toBeGreaterThan(tran.indexOf(`${CU} {`));
-    expect(tran.match(/@/g)).toHaveLength(1);
+    expect(tran.match(/@/g)).toHaveLength(2);
     // kết thúc bí cảnh: nét trong lấy ĐÚNG màu viền tím của style.css (#a855f7 = 168, 85, 247), góc ke tím nhạt, KHÔNG pha vàng; bóng ngoài là bóng của `.modal-box`
     const bc = of(BC);
     expect(/\n\.sheet\.dungeon-end-modal \{[^}]*border: 2px solid #a855f7;/.test(base)).toBe(true);
@@ -1904,5 +1905,91 @@ describe("gd-tulam.css", () => {
     const ui = read("./panels/limbo.ts");
     for (const c of ["stone-item", "stone-buy-btn", "origin-card", "relic-item"])
       expect(ui, c).toMatch(new RegExp(`["\`\\s]${c}["\`\\s$]`));
+  });
+
+  it("UI-02 (#2381): nút menu và nút trong bảng chỉ nhận góc 3 px + nét trong (không đổi nền / viền / chữ / độ mờ của từng loại); đang mở giữ đúng quầng; rê chỉ ở máy có chuột và nhường cho nhấn; nút khoá không phản hồi", () => {
+    const base = read("./style.css").replace(/\/\*[\s\S]*?\*\//g, "");
+    const nut = rules.filter((r) =>
+      r.selectors.some((x) => /-btn\b(?!.*svg)/.test(x) && /\.(hud|act|shop-act)-btn/.test(x)),
+    );
+    const cua = (sel: string) => new Map(nut.find((r) => r.selectors.includes(sel))!.decls);
+    expect(nut).toHaveLength(5);
+    for (const r of nut)
+      for (const [k] of r.decls)
+        expect(["border-radius", "box-shadow", "background-image"]).toContain(k);
+    // nút CÓ CHỮ không nhận lớp sáng nào (tương phản chữ của style.css giữ nguyên); chỉ nút menu (toàn ký hiệu) có
+    for (const r of nut)
+      if (r.decls.some(([k]) => k === "background-image"))
+        expect(r.selectors).toEqual(["html.gd-tulam .hud-btn"]);
+    for (const x of ["hud-btn", "act-btn", "shop-act-btn"])
+      expect(cua(`html.gd-tulam .${x}`).get("border-radius"), x).toBe("3px");
+    // đang mở: quầng của style.css còn nguyên văn
+    const quang = /\n\.hud-btn\.active \{[^}]*box-shadow: ([^;]+);/.exec(base)![1]!;
+    expect(cua("html.gd-tulam .hud-btn.active").get("box-shadow")).toMatch(
+      new RegExp(`^${quang.replace(/[.()]/g, "\\$&")}, inset `),
+    );
+    for (const r of nut)
+      for (const x of r.selectors) {
+        if (x.includes(":hover")) {
+          expect(x).toMatch(/^html\.gd-tulam:not\(\[data-input="touch"\]\) /);
+          expect(x).toContain(":not(:active)");
+        }
+        if (/:(hover|active)/.test(x) && !x.includes(".hud-btn"))
+          expect(x).toContain(":not(:disabled)");
+      }
+    // nhấn: có bóng đổ từ mép trên cho cả ba loại; đứng sau `.active` để nhấn nút đang mở vẫn thấy lún
+    const nhan = nut.at(-1)!;
+    expect(nhan.selectors.map((x) => /\.([\w-]+-btn):active/.exec(x)?.[1])).toEqual([
+      "hud-btn",
+      "act-btn",
+      "shop-act-btn",
+    ]);
+    expect(new Map(nhan.decls).get("box-shadow")).toMatch(/inset 0 4px 5px rgba\(0, 0, 0, 0\.6\)$/);
+  });
+
+  it("UI-07 (#2381): ô tích trên chính `input` gốc: cả khối chỉ áp khi KHÔNG ép màu, không đổi cỡ, viền và dấu tích đủ tương phản, dấu nằm gọn trong ô 22 px, có vòng tiêu điểm", () => {
+    const base = read("./style.css").replace(/\/\*[\s\S]*?\*\//g, "");
+    const khoi = parseMedia(CSS)[1]!;
+    // ép màu thì trình duyệt gỡ gradient / bóng: ô bỏ `appearance` ngoài khối này sẽ mất dấu tích
+    expect(khoi.prelude).toBe("@media (forced-colors: none)");
+    expect(rules.some((r) => r.decls.some(([k]) => /appearance$/.test(k)))).toBe(false);
+    const O = ['.set-row.toggle input[type="checkbox"]', '.sk-filter-check input[type="checkbox"]'];
+    expect(khoi.rules.map((r) => r.selectors)).toEqual(
+      ["", ":checked", ":focus-visible"].map((t) => O.map((o) => `html.gd-tulam ${o}${t}`)),
+    );
+    for (const r of khoi.rules)
+      for (const [k, v] of r.decls) {
+        expect(LAYOUT.test(k) || HEAVY.test(k), k).toBe(false);
+        expect(v).not.toMatch(/!important|url\(/);
+      }
+    // cỡ 22 px do style.css đặt cho CẢ HAI nơi (bỏ `appearance` mà không có cỡ thì ô co về 0)
+    for (const o of ['.set-row.toggle input\\[type="checkbox"\\]', ".sk-filter-check input"])
+      expect(base).toMatch(
+        new RegExp(`\\n${o.replace(/^\./, "\\.")} \\{\\s*width: 22px;\\s*height: 22px;`),
+      );
+    const [thuong, tich, tieuDiem] = khoi.rules.map((r) => new Map(r.decls));
+    expect(thuong!.get("appearance")).toBe("none");
+    // nền ô / viền vàng / dấu mực: >= 3:1 (WCAG 1.4.11)
+    const vang: Rgb = [201, 162, 74];
+    const muc = parseHex("#0b0a08");
+    expect(thuong!.get("background-color")).toBe("#0b0a08");
+    expect(thuong!.get("box-shadow")).toMatch(/^inset 0 0 0 1px rgba\(201, 162, 74, 0\.95\)/);
+    expect(contrast(compositeOver([...vang, 0.95], muc), muc)).toBeGreaterThanOrEqual(3);
+    expect(tich!.get("background-color")).toBe("rgba(201, 162, 74, 1)");
+    expect(contrast(muc, vang)).toBeGreaterThanOrEqual(3);
+    const lop = tich!.get("background-image")!.match(/linear-gradient\(#0b0a08, #0b0a08\)/g)!;
+    const cho = tich!
+      .get("background-position")!
+      .split(", ")
+      .map((c) => c.split(" ").map((x) => parseInt(x, 10)));
+    expect(tich!.get("background-size")).toBe("2px 4px");
+    expect(tich!.get("background-repeat")).toBe("no-repeat");
+    expect(lop).toHaveLength(cho.length);
+    for (const [k, [x, y]] of cho.entries()) {
+      // trong ô, chừa nét viền 2 px; cột kề nhau chạm nhau (dấu liền nét)
+      expect(x! >= 3 && x! + 2 <= 19 && y! >= 3 && y! + 4 <= 19, `${x},${y}`).toBe(true);
+      if (k > 0) expect([x! - cho[k - 1]![0]!, Math.abs(y! - cho[k - 1]![1]!)]).toEqual([2, 2]);
+    }
+    expect(tieuDiem!.get("outline")).toMatch(/^2px solid /);
   });
 });

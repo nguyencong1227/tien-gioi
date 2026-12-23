@@ -398,7 +398,11 @@ export function theHanVuong() {
       if (than[y * W + x]) continue;
       const d = gan(x, y, 7);
       if (d < 1.5) n.set(x, y, P.vien);
-      else if (d < 7) n.phu(x, y, P.quang, 0.5 * (1 - (d - 1.5) / 5.5));
+      else if (d < 7) {
+        // quầng tắt dần từ hông xuống mặt hồ: thân ĐỨNG trên hồ, không nổi như nhãn dán (góp ý B ở #2494)
+        const k = Math.min(1, Math.max(0, (MAT_HO - 4 - y) / 52));
+        n.phu(x, y, P.quang, 0.5 * k * (1 - (d - 1.5) / 5.5));
+      }
     }
 
   // cụm băng nhọn quanh chân
