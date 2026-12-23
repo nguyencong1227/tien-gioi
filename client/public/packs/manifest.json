@@ -435,9 +435,14 @@
       "mapId": "liet_ho_hoang",
       "files": [
         {
+          "path": "map-liet_ho_hoang/scenery.json",
+          "bytes": 17422,
+          "sha256": "83f1fff65fe96ada4456939da57d6a89f139a400c3ce954a63813eb23873b13a"
+        },
+        {
           "path": "map-liet_ho_hoang/tileset_world.png",
-          "bytes": 19712,
-          "sha256": "a3abc26f13f16e823f18a79500f738fc515d429f915e13275aa376f16cbd5ba7"
+          "bytes": 35453,
+          "sha256": "2a6b2af75e4e271371ff9bb1b35b4fb531cf83ed9b9b3f46a7134a9f8beea3d7"
         },
         {
           "path": "map-liet_ho_hoang/visual.json",
@@ -445,7 +450,7 @@
           "sha256": "db77c3185c69ec04f6c8970d6a6eae3b7bc0d3c2a93ff27a9d4e57d4340cd95d"
         }
       ],
-      "bytes": 148988
+      "bytes": 182151
     },
     {
       "id": "map:linh_vien_son",
@@ -453,9 +458,14 @@
       "mapId": "linh_vien_son",
       "files": [
         {
+          "path": "map-linh_vien_son/scenery.json",
+          "bytes": 17296,
+          "sha256": "5683dce6c025acc6c3b647c6cf6db7655e63ba36118650b9b113091fba255c1d"
+        },
+        {
           "path": "map-linh_vien_son/tileset_world.png",
-          "bytes": 19456,
-          "sha256": "676690b593b70a577bde8819ba0f4ad39e6850e9e67a9de76cb1727e986db1ba"
+          "bytes": 35380,
+          "sha256": "aad145817e9ed2d5502eb9cafdba819cd52b8ad0582926cfbf671eb18d8499df"
         },
         {
           "path": "map-linh_vien_son/visual.json",
@@ -463,7 +473,7 @@
           "sha256": "a134ae481cfad3445adda9d5cfa0586e4a7c44b2e18162f7b109a24bfde1a6cf"
         }
       ],
-      "bytes": 149477
+      "bytes": 182697
     },
     {
       "id": "map:ma_xa_hoang",
@@ -563,9 +573,14 @@
       "mapId": "u_hung_linh",
       "files": [
         {
+          "path": "map-u_hung_linh/scenery.json",
+          "bytes": 17334,
+          "sha256": "5d13eff1823665024280d0e831de868036c331cc2e945d2f3fd094ccc1381763"
+        },
+        {
           "path": "map-u_hung_linh/tileset_world.png",
-          "bytes": 19391,
-          "sha256": "5298bf535e1c5d08e39b85c737ae57c7d593d79510e5521a936f665984c8cdf0"
+          "bytes": 37255,
+          "sha256": "e97d060cda28343720aa83b788108eb473de0aebfcf4d0d0e9700c8da27e424b"
         },
         {
           "path": "map-u_hung_linh/visual.json",
@@ -573,7 +588,7 @@
           "sha256": "71b541a8602cc171af5fbfca4218197278869f8fdc14d77442770277f00c3487"
         }
       ],
-      "bytes": 145540
+      "bytes": 180738
     },
     {
       "id": "map:uy_van",
