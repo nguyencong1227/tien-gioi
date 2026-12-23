@@ -59,11 +59,15 @@ describe("gói L0 trong game (client/public/assets/avatar)", () => {
     },
   );
 
-  it("MỌI y phục mà mẫu L0 khai (`outfits`, sáu bộ theo bậc áo bào) và MỌI mã ngoại trang khai (`outfitCodes`) có đủ tệp ở game cho hai giới; bộ theo bậc nào cũng ra được từ bậc 0..9", () => {
+  it("MỌI y phục mà mẫu L0 khai (`outfits`, sáu bộ theo bậc áo bào), MỌI mã ngoại trang khai (`outfitCodes`) và MỌI áo choàng khai (`cloak`) có đủ tệp ở game cho hai giới; bộ theo bậc nào cũng ra được từ bậc 0..9", () => {
     expect(AVATAR_ART_L0.outfits).toHaveLength(6);
     for (const g of ["nam", "nu"] as const) {
       for (const id of AVATAR_ART_L0.outfits)
         expect(fs.existsSync(path.join(GAME, `outfit-${id}-${g}.png`)), `${id} ${g}`).toBe(true);
+      for (const c of AVATAR_ART_L0.cloak ?? [])
+        expect(fs.existsSync(path.join(GAME, `cloak-${c}-${g}.png`)), `áo choàng ${c} ${g}`).toBe(
+          true,
+        );
       for (const c of AVATAR_ART_L0.outfitCodes ?? [])
         expect(fs.existsSync(path.join(GAME, `outfit-${c}-${g}.png`)), `${c} ${g}`).toBe(true);
       for (let bac = 0; bac <= 9; bac++) {
@@ -71,6 +75,21 @@ describe("gói L0 trong game (client/public/assets/avatar)", () => {
         const f = layerFilesOf(spec, AVATAR_ART_L0).outfit;
         expect(fs.existsSync(path.join(GAME, f)), `bậc ${bac} ${g}: ${f}`).toBe(true);
       }
+    }
+  });
+
+  it("MỌI kiếm mà mẫu L0 khai (`weapon` mã + `weaponItems` id vũ khí) có đủ tệp ở game; mọi vũ khí có hình ra đúng tệp từ `layerFilesOf`", () => {
+    const keys = [...AVATAR_ART_L0.weapon.map(String), ...(AVATAR_ART_L0.weaponItems ?? [])];
+    expect(keys.length).toBeGreaterThanOrEqual(14);
+    for (const k of keys) expect(fs.existsSync(path.join(GAME, `weapon-${k}.png`)), k).toBe(true);
+    for (const id of AVATAR_ART_L0.weaponItems ?? []) {
+      const spec = {
+        gender: "nam" as const,
+        look: defaultLook("nam"),
+        defaults: { main: 0, sub: 0 },
+        weapon: id,
+      };
+      expect(layerFilesOf(spec, AVATAR_ART_L0).weapon).toBe(`weapon-${id}.png`);
     }
   });
 

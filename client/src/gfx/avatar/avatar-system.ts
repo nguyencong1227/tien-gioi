@@ -94,6 +94,8 @@ export interface AvatarPlayerView {
   look?: unknown;
   gender: Gender;
   robe?: unknown;
+  /** id vũ khí đang trang bị (`Player.weapon`): chọn tờ kiếm + màu kiếm. */
+  weapon?: unknown;
 }
 
 export interface AvatarFrame {
@@ -152,6 +154,7 @@ export class AvatarSystem {
       look: displayLook(p.look, p.gender),
       defaults: robeDefaults(p.robe),
       bac: robeBacOf(p.robe),
+      weapon: typeof p.weapon === "string" ? p.weapon : "",
     });
   }
 

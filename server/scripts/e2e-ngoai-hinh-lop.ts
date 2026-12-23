@@ -53,6 +53,7 @@ async function main() {
   const { hurtPlayer } = await import("../src/systems/combat.js");
 
   let avatarHits = 0; // số yêu cầu tới /assets/avatar/ (cờ tắt thì phải đứng yên)
+  const avatarFiles = new Set<string>(); // tên tệp (không thư mục) đã được xin từ /assets/avatar/: kiểm client xin ĐÚNG tờ khi đổi y phục / vũ khí / ngoại hình
   let fxHits = 0; // số yêu cầu tới /assets/avatar-fx/ (tờ vệt chiêu, #2365 PR 3; phục vụ từ client/dist; cờ tắt thì phải đứng yên)
   const app = express();
   app.get("/health", (_req, res) => res.json({ ok: true }));
@@ -62,8 +63,9 @@ async function main() {
   });
   app.use(
     "/assets/avatar",
-    (_req, _res, next) => {
+    (req, _res, next) => {
       avatarHits++;
+      avatarFiles.add(req.path.slice(req.path.lastIndexOf("/") + 1));
       next();
     },
     express.static(path.resolve(repoRoot, "docs/art/ngoai-hinh/l0")),
@@ -534,6 +536,53 @@ async function main() {
       "đổi nhuộm: khoá ngoại hình đổi, vẫn hàng ghép",
     );
     ok("chỉ đổi `look` (nhuộm A) cũng dựng lại ngoại hình, vẫn hiện bằng hàng ghép");
+
+    // đổi y phục theo bậc áo bào (#2542), vũ khí trang bị và ngoại trang kiếm / áo choàng / tóc / mặt / hài (#2001): mỗi lần khoá ngoại hình đổi, người chơi VẪN hiện bằng hàng ghép, và client XIN
+    // đúng tờ mới (tờ nào chưa từng được xin thì không thể hiện ra: kiểm bằng danh sách tệp mà máy chủ thử thấy)
+    const doiVaCho = async (nhan: string, doi: () => void, tep: string[]) => {
+      const truoc = ((await ev(ent())) as { look: string }).look;
+      for (const f of tep) must(!avatarFiles.has(f), `${nhan}: tờ ${f} CHƯA bị xin trước khi đổi`);
+      doi();
+      await whenEnt(`s.look !== ${JSON.stringify(truoc)}`, `${nhan}: khoá ngoại hình đổi`);
+      await until(
+        () => tep.every((f) => avatarFiles.has(f)),
+        `${nhan}: client xin ${tep.join(", ")}`,
+        15000,
+      );
+      await whenEnt(
+        `s.shown && s.tex.startsWith("avatar-page-")`,
+        `${nhan}: dựng xong, hiện bằng hàng ghép`,
+        20000,
+      );
+      ok(`${nhan}: xin ${tep.join(" + ")}, vẫn hiện bằng hàng ghép`);
+    };
+    await doiVaCho("pháp bào bậc 3 -> y phục kim_van", () => (me1.robe = "suong_ho_bao"), [
+      "outfit-kim_van-nam.png",
+    ]);
+    await doiVaCho("vũ khí han_vu_kiem -> kiếm theo trang bị", () => (me1.weapon = "han_vu_kiem"), [
+      "weapon-han_vu_kiem.png",
+    ]);
+    await doiVaCho(
+      "ngoại trang kiếm 4",
+      () => {
+        me1.look = encodeLook({ ...decodeLook(me1.look, "nam"), weaponSkin: 4 });
+      },
+      ["weapon-4.png"],
+    );
+    await doiVaCho(
+      "áo choàng 2",
+      () => {
+        me1.look = encodeLook({ ...decodeLook(me1.look, "nam"), cloak: 2 });
+      },
+      ["cloak-2-nam.png"],
+    );
+    await doiVaCho(
+      "tóc 3 + mặt 2 + hài 3",
+      () => {
+        me1.look = encodeLook({ ...decodeLook(me1.look, "nam"), hair: 3, face: 2, boots: 3 });
+      },
+      ["hair-3-back.png", "hair-3-front.png", "face-2.png", "boots-3-nam.png"],
+    );
 
     // ba y phục NGOẠI TRANG trong gói (mã 3-5, #2001): mặc bộ nào thì nạp đúng tờ `outfit-<mã>-<giới>.png`, vẫn hiện bằng hàng ghép
     for (const outfit of [3, 4, 5]) {

@@ -4,9 +4,11 @@ import { fileURLToPath } from "node:url";
 import { beforeAll, describe, expect, it } from "vitest";
 import { defaultLook } from "@tien-gioi/shared";
 import type { RawImage } from "./compose";
+import { rampOf } from "./dye";
 import {
   AVATAR_ART_L0,
   avatarLookKey,
+  CLOAK_COLORS,
   DEFAULT_MAIN,
   DEFAULT_SUB,
   layerFilesOf,
@@ -112,7 +114,9 @@ describe("AvatarLayerStore", () => {
     expect(k2).not.toBe(k0);
     await flush();
     expect(store.assets(k2)!.images.cloak).toBeDefined();
-    expect(store.assets(k2)!.palettes.cloak).toBe(store.assets(k2)!.palettes.outfit);
+    // áo choàng có hình: bảng nhuộm RIÊNG theo mã (CLOAK_COLORS), khác bảng chung của y phục (xem look-assets.test.ts)
+    expect(store.assets(k2)!.palettes.cloak).not.toBe(store.assets(k2)!.palettes.outfit);
+    expect(store.assets(k2)!.palettes.cloak!.main).toEqual(rampOf(CLOAK_COLORS[2]![0]));
     expect(store.assets(k0)!.images.cloak).toBeUndefined();
     expect(calls.filter((f) => f.startsWith("cloak-"))).toEqual(["cloak-2-nam.png"]);
     // mã 3 chưa có hình trong bộ hình này: coi như không mặc, không nạp tờ nào
