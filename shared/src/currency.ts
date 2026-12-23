@@ -136,6 +136,10 @@ export const ITEM_VALUE: Record<string, number> = {
   ho_bi: 380,
   ho_nha: 380,
   ho_cot: 500,
+  // Nguyên liệu Viên tộc (#2472 lát Viên-A3): giá ĐÚNG BẰNG nguyên liệu sói bị thay trong công thức `*_vien`
+  vien_mao: 380,
+  vien_tam_huyet: 380,
+  xuyen_bich_giac: 500,
   // Bộ V Hóa Thần (D1 lát A2): ~x2,8 bộ IV, luôn thấp hơn phí rèn + nguyên liệu
   kiem_nanh_nguyet: 42000,
   bao_huyet_nguyet: 33600,

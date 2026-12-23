@@ -567,6 +567,26 @@ export const HOA_THAN_COP_RECIPES: RecipeDef[] = [
   ]),
 ];
 
+// Bộ V Hóa Thần: ba công thức THAY THẾ bằng nguyên liệu Viên tộc (#2472 lát Viên-A3), cùng khuôn `*_cop`: cùng đầu ra / phí / NPC, đổi 1:1 một phần nguyên liệu sói sang nguyên liệu Viên (cùng giá), vẫn cần
+// nguyên liệu Lang Hoang. Không phải đường tắt: `ho-cop-duong-tat.test.ts` canh thời gian gom.
+export const HOA_THAN_VIEN_RECIPES: RecipeDef[] = [
+  rh("ren_kiem_nanh_nguyet_vien", "kiem_nanh_nguyet", 25200, [
+    ["nanh_nguyet", 9],
+    ["vien_tam_huyet", 5],
+    ["hon_tinh_thien_lang", 2],
+  ]),
+  rh("ren_bao_huyet_nguyet_vien", "bao_huyet_nguyet", 33600, [
+    ["bi_lang_hoang", 12],
+    ["vien_mao", 6],
+    ["cot_lang_vuong", 8],
+  ]),
+  rh("ren_phu_hon_thien_lang_vien", "phu_hon_thien_lang", 21000, [
+    ["nanh_nguyet", 10],
+    ["cot_lang_vuong", 3],
+    ["xuyen_bich_giac", 3],
+  ]),
+];
+
 export const RECIPES: RecipeDef[] = [
   r("ren_lang_nha_kiem", "lang_nha_kiem", [
     ["nanh_soi", 8],
@@ -615,6 +635,7 @@ export const RECIPES: RecipeDef[] = [
   ...DO_KIEP_RECIPES,
   ...PHU_RECIPES,
   ...HOA_THAN_COP_RECIPES,
+  ...HOA_THAN_VIEN_RECIPES,
 ];
 
 export const RECIPE_BY_ID: Record<string, RecipeDef> = Object.fromEntries(
