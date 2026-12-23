@@ -9,9 +9,9 @@ import { composeFrame, type RawImage } from "./gfx/avatar/compose";
 import { rowFrameCount } from "./gfx/avatar/row-compose";
 import {
   AVATAR_ART_L0,
-  DEFAULT_MAIN,
-  DEFAULT_SUB,
   avatarLookKey,
+  robeBacOf,
+  robeDefaults,
   type AvatarArtManifest,
   type AvatarLookSpec,
 } from "./gfx/avatar/look-assets";
@@ -54,9 +54,12 @@ export function frameAt(nowMs: number, startMs: number, count: number, fps: numb
   return ((f % count) + count) % count;
 }
 
-/** Mọi thứ bộ ghép cần để dựng ngoại hình xem trước (không có pháp bào: màu y phục mặc định của mẫu). */
-export function previewSpec(gender: Gender, look: Look): AvatarLookSpec {
-  return { gender, look, defaults: { main: DEFAULT_MAIN, sub: DEFAULT_SUB } };
+/**
+ * Mọi thứ bộ ghép cần để dựng ngoại hình xem trước. `robe` = id pháp bào đang mặc (bộ y phục theo bậc + màu gốc như ngoài game, `AvatarSystem.lookKeyFor`); không truyền / không mặc =
+ * Phàm Nhân (áo vải, màu mặc định), đúng như người mới tạo nhân vật: màn tạo nhân vật nạp trước được tờ y phục mà trong game người đó dùng.
+ */
+export function previewSpec(gender: Gender, look: Look, robe: unknown = ""): AvatarLookSpec {
+  return { gender, look, defaults: robeDefaults(robe), bac: robeBacOf(robe) };
 }
 
 /** Phần của kho ảnh mà lõi xem trước dùng (`AvatarLayerStore` khớp cấu trúc này). */
@@ -98,8 +101,8 @@ export class LookPreviewCore {
   }
 
   /** Đặt ngoại hình cần xem (mỗi lần đổi bắt đầu nạp ảnh còn thiếu; đồng hồ chờ "thiếu gói" tính lại). */
-  setLook(gender: Gender, look: Look): void {
-    const spec = previewSpec(gender, look);
+  setLook(gender: Gender, look: Look, robe: unknown = ""): void {
+    const spec = previewSpec(gender, look, robe);
     const specKey = avatarLookKey(spec, this.manifest);
     if (specKey === this.specKey) return;
     this.specKey = specKey;

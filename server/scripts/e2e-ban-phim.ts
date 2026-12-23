@@ -184,6 +184,7 @@ async function main() {
   const chromeDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-kb-chrome-"));
   process.env.DATA_DIR = dataDir;
   const { defineRooms } = await import("../src/rooms/WorldRoom.js");
+  const { syncPublicPos } = await import("../src/systems/movement.js");
   const { addMonster } = await import("../src/systems/test-helpers.js");
   const { giveItem } = await import("../src/systems/inventory.js");
   const { spawnLoot } = await import("../src/systems/loot.js");
@@ -305,8 +306,13 @@ async function main() {
     world.map = Object.create(world.map, { monsterCapOf: { value: () => 0 } });
     world.state.monsters.clear();
     world.mctrl.clear();
-    me.x = getMap(DEFAULT_MAP_ID)!.townPx.x + getMap(DEFAULT_MAP_ID)!.townPx.r + 500;
-    me.y = getMap(DEFAULT_MAP_ID)!.townPx.y;
+    const wildX = Math.round(
+      getMap(DEFAULT_MAP_ID)!.townPx.x + getMap(DEFAULT_MAP_ID)!.townPx.r + 500,
+    );
+    const wildY = Math.round(getMap(DEFAULT_MAP_ID)!.townPx.y);
+    me.x = wildX;
+    me.y = wildY;
+    syncPublicPos(me);
     const [nearId, midId, farId] = [40, 150, 300].map(
       (dx) => addMonster(world, "tho", me.x + dx, me.y).id,
     ) as string[];
@@ -316,7 +322,7 @@ async function main() {
     // quái đứng yên: không để chúng đuổi / làm máu người chơi dao động
     for (const id of [nearId, midId, farId, offId]) world.mctrl.get(id).nextWander = Infinity;
     await t.waitFor(
-      `window.__scene.monsters.size === 4 && Math.abs((window.__scene.predX ?? 0) - ${Math.round(me.x)}) < 200`,
+      `(() => { const s = window.__scene; const sm = s.state.players.get(s.sid); return s.monsters.size === 4 && !!sm && Math.abs(sm.px - ${wildX}) <= 2 && Math.abs(sm.py - ${wildY}) <= 2 && Math.abs((s.predX ?? 0) - ${wildX}) < 200; })()`,
       "cảnh có bốn quái và người chơi ở chỗ mới",
     );
     await sleep(300);
@@ -590,8 +596,15 @@ async function main() {
 
     // ---- 9. Túi đồ: mũi tên chuyển ô, Enter dùng đan ----
     // về giữa trấn (khu an toàn: quái không đánh, không hồi sinh quái): máu thấp mà gặp quái hồi sinh gần đó thì chết, kiểm chập chờn
-    me.x = getMap(DEFAULT_MAP_ID)!.townPx.x;
-    me.y = getMap(DEFAULT_MAP_ID)!.townPx.y + 150;
+    const townX = Math.round(getMap(DEFAULT_MAP_ID)!.townPx.x);
+    const townY = Math.round(getMap(DEFAULT_MAP_ID)!.townPx.y + 150);
+    me.x = townX;
+    me.y = townY;
+    syncPublicPos(me);
+    await t.waitFor(
+      `(() => { const s = window.__scene; const sm = s.state.players.get(s.sid); return !!sm && Math.abs(sm.px - ${townX}) < 30 && Math.abs(sm.py - ${townY}) <= 2; })()`,
+      "về giữa trấn",
+    );
     giveItem(world, sid, "hoi_huyet_dan", 3);
     me.hp = 30;
     await waitUntil(async () =>
@@ -646,12 +659,15 @@ async function main() {
 
     // ---- 10. Nói chuyện NPC chỉ bằng phím ----
     const npc = NPC_BY_ID["truong_tran"];
-    me.x = npc.x;
+    const npcX = Math.round(npc.x);
+    const npcY = Math.round(npc.y + 20);
+    me.x = npcX;
     // đứng sát Trưởng trấn (20 px): từ khi có Lão Phù ở (+40, -40) quanh tâm trấn (G, #1071) điểm cách 50 px cách đều hai NPC nên `closestNpcId` thành `lao_phu`
-    me.y = npc.y + 20;
+    me.y = npcY;
+    syncPublicPos(me);
     world.ctrl.get(sid).lastHitAt = 0;
     await t.waitFor(
-      `Math.abs(window.__scene.predX - ${Math.round(npc.x)}) < 40 && Math.abs(window.__scene.predY - ${Math.round(npc.y + 20)}) < 40 && window.__scene.closestNpcId === 'truong_tran'`,
+      `(() => { const s = window.__scene; const sm = s.state.players.get(s.sid); return !!sm && Math.abs(sm.px - ${npcX}) <= 2 && Math.abs(sm.py - ${npcY}) <= 2 && Math.abs(s.predX - ${npcX}) < 40 && Math.abs(s.predY - ${npcY}) < 40 && s.closestNpcId === 'truong_tran'; })()`,
       "đứng cạnh Trưởng trấn",
     );
     await t.waitFor(
@@ -729,12 +745,15 @@ async function main() {
 
     // ---- 11. Cửa hàng chỉ bằng phím ----
     const duoc = NPC_BY_ID["duoc_su"];
+    const duocX = Math.round(duoc.x);
+    const duocY = Math.round(duoc.y + 50);
     changeCoin(world, sid, 500);
-    me.x = duoc.x;
-    me.y = duoc.y + 50;
+    me.x = duocX;
+    me.y = duocY;
+    syncPublicPos(me);
     world.ctrl.get(sid).lastHitAt = 0;
     await t.waitFor(
-      `Math.abs(window.__scene.predX - ${Math.round(duoc.x)}) < 40 && Math.abs(window.__scene.predY - ${Math.round(duoc.y + 50)}) < 40 && window.__scene.closestNpcId === 'duoc_su'`,
+      `(() => { const s = window.__scene; const sm = s.state.players.get(s.sid); return !!sm && Math.abs(sm.px - ${duocX}) <= 2 && Math.abs(sm.py - ${duocY}) <= 2 && Math.abs(s.predX - ${duocX}) < 40 && Math.abs(s.predY - ${duocY}) < 40 && s.closestNpcId === 'duoc_su'; })()`,
       "đứng cạnh Lão Dược Sư",
     );
     await press(t, K.f);
@@ -1269,17 +1288,24 @@ async function main() {
       world.ctrl.get(sidB).lastHitAt = 0;
     };
     // hai người đứng ngoài trấn (trong trấn không thách đấu được), cạnh nhau, trong tầm nhìn của nhau
-    me.x = getMap(DEFAULT_MAP_ID)!.townPx.x + getMap(DEFAULT_MAP_ID)!.townPx.r + 500;
-    me.y = pb.y = getMap(DEFAULT_MAP_ID)!.townPx.y;
-    pb.x = me.x + 90;
+    const ax = Math.round(
+      getMap(DEFAULT_MAP_ID)!.townPx.x + getMap(DEFAULT_MAP_ID)!.townPx.r + 500,
+    );
+    const ty = Math.round(getMap(DEFAULT_MAP_ID)!.townPx.y);
+    const bx = ax + 90;
+    me.x = ax;
+    me.y = pb.y = ty;
+    pb.x = bx;
+    syncPublicPos(me);
+    syncPublicPos(pb);
     calmWorld();
     await t.waitFor(
-      `window.__scene.players.size >= 2 && Math.abs(window.__scene.predX - ${Math.round(me.x)}) < 100`,
+      `(() => { const s = window.__scene; const sm = s.state.players.get(s.sid); return s.players.size >= 2 && !!sm && Math.abs(sm.px - ${ax}) <= 2 && Math.abs(sm.py - ${ty}) <= 2 && Math.abs(s.predX - ${ax}) < 100; })()`,
       "A thấy B",
     );
     // hình của B phải thật sự trượt tới vị trí mới ngoài trấn và nằm trong khung nhìn của A (lúc mới đặt toạ độ còn đang ở trong trấn)
     await t.waitFor(
-      `Array.from(window.__scene.players.entries()).some(([id, e]) => { const sp = window.__scene.state.players.get(id); return id !== window.__scene.sid && !!sp && Math.abs((sp.px ?? sp.x) - ${Math.round(pb.x)}) < 20 && Math.abs(e.root.x - ${Math.round(pb.x)}) < 60 && window.__scene.cameras.main.worldView.contains(e.root.x, e.root.y); })`,
+      `Array.from(window.__scene.players.entries()).some(([id, e]) => { const sp = window.__scene.state.players.get(id); return id !== window.__scene.sid && !!sp && Math.abs(sp.px - ${bx}) <= 2 && Math.abs(sp.py - ${ty}) <= 2 && Math.abs(e.root.x - ${bx}) < 60 && window.__scene.cameras.main.worldView.contains(e.root.x, e.root.y); })`,
       "hình của B nằm trong khung nhìn của A",
     );
     await sleep(300);
@@ -1375,6 +1401,7 @@ async function main() {
     );
     // đồng đạo ra khỏi tầm nhìn: báo bằng toast, không mở menu
     pb.x = me.x + 1500;
+    syncPublicPos(pb);
     await t.waitFor(
       `!Array.from(window.__scene.players.entries()).some(([id, e]) => id !== window.__scene.sid && window.__scene.cameras.main.worldView.contains(e.root.x, e.root.y) && !!window.__scene.state.players.get(id))`,
       "B ra khỏi tầm nhìn của A",
@@ -1559,11 +1586,14 @@ async function main() {
     const longBefore = invCount("long_tho");
     const baoBefore = invCount("tho_nhung_bao");
     const smith = NPC_BY_ID["tho_ren"];
-    me.x = smith.x;
-    me.y = smith.y + 50;
+    const smithX = Math.round(smith.x);
+    const smithY = Math.round(smith.y + 50);
+    me.x = smithX;
+    me.y = smithY;
+    syncPublicPos(me);
     world.ctrl.get(sid).lastHitAt = 0;
     await t.waitFor(
-      `Math.abs(window.__scene.predX - ${Math.round(smith.x)}) < 40 && Math.abs(window.__scene.predY - ${Math.round(smith.y + 50)}) < 40 && window.__scene.closestNpcId === 'tho_ren'`,
+      `(() => { const s = window.__scene; const sm = s.state.players.get(s.sid); return !!sm && Math.abs(sm.px - ${smithX}) <= 2 && Math.abs(sm.py - ${smithY}) <= 2 && Math.abs(s.predX - ${smithX}) < 40 && Math.abs(s.predY - ${smithY}) < 40 && s.closestNpcId === 'tho_ren'; })()`,
       "đứng cạnh Thợ rèn",
     );
     await press(t, K.f);
@@ -1615,11 +1645,14 @@ async function main() {
 
     // ---- 16. Qua cổng bằng phím F (CUỐI CÙNG: người chơi sang phòng khác) ----
     const portal = getMap(DEFAULT_MAP_ID)!.portals[0];
-    me.x = portal.x;
-    me.y = portal.y + 30;
+    const portalX = Math.round(portal.x);
+    const portalY = Math.round(portal.y + 30);
+    me.x = portalX;
+    me.y = portalY;
+    syncPublicPos(me);
     world.ctrl.get(sid).lastHitAt = 0;
     await t.waitFor(
-      `!!window.__scene.nearPortal && Math.hypot(window.__scene.predX - ${portal.x}, window.__scene.predY - ${portal.y}) < 80`,
+      `(() => { const s = window.__scene; const sm = s.state.players.get(s.sid); return !!s.nearPortal && !!sm && Math.abs(sm.px - ${portalX}) <= 2 && Math.abs(sm.py - ${portalY}) <= 2 && Math.hypot(s.predX - ${portal.x}, s.predY - ${portal.y}) < 80; })()`,
       "đứng trong vùng cổng",
     );
     await sleep(700); // vị trí thật của server đuổi kịp (server kiểm khoảng cách tới cổng)

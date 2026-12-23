@@ -1094,7 +1094,7 @@ export class WorldScene extends Phaser.Scene {
       onLookSalon: (msg) => !this.isReconnecting && this.room.send(LOOK_MSG.salon, msg),
       getMyAppearance: () => {
         const me = this.me();
-        return me ? { look: me.look, gender: me.gender } : undefined;
+        return me ? { look: me.look, gender: me.gender, robe: me.robe } : undefined;
       },
       onDuelChallenge: (name) =>
         !this.isReconnecting && this.room.send(DUEL_MSG.challenge, { name }),

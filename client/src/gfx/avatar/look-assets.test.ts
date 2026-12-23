@@ -1,8 +1,8 @@
 // Từ ngoại hình tới tệp lớp / khoá chung hàng / bảng nhuộm (mục 81, L2): mã chưa có hình quy về bộ khởi đầu của ô; khoá gom người cùng hình + cùng màu.
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
-import { describe, expect, it } from "vitest";
-import { defaultLook, ITEMS, RARITY_COLORS, type Look } from "@tien-gioi/shared";
+import { beforeAll, describe, expect, it } from "vitest";
+import { COSMETICS, defaultLook, ITEMS, RARITY_COLORS, type Look } from "@tien-gioi/shared";
 import { LAYER_NAMES } from "./anchors";
 import { rampOf } from "./dye";
 import {
@@ -16,6 +16,10 @@ import {
   DEFAULT_SUB,
   layerFilesOf,
   layerPalettesOf,
+  OUTFIT_BAC,
+  OUTFIT_COLORS,
+  outfitByBac,
+  robeBacOf,
   robeDefaults,
   type AvatarArtManifest,
   type AvatarLookSpec,
@@ -232,5 +236,178 @@ describe("layerPalettesOf / robeDefaults", () => {
       [],
     ])
       expect(robeDefaults(v), String(v)).toEqual({ main: DEFAULT_MAIN, sub: DEFAULT_SUB });
+  });
+});
+
+// ---- Y phục: theo BẬC áo bào và theo MÃ ngoại trang `outfit` (#2542 PR 2, B 24/12) ----
+const BO_DU: AvatarArtManifest = { ...AVATAR_ART_L0, outfitCodes: [3, 4, 5] };
+const outfitOf = (s: AvatarLookSpec, m: AvatarArtManifest = BO_DU) => layerFilesOf(s, m).outfit;
+const withBac = (bac: number | undefined, over: Partial<Look> = {}, g: "nam" | "nu" = "nam") => ({
+  ...spec(over, g),
+  ...(bac === undefined ? {} : { bac }),
+});
+
+describe("bảng y phục khớp công cụ sinh hình của I", () => {
+  let compose: { OUTFIT_BAC: string[]; Y_PHUC_MAU: Record<number, number[]> };
+  beforeAll(async () => {
+    compose = (await import(
+      fileURLToPath(new URL("../../../scripts/avatar/compose.mjs", import.meta.url))
+    )) as typeof compose;
+  });
+
+  it("`OUTFIT_BAC` giống `OUTFIT_BAC` của compose.mjs (cùng id, cùng thứ tự bậc)", () => {
+    expect([...OUTFIT_BAC]).toEqual(compose.OUTFIT_BAC);
+  });
+
+  it("`OUTFIT_COLORS` giống `Y_PHUC_MAU` của compose.mjs (màu gốc áo ngoại trang)", () => {
+    expect(Object.keys(OUTFIT_COLORS).sort()).toEqual(Object.keys(compose.Y_PHUC_MAU).sort());
+    for (const [code, pair] of Object.entries(compose.Y_PHUC_MAU))
+      expect([...OUTFIT_COLORS[Number(code)]!], code).toEqual(pair);
+  });
+});
+
+describe("robeBacOf: bậc áo bào từ id pháp bào", () => {
+  it("pháp bào thật: bậc = reqRealm của món (1 Luyện Khí ... 9 Độ Kiếp)", () => {
+    const eg: Record<string, number> = {
+      tho_nhung_bao: 1,
+      xich_lan_bao: 2,
+      suong_ho_bao: 3,
+      han_lang_bao: 4,
+      bao_huyet_nguyet: 5,
+      bao_lan_giao: 6,
+      bao_hao_quang: 9,
+    };
+    for (const [id, bac] of Object.entries(eg)) expect(robeBacOf(id), id).toBe(bac);
+  });
+
+  it("không mặc / id lạ / khoá prototype / không phải chuỗi / món KHÔNG phải áo bào -> 0 (Phàm Nhân)", () => {
+    for (const v of [
+      "",
+      "khong_co",
+      "constructor",
+      "__proto__",
+      "toString",
+      7,
+      null,
+      undefined,
+      {},
+    ])
+      expect(robeBacOf(v), String(v)).toBe(0);
+    expect(robeBacOf("lang_nha_kiem")).toBe(0); // kiếm
+    expect(ITEMS.find((i) => i.id === "lang_nha_kiem")?.equip?.slot).toBe("weapon");
+  });
+});
+
+describe("outfitByBac: bộ theo bậc áo bào, thiếu hình thì lùi bậc", () => {
+  it("mẫu L0 có đủ sáu bộ: bậc 0..5 ra đúng bộ, bậc cao hơn (Hóa Thần trở lên) dùng bộ cuối", () => {
+    expect(AVATAR_ART_L0.outfits.slice().sort()).toEqual([...OUTFIT_BAC].sort());
+    OUTFIT_BAC.forEach((id, bac) => expect(outfitByBac(AVATAR_ART_L0, bac), id).toBe(id));
+    for (const bac of [6, 7, 9, 99])
+      expect(outfitByBac(AVATAR_ART_L0, bac), String(bac)).toBe("tien_bao");
+  });
+
+  it("CHƯA BIẾT bậc (thiếu, âm, lẻ, NaN, chuỗi) -> bộ mẫu (mục đầu = dao_bao); bậc 0 là bậc THẬT = vai_tho", () => {
+    expect(AVATAR_ART_L0.outfits[0]).toBe("dao_bao");
+    for (const v of [undefined, null, -1, 1.5, NaN, Infinity, "2", {}])
+      expect(outfitByBac(AVATAR_ART_L0, v), String(v)).toBe("dao_bao");
+    expect(outfitByBac(AVATAR_ART_L0, 0)).toBe("vai_tho");
+  });
+
+  it("bậc thiếu hình lùi về bậc thấp hơn gần nhất CÓ hình; không có bậc thấp hơn thì mục đầu; danh sách rỗng -> dao_bao", () => {
+    const m: AvatarArtManifest = { ...AVATAR_ART_L0, outfits: ["dao_bao", "kim_van"] };
+    expect(outfitByBac(m, 3)).toBe("kim_van");
+    expect(outfitByBac(m, 4)).toBe("kim_van"); // vu_y thiếu -> kim_van
+    expect(outfitByBac(m, 9)).toBe("kim_van"); // tien_bao, vu_y thiếu -> kim_van
+    expect(outfitByBac(m, 2)).toBe("dao_bao"); // phap_y thiếu -> dao_bao
+    expect(outfitByBac(m, 0)).toBe("dao_bao"); // vai_tho thiếu, không có bậc thấp hơn -> mục đầu
+    const k: AvatarArtManifest = { ...AVATAR_ART_L0, outfits: ["kim_van", "dao_bao"] };
+    expect(outfitByBac(k, 0)).toBe("kim_van"); // mục đầu của bộ này
+    expect(outfitByBac({ ...AVATAR_ART_L0, outfits: [] }, 3)).toBe("dao_bao");
+  });
+});
+
+describe("layerFilesOf: ô y phục theo bậc áo bào và theo mã ngoại trang", () => {
+  it("không có áo ngoại trang: tệp y phục theo bậc, riêng giới; bậc không rõ giữ bộ mẫu (như trước #2542)", () => {
+    expect(outfitOf(withBac(0))).toBe("outfit-vai_tho-nam.png");
+    expect(outfitOf(withBac(1, {}, "nu"))).toBe("outfit-dao_bao-nu.png");
+    expect(outfitOf(withBac(3, {}, "nu"))).toBe("outfit-kim_van-nu.png");
+    expect(outfitOf(withBac(7))).toBe("outfit-tien_bao-nam.png");
+    expect(outfitOf(withBac(undefined))).toBe("outfit-dao_bao-nam.png");
+  });
+
+  it("áo ngoại trang CÓ hình (mã 3 / 4 / 5): `outfit-<mã>-<giới>.png`, đè lên bộ theo bậc ở MỌI bậc", () => {
+    for (const bac of [0, 1, 3, 9])
+      for (const g of ["nam", "nu"] as const)
+        for (const code of [3, 4, 5])
+          expect(outfitOf(withBac(bac, { outfit: code }, g)), `${bac} ${g} ${code}`).toBe(
+            `outfit-${code}-${g}.png`,
+          );
+  });
+
+  it("mã ngoại trang CHƯA có hình (0, 1, 2, 6, rác) hoặc bộ hình không khai `outfitCodes` -> bộ theo bậc; gói L0 khai đủ ba mã có tờ", () => {
+    for (const v of [0, 1, 2, 6, 99, -3, 2.5, NaN])
+      expect(outfitOf(withBac(2, { outfit: v })), String(v)).toBe("outfit-phap_y-nam.png");
+    expect(AVATAR_ART_L0.outfitCodes).toEqual([3, 4, 5]);
+    expect(outfitOf(withBac(2, { outfit: 3 }), AVATAR_ART_L0)).toBe("outfit-3-nam.png");
+    expect(outfitOf(withBac(2, { outfit: 3 }), { ...AVATAR_ART_L0, outfitCodes: undefined })).toBe(
+      "outfit-phap_y-nam.png",
+    );
+    expect(outfitOf(withBac(2, { outfit: 3 }), { ...AVATAR_ART_L0, outfitCodes: [] })).toBe(
+      "outfit-phap_y-nam.png",
+    );
+  });
+
+  it("các lớp khác KHÔNG đổi theo ô y phục (chỉ `outfit` đổi)", () => {
+    const a = layerFilesOf(withBac(1), BO_DU);
+    const b = layerFilesOf(withBac(4, { outfit: 5 }), BO_DU);
+    expect({ ...b, outfit: "" }).toEqual({ ...a, outfit: "" });
+  });
+});
+
+describe("avatarLookKey / layerPalettesOf theo y phục", () => {
+  const key = (s: AvatarLookSpec, m: AvatarArtManifest = BO_DU) => avatarLookKey(s, m);
+  const mainOf = (s: AvatarLookSpec, m: AvatarArtManifest = BO_DU) =>
+    layerPalettesOf(s, m).outfit!.main;
+
+  it("khoá ĐỔI theo bộ y phục (bậc khác bộ), KHÔNG đổi khi hai bậc cùng ra một bộ (bậc 5 và 9 = tien_bao)", () => {
+    expect(key(withBac(1))).not.toBe(key(withBac(2)));
+    expect(key(withBac(0))).not.toBe(key(withBac(1)));
+    expect(key(withBac(5))).toBe(key(withBac(9)));
+    expect(key(withBac(1, { outfit: 3 }))).not.toBe(key(withBac(1, { outfit: 4 })));
+    expect(key(withBac(1, { outfit: 3 }))).not.toBe(key(withBac(1)));
+  });
+
+  it("áo ngoại trang CÓ hình: màu gốc là của áo (OUTFIT_COLORS), màu pháp bào không còn tác dụng; hai người khác pháp bào cùng áo cùng nhuộm DÙNG CHUNG hàng", () => {
+    const a = withBac(1, { outfit: 4 });
+    const b = { ...withBac(3, { outfit: 4 }), defaults: { main: 0x123456, sub: 0x654321 } };
+    expect(mainOf(a)).toEqual(rampOf(OUTFIT_COLORS[4]![0]));
+    expect(layerPalettesOf(a, BO_DU).outfit!.sub).toEqual(rampOf(OUTFIT_COLORS[4]![1]));
+    expect(mainOf(b)).toEqual(mainOf(a));
+    // khác bậc áo bào thì tệp y phục đã khác nhưng áo NGOẠI TRANG không phụ thuộc bậc: khoá trùng
+    expect(key(b)).toBe(key({ ...a, defaults: b.defaults }));
+    expect(key(b)).toBe(key(withBac(3, { outfit: 4 })));
+  });
+
+  it("áo ngoại trang: nhuộm (dyeA / dyeB 1..16) vẫn THẮNG màu gốc của áo", () => {
+    const dyed = withBac(1, { outfit: 5, dyeA: 2 });
+    expect(mainOf(dyed)).not.toEqual(rampOf(OUTFIT_COLORS[5]![0]));
+    expect(mainOf(dyed)).toEqual(dyePaletteOf(dyed.look, dyed.defaults).main);
+    expect(layerPalettesOf(dyed, BO_DU).outfit!.sub).toEqual(rampOf(OUTFIT_COLORS[5]![1]));
+  });
+
+  it("không mặc áo ngoại trang có hình: màu gốc vẫn là của pháp bào (spec.defaults); mã chưa có hình không đổi màu", () => {
+    const s = { ...withBac(2, { outfit: 6 }), defaults: { main: 0x445566, sub: 0x665544 } };
+    expect(mainOf(s)).toEqual(rampOf(0x445566));
+    expect(key(s)).toContain("445566.665544");
+    const khongKhai = { ...AVATAR_ART_L0, outfitCodes: [] };
+    expect(mainOf({ ...s, look: { ...s.look, outfit: 3 } }, khongKhai)).toEqual(rampOf(0x445566));
+  });
+
+  it("MỌI mã trong `OUTFIT_COLORS` là mã áo ngoại trang thật của `COSMETICS` (ô outfit)", () => {
+    for (const code of Object.keys(OUTFIT_COLORS))
+      expect(
+        COSMETICS.some((c) => c.slot === "outfit" && c.code === Number(code)),
+        code,
+      ).toBe(true);
   });
 });

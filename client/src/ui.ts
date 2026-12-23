@@ -345,7 +345,7 @@ export interface UiCallbacks {
   /** Hộp thoại Thợ Tóc (#2000 L5 phần 3): gửi `lookSalon { npcId, look }` (nội dung đã qua `salonPayload`; máy chủ làm sạch lại theo luật `salon`, kiểm tầm NPC, thu phí) */
   onLookSalon?: (msg: { npcId: string; look: string }) => void;
   /** Ngoại hình công khai của chính mình (`Player.look` / `Player.gender`), `undefined` khi chưa có người chơi */
-  getMyAppearance?: () => { look: unknown; gender: unknown } | undefined;
+  getMyAppearance?: () => { look: unknown; gender: unknown; robe?: unknown } | undefined;
   onDuelChallenge?: (name: string) => void;
   onDuelAccept?: (from: string) => void;
   onDuelDecline?: (from: string) => void;
