@@ -97,7 +97,7 @@ import {
 import { mountPerfOverlay } from "./gfx/perf-overlay";
 import { browserPacksEnv, initPacks, packs } from "./gfx/packs";
 import { bindHdGate, createHdGate } from "./gfx/hd-gate";
-import { isReducedMotion } from "./a11y";
+import { gameCanvasEl, isReducedMotion } from "./a11y";
 
 // Lõi hiển thị M5 (#322): đặt data-form / data-orient / data-input và --safe-*, --vw, --vh lên <html> SỚM, trước khi dựng giao diện.
 applyGdVariant(document.documentElement, location.search); // giao diện bản tự làm (#1830) BẬT mặc định (mục 90); `?gd=cu` gỡ lớp quay về bản cũ
@@ -1050,6 +1050,9 @@ async function start(room: Room, mapId: string) {
     fps: { limit: fpsLimitFor(q0.targetFps) },
     scene: [activeScene],
   });
+  // Canvas focus được bằng mã (`tabindex="-1"`): `returnFocus` trả focus về đây sau khi đóng hộp mở từ NPC (nợ (c) của #2000). Phaser dựng canvas lúc boot nên làm cả khi sẵn sàng.
+  gameCanvasEl();
+  game.events.once(Phaser.Core.Events.READY, () => void gameCanvasEl());
   attachScale(game as unknown as GameLike, {
     getDisplay,
     onDisplayChange: (cb) => onDisplayChange(() => cb()),

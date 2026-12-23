@@ -36,6 +36,11 @@ body {
 #game canvas {
   display: block;
 }
+/* Canvas nhận focus bằng mã (`tabindex="-1"`, `a11y.gameCanvasEl`: trả focus sau khi đóng hộp). Toàn màn hình, không phải điều khiển: không vẽ vòng focus. */
+#game canvas:focus,
+#game canvas:focus-visible {
+  outline: none;
+}
 button {
   font: inherit;
   cursor: pointer;
