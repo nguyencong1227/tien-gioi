@@ -174,7 +174,7 @@ describe("UI-09 huy hiệu trạng thái", () => {
       expect([id, co(3, 2), co(16, 17)]).toEqual([id, hai, hai]);
     });
   });
-  it("mỗi hình một DÁNG riêng: mặt nạ hình (khác màu đế) của hai trạng thái bất kỳ lệch >= 18 điểm (gần nhau nhất: Vỡ giáp là tấm khiên của Hộ thể nứt đôi, lệch 22 + khác đế)", () => {
+  it("mỗi hình một DÁNG riêng: mặt nạ hình (khác màu đế) của hai trạng thái bất kỳ lệch >= 25 điểm", () => {
     const mat = trangThai().map(([, hai], k) => {
       const p = khung("UI-09", 20, k);
       const nen = hai ? ["58,22,26", "38,12,18"] : ["20,52,40", "10,32,25"];
@@ -186,6 +186,6 @@ describe("UI-09 huy hiệu trạng thái", () => {
     });
     for (let a = 0; a < mat.length; a++)
       for (let b = a + 1; b < mat.length; b++)
-        expect(mat[a]!.filter((v, i) => v !== mat[b]![i]).length).toBeGreaterThanOrEqual(18);
+        expect(mat[a]!.filter((v, i) => v !== mat[b]![i]).length).toBeGreaterThanOrEqual(25);
   });
 });
