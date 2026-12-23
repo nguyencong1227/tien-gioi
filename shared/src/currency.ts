@@ -299,6 +299,14 @@ export const COIN_DROPS: Record<string, CoinDrop> = {
   bach_van_manh_ho: { chance: 0.9, min: 480, max: 760 },
   ho_liet_vuong: { chance: 0.9, min: 520, max: 810 },
   bach_ngach_ho: { chance: 0.9, min: 550, max: 850 },
+  // Viên tộc ở Linh Viên Sơn (#2420 lát Viên-A1): CHƯA SINH (nhóm "bi_canh" của `currency.test.ts`: chen giữa Hổ tộc theo `exp`); đo lại khi cho sinh
+  da_vien: { chance: 0.9, min: 370, max: 540 },
+  vien_con: { chance: 0.9, min: 384, max: 560 },
+  vien_linh: { chance: 0.9, min: 395, max: 585 },
+  thong_ty_vien: { chance: 0.9, min: 420, max: 640 },
+  vien_tinh_anh: { chance: 0.9, min: 470, max: 730 },
+  thinh_kinh_bach_vien: { chance: 0.9, min: 500, max: 780 },
+  bach_mi_vien_ton: { chance: 0.9, min: 570, max: 890 },
   // Quái Nguyên Anh (M7.5b): cao hơn loài Kim Đan cùng vai nhưng PHẢI giữ thứ tự theo `exp` với mọi loài khác (`currency.test.ts`: Xích Mãng exp 900 rơi ~225,
   // Hắc Giao exp 3200 rơi ~395 nên Cốt Tượng / Độc Tước, exp ~1300, nằm giữa hai mức đó). Số khởi đầu, M7.9 hiệu chỉnh theo `docs/CAN_BANG.md`
   han_lang: { chance: 0.8, min: 75, max: 165 },
