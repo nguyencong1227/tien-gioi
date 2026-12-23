@@ -271,7 +271,7 @@ export class AvatarController {
   /** Số trang giữ sẵn (không huỷ khi bộ xếp hàng thu nhỏ): `prewarmPages` (mặc định `AVATAR_PREWARM_PAGES`) kẹp trong `[0, maxPages]`. */
   private get warmFloor(): number {
     const n = this.o.prewarmPages ?? AVATAR_PREWARM_PAGES;
-    return Math.max(0, Math.min(Number.isFinite(n) ? Math.floor(n) : 0, this.o.maxPages));
+    return Math.max(0, Math.min(Number.isNaN(n) ? 0 : Math.floor(n), this.o.maxPages));
   }
 
   /**

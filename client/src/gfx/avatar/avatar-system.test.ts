@@ -4,11 +4,7 @@ import { fileURLToPath } from "node:url";
 import { beforeAll, describe, expect, it } from "vitest";
 import { AVATAR_FRAME, defaultLook, type Gender } from "@tien-gioi/shared";
 import type { RawImage } from "./compose";
-import {
-  AVATAR_PREWARM_PAGES,
-  type AvatarControllerScene,
-  type AvatarUser,
-} from "./avatar-controller";
+import type { AvatarControllerScene, AvatarUser } from "./avatar-controller";
 import {
   AVATAR_PAGE_COLS,
   AVATAR_PAGE_LINES,
@@ -275,7 +271,7 @@ describe("AvatarSystem", () => {
     const names = (n: number) => Array.from({ length: n }, (_, i) => `avatar-page-${i}`);
     expect([...make("low").pages.keys()].sort()).toEqual(names(2));
     for (const tier of ["mid", "high", "ultra"] as const)
-      expect([...make(tier).pages.keys()].sort(), tier).toEqual(names(AVATAR_PREWARM_PAGES));
+      expect([...make(tier).pages.keys()].sort(), tier).toEqual(names(4));
     expect(make("mid").sys.controller.stats().composed).toBe(0);
   });
 

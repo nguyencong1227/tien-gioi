@@ -984,6 +984,8 @@ describe("AvatarController: tạo trước trang canvas (#2594)", () => {
     expect(pages({ pageCells: 8, lines: 1, maxPages: 3, prewarmPages: 99 })).toHaveLength(3);
     for (const v of [0, -2, Number.NaN, Number.NEGATIVE_INFINITY])
       expect(pages({ ...small, prewarmPages: v }), String(v)).toEqual([]);
+    expect(pages({ ...small, prewarmPages: Number.POSITIVE_INFINITY })).toHaveLength(3); // "mọi trang": kẹp theo trần
+    expect(AVATAR_PREWARM_PAGES).toBe(4); // = trần trang của bậc Vừa (`perf-budget.json` pagesByTier.mid): tạo trước không vượt ngân sách trang ghép của bậc Vừa
     expect(pages({ ...small, maxPages: 0 })).toEqual([]);
   });
 
@@ -1075,16 +1077,18 @@ describe("AvatarController: tạo trước trang canvas (#2594)", () => {
     ctl.tick(1000); // dọn: hàng quá hạn bị gỡ, bộ xếp bỏ trang trống (trang 0); trang tạo trước (1) đứng trên mức còn lại -> huỷ; trang 0 là trang ĐẦU (prewarmPages = 1) nên được giữ sống
     expect([...pages.keys()]).toEqual(["avatar-page-0"]);
 
-    // không giữ trang đầu nào (prewarmPages = 0): bộ xếp bỏ trang nào thì huỷ trang đó như trước
-    const none = costly({ ...small, prewarmPages: 0, trimEveryMs: 100, idleMs: 100 });
-    const w = U();
-    none.ctl.bind(w, "A", "walk", "down", 0);
-    none.ctl.tick(0);
-    none.ctl.tick(1);
-    expect([...none.pages.keys()].sort()).toEqual(["avatar-page-0", "avatar-page-1"]);
-    none.ctl.unbind(w);
-    none.ctl.tick(1000);
-    expect([...none.pages.keys()]).toEqual([]);
+    // không giữ trang đầu nào (prewarmPages = 0 hoặc NaN): bộ xếp bỏ trang nào thì huỷ trang đó như trước (NaN không được làm "không bao giờ huỷ")
+    for (const v of [0, Number.NaN]) {
+      const none = costly({ ...small, prewarmPages: v, trimEveryMs: 100, idleMs: 100 });
+      const w = U();
+      none.ctl.bind(w, "A", "walk", "down", 0);
+      none.ctl.tick(0);
+      none.ctl.tick(1);
+      expect([...none.pages.keys()].sort(), String(v)).toEqual(["avatar-page-0", "avatar-page-1"]);
+      none.ctl.unbind(w);
+      none.ctl.tick(1000);
+      expect([...none.pages.keys()], String(v)).toEqual([]);
+    }
   });
 
   it("các trang ĐẦU (`prewarmPages`) sống qua lần dọn khi bộ xếp hàng thu nhỏ, trang vượt quá số đó bị huỷ; ghi vào trang giữ sẵn sau đó không dựng canvas mới", () => {
