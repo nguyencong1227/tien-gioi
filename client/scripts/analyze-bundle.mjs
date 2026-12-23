@@ -22,7 +22,12 @@ import zlib from "node:zlib";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { transformSync } from "esbuild";
-import { LAZY_UI_CHUNK_RE, MAP_FILES_CHUNK_RE } from "./check-perf-budget.mjs";
+import {
+  LAZY_UI_CHUNK_RE,
+  MAP_FILES_CHUNK_RE,
+  onDemandEntries,
+  onDemandOwner,
+} from "./check-perf-budget.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -385,13 +390,23 @@ export function splitCodeAndMapData(chunks, mapFilesLimitKb) {
  * @param {number} budgetMaxGzipKb trần tổng MÃ
  * @param {number | undefined} mapFilesLimitKb trần riêng của dữ liệu bản đồ
  * @param {number | undefined} [lazyUiLimitKb] trần riêng của chunk UI nạp lười
+ * @param {Record<string, number> | undefined} [onDemandLimits] `static.lazyOnDemand` (#2576): trần riêng từng chunk UI nạp theo nhu cầu; chunk khớp tên không tính vào trần MÃ (cùng luật `checkTotalJsGzip`)
  */
-export function budgetFigures(jsChunks, budgetMaxGzipKb, mapFilesLimitKb, lazyUiLimitKb) {
+export function budgetFigures(
+  jsChunks,
+  budgetMaxGzipKb,
+  mapFilesLimitKb,
+  lazyUiLimitKb,
+  onDemandLimits,
+) {
   const { code: nonMap, data } = splitCodeAndMapData(jsChunks, mapFilesLimitKb);
   const lazyDeclared = typeof lazyUiLimitKb === "number";
   const isLazy = (c) => lazyDeclared && LAZY_UI_CHUNK_RE.test(path.basename(c.fileName));
   const lazy = nonMap.filter(isLazy);
-  const code = nonMap.filter((c) => !isLazy(c));
+  const od = onDemandEntries(onDemandLimits);
+  const isOnDemand = (c) => !isLazy(c) && onDemandOwner(od, path.basename(c.fileName)) !== null;
+  const onDemand = nonMap.filter(isOnDemand);
+  const code = nonMap.filter((c) => !isLazy(c) && !isOnDemand(c));
   const gz9 = (list) => list.reduce((a, c) => a + zlib.gzipSync(c.code, { level: 9 }).length, 0);
   const gzDefault = (list) => list.reduce((a, c) => a + zlib.gzipSync(c.code).length, 0);
   const codeGzipKb = Number((gz9(code) / 1024).toFixed(2));
@@ -401,6 +416,7 @@ export function budgetFigures(jsChunks, budgetMaxGzipKb, mapFilesLimitKb, lazyUi
     viteCodeGzipKb,
     mapFilesGzipKb: Number((gz9(data) / 1024).toFixed(2)),
     lazyUiGzipKb: Number((gz9(lazy) / 1024).toFixed(2)),
+    onDemandGzipKb: Number((gz9(onDemand) / 1024).toFixed(2)),
     remainingBudgetKb: Number((budgetMaxGzipKb - codeGzipKb).toFixed(2)),
     viteRemainingBudgetKb: Number((budgetMaxGzipKb - viteCodeGzipKb).toFixed(2)),
   };
@@ -497,6 +513,8 @@ export async function analyzeClientBundle(options = {}) {
   let mapFilesLimitKb; // trần RIÊNG của dữ liệu bản đồ (`mapFilesGzipKb`, #1283)
   /** @type {number | undefined} */
   let lazyUiLimitKb; // trần RIÊNG của chunk UI nạp lười (`lazyUiGzipKb`, #1702)
+  /** @type {Record<string, number> | undefined} */
+  let onDemandLimits; // trần RIÊNG từng chunk UI nạp theo nhu cầu (`lazyOnDemand`, #2576)
   const budgetPath = path.resolve(clientDir, "perf-budget.json");
   if (fs.existsSync(budgetPath)) {
     try {
@@ -515,6 +533,9 @@ export async function analyzeClientBundle(options = {}) {
       if (typeof budget.static?.lazyUiGzipKb === "number") {
         lazyUiLimitKb = budget.static.lazyUiGzipKb;
       }
+      if (budget.static?.lazyOnDemand && typeof budget.static.lazyOnDemand === "object") {
+        onDemandLimits = budget.static.lazyOnDemand;
+      }
     } catch {
       // Dùng mặc định
     }
@@ -526,9 +547,10 @@ export async function analyzeClientBundle(options = {}) {
     viteCodeGzipKb,
     mapFilesGzipKb,
     lazyUiGzipKb,
+    onDemandGzipKb,
     remainingBudgetKb,
     viteRemainingBudgetKb,
-  } = budgetFigures(jsChunks, budgetMaxGzipKb, mapFilesLimitKb, lazyUiLimitKb);
+  } = budgetFigures(jsChunks, budgetMaxGzipKb, mapFilesLimitKb, lazyUiLimitKb, onDemandLimits);
   const totalGzipKb = Number((gzipBytes / 1024).toFixed(2));
 
   // Kích thước hiển thị dạng thập phân (decimal KB) như Vite build log
@@ -573,6 +595,8 @@ export async function analyzeClientBundle(options = {}) {
     mapFilesLimitKb,
     lazyUiGzipKb,
     lazyUiLimitKb,
+    onDemandGzipKb,
+    onDemandLimits,
     breakdown,
     uiPanels: UI_PANEL_SECTIONS,
     lazyOptimization: {
@@ -667,6 +691,15 @@ export function formatConsoleReport(report) {
   if (report.lazyUiLimitKb !== undefined) {
     lines.push(
       `Chunk UI lười    : ${report.lazyUiGzipKb} / ${report.lazyUiLimitKb} KiB (trần riêng, không tính vào trần mã)`,
+    );
+  }
+  if (report.onDemandLimits && Object.keys(report.onDemandLimits).length) {
+    lines.push(
+      `Chunk UI theo nhu cầu: ${report.onDemandGzipKb} KiB gộp (${Object.entries(
+        report.onDemandLimits,
+      )
+        .map(([n, kb]) => `${n} <= ${kb}`)
+        .join(", ")}; trần riêng từng chunk, không tính vào trần mã)`,
     );
   }
   if (report.startupBreakdown) {
