@@ -134,6 +134,7 @@ export function pose(anim, f) {
     ngoi: 0, // 1 = khoá đất theo gối / tay (quỳ, ngồi) thay vì chỉ theo bàn chân
     dau: 0.5, // đầu ngả theo bao nhiêu phần độ ngả của lưng
     hair: 0,
+    mat: 0, // cột tờ mặt: 0 = mở mắt, 1 = nhắm mắt
     legL: { a: 0, k: 0 },
     legR: { a: 0, k: 0 },
     armL: { a: 3, s: 7, e: 8 },
@@ -261,7 +262,7 @@ export function pose(anim, f) {
         armL: { a: -10, s: 9, e: 14 },
         lean: 5,
         twist: 8,
-        back: 6,
+        back: 8,
         legR: [12, 8],
         legL: [-10, 0],
       },
@@ -281,9 +282,9 @@ export function pose(anim, f) {
     const K = [
       // giơ kiếm quá đầu bằng hai tay, người ngả sau
       {
-        armR: { a: 142, s: 4, e: 22 },
+        armR: { a: 90, s: 8, e: 66 },
         wp: { a: 205, s: 0 },
-        armL: { a: 132, s: 4, e: 30 },
+        armL: { a: 84, s: 8, e: 70 },
         lean: -5,
         twist: 0,
         legR: [-6, 0],
@@ -336,10 +337,10 @@ export function pose(anim, f) {
     p.hair = f === 1 || f === 2 ? 1 : 0;
   } else if (anim === "cast_sweep") {
     const K = [
-      // lấy đà: kiếm đưa ngang ra bên phải người, thân vặn theo
+      // lấy đà: kiếm chếch xuống phía ngoài bên phải người (đưa ngang hẳn thì lưỡi kiếm lọt ra ngoài khung), thân vặn theo
       {
-        armR: { a: 24, s: 62, e: 20 },
-        wp: { a: 50, s: 78 },
+        armR: { a: 6, s: 20, e: 50 },
+        wp: { a: 24, s: 52 },
         armL: { a: 30, s: 12, e: 40 },
         lean: 2,
         twist: -26,
@@ -348,12 +349,12 @@ export function pose(anim, f) {
       },
       // quét ngang qua trước mặt
       {
-        armR: { a: 82, s: 6, e: 0 },
+        armR: { a: 60, s: 6, e: 30 },
         wp: { a: 88, s: -8 },
         armL: { a: -16, s: 16, e: 26 },
         lean: 8,
         twist: 12,
-        back: 5,
+        back: 10,
         legR: [18, 14],
         legL: [-16, 0],
       },
@@ -452,7 +453,7 @@ export function pose(anim, f) {
     // kết ấn / thủ thế: hai tay chụm trước ngực, kiếm dựng đứng trước người; chân đứng yên
     const K = [
       // đưa tay lên
-      { armR: { a: 26, s: 0, e: 58 }, armL: { a: 26, s: 0, e: 58 }, wp: { a: 132, s: -4 } },
+      { armR: { a: 14, s: 0, e: 66 }, armL: { a: 14, s: 0, e: 66 }, wp: { a: 132, s: -4 } },
       // kết ấn: hai bàn tay chụm giữa ngực, kiếm dựng đứng
       { armR: { a: 40, s: -16, e: 86 }, armL: { a: 40, s: -16, e: 86 }, wp: { a: 178, s: -6 } },
       // vận khí: giữ ấn, ngực nở
@@ -463,7 +464,7 @@ export function pose(anim, f) {
         breath: 1,
       },
       // xả ấn
-      { armR: { a: 20, s: 2, e: 34 }, armL: { a: 20, s: 2, e: 34 }, wp: { a: 70, s: 4 } },
+      { armR: { a: 20, s: 2, e: 34 }, armL: { a: 20, s: 2, e: 34 }, wp: { a: 55, s: 4 } },
     ][f];
     Object.assign(p, { armR: K.armR, armL: K.armL, wp: K.wp, breath: K.breath ?? 0 });
     p.lean = f === 1 || f === 2 ? -1 : 0;
@@ -566,12 +567,14 @@ export function pose(anim, f) {
     p.dau = [0.5, 0.7, 1, 1.2, 1.4][f];
     p.back = [0, 2, 2, 5, 7][f];
     p.hair = f === 0 ? 1 : 0;
+    p.mat = f >= 2 ? 1 : 0; // sụp gối thì mắt khép
   } else if (anim === "meditate") {
     // đả tọa: ngồi xếp bằng, hai tay đặt trong lòng, kiếm gác ngang đùi; chỉ hơi thở nhấp nhô (hai hình, như `idle`)
     const chan = { a: 66, k: 10, s: 60, s2: -74 };
     p.legR = { ...chan };
     p.legL = { ...chan };
     p.ngoi = 1;
+    p.mat = 1; // nhắm mắt suốt
     p.breath = [0, 0, 1, 1][f];
     p.hair = [0, 1, 1, 0][f];
     p.armR = { a: 10, s: 12, e: 58, s2: -40 };

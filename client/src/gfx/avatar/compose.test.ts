@@ -110,11 +110,25 @@ describe("parseAnchors: bảng neo thật của I", () => {
     }
   });
 
-  it("`facePose` là trường TÙY CHỌN (B, 23/12): gói hiện tại không có trường này thì mọi khung đọc ra 0; có thì đọc đúng số", () => {
+  it("`facePose` là trường TÙY CHỌN (B, 23/12): gói CŨ không có trường này thì mọi khung đọc ra 0; gói hiện tại (I, 23/12) đọc đúng bảng", () => {
     for (const size of SIZES) {
-      const a = anchorsOf(size);
-      for (const [, anims] of a.frames)
-        for (const [, list] of anims) for (const f of list) expect(f.facePose).toBe(0);
+      const raw = rawAnchors(size);
+      const moi = parseAnchors(raw);
+      const cu = structuredClone(raw);
+      for (const anims of Object.values(cu.khung_hinh as Record<string, Record<string, any[]>>))
+        for (const list of Object.values(anims)) for (const f of list) delete f.facePose;
+      const doc = parseAnchors(cu);
+      expect(moi.ok && doc.ok).toBe(true);
+      if (!moi.ok || !doc.ok) continue;
+      let nham = 0;
+      for (const [d, anims] of moi.anchors.frames)
+        for (const [anim, list] of anims)
+          list.forEach((f, i) => {
+            expect(f.facePose).toBe(raw.khung_hinh[d][anim][i].facePose);
+            expect(doc.anchors.frames.get(d)!.get(anim)![i]!.facePose).toBe(0);
+            nham += f.facePose;
+          });
+      expect(nham).toBeGreaterThan(0);
     }
     const r = mutate((a) => (a.khung_hinh.down.idle[1].facePose = 3));
     expect(r.ok).toBe(true);

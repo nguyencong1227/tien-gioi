@@ -44,8 +44,12 @@ export function collectDistFiles(dir, baseDir = dir) {
  */
 export function buildPrecacheUrls(distDir, allFiles) {
   // 1. Lọc các file không thuộc /packs/ và KHÔNG BAO GIỜ đưa gói tài nguyên riêng (/assets-private/, mục 63: cấm phân phối lại, chỉ máy chủ phục vụ) vào precache
+  // Chunk mã GỠ LỖI / GIẢ LẬP (`ui-debug-mock-<băm>.js`, #2516): chỉ `?debug=1` / `?ambush=mock` dùng; người chơi thật không được tải nó, kể cả lúc cài service worker.
   const normalFiles = allFiles.filter(
-    (rel) => !rel.startsWith("/packs/") && !rel.startsWith("/assets-private/"),
+    (rel) =>
+      !rel.startsWith("/packs/") &&
+      !rel.startsWith("/assets-private/") &&
+      !/^\/assets\/ui-debug-mock-[\w-]+\.js$/.test(rel),
   );
   const precacheUrls = ["/", ...normalFiles];
 

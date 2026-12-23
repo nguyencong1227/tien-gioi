@@ -75,7 +75,7 @@ export const CHUP = {
       ]);
     },
     chu_thich:
-      "ảnh chụp bản tự làm ĐANG BẬT trong game (Cài đặt): khung 1 thanh trượt (giữ hình gốc, vàng), khung 2 ô đã tích (ấn vàng, dấu tích pixel), khung 3 ô chưa tích",
+      "ảnh chụp bản tự làm ĐANG BẬT (Cài đặt), ba lát cắt rời nên chữ bị cụt: 1 thanh trượt (hình gốc, vàng), 2 ô đã tích (ấn vàng, dấu tích pixel), 3 ô chưa tích",
   },
   "UI-08": {
     tam: "hud",
