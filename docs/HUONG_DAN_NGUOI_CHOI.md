@@ -630,7 +630,7 @@ Chi tiết thiết kế: [docs/THIET_KE_LUA_CHON_CUOI.md](THIET_KE_LUA_CHON_CUOI
 | Hồ Lâm Hải | 128 × 112 | Mị Ảnh Trạm (nam), rừng của Hồ tộc, nhánh phụ phía đông Hắc Phong Cốc, quái và hai trùm Hồ tộc (Trúc Cơ → Kim Đan), hai NPC trạm giao ba việc phụ |
 | Ma Xà Hoang | 128 × 112 | Hương Hỏa Trạm (nam), bãi hoang của Xà tộc, nhánh phụ phía tây Âm Sương Trạch, quái và hai trùm Xà tộc (Kim Đan), chưa có NPC |
 | U Hùng Lĩnh | 128 × 112 | Thệ Ấn Trạm (nam), sơn mạch tuyết của Hùng tộc, nhánh phụ phía tây Hàn Vân Lĩnh. Đang xây dựng |
-| Liệt Hổ Hoang | 128 × 112 | Tranh Cường Trạm (nam), rừng cỏ sắc của Hổ tộc, nhánh phụ phía đông Lang Hoang, quái Hổ tộc (Hóa Thần) và một trùm, chưa có NPC |
+| Liệt Hổ Hoang | 128 × 112 | Tranh Cường Trạm (nam), rừng cỏ sắc của Hổ tộc, nhánh phụ phía đông Lang Hoang, quái Hổ tộc (Hóa Thần) và một trùm, hai NPC ở trạm và một việc phụ |
 | Linh Viên Sơn | 128 × 112 | Thính Kinh Trạm (nam), sơn mạch chùa của Viên tộc, nhánh phụ phía đông Uy Vân Kinh, quái Viên tộc (Hóa Thần), chưa có NPC |
 | Linh Hư Bí Cảnh | 64 × 64 | Bí cảnh (vào qua Thủ môn) |
 

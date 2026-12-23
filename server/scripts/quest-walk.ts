@@ -23,6 +23,7 @@ import {
   HAC_PHONG_ID,
   HAN_VAN_ID,
   HO_LAM_HAI_ID,
+  LIET_HO_HOANG_ID,
   LANG_HOANG_ID,
   UY_VAN_ID,
   TRIEU_KHU_ID,
@@ -87,7 +88,10 @@ export const MAP_ORDER = [
  * Bản đồ NHÁNH PHỤ (ngoài mạch chính `MAP_ORDER`) đã có NPC / nhiệm vụ: id -> bản đồ cha có cổng phụ dẫn vào (#2106 lát 1: Hồ Lâm Hải vào từ Hắc Phong Cốc).
  * Giữ `MAP_ORDER` là chuỗi tuyến tính (đi tới / lui bằng chỉ số); nhánh phụ chỉ là một bước rẽ từ cha, nên `findPortalTo` và `isMapReachableForQuest` đi qua cha.
  */
-export const BRANCH_PARENT: Readonly<Record<string, string>> = { [HO_LAM_HAI_ID]: HAC_PHONG_ID };
+export const BRANCH_PARENT: Readonly<Record<string, string>> = {
+  [HO_LAM_HAI_ID]: HAC_PHONG_ID,
+  [LIET_HO_HOANG_ID]: LANG_HOANG_ID,
+};
 
 /** Mọi bản đồ có NPC giao nhiệm vụ: mạch chính + nhánh phụ (nguồn cho `--phu all` và các bất biến phủ nhiệm vụ). */
 export const QUEST_MAP_IDS: readonly string[] = [...MAP_ORDER, ...Object.keys(BRANCH_PARENT)];
@@ -695,6 +699,7 @@ export function isMapReachableForQuest(
     [KIEM_TRACH_ID]: 8,
     [THIEN_MON_HA_ID]: 9,
     [HO_LAM_HAI_ID]: 2, // nhánh phụ Trúc Cơ - Kim Đan (cha Hắc Phong Cốc, đòi 1)
+    [LIET_HO_HOANG_ID]: 5, // nhánh phụ Hóa Thần (cha Lang Hoang)
   };
   const r = minRealm?.realm ?? 0;
   const targetReq = mapReqRealm[targetMapId] ?? 0;
