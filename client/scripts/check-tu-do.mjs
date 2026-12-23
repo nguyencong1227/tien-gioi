@@ -117,7 +117,7 @@ try {
   const load = async (avatar = true) => {
     await evalJs("window.__isOldPage = true; 0");
     await send("Page.navigate", {
-      url: `${BASE_URL}/?skills=mock&n=4&realm=4&debug=1${avatar ? "&avatar=lop" : ""}`,
+      url: `${BASE_URL}/?skills=mock&n=4&realm=4&debug=1${avatar ? "&avatar=lop" : "&avatar=cu"}`,
     });
     const ready = await waitUntilTrue(
       () =>

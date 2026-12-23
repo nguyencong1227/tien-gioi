@@ -193,7 +193,7 @@ try {
     mobile: false,
   });
   servePack = true;
-  await load("debug=1");
+  await load("avatar=cu&debug=1");
   const off = await J(
     "({ panels: document.querySelectorAll('.look-pick').length, radios: document.querySelectorAll('#login-gender input[type=radio]').length })",
   );
