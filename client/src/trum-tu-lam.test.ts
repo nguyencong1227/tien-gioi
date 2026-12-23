@@ -43,6 +43,7 @@ const CASES = [
   ["van_kiem_oan_hon", "T-17", "atlas-dai_thua"],
   ["ngu_to_tan_tran", "T-18", "atlas-dai_thua"],
   ["tan_bang_lao_to", "T-19", "atlas-do_kiep"],
+  ["ho_hoang_tan_hon", "T-20", "atlas-do_kiep"],
 ] as const;
 const GOI: Record<string, string> = Object.fromEntries(CASES.map(([id, , goi]) => [id, goi]));
 
@@ -276,5 +277,21 @@ describe("Trùm tự làm: mỗi trùm một nét nhận dạng", () => {
     expect(
       vung(p, (_r, _g, b, a) => a >= 80 && a < 255 && b > 220, 0, p.w, 0, p.h),
     ).toBeGreaterThanOrEqual(8);
+  });
+  it("Hổ Hoàng Tàn Hồn: thân lông ĐEN THAN, vằn than hồng trên thân, bờm lửa dọc gáy, đuôi cháy thành lửa, mắt rực + nanh kiếm, nửa sau tan thành tàn tro (bán trong suốt)", () => {
+    const p = moi("ho_hoang_tan_hon");
+    const than = (r: number, g: number, b: number, a: number) =>
+      a === 255 && r > 200 && g > 110 && b < 120 && r > b + 90;
+    expect(
+      vung(p, (r, g, b, a) => a === 255 && r + g + b < 200, 30, 110, 30, 78),
+    ).toBeGreaterThanOrEqual(900);
+    expect(vung(p, than, 36, 92, 44, 62)).toBeGreaterThanOrEqual(90);
+    expect(vung(p, than, 40, 98, 22, 42)).toBeGreaterThanOrEqual(140);
+    expect(vung(p, than, 2, 20, 8, 32)).toBeGreaterThanOrEqual(12);
+    expect(dem(p, (r, g, b) => r === 0xff && g === 0xf0 && b === 0xa0)).toBeGreaterThanOrEqual(3);
+    expect(dem(p, (r, g, b) => r === 0xf0 && g === 0xe8 && b === 0xd8)).toBeGreaterThanOrEqual(10);
+    expect(vung(p, (_r, _g, _b, a) => a >= 30 && a < 255, 0, 40, 30, 80)).toBeGreaterThanOrEqual(
+      200,
+    );
   });
 });
