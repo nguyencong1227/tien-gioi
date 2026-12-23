@@ -2213,6 +2213,43 @@ export const MONSTERS: MonsterKind[] = [
     element: "kim",
     art: { like: "ho", tint: 0xbfc4cc },
   },
+  // ---- Hai trùm Viên tộc ở Linh Viên Sơn (mục 83 lát Viên-A2, #2443; `docs/QUAI_YEU_TOC_DE_XUAT.md` mục 11.3): kind trùm mượn hình `ho` + `tint` (KHÔNG vẽ), CHƯA SINH. ĐẶT Ở CUỐI MONSTERS.
+  {
+    id: "vien_lao_to",
+    name: "Đại Thánh Viên",
+    minDanger: 0.85,
+    hp: 99500,
+    atk: 190,
+    speed: 130,
+    radius: 22,
+    aggro: 300,
+    attackRange: 50,
+    attackCd: 1500,
+    exp: 104400,
+    level: 22,
+    color: 0x6a5038,
+    boss: true,
+    element: "moc",
+    art: { like: "ho", tint: 0x6a5038 },
+  },
+  {
+    id: "thinh_phap_vien_vuong",
+    name: "Thính Pháp Viên Vương",
+    minDanger: 0.92,
+    hp: 221030,
+    atk: 422,
+    speed: 125,
+    radius: 22,
+    aggro: 300,
+    attackRange: 50,
+    attackCd: 1500,
+    exp: 232000,
+    level: 24,
+    color: 0xc8c4bc,
+    boss: true,
+    element: "kim",
+    art: { like: "ho", tint: 0xc8c4bc },
+  },
 ];
 
 /** Người chơi cao hơn quái quá số bậc này thì tu vi bắt đầu giảm */
@@ -2360,6 +2397,9 @@ export const MONSTER_CAP: Record<string, number> = {
   vien_tinh_anh: 0,
   thinh_kinh_bach_vien: 0,
   bach_mi_vien_ton: 0,
+  // Hai trùm Viên (#2443 lát Viên-A2): CHƯA sinh
+  vien_lao_to: 0,
+  thinh_phap_vien_vuong: 0,
 };
 /**
  * Loài quái CHỈ do trùm triệu hồi (#887): không sinh ngoài hoang, `exp` 0, không bảng rơi đồ / Linh thạch (`DROP_TABLES` / `COIN_DROPS` KHÔNG có mục), không nhiệm vụ / kiếp

@@ -594,3 +594,61 @@ describe("Viên tộc: Hóa Thần, cùng nhịp Dã Lang (không cày sớm, kh
     }
   });
 });
+
+// ---- Hai trùm Viên tộc ở Linh Viên Sơn (lát Viên-A2, #2443): CHƯA SINH. ----
+const TRUM_VIEN = ["vien_lao_to", "thinh_phap_vien_vuong"] as const;
+
+describe("Viên tộc: hai trùm (lát Viên-A2): kind `boss: true` mượn khung ho, bộ chiêu qua `bossViolations`", () => {
+  it("dữ liệu: bậc Hóa Thần, `art` mượn `ho` (radius <= 6 px), CHƯA SINH, máu / công ngang trùm Uy Vân Kinh cùng vai", () => {
+    for (const id of TRUM_VIEN) {
+      const m = MONSTER_BY_ID[id];
+      expect(m.boss, id).toBe(true);
+      expect(MONSTER_REALM[id], id).toBe(5);
+      expect(m.art?.like, id).toBe("ho");
+      expect(Math.abs(m.radius - MONSTER_BY_ID.ho.radius), id).toBeLessThanOrEqual(6);
+      for (const map of ["linh_vien_son", "lac_ha", "uy_van"])
+        expect(getMap(map)!.monsterCapOf(id), `${map} ${id}`).toBe(0);
+    }
+    expect(monsterArtViolations()).toEqual([]);
+    const pairs = [
+      ["vien_lao_to", "huyet_hai_lao_ma"],
+      ["thinh_phap_vien_vuong", "huyet_ma_ho_phap"],
+    ] as const;
+    for (const [id, neo] of pairs) {
+      expect(MONSTER_BY_ID[id].hp, id).toBe(MONSTER_BY_ID[neo].hp);
+      expect(MONSTER_BY_ID[id].atk, id).toBe(MONSTER_BY_ID[neo].atk);
+      expect(bossStep(bossDef(id)).step, id).toBe(bossStep(bossDef(neo)).step);
+    }
+  });
+
+  it("bộ chiêu: Đại Thánh không triệu hồi / hồi máu, cuồng nộ từ 55 %; Thính Pháp gọi một Thính Kinh Bạch Viên từ 50 %, cuồng nộ từ 25 %, có chiêu hồi cắt được", () => {
+    const nho = bossDef("vien_lao_to");
+    const chuong = bossDef("thinh_phap_vien_vuong");
+    expect(nho.maxAdds).toBe(0);
+    expect(nho.abilities.some((a) => a.shape.t === "heal" || a.shape.t === "summon")).toBe(false);
+    expect(nho.phases.map((p) => p.fromHp)).toEqual([1, 0.55]);
+    expect(chuong.maxAdds).toBe(1);
+    expect(chuong.phases.map((p) => p.fromHp)).toEqual([1, 0.5, 0.25]);
+    expect(chuong.abilities.find((a) => a.shape.t === "summon")?.shape).toEqual({
+      t: "summon",
+      kind: "thinh_kinh_bach_vien",
+      count: 1,
+    });
+    expect(chuong.abilities.some((a) => a.shape.t === "heal")).toBe(true);
+    expect(bossViolations([nho, chuong])).toEqual([]);
+  });
+
+  it("mỗi đòn <= 55 % khí huyết tối đa; trùm chương cần ĐỘI (1-2 người không hạ, 3-4 người hạ trong <= 3 phút)", () => {
+    for (const id of TRUM_VIEN)
+      for (const h of hitFractions(bossDef(id)))
+        expect(h.fraction, `${id}.${h.ability}`).toBeLessThanOrEqual(ASSUME_BOSS.maxHitFraction);
+    const d = bossDef("thinh_phap_vien_vuong");
+    for (const party of [1, 2])
+      expect(summarizeBossFights(d, party, 3).winRate, `${party}`).toBe(0);
+    for (const party of [3, 4]) {
+      const s = summarizeBossFights(d, party, 3);
+      expect(s.winRate, `${party}`).toBe(1);
+      expect(s.realMinutes!, `${party}`).toBeLessThanOrEqual(3);
+    }
+  });
+});
