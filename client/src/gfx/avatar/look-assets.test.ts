@@ -344,11 +344,14 @@ describe("layerFilesOf: ô y phục theo bậc áo bào và theo mã ngoại tra
           );
   });
 
-  it("mã ngoại trang CHƯA có hình (0, 1, 2, 6, rác) hoặc bộ hình không khai `outfitCodes` (mẫu L0 hiện tại) -> bộ theo bậc", () => {
+  it("mã ngoại trang CHƯA có hình (0, 1, 2, 6, rác) hoặc bộ hình không khai `outfitCodes` -> bộ theo bậc; gói L0 khai đủ ba mã có tờ", () => {
     for (const v of [0, 1, 2, 6, 99, -3, 2.5, NaN])
       expect(outfitOf(withBac(2, { outfit: v })), String(v)).toBe("outfit-phap_y-nam.png");
-    expect(AVATAR_ART_L0.outfitCodes ?? []).toEqual([]);
-    expect(outfitOf(withBac(2, { outfit: 3 }), AVATAR_ART_L0)).toBe("outfit-phap_y-nam.png");
+    expect(AVATAR_ART_L0.outfitCodes).toEqual([3, 4, 5]);
+    expect(outfitOf(withBac(2, { outfit: 3 }), AVATAR_ART_L0)).toBe("outfit-3-nam.png");
+    expect(outfitOf(withBac(2, { outfit: 3 }), { ...AVATAR_ART_L0, outfitCodes: undefined })).toBe(
+      "outfit-phap_y-nam.png",
+    );
     expect(outfitOf(withBac(2, { outfit: 3 }), { ...AVATAR_ART_L0, outfitCodes: [] })).toBe(
       "outfit-phap_y-nam.png",
     );
@@ -396,9 +399,8 @@ describe("avatarLookKey / layerPalettesOf theo y phục", () => {
     const s = { ...withBac(2, { outfit: 6 }), defaults: { main: 0x445566, sub: 0x665544 } };
     expect(mainOf(s)).toEqual(rampOf(0x445566));
     expect(key(s)).toContain("445566.665544");
-    expect(mainOf({ ...s, look: { ...s.look, outfit: 3 } }, AVATAR_ART_L0)).toEqual(
-      rampOf(0x445566),
-    );
+    const khongKhai = { ...AVATAR_ART_L0, outfitCodes: [] };
+    expect(mainOf({ ...s, look: { ...s.look, outfit: 3 } }, khongKhai)).toEqual(rampOf(0x445566));
   });
 
   it("MỌI mã trong `OUTFIT_COLORS` là mã áo ngoại trang thật của `COSMETICS` (ô outfit)", () => {

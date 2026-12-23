@@ -36,8 +36,10 @@ import {
   avatarTableMd,
   avatarVerdict,
   parseAvatarStats,
+  parseLayerStoreStats,
   RENDERER_JS,
   summarizeAvatarWindow,
+  summarizeLayerStoreWindow,
 } from "./avatar-perf.mjs";
 import {
   AVATAR_CAST_PLAN,
@@ -764,10 +766,21 @@ try {
         : null;
     // Số đo hệ ngoại hình (cộng dồn từ lúc dựng cảnh) ở ĐẦU cửa sổ lấy mẫu: lấy hiệu với số ở cuối ra số trong cửa sổ
     const AVATAR_STATS_JS = `JSON.stringify(window.__scene && window.__scene.avatar ? window.__scene.avatar.controller.stats() : null)`;
+    const AVATAR_STORE_STATS_JS = `JSON.stringify(window.__scene && window.__scene.avatar && window.__scene.avatar.store && window.__scene.avatar.store.stats ? window.__scene.avatar.store.stats() : null)`;
     const avatarStart = sc.avatar
       ? parseAvatarStats(
           (await cdpSend("Runtime.evaluate", { expression: AVATAR_STATS_JS, returnByValue: true }))
             ?.result?.result?.value,
+        )
+      : null;
+    const avatarStoreStart = sc.avatar
+      ? parseLayerStoreStats(
+          (
+            await cdpSend("Runtime.evaluate", {
+              expression: AVATAR_STORE_STATS_JS,
+              returnByValue: true,
+            })
+          )?.result?.result?.value,
         )
       : null;
     // Bot ĐI LẠI / chém / ra vào trong cả cửa sổ lấy mẫu (avatar-driver.mjs): bot giả đứng yên chỉ cần một hàng idle mỗi người
@@ -851,6 +864,16 @@ try {
             ?.result?.result?.value,
         )
       : null;
+    const avatarStoreEnd = sc.avatar
+      ? parseLayerStoreStats(
+          (
+            await cdpSend("Runtime.evaluate", {
+              expression: AVATAR_STORE_STATS_JS,
+              returnByValue: true,
+            })
+          )?.result?.result?.value,
+        )
+      : null;
 
     // Tên bộ dựng hình WebGL THẬT của trang (điều kiện của A: bảng ghi rõ GPU thật hay phần mềm), chỉ đọc cho kịch bản ngoại hình
     const renderer = sc.avatar
@@ -919,6 +942,9 @@ try {
       // và đếm vào `loadFailures` để thoát mã 1 (không xanh giả).
       const avatar = sc.avatar
         ? summarizeAvatarWindow(avatarStart, avatarEnd, sampleDurationMs, AVATAR_PAGE_BYTES)
+        : null;
+      const avatarStore = sc.avatar
+        ? summarizeLayerStoreWindow(avatarStoreStart, avatarStoreEnd)
         : null;
       if (sc.avatar && (!avatar || avatar.rowsReady === 0)) {
         console.error(
@@ -992,8 +1018,9 @@ try {
               sampleStartMs,
             }
           : {}),
-        // Ngoại hình theo lớp (null nếu kịch bản không đo): xem `summarizeAvatarWindow`
+        // Ngoại hình theo lớp (null nếu kịch bản không đo): xem `summarizeAvatarWindow` / `summarizeLayerStoreWindow`
         avatar,
+        avatarStore,
         renderer,
         // Bot đi lại (null nếu kịch bản không điều khiển bot): xem `avatar-driver.mjs`
         driver,
@@ -1018,10 +1045,16 @@ try {
         console.log(
           `  - Ngoại hình: hàng sẵn ${avatar.rowsReady}, chờ ${avatar.rowsWaiting + avatar.rowsPending}, trang ${avatar.pages}/${avatar.pageCap} (~${avatar.textureMb} MB) | trong cửa sổ: tải trang ${avatar.uploads} (${avatar.uploadsPerSec}/s), ghép ${avatar.composed} hàng (${avatar.composeMs} ms CPU), gỡ ${avatar.evicted}${avatar.castDenied === undefined ? "" : `, hàng niệm xin mới ${avatar.castGranted} / từ chối ${avatar.castDenied}`} | TỔNG từ lúc dựng: tải ${avatar.totalUploads}, ghép ${avatar.totalComposed} (${avatar.totalComposeMs} ms CPU), gỡ ${avatar.totalEvicted}`,
         );
+        if (avatarStore) {
+          console.log(
+            `  - RAM kho tờ lớp: ${avatarStore.ramMb} / ${avatarStore.capMb} MB (${avatarStore.sheets} tờ giữ, bỏ ${avatarStore.totalEvicted} lần, trong cửa sổ: ${avatarStore.evicted})`,
+          );
+        }
         // Đối chiếu ngân sách ƯỚC TÍNH ở `docs/THIET_KE_NGOAI_HINH.md` mục 7, từng dòng; tham chiếu = kịch bản cùng bậc / CPU không bật cờ ngoại hình
         const refItem = results.find((r) => r.id === sc.id.replace("-walk-", "-ref-"));
         resItem.avatarLines = avatarBudgetLines({
           avatar,
+          store: avatarStore,
           drawCallsP95,
           ref: refItem,
           cpu: sc.cpuRate,
@@ -1114,6 +1147,7 @@ if (avatarItems.length > 0) {
       cpu: r.cpu,
       renderer: r.renderer,
       avatar: r.avatar,
+      store: r.avatarStore ?? null,
       drawCallsP95: r.drawCallsP95,
       jsP95Ms: r.updateP95Ms,
       lines: r.avatarLines,
