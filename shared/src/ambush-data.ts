@@ -488,6 +488,28 @@ export const AMBUSH_SCENES: readonly AmbushScene[] = [
     tiers: ["leader"],
     source: "/content/encounters/ngu_linh/trung_hoa_than.yaml#ev.nl_thu_to_phan_son_ho",
   },
+  // === LINH VIÊN SƠN (sơn mạch chùa của Viên tộc, vượn nghe kinh bắt chước người; Hóa Thần): #2465 lát Viên-B ===
+  {
+    id: "linh_vien_son_da_roi",
+    text: "Đá rào rào trút xuống từ tán rừng {dia_danh}. Một {ke_dich} đu mình đáp xuống trước mặt, mắt đỏ ngầu, tay còn nắm chặt một hòn đá.",
+    mapIds: ["linh_vien_son"],
+    tiers: ["normal"],
+    source: "/content/encounters/giao_chien.yaml#ev.yeu_thu_lang_thang",
+  },
+  {
+    id: "linh_vien_son_vuon_hu",
+    text: "Trời nổi giông trên {dia_danh}, vượn trên ngọn tùng đang hú loạn bỗng im bặt. Dưới gốc, một {ke_dich} ngẩng đầu khỏi bụi rậm, bỏ lũ vượn trên cây và quay sang ngươi.",
+    mapIds: ["linh_vien_son"],
+    tiers: ["elite"],
+    source: "site/assets/content-ClG6Ha-i.json#ev.nl_lt_khi_tim_don_set",
+  },
+  {
+    id: "linh_vien_son_dam_tang",
+    text: "Bầy vượn trắng khiêng xác một con vượn già qua {dia_danh}, thấy ngươi thì đặt xác xuống rồi tản lên cây. Trên ngực vượn già còn vết cắn đen ngòm. Phía sau chúng, một {ke_dich} đang lần theo tới.",
+    mapIds: ["linh_vien_son"],
+    tiers: ["leader"],
+    source: "site/assets/content-ClG6Ha-i.json#ev.hd_rung_tang_le_vuon",
+  },
 ];
 /**
  * Bảng kẻ chặn đường thật (CD5b #1065; A nhập vì D / E / G chưa kịp, chọn từ THỰC ĐƠN do `server/src/balance/chan-duong.ts` đo: người chơi đúng bậc `minStep` mặc đồ tốt nhất chỉ đánh thường, thắng
@@ -1102,6 +1124,53 @@ export const AMBUSH_FOES: readonly AmbushFoeGroup[] = [
     id: "liet_ho_hoang_yeu_vuong",
     name: "Hắc Giao Chiếm Hang Cháy",
     mapId: "liet_ho_hoang",
+    minStep: 19,
+    maxStep: 21,
+    tier: "leader",
+    foes: [{ kind: "hac_giao", count: 1 }],
+  },
+  // === LINH VIÊN SƠN (Hóa Thần, bậc 19-21): #2465 lát Viên-B, đo CD6 ở bậc 19. Đôi loài bắn đạn (Linh Viên, Thông Tý, Thính Kinh) thua trắng, đôi Bạch Viên bỏ chạy 54 %: chỉ đôi Dã Viên làm bầy hai con. ===
+  {
+    id: "linh_vien_son_da_vien_doi",
+    name: "Đôi Dã Viên Cướp Túi",
+    mapId: "linh_vien_son",
+    minStep: 19,
+    maxStep: 21,
+    tier: "normal",
+    foes: [{ kind: "da_vien", count: 2 }],
+  },
+  {
+    id: "linh_vien_son_linh_vien_le",
+    name: "Linh Viên Lẻ Bầy",
+    mapId: "linh_vien_son",
+    minStep: 19,
+    maxStep: 21,
+    tier: "normal",
+    foes: [{ kind: "vien_linh", count: 1 }],
+  },
+  {
+    id: "linh_vien_son_thong_ty_chan_loi",
+    name: "Thông Tý Viên Chặn Lối",
+    mapId: "linh_vien_son",
+    minStep: 19,
+    maxStep: 21,
+    tier: "normal",
+    foes: [{ kind: "thong_ty_vien", count: 1 }],
+  },
+  {
+    id: "linh_vien_son_ba_hac_ho",
+    name: "Ba Hắc Hổ Săn Vượn",
+    mapId: "linh_vien_son",
+    minStep: 19,
+    maxStep: 21,
+    tier: "elite",
+    // tinh anh dùng loài CẤP THẤP (<= cấp 7) như Lang Hoang / Liệt Hổ Hoang
+    foes: [{ kind: "ho", count: 3 }],
+  },
+  {
+    id: "linh_vien_son_yeu_vuong",
+    name: "Hắc Giao Vào Núi Vượn",
+    mapId: "linh_vien_son",
     minStep: 19,
     maxStep: 21,
     tier: "leader",
