@@ -9,6 +9,7 @@ import { WebSocketTransport } from "@colyseus/ws-transport";
 import { Client } from "colyseus.js";
 import { describe, expect, it } from "vitest";
 import {
+  DEFAULT_MAP_ID,
   LEARNABLE_SLOTS,
   MONSTER_BY_ID,
   PLAYER_RADIUS,
@@ -45,6 +46,9 @@ import {
   botFleeStats,
   botKitStats,
   botPatrolStats,
+  approachFailMessage,
+  approachLoopSummary,
+  approachPortal,
   buildBotKit,
   decideFleeState,
   fleeAngle,
@@ -1820,4 +1824,44 @@ describe("quest-walk: bot đi VIỆC PHỤ trên máy chủ thật (#2041, mục
     // Hạn 300 s (trước 180 s): vòng áp sát cổng nay có hạn theo tiến độ tới trần `APPROACH_CAP_MS` 240 s (#2031); hạn của vitest phải ĐỨNG TRÊN trần đó + phần săn / trả,
     // nếu không bot chậm nhưng vẫn tiến bị vitest cắt ngang bằng thông báo hết giờ mù. Ca xanh vẫn xong trong ~75-100 s. Hạn này tính cho CẢ ca (áp sát + săn + trả): hai lần áp sát cùng chạm trần vẫn có thể bị vitest cắt, ca xấu nhất đó chấp nhận.
   }, 300_000);
+});
+
+describe("quest-walk: chẩn đoán áp sát cổng (#2778)", () => {
+  const s = (x: number, y: number, lastSeq: number) => ({
+    x,
+    y,
+    lastSeq,
+    hp: 100,
+    foes: 0,
+    nearest: null,
+  });
+
+  it("dao động tại chỗ: đi nhiều px nhưng khung nhỏ; không mẫu thì nói rõ", () => {
+    const out = approachLoopSummary([s(0, 0, 1), s(10, 0, 2), s(0, 0, 3), s(10, 0, 4)]);
+    expect(out).toContain("(0,0)->(10,0) đi 30 px trong khung 10x0, 4 mẫu, seq 1->4");
+    expect(approachLoopSummary([])).toBe("không có mẫu");
+  });
+
+  it("bot kẹt: approachPortal ghi đường đi từng lượt (giữ lượt đầu + ba lượt cuối) vào thông báo lỗi", async () => {
+    const me = { x: 100, y: 100, hp: 50, maxHp: 50, lastSeq: 7 };
+    const room = {
+      sessionId: "a",
+      state: {
+        players: new Map([["a", me]]),
+        monsters: new Map([["m", { x: 150, y: 100, hp: 10, kind: "ho" }]]),
+      },
+      send: () => {},
+    } as unknown as Parameters<typeof approachPortal>[0];
+    const r = await approachPortal(room, { x: 1536, y: 112 }, DEFAULT_MAP_ID, () => {}, {
+      moveWaitMs: 60,
+      stallMs: 900,
+    });
+    expect(r.arrived).toBe(false);
+    expect(r.loops).toBeGreaterThan(4);
+    expect(r.trace).toMatch(/^lượt 1: \(100,100\)->\(100,100\) đi 0 px/);
+    expect(r.trace).toContain("; ...; ");
+    expect(r.trace).toContain(`lượt ${r.loops}: `);
+    expect(r.trace).toContain("seq 7->7, khí huyết 50, quái gần 1, gần nhất ho 50 px");
+    expect(approachFailMessage("lac_ha_bac", r, "T")).toContain(`[đường đi: ${r.trace}] Toast: T`);
+  });
 });
