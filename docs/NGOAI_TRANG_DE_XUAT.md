@@ -8,6 +8,10 @@
 >
 > Bộ kiểm `shared/src/cosmetic-violations.ts` (`cosmeticViolations`, nối `npm run check:content`) canh khung id / ô / giá / nguồn; `npm run assets -w client` sinh sprite + atlas.
 
+## Đã vào mã (#2003, mục 98.2)
+
+`boots_vai_moc`, `hat_phat_quan`, `acc_ngoc_boi` (nguồn `start`, để màn tạo nhân vật có cái chọn; hai mục sau trước đây đề xuất bán 1200) và `hat_thien_phong`, `acc_quan_uy`, `acc_giao_hoan`, `acc_chi_hong` (thành tựu). Các bảng dưới giữ làm tham chiếu. **Còn chờ:** mọi mục `shop` cần NPC bán (`cosmeticViolations`), mà hai NPC (thẻ `NT-01`, `NT-02`) chưa được tick; y phục / áo choàng / ngoại hình vũ khí shop và `boots_*` còn lại chưa có hình lớp.
+
 ## Quy ước dữ liệu
 
 - `id`: khoá bền (theo tên hiển thị, đã đổi theo góp ý review #2082 — xem lịch sử dưới). `COSMETIC_ID_RE = /^[a-z][a-z0-9_]{1,47}$/`.
