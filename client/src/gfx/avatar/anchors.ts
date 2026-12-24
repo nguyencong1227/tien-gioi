@@ -8,15 +8,17 @@ import type { AvatarDir } from "@tien-gioi/shared";
 /** Phiên bản `anchors.json` bộ ghép này hiểu. Tệp có `phien_ban` LỚN hơn (bảng màu quy ước / `rampOf` / nghĩa trường neo đã đổi) bị từ chối. */
 export const ANCHORS_VERSION = 1;
 
-/** Tên lớp có thể ghép. `weapon` không nằm trong `thu_tu_lop` của tệp (vị trí theo `weapon.z` của từng khung). `cloak` (áo choàng, ô ngoại trang `cloak`) là lớp TÙY CHỌN: chỉ vẽ khi `thu_tu_lop` của hướng đó có nó VÀ người chơi có tờ cloak. */
+/** Tên lớp có thể ghép. `weapon` không nằm trong `thu_tu_lop` của tệp (vị trí theo `weapon.z` của từng khung). `accessory` (phụ kiện, ô ngoại trang `accessory`, #2582; cùng lưới khung với y phục), `hat` (mũ, ô ngoại trang `hat`, #2581; ô ĐẦU như tóc, chung hai giới) và `cloak` (áo choàng, ô ngoại trang `cloak`) là lớp TÙY CHỌN: chỉ vẽ khi `thu_tu_lop` của hướng đó có nó VÀ người chơi có tờ cloak. */
 export const LAYER_NAMES = [
   "hairBack",
   "body",
   "boots",
   "outfit",
   "cloak",
+  "accessory",
   "face",
   "hairFront",
+  "hat",
   "weapon",
 ] as const;
 export type LayerName = (typeof LAYER_NAMES)[number];

@@ -97,6 +97,18 @@ export class RowAtlas {
     return this.cols * this.lines;
   }
 
+  /**
+   * Tỉ lệ ô ĐÃ DÙNG của trang CUỐI (0..1; 0 nếu chưa có trang nào). `acquire` chỉ thêm trang khi mọi trang hiện có không còn đoạn trống đủ liền nhau, nên trang cuối đầy dần
+   * là dấu hiệu sắp phải tạo trang kế (`AvatarController` tạo trước ở khung rảnh, #2594). Duyệt lưới (vài trăm ô): chỉ gọi khi cần, không mỗi khung.
+   */
+  lastPageFill(): number {
+    const page = this.pages[this.pages.length - 1];
+    if (!page) return 0;
+    let used = 0;
+    for (const line of page) for (const c of line) if (c !== null) used++;
+    return used / this.cellsPerPage;
+  }
+
   has(key: string): boolean {
     return this.entries.has(key);
   }

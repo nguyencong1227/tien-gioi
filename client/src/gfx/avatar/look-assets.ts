@@ -42,6 +42,16 @@ export interface AvatarArtManifest {
   readonly outfitCodes?: readonly number[];
   /** Mã áo choàng (ô ngoại trang `cloak`) CÓ hình (`cloak-<mã>-<giới>.png`, cùng lưới khung với y phục). TÙY CHỌN: thiếu / rỗng = không có áo choàng nào (người chơi không bị vẽ thêm lớp). */
   readonly cloak?: readonly number[];
+  /**
+   * Mã mũ (ô ngoại trang `hat`, #2581) CÓ hình (`hat-<mã>.png`, ô ĐẦU 1 cột x 3 hàng như tờ tóc, CHUNG hai giới). TÙY CHỌN: thiếu / rỗng = không ai bị vẽ mũ. Lớp chỉ hiện khi `anchors.json` có tên `hat`
+   * trong `thu_tu_lop` của hướng đó (đã ghi ở cuối cả ba hướng) VÀ người chơi đội mũ có hình.
+   */
+  readonly hat?: readonly number[];
+  /**
+   * Mã phụ kiện (ô ngoại trang `accessory`, #2582) CÓ hình (`accessory-<mã>-<giới>.png`, cùng lưới khung với y phục, riêng nam / nữ). TÙY CHỌN: thiếu / rỗng = không ai bị vẽ phụ kiện. Lớp chỉ hiện khi
+   * `anchors.json` có tên `accessory` trong `thu_tu_lop` của hướng đó (ngay dưới `hairFront`) VÀ người chơi đeo phụ kiện có hình.
+   */
+  readonly accessory?: readonly number[];
   /** Trạng thái hoạt ảnh CÓ hình (L0: `idle` / `walk` / `slash` + năm tư thế niệm chiêu `cast_*` từ #2430; `hurt` / `die` chưa vẽ): trạng thái ngoài danh sách thì cảnh giữ bản dựng sẵn / hàng cũ. */
   readonly states: readonly AvatarState[];
 }
@@ -69,6 +79,8 @@ export const AVATAR_ART_L0: AvatarArtManifest = {
   ],
   outfits: ["dao_bao", "vai_tho", "phap_y", "kim_van", "vu_y", "tien_bao"],
   outfitCodes: [3, 4, 5],
+  hat: [1, 2, 3, 4],
+  accessory: [1, 2, 3, 4, 5, 6],
   cloak: [2, 3],
   states: [
     "idle",
@@ -213,6 +225,42 @@ export function weaponArtOf(spec: AvatarLookSpec, m: AvatarArtManifest): WeaponA
   return { key: String(artCode(0, m.weapon)) };
 }
 
+/** Mã mũ ngoại trang CÓ hình mà người này đang đội (ô `hat` của `look`, `AvatarArtManifest.hat`); 0 = không đội / mã chưa có hình. */
+export function hatCodeOf(spec: AvatarLookSpec, m: AvatarArtManifest): number {
+  const c = spec.look.hat;
+  return typeof c === "number" && (m.hat ?? []).includes(c) ? c : 0;
+}
+
+/**
+ * Màu (chính, phụ) của mũ theo MÃ (`MU_MAU` của I ở `client/scripts/avatar/mu.mjs`, test canh): bảng nhuộm RIÊNG, không theo màu pháp bào và không theo `dyeA` / `dyeB` (mũ là món ngoại trang có
+ * màu cố định, như áo choàng và hài). Mã thiếu trong bảng thì dùng chung bảng nhuộm của y phục.
+ */
+export const HAT_COLORS: Readonly<Record<number, readonly [Rgb, Rgb]>> = {
+  1: [0x37436e, 0x9fb4d8],
+  2: [0xd2a95e, 0x8c4a2c],
+  3: [0x2a2f52, 0x58c79a],
+  4: [0xdfe8f4, 0xb83244],
+};
+
+/** Mã phụ kiện ngoại trang CÓ hình mà người này đang đeo (ô `accessory` của `look`, `AvatarArtManifest.accessory`); 0 = không đeo / mã chưa có hình. */
+export function accessoryCodeOf(spec: AvatarLookSpec, m: AvatarArtManifest): number {
+  const c = spec.look.accessory;
+  return typeof c === "number" && (m.accessory ?? []).includes(c) ? c : 0;
+}
+
+/**
+ * Màu (chính, phụ) của phụ kiện theo MÃ (`PHU_KIEN_MAU` của I ở `client/scripts/avatar/phu-kien.mjs`, test canh): bảng nhuộm RIÊNG như áo choàng và mũ (không theo màu pháp bào, không theo `dyeA` /
+ * `dyeB`). Mã thiếu trong bảng thì dùng chung bảng nhuộm của y phục.
+ */
+export const ACCESSORY_COLORS: Readonly<Record<number, readonly [Rgb, Rgb]>> = {
+  1: [0x5cc79c, 0xb8454f],
+  2: [0xb9a7e6, 0x6fc3dc],
+  3: [0xaab4cc, 0x5a4590],
+  4: [0xb02c38, 0xf0d080],
+  5: [0x2f8f8a, 0x3a4a9c],
+  6: [0xe0303c, 0xff9a8a],
+};
+
 /** Màu hài (không có ô nhuộm riêng): sẫm trung tính + viền xám nhạt, như bản tham chiếu của I. */
 export const BOOTS_MAIN: Rgb = 0x3a3f52;
 export const BOOTS_SUB: Rgb = 0xd8dce6;
@@ -242,7 +290,11 @@ export function robeDefaults(robeId: unknown): { main: Rgb; sub: Rgb } {
 }
 
 /** Tên tệp theo lớp: mọi lớp BẮT BUỘC có tệp, riêng `cloak` chỉ có khi người chơi mặc áo choàng CÓ hình. */
-export type LayerFiles = Record<Exclude<LayerName, "cloak">, string> & { cloak?: string };
+export type LayerFiles = Record<Exclude<LayerName, "cloak" | "hat" | "accessory">, string> & {
+  cloak?: string;
+  hat?: string;
+  accessory?: string;
+};
 
 /** Tên tệp PNG của từng lớp trong gói của `manifest.size` (đường dẫn tương đối trong thư mục cỡ). `weapon` / `hairBack` / `hairFront` / `face` dùng chung hai giới. */
 export function layerFilesOf(spec: AvatarLookSpec, m: AvatarArtManifest): LayerFiles {
@@ -253,8 +305,12 @@ export function layerFilesOf(spec: AvatarLookSpec, m: AvatarArtManifest): LayerF
   const weapon = weaponArtOf(spec, m).key;
   const outfitCode = outfitCodeOf(spec, m);
   const cloak = cloakCodeOf(spec, m);
+  const hat = hatCodeOf(spec, m);
+  const accessory = accessoryCodeOf(spec, m);
   return {
     ...(cloak > 0 ? { cloak: `cloak-${cloak}-${g}.png` } : {}),
+    ...(accessory > 0 ? { accessory: `accessory-${accessory}-${g}.png` } : {}),
+    ...(hat > 0 ? { hat: `hat-${hat}.png` } : {}),
     body: `body-${g}.png`,
     boots: `boots-${boots}-${g}.png`,
     outfit: `outfit-${outfitCode > 0 ? outfitCode : outfitByBac(m, spec.bac)}-${g}.png`,
@@ -274,7 +330,7 @@ export function avatarLookKey(spec: AvatarLookSpec, m: AvatarArtManifest): strin
   const l = spec.look;
   const col = [l.skin, l.eyeColor, l.hairColor, l.dyeA, l.dyeB].join(".");
   const d = outfitDefaultsOf(spec, m);
-  return `${m.size}|${spec.gender}|${f.hairBack}|${f.face}|${f.outfit}|${f.cloak ?? ""}|${f.boots}|${f.weapon}|${col}|${d.main.toString(16)}.${d.sub.toString(16)}`;
+  return `${m.size}|${spec.gender}|${f.hairBack}|${f.face}|${f.outfit}|${f.cloak ?? ""}|${f.accessory ?? ""}|${f.hat ?? ""}|${f.boots}|${f.weapon}|${col}|${d.main.toString(16)}.${d.sub.toString(16)}`;
 }
 
 /**
@@ -293,14 +349,20 @@ export function layerPalettesOf(
   const boots = { ...pal, main: rampOf(bootsMain), sub: rampOf(bootsSub) };
   const cc = CLOAK_COLORS[cloakCodeOf(spec, m)]; // chỉ có khi mặc áo choàng CÓ hình: không mặc thì lớp này không vẽ, bảng nào cũng vô hại
   const cloak = cc ? { ...pal, main: rampOf(cc[0]), sub: rampOf(cc[1]) } : pal;
+  const ac = ACCESSORY_COLORS[accessoryCodeOf(spec, m)]; // như áo choàng: chỉ có khi đeo phụ kiện CÓ hình
+  const accessory = ac ? { ...pal, main: rampOf(ac[0]), sub: rampOf(ac[1]) } : pal;
+  const hc = HAT_COLORS[hatCodeOf(spec, m)]; // như áo choàng: chỉ có khi đội mũ CÓ hình
+  const hat = hc ? { ...pal, main: rampOf(hc[0]), sub: rampOf(hc[1]) } : pal;
   const wc = weaponArtOf(spec, m).colors;
   const weapon = wc ? { ...pal, main: rampOf(wc[0]), sub: rampOf(wc[1]) } : pal; // kiếm khác mẫu: bảng riêng như hài (không theo màu áo / nhuộm)
   return {
     body: pal,
     outfit: pal,
     cloak,
+    accessory,
     hairBack: pal,
     hairFront: pal,
+    hat,
     face: pal,
     weapon,
     boots,

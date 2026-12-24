@@ -956,6 +956,8 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
       "NPC-18",
       "NPC-19",
       "NPC-20",
+      "NT-01",
+      "NT-02",
       "NV-01",
       "NV-02",
       "Q-01",

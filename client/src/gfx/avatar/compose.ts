@@ -7,6 +7,7 @@
 // của `right`. Đối chiếu từng byte với `composeFrame` của I (`client/scripts/avatar/compose.mjs`) ở `compose.test.ts`.
 import type { AvatarDir } from "@tien-gioi/shared";
 import { dyeLookup, type DyePalette } from "./dye";
+import { isIndexed, type IndexedImage, type LayerImage } from "./indexed";
 import type { AvatarAnchors, BakedDir, LayerName } from "./anchors";
 
 /** Ảnh RGBA 8 bit (`ImageData` hoặc tương đương): `data.length >= w * h * 4`. */
@@ -16,8 +17,11 @@ export interface RawImage {
   readonly data: Uint8ClampedArray | Uint8Array;
 }
 
-/** Ảnh của từng lớp (lưới nguyên tờ). Lớp vắng thì bỏ qua (gói hình chưa tải: người vẫn hiện, chỉ thiếu lớp đó). */
-export type LayerImages = Readonly<Partial<Record<LayerName, RawImage>>>;
+/**
+ * Ảnh của từng lớp (lưới nguyên tờ): RGBA thô hoặc dạng chỉ số màu (`indexed.ts`, kho giữ dạng này cho tờ đổi được; cùng kết quả ghép từng byte). Lớp vắng thì bỏ qua
+ * (gói hình chưa tải: người vẫn hiện, chỉ thiếu lớp đó).
+ */
+export type LayerImages = Readonly<Partial<Record<LayerName, LayerImage>>>;
 
 /** Bảng nhuộm của từng lớp (lớp vắng bảng = giữ màu quy ước). Hài cần bảng riêng (màu chính là màu hài), nên không dùng chung một bảng cho mọi lớp. */
 export type LayerPalettes = Readonly<Partial<Record<LayerName, DyePalette>>>;
@@ -29,8 +33,10 @@ const PLACES: Record<LayerName, Placement> = {
   boots: mkPlace(),
   outfit: mkPlace(),
   cloak: mkPlace(),
+  accessory: mkPlace(),
   hairBack: mkPlace(),
   hairFront: mkPlace(),
+  hat: mkPlace(),
   face: mkPlace(),
   weapon: mkPlace(),
 };
@@ -81,7 +87,7 @@ interface Placement {
  * Điểm ngoài tờ nguồn (bên phải / dưới; toạ độ nguồn không bao giờ âm vì cột, tư thế tóc, góc kiếm đã được `parseAnchors` kiểm >= 0), ngoài khung hoặc ngoài đích
  * coi như trong suốt: KHÔNG ném lỗi.
  */
-function blit(
+function blitRaw(
   dst: RawImage,
   ox: number,
   oy: number,
@@ -134,6 +140,67 @@ function blit(
   }
 }
 
+/** Bảng màu ĐÃ NHUỘM của tờ chỉ số đang chép (dùng lại mỗi lần gọi, không cấp phát; chỉ số tối đa 255). */
+const MAPPED = new Uint32Array(256);
+
+/**
+ * Như `blitRaw` cho tờ dạng chỉ số: mọi điểm đặc có alpha 255, nên mỗi điểm là một lần tra `MAPPED[chỉ số]` (màu sau nhuộm dựng MỘT lần cho cả vùng chép: tối đa 255 lần tra `lookup`,
+ * thay vì một lần tra `Map` cho mỗi điểm). Cùng quy tắc cắt biên và lật như `blitRaw`; màu không có trong `lookup` giữ nguyên.
+ */
+function blitIndexed(
+  dst: RawImage,
+  ox: number,
+  oy: number,
+  fw: number,
+  fh: number,
+  flip: boolean,
+  img: IndexedImage,
+  p: Placement,
+  lookup: ReadonlyMap<number, number>,
+): void {
+  const pal = img.pal;
+  for (let i = 1; i < pal.length; i++) MAPPED[i] = lookup.get(pal[i]!) ?? pal[i]!;
+  const src = img.idx;
+  const out = dst.data;
+  for (let y = 0; y < p.h; y++) {
+    const fy = p.dy + y;
+    const sy = p.sy + y;
+    if (fy < 0 || fy >= fh || sy >= img.h) continue;
+    const ty = oy + fy;
+    if (ty < 0 || ty >= dst.h) continue;
+    for (let x = 0; x < p.w; x++) {
+      const fx = p.dx + x;
+      const sx = p.sx + x;
+      if (fx < 0 || fx >= fw || sx >= img.w) continue;
+      const k = src[sy * img.w + sx]!;
+      if (k === 0) continue;
+      const tx = ox + (flip ? fw - 1 - fx : fx);
+      if (tx < 0 || tx >= dst.w) continue;
+      const d = (ty * dst.w + tx) * 4;
+      const c = MAPPED[k]!;
+      out[d] = c >> 16;
+      out[d + 1] = (c >> 8) & 255;
+      out[d + 2] = c & 255;
+      out[d + 3] = 255;
+    }
+  }
+}
+
+function blit(
+  dst: RawImage,
+  ox: number,
+  oy: number,
+  fw: number,
+  fh: number,
+  flip: boolean,
+  img: LayerImage,
+  p: Placement,
+  lookup: ReadonlyMap<number, number>,
+): void {
+  if (isIndexed(img)) blitIndexed(dst, ox, oy, fw, fh, flip, img, p, lookup);
+  else blitRaw(dst, ox, oy, fw, fh, flip, img, p, lookup);
+}
+
 /**
  * Ghép MỘT khung nhân vật vào `dst` tại `(ox, oy)` (góc trên-trái của khung trong đích; vùng đích nên được xoá trước: ghép là chồng lớp, không xoá).
  * `dir` có thể là `left` (lật `right`). Trả `false` (không ghi gì) nếu hoạt ảnh / số khung / hướng không có trong bảng neo: người gọi giữ bản dựng sẵn.
@@ -166,11 +233,13 @@ export function composeFrameInto(
   setPlace(places.body, colX, rowY, fw, fh, 0, 0);
   setPlace(places.boots, colX, rowY, fw, fh, 0, 0);
   setPlace(places.outfit, colX, rowY, fw, fh, 0, 0);
+  setPlace(places.accessory, colX, rowY, fw, fh, 0, 0); // phụ kiện (#2582): lưới khung cùng y phục; chỉ vẽ khi `thu_tu_lop` của hướng có `accessory` và có tờ
   setPlace(places.cloak, colX, rowY, fw, fh, 0, 0); // lưới khung cùng y phục; chỉ vẽ khi `thu_tu_lop` của hướng có `cloak` và có tờ
   const hx = anchor.head[0] - T.cx;
   const hy = anchor.head[1] - T.cy;
   setPlace(places.hairBack, anchor.hairPose * T.w, row * T.h, T.w, T.h, hx, hy);
   setPlace(places.hairFront, 0, row * T.h, T.w, T.h, hx, hy);
+  setPlace(places.hat, 0, row * T.h, T.w, T.h, hx, hy); // mũ (#2581): ô đầu 1 cột x 3 hàng như tờ tóc trước; chỉ vẽ khi `thu_tu_lop` của hướng có `hat` và có tờ
   setPlace(places.face, anchor.facePose * T.w, row * T.h, T.w, T.h, hx, hy);
   setPlace(
     places.weapon,

@@ -1256,6 +1256,36 @@
         }
       ]
     },
+    "NT-01": {
+      "doi_tuong": "Tống Cẩm Nhi — Người bán phục sức (NPC mới)",
+      "nhom": "NPC",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NT-01/T.png",
+          "chu_thich": "người bán phục sức 36x42: hai búi tóc bên cài hoa đỏ, mặt nữ, áo nâu vàng viền ngà; hai tay ôm chồng vải gấp đỏ / ngọc / lam, dải lụa đỏ buông; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "NT-02": {
+      "doi_tuong": "Cầm Tú — Thợ tóc (NPC mới)",
+      "nhom": "NPC",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NT-02/T.png",
+          "chu_thich": "thợ tóc 36x42: tóc vấn hai vòng cao cài trâm ngọc, mặt nữ, áo lam xám viền trắng; tay phải giơ gương đồng tròn có đốm sáng, tay trái cầm lược gỗ; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
     "NV-01": {
       "phuong_an": [
         {

@@ -1,6 +1,6 @@
 // Ngoại hình KHÁC NHAU cho người giả của `?crowd=N&looks=many` (chế độ mock / đo): kịch bản "Trấn đông 50 người, 50 ngoại hình khác nhau" của `perf:mobile`
 // (thiết kế ngoại hình theo lớp mục 7, cổng đo bắt buộc trước khi bật `?avatar=lop` cho người chơi). Thuần, không DOM.
-import { LOOK_PALETTE_MAX, defaultLook, encodeLook } from "@tien-gioi/shared";
+import { COSMETICS, LOOK_PALETTE_MAX, defaultLook, encodeLook } from "@tien-gioi/shared";
 
 /** `looks=many` có trong chuỗi truy vấn? (bất kỳ giá trị nào ngoài rỗng / `0` / `off`). */
 export function mockLooksManyOn(search: string): boolean {
@@ -8,7 +8,7 @@ export function mockLooksManyOn(search: string): boolean {
   return v !== null && v !== "" && v !== "0" && v !== "off";
 }
 
-/** Mã kiểu tóc / khuôn mặt / hài / ngoại trang và trang bị có hình thật trong gói (`AVATAR_ART_L0` sau #2550 / #2553 / #2568 / #2571 / #2574; `mock-looks.test.ts` canh khớp `AVATAR_ART_L0`, `COSMETICS`, `ITEM_BY_ID` và đủ 64 tệp PNG trong gói). Giữ ở module lá để không kéo `look-assets` vào gói khởi động. */
+/** Mã kiểu tóc / khuôn mặt / hài / ngoại trang và trang bị có hình thật trong gói (`AVATAR_ART_L0` sau #2550 / #2553 / #2568 / #2571 / #2574; `mock-looks.test.ts` canh khớp `AVATAR_ART_L0`, `COSMETICS`, `ITEM_BY_ID` và đủ mọi tệp PNG trong gói). Giữ ở module lá để không kéo `look-assets` vào gói khởi động. */
 export const MOCK_HAIR_CODES = [1, 2, 3, 4, 5, 6, 7, 8] as const;
 export const MOCK_FACE_CODES = [1, 2, 3, 4, 5, 6] as const;
 /** Mã hài hợp lệ theo `COSMETICS`: `0` = mặc định (vẽ `boots-1`), `3` = Hài Xích Mãng (vẽ `boots-3`). */
@@ -26,6 +26,16 @@ export const MOCK_ROBE_IDS = [
 export const MOCK_OUTFIT_CODES = [0, 3, 4, 5] as const;
 /** Mã áo choàng hợp lệ theo `COSMETICS`: `0` = không đeo, `2`/`3` = Hàn Địa / Yêu Huyết. */
 export const MOCK_CLOAK_CODES = [0, 2, 3] as const;
+/** Mã mũ: `0` = không đội + mọi món ô `hat` có trong `COSMETICS` (`displayLook` bỏ mã lạ; bảng chưa có mũ nào thì bot không đội, có món là tự đội). */
+export const MOCK_HAT_CODES: readonly number[] = [
+  0,
+  ...COSMETICS.filter((c) => c.slot === "hat").map((c) => c.code),
+];
+/** Mã phụ kiện: như mũ, lấy thẳng từ `COSMETICS` (ô `accessory`). */
+export const MOCK_ACCESSORY_CODES: readonly number[] = [
+  0,
+  ...COSMETICS.filter((c) => c.slot === "accessory").map((c) => c.code),
+];
 /** Mã ngoại hình vũ khí hợp lệ theo `COSMETICS`: `0` = theo vũ khí trang bị, `4` = Hắc Giao Hồn Kiếm (`weapon-4.png`). */
 export const MOCK_WEAPON_SKIN_CODES = [0, 4] as const;
 /** Vũ khí trang bị phủ đủ `weapon-1.png` (rỗng = kiếm mẫu) và 12 kiếm trang bị trong `AVATAR_ART_L0.weaponItems`. */
@@ -58,7 +68,7 @@ export const MOCK_LOOK_COUNT = RADIX[0] * RADIX[1] * RADIX[2];
 /**
  * Ngoại hình thứ `i` (>= 0): giới tính xen kẽ (`i` chẵn nam, lẻ nữ), xoay đủ mọi kiểu tóc (`MOCK_HAIR_CODES`), khuôn mặt (`MOCK_FACE_CODES`), hài (`MOCK_BOOTS_CODES`),
  * 6 bậc pháp bào + 3 áo ngoại trang (`MOCK_ROBE_IDS` + `MOCK_OUTFIT_CODES`), 2 áo choàng (`MOCK_CLOAK_CODES`), kiếm mẫu + 12 kiếm trang bị + kiếm ngoại trang (`MOCK_WEAPON_IDS`
- * + `MOCK_WEAPON_SKIN_CODES`) ngay trong 50 bot đầu cho CẢ hai giới (ép `LayerStore` nạp đủ 64 tệp PNG của gói và kiểm áp lực LRU > 24 MB), đồng thời ba ô màu đi theo hệ đếm hỗn
+ * + `MOCK_WEAPON_SKIN_CODES`) ngay trong 50 bot đầu cho CẢ hai giới (ép `LayerStore` nạp đủ mọi tệp PNG của gói mà `COSMETICS` cho phép mặc và kiểm áp lực LRU > 24 MB), đồng thời ba ô màu đi theo hệ đếm hỗn
  * hợp nên hai chỉ số khác nhau (trong `MOCK_LOOK_COUNT`) KHÔNG BAO GIỜ trùng ngoại hình. `gender` theo mã của state công khai (0 nam, 1 nữ).
  */
 export function mockLookOf(i: number): {
@@ -88,6 +98,8 @@ export function mockLookOf(i: number): {
   }
   // Lệch pha để áo choàng (chu kỳ 3) không bị khoá cố định theo chu kỳ 9 của y phục
   value.cloak = MOCK_CLOAK_CODES[(k + Math.floor(k / 3)) % MOCK_CLOAK_CODES.length]!;
+  value.hat = MOCK_HAT_CODES[k % MOCK_HAT_CODES.length]!;
+  value.accessory = MOCK_ACCESSORY_CODES[k % MOCK_ACCESSORY_CODES.length]!;
   // Phủ trọn 13 kiếm trang bị (rỗng + 12 `weaponItems`) + 1 kiếm ngoại trang (`weaponSkin = 4`) trong 14 lượt đầu mỗi giới
   const weaponSlot = k % (MOCK_WEAPON_IDS.length + MOCK_WEAPON_SKIN_CODES.length - 1);
   let weapon = "";

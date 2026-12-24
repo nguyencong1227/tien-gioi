@@ -1,6 +1,7 @@
 // Hài theo ngoại trang ô `boots` (#2001 L3): mỗi mã một dòng số, cùng khung xương và cùng cách đặt với hài mẫu L0 (mã 1).
 // Bảng màu RIÊNG như hài mẫu: chính = da hài, phụ = viền cổ + mũi bọc (`HAI_MAU`), không đi theo màu áo.
 import { Layer, PART, RAMP, bootsLayer, drawFoot, drawLeg } from "./layers.mjs";
+import { HAI_SHOP } from "./shop.mjs";
 
 /**
  * - `co`: ống hài bắt đầu ở đâu trên chân (1 = gối, 2 = cổ chân; hài mẫu 1,45)
@@ -30,6 +31,21 @@ function vay(L, S, G, part) {
     }
 }
 
+/** Vân mây thêu bên ống: hai cuộn nhỏ màu phụ, tính từ cổ chân như vảy nên đi theo chân. */
+const VAN = [
+  [-1, -4],
+  [0, -4],
+  [1, -3],
+  [-1, -2],
+  [0, -1],
+  [1, -1],
+];
+function vanMay(L, G, part) {
+  const ax = Math.round(G.ankle.x);
+  const ay = Math.round(G.ankle.y);
+  for (const [dx, dy] of VAN) L.decal(ax + dx, ay + dy, RAMP.SUB, part, 0);
+}
+
 /** Viền cổ: `vien` px trên cùng của ống, đo DỌC ống chân nên chân co hay duỗi viền vẫn nằm đúng miệng hài. */
 function vienCo(L, S, G, part, H) {
   const dx = G.ankle.x - G.knee.x;
@@ -41,13 +57,14 @@ function vienCo(L, S, G, part, H) {
       if (L.at(x, y) >= 0 && L.part[y * S.W + x] === part)
         doc.push([x, y, ((x + 0.5 - G.knee.x) * dx + (y + 0.5 - G.knee.y) * dy) / n]);
   const dau = Math.min(...doc.map((d) => d[2]));
-  for (const [x, y, t] of doc) if (t < dau + H.vien) L.decal(x, y, RAMP.SUB, part);
+  for (const [x, y, t] of doc)
+    if (t < dau + H.vien) L.decal(x, y, H.long ? RAMP.WHITE : RAMP.SUB, part, H.long ? 0 : -1);
 }
 
 /** Lớp hài mã `ma` của một khung. */
 export function haiLayer(S, J, ma = "1") {
   if (String(ma) === "1") return bootsLayer(S, J);
-  const H = HAI[ma];
+  const H = HAI[ma] ?? HAI_SHOP[ma];
   const L = new Layer(S.W, S.H);
   for (const side of [1, -1]) {
     const G = side > 0 ? J.legR : J.legL;
@@ -66,6 +83,7 @@ export function haiLayer(S, J, ma = "1") {
     }
     vienCo(L, S, G, part, H);
     if (H.vay) vay(L, S, G, part);
+    if (H.van) vanMay(L, G, part);
   }
   return L.finish();
 }
