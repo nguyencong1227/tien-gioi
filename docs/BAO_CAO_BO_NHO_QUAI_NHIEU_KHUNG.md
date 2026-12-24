@@ -10,25 +10,25 @@ Dự báo TRƯỚC khi người dùng tick hàng loạt tờ nhiều khung (QUYE
   - **Cộng dồn** (là hành vi hiện nay): client KHÔNG gỡ texture khi rời bản đồ (Phaser giữ texture cả phiên; `textures.remove` chỉ chạy khi gói hỏng), nên ca xấu nhất là người chơi đã đi qua mọi bản đồ: cộng MỌI loài. Giống cách `checkWorstCaseTextureMemoryByTier` đang cộng mọi gói `atlas`.
   - **Theo bản đồ**: nếu client gỡ gói chuyển động của bản đồ cũ khi sang bản đồ mới thì chỉ cần cộng các loài CÙNG MỘT bản đồ (loài có `monsterCapOf > 0`, gồm bản đồ thường / bí cảnh / đấu trường / vùng ẩn), lấy bản đồ nặng nhất.
 
-## Số đo (24/12/2026, trên `main` lúc đó: T-01, T-02 đã vào; T-03..T-11 còn ở PR)
-**83 loài đã vẽ** (34,8 MB thô, 40,02 MB sau hệ số đóng gói). Bản đồ nặng nhất: `u_hon_dien` (6 loài, 5,48 MB).
+## Số đo (24/12/2026, trên `main` lúc đó: T-01, T-02, T-05 đã vào; T-03, T-04, T-06..T-11 còn ở PR)
+**84 loài đã vẽ** (35,41 MB thô, 40,72 MB sau hệ số đóng gói). Bản đồ nặng nhất: `u_hon_dien` (6 loài, 5,48 MB).
 
 | Bậc | Ngân sách | Hiện có | + cộng dồn mọi loài | + theo bản đồ nặng nhất |
 |---|---|---|---|---|
-| Vừa | 80 MB | 43,33 MB | **83,35 MB, VƯỢT** | 48,81 MB, đạt |
-| Cao | 256 MB | 49,68 MB | 89,70 MB, đạt | 55,16 MB, đạt |
-| Rất cao | 512 MB | 62,38 MB | 102,40 MB, đạt | 67,86 MB, đạt |
+| Vừa | 80 MB | 43,33 MB | **84,05 MB, VƯỢT** | 48,81 MB, đạt |
+| Cao | 256 MB | 49,68 MB | 90,40 MB, đạt | 55,16 MB, đạt |
+| Rất cao | 512 MB | 62,38 MB | 103,10 MB, đạt | 67,86 MB, đạt |
 
-**Nếu vẽ nốt 27 trùm còn thiếu** (ước theo cỡ khung trung bình của các trùm đã vẽ; 110 loài, 62,65 MB sau đóng gói), bản đồ nặng nhất `u_hon_dien` 7,15 MB:
+**Nếu vẽ nốt 26 loài còn thiếu** (đều là trùm; ước theo cỡ khung trung bình của các trùm đã vẽ; 110 loài, 61,28 MB sau đóng gói), bản đồ nặng nhất `u_hon_dien` 7,06 MB:
 
 | Bậc | Ngân sách | Hiện có | + cộng dồn mọi loài | + theo bản đồ nặng nhất |
 |---|---|---|---|---|
-| Vừa | 80 MB | 43,33 MB | **105,98 MB, VƯỢT (+26 MB)** | 50,48 MB, đạt |
-| Cao | 256 MB | 49,68 MB | 112,33 MB, đạt | 56,83 MB, đạt |
-| Rất cao | 512 MB | 62,38 MB | 125,03 MB, đạt | 69,53 MB, đạt |
+| Vừa | 80 MB | 43,33 MB | **104,62 MB, VƯỢT (+25 MB)** | 50,39 MB, đạt |
+| Cao | 256 MB | 49,68 MB | 110,97 MB, đạt | 56,74 MB, đạt |
+| Rất cao | 512 MB | 62,38 MB | 123,67 MB, đạt | 69,44 MB, đạt |
 
 ## Kết luận và đề xuất cho A (A chốt)
-- Bậc Cao và Rất cao đủ chỗ ở cả hai cách. **Bậc Vừa vượt ngân sách 80 MB nếu cộng dồn** (vượt từ ~83 MB khi gói hết 83 loài đã vẽ, tới ~106 MB khi vẽ đủ 110 loài), còn theo bản đồ thì còn thừa ~30 MB.
+- Bậc Cao và Rất cao đủ chỗ ở cả hai cách. **Bậc Vừa vượt ngân sách 80 MB nếu cộng dồn** (vượt từ ~84 MB khi gói hết 84 loài đã vẽ, tới ~105 MB khi vẽ đủ 110 loài), còn theo bản đồ thì còn thừa ~30 MB.
 - Đề xuất B: **client gỡ gói chuyển động của bản đồ cũ khi vào bản đồ khác** (một thay đổi nhỏ ở `WorldScene` / `mon-motion-pack.ts`: `textures.remove` khoá `atlas-mot-<tên>` mà bản đồ mới không cần, xoá `motionOf` loài đó; vào lại thì nạp từ bộ nhớ đệm trình duyệt / service worker, mỗi gói <= 256 KB). Ca xấu nhất thành "theo bản đồ" (~50 MB ở bậc Vừa), không cần nâng ngân sách, không hạ chất lượng hình.
 - Các hướng khác (không khuyên): nâng ngân sách bậc Vừa lên ~110 MB (điện thoại tầm trung là đúng nhóm bậc Vừa), hoặc bậc Vừa giữ đường cũ (mất tính năng ở nhóm máy đông nhất).
 - Khi gói thật vào `client/public/packs/`, `check:budget` tự cộng chúng như gói `atlas` (CỘNG DỒN): sẽ đỏ ở bậc Vừa trước khi tới số trên. Nếu A chọn "gỡ khi sang bản đồ khác" thì cần chỉnh `checkWorstCaseTextureMemoryByTier` tính riêng gói chuyển động theo bản đồ (gói có `maps` ở `defMotionPack`); việc đó làm cùng lúc với phần gỡ ở client.
