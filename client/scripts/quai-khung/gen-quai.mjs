@@ -10,9 +10,10 @@ import { DONG_TAC, TONG_KHUNG } from "./dong-tac.mjs";
 import { HO } from "./ho.mjs";
 import { HO_LY } from "./ho-ly.mjs";
 import { LANG } from "./lang.mjs";
+import { THO } from "./tho.mjs";
 
 /** Loài đã có bản nhiều khung: id trong game -> `{ ma, w, h, rieng (tên động tác riêng), chu_thich, ngay, ve(dongTac, khung) }`. */
-export const QUAI_KHUNG = { lang: LANG, ho: HO, suong_ho: HO_LY };
+export const QUAI_KHUNG = { tho: THO, lang: LANG, ho: HO, suong_ho: HO_LY };
 
 export const dongTacCua = (v) =>
   DONG_TAC.map(({ id, ten, khung, ms, lap }) => ({

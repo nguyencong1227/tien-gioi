@@ -22,7 +22,7 @@ interface Loai {
   h: number;
   rieng: string;
   chu_thich: string;
-  soDo: { dat: number; saiDi: number; saiChay: number };
+  soDo: { dat: number; saiDi: number; saiChay: number; truDi?: number; truChay?: number };
   ve(id: string, k: number): Mat;
 }
 interface Chan {
@@ -124,8 +124,8 @@ describe("quái nhiều khung", () => {
 
     it("chân không trượt: lúc chạm đất, bàn chân lùi đều đúng một quãng mỗi khung", () => {
       for (const [id, n, tru, sai] of [
-        ["di", 8, 0.62, v.soDo.saiDi],
-        ["chay", 6, 0.34, v.soDo.saiChay],
+        ["di", 8, v.soDo.truDi ?? 0.62, v.soDo.saiDi],
+        ["chay", 6, v.soDo.truChay ?? 0.34, v.soDo.saiChay],
       ] as const) {
         const x = Array.from({ length: n + 1 }, (_, k) => xuong(id, k, v.soDo).chan);
         let dem = 0;
