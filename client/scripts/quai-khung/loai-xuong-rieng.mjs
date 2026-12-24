@@ -24,6 +24,8 @@ import { TAN_ANH_HAT } from "./tan-anh-hat.mjs";
 import { THIEN_DOC_HAT } from "./thien-doc-hat.mjs";
 import { THIET_GIAP_HAT } from "./thiet-giap-hat.mjs";
 import { AM_BINH } from "./am-binh.mjs";
+import { TAN_ANH_AM_BINH } from "./tan-anh-am-binh.mjs";
+import { XICH_ANH_THU } from "./xich-anh-thu.mjs";
 import { KIEM_LINH } from "./kiem-linh.mjs";
 import { AM_TUONG } from "./am-tuong.mjs";
 import { CO_CHIEN_KHOI_LOI } from "./co-chien-khoi-loi.mjs";
@@ -72,4 +74,6 @@ export const LOAI_XUONG_RIENG = {
   kiem_linh: KIEM_LINH,
   am_tuong: AM_TUONG,
   co_chien_khoi_loi: CO_CHIEN_KHOI_LOI,
+  tan_anh_am_binh: TAN_ANH_AM_BINH,
+  xich_anh_thu: XICH_ANH_THU,
 };
