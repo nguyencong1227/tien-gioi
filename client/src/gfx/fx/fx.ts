@@ -17,6 +17,7 @@ import { recipeFor } from "./recipes-tu-lam";
 import { fxTuLam } from "./fx-variant";
 import { registerPerfStat } from "../perf-overlay";
 import { REDUCED_MOTION_PARTICLE_FACTOR, type QualityProfile } from "../quality";
+import { fxLayerDepth } from "./fx-depth";
 import { makeZoneSource, type ZoneSource } from "./zone";
 
 export interface FxOpts {
@@ -63,7 +64,7 @@ export interface FxSystem {
 
 export interface FxDeps {
   getProfile: () => QualityProfile;
-  /** Độ sâu vẽ của hiệu ứng (trên mọi thực thể). */
+  /** Độ sâu vẽ của hiệu ứng (trên mọi thực thể); nhóm cộng sáng nâng thêm `FX_ADD_LIFT` (`fx-depth.ts`), chữ bay ở `+ 1`. */
   depth: () => number;
 }
 
@@ -113,7 +114,6 @@ export function createFxSystem(scene: Phaser.Scene, deps: FxDeps): FxSystem {
         zones.set(r.id, zone);
       }
       e = scene.add.particles(0, 0, FX_ATLAS_KEY, buildEmitterConfig(r, zone));
-      e.setDepth(deps.depth());
       emitters.set(r.id, e);
     }
     return e;
@@ -172,7 +172,7 @@ export function createFxSystem(scene: Phaser.Scene, deps: FxDeps): FxSystem {
         const cost = recipeCost(r, scale);
         if (budget.tryAcquire(cost, priority)) {
           const e = emitterFor(r);
-          e.setDepth(deps.depth());
+          e.setDepth(fxLayerDepth(deps.depth(), r.particles.blend));
           if (opts?.angle !== undefined) {
             const deg = opts.angle * DEG;
             e.setEmitterAngle({ min: deg - 20, max: deg + 20 });

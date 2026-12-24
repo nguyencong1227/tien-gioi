@@ -343,7 +343,7 @@ export function setMapVisualPref(
 }
 
 /**
- * Độ sâu của lớp `over` (tán cây phủ trên đầu nhân vật). Thực thể xếp theo `y` (<= `worldH`); hiệu ứng chung (`fx`, vòng chọn mục tiêu, tia kiếm khí) ở ĐÚNG `worldH`; nhãn / khiên ở `worldH + 1` trở lên.
+ * Độ sâu của lớp `over` (tán cây phủ trên đầu nhân vật). Thực thể xếp theo `y` (<= `worldH`); hiệu ứng chung (`fx`, vòng chọn mục tiêu, tia kiếm khí) ở `worldH` tới `worldH + 0.5` (nhóm cộng sáng, `fx/fx-depth.ts`); nhãn / khiên ở `worldH + 1` trở lên.
  * Tán ở NGAY DƯỚI `worldH` (lệch 0,01): phủ mọi thực thể, nhưng hiệu ứng chiêu / vòng chọn quái KHÔNG bị tán che mất (A nêu ở #1346).
  */
 export const visualOverDepth = (worldH: number): number => worldH - 0.01;
