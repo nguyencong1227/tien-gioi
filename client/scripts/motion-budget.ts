@@ -12,7 +12,16 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { ARENA_MAPS, DUNGEON_MAPS, HIDDEN_MAPS, MAPS, MONSTERS, getMap } from "@tien-gioi/shared";
+import {
+  ARENA_MAPS,
+  BOSSES,
+  DUNGEON_MAPS,
+  HIDDEN_MAPS,
+  MAPS,
+  MONSTERS,
+  WORLD_BOSS_SCHEDULE,
+  getMap,
+} from "@tien-gioi/shared";
 import { MOTION_PACKS } from "../src/gfx/anim/mon-motion-pack";
 import { QUAI_KHUNG } from "./quai-khung/gen-quai.mjs";
 import { TONG_KHUNG } from "./quai-khung/dong-tac.mjs";
@@ -149,7 +158,19 @@ export function drawnSpecies(): MotionSpecies[] {
     .sort((a, b) => a.id.localeCompare(b.id));
 }
 
-/** Loài có mặt theo từng bản đồ (thường, bí cảnh, đấu trường, vùng ẩn). */
+/** Quái con mà trùm `kind` triệu hồi (`BOSSES[].abilities[].shape.t === "summon"`). */
+export function summonedBy(kind: string): string[] {
+  const def = BOSSES.find((b) => b.kind === kind);
+  if (!def) return [];
+  const out: string[] = [];
+  for (const a of def.abilities) if (a.shape.t === "summon") out.push(a.shape.kind);
+  return out;
+}
+
+/**
+ * Loài có mặt theo từng bản đồ (thường, bí cảnh, đấu trường, vùng ẩn): quái sinh ở bản đồ (`monsterCapOf > 0`), QUÁI CON do trùm ở đó triệu hồi (`summon`, không sinh ngoài hoang: vd `ran_con`) và
+ * TRÙM THẾ GIỚI theo lịch (`WORLD_BOSS_SCHEDULE`, kèm quái con của nó) (A, review #2748).
+ */
 export function mapKinds(): MapKinds[] {
   const defs = [...MAPS, ...DUNGEON_MAPS, ...ARENA_MAPS, ...HIDDEN_MAPS];
   const out: MapKinds[] = [];
@@ -159,10 +180,10 @@ export function mapKinds(): MapKinds[] {
     seen.add(d.id);
     const map = getMap(d.id);
     if (!map) continue;
-    out.push({
-      id: d.id,
-      kinds: MONSTERS.filter((m) => map.monsterCapOf(m.id) > 0).map((m) => m.id),
-    });
+    const kinds = new Set(MONSTERS.filter((m) => map.monsterCapOf(m.id) > 0).map((m) => m.id));
+    for (const slot of WORLD_BOSS_SCHEDULE) if (slot.mapId === d.id) kinds.add(slot.boss);
+    for (const k of [...kinds]) for (const add of summonedBy(k)) kinds.add(add);
+    out.push({ id: d.id, kinds: [...kinds] });
   }
   return out;
 }
