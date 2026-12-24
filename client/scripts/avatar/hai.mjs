@@ -1,5 +1,6 @@
 // Hài theo ngoại trang ô `boots` (#2001 L3): mỗi mã một dòng số, cùng khung xương và cùng cách đặt với hài mẫu L0 (mã 1).
 // Bảng màu RIÊNG như hài mẫu: chính = da hài, phụ = viền cổ + mũi bọc (`HAI_MAU`), không đi theo màu áo.
+import { HAI_KD } from "./do-khoi-dau.mjs";
 import { Layer, PART, RAMP, bootsLayer, drawFoot, drawLeg } from "./layers.mjs";
 import { HAI_SHOP } from "./shop.mjs";
 
@@ -64,7 +65,7 @@ function vienCo(L, S, G, part, H) {
 /** Lớp hài mã `ma` của một khung. */
 export function haiLayer(S, J, ma = "1") {
   if (String(ma) === "1") return bootsLayer(S, J);
-  const H = HAI[ma] ?? HAI_SHOP[ma];
+  const H = HAI[ma] ?? HAI_SHOP[ma] ?? HAI_KD[ma];
   const L = new Layer(S.W, S.H);
   for (const side of [1, -1]) {
     const G = side > 0 ? J.legR : J.legL;
@@ -84,6 +85,8 @@ export function haiLayer(S, J, ma = "1") {
     vienCo(L, S, G, part, H);
     if (H.vay) vay(L, S, G, part);
     if (H.van) vanMay(L, G, part);
+    // nét riêng của hài khởi đầu (`do-khoi-dau.mjs`)
+    H.ve?.(L, S, J, { G, part });
   }
   return L.finish();
 }

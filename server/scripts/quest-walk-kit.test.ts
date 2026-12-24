@@ -9,6 +9,7 @@ import { WebSocketTransport } from "@colyseus/ws-transport";
 import { Client } from "colyseus.js";
 import { describe, expect, it } from "vitest";
 import {
+  DEFAULT_MAP_ID,
   LEARNABLE_SLOTS,
   MONSTER_BY_ID,
   PLAYER_RADIUS,
@@ -45,7 +46,11 @@ import {
   botFleeStats,
   botKitStats,
   botPatrolStats,
+  approachFailMessage,
+  approachLoopSummary,
+  approachPortal,
   buildBotKit,
+  huntTrailSummary,
   decideFleeState,
   fleeAngle,
   getPatrolPoints,
@@ -575,6 +580,8 @@ describe("quest-walk: báo điểm gục (#1757 việc 3)", () => {
     expect(result.error).toMatch(
       new RegExp(`^Quá thời gian săn quái 'tho' \\(5\\)\\. ${DIAG_TAIL}`),
     );
+    // đường săn phải có mẫu thật từ vòng săn (#2778)
+    expect(result.error).toMatch(/đường săn: đoạn 1: \(\d+,\d+\)->\(\d+,\d+\) đi \d+ px/);
   }, 60_000);
   it("máy chủ thật: hết hạn THU THẬP đồ rơi thì lỗi cũng mang chẩn đoán (nhánh thông báo thứ hai)", async () => {
     // cùng nhiệm vụ nhưng bước duy nhất là gom 3 `long_tho` (chỉ phía bot; máy chủ không bị hỏi tới bước này vì hết hạn ngay vòng săn)
@@ -1820,4 +1827,101 @@ describe("quest-walk: bot đi VIỆC PHỤ trên máy chủ thật (#2041, mục
     // Hạn 300 s (trước 180 s): vòng áp sát cổng nay có hạn theo tiến độ tới trần `APPROACH_CAP_MS` 240 s (#2031); hạn của vitest phải ĐỨNG TRÊN trần đó + phần săn / trả,
     // nếu không bot chậm nhưng vẫn tiến bị vitest cắt ngang bằng thông báo hết giờ mù. Ca xanh vẫn xong trong ~75-100 s. Hạn này tính cho CẢ ca (áp sát + săn + trả): hai lần áp sát cùng chạm trần vẫn có thể bị vitest cắt, ca xấu nhất đó chấp nhận.
   }, 300_000);
+});
+
+describe("quest-walk: chẩn đoán áp sát cổng (#2778)", () => {
+  const s = (x: number, y: number, lastSeq: number) => ({
+    x,
+    y,
+    lastSeq,
+    hp: 100,
+    foes: 0,
+    nearest: null,
+  });
+
+  it("dao động tại chỗ: đi nhiều px nhưng khung nhỏ; không mẫu thì nói rõ", () => {
+    const out = approachLoopSummary([s(0, 0, 1), s(10, 0, 2), s(0, 0, 3), s(10, 0, 4)]);
+    expect(out).toContain("(0,0)->(10,0) đi 30 px trong khung 10x0, 4 mẫu, seq 1->4");
+    expect(approachLoopSummary([])).toBe("không có mẫu");
+  });
+
+  it("đường săn chia ba đoạn theo thời gian; rỗng thì nói rõ", () => {
+    const out = huntTrailSummary([0, 1, 2, 3, 4, 5, 6].map((i) => s(i * 10, 0, i)));
+    expect(out).toContain("đoạn 1: (0,0)->(20,0) đi 20 px");
+    expect(out).toContain("; đoạn 2: (30,0)->(50,0)");
+    expect(out).toContain("; đoạn 3: (60,0)->(60,0)");
+    expect(out).not.toContain("đoạn 4");
+    expect(huntTrailSummary([])).toBe("không có mẫu");
+  });
+
+  it("bot kẹt: approachPortal ghi đường đi từng lượt (giữ lượt đầu + ba lượt cuối) vào thông báo lỗi", async () => {
+    const me = { x: 100, y: 100, hp: 50, maxHp: 50, lastSeq: 7 };
+    const room = {
+      sessionId: "a",
+      state: {
+        players: new Map([["a", me]]),
+        monsters: new Map([["m", { x: 150, y: 100, hp: 10, kind: "ho" }]]),
+      },
+      send: () => {},
+    } as unknown as Parameters<typeof approachPortal>[0];
+    const r = await approachPortal(room, { x: 1536, y: 112 }, DEFAULT_MAP_ID, () => {}, {
+      moveWaitMs: 60,
+      stallMs: 900,
+    });
+    expect(r.arrived).toBe(false);
+    expect(r.loops).toBeGreaterThan(4);
+    expect(r.trace).toMatch(/^lượt 1: \(100,100\)->\(100,100\) đi 0 px/);
+    expect(r.trace).toContain("; ...; ");
+    expect(r.trace).toContain(`lượt ${r.loops} (đi thẳng): `);
+    // mẫu lấy trong TỪNG khung của moveTo, không chỉ một mẫu sau khi xong
+    expect(r.trace).not.toContain(" 1 mẫu");
+    expect(r.trace).toContain("seq 7->7, khí huyết 50, quái gần 1, gần nhất ho 50 px");
+    expect(approachFailMessage("lac_ha_bac", r, "T")).toContain(`[đường đi: ${r.trace}] Toast: T`);
+  });
+});
+
+describe("quest-walk: hết tiến thì thôi né quái (#2778)", () => {
+  const portal = { x: 1536, y: 112 };
+  /** Phòng giả chạy va chạm thật của Lạc Hà; mỗi input đi `step` px. `chaser`: một con quái luôn đứng chắn giữa bot và cổng (ca tất định của dao động do phạt né quái). */
+  const fakeRoom = (step: number, chaser: boolean) => {
+    const map = getMap(DEFAULT_MAP_ID)!;
+    const me = { x: 1504, y: 600, hp: 100, maxHp: 100, lastSeq: 0 };
+    const monster = { x: me.x, y: me.y - 200, hp: 10, kind: "ho", aggro: 400 };
+    return {
+      sessionId: "a",
+      state: {
+        players: new Map([["a", me]]),
+        monsters: new Map(chaser ? [["m", monster]] : []),
+      },
+      send: (type: string, m: { seq: number; dx: number; dy: number }) => {
+        if (type !== "input") return;
+        Object.assign(
+          me,
+          map.moveWithCollision(me.x, me.y, m.dx * step, m.dy * step, PLAYER_RADIUS),
+        );
+        me.lastSeq = m.seq;
+        monster.x = me.x;
+        monster.y = me.y - 200;
+      },
+    } as unknown as Parameters<typeof approachPortal>[0];
+  };
+
+  it("quái chắn đường đi theo bot: lượt né quái không tiến, lượt sau đi thẳng và tới cổng", async () => {
+    const r = await approachPortal(fakeRoom(8, true), portal, DEFAULT_MAP_ID, () => {}, {
+      moveWaitMs: 2500,
+      stallMs: 8000,
+    });
+    expect(r.trace).toContain("lượt 2 (đi thẳng): ");
+    expect(r.arrived).toBe(true);
+  }, 20_000);
+
+  it("lượt chưa tới nhưng CÓ tiến thì vẫn né quái (ca âm)", async () => {
+    const r = await approachPortal(fakeRoom(8, false), portal, DEFAULT_MAP_ID, () => {}, {
+      moveWaitMs: 2500,
+      stallMs: 8000,
+    });
+    expect(r.arrived).toBe(true);
+    expect(r.loops).toBeGreaterThan(1);
+    expect(r.trace).not.toContain("đi thẳng");
+  }, 20_000);
 });

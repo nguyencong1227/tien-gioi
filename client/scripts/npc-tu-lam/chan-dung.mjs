@@ -3,20 +3,20 @@
 // Riêng Hà lão là BÀ lão (người dùng chốt, QUYET_DINH_M3 mục 89).
 import { buou, cung, dai, nep, soi, Tranh, VIEN } from "./chan-dung-khung.mjs";
 
-const DA = {
+export const DA = {
   gia: dai(0x7a4438, 0xdda884, 0xfae0c0),
   ram: dai(0x5e2e22, 0xb8744c, 0xe8b084),
   hong: dai(0x7e4034, 0xe0a67e, 0xffe0ba),
 };
-const BAC = dai(0x5c6070, 0xbfc0c4, 0xfaf8f0);
-const XAM = dai(0x34363e, 0x7c7e86, 0xb8bac0);
-const DEN = dai(0x120e16, 0x342c36, 0x6c6070);
-const GO = dai(0x3a2014, 0x80502c, 0xc08a50);
-const VANG = dai(0x6a3c10, 0xd09a30, 0xffe890);
-const THEP = dai(0x2c3444, 0x7e8c9e, 0xe4eef6);
+export const BAC = dai(0x5c6070, 0xbfc0c4, 0xfaf8f0);
+export const XAM = dai(0x34363e, 0x7c7e86, 0xb8bac0);
+export const DEN = dai(0x120e16, 0x342c36, 0x6c6070);
+export const GO = dai(0x3a2014, 0x80502c, 0xc08a50);
+export const VANG = dai(0x6a3c10, 0xd09a30, 0xffe890);
+export const THEP = dai(0x2c3444, 0x7e8c9e, 0xe4eef6);
 
 /** Khuôn mặt ba phần tư: hộp sọ + tai + mắt mũi miệng. `o`: da, mập (px), tuổi 0..1, mắt, mày, miệng. */
-function mat(t, o) {
+export function mat(t, o) {
   const m = o.map ?? 0;
   const g = o.tuoi ?? 0;
   const S = o.da;
@@ -307,8 +307,17 @@ function nam(t, x, y, S) {
   return m;
 }
 
+/** Danh sách điểm viết gọn: "x,y x,y ...". */
+const P = (s) => s.split(" ").map((p) => p.split(",").map(Number));
+/** Bàn tay nắm cán thấy RÕ bốn ngón vòng qua và ngón cái đè lên; (x, y) là góc trên-trái, khoảng 18x20. */
+export function namNgon(t, x, y, S) {
+  t.hinh(P(`${x + 1},${y + 4} ${x + 8},${y} ${x + 15},${y + 2} ${x + 17},${y + 12} ${x + 12},${y + 20} ${x + 3},${y + 19} ${x - 1},${y + 12}`), S, { phong: 7, nen: -0.12 }); // prettier-ignore
+  for (let i = 0; i < 4; i++)
+    t.bauDuc(x + 11 - i * 0.7, y + 4 + i * 4.4, 6.4 - i * 0.5, 2.7, S, { phong: 3, vien: S[0] });
+  t.hinh(P(`${x},${y + 8} ${x + 3},${y + 2} ${x + 9},${y - 2} ${x + 11},${y + 1} ${x + 6},${y + 6} ${x + 4},${y + 12}`), S, { phong: 3, vien: S[0], nen: 0.06 }); // prettier-ignore
+}
 /** Thân áo: vai rộng `v`, vạt chéo cổ, nếp vải chung. Trả mặt nạ thân. */
-function than(t, mau, { v = 0, them, vai = 0 } = {}) {
+export function than(t, mau, { v = 0, them, vai = 0 } = {}) {
   return t.hinh(
     [
       [46, 84],
@@ -389,7 +398,7 @@ function than(t, mau, { v = 0, them, vai = 0 } = {}) {
   );
 }
 /** Áo lót + hai vạt chéo có nẹp. */
-function coAo(t, lot, nepMau, rong = 7) {
+export function coAo(t, lot, nepMau, rong = 7) {
   t.hinh(
     [
       [46, 84],
@@ -430,7 +439,8 @@ function coAo(t, lot, nepMau, rong = 7) {
     { phong: 4 },
   );
 }
-const trucRau = (cx, rong) => (x, y) => (x - cx) / Math.max(4, rong - Math.max(0, y - 74) * 0.16);
+export const trucRau = (cx, rong) => (x, y) =>
+  (x - cx) / Math.max(4, rong - Math.max(0, y - 74) * 0.16);
 
 /** CD-01 Lâm Thanh Tùng, trưởng trấn: tóc búi, mày râu bạc dài, áo nâu nẹp vàng, trượng đầu ngọc. */
 function truongTran() {
@@ -584,7 +594,7 @@ function truongTran() {
     DA.gia[1],
     1.6,
   );
-  nam(t, 99, 98, DA.gia);
+  namNgon(t, 99, 98, DA.gia);
   return t.s;
 }
 
@@ -956,7 +966,7 @@ function thietNguu() {
 }
 
 /** Khung gùi hàng sau lưng của lái buôn. */
-function gui(t, vai) {
+export function gui(t, vai) {
   t.hinh(
     [
       [8, 46],
@@ -984,7 +994,7 @@ function gui(t, vai) {
   }
 }
 /** Xâu tiền đồng giơ trong tay. */
-function xauTien(t, x, y, S) {
+function xauTien(t, x, y, S, tay = nam) {
   t.net(
     [
       [x, y - 34],
@@ -998,9 +1008,9 @@ function xauTien(t, x, y, S) {
     t.bauDuc(x + (i & 1), y - 30 + i * 8, 7, 5.4, VANG, { phong: 4 });
     t.dau(x - 1 + (i & 1), y - 31 + i * 8, ["kkk", "k.k", "kkk"], { k: VANG[0] });
   }
-  return nam(t, x - 9, y, S);
+  return tay(t, x - 9, y, S);
 }
-const cungTayAo = (t, mau, vien) => {
+export const cungTayAo = (t, mau, vien) => {
   t.hinh(
     [
       [96, 116],
@@ -1728,6 +1738,51 @@ function tongVanHac() {
   return t.s;
 }
 
+/** Nón lá rộng vành: mặt dưới tối rồi chóp đan. */
+export function nonLa(t) {
+  const NON = dai(0x6a4c1c, 0xd0a850, 0xfff0b0);
+  t.hinh(
+    [
+      [14, 36],
+      [40, 28],
+      [66, 26],
+      [94, 28],
+      [118, 34],
+      [96, 40],
+      [66, 37],
+      [38, 41],
+    ],
+    dai(0x2c1c10, 0x5c4424, 0x8c6c38),
+    { phong: 6 },
+  );
+  t.hinh(
+    [
+      [64, 0],
+      [90, 18],
+      [121, 34],
+      [92, 32],
+      [66, 31],
+      [38, 33],
+      [10, 37],
+      [38, 18],
+    ],
+    NON,
+    {
+      phong: 16,
+      thang: true,
+      them: (x, y) => {
+        const g = Math.atan2(x - 64, y + 4) * 15;
+        const r = Math.hypot((x - 64) * 0.55, y + 4);
+        return (
+          (Math.abs(g - Math.round(g)) < 0.16 ? -0.2 : 0) +
+          (r % 8 < 1.2 ? -0.24 : 0) -
+          (x - 64) * 0.004
+        );
+      },
+    },
+  );
+  t.bauDuc(64, 2, 4, 3.6, GO, { phong: 4 });
+}
 /** CD-07 Phó Quang, lái buôn Vọng Sương: nón lá rộng vành, râu hoa râm, áo tím xám, gùi hàng, xâu tiền. */
 function phoQuang() {
   const t = new Tranh();
@@ -1755,7 +1810,16 @@ function phoQuang() {
     mayRong: 2.6,
     cuoi: 1.6,
   });
-  coAo(t, dai(0x54485c, 0xc0b4c4, 0xf8f0fa), VANG);
+  // áo cài giữa, khuy vải vàng; khăn ngọc quấn cổ, một đuôi vắt trước ngực (khác vạt chéo của Mạc Thông)
+  t.net(P("71,96 72,116 72,140"), TX[0], 2);
+  for (const y of [112, 124]) {
+    t.net(P(`65,${y} 72,${y + 0.6} 79,${y}`), VANG[1], 4);
+    t.net(P(`66,${y - 0.4} 78,${y - 0.4}`), VANG[4], 1);
+  }
+  const KQ = dai(0x123038, 0x347c84, 0x90d0cc);
+  t.hinh(P("50,96 60,98 60,116 56,134 45,132 48,114"), KQ, { phong: 6, them: nep([[P("54,98 53,114 51,130"), 1.8, 0.3]]) }); // prettier-ignore
+  t.net(P("46,128 51,130 57,130"), VANG[3], 2);
+  t.hinh(P("43,82 52,90 64,94 76,90 83,82 90,88 84,99 70,105 54,103 40,93"), KQ, { phong: 7, them: nep([[P("44,88 58,98 72,99 86,90"), 2, 0.32]]) }); // prettier-ignore
   t.hinh(
     [
       [30, 90],
@@ -1812,50 +1876,8 @@ function phoQuang() {
     0x9a2a28,
     1.6,
   );
-  // nón lá: mặt dưới tối rồi chóp
-  const NON = dai(0x6a4c1c, 0xd0a850, 0xfff0b0);
-  t.hinh(
-    [
-      [14, 36],
-      [40, 28],
-      [66, 26],
-      [94, 28],
-      [118, 34],
-      [96, 40],
-      [66, 37],
-      [38, 41],
-    ],
-    dai(0x2c1c10, 0x5c4424, 0x8c6c38),
-    { phong: 6 },
-  );
-  t.hinh(
-    [
-      [64, 0],
-      [90, 18],
-      [121, 34],
-      [92, 32],
-      [66, 31],
-      [38, 33],
-      [10, 37],
-      [38, 18],
-    ],
-    NON,
-    {
-      phong: 16,
-      thang: true,
-      them: (x, y) => {
-        const g = Math.atan2(x - 64, y + 4) * 15;
-        const r = Math.hypot((x - 64) * 0.55, y + 4);
-        return (
-          (Math.abs(g - Math.round(g)) < 0.16 ? -0.2 : 0) +
-          (r % 8 < 1.2 ? -0.24 : 0) -
-          (x - 64) * 0.004
-        );
-      },
-    },
-  );
-  t.bauDuc(64, 2, 4, 3.6, GO, { phong: 4 });
-  xauTien(t, 106, 98, DA.gia);
+  nonLa(t);
+  xauTien(t, 106, 98, DA.gia, namNgon);
   cungTayAo(t, TX, VANG);
   return t.s;
 }
@@ -1930,6 +1952,6 @@ export const CHAN_DUNG = [
     ten: "Phó Quang",
     ve: phoQuang,
     chu_thich:
-      "lái buôn Vọng Sương 128x128: nón lá rộng vành quai đỏ, râu tóc hoa râm, áo tím xám nẹp vàng, gùi mây chất cuộn vải, tay giơ xâu tiền; theo thân NPC-08 (trước dùng chung ảnh Mạc Thông)",
+      "lái buôn Vọng Sương 128x128: nón lá rộng vành quai đỏ, râu tóc hoa râm, áo tím xám khuy vàng, khăn ngọc quấn cổ, gùi mây chất cuộn vải, tay giơ xâu tiền; theo thân NPC-08",
   },
 ];

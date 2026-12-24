@@ -196,6 +196,26 @@ try {
     return { adv, dist };
   };
 
+  /**
+   * Đo MỘT cửa sổ đi / chạy. Cửa sổ rơi đúng lúc trang đứng hình (máy tải: dừng 1-5 s giữa hai khung, #2744) chỉ có vài mẫu và quái gần như không nhích
+   * nên KHÔNG kết luận được (CI đỏ oan ở lượt 5 / 5: "tiến 0 khung qua 0 px"): đo lại, chờ quái còn đang ở đúng động tác, tối đa 4 lần; lấy cửa sổ đầu tiên đủ mẫu và đủ quãng đi.
+   * Quái KHÔNG đi thật hoặc chân trượt thật vẫn ĐỎ: thiếu quãng đi cả bốn lần, hoặc đủ quãng mà số khung lệch.
+   */
+  const measureWindow = async (ms, action, n, minDist) => {
+    let r;
+    for (let tries = 1; tries <= 4; tries++) {
+      const w = await sample(ms);
+      r = { s: w, tries, ...advance(w, action, n) };
+      if (w.length >= 12 && r.dist >= minDist) break;
+      console.log(
+        `  (cửa sổ đo ${action} lần ${tries}/4 không kết luận được: ${w.length} mẫu, ${r.dist.toFixed(0)} px; đo lại)`,
+      );
+      if (tries < 4)
+        await waitUntilTrue(async () => kindOf((await info()).frame) === action, 15000, 100);
+    }
+    return r;
+  };
+
   /** Nhật ký ghi MỖI khung rAF trong trang: mỗi lần tên khung của quái đổi thì thêm một dòng (đọc trạng thái ngắn mà không bị lệnh CDP chen giữa làm lỡ). */
   const startLog = (id = "m-mot") =>
     evalJs(
@@ -251,12 +271,16 @@ try {
       await waitUntilTrue(async () => kindOf((await info()).frame) === "walk", 15000, 100),
       "đi 40 px/s (dưới ngưỡng chạy 100): khung walk",
     );
-    s = await sample(Math.max(2500, (25 / fps) * 1000)); // >= 25 mẫu kể cả khi khung hình thấp
+    ({ s, adv, dist } = await measureWindow(
+      Math.max(2500, (25 / fps) * 1000),
+      "walk",
+      DEF.walk.n,
+      20,
+    )); // >= 25 mẫu kể cả khi khung hình thấp
     check(
       s.every((x) => x.sx === 1 && x.sy === 1 && x.y === 0),
       "khi đi: KHÔNG nhún / co dãn thủ tục (tỉ lệ sprite 1x1, không nhấc gốc)",
     );
-    ({ adv, dist } = advance(s, "walk", DEF.walk.n));
     want = (DEF.walk.n * dist) / DEF.walk.stride;
     check(
       dist > 20 && Math.abs(adv - want) <= Math.max(3, want * 0.12),
@@ -267,8 +291,12 @@ try {
       await waitUntilTrue(async () => kindOf((await info()).frame) === "run", 15000, 100),
       "chạy 160 px/s (từ ngưỡng 100): khung run",
     );
-    s = await sample(Math.max(1500, (25 / fps) * 1000));
-    ({ adv, dist } = advance(s, "run", DEF.run.n));
+    ({ s, adv, dist } = await measureWindow(
+      Math.max(1500, (25 / fps) * 1000),
+      "run",
+      DEF.run.n,
+      40,
+    ));
     want = (DEF.run.n * dist) / DEF.run.stride;
     check(
       dist > 40 && Math.abs(adv - want) <= Math.max(3, want * 0.12),

@@ -6,6 +6,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
 import { launchChrome } from "./chrome-launch.mjs";
 import { writeExecutable } from "../../tools/test/write-executable";
+import { orphanGuard } from "../../tools/test/orphan-guard";
 
 // "Chrome giả": script Node nhận đúng các cờ Chrome (--remote-debugging-port, --user-data-dir) rồi hành xử theo FAKE_MODE:
 //   ok         mở cổng sau FAKE_DELAY_MS, /json trả một page
@@ -30,7 +31,7 @@ if (mode === "die" || (mode === "die-first" && n === 0)) {
   process.exit(3);
 }
 if (mode === "ok-child") {
-  const cp = require("node:child_process").spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)"], { stdio: "ignore" });
+  const cp = require("node:child_process").spawn(process.execPath, ["-e", "setTimeout(() => {}, 60000)"], { stdio: "ignore" });
   fs.writeFileSync(process.env.FAKE_CHILD_PID, String(cp.pid));
 }
 if (mode === "hang") setInterval(() => {}, 1000);
@@ -44,7 +45,7 @@ else setTimeout(() => {
 
 const dir = mkdtempSync(path.join(os.tmpdir(), "tg-test-chrome-launch-"));
 const bin = path.join(dir, "fake-chrome");
-writeExecutable(bin, FAKE);
+writeExecutable(bin, orphanGuard(FAKE));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 function setEnv(env: Record<string, string>) {

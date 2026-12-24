@@ -480,7 +480,7 @@ export const NGOC_DIEN_HO_CO = {
   h: H,
   rieng: "Huyễn Ảnh",
   chu_thich:
-    "Ngọc Diện Hồ Cơ 64x64, 39 khung: hồ nữ đài các áo lụa hồng, mặt ngọc tai cáo, búi tóc trâm vàng, ba đuôi kem, quạt vàng; hất quạt ra gió hồng và hồ hoả, tách hai ảo ảnh, chết khuỵu giữa vạt váy",
+    "Ngọc Diện Hồ Cơ 64x64, 39 khung: hồ nữ đài các áo lụa hồng, mặt ngọc tai cáo, búi tóc trâm vàng, chùm đuôi kem, quạt vàng; hất quạt ra gió hồng và hồ hoả, tách hai ảo ảnh, chết khuỵu giữa vạt váy",
   ngay: "2026-12-25",
   soDo: SO_DO,
   xuong: (id, k) => xuongVien(id, k, SO_DO),

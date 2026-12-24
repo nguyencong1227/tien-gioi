@@ -59,6 +59,13 @@ DUYET_HOST=127.0.0.1 DUYET_PORT=8099 DUYET_ALLOW_LOOPBACK=1 \
   DUYET_OUT=/tmp/duyet-thu.json DUYET_SEND=/bin/true npm run duyet-do-hoa
 ```
 
+## Khi nào một mã tính là đã duyệt (#2801)
+
+Mục 97: tick cũ không tính cho bản mới. Luật ở `public/trang-thai.js`: quyết định còn hiệu lực (GIU hoặc phương án còn trên trang) VÀ không có bản tự làm nào mới hơn lần duyệt. Mã có bản mới hiện lại ở "Chưa duyệt", gắn nhãn, vẫn tô quyết định cũ; bấm lại một phương án (kể cả cái cũ) là duyệt.
+
+- Tick mới ghi thêm `da_xem` (các bản đang hiện, dạng `chữ@ngày`): bản không có trong đó là mới.
+- Quyết định cũ không có `da_xem` thì so ngày với `luc`. **Cùng ngày**: bản KHÁC cái đã chọn tính là mới (`ngay` không có giờ; thà hỏi lại một lần còn hơn giấu), bản đã chọn thì không. Không sửa tệp quyết định sẵn có.
+
 ## An toàn (A review theo danh sách ở thư 29/11 15:49)
 
 - **Nghe:** `host-guard.mjs`; `server.mjs` kiểm `Host` đúng `host:cổng` (chống DNS rebinding), POST cần `Origin` / `Sec-Fetch-Site` cùng nguồn + `Content-Type: application/json`, thân tối đa 4096 byte.

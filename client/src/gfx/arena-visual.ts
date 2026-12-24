@@ -5,7 +5,7 @@
  * (`buildVisualLayersFromLogic` ở server/src/systems/map-builder.ts): `arena-visual.test.ts` dựng lại 15 bản đồ thường và so từng ô với `visual.json` đã nướng, lệch là đỏ.
  * Ảnh tileset và `scenery.json` lấy từ gói `map:<vùng gốc>` (`mapPackId` / `mapArtId` ở `packs.ts`), thường đã nạp sẵn vì người chơi vừa ở vùng đó.
  */
-import { T } from "@tien-gioi/shared";
+import { T, type MapDef } from "@tien-gioi/shared";
 import { neighborMaskClamped, resolveAutotile, toTileGid } from "@tien-gioi/shared/src/autotile";
 import { VISUAL_GID_TREE_CANOPY, VISUAL_GID_TREE_TRUNK, type VisualMap } from "./map-visual";
 import type { SceneryCatalog } from "./scenery/scenery-types";
@@ -74,6 +74,10 @@ export function visualFromTiles(
     maxGid,
   };
 }
+
+/** Bản đồ không có `visual.json` nướng sẵn: dựng lớp hình tại chỗ và rải bằng catalog đã lọc (đấu trường #1136, vùng ẩn #2663). */
+export const buildsVisualInPlace = (kind: MapDef["kind"]): boolean =>
+  kind === "arena" || kind === "hidden";
 
 /** Cây / đá trong đấu trường cao tối đa chừng này ô. Cảnh báo đòn vẽ sát đất (`WARN_DEPTH`), bộ mờ chỉ mờ tán che NGƯỜI / QUÁI: cổ thụ cao 3-4 ô sẽ che mất vùng báo đòn. */
 export const ARENA_MAX_HEIGHT = 2;

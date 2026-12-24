@@ -36,11 +36,17 @@ export const SO_DO = {
     ][k];
   },
 };
+// Đi: hạ cổ vươn đầu tới trước, uốn sâu hơn; chạy: gần duỗi thẳng, đầu sát đất. Để hai hàng này khác hẳn khung đứng ngẩng cổ
+const LUOT = {
+  di: { ...SO_DO, dau: [44, 24.6], bien: 6 },
+  chay: { ...SO_DO, dau: [43.4, 24], bien: 5.4 },
+};
+const xuongXich = (id, k) => xuongRan(id, k, LUOT[id] ?? SO_DO);
 const MANG = { tho: 0.75, di: 0.55, chay: 0.25, danh: 1.15, trung: 0.5, chet: 0.3 };
 
 export function veXichMang(id, k) {
   const v = new Tranh(64, 64);
-  const x = xuongRan(id, k, SO_DO);
+  const x = xuongXich(id, k);
   const { p, dau, diem } = x;
   const t0 = phaCua(id, k);
   const D = he(dau, p.goc);
@@ -274,6 +280,6 @@ export const XICH_MANG = {
     "Xích Mãng 64x64, 39 khung: thở, trườn, lao, phóng cắn, trúng đòn, chết lật bụng, phồng họng phun độc; mang bành văn mắt, hai sừng vàng, vảy thoi vàng",
   ngay: "2026-12-24",
   soDo: SO_DO,
-  xuong: (id, k) => xuongRan(id, k, SO_DO),
+  xuong: xuongXich,
   ve: veXichMang,
 };

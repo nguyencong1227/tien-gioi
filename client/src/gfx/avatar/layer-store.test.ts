@@ -383,3 +383,130 @@ describe("AvatarLayerStore: trần RAM của tờ đã giải mã (#2542)", () =
     expect(store.stats()).toMatchObject({ sheets: 13, evicted: 0 });
   });
 });
+
+describe("áo theo tên món tải lỗi thì lùi về hình cũ (#2378)", () => {
+  const MON = "outfit-xich_lan_bao-nam.png";
+  const CU = "outfit-dao_bao-nam.png";
+  const mac = (): AvatarLookSpec => ({ ...spec(), bac: 1, robe: "xich_lan_bao" });
+  const { robe: _, ...khongMon } = mac();
+  function kho(capBytes?: number) {
+    const calls: string[] = [];
+    const loi = { mon: false, nem: false, het: false };
+    const time = { now: 0 };
+    const store = new AvatarLayerStore({
+      manifest: { ...AVATAR_ART_L0, outfitItems: ["xich_lan_bao"] },
+      baseUrl: "/assets/avatar/",
+      retryMs: 1000,
+      clock: () => time.now,
+      capBytes,
+      fetchJson: async () => JSON.parse(fs.readFileSync(dir + "anchors.json", "utf-8")),
+      decode: async (url) => {
+        const f = url.slice(url.lastIndexOf("/") + 1);
+        calls.push(f);
+        if (loi.het) return null;
+        if (f === MON && loi.nem) throw new Error("404");
+        if (f === MON && loi.mon) return null;
+        return { w: 100, h: 10, data: new Uint8ClampedArray(4000).fill(f === MON ? 0 : 255) };
+      },
+    });
+    return { store, calls, loi, time };
+  }
+
+  it("tải được: vẽ tờ của món, không đụng tới tờ theo bậc", async () => {
+    const { store, calls } = kho();
+    const k = store.register(mac());
+    await flush();
+    expect(store.assets(k)).not.toBeNull();
+    expect(calls).toContain(MON);
+    expect(calls).not.toContain(CU);
+  });
+
+  it.each(["mon", "nem"] as const)(
+    "tờ của món hỏng (%s): nạp tờ theo bậc rồi vẽ ĐÚNG như người không có hình theo món, không ném, không hỏi lại dồn dập",
+    async (kieu) => {
+      const { store, calls, loi } = kho();
+      loi[kieu] = true;
+      const k = store.register(mac());
+      await flush();
+      expect(store.assets(k)).toBeNull(); // vừa biết hỏng: bắt đầu nạp tờ thay thế
+      await flush();
+      const co = store.assets(k)!;
+      const chuan = store.register(khongMon);
+      await flush();
+      const cu = store.assets(chuan)!;
+      expect(co.images.outfit).toBe(cu.images.outfit);
+      expect(co.palettes.outfit).toEqual(cu.palettes.outfit);
+      for (let i = 0; i < 5; i++) store.assets(k);
+      expect(calls.filter((f) => f === MON)).toHaveLength(1);
+      expect(calls.filter((f) => f === CU)).toHaveLength(1);
+    },
+  );
+
+  it("mạng hỏng hẳn rồi có lại sau `retryMs`: thử lại tờ của món và dùng nó", async () => {
+    const { store, loi, time } = kho();
+    loi.het = true;
+    const k = store.register(mac());
+    await flush();
+    expect(store.assets(k)).toBeNull();
+    await flush();
+    expect(store.assets(k)).toBeNull();
+    loi.het = false;
+    time.now = 1001;
+    store.assets(k);
+    await flush();
+    const a = store.assets(k)!;
+    const { store: chuan } = kho();
+    const kc = chuan.register(mac());
+    await flush();
+    expect(a.palettes.outfit).toEqual(chuan.assets(kc)!.palettes.outfit);
+  });
+
+  it("chỉ tờ của món hỏng rồi có lại: không hỏi trước `retryMs`, tải được thì có khoá MỚI vẽ đúng tờ của món; khoá cũ giữ nguyên hình cũ; người mặc sau dùng thẳng khoá mới", async () => {
+    const { store, calls, loi, time } = kho();
+    loi.mon = true;
+    const k = store.register(mac());
+    await flush();
+    store.assets(k);
+    await flush();
+    const cu = store.assets(k)!;
+    expect(cu).not.toBeNull();
+    const hoi = () => calls.filter((f) => f === MON).length;
+    time.now = 999;
+    for (let i = 0; i < 5; i++) expect(store.latest(k)).toBe(k);
+    expect(hoi()).toBe(1);
+    time.now = 1001; // vẫn hỏng: hỏi đúng một lần nữa, vẫn vẽ hình cũ
+    for (let i = 0; i < 5; i++) expect(store.latest(k)).toBe(k);
+    await flush();
+    expect(store.latest(k)).toBe(k);
+    expect(hoi()).toBe(2);
+    loi.mon = false;
+    time.now = 2002;
+    expect(store.latest(k)).toBe(k);
+    await flush();
+    const moi = store.latest(k);
+    expect(moi).not.toBe(k);
+    expect(store.assets(k)).toBe(cu);
+    const a = store.assets(moi)!;
+    expect(a.images.outfit).not.toBe(cu.images.outfit);
+    expect(a.palettes.outfit).not.toEqual(cu.palettes.outfit);
+    expect(store.register(mac())).toBe(moi);
+    time.now = 9999;
+    expect(store.latest(k)).toBe(moi);
+    expect(hoi()).toBe(3);
+  });
+
+  it("kho đầy: tờ thay thế được tính là vừa dùng nên không bị bỏ ngay lúc về (không nạp đi nạp lại)", async () => {
+    const IDX = 100 * 10 + 8; // tờ giả một màu: chỉ số + bảng hai mục
+    const { store, calls, loi } = kho(7 * IDX);
+    loi.mon = true;
+    const khac = store.register({ ...spec("nu"), bac: 0 });
+    await flush();
+    expect(store.assets(khac)).not.toBeNull();
+    const k = store.register(mac());
+    await flush();
+    store.assets(k);
+    await flush();
+    expect(store.assets(k)).not.toBeNull();
+    expect(calls.filter((f) => f === CU)).toHaveLength(1);
+  });
+});

@@ -117,7 +117,7 @@ PALETTES = {
         "dirt": ["#a4564b", "#8b463d", "#bc6e60", "#6c332d"],
         "tuft": ["#b8403a", "#8f2f2d"],
         "sand": ["#b9a08c", "#a48b78", "#cdb8a6", "#85705f"],
-        "water": ["#8c7068", "#cdb9b1"],
+        "water": ["#4e2f3c", "#cdb9b1"],
         "stone": {"mortar": "#6f3b36", "stone": "#a8564b", "deep": "#4f2623", "hi": "#c97d6f"},
     },
     # Triều Khư (#1662, mục 75 đợt 2; docs/COT_TRUYEN.md 6.3: "bãi ngập, đá rêu, mái điện chìm, sương mặn"; Luyện Hư): đáy biển lộ ra khi triều rút. CHỈ qua bảng màu (không thêm ô vật thể): cỏ thành
