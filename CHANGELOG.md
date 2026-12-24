@@ -5,6 +5,7 @@
 ## [Chưa phát hành] — sau v0.7.1
 
 ### Người chơi
+- **Bản đồ nhỏ nằm giữa màn hình, không còn hở dải nền bên phải (B, báo của J):** đấu trường chặn đường và các bản đồ hẹp hơn vùng nhìn (màn 1280 px hở ~114 px, màn Full HD hở ~450 px) trước đây dính mép trái; nay camera căn giữa, hai dải nền chia đều, đổi cỡ cửa sổ giữa chừng cũng tự căn lại. Bản đồ thường không đổi.
 - **Nước ở Uy Vân Kinh nhìn ra ngay (J, #2777):** hồ và sông đổi sang đỏ rượu sẫm, không còn lẫn với màu đất; chỗ nào có nước vẫn chặn đường như cũ.
 - **Cảnh báo đòn thấy được qua tán cây (J, #2777):** vùng báo đòn có cây phủ lên thì có thêm nét viền mảnh vẽ trên cây; vùng tô vẫn nằm dưới đất.
 - **Đồ rơi sau gốc cây không còn bị che (J, #2777):** vật phẩm rơi sau cây hoặc đá được vẽ đè lên trên, thấy cả hình và tên.
