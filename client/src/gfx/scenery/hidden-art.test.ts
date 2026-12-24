@@ -1,7 +1,7 @@
 import { PROP_KINDS } from "@tien-gioi/shared";
 import { describe, expect, it } from "vitest";
 // @ts-expect-error mô-đun .mjs của công cụ dựng hình, không có kiểu
-import { HINH } from "../../../scripts/canh-quan/vung/han-mai-lu.mjs";
+import { DAT_TAY, HINH } from "../../../scripts/canh-quan/vung/han-mai-lu.mjs";
 // @ts-expect-error mô-đun .mjs của công cụ dựng hình, không có kiểu
 import { VUNG } from "../../../scripts/canh-quan/to-canh-quan.mjs";
 
@@ -61,6 +61,27 @@ describe("Hình vùng ẩn Hàn Mai Lư (bản vẽ thử, #2655)", () => {
     for (const x of [trai!.x1 - 1, phai!.x0])
       for (let y = trai!.y0; y < h - 2; y++)
         expect(t.dac(x, y), `trụ thủng ở ${x},${y}`).toBe(true);
+  });
+
+  it("mọi vật đặt tay của `PROP_KINDS` có đúng một hình, khớp cỡ trong shared", () => {
+    const bang = DAT_TAY as Record<string, { hinh: string; nen?: string }>;
+    for (const [id, k] of Object.entries(PROP_KINDS)) {
+      const t = hinh[bang[id]!.hinh]!.ve(0, 0);
+      expect([id, t.w, t.h]).toEqual([id, k.w, k.h]);
+    }
+  });
+
+  it("khe đá 48 x 44 như đã báo cho shared; nền trước khe có cánh mai, tuyết tan nối liền chân đá", () => {
+    const { hinh: da, nen } = DAT_TAY.da_khe;
+    const t = hinh[da]!.ve(0, 0);
+    expect([t.w, t.h]).toEqual([48, 44]);
+    const n = hinh[nen]!.ve(0, 0);
+    expect(hinh[nen]!.dang).toBe(1);
+    const mau = diem(n);
+    expect(mau.filter((c) => c === 0xe890a8).length).toBeGreaterThanOrEqual(8);
+    // vạt tuyết tan bắt đầu ngay dưới chân đá, thẳng khe (cột 24 của hình đá = cột 32 của nền)
+    const dau = Array.from({ length: n.h }, (_, y) => y).find((y) => n.dac(32, y));
+    expect(dau).toBeLessThanOrEqual(6);
   });
 
   it("chưa đăng ký vào bản đồ nào (chờ vùng mẫu được duyệt)", () => {

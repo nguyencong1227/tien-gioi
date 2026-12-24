@@ -1077,7 +1077,39 @@ function dauHieu(_m, d) {
   return v;
 }
 
+/**
+ * Nền trước khe (nằm dưới chân người, vẽ kèm MỌI vật `da_khe`): vạt tuyết tan sát khe, cánh mai thưa dần về phía nam, dấu chân đi tới rồi dứt.
+ * Gộp `dau_hieu` thành MỘT hình cố định để năm chỗ ứng viên không thể khác nhau.
+ */
+function nenKhe() {
+  const v = new Tranh(64, 48);
+  for (const [d, x0, y0] of [
+    [2, 4, 32],
+    [2, 22, 20],
+    [1, 16, 0],
+    [0, 2, 9],
+    [0, 31, 15],
+  ]) {
+    const t = dauHieu(0, d);
+    for (let y = 0; y < t.h; y++)
+      for (let x = 0; x < t.w; x++) if (t.dac(x, y)) v.px(x0 + x, y0 + y, t.mau(x, y));
+  }
+  return v;
+}
+
+/**
+ * Hình của từng loại vật đặt tay (`PROP_KINDS` ở shared, docs/VUNG_AN.md): `hinh` neo giữa cạnh đáy; `nen` là hình nằm trên đất, giữa cạnh TRÊN đặt tại điểm neo.
+ * Mỗi loại đúng một dáng: vật giống nhau thì hình giống nhau, máy khách không có gì để lộ chỗ đang mở.
+ */
+export const DAT_TAY = {
+  da_khe: { hinh: "da_khe", nen: "nen_khe" },
+  lu_tranh: { hinh: "lu_tranh" },
+  cua_that: { hinh: "cua_that" },
+  tran_do: { hinh: "tran_do" },
+};
+
 export const HINH = {
+  nen_khe: { dang: 1, ve: nenKhe },
   da_khe: { dang: 3, ve: daKhe },
   dau_hieu: { dang: 3, ve: dauHieu },
   lu_tranh: { dang: 1, ve: lu },

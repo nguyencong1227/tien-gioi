@@ -3,7 +3,7 @@
 import { writeFileSync } from "node:fs";
 import process from "node:process";
 import { bam, tron, Tranh } from "./net.mjs";
-import { HINH } from "./vung/han-mai-lu.mjs";
+import { DAT_TAY, HINH } from "./vung/han-mai-lu.mjs";
 
 const W = 416;
 const H = 480;
@@ -117,11 +117,6 @@ const lenTranh = (v, t, x0, y0) => {
 function datHinh(v, ds) {
   ds = [...ds].sort((a, b) => a[4] - b[4]);
   for (const [slug, m, d, x, y] of ds) {
-    if (slug === "dau_hieu") {
-      const t = HINH[slug].ve(m, d);
-      lenTranh(v, t, Math.round(x - t.w / 2), y - t.h);
-      continue;
-    }
     const rx = HINH[slug].ve(m, d).w * 0.46;
     for (let j = -4; j <= 4; j++)
       for (let i = -rx; i <= rx; i++) {
@@ -131,7 +126,6 @@ function datHinh(v, ds) {
       }
   }
   for (const [slug, m, d, x, y] of ds) {
-    if (slug === "dau_hieu") continue;
     const t = HINH[slug].ve(m, d);
     lenTranh(v, t, Math.round(x - t.w / 2), y - t.h);
   }
@@ -145,7 +139,12 @@ export function phoiCanh() {
   return datHinh(v, dat);
 }
 
-/** Lối vào ở ngoài (Hàn Vân Lĩnh): một góc núi bình thường, khe khuất sau rèm băng ở phía phải. */
+/** Hai trong năm chỗ ứng viên (thật ra ở xa nhau): cùng hình, cùng dấu hiệu, nhìn không biết chỗ nào đang mở. */
+const KHE = [
+  [92, 92],
+  [304, 78],
+];
+/** Lối vào ở ngoài (Hàn Vân Lĩnh): góc núi có đá thường lẫn với khe đá. */
 export function loiVao() {
   const v = new Tranh(W, 240);
   for (let y = 0; y < 240; y++)
@@ -164,28 +163,22 @@ export function loiVao() {
       );
     }
   const ds = [
-    ["da_khe", 0, 1, 40, 70],
-    ["da_khe", 0, 2, 92, 62],
-    ["da_khe", 0, 1, 148, 74],
+    ["da_khe", 0, 1, 34, 66],
+    ["da_khe", 0, 1, 148, 70],
     ["da_khe", 0, 2, 204, 60],
-    ["da_khe", 0, 1, 252, 72],
-    ["da_khe", 0, 0, 304, 78],
-    ["da_khe", 0, 2, 354, 68],
-    ["da_khe", 0, 1, 398, 76],
-    ["dau_hieu", 0, 1, 306, 98],
-    ["dau_hieu", 0, 0, 270, 112],
-    ["dau_hieu", 0, 0, 330, 126],
-    ["dau_hieu", 0, 2, 270, 150],
-    ["dau_hieu", 0, 2, 238, 166],
-    ["da_doi_tuyet", 0, 0, 120, 130],
+    ["da_khe", 0, 1, 252, 66],
+    ["da_khe", 0, 2, 358, 64],
+    ["da_khe", 0, 1, 400, 76],
+    ...KHE.map(([x, y]) => [DAT_TAY.da_khe.hinh, 0, 0, x, y]),
+    ["da_doi_tuyet", 0, 0, 148, 126],
     ["da_doi_tuyet", 0, 1, 374, 186],
     ["da_doi_tuyet", 0, 2, 196, 218],
     ["den_da", 0, 1, 60, 196],
   ];
   for (const [x, y] of [
     [20, 122],
-    [58, 112],
-    [84, 170],
+    [48, 158],
+    [96, 184],
     [150, 176],
     [188, 128],
     [232, 118],
@@ -199,13 +192,14 @@ export function loiVao() {
   ])
     ds.push(["tung_ganh_tuyet", 0, Math.floor(bam(x, y, 15) * 3), x, y]);
   for (const [x, y] of [
-    [100, 146],
+    [136, 150],
     [216, 176],
     [350, 154],
     [176, 98],
     [290, 184],
   ])
     ds.push(["co_suong", 0, Math.floor(bam(x, y, 17) * 3), x, y]);
+  for (const [x, y] of KHE) lenTranh(v, HINH[DAT_TAY.da_khe.nen].ve(0, 0), x - 32, y);
   return datHinh(v, ds);
 }
 
