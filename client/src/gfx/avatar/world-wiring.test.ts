@@ -57,6 +57,14 @@ describe("WorldScene nối ngoại hình theo lớp (cờ ?avatar=lop)", () => {
   });
 });
 
+describe("vệt FX-01..06 theo công tắc ?fx= (mục 94.4, #2639)", () => {
+  it("kho vệt chỉ dựng khi có hệ ngoại hình VÀ không phải `?fx=goc`", () => {
+    expect(scene).toMatch(
+      /if \(this\.avatar && fxTuLam\(\)\)\s*this\.fxStore = new FxTrailStore\(/,
+    );
+  });
+});
+
 describe("tư thế niệm chiêu + nhuộm vệt theo hệ (#2365 PR 4)", () => {
   it("`castVisuals` (mọi chiêu của mình lẫn người khác, kể cả chiêu vận lúc vận xong) gọi `markCast` cho NGƯỜI NIỆM; `markCast` thoát ngay khi cờ tắt (không đổi trạng thái thực thể)", () => {
     const cv = scene.slice(
