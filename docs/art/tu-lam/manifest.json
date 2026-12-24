@@ -11007,6 +11007,72 @@
           "co_goc": [120, 108],
           "so_khung": 2,
           "ngay": "2026-12-21"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "T-21/U.png",
+          "chu_thich": "Tàn hồn Yêu Hoàng 120x108, 39 khung: đế vương tóc bạc sừng ngà, vương miện gãy, hào quang vàng, áo bào tan khói, xích đứt; gọi cổng trời ập xuống, hút hồn lửa và hồn băng, chết thì hào quang vỡ",
+          "co_goc": [120, 108],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Yêu Hoàng Tụ Hồn",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 98,
+            "di": {
+              "tru": 0.62,
+              "sai": 12,
+              "quang": 19.4
+            },
+            "chay": {
+              "tru": 0.42,
+              "sai": 20,
+              "quang": 47.6
+            }
+          },
+          "ngay": "2026-12-25"
         }
       ]
     },
