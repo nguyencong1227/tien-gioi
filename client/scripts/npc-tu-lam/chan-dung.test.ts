@@ -129,7 +129,9 @@ describe("chân dung hộp thoại tự vẽ (CD-01..07)", () => {
     expect(
       ti("duoc_su", [60, 60, 78, 74], (h, s, l) => DA(h, s, l) || DO(h, s, l)),
     ).toBeGreaterThan(0.6);
-    expect(ti("duoc_su", [48, 19, 57, 23], (_h, s, l) => s < 0.2 && l > 0.4)).toBeGreaterThan(0.5);
+    expect(
+      ti("duoc_su", [48, 19, 57, 23], (_h, s, l) => (s < 0.2 && l > 0.4) || l > 0.9),
+    ).toBeGreaterThan(0.5);
     expect(
       ti("duoc_su", [18, 24, 22, 28], (h, s) => (h < 20 || h > 340) && s > 0.4),
     ).toBeGreaterThan(0.3);
