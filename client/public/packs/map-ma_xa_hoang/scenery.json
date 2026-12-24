@@ -353,12 +353,7 @@
       "h": 32,
       "ax": 16,
       "ay": 32,
-      "cells": [
-        640,
-        641,
-        642,
-        643
-      ]
+      "cells": [640, 641, 642, 643]
     },
     "ma_xa_hoang_canh_tuong_xa_nho_0": {
       "x": 56,
@@ -416,14 +411,9 @@
       "w": 1,
       "d": 1,
       "height": 3,
-      "frames": [
-        "ma_xa_hoang_cay_tram_dam_doc_0",
-        "ma_xa_hoang_cay_tram_dam_doc_1"
-      ],
+      "frames": ["ma_xa_hoang_cay_tram_dam_doc_0", "ma_xa_hoang_cay_tram_dam_doc_1"],
       "density": "day",
-      "grows": [
-        "co"
-      ],
+      "grows": ["co"],
       "priority": 1
     },
     {
@@ -432,14 +422,9 @@
       "w": 1,
       "d": 1,
       "height": 2,
-      "frames": [
-        "ma_xa_hoang_cay_go_xoan_kho_doc_0",
-        "ma_xa_hoang_cay_go_xoan_kho_doc_1"
-      ],
+      "frames": ["ma_xa_hoang_cay_go_xoan_kho_doc_0", "ma_xa_hoang_cay_go_xoan_kho_doc_1"],
       "density": "vua",
-      "grows": [
-        "co"
-      ],
+      "grows": ["co"],
       "priority": 1
     },
     {
@@ -448,14 +433,9 @@
       "w": 2,
       "d": 2,
       "height": 4,
-      "frames": [
-        "ma_xa_hoang_cay_lat_hoa_cao_0",
-        "ma_xa_hoang_cay_lat_hoa_cao_1"
-      ],
+      "frames": ["ma_xa_hoang_cay_lat_hoa_cao_0", "ma_xa_hoang_cay_lat_hoa_cao_1"],
       "density": "hiem",
-      "grows": [
-        "co"
-      ],
+      "grows": ["co"],
       "priority": 1
     },
     {
@@ -464,14 +444,9 @@
       "w": 1,
       "d": 1,
       "height": 2,
-      "frames": [
-        "ma_xa_hoang_cay_vong_dong_doc_0",
-        "ma_xa_hoang_cay_vong_dong_doc_1"
-      ],
+      "frames": ["ma_xa_hoang_cay_vong_dong_doc_0", "ma_xa_hoang_cay_vong_dong_doc_1"],
       "density": "vua",
-      "grows": [
-        "ven_nuoc"
-      ],
+      "grows": ["ven_nuoc"],
       "priority": 2
     },
     {
@@ -480,14 +455,9 @@
       "w": 1,
       "d": 1,
       "height": 2,
-      "frames": [
-        "ma_xa_hoang_cay_truc_doc_ven_dam_0",
-        "ma_xa_hoang_cay_truc_doc_ven_dam_1"
-      ],
+      "frames": ["ma_xa_hoang_cay_truc_doc_ven_dam_0", "ma_xa_hoang_cay_truc_doc_ven_dam_1"],
       "density": "vua",
-      "grows": [
-        "ven_nuoc"
-      ],
+      "grows": ["ven_nuoc"],
       "priority": 2
     },
     {
@@ -496,15 +466,9 @@
       "w": 1,
       "d": 1,
       "height": 2,
-      "frames": [
-        "ma_xa_hoang_cay_mua_rung_doc_0",
-        "ma_xa_hoang_cay_mua_rung_doc_1"
-      ],
+      "frames": ["ma_xa_hoang_cay_mua_rung_doc_0", "ma_xa_hoang_cay_mua_rung_doc_1"],
       "density": "hiem",
-      "grows": [
-        "ven_nuoc",
-        "can_da"
-      ],
+      "grows": ["ven_nuoc", "can_da"],
       "priority": 2
     },
     {
@@ -513,14 +477,9 @@
       "w": 1,
       "d": 1,
       "height": 2,
-      "frames": [
-        "ma_xa_hoang_cay_cay_mam_doc_0",
-        "ma_xa_hoang_cay_cay_mam_doc_1"
-      ],
+      "frames": ["ma_xa_hoang_cay_cay_mam_doc_0", "ma_xa_hoang_cay_cay_mam_doc_1"],
       "density": "vua",
-      "grows": [
-        "bo_duong"
-      ],
+      "grows": ["bo_duong"],
       "priority": 2
     },
     {
@@ -529,14 +488,9 @@
       "w": 1,
       "d": 1,
       "height": 2,
-      "frames": [
-        "ma_xa_hoang_cay_cay_kho_khom_0",
-        "ma_xa_hoang_cay_cay_kho_khom_1"
-      ],
+      "frames": ["ma_xa_hoang_cay_cay_kho_khom_0", "ma_xa_hoang_cay_cay_kho_khom_1"],
       "density": "hiem",
-      "grows": [
-        "ngoai_tran"
-      ],
+      "grows": ["ngoai_tran"],
       "priority": 3
     },
     {
@@ -545,15 +499,9 @@
       "w": 1,
       "d": 1,
       "height": 3,
-      "frames": [
-        "ma_xa_hoang_cay_linh_moc_chuong_0",
-        "ma_xa_hoang_cay_linh_moc_chuong_1"
-      ],
+      "frames": ["ma_xa_hoang_cay_linh_moc_chuong_0", "ma_xa_hoang_cay_linh_moc_chuong_1"],
       "density": "hiem",
-      "grows": [
-        "ngoai_tran",
-        "ven_nuoc"
-      ],
+      "grows": ["ngoai_tran", "ven_nuoc"],
       "priority": 3
     },
     {
@@ -568,9 +516,7 @@
         "ma_xa_hoang_tham_co_kho_vang_xin_2"
       ],
       "density": "day",
-      "grows": [
-        "co"
-      ],
+      "grows": ["co"],
       "priority": 1
     },
     {
@@ -579,15 +525,9 @@
       "w": 1,
       "d": 1,
       "height": 1,
-      "frames": [
-        "ma_xa_hoang_tham_hoa_tim_doc_dai_0",
-        "ma_xa_hoang_tham_hoa_tim_doc_dai_1"
-      ],
+      "frames": ["ma_xa_hoang_tham_hoa_tim_doc_dai_0", "ma_xa_hoang_tham_hoa_tim_doc_dai_1"],
       "density": "vua",
-      "grows": [
-        "co",
-        "co_cao"
-      ],
+      "grows": ["co", "co_cao"],
       "priority": 1
     },
     {
@@ -596,14 +536,9 @@
       "w": 1,
       "d": 1,
       "height": 1,
-      "frames": [
-        "ma_xa_hoang_tham_nam_luc_doc_0",
-        "ma_xa_hoang_tham_nam_luc_doc_1"
-      ],
+      "frames": ["ma_xa_hoang_tham_nam_luc_doc_0", "ma_xa_hoang_tham_nam_luc_doc_1"],
       "density": "vua",
-      "grows": [
-        "co_cao"
-      ],
+      "grows": ["co_cao"],
       "priority": 2
     },
     {
@@ -612,14 +547,9 @@
       "w": 1,
       "d": 1,
       "height": 1,
-      "frames": [
-        "ma_xa_hoang_tham_bui_gai_ua_0",
-        "ma_xa_hoang_tham_bui_gai_ua_1"
-      ],
+      "frames": ["ma_xa_hoang_tham_bui_gai_ua_0", "ma_xa_hoang_tham_bui_gai_ua_1"],
       "density": "vua",
-      "grows": [
-        "co"
-      ],
+      "grows": ["co"],
       "priority": 2
     },
     {
@@ -628,14 +558,9 @@
       "w": 1,
       "d": 1,
       "height": 1,
-      "frames": [
-        "ma_xa_hoang_tham_lau_so_ven_dam_0",
-        "ma_xa_hoang_tham_lau_so_ven_dam_1"
-      ],
+      "frames": ["ma_xa_hoang_tham_lau_so_ven_dam_0", "ma_xa_hoang_tham_lau_so_ven_dam_1"],
       "density": "day",
-      "grows": [
-        "ven_nuoc"
-      ],
+      "grows": ["ven_nuoc"],
       "priority": 2
     },
     {
@@ -644,14 +569,9 @@
       "w": 1,
       "d": 1,
       "height": 1,
-      "frames": [
-        "ma_xa_hoang_tham_reu_vang_da_0",
-        "ma_xa_hoang_tham_reu_vang_da_1"
-      ],
+      "frames": ["ma_xa_hoang_tham_reu_vang_da_0", "ma_xa_hoang_tham_reu_vang_da_1"],
       "density": "vua",
-      "grows": [
-        "can_da"
-      ],
+      "grows": ["can_da"],
       "priority": 2
     },
     {
@@ -660,14 +580,9 @@
       "w": 1,
       "d": 1,
       "height": 1,
-      "frames": [
-        "ma_xa_hoang_tham_duong_xi_ua_0",
-        "ma_xa_hoang_tham_duong_xi_ua_1"
-      ],
+      "frames": ["ma_xa_hoang_tham_duong_xi_ua_0", "ma_xa_hoang_tham_duong_xi_ua_1"],
       "density": "vua",
-      "grows": [
-        "co_cao"
-      ],
+      "grows": ["co_cao"],
       "priority": 2
     },
     {
@@ -676,15 +591,9 @@
       "w": 1,
       "d": 1,
       "height": 1,
-      "frames": [
-        "ma_xa_hoang_tham_thao_suong_doc_0",
-        "ma_xa_hoang_tham_thao_suong_doc_1"
-      ],
+      "frames": ["ma_xa_hoang_tham_thao_suong_doc_0", "ma_xa_hoang_tham_thao_suong_doc_1"],
       "density": "hiem",
-      "grows": [
-        "ngoai_tran",
-        "co_cao"
-      ],
+      "grows": ["ngoai_tran", "co_cao"],
       "priority": 3
     },
     {
@@ -693,15 +602,9 @@
       "w": 1,
       "d": 1,
       "height": 1,
-      "frames": [
-        "ma_xa_hoang_tham_beo_vang_bo_nuoc_0",
-        "ma_xa_hoang_tham_beo_vang_bo_nuoc_1"
-      ],
+      "frames": ["ma_xa_hoang_tham_beo_vang_bo_nuoc_0", "ma_xa_hoang_tham_beo_vang_bo_nuoc_1"],
       "density": "vua",
-      "grows": [
-        "ven_nuoc",
-        "cat"
-      ],
+      "grows": ["ven_nuoc", "cat"],
       "priority": 3
     },
     {
@@ -710,14 +613,9 @@
       "w": 1,
       "d": 1,
       "height": 1,
-      "frames": [
-        "ma_xa_hoang_tham_nam_muc_goc_0",
-        "ma_xa_hoang_tham_nam_muc_goc_1"
-      ],
+      "frames": ["ma_xa_hoang_tham_nam_muc_goc_0", "ma_xa_hoang_tham_nam_muc_goc_1"],
       "density": "hiem",
-      "grows": [
-        "can_da"
-      ],
+      "grows": ["can_da"],
       "priority": 2
     },
     {
@@ -726,13 +624,9 @@
       "w": 1,
       "d": 1,
       "height": 1,
-      "frames": [
-        "ma_xa_hoang_canh_da_xam_vang_0"
-      ],
+      "frames": ["ma_xa_hoang_canh_da_xam_vang_0"],
       "density": "day",
-      "grows": [
-        "co"
-      ],
+      "grows": ["co"],
       "priority": 1
     },
     {
@@ -741,13 +635,9 @@
       "w": 1,
       "d": 1,
       "height": 1,
-      "frames": [
-        "ma_xa_hoang_canh_da_phu_bui_0"
-      ],
+      "frames": ["ma_xa_hoang_canh_da_phu_bui_0"],
       "density": "vua",
-      "grows": [
-        "co"
-      ],
+      "grows": ["co"],
       "priority": 1
     },
     {
@@ -756,13 +646,9 @@
       "w": 1,
       "d": 1,
       "height": 1,
-      "frames": [
-        "ma_xa_hoang_canh_da_soi_kho_0"
-      ],
+      "frames": ["ma_xa_hoang_canh_da_soi_kho_0"],
       "density": "vua",
-      "grows": [
-        "co"
-      ],
+      "grows": ["co"],
       "priority": 1
     },
     {
@@ -771,13 +657,9 @@
       "w": 2,
       "d": 2,
       "height": 2,
-      "frames": [
-        "ma_xa_hoang_canh_da_tang_lon_kho_0"
-      ],
+      "frames": ["ma_xa_hoang_canh_da_tang_lon_kho_0"],
       "density": "hiem",
-      "grows": [
-        "co"
-      ],
+      "grows": ["co"],
       "priority": 1
     },
     {
@@ -786,13 +668,9 @@
       "w": 1,
       "d": 1,
       "height": 2,
-      "frames": [
-        "ma_xa_hoang_canh_tuong_xa_nho_0"
-      ],
+      "frames": ["ma_xa_hoang_canh_tuong_xa_nho_0"],
       "density": "hiem",
-      "grows": [
-        "bo_duong"
-      ],
+      "grows": ["bo_duong"],
       "priority": 3
     },
     {
@@ -801,13 +679,9 @@
       "w": 1,
       "d": 1,
       "height": 2,
-      "frames": [
-        "ma_xa_hoang_canh_mieu_huong_hoa_0"
-      ],
+      "frames": ["ma_xa_hoang_canh_mieu_huong_hoa_0"],
       "density": "vua",
-      "grows": [
-        "gan_cong"
-      ],
+      "grows": ["gan_cong"],
       "priority": 2
     },
     {
@@ -816,13 +690,9 @@
       "w": 1,
       "d": 1,
       "height": 2,
-      "frames": [
-        "ma_xa_hoang_canh_den_da_hoang_0"
-      ],
+      "frames": ["ma_xa_hoang_canh_den_da_hoang_0"],
       "density": "hiem",
-      "grows": [
-        "bo_duong"
-      ],
+      "grows": ["bo_duong"],
       "priority": 3
     },
     {
@@ -831,14 +701,9 @@
       "w": 1,
       "d": 1,
       "height": 2,
-      "frames": [
-        "ma_xa_hoang_canh_bia_khong_chu_0"
-      ],
+      "frames": ["ma_xa_hoang_canh_bia_khong_chu_0"],
       "density": "hiem",
-      "grows": [
-        "moi_noi",
-        "trong_tran"
-      ],
+      "grows": ["moi_noi", "trong_tran"],
       "priority": 2
     },
     {
@@ -847,13 +712,9 @@
       "w": 2,
       "d": 1,
       "height": 2,
-      "frames": [
-        "ma_xa_hoang_canh_cong_da_hoang_0"
-      ],
+      "frames": ["ma_xa_hoang_canh_cong_da_hoang_0"],
       "density": "day",
-      "grows": [
-        "gan_cong"
-      ],
+      "grows": ["gan_cong"],
       "priority": 3
     },
     {
@@ -862,13 +723,9 @@
       "w": 1,
       "d": 1,
       "height": 2,
-      "frames": [
-        "ma_xa_hoang_canh_tan_tich_miieu_0"
-      ],
+      "frames": ["ma_xa_hoang_canh_tan_tich_miieu_0"],
       "density": "hiem",
-      "grows": [
-        "ngoai_tran"
-      ],
+      "grows": ["ngoai_tran"],
       "priority": 3
     }
   ],
