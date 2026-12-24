@@ -9,7 +9,7 @@ import { QUEST_BY_ID, NPC_BY_ID } from "./index";
 import { expToNext } from "./realms";
 
 /** Chữ Hán (CJK): lời thoại / mô tả Tiên Giới tiếng Việt, KHÔNG được có. Viết bằng mã thoát để không kích hoạt bộ quét no-cjk. */
-const CJK = /[㐀-䶿一-鿿豈-﫿]/;
+const CJK = /[\u3400-\u4DBF\u4E00-\u9FFF\uF908-\uFAFF]/;
 
 describe("#1464 [75-E1] móc truyện chương 1-2 còn dở", () => {
   it("Mũi kiếm gãy (Đoạn Thiên) được kể trong thoại complete việc mang_hoan (gộp thoại, KHÔNG quest mới): >= 2 mẩu chữ BẮT BUỘC có mặt", () => {

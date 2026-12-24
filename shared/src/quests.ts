@@ -300,7 +300,7 @@ export const QUESTS: QuestDef[] = [
         "Vảy đỏ thẫm, đúng là Xích Mãng. Linh mạch yên rồi.",
         "Cả trấn chưa ai dám làm việc này. Ngươi và đồng đội xứng đáng được nhớ tên.",
         // Mũi kiếm gãy (#1464, A chốt gộp thoại — KHÔNG quest mới / exp / vật phẩm): kể bên xác Xích Mãng, khớp lore.doan_thien_kiem_vu.
-        "À, bên xác nó người ta còn ngoi lên một mũi kiếm gãy cổ. Kiếm thời Đoạn Thiên thanh nào cũng gãy ở mũi, như đâm vào thứ cứng hơn trời.",
+        "À, bên xác nó người ta còn moi ra một mũi kiếm gãy cổ. Kiếm thời Đoạn Thiên thanh nào cũng gãy ở mũi, như đâm vào thứ cứng hơn trời.",
       ],
     },
   },
@@ -2291,28 +2291,29 @@ export const QUESTS: QuestDef[] = [
       ],
     },
   },
-  // Móc truyện chương 1 còn lại (#1464, A chốt 24/12): việc phụ "Bia không chữ" — Đỗ Tang (an_gia_van_mong) kể bia không chữ đếm năm,
-  // giao việc đến bên bia áp tay nghe nó thì thầm. talk-only (nhận là xong bước, như ky_ngu_*), exp nhỏ trong chỗ còn lại của việc phụ
-  // Luyện Khí (room 80 @5%, sàn 6; tổng việc phụ Luyện Khí 110 + 20 = 130 <= trần). KHÔNG NPC/sprite/vật phẩm/sách mới; title KHÔNG bắt
-  // đầu "Kỳ ngộ" (để KHÔNG lọt ky-ngo test) và giver an_gia_van_mong KHÔNG thuộc LA_HA_GIVERS (để KHÔNG đụng lac-ha-sidequests cố định 3).
-  // Nguồn lore.thien_mon_bia_dem_nam (xem NGUON_NOI_DUNG). Đột biến canh ở thien-mon-quests.test.ts.
+  // Móc truyện chương 1 còn lại (#1464, A chốt 24/12): việc phụ "Bia không chữ" — Đỗ Tang (an_gia_van_mong) THUẬT lại chuyện bia không chữ
+  // đếm năm (lão tự kể, người chơi CHỈ nghe); KHÔNG bắt người chơi đi tìm / áp tay lên bia (bản đồ Lạc Hà KHÔNG có bia — A review #2664).
+  // talk-only (nhận là xong bước, như ky_ngu_*), exp nhỏ trong chỗ còn lại của việc phụ Luyện Khí (room 80 @5%, sàn 6; tổng việc phụ Luyện
+  // Khí 110 + 20 = 130 <= trần). KHÔNG NPC/sprite/vật phẩm/sách mới; title KHÔNG bắt đầu "Kỳ ngộ" (để KHÔNG lọt ky-ngo test) và giver
+  // an_gia_van_mong KHÔNG thuộc LA_HA_GIVERS (để KHÔNG đụng lac-ha-sidequests cố định 3). Nguồn lore.thien_mon_bia_dem_nam (xem NGUON_NOI_DUNG).
+  // Đột biến canh ở thien-mon-quests.test.ts.
   {
     id: "lac_ha_bia_khong_chu",
     title: "Bia không chữ",
     giver: "an_gia_van_mong",
-    desc: "Việc phụ (không bắt buộc): nghe Đỗ Tang chỉ lối tới tấm bia không chữ giữa đồng Lạc Hà, áp tay nghe nó đếm năm.",
+    desc: "Việc phụ (không bắt buộc): nghe Đỗ Tang kể chuyện tấm bia không chữ giữa đồng Lạc Hà — bia thì thầm đếm năm, mà lão áp tay lên cũng chẳng hiểu.",
     steps: [{ kind: "talk", npcId: "an_gia_van_mong" }],
     rewards: { exp: 20 },
     minRealm: { realm: 1, tier: 0 },
     talk: {
       offer: [
         "Tấm bia không chữ giữa đồng Lạc Hà, cỏ chẳng mọc quanh chân. Lão từng áp tay lên đó — bia thì thầm đếm năm, mà chưa tới số cuối.",
-        "Ngươi muốn biết năm nào tới hồi? Đến đứng bên bia, áp tay lên chữ vô hình. Bia sẽ thì thầm cho ngươi nghe, như nó đã thì thầm với lão.",
+        "Ngươi muốn biết năm nào tới hồi? Ngồi xuống đây nghe lão kể — bia thì thầm gì lão nghe cả đời rồi, vẫn chẳng hiểu nổi.",
       ],
-      progress: ["Đứng yên bên tấm bia, áp tay lên chữ vô hình. Để bia đếm cho ngươi nghe."],
+      progress: ["Đỗ Tang đang kể về tấm bia không chữ giữa đồng. Dừng lại nghe lão nói hết chuyện."],
       complete: [
-        "Bia thì thầm một hồi, rồi lặng. Ngươi không hiểu hết, nhưng cảm thấy một con số lớn đang từ từ tiến lại.",
-        "Lão nhắc: bia đếm năm, mà chưa tới số cuối. Có những cửa trời, chỉ mở khi con số ấy hết. Về mà suy nghiệm.",
+        "Đỗ Tang kể xong, thở dài: 'Bia thì thầm một hồi rồi lặng. Lão không hiểu hết — chỉ thấy một con số lớn đang từ từ tiến lại.'",
+        "Lão nhắc: bia đếm năm, mà chưa tới số cuối. Có những cửa trời, chỉ mở khi con số ấy hết. Ngươi về mà suy nghiệm.",
       ],
     },
   },
