@@ -11,6 +11,7 @@ import { describe, expect, it } from "vitest";
 import {
   LEARNABLE_SLOTS,
   MONSTER_BY_ID,
+  PLAYER_RADIUS,
   getMap,
   SKILL_BY_ID,
   skillMpCost,
@@ -33,6 +34,7 @@ import {
   FLEE_HP_ENTER,
   FLEE_HP_EXIT,
   FLEE_HP_SWARM,
+  FLEE_PROBE_PX,
   FLEE_LOSS_ENTER,
   FLEE_LOSS_WINDOW_MS,
   FLEE_SWARM,
@@ -80,6 +82,40 @@ const SHAPES_OK = new Set(["cone", "line", "fan", "nova", "bolt", "chain"]);
  */
 const DEATH_HAS_THO =
   /quanh bot \(<= \d+ px\): (?:\d+ \w+ \(gần nhất \d+ px\), )*\d+ tho \(gần nhất \d+ px\)/;
+
+/**
+ * Hướng thoát THÔNG từ (x,y): quét 8 hướng kompas theo thứ tự ưu tiên (tây, đông, bắc, nam, rồi chéo), trả hướng ĐẦU TIÊN KHÔNG bị chặn ở
+ * `FLEE_PROBE_PX` (cùng bước dò của `fleeAngle`) VÀ thông suốt tới 160 px (đủ không gian bot chạy thoát ≥ FLEE_MOVED_PX=40 dù sói đuổi).
+ * Dùng cùng `map.circleBlocked` + `PLAYER_RADIUS` như `fleeAngle` nên hướng trả về đúng là hướng `fleeAngle` sẽ chọn khi đàn sói đặt về
+ * phía đối diện. Không có hướng nào thông (bot bị cornered — KHÔNG xảy ra khi săn ngoài trấn) thì mặc định tây. THUẦN theo `map`.
+ */
+function findOpenDirection(
+  map: { circleBlocked: (px: number, py: number, r: number) => boolean },
+  x: number,
+  y: number,
+): { dx: number; dy: number } {
+  const dirs: Array<[number, number]> = [
+    [-1, 0],
+    [1, 0],
+    [0, -1],
+    [0, 1],
+    [-0.707, -0.707],
+    [0.707, -0.707],
+    [-0.707, 0.707],
+    [0.707, 0.707],
+  ];
+  for (const [dx, dy] of dirs) {
+    let open = true;
+    for (const t of [FLEE_PROBE_PX, 160]) {
+      if (map.circleBlocked(x + dx * t, y + dy * t, PLAYER_RADIUS)) {
+        open = false;
+        break;
+      }
+    }
+    if (open) return { dx, dy };
+  }
+  return { dx: -1, dy: 0 };
+}
 
 describe("quest-walk: buildBotKit (bộ chiêu đúng bậc)", () => {
   it("cảnh giới thấp hơn Luyện Khí: chưa có ô nào mở nên bộ chiêu rỗng", () => {
@@ -807,6 +843,7 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
         if (type === "input" && botFleeStats.frames > seenFleeFrames) {
           seenFleeFrames = botFleeStats.frames;
           sentFleeDxSum += message?.dx ?? 0;
+          sentFleeDySum += message?.dy ?? 0;
           sentFleeCount++;
         }
         return (origSend as any)(type, message, ...rest);
@@ -816,8 +853,15 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
     // Phải có >= FLEE_DIR_MIN input rút đã gửi (răng: bot thực sự vào rút đủ lâu, KHÔNG bỏ nhánh gửi input rút).
     const FLEE_DIR_MIN = 8;
     let sentFleeDxSum = 0;
+    let sentFleeDySum = 0;
     let sentFleeCount = 0;
     let seenFleeFrames = 0;
+    // Hướng thoát D đã chọn (đơn vị): thả sói về -D, bot flee theo +D. Mặc định tây, đặt khi inject.
+    let fleeDirX = -1;
+    let fleeDirY = 0;
+    // Cửa sổ có kết thúc BẰNG TIẾN ĐỘ rút (bot net-chạy >= FLEE_MOVED_PX dọc +D) hay hết hạn 8s? Răng VỮNG cho đột biến flee ngược:
+    // bot flee về -D vào sói KHÔNG bao giờ đạt +40 dọc +D => hết hạn => fledViaProgress=false => ĐỎ (với MỌI hướng D, vì +D luôn thông).
+    let fledViaProgress = false;
     botKitStats.casts = 0;
     botFleeStats.entered = 0;
     botFleeStats.frames = 0;
@@ -829,8 +873,12 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
     // dưới tải (đã gặp: bot đuổi con thỏ về phía đông 235 px giữa hai đợt rút). Hướng rút = tổng dịch chuyển trục x của các khoảng rút; "không bấm chiêu khi rút" đo thẳng bằng
     // `botFleeStats.castsWhileFleeing` (bộ đếm trong chính mã bot), không phụ thuộc nhịp.
     let lastX = 0;
+    let lastY = 0;
     let lastFrames = 0;
-    let fleeDx = 0;
+    // Dịch chuyển tịnh của bot DỌC TRỤC THOÁT +D (tích `(Δx·fleeDirX + Δy·fleeDirY)` trên các khoảng bot đang rút). Robust theo địa hình:
+    // dù bot rẽ vật cản, net-dịch vẫn dọc +D (xa sói) vì +D là hướng đã thám thông (#2031: ca cũ đo trục x cố định → bot rơi điểm tây chặn
+    // thì fleeDx flip dương = dx=+81 đỏ oan).
+    let fleeProgress = 0;
     // Theo dõi bot CHẾT thật (p.dead do beginLimbo) trong cửa sổ quan sát: chết => hồi sinh về trấn (applyRebirth đặt p.x = spot.x,
     // dịch hàng trăm px ĐÔNG) làm hỏng fleeDx (#2031: A gặp fleeDx=+439). Mục tiêu là bot KHÔNG được chết => assert botDied===false dưới.
     let botDied = false;
@@ -850,15 +898,23 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
       const p = w.state.players.get(sessionId);
       if (!p) return;
       if (!injected && botKitStats.casts > 0) {
-        // Bot đang săn: nâng maxHp rồi thả bốn sói gây hấn dồn về phía ĐÔNG của bot (cách 100-160 px) và hạ khí huyết bot xuống 65 %:
-        // đúng đường "bị vây >= 4 con khi dưới 70 %", và đệm máu lớn (xem FLEE_TEST_MAX_HP) để bốn con đánh cùng nhịp KHÔNG hạ nổi bot
+        // Bot đang săn: nâng maxHp, hạ khí huyết xuống 65 % rồi thả bốn sói gây hấn về phía -D (đối diện HƯỚNG THOÁT đã thám thông) cách
+        // 120 px: đúng đường "bị vây >= 4 con khi dưới 70 %", đệm máu lớn (xem FLEE_TEST_MAX_HP) để bốn con đánh cùng nhịp KHÔNG hạ nổi bot.
+        // Thám hướng thoát D TRƯỚC khi thả sói => `fleeAngle` cơ sở chỉ về +D (xa sói) và vì +D thông nên bot CHẠY THẲNG thoát — deterministik
+        // dù path săn phân kỳ theo scheduling (#2031: ca cũ thả sói ĐÔNG + bắt bot rút TÂY cố định → bot rơi điểm tây chặn thì fleeAngle xoay
+        // đông → dx=+81 đỏ oan; nay thả sói về phía đối diện hướng thoát thông nên luôn flee vào khoảng trống).
         injected = true;
         p.maxHp = FLEE_TEST_MAX_HP;
         p.hp = Math.floor(FLEE_TEST_MAX_HP * 0.65);
-        for (let i = 0; i < 4; i++) addMonster(w, "lang", p.x + 100 + i * 20, p.y + (i - 1.5) * 25);
-        // Ép ô chiêu SẴN SÀNG và đặt một con thỏ (mục tiêu săn) sát bot: nếu bot KHÔNG đang rút thì nó sẽ bấm chiêu ngay vào con thỏ này
+        const fleeDir = findOpenDirection(w.map, p.x, p.y);
+        fleeDirX = fleeDir.dx;
+        fleeDirY = fleeDir.dy;
+        const sx = p.x - fleeDir.dx * 120;
+        const sy = p.y - fleeDir.dy * 120;
+        for (let i = 0; i < 4; i++) addMonster(w, "lang", sx + fleeDir.dx * (i * 20), sy + (i - 1.5) * 25);
+        // Ép ô chiêu SẴN SÀNG và đặt một con thỏ (mục tiêu săn) sát bot phía -D: nếu bot KHÔNG đang rút thì nó sẽ bấm chiêu ngay
         botKitStats.ready?.clear();
-        addMonster(w, "tho", p.x + 40, p.y);
+        addMonster(w, "tho", p.x - fleeDir.dx * 40, p.y - fleeDir.dy * 40);
       }
       if (injected && !ended) {
         // Giữ maxHp cao + khí huyết ở 65 % MỌI nhịp: đan hồi huyết của bot muốn hồi máu trong vài chục ms, và applyStats (lên bậc /
@@ -870,22 +926,29 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
         if (botFleeStats.frames > 0 && observeFrom === 0) {
           observeFrom = Date.now();
           lastX = p.x;
+          lastY = p.y;
           lastFrames = botFleeStats.frames;
         }
         if (observeFrom > 0) {
-          if (botFleeStats.frames > lastFrames) fleeDx += p.x - lastX; // khoảng này bot ĐANG rút
+          // Khoảng này bot ĐANG rút: cộng dịch chuyển DỌC TRỤC THOÁT +D (không phải trục x cố định — robust theo địa hình, xem khai báo fleeProgress)
+          if (botFleeStats.frames > lastFrames)
+            fleeProgress += (p.x - lastX) * fleeDirX + (p.y - lastY) * fleeDirY;
           lastX = p.x;
+          lastY = p.y;
           lastFrames = botFleeStats.frames;
         }
-        // Kết thúc cửa sổ quan sát: (1) bot đã RÚT đủ xa về phía tây (bắt được hành vi rút); (2) hết hạn 8s (safety-net chống treo).
+        // Kết thúc cửa sổ quan sát: (1) bot đã RÚT đủ xa dọc trục thoát +D (bắt được hành vi rút); (2) hết hạn 8s (safety-net chống treo).
         // (result sẽ trả bot_died async từ tin limbo — walkSingleQuest bắt vào result.error nên đã sẵn khi await xong, không cần chờ.)
-        if (
-          observeFrom > 0 &&
-          ((-fleeDx >= FLEE_MOVED_PX && sentFleeCount >= FLEE_DIR_MIN) ||
-            Date.now() - observeFrom >= FLEE_OBSERVE_MAX_MS)
-        ) {
-          ended = true;
-          room.broadcast("limbo", {}); // kết thúc lượt chạy sau cửa sổ quan sát
+        if (observeFrom > 0) {
+          // (1) bot đã RÚT đủ xa dọc trục thoát +D (bắt được hành vi rút); (2) hết hạn 8s (safety-net chống treo). Phân biệt hai lối kết
+          // thúc để `fledViaProgress` làm răng: ca đúng chạy thoát via (1); đột biến flee ngược chỉ tới (2) => fledViaProgress=false => ĐỎ.
+          const byProgress = fleeProgress >= FLEE_MOVED_PX && sentFleeCount >= FLEE_DIR_MIN;
+          const byTimeout = Date.now() - observeFrom >= FLEE_OBSERVE_MAX_MS;
+          if (byProgress || byTimeout) {
+            ended = true;
+            if (byProgress) fledViaProgress = true;
+            room.broadcast("limbo", {}); // kết thúc lượt chạy sau cửa sổ quan sát
+          }
         }
       }
     }, 50);
@@ -901,11 +964,11 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
       rmSync(tempDir, { recursive: true, force: true });
     }
     expect(injected).toBe(true);
-    // Bot KHÔNG được chết thật trong cửa sổ đo: chết => hồi sinh về trấn (applyRebirth đặt p.x = spot.x, dịch hàng trăm px ĐÔNG)
-    // làm hỏng fleeDx (#2031: A gặp fleeDx=+439). Đệm máu lớn (FLEE_TEST_MAX_HP) phải giữ bot sống — đây là răng của việc ngăn chết.
+    // Bot KHÔNG được chết thật trong cửa sổ đo: chết => hồi sinh về trấn (applyRebirth đặt p.x = spot.x, dịch hàng trăm px) làm hỏng
+    // fleeProgress (#2031: A gặp fleeDx=+439). Đệm máu lớn (FLEE_TEST_MAX_HP) phải giữ bot sống — đây là răng của việc ngăn chết.
     expect(
       botDied,
-      `bot chết thật trong cửa sổ đo (fleeDx=${fleeDx.toFixed(1)} frames=${botFleeStats.frames}): đệm máu FLEE_TEST_MAX_HP=${FLEE_TEST_MAX_HP} không giữ được bot — sói hạ nổi, cần nâng đệm hoặc khoá sát thương`,
+      `bot chết thật trong cửa sổ đo (fleeProgress=${fleeProgress.toFixed(1)} frames=${botFleeStats.frames}): đệm máu FLEE_TEST_MAX_HP=${FLEE_TEST_MAX_HP} không giữ được bot — sói hạ nổi, cần nâng đệm hoặc khoá sát thương`,
     ).toBe(false);
     expect(
       ended,
@@ -914,23 +977,26 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
     expect(botFleeStats.entered).toBeGreaterThan(0);
     expect(botFleeStats.frames).toBeGreaterThan(0);
     expect(result.error).toContain("bot_died");
-    // (a) chạy NGƯỢC phía sói (sói ở phía đông => bot gửi input hướng tây): bắt đột biến đảo dấu hướng ở dòng gửi input (tích dồn dx của MỌI input rút trong cửa sổ, xem trên)
+    // (a) RĂNG CHÍNH — bot THẬT SỰ chạy thoát: cửa sổ PHẢI kết thúc BẰNG TIẾN ĐỘ rút (bot net-chạy >= 40px dọc +D), KHÔNG phải hết hạn 8s.
+    //     Vững cho đột biến flee ngược với MỌI hướng D: bot flee về -D vào sói KHÔNG bao giờ đạt +40 dọc +D => hết hạn => fledViaProgress=false
+    //     => ĐỎ. Ca đúng: +D đã thám thông => bot chạy thoát >= 40px => ended via progress => GREEN, robust dưới tải full-suite (#2031: ca cũ
+    //     cố định thả sói ĐÔNG + bắt rút TÂY, bot rơi điểm tây chặn thì fleeAngle xoay đông → dx=+81 đỏ oan; nay thả sói về -D của hướng thoát
+    //     thông nên luôn flee vào khoảng trống).
+    expect(fledViaProgress).toBe(true);
+    // (b) Bot gửi >= FLEE_DIR_MIN input rút (răng: vào branch gửi input rút, KHÔNG bỏ) VÀ tổng chiếu hướng gửi lên +D dương mạnh
+    //     (bot CHỦ ĐỘNG flee vào khoảng trống, KHÔNG chỉ trôi): mỗi input flee chiếu ~1, >= 8 khung => > 3; đột biến gửi sai hướng => ĐỎ.
     expect(sentFleeCount).toBeGreaterThanOrEqual(FLEE_DIR_MIN);
-    const dirSum = sentFleeDxSum;
-    // Rút NGƯỢC phía sói: bot gửi input có tổng dx âm mạnh (sói đông => fleeAngle chỉ về tây). Dưới tải full-suite, vài khung rút ĐẦU
-    // bot có thể xoay fleeAngle tránh vật cản (cây) => cos gần 0; A gặp cộng dồn tám đầu ra -3.50, H gặp +0.08 (flake 3,3 %) — đều KHÔNG
-    // phải lỗi mã (fleeDx vẫn > 0: bot rút net tây thật). VÁ: dồn dx CẢ cửa sổ (chạy đến khi bot rút net 40 px tây) nên khung chạy thẳng
-    // tây chiếm đa số => net dx âm vững. Ngưỡng -3 (trung bình < -0.375/input trên >= 8 khung): idle đo âm rất mạnh; răng KHÔNG mất:
-    // đột biến đảo dấu gửi input => mọi khung chạy INTO sói => net dx dương mạnh => ĐỎ.
+    const sentFleeProgress = sentFleeDxSum * fleeDirX + sentFleeDySum * fleeDirY;
     expect(
-      dirSum,
-      `tổng dx của ${sentFleeCount} input rút = ${dirSum.toFixed(2)} (bot phải rút net về phía tây, ngược đàn sói phía đông)`,
-    ).toBeLessThan(-3);
+      sentFleeProgress,
+      `tổng chiếu ${sentFleeCount} input rút lên trục thoát +D = ${sentFleeProgress.toFixed(2)} (bot phải chủ động chạy dọc +D, xa đàn sói phía -D)`,
+    ).toBeGreaterThan(3);
+    // (c) net-dịch chuyển của bot dọc +D > 0 (bot thực sự ra xa đàn sói; bot KHÔNG chết nên không có hồi sinh dịch chuyển làm hỏng phép đo)
     expect(
-      -fleeDx,
-      `bot rút ${Math.round(-fleeDx)} px về phía tây (botDied=${botDied}: bot KHÔNG chết nên không có hồi sinh dịch chuyển làm hỏng phép đo)`,
+      fleeProgress,
+      `bot chạy ${fleeProgress.toFixed(1)} px dọc trục thoát +D (botDied=${botDied}: bot KHÔNG chết nên không có hồi sinh dịch chuyển làm hỏng phép đo)`,
     ).toBeGreaterThan(0);
-    // (b) trong lúc rút KHÔNG bấm chiêu: bắt đột biến bỏ `continue` sau khi gửi input rút (đo thẳng trong mã bot, tất định)
+    // (d) trong lúc rút KHÔNG bấm chiêu: bắt đột biến bỏ `continue` sau khi gửi input rút (đo thẳng trong mã bot, tất định)
     expect(botFleeStats.castsWhileFleeing).toBe(0);
   }, 120_000);
   it("máy chủ thật: bot vào HỒI PHỤC khi quái đã xa mà máu thấp — đứng yên uống đan, KHÔNG bắn con mồi, giữ trạng thái cho tới khi máu về (#2032 việc 1; răng dòng nối recover trong walkSingleQuest)", async () => {
