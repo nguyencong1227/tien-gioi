@@ -45,9 +45,16 @@ const { DONG_TAC, TONG_KHUNG, tuThe } = (await nap("dong-tac.mjs")) as unknown a
 const { xuong } = (await nap("bon-chan.mjs")) as unknown as {
   xuong(id: string, k: number, sd: unknown): { chan: Chan[] };
 };
-const { QUAI_KHUNG, ghiTuLam } = (await nap("gen-quai.mjs")) as unknown as {
+const { QUAI_KHUNG, ghiTuLam, manifestGame } = (await nap("gen-quai.mjs")) as unknown as {
   QUAI_KHUNG: Record<string, Loai>;
   ghiTuLam(dir: string): void;
+  manifestGame(v: Loai): {
+    v: number;
+    w: number;
+    h: number;
+    special: { name: string; everyMs: number };
+    attack: { n: number; hit: number };
+  } & Record<string, { n: number; ms: number; stride?: number }>;
 };
 const REPO = fileURLToPath(new URL("../../docs/art/tu-lam/", import.meta.url));
 const tam = fs.mkdtempSync(path.join(os.tmpdir(), "tg-quai-khung-"));
@@ -86,7 +93,8 @@ describe("quái nhiều khung", () => {
       expect(chu).toEqual("the" in v ? ["U"] : ["T", "U"]);
       expect(v.chu_thich.length).toBeLessThanOrEqual(200);
     }
-  }, 60_000); // vẽ mọi loài: ~9 s máy rảnh, quá hạn 15 s mặc định trên CI
+    // vẽ lại MỌI loài trong một ca: máy CI chậm và số loài còn tăng, 15 s mặc định không đủ
+  }, 60_000);
 
   describe.each(Object.entries(QUAI_KHUNG))("%s", (_id, v) => {
     const khung = DONG_TAC.flatMap((d) =>
@@ -190,6 +198,28 @@ describe("quái nhiều khung", () => {
         const tb = lui.reduce((a, b) => a + b, 0) / lui.length;
         expect(Math.abs(tb * n - buoc[id].quang), `${ten} ${id}`).toBeLessThan(0.06);
       }
+    }
+  });
+
+  it("manifest GAME của mỗi loài theo hợp đồng client: đủ bảy động tác, quãng chân khớp `buoc`, khung chạm đích có thật", () => {
+    const { ma } = JSON.parse(fs.readFileSync(path.join(REPO, "manifest.json"), "utf-8"));
+    const THU_TU = ["idle", "walk", "run", "attack", "hurt", "die", "special"];
+    for (const [ten, v] of Object.entries(QUAI_KHUNG)) {
+      const m = manifestGame(v);
+      expect([m.v, m.w, m.h], ten).toEqual([1, v.w, v.h]);
+      expect(
+        THU_TU.map((d) => m[d]!.n),
+        ten,
+      ).toEqual(DONG_TAC.map((d) => d.khung));
+      const { buoc } = ma[v.ma].phuong_an.find((p: { chu: string }) => p.chu === "U");
+      expect([m.walk!.stride, m.run!.stride], ten).toEqual([buoc.di.quang, buoc.chay.quang]);
+      expect(m.attack.hit, ten).toBeGreaterThan(0);
+      expect(m.attack.hit, ten).toBeLessThan(m.attack.n);
+      // khoảng client nhận (`parseMonMotion`): tên <= 24 ký tự, quãng cách 1 giây..10 phút
+      expect(m.special.name.length, ten).toBeLessThanOrEqual(24);
+      expect(m.special.name.length, ten).toBeGreaterThan(0);
+      expect(m.special.everyMs, ten).toBeGreaterThanOrEqual(1000);
+      expect(m.special.everyMs, ten).toBeLessThanOrEqual(600000);
     }
   });
 
