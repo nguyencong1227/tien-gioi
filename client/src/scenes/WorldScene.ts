@@ -1,6 +1,7 @@
 import { getDisplay } from "../gfx/display";
 import { welcomeText } from "../welcome";
 import { createFxSystem, type FxSystem } from "../gfx/fx/fx";
+import { fxLayerDepth } from "../gfx/fx/fx-depth";
 import { planCastFx } from "../gfx/fx/cast-fx";
 import { fxTuLam } from "../gfx/fx/fx-variant";
 import { veVetChemGoc, veVetChemTuLam } from "../gfx/fx/vet-chem";
@@ -5733,7 +5734,7 @@ export class WorldScene extends Phaser.Scene {
       this.add.image(x, y - 10, "swordbeam").setBlendMode(Phaser.BlendModes.ADD);
     s.setPosition(x, y - 10)
       .setRotation(angle)
-      .setDepth(this.map.worldH)
+      .setDepth(fxLayerDepth(this.map.worldH, "add")) // cùng nhóm cộng sáng với hạt: không chen một lần đổi hoà trộn
       .setAlpha(1)
       .setVisible(true);
     if (tint !== 0xffffff) s.setTint(tint);
