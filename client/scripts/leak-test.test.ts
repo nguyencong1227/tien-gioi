@@ -2,7 +2,9 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { MAPS, getMap, isDungeonMap } from "@tien-gioi/shared";
 import {
+  LEAK_CHURN_PLAN,
   LEAK_MAP_IDS,
+  avatarLoadError,
   LEAK_WARMUP_CYCLES,
   evaluateLeakResults,
   leakPlan,
@@ -220,5 +222,23 @@ describe("leak-test theo cờ ngoại hình (#2610)", () => {
     expect(leakPlan("avatar=lop", false).query).toBe("&avatar=lop&crowd=30&looks=many");
     expect(leakPlan("?crowd=5&avatar=lop", false).query).toBe("&crowd=5&avatar=lop");
     expect(leakPlan("avatar=cu", true).query).toBe("&avatar=cu");
+  });
+});
+
+describe("leak-test: pha đo phải có bot ra / vào (#2610)", () => {
+  const ok = { ticks: 20, turns: 5, slashes: 3, left: 4 };
+  it("đỏ khi không có tải hoặc không bot nào ra / vào", () => {
+    expect(avatarLoadError(ok)).toBeNull();
+    for (const k of ["ticks", "turns", "slashes"])
+      expect(avatarLoadError({ ...ok, [k]: 0 })).toMatch(/tải/);
+    expect(avatarLoadError({ ...ok, left: 0 })).toMatch(/ra \/ vào/);
+  });
+
+  it("kế hoạch ra / vào ngắn hơn pha đo, và được truyền vào lần start() của pha đo", () => {
+    expect(LEAK_CHURN_PLAN.churnEveryMs).toBeLessThanOrEqual(600);
+    expect(LEAK_CHURN_PLAN.churnAwayMs).toBeLessThan(LEAK_CHURN_PLAN.churnEveryMs);
+    const src = readFileSync(new URL("./leak-test.mjs", import.meta.url), "utf8");
+    const between = src.slice(src.indexOf("const initial = await readMetrics();"));
+    expect(between).toContain("__tgAvatarDriver.start(${JSON.stringify(LEAK_CHURN_PLAN)})");
   });
 });

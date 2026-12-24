@@ -65,6 +65,19 @@ export function leakPlan(raw, def) {
   return { avatarMode, query: extra ? `&${extra}` : "" };
 }
 
+/**
+ * Pha đo chỉ dài vài giây (~20 chu kỳ x 120 ms), ngắn hơn `churnEveryMs` mặc định (4000): không rút ngắn thì không bot nào ra / vào, đường GỠ hàng không được đo.
+ */
+export const LEAK_CHURN_PLAN = { churnEveryMs: 400, churnAwayMs: 200 };
+
+/** Lỗi của báo cáo bot ở pha đo (chuỗi), hoặc null. Báo cáo không có tải thì "không rò" là xanh giả. */
+export function avatarLoadError({ ticks, turns, slashes, left }) {
+  if (ticks === 0 || turns === 0 || slashes === 0)
+    return "Bộ điều khiển bot không đi lại / chém: phép đo rò rỉ không có tải.";
+  if (left === 0) return "Không bot nào ra / vào trong pha đo: đường gỡ hàng không được đo.";
+  return null;
+}
+
 const MIMES = {
   ".html": "text/html; charset=utf-8",
   ".js": "application/javascript; charset=utf-8",
@@ -522,7 +535,7 @@ async function runLeakTest() {
 
     if (avatarMode) {
       const restarted = await cdpSend("Runtime.evaluate", {
-        expression: `JSON.stringify(window.__tgAvatarDriver ? window.__tgAvatarDriver.start() : null)`,
+        expression: `JSON.stringify(window.__tgAvatarDriver ? window.__tgAvatarDriver.start(${JSON.stringify(LEAK_CHURN_PLAN)}) : null)`,
         returnByValue: true,
       });
       const st = JSON.parse(restarted?.result?.result?.value ?? "null");
@@ -571,8 +584,8 @@ async function runLeakTest() {
         throw new Error(
           `Hệ ngoại hình không làm việc (ghép ${av.composed}, hàng sẵn ${av.rowsReady}): phép đo rò rỉ vô nghĩa.`,
         );
-      if (report.ticks === 0 || report.turns === 0 || report.slashes === 0)
-        throw new Error("Bộ điều khiển bot không đi lại / chém: phép đo rò rỉ không có tải.");
+      const loadError = avatarLoadError(report);
+      if (loadError) throw new Error(loadError);
     }
 
     // Đợi dọn dẹp các hiệu ứng hoàn tất và ép buộc dọn rác (GC)
