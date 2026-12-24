@@ -23,6 +23,13 @@ import { LANG } from "./lang.mjs";
 import { LIET_HO_TUONG } from "./liet-ho-tuong.mjs";
 import { NGAN_NGUYET_LANG } from "./ngan-nguyet-lang.mjs";
 import { LOAI_XUONG_RIENG } from "./loai-xuong-rieng.mjs";
+import { CUU_VI_THIEN_HO } from "./cuu-vi-thien-ho.mjs";
+import { HONG_DIEP_HO } from "./hong-diep-ho.mjs";
+import { HUYEN_HO } from "./huyen-ho.mjs";
+import { NGAN_HO } from "./ngan-ho.mjs";
+import { NGU_VI_YEU_HO } from "./ngu-vi-yeu-ho.mjs";
+import { NHI_VI_LINH_HO } from "./nhi-vi-linh-ho.mjs";
+import { TAN_ANH_LANG } from "./tan-anh-lang.mjs";
 import { THO } from "./tho.mjs";
 import { THUONG_NGUYET_LANG } from "./thuong-nguyet-lang.mjs";
 import { XICH_DIEM_LANG } from "./xich-diem-lang.mjs";
@@ -47,6 +54,13 @@ export const QUAI_KHUNG = {
   bach_van_manh_ho: BACH_VAN_MANH_HO,
   ho_liet_vuong: LIET_HO_TUONG,
   bach_ngach_ho: BACH_NGACH_HO,
+  tan_anh_lang: TAN_ANH_LANG,
+  ngan_ho: NGAN_HO,
+  nhi_vi_linh_ho: NHI_VI_LINH_HO,
+  hong_diep_ho: HONG_DIEP_HO,
+  huyen_ho: HUYEN_HO,
+  ngu_vi_yeu_ho: NGU_VI_YEU_HO,
+  cuu_vi_thien_ho: CUU_VI_THIEN_HO,
   ...LOAI_XUONG_RIENG,
 };
 
@@ -102,7 +116,11 @@ export function ghiTuLam(dir) {
       buoc: buocCua(v),
       ngay: v.ngay,
     });
-    manifest.ma[v.ma] = { ...cu, phuong_an: phuongAn.sort((a, b) => (a.chu < b.chu ? -1 : 1)) };
+    manifest.ma[v.ma] = {
+      ...v.the,
+      ...cu,
+      phuong_an: phuongAn.sort((a, b) => (a.chu < b.chu ? -1 : 1)),
+    };
   }
   manifest.ma = Object.fromEntries(
     Object.entries(manifest.ma).sort(([a], [b]) => (a < b ? -1 : 1)),

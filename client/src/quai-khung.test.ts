@@ -82,7 +82,8 @@ describe("quái nhiều khung", () => {
         p,
       ).toBe(true);
       const chu = (doc(tam).ma[v.ma].phuong_an as { chu: string }[]).map((x) => x.chu);
-      expect(chu).toEqual(["T", "U"]);
+      // mã chưa từng có bản tự làm (tự khai `the`) chỉ có U; mã khác phải giữ nguyên T
+      expect(chu).toEqual("the" in v ? ["U"] : ["T", "U"]);
       expect(v.chu_thich.length).toBeLessThanOrEqual(200);
     }
   });

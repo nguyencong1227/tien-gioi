@@ -154,23 +154,27 @@ const loai = {
       // tàn ảnh đầu sói phóng đi: mõm nhọn, hai tai, đuôi khói
       const [mx, my] = D(8, 1.4);
       const cx = Math.min(40, mx + p.phong * 5);
-      for (let b = -5; b <= 4; b++)
-        for (let a = -8; a <= 6; a++) {
-          const dau = Math.hypot(a + 0.5, (b + 0.5) * 1.15) < 3.4;
-          const mom = a >= 0 && a < 6 && Math.abs(b) < 2.4 - a * 0.36;
-          const tai =
-            b < -1 && a < 0 && a > -4 && b > -5.4 && Math.abs(a + 2 - (b + 2) * 0.5) < 1.1;
-          const duoi = a < -1 && Math.abs(b) < 2.6 && bam(a + 9, b + 9, 103) > -a * 0.11;
-          if (!(dau || mom || tai || duoi)) continue;
-          const ham = a > 1 && b === 1;
-          hat(
-            v,
-            cx + a,
-            my + b,
-            ham ? ANH[0] : ANH[a > 0 ? 3 : a > -3 ? 2 : 1],
-            duoi && !dau ? 0.6 : 0.95,
-          );
-        }
+      const hinh = (co, mau) =>
+        v.da(
+          [
+            [6, 0.6],
+            [1.4, -2],
+            [0.4, -5.4],
+            [-1.6, -2.6],
+            [-3.2, -5],
+            [-4, -1],
+            [-9, 0.4],
+            [-4.4, 2.4],
+            [0, 3.4],
+            [4.6, 3.6],
+            [1.6, 1.6],
+          ].map(([a, b]) => [Math.min(46, cx + a * co), my + b * co]),
+          mau,
+        );
+      hinh(1, ANH[1]);
+      hinh(0.72, ANH[2]);
+      hat(v, cx + 3, my, ANH[3], 1, true);
+      hat(v, cx + 4, my, ANH[3], 1, true);
       hat(v, cx + 0.5, my - 1.5, loai.R[0], 1, true);
     }
     if (nam) {
@@ -191,6 +195,16 @@ const loai = {
 
 export const TAN_ANH_LANG = {
   ma: "Q-45",
+  // mã chưa từng có bản tự làm nên tự khai thẻ trang duyệt; `hien-tai.png` cắt một lần từ khung `mon-tan_anh_lang-0` của atlas
+  the: {
+    doi_tuong: "Tàn Ảnh Lang",
+    nhom: "Q",
+    hien_tai: {
+      anh: "Q-45/hien-tai.png",
+      chu_thich: "đang mượn hình Hắc Phong Lang đổi màu",
+      co_goc: [48, 44],
+    },
+  },
   w: 48,
   h: 44,
   rieng: "Phân ảnh",
