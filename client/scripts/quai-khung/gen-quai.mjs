@@ -7,13 +7,20 @@ import path from "node:path";
 import { fileURLToPath, URL } from "node:url";
 import { Surface } from "../avatar/surface.mjs";
 import { DONG_TAC, TONG_KHUNG } from "./dong-tac.mjs";
+import { BACH_NGACH_HO } from "./bach-ngach-ho.mjs";
+import { BACH_VAN_MANH_HO } from "./bach-van-manh-ho.mjs";
+import { BACH_VAN_THIEU_HO } from "./bach-van-thieu-ho.mjs";
+import { BAN_VAN_HO } from "./ban-van-ho.mjs";
 import { DA_LANG } from "./da-lang.mjs";
 import { HAC_PHONG_LANG } from "./hac-phong-lang.mjs";
 import { HAN_LANG } from "./han-lang.mjs";
 import { HO } from "./ho.mjs";
+import { HO_AU } from "./ho-au.mjs";
 import { HO_LY } from "./ho-ly.mjs";
 import { HUYET_NGUYET_LANG } from "./huyet-nguyet-lang.mjs";
+import { KIM_TRAO_HO } from "./kim-trao-ho.mjs";
 import { LANG } from "./lang.mjs";
+import { LIET_HO_TUONG } from "./liet-ho-tuong.mjs";
 import { NGAN_NGUYET_LANG } from "./ngan-nguyet-lang.mjs";
 import { LOAI_XUONG_RIENG } from "./loai-xuong-rieng.mjs";
 import { THO } from "./tho.mjs";
@@ -33,6 +40,13 @@ export const QUAI_KHUNG = {
   xich_diem_lang: XICH_DIEM_LANG,
   thuong_nguyet_lang: THUONG_NGUYET_LANG,
   ngan_nguyet_lang: NGAN_NGUYET_LANG,
+  ho_au: HO_AU,
+  bach_van_thieu_ho: BACH_VAN_THIEU_HO,
+  ho_van: BAN_VAN_HO,
+  ho_kim_cuong: KIM_TRAO_HO,
+  bach_van_manh_ho: BACH_VAN_MANH_HO,
+  ho_liet_vuong: LIET_HO_TUONG,
+  bach_ngach_ho: BACH_NGACH_HO,
   ...LOAI_XUONG_RIENG,
 };
 
