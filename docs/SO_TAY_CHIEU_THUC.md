@@ -2,7 +2,7 @@
 
 > File này **SINH TỰ ĐỘNG** từ `server/src/balance/so-tay-chieu.ts`, đọc dữ liệu thật ở `shared/` (`LEARNABLE_SKILLS`, `DROP_TABLES`,
 > `SHOPS`, `SECT_SHOP`, `QUESTS`, ...). Sau khi sửa số liệu chiêu / rơi đồ / cửa hàng / tông môn / nhiệm vụ, chạy `npm run so-tay-chieu -w server` để cập nhật;
-> test `server/src/balance/so-tay-chieu-sync.test.ts` bắt tài liệu lệch bản sinh. Trạng thái: **125 chiêu** trên 10 hệ.
+> test `server/src/balance/so-tay-chieu-sync.test.ts` bắt tài liệu lệch bản sinh. Trạng thái: **128 chiêu** trên 10 hệ.
 
 ---
 
@@ -173,7 +173,7 @@
 | **Cửu Minh Truy Hồn** | `cuu_minh_truy_hon` | Luyện Hư | Địa | Đạn bay | 5,8s | Suy Yếu 6s (gây ít hơn 20% sát thương, trùm chỉ chịu một nửa), xác suất 60% | Rơi từ Nịch Hồn 0,8%, Hải U Linh 1% |
 | **Âm Binh Khóa Trận** | `am_binh_khoa_tran` | Đại Thừa | Địa | Vùng duy trì | 11s | Tê cóng 4,5s (giảm tốc 40%), xác suất 70%; Suy Yếu 4,5s (gây ít hơn 20% sát thương, trùm chỉ chịu một nửa), xác suất 60% | Rơi từ Thiết Giáp Âm Binh 0,6%, Âm Tướng 0,8%, Đoạn Thiên Chiến Hồn 20%, Vạn Kiếm Oán Hồn 20%, Ngũ Tổ Tàn Trận 20% |
 
-### Vô sắc (10 chiêu)
+### Vô sắc (13 chiêu)
 
 | Chiêu | ID | Cảnh giới | Phẩm | Hình | Hồi chiêu | Hiệu ứng | Cách có được |
 |---|---|---|---|---|---|---|---|
@@ -187,6 +187,9 @@
 | **Long Tượng Hộ Thể** | `long_tuong_ho_the` | Nguyên Anh | Địa | Hộ thể quanh mình | 7s | Hộ thể 6s (chắn 30% khí huyết tối đa), cho bản thân | Rơi từ Cốt Tượng 0,6% |
 | **Oán Hồn Xuy Phong** | `van_hon_chu` | Hóa Thần | Địa | Quạt trước mặt | 5,5s | Độc 4,5s (35% sát thương gốc mỗi giây), xác suất 70% | Rơi từ Bạch Văn Thiếu Hổ 0,8% |
 | **Khai Thiên Nhất Quyền** | `khai_thien_quyen` | Luyện Hư | Địa | Quạt trước mặt | 5,5s | Choáng 0,75s, xác suất 60% | Rơi từ Hàn Giao Hộ Vệ 0,8% |
+| **Huyền Hồn Trú Mộ** | `huyen_hon_tru_mo` | Hợp Thể | Địa | Quạt trước mặt | 7,5s | Choáng 0,75s, xác suất 60% | Rơi từ Mê Hạt Vệ 0,8% |
+| **Vọng Xuyên Hư Mộ** | `vong_xuyen_hu_mo` | Đại Thừa | Địa | Vùng duy trì | 10s | Suy Yếu 4,5s (gây ít hơn 25% sát thương, trùm chỉ chịu một nửa), xác suất 70%; Vỡ giáp 4,5s (nhận thêm 15% sát thương), xác suất 60% | Rơi từ Kiếm Linh 0,8% |
+| **Minh Không Diệt Hồn** | `minh_khong_miet_hon` | Độ Kiếp | Địa | Vùng đặt xuống đất | 10,5s | Choáng 1,05s, xác suất 80%; Vỡ giáp 4,5s (nhận thêm 15% sát thương), xác suất 60% | Rơi từ Hào Quang Linh 0,8% |
 
 
 ## Mục 2 — Ma trận độ phủ: hệ × cảnh giới
@@ -204,8 +207,8 @@
 | Phong | – | 4 | 1 | 2 | 2 | 1 | 1 | – | – | – | 11 |
 | Lôi | – | – | 2 | 3 | 3 | 1 | 1 | – | – | 1 | 11 |
 | Âm | – | 1 | 2 | 1 | 3 | 1 | 2 | – | 1 | – | 11 |
-| Vô sắc | – | 1 | 2 | 2 | 3 | 1 | 1 | – | – | – | 10 |
-| **Tổng** | 0 | 23 | 25 | 20 | 25 | 12 | 11 | 3 | 3 | 3 | 125 |
+| Vô sắc | – | 1 | 2 | 2 | 3 | 1 | 1 | 1 | 1 | 1 | 13 |
+| **Tổng** | 0 | 23 | 25 | 20 | 25 | 12 | 11 | 4 | 4 | 4 | 128 |
 
 > Cột Phàm Nhân: chưa có chiêu nào đòi cảnh giới này.
 

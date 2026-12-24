@@ -37,8 +37,8 @@ import {
 } from "./check-perf-budget.mjs";
 
 /**
- * Hệ số ĐÓNG GÓI (>= 1): diện tích tờ ghép so với tổng w x h x khung. Đo 25/12/2026 bằng `quai-khung:dong-goi -- --do` trên 92 loài: 1,111 (23 gói). Giữ 1,15 để dự báo
- * còn dư (mới tick vài loài thì tờ nhỏ, lề chiếm phần lớn hơn).
+ * Hệ số ĐÓNG GÓI (>= 1): diện tích tờ ghép so với tổng w x h x khung. Đo 25/12/2026 bằng `quai-khung:dong-goi -- --do` trên 103 loài: 0,698 (24 gói) vì khung được
+ * cắt lề trong suốt; nguyên khung là 1,110. Giữ 1,15 làm cận TRÊN: ngân sách của gói thật do `check:budget` đo trên tệp.
  */
 export const MOTION_PACK_OVERHEAD = 1.15;
 

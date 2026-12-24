@@ -5,6 +5,8 @@
 ## [Chưa phát hành] — sau v0.7.1
 
 ### Người chơi
+- **Cảnh báo đòn thấy được qua tán cây (J, #2777):** vùng báo đòn có cây phủ lên thì có thêm nét viền mảnh vẽ trên cây; vùng tô vẫn nằm dưới đất.
+- **Đồ rơi sau gốc cây không còn bị che (J, #2777):** vật phẩm rơi sau cây hoặc đá được vẽ đè lên trên, thấy cả hình và tên.
 - **Đấu trường chặn đường mang cảnh của vùng bạn đang đi (J, #1136):** nền, cây, đá, bụi giống bản đồ gốc (Hàn Vân phủ tuyết, Hồ Lâm Hải rừng vàng...) thay cho bãi cỏ chung; vật trang trí không đứng giữa sân. Không tải thêm hình.
 - **Tên cổng không còn bị cây che (J):** chữ tên cổng luôn nằm trên cây cối và cảnh vật ở mọi bản đồ.
 - **Hết bị đưa về màn đăng nhập ngay sau khi vừa vào game lúc có bản mới (#2719):** trang đã chạy đúng bản mới thì service worker được kích hoạt ngầm, không tải lại. Người còn mở bản cũ vẫn được tải lại như trước.
@@ -15,6 +17,7 @@
 - **Tượng thu hút quái (`totem.taunt`) đã có tác dụng (#1119):** quái thường trong tầm tượng quay sang đánh tượng, tượng hết hạn thì quay lại người chơi; trùm không bị hút. Chưa có chiêu nào trong game dùng cờ này nên người chơi chưa thấy thay đổi.
 
 ### Client
+- **Gói quái nhiều khung nhẹ hơn (J, tiếp #2762; chỉ công cụ, game CHƯA đổi vì chưa có hình nào được tick):** công cụ đóng gói cắt lề trong suốt của từng khung và xếp chặt hơn: 103 loài từ 29 còn 24 gói, bộ nhớ ảnh giảm khoảng 37 %.
 - **Quái nhiều khung không bị gói hình cũ ghi đè (J, #2659; game CHƯA đổi vì chưa có gói nào):** gói hình cũ tải xong sau gói chuyển động thì quái giữ hình mới; trước đây chế độ giảm chuyển động kẹt ở hình cũ.
 - **Công cụ đóng gói quái / trùm nhiều khung (J, #2762; game CHƯA đổi vì chưa có hình nào được tick):** `npm run quai-khung:dong-goi -w server` lấy đúng các loài đã tick U, chia gói theo bản đồ, sinh bảng cho `MOTION_PACKS`; `check:budget` tính gói chuyển động theo bản đồ nặng nhất. Cách dùng: `docs/QUAI_NHIEU_KHUNG.md` mục 6.
 - **Phân Thân Yêu Vương (Q-12) có bóng nhân đôi (J, #2654; chỉ hình ở trang duyệt, game CHƯA đổi):** lúc phình ma khí, bóng đầu thứ hai trồi khỏi lưng rồi nhập lại.
@@ -56,6 +59,7 @@
 - **`snap-touch`, `snap-sheet`, `leak-test` chạy trong E2E hằng đêm (L, #2740; chỉ công cụ kiểm):** `e2e:snap-touch` / `e2e:snap-sheet` / `e2e:leak-test` phục vụ gói đã build (`--dist`), nhận `--slow-frame`, không ghi đè ảnh đã commit. Chữa hai chỗ đỏ oan trên một lõi: `snap-sheet` đo trước khi ngăn kéo trượt xong sau khi xoay máy; `leak-test` đếm texture vệt chém tạo lười ở pha đo thành rò.
 
 ### Đồ hoạ (chờ duyệt, game chưa đổi)
+- **Trùm nhiều khung: Đại Thánh Viên (T-26) (M, mục 97 / 99; `Refs #2708`), chờ tick:** 39 khung, khung 80x72: cụ vượn nâu to như quả đồi chống hai nắm tay, lưng phủ rêu cỏ mọc một cây non, mày bạc, râu bạc dài chấm ngực, đom đóm linh khí bay quanh; đánh thì nhổ tảng đá giơ qua đầu rồi đập vỡ, động tác riêng Sơn Hà Chấn Địa giáng hai nắm đấm trồi măng đá và chồi cây, cây trên lưng nở hoa, chết thì gục sấp, cây đổ, đom đóm bay lên trời. Bản T giữ nguyên.
 - **Trùm nhiều khung: Bách Miếu Xà Vương (T-25) (M, mục 97 / 99; `Refs #2708`), chờ tick:** 39 khung, khung 72x72: hổ mang chúa hoá đá phủ rêu thếp vàng, mang bạnh viền vàng, vương miện nạm hồng ngọc, dải lụa đỏ buộc cổ, xác lột còn dính ở đuôi, khói hương bốn phía chảy về thân; đánh thì bổ đầu đá xuống đất, động tác riêng Lột xác vỡ vỏ đá lộ vảy ngọc lục rồi đá phủ lại, chết thì nứt, sụp thành đống đá, vương miện lăn ra. Bản T giữ nguyên.
 - **Trùm nhiều khung: Huyền Lân Xà Quân (T-24) (M, mục 97 / 99; `Refs #2708`), chờ tick:** 39 khung, khung 64x64: mãng xà vảy đen ánh lục cuộn hai vòng, cổ bạnh dựng cao bụng ngà, vảy lưng bám tro, ba nén hương cháy cắm trên lưng; trườn thì duỗi ra mang theo hương, đánh thì phun vòi độc lục thành vũng, động tác riêng Hương Hỏa Kim Thân vảy hoá vàng từ đuôi lên đầu, chết thì khoanh rã, lật bụng, hương gãy. Bản T giữ nguyên.
 - **Trùm nhiều khung: Long Huyết Giao Vương (T-11) (M, mục 97 / 99; `Refs #2708`), chờ tick:** 39 khung, khung 94x82: giao đỏ mận mình thon cao, bờm lửa huyết từ gáy xuống lưng, mạch long huyết sáng chạy dọc sườn, hai mầm sừng ngà; dựng mình giậm nứt đất, tụ huyết hồi thân mọc cặp sừng rồng bằng huyết quang.
