@@ -923,6 +923,14 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
       expect(scripts["e2e:leak-test"]).toBe("node ../client/scripts/leak-test.mjs");
     });
 
+    it("quai-khung nối nightly trên gói đã build (#2744: kịch bản Chrome thật cho quái / trùm nhiều khung, trước đó chỉ chạy tay)", () => {
+      const pkg = JSON.parse(readFileSync(path.resolve(__dirname, "../package.json"), "utf-8"));
+      const scripts = pkg.scripts as Record<string, string>;
+      // Lệnh chạy tay `quai-khung:check` và lệnh nightly trỏ CÙNG một tệp (tự phục vụ `client/dist`, nhận `--slow-frame`)
+      expect(scripts["e2e:quai-khung"]).toBe("node ../client/scripts/check-quai-khung.mjs");
+      expect(scripts["quai-khung:check"]).toBe(scripts["e2e:quai-khung"]);
+    });
+
     it("--shard in tổng chi phí ước tính của shard (log CI nói được shard nặng cỡ nào)", async () => {
       const logs: string[] = [];
       const logSpy = vi.spyOn(console, "log").mockImplementation((msg: string) => {
