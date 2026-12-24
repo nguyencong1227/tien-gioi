@@ -258,7 +258,7 @@ const VE = {
     const o = [x.vai[0] - 6, x.vai[1] - 2];
     for (const [i, l] of [15, 14, 16, 13].entries()) {
       const g = Math.PI / 2 + bay + (i - 1) * 0.13 + 0.09 * Math.sin((t + i * 0.2) * 2 * Math.PI);
-      const L = nam ? l * 0.5 : l;
+      const L = nam ? l * 0.85 : l;
       veDai(
         v,
         [o[0] + 3 - i * 2.4, o[1]],
@@ -349,7 +349,7 @@ const VE = {
     const dat = x.dat ?? DAT;
     if (id === "chet" && k > 2) {
       daiDao(v, [30, DAT - 1.6], 0.02, DAT);
-      khien(v, [71, DAT - 4], 13, 4, DAT);
+      khien(v, [71, DAT - 5], 13, 5.4, DAT);
     } else if (x.p.vk === 1.571) daiDao(v, g, 1.571, DAT, Math.min(45, DAT - g[1] + 8));
     else {
       daiDao(
