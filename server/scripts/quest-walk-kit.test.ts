@@ -1861,6 +1861,8 @@ describe("quest-walk: chẩn đoán áp sát cổng (#2778)", () => {
     expect(r.trace).toMatch(/^lượt 1: \(100,100\)->\(100,100\) đi 0 px/);
     expect(r.trace).toContain("; ...; ");
     expect(r.trace).toContain(`lượt ${r.loops}: `);
+    // mẫu lấy trong TỪNG khung của moveTo, không chỉ một mẫu sau khi xong
+    expect(r.trace).not.toContain(" 1 mẫu");
     expect(r.trace).toContain("seq 7->7, khí huyết 50, quái gần 1, gần nhất ho 50 px");
     expect(approachFailMessage("lac_ha_bac", r, "T")).toContain(`[đường đi: ${r.trace}] Toast: T`);
   });
