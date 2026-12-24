@@ -150,7 +150,7 @@ function dauLau(v, [cx, cy], sang, toi = 0) {
   );
 }
 
-/** Ba đầu lâu trên quỹ đạo quanh thân; mỗi chu kì tiến một phần ba vòng nên khép kín. `truoc` = nửa gần người xem. */
+/** Ba đầu lâu trên quỹ đạo quanh thân; đi / chạy mỗi chu kì tiến một phần ba vòng nên khép kín; đứng thở chỉ bốn khung nên lượn qua lại một cung nhỏ, không nhảy chỗ. `truoc` = nửa gần người xem. */
 function bayLau(v, x, k, id, truoc) {
   const p = x.p;
   if (id === "chet" && k > 2) {
@@ -165,7 +165,12 @@ function bayLau(v, x, k, id, truoc) {
     return;
   }
   const lap = ["tho", "di", "chay"].includes(id);
-  const goc = lap ? (x.pha * 2 * Math.PI) / 3 : k * (id === "rieng" ? 0.5 : 0.16);
+  const goc =
+    id === "tho"
+      ? 0.13 * Math.sin(x.pha * 2 * Math.PI) - 0.35 // lệch để cả ba đầu lâu ló ra khỏi thân
+      : lap
+        ? (x.pha * 2 * Math.PI) / 3
+        : k * (id === "rieng" ? 0.5 : 0.16);
   const rong = 25 + (p.te !== undefined ? [0, 1, 3, 4, 4, 1][k] : 0);
   for (let i = 0; i < 3; i++) {
     const g = goc + 0.5 + (i * 2 * Math.PI) / 3;

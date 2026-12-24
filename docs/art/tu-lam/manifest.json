@@ -10192,6 +10192,391 @@
         }
       ]
     },
+    "T-12": {
+      "doi_tuong": "Giao Hoàng",
+      "nhom": "T",
+      "hien_tai": {
+        "anh": "T-12/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game, một thế đứng",
+        "co_goc": [112, 94]
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "T-12/U.png",
+          "chu_thich": "Giao Hoàng 112x94, 39 khung: thở, đi, chạy, giơ vuốt quạt ba vệt băng, trúng đòn, chết gục, gọi vảy đá cổ bay quanh rồi khép thành vòm khiên; vương miện băng, mảng cổ lân ở ngực",
+          "co_goc": [112, 94],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Cổ Lân Hộ Thể",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 87,
+            "di": {
+              "tru": 0.62,
+              "sai": 14,
+              "quang": 22.6
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 22,
+              "quang": 64.7
+            }
+          },
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "T-13": {
+      "doi_tuong": "Tử Sa Hạt Vương",
+      "nhom": "T",
+      "hien_tai": {
+        "anh": "T-13/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game, một thế đứng",
+        "co_goc": [125, 88]
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "T-13/U.png",
+          "chu_thich": "Tử Sa Hạt Vương 125x88, 39 khung: thở, bò, chạy, càng chộp rồi bổ ngòi toé độc, trúng đòn, chết lật ngửa, gọi lốc cát quanh mình rồi nổ; vương miện gai, tinh thể tím trên lưng",
+          "co_goc": [125, 88],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Hoàng Sa Phong Bạo",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 81.9,
+            "di": {
+              "tru": 0.62,
+              "sai": 11.700000000000001,
+              "quang": 18.9
+            },
+            "chay": {
+              "tru": 0.5,
+              "sai": 18.2,
+              "quang": 36.4
+            }
+          },
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "T-14": {
+      "doi_tuong": "Hạt Hoàng Thủ Lăng",
+      "nhom": "T",
+      "hien_tai": {
+        "anh": "T-14/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game, một thế đứng",
+        "co_goc": [149, 105]
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "T-14/U.png",
+          "chu_thich": "Hạt Hoàng Thủ Lăng 149x105, 39 khung: thở, bò, chạy, giáng càng mọc cọc đá, trúng đòn, chết gục sấp, bật nắp quan tài toả vòng độc; vỏ đá đen mạch vàng, cõng quan tài xích vàng",
+          "co_goc": [149, 105],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Phong Lăng Độc Vực",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 97.776,
+            "di": {
+              "tru": 0.62,
+              "sai": 12.416,
+              "quang": 20
+            },
+            "chay": {
+              "tru": 0.5,
+              "sai": 18.624000000000002,
+              "quang": 37.2
+            }
+          },
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "T-15": {
+      "doi_tuong": "Cổ Chiến Khôi Tướng",
+      "nhom": "T",
+      "hien_tai": {
+        "anh": "T-15/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game, một thế đứng",
+        "co_goc": [88, 109]
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "T-15/U.png",
+          "chu_thich": "Cổ Chiến Khôi Tướng 88x109, 39 khung: đứng gác, đi, chạy, bổ đại đao nứt đất, trúng đòn, ngã tắt lõi, cắm đao gọi ba bóng lính xông lên; giáp thép, lông mũ đỏ bạc, áo choàng rách, khiên tháp",
+          "co_goc": [88, 109],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Liên Quân Trận",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 97,
+            "di": {
+              "tru": 0.64,
+              "sai": 14,
+              "quang": 21.9
+            },
+            "chay": {
+              "tru": 0.46,
+              "sai": 20,
+              "quang": 43.5
+            }
+          },
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "T-16": {
+      "doi_tuong": "Đoạn Thiên Chiến Hồn",
+      "nhom": "T",
+      "hien_tai": {
+        "anh": "T-16/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game, một thế đứng",
+        "co_goc": [88, 109]
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "T-16/U.png",
+          "chu_thich": "Đoạn Thiên Chiến Hồn 88x109, 39 khung: hồn tướng cầm cờ, chân tan khói; đi, chạy, vung cờ chém xuống, trúng đòn, chết khuỵu gối tay còn nắm cán cờ gãy, múa cờ cuộn vòng mây sét",
+          "co_goc": [88, 109],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Chiến Kỳ Quyển Vân",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 97,
+            "di": {
+              "tru": 0.62,
+              "sai": 13,
+              "quang": 21
+            },
+            "chay": {
+              "tru": 0.44,
+              "sai": 20,
+              "quang": 45.5
+            }
+          },
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "T-17": {
       "phuong_an": [
         {
@@ -10202,6 +10587,72 @@
           "co_goc": [102, 126],
           "so_khung": 2,
           "ngay": "2026-12-21"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "T-17/U.png",
+          "chu_thich": "Vạn Kiếm Oán Hồn 102x126, 39 khung: bóng giáp gù khổng lồ lơ lửng, mặt nạ băng nứt, vòng kiếm gãy sau lưng; chém cho vạn kiếm lao theo, kiếm xoay vòng rồi cắm xuống, chết thành bãi mộ kiếm",
+          "co_goc": [102, 126],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Vạn Kiếm Quy Tông",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 114,
+            "di": {
+              "tru": 0.62,
+              "sai": 14,
+              "quang": 22.6
+            },
+            "chay": {
+              "tru": 0.42,
+              "sai": 22,
+              "quang": 52.4
+            }
+          },
+          "ngay": "2026-12-25"
         }
       ]
     },
@@ -10215,6 +10666,72 @@
           "co_goc": [150, 110],
           "so_khung": 2,
           "ngay": "2026-12-21"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "T-18/U.png",
+          "chu_thich": "Ngũ Tổ Tàn Trận 150x110, 39 khung: năm tượng đồng năm sắc áo cử động cùng một nhịp trước đĩa trận vỡ; cùng bổ pháp khí nứt đất, dồn năm tia thành ấn dập xuống, chết thì đĩa sụp, năm pho cùng đổ",
+          "co_goc": [150, 110],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Ngũ Hành Phong Ấn",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 100,
+            "di": {
+              "tru": 0.66,
+              "sai": 7,
+              "quang": 10.6
+            },
+            "chay": {
+              "tru": 0.5,
+              "sai": 11,
+              "quang": 22
+            }
+          },
+          "ngay": "2026-12-25"
         }
       ]
     },
@@ -10228,6 +10745,72 @@
           "co_goc": [108, 84],
           "so_khung": 2,
           "ngay": "2026-12-21"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "T-19/U.png",
+          "chu_thich": "Tàn Bằng Lão Tổ 108x84, 39 khung: đại bàng già bờm lông băng, một cánh lành xoè lớn, một cánh gãy kéo lê; đi khập khiễng, nhảy bổ vuốt, quạt lông băng rơi như mưa, chết phủ phục rụng lông",
+          "co_goc": [108, 84],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Băng Tuyết Vũ",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 75,
+            "di": {
+              "tru": 0.62,
+              "sai": 12,
+              "quang": 19.4
+            },
+            "chay": {
+              "tru": 0.42,
+              "sai": 20,
+              "quang": 47.6
+            }
+          },
+          "ngay": "2026-12-25"
         }
       ]
     },
