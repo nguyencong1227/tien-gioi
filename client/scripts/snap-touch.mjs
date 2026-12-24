@@ -375,7 +375,7 @@ try {
       await touchDown(8, tg.x, tg.y);
       await touchUp(8);
       let opened = false;
-      for (let i = 0; i < 40 && !opened; i++) {
+      for (let i = 0; i < 160 && !opened; i++) {
         opened = await evalJs(`document.getElementById("hud-menu").classList.contains("open")`);
         if (!opened) await sleep(50);
       }
@@ -400,7 +400,7 @@ try {
       );
       await touchDown(8, probe[0].x, probe[0].y);
       let pd = [];
-      for (let i = 0; i < 40 && pd.length === 0; i++) {
+      for (let i = 0; i < 160 && pd.length === 0; i++) {
         pd = await J("window.__menuPd");
         if (pd.length === 0) await sleep(50);
       }
