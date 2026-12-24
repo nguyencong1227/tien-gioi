@@ -2,7 +2,7 @@
 //
 // Luật là của MÁY CHỦ (`server/src/systems/look.ts`, `shared/src/look.ts`): client chỉ dựng lựa chọn, báo giá và đóng gói tin theo CHÍNH các hàm của `shared/` để thứ người chơi thấy = thứ máy chủ nhận,
 // không đoán luật riêng. Máy chủ vẫn kiểm lại tất cả (ô sai thì giữ giá trị cũ, không đủ Linh thạch thì không trừ gì), nên mọi chỗ ở đây chỉ để VẼ / ẨN NÚT cho đúng.
-//  - Ô đổi được: `LOOK_MODE_KEYS.salon` (mặt, màu mắt, tóc, màu tóc). KHÔNG đổi `skin` và giới tính sau khi tạo.
+//  - Ô đổi được: `LOOK_MODE_KEYS.salon` (da, mặt, màu mắt, tóc, màu tóc; da từ #2658). KHÔNG đổi giới tính sau khi tạo.
 //  - Lựa chọn của ô mã (mặt, tóc): mục khởi đầu HOẶC đã sở hữu (`cosmeticAvailable`), hợp giới, chưa gỡ; ô màu: cả bảng màu.
 //  - Phí: lần đầu của mỗi nhân vật miễn phí (`WardrobeMsg.salonFree`), các lần sau `salonFee`; KHÔNG đổi được gì (trùng hiện có) thì KHÔNG thu và KHÔNG tiêu lần miễn phí.
 import {
@@ -28,7 +28,7 @@ const isSalonKey = (k: LookKey): boolean => SALON_KEYS.includes(k);
 
 /**
  * Các lựa chọn của ô `key` ở Thợ Tóc cho người giới `gender` đang sở hữu `owned`, xếp theo mã. Ô bảng màu dùng chung nhãn với màn tạo nhân vật (`lookOptions`); ô mã (mặt, tóc) gồm mục khởi đầu
- * và mục đã sở hữu. Ô không đổi được ở Thợ Tóc (da, y phục...) hoặc khoá lạ -> rỗng.
+ * và mục đã sở hữu. Ô không đổi được ở Thợ Tóc (y phục, nhuộm...) hoặc khoá lạ -> rỗng.
  */
 export function salonOptions(
   key: LookKey,
@@ -38,10 +38,11 @@ export function salonOptions(
 ): LookOption[] {
   if (!isSalonKey(key)) return [];
   // Ô bảng màu: `lookOptions` đã trả đủ bảng, không phụ thuộc kho
-  if (key === "eyeColor" || key === "hairColor") return lookOptions(key, gender, table);
+  if (key === "skin" || key === "eyeColor" || key === "hairColor")
+    return lookOptions(key, gender, table);
   return (
     table
-      // `key` đã qua `isSalonKey` ở trên nên chỉ có thể là `face` / `hair` (cả hai là `CosmeticSlot`): ép kiểu an toàn
+      // `key` đã qua `isSalonKey` và nhánh bảng màu ở trên nên chỉ có thể là `face` / `hair` (cả hai là `CosmeticSlot`): ép kiểu an toàn
       .filter((d) => d.slot === (key as CosmeticSlot) && cosmeticAvailable(d, gender, owned))
       .sort((a, b) => a.code - b.code)
       .map((d) => ({ value: d.code, label: d.name }))
