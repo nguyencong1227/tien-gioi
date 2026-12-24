@@ -332,12 +332,12 @@ export class GameMap {
       ["tâm trấn", this.townPx],
       ["tâm hang", this.lairPx],
     ] as const)
-      if (c && this.hitsProp(c.x, c.y, PLAYER_RADIUS)) errs.push(`vật chặn ${name}`);
+      if (c && this.propBlocked(c.x, c.y, PLAYER_RADIUS)) errs.push(`vật chặn ${name}`);
     if (errs.length) throw new Error(`MapDef ${this.def.id}: ${errs.join("; ")}`);
   }
 
   /** Hình vuông cạnh 2r quanh (x, y) có đè lên vùng chặn của vật nào không (cạnh trên / trái kín, dưới / phải hở, như ô). */
-  private hitsProp(x: number, y: number, r: number): boolean {
+  propBlocked(x: number, y: number, r: number): boolean {
     for (const s of this.solids)
       if (x + r >= s.x && x - r < s.x + s.w && y + r >= s.y && y - r < s.y + s.h) return true;
     return false;
@@ -478,7 +478,7 @@ export class GameMap {
   }
 
   isBlockedPx(x: number, y: number): boolean {
-    return this.isBlockedTile(x, y) || this.hitsProp(x, y, 0);
+    return this.isBlockedTile(x, y) || this.propBlocked(x, y, 0);
   }
 
   private isBlockedTile(x: number, y: number): boolean {
@@ -494,7 +494,7 @@ export class GameMap {
       this.isBlockedTile(x + r, y + r) ||
       this.isBlockedTile(x, y) ||
       // vật có thể hẹp hơn 2r nên so cả hình, không chỉ 5 điểm
-      this.hitsProp(x, y, r)
+      this.propBlocked(x, y, r)
     );
   }
 
