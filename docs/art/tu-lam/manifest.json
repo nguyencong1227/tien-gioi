@@ -2153,6 +2153,32 @@
         }
       ]
     },
+    "HU-89": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-89/T.png",
+          "chu_thich": "Xích Luyện Đoạn Hồn (Hỏa, cone): VẼ RIÊNG: thanh đao sắt nung đỏ chém một nhát, vệt chém nguội dần thành vảy sắt đen nứt; hồn kẻ trúng bị cắt đôi",
+          "co_goc": [134, 236],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-90": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-90/T.png",
+          "chu_thich": "Thái Sơn Áp Đỉnh (Thổ, ground): VẼ RIÊNG: bóng núi loang trước, rồi ngọn núi năm chóp đai mây sập lên kẻ đứng dưới; đất nứt vòng, núi vỡ thành đá",
+          "co_goc": [192, 214],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
     "HU-91": {
       "phuong_an": [
         {
@@ -2161,6 +2187,32 @@
           "anh": "HU-91/T.png",
           "chu_thich": "Huyết Lao Khốn Thiên (Thủy, trap): VẼ RIÊNG: màn máu đổ xuống thành lồng thịt mềm trùm ba kẻ, càng đẩy vách phồng lồng càng thắt, rồi nhũn thành vũng",
           "co_goc": [164, 156],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-92": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-92/T.png",
+          "chu_thich": "Huyết Ma Thôn Thiên (Hỏa, cone): VẼ RIÊNG: giữa lòng bàn tay xoè nứt một miệng đầy răng, càng lúc càng há rộng; máu khắp phía xoáy vào rồi miệng ngậm sập",
+          "co_goc": [124, 208],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-93": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-93/T.png",
+          "chu_thich": "Âm Hỏa Thiêu Cốt (Hỏa, zone): VẼ RIÊNG, khung 2-5 lặp: vòng lửa đen viền tím không khói, giữa trận bộ xương quỳ cháy dần thành than",
+          "co_goc": [232, 156],
           "so_khung": 8,
           "ngay": "2026-12-24"
         }
