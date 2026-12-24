@@ -15,6 +15,7 @@
 - **Tượng thu hút quái (`totem.taunt`) đã có tác dụng (#1119):** quái thường trong tầm tượng quay sang đánh tượng, tượng hết hạn thì quay lại người chơi; trùm không bị hút. Chưa có chiêu nào trong game dùng cờ này nên người chơi chưa thấy thay đổi.
 
 ### Client
+- **Năm chân dung hộp thoại lô ba (I, #2378; chỉ hình ở trang duyệt, game CHƯA đổi):** Đồng Lão Thiết, Ngô Cự, Chu Bách Lượng, Đỗ Thập Tam Nương, Đoan Mộc Thu (thẻ CD-15..19). Năm người này trước giờ chưa có chân dung.
 - **Gói quái nhiều khung nhẹ hơn (J, tiếp #2762; chỉ công cụ, game CHƯA đổi vì chưa có hình nào được tick):** công cụ đóng gói cắt lề trong suốt của từng khung và xếp chặt hơn: 103 loài từ 29 còn 24 gói, bộ nhớ ảnh giảm khoảng 37 %.
 - **Quái nhiều khung không bị gói hình cũ ghi đè (J, #2659; game CHƯA đổi vì chưa có gói nào):** gói hình cũ tải xong sau gói chuyển động thì quái giữ hình mới; trước đây chế độ giảm chuyển động kẹt ở hình cũ.
 - **Công cụ đóng gói quái / trùm nhiều khung (J, #2762; game CHƯA đổi vì chưa có hình nào được tick):** `npm run quai-khung:dong-goi -w server` lấy đúng các loài đã tick U, chia gói theo bản đồ, sinh bảng cho `MOTION_PACKS`; `check:budget` tính gói chuyển động theo bản đồ nặng nhất. Cách dùng: `docs/QUAI_NHIEU_KHUNG.md` mục 6.
