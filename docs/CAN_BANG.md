@@ -920,13 +920,13 @@ Chỗ AN TOÀN solo (mất <= 50 % khí huyết / trận) đầu tiên của t�
 | Luyện Hư Trung kỳ | Hải U Linh | 8,776,429 | 230,819 | 160 | 40% |
 | Luyện Hư Trung kỳ | Thủy Thi | 8,250,936 | 167,053 | 94 | 34% |
 | Luyện Hư Trung kỳ | Huyền Băng Giao | không an toàn solo (75% khí huyết / trận) | – | – | – |
-| Luyện Hư Trung kỳ | Hàn Giao Hộ Vệ | 8,350,111 | 249,548 | 82 | 46% |
+| Luyện Hư Trung kỳ | Hàn Giao Hộ Vệ | 8,350,111 | 249,973 | 82 | 46% |
 | Luyện Hư Hậu kỳ | Hàn Giao Ấu | 8,346,714 | 302,558 | 207 | 18% |
 | Luyện Hư Hậu kỳ | Nịch Hồn | 8,374,103 | 274,885 | 196 | 22% |
 | Luyện Hư Hậu kỳ | Hải U Linh | 9,755,359 | 256,570 | 178 | 31% |
 | Luyện Hư Hậu kỳ | Thủy Thi | 9,226,349 | 186,804 | 105 | 26% |
 | Luyện Hư Hậu kỳ | Huyền Băng Giao | không an toàn solo (58% khí huyết / trận) | – | – | – |
-| Luyện Hư Hậu kỳ | Hàn Giao Hộ Vệ | 9,408,756 | 281,190 | 92 | 35% |
+| Luyện Hư Hậu kỳ | Hàn Giao Hộ Vệ | 9,408,756 | 281,669 | 92 | 35% |
 
 ### 2. Nhịp cả cảnh giới Luyện Hư (phút; có chuỗi nhiệm vụ hiện có, có đột phá thất bại)
 
@@ -1828,7 +1828,7 @@ Chiêu gây sát thương: trung vị **1.13×**, cao nhất **1.20×** (1 mục
 
 Chiêu gây sát thương: trung vị **1.17×**, cao nhất **1.40×** (1 mục tiêu).
 
-### Hóa Thần (11 chiêu)
+### Hóa Thần (12 chiêu)
 | Chiêu | Hệ | Hình | Vai | Hồi chiêu | Linh lực / giây | Tỉ lệ (1 mục tiêu) | Tỉ lệ (3 mục tiêu) |
 |---|---|---|---|---:|---:|---:|---:|
 | **Thanh Minh Phong Vũ** | phong | fan | sát thương | 5.0s | 0.026 | 1.14× | 1.12× |
@@ -1842,10 +1842,11 @@ Chiêu gây sát thương: trung vị **1.17×**, cao nhất **1.40×** (1 mục
 | **Khô Hồn Ấn Thân** | am | cone | khống chế | 5.0s | 0.034 | 1.11× | 1.12× |
 | **Cửu Tiêu Thần Lôi** | loi | bolt | sát thương | 5.0s | 0.034 | 1.11× | 1.14× |
 | **Tử Trúc Phi Diệp** | moc | fan | sát thương | 5.5s | 0.029 | 1.40× | 1.36× |
+| **Oán Hồn Xuy Phong** | none | cone | sát thương | 5.5s | 0.025 | 1.30× | 1.52× |
 
-Chiêu gây sát thương: trung vị **1.15×**, cao nhất **1.40×** (1 mục tiêu).
+Chiêu gây sát thương: trung vị **1.16×**, cao nhất **1.40×** (1 mục tiêu).
 
-### Luyện Hư (10 chiêu)
+### Luyện Hư (11 chiêu)
 | Chiêu | Hệ | Hình | Vai | Hồi chiêu | Linh lực / giây | Tỉ lệ (1 mục tiêu) | Tỉ lệ (3 mục tiêu) |
 |---|---|---|---|---:|---:|---:|---:|
 | **Cương Phong Liệt Không** | phong | fan | sát thương | 5.0s | 0.030 | 1.12× | 1.11× |
@@ -1858,6 +1859,7 @@ Chiêu gây sát thương: trung vị **1.15×**, cao nhất **1.40×** (1 mục
 | **Thi Hống Chấn Hồn** | kim | cone | khống chế | 5.5s | 0.029 | 1.21× | 1.34× |
 | **Khô Vinh Nhất Niệm** | moc | line | sát thương | 6.0s | 0.028 | 1.28× | 1.39× |
 | **Thiên Lôi Cửu Giáng** | loi | bolt | sát thương | 5.5s | 0.029 | 1.19× | 1.20× |
+| **Khai Thiên Nhất Quyền** | none | cone | khống chế | 5.5s | 0.027 | 1.23× | 1.27× |
 
 Chiêu gây sát thương: trung vị **1.19×**, cao nhất **1.28×** (1 mục tiêu).
 
