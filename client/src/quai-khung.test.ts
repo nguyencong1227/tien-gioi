@@ -167,6 +167,26 @@ describe("quái nhiều khung", () => {
     });
   });
 
+  it("mỗi loài một dáng riêng: bóng hình không trùng nhau (không phải một hình đổi màu)", () => {
+    const loai = Object.entries(QUAI_KHUNG);
+    for (const [i, [a, va]] of loai.entries())
+      for (const [b, vb] of loai.slice(i + 1)) {
+        if (va.w !== vb.w || va.h !== vb.h) continue;
+        let giao = 0;
+        let hop = 0;
+        for (let k = 0; k < 8; k++) {
+          const [fa, fb] = [va.ve("di", k), vb.ve("di", k)];
+          for (let y = 0; y < va.h; y++)
+            for (let x = 0; x < va.w; x++) {
+              const [pa, pb] = [fa.alpha(x, y) === 255, fb.alpha(x, y) === 255];
+              if (pa && pb) giao++;
+              if (pa || pb) hop++;
+            }
+        }
+        expect(giao / hop, `${a} và ${b}`).toBeLessThan(0.85);
+      }
+  });
+
   it("tư thế động tác riêng thiếu dữ liệu thì báo lỗi, không vẽ lặng lẽ tư thế đứng", () => {
     expect(() => tuThe("rieng", 0, { saiDi: 1, saiChay: 1, nhac: 1 })).toThrow(/riêng/);
   });
