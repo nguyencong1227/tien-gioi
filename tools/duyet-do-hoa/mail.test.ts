@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 // @ts-expect-error mô-đun .mjs không có kiểu
 import { MAIL_NOTE_MAX, createMailer, formatTickMail, oneLine } from "./mail.mjs";
 import { fixtureCatalog, tmpDir } from "./test-fixture";
+import { writeExecutable } from "../test/write-executable";
 
 const catalog = fixtureCatalog();
 const entry = (phuong_an: string, ghi_chu = "") => ({ phuong_an, ghi_chu, luc: "x" });
@@ -147,10 +148,9 @@ describe("createMailer: execFile bằng ARGV, không qua shell, lỗi không né
       t = await tmpDir("duyet-mail-");
       script = path.join(t.dir, "send.sh");
       out = path.join(t.dir, "ghi.txt");
-      await fs.writeFile(
+      writeExecutable(
         script,
         `#!/usr/bin/env bash\nprintf '%s\\n' "$FROM" "$#" "$1" "$2" > "${out}.$1"\n`,
-        { mode: 0o755 },
       );
     });
     afterAll(() => t.cleanup());
@@ -158,7 +158,12 @@ describe("createMailer: execFile bằng ARGV, không qua shell, lỗi không né
     it("nội dung nguy hiểm đi qua đúng MỘT tham số, không chạy lệnh nào, FROM đúng", async () => {
       const mau = path.join(t.dir, "da-chay-lenh");
       const noidung = `a $(touch ${mau}) \`touch ${mau}\` ; touch ${mau} # "q" 'q'`;
-      const r = await createMailer({ sendScript: script, log: () => undefined }).notify(noidung);
+      const logs: string[] = [];
+      const r = await createMailer({
+        sendScript: script,
+        log: (m: string) => logs.push(m),
+      }).notify(noidung);
+      expect(logs).toEqual([]); // đỏ thì thấy luôn mã lỗi
       expect(r).toEqual({ gui: 2, loi: 0 });
       for (const dev of ["i", "a"]) {
         const lines = (await fs.readFile(`${out}.${dev}`, "utf8")).split("\n");

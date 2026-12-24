@@ -76,7 +76,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const REPO = path.resolve(__dirname, "../..");
-const DIST = path.join(REPO, "client/dist");
+// `PERF_DIST=<thư mục>`: phục vụ bản build KHÁC (vd `vite build --minify false --outDir /dev/shm/...` để hồ sơ CPU `--cpuprofile` có tên hàm đọc được); mặc định `client/dist`.
+const DIST = process.env.PERF_DIST
+  ? path.resolve(process.env.PERF_DIST)
+  : path.join(REPO, "client/dist");
 const DOC_PATH = path.join(REPO, "docs/HIEU_NANG_DI_DONG.md");
 const BUDGET_PATH = path.join(REPO, "client/perf-budget.json");
 const RESULTS_JSON_PATH = path.join(REPO, "docs/perf-mobile-results.json");
@@ -115,6 +118,8 @@ const filterCpu = getArg("cpu");
 // `--only a,b`: chỉ đo các kịch bản có id này (đo nhanh một nhóm; không ghi đè docs trừ khi có --write)
 const filterOnly = getArg("only");
 const forceWrite = args.includes("--write");
+// `--cpuprofile <thư mục>`: ghi hồ sơ lấy mẫu CPU (CDP `Profiler`, 200 us) của ĐÚNG cửa sổ đo mỗi kịch bản vào `<thư mục>/<id>.cpuprofile` (soi hàm nào tốn thời gian; không đổi số đo chính)
+const cpuProfileDir = getArg("cpuprofile");
 // `--scenery-pairs`: CHỈ nhóm cặp cảnh quan (#2156); `--repeat N`: lặp cả danh sách N lượt (xen kẽ nền / ứng viên) để lấy trung vị
 const wantSceneryPairs = args.includes("--scenery-pairs");
 const repeatParsed = parseRepeat(getArg("repeat"));
@@ -243,9 +248,9 @@ export const ALL_SCENARIOS = [
     cpuRate: 6,
   },
   // Ngoại hình theo lớp (#2004 L7, `docs/THIET_KE_NGOAI_HINH.md` mục 7): trấn đông 50 người, MỖI người một ngoại hình khác nhau (`looks=many`, `client/src/mock-looks.ts`), bot ĐI LẠI / đổi hướng /
-  // chém / ra vào (`drive`: `avatar-driver.mjs`, vì bot giả đứng yên chỉ cần một hàng idle mỗi người). Hai nhóm cùng bậc / CPU: `crowd-ref-*` = THAM CHIẾU (cờ ngoại hình TẮT, bot cũng đi lại) để lấy
-  // draw call "thêm"; `crowd-walk-*` = cờ `?avatar=lop` BẬT (`avatar: true`: lấy thêm số đo hệ ngoại hình). `optIn`: KHÔNG chạy mặc định (cổng `perf-gate` / nightly chưa có ngân sách riêng cho
-  // chúng): chạy bằng `--avatar` (cả nhóm) hoặc `--only <id>`.
+  // chém / ra vào (`drive`: `avatar-driver.mjs`, vì bot giả đứng yên chỉ cần một hàng idle mỗi người). Hai nhóm cùng bậc / CPU: `crowd-ref-*` = THAM CHIẾU (tường minh `?avatar=cu` để luôn tắt
+  // cờ ngoại hình kể cả khi `AVATAR_LAYERS_DEFAULT = true` sau #2604, bot cũng đi lại) để lấy draw call "thêm"; `crowd-walk-*` = cờ `?avatar=lop` BẬT (`avatar: true`: lấy thêm số đo hệ ngoại hình).
+  // `optIn`: KHÔNG chạy mặc định (cổng `perf-gate` / nightly chưa có ngân sách riêng cho chúng): chạy bằng `--avatar` (cả nhóm) hoặc `--only <id>`.
   ...["ref", "walk"].flatMap((kind) =>
     [
       ["low", 4],
@@ -260,7 +265,7 @@ export const ALL_SCENARIOS = [
         kind === "ref"
           ? "Trấn đông (50 bot đi lại, 50 ngoại hình, cờ ngoại hình TẮT: tham chiếu)"
           : "Trấn đông (50 bot đi lại, 50 ngoại hình khác nhau, ngoại hình theo lớp)",
-      query: `crowd=50&looks=many&${kind === "walk" ? "avatar=lop&" : ""}debug=1&perf=1`,
+      query: `crowd=50&looks=many&avatar=${kind === "walk" ? "lop" : "cu"}&debug=1&perf=1`,
       tier,
       cpuRate,
       optIn: true,
@@ -270,8 +275,8 @@ export const ALL_SCENARIOS = [
     })),
   ),
   // NIỆM CHIÊU (#2365 PR 4): cùng trấn đông 50 bot, thêm ~10 người niệm CÙNG LÚC mỗi 350 ms (`AVATAR_CAST_PLAN`: năm chiêu thật khác tư thế + khác hệ, qua `onFx cast`). `crowd-castref-*` = cờ ngoại hình TẮT
-  // (chỉ hạt chiêu cũ), `crowd-cast-*` = cờ BẬT (thân `cast_*` + vệt nhuộm theo hệ): HIỆU hai nhóm cùng bậc / CPU là giá của tính năng. `castPerf` + `optIn`: chỉ chạy bằng `--cast` hoặc `--only <id>` (KHÔNG
-  // nằm trong `--avatar`, để bảng ngoại hình cũ không đổi).
+  // tường minh (`?avatar=cu`, chỉ hạt chiêu cũ kể cả khi `AVATAR_LAYERS_DEFAULT = true`), `crowd-cast-*` = cờ BẬT (`?avatar=lop`, thân `cast_*` + vệt nhuộm theo hệ): HIỆU hai nhóm cùng bậc / CPU là giá của tính năng.
+  // `castPerf` + `optIn`: chỉ chạy bằng `--cast` hoặc `--only <id>` (KHÔNG nằm trong `--avatar`, để bảng ngoại hình cũ không đổi).
   ...["castref", "cast"].flatMap((kind) =>
     [
       ["low", 4],
@@ -286,7 +291,7 @@ export const ALL_SCENARIOS = [
         kind === "castref"
           ? "Trấn đông (50 bot, ~10 người niệm chiêu cùng lúc, cờ ngoại hình TẮT: tham chiếu)"
           : "Trấn đông (50 bot, ~10 người niệm chiêu cùng lúc, thân cast_* + vệt nhuộm theo hệ)",
-      query: `crowd=50&looks=many&${kind === "cast" ? "avatar=lop&" : ""}debug=1&perf=1`,
+      query: `crowd=50&looks=many&avatar=${kind === "cast" ? "lop" : "cu"}&debug=1&perf=1`,
       tier,
       cpuRate,
       optIn: true,
@@ -822,7 +827,19 @@ try {
     // Thu thập mẫu trong 5 giây
     const sampleDurationMs = isQuick ? 3000 : (sc.sampleMs ?? 5000);
     console.log(`  - Đang thu thập mẫu hiệu năng trong ${sampleDurationMs / 1000} giây...`);
+    if (cpuProfileDir) {
+      await cdpSend("Profiler.enable");
+      await cdpSend("Profiler.setSamplingInterval", { interval: 200 });
+      await cdpSend("Profiler.start");
+    }
     await sleep(sampleDurationMs);
+    if (cpuProfileDir) {
+      const prof = await cdpSend("Profiler.stop");
+      fs.mkdirSync(cpuProfileDir, { recursive: true });
+      const out = path.join(cpuProfileDir, `${sc.id}.cpuprofile`);
+      fs.writeFileSync(out, JSON.stringify(prof?.result?.profile ?? {}));
+      console.log(`  - Hồ sơ CPU: ${out}`);
+    }
 
     const snapRes = await cdpSend("Runtime.evaluate", {
       expression: `JSON.stringify(window.__tgPerf.snapshot())`,

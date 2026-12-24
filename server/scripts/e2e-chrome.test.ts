@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { launchChrome, cdpWaitMs, DEFAULT_CDP_TIMEOUT_MS } from "./e2e-chrome";
+import { writeExecutable } from "../../tools/test/write-executable";
 
 /** Tìm một cổng TCP rảnh cục bộ. */
 async function freePort(): Promise<number> {
@@ -91,7 +92,7 @@ describe("e2e-chrome: helper dựng Chrome với chẩn đoán và tự thử l�
     const argsFile = path.join(tmpDir, "args-basic.json");
     const fakeExe = path.join(tmpDir, "fake-chrome-args");
     // Chrome giả (thực thi được): ghi các cờ nhận được rồi mở /json ở đúng cổng --remote-debugging-port
-    writeFileSync(
+    writeExecutable(
       fakeExe,
       `#!/usr/bin/env node
 const fs = require("node:fs");
@@ -105,7 +106,6 @@ http.createServer((req, res) => {
 }).listen(port, "127.0.0.1");
 setInterval(() => {}, 1000);
 `,
-      { mode: 0o755 },
     );
 
     const launched = await launchChrome({

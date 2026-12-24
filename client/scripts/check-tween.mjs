@@ -152,7 +152,7 @@ async function main() {
         mobile: vp.mobile,
       });
 
-      await send("Page.navigate", { url: `${BASE_URL}/?duel=mock&debug=1&crowd=6` });
+      await send("Page.navigate", { url: `${BASE_URL}/?avatar=cu&duel=mock&debug=1&crowd=6` });
       await until("Boolean(window.__scene && window.__scene.me && window.__scene.me())");
       await frames(5);
 

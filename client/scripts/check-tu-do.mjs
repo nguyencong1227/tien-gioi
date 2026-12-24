@@ -117,7 +117,7 @@ try {
   const load = async (avatar = true) => {
     await evalJs("window.__isOldPage = true; 0");
     await send("Page.navigate", {
-      url: `${BASE_URL}/?skills=mock&n=4&realm=4&debug=1${avatar ? "&avatar=lop" : ""}`,
+      url: `${BASE_URL}/?skills=mock&n=4&realm=4&debug=1${avatar ? "&avatar=lop" : "&avatar=cu"}`,
     });
     const ready = await waitUntilTrue(
       () =>
@@ -648,6 +648,33 @@ try {
       `(async () => { await window.__mockWardrobe.useTable(${JSON.stringify(TABLE)}); window.__ui.toggleCharModal(true); })()`,
     );
     await settleModal("char-modal");
+    // Cú VUỐT bắt đầu ngay trên nút (cuộn bảng nhân vật bằng ngón cái đặt lên nút) KHÔNG được mở bảng Ngoại trang: nút kích hoạt ở `click` (trình duyệt không bắn `click` khi cú chạm
+    // thành vuốt), không ở `pointerdown` như `bindTap` (#2604: vuốt ở thân bảng nhân vật mở nhầm bảng; đột biến `bindClick` -> `bindTap` làm ca này ĐỎ)
+    const swipeFrom = async (selector) => {
+      const c = await centre(selector);
+      await send("Input.dispatchTouchEvent", {
+        type: "touchStart",
+        touchPoints: [{ x: c.x, y: c.y }],
+      });
+      for (let i = 1; i <= 5; i++)
+        await send("Input.dispatchTouchEvent", {
+          type: "touchMove",
+          touchPoints: [{ x: c.x, y: c.y + i * 14 }],
+        });
+      await send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      await frames(6);
+    };
+    await swipeFrom("#btn-wardrobe");
+    check(
+      (await evalJs(
+        "(() => { const m = document.getElementById('wardrobe-modal'); return !m || m.hidden; })()",
+      )) === true,
+      "vuốt bắt đầu trên nút Ngoại trang KHÔNG mở bảng (nút kích hoạt ở click, không ở pointerdown)",
+    );
+    check(
+      (await evalJs("!document.getElementById('char-modal').hidden")) === true,
+      "sau cú vuốt bảng nhân vật vẫn mở",
+    );
     await tap("#btn-wardrobe");
     await waitUntilTrue(
       () => evalJs("!document.getElementById('wardrobe-modal').hidden"),
