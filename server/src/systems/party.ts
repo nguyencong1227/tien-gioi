@@ -4,6 +4,7 @@
 // (không phải sessionId: sessionId đổi mỗi lần vào phòng) nên đi qua cổng vẫn ở trong đội; tin gửi cho thành viên ở
 // phòng khác được định tuyến qua `Hub.locate`. Chia tu vi / đồ rơi chỉ tính người CÙNG phòng với con quái.
 // Mọi tin nhắn từ client đều không đáng tin: kiểm tra kiểu, tên qua cleanName, trạng thái người mời / người nhận.
+import { HIDDEN_PLACE_ID } from "./hidden-zone";
 import {
   NO_PARTY,
   PARTY_INVITE_COOLDOWN_MS,
@@ -202,22 +203,24 @@ function toastKey(w: World, key: string, text: string, tone: "good" | "bad" | "i
   if (loc) loc.w.events.toast(loc.sid, { text, tone });
 }
 
-function snapshot(w: World, party: Party): PartyMsg {
+/** Đội hình gửi cho người ở phòng `viewer`: đồng đội đang ở vùng ẩn KHÁC phòng thì che bản đồ và toạ độ. */
+function snapshot(w: World, party: Party, viewer: World): PartyMsg {
   const members: PartyMember[] = [];
   for (const key of party.members) {
     const loc = w.hub.locate(key);
     if (!loc) continue; // đang đi qua cổng / đi vắng: tạm không hiện
     noteSeen(w, key, loc);
     const p = loc.p;
+    const hide = loc.w !== viewer && loc.w.map.def.kind === "hidden";
     members.push({
       name: p.name,
       realm: p.realm,
       tier: p.tier,
       hp: p.hp,
       maxHp: p.maxHp,
-      x: Math.round(p.x),
-      y: Math.round(p.y),
-      mapId: loc.w.map.def.id,
+      x: hide ? 0 : Math.round(p.x),
+      y: hide ? 0 : Math.round(p.y),
+      mapId: hide ? HIDDEN_PLACE_ID : loc.w.map.def.id,
     });
   }
   return { leader: nameOfKey(w, party.leader), members };
@@ -225,10 +228,9 @@ function snapshot(w: World, party: Party): PartyMsg {
 
 /** Gửi đội hình hiện tại cho cả đội (thành viên ở phòng khác nhận qua phòng của họ). */
 function broadcastParty(w: World, party: Party) {
-  const msg = snapshot(w, party);
   for (const key of party.members) {
     const loc = w.hub.locate(key);
-    if (loc) loc.w.events.party(loc.sid, msg);
+    if (loc) loc.w.events.party(loc.sid, snapshot(w, party, loc.w));
   }
 }
 
@@ -238,7 +240,7 @@ export function partyResync(w: World, sid: string) {
   if (key === null) return;
   const id = w.parties.partyIdOf(key);
   const party = id === undefined ? undefined : w.parties._get(id);
-  if (party) w.events.party(sid, snapshot(w, party));
+  if (party) w.events.party(sid, snapshot(w, party, w));
 }
 
 // ---------- Tin nhắn từ client ----------
