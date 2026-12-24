@@ -9752,6 +9752,83 @@
         }
       ]
     },
+    "T-10": {
+      "doi_tuong": "Trầm Uyên Lão Giao",
+      "nhom": "T",
+      "hien_tai": {
+        "anh": "T-10/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game, một thế đứng",
+        "co_goc": [86, 76]
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "T-10/U.png",
+          "chu_thich": "Trầm Uyên Lão Giao 86x76, 39 khung: thở, đi, chạy, phun hàn khí đóng băng đất, trúng đòn, chết gục, gọi sóng lớn cuộn qua đầu đổ sập; giao già râu trắng, sừng gãy, lưng phiến đá phủ rêu",
+          "co_goc": [86, 76],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Hàn Triều Phúc Hải",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 70,
+            "di": {
+              "tru": 0.62,
+              "sai": 10,
+              "quang": 16.1
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 15.4,
+              "quang": 45.3
+            }
+          },
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
     "T-17": {
       "phuong_an": [
         {

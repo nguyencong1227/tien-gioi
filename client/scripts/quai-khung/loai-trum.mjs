@@ -7,6 +7,7 @@ import { LINH_HU_YEU_VUONG } from "./trum-linh-hu-yeu-vuong.mjs";
 import { THANH_XA } from "./trum-thanh-xa.mjs";
 import { THIEN_HAN_VUONG } from "./trum-thien-han-vuong.mjs";
 import { THIEN_LANG_VUONG } from "./trum-thien-lang-vuong.mjs";
+import { TRAM_UYEN_LAO_GIAO } from "./trum-tram-uyen-lao-giao.mjs";
 import { XICH_MANG } from "./xich-mang.mjs";
 
 export const LOAI_TRUM = {
@@ -19,4 +20,5 @@ export const LOAI_TRUM = {
   thien_lang_vuong: THIEN_LANG_VUONG,
   huyet_hai_lao_ma: HUYET_HAI_LAO_MA,
   huyet_ma_ho_phap: HUYET_MA_HO_PHAP,
+  tram_uyen_lao_giao: TRAM_UYEN_LAO_GIAO,
 };
