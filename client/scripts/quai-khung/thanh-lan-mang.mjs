@@ -18,6 +18,8 @@ export const SO_DO = {
   caoDau: 5.2,
   saiDi: 17,
   saiChay: 17,
+  truDi: 1, // cả thân luôn tựa đất
+  truChay: 1,
   cuon: [27, 17, 7, 1.62],
   r: (s) => (s < 0.45 ? 0.9 + 4.9 * Math.sin((s / 0.45) * Math.PI * 0.5) : 5.8 - (s - 0.45) * 2.4),
   // dựng gai: thu cổ -> ngẩng cao -> gai xoè, ánh ngọc chạy từ đuôi lên gáy -> rít -> hạ dần
@@ -32,7 +34,6 @@ export const SO_DO = {
     ][k];
   },
 };
-const BUOC = { di: { tru: 1, sai: SO_DO.saiDi }, chay: { tru: 1, sai: SO_DO.saiChay } };
 
 export function veThanhLanMang(id, k) {
   const v = new Tranh(64, 64);
@@ -198,7 +199,6 @@ export const THANH_LAN_MANG = {
     "Thanh Lân Mãng 64x64, 39 khung: thở thè lưỡi, trườn, lao, phóng cắn, trúng đòn, chết lật bụng, dựng gai ánh ngọc chạy dọc lưng; vảy ngọc so le",
   ngay: "2026-12-24",
   soDo: SO_DO,
-  buoc: BUOC,
   xuong: (id, k) => xuongRan(id, k, SO_DO),
   ve: veThanhLanMang,
 };

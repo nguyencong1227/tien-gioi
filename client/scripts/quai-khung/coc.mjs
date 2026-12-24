@@ -16,10 +16,8 @@ export const SO_DO = {
   chan: [25.6, 11.6, 28, 14.4], // [trước gần, sau gần, trước xa, sau xa]
   saiDi: 5.5,
   saiChay: 7,
-};
-export const BUOC = {
-  di: { tru: 0.62, sai: SO_DO.saiDi },
-  chay: { tru: 0.5, sai: SO_DO.saiChay },
+  truDi: 0.62, // phần chu kì bàn chân chạm đất
+  truChay: 0.5,
 };
 
 const nghi = () => ({
@@ -106,7 +104,7 @@ export function tuTheCoc(id, k) {
   if (id === "di") {
     // bò: chân chéo, thân lắc
     const t = k / 8;
-    p.chan = [0.5, 0, 0, 0.5].map((f) => buocChan(t - f, BUOC.di.tru, BUOC.di.sai, 2.4));
+    p.chan = [0.5, 0, 0, 0.5].map((f) => buocChan(t - f, SO_DO.truDi, SO_DO.saiDi, 2.4));
     p.y = -0.6 - 0.5 * cos(t * 2);
     p.nghieng = 0.05 * sin(t);
     p.bet = 0.03 * cos(t * 2);
@@ -116,7 +114,7 @@ export function tuTheCoc(id, k) {
   if (id === "chay") {
     // nhảy: nén -> bật -> bay -> đáp; hai chân sau cùng nhịp, chân trước đón sớm hơn
     const t = k / 6;
-    p.chan = [0.9, 0, 0.9, 0].map((f) => buocChan(t - f, BUOC.chay.tru, BUOC.chay.sai, 3));
+    p.chan = [0.9, 0, 0.9, 0].map((f) => buocChan(t - f, SO_DO.truChay, SO_DO.saiChay, 3));
     const bay = Math.max(0, -sin(t - 0.02));
     p.y = -6.4 * bay;
     for (const c of p.chan) if (!c.cham) c.y += 5 * bay;
@@ -347,7 +345,6 @@ export const COC = {
     "Độc Thiềm 40x40, 39 khung: thở (bìu cổ phồng), bò, nhảy, phóng lưỡi, trúng đòn, chết bẹp, phồng mình phun độc; da tím, mụn xanh sáng theo nhịp",
   ngay: "2026-12-24",
   soDo: SO_DO,
-  buoc: BUOC,
   xuong: xuongCoc,
   dinh: { dung: 0.34, nam: 0.5 }, // cóc thấp: đỉnh mắt lúc đứng ở khoảng y = 13 / 40
   ve: veCoc,

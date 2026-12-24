@@ -7,23 +7,14 @@ import path from "node:path";
 import { fileURLToPath, URL } from "node:url";
 import { Surface } from "../avatar/surface.mjs";
 import { DONG_TAC, TONG_KHUNG } from "./dong-tac.mjs";
-import { COC } from "./coc.mjs";
+import { HO } from "./ho.mjs";
+import { HO_LY } from "./ho-ly.mjs";
 import { LANG } from "./lang.mjs";
-import { RAN_CON } from "./ran-con.mjs";
-import { RUA } from "./rua.mjs";
-import { THANH_LAN_MANG } from "./thanh-lan-mang.mjs";
+import { LOAI_XUONG_RIENG } from "./loai-xuong-rieng.mjs";
+import { THO } from "./tho.mjs";
 
-/**
- * Loài đã có bản nhiều khung: id trong game -> `{ ma, w, h, rieng (tên động tác riêng), chu_thich, ngay, ve(dongTac, khung) }`;
- * loài không dùng xương bốn chân thì thêm `xuong(dongTac, khung)` -> `{ chan: [{ ban, cham }] }`, `buoc` (nhịp chân đi / chạy) và `dinh` (đỉnh hình lúc đứng / nằm, phần chiều cao khung).
- */
-export const QUAI_KHUNG = {
-  lang: LANG,
-  thach_quy: RUA,
-  doc_thiem: COC,
-  ran_con: RAN_CON,
-  thanh_lan_mang: THANH_LAN_MANG,
-};
+/** Loài đã có bản nhiều khung: id trong game -> `{ ma, w, h, rieng (tên động tác riêng), chu_thich, ngay, ve(dongTac, khung) }`. */
+export const QUAI_KHUNG = { tho: THO, lang: LANG, ho: HO, suong_ho: HO_LY, ...LOAI_XUONG_RIENG };
 
 export const dongTacCua = (v) =>
   DONG_TAC.map(({ id, ten, khung, ms, lap }) => ({

@@ -17,6 +17,8 @@ export const SO_DO = {
   caoDau: 2.6,
   saiDi: 8.4,
   saiChay: 8.4,
+  truDi: 1, // cả thân luôn tựa đất
+  truChay: 1,
   cuon: [13.4, 8.4, 3.5, 1.62],
   r: (s) => (s < 0.5 ? 0.7 + 2.4 * Math.sin((s / 0.5) * Math.PI * 0.5) : 3.1 - (s - 0.5) * 1.9),
   // cuộn: rút thân -> khoanh -> đầu thu giữa vòng, rung đuôi, thè lưỡi -> duỗi ra
@@ -31,7 +33,6 @@ export const SO_DO = {
     ][k];
   },
 };
-const BUOC = { di: { tru: 1, sai: SO_DO.saiDi }, chay: { tru: 1, sai: SO_DO.saiChay } };
 
 export function veRanCon(id, k) {
   const v = new Tranh(32, 32);
@@ -117,7 +118,6 @@ export const RAN_CON = {
     "Xích Mãng con 32x32, 39 khung: thở thè lưỡi, trườn, lao, phóng cắn, trúng đòn, chết lật bụng, cuộn mình rung đuôi; đỏ son chấm vàng, bụng ngà",
   ngay: "2026-12-24",
   soDo: SO_DO,
-  buoc: BUOC,
   xuong: (id, k) => xuongRan(id, k, SO_DO),
   ve: veRanCon,
 };
