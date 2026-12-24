@@ -4,11 +4,12 @@
  *
  * KHÁC gói `atlas-overlay.ts` (`MONSTER_ATLAS_PACKS`: khung THAY THẾ của loài ở chương sau, trùng tên khung bí danh): gói chuyển động chứa khung MỚI `mon-<loài>-<động tác>-<số>` và KHÔNG
  * thay khung cũ; một loài có thể ở cả hai loại gói (vd Tàn Ảnh Hạt), nên đăng ký RIÊNG, khoá texture RIÊNG (`atlas-mot-<tên>`). Tệp của gói (`client/public/packs/atlas-<tên>/`):
- * `atlas.png` + `atlas.json` (khung), `mon-motion.json` (`{ "<loài>": <manifest v1> }`, xem `docs/QUAI_NHIEU_KHUNG.md`). Bước đóng gói là việc của Dev I SAU khi người dùng tick hình;
+ * `atlas.png` + `atlas.json` (khung), `mon-motion.json` (`{ "<loài>": <manifest v1> }`, xem `docs/QUAI_NHIEU_KHUNG.md`). Đóng gói bằng `client/scripts/quai-khung/dong-goi.ts` SAU khi người dùng tick hình;
  * cho tới lúc đó `MOTION_PACKS` rỗng và client y như cũ.
  */
 import { atlasPackId } from "../packs";
 import { monFrameName, parseMonMotion, type MonAction, type MonMotionDef } from "./mon-motion";
+import packList from "./mon-motion-packs.json";
 
 export interface MotionPack {
   readonly name: string;
@@ -41,13 +42,27 @@ export function defMotionPack(
   };
 }
 
-/** Mọi gói chuyển động. RỖNG cho tới khi người dùng tick hình quái nhiều khung và Dev I đóng gói (một loài chỉ thuộc MỘT gói chuyển động; test canh khi có gói). */
-export const MOTION_PACKS: readonly MotionPack[] = [];
+/** Một dòng của `mon-motion-packs.json` (tệp SINH bởi `client/scripts/quai-khung/dong-goi.ts`, đừng sửa tay). */
+export interface MotionPackEntry {
+  readonly name: string;
+  readonly maps: readonly string[];
+  readonly kinds: readonly string[];
+}
+
+/**
+ * Mọi gói chuyển động, đọc từ `mon-motion-packs.json` (JSON để `check:budget` chạy bằng node thuần cũng đọc được). RỖNG cho tới khi người dùng tick hình quái nhiều khung rồi chạy
+ * `npm run quai-khung:dong-goi -w server` (một loài chỉ thuộc MỘT gói chuyển động; `dong-goi.test.ts` canh bảng này khớp thư mục gói trên đĩa).
+ */
+export const MOTION_PACKS: readonly MotionPack[] = (packList as readonly MotionPackEntry[]).map(
+  (p) => defMotionPack(p.name, p.maps, p.kinds),
+);
 
 /** Danh sách gói tra cứu được (test thay bằng bảng giả). */
 export interface MotionRegistry {
   packOfKind(kind: string): MotionPack | undefined;
   packsOfMap(mapId: string): MotionPack[];
+  /** Mọi gói đã khai (để gỡ gói không còn cần khi đổi bản đồ). */
+  all(): readonly MotionPack[];
 }
 
 export function motionRegistry(packs: readonly MotionPack[]): MotionRegistry {
@@ -56,10 +71,48 @@ export function motionRegistry(packs: readonly MotionPack[]): MotionRegistry {
   return {
     packOfKind: (kind) => byKind.get(kind),
     packsOfMap: (mapId) => packs.filter((p) => p.maps.includes(mapId)),
+    all: () => packs,
   };
 }
 
 export const MOTION = motionRegistry(MOTION_PACKS);
+
+/**
+ * Gói chuyển động KHÔNG còn cần khi đang ở bản đồ `mapId` với các loài quái SỐNG `liveKinds` (A chốt #2744: gỡ gói bản đồ cũ khi sang bản đồ khác để bộ nhớ ca xấu nhất tính THEO BẢN ĐỒ,
+ * không cộng dồn mọi bản đồ: bậc Vừa cộng dồn 84 MB > 80 MB, theo bản đồ ~49 MB; `docs/BAO_CAO_BO_NHO_QUAI_NHIEU_KHUNG.md`). Còn cần = bản đồ hiện tại khai gói đó (`pack.maps`), hoặc đang có quái thuộc gói
+ * (vd trùm thế giới từ bản đồ khác tới). Texture nạp theo GÓI nên cả gói đi cùng nhau.
+ */
+export function motionPacksToRelease(
+  packs: readonly MotionPack[],
+  mapId: string,
+  liveKinds: ReadonlySet<string>,
+): MotionPack[] {
+  return packs.filter((p) => !p.maps.includes(mapId) && !p.kinds.some((k) => liveKinds.has(k)));
+}
+
+/** Phần của `Phaser.Scene` cần để gỡ một gói chuyển động (test dùng bản giả). */
+export interface MotionReleaseScene {
+  textures: { exists(key: string): boolean; remove(key: string): unknown };
+  cache: { json: { exists(key: string): boolean; remove(key: string): unknown } };
+}
+
+/**
+ * Gỡ texture của gói + manifest trong bộ nhớ đệm JSON (nạp lại sạch ở lần vào bản đồ cần nó). Quái đang vẽ bằng texture này PHẢI đã bị huỷ / gỡ `motion` trước (gỡ texture
+ * đang dùng làm Phaser lỗi khung null). Trả `true` nếu có gỡ gì.
+ */
+export function releaseMotionTextures(scene: MotionReleaseScene, pack: MotionPack): boolean {
+  let did = false;
+  if (scene.textures.exists(pack.key)) {
+    scene.textures.remove(pack.key);
+    did = true;
+  }
+  const jk = motionJsonKey(pack);
+  if (scene.cache.json.exists(jk)) {
+    scene.cache.json.remove(jk);
+    did = true;
+  }
+  return did;
+}
 
 /** Bậc đồ hoạ nào được dùng quái nhiều khung: bậc Thấp giữ đường cũ HOÀN TOÀN (không tải gói, A2). */
 export function motionTierAllowed(tier: string): boolean {

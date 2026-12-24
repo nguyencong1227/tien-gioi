@@ -452,6 +452,8 @@ export function outfitLayer(S, J, def) {
     }
   if (def.boi) khoaDai(L, S, J, yW, beltH);
   if (def.vai) khoacVai(L, S, J, def);
+  // nét riêng của áo theo trang bị (`ao-trang-bi.mjs`)
+  def.ve?.(L, S, J, { rows, yW, top, bottom });
   occluders(L, S, J);
   return L.finish();
 }
