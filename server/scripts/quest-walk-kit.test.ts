@@ -41,6 +41,7 @@ import {
   FLEE_TRIGGER_RADIUS,
   DEATH_SAMPLE_EVERY_MS,
   DEATH_WINDOW_MS,
+  botClusterStats,
   botFleeStats,
   botKitStats,
   botPatrolStats,
@@ -566,7 +567,7 @@ describe("quest-walk: báo điểm gục (#1757 việc 3)", () => {
     }
   };
   const DIAG_TAIL =
-    "\\[chẩn đoán săn: \\d+ ms \\/ hạn 1500 ms; vật phẩm \\d+ -> \\d+; đồ rơi thấy \\d+ \\(bỏ qua \\d+, thử nhặt rồi mà còn nằm đất \\d+\\); quái đích còn sống \\d+; khí huyết bot [^\\]]+\\]";
+    "\\[chẩn đoán săn: \\d+ ms \\/ hạn 1500 ms; vật phẩm \\d+ -> \\d+; đồ rơi thấy \\d+ \\(bỏ qua \\d+, thử nhặt rồi mà còn nằm đất \\d+\\); đòn đánh \\d+ \\(tầm \\d+ lượt\\); quái đích còn sống \\d+; đã hạ ~\\d+; bot \\(-?\\d+, -?\\d+\\); khí huyết bot [^\\]]+\\]";
   it("máy chủ thật: hết hạn SĂN QUÁI thì lỗi mang chẩn đoán '[chẩn đoán săn: ...]' (giữ dây nối `huntDiag` vào luồng thật, nit B ở #2362)", async () => {
     // `tru_tho`: hạ 5 thỏ rồi gom 3 `long_tho`; bước đầu là hạ thỏ
     const result = await walkHetHan(QUEST_BY_ID.tru_tho, "san");
@@ -1467,6 +1468,83 @@ describe("quest-walk: mở rộng tuần tra khi bí (#1757, quái đích không
     }
     expect(ended, `kết quả: ${JSON.stringify(result)}`).toBe(true);
     expect(botPatrolStats.widened).toBe(0);
+  }, 120_000);
+});
+
+describe("quest-walk: botClusterStats — dòng nối hướng cụm vùng chết có RĂNG (máy chủ thật, #2630 vá điều 2 review A)", () => {
+  it("máy chủ thật: con hổ ở vùng chết (1050px, ngoài 1000px chọn mục tiêu, TRONG VIEW_ENTER=1100 nên bot thấy) CÓ đường → bot CHỦ ĐỘNG lái về (botClusterStats.steered > 0); bỏ khối cluster thì steered vẫn 0 → ca này đỏ (đảm bảo dòng nối KHÔNG chỉ đếm hàm thuần)", async () => {
+    const tempDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-qw-cluster-"));
+    process.env.DATA_DIR = path.join(tempDir, "players");
+    const server = new Server({ transport: new WebSocketTransport(), gracefullyShutdown: false });
+    defineRooms(server);
+    const port = await listenWithRetry({
+      listen: (p) => {
+        assertNotProd(p, "quest-walk-cluster-test");
+        return server.listen(p);
+      },
+    });
+    const client = new Client(`ws://127.0.0.1:${port}`);
+    let roomId = "";
+    let sessionId = "";
+    const origJoin = client.joinOrCreate.bind(client);
+    client.joinOrCreate = async (...args: any[]) => {
+      const rm = await (origJoin as any)(...args);
+      roomId = rm.roomId;
+      sessionId = rm.sessionId;
+      return rm;
+    };
+    botClusterStats.steered = 0;
+    let clusterId = "";
+    let ended = false;
+    const timer = setInterval(() => {
+      const room: any = roomId ? matchMaker.getLocalRoomById(roomId) : null;
+      if (!room) return;
+      const w = room.world;
+      const p = w.state.players.get(sessionId);
+      if (!p) return;
+      // Giữ MỘT con hổ bám theo bot ở 1050px: NGOÀI HUNT_SELECT_RADIUS=1000 → targetId null → bot vào khối cluster;
+      // TRONG VIEW_ENTER=1100 → quái được THÊM vào view nên bot thấy (interest.ts: >1100 thì KHÔNG bao giờ được thêm,
+      // nên phải <1100; <1300 VIEW_EXIT để không bị bỏ). Về phía giữa bản đồ để có nhiều chỗ trống cho đường đi.
+      const dir = p.x > w.map.worldW / 2 ? -1 : 1;
+      const ids: string[] = [];
+      w.state.monsters.forEach((m: any, id: string) => {
+        if (m.kind === "ho" && id !== clusterId) ids.push(id);
+      });
+      for (const id of ids) {
+        w.state.monsters.delete(id);
+        w.mctrl.delete(id);
+      }
+      const mon = clusterId ? w.state.monsters.get(clusterId) : null;
+      if (!mon) {
+        const before = new Set<string>();
+        w.state.monsters.forEach((_m: any, id: string) => before.add(id));
+        addMonster(w, "ho", p.x + dir * 1050, p.y);
+        w.state.monsters.forEach((m: any, id: string) => {
+          if (m.kind === "ho" && !before.has(id)) clusterId = id;
+        });
+      } else {
+        mon.x = p.x + dir * 1050; // bám theo bot → khoảng cách luôn ~1050px, bot KHÔNG khép vào (<1000) nên targetId luôn null
+        mon.y = p.y;
+        mon.hp = mon.maxHp; // đừng để bot hạ trong lúc quan sát
+      }
+      if (!ended && botClusterStats.steered > 0) {
+        ended = true;
+        room.broadcast("limbo", {}); // kết thúc ngay khi đã thấy bot lái về cụm (dòng nối fired)
+      }
+    }, 50);
+    let result;
+    try {
+      result = await walkSingleQuest(client, QUEST_BY_ID.lac_ha_tru_ho, {
+        silent: true,
+        timeoutSec: 60,
+      });
+    } finally {
+      clearInterval(timer);
+      await server.gracefullyShutdown(false);
+      rmSync(tempDir, { recursive: true, force: true });
+    }
+    expect(ended, `kết quả: ${JSON.stringify(result)}`).toBe(true);
+    expect(botClusterStats.steered).toBeGreaterThan(0);
   }, 120_000);
 });
 
