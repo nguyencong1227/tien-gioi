@@ -2630,6 +2630,59 @@
           "co_goc": [64, 64],
           "so_khung": 2,
           "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-56/U.png",
+          "chu_thich": "Miếu Xà 64x64, 39 khung: thở, trườn, lao, phóng cắn, trúng đòn, chết lật bụng, khoanh tròn trong khói hương; trăn thần thân to, đốm yên ngựa, lụa đỏ buộc cổ",
+          "co_goc": [64, 64],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Hương khói",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-24"
         }
       ]
     },
@@ -2649,6 +2702,59 @@
           "chu_thich": "Thanh Lân Xà 64x64 x2 nhịp: rắn lam nhạt hai sừng nhú, ngoi lên từ mặt đầm lạnh, nhịp 2 phun sương giá",
           "co_goc": [64, 64],
           "so_khung": 2,
+          "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-57/U.png",
+          "chu_thich": "Thanh Lân Xà 64x64, 39 khung: thở, trườn, lao, phóng cắn, trúng đòn, chết lật bụng, phun sương giá; thân thon lam nhạt có khoang, hai sừng nhú, vây má xoè",
+          "co_goc": [64, 64],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Phun sương giá",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
           "ngay": "2026-12-24"
         }
       ]
@@ -2670,6 +2776,59 @@
           "co_goc": [64, 64],
           "so_khung": 2,
           "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-58/U.png",
+          "chu_thich": "Bích Lân Xà 64x64, 39 khung: thở, trườn, lao, phóng cắn, trúng đòn, chết (hương tắt), phun nọc; xanh biếc, răng cưa vàng chanh, chóp đuôi quấn nén hương",
+          "co_goc": [64, 64],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Phun nọc",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-24"
         }
       ]
     },
@@ -2690,6 +2849,59 @@
           "co_goc": [64, 64],
           "so_khung": 2,
           "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-59/U.png",
+          "chu_thich": "Ma Xà Thủ 64x64, 39 khung: thở, trườn, lao, phóng cắn, trúng đòn, chết (lửa tắt dần), bạnh mang gọi lửa; hổ mang đen bóng, lòng mang đỏ, ba đốm lửa miếu bay quanh",
+          "co_goc": [64, 64],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Bạnh mang gọi lửa",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-24"
         }
       ]
     },
@@ -2709,6 +2921,59 @@
           "chu_thich": "Kim Lân Mãng 64x64 x2 nhịp: thần sông vảy vàng, mào đỏ và râu dài, cuộn trên sóng nước cạnh sọ trâu cúng",
           "co_goc": [64, 64],
           "so_khung": 2,
+          "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-60/U.png",
+          "chu_thich": "Kim Lân Mãng 64x64, 39 khung: thở, trườn, lao, phóng cắn, trúng đòn, chết lật bụng, gầm gọi sóng dâng; vảy vàng hình quạt, bờm vây đỏ lửa, râu dài bay",
+          "co_goc": [64, 64],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Dâng sóng",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
           "ngay": "2026-12-24"
         }
       ]

@@ -1,6 +1,6 @@
 // Khung xương RẮN (nhìn nghiêng hơi từ trên, mặt sang PHẢI): thân là một ống theo đường cong, không chân. Chỉ tính tư thế + tô ống; đầu và hoa văn từng loài vẽ riêng.
 // Trườn không trượt: thân bám đúng đường lượn đã đi qua, nên trên màn hình các khúc uốn lùi ĐỀU về phía đuôi, mỗi chu kì đúng một bước sóng `song`.
-import { lerp } from "./dong-tac.mjs";
+import { DONG_TAC, lerp } from "./dong-tac.mjs";
 
 const PI2 = Math.PI * 2;
 const sin = (t) => Math.sin(t * PI2);
@@ -124,6 +124,11 @@ export function xuongRan(id, k, sd) {
   const diem = [];
   const nThan = Math.round(N * phanThan);
   for (let i = 0; i <= nThan; i++) diem.push(datTai(i / nThan));
+  if (p.cuon > 0) {
+    // khoanh dở hay khoanh kín đều phải chạm đất
+    const ho = sd.dat - Math.max(...diem.map((q) => q.y + q.r));
+    for (const q of diem) q.y += ho;
+  }
   const b0 = diem[nThan];
   const tr = diem[nThan - 3];
   const dl = Math.hypot(b0.x - tr.x, b0.y - tr.y) || 1;
@@ -241,3 +246,46 @@ export function toThan(v, x, mau, { ngua = 0 } = {}) {
     }
   return chu;
 }
+
+/** Hệ toạ độ hàm dưới: quay `mo` radian quanh khớp hàm (gx, gy) của hệ đầu `D`. */
+export const hamDuoi = (D, gx, gy, mo) => (a, b) =>
+  D(
+    gx + (a - gx) * Math.cos(mo) - (b - gy) * Math.sin(mo),
+    gy + (a - gx) * Math.sin(mo) + (b - gy) * Math.cos(mo),
+  );
+
+/** Lưỡi chẻ thè từ điểm `goc` (đã đổi ra điểm ảnh), không chạm mép phải khung, không xuống dưới đất. Vẽ SAU viền. */
+export function veLuoi(v, goc, dai, dat, mau = 0xf0486e) {
+  const [x, y] = goc.map(Math.floor);
+  const cuoi = Math.min(v.w - 3, x + dai);
+  for (let a = x; a < cuoi; a++) v.px(a, y, mau);
+  if (cuoi > x) for (const e of [-1, 1]) v.px(cuoi, Math.min(y + e, Math.floor(dat)), mau);
+}
+
+/**
+ * Chân gai / vây lưng ở độ dài `dai` dọc thân: { x, y, u (hướng ra khỏi lưng), t (hướng về đầu), s, r }, hoặc null nếu chỗ đó bị khúc thân khác che.
+ * `chu` là kết quả của `toThan`.
+ */
+export function chanGai(v, x, chu, dai) {
+  const { diem } = x;
+  const q = diem.reduce((a, b) => (Math.abs(b.dai - dai) < Math.abs(a.dai - dai) ? b : a));
+  const u = q.dat ? [0, -1] : [q.t[1], -q.t[0]];
+  const gx = q.x + u[0] * (q.r - 1.4);
+  const gy = q.y + u[1] * (q.r - 1.4);
+  const i = chu[Math.floor(gy) * v.w + Math.floor(gx)] ?? -1;
+  if (i < 0 || Math.abs(diem[i].dai - q.dai) > q.r) return null;
+  return { x: gx, y: gy, u, t: q.t, s: q.s, r: q.r };
+}
+
+/** Bóng đổ theo bề ngang phần thân nằm đất. */
+export function bongRan(v, x, dat, them = 6, day = 2.6) {
+  const xs = x.diem.filter((q) => q.dat).map((q) => q.x);
+  const [a, b] = [Math.min(...xs), Math.max(...xs)];
+  v.bong((a + b) / 2 + 1, dat + 1, (b - a) / 2 + them, day, 76);
+}
+
+/** Pha 0..1 của động tác (khung cuối + 1 = khung đầu) để đồ đeo, lửa, khói lặp khép kín. */
+export const phaCua = (id, k) => {
+  const n = DONG_TAC.find((d) => d.id === id).khung;
+  return (k % n) / n;
+};

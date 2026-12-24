@@ -1,7 +1,7 @@
 // Thanh Lân Mãng (Q-55), 64x64, bảy động tác. Mãng xanh ngọc: vảy so le ánh ngọc, hàng gai lưng trong mờ dần về đuôi, mày xương; động tác riêng: DỰNG GAI, ánh ngọc chạy dọc sống lưng.
 import { tong, tron, Tranh } from "../so-sanh-opus-56/net.mjs";
 import { he, lop } from "./bon-chan.mjs";
-import { toThan, xuongRan } from "./xuong-ran.mjs";
+import { chanGai, toThan, xuongRan } from "./xuong-ran.mjs";
 
 const XANH = [0x08262a, 0x0f4042, 0x1a6158, 0x2c8a72, 0x4cb48c, 0x86d8a8, 0xc8f4cc];
 const BUNG = [0x5c7050, 0x90a272, 0xc4cf96, 0xeaf0c0];
@@ -63,19 +63,17 @@ export function veThanhLanMang(id, k) {
   const dung = p.ngua > 0 ? 0 : (p.gai ?? (id === "danh" ? 0.8 : id === "chay" ? 0.35 : 0.5));
   if (dung > 0)
     for (let d = 5; d < tongDai - 2; d += 5.2) {
-      const q = diem.reduce((a, b) => (Math.abs(b.dai - d) < Math.abs(a.dai - d) ? b : a));
-      const [ux, uy] = q.dat ? [0, -1] : [q.t[1], -q.t[0]];
-      const gx = q.x + ux * (q.r - 1.4);
-      const gy = q.y + uy * (q.r - 1.4);
-      const i = chu[Math.floor(gy) * v.w + Math.floor(gx)] ?? -1;
-      if (i < 0 || Math.abs(diem[i].dai - q.dai) > q.r) continue;
-      const cao = (2 + 3.6 * dung) * Math.min(1, 0.35 + q.s * 1.3);
+      const g = chanGai(v, x, chu, d);
+      if (!g) continue;
+      const { x: gx, y: gy, t: q } = g;
+      const [ux, uy] = g.u;
+      const cao = (2 + 3.6 * dung) * Math.min(1, 0.35 + g.s * 1.3);
       const rong = 1.5;
       const nga = 1.6 + (1.4 - dung) * 1.2; // ngả về đuôi
-      const chop = [gx + ux * (cao + 1.4) - q.t[0] * nga, gy + uy * (cao + 1.4) - q.t[1] * nga];
-      const a = [gx - q.t[0] * rong, gy - q.t[1] * rong];
-      const b = [gx + q.t[0] * rong, gy + q.t[1] * rong];
-      const s = vet(q.s);
+      const chop = [gx + ux * (cao + 1.4) - q[0] * nga, gy + uy * (cao + 1.4) - q[1] * nga];
+      const a = [gx - q[0] * rong, gy - q[1] * rong];
+      const b = [gx + q[0] * rong, gy + q[1] * rong];
+      const s = vet(g.s);
       v.da([a, chop, b], tron(GAI[0], 0xe8fff4, s * 0.8));
       v.da([[(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], chop, b], tron(GAI[1], 0xffffff, s * 0.8));
       v.px(Math.floor(chop[0]), Math.floor(chop[1]), tron(GAI[2], 0xffffff, s));
