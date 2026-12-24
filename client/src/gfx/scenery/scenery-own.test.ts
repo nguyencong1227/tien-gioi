@@ -51,6 +51,7 @@ function trungKe(s: ScenerySet): number {
 describe.each([
   [ID, 5],
   ["u_hung_linh", 4],
+  ["liet_ho_hoang", 5],
 ] as const)("rải nhiều dáng (%s thật)", (id, loaiDong) => {
   const raw = doc(id);
   const s = set(raw, id);
@@ -84,8 +85,9 @@ describe.each([
   });
 });
 
-it("U Hùng Lĩnh: không cây nào phủ tán lên cổng Hồi Lĩnh Quan", () => {
-  const m = getMap("u_hung_linh")!;
+it.each(["u_hung_linh", "liet_ho_hoang"])("%s: không cây nào phủ tán lên cổng", (id) => {
+  const m = getMap(id)!;
+  expect(m.portals.length).toBeGreaterThan(0);
   for (const c of m.portals) {
     // tâm cổng nằm đúng mép hai ô: cả hai cột đều là chỗ cổng hiện
     const [x0, x1, cy] = [Math.floor((c.x - 1) / 32), Math.floor(c.x / 32), Math.floor(c.y / 32)];

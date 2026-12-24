@@ -436,13 +436,13 @@
       "files": [
         {
           "path": "map-liet_ho_hoang/scenery.json",
-          "bytes": 17422,
-          "sha256": "83f1fff65fe96ada4456939da57d6a89f139a400c3ce954a63813eb23873b13a"
+          "bytes": 44075,
+          "sha256": "84acfcfcf6791e78b1cd23d0691499c0ef034cf6db60848ee75b4605550c66eb"
         },
         {
           "path": "map-liet_ho_hoang/tileset_world.png",
-          "bytes": 35453,
-          "sha256": "2a6b2af75e4e271371ff9bb1b35b4fb531cf83ed9b9b3f46a7134a9f8beea3d7"
+          "bytes": 55867,
+          "sha256": "ee625c5b30ecc04d63d8082d9fd64c84e44f09ebaee3d03490895853522c2b01"
         },
         {
           "path": "map-liet_ho_hoang/visual.json",
@@ -450,7 +450,7 @@
           "sha256": "db77c3185c69ec04f6c8970d6a6eae3b7bc0d3c2a93ff27a9d4e57d4340cd95d"
         }
       ],
-      "bytes": 182151
+      "bytes": 229218
     },
     {
       "id": "map:linh_vien_son",
