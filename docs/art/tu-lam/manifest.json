@@ -10745,6 +10745,72 @@
           "co_goc": [108, 84],
           "so_khung": 2,
           "ngay": "2026-12-21"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "T-19/U.png",
+          "chu_thich": "Tàn Bằng Lão Tổ 108x84, 39 khung: đại bàng già bờm lông băng, một cánh lành xoè lớn, một cánh gãy kéo lê; đi khập khiễng, nhảy bổ vuốt, quạt lông băng rơi như mưa, chết phủ phục rụng lông",
+          "co_goc": [108, 84],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Băng Tuyết Vũ",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 75,
+            "di": {
+              "tru": 0.62,
+              "sai": 12,
+              "quang": 19.4
+            },
+            "chay": {
+              "tru": 0.42,
+              "sai": 20,
+              "quang": 47.6
+            }
+          },
+          "ngay": "2026-12-25"
         }
       ]
     },
