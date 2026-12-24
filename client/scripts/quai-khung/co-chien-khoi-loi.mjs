@@ -499,6 +499,9 @@ const VE = {
       }
   },
 };
+/** Gục xuống: nâng thân dày lên cho bụng, ngực không lún dưới mặt đất. */
+const soDo = (id, k) =>
+  id === "chet" && k > 1 ? { ...SO_DO, dat: SO_DO.dat - (k > 4 ? 2 : k > 3 ? 1.6 : 1) } : SO_DO;
 export const CO_CHIEN_KHOI_LOI = {
   ma: "Q-42",
   the: theMoi("Q-42", "Cổ Chiến Khôi Lỗi", W, H),
@@ -509,6 +512,6 @@ export const CO_CHIEN_KHOI_LOI = {
     "Cổ Chiến Khôi Lỗi 75x92, 39 khung: khổng lồ đồng cổ nứt rêu, bước nặng, lao tới, hai nắm đập đất nứt, trúng đòn, lõi tắt quỳ gục, chữ trận sáng toả hào quang",
   ngay: "2026-12-24",
   soDo: SO_DO,
-  xuong: (id, k) => xuongVien(id, k, SO_DO),
-  ve: (id, k) => veNguoi(VE, id, k),
+  xuong: (id, k) => xuongVien(id, k, soDo(id, k)),
+  ve: (id, k) => veNguoi({ ...VE, soDo: soDo(id, k) }, id, k),
 };

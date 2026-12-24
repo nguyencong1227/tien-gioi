@@ -29,7 +29,7 @@ const SO_DO = {
   haToiDa: 11.2,
   haThem: 2.2,
   saiDi: 11,
-  saiChay: 15,
+  saiChay: 13.4,
   nhac: 3.8,
   danh: (k, chan) =>
     [
@@ -55,7 +55,7 @@ const SO_DO = {
         chan: chan([4.4, 0, 5, 0.4], [9, 0, 6.6, 0], [-0.9, 0.3, -0.7, 0.3]),
       },
       {
-        x: 0.8,
+        x: -0.8,
         y: 1.8,
         nghieng: -0.08,
         co_: -0.36,
@@ -65,7 +65,7 @@ const SO_DO = {
         chan: chan([4, -2, 2.6, -1.4]),
       },
       {
-        x: 0.6,
+        x: -0.8,
         y: 2.4,
         nghieng: -0.1,
         co_: -0.4,
@@ -94,15 +94,15 @@ const SO_DO = {
   },
 };
 
-// phi nước đại thì cổ vươn dài: lùi cả ngựa 1,4 px cho mõm không chạm mép khung (mọi khung như nhau nên chân vẫn bám đất)
-const lui = (a) => a.map((q) => (Array.isArray(q) ? [q[0] - 1.4, q[1]] : q - 1.4));
-const SO_CHAY = {
+// phi nước đại và lúc quỵ thì cổ vươn dài: lùi cả ngựa 1,8 px cho mõm không chạm mép khung (mọi khung như nhau nên chân vẫn bám đất)
+const lui = (a) => a.map((q) => (Array.isArray(q) ? [q[0] - 1.8, q[1]] : q - 1.8));
+const SO_LUI = {
   ...SO_DO,
   hong: lui([SO_DO.hong])[0],
   vai: lui([SO_DO.vai])[0],
   chan: lui(SO_DO.chan),
 };
-const khungXuong = (id, k) => xuong(id, k, id === "chay" ? SO_CHAY : SO_DO);
+const khungXuong = (id, k) => xuong(id, k, id === "chay" || id === "chet" ? SO_LUI : SO_DO);
 
 /**
  * Tư thế người cưỡi: `than` góc thân (PI/2 = thẳng đứng, nhỏ hơn = chúi trước), `g` / `x` tay gần / xa tính từ vai, `vk` góc đại đao, `bai` độ sáng lệnh bài,
