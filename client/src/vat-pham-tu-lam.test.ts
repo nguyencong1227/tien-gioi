@@ -325,8 +325,12 @@ const CASES = [
   // Đợt 9 (24/12; hai chiêu vô sắc none r5/r6 lấp ô ZERO #2039): cùng khung sách khâu chỉ, bìa màu xám theo hệ none, dấu sinh từ id
   ["kinh_van_hon_chu", "VP-269", 0x241a12],
   ["kinh_khai_thien_quyen", "VP-270", 0x241a12],
+  // Đợt 10 (24/12; ba chiêu vô sắc none GỐC r7/r8/r9 lấp ô ZERO #2039): cùng khung sách khâu chỉ, bìa màu xám theo hệ none, dấu sinh từ id
+  ["kinh_huyen_hon_tru_mo", "VP-271", 0x241a12],
+  ["kinh_vong_xuyen_hu_mo", "VP-272", 0x241a12],
+  ["kinh_minh_khong_miet_hon", "VP-273", 0x241a12],
 ] as const;
-/** Lần duyệt 14/12 (QUYET_DINH_M3 mục 81) gồm VP-001..236 và lần duyệt 21/12 (mục 86, #2366) gồm VP-237..264: các mã này ĐÃ vào game. `CHO_TICK` = mã CHỜ người dùng tick (chỉ ở trang duyệt, `VAT_PHAM_CHO_TICK` trong gen-assets.mjs): VP-265..270 (đợt 8 + đợt 9, #2039). */
+/** Lần duyệt 14/12 (QUYET_DINH_M3 mục 81) gồm VP-001..236 và lần duyệt 21/12 (mục 86, #2366) gồm VP-237..264: các mã này ĐÃ vào game. `CHO_TICK` = mã CHỜ người dùng tick (chỉ ở trang duyệt, `VAT_PHAM_CHO_TICK` trong gen-assets.mjs): VP-265..273 (đợt 8 + đợt 9 + đợt 10, #2039). */
 const MA_DA_DUYET_TOI = 264;
 const DA_TICK = CASES.filter(([, ma]) => Number(ma.slice(3)) <= MA_DA_DUYET_TOI);
 const CHO_TICK = CASES.filter(([, ma]) => Number(ma.slice(3)) > MA_DA_DUYET_TOI);
@@ -508,7 +512,7 @@ describe("icon vật phẩm tự làm: khung chung", () => {
       expect(build![0]).not.toMatch(/const icon = drawItemIcon\(id\)/);
     },
   );
-  it("bảng `VAT_PHAM_CHO_TICK` của gen-assets.mjs khớp đúng các dòng `CASES` chưa tick (VP-001..264 đã duyệt, đã vào game; VP-265..268 chờ tick)", () => {
+  it("bảng `VAT_PHAM_CHO_TICK` của gen-assets.mjs khớp đúng các dòng `CASES` chưa tick (VP-001..264 đã duyệt, đã vào game; VP-265..273 chờ tick)", () => {
     const m = /const VAT_PHAM_CHO_TICK = new Set\(\[([\s\S]*?)\]\);/.exec(SCRIPT_TEXT);
     expect(m, "không thấy VAT_PHAM_CHO_TICK").not.toBeNull();
     expect([...m![1]!.matchAll(/"([a-z_]+)"/g)].map((x) => x[1])).toEqual(
@@ -521,6 +525,9 @@ describe("icon vật phẩm tự làm: khung chung", () => {
       "VP-268",
       "VP-269",
       "VP-270",
+      "VP-271",
+      "VP-272",
+      "VP-273",
     ]);
     expect(DA_TICK.length).toBe(264);
   });
@@ -1185,7 +1192,7 @@ describe("kinh quyển tự làm: một khung SÁCH KHÂU CHỈ chung, giữ bì
       x[1],
       x[2],
     ]);
-    expect(rows2.length).toBe(32);
+    expect(rows2.length).toBe(35);
     expect([...rows, ...rows2]).toEqual(SACH.map(([id, ma]) => [id, ma]));
   });
   it("đợt 4: đủ 13 quyển Luyện Hư -> Độ Kiếp, mã liền nhau VP-224..236, tên sách ở trang duyệt không trùng và đúng `bookName` của chiêu", () => {
