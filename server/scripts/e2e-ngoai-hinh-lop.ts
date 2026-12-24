@@ -4,7 +4,7 @@
 //   A. Cờ `?avatar=lop` BẬT: người chơi hiện bằng hàng ghép (texture `avatar-page-*`, hoạt ảnh `av|...`), chân khớp mặt đất theo bảng neo (sprite.y = baseY khi đứng yên,
 //      nhãn tên dời lên `labelY`); đi trái = LẬT hàng `right`; đi phải không lật; đánh phát `slash-*` rồi về `idle`; người thứ hai mặc pháp bào khác có khoá ngoại hình KHÁC;
 //      gục (chưa có hình `die`) lùi về bản dựng sẵn và trả nhãn / độ lệch về cũ.
-//   B. Cờ TẮT (mặc định): không dựng hệ, không trang `avatar-page-*`, hoạt ảnh vẫn là `me-*` trong atlas, và KHÔNG có yêu cầu mạng nào tới `/assets/avatar/`.
+//   B. Cờ TẮT (`?avatar=cu`): không dựng hệ, không trang `avatar-page-*`, hoạt ảnh vẫn là `me-*` trong atlas, và KHÔNG có yêu cầu mạng nào tới `/assets/avatar/`.
 // 0 lỗi console là điều kiện đạt. Ảnh: đặt `E2E_SHOTS=<thư mục>`. Thoát 0 khi đạt, 1 khi sai. Dữ liệu dùng thư mục tạm, không đụng `server/data/players` thật.
 //
 // Chạy: `npm run build -w client && npm run e2e:ngoai-hinh-lop -w server [-- --slow-frame <ms>]` (cần google-chrome). Đã nối `e2e:all` (nightly, #2115). Mọi chờ là chờ ĐIỀU KIỆN / KHUNG,

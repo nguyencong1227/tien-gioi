@@ -80,15 +80,32 @@ export const LOOK_STR_MAX = 96;
 /**
  * Ai được đổi ô nào, ở đâu:
  *  - `create`: lúc tạo nhân vật, MỌI ô, nhưng chỉ mục khởi đầu (`start`) (chưa có kho ngoại trang).
- *  - `salon`: Thợ Tóc / gương đồng: mặt, màu mắt, tóc, màu tóc (KHÔNG đổi `skin`, giới tính cố định sau khi tạo).
- *  - `wear`: tủ đồ: y phục, quần váy, hài, mũ, áo choàng, phụ kiện, ngoại hình vũ khí, hai màu nhuộm.
+ *  - `salon`: Thợ Tóc / gương đồng: tông da, mặt, màu mắt, tóc, màu tóc (giới tính cố định sau khi tạo; QUYET_DINH_M3 mục 96.4, A chốt 24/12: da đổi lại được).
+ *  - `wear`: tủ đồ: TẤT CẢ ô trừ giới tính, tức da, mặt, màu mắt, tóc, màu tóc (cùng năm ô với `salon`) + y phục, quần váy, hài, mũ, áo choàng, phụ kiện, ngoại hình vũ khí, hai màu nhuộm. Đổi ở tủ đồ
+ *    KHÔNG thu phí (chỉ mục đã sở hữu / khởi đầu, như mọi ô ngoại trang); Thợ Tóc giữ luật "lần đầu miễn phí, sau đó thu Linh thạch" đã có. Mở rộng tương thích ngược: máy chủ cũ bỏ qua ô
+ *    ngoài `mode` của nó, không đổi `PROTOCOL_VERSION`.
  */
 export type LookMode = "create" | "salon" | "wear";
 
 export const LOOK_MODE_KEYS: Readonly<Record<LookMode, readonly LookKey[]>> = {
   create: LOOK_KEYS,
-  salon: ["face", "eyeColor", "hair", "hairColor"],
-  wear: ["outfit", "legs", "boots", "hat", "cloak", "accessory", "weaponSkin", "dyeA", "dyeB"],
+  salon: ["skin", "face", "eyeColor", "hair", "hairColor"],
+  wear: [
+    "skin",
+    "face",
+    "eyeColor",
+    "hair",
+    "hairColor",
+    "outfit",
+    "legs",
+    "boots",
+    "hat",
+    "cloak",
+    "accessory",
+    "weaponSkin",
+    "dyeA",
+    "dyeB",
+  ],
 };
 
 const hasOwn = (o: object, k: string): boolean => Object.prototype.hasOwnProperty.call(o, k);

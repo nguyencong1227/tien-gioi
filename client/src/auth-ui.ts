@@ -68,6 +68,20 @@ function clearAllErrors() {
   }
 }
 
+/**
+ * Màn đang hiện có bảng chọn ngoại hình (`.look-pick`, chỉ dựng khi `?avatar=lop`) thì thẻ đăng nhập mang lớp `login-look` để máy tính nới rộng cho xem trước lớn (#2658).
+ * Gọi sau mỗi lần đổi màn và sau khi dựng bảng; không có bảng thì lớp bị gỡ, thẻ giữ cỡ cũ.
+ */
+export function syncLoginWide(): void {
+  if (typeof document === "undefined") return;
+  document
+    .getElementById("login")
+    ?.classList.toggle(
+      "login-look",
+      !!document.querySelector(".auth-view:not([hidden]) .look-pick"),
+    );
+}
+
 export function switchAuthView(view: AuthView) {
   activeView = view;
   if (typeof document === "undefined") return;
@@ -87,6 +101,7 @@ export function switchAuthView(view: AuthView) {
     const el = document.getElementById(id);
     if (el) el.hidden = k !== view;
   }
+  syncLoginWide();
 
   // Điền sẵn thông tin nhân vật cũ nếu vào view claim
   if (view === "claim") {
@@ -260,6 +275,7 @@ function initGenderPicks(): void {
     document
       .querySelectorAll<HTMLElement>("[data-gender-pick]")
       .forEach((el) => mountLookPick(el, el.dataset.genderPick ?? "gender"));
+  syncLoginWide();
   // Ảnh xem trước (nit A ở #1786): tải nền, lỗi / thiếu gói thì ô giữ chữ Nam / Nữ (hàm không ném lỗi)
   void fillGenderPreviews(
     [...document.querySelectorAll<HTMLElement>(".gender-preview")],
