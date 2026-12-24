@@ -25,8 +25,15 @@ describe("main.ts: lỗi nạp gói trò chơi không bị nuốt", () => {
   });
 
   it("lỗi ném ra mang lỗi gốc trong `cause`; người chơi vẫn rời phòng TRƯỚC rồi thấy đúng câu cũ", () => {
+    expect(block).toMatch(/room\.leave\?\.\(\);/);
     expect(block).toMatch(
-      /room\.leave\?\.\(\);\s*throw new Error\("Không tải được gói trò chơi\. Kiểm tra mạng rồi bấm Vào lại\.", \{\s*cause: modulesLoadError,\s*\}\);/,
+      /throw new Error\("Không tải được gói trò chơi\. Kiểm tra mạng rồi bấm Vào lại\.", \{\s*cause: modulesLoadError,\s*\}\);/,
+    );
+  });
+
+  it("#2674: rời phòng -> tải lại trang một lần -> chỉ báo lỗi khi không tải lại", () => {
+    expect(block).toMatch(
+      /room\.leave\?\.\(\);[\s\S]*reloadOnceForChunkError\([\s\S]*reload: \(\) => location\.reload\(\)[\s\S]*if \(reloading\) return;\s*throw new Error/,
     );
   });
 
