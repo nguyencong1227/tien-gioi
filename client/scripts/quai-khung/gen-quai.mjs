@@ -13,6 +13,7 @@ import { HAN_LANG } from "./han-lang.mjs";
 import { HO } from "./ho.mjs";
 import { HO_LY } from "./ho-ly.mjs";
 import { LANG } from "./lang.mjs";
+import { LOAI_XUONG_RIENG } from "./loai-xuong-rieng.mjs";
 import { THO } from "./tho.mjs";
 
 /** Loài đã có bản nhiều khung: id trong game -> `{ ma, w, h, rieng (tên động tác riêng), chu_thich, ngay, ve(dongTac, khung) }`. */
@@ -24,6 +25,7 @@ export const QUAI_KHUNG = {
   han_lang: HAN_LANG,
   da_lang: DA_LANG,
   hac_phong_lang: HAC_PHONG_LANG,
+  ...LOAI_XUONG_RIENG,
 };
 
 export const dongTacCua = (v) =>

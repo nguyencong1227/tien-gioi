@@ -1,4 +1,4 @@
-// Nối hiệu ứng thêm của gói cảnh quan (#2628, `?sceneryfx=1`) vào `WorldScene`: canh nối dây bằng đọc nguồn (mẫu `scenery-wiring.test.ts`); đột biến bỏ một dòng nối phải đỏ ở đây
+// Nối hiệu ứng thêm của gói cảnh quan (#2628, `?sceneryfx`, mặc định BẬT từ mục 98) vào `WorldScene`: canh nối dây bằng đọc nguồn (mẫu `scenery-wiring.test.ts`); đột biến bỏ một dòng nối phải đỏ ở đây
 // hoặc ở E2E `e2e:canh-quan`.
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -15,7 +15,7 @@ const body = (name: string): string => {
 };
 
 describe("nối hiệu ứng thêm của cảnh quan ở WorldScene (#2628)", () => {
-  it("`startSceneryFx` CHỈ chạy khi cờ `?sceneryfx=1` bật, lấy số bộ hạt theo bậc từ `planSceneryFx(set.fx, bậc)`, và để `sceneryFx = null` khi không có bộ nào", () => {
+  it("`startSceneryFx` CHỈ chạy khi cờ `?sceneryfx` bật (mặc định bật, `=0` tắt), lấy số bộ hạt theo bậc từ `planSceneryFx(set.fx, bậc)`, và để `sceneryFx = null` khi không có bộ nào", () => {
     const f = body("startSceneryFx");
     expect(f).toMatch(/this\.sceneryFx = null;/);
     expect(f).toMatch(
