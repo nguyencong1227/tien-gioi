@@ -190,3 +190,14 @@ export class Man {
     return this;
   }
 }
+
+// --- Phép vẽ hay dùng (từ lô Băng + Phong) ---
+/** Điểm cách (x, y) đoạn `r` theo hướng `g`. */
+export const doi = (x, y, g, r) => [x + Math.cos(g) * r, y + Math.sin(g) * r];
+/** Đoạn [a, b] (0..1) của một đường đã lấy mẫu. */
+export const khuc = (ds, a, b) =>
+  ds.slice(Math.floor(kep(a) * (ds.length - 1)), Math.floor(kep(b) * (ds.length - 1)) + 1);
+/** Một nét thuôn đổ thẳng ra màn. */
+export const net = (m, ds, rong, bac, mo = 1, gia = undefined) => {
+  if (ds.length > 1 && mo > 0) m.do(new Truong(m.w, m.h).net(ds, rong, gia), bac, mo);
+};
