@@ -1,4 +1,4 @@
-/* global console, Buffer */
+/* global console, Buffer, setTimeout */
 /**
  * Kiểm THANH MÁU TRÙM + VÙNG CẢNH BÁO VÀNH KHUYÊN (QUYET_DINH_M3 mục 42, issue T4 #873) trong Chrome THẬT, chế độ mock (không cần máy chủ / Vite), 6 khung nhìn (có 568x320):
  *
