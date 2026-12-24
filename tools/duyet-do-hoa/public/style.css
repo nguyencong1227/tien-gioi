@@ -96,13 +96,6 @@ body {
   font-size: 0.95rem;
   color: var(--chu);
 }
-.to-nhom {
-  margin: 0 14px;
-  font-size: 0.85rem;
-}
-.to-nhom a {
-  color: var(--nhan);
-}
 .danh-sach {
   display: grid;
   gap: 14px;
@@ -146,10 +139,6 @@ body {
 .nhan.duyet {
   color: var(--duyet);
   border-color: var(--duyet);
-}
-.nhan.rieng {
-  color: var(--loi);
-  border-color: var(--loi);
 }
 .nhan.tu-lam {
   color: var(--duyet);
