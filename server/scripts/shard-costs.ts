@@ -145,6 +145,9 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:canh-quan": 168, // 19/12 đủ 12 gói thật + ca 6e (#2286 / #2296 / #2300): trung vị 6 lượt CI `only=canh-quan no_retry=true` (runs 50454425114 / 50455335790 / 50455821825 / 50456472271 / 50456897810 / 50466223493): 85 -> 168 (167,9 s; dải 118,3-209,3 s)
   "e2e:mo-che-nguoi": 16, // 18/12 đo CI nightly 50182878933 (16 s; trước đó dispatch 23-26 s)
   "e2e:ke-phim-dau-ban": 12, // 18/12 trung vị 2 lượt nightly (11,8 s)
+  "e2e:snap-touch": 45, // #2740: ƯỚC từ máy dev (28 s), thay bằng trung vị CI
+  "e2e:snap-sheet": 90, // #2740: ƯỚC từ máy dev (55 s)
+  "e2e:leak-test": 35, // #2740: ƯỚC từ máy dev (18 s)
   "e2e:canvas2d": 7, // 18/12 đo CI nightly 50182878933 (6,5 s)
 };
 
