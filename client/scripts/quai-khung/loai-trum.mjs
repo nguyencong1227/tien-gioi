@@ -4,6 +4,7 @@ import { DOAN_THIEN_CHIEN_HON } from "./trum-doan-thien-chien-hon.mjs";
 import { GIAO_HOANG } from "./trum-giao-hoang.mjs";
 import { HAC_GIAO } from "./trum-hac-giao.mjs";
 import { HAT_HOANG_THU_LANG } from "./trum-hat-hoang-thu-lang.mjs";
+import { HO_HOANG_TAN_HON } from "./trum-ho-hoang-tan-hon.mjs";
 import { HUYET_HAI_LAO_MA } from "./trum-huyet-hai-lao-ma.mjs";
 import { HUYET_MA_HO_PHAP } from "./trum-huyet-ma-ho-phap.mjs";
 import { LANG_VUONG } from "./trum-lang-vuong.mjs";
@@ -39,4 +40,5 @@ export const LOAI_TRUM = {
   van_kiem_oan_hon: VAN_KIEM_OAN_HON,
   ngu_to_tan_tran: NGU_TO_TAN_TRAN,
   tan_bang_lao_to: TAN_BANG_LAO_TO,
+  ho_hoang_tan_hon: HO_HOANG_TAN_HON,
 };
