@@ -488,6 +488,8 @@ const VE = {
   },
 };
 
+const XEP = { ...VE, soDo: { ...SO_DO, r: { ...SO_DO.r, bung: 12, hong: 10.6 } } };
+
 /** Bụi đất phụt thành vòm quanh `m`. */
 function buiDat(v, m, rong, cao, mo, k) {
   for (let i = -rong; i <= rong; i++) {
@@ -511,7 +513,8 @@ export const DAI_THANH_VIEN = {
   xuong: (id, k) => xuongVien(id, k, SO_DO),
   ve(id, k) {
     // nắm tay, bụng to tì đất: phần lún quá mặt đất thì cắt phẳng
-    const s = veVien(VE, id, k);
+    // trút hơi: hai khung cuối bụng xẹp xuống
+    const s = veVien(id === "chet" && k > 3 ? XEP : VE, id, k);
     for (let a = 0; a < W; a++) {
       if (s.alpha(a, DAT + 3) === 255) s.set(a, DAT + 2, VE.vien, 255);
       for (let b = DAT + 3; b < H; b++) if (s.alpha(a, b) === 255) s.set(a, b, 0, 0);
