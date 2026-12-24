@@ -8777,6 +8777,11 @@ body.ui-hidden
 }
 
 /* Bản đồ nhỏ THU GỌN (Cài đặt / Shift+M, QUYET_DINH_M3 mục 17.2): ẩn canvas, còn nhãn tên khu + phím; vẫn bấm được để mở bản đồ lớn (cảm ứng không có phím M) */
+/* Vùng ẩn (#2663): không hiện bản đồ nhỏ, chỉ giữ tên nơi */
+body.in-hidden #minimap {
+  display: none;
+}
+
 #minimap-wrap.collapsed {
   width: auto;
   min-width: 96px;
