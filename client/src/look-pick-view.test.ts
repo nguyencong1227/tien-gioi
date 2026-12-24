@@ -1,6 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import {
+  DYE_COLOR_COUNT,
+  SKIN_TONE_COUNT,
   decodeLook,
   defaultLook,
   encodeLook,
@@ -8,15 +10,19 @@ import {
   type Gender,
 } from "@tien-gioi/shared";
 import { PENDING_LOOK_KEY, type LookStorage } from "./look-pick";
+import { DYE_PALETTE, EYE_COLORS, SKIN_TONES } from "./gfx/avatar/palettes";
 import {
   LOOK_SYNC_EVENT,
   adoptLook,
   esc,
   initialLookView,
+  lookPickChoicesHtml,
   lookPickPanelHtml,
-  lookPickRowsHtml,
+  lookPickTabsHtml,
+  lookSwatchColor,
   persistLookView,
   reduceLookView,
+  resolveLookTab,
 } from "./look-pick-view";
 
 class MemStorage implements LookStorage {
@@ -78,25 +84,25 @@ describe("initialLookView", () => {
 describe("reduceLookView", () => {
   const base = initialLookView(new MemStorage(), "nu", TABLE);
 
-  it("step đổi đúng ô, không sửa trạng thái cũ", () => {
+  it("set đổi đúng ô, không sửa trạng thái cũ", () => {
     const before = JSON.stringify(base);
-    const next = reduceLookView(base, { type: "step", key: "skin", dir: 1 }, TABLE);
+    const next = reduceLookView(base, { type: "set", key: "skin", value: 1 }, TABLE);
     expect(next.look.skin).toBe(1);
     expect(next.gender).toBe("nu");
     expect(JSON.stringify(base)).toBe(before);
     expect(next).not.toBe(base);
   });
 
-  it("step ở ô chỉ có một lựa chọn: không đổi", () => {
-    expect(reduceLookView(base, { type: "step", key: "hat", dir: 1 }, TABLE).look).toEqual(
+  it("set giá trị không hợp lệ (mũ đã gỡ, mã lạ): không đổi", () => {
+    expect(reduceLookView(base, { type: "set", key: "hat", value: 7 }, TABLE).look).toEqual(
       base.look,
     );
   });
 
   it("đổi giới: màu / da giữ, ô không còn hợp giới (tóc nữ, áo nữ) về bộ khởi đầu của giới mới; đổi lại không tự khôi phục", () => {
-    let v = reduceLookView(base, { type: "step", key: "hair", dir: 1 }, TABLE); // tóc nữ 2
-    v = reduceLookView(v, { type: "step", key: "outfit", dir: 1 }, TABLE); // áo nữ
-    v = reduceLookView(v, { type: "step", key: "skin", dir: 1 }, TABLE);
+    let v = reduceLookView(base, { type: "set", key: "hair", value: 3 }, TABLE); // tóc nữ 2
+    v = reduceLookView(v, { type: "set", key: "outfit", value: 5 }, TABLE); // áo nữ
+    v = reduceLookView(v, { type: "set", key: "skin", value: 1 }, TABLE);
     expect(v.look).toMatchObject({ hair: 3, outfit: 5, skin: 1 });
     const male = reduceLookView(v, { type: "gender", gender: "nam" }, TABLE);
     expect(male.gender).toBe("nam");
@@ -113,13 +119,13 @@ describe("persistLookView", () => {
     const v0 = initialLookView(new MemStorage(), "nam", TABLE);
     expect(persistLookView(st, v0, TABLE)).toBeUndefined();
     expect(st.getItem(PENDING_LOOK_KEY)).toBeNull();
-    const v1 = reduceLookView(v0, { type: "step", key: "skin", dir: 1 }, TABLE);
+    const v1 = reduceLookView(v0, { type: "set", key: "skin", value: 1 }, TABLE);
     const s = persistLookView(st, v1, TABLE);
     expect(s).toBe(encodeLook(v1.look));
     expect(st.getItem(PENDING_LOOK_KEY)).toBe(s);
     expect(decodeLook(s, "nam", TABLE).skin).toBe(1);
     // quay về bộ khởi đầu thì xoá lại
-    const v2 = reduceLookView(v1, { type: "step", key: "skin", dir: -1 }, TABLE);
+    const v2 = reduceLookView(v1, { type: "set", key: "skin", value: 0 }, TABLE);
     expect(persistLookView(st, v2, TABLE)).toBeUndefined();
     expect(st.getItem(PENDING_LOOK_KEY)).toBeNull();
   });
@@ -130,15 +136,15 @@ describe("adoptLook (bảng ở màn kia vừa chọn)", () => {
   const nam = initialLookView(new MemStorage(), "nam", TABLE);
 
   it("giữ GIỚI của bảng này, nhận ngoại hình (da, màu...) của bảng kia", () => {
-    const other = reduceLookView(nu, { type: "step", key: "skin", dir: 1 }, TABLE);
+    const other = reduceLookView(nu, { type: "set", key: "skin", value: 1 }, TABLE);
     const adopted = adoptLook(nu, other.look, TABLE);
     expect(adopted.gender).toBe("nu");
     expect(adopted.look.skin).toBe(1);
   });
 
   it("làm sạch theo giới của bảng này: tóc nữ không lọt sang bảng nam, màu giữ", () => {
-    let other = reduceLookView(nu, { type: "step", key: "hair", dir: 1 }, TABLE); // tóc nữ 2
-    other = reduceLookView(other, { type: "step", key: "skin", dir: 1 }, TABLE);
+    let other = reduceLookView(nu, { type: "set", key: "hair", value: 3 }, TABLE); // tóc nữ 2
+    other = reduceLookView(other, { type: "set", key: "skin", value: 1 }, TABLE);
     const adopted = adoptLook(nam, other.look, TABLE);
     expect(adopted.gender).toBe("nam");
     expect(adopted.look.hair).toBe(defaultLook("nam", TABLE).hair);
@@ -169,72 +175,147 @@ describe("persistLookView theo giới", () => {
   });
 });
 
+describe("lookSwatchColor / resolveLookTab", () => {
+  it("ô bảng màu có màu #rrggbb đúng bảng của client; nhuộm 0, chỉ số ngoài bảng, ô mã: không có màu", () => {
+    expect(lookSwatchColor("skin", 0)).toBe(`#${SKIN_TONES[0]!.toString(16).padStart(6, "0")}`);
+    expect(lookSwatchColor("eyeColor", EYE_COLORS.length - 1)).toMatch(/^#[0-9a-f]{6}$/);
+    expect(lookSwatchColor("hairColor", 3)).toMatch(/^#[0-9a-f]{6}$/);
+    // nhuộm: chỉ số 1..16 trỏ DYE_PALETTE[mã - 1]; 0 = không nhuộm
+    expect(lookSwatchColor("dyeA", 1)).toBe(`#${DYE_PALETTE[0]!.toString(16).padStart(6, "0")}`);
+    expect(lookSwatchColor("dyeB", DYE_PALETTE.length)).toMatch(/^#[0-9a-f]{6}$/);
+    expect(lookSwatchColor("dyeA", 0)).toBeUndefined();
+    expect(lookSwatchColor("skin", SKIN_TONES.length)).toBeUndefined();
+    expect(lookSwatchColor("skin", -1)).toBeUndefined();
+    expect(lookSwatchColor("skin", Number.NaN)).toBeUndefined();
+    expect(lookSwatchColor("face", 1)).toBeUndefined();
+    expect(lookSwatchColor("constructor" as never, 1)).toBeUndefined();
+  });
+
+  it("resolveLookTab: id hợp lệ giữ, lạ / thiếu về thẻ đầu, không thẻ thì undefined", () => {
+    const tabs = [{ id: "than" }, { id: "toc" }];
+    expect(resolveLookTab(tabs, "toc")).toBe("toc");
+    expect(resolveLookTab(tabs, "nhuom")).toBe("than");
+    expect(resolveLookTab(tabs, undefined)).toBe("than");
+    expect(resolveLookTab([], "toc")).toBeUndefined();
+  });
+});
+
 describe("HTML của bảng", () => {
+  const nu = () => initialLookView(new MemStorage(), "nu", TABLE);
+  const nam = () => initialLookView(new MemStorage(), "nam", TABLE);
+
   it("esc thoát năm ký tự nguy hiểm", () => {
     expect(esc(`<a href="x" onclick='y'>&</a>`)).toBe(
       "&lt;a href=&quot;x&quot; onclick=&#39;y&#39;&gt;&amp;&lt;/a&gt;",
     );
   });
 
-  it("mỗi ô chọn được một hàng, theo thứ tự ô; có nhãn, nút lùi / tiến có aria-label, vùng giá trị aria-live", () => {
-    const html = lookPickRowsHtml(initialLookView(new MemStorage(), "nu", TABLE), TABLE);
-    const keys = [...html.matchAll(/data-look-key="([a-zA-Z]+)"/g)].map((m) => m[1]);
-    expect(keys).toEqual([
-      "skin",
-      "face",
-      "eyeColor",
+  it("dải thẻ: role tablist / tab, đúng MỘT thẻ aria-selected và tabindex=0 (thẻ mở), thẻ rỗng không hiện", () => {
+    const html = lookPickTabsHtml("g1", nu(), undefined, TABLE);
+    const ids = [...html.matchAll(/data-look-tab="([a-z-]+)"/g)].map((m) => m[1]);
+    expect(ids).toEqual(["than", "toc", "y-phuc", "nhuom"]);
+    expect(html.match(/role="tab"/g)).toHaveLength(4);
+    expect(html.match(/aria-selected="true"/g)).toHaveLength(1);
+    expect(html.match(/tabindex="0"/g)).toHaveLength(1);
+    expect(html.match(/tabindex="-1"/g)).toHaveLength(3);
+    expect(html).toContain('id="lp-tab-g1-than"');
+    expect(html).toContain('aria-controls="lp-panel-g1"');
+    // chọn thẻ khác: thẻ đó mang aria-selected / tabindex=0; id lạ về thẻ đầu
+    const toc = lookPickTabsHtml("g1", nu(), "toc", TABLE);
+    expect(/data-look-tab="toc"[^>]*aria-selected="true"/.test(toc)).toBe(true);
+    expect(
+      /data-look-tab="than"[^>]*aria-selected="true"/.test(
+        lookPickTabsHtml("g1", nu(), "xyz", TABLE),
+      ),
+    ).toBe(true);
+    // nam: không có thẻ y phục (chưa có y phục khởi đầu)
+    expect(lookPickTabsHtml("g1", nam(), undefined, TABLE)).not.toContain('data-look-tab="y-phuc"');
+  });
+
+  it("nội dung thẻ: mỗi ô một nhóm có nhãn + lựa chọn hiện tại (aria-live) + radio thật, chỉ gồm ô của thẻ đang mở", () => {
+    const than = lookPickChoicesHtml("g1", nu(), "than", TABLE);
+    const keys = [...than.matchAll(/data-look-key="([a-zA-Z]+)"/g)].map((m) => m[1]);
+    expect(keys).toEqual(["skin", "face", "eyeColor"]);
+    expect(than).toContain('aria-live="polite"');
+    expect(than).toContain('<span class="lp-sect-name">Tông da</span>');
+    expect(than).toContain('type="radio" name="lp-g1-skin" value="0" checked');
+    expect(than.match(/name="lp-g1-skin"/g)).toHaveLength(SKIN_TONE_COUNT);
+    // đúng một ô được chọn trong mỗi nhóm
+    for (const k of keys) {
+      const sect = than.slice(than.indexOf(`data-look-key="${k}"`)).split("</fieldset>")[0]!;
+      expect(sect.match(/ checked>/g)).toHaveLength(1);
+    }
+    const toc = lookPickChoicesHtml("g1", nu(), "toc", TABLE);
+    expect([...toc.matchAll(/data-look-key="([a-zA-Z]+)"/g)].map((m) => m[1])).toEqual([
       "hair",
       "hairColor",
-      "outfit",
+    ]);
+    const nhuom = lookPickChoicesHtml("g1", nu(), "nhuom", TABLE);
+    expect([...nhuom.matchAll(/data-look-key="([a-zA-Z]+)"/g)].map((m) => m[1])).toEqual([
       "dyeA",
       "dyeB",
     ]);
-    expect(html).toContain('data-look-step="-1"');
-    expect(html).toContain('data-look-step="1"');
-    expect(html).toContain('aria-live="polite"');
-    expect(html).toContain('aria-label="Tông da: lựa chọn trước"');
-    expect(html).toContain('aria-label="Tông da: lựa chọn sau"');
-    expect(html).toContain('role="group" aria-label="Tông da"');
-    // nam: ô tóc (một kiểu) và y phục (không có mục khởi đầu) không hiện
-    const male = lookPickRowsHtml(initialLookView(new MemStorage(), "nam", TABLE), TABLE);
-    expect(male).not.toContain('data-look-key="hair"');
-    expect(male).not.toContain('data-look-key="outfit"');
+    // nam: thẻ tóc chỉ còn màu tóc (một kiểu tóc không phải lựa chọn)
+    expect(lookPickChoicesHtml("g1", nam(), "toc", TABLE)).not.toContain('data-look-key="hair"');
+  });
+
+  it("ô màu vẽ thành ô màu (chữ chỉ cho trình đọc màn hình), 'Màu gốc' của nhuộm có dấu gạch, ô mã là nút chữ", () => {
+    const html = lookPickChoicesHtml("g1", nu(), "than", TABLE);
+    expect(html).toContain('class="lp-sw" style="--sw:#');
+    expect(html).toContain('<span class="lp-sr">Tông 3</span>');
+    expect(html).toContain('class="lp-txt"');
+    const dye = lookPickChoicesHtml("g1", nu(), "nhuom", TABLE);
+    expect(dye).toContain("lp-sw lp-sw-none");
+    expect(dye.match(/name="lp-g1-dyeA"/g)).toHaveLength(DYE_COLOR_COUNT + 1);
+    // giá trị đang chọn của ngoại hình được đánh dấu
+    const picked = reduceLookView(nu(), { type: "set", key: "dyeA", value: 4 }, TABLE);
+    expect(lookPickChoicesHtml("g1", picked, "nhuom", TABLE)).toContain(
+      'name="lp-g1-dyeA" value="4" checked',
+    );
   });
 
   it("tên mục lấy từ dữ liệu bị thoát HTML (không chèn thẻ)", () => {
-    const html = lookPickRowsHtml(initialLookView(new MemStorage(), "nam", TABLE), TABLE);
+    const html = lookPickChoicesHtml("g1", nam(), "than", TABLE);
     expect(html).toContain("Mặt &lt;b&gt;A&lt;/b&gt;");
     expect(html).not.toContain("<b>A</b>");
-    const step = lookPickRowsHtml(
-      reduceLookView(
-        initialLookView(new MemStorage(), "nam", TABLE),
-        { type: "step", key: "face", dir: 1 },
-        TABLE,
-      ),
-      TABLE,
-    );
-    expect(step).toContain("Mặt &quot;B&quot; &amp; C");
+    const picked = reduceLookView(nam(), { type: "set", key: "face", value: 2 }, TABLE);
+    expect(lookPickChoicesHtml("g1", picked, "than", TABLE)).toContain("Mặt &quot;B&quot; &amp; C");
   });
 
-  it("bảng đủ: canvas xem trước + ba nút xoay / đi + khung các hàng gắn id nhóm", () => {
+  it("groupId lạ bị thoát ở mọi chỗ (id, name, aria)", () => {
+    const evil = 'x"><img src=x>';
+    for (const html of [
+      lookPickPanelHtml(evil, nam()),
+      lookPickTabsHtml(evil, nam(), undefined),
+      lookPickChoicesHtml(evil, nam(), "than"),
+    ])
+      expect(html).not.toContain("<img");
+  });
+
+  it("bảng đủ: canvas xem trước + ba nút xoay / đi + dải thẻ + vùng nội dung gắn nhãn theo thẻ mở", () => {
     const html = lookPickPanelHtml("auth-char-gender", initialLookView(new MemStorage(), "nam"));
     expect(html).toContain('class="look-preview"');
     expect(html).toContain('width="48" height="64"');
     for (const a of ["rot-l", "rot-r", "walk"]) expect(html).toContain(`data-look-act="${a}"`);
     expect(html).toContain('data-look-rows="auth-char-gender"');
+    expect(html).toContain('role="tablist"');
+    expect(html).toContain('role="tabpanel" id="lp-panel-auth-char-gender"');
+    expect(html).toContain('aria-labelledby="lp-tab-auth-char-gender-than"');
     expect(html).toContain('aria-pressed="false"');
-    // groupId lạ bị thoát
-    expect(
-      lookPickPanelHtml('x"><img src=x>', initialLookView(new MemStorage(), "nam")),
-    ).not.toContain("<img");
   });
 
-  it("bảng THẬT của game: mỗi giới dựng được ít nhất hàng mặt + tóc, không có 'undefined' / '—' ở giá trị hiện tại", () => {
+  it("bảng THẬT của game: mỗi giới dựng được thẻ Thân hình (da, mặt, mắt) và Tóc, không có 'undefined' / '—' ở giá trị hiện tại", () => {
     for (const g of ["nam", "nu"] as Gender[]) {
-      const html = lookPickRowsHtml(initialLookView(new MemStorage(), g));
-      expect(html).toContain('data-look-key="face"');
-      expect(html).not.toContain("undefined");
-      expect(html).not.toContain('<output class="look-value" aria-live="polite">—</output>');
+      const view = initialLookView(new MemStorage(), g);
+      const tabs = lookPickTabsHtml("g", view, undefined);
+      expect(tabs).toContain('data-look-tab="than"');
+      expect(tabs).toContain('data-look-tab="toc"');
+      for (const id of ["than", "toc", "nhuom"]) {
+        const html = lookPickChoicesHtml("g", view, id);
+        expect(html).not.toContain("undefined");
+        expect(html).not.toContain('<output class="look-value" aria-live="polite">—</output>');
+      }
+      expect(lookPickChoicesHtml("g", view, "than")).toContain('data-look-key="face"');
     }
   });
 });
@@ -282,6 +363,54 @@ describe("nối dây (canh mã nguồn)", () => {
     expect(pv).toContain("new IntersectionObserver(");
     expect(pv).toMatch(/if \(!v\) \{\s*cancelAnimationFrame\(this\.raf\);/);
     expect(pv).toMatch(/if \(!this\.running \|\| !this\.visible\) return;/);
+  });
+
+  it("auth-ui.ts: thẻ đăng nhập mang lớp `login-look` khi màn đang hiện có bảng (nới rộng cho xem trước lớn); gọi sau MỖI lần đổi màn và sau khi dựng bảng", () => {
+    const f = authUi.slice(
+      authUi.indexOf("export function syncLoginWide"),
+      authUi.indexOf("export function switchAuthView"),
+    );
+    expect(f).toMatch(/classList\.toggle\(\s*"login-look"/);
+    expect(f).toContain(".auth-view:not([hidden]) .look-pick");
+    expect(authUi.match(/syncLoginWide\(\);/g)).toHaveLength(2); // switchAuthView + initGenderPicks
+    const sw = authUi.slice(authUi.indexOf("export function switchAuthView"));
+    expect(sw.indexOf("syncLoginWide();")).toBeGreaterThan(sw.indexOf("el.hidden = k !== view"));
+  });
+
+  it("look-pick-ui.ts: chọn ô = sự kiện `change` của radio thật, KHÔNG vẽ lại lưới khi chọn thành công (giữ tiêu điểm bàn phím); mũi tên đổi thẻ ở dải thẻ", () => {
+    expect(ui).toContain('host.addEventListener("change", onPick)');
+    expect(ui).toContain('type: "set", key, value: Number(el.value)');
+    const onPick = ui.slice(
+      ui.indexOf("const onPick"),
+      ui.indexOf('host.addEventListener("change", onPick)'),
+    );
+    expect(onPick.match(/renderEdit\(\)/g)).toHaveLength(1); // chỉ nhánh giá trị bị từ chối
+    expect(ui).toContain('tabsEl.addEventListener("keydown", onTabKey)');
+    expect(ui).toContain('host.removeEventListener("change", onPick)');
+    expect(ui).toContain('tabsEl.removeEventListener("keydown", onTabKey)');
+    for (const k of ["ArrowRight", "ArrowLeft", "Home", "End"]) expect(ui).toContain(`"${k}"`);
+  });
+
+  it("CSS: ô chọn / thẻ >= 40 px; xem trước luôn là NGUYÊN BỘI 48x64 (điểm ảnh vuông, nét): 2x, 3x, 4x, 5x; xem trước dính đầu thẻ ở điện thoại", () => {
+    const opt = /\.lp-opt \{([^}]*)\}/.exec(css)?.[1] ?? "";
+    expect(Number(/min-width:\s*(\d+)px/.exec(opt)?.[1])).toBeGreaterThanOrEqual(40);
+    expect(Number(/min-height:\s*(\d+)px/.exec(opt)?.[1])).toBeGreaterThanOrEqual(40);
+    const tab = /#login \.lp-tab \{([^}]*)\}/.exec(css)?.[1] ?? "";
+    expect(Number(/min-height:\s*(\d+)px/.exec(tab)?.[1])).toBeGreaterThanOrEqual(40);
+    const sizes = [...css.matchAll(/\.look-pick \.look-preview \{([^}]*)\}/g)].map((m) => {
+      const w = Number(/width:\s*(\d+)px/.exec(m[1]!)?.[1]);
+      const h = Number(/height:\s*(\d+)px/.exec(m[1]!)?.[1]);
+      return [w, h];
+    });
+    expect(sizes.length).toBeGreaterThanOrEqual(4);
+    for (const [w, h] of sizes) {
+      if (!w || !h) continue; // khối không đặt kích thước (chỉ chỉnh chỗ đặt)
+      expect([w! / 48, h! / 64]).toEqual([w! / 48, w! / 48]);
+      expect(Number.isInteger(w! / 48)).toBe(true);
+    }
+    expect(
+      /@media \(max-width: 600px\) and \(min-height: 521px\) \{[^@]*position:\s*sticky/.test(css),
+    ).toBe(true);
   });
 
   it("CSS: nút trong bảng >= 40 px; khung xem trước dùng điểm ảnh nét (không làm mờ)", () => {
