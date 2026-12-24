@@ -321,7 +321,12 @@
       "h": 32,
       "ax": 16,
       "ay": 32,
-      "cells": [638, 639, 640, 641]
+      "cells": [
+        638,
+        639,
+        640,
+        641
+      ]
     },
     "han_van_canh_vach_bang_nui_0": {
       "x": 134,
@@ -330,7 +335,14 @@
       "h": 48,
       "ax": 16,
       "ay": 48,
-      "cells": [642, 643, 644, 645, 646, 647]
+      "cells": [
+        642,
+        643,
+        644,
+        645,
+        646,
+        647
+      ]
     },
     "han_van_canh_bia_da_phu_tuyet_0": {
       "x": 342,
@@ -380,9 +392,14 @@
       "w": 1,
       "d": 1,
       "height": 3,
-      "frames": ["han_van_cay_tung_tuyet_phu_0", "han_van_cay_tung_tuyet_phu_1"],
+      "frames": [
+        "han_van_cay_tung_tuyet_phu_0",
+        "han_van_cay_tung_tuyet_phu_1"
+      ],
       "density": "day",
-      "grows": ["co"],
+      "grows": [
+        "co"
+      ],
       "priority": 1
     },
     {
@@ -391,9 +408,14 @@
       "w": 1,
       "d": 1,
       "height": 2,
-      "frames": ["han_van_cay_thong_con_vui_tuyet_0", "han_van_cay_thong_con_vui_tuyet_1"],
+      "frames": [
+        "han_van_cay_thong_con_vui_tuyet_0",
+        "han_van_cay_thong_con_vui_tuyet_1"
+      ],
       "density": "vua",
-      "grows": ["co"],
+      "grows": [
+        "co"
+      ],
       "priority": 1
     },
     {
@@ -402,9 +424,14 @@
       "w": 2,
       "d": 2,
       "height": 4,
-      "frames": ["han_van_cay_bach_bang_gia_0", "han_van_cay_bach_bang_gia_1"],
+      "frames": [
+        "han_van_cay_bach_bang_gia_0",
+        "han_van_cay_bach_bang_gia_1"
+      ],
       "density": "hiem",
-      "grows": ["co"],
+      "grows": [
+        "co"
+      ],
       "priority": 1
     },
     {
@@ -413,9 +440,14 @@
       "w": 1,
       "d": 1,
       "height": 3,
-      "frames": ["han_van_cay_lieu_suong_gia_0", "han_van_cay_lieu_suong_gia_1"],
+      "frames": [
+        "han_van_cay_lieu_suong_gia_0",
+        "han_van_cay_lieu_suong_gia_1"
+      ],
       "density": "vua",
-      "grows": ["ven_nuoc"],
+      "grows": [
+        "ven_nuoc"
+      ],
       "priority": 2
     },
     {
@@ -424,9 +456,14 @@
       "w": 1,
       "d": 1,
       "height": 2,
-      "frames": ["han_van_cay_cay_chet_dong_cung_0", "han_van_cay_cay_chet_dong_cung_1"],
+      "frames": [
+        "han_van_cay_cay_chet_dong_cung_0",
+        "han_van_cay_cay_chet_dong_cung_1"
+      ],
       "density": "vua",
-      "grows": ["ngoai_tran"],
+      "grows": [
+        "ngoai_tran"
+      ],
       "priority": 2
     },
     {
@@ -435,9 +472,15 @@
       "w": 1,
       "d": 1,
       "height": 3,
-      "frames": ["han_van_cay_truc_bang_lanh_0", "han_van_cay_truc_bang_lanh_1"],
+      "frames": [
+        "han_van_cay_truc_bang_lanh_0",
+        "han_van_cay_truc_bang_lanh_1"
+      ],
       "density": "hiem",
-      "grows": ["ven_nuoc", "can_da"],
+      "grows": [
+        "ven_nuoc",
+        "can_da"
+      ],
       "priority": 2
     },
     {
@@ -446,9 +489,14 @@
       "w": 1,
       "d": 1,
       "height": 2,
-      "frames": ["han_van_cay_mai_tuyet_no_som_0", "han_van_cay_mai_tuyet_no_som_1"],
+      "frames": [
+        "han_van_cay_mai_tuyet_no_som_0",
+        "han_van_cay_mai_tuyet_no_som_1"
+      ],
       "density": "hiem",
-      "grows": ["co"],
+      "grows": [
+        "co"
+      ],
       "priority": 2
     },
     {
@@ -457,9 +505,14 @@
       "w": 1,
       "d": 1,
       "height": 3,
-      "frames": ["han_van_cay_linh_moc_ngan_han_0", "han_van_cay_linh_moc_ngan_han_1"],
+      "frames": [
+        "han_van_cay_linh_moc_ngan_han_0",
+        "han_van_cay_linh_moc_ngan_han_1"
+      ],
       "density": "hiem",
-      "grows": ["ngoai_tran"],
+      "grows": [
+        "ngoai_tran"
+      ],
       "priority": 3
     },
     {
@@ -474,7 +527,9 @@
         "han_van_tham_co_kho_suong_gia_2"
       ],
       "density": "day",
-      "grows": ["co"],
+      "grows": [
+        "co"
+      ],
       "priority": 1
     },
     {
@@ -483,9 +538,15 @@
       "w": 1,
       "d": 1,
       "height": 1,
-      "frames": ["han_van_tham_hoa_tuyet_trang_0", "han_van_tham_hoa_tuyet_trang_1"],
+      "frames": [
+        "han_van_tham_hoa_tuyet_trang_0",
+        "han_van_tham_hoa_tuyet_trang_1"
+      ],
       "density": "vua",
-      "grows": ["co", "co_cao"],
+      "grows": [
+        "co",
+        "co_cao"
+      ],
       "priority": 1
     },
     {
@@ -494,9 +555,14 @@
       "w": 1,
       "d": 1,
       "height": 1,
-      "frames": ["han_van_tham_bui_tung_lun_0", "han_van_tham_bui_tung_lun_1"],
+      "frames": [
+        "han_van_tham_bui_tung_lun_0",
+        "han_van_tham_bui_tung_lun_1"
+      ],
       "density": "vua",
-      "grows": ["co"],
+      "grows": [
+        "co"
+      ],
       "priority": 1
     },
     {
@@ -505,9 +571,15 @@
       "w": 1,
       "d": 1,
       "height": 1,
-      "frames": ["han_van_tham_nam_bang_lam_0", "han_van_tham_nam_bang_lam_1"],
+      "frames": [
+        "han_van_tham_nam_bang_lam_0",
+        "han_van_tham_nam_bang_lam_1"
+      ],
       "density": "hiem",
-      "grows": ["co_cao", "can_da"],
+      "grows": [
+        "co_cao",
+        "can_da"
+      ],
       "priority": 2
     },
     {
@@ -516,9 +588,14 @@
       "w": 1,
       "d": 1,
       "height": 1,
-      "frames": ["han_van_tham_reu_bang_xam_0", "han_van_tham_reu_bang_xam_1"],
+      "frames": [
+        "han_van_tham_reu_bang_xam_0",
+        "han_van_tham_reu_bang_xam_1"
+      ],
       "density": "vua",
-      "grows": ["can_da"],
+      "grows": [
+        "can_da"
+      ],
       "priority": 2
     },
     {
@@ -527,9 +604,14 @@
       "w": 1,
       "d": 1,
       "height": 1,
-      "frames": ["han_van_tham_lau_kho_ven_ho_0", "han_van_tham_lau_kho_ven_ho_1"],
+      "frames": [
+        "han_van_tham_lau_kho_ven_ho_0",
+        "han_van_tham_lau_kho_ven_ho_1"
+      ],
       "density": "vua",
-      "grows": ["ven_nuoc"],
+      "grows": [
+        "ven_nuoc"
+      ],
       "priority": 2
     },
     {
@@ -538,9 +620,14 @@
       "w": 1,
       "d": 1,
       "height": 1,
-      "frames": ["han_van_tham_xi_dong_gia_0", "han_van_tham_xi_dong_gia_1"],
+      "frames": [
+        "han_van_tham_xi_dong_gia_0",
+        "han_van_tham_xi_dong_gia_1"
+      ],
       "density": "hiem",
-      "grows": ["co_cao"],
+      "grows": [
+        "co_cao"
+      ],
       "priority": 3
     },
     {
@@ -549,9 +636,15 @@
       "w": 1,
       "d": 1,
       "height": 1,
-      "frames": ["han_van_tham_thao_bang_tam_0", "han_van_tham_thao_bang_tam_1"],
+      "frames": [
+        "han_van_tham_thao_bang_tam_0",
+        "han_van_tham_thao_bang_tam_1"
+      ],
       "density": "hiem",
-      "grows": ["ngoai_tran", "can_da"],
+      "grows": [
+        "ngoai_tran",
+        "can_da"
+      ],
       "priority": 3
     },
     {
@@ -560,9 +653,15 @@
       "w": 1,
       "d": 1,
       "height": 1,
-      "frames": ["han_van_tham_mang_tuyet_von_0", "han_van_tham_mang_tuyet_von_1"],
+      "frames": [
+        "han_van_tham_mang_tuyet_von_0",
+        "han_van_tham_mang_tuyet_von_1"
+      ],
       "density": "vua",
-      "grows": ["co", "dat"],
+      "grows": [
+        "co",
+        "dat"
+      ],
       "priority": 2
     },
     {
@@ -571,9 +670,13 @@
       "w": 1,
       "d": 1,
       "height": 1,
-      "frames": ["han_van_canh_da_xam_lanh_0"],
+      "frames": [
+        "han_van_canh_da_xam_lanh_0"
+      ],
       "density": "day",
-      "grows": ["co"],
+      "grows": [
+        "co"
+      ],
       "priority": 1
     },
     {
@@ -582,9 +685,13 @@
       "w": 1,
       "d": 1,
       "height": 1,
-      "frames": ["han_van_canh_da_phu_bang_0"],
+      "frames": [
+        "han_van_canh_da_phu_bang_0"
+      ],
       "density": "vua",
-      "grows": ["co"],
+      "grows": [
+        "co"
+      ],
       "priority": 1
     },
     {
@@ -593,9 +700,13 @@
       "w": 1,
       "d": 1,
       "height": 1,
-      "frames": ["han_van_canh_da_cuoi_vui_tuyet_0"],
+      "frames": [
+        "han_van_canh_da_cuoi_vui_tuyet_0"
+      ],
       "density": "vua",
-      "grows": ["co"],
+      "grows": [
+        "co"
+      ],
       "priority": 1
     },
     {
@@ -604,9 +715,13 @@
       "w": 2,
       "d": 2,
       "height": 2,
-      "frames": ["han_van_canh_da_tang_bang_lon_0"],
+      "frames": [
+        "han_van_canh_da_tang_bang_lon_0"
+      ],
       "density": "hiem",
-      "grows": ["co"],
+      "grows": [
+        "co"
+      ],
       "priority": 1
     },
     {
@@ -615,9 +730,13 @@
       "w": 2,
       "d": 2,
       "height": 3,
-      "frames": ["han_van_canh_vach_bang_nui_0"],
+      "frames": [
+        "han_van_canh_vach_bang_nui_0"
+      ],
       "density": "hiem",
-      "grows": ["can_da"],
+      "grows": [
+        "can_da"
+      ],
       "priority": 2
     },
     {
@@ -626,9 +745,14 @@
       "w": 1,
       "d": 1,
       "height": 2,
-      "frames": ["han_van_canh_bia_da_phu_tuyet_0"],
+      "frames": [
+        "han_van_canh_bia_da_phu_tuyet_0"
+      ],
       "density": "hiem",
-      "grows": ["ngoai_tran", "bo_duong"],
+      "grows": [
+        "ngoai_tran",
+        "bo_duong"
+      ],
       "priority": 3
     },
     {
@@ -637,9 +761,13 @@
       "w": 2,
       "d": 1,
       "height": 2,
-      "frames": ["han_van_canh_cong_ai_da_tuyet_0"],
+      "frames": [
+        "han_van_canh_cong_ai_da_tuyet_0"
+      ],
       "density": "day",
-      "grows": ["gan_cong"],
+      "grows": [
+        "gan_cong"
+      ],
       "priority": 3
     },
     {
@@ -648,9 +776,13 @@
       "w": 1,
       "d": 1,
       "height": 2,
-      "frames": ["han_van_canh_tuong_bang_gia_0"],
+      "frames": [
+        "han_van_canh_tuong_bang_gia_0"
+      ],
       "density": "hiem",
-      "grows": ["ngoai_tran"],
+      "grows": [
+        "ngoai_tran"
+      ],
       "priority": 3
     },
     {
@@ -659,9 +791,13 @@
       "w": 2,
       "d": 1,
       "height": 1,
-      "frames": ["han_van_canh_cau_bang_ngan_0"],
+      "frames": [
+        "han_van_canh_cau_bang_ngan_0"
+      ],
       "density": "hiem",
-      "grows": ["ven_nuoc"],
+      "grows": [
+        "ven_nuoc"
+      ],
       "priority": 2
     },
     {
@@ -670,9 +806,14 @@
       "w": 1,
       "d": 1,
       "height": 2,
-      "frames": ["han_van_canh_den_da_phu_tuyet_0"],
+      "frames": [
+        "han_van_canh_den_da_phu_tuyet_0"
+      ],
       "density": "day",
-      "grows": ["trong_tran", "bo_duong"],
+      "grows": [
+        "trong_tran",
+        "bo_duong"
+      ],
       "priority": 2
     }
   ],
