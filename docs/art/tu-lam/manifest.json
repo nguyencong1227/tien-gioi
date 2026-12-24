@@ -10666,6 +10666,72 @@
           "co_goc": [150, 110],
           "so_khung": 2,
           "ngay": "2026-12-21"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "T-18/U.png",
+          "chu_thich": "Ngũ Tổ Tàn Trận 150x110, 39 khung: năm tượng đồng năm sắc áo cử động cùng một nhịp trước đĩa trận vỡ; cùng bổ pháp khí nứt đất, dồn năm tia thành ấn dập xuống, chết thì đĩa sụp, năm pho cùng đổ",
+          "co_goc": [150, 110],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Ngũ Hành Phong Ấn",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 100,
+            "di": {
+              "tru": 0.66,
+              "sai": 7,
+              "quang": 10.6
+            },
+            "chay": {
+              "tru": 0.5,
+              "sai": 11,
+              "quang": 22
+            }
+          },
+          "ngay": "2026-12-25"
         }
       ]
     },
