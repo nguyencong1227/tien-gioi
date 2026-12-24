@@ -4,6 +4,9 @@
 
 ## [Chưa phát hành] — sau v0.7.1
 
+### Client
+- **Vệt / quầng chiêu FX-01..06 theo công tắc `?fx=` (K, QUYET_DINH_M3 mục 94.4; `Refs #2639`):** sáu tờ vệt đã nối sẵn vào hình nhân vật theo lớp (#2365), phát khi đánh thường và niệm chiêu; giờ `?fx=goc` cũng tắt chúng (không tải, không vẽ). Người chơi thấy vệt MẶC ĐỊNH khi ngoại hình theo lớp được bật mặc định (#2638).
+
 ## [0.7.1] — 24/12/2026: bốn bản đồ yêu tộc còn lại đã có quái và trùm, giao diện tự làm bật mặc định, nguyên liệu và cách rèn yêu tộc (ngoại hình theo lớp, hiệu ứng FX bám neo, hiệu ứng cảnh quan và trùm thế giới vẫn TẮT / chưa nối)
 
 Bản phát hành theo QUYET_DINH_M3 mục 94.1 (người dùng đồng ý; "giữ nguyên cờ", lỗi thì vá tiến; quy trình mục 65 / 80). Giao thức KHÔNG đổi (`git diff v0.7.0..main -- shared/src/protocol.ts server/src/protocol.ts` RỖNG), không đổi `Dockerfile` / `docker-compose.yml`, không thêm biến môi trường.
