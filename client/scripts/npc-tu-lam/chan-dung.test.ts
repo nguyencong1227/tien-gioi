@@ -1,4 +1,4 @@
-// Chân dung hộp thoại NPC tự vẽ (CD-01..07, #2378): 128x128, nhận ra được từng người, đúng tông màu thân NPC cùng người, thẻ khớp mã nguồn.
+// Chân dung hộp thoại NPC tự vẽ (CD-01..14, #2378): 128x128, nhận ra được từng người, đúng tông màu thân NPC cùng người, thẻ khớp mã nguồn.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -7,13 +7,24 @@ import { describe, expect, it } from "vitest";
 import { NPCS } from "../../../shared/src/npcs";
 import { NPC_PORTRAITS_XIANXIA } from "../../src/npc-portrait";
 import { CO } from "./chan-dung-khung.mjs";
+import { CHAN_DUNG_2 } from "./chan-dung-2.mjs";
 import { CHAN_DUNG } from "./chan-dung.mjs";
 import { writeChanDung } from "./the-chan-dung.mjs";
 
 const repo = (rel: string) => fileURLToPath(new URL(`../../../${rel}`, import.meta.url));
-type Nguoi = { ma: string; id: string; cu: string; ten: string; chu_thich: string; ve: () => any };
+type Nguoi = {
+  ma: string;
+  id: string;
+  cu?: string;
+  than: string;
+  ten: string;
+  chu_thich: string;
+  ve: () => any;
+};
 const DS = CHAN_DUNG as Nguoi[];
-const TRANH = new Map(DS.map((c) => [c.id, c.ve()]));
+const DS2 = CHAN_DUNG_2 as Nguoi[];
+const CA = [...DS, ...DS2];
+const TRANH = new Map(CA.map((c) => [c.id, c.ve()]));
 
 /** Màu theo sắc độ, độ bão hoà, độ sáng (0..360, 0..1, 0..1). */
 function hsl(c: number): [number, number, number] {
@@ -46,13 +57,20 @@ function ti(id: string, [x0, y0, x1, y1]: number[], loc: Loc): number {
 const CAM = [62, 72, 78, 84]; // cằm
 const TRAN = [58, 31, 74, 36]; // trán
 
-describe("chân dung hộp thoại tự vẽ (CD-01..07)", () => {
+describe("chân dung hộp thoại tự vẽ (CD-01..14)", () => {
   it("đủ đúng những NPC đang có chân dung trong game, cột 'đang dùng' là đúng tệp", () => {
     expect(Object.fromEntries(DS.map((c) => [c.id, `${c.cu}.png`]))).toEqual(NPC_PORTRAITS_XIANXIA);
-    for (const c of DS) expect(NPCS.find((n) => n.id === c.id)?.name, c.ma).toBe(c.ten);
+    for (const c of CA) expect(NPCS.find((n) => n.id === c.id)?.name, c.ma).toBe(c.ten);
+    // lô hai: người CHƯA có chân dung nên không khai cột "đang dùng"
+    for (const c of DS2) {
+      expect(NPC_PORTRAITS_XIANXIA).not.toHaveProperty(c.id);
+      expect(c.cu).toBeUndefined();
+    }
+    expect(CA.map((c) => c.ma)).toEqual(CA.map((_c, i) => `CD-${String(i + 1).padStart(2, "0")}`));
+    expect(new Set(CA.map((c) => c.than)).size).toBe(CA.length);
   });
 
-  it.each(DS.map((c) => [c.ma, c.id]))(
+  it.each(CA.map((c) => [c.ma, c.id]))(
     "%s: 128x128, nền trong ở góc trên, vai chạm đáy, ít màu, hai mắt có tròng trắng + con ngươi",
     (_ma, id) => {
       const s = TRANH.get(id)!;
@@ -86,9 +104,9 @@ describe("chân dung hộp thoại tự vẽ (CD-01..07)", () => {
     },
   );
 
-  it("bảy người khác hẳn nhau (hai lái buôn không còn chung một ảnh)", () => {
-    for (const a of DS)
-      for (const b of DS) {
+  it("mười bốn người khác hẳn nhau (hai lái buôn không còn chung một ảnh)", () => {
+    for (const a of CA)
+      for (const b of CA) {
         if (a.ma >= b.ma) continue;
         const [s, t] = [TRANH.get(a.id)!, TRANH.get(b.id)!];
         let khac = 0;
@@ -110,6 +128,12 @@ describe("chân dung hộp thoại tự vẽ (CD-01..07)", () => {
       tran_uy: [84, 22],
       tram_truong: [203, 18],
       lai_buon_suong: [278, 20],
+      tho_ren_suong: [16, 12],
+      tram_truong_han: [214, 14],
+      lai_buon_han: [221, 14],
+      thu_mon: [200, 14],
+      lao_dan: [30, 12],
+      lao_phu: [264, 16],
     };
     for (const [id, [h0, sai]] of Object.entries(AO)) {
       const n = ti(id, [0, 88, 127, 127], (h, s) => s > 0.08 && Math.abs(h - h0) <= sai);
@@ -184,6 +208,53 @@ describe("chân dung hộp thoại tự vẽ (CD-01..07)", () => {
     expect(ti("truong_tran", [94, 34, 114, 57], VANG)).toBeLessThan(0.3);
   });
 
+  it("Mạc Thông và Phó Quang khác kiểu áo: chỉ Phó Quang quấn khăn ngọc", () => {
+    const KHAN: Loc = (h, s) => h > 170 && h < 200 && s > 0.2;
+    expect(ti("lai_buon_suong", [48, 92, 78, 100], KHAN)).toBeGreaterThan(0.6);
+    expect(ti("lai_buon", [48, 92, 78, 100], KHAN)).toBeLessThan(0.02);
+  });
+
+  it("lô hai, người Vọng Sương + Hàn Vân: khăn đỏ + phôi nung; viền lông xám + đèn lam; tiền kẹp hai ngón; khăn lam trùm vai + búa", () => {
+    const LAM: Loc = (h, s) => h > 205 && h < 225 && s > 0.2;
+    const LONG: Loc = (h, s, l) => s < 0.25 && l > 0.4 && (h < 60 || l > 0.8);
+    expect(ti("tho_ren_suong", [50, 10, 78, 28], DO)).toBeGreaterThan(0.35);
+    expect(ti("tho_ren_suong", [104, 8, 112, 40], (h, _s, l) => h < 60 && l > 0.5)).toBeGreaterThan(0.7); // prettier-ignore
+    expect(ti("tho_ren_suong", CAM, (h, s, l) => h < 40 && s < 0.5 && l < 0.5)).toBeGreaterThan(0.6); // prettier-ignore
+    expect(ti("tram_truong_han", [44, 26, 84, 31], LONG)).toBeGreaterThan(0.6);
+    expect(ti("tram_truong_han", [96, 38, 112, 58], (h, _s, l) => (h > 185 && h < 225) || l > 0.95)).toBeGreaterThan(0.8); // prettier-ignore
+    expect(ti("tram_truong_han", CAM, BAC)).toBeGreaterThan(0.5);
+    // đồng tiền có lỗ vuông tối ở giữa; mặt nhẵn
+    expect(ti("lai_buon_han", [100, 66, 115, 81], VANG)).toBeGreaterThan(0.35);
+    expect(ti("lai_buon_han", [107, 73, 109, 75], DEN)).toBe(1);
+    expect(ti("lai_buon_han", CAM, (_h, s, l) => s < 0.2 && l > 0.3)).toBeLessThan(0.03);
+    expect(ti("lai_buon_han", [106, 88, 112, 98], DA)).toBeGreaterThan(0.4);
+    for (const o of [[10, 104, 36, 114], [54, 10, 80, 17], [58, 91, 72, 102]]) expect(ti("tho_ren_han", o, LAM), String(o)).toBeGreaterThan(0.8); // prettier-ignore
+    expect(ti("tho_ren_han", [98, 12, 120, 30], (h, _s, l) => h > 195 && h < 230 && l > 0.4)).toBeGreaterThan(0.7); // prettier-ignore
+  });
+
+  it("lô hai, ba lão nhân: mũ áo che trán + râu dài + đèn vàng; quạt lá + lò đan + râu chẻ; mũ cao + phù vàng nét son", () => {
+    // mũ trùm: hai bên đầu là vải lam, trán tối hơn trán lão đan sư
+    expect(ti("thu_mon", [38, 28, 44, 60], (h, s) => h > 185 && h < 215 && s > 0.2)).toBeGreaterThan(0.6); // prettier-ignore
+    const sang = (_h: number, _s: number, l: number) => l > 0.65;
+    expect(ti("thu_mon", [58, 25, 74, 29], sang)).toBeLessThan(0.1);
+    expect(ti("lao_dan", [58, 27, 74, 31], sang)).toBeGreaterThan(0.3);
+    expect(ti("thu_mon", [64, 100, 73, 112], BAC)).toBeGreaterThan(0.5);
+    expect(ti("thu_mon", [95, 32, 106, 50], VANG)).toBeGreaterThan(0.6);
+    expect(ti("lao_dan", [96, 34, 124, 64], (h, s) => h > 55 && h < 80 && s > 0.3)).toBeGreaterThan(0.8); // prettier-ignore
+    expect(ti("lao_dan", [10, 101, 30, 103], (h, s, l) => h < 60 && s > 0.6 && l > 0.5)).toBeGreaterThan(0.5); // prettier-ignore
+    expect(ti("lao_dan", [10, 60, 28, 90], (h, s) => h > 90 && h < 150 && s > 0.3)).toBeGreaterThan(0.12); // prettier-ignore
+    // râu chẻ: hai chòm bạc, khe giữa không phải râu
+    expect(ti("lao_dan", [56, 92, 63, 98], BAC)).toBeGreaterThan(0.4);
+    expect(ti("lao_dan", [78, 92, 85, 98], BAC)).toBeGreaterThan(0.4);
+    expect(ti("lao_dan", [70, 98, 74, 104], BAC)).toBeLessThan(0.3);
+    expect(ti("lao_phu", [48, 4, 78, 18], (_h, s, l) => s < 0.3 && l < 0.5)).toBeGreaterThan(0.8);
+    const phu = [102, 22, 118, 56];
+    expect(ti("lao_phu", phu, VANG)).toBeGreaterThan(0.45);
+    expect(ti("lao_phu", phu, DO)).toBeGreaterThan(0.12);
+    expect(ti("lao_phu", [62, 84, 80, 96], BAC)).toBeLessThan(0.55);
+    expect(ti("lao_phu", [108, 60, 113, 72], DA)).toBeGreaterThan(0.4);
+  });
+
   it("trán người già có nếp nhăn, thợ rèn trẻ thì không", () => {
     const vet = (id: string) => {
       const s = TRANH.get(id)!;
@@ -205,11 +276,11 @@ describe("chân dung hộp thoại tự vẽ (CD-01..07)", () => {
       const doc = (d: string) =>
         JSON.parse(fs.readFileSync(path.join(d, "manifest.json"), "utf-8"));
       const [moi, cu] = [doc(dir), doc(repo("docs/art/tu-lam"))];
-      expect(Object.keys(moi.ma)).toEqual(DS.map((c) => c.ma));
-      for (const c of DS) {
+      expect(Object.keys(moi.ma)).toEqual(CA.map((c) => c.ma));
+      for (const c of CA) {
         expect(cu.ma[c.ma]).toEqual(moi.ma[c.ma]);
         expect(c.chu_thich.length).toBeLessThanOrEqual(200);
-        for (const f of ["T.png", "hien-tai.png"])
+        for (const f of c.cu ? ["T.png", "hien-tai.png"] : ["T.png"])
           expect(
             fs
               .readFileSync(repo(`docs/art/tu-lam/${c.ma}/${f}`))
