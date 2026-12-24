@@ -11,6 +11,7 @@
 
 ### Đồ hoạ (chờ duyệt, game chưa đổi)
 - **Quái nhiều khung, loài đầu: Hôi Lang (Q-02, mục 97):** bảy động tác, 39 khung (thở, đi, chạy phi, vồ cắn, trúng đòn, chết, tru) thay cho 2 nhịp đi; bàn chân không trượt đất. Khung xương bốn chân dùng chung ở `client/scripts/quai-khung/`, hình từng loài vẽ riêng. Trang duyệt chạy riêng từng động tác (`dong_tac` trong manifest).
+- **Quái nhiều khung: Thạch Quy (Q-05) và Độc Thiềm (Q-06) (J, mục 97; `Refs #2654`), chờ tick:** mỗi loài 39 khung với xương riêng. Rùa: mai cứng, bật cổ cắn, rút đầu và chân vào mai, chết thì mai nứt. Cóc: bìu cổ phồng xẹp, nhảy, phóng lưỡi, phồng mình phun độc.
 
 ## [0.7.1] — 24/12/2026: bốn bản đồ yêu tộc còn lại đã có quái và trùm, giao diện tự làm bật mặc định, nguyên liệu và cách rèn yêu tộc (ngoại hình theo lớp, hiệu ứng FX bám neo, hiệu ứng cảnh quan và trùm thế giới vẫn TẮT / chưa nối)
 

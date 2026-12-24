@@ -23,6 +23,10 @@ interface Loai {
   rieng: string;
   chu_thich: string;
   soDo: { dat: number; saiDi: number; saiChay: number };
+  /** Loài có xương riêng (rùa, cóc...); vắng thì là bốn chân của `bon-chan.mjs`. */
+  xuong?(id: string, k: number): { chan: Chan[] };
+  buoc?: Record<"di" | "chay", { tru: number; sai: number }>;
+  dinh?: { dung: number; nam: number };
   ve(id: string, k: number): Mat;
 }
 interface Chan {
@@ -124,10 +128,13 @@ describe("quái nhiều khung", () => {
 
     it("chân không trượt: lúc chạm đất, bàn chân lùi đều đúng một quãng mỗi khung", () => {
       for (const [id, n, tru, sai] of [
-        ["di", 8, 0.62, v.soDo.saiDi],
-        ["chay", 6, 0.34, v.soDo.saiChay],
+        ["di", 8, v.buoc?.di.tru ?? 0.62, v.buoc?.di.sai ?? v.soDo.saiDi],
+        ["chay", 6, v.buoc?.chay.tru ?? 0.34, v.buoc?.chay.sai ?? v.soDo.saiChay],
       ] as const) {
-        const x = Array.from({ length: n + 1 }, (_, k) => xuong(id, k, v.soDo).chan);
+        const x = Array.from(
+          { length: n + 1 },
+          (_, k) => (v.xuong ? v.xuong(id, k) : xuong(id, k, v.soDo)).chan,
+        );
         let dem = 0;
         for (let k = 0; k < n; k++)
           for (let c = 0; c < 4; c++) {
@@ -144,14 +151,14 @@ describe("quái nhiều khung", () => {
       }
     });
 
-    it("chết: nằm hẳn xuống (đỉnh hình thấp hơn nửa khung), khung đầu còn đứng", () => {
+    it("chết: nằm hẳn xuống (đỉnh hình thấp hơn nửa khung, loài mai cứng theo số riêng), khung đầu còn đứng", () => {
       const dinh = (f: Mat) => {
         for (let y = 0; y < f.h; y++)
           for (let x = 0; x < f.w; x++) if (f.alpha(x, y) === 255) return y;
         return f.h;
       };
-      expect(dinh(v.ve("chet", 0))).toBeLessThan(v.h * 0.3);
-      expect(dinh(v.ve("chet", 5))).toBeGreaterThan(v.h * 0.5);
+      expect(dinh(v.ve("chet", 0))).toBeLessThan(v.h * (v.dinh?.dung ?? 0.3));
+      expect(dinh(v.ve("chet", 5))).toBeGreaterThan(v.h * (v.dinh?.nam ?? 0.5));
     });
   });
 
