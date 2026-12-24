@@ -175,7 +175,11 @@ describe("Giao tộc tự làm: khung chung (Q-29 / Q-30)", () => {
         so_khung: 2,
       });
       expect(String(read(outDir)!.phuong_an[0]!.chu_thich).length).toBeLessThanOrEqual(200);
-      expect(read(REPO_TU_LAM)).toEqual(read(outDir));
+      // phương án U (quái nhiều khung, mục 97) do `quai-khung.test.ts` canh: ở đây chỉ so phần T
+      const repo = read(REPO_TU_LAM)!;
+      expect({ ...repo, phuong_an: repo.phuong_an.filter((q) => q.chu !== "U") }).toEqual(
+        read(outDir),
+      );
       expect(
         fs
           .readFileSync(path.join(REPO_TU_LAM, ma, "T.png"))

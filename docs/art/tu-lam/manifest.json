@@ -3877,6 +3877,83 @@
         }
       ]
     },
+    "Q-25": {
+      "doi_tuong": "Hàn Giao Ấu",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-25/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game, một thế đứng",
+        "co_goc": [54, 44]
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-25/U.png",
+          "chu_thich": "Hàn Giao Ấu 54x44, 39 khung: giao non thở, bò uốn lưng, chạy, thu mình lao cắn, trúng đòn, chết gục, ngẩng cổ hít rồi phả sương; vảy xanh phủ sương, vây lụa, mầm sừng, râu mảnh",
+          "co_goc": [54, 44],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Hà sương",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 38,
+            "di": {
+              "tru": 0.62,
+              "sai": 7,
+              "quang": 11.3
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 11,
+              "quang": 32.4
+            }
+          },
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
     "Q-29": {
       "phuong_an": [
         {
@@ -3887,6 +3964,72 @@
           "co_goc": [66, 50],
           "so_khung": 2,
           "ngay": "2026-12-21"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-29/U.png",
+          "chu_thich": "Huyền Băng Giao 66x50, 39 khung: thở, bò uốn lưng, chạy, lao bổ sừng, trúng đòn, chết gục gãy băng, chồm giậm chân cho trụ băng trồi lên; tinh thể băng dọc lưng, sừng pha lê chẻ nhánh",
+          "co_goc": [66, 50],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Băng trụ",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 44,
+            "di": {
+              "tru": 0.62,
+              "sai": 8.4,
+              "quang": 13.5
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 13,
+              "quang": 38.2
+            }
+          },
+          "ngay": "2026-12-24"
         }
       ]
     },
@@ -3900,6 +4043,72 @@
           "co_goc": [72, 56],
           "so_khung": 2,
           "ngay": "2026-12-21"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-30/U.png",
+          "chu_thich": "Hàn Giao Hộ Vệ 72x56, 39 khung: thở, bước nặng, chạy tung bụi, hạ đầu húc rồi hất sừng, trúng đòn, chết gục, dựng tấm giáp lưng lộ khe sáng; giáp xương rêu, chuỳ đuôi, sừng gãy, sẹo mắt",
+          "co_goc": [72, 56],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Dựng giáp",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 50,
+            "di": {
+              "tru": 0.62,
+              "sai": 8.6,
+              "quang": 13.9
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 12.6,
+              "quang": 37.1
+            }
+          },
+          "ngay": "2026-12-24"
         }
       ]
     },
@@ -4910,6 +5119,83 @@
               "tru": 0.42,
               "sai": 11,
               "quang": 26.2
+            }
+          },
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-44": {
+      "doi_tuong": "Tàn Ảnh Giao",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-44/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game, một thế đứng",
+        "co_goc": [58, 44]
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-44/U.png",
+          "chu_thich": "Tàn Ảnh Giao 58x44, 39 khung: bóng giao mờ sương, đốt sống sáng, cổ mang cùm xích đứt; thở, bò, chạy kéo tàn ảnh, lao cắn, trúng đòn, chết tan sương, giật xích ghìm cổ tới khi vỡ",
+          "co_goc": [58, 44],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Vùng xiềng",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 38,
+            "di": {
+              "tru": 0.62,
+              "sai": 7.4,
+              "quang": 11.9
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 12,
+              "quang": 35.3
             }
           },
           "ngay": "2026-12-24"
