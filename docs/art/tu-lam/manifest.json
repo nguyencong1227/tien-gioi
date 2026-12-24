@@ -11091,7 +11091,7 @@
           "chu": "U",
           "ten": "tự làm v2, nhiều khung",
           "anh": "T-22/U.png",
-          "chu_thich": "Ngọc Diện Hồ Cơ 64x64, 39 khung: hồ nữ đài các áo lụa hồng, mặt ngọc tai cáo, búi tóc trâm vàng, ba đuôi kem, quạt vàng; hất quạt ra gió hồng và hồ hoả, tách hai ảo ảnh, chết khuỵu giữa vạt váy",
+          "chu_thich": "Ngọc Diện Hồ Cơ 64x64, 39 khung: hồ nữ đài các áo lụa hồng, mặt ngọc tai cáo, búi tóc trâm vàng, chùm đuôi kem, quạt vàng; hất quạt ra gió hồng và hồ hoả, tách hai ảo ảnh, chết khuỵu giữa vạt váy",
           "co_goc": [64, 64],
           "so_khung": 39,
           "dong_tac": [
@@ -11481,6 +11481,72 @@
           "co_goc": [88, 80],
           "so_khung": 2,
           "ngay": "2026-12-23"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "T-27/U.png",
+          "chu_thich": "Thính Pháp Viên Vương 88x80, 39 khung: vượn trắng hộ pháp đứng tấn, áo tăng cam vắt chéo, chuỗi hạt gỗ, dựng chưởng, vòng kim quang; đẩy chưởng vàng, ngồi thiền chuông vàng úp thân, chết ngã ngửa",
+          "co_goc": [88, 80],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Kim Cương Hộ Thể",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 71,
+            "di": {
+              "tru": 0.62,
+              "sai": 11,
+              "quang": 17.7
+            },
+            "chay": {
+              "tru": 0.5,
+              "sai": 17,
+              "quang": 34
+            }
+          },
+          "ngay": "2026-12-25"
         }
       ]
     },
@@ -11494,6 +11560,72 @@
           "co_goc": [88, 80],
           "so_khung": 2,
           "ngay": "2026-12-23"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "T-28/U.png",
+          "chu_thich": "Bạch Sát Hổ Vương 88x80, 39 khung: hổ trắng vằn đen rình thấp, giọt máu đỏ giữa trán, mắt xanh, cỏ lưỡi dao mọc dưới chân; vồ xé vuốt bạc, quạt lưỡi cỏ dựng sau lưng, chết thì cỏ rụi",
+          "co_goc": [88, 80],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Bạch Hổ Liệt Sát",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 71,
+            "di": {
+              "tru": 0.62,
+              "sai": 15,
+              "quang": 24.2
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 23,
+              "quang": 67.6
+            }
+          },
+          "ngay": "2026-12-25"
         }
       ]
     },
@@ -11507,6 +11639,72 @@
           "co_goc": [96, 88],
           "so_khung": 2,
           "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "T-29/U.png",
+          "chu_thich": "U Hùng Vương 96x88, 39 khung: gấu nâu khổng lồ đứng thẳng, thệ ấn chim băng trên ngực, đá phủ tuyết trên vai; giáng chưởng trồi đá băng, gầm xoè đôi cánh băng sau lưng, chết ngã ngửa",
+          "co_goc": [96, 88],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Tuyết Bằng Thệ Ấn",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 79,
+            "di": {
+              "tru": 0.62,
+              "sai": 12,
+              "quang": 19.4
+            },
+            "chay": {
+              "tru": 0.5,
+              "sai": 18,
+              "quang": 36
+            }
+          },
+          "ngay": "2026-12-25"
         }
       ]
     },
@@ -16018,7 +16216,187 @@
           "chu": "T",
           "ten": "tự làm v1",
           "anh": "CD-07/T.png",
-          "chu_thich": "lái buôn Vọng Sương 128x128: nón lá rộng vành quai đỏ, râu tóc hoa râm, áo tím xám nẹp vàng, gùi mây chất cuộn vải, tay giơ xâu tiền; theo thân NPC-08 (trước dùng chung ảnh Mạc Thông)",
+          "chu_thich": "lái buôn Vọng Sương 128x128: nón lá rộng vành quai đỏ, râu tóc hoa râm, áo tím xám khuy vàng, khăn ngọc quấn cổ, gùi mây chất cuộn vải, tay giơ xâu tiền; theo thân NPC-08",
+          "co_goc": [128, 128],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CD-08": {
+      "doi_tuong": "Chân dung hộp thoại: Hồ Thiết",
+      "nhom": "NPC",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CD-08/T.png",
+          "chu_thich": "thợ rèn Vọng Sương: da sạm, khăn đỏ trùm đầu thắt nút, râu nâu, áo đỏ đất, tạp dề đen, giơ kìm kẹp phôi sắt nung sáng",
+          "co_goc": [128, 128],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CD-09": {
+      "doi_tuong": "Chân dung hộp thoại: Thôi Tuyết Phong",
+      "nhom": "NPC",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CD-09/T.png",
+          "chu_thich": "trạm trưởng Hàn Vân: mũ lông sói xám chóp lam đính ngọc, cổ lông, râu bạc, áo lam băng khuy ngọc, gậy treo đèn ánh lam đọng tuyết",
+          "co_goc": [128, 128],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CD-10": {
+      "doi_tuong": "Chân dung hộp thoại: Kỳ Thiên Lộc",
+      "nhom": "NPC",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CD-10/T.png",
+          "chu_thich": "lái buôn Hàn Vân: mũ da che tai lót lông ngà, mặt nhẵn tươi cười, áo lam xám nẹp vàng, gùi vải, hai ngón kẹp một đồng tiền sáng",
+          "co_goc": [128, 128],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CD-11": {
+      "doi_tuong": "Chân dung hộp thoại: Lô Băng Thiết",
+      "nhom": "NPC",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CD-11/T.png",
+          "chu_thich": "thợ rèn Hàn Vân: khăn choàng lam trùm đầu phủ hai vai, râu xám, áo màu mận, tạp dề xám thép, dựng búa lớn bên vai",
+          "co_goc": [128, 128],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CD-12": {
+      "doi_tuong": "Chân dung hộp thoại: Huyền Cơ",
+      "nhom": "NPC",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CD-12/T.png",
+          "chu_thich": "thủ môn bí cảnh: mũ áo lam trùm đầu nẹp sáng, trán khuất bóng, râu bạc dài, gậy cong treo đèn vàng có quầng và tua đỏ",
+          "co_goc": [128, 128],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CD-13": {
+      "doi_tuong": "Chân dung hộp thoại: Mộc Diên",
+      "nhom": "NPC",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CD-13/T.png",
+          "chu_thich": "lão đan sư: tóc bạc búi kim quan đính ngọc, râu chẻ đôi, áo vàng đất viền ngà, tay cầm quạt lá, lò đan đỏ lửa bốc khói lục",
+          "co_goc": [128, 128],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CD-14": {
+      "doi_tuong": "Chân dung hộp thoại: Tô Linh Ấn",
+      "nhom": "NPC",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CD-14/T.png",
+          "chu_thich": "lão phù sư: mũ cao sẫm đính ngọc, ria rủ râu dê bạc, bút lông gài tai, áo tím nẹp tím nhạt, hai ngón kẹp lá phù vàng nét son",
+          "co_goc": [128, 128],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CD-15": {
+      "doi_tuong": "Chân dung hộp thoại: Đồng Lão Thiết",
+      "nhom": "NPC",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CD-15/T.png",
+          "chu_thich": "lão thợ rèn Tuyết Đao: mũ viền lông nâu xám, râu bạc dài thắt vòng gỗ, da sói còn đầu choàng vai, tạp dề da, giơ lưỡi đao mép nung đỏ",
+          "co_goc": [128, 128],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CD-16": {
+      "doi_tuong": "Chân dung hộp thoại: Ngô Cự",
+      "nhom": "NPC",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CD-16/T.png",
+          "chu_thich": "quan úy Tuyết Đao: mũ sắt sống vàng chỏm lông xanh, che gáy, ria tỉa, giáp lá xếp hàng, cầu vai ba lớp, giáo ngạnh tua trắng",
+          "co_goc": [128, 128],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CD-17": {
+      "doi_tuong": "Chân dung hộp thoại: Chu Bách Lượng",
+      "nhom": "NPC",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CD-17/T.png",
+          "chu_thich": "lái buôn qua ải: mũ nỉ rộng vành cài lông đỏ, mặt gầy cười, râu dê, áo vàng đất nẹp vàng, gùi vải, tay giơ bàn tính",
+          "co_goc": [128, 128],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CD-18": {
+      "doi_tuong": "Chân dung hộp thoại: Đỗ Thập Tam Nương",
+      "nhom": "NPC",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CD-18/T.png",
+          "chu_thich": "NỮ tán tu: tóc búi cao cài trâm hạt đỏ, tóc mai dài, mắt lục, áo lục nẹp vàng, tay giữ cung lớn, ống tên sau vai",
+          "co_goc": [128, 128],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CD-19": {
+      "doi_tuong": "Chân dung hộp thoại: Đoan Mộc Thu",
+      "nhom": "NPC",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CD-19/T.png",
+          "chu_thich": "người xem cờ: khăn nho sinh đai lam buông dải, ria mảnh, áo lam ngọc nẹp trắng, hai ngón kẹp quân cờ trắng trên bàn cờ vây",
           "co_goc": [128, 128],
           "so_khung": 1,
           "ngay": "2026-12-25"
@@ -16514,6 +16892,126 @@
           "co_goc": [24, 24],
           "so_khung": 1,
           "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "CD-20": {
+      "doi_tuong": "Chân dung hộp thoại: Lạc Thanh Sơn",
+      "nhom": "NPC",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CD-20/T.png",
+          "chu_thich": "lão tiều phu: nón lá, râu bạc dài, áo vải nâu vá, đòn gánh tre ngang vai treo hai bó củi, rìu cắm trong bó bên phải",
+          "co_goc": [128, 128],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CD-21": {
+      "doi_tuong": "Chân dung hộp thoại: Lỗ Trọng",
+      "nhom": "NPC",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CD-21/T.png",
+          "chu_thich": "đô úy giữ cổng nam: mũ trụ thép ngù đỏ, râu quai nón đen, giáp vảy, áo choàng đỏ, đao bản lớn dựng bên vai",
+          "co_goc": [128, 128],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CD-22": {
+      "doi_tuong": "Chân dung hộp thoại: Đàm bà",
+      "nhom": "NPC",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CD-22/T.png",
+          "chu_thich": "BÀ lão bán đèn: khăn đỏ gạch trùm đầu thắt dưới cằm, tóc bạc rẽ ngôi, sào treo hai đèn lồng đỏ thắp sáng",
+          "co_goc": [128, 128],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CD-23": {
+      "doi_tuong": "Chân dung hộp thoại: Cố Tẫn",
+      "nhom": "NPC",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CD-23/T.png",
+          "chu_thich": "lính ải trẻ: tóc đuôi ngựa buộc cao, dải trán đỏ, sẹo trên má, giáp cũ nứt, tay miết đá mài trên lưỡi đao toé lửa",
+          "co_goc": [128, 128],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CD-24": {
+      "doi_tuong": "Chân dung hộp thoại: Thanh Tố",
+      "nhom": "NPC",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CD-24/T.png",
+          "chu_thich": "NỮ đạo cô dò tin: mũ trùm tím nẹp trắng, mạng mỏng che nửa mặt, hai ngón kẹp mảnh sổ xé dính máu, phất trần trắng sau vai",
+          "co_goc": [128, 128],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CD-25": {
+      "doi_tuong": "Chân dung hộp thoại: Tạ Hoài Chu",
+      "nhom": "NPC",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CD-25/T.png",
+          "chu_thich": "phong chủ ghi sổ: mũ quan đen hai cánh ngang, mặt tái, ria rủ râu dê, áo đen viền đỏ, sổ mở, bút lông nhỏ giọt mực đỏ đen",
+          "co_goc": [128, 128],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CD-26": {
+      "doi_tuong": "Chân dung hộp thoại: Mặc Lão Thiết",
+      "nhom": "NPC",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CD-26/T.png",
+          "chu_thich": "thợ rèn đồ đeo: kính vành đồng đẩy lên trán, râu xám chẻ đôi, tạp dề da cài búa nhỏ, tay giơ ngọc bội đỏ treo dây",
+          "co_goc": [128, 128],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CD-27": {
+      "doi_tuong": "Chân dung hộp thoại: Hải Lão Thiết",
+      "nhom": "NPC",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CD-27/T.png",
+          "chu_thich": "thợ rèn bến nước: khăn vảy giao long đuôi vây cá, râu dài xanh bạc, tạp dề da cá, lưỡi kiếm nung lửa xanh, chậu lửa ma",
+          "co_goc": [128, 128],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
         }
       ]
     }
