@@ -279,7 +279,7 @@ export const FLEE_SWARM_RADIUS = 250;
 export const FLEE_SWARM = 4;
 export const FLEE_CLEAR_RADIUS = 380;
 /** Dò vật cản trước mặt (px) khi chọn hướng chạy. */
-const FLEE_PROBE_PX = 56;
+export const FLEE_PROBE_PX = 56;
 
 /** Đếm bộ đếm của dòng nối rút lui vào vòng săn (như `botKitStats`): lần vào chế độ rút, số khung chạy flee, số lần bấm chiêu khi đang rút/hồi phục (phải luôn 0), và số khung đứng hồi phục (#2032 việc 1). */
 export const botFleeStats = { entered: 0, frames: 0, castsWhileFleeing: 0, recoverFrames: 0 };
