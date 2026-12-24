@@ -1,9 +1,13 @@
 // Vùng ẩn (#2663, docs/THIET_KE_VUNG_AN.md): chọn chỗ đang mở và làm sạch chỗ quay về. Không `Math.random`, không ghi state.
 import { createHmac } from "node:crypto";
-import { MAPS, getMap, PLAYER_RADIUS } from "@tien-gioi/shared";
+import { ITEM_BY_ID, MAPS, PLAYER_RADIUS, expMultOf, getMap } from "@tien-gioi/shared";
 import type { Player } from "../schema";
 import type { HiddenZoneDef } from "../hidden/zones";
 import type { PlayerCtrl, World } from "../world";
+import { giveItem } from "./inventory";
+import { spawnLoot } from "./loot";
+import { gainExp } from "./progression";
+import { changeCoin } from "./wallet";
 
 /** Nhịp kiểm vị trí (tick): nửa giây, không cần mỗi tick. */
 export const HIDDEN_CHECK_EVERY_TICKS = 10;
@@ -70,6 +74,35 @@ function canMove(w: World, sid: string, p: Player, c: PlayerCtrl): boolean {
   );
 }
 
+/** Được xin truyền thừa: còn sống, còn kết nối, không đang chuyển, chưa nhận (theo sổ đang nhớ) và không có lần ghi sổ nào đang chạy. */
+function canClaim(w: World, sid: string, p: Player, c: PlayerCtrl, zoneId: string): boolean {
+  return !(
+    p.dead ||
+    c.limbo ||
+    c.travelling ||
+    c.heritageBusy ||
+    w.ghosts.has(sid) ||
+    c.soul.heritage?.includes(zoneId)
+  );
+}
+
+/** Trao truyền thừa. Người gọi PHẢI ghi sổ linh hồn thành công TRƯỚC (mất hơn nhân đôi); túi đầy thì món rơi dưới chân, chỉ chủ nhặt trước. */
+export function payHeritage(w: World, sid: string, zone: HiddenZoneDef): void {
+  const h = zone.heritage;
+  const p = w.state.players.get(sid);
+  const c = w.ctrl.get(sid);
+  if (!h || !p || !c) return;
+  if (h.exp > 0) gainExp(w, sid, p, h.exp, expMultOf(c.soul.unlocks));
+  if (h.coin > 0) changeCoin(w, sid, h.coin);
+  for (const it of h.items) {
+    if (!Object.hasOwn(ITEM_BY_ID, it.itemId)) continue;
+    const left = giveItem(w, sid, it.itemId, it.count);
+    if (left > 0) spawnLoot(w, it.itemId, left, p.x, p.y, sid);
+  }
+  w.events.toast(sid, { text: "Ngươi đã nhận được truyền thừa của nơi này.", tone: "good" });
+  w.audit?.("hidden.heritage", { name: p.name, zone: zone.id, exp: h.exp, coin: h.coin });
+}
+
 /**
  * Lối vào (bản đồ nguồn) và lối ra (vùng ẩn). Một điểm chỉ kích hoạt khi người đó đã ở NGOÀI bán kính trước đó (`hiddenArmed`): ra khỏi vùng ẩn thì đứng đúng chỗ lối vào,
  * không bị chuyển vào lại ngay. Không ghi state (patch 0 byte), không `Math.random`. Không đủ điều kiện thì IM LẶNG. Phòng không có vùng thì thoát ngay.
@@ -89,6 +122,9 @@ export function tickHiddenZones(w: World) {
           c.hiddenWarned = true;
           w.events.toast(sid, { text: HIDDEN_WARNING, tone: "bad" });
         }
+        const h = zone.heritage;
+        if (h && Math.hypot(p.x - h.x, p.y - h.y) <= h.r && canClaim(w, sid, p, c, zone.id))
+          w.onHeritage?.(sid, zone);
         if (Math.hypot(p.x - zone.exit.x, p.y - zone.exit.y) <= zone.exit.r) {
           inside = true;
           move = { kind: "exit" };

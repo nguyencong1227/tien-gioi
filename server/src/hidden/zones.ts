@@ -17,6 +17,15 @@ export interface HiddenZoneDef {
   reqRealm: number;
   /** Lối ra (px trên `mapId`): bước vào thì về chỗ cũ; máy chủ tự phát hiện, không có tin nhắn */
   exit: Readonly<{ x: number; y: number; r: number }>;
+  /** Truyền thừa: điểm (px trên `mapId`) bước vào thì nhận thưởng, MỖI LINH HỒN MỘT LẦN mỗi vùng (sổ `Soul.heritage`). Bỏ trống = vùng không có thưởng. */
+  heritage?: Readonly<{
+    x: number;
+    y: number;
+    r: number;
+    exp: number;
+    coin: number;
+    items: readonly Readonly<{ itemId: string; count: number }>[];
+  }>;
 }
 
 export const HIDDEN_ZONES: readonly HiddenZoneDef[] = [];

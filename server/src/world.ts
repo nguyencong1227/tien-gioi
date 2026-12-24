@@ -110,6 +110,8 @@ export interface PlayerCtrl {
   travelling?: boolean;
   /** Vùng ẩn (`systems/hidden-zone.ts`): đã ở ngoài mọi điểm vào / ra nên lần bước vào kế tiếp được tính */
   hiddenArmed?: boolean;
+  /** Đang ghi sổ truyền thừa (chặn xin lần hai trong lúc chờ) */
+  heritageBusy?: boolean;
   /** Đã báo lời cảnh báo nguy hiểm của vùng ẩn trong phiên này */
   hiddenWarned?: boolean;
   /** Túi đồ: chỉ chủ túi nhận được qua tin nhắn `inv`, không nằm trong state chung */
@@ -447,6 +449,8 @@ export class World {
   hiddenZones: readonly HiddenZoneDef[] = [];
   hiddenSecret: string | undefined;
   onHiddenMove: ((sid: string, move: HiddenMove) => void) | null = null;
+  /** Đứng ở điểm truyền thừa (chưa nhận): phòng ghi sổ linh hồn rồi mới trao (`payHeritage`). `null` = tắt. */
+  onHeritage: ((sid: string, zone: HiddenZoneDef) => void) | null = null;
   /**
    * Gặp chặn đường (mục 52, `systems/ambush.ts`): cấu hình chạy của phòng. `null` = TẮT (MẶC ĐỊNH: bản chạy thật không đổi cho tới nghiệm thu CD10; mọi hàm của system thoát ngay,
    * đường nóng không tốn gì). `WorldRoom` đặt từ `AMBUSH` (`server/src/systems/ambush-config.ts`); test đơn vị dựng bằng `createAmbushRuntime`.
