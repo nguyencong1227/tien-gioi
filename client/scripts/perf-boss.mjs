@@ -1,5 +1,4 @@
-import { getChromeGpuFlags } from "./chrome-gpu.mjs";
-/* global console, setTimeout, fetch */
+/* global console, setTimeout */
 /**
  * Đo HIỆU NĂNG của cơ chế TRÙM phía client (QUYET_DINH_M3 mục 42, issue T4 #873, mục "đo `?perf=1`"): so khung hình khi trùm đứng yên (nền) với khi trùm chạy ĐỦ cơ chế
  * (vùng cảnh báo vành khuyên mỗi 1,5 s, gồng / đáp trên thân + tiếng, giáp + vầng giáp + số bay xanh, gọi quái con, đổi giai đoạn, đòn dồn lên trùm 10 lần / giây).
@@ -10,13 +9,12 @@ import { getChromeGpuFlags } from "./chrome-gpu.mjs";
  */
 import http from "node:http";
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import process from "node:process";
-import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import WebSocket from "ws";
 import { freePort } from "./free-port.mjs";
+import { launchChrome } from "./chrome-launch.mjs";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -98,36 +96,12 @@ async function main() {
   });
   const HTTP_PORT = await freePort();
   await new Promise((r) => server.listen(HTTP_PORT, "127.0.0.1", r));
-  const CDP_PORT = await freePort();
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tg-perf-boss-"));
-  const chrome = spawn(
-    "google-chrome",
-    [
-      "--headless=new",
-      "--no-sandbox",
-      ...getChromeGpuFlags(),
-      `--remote-debugging-port=${CDP_PORT}`,
-      `--user-data-dir=${tmp}`,
-      "about:blank",
-    ],
-    { stdio: "ignore", detached: true },
-  );
+  // Chrome qua `launchChrome` (chờ page target, thử lại một lần, dọn CẢ NHÓM tiến trình khi node thoát / nhận tín hiệu: #2621, #2625)
+  const launched = await launchChrome({ name: "perf-boss" });
   const rows = [];
   const pageErrors = [];
   try {
-    let page = null;
-    for (let i = 0; i < 100 && !page; i++) {
-      try {
-        page =
-          (await (await fetch(`http://127.0.0.1:${CDP_PORT}/json`)).json()).find(
-            (t) => t.type === "page",
-          ) ?? null;
-      } catch {
-        // Chrome chưa mở cổng
-      }
-      if (!page) await sleep(150);
-    }
-    if (!page) throw new Error("Không tìm thấy Chrome page target.");
+    const page = launched.page;
     const ws = new WebSocket(page.webSocketDebuggerUrl);
     await new Promise((res, rej) => {
       ws.onopen = res;
@@ -225,13 +199,8 @@ async function main() {
       await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: reg.result.identifier });
     }
   } finally {
-    try {
-      process.kill(-chrome.pid, "SIGKILL");
-    } catch {
-      chrome.kill("SIGKILL");
-    }
     server.close();
-    fs.rmSync(tmp, { recursive: true, force: true });
+    await launched.close();
   }
 
   if (pageErrors.length)

@@ -10,13 +10,11 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import os from "node:os";
 import process from "node:process";
-import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import WebSocket from "ws";
 import { freePort } from "./free-port.mjs";
-import { getChromeGpuFlags } from "./chrome-gpu.mjs";
+import { launchChrome } from "./chrome-launch.mjs";
 import { createStaticDistServer, NETWORK_PROFILES, median } from "./measure-4g.mjs";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -33,32 +31,12 @@ if (!fs.existsSync(DIST)) throw new Error(`Không có ${DIST}: chạy 'npm run b
 const server = createStaticDistServer(DIST);
 const HTTP_PORT = await freePort();
 await new Promise((r) => server.listen(HTTP_PORT, "127.0.0.1", r));
-const CDP_PORT = await freePort();
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tg-login-4g-"));
-const chrome = spawn(
-  "google-chrome",
-  [
-    "--headless=new",
-    `--remote-debugging-port=${CDP_PORT}`,
-    `--user-data-dir=${tmp}`,
-    "--no-sandbox",
-    "--disable-dev-shm-usage",
-    ...getChromeGpuFlags(),
-    "about:blank",
-  ],
-  { stdio: "ignore" },
-);
+// Chrome qua `launchChrome` (chờ page target, thử lại một lần, dọn CẢ NHÓM tiến trình khi node thoát / nhận tín hiệu: #2621, #2625); giữ cờ `--disable-dev-shm-usage` như trước
+const launched = await launchChrome({ name: "login-4g", extraArgs: ["--disable-dev-shm-usage"] });
+const CDP_PORT = launched.cdpPort;
 const origin = `http://127.0.0.1:${HTTP_PORT}`;
 const out = {};
 try {
-  for (let i = 0; i < 300; i++) {
-    try {
-      if ((await fetch(`http://127.0.0.1:${CDP_PORT}/json/version`)).ok) break;
-    } catch {
-      /* chờ Chrome */
-    }
-    await sleep(100);
-  }
   const once = async (profile) => {
     const tab = await (
       await fetch(`http://127.0.0.1:${CDP_PORT}/json/new?about:blank`, { method: "PUT" })
@@ -146,12 +124,7 @@ try {
     );
   }
 } finally {
-  chrome.kill();
   server.close();
-  try {
-    fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
-  } catch {
-    /* bỏ qua */
-  }
+  await launched.close();
 }
 process.exit(0);

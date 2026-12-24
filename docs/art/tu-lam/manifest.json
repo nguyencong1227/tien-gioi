@@ -1711,6 +1711,214 @@
         }
       ]
     },
+    "HU-55": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-55/T.png",
+          "chu_thich": "Huyết Ảnh Xuyên Tâm (Vô sắc, line): VẼ RIÊNG: mài đầu ngón trỏ trên đá tới bật máu, điểm một chỉ mảnh xuyên qua; để lại một lỗ nhỏ rỉ máu mãi, ma niệm quấn cổ tay",
+          "co_goc": [188, 84],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-56": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-56/T.png",
+          "chu_thich": "Sư Tử Hống (Vô sắc, cone): VẼ RIÊNG: khí từ bụng dâng lên họng, đầu sư tử hiện ra há miệng gầm, sóng âm toả nửa vòng từng lớp, đá vụn nảy khỏi đất",
+          "co_goc": [120, 200],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-57": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-57/T.png",
+          "chu_thich": "Cầm Long Khấu (Vô sắc, cone): VẼ RIÊNG: cánh tay vảy sắt vươn ra, năm ngón như gọng kìm khoá cổ tay địch, ấn quyết trên tay địch vỡ, rồi giật về",
+          "co_goc": [128, 132],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-58": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-58/T.png",
+          "chu_thich": "Hóa Huyết Phệ Nguyên (Vô sắc, cone): VẼ RIÊNG: máu mình bốc cháy đúc thành lưỡi đao rộng, bổ một vòng; máu địch tan thành giọt bay ngược về người dùng",
+          "co_goc": [116, 208],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-59": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-59/T.png",
+          "chu_thich": "Long Tượng Hộ Thể (Vô sắc, self): VẼ RIÊNG: tường thành mọc quanh chân, đầu voi trắng dựng sau lưng, rồng vàng quấn quanh; pháp thuật dội vào vỡ tan",
+          "co_goc": [148, 148],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-68": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-68/T.png",
+          "chu_thich": "Lôi Hỏa Chưởng (Lôi, cone): VẼ RIÊNG: chưởng đẩy ra, ba đường sấm dẫn trước, lửa chạy theo đúng đường sấm; cương thi trúng phải hoá than rồi tan tro",
+          "co_goc": [112, 172],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-69": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-69/T.png",
+          "chu_thich": "Âm Lôi Chấn Hồn (Lôi, fan): VẼ RIÊNG: sấm đen không ánh sáng đánh vào quả chuông khói, chuông lắc, bóng chuông rung nhoè hai bên; để lại lửa dấu hồn",
+          "co_goc": [164, 236],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-70": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-70/T.png",
+          "chu_thich": "Lôi Âm (Lôi, ground): VẼ RIÊNG: ấn đồng khắc sấm nện xuống, đất in dấu ấn sáng, tiếng sét dội từng vòng gãy khúc, sao choáng xoay",
+          "co_goc": [156, 156],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-71": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-71/T.png",
+          "chu_thich": "Tử Điện Xuyên Vân (Lôi, bolt): VẼ RIÊNG, 4 khung bay + 5 khung trúng: trâm tím kéo tia sét mảnh xuyên qua vành mây; trúng thì sét chạy rễ, trâm cắm rung",
+          "co_goc": [168, 104],
+          "so_khung": 9,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-72": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-72/T.png",
+          "chu_thich": "Thực Hồn Nhất Chỉ (Âm, cone): VẼ RIÊNG: ngón tay đen như nhúng mực chấm tới, mực loang thành vết bầm tím vàng ăn dần ra, hồn rỉ khói về đầu ngón",
+          "co_goc": [108, 140],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-73": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-73/T.png",
+          "chu_thich": "Tịch Dạ Phân Ảnh (Âm, fan): VẼ RIÊNG: màn đêm không trăng trùm xuống, một kiếm tách thành năm bóng kiếm đen; vết cắt mảnh như chỉ rồi rỉ máu",
+          "co_goc": [164, 240],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-74": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-74/T.png",
+          "chu_thich": "Thực Phách Âm Trảo (Âm, cone): VẼ RIÊNG: bàn tay xương tím móc vào đốm khí của địch, giật rách khí ra; đốm khí còn năm vết móng tím, tê cóng dần",
+          "co_goc": [112, 144],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-75": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-75/T.png",
+          "chu_thich": "Khô Mạch Đoạn Lưu (Âm, cone): VẼ RIÊNG: hình người lộ kinh mạch sáng, một chỉ điểm trúng ngực, mạch thâm đen dần từng đoạn ra tới tay chân, thân khô nứt",
+          "co_goc": [112, 152],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-76": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-76/T.png",
+          "chu_thich": "Huyết Trảo Phá Mạch (Vô sắc, cone): VẼ RIÊNG: dải lụa trắng tung ra, năm ngón máu cào dọc, lụa rách thành sáu mảnh, máu theo năm đường chảy không dứt",
+          "co_goc": [104, 144],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-77": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-77/T.png",
+          "chu_thich": "Bạch Cốt Hồng Nhan (Vô sắc, cone): VẼ RIÊNG: giai nhân hiện ra giữa phấn hồng, phấn nứt lộ nửa mặt xương, rồi đầu lâu cài trâm lao tới cắn, tan thành phấn",
+          "co_goc": [120, 156],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-78": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-78/T.png",
+          "chu_thich": "Nhiếp Hồn Đoạt Phách (Vô sắc, cone): VẼ RIÊNG: đôi mắt mở, vòng thôi miên chụp tới, hồn bị rút khỏi thân kéo vào mắt; thân còn lại đứng như tượng gỗ, mang dấu hồn",
+          "co_goc": [120, 156],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
     "HU-88": {
       "phuong_an": [
         {
@@ -8853,6 +9061,72 @@
           "co_goc": [64, 64],
           "so_khung": 2,
           "ngay": "2026-12-05"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "T-01/U.png",
+          "chu_thich": "Xích Mãng 64x64, 39 khung: thở, trườn, lao, phóng cắn, trúng đòn, chết lật bụng, phồng họng phun độc; mang bành văn mắt, hai sừng vàng, vảy thoi vàng",
+          "co_goc": [64, 64],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Phun độc",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 57,
+            "di": {
+              "tru": 1,
+              "sai": 15,
+              "quang": 15
+            },
+            "chay": {
+              "tru": 1,
+              "sai": 15,
+              "quang": 15
+            }
+          },
+          "ngay": "2026-12-24"
         }
       ]
     },
@@ -8866,6 +9140,72 @@
           "co_goc": [80, 72],
           "so_khung": 2,
           "ngay": "2026-12-05"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "T-02/U.png",
+          "chu_thich": "Hắc Giao 80x72, 39 khung: thở, bò uốn lưng, chạy, vươn cổ táp, trúng đòn, chết gục, gầm gọi vực xoáy quanh mình rồi nổ; vây lưng căng buồm, sừng hươu bạc, đốm lân quang, đuôi quạt",
+          "co_goc": [80, 72],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Vực xoáy",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 65,
+            "di": {
+              "tru": 0.62,
+              "sai": 11.4,
+              "quang": 18.4
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 17,
+              "quang": 50
+            }
+          },
+          "ngay": "2026-12-24"
         }
       ]
     },

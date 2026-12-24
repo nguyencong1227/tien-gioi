@@ -19,13 +19,11 @@
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
-import os from "node:os";
 import process from "node:process";
-import { spawn } from "node:child_process";
 import { fileURLToPath, URLSearchParams } from "node:url";
 import WebSocket from "ws";
 import { freePort } from "./free-port.mjs";
-import { getChromeGpuFlags } from "./chrome-gpu.mjs";
+import { launchChrome } from "./chrome-launch.mjs";
 import {
   AVATAR_PACK_URL,
   avatarPackFile,
@@ -249,38 +247,15 @@ async function runLeakTest() {
   const HTTP_PORT = await freePort();
   await new Promise((resolve) => server.listen(HTTP_PORT, "127.0.0.1", resolve));
 
-  const CDP_PORT = await freePort();
-  const tmpChromeDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-leak-test-"));
-
-  const chromeProcess = spawn("google-chrome", [
-    "--headless=new",
-    `--remote-debugging-port=${CDP_PORT}`,
-    "--enable-precise-memory-info", // không có cờ này performance.memory bị làm nhiễu / lượng tử hoá (±2 MB), phép đo heap dao động
-    `--user-data-dir=${tmpChromeDir}`,
-    "--no-sandbox",
-    "--disable-dev-shm-usage",
-    ...getChromeGpuFlags(),
-    "about:blank",
-  ]);
+  // Chrome qua `launchChrome` (chờ page target, thử lại một lần, dọn CẢ NHÓM tiến trình khi node thoát / nhận tín hiệu: #2621, #2625); giữ cờ như trước.
+  // `--enable-precise-memory-info`: không có cờ này performance.memory bị làm nhiễu / lượng tử hoá (±2 MB), phép đo heap dao động
+  const launched = await launchChrome({
+    name: "leak-test",
+    extraArgs: ["--enable-precise-memory-info", "--disable-dev-shm-usage"],
+  });
+  const CDP_PORT = launched.cdpPort;
 
   try {
-    // 30 s (không phải 4 s): lần mở Chrome đầu tiên trên runner CI lạnh có thể chậm (run đầu của #398 đỏ vì 15 s không đủ)
-    let chromeUp = false;
-    for (let i = 0; i < 300; i++) {
-      try {
-        const res = await fetch(`http://127.0.0.1:${CDP_PORT}/json/version`);
-        if (res.ok) {
-          chromeUp = true;
-          break;
-        }
-      } catch {
-        // Đợi Chrome
-      }
-      await sleep(100);
-    }
-    // Báo rõ (giống measure-mobile-perf.mjs) thay vì nổ ECONNREFUSED ở fetch(/json/new) bên dưới
-    if (!chromeUp) throw new Error("Chrome headless không khởi động kịp sau 30 giây.");
-
     const newTabRes = await fetch(`http://127.0.0.1:${CDP_PORT}/json/new?about:blank`, {
       method: "PUT",
     });
@@ -617,13 +592,8 @@ async function runLeakTest() {
     console.log("🎉 KHÔNG CÓ RÒ RỈ TÀI NGUYÊN! TẤT CẢ CHỈ SỐ ỔN ĐỊNH.");
     cdpWs.close();
   } finally {
-    chromeProcess.kill("SIGKILL");
     server.close();
-    try {
-      fs.rmSync(tmpChromeDir, { recursive: true, force: true });
-    } catch {
-      // Bỏ qua
-    }
+    await launched.close();
   }
 }
 
