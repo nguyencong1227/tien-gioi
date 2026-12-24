@@ -320,6 +320,16 @@
       "mapId": "han_van",
       "files": [
         {
+          "path": "map-han_van/props.json",
+          "bytes": 597,
+          "sha256": "d4927006df658cb15d573a328ea51e7513232473e697589d14d660629a004e86"
+        },
+        {
+          "path": "map-han_van/props.png",
+          "bytes": 5352,
+          "sha256": "ac78684659236ba81e14837ea68fddd0f656d6fe6d2626fb4c5a0dbd577cdbed"
+        },
+        {
           "path": "map-han_van/scenery.json",
           "bytes": 17675,
           "sha256": "435e4758b813b586849d6abb409efd1974a6086ed539604085d0899fbf742a2b"
@@ -335,7 +345,7 @@
           "sha256": "d1975aec884f726b18b1ad6fd4e8f858eb612073bfb24e88f9539531908892dd"
         }
       ],
-      "bytes": 199407
+      "bytes": 205356
     },
     {
       "id": "map:ho_lam_hai",

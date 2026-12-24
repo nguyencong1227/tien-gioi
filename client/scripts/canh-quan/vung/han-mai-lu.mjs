@@ -1098,14 +1098,14 @@ function nenKhe() {
 }
 
 /**
- * Hình của từng loại vật đặt tay (`PROP_KINDS` ở shared, docs/VUNG_AN.md): `hinh` neo giữa cạnh đáy; `nen` là hình nằm trên đất, giữa cạnh TRÊN đặt tại điểm neo.
+ * Hình của từng loại vật đặt tay (`PROP_KINDS` ở shared, docs/VUNG_AN.md): `hinh` neo giữa cạnh đáy (`phang`: nằm trên đất); `nen` là hình nằm trên đất, giữa cạnh TRÊN đặt tại điểm neo.
  * Mỗi loại đúng một dáng: vật giống nhau thì hình giống nhau, máy khách không có gì để lộ chỗ đang mở.
  */
 export const DAT_TAY = {
   da_khe: { hinh: "da_khe", nen: "nen_khe" },
   lu_tranh: { hinh: "lu_tranh" },
   cua_that: { hinh: "cua_that" },
-  tran_do: { hinh: "tran_do" },
+  tran_do: { hinh: "tran_do", phang: true },
 };
 
 export const HINH = {
