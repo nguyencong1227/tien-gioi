@@ -78,6 +78,7 @@ import {
   type TileGrid,
 } from "../gfx/scenery/scenery-tile";
 import { sceneryMode, tempCatalog, type TempLook } from "../gfx/scenery/scenery-temp";
+import { sceneryAwaitingApproval } from "../gfx/scenery/scenery-approval";
 import {
   TreeSpriteCache,
   blockingScenes,
@@ -1560,6 +1561,11 @@ export class WorldScene extends Phaser.Scene {
       st.source = "none";
       st.error = why;
     };
+    // #2612: hình chưa được người dùng duyệt thì đường người chơi giữ cây mặc định; `?scenery=1` vẫn xem được
+    if (!explicit && sceneryAwaitingApproval(id)) {
+      drop("cảnh quan chờ người dùng duyệt");
+      return;
+    }
     const url = packs().fileUrl(mapPackId(id), sceneryPackPath(id));
     if (!url) {
       if (explicit) this.beginScenery(id, tempCatalog(id), "temp");
