@@ -236,6 +236,10 @@ const ORIGINAL_SKILL_IDS: string[] = [
   "xich_phong_an_toa",
   "hao_quang_chieu_the",
   "loi_kiep_giang_the",
+  // 3 chiêu none (vô sắc) cảnh giới cao Đợt 10 (#2039): VKTT không có công pháp `canh_gioi` 6-8 nên ô none r7/r8/r9 lấp bằng chiêu GỐC (hư không / hồn ma), hình cone/zone/ground cũ
+  "huyen_hon_tru_mo",
+  "vong_xuyen_hu_mo",
+  "minh_khong_miet_hon",
 ];
 
 describe("Nguồn nội dung, hình ảnh và âm thanh bên ngoài (M7.16 #517, QUYET_DINH_M3 mục 19-20)", () => {

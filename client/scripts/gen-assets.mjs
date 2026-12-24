@@ -7299,6 +7299,10 @@ const KINH_QUYEN_2_TU_LAM = {
   // đợt 9 (24/12; hai chiêu vô sắc none r5/r6 lấp ô ZERO #2039, rơi hiếm từ quái): cùng khung tự làm chờ tick, mã nối tiếp
   kinh_van_hon_chu: ["VP-269", "Vạn Hồn Chú"],
   kinh_khai_thien_quyen: ["VP-270", "Khai Thiên Quyền"],
+  // đợt 10 (24/12; ba chiêu vô sắc none GỐC r7/r8/r9 lấp ô ZERO #2039, rơi hiếm từ quái): cùng khung tự làm chờ tick, mã nối tiếp
+  kinh_huyen_hon_tru_mo: ["VP-271", "Huyền Hồn Kinh"],
+  kinh_vong_xuyen_hu_mo: ["VP-272", "Hư Mộ Kinh"],
+  kinh_minh_khong_miet_hon: ["VP-273", "Minh Không Quyết"],
 };
 for (const [id, [ma, ten]] of Object.entries(KINH_QUYEN_2_TU_LAM))
   VAT_PHAM_TU_LAM[id] = {
@@ -7340,7 +7344,7 @@ for (const [id, [ma, , ten]] of Object.entries(DAN_PHU_3_TU_LAM))
 /**
  * Mã CHƯA được người dùng tick ở trang duyệt (`DUYET_DO_HOA.json`): bản tự làm CHỈ vào trang duyệt (`docs/art/tu-lam/<mã>/T.png`),
  * `buildAtlas` vẫn dùng hình nền `drawItemIcon` cho các id này (`docs/THIET_KE_DO_HOA_TU_LAM.md` mục 2). Người dùng tick xong thì XOÁ id khỏi đây ở MỘT PR riêng (atlas + `items/` đổi theo).
- * Hiện CHỜ tick: VP-265..270 (6 kinh quyển đợt 8 + đợt 9). VP-001..236 duyệt 14/12 (mục 81), VP-237..264 duyệt 21/12 (mục 86, #2366; tiền lệ #2006) đều đã vào game. Đợt icon mới chưa tick thì thêm id vào đây (test `vat-pham-tu-lam.test.ts` canh bảng khớp danh sách CHỜ tick).
+ * Hiện CHỜ tick: VP-265..273 (9 kinh quyển đợt 8 + đợt 9 + đợt 10). VP-001..236 duyệt 14/12 (mục 81), VP-237..264 duyệt 21/12 (mục 86, #2366; tiền lệ #2006) đều đã vào game. Đợt icon mới chưa tick thì thêm id vào đây (test `vat-pham-tu-lam.test.ts` canh bảng khớp danh sách CHỜ tick).
  */
 const VAT_PHAM_CHO_TICK = new Set([
   "kinh_thi_hong_chan_hon",
@@ -7349,6 +7353,9 @@ const VAT_PHAM_CHO_TICK = new Set([
   "kinh_thien_loi_cuu_giang",
   "kinh_van_hon_chu",
   "kinh_khai_thien_quyen",
+  "kinh_huyen_hon_tru_mo",
+  "kinh_vong_xuyen_hu_mo",
+  "kinh_minh_khong_miet_hon",
 ]);
 
 /** Sách khâu chỉ: thân lấy từ hình đang dùng (bìa + dấu), thêm đường chỉ dọc sát gáy, bốn mũi chỉ ngắn nhú về phía gáy, và một hàng ruột giấy ló dưới đáy bìa. */
@@ -9772,6 +9779,10 @@ const BOOKS = {
   // Đợt 9 (#2039, D): hai chiêu vô sắc (none) tồn kho r5/r6, bìa xám theo hệ none mỗi quyển một sắc riêng để không trùng pixel (oán khí lam chì / quyền phong xám nâu), dấu ấn sinh tự động từ id (#1303)
   kinh_van_hon_chu: [0x6e7678, 0xd8e0dc], // Vạn Hồn Chú: xám lam chì lạnh (oán khí ăn mòn), viền xám nhạt
   kinh_khai_thien_quyen: [0x96908a, 0xf2ece0], // Khai Thiên Quyền: xám nâu hoang cổ (quyền phong choáng), viền be nhạt
+  // Đợt 10 (#2039, D): ba chiêu vô sắc (none) GỐC tồn kho r7/r8/r9 (huyền hồn / hư mộ / diệt hồn), bìa xám theo hệ none mỗi quyển một sắc riêng đậm dần theo cảnh giới để không trùng pixel Đợt 9, dấu ấn sinh tự động từ id (#1303)
+  kinh_huyen_hon_tru_mo: [0x565e66, 0xc4ccd2], // Huyền Hồn Trú Mộ: xám thạch lam lạnh (hồn ma trú mộ), viền bạc nhạt
+  kinh_vong_xuyen_hu_mo: [0x5a5468, 0xccc4dc], // Vọng Xuyên Hư Mộ: xám tím hư không (nấm mộ hư không), viền tím nhạt
+  kinh_minh_khong_miet_hon: [0x4a4448, 0xb0a0a4], // Minh Không Diệt Hồn: xám đen diệt hồn (hố hồn nứt đất), viền hồng tro nhạt
 };
 
 /**
