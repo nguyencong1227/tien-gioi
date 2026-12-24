@@ -1,10 +1,13 @@
 // TRÙM nhiều khung (Dev M, QUYET_DINH_M3 mục 97 / 99): `gen-quai.mjs` gộp vào `QUAI_KHUNG`. Để riêng cho ba dev thêm loài mà không đụng cùng dòng.
+import { BACH_MIEU_XA_VUONG } from "./trum-bach-mieu-xa-vuong.mjs";
 import { CO_CHIEN_KHOI_TUONG } from "./trum-co-chien-khoi-tuong.mjs";
+import { DAI_THANH_VIEN } from "./trum-dai-thanh-vien.mjs";
 import { DOAN_THIEN_CHIEN_HON } from "./trum-doan-thien-chien-hon.mjs";
 import { GIAO_HOANG } from "./trum-giao-hoang.mjs";
 import { HAC_GIAO } from "./trum-hac-giao.mjs";
 import { HAT_HOANG_THU_LANG } from "./trum-hat-hoang-thu-lang.mjs";
 import { HO_HOANG_TAN_HON } from "./trum-ho-hoang-tan-hon.mjs";
+import { HUYEN_LAN_XA_QUAN } from "./trum-huyen-lan-xa-quan.mjs";
 import { HUYET_HAI_LAO_MA } from "./trum-huyet-hai-lao-ma.mjs";
 import { HUYET_MA_HO_PHAP } from "./trum-huyet-ma-ho-phap.mjs";
 import { LANG_VUONG } from "./trum-lang-vuong.mjs";
@@ -20,6 +23,7 @@ import { THIEN_LANG_VUONG } from "./trum-thien-lang-vuong.mjs";
 import { TRAM_UYEN_LAO_GIAO } from "./trum-tram-uyen-lao-giao.mjs";
 import { TU_SA_HAT_VUONG } from "./trum-tu-sa-hat-vuong.mjs";
 import { VAN_KIEM_OAN_HON } from "./trum-van-kiem-oan-hon.mjs";
+import { VAN_TUONG_HO_VUONG } from "./trum-van-tuong-ho-vuong.mjs";
 import { XICH_MANG } from "./xich-mang.mjs";
 
 export const LOAI_TRUM = {
@@ -45,4 +49,8 @@ export const LOAI_TRUM = {
   ho_hoang_tan_hon: HO_HOANG_TAN_HON,
   tan_hon_yeu_hoang: TAN_HON_YEU_HOANG,
   ngoc_dien_ho_co: NGOC_DIEN_HO_CO,
+  van_tuong_ho_vuong: VAN_TUONG_HO_VUONG,
+  huyen_lan_xa_quan: HUYEN_LAN_XA_QUAN,
+  bach_mieu_xa_vuong: BACH_MIEU_XA_VUONG,
+  vien_lao_to: DAI_THANH_VIEN,
 };

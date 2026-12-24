@@ -11165,6 +11165,72 @@
           "co_goc": [72, 72],
           "so_khung": 2,
           "ngay": "2026-12-21"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "T-23/U.png",
+          "chu_thich": "Vạn Tướng Hồ Vương 72x72, 39 khung: hồ vương vàng kim, mặt nạ trắng khe mắt đỏ, chín đuôi xoè quạt chót bạc, bóng hồ sương sau lưng; phóng đuôi đâm qua đầu, chín mặt nạ xếp vòng, chết thì đuôi rũ",
+          "co_goc": [72, 72],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Huyễn Ảnh Vạn Tướng",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 63,
+            "di": {
+              "tru": 0.62,
+              "sai": 12,
+              "quang": 19.4
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 19,
+              "quang": 55.9
+            }
+          },
+          "ngay": "2026-12-25"
         }
       ]
     },
@@ -11178,6 +11244,72 @@
           "co_goc": [64, 64],
           "so_khung": 2,
           "ngay": "2026-12-21"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "T-24/U.png",
+          "chu_thich": "Huyền Lân Xà Quân 64x64, 39 khung: mãng xà vảy đen ánh lục cuộn hai vòng, cổ bạnh dựng cao bụng ngà, ba nén hương cháy trên lưng; trườn, phun độc thành vũng, vảy hoá vàng trong khói hương, chết duỗi",
+          "co_goc": [64, 64],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Hương Hỏa Kim Thân",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 57,
+            "di": {
+              "tru": 1,
+              "sai": 17,
+              "quang": 17
+            },
+            "chay": {
+              "tru": 1,
+              "sai": 17,
+              "quang": 17
+            }
+          },
+          "ngay": "2026-12-25"
         }
       ]
     },
@@ -11191,6 +11323,72 @@
           "co_goc": [72, 72],
           "so_khung": 2,
           "ngay": "2026-12-21"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "T-25/U.png",
+          "chu_thich": "Bách Miếu Xà Vương 72x72, 39 khung: hổ mang chúa hoá đá phủ rêu thếp vàng, mang bạnh, vương miện, lụa đỏ, khói hương chảy về thân; bổ đầu đá, vỡ vỏ lộ vảy ngọc, chết sụp thành đống đá",
+          "co_goc": [72, 72],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Lột xác",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 64,
+            "di": {
+              "tru": 1,
+              "sai": 19,
+              "quang": 19
+            },
+            "chay": {
+              "tru": 1,
+              "sai": 19,
+              "quang": 19
+            }
+          },
+          "ngay": "2026-12-25"
         }
       ]
     },
@@ -11204,6 +11402,72 @@
           "co_goc": [80, 72],
           "so_khung": 2,
           "ngay": "2026-12-23"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "T-26/U.png",
+          "chu_thich": "Đại Thánh Viên 80x72, 39 khung: cụ vượn nâu to như quả đồi, lưng phủ rêu cỏ mọc cây non, mày râu bạc dài, đom đóm bay quanh; nhổ tảng đá đập vỡ, giáng đất trồi măng đá và chồi cây, chết gục sấp",
+          "co_goc": [80, 72],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Sơn Hà Chấn Địa",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 63,
+            "di": {
+              "tru": 0.64,
+              "sai": 11,
+              "quang": 17.2
+            },
+            "chay": {
+              "tru": 0.36,
+              "sai": 17,
+              "quang": 47.2
+            }
+          },
+          "ngay": "2026-12-25"
         }
       ]
     },
@@ -15622,6 +15886,186 @@
           "chu_thich": "lái buôn Vọng Sương 128x128: nón lá rộng vành quai đỏ, râu tóc hoa râm, áo tím xám nẹp vàng, gùi mây chất cuộn vải, tay giơ xâu tiền; theo thân NPC-08 (trước dùng chung ảnh Mạc Thông)",
           "co_goc": [128, 128],
           "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TOC-09": {
+      "doi_tuong": "Kiểu tóc song kế (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TOC-09/T.png",
+          "chu_thich": "hai búi tròn hai bên đỉnh đầu buộc dải lụa ngắn, mái thưa, tóc chấm vai. Khung 40x52: đứng 4, đi phải 6, đi lên 6; màu tóc và dây đổi theo người chơi",
+          "co_goc": [40, 52],
+          "so_khung": 16,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TOC-10": {
+      "doi_tuong": "Kiểu tóc song biện (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TOC-10/T.png",
+          "chu_thich": "rẽ ngôi giữa, hai bím tết dày buông trước vai, đuôi bím buộc dây màu áo. Khung 40x52: đứng 4, đi phải 6, đi lên 6; màu tóc và dây đổi theo người chơi",
+          "co_goc": [40, 52],
+          "so_khung": 16,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TOC-11": {
+      "doi_tuong": "Kiểu tóc vân kế cài hoa (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TOC-11/T.png",
+          "chu_thich": "hai vòng tóc rỗng trên đỉnh đầu, hoa đỏ nhuỵ vàng cài lệch, tóc dài quá lưng. Khung 40x52: đứng 4, đi phải 6, đi lên 6; màu tóc và dây đổi theo người chơi",
+          "co_goc": [40, 52],
+          "so_khung": 16,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TOC-12": {
+      "doi_tuong": "Kiểu tóc tóc ngắn (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TOC-12/T.png",
+          "chu_thich": "tóc ngắn trên gáy, các lọn chĩa quanh đỉnh đầu, mái thưa. Khung 40x52: đứng 4, đi phải 6, đi lên 6; màu tóc và dây đổi theo người chơi",
+          "co_goc": [40, 52],
+          "so_khung": 16,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TOC-13": {
+      "doi_tuong": "Kiểu tóc nửa búi (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TOC-13/T.png",
+          "chu_thich": "búi nhỏ buộc dây, phần còn lại xoã quá vai, tóc mai dài, một lọn rơi trước trán. Khung 40x52: đứng 4, đi phải 6, đi lên 6; màu tóc và dây đổi theo người chơi",
+          "co_goc": [40, 52],
+          "so_khung": 16,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TOC-14": {
+      "doi_tuong": "Kiểu tóc dải trán (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TOC-14/T.png",
+          "chu_thich": "dải vải ngang trán đính ngọc vàng, hai đuôi dải bay sau gáy, tóc vuốt ngược. Khung 40x52: đứng 4, đi phải 6, đi lên 6; màu tóc và dây đổi theo người chơi",
+          "co_goc": [40, 52],
+          "so_khung": 16,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MAT-07": {
+      "doi_tuong": "Khuôn mặt tươi cười (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MAT-07/T.png",
+          "chu_thich": "mắt cong như trăng khuyết, má ửng, miệng cười hé. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
+          "co_goc": [24, 26],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MAT-08": {
+      "doi_tuong": "Khuôn mặt huyết văn (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MAT-08/T.png",
+          "chu_thich": "mày xếch, đuôi mắt sắc, hai vệt văn đỏ chảy từ mắt xuống má. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
+          "co_goc": [24, 26],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MAT-09": {
+      "doi_tuong": "Khuôn mặt ngây thơ (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MAT-09/T.png",
+          "chu_thich": "mắt to thêm một hàng có đốm sáng, mày ngắn, má ửng, miệng nhỏ. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
+          "co_goc": [24, 26],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MAT-10": {
+      "doi_tuong": "Khuôn mặt kiều diễm (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MAT-10/T.png",
+          "chu_thich": "hoa điền đỏ giữa mày, đuôi mi cong, môi son đỏ, nốt ruồi dưới mắt. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
+          "co_goc": [24, 26],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MAT-11": {
+      "doi_tuong": "Khuôn mặt râu ba chòm (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MAT-11/T.png",
+          "chu_thich": "ria mép rủ hai bên và chòm râu cằm, mày rậm vừa. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
+          "co_goc": [24, 26],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MAT-12": {
+      "doi_tuong": "Khuôn mặt hào sảng (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MAT-12/T.png",
+          "chu_thich": "mày rậm hai hàng, miệng cười rộng lộ răng. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
+          "co_goc": [24, 26],
+          "so_khung": 6,
           "ngay": "2026-12-25"
         }
       ]
