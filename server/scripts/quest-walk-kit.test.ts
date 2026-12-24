@@ -50,6 +50,7 @@ import {
   approachLoopSummary,
   approachPortal,
   buildBotKit,
+  huntTrailSummary,
   decideFleeState,
   fleeAngle,
   getPatrolPoints,
@@ -579,6 +580,8 @@ describe("quest-walk: báo điểm gục (#1757 việc 3)", () => {
     expect(result.error).toMatch(
       new RegExp(`^Quá thời gian săn quái 'tho' \\(5\\)\\. ${DIAG_TAIL}`),
     );
+    // đường săn phải có mẫu thật từ vòng săn (#2778)
+    expect(result.error).toMatch(/đường săn: đoạn 1: \(\d+,\d+\)->\(\d+,\d+\) đi \d+ px/);
   }, 60_000);
   it("máy chủ thật: hết hạn THU THẬP đồ rơi thì lỗi cũng mang chẩn đoán (nhánh thông báo thứ hai)", async () => {
     // cùng nhiệm vụ nhưng bước duy nhất là gom 3 `long_tho` (chỉ phía bot; máy chủ không bị hỏi tới bước này vì hết hạn ngay vòng săn)
@@ -1840,6 +1843,15 @@ describe("quest-walk: chẩn đoán áp sát cổng (#2778)", () => {
     const out = approachLoopSummary([s(0, 0, 1), s(10, 0, 2), s(0, 0, 3), s(10, 0, 4)]);
     expect(out).toContain("(0,0)->(10,0) đi 30 px trong khung 10x0, 4 mẫu, seq 1->4");
     expect(approachLoopSummary([])).toBe("không có mẫu");
+  });
+
+  it("đường săn chia ba đoạn theo thời gian; rỗng thì nói rõ", () => {
+    const out = huntTrailSummary([0, 1, 2, 3, 4, 5, 6].map((i) => s(i * 10, 0, i)));
+    expect(out).toContain("đoạn 1: (0,0)->(20,0) đi 20 px");
+    expect(out).toContain("; đoạn 2: (30,0)->(50,0)");
+    expect(out).toContain("; đoạn 3: (60,0)->(60,0)");
+    expect(out).not.toContain("đoạn 4");
+    expect(huntTrailSummary([])).toBe("không có mẫu");
   });
 
   it("bot kẹt: approachPortal ghi đường đi từng lượt (giữ lượt đầu + ba lượt cuối) vào thông báo lỗi", async () => {
