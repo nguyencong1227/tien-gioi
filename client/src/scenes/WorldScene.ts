@@ -58,7 +58,9 @@ import { MonMotionTracker, monFrameName, type MonMotionDef } from "../gfx/anim/m
 import {
   MOTION,
   loadMotionPack,
+  motionPacksToRelease,
   motionTierAllowed,
+  releaseMotionTextures,
   type MotionPack,
 } from "../gfx/anim/mon-motion-pack";
 import {
@@ -3276,7 +3278,41 @@ export class WorldScene extends Phaser.Scene {
 
   private installMotionDefs(pack: MotionPack, defs: Map<string, MonMotionDef> | null) {
     if (!defs || !this.sys.isActive()) return;
+    // Gói về MUỘN sau khi đã sang bản đồ khác (qua cổng rồi quay lại, hoặc tải chậm): không còn cần thì gỡ ngay, không cài (A, #2744: bộ nhớ ca xấu nhất theo BẢN ĐỒ)
+    if (this.motionPackReleasable(pack)) {
+      this.releaseMotionPacks([pack]);
+      return;
+    }
     for (const [kind, def] of defs) this.installMotion(kind, def, pack.key);
+  }
+
+  /** Loài quái đang SỐNG trong cảnh (gói của chúng còn cần dù bản đồ hiện tại không khai: trùm thế giới từ bản đồ khác tới). */
+  private liveMonsterKinds(): Set<string> {
+    const kinds = new Set<string>();
+    for (const e of this.monsters.values()) if (e.monKind) kinds.add(e.monKind);
+    return kinds;
+  }
+
+  private motionPackReleasable(pack: MotionPack): boolean {
+    return motionPacksToRelease([pack], this.map.def.id, this.liveMonsterKinds()).length > 0;
+  }
+
+  /**
+   * Gỡ gói chuyển động KHÔNG còn cần ở bản đồ hiện tại (A chốt #2744, `docs/BAO_CAO_BO_NHO_QUAI_NHIEU_KHUNG.md`): texture, manifest trong bộ nhớ đệm JSON, `motionOf` của các loài trong gói, và về `idle`
+   * ở bộ quản lý gói (vào lại bản đồ cần nó thì tải lại từ bộ nhớ đệm trình duyệt). Gọi SAU `clearEntities` (quái bản đồ cũ đã huỷ sprite, không còn ai dùng texture); `packs` mặc định mọi gói đã khai
+   * (kịch bản kiểm đưa danh sách giả vào qua `list`). Gói còn cần (bản đồ hiện tại khai, hoặc đang có quái thuộc gói) được giữ.
+   */
+  public releaseMotionPacks(list: readonly MotionPack[] = MOTION.all()) {
+    const live = this.liveMonsterKinds();
+    for (const pack of motionPacksToRelease(list, this.map.def.id, live)) {
+      for (const kind of pack.kinds) {
+        if (this.motionOf.get(kind)?.key === pack.key) this.motionOf.delete(kind);
+      }
+      this.motionAsking.delete(pack.name);
+      this.motionTries.delete(pack.name);
+      packs().release(pack.packId);
+      releaseMotionTextures(this, pack);
+    }
   }
 
   /** Cài manifest + texture của một loài và gắn cho quái đang sống cùng loài (cũng là đường cho kịch bản kiểm: `window.__scene.installMotion`). */
@@ -3423,6 +3459,7 @@ export class WorldScene extends Phaser.Scene {
     this.refreshPrivateNpcs();
     this.refreshMapVisual();
     this.attachRoom(room);
+    this.releaseMotionPacks(); // sau `clearEntities` (trong `attachRoom`): gỡ gói chuyển động của bản đồ cũ, giữ gói bản đồ mới cần
     this.syncAudioZone();
     this.prefetchPacks();
     for (const pack of packsOfMap(newMap.def.id)) this.wantMonsterPack(pack);

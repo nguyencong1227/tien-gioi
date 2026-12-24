@@ -429,6 +429,100 @@ try {
     `cài lại từ texture + bộ nhớ đệm, không xin gói (motion ${re?.motion}, texture ${re?.tex})`,
   );
   check(pageErrors === 0, `0 lỗi trang khi cài lại (${pageErrors})`);
+  // ---------------- Phase 6: đổi bản đồ GỠ gói chuyển động của bản đồ cũ (A chốt #2744: bộ nhớ ca xấu nhất THEO BẢN ĐỒ) ----------------
+  console.log("\n--- 9. đổi bản đồ: gỡ gói bản đồ cũ, giữ gói còn cần ---");
+  await setup("");
+  /** Gói giả cho `tho` khai các bản đồ `maps` (kịch bản kiểm: `MOTION_PACKS` thật còn rỗng). */
+  const FAKE = (maps) =>
+    `({ name: 'thu', packId: 'atlas:thu', key: 'atlas-mot-thu', image: 'a.png', json: 'a.json', motionJson: 'm.json', maps: ${JSON.stringify(maps)}, kinds: ['tho'] })`;
+  const state = () =>
+    J(`(() => { const sc = window.__scene; return {
+      tex: sc.textures.exists('atlas-mot-thu'), json: sc.cache.json.exists('atlas-mot-thu-motion'),
+      tho: sc.motionOf.has('tho'), mapId: sc.map.def.id }; })()`);
+  await evalJs(
+    `window.__scene.cache.json.add('atlas-mot-thu-motion', { tho: ${JSON.stringify(DEF)} }); 0`,
+  );
+  const s0 = await state();
+  check(
+    s0.tex && s0.json && s0.tho,
+    `trước khi đổi: texture, manifest và loài đều có (${JSON.stringify(s0)})`,
+  );
+  // (a) bản đồ hiện tại KHAI gói: giữ
+  await evalJs(
+    `(() => { const sc = window.__scene; sc.releaseMotionPacks([${FAKE([])}].map((p) => ({ ...p, maps: [sc.map.def.id] }))); return 1; })()`,
+  );
+  const sa = await state();
+  check(sa.tex && sa.json && sa.tho, `gói bản đồ HIỆN TẠI khai: giữ (${JSON.stringify(sa)})`);
+  // (b) gói của bản đồ KHÁC nhưng còn quái SỐNG thuộc gói (vd trùm thế giới tới): giữ
+  await evalJs(`window.__scene.releaseMotionPacks([${FAKE(["bien_gioi_khac"])}]); 0`);
+  const sb = await state();
+  check(
+    sb.tex && sb.json && sb.tho,
+    `gói bản đồ khác nhưng còn quái sống thuộc gói: giữ (${JSON.stringify(sb)})`,
+  );
+  // (c) quái bản đồ cũ đã huỷ (như `clearEntities` của changeMap) rồi gỡ: texture, manifest, loài đều mất
+  await evalJs(
+    `(() => { const sc = window.__scene; sc.clearEntities(); sc.releaseMotionPacks([${FAKE(["bien_gioi_khac"])}]); return 1; })()`,
+  );
+  const sc1 = await state();
+  check(
+    !sc1.tex && !sc1.json && !sc1.tho,
+    `đổi bản đồ (không còn quái, gói không khai bản đồ này): gỡ texture, manifest, loài (${JSON.stringify(sc1)})`,
+  );
+  check(pageErrors === 0, `0 lỗi trang khi gỡ (${pageErrors})`);
+  // (d) gỡ rồi vẽ vài khung không lỗi; quái mới cùng loài đi đường cũ (không có gói)
+  await evalJs(`(() => { const sc = window.__scene, t = sc.map.townPx;
+    sc.state.monsters.set('m-moi', { kind: 'tho', x: t.x + 90, y: t.y, hp: 40, maxHp: 40, angle: 0 }); return 1; })()`);
+  await waitUntilTrue(
+    async () => Boolean(await evalJs("window.__scene.monsters.has('m-moi')")),
+    10000,
+    100,
+  );
+  await frames(6);
+  const neu = await info("m-moi");
+  check(
+    neu?.motion === false && neu.tex !== "atlas-mot-thu",
+    `quái mới sau khi gỡ gói: đường cũ (motion ${neu?.motion}, texture ${neu?.tex})`,
+  );
+  check(pageErrors === 0, `0 lỗi trang sau khi gỡ và vẽ (${pageErrors})`);
+  // (e) gói về MUỘN khi đã sang bản đồ khác (không còn quái sống thuộc gói): không cài, gỡ ngay
+  await evalJs(`(() => { const sc = window.__scene;
+    sc.clearEntities();
+    const c = document.createElement('canvas'); c.width = 64; c.height = 64;
+    sc.textures.addCanvas('atlas-mot-thu', c);
+    sc.cache.json.add('atlas-mot-thu-motion', {});
+    const defs = new Map([['tho', ${JSON.stringify(DEF)}]]);
+    sc.installMotionDefs(${FAKE(["bien_gioi_khac"])}, defs); return 1; })()`);
+  const sd = await state();
+  check(
+    !sd.tex && !sd.json && !sd.tho,
+    `gói về muộn khi đã sang bản đồ khác: không cài, gỡ ngay (${JSON.stringify(sd)})`,
+  );
+  check(pageErrors === 0, `0 lỗi trang cuối phần gỡ gói (${pageErrors})`);
+  // (f) quay lại bản đồ cần gói (đi qua cổng rồi trở lại): gói nạp lại được, loài cài lại, quái mới đi đường nhiều khung
+  await evalJs(`(() => { const sc = window.__scene, t = sc.map.townPx;
+    const def = ${JSON.stringify(DEF)};
+    const names = [];
+    for (const a of ['idle','walk','run','attack','hurt','die','special']) for (let i = 0; i < def[a].n; i++) names.push('mon-tho-' + a + '-' + i);
+    const c = document.createElement('canvas'); c.width = 8 * def.w; c.height = Math.ceil(names.length / 8) * def.h;
+    const tex = sc.textures.addCanvas('atlas-mot-thu', c);
+    names.forEach((n, i) => tex.add(n, 0, (i % 8) * def.w, Math.floor(i / 8) * def.h, def.w, def.h));
+    sc.cache.json.add('atlas-mot-thu-motion', { tho: def });
+    sc.wantMotionPack({ ...${FAKE([])}, maps: [sc.map.def.id] });
+    sc.state.monsters.set('m-lai', { kind: 'tho', x: t.x + 60, y: t.y + 40, hp: 40, maxHp: 40, angle: 0 });
+    return 1; })()`);
+  await waitUntilTrue(
+    async () => Boolean(await evalJs("window.__scene.monsters.has('m-lai')")),
+    10000,
+    100,
+  );
+  await frames(6);
+  const lai = await info("m-lai");
+  check(
+    lai?.motion === true && lai.tex === "atlas-mot-thu",
+    `quay lại bản đồ cần gói: nạp lại được, quái đi đường nhiều khung (motion ${lai?.motion}, texture ${lai?.tex})`,
+  );
+  check(pageErrors === 0, `0 lỗi trang khi quay lại (${pageErrors})`);
   console.log(failures === 0 ? "\nXANH" : `\nĐỎ: ${failures} ca`);
 } catch (err) {
   console.error("LỖI:", err?.message ?? err);
