@@ -24,6 +24,7 @@
 
 import {
   PRIVATE_PACK_MANIFEST_URL,
+  getMap,
   isDungeonMap,
   parsePrivatePackManifest,
   privatePackUrl,
@@ -87,7 +88,10 @@ const SHA_RE = /^[0-9a-f]{64}$/i;
 const MAX_PACKS = 64;
 const MAX_FILES = 512;
 
-export const mapPackId = (mapId: string): string => `map:${mapId}`;
+/** Bản đồ mà `mapId` LẤY HÌNH: đấu trường chặn đường dùng hình của vùng gốc (`MapDef.arenaFor`, #1136), bản đồ khác (kể cả id lạ) là chính nó. */
+export const mapArtId = (mapId: string): string => getMap(mapId)?.def.arenaFor ?? mapId;
+/** Gói hình của bản đồ `mapId`; đấu trường và vùng gốc CHUNG một gói. */
+export const mapPackId = (mapId: string): string => `map:${mapArtId(mapId)}`;
 /** Gói ảnh minh hoạ AI tải theo nhu cầu (thẻ trùm `art:trum`, chân dung NPC `art:npc`; docs/art/PHONG_CACH_MINH_HOA.md mục 4). */
 export const artPackId = (name: string): string => `art:${name}`;
 /** Gói atlas hình tải theo nhu cầu (`atlas:hoa_than`: quái Hóa Thần vẽ riêng; `gfx/atlas-overlay.ts`). */

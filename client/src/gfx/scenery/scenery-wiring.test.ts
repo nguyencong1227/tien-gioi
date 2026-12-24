@@ -78,11 +78,11 @@ describe("nối cảnh quan ở WorldScene", () => {
   it("`startScenery` đọc `scenery.json` của gói `map:<id>`: `?scenery=1` TƯỜNG MINH (thiếu / hỏng / rỗng thì catalog tạm), chế độ `auto` chỉ nhận gói THẬT (mọi cây có khung thật: `looks` rỗng) và ngược lại BỎ HẲN, bỏ lần tải dở khi đã dựng lại", () => {
     const f = body("startScenery");
     expect(f).toMatch(/const explicit = mode === "explicit";/);
-    expect(f).toMatch(/packs\(\)\.fileUrl\(mapPackId\(id\), sceneryPackPath\(id\)\)/);
+    expect(f).toMatch(/packs\(\)\.fileUrl\(mapPackId\(id\), sceneryPackPath\(artId\)\)/);
     expect(f).toMatch(
       /if \(!url\) \{\s*if \(explicit\) this\.beginScenery\(id, tempCatalog\(id\), "temp"\);\s*else drop\(/,
     );
-    expect(f).toMatch(/sceneryFromPackJson\(raw, id\)/);
+    expect(f).toMatch(/sceneryFromPackJson\(raw, artId\)/);
     expect(f).toMatch(
       /data\.catalog\.kinds\.length > 0 && \(explicit \|\| data\.looks\.size === 0\)\)\s*this\.beginScenery\(id, data, "pack"\)/,
     );
@@ -232,6 +232,11 @@ describe("nối cảnh quan ở WorldScene", () => {
 
   it("bộ mờ che người lấy hộp theo ĐIỂM NEO của sprite (`occluderOfImage`), không giả định neo giữa đáy", () => {
     expect(body("buildOccluders")).toMatch(/occluders\.push\(occluderOfImage\(im\)\)/);
+  });
+
+  it("tên cổng nằm TRÊN mọi cảnh vật: độ sâu theo đáy bản đồ, không theo y của cổng (cây đứng trước cổng từng che chữ)", () => {
+    const label = src.match(/\.text\(p\.x, p\.y - 32, p\.name,[\s\S]*?\.setDepth\((.*?)\);/);
+    expect(label?.[1]).toBe("this.map.worldH + 1");
   });
 
   it("bỏ việc rải khi đã đổi bản đồ giữa chừng hoặc lớp hình đã gỡ", () => {

@@ -1053,14 +1053,22 @@ function thucPhachAmTrao(k) {
   // năm vết móng: rãnh cong tím ở lại
   if (k >= 4)
     for (let i = 0; i < 5; i++) {
-      const y = ky - 17 + i * 8.5;
+      // vết cào chéo từ phải trên xuống trái dưới, dài ngắn không đều
+      const y = ky - 19 + i * 9;
+      const [dai, lech] = [
+        [14, 0],
+        [19, 2],
+        [21, -1],
+        [18, 1],
+        [12, 0],
+      ][i];
       net(
         m,
-        cong([kx + 16, y - 4], [kx, y + 2], [kx - 17, y - 1]),
-        (t) => 2.5 * sin(PI * (0.1 + 0.85 * t)),
+        cong([kx + dai, y - 9 + lech], [kx + 3, y - 3 + lech], [kx - dai * 0.95, y + 7 + lech]),
+        (t) => 3.1 * sin(PI * (0.06 + 0.8 * t ** 1.4)),
         [
-          [0.5, 0xf4b4ff, 255],
-          [0.2, 0xa030d0, 255],
+          [0.55, 0xf4b4ff, 255],
+          [0.25, 0xa030d0, 255],
           [0, 0x34104c, 255],
         ],
         a,
