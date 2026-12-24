@@ -17,6 +17,7 @@ import { chargerStep } from "./charge";
 import { cancelSlam, slamStep } from "./slam";
 import { isRanged, onHitEffectOf, rangedStep } from "./bolt";
 import { applyPlayerStatus } from "./status";
+import { tauntFor } from "./objects";
 import { isStunned, speedMult, weakened } from "./status-rules";
 import { inMainRegion, squareFree, warmNav } from "./nav";
 import {
@@ -303,7 +304,29 @@ function updateMonster(w: World, id: string, m: Monster, mc: MonsterCtrl, dt: nu
 
   let inReach = false; // đã trong tầm đánh gần của mục tiêu (đứng đánh, không phải kẹt)
   let seeking = false; // đang đi tới người (đuổi) hoặc về chỗ sinh: nơi áp tìm đường / đo kẹt (đặt ở chỗ chọn đích, không dò lại bằng so sánh số thực)
-  if (target) {
+  // Tượng `taunt` (#1119): quái THƯỜNG trong tầm bỏ người chơi mà nhắm tượng. `mc.target` GIỮ NGUYÊN nên tượng hết hạn / mất chủ là quay lại người ngay.
+  // Đang gồng / thở / đang rút thì làm xong đã (không để hình báo trước treo lại). Trùm không bị hút.
+  const lure =
+    w.objs.length > 0 && !def.boss && !evading && mc.ai === undefined && mc.slam === undefined
+      ? tauntFor(w, m.x, m.y, def.radius, mc.homeX, mc.homeY, LEASH_DIST)
+      : undefined;
+
+  if (lure) {
+    tx = lure.x;
+    ty = lure.y;
+    speed = def.speed;
+    inReach = Math.hypot(tx - m.x, ty - m.y) <= def.attackRange + PLAYER_RADIUS;
+    if (inReach) {
+      // Đánh vào tượng: tượng không có máu nên chỉ có hình vung đòn (quái tầm xa đứng yên, không bắn vào tượng)
+      speed = 0;
+      const aim = Math.atan2(ty - m.y, tx - m.x);
+      m.angle = quantAngle(aim);
+      if (!isRanged(def) && !stunned && w.now >= mc.nextAttack) {
+        mc.nextAttack = w.now + def.attackCd;
+        w.events.fx({ kind: "mslash", by: id, x: m.x, y: m.y, angle: aim });
+      }
+    }
+  } else if (target) {
     const d = Math.hypot(target.x - m.x, target.y - m.y);
     inReach = d <= def.attackRange + PLAYER_RADIUS;
     tx = target.x;
@@ -386,7 +409,7 @@ function updateMonster(w: World, id: string, m: Monster, mc: MonsterCtrl, dt: nu
 
   // Không có mục tiêu: chỉ áp bước di chuyển mỗi WANDER_STRIDE tick (bước dài gấp WANDER_STRIDE lần)
   let stride = 1;
-  if (target || evading) {
+  if (target || evading || lure) {
     mc.strideLeft = 0;
   } else if (mc.strideLeft > 0) {
     mc.strideLeft--;

@@ -22,7 +22,10 @@ interface Loai {
   h: number;
   rieng: string;
   chu_thich: string;
-  soDo: { dat: number; saiDi: number; saiChay: number };
+  soDo: { dat: number; saiDi: number; saiChay: number; truDi?: number; truChay?: number };
+  /** Loài có xương riêng (rùa, cóc...); vắng thì là bốn chân của `bon-chan.mjs`. */
+  xuong?(id: string, k: number): { chan: Chan[]; dau?: [number, number] };
+  dinh?: { dung: number; nam: number };
   ve(id: string, k: number): Mat;
 }
 interface Chan {
@@ -90,8 +93,11 @@ describe("quái nhiều khung", () => {
     );
 
     it("đúng cỡ khung, không cụt hình ở mép, không chân nào lún dưới mặt đất", () => {
-      for (const { ten, f } of khung) {
+      for (const { ten, d, k, f } of khung) {
         expect([f.w, f.h], ten).toEqual([v.w, v.h]);
+        // đầu tụt khỏi khung thì không để lại điểm nào dưới đất cho phép đếm bên dưới thấy
+        const dau = v.xuong?.(d.id, k).dau;
+        if (dau) expect(dau[1], `${ten}: tâm đầu`).toBeLessThan(v.soDo.dat);
         let cham = 0;
         let lun = 0;
         for (let y = 0; y < f.h; y++)
@@ -124,10 +130,13 @@ describe("quái nhiều khung", () => {
 
     it("chân không trượt: lúc chạm đất, bàn chân lùi đều đúng một quãng mỗi khung", () => {
       for (const [id, n, tru, sai] of [
-        ["di", 8, 0.62, v.soDo.saiDi],
-        ["chay", 6, 0.34, v.soDo.saiChay],
+        ["di", 8, v.soDo.truDi ?? 0.62, v.soDo.saiDi],
+        ["chay", 6, v.soDo.truChay ?? 0.34, v.soDo.saiChay],
       ] as const) {
-        const x = Array.from({ length: n + 1 }, (_, k) => xuong(id, k, v.soDo).chan);
+        const x = Array.from(
+          { length: n + 1 },
+          (_, k) => (v.xuong ? v.xuong(id, k) : xuong(id, k, v.soDo)).chan,
+        );
         let dem = 0;
         for (let k = 0; k < n; k++)
           for (let c = 0; c < 4; c++) {
@@ -144,15 +153,63 @@ describe("quái nhiều khung", () => {
       }
     });
 
-    it("chết: nằm hẳn xuống (đỉnh hình thấp hơn nửa khung), khung đầu còn đứng", () => {
+    it("chết: nằm hẳn xuống (đỉnh hình thấp hơn nửa khung, loài mai cứng theo số riêng), khung đầu còn đứng", () => {
       const dinh = (f: Mat) => {
         for (let y = 0; y < f.h; y++)
           for (let x = 0; x < f.w; x++) if (f.alpha(x, y) === 255) return y;
         return f.h;
       };
-      expect(dinh(v.ve("chet", 0))).toBeLessThan(v.h * 0.3);
-      expect(dinh(v.ve("chet", 5))).toBeGreaterThan(v.h * 0.5);
+      expect(dinh(v.ve("chet", 0))).toBeLessThan(v.h * (v.dinh?.dung ?? 0.3));
+      // nằm xuống chứ không tụt ra ngoài khung: còn ít nhất 55 % số điểm của hình đứng (mang xẹp, lửa tắt thì bớt)
+      const dac = (f: Mat) => f.data.filter((a, i) => i % 4 === 3 && a === 255).length;
+      expect(dac(v.ve("chet", 5))).toBeGreaterThan(dac(v.ve("tho", 0)) * 0.55);
+      expect(dinh(v.ve("chet", 5))).toBeGreaterThan(v.h * (v.dinh?.nam ?? 0.5));
     });
+  });
+
+  it("`buoc` trong manifest đúng nhịp chân thật: quãng thân tiến một chu kì khớp bàn chân lùi (client đặt tốc độ khung theo số này)", () => {
+    const { ma } = JSON.parse(fs.readFileSync(path.join(REPO, "manifest.json"), "utf-8"));
+    for (const [ten, v] of Object.entries(QUAI_KHUNG)) {
+      const { buoc } = ma[v.ma].phuong_an.find((p: { chu: string }) => p.chu === "U");
+      for (const [id, n] of [
+        ["di", 8],
+        ["chay", 6],
+      ] as const) {
+        const x = Array.from(
+          { length: n + 1 },
+          (_, k) => (v.xuong ? v.xuong(id, k) : xuong(id, k, v.soDo)).chan,
+        );
+        const lui = x
+          .slice(0, n)
+          .flatMap((f, k) =>
+            f.flatMap((c, i) =>
+              c.cham && x[k + 1]![i]!.cham ? [c.ban[0] - x[k + 1]![i]!.ban[0]] : [],
+            ),
+          );
+        const tb = lui.reduce((a, b) => a + b, 0) / lui.length;
+        expect(Math.abs(tb * n - buoc[id].quang), `${ten} ${id}`).toBeLessThan(0.06);
+      }
+    }
+  });
+
+  it("mỗi loài một dáng riêng: bóng hình không trùng nhau (không phải một hình đổi màu)", () => {
+    const loai = Object.entries(QUAI_KHUNG);
+    for (const [i, [a, va]] of loai.entries())
+      for (const [b, vb] of loai.slice(i + 1)) {
+        if (va.w !== vb.w || va.h !== vb.h) continue;
+        let giao = 0;
+        let hop = 0;
+        for (let k = 0; k < 8; k++) {
+          const [fa, fb] = [va.ve("di", k), vb.ve("di", k)];
+          for (let y = 0; y < va.h; y++)
+            for (let x = 0; x < va.w; x++) {
+              const [pa, pb] = [fa.alpha(x, y) === 255, fb.alpha(x, y) === 255];
+              if (pa && pb) giao++;
+              if (pa || pb) hop++;
+            }
+        }
+        expect(giao / hop, `${a} và ${b}`).toBeLessThan(0.85);
+      }
   });
 
   it("tư thế động tác riêng thiếu dữ liệu thì báo lỗi, không vẽ lặng lẽ tư thế đứng", () => {
