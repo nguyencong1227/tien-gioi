@@ -1,5 +1,7 @@
 # Kim Cương Tự — lô 2 (#2036): dữ liệu đề xuất sứ giả (A chốt (b) Ma Xà Hoang)
 
+> **CẬP NHẬT (24/12, lượt E 200):** Xác nhận lại chỗ đặt `(2144, 3232)` **vẫn hợp lệ trên `origin/main` hiện tại** — `git log 2fbb5e7c..origin/main -- 'shared/maps/ma_xa_hoang*' 'shared/src/map*.ts' 'shared/src/game.ts'` TRỐNG (dữ liệu bản đồ Ma Xà Hoang + trấn Hương Hỏa KHÔNG đổi qua 88 commit kể từ branch point). Nên khi trần Kim Đan nới, E dựng lô ii NGAY KHÔNG cần quét lại; chỉ cần quét lại nếu 2 NPC trạm dời (theo ghi chú dòng bảng).
+>
 > **CẬP NHẬT (24/12, lượt E 198):** E quét lưới tìm chỗ đặt sứ giả `hue_nghiem` ở Hương Hỏa Trạm (theo ràng buộc `ma-xa-hoang.test.ts`: trong trấn, ô đi được, `circleBlocked(14)` không chạm, cách tâm >48, cách 2 NPC trạm >64) — **53 ứng viên hợp**; DỰ KIẾN `(2144, 3232)` (nam-đông tâm trấn, giữa trấn không sát rìa, cách Trầm Thạch 244 / Chu Bảo 226 px), ghi vào bảng thiết kế. **Là prep cho lô ii, KHÔNG mở PR** (lô ii vẫn cần trần Kim Đan nới để thêm việc phụ có exp; E KHÔNG tự sửa hằng số). Trạng thái chính KHÔNG đổi: vẫn CHỜ người dùng trả lời nới trần Kim Đan.
 >
 > **CẬP NHẬT (24/12):** #2543 (rà lời thoại + tên năm bản đồ yêu tộc Hồ/Xà/Hùng/Hổ/Viên) **ĐÃ XONG** — Dev E rà `shared/src/ambush-data.ts` / `game.ts` / `items.ts`, KHÔNG có gì cần sửa, đóng issue kèm danh sách đã rà; Ma Xà Hoang (địa điểm lô 2) qua rà, chữ khớp Từ điển. **Trạng thái chính KHÔNG đổi:** vẫn CHỜ người dùng trả lời nới trần Kim Đan (A đã hỏi, chưa trả) thì E mới làm lô ii (Huệ Nghiêm + việc phụ); các issue dev-e nội dung khác vẫn chặn bên ngoài.
