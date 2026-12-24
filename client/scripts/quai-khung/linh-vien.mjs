@@ -203,6 +203,7 @@ export const LINH_VIEN = {
     "Linh Viên 40x40, 39 khung: thở, đi hai chân, chạy, ném cầu linh khí, trúng đòn, chết ngã ngửa cầu tan, tụ linh nâng cầu lớn; vượn xanh rêu, vòng lá và váy lá",
   ngay: "2026-12-24",
   soDo: SO_DO,
+  khungCham: 4, // khung 3 cầu linh khí còn bay, khung 4 mới nổ
   xuong: (id, k) => xuongVien(id, k, SO_DO),
   ve: (id, k) => veVien(VE, id, k),
 };

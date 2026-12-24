@@ -20,6 +20,7 @@ import { CUU_TIET_HAT } from "./cuu-tiet-hat.mjs";
 import { HUYET_VI_HAT } from "./huyet-vi-hat.mjs";
 import { ME_HAT_VE } from "./me-hat-ve.mjs";
 import { SA_HAT } from "./sa-hat.mjs";
+import { TAN_ANH_HAT } from "./tan-anh-hat.mjs";
 import { THIEN_DOC_HAT } from "./thien-doc-hat.mjs";
 import { THIET_GIAP_HAT } from "./thiet-giap-hat.mjs";
 
@@ -46,4 +47,5 @@ export const LOAI_XUONG_RIENG = {
   huyet_vi_hat: HUYET_VI_HAT,
   cuu_tiet_hat: CUU_TIET_HAT,
   thien_doc_hat: THIEN_DOC_HAT,
+  tan_anh_hat: TAN_ANH_HAT,
 };
