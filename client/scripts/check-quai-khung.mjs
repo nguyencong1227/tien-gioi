@@ -407,6 +407,22 @@ try {
     `lên lại Cao: quái đang sống gắn lại chuyển động (motion ${up?.motion}, texture ${up?.tex})`,
   );
   check(pageErrors === 0, `0 lỗi trang khi đổi bậc (${pageErrors})`);
+  // ---------------- Phase 5: cảnh khởi động lại khi texture gói còn (nạp xong giữa lúc đổi bản đồ) ----------------
+  console.log("\n--- 8. texture gói còn mà loài chưa cài: cài lại từ bộ nhớ đệm ---");
+  await setup("");
+  await evalJs(`(() => { const sc = window.__scene, e = sc.monsters.get('m-mot');
+    sc.motionOf.clear(); e.motion = undefined; e.motionFrame = undefined; e.monAnimState = undefined;
+    e.sprite.setTexture('atlas', 'mon-tho');
+    sc.cache.json.add('atlas-mot-thu-motion', { tho: ${JSON.stringify(DEF)} });
+    sc.wantMotionPack({ name: 'thu', packId: 'thu', key: 'atlas-mot-thu', image: 'a.png', json: 'a.json', motionJson: 'm.json', maps: [], kinds: ['tho'] });
+    return 1; })()`);
+  await frames(4);
+  const re = await info();
+  check(
+    re?.motion === true && re.tex === "atlas-mot-thu",
+    `cài lại từ texture + bộ nhớ đệm, không xin gói (motion ${re?.motion}, texture ${re?.tex})`,
+  );
+  check(pageErrors === 0, `0 lỗi trang khi cài lại (${pageErrors})`);
   console.log(failures === 0 ? "\nXANH" : `\nĐỎ: ${failures} ca`);
 } catch (err) {
   console.error("LỖI:", err?.message ?? err);
