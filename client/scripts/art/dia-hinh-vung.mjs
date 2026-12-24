@@ -65,7 +65,7 @@ export const BANG_VUNG = {
     dat: { kieu: "nut", base: 0xa4564b, dark: 0x8b463d, light: 0xbc6e60 },
     cat: { base: 0xb9a08c, dark: 0xa48b78, light: 0xcdb8a6 },
     dalat: { kieu: "vo", base: 0x6f3b36, dark: 0x4f2623, light: 0xa8564b, hl: 0xc97d6f },
-    nuoc: { kieu: "song", base: 0x8c7068, dark: 0x765e57, light: 0xcdb9b1, gon: 0xa99189 },
+    nuoc: { kieu: "song", base: 0x4e2f3c, dark: 0x422833, light: 0xcdb9b1, gon: 0x745862 },
   },
   trieu_khu: {
     grass: { kieu: "reu", base: 0x7d968a, dark: 0x66817a, light: 0xa1b3ab },

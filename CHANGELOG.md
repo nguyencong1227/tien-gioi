@@ -5,6 +5,7 @@
 ## [Chưa phát hành] — sau v0.7.1
 
 ### Người chơi
+- **Nước ở Uy Vân Kinh nhìn ra ngay (J, #2777):** hồ và sông đổi sang đỏ rượu sẫm, không còn lẫn với màu đất; chỗ nào có nước vẫn chặn đường như cũ.
 - **Cảnh báo đòn thấy được qua tán cây (J, #2777):** vùng báo đòn có cây phủ lên thì có thêm nét viền mảnh vẽ trên cây; vùng tô vẫn nằm dưới đất.
 - **Đồ rơi sau gốc cây không còn bị che (J, #2777):** vật phẩm rơi sau cây hoặc đá được vẽ đè lên trên, thấy cả hình và tên.
 - **Đấu trường chặn đường mang cảnh của vùng bạn đang đi (J, #1136):** nền, cây, đá, bụi giống bản đồ gốc (Hàn Vân phủ tuyết, Hồ Lâm Hải rừng vàng...) thay cho bãi cỏ chung; vật trang trí không đứng giữa sân. Không tải thêm hình.
