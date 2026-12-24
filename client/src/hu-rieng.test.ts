@@ -413,3 +413,139 @@ describe("hệ MỘC: nét nhận dạng từng chiêu", () => {
     expect(R).toBeLessThan(86);
   });
 });
+
+describe("hệ THỦY + HỎA: nét nhận dạng từng chiêu", () => {
+  const mau = (ma: string, k: number, ds: number[], a0 = 200) =>
+    dem(khung(ma, k), (c, a) => a > a0 && ds.includes(c));
+  /** Mép xa nhất (x lớn nhất) / cao nhất (y nhỏ nhất) của các điểm thoả `f`. */
+  const bien = (
+    ma: string,
+    k: number,
+    truc: "phai" | "tren",
+    f: (c: number, a: number) => boolean = (_c, a) => a > 200,
+  ) => {
+    let m = truc === "phai" ? 0 : 9999;
+    dem(khung(ma, k), (c, a, x, y) => {
+      if (f(c, a)) m = truc === "phai" ? Math.max(m, x) : Math.min(m, y);
+      return false;
+    });
+    return m;
+  };
+  it("HU-19 Hồi Xuân: vết thương đỏ khép dần tới hết; rèm nước hai bên, giữa thân thoáng; mầm xanh chỉ mọc SAU nước", () => {
+    const thuong = (k: number) =>
+      dem(khung("HU-19", k), (c, a) => a > 200 && rgb(c)[0] - rgb(c)[2] > 90 && rgb(c)[1] < 110);
+    expect(thuong(1)).toBeGreaterThan(60);
+    expect(thuong(4)).toBeLessThan(thuong(1) * 0.7);
+    expect(thuong(5)).toBe(0);
+    const mam = (k: number) => mau("HU-19", k, [0xb4f470, 0x4cb848]);
+    expect(mam(3)).toBe(0);
+    expect(mam(5)).toBeGreaterThan(80);
+    const che = dem(
+      khung("HU-19", 3),
+      (_c, a, x, y) => a > 200 && x >= 34 && x < 62 && y >= 46 && y < 92,
+    );
+    expect(che).toBeLessThan(28 * 46 * 0.2);
+  });
+  it("HU-20 Hủ Thủy Kình: đầu sóng tiến dần tới gần hết tầm, sập rồi mới loang rêu", () => {
+    for (const k of [1, 2, 3])
+      expect(bien("HU-20", k, "phai")).toBeGreaterThan(bien("HU-20", k - 1, "phai") + 8);
+    const reu = (k: number) => mau("HU-20", k, [0x7cb04c], 150);
+    expect(reu(3)).toBe(0);
+    expect(reu(5)).toBeGreaterThan(150);
+    // sóng dựng có chân sẫm phía dưới ngọn
+    expect(mau("HU-20", 3, [0x1c2010])).toBeGreaterThan(100);
+    expect(mau("HU-20", 5, [0x1c2010])).toBe(0);
+  });
+  it("HU-21 Âm Thi Độc Chưởng: ba cánh tay tím trồi cao dần; thịt rữa hết thì chỉ còn xương", () => {
+    for (const k of [1, 2, 3])
+      expect(bien("HU-21", k, "tren")).toBeLessThan(bien("HU-21", k - 1, "tren") - 10);
+    const tim = (c: number, a: number) => a > 200 && [0x3c2050, 0x6c3c84, 0xa070b0].includes(c);
+    const thit = (k: number) => dem(khung("HU-21", k), tim);
+    const xuong = (k: number) => mau("HU-21", k, [0xe8e0c4]);
+    // hàng ngang dưới cổ tay cắt đúng ba cánh tay (viền tối ngăn cách từng tay)
+    const f = khung("HU-21", 3);
+    const o = new Set<number>();
+    dem(f, (c, a, x, y) => {
+      if (y === 100 && tim(c, a)) o.add(x < 48 ? 0 : x < 78 ? 1 : 2);
+      return false;
+    });
+    expect(o.size).toBe(3);
+    expect(xuong(3)).toBe(0);
+    expect(thit(5)).toBeLessThan(thit(3) * 0.6);
+    expect(thit(6)).toBeLessThan(thit(3) * 0.05);
+    expect(xuong(6)).toBeGreaterThan(300);
+  });
+  it("HU-23 Liệt Hỏa Kiếm: kiếm bổ từ trên xuống dưới; vết bỏng còn cháy sau khi kiếm đã mất", () => {
+    const luoi = (k: number) => {
+      let [n, s] = [0, 0];
+      dem(khung("HU-23", k), (c, a, _x, y) => {
+        if (a > 100 && c === 0xd88060) [n, s] = [n + 1, s + y];
+        return false;
+      });
+      return [n, s / n] as const;
+    };
+    for (const k of [1, 2, 3]) expect(luoi(k)[1]).toBeGreaterThan(luoi(k - 1)[1] + 10);
+    expect(luoi(5)[0]).toBe(0);
+    const chay = (k: number) =>
+      dem(khung("HU-23", k), (c, a) => a > 180 && rgb(c)[0] > 200 && rgb(c)[2] < 100);
+    expect(chay(5)).toBeGreaterThan(400);
+    expect(chay(7)).toBeLessThan(chay(5) * 0.3);
+  });
+  it("HU-24 Liệt Diễm Chưởng: NĂM luồng lửa tách nhau, rời khỏi lòng bàn tay ở khung 5", () => {
+    // đếm LÕI vàng / trắng của luồng (gai lửa hai bên màu cam, không tính) trên cung tròn quanh chỗ người dùng
+    const luong = (k: number, R: number) => {
+      const f = khung("HU-24", k);
+      let n = 0;
+      let truoc = false;
+      for (let g = -1.2; g <= 1.2; g += 0.01) {
+        const i = (Math.floor(72 + Math.sin(g) * R) * f.w + Math.floor(6 + Math.cos(g) * R)) * 4;
+        const nay = f.data[i + 3]! > 200 && f.data[i]! > 230 && f.data[i + 1]! > 180;
+        if (nay && !truoc) n++;
+        truoc = nay;
+      }
+      return n;
+    };
+    expect(luong(3, 42)).toBe(5);
+    const gan = (k: number) =>
+      dem(khung("HU-24", k), (_c, a, x, y) => a > 200 && Math.hypot(x - 6, y - 72) < 24);
+    expect(gan(2)).toBeGreaterThan(300);
+    expect(gan(5)).toBeLessThan(20);
+  });
+  it("HU-25 Xích Tước Phù: nét phù dài dần, rồi hoá chim sải cánh đối xứng, cuối cùng vỡ thành lông", () => {
+    const net = (k: number) => mau("HU-25", k, [0xff7050]);
+    expect(net(0)).toBeGreaterThan(40);
+    for (const k of [1, 2]) expect(net(k)).toBeGreaterThan(net(k - 1) + 40);
+    expect(net(5)).toBe(0);
+    // sải cánh rộng dần, hai cánh gần đối xứng qua trục bay
+    const canh = (k: number, h: number) =>
+      dem(khung("HU-25", k), (_c, a, _x, y) => a > 200 && (y - 124) * h > 20);
+    expect(canh(4, 1)).toBeGreaterThan(500);
+    expect(canh(6, 1)).toBeGreaterThan(canh(4, 1) * 1.5);
+    expect(canh(5, 1) / canh(5, -1)).toBeGreaterThan(0.9);
+    expect(canh(5, 1) / canh(5, -1)).toBeLessThan(1.1);
+    expect(bien("HU-25", 6, "phai")).toBeGreaterThan(bien("HU-25", 4, "phai") + 40);
+    // mỏ chim (màu sẫm) chỉ có khi còn là chim
+    expect(mau("HU-25", 6, [0x5c1010])).toBeGreaterThan(15);
+    expect(mau("HU-25", 7, [0x5c1010])).toBe(0);
+  });
+  it("HU-26 Phượng Minh Cầu Hoàng: đàn có trước, rồi ĐÔI chim hai màu đối nhau qua tâm vòng lượn", () => {
+    const go = (k: number) => mau("HU-26", k, [0xa8582c, 0x8c4020, 0x682c18]);
+    expect(go(0)).toBeGreaterThan(300);
+    expect(go(7)).toBe(0);
+    const tam = (k: number, m: number) => {
+      let [n, sx, sy] = [0, 0, 0];
+      dem(khung("HU-26", k), (c, a, x, y) => {
+        if (a > 200 && c === m) [n, sx, sy] = [n + 1, sx + x, sy + y];
+        return false;
+      });
+      return { n, x: sx / n, y: sy / n };
+    };
+    const [HONG, CAM] = [0xe84c84, 0xff8428];
+    expect(tam(0, HONG).n + tam(0, CAM).n).toBe(0);
+    for (const k of [3, 4, 5]) {
+      const [a, b] = [tam(k, HONG), tam(k, CAM)];
+      expect(Math.min(a.n, b.n)).toBeGreaterThan(200);
+      expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(35);
+    }
+  });
+});
