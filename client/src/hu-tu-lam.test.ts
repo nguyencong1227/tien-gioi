@@ -1,11 +1,12 @@
 // BỐN MẪU ĐẦU của hiệu ứng chiêu tự làm (#2380): HU-22 (cone), HU-27 (zone), HU-38 (line, Băng), HU-02 (self, Kim) ở
 // `client/scripts/hieu-ung/hu.mjs`; từ mục 96.2 mỗi mẫu là hiệu ứng của CHÍNH chiêu đó, chiêu khác vẽ riêng (`hu-rieng.test.ts`).
 // `gen-hu.mjs --tu-lam` chỉ ghi ra TRANG DUYỆT, `--khung` ghi khung thô cho test. Game vẫn dùng hiệu ứng hạt tới khi người dùng tick T.
-import { execFileSync } from "node:child_process";
+import { execFile, execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
 import zlib from "node:zlib";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -52,14 +53,18 @@ const HINH = {
 let outA: string;
 let outB: string;
 let khungDir: string;
-beforeAll(() => {
+beforeAll(async () => {
   outA = fs.mkdtempSync(path.join(os.tmpdir(), "tg-hu-a-"));
   outB = fs.mkdtempSync(path.join(os.tmpdir(), "tg-hu-b-"));
   khungDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-hu-k-"));
-  for (const d of [outA, outB])
-    execFileSync(process.execPath, [SCRIPT, "--tu-lam", d], { stdio: "pipe" });
-  execFileSync(process.execPath, [SCRIPT, "--khung", khungDir], { stdio: "pipe" });
-}, 60000);
+  // ba lượt vẽ MỌI mã độc lập nhau: chạy song song (nối tiếp từng quá 60 s khi máy tải cao)
+  const chay = promisify(execFile);
+  await Promise.all([
+    chay(process.execPath, [SCRIPT, "--tu-lam", outA]),
+    chay(process.execPath, [SCRIPT, "--tu-lam", outB]),
+    chay(process.execPath, [SCRIPT, "--khung", khungDir]),
+  ]);
+}, 120_000);
 afterAll(() => {
   for (const d of [outA, outB, khungDir]) fs.rmSync(d, { recursive: true, force: true });
 });
