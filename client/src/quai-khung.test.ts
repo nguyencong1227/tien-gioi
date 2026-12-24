@@ -86,7 +86,7 @@ describe("quái nhiều khung", () => {
       expect(chu).toEqual("the" in v ? ["U"] : ["T", "U"]);
       expect(v.chu_thich.length).toBeLessThanOrEqual(200);
     }
-  });
+  }, 60_000); // vẽ mọi loài: ~9 s máy rảnh, quá hạn 15 s mặc định trên CI
 
   describe.each(Object.entries(QUAI_KHUNG))("%s", (_id, v) => {
     const khung = DONG_TAC.flatMap((d) =>
