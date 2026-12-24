@@ -115,7 +115,7 @@ try {
   await send("Runtime.enable");
   await send("Page.enable");
   await send("Page.addScriptToEvaluateOnNewDocument", {
-    source: `try{localStorage.setItem('tg_newbie_guide_dismissed','1');localStorage.setItem('tg_quality','high');if(location.search.includes('rm=1'))localStorage.setItem('tg_reduced_motion','1');else localStorage.removeItem('tg_reduced_motion')}catch(e){}${slowFrameSource(slowFrameMs())}`,
+    source: `try{localStorage.setItem('tg_newbie_guide_dismissed','1');localStorage.setItem('tg_quality',location.search.includes('q=low')?'low':'high');if(location.search.includes('rm=1'))localStorage.setItem('tg_reduced_motion','1');else localStorage.removeItem('tg_reduced_motion')}catch(e){}${slowFrameSource(slowFrameMs())}`,
   });
   await send("Emulation.setDeviceMetricsOverride", {
     width: 1280,
@@ -366,6 +366,69 @@ try {
     `tin mslash không đổi khung khi giảm chuyển động (${a?.frame})`,
   );
   check(pageErrors === 0, `0 lỗi trang (${pageErrors})`);
+  // ---------------- Phase 3: bậc đồ hoạ THẤP giữ đường cũ hoàn toàn (A2) ----------------
+  console.log("\n--- 6. bậc Thấp: đường cũ hoàn toàn ---");
+  await setup("&q=low");
+  const low = await info();
+  check(
+    low?.motion === false && low.tex !== "atlas-mot-thu" && low.playing === true,
+    `bậc Thấp: gói đã cài mà quái KHÔNG đi đường nhiều khung (motion ${low?.motion}, texture ${low?.tex}, hoạt ảnh cũ đang phát ${low?.playing})`,
+  );
+  await frames(20);
+  const low2 = await info();
+  check(
+    low2?.motion === false && low2.frame === null,
+    `vài khung sau vẫn đường cũ (không có tên khung chuyển động: ${low2?.frame})`,
+  );
+  check(pageErrors === 0, `0 lỗi trang ở bậc Thấp (${pageErrors})`);
+  // ---------------- Phase 4: đổi bậc đồ hoạ LÚC CHẠY (ô Chất lượng ở Cài đặt) ----------------
+  console.log("\n--- 7. đổi bậc lúc chạy: xuống Thấp về đường cũ, lên lại thì gắn lại ---");
+  await setup("");
+  /** Đổi ô Chất lượng; trả về khung đang vẽ của quái `m-mot` NGAY sau khi đổi (chưa có khung hình nào chạy) hoặc null nếu không có ô. */
+  const setTier = (t) =>
+    J(
+      `(() => { const s = document.getElementById('set-quality'); if (!s) return null; s.value = ${JSON.stringify(t)}; s.dispatchEvent(new Event('change')); const sp = window.__scene.monsters.get('m-mot').sprite; return { tex: sp.texture.key, fr: sp.frame.name }; })()`,
+    );
+  const hi0 = await info();
+  check(hi0?.motion === true, `bậc Cao: quái có gói đi đường nhiều khung (motion ${hi0?.motion})`);
+  const now = await setTier("low");
+  check(now !== null, "có ô Chất lượng đồ hoạ để đổi bậc");
+  check(
+    now?.tex !== "atlas-mot-thu" && now?.fr === "mon-tho",
+    `ngay khi hạ bậc quái đã về khung atlas cũ, không chờ khung hình sau (${now?.tex} / ${now?.fr})`,
+  );
+  await frames(8);
+  const dn = await info();
+  const dnOld = await info("m-cu");
+  check(
+    dn?.motion === false && dn.frame === null && dn.tex !== "atlas-mot-thu" && dn.playing === true,
+    `hạ xuống Thấp: quái đang sống về đường cũ (motion ${dn?.motion}, texture ${dn?.tex}, hoạt ảnh cũ đang phát ${dn?.playing})`,
+  );
+  check(dnOld?.motion === false, "quái loài không có gói vẫn đường cũ");
+  await setTier("high");
+  await frames(8);
+  const up = await info();
+  check(
+    up?.motion === true && up.tex === "atlas-mot-thu",
+    `lên lại Cao: quái đang sống gắn lại chuyển động (motion ${up?.motion}, texture ${up?.tex})`,
+  );
+  check(pageErrors === 0, `0 lỗi trang khi đổi bậc (${pageErrors})`);
+  // ---------------- Phase 5: cảnh khởi động lại khi texture gói còn (nạp xong giữa lúc đổi bản đồ) ----------------
+  console.log("\n--- 8. texture gói còn mà loài chưa cài: cài lại từ bộ nhớ đệm ---");
+  await setup("");
+  await evalJs(`(() => { const sc = window.__scene, e = sc.monsters.get('m-mot');
+    sc.motionOf.clear(); e.motion = undefined; e.motionFrame = undefined; e.monAnimState = undefined;
+    e.sprite.setTexture('atlas', 'mon-tho');
+    sc.cache.json.add('atlas-mot-thu-motion', { tho: ${JSON.stringify(DEF)} });
+    sc.wantMotionPack({ name: 'thu', packId: 'thu', key: 'atlas-mot-thu', image: 'a.png', json: 'a.json', motionJson: 'm.json', maps: [], kinds: ['tho'] });
+    return 1; })()`);
+  await frames(4);
+  const re = await info();
+  check(
+    re?.motion === true && re.tex === "atlas-mot-thu",
+    `cài lại từ texture + bộ nhớ đệm, không xin gói (motion ${re?.motion}, texture ${re?.tex})`,
+  );
+  check(pageErrors === 0, `0 lỗi trang khi cài lại (${pageErrors})`);
   console.log(failures === 0 ? "\nXANH" : `\nĐỎ: ${failures} ca`);
 } catch (err) {
   console.error("LỖI:", err?.message ?? err);
