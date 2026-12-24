@@ -193,12 +193,13 @@ export interface MapDef {
   readonly id: string;
   /**
    * Loại bản đồ: `world` (mặc định: một phòng sống mãi, nhiều người), `dungeon` (bí cảnh: phòng tạm của MỘT đội,
-   * docs/THIET_KE_BI_CANH.md) hoặc `arena` (đấu trường chặn đường: phòng tạm của MỘT người, docs/THIET_KE_CHAN_DUONG.md).
+   * docs/THIET_KE_BI_CANH.md), `arena` (đấu trường chặn đường: phòng tạm của MỘT người, docs/THIET_KE_CHAN_DUONG.md)
+   * hoặc `hidden` (vùng ẩn truyền thừa: phòng sống như `world` nhưng ở `HIDDEN_MAPS`, không có cổng vào, docs/THIET_KE_VUNG_AN.md).
    * Bản đồ `dungeon` / `arena` KHÔNG nằm trong `MAPS` (không có phòng thường) mà ở `DUNGEON_MAPS` / `ARENA_MAPS`;
    * khu an toàn `town` của `dungeon` là cổng vào, còn `arena` KHÔNG có khu an toàn (`inTown` / `inSafe` luôn `false`: không đứng
    * chỗ nào để né kẻ chặn đường hay hồi nhanh; `town` chỉ là chỗ đứng lúc vào, trải đá cho đẹp).
    */
-  readonly kind?: "world" | "dungeon" | "arena";
+  readonly kind?: "world" | "dungeon" | "arena" | "hidden";
   /** Chỉ `arena`: id bản đồ thường mà đấu trường này dựng cho (trang trí theo vùng; chỗ về sau trận là chỗ cũ trên bản đồ đó). */
   readonly arenaFor?: string;
   /** Tên bản đồ (màn chuyển cảnh, danh sách). Lạc Hà giữ "Lạc Hà Trấn" cho tương thích */
@@ -1305,6 +1306,13 @@ export const ARENA_MAPS: readonly MapDef[] = PROCEDURAL_MAPS.map((m) => ({
   monsterCap: {},
 }));
 
+const hiddenDefs: MapDef[] = [];
+/**
+ * Vùng ẩn truyền thừa (docs/THIET_KE_VUNG_AN.md): KHÔNG nằm trong `MAPS` (không hiện trong danh sách bản đồ, không cổng nào dẫn vào; máy chủ tự chuyển người tới) nhưng `getMap` tra được.
+ * Toạ độ LỐI VÀO không nằm ở đây (repo công khai). Hiện CHƯA có vùng nào: thêm vùng bằng `registerHiddenMap`.
+ */
+export const HIDDEN_MAPS: readonly MapDef[] = hiddenDefs;
+
 const mapById: Record<string, MapDef> = Object.fromEntries(
   [...MAPS, ...DUNGEON_MAPS, ...ARENA_MAPS].map((m) => [m.id, m]),
 );
@@ -1326,6 +1334,33 @@ export function isDungeonMap(id: unknown): boolean {
     Object.prototype.hasOwnProperty.call(MAP_BY_ID, id) &&
     MAP_BY_ID[id].kind === "dungeon"
   );
+}
+
+/** Bản đồ `id` là vùng ẩn? Id lạ / sai kiểu là `false`. */
+export function isHiddenMap(id: unknown): boolean {
+  return (
+    typeof id === "string" &&
+    Object.prototype.hasOwnProperty.call(MAP_BY_ID, id) &&
+    MAP_BY_ID[id].kind === "hidden"
+  );
+}
+
+/**
+ * Đăng ký một vùng ẩn vào `HIDDEN_MAPS` + `MAP_BY_ID` (gọi TRƯỚC `defineRooms`; test dùng bản đồ giả). Ném lỗi nếu `kind` không phải `hidden` hoặc id đã có. Trả hàm gỡ.
+ */
+export function registerHiddenMap(def: MapDef): () => void {
+  if (def.kind !== "hidden") throw new Error(`registerHiddenMap: '${def.id}' không phải vùng ẩn`);
+  if (Object.prototype.hasOwnProperty.call(mapById, def.id))
+    throw new Error(`registerHiddenMap: id '${def.id}' đã có`);
+  hiddenDefs.push(def);
+  mapById[def.id] = def;
+  return () => {
+    const i = hiddenDefs.indexOf(def);
+    if (i < 0) return;
+    hiddenDefs.splice(i, 1);
+    delete mapById[def.id];
+    mapCache.delete(def.id);
+  };
 }
 
 const mapCache = new Map<string, GameMap>();

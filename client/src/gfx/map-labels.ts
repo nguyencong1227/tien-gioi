@@ -4,6 +4,7 @@
  * Đấu trường chặn đường (`kind: "arena"`) KHÔNG có khu an toàn (`GameMap.inTown` / `inSafe` luôn `false`: đứng ở "Chỗ Đứng" vẫn bị đánh) và không phải hang trùm của bí cảnh,
  * nên không được ghi "Khu an toàn" hay "Hang Yêu Vương" như bản đồ thường / bí cảnh.
  */
+import type { MapDef } from "@tien-gioi/shared";
 
 /** Hậu tố "khu an toàn" của dòng phụ dưới tên trấn / trạm. */
 export const SAFE_ZONE_SUFFIX = " · Khu an toàn";
@@ -12,7 +13,7 @@ export const DUNGEON_LAIR_LABEL = "Hang Yêu Vương";
 /** Nhãn vòng chỗ kẻ chặn đường đứng lúc đầu ở đấu trường. */
 export const ARENA_LAIR_LABEL = "Chỗ kẻ chặn đường";
 
-type KindOnly = { readonly kind?: "world" | "dungeon" | "arena" };
+type KindOnly = Pick<MapDef, "kind">;
 
 /** Dòng phụ dưới tên trấn: "<tên> · Khu an toàn", riêng đấu trường (không có khu an toàn) chỉ ghi tên chỗ đứng. */
 export function townSubLabel(def: KindOnly, townName: string): string {
