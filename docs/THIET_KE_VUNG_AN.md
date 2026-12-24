@@ -29,7 +29,7 @@ Repo đang CÔNG KHAI và client dựng được mọi bản đồ từ `shared/
 ## 5. Chết, rớt mạng, thưởng
 - Gục: đi `hurtPlayer` -> `beginLimbo` như ngoài bản đồ; KHÔNG rẽ như `dungeonFall`. Cần test ghim.
 - Rớt mạng: `allowReconnection` 90 giây như cũ.
-- Truyền thừa: mỗi linh hồn nhận một lần mỗi vùng; ghi sổ TRƯỚC khi trao (mất hơn nhân đôi).
+- Truyền thừa: mỗi linh hồn nhận một lần mỗi vùng; ghi sổ (`Soul.heritage`) TRƯỚC khi trao (mất hơn nhân đôi). Điểm nhận và thưởng ở `HiddenZoneDef.heritage` (máy chủ tự phát hiện).
 
 ## 6. Chống lộ qua giao diện
 - Client không vẽ bản đồ nhỏ khi `kind === "hidden"`.

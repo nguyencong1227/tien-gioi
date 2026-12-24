@@ -8,6 +8,7 @@ import { WebSocketTransport } from "@colyseus/ws-transport";
 import { Client, type Room } from "colyseus.js";
 import {
   DEFAULT_MAP_ID,
+  ITEM_BY_ID,
   getMap,
   registerHiddenMap,
   roomNameOf,
@@ -31,6 +32,7 @@ const fake: MapDef = {
   monsterCap: {},
 };
 registerHiddenMap(fake);
+const ITEM = Object.keys(ITEM_BY_ID)[0];
 const home = getMap(DEFAULT_MAP_ID)!.townPx;
 const SPOT = { x: home.x + 90, y: home.y };
 const inside = getMap(fake.id)!.townPx;
@@ -43,7 +45,16 @@ const zone: HiddenZoneDef = {
   periodMs: 3_600_000,
   reqRealm: 0,
   exit: { x: inside.x + 90, y: inside.y, r: 30 },
+  heritage: {
+    x: inside.x - 90,
+    y: inside.y,
+    r: 30,
+    exp: 7,
+    coin: 123,
+    items: [{ itemId: ITEM, count: 2 }],
+  },
 };
+const legacy = zone.heritage!;
 
 let PORT = 0;
 let server: Server;
@@ -196,5 +207,55 @@ describe("vùng ẩn", () => {
     expect(p.dead).toBe(false);
     expect([p.x, p.y]).toEqual([spot.x, spot.y]);
     expect(fileOf(name).hiddenReturn?.mapId).toBe(DEFAULT_MAP_ID);
+  });
+
+  it("truyền thừa: ghi sổ rồi trao đúng một lần, kể cả đứng lâu và vào lại", async () => {
+    const name = "Truyen Thua";
+    const a = await join(name);
+    await walkIn(a, SPOT);
+    await waitFor(() => a.travel.length === 1);
+    const b = await join(name, fake.id);
+    const ctrl = () => b.sr.world.ctrl.get(b.room.sessionId)!;
+    const count = () =>
+      ctrl()
+        .inv.filter((s) => s?.itemId === ITEM)
+        .reduce((n, s) => n + s!.qty, 0);
+    const [coin, items] = [ctrl().coin, count()];
+    b.at(legacy);
+    await waitFor(() => ctrl().coin === coin + legacy.coin);
+    expect(count()).toBe(items + 2);
+    expect(ctrl().soul.heritage).toEqual([zone.id]);
+    await waitFor(() => fileOf(name).coin === coin + legacy.coin); // lưu ngay
+    await sleep(1200); // qua hơn một nhịp kiểm: đứng nguyên không được trao nữa
+    expect(ctrl().coin).toBe(coin + legacy.coin);
+    // sổ nhớ trong phòng bị mất (vd nhân vật khác cùng linh hồn): kho linh hồn vẫn chặn
+    ctrl().soul = { ...ctrl().soul, heritage: undefined };
+    await waitFor(() => ctrl().soul.heritage?.length === 1);
+    await sleep(100);
+    expect(ctrl().coin).toBe(coin + legacy.coin);
+    expect(count()).toBe(items + 2);
+  });
+
+  it("truyền thừa: gục trong lúc ghi sổ thì không trao", async () => {
+    const name = "Guc Giua Chung";
+    const a = await join(name);
+    await walkIn(a, SPOT);
+    await waitFor(() => a.travel.length === 1);
+    const b = await join(name, fake.id);
+    const world = b.sr.world;
+    const sid = b.room.sessionId;
+    const coin = world.ctrl.get(sid)!.coin;
+    const claim = world.onHeritage!;
+    let fired = false;
+    world.onHeritage = (id, z) => {
+      claim(id, z); // bắt đầu ghi sổ (bất đồng bộ)
+      world.state.players.get(id)!.dead = true;
+      fired = true;
+    };
+    b.at(legacy);
+    await waitFor(() => fired);
+    await waitFor(() => !world.ctrl.get(sid)!.heritageBusy);
+    expect(world.ctrl.get(sid)!.coin).toBe(coin);
+    expect(world.ctrl.get(sid)!.soul.heritage).toEqual([zone.id]);
   });
 });
