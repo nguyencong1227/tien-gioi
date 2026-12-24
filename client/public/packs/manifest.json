@@ -459,13 +459,13 @@
       "files": [
         {
           "path": "map-linh_vien_son/scenery.json",
-          "bytes": 17296,
-          "sha256": "5683dce6c025acc6c3b647c6cf6db7655e63ba36118650b9b113091fba255c1d"
+          "bytes": 43230,
+          "sha256": "93d58bc8dc9de92c9dd71149e2c772ff9e49c0a99a79cb7b5e31026b8306ac29"
         },
         {
           "path": "map-linh_vien_son/tileset_world.png",
-          "bytes": 35380,
-          "sha256": "aad145817e9ed2d5502eb9cafdba819cd52b8ad0582926cfbf671eb18d8499df"
+          "bytes": 54116,
+          "sha256": "1111bb91b91f296e89c217742aaa60b690661bcc7f6bcd9ae16d63c888dc0c37"
         },
         {
           "path": "map-linh_vien_son/visual.json",
@@ -473,7 +473,7 @@
           "sha256": "a134ae481cfad3445adda9d5cfa0586e4a7c44b2e18162f7b109a24bfde1a6cf"
         }
       ],
-      "bytes": 182697
+      "bytes": 227367
     },
     {
       "id": "map:ma_xa_hoang",

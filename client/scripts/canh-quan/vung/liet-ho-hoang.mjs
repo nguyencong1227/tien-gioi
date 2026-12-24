@@ -29,9 +29,9 @@ function bong(v, cx, cy, rx, ry) {
       if (d < 0.55 || (x + y) % 2 === 0) v.px(x, y, NEN_TOI);
     }
 }
-const vo = (R, hat) => (x, y, s) => tong(R, s * 0.94 + (bam(x, y >> 2, hat) - 0.5) * 0.24);
+export const vo = (R, hat) => (x, y, s) => tong(R, s * 0.94 + (bam(x, y >> 2, hat) - 0.5) * 0.24);
 /** Vẽ một PHẦN lên mặt riêng (có viền riêng) rồi đè lên `v`: phần trước đè phần sau mà vẫn tách lớp. */
-function phan(v, ve, { vien = VIEN, sang = 0.55 } = {}) {
+export function phan(v, ve, { vien = VIEN, sang = 0.55 } = {}) {
   const t = new Tranh(v.w, v.h);
   ve(t);
   if (vien !== null) t.vien(vien, { sang, khuat: 0.8 });

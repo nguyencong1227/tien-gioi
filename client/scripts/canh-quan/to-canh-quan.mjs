@@ -13,12 +13,18 @@ import { veTham } from "./ve-tham.mjs";
 import * as hoLamHai from "./vung/ho-lam-hai.mjs";
 import * as uHungLinh from "./vung/u-hung-linh.mjs";
 import * as lietHoHoang from "./vung/liet-ho-hoang.mjs";
+import * as linhVienSon from "./vung/linh-vien-son.mjs";
 
 /**
  * Bản đồ đã VẼ RIÊNG (QUYET_DINH_M3 mục 96 điểm 5): `HINH[slug] = { dang, ve(màu, dáng) }` thay bộ vẽ chung; mỗi màu của md có `dang` khung liền nhau
  * (khung thứ `màu * dang + dáng`). `CO_CAO` = các khóm thay bụi cỏ cao lặp lại. Bản đồ không có ở đây giữ nguyên từng byte.
  */
-export const VUNG = { ho_lam_hai: hoLamHai, u_hung_linh: uHungLinh, liet_ho_hoang: lietHoHoang };
+export const VUNG = {
+  ho_lam_hai: hoLamHai,
+  u_hung_linh: uHungLinh,
+  liet_ho_hoang: lietHoHoang,
+  linh_vien_son: linhVienSon,
+};
 /** Id khung của khóm cỏ cao (không phải loại rải nên không có dòng md). */
 export const idCoCao = (mapId) => `${mapId}.tham.o_co_cao`;
 
