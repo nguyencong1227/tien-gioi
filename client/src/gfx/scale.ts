@@ -32,6 +32,33 @@ export function fitZoom(cssW: number, cssH: number): number {
   return Math.max(base, minZoom);
 }
 
+/** Khung giới hạn cuộn của camera (px thế giới), dùng cho `Camera.setBounds`. */
+export interface CameraBounds {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/**
+ * Giới hạn cuộn của camera cho bản đồ `worldW x worldH` khi vùng nhìn là `viewW x viewH` (px thế giới = canvas / zoom).
+ *
+ * Phaser kẹp camera vào `bounds`; bản đồ HẸP hơn vùng nhìn (đấu trường chặn đường 1152 px, vùng ẩn, bí cảnh nhỏ trên màn
+ * 1280 px trở lên) thì bị kẹp vào mép TRÁI / TRÊN và hở một dải nền ở mép phải / dưới. Nới `bounds` ra đúng bằng vùng nhìn
+ * và đặt ĐỐI XỨNG quanh bản đồ: camera chỉ còn một vị trí cuộn, bản đồ nằm giữa màn hình, dải nền chia đều hai bên.
+ * Chiều nào bản đồ đủ rộng thì giữ nguyên `(0, 0, worldW, worldH)` (không đổi hành vi cũ ở bản đồ thường).
+ */
+export function cameraBoundsFor(
+  worldW: number,
+  worldH: number,
+  viewW: number,
+  viewH: number,
+): CameraBounds {
+  const width = Math.max(worldW, viewW);
+  const height = Math.max(worldH, viewH);
+  return { x: (worldW - width) / 2, y: (worldH - height) / 2, width, height };
+}
+
 export interface RenderScaleProfile {
   renderScaleMax: number;
   maxPixels: number;

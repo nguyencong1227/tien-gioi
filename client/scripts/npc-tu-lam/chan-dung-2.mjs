@@ -19,14 +19,14 @@ import {
 } from "./chan-dung.mjs";
 
 /** Danh sách điểm viết gọn: "x,y x,y ...". */
-const P = (s) => s.split(" ").map((p) => p.split(",").map(Number));
-const NAU = dai(0x20130e, 0x5c4030, 0x9a7654);
-const NGOC = dai(0x0e5060, 0x50d0e0, 0xf0ffff);
+export const P = (s) => s.split(" ").map((p) => p.split(",").map(Number));
+export const NAU = dai(0x20130e, 0x5c4030, 0x9a7654);
+export const NGOC = dai(0x0e5060, 0x50d0e0, 0xf0ffff);
 const DONG = dai(0x3a2410, 0x9a6a30, 0xf0c878);
 const LUA = [0xc83c18, 0xff8a28, 0xffd050, 0xfff6c0];
 
 /** Bàn tay KẸP vật mỏng: ngón trỏ và giữa duỗi thẳng lên, ngón cái đè, hai ngón còn lại gập. (x, y) = đầu ngón trỏ. */
-function kep(t, x, y, S) {
+export function kep(t, x, y, S) {
   t.hinh(P(`${x - 4},${y + 14} ${x + 8},${y + 12} ${x + 13},${y + 20} ${x + 10},${y + 31} ${x - 2},${y + 31} ${x - 7},${y + 22}`), S, { phong: 7 }); // prettier-ignore
   for (const [dx, dy] of [
     [6, 2],
@@ -37,7 +37,7 @@ function kep(t, x, y, S) {
   t.hinh(P(`${x - 7},${y + 22} ${x - 6},${y + 12} ${x - 3},${y + 6} ${x},${y + 8} ${x - 1},${y + 15} ${x + 1},${y + 21} ${x - 3},${y + 25}`), S, { phong: 3, vien: S[0] }); // prettier-ignore
 }
 /** Lông thú viền theo đường `s`: túm so le hai lớp. */
-function long(t, s, r, mau = BAC) {
+export function long(t, s, r, mau = BAC) {
   const p = P(s);
   for (const lop of [0, 1])
     for (let i = 0; i + 1 < p.length; i++) {
@@ -51,16 +51,16 @@ function long(t, s, r, mau = BAC) {
     }
 }
 /** Khoác tóc sau gáy ngắn. */
-const gay = (t, mau) =>
+export const gay = (t, mau) =>
   t.hinh(P("46,28 39,42 41,60 50,64 54,36"), mau, { phong: 6, them: soi((x) => x / 7) });
 /** Râu ngắn ôm hàm + ria phủ mép. */
-function rauNgan(t, mau, day = 84) {
+export function rauNgan(t, mau, day = 84) {
   t.hinh(P(`46,57 51,66 59,70 65,66 73,64 80,65.6 84,61 82,73 77,${day - 2} 69,${day + 3} 60,${day - 2} 50,72`), mau, { phong: 9, them: soi(trucRau(69, 16), 1.7, 0.24) }); // prettier-ignore
   t.net(P("67,68 73,69.6 79,67"), VIEN, 1);
   t.net(P("69,70.6 73,71.4 77,70"), 0xb8705c, 1.6);
 }
 /** Tạp dề da có yếm, hai quai, đinh tán. */
-function tapDe(t, mau) {
+export function tapDe(t, mau) {
   t.hinh(P("35,89 42,86 51,108 43,110"), mau, { phong: 3 });
   t.hinh(P("89,86 96,89 91,110 82,108"), mau, { phong: 3 });
   t.hinh(P("40,106 92,106 99,140 33,140"), mau, { phong: 6, thang: true, them: buou([[58, 118, 7, 4, -0.18], [80, 127, 8, 3, -0.16], [70, 113, 6, 3, 0.12]]) }); // prettier-ignore
