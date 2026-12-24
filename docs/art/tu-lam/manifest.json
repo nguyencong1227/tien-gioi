@@ -10587,6 +10587,72 @@
           "co_goc": [102, 126],
           "so_khung": 2,
           "ngay": "2026-12-21"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "T-17/U.png",
+          "chu_thich": "Vạn Kiếm Oán Hồn 102x126, 39 khung: bóng giáp gù khổng lồ lơ lửng, mặt nạ băng nứt, vòng kiếm gãy sau lưng; chém cho vạn kiếm lao theo, kiếm xoay vòng rồi cắm xuống, chết thành bãi mộ kiếm",
+          "co_goc": [102, 126],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Vạn Kiếm Quy Tông",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 114,
+            "di": {
+              "tru": 0.62,
+              "sai": 14,
+              "quang": 22.6
+            },
+            "chay": {
+              "tru": 0.42,
+              "sai": 22,
+              "quang": 52.4
+            }
+          },
+          "ngay": "2026-12-25"
         }
       ]
     },
