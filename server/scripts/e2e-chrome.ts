@@ -3,7 +3,82 @@
 // và in đầy đủ chẩn đoán (thời gian chờ, exitCode, signal, 20 dòng cuối stderr) khi thất bại.
 import { spawn, type ChildProcess } from "node:child_process";
 import { mkdirSync, rmSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { getChromeGpuFlags, killChrome, sleep } from "./e2e-kit";
+
+const EXIT_SIGNALS: readonly NodeJS.Signals[] = ["SIGINT", "SIGTERM", "SIGHUP"];
+/** Sổ tập trung các hàm dọn đồng bộ đang hoạt động: dùng chung ĐÚNG MỘT bộ nghe cho cả tiến trình để không chồng bộ nghe khi mở nhiều Chrome (#2621). */
+const activeCleanups = new Set<() => void>();
+let handlersAttached = false;
+
+function detachExitHandlers(): void {
+  if (!handlersAttached) return;
+  handlersAttached = false;
+  process.off("exit", onProcessExit);
+  for (const [sig, fn] of signalHandlers) process.off(sig, fn);
+}
+
+function runAllCleanups(): void {
+  const fns = [...activeCleanups];
+  activeCleanups.clear();
+  detachExitHandlers();
+  for (const fn of fns) {
+    try {
+      fn();
+    } catch {
+      /* bỏ qua lỗi từng mục để các Chrome còn lại vẫn được dọn */
+    }
+  }
+}
+
+function onProcessExit(): void {
+  runAllCleanups();
+}
+
+const signalHandlers = new Map<NodeJS.Signals, () => void>(
+  EXIT_SIGNALS.map((sig) => [
+    sig,
+    () => {
+      runAllCleanups();
+      // Đã gỡ bộ nghe của mình: nếu không còn bộ nghe nào khác thì tự bắn lại đúng tín hiệu để giữ nguyên mã/tín hiệu thoát của Node (không nuốt SIGTERM / SIGINT / SIGHUP).
+      if (process.listenerCount(sig) === 0) {
+        try {
+          process.kill(process.pid, sig);
+        } catch {
+          /* bỏ qua */
+        }
+      }
+    },
+  ]),
+);
+
+function attachExitHandlers(): void {
+  if (handlersAttached) return;
+  handlersAttached = true;
+  process.on("exit", onProcessExit);
+  for (const [sig, fn] of signalHandlers) process.on(sig, fn);
+}
+
+function registerCleanup(fn: () => void): () => void {
+  activeCleanups.add(fn);
+  if (activeCleanups.size === 1) attachExitHandlers();
+  return () => {
+    activeCleanups.delete(fn);
+    if (activeCleanups.size === 0) detachExitHandlers();
+  };
+}
+
+function safeRemoveProfileSync(dir: string): void {
+  if (!dir) return;
+  const resolved = path.resolve(dir);
+  if (resolved === path.parse(resolved).root || resolved === path.resolve(os.tmpdir())) return;
+  try {
+    rmSync(resolved, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+  } catch {
+    /* bỏ qua */
+  }
+}
 
 /** Chờ page target mỗi lần thử: 60 s khi CI (khởi động nguội chậm), 30 s ở máy dev (#694, #1432, #1506). */
 export const cdpWaitMs = () => (process.env.CI ? 60000 : 30000);
@@ -122,6 +197,15 @@ export async function launchChrome(opts: LaunchChromeOptions): Promise<LaunchedC
       throw new Error(`Không chạy được ${executable}: ${(err as Error).message}`, { cause: err });
     }
 
+    let cleaned = false;
+    const cleanupSync = () => {
+      if (cleaned) return;
+      cleaned = true;
+      killChrome(chrome);
+      safeRemoveProfileSync(opts.userDataDir);
+    };
+    const unregisterCleanup = registerCleanup(cleanupSync);
+
     let exitCode: number | null = null;
     let exitSignal: NodeJS.Signals | null = null;
     let spawnError: Error | null = null;
@@ -191,6 +275,8 @@ export async function launchChrome(opts: LaunchChromeOptions): Promise<LaunchedC
 
     // Nếu gặp lỗi khởi chạy (vd ENOENT thiếu Chrome), không thử lại lần 2 mà ném lỗi ngay
     if (spawnError !== null) {
+      unregisterCleanup();
+      cleaned = true;
       killChrome(chrome);
       throw new Error(`Không chạy được ${executable}: ${(spawnError as Error).message}`, {
         cause: spawnError,
@@ -227,12 +313,18 @@ export async function launchChrome(opts: LaunchChromeOptions): Promise<LaunchedC
         cdpPort: currentPort,
         targets,
         webSocketDebuggerUrl: first.webSocketDebuggerUrl,
-        kill: () => killChrome(chrome),
+        kill: () => {
+          unregisterCleanup();
+          cleaned = true;
+          killChrome(chrome);
+        },
         diag: lastDiag,
       };
     }
 
     // Lần dựng này thất bại: dọn tiến trình Chrome cũ trước khi thử lại
+    unregisterCleanup();
+    cleaned = true;
     killChrome(chrome);
   }
 

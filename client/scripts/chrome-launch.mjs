@@ -18,6 +18,68 @@ export const pageWaitMs = () => (process.env.CI ? 60000 : 30000);
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+const EXIT_SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP"];
+/** Sổ tập trung các hàm dọn đồng bộ đang hoạt động: dùng chung ĐÚNG MỘT bộ nghe cho cả tiến trình để không chồng bộ nghe khi mở nhiều Chrome (#2621). */
+const activeCleanups = new Set();
+let handlersAttached = false;
+
+function detachExitHandlers() {
+  if (!handlersAttached) return;
+  handlersAttached = false;
+  process.off("exit", onProcessExit);
+  for (const [sig, fn] of signalHandlers) process.off(sig, fn);
+}
+
+function runAllCleanups() {
+  const fns = [...activeCleanups];
+  activeCleanups.clear();
+  detachExitHandlers();
+  for (const fn of fns) {
+    try {
+      fn();
+    } catch {
+      // bỏ qua lỗi từng mục để các Chrome còn lại vẫn được dọn
+    }
+  }
+}
+
+function onProcessExit() {
+  runAllCleanups();
+}
+
+const signalHandlers = new Map(
+  EXIT_SIGNALS.map((sig) => [
+    sig,
+    () => {
+      runAllCleanups();
+      // Đã gỡ bộ nghe của mình: nếu không còn bộ nghe nào khác thì tự bắn lại đúng tín hiệu để giữ nguyên mã/tín hiệu thoát của Node (không nuốt SIGTERM / SIGINT / SIGHUP).
+      if (process.listenerCount(sig) === 0) {
+        try {
+          process.kill(process.pid, sig);
+        } catch {
+          // bỏ qua
+        }
+      }
+    },
+  ]),
+);
+
+function attachExitHandlers() {
+  if (handlersAttached) return;
+  handlersAttached = true;
+  process.on("exit", onProcessExit);
+  for (const [sig, fn] of signalHandlers) process.on(sig, fn);
+}
+
+function registerCleanup(fn) {
+  activeCleanups.add(fn);
+  if (activeCleanups.size === 1) attachExitHandlers();
+  return () => {
+    activeCleanups.delete(fn);
+    if (activeCleanups.size === 0) detachExitHandlers();
+  };
+}
+
 /** Một lần khởi động: cổng + hồ sơ mới, Chrome nhóm tiến trình riêng, giữ đuôi stderr. Chưa chờ page target. */
 async function startChrome({ name, extraArgs, url, bin }) {
   const cdpPort = await freePort();
@@ -34,7 +96,17 @@ async function startChrome({ name, extraArgs, url, bin }) {
     `--user-data-dir=${tmp}`,
     url,
   ];
-  const chrome = spawn(bin, args, { stdio: ["ignore", "ignore", "pipe"], detached: true });
+  let chrome;
+  try {
+    chrome = spawn(bin, args, { stdio: ["ignore", "ignore", "pipe"], detached: true });
+  } catch (e) {
+    try {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    } catch {
+      // bỏ qua
+    }
+    throw e;
+  }
   const tail = [];
   let exit = null;
   let spawnError = null;
@@ -50,16 +122,38 @@ async function startChrome({ name, extraArgs, url, bin }) {
   chrome.once("error", (e) => {
     spawnError = e;
   });
-  const close = async () => {
-    try {
-      process.kill(-chrome.pid, "SIGKILL"); // cả nhóm
-    } catch {
+  const killGroup = () => {
+    if (typeof chrome.pid === "number" && chrome.pid > 0) {
       try {
-        chrome.kill("SIGKILL");
+        process.kill(-chrome.pid, "SIGKILL"); // cả nhóm
+        return;
       } catch {
-        // đã thoát
+        // nhóm đã thoát hoặc rơi về giết tiến trình gốc
       }
     }
+    try {
+      chrome.kill("SIGKILL");
+    } catch {
+      // đã thoát
+    }
+  };
+  let cleaned = false;
+  const cleanupSync = () => {
+    if (cleaned) return;
+    cleaned = true;
+    killGroup();
+    try {
+      fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+    } catch {
+      // bỏ qua
+    }
+  };
+  const unregisterCleanup = registerCleanup(cleanupSync);
+  const close = async () => {
+    unregisterCleanup();
+    if (cleaned) return;
+    cleaned = true;
+    killGroup();
     if (exit === null && spawnError === null) {
       await new Promise((r) => {
         chrome.once("exit", r);
