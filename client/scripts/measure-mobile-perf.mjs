@@ -25,7 +25,6 @@ import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
 import process from "node:process";
-import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import WebSocket from "ws";
 import { parseOverlayCounts } from "./perf-gate.mjs";
@@ -70,7 +69,8 @@ import {
   tierMismatchNote,
 } from "./scenery-perf.mjs";
 import { freePort } from "./free-port.mjs";
-import { detectGpu, getChromeGpuFlags } from "./chrome-gpu.mjs";
+import { detectGpu } from "./chrome-gpu.mjs";
+import { launchChrome } from "./chrome-launch.mjs";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const __filename = fileURLToPath(import.meta.url);
@@ -173,23 +173,18 @@ const HTTP_PORT = await freePort();
 await new Promise((resolve) => server.listen(HTTP_PORT, "127.0.0.1", resolve));
 console.log(`- Web server tạm: http://127.0.0.1:${HTTP_PORT}`);
 
-const CDP_PORT = await freePort();
-const tmpChromeDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-perf-mobile-"));
-
 const gpuInfo = detectGpu();
 console.log(
   `- WebGL Renderer: ${gpuInfo.hasGpu ? "NVIDIA RTX 5060 (Tăng tốc phần cứng GPU)" : "SwiftShader (Phần mềm)"}`,
 );
 
-const chromeProcess = spawn("google-chrome", [
-  "--headless=new",
-  `--remote-debugging-port=${CDP_PORT}`,
-  `--user-data-dir=${tmpChromeDir}`,
-  "--no-sandbox",
-  "--disable-dev-shm-usage",
-  ...getChromeGpuFlags(),
-  "about:blank",
-]);
+// Chrome qua `launchChrome` (chờ page target, thử lại một lần, dọn CẢ NHÓM tiến trình khi node thoát / nhận tín hiệu, kể cả `process.exit(2)` ở các kiểm tham số bên dưới: #2621, #2625);
+// giữ cờ `--disable-dev-shm-usage` như trước
+const launched = await launchChrome({
+  name: "perf-mobile",
+  extraArgs: ["--disable-dev-shm-usage"],
+});
+const CDP_PORT = launched.cdpPort;
 
 /** Địa chỉ của kịch bản "bản đồ ngoài, hiệu ứng môi trường bật": `?debug` tắt sương / thời tiết / nước nên phải bật lại bằng `=1`. */
 const AMBIENT_QUERY = (mapId) => `map=${mapId}&crowd=20&debug=1&perf=1&weather=1&fog=1&water=1`;
@@ -578,23 +573,6 @@ const results = [];
 let loadFailures = 0;
 
 try {
-  let versionData = null;
-  // 30 s (không phải 4 s): lần mở Chrome đầu tiên trên runner CI lạnh có thể chậm (run đầu của #398 đỏ vì 15 s không đủ)
-  for (let i = 0; i < 300; i++) {
-    try {
-      const res = await fetch(`http://127.0.0.1:${CDP_PORT}/json/version`);
-      if (res.ok) {
-        versionData = await res.json();
-        break;
-      }
-    } catch {
-      // Đợi Chrome mở cổng
-    }
-    await sleep(100);
-  }
-
-  if (!versionData) throw new Error("Chrome headless không khởi động kịp sau 30 giây.");
-
   for (const sc of scenariosToRun) {
     // `TG_PERF_EXTRA` (vd `fx=goc`): nối thêm tham số URL vào MỌI kịch bản để đo A / B cùng một bản dựng (issue #2023: hiệu ứng tự làm mặc định BẬT, đo lại với `fx=goc`)
     const extraQuery = process.env.TG_PERF_EXTRA
@@ -1105,13 +1083,8 @@ try {
     await fetch(`http://127.0.0.1:${CDP_PORT}/json/close/${tabData.id}`);
   }
 } finally {
-  chromeProcess.kill("SIGKILL");
   server.close();
-  try {
-    fs.rmSync(tmpChromeDir, { recursive: true, force: true });
-  } catch {
-    // Bỏ qua lỗi xoá thư mục tạm
-  }
+  await launched.close();
 }
 
 // ---------------------------------------------------------------------------

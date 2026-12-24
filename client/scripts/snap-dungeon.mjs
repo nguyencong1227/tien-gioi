@@ -1,13 +1,11 @@
-import { getChromeGpuFlags } from "./chrome-gpu.mjs";
-/* global console, setTimeout, fetch, Buffer */
+/* global console, setTimeout, Buffer */
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
-import os from "node:os";
-import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import WebSocket from "ws";
 import { freePort } from "./free-port.mjs";
+import { launchChrome } from "./chrome-launch.mjs";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -49,9 +47,6 @@ const HTTP_PORT = await freePort();
 await new Promise((resolve) => server.listen(HTTP_PORT, "127.0.0.1", resolve));
 console.log(`- Web server tạm sẵn sàng tại http://127.0.0.1:${HTTP_PORT}`);
 
-const CDP_PORT = await freePort();
-const tmpChromeDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-snap-chrome-"));
-
 const SIZES = [
   { name: "1280x720", w: 1280, h: 720 },
   { name: "390x844", w: 390, h: 844 },
@@ -59,36 +54,15 @@ const SIZES = [
 
 for (const sz of SIZES) {
   console.log(`\n=== Bắt đầu chụp ảnh kích thước ${sz.name} ===`);
-  const chromeProcess = spawn(
-    "google-chrome",
-    [
-      "--headless=new",
-      "--no-sandbox",
-      ...getChromeGpuFlags(),
-      `--remote-debugging-port=${CDP_PORT}`,
-      `--user-data-dir=${tmpChromeDir}`,
-      `--window-size=${sz.w},${sz.h}`,
-      "about:blank",
-    ],
-    { stdio: "ignore" },
-  );
+  // Chrome qua `launchChrome` (chờ page target, thử lại một lần, dọn CẢ NHÓM tiến trình khi node thoát / nhận tín hiệu: #2621, #2625); mỗi kích thước một Chrome mới với `--window-size`
+  const launched = await launchChrome({
+    name: "snap-dungeon",
+    extraArgs: [`--window-size=${sz.w},${sz.h}`],
+  });
 
   let cdpWs = null;
   try {
-    let targets = [];
-    for (let i = 0; i < 40; i++) {
-      try {
-        const res = await fetch(`http://127.0.0.1:${CDP_PORT}/json`);
-        if (res.ok) {
-          targets = await res.json();
-          break;
-        }
-      } catch {
-        await sleep(150);
-      }
-    }
-    const pageTarget = targets.find((t) => t.type === "page");
-    if (!pageTarget) throw new Error("Không tìm thấy Chrome page target.");
+    const pageTarget = launched.page;
 
     cdpWs = new WebSocket(pageTarget.webSocketDebuggerUrl);
     await new Promise((res, rej) => {
@@ -228,15 +202,9 @@ for (const sz of SIZES) {
     await snap(`dungeon-fallen-${sz.name}.png`);
   } finally {
     if (cdpWs) cdpWs.close();
-    chromeProcess.kill();
-    await sleep(400);
+    await launched.close();
   }
 }
 
 server.close();
-try {
-  fs.rmSync(tmpChromeDir, { recursive: true, force: true });
-} catch (e) {
-  void e;
-}
 console.log("\n Hoàn tất chụp 12 ảnh nghiệm thu Bí cảnh!");

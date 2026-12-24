@@ -18,14 +18,12 @@ import { Buffer } from "node:buffer";
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
-import os from "node:os";
 import process from "node:process";
 import zlib from "node:zlib";
-import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import WebSocket from "ws";
 import { freePort } from "./free-port.mjs";
-import { getChromeGpuFlags } from "./chrome-gpu.mjs";
+import { launchChrome } from "./chrome-launch.mjs";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const __filename = fileURLToPath(import.meta.url);
@@ -255,18 +253,9 @@ export async function run4gBenchmark(options = {}) {
   await new Promise((resolve) => server.listen(HTTP_PORT, "127.0.0.1", resolve));
   console.log(`- Web server tạm: http://127.0.0.1:${HTTP_PORT}`);
 
-  const CDP_PORT = await freePort();
-  const tmpChromeDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-perf-4g-"));
-
-  const chromeProcess = spawn("google-chrome", [
-    "--headless=new",
-    `--remote-debugging-port=${CDP_PORT}`,
-    `--user-data-dir=${tmpChromeDir}`,
-    "--no-sandbox",
-    "--disable-dev-shm-usage",
-    ...getChromeGpuFlags(),
-    "about:blank",
-  ]);
+  // Chrome qua `launchChrome` (chờ page target, thử lại một lần, dọn CẢ NHÓM tiến trình khi node thoát / nhận tín hiệu: #2621, #2625); giữ cờ `--disable-dev-shm-usage` như trước
+  const launched = await launchChrome({ name: "perf-4g", extraArgs: ["--disable-dev-shm-usage"] });
+  const CDP_PORT = launched.cdpPort;
 
   const targetOrigin = `http://127.0.0.1:${HTTP_PORT}`;
   const targetUrl = `${targetOrigin}/?duel=mock&debug=1`;
@@ -279,22 +268,6 @@ export async function run4gBenchmark(options = {}) {
   };
 
   try {
-    let versionData = null;
-    for (let i = 0; i < 300; i++) {
-      try {
-        const res = await fetch(`http://127.0.0.1:${CDP_PORT}/json/version`);
-        if (res.ok) {
-          versionData = await res.json();
-          break;
-        }
-      } catch {
-        void 0;
-      }
-      await sleep(100);
-    }
-
-    if (!versionData) throw new Error("Chrome headless không khởi động kịp sau 30 giây.");
-
     // Hàm đo một lần tải trang
     async function measureSingleRun({ profile, warm }) {
       const newTabRes = await fetch(`http://127.0.0.1:${CDP_PORT}/json/new?about:blank`, {
@@ -503,17 +476,8 @@ export async function run4gBenchmark(options = {}) {
       await sleep(200);
     }
   } finally {
-    try {
-      chromeProcess.kill("SIGKILL");
-    } catch {
-      void 0;
-    }
     server.close();
-    try {
-      fs.rmSync(tmpChromeDir, { recursive: true, force: true });
-    } catch {
-      void 0;
-    }
+    await launched.close();
   }
 
   const budgetLimits = options.budgetLimits || readBudgetLimits();
