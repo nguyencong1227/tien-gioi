@@ -116,6 +116,25 @@ describe("WorldScene: quái nhiều khung", () => {
     expect(attach).toContain("this.clearEntities();");
   });
 
+  it("xác quái đang gục (A, review #2757): mọi nhánh gục theo dõi bằng trackDying, endDying thay root.destroy trực tiếp, clearEntities huỷ xác TRƯỚC khi huỷ quái, gói còn cần khi còn xác", () => {
+    const sync = scene.slice(
+      scene.indexOf("private syncMonsters("),
+      scene.indexOf("private syncBossBar("),
+    );
+    expect((sync.match(/this\.trackDying\(e, \[/g) ?? []).length).toBe(3); // chuỗi chết nhiều khung, hoạt ảnh cũ, tan nhỏ dần
+    expect(sync).not.toMatch(/onComplete: \(\) => e\.root\.destroy\(\)/);
+    expect((sync.match(/onComplete: \(\) => this\.endDying\(e\)/g) ?? []).length).toBe(3);
+    const r = body("private reapDying(");
+    expect(r).toContain("t.remove()"); // dừng cả bộ đếm `addCounter` (killTweensOf(root) không bắt được)
+    expect(r).toContain("e.root.destroy()");
+    expect(r).toContain("this.dying.clear()");
+    const c = body("private clearEntities(");
+    expect(c.indexOf("this.reapDying()")).toBeGreaterThanOrEqual(0);
+    expect(c.indexOf("this.reapDying()")).toBeLessThan(c.indexOf("this.players"));
+    expect(body("private liveMonsterKinds(")).toContain("of this.dying");
+    expect(body("private endDying(")).toContain("this.dying.delete(e)");
+  });
+
   it("gói về MUỘN sau khi đã sang bản đồ khác: installMotionDefs không cài mà gỡ ngay (quái SỐNG thuộc gói thì giữ)", () => {
     const t = body("private installMotionDefs(");
     expect(t).toContain("this.motionPackReleasable(pack)");

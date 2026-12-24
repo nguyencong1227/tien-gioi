@@ -523,6 +523,39 @@ try {
     `quay lại bản đồ cần gói: nạp lại được, quái đi đường nhiều khung (motion ${lai?.motion}, texture ${lai?.tex})`,
   );
   check(pageErrors === 0, `0 lỗi trang khi quay lại (${pageErrors})`);
+  // (g) A (review #2757): quái VỪA gục còn chơi hoạt ảnh chết (đã ra khỏi `monsters`, `root` sống nhờ tween) lúc qua cổng: `clearEntities` phải huỷ xác TRƯỚC khi gỡ texture, nếu không sprite xác vẽ bằng
+  // texture đã gỡ (`Cannot read properties of null (reading 'glTexture')`) và vòng lặp game đứng hẳn
+  const g0 = await J(`(() => { const sc = window.__scene;
+    sc.state.monsters.delete('m-lai'); return { dying: sc.dying.size }; })()`);
+  await frames(2);
+  const g1 = await J(
+    "({ dying: window.__scene.dying.size, kinds: [...window.__scene.dying].map((e) => e.monKind) })",
+  );
+  check(
+    g1.dying === 1,
+    `quái vừa gục đang chơi hoạt ảnh chết (có xác theo dõi: ${g1.dying}; trước đó ${g0.dying})`,
+  );
+  // xác còn đang gục dùng texture của gói: chưa được gỡ (kể cả khi bản đồ hiện tại không khai gói)
+  await evalJs(`window.__scene.releaseMotionPacks([${FAKE(["bien_gioi_khac"])}]); 0`);
+  const gk = await J("({ tex: window.__scene.textures.exists('atlas-mot-thu') })");
+  check(gk.tex, "còn xác đang gục dùng gói: giữ texture (chưa gỡ)");
+  await evalJs(
+    `(() => { const sc = window.__scene; sc.clearEntities(); sc.releaseMotionPacks([${FAKE(["bien_gioi_khac"])}]); return 1; })()`,
+  );
+  const g2 = await J(
+    "({ dying: window.__scene.dying.size, frame: window.__scene.game.loop.frame })",
+  );
+  await frames(30); // 30 khung rAF của trình duyệt: vòng lặp Phaser còn sống thì `loop.frame` tăng cùng nhịp
+  const g3 = await J(
+    "({ frame: window.__scene.game.loop.frame, tex: window.__scene.textures.exists('atlas-mot-thu') })",
+  );
+  check(g2.dying === 0, `qua cổng: xác đang gục bị huỷ (còn ${g2.dying})`);
+  check(!g3.tex, "gói của bản đồ cũ đã gỡ");
+  check(
+    g3.frame - g2.frame >= 5,
+    `vòng lặp game VẪN chạy sau khi gỡ (${g3.frame - g2.frame} khung Phaser trong 30 khung trình duyệt)`,
+  );
+  check(pageErrors === 0, `0 lỗi trang khi gỡ gói lúc có xác đang gục (${pageErrors})`);
   console.log(failures === 0 ? "\nXANH" : `\nĐỎ: ${failures} ca`);
 } catch (err) {
   console.error("LỖI:", err?.message ?? err);

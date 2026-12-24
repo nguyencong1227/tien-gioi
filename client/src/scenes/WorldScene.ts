@@ -463,6 +463,8 @@ interface Entity {
   root: Phaser.GameObjects.Container;
   sprite: Phaser.GameObjects.Sprite;
   bar: Phaser.GameObjects.Graphics;
+  /** Xác quái đang chơi hoạt ảnh gục: các tween giữ `root` sống thêm một lúc (xem `trackDying`). */
+  dyingTweens?: Phaser.Tweens.Tween[];
   label?: Phaser.GameObjects.Text;
   aura?: Phaser.GameObjects.Ellipse;
   talismanRing?: Phaser.GameObjects.Arc;
@@ -602,6 +604,8 @@ function motionSeedOf(id: string): number {
 export class WorldScene extends Phaser.Scene {
   private players = new Map<string, Entity>();
   private monsters = new Map<string, Entity>();
+  /** Xác quái đã ra khỏi `monsters` nhưng `root` còn sống nhờ tween gục (`trackDying`): `clearEntities` PHẢI huỷ chúng, trước khi gỡ texture của gói chuyển động (A, review #2757: vẽ khung bằng texture đã gỡ làm đứng cả vòng lặp game). */
+  private dying = new Set<Entity>();
   private loots = new Map<string, LootEntity>();
   /** Chưa phát hiệu ứng "đồ xuất hiện" trước mốc này (vào phòng / đổi bản đồ: đồ có sẵn không nổ hạt cùng lúc). */
   private lootFxFrom = 0;
@@ -3286,10 +3290,11 @@ export class WorldScene extends Phaser.Scene {
     for (const [kind, def] of defs) this.installMotion(kind, def, pack.key);
   }
 
-  /** Loài quái đang SỐNG trong cảnh (gói của chúng còn cần dù bản đồ hiện tại không khai: trùm thế giới từ bản đồ khác tới). */
+  /** Loài quái đang SỐNG hoặc đang GỤC trong cảnh (gói của chúng còn cần dù bản đồ hiện tại không khai: trùm thế giới từ bản đồ khác tới). */
   private liveMonsterKinds(): Set<string> {
     const kinds = new Set<string>();
     for (const e of this.monsters.values()) if (e.monKind) kinds.add(e.monKind);
+    for (const e of this.dying) if (e.monKind) kinds.add(e.monKind); // xác đang gục còn vẽ bằng texture của gói: chưa gỡ được
     return kinds;
   }
 
@@ -3489,7 +3494,33 @@ export class WorldScene extends Phaser.Scene {
     this.setupNetwork(false);
   }
 
+  /** Ghi nhận xác quái đang chơi hoạt ảnh gục (đã ra khỏi `monsters`): `root` còn sống tới khi tween xong, hoặc tới khi `reapDying` huỷ. */
+  private trackDying(e: Entity, tweens: Phaser.Tweens.Tween[]) {
+    e.dyingTweens = tweens;
+    this.dying.add(e);
+  }
+
+  private endDying(e: Entity) {
+    this.dying.delete(e);
+    e.dyingTweens = undefined;
+    e.root.destroy();
+  }
+
+  /**
+   * Huỷ mọi xác đang gục: DỪNG tween (cả bộ đếm `addCounter` không nhắm vào `root`, nên `killTweensOf(root)` không bắt được) rồi `destroy()` (A, review #2757). Gọi ở `clearEntities`, tức TRƯỚC
+   * `releaseMotionPacks` khi qua cổng: gỡ texture trong lúc sprite xác còn vẽ ném `Cannot read properties of null (reading 'glTexture')` và đứng hẳn vòng lặp game.
+   */
+  private reapDying() {
+    for (const e of this.dying) {
+      for (const t of e.dyingTweens ?? []) t.remove();
+      e.dyingTweens = undefined;
+      e.root.destroy();
+    }
+    this.dying.clear();
+  }
+
   private clearEntities() {
+    this.reapDying();
     for (const [, e] of this.players) {
       e.root.destroy();
     }
@@ -5121,35 +5152,41 @@ export class WorldScene extends Phaser.Scene {
           e.bar.setVisible(false);
           const draw = () => this.updateMotionFrame(e, this.time.now, e.root.x, e.root.y);
           draw();
-          this.tweens.addCounter({ from: 0, to: 1, duration: dieMs, onUpdate: draw });
-          this.tweens.add({
-            targets: e.root,
-            alpha: 0,
-            delay: dieMs,
-            duration: 220,
-            onComplete: () => e.root.destroy(),
-          });
+          this.trackDying(e, [
+            this.tweens.addCounter({ from: 0, to: 1, duration: dieMs, onUpdate: draw }),
+            this.tweens.add({
+              targets: e.root,
+              alpha: 0,
+              delay: dieMs,
+              duration: 220,
+              onComplete: () => this.endDying(e),
+            }),
+          ]);
         } else if (dieKey && e.monAnim && !animReducedMotion() && this.anims.exists(dieKey)) {
           // Gục: 4 khung (đổ bẹp, tan thành điểm sáng) rồi mờ dần; thanh máu ẩn ngay
           e.monAnim.dying = true;
           e.monAnimState = "die";
           e.bar.setVisible(false);
           e.sprite.play(dieKey, true);
-          this.tweens.add({
-            targets: e.root,
-            alpha: 0,
-            delay: monAnimMs("die") - 60,
-            duration: 220,
-            onComplete: () => e.root.destroy(),
-          });
+          this.trackDying(e, [
+            this.tweens.add({
+              targets: e.root,
+              alpha: 0,
+              delay: monAnimMs("die") - 60,
+              duration: 220,
+              onComplete: () => this.endDying(e),
+            }),
+          ]);
         } else {
-          this.tweens.add({
-            targets: e.root,
-            alpha: 0,
-            scale: 0.6,
-            duration: 300,
-            onComplete: () => e.root.destroy(),
-          });
+          this.trackDying(e, [
+            this.tweens.add({
+              targets: e.root,
+              alpha: 0,
+              scale: 0.6,
+              duration: 300,
+              onComplete: () => this.endDying(e),
+            }),
+          ]);
         }
       } else {
         e.root.destroy();
