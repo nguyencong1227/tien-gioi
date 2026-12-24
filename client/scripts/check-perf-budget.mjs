@@ -953,14 +953,52 @@ export function checkPacksBudget(opts = {}) {
   };
 }
 
+/** Danh sách gói quái nhiều khung (tệp sinh bởi `quai-khung/dong-goi.ts`, client đọc cùng tệp này qua `MOTION_PACKS`). */
+export const MOTION_PACK_LIST_FILE = path.resolve(CLIENT_DIR, "src/gfx/anim/mon-motion-packs.json");
+
+/** @returns {Array<{ name: string, maps: string[], kinds: string[] }>} rỗng khi tệp chưa có */
+export function readMotionPackList(file = MOTION_PACK_LIST_FILE) {
+  return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : [];
+}
+
+/**
+ * Bộ nhớ texture của gói quái nhiều khung ở BẢN ĐỒ NẶNG NHẤT: client gỡ gói của bản đồ cũ khi sang bản đồ khác (`motionPacksToRelease`, A chốt #2744) nên không cộng dồn mọi bản đồ.
+ * Cộng NGUYÊN GÓI (texture nạp theo gói). Gói không khai bản đồ nào thì không biết lúc nào gỡ: luôn cộng.
+ * @returns {{ bytes: number, mapId: string | null, ids: Set<string> }}
+ */
+export function motionVramWorstMap(packs, motionPacks) {
+  const vram = new Map(packs.map((p) => [p.id, p.vramBytes || 0]));
+  const byMap = new Map();
+  let always = 0;
+  const ids = new Set();
+  for (const m of motionPacks) {
+    const id = `atlas:${m.name}`;
+    ids.add(id);
+    const v = vram.get(id) ?? 0;
+    if (m.maps.length === 0) always += v;
+    for (const mapId of new Set(m.maps)) byMap.set(mapId, (byMap.get(mapId) ?? 0) + v);
+  }
+  let worst = 0;
+  let mapId = null;
+  for (const [id, v] of byMap)
+    if (v > worst) {
+      worst = v;
+      mapId = id;
+    }
+  return { bytes: worst + always, mapId, ids };
+}
+
 /**
  * Kiểm tra bộ nhớ texture ca xấu nhất lúc chạy (Worst-case Texture Memory) theo từng bậc đồ hoạ:
  * - Các bậc Thấp (low), Vừa (mid), Cao (high): static textures + core + icons + max(map) + TỔNG mọi gói atlas (`atlas:*` tải theo nhu cầu, ca xấu nhất là đã nạp hết)
  * - Bậc Rất cao (ultra): static textures + (hd:core ?? core) + (hd:icons ?? icons) + max(hd:map ?? map) + TỔNG mọi gói atlas
+ * - Gói quái nhiều khung (`motionPacks`) KHÔNG cộng dồn: chỉ bản đồ nặng nhất, và bậc Thấp không nạp (`motionTierAllowed`)
  * @param {{
  *   staticTextureBytes: number,
  *   packs: Array<{ id: string, kind: string, mapId?: string, vramBytes?: number }>,
- *   tierLimits?: { low?: number, mid?: number, high?: number, ultra?: number }
+ *   tierLimits?: { low?: number, mid?: number, high?: number, ultra?: number },
+ *   tierExtraBytes?: Record<string, number>,
+ *   motionPacks?: Array<{ name: string, maps: string[] }>
  * }} params
  * @returns {{
  *   ok: boolean,
@@ -973,6 +1011,7 @@ export function checkWorstCaseTextureMemoryByTier({
   packs = [],
   tierLimits = { low: 48, mid: 80, high: 256, ultra: 512 },
   tierExtraBytes = {},
+  motionPacks = [],
 }) {
   const packMap = new Map();
   for (const p of packs) {
@@ -985,8 +1024,9 @@ export function checkWorstCaseTextureMemoryByTier({
   const maxMapVram = mapPacks.length > 0 ? Math.max(...mapPacks.map((p) => p.vramBytes || 0)) : 0;
 
   // Gói atlas (quái Hóa Thần vẽ riêng...) nạp THÊM khi vào bản đồ cần: ca xấu nhất cộng cả tổng, không chỉ gói lớn nhất
+  const motion = motionVramWorstMap(packs, motionPacks);
   const atlasVram = packs
-    .filter((p) => p.kind === "atlas")
+    .filter((p) => p.kind === "atlas" && !motion.ids.has(p.id))
     .reduce((sum, p) => sum + (p.vramBytes || 0), 0);
 
   const normalWorstPackVram =
@@ -1014,7 +1054,9 @@ export function checkWorstCaseTextureMemoryByTier({
   const errors = [];
 
   for (const tier of tiers) {
-    const packVram = tier === "ultra" ? ultraWorstPackVram : normalWorstPackVram;
+    const packVram =
+      (tier === "ultra" ? ultraWorstPackVram : normalWorstPackVram) +
+      (tier === "low" ? 0 : motion.bytes);
     const totalBytes = staticTextureBytes + packVram + (tierExtraBytes[tier] ?? 0);
     const totalMb = Number((totalBytes / (1024 * 1024)).toFixed(2));
     const limitMb = tierLimits[tier] ?? (tier === "ultra" ? 512 : 48);
@@ -1043,7 +1085,7 @@ export function checkWorstCaseTextureMemoryByTier({
 
 /**
  * Kiểm tra toàn bộ ngân sách tĩnh so với perf-budget.json
- * @param {{ budgetPath?: string, distDir?: string, assetsDir?: string, packsDir?: string, manifestPath?: string }} [opts]
+ * @param {{ budgetPath?: string, distDir?: string, assetsDir?: string, packsDir?: string, manifestPath?: string, motionListPath?: string }} [opts]
  * @returns {{ ok: boolean, bundle: any, totalJs: any, atlas: any, texture: any, packs: any, worstCaseTexture: any, errors: string[], warnings: string[] }}
  */
 export function checkPerfBudget(opts = {}) {
@@ -1052,6 +1094,7 @@ export function checkPerfBudget(opts = {}) {
   const assetsDir = opts.assetsDir || ASSETS_DIR;
   const packsDir = opts.packsDir || DEFAULT_PACKS_DIR;
   const manifestPath = opts.manifestPath || DEFAULT_MANIFEST_PATH;
+  const motionListPath = opts.motionListPath || MOTION_PACK_LIST_FILE;
   const aiDir = opts.aiDir || path.join(assetsDir, "ai");
 
   if (!fs.existsSync(budgetPath)) {
@@ -1172,6 +1215,7 @@ export function checkPerfBudget(opts = {}) {
     packs: packs.packs,
     tierLimits,
     tierExtraBytes: avatar.pageBytesByTier,
+    motionPacks: readMotionPackList(motionListPath),
   });
   if (!worstCaseTexture.ok) {
     errors.push(...worstCaseTexture.errors);

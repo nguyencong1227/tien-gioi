@@ -62,4 +62,16 @@ Bản U trên trang duyệt (`docs/art/tu-lam/manifest.json`, `dong_tac`) là M�
 - **Kiểm:** `npm run quai-khung:check -w server` (`client/scripts/check-quai-khung.mjs`, Chrome thật, atlas tổng hợp + `installMotion`): chân không trượt theo quãng đường, đánh / trúng / gục, giảm chuyển động, loài không cài không đổi, bậc Thấp đường cũ hoàn toàn, đổi bậc lúc chạy (xuống / lên), cài lại từ texture còn. Ca theo tốc độ tự bỏ (có thông báo) khi khung hình < 4/s. CHƯA nối nightly (`e2e:all`): cần ma trận khung chậm + 5 lượt CI `no_retry` theo `docs/VAN_HANH.md` mục 10.3.
 - **Gỡ gói khi đổi bản đồ (A chốt #2744, B làm):** Phaser giữ texture cả phiên nên client phải TỰ gỡ. `WorldScene.changeMap` gọi `releaseMotionPacks()` SAU `attachRoom` (đã `clearEntities`: không còn sprite dùng texture): gói KHÔNG khai bản đồ mới (`pack.maps`) và không có quái sống thuộc gói (trùm thế giới từ bản đồ khác tới) bị gỡ texture + manifest JSON (`releaseMotionTextures`), xoá `motionOf` của loài trong gói, `packs().release(packId)` (về `idle`: vào lại thì tải lại từ bộ nhớ đệm). Gói về MUỘN sau khi đã sang bản đồ khác thì `installMotionDefs` không cài mà gỡ ngay. Hệ quả: ca xấu nhất tính THEO BẢN ĐỒ, nhưng **cả GÓI cùng nạp** (texture nạp theo gói, không theo loài): người đóng gói (Dev I) nên chia gói theo bản đồ / họ để không kéo loài thừa; `motion-budget.ts` ước theo loài trên cùng bản đồ (lạc quan hơn khi một gói chứa loài của nhiều bản đồ). Kiểm: `quai-khung:check` phần 9 (Chrome thật), `motionPacksToRelease` / `releaseMotionTextures` (đơn vị), nối dây ở `mon-motion-wiring.test.ts`.
 - **Bộ nhớ theo bậc (#2744):** dự báo trước khi có gói thật ở `docs/BAO_CAO_BO_NHO_QUAI_NHIEU_KHUNG.md` (`npm run quai-khung:bo-nho -w server`, test `client/scripts/motion-budget.test.ts`): bậc Cao / Rất cao đủ chỗ; bậc Vừa vượt 80 MB nếu cộng dồn mọi loài (client không gỡ texture), đạt nếu gỡ gói bản đồ cũ khi sang bản đồ khác (A chốt).
-- **Chưa làm:** gói THẬT (chờ tick + I đóng gói), đo hệ số đóng gói thật, đo điện thoại giả lập, nối nightly.
+- **Chưa làm:** gói THẬT (chờ người dùng tick, cách làm ở mục 6), đo điện thoại giả lập, nối nightly.
+
+## 6. Đóng gói sau khi người dùng tick (#2762)
+
+Công cụ: `client/scripts/quai-khung/dong-goi.ts`. Chỉ lấy loài mà mã có `phuong_an: "U"` trong `~/TT/orchestra/DUYET_DO_HOA.json` (chỉ đọc); chưa có tick thì ra 0 gói và game không đổi.
+
+1. `npm run quai-khung:dong-goi -w server`: dựng lại TOÀN BỘ `client/public/packs/atlas-mot_*`, `packs/manifest.json` và `client/src/gfx/anim/mon-motion-packs.json` (nguồn của `MOTION_PACKS`).
+2. `npm run check:budget`, `npm test` (`dong-goi.test.ts` canh bảng khớp thư mục gói trên đĩa). Lần đầu có gói: bỏ ca "MOTION_PACKS rỗng" ở `mon-motion-pack.test.ts`.
+3. Ghi gói mới vào `CREDITS.md` và `docs/RA_SOAT_TAI_SAN.md` (đồ hoạ tự làm bằng mã), xem trong Chrome, rồi mở PR.
+
+- **Chia gói:** loài có mặt ở cùng tập bản đồ đi chung gói; quá 256 KB hoặc 1024 px thì tách `_2`, `_3`. Đấu trường khai theo kẻ chặn đường của vùng gốc (`AMBUSH_FOES`), nên đánh chặn đường không phải nạp lại gói; `thanh_xa` chỉ gặp ở đấu trường Lạc Hà nên có gói riêng.
+- **Ngân sách:** `check:budget` cộng gói chuyển động của BẢN ĐỒ NẶNG NHẤT (client gỡ gói bản đồ cũ), không cộng dồn; bậc Thấp 0 byte.
+- **Đo cỡ khi chưa tick:** `npm run quai-khung:dong-goi -w server -- --do --ra /tmp/goi` lấy mọi loài đã vẽ, không ghi được vào `client/`. Ngày 25/12/2026: 92 loài ra 23 gói, nặng nhất 240,8 KB, hệ số đóng gói 1,111. Kho gói có trần 64; hiện 29 gói khác.
