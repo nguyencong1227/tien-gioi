@@ -4270,6 +4270,160 @@
         }
       ]
     },
+    "Q-41": {
+      "doi_tuong": "Âm Tướng",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-41/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game, một thế đứng",
+        "co_goc": [51, 63]
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-41/U.png",
+          "chu_thich": "Âm Tướng 51x63, 39 khung: cưỡi ngựa xương bờm lửa hồn, đi, phi, ngựa chồm rồi bổ đại đao, trúng đòn, ngựa quỵ tướng gục, giơ lệnh bài gọi hồn; giáp tím, sừng đồng",
+          "co_goc": [51, 63],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Điểm binh",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 57,
+            "di": {
+              "tru": 0.62,
+              "sai": 11,
+              "quang": 17.7
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 15,
+              "quang": 44.1
+            }
+          },
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-42": {
+      "doi_tuong": "Cổ Chiến Khôi Lỗi",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-42/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game, một thế đứng",
+        "co_goc": [75, 92]
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-42/U.png",
+          "chu_thich": "Cổ Chiến Khôi Lỗi 75x92, 39 khung: khổng lồ đồng cổ nứt rêu, bước nặng, lao tới, hai nắm đập đất nứt, trúng đòn, lõi tắt quỳ gục, chữ trận sáng toả hào quang",
+          "co_goc": [75, 92],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Cổ trận thức tỉnh",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 85,
+            "di": {
+              "tru": 0.68,
+              "sai": 14,
+              "quang": 20.6
+            },
+            "chay": {
+              "tru": 0.52,
+              "sai": 19,
+              "quang": 36.5
+            }
+          },
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
     "Q-45": {
       "doi_tuong": "Tàn Ảnh Lang",
       "nhom": "Q",
