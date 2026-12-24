@@ -11,6 +11,7 @@
 // Nền trong suốt; phần cháy / tàn bán trong suốt. Tất định (không Math.random).
 import { mix, Ve } from "../so-sanh-opus/ve.mjs";
 import { HU_BANG_PHONG } from "./hu-bang-phong.mjs";
+import { HU_LOI_AM } from "./hu-loi-am.mjs";
 import { HU_KIM } from "./hu-kim.mjs";
 import { HU_MOC } from "./hu-moc.mjs";
 import { HU_THO } from "./hu-tho.mjs";
@@ -443,7 +444,14 @@ export const HU_TU_LAM = {
 export const HU_NGAY = "2026-12-23";
 
 /** Hiệu ứng VẼ RIÊNG từng chiêu: mã -> `{w, h, so_khung, neo, ve(k) -> Man, chu_thich, pha?}`. Thêm hệ mới thì trải thêm ở đây. */
-export const HU_RIENG = { ...HU_KIM, ...HU_MOC, ...HU_THUY_HOA, ...HU_THO, ...HU_BANG_PHONG };
+export const HU_RIENG = {
+  ...HU_KIM,
+  ...HU_MOC,
+  ...HU_THUY_HOA,
+  ...HU_THO,
+  ...HU_BANG_PHONG,
+  ...HU_LOI_AM,
+};
 export const HU_RIENG_NGAY = "2026-12-24";
 
 /** Mọi mã (bốn mẫu + vẽ riêng) về một dạng: `{w, h, so_khung, chu_thich, ngay, khung(k) -> {w, h, data}}`. */
