@@ -44,6 +44,13 @@ const PANELS = [
 ];
 // Tấm KHÔNG tự cuộn, từng view cuộn bên trong (để hộp xác nhận lồng luôn phủ kín tấm): bỏ ca "tấm cuộn được" và đo hộp xác nhận
 const INNER_SCROLL = new Set(["sect-modal"]);
+// Bảng RỘNG CÓ CHỦ Ý ở điện thoại ngang: bản đồ lớn rộng min(780px, 94%) (style.css, `#map-modal.sheet:not(.sheet-card)`: tám nút bản đồ cùng một hàng cần ~90 px mỗi nút) thay vì
+// min(560px, 64%) của ngăn kéo thường (`sheet.css`). Ca "phone ngang" cũ đòi mọi bảng <= 64 % nên đỏ oan với bản đồ lớn từ khi mở rộng (#2715).
+const LANDSCAPE_WIDTH = {
+  "map-modal": (iw) => ({ min: Math.min(780, iw * 0.94), max: Math.min(780, iw * 0.94) }),
+};
+const landscapeWidth = (id, iw) =>
+  (LANDSCAPE_WIDTH[id] ?? ((w) => ({ min: 0, max: w * 0.64 })))(iw);
 // Bảng mới chụp ảnh WebP
 const WEBP_PANELS = new Set(["sect-modal"]);
 // Thẻ (.sheet.sheet-card): hộp thoại kết quả / chỉ dẫn / cảnh báo có nút hành động riêng; mở bằng cách bỏ `hidden` (bố cục đo theo nội dung mặc định)
@@ -288,9 +295,10 @@ try {
         if (vp.orient === "portrait") {
           check(Math.abs(m.sheet.w - m.iw) < 1 && m.sheet.x < 1, "phone dọc: tấm toàn màn hình");
         } else {
+          const lw = landscapeWidth(id, m.iw);
           check(
-            Math.abs(m.sheet.r - m.iw) < 1 && m.sheet.w <= m.iw * 0.64 + 1,
-            `phone ngang: ngăn kéo sát cạnh phải (rộng ${Math.round(m.sheet.w)})`,
+            Math.abs(m.sheet.r - m.iw) < 1 && m.sheet.w <= lw.max + 1 && m.sheet.w >= lw.min - 1,
+            `phone ngang: ngăn kéo sát cạnh phải (rộng ${Math.round(m.sheet.w)}, khoảng cho phép ${Math.round(lw.min)}-${Math.round(lw.max)})`,
           );
         }
         check(
