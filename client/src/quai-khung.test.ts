@@ -158,6 +158,9 @@ describe("quái nhiều khung", () => {
         return f.h;
       };
       expect(dinh(v.ve("chet", 0))).toBeLessThan(v.h * (v.dinh?.dung ?? 0.3));
+      // nằm xuống chứ không tụt ra ngoài khung: còn ít nhất 65 % số điểm của hình đứng
+      const dac = (f: Mat) => f.data.filter((a, i) => i % 4 === 3 && a === 255).length;
+      expect(dac(v.ve("chet", 5))).toBeGreaterThan(dac(v.ve("tho", 0)) * 0.65);
       expect(dinh(v.ve("chet", 5))).toBeGreaterThan(v.h * (v.dinh?.nam ?? 0.5));
     });
   });

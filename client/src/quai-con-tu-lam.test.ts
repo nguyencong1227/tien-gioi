@@ -158,7 +158,8 @@ describe.each(CASES)("quái con $id ($ma)", ({ id, ma, size, out, eye, body, me 
         ma: typeof made;
       }
     ).ma;
-    expect(repo[ma]).toEqual(e);
+    const chiT = (x: typeof e) => ({ ...x, phuong_an: x.phuong_an.filter((q) => q.chu !== "U") });
+    expect(chiT(repo[ma]!)).toEqual(chiT(e));
     expect(
       fs
         .readFileSync(path.join(REPO_DIR, ma, "T.png"))

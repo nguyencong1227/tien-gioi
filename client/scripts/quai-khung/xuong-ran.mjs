@@ -43,7 +43,7 @@ const BANG = {
     { dau: [-1.6, -1.8], goc: 0.8, cong: 0.6, ham: 1, mat: 0, bien: 1.2 },
     { dau: [-4, 2.4], goc: 0.4, cong: 1.6, ham: 0.8, mat: 0, bien: 1.3, co: 1 },
     { dau: [0.6, 6.4], goc: -0.35, cong: 1, ham: 0.6, mat: 0, bien: 1.1 },
-    { dau: [2.4, 99], goc: -0.1, cong: 0.4, ham: 0.5, mat: 0, bien: 1, ngua: 0.4, duoi: 0.6 },
+    { dau: [2.4, 99], goc: 0.02, cong: 0.4, ham: 0.5, mat: 0, bien: 1, ngua: 0.4, duoi: 0.6 },
     { dau: [2.8, 99], goc: 0.04, cong: 0.3, ham: 0.4, mat: 0, bien: 0.85, ngua: 1, luoi: 0.6 },
     { dau: [2.8, 99], goc: 0, cong: 0.3, ham: 0.3, mat: 0, bien: 0.7, ngua: 1, luoi: 1 },
   ],
@@ -164,11 +164,13 @@ export function xuongRan(id, k, sd) {
     const l = Math.hypot(b.x - a.x, b.y - a.y) || 1;
     q.t = [(b.x - a.x) / l, (b.y - a.y) / l];
   });
-  // điểm tựa: đáy mỗi khúc uốn. Khúc thứ c lùi đều `song` px mỗi chu kì (test "không trượt" đọc các điểm này)
+  // điểm tựa: đáy mỗi khúc uốn, lấy từ CHÍNH đường thân đã vẽ (test "không trượt" đọc các điểm này). Khúc thứ c lùi đều `song` px mỗi chu kì.
   const goc = Math.floor(sd.than[1] / sd.song);
   const chan = [0, 1, 2, 3].map((c) => {
-    const x = sd.song * (0.25 + goc - c - p.pha);
-    return { ban: [x, sd.dat], cham: x > sd.than[0] - sd.song && x < sd.than[1] + sd.song };
+    const u = (sd.song * (0.25 + goc - c - p.pha) - sd.than[0]) / (sd.than[1] - sd.than[0]);
+    if (u < 0 || u > 1) return { ban: [0, 0], cham: false };
+    const q = datTai(u);
+    return { ban: [q.x, q.y + q.r], cham: true };
   });
   return { p, diem, dau, chan };
 }
