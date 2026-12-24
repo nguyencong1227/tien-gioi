@@ -85,10 +85,16 @@ describe("propSheetFromJson", () => {
     expect([...propSheetFromJson({ kinds }).kinds]).toEqual([[KIND, { frame: f, flat: false }]]);
   });
 
-  it("hình xếp cảnh: một khung sai thì bỏ cả tên đó", () => {
-    const f = { x: 0, y: 0, w: 8, h: 8 };
-    const { frames } = propSheetFromJson({ frames: { a: [f, f], b: [f, null], c: [], d: 1 } });
-    expect([...frames]).toEqual([["a", [f, f]]]);
+  it("cảnh xếp sẵn: sai một dòng thì bỏ cả bộ", () => {
+    const rects = [{ x: 0, y: 0, w: 8, h: 8 }];
+    const dung = [0, 48, 96, 0xffffff, 1, 2, 2, 2];
+    const doc = (dress: unknown) => propSheetFromJson({ kinds: {}, dress }).dress;
+    expect(doc({ rects, at: [dung] })).toEqual({ rects, at: [dung] });
+    const sua = (i: number, v: unknown) => dung.map((n, k) => (k === i ? v : n));
+    for (const at of [[], null, [dung.slice(1)], [dung, sua(0, 1)], [sua(1, NaN)], [sua(6, 99)]])
+      expect(doc({ rects, at })).toBeUndefined();
+    expect(doc({ rects: [null], at: [dung] })).toBeUndefined();
+    expect(doc(undefined)).toBeUndefined();
   });
 
   it("đường dẫn gói chỉ nhận id bản đồ thường", () => {

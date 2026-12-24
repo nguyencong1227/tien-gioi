@@ -108,7 +108,7 @@ import type {
   ScenerySet,
 } from "../gfx/scenery/scenery-types";
 import { buildDecorGrid } from "../gfx/map-decor";
-import { dressingOf, hasDressing } from "../gfx/hidden-dressing";
+import { hiddenMapArt } from "../gfx/hidden-map-art";
 import {
   planMapProps,
   propPackId,
@@ -1623,41 +1623,30 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /**
-   * Thay cây / đá mặc định của vùng ẩn bằng cảnh xếp riêng (`hidden-dressing.ts`). Chạy khi có đủ CẢ lớp hình lẫn tờ vật, cái nào về sau thì gọi; thiếu hình thì giữ cảnh mặc định.
+   * Thay cây / đá mặc định của vùng ẩn bằng cảnh xếp riêng (`dress` của `props.json`). Chạy khi có đủ CẢ lớp hình lẫn tờ vật, cái nào về sau thì gọi; thiếu hình thì giữ cảnh mặc định.
    */
   private applyDressing() {
-    const id = this.map.def.id;
-    const sheet = this.propSheet;
+    const dress = this.propSheet?.dress;
     const decor = this.visualLayers[1];
-    if (!sheet || !decor || !hasDressing(id)) return;
-    const key = propTextureKey(id);
+    if (!dress || !decor) return;
+    const key = propTextureKey(this.map.def.id);
     const tex = this.textures.get(key);
     const src = tex.source[0]!;
-    const pieces = dressingOf(this.map);
-    const rectOf = (p: (typeof pieces)[number]) => sheet.frames.get(p.slug)?.[p.frame];
     // thiếu dù một hình thì không thay gì: ô chặn không được trống hình
-    if (
-      pieces.some((p) => {
-        const r = rectOf(p);
-        return !r || !frameInsideImage(r, src.width, src.height);
-      })
-    )
-      return;
+    if (!dress.rects.every((r) => frameInsideImage(r, src.width, src.height))) return;
+    dress.rects.forEach((r, i) => {
+      if (!tex.has(`dress:${i}`)) tex.add(`dress:${i}`, 0, r.x, r.y, r.w, r.h);
+    });
     for (const tr of this.visualTrees) tr.destroy();
-    this.visualTrees = pieces.map((p) => {
-      const r = rectOf(p)!;
-      const name = `dress:${p.slug}#${p.frame}`;
-      if (!tex.has(name)) tex.add(name, 0, r.x, r.y, r.w, r.h);
-      for (let j = 0; j < (p.cells?.[3] ?? 0); j++)
-        for (let i = 0; i < p.cells![2]; i++)
-          decor.removeTileAt(p.cells![0] + i, p.cells![1] + j, true, false);
-      const im = this.add
-        .image(p.x, p.y, key, name)
+    this.visualTrees = dress.at.map(([i, x, y, tint, cx, cy, cw, cd]) => {
+      for (let k = 0; k < cw! * cd!; k++)
+        decor.removeTileAt(cx! + (k % cw!), cy! + Math.floor(k / cw!), true, false);
+      return this.add
+        .image(x!, y!, key, `dress:${i}`)
         .setOrigin(0.5, 1)
         .setScale(TILE / VISUAL_TILE)
-        .setDepth(p.y);
-      if (p.tint !== undefined) im.setTint(p.tint);
-      return im;
+        .setDepth(y!)
+        .setTint(tint);
     });
     this.buildOccluders();
   }
@@ -1747,7 +1736,7 @@ export class WorldScene extends Phaser.Scene {
     this.pendingGridTiles = [];
     this.scenery = undefined;
     this.sceneryFx = null;
-    if (hasDressing(this.map.def.id)) {
+    if (hiddenMapArt(this.map.def.id)) {
       this.applyDressing();
       return;
     }

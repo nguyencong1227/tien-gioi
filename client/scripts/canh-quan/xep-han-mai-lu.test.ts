@@ -1,13 +1,7 @@
 import { T, TILE, getMap, propBlocks } from "@tien-gioi/shared";
 import { HAN_MAI_LU_ID } from "@tien-gioi/shared/src/han-mai-lu";
 import { describe, expect, it } from "vitest";
-import {
-  DRESS_FRAMES,
-  EDGE_JITTER,
-  dressingOf,
-  hasDressing,
-  type DressPiece,
-} from "./hidden-dressing";
+import { DRESS_FRAMES, EDGE_JITTER, dressingOf, type DressPiece } from "./xep-han-mai-lu";
 
 const map = getMap(HAN_MAI_LU_ID)!;
 const { w, h, town } = map.def;
@@ -70,7 +64,6 @@ describe("Xếp cảnh Hàn Mai Lư (#2663)", () => {
   });
 
   it("bản đồ khác không xếp cảnh kiểu này", () => {
-    expect(hasDressing("han_van")).toBe(false);
     expect(dressingOf(getMap("han_van")!)).toEqual([]);
   });
 });

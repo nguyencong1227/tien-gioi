@@ -321,8 +321,8 @@
       "files": [
         {
           "path": "map-han_mai_lu/props.json",
-          "bytes": 1158,
-          "sha256": "1d8ff1a8b081b1436ec81c3a59803af831025f0a0136397a73dab1c0eb1fb816"
+          "bytes": 20709,
+          "sha256": "ea1062fdd2a95db9465880ab5b1f022553394895e83d7cb4ad1c9150a7fa5c99"
         },
         {
           "path": "map-han_mai_lu/props.png",
@@ -330,7 +330,7 @@
           "sha256": "8b017939ee6a58e16813c5d0f269e7a10a35fccb1c0a8f756bcb10775de43f71"
         }
       ],
-      "bytes": 16730
+      "bytes": 36281
     },
     {
       "id": "map:han_van",
@@ -339,8 +339,8 @@
       "files": [
         {
           "path": "map-han_van/props.json",
-          "bytes": 109,
-          "sha256": "86c7b71e03974a1f2d5ccbfc6b3062c16a5c7eb5a55ed3177132a19078ea54fd"
+          "bytes": 97,
+          "sha256": "b05fb3ce0227ee912570aa973e1539b2ab951634cd3d33265368d7c59cd1e950"
         },
         {
           "path": "map-han_van/props.png",
@@ -363,7 +363,7 @@
           "sha256": "d1975aec884f726b18b1ad6fd4e8f858eb612073bfb24e88f9539531908892dd"
         }
       ],
-      "bytes": 200835
+      "bytes": 200823
     },
     {
       "id": "map:ho_lam_hai",

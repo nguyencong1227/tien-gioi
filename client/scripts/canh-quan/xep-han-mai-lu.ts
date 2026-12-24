@@ -1,13 +1,14 @@
 /**
  * Xếp cảnh cho vùng ẩn (#2663): bản đồ nhỏ, bố cục cố định nên không dùng bộ rải danh mục của `scenery/`. Hàm thuần, tất định, đọc thẳng lưới ô.
+ * Chạy lúc DỰNG HÌNH (`dung-vat.mjs` ghi kết quả vào `props.json`), không nằm trong gói máy khách. Đổi ô của bản đồ thì chạy lại `npm run vat-dat-tay -w client` (test đỏ nếu quên).
  * Luật giữ như mọi cảnh quan: hình không đổi va chạm. MỌI ô đá / cây chặn đều có một hình đứng phủ lên, và hình trông như vật chặn chỉ đặt trên ô chặn.
  */
 import { T, TILE, propBlocks, type GameMap } from "@tien-gioi/shared";
 import { HAN_MAI_LU_ID } from "@tien-gioi/shared/src/han-mai-lu";
-import { hash01 } from "./map-decor";
+import { hash01 } from "../../src/gfx/map-decor";
 
 export interface DressPiece {
-  /** Tên hình trong tờ vật (`frames` của `props.json`) và số khung. */
+  /** Tên hình trong tờ vật và số khung. */
   slug: string;
   frame: number;
   /** Màu nhuộm: khối núi tối dần khi xa chỗ đi được, để mắt nhìn vào lối đi. */
@@ -31,8 +32,6 @@ export const DRESS_FRAMES = {
   ban_dan: 1,
 } as const;
 
-export const hasDressing = (mapId: string): boolean => mapId === HAN_MAI_LU_ID;
-
 /** Bề dày rừng tùng ở mép bản đồ (ô). */
 const EDGE = 3;
 /** Độ tối theo khoảng cách (ô) tới chỗ đi được gần nhất. */
@@ -41,7 +40,7 @@ const SHADE = [undefined, undefined, 0xc4d0e4, 0x98a8c8, 0x7484ac, 0x586894] as 
 export const EDGE_JITTER = 10;
 
 export function dressingOf(map: GameMap): DressPiece[] {
-  if (!hasDressing(map.def.id)) return [];
+  if (map.def.id !== HAN_MAI_LU_ID) return [];
   const { w, h, seed } = map.def;
   const at = (x: number, y: number) =>
     x < 0 || y < 0 || x >= w || y >= h ? undefined : map.tiles[y * w + x];
@@ -132,3 +131,13 @@ export function dressingOf(map: GameMap): DressPiece[] {
 
 const inside = (r: { x: number; y: number; w: number; h: number }, x: number, y: number) =>
   x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
+
+/** Dạng ghi vào `props.json`: xem `Dressing` ở client/src/gfx/map-props.ts. `khung(tên)` trả số thứ tự của `<slug>#<khung>`. */
+export const dressRows = (map: GameMap, khung: (ten: string) => number): number[][] =>
+  dressingOf(map).map((p) => [
+    khung(`${p.slug}#${p.frame}`),
+    p.x,
+    p.y,
+    p.tint ?? 0xffffff,
+    ...(p.cells ?? [0, 0, 0, 0]),
+  ]);

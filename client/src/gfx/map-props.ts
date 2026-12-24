@@ -23,8 +23,13 @@ export interface PropArt {
 }
 export interface PropSheet {
   kinds: ReadonlyMap<PropKindId, PropArt>;
-  /** Hình xếp cảnh của vùng ẩn (`hidden-dressing.ts`): tên -> các khung. */
-  frames: ReadonlyMap<string, readonly PropRectPx[]>;
+  /** Cảnh xếp sẵn của vùng ẩn, thay cây / đá mặc định (tính lúc dựng hình: client/scripts/canh-quan/xep-han-mai-lu.ts). */
+  dress?: Dressing;
+}
+export interface Dressing {
+  rects: readonly PropRectPx[];
+  /** Mỗi vật: `[khung, x, y, màu nhuộm, ô x, ô y, rộng, sâu]`; `x, y` là giữa cạnh đáy (px), bốn số sau là ô chặn nó phủ (0 = không phủ). */
+  at: readonly (readonly number[])[];
 }
 
 /** Trên lớp ô và lớp nước (-8), dưới mọi thực thể: cùng mức với cảnh không chặn của `WorldScene.createSceneryTrees`. */
@@ -48,17 +53,30 @@ function rectOf(v: unknown): PropRectPx | undefined {
   return ok && (w as number) > 0 && (h as number) > 0 ? ({ x, y, w, h } as PropRectPx) : undefined;
 }
 
-/** Đọc `props.json` (`{ kinds: { <loại>: { frame, ground?, flat? } }, frames?: { <tên>: [khung] } }`). Không bao giờ ném lỗi. */
+/** Sai một dòng là bỏ cả bộ: ô chặn không được trống hình. */
+function dressOf(v: unknown): Dressing | undefined {
+  const { rects, at } = (v ?? {}) as { rects?: unknown; at?: unknown };
+  if (!Array.isArray(rects) || !Array.isArray(at) || at.length === 0) return undefined;
+  const ok =
+    rects.every(rectOf) &&
+    at.every(
+      (a) =>
+        Array.isArray(a) &&
+        a.length === 8 &&
+        a.every((n) => Number.isInteger(n) && n >= 0) &&
+        a[0] < rects.length &&
+        a[6] <= 4 &&
+        a[7] <= 4,
+    );
+  return ok ? { rects, at } : undefined;
+}
+
+/** Đọc `props.json` (`{ kinds: { <loại>: { frame, ground?, flat? } }, dress? }`). Không bao giờ ném lỗi. */
 export function propSheetFromJson(raw: unknown): PropSheet {
   const out = new Map<PropKindId, PropArt>();
-  const frames = new Map<string, readonly PropRectPx[]>();
-  const sheet = { kinds: out, frames };
-  const file = raw as { kinds?: unknown; frames?: unknown } | null | undefined;
-  if (file?.frames && typeof file.frames === "object")
-    for (const [name, list] of Object.entries(file.frames)) {
-      const rects = Array.isArray(list) ? list.map(rectOf) : [];
-      if (rects.length > 0 && rects.every((r) => r !== undefined)) frames.set(name, rects);
-    }
+  const file = raw as { kinds?: unknown; dress?: unknown } | null | undefined;
+  const dress = dressOf(file?.dress);
+  const sheet = { kinds: out, ...(dress ? { dress } : {}) };
   const kinds = file?.kinds;
   if (!kinds || typeof kinds !== "object") return sheet;
   for (const id of Object.keys(PROP_KINDS) as PropKindId[]) {
