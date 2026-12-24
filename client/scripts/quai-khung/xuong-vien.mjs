@@ -427,6 +427,7 @@ export function veVien(M, id, k0) {
   M.truocThan?.(v, x, k, id);
   lop(v, (t) => veChi(t, M, chan[2], r.tay, 0.26, true), { dam: 0.3 });
   const B = x.T(0, r.bung * 0.1);
+  B[1] = Math.min(B[1], sd.dat - r.bung + 0.4); // bụng to nằm xuống thì tì lên đất, không lún
   lop(v, (t) =>
     t.khoi(
       [
