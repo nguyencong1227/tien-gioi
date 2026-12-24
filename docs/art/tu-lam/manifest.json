@@ -11639,6 +11639,72 @@
           "co_goc": [96, 88],
           "so_khung": 2,
           "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "T-29/U.png",
+          "chu_thich": "U Hùng Vương 96x88, 39 khung: gấu nâu khổng lồ đứng thẳng, thệ ấn chim băng trên ngực, đá phủ tuyết trên vai; giáng chưởng trồi đá băng, gầm xoè đôi cánh băng sau lưng, chết ngã ngửa",
+          "co_goc": [96, 88],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Tuyết Bằng Thệ Ấn",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 79,
+            "di": {
+              "tru": 0.62,
+              "sai": 12,
+              "quang": 19.4
+            },
+            "chay": {
+              "tru": 0.5,
+              "sai": 18,
+              "quang": 36
+            }
+          },
+          "ngay": "2026-12-25"
         }
       ]
     },

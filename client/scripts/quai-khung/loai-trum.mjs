@@ -24,6 +24,7 @@ import { THIEN_LANG_VUONG } from "./trum-thien-lang-vuong.mjs";
 import { THINH_PHAP_VIEN_VUONG } from "./trum-thinh-phap-vien-vuong.mjs";
 import { TRAM_UYEN_LAO_GIAO } from "./trum-tram-uyen-lao-giao.mjs";
 import { TU_SA_HAT_VUONG } from "./trum-tu-sa-hat-vuong.mjs";
+import { U_HUNG_VUONG } from "./trum-u-hung-vuong.mjs";
 import { VAN_KIEM_OAN_HON } from "./trum-van-kiem-oan-hon.mjs";
 import { VAN_TUONG_HO_VUONG } from "./trum-van-tuong-ho-vuong.mjs";
 import { XICH_MANG } from "./xich-mang.mjs";
@@ -57,4 +58,5 @@ export const LOAI_TRUM = {
   vien_lao_to: DAI_THANH_VIEN,
   thinh_phap_vien_vuong: THINH_PHAP_VIEN_VUONG,
   bach_sat_ho_vuong: BACH_SAT_HO_VUONG,
+  u_hung_vuong: U_HUNG_VUONG,
 };
