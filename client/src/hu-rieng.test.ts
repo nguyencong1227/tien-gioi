@@ -222,9 +222,9 @@ describe("hệ KIM: nét nhận dạng từng chiêu", () => {
     const luan = (g0: number) =>
       dem(khung("HU-06", 1), (_c, a, x, y) => {
         const r = Math.hypot(x - 34, y - 148);
-        return a > 200 && r < 28 && Math.abs(Math.atan2(y - 148, x - 34) - g0) < 0.5;
+        return a > 200 && r > 20 && r < 28 && Math.abs(Math.atan2(y - 148, x - 34) - g0) < 0.5;
       });
-    for (const g of [-2.4, -1.2, 1.2, 2.4]) expect(luan(g)).toBeGreaterThan(40);
+    for (const g of [-2.4, -1.2, 1.2, 2.4]) expect(luan(g)).toBeGreaterThan(12);
   });
   it("HU-07 Kim Thoa Xuyên Tâm: khung bay lặp khép kín là trâm vàng, khung trúng nở mẫu đơn đỏ rồi rụng", () => {
     const v = HU_RIENG["HU-07"]!;
