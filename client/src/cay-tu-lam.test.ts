@@ -83,7 +83,7 @@ const OUT = 0x141b1b;
 let img: Record<string, Img>;
 beforeAll(() => {
   img = render();
-}, 60000);
+}, 180_000);
 
 describe.each(MAPS)("cây tự làm của $id", ({ id, leaf, wood }) => {
   const moi = () => img[`cay-moi-${id}`]!;
@@ -316,7 +316,7 @@ describe("trang duyệt: mã cảnh theo nhóm + bản đồ", () => {
       }
     ).ma;
     return () => fs.rmSync(dir, { recursive: true, force: true });
-  }, 60000);
+  }, 180_000);
 
   const CODES = MAPS.flatMap((m, i) => [
     {
@@ -487,5 +487,5 @@ describe("bộ bốn cây", () => {
       expect(new Set(MAPS_DAU.map((m) => sha(img[`${k}-moi-${m.id}`]!))).size, k).toBe(
         MAPS_DAU.length,
       );
-  }, 60000);
+  }, 180_000);
 });

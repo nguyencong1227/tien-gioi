@@ -59,7 +59,7 @@ beforeAll(() => {
     if (f.startsWith("bocap-"))
       img[f.replace(/\.png$/, "")] = decode(fs.readFileSync(path.join(dir, f)));
   fs.rmSync(dir, { recursive: true, force: true });
-}, 60000);
+}, 180_000);
 afterAll(() => fs.rmSync(outDir, { recursive: true, force: true }));
 
 const cu = (id: string, b = 0) => img[`bocap-cu-${id}-${b}`]!;

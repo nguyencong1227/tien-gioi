@@ -8,6 +8,7 @@ import process from "node:process";
 import { fileURLToPath, URL } from "node:url";
 import zlib from "node:zlib";
 import { sigilRows } from "./book-marks.mjs";
+import { NPC_UY_VAN_CHO } from "./npc-tu-lam/uy-van.mjs";
 import { GIAO_NGAY, GIAO_TU_LAM, veGiao } from "./quai-tu-lam/giao.mjs";
 import { HAT_NGAY, HAT_TU_LAM, veHat } from "./quai-tu-lam/hat.mjs";
 import { HO_NGAY, HO_TU_LAM, veHo } from "./quai-tu-lam/ho.mjs";
@@ -5281,6 +5282,8 @@ const NPC_TU_LAM_CHO = {
     chu_thich:
       "người xem cờ 36x42: khăn nho sinh, ria mảnh, áo lam ngọc viền trắng; hai tay ôm bàn cờ vây nhỏ trước ngực (lưới + quân đen trắng); cùng phong cách NPC-01",
   },
+  // NPC-21..28 (Lang Hoang, Uy Vân Kinh, Bến Vong Xuyên): cấu hình + nét riêng ở `npc-tu-lam/uy-van.mjs`
+  ...NPC_UY_VAN_CHO,
 };
 
 /**
@@ -5410,6 +5413,8 @@ function drawNpcSpriteTuLam(id) {
   const hairD = shadeHex(hair, 0.8);
   const WOOD = 0x5c3d24;
   const prop = cfg.prop ?? "staff";
+  /** Nét riêng của NPC (`npc-tu-lam/*.mjs`): màu + phép vẽ chung đưa kèm. */
+  const K = { SKIN, SKIN_D, robe, trim, trimD, quad };
 
   s.ellipse(18, 38, 11, 4, 0x000000, 75);
 
@@ -5435,6 +5440,8 @@ function drawNpcSpriteTuLam(id) {
     s.circle(29.4, 21.6, 2, 0xd8a63a);
     s.set(29, 21, 0xf2cf6a);
   }
+
+  cfg.ve?.sau?.(s, K);
 
   // Giày vải
   for (const x of [13, 19]) {
@@ -5551,8 +5558,11 @@ function drawNpcSpriteTuLam(id) {
   // Tay áo rộng: tay trái buông, tay phải nắm trượng
   s.ellipse(10.2, 24.6, 3.2, 5.6, robe);
   s.ellipse(9.2, 24.6, 1.4, 4.4, robeD);
-  s.ellipse(10.2, 29.4, 2.8, 1.4, trim);
-  s.circle(10.2, 31, 1.4, SKIN);
+  // `giauTay`: tay trái đang giơ / chống ở chỗ khác (nét riêng tự vẽ), không vẽ bàn tay buông
+  if (!cfg.giauTay) {
+    s.ellipse(10.2, 29.4, 2.8, 1.4, trim);
+    s.circle(10.2, 31, 1.4, SKIN);
+  }
   s.ellipse(26.2, 23.4, 3.2, 5, robeD);
   s.ellipse(27.2, 23.6, 1.4, 4, robeDD);
   if (prop === "staff") {
@@ -5727,6 +5737,8 @@ function drawNpcSpriteTuLam(id) {
     s.set(7, 28, 0x7fd06a);
   }
 
+  cfg.ve?.than?.(s, K);
+
   if (cfg.pelt !== undefined) {
     // tấm da sói choàng vai: dải lông xám phủ hai vai và ngực trên, mép dưới tua lông răng cưa, nửa phải trong bóng, vệt lông sáng trên vai trái
     const peltD = shadeHex(cfg.pelt, 0.74);
@@ -5753,7 +5765,8 @@ function drawNpcSpriteTuLam(id) {
   s.line(18, 6.6, 18, 9.6, hairD, 1);
   s.circle(18, 5.4, 2.8, hair);
   s.set(19, 6, hairD);
-  if (cfg.head === "cap") {
+  if (cfg.ve?.dau) cfg.ve.dau(s, K);
+  else if (cfg.head === "cap") {
     // mũ thầy thuốc: mũ vải vuông sẫm màu áo che búi tóc, đai mũ màu viền, một viên ngọc nhỏ giữa trán
     s.erase(14, 0, 9, 4);
     s.rect(13, 3, 10, 6, robeDD);
@@ -5985,7 +5998,7 @@ function drawNpcSpriteTuLam(id) {
       s.set(ex, 13, 0xffffff);
     }
   }
-  if (!cfg.nu) {
+  if (!cfg.nu || cfg.gia) {
     s.set(14, 16, SKIN_D);
     s.set(22, 16, SKIN_D);
   }
@@ -6044,6 +6057,7 @@ function drawNpcSpriteTuLam(id) {
     s.rect(28, 17, 1, 3, 0xc03030);
     s.rect(27, 17, 1, 2, 0xc03030);
   }
+  cfg.ve?.cuoi?.(s, K);
 
   outlineBody(s, OUT);
   return s;
@@ -7285,6 +7299,10 @@ const KINH_QUYEN_2_TU_LAM = {
   // đợt 9 (24/12; hai chiêu vô sắc none r5/r6 lấp ô ZERO #2039, rơi hiếm từ quái): cùng khung tự làm chờ tick, mã nối tiếp
   kinh_van_hon_chu: ["VP-269", "Vạn Hồn Chú"],
   kinh_khai_thien_quyen: ["VP-270", "Khai Thiên Quyền"],
+  // đợt 10 (24/12; ba chiêu vô sắc none GỐC r7/r8/r9 lấp ô ZERO #2039, rơi hiếm từ quái): cùng khung tự làm chờ tick, mã nối tiếp
+  kinh_huyen_hon_tru_mo: ["VP-271", "Huyền Hồn Kinh"],
+  kinh_vong_xuyen_hu_mo: ["VP-272", "Hư Mộ Kinh"],
+  kinh_minh_khong_miet_hon: ["VP-273", "Minh Không Quyết"],
 };
 for (const [id, [ma, ten]] of Object.entries(KINH_QUYEN_2_TU_LAM))
   VAT_PHAM_TU_LAM[id] = {
@@ -7326,7 +7344,7 @@ for (const [id, [ma, , ten]] of Object.entries(DAN_PHU_3_TU_LAM))
 /**
  * Mã CHƯA được người dùng tick ở trang duyệt (`DUYET_DO_HOA.json`): bản tự làm CHỈ vào trang duyệt (`docs/art/tu-lam/<mã>/T.png`),
  * `buildAtlas` vẫn dùng hình nền `drawItemIcon` cho các id này (`docs/THIET_KE_DO_HOA_TU_LAM.md` mục 2). Người dùng tick xong thì XOÁ id khỏi đây ở MỘT PR riêng (atlas + `items/` đổi theo).
- * Hiện CHỜ tick: VP-265..270 (6 kinh quyển đợt 8 + đợt 9). VP-001..236 duyệt 14/12 (mục 81), VP-237..264 duyệt 21/12 (mục 86, #2366; tiền lệ #2006) đều đã vào game. Đợt icon mới chưa tick thì thêm id vào đây (test `vat-pham-tu-lam.test.ts` canh bảng khớp danh sách CHỜ tick).
+ * Hiện CHỜ tick: VP-265..273 (9 kinh quyển đợt 8 + đợt 9 + đợt 10). VP-001..236 duyệt 14/12 (mục 81), VP-237..264 duyệt 21/12 (mục 86, #2366; tiền lệ #2006) đều đã vào game. Đợt icon mới chưa tick thì thêm id vào đây (test `vat-pham-tu-lam.test.ts` canh bảng khớp danh sách CHỜ tick).
  */
 const VAT_PHAM_CHO_TICK = new Set([
   "kinh_thi_hong_chan_hon",
@@ -7335,6 +7353,9 @@ const VAT_PHAM_CHO_TICK = new Set([
   "kinh_thien_loi_cuu_giang",
   "kinh_van_hon_chu",
   "kinh_khai_thien_quyen",
+  "kinh_huyen_hon_tru_mo",
+  "kinh_vong_xuyen_hu_mo",
+  "kinh_minh_khong_miet_hon",
 ]);
 
 /** Sách khâu chỉ: thân lấy từ hình đang dùng (bìa + dấu), thêm đường chỉ dọc sát gáy, bốn mũi chỉ ngắn nhú về phía gáy, và một hàng ruột giấy ló dưới đáy bìa. */
@@ -9758,6 +9779,10 @@ const BOOKS = {
   // Đợt 9 (#2039, D): hai chiêu vô sắc (none) tồn kho r5/r6, bìa xám theo hệ none mỗi quyển một sắc riêng để không trùng pixel (oán khí lam chì / quyền phong xám nâu), dấu ấn sinh tự động từ id (#1303)
   kinh_van_hon_chu: [0x6e7678, 0xd8e0dc], // Vạn Hồn Chú: xám lam chì lạnh (oán khí ăn mòn), viền xám nhạt
   kinh_khai_thien_quyen: [0x96908a, 0xf2ece0], // Khai Thiên Quyền: xám nâu hoang cổ (quyền phong choáng), viền be nhạt
+  // Đợt 10 (#2039, D): ba chiêu vô sắc (none) GỐC tồn kho r7/r8/r9 (huyền hồn / hư mộ / diệt hồn), bìa xám theo hệ none mỗi quyển một sắc riêng đậm dần theo cảnh giới để không trùng pixel Đợt 9, dấu ấn sinh tự động từ id (#1303)
+  kinh_huyen_hon_tru_mo: [0x565e66, 0xc4ccd2], // Huyền Hồn Trú Mộ: xám thạch lam lạnh (hồn ma trú mộ), viền bạc nhạt
+  kinh_vong_xuyen_hu_mo: [0x5a5468, 0xccc4dc], // Vọng Xuyên Hư Mộ: xám tím hư không (nấm mộ hư không), viền tím nhạt
+  kinh_minh_khong_miet_hon: [0x4a4448, 0xb0a0a4], // Minh Không Diệt Hồn: xám đen diệt hồn (hố hồn nứt đất), viền hồng tro nhạt
 };
 
 /**
@@ -14192,6 +14217,14 @@ const TU_LAM_NGAY = {
   "NPC-18": "2026-12-21",
   "NPC-19": "2026-12-21",
   "NPC-20": "2026-12-21",
+  "NPC-21": "2026-12-25",
+  "NPC-22": "2026-12-25",
+  "NPC-23": "2026-12-25",
+  "NPC-24": "2026-12-25",
+  "NPC-25": "2026-12-25",
+  "NPC-26": "2026-12-25",
+  "NPC-27": "2026-12-25",
+  "NPC-28": "2026-12-25",
 };
 /** Nhân vật người chơi tự làm ở trang duyệt: cùng hàm vẽ, cùng màu mẫu; `nu` bật các nét của dáng nữ. */
 const NHAN_VAT_TU_LAM = [
