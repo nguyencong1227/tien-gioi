@@ -36,6 +36,13 @@ const SO_DO = {
   truChay: 0.36,
   nhac: 4,
   dong: {
+    // thân nặng nhún theo từng bước chống tay, vai và mông thay nhau nhô lên
+    di: (k, t) => ({
+      y: -0.4 - 1.5 * Math.cos(t * 4 * PI),
+      than: 0.1 * Math.sin(t * 4 * PI),
+      dau: -0.09 * Math.sin(t * 4 * PI),
+    }),
+    chay: (k, t, p) => ({ y: p.y * 1.5, than: p.than * 1.4, dau: p.dau * 1.2 }),
     // bảng trúng đòn / chết chung của họ vượn, chỉ sửa tay để không che mặt
     trung: (k) => ({
       ...tuTheVien("trung", k, CHUNG),
