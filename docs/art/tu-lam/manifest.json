@@ -11560,6 +11560,72 @@
           "co_goc": [88, 80],
           "so_khung": 2,
           "ngay": "2026-12-23"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "T-28/U.png",
+          "chu_thich": "Bạch Sát Hổ Vương 88x80, 39 khung: hổ trắng vằn đen rình thấp, giọt máu đỏ giữa trán, mắt xanh, cỏ lưỡi dao mọc dưới chân; vồ xé vuốt bạc, quạt lưỡi cỏ dựng sau lưng, chết thì cỏ rụi",
+          "co_goc": [88, 80],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Bạch Hổ Liệt Sát",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 71,
+            "di": {
+              "tru": 0.62,
+              "sai": 15,
+              "quang": 24.2
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 23,
+              "quang": 67.6
+            }
+          },
+          "ngay": "2026-12-25"
         }
       ]
     },
