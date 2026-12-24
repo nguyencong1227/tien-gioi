@@ -52,7 +52,7 @@ describe("totem.taunt", () => {
     t.place();
     t.run(2000);
     expect(t.mon.m.y).toBeGreaterThan(Y + 140);
-    expect(t.fxs.some((f) => f.kind === "mslash" && f.by === t.mon.id)).toBe(true);
+    expect(t.fx.some((f) => f.kind === "mslash" && f.by === t.mon.id)).toBe(true);
     expect(t.p.hp).toBe(t.p.maxHp);
     expect(t.mon.mc.target).toBe("a");
   });
