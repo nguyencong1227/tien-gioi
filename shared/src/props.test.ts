@@ -58,6 +58,9 @@ describe("vật đặt tay (#2663)", () => {
     let p = { x: 640, y: 440 };
     for (let i = 0; i < 10; i++) p = m.moveWithCollision(p.x, p.y, 0, -8, R);
     expect(p.y).toBe(360);
+    // lệch khỏi giữa cửa 5 px mỗi bên vẫn lọt (bàn phím không canh được từng px)
+    for (const x of [635, 644])
+      expect(m.moveWithCollision(x, 385, 0, -8, R)).toEqual({ x, y: 377 });
     // trụ hẹp hơn đường kính: đứng trùm lên trụ mà 5 điểm mẫu đều ở ngoài vẫn phải bị chặn
     expect(m.circleBlocked(640 - 22, 388, R)).toBe(true);
     expect(m.circleBlocked(640 + 22, 388, R)).toBe(true);
