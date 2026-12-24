@@ -4,6 +4,9 @@
 
 ## [Chưa phát hành] — sau v0.7.1
 
+### Đồ hoạ (chờ duyệt, game chưa đổi)
+- **Quái nhiều khung, loài đầu: Hôi Lang (Q-02, mục 97):** bảy động tác, 39 khung (thở, đi, chạy phi, vồ cắn, trúng đòn, chết, tru) thay cho 2 nhịp đi; bàn chân không trượt đất. Khung xương bốn chân dùng chung ở `client/scripts/quai-khung/`, hình từng loài vẽ riêng. Trang duyệt chạy riêng từng động tác (`dong_tac` trong manifest).
+
 ## [0.7.1] — 24/12/2026: bốn bản đồ yêu tộc còn lại đã có quái và trùm, giao diện tự làm bật mặc định, nguyên liệu và cách rèn yêu tộc (ngoại hình theo lớp, hiệu ứng FX bám neo, hiệu ứng cảnh quan và trùm thế giới vẫn TẮT / chưa nối)
 
 Bản phát hành theo QUYET_DINH_M3 mục 94.1 (người dùng đồng ý; "giữ nguyên cờ", lỗi thì vá tiến; quy trình mục 65 / 80). Giao thức KHÔNG đổi (`git diff v0.7.0..main -- shared/src/protocol.ts server/src/protocol.ts` RỖNG), không đổi `Dockerfile` / `docker-compose.yml`, không thêm biến môi trường.

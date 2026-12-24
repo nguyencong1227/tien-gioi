@@ -91,16 +91,35 @@ function capNhatTienDo() {
 function hoatAnh(muc, zoom) {
   if (muc.kho !== "tulam" || !(muc.so_khung > 1) || !muc.co_goc || muc.co_goc.length !== 2)
     return null;
-  const [rong, cao] = muc.co_goc;
   const n = muc.so_khung;
-  const el = h("div", { class: "hoat-anh", role: "img", "aria-label": `Xem chạy ${n} khung` });
+  if (!muc.dong_tac || muc.dong_tac.length === 0)
+    return motDoan(muc, zoom, 0, n, n * 140, `Xem chạy ${n} khung`);
+  // dải có nhiều động tác: chạy RIÊNG từng động tác, mỗi ô ghi tên + số khung
+  let tu = 0;
+  return h(
+    "div",
+    { class: "dong-tac" },
+    ...muc.dong_tac.map((d) => {
+      const nhan = `${d.ten} (${d.khung})`;
+      const el = motDoan(muc, zoom, tu, d.khung, d.khung * d.ms, `Xem chạy ${nhan} khung`);
+      tu += d.khung;
+      return h("div", { class: "mot-dong-tac" }, el, h("span", { text: nhan }));
+    }),
+  );
+}
+
+/** Một đoạn `n` khung bắt đầu từ khung `tu` của dải, chạy lặp trong `ms`. */
+function motDoan(muc, zoom, tu, n, ms, nhan) {
+  const [rong, cao] = muc.co_goc;
+  const el = h("div", { class: "hoat-anh", role: "img", "aria-label": nhan });
   el.style.width = `${rong * zoom}px`;
   el.style.height = `${cao * zoom}px`;
   el.style.backgroundImage = `url("${imgUrl(muc)}")`;
-  el.style.backgroundSize = `${rong * n * zoom}px ${cao * zoom}px`;
-  el.style.setProperty("--cuoi", `${-rong * n * zoom}px`);
+  el.style.backgroundSize = `${rong * muc.so_khung * zoom}px ${cao * zoom}px`;
+  el.style.setProperty("--dau", `${-rong * tu * zoom}px`);
+  el.style.setProperty("--cuoi", `${-rong * (tu + n) * zoom}px`);
   el.style.animationTimingFunction = `steps(${n})`;
-  el.style.animationDuration = `${(n * 0.14).toFixed(2)}s`;
+  el.style.animationDuration = `${(ms / 1000).toFixed(2)}s`;
   return el;
 }
 
@@ -116,8 +135,9 @@ function figureHinh({ nhan, muc, chonDuoc, dangChon, onChon, chonText }) {
       img.style.width = `${img.naturalWidth * zoom}px`;
     });
     img.src = imgUrl(muc);
-    khung.append(img);
     const chay = hoatAnh(muc, zoom);
+    // dải nhiều động tác quá dài để hiện cả dải: chỉ hiện các ô chạy
+    if (!(muc.dong_tac && muc.dong_tac.length > 0)) khung.append(img);
     if (chay) khung.append(chay);
   } else {
     khung.append(h("div", { class: "khong-hinh", text: "Không có hình" }));

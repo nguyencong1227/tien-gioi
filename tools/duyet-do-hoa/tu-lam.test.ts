@@ -264,6 +264,34 @@ describe("mergeTuLam + createCatalogSource + máy chủ", () => {
     await t.cleanup();
   });
 
+  it("`dong_tac`: giữ nguyên tới trình duyệt; tổng khung lệch, thiếu tên, ms lạ thì bỏ mã đó", async () => {
+    const p = (dong_tac: unknown) => ({
+      chu: "T",
+      ten: "v2",
+      anh: "NV-01/T.png",
+      so_khung: 4,
+      co_goc: [32, 40],
+      dong_tac,
+    });
+    const di = { ten: "Đi", khung: 3, ms: 90, lap: true };
+    const chet = { ten: "Chết", khung: 1, ms: 100, lap: false };
+    await write(manifest({ "NV-01": entry({ phuong_an: [p([di, chet])] }) }));
+    const r = await source.get();
+    expect(r.loi).toEqual([]);
+    expect(r.catalog.codes.get("NV-01").phuong_an.at(-1).dong_tac).toEqual([di, chet]);
+    for (const hong of [
+      [di],
+      [],
+      "di",
+      [di, { ...chet, ten: "" }],
+      [di, { ...chet, ms: 0 }],
+      [di, null],
+    ]) {
+      await write(manifest({ "NV-01": entry({ phuong_an: [p(hong)] }) }));
+      expect((await source.get()).loi, JSON.stringify(hong)).toHaveLength(1);
+    }
+  });
+
   it("không có manifest: chỉ danh mục gốc, không lỗi (bản tự làm là tuỳ chọn)", async () => {
     await fs.rm(manifestFile, { force: true });
     const r = await source.get();
