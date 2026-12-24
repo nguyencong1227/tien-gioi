@@ -526,13 +526,14 @@ try {
   // (g) A (review #2757): quái VỪA gục còn chơi hoạt ảnh chết (đã ra khỏi `monsters`, `root` sống nhờ tween) lúc qua cổng: `clearEntities` phải huỷ xác TRƯỚC khi gỡ texture, nếu không sprite xác vẽ bằng
   // texture đã gỡ (`Cannot read properties of null (reading 'glTexture')`) và vòng lặp game đứng hẳn
   const g0 = await J(`(() => { const sc = window.__scene;
-    sc.state.monsters.delete('m-lai'); return { dying: sc.dying.size }; })()`);
+    for (const id of [...sc.state.monsters.keys()]) sc.state.monsters.delete(id); // KHÔNG còn quái sống: chỉ còn xác đang gục
+    return { dying: sc.dying.size }; })()`);
   await frames(2);
   const g1 = await J(
     "({ dying: window.__scene.dying.size, kinds: [...window.__scene.dying].map((e) => e.monKind) })",
   );
   check(
-    g1.dying === 1,
+    g1.dying >= 1 && g1.kinds.every((k) => k === "tho" || k === "lang"),
     `quái vừa gục đang chơi hoạt ảnh chết (có xác theo dõi: ${g1.dying}; trước đó ${g0.dying})`,
   );
   // xác còn đang gục dùng texture của gói: chưa được gỡ (kể cả khi bản đồ hiện tại không khai gói)
@@ -556,6 +557,40 @@ try {
     `vòng lặp game VẪN chạy sau khi gỡ (${g3.frame - g2.frame} khung Phaser trong 30 khung trình duyệt)`,
   );
   check(pageErrors === 0, `0 lỗi trang khi gỡ gói lúc có xác đang gục (${pageErrors})`);
+  // (h) gói ĐƯỢC GIỮ (bản đồ hiện tại khai) mà xác đang gục bị `clearEntities` (nối lại / quay lại cùng bản đồ): tween phải DỪNG, không để bộ đếm vẽ khung trên sprite đã huỷ
+  await evalJs(`(() => { const sc = window.__scene, t = sc.map.townPx;
+    const def = ${JSON.stringify(DEF)};
+    const names = [];
+    for (const a of ['idle','walk','run','attack','hurt','die','special']) for (let i = 0; i < def[a].n; i++) names.push('mon-tho-' + a + '-' + i);
+    const c = document.createElement('canvas'); c.width = 8 * def.w; c.height = Math.ceil(names.length / 8) * def.h;
+    const tex = sc.textures.addCanvas('atlas-mot-thu', c);
+    names.forEach((n, i) => tex.add(n, 0, (i % 8) * def.w, Math.floor(i / 8) * def.h, def.w, def.h));
+    sc.cache.json.add('atlas-mot-thu-motion', { tho: def });
+    sc.wantMotionPack({ ...${FAKE([])}, maps: [sc.map.def.id] });
+    sc.state.monsters.set('m-h', { kind: 'tho', x: t.x + 70, y: t.y + 30, hp: 40, maxHp: 40, angle: 0 });
+    return 1; })()`);
+  await waitUntilTrue(
+    async () => Boolean(await evalJs("window.__scene.monsters.get('m-h')?.motion")),
+    10000,
+    100,
+  );
+  await evalJs("window.__scene.state.monsters.delete('m-h'); 0");
+  await frames(2);
+  const h1 = await J(
+    "({ dying: window.__scene.dying.size, tweens: window.__scene.tweens.getTweens().length })",
+  );
+  await evalJs("window.__scene.clearEntities(); 0");
+  const h2 = await J(
+    "({ dying: window.__scene.dying.size, tweens: window.__scene.tweens.getTweens().length, tex: window.__scene.textures.exists('atlas-mot-thu') })",
+  );
+  check(h1.dying >= 1, `(h) quái gục đang chơi chuỗi chết (xác ${h1.dying})`);
+  check(
+    h2.dying === 0 && h1.tweens - h2.tweens >= 2,
+    `(h) clearEntities DỪNG tween của xác (bộ đếm + mờ dần): ${h1.tweens} -> ${h2.tweens}`,
+  );
+  check(h2.tex, "(h) gói bản đồ hiện tại vẫn được giữ");
+  await frames(90); // quá thời gian chuỗi chết: bộ đếm cũ (nếu còn chạy) sẽ vẽ khung trên sprite đã huỷ
+  check(pageErrors === 0, `(h) 0 lỗi trang sau thời gian chuỗi chết (${pageErrors})`);
   console.log(failures === 0 ? "\nXANH" : `\nĐỎ: ${failures} ca`);
 } catch (err) {
   console.error("LỖI:", err?.message ?? err);
