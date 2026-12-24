@@ -25,8 +25,10 @@ import {
   findMapForMonster,
   findPortalTo,
   getPatrolPoints,
+  HUNT_SELECT_RADIUS,
   isLootSafeToPick,
   isMapReachableForQuest,
+  pickDeadZoneTarget,
   planQuestSteps,
   planSafePath,
   walkSingleQuest,
@@ -671,5 +673,58 @@ describe("quest-walk: lootAttemptStats chỉ đếm đồ còn nằm đất (nit
 
   it("bản đồ rỗng: cả hai bằng 0", () => {
     expect(lootAttemptStats(new Map(), () => true)).toEqual({ skipped: 0, tried: 0 });
+  });
+});
+
+describe("quest-walk: pickDeadZoneTarget — hướng cụm khi bot ở vùng chết (#2630)", () => {
+  // Quái hợp lệ: hp > 0, kind khớp. Dùng để lọc như `isValidTarget` trong hunt loop thật.
+  const valid = (m: { hp?: number; kind?: string }) => m.hp! > 0 && m.kind === "ho";
+  const at = (x: number, y: number, over: Partial<{ hp: number; kind: string }> = {}) => ({
+    x,
+    y,
+    hp: 100,
+    kind: "ho",
+    ...over,
+  });
+
+  it("mặc định chọn con GẦN NHẤT ở NGOÀI 1000px (vùng chết), bỏ những con trong vùng chọn", () => {
+    // bot ở gốc; một con trong vùng chọn (500px) bị bỏ, hai con ngoài vùng chọn → chọn con gần hơn (1100px)
+    const pick = pickDeadZoneTarget(0, 0, [at(500, 0), at(1500, 0), at(1100, 0)], valid);
+    expect(pick).toEqual({ x: 1100, y: 0 });
+  });
+
+  it("khoảng cách dùng Euclid: con chéo xa hơn không thắng con thẳng gần hơn", () => {
+    const pick = pickDeadZoneTarget(0, 0, [at(1200, 0), at(900, 900)], valid);
+    // 1200 thẳng < √(900²+900²)=1272 chéo → chọn con thẳng
+    expect(pick).toEqual({ x: 1200, y: 0 });
+  });
+
+  it("TẤT CẢ quái trong vùng chọn (<=1000px): trả null → về tuần tra điểm cố định", () => {
+    const pick = pickDeadZoneTarget(0, 0, [at(300, 0), at(1000, 0), at(800, 600)], valid);
+    // 1000px vừa đúng biên: d <= selectRadius → KHÔNG chọn (đúng ngưỡng khối targetId)
+    expect(pick).toBeNull();
+  });
+
+  it("rìa đúng 1000px KHÔNG chọn, 1001px CHỌN (ngưỡng đóng — đột biến nới `<=` thành `<` sẽ đỏ ca này)", () => {
+    expect(pickDeadZoneTarget(0, 0, [at(1000, 0)], valid)).toBeNull();
+    expect(pickDeadZoneTarget(0, 0, [at(1001, 0)], valid)).toEqual({ x: 1001, y: 0 });
+  });
+
+  it("lọc theo isValid: quái chết (hp<=0) và sai loài bị bỏ", () => {
+    const pick = pickDeadZoneTarget(
+      0,
+      0,
+      [at(2000, 0, { hp: 0 }), at(2000, 0, { kind: "lang" })],
+      valid,
+    );
+    expect(pick).toBeNull();
+  });
+
+  it("không có quái nào: trả null", () => {
+    expect(pickDeadZoneTarget(0, 0, [], valid)).toBeNull();
+  });
+
+  it("HUNT_SELECT_RADIUS là 1000 px (cùng ngưỡng chọn targetId)", () => {
+    expect(HUNT_SELECT_RADIUS).toBe(1000);
   });
 });

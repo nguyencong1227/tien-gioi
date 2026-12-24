@@ -1481,6 +1481,37 @@ export function stallLevel(stalledMs: number, after: readonly [number, number]):
 /** Bộ đếm dòng nối mở rộng tuần tra (như `botKitStats`): số lần nâng mức, mức cao nhất đã đạt, số điểm tuần tra trước / sau lần nâng gần nhất. */
 export const botPatrolStats = { widened: 0, level: 0, before: 0, after: 0 };
 
+/** Khoảng cách tối đa chọn mục tiêu săn (cùng ngưỡng của khối chọn targetId): quái xa hơn nằm trong "vùng chết" bot KHÔNG thể chọn → chỉ patrol. */
+export const HUNT_SELECT_RADIUS = 1000;
+
+/**
+ * Chọn "mục tiêu hướng cụm" khi bot ở VÙNG CHẾT: không có mục tiêu path được trong `selectRadius` (mọi con đích đều xa hơn), nên trả con quái hợp lệ
+ * GẦN NHẤT ở NGOÀI vùng chọn (`d > selectRadius`). Bot chủ động tiến về phía con này mỗi khung để khép khoảng cách, thay vì chỉ tuần tra điểm cố định
+ * có thể trôi dạt ra xa hơn — vá flake #2630 (bot hết 150 s đầy máu, quái còn sống, KHÔNG tiếp cận được: mọi con `ho` ở >1000 px khỏi điểm vào →
+ * `targetId` luôn null → chỉ patrol điểm cố định, một hướng patrol bất lợi trôi về giới hạn 150 s). Trả null khi KHÔNG có quái đích nào ở ngoài vùng
+ * chọn (về tuần tra điểm cố định để tìm bãi quái). THUẦN theo tham số để test + đột biến răng.
+ */
+export function pickDeadZoneTarget(
+  meX: number,
+  meY: number,
+  monsters: Iterable<{ x: number; y: number; hp?: number; kind?: string }>,
+  isValid: (m: { x: number; y: number; hp?: number; kind?: string }) => boolean,
+  selectRadius = HUNT_SELECT_RADIUS,
+): { x: number; y: number } | null {
+  let best: { x: number; y: number } | null = null;
+  let bestDist = Infinity;
+  for (const m of monsters) {
+    if (!isValid(m)) continue;
+    const d = Math.hypot(m.x - meX, m.y - meY);
+    if (d <= selectRadius) continue; // trong vùng chọn mục tiêu — đã xử lý ở khối targetId phía trên
+    if (d < bestDist) {
+      bestDist = d;
+      best = { x: m.x, y: m.y };
+    }
+  }
+  return best;
+}
+
 /** Chạy một nhiệm vụ trên Colyseus Server thật với bot client */
 export async function walkSingleQuest(
   client: Client,
@@ -2328,6 +2359,35 @@ export async function walkSingleQuest(
               room!.send("skill", { id: "sword", angle });
               nextSwordAt = now + 900;
             }
+          }
+          await new Promise((res) => setTimeout(res, 50));
+          continue;
+        }
+
+        // Không có mục tiêu path được trong 1000px. Nếu vẫn còn thấy quái đích ở NGOÀI vùng chọn (vùng chết >1000px),
+        // chủ động hướng về con gần nhất mỗi khung để khép khoảng cách — thay vì chỉ tuần tra điểm cố định có thể trôi
+        // dạt ra xa hơn (flake #2630: bot hết 150 s đầy máu, quái còn sống, KHÔNG tiếp cận được vì mọi con `ho` ở
+        // >1000 px khỏi điểm vào → targetId luôn null → chỉ patrol). Chỉ khi KHÔNG có quái đích nào ở ngoài vùng chọn
+        // mới về tuần tra điểm cố định để tìm bãi quái.
+        const cluster = pickDeadZoneTarget(
+          me.x,
+          me.y,
+          room!.state.monsters?.values() ?? [],
+          isValidTarget,
+        );
+        if (cluster) {
+          const grid = gridOf(mapObj);
+          const goals = freeCellsNear(grid, cluster.x, cluster.y);
+          const pathRes = planPath(grid, me.x, me.y, goals);
+          if (pathRes && pathRes.cells.length > 1) {
+            const nextCell = pathRes.cells[1];
+            const nx = ((nextCell % grid.w) + 0.5) * 32;
+            const ny = (Math.floor(nextCell / grid.w) + 0.5) * 32;
+            const ang = Math.atan2(ny - me.y, nx - me.x);
+            room!.send("input", { seq: ++seq, dx: Math.cos(ang), dy: Math.sin(ang) });
+          } else {
+            const ang = Math.atan2(cluster.y - me.y, cluster.x - me.x);
+            room!.send("input", { seq: ++seq, dx: Math.cos(ang), dy: Math.sin(ang) });
           }
           await new Promise((res) => setTimeout(res, 50));
           continue;
