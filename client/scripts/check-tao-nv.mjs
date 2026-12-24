@@ -1,5 +1,5 @@
 /* global console, process, Buffer, URL */
-// Kiểm bảng chọn NGOẠI HÌNH ở màn tạo nhân vật (#2000 L2' lát 2) trong Chrome thật: xem trước ghép bằng bộ ghép lớp của game, các hàng chọn, đổi giới, lưu `tg.pendingLook`.
+// Kiểm bảng chọn NGOẠI HÌNH ở màn tạo nhân vật (#2000 L2' lát 2, bố cục mới #2658) trong Chrome thật: xem trước LỚN ghép bằng bộ ghép lớp của game, dải thẻ + lưới chọn, đổi giới, lưu `tg.pendingLook`.
 // Gói hình (`client/public/assets/avatar/40x52`: ĐÚNG gói game, gồm cả y phục theo bậc áo bào mà người mới tạo dùng, `outfit-vai_tho`; từ #2568 KHÔNG còn chỉ ở `docs/art/ngoai-hinh/l0`) được phục vụ qua CDP `Fetch` cho các đường dẫn `/assets/avatar/...`; không có gói thì chạy ca "thiếu gói".
 //   1. Cờ TẮT (không `?avatar=lop`): màn KHÔNG đổi gì (không có bảng, không tải gói hình).
 //   2. Cờ BẬT + có gói (máy tính, giảm chuyển động để khung ổn định): bảng có mặt ở cả hai màn (chế độ cũ, tạo đạo hiệu); canvas có hình; bước lựa chọn đổi chữ + hình + ghi `tg.pendingLook`, quay về
@@ -131,18 +131,23 @@ try {
       const px = ctx.getImageData(0, 0, cv.width, cv.height).data;
       let opaque = 0, hash = 0;
       for (let i = 0; i < px.length; i += 4) { if (px[i + 3] > 0) opaque++; hash = (hash * 31 + px[i] + px[i + 1] * 3 + px[i + 2] * 7 + px[i + 3]) | 0; }
-      const rows = [...root.querySelectorAll('.look-row')].map((r) => ({ key: r.dataset.lookKey, value: r.querySelector('output').textContent }));
+      const rows = [...root.querySelectorAll('.lp-sect')].map((r) => ({ key: r.dataset.lookKey, value: r.querySelector('output').textContent, checked: r.querySelector('input:checked')?.value ?? null, options: r.querySelectorAll('input[type=radio]').length }));
+      const tabs = [...root.querySelectorAll('[role=tab]')].map((t) => ({ id: t.dataset.lookTab, selected: t.getAttribute('aria-selected') === 'true', tabindex: t.getAttribute('tabindex') }));
       const r = root.getBoundingClientRect();
-      const btn = [...root.querySelectorAll('button')].map((b) => { const q = b.getBoundingClientRect(); return { w: q.width, h: q.height }; });
+      const cvr = cv.getBoundingClientRect();
+      const lg = document.getElementById('login').getBoundingClientRect();
+      const btn = [...root.querySelectorAll('button, .lp-opt')].map((b) => { const q = b.getBoundingClientRect(); return { w: q.width, h: q.height }; });
       const note = root.querySelector('.look-preview-note');
       return {
-        present: true, opaque, hash, rows, rect: { x: r.x, w: r.width }, vw: innerWidth, scrollW: document.documentElement.scrollWidth,
+        present: true, opaque, hash, rows, tabs, rect: { x: r.x, w: r.width }, vw: innerWidth, scrollW: document.documentElement.scrollWidth,
+        cv: { x: cvr.x, y: cvr.y, w: cvr.width, h: cvr.height }, login: { x: lg.x, y: lg.y, w: lg.width, h: lg.height }, loginWide: document.getElementById('login').classList.contains('login-look'),
+        panelLabelled: root.querySelector('[role=tabpanel]').getAttribute('aria-labelledby'),
         minBtn: btn.length ? Math.min(...btn.map((b) => Math.min(b.w, b.h))) : 0,
         noteShown: note ? !note.hidden : null,
         pending: localStorage.getItem('tg.pendingLook'),
         walk: root.querySelector('[data-look-act="walk"]').getAttribute('aria-pressed'),
         walkText: root.querySelector('[data-look-act="walk"]').textContent,
-        rowsInDom: root.querySelector('.look-rows') ? true : false,
+        oldRowsInDom: root.querySelector('.look-rows, .look-row') ? true : false,
       };
     })()`);
   const click = async (selector) => {
@@ -179,8 +184,26 @@ try {
     fs.mkdirSync(SHOTS, { recursive: true });
     fs.writeFileSync(path.join(SHOTS, name), Buffer.from(png.result.data, "base64"));
   };
-  const rowBtn = (gid, key, dir) =>
-    `${pane(gid)} [data-look-key="${key}"] [data-look-step="${dir}"]`;
+  /** Ô chọn (radio) của `key` có giá trị `value` ở bảng `gid`; chỉ có khi thẻ chứa `key` đang mở. */
+  const opt = (gid, key, value) => `${pane(gid)} [data-look-key="${key}"] input[value="${value}"]`;
+  const tabBtn = (gid, id) => `${pane(gid)} [data-look-tab="${id}"]`;
+  const keyPress = async (key, code) => {
+    await send("Input.dispatchKeyEvent", {
+      type: "rawKeyDown",
+      key,
+      code,
+      windowsVirtualKeyCode:
+        code === "ArrowRight" ? 39 : code === "ArrowLeft" ? 37 : code === "Home" ? 36 : 35,
+    });
+    await send("Input.dispatchKeyEvent", {
+      type: "keyUp",
+      key,
+      code,
+      windowsVirtualKeyCode:
+        code === "ArrowRight" ? 39 : code === "ArrowLeft" ? 37 : code === "Home" ? 36 : 35,
+    });
+    await frames(3);
+  };
   const settled = (gid = "login-gender") =>
     waitUntilTrue(async () => (await probe(gid)).opaque > 50, 20000, 200);
 
@@ -211,26 +234,93 @@ try {
   check(await settled(), "xem trước vẽ ra hình (có điểm ảnh đặc)");
   let p = await probe();
   const keys = p.rows.map((r) => r.key);
-  check(keys.includes("skin") && keys.includes("dyeA"), `các hàng chọn: ${keys.join(", ")}`);
+  check(keys.includes("skin") && keys.includes("face"), `thẻ đầu có các ô: ${keys.join(", ")}`);
+  const tabIds = p.tabs.map((t) => t.id);
+  check(
+    tabIds.includes("than") && tabIds.includes("toc") && tabIds.includes("nhuom"),
+    `dải thẻ: ${tabIds.join(", ")}`,
+  );
+  check(
+    p.tabs.filter((t) => t.selected).length === 1 &&
+      p.tabs.find((t) => t.selected).id === tabIds[0],
+    "đúng MỘT thẻ đang mở (thẻ đầu), vùng nội dung gắn nhãn theo thẻ đó",
+  );
+  check(
+    p.panelLabelled === `lp-tab-login-gender-${tabIds[0]}`,
+    `tabpanel aria-labelledby (${p.panelLabelled})`,
+  );
+  check(p.oldRowsInDom === false, "không còn hàng chọn ‹ › kiểu cũ");
+  check(
+    p.loginWide === true && p.login.w >= 600,
+    `thẻ đăng nhập nới rộng cho xem trước lớn (${Math.round(p.login.w)} px)`,
+  );
+  check(
+    Math.round(p.cv.w) === 192 && Math.round(p.cv.h) === 256,
+    `xem trước 4x = 192x256 ở cửa sổ 1280x720 (${Math.round(p.cv.w)}x${Math.round(p.cv.h)})`,
+  );
   check(p.pending === null, "chưa chọn gì: KHÔNG có tg.pendingLook (máy chủ dùng bộ khởi đầu)");
   check(p.minBtn >= 40, `mọi nút >= 40 px (nhỏ nhất ${Math.round(p.minBtn)})`);
   await shot("tao-nv-1-mac-dinh.png");
   const h0 = p.hash;
   const skin0 = p.rows.find((r) => r.key === "skin").value;
 
-  await click(rowBtn("login-gender", "skin", 1));
+  await click(opt("login-gender", "skin", 1));
   p = await probe();
   const skin1 = p.rows.find((r) => r.key === "skin").value;
-  check(skin1 !== skin0, `bước tông da đổi chữ (${skin0} -> ${skin1})`);
+  check(skin1 !== skin0, `chọn tông da đổi chữ (${skin0} -> ${skin1})`);
+  check(
+    p.rows.find((r) => r.key === "skin").checked === "1",
+    "ô vừa bấm là ô đang chọn (radio checked)",
+  );
   check(p.hash !== h0 && p.opaque > 50, "hình xem trước đổi theo tông da");
   check(typeof p.pending === "string" && p.pending.length > 0, `ghi tg.pendingLook (${p.pending})`);
-  await click(rowBtn("login-gender", "skin", -1));
+  await click(opt("login-gender", "skin", 0));
   p = await probe();
   check(
     p.rows.find((r) => r.key === "skin").value === skin0 && p.hash === h0,
     "lùi về mặc định: chữ và hình trở lại",
   );
   check(p.pending === null, "quay về bộ khởi đầu thì XOÁ tg.pendingLook");
+
+  // bàn phím: mũi tên / Home / End đổi thẻ (tablist, tiêu điểm đi theo thẻ mở), mũi tên đổi lựa chọn trong nhóm (radio thật)
+  const activeId = () =>
+    evalJs(`document.activeElement?.dataset?.lookTab ?? document.activeElement?.tagName`);
+  await evalJs(`document.querySelector('${tabBtn("login-gender", tabIds[0])}').focus(); 0`);
+  await keyPress("ArrowRight", "ArrowRight");
+  p = await probe();
+  check(
+    p.tabs.find((t) => t.selected).id === tabIds[1] && (await activeId()) === tabIds[1],
+    `mũi tên phải: mở thẻ kế (${tabIds[1]}) và tiêu điểm đi theo`,
+  );
+  await keyPress("End", "End");
+  check(
+    (await probe()).tabs.find((t) => t.selected).id === tabIds[tabIds.length - 1],
+    "End: thẻ cuối",
+  );
+  await keyPress("ArrowRight", "ArrowRight");
+  check(
+    (await probe()).tabs.find((t) => t.selected).id === tabIds[0],
+    "mũi tên phải ở thẻ cuối: vòng về thẻ đầu",
+  );
+  await keyPress("ArrowLeft", "ArrowLeft");
+  await keyPress("Home", "Home");
+  p = await probe();
+  check(
+    p.tabs.find((t) => t.selected).id === tabIds[0] &&
+      p.tabs.filter((t) => t.tabindex === "0").length === 1,
+    "Home: thẻ đầu; chỉ thẻ đang mở nằm trong thứ tự Tab (tabindex 0)",
+  );
+  await evalJs(`document.querySelector('${opt("login-gender", "skin", 0)}').focus(); 0`);
+  await keyPress("ArrowRight", "ArrowRight");
+  p = await probe();
+  check(
+    p.rows.find((r) => r.key === "skin").checked === "1" &&
+      p.rows.find((r) => r.key === "skin").value !== skin0,
+    "mũi tên phải trong lưới tông da: chọn ô kế, chữ và hình đổi theo",
+  );
+  await keyPress("ArrowLeft", "ArrowLeft");
+  p = await probe(); // làm mới p: ca xoay bên dưới lấy hình gốc từ đây
+  check(p.pending === null, "mũi tên trái về ô đầu: quay về bộ khởi đầu, xoá tg.pendingLook");
 
   // xoay bốn hướng
   const hashes = [p.hash];
@@ -264,13 +354,14 @@ try {
   );
 
   // đổi giới sang Nữ
-  await click(rowBtn("login-gender", "skin", 1));
+  await click(opt("login-gender", "skin", 1));
   const maleLook = await probe();
   await evalJs("document.querySelector('#login-gender input[value=\"nu\"]').click(); 0");
   await frames(5);
   p = await probe();
   check(await settled(), "đổi sang Nữ: xem trước vẫn có hình");
   check(p.hash !== maleLook.hash, "đổi giới đổi hình (thân nữ)");
+
   check(p.rows.find((r) => r.key === "skin").value === skin1, "đổi giới giữ tông da đã chọn");
   const consistent = await evalJs(
     "(() => { const v = localStorage.getItem('tg.pendingLook'); return v === null || /^[0-9a-z]{1,3}(\\.[0-9a-z]{1,3})*$/.test(v); })()",
@@ -278,6 +369,43 @@ try {
   check(consistent === true, "khoá lưu nhất quán sau khi đổi giới");
   await shot("tao-nv-2-nu.png");
   check(pageErrors === 0, `0 lỗi trang (${pageErrors})`);
+
+  // cửa sổ cao (1440x900): xem trước lớn nhất 5x = 240x320
+  await send("Emulation.setDeviceMetricsOverride", {
+    width: 1440,
+    height: 900,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+  await load("avatar=lop&debug=1");
+  check(await settled(), "cửa sổ 1440x900: xem trước có hình");
+  p = await probe();
+  check(
+    Math.round(p.cv.w) === 240 && Math.round(p.cv.h) === 320,
+    `cửa sổ cao: xem trước 5x = 240x320 (${Math.round(p.cv.w)}x${Math.round(p.cv.h)})`,
+  );
+  await shot("tao-nv-2c-1440x900.png");
+  // máy tính phổ biến 1366x768 (thấp hơn 820 px nên xem trước 4x = 192x256): ảnh cho PR / duyệt
+  await send("Emulation.setDeviceMetricsOverride", {
+    width: 1366,
+    height: 768,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+  await load("avatar=lop&debug=1");
+  check(await settled(), "cửa sổ 1366x768: xem trước có hình");
+  p = await probe();
+  check(
+    Math.round(p.cv.w) === 192 && Math.round(p.cv.h) === 256 && p.loginWide === true,
+    `1366x768: xem trước 4x = 192x256, thẻ nới rộng (${Math.round(p.cv.w)}x${Math.round(p.cv.h)})`,
+  );
+  await shot("tao-nv-2d-1366x768.png");
+  await send("Emulation.setDeviceMetricsOverride", {
+    width: 1280,
+    height: 720,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
 
   // ---------------- 2b. Vào game: vòng vẽ xem trước dừng; hai bảng đồng bộ ----------------
   console.log("\n--- 2b. vào game (ẩn #login) + đồng bộ hai bảng ---");
@@ -287,11 +415,25 @@ try {
   await evalJs("window.__switchAuthView('character'); 0");
   await frames(5);
   const charSkin0 = (await probe("auth-char-gender")).rows.find((r) => r.key === "skin").value;
-  await click(rowBtn("auth-char-gender", "skin", 1));
+  await click(opt("auth-char-gender", "skin", 1));
   const charSkin1 = (await probe("auth-char-gender")).rows.find((r) => r.key === "skin").value;
   check(charSkin1 !== charSkin0, `chọn ở màn tạo đạo hiệu (${charSkin0} -> ${charSkin1})`);
+  check(
+    (await probe("auth-char-gender")).loginWide === true,
+    "màn tạo đạo hiệu (có bảng): thẻ đăng nhập nới rộng",
+  );
+  await evalJs("window.__switchAuthView('login'); 0");
+  await frames(5);
+  check(
+    (await evalJs("document.getElementById('login').classList.contains('login-look')")) === false,
+    "màn đăng nhập (KHÔNG có bảng): thẻ trở về cỡ cũ (hết lớp login-look)",
+  );
   await evalJs("window.__switchAuthView('legacy'); 0");
   await frames(5);
+  check(
+    (await probe("login-gender")).loginWide === true,
+    "về màn chế độ cũ (có bảng): nới rộng lại",
+  );
   p = await probe("login-gender");
   check(
     p.rows.find((r) => r.key === "skin").value === charSkin1,
@@ -302,11 +444,13 @@ try {
     `cả hai bảng cùng khoá đã lưu (${p.pending})`,
   );
   // ngược lại: chọn ở màn chế độ cũ rồi về màn tạo đạo hiệu
-  await click(rowBtn("login-gender", "dyeA", 1));
+  await click(tabBtn("login-gender", "nhuom"));
+  await click(opt("login-gender", "dyeA", 1));
   const legacyDye = (await probe("login-gender")).rows.find((r) => r.key === "dyeA").value;
   const legacyHash = (await probe("login-gender")).hash;
   await evalJs("window.__switchAuthView('character'); 0");
   await frames(5);
+  await click(tabBtn("auth-char-gender", "nhuom"));
   check(
     (await probe("auth-char-gender")).rows.find((r) => r.key === "dyeA").value === legacyDye,
     `chọn ở màn chế độ cũ cũng sang bảng kia (${legacyDye})`,
@@ -363,7 +507,7 @@ try {
   p = await probe();
   check(p.opaque === 0, "canvas trống (không vẽ rác)");
   const s0 = p.rows.find((r) => r.key === "skin").value;
-  await click(rowBtn("login-gender", "skin", 1));
+  await click(opt("login-gender", "skin", 1));
   p = await probe();
   check(
     p.rows.find((r) => r.key === "skin").value !== s0 && typeof p.pending === "string",
@@ -376,6 +520,7 @@ try {
   servePack = true;
   for (const [w, h] of [
     [390, 844],
+    [360, 640],
     [320, 568],
   ]) {
     console.log(`\n--- 4. điện thoại ${w}x${h} (chạm) ---`);
@@ -395,11 +540,31 @@ try {
     );
     check(p.scrollW <= p.vw + 1, `trang không tràn ngang (${p.scrollW} <= ${p.vw})`);
     check(p.minBtn >= 40, `nút >= 40 px (nhỏ nhất ${Math.round(p.minBtn)})`);
+    check(
+      Math.round(p.cv.w) === 144 && Math.round(p.cv.h) === 192,
+      `xem trước 3x = 144x192 (${Math.round(p.cv.w)}x${Math.round(p.cv.h)})`,
+    );
+    await tap(tabBtn("login-gender", "nhuom"));
+    p = await probe();
     const v0 = p.rows.find((r) => r.key === "dyeA").value;
-    await tap(rowBtn("login-gender", "dyeA", 1));
+    await tap(opt("login-gender", "dyeA", 1));
     p = await probe();
     check(p.rows.find((r) => r.key === "dyeA").value !== v0, "chạm thật đổi màu nhuộm");
+    // cuộn thẻ đăng nhập (khung cuộn) xuống hết: xem trước DÍNH đầu thẻ nên vẫn nằm trong thẻ, trên mọi lưới chọn
+    await evalJs("document.getElementById('login').scrollTop = 99999; 0");
+    await frames(4);
+    const stuck = await probe();
+    check(
+      stuck.cv.y >= stuck.login.y - 2 &&
+        stuck.cv.y + stuck.cv.h <= stuck.login.y + stuck.login.h + 2,
+      `cuộn hết thẻ: xem trước vẫn dính trong khung nhìn (y ${Math.round(stuck.cv.y)}, thẻ ${Math.round(stuck.login.y)}..${Math.round(stuck.login.y + stuck.login.h)})`,
+    );
+    await evalJs("document.getElementById('login').scrollTop = 0; 0");
     await shot(`tao-nv-4-${w}x${h}.png`);
+    await evalJs("document.getElementById('login').scrollTop = 99999; 0");
+    await frames(4);
+    await shot(`tao-nv-4-${w}x${h}-cuon.png`);
+    await evalJs("document.getElementById('login').scrollTop = 0; 0");
     check(pageErrors === 0, `0 lỗi trang (${pageErrors})`);
   }
   console.log(failures === 0 ? "\nXANH" : `\nĐỎ: ${failures} ca`);
