@@ -54,6 +54,9 @@ export const SCENERY_PAIR_MAPS = [
   "thien_mon_ha",
   "ma_xa_hoang",
   "ho_lam_hai",
+  "u_hung_linh",
+  "liet_ho_hoang",
+  "linh_vien_son",
 ];
 export const SCENERY_PAIR_TIERS = ["low", "mid", "high", "ultra"];
 /** Bản đồ có thêm ca CAMERA RỪNG DÀY (`treeCluster`: camera đặt lên cửa sổ 40 x 22 ô nhiều cây nhất, ca xấu của sprite hiển thị, `docs/THIET_KE_CANH_DA_DANG.md` mục 7.3). */
