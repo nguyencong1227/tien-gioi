@@ -10371,6 +10371,83 @@
         }
       ]
     },
+    "T-15": {
+      "doi_tuong": "Cổ Chiến Khôi Tướng",
+      "nhom": "T",
+      "hien_tai": {
+        "anh": "T-15/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game, một thế đứng",
+        "co_goc": [88, 109]
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "T-15/U.png",
+          "chu_thich": "Cổ Chiến Khôi Tướng 88x109, 39 khung: đứng gác, đi, chạy, bổ đại đao nứt đất, trúng đòn, ngã tắt lõi, cắm đao gọi ba bóng lính xông lên; giáp thép, lông mũ đỏ bạc, áo choàng rách, khiên tháp",
+          "co_goc": [88, 109],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Liên Quân Trận",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 97,
+            "di": {
+              "tru": 0.64,
+              "sai": 14,
+              "quang": 21.9
+            },
+            "chay": {
+              "tru": 0.46,
+              "sai": 20,
+              "quang": 43.5
+            }
+          },
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
     "T-17": {
       "phuong_an": [
         {

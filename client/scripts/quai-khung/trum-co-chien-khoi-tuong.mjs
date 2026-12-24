@@ -5,7 +5,7 @@ import { lop } from "./bon-chan.mjs";
 import { giapVai, matLua, soDoNga, veVuKhi } from "./giap.mjs";
 import { gai } from "./trum-thu.mjs";
 import { theMoi, veDai, veNguoi } from "./xuong-nguoi.mjs";
-import { haiChan, haiTay, xuongVien } from "./xuong-vien.mjs";
+import { haiChan, haiTay, tuTheVien, xuongVien } from "./xuong-vien.mjs";
 
 const W = 88;
 const H = 109;
@@ -57,6 +57,15 @@ const SO_DO = {
       tay: haiTay([6 + 3 * Math.cos(t * 2 * Math.PI), 15], [24, 7]),
       vk: -2.5,
     }),
+    // bảng chết chung; khung chạm đất nhấc gối và người lên cho giáp dày không lún
+    chet: (k) => {
+      const p = tuTheVien("chet", k, { ...SO_DO, dong: {} });
+      if (k === 3) {
+        p.y -= 2;
+        p.chan = haiChan([34, 22], [8, 5]); // chân duỗi, gối không chúc xuống
+      }
+      return p;
+    },
     // thủ khiên -> vung đao ra sau -> qua đầu -> bổ xuống -> ghì, đất nứt -> thu
     danh: (k) =>
       [
