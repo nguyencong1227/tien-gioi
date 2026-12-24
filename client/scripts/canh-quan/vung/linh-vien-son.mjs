@@ -8,10 +8,12 @@ import { phan as phanChung, vo } from "./liet-ho-hoang.mjs";
 const DA = [0x24322e, 0x405650, 0x647c74, 0x8ca298, 0xb6c8bc, 0xe2eee2];
 const DA_AM = [0x302e2a, 0x504e46, 0x767468, 0x9c9a8a, 0xc4c2b0, 0xe8e6d6];
 const REU = [0x1e3a22, 0x346030, 0x548a40, 0x82b456, 0xb6d878, 0xe4f4ac];
+// Rêu rủ trên tán: trầm hơn rêu đá, để rừng dày không loá mắt và quái / người đứng cạnh vẫn nổi (nhận xét của B ở #2738)
+const REU_TAN = [0x1e3a22, 0x2c5430, 0x427440, 0x5c8e4a, 0x7ca65c, 0xa4c480];
 const GO = [0x1e1614, 0x3a2a24, 0x5c4638, 0x846a54, 0xb09478];
 const BACH = [
-  [0x0e2620, 0x1a4234, 0x2c664a, 0x4a8e5e, 0x7ab878, 0xb4dc98],
-  [0x14262e, 0x244450, 0x3c6874, 0x5e9098, 0x90babc, 0xc8e4dc],
+  [0x0e2620, 0x1a4234, 0x2c664a, 0x427e56, 0x5e9a68, 0x86b484],
+  [0x14262e, 0x244450, 0x3c6874, 0x528088, 0x709a9e, 0x9abcba],
 ];
 const XI = [
   [0x16401e, 0x2a6a30, 0x4a9644, 0x7cc05c, 0xc4e890],
@@ -104,7 +106,7 @@ function motBach(v, { cx, goc, ngon, r, R, hat, xe = 0, day = 0.3 }) {
         ]);
       }
       t.tan(cum, R, { hat: hat + k * 7, la: 2, sangThem: 0.04 - k * 0.05 });
-      reuRu(t, { day: day * 0.7, dai: 5, hat: hat + k });
+      reuRu(t, { day: day * 0.7, dai: 5, hat: hat + k, R: REU_TAN });
     });
   v.px(cx + xe, ngon - 1, R[3]);
   v.px(cx + xe, ngon - 2, R[2]);
@@ -433,7 +435,7 @@ function xiGo(m, d) {
 function trucReu(m, d) {
   const v = new Tranh(32, 32);
   const T =
-    m === 0 ? [0x1e5038, 0x3a8458, 0x6cb87c, 0xb0e4a8] : [0x3c5450, 0x64807a, 0x94aea4, 0xccdcd0];
+    m === 0 ? [0x1e5038, 0x347850, 0x569c68, 0x8cc48c] : [0x34504a, 0x4e7068, 0x6e9286, 0x9cb8aa];
   const L = BACH[m];
   const n = [6, 5, 7][d];
   for (let i = 0; i < n; i++) {
