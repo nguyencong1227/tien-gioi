@@ -1,6 +1,6 @@
-// HIỆU ỨNG CHIÊU TỰ LÀM CHỜ DUYỆT (lô 3 của 137 mã GIU, mục 89, #2380): thư viện HÌNH x HỆ ở `client/scripts/hieu-ung/hu.mjs`,
-// `gen-hu.mjs --tu-lam` chỉ ghi ra TRANG DUYỆT, `--khung` ghi khung thô cho test. Game vẫn dùng hiệu ứng hạt hiện tại cho tới khi
-// người dùng tick T. Mẫu hệ Hỏa: HU-22 (cone), HU-27 (zone); hai hình không chiêu Hỏa nào dùng: HU-38 (line, Băng), HU-02 (self, Kim).
+// BỐN MẪU ĐẦU của hiệu ứng chiêu tự làm (#2380): HU-22 (cone), HU-27 (zone), HU-38 (line, Băng), HU-02 (self, Kim) ở
+// `client/scripts/hieu-ung/hu.mjs`; từ mục 96.2 mỗi mẫu là hiệu ứng của CHÍNH chiêu đó, chiêu khác vẽ riêng (`hu-rieng.test.ts`).
+// `gen-hu.mjs --tu-lam` chỉ ghi ra TRANG DUYỆT, `--khung` ghi khung thô cho test. Game vẫn dùng hiệu ứng hạt tới khi người dùng tick T.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
