@@ -76,9 +76,10 @@ describe("vật đặt tay (#2663)", () => {
     expect(co.props).toHaveLength(1);
   });
 
-  it("bản đồ hiện có không có vật đặt tay nào", () => {
+  it("bản đồ thường chỉ có vật đi qua được (không đổi va chạm)", () => {
     for (const d of [...MAPS, ...PROCEDURAL_MAPS, ...DUNGEON_MAPS, ...ARENA_MAPS])
-      expect(d.props, d.id).toBeUndefined();
+      for (const p of d.props ?? [])
+        expect(PROP_KINDS[p.kind].blocks, `${d.id}/${p.id}`).toEqual([]);
   });
 
   it.each([
