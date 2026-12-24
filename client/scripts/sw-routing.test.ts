@@ -195,3 +195,25 @@ describe("M7.15: sw-routing (Kiểm thử định tuyến Service Worker cho gó
     expect(r8.body).toBe(`CACHED:${U}/packs/core/a.png?v=${V}`);
   });
 });
+
+describe("sw.js: tin HAS_ASSETS (#2719)", () => {
+  function ask(urls: unknown) {
+    const handlers: Record<string, (event: any) => void> = {};
+    vm.runInNewContext(fs.readFileSync(swPath, "utf8"), {
+      self: { addEventListener: (t: string, f: any) => (handlers[t] = f) },
+    });
+    let answer: unknown;
+    handlers.message!({
+      data: { type: "HAS_ASSETS", urls },
+      ports: [{ postMessage: (v: unknown) => (answer = v) }],
+    });
+    return answer;
+  }
+
+  it("đúng chỉ khi MỌI tệp nằm trong precache; danh sách rỗng / sai kiểu là sai", () => {
+    expect(ask(["/index.html", "/manifest.webmanifest"])).toBe(true);
+    expect(ask(["/index.html", "/assets/index-khac.js"])).toBe(false);
+    expect(ask([])).toBe(false);
+    expect(ask("/index.html")).toBe(false);
+  });
+});
