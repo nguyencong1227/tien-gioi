@@ -42,10 +42,23 @@ export class Tranh {
     if (this.dac(x, y)) this.s.set(x, y, tron(this.mau(x, y), c, a));
     else this.s.set(x, y, c, Math.max(this.s.alpha(x, y), Math.round(a * 255)));
   }
+  /** Hộp bao các điểm `[x, y]`, nới `le` điểm mỗi phía, cắt theo khung: [x đầu, y đầu, x cuối, y cuối]. */
+  hop(pts, le) {
+    const xs = pts.map((p) => p[0]);
+    const ys = pts.map((p) => p[1]);
+    return [
+      Math.max(0, Math.floor(Math.min(...xs) - le)),
+      Math.max(0, Math.floor(Math.min(...ys) - le)),
+      Math.min(this.w - 1, Math.ceil(Math.max(...xs) + le)),
+      Math.min(this.h - 1, Math.ceil(Math.max(...ys) + le)),
+    ];
+  }
   /** Đa giác (tâm điểm ảnh), `to` là màu hoặc hàm (x, y). */
   da(pts, to) {
-    for (let y = 0; y < this.h; y++)
-      for (let x = 0; x < this.w; x++) {
+    // chỉ quét hộp bao (nới 1 điểm): ngoài hộp chắc chắn không nằm trong đa giác
+    const [x0, y0, x1, y1] = this.hop(pts, 1);
+    for (let y = y0; y <= y1; y++)
+      for (let x = x0; x <= x1; x++) {
         let trong = false;
         for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
           const [xi, yi] = pts[i];
@@ -97,8 +110,17 @@ export class Tranh {
       const d = Math.max(0, Math.min(day, f(x, y)));
       return Math.sqrt(d * (2 * day - d));
     };
-    for (let y = 0; y < this.h; y++)
-      for (let x = 0; x < this.w; x++) {
+    // Xa mọi ống hơn `bán kính + dinh * ln(số ống)` thì tổng các mũ <= 1, tức d <= 0: chỉ quét hộp bao, hình không đổi điểm nào.
+    const rMax = Math.max(0, ...ong.map(([, , r0, , , r1 = r0]) => Math.max(r0, r1)));
+    const [hx0, hy0, hx1, hy1] = this.hop(
+      ong.flatMap(([x0, y0, , x1 = x0, y1 = y0]) => [
+        [x0, y0],
+        [x1, y1],
+      ]),
+      rMax + dinh * Math.log(ong.length || 1) + 1,
+    );
+    for (let y = hy0; y <= hy1; y++)
+      for (let x = hx0; x <= hx1; x++) {
         const cx = x + 0.5;
         const cy = y + 0.5;
         const d = f(cx, cy);
