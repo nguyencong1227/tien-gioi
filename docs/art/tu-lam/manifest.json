@@ -3077,6 +3077,237 @@
         }
       ]
     },
+    "Q-19": {
+      "doi_tuong": "Luyện Huyết Đệ Tử",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-19/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game, một thế đứng",
+        "co_goc": [50, 48]
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-19/U.png",
+          "chu_thich": "Luyện Huyết Đệ Tử 50x48, 39 khung: thở, đi, chạy, gồng rồi lao cào, trúng đòn, chết ngã ngửa, quỳ huyết tế máu xoáy quanh thân; áo đỏ thẫm viền vàng, tóc búi, móng máu",
+          "co_goc": [50, 48],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Huyết tế",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 42,
+            "di": {
+              "tru": 0.62,
+              "sai": 7,
+              "quang": 11.3
+            },
+            "chay": {
+              "tru": 0.42,
+              "sai": 11,
+              "quang": 26.2
+            }
+          },
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-20": {
+      "doi_tuong": "Ngạ Quỷ",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-20/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game, một thế đứng",
+        "co_goc": [44, 46]
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-20/U.png",
+          "chu_thich": "Ngạ Quỷ 44x46, 39 khung: thở bụng phập phồng, đi, chạy, thu mình vồ cắn, trúng đòn, chết ngã ngửa lửa tắt, căng bụng phả lửa xanh; bụng phình nổi gân, tay chân que, lửa xanh trên đầu",
+          "co_goc": [44, 46],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Phả lửa xanh",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 40,
+            "di": {
+              "tru": 0.6,
+              "sai": 7,
+              "quang": 11.7
+            },
+            "chay": {
+              "tru": 0.4,
+              "sai": 11.6,
+              "quang": 29
+            }
+          },
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-21": {
+      "doi_tuong": "Cương Thi",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-21/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game, một thế đứng",
+        "co_goc": [62, 60]
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-21/U.png",
+          "chu_thich": "Cương Thi 62x60, 39 khung: đứng tay duỗi, nhảy cứng hai chân, nhảy nhanh, bổ móng, trúng đòn, chết đổ như khúc gỗ, bùa bật lên thở thi khí; áo quan xanh sẫm, mũ quan, bùa trán",
+          "co_goc": [62, 60],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Bùa rung",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 53,
+            "di": {
+              "tru": 0.62,
+              "sai": 7.4,
+              "quang": 11.9
+            },
+            "chay": {
+              "tru": 0.5,
+              "sai": 9.6,
+              "quang": 19.2
+            }
+          },
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
     "Q-29": {
       "phuong_an": [
         {
