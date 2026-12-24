@@ -1678,10 +1678,6 @@ export class WorldScene extends Phaser.Scene {
     this.applyScenery(run.job.result!, run.looks, run.frames, run.job);
   }
 
-  /**
-   * Thay các sprite cây MẶC ĐỊNH bằng vật chặn do bộ rải chọn (hình tạm). CHỈ thay khi các khuôn phủ ĐÚNG số ô `T.Tree` của bản đồ (không thiếu: ô chặn không được trống hình; không thừa); ngược lại
-   * giữ cây mặc định (`state: "kept"`). Đá, thảm, cảnh chưa có hình tạm nên không đụng. Va chạm không đổi (chỉ đọc `map.tiles`).
-   */
   /** Dựng các bộ hạt thêm từ `set.fx` (#2628): chỉ khi `?sceneryfx=1`; số bộ theo bậc (`planSceneryFx`: Thấp 0, Vừa 1, Cao / Rất cao 2). Rỗng thì để `sceneryFx = null`. */
   private startSceneryFx(set: ScenerySet, st: NonNullable<WorldScene["scenery"]>) {
     this.sceneryFx = null;
@@ -1691,6 +1687,10 @@ export class WorldScene extends Phaser.Scene {
     if (emitters.length > 0) this.sceneryFx = { emitters, nextAt: emitters.map(() => undefined) };
   }
 
+  /**
+   * Thay các sprite cây MẶC ĐỊNH bằng vật chặn do bộ rải chọn (hình tạm). CHỈ thay khi các khuôn phủ ĐÚNG số ô `T.Tree` của bản đồ (không thiếu: ô chặn không được trống hình; không thừa); ngược lại
+   * giữ cây mặc định (`state: "kept"`). Đá, thảm, cảnh chưa có hình tạm nên không đụng. Va chạm không đổi (chỉ đọc `map.tiles`).
+   */
   private applyScenery(
     set: ScenerySet,
     looks: ReadonlyMap<string, TempLook>,
