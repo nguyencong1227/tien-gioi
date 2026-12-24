@@ -36,6 +36,10 @@ describe("vật đặt tay (#2663)", () => {
     expect(m.isBlockedPx(640, 390)).toBe(true);
     expect(m.isBlockedPx(611, 372)).toBe(true);
     expect(m.isBlockedPx(610, 390)).toBe(false);
+    expect(m.isBlockedPx(668, 390)).toBe(true);
+    expect(m.isBlockedPx(669, 390)).toBe(false);
+    expect(m.circleBlocked(669 + R, 390, R)).toBe(false);
+    expect(m.circleBlocked(669 + R - 0.5, 390, R)).toBe(true);
     expect(m.isBlockedPx(640, 400)).toBe(false);
     expect(m.isBlockedPx(640, 350)).toBe(false);
     expect(m.circleBlocked(611 - R, 390, R)).toBe(true);

@@ -55,7 +55,7 @@ export function propBlocks(p: PropDef): PropRect[] {
  * Lỗi của danh sách vật trên bản đồ rộng `worldW` x `worldH` px (rỗng = hợp lệ): id rỗng / trùng, loại lạ, toạ độ không hữu hạn,
  * hình không nằm gọn trong phần bên trong viền một ô (`border` px).
  */
-export function propViolations(
+export function propErrors(
   props: readonly PropDef[],
   worldW: number,
   worldH: number,

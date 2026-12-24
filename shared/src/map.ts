@@ -1,7 +1,7 @@
 // Bản đồ sinh tất định từ seed: client và server sinh ra cùng một bản đồ,
 // nên không phải gửi dữ liệu bản đồ qua mạng.
 import { MONSTER_BY_ID, MONSTER_CAP, PLAYER_RADIUS } from "./game";
-import { propBlocks, propViolations, type PropDef, type PropRect } from "./props";
+import { propBlocks, propErrors, type PropDef, type PropRect } from "./props";
 import { mapDefFromTiled } from "./tiled";
 
 export const TILE = 32;
@@ -327,7 +327,7 @@ export class GameMap {
 
   /** Vật sai (loại lạ, ra ngoài bản đồ) hoặc chặn chỗ đứng ở trấn / tâm hang: báo ngay khi dựng bản đồ. Cổng do `checkPortals` kiểm. */
   private checkProps() {
-    const errs = propViolations(this.props, this.worldW, this.worldH, TILE);
+    const errs = propErrors(this.props, this.worldW, this.worldH, TILE);
     for (const [name, c] of [
       ["tâm trấn", this.townPx],
       ["tâm hang", this.lairPx],
