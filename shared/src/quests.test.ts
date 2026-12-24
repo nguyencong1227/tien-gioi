@@ -200,6 +200,7 @@ describe("nội dung nhiệm vụ (#19)", () => {
         "am_suong_mao_hang",
         "am_suong_quy_cao",
         "am_suong_doc_nang",
+        "lac_ha_bia_khong_chu", // Việc phụ Bia không chữ #1464: Đỗ Tang (an_gia_van_mong), talk-only
         "lac_ha_bong_bang",
         "lac_ha_nanh_kiem",
         "lac_ha_tru_ho",
@@ -312,6 +313,7 @@ describe("nội dung nhiệm vụ (#19)", () => {
       "ky_ngu_tam_thuy",
       "ky_ngu_thanh_xa",
       "ky_ngu_vach_da",
+      "lac_ha_bia_khong_chu",
       "lac_ha_bong_bang",
       "lac_ha_nanh_kiem",
       "lac_ha_tru_ho",
