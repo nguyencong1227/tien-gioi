@@ -1295,3 +1295,85 @@ describe("hệ LÔI + ÂM đợt hai: nét nhận dạng từng chiêu", () => {
     expect(sang(6).n).toBe(0);
   });
 });
+
+describe("Hiệu ứng riêng từng chiêu, hệ Băng + Phong đợt hai (#2380)", () => {
+  const la =
+    (...ds: number[]): Loc =>
+    (c, a) =>
+      a > 150 && ds.includes(c);
+  it("HU-65 Hàn Giao Tiễn: vòng bay khép kín, giao long uốn quanh thân tên; trúng thì gai băng bật quanh mũi rồi tan", () => {
+    expect(HU_RIENG["HU-65"]!.pha).toEqual({ bay: [0, 3], trung: [4, 8] });
+    for (let k = 0; k < 4; k++)
+      expect(do1("HU-65", k, (_c, a) => a > 200).x1, `khung ${k}`).toBeGreaterThan(126);
+    // thân giao uốn: chỗ đuôi lên xuống theo khung
+    const duoi = (k: number) => do1("HU-65", k, (c, a, x) => a > 200 && x < 28 && c === 0x94dcf4).y;
+    const ys = [0, 1, 2, 3].map(duoi);
+    expect(Math.max(...ys) - Math.min(...ys)).toBeGreaterThan(10);
+    const gai = (k: number) => do1("HU-65", k, (c, a, x) => a > 100 && x > 118 && c === 0xe4fbff);
+    expect(gai(5).y1 - gai(5).y0).toBeGreaterThan(gai(1).y1 - gai(1).y0 + 45);
+    expect(do1("HU-65", 7, la(0x14406c)).n).toBe(0);
+  });
+  it("HU-66 Hàn Sương Phong Mạch: sương bò từ CHÂN lên tới đầu, áo đỏ mất dần; xích rồi băng vỡ", () => {
+    const ao = (k: number) => do1("HU-66", k, la(0xa83c44));
+    expect(ao(0).n).toBe(0);
+    for (const k of [2, 3, 4]) expect(ao(k).n, `khung ${k}`).toBeLessThan(ao(k - 1).n * 0.85);
+    expect(ao(5).n).toBeLessThan(ao(1).n * 0.05);
+    // phần áo còn đỏ ở TRÊN: mép dưới của nó rút lên
+    expect(ao(3).y1).toBeLessThan(ao(1).y1 - 12);
+    const da = (k: number) => do1("HU-66", k, la(0xf0c8a4)).n;
+    expect(da(4)).toBeGreaterThan(60);
+    expect(da(5)).toBeLessThan(da(4) * 0.4);
+  });
+  it("HU-67 Băng Phách Xuyên Tâm: BẢY kim bay; trúng thì tim đỏ hoá băng kín rồi nứt làm hai", () => {
+    expect(HU_RIENG["HU-67"]!.pha).toEqual({ bay: [0, 3], trung: [4, 8] });
+    for (let k = 0; k < 4; k++)
+      expect(
+        cum("HU-67", k, (_c, a, x) => a > 240 && x > 30, 30),
+        `khung ${k}`,
+      ).toBe(7);
+    const tim = (k: number) => do1("HU-67", k, la(0xdc3448, 0xb01c38)).n;
+    expect(tim(4)).toBeGreaterThan(900);
+    const bang = (k: number) => do1("HU-67", k, la(0xb4e4fc, 0x5cb4e4)).n;
+    expect(bang(4)).toBe(0);
+    expect(bang(5)).toBeGreaterThan(25);
+    expect(bang(6)).toBeGreaterThan(bang(5) * 4);
+    expect(tim(6)).toBeLessThan(tim(4) * 0.5);
+    expect(tim(7)).toBe(0);
+    expect(cum("HU-67", 7, (_c, a) => a > 200, 300)).toBe(2);
+    expect(cum("HU-67", 6, (_c, a) => a > 200, 300)).toBe(1);
+  });
+  it("HU-86 Quỷ Ảnh Mê Tung: chân KHÔNG chạm đất, lướt qua phải rồi qua trái, lúc mờ lúc tỏ", () => {
+    const non = (k: number, a0 = 60) =>
+      do1(
+        "HU-86",
+        k,
+        (c, a, _x, y) => a > a0 && y < 70 && (c === 0x8c8c6c || c === 0xc8c49c || c === 0xa8a480),
+      );
+    expect(non(3).x).toBeGreaterThan(non(0).x + 20);
+    expect(non(5).x).toBeLessThan(non(3).x - 55);
+    for (const k of [1, 3, 5]) expect(non(k, 220).n, `tỏ ${k}`).toBeGreaterThan(80);
+    for (const k of [2, 4]) expect(non(k, 220).n, `mờ ${k}`).toBe(0);
+    // khoảng hở giữa gấu áo và bóng đổ
+    for (let k = 0; k < 7; k++) {
+      const bong = do1("HU-86", k, (c, a) => c === 0x0c1c1c && a > 90);
+      const gau = do1("HU-86", k, (_c, a, _x, y) => a > 60 && y < bong.y0 - 1);
+      expect(bong.y0 - gau.y1, `khung ${k}`).toBeGreaterThanOrEqual(3);
+    }
+  });
+  it("HU-87 Âm Phong Quyển Hồn: cột gió mọc từ đất lên, trên loe dưới thắt; hồn oan mắt miệng rỗng trôi theo vòng", () => {
+    const gio = (k: number, y0 = 0, y1 = 170) =>
+      do1(
+        "HU-87",
+        k,
+        (c, a, _x, y) => a > 100 && y >= y0 && y < y1 && (c === 0xe0f8d4 || c === 0x84b48c),
+      );
+    for (const k of [1, 2, 3]) expect(gio(k).y0, `khung ${k}`).toBeLessThan(gio(k - 1).y0 - 20);
+    const tren = gio(4, 20, 50);
+    const duoi = gio(4, 130, 160);
+    expect(tren.x1 - tren.x0).toBeGreaterThan((duoi.x1 - duoi.x0) * 1.8);
+    const hon = (k: number) => do1("HU-87", k, (c, a) => a > 200 && c === 0x0c1814);
+    expect(hon(1).n).toBe(0);
+    for (const k of [3, 4, 5]) expect(hon(k).n, `khung ${k}`).toBeGreaterThan(40);
+    expect(hon(7).n).toBe(0);
+  });
+});

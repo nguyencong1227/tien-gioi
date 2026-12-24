@@ -1776,6 +1776,45 @@
         }
       ]
     },
+    "HU-65": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-65/T.png",
+          "chu_thich": "Hàn Giao Tiễn (Băng, bolt): VẼ RIÊNG, 4 khung bay + 5 khung trúng: mũi tên băng có giao long băng uốn quanh thân; trúng thì giao ngoạm, gai băng tua tủa",
+          "co_goc": [176, 108],
+          "so_khung": 9,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-66": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-66/T.png",
+          "chu_thich": "Hàn Sương Phong Mạch (Băng, trap): VẼ RIÊNG: bốn cọc băng kéo xích mảnh quấn người, sương trắng bò từ chân lên, hai nhịp thở sau băng vỡ",
+          "co_goc": [140, 136],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-67": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-67/T.png",
+          "chu_thich": "Băng Phách Xuyên Tâm (Băng, bolt): VẼ RIÊNG, 4 khung bay + 5 khung trúng: bảy kim băng xếp cánh nhạn; găm vào quả tim, băng lan kín, tim run rồi nứt đôi",
+          "co_goc": [152, 108],
+          "so_khung": 9,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
     "HU-68": {
       "phuong_an": [
         {
@@ -1914,6 +1953,32 @@
           "anh": "HU-78/T.png",
           "chu_thich": "Nhiếp Hồn Đoạt Phách (Vô sắc, cone): VẼ RIÊNG: đôi mắt mở, vòng thôi miên chụp tới, hồn bị rút khỏi thân kéo vào mắt; thân còn lại đứng như tượng gỗ, mang dấu hồn",
           "co_goc": [120, 156],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-86": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-86/T.png",
+          "chu_thich": "Quỷ Ảnh Mê Tung (Phong, self): VẼ RIÊNG: hồn ma đội nón áo rách gấu, chân không chạm đất, lướt hình chữ S lúc mờ lúc tỏ, để lại viền ảnh rồi tan",
+          "co_goc": [152, 140],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-87": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-87/T.png",
+          "chu_thich": "Âm Phong Quyển Hồn (Phong, fan): VẼ RIÊNG: đất nứt, gió âm cuốn lên thành cột xoáy nhiều tầng, năm hồn oan há miệng rên trôi theo từng vòng",
+          "co_goc": [136, 200],
           "so_khung": 8,
           "ngay": "2026-12-24"
         }
