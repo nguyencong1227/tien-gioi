@@ -68,6 +68,34 @@ describe("WorldScene: quái nhiều khung", () => {
     );
   });
 
+  it("bậc Thấp (A2): attachMotion KHÔNG gắn khi bậc không cho phép (kể cả quái sinh sau khi hạ bậc lúc gói đã cài); đổi bậc: xuống Thấp thì mọi quái về đường cũ, lên lại thì gắn lại", () => {
+    const t = body("private attachMotion(");
+    expect(t).toContain("if (!motionTierAllowed(getQuality().tier)) return;");
+    expect(t.indexOf("motionTierAllowed")).toBeLessThan(t.indexOf("this.motionOf.get(kind)"));
+    expect(scene).toMatch(/onQualityChange\(\(\) => \{[\s\S]{0,200}this\.syncMotionTier\(\);/);
+    const y = body("private syncMotionTier(");
+    expect(y).toContain("this.attachMotion(e, id)");
+    expect(y).toContain("this.detachMotion(e)");
+    const d = body("private detachMotion(");
+    expect(d).toContain("e.motion = undefined");
+    expect(d).toContain("e.monAnimState = undefined"); // hoạt ảnh cũ phát lại ở lần cập nhật kế
+    expect(d).toContain("monAtlasKey(this.textures, ATLAS_KEY, kind, frame)");
+  });
+
+  it("gói đã có texture mà loài chưa được cài (cảnh khởi động lại giữa lúc nạp): wantMotionPack cài lại từ texture + bộ nhớ đệm, KHÔNG xin gói", () => {
+    const w = body("private wantMotionPack(");
+    expect(w).toMatch(
+      /if \(this\.textures\.exists\(pack\.key\)\) \{[\s\S]{0,300}this\.installLoadedMotionPack\(pack\);[\s\S]{0,40}return;/,
+    );
+    expect(w.indexOf("this.textures.exists(pack.key)")).toBeLessThan(w.indexOf("this.motionTries"));
+    expect(body("private installLoadedMotionPack(")).toContain(
+      '{ image: "", json: "", motion: "" }',
+    );
+    expect(body("private installMotionDefs(")).toContain(
+      "if (!defs || !this.sys.isActive()) return;",
+    );
+  });
+
   it("gục: quái có motion + động tác die + không giảm chuyển động thì chơi chuỗi chết của loài theo giờ (markDie, dieMs) rồi mờ dần; không thì đường cũ", () => {
     const d = scene.slice(scene.indexOf('if (e.motion?.has("die") && !animReducedMotion()) {'));
     const die = d.slice(0, d.indexOf("} else if (dieKey"));

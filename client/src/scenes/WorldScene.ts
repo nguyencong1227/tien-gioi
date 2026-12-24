@@ -1008,6 +1008,7 @@ export class WorldScene extends Phaser.Scene {
     const offQuality = onQualityChange(() => {
       this.applyLight();
       this.applyFog();
+      this.syncMotionTier();
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       offQuality();
@@ -3236,8 +3237,13 @@ export class WorldScene extends Phaser.Scene {
    */
   private wantMotionPack(pack: MotionPack) {
     if (!motionTierAllowed(getQuality().tier)) return;
+    if (this.textures.exists(pack.key)) {
+      // texture của gói còn (nạp từ lần trước / cảnh đã khởi động lại giữa lúc nạp) mà loài chưa được cài: cài lại từ texture + bộ nhớ đệm, KHÔNG xin gói nữa
+      if (!pack.kinds.some((k) => this.motionOf.has(k))) this.installLoadedMotionPack(pack);
+      return;
+    }
     const tries = this.motionTries.get(pack.name) ?? 0;
-    if (this.motionAsking.has(pack.name) || tries >= 3 || this.textures.exists(pack.key)) return;
+    if (this.motionAsking.has(pack.name) || tries >= 3) return;
     this.motionAsking.add(pack.name);
     this.motionTries.set(pack.name, tries + 1);
     void packs()
@@ -3256,10 +3262,21 @@ export class WorldScene extends Phaser.Scene {
     const json = p.fileUrl(pack.packId, pack.json);
     const motion = p.fileUrl(pack.packId, pack.motionJson);
     if (!image || !json || !motion) return;
-    loadMotionPack(this, pack, { image, json, motion }, (defs) => {
-      if (!defs || !this.sys.isActive()) return;
-      for (const [kind, def] of defs) this.installMotion(kind, def, pack.key);
-    });
+    loadMotionPack(this, pack, { image, json, motion }, (defs) =>
+      this.installMotionDefs(pack, defs),
+    );
+  }
+
+  /** Texture + bộ nhớ đệm của gói đã có sẵn: tính lại các loài dùng được (đường "đã nạp" của `loadMotionPack`, không cần URL) rồi cài. */
+  private installLoadedMotionPack(pack: MotionPack) {
+    loadMotionPack(this, pack, { image: "", json: "", motion: "" }, (defs) =>
+      this.installMotionDefs(pack, defs),
+    );
+  }
+
+  private installMotionDefs(pack: MotionPack, defs: Map<string, MonMotionDef> | null) {
+    if (!defs || !this.sys.isActive()) return;
+    for (const [kind, def] of defs) this.installMotion(kind, def, pack.key);
   }
 
   /** Cài manifest + texture của một loài và gắn cho quái đang sống cùng loài (cũng là đường cho kịch bản kiểm: `window.__scene.installMotion`). */
@@ -3273,11 +3290,35 @@ export class WorldScene extends Phaser.Scene {
   private attachMotion(e: Entity, id: string) {
     const kind = e.monKind;
     if (!kind || e.motion) return;
+    // bậc Thấp giữ đường cũ HOÀN TOÀN, kể cả quái sinh SAU khi hạ bậc lúc gói đã cài (A2)
+    if (!motionTierAllowed(getQuality().tier)) return;
     const m = this.motionOf.get(kind);
     if (!m) return;
     e.motion = new MonMotionTracker(m.def, 1, motionSeedOf(id), this.time.now);
     e.sprite.anims.stop();
     this.setMotionFrame(e, monFrameName(kind, "idle", 0));
+  }
+
+  /** Quái `e` về đường cũ (hạ xuống bậc Thấp giữa chừng): bỏ bộ chọn động tác, trả khung / hoạt ảnh của atlas như hôm nay. */
+  private detachMotion(e: Entity) {
+    if (!e.motion) return;
+    e.motion = undefined;
+    e.motionFrame = undefined;
+    e.monAnimState = undefined; // `updateMonsterAnim` phát lại hoạt ảnh cũ ở lần cập nhật kế
+    const kind = e.monKind;
+    if (kind) {
+      const frame = `mon-${kind}`;
+      e.sprite.setTexture(monAtlasKey(this.textures, ATLAS_KEY, kind, frame), frame);
+    }
+  }
+
+  /** Bậc đồ hoạ đổi: xuống Thấp thì mọi quái nhiều khung về đường cũ; lên lại thì quái đang sống có manifest đi đường mới. */
+  private syncMotionTier() {
+    const allowed = motionTierAllowed(getQuality().tier);
+    for (const [id, e] of this.monsters) {
+      if (allowed) this.attachMotion(e, id);
+      else this.detachMotion(e);
+    }
   }
 
   private setMotionFrame(e: Entity, frame: string) {
