@@ -105,7 +105,7 @@ describe("M7.15: stamp-sw (Đóng dấu Service Worker và chỉ precache gói c
     }
   });
 
-  it("tờ ngoại hình theo lớp (`/assets/avatar/`, `/assets/avatar-fx/`; cờ `?avatar=lop` mặc định tắt) KHÔNG vào PRECACHE_URLS, tệp lân cận có tên gần giống thì vẫn vào", () => {
+  it("tờ ngoại hình theo lớp (`/assets/avatar/`, `/assets/avatar-fx/`; tải lười theo người đang thấy) KHÔNG vào PRECACHE_URLS, tệp lân cận có tên gần giống thì vẫn vào", () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-stamp-avt-"));
     try {
       const all = [
