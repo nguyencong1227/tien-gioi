@@ -559,6 +559,258 @@
         }
       ]
     },
+    "DH-02": {
+      "doi_tuong": "Địa hình (nền, đường đất, cát, đá lát, nước) — Hắc Phong Cốc",
+      "hien_tai": {
+        "anh": "DH-02/hien-tai.png",
+        "chu_thich": "đang dùng: bộ ô ghép góc dẫn xuất từ gói Ninja Adventure, cùng một cảnh thử"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "DH-02/T.png",
+          "chu_thich": "cảnh thử 14x9 ô vẽ bằng mã, sắc giữ như bản đồ đang có, nền cỏ rừng thấp lẫn lá rụng",
+          "co_goc": [224, 144],
+          "so_khung": 1,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "DH-03": {
+      "doi_tuong": "Địa hình (nền, đường đất, cát, đá lát, nước) — Âm Sương Trạch",
+      "hien_tai": {
+        "anh": "DH-03/hien-tai.png",
+        "chu_thich": "đang dùng: bộ ô ghép góc dẫn xuất từ gói Ninja Adventure, cùng một cảnh thử"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "DH-03/T.png",
+          "chu_thich": "cảnh thử 14x9 ô vẽ bằng mã, sắc giữ như bản đồ đang có, nền đệm rêu tròn",
+          "co_goc": [224, 144],
+          "so_khung": 1,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "DH-04": {
+      "doi_tuong": "Địa hình (nền, đường đất, cát, đá lát, nước) — Hàn Vân Lĩnh",
+      "hien_tai": {
+        "anh": "DH-04/hien-tai.png",
+        "chu_thich": "đang dùng: bộ ô ghép góc dẫn xuất từ gói Ninja Adventure, cùng một cảnh thử"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "DH-04/T.png",
+          "chu_thich": "cảnh thử 14x9 ô vẽ bằng mã, sắc giữ như bản đồ đang có, nền tuyết lượn gờ gió",
+          "co_goc": [224, 144],
+          "so_khung": 1,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "DH-05": {
+      "doi_tuong": "Địa hình (nền, đường đất, cát, đá lát, nước) — Lang Hoang",
+      "hien_tai": {
+        "anh": "DH-05/hien-tai.png",
+        "chu_thich": "đang dùng: bộ ô ghép góc dẫn xuất từ gói Ninja Adventure, cùng một cảnh thử"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "DH-05/T.png",
+          "chu_thich": "cảnh thử 14x9 ô vẽ bằng mã, sắc giữ như bản đồ đang có, nền cỏ khô ngả theo gió",
+          "co_goc": [224, 144],
+          "so_khung": 1,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "DH-06": {
+      "doi_tuong": "Địa hình (nền, đường đất, cát, đá lát, nước) — Uy Vân Kinh",
+      "hien_tai": {
+        "anh": "DH-06/hien-tai.png",
+        "chu_thich": "đang dùng: bộ ô ghép góc dẫn xuất từ gói Ninja Adventure, cùng một cảnh thử"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "DH-06/T.png",
+          "chu_thich": "cảnh thử 14x9 ô vẽ bằng mã, sắc giữ như bản đồ đang có, nền đất nứt",
+          "co_goc": [224, 144],
+          "so_khung": 1,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "DH-07": {
+      "doi_tuong": "Địa hình (nền, đường đất, cát, đá lát, nước) — Triều Khư",
+      "hien_tai": {
+        "anh": "DH-07/hien-tai.png",
+        "chu_thich": "đang dùng: bộ ô ghép góc dẫn xuất từ gói Ninja Adventure, cùng một cảnh thử"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "DH-07/T.png",
+          "chu_thich": "cảnh thử 14x9 ô vẽ bằng mã, sắc giữ như bản đồ đang có, nền đệm rêu tròn",
+          "co_goc": [224, 144],
+          "so_khung": 1,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "DH-08": {
+      "doi_tuong": "Địa hình (nền, đường đất, cát, đá lát, nước) — U Hồn Điện",
+      "hien_tai": {
+        "anh": "DH-08/hien-tai.png",
+        "chu_thich": "đang dùng: bộ ô ghép góc dẫn xuất từ gói Ninja Adventure, cùng một cảnh thử"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "DH-08/T.png",
+          "chu_thich": "cảnh thử 14x9 ô vẽ bằng mã, sắc giữ như bản đồ đang có, nền cồn cát gợn sóng",
+          "co_goc": [224, 144],
+          "so_khung": 1,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "DH-09": {
+      "doi_tuong": "Địa hình (nền, đường đất, cát, đá lát, nước) — Kiếm Trạch",
+      "hien_tai": {
+        "anh": "DH-09/hien-tai.png",
+        "chu_thich": "đang dùng: bộ ô ghép góc dẫn xuất từ gói Ninja Adventure, cùng một cảnh thử"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "DH-09/T.png",
+          "chu_thich": "cảnh thử 14x9 ô vẽ bằng mã, sắc giữ như bản đồ đang có, nền tro xám lẫn mảnh thép",
+          "co_goc": [224, 144],
+          "so_khung": 1,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "DH-10": {
+      "doi_tuong": "Địa hình (nền, đường đất, cát, đá lát, nước) — Thiên Môn Hạ",
+      "hien_tai": {
+        "anh": "DH-10/hien-tai.png",
+        "chu_thich": "đang dùng: bộ ô ghép góc dẫn xuất từ gói Ninja Adventure, cùng một cảnh thử"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "DH-10/T.png",
+          "chu_thich": "cảnh thử 14x9 ô vẽ bằng mã, sắc giữ như bản đồ đang có, nền tuyết lượn gờ gió",
+          "co_goc": [224, 144],
+          "so_khung": 1,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "DH-11": {
+      "doi_tuong": "Địa hình (nền, đường đất, cát, đá lát, nước) — Hồ Lâm Hải",
+      "hien_tai": {
+        "anh": "DH-11/hien-tai.png",
+        "chu_thich": "đang dùng: bộ ô ghép góc dẫn xuất từ gói Ninja Adventure, cùng một cảnh thử"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "DH-11/T.png",
+          "chu_thich": "cảnh thử 14x9 ô vẽ bằng mã, sắc giữ như bản đồ đang có, nền cỏ rừng thấp lẫn lá rụng",
+          "co_goc": [224, 144],
+          "so_khung": 1,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "DH-12": {
+      "doi_tuong": "Địa hình (nền, đường đất, cát, đá lát, nước) — Ma Xà Hoang",
+      "hien_tai": {
+        "anh": "DH-12/hien-tai.png",
+        "chu_thich": "đang dùng: bộ ô ghép góc dẫn xuất từ gói Ninja Adventure, cùng một cảnh thử"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "DH-12/T.png",
+          "chu_thich": "cảnh thử 14x9 ô vẽ bằng mã, sắc giữ như bản đồ đang có, nền cỏ khô ngả theo gió",
+          "co_goc": [224, 144],
+          "so_khung": 1,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "DH-13": {
+      "doi_tuong": "Địa hình (nền, đường đất, cát, đá lát, nước) — U Hùng Lĩnh",
+      "hien_tai": {
+        "anh": "DH-13/hien-tai.png",
+        "chu_thich": "đang dùng: bộ ô ghép góc dẫn xuất từ gói Ninja Adventure, cùng một cảnh thử"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "DH-13/T.png",
+          "chu_thich": "cảnh thử 14x9 ô vẽ bằng mã, sắc giữ như bản đồ đang có, nền cỏ lạnh lấm tuyết",
+          "co_goc": [224, 144],
+          "so_khung": 1,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "DH-14": {
+      "doi_tuong": "Địa hình (nền, đường đất, cát, đá lát, nước) — Liệt Hổ Hoang",
+      "hien_tai": {
+        "anh": "DH-14/hien-tai.png",
+        "chu_thich": "đang dùng: bộ ô ghép góc dẫn xuất từ gói Ninja Adventure, cùng một cảnh thử"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "DH-14/T.png",
+          "chu_thich": "cảnh thử 14x9 ô vẽ bằng mã, sắc giữ như bản đồ đang có, nền cỏ khô ngả theo gió",
+          "co_goc": [224, 144],
+          "so_khung": 1,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "DH-15": {
+      "doi_tuong": "Địa hình (nền, đường đất, cát, đá lát, nước) — Linh Viên Sơn",
+      "hien_tai": {
+        "anh": "DH-15/hien-tai.png",
+        "chu_thich": "đang dùng: bộ ô ghép góc dẫn xuất từ gói Ninja Adventure, cùng một cảnh thử"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "DH-15/T.png",
+          "chu_thich": "cảnh thử 14x9 ô vẽ bằng mã, sắc giữ như bản đồ đang có, nền đệm rêu tròn",
+          "co_goc": [224, 144],
+          "so_khung": 1,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
     "FX-01": {
       "doi_tuong": "Vệt chém (đòn đánh thường)",
       "nhom": "HU",
@@ -757,16 +1009,120 @@
         }
       ]
     },
+    "HU-01": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-01/T.png",
+          "chu_thich": "Ưng Trảo (Kim, cone): VẼ RIÊNG, 7 khung: móng chim ưng vàng sà xuống, xoè, quắp lại, cào ba rãnh về phía mình; lông vũ và cát nóng rơi",
+          "co_goc": [84, 112],
+          "so_khung": 7,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
     "HU-02": {
       "phuong_an": [
         {
           "chu": "T",
           "ten": "tự làm v1",
           "anh": "HU-02/T.png",
-          "chu_thich": "Kim Chung Tráo (Kim, self): MẪU hình hộ thể, 5 khung 64x72 neo chân (32, 62): chuông vàng úp xuống quanh người, lòng trong thấy nhân vật, ngân sóng ở miệng, tan thành đốm",
+          "chu_thich": "Kim Chung Tráo (Kim, self): 5 khung 64x72 neo chân (32, 62): chuông vàng úp xuống quanh người, lòng trong thấy nhân vật, ngân sóng ở miệng, tan thành đốm",
           "co_goc": [64, 72],
           "so_khung": 5,
           "ngay": "2026-12-23"
+        }
+      ]
+    },
+    "HU-03": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-03/T.png",
+          "chu_thich": "Bạch Kim Trảo (Kim, cone): VẼ RIÊNG, 7 khung: năm vuốt bạch kim rạch từ trên xuống, mảnh kim loại văng, năm rãnh đỏ rỉ máu lâu khép",
+          "co_goc": [104, 144],
+          "so_khung": 7,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-04": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-04/T.png",
+          "chu_thich": "Thanh Vân Kiếm Khí (Kim, line): VẼ RIÊNG, 7 khung: ngón tay kết ấn, đạo kiếm khí xanh rẽ biển mây, mây cuộn dạt hai bên rồi tan",
+          "co_goc": [232, 56],
+          "so_khung": 7,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-05": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-05/T.png",
+          "chu_thich": "Thu Thủy Kiếm Ảnh (Kim, cone): VẼ RIÊNG, 8 khung: ba lưỡi nước hồ thu mỏng chém nối nhau, vạch phản chiếu, gợn sóng, lá phong đỏ chao",
+          "co_goc": [118, 176],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-06": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-06/T.png",
+          "chu_thich": "Vạn Kiếm Quy Tông (Kim, fan): VẼ RIÊNG, 8 khung: kiếm luân mười hai thanh mở quanh người, ba đợt phi kiếm phóng xoè, cắm đất, tan bụi vàng",
+          "co_goc": [240, 296],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-07": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-07/T.png",
+          "chu_thich": "Kim Thoa Xuyên Tâm (Kim, bolt): VẼ RIÊNG, 4 khung bay + 5 khung trúng: trâm vàng đầu phượng tua ngọc trai, trúng thì mẫu đơn đỏ nở rồi rụng cánh",
+          "co_goc": [120, 92],
+          "so_khung": 9,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-08": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-08/T.png",
+          "chu_thich": "Thực Giáp Phi Tán (Kim, cone): VẼ RIÊNG, 8 khung: bột gỉ hất ra, đàn bọ ăn sắt bò trong bụi, ba mảnh giáp sủi bọt thủng dần, khí độc nổi lên",
+          "co_goc": [124, 172],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-09": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-09/T.png",
+          "chu_thich": "Phi Kiếm Tam Liên (Kim, bolt): VẼ RIÊNG, 8 khung: ba phi kiếm vàng, bạc, đồng đỏ lệch nhịp, đuôi khí khác nhau, nối bằng sợi chỉ khí",
+          "co_goc": [196, 176],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
         }
       ]
     },
@@ -776,7 +1132,7 @@
           "chu": "T",
           "ten": "tự làm v1",
           "anh": "HU-22/T.png",
-          "chu_thich": "Hỏa Vân Kiếm (Hỏa, cone): MẪU thư viện hình x hệ, 5 khung 64x96 neo người dùng (2, 48) hướng phải, vệt trăng khuyết lửa quét ±60°, mép ngoài lưỡi lửa lông phượng, tàn lửa nguội dần",
+          "chu_thich": "Hỏa Vân Kiếm (Hỏa, cone): 5 khung 64x96 neo người dùng (2, 48) hướng phải, vệt trăng khuyết lửa quét ±60°, mép ngoài lưỡi lửa lông phượng, tàn lửa nguội dần",
           "co_goc": [64, 96],
           "so_khung": 5,
           "ngay": "2026-12-23"
@@ -789,7 +1145,7 @@
           "chu": "T",
           "ten": "tự làm v1",
           "anh": "HU-27/T.png",
-          "chu_thich": "Liệt Diễm Trận (Hỏa, zone): MẪU thư viện hình x hệ, 4 khung 96x96 lặp, tâm (48, 48), trận lửa trên đất: vòng sáng, sao sáu cánh mờ xoay, mười sáu lưỡi lửa dựng quanh vòng, tàn lửa",
+          "chu_thich": "Liệt Diễm Trận (Hỏa, zone): 4 khung 96x96 lặp, tâm (48, 48), trận lửa trên đất: vòng sáng, sao sáu cánh mờ xoay, mười sáu lưỡi lửa dựng quanh vòng, tàn lửa",
           "co_goc": [96, 96],
           "so_khung": 4,
           "ngay": "2026-12-23"
@@ -802,10 +1158,23 @@
           "chu": "T",
           "ten": "tự làm v1",
           "anh": "HU-38/T.png",
-          "chu_thich": "Huyền Băng Chỉ (Băng, line): MẪU hình tia, 5 khung 96x32 neo người dùng (2, 16) hướng phải: tụ ở đầu ngón, mũi băng đâm tới, tinh thể mọc hai bên, vỡ mảnh, bụi tuyết",
+          "chu_thich": "Huyền Băng Chỉ (Băng, line): 5 khung 96x32 neo người dùng (2, 16) hướng phải: tụ ở đầu ngón, mũi băng đâm tới, tinh thể mọc hai bên, vỡ mảnh, bụi tuyết",
           "co_goc": [96, 32],
           "so_khung": 5,
           "ngay": "2026-12-23"
+        }
+      ]
+    },
+    "HU-88": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-88/T.png",
+          "chu_thich": "Tâm Kiếm Vô Hình (Kim, line): VẼ RIÊNG, 7 khung: mắt nhắm, cánh hoa rơi bỗng đứt đôi, khe mực đen rạch không gian, kiếm chỉ lộ viền một thoáng",
+          "co_goc": [272, 64],
+          "so_khung": 7,
+          "ngay": "2026-12-24"
         }
       ]
     },
@@ -1365,6 +1734,59 @@
           "co_goc": [40, 40],
           "so_khung": 2,
           "ngay": "2026-12-03"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-02/U.png",
+          "chu_thich": "Hôi Lang 40x40, 39 khung: thở, đi, chạy phi, vồ cắn, trúng đòn, chết, ngửa cổ tru; sói xám vai cao, bờm gáy dựng khi giận, đuôi chổi chóp nhạt",
+          "co_goc": [40, 40],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Tru",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-24"
         }
       ]
     },
