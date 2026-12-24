@@ -9,9 +9,9 @@ export const HAN_MAI_LU_ID = "han_mai_lu";
 export const HAN_VAN_DA_KHE: readonly PropDef[] = [
   { id: "da_khe_1", kind: "da_khe", x: 784, y: 784 },
   { id: "da_khe_2", kind: "da_khe", x: 3216, y: 848 },
-  { id: "da_khe_3", kind: "da_khe", x: 944, y: 2256 },
-  { id: "da_khe_4", kind: "da_khe", x: 3312, y: 2032 },
-  { id: "da_khe_5", kind: "da_khe", x: 1968, y: 1296 },
+  { id: "da_khe_3", kind: "da_khe", x: 976, y: 2192 },
+  { id: "da_khe_4", kind: "da_khe", x: 3440, y: 2064 },
+  { id: "da_khe_5", kind: "da_khe", x: 1680, y: 1104 },
 ];
 
 const W = 48;
@@ -75,7 +75,7 @@ export function hanMaiLuDef(T: typeof Tile): MapDef {
     props: [
       { id: "lu_tranh", kind: "lu_tranh", x: 768, y: 1344 },
       { id: "cua_that", kind: "cua_that", x: 768, y: 768 },
-      { id: "tran_do", kind: "tran_do", x: 768, y: 420 },
+      { id: "tran_do", kind: "tran_do", x: 768, y: 456 },
     ],
   };
 }

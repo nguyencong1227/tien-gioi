@@ -10,7 +10,7 @@ export interface PropRect {
 }
 
 export interface PropKind {
-  /** Kích thước hình (px). Điểm neo của vật là GIỮA CẠNH ĐÁY (chân) của hình. */
+  /** Kích thước hình (px THẾ GIỚI: hình cảnh quan được phóng gấp đôi điểm ảnh gốc). Điểm neo của vật là GIỮA CẠNH ĐÁY (chân) của hình. */
   readonly w: number;
   readonly h: number;
   /** Vùng chặn, gọn trong hình; rỗng là vật nằm trên nền, đi qua được. */
@@ -19,20 +19,20 @@ export interface PropKind {
 
 export const PROP_KINDS = {
   /** Lư tranh: chặn phần tường và hiên, mái đi ra sau được. */
-  lu_tranh: { w: 64, h: 60, blocks: [{ x: -29, y: -28, w: 58, h: 28 }] },
-  /** Cửa thạch thất: hai trụ đá chặn, lối giữa rộng 32 px (một ô; thân người 22 px nên còn 10 px để lách). */
+  lu_tranh: { w: 128, h: 120, blocks: [{ x: -58, y: -56, w: 116, h: 56 }] },
+  /** Cửa thạch thất: hai trụ đá chặn, lối giữa rộng 64 px (đúng hai ô hở trên vách; thân người 22 px nên còn 42 px để lách). */
   cua_that: {
-    w: 64,
-    h: 56,
+    w: 128,
+    h: 112,
     blocks: [
-      { x: -32, y: -24, w: 16, h: 24 },
-      { x: 16, y: -24, w: 16, h: 24 },
+      { x: -64, y: -48, w: 32, h: 48 },
+      { x: 32, y: -48, w: 32, h: 48 },
     ],
   },
   /** Khe đá ở chỗ ứng viên lối vào vùng ẩn (mọi chỗ giống hệt nhau, `docs/VUNG_AN.md` mục 1): đi qua được. */
-  da_khe: { w: 32, h: 40, blocks: [] },
+  da_khe: { w: 96, h: 88, blocks: [] },
   /** Trận đồ vẽ trên nền. */
-  tran_do: { w: 96, h: 72, blocks: [] },
+  tran_do: { w: 192, h: 144, blocks: [] },
 } as const satisfies Record<string, PropKind>;
 
 export type PropKindId = keyof typeof PROP_KINDS;
