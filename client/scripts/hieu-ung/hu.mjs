@@ -12,6 +12,7 @@
 import { mix, Ve } from "../so-sanh-opus/ve.mjs";
 import { HU_KIM } from "./hu-kim.mjs";
 import { HU_MOC } from "./hu-moc.mjs";
+import { HU_THUY_HOA } from "./hu-thuy-hoa.mjs";
 
 /** Bảng màu theo hệ: lõi (trắng nóng) -> sáng -> giữa -> mép -> tối; tàn (đốm). */
 export const HE = {
@@ -440,7 +441,7 @@ export const HU_TU_LAM = {
 export const HU_NGAY = "2026-12-23";
 
 /** Hiệu ứng VẼ RIÊNG từng chiêu: mã -> `{w, h, so_khung, neo, ve(k) -> Man, chu_thich, pha?}`. Thêm hệ mới thì trải thêm ở đây. */
-export const HU_RIENG = { ...HU_KIM, ...HU_MOC };
+export const HU_RIENG = { ...HU_KIM, ...HU_MOC, ...HU_THUY_HOA };
 export const HU_RIENG_NGAY = "2026-12-24";
 
 /** Mọi mã (bốn mẫu + vẽ riêng) về một dạng: `{w, h, so_khung, chu_thich, ngay, khung(k) -> {w, h, data}}`. */

@@ -1,5 +1,6 @@
 // Lớp giao diện DOM (HUD, chat, kỹ năng, túi đồ, nhiệm vụ, hộp thoại NPC, minimap, âm thanh).
 // Tuyệt đối không dùng innerHTML để phòng chống XSS theo chuẩn bảo mật SecureCoder.
+import { hidesMap } from "./hidden-place";
 import {
   NO_STATS_TEXT,
   deltaText,
@@ -434,6 +435,8 @@ let preferTargetOverMouse = false;
 let aimModeSetting: AimMode = DEFAULT_AIM_MODE;
 /** Bản đồ nhỏ đang hiện (false = thu gọn thành nhãn tên khu, vẫn bấm được để mở bản đồ lớn). */
 let minimapVisible = true;
+/** Đang ở vùng ẩn: không vẽ bản đồ nhỏ, không mở bản đồ lớn (#2663). */
+let mapHidden = false;
 let questTab: "active" | "done" = "active";
 let trackingQuestId: string | null = null;
 let currentName = "";
@@ -4146,6 +4149,10 @@ export const ui = {
   },
 
   toggleMapModal(force?: boolean) {
+    if (mapHidden && (force ?? !mapModalOpen)) {
+      this.toast({ text: "Nơi này không có trên bản đồ.", tone: "info" });
+      return;
+    }
     mapModalOpen = force ?? !mapModalOpen;
     $("map-modal").hidden = !mapModalOpen;
     $("minimap-wrap").setAttribute("aria-expanded", String(mapModalOpen));
@@ -4166,7 +4173,7 @@ export const ui = {
 
   /** Bản đồ nhỏ đang hiện (không phải thu gọn thành nhãn). */
   isMinimapOpen() {
-    return minimapVisible;
+    return minimapVisible && !mapHidden;
   },
 
   /** Hiện / thu gọn bản đồ nhỏ (phím Shift+M, Cài đặt): lựa chọn được nhớ (`tg_minimap_open`); thu gọn vẫn còn nhãn tên khu để bấm mở bản đồ lớn. */
@@ -4795,6 +4802,9 @@ export const ui = {
 
   setCurrentMapId(mapId: string) {
     currentMapId = mapId;
+    mapHidden = hidesMap(mapId);
+    document.body.classList.toggle("in-hidden", mapHidden);
+    if (mapHidden && mapModalOpen) this.toggleMapModal(false);
     const mapDef = getMap(mapId);
     const h2 = $("map-modal")?.querySelector("h2");
     if (h2 && mapDef) h2.textContent = `Sơn Hà Đồ · ${mapDef.def.name}`;

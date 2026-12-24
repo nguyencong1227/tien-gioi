@@ -1,6 +1,7 @@
 // Logic thuần phía client cho Tông môn (M3 bước 6, #230)
 // Không phụ thuộc DOM, an toàn chạy cả trong node / test.
 
+import { HIDDEN_PLACE_ID, HIDDEN_PLACE_LABEL } from "./hidden-place";
 import {
   type SectRank,
   SECT_RANK_LABEL,
@@ -139,6 +140,7 @@ export const UNKNOWN_MAP_LABEL = "vùng lạ";
  * `getMap` tra theo bảng nên id độc ("constructor", "__proto__") trả `undefined` chứ không ném lỗi.
  */
 export function mapLabelOf(mapId: string): string {
+  if (mapId === HIDDEN_PLACE_ID) return HIDDEN_PLACE_LABEL;
   return getMap(mapId)?.def.name ?? UNKNOWN_MAP_LABEL;
 }
 
