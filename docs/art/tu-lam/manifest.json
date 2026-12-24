@@ -11481,6 +11481,72 @@
           "co_goc": [88, 80],
           "so_khung": 2,
           "ngay": "2026-12-23"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "T-27/U.png",
+          "chu_thich": "Thính Pháp Viên Vương 88x80, 39 khung: vượn trắng hộ pháp đứng tấn, áo tăng cam vắt chéo, chuỗi hạt gỗ, dựng chưởng, vòng kim quang; đẩy chưởng vàng, ngồi thiền chuông vàng úp thân, chết ngã ngửa",
+          "co_goc": [88, 80],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Kim Cương Hộ Thể",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 71,
+            "di": {
+              "tru": 0.62,
+              "sai": 11,
+              "quang": 17.7
+            },
+            "chay": {
+              "tru": 0.5,
+              "sai": 17,
+              "quang": 34
+            }
+          },
+          "ngay": "2026-12-25"
         }
       ]
     },
