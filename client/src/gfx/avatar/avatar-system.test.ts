@@ -135,6 +135,28 @@ describe("AvatarSystem", () => {
     expect(urls).toHaveLength(loaded);
   });
 
+  it("áo bào theo tên món (#2378): món đã bật thì xin đúng tờ của món, gói chưa bật món nào thì xin tờ theo bậc", () => {
+    for (const [bat, tep] of [
+      [["suong_ho_bao"], "outfit-suong_ho_bao-nu.png"],
+      [[], "outfit-kim_van-nu.png"],
+    ] as const) {
+      const urls: string[] = [];
+      const manifest = { ...AVATAR_ART_L0, outfitItems: bat };
+      const sys = new AvatarSystem({
+        scene: fakeScene().scene,
+        tier: "mid",
+        manifest,
+        fetchJson: async () => ({}),
+        decode: async (url) => {
+          urls.push(url.slice(url.lastIndexOf("/") + 1));
+          return null;
+        },
+      });
+      sys.lookKeyFor(view("nu", "suong_ho_bao"));
+      expect(urls.filter((u) => u.startsWith("outfit-"))).toEqual([tep]);
+    }
+  });
+
   it("bậc chất lượng: số trang 2 / 4 / 8 / 16 tăng dần, ngân sách ghép không giảm; trang nhỏ hơn 1 MB cỡ 1024x1024", () => {
     const t = (["low", "mid", "high", "ultra"] as const).map((k) => AVATAR_TIER_BUDGET[k]);
     expect(t.map((x) => x.maxPages)).toEqual([2, 4, 8, 16]);

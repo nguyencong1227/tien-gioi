@@ -156,6 +156,7 @@ export class AvatarSystem {
       look: displayLook(p.look, p.gender),
       defaults: robeDefaults(p.robe),
       bac: robeBacOf(p.robe),
+      robe: typeof p.robe === "string" ? p.robe : "",
       weapon: typeof p.weapon === "string" ? p.weapon : "",
     });
   }

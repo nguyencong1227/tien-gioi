@@ -69,6 +69,7 @@ export function previewSpec(
     look,
     defaults: robeDefaults(robe),
     bac: robeBacOf(robe),
+    robe: typeof robe === "string" ? robe : "",
     weapon: typeof weapon === "string" ? weapon : "",
   };
 }

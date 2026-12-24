@@ -84,6 +84,21 @@ dao_bao: {
 
 `sleeve.len` 0..1 = phần cẳng tay được che, `flare` = độ loe cổ tay (px ở khung 48); `skirt.len` 0..2 = vạt dài tới đâu (1 = gối, 2 = cổ chân), `flare` = độ xoè. Hoạ tiết theo tên áo (`ROBE_PATTERN`, thiết kế mục 4.3) là việc của L3.
 
+### 5.1. Áo bào theo tên món (#2378)
+
+Mười hai áo bào của game có hoạ tiết riêng theo tên món (`client/scripts/avatar/ao-trang-bi.mjs`, `ao-trang-bi-2.mjs`). **Chỉ áo có thẻ được người dùng tick phương án T mới vào game**: NV-03 bật cả ba áo mẫu, AO-04 .. AO-12 mỗi thẻ một áo.
+
+- **Client:** `AVATAR_ART_L0.outfitItems` đọc `client/src/gfx/avatar/robe-items.json` (tệp SINH, đừng sửa tay). Rỗng thì mọi người mặc bộ theo bậc như cũ. Áo đã bật dùng tờ `outfit-<id>-<giới>.png` và màu gốc `OUTFIT_ITEM_COLORS` (đúng màu trên trang duyệt); người chơi nhuộm thì màu nhuộm thắng; y phục ngoại trang thắng cả tờ lẫn màu.
+- **Tờ tải lỗi:** kho lớp nạp bộ theo bậc và vẽ đúng hình cũ (`outfitFallbackOf`), không ném lỗi.
+- **Hiệu ứng lặp quanh áo** (`hieuUngAo`, `hieuUngAo2`: khói, tuyết, bọt nước...) CHƯA vào game: đường này chỉ đưa lớp y phục.
+- **Bộ nhớ:** mỗi tờ ~0,31 MiB sau giải mã. Bật đủ mười hai áo (24 tờ), cả gói vẫn dưới trần kho 24 MiB (`dong-goi-ao.test.ts` đo).
+
+Khi có tick:
+
+1. `npm run ao-mon:dong-goi -w server`: đọc sổ duyệt (chỉ đọc), dựng lại mọi tờ + danh sách; bỏ tick thì tờ cũ bị gỡ.
+2. Bỏ ca "chưa có tick: danh sách rỗng" ở `dong-goi-ao.test.ts`; ghi đường dẫn tờ mới và số tệp vào `CREDITS.md` mục gói L0.
+3. `npm run check:budget`, `npm run check:credits`, `npm test`, xem trong Chrome rồi mở PR.
+
 ## 6. Kiểu tóc
 
 Mã 1-8 = ô `hair` của `shared/src/cosmetics.ts`. Kiểu 1 là mẫu L0 (`layers.mjs`); kiểu 2-8 là các dòng của bảng `TOC` (`client/scripts/avatar/toc.mjs`): độ dài, độ rộng đuôi, kiểu mái (`ngoi` / `thua` / `lech` / `vuot`), tóc mai, kiểu búi (`cao` / `thap` / `quan` / `tram` / `duoi`), dải lụa, sợi bạc, tết. Thêm kiểu = thêm một dòng; test đòi đủ mọi mã của `shared/`, không che mắt, không chạm mép ô. Sợi bạc dùng dải TRẮNG cố định (không theo màu tóc), dải lụa và dây buộc dùng dải PHỤ (theo `dyeB`).
