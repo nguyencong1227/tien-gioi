@@ -9983,6 +9983,83 @@
         }
       ]
     },
+    "T-13": {
+      "doi_tuong": "Tử Sa Hạt Vương",
+      "nhom": "T",
+      "hien_tai": {
+        "anh": "T-13/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game, một thế đứng",
+        "co_goc": [125, 88]
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "T-13/U.png",
+          "chu_thich": "Tử Sa Hạt Vương 125x88, 39 khung: thở, bò, chạy, càng chộp rồi bổ ngòi toé độc, trúng đòn, chết lật ngửa, gọi lốc cát quanh mình rồi nổ; vương miện gai, tinh thể tím trên lưng",
+          "co_goc": [125, 88],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Hoàng Sa Phong Bạo",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 81.9,
+            "di": {
+              "tru": 0.62,
+              "sai": 11.700000000000001,
+              "quang": 18.9
+            },
+            "chay": {
+              "tru": 0.5,
+              "sai": 18.2,
+              "quang": 36.4
+            }
+          },
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
     "T-17": {
       "phuong_an": [
         {
