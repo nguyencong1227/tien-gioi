@@ -25,7 +25,7 @@ const loai = {
     { len: 0, dai: 3.4, cong: 0.12, r: 0.8, lech: 5.2, vay: 0.09 },
   ],
   bong: 14.6,
-  xepDuoi: 0.05,
+  xepDuoi: 0.13,
   soDo: {
     co_the: 1.1,
     haToiDa: 8.4,
@@ -192,6 +192,7 @@ export const NGU_VI_YEU_HO = {
   chu_thich:
     "Ngũ Vĩ Yêu Hồ 48x48, 39 khung: thở, đi, chạy, ba mặt nạ lao ra cắn, trúng đòn, chết, năm mặt nạ cùng gào; yêu hồ đỏ rượu đầu chúi, năm đuôi xoè mang mặt nạ người",
   ngay: "2026-12-24",
+  dinh: { dung: 0.3, nam: 0.46 }, // năm đuôi xoè nên xác cao hơn
   soDo: loai.soDo,
   ve: (id, k) => veCao(loai, id, k),
 };

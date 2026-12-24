@@ -160,14 +160,14 @@ describe("Viên tộc tự làm: khung chung (Q-75..81)", () => {
       const nhuom = [v.nhuom >> 16, (v.nhuom >> 8) & 255, v.nhuom & 255, 255];
       const mong = goc.data.map((x, i) => Math.round((x * nhuom[i % 4]!) / 255));
       expect(Buffer.from(ht.data).equals(Buffer.from(mong))).toBe(true);
-      // bộ này chỉ sinh phương án T; U (nhiều khung, mục 97) do `quai-khung.test.ts` kiểm
+      // phương án U (nhiều khung, mục 97) do `quai-khung/gen-quai.mjs` thêm sau, `quai-khung.test.ts` kiểm riêng
       const doc = (d: string) => {
-        const e = (
+        const m = (
           JSON.parse(fs.readFileSync(path.join(d, "manifest.json"), "utf-8")) as {
             ma: Record<string, { phuong_an: { chu: string }[] }>;
           }
         ).ma[v.ma]!;
-        return { ...e, phuong_an: e.phuong_an.filter((p) => p.chu !== "U") };
+        return { ...m, phuong_an: m.phuong_an.filter((q) => q.chu !== "U") };
       };
       expect(doc(out)).toMatchObject({
         doi_tuong: v.ten,
