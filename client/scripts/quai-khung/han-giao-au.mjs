@@ -175,25 +175,40 @@ function ve(id, k) {
   });
   if (p.mat) v.px(...D(0.5 * u, -0.2 * u - 1).map(Math.floor), 0xffffff); // giao non mắt to
   const [mx, my] = D(2.2 * u * mom, 0.7 * u);
-  if (p.phun)
-    // sương phả chếch xuống rồi loang trên mặt đất, hạt tuyết lẫn trong
-    for (let i = 0; i < 70; i++) {
-      const c = bam(i, 13);
-      let a, b;
-      if (i < 30) {
-        if (p.phun === 3) continue;
-        const l = bam(i, 11) * (SO_DO.dat - my);
-        [a, b] = [mx + l * 0.3 + (bam(i, 12) - 0.5) * (1.6 + l * 0.8), my + l];
-      } else {
-        const rong = [0, 5, 11, 14][p.phun];
-        [a, b] = [mx + 1 - (bam(i, 12) * 1.7 - 0.5) * rong, SO_DO.dat - bam(i, 11) * 3.4];
+  if (p.phun) {
+    // sương phả: luồng cụm khói từ miệng xuống đất rồi cuộn loang hai bên; mép cụm sẫm để nổi trên nền cỏ
+    const cum = [];
+    if (p.phun < 3)
+      for (let i = 0; i < 5; i++) {
+        const q = i / 4;
+        cum.push([
+          mx + q * 2.4 + (i % 2 ? 0.8 : -0.8),
+          my + 1 + q * (SO_DO.dat - my - 3),
+          1.2 + q * 1.5,
+        ]);
       }
-      if (a > W - 3 || a < 2 || b > SO_DO.dat || b < 2) continue;
-      const dam = p.phun === 3 ? 0.55 : 0.9;
-      v.phu(a, b, c > 0.75 ? 0xffffff : XANH[c > 0.35 ? 6 : 5], dam);
-      v.phu(a + 1, b, XANH[6], dam * 0.6);
+    const rong = [0, 5, 10, 13][p.phun];
+    for (let i = 0; i < 6; i++) {
+      const q = i / 5 - 0.8;
+      cum.push([
+        mx + 1 + q * rong * 1.7,
+        SO_DO.dat - 1.4 - bam(i, p.phun) * 1.6,
+        2.8 - Math.abs(q) * 0.9 - bam(i, 5) * (p.phun === 3 ? 1.2 : 0.3),
+      ]);
     }
-  else if (chet < 3)
+    // giữ trọn cụm trong khung: dồn vào trong thay vì để mép khung cắt thẳng
+    for (const c of cum) c[0] = Math.min(c[0], W - 5 - c[2] - bam(Math.round(c[1]), 7) * 2);
+    for (const lopMau of [0, 1])
+      for (const [cx, cy, r] of cum)
+        for (let b = Math.ceil(cy - r - 1); b <= cy + r + 1; b++)
+          for (let a = Math.ceil(cx - r - 1); a <= cx + r + 1; a++) {
+            const d = Math.hypot(a - cx, b - cy);
+            if (a < 2 || a > W - 3 || b < 2 || b > SO_DO.dat || d > r + (lopMau ? 0 : 0.9))
+              continue;
+            const c = lopMau ? (b < cy - r * 0.2 ? 0xffffff : XANH[6]) : XANH[4];
+            v.phu(a, b, c, (lopMau ? 0.94 : 0.8) * (p.phun === 3 ? 0.55 : 1));
+          }
+  } else if (chet < 3)
     for (let i = 0; i < 4; i++) {
       // hơi lạnh rơi khỏi thân
       const f = (t + i / 4) % 1;
