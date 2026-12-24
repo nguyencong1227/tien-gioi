@@ -155,6 +155,28 @@ describe("quái nhiều khung", () => {
     });
   });
 
+  it("`buoc` trong manifest đúng nhịp chân thật: quãng thân tiến một chu kì khớp bàn chân lùi (client đặt tốc độ khung theo số này)", () => {
+    const { ma } = JSON.parse(fs.readFileSync(path.join(REPO, "manifest.json"), "utf-8"));
+    for (const [ten, v] of Object.entries(QUAI_KHUNG)) {
+      const { buoc } = ma[v.ma].phuong_an.find((p: { chu: string }) => p.chu === "U");
+      for (const [id, n] of [
+        ["di", 8],
+        ["chay", 6],
+      ] as const) {
+        const x = Array.from({ length: n + 1 }, (_, k) => xuong(id, k, v.soDo).chan);
+        const lui = x
+          .slice(0, n)
+          .flatMap((f, k) =>
+            f.flatMap((c, i) =>
+              c.cham && x[k + 1]![i]!.cham ? [c.ban[0] - x[k + 1]![i]!.ban[0]] : [],
+            ),
+          );
+        const tb = lui.reduce((a, b) => a + b, 0) / lui.length;
+        expect(Math.abs(tb * n - buoc[id].quang), `${ten} ${id}`).toBeLessThan(0.06);
+      }
+    }
+  });
+
   it("mỗi loài một dáng riêng: bóng hình không trùng nhau (không phải một hình đổi màu)", () => {
     const loai = Object.entries(QUAI_KHUNG);
     for (const [i, [a, va]] of loai.entries())
