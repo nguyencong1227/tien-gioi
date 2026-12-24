@@ -615,6 +615,11 @@ describe("quest-walk: chẩn đoán lúc hết hạn săn (#2031, ca 'long_tho' 
     lootSkipped: 1,
     lootTried: 2,
     targetsAlive: 4,
+    attacksSent: 40,
+    attackRangeFrames: 120,
+    killsEst: 2,
+    botX: 1234.6,
+    botY: -56.4,
     hp: 812.4,
     maxHp: 1000,
   };
@@ -624,13 +629,23 @@ describe("quest-walk: chẩn đoán lúc hết hạn săn (#2031, ca 'long_tho' 
     expect(s).toContain("100012 ms / hạn 100000 ms");
     expect(s).toContain("vật phẩm 0 -> 2");
     expect(s).toContain("đồ rơi thấy 3 (bỏ qua 1, thử nhặt rồi mà còn nằm đất 2)");
+    expect(s).toContain("đòn đánh 40 (tầm 120 lượt)");
     expect(s).toContain("quái đích còn sống 4");
+    expect(s).toContain("đã hạ ~2");
+    expect(s).toContain("bot (1235, -56)");
     expect(s).toContain("khí huyết bot 812/1000");
   });
 
+  it("bot chưa từng vào tầm đánh (0 đòn / 0 lượt) thì chẩn đoán cho biết bot kẹt tiếp cận, KHÔNG phải chậm", () => {
+    const s = huntDiag({ ...base, attacksSent: 0, attackRangeFrames: 0, killsEst: 0 });
+    expect(s).toContain("đòn đánh 0 (tầm 0 lượt)");
+    expect(s).toContain("đã hạ ~0");
+  });
+
   it("không thấy bot thì nói rõ, không in NaN / null", () => {
-    const s = huntDiag({ ...base, hp: null, maxHp: null });
+    const s = huntDiag({ ...base, hp: null, maxHp: null, botX: null, botY: null });
     expect(s).toContain("khí huyết bot không thấy bot");
+    expect(s).toContain("không thấy bot; khí huyết"); // vị trí bot
     expect(s).not.toMatch(/NaN|null|undefined/);
   });
 });

@@ -529,7 +529,7 @@ describe("quest-walk: báo điểm gục (#1757 việc 3)", () => {
     }
   };
   const DIAG_TAIL =
-    "\\[chẩn đoán săn: \\d+ ms \\/ hạn 1500 ms; vật phẩm \\d+ -> \\d+; đồ rơi thấy \\d+ \\(bỏ qua \\d+, thử nhặt rồi mà còn nằm đất \\d+\\); quái đích còn sống \\d+; khí huyết bot [^\\]]+\\]";
+    "\\[chẩn đoán săn: \\d+ ms \\/ hạn 1500 ms; vật phẩm \\d+ -> \\d+; đồ rơi thấy \\d+ \\(bỏ qua \\d+, thử nhặt rồi mà còn nằm đất \\d+\\); đòn đánh \\d+ \\(tầm \\d+ lượt\\); quái đích còn sống \\d+; đã hạ ~\\d+; bot \\(-?\\d+, -?\\d+\\); khí huyết bot [^\\]]+\\]";
   it("máy chủ thật: hết hạn SĂN QUÁI thì lỗi mang chẩn đoán '[chẩn đoán săn: ...]' (giữ dây nối `huntDiag` vào luồng thật, nit B ở #2362)", async () => {
     // `tru_tho`: hạ 5 thỏ rồi gom 3 `long_tho`; bước đầu là hạ thỏ
     const result = await walkHetHan(QUEST_BY_ID.tru_tho, "san");

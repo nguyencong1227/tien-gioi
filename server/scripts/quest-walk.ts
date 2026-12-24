@@ -343,6 +343,15 @@ export interface HuntDiagInput {
   lootTried: number;
   /** Quái đích còn sống thấy được lúc hết hạn. */
   targetsAlive: number;
+  /** Số đòn đánh thường bot thực sự gửi trong bước săn (#2630). 0 = bot chưa bao giờ chém → kẹt tiếp cận, KHÔNG phải chậm. */
+  attacksSent: number;
+  /** Tổng khung 50 ms bot đứng trong tầm đánh (<=55 px) của quái đích (#2630). 0 = bot chưa từng tiếp cận được con nào (kẹt đường). */
+  attackRangeFrames: number;
+  /** Số quái đích bot đã hạ, ước qua các id từng chém rồi biến mất khỏi trạng thái (#2630). Có thể nhích cao nếu quái chạy khỏi vùng nhìn mà chưa chết. */
+  killsEst: number;
+  /** Vị trí bot lúc hết hạn (px), để biết bot có kẹt ở đâu (#2630). */
+  botX: number | null;
+  botY: number | null;
   hp: number | null;
   maxHp: number | null;
 }
@@ -367,9 +376,14 @@ export function huntDiag(i: HuntDiagInput): string {
     i.hp === null || i.maxHp === null
       ? "không thấy bot"
       : `${Math.round(i.hp)}/${Math.round(i.maxHp)}`;
+  const pos =
+    i.botX === null || i.botY === null
+      ? "không thấy bot"
+      : `bot (${Math.round(i.botX)}, ${Math.round(i.botY)})`;
   return (
     `[chẩn đoán săn: ${i.elapsedMs} ms / hạn ${i.budgetMs} ms; vật phẩm ${i.qtyStart} -> ${i.qtyNow}; ` +
-    `đồ rơi thấy ${i.lootVisible} (bỏ qua ${i.lootSkipped}, thử nhặt rồi mà còn nằm đất ${i.lootTried}); quái đích còn sống ${i.targetsAlive}; khí huyết bot ${hp}]`
+    `đồ rơi thấy ${i.lootVisible} (bỏ qua ${i.lootSkipped}, thử nhặt rồi mà còn nằm đất ${i.lootTried}); ` +
+    `đòn đánh ${i.attacksSent} (tầm ${i.attackRangeFrames} lượt); quái đích còn sống ${i.targetsAlive}; đã hạ ~${i.killsEst}; ${pos}; khí huyết bot ${hp}]`
   );
 }
 
@@ -1945,6 +1959,12 @@ export async function walkSingleQuest(
       let seq = 0;
       const pickupAttempts = new Map<string, number>();
       const lootApproachFrames = new Map<string, number>();
+      // Chẩn đoán săn (#2630): bot hết 150 s mà HP đầy, không thấy đồ rơi, quái đích còn sống → nghi bot KHÔNG tiếp cận/đánh được (kẹt đường) chứ không phải chậm.
+      // Đếm trực tiếp các tín hiệu đó để lần tái hiện dưới tải biết gốc rễ thay vì đoán.
+      let huntAttacks = 0; // số đòn đánh thường bot thực sự gửi (đã qua throttle 350 ms)
+      let attackRangeFrames = 0; // tổng khung 50 ms bot đứng trong tầm đánh (<=55 px) của quái đích — 0 = chưa bao giờ tiếp cận được con nào
+      const hitIds = new Set<string>(); // id quái đích bot đã chém trong tầm
+      const countedKillIds = new Set<string>(); // id đã tính vào huntKills (tránh đếm trùng)
 
       const getItemQty = () => {
         if (!collectItemId) return 0;
@@ -2293,12 +2313,15 @@ export async function walkSingleQuest(
           }
 
           if (dist <= 55) {
+            attackRangeFrames++; // vào tầm đánh — dù throttle hay chưa tới lượt chém
             if (now >= nextAttackAt) {
               const monObj = room!.state.monsters?.get(targetId);
               log(
                 `[COMBAT] Chém quái '${monObj?.kind ?? targetId}' (HP: ${monObj?.hp}), dist: ${dist.toFixed(1)}`,
               );
               room!.send("attack", { angle });
+              hitIds.add(targetId); // ghi lại con này đã bị bot chém (dùng đếm quái hạ ở cuối vòng)
+              huntAttacks++;
               nextAttackAt = now + 350;
             }
             if (now >= nextSwordAt && me.mp >= 20) {
@@ -2373,9 +2396,21 @@ export async function walkSingleQuest(
         (id) => room!.state.loot?.has(id) === true,
       );
       let targetsAlive = 0;
-      room!.state.monsters?.forEach((m: any) => {
-        if (isValidTarget(m)) targetsAlive++;
+      const aliveTargetIds = new Set<string>();
+      room!.state.monsters?.forEach((m: any, id: string) => {
+        if (isValidTarget(m)) {
+          targetsAlive++;
+          aliveTargetIds.add(id);
+        }
       });
+      // Quái hạ (ước): id bot đã chém (`hitIds`) mà bây giờ KHÔNG còn là mục tiêu sống → đã chết/biến. Dùng set đếm-trùng để không tính hai lần nếu quái cùng id tồn tại lâu trong state.
+      let huntKills = 0;
+      for (const id of hitIds) {
+        if (!aliveTargetIds.has(id) && !countedKillIds.has(id)) {
+          huntKills++;
+          countedKillIds.add(id);
+        }
+      }
       const diag = huntDiag({
         elapsedMs: Date.now() - huntStart,
         budgetMs: huntTimeoutMs,
@@ -2385,6 +2420,11 @@ export async function walkSingleQuest(
         lootSkipped,
         lootTried,
         targetsAlive,
+        attacksSent: huntAttacks,
+        attackRangeFrames,
+        killsEst: huntKills,
+        botX: meEnd ? meEnd.x : null,
+        botY: meEnd ? meEnd.y : null,
         hp: meEnd ? meEnd.hp : null,
         maxHp: meEnd ? meEnd.maxHp : null,
       });
