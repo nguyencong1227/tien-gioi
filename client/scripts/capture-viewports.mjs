@@ -20,14 +20,13 @@ import process from "node:process";
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
-import os from "node:os";
 import crypto from "node:crypto";
 import { Buffer } from "node:buffer";
-import { spawn, execSync } from "node:child_process";
+import { execSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import WebSocket from "ws";
 import { freePort } from "./free-port.mjs";
-import { getChromeGpuFlags } from "./chrome-gpu.mjs";
+import { launchChrome } from "./chrome-launch.mjs";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -558,18 +557,12 @@ async function main() {
   console.log(`- Web server sẵn sàng tại: http://127.0.0.1:${HTTP_PORT}`);
 
   // 3. Khởi động Chrome headless
-  const CDP_PORT = await freePort();
-  const tmpChromeDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-capture-viewports-"));
-
-  const chromeProcess = spawn("google-chrome", [
-    "--headless=new",
-    `--remote-debugging-port=${CDP_PORT}`,
-    `--user-data-dir=${tmpChromeDir}`,
-    "--no-sandbox",
-    "--disable-dev-shm-usage",
-    ...getChromeGpuFlags(),
-    "about:blank",
-  ]);
+  // Chrome qua `launchChrome` (chờ page target, thử lại một lần, dọn CẢ NHÓM tiến trình khi node thoát / nhận tín hiệu: #2621, #2625); giữ cờ `--disable-dev-shm-usage` như trước
+  const launched = await launchChrome({
+    name: "capture-viewports",
+    extraArgs: ["--disable-dev-shm-usage"],
+  });
+  const CDP_PORT = launched.cdpPort;
 
   let activeViewports = VIEWPORTS;
   if (filterViewports && filterViewports.length > 0) {
@@ -597,23 +590,6 @@ async function main() {
   };
 
   try {
-    // Chờ Chrome CDP sẵn sàng
-    let cdpReady = false;
-    for (let i = 0; i < 40; i++) {
-      try {
-        const res = await fetch(`http://127.0.0.1:${CDP_PORT}/json/version`);
-        if (res.ok) {
-          cdpReady = true;
-          break;
-        }
-      } catch {
-        // Đợi Chrome mở socket
-      }
-      await sleep(100);
-    }
-
-    if (!cdpReady) throw new Error("Chrome headless không mở cổng CDP kịp thời.");
-
     // Lặp qua từng Viewport
     for (const vp of activeViewports) {
       console.log(`\n======================================================`);
@@ -806,13 +782,8 @@ async function main() {
     console.log(`- Xem trực quan tại: file://${path.join(outDir, "index.html")}`);
     console.log(`- Tài liệu tóm tắt: ${path.join(outDir, "README.md")}`);
   } finally {
-    chromeProcess.kill("SIGKILL");
     server.close();
-    try {
-      fs.rmSync(tmpChromeDir, { recursive: true, force: true });
-    } catch {
-      // Bỏ qua lỗi xoá thư mục tạm
-    }
+    await launched.close();
   }
 }
 

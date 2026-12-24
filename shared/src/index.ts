@@ -12,6 +12,7 @@ export * from "./skills-sample";
 export * from "./books";
 export * from "./npcs";
 export * from "./quests";
+export * from "./quest-caps";
 export * from "./recipes";
 export * from "./craft-station";
 export * from "./party";
