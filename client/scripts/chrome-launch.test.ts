@@ -1,8 +1,10 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { spawn } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
-import { launchChrome } from "./chrome-launch.mjs";
+import { launchChrome, liveChromeCount } from "./chrome-launch.mjs";
 import { writeExecutable } from "../../tools/test/write-executable";
 
 // "Chrome giả": script Node nhận đúng các cờ Chrome (--remote-debugging-port, --user-data-dir) rồi hành xử theo FAKE_MODE:
@@ -141,5 +143,144 @@ describe("chrome-launch: khởi động Chrome cho check-*.mjs ở nightly (#145
     await expect(
       launchChrome({ name: "thu", bin: path.join(dir, "khong-co-chrome"), waitMs: 3000 }),
     ).rejects.toThrow(/không chạy được|Chrome thoát sớm/);
+  });
+});
+
+// Bộ bảo vệ khi thoát (A báo 24/12/2026: ba nhóm Chrome mồ côi sống 1,5-2,2 giờ ăn ~2,5 lõi sau khi `check-sheet-swipe` bị ngắt).
+// Mỗi ca chạy MỘT tiến trình node con thật (script ESM nhập chrome-launch.mjs) với Chrome giả, rồi cho nó thoát KHÔNG qua `close()`.
+const LAUNCH_URL = pathToFileURL(
+  path.join(path.dirname(fileURLToPath(import.meta.url)), "chrome-launch.mjs"),
+).href;
+const GUARD_SCRIPT = path.join(dir, "guard.mjs");
+writeFileSync(
+  GUARD_SCRIPT,
+  `import fs from "node:fs";
+import { launchChrome } from ${JSON.stringify(LAUNCH_URL)};
+const h = await launchChrome({ name: "bao-ve", bin: process.env.GUARD_BIN, waitMs: 8000 });
+const child = Number(fs.readFileSync(process.env.FAKE_CHILD_PID, "utf8"));
+console.log("READY " + JSON.stringify({ pid: h.chrome.pid, tmp: h.tmp, child }));
+if (process.env.GUARD_MODE === "exit") process.exit(0);
+if (process.env.GUARD_MODE === "throw") throw new Error("loi gia khong bat");
+setInterval(() => {}, 1000);
+`,
+);
+
+/** Sống thật sự: tiến trình zombie (đã bị kill, chưa ai thu dọn) tính là ĐÃ CHẾT. */
+function alive(pid: number): boolean {
+  try {
+    const stat = readFileSync(`/proc/${pid}/stat`, "utf8");
+    return stat.slice(stat.lastIndexOf(")") + 2, stat.lastIndexOf(")") + 3) !== "Z";
+  } catch {
+    try {
+      process.kill(pid, 0);
+      return true; // không có /proc (không phải Linux): dùng tín hiệu 0
+    } catch {
+      return false;
+    }
+  }
+}
+
+async function runGuard(mode: "exit" | "throw" | "wait", signal?: NodeJS.Signals) {
+  const pidFile = path.join(dir, `guard-child-${mode}-${signal ?? "none"}`);
+  rmSync(pidFile, { force: true });
+  const proc = spawn(process.execPath, [GUARD_SCRIPT], {
+    env: {
+      ...process.env,
+      FAKE_MODE: "ok-child",
+      FAKE_DELAY_MS: "100",
+      FAKE_CHILD_PID: pidFile,
+      GUARD_BIN: bin,
+      GUARD_MODE: mode,
+    },
+    stdio: ["ignore", "pipe", "ignore"],
+  });
+  const exited = new Promise<{ code: number | null; signal: NodeJS.Signals | null }>((res) =>
+    proc.once("close", (code, sig) => res({ code, signal: sig })),
+  );
+  let finished = false;
+  void exited.then(() => {
+    finished = true;
+  });
+  let out = "";
+  const info = await new Promise<{ pid: number; tmp: string; child: number }>((res, rej) => {
+    proc.stdout.on("data", (d) => {
+      out += d;
+      const m = /READY (.*)/.exec(out);
+      if (m) res(JSON.parse(m[1]!));
+    });
+    void exited.then(() => rej(new Error(`tiến trình con thoát trước READY: ${out}`)));
+  });
+  try {
+    if (signal) {
+      expect(alive(info.pid), "Chrome giả phải đang sống trước khi ngắt").toBe(true);
+      proc.kill(signal);
+    }
+    const ex = await exited;
+    // Chờ theo điều kiện (không `sleep` cố định): cả nhóm chết và hồ sơ tạm biến mất.
+    for (let i = 0; i < 50 && (alive(info.pid) || alive(info.child) || existsSync(info.tmp)); i++) {
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    return { info, ex, chromeAlive: alive(info.pid), childAlive: alive(info.child) };
+  } finally {
+    if (!finished) proc.kill("SIGKILL"); // đột biến làm node con không thoát: không để sót tiến trình
+    for (const [target, kill] of [
+      [info.pid, () => process.kill(-info.pid, "SIGKILL")],
+      [info.child, () => process.kill(info.child, "SIGKILL")],
+    ] as const) {
+      if (alive(target)) {
+        try {
+          kill(); // không để rò khi test đỏ
+        } catch {
+          // đã thoát
+        }
+      }
+    }
+    rmSync(info.tmp, { recursive: true, force: true });
+  }
+}
+
+describe("chrome-launch: dọn Chrome khi tiến trình thoát mà CHƯA close() (A báo 24/12/2026)", () => {
+  it("process.exit() trước close(): cả nhóm Chrome (cả tiến trình con) chết và thư mục hồ sơ bị xoá", async () => {
+    const r = await runGuard("exit");
+    expect(r.ex.code).toBe(0);
+    expect(r.chromeAlive, "Chrome vẫn sống sau khi node thoát").toBe(false);
+    expect(r.childAlive, "tiến trình CON của Chrome vẫn sống").toBe(false);
+    expect(existsSync(r.info.tmp), "thư mục hồ sơ tạm còn sót").toBe(false);
+  }, 20000);
+
+  it("ngoại lệ không bắt: node thoát mã 1 và vẫn dọn cả nhóm", async () => {
+    const r = await runGuard("throw");
+    expect(r.ex.code).toBe(1);
+    expect(r.chromeAlive).toBe(false);
+    expect(r.childAlive).toBe(false);
+    expect(existsSync(r.info.tmp)).toBe(false);
+  }, 20000);
+
+  it.each(["SIGTERM", "SIGINT", "SIGHUP"] as const)(
+    "%s (timeout / Ctrl-C / đóng cửa sổ): dọn cả nhóm RỒI thoát đúng bằng tín hiệu đó (không nuốt tín hiệu)",
+    async (sig) => {
+      const r = await runGuard("wait", sig);
+      expect(r.ex.signal).toBe(sig);
+      expect(r.chromeAlive).toBe(false);
+      expect(r.childAlive).toBe(false);
+      expect(existsSync(r.info.tmp)).toBe(false);
+    },
+    20000,
+  );
+
+  it("close() gỡ nhóm khỏi sổ: không giữ pid đã dọn (bộ nghe 'exit' không được bắn nhầm vào pid cấp lại)", async () => {
+    setEnv({ FAKE_MODE: "ok", FAKE_DELAY_MS: "100" });
+    const before = liveChromeCount();
+    const h = await launchChrome({ name: "thu", bin, waitMs: 8000 });
+    expect(liveChromeCount()).toBe(before + 1);
+    await h.close();
+    expect(liveChromeCount()).toBe(before);
+  });
+
+  it("lần khởi động hỏng (thoát sớm) cũng không để lại mục trong sổ", async () => {
+    setEnv({ FAKE_MODE: "die" });
+    const before = liveChromeCount();
+    await expect(launchChrome({ name: "thu", bin, waitMs: 20000 })).rejects.toThrow();
+    expect(liveChromeCount()).toBe(before);
   });
 });
