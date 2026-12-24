@@ -30,7 +30,7 @@ export const PROP_KINDS = {
     ],
   },
   /** Khe đá ở chỗ ứng viên lối vào vùng ẩn (mọi chỗ giống hệt nhau, `docs/VUNG_AN.md` mục 1): đi qua được. */
-  da_khe: { w: 32, h: 40, blocks: [] },
+  da_khe: { w: 48, h: 44, blocks: [] },
   /** Trận đồ vẽ trên nền. */
   tran_do: { w: 96, h: 72, blocks: [] },
 } as const satisfies Record<string, PropKind>;
