@@ -405,6 +405,8 @@ export function enterDungeon(w: World, sid: string, raw: unknown): boolean {
   if (!found) return false;
   const { run, member } = found;
   if (w.map.def.kind === "dungeon") return false; // đã ở trong bí cảnh: không có gì để vào
+  // Vùng ẩn: lời mời không được thành đường thoát (gục ở đây MẤT KIẾP, chỉ ra bằng lối ra; #2663)
+  if (w.map.def.kind === "hidden") return toastFalse(w, sid, "Nơi này không thể vào bí cảnh.");
   if (member.status !== "invited") return toastFalse(w, sid, "Ngươi đã trả lời lời mời này rồi.");
   if (w.now >= run.inviteUntil) return toastFalse(w, sid, "Lời mời đã hết hạn.");
   const r = w.ready(sid);

@@ -1,8 +1,8 @@
 // Danh mục mã đồ hoạ: đọc `docs/art/huong-moi/duyet.json` (#1476) thành cấu trúc tra cứu AN TOÀN cho trang duyệt (Map, không phải object thường: mã đến từ client như "constructor" /
 // "__proto__" không bao giờ trúng một khoá của prototype).
 //
-// Mỗi mã (NV-01, NPC-16, VP-...) có hình HIỆN TẠI + các phương án A / B / C. Trong `duyet.json` mã duy nhất nhưng `id` của NHÓM thì KHÔNG (nhiều nhóm cùng id "14"), nên nhóm được
-// định danh bằng VỊ TRÍ (`idx`).
+// Mỗi mã (NV-01, NPC-16, VP-...) ở đây chỉ có hình HIỆN TẠI; phương án duy nhất để chọn là bản TỰ LÀM của Dev I, gộp vào sau bởi `tu-lam.mjs` (QUYET_DINH_M3 mục 95: gỡ hết phương án
+// lấy từ gói ngoài). Mã duy nhất nhưng `id` của NHÓM thì KHÔNG (nhiều nhóm cùng id "14"), nên nhóm được định danh bằng VỊ TRÍ (`idx`).
 
 /** Đuôi ảnh được phép phục vụ (cũng là lớp chặn cuối của `images.mjs`). */
 export const IMAGE_EXTENSIONS = Object.freeze([".png", ".jpg", ".jpeg", ".webp", ".gif"]);
@@ -21,7 +21,7 @@ function cleanImage(v) {
     chu_thich: String(v.chu_thich ?? ""),
     co_hinh: v.co_hinh === true && anh !== null,
     anh,
-    kho: "anh", // gốc phục vụ ảnh: "anh" = preview riêng; bản tự làm (`tu-lam.mjs`) đặt "tulam" = docs/art/tu-lam
+    kho: "anh", // gốc phục vụ ảnh: "anh" = docs/art/huong-moi; bản tự làm (`tu-lam.mjs`) đặt "tulam" = docs/art/tu-lam
     ten: String(v.ten ?? ""),
     co_goc: Array.isArray(v.co_goc) ? v.co_goc.filter((n) => Number.isFinite(n)).slice(0, 2) : [],
     so_khung: Number.isFinite(v.so_khung) ? v.so_khung : 1,
@@ -29,8 +29,8 @@ function cleanImage(v) {
 }
 
 /**
- * Dựng danh mục từ nội dung `duyet.json` (đã `JSON.parse`). Ném lỗi (tiếng Việt) khi dữ liệu hỏng: mã trùng, phương án trùng chữ, thiếu `nhom` / `ma`.
- * Trả `{ phien_ban, nguon, nhom: [{ idx, id, kieu, tieu_de, to_cong_khai, ma: [mã...] }], codes: Map<mã, thẻ> }`; thẻ = `{ ma, nhom (idx), doi_tuong, moi, khuyen_nghi, hien_tai, phuong_an: [{ chu, ... }] }`.
+ * Dựng danh mục từ nội dung `duyet.json` (đã `JSON.parse`). Ném lỗi (tiếng Việt) khi dữ liệu hỏng: mã trùng, thiếu `nhom` / `ma`, còn phương án gói ngoài.
+ * Trả `{ phien_ban, nhom: [{ idx, id, kieu, tieu_de, ma: [mã...] }], codes: Map<mã, thẻ> }`; thẻ = `{ ma, nhom (idx), doi_tuong, moi, hien_tai, phuong_an: [] }`.
  */
 export function buildCatalog(json) {
   if (!isObj(json) || !Array.isArray(json.nhom)) throw new Error("duyet.json: thiếu mảng `nhom`");
@@ -44,24 +44,17 @@ export function buildCatalog(json) {
       if (!isObj(m) || typeof m.ma !== "string" || m.ma === "")
         throw new Error(`duyet.json: nhóm #${idx} có mã không hợp lệ`);
       if (codes.has(m.ma)) throw new Error(`duyet.json: mã trùng ${m.ma}`);
-      const phuong_an = [];
-      const seen = new Set();
-      for (const p of Array.isArray(m.phuong_an) ? m.phuong_an : []) {
-        const chu = isObj(p) && typeof p.chu === "string" ? p.chu : "";
-        if (!/^[A-Z]$/.test(chu))
-          throw new Error(`duyet.json: ${m.ma} có phương án thiếu chữ cái A-Z`);
-        if (seen.has(chu)) throw new Error(`duyet.json: ${m.ma} trùng phương án ${chu}`);
-        seen.add(chu);
-        phuong_an.push({ chu, ...cleanImage(p) });
-      }
+      if (Array.isArray(m.phuong_an) && m.phuong_an.length > 0)
+        throw new Error(
+          `duyet.json: ${m.ma} còn phương án gói ngoài (mục 95: chỉ có hình hiện tại, bản tự làm khai ở docs/art/tu-lam/manifest.json)`,
+        );
       codes.set(m.ma, {
         ma: m.ma,
         nhom: idx,
         doi_tuong: String(m.doi_tuong ?? ""),
         moi: m.moi === true,
-        khuyen_nghi: String(m.khuyen_nghi ?? ""),
         hien_tai: cleanImage(m.hien_tai),
-        phuong_an,
+        phuong_an: [],
       });
       maList.push(m.ma);
     }
@@ -70,13 +63,11 @@ export function buildCatalog(json) {
       id: String(g.id ?? ""),
       kieu: String(g.kieu ?? ""),
       tieu_de: String(g.tieu_de ?? `Nhóm ${idx}`),
-      to_cong_khai: typeof g.to_cong_khai === "string" ? g.to_cong_khai : "",
       ma: maList,
     });
   });
   return {
     phien_ban: String(json.phien_ban ?? ""),
-    nguon: isObj(json.nguon) ? json.nguon : {},
     nhom,
     codes,
   };
@@ -89,7 +80,6 @@ export function buildCatalog(json) {
 export function catalogForClient(catalog, tuLamLoi = []) {
   return {
     phien_ban: catalog.phien_ban,
-    nguon: catalog.nguon,
     nhom: catalog.nhom,
     the: Object.fromEntries(catalog.codes),
     tu_lam_loi: tuLamLoi,

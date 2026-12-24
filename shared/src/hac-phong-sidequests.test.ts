@@ -1,3 +1,4 @@
+import { questExpCapSide } from "./quest-caps";
 // Ba việc phụ ở Hắc Phong Cốc (Trúc Cơ, E1 #1450): hai việc do lái buôn Mạc Thông (lai_buon) giao, một việc do trạm úy Lôi Báo (tran_uy) giao, mỗi việc một tầng
 // Trúc Cơ (0/1/2), KHÔNG daily, KHÔNG thuộc chuỗi chính. Steps chỉ kill / collect trỏ tới quái và vật phẩm CÓ THẬT và THẬT SỰ thu được ở Hắc Phong (Hôi Lang, Hắc Hổ;
 // nanh sói, da hổ; trùm Xích Mãng đã có `mang_hoan`, việc đơn lẻ KHÔNG đòi trùm). Thưởng exp sát sàn 2% (kim-dan-world.test.ts) và tổng việc phụ Trúc Cơ <= 4% tổng thanh;
@@ -120,7 +121,7 @@ describe("việc phụ Hắc Phong Cốc (Trúc Cơ, E1 #1450)", () => {
     expect(new Set(HP_SIDE.map(key)).size).toBe(HP_SIDE.length);
   });
 
-  it("thưởng exp: mỗi việc > 0 và tổng việc phụ Trúc Cơ (ba việc này + mang_hoan + mọi việc phụ Trúc Cơ khác) <= 5 % tổng thanh Trúc Cơ (trần việc phụ mỗi cảnh giới, mục 90)", () => {
+  it("thưởng exp: mỗi việc > 0 và tổng việc phụ Trúc Cơ (ba việc này + mang_hoan + mọi việc phụ Trúc Cơ khác) <= trần việc phụ Trúc Cơ (8 %, #2641)", () => {
     for (const q of HP_SIDE) expect(q.rewards.exp ?? 0, `${q.id}: exp`).toBeGreaterThan(0);
     const bars = [0, 1, 2].reduce((a, t) => a + expToNext(2, t), 0);
     const total = QUESTS.filter(
@@ -129,9 +130,10 @@ describe("việc phụ Hắc Phong Cốc (Trúc Cơ, E1 #1450)", () => {
     expect(total, "mang_hoan + ba việc Hắc Phong").toBeGreaterThan(
       HP_SIDE.reduce((a, q) => a + (q.rewards.exp ?? 0), 0),
     );
-    expect(total / bars, `tổng exp việc phụ Trúc Cơ ${total}/${bars} vượt 5 %`).toBeLessThanOrEqual(
-      0.05,
-    );
+    expect(
+      total / bars,
+      `tổng exp việc phụ Trúc Cơ ${total}/${bars} vượt trần`,
+    ).toBeLessThanOrEqual(questExpCapSide(2));
   });
 
   it("thưởng KHÔNG QUÁ MỘT kinh quyển (tính theo qty), rarity <= 2 và >= 2 cho chiêu Trúc Cơ; quyển dạy chiêu có thật, học được ở tầng nhận, không trùng việc phụ nào khác", () => {

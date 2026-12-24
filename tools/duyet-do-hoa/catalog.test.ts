@@ -20,13 +20,11 @@ describe("catalog", () => {
     ]);
     expect([...c.codes.keys()]).toEqual(["NV-01", "NV-02", "VP-01"]);
     expect(c.codes.get("VP-01").nhom).toBe(1);
-    expect(c.codes.get("VP-01").phuong_an.map((p: { chu: string }) => p.chu)).toEqual([
-      "A",
-      "B",
-      "C",
-    ]);
-    // phương án không có ảnh: co_hinh = false dù dữ liệu nói gì
-    expect(c.codes.get("VP-01").phuong_an[2].co_hinh).toBe(false);
+    expect(c.codes.get("VP-01").phuong_an).toEqual([]); // bản tự làm gộp vào sau (`tu-lam.mjs`)
+    // hình không có ảnh: co_hinh = false dù dữ liệu nói gì
+    const j = fixtureJson();
+    Object.assign(j.nhom[1].ma[0].hien_tai, { anh: null, co_hinh: true });
+    expect(buildCatalog(j).codes.get("VP-01").hien_tai.co_hinh).toBe(false);
   });
 
   it("tra mã bằng Map: khoá prototype không trúng", () => {
@@ -34,18 +32,15 @@ describe("catalog", () => {
     for (const k of ["constructor", "__proto__", "toString"]) expect(c.codes.has(k)).toBe(false);
   });
 
-  it("từ chối dữ liệu hỏng: thiếu nhom, mã trùng, phương án trùng chữ / sai chữ, mã rỗng", () => {
+  it("từ chối dữ liệu hỏng: thiếu nhom, mã trùng, mã rỗng, còn phương án gói ngoài (mục 95)", () => {
     expect(() => buildCatalog(null)).toThrow(/nhom/);
     expect(() => buildCatalog({})).toThrow(/nhom/);
     const trung = fixtureJson();
     trung.nhom[1].ma[0].ma = "NV-01";
     expect(() => buildCatalog(trung)).toThrow(/mã trùng NV-01/);
     const pa = fixtureJson();
-    pa.nhom[0].ma[0].phuong_an[1].chu = "A";
-    expect(() => buildCatalog(pa)).toThrow(/trùng phương án A/);
-    const chu = fixtureJson();
-    chu.nhom[0].ma[0].phuong_an[0].chu = "a";
-    expect(() => buildCatalog(chu)).toThrow(/A-Z/);
+    Object.assign(pa.nhom[0].ma[0], { phuong_an: [{ chu: "A" }] });
+    expect(() => buildCatalog(pa)).toThrow(/NV-01 còn phương án gói ngoài/);
     const rong = fixtureJson();
     rong.nhom[0].ma[0].ma = "";
     expect(() => buildCatalog(rong)).toThrow(/không hợp lệ/);
@@ -57,17 +52,17 @@ describe("catalog", () => {
     expect(c.nhom[0].ma).toEqual(["NV-01", "NV-02"]);
   });
 
-  it("duyet.json THẬT của repo (#1476): dựng được, 383 mã duy nhất, mọi phương án A / B / C, mọi `anh` là đường dẫn tương đối an toàn đuôi ảnh", async () => {
+  it("duyet.json THẬT của repo (#1476): dựng được, 383 mã duy nhất, KHÔNG phương án gói ngoài, mọi hình hiện tại là tệp có thật trong repo", async () => {
     const real = JSON.parse(await fs.readFile(REAL, "utf8"));
     const c = buildCatalog(real);
     expect(c.codes.size).toBe(383);
     for (const the of c.codes.values()) {
-      expect(the.phuong_an.map((p: { chu: string }) => p.chu)).toEqual(["A", "B", "C"]);
-      for (const m of [the.hien_tai, ...the.phuong_an]) {
-        if (!m || !m.anh) continue;
-        expect(m.anh, the.ma).not.toMatch(/^\/|\.\.|\\|\0/);
-        expect(IMAGE_EXTENSIONS).toContain(path.extname(m.anh).toLowerCase());
-      }
+      expect(the.phuong_an).toEqual([]);
+      const { anh } = the.hien_tai;
+      if (anh === null) continue;
+      expect(anh, the.ma).toBe(`hien-tai/${the.ma}.png`);
+      expect(IMAGE_EXTENSIONS).toContain(path.extname(anh).toLowerCase());
+      expect((await fs.stat(path.join(path.dirname(REAL), anh))).size, the.ma).toBeGreaterThan(60);
     }
   });
 });

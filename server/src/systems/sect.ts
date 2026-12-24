@@ -9,6 +9,7 @@
 //
 // Mọi hàm tin nhắn là async (kho lưu bất đồng bộ): WorldRoom gọi bằng `void`. Người chơi có thể rời giữa các `await`: sau mỗi `await`
 // kiểm lại `ctrl` còn đó (và cùng danh tính) trước khi đụng tới ví.
+import { HIDDEN_PLACE_ID } from "./hidden-zone";
 import { trackSocial } from "./social";
 import {
   COIN_CAP,
@@ -303,23 +304,25 @@ function sendRemoved(w: World, removed: { soulKey: string; name: string }[]) {
   }
 }
 
-function presenceOf(w: World, sect: Sect): SectPresenceEntry[] {
+function presenceOf(w: World, sect: Sect, viewer: World): SectPresenceEntry[] {
   const out: SectPresenceEntry[] = [];
   for (const m of sect.members) {
     const loc = locateMember(w, m);
-    if (loc)
-      out.push({ name: loc.p.name, realm: loc.p.realm, tier: loc.p.tier, mapId: loc.w.map.def.id });
+    if (!loc) continue;
+    // Đang ở vùng ẩn khác phòng người xem: che tên nơi
+    const hide = loc.w !== viewer && loc.w.map.def.kind === "hidden";
+    const mapId = hide ? HIDDEN_PLACE_ID : loc.w.map.def.id;
+    out.push({ name: loc.p.name, realm: loc.p.realm, tier: loc.p.tier, mapId });
   }
   return out;
 }
 
 function sendPresence(w: World, sect: Sect, only?: Located) {
-  const online = presenceOf(w, sect);
-  const msg = { online };
-  if (only) return void only.w.events.sectPresence(only.sid, msg);
+  const msgFor = (viewer: World) => ({ online: presenceOf(w, sect, viewer) });
+  if (only) return void only.w.events.sectPresence(only.sid, msgFor(only.w));
   for (const m of sect.members) {
     const loc = locateMember(w, m);
-    if (loc) loc.w.events.sectPresence(loc.sid, msg);
+    if (loc) loc.w.events.sectPresence(loc.sid, msgFor(loc.w));
   }
 }
 
@@ -477,7 +480,7 @@ export function tickSect(w: World) {
   for (const sectId of new Set(book.online.values())) {
     const sect = book.cache.get(sectId);
     if (!sect) continue;
-    const hash = JSON.stringify(presenceOf(w, sect));
+    const hash = JSON.stringify(presenceOf(w, sect, w));
     if (book.lastPresence.get(sectId) === hash) continue;
     book.lastPresence.set(sectId, hash);
     sendPresence(w, sect);

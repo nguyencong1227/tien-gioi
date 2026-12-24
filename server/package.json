@@ -52,6 +52,8 @@
     "e2e:bang-nap-luoi": "tsx scripts/e2e-bang-nap-luoi.ts",
     "e2e:chieu": "tsx scripts/e2e-chieu.ts",
     "e2e:salon": "node ../client/scripts/check-salon.mjs",
+    "quai-khung:check": "node ../client/scripts/check-quai-khung.mjs",
+    "quai-khung:bo-nho": "tsx ../client/scripts/motion-budget.ts",
     "e2e:ngoai-hinh-lop": "tsx scripts/e2e-ngoai-hinh-lop.ts",
     "e2e:chieu-moi": "tsx scripts/e2e-chieu-moi.ts",
     "e2e:chieu-dau": "tsx scripts/e2e-chieu-dau.ts",

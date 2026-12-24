@@ -134,7 +134,8 @@ describe.each(CASES)("quái con $id ($ma)", ({ id, ma, size, out, eye, body, me 
 
   it("trang duyệt: T.png là dải hai nhịp đúng hình tự làm; tệp trong repo khớp bản sinh; chú thích <= 200 ký tự", () => {
     const e = made[ma]!;
-    expect(e.phuong_an).toHaveLength(1);
+    // Q-11 còn có phương án U (nhiều khung, mục 97) do bộ sinh `quai-khung/` ghi: bộ sinh này chỉ giữ lại, `quai-khung.test.ts` kiểm
+    expect(e.phuong_an.filter((p) => p.chu !== "U")).toHaveLength(1);
     expect(e.phuong_an[0]).toMatchObject({
       chu: "T",
       anh: `${ma}/T.png`,
@@ -157,7 +158,8 @@ describe.each(CASES)("quái con $id ($ma)", ({ id, ma, size, out, eye, body, me 
         ma: typeof made;
       }
     ).ma;
-    expect(repo[ma]).toEqual(e);
+    const chiT = (x: typeof e) => ({ ...x, phuong_an: x.phuong_an.filter((q) => q.chu !== "U") });
+    expect(chiT(repo[ma]!)).toEqual(chiT(e));
     expect(
       fs
         .readFileSync(path.join(REPO_DIR, ma, "T.png"))

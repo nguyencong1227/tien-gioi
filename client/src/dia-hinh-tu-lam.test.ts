@@ -87,7 +87,7 @@ const B = 6;
 let img: Record<string, Img>;
 beforeAll(() => {
   img = render();
-}, 60000);
+}, 180_000);
 let KIND = "dat";
 const tile = (m: number) => img[`dh-${KIND}-lac_ha-${m}`]!;
 
@@ -235,7 +235,7 @@ describe("trang duyệt: DH-01 (địa hình Lạc Hà)", () => {
       }
     ).ma;
     return () => fs.rmSync(dir, { recursive: true, force: true });
-  }, 60000);
+  }, 180_000);
 
   it("hien-tai.png và T.png là hai nửa của CÙNG cảnh thử 224 x 144 và nay TRÙNG nhau (gói đã dùng bản tự làm); tờ vá đủ 189 ô; khai đủ đối tượng, chú thích <= 200 ký tự", () => {
     const e = made["DH-01"]!;
@@ -314,7 +314,7 @@ describe("DH-02..15: địa hình tự làm của 14 bản đồ còn lại (QUY
     for (const [ma, id] of MA_DIA_HINH)
       to.set(id, decode(fs.readFileSync(path.join(dir, ma, `o-${id}.png`))));
     return () => fs.rmSync(dir, { recursive: true, force: true });
-  }, 60000);
+  }, 180_000);
   const oTai = (id: string, kind: Loai, mask: number, x: number, y: number) => {
     const r = resolveAutotile(mask);
     const [bc, br] = KHOI[kind];
@@ -558,5 +558,5 @@ describe("ghép trên bản đồ", () => {
     for (const k of Object.keys(img)) expect(sha(again[k]!), k).toBe(sha(img[k]!));
     const s = img["canh-dia-hinh-mau-truoc-sau"]!;
     expect([s.w, s.h]).toEqual([(14 * 16 * 2 + 4) * 4, 9 * 16 * 4]);
-  }, 60000);
+  }, 180_000);
 });

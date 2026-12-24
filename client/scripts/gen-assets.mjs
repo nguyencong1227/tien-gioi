@@ -14732,7 +14732,7 @@ if (tuLam >= 0) {
         ],
       };
     }
-  // icon vật phẩm tự làm (#1828): thẻ VP đã có ở duyet.json (hình hiện tại 24x24 + A-C): chỉ thêm phương án T, một khung cỡ thật
+  // icon vật phẩm tự làm (#1828): thẻ VP đã có ở duyet.json (hình hiện tại 24x24): chỉ thêm phương án T, một khung cỡ thật
   for (const id of Object.keys(VAT_PHAM_TU_LAM)) {
     const v = VAT_PHAM_TU_LAM[id];
     const f = drawItemIconTuLam(id);

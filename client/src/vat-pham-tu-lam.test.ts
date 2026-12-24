@@ -1,12 +1,13 @@
 // ICON VẬT PHẨM TỰ LÀM (#1828, 2D-4; QUYET_DINH_M3 mục 78 / 79): mẫu phong cách (đan + bộ I) rồi trang bị bộ II / III (`drawItemIconTuLam` ở `client/scripts/gen-assets.mjs`). Giữ cỡ 24x24 và bóng đổ
 // của `drawItemIcon` (thay được mà không sửa logic), chỉ vào TRANG DUYỆT (`docs/art/tu-lam/<mã>/T.png`), CHƯA vào `atlas.png` / `items/` khi người dùng chưa tick.
 // Test chạy `--xem-thu-tu-lam` / `--tu-lam` rồi giải mã PNG.
-import { execFileSync } from "node:child_process";
+import { execFile } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
 import zlib from "node:zlib";
 import { LEARNABLE_SKILLS } from "@tien-gioi/shared";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -338,18 +339,22 @@ const FANG = 0xf6f0e2;
 
 let img: Record<string, Img>;
 let outDir: string;
-beforeAll(() => {
+beforeAll(async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-vp-"));
   outDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-vp-out-"));
-  execFileSync(process.execPath, [SCRIPT, "--xem-thu-tu-lam", dir], { stdio: "pipe" });
-  execFileSync(process.execPath, [SCRIPT, "--tu-lam", outDir], { stdio: "pipe" });
+  // hai lượt vẽ độc lập: chạy song song (#2724)
+  const chay = promisify(execFile);
+  await Promise.all([
+    chay(process.execPath, [SCRIPT, "--xem-thu-tu-lam", dir]),
+    chay(process.execPath, [SCRIPT, "--tu-lam", outDir]),
+  ]);
   img = {};
   for (const f of fs.readdirSync(dir))
     if (f.startsWith("vp-"))
       img[f.replace(/\.png$/, "")] = decode(fs.readFileSync(path.join(dir, f)));
   fs.rmSync(dir, { recursive: true, force: true });
   return () => fs.rmSync(outDir, { recursive: true, force: true });
-}, 60000);
+}, 180_000);
 
 const cu = (id: string) => img[`vp-cu-${id}`]!;
 const moi = (id: string) => img[`vp-moi-${id}`]!;

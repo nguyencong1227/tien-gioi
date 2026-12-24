@@ -1,7 +1,7 @@
 // Mục "Thưởng tu vi nhiệm vụ một lần" cho docs/CAN_BANG.md (QUYET_DINH_M3 mục 66.4, #1333).
 //
 // Nhiệm vụ CHÍNH (chuỗi `next`) và VIỆC PHỤ (không bắt buộc, không `daily`) thưởng tu vi MỘT LẦN. Bảng so TRƯỚC / SAU bước 2 (#1362):
-// mỗi nhiệm vụ chính nâng lên sàn 5 % thanh bậc nhận, việc phụ 2 %; trần nới 10 % (chính) / 5 % (phụ; 4 % tới mục 90, 21/12/2026) mỗi cảnh giới (xem test sàn/trần ở
+// mỗi nhiệm vụ chính nâng lên sàn 5 % thanh bậc nhận, việc phụ 2 %; trần 10 % (chính) / việc phụ theo cảnh giới (`questExpCapSide`, #2641) mỗi cảnh giới (xem test sàn/trần ở
 // `shared/src/kim-dan-world.test.ts`). "SAU" SINH từ dữ liệu `QUESTS` hiện tại (đổi số nhiệm vụ thì bảng tự cập nhật khi chạy can-bang).
 // "TRƯỚC" là ảnh chụp cố định của tổng exp THẬT trước #1362 (commit `e5f2db97^` của `shared/src/quests.ts`; A đo ở comment #1333), ghi hằng
 // số vì dữ liệu cũ KHÔNG còn trong cây. `daily` (nhiệm vụ lặp Bảng cáo thị — dòng thu nhập lặp mỗi ngày) KHÔNG tính vào đây.
@@ -100,7 +100,7 @@ export function renderQuestReward(): string {
   return `## Thưởng tu vi nhiệm vụ một lần (M66.4, #1333)
 
 Nhiệm vụ **chính** (chuỗi \`next\`) và **việc phụ** (không bắt buộc) thưởng tu vi MỘT LẦN. Bảng dưới so **trước / sau** bước 2 (#1362): mỗi nhiệm vụ chính
-nâng lên sàn 5 % thanh bậc nhận, việc phụ 2 %; trần nới 10 % (chuỗi chính) / 5 % (việc phụ; 4 % tới mục 90, 21/12/2026) mỗi cảnh giới (ngưỡng ở \`shared/src/kim-dan-world.test.ts\`).
+nâng lên sàn 5 % thanh bậc nhận, việc phụ 2 %; trần 10 % (chuỗi chính); việc phụ 8 % Trúc Cơ / Kim Đan, 6 % Hóa Thần, 5 % còn lại (mục 94.3; ngưỡng ở \`shared/src/quest-caps.ts\`).
 "Tổng thanh" = tổng \`expToNext\` qua 3 bậc của cảnh giới. Nhiệm vụ lặp hằng ngày (\`daily\`, Bảng cáo thị — dòng thu nhập lặp mỗi ngày) KHÔNG tính ở đây.
 
 ${table}
@@ -114,6 +114,6 @@ ${table}
 
 > Lưu ý cân bằng: thưởng 1-lần sau #1362 đạt **${(maxRealm.r * 100).toFixed(2)}%** tổng thanh ở ${maxRealm.name} — vượt ngưỡng báo A ~12 % (comment #1333: trên ~12 %
 > thì báo trước khi chốt). A đã chốt (18/12 #2036) nới trần tổng thưởng 1-lần thành **13 %** cho hai việc phụ sứ giả Huyền Vũ Môn ở exp sàn (Nguyên Anh hết ngân sách việc phụ,
-> KHÔNG thêm việc phụ Nguyên Anh nào nữa nếu chưa hỏi A); đây là hệ quả của dữ liệu #1362 + #2036 đã merge, KHÔNG đổi ở đây; \`daily\` giữ nguyên nên không thành đường tắt cày tu vi lặp.
+> KHÔNG thêm việc phụ Nguyên Anh nào nữa nếu chưa hỏi A); mục 94.3 (#2641) nới tiếp trần lên **16,5 %**; \`daily\` giữ nguyên nên không thành đường tắt cày tu vi lặp.
 `;
 }

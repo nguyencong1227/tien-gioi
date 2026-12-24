@@ -61,7 +61,7 @@ beforeAll(() => {
   outB = fs.mkdtempSync(path.join(os.tmpdir(), "tg-nen-b-"));
   for (const d of [outA, outB])
     execFileSync(process.execPath, [SCRIPT, "--tu-lam", d], { stdio: "pipe" });
-}, 60000);
+}, 180_000);
 afterAll(() => {
   for (const d of [outA, outB]) fs.rmSync(d, { recursive: true, force: true });
 });

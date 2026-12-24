@@ -45,6 +45,45 @@ export function canReloadSafely(state: PwaGameState): boolean {
   return true;
 }
 
+/** Hạn chờ service worker trả lời `HAS_ASSETS`; quá hạn (SW cũ không biết tin này) thì coi như bản khác. */
+export const HAS_ASSETS_TIMEOUT_MS = 3000;
+
+/** Đường dẫn các tệp JS / CSS có hash mà tài liệu đang chạy nạp (`/assets/...`, cùng nguồn). */
+export function pageAssetPaths(doc: Pick<Document, "querySelectorAll">, origin: string): string[] {
+  const nodes = doc.querySelectorAll(
+    'script[src], link[rel="stylesheet"][href], link[rel="modulepreload"][href]',
+  );
+  const paths = new Set<string>();
+  for (const el of Array.from(nodes)) {
+    const url = new URL(el.getAttribute("src") ?? el.getAttribute("href") ?? "", origin);
+    if (url.origin === origin && url.pathname.startsWith("/assets/")) paths.add(url.pathname);
+  }
+  return [...paths];
+}
+
+/**
+ * Trang đang chạy có đúng là bản của `worker` không (#2719): mọi tệp trang đã nạp đều nằm trong precache của nó. Chỉ trả `true` khi worker
+ * khẳng định; lỗi, quá hạn hoặc worker đời cũ đều là `false` (đường cập nhật cũ: tải lại), nên không ai bị kẹt ở gói cũ.
+ */
+function workerHasPageAssets(worker: ServiceWorker): Promise<boolean> {
+  return new Promise((resolve) => {
+    try {
+      const urls = pageAssetPaths(document, window.location.origin);
+      const channel = new MessageChannel();
+      const done = (ok: boolean) => {
+        clearTimeout(timer);
+        channel.port1.close();
+        resolve(ok);
+      };
+      const timer = setTimeout(() => done(false), HAS_ASSETS_TIMEOUT_MS);
+      channel.port1.onmessage = (e) => done(e.data === true);
+      worker.postMessage({ type: "HAS_ASSETS", urls }, [channel.port2]);
+    } catch {
+      resolve(false);
+    }
+  });
+}
+
 export interface PwaManagerOptions {
   getGameState: () => PwaGameState;
   onUpdateReady: (applyUpdate: () => void, isSafe: boolean) => void;
@@ -81,12 +120,25 @@ export function setupPwa(options: PwaManagerOptions): {
   // Khi có controller mới sau khi cập nhật (chỉ reload khi trước đó đã có controller cũ)
   const hadController = Boolean(navigator.serviceWorker.controller);
   let refreshing = false;
-  navigator.serviceWorker.addEventListener("controllerchange", () => {
+  navigator.serviceWorker.addEventListener("controllerchange", async () => {
     if (!hadController) return;
+    const controller = navigator.serviceWorker.controller;
+    if (controller && (await workerHasPageAssets(controller))) return;
     if (refreshing) return;
     refreshing = true;
     window.location.reload();
   });
+
+  // Worker mới đã cài xong: trang đã chạy đúng bản đó (tải lần đầu sau deploy, #2719) thì chỉ kích hoạt ngầm, không báo và không tải lại
+  const onWaitingWorker = async (worker: ServiceWorker) => {
+    if (await workerHasPageAssets(worker)) {
+      worker.postMessage({ type: "SKIP_WAITING" });
+      return;
+    }
+    waitingWorker = worker;
+    updatePending = true;
+    options.onUpdateReady(applyUpdate, canReloadSafely(options.getGameState()));
+  };
 
   window.addEventListener("load", async () => {
     try {
@@ -94,10 +146,7 @@ export function setupPwa(options: PwaManagerOptions): {
 
       // Đã có worker đang chờ kích hoạt
       if (reg.waiting) {
-        waitingWorker = reg.waiting;
-        updatePending = true;
-        const safe = canReloadSafely(options.getGameState());
-        options.onUpdateReady(applyUpdate, safe);
+        await onWaitingWorker(reg.waiting);
       }
 
       reg.addEventListener("updatefound", () => {
@@ -106,10 +155,7 @@ export function setupPwa(options: PwaManagerOptions): {
 
         newWorker.addEventListener("statechange", () => {
           if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
-            waitingWorker = newWorker;
-            updatePending = true;
-            const safe = canReloadSafely(options.getGameState());
-            options.onUpdateReady(applyUpdate, safe);
+            void onWaitingWorker(newWorker);
           }
         });
       });

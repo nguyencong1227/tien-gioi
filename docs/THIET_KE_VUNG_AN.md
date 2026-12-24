@@ -22,16 +22,18 @@ Repo đang CÔNG KHAI và client dựng được mọi bản đồ từ `shared/
 ## 4. Vào và ra
 - Không có tin nhắn mới từ client. `systems/hidden-zone.ts` kiểm vị trí người chơi theo nhịp (không phải mỗi tick), chỉ ở bản đồ có vùng; không ghi state (patch 0 byte), không gọi `Math.random` (mốc bench).
 - Đủ điều kiện (cảnh giới, khung giờ, vật mang theo...: chốt theo khảo sát) và đứng đúng chỗ thì máy chủ tự chuyển bằng đường `travelTo` sẵn có. Đang thách đấu hoặc vừa bị đánh thì không chuyển. Thiếu điều kiện thì IM LẶNG.
-- Bản lưu thêm `hiddenReturn {mapId, x, y}`, nạp qua hàm làm sạch. Lối ra trong vùng đưa về đúng chỗ đó; hỏng hoặc thiếu thì về trấn Lạc Hà. Lối ra không phụ thuộc kỳ hay khoá bí mật, nên không ai bị kẹt.
+- Bản lưu thêm `hiddenReturn {mapId, x, y}`, nạp qua hàm làm sạch. Lối ra cũng do máy chủ tự phát hiện (một điểm + bán kính trong vùng, `HiddenZoneDef.exit`; không dùng `travel {portalId}` vì cổng có đích cố định).
+- Chống vòng lặp: điểm vào / ra chỉ kích hoạt khi người đó đã ở NGOÀI bán kính trước đó. Ra khỏi vùng là đứng đúng chỗ lối vào, phải bước ra rồi vào lại mới được chuyển tiếp.
+- Lối ra trong vùng đưa về đúng chỗ đó; hỏng hoặc thiếu thì về trấn Lạc Hà. Lối ra không phụ thuộc kỳ hay khoá bí mật, nên không ai bị kẹt.
 
 ## 5. Chết, rớt mạng, thưởng
 - Gục: đi `hurtPlayer` -> `beginLimbo` như ngoài bản đồ; KHÔNG rẽ như `dungeonFall`. Cần test ghim.
 - Rớt mạng: `allowReconnection` 90 giây như cũ.
-- Truyền thừa: mỗi linh hồn nhận một lần mỗi vùng; ghi sổ TRƯỚC khi trao (mất hơn nhân đôi).
+- Truyền thừa: mỗi linh hồn nhận một lần mỗi vùng; ghi sổ (`Soul.heritage`) TRƯỚC khi trao (mất hơn nhân đôi). Điểm nhận và thưởng ở `HiddenZoneDef.heritage` (máy chủ tự phát hiện).
 
 ## 6. Chống lộ qua giao diện
 - Client không vẽ bản đồ nhỏ khi `kind === "hidden"`.
-- Danh sách đội / chat hiện "Nơi không rõ" thay tên bản đồ của người đang ở vùng ẩn.
+- Danh sách đội và thành viên tông môn trực tuyến: máy chủ gửi `mapId` là `"?"` (và toạ độ 0 ở đội) thay cho người đang ở vùng ẩn mà người xem KHÔNG ở cùng phòng; client tra không ra nên hiện nhãn "không rõ" sẵn có.
 - Nhật ký kiểm toán ghi sự kiện vào vùng (không ghi khoá bí mật).
 
 ## 7. Chia PR (sau khi chốt vùng mẫu)
