@@ -10060,6 +10060,83 @@
         }
       ]
     },
+    "T-14": {
+      "doi_tuong": "Hạt Hoàng Thủ Lăng",
+      "nhom": "T",
+      "hien_tai": {
+        "anh": "T-14/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game, một thế đứng",
+        "co_goc": [149, 105]
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "T-14/U.png",
+          "chu_thich": "Hạt Hoàng Thủ Lăng 149x105, 39 khung: thở, bò, chạy, giáng càng mọc cọc đá, trúng đòn, chết gục sấp, bật nắp quan tài toả vòng độc; vỏ đá đen mạch vàng, cõng quan tài xích vàng",
+          "co_goc": [149, 105],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Phong Lăng Độc Vực",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 97.776,
+            "di": {
+              "tru": 0.62,
+              "sai": 12.416,
+              "quang": 20
+            },
+            "chay": {
+              "tru": 0.5,
+              "sai": 18.624000000000002,
+              "quang": 37.2
+            }
+          },
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
     "T-17": {
       "phuong_an": [
         {
