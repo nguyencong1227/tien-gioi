@@ -18,6 +18,7 @@
 
 ### Client
 - **Bộ hình vẽ thử cho vùng ẩn Hàn Mai Lư (J, #2655, QUYET_DINH_M3 mục 96.6; game CHƯA đổi):** 18 loại hình ở `client/scripts/canh-quan/vung/han-mai-lu.mjs` (lư tranh, mai cổ, cửa thạch thất, băng trận, đài truyền thừa, lối vào giấu trong đá núi) và hai phối cảnh cho người dùng xem trước (mọi khe đá `da_khe` mang cùng một hình và cùng dấu hiệu, theo số liệu A chốt ở #2790); chưa đăng ký vào bản đồ nào.
+- **Vẽ được vật đặt tay của bản đồ (J, #2663; game CHƯA đổi vì chưa bản đồ nào có vật và chưa có tờ hình):** lư, cửa thất, trận đồ, khe đá trong `MapDef.props` lấy hình từ `props.png` + `props.json` của gói bản đồ, cỡ theo `PROP_KINDS` nên khớp vùng chặn; vật cao che người thì mờ như cây. Vùng ẩn mượn cảnh của vùng gốc (`gfx/hidden-map-art.ts`).
 - **Gói quái nhiều khung nhẹ hơn (J, tiếp #2762; chỉ công cụ, game CHƯA đổi vì chưa có hình nào được tick):** công cụ đóng gói cắt lề trong suốt của từng khung và xếp chặt hơn: 103 loài từ 29 còn 24 gói, bộ nhớ ảnh giảm khoảng 37 %.
 - **Quái nhiều khung không bị gói hình cũ ghi đè (J, #2659; game CHƯA đổi vì chưa có gói nào):** gói hình cũ tải xong sau gói chuyển động thì quái giữ hình mới; trước đây chế độ giảm chuyển động kẹt ở hình cũ.
 - **Công cụ đóng gói quái / trùm nhiều khung (J, #2762; game CHƯA đổi vì chưa có hình nào được tick):** `npm run quai-khung:dong-goi -w server` lấy đúng các loài đã tick U, chia gói theo bản đồ, sinh bảng cho `MOTION_PACKS`; `check:budget` tính gói chuyển động theo bản đồ nặng nhất. Cách dùng: `docs/QUAI_NHIEU_KHUNG.md` mục 6.

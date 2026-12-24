@@ -49,7 +49,7 @@ describe("LootDepth: đồ rơi sau vật cảnh (#2777)", () => {
   });
   it("cảnh nối phép này: dùng mọi cây / đá của lớp hình, bỏ khi gỡ nền, không còn đặt thẳng `l.y - 2`", () => {
     const s = readFileSync(new URL("../../scenes/WorldScene.ts", import.meta.url), "utf8");
-    expect(s).toContain("this.lootDepth = new LootDepth(this.visualTrees.map(occluderOfImage)");
+    expect(s).toContain("this.lootDepth = new LootDepth(standing.map(occluderOfImage)");
     expect(s).toMatch(/this\.occ = undefined;[^\n]*\n\s*this\.lootDepth = undefined;/);
     expect(s).not.toMatch(/setDepth\(l\.y - 2\)/);
     // viền cảnh báo đòn: chỉ khi có cây phủ, ngay trên tán cây
