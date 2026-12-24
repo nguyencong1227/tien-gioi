@@ -1776,6 +1776,71 @@
         }
       ]
     },
+    "HU-60": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-60/T.png",
+          "chu_thich": "Thái Hoa Bổ Nguyên (Thủy, self): VẼ RIÊNG: đoá hoa lớn nghiêng mình, giọt sương lăn khỏi cánh rơi xuống vết thương trên cẳng tay; vết khép, hoa tan thành cánh bay",
+          "co_goc": [116, 140],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-61": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-61/T.png",
+          "chu_thich": "Cổ Nhập Huyết Mạch (Thủy, line): VẼ RIÊNG: cổ trùng nhiều đốt bò theo vệt máu, chui vào vết thương cuối tầm; mạch máu nổi lên hoá tím, rỉ máu tím",
+          "co_goc": [244, 84],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-62": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-62/T.png",
+          "chu_thich": "Tỏa Long Cầm Nã (Thủy, cone): VẼ RIÊNG: dải nước mềm quấn giao long đang vẫy, hoá thành mắt xích nước siết lại rồi giật nó về phía người ra đòn",
+          "co_goc": [116, 140],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-63": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-63/T.png",
+          "chu_thich": "Huyết Ti Phược Thân (Thủy, cone): VẼ RIÊNG: giọt máu kéo tơ căng khắp quạt đòn, cuốn kẻ địch thành kén đỏ chỉ thò một bàn tay; kén siết rồi tơ đứt",
+          "co_goc": [112, 164],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-64": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-64/T.png",
+          "chu_thich": "Nộ Đào Bài Không (Thủy, cone): VẼ RIÊNG: ba lớp sóng bạc đầu nối nhau, lớp sau cao và nặng hơn lớp trước; lớp ba đổ sập thành bọt tung",
+          "co_goc": [116, 172],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
     "HU-65": {
       "phuong_an": [
         {
@@ -1993,6 +2058,19 @@
           "chu_thich": "Tâm Kiếm Vô Hình (Kim, line): VẼ RIÊNG, 7 khung: mắt nhắm, cánh hoa rơi bỗng đứt đôi, khe mực đen rạch không gian, kiếm chỉ lộ viền một thoáng",
           "co_goc": [272, 64],
           "so_khung": 7,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-91": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-91/T.png",
+          "chu_thich": "Huyết Lao Khốn Thiên (Thủy, trap): VẼ RIÊNG: màn máu đổ xuống thành lồng thịt mềm trùm ba kẻ, càng đẩy vách phồng lồng càng thắt, rồi nhũn thành vũng",
+          "co_goc": [164, 156],
+          "so_khung": 8,
           "ngay": "2026-12-24"
         }
       ]

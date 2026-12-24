@@ -1377,3 +1377,87 @@ describe("Hiệu ứng riêng từng chiêu, hệ Băng + Phong đợt hai (#238
     expect(hon(7).n).toBe(0);
   });
 });
+
+describe("Hiệu ứng riêng từng chiêu, hệ Thủy đợt hai (#2380)", () => {
+  const la =
+    (...ds: number[]): Loc =>
+    (c, a) =>
+      a > 150 && ds.includes(c);
+  it("HU-60 Thái Hoa Bổ Nguyên: giọt sương rơi từ cánh xuống vết thương; chạm thì vết KHÉP, hoa tan", () => {
+    const vet = (k: number) =>
+      do1("HU-60", k, (c, a) => a > 100 && (c === 0x84101c || c === 0xe03c48)).n;
+    for (const k of [1, 2, 3, 4]) expect(vet(k), `khung ${k}`).toBeGreaterThan(50);
+    expect(vet(5)).toBeLessThan(vet(4) * 0.6);
+    expect(vet(6) + vet(7)).toBe(0);
+    const suong = (k: number) => do1("HU-60", k, la(0xb4f0ff)).y;
+    expect(suong(2)).toBeLessThan(80);
+    expect(suong(4)).toBeGreaterThan(suong(2) + 15);
+    const hoa = (k: number) => do1("HU-60", k, (c, a) => a > 60 && c === 0xffc8dc).n;
+    expect(hoa(7)).toBeLessThan(hoa(4) * 0.2);
+  });
+  it("HU-61 Cổ Nhập Huyết Mạch: cổ trùng bò tới cuối tầm rồi chui vào; mạch chỉ hoá TÍM sau đó, lan từ vết thương ra", () => {
+    const ngam = (k: number) => do1("HU-61", k, la(0xf4e4b4));
+    for (const k of [1, 2, 3]) expect(ngam(k).x, `khung ${k}`).toBeGreaterThan(ngam(k - 1).x + 35);
+    expect(ngam(4).n).toBe(0);
+    const tim = (k: number) => do1("HU-61", k, la(0xb44cf0));
+    expect(tim(3).n).toBe(0);
+    const rong = (k: number) => tim(k).y1 - tim(k).y0;
+    expect(tim(4).n).toBeGreaterThan(30);
+    expect(rong(5)).toBeGreaterThan(rong(4) + 10);
+  });
+  it("HU-62 Tỏa Long Cầm Nã: giao long bị siết thì hết vẫy, rồi bị KÉO về phía người ra đòn", () => {
+    const long = (k: number) => do1("HU-62", k, la(0xc4f09c));
+    expect(long(3).x1 - long(3).x0).toBeLessThan((long(0).x1 - long(0).x0) * 0.75);
+    expect(long(5).x).toBeLessThan(long(3).x - 15);
+    // dải nước trơn ở khung 1 liền một mảng; thành xích thì có lỗ mắt xích: nhiều đoạn nước trên một hàng dọc
+    const doanNuoc = (k: number) =>
+      Math.max(
+        ...[14, 18, 22, 26, 30, 34, 38].map((x) =>
+          doan(khung("HU-62", k), "cot", x, (_c, a) => a > 200),
+        ),
+      );
+    expect(doanNuoc(1)).toBe(2);
+    expect(doanNuoc(3)).toBeGreaterThan(2);
+  });
+  it("HU-63 Huyết Ti Phược Thân: tơ cuốn từ chân lên thành KÉN kín, chỉ còn thò bàn tay", () => {
+    const ao = (k: number) => do1("HU-63", k, la(0x5c80bc, 0x3c5c98)).n;
+    expect(ao(0)).toBeGreaterThan(900);
+    expect(ao(2)).toBeLessThan(ao(0) * 0.85);
+    expect(ao(4)).toBeLessThan(ao(0) * 0.05);
+    const ken = (k: number) => do1("HU-63", k, la(0x8c1428)).n;
+    expect(ken(2)).toBe(0);
+    expect(ken(4)).toBeGreaterThan(300);
+    const da = (k: number) => do1("HU-63", k, la(0xf4c8a0));
+    for (const k of [4, 5]) {
+      expect(da(k).n, `tay ${k}`).toBeGreaterThan(10);
+      expect(da(k).x0, `chỉ còn tay ${k}`).toBeGreaterThan(80);
+    }
+  });
+  it("HU-64 Nộ Đào Bài Không: ba lớp sóng nối nhau, lớp sau CAO hơn lớp trước", () => {
+    const LOP = [la(0x5cc8d4), la(0x3c9cd0), la(0x2c70bc)];
+    const cao = (i: number) =>
+      Math.max(
+        ...[0, 1, 2, 3, 4, 5].map((k) => {
+          const d = do1("HU-64", k, LOP[i]!);
+          return d.n > 20 ? 150 - d.y0 : 0;
+        }),
+      );
+    expect(cao(1)).toBeGreaterThan(cao(0) + 25);
+    expect(cao(2)).toBeGreaterThan(cao(1) + 25);
+    const dau = LOP.map((l) => [0, 1, 2, 3, 4, 5].find((k) => do1("HU-64", k, l).n > 20));
+    expect(dau).toEqual([0, 1, 3]);
+    expect(do1("HU-64", 6, LOP[2]!).n).toBe(0);
+  });
+  it("HU-91 Huyết Lao Khốn Thiên: lồng máu trùm BA kẻ, càng lúc càng thắt, cuối cùng chỉ còn vũng", () => {
+    const rong = (k: number) => {
+      const d = do1("HU-91", k, (c, a, _x, y) => a > 150 && y < 80 && c === 0xff8c8c);
+      return d.x1 - d.x0;
+    };
+    // khung 3 là lúc kẻ trong đẩy vách phồng ra; từ đó mới thắt
+    for (const k of [4, 5]) expect(rong(k), `khung ${k}`).toBeLessThan(rong(k - 1) - 15);
+    expect(rong(5)).toBeLessThan(rong(2) * 0.75);
+    for (const c of [0x6c9cc8, 0x9cb464, 0xe0c07c])
+      for (const k of [1, 3, 5]) expect(do1("HU-91", k, la(c)).n, `${c} ${k}`).toBeGreaterThan(25);
+    expect(do1("HU-91", 7, la(0xff8c8c, 0xd02440)).n).toBe(0);
+  });
+});
