@@ -126,8 +126,17 @@ export function sanitizeScenery(
     // vật cao >= 3 mà đi xuyên qua được làm người biến mất giữa tán (mục 2.1): phải chặn
     if (!k.blocks && k.height >= 3) return bad(`${id}: vật không chặn cao ${k.height} >= 3 bị cấm`);
     if (group === "tham" && k.height !== 1) return bad(`${id}: thảm thực vật cao 1`);
-    if (!Array.isArray(k.frames) || k.frames.length < 1 || k.frames.length > 4)
-      return bad(`${id}: frames phải là mảng 1..4 tên khung`);
+    const shapes = k.shapes ?? 1;
+    if (!isInt(shapes, 1, 4)) return bad(`${id}: shapes phải nguyên 1..4`);
+    if (
+      !Array.isArray(k.frames) ||
+      k.frames.length < 1 ||
+      k.frames.length > 4 * shapes ||
+      k.frames.length % shapes !== 0
+    )
+      return bad(`${id}: frames phải là mảng 1..4 tên khung (nhân số dáng ${shapes})`);
+    if (k.free !== undefined && (k.free !== true || k.blocks || group !== "canh"))
+      return bad(`${id}: free chỉ dùng cho cảnh không chặn`);
     for (const f of k.frames)
       if (typeof f !== "string" || !frames.has(f))
         return bad(`${id}: khung "${String(f)}" không có trong frames`);
@@ -153,8 +162,23 @@ export function sanitizeScenery(
       density: k.density as SceneryKind["density"],
       grows: [...(k.grows as Grow[])],
       priority,
+      ...(shapes > 1 ? { shapes } : {}),
+      ...(k.free === true ? { free: true } : {}),
     });
   }
+
+  // ---- khóm cỏ cao + xê dịch (bản đồ vẽ riêng)
+  const tall: unknown = raw.tall;
+  if (
+    tall !== undefined &&
+    (!Array.isArray(tall) ||
+      tall.length < 1 ||
+      tall.length > 16 ||
+      !tall.every((f) => typeof f === "string" && frames.has(f)))
+  )
+    return bad("tall phải là mảng 1..16 tên khung có trong frames");
+  if (raw.jitter !== undefined && typeof raw.jitter !== "boolean")
+    return bad("jitter phải là boolean");
 
   // ---- cụm
   const clusterList: unknown = raw.clusters ?? [];
@@ -215,5 +239,17 @@ export function sanitizeScenery(
     fx.push({ id: f.id as string, particle: f.particle, priority });
   }
 
-  return { ok: true, catalog: { mapId: expectMapId, frames, kinds, clusters, far, fx } };
+  return {
+    ok: true,
+    catalog: {
+      mapId: expectMapId,
+      frames,
+      kinds,
+      clusters,
+      far,
+      fx,
+      ...(tall !== undefined ? { tall: [...(tall as string[])] } : {}),
+      ...(raw.jitter === true ? { jitter: true } : {}),
+    },
+  };
 }

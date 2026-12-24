@@ -30,12 +30,14 @@
 | `ho_lam_hai.cay.lieu_ho_phach_ben_ao` | Liễu hổ phách bên ao | lieu | 1x1 | 3 | co | 2: vàng hổ phách, lục nhạt | vua | ven_nuoc | 2 | Cành liễu rủ ánh hổ phách, đầu cành chạm mặt ao làm gợn sáng: chỉ mọc sát mép ao, tạo dải ấm viền quanh nước. |
 | `ho_lam_hai.cay.goc_rong_lam_to_cao` | Gốc rỗng làm tổ cáo | kho | 1x1 | 2 | co | 2: nâu xám, nâu đỏ | hiem | can_da | 3 | Gốc cây khô mục rỗng giữa, miệng hốc tối như tổ cáo, chân phủ rêu: chỉ ở chân đá sâu trong rừng, báo nơi có hang. |
 | `ho_lam_hai.cay.linh_moc_ho_phach` | Linh mộc hổ phách | linh_moc | 1x1 | 3 | co | 2: hổ phách, cam đỏ | hiem | ngoai_tran | 3 | Thân nâu đen, tán lấm tấm điểm hổ phách như đom đóm bị cây giữ lại: chỉ vài cây sâu trong rừng, hợp hạt `firefly`. |
+| `ho_lam_hai.cay.tung_gia_vat_reu` | Tùng già vắt rêu | tung_bach | 1x1 | 4 | co | 2: lục thẫm, xanh rêu | vua | co | 2 | Tùng thân vặn cao vượt tán phong, tán dẹt xếp tầng như mây, rêu bám thân: phá đường chân tán bằng phẳng của rừng. |
+| `ho_lam_hai.cay.cay_non_ven_rung` | Cây non ven rừng | non | 1x1 | 2 | co | 2: xanh non, đỏ cam | vua | co | 2 | Khóm cây con, bụi vòm lớn và cây lệch tán: tầng thấp chen giữa cây cao để rừng có trước có sau. |
 
 ## Thảm thực vật
 | id | Tên | Loại | Biến thể | Mật độ | Mọc ở | Ưu tiên | Ghi chú |
 |---|---|---|---|---|---|---|---|
 | `ho_lam_hai.tham.co_reu_rung_mi` | Cỏ rêu rừng mị | co | 3: xanh rêu, xanh thẫm, vàng rêu | day | co | 1 | Chùm cỏ mềm phủ rêu, ngọn cong như lông thú: nền chính của rừng, ẩm và thẫm hơn cỏ Hắc Phong. |
-| `ho_lam_hai.tham.hoa_cam_duoi_cao` | Hoa cam đuôi cáo | hoa | 2: cam cáo, hổ phách | vua | co, co_cao | 1 | Bông hoa dài rủ như chiếc đuôi cáo, cam đỏ pha hổ phách: điểm sáng nhìn rõ nhất ở cỡ 40 px, đúng sắc hoa của bảng màu. |
+| `ho_lam_hai.tham.hoa_cam_duoi_cao` | Hoa cam đuôi cáo | hoa | 2: cam cáo, hổ phách | hiem | co, co_cao | 1 | Bông hoa dài rủ như chiếc đuôi cáo, cam đỏ pha hổ phách: điểm sáng nhìn rõ nhất ở cỡ 40 px, đúng sắc hoa của bảng màu. |
 | `ho_lam_hai.tham.nam_cam_duoi_tan` | Nấm cam dưới tán | nam | 3: cam, nâu đỏ, hổ phách | vua | co_cao, can_da | 1 | Cụm nấm mũ tròn cam đỏ lấm tấm chấm sáng, mọc chỗ cỏ cao và chân đá: màu ấm báo đất ẩm, hợp rừng mị. |
 | `ho_lam_hai.tham.bui_rung_tham` | Bụi rừng thẫm | bui | 2: xanh thẫm, xanh rêu | vua | co | 1 | Bụi thấp lá dày xanh thẫm, chỉ cao tới gối nên không che người đi: tối hơn cỏ quanh nó, chỗ nấp quen thuộc của thú nhỏ. |
 | `ho_lam_hai.tham.la_phong_rung_tham` | Lá phong rụng thành thảm | khac | 3: đỏ cam, vàng hổ phách, nâu đỏ | vua | co, dat | 1 | Lớp lá phong rụng xếp đè lên nhau thành mảng cam đỏ trên nền rêu: dấu riêng của rừng phong, bước chân nghe xào xạc. |
@@ -44,6 +46,7 @@
 | `ho_lam_hai.tham.lau_long_cao_ven_ao` | Lau lông cáo ven ao | lau_so | 2: nâu vàng, xám bạc | vua | ven_nuoc | 2 | Khóm lau bông xù như đuôi cáo, nâu vàng pha xám bạc, đứng sát mép ao: thành dải mềm viền quanh mặt nước. |
 | `ho_lam_hai.tham.dau_chan_cao_tren_dat` | Dấu chân cáo trên đất | khac | 2: in nông, in sâu | hiem | dat | 3 | Vệt dấu chân nhỏ in trên đất ẩm dọc lối, vài dấu mờ hẳn: báo có thứ gì đi qua trước người chơi, hợp rừng bị theo dõi. |
 | `ho_lam_hai.tham.linh_thao_ho_phach` | Linh thảo hổ phách | linh_thao | 2: hổ phách, cam nhạt | hiem | ngoai_tran, can_da | 3 | Bụi thảo lá mỏng gân lá phát sáng hổ phách: loại linh thảo hay mọc quanh chân đá, hiếm và chỉ ngoài trấn. |
+| `ho_lam_hai.tham.canh_gay_goc_cua` | Cành gãy gốc cưa | khac | 2: nâu, nâu xám | hiem | co | 2 | Cành khô gãy, gốc cây cưa còn vòng năm: dấu vết người và thú trên nền rừng, phá thảm cỏ đều. |
 
 ## Cảnh
 | id | Tên | Loại | Chân | Cao | Chặn | Mật độ | Mọc ở | Ưu tiên | Ghi chú |
@@ -59,6 +62,10 @@
 | `ho_lam_hai.canh.den_long_ho_phach` | Đèn lồng hổ phách | den_da | 1x1 | 2 | khong | vua | bo_duong | 2 | Cột gỗ thấp đỡ đèn lồng ánh hổ phách, sáng mà không thấy lửa: điểm sáng ấm dẫn đường dọc lối đất, đẹp mà hơi lạ. |
 | `ho_lam_hai.canh.bia_da_loi_rung` | Bia đá lối rừng | bia | 1x1 | 2 | khong | hiem | ngoai_tran | 3 | Tấm bia đá hẹp mờ chữ, chân bia phủ rêu cam và nhiều dấu chân nhỏ: báo lối này đã có kẻ đi qua trước người chơi. |
 | `ho_lam_hai.canh.cau_go_qua_ao` | Cầu gỗ qua ao rêu | cau | 2x1 | 1 | khong | hiem | ven_nuoc | 3 | Dải ván gỗ mục phủ rêu bắc qua chỗ nước nông, mép gợn sáng nhạt: dấu nơi này từng có người qua lại, nay chỉ còn lối cho người can đảm. |
+| `ho_lam_hai.canh.da_dai_nam_nghieng` | Đá dài nằm nghiêng | da_tang | 2x1 | 1 | co | day | co | 1 | Phiến đá dài phủ rêu, có phiến đơn, có cụm hai ba tảng: nối các ô đá thành dải đá tự nhiên thay vì hàng tảng rời. |
+| `ho_lam_hai.canh.da_dung_nhu_moc` | Đá dựng như mốc | da_tang | 1x2 | 2 | co | vua | co | 1 | Trụ đá đứng hẹp, chân có tảng nhỏ: điểm cao giữa bãi đá thấp. |
+| `ho_lam_hai.canh.mieu_tho_cao` | Miếu nhỏ thờ cáo | dinh_lau | 1x1 | 2 | khong | hiem | bo_duong, ngoai_tran | 3 | Miếu gỗ son thấp, trong đặt tượng cáo vàng và hai ngọn nến: người qua rừng dừng lại xin đường. |
+| `ho_lam_hai.canh.cay_do_phu_nam` | Cây đổ phủ nấm | tan_tich | 2x1 | 1 | khong | hiem | co | 3 | Thân cây đổ rỗng ruột, nấm cam mọc dọc vỏ: vật nằm ngang giữa các thân cây đứng. |
 
 ## Lớp xa và hiệu ứng
 | id | Tên | Loại | Hạt | Ưu tiên | Ghi chú |
@@ -73,7 +80,7 @@
 ## Cụm
 | id | Tên | Gồm | Ở đâu | Cỡ cụm | Ghi chú |
 |---|---|---|---|---|---|
-| `ho_lam_hai.cum.quanh_tram_mi_anh` | Quanh trạm Mị Ảnh | ho_lam_hai.canh.tram_nghi_mi_anh; ho_lam_hai.canh.den_long_ho_phach; ho_lam_hai.canh.bia_da_loi_rung; ho_lam_hai.tham.hoa_cam_duoi_cao | quanh_tran | 4-8 | Trạm nghỉ, đèn lồng hổ phách, bia đá lối rừng và hoa cam đuôi cáo quanh trấn: nhận ra chỗ an toàn ngay từ xa dù sương xanh. |
+| `ho_lam_hai.cum.quanh_tram_mi_anh` | Quanh trạm Mị Ảnh | ho_lam_hai.canh.tram_nghi_mi_anh; ho_lam_hai.canh.den_long_ho_phach; ho_lam_hai.tham.duong_xi_long_cao; ho_lam_hai.tham.hoa_cam_duoi_cao | quanh_tran | 4-8 | Trạm nghỉ, đèn lồng hổ phách, dương xỉ và hoa cam đuôi cáo quanh trấn: nhận ra chỗ an toàn ngay từ xa dù sương xanh. |
 | `ho_lam_hai.cum.cong_da_hoi_coc` | Cổng Hồi Cốc | ho_lam_hai.canh.cong_da_hoi_coc; ho_lam_hai.cay.phong_do_long_cao; ho_lam_hai.canh.tuong_cao_da_reu | gan_cong | 4-8 | Cổng đá giữa hai cây phong đỏ, tượng cáo đá ngồi canh: nhận ra lối về Hắc Phong từ xa, dù rừng dày. |
 | `ho_lam_hai.cum.ao_reu_lau_long_cao` | Ao rêu lau lông cáo | ho_lam_hai.cay.lieu_ho_phach_ben_ao; ho_lam_hai.tham.lau_long_cao_ven_ao; ho_lam_hai.canh.cau_go_qua_ao | ven_nuoc | 5-10 | Liễu hổ phách, lau lông cáo và cầu gỗ qua nước nông: chỗ lặng nhất rừng, để người chơi dừng chân giữa hai trận đánh. |
 | `ho_lam_hai.cum.rung_phong_tre_cao` | Rừng phong và tre cáo | ho_lam_hai.cay.phong_do_long_cao; ho_lam_hai.cay.tre_cao_rung_mi; ho_lam_hai.tham.nam_cam_duoi_tan; ho_lam_hai.tham.la_phong_rung_tham; ho_lam_hai.tham.duong_xi_long_cao | rai_rac | 6-14 | Phong đỏ chen tre cáo, dưới gốc nấm cam, lá phong rụng và dương xỉ: khung cảnh chính của rừng mị, ấm và hơi quá yên. |

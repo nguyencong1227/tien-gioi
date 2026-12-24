@@ -60,6 +60,7 @@ const SALT_CLM = 0x6d;
 const SALT_CLK = 0x6e;
 const SALT_THIN = 0x6f;
 const SALT_FALL = 0x70;
+const SALT_SHAPE = 0x71;
 
 /** Trọng số TƯƠNG ĐỐI giữa các loài 1x1 cùng ô chặn (cột `Mật độ`). */
 const SPECIES_WEIGHT: Readonly<Record<Density, number>> = { hiem: 0.06, vua: 0.15, day: 0.35 };
@@ -235,10 +236,17 @@ function* placeAllGen(
     const n = k.frames.length;
     if (n === 1) return 0;
     const region = smoothNoise(SALT_REGION, s, x, y, REGION_CELL);
+    if (k.shapes !== undefined && k.shapes > 1) {
+      // bản đồ vẽ riêng: MÀU theo vùng (mép vùng pha lẫn), DÁNG băm theo từng ô nên hai cây cạnh nhau hiếm khi cùng hình
+      const colors = n / k.shapes;
+      const mix = (hash01(s, x, y, SALT_VJ + kid(k)) - 0.5) * 0.4;
+      const shape = Math.floor(hash01(s, x, y, SALT_SHAPE + kid(k)) * k.shapes);
+      return Math.floor(clamp01(region + mix) * colors) * k.shapes + shape;
+    }
     const jitter = (hash01(s, x, y, SALT_VJ + kid(k)) - 0.5) * 0.08;
     return Math.min(n - 1, Math.floor(clamp01(region + jitter) * n));
   };
-  const sigOf = (k: SceneryKind, v: number): number => kindIndex.get(k.id)! * 8 + v + 1;
+  const sigOf = (k: SceneryKind, v: number): number => kindIndex.get(k.id)! * 32 + v + 1;
   const sigAt = (x: number, y: number): number =>
     x < 0 || y < 0 || x >= w || y >= h ? 0 : sig[y * w + x]!;
   const repeats = (x: number, y: number, sg: number): boolean =>

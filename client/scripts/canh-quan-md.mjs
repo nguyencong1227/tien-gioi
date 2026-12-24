@@ -275,8 +275,8 @@ export function readSheet(mapId, sheet, errors) {
   }
   const kinds = new Map();
   for (const [id, names] of Object.entries(sheet.kinds)) {
-    if (!Array.isArray(names) || names.length < 1 || names.length > 4) {
-      e(`loại "${id}": danh sách khung phải là mảng 1..4 tên`);
+    if (!Array.isArray(names) || names.length < 1 || names.length > 16) {
+      e(`loại "${id}": danh sách khung phải là mảng 1..16 tên`);
       continue;
     }
     const slugs = names.map((n) => slugOf.get(n));
@@ -288,7 +288,15 @@ export function readSheet(mapId, sheet, errors) {
     kinds.set(id, slugs);
   }
   errors.push(...err);
-  return err.length > 0 ? null : { frames, kinds };
+  // bản đồ vẽ riêng (mục 96): `shapes` = số DÁNG mỗi màu; `tall` = khoá của các khóm cỏ cao trong `kinds`
+  const shapes = new Map(Object.entries(isObj(sheet.shapes) ? sheet.shapes : {}));
+  for (const [id, k] of shapes)
+    if (!isInt(k, 1, 4)) {
+      errors.push(`bảng khung tờ: shapes "${id}" phải nguyên 1..4`);
+      return null;
+    }
+  const tall = sheet.tall === undefined ? null : (kinds.get(sheet.tall) ?? null);
+  return err.length > 0 ? null : { frames, kinds, shapes, tall };
 }
 
 /**
@@ -310,8 +318,9 @@ export function buildSceneryJson(mapId, parsed, sheet = null) {
   const realFrames = (id, n) => {
     const names = real?.kinds.get(id);
     if (!names) return null;
-    if (names.length !== n) {
-      errors.push(`${id}: md cần ${n} biến thể nhưng bảng khung tờ có ${names.length} khung`);
+    const can = n * (real.shapes.get(id) ?? 1);
+    if (names.length !== can) {
+      errors.push(`${id}: md cần ${can} biến thể nhưng bảng khung tờ có ${names.length} khung`);
       return null;
     }
     for (const nm of names) usedReal.set(nm, real.frames.get(nm));
@@ -437,6 +446,16 @@ export function buildSceneryJson(mapId, parsed, sheet = null) {
     });
   }
 
+  // Bản đồ vẽ riêng (mục 96): số dáng mỗi màu, và cảnh KHÔNG chặn được vẽ thật (`free`); bản đồ khác không có hai khoá này nên tệp sinh giữ nguyên từng byte
+  const drawnOwn = real !== null && real.shapes.size > 0;
+  if (drawnOwn)
+    for (const k of kinds) {
+      const n = real.shapes.get(k.id) ?? 1;
+      if (n > 1) k.shapes = n;
+      if (!k.blocks && k.id.split(".")[1] === "canh" && real.kinds.has(k.id)) k.free = true;
+    }
+  if (real?.tall) for (const nm of real.tall) usedReal.set(nm, real.frames.get(nm));
+
   // Catalog đóng (V5 của `sceneryViolations`, nói bằng lời của md): bậc Thấp chỉ vẽ loại Ưu tiên 1 mà VỊ TRÍ khuôn chặn không đổi theo bậc, nên mỗi khuôn chặn có trong
   // md (Cây hoặc Cảnh Chặn=co, theo Chân) cần ít nhất MỘT dòng Ưu tiên 1; thiếu thì ô chặn của khuôn đó bị bỏ trống ở bậc Thấp (tường tàng hình, V2). Báo ở đây để md sai
   // đỏ ngay lúc dựng (md thật qua `canh-quan-doc.test.ts` mà vẫn dính lỗi này, bài học khi viết lac_ha.md).
@@ -458,7 +477,8 @@ export function buildSceneryJson(mapId, parsed, sheet = null) {
       ["Cây", "Thảm thực vật", "Cảnh"].flatMap((name) => parsed.rows[name].map((r) => r.id)),
     );
     for (const id of real.kinds.keys())
-      if (!mdIds.has(id)) errors.push(`bảng khung tờ: loại "${id}" không có trong md của ${mapId}`);
+      if (!mdIds.has(id) && id !== sheet.tall)
+        errors.push(`bảng khung tờ: loại "${id}" không có trong md của ${mapId}`);
   }
 
   if (errors.length > 0) throw new Error(`canh-quan ${mapId}:\n  - ${errors.join("\n  - ")}`);
@@ -483,6 +503,8 @@ export function buildSceneryJson(mapId, parsed, sheet = null) {
     far,
     fx,
     looks,
+    ...(drawnOwn ? { jitter: true } : {}),
+    ...(real?.tall ? { tall: real.tall } : {}),
   };
 }
 

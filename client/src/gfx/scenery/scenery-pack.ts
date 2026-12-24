@@ -35,7 +35,8 @@ function drawableKind(
   frames: ReadonlyMap<string, SceneryFrame>,
 ): boolean {
   if (group === "cay") return true;
-  if (group === "canh") return k.blocks === true && realFrames(k.frames, frames);
+  if (group === "canh")
+    return (k.blocks === true || k.free === true) && realFrames(k.frames, frames);
   if (group === "tham")
     return k.blocks !== true && k.w === 1 && k.d === 1 && realFrames(k.frames, frames);
   return false;
@@ -106,6 +107,8 @@ export function sceneryFromPackJson(
         density: k.density as SceneryKind["density"],
         grows: [...(k.grows as SceneryKind["grows"][number][])],
         priority: k.priority as SceneryKind["priority"],
+        ...(typeof k.shapes === "number" ? { shapes: k.shapes } : {}),
+        ...(k.free === true ? { free: true } : {}),
       });
     }
 
@@ -146,7 +149,20 @@ export function sceneryFromPackJson(
         looks.set(id, { scale: l.scale as number, tints: [...(l.tints as number[])] });
       }
 
-    return { catalog: { mapId, frames, kinds, clusters, far, fx }, looks };
+    const tall = arr(o.tall) as string[] | null;
+    return {
+      catalog: {
+        mapId,
+        frames,
+        kinds,
+        clusters,
+        far,
+        fx,
+        ...(tall ? { tall: [...tall] } : {}),
+        ...(o.jitter === true ? { jitter: true } : {}),
+      },
+      looks,
+    };
   } catch {
     return null;
   }

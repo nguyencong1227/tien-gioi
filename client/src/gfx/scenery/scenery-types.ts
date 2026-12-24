@@ -77,8 +77,12 @@ export interface SceneryKind {
   d: number;
   /** Chiều cao tổng (ô), 1..8. */
   height: number;
-  /** Tên khung theo biến thể (1..4 phần tử), có trong `SceneryCatalog.frames`. */
+  /** Tên khung theo biến thể (1..4 màu; có `shapes` thì mỗi màu `shapes` khung liền nhau, tối đa 16), có trong `SceneryCatalog.frames`. */
   frames: readonly string[];
+  /** Số DÁNG mỗi màu (mục 96: bản đồ vẽ riêng). Khung = `màu * shapes + dáng`: màu theo vùng, dáng theo từng ô. Thiếu = 1 (cách cũ). */
+  shapes?: number;
+  /** Cảnh KHÔNG chặn được vẽ thật bằng sprite (cổng, đèn, tượng...). Bản đồ chưa vẽ riêng không có khoá này: cảnh đó không vẽ như trước. */
+  free?: boolean;
   density: Density;
   grows: readonly Grow[];
   priority: Priority;
@@ -116,6 +120,10 @@ export interface SceneryCatalog {
   clusters: readonly ClusterDef[];
   far: readonly FarDef[];
   fx: readonly FxDef[];
+  /** Khung các khóm thay bụi cỏ cao mặc định (chỉ đổi hình, ô vẫn là cỏ cao). */
+  tall?: readonly string[];
+  /** Cây 1x1 xê dịch vài px quanh ô cho khỏi thẳng hàng (chỉ hình, va chạm không đổi). */
+  jitter?: boolean;
 }
 
 /** Giới hạn khi kiểm tệp: cỡ ảnh tileset ĐÃ NỐI DÀI và các trần của thiết kế mục 6.2. */

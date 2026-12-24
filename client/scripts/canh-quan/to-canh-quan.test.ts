@@ -9,7 +9,16 @@ import { parseCanhQuanMd } from "../canh-quan-md.mjs";
 import { DEFAULT_DOCS_DIR, listCanhQuanIds } from "../dung-canh-quan.mjs";
 import { DEFAULT_PACKS_DIR } from "../build-packs.mjs";
 import { ANH_CAO_TOI_DA, TILESET_CAO, TO_BAN_DO, TO_DIR, run, toCua } from "./dung-to.mjs";
-import { BUOC_LUOI, COT_LUOI, O_LUOI, TO_RONG, veBanDo, xepTo } from "./to-canh-quan.mjs";
+import {
+  BUOC_LUOI,
+  COT_LUOI,
+  idCoCao,
+  O_LUOI,
+  TO_RONG,
+  veBanDo,
+  VUNG,
+  xepTo,
+} from "./to-canh-quan.mjs";
 import { KHAC_CANH, TUONG_THU, veCanh } from "./ve-canh.mjs";
 import { CAY_PHU_GIA, KHAC_CAY, veCay } from "./ve-cay.mjs";
 import { KHAC_THAM } from "./ve-tham.mjs";
@@ -29,6 +38,12 @@ interface Frame {
 const IDS: string[] = listCanhQuanIds();
 /** Một ô logic = 16 px hình (lớp ô và sprite cùng phóng x2); cây rộng 32 px mỗi ô chân (tán trùm sang ô bên), cao 16 px mỗi ô `Cao`. */
 const O = 16;
+/** Bản đồ vẽ riêng (mục 96): số dáng mỗi màu của loại `id`; bản đồ khác = 1. */
+const VR = VUNG as Record<
+  string,
+  { HINH: Record<string, { dang: number }>; CO_CAO: { so: number } } | undefined
+>;
+const dangCua = (map: string, id: string) => VR[map]?.HINH[id.split(".").pop()!]?.dang ?? 1;
 const variants = (v: string) => (v.includes(":") ? v.split(":")[1]!.split(",").length : 1);
 const rowsOf = (id: string) =>
   parseCanhQuanMd(fs.readFileSync(path.join(DEFAULT_DOCS_DIR, `${id}.md`), "utf8")).rows as Record<
@@ -47,8 +62,11 @@ describe("tờ cảnh quan: vẽ từ danh mục md", () => {
     const es = veBanDo(id) as { name: string; kind: string; variant: number }[];
     const want: string[] = [];
     for (const r of [...rows["Cây"]!, ...rows["Thảm thực vật"]!])
-      for (let i = 0; i < variants(r["Biến thể"]!); i++) want.push(`${r.id}#${i}`);
-    for (const r of rows["Cảnh"]!) want.push(`${r.id}#0`);
+      for (let i = 0; i < variants(r["Biến thể"]!) * dangCua(id, r.id!); i++)
+        want.push(`${r.id}#${i}`);
+    for (let i = 0; i < (VR[id]?.CO_CAO.so ?? 0); i++) want.push(`${idCoCao(id)}#${i}`);
+    for (const r of rows["Cảnh"]!)
+      for (let i = 0; i < dangCua(id, r.id!); i++) want.push(`${r.id}#${i}`);
     expect(es.map((e) => `${e.kind}#${e.variant}`)).toEqual(want);
     expect(new Set(es.map((e) => e.name)).size).toBe(es.length);
     // hợp đồng với bộ dựng `scenery.json` (B, #2231): tên khung = `<id loại>#<biến thể>`
@@ -159,8 +177,11 @@ describe("tờ cảnh quan: vẽ từ danh mục md", () => {
         for (const r of rowsOf(id)[bang]!) if (r[cot] === "khac") can.push(r.id!.split(".").pop()!);
       expect(can.length).toBeGreaterThanOrEqual(min);
       const co = Object.keys(table);
+      // loài của bản đồ vẽ riêng (mục 96) có hình ở `vung/`, không cần hình ở bộ vẽ chung
+      const rieng = new Set(Object.values(VR).flatMap((v) => Object.keys(v!.HINH)));
       for (const slug of can)
-        expect(co, `${bang} khac "${slug}" chưa có hình riêng`).toContain(slug);
+        if (!rieng.has(slug))
+          expect(co, `${bang} khac "${slug}" chưa có hình riêng`).toContain(slug);
       for (const slug of co)
         expect(can, `hình riêng "${slug}" không còn dòng md nào dùng`).toContain(slug);
     },
@@ -306,6 +327,60 @@ describe("tờ cảnh quan: vẽ từ danh mục md", () => {
       // bản đồ có đá tảng / cổng 2x2 cao 2 (32 x 32) thì phải có ít nhất một bản cắt
       if (es.some((e) => e.canh && e.surf.w === 32 && e.surf.h === 32))
         expect(nCat).toBeGreaterThanOrEqual(1);
+    },
+  );
+
+  it.each(Object.keys(VR))(
+    "%s (vẽ riêng, mục 96): MỌI khung là một hình khác nhau, kể cả sau khi lật ngang; không hình riêng nào mồ côi; mọi điểm ảnh đặc hoặc trống",
+    (id) => {
+      const es = veBanDo(id) as {
+        name: string;
+        surf: { data: Uint8Array; flipX(): { data: Uint8Array } };
+      }[];
+      const thay = new Map<string, string>();
+      for (const e of es) {
+        const a = Buffer.from(e.surf.data).toString("base64");
+        const b = Buffer.from(e.surf.flipX().data).toString("base64");
+        expect(thay.get(a) ?? thay.get(b), `${e.name} trùng hình`).toBeUndefined();
+        thay.set(a, e.name);
+        for (let i = 3; i < e.surf.data.length; i += 4)
+          if (e.surf.data[i] !== 0 && e.surf.data[i] !== 255)
+            throw new Error(`${e.name}: điểm bán trong suốt`);
+      }
+      const slug = Object.values(rowsOf(id))
+        .flat()
+        .map((r) => r.id!.split(".").pop());
+      for (const s of Object.keys(VR[id]!.HINH)) expect(slug, `hình ${s} mồ côi`).toContain(s);
+    },
+  );
+
+  it.each(Object.keys(VR))(
+    "%s (vẽ riêng, mục 96): các DÁNG cùng màu khác nhau về ĐƯỜNG NÉT, không phải chỉ đổi màu",
+    (id) => {
+      const by = new Map(
+        (veBanDo(id) as { name: string; surf: { data: Uint8Array } }[]).map((e) => [
+          e.name,
+          e.surf.data,
+        ]),
+      );
+      for (const r of rowsOf(id)["Cây"]!) {
+        const n = dangCua(id, r.id!);
+        expect(n, `${r.id}: cần ít nhất hai dáng`).toBeGreaterThanOrEqual(2);
+        for (let i = 0; i < n; i++)
+          for (let j = i + 1; j < n; j++) {
+            const a = by.get(`${r.id}#${i}`)!;
+            const b = by.get(`${r.id}#${j}`)!;
+            let lech = 0;
+            let hop = 0;
+            for (let k = 3; k < a.length; k += 4) {
+              if (a[k] || b[k]) hop++;
+              if (a[k] !== b[k]) lech++;
+            }
+            expect(lech / hop, `${r.id}: dáng ${i} và ${j} gần như một khuôn`).toBeGreaterThan(
+              0.12,
+            );
+          }
+      }
     },
   );
 

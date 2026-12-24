@@ -14,7 +14,7 @@ import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath, URL } from "node:url";
-import { BUOC_LUOI, TO_RONG, veBanDo, xepTo } from "./to-canh-quan.mjs";
+import { BUOC_LUOI, idCoCao, TO_RONG, veBanDo, VUNG, xepTo } from "./to-canh-quan.mjs";
 
 /** Bản đồ đã có tờ cảnh quan nối vào gói (thêm dần từng bản đồ; KHỚP `CANH_QUAN_TU_LAM` của dung-tileset-world.py). */
 export const TO_BAN_DO = [
@@ -60,7 +60,17 @@ export function toCua(mapId, docsDir) {
           : f,
     ]),
   );
-  const json = `${JSON.stringify({ mapId, w: TO_RONG, h: sheet.h, offsetY: TILESET_CAO, frames: ghi, kinds }, null, 2)}\n`;
+  // bản đồ vẽ riêng: số dáng mỗi màu của từng loại + khoá khóm cỏ cao (`buildSceneryJson` chuyển thành `shapes`, `tall`, `free`)
+  const rieng = {};
+  if (VUNG[mapId]) {
+    rieng.shapes = Object.fromEntries(
+      Object.keys(kinds)
+        .filter((id) => id !== idCoCao(mapId))
+        .map((id) => [id, VUNG[mapId].HINH[id.split(".").pop()].dang]),
+    );
+    rieng.tall = idCoCao(mapId);
+  }
+  const json = `${JSON.stringify({ mapId, w: TO_RONG, h: sheet.h, offsetY: TILESET_CAO, frames: ghi, kinds, ...rieng }, null, 2)}\n`;
   return { png: sheet.toPNG(), json, sheet, frames, kinds };
 }
 

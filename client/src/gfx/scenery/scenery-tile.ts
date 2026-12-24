@@ -184,3 +184,44 @@ export function planFloorTiles(
   }
   return { tiles, occupied, undrawable };
 }
+
+/**
+ * Khóm thay bụi cỏ cao mặc định (mục 96): mỗi ô cỏ cao (`isTall`) một khóm băm theo toạ độ, không trùng khóm của ô bên trái / bên trên. CHỈ đổi hình: ô logic vẫn là cỏ cao.
+ * Rỗng khi thiếu lưới hoặc có khung nào không nằm trên lưới tileset (giữ bụi mặc định cho CẢ bản đồ, không lẫn hai kiểu).
+ */
+export function planTallTiles(
+  names: readonly string[] | undefined,
+  frames: ReadonlyMap<string, SceneryFrame>,
+  grid: TileGrid | null,
+  w: number,
+  h: number,
+  isTall: (x: number, y: number) => boolean,
+  roll: (x: number, y: number) => number,
+): GridTile[] {
+  if (!names || names.length === 0 || !grid) return [];
+  const gids: number[] = [];
+  for (const nm of names) {
+    const rect = frames.get(nm);
+    const gid = rect ? gridGidOfFrame(rect, grid) : null;
+    if (gid === null) return [];
+    gids.push(gid);
+  }
+  const out: GridTile[] = [];
+  const up = new Int16Array(w).fill(-1);
+  for (let y = 0; y < h; y++) {
+    let left = -1;
+    for (let x = 0; x < w; x++) {
+      if (!isTall(x, y)) {
+        left = up[x] = -1;
+        continue;
+      }
+      const r = roll(x, y);
+      let k = Math.min(gids.length - 1, Math.floor(r * gids.length));
+      for (let i = 0; i < 2 && gids.length > 2 && (k === left || k === up[x]); i++)
+        k = (k + 1) % gids.length;
+      left = up[x] = k;
+      out.push({ x, y, gid: gids[k]!, flip: Math.floor(r * 1000) % 2 === 1 });
+    }
+  }
+  return out;
+}

@@ -110,7 +110,7 @@ describe("nối cảnh quan ở WorldScene", () => {
     const f = body("applyScenery");
     expect(f).toMatch(/p\.kind\.group !== "cay"\) continue/);
     expect(f).toMatch(
-      /try \{\s*const made = this\.createSceneryTrees\(set, looks, frames, key, fresh, plan\.images\);\s*st\.realFrames = made\.real;\s*st\.rocks = made\.rocks \+ plan\.tiledRocks;\s*st\.rockTiles = plan\.tiledRocks;\s*st\.rockTileCells = plan\.tiles\.length;\s*\} catch \(e\) \{/,
+      /try \{\s*const made = this\.createSceneryTrees\(\s*set,\s*looks,\s*frames,\s*key,\s*fresh,\s*plan\.images,\s*extra\.jitter,?\s*\);\s*st\.realFrames = made\.real;\s*st\.free = made\.free;\s*st\.rocks = made\.rocks \+ plan\.tiledRocks;\s*st\.rockTiles = plan\.tiledRocks;\s*st\.rockTileCells = plan\.tiles\.length;\s*\} catch \(e\) \{/,
     );
     expect(f).toMatch(
       /\} catch \(e\) \{\s*(?:\/\/[^\n]*\s*)?for \(const im of fresh\) im\.destroy\(\);\s*st\.state = "kept";[\s\S]*?st\.error = [^;]+;\s*return;\s*\}/,
@@ -118,6 +118,13 @@ describe("nối cảnh quan ở WorldScene", () => {
     const c = body("createSceneryTrees");
     expect(c).toMatch(/for \(const p of set\.objects\) if \(p\.kind\.group === "cay"\) make\(p\)/);
     expect(c).toMatch(/for \(const p of rocks\) make\(p\)/);
+    // cảnh KHÔNG chặn chỉ vẽ khi gói ghi `free` (bản đồ vẽ riêng, mục 96)
+    expect(c).toMatch(
+      /for \(const p of set\.floor\)\s*if \(p\.kind\.free === true\) \{\s*make\(p\);/,
+    );
+    expect(c, "xê dịch hình chỉ khi gói bật jitter").toMatch(
+      /const \[dx, dy\] = jitter \? treeJitter\(p\) : \[0, 0\];/,
+    );
   });
 
   it("cảnh chặn (lát 3a): thay ô đá CHỈ khi các khuôn phủ ĐÚNG số ô `T.Rock` (độc lập với cây: đá lệch thì giữ ô đá, cây vẫn thay); gỡ GID 622 SAU khi sprite dựng xong, qua `removeTileAt` ở lớp `decor`, không ghi vào `map.tiles`", () => {
@@ -175,7 +182,7 @@ describe("nối cảnh quan ở WorldScene", () => {
     // nguồn trống đọc từ dữ liệu `visual.json` (KHÔNG từ lớp đang vẽ: ô đá đã đổi gid không được tính là trống)
     expect(f).toMatch(/const vm = this\.visualMap!;/);
     // thảm KHÔNG ghi một lúc: xếp hàng chờ, `stepScenery` ghi dần mỗi khung (sau khối try dựng sprite, nên lỗi sprite thì chưa có ô nào bị xếp hàng)
-    expect(f.indexOf("this.pendingGridTiles = tham.tiles.slice();")).toBeGreaterThan(
+    expect(f.indexOf("this.pendingGridTiles = [...tham.tiles, ...tall];")).toBeGreaterThan(
       f.indexOf("this.createSceneryTrees("),
     );
     expect(f, "thảm không được ghi thẳng một lúc ở applyScenery").not.toMatch(
@@ -183,7 +190,7 @@ describe("nối cảnh quan ở WorldScene", () => {
     );
     // số liệu thảm cho E2E; lỗi dựng sprite thì về 0 (chưa ghi ô nào)
     expect(f).toMatch(
-      /st\.thamPending = tham\.tiles\.length;\s*st\.thamTiles = tham\.tiles\.length;\s*st\.thamOccupied = tham\.occupied;\s*st\.thamUndrawable = tham\.undrawable;/,
+      /st\.thamPending = this\.pendingGridTiles\.length;\s*st\.thamTiles = tham\.tiles\.length;\s*st\.thamOccupied = tham\.occupied;\s*st\.thamUndrawable = tham\.undrawable;/,
     );
     expect(f).toMatch(
       /st\.thamTiles = 0;\s*st\.thamPending = 0;\s*st\.thamOccupied = 0;\s*st\.thamUndrawable = 0;\s*const rocksOk/,
@@ -221,12 +228,12 @@ describe("nối cảnh quan ở WorldScene", () => {
     expect(f).toMatch(/if \(sp\.tint !== undefined\) im\.setTint\(sp\.tint\)/);
     // số sprite dùng khung thật đi vào số liệu cho E2E / chẩn đoán
     expect(f).toMatch(/real\+\+;/);
-    expect(f).toMatch(/return \{ real, rocks: rocks\.length \};/);
+    expect(f).toMatch(/return \{ real, rocks: rocks\.length, free \};/);
     expect(src).toMatch(/realFrames\?: number;/);
     // catalog đưa khung xuống tới `applyScenery`: `beginScenery` giữ `tc.catalog.frames`, `stepScenery` chuyển tiếp
     expect(body("beginScenery")).toMatch(/frames: tc\.catalog\.frames,/);
     expect(body("stepScenery")).toMatch(
-      /this\.applyScenery\(run\.job\.result!, run\.looks, run\.frames, run\.job\)/,
+      /this\.applyScenery\(run\.job\.result!, run\.looks, run\.frames, run\.job, run\.extra\)/,
     );
   });
 
