@@ -6,6 +6,8 @@
 //
 // Chia gói: loài có mặt ở CÙNG tập bản đồ thì vào cùng nhóm (vào bản đồ nào cũng không tải thừa loài), nhóm quá cỡ tách tiếp theo hai trần: 256 KB cả gói và 1024 px mỗi chiều.
 //
+// Khung cắt lề trong suốt trước khi xếp (giảm ~1/3 bộ nhớ ảnh); cỡ và điểm neo của sprite trong game không đổi.
+//
 // Chạy: `npm run quai-khung:dong-goi -w server` (xong thì chạy `check:budget`, ghi `CREDITS.md`).
 //   --duyet <tệp>   sổ duyệt khác     --ra <thư mục>  thư mục gói khác (bảng danh sách cũng ghi vào đó, không đụng client/)
 //   --do            lấy MỌI loài đã vẽ để đo cỡ; bắt buộc kèm --ra nên không thể ghi vào game
@@ -86,50 +88,69 @@ export function chiaNhom(
   return { nhom: [...theoKhoa.values()], thieu };
 }
 
-interface O {
+/** Một khung đã CẮT LỀ trong suốt: vùng `x, y, w, h` trong khung gốc của loài. */
+interface Khung {
+  ten: string;
+  loai: string;
+  /** Khung thứ mấy trong dải của loài. */
+  i: number;
   x: number;
   y: number;
+  w: number;
+  h: number;
 }
 
-/** Xếp hàng ngang (khung cao trước) vào tờ rộng `rong`; `null` khi cao quá trần. */
-function xepRong(kinds: readonly string[], rong: number) {
-  const cho = new Map<string, O[]>();
-  const tt = [...kinds].sort(
-    (a, b) => QUAI[b]!.h - QUAI[a]!.h || QUAI[b]!.w - QUAI[a]!.w || (a < b ? -1 : 1),
-  );
+/** Xếp hàng ngang vào tờ rộng `rong` (khung đã sắp cao trước); `null` khi quá trần. */
+function xepRong(khung: readonly Khung[], rong: number) {
+  const cho: { x: number; y: number }[] = [];
   let x = LE;
   let y = LE;
   let cao = 0;
   let maxX = 0;
-  for (const k of tt) {
-    const { w, h } = QUAI[k]!;
+  for (const { w, h } of khung) {
     if (w + 2 * LE > rong) return null;
-    const o: O[] = [];
-    for (let i = 0; i < soKhung(k); i++) {
-      if (x + w + LE > rong) {
-        x = LE;
-        y += cao + LE;
-        cao = 0;
-      }
-      o.push({ x, y });
-      x += w + LE;
-      maxX = Math.max(maxX, x);
-      cao = Math.max(cao, h);
+    if (x + w + LE > rong) {
+      x = LE;
+      y += cao + LE;
+      cao = 0;
     }
-    cho.set(k, o);
+    cho.push({ x, y });
+    x += w + LE;
+    maxX = Math.max(maxX, x);
+    cao = Math.max(cao, h);
   }
   const h = y + cao + LE;
   return h > CANH_TOI_DA ? null : { w: maxX, h, cho };
 }
 
 /** Tờ nhỏ nhất (theo diện tích) trong các bề rộng tới 1024 px; `null` khi không vừa. */
-export function xepTo(kinds: readonly string[]) {
+export function xepTo(vao: readonly Khung[]) {
+  const khung = [...vao].sort((a, b) => b.h - a.h || b.w - a.w || (a.ten < b.ten ? -1 : 1));
   let tot: NonNullable<ReturnType<typeof xepRong>> | null = null;
   for (let rong = 128; rong <= CANH_TOI_DA; rong += 16) {
-    const t = xepRong(kinds, rong);
+    const t = xepRong(khung, rong);
     if (t && (!tot || t.w * t.h < tot.w * tot.h)) tot = t;
   }
-  return tot;
+  return tot && { ...tot, khung };
+}
+
+/** Khung của một loài, cắt lề trong suốt (`d` là dải của `dai()`). Khung trống giữ một điểm. */
+export function catLe(loai: string, d: Mat): Khung[] {
+  const { w: W, h: H } = QUAI[loai]!;
+  return tenKhung(loai).map((ten, i) => {
+    let [x0, y0, x1, y1] = [W, H, -1, -1];
+    for (let y = 0; y < H; y++)
+      for (let x = 0; x < W; x++)
+        if (d.data[(y * d.w + i * W + x) * 4 + 3]) {
+          x0 = Math.min(x0, x);
+          x1 = Math.max(x1, x);
+          y0 = Math.min(y0, y);
+          y1 = y;
+        }
+    return x1 < 0
+      ? { ten, loai, i, x: 0, y: 0, w: 1, h: 1 }
+      : { ten, loai, i, x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+  });
 }
 
 const manifestCua = (k: string) => {
@@ -142,40 +163,30 @@ const tenKhung = (k: string) =>
   motionActionFrames(manifestCua(k)).flatMap(([d, n]) =>
     Array.from({ length: n }, (_, i) => monFrameName(k, d, i)),
   );
-const nhoKhung = new Map<string, number>();
-function soKhung(k: string): number {
-  let n = nhoKhung.get(k);
-  if (n === undefined) nhoKhung.set(k, (n = tenKhung(k).length));
-  return n;
-}
-
 /** Dựng ba tệp của một gói; `null` khi không vừa tờ. */
-function dungGoi(kinds: readonly string[], dai1: (k: string) => Mat) {
-  const to = xepTo(kinds);
+function dungGoi(kinds: readonly string[], dai1: (k: string) => { d: Mat; khung: Khung[] }) {
+  const to = xepTo(kinds.flatMap((k) => dai1(k).khung));
   if (!to) return null;
   const s = new Surface(to.w, to.h) as unknown as Mat;
-  const frames: Record<string, unknown> = {};
-  const motion: Record<string, unknown> = {};
-  for (const k of kinds) {
-    const { w, h } = QUAI[k]!;
-    const d = dai1(k);
-    const o = to.cho.get(k)!;
-    tenKhung(k).forEach((ten, i) => {
-      const { x, y } = o[i]!;
-      for (let r = 0; r < h; r++) {
-        const tu = (r * d.w + i * w) * 4;
-        s.data.set(d.data.subarray(tu, tu + w * 4), ((y + r) * to.w + x) * 4);
-      }
-      frames[ten] = {
-        frame: { x, y, w, h },
-        rotated: false,
-        trimmed: false,
-        spriteSourceSize: { x: 0, y: 0, w, h },
-        sourceSize: { w, h },
-      };
+  const theoTen = new Map<string, unknown>();
+  to.khung.forEach((k, n) => {
+    const { x, y } = to.cho[n]!;
+    const { d } = dai1(k.loai);
+    const goc = QUAI[k.loai]!;
+    for (let r = 0; r < k.h; r++) {
+      const tu = ((k.y + r) * d.w + k.i * goc.w + k.x) * 4;
+      s.data.set(d.data.subarray(tu, tu + k.w * 4), ((y + r) * to.w + x) * 4);
+    }
+    // `trimmed`: Phaser giữ cỡ sprite và điểm neo theo khung GỐC (`sourceSize`), chỉ vẽ phần có hình
+    theoTen.set(k.ten, {
+      frame: { x, y, w: k.w, h: k.h },
+      trimmed: true,
+      spriteSourceSize: { x: k.x, y: k.y, w: k.w, h: k.h },
+      sourceSize: { w: goc.w, h: goc.h },
     });
-    motion[k] = manifestGame(QUAI[k] as never);
-  }
+  });
+  const frames = Object.fromEntries(kinds.flatMap(tenKhung).map((ten) => [ten, theoTen.get(ten)]));
+  const motion = Object.fromEntries(kinds.map((k) => [k, manifestGame(QUAI[k] as never)]));
   const chu = (v: unknown) => Buffer.from(`${JSON.stringify(v)}\n`);
   const tep = {
     "atlas.png": s.toPNG(),
@@ -196,17 +207,42 @@ export function dongGoi(
   maps: readonly MapKinds[] = mapKinds(),
   tranByte = TRAN_BYTE,
 ): { goi: Goi[]; thieu: string[] } {
-  const nho = new Map<string, Mat>();
+  const nho = new Map<string, { d: Mat; khung: Khung[] }>();
   const dai1 = (k: string) => {
-    let d = nho.get(k);
-    if (!d) nho.set(k, (d = dai(QUAI[k] as never) as unknown as Mat));
-    return d;
+    let o = nho.get(k);
+    if (!o) {
+      const d = dai(QUAI[k] as never) as unknown as Mat;
+      nho.set(k, (o = { d, khung: catLe(k, d) }));
+    }
+    return o;
   };
   const { nhom, thieu } = chiaNhom([...kinds].sort(), maps);
   const goi: Goi[] = [];
   const dem = new Map<string, number>();
   for (const n of nhom) {
-    const xong = (ks: string[], g: NonNullable<ReturnType<typeof dungGoi>>) => {
+    // Loài to trước, bỏ vào gói ĐẦU TIÊN còn chỗ: ít gói hơn xếp lần lượt (client chỉ nhận `MAX_PACKS` gói)
+    const mo: { ks: string[]; g: NonNullable<ReturnType<typeof dungGoi>> }[] = [];
+    const dt = new Map(n.kinds.map((k) => [k, dai1(k).khung.reduce((t, o) => t + o.w * o.h, 0)]));
+    const thu = (ks: string[]) => {
+      const g = dungGoi(ks, dai1);
+      return g && cong(g.tep) <= tranByte ? { ks, g } : null;
+    };
+    for (const k of [...n.kinds].sort((x, y) => dt.get(y)! - dt.get(x)! || (x < y ? -1 : 1))) {
+      let xong = false;
+      for (let i = 0; i < mo.length && !xong; i++) {
+        const t = thu([...mo[i]!.ks, k].sort());
+        if (t) {
+          mo[i] = t;
+          xong = true;
+        }
+      }
+      if (xong) continue;
+      const rieng = thu([k]);
+      if (!rieng)
+        throw new Error(`Một mình ${k} đã vượt trần gói (${tranByte} byte, ${CANH_TOI_DA} px)`);
+      mo.push(rieng);
+    }
+    for (const { ks, g } of mo) {
       const so = (dem.get(n.goc) ?? 0) + 1;
       dem.set(n.goc, so);
       goi.push({
@@ -215,23 +251,7 @@ export function dongGoi(
         kinds: ks,
         ...g,
       });
-    };
-    let ks: string[] = [];
-    let dang: ReturnType<typeof dungGoi> = null;
-    for (const k of n.kinds) {
-      const thu = dungGoi([...ks, k], dai1);
-      if (thu && cong(thu.tep) <= tranByte) {
-        ks.push(k);
-        dang = thu;
-        continue;
-      }
-      if (dang) xong(ks, dang);
-      ks = [k];
-      dang = dungGoi(ks, dai1);
-      if (!dang || cong(dang.tep) > tranByte)
-        throw new Error(`Một mình ${k} đã vượt trần gói (${tranByte} byte, ${CANH_TOI_DA} px)`);
     }
-    if (dang) xong(ks, dang);
   }
   return { goi, thieu };
 }
@@ -284,7 +304,7 @@ export async function main(argv: string[]) {
   let tho = 0;
   let to = 0;
   for (const g of goi) {
-    for (const k of g.kinds) tho += soKhung(k) * QUAI[k]!.w * QUAI[k]!.h;
+    for (const k of g.kinds) tho += tenKhung(k).length * QUAI[k]!.w * QUAI[k]!.h;
     to += g.w * g.h;
     console.log(
       `${g.name}: ${g.w}x${g.h}, ${(cong(g.tep) / 1024).toFixed(1)} KB, ${g.kinds.join(" ")}`,
@@ -293,7 +313,7 @@ export async function main(argv: string[]) {
   console.log(
     `${kinds.length} loài ${doThu ? "(ĐO, chưa duyệt)" : "đã tick U"}, ${goi.length} gói`,
   );
-  if (to > 0) console.log(`Hệ số đóng gói thật: ${(to / tho).toFixed(3)}`);
+  if (to > 0) console.log(`Hệ số đóng gói thật (tờ / tổng khung gốc): ${(to / tho).toFixed(3)}`);
   if (thieu.length > 0) console.log(`KHÔNG đóng (không gặp ở bản đồ nào): ${thieu.join(" ")}`);
 }
 
