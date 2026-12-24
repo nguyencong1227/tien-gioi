@@ -127,6 +127,9 @@ describe("nối ở WorldScene", () => {
     expect(than("dropMapVisual")).toContain("this.dropMapProps();");
     expect(than("dropMapProps")).toMatch(/this\.propsSeq\+\+;[\s\S]*p\.im\.destroy\(\)/);
     expect(than("refreshMapProps")).toContain("this.buildOccluders();");
+    expect(than("buildMapVisuals")).toMatch(
+      /if \(!tiled && this\.propImages\.length > 0\) this\.buildOccluders\(\);/,
+    );
     expect(than("buildOccluders")).toContain("if (p.standing) standing.push(p.im);");
   });
   it("không phụ thuộc cờ cảnh kiểu mới: vật chặn đường phải thấy được", () => {

@@ -2193,6 +2193,8 @@ export class WorldScene extends Phaser.Scene {
     // 1. Tháo nền cũ; còn dùng được cho cách vẽ cũ thì DỰNG LẠI từ đầu bên dưới (như trước), còn lớp hình sẵn sàng thì gỡ (ngay hoặc sau khi mờ xong)
     const legacy = this.detachLegacyVisual();
     const tiled = this.buildTiledVisual();
+    // `destroyTiledVisual` vừa bỏ bộ mờ; cảnh kiểu cũ không dựng lại, mà vật đặt tay thì vẫn đứng đó
+    if (!tiled && this.propImages.length > 0) this.buildOccluders();
     const plan = visualFadePlan(legacy.length > 0, getQuality().reducedMotion);
     if (tiled && fade && plan.fade) {
       this.visualFades++;
