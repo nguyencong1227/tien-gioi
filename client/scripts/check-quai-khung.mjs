@@ -115,7 +115,7 @@ try {
   await send("Runtime.enable");
   await send("Page.enable");
   await send("Page.addScriptToEvaluateOnNewDocument", {
-    source: `try{localStorage.setItem('tg_newbie_guide_dismissed','1');localStorage.setItem('tg_quality','high');if(location.search.includes('rm=1'))localStorage.setItem('tg_reduced_motion','1');else localStorage.removeItem('tg_reduced_motion')}catch(e){}${slowFrameSource(slowFrameMs())}`,
+    source: `try{localStorage.setItem('tg_newbie_guide_dismissed','1');localStorage.setItem('tg_quality',location.search.includes('q=low')?'low':'high');if(location.search.includes('rm=1'))localStorage.setItem('tg_reduced_motion','1');else localStorage.removeItem('tg_reduced_motion')}catch(e){}${slowFrameSource(slowFrameMs())}`,
   });
   await send("Emulation.setDeviceMetricsOverride", {
     width: 1280,
@@ -366,6 +366,21 @@ try {
     `tin mslash không đổi khung khi giảm chuyển động (${a?.frame})`,
   );
   check(pageErrors === 0, `0 lỗi trang (${pageErrors})`);
+  // ---------------- Phase 3: bậc đồ hoạ THẤP giữ đường cũ hoàn toàn (A2) ----------------
+  console.log("\n--- 6. bậc Thấp: đường cũ hoàn toàn ---");
+  await setup("&q=low");
+  const low = await info();
+  check(
+    low?.motion === false && low.tex !== "atlas-mot-thu" && low.playing === true,
+    `bậc Thấp: gói đã cài mà quái KHÔNG đi đường nhiều khung (motion ${low?.motion}, texture ${low?.tex}, hoạt ảnh cũ đang phát ${low?.playing})`,
+  );
+  await frames(20);
+  const low2 = await info();
+  check(
+    low2?.motion === false && low2.frame === null,
+    `vài khung sau vẫn đường cũ (không có tên khung chuyển động: ${low2?.frame})`,
+  );
+  check(pageErrors === 0, `0 lỗi trang ở bậc Thấp (${pageErrors})`);
   console.log(failures === 0 ? "\nXANH" : `\nĐỎ: ${failures} ca`);
 } catch (err) {
   console.error("LỖI:", err?.message ?? err);
