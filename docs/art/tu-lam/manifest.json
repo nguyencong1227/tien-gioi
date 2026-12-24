@@ -1243,6 +1243,45 @@
         }
       ]
     },
+    "HU-19": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-19/T.png",
+          "chu_thich": "Hồi Xuân (Thủy, self): VẼ RIÊNG: giọt nước lớn vỡ trên đầu thành rèm nước chảy quanh người, ba vết thương khép dần, mầm xuân mọc quanh vũng",
+          "co_goc": [96, 124],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-20": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-20/T.png",
+          "chu_thich": "Hủ Thủy Kình (Thủy, cone): VẼ RIÊNG: sóng đầm thối dựng lên cuộn đầu rồi đổ sập, để lại vũng rêu loang như vết bầm và bong bóng khí",
+          "co_goc": [116, 156],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-21": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-21/T.png",
+          "chu_thich": "Âm Thi Độc Chưởng (Thủy, cone): VẼ RIÊNG: ba cánh tay xác tím trồi lên từ vũng nước đen, vồ lại, thịt thối từ trong ra lộ xương rồi rã",
+          "co_goc": [120, 164],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
     "HU-22": {
       "phuong_an": [
         {
@@ -1253,6 +1292,58 @@
           "co_goc": [64, 96],
           "so_khung": 5,
           "ngay": "2026-12-23"
+        }
+      ]
+    },
+    "HU-23": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-23/T.png",
+          "chu_thich": "Liệt Hỏa Kiếm (Hỏa, cone): VẼ RIÊNG: thanh kiếm bọc lửa bổ từ trên xuống, lưỡi lửa liếm theo sau, để lại đường bỏng nứt cháy âm ỉ",
+          "co_goc": [116, 188],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-24": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-24/T.png",
+          "chu_thich": "Liệt Diễm Chưởng (Hỏa, cone): VẼ RIÊNG: lòng bàn tay nung trắng, năm luồng lửa phụt theo năm ngón, đầu luồng cuộn móc rồi hoá khói",
+          "co_goc": [112, 144],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-25": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-25/T.png",
+          "chu_thich": "Xích Tước Phù (Hỏa, cone): VẼ RIÊNG: nét phù chu sa vẽ giữa không trung, khép lại thì hoá chim lửa sải cánh lao tới, vỡ thành quạt lông lửa",
+          "co_goc": [144, 248],
+          "so_khung": 10,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-26": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-26/T.png",
+          "chu_thich": "Phượng Minh Cầu Hoàng (Hỏa, cone): VẼ RIÊNG: đàn ngân thành sóng lửa, đôi phượng hoàng vàng cam và hồng sen lượn vòng, tan thành lông xoáy",
+          "co_goc": [128, 236],
+          "so_khung": 10,
+          "ngay": "2026-12-24"
         }
       ]
     },
