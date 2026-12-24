@@ -1,5 +1,5 @@
 // Phối cảnh vùng ẩn "Hàn Mai Lư" để người dùng xem trước (#2655): ghép hình của `vung/han-mai-lu.mjs` theo tay, KHÔNG phải bản đồ trong game.
-// Chạy: node client/scripts/canh-quan/phoi-canh-han-mai-lu.mjs <tệp.png>
+// Chạy: node client/scripts/canh-quan/phoi-canh-han-mai-lu.mjs <trong vùng.png> [lối vào.png]
 import { writeFileSync } from "node:fs";
 import process from "node:process";
 import { bam, tron, Tranh } from "./net.mjs";
@@ -109,38 +109,105 @@ for (let i = 0; i < 5; i++)
   for (const x of [4, W - 4])
     dat.push(["vach_bang", 0, (i * 2 + (x > 9 ? 1 : 0)) % 3, x, 84 + i * 32]);
 
-export function phoiCanh() {
-  const v = new Tranh(W, H);
-  nen(v);
-  const san = HINH.tran_do.ve(0, 1);
-  const len = (t, x0, y0) => {
-    for (let y = 0; y < t.h; y++)
-      for (let x = 0; x < t.w; x++) if (t.dac(x, y)) v.px(x0 + x, y0 + y, t.mau(x, y));
-  };
-  len(san, CUA_X - 48, 104);
-  dat.sort((a, b) => a[4] - b[4]);
-  // bóng đổ trước, để không bóng nào đè lên hình
-  for (const [slug, m, d, x, y] of dat) {
-    const t = HINH[slug].ve(m, d);
-    const rx = t.w * 0.46;
+const lenTranh = (v, t, x0, y0) => {
+  for (let y = 0; y < t.h; y++)
+    for (let x = 0; x < t.w; x++) if (t.dac(x, y)) v.px(x0 + x, y0 + y, t.mau(x, y));
+};
+/** Đặt mọi hình của `ds` theo hàng chân, bóng đổ vẽ trước để không bóng nào đè lên hình. */
+function datHinh(v, ds) {
+  ds = [...ds].sort((a, b) => a[4] - b[4]);
+  for (const [slug, m, d, x, y] of ds) {
+    if (slug === "dau_hieu") {
+      const t = HINH[slug].ve(m, d);
+      lenTranh(v, t, Math.round(x - t.w / 2), y - t.h);
+      continue;
+    }
+    const rx = HINH[slug].ve(m, d).w * 0.46;
     for (let j = -4; j <= 4; j++)
-      for (let i = -rx; i <= rx; i++)
-        if (
-          (i / rx) ** 2 + (j / 4) ** 2 < 1 &&
-          y + j < H &&
-          y + j >= 0 &&
-          x + i + 3 >= 0 &&
-          x + i + 3 < W
-        ) {
-          const [a, b] = [Math.round(x + i + 3), y + j - 1];
-          if (b >= 0 && a < W) v.px(a, b, tron(v.mau(a, b), 0x24406c, 0.16));
-        }
+      for (let i = -rx; i <= rx; i++) {
+        const [a, b] = [Math.round(x + i + 3), y + j - 1];
+        if ((i / rx) ** 2 + (j / 4) ** 2 < 1 && v.s.inside(a, b))
+          v.px(a, b, tron(v.mau(a, b), 0x24406c, 0.16));
+      }
   }
-  for (const [slug, m, d, x, y] of dat) {
+  for (const [slug, m, d, x, y] of ds) {
+    if (slug === "dau_hieu") continue;
     const t = HINH[slug].ve(m, d);
-    len(t, Math.round(x - t.w / 2), y - t.h);
+    lenTranh(v, t, Math.round(x - t.w / 2), y - t.h);
   }
   return v;
 }
 
+export function phoiCanh() {
+  const v = new Tranh(W, H);
+  nen(v);
+  lenTranh(v, HINH.tran_do.ve(0, 1), CUA_X - 48, 104);
+  return datHinh(v, dat);
+}
+
+/** Lối vào ở ngoài (Hàn Vân Lĩnh): một góc núi bình thường, khe khuất sau rèm băng ở phía phải. */
+export function loiVao() {
+  const v = new Tranh(W, 240);
+  for (let y = 0; y < 240; y++)
+    for (let x = 0; x < W; x++) {
+      const song = Math.sin(x * 0.04 + Math.sin(y * 0.05) * 2) + Math.sin(y * 0.08 + x * 0.025);
+      v.px(
+        x,
+        y,
+        bam(x >> 1, y >> 1, 5) > 0.97
+          ? 0xffffff
+          : song > 1.1
+            ? 0xf6fafd
+            : song < -1.1
+              ? 0xd6e3f0
+              : 0xe6eff8,
+      );
+    }
+  const ds = [
+    ["da_khe", 0, 1, 40, 70],
+    ["da_khe", 0, 2, 92, 62],
+    ["da_khe", 0, 1, 148, 74],
+    ["da_khe", 0, 2, 204, 60],
+    ["da_khe", 0, 1, 252, 72],
+    ["da_khe", 0, 0, 304, 78],
+    ["da_khe", 0, 2, 354, 68],
+    ["da_khe", 0, 1, 398, 76],
+    ["dau_hieu", 0, 1, 306, 98],
+    ["dau_hieu", 0, 0, 270, 112],
+    ["dau_hieu", 0, 0, 330, 126],
+    ["dau_hieu", 0, 2, 270, 150],
+    ["dau_hieu", 0, 2, 238, 166],
+    ["da_doi_tuyet", 0, 0, 120, 130],
+    ["da_doi_tuyet", 0, 1, 374, 186],
+    ["da_doi_tuyet", 0, 2, 196, 218],
+    ["den_da", 0, 1, 60, 196],
+  ];
+  for (const [x, y] of [
+    [20, 122],
+    [58, 112],
+    [84, 170],
+    [150, 176],
+    [188, 128],
+    [232, 118],
+    [344, 122],
+    [392, 134],
+    [318, 206],
+    [268, 226],
+    [28, 220],
+    [128, 232],
+    [404, 230],
+  ])
+    ds.push(["tung_ganh_tuyet", 0, Math.floor(bam(x, y, 15) * 3), x, y]);
+  for (const [x, y] of [
+    [100, 146],
+    [216, 176],
+    [350, 154],
+    [176, 98],
+    [290, 184],
+  ])
+    ds.push(["co_suong", 0, Math.floor(bam(x, y, 17) * 3), x, y]);
+  return datHinh(v, ds);
+}
+
 if (process.argv[2]) writeFileSync(process.argv[2], phoiCanh().s.toPNG());
+if (process.argv[3]) writeFileSync(process.argv[3], loiVao().s.toPNG());

@@ -966,7 +966,120 @@ function co(m, d) {
   return v;
 }
 
+// ------------------------------------------------------------------ LỐI VÀO (đặt ở bản đồ ngoài)
+// Máy chủ giữ chỗ nào đang mở, nên hình phải đặt GIỐNG HỆT ở mọi chỗ ứng viên: nhìn hình không suy ra được chỗ thật.
+/** Đá chồng ven núi, khe hẹp nửa khuất sau rèm băng. Dáng 0 có khe; dáng 1, 2 là đá thường cùng kiểu để lẫn vào. */
+function daKhe(_m, d) {
+  const v = new Tranh(48, 44);
+  const ds = [
+    [
+      { cx: 14, cy: 21, rx: 13, ry: 20, hat: 117 },
+      { cx: 35, cy: 25, rx: 13, ry: 17, hat: 121 },
+      { cx: 31, cy: 36, rx: 7, ry: 6, hat: 133 },
+    ],
+    [
+      { cx: 15, cy: 21, rx: 14, ry: 20, hat: 117 },
+      { cx: 34, cy: 26, rx: 13, ry: 16, hat: 121 },
+    ],
+    [
+      { cx: 32, cy: 20, rx: 15, ry: 19, hat: 126 },
+      { cx: 12, cy: 27, rx: 12, ry: 15, hat: 129 },
+      { cx: 25, cy: 34, rx: 10, ry: 8, hat: 133 },
+    ],
+  ][d];
+  ds.forEach((o, i) => {
+    phan(v, (t) => {
+      khoiDa(t, { ...o, n: 8, R: DA, vat: 0.36, dayY: 41 });
+      doiTuyet(t, { day: 5, y1: o.cy, hat: o.hat, phu: 1 });
+    });
+    if (d === 0 && i === 1) {
+      // khe tối giữa hai tảng, rộng vừa một người nghiêng mình; đáy có chút hơi lam
+      for (let y = 17; y < 42; y++) {
+        const r = 0.4 + 1.5 * Math.sin(((y - 14) / 30) * Math.PI * 0.8);
+        const x0 = 24 + Math.sin(y * 0.3) * 0.9;
+        for (let x = Math.round(x0 - r); x <= x0 + r; x++)
+          v.px(x, y, y > 37 && Math.abs(x - x0) < 1 ? BANG[0] : VIEN);
+      }
+    }
+  });
+  // nhũ băng rủ ở cả ba dáng, để rèm băng trước khe không phải dấu riêng
+  for (const [x, y, n] of [
+    [
+      [22, 19, 5],
+      [23, 18, 9],
+      [24, 18, 6],
+      [25, 19, 8],
+      [26, 21, 4],
+    ],
+    [
+      [23, 22, 6],
+      [24, 22, 8],
+      [25, 21, 4],
+    ],
+    [
+      [20, 20, 5],
+      [21, 20, 8],
+      [22, 21, 5],
+    ],
+  ][d])
+    for (let i = 0; i < n; i++) v.px(x, y + i, BANG[i === n - 1 ? 5 : x % 2 ? 4 : 3]);
+  uTuyet(v, 12, 43, 12, 4, d);
+  uTuyet(v, 37, 43, 11, 3.4, d + 3);
+  return v;
+}
+/** Dấu hiệu tự nhiên, càng gần khe càng nhiều: 0 cánh mai rơi trên tuyết (quanh đó không có cây mai), 1 vạt tuyết tan mỏng, 2 dấu chân dứt giữa chừng. */
+function dauHieu(_m, d) {
+  const v = new Tranh(32, 16);
+  if (d === 0)
+    for (let i = 0; i < 9; i++) {
+      const x = 2 + bam(i, 1, 141) * 27;
+      const y = 2 + bam(i, 2, 141) * 12;
+      v.px(x, y, HOA[0][3]);
+      v.px(x + 1, y, HOA[0][2]);
+      if (i % 3 === 0) v.px(x, y + 1, HOA[0][1]);
+    }
+  else if (d === 1) {
+    for (let y = 0; y < 16; y++)
+      for (let x = 0; x < 32; x++) {
+        const q =
+          ((x - 16) / 14) ** 2 +
+          ((y - 8 - Math.sin(x * 0.4) * 2) / 4.6) ** 2 +
+          (bam(x >> 1, y >> 1, 143) - 0.5) * 0.7;
+        if (q > 1) continue;
+        v.px(x, y, q > 0.6 ? TUYET[2] : bam(x >> 1, y, 145) > 0.5 ? DA[5] : TUYET[1]);
+      }
+    kho(
+      v,
+      [
+        [9, 10, 7, 5, -0.4, 2],
+        [10, 10, 11, 4, 0.2, 2],
+        [22, 11, 24, 6, 0.4, 2],
+      ],
+      TUNG,
+    );
+  } else
+    [
+      [3, 12],
+      [8, 8],
+      [13, 11],
+      [18, 6],
+      [23, 9],
+    ].forEach(([x, y], i) => {
+      for (const [a, b] of [
+        [0, 0],
+        [1, 0],
+        [0, 1],
+        [1, 1],
+        [2, 0],
+      ].slice(0, 5 - (i > 3 ? 2 : 0)))
+        v.px(x + a, y + b, TUYET[b ? 0 : 1]);
+    });
+  return v;
+}
+
 export const HINH = {
+  da_khe: { dang: 3, ve: daKhe },
+  dau_hieu: { dang: 3, ve: dauHieu },
   lu_tranh: { dang: 1, ve: lu },
   mai_co: { dang: 3, ve: mai },
   tung_ganh_tuyet: { dang: 3, ve: tung },
