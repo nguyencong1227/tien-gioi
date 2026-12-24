@@ -56,6 +56,10 @@ export class AvatarLayerStore {
   private readonly images = new Map<string, Slot<LayerImage>>();
   /** Tệp đã tải LỖI và chưa tải được lần nào sau đó: áo theo tên món có tờ ở đây thì vẽ bằng bộ theo bậc (`drawnSpec`). */
   private readonly missing = new Set<string>();
+  /** Khoá đang vẽ bằng bộ theo bậc vì tờ áo theo tên món lỗi -> tệp còn thiếu. Thường rỗng. */
+  private readonly fallback = new Map<string, string>();
+  /** Khoá từng vẽ thay thế -> khoá mới sau khi tờ của món tải lại được (`latest`). */
+  private readonly renamed = new Map<string, string>();
   /** Tệp lớp của từng khoá (tính một lần ở `register`): chạm / bỏ tờ tra ở đây, khỏi dựng lại bảng mỗi lần gọi. */
   private readonly filesOf = new Map<string, readonly string[]>();
   /** Lượt chạm gần nhất của từng tờ (số thứ tự tăng dần): nhỏ nhất = dùng lâu nhất = bỏ trước. */
@@ -76,13 +80,27 @@ export class AvatarLayerStore {
 
   /** Khoá nhận dạng chung hàng của ngoại hình này (đồng thời ghi nhớ để `assets(khoá)` dựng được) và bắt đầu nạp các tệp còn thiếu. */
   register(spec: AvatarLookSpec): string {
-    const key = avatarLookKey(spec, this.o.manifest);
+    const key = this.latest(avatarLookKey(spec, this.o.manifest));
     if (!this.specs.has(key)) {
       this.specs.set(key, spec);
       this.filesOf.set(key, Object.values(layerFilesOf(spec, this.o.manifest)));
     }
     this.touch(key);
     this.ensureLoading(key);
+    return key;
+  }
+
+  /**
+   * Khoá nên dùng BÂY GIỜ cho ngoại hình đã `register`. Bình thường là chính nó. Khoá đang vẽ thay thế thì thử lại tờ của món mỗi `retryMs`; tải được thì trả khoá MỚI: hàng đã ghép nhớ
+   * theo khoá, nên đổi khoá là ghép lại trọn bộ (giữ khoá cũ thì đứng mặc áo cũ, đi mặc áo mới). Gọi mỗi khung cho từng người nên phải rẻ.
+   */
+  latest(lookKey: string): string {
+    if (this.fallback.size === 0 && this.renamed.size === 0) return lookKey;
+    let key = lookKey;
+    for (let k = this.renamed.get(key); k !== undefined; k = this.renamed.get(key)) key = k;
+    const file = this.fallback.get(key);
+    if (file !== undefined && this.stale(this.images.get(file) ?? null, this.clock()))
+      this.ensureLoading(key);
     return key;
   }
 
@@ -109,6 +127,7 @@ export class AvatarLayerStore {
       palettes: layerPalettesOf(drawn, this.o.manifest),
     };
     this.built.set(lookKey, out);
+    if (drawn !== spec) this.fallback.set(lookKey, layerFilesOf(spec, this.o.manifest).outfit);
     return out;
   }
 
@@ -179,13 +198,27 @@ export class AvatarLayerStore {
           // dạng chỉ số màu khi đổi được (một byte / điểm thay vì bốn, #2580); không đổi được thì giữ RGBA
           const kept = toIndexed(img) ?? img;
           this.images.set(file, { state: "ready", value: kept });
-          this.missing.delete(file);
+          if (this.missing.delete(file)) this.recover(file);
           this.heldBytes += imageBytes(kept);
           this.trim();
         })
         .catch(() => {
           if (this.images.get(file) === slot) this.fail(file);
         });
+    }
+  }
+
+  /** Tờ từng lỗi đã về: mọi khoá đang vẽ thay thế vì nó có khoá mới, dựng lại từ đầu bằng tờ của món. */
+  private recover(file: string): void {
+    for (const [key, f] of this.fallback) {
+      if (f !== file) continue;
+      const spec = this.specs.get(key)!;
+      const next = `${key}#`;
+      this.specs.set(next, spec);
+      this.filesOf.set(next, Object.values(layerFilesOf(spec, this.o.manifest)));
+      this.touch(next);
+      this.renamed.set(key, next);
+      this.fallback.delete(key);
     }
   }
 

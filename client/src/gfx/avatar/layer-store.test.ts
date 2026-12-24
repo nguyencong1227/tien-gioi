@@ -461,6 +461,40 @@ describe("áo theo tên món tải lỗi thì lùi về hình cũ (#2378)", () =
     expect(a.palettes.outfit).toEqual(chuan.assets(kc)!.palettes.outfit);
   });
 
+  it("chỉ tờ của món hỏng rồi có lại: không hỏi trước `retryMs`, tải được thì có khoá MỚI vẽ đúng tờ của món; khoá cũ giữ nguyên hình cũ; người mặc sau dùng thẳng khoá mới", async () => {
+    const { store, calls, loi, time } = kho();
+    loi.mon = true;
+    const k = store.register(mac());
+    await flush();
+    store.assets(k);
+    await flush();
+    const cu = store.assets(k)!;
+    expect(cu).not.toBeNull();
+    const hoi = () => calls.filter((f) => f === MON).length;
+    time.now = 999;
+    for (let i = 0; i < 5; i++) expect(store.latest(k)).toBe(k);
+    expect(hoi()).toBe(1);
+    time.now = 1001; // vẫn hỏng: hỏi đúng một lần nữa, vẫn vẽ hình cũ
+    for (let i = 0; i < 5; i++) expect(store.latest(k)).toBe(k);
+    await flush();
+    expect(store.latest(k)).toBe(k);
+    expect(hoi()).toBe(2);
+    loi.mon = false;
+    time.now = 2002;
+    expect(store.latest(k)).toBe(k);
+    await flush();
+    const moi = store.latest(k);
+    expect(moi).not.toBe(k);
+    expect(store.assets(k)).toBe(cu);
+    const a = store.assets(moi)!;
+    expect(a.images.outfit).not.toBe(cu.images.outfit);
+    expect(a.palettes.outfit).not.toEqual(cu.palettes.outfit);
+    expect(store.register(mac())).toBe(moi);
+    time.now = 9999;
+    expect(store.latest(k)).toBe(moi);
+    expect(hoi()).toBe(3);
+  });
+
   it("kho đầy: tờ thay thế được tính là vừa dùng nên không bị bỏ ngay lúc về (không nạp đi nạp lại)", async () => {
     const IDX = 100 * 10 + 8; // tờ giả một màu: chỉ số + bảng hai mục
     const { store, calls, loi } = kho(7 * IDX);
