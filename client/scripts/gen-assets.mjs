@@ -1,5 +1,6 @@
 // Script sinh bộ asset pixel-art PNG + Phaser 3 JSON Atlas cho Tiên Giới (CC0 1.0).
 // Chạy lại bằng: npm run assets -w client (hoặc node client/scripts/gen-assets.mjs)
+import { BANG_VUNG, MA_DIA_HINH, netNen, TEN_KIEU_NEN, vanVung } from "./art/dia-hinh-vung.mjs";
 import { Buffer } from "node:buffer";
 import fs from "node:fs";
 import path from "node:path";
@@ -8668,6 +8669,7 @@ function vatPhamSheet(ids, k = 8) {
 // Bản tự làm KHÔNG vẽ tay 47 ô: một hàm sinh ô từ CHÍNH mặt nạ hàng xóm (mép đất lùi vào `R_MEP` px, góc lồi / lõm bo tròn, mép gợn nhẹ nhưng bằng 0 ở biên ô để hai ô kề nhau
 // khớp mép), nên thay được đúng từng ô của khối mà không đổi dữ liệu bản đồ hay logic ghép góc. CHƯA thay hình thật: chỉ ghi ảnh xem thử.
 const DIA_HINH_TU_LAM = {
+  ...Object.fromEntries(Object.entries(BANG_VUNG).map(([id, b]) => [id, { bo: 12, ...b }])), // 14 bản đồ còn lại: `art/dia-hinh-vung.mjs` (DH-02..15)
   lac_ha: {
     grass: { base: 0x9cb77e, dark: 0x86a068, light: 0xb2ca92 },
     dat: { base: 0xbfa078, dark: 0xa88a66, light: 0xd2b990 },
@@ -8686,6 +8688,8 @@ const LOAI_DIA_HINH = { dat: [0, 7], cat: [0, 0], dalat: [11, 7], nuoc: [0, 21] 
  */
 function vanDiaHinh(kind, t, x, y, d) {
   const rim = d <= R_MEP + 1.1;
+  const rieng = rim ? null : vanVung(kind, t, x, y, bam);
+  if (rieng !== null) return rieng;
   if (kind === "nuoc") {
     if (rim) return t.light;
     if (y % 8 === 3 && (x + Math.floor(y / 8) * 7) % 13 < 3) return t.light;
@@ -8728,6 +8732,10 @@ function drawGrassTuLam(mapId) {
   const g = DIA_HINH_TU_LAM[mapId].grass;
   const s = new Surface(16, 16);
   s.rect(0, 0, 16, 16, g.base);
+  if (g.kieu) {
+    for (const [x, y, tong] of netNen(g.kieu)) s.set(x, y, g[tong]);
+    return s;
+  }
   // hai KHÓM CỎ xoè như bản đang dùng (A dặn giữ cụm cỏ để nền không phẳng): mỗi khóm năm ngọn toả từ một gốc (ngọn giữa cao nhất, gốc dày 3 px), hai đốm sáng giữa các ngọn;
   // cộng một ngọn chữ V nhỏ. Tất cả nằm gọn trong ô (không chạm mép) để lặp liền mạch.
   for (const [x, y] of [
@@ -8781,7 +8789,8 @@ function drawTerrainTileTuLam(mapId, mask, kind = "dat") {
   const has = (i) => (c >> i) & 1;
   const [TL, T, TR, L, R, BL, B, BR] = [0, 1, 2, 3, 4, 5, 6, 7].map(has);
   const s = drawGrassTuLam(mapId);
-  const BO = 4;
+  // bán kính bo góc lồi: Lạc Hà (đã duyệt) 4; 14 bản đồ còn lại 12 = gần trọn ô, để bờ hồ và khúc đường xiên lượn mềm thay vì gãy bậc
+  const BO = pal.bo ?? 4;
   // gợn mép: lệch tối đa ~1 px, nhân cửa sổ sin để bằng 0 ở hai đầu cạnh (khớp với ô kề)
   const gon = (along, seed) =>
     (bam(Math.floor(along / 3), seed, 7) - 0.5) * 3.6 * Math.sin((Math.PI * (along + 0.5)) / 16);
@@ -8795,14 +8804,15 @@ function drawTerrainTileTuLam(mapId, mask, kind = "dat") {
       if (!L) d = Math.min(d, px + gon(y, 3));
       if (!R) d = Math.min(d, 16 - px + gon(y, 4));
       // góc lồi (hai cạnh kề đều thiếu): bo tròn
-      const k = R_MEP + BO;
-      const bo = (ax, ay) => {
+      const bo = (ax, ay, doi) => {
+        // cạnh đối cũng thiếu (dải hẹp, ô lẻ) thì bo tối đa nửa ô để hai góc không cắt nhau
+        const k = R_MEP + (doi ? Math.min(BO, 8 - R_MEP) : BO);
         if (ax < k && ay < k) d = Math.min(d, k - Math.hypot(k - ax, k - ay));
       };
-      if (!T && !L) bo(px, py);
-      if (!T && !R) bo(16 - px, py);
-      if (!B && !L) bo(px, 16 - py);
-      if (!B && !R) bo(16 - px, 16 - py);
+      if (!T && !L) bo(px, py, !B || !R);
+      if (!T && !R) bo(16 - px, py, !B || !L);
+      if (!B && !L) bo(px, 16 - py, !T || !R);
+      if (!B && !R) bo(16 - px, 16 - py, !T || !L);
       // góc lõm (hai cạnh có đất, ô chéo không): cỏ lấn vào một phần tư hình tròn
       if (T && L && !TL) d = Math.min(d, Math.hypot(px, py));
       if (T && R && !TR) d = Math.min(d, Math.hypot(16 - px, py));
@@ -14555,6 +14565,33 @@ if (tuLam >= 0) {
           co_goc: [moi.w, moi.h],
           so_khung: 1,
           ngay: "2026-12-06",
+        },
+      ],
+    };
+  }
+  // địa hình tự làm của 14 bản đồ còn lại (mục 95: thay nền dẫn xuất từ gói ngoài): CHỈ lên trang duyệt; tờ vá `o-<id>.png` chờ tick mới khai vào `DIA_HINH_TU_LAM` của
+  // `dung-tileset-world.py`, nên `hien-tai.png` vẫn cắt từ gói đang dùng
+  for (const [ma, id, ten] of MA_DIA_HINH) {
+    fs.mkdirSync(path.join(dir, ma), { recursive: true });
+    fs.writeFileSync(path.join(dir, ma, "hien-tai.png"), diaHinhCanh(id, false).toPNG());
+    const moi = diaHinhCanh(id, true);
+    fs.writeFileSync(path.join(dir, ma, "T.png"), moi.toPNG());
+    fs.writeFileSync(path.join(dir, ma, `o-${id}.png`), diaHinhTo(id).toPNG());
+    manifest.ma[ma] = {
+      doi_tuong: `Địa hình (nền, đường đất, cát, đá lát, nước) — ${ten}`,
+      hien_tai: {
+        anh: `${ma}/hien-tai.png`,
+        chu_thich: "đang dùng: bộ ô ghép góc dẫn xuất từ gói Ninja Adventure, cùng một cảnh thử",
+      },
+      phuong_an: [
+        {
+          chu: "T",
+          ten: "tự làm v1",
+          anh: `${ma}/T.png`,
+          chu_thich: `cảnh thử 14x9 ô vẽ bằng mã, sắc giữ như bản đồ đang có, nền ${TEN_KIEU_NEN[BANG_VUNG[id].grass.kieu]}`,
+          co_goc: [moi.w, moi.h],
+          so_khung: 1,
+          ngay: "2026-12-24",
         },
       ],
     };
