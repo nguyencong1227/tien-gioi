@@ -56,6 +56,20 @@ describe("đấu trường dùng hình vùng gốc", () => {
   );
 });
 
+describe("arenaSceneryCatalog", () => {
+  it("bỏ ĐÚNG vật cảnh không chặn (đình, tượng...), giữ cây, đá, thảm và phần còn lại của catalog", () => {
+    const c = sceneryFromPackJson(
+      json("client/public/packs/map-lac_ha/scenery.json"),
+      "lac_ha",
+    )!.catalog;
+    const rock = c.kinds.find((k) => k.group === "canh" && k.blocks)!;
+    const kinds = [...c.kinds, { ...rock, id: "lac_ha.canh.dinh_thu", blocks: false }];
+    const out = arenaSceneryCatalog({ ...c, kinds });
+    expect(out).toEqual(c);
+    expect(new Set(out.kinds.map((k) => k.group))).toEqual(new Set(["cay", "tham", "canh"]));
+  });
+});
+
 describe("nối ở WorldScene", () => {
   it("vào / ra đấu trường cùng gói thì không giải phóng gói và giữ texture", () => {
     const f = src.slice(src.indexOf("  public changeMap("));
