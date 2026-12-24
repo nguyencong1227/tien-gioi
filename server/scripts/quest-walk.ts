@@ -343,6 +343,15 @@ export interface HuntDiagInput {
   lootTried: number;
   /** Quái đích còn sống thấy được lúc hết hạn. */
   targetsAlive: number;
+  /** Số đòn đánh thường bot thực sự gửi trong bước săn (#2630). 0 = bot chưa bao giờ chém → kẹt tiếp cận, KHÔNG phải chậm. */
+  attacksSent: number;
+  /** Tổng khung 50 ms bot đứng trong tầm đánh (<=55 px) của quái đích (#2630). 0 = bot chưa từng tiếp cận được con nào (kẹt đường). */
+  attackRangeFrames: number;
+  /** Số quái đích bot đã hạ, ước qua các id từng chém rồi biến mất khỏi trạng thái (#2630). Có thể nhích cao nếu quái chạy khỏi vùng nhìn mà chưa chết. */
+  killsEst: number;
+  /** Vị trí bot lúc hết hạn (px), để biết bot có kẹt ở đâu (#2630). */
+  botX: number | null;
+  botY: number | null;
   hp: number | null;
   maxHp: number | null;
 }
@@ -367,9 +376,14 @@ export function huntDiag(i: HuntDiagInput): string {
     i.hp === null || i.maxHp === null
       ? "không thấy bot"
       : `${Math.round(i.hp)}/${Math.round(i.maxHp)}`;
+  const pos =
+    i.botX === null || i.botY === null
+      ? "không thấy bot"
+      : `bot (${Math.round(i.botX)}, ${Math.round(i.botY)})`;
   return (
     `[chẩn đoán săn: ${i.elapsedMs} ms / hạn ${i.budgetMs} ms; vật phẩm ${i.qtyStart} -> ${i.qtyNow}; ` +
-    `đồ rơi thấy ${i.lootVisible} (bỏ qua ${i.lootSkipped}, thử nhặt rồi mà còn nằm đất ${i.lootTried}); quái đích còn sống ${i.targetsAlive}; khí huyết bot ${hp}]`
+    `đồ rơi thấy ${i.lootVisible} (bỏ qua ${i.lootSkipped}, thử nhặt rồi mà còn nằm đất ${i.lootTried}); ` +
+    `đòn đánh ${i.attacksSent} (tầm ${i.attackRangeFrames} lượt); quái đích còn sống ${i.targetsAlive}; đã hạ ~${i.killsEst}; ${pos}; khí huyết bot ${hp}]`
   );
 }
 
@@ -1467,6 +1481,62 @@ export function stallLevel(stalledMs: number, after: readonly [number, number]):
 /** Bộ đếm dòng nối mở rộng tuần tra (như `botKitStats`): số lần nâng mức, mức cao nhất đã đạt, số điểm tuần tra trước / sau lần nâng gần nhất. */
 export const botPatrolStats = { widened: 0, level: 0, before: 0, after: 0 };
 
+/** Bộ đếm dòng nối "hướng cụm vùng chết" (như `botPatrolStats`): số lần bot chủ động bước về cụm quái >1000px CÓ đường. */
+export const botClusterStats = { steered: 0 };
+
+/** Khoảng cách tối đa chọn mục tiêu săn (cùng ngưỡng của khối chọn targetId): quái xa hơn nằm trong "vùng chết" bot KHÔNG thể chọn → chỉ patrol. */
+export const HUNT_SELECT_RADIUS = 1000;
+
+/**
+ * Chọn "mục tiêu hướng cụm" khi bot ở VÙNG CHẾT: không có mục tiêu path được trong `selectRadius` (mọi con đích đều xa hơn), nên trả con quái hợp lệ
+ * GẦN NHẤT ở NGOÀI vùng chọn (`d > selectRadius`). Bot chủ động tiến về phía con này mỗi khung để khép khoảng cách, thay vì chỉ tuần tra điểm cố định
+ * có thể trôi dạt ra xa hơn — vá flake #2630 (bot hết 150 s đầy máu, quái còn sống, KHÔNG tiếp cận được: mọi con `ho` ở >1000 px khỏi điểm vào →
+ * `targetId` luôn null → chỉ patrol điểm cố định, một hướng patrol bất lợi trôi về giới hạn 150 s). Trả null khi KHÔNG có quái đích nào ở ngoài vùng
+ * chọn (về tuần tra điểm cố định để tìm bãi quái). THUẦN theo tham số để test + đột biến răng.
+ */
+export function pickDeadZoneTarget(
+  meX: number,
+  meY: number,
+  monsters: Iterable<{ x: number; y: number; hp?: number; kind?: string }>,
+  isValid: (m: { x: number; y: number; hp?: number; kind?: string }) => boolean,
+  selectRadius = HUNT_SELECT_RADIUS,
+): { x: number; y: number } | null {
+  let best: { x: number; y: number } | null = null;
+  let bestDist = Infinity;
+  for (const m of monsters) {
+    if (!isValid(m)) continue;
+    const d = Math.hypot(m.x - meX, m.y - meY);
+    if (d <= selectRadius) continue; // trong vùng chọn mục tiêu — đã xử lý ở khối targetId phía trên
+    if (d < bestDist) {
+      bestDist = d;
+      best = { x: m.x, y: m.y };
+    }
+  }
+  return best;
+}
+
+/**
+ * Quyết định "hướng cụm vùng chết": từ con gần nhất ở NGOÀI vùng chọn (`cluster`), tính đường A* tới ô trống gần nó.
+ * Trả hướng bước (dx,dy) khi CÓ đường (`cells.length > 1`) — bot bước theo để khép khoảng cách; `null` khi KHÔNG có
+ * đường (con ở sau vách / nước, không tới được) → caller RƠI XUỐNG tuần tra điểm cố định (KHÔNG đẩy bot vào địa hình
+ * tới hết 150 s — tệ hơn trước khi có vá, A review #2636). THUẦN theo tham số để test + đột biến răng.
+ */
+export function deadZoneSteer(
+  grid: Grid,
+  meX: number,
+  meY: number,
+  cluster: { x: number; y: number },
+): { dx: number; dy: number } | null {
+  const goals = freeCellsNear(grid, cluster.x, cluster.y);
+  const pathRes = planPath(grid, meX, meY, goals);
+  if (!pathRes || pathRes.cells.length <= 1) return null; // KHÔNG có đường: rơi xuống tuần tra, KHÔNG đẩy vào địa hình
+  const nextCell = pathRes.cells[1];
+  const nx = ((nextCell % grid.w) + 0.5) * 32;
+  const ny = (Math.floor(nextCell / grid.w) + 0.5) * 32;
+  const ang = Math.atan2(ny - meY, nx - meX);
+  return { dx: Math.cos(ang), dy: Math.sin(ang) };
+}
+
 /** Chạy một nhiệm vụ trên Colyseus Server thật với bot client */
 export async function walkSingleQuest(
   client: Client,
@@ -1945,6 +2015,12 @@ export async function walkSingleQuest(
       let seq = 0;
       const pickupAttempts = new Map<string, number>();
       const lootApproachFrames = new Map<string, number>();
+      // Chẩn đoán săn (#2630): bot hết 150 s mà HP đầy, không thấy đồ rơi, quái đích còn sống → nghi bot KHÔNG tiếp cận/đánh được (kẹt đường) chứ không phải chậm.
+      // Đếm trực tiếp các tín hiệu đó để lần tái hiện dưới tải biết gốc rễ thay vì đoán.
+      let huntAttacks = 0; // số đòn đánh thường bot thực sự gửi (đã qua throttle 350 ms)
+      let attackRangeFrames = 0; // tổng khung 50 ms bot đứng trong tầm đánh (<=55 px) của quái đích — 0 = chưa bao giờ tiếp cận được con nào
+      const hitIds = new Set<string>(); // id quái đích bot đã chém trong tầm
+      const countedKillIds = new Set<string>(); // id đã tính vào huntKills (tránh đếm trùng)
 
       const getItemQty = () => {
         if (!collectItemId) return 0;
@@ -2293,12 +2369,15 @@ export async function walkSingleQuest(
           }
 
           if (dist <= 55) {
+            attackRangeFrames++; // vào tầm đánh — dù throttle hay chưa tới lượt chém
             if (now >= nextAttackAt) {
               const monObj = room!.state.monsters?.get(targetId);
               log(
                 `[COMBAT] Chém quái '${monObj?.kind ?? targetId}' (HP: ${monObj?.hp}), dist: ${dist.toFixed(1)}`,
               );
               room!.send("attack", { angle });
+              hitIds.add(targetId); // ghi lại con này đã bị bot chém (dùng đếm quái hạ ở cuối vòng)
+              huntAttacks++;
               nextAttackAt = now + 350;
             }
             if (now >= nextSwordAt && me.mp >= 20) {
@@ -2308,6 +2387,32 @@ export async function walkSingleQuest(
           }
           await new Promise((res) => setTimeout(res, 50));
           continue;
+        }
+
+        // Không có mục tiêu path được trong 1000px. Nếu vẫn còn thấy quái đích ở NGOÀI vùng chọn (vùng chết >1000px),
+        // chủ động hướng về con gần nhất CÓ đường mỗi khung để khép khoảng cách — thay vì chỉ tuần tra điểm cố định có
+        // thể trôi dạt ra xa hơn (flake #2630: bot hết 150 s đầy máu, quái còn sống, KHÔNG tiếp cận được vì mọi con `ho`
+        // ở >1000 px khỏi điểm vào → targetId luôn null → chỉ patrol). CHỈ lái khi CÓ đường (`deadZoneSteer` trả hướng);
+        // KHÔNG có đường (con sau vách / nước) thì KHÔNG `continue` — để RƠI XUỐNG tuần tra điểm cố định, KHÔNG đẩy bot
+        // vào địa hình tới hết 150 s (tệ hơn trước khi vá; A review #2636). Chỉ khi KHÔNG có quái đích nào ở ngoài vùng
+        // chọn mới về tuần tra điểm cố định để tìm bãi quái.
+        // Lưu ý (A, #2636): bot chỉ biết quái trong vùng nhìn (VIEW_ENTER=1100 / VIEW_EXIT=1300, `interest.ts`), nên
+        // nhánh này chỉ phủ dải ~1000-1300 px — quái xa hơn 1300 px chưa hiện nên không lái được (chờ patrol khép lại).
+        const cluster = pickDeadZoneTarget(
+          me.x,
+          me.y,
+          room!.state.monsters?.values() ?? [],
+          isValidTarget,
+        );
+        if (cluster) {
+          const dir = deadZoneSteer(gridOf(mapObj), me.x, me.y, cluster);
+          if (dir) {
+            botClusterStats.steered++;
+            room!.send("input", { seq: ++seq, dx: dir.dx, dy: dir.dy });
+            await new Promise((res) => setTimeout(res, 50));
+            continue;
+          }
+          // Không có đường tới con gần nhất ở vùng chết: KHÔNG continue — rơi xuống tuần tra điểm cố định bên dưới.
         }
 
         // Tuần tra có tìm đường A* tránh vật cản tới bãi quái
@@ -2373,9 +2478,21 @@ export async function walkSingleQuest(
         (id) => room!.state.loot?.has(id) === true,
       );
       let targetsAlive = 0;
-      room!.state.monsters?.forEach((m: any) => {
-        if (isValidTarget(m)) targetsAlive++;
+      const aliveTargetIds = new Set<string>();
+      room!.state.monsters?.forEach((m: any, id: string) => {
+        if (isValidTarget(m)) {
+          targetsAlive++;
+          aliveTargetIds.add(id);
+        }
       });
+      // Quái hạ (ước): id bot đã chém (`hitIds`) mà bây giờ KHÔNG còn là mục tiêu sống → đã chết/biến. Dùng set đếm-trùng để không tính hai lần nếu quái cùng id tồn tại lâu trong state.
+      let huntKills = 0;
+      for (const id of hitIds) {
+        if (!aliveTargetIds.has(id) && !countedKillIds.has(id)) {
+          huntKills++;
+          countedKillIds.add(id);
+        }
+      }
       const diag = huntDiag({
         elapsedMs: Date.now() - huntStart,
         budgetMs: huntTimeoutMs,
@@ -2385,6 +2502,11 @@ export async function walkSingleQuest(
         lootSkipped,
         lootTried,
         targetsAlive,
+        attacksSent: huntAttacks,
+        attackRangeFrames,
+        killsEst: huntKills,
+        botX: meEnd ? meEnd.x : null,
+        botY: meEnd ? meEnd.y : null,
         hp: meEnd ? meEnd.hp : null,
         maxHp: meEnd ? meEnd.maxHp : null,
       });

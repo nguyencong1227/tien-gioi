@@ -19,9 +19,11 @@ import { LookPreview, type PreviewStatus } from "../look-preview";
 import { withFocusKept } from "../panel-nav";
 import { $ } from "../ui-util";
 import {
+  ROOT_PALETTE_KEYS,
   WARDROBE_SLOTS,
   clickedCode,
   dyeChange,
+  paletteChange,
   lookSetPayload,
   pickSlot,
   readWardrobe,
@@ -29,9 +31,10 @@ import {
   reconcileLook,
   wardrobeView,
   wearChange,
+  type RootPaletteKey,
   type SentLook,
 } from "../wardrobe";
-import { fillDye, fillItems, fillSlotTabs } from "../wardrobe-ui";
+import { fillDye, fillItems, fillRootPalette, fillSlotTabs } from "../wardrobe-ui";
 
 export interface WardrobeDeps {
   /** Gắn nút chạm / chuột (cùng `bindTap` của `UI.init`: chống click ma sau lần chạm). */
@@ -99,6 +102,7 @@ function render(): void {
   withFocusKept($(MODAL_ID), () => {
     fillSlotTabs($("wd-tabs"), views, slot!);
     fillItems($("wd-items"), sv);
+    fillRootPalette($("wd-pal"), current!);
     fillDye($("wd-dye"), current!);
   });
   $("wd-status").textContent = wd
@@ -172,6 +176,14 @@ export function init(d: WardrobeDeps): void {
     const to = sv && clickedCode(sv, code);
     if (to === undefined) return; // mục khoá / đã gỡ: không gửi gì
     apply(wearChange(current, gender, wd?.owned ?? new Set<string>(), slot, to, table));
+  });
+
+  // Màu da / mắt / tóc (#2658 phần c): khoá ô lấy từ HTML phải nằm trong `ROOT_PALETTE_KEYS`
+  $("wd-pal").addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement | null)?.closest<HTMLElement>("[data-pal-step]");
+    const key = b?.closest<HTMLElement>("[data-pal-key]")?.dataset.palKey;
+    if (!b || !current || !key || !(ROOT_PALETTE_KEYS as readonly string[]).includes(key)) return;
+    apply(paletteChange(current, gender, key as RootPaletteKey, Number(b.dataset.palStep), table));
   });
 
   $("wd-dye").addEventListener("click", (e) => {

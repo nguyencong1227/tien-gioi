@@ -1,12 +1,13 @@
 // ICON VẬT PHẨM TỰ LÀM (#1828, 2D-4; QUYET_DINH_M3 mục 78 / 79): mẫu phong cách (đan + bộ I) rồi trang bị bộ II / III (`drawItemIconTuLam` ở `client/scripts/gen-assets.mjs`). Giữ cỡ 24x24 và bóng đổ
 // của `drawItemIcon` (thay được mà không sửa logic), chỉ vào TRANG DUYỆT (`docs/art/tu-lam/<mã>/T.png`), CHƯA vào `atlas.png` / `items/` khi người dùng chưa tick.
 // Test chạy `--xem-thu-tu-lam` / `--tu-lam` rồi giải mã PNG.
-import { execFileSync } from "node:child_process";
+import { execFile } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
 import zlib from "node:zlib";
 import { LEARNABLE_SKILLS } from "@tien-gioi/shared";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -322,8 +323,11 @@ const CASES = [
   ["kinh_tu_truc_phi_diep", "VP-266", 0x241a12],
   ["kinh_kho_vinh_nhat_niem", "VP-267", 0x241a12],
   ["kinh_thien_loi_cuu_giang", "VP-268", 0x241a12],
+  // Đợt 9 (24/12; hai chiêu vô sắc none r5/r6 lấp ô ZERO #2039): cùng khung sách khâu chỉ, bìa màu xám theo hệ none, dấu sinh từ id
+  ["kinh_van_hon_chu", "VP-269", 0x241a12],
+  ["kinh_khai_thien_quyen", "VP-270", 0x241a12],
 ] as const;
-/** Lần duyệt 14/12 (QUYET_DINH_M3 mục 81) gồm VP-001..236 và lần duyệt 21/12 (mục 86, #2366) gồm VP-237..264: các mã này ĐÃ vào game. `CHO_TICK` = mã CHỜ người dùng tick (chỉ ở trang duyệt, `VAT_PHAM_CHO_TICK` trong gen-assets.mjs): VP-265..268 (đợt 8, #2039). */
+/** Lần duyệt 14/12 (QUYET_DINH_M3 mục 81) gồm VP-001..236 và lần duyệt 21/12 (mục 86, #2366) gồm VP-237..264: các mã này ĐÃ vào game. `CHO_TICK` = mã CHỜ người dùng tick (chỉ ở trang duyệt, `VAT_PHAM_CHO_TICK` trong gen-assets.mjs): VP-265..270 (đợt 8 + đợt 9, #2039). */
 const MA_DA_DUYET_TOI = 264;
 const DA_TICK = CASES.filter(([, ma]) => Number(ma.slice(3)) <= MA_DA_DUYET_TOI);
 const CHO_TICK = CASES.filter(([, ma]) => Number(ma.slice(3)) > MA_DA_DUYET_TOI);
@@ -331,18 +335,22 @@ const FANG = 0xf6f0e2;
 
 let img: Record<string, Img>;
 let outDir: string;
-beforeAll(() => {
+beforeAll(async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-vp-"));
   outDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-vp-out-"));
-  execFileSync(process.execPath, [SCRIPT, "--xem-thu-tu-lam", dir], { stdio: "pipe" });
-  execFileSync(process.execPath, [SCRIPT, "--tu-lam", outDir], { stdio: "pipe" });
+  // hai lượt vẽ độc lập: chạy song song (#2724)
+  const chay = promisify(execFile);
+  await Promise.all([
+    chay(process.execPath, [SCRIPT, "--xem-thu-tu-lam", dir]),
+    chay(process.execPath, [SCRIPT, "--tu-lam", outDir]),
+  ]);
   img = {};
   for (const f of fs.readdirSync(dir))
     if (f.startsWith("vp-"))
       img[f.replace(/\.png$/, "")] = decode(fs.readFileSync(path.join(dir, f)));
   fs.rmSync(dir, { recursive: true, force: true });
   return () => fs.rmSync(outDir, { recursive: true, force: true });
-}, 60000);
+}, 180_000);
 
 const cu = (id: string) => img[`vp-cu-${id}`]!;
 const moi = (id: string) => img[`vp-moi-${id}`]!;
@@ -511,7 +519,14 @@ describe("icon vật phẩm tự làm: khung chung", () => {
     expect([...m![1]!.matchAll(/"([a-z_]+)"/g)].map((x) => x[1])).toEqual(
       CHO_TICK.map(([id]) => id),
     );
-    expect(CHO_TICK.map(([, ma]) => ma)).toEqual(["VP-265", "VP-266", "VP-267", "VP-268"]);
+    expect(CHO_TICK.map(([, ma]) => ma)).toEqual([
+      "VP-265",
+      "VP-266",
+      "VP-267",
+      "VP-268",
+      "VP-269",
+      "VP-270",
+    ]);
     expect(DA_TICK.length).toBe(264);
   });
   it("lần duyệt 21/12 (mục 86): đủ 28 mã VP-237..264 ĐÃ vào game", () => {
@@ -1146,6 +1161,8 @@ const KQ6 = MA_MOI.filter(([, ma]) => Number(ma.slice(3)) >= 258 && Number(ma.sl
 const KQ7 = MA_MOI.filter(([, ma]) => Number(ma.slice(3)) >= 261 && Number(ma.slice(3)) <= 264);
 /** Kinh quyển đợt 8 (sách của chiêu lấp ô hệ mỏng kim r6 / mộc r5-6 / lôi r6 #2039; mã mới VP-265..268): cùng khung sách khâu chỉ, bìa màu theo hệ, dấu sinh từ id. */
 const KQ8 = MA_MOI.filter(([, ma]) => Number(ma.slice(3)) >= 265 && Number(ma.slice(3)) <= 268);
+/** Kinh quyển đợt 9 (hai chiêu vô sắc none r5/r6 lấp ô ZERO #2039; mã mới VP-269..270): cùng khung sách khâu chỉ, bìa màu xám theo hệ none, dấu sinh từ id. */
+const KQ9 = MA_MOI.filter(([, ma]) => Number(ma.slice(3)) >= 269 && Number(ma.slice(3)) <= 270);
 /** Đan dược + phù đợt 3 (món thêm sau lần duyệt 14/12; mã mới VP-243..257): giữ dáng + khối + viền; tám phù hệ có dải đầu + dấu riêng, hai đan bậc trên có đai kim, Lôi Âm Đan có tia sét. Kinh quyển đợt 6 (VP-258..260) cũng mã >= 243 nhưng KHÔNG thuộc đợt này nên giới hạn trên ở 257. */
 const DP3 = MA_MOI.filter(([, ma]) => Number(ma.slice(3)) >= 243 && Number(ma.slice(3)) <= 257);
 const KEEP_ALL = [...KEEP_SHAPE, ...KEEP_PHU, ...KEEP_NL, ...KEEP_TL, ...KEEP_NL2] as const;
@@ -1173,7 +1190,7 @@ describe("kinh quyển tự làm: một khung SÁCH KHÂU CHỈ chung, giữ bì
       x[1],
       x[2],
     ]);
-    expect(rows2.length).toBe(30);
+    expect(rows2.length).toBe(32);
     expect([...rows, ...rows2]).toEqual(SACH.map(([id, ma]) => [id, ma]));
   });
   it("đợt 4: đủ 13 quyển Luyện Hư -> Độ Kiếp, mã liền nhau VP-224..236, tên sách ở trang duyệt không trùng và đúng `bookName` của chiêu", () => {
@@ -1236,6 +1253,19 @@ describe("kinh quyển tự làm: một khung SÁCH KHÂU CHỈ chung, giữ bì
     };
     expect(new Set(KQ8.map(([, ma]) => mf.ma[ma]!.doi_tuong)).size).toBe(4);
     for (const [id, ma] of KQ8) {
+      const skill = LEARNABLE_SKILLS.find((s) => `kinh_${s.id}` === id);
+      expect(skill, id).toBeDefined();
+      expect(mf.ma[ma]!.doi_tuong, id).toBe(skill!.bookName);
+    }
+  });
+  it("đợt 9: đủ 2 quyển mới (lấp hai ô vô sắc none r5/r6), mã liền nhau VP-269..270, tên sách ở trang duyệt không trùng và đúng `bookName` của chiêu", () => {
+    expect(KQ9.map(([, ma]) => ma)).toEqual(Array.from({ length: 2 }, (_, i) => `VP-${269 + i}`));
+    expect(KQ9.every(([id, , ink]) => id.startsWith("kinh_") && ink === 0x241a12)).toBe(true);
+    const mf = JSON.parse(fs.readFileSync(path.join(outDir, "manifest.json"), "utf-8")) as {
+      ma: Record<string, { doi_tuong?: string }>;
+    };
+    expect(new Set(KQ9.map(([, ma]) => mf.ma[ma]!.doi_tuong)).size).toBe(2);
+    for (const [id, ma] of KQ9) {
       const skill = LEARNABLE_SKILLS.find((s) => `kinh_${s.id}` === id);
       expect(skill, id).toBeDefined();
       expect(mf.ma[ma]!.doi_tuong, id).toBe(skill!.bookName);

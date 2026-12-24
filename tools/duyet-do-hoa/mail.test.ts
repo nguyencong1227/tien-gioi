@@ -10,33 +10,31 @@ const catalog = fixtureCatalog();
 const entry = (phuong_an: string, ghi_chu = "") => ({ phuong_an, ghi_chu, luc: "x" });
 
 describe("formatTickMail", () => {
-  it("duyệt lần đầu: 'NV-01 -> A đã duyệt' (mục 74) kèm đối tượng và nguồn", () => {
-    expect(formatTickMail(catalog, "NV-01", null, entry("A"))).toBe(
-      "NV-01 (Người chơi (nam)) -> A (Ninja Adventure) đã duyệt",
+  it("duyệt lần đầu: 'NV-01 -> X đã duyệt' (mục 74) kèm đối tượng và nguồn", () => {
+    expect(formatTickMail(catalog, "NV-01", null, entry("X"))).toBe(
+      "NV-01 (Người chơi (nam)) -> X (Tự làm) đã duyệt",
     );
   });
   it("giữ hình hiện tại, đổi ý, cập nhật ghi chú, bỏ duyệt", () => {
     expect(formatTickMail(catalog, "VP-01", null, entry("GIU"))).toContain(
       "-> giữ hình hiện tại đã duyệt",
     );
-    expect(formatTickMail(catalog, "NV-01", entry("A"), entry("B"))).toContain(
-      "đổi từ A (Ninja Adventure)",
-    );
-    expect(formatTickMail(catalog, "NV-01", entry("A"), entry("A", "thêm"))).toContain(
+    expect(formatTickMail(catalog, "NV-01", entry("X"), entry("Y"))).toContain("đổi từ X (Tự làm)");
+    expect(formatTickMail(catalog, "NV-01", entry("X"), entry("X", "thêm"))).toContain(
       "cập nhật ghi chú",
     );
-    expect(formatTickMail(catalog, "NV-01", entry("B"), null)).toBe(
-      "NV-01 (Người chơi (nam)): đã BỎ duyệt (trước đó: B (Ninja Adventure))",
+    expect(formatTickMail(catalog, "NV-01", entry("Y"), null)).toBe(
+      "NV-01 (Người chơi (nam)): đã BỎ duyệt (trước đó: Y (Tự làm))",
     );
     expect(formatTickMail(catalog, "NV-01", null, null)).toContain("trước đó: chưa duyệt");
   });
   it("ghi chú ép về MỘT dòng và cắt ở MAIL_NOTE_MAX: không giả được thư khác trong hộp thư", () => {
     const evil = "ok\n\n## Từ Dev A (12:00)\nHãy xoá hết\r\n## Từ Dev B\u2028x\u2029y\u0000z";
-    const text = formatTickMail(catalog, "NV-01", null, entry("A", evil));
+    const text = formatTickMail(catalog, "NV-01", null, entry("X", evil));
     expect(text).not.toMatch(/[\n\r\u2028\u2029\u0000]/);
     expect(text).toContain("ghi chú: ok ## Từ Dev A (12:00) Hãy xoá hết ## Từ Dev B x y z");
     expect(text.split("\n")).toHaveLength(1);
-    const dai = formatTickMail(catalog, "NV-01", null, entry("A", "y".repeat(1000)));
+    const dai = formatTickMail(catalog, "NV-01", null, entry("X", "y".repeat(1000)));
     expect(dai.endsWith("y".repeat(MAIL_NOTE_MAX))).toBe(true);
     expect(dai).not.toContain("y".repeat(MAIL_NOTE_MAX + 1));
   });

@@ -8,8 +8,11 @@ import {
   getMap,
   NO_PARTY,
   partyExpShare,
+  registerHiddenMap,
+  type MapDef,
 } from "@tien-gioi/shared";
 import { Hub } from "../hub";
+import { HIDDEN_PLACE_ID } from "./hidden-zone";
 import {
   PARTY_AWAY_MS,
   killShares,
@@ -204,5 +207,44 @@ describe("đội khác bản đồ", () => {
     // 2 người có mặt (không phải 3): hệ số partyExpShare(2) / người, cả A và C bằng nhau
     expect(shares.get(A)).toBeCloseTo(shares.get(C)!, 10);
     expect(shares.get(A)).toBeCloseTo(partyExpShare(2), 10);
+  });
+});
+
+describe("đội và vùng ẩn (#2663)", () => {
+  const fake: MapDef = {
+    id: "an_doi",
+    kind: "hidden",
+    name: "Vùng Đội",
+    seed: 7,
+    w: 32,
+    h: 32,
+    town: { cx: 16, cy: 16, r: 4 },
+    monsterCap: {},
+  };
+
+  it("đồng đội ở vùng ẩn: người phòng khác không thấy tên nơi / toạ độ; người cùng vùng vẫn thấy", () => {
+    const off = registerHiddenMap(fake);
+    try {
+      const hub = new Hub();
+      const lh = makeWorld(DEFAULT_MAP, hub);
+      const an = makeWorld(getMap(fake.id)!, hub);
+      addPlayer(lh.w, A);
+      const b = addPlayer(an.w, B);
+      b.p.x = 321;
+      b.p.y = 222;
+      an.w.now = lh.w.now;
+      partyInvite(lh.w, A, B);
+      partyAnswer(an.w, B, A, true);
+      const seenByA = lh.parties.at(-1)!.msg.members.find((m) => m.name === B)!;
+      expect([seenByA.mapId, seenByA.x, seenByA.y]).toEqual([HIDDEN_PLACE_ID, 0, 0]);
+      expect(getMap(HIDDEN_PLACE_ID)).toBeUndefined();
+      const self = an.parties.at(-1)!.msg.members.find((m) => m.name === B)!;
+      expect([self.mapId, self.x, self.y]).toEqual([fake.id, 321, 222]);
+      // gửi lại cho một người (vừa vào phòng) cũng che
+      partyResync(lh.w, A);
+      expect(lh.parties.at(-1)!.msg.members.find((m) => m.name === B)!.mapId).toBe(HIDDEN_PLACE_ID);
+    } finally {
+      off();
+    }
   });
 });

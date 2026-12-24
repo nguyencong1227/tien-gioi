@@ -1,6 +1,6 @@
 // Phục vụ ảnh cho trang duyệt: CHỈ từ thư mục trong DANH SÁCH CHO PHÉP, chống path traversal, chỉ đuôi ảnh, không liệt kê thư mục.
-//  - `/anh/<đường dẫn>`: thư mục preview riêng (/mnt/data/assets-private/preview): ảnh GÓI RIÊNG, chỉ phục vụ qua Tailscale, KHÔNG nằm trong git / client/public / dist / Docker;
-//  - `/repo/<đường dẫn>`: ảnh trong repo (docs/art/huong-moi: tờ tổng hợp công khai).
+//  - `/anh/<đường dẫn>`: hình HIỆN TẠI trong repo (docs/art/huong-moi/hien-tai);
+//  - `/tulam/<đường dẫn>`: bản tự làm của Dev I trong repo (docs/art/tu-lam).
 // Quy trình: giải mã phần trăm MỘT lần (hỏng thì từ chối) -> từ chối NUL, "\\", đoạn rỗng / "." / ".." -> kiểm đuôi -> path.resolve + tiền tố thư mục gốc -> realpath CẢ HAI và kiểm tiền tố lần nữa
 // (symlink trỏ ra ngoài bị chặn) -> phải là tệp thường.
 import fs from "node:fs/promises";
@@ -30,7 +30,7 @@ export function safeSegments(rest) {
 }
 
 /**
- * `roots` = [{ prefix: "anh", dir: "/mnt/.../preview" }, ...]. `resolve(pathname)` trả `{ file, type }` hoặc null (không có / không được phép: cùng một câu trả lời 404, không lộ lý do).
+ * `roots` = [{ prefix: "anh", dir: "docs/art/huong-moi" }, ...]. `resolve(pathname)` trả `{ file, type }` hoặc null (không có / không được phép: cùng một câu trả lời 404, không lộ lý do).
  */
 export function createImageResolver(roots) {
   const table = new Map(roots.map((r) => [r.prefix, path.resolve(r.dir)]));

@@ -190,3 +190,114 @@ export class Man {
     return this;
   }
 }
+
+// --- Phép vẽ hay dùng (từ lô Băng + Phong) ---
+/** Điểm cách (x, y) đoạn `r` theo hướng `g`. */
+export const doi = (x, y, g, r) => [x + Math.cos(g) * r, y + Math.sin(g) * r];
+/** Đoạn [a, b] (0..1) của một đường đã lấy mẫu. */
+export const khuc = (ds, a, b) =>
+  ds.slice(Math.floor(kep(a) * (ds.length - 1)), Math.floor(kep(b) * (ds.length - 1)) + 1);
+/** Một nét thuôn đổ thẳng ra màn. */
+export const net = (m, ds, rong, bac, mo = 1, gia = undefined) => {
+  if (ds.length > 1 && mo > 0) m.do(new Truong(m.w, m.h).net(ds, rong, gia), bac, mo);
+};
+
+// --- Phép vẽ gom từ lô Lôi + Âm và Vô sắc ---
+/** Đường sét gãy khúc từ `a` tới `b`: `n` khúc, lệch ngang tối đa `lech`, `hat` đổi dáng. */
+export function gay(a, b, n, lech, hat) {
+  const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+  const L = Math.hypot(dx, dy) || 1;
+  return Array.from({ length: n + 1 }, (_, i) => {
+    const t = i / n;
+    const e = i === 0 || i === n ? 0 : (i % 2 ? 1 : -1) * (0.35 + bam(i, hat) * 0.65) * lech;
+    return [a[0] + dx * t - (dy / L) * e, a[1] + dy * t + (dx / L) * e];
+  });
+}
+/** Mờ dần `n` hàng trên cùng: thứ rơi từ ngoài khung vào không bị cắt ngang. */
+export function moTren(m, n) {
+  for (let y = 0; y < n; y++) for (let x = 0; x < m.w; x++) m.data[(y * m.w + x) * 4 + 3] *= y / n;
+  return m;
+}
+/** Bậc màu ba nấc: lõi, thân, quầng. */
+export const bac3 = (l, s, q, a = 255, aq = 150) => [
+  [0.62, l, a],
+  [0.3, s, a],
+  [0, q, aq],
+];
+
+/** Khép một vòng điểm điều khiển thành đường cong mềm (Catmull-Rom); điểm có phần tử thứ ba = góc nhọn. */
+export function vongMem(P, n = 7) {
+  const out = [];
+  const N = P.length;
+  for (let i = 0; i < N; i++) {
+    const [a, b, c, d] = [P[(i + N - 1) % N], P[i], P[(i + 1) % N], P[(i + 2) % N]];
+    const t1 = [0, 1].map((j) => (b[2] ? 0 : (c[j] - a[j]) / 2));
+    const t2 = [0, 1].map((j) => (c[2] ? 0 : (d[j] - b[j]) / 2));
+    for (let q = 0; q < n; q++) {
+      const t = q / n;
+      const [t2_, t3] = [t * t, t * t * t];
+      out.push(
+        [0, 1].map(
+          (j) =>
+            (2 * t3 - 3 * t2_ + 1) * b[j] +
+            (t3 - 2 * t2_ + t) * t1[j] +
+            (3 * t2_ - 2 * t3) * c[j] +
+            (t3 - t2_) * t2[j],
+        ),
+      );
+    }
+  }
+  return out;
+}
+/** Tô kín một vòng mềm. `mau(x, y, e)` trả màu hoặc [màu, alpha]; `e` = khoảng cách tới mép (px). `vien` = màu viền. */
+export function mang(m, P, mau, vien = null, a = 255, day = 1.1) {
+  const V = vongMem(P);
+  const xs = V.map((p) => p[0]);
+  const ys = V.map((p) => p[1]);
+  const [x0, x1] = [Math.max(0, Math.floor(Math.min(...xs))), Math.min(m.w - 1, Math.max(...xs))];
+  const [y0, y1] = [Math.max(0, Math.floor(Math.min(...ys))), Math.min(m.h - 1, Math.max(...ys))];
+  for (let y = y0; y <= y1; y++)
+    for (let x = x0; x <= x1; x++) {
+      const [u, v] = [x + 0.5, y + 0.5];
+      let trong = false;
+      let e = 1e9;
+      for (let i = 0, j = V.length - 1; i < V.length; j = i++) {
+        const [ax, ay] = V[i];
+        const [bx, by] = V[j];
+        if (ay > v !== by > v && u < ((bx - ax) * (v - ay)) / (by - ay) + ax) trong = !trong;
+        const [dx, dy] = [bx - ax, by - ay];
+        const t = kep(((u - ax) * dx + (v - ay) * dy) / (dx * dx + dy * dy || 1));
+        e = Math.min(e, Math.hypot(u - ax - dx * t, v - ay - dy * t));
+      }
+      if (!trong) continue;
+      const c = vien !== null && e < day ? vien : typeof mau === "function" ? mau(u, v, e) : mau;
+      if (c === null) continue;
+      if (Array.isArray(c)) m.phu(x, y, c[0], (c[1] * a) / 255);
+      else m.phu(x, y, c, a);
+    }
+}
+/** Dán màn `n` lên `m`, giữ điểm mà `loc(x, y)` cho qua (trả hệ số alpha). */
+export function dan(m, n, loc = () => 1) {
+  return m.to((x, y) => {
+    const i = (Math.floor(y) * m.w + Math.floor(x)) * 4;
+    if (!n.data[i + 3]) return null;
+    const q = loc(x, y);
+    return q > 0
+      ? [(n.data[i] << 16) | (n.data[i + 1] << 8) | n.data[i + 2], n.data[i + 3] * q]
+      : null;
+  });
+}
+/** Giọt máu: đầu tròn dưới, đuôi nhọn theo hướng `g` ngược lại. */
+export function giot(m, x, y, r, g, mo = 1, C = [0xff8c84, 0xc81830, 0x5c0818]) {
+  net(
+    m,
+    [doi(x, y, g + Math.PI, r * 2.6), [x, y]],
+    (t) => 0.3 + t * t * r,
+    [
+      [0.35, C[1], 255],
+      [0, C[2], 245],
+    ],
+    mo,
+  );
+  if (r > 1.4) m.phu(x - r * 0.35, y - r * 0.35, C[0], 255 * mo);
+}

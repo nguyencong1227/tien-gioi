@@ -20,7 +20,8 @@ import {
 } from "./auth";
 import { genderPickHtml, readPendingGender, writePendingGender } from "./gender-pick";
 import { avatarLayersOn } from "./gfx/avatar/avatar-flag";
-import { mountLookPick } from "./look-pick-ui";
+import { dropLookPick, reserveLookPick } from "./look-pick-host";
+import { loadUiPanels } from "./panels-loader";
 import { browserPreviewDeps, fillGenderPreviews } from "./gender-preview";
 import { xianxiaMaleEnabled } from "./gfx/body-pack";
 import { setGdIcon, setGdText, type GdTextTarget } from "./gd-icon";
@@ -68,6 +69,20 @@ function clearAllErrors() {
   }
 }
 
+/**
+ * Màn đang hiện có bảng chọn ngoại hình (`.look-pick`, chỉ dựng khi `?avatar=lop`) thì thẻ đăng nhập mang lớp `login-look` để máy tính nới rộng cho xem trước lớn (#2658).
+ * Gọi sau mỗi lần đổi màn và sau khi dựng bảng; không có bảng thì lớp bị gỡ, thẻ giữ cỡ cũ.
+ */
+export function syncLoginWide(): void {
+  if (typeof document === "undefined") return;
+  document
+    .getElementById("login")
+    ?.classList.toggle(
+      "login-look",
+      !!document.querySelector(".auth-view:not([hidden]) .look-pick"),
+    );
+}
+
 export function switchAuthView(view: AuthView) {
   activeView = view;
   if (typeof document === "undefined") return;
@@ -87,6 +102,7 @@ export function switchAuthView(view: AuthView) {
     const el = document.getElementById(id);
     if (el) el.hidden = k !== view;
   }
+  syncLoginWide();
 
   // Điền sẵn thông tin nhân vật cũ nếu vào view claim
   if (view === "claim") {
@@ -255,11 +271,23 @@ function initGenderPicks(): void {
   document.querySelectorAll<HTMLElement>("[data-gender-pick]").forEach((el) => {
     el.insertAdjacentHTML("beforeend", genderPickHtml(el.dataset.genderPick ?? "gender", saved));
   });
-  // Ngoại hình theo lớp (#2000): CHỈ khi bật cờ `?avatar=lop` mới dựng bảng chọn + xem trước (cờ tắt: màn không đổi gì)
-  if (avatarLayersOn())
-    document
-      .querySelectorAll<HTMLElement>("[data-gender-pick]")
-      .forEach((el) => mountLookPick(el, el.dataset.genderPick ?? "gender"));
+  // Ngoại hình theo lớp (#2000): CHỈ khi bật cờ `?avatar=lop` mới dựng bảng chọn + xem trước (cờ tắt: màn không đổi gì). Khung giữ chỗ chèn ĐỒNG BỘ (không nhảy bố cục); bảng THẬT nạp lười ở chunk `ui-panels`
+  if (avatarLayersOn()) {
+    const slots = [...document.querySelectorAll<HTMLElement>("[data-gender-pick]")].map((el) => {
+      const groupId = el.dataset.genderPick ?? "gender";
+      return { groupId, host: reserveLookPick(el, groupId) };
+    });
+    syncLoginWide();
+    loadUiPanels().then(
+      (m) => {
+        for (const { groupId, host } of slots) m.lookPick.mountLookPick(host, groupId);
+      },
+      () => {
+        for (const { host } of slots) dropLookPick(host);
+        syncLoginWide();
+      },
+    );
+  }
   // Ảnh xem trước (nit A ở #1786): tải nền, lỗi / thiếu gói thì ô giữ chữ Nam / Nữ (hàm không ném lỗi)
   void fillGenderPreviews(
     [...document.querySelectorAll<HTMLElement>(".gender-preview")],

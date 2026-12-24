@@ -1,16 +1,13 @@
-import { getChromeGpuFlags } from "./chrome-gpu.mjs";
-/* global console, setTimeout, fetch, Buffer, process */
+/* global console, setTimeout, Buffer, process */
 // Chụp ảnh + khẳng định bố cục cho tấm chung (.sheet, M5.1 #326) ở nhiều khung nhìn.
 // Mặc định tự dựng Vite của cây này trên cổng trống (tự tắt khi xong); `--url` để dùng client đang chạy sẵn (kể cả `vite preview`). Dùng chế độ mock (?duel=mock&debug=1) nên KHÔNG cần server.
 //   node client/scripts/snap-sheet.mjs [--url <client đang chạy sẵn, tuỳ chọn>] [--out docs/screenshots] [--no-shot]
 // Thuộc tính <html data-form|orient> và --vh do gfx/display.ts (A, #322) đặt; script KHẲNG ĐỊNH chúng đúng với từng khung nhìn.
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
-import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import WebSocket from "ws";
-import { freePort } from "./free-port.mjs";
+import { launchChrome } from "./chrome-launch.mjs";
 import { resolveClientUrl } from "./client-url.mjs";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -47,6 +44,13 @@ const PANELS = [
 ];
 // Tấm KHÔNG tự cuộn, từng view cuộn bên trong (để hộp xác nhận lồng luôn phủ kín tấm): bỏ ca "tấm cuộn được" và đo hộp xác nhận
 const INNER_SCROLL = new Set(["sect-modal"]);
+// Bảng RỘNG CÓ CHỦ Ý ở điện thoại ngang: bản đồ lớn rộng min(780px, 94%) (style.css, `#map-modal.sheet:not(.sheet-card)`: tám nút bản đồ cùng một hàng cần ~90 px mỗi nút) thay vì
+// min(560px, 64%) của ngăn kéo thường (`sheet.css`). Ca "phone ngang" cũ đòi mọi bảng <= 64 % nên đỏ oan với bản đồ lớn từ khi mở rộng (#2715).
+const LANDSCAPE_WIDTH = {
+  "map-modal": (iw) => ({ min: Math.min(780, iw * 0.94), max: Math.min(780, iw * 0.94) }),
+};
+const landscapeWidth = (id, iw) =>
+  (LANDSCAPE_WIDTH[id] ?? ((w) => ({ min: 0, max: w * 0.64 })))(iw);
 // Bảng mới chụp ảnh WebP
 const WEBP_PANELS = new Set(["sect-modal"]);
 // Thẻ (.sheet.sheet-card): hộp thoại kết quả / chỉ dẫn / cảnh báo có nút hành động riêng; mở bằng cách bỏ `hidden` (bố cục đo theo nội dung mặc định)
@@ -79,20 +83,8 @@ const DIALOGS = {
   },
 };
 
-const CDP_PORT = await freePort();
-const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-snap-sheet-"));
-const chrome = spawn(
-  "google-chrome",
-  [
-    "--headless=new",
-    "--no-sandbox",
-    ...getChromeGpuFlags(),
-    `--remote-debugging-port=${CDP_PORT}`,
-    `--user-data-dir=${tmpDir}`,
-    "about:blank",
-  ],
-  { stdio: "ignore" },
-);
+// Chrome qua `launchChrome` (chờ page target, thử lại một lần, dọn CẢ NHÓM tiến trình khi node thoát / nhận tín hiệu: #2621, #2625)
+const launched = await launchChrome({ name: "snap-sheet" });
 
 let failures = 0;
 const check = (ok, msg) => {
@@ -101,20 +93,7 @@ const check = (ok, msg) => {
 };
 
 try {
-  let targets = [];
-  for (let i = 0; i < 40; i++) {
-    try {
-      const res = await fetch(`http://127.0.0.1:${CDP_PORT}/json`);
-      if (res.ok) {
-        targets = await res.json();
-        break;
-      }
-    } catch {
-      await sleep(150);
-    }
-  }
-  const page = targets.find((t) => t.type === "page");
-  if (!page) throw new Error("Không tìm thấy Chrome page target.");
+  const page = launched.page;
   const ws = new WebSocket(page.webSocketDebuggerUrl);
   await new Promise((res, rej) => {
     ws.onopen = res;
@@ -316,9 +295,10 @@ try {
         if (vp.orient === "portrait") {
           check(Math.abs(m.sheet.w - m.iw) < 1 && m.sheet.x < 1, "phone dọc: tấm toàn màn hình");
         } else {
+          const lw = landscapeWidth(id, m.iw);
           check(
-            Math.abs(m.sheet.r - m.iw) < 1 && m.sheet.w <= m.iw * 0.64 + 1,
-            `phone ngang: ngăn kéo sát cạnh phải (rộng ${Math.round(m.sheet.w)})`,
+            Math.abs(m.sheet.r - m.iw) < 1 && m.sheet.w <= lw.max + 1 && m.sheet.w >= lw.min - 1,
+            `phone ngang: ngăn kéo sát cạnh phải (rộng ${Math.round(m.sheet.w)}, khoảng cho phép ${Math.round(lw.min)}-${Math.round(lw.max)})`,
           );
         }
         check(
@@ -685,9 +665,7 @@ try {
   check(k.form === "tablet", `tablet + bàn phím vẫn là tablet (${k.form}/${k.orient})`);
   ws.close();
 } finally {
-  chrome.kill();
-  await sleep(500);
-  fs.rmSync(tmpDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+  await launched.close();
 }
 console.log(failures ? `\n${failures} khẳng định SAI` : "\nTất cả khẳng định đúng");
 process.exit(failures ? 1 : 0);
