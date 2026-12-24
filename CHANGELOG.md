@@ -5,6 +5,7 @@
 ## [Chưa phát hành] — sau v0.7.1
 
 ### Người chơi
+- **Nước ở Uy Vân Kinh nhìn ra ngay (J, #2777):** hồ và sông đổi sang đỏ rượu sẫm, không còn lẫn với màu đất; chỗ nào có nước vẫn chặn đường như cũ.
 - **Cảnh báo đòn thấy được qua tán cây (J, #2777):** vùng báo đòn có cây phủ lên thì có thêm nét viền mảnh vẽ trên cây; vùng tô vẫn nằm dưới đất.
 - **Đồ rơi sau gốc cây không còn bị che (J, #2777):** vật phẩm rơi sau cây hoặc đá được vẽ đè lên trên, thấy cả hình và tên.
 - **Đấu trường chặn đường mang cảnh của vùng bạn đang đi (J, #1136):** nền, cây, đá, bụi giống bản đồ gốc (Hàn Vân phủ tuyết, Hồ Lâm Hải rừng vàng...) thay cho bãi cỏ chung; vật trang trí không đứng giữa sân. Không tải thêm hình.
@@ -17,6 +18,7 @@
 - **Tượng thu hút quái (`totem.taunt`) đã có tác dụng (#1119):** quái thường trong tầm tượng quay sang đánh tượng, tượng hết hạn thì quay lại người chơi; trùm không bị hút. Chưa có chiêu nào trong game dùng cờ này nên người chơi chưa thấy thay đổi.
 
 ### Client
+- **Vẽ được vật đặt tay của bản đồ (J, #2663; game CHƯA đổi vì chưa bản đồ nào có vật và chưa có tờ hình):** lư, cửa thất, trận đồ, khe đá trong `MapDef.props` lấy hình từ `props.png` + `props.json` của gói bản đồ, cỡ theo `PROP_KINDS` nên khớp vùng chặn; vật cao che người thì mờ như cây. Vùng ẩn mượn cảnh của vùng gốc (`gfx/hidden-map-art.ts`).
 - **Gói quái nhiều khung nhẹ hơn (J, tiếp #2762; chỉ công cụ, game CHƯA đổi vì chưa có hình nào được tick):** công cụ đóng gói cắt lề trong suốt của từng khung và xếp chặt hơn: 103 loài từ 29 còn 24 gói, bộ nhớ ảnh giảm khoảng 37 %.
 - **Quái nhiều khung không bị gói hình cũ ghi đè (J, #2659; game CHƯA đổi vì chưa có gói nào):** gói hình cũ tải xong sau gói chuyển động thì quái giữ hình mới; trước đây chế độ giảm chuyển động kẹt ở hình cũ.
 - **Công cụ đóng gói quái / trùm nhiều khung (J, #2762; game CHƯA đổi vì chưa có hình nào được tick):** `npm run quai-khung:dong-goi -w server` lấy đúng các loài đã tick U, chia gói theo bản đồ, sinh bảng cho `MOTION_PACKS`; `check:budget` tính gói chuyển động theo bản đồ nặng nhất. Cách dùng: `docs/QUAI_NHIEU_KHUNG.md` mục 6.

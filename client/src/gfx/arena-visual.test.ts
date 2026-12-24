@@ -4,7 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { ARENA_MAPS, MAPS, T, TILE, getMap, mapDefFromTiled } from "@tien-gioi/shared";
 import { describe, expect, it } from "vitest";
-import { arenaSceneryCatalog, visualFromTiles } from "./arena-visual";
+import { arenaSceneryCatalog, buildsVisualInPlace, visualFromTiles } from "./arena-visual";
 import { sanitizeVisualMap } from "./map-visual";
 import { mapArtId, mapPackId } from "./packs";
 import { SceneryJob } from "./scenery/scenery-job";
@@ -85,7 +85,12 @@ describe("nối ở WorldScene", () => {
     );
   });
   it("đấu trường dựng lớp hình tại chỗ và rải bằng catalog đã lọc", () => {
-    expect(src).toMatch(/kind === "arena"\s*\? Promise\.resolve\(visualFromTiles\(/);
-    expect(src).toMatch(/kind === "arena" \? arenaSceneryCatalog\(tc\.catalog\) : tc\.catalog/);
+    expect(src).toMatch(/buildsVisualInPlace\(kind\)\s*\? Promise\.resolve\(visualFromTiles\(/);
+    expect(src).toMatch(
+      /buildsVisualInPlace\(this\.map\.def\.kind\)\s*\? arenaSceneryCatalog\(tc\.catalog\)\s*: tc\.catalog/,
+    );
+    expect(
+      (["arena", "hidden", "world", "dungeon", undefined] as const).map(buildsVisualInPlace),
+    ).toEqual([true, true, false, false, false]);
   });
 });
