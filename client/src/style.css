@@ -6449,6 +6449,10 @@ body.low-fx.in-limbo .stone-item {
   gap: 6px;
 }
 
+.wd-pal {
+  margin-bottom: 8px;
+}
+
 .wd-dye-row {
   display: grid;
   grid-template-columns: 1fr auto minmax(72px, 1fr) auto;
@@ -6457,6 +6461,29 @@ body.low-fx.in-limbo .stone-item {
   font-size: var(--fs-12);
 }
 
+.wd-pal-row {
+  display: grid;
+  grid-template-columns: 1fr auto 20px minmax(72px, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-12);
+}
+
+.wd-pal-val {
+  text-align: center;
+}
+
+/* ô màu thật của da / mắt / tóc (màu theo bảng của client, `lookSwatchColor`) */
+.wd-pal-chip {
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--sw, #888);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+}
+
+.wd-pal-row button,
 .wd-dye-row button {
   min-width: 40px;
   min-height: 40px;

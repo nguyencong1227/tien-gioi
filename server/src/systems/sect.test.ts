@@ -16,6 +16,8 @@ import {
   SECT_PRESENCE_MS,
   SECT_REJOIN_COOLDOWN_MS,
   getMap,
+  registerHiddenMap,
+  type MapDef,
 } from "@tien-gioi/shared";
 import { Hub } from "../hub";
 import { FileSectStore } from "../sect-store";
@@ -39,6 +41,7 @@ import {
   tickSect,
 } from "./sect";
 import { addPlayer, makeWorld } from "./test-helpers";
+import { HIDDEN_PLACE_ID } from "./hidden-zone";
 
 const root = mkdtempSync(path.join(tmpdir(), "tien-gioi-sect-sys-"));
 afterAll(() => rmSync(root, { recursive: true, force: true }));
@@ -714,5 +717,35 @@ describe("nhật ký kiểm toán", () => {
     await join(hp, B);
     await sectDeposit(hp.w, B, { amount: 50 });
     expect(lastSnap(lh, A)?.coin).toBe(50);
+  });
+});
+
+describe("tông môn và vùng ẩn (#2663)", () => {
+  it("thành viên ở vùng ẩn: phòng khác thấy nơi không rõ, chính phòng đó vẫn thấy", async () => {
+    const fake: MapDef = {
+      id: "an_tong",
+      kind: "hidden",
+      name: "Vùng Tông",
+      seed: 7,
+      w: 32,
+      h: 32,
+      town: { cx: 16, cy: 16, r: 4 },
+      monsterCap: {},
+    };
+    const off = registerHiddenMap(fake);
+    try {
+      const an = makeWorld(getMap(fake.id)!, hub);
+      an.w.now = now;
+      an.w.sectService = svc;
+      addPlayer(an.w, "Echo", 1, 8);
+      await makeSect();
+      await join(an, "Echo");
+      const placeOf = (r: typeof lh) =>
+        r.sectPresences.at(-1)?.msg.online.find((e) => e.name === "Echo")?.mapId;
+      expect(placeOf(lh)).toBe(HIDDEN_PLACE_ID);
+      expect(placeOf(an)).toBe(fake.id);
+    } finally {
+      off();
+    }
   });
 });

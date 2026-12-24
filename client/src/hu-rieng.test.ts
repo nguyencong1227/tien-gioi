@@ -274,3 +274,142 @@ describe("hệ KIM: nét nhận dạng từng chiêu", () => {
     expect(vien(2)).toBeLessThan(40);
   });
 });
+
+describe("hệ MỘC: nét nhận dạng từng chiêu", () => {
+  const mau = (ma: string, k: number, ds: number[], a0 = 200) =>
+    dem(khung(ma, k), (c, a) => a > a0 && ds.includes(c));
+  const xaNhat = (ma: string, k: number) => {
+    let m = 0;
+    dem(khung(ma, k), (_c, a, x) => ((m = a > 200 ? Math.max(m, x) : m), false));
+    return m;
+  };
+  it("HU-10 Thanh Tùng Phi Châm: loạt lá kim bay xa dần tới gần hết tầm, nhựa xanh chỉ loang SAU khi ghim", () => {
+    for (const k of [1, 2, 3])
+      expect(xaNhat("HU-10", k)).toBeGreaterThan(xaNhat("HU-10", k - 1) + 30);
+    expect(xaNhat("HU-10", 4)).toBeGreaterThan(225);
+    const nhua = (k: number) =>
+      dem(khung("HU-10", k), (c, a) => a > 120 && rgb(c)[2] > rgb(c)[0] + 70);
+    expect(nhua(0)).toBe(0);
+    expect(nhua(4)).toBeGreaterThan(nhua(2) * 2);
+  });
+  it("HU-11 Triền Xà Tỏa Hầu: rắn quấn ba vòng rồi SIẾT, vòng quấn hẹp lại ở khung 5", () => {
+    // mép phải của vòng quấn (viền sẫm, dưới cổ rắn)
+    const mep = (k: number) => {
+      let m = 0;
+      dem(
+        khung("HU-11", k),
+        (c, a, x, y) => (
+          (m = a === 255 && c === 0x0c2414 && y > 56 && y < 82 ? Math.max(m, x) : m),
+          false
+        ),
+      );
+      return m;
+    };
+    expect(mep(3)).toBeGreaterThan(94);
+    expect(mep(5)).toBeLessThan(mep(3) - 6);
+    // ba khoang bụng nhạt chồng nhau ở cột giữa
+    expect(
+      doan(khung("HU-11", 3), "cot", 72, (c, a) => a === 255 && c === 0xf0f4b0),
+    ).toBeGreaterThanOrEqual(3);
+  });
+  it("HU-12 Hắc Sa Chưởng: bàn tay dựng NĂM ngón bằng cát đen; độc lục chỉ hiện từ lúc in; cuối chiêu cát chảy xuống", () => {
+    const den = (c: number, a: number) =>
+      a === 255 && Math.max(...rgb(c)) < 0x90 && rgb(c)[2] >= rgb(c)[1];
+    // hàng ngang qua các ngón: bốn ngón dài; ngón cái thấp hơn, tách bên trái
+    const f = khung("HU-12", 2);
+    expect(doan(f, "hang", 54, den)).toBe(4);
+    expect(dem(f, (c, a, x, y) => den(c, a) && x < 32 && y > 66 && y < 82)).toBeGreaterThan(40);
+    const luc = (k: number) =>
+      dem(khung("HU-12", k), (c, a) => a > 150 && rgb(c)[1] > rgb(c)[2] + 60);
+    expect(luc(0) + luc(1) + luc(2)).toBe(0);
+    expect(luc(3)).toBeGreaterThan(800);
+    const thap = (k: number) => dem(khung("HU-12", k), (_c, a, _x, y) => a > 100 && y > 118);
+    expect(thap(6)).toBeGreaterThan(thap(4) + 100);
+  });
+  it("HU-13 Thiềm Tô Liệu Thương: cóc mắt vàng ngồi dưới chân; nhựa trắng dâng dần lên quanh người, giữa thân vẫn thoáng", () => {
+    const mat = dem(khung("HU-13", 2), (c, a, _x, y) => a === 255 && c === 0xffc838 && y > 78);
+    expect(mat).toBeGreaterThan(20);
+    const dinh = (k: number) => {
+      const f = khung("HU-13", k);
+      let m = f.h;
+      dem(
+        f,
+        (c, a, _x, y) => ((m = a > 200 && Math.min(...rgb(c)) > 200 ? Math.min(m, y) : m), false),
+      );
+      return m;
+    };
+    for (const k of [2, 3, 4]) expect(dinh(k)).toBeLessThan(dinh(k - 1));
+    // thân người (cột giữa, từ ngực tới đùi) không bị che quá nửa
+    const che = dem(
+      khung("HU-13", 4),
+      (_c, a, x, y) => a > 200 && x >= 32 && x < 56 && y >= 30 && y < 76,
+    );
+    expect(che).toBeLessThan(24 * 46 * 0.5);
+  });
+  it("HU-14 Đoạn Trường Chỉ: hai sợi lục tím xoắn suốt tầm rồi ĐỨT ở giữa", () => {
+    const giua = (k: number) =>
+      dem(khung("HU-14", k), (_c, a, x, y) => a > 200 && x >= 132 && x < 152 && y > 12 && y < 52);
+    expect(giua(4)).toBeGreaterThan(150);
+    expect(giua(5)).toBeLessThan(giua(4) * 0.2);
+    for (const x0 of [40, 180]) {
+      const f = khung("HU-14", 5);
+      const o = (g: (c: number) => boolean) =>
+        dem(f, (c, a, x) => a > 200 && x >= x0 && x < x0 + 50 && g(c));
+      expect(o((c) => rgb(c)[1] > rgb(c)[2] + 60)).toBeGreaterThan(100);
+      expect(o((c) => rgb(c)[2] > rgb(c)[1] + 60)).toBeGreaterThan(60);
+    }
+  });
+  it("HU-15 Khô Mộc Phùng Xuân: hai cành khô mọc trước, hoa hồng chỉ nở sau; lòng vòm thoáng để thấy người", () => {
+    const hoa = (k: number) =>
+      dem(khung("HU-15", k), (c, a) => a > 200 && rgb(c)[0] > 215 && rgb(c)[2] > 140);
+    const go = (k: number) => mau("HU-15", k, [0x5c5048, 0x9c8c7c]);
+    for (const k of [1, 2]) expect(go(k)).toBeGreaterThan(go(k - 1));
+    expect(hoa(0) + hoa(1) + hoa(2)).toBe(0);
+    expect(hoa(5)).toBeGreaterThan(500);
+    const long = dem(
+      khung("HU-15", 5),
+      (_c, a, x, y) => a > 200 && x >= 36 && x < 76 && y >= 42 && y < 94,
+    );
+    expect(long).toBeLessThan(40 * 52 * 0.15);
+  });
+  it("HU-16 Mạn Đà Hoa Vũ: tay áo trước, rồi hơn mười bông trắng họng lục RẢI khắp quạt (không dồn một cột)", () => {
+    const hong = (k: number) => {
+      const o = new Set<string>();
+      dem(khung("HU-16", k), (c, a, x, y) => {
+        if (a === 255 && c === 0x4c9850) o.add(`${Math.floor(x / 9)},${Math.floor(y / 9)}`);
+        return false;
+      });
+      return [...o].map((s) => +s.split(",")[0]!);
+    };
+    expect(hong(0)).toEqual([]);
+    const cot = hong(5);
+    expect(cot.length).toBeGreaterThanOrEqual(10);
+    expect(Math.max(...cot) - Math.min(...cot)).toBeGreaterThanOrEqual(5);
+  });
+  it("HU-17 Mê Hồn Hương: ba làn khói cuộn đầu trải từ trên xuống; tơ hợp hoan ngọn vàng nở dần", () => {
+    const f = khung("HU-17", 3);
+    const o = (y0: number) => dem(f, (_c, a, x, y) => a > 100 && x > 66 && y >= y0 && y < y0 + 36);
+    for (const y0 of [8, 64, 120]) expect(o(y0)).toBeGreaterThan(150);
+    const vang = (k: number) => mau("HU-17", k, [0xffe48c]);
+    expect(vang(0) + vang(1)).toBe(0);
+    expect(vang(4)).toBeGreaterThan(vang(3));
+    expect(vang(4)).toBeGreaterThan(100);
+  });
+  it("HU-18 Độc Đằng Phục: khung 0 chỉ là lá khô + mầm nhỏ; dây leo gai bật ra gần hết bán kính rồi HÉO thành nâu", () => {
+    const day = [0x5c9c2c, 0x2c5c1c, 0xb0e058];
+    expect(mau("HU-18", 0, day)).toBeLessThan(60);
+    expect(mau("HU-18", 4, day)).toBeGreaterThan(2500);
+    expect(mau("HU-18", 7, day)).toBe(0);
+    expect(mau("HU-18", 7, [0x847034, 0x544420, 0xb8a464], 100)).toBeGreaterThan(0);
+    let R = 0;
+    dem(
+      khung("HU-18", 4),
+      (c, a, x, y) => (
+        (R = a > 200 && day.includes(c) ? Math.max(R, Math.hypot(x - 88, y - 88)) : R),
+        false
+      ),
+    );
+    expect(R).toBeGreaterThan(62);
+    expect(R).toBeLessThan(86);
+  });
+});
