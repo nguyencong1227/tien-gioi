@@ -233,7 +233,11 @@ describe("Trùm tự làm: khung chung (T-17..)", () => {
         so_khung: 2,
       });
       expect(String(read(outDir)!.phuong_an[0]!.chu_thich).length).toBeLessThanOrEqual(200);
-      expect(read(REPO_TU_LAM)).toEqual(read(outDir));
+      // bản nhiều khung (chữ U, #2708) do `quai-khung.test.ts` canh riêng
+      const repo = read(REPO_TU_LAM)!;
+      expect({ ...repo, phuong_an: repo.phuong_an.filter((p) => p.chu !== "U") }).toEqual(
+        read(outDir),
+      );
       expect(
         fs
           .readFileSync(path.join(REPO_TU_LAM, ma, "T.png"))
