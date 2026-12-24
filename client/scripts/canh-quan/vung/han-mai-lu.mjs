@@ -474,7 +474,10 @@ function den(_m, d) {
 }
 
 // ------------------------------------------------------------------ RANH NGUY HIỂM + THẠCH THẤT
-/** Cửa thạch thất: vòm đá phủ băng, hai cánh đá hé, hơi lam hắt ra, nhũ băng như răng. */
+/**
+ * Cửa thạch thất: vòm đá phủ băng, hai cánh đá mở áp vào trụ, hơi lam hắt ra, nhũ băng như răng. Lòng cửa rộng 32 px, mỗi trụ 16 px: khớp vùng chặn
+ * `PROP_KINDS.cua_that` (shared/src/props.ts), trong lối không vẽ gì trông như vật cản.
+ */
 function cua() {
   const v = new Tranh(64, 56);
   for (const o of [
@@ -488,54 +491,51 @@ function cua() {
   doiTuyet(v, { day: 5, y1: 34, hat: 9, phu: 0.95 });
   // lòng cửa
   const trong = (x, y) => {
-    const u = (x + 0.5 - 32) / 14;
-    return Math.abs(u) < 1 && y > 24 - 7 * Math.sqrt(1 - u * u) && y < 54;
+    const u = (x + 0.5 - 32) / 16;
+    return Math.abs(u) < 1 && y > 24 - 7 * Math.sqrt(1 - u * u) && y < 56;
   };
   phan(v, (t) => {
-    for (let y = 14; y < 54; y++)
+    for (let y = 14; y < 56; y++)
       for (let x = 16; x < 48; x++)
         if (trong(x, y)) {
-          const d = Math.hypot((x - 32) / 9, (y - 46) / 24);
+          const d = Math.hypot((x - 32) / 11, (y - 46) / 24);
           t.px(x, y, d < 0.32 ? BANG[3] : d < 0.55 ? BANG[2] : d < 0.85 ? BANG[1] : BANG[0]);
         }
   });
-  // hai cánh đá, khắc hoa tuyết sáu cánh
+  // hai cánh đá mở áp vào mặt trụ, khắc hoa tuyết sáu cánh
   for (const h of [-1, 1])
     phan(v, (t) => {
-      const x0 = h < 0 ? 18 : 38;
-      for (let y = 20; y < 54; y++)
-        for (let x = x0; x < x0 + 8; x++) {
-          if (!trong(x, y)) continue;
-          const mep = x === (h < 0 ? 25 : 38);
+      const x0 = h < 0 ? 7 : 48;
+      for (let y = 25; y < 54; y++)
+        for (let x = x0; x < x0 + 9; x++) {
+          const mep = x === (h < 0 ? 15 : 48);
           t.px(
             x,
             y,
             mep ? BANG[4] : tong(DA, 0.6 - (h > 0 ? 0.12 : 0) + (bam(x, y >> 2, 17) - 0.5) * 0.18),
           );
         }
-      const cx = x0 + 3.5;
+      const cx = x0 + 4;
       for (let k = 0; k < 6; k++) {
         const a = (k / 6) * Math.PI * 2 + Math.PI / 6;
         for (let r = 0; r < 3.6; r += 0.5)
           t.px(cx + Math.cos(a) * r, 36 + Math.sin(a) * r, TRAN[r > 2.4 ? 1 : 2]);
       }
     });
-  for (let x = 18; x < 46; x++) {
-    const u = (x + 0.5 - 32) / 14;
+  for (let x = 17; x < 47; x++) {
+    const u = (x + 0.5 - 32) / 16;
     const y0 = Math.ceil(24 - 7 * Math.sqrt(1 - u * u));
     const n = Math.round(3 + bam(x >> 1, 1, 19) ** 2 * 13 * (x % 2 ? 0.55 : 1));
     for (let i = 0; i < n; i++) v.px(x, y0 + i, BANG[i > n - 2 ? 5 : x % 2 ? 3 : 4]);
   }
   tinhThe(v, [
     [6, 54, 2, 38, 3],
-    [11, 55, 13, 34, 3.6],
-    [17, 55, 21, 45, 2.4],
+    [11, 55, 9, 42, 2.8],
     [58, 54, 62, 36, 3],
-    [52, 55, 50, 39, 3.4],
-    [46, 55, 43, 47, 2.2],
+    [53, 55, 55, 43, 2.8],
   ]);
-  uTuyet(v, 10, 55, 12, 3, 2);
-  uTuyet(v, 54, 55, 11, 3, 6);
+  uTuyet(v, 6, 55, 8, 3, 2);
+  uTuyet(v, 58, 55, 7, 3, 6);
   return v;
 }
 /** Cụm băng nhọn. Dáng 3 nứt sáng bên trong: báo sắp nổ (nguy hiểm). */
