@@ -2175,7 +2175,7 @@ export class WorldScene extends Phaser.Scene {
           strokeThickness: 3,
         })
         .setOrigin(0.5)
-        .setDepth(p.y + 1);
+        .setDepth(this.map.worldH + 1); // trên mọi cây / vật cảnh (sâu theo y): cây đứng trước cổng không che tên cổng
 
       this.portalVisuals.push(safeCircle, spr, label);
     }

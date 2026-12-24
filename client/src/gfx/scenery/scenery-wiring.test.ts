@@ -234,6 +234,11 @@ describe("nối cảnh quan ở WorldScene", () => {
     expect(body("buildOccluders")).toMatch(/occluders\.push\(occluderOfImage\(im\)\)/);
   });
 
+  it("tên cổng nằm TRÊN mọi cảnh vật: độ sâu theo đáy bản đồ, không theo y của cổng (cây đứng trước cổng từng che chữ)", () => {
+    const label = src.match(/\.text\(p\.x, p\.y - 32, p\.name,[\s\S]*?\.setDepth\((.*?)\);/);
+    expect(label?.[1]).toBe("this.map.worldH + 1");
+  });
+
   it("bỏ việc rải khi đã đổi bản đồ giữa chừng hoặc lớp hình đã gỡ", () => {
     expect(body("stepScenery")).toMatch(/this\.map\.def\.id !== run\.mapId \|\| !this\.visualMap/);
   });
