@@ -7,10 +7,12 @@ import path from "node:path";
 import { fileURLToPath, URL } from "node:url";
 import { Surface } from "../avatar/surface.mjs";
 import { DONG_TAC, TONG_KHUNG } from "./dong-tac.mjs";
+import { HO } from "./ho.mjs";
+import { HO_LY } from "./ho-ly.mjs";
 import { LANG } from "./lang.mjs";
 
 /** Loài đã có bản nhiều khung: id trong game -> `{ ma, w, h, rieng (tên động tác riêng), chu_thich, ngay, ve(dongTac, khung) }`. */
-export const QUAI_KHUNG = { lang: LANG };
+export const QUAI_KHUNG = { lang: LANG, ho: HO, suong_ho: HO_LY };
 
 export const dongTacCua = (v) =>
   DONG_TAC.map(({ id, ten, khung, ms, lap }) => ({

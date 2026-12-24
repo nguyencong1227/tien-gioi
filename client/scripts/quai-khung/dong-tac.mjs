@@ -327,6 +327,7 @@ export function tuThe(id, k, sd) {
     p.ham = 0.25;
     return p;
   }
+  if (id !== "rieng" && sd[id]) return { ...p, ...sd[id](k, chanCung) }; // loài có đòn đánh / kiểu chết của riêng mình
   if (id === "rieng") {
     if (!sd.rieng) throw new Error("tuThe: loài thiếu động tác riêng");
     return { ...p, ...sd.rieng(k, chanCung) };
