@@ -184,3 +184,62 @@ export function vetCao(v, [cx, cy], r, g0, g1, mau, day = 2.4) {
     }
   }
 }
+
+/** Thẻ trang duyệt cho mã chưa từng có bản tự làm; `hien-tai.png` cắt một lần từ khung `mon-<id>-0` của atlas. */
+export const theMoi = (ma, doi_tuong, w, h) => ({
+  doi_tuong,
+  nhom: "Q",
+  hien_tai: {
+    anh: `${ma}/hien-tai.png`,
+    chu_thich: "hình đang dùng trong game, một thế đứng",
+    co_goc: [w, h],
+  },
+});
+/**
+ * Dải mềm (tóc dài, khăn, tà áo) buông từ `goc`: chuỗi đốt dài `dai`, hướng đổi dần từ `h0` tới `h1` (radian, PI/2 = rủ thẳng xuống), không xuống dưới `dat`.
+ * `r` = [bán kính gốc, bán kính ngọn].
+ */
+export function veDai(v, goc, dai, h0, h1, [r0, r1], R, dat, dam = 0.3) {
+  const d = [goc];
+  dai.forEach((l, i) => {
+    const h = lerp(h0, h1, i / Math.max(1, dai.length - 1));
+    const [a, b] = d[i];
+    const r = lerp(r0, r1, (i + 1) / dai.length);
+    d.push([
+      Math.max(r + 2.4, Math.min(v.w - r - 3, a + Math.cos(h) * l)),
+      Math.max(r + 2, Math.min(dat - r + 0.4, b + Math.sin(h) * l)),
+    ]);
+  });
+  lop(
+    v,
+    (t) =>
+      t.khoi(
+        d
+          .slice(1)
+          .map((q, i) => [
+            ...d[i],
+            lerp(r0, r1, i / dai.length),
+            ...q,
+            lerp(r0, r1, (i + 1) / dai.length),
+          ]),
+        (a, b, s) => tong(R, s * 0.82 + Math.sin(a * 1.6 + b * 0.3) * 0.08),
+        { dinh: 0.4, day: 2.4 },
+      ),
+    { dam },
+  );
+  return d;
+}
+/** Giọt / cầu máu tròn có lõi sáng, vệt đuôi dài `duoi` px về phía sau. */
+export function veCau(v, [cx, cy], r, mau, duoi = 0) {
+  for (let i = duoi; i > 0; i--)
+    for (let j = -1; j <= 1; j++)
+      if (Math.abs(j) < r * (1 - i / (duoi + 1)) && cx - r - i > 1)
+        v.phu(cx - r - i, cy + j, mau[0], 0.8 * (1 - i / (duoi + 2)));
+  for (let y = Math.floor(cy - r); y <= cy + r; y++)
+    for (let x = Math.floor(cx - r); x <= cx + r; x++) {
+      const d = Math.hypot(x - cx, y - cy);
+      if (d > r || x < 1 || y < 1 || x > v.w - 2 || y > v.h - 2) continue;
+      const loi = Math.hypot(x - cx + r * 0.3, y - cy + r * 0.3);
+      v.px(x, y, mau[loi < r * 0.35 ? 2 : d < r * 0.75 ? 1 : 0]);
+    }
+}
