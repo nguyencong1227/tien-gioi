@@ -4748,6 +4748,83 @@
         }
       ]
     },
+    "Q-43": {
+      "doi_tuong": "Tàn Ảnh Âm Binh",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-43/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game, một thế đứng",
+        "co_goc": [52, 46]
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-43/U.png",
+          "chu_thich": "Tàn Ảnh Âm Binh 52x46, 39 khung: đứng lom khom, lê bước, chạy kéo tàn ảnh, gồng rồi lao chém, trúng đòn, chết ngã rã khói, hai bóng lính bước ra thành hàng; cờ rách sau lưng",
+          "co_goc": [52, 46],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Nhập hàng",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 40,
+            "di": {
+              "tru": 0.62,
+              "sai": 6.4,
+              "quang": 10.3
+            },
+            "chay": {
+              "tru": 0.42,
+              "sai": 11,
+              "quang": 26.2
+            }
+          },
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
     "Q-45": {
       "doi_tuong": "Tàn Ảnh Lang",
       "nhom": "Q",
@@ -4819,6 +4896,83 @@
               "tru": 0.34,
               "sai": 13.4,
               "quang": 39.4
+            }
+          },
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-47": {
+      "doi_tuong": "Xích Ảnh Thủ",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-47/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game, một thế đứng",
+        "co_goc": [88, 80]
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-47/U.png",
+          "chu_thich": "Xích Ảnh Thủ 88x80, 39 khung: người bằng dây xích phong ấn, đi kéo lê chuỳ gai, lao tới, quay chuỳ quật xuống, trúng đòn, ấn tắt rồi đổ thành đống xích, bung sáu dây từ lưng",
+          "co_goc": [88, 80],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Bung xích",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 73,
+            "di": {
+              "tru": 0.68,
+              "sai": 12,
+              "quang": 17.6
+            },
+            "chay": {
+              "tru": 0.52,
+              "sai": 17,
+              "quang": 32.7
             }
           },
           "ngay": "2026-12-24"
