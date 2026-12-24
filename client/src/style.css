@@ -8628,14 +8628,17 @@ html[data-input="touch"] #help {
 /* Joystick nổi (nửa trái, 65 % chiều cao phía dưới) KHÔNG được bị thân các bảng của cột HUD trái nuốt chạm (#326; phát hiện ở điện thoại ngang
    844x390: chạm vào thân bảng Nhiệm vụ / HUD không khởi động joystick). Thân bảng (và khoảng hở giữa các ô của thanh nhanh) trong suốt với chạm, chỉ phần tử tương tác (nút, mục
    nhiệm vụ để chỉ đường) bắt chạm. Kiểu D-pad không có vùng joystick nên giữ nguyên. */
-html[data-input="touch"]:not([data-touch-scheme="dpad"]) :is(#hud-col-left > *, #quickbar) {
+html[data-input="touch"]:not([data-touch-scheme="dpad"])
+  :is(#hud-col-left > *, #quickbar, #hud-menu, #hud-menu-items) {
   pointer-events: none;
 }
 html[data-input="touch"]:not([data-touch-scheme="dpad"])
-  :is(#hud-col-left, #quickbar)
+  :is(#hud-col-left, #quickbar, #hud-menu)
   :is(button, .qt-item) {
   pointer-events: auto;
 }
+/* Cả HÀNG NÚT MENU (#hud-menu / #hud-menu-items, cột phải) cũng vậy (#2715): từ khi nút Xã hội bật mặc định (M9) hàng 8 nút rộng ~386 px, ở điện thoại ngang 844x390 mép trái của nó (x 448)
+   nằm TRONG vùng joystick (55vw = 464 px); lề 3 px quanh các nút (và khe 4 px giữa chúng) nuốt chạm thay vì bắt đầu joystick. Chỉ các nút bắt chạm; lề / khe trong suốt với chạm. */
 /* Nút điều khiển: không bôi sáng khi chạm, không trình đơn / chọn chữ khi nhấn giữ (iOS), vuốt không cuộn / phóng to */
 #joyzone,
 #skills,

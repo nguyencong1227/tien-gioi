@@ -1,12 +1,13 @@
 // NPC TỰ LÀM (#1826 lát c; QUYET_DINH_M3 mục 78 / 79): `drawNpcSpriteTuLam` ở `client/scripts/gen-assets.mjs` phải giữ cỡ khung 36x42 và đường chân của `drawNpcSprite`
 // (thay được mà không sửa logic), chỉ vào TRANG DUYỆT (`docs/art/tu-lam/<mã>/T.png`), CHƯA vào `atlas.png` khi người dùng chưa tick. Mẫu đầu: Trưởng trấn Lạc Hà (NPC-01).
 // Test chạy `--xem-thu-tu-lam` / `--tu-lam` rồi giải mã PNG.
-import { execFileSync } from "node:child_process";
+import { execFile } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
 import zlib from "node:zlib";
 import { beforeAll, describe, expect, it } from "vitest";
 
@@ -78,18 +79,22 @@ const CASES = [
 
 let img: Record<string, Img>;
 let outDir: string;
-beforeAll(() => {
+beforeAll(async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-npc-"));
   outDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-npc-out-"));
-  execFileSync(process.execPath, [SCRIPT, "--xem-thu-tu-lam", dir], { stdio: "pipe" });
-  execFileSync(process.execPath, [SCRIPT, "--tu-lam", outDir], { stdio: "pipe" });
+  // hai lượt vẽ độc lập: chạy song song (#2724)
+  const chay = promisify(execFile);
+  await Promise.all([
+    chay(process.execPath, [SCRIPT, "--xem-thu-tu-lam", dir]),
+    chay(process.execPath, [SCRIPT, "--tu-lam", outDir]),
+  ]);
   img = {};
   for (const f of fs.readdirSync(dir))
     if (f.startsWith("npc-"))
       img[f.replace(/\.png$/, "")] = decode(fs.readFileSync(path.join(dir, f)));
   fs.rmSync(dir, { recursive: true, force: true });
   return () => fs.rmSync(outDir, { recursive: true, force: true });
-}, 60000);
+}, 180_000);
 
 const cu = (id: string) => img[`npc-cu-${id}`]!;
 const moi = (id: string) => img[`npc-moi-${id}`]!;
