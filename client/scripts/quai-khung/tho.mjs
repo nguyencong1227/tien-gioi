@@ -28,6 +28,7 @@ function nhay(t, tru, sai, bay, vuon) {
 
 export const SO_DO = {
   co_the: 0.62,
+  haToiDa: 4.2,
   dat: 27.4,
   hong: [11, 20.6],
   vai: [18, 20.8],

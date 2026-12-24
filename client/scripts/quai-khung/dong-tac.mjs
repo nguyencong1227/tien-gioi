@@ -333,5 +333,7 @@ export function tuThe(id, k, sd) {
     if (!sd.rieng) throw new Error("tuThe: loài thiếu động tác riêng");
     return { ...p, ...sd.rieng(k, chanCung) };
   }
-  return bangKhung(id, k, d);
+  const b = bangKhung(id, k, d);
+  // loài thân tròn, thấp: bụng chạm đất sớm hơn (`haToiDa`), không cho lún xuống đất
+  return { ...b, y: Math.min(b.y, sd.haToiDa ?? Infinity) };
 }
