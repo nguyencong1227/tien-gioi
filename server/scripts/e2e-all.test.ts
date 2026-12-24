@@ -914,6 +914,15 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
       }
     });
 
+    it("snap-touch / snap-sheet / leak-test nối nightly trên gói đã build, không ghi đè ảnh đã commit (#2740: đỏ sẵn ở main mà không ai biết vì không chạy hằng đêm)", () => {
+      const pkg = JSON.parse(readFileSync(path.resolve(__dirname, "../package.json"), "utf-8"));
+      const scripts = pkg.scripts as Record<string, string>;
+      for (const n of ["snap-touch", "snap-sheet"])
+        expect(scripts[`e2e:${n}`]).toBe(`node ../client/scripts/${n}.mjs --dist --no-shot`);
+      // Chế độ ĐẦY ĐỦ (không `--quick`): chỉ tốn ~20 s mà đo đủ 20 chu kỳ
+      expect(scripts["e2e:leak-test"]).toBe("node ../client/scripts/leak-test.mjs");
+    });
+
     it("--shard in tổng chi phí ước tính của shard (log CI nói được shard nặng cỡ nào)", async () => {
       const logs: string[] = [];
       const logSpy = vi.spyOn(console, "log").mockImplementation((msg: string) => {
