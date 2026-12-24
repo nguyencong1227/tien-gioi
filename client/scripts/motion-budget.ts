@@ -171,7 +171,9 @@ export function summonedBy(kind: string): string[] {
  * Loài có mặt theo từng bản đồ (thường, bí cảnh, đấu trường, vùng ẩn): quái sinh ở bản đồ (`monsterCapOf > 0`), QUÁI CON do trùm ở đó triệu hồi (`summon`, không sinh ngoài hoang: vd `ran_con`) và
  * TRÙM THẾ GIỚI theo lịch (`WORLD_BOSS_SCHEDULE`, kèm quái con của nó) (A, review #2748).
  */
-export function mapKinds(): MapKinds[] {
+export function mapKinds(
+  schedule: readonly { boss: string; mapId: string }[] = WORLD_BOSS_SCHEDULE,
+): MapKinds[] {
   const defs = [...MAPS, ...DUNGEON_MAPS, ...ARENA_MAPS, ...HIDDEN_MAPS];
   const out: MapKinds[] = [];
   const seen = new Set<string>();
@@ -181,7 +183,7 @@ export function mapKinds(): MapKinds[] {
     const map = getMap(d.id);
     if (!map) continue;
     const kinds = new Set(MONSTERS.filter((m) => map.monsterCapOf(m.id) > 0).map((m) => m.id));
-    for (const slot of WORLD_BOSS_SCHEDULE) if (slot.mapId === d.id) kinds.add(slot.boss);
+    for (const slot of schedule) if (slot.mapId === d.id) kinds.add(slot.boss);
     for (const k of [...kinds]) for (const add of summonedBy(k)) kinds.add(add);
     out.push({ id: d.id, kinds: [...kinds] });
   }

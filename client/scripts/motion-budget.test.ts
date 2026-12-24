@@ -154,6 +154,20 @@ describe("motion-budget: dữ liệu thật của repo", () => {
     }
   });
 
+  it("trùm thế giới theo lịch được cộng vào ĐÚNG bản đồ của lịch (lịch giả: bản đồ mà trùm không sinh thường), kèm quái con của nó", () => {
+    const base = mapKinds([]).find((m) => m.id === "lac_ha")!;
+    expect(base.kinds).not.toContain("thien_han_vuong");
+    const withSlot = mapKinds([{ boss: "thien_han_vuong", mapId: "lac_ha" }]).find(
+      (m) => m.id === "lac_ha",
+    )!;
+    expect(withSlot.kinds).toContain("thien_han_vuong");
+    expect(withSlot.kinds).toContain("han_lang"); // quái con triệu hồi của nó
+    const other = mapKinds([{ boss: "thien_han_vuong", mapId: "lac_ha" }]).find(
+      (m) => m.id === "hac_phong",
+    )!;
+    expect(other.kinds).not.toContain("thien_han_vuong");
+  });
+
   it("THEO BẢN ĐỒ: ca xấu nhất (kể cả khi vẽ nốt mọi loài, ước) vẫn nằm trong ngân sách ở MỌI bậc: đỏ nếu một bản đồ đơn lẻ đã vượt (khi đó A phải chốt trước khi tick thêm)", () => {
     for (const p of [currentProjection(), fullProjection()]) {
       for (const t of MOTION_TIERS) {
