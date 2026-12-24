@@ -1,4 +1,4 @@
-// Cờ `?avatar=lop` / `?avatar=cu` (mục 81, #2593): URL ghi đè hằng `AVATAR_LAYERS_DEFAULT` (đang TẮT), giá trị khác theo hằng, đọc một lần.
+// Cờ `?avatar=lop` / `?avatar=cu` (mục 81, #2593): URL ghi đè hằng `AVATAR_LAYERS_DEFAULT` (đang BẬT, #2638), giá trị khác theo hằng, đọc một lần.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   AVATAR_LAYERS_DEFAULT,
@@ -12,7 +12,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("parseAvatarLayers", () => {
+describe("parseAvatarLayers (hằng TẮT: chỉ `lop` mới bật)", () => {
   it.each([
     ["", false],
     ["?perf=1", false],
@@ -28,12 +28,12 @@ describe("parseAvatarLayers", () => {
     ["?avatar=goc&avatar=lop", false], // `get` lấy giá trị ĐẦU
     ["?avatar=lop&avatar=goc", true],
   ])("%j -> %s", (search, want) => {
-    expect(parseAvatarLayers(search)).toBe(want);
+    expect(parseAvatarLayers(search, false)).toBe(want);
   });
 
-  it("không phải chuỗi / chuỗi làm URLSearchParams ném lỗi -> TẮT (không ném)", () => {
+  it("không phải chuỗi / chuỗi làm URLSearchParams ném lỗi -> theo hằng (không ném)", () => {
     for (const v of [undefined, null, 5, {}, ["?avatar=lop"]])
-      expect(parseAvatarLayers(v)).toBe(false);
+      expect(parseAvatarLayers(v, false)).toBe(false);
     vi.stubGlobal(
       "URLSearchParams",
       class {
@@ -42,13 +42,15 @@ describe("parseAvatarLayers", () => {
         }
       },
     );
-    expect(parseAvatarLayers("?avatar=lop")).toBe(false);
+    expect(parseAvatarLayers("?avatar=lop", false)).toBe(false);
   });
 });
 
 describe("parseAvatarLayers theo hằng mặc định (#2593)", () => {
-  it("hằng đang TẮT (người chơi không thấy gì đổi)", () => {
-    expect(AVATAR_LAYERS_DEFAULT).toBe(false);
+  it("hằng đang BẬT: URL không nói gì -> ngoại hình theo lớp (mục 94.4)", () => {
+    expect(AVATAR_LAYERS_DEFAULT).toBe(true);
+    expect(parseAvatarLayers("")).toBe(true);
+    expect(parseAvatarLayers("?avatar=cu")).toBe(false);
   });
 
   it.each([false, true])("`lop` bật và `cu` tắt dù hằng là %s", (def) => {
@@ -72,8 +74,8 @@ describe("parseAvatarLayers theo hằng mặc định (#2593)", () => {
 });
 
 describe("avatarLayersOn", () => {
-  it("ngoài trình duyệt (không có `location`) -> TẮT", () => {
-    expect(avatarLayersOn()).toBe(false);
+  it("ngoài trình duyệt (không có `location`) -> theo hằng (BẬT)", () => {
+    expect(avatarLayersOn()).toBe(true);
   });
 
   it("đọc `location.search` ĐÚNG MỘT LẦN rồi nhớ", () => {
@@ -81,20 +83,20 @@ describe("avatarLayersOn", () => {
     vi.stubGlobal("location", {
       get search() {
         reads++;
-        return "?avatar=lop";
+        return "?avatar=cu";
       },
     });
-    expect(avatarLayersOn()).toBe(true);
-    expect(avatarLayersOn()).toBe(true);
+    expect(avatarLayersOn()).toBe(false);
+    expect(avatarLayersOn()).toBe(false);
     expect(reads).toBe(1);
     vi.stubGlobal("location", { search: "" });
-    expect(avatarLayersOn()).toBe(true);
+    expect(avatarLayersOn()).toBe(false);
   });
 
-  it("URL không có tham số -> TẮT và cũng nhớ", () => {
+  it("URL không có tham số -> BẬT và cũng nhớ", () => {
     vi.stubGlobal("location", { search: "?perf=1" });
-    expect(avatarLayersOn()).toBe(false);
-    vi.stubGlobal("location", { search: "?avatar=lop" });
-    expect(avatarLayersOn()).toBe(false);
+    expect(avatarLayersOn()).toBe(true);
+    vi.stubGlobal("location", { search: "?avatar=cu" });
+    expect(avatarLayersOn()).toBe(true);
   });
 });

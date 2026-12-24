@@ -4,6 +4,9 @@
 
 ## [Chưa phát hành] — sau v0.7.0
 
+### Người chơi
+- **Ngoại hình nhân vật theo lớp bật mặc định (#2638, mục 94.4):** nhân vật hiện y phục, vũ khí, tóc theo trang bị; màn tạo nhân vật có bảng chọn ngoại hình, bảng nhân vật có nút Ngoại trang, nói chuyện với Thợ Tóc đổi được diện mạo. Thêm `?avatar=cu` vào địa chỉ để quay lại hình cũ.
+
 ### Máy chủ
 - **`docs/HUONG_DAN_NGUOI_CHOI.md`: bổ sung hai mục player-facing chưa phát hành (G, #2618; chỉ tài liệu, không đổi mã):** (1) mục "Cửa hàng, rèn, đổi đồ" thêm ghi chú về **công thức thay thế bằng nguyên liệu yêu tộc** — Lò Rèn cho trang bị Hóa Thần (tại Tuyết Đao Quan, nguyên liệu Hổ / Viên tộc) và Nguyên Anh (tại Hàn Vân Trạm, nguyên liệu Hùng tộc) có thể đổi một phần nguyên liệu sói sang nguyên liệu riêng (cùng đầu ra, cùng phí, vẫn cần một phần nguyên liệu sói); Bàn Phù có bốn công thức phù thay thế bằng nguyên liệu Xà tộc — trước đó hướng dẫn KHÔNG nhắc gì tới các công thức đã ra mắt này. (2) mục "Nhiệm vụ" thêm **ba việc phụ săn hồ ở Mị Ảnh Trạm** (Hồ Lâm Hải): "Tiếng cười dưới trăng" (Cung Vọng Nguyệt, Trúc Cơ), "Mật Hồ khử mị khí" (Cung Vọng Nguyệt, Kim Đan), "Lời của người đeo mặt" (Bà Diệp, Kim Đan trung kỳ), săn hồ lấy Da Hồ Lâm Hải / Mật Hồ / Châu Mị Hồ — trước đó chỉ nói chung "việc phụ: hạ trùm", trong khi Phụ lục đã ghi Hồ Lâm Hải "giao ba việc phụ" (mâu thuẫn nội bộ đã gỡ). Đối chiếu `shared/src/recipes.ts` (`HOA_THAN_COP_RECIPES` / `HOA_THAN_VIEN_RECIPES` / `NGUYEN_ANH_HUNG_RECIPES` / phù `*_xa`) và `shared/src/quests.ts`; `huong-dan-doc.test.ts` xanh (20/20), `check:content` sạch, prettier sạch.
 - **Bốn nguyên liệu riêng của Hùng tộc (Tuyết Hùng Bì, Hùng Đảm, Hùng Chưởng, Thái Nhạc Hùng Đởm) rơi ở U Hùng Lĩnh, và năm cách rèn thay thế cho cả năm món Nguyên Anh ở thợ rèn Hàn Vân (#2526):** vẫn cần nguyên liệu Hàn Vân, công thức cũ giữ nguyên. Icon tạm.
