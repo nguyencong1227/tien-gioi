@@ -25,8 +25,8 @@ export interface PrivateArtEntry {
 
 /**
  * Thân NPC từ **Wuxia RTS Pixel Lite (DQYYY)** (gói riêng, NPC-02 / NPC-05 / NPC-08 "B cho thân", người dùng duyệt 1/12/2026): gói `wuxia_npc`, MỖI NPC một ảnh PNG 36 x 42 (đúng cỡ khung chibi
- * `npc-<id>` của atlas chính nên không đổi bố cục / vị trí tên). Dựng bằng `client/scripts/art/dung-than-npc-wuxia.py` (đọc `/mnt/data/assets-private/src`, ghi `/mnt/data/assets-private/dist/wuxia_npc`,
- * TỪ CHỐI ghi trong kho mã). Khoá = `npc-<id>`; thiếu gói / tải lỗi / sai cỡ thì NPC giữ thân chibi hiện tại.
+ * `npc-<id>` của atlas chính nên không đổi bố cục / vị trí tên). Mã dựng ảnh đã xoá khỏi repo ở mục 95 (#2642).
+ * Khoá = `npc-<id>`; thiếu gói / tải lỗi / sai cỡ thì NPC giữ thân chibi hiện tại.
  */
 export const PRIVATE_NPC_PACK = "wuxia_npc";
 /**

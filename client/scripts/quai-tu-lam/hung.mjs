@@ -1,6 +1,6 @@
 // HÙNG TỘC TỰ LÀM (U Hùng Lĩnh, #2556: Q-61..67). CHỜ DUYỆT: chỉ ra trang duyệt; game vẫn mượn khung Hắc Hổ đổi màu qua `art`
 // (`shared/src/game.ts`) cho tới khi người dùng tick T. Giữ ĐÚNG cỡ khung 48x48 và đường chân của Hắc Hổ, quay sang PHẢI, hai nhịp.
-// Mỗi loài một TƯ THẾ và một vật riêng theo lời kể; số mã theo thứ tự trong `MONSTERS` (đúng cách `ma-co-dinh.py` cấp số).
+// Mỗi loài một TƯ THẾ và một vật riêng theo lời kể; số mã theo thứ tự trong `MONSTERS`.
 import { bac, mix, thang, Ve } from "../so-sanh-opus/ve.mjs";
 import { co } from "./trum-vien-ho.mjs";
 
