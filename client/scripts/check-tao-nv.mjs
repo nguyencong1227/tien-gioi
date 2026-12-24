@@ -385,6 +385,21 @@ try {
     `cửa sổ cao: xem trước 5x = 240x320 (${Math.round(p.cv.w)}x${Math.round(p.cv.h)})`,
   );
   await shot("tao-nv-2c-1440x900.png");
+  // máy tính phổ biến 1366x768 (thấp hơn 820 px nên xem trước 4x = 192x256): ảnh cho PR / duyệt
+  await send("Emulation.setDeviceMetricsOverride", {
+    width: 1366,
+    height: 768,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+  await load("avatar=lop&debug=1");
+  check(await settled(), "cửa sổ 1366x768: xem trước có hình");
+  p = await probe();
+  check(
+    Math.round(p.cv.w) === 192 && Math.round(p.cv.h) === 256 && p.loginWide === true,
+    `1366x768: xem trước 4x = 192x256, thẻ nới rộng (${Math.round(p.cv.w)}x${Math.round(p.cv.h)})`,
+  );
+  await shot("tao-nv-2d-1366x768.png");
   await send("Emulation.setDeviceMetricsOverride", {
     width: 1280,
     height: 720,
@@ -505,6 +520,7 @@ try {
   servePack = true;
   for (const [w, h] of [
     [390, 844],
+    [360, 640],
     [320, 568],
   ]) {
     console.log(`\n--- 4. điện thoại ${w}x${h} (chạm) ---`);

@@ -457,6 +457,13 @@ body:has(#login:not([hidden])) {
   }
 }
 
+/* Điện thoại thấp (360x640...): bỏ ấn "Tiên" + khẩu hiệu khi có bảng chọn để xem trước và dải thẻ lọt khung nhìn đầu tiên (cùng cách `@media (max-height: 460px)` ở trên) */
+@media (max-width: 600px) and (max-height: 720px) {
+  #login.login-look .seal,
+  #login.login-look .sub {
+    display: none;
+  }
+}
 /* Thẻ đăng nhập có bảng chọn dài hơn thẻ thường: cho cao thêm (vẫn là khung cuộn) */
 #login.login-look {
   max-height: min(96dvh, 760px);
