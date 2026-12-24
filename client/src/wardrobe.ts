@@ -5,7 +5,7 @@ import {
   ACHIEVEMENT_BY_ID,
   COSMETICS,
   COSMETIC_SLOT_NAMES,
-  DYE_COLOR_COUNT,
+  LOOK_PALETTE_MAX,
   MONSTER_BY_ID,
   QUEST_BY_ID,
   cosmeticAvailable,
@@ -18,10 +18,15 @@ import {
   type CosmeticSource,
   type Gender,
   type Look,
+  type PaletteLookKey,
 } from "@tien-gioi/shared";
 import { AVATAR_ART_L0, type AvatarArtManifest } from "./gfx/avatar/look-assets";
 
-/** Các ô ngoại trang người chơi đổi được ở tủ đồ (chế độ `wear` của `shared/`, không gồm hai ô nhuộm: nhuộm là ô bảng màu riêng). */
+/**
+ * Các ô MÃ người chơi đổi được ở tủ đồ (chế độ `wear` của `shared/`): bảy ô ngoại trang + hai ô gốc `hair` / `face` (#2658 phần c; mặt và tóc không có "không đeo", xem `REQUIRED_SLOTS`).
+ * Ô bảng màu (da, màu mắt, màu tóc, hai màu nhuộm) KHÔNG nằm ở đây mà ở `ROOT_PALETTE_KEYS` / hai ô nhuộm. Test canh: ba nhóm hợp lại đúng `LOOK_MODE_KEYS.wear`.
+ * Thứ tự: ô ngoại trang trước (giữ ô mặc định cũ khi bảng có mục), ô gốc sau.
+ */
 export const WARDROBE_SLOTS = [
   "outfit",
   "legs",
@@ -30,7 +35,22 @@ export const WARDROBE_SLOTS = [
   "cloak",
   "accessory",
   "weaponSkin",
+  "hair",
+  "face",
 ] as const satisfies readonly CosmeticSlot[];
+
+/** Ô GỐC không có "không đeo" (ai cũng có mặt và tóc): bấm mục đang dùng không gỡ được, không có dòng "Không đeo". */
+export const REQUIRED_SLOTS: readonly CosmeticSlot[] = ["face", "hair"];
+
+/** Ô bảng màu của diện mạo đổi được ở tủ đồ (chọn từng nấc như nhuộm); khác hai ô nhuộm vì có màu thật để hiện (`lookSwatchColor`). */
+export const ROOT_PALETTE_KEYS = ["skin", "eyeColor", "hairColor"] as const;
+export type RootPaletteKey = (typeof ROOT_PALETTE_KEYS)[number];
+/** Mọi ô bảng màu đổi được ở tủ đồ: ba ô diện mạo + hai ô nhuộm. */
+export const WARDROBE_PALETTE_KEYS: readonly PaletteLookKey[] = [
+  ...ROOT_PALETTE_KEYS,
+  "dyeA",
+  "dyeB",
+];
 
 /** Phí đổi ở Thợ Tóc tối đa chấp nhận từ máy chủ (kẹp: tin lạ không làm hiện số vô lý). */
 export const WARDROBE_FEE_MAX = 1_000_000;
@@ -133,6 +153,8 @@ export interface WardrobeSlotView {
   label: string;
   /** Mã đang đeo (0 = không đeo / theo trang bị) */
   worn: number;
+  /** Ô gốc (mặt, tóc): luôn có một mục, không gỡ được */
+  required: boolean;
   /** Các mục của ô theo mã tăng dần: hợp giới, chưa gỡ (mục đã gỡ mà ĐANG đeo vẫn hiện) */
   items: WardrobeItem[];
 }
@@ -175,7 +197,13 @@ export function wardrobeView(
           art: hasLayerArt(slot, d.code, manifest),
         };
       });
-    return { slot, label: COSMETIC_SLOT_NAMES[slot], worn, items };
+    return {
+      slot,
+      label: COSMETIC_SLOT_NAMES[slot],
+      worn,
+      required: REQUIRED_SLOTS.includes(slot),
+      items,
+    };
   });
 }
 
@@ -199,7 +227,26 @@ export function wearChange(
   return next[slot] !== look[slot] ? next : undefined; // `sanitizeLook` chỉ trả đúng `code` hoặc giữ giá trị cũ
 }
 
-/** Đổi màu nhuộm `key` (`dyeA` / `dyeB`) một nấc, vòng tròn 0..`DYE_COLOR_COUNT` (0 = màu gốc); qua `sanitizeLook` như mọi thay đổi. Hướng 0 / lạ: không đổi. */
+/** Đổi một ô bảng màu một nấc, vòng tròn 0..`LOOK_PALETTE_MAX[key]`, qua `sanitizeLook` chế độ `wear` như mọi thay đổi; hướng 0 / NaN / ô không đổi được ở tủ đồ: `undefined`. */
+export function paletteChange(
+  look: Look,
+  gender: Gender,
+  key: PaletteLookKey,
+  dir: number,
+  table: readonly CosmeticDef[] = COSMETICS,
+): Look | undefined {
+  const step = dir > 0 ? 1 : dir < 0 ? -1 : 0;
+  if (!(WARDROBE_PALETTE_KEYS as readonly string[]).includes(key)) return undefined;
+  const n = LOOK_PALETTE_MAX[key] + 1;
+  const to = (((look[key] + step) % n) + n) % n; // hướng 0 / NaN: `to` = giá trị cũ nên bên dưới trả `undefined`
+  const next = sanitizeLook(
+    { ...look, [key]: to },
+    { gender, owned: new Set<string>(), prev: look, mode: "wear", table },
+  );
+  return next[key] !== look[key] ? next : undefined; // `sanitizeLook` chỉ trả đúng `to` hoặc giữ giá trị cũ
+}
+
+/** Đổi màu nhuộm `key` (`dyeA` / `dyeB`) một nấc, vòng tròn 0..`DYE_COLOR_COUNT` (0 = màu gốc): `paletteChange` cho hai ô nhuộm. */
 export function dyeChange(
   look: Look,
   gender: Gender,
@@ -207,15 +254,8 @@ export function dyeChange(
   dir: number,
   table: readonly CosmeticDef[] = COSMETICS,
 ): Look | undefined {
-  const step = dir > 0 ? 1 : dir < 0 ? -1 : 0;
-  if (key !== "dyeA" && key !== "dyeB") return undefined; // hướng 0 / NaN: `to` = giá trị cũ nên bên dưới trả `undefined`
-  const n = DYE_COLOR_COUNT + 1;
-  const to = (((look[key] + step) % n) + n) % n;
-  const next = sanitizeLook(
-    { ...look, [key]: to },
-    { gender, owned: new Set<string>(), prev: look, mode: "wear", table },
-  );
-  return next[key] !== look[key] ? next : undefined; // `sanitizeLook` chỉ trả đúng `to` hoặc giữ giá trị cũ
+  if (key !== "dyeA" && key !== "dyeB") return undefined;
+  return paletteChange(look, gender, key, dir, table);
 }
 
 /** Nội dung tin `lookSet` cho một ngoại hình (chuỗi công khai; máy chủ làm sạch lại). */
@@ -244,10 +284,11 @@ export function itemHint(item: WardrobeItem): string {
  * (`wearChange` vẫn kiểm lại bằng luật `wear` của máy chủ; hàm này chỉ chọn ý định.)
  */
 export function clickedCode(sv: WardrobeSlotView, code: number): number | undefined {
-  if (code === 0) return sv.worn === 0 ? undefined : 0;
+  if (code === 0) return sv.required || sv.worn === 0 ? undefined : 0; // ô gốc không có "không đeo"
   const it = sv.items.find((i) => i.code === code);
   if (!it || it.status === "locked") return undefined;
-  return it.status === "worn" ? 0 : it.code;
+  if (it.status === "worn") return sv.required ? undefined : 0; // bấm mục đang dùng: gỡ, trừ mặt / tóc
+  return it.code;
 }
 
 /** Ô được chọn sẵn: ô `want` nếu còn trong danh sách, không thì ô đầu tiên có mục nào đó, không thì ô đầu. */

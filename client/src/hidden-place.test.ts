@@ -34,6 +34,12 @@ describe("vùng ẩn ở client", () => {
     expect(mapLabelOf("khong_co")).not.toBe(HIDDEN_PLACE_LABEL);
   });
 
+  it("mã `?` khớp máy chủ", () => {
+    expect(read("../../server/src/systems/hidden-zone.ts")).toContain(
+      `HIDDEN_PLACE_ID = "${HIDDEN_PLACE_ID}"`,
+    );
+  });
+
   // Vitest chạy môi trường node (không DOM): kiểm dòng nối trong `ui.ts` và CSS
   it("ui.ts nối cờ vào bản đồ nhỏ và bản đồ lớn", () => {
     const ui = read("./ui.ts");

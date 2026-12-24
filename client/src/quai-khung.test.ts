@@ -215,6 +215,9 @@ describe("quái nhiều khung", () => {
       expect([m.walk!.stride, m.run!.stride], ten).toEqual([buoc.di.quang, buoc.chay.quang]);
       expect(m.attack.hit, ten).toBeGreaterThan(0);
       expect(m.attack.hit, ten).toBeLessThan(m.attack.n);
+      // đòn chạm khác khung mặc định 3: cóc phóng lưỡi (vươn dài nhất ở khung 2), Linh Viên ném cầu (nổ ở khung 4)
+      const lech: Record<string, number> = { doc_thiem: 2, vien_linh: 4 };
+      if (ten in lech) expect(m.attack.hit, ten).toBe(lech[ten]);
       // khoảng client nhận (`parseMonMotion`): tên <= 24 ký tự, quãng cách 1 giây..10 phút
       expect(m.special.name.length, ten).toBeLessThanOrEqual(24);
       expect(m.special.name.length, ten).toBeGreaterThan(0);

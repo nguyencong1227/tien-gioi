@@ -67,6 +67,8 @@ import { TickStats } from "./metrics";
 import type { Bolt } from "./systems/bolt";
 import type { PBolt } from "./systems/pbolt";
 import type { PObj } from "./systems/objects";
+import type { HiddenZoneDef } from "./hidden/zones";
+import type { HiddenMove } from "./systems/hidden-zone";
 import type { Windup } from "./systems/windup";
 import type { BossCtrl } from "./systems/boss-state";
 import type { NavCtrl } from "./systems/nav-chase";
@@ -106,6 +108,10 @@ export interface PlayerCtrl {
    * không được ghi đè bằng bản đồ cũ, và không nhận thêm `travel`. Gỡ nếu việc đi qua cổng bị huỷ.
    */
   travelling?: boolean;
+  /** Vùng ẩn (`systems/hidden-zone.ts`): đã ở ngoài mọi điểm vào / ra nên lần bước vào kế tiếp được tính */
+  hiddenArmed?: boolean;
+  /** Đã báo lời cảnh báo nguy hiểm của vùng ẩn trong phiên này */
+  hiddenWarned?: boolean;
   /** Túi đồ: chỉ chủ túi nhận được qua tin nhắn `inv`, không nằm trong state chung */
   inv: Inventory;
   /** Thời điểm hết hồi chiêu theo itemId */
@@ -437,6 +443,10 @@ export class World {
    * Không có hook: coi như đã lưu (bench, test đơn vị không có đĩa).
    */
   onSaveNow: ((sid: string) => Promise<boolean>) | null = null;
+  /** Vùng ẩn liên quan tới bản đồ này (lối vào hoặc lối ra), khoá chọn chỗ (thiếu = không ai vào được) và hook chuyển người của phòng (`null` = tắt). */
+  hiddenZones: readonly HiddenZoneDef[] = [];
+  hiddenSecret: string | undefined;
+  onHiddenMove: ((sid: string, move: HiddenMove) => void) | null = null;
   /**
    * Gặp chặn đường (mục 52, `systems/ambush.ts`): cấu hình chạy của phòng. `null` = TẮT (MẶC ĐỊNH: bản chạy thật không đổi cho tới nghiệm thu CD10; mọi hàm của system thoát ngay,
    * đường nóng không tốn gì). `WorldRoom` đặt từ `AMBUSH` (`server/src/systems/ambush-config.ts`); test đơn vị dựng bằng `createAmbushRuntime`.
