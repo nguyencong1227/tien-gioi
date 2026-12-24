@@ -1,0 +1,205 @@
+// E2E THẬT ngoại hình nhân vật (#2004 F/H phần E2E Chrome; mục 81 L7): server Colyseus thật (trong tiến trình, dữ liệu tạm, KHÔNG cổng 2567) phục vụ client/dist,
+// HAI tab Chrome headless (CDP, hai host 127.0.0.1 / localhost để khác localStorage) điều khiển thật. Kiểm client rendering + flow đầy (KHÔNG lặp server-state đã có
+// WorldRoom.ngoai-hinh.test.ts):
+//   [1] TẠO NV chọn ngoại hình -> NGƯỜI THỨ HAI THẤY ĐÚNG: NV1 chọn ngoại hình khác mặc định (da tone 3) lúc tạo (localStorage `tg.pendingLook` -> JoinOptions.look),
+//       NV2 vào cùng phòng -> state công khai `Player.look` của NV1 đúng chuỗi đã chọn VÀ entity của NV2 vẽ NV1 bằng hệ ngoại hình theo lớp.
+//   [3] GIỮ ngoai hình qua lần vào lại: NV1 tải lại trang (không reload NV2) -> hồ sơ giữ ngoại hình -> NV2 vẫn thấy ĐÚNG (không về mặc định).
+//   [2] (lượt sau) Đổi tủ đồ lookSet -> NV2 thấy LIVE: inject server-side `soul.wardrobe.owned` một mục ngoại trang, NV1 mở bảng Ngoại trang (`?avatar=lop` + `btn-wardrobe`)
+//       áp mục -> lookSet -> NV2 thấy `Player.look` NV1 đổi KHÔNG cần reload.
+// Thoát 0 khi đạt, 1 khi sai. Không lỗi console. Không đụng `server/data/players` thật.
+//
+// Chạy: `npm run build -w client && npm run e2e:look -w server` (cần google-chrome; client/dist phải là bản build mới). MUST import launchChrome (e2e-cdp-wait.test.ts canh).
+import { execSync, type ChildProcess } from "node:child_process";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import http from "node:http";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import express from "express";
+import { Server } from "colyseus";
+import { WebSocketTransport } from "@colyseus/ws-transport";
+import { DEFAULT_GENDER, encodeLook, defaultLook } from "@tien-gioi/shared";
+import { Tab, sleep, listenWithRetry, removeTmpDirs, killChrome } from "./e2e-kit";
+import { launchChrome } from "./e2e-chrome";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const repoRoot = path.resolve(here, "../..");
+const clientDist = path.resolve(repoRoot, "client/dist");
+const avatarL0 = path.resolve(repoRoot, "docs/art/ngoai-hinh/l0"); // gói hình L0 (avatar theo lớp) — như e2e-ngoai-hinh-lop
+const out = (m: string) => console.log(m);
+const ok = (m: string) => out(`  ✓ ${m}`);
+
+const NAME_1 = "Look NV Mot";
+const NAME_2 = "Look NV Hai";
+const secretOf = (n: string) => `e2e_secret_${n.replace(/ /g, "_")}_1111111`;
+
+/** Ngoại hình KHÁC mặc định cho ca 1: đổi tông da (ô bảng màu, hợp mọi giới, hợp luật `create`). */
+const L1 = { ...defaultLook(DEFAULT_GENDER), skin: 3 };
+const L1_STR = encodeLook(L1);
+const DEF_STR = encodeLook(defaultLook(DEFAULT_GENDER));
+
+async function main() {
+  out("=== E2E THẬT ngoại hình: 2 tab Chrome + server Colyseus thật (?avatar=lop) ===");
+  if (!existsSync(path.join(clientDist, "index.html"))) {
+    out("client/dist chưa có: đang build client...");
+    execSync("npm run build -w client", { cwd: repoRoot, stdio: "inherit" });
+  }
+  const dataDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-look-data-"));
+  const chromeDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-look-chrome-"));
+  // `store.ts` đọc DATA_DIR LÚC NẠP MODULE: nạp WorldRoom (kéo theo store) SAU khi đặt biến môi trường
+  process.env.DATA_DIR = dataDir;
+  const { defineRooms } = await import("../src/rooms/WorldRoom.js");
+
+  const app = express();
+  app.get("/health", (_req, res) => res.json({ ok: true }));
+  app.use("/assets/avatar", express.static(avatarL0)); // avatar theo lớp (texture avatar-page-*): KHÔNG có thì avatarShown luôn false
+  app.use(express.static(clientDist));
+  app.get("*", (_req, res) => res.sendFile(path.join(clientDist, "index.html")));
+  const httpServer = http.createServer(app);
+  const gameServer = new Server({ transport: new WebSocketTransport({ server: httpServer }) });
+  defineRooms(gameServer);
+  const pickPort = () => 36000 + Math.floor(Math.random() * 4000);
+  let PORT = pickPort();
+  const CDP = 9500 + Math.floor(Math.random() * 400);
+  try {
+    PORT = await listenWithRetry(httpServer, PORT, { explicit: false, pick: pickPort });
+  } catch (err) {
+    await removeTmpDirs(dataDir, chromeDir);
+    throw err;
+  }
+  out(`- Server E2E: http://127.0.0.1:${PORT} (dữ liệu tạm ${dataDir})`);
+
+  let chrome: ChildProcess | null = null;
+  let ta: Tab | null = null;
+  let tb: Tab | null = null;
+  try {
+    const launched = await launchChrome({ cdpPort: CDP, userDataDir: chromeDir, log: out });
+    chrome = launched.chrome;
+    // Tab B là target MỚI (khác localStorage theo host): fetch /json/new PUT rồi nối WS của nó (pattern e2e-pk)
+    const second = await (
+      await fetch(`http://127.0.0.1:${CDP}/json/new?about:blank`, { method: "PUT" })
+    ).json();
+    ta = await Tab.open("A", launched.webSocketDebuggerUrl);
+    tb = await Tab.open("B", (second as any).webSocketDebuggerUrl);
+    // Bản dựng có service worker (`sw.js`): có thể phục vụ ảnh avatar từ kho của nó mà máy chủ thử KHÔNG thấy, làm ca avatarShown mù. Bỏ qua SW.
+    await ta.send("Network.enable");
+    await ta.send("Network.setBypassServiceWorker", { bypass: true });
+    await tb.send("Network.enable");
+    await tb.send("Network.setBypassServiceWorker", { bypass: true });
+
+    /** Vào game bằng form thật legacy với `name`; `pending` ghi `tg.pendingLook` TRƯỚC navigate (chỉ NV1 ca 1). */
+    const login = async (tab: Tab, name: string, host: string, pending?: string) => {
+      await tab.send("Page.addScriptToEvaluateOnNewDocument", {
+        source: `localStorage.setItem("tg_newbie_guide_dismissed","1"); localStorage.setItem("tg_quality","high"); localStorage.setItem("tien-gioi:name", ${JSON.stringify(name)}); localStorage.setItem("tien-gioi:secret", ${JSON.stringify(secretOf(name))}); ${pending ? `localStorage.setItem("tg.pendingLook", ${JSON.stringify(pending)});` : ""}`,
+      });
+      await tab.send("Page.navigate", { url: `http://${host}:${PORT}/?debug=1&avatar=lop` });
+      await tab.waitFor(
+        `typeof window.__switchAuthView === 'function' && !!document.getElementById('login-form')`,
+        "form đăng nhập",
+      );
+      await tab.ev(
+        `document.getElementById('login-form').requestSubmit(); 1`,
+      );
+      await tab.waitFor(
+        `typeof window.__scene !== 'undefined' && !!window.__scene.room && !!window.__scene.avatar`,
+        "vào game + hệ ngoại hình theo lớp dựng",
+        25000,
+      );
+    };
+
+    /** ánh xạ name -> state player / entity của tab. */
+    const findPlayer = (tab: Tab, name: string) =>
+      `(() => { const ps = window.__scene.state.players; for (const [sid, p] of ps) if (p.name === ${JSON.stringify(name)}) return { sid, look: p.look, gender: p.gender }; return null; })()`;
+    const findEntity = (tab: Tab, name: string) =>
+      `(() => { for (const [sid, e] of window.__scene.players) if (window.__scene.state.players.get(sid)?.name === ${JSON.stringify(name)}) return { shown: e.avatarShown === true, look: e.avatarLook ?? null, anim: (e.sprite.anims.currentAnim?.key ?? "") }; return null; })()`;
+
+    // ============ [1] Tạo NV chọn ngoại hình -> NV2 thấy đúng ============
+    out("[1/3] Tạo NV1 chọn ngoại hình khác mặc định; NV2 vào cùng phòng");
+    await login(ta, NAME_1, "127.0.0.1", L1_STR);
+    // Chờ server tạo hồ sơ NV1 với look = L1 (state công khai)
+    let p1: { sid: string; look: string } | null = null;
+    for (const end = Date.now() + 15000; Date.now() < end && !p1; ) {
+      p1 = (await ta.ev(findPlayer(ta, NAME_1))) as { sid: string; look: string } | null;
+      if (p1 && p1.look !== L1_STR) p1 = null;
+      if (!p1) await sleep(100);
+    }
+    if (!p1) throw new Error(`NV1 không có look = ${L1_STR} trên server (thực tế ${JSON.stringify(p1)})`);
+    ok(`NV1 hồ sơ có look = ${L1_STR} (khác mặc định ${DEF_STR})`);
+    // NV1 tự thấy mình bằng hệ lớp (chờ texture avatar-page-* tải; avatarShown)
+    let self1: { shown: boolean; look: string } | null = null;
+    for (const end = Date.now() + 15000; Date.now() < end && !(self1?.shown); ) {
+      self1 = (await ta.ev(findEntity(ta, NAME_1))) as { shown: boolean; look: string } | null;
+      await sleep(100);
+    }
+    if (!self1?.shown) throw new Error("NV1 không hiện bằng hệ ngoại hình theo lớp (avatarShown)");
+    ok("NV1 tự thấy mình bằng hàng ghép ngoại hình theo lớp");
+
+    // NV2 vào cùng phòng (KHÔNG pendingLook -> tạo hồ sơ mặc định)
+    await login(tb, NAME_2, "localhost");
+    // Chờ NV2 thấy NV1 trong state + entity
+    let seen: { look: string } | null = null;
+    for (const end = Date.now() + 15000; Date.now() < end; ) {
+      const ent = (await tb.ev(findEntity(tb, NAME_1))) as { shown: boolean; look: string } | null;
+      const st = (await tb.ev(findPlayer(tb, NAME_1))) as { look: string } | null;
+      if (st?.look === L1_STR && ent?.shown) {
+        seen = st;
+        break;
+      }
+      await sleep(100);
+    }
+    if (!seen) throw new Error("NV2 KHÔNG thấy ngoại hình đã chọn của NV1 (state hoặc entity)");
+    ok(`NV2 thấy state Player.look của NV1 = ${L1_STR}`);
+    const ent2 = (await tb.ev(findEntity(tb, NAME_1))) as { shown: boolean; look: string } | null;
+    if (!ent2?.shown) throw new Error("NV2 không VẪN entity NV1 bằng hệ ngoại hình theo lớp");
+    ok("NV2 vẽ NV1 bằng hàng ghép ngoại hình theo lớp (avatarShown)");
+
+    // ============ [3] Giữ ngoại hình qua lần vào lại (NV1 reload, KHÔNG reload NV2) ============
+    out("[3/3] NV1 tải lại trang; NV2 vẫn thấy đúng (không về mặc định)");
+    await login(ta, NAME_1, "127.0.0.1"); // localStorage còn name/secret; pendingLook đã clear sau lần join đầu
+    let p1b: { look: string } | null = null;
+    for (const end = Date.now() + 15000; Date.now() < end && !p1b; ) {
+      p1b = (await ta.ev(findPlayer(ta, NAME_1))) as { look: string } | null;
+      if (p1b && p1b.look === L1_STR) break;
+      p1b = null;
+      await sleep(100);
+    }
+    if (!p1b) throw new Error("NV1 sau tải lại KHÔNG giữ ngoại hình (thực tế " + JSON.stringify(p1b) + ")");
+    ok("NV1 sau tải lại vẫn có look = " + L1_STR + " (từ hồ sơ, KHÔNG gửi look)");
+    // NV2 KHÔNG reload: vẫn thấy đúng
+    let seenB: { look: string } | null = null;
+    for (const end = Date.now() + 12000; Date.now() < end; ) {
+      const st = (await tb.ev(findPlayer(tb, NAME_1))) as { look: string } | null;
+      if (st?.look === L1_STR) {
+        seenB = st;
+        break;
+      }
+      await sleep(100);
+    }
+    if (!seenB) throw new Error("NV2 KHÔNG còn thấy ngoại hình đã chọn của NV1 sau lần vào lại");
+    ok("NV2 vẫn thấy ngoại hình đã chọn của NV1 (không reload NV2)");
+
+    const errors = [ta, tb]
+      .filter((t): t is Tab => !!t)
+      .flatMap((t) => t.errors.map((e) => `[${t.label}] ${e}`));
+    if (errors.length > 0) {
+      console.error("\n❌ LỖI / CẢNH BÁO TRÌNH DUYỆT:");
+      for (const e of errors) console.error("   " + e);
+      throw new Error(`E2E thất bại: ${errors.length} lỗi console`);
+    }
+    out("  ✓ 0 lỗi console.");
+    out("\n🎉 E2E NGOẠI HÌNH PASS!\n");
+  } catch (e: any) {
+    console.error(`\n❌ E2E NGOẠI HÌNH THẤT BẠI: ${e?.message || e}\n`);
+    for (const t of [ta, tb]) if (t) for (const err of t.errors) console.error(`   [${t.label}] ${err}`);
+    process.exitCode = 1;
+  } finally {
+    for (const t of [ta, tb]) t?.close();
+    killChrome(chrome);
+    await gameServer.gracefullyShutdown(false).catch(() => {});
+    await new Promise<void>((resolve) => httpServer.close(() => resolve()));
+    await sleep(500);
+    rmSync(dataDir, { recursive: true, force: true });
+    rmSync(chromeDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
+  }
+}
+main();
