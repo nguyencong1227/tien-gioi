@@ -4,6 +4,7 @@ import { LANG_VUONG } from "./trum-lang-vuong.mjs";
 import { LINH_HU_YEU_VUONG } from "./trum-linh-hu-yeu-vuong.mjs";
 import { THANH_XA } from "./trum-thanh-xa.mjs";
 import { THIEN_HAN_VUONG } from "./trum-thien-han-vuong.mjs";
+import { THIEN_LANG_VUONG } from "./trum-thien-lang-vuong.mjs";
 import { XICH_MANG } from "./xich-mang.mjs";
 
 export const LOAI_TRUM = {
@@ -13,4 +14,5 @@ export const LOAI_TRUM = {
   thien_han_vuong: THIEN_HAN_VUONG,
   yeu_vuong: LINH_HU_YEU_VUONG,
   lang_vuong: LANG_VUONG,
+  thien_lang_vuong: THIEN_LANG_VUONG,
 };

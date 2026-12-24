@@ -9257,6 +9257,83 @@
         }
       ]
     },
+    "T-07": {
+      "doi_tuong": "Thiên Lang Vương",
+      "nhom": "T",
+      "hien_tai": {
+        "anh": "T-07/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game, một thế đứng",
+        "co_goc": [88, 80]
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "T-07/U.png",
+          "chu_thich": "Thiên Lang Vương 88x80, 39 khung: thở, đi, chạy, lao vung lưỡi trăng, trúng đòn, chết gục, chồm dậy ngoạm vỡ trăng tròn; sói bạc lam, bờm dải lông dài, vương miện vàng ngọc lam, vành trăng sau vai",
+          "co_goc": [88, 80],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Phệ nguyệt",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 70,
+            "di": {
+              "tru": 0.62,
+              "sai": 14,
+              "quang": 22.6
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 22,
+              "quang": 64.7
+            }
+          },
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
     "T-17": {
       "phuong_an": [
         {
