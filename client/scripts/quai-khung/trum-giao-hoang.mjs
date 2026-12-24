@@ -1,7 +1,6 @@
 // Giao Hoàng (T-12), 112x94: TRÙM, vua loài giao. Cổ rất cao dáng đế vương, mình dài xanh lam đậm viền vảy sáng, vương miện năm mũi băng, dãy gai băng dọc sống lưng, mảng CỔ LÂN xám đá khảm giữa ngực.
 // Đánh: giơ cao một vuốt rồi quạt xuống, ba vệt vuốt băng rạch xuống đất. Động tác riêng: CỔ LÂN HỘ THỂ, vảy đá cổ trồi khỏi đất, bay quanh mình rồi khép thành vòm khiên.
 import { bam, tong, tron, Tranh } from "../so-sanh-opus-56/net.mjs";
-import { lop } from "./bon-chan.mjs";
 import { gai } from "./trum-thu.mjs";
 import { bongGiao, veChanGiao, veDauGiao, veMatGiao, xuongGiao } from "./xuong-giao.mjs";
 import { theMoi, veDai } from "./xuong-nguoi.mjs";
@@ -367,7 +366,7 @@ export const GIAO_HOANG = {
   h: H,
   rieng: "Cổ Lân Hộ Thể",
   chu_thich:
-    "Giao Hoàng 112x94, 39 khung: thở, đi, chạy, giơ vuốt quạt ba vệt băng, trúng đòn, chết gục, gọi vảy đá cổ bay quanh rồi khép thành vòm khiên; vương miện năm mũi băng, gai băng lưng, mảng cổ lân xám ở ngực",
+    "Giao Hoàng 112x94, 39 khung: thở, đi, chạy, giơ vuốt quạt ba vệt băng, trúng đòn, chết gục, gọi vảy đá cổ bay quanh rồi khép thành vòm khiên; vương miện băng, mảng cổ lân ở ngực",
   ngay: "2026-12-24",
   soDo: SO_DO,
   xuong: (id, k) => xuongGiao(id, k, SO_DO),
