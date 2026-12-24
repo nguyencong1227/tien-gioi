@@ -174,4 +174,27 @@ describe("vùng ẩn", () => {
     expect(c.travel).toHaveLength(0);
     c.sr.world.hiddenSecret = "k".repeat(20);
   });
+
+  it("rớt mạng trong vùng ẩn: nối lại được, đúng phòng và chỗ đứng, không mất kiếp", async () => {
+    const name = "Rot Mang";
+    const a = await join(name);
+    await walkIn(a, SPOT);
+    await waitFor(() => a.travel.length === 1);
+    const b = await join(name, fake.id);
+    const sid = b.room.sessionId;
+    const spot = { x: inside.x + 40, y: inside.y + 40 };
+    b.at(spot);
+    const token = b.room.reconnectionToken;
+    (b.room.connection.transport as any).ws.close(); // rớt mạng, không thoát chủ động
+    await waitFor(() => (b.sr.world.ghosts as Set<string>).has(sid));
+    const again = await new Client(`ws://localhost:${PORT}`).reconnect(token);
+    rooms.push(again);
+    again.onMessage("*", () => {});
+    expect(again.roomId).toBe(b.room.roomId);
+    await waitFor(() => !b.sr.world.ghosts.has(sid));
+    const p = b.sr.world.state.players.get(sid)!;
+    expect(p.dead).toBe(false);
+    expect([p.x, p.y]).toEqual([spot.x, spot.y]);
+    expect(fileOf(name).hiddenReturn?.mapId).toBe(DEFAULT_MAP_ID);
+  });
 });
