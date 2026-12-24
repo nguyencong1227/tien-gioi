@@ -123,6 +123,7 @@ import {
 } from "../gfx/map-visual";
 import {
   isPrivatePackDefId,
+  mapArtId,
   mapPackId,
   mapsNearPortals,
   neighborMapIds,
@@ -136,6 +137,7 @@ import {
   privateTilesetUrl,
   tilesetKeyFor,
 } from "../gfx/private-tileset";
+import { arenaSceneryCatalog, visualFromTiles } from "../gfx/arena-visual";
 import { planTileTint, styleIdFor, styleKeyOf, styleOf } from "../gfx/map-style";
 import { lairLabel, townSubLabel } from "../gfx/map-labels";
 import { decorTilesetKey, ensureDecorTileset } from "../gfx/decor-tileset";
@@ -1468,12 +1470,15 @@ export class WorldScene extends Phaser.Scene {
     this.visualTrees = [];
   }
 
-  /** Bỏ lớp hình của bản đồ vừa rời: huỷ lớp, quên `visual.json`, xoá texture (gói đã giải phóng), vô hiệu mọi lần xin đang chạy. */
-  private dropMapVisual() {
+  /**
+   * Bỏ lớp hình của bản đồ vừa rời: huỷ lớp, quên `visual.json`, vô hiệu mọi lần xin đang chạy. `keepTexture`: bản đồ mới dùng CHUNG hình (đấu trường <-> vùng gốc) nên giữ texture;
+   * không thì xoá (gói đã giải phóng).
+   */
+  private dropMapVisual(keepTexture: boolean) {
     this.visualSeq++;
     this.destroyTiledVisual();
-    const key = visualTextureKey(this.map.def.id);
-    if (this.textures.exists(key)) this.textures.remove(key);
+    const key = visualTextureKey(mapArtId(this.map.def.id));
+    if (!keepTexture && this.textures.exists(key)) this.textures.remove(key);
     this.visualMap = undefined;
     this.visualMapId = "";
   }
@@ -1495,21 +1500,28 @@ export class WorldScene extends Phaser.Scene {
       return;
     }
     if (st !== "ready") return;
-    const jsonPath = visualPackPaths(id, "tileset_world.png");
+    const artId = mapArtId(id); // đấu trường: ảnh của vùng gốc
+    const jsonPath = visualPackPaths(artId, "tileset_world.png");
     const jsonUrl = jsonPath ? p.fileUrl(pid, jsonPath.json) : null;
     if (!jsonPath || !jsonUrl || !p.fileUrl(pid, jsonPath.image)) return; // gói chưa có ảnh tileset: vẽ cách cũ
     const seq = ++this.visualSeq;
     const stale = () => seq !== this.visualSeq || !this.sys.isActive() || this.map.def.id !== id;
-    void fetchVisualJson(jsonUrl, fetch.bind(globalThis)).then((raw) => {
-      if (stale()) return;
-      const vm = sanitizeVisualMap(raw, this.map.def.w, this.map.def.h);
-      if (!vm) return;
-      const paths = visualPackPaths(id, vm.tileset.image);
+    // Đấu trường không có `visual.json` riêng: dựng tại chỗ từ lưới ô, cùng luật với `map:build` (#1136)
+    const { w, h, kind } = this.map.def;
+    const loaded =
+      kind === "arena"
+        ? Promise.resolve(visualFromTiles(this.map.tiles, w, h))
+        : fetchVisualJson(jsonUrl, fetch.bind(globalThis)).then((raw) =>
+            sanitizeVisualMap(raw, w, h),
+          );
+    void loaded.then((vm) => {
+      if (stale() || !vm) return;
+      const paths = visualPackPaths(artId, vm.tileset.image);
       const imageUrl = paths ? p.fileUrl(pid, paths.image) : null;
       if (!imageUrl) return;
       loadVisualTexture(
         this,
-        visualTextureKey(id),
+        visualTextureKey(artId),
         imageUrl,
         (img) => visualImageFits(vm, img),
         (ok) => {
@@ -1530,7 +1542,7 @@ export class WorldScene extends Phaser.Scene {
     const vm = this.visualMap;
     const id = this.map.def.id;
     if (!vm || this.visualMapId !== id) return false;
-    const key = visualTextureKey(id);
+    const key = visualTextureKey(mapArtId(id));
     if (!this.textures.exists(key)) return false;
     const ts = vm.tileset;
     const mk = (data: Uint16Array, depth: number) => {
@@ -1600,6 +1612,7 @@ export class WorldScene extends Phaser.Scene {
     if (mode === "off") return;
     const explicit = mode === "explicit";
     const id = this.map.def.id;
+    const artId = mapArtId(id); // đấu trường: cây / đá / bụi của vùng gốc, kể cả luật "chờ duyệt" của vùng đó
     this.scenery = {
       state: "running",
       source: "temp",
@@ -1624,11 +1637,11 @@ export class WorldScene extends Phaser.Scene {
       st.error = why;
     };
     // #2612: hình chưa được người dùng duyệt thì đường người chơi giữ cây mặc định; `?scenery=1` vẫn xem được
-    if (!explicit && sceneryAwaitingApproval(id)) {
+    if (!explicit && sceneryAwaitingApproval(artId)) {
       drop("cảnh quan chờ người dùng duyệt");
       return;
     }
-    const url = packs().fileUrl(mapPackId(id), sceneryPackPath(id));
+    const url = packs().fileUrl(mapPackId(id), sceneryPackPath(artId));
     if (!url) {
       if (explicit) this.beginScenery(id, tempCatalog(id), "temp");
       else drop("thiếu gói scenery.json");
@@ -1636,7 +1649,7 @@ export class WorldScene extends Phaser.Scene {
     }
     void fetchVisualJson(url, fetch.bind(globalThis)).then((raw) => {
       if (seq !== this.scenerySeq || !this.sys.isActive() || this.map.def.id !== id) return; // đã dựng lại / đổi bản đồ
-      const data = raw === null ? null : sceneryFromPackJson(raw, id);
+      const data = raw === null ? null : sceneryFromPackJson(raw, artId);
       if (data && data.catalog.kinds.length > 0 && (explicit || data.looks.size === 0))
         this.beginScenery(id, data, "pack");
       else if (explicit) this.beginScenery(id, tempCatalog(id), "temp-fallback");
@@ -1652,8 +1665,9 @@ export class WorldScene extends Phaser.Scene {
     source: "temp" | "pack" | "temp-fallback",
   ) {
     if (this.scenery) this.scenery.source = source;
+    const catalog = this.map.def.kind === "arena" ? arenaSceneryCatalog(tc.catalog) : tc.catalog;
     this.sceneryRun = {
-      job: new SceneryJob(this.map, tc.catalog, getQuality().tier, npcSpotsOf(id), () =>
+      job: new SceneryJob(this.map, catalog, getQuality().tier, npcSpotsOf(id), () =>
         performance.now(),
       ),
       looks: tc.looks,
@@ -1722,7 +1736,7 @@ export class WorldScene extends Phaser.Scene {
     job: SceneryJob,
   ) {
     const t0 = performance.now();
-    const key = visualTextureKey(this.map.def.id);
+    const key = visualTextureKey(mapArtId(this.map.def.id));
     const st = this.scenery!;
     this.startSceneryFx(set, st);
     st.steps = job.steps;
@@ -3409,8 +3423,10 @@ export class WorldScene extends Phaser.Scene {
     ui.death(null);
     ui.hideDuelHud();
     // Gói của bản đồ vừa rời không còn cần: giải phóng (nơi giữ texture của gói đó xoá theo `onRelease`); quay lại thì nạp lại từ bộ nhớ đệm
-    packs().release(mapPackId(this.map.def.id));
-    this.dropMapVisual();
+    // (vào / ra đấu trường là CÙNG gói với vùng gốc: giữ nguyên, không tải lại)
+    const samePack = mapPackId(this.map.def.id) === mapPackId(newMap.def.id);
+    if (!samePack) packs().release(mapPackId(this.map.def.id));
+    this.dropMapVisual(samePack);
     this.map = newMap;
     // Qua cổng KHÔNG tạo lại scene: dựng lại sơ đồ nối (nút "đang đứng", ẩn trong bí cảnh) và đưa bản đồ lớn về xem bản đồ mình đứng.
     // `mapWasOpen = false` để nếu bản đồ lớn đang mở thì khung hình sau đặt lại camera / tiêu đề theo bản đồ mới.
