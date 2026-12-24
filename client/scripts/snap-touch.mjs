@@ -1,5 +1,4 @@
-import { getChromeGpuFlags } from "./chrome-gpu.mjs";
-/* global console, setTimeout, fetch, Buffer, process */
+/* global console, setTimeout, Buffer, process */
 // Kiểm điều khiển cảm ứng (M5.1 #327) trong Chrome thật bằng CHẠM THẬT nhiều điểm (CDP Input.dispatchTouchEvent).
 // Mặc định tự dựng Vite của cây này trên cổng trống (tự tắt khi xong); `--url` để dùng client đang chạy sẵn. Dùng chế độ mock (?duel=mock&debug=1) nên KHÔNG cần server.
 //   node client/scripts/snap-touch.mjs [--url <client đang chạy sẵn, tuỳ chọn>] [--out docs/screenshots] [--no-shot]
@@ -7,12 +6,10 @@ import { getChromeGpuFlags } from "./chrome-gpu.mjs";
 // không nút nào chồng nhau (kể cả ba nút ngữ cảnh hiện cùng lúc); đa chạm (joystick + hai nút cùng lúc);
 // trình đơn nhấn giữ bị chặn trên vùng điều khiển nhưng không trên ô nhập chữ; máy lai đổi theo lần nhập gần nhất.
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
-import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import WebSocket from "ws";
-import { freePort } from "./free-port.mjs";
+import { launchChrome } from "./chrome-launch.mjs";
 import { resolveClientUrl } from "./client-url.mjs";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -34,20 +31,8 @@ const VIEWPORTS = [
   // Điện thoại dọc THẤP nhất được hỗ trợ (mục 4.1): nút cổng (ô thứ ba của cột nút ngữ cảnh) từng nằm dưới thanh Nhiệm vụ của cột HUD trái
   { name: "360x640", w: 360, h: 640 },
 ];
-const CDP_PORT = await freePort();
-const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-snap-touch-"));
-const chrome = spawn(
-  "google-chrome",
-  [
-    "--headless=new",
-    "--no-sandbox",
-    ...getChromeGpuFlags(),
-    `--remote-debugging-port=${CDP_PORT}`,
-    `--user-data-dir=${tmpDir}`,
-    "about:blank",
-  ],
-  { stdio: "ignore" },
-);
+// Chrome qua `launchChrome` (chờ page target, thử lại một lần, dọn CẢ NHÓM tiến trình khi node thoát / nhận tín hiệu: #2621, #2625)
+const launched = await launchChrome({ name: "snap-touch" });
 
 let failures = 0;
 const check = (ok, msg) => {
@@ -56,20 +41,7 @@ const check = (ok, msg) => {
 };
 
 try {
-  let targets = [];
-  for (let i = 0; i < 40; i++) {
-    try {
-      const res = await fetch(`http://127.0.0.1:${CDP_PORT}/json`);
-      if (res.ok) {
-        targets = await res.json();
-        break;
-      }
-    } catch {
-      await sleep(150);
-    }
-  }
-  const page = targets.find((t) => t.type === "page");
-  if (!page) throw new Error("Không tìm thấy Chrome page target.");
+  const page = launched.page;
   const ws = new WebSocket(page.webSocketDebuggerUrl);
   await new Promise((res, rej) => {
     ws.onopen = res;
@@ -762,9 +734,7 @@ try {
   }
   ws.close();
 } finally {
-  chrome.kill();
-  await sleep(500);
-  fs.rmSync(tmpDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+  await launched.close();
 }
 console.log(failures ? `\n${failures} khẳng định SAI` : "\nTất cả khẳng định đúng");
 process.exit(failures ? 1 : 0);
