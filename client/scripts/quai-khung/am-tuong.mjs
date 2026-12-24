@@ -205,6 +205,13 @@ function veChanNgua(v, c, toi, truoc) {
       day: 2,
     },
   );
+  // đầu gối, cổ chân: mấu xương sáng, khe khớp tối
+  for (const [a, b] of [c.gap, c.co]) {
+    v.px(a, b, toi ? COT[2] : COT[5]);
+    v.px(a + 1, b, toi ? COT[1] : COT[4]);
+    v.px(a, b + 1.6, COT[0]);
+    v.px(a + 1, b + 1.6, COT[0]);
+  }
 }
 
 function veDauNgua(v, x, tat) {
@@ -310,7 +317,7 @@ function ve(id, k0) {
   );
   for (let i = 0; i < 7; i++) {
     const u = -5.4 + i * 2.5;
-    const cao = 3.6 + Math.sin((i / 6) * Math.PI) * 0.8 + (i > 3 ? 0.8 : 0);
+    const cao = 4.6 + Math.sin((i / 6) * Math.PI) * 0.8 + (i > 3 ? 0.8 : 0);
     v.net(
       [T(u + 0.4, -3.4), T(u + 1.1, 0.4), T(u + 0.5, cao)],
       (d, q) => COT[d === 0 ? 4 : q > 0.6 ? 2 : 3],
@@ -337,8 +344,8 @@ function ve(id, k0) {
   if (!tat)
     for (let i = 0; i < 5; i++) {
       const q = 0.2 + i * 0.19;
-      const p = [lerp(goc[0], x.dau[0], q) - 2.4, lerp(goc[1], x.dau[1], q) - 1.6];
-      lua(v, p, Math.PI + 0.75 - (id === "chay" ? 0.45 : 0), 5 + (i % 2), f + i * 0.2);
+      const p = [lerp(goc[0], x.dau[0], q) - 2, lerp(goc[1], x.dau[1], q) - 2];
+      lua(v, p, Math.PI + 0.75 - (id === "chay" ? 0.45 : 0), 7 + (i % 2) * 2, f + i * 0.2);
     }
   veDauNgua(v, x, tat);
 
@@ -346,11 +353,11 @@ function ve(id, k0) {
   const U = (u, w) => T(u, w);
   const phat = Math.sin(f * 2 * Math.PI) * (id === "chay" || id === "di" ? 0.7 : 0.3);
   lop(v, (t) => {
-    t.da([U(-5.6, -5), U(5, -5), U(5.2, 1.6), U(0, 4.4 + phat), U(-6.4 - phat, 2.2)], (a, b) => {
+    t.da([U(-5.6, -5), U(5, -5), U(4.6, -1.4), U(0, 0.4 + phat), U(-5.8 - phat, -1)], (a, b) => {
       const nep = Math.sin(a * 1.3 + b * 0.4) * 0.12;
       return tong(TIM, 0.42 + nep);
     });
-    t.net([U(5, 1.6), U(0, 4 + phat), U(-6.2 - phat, 1.8)], VANG[2]);
+    t.net([U(4.4, -1.4), U(0, 0.2 + phat), U(-5.6 - phat, -1.2)], VANG[2]);
   });
 
   // ---- người cưỡi ----

@@ -1077,6 +1077,10 @@ describe("nhóm VÔ SẮC: nét nhận dạng từng chiêu", () => {
     const ri = (k: number) => do1("HU-55", k, (_c, a, x) => a > 150 && x > 154 && x < 166).y1;
     expect(ri(5)).toBeGreaterThan(ri(4) + 5);
     expect(ri(6)).toBeGreaterThan(ri(5) + 5);
+    // ma niệm dày thêm: vòng khí đen siết cổ tay lan dần về phía ngón
+    const khi = (k: number) => do1("HU-55", k, (c, a, x) => c === 0x1c0818 && a > 100 && x < 60);
+    expect(khi(2).n).toBe(0);
+    for (const k of [4, 5, 6]) expect(khi(k).x1, `khung ${k}`).toBeGreaterThan(khi(k - 1).x1 + 4);
   });
   it("HU-56 Sư Tử Hống: đầu sư tử há họng dần, sóng âm chỉ có sau khi há và lan ra xa cả trên lẫn dưới", () => {
     const hong = (k: number) => do1("HU-56", k, la(0x8c1c24, 0x3c0c14)).n;
@@ -1174,5 +1178,120 @@ describe("nhóm VÔ SẮC: nét nhận dạng từng chiêu", () => {
       do1("HU-78", k, (c, a, x, y) => a > 180 && c === 0xf4a8ff && x > 70 && y < 50).n;
     expect(dau(5)).toBe(0);
     expect(dau(6)).toBeGreaterThan(30);
+  });
+});
+
+describe("hệ LÔI + ÂM đợt hai: nét nhận dạng từng chiêu", () => {
+  const la =
+    (...m: number[]) =>
+    (c: number, a: number) =>
+      a > 200 && m.includes(c);
+  it("HU-68 Lôi Hỏa Chưởng: SẤM tới trước, LỬA theo sau; cương thi cháy đen rồi chỉ còn đống tro", () => {
+    const sam = (k: number) => do1("HU-68", k, (c, a, x) => c === 0xffffff && a > 200 && x > 40).n;
+    const lua = (k: number) => do1("HU-68", k, la(0xffb83c, 0xf8702c, 0xc82c20)).n;
+    expect(sam(2)).toBeGreaterThan(150);
+    expect(lua(2)).toBe(0);
+    expect(lua(4)).toBeGreaterThan(600);
+    const ao = (k: number) => do1("HU-68", k, la(0x3c4c8c, 0x28306c, 0x4c5ca0)).n;
+    expect(ao(2)).toBeGreaterThan(500);
+    expect(ao(4)).toBeLessThan(ao(2) * 0.4);
+    expect(ao(5)).toBe(0);
+    const tro = do1("HU-68", 7, (_c, a, _x, y) => a > 150 && y > 110);
+    expect(tro.n).toBeGreaterThan(150);
+    expect(tro.y1 - tro.y0).toBeLessThan(18);
+  });
+  it("HU-69 Âm Lôi Chấn Hồn: sấm ĐEN, chuông lắc hai phía, bóng rung nhoè; BẢY lửa dấu hồn ở lại", () => {
+    const den = (k: number) => do1("HU-69", k, la(0x08060f)).n;
+    expect(den(1)).toBeGreaterThan(300);
+    expect(den(4)).toBe(0);
+    // miệng chuông (hàng ngang sát đáy) lệch trái rồi lệch phải
+    const mieng = (k: number) =>
+      do1("HU-69", k, (c, a, _x, y) => a > 200 && (c === 0x504c8c || c === 0x7478b8) && y > 132).x;
+    expect(mieng(2)).toBeLessThan(mieng(1) - 10);
+    expect(mieng(3)).toBeGreaterThan(mieng(1) + 10);
+    const nhoe = (k: number) =>
+      do1("HU-69", k, (c, a) => a > 60 && (c === 0x7c84d8 || c === 0x504c9c)).n;
+    expect(nhoe(1)).toBe(0);
+    expect(nhoe(2)).toBeGreaterThan(400);
+    expect(cum("HU-69", 7, (c, a) => a > 180 && c === 0xf0ffff, 5)).toBe(7);
+  });
+  it("HU-70 Lôi Âm: ấn rơi xuống rồi nhấc lên, để lại dấu ấn hình thoi có tia chớp; SÁU sao choáng", () => {
+    const day = (k: number) => do1("HU-70", k, la(0xc47c38, 0x8c5024)).y1;
+    expect(day(1)).toBeGreaterThan(day(0) + 30);
+    expect(day(2)).toBeGreaterThan(day(1) + 20);
+    expect(day(5)).toBeLessThan(day(2) - 10);
+    const dau = (k: number) =>
+      do1("HU-70", k, (c, a, _x, y) => c === 0x1c3448 && a > 100 && y > 94).n;
+    expect(dau(1)).toBe(0);
+    expect(dau(6)).toBeGreaterThan(500);
+    const sao = (k: number) =>
+      cum("HU-70", k, (c, a, _x, y) => a > 150 && y < 50 && (c === 0xfff08c || c === 0xe0b440), 4);
+    expect(sao(7)).toBe(6);
+  });
+  it("HU-71 Tử Điện Xuyên Vân: vòng bay khép kín, mũi trâm đứng yên ở neo; trúng thì sét chạy rễ rồi trâm cắm lại", () => {
+    const v = HU_RIENG["HU-71"]!;
+    expect(v.pha).toEqual({ bay: [0, 3], trung: [4, 8] });
+    for (let k = 0; k < 4; k++) {
+      const mui = do1("HU-71", k, (_c, a, x, y) => a > 200 && x > 100 && Math.abs(y - 52) < 2);
+      expect(Math.abs(mui.x1 - 112), `khung ${k}`).toBeLessThan(8);
+    }
+    // vành mây trôi ngược về sau
+    const may = (k: number) =>
+      do1("HU-71", k, (c, a, x, y) => c === 0xf4ecff && a > 60 && y < 40 && x < 60).x;
+    expect(may(1)).toBeLessThan(may(0) - 4);
+    const re = (k: number) => do1("HU-71", k, (c, a) => c === 0xffffff && a > 150);
+    expect(re(5).y1 - re(5).y0).toBeGreaterThan(50);
+    expect(do1("HU-71", 7, la(0xa050e0, 0xf8e4ff, 0x3c1470, 0x9c48d8)).n).toBeGreaterThan(40);
+  });
+  it("HU-72 Thực Hồn Nhất Chỉ: ngón ĐEN chấm tới mới có vết bầm; bầm loang rộng dần, tâm tím mép vàng; hồn rỉ ra sau", () => {
+    const vang = (k: number) => do1("HU-72", k, (c, a) => c === 0xc8b860 && a > 60);
+    expect(do1("HU-72", 0, la(0x0c0812)).n).toBeGreaterThan(60);
+    expect(vang(1).n).toBe(0);
+    const rong = (k: number) => vang(k).x1 - vang(k).x0;
+    expect(rong(3)).toBeGreaterThan(rong(2) + 8);
+    expect(rong(4)).toBeGreaterThan(rong(3) + 5);
+    const tim = do1("HU-72", 5, (c, a) => c === 0x5c2470 && a > 200);
+    expect(tim.x1 - tim.x0).toBeLessThan(rong(5));
+    const hon = (k: number) => do1("HU-72", k, (c, a) => c === 0xe8fbff && a > 100);
+    expect(hon(3).n).toBe(0);
+    expect(hon(6).x).toBeLessThan(hon(4).x - 10);
+  });
+  it("HU-73 Tịch Dạ Phân Ảnh: một kiếm tách thành NĂM, để lại NĂM vết cắt mảnh; vết trắng hoá đỏ rồi rỉ xuống", () => {
+    const chan = (k: number) => cum("HU-73", k, la(0x3c3c68), 12);
+    expect(chan(0)).toBe(1);
+    expect(chan(3)).toBe(5);
+    const trang: Loc = (c, a) => a > 200 && c === 0xf4f6ff;
+    const do2: Loc = (c, a) => a > 100 && (c === 0xd82840 || c === 0xe03048 || c === 0x7c1028);
+    expect(cum("HU-73", 4, trang, 12)).toBeGreaterThanOrEqual(5);
+    expect(do1("HU-73", 5, trang).n).toBe(0);
+    expect(cum("HU-73", 5, do2, 40)).toBe(5);
+    expect(do1("HU-73", 6, do2).n).toBeGreaterThan(do1("HU-73", 4, do2).n * 2);
+  });
+  it("HU-74 Thực Phách Âm Trảo: vuốt xương chụp vào đốm khí rồi giật về; đốm khí còn NĂM vết móng, từ ngọc hoá lạnh", () => {
+    const xuong = (k: number) => do1("HU-74", k, la(0x8438bc, 0xc47cf0));
+    expect(xuong(2).x).toBeGreaterThan(xuong(0).x + 15);
+    expect(xuong(4).x).toBeLessThan(xuong(2).x - 15);
+    const ngoc = (k: number) =>
+      do1("HU-74", k, (c, a, x) => a > 100 && x > 46 && (c === 0x3cd0a8 || c === 0xa4fcdc)).n;
+    expect(ngoc(2)).toBeGreaterThan(400);
+    expect(ngoc(7)).toBeLessThan(ngoc(2) * 0.1);
+    const vet = doan(
+      khung("HU-74", 5),
+      "cot",
+      72,
+      (c, a) => a > 100 && (c === 0xf4b4ff || c === 0xa030d0),
+    );
+    expect(vet).toBe(5);
+  });
+  it("HU-75 Khô Mạch Đoạn Lưu: mạch sáng khắp người, thâm đen lan từ NGỰC ra tới bàn chân", () => {
+    const sang = (k: number) =>
+      do1("HU-75", k, (c, a) => a > 150 && (c === 0x5ce0f0 || c === 0xf0ffff));
+    const den = (k: number) => do1("HU-75", k, (c, a) => a > 150 && c === 0x0c060c);
+    expect(sang(1).n).toBeGreaterThan(400);
+    expect(den(1).n).toBe(0);
+    for (const k of [3, 4, 5]) expect(den(k).y1, `khung ${k}`).toBeGreaterThan(den(k - 1).y1 + 12);
+    expect(Math.abs(den(3).y - 60)).toBeLessThan(12);
+    expect(sang(4).y).toBeGreaterThan(sang(1).y + 20);
+    expect(sang(6).n).toBe(0);
   });
 });
