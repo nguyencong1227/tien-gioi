@@ -119,11 +119,11 @@ describe("#2156: cổng chênh lệch cảnh quan (scenery-perf.mjs)", () => {
       expect(parseRepeat("1")).toEqual({ ok: true, value: 1 });
       expect(parseRepeat("3")).toEqual({ ok: true, value: 3 });
       expect(parseRepeat(String(MAX_REPEAT))).toEqual({ ok: true, value: MAX_REPEAT });
-      expect(MAX_REPEAT).toBe(9);
+      expect(MAX_REPEAT).toBe(10);
     });
 
     it("0, vượt trần, số lẻ, âm, chữ, rỗng, ký hiệu khoa học / thập lục -> lỗi nêu giá trị nhận được", () => {
-      for (const bad of ["0", "10", "99", "1.5", "-2", "abc", "", " ", "1e1", "0x2", "3 "]) {
+      for (const bad of ["0", "11", "99", "1.5", "-2", "abc", "", " ", "1e1", "0x2", "3 "]) {
         const r = parseRepeat(bad);
         expect(r.ok, JSON.stringify(bad)).toBe(false);
         expect(r.error, JSON.stringify(bad)).toContain(`nhận "${bad}"`);

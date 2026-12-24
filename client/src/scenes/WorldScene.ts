@@ -1,6 +1,7 @@
 import { getDisplay } from "../gfx/display";
 import { welcomeText } from "../welcome";
 import { createFxSystem, type FxSystem } from "../gfx/fx/fx";
+import { fxLayerDepth } from "../gfx/fx/fx-depth";
 import { planCastFx } from "../gfx/fx/cast-fx";
 import { fxTuLam } from "../gfx/fx/fx-variant";
 import { veVetChemGoc, veVetChemTuLam } from "../gfx/fx/vet-chem";
@@ -78,6 +79,7 @@ import {
   type TileGrid,
 } from "../gfx/scenery/scenery-tile";
 import { sceneryMode, tempCatalog, type TempLook } from "../gfx/scenery/scenery-temp";
+import { sceneryAwaitingApproval } from "../gfx/scenery/scenery-approval";
 import {
   TreeSpriteCache,
   blockingScenes,
@@ -1560,6 +1562,11 @@ export class WorldScene extends Phaser.Scene {
       st.source = "none";
       st.error = why;
     };
+    // #2612: hình chưa được người dùng duyệt thì đường người chơi giữ cây mặc định; `?scenery=1` vẫn xem được
+    if (!explicit && sceneryAwaitingApproval(id)) {
+      drop("cảnh quan chờ người dùng duyệt");
+      return;
+    }
     const url = packs().fileUrl(mapPackId(id), sceneryPackPath(id));
     if (!url) {
       if (explicit) this.beginScenery(id, tempCatalog(id), "temp");
@@ -5733,7 +5740,7 @@ export class WorldScene extends Phaser.Scene {
       this.add.image(x, y - 10, "swordbeam").setBlendMode(Phaser.BlendModes.ADD);
     s.setPosition(x, y - 10)
       .setRotation(angle)
-      .setDepth(this.map.worldH)
+      .setDepth(fxLayerDepth(this.map.worldH, "add")) // cùng nhóm cộng sáng với hạt: không chen một lần đổi hoà trộn
       .setAlpha(1)
       .setVisible(true);
     if (tint !== 0xffffff) s.setTint(tint);

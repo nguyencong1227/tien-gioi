@@ -274,7 +274,11 @@
     "kinh_kho_hon_an_than": 261,
     "kinh_cuu_tieu_than_loi": 262,
     "kinh_phan_thien_liet_diem": 263,
-    "kinh_huyet_son_bat_dong": 264
+    "kinh_huyet_son_bat_dong": 264,
+    "kinh_thi_hong_chan_hon": 265,
+    "kinh_tu_truc_phi_diep": 266,
+    "kinh_kho_vinh_nhat_niem": 267,
+    "kinh_thien_loi_cuu_giang": 268
   },
   "hu": {
     "ung_trao": 1,

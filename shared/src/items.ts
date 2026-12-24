@@ -2178,6 +2178,7 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: "bi_lang_hoang", chance: 0.5, min: 1, max: 2 },
     { itemId: "thuong_hoi_huyet_dan", chance: 0.06, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.05, min: 1, max: 1 },
+    { itemId: bookIdOf("tu_truc_phi_diep"), chance: 0.008, min: 1, max: 1 }, // Tử Trúc Kiếm Kinh: mộc, phiệp lá độc (tồn kho đợt 8, #2039)
   ],
   hac_phong_lang: [
     { itemId: "nanh_nguyet", chance: 0.45, min: 1, max: 2 },
@@ -2305,12 +2306,14 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: "xac_tram_ho", chance: 0.45, min: 1, max: 2 }, // nguyên liệu bộ VI (#1663 lát 7-B1)
     { itemId: "thuong_hoi_huyet_dan", chance: 0.07, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
+    { itemId: bookIdOf("thi_hong_chan_hon"), chance: 0.008, min: 1, max: 1 }, // Thi Hống Công: kim, tiếng gào suy yếu (tồn kho đợt 8, #2039)
   ],
   thuy_thi: [
     { itemId: bookIdOf("am_nguyet_phuoc_hon"), chance: 0.008, min: 1, max: 1 }, // Ám Nguyệt Quyết: âm, xác trầm hồ
     { itemId: "xac_tram_ho", chance: 0.55, min: 1, max: 2 }, // nguyên liệu bộ VI (#1663 lát 7-B1)
     { itemId: "thuong_hoi_huyet_dan", chance: 0.08, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
+    { itemId: bookIdOf("kho_vinh_nhat_niem"), chance: 0.008, min: 1, max: 1 }, // Khô Vinh Vạn Mộc Kinh: mộc, luồng rút sinh khí độc (tồn kho đợt 8, #2039)
   ],
   huyen_bang_giao: [
     { itemId: bookIdOf("thai_am_han_vuc"), chance: 0.008, min: 1, max: 1 }, // Thái Âm Hàn Kinh: băng nguyên, giao băng
@@ -2318,6 +2321,7 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: "lan_giao_long", chance: 0.45, min: 1, max: 2 },
     { itemId: "thuong_hoi_huyet_dan", chance: 0.08, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
+    { itemId: bookIdOf("thien_loi_cuu_giang"), chance: 0.008, min: 1, max: 1 }, // Thiên Lôi Chính Pháp: lôi, sét gắn dấu (tồn kho đợt 8, #2039)
   ],
   han_giao_ho_ve: [
     { itemId: "gan_giao_han", chance: 0.35, min: 1, max: 2 }, // nguyên liệu bộ VI (#1663 lát 7-B1)

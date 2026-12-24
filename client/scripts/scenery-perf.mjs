@@ -153,8 +153,8 @@ export function parseSceneryReady(raw) {
   }
 }
 
-/** Số lượt lặp tối đa của `--repeat` (mỗi lượt cả danh sách; 12 kịch bản x ~15 s x 9 lượt đã ~30 phút). */
-export const MAX_REPEAT = 9;
+/** Số lượt lặp tối đa của `--repeat` (khớp trần 1..10 của `.github/workflows/perf-scenery.yml`, có test canh đồng bộ). */
+export const MAX_REPEAT = 10;
 
 /**
  * Đọc giá trị `--repeat` (chuỗi từ dòng lệnh, hoặc `null` khi không có cờ): số nguyên 1-`MAX_REPEAT`, viết toàn chữ số. Hàm thuần để test, KHÔNG test bằng cách chạy harness

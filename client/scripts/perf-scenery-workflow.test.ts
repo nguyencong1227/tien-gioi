@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { sceneryPairScenarios } from "./scenery-perf.mjs";
+import { MAX_REPEAT, parseRepeat, sceneryPairScenarios } from "./scenery-perf.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(__dirname, "../..");
@@ -137,6 +137,17 @@ describe(".github/workflows/perf-scenery.yml (#2156: chạy hằng đêm + workf
     expect(yml).toContain("--scenery-pairs");
     expect(yml).toContain("--strict-js");
     expect(yml).toContain("PERF_STRICT_JS");
+  });
+
+  it("trần input repeat của workflow khớp ĐÚNG MAX_REPEAT của scenery-perf.mjs (tránh nhập 10 qua bash rồi bị measure-mobile-perf từ chối)", () => {
+    const yml = workflowCode();
+    const gtMatch = /\[\s*"\$IN_REPEAT"\s*-gt\s*(\d+)\s*\]/.exec(yml);
+    expect(gtMatch, "workflow phải kiểm cận trên của IN_REPEAT bằng -gt <số>").not.toBeNull();
+    const ymlMax = Number(gtMatch![1]);
+    expect(ymlMax).toBe(MAX_REPEAT);
+    expect(yml).toContain(`1..${MAX_REPEAT}`);
+    expect(parseRepeat(String(ymlMax))).toEqual({ ok: true, value: ymlMax });
+    expect(parseRepeat(String(ymlMax + 1)).ok).toBe(false);
   });
 
   it("kiểm tra đầu vào chống chèn lệnh shell và chặn id bậc ultra / sai định dạng trong only", () => {
