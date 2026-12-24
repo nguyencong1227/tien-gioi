@@ -1,6 +1,8 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { spawn } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
 import { launchChrome } from "./chrome-launch.mjs";
 import { writeExecutable } from "../../tools/test/write-executable";
@@ -141,5 +143,215 @@ describe("chrome-launch: khởi động Chrome cho check-*.mjs ở nightly (#145
     await expect(
       launchChrome({ name: "thu", bin: path.join(dir, "khong-co-chrome"), waitMs: 3000 }),
     ).rejects.toThrow(/không chạy được|Chrome thoát sớm/);
+  });
+
+  describe("dọn nhóm Chrome và hồ sơ khi node thoát hoặc nhận tín hiệu (#2621)", () => {
+    const launchUrl = pathToFileURL(
+      path.resolve(path.dirname(fileURLToPath(import.meta.url)), "chrome-launch.mjs"),
+    ).href;
+
+    const alive = (pid: number) => {
+      if (!Number.isInteger(pid) || pid <= 1) return false;
+      try {
+        process.kill(pid, 0);
+        return true;
+      } catch {
+        return false;
+      }
+    };
+
+    const waitUntil = async (pred: () => boolean, ms = 5000) => {
+      const end = Date.now() + ms;
+      while (!pred() && Date.now() < end) {
+        await new Promise((r) => setTimeout(r, 25));
+      }
+      return pred();
+    };
+
+    const runChildCase = async (mode: "SIGTERM" | "SIGINT" | "SIGHUP" | "throw" | "exit") => {
+      const caseDir = mkdtempSync(path.join(dir, `case-${mode.toLowerCase()}-`));
+      const infoFile = path.join(caseDir, "info.json");
+      const childPidFile = path.join(caseDir, "child.pid");
+      const runnerFile = path.join(caseDir, "runner.mjs");
+
+      writeFileSync(
+        runnerFile,
+        `import fs from "node:fs";
+import { launchChrome } from ${JSON.stringify(launchUrl)};
+const h = await launchChrome({ name: "orphan", bin: ${JSON.stringify(bin)}, waitMs: 8000 });
+const childPid = Number(fs.readFileSync(${JSON.stringify(childPidFile)}, "utf8"));
+const payload = JSON.stringify({ chromePid: h.chrome.pid, childPid, tmp: h.tmp });
+fs.writeFileSync(${JSON.stringify(infoFile + ".tmp")}, payload);
+fs.renameSync(${JSON.stringify(infoFile + ".tmp")}, ${JSON.stringify(infoFile)});
+if (${JSON.stringify(mode)} === "throw") {
+  throw new Error("loi-ngoai-try-2621");
+}
+if (${JSON.stringify(mode)} === "exit") process.exit(0);
+setInterval(() => {}, 1000);
+`,
+      );
+
+      const env: NodeJS.ProcessEnv = {
+        ...process.env,
+        FAKE_MODE: "ok-child",
+        FAKE_DELAY_MS: "50",
+        FAKE_CHILD_PID: childPidFile,
+      };
+      delete env.FAKE_COUNTER;
+      delete env.FAKE_ARGS_FILE;
+
+      const child = spawn(process.execPath, [runnerFile], {
+        env,
+        stdio: ["ignore", "ignore", "pipe"],
+      });
+      const exitPromise = new Promise<{ code: number | null; signal: NodeJS.Signals | null }>(
+        (resolve) => {
+          child.once("exit", (code, signal) => resolve({ code, signal }));
+        },
+      );
+
+      let info: { chromePid: number; childPid: number; tmp: string } | null = null;
+      try {
+        const ready = await waitUntil(() => existsSync(infoFile), 10000);
+        expect(ready, `tiến trình con không ghi infoFile (${mode})`).toBe(true);
+        info = JSON.parse(readFileSync(infoFile, "utf8"));
+
+        if (mode !== "throw" && mode !== "exit") {
+          expect(alive(info!.chromePid), "fake-chrome phải đang sống trước khi giết node").toBe(
+            true,
+          );
+          expect(alive(info!.childPid), "tiến trình con của fake-chrome phải đang sống").toBe(true);
+          expect(existsSync(info!.tmp), "thư mục hồ sơ phải tồn tại").toBe(true);
+          child.kill(mode);
+        }
+
+        const exit = await exitPromise;
+        if (mode === "throw") {
+          expect(exit.code).toBe(1);
+          expect(exit.signal).toBeNull();
+        } else if (mode === "exit") {
+          expect(exit.code).toBe(0);
+          expect(exit.signal).toBeNull();
+        } else {
+          // Giữ đúng tín hiệu của Node, không nuốt SIGTERM / SIGINT / SIGHUP
+          expect(exit.signal).toBe(mode);
+          expect(exit.code).toBeNull();
+        }
+
+        const cleaned = await waitUntil(
+          () => !alive(info!.chromePid) && !alive(info!.childPid) && !existsSync(info!.tmp),
+          5000,
+        );
+        expect(cleaned, `nhóm Chrome hoặc hồ sơ còn sót sau ${mode}`).toBe(true);
+      } finally {
+        if (child.exitCode === null && child.signalCode === null) {
+          try {
+            child.kill("SIGKILL");
+          } catch {
+            // bỏ qua
+          }
+        }
+        if (info) {
+          for (const pid of [info.chromePid, info.childPid]) {
+            if (alive(pid)) {
+              try {
+                process.kill(-pid, "SIGKILL");
+              } catch {
+                try {
+                  process.kill(pid, "SIGKILL");
+                } catch {
+                  // bỏ qua
+                }
+              }
+            }
+          }
+          rmSync(info.tmp, { recursive: true, force: true });
+        }
+      }
+    };
+
+    it("node nhận SIGTERM -> SIGKILL cả nhóm Chrome giả, xoá hồ sơ và giữ nguyên tín hiệu SIGTERM", async () => {
+      await runChildCase("SIGTERM");
+    });
+
+    it("node nhận SIGINT -> SIGKILL cả nhóm Chrome giả, xoá hồ sơ và giữ nguyên tín hiệu SIGINT", async () => {
+      await runChildCase("SIGINT");
+    });
+
+    it("node nhận SIGHUP -> SIGKILL cả nhóm Chrome giả, xoá hồ sơ và giữ nguyên tín hiệu SIGHUP", async () => {
+      await runChildCase("SIGHUP");
+    });
+
+    it("node ném lỗi ngoài try/finally -> bộ nghe exit dọn cả nhóm Chrome giả, xoá hồ sơ và giữ mã thoát 1", async () => {
+      await runChildCase("throw");
+    });
+
+    it("process.exit(0) giữa chừng (chưa close()) -> bộ nghe exit dọn cả nhóm Chrome giả, xoá hồ sơ và giữ mã thoát 0", async () => {
+      await runChildCase("exit");
+    });
+
+    it("lần khởi động hỏng (thoát sớm / treo) hoặc phải thử lại KHÔNG để lại bộ nghe: sổ dọn về đúng như trước khi gọi", async () => {
+      const events = ["exit", "SIGINT", "SIGTERM", "SIGHUP"] as const;
+      const snap = () => Object.fromEntries(events.map((e) => [e, process.listenerCount(e)]));
+      const same = (before: Record<string, number>, what: string) => {
+        const after = snap();
+        for (const e of events) expect(after[e], `listener ${e} sau ${what}`).toBe(before[e]);
+      };
+
+      const before = snap();
+      setEnv({ FAKE_MODE: "die" });
+      await expect(launchChrome({ name: "hong", bin, waitMs: 20000 })).rejects.toThrow(
+        /sau 2 lần khởi động/,
+      );
+      same(before, "hỏng cả hai lần (Chrome thoát sớm)");
+
+      setEnv({ FAKE_MODE: "hang" });
+      await expect(launchChrome({ name: "treo", bin, waitMs: 500 })).rejects.toThrow(
+        /chưa có page target/,
+      );
+      same(before, "hỏng cả hai lần (Chrome treo)");
+
+      setEnv({ FAKE_MODE: "die-first", FAKE_COUNTER: path.join(dir, "counter-listeners") });
+      const h = await launchChrome({ name: "thu-lai", bin, waitMs: 8000, attempts: 2 });
+      try {
+        expect(h.attempts).toBe(2);
+        for (const e of events) {
+          expect(process.listenerCount(e), `listener ${e} khi đang giữ 1 Chrome`).toBe(
+            before[e] + 1,
+          );
+        }
+      } finally {
+        await h.close();
+      }
+      same(before, "thử lại thành công rồi close()");
+    });
+
+    it("mở nhiều Chrome cùng lúc không chồng bộ nghe; close() gỡ sạch bộ nghe khi đóng hết", async () => {
+      const events = ["exit", "SIGINT", "SIGTERM", "SIGHUP"] as const;
+      const snap = () => Object.fromEntries(events.map((e) => [e, process.listenerCount(e)]));
+      const before = snap();
+
+      setEnv({ FAKE_MODE: "ok", FAKE_DELAY_MS: "50" });
+      const h1 = await launchChrome({ name: "multi1", bin, waitMs: 8000 });
+      const h2 = await launchChrome({ name: "multi2", bin, waitMs: 8000 });
+      try {
+        const both = snap();
+        for (const e of events) {
+          expect(both[e], `listener ${e} khi mở 2 Chrome chỉ được tăng 1`).toBe(before[e] + 1);
+        }
+        await h1.close();
+        const oneLeft = snap();
+        for (const e of events) {
+          expect(oneLeft[e], `listener ${e} còn 1 Chrome phải giữ nguyên`).toBe(before[e] + 1);
+        }
+      } finally {
+        await h1.close();
+        await h2.close();
+      }
+      const after = snap();
+      for (const e of events) {
+        expect(after[e], `listener ${e} sau khi close() hết phải trả về ban đầu`).toBe(before[e]);
+      }
+    });
   });
 });

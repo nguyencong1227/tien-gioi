@@ -15,9 +15,11 @@ import {
   parseFxDriverReport,
 } from "./fx-driver.mjs";
 import { SKILL_BY_ID } from "@tien-gioi/shared";
-import { getRecipe } from "../src/gfx/fx/recipes";
+import { FxBudget } from "../src/gfx/fx/budget";
+import { getRecipe, recipeCost } from "../src/gfx/fx/recipes";
 import { castRecipeId } from "../src/gfx/fx/recipes-cast";
 import { FX_COLOR } from "../src/gfx/fx/recipes-combat";
+import { TIER_BASE } from "../src/gfx/quality";
 
 // Test HỢP ĐỒNG (bài học #390): bộ bắn hiệu ứng chạy trong TRANG, nên test chạy CHÍNH `FX_DRIVER_SOURCE` trong `node:vm` với một `window.__fx` giả
 // dùng SỔ CÔNG THỨC THẬT (`getRecipe`: id lạ bị từ chối như `FxSystem.play` thật), đồng hồ và `setInterval` điều khiển được.
@@ -622,5 +624,98 @@ describe("#515: kế hoạch `burst-cast` / `boss-cast` (hiệu ứng dùng chi�
       expect(src, id).toContain(`id: "${id}"`);
     const used = new Set([...src.matchAll(/^\s*fx:\s*"([^"]+)"/gm)].map((m) => m[1]));
     for (const p of CAST_PLANS) expect(used, p).toContain(p);
+  });
+
+  describe("#2619: thứ tự phát cast trên ngân sách bậc Thấp thật (FxBudget)", () => {
+    const runLowBudget = (source: string, plan: "boss-cast" | "burst-cast", stepMs: number) => {
+      let nowMs = 0;
+      const budget = new FxBudget(
+        () => ({ particles: TIER_BASE.low.particleBudget, emitters: TIER_BASE.low.emitterBudget }),
+        () => nowMs,
+      );
+      const intervals: Array<{ fn: () => void; cleared: boolean }> = [];
+      const fx = {
+        play(id: string, _x: number, _y: number, opts?: { priority?: 0 | 1 | 2 }) {
+          const r = getRecipe(id);
+          if (!r) return false;
+          return budget.tryAcquire(recipeCost(r), opts?.priority ?? r.priority);
+        },
+        floatNumber() {
+          return true;
+        },
+        stats() {
+          const l = budget.live();
+          const s = budget.stats();
+          return {
+            liveParticles: l.particles,
+            liveEmitters: l.emitters,
+            particleLimit: TIER_BASE.low.particleBudget,
+            admitted: s.admitted,
+            dropped: s.dropped[0] + s.dropped[1] + s.dropped[2],
+            floatsActive: 0,
+            floatsDropped: 0,
+            floatsCreated: 0,
+          };
+        },
+      };
+      const sandbox: any = {
+        performance: { now: () => nowMs },
+        setInterval: (fn: () => void) => intervals.push({ fn, cleared: false }),
+        clearInterval: (id: number) => {
+          intervals[id - 1].cleared = true;
+        },
+        __fx: fx,
+        __scene: {
+          cameras: { main: { worldView: { centerX: 500, centerY: 400 } } },
+          sid: "me",
+          room: {
+            emit(type: string, msg: any) {
+              if (type !== "fx" || msg?.kind !== "cast") return;
+              const def = SKILL_BY_ID[msg.skill];
+              if (!def) return;
+              sandbox.__fx.play(castRecipeId(def.fx), msg.x, msg.y, {
+                priority: msg.by === "me" ? 2 : 1,
+                angle: msg.angle,
+              });
+            },
+          },
+        },
+      };
+      sandbox.window = sandbox;
+      vm.runInContext(source, vm.createContext(sandbox));
+      expect(sandbox.__tgFxDriver.start(plan)).toEqual({ ok: true });
+      while (nowMs < 5000) {
+        nowMs += stepMs;
+        for (const it of intervals) if (!it.cleared) it.fn();
+      }
+      return sandbox.__tgFxDriver.stop();
+    };
+
+    it("boss-cast và burst-cast giữ vững castPlayed >= MIN_CAST_PLAYED ở cả nhịp nhanh (20 ms) lẫn runner chậm (60 / 100 ms), không tụt dưới MIN_FX_PLAYED", () => {
+      for (const plan of CAST_PLANS) {
+        for (const stepMs of [20, 60, 100]) {
+          const r = runLowBudget(FX_DRIVER_SOURCE, plan, stepMs);
+          expect(r.casts, `${plan} ${stepMs}ms`).toBeGreaterThanOrEqual(MIN_CASTS_EMITTED);
+          expect(r.castPlayed, `${plan} ${stepMs}ms`).toBeGreaterThanOrEqual(MIN_CAST_PLAYED);
+          // ngân sách bậc Thấp vẫn chặn thật (castRejected > 0), đồng thời số hiệu ứng nền vẫn vượt xa ngưỡng
+          expect(r.castRejected, `${plan} ${stepMs}ms`).toBeGreaterThan(0);
+          expect(r.played, `${plan} ${stepMs}ms`).toBeGreaterThanOrEqual(MIN_FX_PLAYED);
+        }
+      }
+    });
+
+    it("ĐỘT BIẾN: đẩy khối cast xuống sau skill (thứ tự cũ trước #2619) làm tụt dưới MIN_CAST_PLAYED ở bậc Thấp", () => {
+      const castRe = / {8}if \(plan\.castMs && now >= r\.next\.cast\) \{[\s\S]*? {8}\}\n/;
+      const castBlock = FX_DRIVER_SOURCE.match(castRe)?.[0];
+      expect(castBlock).toBeDefined();
+      const reverted = FX_DRIVER_SOURCE.replace(castRe, "").replace(
+        "        if (now >= r.next.kill) {",
+        `${castBlock}        if (now >= r.next.kill) {`,
+      );
+      expect(reverted).not.toBe(FX_DRIVER_SOURCE);
+      // Tái hiện đúng ca đỏ nightly 24/12 (`boss-cast` ở bước chậm 60 ms) và `burst-cast` ở 20 ms
+      expect(runLowBudget(reverted, "boss-cast", 60).castPlayed).toBeLessThan(MIN_CAST_PLAYED);
+      expect(runLowBudget(reverted, "burst-cast", 20).castPlayed).toBeLessThan(MIN_CAST_PLAYED);
+    });
   });
 });
