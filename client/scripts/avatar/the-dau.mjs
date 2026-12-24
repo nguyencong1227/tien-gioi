@@ -77,7 +77,7 @@ const TA = {
   },
   mat: {
     7: "mắt cong như trăng khuyết, má ửng, miệng cười hé",
-    8: "mày xếch, đuôi mắt sắc, hai vệt văn đỏ chảy từ mắt xuống má",
+    8: "mày xếch, đuôi mắt sắc, hai vệt văn đỏ sẫm móc dưới mắt chảy xuống má",
     9: "mắt to thêm một hàng có đốm sáng, mày ngắn, má ửng, miệng nhỏ",
     10: "hoa điền đỏ giữa mày, đuôi mi cong, môi son đỏ, nốt ruồi dưới mắt",
     11: "ria mép rủ hai bên và chòm râu cằm, mày rậm vừa",
@@ -103,12 +103,13 @@ export function theDau() {
   ];
 }
 
-export function writeDauTuLam(dir) {
+/** Ghi các thẻ `{ ma, doi_tuong, khung, chu_thich }` vào thư mục trang duyệt, giữ nguyên mọi mã khác của manifest. */
+export function ghiThe(dir, ds, ngay) {
   const file = path.join(dir, "manifest.json");
   const manifest = fs.existsSync(file)
     ? JSON.parse(fs.readFileSync(file, "utf-8"))
     : { phien_ban: 1, ma: {} };
-  for (const t of theDau()) {
+  for (const t of ds) {
     fs.mkdirSync(path.join(dir, t.ma), { recursive: true });
     fs.writeFileSync(path.join(dir, t.ma, "T.png"), ghep(t.khung).toPNG());
     manifest.ma[t.ma] = {
@@ -122,7 +123,7 @@ export function writeDauTuLam(dir) {
           chu_thich: t.chu_thich,
           co_goc: [t.khung[0].w, t.khung[0].h],
           so_khung: t.khung.length,
-          ngay: DAU_NGAY,
+          ngay,
         },
       ],
     };
@@ -133,6 +134,7 @@ export function writeDauTuLam(dir) {
     `${JSON.stringify(manifest, null, 2).replace(/\[\n\s+(\d+),\n\s+(\d+)\n\s+\]/g, "[$1, $2]")}\n`,
   );
 }
+export const writeDauTuLam = (dir) => ghiThe(dir, theDau(), DAU_NGAY);
 
 /** Tờ xem: tóc x4 (đứng, đi phải, đi lên, quay trái), mặt x8. */
 export function writeDauAnh(dir) {
