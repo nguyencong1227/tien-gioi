@@ -3217,6 +3217,237 @@
         }
       ]
     },
+    "Q-22": {
+      "doi_tuong": "Huyết Mị",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-22/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game, một thế đứng",
+        "co_goc": [50, 48]
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-22/U.png",
+          "chu_thich": "Huyết Mị 50x48, 39 khung: thở, đi, chạy tóc bay, tụ cầu máu hất đi, trúng đòn, chết ngã ngửa tóc xoã, múa xoay dải lụa máu; thiếu nữ váy hồng thẫm, tóc đen dài cài trâm",
+          "co_goc": [50, 48],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Huyết vũ",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 42,
+            "di": {
+              "tru": 0.64,
+              "sai": 5.6,
+              "quang": 8.8
+            },
+            "chay": {
+              "tru": 0.44,
+              "sai": 9,
+              "quang": 20.5
+            }
+          },
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-23": {
+      "doi_tuong": "Huyết Ảnh",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-23/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game, một thế đứng",
+        "co_goc": [44, 46]
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-23/U.png",
+          "chu_thich": "Huyết Ảnh 44x46, 39 khung: thở, lướt lê vạt áo, chạy kéo tàn ảnh, dang tay bắn ba tia máu, trúng đòn, chết đổ xuống, sụp thành vũng máu rồi trồi lên; áo trùm đỏ sẫm, chỉ thấy hai mắt",
+          "co_goc": [44, 46],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Hoá vũng máu",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 40,
+            "di": {
+              "tru": 0.62,
+              "sai": 6.4,
+              "quang": 10.3
+            },
+            "chay": {
+              "tru": 0.42,
+              "sai": 11,
+              "quang": 26.2
+            }
+          },
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-24": {
+      "doi_tuong": "Huyết Sát Chân Truyền",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-24/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game, một thế đứng",
+        "co_goc": [54, 52]
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-24/U.png",
+          "chu_thich": "Huyết Sát Chân Truyền 54x52, 39 khung: thở, đi, chạy, hất lưỡi liềm máu, trúng đòn, chết ngã trên áo choàng, liếm máu trên tay rồi cười bốc sát khí; tóc trắng, áo đỏ, choàng đen",
+          "co_goc": [54, 52],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Liếm máu",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 46,
+            "di": {
+              "tru": 0.62,
+              "sai": 7.6,
+              "quang": 12.3
+            },
+            "chay": {
+              "tru": 0.42,
+              "sai": 12,
+              "quang": 28.6
+            }
+          },
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
     "Q-29": {
       "phuong_an": [
         {
