@@ -98,6 +98,11 @@ try {
   await send("Network.enable");
   await send("Network.setBypassServiceWorker", { bypass: true });
   await send("Fetch.enable", { patterns: [{ urlPattern: "*/assets/avatar/*" }] });
+  // khung giữ chỗ của bảng (nạp lười ở chunk ui-panels, #2658): ghi chiều cao của khung ĐANG HIỆN ngay lúc nó được chèn (trước khi chunk về)
+  await send("Page.addScriptToEvaluateOnNewDocument", {
+    source:
+      "window.__reserved = {}; new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1 && n.classList.contains('look-pick-pending') && n.getClientRects().length) window.__reserved[n.dataset.lookPick] = { h: n.getBoundingClientRect().height, busy: n.getAttribute('aria-busy') }; }).observe(document, { childList: true, subtree: true });",
+  });
   await send("Page.addScriptToEvaluateOnNewDocument", {
     source:
       "try{localStorage.setItem('tg_newbie_guide_dismissed','1');localStorage.setItem('tg_quality','high');localStorage.setItem('tg_reduced_motion','1');}catch(e){} window.__puts = 0; try { const o = CanvasRenderingContext2D.prototype.putImageData; CanvasRenderingContext2D.prototype.putImageData = function () { window.__puts++; return o.apply(this, arguments); }; } catch (e) {}" +
@@ -112,7 +117,7 @@ try {
     const ready = await waitUntilTrue(
       () =>
         evalJs(
-          "Boolean(!window.__isOldPage && window.__switchAuthView && document.getElementById('login-gender'))",
+          "Boolean(!window.__isOldPage && window.__switchAuthView && document.getElementById('login-gender') && !document.querySelector('.look-pick-pending'))",
         ),
       60000,
       300,
@@ -231,6 +236,17 @@ try {
   await load("avatar=lop&debug=1");
   check((await probe()).present, "bảng có ở màn chế độ cũ (login-gender)");
   check((await probe("auth-char-gender")).present, "bảng có ở màn tạo đạo hiệu (auth-char-gender)");
+  // nạp lười: khung giữ chỗ được chèn ĐỒNG BỘ, cao sẵn (không làm nút bên dưới nhảy xuống khi chunk về), rồi được thay bằng bảng thật (hết aria-busy / lớp giữ chỗ)
+  const reserved = await J("window.__reserved");
+  check(
+    reserved["login-gender"]?.busy === "true" && reserved["login-gender"].h >= 200,
+    `khung giữ chỗ chèn sẵn lúc đầu (cao ${Math.round(reserved["login-gender"]?.h ?? 0)} px, aria-busy ${reserved["login-gender"]?.busy})`,
+  );
+  check(
+    (await J("document.querySelectorAll('.look-pick-pending, .look-pick[aria-busy]').length")) ===
+      0,
+    "bảng thật đã thay khung giữ chỗ ở cả hai màn",
+  );
   check(await settled(), "xem trước vẽ ra hình (có điểm ảnh đặc)");
   let p = await probe();
   const keys = p.rows.map((r) => r.key);

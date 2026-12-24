@@ -23,6 +23,13 @@ import { LANG } from "./lang.mjs";
 import { LIET_HO_TUONG } from "./liet-ho-tuong.mjs";
 import { NGAN_NGUYET_LANG } from "./ngan-nguyet-lang.mjs";
 import { LOAI_XUONG_RIENG } from "./loai-xuong-rieng.mjs";
+import { HUNG_AU } from "./hung-au.mjs";
+import { HAC_HUNG } from "./hac-hung.mjs";
+import { THIET_BI_HUNG } from "./thiet-bi-hung.mjs";
+import { BAN_SON_HUNG } from "./ban-son-hung.mjs";
+import { KIM_BOI_HUNG } from "./kim-boi-hung.mjs";
+import { THAI_NHAC_HUNG } from "./thai-nhac-hung.mjs";
+import { U_LINH_HUNG } from "./u-linh-hung.mjs";
 import { CUU_VI_THIEN_HO } from "./cuu-vi-thien-ho.mjs";
 import { HONG_DIEP_HO } from "./hong-diep-ho.mjs";
 import { HUYEN_HO } from "./huyen-ho.mjs";
@@ -61,6 +68,13 @@ export const QUAI_KHUNG = {
   huyen_ho: HUYEN_HO,
   ngu_vi_yeu_ho: NGU_VI_YEU_HO,
   cuu_vi_thien_ho: CUU_VI_THIEN_HO,
+  hung_au: HUNG_AU,
+  hung_non: HAC_HUNG,
+  thiet_bi_hung: THIET_BI_HUNG,
+  ban_son_hung: BAN_SON_HUNG,
+  kim_boi_hung: KIM_BOI_HUNG,
+  thai_nhac_hung: THAI_NHAC_HUNG,
+  hung_u_lanh: U_LINH_HUNG,
   ...LOAI_XUONG_RIENG,
 };
 
@@ -81,6 +95,34 @@ export const buocCua = (v) => {
   const nhip = (tru, sai) => ({ tru, sai, quang: Math.round((sai / tru) * 10) / 10 });
   return { dat, di: nhip(truDi, saiDi), chay: nhip(truChay, saiChay) };
 };
+
+/** Tên động tác trong game (hợp đồng client `docs/QUAI_NHIEU_KHUNG.md`, #2659). */
+const TEN_GAME = {
+  tho: "idle",
+  di: "walk",
+  chay: "run",
+  danh: "attack",
+  trung: "hurt",
+  chet: "die",
+  rieng: "special",
+};
+
+/**
+ * Manifest GAME v1 của một loài, ghi vào gói khi hình được tick. `v.khungCham` = khung đòn chạm đích (mặc định 3), `v.moiMs` = quãng cách động tác riêng
+ * (mặc định 9 giây), `v.chayTu` = tốc độ bắt đầu chạy (px/s, chỉ khai khi loài chạy lạ; vắng thì client tự suy từ quãng chân).
+ */
+export function manifestGame(v) {
+  const m = { v: 1, w: v.w, h: v.h };
+  for (const { id, khung, ms } of DONG_TAC) m[TEN_GAME[id]] = { n: khung, ms };
+  const b = buocCua(v);
+  m.walk.stride = b.di.quang;
+  m.run.stride = b.chay.quang;
+  m.attack.hit = v.khungCham ?? 3;
+  m.special.name = v.rieng;
+  m.special.everyMs = v.moiMs ?? 9000;
+  if (v.chayTu !== undefined) m.runFrom = v.chayTu;
+  return m;
+}
 
 export function dai(v) {
   const s = new Surface(v.w * TONG_KHUNG, v.h);
