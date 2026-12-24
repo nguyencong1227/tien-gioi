@@ -946,7 +946,7 @@ async function main() {
       `gói có khung ngoài ảnh: giữ ${defaults} cây mặc định, lý do "${bf.s.error}", va chạm không đổi`,
     );
 
-    // ---------------------------------------------------------------- 8. #2628: hiệu ứng thêm của gói (`fx`), cờ riêng `?sceneryfx=1`, MẶC ĐỊNH TẮT
+    // ---------------------------------------------------------------- 8. #2628: hiệu ứng thêm của gói (`fx`), cờ riêng `?sceneryfx`, MẶC ĐỊNH BẬT (mục 98), `=0` tắt
     // Bậc của kịch bản là "mid" (`tg_quality`): `TIER_MAX_FX.mid` = 1 nên `lac_ha` (gói thật, dòng `fx` đầu `canh_dao_roi` = `petals`) có ĐÚNG một bộ hạt thêm, 6 hạt / giây
     // (nhịp 12 hạt / 6 = 2 s). `weather=1` vì `debug=1` tắt thời tiết (cờ `weatherPaused` chung cho thời tiết gốc và hiệu ứng thêm).
     sceneryMode = "real";
@@ -966,7 +966,7 @@ async function main() {
       );
       await mustBeOnMap("lac_ha");
     };
-    await openFx("");
+    await openFx("&sceneryfx=0");
     const fx0 = JSON.parse(
       String(
         await ev(
@@ -977,11 +977,12 @@ async function main() {
     must(fx0.src === "pack", `lac_ha phải rải bằng gói thật (source ${fx0.src})`);
     must(
       fx0.fx === null && fx0.run === null,
-      `mặc định (không ?sceneryfx=1) phải KHÔNG có hiệu ứng thêm: ${JSON.stringify(fx0)}`,
+      `?sceneryfx=0 phải KHÔNG có hiệu ứng thêm: ${JSON.stringify(fx0)}`,
     );
-    ok("không ?sceneryfx=1: không có hiệu ứng thêm (scenery.fx vắng, sceneryFx null)");
+    ok("?sceneryfx=0: không có hiệu ứng thêm (scenery.fx vắng, sceneryFx null)");
 
-    await openFx("&sceneryfx=1");
+    // MẶC ĐỊNH (không cờ): hiệu ứng thêm BẬT
+    await openFx("");
     const FX_STATE = `JSON.stringify({ fx: window.__scene.scenery.fx, admitted: window.__scene.fx.stats().admitted })`;
     type FxState = {
       fx: { emitters: { id: string; kind: string; rate: number }[]; played: number };
@@ -1012,7 +1013,7 @@ async function main() {
       `hệ hiệu ứng không nhận thêm hạt giữa hai lần phát (admitted ${fxa.admitted} -> ${fxb.admitted})`,
     );
     ok(
-      `?sceneryfx=1 ở bậc Vừa: 1 bộ hạt thêm (${fxa.fx.emitters[0]!.kind}, ${fxa.fx.emitters[0]!.rate} hạt / giây), phát ${fxb.fx.played} lần, ngân sách nhận thêm ${fxb.admitted - fxa.admitted} lượt`,
+      `mặc định (không cờ) ở bậc Vừa: 1 bộ hạt thêm (${fxa.fx.emitters[0]!.kind}, ${fxa.fx.emitters[0]!.rate} hạt / giây), phát ${fxb.fx.played} lần, ngân sách nhận thêm ${fxb.admitted - fxa.admitted} lượt`,
     );
 
     must(T.errors.length === 0, `lỗi trang: ${T.errors.slice(0, 3).join(" | ")}`);
