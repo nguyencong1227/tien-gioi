@@ -153,11 +153,13 @@ describe("tờ cảnh quan: vẽ từ danh mục md", () => {
     },
   );
 
+  // bản đồ vẽ riêng (`VUNG`): thiếu hình là `veBanDo` ném lỗi, nên loài mới ở đó không cần dòng trong KHAC_CAY
   it("mọi cây dáng `khac` (loài riêng của vùng) có HÌNH RIÊNG, không rơi về dáng cây thường; không hình riêng nào mồ côi", () => {
     const can: string[] = [];
     for (const id of IDS)
       for (const r of rowsOf(id)["Cây"]!)
-        if (r["Dáng"] === "khac") can.push(r.id!.split(".").pop()!);
+        if (r["Dáng"] === "khac" && !(VR[id] && !(r.id!.split(".").pop()! in KHAC_CAY)))
+          can.push(r.id!.split(".").pop()!);
     expect(can.length).toBeGreaterThanOrEqual(7);
     const co = Object.keys(KHAC_CAY as Record<string, unknown>);
     for (const slug of can)

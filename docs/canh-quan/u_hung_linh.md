@@ -23,6 +23,7 @@
 ## Cây
 | id | Tên | Dáng | Chân | Cao | Chặn | Biến thể | Mật độ | Mọc ở | Ưu tiên | Ghi chú |
 |---|---|---|---|---|---|---|---|---|---|---|
+| `u_hung_linh.cay.tung_vuot_tan` | Tùng vượt tán | tung_bach | 1x1 | 4 | co | 2: xám xanh, nâu giá | hiem | co | 2 | Tùng già cao vượt rừng, có cây ngọn đã chết khô trơ thân: phá đường chân tán bằng phẳng của rừng tùng. |
 | `u_hung_linh.cay.tung_tuyet_cao` | Tùng tuyết cao | tung_bach | 1x1 | 3 | co | 2: xám xanh, nâu giá | day | co | 1 | Thân thẳng cao tán hình nón thưa phủ giá trắng: cây nền của sơn mạch, chen dày và lì, khác hẳn rừng ngoài đất liền. |
 | `u_hung_linh.cay.tung_san_co_thu` | Tùng sẫm cổ thụ | co_thu | 2x2 | 4 | co | 2: xanh đen, lục giá | hiem | co | 1 | Thân to tán rộng che nửa đường, vỏ nứt sâu phủ giá: điểm nhấn hiếm nhận ra từ xa, như gấu gác núi. |
 | `u_hung_linh.cay.thong_gia` | Thông giá | truc | 1x1 | 2 | co | 2: lục giá, xám xanh | vua | co | 1 | Bụi thông thân mảnh lá kim xám xanh rủ xuống: mọc chen cùng tùng, dày thành bức tường xám khi gió tuyết phủ. |
@@ -31,6 +32,7 @@
 | `u_hung_linh.cay.cay_hoa_tuyet` | Cây hoa tuyết | hoa_no | 1x1 | 2 | co | 2: hoa trắng, hoa xám | hiem | ven_nuoc, can_da | 2 | Tán nhỏ điểm hoa tuyết nhạt nở nơi khuất gió: điểm sáng hiếm kề nước hoặc kề đá, đúng bảng màu hoa của vùng. |
 | `u_hung_linh.cay.tung_lun_da` | Tùng lùn đá | khac | 1x1 | 2 | co | 2: lục giá, xám đen | hiem | can_da | 3 | Tùng lùn dẹt bám chặt vào khe đá, tán thấp phủ giá: rải rác trên vách đá lạnh, hợp đá xám lạnh. |
 | `u_hung_linh.cay.linh_moc_lanh` | Linh mộc lạnh | linh_moc | 1x1 | 3 | co | 2: lục nhạt, lam nhạt | hiem | ngoai_tran, ven_nuoc | 3 | Thân sẫm tán lốm đốm điểm sáng xanh nhạt như linh khí lẫn sương: chỉ vài cây sâu trong sơn mạch, hợp hạt `spirit`. |
+| `u_hung_linh.cay.bach_duong_tuyet` | Bạch dương tuyết | khac | 1x1 | 3 | co | 2: vàng khô, xám trắng | vua | co | 2 | Thân trắng khía đen, cây còn lá vàng khô, cây trơ cành đọng tuyết: vệt sáng chen giữa tùng sẫm. |
 
 ## Thảm thực vật
 | id | Tên | Loại | Biến thể | Mật độ | Mọc ở | Ưu tiên | Ghi chú |
@@ -44,6 +46,9 @@
 | `u_hung_linh.tham.lau_so_bo_bang` | Lau sậy bờ băng | lau_so | 2: nâu xám, xám bạc | day | ven_nuoc | 2 | Khóm lau cao quá thắt lưng, bông xám rũ theo gió, đầu bông phủ giá: mọc sát mép nước băng, dày thành bờ lau dọc suối. |
 | `u_hung_linh.tham.thao_suong_lanh` | Thảo sương lạnh | linh_thao | 2: lục nhạt, lam nhạt | hiem | ngoai_tran, co_cao | 3 | Bụi thảo lá mỏng đẫm sương lạnh, đầu lá điểm sáng nhạt: loại dân hái thuốc tìm thấy nơi khuất gió, hiếm và chỉ ngoài trạm. |
 | `u_hung_linh.tham.beo_lanh_bo_nuoc` | Bèo lạnh bờ nước | khac | 2: vàng lục, nâu xanh | vua | ven_nuoc, cat | 3 | Mảng bèo tấm vàng lục phủ bãi bùn sát nước băng: điểm màu duy nhất trong sơn mạch, chỉ ở ô cát kề nước. |
+| `u_hung_linh.tham.dong_tuyet_dong` | Đống tuyết đọng | khac | 2: trắng tuyết, xám lạnh | vua | co | 1 | Mảng tuyết dẹt có gợn gió, ngọn cỏ xuyên lên: cho nền sơn mạch chỗ dày chỗ mỏng. |
+| `u_hung_linh.tham.dau_chan_gau` | Dấu chân gấu | khac | 2: xám lạnh, xám đen | hiem | dat | 3 | Hai dấu bàn chân to có vết vuốt in trên đất giá: báo lối này của Hùng tộc. |
+| `u_hung_linh.tham.canh_gay_qua_thong` | Cành gãy quả thông | khac | 2: nâu, xám | hiem | co | 2 | Cành gãy vì tuyết nặng, quả thông rụng lẫn tuyết: dấu gió bão trên nền rừng. |
 
 ## Cảnh
 | id | Tên | Loại | Chân | Cao | Chặn | Mật độ | Mọc ở | Ưu tiên | Ghi chú |
@@ -51,13 +56,18 @@
 | `u_hung_linh.canh.da_xam_lanh` | Đá xám lạnh | da_tang | 1x1 | 1 | co | day | co | 1 | Tảng đá thấp màu xám lạnh phủ một lớp giá, mặt khô: loại đá nền của sơn mạch, khác đá rêu ẩm của vùng khác. |
 | `u_hung_linh.canh.da_phu_gia` | Đá phủ giá | da_tang | 1x1 | 1 | co | vua | co | 1 | Tảng đá xám phủ một lớp giá dày, ít rêu: khác đá xám lạnh ở lớp phủ và độ khô. |
 | `u_hung_linh.canh.da_soi_lanh` | Đá sỏi lạnh | da_tang | 1x1 | 1 | co | vua | co | 1 | Cụm đá cuội nhỏ xám lạnh xếp sát nhau, khô khốc: chữ ký thứ ba để đá không lặp quá hai tảng liền. |
-| `u_hung_linh.canh.da_tang_lon` | Đá tảng lớn | da_tang | 2x2 | 2 | co | hiem | co | 1 | Khối đá lớn gồm hai tảng chồng, phủ giá trắng: điểm nhấn hiếm ở chỗ có đám đá bốn ô liền nhau. |
+| `u_hung_linh.canh.da_tang_lon` | Đá tảng lớn | da_tang | 2x2 | 2 | co | day | co | 1 | Khối đá lớn gồm hai tảng chồng, phủ giá trắng: khối cao phá hàng đá thấp ở chỗ có đám đá bốn ô liền nhau. |
 | `u_hung_linh.canh.tuong_gau_da` | Tượng gấu đá | tuong | 1x1 | 2 | khong | hiem | bo_duong | 3 | Tượng đá hình gấu ngồi lì, mặt mòn phủ giá, trước tượng một chén hương khô: miếu nhỏ ven đường, thấp ngang vai. |
 | `u_hung_linh.canh.bia_the` | Bia thề | bia | 1x1 | 2 | khong | hiem | moi_noi, trong_tran | 2 | Bia đá cao ngang người, mặt trơn khắc chữ thề mờ, nền đá lát: gợi lời thề của Hùng tộc. Mật độ hiem vì chỉ lòng trạm hợp, ô rất ít. |
 | `u_hung_linh.canh.dinh_tram` | Đình trạm | dinh_lau | 1x1 | 2 | khong | vua | gan_cong | 2 | Đình nhỏ mái ngói xám, trước đình một chén hương khô: nơi người giữ trạm thờ, đặt gần cổng Hồi Lĩnh Quan. |
 | `u_hung_linh.canh.den_da_lanh` | Đèn đá lạnh | den_da | 1x1 | 2 | khong | hiem | bo_duong | 3 | Cột đá thấp đầu đèn vuông, ánh vàng lạt khi tối: dọc lối đất vào đình, ít và lạt hơn đèn trấn. |
 | `u_hung_linh.canh.cong_hoi_linh` | Cổng Hồi Lĩnh | cong | 2x1 | 2 | khong | day | gan_cong | 3 | Hai trụ đá thô phủ giá đỡ thanh ngang, dây lau buộc: đánh dấu lối ra về Hàn Vân Lĩnh, vòng quanh cổng. |
 | `u_hung_linh.canh.tan_tich_mieu` | Tàn tích miếu | tan_tich | 1x1 | 2 | khong | hiem | ngoai_tran | 3 | Vài tảng đá vỡ và cột gãy mục, rêu giá bám: tàn tích miếu cũ Hùng tộc bỏ hoang, rải ngoài trạm. |
+| `u_hung_linh.canh.da_dai_phu_tuyet` | Đá dài phủ tuyết | da_tang | 2x1 | 1 | co | day | co | 1 | Phiến đá dài tuyết trùm lưng, có phiến đơn, có cụm hai ba tảng: nối các ô đá thành dải tự nhiên thay vì hàng tảng rời. |
+| `u_hung_linh.canh.da_dung_lanh` | Đá dựng lạnh | da_tang | 1x2 | 2 | co | vua | co | 1 | Trụ đá hẹp đội tuyết, chân có tảng nhỏ: điểm cao giữa bãi đá thấp. |
+| `u_hung_linh.canh.vach_bang_hang_gau` | Vách băng hang gấu | vach | 2x2 | 3 | co | hiem | can_da | 2 | Vách đá dựng rủ màn nhũ băng, có vách hở miệng hang tối: chỗ gấu núi ngủ đông. |
+| `u_hung_linh.canh.cay_do_phu_tuyet` | Cây đổ phủ tuyết | tan_tich | 2x1 | 1 | khong | hiem | co | 3 | Thân tùng đổ rỗng ruột, tuyết đọng dọc lưng: vật nằm ngang giữa các thân cây đứng. |
+| `u_hung_linh.canh.thap_da_nguyen` | Tháp đá nguyện | khac | 1x1 | 2 | khong | hiem | bo_duong, ngoai_tran | 3 | Đá xếp chồng cao dần, buộc dải vải son: người qua núi xếp thêm một hòn để xin đường. |
 
 ## Lớp xa và hiệu ứng
 | id | Tên | Loại | Hạt | Ưu tiên | Ghi chú |

@@ -912,7 +912,7 @@ function non(m, d) {
 // ------------------------------------------------------------------ THẢM (16 x 16)
 const o16 = () => new Tranh(16, 16);
 /** Khóm lá: [gốc x, gốc y, ngọn x, ngọn y, uốn, bậc màu]. */
-function kho(v, ds, R) {
+export function kho(v, ds, R) {
   for (const [x0, y0, x1, y1, u = 0, b = 2] of ds) {
     const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 1.4);
     for (let i = 0; i <= n; i++) {
@@ -1522,7 +1522,7 @@ function coCao(d) {
 /**
  * Khối đá vát: giao của `n` nửa mặt phẳng (dáng lồi không đều), mỗi mặt vát một tông theo hướng, mặt đỉnh sáng nhất. `reu` 0..1 = độ phủ rêu từ trên xuống.
  */
-function khoiDa(
+export function khoiDa(
   v,
   { cx, cy, rx, ry, hat, n = 7, R = DA, reu = 0, RR = REU, vat = 0.42, dayY = 99 },
 ) {

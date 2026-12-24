@@ -1,7 +1,7 @@
 /* global console, setTimeout, Buffer */
 // Chụp cảnh quan của MỘT bản đồ ở nhiều ĐIỂM (tâm camera theo ô) để so trước / sau hai cây mã (QUYET_DINH_M3 mục 96 điểm 5).
-//   node client/scripts/chup-canh-quan-diem.mjs --map ho_lam_hai --diem tram:64,98 --out /tmp/anh [--size 1366x768] [--tier high] [--url <client đang chạy>]
-// Khác `chup-duyet-canh-quan.mjs` (TẮT | BẬT, một cửa sổ dày cây nhất): ở đây luôn BẬT và tự chọn điểm. In số liệu `scene.scenery` để kiểm hình có vẽ thật.
+//   node client/scripts/chup-canh-quan-diem.mjs --map ho_lam_hai --diem tram:64,98 --out /tmp/anh [--size 1366x768] [--tier high] [--tat] [--url <client đang chạy>]
+// Khác `chup-duyet-canh-quan.mjs` (TẮT | BẬT, một cửa sổ dày cây nhất): ở đây tự chọn điểm, luôn BẬT trừ khi có --tat. In số liệu `scene.scenery` để kiểm hình có vẽ thật.
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
@@ -31,6 +31,8 @@ if (!OUT || !MAP || DIEM.length === 0) {
 }
 const [W, H] = argOf("--size", "1366x768").split("x").map(Number);
 const TIER = argOf("--tier", "high");
+/** `--tat`: chụp bản TẮT cảnh quan (hình người chơi đang thấy ở bản đồ chưa duyệt) để làm nửa TRƯỚC. */
+const TAT = process.argv.includes("--tat");
 fs.mkdirSync(OUT, { recursive: true });
 const base = await resolveClientUrl(argOf("--url", ""));
 let launched = null;
@@ -71,13 +73,13 @@ try {
     mobile: false,
   });
   await send("Page.navigate", {
-    url: duyetUrl({ base, id: MAP, half: "bat", mode: "scenery", onFlag: "1" }),
+    url: duyetUrl({ base, id: MAP, half: TAT ? "tat" : "bat", mode: "scenery", onFlag: "1" }),
   });
   const xong = await waitUntilTrue(
     async () =>
       Boolean(
         await ev(
-          `(() => { const s = window.__scene, st = s?.scenery; return !!st && st.state !== "running" && !s.retiringTrees.length && !s.pendingGridTiles.length; })()`,
+          `(() => { const s = window.__scene, st = s?.scenery; return (${TAT} ? !!s?.map : !!st && st.state !== "running") && !s.retiringTrees.length && !s.pendingGridTiles.length; })()`,
         ),
       ),
     90000,

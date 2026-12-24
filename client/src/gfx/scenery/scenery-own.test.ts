@@ -17,15 +17,17 @@ import {
 } from "./scenery-types";
 
 const ID = "ho_lam_hai";
-const raw = JSON.parse(
-  fs.readFileSync(
-    fileURLToPath(new URL(`../../../public/packs/map-${ID}/scenery.json`, import.meta.url)),
-    "utf8",
-  ),
-);
-const set = (r: unknown): ScenerySet => {
-  const d = sceneryFromPackJson(r, ID)!;
-  return placeScenery(getMap(ID)!, d.catalog, "high", npcSpotsOf(ID));
+const doc = (id: string) =>
+  JSON.parse(
+    fs.readFileSync(
+      fileURLToPath(new URL(`../../../public/packs/map-${id}/scenery.json`, import.meta.url)),
+      "utf8",
+    ),
+  );
+const raw = doc(ID);
+const set = (r: unknown, id: string): ScenerySet => {
+  const d = sceneryFromPackJson(r, id)!;
+  return placeScenery(getMap(id)!, d.catalog, "high", npcSpotsOf(id));
 };
 /** Tỉ lệ cặp cây 1x1 kề nhau (phải / dưới) cùng hệt một hình (loài, khung, lật). */
 function trungKe(s: ScenerySet): number {
@@ -46,8 +48,12 @@ function trungKe(s: ScenerySet): number {
   return trung / cap;
 }
 
-describe("rải nhiều dáng (Hồ Lâm Hải thật)", () => {
-  const s = set(raw);
+describe.each([
+  [ID, 5],
+  ["u_hung_linh", 4],
+] as const)("rải nhiều dáng (%s thật)", (id, loaiDong) => {
+  const raw = doc(id);
+  const s = set(raw, id);
 
   it("cây kề nhau hiếm khi cùng hình: dưới 5 %", () => {
     expect(trungKe(s)).toBeLessThan(0.05);
@@ -63,8 +69,8 @@ describe("rải nhiều dáng (Hồ Lâm Hải thật)", () => {
       dem.set(p.kind.id, d);
     }
     const dong = [...dem].filter(([, d]) => d.n >= 60);
-    expect(dong.length).toBeGreaterThanOrEqual(5);
-    for (const [id, d] of dong) expect(d.v.size, id).toBe(d.so);
+    expect(dong.length).toBeGreaterThanOrEqual(loaiDong);
+    for (const [loai, d] of dong) expect(d.v.size, loai).toBe(d.so);
   });
 
   it("cảnh không chặn có `free` được giữ lại; bỏ khoá thì không vẽ (bản đồ chưa vẽ riêng giữ như cũ)", () => {
@@ -72,8 +78,23 @@ describe("rải nhiều dáng (Hồ Lâm Hải thật)", () => {
     expect(n).toBeGreaterThan(20);
     const cu = JSON.parse(JSON.stringify(raw));
     for (const k of cu.kinds) delete k.free;
-    expect(set(cu).floor.filter((p) => p.kind.group === "canh" && !p.kind.blocks)).toHaveLength(0);
+    expect(set(cu, id).floor.filter((p) => p.kind.group === "canh" && !p.kind.blocks)).toHaveLength(
+      0,
+    );
   });
+});
+
+it("U Hùng Lĩnh: không cây nào phủ tán lên cổng Hồi Lĩnh Quan", () => {
+  const m = getMap("u_hung_linh")!;
+  for (const c of m.portals) {
+    // tâm cổng nằm đúng mép hai ô: cả hai cột đều là chỗ cổng hiện
+    const [x0, x1, cy] = [Math.floor((c.x - 1) / 32), Math.floor(c.x / 32), Math.floor(c.y / 32)];
+    const che = set(doc(m.def.id), m.def.id).objects.filter(
+      ({ kind: k, x, y }) =>
+        x1 >= x && x0 < x + k.w && y + k.d - 1 > cy && y + k.d - k.height <= cy,
+    );
+    expect(che.map((p) => `${p.kind.id}@${p.x},${p.y}`)).toEqual([]);
+  }
 });
 
 describe("sanitizeScenery: khoá của bản đồ vẽ riêng", () => {
