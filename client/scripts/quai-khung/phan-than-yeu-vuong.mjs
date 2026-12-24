@@ -1,5 +1,5 @@
 // Phân Thân Yêu Vương (Q-12), 36x36: mảnh hồn Linh Hư Yêu Vương xé ra: thú tím nhạt hai sừng ngà, gai lưng, mắt hoàng kim rỗng; bốn chân tan thành khói, lõi ma khí sáng trong ngực.
-// Chỉ có bốn vệt khói chạm đất theo đúng nhịp chân. Đánh: cúi sừng húc hất. Động tác riêng: PHÌNH MA KHÍ, thân căng nứt sáng như sắp nổ rồi co lại (loài này về sau sẽ nổ).
+// Chỉ có bốn vệt khói chạm đất theo đúng nhịp chân. Đánh: cúi sừng húc hất. Động tác riêng: PHÌNH MA KHÍ, thân căng nứt sáng như sắp nổ, bóng đầu thứ hai trồi khỏi lưng rồi nhập lại (loài này về sau sẽ nổ).
 import { bam, tong, tron, Tranh } from "../so-sanh-opus-56/net.mjs";
 import { he, xuong } from "./bon-chan.mjs";
 import { DONG_TAC } from "./dong-tac.mjs";
@@ -174,24 +174,36 @@ function ve(id, k0) {
       gs += 0.5 * (1 - (p.nam ?? 0));
     }
   };
-  sung(2.6, 1);
-  const ha = (p.ham ?? 0) * 1.6;
-  lopNho(
-    v,
-    [[...san(D(1.6, 2.4 + ha), 1.4), 1.6, ...san(D(4, 2.2 + ha), 1.2), 1.1]],
-    (a, b, s) => tong(TIM, s * 0.7),
-    { day: 1.6 },
-  );
-  lopNho(
-    v,
-    [
-      [...D(0, 0), 4.1],
-      [...D(2.4, 0.6), 2.9, ...D(5, 1.4), 2.1],
-    ],
-    (a, b, s) => tong(TIM, s * 0.92 + 0.06),
-    { day: 3, dinh: 0.5 },
-  );
-  sung(-0.6, 0);
+  const veDau = () => {
+    sung(2.6, 1);
+    const ha = (p.ham ?? 0) * 1.6;
+    lopNho(
+      v,
+      [[...san(D(1.6, 2.4 + ha), 1.4), 1.6, ...san(D(4, 2.2 + ha), 1.2), 1.1]],
+      (a, b, s) => tong(TIM, s * 0.7),
+      { day: 1.6 },
+    );
+    lopNho(
+      v,
+      [
+        [...D(0, 0), 4.1],
+        [...D(2.4, 0.6), 2.9, ...D(5, 1.4), 2.1],
+      ],
+      (a, b, s) => tong(TIM, s * 0.92 + 0.06),
+      { day: 3, dinh: 0.5 },
+    );
+    sung(-0.6, 0);
+  };
+  // bóng nhân đôi cần đúng dáng đầu của khung này: vẽ thêm một lượt lên mặt phụ
+  const dauDac = new Set();
+  if (n > 0.25) {
+    const that = v.s;
+    v.s = new Tranh(W, H).s;
+    veDau();
+    for (let b = 0; b < H; b++) for (let a = 0; a < W; a++) if (v.dac(a, b)) dauDac.add(a + b * W);
+    v.s = that;
+  }
+  veDau();
   v.vien(0x120824, { sang: 0.7, khuat: 0.9 });
   const cham = (a, b, c) => v.px(...D(a, b).map(Math.floor), c);
   if (p.mat) {
@@ -260,6 +272,21 @@ function ve(id, k0) {
       if (trong(a + m, b + e) && !v.dac(Math.round(a + m), Math.round(b + e)))
         v.phu(a + m, b + e, KHI[e ? 0 : 1], 0.7 * (1 - u * 0.6));
   }
+  if (n > 0.25) {
+    // bóng nhân đôi: cái đầu thứ hai của hồn trồi khỏi lưng, đè lên lưng nhưng không đè đầu thật (khung 36 không đủ chỗ cho cả thân)
+    const [dx, dy] = [-Math.round(4 + 9 * Math.min(1, n)), -Math.round(2 * n)];
+    const mat = [D(1.6, -0.6), D(2.4, -0.6)].map((q) => q.map(Math.floor).join());
+    const co = (a, b) => dauDac.has(a + b * W);
+    for (const i of dauDac) {
+      const [a, b] = [i % W, Math.floor(i / W)];
+      const [m, e] = [a + dx, b + dy];
+      if (!trong(m, e) || co(m, e)) continue;
+      if (mat.includes(`${a},${b}`)) v.phu(m, e, VANG[2], 1);
+      else if (!co(a + 1, b) || !co(a - 1, b) || !co(a, b - 1) || !co(a, b + 1))
+        v.phu(m, e, v.dac(m, e) ? TIM[1] : KHI[2], 0.85);
+      else v.phu(m, e, KHI[2], 0.62);
+    }
+  }
   if (p.huc)
     vetCao(
       v,
@@ -286,7 +313,7 @@ export const PHAN_THAN_YEU_VUONG = {
   h: H,
   rieng: "Phình ma khí",
   chu_thich:
-    "Phân Thân Yêu Vương 36x36, 39 khung: chân khói, chạy kéo ma khí, cúi sừng húc hất, trúng đòn, chết sụp tan khói, thân căng nứt sáng như sắp nổ rồi co lại; thú tím sừng ngà",
+    "Phân Thân Yêu Vương 36x36, 39 khung: chân khói, chạy kéo ma khí, cúi sừng húc hất, trúng đòn, chết sụp tan khói, thân căng nứt sáng, bóng đầu thứ hai trồi khỏi lưng rồi nhập lại; thú tím sừng ngà",
   ngay: "2026-12-24",
   soDo: SO_DO,
   ve,

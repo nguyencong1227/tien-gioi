@@ -11,6 +11,8 @@ import { fileURLToPath } from "node:url";
 import WebSocket from "ws";
 import { launchChrome } from "./chrome-launch.mjs";
 import { resolveClientUrl } from "./client-url.mjs";
+import { resolveDistUrl } from "./dist-url.mjs";
+import { slowFrameMs, slowFrameSource } from "./slow-frame.mjs";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -19,7 +21,10 @@ const arg = (name, def) => {
   const i = process.argv.indexOf(`--${name}`);
   return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : def;
 };
-const BASE_URL = await resolveClientUrl(arg("url", ""));
+// `--dist` (nightly, #2740): phục vụ gói đã build `client/dist` thay vì dựng Vite; `--slow-frame <ms>`: giả runner chậm (`slow-frame.mjs`)
+const resolveUrl = process.argv.includes("--dist") ? resolveDistUrl : resolveClientUrl;
+const BASE_URL = await resolveUrl(arg("url", ""));
+const SLOW_FRAME = slowFrameMs();
 const OUT_DIR = path.resolve(REPO, arg("out", "docs/screenshots"));
 const NO_SHOT = process.argv.includes("--no-shot");
 // Mật độ điểm ảnh giả lập (1 / 2 / 3): kiểm điều khiển cảm ứng vẫn đúng khi canvas lớn gấp renderScale lần (#324)
@@ -75,6 +80,8 @@ try {
 
   await send("Runtime.enable");
   await send("Page.enable");
+  if (SLOW_FRAME)
+    await send("Page.addScriptToEvaluateOnNewDocument", { source: slowFrameSource(SLOW_FRAME) });
   await send("Page.addScriptToEvaluateOnNewDocument", {
     source: "try{localStorage.setItem('tg_newbie_guide_dismissed','1')}catch(e){}",
   });

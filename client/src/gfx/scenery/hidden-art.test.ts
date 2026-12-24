@@ -1,3 +1,4 @@
+import { PROP_KINDS } from "@tien-gioi/shared";
 import { describe, expect, it } from "vitest";
 // @ts-expect-error mô-đun .mjs của công cụ dựng hình, không có kiểu
 import { HINH } from "../../../scripts/canh-quan/vung/han-mai-lu.mjs";
@@ -40,17 +41,26 @@ describe("Hình vùng ẩn Hàn Mai Lư (bản vẽ thử, #2655)", () => {
     expect(mau.size).toBeLessThanOrEqual(220);
   });
 
-  it("cửa thất: lối giữa 32 px trống từ chân lên 24 px, đá nằm gọn trong hai trụ 16 px (khớp `PROP_KINDS.cua_that` ở shared/src/props.ts)", () => {
+  it("cửa thất khớp `PROP_KINDS.cua_that`: lối giữa trống, đá phủ kín hai vùng chặn", () => {
     const t = hinh.cua_that!.ve(0, 0);
-    expect([t.w, t.h]).toEqual([64, 56]);
+    const { w, h, blocks } = PROP_KINDS.cua_that;
+    expect([t.w, t.h]).toEqual([w, h]);
+    // vùng chặn tính từ giữa cạnh đáy: đổi sang toạ độ hình
+    const [trai, phai] = blocks.map((b) => ({
+      x0: b.x + w / 2,
+      x1: b.x + w / 2 + b.w,
+      y0: b.y + h,
+    }));
     const lam = new Set([0x14305a, 0x265688, 0x4286b8, 0x74b8dc, 0xb0e2f4, 0xeefcff]); // hơi lam + nhũ băng
     const la: string[] = [];
     // bỏ một điểm mỗi mép: nét viền của trụ
-    for (let y = 32; y < 56; y++)
-      for (let x = 17; x < 47; x++) if (!t.dac(x, y) || !lam.has(t.mau(x, y))) la.push(`${x},${y}`);
+    for (let y = trai!.y0; y < h; y++)
+      for (let x = trai!.x1 + 1; x < phai!.x0 - 1; x++)
+        if (!t.dac(x, y) || !lam.has(t.mau(x, y))) la.push(`${x},${y}`);
     expect(la).toEqual([]);
-    for (const x of [15, 48])
-      for (let y = 32; y < 54; y++) expect(t.dac(x, y), `trụ thủng ở ${x},${y}`).toBe(true);
+    for (const x of [trai!.x1 - 1, phai!.x0])
+      for (let y = trai!.y0; y < h - 2; y++)
+        expect(t.dac(x, y), `trụ thủng ở ${x},${y}`).toBe(true);
   });
 
   it("chưa đăng ký vào bản đồ nào (chờ vùng mẫu được duyệt)", () => {
