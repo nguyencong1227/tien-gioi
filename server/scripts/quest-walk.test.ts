@@ -18,6 +18,7 @@ import {
   APPROACH_STALL_MS,
   approachByProgress,
   buildDangerPenaltyMap,
+  deadZoneSteer,
   estimateDropsRequired,
   findDropsFor,
   huntDiag,
@@ -33,7 +34,7 @@ import {
   planSafePath,
   walkSingleQuest,
 } from "./quest-walk";
-import { gridOf, planPath, newGrid } from "../src/balance/search-check";
+import { gridOf, planPath, newGrid, type Grid } from "../src/balance/search-check";
 import { Server, matchMaker } from "colyseus";
 import { WebSocketTransport } from "@colyseus/ws-transport";
 import { Client } from "colyseus.js";
@@ -726,5 +727,27 @@ describe("quest-walk: pickDeadZoneTarget — hướng cụm khi bot ở vùng ch
 
   it("HUNT_SELECT_RADIUS là 1000 px (cùng ngưỡng chọn targetId)", () => {
     expect(HUNT_SELECT_RADIUS).toBe(1000);
+  });
+});
+
+describe("quest-walk: deadZoneSteer — hướng cụm vùng chết CHỈ khi CÓ đường (#2630, vá điều 1 review A)", () => {
+  const T = 32; // cỡ ô (cùng TILE trong hunt loop)
+  const freeAll = (w: number, h: number): Grid => newGrid(w, h, new Uint8Array(w * h).fill(1));
+
+  it("CÓ đường tới con ở ngoài vùng chọn: trả hướng bước về phía cụm (cells.length > 1)", () => {
+    // lưới trống 20x20; bot ở cột 2, cụm ở cột 18 cùng hàng → đường thẳng, hướng dx>0, dy≈0
+    const grid = freeAll(20, 20);
+    const dir = deadZoneSteer(grid, 2 * T + 8, 10 * T + 8, { x: 18 * T + 8, y: 10 * T + 8 });
+    expect(dir).not.toBeNull();
+    expect(dir!.dx).toBeGreaterThan(0.9);
+    expect(Math.abs(dir!.dy)).toBeLessThan(0.3);
+  });
+
+  it("KHÔNG có đường (vách thẳng đứng chặn giữa bot và cụm): trả null → caller RƠI XUỐNG tuần tra, KHÔNG đẩy vào địa hình (đột biến: bỏ `!pathRes ||` ở deadZoneSteer -> ca này đỏ: bot sẽ lái thẳng vào vách)", () => {
+    const free = new Uint8Array(20 * 20).fill(1);
+    for (let r = 0; r < 20; r++) free[r * 20 + 10] = 0; // tường cột 10 chặn hoàn toàn
+    const grid = newGrid(20, 20, free);
+    const dir = deadZoneSteer(grid, 2 * T + 8, 10 * T + 8, { x: 18 * T + 8, y: 10 * T + 8 });
+    expect(dir).toBeNull();
   });
 });

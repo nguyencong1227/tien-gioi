@@ -1481,6 +1481,9 @@ export function stallLevel(stalledMs: number, after: readonly [number, number]):
 /** Bộ đếm dòng nối mở rộng tuần tra (như `botKitStats`): số lần nâng mức, mức cao nhất đã đạt, số điểm tuần tra trước / sau lần nâng gần nhất. */
 export const botPatrolStats = { widened: 0, level: 0, before: 0, after: 0 };
 
+/** Bộ đếm dòng nối "hướng cụm vùng chết" (như `botPatrolStats`): số lần bot chủ động bước về cụm quái >1000px CÓ đường. */
+export const botClusterStats = { steered: 0 };
+
 /** Khoảng cách tối đa chọn mục tiêu săn (cùng ngưỡng của khối chọn targetId): quái xa hơn nằm trong "vùng chết" bot KHÔNG thể chọn → chỉ patrol. */
 export const HUNT_SELECT_RADIUS = 1000;
 
@@ -1510,6 +1513,28 @@ export function pickDeadZoneTarget(
     }
   }
   return best;
+}
+
+/**
+ * Quyết định "hướng cụm vùng chết": từ con gần nhất ở NGOÀI vùng chọn (`cluster`), tính đường A* tới ô trống gần nó.
+ * Trả hướng bước (dx,dy) khi CÓ đường (`cells.length > 1`) — bot bước theo để khép khoảng cách; `null` khi KHÔNG có
+ * đường (con ở sau vách / nước, không tới được) → caller RƠI XUỐNG tuần tra điểm cố định (KHÔNG đẩy bot vào địa hình
+ * tới hết 150 s — tệ hơn trước khi có vá, A review #2636). THUẦN theo tham số để test + đột biến răng.
+ */
+export function deadZoneSteer(
+  grid: Grid,
+  meX: number,
+  meY: number,
+  cluster: { x: number; y: number },
+): { dx: number; dy: number } | null {
+  const goals = freeCellsNear(grid, cluster.x, cluster.y);
+  const pathRes = planPath(grid, meX, meY, goals);
+  if (!pathRes || pathRes.cells.length <= 1) return null; // KHÔNG có đường: rơi xuống tuần tra, KHÔNG đẩy vào địa hình
+  const nextCell = pathRes.cells[1];
+  const nx = ((nextCell % grid.w) + 0.5) * 32;
+  const ny = (Math.floor(nextCell / grid.w) + 0.5) * 32;
+  const ang = Math.atan2(ny - meY, nx - meX);
+  return { dx: Math.cos(ang), dy: Math.sin(ang) };
 }
 
 /** Chạy một nhiệm vụ trên Colyseus Server thật với bot client */
@@ -2365,10 +2390,14 @@ export async function walkSingleQuest(
         }
 
         // Không có mục tiêu path được trong 1000px. Nếu vẫn còn thấy quái đích ở NGOÀI vùng chọn (vùng chết >1000px),
-        // chủ động hướng về con gần nhất mỗi khung để khép khoảng cách — thay vì chỉ tuần tra điểm cố định có thể trôi
-        // dạt ra xa hơn (flake #2630: bot hết 150 s đầy máu, quái còn sống, KHÔNG tiếp cận được vì mọi con `ho` ở
-        // >1000 px khỏi điểm vào → targetId luôn null → chỉ patrol). Chỉ khi KHÔNG có quái đích nào ở ngoài vùng chọn
-        // mới về tuần tra điểm cố định để tìm bãi quái.
+        // chủ động hướng về con gần nhất CÓ đường mỗi khung để khép khoảng cách — thay vì chỉ tuần tra điểm cố định có
+        // thể trôi dạt ra xa hơn (flake #2630: bot hết 150 s đầy máu, quái còn sống, KHÔNG tiếp cận được vì mọi con `ho`
+        // ở >1000 px khỏi điểm vào → targetId luôn null → chỉ patrol). CHỈ lái khi CÓ đường (`deadZoneSteer` trả hướng);
+        // KHÔNG có đường (con sau vách / nước) thì KHÔNG `continue` — để RƠI XUỐNG tuần tra điểm cố định, KHÔNG đẩy bot
+        // vào địa hình tới hết 150 s (tệ hơn trước khi vá; A review #2636). Chỉ khi KHÔNG có quái đích nào ở ngoài vùng
+        // chọn mới về tuần tra điểm cố định để tìm bãi quái.
+        // Lưu ý (A, #2636): bot chỉ biết quái trong vùng nhìn (VIEW_ENTER=1100 / VIEW_EXIT=1300, `interest.ts`), nên
+        // nhánh này chỉ phủ dải ~1000-1300 px — quái xa hơn 1300 px chưa hiện nên không lái được (chờ patrol khép lại).
         const cluster = pickDeadZoneTarget(
           me.x,
           me.y,
@@ -2376,21 +2405,14 @@ export async function walkSingleQuest(
           isValidTarget,
         );
         if (cluster) {
-          const grid = gridOf(mapObj);
-          const goals = freeCellsNear(grid, cluster.x, cluster.y);
-          const pathRes = planPath(grid, me.x, me.y, goals);
-          if (pathRes && pathRes.cells.length > 1) {
-            const nextCell = pathRes.cells[1];
-            const nx = ((nextCell % grid.w) + 0.5) * 32;
-            const ny = (Math.floor(nextCell / grid.w) + 0.5) * 32;
-            const ang = Math.atan2(ny - me.y, nx - me.x);
-            room!.send("input", { seq: ++seq, dx: Math.cos(ang), dy: Math.sin(ang) });
-          } else {
-            const ang = Math.atan2(cluster.y - me.y, cluster.x - me.x);
-            room!.send("input", { seq: ++seq, dx: Math.cos(ang), dy: Math.sin(ang) });
+          const dir = deadZoneSteer(gridOf(mapObj), me.x, me.y, cluster);
+          if (dir) {
+            botClusterStats.steered++;
+            room!.send("input", { seq: ++seq, dx: dir.dx, dy: dir.dy });
+            await new Promise((res) => setTimeout(res, 50));
+            continue;
           }
-          await new Promise((res) => setTimeout(res, 50));
-          continue;
+          // Không có đường tới con gần nhất ở vùng chết: KHÔNG continue — rơi xuống tuần tra điểm cố định bên dưới.
         }
 
         // Tuần tra có tìm đường A* tránh vật cản tới bãi quái
