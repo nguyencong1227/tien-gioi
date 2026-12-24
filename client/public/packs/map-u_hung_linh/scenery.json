@@ -1794,7 +1794,7 @@
       "grows": [
         "co"
       ],
-      "priority": 2,
+      "priority": 3,
       "shapes": 3
     },
     {
@@ -1884,9 +1884,9 @@
       ],
       "density": "hiem",
       "grows": [
-        "bo_duong"
+        "ngoai_tran"
       ],
-      "priority": 3,
+      "priority": 2,
       "free": true
     },
     {
@@ -1901,8 +1901,7 @@
       ],
       "density": "hiem",
       "grows": [
-        "moi_noi",
-        "trong_tran"
+        "ngoai_tran"
       ],
       "priority": 2,
       "shapes": 2,
@@ -1911,15 +1910,15 @@
     {
       "id": "u_hung_linh.canh.dinh_tram",
       "blocks": false,
-      "w": 1,
+      "w": 2,
       "d": 1,
       "height": 2,
       "frames": [
         "u_hung_linh_canh_dinh_tram_0"
       ],
-      "density": "vua",
+      "density": "day",
       "grows": [
-        "gan_cong"
+        "trong_tran"
       ],
       "priority": 2,
       "free": true
@@ -1934,11 +1933,11 @@
         "u_hung_linh_canh_den_da_lanh_0",
         "u_hung_linh_canh_den_da_lanh_1"
       ],
-      "density": "hiem",
+      "density": "vua",
       "grows": [
         "bo_duong"
       ],
-      "priority": 3,
+      "priority": 2,
       "shapes": 2,
       "free": true
     },
@@ -1955,7 +1954,7 @@
       "grows": [
         "gan_cong"
       ],
-      "priority": 3,
+      "priority": 2,
       "free": true
     },
     {
@@ -2060,7 +2059,6 @@
       ],
       "density": "hiem",
       "grows": [
-        "bo_duong",
         "ngoai_tran"
       ],
       "priority": 3,
