@@ -1,5 +1,7 @@
 # Kim Cương Tự — lô 2 (#2036): dữ liệu đề xuất sứ giả (A chốt (b) Ma Xà Hoang)
 
+> **CẬP NHẬT (24/12, lượt E 209):** Soạn **thoại `talk` (offer/progress/complete) cho 2 việc phụ Ma Xà Hoang** vào mục "Thoại việc phụ" — xác nhận khuôn `QuestDef` (`shared/src/quests.ts`) CÓ field `talk` (ví dụ `mi_anh_mat_ho` có `offer`/`progress`/`complete`) → KHÔNG premature, dựng nguyên văn khi trần nới. Giọng sứ giả Huệ Nghiêm (Phật môn kim+thổ, nghiêm nghị) + hợp Ma Xà Hoang炎 cảnh; complete việc 1 dẫn sang việc 2, complete việc 2 kết chuỗi (khớp thoại mở đầu dòng 4). Docs-only prep A uỷ quyền mục (ii), KHÔNG push/PR. Trạng thái chính KHÔNG đổi: vẫn CHỜ trần Kim Đan nới.
+
 > **CẬP NHẬT (24/12, lượt E 201):** Soạn **chi tiết 2 việc phụ Ma Xà Hoang** (`hx_tay_ue_xa_mieu` collect vảy mãng + `hx_tru_xich_mang` trừ Xích Mãng trùm) vào mục "Việc phụ" — mục tiêu dùng quái `thanh_lan_mang`/`bich_lan_xa`/`mang` + vật phẩm `vay_mang`/`da_ho` ĐÃ xác nhận tồn tại trên main; thưởng exp để dành theo trần (DUY NHẤT còn chặn = trần Kim Đan user decision). Ghi ràng buộc "sứ giả + việc phụ = một đơn vị". Prep A uỷ quyền mục (ii), docs-only, KHÔNG push/PR.
 >
 > **CẬP NHẬT (24/12, lượt E 200):** Xác nhận lại chỗ đặt `(2144, 3232)` **vẫn hợp lệ trên `origin/main` hiện tại** — `git log 2fbb5e7c..origin/main -- 'shared/maps/ma_xa_hoang*' 'shared/src/map*.ts' 'shared/src/game.ts'` TRỐNG (dữ liệu bản đồ Ma Xà Hoang + trấn Hương Hỏa KHÔNG đổi qua 88 commit kể từ branch point). Nên khi trần Kim Đan nới, E dựng lô ii NGAY KHÔNG cần quét lại; chỉ cần quét lại nếu 2 NPC trạm dời (theo ghi chú dòng bảng).
@@ -61,6 +63,28 @@
 - **Lore nguồn:** `ev.cx_bia_kim_cuong` (bia tổ sư, móc chân tướng tông).
 
 **Trần exp (DUY NHẤT còn chặn):** Kim Đan side-cap 5 % còn room **184 exp**, sàn mỗi việc phụ ≈ 960 → **KHÔNG việc phụ nào vừa** dưới trần hiện tại. A đã hỏi người dùng nới 5 % → **7,5 %** (tổng 1-lần 13,5 % → 16 %) ở `questions.md` [A 21/12 21:45], **CHƯA trả**. Khi trả "nới": E đo lại `questRewardSummary` + `expToNext` <= trần mới, nới comment "phải hỏi A" trong `server/src/balance/quest-reward.test.ts` THEO A (KHÔNG tự sửa). Nếu người dùng giữ nguyên 5 %: thưởng việc phụ chuyển sang **Linh thạch / vật phẩm / Duyên KHÔNG exp** (theo chốt A lô 1 Huyền Vũ "giữ exp sàn") — vẫn dựng được, KHÔNG chặn.
+
+## Thoại việc phụ (talk — prep lượt E 209, dựng nguyên văn khi trần nới)
+
+> Khuôn `QuestDef.talk` (`shared/src/quests.ts`) có `offer` (nhận việc) / `progress` (đang làm) / `complete` (hoàn thành) — đã xác nhận tồn tại (ví dụ `mi_anh_mat_ho`). Soạn trước để khi trần nới, E chỉ cần copy vào `quests.ts` cùng lúc dựng việc phụ (ràng buộc "sứ giả + việc phụ = một đơn vị", lượt E 187). Giọng Huệ Nghiêm: Phật môn kim+thổ, nghiêm nghị, gọi "thí chủ". KHÔNG chữ Hán, KHÔNG tên riêng ngoài canon (Kim Cương Tự / Ma Xà Hoang / Xà miếu / Xích Mãng / vay_mang…). Complete việc 1 dẫn sang việc 2; complete việc 2 kết chuỗi sứ giả (khớp thoại mở đầu dòng 4 "dẫn gặp bậc cao tự môn").
+
+**Việc phụ 1 — `hx_tay_ue_xa_mieu` (collect 6 `vay_mang`, tẩy uế xà miếu):**
+- `offer`:
+  - "Xà miếu trước trạm xưa là nơi làng cúng tế, nay ma khí đọng lại, hương tàn lạnh. Dẹp ma trước, rồi mới tế được."
+  - "Vảy mãng vừa lột là vật tẩy uế tốt. Giết sáu con Xà ở bãi, mang sáu vảy về, ta làm lễ sạch miếu cho làng yên."
+- `progress`: "Vảy tươi nhất là vảy vừa lột, còn dính máu. Thu đủ sáu, đừng lấy vảy khô mục."
+- `complete`:
+  - "Ma khí tan, hương lại thơm. Làng sẽ ngủ yên đêm nay — ngươi làm việc thật cẩn thận, thí chủ."
+  - "Bãi vẫn còn một con rắn lớn hơn cả đàn, Xích Mãng, đầu đàn. Nó làm tổ gần miếu. Muốn làng thật yên thì hãy tìm trừ nó."
+
+**Việc phụ 2 — `hx_tru_xich_mang` (kill trùm `mang` Xích Mãng):**
+- `offer`:
+  - "Xích Mãng là đầu đàn, to bằng cột nhà, đã thành linh. Nó làm tổ gần miếu, khiến ma khí không dứt."
+  - "Trừ nó, bãi mới thật sạch, làng mới dám ra đồng. Đây là việc ta giao cho người có bản lĩnh."
+- `progress`: "Xích Mãng khôn, hay ẩn trong hang. Thấy dấu vệt lớn thì phòng thân, đừng để nó cuốn lấy."
+- `complete`:
+  - "Đầu đàn đã trừ, đàn Xà tan chạy. Bãi Ma Xà Hoang hết ma khí, làng lại làm ăn được."
+  - "Ngươi đã làm tròn hai việc ta giao. Ta sẽ dẫn ngươi đến gặp người của Kim Cương Tự — biên ải này có chỗ cho người như ngươi."
 
 ## Nguồn (Asset nguồn 3 — VKTT, đã duyệt #2034)
 
