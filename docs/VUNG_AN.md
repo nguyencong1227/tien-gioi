@@ -18,7 +18,7 @@ Toạ độ tính bằng px, điểm neo theo `PropDef` (giữa cạnh đáy). N
 | Lối ra | `exit {x: 768, y: 1664, r: 32}` | phía nam, trong trạm |
 | `lu_tranh` | (768, 1344) | |
 | `cua_that` | (768, 768) | đường duy nhất lên thạch thất; hai bên là đá, có test đi được |
-| `tran_do` | (768, 420) | |
+| `tran_do` | (768, 456) | tâm trận đồ ở (768, 384); cỡ vật tính px thế giới (#2798) |
 | Truyền thừa | `heritage {x: 768, y: 384, r: 32}` | giữa trận đồ |
 
 - Quái: `monsterCap { phong_nha: 6, cot_tuong: 4 }` (quái Hàn Vân sẵn có, không thêm số liệu). Không quái nào tới được trạm.
