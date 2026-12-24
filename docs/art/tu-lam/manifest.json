@@ -2274,6 +2274,59 @@
           "co_goc": [48, 44],
           "so_khung": 2,
           "ngay": "2026-12-05"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-15/U.png",
+          "chu_thich": "Huyết Nguyệt Lang 48x44, 39 khung: thở, đi, chạy, chồm cào hai vuốt, trúng đòn, chết, đứng tru dưới trăng máu; sói gù đỏ sẫm, bờm tua rách, trăng khuyết trên trán",
+          "co_goc": [48, 44],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Tru trăng máu",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-24"
         }
       ]
     },
@@ -2287,6 +2340,59 @@
           "co_goc": [48, 44],
           "so_khung": 2,
           "ngay": "2026-12-05"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-16/U.png",
+          "chu_thich": "Xích Diễm Lang 48x44, 39 khung: thở, đi, chạy, đớp phụt lửa, trúng đòn, chết (lửa tắt dần), bùng vòng lửa; bờm và đuôi là lửa cháy lay, chân than hồng",
+          "co_goc": [48, 44],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Bùng lửa",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-24"
         }
       ]
     },
