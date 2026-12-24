@@ -30,6 +30,14 @@
       type="font/woff2"
       crossorigin
     />
+    <!-- Cửa thoát `?gd=cu` (mục 90): gỡ lớp `gd-tulam` TRƯỚC lần vẽ đầu. Gói JS (~0,75 MB) chỉ chạy sau 1-2 s ở mạng chậm; nếu `main.ts` gỡ lớp thì giao diện TỰ LÀM hiện trước rồi mới nhảy sang bản cũ (đo
+         24/12 bằng Chrome thật, mạng 1,5 Mbps: lần vẽ đầu ở 0,9 s, gỡ lớp ở 2,0 s). Luật khớp `parseGdTuLam` ở `gd-variant.ts` (chỉ đúng giá trị `cu` mới gỡ; `gd-tulam.test.ts` chạy đúng đoạn này với bảng đầu vào chung). -->
+    <script>
+      try {
+        if (new URLSearchParams(location.search).get("gd") === "cu")
+          document.documentElement.classList.remove("gd-tulam");
+      } catch (e) {}
+    </script>
     <link rel="stylesheet" href="/src/fonts.css" />
     <link rel="stylesheet" href="/src/style.css" />
     <link rel="stylesheet" href="/src/sheet.css" />
