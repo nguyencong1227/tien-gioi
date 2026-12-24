@@ -1,5 +1,7 @@
 # Kim Cương Tự — lô 2 (#2036): dữ liệu đề xuất sứ giả (A chốt (b) Ma Xà Hoang)
 
+> **CẬP NHẬT (24/12, lượt E 201):** Soạn **chi tiết 2 việc phụ Ma Xà Hoang** (`hx_tay_ue_xa_mieu` collect vảy mãng + `hx_tru_xich_mang` trừ Xích Mãng trùm) vào mục "Việc phụ" — mục tiêu dùng quái `thanh_lan_mang`/`bich_lan_xa`/`mang` + vật phẩm `vay_mang`/`da_ho` ĐÃ xác nhận tồn tại trên main; thưởng exp để dành theo trần (DUY NHẤT còn chặn = trần Kim Đan user decision). Ghi ràng buộc "sứ giả + việc phụ = một đơn vị". Prep A uỷ quyền mục (ii), docs-only, KHÔNG push/PR.
+>
 > **CẬP NHẬT (24/12, lượt E 200):** Xác nhận lại chỗ đặt `(2144, 3232)` **vẫn hợp lệ trên `origin/main` hiện tại** — `git log 2fbb5e7c..origin/main -- 'shared/maps/ma_xa_hoang*' 'shared/src/map*.ts' 'shared/src/game.ts'` TRỐNG (dữ liệu bản đồ Ma Xà Hoang + trấn Hương Hỏa KHÔNG đổi qua 88 commit kể từ branch point). Nên khi trần Kim Đan nới, E dựng lô ii NGAY KHÔNG cần quét lại; chỉ cần quét lại nếu 2 NPC trạm dời (theo ghi chú dòng bảng).
 >
 > **CẬP NHẬT (24/12, lượt E 198):** E quét lưới tìm chỗ đặt sứ giả `hue_nghiem` ở Hương Hỏa Trạm (theo ràng buộc `ma-xa-hoang.test.ts`: trong trấn, ô đi được, `circleBlocked(14)` không chạm, cách tâm >48, cách 2 NPC trạm >64) — **53 ứng viên hợp**; DỰ KIẾN `(2144, 3232)` (nam-đông tâm trấn, giữa trấn không sát rìa, cách Trầm Thạch 244 / Chu Bảo 226 px), ghi vào bảng thiết kế. **Là prep cho lô ii, KHÔNG mở PR** (lô ii vẫn cần trần Kim Đan nới để thêm việc phụ có exp; E KHÔNG tự sửa hằng số). Trạng thái chính KHÔNG đổi: vẫn CHỜ người dùng trả lời nới trần Kim Đan.
@@ -38,12 +40,27 @@
 
 > **Vị trí đã chốt (b) Hương Hỏa Trạm (viêm cảnh):** lời thoại dòng 3 giữ nguyên "ma khí nặng" cho hợp viêm cảnh — KHÔNG cần đổi như ca Hàn Vân. Dựng nguyên văn khi trần nới.
 
-## Việc phụ (chờ A chốt ngân sách + vị trí)
+## Việc phụ Ma Xà Hoang (thiết kế chi tiết — prep lượt E 201, A chốt (b) rồi)
 
-> **KHÔNG soạn chi tiết** vì đụng cửa "phải hỏi A" (`quest-reward.test.ts`) và phụ thuộc vị trí. Gợi ý khung (theo lô 1 + sổ lore Kim Cương Tự `SO_LORE_DOT_4.md` mục 6):
-> - **Nguồn lore** (đã duyệt #2034): 3 ý tưởng việc phụ hợp điểm đến — (1) đọc bia tổ sư "dòng cuối bia đã bị đục, khắc lại hai lần" (đố/tìm vật, móc chân tướng); (2) theo Minh Pháp đi trừ tà (kill loài ma cảnh giới 1–4); (3) ghi danh Trừ Ma Lệnh (chiến đấu + danh hiệu).
-> - **Cảnh giới:** canon Trúc Cơ–Nguyên Anh; đặt ở đâu thì thưởng việc phụ phải đo lại bằng `questRewardSummary` + `expToNext`, đảm bảo <= trần 5 % và KHÔNG đụng comment "phải hỏi A".
-> - **Nếu hết room exp** (Trúc Cơ/Kim Đan gần đầy): thưởng Linh thạch / vật phẩm thay exp (theo chốt A cho lô 1 Huyền Vũ — "giữ ở exp SÀN").
+> **VỊ TRÍ ĐÃ CHỐT (b) Ma Xà Hoang** → soạn chi tiết được; **DUY NHẤT còn chặn = trần exp Kim Đan** (user decision). Dữ liệu quái / vật phẩm bên dưới đã xác nhận tồn tại trên `main`. **RÀNG BUỘC then chốt (lượt E 187):** thoại sứ giả dòng 3 hứa thưởng ("Hạ yêu thú, mang nguyên liệu về… ta có phần thưởng") → **sứ giả + việc phụ = MỘT đơn vị**, dựng CÙNG LÚC khi trần nới (đừng đặt sứ giả không việc phụ = hứa suông).
+
+**Quái Ma Xà Hoang có sẵn (Kim Đan r3, `ambush-data.ts` #2104 lát Xà-B) — làm mục tiêu:**
+- `thanh_lan_mang` (Thanh Lân Mãng, normal) · `bich_lan_xa` (Bích Lân Xà, normal) · Hắc Hổ (elite) · trùm `mang` (Xích Mãng, leader — đầu đàn đe dọa thần làng).
+- **Vật phẩm rơi có sẵn thưởng / thu:** `vay_mang` (vảy mãng, rơi 100 % từ quái Xà) · `da_ho` (da hổ) · `nanh_soi` (nanh sói). Khuôn collect: `{ kind: "collect", itemId, count }` (như `quests.ts` việc phụ Lạc Hà/Hắc Phong).
+
+**Việc phụ 1 — `hx_tay_ue_xa_mieu` (collect, cho bởi `hue_nghiem`):**
+- **Mục tiêu:** `{ kind: "collect", itemId: "vay_mang", count: 6 }` — thu vảy mãng từ quái Xà để làm lễ **tẩy uế xà miếu** đổ nát.
+- **desc:** "Xà miếu trước trạm nhiễm ma khí, hương tàn lạnh. Thu sáu vảy mãng ngươi giết được, ta tẩy uế miếu cho làng yên."
+- **Thưởng:** Linh thạch + **exp sàn** (Kim Đan floor ≈ 960 — CHỜ trần nới, đo `questRewardSummary` <= trần mới).
+- **Lore nguồn:** `ev.tru_ma_mieu_chuc_go_chuong` (trừ ma ở miếu, chúc gỏ chuông).
+
+**Việc phụ 2 — `hx_tru_xich_mang` (kill boss, cho bởi `hue_nghiem`):**
+- **Mục tiêu:** hạ trùm `mang` (Xích Mãng đầu đàn) — đe dọa thần làng.
+- **desc:** "Rắn lớn nhất bãi, Xích Mãng, đang làm tổ gần miếu. Trừ nó, làng mới dám ra đồng."
+- **Thưởng:** Linh thạch + Duyên + **exp sàn** (CHỜ trần nới).
+- **Lore nguồn:** `ev.cx_bia_kim_cuong` (bia tổ sư, móc chân tướng tông).
+
+**Trần exp (DUY NHẤT còn chặn):** Kim Đan side-cap 5 % còn room **184 exp**, sàn mỗi việc phụ ≈ 960 → **KHÔNG việc phụ nào vừa** dưới trần hiện tại. A đã hỏi người dùng nới 5 % → **7,5 %** (tổng 1-lần 13,5 % → 16 %) ở `questions.md` [A 21/12 21:45], **CHƯA trả**. Khi trả "nới": E đo lại `questRewardSummary` + `expToNext` <= trần mới, nới comment "phải hỏi A" trong `server/src/balance/quest-reward.test.ts` THEO A (KHÔNG tự sửa). Nếu người dùng giữ nguyên 5 %: thưởng việc phụ chuyển sang **Linh thạch / vật phẩm / Duyên KHÔNG exp** (theo chốt A lô 1 Huyền Vũ "giữ exp sàn") — vẫn dựng được, KHÔNG chặn.
 
 ## Nguồn (Asset nguồn 3 — VKTT, đã duyệt #2034)
 
