@@ -238,7 +238,7 @@ describe("nghe và lớp bảo vệ", () => {
   });
 
   it("mọi phản hồi có tiêu đề an toàn (nosniff, CSP chặn script / style nội tuyến, không khung nhúng)", async () => {
-    for (const p of ["/", "/api/duyet", "/app.js", "/khong-co"]) {
+    for (const p of ["/", "/api/duyet", "/app.js", "/trang-thai.js", "/khong-co"]) {
       const r = await call(port, { path: p });
       expect(r.headers["x-content-type-options"], p).toBe("nosniff");
       expect(r.headers["content-security-policy"], p).toMatch(/default-src 'none'/);
@@ -269,6 +269,9 @@ describe("trang và API đọc", () => {
     expect(r.text).toContain("Duyệt đồ hoạ");
     expect(r.text).not.toMatch(/<script(?![^>]*\bsrc=)/i); // không script nội tuyến (CSP)
     expect((await call(port, { path: "/app.js" })).headers["content-type"]).toMatch(/javascript/);
+    expect((await call(port, { path: "/trang-thai.js" })).headers["content-type"]).toMatch(
+      /javascript/,
+    );
     expect((await call(port, { path: "/style.css" })).headers["content-type"]).toMatch(/text\/css/);
     for (const p of [
       "/public/",

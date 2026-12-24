@@ -10,6 +10,9 @@ import process from "node:process";
 
 export const VARIANT_KEEP = "GIU";
 export const NOTE_MAX = 500;
+/** `da_xem`: tối đa bấy nhiêu mục "chữ@ngày" (7 chữ T-Z, dư chỗ). */
+export const SEEN_MAX = 16;
+const SEEN_RE = /^[T-Z]@(\d{4}-\d{2}-\d{2})?$/;
 export const FILE_VERSION = "1";
 export const FILE_NOTE =
   "Quyết định CHÍNH THỨC của người dùng về đồ hoạ (QUYET_DINH_M3 mục 74 / 77), do trang tools/duyet-do-hoa ghi mỗi lần tick; các dev chỉ ĐỌC. phuong_an: T-Z = bản TỰ LÀM của Dev I (docs/art/tu-lam/manifest.json), GIU = giữ hình hiện tại; A / B / C là phương án gói ngoài đã gỡ (mục 95), không còn hiệu lực.";
@@ -36,11 +39,12 @@ export function cleanNote(v) {
 }
 
 /**
- * Kiểm một cú tick từ trình duyệt. `input` = { ma, phuong_an, ghi_chu }:
+ * Kiểm một cú tick từ trình duyệt. `input` = { ma, phuong_an, ghi_chu, da_xem? }:
  *  - `ma` phải là mã CÓ trong danh mục (tra bằng Map: "constructor" / "__proto__" / mã lạ đều bị từ chối);
  *  - `phuong_an`: một chữ cái là phương án CÓ của mã đó, hoặc "GIU" (giữ hình hiện tại), hoặc null (BỎ duyệt);
  *  - `ghi_chu`: chuỗi tuỳ chọn, tối đa NOTE_MAX ký tự (quá dài thì TỪ CHỐI, không cắt lặng lẽ).
- * Trả `{ ok: true, tick: { ma, phuong_an, ghi_chu } }` hoặc `{ ok: false, loi }`.
+ *  - `da_xem`: tuỳ chọn, các bản tự làm đang hiện lúc bấm ("T@2026-12-24"), để trang biết bản nào ra SAU lần duyệt (#2801).
+ * Trả `{ ok: true, tick: { ma, phuong_an, ghi_chu, da_xem? } }` hoặc `{ ok: false, loi }`.
  */
 export function validateTick(catalog, input) {
   if (!isObj(input)) return { ok: false, loi: "nội dung phải là một đối tượng JSON" };
@@ -65,7 +69,18 @@ export function validateTick(catalog, input) {
   const ghi_chu = cleanNote(note);
   if (ghi_chu.length > NOTE_MAX)
     return { ok: false, loi: `ghi chú quá dài (tối đa ${NOTE_MAX} ký tự)` };
-  return { ok: true, tick: { ma, phuong_an, ghi_chu } };
+  const tick = { ma, phuong_an, ghi_chu };
+  const { da_xem } = input;
+  if (da_xem !== undefined) {
+    if (
+      !Array.isArray(da_xem) ||
+      da_xem.length > SEEN_MAX ||
+      !da_xem.every((s) => typeof s === "string" && SEEN_RE.test(s))
+    )
+      return { ok: false, loi: "da_xem không hợp lệ" };
+    tick.da_xem = [...da_xem];
+  }
+  return { ok: true, tick };
 }
 
 /**
@@ -172,6 +187,9 @@ export function createDecisionStore({
         ghi_chu: tick.ghi_chu,
         luc: isoLocal(now()),
       };
+      // `da_xem` của lần trước KHÔNG được sót lại: không gửi thì bỏ (quay về so ngày theo `luc`)
+      delete moi.da_xem;
+      if (tick.da_xem) moi.da_xem = tick.da_xem;
       data.duyet.set(tick.ma, moi);
     }
     await writeFileAtomic(file, serialize(data, now));

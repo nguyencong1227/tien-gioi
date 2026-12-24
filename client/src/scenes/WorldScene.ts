@@ -183,7 +183,7 @@ import {
   lightRect,
   planLight,
 } from "../gfx/map-light";
-import { fitZoom, toCssPoint } from "../gfx/scale";
+import { cameraBoundsFor, fitZoom, toCssPoint } from "../gfx/scale";
 import Phaser from "phaser";
 import type { Room } from "colyseus.js";
 import {
@@ -1054,6 +1054,7 @@ export class WorldScene extends Phaser.Scene {
       this.syncMotionTier();
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.scale.off("resize", this.applyCameraFrame, this);
       offQuality();
       this.unregisterRendererStat?.();
       this.unregisterRendererStat = undefined;
@@ -1070,16 +1071,8 @@ export class WorldScene extends Phaser.Scene {
     // Mũi tên chỉ hướng nhiệm vụ xoay quanh người chơi
     this.createNavArrow();
 
-    const cam = this.cameras.main;
-    cam.setBounds(0, 0, this.map.worldW, this.map.worldH);
-    // Luật zoom theo ĐƠN VỊ CSS (gfx/scale.fitZoom: giữ vùng nhìn trong bán kính StateView 1100 px) nhân renderScale:
-    // canvas lớn gấp renderScale lần nên camera zoom cũng nhân lên, vùng nhìn trong thế giới KHÔNG đổi (#324)
-    const applyZoom = () => {
-      const d = getDisplay();
-      cam.setZoom(fitZoom(d.cssW, d.cssH) * d.renderScale);
-    };
-    applyZoom();
-    this.scale.on("resize", applyZoom);
+    this.applyCameraFrame();
+    this.scale.on("resize", this.applyCameraFrame, this);
 
     ui.init({
       onUse: (slot) => {
@@ -2374,10 +2367,27 @@ export class WorldScene extends Phaser.Scene {
     // 5. Khởi tạo / cập nhật lại các NPC của bản đồ hiện tại
     this.spawnNpcs();
 
-    // 6. Camera bounds
-    if (this.cameras?.main) {
-      this.cameras.main.setBounds(0, 0, this.map.worldW, this.map.worldH);
-    }
+    // 6. Camera bounds (bản đồ mới có thể hẹp / rộng khác bản đồ cũ)
+    if (this.cameras?.main) this.applyCameraFrame();
+  }
+
+  /**
+   * Zoom + giới hạn cuộn của camera chính. Luật zoom theo ĐƠN VỊ CSS (gfx/scale.fitZoom: giữ vùng nhìn trong bán kính
+   * StateView 1100 px) nhân renderScale: canvas lớn gấp renderScale lần nên camera zoom cũng nhân lên, vùng nhìn trong
+   * thế giới KHÔNG đổi (#324). Giới hạn cuộn theo `cameraBoundsFor`: bản đồ hẹp hơn vùng nhìn (đấu trường chặn đường...)
+   * nằm GIỮA màn hình thay vì dính mép trái và hở dải nền bên phải. Gọi lại khi đổi cỡ cửa sổ và khi đổi bản đồ.
+   */
+  private applyCameraFrame(): void {
+    const cam = this.cameras.main;
+    const d = getDisplay();
+    cam.setZoom(fitZoom(d.cssW, d.cssH) * d.renderScale);
+    const b = cameraBoundsFor(
+      this.map.worldW,
+      this.map.worldH,
+      cam.displayWidth,
+      cam.displayHeight,
+    );
+    cam.setBounds(b.x, b.y, b.width, b.height);
   }
 
   private spawnNpcs() {

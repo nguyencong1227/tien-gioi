@@ -1,4 +1,4 @@
-// Thẻ CD-01..14 (chân dung hộp thoại NPC) ở trang duyệt. `node client/scripts/npc-tu-lam/the-chan-dung.mjs [thư mục tu-lam] [thư mục ảnh xem]`.
+// Thẻ CD-01..27 (chân dung hộp thoại NPC) ở trang duyệt. `node client/scripts/npc-tu-lam/the-chan-dung.mjs [thư mục tu-lam] [thư mục ảnh xem]`.
 // Hình CHỈ vào game sau khi người dùng tick: gói `atlas-chan_dung_xianxia` không bị đụng tới, ở đây chỉ chép ảnh đang dùng sang cột "đang dùng".
 import fs from "node:fs";
 import path from "node:path";
@@ -7,12 +7,14 @@ import { fileURLToPath, URL } from "node:url";
 import { Surface } from "../avatar/surface.mjs";
 import { CO } from "./chan-dung-khung.mjs";
 import { CHAN_DUNG_2 } from "./chan-dung-2.mjs";
+import { CHAN_DUNG_3 } from "./chan-dung-3.mjs";
+import { CHAN_DUNG_4 } from "./chan-dung-4.mjs";
 import { CHAN_DUNG } from "./chan-dung.mjs";
 
 export const CD_NGAY = "2026-12-25";
 const repo = (rel) => fileURLToPath(new URL(`../../../${rel}`, import.meta.url));
 
-export const TAT_CA = [...CHAN_DUNG, ...CHAN_DUNG_2];
+export const TAT_CA = [...CHAN_DUNG, ...CHAN_DUNG_2, ...CHAN_DUNG_3, ...CHAN_DUNG_4];
 
 export function writeChanDung(dir, ds = TAT_CA) {
   const file = path.join(dir, "manifest.json");
@@ -22,7 +24,7 @@ export function writeChanDung(dir, ds = TAT_CA) {
   for (const c of ds) {
     fs.mkdirSync(path.join(dir, c.ma), { recursive: true });
     fs.writeFileSync(path.join(dir, c.ma, "T.png"), c.ve().toPNG());
-    // lô hai chưa có chân dung nào trong game: không có cột "đang dùng"
+    // từ lô hai: chưa có chân dung nào trong game: không có cột "đang dùng"
     if (c.cu)
       fs.copyFileSync(
         repo(`client/public/packs/atlas-chan_dung_xianxia/${c.cu}.png`),
@@ -65,6 +67,8 @@ export function writeChanDungAnh(dir) {
   for (const [ten, ds] of [
     ["CD-chan-dung.png", CHAN_DUNG],
     ["CD-chan-dung-2.png", CHAN_DUNG_2],
+    ["CD-chan-dung-3.png", CHAN_DUNG_3],
+    ["CD-chan-dung-4.png", CHAN_DUNG_4],
   ]) {
     const to = new Surface(cot * o, 2 * o).fill(0x2a2a36);
     ds.forEach((c, i) => to.blit(c.ve(), (i % cot) * o + 4, Math.floor(i / cot) * o + 4));

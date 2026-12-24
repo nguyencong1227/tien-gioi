@@ -1,4 +1,4 @@
-// Chân dung hộp thoại NPC tự vẽ (CD-01..14, #2378): 128x128, nhận ra được từng người, đúng tông màu thân NPC cùng người, thẻ khớp mã nguồn.
+// Chân dung hộp thoại NPC tự vẽ (CD-01..27, #2378): 128x128, nhận ra được từng người, đúng tông màu thân NPC cùng người, thẻ khớp mã nguồn.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -8,6 +8,8 @@ import { NPCS } from "../../../shared/src/npcs";
 import { NPC_PORTRAITS_XIANXIA } from "../../src/npc-portrait";
 import { CO } from "./chan-dung-khung.mjs";
 import { CHAN_DUNG_2 } from "./chan-dung-2.mjs";
+import { CHAN_DUNG_3 } from "./chan-dung-3.mjs";
+import { CHAN_DUNG_4 } from "./chan-dung-4.mjs";
 import { CHAN_DUNG } from "./chan-dung.mjs";
 import { writeChanDung } from "./the-chan-dung.mjs";
 
@@ -23,7 +25,9 @@ type Nguoi = {
 };
 const DS = CHAN_DUNG as Nguoi[];
 const DS2 = CHAN_DUNG_2 as Nguoi[];
-const CA = [...DS, ...DS2];
+const DS3 = CHAN_DUNG_3 as Nguoi[];
+const DS4 = CHAN_DUNG_4 as Nguoi[];
+const CA = [...DS, ...DS2, ...DS3, ...DS4];
 const TRANH = new Map(CA.map((c) => [c.id, c.ve()]));
 
 /** Màu theo sắc độ, độ bão hoà, độ sáng (0..360, 0..1, 0..1). */
@@ -57,12 +61,12 @@ function ti(id: string, [x0, y0, x1, y1]: number[], loc: Loc): number {
 const CAM = [62, 72, 78, 84]; // cằm
 const TRAN = [58, 31, 74, 36]; // trán
 
-describe("chân dung hộp thoại tự vẽ (CD-01..14)", () => {
+describe("chân dung hộp thoại tự vẽ (CD-01..27)", () => {
   it("đủ đúng những NPC đang có chân dung trong game, cột 'đang dùng' là đúng tệp", () => {
     expect(Object.fromEntries(DS.map((c) => [c.id, `${c.cu}.png`]))).toEqual(NPC_PORTRAITS_XIANXIA);
     for (const c of CA) expect(NPCS.find((n) => n.id === c.id)?.name, c.ma).toBe(c.ten);
-    // lô hai: người CHƯA có chân dung nên không khai cột "đang dùng"
-    for (const c of DS2) {
+    // từ lô hai: người CHƯA có chân dung nên không khai cột "đang dùng"
+    for (const c of [...DS2, ...DS3, ...DS4]) {
       expect(NPC_PORTRAITS_XIANXIA).not.toHaveProperty(c.id);
       expect(c.cu).toBeUndefined();
     }
@@ -100,11 +104,12 @@ describe("chân dung hộp thoại tự vẽ (CD-01..14)", () => {
         expect(ti(id, o, (_h, _s, l) => l < 0.12)).toBeGreaterThan(0.12);
       }
       // mặt thoáng: gò má gần là da, không bị tóc / mũ / đồ cầm che
-      expect(ti(id, [52, 54, 64, 60], DA)).toBeGreaterThan(0.8);
+      // (riêng Thanh Tố đeo mạng che từ sống mũi: có ca nhận dạng riêng)
+      if (id !== "dao_co_do_tin") expect(ti(id, [52, 54, 64, 60], DA)).toBeGreaterThan(0.8);
     },
   );
 
-  it("mười bốn người khác hẳn nhau (hai lái buôn không còn chung một ảnh)", () => {
+  it("mọi người khác hẳn nhau (hai lái buôn không còn chung một ảnh)", () => {
     for (const a of CA)
       for (const b of CA) {
         if (a.ma >= b.ma) continue;
@@ -134,6 +139,16 @@ describe("chân dung hộp thoại tự vẽ (CD-01..14)", () => {
       thu_mon: [200, 14],
       lao_dan: [30, 12],
       lao_phu: [264, 16],
+      quan_uy_tuyet_dao: [218, 14],
+      lai_buon_tuyet_dao: [38, 10],
+      do_thap_tam_nuong: [108, 20],
+      doan_moc_thu: [172, 14],
+      lac_thanh_son: [42, 10],
+      dam_ba: [16, 10],
+      dao_co_do_tin: [255, 14],
+      phong_chu: [240, 14],
+      tho_ren_uy_van: [326, 16],
+      tho_ren_ben_vong_xuyen: [198, 14],
     };
     for (const [id, [h0, sai]] of Object.entries(AO)) {
       const n = ti(id, [0, 88, 127, 127], (h, s) => s > 0.08 && Math.abs(h - h0) <= sai);
@@ -253,6 +268,94 @@ describe("chân dung hộp thoại tự vẽ (CD-01..14)", () => {
     expect(ti("lao_phu", phu, DO)).toBeGreaterThan(0.12);
     expect(ti("lao_phu", [62, 84, 80, 96], BAC)).toBeLessThan(0.55);
     expect(ti("lao_phu", [108, 60, 113, 72], DA)).toBeGreaterThan(0.4);
+  });
+
+  it("lô ba, Tuyết Đao Quan: râu bạc + đao nung đỏ + đầu sói; mũ sắt sống vàng + giáo thép; nón nỉ rộng vành + bàn tính", () => {
+    const XAM: Loc = (_h, s, l) => s < 0.25 && l > 0.3;
+    expect(ti("tho_ren_tuyet_dao", [62, 84, 80, 104], BAC)).toBeGreaterThan(0.6);
+    expect(ti("tho_ren_tuyet_dao", [106, 24, 112, 70], (h, s, l) => h < 60 && s > 0.6 && l > 0.3)).toBeGreaterThan(0.2); // prettier-ignore
+    expect(ti("tho_ren_tuyet_dao", [18, 84, 36, 104], XAM)).toBeGreaterThan(0.6);
+    expect(ti("quan_uy_tuyet_dao", [46, 14, 62, 24], (h, _s, l) => h > 195 && h < 230 && l > 0.35)).toBeGreaterThan(0.8); // prettier-ignore
+    expect(ti("quan_uy_tuyet_dao", [66, 4, 74, 22], VANG)).toBeGreaterThan(0.5);
+    expect(ti("quan_uy_tuyet_dao", [106, 14, 112, 30], (h, _s, l) => h > 195 && h < 230 && l > 0.4)).toBeGreaterThan(0.7); // prettier-ignore
+    const NAU: Loc = (h, _s, l) => h < 45 && l < 0.45;
+    expect(ti("lai_buon_tuyet_dao", [30, 30, 100, 33], NAU)).toBeGreaterThan(0.7);
+    expect(ti("lai_buon_tuyet_dao", [97, 56, 124, 90], DO)).toBeGreaterThan(0.06);
+    expect(ti("lai_buon_tuyet_dao", [97, 56, 124, 90], (_h, _s, l) => l < 0.35)).toBeGreaterThan(
+      0.4,
+    );
+  });
+
+  it("Đỗ Thập Tam Nương là NỮ trẻ: không râu, môi đỏ, tóc dài hai bên, dây cung LIỀN nét; Đoan Mộc Thu cầm quân cờ trắng", () => {
+    const id = "do_thap_tam_nuong";
+    expect(ti(id, CAM, DEN)).toBeLessThan(0.05);
+    expect(ti(id, CAM, BAC)).toBeLessThan(0.05);
+    expect(ti(id, [66, 64, 78, 69], (h, s, l) => (h < 12 || h > 340) && s > 0.4 && l < 0.7)).toBeGreaterThan(0.3); // prettier-ignore
+    expect(ti(id, [36, 50, 44, 84], (_h, s, l) => s < 0.35 && l < 0.45)).toBeGreaterThan(0.7);
+    // dây cung: hàng nào từ dưới cánh cung tới tay cũng có điểm trắng ngà (nét từng bị đứt thành chấm)
+    const s = TRANH.get(id)!;
+    for (let y = 12; y <= 88; y++) {
+      let co = false;
+      for (let x = 100; x <= 109; x++) co ||= !!s.alpha(x, y) && s.rgb(x, y) === 0xe8dcc8;
+      expect(co, `hàng ${y}`).toBe(true);
+    }
+    expect(ti("doan_moc_thu", [105, 66, 113, 74], BAC)).toBeGreaterThan(0.7);
+    expect(ti("doan_moc_thu", [106, 78, 112, 90], DA)).toBeGreaterThan(0.4);
+    expect(ti("doan_moc_thu", [2, 112, 60, 126], (h, s) => h > 25 && h < 50 && s > 0.4)).toBeGreaterThan(0.5); // prettier-ignore
+  });
+
+  it("lô bốn, bốn người: đòn gánh + bó củi + rìu; giáp vảy + đao bản lớn; hai đèn đỏ sáng lõi; đuôi ngựa + dải đỏ + sẹo", () => {
+    const TOI: Loc = (_h, s, l) => s < 0.3 && l < 0.45;
+    const THEP: Loc = (h, _s, l) => (h > 195 && h < 230 && l > 0.4) || l > 0.9;
+    // đòn gánh nhô khỏi hai vai, đầu khúc củi cắt sáng
+    for (const o of [[4, 92, 12, 96], [116, 92, 124, 96]]) expect(ti("lac_thanh_son", o, (h, s) => h > 30 && h < 50 && s > 0.35), String(o)).toBeGreaterThan(0.5); // prettier-ignore
+    expect(ti("lac_thanh_son", [98, 52, 117, 63], THEP)).toBeGreaterThan(0.7);
+    expect(ti("lac_thanh_son", [64, 86, 76, 104], BAC)).toBeGreaterThan(0.6);
+    expect(ti("do_uy_uy_van", CAM, DEN)).toBeGreaterThan(0.6);
+    expect(ti("do_uy_uy_van", [99, 24, 118, 78], THEP)).toBeGreaterThan(0.8);
+    expect(ti("do_uy_uy_van", [50, 2, 80, 12], DO)).toBeGreaterThan(0.3);
+    // vảy: mép tối lặp lại đều trên giáp, không phải mảng thép trơn
+    const vayToi = ti("do_uy_uy_van", [48, 114, 84, 126], (_h, _s, l) => l < 0.35);
+    expect(vayToi).toBeGreaterThan(0.12);
+    expect(vayToi).toBeLessThan(0.5);
+    // Đàm bà: không râu, hai đèn viền đỏ lõi vàng sáng
+    expect(ti("dam_ba", CAM, BAC)).toBeLessThan(0.05);
+    for (const y of [28, 72]) {
+      expect(ti("dam_ba", [92, y - 8, 114, y + 8], (h, s, l) => h < 50 && s > 0.6 && l > 0.4)).toBeGreaterThan(0.4); // prettier-ignore
+      expect(ti("dam_ba", [98, y - 4, 104, y + 4], (_h, _s, l) => l > 0.6)).toBeGreaterThan(0.5);
+    }
+    expect(ti("co_tan", [16, 8, 34, 26], TOI)).toBeGreaterThan(0.7);
+    expect(ti("co_tan", [52, 26, 82, 31], DO)).toBeGreaterThan(0.4);
+    expect(ti("co_tan", [48, 50, 60, 65], (h, s, l) => h < 14 && s > 0.3 && l < 0.45)).toBeGreaterThan(0.04); // prettier-ignore
+    expect(ti("co_tan", CAM, DEN)).toBeLessThan(0.1);
+  });
+
+  it("lô bốn, bốn người: mạng che + sổ xé dính máu; mũ hai cánh + sổ mở; kính + ngọc bội khoét lỗ; khăn vảy + kiếm + chậu lửa xanh", () => {
+    const TIM: Loc = (h, s, l) => h > 240 && h < 275 && s > 0.2 && l > 0.5;
+    const NGA: Loc = (h, s, l) => h > 35 && h < 60 && s > 0.3 && l > 0.7;
+    // mạng che kín từ dưới mắt tới cằm, mắt vẫn lộ (ca chung kiểm tròng trắng + con ngươi)
+    expect(ti("dao_co_do_tin", [54, 59, 80, 78], TIM)).toBeGreaterThan(0.9);
+    expect(ti("dao_co_do_tin", [54, 59, 80, 78], DO)).toBe(0);
+    expect(ti("dao_co_do_tin", [99, 36, 122, 60], NGA)).toBeGreaterThan(0.6);
+    expect(ti("dao_co_do_tin", [112, 62, 121, 70], DO)).toBeGreaterThan(0.5);
+    expect(ti("dao_co_do_tin", [8, 56, 26, 90], (_h, _s, l) => l > 0.7)).toBeGreaterThan(0.6);
+    // hai cánh mũ ngang, mặt tái nhạt hơn người khác
+    for (const o of [[6, 18, 40, 20], [88, 18, 122, 20]]) expect(ti("phong_chu", o, (_h, s, l) => s < 0.3 && l < 0.45), String(o)).toBeGreaterThan(0.9); // prettier-ignore
+    expect(ti("phong_chu", [2, 110, 56, 126], NGA)).toBeGreaterThan(0.45);
+    expect(ti("phong_chu", [98, 44, 112, 74], (h, s, l) => h > 15 && h < 35 && s > 0.3 && l < 0.6)).toBeGreaterThan(0.2); // prettier-ignore
+    const KINH: Loc = (h, s, l) => (h > 175 && h < 205 && s > 0.3) || l > 0.95;
+    expect(ti("tho_ren_uy_van", [54, 20, 62, 28], KINH)).toBeGreaterThan(0.8);
+    expect(ti("tho_ren_uy_van", [74, 21, 81, 27], KINH)).toBeGreaterThan(0.8);
+    expect(ti("tho_ren_uy_van", [89, 76, 107, 92], (h, s, l) => (h < 14 || h > 340) && s > 0.5 && l > 0.3)).toBeGreaterThan(0.5); // prettier-ignore
+    expect(ti("tho_ren_uy_van", [97, 83, 99, 85], (_h, _s, l) => l < 0.3)).toBe(1);
+    // râu chẻ: khe giữa hai chòm không phải râu
+    const RAU: Loc = (_h, s, l) => s < 0.15 && l > 0.3;
+    expect(ti("tho_ren_uy_van", [56, 90, 62, 98], RAU)).toBeGreaterThan(0.6);
+    expect(ti("tho_ren_uy_van", [68, 100, 72, 105], RAU)).toBeLessThan(0.45);
+    const XANH: Loc = (h, s, l) => (h > 175 && h < 205 && s > 0.5 && l > 0.4) || l > 0.9;
+    expect(ti("tho_ren_ben_vong_xuyen", [102, 20, 118, 80], XANH)).toBeGreaterThan(0.85);
+    expect(ti("tho_ren_ben_vong_xuyen", [6, 98, 32, 112], XANH)).toBeGreaterThan(0.8);
+    expect(ti("tho_ren_ben_vong_xuyen", [46, 10, 80, 24], (h, s) => h > 180 && h < 205 && s > 0.3)).toBeGreaterThan(0.9); // prettier-ignore
   });
 
   it("trán người già có nếp nhăn, thợ rèn trẻ thì không", () => {
