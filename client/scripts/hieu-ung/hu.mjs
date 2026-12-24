@@ -13,6 +13,7 @@ import { mix, Ve } from "../so-sanh-opus/ve.mjs";
 import { HU_BANG_PHONG } from "./hu-bang-phong.mjs";
 import { HU_BANG_PHONG_2 } from "./hu-bang-phong-2.mjs";
 import { HU_THUY_2 } from "./hu-thuy-2.mjs";
+import { HU_HOA_2 } from "./hu-hoa-2.mjs";
 import { HU_LOI_AM } from "./hu-loi-am.mjs";
 import { HU_LOI_AM_2 } from "./hu-loi-am-2.mjs";
 import { HU_KIM } from "./hu-kim.mjs";
@@ -456,6 +457,7 @@ export const HU_RIENG = {
   ...HU_BANG_PHONG,
   ...HU_BANG_PHONG_2,
   ...HU_THUY_2,
+  ...HU_HOA_2,
   ...HU_LOI_AM,
   ...HU_LOI_AM_2,
   ...HU_VO_SAC,
