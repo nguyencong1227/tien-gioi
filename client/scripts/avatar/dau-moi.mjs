@@ -271,10 +271,11 @@ export const MAT_MOI = {
     duoi: -1,
     mo: 1,
     moi: [[0, 0, 2]],
-    // hai vệt đỏ chảy từ đuôi mắt xuống má
+    // hai vệt đỏ sẫm chảy từ đuôi mắt xuống má, móc vào dưới con ngươi để cỡ 1x vẫn thấy
     them(c) {
       for (const x of c.ngoai)
-        for (let i = 0; i < 3; i++) c.cham(x, c.day + 1 + i, LIP, i === 2 ? 0 : 1);
+        for (let i = 0; i < 3; i++) c.cham(x, c.day + 1 + i, LIP, i === 2 ? 1 : 2);
+      for (const [x] of c.trong) c.cham(x, c.day + 1, LIP, 1);
     },
   },
   9: {

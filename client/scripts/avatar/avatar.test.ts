@@ -1980,7 +1980,7 @@ describe("sinh lại không lệch", () => {
   });
 
   // Client giữ tờ ở dạng chỉ số màu (docs/art/NGOAI_HINH_LOP.md mục 8, #2584): một tờ không đổi được tốn gấp 4 lần RAM. Canh từ lúc VẼ, trước khi tờ vào gói game.
-  it.each(["l0", "y-phuc", "hai", "ngoai-trang", "mu", "phu-kien", "shop"])(
+  it.each(["l0", "y-phuc", "hai", "ngoai-trang", "mu", "phu-kien", "shop", "khoi-dau"])(
     "tờ %s đổi được sang chỉ số màu: alpha chỉ 0 / 255, tối đa 255 màu đặc",
     (d) => {
       for (const S of SZ) {
