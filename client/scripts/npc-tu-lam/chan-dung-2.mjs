@@ -23,7 +23,7 @@ export const P = (s) => s.split(" ").map((p) => p.split(",").map(Number));
 export const NAU = dai(0x20130e, 0x5c4030, 0x9a7654);
 export const NGOC = dai(0x0e5060, 0x50d0e0, 0xf0ffff);
 const DONG = dai(0x3a2410, 0x9a6a30, 0xf0c878);
-const LUA = [0xc83c18, 0xff8a28, 0xffd050, 0xfff6c0];
+export const LUA = [0xc83c18, 0xff8a28, 0xffd050, 0xfff6c0];
 
 /** Bàn tay KẸP vật mỏng: ngón trỏ và giữa duỗi thẳng lên, ngón cái đè, hai ngón còn lại gập. (x, y) = đầu ngón trỏ. */
 export function kep(t, x, y, S) {
