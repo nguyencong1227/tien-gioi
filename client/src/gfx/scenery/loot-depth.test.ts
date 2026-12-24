@@ -32,10 +32,29 @@ describe("LootDepth: đồ rơi sau vật cảnh (#2777)", () => {
     expect(new LootDepth(a).at(100, 200)).toBe(250.5);
     expect(new LootDepth([...a].reverse()).at(100, 200)).toBe(250.5);
   });
+  it("`phu`: vùng bán kính r có chạm hộp cây không, đúng ở cả bốn mép", () => {
+    const d = new LootDepth([cay(100, 270)]); // hộp: x 68..132, y 206..270
+    for (const [x, y, co] of [
+      [100, 240, true],
+      [49, 240, true],
+      [48, 240, false],
+      [151, 240, true],
+      [152, 240, false],
+      [100, 187, true],
+      [100, 186, false],
+      [100, 289, true],
+      [100, 290, false],
+    ] as const)
+      expect(d.phu(x, y, 20), `${x},${y}`).toBe(co);
+  });
   it("cảnh nối phép này: dùng mọi cây / đá của lớp hình, bỏ khi gỡ nền, không còn đặt thẳng `l.y - 2`", () => {
     const s = readFileSync(new URL("../../scenes/WorldScene.ts", import.meta.url), "utf8");
     expect(s).toContain("this.lootDepth = new LootDepth(this.visualTrees.map(occluderOfImage)");
     expect(s).toMatch(/this\.occ = undefined;[^\n]*\n\s*this\.lootDepth = undefined;/);
     expect(s).not.toMatch(/setDepth\(l\.y - 2\)/);
+    // viền cảnh báo đòn: chỉ khi có cây phủ, ngay trên tán cây
+    expect(s).toMatch(
+      /canopyDepth: \(x, y, r\) =>\s*this\.lootDepth\?\.phu\(x, y, r\) \? visualOverDepth\(this\.map\.worldH\) \+ 0\.005 : null/,
+    );
   });
 });

@@ -989,6 +989,8 @@ export class WorldScene extends Phaser.Scene {
       reduced: () => getQuality().reducedMotion,
       inView: (x, y, pad) => this.inView(x, y, pad),
       isBlocked: (x, y) => this.map.isBlockedPx(x, y), // đạn cắt tầm ở ô chặn như máy chủ
+      canopyDepth: (x, y, r) =>
+        this.lootDepth?.phu(x, y, r) ? visualOverDepth(this.map.worldH) + 0.005 : null,
       // Mình đứng trong vùng báo trước đòn: viền trắng dày + một tiếng báo cho vùng đó (nhìn vị trí đoán trước, đúng chỗ thân mình đang hiện)
       player: () => (this.hasMe ? { x: this.predX, y: this.predY, r: PLAYER_RADIUS } : null),
       onDanger: () => {

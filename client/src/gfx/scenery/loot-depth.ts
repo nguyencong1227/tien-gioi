@@ -38,4 +38,14 @@ export class LootDepth {
     }
     return z;
   }
+
+  /** Có vật che nào chạm hình vuông nửa cạnh `r` quanh (`x`, `y`) không (vùng báo đòn nằm dưới tán cây, #2777). */
+  phu(x: number, y: number, r: number): boolean {
+    const n = this.grid.query(x - r, y - r, x + r, y + r, this.cand);
+    for (let i = 0; i < n; i++) {
+      const o = this.occluders[this.cand[i]!]!;
+      if (Math.abs(o.x - x) < o.w / 2 + r && o.baseY > y - r && o.baseY - o.h < y + r) return true;
+    }
+    return false;
+  }
 }

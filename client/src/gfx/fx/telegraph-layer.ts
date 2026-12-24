@@ -35,6 +35,9 @@ import { warnShownMs } from "../../net-latency";
 
 /** Phía trên nền + vòng trấn (-5), dưới mọi thực thể (độ sâu = y >= 0): vùng báo nằm DƯỚI chân người và quái, không che chữ / hình. */
 export const WARN_DEPTH = -4;
+/** Viền thứ hai vẽ TRÊN tán cây (chỉ vùng báo có cây phủ, #2777): mảnh và nhạt hơn viền dưới đất, không tô. */
+export const CANOPY_LINE_WIDTH = 1.5;
+export const CANOPY_LINE_ALPHA = 0.7;
 /** Đạn vẽ trên thực thể cùng hàng (như vệt chém `y + 1`). */
 export const BOLT_DEPTH_OFFSET = 2;
 /** Màu vùng báo: đỏ cam nóng cho dễ nhận (đạn có màu theo hệ riêng). */
@@ -76,10 +79,14 @@ export interface TelegraphDeps {
    * tầm như tin báo.
    */
   isBlocked?: (x: number, y: number) => boolean;
+  /** Độ sâu ngay trên tán cây nếu có cây phủ lên vùng bán kính `r` quanh (x, y), `null` khi trống (không vẽ viền thứ hai). Hỏi một lần lúc nhận tin: cây đứng yên. */
+  canopyDepth?: (x: number, y: number, r: number) => number | null;
 }
 
 interface WarnItem {
   g: Phaser.GameObjects.Graphics;
+  /** Viền trên tán cây (từ cùng pool); `null` = không có cây phủ */
+  top: Phaser.GameObjects.Graphics | null;
   plan: WarnPlan;
   start: number;
   /** Mình đang đứng trong vùng này (cập nhật mỗi khung) và đã báo động cho vùng này chưa */
@@ -175,14 +182,21 @@ export class TelegraphLayer {
           k = i;
         }
       }
-      item = { g: this.warns[k].g, plan, start: now, danger: false, alerted: false };
+      const cu = this.warns[k];
+      if (cu.top) this.release(cu.top);
+      item = { g: cu.g, top: null, plan, start: now, danger: false, alerted: false };
       this.warns[k] = item;
       this.recycledWarns++;
     } else {
-      item = { g: this.take(), plan, start: now, danger: false, alerted: false };
+      item = { g: this.take(), top: null, plan, start: now, danger: false, alerted: false };
       this.warns.push(item);
     }
     item.g.setPosition(plan.x, plan.y).setDepth(WARN_DEPTH).setAlpha(1).setVisible(true);
+    const cao = this.deps.canopyDepth?.(plan.x, plan.y, plan.r) ?? null;
+    if (cao !== null) {
+      item.top = this.take();
+      item.top.setPosition(plan.x, plan.y).setDepth(cao).setAlpha(1).setVisible(true);
+    }
     this.spawnedWarns++;
     this.peakWarns = Math.max(this.peakWarns, this.warns.length);
     this.drawWarn(item, now);
@@ -230,6 +244,7 @@ export class TelegraphLayer {
       const it = this.warns[i];
       if (!warnAlive(now - it.start, it.plan.ms)) {
         this.release(it.g);
+        if (it.top) this.release(it.top);
         const last = this.warns.pop()!;
         if (i < this.warns.length) this.warns[i] = last;
         continue;
@@ -257,6 +272,7 @@ export class TelegraphLayer {
     const elapsed = now - it.start;
     if (!this.deps.inView(plan.x, plan.y, plan.r + VIEW_PAD)) {
       g.setVisible(false);
+      it.top?.setVisible(false);
       return false;
     }
     const limits = telegraphLimits(this.deps.emitterBudget());
@@ -294,12 +310,15 @@ export class TelegraphLayer {
     const fade = elapsed <= plan.ms ? 1 : Math.max(0, 1 - (elapsed - plan.ms) / 140);
     if (it.danger) g.lineStyle(3, 0xffffff, Math.max(0.9, a) * fade);
     else g.lineStyle(2, WARN_LINE, a * fade);
-    if (plan.shape === "circle") {
-      g.strokeCircle(0, 0, plan.r);
-      if (plan.r0 > 0) g.strokeCircle(0, 0, plan.r0); // vành khuyên: viền cả mép trong (ranh giới chỗ an toàn)
-    } else {
-      const n = warnPolygon(this.scratch, plan, 1, steps);
-      g.strokePoints(this.scratch, true, true, n);
+    this.strokeOutline(g, plan, steps);
+    if (it.top) {
+      it.top.setVisible(true).clear();
+      it.top.lineStyle(
+        CANOPY_LINE_WIDTH,
+        it.danger ? 0xffffff : WARN_LINE,
+        (it.danger ? Math.max(0.9, a) : a) * fade * CANOPY_LINE_ALPHA,
+      );
+      this.strokeOutline(it.top, plan, steps);
     }
     // Đòn tròn vừa đáp xuống (đập đất): chớp trắng phủ vòng + vòng sóng nở ra ngoài, trong khoảng mờ sau `ms` (cùng Graphics, không thêm đối tượng)
     const burst = warnBurst(elapsed, plan.ms, plan.shape, reduced);
@@ -321,6 +340,17 @@ export class TelegraphLayer {
       g.strokeCircle(0, 0, rr);
     }
     return true;
+  }
+
+  /** Nét ranh giới thật của vùng báo, theo `lineStyle` đang đặt trên `g`. */
+  private strokeOutline(g: Phaser.GameObjects.Graphics, plan: WarnPlan, steps: number): void {
+    if (plan.shape === "circle") {
+      g.strokeCircle(0, 0, plan.r);
+      if (plan.r0 > 0) g.strokeCircle(0, 0, plan.r0); // vành khuyên: viền cả mép trong (ranh giới chỗ an toàn)
+    } else {
+      const n = warnPolygon(this.scratch, plan, 1, steps);
+      g.strokePoints(this.scratch, true, true, n);
+    }
   }
 
   /** Vẽ một viên đạn tại vị trí theo thời gian; `false` (và ẩn) khi ngoài khung nhìn. */
@@ -366,7 +396,10 @@ export class TelegraphLayer {
 
   /** Bỏ hết (đổi bản đồ / nối lại phòng): trả Graphics về pool. */
   clear(): void {
-    for (const it of this.warns) this.release(it.g);
+    for (const it of this.warns) {
+      this.release(it.g);
+      if (it.top) this.release(it.top);
+    }
     for (const it of this.bolts) this.release(it.g);
     this.warns.length = 0;
     this.bolts.length = 0;
