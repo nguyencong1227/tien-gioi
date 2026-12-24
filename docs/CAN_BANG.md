@@ -348,7 +348,7 @@ Không có hiệu chỉnh chênh lệch: bên mạnh hơn hầu như luôn thắ
 ## Thưởng tu vi nhiệm vụ một lần (M66.4, #1333)
 
 Nhiệm vụ **chính** (chuỗi `next`) và **việc phụ** (không bắt buộc) thưởng tu vi MỘT LẦN. Bảng dưới so **trước / sau** bước 2 (#1362): mỗi nhiệm vụ chính
-nâng lên sàn 5 % thanh bậc nhận, việc phụ 2 %; trần nới 10 % (chuỗi chính) / 5 % (việc phụ; 4 % tới mục 90, 21/12/2026) mỗi cảnh giới (ngưỡng ở `shared/src/kim-dan-world.test.ts`).
+nâng lên sàn 5 % thanh bậc nhận, việc phụ 2 %; trần 10 % (chuỗi chính); việc phụ 8 % Trúc Cơ / Kim Đan, 6 % Hóa Thần, 5 % còn lại (mục 94.3; ngưỡng ở `shared/src/quest-caps.ts`).
 "Tổng thanh" = tổng `expToNext` qua 3 bậc của cảnh giới. Nhiệm vụ lặp hằng ngày (`daily`, Bảng cáo thị — dòng thu nhập lặp mỗi ngày) KHÔNG tính ở đây.
 
 | Cảnh giới | Tổng thanh | Chuỗi chính TRƯỚC | Chuỗi chính SAU | Việc phụ TRƯỚC | Việc phụ SAU | Tổng 1-lần SAU |
@@ -363,7 +363,7 @@ nâng lên sàn 5 % thanh bậc nhận, việc phụ 2 %; trần nới 10 % (chu
 
 > Lưu ý cân bằng: thưởng 1-lần sau #1362 đạt **13.29%** tổng thanh ở Kim Đan — vượt ngưỡng báo A ~12 % (comment #1333: trên ~12 %
 > thì báo trước khi chốt). A đã chốt (18/12 #2036) nới trần tổng thưởng 1-lần thành **13 %** cho hai việc phụ sứ giả Huyền Vũ Môn ở exp sàn (Nguyên Anh hết ngân sách việc phụ,
-> KHÔNG thêm việc phụ Nguyên Anh nào nữa nếu chưa hỏi A); đây là hệ quả của dữ liệu #1362 + #2036 đã merge, KHÔNG đổi ở đây; `daily` giữ nguyên nên không thành đường tắt cày tu vi lặp.
+> KHÔNG thêm việc phụ Nguyên Anh nào nữa nếu chưa hỏi A); mục 94.3 (#2641) nới tiếp trần lên **16,5 %**; `daily` giữ nguyên nên không thành đường tắt cày tu vi lặp.
 
 
 ## Kim Đan trước M6 (#402)

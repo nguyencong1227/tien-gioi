@@ -28,6 +28,7 @@ Mỗi hàm trả danh sách chuỗi lỗi; in kèm tên nhóm + tệp nguồn. T
 | Ngoại trang | `COSMETICS` | `cosmeticViolations` | `shared/src/cosmetic-violations.ts` |
 | Quái mượn hình | `MONSTERS[].art` | `monsterArtViolations` | `shared/src/monster-art.ts` |
 | Vô Nhai Uyên (tháp) | `TOWER_FLOOR_NAMES` / `TOWER_PLAN` / `TOWER_POOLS` / `TOWER_REWARD` | `towerViolations` | `shared/src/tower-rules.ts` |
+| Trần việc phụ theo cảnh giới | `QUESTS` | `questSideCapViolations` | `shared/src/quest-caps.ts` |
 
 **Dữ liệu game hiện tại qua sạch** cả 13 bộ kiểm (chạy 2026-12-16; bộ 11 là ngoại trang, mục 81; bộ 12 là quái mượn hình và bộ 13 là tháp Vô Nhai Uyên, mục 83). Thời gian < 5 giây.
 
