@@ -79,6 +79,7 @@ import {
   type TileGrid,
 } from "../gfx/scenery/scenery-tile";
 import { sceneryMode, tempCatalog, type TempLook } from "../gfx/scenery/scenery-temp";
+import { planSceneryFx, sceneryFxEnabled, type FxEmitter } from "../gfx/scenery/scenery-fx";
 import { sceneryAwaitingApproval } from "../gfx/scenery/scenery-approval";
 import {
   TreeSpriteCache,
@@ -792,6 +793,12 @@ export class WorldScene extends Phaser.Scene {
     mapId: string;
     startedAt: number;
   };
+  /**
+   * Hiệu ứng thêm của gói cảnh quan (#2628, cờ `?sceneryfx=1`, mặc định TẮT): các bộ hạt `WeatherKind` thêm theo bậc (`planSceneryFx`), mỗi bộ có mốc phát riêng (`nextAt`);
+   * `null` khi cờ tắt / gói không có `fx` hợp lệ / bậc Thấp. Phát cạnh thời tiết gốc ở `emitWeather` (cùng `weatherPaused` và hồ sơ `weather`); bỏ khi dựng lại / đổi bản đồ.
+   */
+  private sceneryFx: { emitters: readonly FxEmitter[]; nextAt: (number | undefined)[] } | null =
+    null;
   /** Số liệu cảnh quan cho E2E / chẩn đoán (`window.__scene.scenery`); `undefined` khi cờ tắt. `state` `done` = đã thay cây, `kept` = phủ chưa đủ nên giữ cây mặc định. */
   scenery?: {
     state: "running" | "done" | "kept";
@@ -831,6 +838,8 @@ export class WorldScene extends Phaser.Scene {
     thamPending?: number;
     thamOccupied?: number;
     thamUndrawable?: number;
+    /** Hiệu ứng thêm (#2628, `?sceneryfx=1`): các bộ hạt đang chạy và số lần đã phát (vắng khi cờ tắt). */
+    fx?: { emitters: readonly FxEmitter[]; played: number };
   };
   private visualSeq = 0;
   /** Atlas quái (các gói `atlas:hoa_than`, `atlas:luyen_hu`..., `gfx/atlas-overlay.ts`): gói đang xin / số lần đã xin trong scene này (gói lỗi thì xin lại ở lần quái thuộc gói sinh sau, tối đa 3 lần MỖI gói). */
@@ -1302,9 +1311,35 @@ export class WorldScene extends Phaser.Scene {
       now,
       this.weatherNextAt,
     );
-    if (!plan) return;
-    this.weatherNextAt = plan.nextAt;
-    this.fx.play(plan.recipe, plan.x, plan.y, { area: plan.area });
+    if (plan) {
+      this.weatherNextAt = plan.nextAt;
+      this.fx.play(plan.recipe, plan.x, plan.y, { area: plan.area });
+    }
+    this.emitSceneryFx(now, prof);
+  }
+
+  /**
+   * Hiệu ứng thêm của gói cảnh quan (#2628, `?sceneryfx=1`): MỖI emitter đi đúng đường `planWeather` + `fx.play` của thời tiết gốc (cùng hồ sơ `weather` / giảm chuyển động), nhịp riêng.
+   * Không có `sceneryFx` (cờ tắt / bậc Thấp / gói không có `fx`) thì không làm gì và không cấp phát.
+   */
+  private emitSceneryFx(now: number, prof: ReturnType<typeof getQuality>) {
+    const s = this.sceneryFx;
+    if (!s) return;
+    const view = this.cameras.main.worldView;
+    for (let i = 0; i < s.emitters.length; i++) {
+      const plan = planWeather(
+        s.emitters[i]!,
+        prof.weather,
+        prof.reducedMotion,
+        view,
+        now,
+        s.nextAt[i],
+      );
+      if (!plan) continue;
+      s.nextAt[i] = plan.nextAt;
+      this.fx.play(plan.recipe, plan.x, plan.y, { area: plan.area });
+      if (this.scenery?.fx) this.scenery.fx.played++;
+    }
   }
 
   /** Giữ hai ảnh phủ che đủ khung nhìn khi camera đổi cỡ / thu phóng (so sánh vài con số mỗi khung, không cấp phát). */
@@ -1403,6 +1438,7 @@ export class WorldScene extends Phaser.Scene {
     this.sceneryRun = undefined; // việc rải dở dang thuộc nền vừa gỡ
     this.scenerySeq++; // lần tải `scenery.json` dở dang của bản đồ cũ về muộn thì bị bỏ
     this.scenery = undefined;
+    this.sceneryFx = null; // hiệu ứng thêm thuộc bản đồ vừa gỡ
     this.visualLayers = [];
     this.visualTilemaps = [];
     this.visualTrees = [];
@@ -1534,6 +1570,7 @@ export class WorldScene extends Phaser.Scene {
     this.sceneryRun = undefined;
     this.pendingGridTiles = [];
     this.scenery = undefined;
+    this.sceneryFx = null;
     const seq = ++this.scenerySeq;
     const mode = typeof window === "undefined" ? "off" : sceneryMode(window.location.search);
     if (mode === "off") return;
@@ -1641,6 +1678,15 @@ export class WorldScene extends Phaser.Scene {
     this.applyScenery(run.job.result!, run.looks, run.frames, run.job);
   }
 
+  /** Dựng các bộ hạt thêm từ `set.fx` (#2628): chỉ khi `?sceneryfx=1`; số bộ theo bậc (`planSceneryFx`: Thấp 0, Vừa 1, Cao / Rất cao 2). Rỗng thì để `sceneryFx = null`. */
+  private startSceneryFx(set: ScenerySet, st: NonNullable<WorldScene["scenery"]>) {
+    this.sceneryFx = null;
+    if (typeof window === "undefined" || !sceneryFxEnabled(window.location.search)) return;
+    const emitters = planSceneryFx(set.fx, getQuality().tier);
+    st.fx = { emitters, played: 0 };
+    if (emitters.length > 0) this.sceneryFx = { emitters, nextAt: emitters.map(() => undefined) };
+  }
+
   /**
    * Thay các sprite cây MẶC ĐỊNH bằng vật chặn do bộ rải chọn (hình tạm). CHỈ thay khi các khuôn phủ ĐÚNG số ô `T.Tree` của bản đồ (không thiếu: ô chặn không được trống hình; không thừa); ngược lại
    * giữ cây mặc định (`state: "kept"`). Đá, thảm, cảnh chưa có hình tạm nên không đụng. Va chạm không đổi (chỉ đọc `map.tiles`).
@@ -1654,6 +1700,7 @@ export class WorldScene extends Phaser.Scene {
     const t0 = performance.now();
     const key = visualTextureKey(this.map.def.id);
     const st = this.scenery!;
+    this.startSceneryFx(set, st);
     st.steps = job.steps;
     st.ms = job.ms;
     st.maxStepMs = job.maxMs;

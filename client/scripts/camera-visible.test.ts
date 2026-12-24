@@ -369,17 +369,21 @@ describe("#2156: đếm sprite hiển thị trong cửa sổ camera (camera-visi
     it("CLI perf-gate.mjs: in bảng sprite hiển thị khi kết quả có visibleSprites, và giữ nguyên mốc cũ (không in)", () => {
       const repo = path.resolve(import.meta.dirname, "../..");
       const gate = path.join(repo, "client/scripts/perf-gate.mjs");
-      const oldOut = execFileSync(
-        process.execPath,
-        [gate, path.join(repo, "docs/perf-scenery-results.json")],
-        {
-          encoding: "utf8",
-        },
-      );
-      expect(oldOut).not.toContain("sprite hiển thị trong cửa sổ camera");
-
       const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-cam-vis-"));
       try {
+        // Mốc cũ = tệp mốc thật BỎ trường số sprite (từ 24/12 tệp thật đã có trường này ở ba bản đồ đo sau, nên không dùng thẳng được)
+        const oldFile = path.join(tmpDir, "cu.json");
+        const real = JSON.parse(
+          fs.readFileSync(path.join(repo, "docs/perf-scenery-results.json"), "utf8"),
+        ) as Record<string, unknown>[];
+        fs.writeFileSync(
+          oldFile,
+          JSON.stringify(real.map((r) => ({ ...r, visibleSprites: undefined }))),
+        );
+        const oldOut = execFileSync(process.execPath, [gate, oldFile], { encoding: "utf8" });
+        expect(oldOut).toContain("Cảnh quan kiem_trach");
+        expect(oldOut).not.toContain("sprite hiển thị trong cửa sổ camera");
+
         const tmpFile = path.join(tmpDir, "pair.json");
         const baseItem = {
           id: "canh-quan-kiem_trach-rung-base-low-4x",

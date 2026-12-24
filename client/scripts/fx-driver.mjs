@@ -305,6 +305,16 @@ export const FX_DRIVER_SOURCE = `(() => {
       };
       const tick = () => {
         const now = performance.now() - r.startedAt;
+        // #2619: phát cast TRƯỚC hit / other / hurt / skill để các nhịp trùng pha (t = 0, 600, 1200... khi skill bắn 5 emitter kiếm khí một lúc) không ăn kín trần 8 emitter bậc Thấp rồi đẩy cast ra ngoài.
+        if (plan.castMs && now >= r.next.cast) {
+          r.next.cast = now + plan.castMs;
+          const c = center();
+          const k = r.castIdx++;
+          // hai trong ba lần là chiêu của MÌNH (ưu tiên 2: ca nặng, được vượt trần danh nghĩa), một lần của đồng đội (ưu tiên 1)
+          scene.room.emit("fx", { kind: "cast", by: k % 3 === 2 ? "perf-bot" : scene.sid, skill: CAST_SKILLS[k % CAST_SKILLS.length], x: c.x, y: c.y, angle: rand() * Math.PI * 2, range: 150 });
+          r.casts++;
+          peaks();
+        }
         if (now >= r.next.hit) {
           r.next.hit = now + plan.hitMs;
           const p = near(70); const roll = rand();
@@ -337,15 +347,6 @@ export const FX_DRIVER_SOURCE = `(() => {
           const q = near(60);
           play("slash-edge", q.x, q.y, { priority: 2 });
           num("Bạo! " + Math.round(150 + rand() * 250), q.x, q.y - 10, COLOR.crit, 20, 2);
-        }
-        if (plan.castMs && now >= r.next.cast) {
-          r.next.cast = now + plan.castMs;
-          const c = center();
-          const k = r.castIdx++;
-          // hai trong ba lần là chiêu của MÌNH (ưu tiên 2: ca nặng, được vượt trần danh nghĩa), một lần của đồng đội (ưu tiên 1)
-          scene.room.emit("fx", { kind: "cast", by: k % 3 === 2 ? "perf-bot" : scene.sid, skill: CAST_SKILLS[k % CAST_SKILLS.length], x: c.x, y: c.y, angle: rand() * Math.PI * 2, range: 150 });
-          r.casts++;
-          peaks();
         }
         if (now >= r.next.kill) {
           r.next.kill = now + plan.killMs;
