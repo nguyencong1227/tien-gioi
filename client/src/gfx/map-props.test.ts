@@ -91,7 +91,14 @@ describe("propSheetFromJson", () => {
     const doc = (dress: unknown) => propSheetFromJson({ kinds: {}, dress }).dress;
     expect(doc({ rects, at: [dung] })).toEqual({ rects, at: [dung] });
     const sua = (i: number, v: unknown) => dung.map((n, k) => (k === i ? v : n));
-    for (const at of [[], null, [dung.slice(1)], [dung, sua(0, 1)], [sua(1, NaN)], [sua(6, 99)]])
+    for (const at of [
+      [],
+      null,
+      [dung.slice(0, -1)],
+      [dung, sua(0, 1)],
+      [sua(1, NaN)],
+      [sua(6, 99)],
+    ])
       expect(doc({ rects, at })).toBeUndefined();
     expect(doc({ rects: [null], at: [dung] })).toBeUndefined();
     expect(doc(undefined)).toBeUndefined();
