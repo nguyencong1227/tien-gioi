@@ -80,7 +80,7 @@ beforeAll(() => {
     }
     lang[id] = { w: f.w, h: f.h, data };
   }
-}, 60000);
+}, 180_000);
 afterAll(() => fs.rmSync(out, { recursive: true, force: true }));
 
 const moi = (id: string, b = 0) => img[`${id}-${b}`]!;

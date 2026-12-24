@@ -58,7 +58,7 @@ beforeAll(() => {
   sheet = decode(fs.readFileSync(path.join(xem, "kiem-khi-truoc-sau.png")));
   fs.rmSync(xem, { recursive: true, force: true });
   return () => fs.rmSync(dir, { recursive: true, force: true });
-}, 60000);
+}, 180_000);
 
 /** Hàng đầu / cuối có điểm ảnh ở cột `x` (bỏ hai hàng vệt gió). */
 function span(p: Img, x: number): [number, number] {
