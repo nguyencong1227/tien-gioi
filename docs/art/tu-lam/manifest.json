@@ -1503,6 +1503,123 @@
         }
       ]
     },
+    "HU-39": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-39/T.png",
+          "chu_thich": "Lạc Tuyết Phân Phi (Băng, fan): VẼ RIÊNG: một nhát kiếm tách thành trăm mũi băng và bông tuyết toả quạt, chạm đâu đóng sương ở đó",
+          "co_goc": [212, 300],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-40": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-40/T.png",
+          "chu_thich": "Hàn Quang Tiễn (Băng, line): VẼ RIÊNG: cung băng kéo căng, tiễn kết tinh trên dây, bắn thành tia lạnh, đích đông thành khối băng rồi nứt",
+          "co_goc": [248, 84],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-41": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-41/T.png",
+          "chu_thich": "Băng Hoa Loạn (Băng, fan): VẼ RIÊNG: đoá băng hoa nở trên không, vỡ thành năm cánh xoay tít toả quạt, phủ lớp lớp lên nhau",
+          "co_goc": [212, 300],
+          "so_khung": 9,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-42": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-42/T.png",
+          "chu_thich": "Hàn Băng Nhất Chưởng (Băng, cone): VẼ RIÊNG: vảy cá óng tuôn theo tay, trúng thì sương dương xỉ mọc quanh dấu bàn tay rồi rã",
+          "co_goc": [112, 148],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-43": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-43/T.png",
+          "chu_thich": "Phiêu Phong Bộ (Phong, dash): VẼ RIÊNG: hai dải lụa xiếc đỏ vàng uốn theo bước lướt, lá khô bị gió cuốn, vệt gió mảnh",
+          "co_goc": [152, 88],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-44": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-44/T.png",
+          "chu_thich": "Mê Tung Bộ (Phong, self): VẼ RIÊNG: bước chéo theo hoa mai năm cánh, mỗi cánh để lại một bóng người, bóng chồng lên bóng rồi tan",
+          "co_goc": [128, 132],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-45": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-45/T.png",
+          "chu_thich": "Vân Hành Bộ (Phong, self): VẼ RIÊNG: đôi đám tường vân cuộn dưới hai chân, khí gió lượn quanh ống chân, đuôi mây trôi về sau",
+          "co_goc": [124, 100],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-46": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-46/T.png",
+          "chu_thich": "Hồi Phong Liên Chưởng (Phong, cone): VẼ RIÊNG: lốc xoáy nằm ngang mở về trước, trong lốc ba chưởng nối đuôi nhau xoắn ra",
+          "co_goc": [108, 152],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-47": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-47/T.png",
+          "chu_thich": "Bách Thú Khiếu Phong (Phong, self): VẼ RIÊNG: đầu sói gió ngửa lên hú, rồi sói, hươu, hổ, ưng bằng gió chạy vòng quanh, đốm lành thương",
+          "co_goc": [176, 156],
+          "so_khung": 9,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
     "HU-88": {
       "phuong_an": [
         {
