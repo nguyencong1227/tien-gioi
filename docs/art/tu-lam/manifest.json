@@ -2665,6 +2665,110 @@
         }
       ]
     },
+    "NPC-21": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-21/T.png",
+          "chu_thich": "lão tiều phu 36x42: nón lá, râu bạc dài, áo vải nâu vá; đòn gánh ngang vai, hai đầu treo hai bó củi, rìu giắt đai; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NPC-22": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-22/T.png",
+          "chu_thich": "đô úy Uy Vân 36x42: mũ trụ thép ngù đỏ dựng đứng, râu quai nón đen, giáp vảy thép, áo choàng đỏ; hai tay chống đao bản lớn trước người; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NPC-23": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-23/T.png",
+          "chu_thich": "bà bán đèn đỏ 36x42: bà lão tóc bạc trùm khăn vải đỏ gạch, má có nếp nhăn; tay cầm sào treo hai đèn lồng đỏ, tay kia xách một đèn thắp sáng; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NPC-24": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-24/T.png",
+          "chu_thich": "lính mài đao 36x42: trẻ, tóc buộc đuôi ngựa dải đỏ, sẹo trên má, giáp cũ nứt quá khổ; đao dài đặt ngang người, tay kia miết đá mài toé lửa; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NPC-25": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-25/T.png",
+          "chu_thich": "đạo cô dò tin 36x42: mũ trùm tím viền trắng, mạng mỏng che nửa mặt; tay phải giơ mảnh sổ xé dính máu, tay trái cầm phất trần lông trắng; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NPC-26": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-26/T.png",
+          "chu_thich": "phong chủ ghi sổ 36x42: mũ quan đen hai cánh ngang, mặt tái, ria rủ râu dê, áo đen viền đỏ; sổ mở trên tay, bút lông nhỏ giọt mực như máu khô; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NPC-27": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-27/T.png",
+          "chu_thich": "thợ rèn đồ đeo 36x42: kính lúp đẩy lên trán, râu xám chẻ đôi, tạp dề da; tay trái giơ ngọc bội đỏ rực treo dây, tay phải búa nhỏ, đe con bên chân; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NPC-28": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-28/T.png",
+          "chu_thich": "thợ rèn bến nước 36x42: khăn vảy giao long lam ngọc, râu dài xanh bạc, tạp dề da cá; tay phải giơ lưỡi kiếm nung lửa xanh, chậu lửa ma cháy bên trái; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "NT-01": {
       "doi_tuong": "Tống Cẩm Nhi — Người bán phục sức (NPC mới)",
       "nhom": "NPC",
@@ -3635,7 +3739,7 @@
           "chu": "U",
           "ten": "tự làm v2, nhiều khung",
           "anh": "Q-12/U.png",
-          "chu_thich": "Phân Thân Yêu Vương 36x36, 39 khung: chân khói, chạy kéo ma khí, cúi sừng húc hất, trúng đòn, chết sụp tan khói, thân căng nứt sáng như sắp nổ rồi co lại; thú tím sừng ngà",
+          "chu_thich": "Phân Thân Yêu Vương 36x36, 39 khung: chân khói, chạy kéo ma khí, cúi sừng húc hất, trúng đòn, chết sụp tan khói, thân căng nứt sáng, bóng đầu thứ hai trồi khỏi lưng rồi nhập lại; thú tím sừng ngà",
           "co_goc": [36, 36],
           "so_khung": 39,
           "dong_tac": [
