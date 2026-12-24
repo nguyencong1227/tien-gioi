@@ -1126,6 +1126,123 @@
         }
       ]
     },
+    "HU-10": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-10/T.png",
+          "chu_thich": "Thanh Tùng Phi Châm (Mộc, line): VẼ RIÊNG, 7 khung: cành tùng bật, ba loạt lá kim bay ghim dọc đường, nhựa xanh loang và nhỏ giọt",
+          "co_goc": [256, 64],
+          "so_khung": 7,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-11": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-11/T.png",
+          "chu_thich": "Triền Xà Tỏa Hầu (Mộc, cone): VẼ RIÊNG, 8 khung: cánh tay hoá rắn lục uốn ra, quấn ba vòng, siết hẹp lại, tróc vảy tan",
+          "co_goc": [112, 144],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-12": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-12/T.png",
+          "chu_thich": "Hắc Sa Chưởng (Mộc, cone): VẼ RIÊNG, 8 khung: cát sắt đen đúc thành bàn tay, in xuống, chỉ tay rỉ độc lục, rã thành dòng cát",
+          "co_goc": [112, 152],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-13": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-13/T.png",
+          "chu_thich": "Thiềm Tô Liệu Thương (Mộc, self): VẼ RIÊNG, 8 khung: cóc linh phồng má phun hai dải nhựa trắng xoắn quanh người, xèo khói cam rồi liền da",
+          "co_goc": [88, 108],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-14": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-14/T.png",
+          "chu_thich": "Đoạn Trường Chỉ (Mộc, line): VẼ RIÊNG, 7 khung: ngón tay điểm ra hai sợi khí độc xoắn như ruột, thắt nút rồi đứt đôi, hoa cỏ ngón vàng",
+          "co_goc": [256, 64],
+          "so_khung": 7,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-15": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-15/T.png",
+          "chu_thich": "Khô Mộc Phùng Xuân (Mộc, self): VẼ RIÊNG, 9 khung: hai cành khô khép vòm quanh người, đâm chồi, nở hoa hồng phấn, cánh rụng",
+          "co_goc": [112, 116],
+          "so_khung": 9,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-16": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-16/T.png",
+          "chu_thich": "Mạn Đà Hoa Vũ (Mộc, cone): VẼ RIÊNG, 8 khung: phất tay áo lụa, vạt hoa mạn đà la trắng bung quạt, cánh rơi như tuyết, hương tím nhạt",
+          "co_goc": [116, 192],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-17": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-17/T.png",
+          "chu_thich": "Mê Hồn Hương (Mộc, cone): VẼ RIÊNG, 8 khung: ba làn khói hương hồng uốn lượn cuộn đầu, bông hợp hoan tơ hồng nở trong khói",
+          "co_goc": [116, 164],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-18": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-18/T.png",
+          "chu_thich": "Độc Đằng Phục (Mộc, trap): VẼ RIÊNG, 9 khung: lá khô phủ mầm độc, đất nứt, bảy dây leo gai bật dậy cụp vào giữa siết lại, rồi héo",
+          "co_goc": [176, 176],
+          "so_khung": 9,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
     "HU-22": {
       "phuong_an": [
         {
