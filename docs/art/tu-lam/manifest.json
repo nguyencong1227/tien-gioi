@@ -11007,6 +11007,72 @@
           "co_goc": [120, 108],
           "so_khung": 2,
           "ngay": "2026-12-21"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "T-21/U.png",
+          "chu_thich": "Tàn hồn Yêu Hoàng 120x108, 39 khung: đế vương tóc bạc sừng ngà, vương miện gãy, hào quang vàng, áo bào tan khói, xích đứt; gọi cổng trời ập xuống, hút hồn lửa và hồn băng, chết thì hào quang vỡ",
+          "co_goc": [120, 108],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Yêu Hoàng Tụ Hồn",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 98,
+            "di": {
+              "tru": 0.62,
+              "sai": 12,
+              "quang": 19.4
+            },
+            "chay": {
+              "tru": 0.42,
+              "sai": 20,
+              "quang": 47.6
+            }
+          },
+          "ngay": "2026-12-25"
         }
       ]
     },
@@ -15332,6 +15398,32 @@
           "co_goc": [24, 24],
           "so_khung": 1,
           "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "NV-03": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "áo theo tên trang bị",
+          "anh": "NV-03/T.png",
+          "chu_thich": "khung 40x52: Thố Nhung (viền lông trắng, bông, nhung bay), Hắc Hổ (vằn vàng, nanh vai, vuốt loé), Xích Lân (vảy ngói, tàn lửa); mỗi áo: đứng 4, đi phải 6, lưng 1, nữ 1",
+          "co_goc": [40, 52],
+          "so_khung": 36,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NV-04": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "chém năm khung, nhân vật lớp",
+          "anh": "NV-04/T.png",
+          "chu_thich": "nhân vật lớp 40x52: nam rồi nữ, mỗi giới chém xuống, phải, lên; mỗi hướng 5 khung (thủ, giơ, bổ, đà, thu) kèm vệt kiếm bám mũi kiếm",
+          "co_goc": [60, 72],
+          "so_khung": 30,
+          "ngay": "2026-12-25"
         }
       ]
     }
