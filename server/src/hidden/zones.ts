@@ -1,5 +1,7 @@
 // Vùng ẩn truyền thừa (docs/THIET_KE_VUNG_AN.md mục 2): chỗ ỨNG VIÊN của lối vào chỉ ở máy chủ (không vào bundle client). Chỗ đang mở chọn bằng khoá bí mật
-// (`systems/hidden-zone.ts`). CHƯA có vùng nào: vùng mẫu thêm sau khi chốt khảo sát (#2655).
+// (`systems/hidden-zone.ts`). Nội dung từng vùng: `docs/VUNG_AN.md`.
+import { HAN_MAI_LU_ID, HAN_VAN_DA_KHE, HAN_VAN_ID, TILE, bookIdOf } from "@tien-gioi/shared";
+
 export interface HiddenZoneDef {
   /** Id vùng (khoá của sổ truyền thừa) */
   id: string;
@@ -28,4 +30,27 @@ export interface HiddenZoneDef {
   }>;
 }
 
-export const HIDDEN_ZONES: readonly HiddenZoneDef[] = [];
+export const HIDDEN_ZONES: readonly HiddenZoneDef[] = [
+  {
+    id: "han_mai_lu",
+    mapId: HAN_MAI_LU_ID,
+    sourceMapId: HAN_VAN_ID,
+    // mỗi chỗ cách một khe đá một ô về phía nam
+    candidates: HAN_VAN_DA_KHE.map((k) => ({ x: k.x, y: k.y + TILE })),
+    radius: 40,
+    periodMs: 6 * 3600_000,
+    reqRealm: 4,
+    exit: { x: 768, y: 1664, r: 32 },
+    heritage: {
+      x: 768,
+      y: 384,
+      r: 32,
+      exp: 0, // không đụng trần tu vi
+      coin: 1000,
+      items: [
+        { itemId: bookIdOf("bang_hoa_loan"), count: 1 },
+        { itemId: "thien_han_chau", count: 2 },
+      ],
+    },
+  },
+];
