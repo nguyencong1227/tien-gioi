@@ -23,6 +23,9 @@ import { SA_HAT } from "./sa-hat.mjs";
 import { TAN_ANH_HAT } from "./tan-anh-hat.mjs";
 import { THIEN_DOC_HAT } from "./thien-doc-hat.mjs";
 import { THIET_GIAP_HAT } from "./thiet-giap-hat.mjs";
+import { CUONG_THI } from "./cuong-thi.mjs";
+import { LUYEN_HUYET_DE_TU } from "./luyen-huyet-de-tu.mjs";
+import { NGA_QUY } from "./nga-quy.mjs";
 
 export const LOAI_XUONG_RIENG = {
   thach_quy: RUA,
@@ -48,4 +51,7 @@ export const LOAI_XUONG_RIENG = {
   cuu_tiet_hat: CUU_TIET_HAT,
   thien_doc_hat: THIEN_DOC_HAT,
   tan_anh_hat: TAN_ANH_HAT,
+  luyen_huyet_de_tu: LUYEN_HUYET_DE_TU,
+  nga_quy: NGA_QUY,
+  cuong_thi: CUONG_THI,
 };
