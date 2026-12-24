@@ -27,7 +27,9 @@ describe("reloadOnceForChunkError (#2674)", () => {
     const { base, data, reload } = env();
     expect(reloadOnceForChunkError(base)).toBe(true);
     expect(data.get(CHUNK_RELOAD_KEY)).toBe("1000000");
-    expect(reloadOnceForChunkError({ ...base, now: base.now + CHUNK_RELOAD_GAP_MS - 1 })).toBe(false);
+    expect(reloadOnceForChunkError({ ...base, now: base.now + CHUNK_RELOAD_GAP_MS - 1 })).toBe(
+      false,
+    );
     expect(reload).toHaveBeenCalledTimes(1);
   });
 
