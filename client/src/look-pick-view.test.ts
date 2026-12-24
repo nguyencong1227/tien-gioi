@@ -336,7 +336,9 @@ describe("nối dây (canh mã nguồn)", () => {
     expect(f).toContain("m.lookPick.mountLookPick(host, groupId)");
     expect(f).toContain("dropLookPick(host)");
     // gói khởi động KHÔNG import tĩnh cụm bảng (mất ý nghĩa nạp lười): chỉ khung giữ chỗ + bộ nạp
-    expect(authUi).not.toMatch(/from "\.\/look-pick-ui"/);
+    // mọi dạng nhắc tới module bảng (import tĩnh, import phụ, import động) đều bị cấm ở gói khởi động
+    expect(authUi).not.toMatch(/["']\.\/look-pick-ui["']/);
+    expect(authUi).not.toMatch(/["']\.\/look-pick-view["']/);
     expect(authUi).toContain('from "./look-pick-host"');
     expect(authUi.match(/reserveLookPick\(/g)).toHaveLength(1);
     expect(authUi).not.toContain("mountLookPick(el");
