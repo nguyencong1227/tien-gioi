@@ -82,6 +82,13 @@ describe("WorldScene: quái nhiều khung", () => {
     expect(d).toContain("monAtlasKey(this.textures, ATLAS_KEY, kind, frame)");
   });
 
+  it("gói hình CŨ (`atlas:hoa_than`...) về sau gói chuyển động: không đè khung lên quái đang dùng nhiều khung (chế độ giảm chuyển động khung không đổi nữa nên sẽ kẹt ở hình cũ)", () => {
+    const a = body("private applyMonsterPack(");
+    const bo = a.indexOf("if (e.motion) continue;");
+    expect(bo).toBeGreaterThan(-1);
+    expect(bo).toBeLessThan(a.indexOf("e.sprite.setTexture("));
+  });
+
   it("gói đã có texture mà loài chưa được cài (cảnh khởi động lại giữa lúc nạp): wantMotionPack cài lại từ texture + bộ nhớ đệm, KHÔNG xin gói", () => {
     const w = body("private wantMotionPack(");
     expect(w).toMatch(

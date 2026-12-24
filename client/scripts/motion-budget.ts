@@ -1,6 +1,6 @@
 // Dự báo bộ nhớ texture của quái / trùm NHIỀU KHUNG theo bậc đồ hoạ (#2744, tiếp #2659; QUYET_DINH_M3 mục 97), TRƯỚC khi người dùng tick hàng loạt tờ
 // nhiều khung. Mỗi loài đã vẽ (`QUAI_KHUNG` của `quai-khung/gen-quai.mjs`) có `TONG_KHUNG` khung cỡ w x h; khi đóng gói vào gói `atlas:<tên>` (ca xấu nhất của `check:budget`) texture
-// của nó nằm trên GPU: w x h x 4 byte mỗi khung, nhân HỆ SỐ ĐÓNG GÓI (`MOTION_PACK_OVERHEAD`: lề / hàng thừa của tờ ghép, CHƯA đo vì chưa có gói thật).
+// của nó nằm trên GPU: w x h x 4 byte mỗi khung, nhân HỆ SỐ ĐÓNG GÓI (`MOTION_PACK_OVERHEAD`: lề / hàng thừa của tờ ghép).
 //
 // HAI cách tính (A chốt cách nào là việc của A; KHÔNG tự hạ chất lượng hình):
 //  - cộng dồn: client KHÔNG gỡ texture khi rời bản đồ (Phaser giữ texture cho cả phiên; chỉ gói hỏng mới `textures.remove`), nên ca xấu nhất là người chơi đã đi qua MỌI bản đồ và
@@ -13,6 +13,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  AMBUSH_FOES,
   ARENA_MAPS,
   BOSSES,
   DUNGEON_MAPS,
@@ -20,6 +21,7 @@ import {
   MAPS,
   MONSTERS,
   WORLD_BOSS_SCHEDULE,
+  arenaMapIdOf,
   getMap,
 } from "@tien-gioi/shared";
 import { MOTION_PACKS } from "../src/gfx/anim/mon-motion-pack";
@@ -31,11 +33,12 @@ import {
   checkAvatarMemory,
   checkPacksBudget,
   checkWorstCaseTextureMemoryByTier,
+  readMotionPackList,
 } from "./check-perf-budget.mjs";
 
 /**
- * Hệ số ĐÓNG GÓI ước (>= 1): tờ ghép nhiều loài có lề / hàng thừa so với tổng w x h x khung. CHƯA đo (chưa có gói thật): đo lại bằng `vramBytes` của gói đầu tiên rồi chỉnh số này.
- * 1,15 = giữ 15 % thừa (một tờ ghép theo hàng cao tối đa 1024 px, mỗi loài các khung xếp liền hàng).
+ * Hệ số ĐÓNG GÓI (>= 1): diện tích tờ ghép so với tổng w x h x khung. Đo 25/12/2026 bằng `quai-khung:dong-goi -- --do` trên 92 loài: 1,111 (23 gói). Giữ 1,15 để dự báo
+ * còn dư (mới tick vài loài thì tờ nhỏ, lề chiếm phần lớn hơn).
  */
 export const MOTION_PACK_OVERHEAD = 1.15;
 
@@ -169,7 +172,8 @@ export function summonedBy(kind: string): string[] {
 
 /**
  * Loài có mặt theo từng bản đồ (thường, bí cảnh, đấu trường, vùng ẩn): quái sinh ở bản đồ (`monsterCapOf > 0`), QUÁI CON do trùm ở đó triệu hồi (`summon`, không sinh ngoài hoang: vd `ran_con`) và
- * TRÙM THẾ GIỚI theo lịch (`WORLD_BOSS_SCHEDULE`, kèm quái con của nó) (A, review #2748).
+ * TRÙM THẾ GIỚI theo lịch (`WORLD_BOSS_SCHEDULE`, kèm quái con của nó) (A, review #2748); đấu trường gồm KẺ CHẶN ĐƯỜNG của vùng gốc (`AMBUSH_FOES`: `monsterCapOf` ở đấu trường là 0, và
+ * có loài chỉ gặp ở đó, vd `thanh_xa`).
  */
 export function mapKinds(
   schedule: readonly { boss: string; mapId: string }[] = WORLD_BOSS_SCHEDULE,
@@ -184,6 +188,8 @@ export function mapKinds(
     if (!map) continue;
     const kinds = new Set(MONSTERS.filter((m) => map.monsterCapOf(m.id) > 0).map((m) => m.id));
     for (const slot of schedule) if (slot.mapId === d.id) kinds.add(slot.boss);
+    for (const g of AMBUSH_FOES)
+      if (arenaMapIdOf(g.mapId) === d.id) for (const f of g.foes) kinds.add(f.kind);
     for (const k of [...kinds]) for (const add of summonedBy(k)) kinds.add(add);
     out.push({ id: d.id, kinds: [...kinds] });
   }
@@ -206,6 +212,7 @@ export function currentWorstCase(): {
     packs: packs.packs,
     tierLimits: lim,
     tierExtraBytes: avatar.pageBytesByTier,
+    motionPacks: readMotionPackList(),
   });
   const baseMb = {} as Record<MotionTier, number>;
   const limitsMb = {} as Record<MotionTier, number>;

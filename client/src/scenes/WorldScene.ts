@@ -3243,6 +3243,7 @@ export class WorldScene extends Phaser.Scene {
       for (const e of this.monsters.values()) {
         const kind = e.monKind;
         if (!kind || packOfKind(kind) !== pack) continue;
+        if (e.motion) continue; // đang vẽ bằng gói nhiều khung: đè khung cũ lên thì chế độ giảm chuyển động (khung không đổi nữa) kẹt ở hình cũ
         const frame = `mon-${kind}`;
         if (!this.textures.get(pack.key).has(frame)) continue;
         e.sprite.setTexture(pack.key, frame);
