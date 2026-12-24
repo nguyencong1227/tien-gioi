@@ -1,6 +1,6 @@
 // HỒ TỘC (cáo) TỰ LÀM (Hồ Lâm Hải, #2556: Q-49..54). CHỜ DUYỆT: chỉ ra trang duyệt; game vẫn mượn khung Hôi Lang / Hắc Hổ đổi màu qua `art`
 // (`shared/src/game.ts`) cho tới khi người dùng tick T. Giữ ĐÚNG cỡ khung và đường chân của hình đang mượn (lang 40x40, ho 48x48), quay sang PHẢI, hai nhịp.
-// Số đuôi đúng theo tên; số mã theo thứ tự trong `MONSTERS` (đúng cách `ma-co-dinh.py` cấp số).
+// Số đuôi đúng theo tên; số mã theo thứ tự trong `MONSTERS`.
 import { bac, mix, sang, thang, Ve } from "../so-sanh-opus/ve.mjs";
 import { co } from "./trum-vien-ho.mjs";
 

@@ -1,9 +1,8 @@
 /* global console */
-// Phương án "TỰ LÀM" của Dev I (QUYET_DINH_M3 mục 78 / 79, issue #1831): Dev I KHÔNG lấy đồ hoạ ngoài nữa nên bản tự vẽ đi vào trang duyệt bằng một đường riêng, không đụng `duyet.json`
-// (sinh từ gói ngoài bởi `client/scripts/art/dung-bang-duyet.py`):
+// Phương án "TỰ LÀM" của Dev I (QUYET_DINH_M3 mục 78 / 79 / 95, issue #1831): phương án DUY NHẤT của trang duyệt, đi vào bằng một đường riêng, không đụng `duyet.json` (chỉ có hình hiện tại):
 //   docs/art/tu-lam/manifest.json            { "phien_ban": 1, "ma": { "NV-01": { "doi_tuong", "nhom", "hien_tai", "phuong_an": [ { "chu": "T", ... } ] } } }
 //   docs/art/tu-lam/<đường dẫn>/<tên>.png    ảnh nằm TRONG repo (đồ tự làm, không phải gói riêng); phục vụ ở `/tulam/...`
-// Quy ước: chữ phương án tự làm chỉ là T-Z (A-C dành cho gói ngoài của `duyet.json`); phương án được GỘP vào thẻ CÙNG mã (mã chưa có trong `duyet.json` thì tạo thẻ mới); mọi thứ đọc LẠI mỗi lần
+// Quy ước: chữ phương án tự làm chỉ là T-Z (A-C từng dành cho gói ngoài, đã gỡ; không dùng lại để quyết định cũ không đổi nghĩa); phương án được GỘP vào thẻ CÙNG mã (mã chưa có trong `duyet.json` thì tạo thẻ mới); mọi thứ đọc LẠI mỗi lần
 // hỏi (`createCatalogSource`) nên Dev I thả tệp vào repo là trang thấy, không cần khởi động lại dịch vụ (dev không tự khởi động lại dịch vụ systemd).
 // Manifest hỏng KHÔNG làm sập trang: lỗi từng mã được báo ở đầu trang (`tu_lam_loi`), mã hợp lệ vẫn hiện, mã hỏng bị bỏ (không tick được).
 import fs from "node:fs/promises";
@@ -242,7 +241,7 @@ export async function mergeTuLam(base, parsed, images) {
     if (idx < 0) {
       if (groupIdx < 0) {
         groupIdx = catalog.nhom.length;
-        catalog.nhom.push({ idx: groupIdx, ...TULAM_GROUP, to_cong_khai: "", ma: [] });
+        catalog.nhom.push({ idx: groupIdx, ...TULAM_GROUP, ma: [] });
       }
       idx = groupIdx;
     }
@@ -252,7 +251,6 @@ export async function mergeTuLam(base, parsed, images) {
       nhom: idx,
       doi_tuong: e.doi_tuong,
       moi: true,
-      khuyen_nghi: "",
       hien_tai: e.hien_tai
         ? await toImage(e.hien_tai, { nguon: "cur", ten_nguon: "Hiện tại", ten: "", ngay: "" })
         : null,

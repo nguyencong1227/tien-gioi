@@ -29,9 +29,15 @@ function h(tag, props = {}, ...children) {
   return el;
 }
 
-const daDuyet = (ma) => Object.hasOwn(state.duyet, ma);
+const coQuyetDinh = (ma) => Object.hasOwn(state.duyet, ma);
+/** Đã duyệt = có quyết định CÒN hiệu lực: giữ hình hiện tại, hoặc một phương án còn trên trang (quyết định cũ chọn gói ngoài đã gỡ thì hiện lại là chưa duyệt). */
+const daDuyet = (ma) => {
+  if (!coQuyetDinh(ma)) return false;
+  const chu = state.duyet[ma].phuong_an;
+  return chu === "GIU" || state.catalog.the[ma].phuong_an.some((p) => p.chu === chu);
+};
 const laTuLam = (p) => !!p && p.nguon === "tu-lam";
-/** Ảnh của bản tự làm nằm ở /tulam/ (docs/art/tu-lam trong repo), còn lại ở /anh/ (preview riêng). */
+/** Ảnh của bản tự làm nằm ở /tulam/ (docs/art/tu-lam trong repo), hình hiện tại ở /anh/ (docs/art/huong-moi). */
 const imgUrl = (muc) =>
   (muc.kho === "tulam" ? "/tulam/" : "/anh/") +
   muc.anh.split("/").map(encodeURIComponent).join("/");
@@ -86,7 +92,7 @@ function capNhatTienDo() {
 
 /**
  * Xem chạy của bản tự làm nhiều khung: ảnh là MỘT DẢI NGANG `so_khung` khung, mỗi khung `co_goc` = [rộng, cao]; chạy bằng CSS `steps()` (không script chạy mỗi khung), phóng cùng cỡ với ảnh tĩnh.
- * Chỉ áp cho ảnh ở /tulam/ (đó là nơi quy ước dải ngang được đặt; ảnh gói ngoài không có quy ước này). `prefers-reduced-motion` tắt chạy (style.css).
+ * Chỉ áp cho ảnh ở /tulam/ (đó là nơi quy ước dải ngang được đặt). `prefers-reduced-motion` tắt chạy (style.css).
  */
 function hoatAnh(muc, zoom) {
   if (muc.kho !== "tulam" || !(muc.so_khung > 1) || !muc.co_goc || muc.co_goc.length !== 2)
@@ -142,7 +148,6 @@ function figureHinh({ nhan, muc, chonDuoc, dangChon, onChon, chonText }) {
   } else {
     khung.append(h("div", { class: "khong-hinh", text: "Không có hình" }));
   }
-  const nhanRieng = muc && muc.rieng ? h("span", { class: "nhan rieng", text: "gói riêng" }) : null;
   const nhanTuLam = laTuLam(muc) ? h("span", { class: "nhan tu-lam", text: "tự làm" }) : null;
   const meta = [];
   if (muc) {
@@ -161,8 +166,6 @@ function figureHinh({ nhan, muc, chonDuoc, dangChon, onChon, chonText }) {
     h(
       "div",
       { class: "hinh-ten", text: nhan },
-      nhanRieng ? document.createTextNode(" ") : null,
-      nhanRieng,
       nhanTuLam ? document.createTextNode(" ") : null,
       nhanTuLam,
     ),
@@ -209,12 +212,20 @@ function theMa(ma) {
       chonText: "giữ hình hiện tại",
     }),
   );
-  // bản tự làm đứng ngay cạnh hình hiện tại để so; phương án gói ngoài (A-C) theo sau
-  const thuTu = [...the.phuong_an.filter(laTuLam), ...the.phuong_an.filter((p) => !laTuLam(p))];
-  for (const p of thuTu) {
+  // bản tự làm đứng ngay cạnh hình hiện tại để so; mã chưa có thì để ô chờ
+  if (the.phuong_an.length === 0)
+    hang.append(
+      h(
+        "div",
+        { class: "hinh" },
+        h("div", { class: "hinh-ten", text: "Tự làm" }),
+        h("div", { class: "khung-anh" }, h("div", { class: "khong-hinh", text: "Chờ I vẽ" })),
+      ),
+    );
+  for (const p of the.phuong_an) {
     hang.append(
       figureHinh({
-        nhan: laTuLam(p) ? `Tự làm ${p.chu}` : `Phương án ${p.chu}`,
+        nhan: `Tự làm ${p.chu}`,
         muc: { ...p, __ma: ma },
         chonDuoc: p.co_hinh && !dangGhi,
         dangChon: !!qd && qd.phuong_an === p.chu,
@@ -231,7 +242,12 @@ function theMa(ma) {
         class: "nhan duyet",
         text: `Đã duyệt: ${qd.phuong_an === "GIU" ? "giữ hình hiện tại" : qd.phuong_an}`,
       })
-    : h("span", { class: "nhan", text: "Chưa duyệt" });
+    : h("span", {
+        class: "nhan",
+        text: coQuyetDinh(ma)
+          ? `Chưa duyệt (phương án ${state.duyet[ma].phuong_an} đã chọn trước đây không còn)`
+          : "Chưa duyệt",
+      });
   const dau = h(
     "div",
     { class: "the-dau" },
@@ -261,9 +277,6 @@ function theMa(ma) {
     "article",
     { class: "the" + (qd ? " da-duyet" : ""), "data-ma": ma },
     dau,
-    the.khuyen_nghi
-      ? h("p", { class: "khuyen-nghi", text: `Khuyến nghị: ${the.khuyen_nghi}` })
-      : null,
     hang,
     note,
     hanhDong,
@@ -363,24 +376,6 @@ function ve() {
       on: { click: () => doiTrang(state.trang + 1) },
     }),
   );
-  // tờ tổng hợp của nhóm đang chọn (ảnh công khai trong repo)
-  const to = $("to-nhom");
-  to.replaceChildren();
-  if (state.loc.nhom !== "-1") {
-    const g = state.catalog.nhom[Number(state.loc.nhom)];
-    if (g && g.to_cong_khai) {
-      const ten = g.to_cong_khai.replace(/^docs\/art\/huong-moi\//, "");
-      to.append(
-        "Tờ tổng hợp nhóm: ",
-        h("a", {
-          href: `/repo/${encodeURIComponent(ten)}`,
-          target: "_blank",
-          rel: "noopener",
-          text: ten,
-        }),
-      );
-    }
-  }
   capNhatTienDo();
 }
 

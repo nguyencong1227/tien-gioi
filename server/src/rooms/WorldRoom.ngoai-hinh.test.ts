@@ -191,8 +191,8 @@ describe("ngoại hình theo lớp ở phòng thật (bảng thật: mặt + tó
     }
   });
 
-  it("mục MUA không chọn được lúc tạo (chưa có kho): chỉ mục khởi đầu", async () => {
-    const room = await join(newName(), encodeLook({ ...defaultLook("nam"), outfit: 2, hat: 1 }));
+  it("mục phải mua / đạt thành tựu không chọn được lúc tạo (chưa có kho): chỉ mục khởi đầu", async () => {
+    const room = await join(newName(), encodeLook({ ...defaultLook("nam"), outfit: 3, hat: 4 }));
     expect(decodeLook(publicLook(room))).toMatchObject({ outfit: 0, hat: 0 });
   });
 
