@@ -4,6 +4,9 @@
 
 ## [Chưa phát hành] — sau v0.7.1
 
+### Máy chủ
+- **Tượng thu hút quái (`totem.taunt`) đã có tác dụng (#1119):** quái thường trong tầm tượng quay sang đánh tượng, tượng hết hạn thì quay lại người chơi; trùm không bị hút. Chưa có chiêu nào trong game dùng cờ này nên người chơi chưa thấy thay đổi.
+
 ### Client
 - **Vệt / quầng chiêu FX-01..06 theo công tắc `?fx=` (K, QUYET_DINH_M3 mục 94.4; `Refs #2639`):** sáu tờ vệt đã nối sẵn vào hình nhân vật theo lớp (#2365), phát khi đánh thường và niệm chiêu; giờ `?fx=goc` cũng tắt chúng (không tải, không vẽ). Người chơi thấy vệt MẶC ĐỊNH khi ngoại hình theo lớp được bật mặc định (#2638).
 
