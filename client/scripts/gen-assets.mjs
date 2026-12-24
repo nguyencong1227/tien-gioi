@@ -7,6 +7,7 @@ import path from "node:path";
 import process from "node:process";
 import { fileURLToPath, URL } from "node:url";
 import zlib from "node:zlib";
+import { decodePNG } from "./avatar/surface.mjs";
 import { sigilRows } from "./book-marks.mjs";
 import { GIAO_NGAY, GIAO_TU_LAM, veGiao } from "./quai-tu-lam/giao.mjs";
 import { HAT_NGAY, HAT_TU_LAM, veHat } from "./quai-tu-lam/hat.mjs";
@@ -6536,46 +6537,6 @@ function drawBushTuLam(mapId) {
   return s;
 }
 
-/** Giải mã PNG RGBA 8 bit không xen kẽ (có lọc hàng) thành Surface: để cắt cây ĐANG DÙNG từ ảnh tileset của gói bản đồ làm hàng "trước". */
-function decodePng(buf) {
-  const idat = [];
-  for (let off = 8; off < buf.length;) {
-    const len = buf.readUInt32BE(off);
-    if (buf.toString("ascii", off + 4, off + 8) === "IDAT")
-      idat.push(buf.subarray(off + 8, off + 8 + len));
-    off += 12 + len;
-  }
-  const w = buf.readUInt32BE(16);
-  const h = buf.readUInt32BE(20);
-  if (buf[24] !== 8 || buf[25] !== 6 || buf[28] !== 0)
-    throw new Error("decodePng: chỉ nhận RGBA 8 bit không xen kẽ");
-  const raw = zlib.inflateSync(Buffer.concat(idat));
-  const out = new Surface(w, h);
-  const stride = w * 4;
-  for (let y = 0; y < h; y++) {
-    const f = raw[y * (stride + 1)];
-    const src = y * (stride + 1) + 1;
-    const dst = y * stride;
-    for (let i = 0; i < stride; i++) {
-      const left = i >= 4 ? out.data[dst + i - 4] : 0;
-      const up = y > 0 ? out.data[dst - stride + i] : 0;
-      const ul = y > 0 && i >= 4 ? out.data[dst - stride + i - 4] : 0;
-      let v = raw[src + i];
-      if (f === 1) v += left;
-      else if (f === 2) v += up;
-      else if (f === 3) v += (left + up) >> 1;
-      else if (f === 4) {
-        const pa = Math.abs(up - ul);
-        const pb = Math.abs(left - ul);
-        const pc = Math.abs(left + up - 2 * ul);
-        v += pa <= pb && pa <= pc ? left : pb <= pc ? up : ul;
-      }
-      out.data[dst + i] = v & 255;
-    }
-  }
-  return out;
-}
-
 /** Cây ĐANG DÙNG của một bản đồ: khung `TREE_FRAME` (217, 1, 32 x 32) cắt từ `client/public/packs/map-<id>/tileset_world.png`. */
 function currentTree(mapId) {
   return currentCrop(mapId, 217, 1, 32, 32);
@@ -6588,11 +6549,11 @@ function currentCrop(mapId, x0, y0, w, h) {
   const file = fileURLToPath(
     new URL(`../public/packs/map-${mapId}/tileset_world.png`, import.meta.url),
   );
-  const img = decodePng(fs.readFileSync(file));
+  const img = decodePNG(fs.readFileSync(file)); // nhận cả ảnh bảng màu (bản đồ vẽ riêng, mục 96)
   const out = new Surface(w, h);
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
-      const si = img.idx(x0 + x, y0 + y);
+      const si = ((y0 + y) * img.w + x0 + x) * 4;
       const di = out.idx(x, y);
       for (let c = 0; c < 4; c++) out.data[di + c] = img.data[si + c];
     }
