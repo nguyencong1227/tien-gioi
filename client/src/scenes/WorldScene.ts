@@ -1913,14 +1913,14 @@ export class WorldScene extends Phaser.Scene {
       const y = (p.y + p.kind.d) * TILE - sp.baseInset;
       // bản đồ vẽ riêng: xê dịch cây (bội của 2 px để giữ lưới điểm ảnh của hình phóng x2) cho rừng khỏi thẳng hàng; va chạm vẫn theo ô
       const [dx, dy] = jitter ? treeJitter(p) : [0, 0];
-      // cảnh không chặn nằm sát đất (cầu, cây đổ): trên lớp ô, DƯỚI mọi thực thể
+      // cảnh không chặn nằm sát đất (cầu, cây đổ): trên lớp ô và lớp nước lấp lánh (-8: đốm nước không chạy trên ván cầu), DƯỚI mọi thực thể
       const flat = !p.kind.blocks && p.kind.height < 2;
       const im = this.add
         .image(x + dx, y + dy, key, frame)
         .setOrigin(spriteOriginX(sp.originX, p.flip), sp.originY)
         .setScale((TILE / VISUAL_TILE) * sp.scale)
         .setFlipX(p.flip)
-        .setDepth(flat ? -8.5 : y + dy);
+        .setDepth(flat ? -7.9 : y + dy);
       out.push(im);
       if (sp.tint !== undefined) im.setTint(sp.tint);
     };
