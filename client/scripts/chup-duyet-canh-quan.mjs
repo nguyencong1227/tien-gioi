@@ -1,8 +1,9 @@
 /* global console, setTimeout, Buffer */
 // Chụp cặp TẮT | BẬT cảnh quan cho trang duyệt đồ hoạ của người dùng (docs/screenshots/canh-quan-duyet/, điều kiện 11 của L5 ở docs/THIET_KE_CANH_DA_DANG.md).
 //
-//   node client/scripts/chup-duyet-canh-quan.mjs --out /tmp/anh-duyet [--maps lac_ha,hac_phong] [--url <client đang chạy>] [--on-flag 1|auto]
-//   python3 client/scripts/ghep-duyet-canh-quan.py /tmp/anh-duyet docs/screenshots/canh-quan-duyet     (ghép nhãn + nén webp)
+//   node client/scripts/chup-duyet-canh-quan.mjs --out /tmp/anh-duyet [--maps lac_ha,hac_phong] [--url <client đang chạy>] [--on-flag 1|auto] [--mode scenery|fx] [--tier low|mid|high|ultra]
+//   `--mode fx` (#2628): cặp TẮT | BẬT của HIỆU ỨNG thêm `hieu_ung` (cả hai nửa `scenery=1&weather=1`, nửa BẬT thêm `sceneryfx=1`); nửa BẬT chụp ngay sau một lần phát hạt để hạt còn sống.
+//   python3 client/scripts/ghep-duyet-canh-quan.py /tmp/anh-duyet docs/screenshots/canh-quan-duyet     (ghép nhãn + nén webp; tự đọc `mode.txt` do script này ghi nên nhãn đúng chế độ: `fx` là "BẬT (thêm hiệu ứng)")
 //
 // Mỗi bản đồ x (360x640, 1366x768): Chrome thật, bậc Vừa, DPR 1, HUD ẩn, nhân vật ngoài khung, CÙNG vị trí camera ở hai nửa = cửa sổ nhiều ô cây + đá (T.Tree / T.Rock) nhất; nửa BẬT chờ cảnh quan
 // XONG (`state done` + hết cây chờ huỷ + hết thảm chờ ghi). Mặc định chụp mọi bản đồ có `scenery.json` THẬT trong `client/public/packs`. Ghi `<id>-<WxH>-tat.png` / `-bat.png`.
@@ -15,6 +16,7 @@ import WebSocket from "ws";
 import { resolveClientUrl } from "./client-url.mjs";
 import { launchChrome } from "./chrome-launch.mjs";
 import { waitUntilTrue } from "./chrome-wait.mjs";
+import { duyetTier, duyetUrl } from "./chup-duyet-url.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const argOf = (n, d) => {
@@ -28,6 +30,8 @@ if (!OUT) {
 }
 fs.mkdirSync(OUT, { recursive: true });
 const ON_FLAG = argOf("--on-flag", "1");
+const MODE = argOf("--mode", "scenery");
+const TIER = duyetTier(argOf("--tier", ""));
 const packsDir = path.resolve(here, "../public/packs");
 const defaultMaps = fs
   .readdirSync(packsDir)
@@ -77,7 +81,7 @@ try {
   await send("Page.enable");
   await send("Runtime.enable");
   await send("Page.addScriptToEvaluateOnNewDocument", {
-    source: `try{localStorage.setItem('tg_quality','mid'); localStorage.setItem('tg_newbie_guide_dismissed','1')}catch(e){}`,
+    source: `try{localStorage.setItem('tg_quality','${TIER}'); localStorage.setItem('tg_newbie_guide_dismissed','1')}catch(e){}`,
   });
   for (const id of MAPS)
     for (const [W, H] of VIEWS) {
@@ -92,7 +96,7 @@ try {
         });
         await send("Page.navigate", { url: "about:blank" });
         await send("Page.navigate", {
-          url: `${BASE_URL}/?dungeon=mock&debug=1&visual=1&map=${id}${flag === "bat" ? `&scenery=${ON_FLAG}` : "&scenery=0"}`,
+          url: duyetUrl({ base: BASE_URL, id, half: flag, mode: MODE, onFlag: ON_FLAG }),
         });
         const ready = await waitUntilTrue(
           async () =>
@@ -105,7 +109,7 @@ try {
           250,
         );
         if (!ready) throw new Error(`${id} ${W}x${H} ${flag}: cảnh không sẵn sàng`);
-        if (flag === "bat") {
+        if (flag === "bat" || MODE === "fx") {
           const done = await waitUntilTrue(
             async () =>
               Boolean(
@@ -139,11 +143,29 @@ try {
           `(() => { const sc = window.__scene; sc.predX = 0; sc.predY = 0; sc.cameras.main.stopFollow(); sc.cameras.main.centerOn(${center.cx}, ${center.cy}); return 1; })()`,
         );
         await new Promise((r) => setTimeout(r, 900));
+        if (MODE === "fx" && flag === "bat") {
+          // chụp NGAY SAU một lần phát hạt của bộ thêm (nhịp ~2 s) để hạt còn sống; bậc Thấp không có bộ nào (`emitters` rỗng) thì chụp luôn
+          const n = Number(await ev(`window.__scene.scenery?.fx?.emitters?.length ?? -1`));
+          if (n < 0)
+            throw new Error(`${id} ${W}x${H}: không có scenery.fx (cờ sceneryfx chưa được nhận)`);
+          if (n > 0) {
+            const p0 = Number(await ev(`window.__scene.scenery.fx.played`));
+            const fired = await waitUntilTrue(
+              async () => Number(await ev(`window.__scene.scenery.fx.played`)) > p0,
+              15000,
+              100,
+            );
+            if (!fired) throw new Error(`${id} ${W}x${H}: bộ hạt thêm không phát trong 15 s`);
+            await new Promise((r) => setTimeout(r, 700));
+          }
+          console.log(`  ${id} ${W}x${H}: ${n} bộ hạt thêm (${TIER})`);
+        }
         const r = await send("Page.captureScreenshot", { format: "png" });
         shots[flag] = Buffer.from(r.result.data, "base64");
       }
       fs.writeFileSync(path.join(OUT, `${id}-${W}x${H}-tat.png`), shots.tat);
       fs.writeFileSync(path.join(OUT, `${id}-${W}x${H}-bat.png`), shots.bat);
+      fs.writeFileSync(path.join(OUT, "mode.txt"), MODE); // dấu chế độ cho `ghep-duyet-canh-quan.py` (nhãn "BẬT (thêm hiệu ứng)" ở chế độ fx)
       console.log(
         `${id} ${W}x${H}: xong (camera ${Math.round(center.cx)},${Math.round(center.cy)})`,
       );

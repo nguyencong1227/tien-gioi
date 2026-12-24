@@ -65,10 +65,11 @@ function fakeScene() {
   return { scene, pages, anims };
 }
 
-const view = (gender: Gender = "nam", robe = ""): AvatarPlayerView => ({
+const view = (gender: Gender = "nam", robe = "", weapon = ""): AvatarPlayerView => ({
   look: "",
   gender,
   robe,
+  weapon,
 });
 
 function make(tier: "low" | "mid" | "high" | "ultra" = "mid") {
@@ -247,6 +248,31 @@ describe("AvatarSystem", () => {
       expect(outfits, f).toContain(`outfit-${f}-nam.png`);
     // mỗi tờ nạp ĐÚNG MỘT lần dù nhiều người dùng chung
     expect(new Set(outfits).size).toBe(outfits.length);
+  });
+
+  it("kiếm theo VŨ KHÍ đang trang bị (#2001): mỗi vũ khí một khoá và nạp đúng tờ kiếm của mình; không trang bị / vũ khí không có hình dùng kiếm mẫu (cùng khoá)", async () => {
+    const { sys, urls } = make();
+    const none = sys.lookKeyFor(view("nam", "", ""));
+    const han = sys.lookKeyFor(view("nam", "", "han_vu_kiem"));
+    const ho = sys.lookKeyFor(view("nam", "", "hac_ho_kiem"));
+    expect(new Set([none, han, ho]).size).toBe(3);
+    expect(sys.lookKeyFor(view("nam", "", "khong_co_vu_khi_nay"))).toBe(none);
+    expect(sys.lookKeyFor({ look: "", gender: "nam" })).toBe(none); // chưa biết vũ khí (không truyền): kiếm mẫu
+    await flush();
+    const kiem = urls
+      .filter((u) => /\/weapon-/.test(u))
+      .map((u) => u.slice(u.lastIndexOf("/") + 1));
+    for (const f of ["1", "han_vu_kiem", "hac_ho_kiem"])
+      expect(kiem, f).toContain(`weapon-${f}.png`);
+    expect(new Set(kiem).size).toBe(kiem.length); // mỗi tờ nạp ĐÚNG MỘT lần
+  });
+
+  it("dựng hệ là TẠO TRƯỚC các trang đầu (màn tải): đủ `AVATAR_PREWARM_PAGES` nhưng không vượt trần trang của bậc (Thấp 2, các bậc còn lại 4); chưa ghép hàng nào (#2594)", () => {
+    const names = (n: number) => Array.from({ length: n }, (_, i) => `avatar-page-${i}`);
+    expect([...make("low").pages.keys()].sort()).toEqual(names(2));
+    for (const tier of ["mid", "high", "ultra"] as const)
+      expect([...make(tier).pages.keys()].sort(), tier).toEqual(names(4));
+    expect(make("mid").sys.controller.stats().composed).toBe(0);
   });
 
   it("chưa nạp xong: fallback (người vẫn hiện bằng bản dựng sẵn); nạp + ghép + tải trang xong: use, hoạt ảnh Phaser đã đăng ký, trang đã tải lên", async () => {

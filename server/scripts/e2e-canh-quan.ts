@@ -464,24 +464,23 @@ async function main() {
       const rockTilesLeft = Number(await ev(DECOR_ROCK_TILES));
       const rockTiles = (st2.rockTiles ?? 0) as number;
       const rockImages = st2.rocks - rockTiles; // đá vẽ bằng sprite (đá tảng, khung ngoài lưới): các sprite \`sc:\` ngoài cây
+      /** Cây vẽ bằng KHUNG THẬT: `realFrames` còn gồm cả các đá vẽ bằng sprite (`rockImages`), nên trừ đúng số đó (KHÔNG trừ `st2.rocks`: phần đá là ô lớp decor không nằm trong `realFrames`). */
+      const realTrees = st2.realFrames - rockImages;
       must(
         st2.rockCells > 0 && st2.rockCells === Number(await ev(ROCK_CELLS)),
         `${mapId}: rockCells ${st2.rockCells} lệch số ô T.Rock của bản đồ`,
       );
       if (realKinds === 0) {
-        must(
-          st2.realFrames - rockImages === 0,
-          `${mapId}: gói chưa có tờ mà ${st2.realFrames - rockImages} cây dùng khung thật`,
-        );
+        must(realTrees === 0, `${mapId}: gói chưa có tờ mà ${realTrees} cây dùng khung thật`);
       } else {
         must(
-          st2.realFrames - rockImages > 0,
+          realTrees > 0,
           `${mapId}: gói có khung thật cho ${realKinds}/${treeKinds.length} loài cây mà không cây nào vẽ bằng khung thật (${JSON.stringify(st2)})`,
         );
         if (realKinds === treeKinds.length)
           must(
-            st2.realFrames - rockImages === st2.objects,
-            `${mapId}: mọi loài cây có khung thật mà chỉ ${st2.realFrames - rockImages}/${st2.objects} cây vẽ bằng khung thật`,
+            realTrees === st2.objects,
+            `${mapId}: mọi loài cây có khung thật mà chỉ ${realTrees}/${st2.objects} cây vẽ bằng khung thật`,
           );
       }
       if (realRockKinds === 0) {
@@ -580,8 +579,38 @@ async function main() {
           );
         }
       ok(
-        `${mapId} cũng chạy bằng GÓI THẬT: ${st2.objects} vật, phủ ${st2.treeCells} ô cây${realKinds > 0 ? `, ${st2.realFrames - st2.rocks} cây vẽ bằng KHUNG THẬT (${realKinds}/${treeKinds.length} loài)` : ""}${st2.rocks > 0 ? `; ${st2.rocks} đá (${rockTiles} là Ô lớp decor chiếm ${rockTileCells} ô, ${rockImages} sprite) thay ${st2.rockCells} ô đá (${realRockKinds}/${rockKinds.length} loại), ô đá mặc định còn ${rockTilesLeft}, ghi ô ${Number(st2.putMs ?? 0).toFixed(1)} ms / áp dụng ${Number(st2.applyMs).toFixed(1)} ms` : ""}${thamTiles > 0 ? `; ${thamTiles} thảm là Ô lớp decor (bỏ ${thamOcc} vì ô nguồn không trống)` : ""}`,
+        `${mapId} cũng chạy bằng GÓI THẬT: ${st2.objects} vật, phủ ${st2.treeCells} ô cây${realKinds > 0 ? `, ${realTrees} cây vẽ bằng KHUNG THẬT (${realKinds}/${treeKinds.length} loài)` : ""}${st2.rocks > 0 ? `; ${st2.rocks} đá (${rockTiles} là Ô lớp decor chiếm ${rockTileCells} ô, ${rockImages} sprite) thay ${st2.rockCells} ô đá (${realRockKinds}/${rockKinds.length} loại), ô đá mặc định còn ${rockTilesLeft}, ghi ô ${Number(st2.putMs ?? 0).toFixed(1)} ms / áp dụng ${Number(st2.applyMs).toFixed(1)} ms` : ""}${thamTiles > 0 ? `; ${thamTiles} thảm là Ô lớp decor (bỏ ${thamOcc} vì ô nguồn không trống)` : ""}`,
       );
+    }
+
+    // #2612: không cờ thì bản đồ chưa duyệt giữ cây mặc định, bản đồ đã duyệt vẫn rải (gói THẬT)
+    for (const [mapId, want] of [
+      ["u_hung_linh", "kept"],
+      ["liet_ho_hoang", "kept"],
+      ["linh_vien_son", "kept"],
+      ["lac_ha", "done"],
+    ] as const) {
+      await T.send("Page.navigate", { url: "about:blank" });
+      await T.send("Page.navigate", {
+        url: `http://127.0.0.1:${PORT}/?map=${mapId}&crowd=3&debug=1&visual=1`,
+      });
+      await T.waitFor(
+        `!!window.__scene && !!window.__scene.state?.players`,
+        "cảnh dựng xong",
+        60000,
+      );
+      await mustBeOnMap(mapId);
+      await T.waitFor(
+        `!!window.__scene.scenery && window.__scene.scenery.state !== "running"`,
+        "cảnh quan quyết xong",
+        45000,
+      );
+      const st3 = JSON.parse(String(await ev(`JSON.stringify(window.__scene.scenery)`)));
+      must(
+        st3.state === want && (want === "done" || st3.source === "none"),
+        `${mapId} không cờ: muốn ${want}, đang ${JSON.stringify(st3)}`,
+      );
+      ok(`${mapId} không cờ: ${st3.state} (${st3.source})`);
     }
 
     // ---------------------------------------------------------------- 6. L1b: gói có `scenery.json`
@@ -887,6 +916,75 @@ async function main() {
     must(bf.hashSame, "khung ngoài ảnh: map.tiles đổi");
     ok(
       `gói có khung ngoài ảnh: giữ ${defaults} cây mặc định, lý do "${bf.s.error}", va chạm không đổi`,
+    );
+
+    // ---------------------------------------------------------------- 8. #2628: hiệu ứng thêm của gói (`fx`), cờ riêng `?sceneryfx=1`, MẶC ĐỊNH TẮT
+    // Bậc của kịch bản là "mid" (`tg_quality`): `TIER_MAX_FX.mid` = 1 nên `lac_ha` (gói thật, dòng `fx` đầu `canh_dao_roi` = `petals`) có ĐÚNG một bộ hạt thêm, 6 hạt / giây
+    // (nhịp 12 hạt / 6 = 2 s). `weather=1` vì `debug=1` tắt thời tiết (cờ `weatherPaused` chung cho thời tiết gốc và hiệu ứng thêm).
+    sceneryMode = "real";
+    const openFx = async (flag: string) => {
+      await T.send("Page.navigate", {
+        url: `http://127.0.0.1:${PORT}/?map=lac_ha&crowd=3&debug=1&visual=1&scenery=1&weather=1${flag}`,
+      });
+      await T.waitFor(
+        `!!window.__scene && !!window.__scene.state?.players`,
+        "cảnh dựng xong",
+        60000,
+      );
+      await T.waitFor(
+        `!!window.__scene.scenery && window.__scene.scenery.state !== "running"`,
+        "cảnh quan rải xong",
+        60000,
+      );
+      await mustBeOnMap("lac_ha");
+    };
+    await openFx("");
+    const fx0 = JSON.parse(
+      String(
+        await ev(
+          `JSON.stringify({ fx: window.__scene.scenery.fx ?? null, run: window.__scene.sceneryFx ?? null, src: window.__scene.scenery.source })`,
+        ),
+      ),
+    ) as { fx: unknown; run: unknown; src: string };
+    must(fx0.src === "pack", `lac_ha phải rải bằng gói thật (source ${fx0.src})`);
+    must(
+      fx0.fx === null && fx0.run === null,
+      `mặc định (không ?sceneryfx=1) phải KHÔNG có hiệu ứng thêm: ${JSON.stringify(fx0)}`,
+    );
+    ok("không ?sceneryfx=1: không có hiệu ứng thêm (scenery.fx vắng, sceneryFx null)");
+
+    await openFx("&sceneryfx=1");
+    const FX_STATE = `JSON.stringify({ fx: window.__scene.scenery.fx, admitted: window.__scene.fx.stats().admitted })`;
+    type FxState = {
+      fx: { emitters: { id: string; kind: string; rate: number }[]; played: number };
+      admitted: number;
+    };
+    await T.waitFor(
+      `!!window.__scene.scenery.fx && window.__scene.scenery.fx.played >= 1`,
+      "bộ hạt thêm phát lần đầu",
+      30000,
+    );
+    const fxa = JSON.parse(String(await ev(FX_STATE))) as FxState;
+    must(
+      fxa.fx.emitters.length === 1 &&
+        fxa.fx.emitters[0]!.kind === "petals" &&
+        fxa.fx.emitters[0]!.rate === 6 &&
+        fxa.fx.emitters[0]!.id === "lac_ha.fx.canh_dao_roi",
+      `bậc Vừa phải có ĐÚNG một bộ hạt thêm (petals, 6 hạt / giây): ${JSON.stringify(fxa.fx.emitters)}`,
+    );
+    // lần phát THỨ HAI theo đồng hồ thật (nhịp riêng ~2 s): bộ hạt thêm phát LẶP, không chỉ một lần; ngân sách hạt của hệ hiệu ứng thật sự nhận thêm
+    await T.waitFor(
+      `window.__scene.scenery.fx.played >= ${fxa.fx.played + 1}`,
+      "bộ hạt thêm phát lần hai",
+      30000,
+    );
+    const fxb = JSON.parse(String(await ev(FX_STATE))) as FxState;
+    must(
+      fxb.admitted > fxa.admitted,
+      `hệ hiệu ứng không nhận thêm hạt giữa hai lần phát (admitted ${fxa.admitted} -> ${fxb.admitted})`,
+    );
+    ok(
+      `?sceneryfx=1 ở bậc Vừa: 1 bộ hạt thêm (${fxa.fx.emitters[0]!.kind}, ${fxa.fx.emitters[0]!.rate} hạt / giây), phát ${fxb.fx.played} lần, ngân sách nhận thêm ${fxb.admitted - fxa.admitted} lượt`,
     );
 
     must(T.errors.length === 0, `lỗi trang: ${T.errors.slice(0, 3).join(" | ")}`);

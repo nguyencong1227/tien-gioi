@@ -2,11 +2,16 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { MAPS, getMap, isDungeonMap } from "@tien-gioi/shared";
 import {
+  LEAK_CHURN_PLAN,
   LEAK_MAP_IDS,
+  avatarLoadError,
   LEAK_WARMUP_CYCLES,
   evaluateLeakResults,
+  leakPlan,
+  readAvatarDefault,
   rebuildMapExpr,
 } from "./leak-test.mjs";
+import { AVATAR_LAYERS_DEFAULT, parseAvatarLayers } from "../src/gfx/avatar/avatar-flag";
 
 describe("evaluateLeakResults (kiểm tra rò rỉ tài nguyên client)", () => {
   it("trả về ok = true khi tài nguyên ổn định và không vượt ngân sách", () => {
@@ -179,5 +184,61 @@ describe("leak-test đi qua nhiều bản đồ (#408 bước 4)", () => {
     // id không tra được: phải ném (không im lặng dựng lại bản đồ cũ => xanh giả)
     expect(() => run("khong_co")).toThrow(/khong_co/);
     expect(calls).toEqual(["build"]);
+  });
+
+  it("chế độ avatar=lop tạm dừng driver trả đủ bot về TRƯỚC mốc initial rồi bật lại cho pha đo (tránh lệch +churnCount giữa initial và final)", () => {
+    const src = readFileSync(new URL("./leak-test.mjs", import.meta.url), "utf8");
+    const initIdx = src.indexOf("const initial = await readMetrics();");
+    const finalIdx = src.indexOf("const final = await readMetrics();");
+    expect(initIdx).toBeGreaterThan(0);
+    expect(finalIdx).toBeGreaterThan(initIdx);
+    const beforeInit = src.slice(0, initIdx);
+    const between = src.slice(initIdx, finalIdx);
+    expect(beforeInit).toContain("__tgAvatarDriver.stop()");
+    expect(between).toContain("__tgAvatarDriver.start(");
+    expect(between).toContain("__tgAvatarDriver.stop()");
+  });
+});
+
+describe("leak-test theo cờ ngoại hình (#2610)", () => {
+  it("đọc đúng hằng mặc định của avatar-flag.ts, thiếu thì ném", () => {
+    expect(readAvatarDefault()).toBe(AVATAR_LAYERS_DEFAULT);
+    expect(readAvatarDefault("export const AVATAR_LAYERS_DEFAULT: boolean = true;")).toBe(true);
+    expect(() => readAvatarDefault("")).toThrow(/AVATAR_LAYERS_DEFAULT/);
+  });
+
+  it("chế độ khớp parseAvatarLayers ở cả hai giá trị hằng", () => {
+    const raws = ["", "crowd=3", "avatar=lop", "&avatar=cu", "?avatar=x", "avatar=cu&avatar=lop"];
+    for (const def of [false, true])
+      for (const raw of raws)
+        expect(leakPlan(raw, def).avatarMode, `${raw} ${def}`).toBe(
+          parseAvatarLayers(raw.replace(/^[?&]/, ""), def),
+        );
+  });
+
+  it("bật mà thiếu crowd thì thêm bot; có crowd hoặc tắt thì giữ nguyên", () => {
+    expect(leakPlan(undefined, false).query).toBe("");
+    expect(leakPlan(undefined, true).query).toBe("&crowd=30&looks=many");
+    expect(leakPlan("avatar=lop", false).query).toBe("&avatar=lop&crowd=30&looks=many");
+    expect(leakPlan("?crowd=5&avatar=lop", false).query).toBe("&crowd=5&avatar=lop");
+    expect(leakPlan("avatar=cu", true).query).toBe("&avatar=cu");
+  });
+});
+
+describe("leak-test: pha đo phải có bot ra / vào (#2610)", () => {
+  const ok = { ticks: 20, turns: 5, slashes: 3, left: 4 };
+  it("đỏ khi không có tải hoặc không bot nào ra / vào", () => {
+    expect(avatarLoadError(ok)).toBeNull();
+    for (const k of ["ticks", "turns", "slashes"])
+      expect(avatarLoadError({ ...ok, [k]: 0 })).toMatch(/tải/);
+    expect(avatarLoadError({ ...ok, left: 0 })).toMatch(/ra \/ vào/);
+  });
+
+  it("kế hoạch ra / vào ngắn hơn pha đo, và được truyền vào lần start() của pha đo", () => {
+    expect(LEAK_CHURN_PLAN.churnEveryMs).toBeLessThanOrEqual(600);
+    expect(LEAK_CHURN_PLAN.churnAwayMs).toBeLessThan(LEAK_CHURN_PLAN.churnEveryMs);
+    const src = readFileSync(new URL("./leak-test.mjs", import.meta.url), "utf8");
+    const between = src.slice(src.indexOf("const initial = await readMetrics();"));
+    expect(between).toContain("__tgAvatarDriver.start(${JSON.stringify(LEAK_CHURN_PLAN)})");
   });
 });

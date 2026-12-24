@@ -150,7 +150,7 @@ Chống lạm dụng: cấp chỉ ở máy chủ và chỉ qua `grantCosmetic` (
 - Ngoại hình không đụng chỉ số, cân bằng, rơi đồ, nhiệm vụ, hội thoại; `statsFor` không đọc `Look`; hộ phù vẫn là vòng sáng; ba ô riêng (`boots / jade / treasure`) vẫn riêng: ngoại trang `boots` là **ô hình thức khác** (đừng nhầm với hài trang bị).
 - PK / thách đấu: ngoại hình không che tên đạo hiệu và danh hiệu (thanh tên vẽ riêng, như nay).
 - Không chữ Hán, không chữ lạ trên hình; không chép nhân vật / trang phục / logo của tác phẩm nào (mục 78): kiểu dáng theo mô-típ chung tu tiên (mục 78 / 79), nguồn cảm hứng ghi `docs/art/NGUON_CAM_HUNG_2D.md`. Hình mới tự làm bằng mã, kèm `CREDITS.md` và test canh.
-- **Tính năng đi sau cờ:** `AVATAR_LAYERS` (client, mặc định TẮT trên bản chạy thật cho tới khi người dùng duyệt) để ghép lớp, tủ đồ, tạo nhân vật mới không đổi gì cho người chơi hiện tại; cờ tắt = hành vi hôm nay nguyên vẹn (mọi PR giữ được điều này, có test).
+- **Tính năng đi sau cờ:** `AVATAR_LAYERS` (client, mặc định TẮT trên bản chạy thật cho tới khi người dùng duyệt) để ghép lớp, tủ đồ, tạo nhân vật mới không đổi gì cho người chơi hiện tại; cờ tắt = hành vi hôm nay nguyên vẹn (mọi PR giữ được điều này, có test). Hằng mặc định là `AVATAR_LAYERS_DEFAULT` (`client/src/gfx/avatar/avatar-flag.ts`); URL ghi đè hằng: `?avatar=lop` bật, `?avatar=cu` quay lại hình cũ (kể cả sau khi hằng đổi thành `true`), giá trị khác theo hằng (#2593).
 
 ## 10. Phân việc, thứ tự, kiểm thử
 

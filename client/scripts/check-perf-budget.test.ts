@@ -9,10 +9,13 @@ import {
   validatePackFilePath,
   checkWorstCaseTextureMemoryByTier,
   checkAvatarMemory,
+  decodedSheetBytes,
   checkBundleGzip,
   checkTotalJsGzip,
   MAP_FILES_CHUNK_RE,
   LAZY_UI_CHUNK_RE,
+  onDemandEntries,
+  onDemandOwner,
   findStartupChunk,
   checkAtlasTileset,
   checkAiAssets,
@@ -26,6 +29,7 @@ import {
   checkPerfBudget,
 } from "./check-perf-budget.mjs";
 import { writePacksManifest } from "./build-packs.mjs";
+import { Surface } from "./avatar/surface.mjs";
 
 describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", () => {
   it("readPngDimensions: đọc chính xác kích thước PNG từ header IHDR", () => {
@@ -1545,5 +1549,242 @@ describe("#2091: mốc XEM LẠI `totalJsWarnKb`: tổng mã trên mốc mà cò
     } finally {
       fs.rmSync(tmpRoot, { recursive: true, force: true });
     }
+  });
+});
+
+describe("#2576: chunk UI NẠP THEO NHU CẦU (ui-sect-panel-*.js) có trần RIÊNG theo tên ở `lazyOnDemand`, tách khỏi trần TỔNG và `lazyUiGzipKb`", () => {
+  const noise = (n: number, seed: number) => {
+    let x = seed;
+    return Buffer.from(
+      Array.from({ length: n }, () => {
+        x = (Math.imul(x, 1103515245) + 12345) >>> 0;
+        return (x >>> 16) & 255;
+      }),
+    );
+  };
+  const withDist = <T>(files: Record<string, number>, fn: (distDir: string) => T): T => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-test-dist-ondemand-"));
+    const assetsDir = path.join(tmpDir, "assets");
+    fs.mkdirSync(assetsDir, { recursive: true });
+    try {
+      let seed = 23;
+      for (const [name, bytes] of Object.entries(files))
+        fs.writeFileSync(path.join(assetsDir, name), noise(bytes, (seed += 19)));
+      return fn(tmpDir);
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  };
+  const KB = 1024;
+  const LIM = { "ui-sect-panel": 11 };
+
+  it("onDemandEntries: chỉ nhận tên hợp lệ + trần số dương hữu hạn; bỏ tên dành riêng (ui-panels, map-files), tên lạ kiểu, khoá nguy hiểm; không nhận mảng / null", () => {
+    expect(onDemandEntries(LIM).map((e) => [e.name, e.limitKb])).toEqual([["ui-sect-panel", 11]]);
+    for (const bad of [
+      undefined,
+      null,
+      [],
+      "ui-sect-panel",
+      5,
+      { "ui-panels": 10 },
+      { "map-files": 10 },
+      { "UI-Sect": 10 },
+      { "1ui": 10 },
+      { ui_sect: 10 },
+      { "ui sect": 10 },
+      { "ui-sect-panel": "11" },
+      { "ui-sect-panel": 0 },
+      { "ui-sect-panel": -3 },
+      { "ui-sect-panel": NaN },
+      { "ui-sect-panel": Infinity },
+      JSON.parse('{"__proto__": 10}'),
+    ])
+      expect(onDemandEntries(bad), JSON.stringify(bad)).toEqual([]);
+  });
+
+  it("onDemandOwner khớp CHẶT `<tên>-<băm>.js`; tên gần giống KHÔNG được miễn; tên dài nhất trước", () => {
+    const both = onDemandEntries({ "ui-sect": 5, "ui-sect-panel": 11 });
+    expect(onDemandOwner(both, "ui-sect-panel-DMwu_Q-1.js")).toBe("ui-sect-panel"); // không rơi vào `ui-sect`
+    expect(onDemandOwner(both, "ui-sect-xyz.js")).toBe("ui-sect");
+    const e = onDemandEntries(LIM);
+    expect(onDemandOwner(e, "ui-sect-panel-DMwu_Q-1.js")).toBe("ui-sect-panel");
+    for (const bad of [
+      "ui-sect-panel.js", // không băm
+      "ui-sect-panel-.js",
+      "xui-sect-panel-a.js", // neo đầu
+      "ui-sect-panel-a.js.map", // neo cuối
+      "ui-sect-panel-a.css",
+      "ui-sect-panel-a b.js",
+      "ui-sect-tabs-a.js", // tên khác
+      "ui-panels-a.js", // chunk nạp lười khác không lẫn sang
+      "index-a.js",
+    ])
+      expect(onDemandOwner(e, bad), bad).toBeNull();
+  });
+
+  it("chunk khớp tên được TÁCH khỏi tổng MÃ và kiểm với trần riêng; vượt trần riêng thì onDemand.ok = false mà trần tổng vẫn xanh", () => {
+    withDist({ "index-a.js": 6 * KB, "ui-sect-panel-q.js": 9 * KB }, (d) => {
+      const r = checkTotalJsGzip(d, 1000, undefined, undefined, undefined, LIM);
+      expect(r.files.map((f) => f.file)).toEqual(["index-a.js"]);
+      expect(r.onDemand).toHaveLength(1);
+      const c = r.onDemand![0]!;
+      expect([c.name, c.limitKb, c.ok, c.warning]).toEqual(["ui-sect-panel", 11, true, null]);
+      expect(c.files.map((f) => f.file)).toEqual(["ui-sect-panel-q.js"]);
+      expect(c.gzipKb).toBeGreaterThan(8);
+      expect(r.gzipKb + c.gzipKb).toBeCloseTo(checkTotalJsGzip(d, 1000).gzipKb, 1);
+      // trần riêng thấp hơn số đo: đỏ riêng chunk đó
+      const over = checkTotalJsGzip(d, 1000, undefined, undefined, undefined, {
+        "ui-sect-panel": 5,
+      });
+      expect(over.onDemand![0]!.ok).toBe(false);
+      expect(over.ok).toBe(true);
+    });
+  });
+
+  it("FAIL-SAFE: không khai `lazyOnDemand` (hoặc sai kiểu / tên không khớp) thì chunk tính đủ vào tổng MÃ; chunk lạ không có tên trong bảng cũng vậy", () => {
+    withDist(
+      { "index-a.js": 6 * KB, "ui-sect-panel-q.js": 9 * KB, "ui-other-z.js": 4 * KB },
+      (d) => {
+        const all = checkTotalJsGzip(d, 1000).gzipKb;
+        expect(checkTotalJsGzip(d, 1000).onDemand).toBeNull();
+        for (const odd of [undefined, null, [], "x", { "ui-sect-panel": "11" }]) {
+          const r = checkTotalJsGzip(d, 1000, undefined, undefined, undefined, odd as never);
+          expect(r.gzipKb, JSON.stringify(odd)).toBe(all);
+          expect(r.onDemand, JSON.stringify(odd)).toBeNull();
+        }
+        // khai MỘT tên: chỉ chunk của tên đó được miễn, `ui-other-z.js` vẫn nằm trong tổng
+        const r = checkTotalJsGzip(d, 1000, undefined, undefined, undefined, LIM);
+        expect(r.files.map((f) => f.file)).toEqual(["index-a.js", "ui-other-z.js"]);
+        expect(r.onDemand![0]!.files.map((f) => f.file)).toEqual(["ui-sect-panel-q.js"]);
+      },
+    );
+  });
+
+  it("khai tên mà dist không có chunk (đổi tên / gộp chunk): cảnh báo, KHÔNG miễn gì; chunk đổi tên rơi lại vào tổng MÃ", () => {
+    withDist({ "index-a.js": 6 * KB, "ui-sect-tabs-q.js": 9 * KB }, (d) => {
+      const r = checkTotalJsGzip(d, 1000, undefined, undefined, undefined, LIM);
+      expect(r.onDemand![0]!.files).toEqual([]);
+      expect(r.onDemand![0]!.warning).toMatch(/Không thấy chunk UI theo nhu cầu "ui-sect-panel"/);
+      expect(r.files.map((f) => f.file)).toEqual(["index-a.js", "ui-sect-tabs-q.js"]);
+    });
+  });
+
+  it("chunk `ui-panels-*.js` và `map-files-*.js` vẫn theo luật riêng của chúng, không bị `lazyOnDemand` nuốt", () => {
+    withDist(
+      {
+        "index-a.js": 4 * KB,
+        "ui-panels-p.js": 5 * KB,
+        "map-files-m.js": 3 * KB,
+        "ui-sect-panel-q.js": 6 * KB,
+      },
+      (d) => {
+        const r = checkTotalJsGzip(d, 1000, 50, 45, undefined, LIM);
+        expect(r.files.map((f) => f.file)).toEqual(["index-a.js"]);
+        expect(r.mapFiles!.files.map((f) => f.file)).toEqual(["map-files-m.js"]);
+        expect(r.lazyUi!.files.map((f) => f.file)).toEqual(["ui-panels-p.js"]);
+        expect(r.onDemand![0]!.files.map((f) => f.file)).toEqual(["ui-sect-panel-q.js"]);
+      },
+    );
+  });
+
+  it("checkPerfBudget: `lazyOnDemand` miễn chunk khỏi tổng, vượt trần riêng thì ĐỎ nêu tên chunk, thiếu khai báo thì không miễn", () => {
+    const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "tg-test-ondemand-budget-"));
+    const assetsDir = path.join(tmpRoot, "assets");
+    const packsDir = path.join(tmpRoot, "packs");
+    const budgetPath = path.join(tmpRoot, "perf-budget.json");
+    fs.mkdirSync(assetsDir, { recursive: true });
+    fs.writeFileSync(path.join(assetsDir, "atlas.png"), Buffer.alloc(5000));
+    const budgetOf = (staticPart: Record<string, unknown>) =>
+      JSON.stringify({
+        static: {
+          startupGzipKb: 1000,
+          atlasTilesetKb: 1024,
+          textureMemoryMb: { low: 48, mid: 80, high: 128 },
+          ...staticPart,
+        },
+        packs: { core: { maxKb: 2048 }, map: { maxKb: 2048 }, hdMaxFactor: 3 },
+      });
+    try {
+      withDist({ "index-sample.js": 8 * KB, "ui-sect-panel-xyz.js": 9 * KB }, (distDir) => {
+        const run = () =>
+          checkPerfBudget({
+            budgetPath,
+            distDir,
+            assetsDir,
+            packsDir,
+            manifestPath: path.join(packsDir, "manifest.json"),
+          });
+        // 1. Trần mã chỉ vừa phần mã (~8 KB); chunk theo nhu cầu 9 KB dưới trần riêng 11: XANH
+        fs.writeFileSync(budgetPath, budgetOf({ totalJsGzipKb: 12, lazyOnDemand: LIM }));
+        const ok = run();
+        expect(ok.errors).toEqual([]);
+        expect(ok.warnings).toEqual([]);
+        expect(ok.totalJs?.onDemand?.[0]?.files.map((f) => f.file)).toEqual([
+          "ui-sect-panel-xyz.js",
+        ]);
+        // 2. Trần riêng thấp hơn số đo: ĐỎ nêu tên chunk; trần tổng mã vẫn xanh
+        fs.writeFileSync(
+          budgetPath,
+          budgetOf({ totalJsGzipKb: 12, lazyOnDemand: { "ui-sect-panel": 5 } }),
+        );
+        const over = run();
+        expect(over.ok).toBe(false);
+        expect(
+          over.errors.some(
+            (e) =>
+              e.includes("Chunk UI theo nhu cầu ui-sect-panel") &&
+              e.includes("ui-sect-panel-xyz.js"),
+          ),
+        ).toBe(true);
+        expect(over.errors.some((e) => e.includes("Tổng JS"))).toBe(false);
+        // 3. Không khai `lazyOnDemand`: chunk tính đủ vào tổng mã nên trần 12 KB đỏ (không miễn ngầm)
+        fs.writeFileSync(budgetPath, budgetOf({ totalJsGzipKb: 12 }));
+        const none = run();
+        expect(none.ok).toBe(false);
+        expect(none.errors.some((e) => e.includes("Tổng JS"))).toBe(true);
+        expect(none.totalJs?.onDemand).toBeNull();
+      });
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("decodedSheetBytes: byte RAM thực giữ của một tờ lớp (dạng chỉ số màu, #2580)", () => {
+  const sheet = (w: number, h: number, fill: (s: any) => void) => {
+    const surf = new Surface(w, h);
+    fill(surf);
+    const buf = surf.toPNG();
+    return { buf, dim: { width: w, height: h } };
+  };
+  const put = (s: any, x: number, y: number, r: number, g: number, b: number, a = 255) => {
+    const o = (y * s.w + x) * 4;
+    s.data[o] = r;
+    s.data[o + 1] = g;
+    s.data[o + 2] = b;
+    s.data[o + 3] = a;
+  };
+
+  it("alpha 0 / 255 và <= 255 màu: w * h byte chỉ số + 4 byte mỗi mục bảng màu (kể cả mục 0)", () => {
+    const { buf, dim } = sheet(100, 20, (s) => {
+      put(s, 0, 0, 1, 2, 3);
+      put(s, 5, 5, 4, 5, 6);
+      put(s, 6, 5, 1, 2, 3); // màu lặp không tính thêm
+    });
+    expect(decodedSheetBytes(buf, dim)).toBe(100 * 20 + 3 * 4);
+  });
+
+  it("có điểm bán trong suốt, hoặc hơn 255 màu đặc, hoặc PNG không giải mã được: RGBA w * h * 4", () => {
+    const semi = sheet(10, 10, (s) => put(s, 1, 1, 1, 2, 3, 128));
+    expect(decodedSheetBytes(semi.buf, semi.dim)).toBe(400);
+    const many = sheet(32, 32, (s) => {
+      for (let i = 0; i < 256; i++) put(s, i % 32, Math.floor(i / 32), i, 7, 9);
+    });
+    expect(decodedSheetBytes(many.buf, many.dim)).toBe(32 * 32 * 4);
+    const ok255 = sheet(32, 32, (s) => {
+      for (let i = 0; i < 255; i++) put(s, i % 32, Math.floor(i / 32), i, 7, 9);
+    });
+    expect(decodedSheetBytes(ok255.buf, ok255.dim)).toBe(32 * 32 + 256 * 4);
+    expect(decodedSheetBytes(Buffer.from("không phải PNG"), { width: 8, height: 8 })).toBe(256);
   });
 });

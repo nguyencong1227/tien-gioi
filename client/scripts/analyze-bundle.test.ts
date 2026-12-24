@@ -455,4 +455,32 @@ describe("M7.15: analyze-bundle (Phân tích thành phần gói tải JavaScript
     );
     expect(md).toContain("| 1 | `client/src/ui.ts` | 137.18 KiB | ~35.26 KiB | 37.39 KiB |");
   });
+
+  it("budgetFigures (#2576): chunk UI theo nhu cầu khớp `lazyOnDemand` KHÔNG tính vào trần MÃ (cùng luật `checkTotalJsGzip`); không khai thì tính đủ", () => {
+    const noise = (n: number, seed: number) => {
+      let x = seed;
+      let out = "";
+      for (let i = 0; i < n; i++) {
+        x = (Math.imul(x, 1103515245) + 12345) >>> 0;
+        out += String.fromCharCode(97 + ((x >>> 16) % 26));
+      }
+      return out;
+    };
+    const chunks = [
+      { fileName: "assets/index-a.js", code: noise(20000, 1) },
+      { fileName: "assets/ui-sect-panel-b.js", code: noise(12000, 2) },
+      { fileName: "assets/ui-sect-panel.js", code: noise(3000, 3) }, // không băm: KHÔNG được miễn
+    ];
+    const none = budgetFigures(chunks, 100, undefined, undefined);
+    expect(none.onDemandGzipKb).toBe(0);
+    const f = budgetFigures(chunks, 100, undefined, undefined, { "ui-sect-panel": 11 });
+    expect(f.onDemandGzipKb).toBeGreaterThan(5);
+    expect(f.codeGzipKb).toBeLessThan(none.codeGzipKb);
+    expect(f.codeGzipKb + f.onDemandGzipKb).toBeGreaterThan(none.codeGzipKb - 0.5);
+    // tên sai kiểu: không miễn
+    expect(
+      budgetFigures(chunks, 100, undefined, undefined, { "ui-sect-panel": "11" } as never)
+        .codeGzipKb,
+    ).toBe(none.codeGzipKb);
+  });
 });

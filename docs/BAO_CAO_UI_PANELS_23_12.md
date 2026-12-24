@@ -164,3 +164,15 @@ Mỗi dòng dưới đây là số đo **dựng thật bằng `vite build` produ
 1. **KHÔNG nâng trần `lazyUiGzipKb` làm việc đầu tiên.**
 2. **Bước 1 (nhanh, rủi ro thấp nhất, không đổi ngân sách):** Giao B làm **Ứng viên 1 (`E4b`)** tách mã `?debug=1` + `?ambush=mock` ra `ui-debug-mock` -> hạ ngay `ui-panels` về **`41,54 / 45 KB`** (`+3,46 KB` dư), `totalJs` giữ sâu dưới `576` (`569,86 KB`), người chơi thật giảm ngay `-2,12 KB` tải nền.
 3. **Bước 2 (giải phóng dài hạn ~9 KB, chốt cấu trúc cho phần còn lại của đợt 4):** Nếu A đồng ý tách khái niệm trong `check-perf-budget.mjs` thành **chunk UI prefetch (`ui-panels-*`)** và **chunk UI on-demand (không prefetch, có trần riêng fail-safe)**, giao B làm **Ứng viên 2 (`E3`, Tông môn `-8,80 KB`, 0 chunk chung, chỉ prefetch khi `player.sect !== ""`)** -> đưa `ui-panels` xuống **`~32,7 KB`** (nếu ghép sau `E4b`) với `0` tăng `totalJs` và giảm gần `11 KB` tải nền cho mọi người chơi chưa vào tông môn.
+
+---
+
+## 9. Đã làm (cập nhật 24/12)
+
+- **Ứng viên 1 (E4b)**: xong ở #2540 (`ui-debug-mock`, issue #2516).
+- **Ứng viên 2 (E3, issue #2576)**: hai tab Kho đồ / Nội vụ của Tông môn (`panels/sect-tabs.ts` kéo `sect-hall`, `sect-hall-ui`, `sect-vault`) nằm ở chunk RIÊNG `ui-sect-panel-<băm>.js` (`client/src/ui-sect-panel.ts`, `sectPanelLoader` trong `panels-loader.ts`), NẠP THEO NHU CẦU: không tải sẵn cho mọi người, chỉ hẹn tải sẵn lúc rảnh khi người chơi CÓ tông môn (`onSect`, một lần mỗi phiên).
+  - Số đo dựng thật (`check:budget`, gzip mức 9): `ui-panels` **41,66 -> 32,87 KB** (-8,79); chunk mới **9,50 KB** (0 chunk chung phát sinh, đúng dự đoán của E3); `totalJs` 572,44 -> 572,58 KB (chunk mới được tách khỏi tổng bằng trần riêng).
+  - `client/perf-budget.json`: khoá mới `static.lazyOnDemand` = `{ "ui-sect-panel": 11 }` (số đo x 1,10 làm tròn lên KiB). **`lazyUiGzipKb` (45) và `totalJsGzipKb` (584) KHÔNG nâng.** `check-perf-budget.mjs` (`onDemandEntries`, `onDemandOwner`, `checkTotalJsGzip` tham số thứ sáu) và `analyze-bundle.mjs` cùng luật: chunk có tên trong bảng được tách khỏi tổng MÃ và kiểm với trần riêng; chunk KHÔNG có tên trong bảng (kể cả chunk đổi tên) tính đủ vào tổng như mọi chunk lạ (fail-safe); tên trùng `ui-panels` / `map-files` hoặc trần sai kiểu bị bỏ qua.
+  - Người chơi: người chưa vào tông môn không bao giờ tải chunk này; người có tông môn tải sẵn lúc rảnh nên lần mở tab đầu thường không chờ; mở tab trước khi chunk về thì chờ cùng một lời hứa, hàng đợi giữ thứ tự tin, tải lỗi báo "Chưa tải được tab này" và lần mở sau thử lại (`e2e:bang-nap-luoi`).
+- **Ứng viên 3**: chưa làm.
+

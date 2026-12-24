@@ -18,7 +18,10 @@ Cách chụp (Chrome thật, bậc Vừa, DPR 1, HUD ẩn, nhân vật ngoài kh
 | Ma Xà Hoang | `ma_xa_hoang-360x640.webp` | `ma_xa_hoang-1366x768.webp` |
 | Triều Khư | `trieu_khu-360x640.webp` | `trieu_khu-1366x768.webp` |
 | U Hồn Điện | `u_hon_dien-360x640.webp` | `u_hon_dien-1366x768.webp` |
+| U Hùng Lĩnh | `u_hung_linh-360x640.webp` | `u_hung_linh-1366x768.webp` |
+| Liệt Hổ Hoang | `liet_ho_hoang-360x640.webp` | `liet_ho_hoang-1366x768.webp` |
+| Linh Viên Sơn | `linh_vien_son-360x640.webp` | `linh_vien_son-1366x768.webp` |
 
-Đủ 12 / 12 bản đồ có gói thật (24 ảnh). Chụp lại 19/12/2026 SAU `#2286` (5 tờ cuối) + `#2294` (sửa nét đợt 2) theo yêu cầu của A. `bi_canh_linh_hu` (bí cảnh) GIỮ cây mặc định, ngoài L5. Ảnh `docs/screenshots/canh-quan-*-tat-bat.webp` cũ (18/12) dùng hình TẠM `tg_tree` nên KHÔNG dùng để duyệt.
+Đủ 15 / 15 bản đồ có gói thật (30 ảnh); ba bản đồ cuối bảng chụp 24/12/2026. Mười hai bản đồ đầu chụp lại 19/12/2026 SAU `#2286` (5 tờ cuối) + `#2294` (sửa nét đợt 2) theo yêu cầu của A. `bi_canh_linh_hu` (bí cảnh) GIỮ cây mặc định, ngoài L5. Ảnh `docs/screenshots/canh-quan-*-tat-bat.webp` cũ (18/12) dùng hình TẠM `tg_tree` nên KHÔNG dùng để duyệt.
 
 Chạy lại khi hình đổi nữa: `node client/scripts/chup-duyet-canh-quan.mjs --out /tmp/anh-duyet && python3 client/scripts/ghep-duyet-canh-quan.py /tmp/anh-duyet docs/screenshots/canh-quan-duyet` (mặc định chụp MỌI bản đồ có `scenery.json` thật).

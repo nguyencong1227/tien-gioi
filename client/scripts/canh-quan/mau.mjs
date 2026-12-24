@@ -58,6 +58,7 @@ const MAU = {
   sò: 0xf0c0c0,
   cáo: 0xd87a3a,
   thu: 0xd89a3a,
+  trà: 0x4a6a34,
 };
 /** Sắc thái: [pha với màu, tỉ lệ, bù bão hoà?] hoặc hàm chỉnh. */
 const SAC = {
@@ -91,9 +92,11 @@ const SAC = {
   úng: [0x4a4030, 0.3],
   nắng: [0xe8b860, 0.15],
   ánh: [0xffffff, 0.2],
+  // giá: phủ một lớp sương giá, ngả trắng lam nhưng còn sắc gốc
+  giá: [0xdfeaf2, 0.32],
 };
-/** Từ tả HÌNH DÁNG lẫn trong tên biến thể ("đen gãy mũi", "in sâu", "phủ tuyết"): không phải màu, bỏ qua. */
-const BO_QUA = new Set(["phủ", "in", "nông", "sâu", "gãy", "mũi"]);
+/** Từ tả HÌNH DÁNG lẫn trong tên biến thể ("đen gãy mũi", "in sâu", "phủ tuyết", "hoa cam", "nâu gai", "cam vằn"): không phải màu, bỏ qua. */
+const BO_QUA = new Set(["phủ", "in", "nông", "sâu", "gãy", "mũi", "hoa", "gai", "vằn"]);
 const GHEP = [
   ["hổ", "phách"],
   ["bạc", "hà"],

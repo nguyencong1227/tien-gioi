@@ -1,10 +1,13 @@
+import { spawn } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import http from "node:http";
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { launchChrome, cdpWaitMs, DEFAULT_CDP_TIMEOUT_MS } from "./e2e-chrome";
+import { writeExecutable } from "../../tools/test/write-executable";
 
 /** Tìm một cổng TCP rảnh cục bộ. */
 async function freePort(): Promise<number> {
@@ -91,7 +94,7 @@ describe("e2e-chrome: helper dựng Chrome với chẩn đoán và tự thử l�
     const argsFile = path.join(tmpDir, "args-basic.json");
     const fakeExe = path.join(tmpDir, "fake-chrome-args");
     // Chrome giả (thực thi được): ghi các cờ nhận được rồi mở /json ở đúng cổng --remote-debugging-port
-    writeFileSync(
+    writeExecutable(
       fakeExe,
       `#!/usr/bin/env node
 const fs = require("node:fs");
@@ -105,7 +108,6 @@ http.createServer((req, res) => {
 }).listen(port, "127.0.0.1");
 setInterval(() => {}, 1000);
 `,
-      { mode: 0o755 },
     );
 
     const launched = await launchChrome({
@@ -519,5 +521,215 @@ setInterval(() => {}, 1000);
     expect(logs).not.toContain("đã dựng lại Chrome lần 2");
 
     launched.kill();
+  });
+
+  describe("dọn nhóm Chrome và userDataDir khi node thoát hoặc nhận tín hiệu (#2621)", () => {
+    const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+    const e2eChromePath = path.resolve(
+      path.dirname(fileURLToPath(import.meta.url)),
+      "e2e-chrome.ts",
+    );
+
+    const alive = (pid: number) => {
+      if (!Number.isInteger(pid) || pid <= 1) return false;
+      try {
+        process.kill(pid, 0);
+        return true;
+      } catch {
+        return false;
+      }
+    };
+
+    const waitUntil = async (pred: () => boolean, ms = 5000) => {
+      const end = Date.now() + ms;
+      while (!pred() && Date.now() < end) {
+        await new Promise((r) => setTimeout(r, 25));
+      }
+      return pred();
+    };
+
+    const runChildCase = async (mode: "SIGTERM" | "throw") => {
+      const port = await freePort();
+      const profileDir = mkdtempSync(path.join(tmpDir, `profile-${mode.toLowerCase()}-`));
+      const infoFile = path.join(tmpDir, `info-${mode.toLowerCase()}.json`);
+      const childPidFile = path.join(tmpDir, `child-${mode.toLowerCase()}.pid`);
+      const fakeExe = path.join(tmpDir, `fake-e2e-chrome-${mode.toLowerCase()}`);
+      const runnerFile = path.join(tmpDir, `runner-${mode.toLowerCase()}.ts`);
+
+      // Chrome giả sinh 1 tiến trình con cùng nhóm để kiểm SIGKILL dọn cả nhóm, không chỉ tiến trình gốc
+      writeExecutable(
+        fakeExe,
+        `#!/usr/bin/env node
+const fs = require("node:fs");
+const http = require("node:http");
+const { spawn } = require("node:child_process");
+const arg = process.argv.find((a) => a.startsWith("--remote-debugging-port="));
+const port = Number(arg.split("=")[1]);
+const cp = spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)"], { stdio: "ignore" });
+fs.writeFileSync(${JSON.stringify(childPidFile)}, String(cp.pid));
+http.createServer((req, res) => {
+  res.writeHead(200, { "Content-Type": "application/json" });
+  res.end(JSON.stringify([{ type: "page", webSocketDebuggerUrl: "ws://127.0.0.1:" + port + "/devtools/page/1" }]));
+}).listen(port, "127.0.0.1");
+setInterval(() => {}, 1000);
+`,
+      );
+
+      writeFileSync(
+        runnerFile,
+        `import fs from "node:fs";
+import { launchChrome } from ${JSON.stringify(e2eChromePath)};
+async function main() {
+  const launched = await launchChrome({
+    cdpPort: ${port},
+    userDataDir: ${JSON.stringify(profileDir)},
+    executable: ${JSON.stringify(fakeExe)},
+    timeoutMs: 8000,
+    pollIntervalMs: 50,
+    log: () => {},
+  });
+  const childPid = Number(fs.readFileSync(${JSON.stringify(childPidFile)}, "utf8"));
+  const payload = JSON.stringify({ chromePid: launched.chrome.pid, childPid, profileDir: ${JSON.stringify(profileDir)} });
+  fs.writeFileSync(${JSON.stringify(infoFile + ".tmp")}, payload);
+  fs.renameSync(${JSON.stringify(infoFile + ".tmp")}, ${JSON.stringify(infoFile)});
+  if (${JSON.stringify(mode)} === "throw") {
+    throw new Error("loi-ngoai-try-e2e-2621");
+  }
+  setInterval(() => {}, 1000);
+}
+main();
+`,
+      );
+
+      const child = spawn(process.execPath, ["--import", "tsx", runnerFile], {
+        cwd: repoRoot,
+        stdio: ["ignore", "ignore", "pipe"],
+      });
+      const exitPromise = new Promise<{ code: number | null; signal: NodeJS.Signals | null }>(
+        (resolve) => {
+          child.once("exit", (code, signal) => resolve({ code, signal }));
+        },
+      );
+
+      let info: { chromePid: number; childPid: number; profileDir: string } | null = null;
+      try {
+        const ready = await waitUntil(() => existsSync(infoFile), 10000);
+        expect(ready, `tiến trình con không ghi infoFile (${mode})`).toBe(true);
+        info = JSON.parse(readFileSync(infoFile, "utf8"));
+
+        if (mode === "SIGTERM") {
+          expect(alive(info!.chromePid), "fake-chrome phải đang sống trước SIGTERM").toBe(true);
+          expect(alive(info!.childPid), "tiến trình con của fake-chrome phải đang sống").toBe(true);
+          expect(existsSync(info!.profileDir), "userDataDir phải tồn tại").toBe(true);
+          child.kill("SIGTERM");
+        }
+
+        const exit = await exitPromise;
+        if (mode === "throw") {
+          expect(exit.code).toBe(1);
+          expect(exit.signal).toBeNull();
+        } else {
+          expect(exit.signal).toBe("SIGTERM");
+          expect(exit.code).toBeNull();
+        }
+
+        const cleaned = await waitUntil(
+          () => !alive(info!.chromePid) && !alive(info!.childPid) && !existsSync(info!.profileDir),
+          5000,
+        );
+        expect(cleaned, `nhóm Chrome hoặc userDataDir còn sót sau ${mode}`).toBe(true);
+      } finally {
+        if (child.exitCode === null && child.signalCode === null) {
+          try {
+            child.kill("SIGKILL");
+          } catch {
+            /* bỏ qua */
+          }
+        }
+        if (info) {
+          for (const pid of [info.chromePid, info.childPid]) {
+            if (alive(pid)) {
+              try {
+                process.kill(-pid, "SIGKILL");
+              } catch {
+                try {
+                  process.kill(pid, "SIGKILL");
+                } catch {
+                  /* bỏ qua */
+                }
+              }
+            }
+          }
+          rmSync(info.profileDir, { recursive: true, force: true });
+        }
+      }
+    };
+
+    it("node nhận SIGTERM -> SIGKILL cả nhóm Chrome giả, xoá userDataDir và giữ nguyên tín hiệu SIGTERM", async () => {
+      await runChildCase("SIGTERM");
+    });
+
+    it("node ném lỗi ngoài try/finally -> bộ nghe exit dọn cả nhóm Chrome giả, xoá userDataDir và giữ mã thoát 1", async () => {
+      await runChildCase("throw");
+    });
+
+    it("mở nhiều Chrome cùng lúc không chồng bộ nghe; kill() gỡ sạch bộ nghe khi đóng hết", async () => {
+      const events = ["exit", "SIGINT", "SIGTERM", "SIGHUP"] as const;
+      const snap = () => Object.fromEntries(events.map((e) => [e, process.listenerCount(e)]));
+      const before = snap();
+
+      const port1 = await freePort();
+      const port2 = await freePort();
+      const fakeScript = path.join(tmpDir, "fake-chrome-multi.js");
+      writeFileSync(
+        fakeScript,
+        `
+        const http = require("node:http");
+        const port = Number(process.argv[2]);
+        http.createServer((req, res) => {
+          res.writeHead(200, { "Content-Type": "application/json" });
+          res.end(JSON.stringify([{ type: "page", webSocketDebuggerUrl: "ws://127.0.0.1:" + port + "/devtools/page/1" }]));
+        }).listen(port, "127.0.0.1");
+        setInterval(() => {}, 1000);
+        `,
+      );
+
+      const h1 = await launchChrome({
+        cdpPort: port1,
+        userDataDir: path.join(tmpDir, "multi-1"),
+        executable: process.execPath,
+        customArgs: (p) => [fakeScript, String(p)],
+        timeoutMs: 5000,
+        pollIntervalMs: 50,
+        log: () => {},
+      });
+      const h2 = await launchChrome({
+        cdpPort: port2,
+        userDataDir: path.join(tmpDir, "multi-2"),
+        executable: process.execPath,
+        customArgs: (p) => [fakeScript, String(p)],
+        timeoutMs: 5000,
+        pollIntervalMs: 50,
+        log: () => {},
+      });
+      try {
+        const both = snap();
+        for (const e of events) {
+          expect(both[e], `listener ${e} khi mở 2 Chrome chỉ được tăng 1`).toBe(before[e] + 1);
+        }
+        h1.kill();
+        const oneLeft = snap();
+        for (const e of events) {
+          expect(oneLeft[e], `listener ${e} còn 1 Chrome phải giữ nguyên`).toBe(before[e] + 1);
+        }
+      } finally {
+        h1.kill();
+        h2.kill();
+      }
+      const after = snap();
+      for (const e of events) {
+        expect(after[e], `listener ${e} sau khi kill() hết phải trả về ban đầu`).toBe(before[e]);
+      }
+    });
   });
 });

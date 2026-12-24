@@ -21,6 +21,7 @@ import { WebSocketTransport } from "@colyseus/ws-transport";
 import { Client } from "colyseus.js";
 import {
   CAST_POSES,
+  COSMETICS,
   DEFAULT_MAP_ID,
   LEARNABLE_SKILLS,
   PROTOCOL_VERSION,
@@ -53,6 +54,7 @@ async function main() {
   const { hurtPlayer } = await import("../src/systems/combat.js");
 
   let avatarHits = 0; // số yêu cầu tới /assets/avatar/ (cờ tắt thì phải đứng yên)
+  const avatarFiles = new Set<string>(); // tên tệp (không thư mục) đã được xin từ /assets/avatar/: kiểm client xin ĐÚNG tờ khi đổi y phục / vũ khí / ngoại hình
   let fxHits = 0; // số yêu cầu tới /assets/avatar-fx/ (tờ vệt chiêu, #2365 PR 3; phục vụ từ client/dist; cờ tắt thì phải đứng yên)
   const app = express();
   app.get("/health", (_req, res) => res.json({ ok: true }));
@@ -62,8 +64,9 @@ async function main() {
   });
   app.use(
     "/assets/avatar",
-    (_req, _res, next) => {
+    (req, _res, next) => {
       avatarHits++;
+      avatarFiles.add(req.path.slice(req.path.lastIndexOf("/") + 1));
       next();
     },
     express.static(path.resolve(repoRoot, "docs/art/ngoai-hinh/l0")),
@@ -189,6 +192,10 @@ async function main() {
     await login(NAME_A, "avatar=lop");
     await T.waitFor(`!!window.__scene.avatar`, "hệ ngoại hình được dựng khi cờ bật");
     ok("cờ bật: cảnh dựng hệ ngoại hình");
+    // Đếm lời gọi `texSubImage2D` của ngữ cảnh GL (tải TỪNG HÌNH CHỮ NHẬT của hàng vừa ghép, #2004) và `texImage2D` (cả trang): ca đọc ngược GPU bên dưới cần biết đường tải từng phần ĐÃ chạy thật
+    await ev(
+      `(() => { const gl = window.__scene.game.renderer.gl; window.__glUp = { sub: 0, full: 0 }; const sub = gl.texSubImage2D.bind(gl); gl.texSubImage2D = (...a) => { window.__glUp.sub++; return sub(...a); }; const full = gl.texImage2D.bind(gl); gl.texImage2D = (...a) => { window.__glUp.full++; return full(...a); }; return 1; })()`,
+    );
     await whenEnt(
       `s.shown`,
       "người chơi hiện bằng hàng ghép (bảng neo + ảnh lớp đã tải, hàng đã ghép và tải lên)",
@@ -255,6 +262,61 @@ async function main() {
     }
     ok("đi phải: hàng `walk-right`, không lật");
     await whenEnt(`s.anim.includes("|idle-")`, "dừng thì về đứng yên", 8000);
+    // GPU == canvas (#2004): đọc ngược MỌI trang `avatar-page-*` từ texture GPU (framebuffer + `readPixels`) và so với bản canvas (`getImageData`, nhân alpha). Tải từng hình chữ nhật mà
+    // sai chỗ / sai cỡ / sai nhân alpha / bỏ sót hàng thì có điểm lệch; chỉ so khi không còn trang chờ tải (hàng ghép xong đã lên GPU).
+    const gpuCheck = `(() => { const sc = window.__scene, av = sc.avatar; if (!av || av.controller.surface.pendingPages > 0) return { settled: false };
+      const gl = sc.game.renderer.gl, prevFb = gl.getParameter(gl.FRAMEBUFFER_BINDING), prevTex = gl.getParameter(gl.TEXTURE_BINDING_2D);
+      const res = { settled: true, pages: 0, solid: 0, bad: 0, first: null, sub: window.__glUp.sub, full: window.__glUp.full };
+      for (const k of sc.textures.getTextureKeys().filter((k) => k.startsWith("avatar-page-"))) {
+        const src = sc.textures.get(k).source[0], W = src.width, H = src.height, fb = gl.createFramebuffer();
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, src.glTexture.webGLTexture, 0);
+        if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) { res.bad = -1; res.first = "framebuffer không đủ: " + k; gl.bindFramebuffer(gl.FRAMEBUFFER, prevFb); gl.deleteFramebuffer(fb); return res; }
+        const gpu = new Uint8Array(W * H * 4); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, gpu);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, prevFb); gl.deleteFramebuffer(fb);
+        const cpu = src.image.getContext("2d").getImageData(0, 0, W, H).data; res.pages++;
+        for (let i = 0; i < gpu.length; i += 4) {
+          const a = cpu[i + 3]; if (a) res.solid++;
+          // GPU giữ dạng đã nhân alpha: đặc thì khớp đúng từng byte, trong suốt hẳn thì rgb = 0, nửa trong suốt cho sai số 2
+          const tol = a === 255 || a === 0 ? 0 : 2; let diff = Math.abs(gpu[i + 3] - a);
+          for (let c = 0; c < 3; c++) diff = Math.max(diff, Math.abs(gpu[i + c] - Math.round(cpu[i + c] * a / 255)));
+          if (diff > tol) { res.bad++; if (!res.first) res.first = k + " @" + ((i / 4) % W) + "," + Math.floor(i / 4 / W) + " gpu=" + [...gpu.subarray(i, i + 4)] + " cpu=" + [...cpu.subarray(i, i + 4)]; }
+        }
+      }
+      gl.bindTexture(gl.TEXTURE_2D, prevTex); return res; })()`;
+    let gpu: {
+      settled: boolean;
+      pages?: number;
+      solid?: number;
+      bad?: number;
+      first?: string | null;
+      sub?: number;
+      full?: number;
+    } = { settled: false };
+    // chờ ĐIỀU KIỆN (không `sleep` cố định): không còn trang chờ tải; hàng mới ghép chen vào giữa lệnh chờ và lệnh đọc thì ca đọc trả `settled: false` và chờ lại
+    for (let i = 0; i < 20 && !gpu.settled; i++) {
+      await T.waitFor(
+        `!!window.__scene.avatar && window.__scene.avatar.controller.surface.pendingPages === 0`,
+        "không còn trang ghép chờ tải lên GPU",
+      );
+      gpu = (await ev(gpuCheck)) as typeof gpu;
+    }
+    must(gpu.settled, "mọi trang ghép đã tải lên GPU (không còn trang chờ)");
+    must(
+      (gpu.pages ?? 0) >= 1 && (gpu.solid ?? 0) > 500,
+      `có trang ghép với điểm ảnh đặc để so (${gpu.pages} trang, ${gpu.solid} điểm)`,
+    );
+    must(
+      gpu.bad === 0,
+      `texture GPU khớp từng điểm ảnh với canvas trang (${gpu.bad} điểm lệch; đầu tiên: ${gpu.first})`,
+    );
+    must(
+      (gpu.sub ?? 0) >= 1,
+      `đường tải từng hình chữ nhật (texSubImage2D) đã chạy thật (${gpu.sub} lần; tải cả trang ${gpu.full} lần)`,
+    );
+    ok(
+      `GPU == canvas: ${gpu.pages} trang, ${gpu.solid} điểm đặc, ${gpu.sub} lần tải từng hình chữ nhật`,
+    );
     // Lấy mẫu MỖI KHUNG (trong trang, sau bước cập nhật của Phaser) từ trước đòn đánh ĐẦU TIÊN: hàng `slash` chưa ghép ở khung đó (bước `keep`), người chơi KHÔNG được nhảy về
     // bản dựng sẵn giữa đòn (thiết kế mục 7); đột biến `keep` -> `fallback` làm một khung có `me-slash-*` trong atlas.
     await ev(
@@ -535,6 +597,53 @@ async function main() {
     );
     ok("chỉ đổi `look` (nhuộm A) cũng dựng lại ngoại hình, vẫn hiện bằng hàng ghép");
 
+    // đổi y phục theo bậc áo bào (#2542), vũ khí trang bị và ngoại trang kiếm / áo choàng / tóc / mặt / hài (#2001): mỗi lần khoá ngoại hình đổi, người chơi VẪN hiện bằng hàng ghép, và client XIN
+    // đúng tờ mới (tờ nào chưa từng được xin thì không thể hiện ra: kiểm bằng danh sách tệp mà máy chủ thử thấy)
+    const doiVaCho = async (nhan: string, doi: () => void, tep: string[]) => {
+      const truoc = ((await ev(ent())) as { look: string }).look;
+      for (const f of tep) must(!avatarFiles.has(f), `${nhan}: tờ ${f} CHƯA bị xin trước khi đổi`);
+      doi();
+      await whenEnt(`s.look !== ${JSON.stringify(truoc)}`, `${nhan}: khoá ngoại hình đổi`);
+      await until(
+        () => tep.every((f) => avatarFiles.has(f)),
+        `${nhan}: client xin ${tep.join(", ")}`,
+        15000,
+      );
+      await whenEnt(
+        `s.shown && s.tex.startsWith("avatar-page-")`,
+        `${nhan}: dựng xong, hiện bằng hàng ghép`,
+        20000,
+      );
+      ok(`${nhan}: xin ${tep.join(" + ")}, vẫn hiện bằng hàng ghép`);
+    };
+    await doiVaCho("pháp bào bậc 3 -> y phục kim_van", () => (me1.robe = "suong_ho_bao"), [
+      "outfit-kim_van-nam.png",
+    ]);
+    await doiVaCho("vũ khí han_vu_kiem -> kiếm theo trang bị", () => (me1.weapon = "han_vu_kiem"), [
+      "weapon-han_vu_kiem.png",
+    ]);
+    await doiVaCho(
+      "ngoại trang kiếm 4",
+      () => {
+        me1.look = encodeLook({ ...decodeLook(me1.look, "nam"), weaponSkin: 4 });
+      },
+      ["weapon-4.png"],
+    );
+    await doiVaCho(
+      "áo choàng 2",
+      () => {
+        me1.look = encodeLook({ ...decodeLook(me1.look, "nam"), cloak: 2 });
+      },
+      ["cloak-2-nam.png"],
+    );
+    await doiVaCho(
+      "tóc 3 + mặt 2 + hài 3",
+      () => {
+        me1.look = encodeLook({ ...decodeLook(me1.look, "nam"), hair: 3, face: 2, boots: 3 });
+      },
+      ["hair-3-back.png", "hair-3-front.png", "face-2.png", "boots-3-nam.png"],
+    );
+
     // ba y phục NGOẠI TRANG trong gói (mã 3-5, #2001): mặc bộ nào thì nạp đúng tờ `outfit-<mã>-<giới>.png`, vẫn hiện bằng hàng ghép
     for (const outfit of [3, 4, 5]) {
       me1.look = encodeLook({ ...l, dyeA: 0, dyeB: 0, outfit });
@@ -545,6 +654,34 @@ async function main() {
       await screenshot(`A-y-phuc-${outfit}`);
     }
     ok("ba y phục ngoại trang (mã 3-5) hiện bằng đúng tờ trong gói");
+    // MŨ và PHỤ KIỆN (#2581, #2582): món nào có trong `COSMETICS` thì mặc vào phải nạp đúng tờ. `displayLook` đưa mã KHÔNG có trong bảng về 0, nên khi bảng chưa có món
+    // của ô đó thì kiểm điều ngược lại: mã 1 bị bỏ qua, người vẫn hiện (đổi y phục cùng lúc để biết ngoại hình mới đã được đọc)
+    for (const [slot, ten, outfitThu, fileOf] of [
+      ["hat", "mũ", 3, (c: number) => `hat-${c}.png`],
+      ["accessory", "phụ kiện", 4, (c: number) => `accessory-${c}-nam.png`],
+    ] as const) {
+      const codes = COSMETICS.filter((c) => c.slot === slot).map((c) => c.code);
+      for (const code of codes) {
+        me1.look = encodeLook({ ...l, dyeA: 0, dyeB: 0, [slot]: code });
+        await whenEnt(
+          `s.shown && s.look.includes("|${fileOf(code)}|")`,
+          `${ten} mã ${code}: nạp đúng tờ, vẫn hàng ghép`,
+        );
+        await screenshot(`A-${slot}-${code}`);
+      }
+      if (codes.length === 0) {
+        me1.look = encodeLook({ ...l, dyeA: 0, dyeB: 0, outfit: outfitThu, [slot]: 1 });
+        await whenEnt(
+          `s.shown && s.look.includes("|outfit-${outfitThu}-nam.png|") && !s.look.includes("|${slot}-")`,
+          `${ten} chưa có trong bảng ngoại trang: bỏ qua, người vẫn hiện`,
+        );
+      }
+      ok(
+        codes.length > 0
+          ? `${ten} (mã ${codes.join(", ")}) hiện bằng đúng tờ trong gói`
+          : `chưa có ${ten} trong bảng ngoại trang: mã lạ bị bỏ qua`,
+      );
+    }
 
     // đả tọa (#2002): đứng yên + `meditating` công khai => thân `meditate` (hàng không hướng); tắt thì về `idle`. Máy chủ đặt cờ, client tự chọn hàng
     await ev(`window.__scene.room.send("meditate", { on: true }); 1`);
@@ -570,10 +707,10 @@ async function main() {
     ok(`0 lỗi console; ${avatarHits} yêu cầu tới /assets/avatar/`);
 
     // ============ B. Cờ TẮT ============
-    out("B. Cờ TẮT (mặc định)");
+    out("B. Cờ TẮT (?avatar=cu)");
     const hitsBefore = avatarHits;
     const fxBefore = fxHits;
-    await login(NAME_B, "");
+    await login(NAME_B, "avatar=cu");
     // Cửa sổ "không có gì xảy ra" đo theo KHUNG (90 khung, ~1,5 s ở 60 fps; khung chậm thì dài ra): hệ ngoại hình mà dựng muộn / tải muộn vẫn bị bắt trước khi khẳng định
     await frames(90);
     // ảnh TRƯỚC (cờ tắt): cùng chiêu `hoa_van_kiem` (thrust / hoa) niệm bằng đường cũ, để so với `A-niem-thrust` (chỉ khi đặt `E2E_SHOTS`)

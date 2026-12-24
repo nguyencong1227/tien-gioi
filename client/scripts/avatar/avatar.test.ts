@@ -26,7 +26,10 @@ import {
   SHEET_ANIMS,
   writeHai,
   writeLayers,
+  writeMu,
   writeNgoaiTrang,
+  writePhuKien,
+  writeShop,
   writeTuLam,
   writeYPhuc,
   Y_PHUC_MOI,
@@ -34,6 +37,17 @@ import {
 } from "./gen-avatar.mjs";
 import { CHOANG_MAU, choangLayer, MA_CHOANG } from "./ao-choang.mjs";
 import { HAI, HAI_MAU, haiLayer, MA_HAI } from "./hai.mjs";
+import { MA_MU, MU, MU_MAU, muTile } from "./mu.mjs";
+import {
+  CHOANG_SHOP,
+  HAI_SHOP,
+  KIEM_SHOP,
+  MA_SHOP,
+  OUTFITS_SHOP,
+  SHOP,
+  SHOP_MAU,
+} from "./shop.mjs";
+import { MA_PHU_KIEN, PHU_KIEN, PHU_KIEN_MAU, phuKienLayer } from "./phu-kien.mjs";
 import {
   composeGlow,
   GL,
@@ -449,25 +463,42 @@ describe("quy ước nhuộm: lớp chỉ dùng ĐÚNG bảng màu quy ước", 
       HAI_MOI.flatMap((m: string) => GENDERS.map((g) => [`boots-${m}-${g}`, [M.chinh, M.phu]])),
     ),
     ...Object.fromEntries(
-      Object.entries({ ...OUTFITS, ...OUTFITS_NT }).flatMap(([id, d]: [string, any]) =>
-        GENDERS.map((g) => [
-          `outfit-${id}-${g}`,
-          [
-            M.chinh,
-            M.trang,
-            // áo vải thô không có viền, nhưng cổ và đai vẫn dùng màu phụ
-            M.phu,
-            ...(d.boi || d.giua || d.kim_gau || d.kim_vai ? [M.vang] : []),
-          ],
-        ]),
+      Object.entries({ ...OUTFITS, ...OUTFITS_NT, ...OUTFITS_SHOP }).flatMap(
+        ([id, d]: [string, any]) =>
+          GENDERS.map((g) => [
+            `outfit-${id}-${g}`,
+            [
+              M.chinh,
+              M.trang,
+              // áo vải thô không có viền, nhưng cổ và đai vẫn dùng màu phụ
+              M.phu,
+              ...(d.boi || d.giua || d.kim_gau || d.kim_vai ? [M.vang] : []),
+            ],
+          ]),
       ),
     ),
     ...Object.fromEntries(
       GENDERS.flatMap((g) => [
         [`cloak-2-${g}`, [M.chinh, M.phu, M.trang]],
         [`cloak-3-${g}`, [M.chinh, M.phu]],
+        [`cloak-4-${g}`, [M.chinh, M.phu, M.trang]],
+        [`boots-4-${g}`, [M.chinh, M.phu]],
+        [`boots-5-${g}`, [M.chinh, M.phu]],
+        [`boots-6-${g}`, [M.chinh, M.trang]],
       ]),
     ),
+    ...Object.fromEntries(
+      GENDERS.flatMap((g) => [
+        [`accessory-1-${g}`, [M.chinh, M.phu, M.chuoi, M.trang]],
+        [`accessory-2-${g}`, [M.chinh, M.phu]],
+        [`accessory-4-${g}`, [M.chinh, M.phu, M.vang]],
+        [`accessory-5-${g}`, [M.chinh, M.phu, M.vang]],
+      ]),
+    ),
+    "hat-1": [M.chinh, M.phu, M.vang],
+    "hat-2": [M.chinh, M.phu],
+    "hat-3": [M.chinh, M.phu, M.vang],
+    "hat-4": [M.chinh, M.phu, M.vang, M.thep],
     "hair-1-back": [M.toc, M.phu, M.vang],
     "hair-1-front": [M.toc, M.phu, M.vang],
     ...Object.fromEntries(
@@ -486,7 +517,7 @@ describe("quy ước nhuộm: lớp chỉ dùng ĐÚNG bảng màu quy ước", 
     ),
     "weapon-1": [M.thep, M.vang, M.chuoi],
     ...Object.fromEntries(
-      Object.entries(KIEM).map(([m, d]: [string, any]) => [
+      Object.entries({ ...KIEM, ...KIEM_SHOP }).map(([m, d]: [string, any]) => [
         `weapon-${m}`,
         [
           d.luoi === RAMP.STEEL ? M.thep : M.chinh,
@@ -502,6 +533,15 @@ describe("quy ước nhuộm: lớp chỉ dùng ĐÚNG bảng màu quy ước", 
   };
   const thuMuc = (name: string) => {
     const co = (lop: string, ds: string[]) => ds.some((m) => name.startsWith(`${lop}-${m}-`));
+    if (
+      co("outfit", MA_SHOP.outfit!) ||
+      co("boots", MA_SHOP.boots!) ||
+      co("cloak", MA_SHOP.cloak!) ||
+      MA_SHOP.weaponSkin!.some((m: string) => name === `weapon-${m}`)
+    )
+      return "shop";
+    if (name.startsWith("hat-")) return "mu";
+    if (name.startsWith("accessory-")) return "phu-kien";
     if (co("outfit", Y_PHUC_MOI)) return "y-phuc";
     if (co("outfit", Y_PHUC_NT) || co("cloak", MA_CHOANG)) return "ngoai-trang";
     return co("boots", HAI_MOI) ? "hai" : "l0";
@@ -844,7 +884,7 @@ describe("kiếm theo vũ khí đang cầm + ngoại trang (L3, #2001)", () => {
       const n = weaponTile(S, 0).w;
       const mui = Math.max(...o(S, "1").map((q) => q[0]));
       const dang = new Set<string>();
-      for (const m of MA_KIEM) {
+      for (const m of [...MA_KIEM, ...MA_SHOP.weaponSkin!]) {
         const goc = new Set<string>();
         for (let a = 0; a < 8; a++) {
           const t = kiemTile(S, a, m);
@@ -864,7 +904,7 @@ describe("kiếm theo vũ khí đang cầm + ngoại trang (L3, #2001)", () => {
             .join(";"),
         );
       }
-      expect(dang.size).toBe(MA_KIEM.length);
+      expect(dang.size).toBe(MA_KIEM.length + MA_SHOP.weaponSkin!.length);
     },
   );
 
@@ -933,12 +973,13 @@ describe("kiếm theo vũ khí đang cầm + ngoại trang (L3, #2001)", () => {
     "%s: MỌI thanh kiếm nằm trọn trong khung ở mọi tư thế (gục: lưỡi kiếm nằm trên đất được lẹm tối đa 5 điểm)",
     (_id, S) => {
       const diem = new Map<string, [number, number, number][]>();
-      for (const m of MA_KIEM) for (let a = 0; a < 8; a++) diem.set(`${m}|${a}`, o(S, m, a));
+      const moi = [...MA_KIEM, ...MA_SHOP.weaponSkin!];
+      for (const m of moi) for (let a = 0; a < 8; a++) diem.set(`${m}|${a}`, o(S, m, a));
       for (const d of DRAWN_DIRS)
         for (const [a, n] of Object.entries(SHEET_ANIMS))
           for (let f = 0; f < (n as number); f++) {
             const w = (skeleton(S, "nam", d, a, f) as any).weapon;
-            for (const m of MA_KIEM) {
+            for (const m of moi) {
               const ngoai = diem
                 .get(`${m}|${w.ang}`)!
                 .filter(
@@ -1113,7 +1154,9 @@ describe("y phục ngoại trang (L3, #2001)", () => {
             for (let f = 0; f < (n as number); f++) {
               const nhan = `${g} ${d} ${a} ${f}`;
               const ngoi = pose(a, f).ngoi;
-              const nt = Y_PHUC_NT.map((id: string) => lop(S, id, g, d, a, f));
+              const nt = [...Y_PHUC_NT, ...MA_SHOP.outfit!].map((id: string) =>
+                lop(S, id, g, d, a, f),
+              );
               const bac = OUTFIT_BAC.map((id: string) => lop(S, id, g, d, a, f));
               expect(new Set([...nt, ...bac].map(key)).size, nhan).toBe(nt.length + bac.length);
               nt.forEach((im: Img, i: number) =>
@@ -1121,7 +1164,7 @@ describe("y phục ngoại trang (L3, #2001)", () => {
                   diemAnh(im).filter(
                     ([x, y]) => x === 0 || x === S.W - 1 || y === 0 || (!ngoi && y === S.H - 1),
                   ),
-                  `${Y_PHUC_NT[i]} ${nhan}`,
+                  `${[...Y_PHUC_NT, ...MA_SHOP.outfit!][i]} ${nhan}`,
                 ).toEqual([]),
               );
             }
@@ -1171,7 +1214,7 @@ describe("y phục ngoại trang (L3, #2001)", () => {
             `mây ${d}`,
           ).toBeGreaterThan(6);
         // hài: có điểm hài nằm dưới gấu áo
-        for (const id of Y_PHUC_NT) {
+        for (const id of [...Y_PHUC_NT, ...MA_SHOP.outfit!]) {
           const day = Math.max(...diemAnh(lop(S, id, g, "right", "walk", 1)).map((p) => p[1]));
           const hai = diemAnh(lop(S, id, g, "right", "walk", 1, "boots"));
           expect(hai.filter((p) => p[1] > day).length, `hài dưới áo ${id}`).toBeGreaterThan(4);
@@ -1212,7 +1255,7 @@ describe("áo choàng ngoại trang (L3, #2001)", () => {
   it.each(SZ.map((s) => [s.id, s]))(
     "%s: MỌI khung: có hình, không chạm mép, không che mặt; bàn tay trước thân luôn lộ",
     (_id, S) => {
-      for (const m of MA_CHOANG)
+      for (const m of [...MA_CHOANG, ...MA_SHOP.cloak!])
         for (const g of GENDERS)
           for (const d of DRAWN_DIRS)
             for (const [a, n] of Object.entries(SHEET_ANIMS))
@@ -1237,7 +1280,7 @@ describe("áo choàng ngoại trang (L3, #2001)", () => {
   it.each(SZ.map((s) => [s.id, s]))(
     "%s: nhìn sau phủ kín lưng tới dưới gối; nhìn trước mở giữa; chạy thì bay ra sau; ngồi xếp bằng thì không đè lên gối",
     (_id, S) => {
-      for (const m of MA_CHOANG)
+      for (const m of [...MA_CHOANG, ...MA_SHOP.cloak!])
         for (const g of GENDERS) {
           const J = (d: string, a: string, f: number) => skeleton(S, g, d, a, f) as any;
           const day = (o: D[]) => Math.max(...o.map((p) => p[1]));
@@ -1311,6 +1354,419 @@ describe("áo choàng ngoại trang (L3, #2001)", () => {
   });
 });
 
+describe("phụ kiện (ô `accessory`, L3, #2001)", () => {
+  type D = [number, number, number];
+  const ve = (S: any, m: string, g: string, d: string, a = "idle", f = 0) => {
+    const im = phuKienLayer(S, skeleton(S, g, d, a, f), m).paint() as Img;
+    const o: D[] = [];
+    for (let y = 0; y < im.h; y++)
+      for (let x = 0; x < im.w; x++) {
+        const i = (y * im.w + x) * 4;
+        if (im.data[i + 3])
+          o.push([x, y, (im.data[i]! << 16) | (im.data[i + 1]! << 8) | im.data[i + 2]!]);
+      }
+    return o;
+  };
+  const mau = (o: D[], dai: number[]) => o.filter((p) => dai.includes(p[2]));
+
+  it("sáu món theo đề xuất ngoại trang, mỗi món một cặp màu; mã trong `shared` (khi có) phải có hình", () => {
+    expect(MA_PHU_KIEN).toEqual(["1", "2", "3", "4", "5", "6"]);
+    expect(Object.keys(PHU_KIEN_MAU)).toEqual(MA_PHU_KIEN);
+    const tl = fs.readFileSync(repo("docs/NGOAI_TRANG_DE_XUAT.md"), "utf-8");
+    for (const m of MA_PHU_KIEN)
+      expect(tl).toContain(`| \`${PHU_KIEN[m].id}\` | ${PHU_KIEN[m].ten} |`);
+    for (const c of COSMETICS.filter((x) => x.slot === "accessory"))
+      expect(PHU_KIEN[c.code]?.id, c.id).toBe(c.id);
+  });
+
+  it("nằm ngay dưới `hairFront` ở cả ba hướng, chỉ có khi đeo, nhuộm bằng bảng riêng; `anchors.json` khai `accessory` ngay trước `hairFront`", () => {
+    const S = SZ[1];
+    for (const d of DRAWN_DIRS) {
+      const khong = frameLayers(S, LOOKS.nam, d, "idle", 0);
+      const co = frameLayers(S, { ...LOOKS.nam, phuKien: "2", choang: "2" }, d, "idle", 0);
+      expect(khong.order).not.toContain("accessory");
+      const o = co.order as string[];
+      expect(o[o.indexOf("accessory") + 1]).toBe("hairFront");
+      expect(o.indexOf("accessory")).toBeGreaterThan(o.indexOf("cloak"));
+      expect(o.filter((n) => n !== "accessory" && n !== "cloak")).toEqual(khong.order);
+    }
+    for (const s of SZ)
+      for (const d of DRAWN_DIRS) {
+        const o = anchorsOf(s).thu_tu_lop[d] as string[];
+        expect(o[o.indexOf("accessory") + 1], `${s.id} ${d}`).toBe("hairFront");
+        expect(o.filter((n) => n === "accessory")).toHaveLength(1);
+      }
+    const l = { ...LOOKS.nam, phuKien: "2", phuKienMau: PHU_KIEN_MAU[2] };
+    const c = colors(composeFrame(S, l, "down", "idle", 0) as Img);
+    for (const x of PHU_KIEN_MAU[2]) expect(c.has(x)).toBe(true);
+    expect(c.has(LOOKS.nam.main[1]!)).toBe(true);
+  });
+
+  it.each(SZ.map((s) => [s.id, s]))(
+    "%s: MỌI khung: không chạm mép, chỉ mặt nạ được nằm trên mặt; mặt nạ không che mắt",
+    (_id, S) => {
+      for (const m of MA_PHU_KIEN)
+        for (const g of GENDERS)
+          for (const d of DRAWN_DIRS)
+            for (const [a, n] of Object.entries(SHEET_ANIMS))
+              for (let f = 0; f < (n as number); f++) {
+                const nhan = `${m} ${g} ${d} ${a} ${f}`;
+                const o = ve(S, m, g, d, a, f);
+                const { x: ax, y: ay } = (skeleton(S, g, d, a, f) as any).headAnchor;
+                expect(
+                  o.filter(([x, y]) => x === 0 || x === S.W - 1 || y === 0 || y === S.H - 1),
+                  nhan,
+                ).toEqual([]);
+                const mat = o.filter(
+                  ([x, y]) => Math.hypot(x + 0.5 - ax, y + 0.5 - ay) < S.headR * 0.6,
+                );
+                // nhìn sau lúc gục thì lưng ở gần hơn đầu nên dải huy hiệu được nằm trước gáy
+                if (m !== "3") expect(d === "up" ? [] : mat, `${nhan}: mặt`).toEqual([]);
+                else if (d === "up") expect(o, nhan).toEqual([]);
+                else {
+                  expect(mat.length, nhan).toBeGreaterThan(5);
+                  // hai điểm con ngươi của mắt nằm dưới mặt nạ
+                  const cot =
+                    d === "right"
+                      ? ax + Math.round(S.headR * 0.3)
+                      : ax - Math.round(S.headR * 0.46) - 1;
+                  expect(
+                    o.filter(([x, y]) => y === ay + 1 && (x === cot || x === cot + 1)),
+                    `${nhan}: mắt`,
+                  ).toEqual([]);
+                }
+              }
+    },
+  );
+
+  it.each(SZ.map((s) => [s.id, s]))(
+    "%s: đứng yên: mỗi món thấy được ở hướng phải thấy, đúng chỗ đeo",
+    (_id, S) => {
+      for (const g of GENDERS)
+        for (const d of ["down", "right"]) {
+          const J = skeleton(S, g, d, "idle", 0) as any;
+          const nhan = `${g} ${d}`;
+          const tb = (o: D[]) => o.reduce((t, p) => t + p[1], 0) / o.length;
+          // ngọc bội giữa ngực, giao hoàn dưới thắt lưng
+          const boi = mau(ve(S, "1", g, d), M.chinh);
+          expect(boi.length, `${nhan} ngọc bội`).toBeGreaterThanOrEqual(8);
+          expect(tb(boi)).toBeGreaterThan(J.shC.y + 1);
+          expect(tb(boi)).toBeLessThan(J.hipC.y - 1);
+          const hoan = mau(ve(S, "5", g, d), M.chinh);
+          expect(hoan.length, `${nhan} giao hoàn`).toBeGreaterThanOrEqual(8);
+          expect(tb(hoan)).toBeGreaterThan(J.waistC.y);
+          // huy hiệu: lõi sáng nhất của màu phụ + viền vàng
+          const huy = ve(S, "4", g, d);
+          expect(mau(huy, M.phu).length, `${nhan} huy hiệu`).toBeGreaterThanOrEqual(4);
+          expect(mau(huy, M.vang).length).toBeGreaterThan(2);
+          // nhìn ngang: huy hiệu nhô ra trước ngực, không lùi vào sau cánh tay
+          if (d === "right")
+            expect(Math.max(...mau(huy, M.phu).map((p) => p[0]))).toBeGreaterThanOrEqual(
+              Math.floor(J.shC.x + J.G.chestD),
+            );
+        }
+      for (const g of GENDERS) {
+        const tren = ve(S, "5", g, "down");
+        const c = mau(tren, M.chinh);
+        const gx = Math.round(
+          (Math.min(...c.map((p) => p[0])) + Math.max(...c.map((p) => p[0]))) / 2,
+        );
+        const gy = Math.round(
+          (Math.min(...c.map((p) => p[1])) + Math.max(...c.map((p) => p[1]))) / 2,
+        );
+        expect(
+          tren.some((p) => p[0] === gx && p[1] === gy),
+          "lỗ giữa vòng ngọc",
+        ).toBe(false);
+        for (const d of DRAWN_DIRS) {
+          expect(ve(S, "2", g, d).length, `lụa ${g} ${d}`).toBeGreaterThan(30);
+          expect(mau(ve(S, "2", g, d), M.phu).length, `đuôi lụa ${g} ${d}`).toBeGreaterThan(4);
+          expect(ve(S, "6", g, d).length, `chỉ ${g} ${d}`).toBeGreaterThan(8);
+        }
+        // chỉ quấn CẢ hai cổ tay khi nhìn thẳng
+        const J = skeleton(S, g, "down", "idle", 0) as any;
+        for (const A of [J.armR, J.armL])
+          expect(
+            ve(S, "6", g, "down").filter(
+              ([x, y]) => Math.hypot(x - A.hand.x, y - A.hand.y) < 5 * (S.W / 48),
+            ).length,
+          ).toBeGreaterThan(3);
+      }
+    },
+  );
+
+  it("dải lụa phất theo nhịp đứng thở và bay ra sau khi chạy; mặt nạ chỉ che NỬA mặt bên phải của nhân vật", () => {
+    for (const S of SZ)
+      for (const g of GENDERS) {
+        // đuôi lụa xoè rộng hơn ở khung tóc phất (nhịp thở chỉ đổi chiều cao nên không tính)
+        const xoe = (phat: number) =>
+          [0, 1, 2, 3]
+            .filter((f) => (skeleton(S, g, "up", "idle", f) as any).pose.hair === phat)
+            .map((f) => Math.max(...ve(S, "2", g, "up", "idle", f).map((p) => p[0])));
+        expect(Math.min(...xoe(1))).toBeGreaterThan(Math.max(...xoe(0)));
+        const trai = (a: string, f: number) => Math.min(...ngangHong(a, f).map((p) => p[0]));
+        // đo ở hàng ngang hông: cuối đuôi lụa lúc chạy đã chạm giới hạn mép khung; so với vai vì người chạy đổ về trước
+        const ngangHong = (a: string, f: number) => {
+          const y = (skeleton(S, g, "right", a, f) as any).hipC.y;
+          return ve(S, "2", g, "right", a, f).filter((p) => Math.abs(p[1] - y) <= 1);
+        };
+        const vai = (a: string, f: number) => (skeleton(S, g, "right", a, f) as any).shC.x;
+        expect(vai("run", 0) - trai("run", 0)).toBeGreaterThan(vai("idle", 0) - trai("idle", 0));
+        const ax = (skeleton(S, g, "down", "idle", 0) as any).headAnchor.x;
+        const n = ve(S, "3", g, "down");
+        expect(Math.max(...n.map((p) => p[0]))).toBeLessThanOrEqual(ax);
+        expect(Math.min(...n.map((p) => p[0]))).toBeLessThan(ax - S.headR * 0.7);
+        expect(mau(n, M.phu).length).toBeGreaterThan(4);
+      }
+  });
+});
+
+describe("mười món shop (L3, #2001)", () => {
+  const BANG: Record<string, Record<string, unknown>> = {
+    outfit: OUTFITS_SHOP,
+    boots: HAI_SHOP,
+    cloak: CHOANG_SHOP,
+    weaponSkin: KIEM_SHOP,
+  };
+  const DA_CO: Record<string, string[]> = {
+    outfit: Y_PHUC_NT,
+    boots: MA_HAI,
+    cloak: MA_CHOANG,
+    weaponSkin: MA_KIEM,
+  };
+  type D = [number, number, number];
+  const diem = (im: Img) => {
+    const o: D[] = [];
+    for (let y = 0; y < im.h; y++)
+      for (let x = 0; x < im.w; x++) {
+        const i = (y * im.w + x) * 4;
+        if (im.data[i + 3])
+          o.push([x, y, (im.data[i]! << 16) | (im.data[i + 1]! << 8) | im.data[i + 2]!]);
+      }
+    return o;
+  };
+  const lop = (S: any, g: string, d: string, ten: string, look: object) =>
+    diem(
+      (frameLayers(S, { ...(LOOKS as any)[g], ...look }, d, "idle", 0).parts as any)[
+        ten
+      ].layer.paint() as Img,
+    );
+  const mau = (o: D[], dai: number[]) => o.filter((p) => dai.includes(p[2]));
+
+  it("đủ mười món của tài liệu đề xuất, mỗi món một bảng số + một cặp màu; mã không trùng mã đã có hình và khớp `shared` (khi có)", () => {
+    const tl = fs.readFileSync(repo("docs/NGOAI_TRANG_DE_XUAT.md"), "utf-8");
+    let n = 0;
+    for (const [o, bang] of Object.entries(SHOP) as [string, Record<string, any>][]) {
+      expect(Object.keys(BANG[o]!), o).toEqual(Object.keys(bang));
+      expect(Object.keys((SHOP_MAU as any)[o]), o).toEqual(Object.keys(bang));
+      for (const [m, mon] of Object.entries(bang)) {
+        n++;
+        expect(tl).toContain(`| \`${mon.id}\` | ${mon.ten} |`);
+        expect(DA_CO[o], `${o} ${m}`).not.toContain(m);
+        const c = COSMETICS.find((x) => x.slot === o && String(x.code) === m);
+        if (c) expect(c.id).toBe(mon.id);
+      }
+    }
+    expect(n).toBe(10);
+  });
+
+  it.each(SZ.map((s) => [s.id, s]))(
+    "%s: nét riêng theo tên: gấu băng nhọn, dải giữa giác đạo, áo thường trơn; cổ lông tuyết lí, vân + mũi vểnh phi vân, da nhẹ thấp ống; choàng trắng cổ lông viền băng",
+    (_id, S) => {
+      for (const g of GENDERS) {
+        const J = skeleton(S, g, "down", "idle", 0) as any;
+        const vat = (outfit: string, d = "down") =>
+          lop(S, g, d, "outfit", { outfit }).filter(([, y]) => y > J.hipC.y + S.thigh * 0.3);
+        for (const d of ["down", "up"]) {
+          const cao = new Map<number, number>();
+          for (const [x] of mau(vat("8", d), M.phu)) cao.set(x, (cao.get(x) ?? 0) + 1);
+          const h = [...cao.values()];
+          expect(Math.max(...h) - Math.min(...h), `băng ${d}`).toBeGreaterThanOrEqual(3);
+          expect(cao.size).toBeGreaterThan(5);
+        }
+        expect(mau(vat("7"), M.vang).length, "dải giữa").toBeGreaterThan(1);
+        expect(mau(vat("6"), M.vang)).toEqual([]);
+        expect(mau(vat("6", "up"), M.phu), "áo thường trơn").toEqual([]);
+
+        const hai = (m: string, d: string) => lop(S, g, d, "boots", { hai: m });
+        const dinh = (o: D[]) => Math.min(...o.map((p) => p[1]));
+        const long = mau(hai("6", "down"), M.trang);
+        expect(long.length, "cổ lông").toBeGreaterThan(5);
+        expect(dinh(long)).toBe(dinh(hai("6", "down")));
+        expect(dinh(hai("4", "down"))).toBeGreaterThan(dinh(hai("5", "down")));
+        const giuaOng = (d: string) => {
+          const K = skeleton(S, g, d, "idle", 0) as any;
+          return mau(hai("5", d), M.phu).filter(
+            ([, y]) => y < K.legR.ankle.y - 1 && y > dinh(hai("5", d)) + 1,
+          );
+        };
+        expect(giuaOng("down").length, "vân mây").toBeGreaterThan(2);
+
+        for (const d of ["down", "right"])
+          expect(
+            mau(lop(S, g, d, "cloak", { choang: "4" }), M.trang).length,
+            `cổ lông ${d}`,
+          ).toBeGreaterThan(S.headR);
+        expect(
+          mau(lop(S, g, "up", "cloak", { choang: "4" }), M.phu).filter((p) => p[1] > J.hipC.y)
+            .length,
+          "viền băng",
+        ).toBeGreaterThan(8);
+      }
+      // kiếm: lửa có lõi vàng (phụ) dọc lưỡi, băng có sống trắng và phình về phía mũi, thanh vân có chấm mây
+      const n = weaponTile(S, 0).w;
+      const luoi = (m: string) =>
+        diem(kiemTile(S, 0, m).paint() as Img)
+          .map(([x, y, c]) => [x - n / 2, y - n / 2, c] as D)
+          .filter((p) => p[0] >= 6);
+      expect(mau(luoi("6"), M.phu).length, "lõi lửa").toBeGreaterThan(3);
+      expect(mau(luoi("7"), M.trang).length, "sống băng").toBeGreaterThan(3);
+      expect(mau(luoi("5"), M.phu).length, "mây").toBeGreaterThanOrEqual(2);
+      const day = (t0: number, t1: number) => {
+        const ys = luoi("7")
+          .filter((p) => p[0] >= t0 && p[0] < t1)
+          .map((p) => p[1]);
+        return Math.max(...ys) - Math.min(...ys);
+      };
+      expect(day(6 + S.blade * 0.25, 6 + S.blade * 0.45)).toBeGreaterThan(day(6, 8) - 1);
+    },
+  );
+});
+
+describe("mũ (ô `hat`, L3, #2001)", () => {
+  const muc = (im: Img, x: number, y: number) =>
+    x >= 0 && y >= 0 && x < im.w && y < im.h && im.data[(y * im.w + x) * 4 + 3]! > 0;
+
+  it("bốn mũ theo đề xuất ngoại trang (id có trong tài liệu), mỗi mã một cặp màu; mã trong `shared` (khi có) phải có hình", () => {
+    expect(MA_MU).toEqual(["1", "2", "3", "4"]);
+    expect(Object.keys(MU_MAU)).toEqual(MA_MU);
+    const tl = fs.readFileSync(repo("docs/NGOAI_TRANG_DE_XUAT.md"), "utf-8");
+    for (const m of MA_MU) expect(tl).toContain(`| \`${MU[m].id}\` | ${MU[m].ten} |`);
+    for (const c of COSMETICS.filter((x) => x.slot === "hat"))
+      expect(MU[c.code]?.id, c.id).toBe(c.id);
+  });
+
+  it("nằm trên mọi lớp đầu ở cả ba hướng, chỉ có khi đội; `anchors.json` khai `hat` ở CUỐI mỗi hướng", () => {
+    const S = SZ[1];
+    for (const d of DRAWN_DIRS) {
+      const khong = frameLayers(S, LOOKS.nam, d, "idle", 0);
+      const co = frameLayers(S, { ...LOOKS.nam, mu: "2" }, d, "idle", 0);
+      expect(khong.order).not.toContain("hat");
+      expect(co.order.filter((n: string) => n !== "hat")).toEqual(khong.order);
+      const o = co.order.filter((n: string) => n !== "weapon");
+      expect(o[o.length - 1]).toBe("hat");
+    }
+    for (const s of SZ)
+      for (const d of DRAWN_DIRS) {
+        const o = anchorsOf(s).thu_tu_lop[d] as string[];
+        expect(o.indexOf("hat"), `${s.id} ${d}`).toBe(o.length - 1);
+      }
+  });
+
+  it.each(SZ.map((s) => [s.id, s]))(
+    "%s: không chạm mép ô, không che mắt, không bị khung cắt đỉnh ở MỌI tư thế",
+    (_id, S) => {
+      const T = headTileSize(S);
+      for (const m of MA_MU)
+        for (const d of DRAWN_DIRS) {
+          const im = muTile(S, d, m).paint() as Img;
+          let n = 0;
+          for (let y = 0; y < im.h; y++)
+            for (let x = 0; x < im.w; x++) {
+              if (!muc(im, x, y)) continue;
+              n++;
+              expect(x > 0 && y > 0 && x < im.w - 1 && y < im.h - 1, `${m} ${d} ${x},${y}`).toBe(
+                true,
+              );
+              // hai hàng mắt, phần giữa mặt
+              if (d !== "up" && (y === T.oy || y === T.oy + 1))
+                expect(
+                  Math.abs(x + 0.5 - T.ox) >= S.headR * 0.8 || d === "right",
+                  `${m} ${d} mắt`,
+                ).toBe(true);
+            }
+          expect(n, `${m} ${d}`).toBeGreaterThan(S.headR * 9);
+          let dinh = im.h;
+          for (let y = im.h - 1; y >= 0; y--)
+            for (let x = 0; x < im.w; x++) if (muc(im, x, y)) dinh = y;
+          for (const [a, k] of Object.entries(SHEET_ANIMS))
+            for (let f = 0; f < (k as number); f++) {
+              const J = skeleton(S, "nam", d, a, f) as any;
+              expect(J.headAnchor.y - T.oy + dinh, `${m} ${d} ${a} ${f}`).toBeGreaterThanOrEqual(0);
+            }
+        }
+    },
+  );
+
+  it("khung 40x52: nhìn ngang, mặt (nửa trước, từ mắt xuống) không bị mũ che, trừ dây buộc của mũ toả la", () => {
+    const S = SZ[1];
+    const T = headTileSize(S);
+    for (const m of MA_MU) {
+      const im = muTile(S, "right", m).paint() as Img;
+      for (let y = T.oy; y < T.oy + S.headR; y++)
+        for (let x = T.ox + 1; x < T.ox + S.headR; x++)
+          expect(muc(im, x, y), `${m} ${x},${y}`).toBe(false);
+    }
+  });
+
+  it("khung 40x52: mũ phủ búi của MỌI kiểu tóc (trên trán chỉ lộ tối đa 2 điểm: đầu trâm, dây buộc)", () => {
+    const S = SZ[1];
+    const T = headTileSize(S);
+    for (const m of MA_MU)
+      for (const toc of MA_TOC)
+        for (const d of DRAWN_DIRS) {
+          const { parts } = frameLayers(S, { ...LOOKS.nam, mu: m, toc }, d, "idle", 0);
+          const mu = parts.hat.layer.paint() as Img;
+          let lo = 0;
+          for (const k of ["hairFront", "hairBack"]) {
+            const im = parts[k].layer.paint() as Img;
+            for (let y = 0; y < T.oy - S.headR * 0.95; y++)
+              for (let x = 0; x < im.w; x++) if (muc(im, x, y) && !muc(mu, x, y)) lo++;
+          }
+          expect(lo, `mũ ${m} tóc ${toc} ${d}`).toBeLessThanOrEqual(2);
+        }
+  });
+
+  it.each(SZ.map((s) => [s.id, s]))(
+    "%s: nét riêng: trâm vàng phát quan, vành toả la rộng hơn đầu, chuỗi ngọc hai bên mũ ngọc nghi, hai cánh thiên phong",
+    (_id, S) => {
+      const T = headTileSize(S);
+      const o = (m: string, d: string) => diem(S, muTile(S, d, m)) as [number, number, number][];
+      const rong = (ds: [number, number, number][]) =>
+        Math.max(...ds.map((p) => p[0])) - Math.min(...ds.map((p) => p[0])) + 1;
+      for (const d of DRAWN_DIRS) expect(rong(o("2", d))).toBeGreaterThanOrEqual(2 * S.headR + 7);
+      // chuỗi ngọc: ở mỗi bên một cột màu phụ đủ dài, còn sắc sáng (không bị mực nuốt)
+      for (const s of [-1, 1]) {
+        const cot = o("3", "down").filter(
+          (p) => p[0] * s > S.headR * 1.05 && (p[2] === M.phu[0] || p[2] === M.phu[1]),
+        );
+        expect(cot.length, `chuỗi ${s}`).toBeGreaterThanOrEqual(5);
+      }
+      // cánh: hai bên đều có mảng lông sáng vượt ra ngoài đầu và vểnh cao hơn gốc cánh
+      for (const s of [-1, 1]) {
+        const canh = o("4", "down").filter(
+          (p) => p[0] * s > S.headR * 1.05 && M.chinh.includes(p[2]),
+        );
+        expect(canh.length, `cánh ${s}`).toBeGreaterThanOrEqual(15);
+        const ys = canh.map((p) => p[1]);
+        expect(Math.max(...ys) - Math.min(...ys)).toBeGreaterThanOrEqual(6);
+        expect(canh.some((p) => p[2] === M.chinh[0])).toBe(true);
+      }
+      expect(o("1", "down").some((p) => M.vang.includes(p[2]) && Math.abs(p[0]) > S.headR)).toBe(
+        true,
+      );
+      expect(T.w).toBe(2 * S.headR + 12);
+    },
+  );
+
+  it("bảng màu mũ riêng: áo không đổi theo", () => {
+    const l = { ...LOOKS.nam, mu: "2", muMau: MU_MAU[2] };
+    const c = colors(composeFrame(SZ[1], l, "down", "idle", 0) as Img);
+    expect(c.has(MU_MAU[2][0]!)).toBe(true);
+    expect(c.has(LOOKS.nam.main[1]!)).toBe(true);
+  });
+});
+
 describe("hài ngoại trang (L3, #2001)", () => {
   type D = [number, number, number];
   const ve = (S: any, m: string, g: string, d: string, a: string, f: number) => {
@@ -1339,7 +1795,7 @@ describe("hài ngoại trang (L3, #2001)", () => {
   it.each(SZ.map((s) => [s.id, s]))(
     "%s: ở MỌI khung hài mới phủ kín hài mẫu (không hở bàn chân), khác mẫu, không chạm mép bên hơn hài mẫu",
     (_id, S) => {
-      for (const m of HAI_MOI)
+      for (const m of [...HAI_MOI, ...MA_SHOP.boots!])
         for (const g of GENDERS)
           for (const d of DRAWN_DIRS)
             for (const [a, n] of Object.entries(SHEET_ANIMS))
@@ -1354,7 +1810,10 @@ describe("hài ngoại trang (L3, #2001)", () => {
                   if (y < S.ground && x >= 0 && x < S.W)
                     expect(co.has(y * S.W + x), nhan).toBe(true);
                 }
-                expect(moi.length, nhan).toBeGreaterThan(ve(S, "1", g, d, a, f).length);
+                // hài da nhẹ (4) cố ý thấp ống hơn hài mẫu: chỉ đòi gần bằng và khác hình
+                const mau1 = ve(S, "1", g, d, a, f);
+                expect(moi.length, nhan).toBeGreaterThan(mau1.length * (m === "4" ? 0.8 : 1));
+                expect(JSON.stringify(moi), nhan).not.toBe(JSON.stringify(mau1));
                 // hài mẫu cỡ 48x64 đã chạm mép ở thế đâm: hài mới không được tệ hơn
                 const mep = (o: D[]) => o.filter(([x]) => x === 0 || x === S.W - 1).length;
                 expect(mep(moi), nhan).toBeLessThanOrEqual(mep(ve(S, "1", g, d, a, f)));
@@ -1473,48 +1932,86 @@ describe("hài ngoại trang (L3, #2001)", () => {
   });
 });
 
+// Mỗi bộ sinh MỘT ca riêng: dồn tám bộ vào một ca từng quá hạn 15 s trên runner CI chậm khi thêm mười món shop (#2583).
 describe("sinh lại không lệch", () => {
-  it("tệp lớp + bảng neo trong repo khớp bản sinh; thẻ NV-05 (T = 48x64, U = 40x52) khớp và giữ mã khác", () => {
+  const taiTam = (chay: (tmp: string) => void) => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tg-avatar-"));
     try {
-      writeLayers(path.join(tmp, "lop"));
-      writeYPhuc(path.join(tmp, "y-phuc"));
-      writeHai(path.join(tmp, "hai"));
-      writeNgoaiTrang(path.join(tmp, "ngoai-trang"));
-      for (const [d, n] of [
-        ["y-phuc", Y_PHUC_MOI.length],
-        ["hai", HAI_MOI.length],
-        ["ngoai-trang", Y_PHUC_NT.length + MA_CHOANG.length],
-      ] as const)
-        for (const S of SZ) {
-          const co = fs.readdirSync(path.join(tmp, d, S.id)).sort();
-          expect(co).toHaveLength(2 * n);
-          expect(co).toEqual(fs.readdirSync(repo(`docs/art/ngoai-hinh/${d}/${S.id}`)).sort());
-          for (const f of co)
-            expect(
-              fs
-                .readFileSync(path.join(tmp, d, S.id, f))
-                .equals(fs.readFileSync(repo(`docs/art/ngoai-hinh/${d}/${S.id}/${f}`))),
-              `${d}/${S.id}/${f}`,
-            ).toBe(true);
-        }
+      chay(tmp);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  };
+  /** Thư mục vừa sinh và thư mục trong repo có ĐÚNG cùng danh sách tệp, từng tệp trùng từng byte. Trả danh sách tệp. */
+  const khopRepo = (sinh: string, trongRepo: string): string[] => {
+    const co = fs.readdirSync(sinh).sort();
+    expect(co).toEqual(fs.readdirSync(repo(trongRepo)).sort());
+    for (const f of co)
+      expect(
+        fs.readFileSync(path.join(sinh, f)).equals(fs.readFileSync(repo(`${trongRepo}/${f}`))),
+        `${trongRepo}/${f}`,
+      ).toBe(true);
+    return co;
+  };
+
+  it.each([
+    ["y-phuc", writeYPhuc, 2 * Y_PHUC_MOI.length],
+    ["hai", writeHai, 2 * HAI_MOI.length],
+    ["ngoai-trang", writeNgoaiTrang, 2 * (Y_PHUC_NT.length + MA_CHOANG.length)],
+    ["mu", writeMu, MA_MU.length],
+    ["phu-kien", writePhuKien, 2 * MA_PHU_KIEN.length],
+    ["shop", writeShop, 2 * 7 + 3],
+    ["l0", writeLayers, 7 + 2 * MA_TOC.length + MA_MAT.length + MA_KIEM.length], // mỗi kiểu tóc hai tệp, mỗi mặt / kiếm một tệp
+  ] as const)("tờ %s trong repo khớp bản sinh (cả hai cỡ)", (d, ghi, soTep) => {
+    taiTam((tmp) => {
+      ghi(tmp);
       for (const S of SZ) {
-        const files = fs.readdirSync(path.join(tmp, "lop", S.id)).sort();
-        expect(files).toEqual(fs.readdirSync(repo(`docs/art/ngoai-hinh/l0/${S.id}`)).sort());
-        expect(files).toHaveLength(7 + 2 * MA_TOC.length + MA_MAT.length + MA_KIEM.length); // mỗi kiểu tóc hai tệp, mỗi mặt / kiếm một tệp
-        for (const f of files)
-          expect(
-            fs
-              .readFileSync(path.join(tmp, "lop", S.id, f))
-              .equals(fs.readFileSync(repo(`docs/art/ngoai-hinh/l0/${S.id}/${f}`))),
-            `${S.id}/${f}`,
-          ).toBe(true);
-        expect(
-          JSON.parse(fs.readFileSync(repo(`docs/art/ngoai-hinh/l0/${S.id}/anchors.json`), "utf-8")),
-        ).toEqual(JSON.parse(JSON.stringify(anchorsOf(S))));
+        const co = khopRepo(path.join(tmp, S.id), `docs/art/ngoai-hinh/${d}/${S.id}`);
+        expect(co).toHaveLength(soTep);
+        if (d === "mu") expect(co).toEqual(MA_MU.map((m: string) => `hat-${m}.png`));
+        if (d === "phu-kien")
+          expect(co).toEqual(
+            MA_PHU_KIEN.flatMap((m: string) =>
+              GENDERS.map((g) => `accessory-${m}-${g}.png`),
+            ).sort(),
+          );
       }
-      const dir = path.join(tmp, "tu-lam");
-      fs.mkdirSync(dir, { recursive: true });
+    });
+  });
+
+  // Client giữ tờ ở dạng chỉ số màu (docs/art/NGOAI_HINH_LOP.md mục 8, #2584): một tờ không đổi được tốn gấp 4 lần RAM. Canh từ lúc VẼ, trước khi tờ vào gói game.
+  it.each(["l0", "y-phuc", "hai", "ngoai-trang", "mu", "phu-kien", "shop"])(
+    "tờ %s đổi được sang chỉ số màu: alpha chỉ 0 / 255, tối đa 255 màu đặc",
+    (d) => {
+      for (const S of SZ) {
+        const thuMuc = `docs/art/ngoai-hinh/${d}/${S.id}`;
+        const co = fs.readdirSync(repo(thuMuc)).filter((f) => f.endsWith(".png"));
+        expect(co.length, thuMuc).toBeGreaterThan(0);
+        for (const f of co) {
+          const { data } = decodePNG(fs.readFileSync(repo(`${thuMuc}/${f}`)));
+          const mau = new Set<number>();
+          let banTrong = 0;
+          for (let i = 0; i < data.length; i += 4) {
+            if (data[i + 3] === 255) mau.add((data[i]! << 16) | (data[i + 1]! << 8) | data[i + 2]!);
+            else if (data[i + 3] !== 0) banTrong++;
+          }
+          expect(banTrong, `${thuMuc}/${f}: điểm bán trong suốt`).toBe(0);
+          expect(mau.size, `${thuMuc}/${f}: số màu`).toBeGreaterThan(0);
+          expect(mau.size, `${thuMuc}/${f}: số màu`).toBeLessThanOrEqual(255);
+        }
+      }
+    },
+  );
+
+  it("bảng neo trong repo khớp bản sinh", () => {
+    for (const S of SZ)
+      expect(
+        JSON.parse(fs.readFileSync(repo(`docs/art/ngoai-hinh/l0/${S.id}/anchors.json`), "utf-8")),
+      ).toEqual(JSON.parse(JSON.stringify(anchorsOf(S))));
+  });
+
+  it("thẻ NV-05 (T = 48x64, U = 40x52) khớp và giữ mã khác", () => {
+    taiTam((dir) => {
       fs.writeFileSync(
         path.join(dir, "manifest.json"),
         JSON.stringify({ phien_ban: 1, ma: { "Q-02": { phuong_an: [{ chu: "T" }] } } }),
@@ -1535,9 +2032,7 @@ describe("sinh lại không lệch", () => {
             .equals(fs.readFileSync(repo(`docs/art/tu-lam/${MA}/${f}`))),
           f,
         ).toBe(true);
-    } finally {
-      fs.rmSync(tmp, { recursive: true, force: true });
-    }
+    });
   });
 });
 
