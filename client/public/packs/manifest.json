@@ -349,8 +349,8 @@
         },
         {
           "path": "map-ho_lam_hai/tileset_world.png",
-          "bytes": 131099,
-          "sha256": "d6f4ac963629c7b8045c91c399ee129a383891b7a98097fb6a171da480cec75f"
+          "bytes": 52155,
+          "sha256": "6a379478b04338cc68cf86cf023208ae38b19e06a84fe85f15a35ac5281d5174"
         },
         {
           "path": "map-ho_lam_hai/visual.json",
@@ -358,7 +358,7 @@
           "sha256": "83170da391222fd0d8ae73d18ed8956e24a4836fbd72368cdcf447c9adf51123"
         }
       ],
-      "bytes": 301115
+      "bytes": 222171
     },
     {
       "id": "map:kiem_trach",

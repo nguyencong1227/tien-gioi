@@ -405,6 +405,17 @@ describe("tờ cảnh quan: vẽ từ danh mục md", () => {
 });
 
 describe("tờ cảnh quan đã ghi + nối vào gói bản đồ", () => {
+  it("bản đồ vẽ riêng: ảnh ô của gói là PNG BẢNG MÀU (<= 256 màu) dưới 90 KB; bản đồ khác vẫn RGBA", () => {
+    for (const id of TO_BAN_DO as string[]) {
+      const b = fs.readFileSync(path.join(DEFAULT_PACKS_DIR, `map-${id}/tileset_world.png`));
+      const bang = JSON.parse(fs.readFileSync(path.join(TO_DIR, `to-${id}.json`), "utf8")) as {
+        colors?: number;
+      };
+      expect(b[25], `${id}: kiểu màu`).toBe(bang.colors === undefined ? 6 : 3);
+      expect(b.length, id).toBeLessThan(90_000);
+    }
+  });
+
   it("tệp trong docs/art/tu-lam/canh-quan == bản vẽ lại (đổi bộ vẽ / md mà quên chạy dung-to.mjs thì đỏ)", () => {
     expect(run({ check: true })).toEqual([]);
   });

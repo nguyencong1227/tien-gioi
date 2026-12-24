@@ -415,6 +415,23 @@ def with_canh_quan(img, mid):
     return out
 
 
+def luu_anh(img, mid, path):
+    """Ghi ảnh ô. Bản đồ vẽ riêng (bảng khung của tờ có khoá `colors`) lưu PNG BẢNG MÀU, từng điểm ảnh giữ nguyên; bản đồ khác lưu RGBA như cũ (tệp không đổi byte nào)."""
+    rel = CANH_QUAN_TU_LAM.get(mid)
+    bang = os.path.join(TU_LAM_DIR, rel[:-4] + ".json") if rel else None
+    if not bang or not os.path.exists(bang) or "colors" not in json.load(open(bang, encoding="utf8")):
+        img.save(path, optimize=True)
+        return
+    px = [p if p[3] else (0, 0, 0, 0) for p in img.getdata()]
+    mau = sorted(set(px))
+    assert len(mau) <= 256, f"{mid}: ảnh ô có {len(mau)} màu > 256 (tăng TAM_GOM_MAU ở dung-to.mjs)"
+    so = {c: i for i, c in enumerate(mau)}
+    out = Image.new("P", img.size)
+    out.putdata([so[p] for p in px])
+    out.putpalette([v for c in mau for v in c[:3]])
+    out.save(path, optimize=True, transparency=bytes(c[3] for c in mau))
+
+
 def with_tu_lam(img, mid):
     """Dán cây / đá / bụi TỰ LÀM đã duyệt của bản đồ `mid` lên ảnh tileset đã đùn mép + đã có cây của gói. Bản đồ không có mã thì trả nguyên ảnh."""
     n = TU_LAM_SO.get(mid)
@@ -726,7 +743,7 @@ def main():
         os.makedirs(a.out, exist_ok=True)
         for mid, sh in sheets.items():
             p = os.path.join(a.out, f"tileset_world_{mid}.png")
-            with_canh_quan(with_tu_lam(with_trees(extrude(with_dia_hinh(sh, mid)), src, PALETTES[mid]), mid), mid).save(p, optimize=True)
+            luu_anh(with_canh_quan(with_tu_lam(with_trees(extrude(with_dia_hinh(sh, mid)), src, PALETTES[mid]), mid), mid), mid, p)
             print(p, os.path.getsize(p), "byte")
     old4 = {mid: sheets[mid] for mid in PREVIEW_IDS}
     if a.preview:

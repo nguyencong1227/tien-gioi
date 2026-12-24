@@ -1906,5 +1906,6 @@
     "ho_lam_hai.canh.mieu_tho_cao": 1,
     "ho_lam_hai.canh.cay_do_phu_nam": 2
   },
-  "tall": "ho_lam_hai.tham.o_co_cao"
+  "tall": "ho_lam_hai.tham.o_co_cao",
+  "colors": 197
 }

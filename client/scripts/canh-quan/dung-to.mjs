@@ -41,6 +41,44 @@ export const TO_DIR = fileURLToPath(
   new URL("../../../docs/art/tu-lam/canh-quan/", import.meta.url),
 );
 
+/**
+ * Gộp màu gần nhau của tờ vẽ riêng: ảnh ô (nền + tờ) phải <= 256 màu để lưu PNG BẢNG MÀU (131 KB -> ~52 KB; trần 90 KB mỗi ảnh).
+ * Tất định: màu dùng nhiều đứng trước, hoà thì theo giá trị; màu sau nhập vào màu đã giữ gần nhất trong tầm `tam`. Trả số màu còn lại.
+ */
+export const TAM_GOM_MAU = 8;
+export function gomMau(sheet, tam = TAM_GOM_MAU) {
+  const dem = new Map();
+  for (let i = 0; i < sheet.data.length; i += 4) {
+    if (sheet.data[i + 3] === 0) continue;
+    const c = (sheet.data[i] << 16) | (sheet.data[i + 1] << 8) | sheet.data[i + 2];
+    dem.set(c, (dem.get(c) ?? 0) + 1);
+  }
+  const cach = (a, b) =>
+    (0.55 * ((a >> 16) - (b >> 16))) ** 2 +
+    (0.8 * (((a >> 8) & 255) - ((b >> 8) & 255))) ** 2 +
+    (0.45 * ((a & 255) - (b & 255))) ** 2;
+  const giu = [];
+  const sang = new Map();
+  for (const [c] of [...dem].sort((a, b) => b[1] - a[1] || a[0] - b[0])) {
+    let gan = c;
+    let d = tam * tam;
+    for (const g of giu) {
+      const k = cach(g, c);
+      if (k < d) [gan, d] = [g, k];
+    }
+    if (gan === c) giu.push(c);
+    sang.set(c, gan);
+  }
+  for (let i = 0; i < sheet.data.length; i += 4) {
+    if (sheet.data[i + 3] === 0) continue;
+    const c = sang.get((sheet.data[i] << 16) | (sheet.data[i + 1] << 8) | sheet.data[i + 2]);
+    sheet.data[i] = c >> 16;
+    sheet.data[i + 1] = (c >> 8) & 255;
+    sheet.data[i + 2] = c & 255;
+  }
+  return giu.length;
+}
+
 /** Tờ + bảng khung của `mapId` dưới dạng hai tệp `{ png: Buffer, json: string }` (tất định). */
 export function toCua(mapId, docsDir) {
   const { sheet, frames, kinds } = xepTo(veBanDo(mapId, docsDir));
@@ -69,6 +107,7 @@ export function toCua(mapId, docsDir) {
         .map((id) => [id, VUNG[mapId].HINH[id.split(".").pop()].dang]),
     );
     rieng.tall = idCoCao(mapId);
+    rieng.colors = gomMau(sheet); // có khoá này thì `dung-tileset-world.py` lưu ảnh ô bằng bảng màu
   }
   const json = `${JSON.stringify({ mapId, w: TO_RONG, h: sheet.h, offsetY: TILESET_CAO, frames: ghi, kinds, ...rieng }, null, 2)}\n`;
   return { png: sheet.toPNG(), json, sheet, frames, kinds };
