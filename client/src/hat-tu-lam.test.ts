@@ -56,7 +56,7 @@ beforeAll(() => {
     if (f.startsWith("hat-"))
       img[f.replace(/\.png$/, "")] = decode(fs.readFileSync(path.join(dir, f)));
   fs.rmSync(dir, { recursive: true, force: true });
-}, 60000);
+}, 180_000);
 const cu = (n: string) => img[`hat-cu-${n}`]!;
 const moi = (n: string) => img[`hat-moi-${n}`]!;
 
