@@ -4,11 +4,12 @@
  *
  * KHÁC gói `atlas-overlay.ts` (`MONSTER_ATLAS_PACKS`: khung THAY THẾ của loài ở chương sau, trùng tên khung bí danh): gói chuyển động chứa khung MỚI `mon-<loài>-<động tác>-<số>` và KHÔNG
  * thay khung cũ; một loài có thể ở cả hai loại gói (vd Tàn Ảnh Hạt), nên đăng ký RIÊNG, khoá texture RIÊNG (`atlas-mot-<tên>`). Tệp của gói (`client/public/packs/atlas-<tên>/`):
- * `atlas.png` + `atlas.json` (khung), `mon-motion.json` (`{ "<loài>": <manifest v1> }`, xem `docs/QUAI_NHIEU_KHUNG.md`). Bước đóng gói là việc của Dev I SAU khi người dùng tick hình;
+ * `atlas.png` + `atlas.json` (khung), `mon-motion.json` (`{ "<loài>": <manifest v1> }`, xem `docs/QUAI_NHIEU_KHUNG.md`). Đóng gói bằng `client/scripts/quai-khung/dong-goi.ts` SAU khi người dùng tick hình;
  * cho tới lúc đó `MOTION_PACKS` rỗng và client y như cũ.
  */
 import { atlasPackId } from "../packs";
 import { monFrameName, parseMonMotion, type MonAction, type MonMotionDef } from "./mon-motion";
+import packList from "./mon-motion-packs.json";
 
 export interface MotionPack {
   readonly name: string;
@@ -41,8 +42,20 @@ export function defMotionPack(
   };
 }
 
-/** Mọi gói chuyển động. RỖNG cho tới khi người dùng tick hình quái nhiều khung và Dev I đóng gói (một loài chỉ thuộc MỘT gói chuyển động; test canh khi có gói). */
-export const MOTION_PACKS: readonly MotionPack[] = [];
+/** Một dòng của `mon-motion-packs.json` (tệp SINH bởi `client/scripts/quai-khung/dong-goi.ts`, đừng sửa tay). */
+export interface MotionPackEntry {
+  readonly name: string;
+  readonly maps: readonly string[];
+  readonly kinds: readonly string[];
+}
+
+/**
+ * Mọi gói chuyển động, đọc từ `mon-motion-packs.json` (JSON để `check:budget` chạy bằng node thuần cũng đọc được). RỖNG cho tới khi người dùng tick hình quái nhiều khung rồi chạy
+ * `npm run quai-khung:dong-goi -w server` (một loài chỉ thuộc MỘT gói chuyển động; `dong-goi.test.ts` canh bảng này khớp thư mục gói trên đĩa).
+ */
+export const MOTION_PACKS: readonly MotionPack[] = (packList as readonly MotionPackEntry[]).map(
+  (p) => defMotionPack(p.name, p.maps, p.kinds),
+);
 
 /** Danh sách gói tra cứu được (test thay bằng bảng giả). */
 export interface MotionRegistry {
