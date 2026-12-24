@@ -4039,6 +4039,237 @@
         }
       ]
     },
+    "Q-37": {
+      "doi_tuong": "Âm Binh",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-37/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game, một thế đứng",
+        "co_goc": [44, 54]
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-37/U.png",
+          "chu_thich": "Âm Binh 44x54, 39 khung: đứng vác giáo, bước đều, chạy chĩa giáo, thu giáo lao đâm, trúng đòn, chết ngã giáo rơi, nện cán giáo ba nhịp; giáp rỉ, mắt lửa xanh, ống chân tan khói",
+          "co_goc": [44, 54],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Dộng giáo",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 47,
+            "di": {
+              "tru": 0.6,
+              "sai": 7.4,
+              "quang": 12.3
+            },
+            "chay": {
+              "tru": 0.42,
+              "sai": 11,
+              "quang": 26.2
+            }
+          },
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-38": {
+      "doi_tuong": "Cổ Chiến Khôi Binh",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-38/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game, một thế đứng",
+        "co_goc": [44, 54]
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-38/U.png",
+          "chu_thich": "Cổ Chiến Khôi Binh 44x54, 39 khung: đứng gác, đi tuần cứng như máy, chạy che khiên, bổ kiếm, trúng đòn, chết đổ tắt lõi, quỳ cắm khiên dựng màn chắn; giáp bạc, mũ khối, mắt vàng",
+          "co_goc": [44, 54],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Thiết bích",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 47,
+            "di": {
+              "tru": 0.64,
+              "sai": 6.8,
+              "quang": 10.6
+            },
+            "chay": {
+              "tru": 0.46,
+              "sai": 10,
+              "quang": 21.7
+            }
+          },
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-40": {
+      "doi_tuong": "Thiết Giáp Âm Binh",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-40/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game, một thế đứng",
+        "co_goc": [68, 84]
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-40/U.png",
+          "chu_thich": "Thiết Giáp Âm Binh 68x84, 39 khung: đứng vác đại đao, bước nặng, chạy kéo đao, bổ dọc, trúng đòn, chết giáp rỗng đổ hồn khói bay, nhấc mũ khói trào rồi hút lại; giáp đen, mũ chóp ngù đỏ",
+          "co_goc": [68, 84],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Tụ khói",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 74,
+            "di": {
+              "tru": 0.68,
+              "sai": 9,
+              "quang": 13.2
+            },
+            "chay": {
+              "tru": 0.52,
+              "sai": 13,
+              "quang": 25
+            }
+          },
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
     "Q-45": {
       "doi_tuong": "Tàn Ảnh Lang",
       "nhom": "Q",
