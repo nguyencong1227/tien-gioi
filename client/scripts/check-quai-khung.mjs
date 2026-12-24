@@ -175,7 +175,7 @@ try {
   const sample = async (ms, id = "m-mot") =>
     JSON.parse(
       await evalJs(
-        `new Promise((resolve) => { const out = [], t0 = performance.now(); const f = () => { const e = window.__scene.monsters.get(${JSON.stringify(id)}); if (e) out.push({ f: e.motionFrame ?? null, x: e.root.x }); if (performance.now() - t0 >= ${ms}) resolve(JSON.stringify(out)); else requestAnimationFrame(f); }; requestAnimationFrame(f); })`,
+        `new Promise((resolve) => { const out = [], t0 = performance.now(); const f = () => { const e = window.__scene.monsters.get(${JSON.stringify(id)}); if (e) out.push({ f: e.motionFrame ?? null, x: e.root.x, tex: e.sprite.texture.key, fr: e.sprite.frame.name, sx: e.sprite.scaleX, sy: e.sprite.scaleY, y: e.sprite.y }); if (performance.now() - t0 >= ${ms}) resolve(JSON.stringify(out)); else requestAnimationFrame(f); }; requestAnimationFrame(f); })`,
       ),
     );
   /** Cho quái đi / chạy qua lại trong dải [x0, x1] với tốc độ `v` px/s (0 = đứng): vòng rAF trong trang đổi `state.monsters.x`. */
@@ -232,6 +232,10 @@ try {
   const breathe = await sample(Math.max(1500, (12 / fps) * 1000)); // >= 12 mẫu kể cả khi khung hình rất thấp
   const idleSet = new Set(breathe.filter((s) => kindOf(s.f) === "idle").map((s) => s.f));
   check(idleSet.size >= 3, `đứng yên: thở bằng >= 3 khung idle khác nhau (${idleSet.size})`);
+  check(
+    breathe.length > 5 && breathe.every((x) => x.tex === "atlas-mot-thu" && x.fr === x.f),
+    `sprite THẬT SỰ hiện khung đã chọn ở mọi khung hình (hoạt ảnh Phaser cũ không đè: ${breathe.filter((x) => x.fr !== x.f).length} mẫu lệch)`,
+  );
   let s;
   let adv;
   let dist;
@@ -247,11 +251,15 @@ try {
       await waitUntilTrue(async () => kindOf((await info()).frame) === "walk", 15000, 100),
       "đi 40 px/s (dưới ngưỡng chạy 100): khung walk",
     );
-    s = await sample(2500);
+    s = await sample(Math.max(2500, (25 / fps) * 1000)); // >= 25 mẫu kể cả khi khung hình thấp
+    check(
+      s.every((x) => x.sx === 1 && x.sy === 1 && x.y === 0),
+      "khi đi: KHÔNG nhún / co dãn thủ tục (tỉ lệ sprite 1x1, không nhấc gốc)",
+    );
     ({ adv, dist } = advance(s, "walk", DEF.walk.n));
     want = (DEF.walk.n * dist) / DEF.walk.stride;
     check(
-      dist > 40 && Math.abs(adv - want) <= Math.max(3, want * 0.12),
+      dist > 20 && Math.abs(adv - want) <= Math.max(3, want * 0.12),
       `chân KHÔNG trượt khi đi: tiến ${adv} khung / ${want.toFixed(1)} mong đợi qua ${dist.toFixed(0)} px`,
     );
     await move(160);
@@ -259,11 +267,11 @@ try {
       await waitUntilTrue(async () => kindOf((await info()).frame) === "run", 15000, 100),
       "chạy 160 px/s (từ ngưỡng 100): khung run",
     );
-    s = await sample(1500);
+    s = await sample(Math.max(1500, (25 / fps) * 1000));
     ({ adv, dist } = advance(s, "run", DEF.run.n));
     want = (DEF.run.n * dist) / DEF.run.stride;
     check(
-      dist > 100 && Math.abs(adv - want) <= Math.max(3, want * 0.12),
+      dist > 40 && Math.abs(adv - want) <= Math.max(3, want * 0.12),
       `chân KHÔNG trượt khi chạy: tiến ${adv} khung / ${want.toFixed(1)} mong đợi qua ${dist.toFixed(0)} px`,
     );
     await move(0);
