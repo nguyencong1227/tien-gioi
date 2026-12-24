@@ -74,13 +74,38 @@ function frameSize(v, soKhung) {
   return [int(v[0], "`co_goc` rộng", 1, SIZE_MAX), int(v[1], "`co_goc` cao", 1, SIZE_MAX)];
 }
 
+/**
+ * Các động tác nối nhau trong dải (tuỳ chọn): `[{ ten, khung, ms, lap }]`, tổng `khung` phải ĐÚNG bằng `so_khung`; trang chạy riêng từng động tác.
+ */
+function actions(v, soKhung) {
+  if (v === undefined || v === null) return [];
+  if (!Array.isArray(v) || v.length === 0 || v.length > 16)
+    throw new Error("`dong_tac` phải là mảng 1-16 động tác");
+  const out = v.map((d) => {
+    if (!isObj(d)) throw new Error("`dong_tac`: mỗi động tác phải là một đối tượng");
+    const ten = text(d.ten, "`dong_tac.ten`");
+    if (ten === "") throw new Error("`dong_tac`: thiếu `ten`");
+    return {
+      ten,
+      khung: int(d.khung, "`dong_tac.khung`", 1, FRAMES_MAX),
+      ms: int(d.ms, "`dong_tac.ms`", 20, 2000),
+      lap: d.lap === true,
+    };
+  });
+  const tong = out.reduce((n, d) => n + d.khung, 0);
+  if (tong !== soKhung)
+    throw new Error(`\`dong_tac\` có ${tong} khung, \`so_khung\` là ${soKhung}`);
+  return out;
+}
+
 /** Một ảnh (phương án hoặc hình hiện tại): phần dùng chung đã kiểm. */
 function parseImage(p) {
   if (!isObj(p)) throw new Error("mục ảnh phải là một đối tượng");
   const anh = safeImagePath(p.anh).join("/");
   const so_khung = p.so_khung === undefined ? 1 : int(p.so_khung, "`so_khung`", 1, FRAMES_MAX);
   const co_goc = frameSize(p.co_goc, so_khung);
-  return { anh, so_khung, co_goc, chu_thich: text(p.chu_thich, "`chu_thich`") };
+  const dong_tac = actions(p.dong_tac, so_khung);
+  return { anh, so_khung, co_goc, dong_tac, chu_thich: text(p.chu_thich, "`chu_thich`") };
 }
 
 /**
@@ -173,6 +198,7 @@ export async function mergeTuLam(base, parsed, images) {
       kho: TULAM_KHO,
       co_goc: img.co_goc,
       so_khung: img.so_khung,
+      dong_tac: img.dong_tac,
     };
   }
   let groupIdx = -1;
