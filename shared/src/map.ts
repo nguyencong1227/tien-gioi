@@ -1,6 +1,7 @@
 // Bản đồ sinh tất định từ seed: client và server sinh ra cùng một bản đồ,
 // nên không phải gửi dữ liệu bản đồ qua mạng.
 import { MONSTER_BY_ID, MONSTER_CAP, PLAYER_RADIUS } from "./game";
+import { propBlocks, propViolations, type PropDef, type PropRect } from "./props";
 import { mapDefFromTiled } from "./tiled";
 
 export const TILE = 32;
@@ -234,6 +235,8 @@ export interface MapDef {
    * (đã gồm trấn, đường, hang: tệp là nguồn duy nhất) và KHÔNG sinh theo `seed`; không có thì sinh theo `seed` như trước.
    */
   readonly tiles?: Uint8Array;
+  /** Vật đặt tay cố định (lư, cửa thất, trận đồ...: `props.ts`); vùng chặn của chúng cộng thêm vào va chạm ô, không đổi `tiles`. */
+  readonly props?: readonly PropDef[];
 }
 
 /**
@@ -261,6 +264,11 @@ export class GameMap {
   private readonly zonesByMonster = new Map<string, SpawnZoneDef[]>();
   /** Hang trùm tính bằng px (tâm và bán kính); `undefined` nếu bản đồ không có (xem `MapDef.lair`) */
   readonly lairPx: Readonly<{ x: number; y: number; r: number }> | undefined;
+
+  /** Vật đặt tay (rỗng nếu không có): máy khách vẽ theo danh sách này */
+  readonly props: readonly PropDef[];
+  /** Vùng chặn của mọi vật (px thế giới), tính một lần */
+  private readonly solids: readonly PropRect[];
 
   constructor(readonly def: MapDef) {
     // Con đường đất đi từ ô (cx, cy) theo từng ô: số lẻ làm chỉ số mảng lệch và ghi hụt mà không báo lỗi
@@ -303,6 +311,9 @@ export class GameMap {
     this.lairPx = def.lair
       ? { x: def.lair.cx * TILE, y: def.lair.cy * TILE, r: def.lair.r * TILE }
       : undefined;
+    this.props = def.props ?? [];
+    this.solids = this.props.flatMap(propBlocks);
+    this.checkProps();
     this.checkLair();
     this.checkPortals();
     this.checkMonsterCap();
@@ -312,6 +323,24 @@ export class GameMap {
       if (list) list.push(z);
       else this.zonesByMonster.set(z.monster, [z]);
     }
+  }
+
+  /** Vật sai (loại lạ, ra ngoài bản đồ) hoặc chặn chỗ đứng ở trấn / tâm hang: báo ngay khi dựng bản đồ. Cổng do `checkPortals` kiểm. */
+  private checkProps() {
+    const errs = propViolations(this.props, this.worldW, this.worldH, TILE);
+    for (const [name, c] of [
+      ["tâm trấn", this.townPx],
+      ["tâm hang", this.lairPx],
+    ] as const)
+      if (c && this.hitsProp(c.x, c.y, PLAYER_RADIUS)) errs.push(`vật chặn ${name}`);
+    if (errs.length) throw new Error(`MapDef ${this.def.id}: ${errs.join("; ")}`);
+  }
+
+  /** Hình vuông cạnh 2r quanh (x, y) có đè lên vùng chặn của vật nào không (cạnh trên / trái kín, dưới / phải hở, như ô). */
+  private hitsProp(x: number, y: number, r: number): boolean {
+    for (const s of this.solids)
+      if (x + r >= s.x && x - r < s.x + s.w && y + r >= s.y && y - r < s.y + s.h) return true;
+    return false;
   }
 
   /**
@@ -449,17 +478,23 @@ export class GameMap {
   }
 
   isBlockedPx(x: number, y: number): boolean {
+    return this.isBlockedTile(x, y) || this.hitsProp(x, y, 0);
+  }
+
+  private isBlockedTile(x: number, y: number): boolean {
     return BLOCKING.has(this.tileAt(Math.floor(x / TILE), Math.floor(y / TILE)));
   }
 
-  /** Kiểm tra hình tròn bán kính r có chạm ô chặn không. */
+  /** Kiểm tra hình tròn bán kính r có chạm ô chặn hay vật chặn không. */
   circleBlocked(x: number, y: number, r: number): boolean {
     return (
-      this.isBlockedPx(x - r, y - r) ||
-      this.isBlockedPx(x + r, y - r) ||
-      this.isBlockedPx(x - r, y + r) ||
-      this.isBlockedPx(x + r, y + r) ||
-      this.isBlockedPx(x, y)
+      this.isBlockedTile(x - r, y - r) ||
+      this.isBlockedTile(x + r, y - r) ||
+      this.isBlockedTile(x - r, y + r) ||
+      this.isBlockedTile(x + r, y + r) ||
+      this.isBlockedTile(x, y) ||
+      // vật có thể hẹp hơn 2r nên so cả hình, không chỉ 5 điểm
+      this.hitsProp(x, y, r)
     );
   }
 
