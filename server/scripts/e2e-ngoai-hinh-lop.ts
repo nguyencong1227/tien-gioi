@@ -97,11 +97,12 @@ async function main() {
   const NAME_A = "Ngoai Hinh Lop A";
   const NAME_B = "Ngoai Hinh Lop B";
   const NAME_2 = "Ngoai Hinh Lop C";
+  const NAME_GOC = "Ngoai Hinh Lop D";
   const secretOf = (n: string) => `e2e_secret_${n.replace(/ /g, "_")}_1111111`;
 
   try {
     const now = new Date().toISOString();
-    for (const n of [NAME_A, NAME_B, NAME_2])
+    for (const n of [NAME_A, NAME_B, NAME_2, NAME_GOC])
       await savePlayer({
         name: n,
         secretHash: hashSecret(secretOf(n)),
@@ -752,6 +753,30 @@ async function main() {
     );
     must(T.errors.length === 0, `0 lỗi console ở phần B (${T.errors.join(" | ").slice(0, 300)})`);
     ok("cờ tắt: đường cũ nguyên vẹn, không tải ảnh lớp, 0 lỗi console");
+
+    // ============ C. Ngoại hình theo lớp BẬT, hiệu ứng cũ (`?fx=goc`, mục 94.4) ============
+    out("C. ?avatar=lop&fx=goc");
+    const fxBeforeGoc = fxHits;
+    await login(NAME_GOC, "avatar=lop&fx=goc");
+    await whenEnt(`s.shown`, "fx=goc: người chơi vẫn hiện bằng hàng ghép");
+    // ép một đòn chém (đúng đường `slashUntil` của cảnh), chờ tới khi thân phát hàng `slash` rồi mới kiểm là không có vệt
+    await T.waitFor(
+      `(() => { const sc = window.__scene; const e = sc.players.get(sc.room.sessionId); if (!e) return false; e.slashUntil = sc.time.now + 500; return (e.sprite.anims.currentAnim?.key ?? "").includes("|slash-"); })()`,
+      "fx=goc: thân phát hàng `slash`",
+    );
+    await frames(10);
+    must(
+      (await ev(
+        `(() => { const sc = window.__scene; const e = sc.players.get(sc.room.sessionId); return sc.fxStore === undefined && !e.fxTrail; })()`,
+      )) === true,
+      "fx=goc: không dựng kho vệt, không có ảnh vệt",
+    );
+    must(
+      fxHits === fxBeforeGoc,
+      `fx=goc: không tải gì từ /assets/avatar-fx/ (${fxHits - fxBeforeGoc})`,
+    );
+    must(T.errors.length === 0, `0 lỗi console ở phần C (${T.errors.join(" | ").slice(0, 300)})`);
+    ok("fx=goc: thân theo lớp vẫn chạy, không vệt, không tải, 0 lỗi console");
   } catch (e) {
     failed = String((e as Error).stack ?? e);
     out(`LỖI: ${failed}`);
