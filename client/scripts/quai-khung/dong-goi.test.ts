@@ -12,7 +12,7 @@ import { monFrameName } from "../../src/gfx/anim/mon-motion";
 import { decodePNG } from "../avatar/surface.mjs";
 import { DEFAULT_PACKS_DIR } from "../build-packs.mjs";
 import { mapKinds } from "../motion-budget";
-import { CANH_TOI_DA, TRAN_BYTE, chiaNhom, dongGoi, loaiDaTick, main, xepTo } from "./dong-goi";
+import { CANH_TOI_DA, TRAN_BYTE, catLe, chiaNhom, dongGoi, loaiDaTick, main } from "./dong-goi";
 import { QUAI_KHUNG, dai } from "./gen-quai.mjs";
 
 const QUAI = QUAI_KHUNG as unknown as Record<string, { ma: string; w: number; h: number }>;
@@ -115,14 +115,21 @@ describe("dong-goi: chạy cả công cụ với tick giả vào thư mục tạ
           for (let j = 0; j < n; j++, i++) {
             const t = monFrameName(k, d, j);
             ten.add(t);
-            const { x, y, w, h } = frames[t].frame;
+            // dựng lại khung GỐC từ phần đã cắt lề (đúng cách Phaser đặt khung `trimmed`), rồi so từng điểm ảnh
+            const { frame: o, spriteSourceSize: le, sourceSize: goc0, trimmed } = frames[t];
+            expect([trimmed, goc0]).toEqual([true, { w: def.w, h: def.h }]);
+            expect([le.w, le.h]).toEqual([o.w, o.h]);
+            expect(o.x + o.w <= png.w && o.y + o.h <= png.h).toBe(true);
             let lech = 0;
-            for (let r = 0; r < h; r++)
-              for (let c = 0; c < w * 4; c++)
-                if (
-                  png.data[((y + r) * png.w + x) * 4 + c] !== goc.data[(r * goc.w + i * w) * 4 + c]
-                )
-                  lech++;
+            for (let r = 0; r < def.h; r++)
+              for (let c = 0; c < def.w; c++) {
+                const trong = c >= le.x && c < le.x + le.w && r >= le.y && r < le.y + le.h;
+                const g = (r * goc.w + i * def.w + c) * 4;
+                const p0 = ((o.y + r - le.y) * png.w + o.x + c - le.x) * 4;
+                for (let q = 0; q < 4; q++)
+                  if ((trong ? png.data[p0 + q] : 0) !== (trong || q === 3 ? goc.data[g + q] : 0))
+                    lech++;
+              }
             expect(lech, t).toBe(0);
           }
       }
@@ -166,28 +173,50 @@ describe("dong-goi: chạy cả công cụ với tick giả vào thư mục tạ
 });
 
 describe("dong-goi: trần gói", () => {
-  it("vượt 1024 px (dù còn dưới trần byte) thì tách gói", () => {
-    const xa = [
-      "thanh_lan_mang",
-      "xa_tram",
-      "thanh_lan_xa",
-      "bich_lan_xa",
-      "xa_ma_mang",
-      "kim_lan_mang",
-    ];
-    expect(xepTo(xa)).toBeNull();
-    const vua = xepTo(xa.slice(0, 5))!;
-    expect(Math.max(vua.w, vua.h)).toBeLessThanOrEqual(CANH_TOI_DA);
-    const { goi } = dongGoi(xa, [{ id: "m", kinds: xa }]);
-    expect(goi).toHaveLength(2);
-    for (const g of goi) expect(Math.max(g.w, g.h)).toBeLessThanOrEqual(CANH_TOI_DA);
+  it("vượt 1024 px (dù còn dưới trần byte) thì tách gói; các khung không đè nhau, cách nhau ít nhất 2 px", () => {
+    const xa = ["cuu_tiet_hat", "hat_hoang_thu_lang", "tu_sa_hat_vuong", "thiet_giap_hat"];
+    const { goi } = dongGoi(xa, [{ id: "m", kinds: xa }], 1e9);
+    expect(goi.length).toBeGreaterThan(1);
+    for (const g of goi) {
+      expect(Math.max(g.w, g.h)).toBeLessThanOrEqual(CANH_TOI_DA);
+      const o = Object.values<any>(JSON.parse(g.tep["atlas.json"].toString()).frames).map(
+        (f) => f.frame,
+      );
+      const phu = new Uint8Array((g.w + 2) * (g.h + 2));
+      let de = 0;
+      for (const { x, y, w, h } of o)
+        for (let r = y; r < y + h + 2; r++)
+          for (let c = x; c < x + w + 2; c++) if (phu[r * (g.w + 2) + c]++) de++;
+      expect(de).toBe(0);
+    }
   }, 60_000);
+
+  it("cắt lề: khung nhỏ hơn khung gốc và mép nào cũng chạm hình", () => {
+    const d = dai(QUAI.lang as never) as any;
+    const khung = catLe("lang", d);
+    expect(khung).toHaveLength(39);
+    const { w: W, h: H } = QUAI.lang!;
+    expect(khung.reduce((n, k) => n + k.w * k.h, 0)).toBeLessThan(39 * W * H * 0.8);
+    for (const k of khung) {
+      const co = (x: number, y: number) => d.data[(y * d.w + k.i * W + x) * 4 + 3] > 0;
+      const ngang = (y: number) =>
+        Array.from({ length: k.w }, (_, c) => co(k.x + c, y)).some(Boolean);
+      const doc1 = (x: number) =>
+        Array.from({ length: k.h }, (_, r) => co(x, k.y + r)).some(Boolean);
+      expect([ngang(k.y), ngang(k.y + k.h - 1), doc1(k.x), doc1(k.x + k.w - 1)], k.ten).toEqual([
+        true,
+        true,
+        true,
+        true,
+      ]);
+    }
+  });
 
   it("vượt trần byte thì tách gói, không loài nào mất hay lặp; một loài đã vượt thì ném lỗi", () => {
     const maps = [{ id: "m", kinds: ["tho", "lang", "ho"] }];
     const mot = dongGoi(["tho", "lang", "ho"], maps);
     expect(mot.goi.map((g) => g.name)).toEqual(["mot_m"]);
-    const tran = 45 * 1024;
+    const tran = 35 * 1024;
     const { goi } = dongGoi(["tho", "lang", "ho"], maps, tran);
     expect(goi.length).toBeGreaterThan(1);
     expect(goi.map((g) => g.name)).toEqual(goi.map((_, i) => `mot_m${i ? `_${i + 1}` : ""}`));
