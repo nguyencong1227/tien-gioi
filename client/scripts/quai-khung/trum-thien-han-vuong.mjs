@@ -137,7 +137,7 @@ const loai = {
     gai(v, DAT, b, g - 0.9, 5, 1.6, BANG);
     gai(v, DAT, b, g, 11, 2.8, BANG);
   },
-  lung(v, x, k, id) {
+  lung(v, x) {
     // gai lưng: cao thấp xen kẽ, ngả ra sau; gục thì gãy còn nửa
     const co = (x.p.nam ?? 0) > 0.5 ? 0.5 : 1 + (x.p.xoe ?? 0) * 0.35;
     for (let i = 0; i < 8; i++) {
@@ -171,7 +171,7 @@ const loai = {
       );
     }
   },
-  sauDau(v, x, k, id) {
+  sauDau(v, x) {
     const { D, p } = x;
     const nam = p.nam ?? 0;
     const xoe = 1 + (p.xoe ?? 0) * 0.28 + p.tho * 0.05;
@@ -214,7 +214,7 @@ const loai = {
     ])
       gai(v, DAT, x.H(a, 7), Math.PI / 2 - x.gocDau * 0.4, l * xep, 1.3, BANG);
   },
-  sau(v, x, k, id) {
+  sau(v, x) {
     const { p, D } = x;
     const giu = giuKhung(v, DAT);
     // hơi lạnh từ mũi

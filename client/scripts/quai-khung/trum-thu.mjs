@@ -199,7 +199,6 @@ export function veThu(L, id, k0) {
   v.vien(L.vien, { sang: 0.74, khuat: 0.92 });
 
   // mặt: mày, mắt, mũi, nanh
-  const cham = (a, b, c) => v.px(...D(a, b).map(Math.floor), c);
   v.da([D(-0.4, -4), D(5.6, -1.6), D(5.2, -0.2), D(-0.2, -2.2)], L.may ?? L.R[0]);
   if (p.mat) {
     v.da([D(1, -1.8), D(4.8, -0.4), D(4.4, 1.2), D(1.6, 0.8)], L.mat[1]);
