@@ -1,86 +1,24 @@
 // HIỆU ỨNG RIÊNG TỪNG CHIÊU, NHÓM VÔ SẮC (QUYET_DINH_M3 mục 96.2, #2380). Quy ước như `hu-kim.mjs`: mỗi chiêu một hàm vẽ, một bố cục,
 // một nhịp, một bảng màu, lấy ý từ tên và mô tả chiêu trong `shared/`; cỡ khung theo TẦM THẬT, `neo` = chỗ người dùng, hướng PHẢI.
-import { bam, cong, cung, doi, em, kep, khuc, Man, net, nhieu, Truong } from "./but.mjs";
+import {
+  bam,
+  cong,
+  cung,
+  dan,
+  doi,
+  em,
+  giot,
+  kep,
+  khuc,
+  Man,
+  mang,
+  net,
+  nhieu,
+  Truong,
+} from "./but.mjs";
 
 const { PI, cos, sin, hypot, max, min, floor, abs, sqrt, atan2 } = Math;
 const VANG = 0.618034;
-
-/** Khép một vòng điểm điều khiển thành đường cong mềm (Catmull-Rom); điểm có phần tử thứ ba = góc nhọn. */
-function vongMem(P, n = 7) {
-  const out = [];
-  const N = P.length;
-  for (let i = 0; i < N; i++) {
-    const [a, b, c, d] = [P[(i + N - 1) % N], P[i], P[(i + 1) % N], P[(i + 2) % N]];
-    const t1 = [0, 1].map((j) => (b[2] ? 0 : (c[j] - a[j]) / 2));
-    const t2 = [0, 1].map((j) => (c[2] ? 0 : (d[j] - b[j]) / 2));
-    for (let q = 0; q < n; q++) {
-      const t = q / n;
-      const [t2_, t3] = [t * t, t * t * t];
-      out.push(
-        [0, 1].map(
-          (j) =>
-            (2 * t3 - 3 * t2_ + 1) * b[j] +
-            (t3 - 2 * t2_ + t) * t1[j] +
-            (3 * t2_ - 2 * t3) * c[j] +
-            (t3 - t2_) * t2[j],
-        ),
-      );
-    }
-  }
-  return out;
-}
-/** Tô kín một vòng mềm. `mau(x, y, e)` trả màu hoặc [màu, alpha]; `e` = khoảng cách tới mép (px). `vien` = màu viền. */
-function mang(m, P, mau, vien = null, a = 255, day = 1.1) {
-  const V = vongMem(P);
-  const xs = V.map((p) => p[0]);
-  const ys = V.map((p) => p[1]);
-  const [x0, x1] = [max(0, floor(min(...xs))), min(m.w - 1, max(...xs))];
-  const [y0, y1] = [max(0, floor(min(...ys))), min(m.h - 1, max(...ys))];
-  for (let y = y0; y <= y1; y++)
-    for (let x = x0; x <= x1; x++) {
-      const [u, v] = [x + 0.5, y + 0.5];
-      let trong = false;
-      let e = 1e9;
-      for (let i = 0, j = V.length - 1; i < V.length; j = i++) {
-        const [ax, ay] = V[i];
-        const [bx, by] = V[j];
-        if (ay > v !== by > v && u < ((bx - ax) * (v - ay)) / (by - ay) + ax) trong = !trong;
-        const [dx, dy] = [bx - ax, by - ay];
-        const t = kep(((u - ax) * dx + (v - ay) * dy) / (dx * dx + dy * dy || 1));
-        e = min(e, hypot(u - ax - dx * t, v - ay - dy * t));
-      }
-      if (!trong) continue;
-      const c = vien !== null && e < day ? vien : typeof mau === "function" ? mau(u, v, e) : mau;
-      if (c === null) continue;
-      if (Array.isArray(c)) m.phu(x, y, c[0], (c[1] * a) / 255);
-      else m.phu(x, y, c, a);
-    }
-}
-/** Dán màn `n` lên `m`, giữ điểm mà `loc(x, y)` cho qua (trả hệ số alpha). */
-function dan(m, n, loc = () => 1) {
-  return m.to((x, y) => {
-    const i = (floor(y) * m.w + floor(x)) * 4;
-    if (!n.data[i + 3]) return null;
-    const q = loc(x, y);
-    return q > 0
-      ? [(n.data[i] << 16) | (n.data[i + 1] << 8) | n.data[i + 2], n.data[i + 3] * q]
-      : null;
-  });
-}
-/** Giọt máu: đầu tròn dưới, đuôi nhọn theo hướng `g` ngược lại. */
-function giot(m, x, y, r, g, mo = 1, C = [0xff8c84, 0xc81830, 0x5c0818]) {
-  net(
-    m,
-    [doi(x, y, g + PI, r * 2.6), [x, y]],
-    (t) => 0.3 + t * t * r,
-    [
-      [0.35, C[1], 255],
-      [0, C[2], 245],
-    ],
-    mo,
-  );
-  if (r > 1.4) m.phu(x - r * 0.35, y - r * 0.35, C[0], 255 * mo);
-}
 
 /** HU-55 Huyết Ảnh Xuyên Tâm: mài đầu NGÓN TAY trên đá tới bật máu, điểm một chỉ mảnh; chỉ phong xuyên để lại một LỖ nhỏ, máu rỉ mãi. */
 function huyetAnhXuyenTam(k) {
