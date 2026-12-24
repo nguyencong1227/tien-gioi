@@ -116,30 +116,22 @@ function veDao(v, tay, goc) {
     return SAT[u < 0 ? 1 : u > m - 0.8 ? 3 : 2];
   });
 }
-/** Cờ lệnh rách cắm sau lưng: cán nghiêng ra sau, vải bay về sau, mép xơ thủng. */
+/** Cờ lệnh rách cắm sau lưng: cán gỗ nhạt thấy rõ, vải đuôi nheo bay ra sau, mép tua rách, một sọc sáng. */
 function veCo(v, [x0, y0], h, f, phan) {
   const [ux, uy] = [Math.cos(h), Math.sin(h)];
-  const dai = Math.min(17, (y0 - 3) / Math.max(0.2, -uy));
+  const dai = Math.min(20, (y0 - 3) / Math.max(0.2, -uy));
   const [tx, ty] = [x0 + ux * dai, y0 + uy * dai];
   lop(v, (t) => {
-    for (let i = 0; i < 11; i++) {
-      const s = Math.sin((f - i / 9) * 2 * Math.PI) * 1.2 * (i / 10);
-      for (let j = 0; j < 8; j++) {
-        if (i > 7 - (j % 3) * 2 && bam(i, j, 61) > 0.45) continue;
-        if (i > 2 && i < 9 && bam(i >> 1, j >> 1, 67) > 0.9) continue;
-        // hàng vải trượt theo cán, bay ngang ra sau theo mức gió `phan`
-        const [a, b] = [
-          tx - ux * j - i * (0.55 + 0.45 * phan),
-          ty - uy * j + s + i * (1 - phan) * 0.5,
-        ];
+    for (let j = 0; j < 9; j++) {
+      // đuôi nheo: giữa khoét vào, hai chót dài
+      const l = 6 + Math.abs(j - 4) * 1.3 + (bam(j, 61) - 0.5) * 2;
+      for (let i = 0; i < l; i += 0.5) {
+        if (j === 6 && i > 3 && i < 5) continue; // lỗ thủng
+        const s = Math.sin((f - i / 9) * 2 * Math.PI) * 1.2 * (i / 10);
+        const a = tx - ux * (j + 1.6) - i * (0.7 + 0.3 * phan);
+        const b = ty - uy * (j + 1.6) + s + i * (1 - phan) * 0.4;
         if (a < 2 || b < 2) continue;
-        const vong = Math.hypot(i - 4.4, j - 3.6);
-        const c =
-          vong > 1.6 && vong < 2.7
-            ? VAI[3]
-            : VAI[(i + (s > 0 ? 1 : 0)) % 4 === 0 ? 1 : j > 5 ? 1 : 2];
-        t.px(a, b, c);
-        if (uy > -0.95) t.px(a, b + 0.6, c);
+        t.px(a, b, VAI[j === 4 ? 3 : j === 0 || j === 8 ? 0 : i > l - 1.5 ? 1 : s > 0.3 ? 1 : 2]);
       }
     }
     t.net(
@@ -147,9 +139,17 @@ function veCo(v, [x0, y0], h, f, phan) {
         [x0, y0],
         [tx, ty],
       ],
-      BONG[1],
+      0xa8987c,
     );
-    t.px(tx, ty - 1, BONG[5]);
+    t.net(
+      [
+        [x0 + 1, y0],
+        [tx + 1, ty],
+      ],
+      0x5c5044,
+    );
+    t.px(tx, ty - 1, SAT[3]);
+    t.px(tx + 1, ty - 1, SAT[1]);
   });
 }
 const VE = {
@@ -174,7 +174,7 @@ const VE = {
     const f = k / soKhung(id);
     const gio = { chay: 1, danh: 0.9, di: 0.6 }[id] ?? 0.35;
     const goc = -Math.PI / 2 - 0.3 + (1.32 - Math.min(2, x.p.goc ?? 1.32 + x.p.than)) * 0.5;
-    veCo(v, [x.vai[0] - 3, x.vai[1] + 4], goc, f, gio);
+    veCo(v, [x.vai[0] - 4, x.vai[1] + 6], goc, f, gio);
   },
   trenDau(v, x, D, r) {
     lop(
@@ -247,12 +247,14 @@ const VE = {
         const i = Math.round(a + dx);
         if (i < 1 || i > W - 2 || y > DAT || v.s.alpha(i, y)) continue;
         if (thua && (i + y) % 2) continue;
-        v.s.set(i, y, tron(c, mau, 0.45), Math.round(dam * 255 * (y > DAT - 8 ? 0.6 : 1)));
+        // nhạt dần về mép khung để bóng không bị cắt thẳng
+        const mep = Math.min(1, i / 6, (W - 1 - i) / 6);
+        v.s.set(i, y, tron(c, mau, 0.45), Math.round(dam * mep * 255 * (y > DAT - 8 ? 0.6 : 1)));
       }
     };
     if (x.p.hang) {
-      an(13 * x.p.hang, 0.62, false);
-      an(-13 * x.p.hang, 0.62, false);
+      an(15 * x.p.hang, 0.7, false);
+      an(-15 * x.p.hang, 0.7, false);
     } else if (chet < 3) {
       const keo = { chay: 5, danh: [1, 2, 2, 8, 5, 2][k], di: 3 }[id] ?? 2;
       an(-keo, 0.42, false);

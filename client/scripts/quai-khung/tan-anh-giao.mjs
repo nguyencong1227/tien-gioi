@@ -32,7 +32,7 @@ const SO_DO = {
   haToiDa: 6.6,
   dauSan: 31.6,
   coCong: 1.25,
-  duoi: { dai: [4.6, 4.4, 4.2, 4, 3.6, 3], goc: 0.24, cong: 0.12, song: 0.5 },
+  duoi: { dai: [4.6, 4.4, 4.2, 4, 3.6, 3], goc: 0.06, cong: 0.2, song: 0.2 },
   r: { chot: 0.8, hong: 3.4, bung: 3.6, vai: 3.6, co: 2.5 },
   rieng: (k, chan) =>
     [

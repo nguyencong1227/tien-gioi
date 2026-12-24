@@ -25,6 +25,13 @@ self.addEventListener("message", (event) => {
   if (event.data && event.data.type === "SKIP_WAITING") {
     self.skipWaiting();
   }
+  // #2719: trang hỏi "bản này có đúng các tệp mình đang chạy không?" để khỏi tải lại vô ích
+  if (event.data && event.data.type === "HAS_ASSETS" && event.ports && event.ports[0]) {
+    const urls = event.data.urls;
+    event.ports[0].postMessage(
+      Array.isArray(urls) && urls.length > 0 && urls.every((u) => PRECACHE_URLS.includes(u)),
+    );
+  }
 });
 
 self.addEventListener("activate", (event) => {
