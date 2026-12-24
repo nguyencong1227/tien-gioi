@@ -1301,6 +1301,11 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
       "VP-262",
       "VP-263",
       "VP-264",
+      // Đợt 8 (#2039): 4 kinh quyển lấp ô hệ mỏng kim r6 / mộc r5-6 / lôi r6 (VP-265..268) thêm vào manifest khi chạy `--tu-lam`
+      "VP-265",
+      "VP-266",
+      "VP-267",
+      "VP-268",
       "X-99",
     ]);
   });

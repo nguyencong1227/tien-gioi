@@ -7276,6 +7276,11 @@ const KINH_QUYEN_2_TU_LAM = {
   kinh_cuu_tieu_than_loi: ["VP-262", "Cửu Tiêu Ngự Lôi Quyết"],
   kinh_phan_thien_liet_diem: ["VP-263", "Phần Thiên Chân Hỏa"],
   kinh_huyet_son_bat_dong: ["VP-264", "Huyết Sơn Ma Thân"],
+  // đợt 8 (21/12; sách chiêu lấp bốn ô hệ mỏng còn ZERO reqRealm 5-6 #2039, rơi hiếm từ quái): cùng khung tự làm chờ tick, mã nối tiếp
+  kinh_thi_hong_chan_hon: ["VP-265", "Thi Hống Công"],
+  kinh_tu_truc_phi_diep: ["VP-266", "Tử Trúc Kiếm Kinh"],
+  kinh_kho_vinh_nhat_niem: ["VP-267", "Khô Vinh Vạn Mộc Kinh"],
+  kinh_thien_loi_cuu_giang: ["VP-268", "Thiên Lôi Chính Pháp"],
 };
 for (const [id, [ma, ten]] of Object.entries(KINH_QUYEN_2_TU_LAM))
   VAT_PHAM_TU_LAM[id] = {
@@ -7317,9 +7322,14 @@ for (const [id, [ma, , ten]] of Object.entries(DAN_PHU_3_TU_LAM))
 /**
  * Mã CHƯA được người dùng tick ở trang duyệt (`DUYET_DO_HOA.json`): bản tự làm CHỈ vào trang duyệt (`docs/art/tu-lam/<mã>/T.png`),
  * `buildAtlas` vẫn dùng hình nền `drawItemIcon` cho các id này (`docs/THIET_KE_DO_HOA_TU_LAM.md` mục 2). Người dùng tick xong thì XOÁ id khỏi đây ở MỘT PR riêng (atlas + `items/` đổi theo).
- * Hiện RỖNG: VP-001..236 duyệt 14/12 (mục 81), VP-237..264 duyệt 21/12 (mục 86, #2366; tiền lệ #2006) đều đã vào game. Đợt icon mới chưa tick thì thêm id vào đây (test `vat-pham-tu-lam.test.ts` canh bảng khớp danh sách CHỜ tick).
+ * Hiện CHỜ tick: VP-265..268 (4 kinh quyển đợt 8). VP-001..236 duyệt 14/12 (mục 81), VP-237..264 duyệt 21/12 (mục 86, #2366; tiền lệ #2006) đều đã vào game. Đợt icon mới chưa tick thì thêm id vào đây (test `vat-pham-tu-lam.test.ts` canh bảng khớp danh sách CHỜ tick).
  */
-const VAT_PHAM_CHO_TICK = new Set([]);
+const VAT_PHAM_CHO_TICK = new Set([
+  "kinh_thi_hong_chan_hon",
+  "kinh_tu_truc_phi_diep",
+  "kinh_kho_vinh_nhat_niem",
+  "kinh_thien_loi_cuu_giang",
+]);
 
 /** Sách khâu chỉ: thân lấy từ hình đang dùng (bìa + dấu), thêm đường chỉ dọc sát gáy, bốn mũi chỉ ngắn nhú về phía gáy, và một hàng ruột giấy ló dưới đáy bìa. */
 function sachTuLam(id) {
@@ -9725,6 +9735,11 @@ const BOOKS = {
   kinh_cuu_tieu_than_loi: [0x6a4a8a, 0xe0c8ff], // Cửu Tiêu Lôi: tím sấm trời cao, viền tím sáng điện
   kinh_phan_thien_liet_diem: [0xb04020, 0xffd0a0], // Phần Thiên Hỏa: đỏ gạch lò luyện, viền cam lửa nóng
   kinh_huyet_son_bat_dong: [0x7a2020, 0xe0a0a0], // Huyết Sơn Thổ: đỏ máu núi đứng, viền hồng máu nhạt
+  // Đợt 8 (#2039, D): sách chiêu lấp bốn ô hệ mỏng còn ZERO reqRealm 5-6, bìa mỗi quyển một sắc theo hệ (kim bạc xám / mộc trúc lục / mộc khô nâu / lôi tím sấm), dấu ấn sinh tự động từ id (#1303)
+  kinh_thi_hong_chan_hon: [0x6a6a72, 0xe0d8b0], // Thi Hống Kim: bạc xám mộ đất, viền vàng nhạt như xương
+  kinh_tu_truc_phi_diep: [0x3a5a3a, 0xb8e0a0], // Tử Trúc Mộc: lục trúc tím đậm, viền lục sáng lá non
+  kinh_kho_vinh_nhat_niem: [0x6a5a3a, 0xd8c8a0], // Khô Vinh Mộc: nâu héo rễ khô, viền be giấy già
+  kinh_thien_loi_cuu_giang: [0x4a2a6a, 0xc8a0ff], // Thiên Lôi: tím sấm trời cao, viền tím sáng điện
 };
 
 /**
