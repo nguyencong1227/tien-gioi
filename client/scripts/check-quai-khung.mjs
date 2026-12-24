@@ -384,13 +384,19 @@ try {
   // ---------------- Phase 4: đổi bậc đồ hoạ LÚC CHẠY (ô Chất lượng ở Cài đặt) ----------------
   console.log("\n--- 7. đổi bậc lúc chạy: xuống Thấp về đường cũ, lên lại thì gắn lại ---");
   await setup("");
+  /** Đổi ô Chất lượng; trả về khung đang vẽ của quái `m-mot` NGAY sau khi đổi (chưa có khung hình nào chạy) hoặc null nếu không có ô. */
   const setTier = (t) =>
-    evalJs(
-      `(() => { const s = document.getElementById('set-quality'); if (!s) return 0; s.value = ${JSON.stringify(t)}; s.dispatchEvent(new Event('change')); return 1; })()`,
+    J(
+      `(() => { const s = document.getElementById('set-quality'); if (!s) return null; s.value = ${JSON.stringify(t)}; s.dispatchEvent(new Event('change')); const sp = window.__scene.monsters.get('m-mot').sprite; return { tex: sp.texture.key, fr: sp.frame.name }; })()`,
     );
   const hi0 = await info();
   check(hi0?.motion === true, `bậc Cao: quái có gói đi đường nhiều khung (motion ${hi0?.motion})`);
-  check((await setTier("low")) === 1, "có ô Chất lượng đồ hoạ để đổi bậc");
+  const now = await setTier("low");
+  check(now !== null, "có ô Chất lượng đồ hoạ để đổi bậc");
+  check(
+    now?.tex !== "atlas-mot-thu" && now?.fr === "mon-tho",
+    `ngay khi hạ bậc quái đã về khung atlas cũ, không chờ khung hình sau (${now?.tex} / ${now?.fr})`,
+  );
   await frames(8);
   const dn = await info();
   const dnOld = await info("m-cu");
