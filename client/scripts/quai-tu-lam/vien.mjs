@@ -1,6 +1,6 @@
 // VIÊN TỘC TỰ LÀM (Linh Viên Sơn, #2556: Q-75..81). CHỜ DUYỆT: chỉ ra trang duyệt; game vẫn mượn khung Hôi Lang / Hắc Hổ đổi màu qua `art`
 // (`shared/src/game.ts`) cho tới khi người dùng tick T. Giữ ĐÚNG cỡ khung và đường chân của hình đang mượn (lang 40x40, ho 48x48), quay sang PHẢI, hai nhịp.
-// Mỗi loài một DÁNG và một vật riêng theo lời kể; số mã theo thứ tự trong `MONSTERS` (đúng cách `ma-co-dinh.py` cấp số).
+// Mỗi loài một DÁNG và một vật riêng theo lời kể; số mã theo thứ tự trong `MONSTERS`.
 import { bac, mix, thang, Ve } from "../so-sanh-opus/ve.mjs";
 import { co } from "./trum-vien-ho.mjs";
 
