@@ -5,6 +5,7 @@
 ## [Chưa phát hành] — sau v0.7.1
 
 ### Người chơi
+- **Gói trò chơi tải hỏng thì trang tự tải lại một lần (#2674):** trước đây hiện "Không tải được gói trò chơi" ngay; lỗi vẫn còn sau khi tải lại thì câu này hiện như cũ.
 - **Ngoại hình nhân vật theo lớp bật mặc định (#2638, mục 94.4):** nhân vật hiện y phục, vũ khí, tóc theo trang bị; màn tạo nhân vật có bảng chọn ngoại hình, bảng nhân vật có nút Ngoại trang, nói chuyện với Thợ Tóc đổi được diện mạo. Thêm `?avatar=cu` vào địa chỉ để quay lại hình cũ.
 
 ### Máy chủ
