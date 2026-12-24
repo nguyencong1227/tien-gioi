@@ -160,7 +160,7 @@ function veBong(v, dam, tayPhai, k) {
     if (a > 1 && b > 1 && a < W - 2 && b < SO_DO.dat) v.phu(a, b, c, m * dam);
   };
   for (let b = 6; b < SO_DO.dat; b++) {
-    let [l, r] = [0, -1];
+    let l, r;
     let c = KHI[1];
     if (b < 12) {
       const n = 1 + (b - 6) * 1.6; // nón

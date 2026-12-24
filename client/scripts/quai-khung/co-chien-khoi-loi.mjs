@@ -446,9 +446,8 @@ const VE = {
       }
       // khe nứt gãy khúc, lửa vàng bên dưới
       for (const h of [-1, 1]) {
-        let b = SO_DO.dat;
         for (let i = 0; i < 15; i++) {
-          b = SO_DO.dat + (bam(i, h + 3) > 0.5 ? 1 : 0);
+          const b = SO_DO.dat + (bam(i, h + 3) > 0.5 ? 1 : 0);
           const a = m + h * i;
           if (!trong(a, SO_DO.dat)) break;
           v.px(a, b, 0x1a140c);

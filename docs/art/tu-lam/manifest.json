@@ -4323,6 +4323,83 @@
         }
       ]
     },
+    "Q-39": {
+      "doi_tuong": "Kiếm Linh",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-39/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game, một thế đứng",
+        "co_goc": [32, 48]
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-39/U.png",
+          "chu_thich": "Kiếm Linh 32x48, 39 khung: kiếm cổ tự bay, lướt nghiêng, lao mũi tới, dựng ngược rồi chém phóng vầng kiếm khí, trúng đòn, gãy đôi, bóng kiếm khách hiện ra cầm kiếm; đuôi vải đỏ",
+          "co_goc": [32, 48],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Bóng kiếm khách",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 42,
+            "di": {
+              "tru": 0.6,
+              "sai": 9,
+              "quang": 15
+            },
+            "chay": {
+              "tru": 0.5,
+              "sai": 14,
+              "quang": 28
+            }
+          },
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
     "Q-40": {
       "doi_tuong": "Thiết Giáp Âm Binh",
       "nhom": "Q",
@@ -4469,8 +4546,8 @@
             },
             "chay": {
               "tru": 0.34,
-              "sai": 15,
-              "quang": 44.1
+              "sai": 13.4,
+              "quang": 39.4
             }
           },
           "ngay": "2026-12-24"
