@@ -3,7 +3,7 @@
 Dự báo TRƯỚC khi người dùng tick hàng loạt tờ nhiều khung (QUYET_DINH_M3 mục 97; issue #2744, tiếp #2659). Công cụ: `npm run quai-khung:bo-nho -w server` (`client/scripts/motion-budget.ts`; `--md` in bảng Markdown). Test canh: `client/scripts/motion-budget.test.ts`. Không đổi mã trò chơi, không hạ chất lượng hình.
 
 ## Cách tính
-- Mỗi loài đã vẽ (`QUAI_KHUNG` ở `client/scripts/quai-khung/gen-quai.mjs`) có `TONG_KHUNG` = 39 khung cỡ w x h. Texture trên GPU = 39 x w x h x 4 byte, nhân **hệ số đóng gói 1,15** (`MOTION_PACK_OVERHEAD`: lề / hàng thừa của tờ ghép; đo thật 25/12/2026 trên 92 loài: 1,111; giữ 1,15 cho dư).
+- Mỗi loài đã vẽ (`QUAI_KHUNG` ở `client/scripts/quai-khung/gen-quai.mjs`) có `TONG_KHUNG` = 39 khung cỡ w x h. Texture trên GPU = 39 x w x h x 4 byte, nhân **hệ số đóng gói 1,15** (`MOTION_PACK_OVERHEAD`: lề / hàng thừa của tờ ghép; đo thật 25/12/2026 trên 103 loài: 0,698 nhờ cắt lề trong suốt, nguyên khung là 1,110; giữ 1,15 làm cận trên nên bảng dưới CAO hơn thật).
 - "Hiện có" = ca xấu nhất của `check:budget` (tĩnh + gói + trang ghép ngoại hình), đúng số `npm run check:budget -w client` in ở mục 5. Loài đã nằm trong gói chuyển động thật (`MOTION_PACKS`) KHÔNG cộng lần nữa (đã nằm trong "Hiện có" qua manifest gói).
 - Bậc Thấp giữ đường cũ hoàn toàn (không tải gói chuyển động): 0 byte.
 - Hai cách cộng:
