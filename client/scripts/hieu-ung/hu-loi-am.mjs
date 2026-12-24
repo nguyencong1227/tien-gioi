@@ -1,32 +1,24 @@
 // HIỆU ỨNG RIÊNG TỪNG CHIÊU, HỆ LÔI + ÂM (QUYET_DINH_M3 mục 96.2, #2380). Quy ước như `hu-kim.mjs`: mỗi chiêu một hàm vẽ, một bố cục,
 // một nhịp, một bảng màu, lấy ý từ tên và mô tả chiêu trong `shared/`; cỡ khung theo TẦM THẬT, `neo` = chỗ người dùng, hướng PHẢI;
 // chiêu giáng xuống đất và chiêu cắm trụ: `neo` = tâm vùng.
-import { bam, cong, cung, doi, kep, khuc, Man, net, nhieu, Truong } from "./but.mjs";
+import {
+  bac3,
+  bam,
+  cong,
+  cung,
+  doi,
+  gay,
+  kep,
+  khuc,
+  Man,
+  moTren,
+  net,
+  nhieu,
+  Truong,
+} from "./but.mjs";
 
 const { PI, cos, sin, hypot, max, min, floor, abs, sqrt } = Math;
 const VANG = 0.618034;
-
-/** Đường sét gãy khúc từ `a` tới `b`: `n` khúc, lệch ngang tối đa `lech`, `hat` đổi dáng. */
-function gay(a, b, n, lech, hat) {
-  const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
-  const L = hypot(dx, dy) || 1;
-  return Array.from({ length: n + 1 }, (_, i) => {
-    const t = i / n;
-    const e = i === 0 || i === n ? 0 : (i % 2 ? 1 : -1) * (0.35 + bam(i, hat) * 0.65) * lech;
-    return [a[0] + dx * t - (dy / L) * e, a[1] + dy * t + (dx / L) * e];
-  });
-}
-/** Mờ dần `n` hàng trên cùng: thứ rơi từ ngoài khung vào không bị cắt ngang. */
-function moTren(m, n) {
-  for (let y = 0; y < n; y++) for (let x = 0; x < m.w; x++) m.data[(y * m.w + x) * 4 + 3] *= y / n;
-  return m;
-}
-/** Bậc màu ba nấc: lõi, thân, quầng. */
-const bac3 = (l, s, q, a = 255, aq = 150) => [
-  [0.62, l, a],
-  [0.3, s, a],
-  [0, q, aq],
-];
 
 /** Ngọn lửa: chân tròn tại (x, y), cao `h`, nửa rộng `r`, ngọn vặn theo `pha`. */
 function luaCuon(m, x, y, r, h, pha, mo) {
@@ -582,11 +574,6 @@ function minhVuLacHon(k) {
       net(m, [p0, [px, py]], (s) => 0.2 + s * s * 1.9, [[0, 0x100c20, 255]]);
     } else if (t >= 0) {
       const mo = k === 8 ? 0.62 : 1;
-      if (t < 1)
-        for (const b of [-1, 0, 1])
-          net(m, [doi(x, y, -PI / 2 + b * 0.8, 3), doi(x, y, -PI / 2 + b * 0.8, 7)], () => 0.8, [
-            [0, 0xb4a4e0, 235],
-          ]);
       // lỗ kim + giọt máu bò xuống
       if (bam(i, 7) < 0.6 || t < 1.4) {
         const dai = min(6 + bam(i, 6) * 11, t * 4.2);
