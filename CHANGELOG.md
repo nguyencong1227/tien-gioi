@@ -4,6 +4,9 @@
 
 ## [Chưa phát hành] — sau v0.7.1
 
+### Người chơi
+- **Ngoại hình nhân vật theo lớp bật mặc định (#2638, mục 94.4):** nhân vật hiện y phục, vũ khí, tóc theo trang bị; màn tạo nhân vật có bảng chọn ngoại hình, bảng nhân vật có nút Ngoại trang, nói chuyện với Thợ Tóc đổi được diện mạo. Thêm `?avatar=cu` vào địa chỉ để quay lại hình cũ.
+
 ### Máy chủ
 - **Tượng thu hút quái (`totem.taunt`) đã có tác dụng (#1119):** quái thường trong tầm tượng quay sang đánh tượng, tượng hết hạn thì quay lại người chơi; trùm không bị hút. Chưa có chiêu nào trong game dùng cờ này nên người chơi chưa thấy thay đổi.
 
@@ -31,9 +34,6 @@ Bản phát hành theo QUYET_DINH_M3 mục 94.1 (người dùng đồng ý; "gi�
 - **Bằng chứng (đo ở đầu `d2260f44`; PR phát hành chỉ đổi số bản + CHANGELOG):** CI `main` trên `d2260f44` xanh; Bench hằng đêm (dispatch, run `51554671857`) XANH; E2E đầy đủ (dispatch, run `51554666257`) XANH 8/8 shard, 134 script, 0 đỏ; soak 100 bot 10 phút (`--m7 --boss --sect`) ĐẠT: rớt 0, 0 lỗi / 0 cảnh báo, tick p95 phòng tệ nhất TB 1,95 / max 4,54 ms, 0 tick quá nhịp, RSS dốc -0,40 MB/phút, 153 B/tick, độ trễ vòng lặp p99 77 ms, kiem-save 0, bảo toàn tiền tệ đạt, 16 bản đồ / bí cảnh đều có lượt qua cổng; `check:content` 14/14; `check:budget` trong ngân sách.
 - **Triển khai:** `prod.sh backup` (kiểm `gzip -t`) TRƯỚC `prod.sh up 0.7.1`; kiểm `/health`, tên miền, log 5 phút.
 - **Quay lui:** ưu tiên VÁ TIẾN. Lùi ảnh về `0.7.0` KHÔNG trả lại dữ liệu đã bị làm sạch (vật phẩm / nhiệm vụ mới sẽ mất khi `0.7.0` nạp rồi lưu); chỉ `prod.sh restore` khi mất dữ liệu nặng, và báo người dùng.
-
-### Người chơi
-- **Ngoại hình nhân vật theo lớp bật mặc định (#2638, mục 94.4):** nhân vật hiện y phục, vũ khí, tóc theo trang bị; màn tạo nhân vật có bảng chọn ngoại hình, bảng nhân vật có nút Ngoại trang, nói chuyện với Thợ Tóc đổi được diện mạo. Thêm `?avatar=cu` vào địa chỉ để quay lại hình cũ.
 
 ### Máy chủ
 - **`docs/HUONG_DAN_NGUOI_CHOI.md`: bổ sung hai mục player-facing chưa phát hành (G, #2618; chỉ tài liệu, không đổi mã):** (1) mục "Cửa hàng, rèn, đổi đồ" thêm ghi chú về **công thức thay thế bằng nguyên liệu yêu tộc** — Lò Rèn cho trang bị Hóa Thần (tại Tuyết Đao Quan, nguyên liệu Hổ / Viên tộc) và Nguyên Anh (tại Hàn Vân Trạm, nguyên liệu Hùng tộc) có thể đổi một phần nguyên liệu sói sang nguyên liệu riêng (cùng đầu ra, cùng phí, vẫn cần một phần nguyên liệu sói); Bàn Phù có bốn công thức phù thay thế bằng nguyên liệu Xà tộc — trước đó hướng dẫn KHÔNG nhắc gì tới các công thức đã ra mắt này. (2) mục "Nhiệm vụ" thêm **ba việc phụ săn hồ ở Mị Ảnh Trạm** (Hồ Lâm Hải): "Tiếng cười dưới trăng" (Cung Vọng Nguyệt, Trúc Cơ), "Mật Hồ khử mị khí" (Cung Vọng Nguyệt, Kim Đan), "Lời của người đeo mặt" (Bà Diệp, Kim Đan trung kỳ), săn hồ lấy Da Hồ Lâm Hải / Mật Hồ / Châu Mị Hồ — trước đó chỉ nói chung "việc phụ: hạ trùm", trong khi Phụ lục đã ghi Hồ Lâm Hải "giao ba việc phụ" (mâu thuẫn nội bộ đã gỡ). Đối chiếu `shared/src/recipes.ts` (`HOA_THAN_COP_RECIPES` / `HOA_THAN_VIEN_RECIPES` / `NGUYEN_ANH_HUNG_RECIPES` / phù `*_xa`) và `shared/src/quests.ts`; `huong-dan-doc.test.ts` xanh (20/20), `check:content` sạch, prettier sạch.
