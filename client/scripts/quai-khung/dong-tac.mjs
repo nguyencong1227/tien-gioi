@@ -285,6 +285,8 @@ function bangKhung(id, k, d) {
 export function tuThe(id, k, sd) {
   const d = sd.co_the ?? 1;
   const p = nghi();
+  // loài có cách đi / đòn đánh / kiểu chết của riêng mình thì thay hẳn động tác chung
+  if (id !== "rieng" && sd[id]) return { ...p, ...sd[id](k, chanCung) };
   if (id === "tho") {
     const t = k / 4;
     p.tho = (1 - cos(t)) / 2;
@@ -331,5 +333,7 @@ export function tuThe(id, k, sd) {
     if (!sd.rieng) throw new Error("tuThe: loài thiếu động tác riêng");
     return { ...p, ...sd.rieng(k, chanCung) };
   }
-  return bangKhung(id, k, d);
+  const b = bangKhung(id, k, d);
+  // loài thân tròn, thấp: bụng chạm đất sớm hơn (`haToiDa`), không cho lún xuống đất
+  return { ...b, y: Math.min(b.y, sd.haToiDa ?? Infinity) };
 }

@@ -18,11 +18,8 @@ export const SO_DO = {
   goc: [9, -8.4, 7, -6.4], // gốc chân so với giữa mai
   saiDi: 6,
   saiChay: 8,
-};
-/** Nhịp chân của từng động tác lặp: `tru` = phần chu kì chạm đất, `sai` = quãng bàn chân lùi khi chạm. */
-export const BUOC = {
-  di: { tru: 0.7, sai: SO_DO.saiDi },
-  chay: { tru: 0.5, sai: SO_DO.saiChay },
+  truDi: 0.7, // phần chu kì bàn chân chạm đất
+  truChay: 0.5,
 };
 
 const nghi = () => ({
@@ -179,7 +176,7 @@ export function tuTheRua(id, k) {
   }
   if (id === "di") {
     const t = k / 8;
-    p.chan = [0.25, 0, 0.75, 0.5].map((f) => buocChan(t - f, BUOC.di.tru, BUOC.di.sai, 2.4));
+    p.chan = [0.25, 0, 0.75, 0.5].map((f) => buocChan(t - f, SO_DO.truDi, SO_DO.saiDi, 2.4));
     p.y = -0.5 * cos(t * 2);
     p.nghieng = 0.035 * sin(t * 2);
     p.vuon = 0.6 + 1.1 * sin(t * 2 + 0.2);
@@ -189,7 +186,7 @@ export function tuTheRua(id, k) {
   }
   if (id === "chay") {
     const t = k / 6;
-    p.chan = [0.5, 0, 0, 0.5].map((f) => buocChan(t - f, BUOC.chay.tru, BUOC.chay.sai, 3.6));
+    p.chan = [0.5, 0, 0, 0.5].map((f) => buocChan(t - f, SO_DO.truChay, SO_DO.saiChay, 3.6));
     p.x = -0.8;
     p.y = -0.8 - 1.1 * cos(t * 2 + 0.1);
     p.nghieng = 0.055 * sin(t);
@@ -495,7 +492,6 @@ export const RUA = {
     "Thạch Quy 48x48, 39 khung: thở, đi, chạy, bật cổ cắn, trúng đòn, chết (mai nứt), thu mai; mai ghép phiến đá phủ rêu, mầm đá nhọn, mỏ quặp",
   ngay: "2026-12-24",
   soDo: SO_DO,
-  buoc: BUOC,
   xuong: xuongRua,
   dinh: { dung: 0.3, nam: 0.34 }, // mai cứng không xẹp: chết thì mai hạ sát đất
   ve: veRua,
