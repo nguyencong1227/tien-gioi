@@ -3,7 +3,7 @@
 //  - `zone`: VÙNG đặt như `ground` (cách người dùng `reach` px theo hướng), bán kính `range`, tồn tại `durationMs`; mỗi `tickMs` tác dụng MỌI quái trong vùng.
 //  - `trap`: BẪY đặt như `zone`; sau `armMs` mới hoạt động; khi có quái bước vào bán kính thì NỔ MỘT LẦN (tác dụng mọi quái trong bán kính lúc nổ, `fxEnd` `pop`); hết `durationMs` mà chưa nổ thì tan.
 //  - `aura`: HÀO QUANG bám theo người dùng (tâm = chỗ người đứng lúc này), bán kính `range`; mỗi `tickMs` tác dụng mọi quái trong bán kính. Đứng trong khu an toàn thì tạm ngưng.
-//  - `totem`: TƯỢNG đứng yên (đặt như `zone`) `durationMs`; mỗi `tickMs` đánh quái GẦN NHẤT trong `range`. `taunt` (thu hút quái nhắm) CHƯA nối vào AI quái: bỏ qua, ghi ở kế hoạch.
+//  - `totem`: TƯỢNG đứng yên (đặt như `zone`) `durationMs`; mỗi `tickMs` đánh quái GẦN NHẤT trong `range`. `taunt`: quái THƯỜNG có thân chạm tầm đó bỏ người chơi mà nhắm tượng (`tauntFor`, `monsters.ts`; trùm không bị hút).
 //  Tác dụng = `strikeMonster` của `cast.ts` (đưa vào qua `strike`: cùng công thức với chiêu tức thời: hệ khắc, combo, hiệu ứng, kéo / đẩy), số liệu (công, bạo kích, nhân, phù) CHỐT lúc đặt.
 //  Chỉ đánh QUÁI (PK đợt 1 không: vật thể bền không đánh người). Điểm luyện chiêu chỉ cộng MỘT lần mỗi lần đặt (cờ `credited` trong `strikeMonster`).
 //  Đặt trong khu an toàn thì KHÔNG dựng (đã tốn linh lực + hồi chiêu như đạn vào tường).
@@ -43,6 +43,8 @@ export interface PObj {
   /** Lần tác dụng kế tiếp (`zone` / `aura` / `totem`); với bẫy: lúc bắt đầu hoạt động */
   nextAt: number;
   tickMs: number;
+  /** Tượng thu hút quái nhắm vào nó (`SkillDef.taunt`, chỉ `totem`) */
+  taunt?: true;
   /** Tác dụng lên một quái (do `cast.ts` đưa vào): (id quái, chỗ xuất phát để kéo / đẩy) */
   strike: (id: string, fromX: number, fromY: number) => void;
 }
@@ -150,6 +152,7 @@ export function placeObject(
     until: w.now + dur,
     nextAt: w.now + tick, // zone / aura / totem: nhịp đầu sau `tickMs`; bẫy: bắt đầu hoạt động sau `armMs`
     tickMs: tick,
+    ...(kind === "totem" && def.taunt === true ? { taunt: true as const } : {}),
     strike,
   });
   w.events.fx({
@@ -182,6 +185,31 @@ function monstersIn(w: World, x: number, y: number, r: number, nearest: boolean)
       out[0] = id;
     }
   });
+  return out;
+}
+
+/**
+ * Tượng `taunt` còn hạn GẦN NHẤT đang hút quái ở (x, y) bán kính thân `radius` (cùng luật chạm vòng với `monstersIn`). Tượng xa chỗ sinh của quái hơn `leash` thì không hút
+ * (không để đặt tượng nối tiếp mà dắt quái đi khắp bản đồ). Gọi mỗi tick cho mỗi quái nên không tạo mảng / object.
+ */
+export function tauntFor(
+  w: World,
+  x: number,
+  y: number,
+  radius: number,
+  homeX: number,
+  homeY: number,
+  leash: number,
+): PObj | undefined {
+  let out: PObj | undefined;
+  let best = Infinity;
+  for (const o of w.objs) {
+    if (!o.taunt || w.now >= o.until) continue;
+    const d = Math.hypot(o.x - x, o.y - y);
+    if (d > o.r + radius || d >= best || Math.hypot(o.x - homeX, o.y - homeY) > leash) continue;
+    best = d;
+    out = o;
+  }
   return out;
 }
 

@@ -4,6 +4,9 @@
 
 ## [Chưa phát hành] — sau v0.7.1
 
+### Máy chủ
+- **Tượng thu hút quái (`totem.taunt`) đã có tác dụng (#1119):** quái thường trong tầm tượng quay sang đánh tượng, tượng hết hạn thì quay lại người chơi; trùm không bị hút. Chưa có chiêu nào trong game dùng cờ này nên người chơi chưa thấy thay đổi.
+
 ### Client
 - **Sửa nhấp nháy giao diện lúc tải (B, mục 94 điểm 5):** trên bản thật (v0.6/v0.7, lớp `gd-tulam` gắn trong `main.ts`) mở `?gd=tulam` thấy giao diện CŨ ~1,9 s (Chrome thật, mạng 1,5 Mbps: lần vẽ đầu 1,4 s, lớp vào 3,3 s) rồi nhảy sang bản tự làm. Bản mặc định BẬT đã khắc phục ở lô đổi mặc định (`<html class="gd-tulam">` có sẵn trong HTML: lớp đúng ở lần vẽ đầu, đo lại: 0,9 s đã có lớp); còn sót chiều ngược lại: cửa thoát `?gd=cu` vẽ bản tự làm ~1,1 s rồi mới nhảy về bản cũ. Nay một đoạn script nội tuyến ở `<head>` (trước stylesheet) gỡ lớp khi gặp `?gd=cu` TRƯỚC lần vẽ đầu; đo lại ba địa chỉ `/`, `?gd=tulam`, `?gd=cu`, lượt đầu và lượt có service worker: lớp đúng từ lần vẽ đầu, không đổi sau khi JS chạy. Test `client/src/gd-first-paint.test.ts` chạy đúng đoạn nội tuyến với bảng đầu vào chung của `parseGdTuLam`; đột biến (đảo luật, bỏ đoạn, đặt sau stylesheet) đều ĐỎ. Chỉ `client/`, không đổi `shared/`, máy chủ hay giao thức.
 - **Gấu áo dài của nhân vật theo lớp dừng trên cổ chân, thấy được hài (I, đồ hoạ thuần; `Refs #2001`; sau cờ `?avatar=lop` MẶC ĐỊNH TẮT):** năm bộ từ đạo bào tới tiên bào, nam và nữ; trước đây áo từ Trúc Cơ trở lên che gần hết hài.
