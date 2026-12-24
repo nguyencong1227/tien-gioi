@@ -15466,6 +15466,32 @@
           "ngay": "2026-12-05"
         }
       ]
+    },
+    "NV-03": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "áo theo tên trang bị",
+          "anh": "NV-03/T.png",
+          "chu_thich": "khung 40x52: Thố Nhung (viền lông trắng, bông, nhung bay), Hắc Hổ (vằn vàng, nanh vai, vuốt loé), Xích Lân (vảy ngói, tàn lửa); mỗi áo: đứng 4, đi phải 6, lưng 1, nữ 1",
+          "co_goc": [40, 52],
+          "so_khung": 36,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NV-04": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "chém năm khung, nhân vật lớp",
+          "anh": "NV-04/T.png",
+          "chu_thich": "nhân vật lớp 40x52: nam rồi nữ, mỗi giới chém xuống, phải, lên; mỗi hướng 5 khung (thủ, giơ, bổ, đà, thu) kèm vệt kiếm bám mũi kiếm",
+          "co_goc": [60, 72],
+          "so_khung": 30,
+          "ngay": "2026-12-25"
+        }
+      ]
     }
   }
 }
