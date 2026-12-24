@@ -26,10 +26,10 @@ export interface MountedLookPick {
 }
 
 /**
- * Dựng bảng ngay SAU phần tử `anchor` (ô chọn Nam / Nữ), theo dõi nhóm radio `groupId` để đổi giới, ghi `tg.pendingLook` mỗi lần đổi.
- * Gọi ở mọi nơi có `[data-gender-pick]`; mỗi nơi một bảng.
+ * Dựng bảng vào khung giữ chỗ `host` (do `reserveLookPick` chèn ngay SAU ô chọn Nam / Nữ), theo dõi nhóm radio `groupId` để đổi giới, ghi `tg.pendingLook` mỗi lần đổi.
+ * Gọi ở mọi nơi có `[data-gender-pick]`; mỗi nơi một bảng. `destroy()` gỡ cả khung.
  */
-export function mountLookPick(anchor: HTMLElement, groupId: string): MountedLookPick {
+export function mountLookPick(host: HTMLElement, groupId: string): MountedLookPick {
   const gender = (): Gender => {
     const checked = document.querySelector<HTMLInputElement>(
       `#${CSS.escape(groupId)} input[type="radio"]:checked`,
@@ -37,11 +37,10 @@ export function mountLookPick(anchor: HTMLElement, groupId: string): MountedLook
     return sanitizeGender(checked?.value ?? readPendingGender(localStorage) ?? DEFAULT_GENDER);
   };
   let view = initialLookView(localStorage, gender());
-  const host = document.createElement("div");
   host.className = "look-pick";
   host.dataset.lookPick = groupId;
+  host.removeAttribute("aria-busy");
   host.innerHTML = lookPickPanelHtml(groupId, view);
-  anchor.insertAdjacentElement("afterend", host);
 
   const canvas = host.querySelector<HTMLCanvasElement>(".look-preview")!;
   const note = host.querySelector<HTMLElement>(".look-preview-note")!;

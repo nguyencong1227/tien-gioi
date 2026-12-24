@@ -210,6 +210,10 @@ body:has(#login:not([hidden])) {
   text-align: left;
 }
 
+/* Khung giữ chỗ lúc bảng còn đang nạp lười (#2658): cao sẵn để ô Nam / Nữ và nút "Nhập thế" không nhảy xuống khi bảng về */
+.look-pick-pending {
+  min-height: 220px;
+}
 .look-preview-wrap {
   display: flex;
   flex-direction: column;
@@ -492,6 +496,11 @@ body:has(#login:not([hidden])) {
   #login.login-look .look-pick .look-preview-btns {
     grid-column: 1;
     grid-row: auto;
+  }
+}
+@media (min-width: 700px) {
+  #login.login-look .look-pick-pending {
+    min-height: 330px;
   }
 }
 @media (min-width: 700px) and (min-height: 820px) {
