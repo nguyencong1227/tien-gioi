@@ -181,6 +181,9 @@ export const FX_CAST_SKILLS = [
   "tu_truc_phi_diep",
   "kho_vinh_nhat_niem",
   "thien_loi_cuu_giang",
+  // Vô sắc tồn kho đợt 9 (#2039, D): nón oán khí độc (claw_metal) / nón quyền phong choáng (punch_earth)
+  "van_hon_chu",
+  "khai_thien_quyen",
 ];
 
 /** Màu chữ (trùng `FX_COLOR` trong `recipes-combat.ts`; test đối chiếu). */

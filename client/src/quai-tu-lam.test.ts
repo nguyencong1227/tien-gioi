@@ -1320,6 +1320,9 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
       "VP-266",
       "VP-267",
       "VP-268",
+      // Đợt 9 (#2039): 2 kinh quyển lấp ô vô sắc r5-r6 (VP-269/270) thêm vào manifest khi chạy `--tu-lam`
+      "VP-269",
+      "VP-270",
       "X-99",
     ]);
   });

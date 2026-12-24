@@ -2000,6 +2000,8 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: "ho_nha", chance: 0.25, min: 1, max: 1 },
     { itemId: "dai_hoi_huyet_dan", chance: 0.09, min: 1, max: 1 },
     { itemId: "dai_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
+    // Oán Hồn Xuy Phong (vô sắc, chú gọi hồn oan oán khí ăn mòn; chiêu tồn kho ĐỢT 9 #2039): rơi hiếm từ hổ non Bạch Vân bậc Hóa Thần
+    { itemId: bookIdOf("van_hon_chu"), chance: 0.008, min: 1, max: 1 },
   ],
   ho_van: [
     { itemId: "ho_nha", chance: 0.4, min: 1, max: 1 },
@@ -2328,6 +2330,8 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: "lan_giao_long", chance: 0.55, min: 1, max: 2 },
     { itemId: "thuong_hoi_huyet_dan", chance: 0.1, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.08, min: 1, max: 1 },
+    // Khai Thiên Nhất Quyền (vô sắc, quyền pháp hoang cổ một thức đấm thủng mây kiếp, khống chế; chiêu tồn kho ĐỢT 9 #2039): rơi hiếm từ Hà Giao hộ vệ bậc Luyện Hư
+    { itemId: bookIdOf("khai_thien_quyen"), chance: 0.008, min: 1, max: 1 },
   ],
   // Quái Đại Thừa của Kiếm Trạch (#1703 lát 9-A1): CHƯA sinh. Bảng rơi TẠM chỉ có đan cấp 3 có sẵn; nguyên liệu khôi lỗi / âm binh / kiếm, bộ VIII và sách chiêu `reqRealm` 8 thêm ở các lát sau (`docs/QUAI_DAI_THUA_DO_KIEP_DE_XUAT.md` mục 5).
   am_binh: [
