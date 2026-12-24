@@ -34,6 +34,15 @@ export interface LookStorage {
 
 const hasOwn = (o: object, k: string): boolean => Object.prototype.hasOwnProperty.call(o, k);
 
+/** Chữ của một giá trị bảng màu: nhuộm "Màu gốc" (0) / "Màu n"; da, màu mắt, màu tóc "Tông n" (n từ 1). Một nguồn chung cho màn tạo nhân vật và tủ đồ. */
+export function paletteLabel(key: LookKey, value: number): string {
+  return key === "dyeA" || key === "dyeB"
+    ? value === 0
+      ? "Màu gốc"
+      : `Màu ${value}`
+    : `Tông ${value + 1}`;
+}
+
 /** Ô nhận chỉ số bảng màu (không qua `COSMETICS`). */
 const isPaletteKey = (k: LookKey): k is PaletteLookKey => hasOwn(LOOK_PALETTE_MAX, k);
 
@@ -77,9 +86,8 @@ export function lookOptions(
   if (!LOOK_KEYS.includes(key)) return [];
   if (isPaletteKey(key)) {
     const out: LookOption[] = [];
-    const dye = key === "dyeA" || key === "dyeB";
     for (let v = 0; v <= LOOK_PALETTE_MAX[key]; v++)
-      out.push({ value: v, label: dye ? (v === 0 ? "Màu gốc" : `Màu ${v}`) : `Tông ${v + 1}` });
+      out.push({ value: v, label: paletteLabel(key, v) });
     return out;
   }
   const defs = table
