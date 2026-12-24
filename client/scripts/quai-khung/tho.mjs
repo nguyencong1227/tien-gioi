@@ -208,7 +208,7 @@ export function veTho(id, k) {
         0xf0a6b0,
       );
   };
-  tai(1.3, p.tai * 0.9 - 0.12, -0.26, false);
+  tai(1.3, p.tai * 0.9 - 0.12 + nam * 0.7, -0.26, false);
   lop(
     v,
     (t) =>
@@ -227,7 +227,7 @@ export function veTho(id, k) {
       ),
     { dam: 0.3 },
   );
-  tai(-0.7, Math.max(p.tai, p.tai2 ?? 0), 0.06, true);
+  tai(-0.7, Math.max(p.tai, p.tai2 ?? 0) + nam * 0.5, 0.06, true);
   v.vien(VIEN, { sang: 0.74, khuat: 0.9 });
 
   const cham = (a, b, c) => v.px(...D(a, b).map(Math.floor), c);
