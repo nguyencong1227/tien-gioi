@@ -8636,6 +8636,16 @@ html[data-input="touch"]:not([data-touch-scheme="dpad"])
   :is(button, .qt-item) {
   pointer-events: auto;
 }
+/* Cùng quy tắc cho HÀNG nút menu ở cột phải (#2715: ở điện thoại ngang hàng nút vươn vào vùng joystick, khe / viền của nó nuốt chạm). Chỉ ở màn rộng (hàng nằm ngang luôn hiện):
+   màn hẹp là hộp thả xuống nền đặc, giữ nguyên bắt chạm để chạm vào khe không lọt xuống bản đồ. */
+@media (min-width: 670px) {
+  html[data-input="touch"]:not([data-touch-scheme="dpad"]) :is(#hud-menu, #hud-menu-items) {
+    pointer-events: none;
+  }
+  html[data-input="touch"]:not([data-touch-scheme="dpad"]) #hud-menu-items button {
+    pointer-events: auto;
+  }
+}
 /* Nút điều khiển: không bôi sáng khi chạm, không trình đơn / chọn chữ khi nhấn giữ (iOS), vuốt không cuộn / phóng to */
 #joyzone,
 #skills,
