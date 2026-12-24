@@ -20,6 +20,9 @@ const diem = (t: Tranh) => {
   return ra;
 };
 
+/** Hình cảnh quan phóng gấp đôi trong game; `PROP_KINDS` tính theo px thế giới. */
+const PHONG = 2;
+
 describe("Hình vùng ẩn Hàn Mai Lư (bản vẽ thử, #2655)", () => {
   it.each(Object.keys(hinh))("%s: điểm ảnh đặc hẳn, tất định, các dáng khác nhau", (slug) => {
     const { dang, ve } = hinh[slug];
@@ -43,13 +46,13 @@ describe("Hình vùng ẩn Hàn Mai Lư (bản vẽ thử, #2655)", () => {
 
   it("cửa thất khớp `PROP_KINDS.cua_that`: lối giữa trống, đá phủ kín hai vùng chặn", () => {
     const t = hinh.cua_that!.ve(0, 0);
-    const { w, h, blocks } = PROP_KINDS.cua_that;
+    const [w, h] = [PROP_KINDS.cua_that.w / PHONG, PROP_KINDS.cua_that.h / PHONG];
     expect([t.w, t.h]).toEqual([w, h]);
     // vùng chặn tính từ giữa cạnh đáy: đổi sang toạ độ hình
-    const [trai, phai] = blocks.map((b) => ({
-      x0: b.x + w / 2,
-      x1: b.x + w / 2 + b.w,
-      y0: b.y + h,
+    const [trai, phai] = PROP_KINDS.cua_that.blocks.map((b) => ({
+      x0: b.x / PHONG + w / 2,
+      x1: (b.x + b.w) / PHONG + w / 2,
+      y0: b.y / PHONG + h,
     }));
     const lam = new Set([0x14305a, 0x265688, 0x4286b8, 0x74b8dc, 0xb0e2f4, 0xeefcff]); // hơi lam + nhũ băng
     const la: string[] = [];
@@ -63,11 +66,11 @@ describe("Hình vùng ẩn Hàn Mai Lư (bản vẽ thử, #2655)", () => {
         expect(t.dac(x, y), `trụ thủng ở ${x},${y}`).toBe(true);
   });
 
-  it("mọi vật đặt tay của `PROP_KINDS` có đúng một hình, khớp cỡ trong shared", () => {
+  it("mọi vật đặt tay của `PROP_KINDS` có đúng một hình, bằng nửa cỡ trong shared", () => {
     const bang = DAT_TAY as Record<string, { hinh: string; nen?: string }>;
     for (const [id, k] of Object.entries(PROP_KINDS)) {
       const t = hinh[bang[id]!.hinh]!.ve(0, 0);
-      expect([id, t.w, t.h]).toEqual([id, k.w, k.h]);
+      expect([id, t.w * PHONG, t.h * PHONG]).toEqual([id, k.w, k.h]);
     }
   });
 
