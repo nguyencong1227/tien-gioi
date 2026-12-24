@@ -918,6 +918,75 @@ async function main() {
       `gói có khung ngoài ảnh: giữ ${defaults} cây mặc định, lý do "${bf.s.error}", va chạm không đổi`,
     );
 
+    // ---------------------------------------------------------------- 8. #2628: hiệu ứng thêm của gói (`fx`), cờ riêng `?sceneryfx=1`, MẶC ĐỊNH TẮT
+    // Bậc của kịch bản là "mid" (`tg_quality`): `TIER_MAX_FX.mid` = 1 nên `lac_ha` (gói thật, dòng `fx` đầu `canh_dao_roi` = `petals`) có ĐÚNG một bộ hạt thêm, 6 hạt / giây
+    // (nhịp 12 hạt / 6 = 2 s). `weather=1` vì `debug=1` tắt thời tiết (cờ `weatherPaused` chung cho thời tiết gốc và hiệu ứng thêm).
+    sceneryMode = "real";
+    const openFx = async (flag: string) => {
+      await T.send("Page.navigate", {
+        url: `http://127.0.0.1:${PORT}/?map=lac_ha&crowd=3&debug=1&visual=1&scenery=1&weather=1${flag}`,
+      });
+      await T.waitFor(
+        `!!window.__scene && !!window.__scene.state?.players`,
+        "cảnh dựng xong",
+        60000,
+      );
+      await T.waitFor(
+        `!!window.__scene.scenery && window.__scene.scenery.state !== "running"`,
+        "cảnh quan rải xong",
+        60000,
+      );
+      await mustBeOnMap("lac_ha");
+    };
+    await openFx("");
+    const fx0 = JSON.parse(
+      String(
+        await ev(
+          `JSON.stringify({ fx: window.__scene.scenery.fx ?? null, run: window.__scene.sceneryFx ?? null, src: window.__scene.scenery.source })`,
+        ),
+      ),
+    ) as { fx: unknown; run: unknown; src: string };
+    must(fx0.src === "pack", `lac_ha phải rải bằng gói thật (source ${fx0.src})`);
+    must(
+      fx0.fx === null && fx0.run === null,
+      `mặc định (không ?sceneryfx=1) phải KHÔNG có hiệu ứng thêm: ${JSON.stringify(fx0)}`,
+    );
+    ok("không ?sceneryfx=1: không có hiệu ứng thêm (scenery.fx vắng, sceneryFx null)");
+
+    await openFx("&sceneryfx=1");
+    const FX_STATE = `JSON.stringify({ fx: window.__scene.scenery.fx, admitted: window.__scene.fx.stats().admitted })`;
+    type FxState = {
+      fx: { emitters: { id: string; kind: string; rate: number }[]; played: number };
+      admitted: number;
+    };
+    await T.waitFor(
+      `!!window.__scene.scenery.fx && window.__scene.scenery.fx.played >= 1`,
+      "bộ hạt thêm phát lần đầu",
+      30000,
+    );
+    const fxa = JSON.parse(String(await ev(FX_STATE))) as FxState;
+    must(
+      fxa.fx.emitters.length === 1 &&
+        fxa.fx.emitters[0]!.kind === "petals" &&
+        fxa.fx.emitters[0]!.rate === 6 &&
+        fxa.fx.emitters[0]!.id === "lac_ha.fx.canh_dao_roi",
+      `bậc Vừa phải có ĐÚNG một bộ hạt thêm (petals, 6 hạt / giây): ${JSON.stringify(fxa.fx.emitters)}`,
+    );
+    // lần phát THỨ HAI theo đồng hồ thật (nhịp riêng ~2 s): bộ hạt thêm phát LẶP, không chỉ một lần; ngân sách hạt của hệ hiệu ứng thật sự nhận thêm
+    await T.waitFor(
+      `window.__scene.scenery.fx.played >= ${fxa.fx.played + 1}`,
+      "bộ hạt thêm phát lần hai",
+      30000,
+    );
+    const fxb = JSON.parse(String(await ev(FX_STATE))) as FxState;
+    must(
+      fxb.admitted > fxa.admitted,
+      `hệ hiệu ứng không nhận thêm hạt giữa hai lần phát (admitted ${fxa.admitted} -> ${fxb.admitted})`,
+    );
+    ok(
+      `?sceneryfx=1 ở bậc Vừa: 1 bộ hạt thêm (${fxa.fx.emitters[0]!.kind}, ${fxa.fx.emitters[0]!.rate} hạt / giây), phát ${fxb.fx.played} lần, ngân sách nhận thêm ${fxb.admitted - fxa.admitted} lượt`,
+    );
+
     must(T.errors.length === 0, `lỗi trang: ${T.errors.slice(0, 3).join(" | ")}`);
     ok("không có lỗi / ngoại lệ của trang");
   } catch (err) {
