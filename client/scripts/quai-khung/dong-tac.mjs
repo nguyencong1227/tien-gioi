@@ -334,6 +334,8 @@ export function tuThe(id, k, sd) {
     return { ...p, ...sd.rieng(k, chanCung) };
   }
   const b = bangKhung(id, k, d);
-  // loài thân tròn, thấp: bụng chạm đất sớm hơn (`haToiDa`), không cho lún xuống đất
-  return { ...b, y: Math.min(b.y, sd.haToiDa ?? Infinity) };
+  // loài thân tròn, thấp: bụng chạm đất sớm hơn (`haToiDa`), không cho lún xuống đất;
+  // loài chân cao: thân phải hạ thêm `haThem` mới nằm chạm đất
+  const y = b.y + (b.nam ?? 0) * (sd.haThem ?? 0);
+  return { ...b, y: Math.min(y, sd.haToiDa ?? Infinity) };
 }

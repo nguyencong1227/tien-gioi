@@ -1773,6 +1773,19 @@
               "lap": false
             }
           ],
+          "buoc": {
+            "dat": 27.4,
+            "di": {
+              "tru": 0.4,
+              "sai": 4.6,
+              "quang": 11.5
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 6.4,
+              "quang": 18.8
+            }
+          },
           "ngay": "2026-12-24"
         }
       ]
@@ -1839,6 +1852,19 @@
               "lap": false
             }
           ],
+          "buoc": {
+            "dat": 33.6,
+            "di": {
+              "tru": 0.62,
+              "sai": 7,
+              "quang": 11.3
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 11,
+              "quang": 32.4
+            }
+          },
           "ngay": "2026-12-24"
         }
       ]
@@ -1905,6 +1931,19 @@
               "lap": false
             }
           ],
+          "buoc": {
+            "dat": 40.4,
+            "di": {
+              "tru": 0.62,
+              "sai": 8.4,
+              "quang": 13.5
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 13,
+              "quang": 38.2
+            }
+          },
           "ngay": "2026-12-24"
         }
       ]
@@ -1971,6 +2010,19 @@
               "lap": false
             }
           ],
+          "buoc": {
+            "dat": 34.2,
+            "di": {
+              "tru": 0.62,
+              "sai": 6,
+              "quang": 9.7
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 10,
+              "quang": 29.4
+            }
+          },
           "ngay": "2026-12-24"
         }
       ]
@@ -2037,6 +2089,19 @@
               "lap": false
             }
           ],
+          "buoc": {
+            "dat": 39.4,
+            "di": {
+              "tru": 0.7,
+              "sai": 6,
+              "quang": 8.6
+            },
+            "chay": {
+              "tru": 0.5,
+              "sai": 8,
+              "quang": 16
+            }
+          },
           "ngay": "2026-12-24"
         }
       ]
@@ -2103,6 +2168,19 @@
               "lap": false
             }
           ],
+          "buoc": {
+            "dat": 35.4,
+            "di": {
+              "tru": 0.62,
+              "sai": 5.5,
+              "quang": 8.9
+            },
+            "chay": {
+              "tru": 0.5,
+              "sai": 7,
+              "quang": 14
+            }
+          },
           "ngay": "2026-12-24"
         }
       ]
@@ -2169,6 +2247,19 @@
               "lap": false
             }
           ],
+          "buoc": {
+            "dat": 37.6,
+            "di": {
+              "tru": 0.62,
+              "sai": 7.6,
+              "quang": 12.3
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 12,
+              "quang": 35.3
+            }
+          },
           "ngay": "2026-12-24"
         }
       ]
@@ -2353,6 +2444,19 @@
               "lap": false
             }
           ],
+          "buoc": {
+            "dat": 37.6,
+            "di": {
+              "tru": 0.62,
+              "sai": 8.6,
+              "quang": 13.9
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 13,
+              "quang": 38.2
+            }
+          },
           "ngay": "2026-12-24"
         }
       ]
@@ -2419,6 +2523,19 @@
               "lap": false
             }
           ],
+          "buoc": {
+            "dat": 37.6,
+            "di": {
+              "tru": 0.62,
+              "sai": 8,
+              "quang": 12.9
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 14,
+              "quang": 41.2
+            }
+          },
           "ngay": "2026-12-24"
         }
       ]
@@ -2433,6 +2550,72 @@
           "co_goc": [48, 44],
           "so_khung": 2,
           "ngay": "2026-12-05"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-15/U.png",
+          "chu_thich": "Huyết Nguyệt Lang 48x44, 39 khung: thở, đi, chạy, chồm cào hai vuốt, trúng đòn, chết, đứng tru dưới trăng máu; sói gù đỏ sẫm, bờm tua rách, trăng khuyết trên trán",
+          "co_goc": [48, 44],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Tru trăng máu",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 37.6,
+            "di": {
+              "tru": 0.62,
+              "sai": 7.4,
+              "quang": 11.9
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 12,
+              "quang": 35.3
+            }
+          },
+          "ngay": "2026-12-24"
         }
       ]
     },
@@ -2446,6 +2629,72 @@
           "co_goc": [48, 44],
           "so_khung": 2,
           "ngay": "2026-12-05"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-16/U.png",
+          "chu_thich": "Xích Diễm Lang 48x44, 39 khung: thở, đi, chạy, đớp phụt lửa, trúng đòn, chết (lửa tắt dần), bùng vòng lửa; bờm và đuôi là lửa cháy lay, chân than hồng",
+          "co_goc": [48, 44],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Bùng lửa",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 37.6,
+            "di": {
+              "tru": 0.62,
+              "sai": 7.4,
+              "quang": 11.9
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 12.4,
+              "quang": 36.5
+            }
+          },
+          "ngay": "2026-12-24"
         }
       ]
     },
@@ -2459,6 +2708,72 @@
           "co_goc": [48, 44],
           "so_khung": 2,
           "ngay": "2026-12-05"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-17/U.png",
+          "chu_thich": "Thương Nguyệt Lang 48x44, 39 khung: thở, đi, chạy, giậm chân toả sóng trăng, trúng đòn, chết, ngồi hứng trăng khuyết; sói già xanh ngọc, bờm bạc trùm vai, râu cằm, sẹo qua mắt",
+          "co_goc": [48, 44],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Ngồi hứng trăng",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 37.6,
+            "di": {
+              "tru": 0.62,
+              "sai": 6.4,
+              "quang": 10.3
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 11.4,
+              "quang": 33.5
+            }
+          },
+          "ngay": "2026-12-24"
         }
       ]
     },
@@ -2472,6 +2787,72 @@
           "co_goc": [48, 44],
           "so_khung": 2,
           "ngay": "2026-12-05"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-18/U.png",
+          "chu_thich": "Ngân Nguyệt Lang 48x44, 39 khung: thở, đi, chạy, hất chém bán nguyệt tím, trúng đòn, chết, tung mình qua vầng trăng; sói bạc thanh mảnh, bờm lụa trắng lượn, đuôi dài cong, trăng khuyết tím trên trán",
+          "co_goc": [48, 44],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Vũ trăng",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 37.6,
+            "di": {
+              "tru": 0.62,
+              "sai": 7.6,
+              "quang": 12.3
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 13.4,
+              "quang": 39.4
+            }
+          },
+          "ngay": "2026-12-24"
         }
       ]
     },
