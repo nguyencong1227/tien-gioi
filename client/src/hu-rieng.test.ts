@@ -453,8 +453,8 @@ describe("hệ THỦY + HỎA: nét nhận dạng từng chiêu", () => {
     expect(reu(3)).toBe(0);
     expect(reu(5)).toBeGreaterThan(150);
     // sóng dựng có chân sẫm phía dưới ngọn
-    expect(mau("HU-20", 3, [0x1c2010])).toBeGreaterThan(100);
-    expect(mau("HU-20", 5, [0x1c2010])).toBe(0);
+    expect(mau("HU-20", 3, [0x10302c])).toBeGreaterThan(100);
+    expect(mau("HU-20", 5, [0x10302c])).toBe(0);
   });
   it("HU-21 Âm Thi Độc Chưởng: ba cánh tay tím trồi cao dần; thịt rữa hết thì chỉ còn xương", () => {
     for (const k of [1, 2, 3])
@@ -529,7 +529,7 @@ describe("hệ THỦY + HỎA: nét nhận dạng từng chiêu", () => {
     expect(mau("HU-25", 7, [0x5c1010])).toBe(0);
   });
   it("HU-26 Phượng Minh Cầu Hoàng: đàn có trước, rồi ĐÔI chim hai màu đối nhau qua tâm vòng lượn", () => {
-    const go = (k: number) => mau("HU-26", k, [0xa8582c, 0x8c4020, 0x682c18]);
+    const go = (k: number) => mau("HU-26", k, [0x34181c, 0x5c2c24]);
     expect(go(0)).toBeGreaterThan(300);
     expect(go(7)).toBe(0);
     const tam = (k: number, m: number) => {
@@ -547,5 +547,170 @@ describe("hệ THỦY + HỎA: nét nhận dạng từng chiêu", () => {
       expect(Math.min(a.n, b.n)).toBeGreaterThan(200);
       expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(35);
     }
+  });
+});
+
+describe("hệ THỔ: nét nhận dạng từng chiêu", () => {
+  const mau = (ma: string, k: number, ds: number[], a0 = 200) =>
+    dem(khung(ma, k), (c, a) => a > a0 && ds.includes(c));
+  const VIEN = 0x1c1614; // viền đá
+  /** Trọng tâm + số điểm của các điểm thoả `f`. */
+  const tam = (
+    ma: string,
+    k: number,
+    f: (c: number, a: number, x: number, y: number) => boolean,
+  ) => {
+    let [n, sx, sy] = [0, 0, 0];
+    dem(khung(ma, k), (c, a, x, y) => {
+      if (f(c, a, x, y)) [n, sx, sy] = [n + 1, sx + x, sy + y];
+      return false;
+    });
+    return { n, x: sx / n, y: sy / n };
+  };
+  const DAT = [0x3c2c20, 0x64492f, 0x8c6c48, 0xb4946a, 0xdcc49c];
+  const HOA_CUONG = [0x2c3038, 0x484e5a, 0x6a727e, 0x949ca4, 0xc8ccd0];
+  it("HU-28 Bôn Thạch Quyền: tảng đá lăn tới dần, chỉ loé trắng lúc va, rồi vỡ rải rộng", () => {
+    const da = (k: number) => tam("HU-28", k, (c, a) => a === 255 && DAT.includes(c));
+    for (const k of [1, 2, 3]) expect(da(k).x).toBeGreaterThan(da(k - 1).x + 6);
+    const loe = (k: number) => mau("HU-28", k, [0xffffff]);
+    expect(loe(3)).toBe(0);
+    expect(loe(4)).toBeGreaterThan(60);
+    expect(da(6).n).toBeLessThan(da(3).n * 0.7);
+  });
+  it("HU-29 Trọng Nhạc Trảm: kiếm sắt đen bổ xuống, đội núi tuyết; đất chỉ dựng phiến hai bên SAU khi chạm", () => {
+    const kiem = (k: number) =>
+      tam("HU-29", k, (c, a) => a === 255 && [0x3c4250, 0x262a36, 0x5c6474].includes(c));
+    for (const k of [1, 2, 3]) expect(kiem(k).y).toBeGreaterThan(kiem(k - 1).y + 3);
+    expect(dem(khung("HU-29", 2), (c, a) => a > 200 && c === 0xf0f4f4)).toBeGreaterThan(100);
+    const dat = (k: number, h: number) =>
+      dem(khung("HU-29", k), (c, a, _x, y) => a === 255 && DAT.includes(c) && (y - 94) * h > 12);
+    expect(dat(2, 1) + dat(2, -1)).toBe(0);
+    for (const h of [-1, 1]) expect(dat(4, h)).toBeGreaterThan(150);
+  });
+  it("HU-30 Cửu Cung Khốn Sát: đủ CHÍN bia theo lưới, số chấm đúng Lạc Thư (mỗi hàng / cột cộng 15), vách nối sau", () => {
+    const f = khung("HU-30", 5);
+    const so = [4, 9, 2, 3, 5, 7, 8, 1, 6].map((n, i) => {
+      const [x, y] = [112 + ((i % 3) - 1) * 60, 120 + (Math.floor(i / 3) - 1) * 60];
+      // mỗi chấm 2x2
+      const cham = dem(
+        f,
+        (c, a, px, py) =>
+          a === 255 && c === 0xffffe0 && Math.abs(px - x) < 9 && py > y - 32 && py < y - 8,
+      );
+      expect(cham, `bia ${i}`).toBe(n * 4);
+      return n;
+    });
+    for (let i = 0; i < 3; i++) {
+      expect(so[i * 3]! + so[i * 3 + 1]! + so[i * 3 + 2]!).toBe(15);
+      expect(so[i]! + so[i + 3]! + so[i + 6]!).toBe(15);
+    }
+    const vach = (k: number) => mau("HU-30", k, DAT);
+    expect(vach(1)).toBe(0);
+    expect(vach(5)).toBeGreaterThan(3000);
+  });
+  it("HU-31 Vân Thạch Trận: vòng phiến đá trắng KHÉP dần vào giữa rồi vỡ, lúc vỡ mới văng mảnh giáp đồng", () => {
+    const xa = (k: number) => {
+      let [n, s] = [0, 0];
+      dem(khung("HU-31", k), (c, a, x) => {
+        if (a === 255 && c === 0xdce0e8) [n, s] = [n + 1, s + Math.abs(x - 122)];
+        return false;
+      });
+      return s / n;
+    };
+    for (const k of [2, 3, 4]) expect(xa(k)).toBeLessThan(xa(k - 1) - 8);
+    const dong = (k: number) => mau("HU-31", k, [0xffd888, 0xc07830]);
+    expect(dong(3)).toBe(0);
+    expect(dong(5)).toBeGreaterThan(60);
+  });
+  it("HU-32 Bàn Thạch Hộ Thể: đá ghép từ đất lên thành lớp giáp, khoảng mặt để hở; đao toé lửa hai phía", () => {
+    const da = (k: number) =>
+      tam("HU-32", k, (c, a) => a === 255 && (HOA_CUONG.includes(c) || c === VIEN));
+    for (const k of [1, 2]) expect(da(k).y).toBeLessThan(da(k - 1).y - 5);
+    const mat = dem(
+      khung("HU-32", 5),
+      (_c, a, x, y) => a > 200 && x >= 46 && x < 58 && y >= 50 && y < 58,
+    );
+    expect(mat).toBeLessThan(12 * 8 * 0.4);
+    const lua = (k: number) => tam("HU-32", k, (c, a) => a > 200 && c === 0xffa030);
+    expect(lua(2).n).toBe(0);
+    expect(lua(3).x).toBeGreaterThan(52 + 15);
+    expect(lua(4).x).toBeLessThan(52 - 15);
+  });
+  it("HU-33 Liệt Địa Nhất Quyền: nắm đấm rơi xuống rồi đất mới nứt; khí vàng HÚT gần dần về tay", () => {
+    const tay = (k: number) => tam("HU-33", k, (c, a) => a > 180 && HOA_CUONG.includes(c));
+    expect(tay(2).y).toBeGreaterThan(tay(1).y + 20);
+    const nut = (k: number) => mau("HU-33", k, [0x140e0c]);
+    expect(nut(1)).toBe(0);
+    expect(nut(4)).toBeGreaterThan(150);
+    const khi = (k: number) => {
+      let m = 0;
+      dem(khung("HU-33", k), (c, a, x, y) => {
+        if (a > 200 && c === 0xf0b040) m = Math.max(m, Math.hypot(x - 92, y - 94));
+        return false;
+      });
+      return m;
+    };
+    for (const k of [5, 6]) expect(khi(k)).toBeLessThan(khi(k - 1) - 10);
+  });
+  it("HU-34 Phân Nhạc Trảm: đồi liền một khối, chém xong TÁCH đôi (giữa trống), rồi sụp thấp", () => {
+    // khe giữa hai nửa, đo ở lưng đồi; bỏ qua vệt kiếm trắng
+    const giua = (k: number) =>
+      dem(
+        khung("HU-34", k),
+        (c, a, x, y) => a === 255 && DAT.includes(c) && Math.abs(x - 66) < 5 && y > 150 && y < 180,
+      );
+    expect(giua(1)).toBeGreaterThan(150);
+    expect(giua(3)).toBeLessThan(giua(1) * 0.1);
+    const cao = (k: number) => dem(khung("HU-34", k), (_c, a, _x, y) => a > 200 && y < 110);
+    expect(cao(1)).toBeGreaterThan(1000);
+    expect(cao(6) + cao(7)).toBe(0);
+  });
+  it("HU-35 Thiết Sa Chưởng: giáp nguyên trước, in bàn tay NĂM ngón sáng rồi nguội; cát sắt từ đỏ thành đen", () => {
+    const sang = (c: number) => c === 0xfff0c0 || c === 0xffb040;
+    const trongGiap = (k: number) =>
+      dem(khung("HU-35", k), (c, a, x) => a === 255 && sang(c) && x > 66);
+    expect(trongGiap(2)).toBeLessThan(20);
+    expect(trongGiap(4)).toBeGreaterThan(300);
+    // bốn ngón dài trên một hàng ngang; ngón cái tách bên trái, thấp hơn
+    expect(doan(khung("HU-35", 4), "hang", 50, (c, a) => a === 255 && c === 0xffb040)).toBe(4);
+    expect(
+      dem(
+        khung("HU-35", 4),
+        (c, a, x, y) => a === 255 && c === 0xffb040 && x < 70 && y > 58 && y < 72,
+      ),
+    ).toBeGreaterThan(10);
+    const den = (k: number) =>
+      dem(khung("HU-35", k), (c, a, x) => a > 150 && c === 0x24242c && x < 56);
+    expect(den(3)).toBeLessThan(8);
+    expect(den(6)).toBeGreaterThan(den(3) * 5 + 20);
+  });
+  it("HU-36 Chướng Vụ Phong Lâm: đủ NĂM màu chướng khí gom về tay trước, rồi sương vàng + cây khô mới phủ ra", () => {
+    const nam = [0xa8d060, 0xb8c0c4, 0x9c9ce8, 0x58c8a4, 0xe0c8ec];
+    for (const c of nam) expect(mau("HU-36", 1, [c]), c.toString(16)).toBeGreaterThan(60);
+    const vang = (k: number) =>
+      dem(khung("HU-36", k), (c, a, x) => a > 150 && x > 40 && rgb(c)[0] > 200 && rgb(c)[2] < 120);
+    expect(vang(1)).toBe(0);
+    expect(vang(6)).toBeGreaterThan(1200);
+    expect(vang(6)).toBeGreaterThan(vang(4));
+    const cay = (k: number) =>
+      dem(khung("HU-36", k), (c, a) => a > 150 && Math.max(...rgb(c)) < 0x50);
+    expect(cay(2)).toBe(0);
+    expect(cay(6)).toBeGreaterThan(500);
+  });
+  it("HU-37 Phá Sơn Nhất Kích: BA khung gồng không có nứt đất, bóng đổ phình; núi cắm xuống mới toác khe dài", () => {
+    const bong = (k: number) => dem(khung("HU-37", k), (c, a) => a < 200 && c === 0x120e0e);
+    for (const k of [1, 2]) expect(bong(k)).toBeGreaterThan(bong(k - 1) * 1.5);
+    const khe = (k: number) => mau("HU-37", k, [0x140c0a, 0x1c100c, 0x8c3818]);
+    expect(khe(0) + khe(1) + khe(2)).toBe(0);
+    expect(khe(6)).toBeGreaterThan(900);
+    // khe chạy ngang gần hết vùng trúng
+    const xs: number[] = [];
+    dem(khung("HU-37", 6), (c, a, x) => (a > 200 && c === 0x140c0a && xs.push(x), false));
+    expect(Math.max(...xs) - Math.min(...xs)).toBeGreaterThan(130);
+    const nui = (k: number) =>
+      dem(khung("HU-37", k), (c, a, _x, y) => a === 255 && HOA_CUONG.includes(c) && y < 80);
+    expect(nui(0)).toBe(0);
+    expect(nui(3)).toBeGreaterThan(2500);
+    expect(nui(6)).toBeLessThan(100);
   });
 });

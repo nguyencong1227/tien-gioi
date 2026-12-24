@@ -236,8 +236,13 @@ import { applyRebirth, creditSoul } from "../systems/reincarnation";
 import { lenientRebirth } from "../systems/rebirth-choice";
 import { headersAllowed, isProduction, type OriginPolicy } from "../origin-guard";
 import { RateLimiter } from "../rate-limit";
-import { HIDDEN_ZONES } from "../hidden/zones";
-import { hiddenSecret, sanitizeHiddenReturn, type HiddenMove } from "../systems/hidden-zone";
+import { HIDDEN_ZONES, type HiddenZoneDef } from "../hidden/zones";
+import {
+  hiddenSecret,
+  payHeritage,
+  sanitizeHiddenReturn,
+  type HiddenMove,
+} from "../systems/hidden-zone";
 import { audit, auditCoinThreshold } from "../audit";
 import { bossMovesOf } from "../systems/boss-config";
 import { ambushBotsOn, ambushMinPotions, ambushOn } from "../systems/ambush-config";
@@ -465,6 +470,7 @@ export class WorldRoom extends Room<WorldState> {
     w.hiddenSecret = WorldRoom.hiddenSecret;
     w.onHiddenMove = (sid, move) =>
       void this.hiddenMove(sid, move).catch((e) => console.error("hidden move failed", e));
+    w.onHeritage = (sid, zone) => void this.claimHeritage(sid, zone);
     w.onSaveNow = async (sid) => {
       const p = this.state.players.get(sid);
       const c = w.ctrl.get(sid);
@@ -1213,6 +1219,38 @@ export class WorldRoom extends Room<WorldState> {
     }
     // Đi không được (lưu lỗi, chết giữa chừng...): trả chỗ cũ về như trước
     if (!(await this.handOff(sid, plan))) c.save = { ...c.save, hiddenReturn: before };
+  }
+
+  /**
+   * Truyền thừa vùng ẩn: GHI SỔ linh hồn TRƯỚC (`SoulStore.update`, nguyên tử: hai nhân vật cùng linh hồn chỉ một lần thắng) rồi mới trao. Sổ ghi xong mà người đó đã rời phòng / gục / đang chuyển
+   * thì thưởng MẤT (không bao giờ nhân đôi). Ghi lỗi thì không trao, lần kiểm sau thử lại.
+   */
+  private async claimHeritage(sid: string, zone: HiddenZoneDef) {
+    const c = this.world.ctrl.get(sid);
+    if (!c || c.heritageBusy) return;
+    c.heritageBusy = true;
+    const soulKey = c.identity.soulKey;
+    let claimed = false;
+    try {
+      const soul = await this.souls.update(soulKey, (s) => {
+        // gán lại mỗi lần chạy (PostgreSQL có thể thử lại); gục trong lúc xếp hàng thì không ghi
+        claimed = !c.limbo && !s.heritage?.includes(zone.id);
+        return claimed ? { ...s, heritage: [...(s.heritage ?? []), zone.id] } : s;
+      });
+      this.publishSoul(soulKey, soul, []);
+      if (!claimed) return;
+      const p = this.state.players.get(sid);
+      if (this.world.ctrl.get(sid) !== c || !p || p.dead || c.limbo || c.travelling) {
+        audit("hidden.heritage_lost", { soul: soulKey, zone: zone.id });
+        return;
+      }
+      payHeritage(this.world, sid, zone);
+      await this.world.onSaveNow?.(sid); // lưu ngay phần vừa trao
+    } catch (e) {
+      console.error("[vùng ẩn] truyền thừa thất bại", e);
+    } finally {
+      c.heritageBusy = false;
+    }
   }
 
   // ---------------- Bí cảnh (docs/THIET_KE_BI_CANH.md mục 4) ----------------
