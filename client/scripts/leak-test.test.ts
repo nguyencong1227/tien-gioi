@@ -237,6 +237,8 @@ describe("leak-test: pha đo phải có bot ra / vào (#2610)", () => {
   it("kế hoạch ra / vào ngắn hơn pha đo, và được truyền vào lần start() của pha đo", () => {
     expect(LEAK_CHURN_PLAN.churnEveryMs).toBeLessThanOrEqual(600);
     expect(LEAK_CHURN_PLAN.churnAwayMs).toBeLessThan(LEAK_CHURN_PLAN.churnEveryMs);
+    // --quick: 5 chu kỳ x 120 ms; phải kịp ít nhất hai đợt chém (#2715)
+    expect(LEAK_CHURN_PLAN.slashEveryMs).toBeLessThanOrEqual(300);
     const src = readFileSync(new URL("./leak-test.mjs", import.meta.url), "utf8");
     const between = src.slice(src.indexOf("const initial = await readMetrics();"));
     expect(between).toContain("__tgAvatarDriver.start(${JSON.stringify(LEAK_CHURN_PLAN)})");

@@ -66,7 +66,8 @@ export function leakPlan(raw, def) {
 /**
  * Pha đo chỉ dài vài giây (~20 chu kỳ x 120 ms), ngắn hơn `churnEveryMs` mặc định (4000): không rút ngắn thì không bot nào ra / vào, đường GỠ hàng không được đo.
  */
-export const LEAK_CHURN_PLAN = { churnEveryMs: 400, churnAwayMs: 200 };
+// `slashEveryMs` cũng rút ngắn (#2715): `--quick` chỉ 5 chu kỳ (~600 ms), mặc định 1000 ms thì chưa kịp chém cú nào và phép đo bị coi là không tải.
+export const LEAK_CHURN_PLAN = { churnEveryMs: 400, churnAwayMs: 200, slashEveryMs: 200 };
 
 /** Lỗi của báo cáo bot ở pha đo (chuỗi), hoặc null. Báo cáo không có tải thì "không rò" là xanh giả. */
 export function avatarLoadError({ ticks, turns, slashes, left }) {

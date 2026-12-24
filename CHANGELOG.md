@@ -5,6 +5,7 @@
 ## [Chưa phát hành] — sau v0.7.1
 
 ### Người chơi
+- **Điện thoại ngang: chạm vào khe giữa các nút menu không còn làm hỏng cú kéo cần điều khiển (#2715).**
 - **Hết bị đưa về màn đăng nhập ngay sau khi vừa vào game lúc có bản mới (#2719):** trang đã chạy đúng bản mới thì service worker được kích hoạt ngầm, không tải lại. Người còn mở bản cũ vẫn được tải lại như trước.
 - **Gói trò chơi tải hỏng thì trang tự tải lại một lần (#2674):** trước đây hiện "Không tải được gói trò chơi" ngay; lỗi vẫn còn sau khi tải lại thì câu này hiện như cũ.
 - **Ngoại hình nhân vật theo lớp bật mặc định (#2638, mục 94.4):** nhân vật hiện y phục, vũ khí, tóc theo trang bị; màn tạo nhân vật có bảng chọn ngoại hình, bảng nhân vật có nút Ngoại trang, nói chuyện với Thợ Tóc đổi được diện mạo. Thêm `?avatar=cu` vào địa chỉ để quay lại hình cũ.
