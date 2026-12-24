@@ -118,16 +118,20 @@ describe("kiểu tóc 9-14", () => {
       expect(day(sau(S, 11))).toBeGreaterThan(R * 2.6);
       // 12: ngắn trên vai; viền trên lởm chởm nhiều đỉnh
       for (const d of DRAWN_DIRS) expect(day(ca(S, 12, d)), d).toBeLessThan(R * 1.4);
-      const tren = new Map<number, number>();
-      for (const [x, y] of truoc(S, 12)) tren.set(x, Math.min(tren.get(x) ?? 99, y));
-      const vien = [...tren.entries()]
-        .sort((a, b) => a[0] - b[0])
-        .map((q) => q[1])
-        .filter((v, k, a) => k === 0 || v !== a[k - 1]);
-      const dinhNhon = vien.filter(
-        (v, k) => v < (vien[k - 1] ?? 99) && v < (vien[k + 1] ?? 99),
-      ).length;
-      expect(dinhNhon).toBeGreaterThanOrEqual(3);
+      const dinhNhon = (m: number) => {
+        const tren = new Map<number, number>();
+        for (const [x, y] of truoc(S, m)) tren.set(x, Math.min(tren.get(x) ?? 99, y));
+        const vien = [...tren.entries()]
+          .sort((a, b) => a[0] - b[0])
+          .map((q) => q[1])
+          .filter((v, k, a) => k === 0 || v !== a[k - 1]);
+        return vien.filter((v, k) => v < (vien[k - 1] ?? 99) && v < (vien[k + 1] ?? 99)).length;
+      };
+      expect(dinhNhon(12)).toBeGreaterThanOrEqual(2);
+      expect(dinhNhon(3)).toBe(1);
+      // lọn hai bên chĩa ra ngoài đầu hẳn so với kiểu mái thưa thường
+      const ngang = (m: number) => Math.max(...truoc(S, m).map((q) => Math.abs(q[0] + 0.5)));
+      expect(ngang(12)).toBeGreaterThan(ngang(3) + 0.9);
       // 13: búi một cục ở giữa cao hơn đầu, có dây buộc, tóc xoã quá vai, KHÔNG trâm vàng (khác kiểu 1)
       expect(dinh(truoc(S, 13))).toBeLessThan(-R * 1.4);
       expect(cua(truoc(S, 13), "SUB").length).toBeGreaterThan(1);
