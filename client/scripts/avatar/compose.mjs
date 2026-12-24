@@ -3,6 +3,7 @@
 import { bodyLayer, headTileSize, MARKER, outfitLayer, RAMP, Z_ORDER } from "./layers.mjs";
 import { OUTFITS_TB } from "./ao-trang-bi.mjs";
 import { CHOANG, choangLayer } from "./ao-choang.mjs";
+import { OUTFITS_KD } from "./do-khoi-dau.mjs";
 import { haiLayer } from "./hai.mjs";
 import { kiemTile } from "./kiem.mjs";
 import { matTile } from "./mat.mjs";
@@ -198,7 +199,8 @@ export function frameLayers(S, look, dir, anim, f) {
   const T = headTileSize(S);
   const hx = J.headAnchor.x - T.ox;
   const hy = J.headAnchor.y - T.oy;
-  const wt = kiemTile(S, J.weapon.ang, look.kiem);
+  // `kiem: null` = tay không (thẻ duyệt y phục / hài: kiếm che mất áo)
+  const wt = kiemTile(S, J.weapon.ang, look.kiem ?? undefined);
   const parts = {
     body: { layer: bodyLayer(S, J), x: 0, y: 0 },
     boots: { layer: haiLayer(S, J, look.hai), x: 0, y: 0 },
@@ -209,6 +211,7 @@ export function frameLayers(S, look, dir, anim, f) {
         OUTFITS[look.outfit] ??
           OUTFITS_NT[look.outfit] ??
           OUTFITS_SHOP[look.outfit] ??
+          OUTFITS_KD[look.outfit] ??
           OUTFITS_TB[look.outfit],
       ),
       x: 0,
@@ -226,6 +229,7 @@ export function frameLayers(S, look, dir, anim, f) {
     parts.accessory = { layer: phuKienLayer(S, J, look.phuKien), x: 0, y: 0 };
   // không mặc áo choàng / không đeo phụ kiện / không đội mũ thì không có lớp đó (client: thiếu tờ thì bỏ qua)
   const order = Z_ORDER[dir].filter((n) => parts[n]);
+  if (look.kiem === null) return { J, parts, order };
   if (J.weapon.z === "front") order.push("weapon");
   else order.unshift("weapon");
   return { J, parts, order };
