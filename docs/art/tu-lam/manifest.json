@@ -1776,6 +1776,110 @@
         }
       ]
     },
+    "HU-60": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-60/T.png",
+          "chu_thich": "Thái Hoa Bổ Nguyên (Thủy, self): VẼ RIÊNG: đoá hoa lớn nghiêng mình, giọt sương lăn khỏi cánh rơi xuống vết thương trên cẳng tay; vết khép, hoa tan thành cánh bay",
+          "co_goc": [116, 140],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-61": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-61/T.png",
+          "chu_thich": "Cổ Nhập Huyết Mạch (Thủy, line): VẼ RIÊNG: cổ trùng nhiều đốt bò theo vệt máu, chui vào vết thương cuối tầm; mạch máu nổi lên hoá tím, rỉ máu tím",
+          "co_goc": [244, 84],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-62": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-62/T.png",
+          "chu_thich": "Tỏa Long Cầm Nã (Thủy, cone): VẼ RIÊNG: dải nước mềm quấn giao long đang vẫy, hoá thành mắt xích nước siết lại rồi giật nó về phía người ra đòn",
+          "co_goc": [116, 140],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-63": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-63/T.png",
+          "chu_thich": "Huyết Ti Phược Thân (Thủy, cone): VẼ RIÊNG: giọt máu kéo tơ căng khắp quạt đòn, cuốn kẻ địch thành kén đỏ chỉ thò một bàn tay; kén siết rồi tơ đứt",
+          "co_goc": [112, 164],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-64": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-64/T.png",
+          "chu_thich": "Nộ Đào Bài Không (Thủy, cone): VẼ RIÊNG: ba lớp sóng bạc đầu nối nhau, lớp sau cao và nặng hơn lớp trước; lớp ba đổ sập thành bọt tung",
+          "co_goc": [116, 172],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-65": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-65/T.png",
+          "chu_thich": "Hàn Giao Tiễn (Băng, bolt): VẼ RIÊNG, 4 khung bay + 5 khung trúng: mũi tên băng có giao long băng uốn quanh thân; trúng thì giao ngoạm, gai băng tua tủa",
+          "co_goc": [176, 108],
+          "so_khung": 9,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-66": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-66/T.png",
+          "chu_thich": "Hàn Sương Phong Mạch (Băng, trap): VẼ RIÊNG: bốn cọc băng kéo xích mảnh quấn người, sương trắng bò từ chân lên, hai nhịp thở sau băng vỡ",
+          "co_goc": [140, 136],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-67": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-67/T.png",
+          "chu_thich": "Băng Phách Xuyên Tâm (Băng, bolt): VẼ RIÊNG, 4 khung bay + 5 khung trúng: bảy kim băng xếp cánh nhạn; găm vào quả tim, băng lan kín, tim run rồi nứt đôi",
+          "co_goc": [152, 108],
+          "so_khung": 9,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
     "HU-68": {
       "phuong_an": [
         {
@@ -1919,6 +2023,123 @@
         }
       ]
     },
+    "HU-79": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-79/T.png",
+          "chu_thich": "Xích Viêm (Hỏa, cone): VẼ RIÊNG: ấn đồng núm thú đóng một dấu chu sa giữa không trung, dấu cháy lên nhả ra quả cầu lửa xoáy bay tới nổ tung",
+          "co_goc": [116, 124],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-80": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-80/T.png",
+          "chu_thich": "Chúc Ảnh Dao Hồng (Hỏa, cone): VẼ RIÊNG: cặp nến đỏ đắp rồng phượng vàng, lụa kết nơ giăng như hỷ đường; lửa lay lắt rồi tắt, hai làn khói quấn nhau",
+          "co_goc": [116, 164],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-81": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-81/T.png",
+          "chu_thich": "Hỏa Dược Nổ (Hỏa, cone): VẼ RIÊNG: ống tre ba đốt nhồi thuốc, ngòi cháy ngắn dần; nổ chớp trắng, nan tre văng, sóng âm răng cưa dội ra, khói vòng",
+          "co_goc": [104, 124],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-82": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-82/T.png",
+          "chu_thich": "Quỷ Hỏa Phệ Hồn (Hỏa, cone): VẼ RIÊNG: bãi tha ma bia nghiêng, năm đốm ma trơi xanh mặt quỷ lượn tới ngoạm hồn, để lại vệt băng lạnh trên đường bay",
+          "co_goc": [112, 132],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-83": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-83/T.png",
+          "chu_thich": "Ma Trảo Phệ Huyết (Hỏa, cone): VẼ RIÊNG: bàn tay quỷ năm ngón bốc lửa máu quét một vòng cung, để lại năm vệt cháy; vệt bùng lại và ứa máu nhiều lượt",
+          "co_goc": [116, 144],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-84": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-84/T.png",
+          "chu_thich": "Phật Hỏa Hàng Ma (Hỏa, cone): VẼ RIÊNG: bàn tay dựng trên toà sen, lòng tay cháy ngọn đèn vàng; lửa bắn sang tà vật, thiêu dần từ ngoài vào trong",
+          "co_goc": [116, 144],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-85": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-85/T.png",
+          "chu_thich": "Huyết Mang Phá Giáp (Hỏa, cone): VẼ RIÊNG: sợi mang đỏ từ đầu ngón tay khâu xuyên qua giáp vảy như kim qua lụa; rút chỉ thì giáp bung từng lá",
+          "co_goc": [116, 132],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-86": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-86/T.png",
+          "chu_thich": "Quỷ Ảnh Mê Tung (Phong, self): VẼ RIÊNG: hồn ma đội nón áo rách gấu, chân không chạm đất, lướt hình chữ S lúc mờ lúc tỏ, để lại viền ảnh rồi tan",
+          "co_goc": [152, 140],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-87": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-87/T.png",
+          "chu_thich": "Âm Phong Quyển Hồn (Phong, fan): VẼ RIÊNG: đất nứt, gió âm cuốn lên thành cột xoáy nhiều tầng, năm hồn oan há miệng rên trôi theo từng vòng",
+          "co_goc": [136, 200],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
     "HU-88": {
       "phuong_an": [
         {
@@ -1928,6 +2149,19 @@
           "chu_thich": "Tâm Kiếm Vô Hình (Kim, line): VẼ RIÊNG, 7 khung: mắt nhắm, cánh hoa rơi bỗng đứt đôi, khe mực đen rạch không gian, kiếm chỉ lộ viền một thoáng",
           "co_goc": [272, 64],
           "so_khung": 7,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-91": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-91/T.png",
+          "chu_thich": "Huyết Lao Khốn Thiên (Thủy, trap): VẼ RIÊNG: màn máu đổ xuống thành lồng thịt mềm trùm ba kẻ, càng đẩy vách phồng lồng càng thắt, rồi nhũn thành vũng",
+          "co_goc": [164, 156],
+          "so_khung": 8,
           "ngay": "2026-12-24"
         }
       ]
