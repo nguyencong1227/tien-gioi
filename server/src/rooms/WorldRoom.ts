@@ -18,6 +18,7 @@ import {
   MONSTER_RESPAWN_MS,
   DEFAULT_MAP_ID,
   MAPS,
+  HIDDEN_MAPS,
   JOIN_WRONG_MAP,
   JOIN_CLIENT_OUTDATED,
   MIN_PROTOCOL_VERSION,
@@ -235,6 +236,8 @@ import { applyRebirth, creditSoul } from "../systems/reincarnation";
 import { lenientRebirth } from "../systems/rebirth-choice";
 import { headersAllowed, isProduction, type OriginPolicy } from "../origin-guard";
 import { RateLimiter } from "../rate-limit";
+import { HIDDEN_ZONES } from "../hidden/zones";
+import { hiddenSecret, sanitizeHiddenReturn, type HiddenMove } from "../systems/hidden-zone";
 import { audit, auditCoinThreshold } from "../audit";
 import { bossMovesOf } from "../systems/boss-config";
 import { ambushBotsOn, ambushMinPotions, ambushOn } from "../systems/ambush-config";
@@ -336,6 +339,9 @@ export class WorldRoom extends Room<WorldState> {
    * Mặc định rỗng = tắt. Tra MỘT lần lúc vào phòng (`onJoin`), không đọc lại trong tick.
    */
   static testExpMult: ReadonlyMap<string, number> = new Map();
+  /** Vùng ẩn (`hidden/zones.ts`) và khoá chọn chỗ (`HIDDEN_ZONE_SECRET`, thiếu = không ai vào được); test ghi đè trước khi tạo phòng. */
+  static hiddenZones = HIDDEN_ZONES;
+  static hiddenSecret = hiddenSecret();
   /**
    * Dịch vụ tông môn (đặt ở `index.ts` theo `STORE`). `null`: dùng kho tệp mặc định (`defaultSectStore`, dựng lười). `SECTS=off`
    * (biến môi trường) gỡ tính năng: không có dịch vụ, mọi tin tông môn bị từ chối.
@@ -453,6 +459,12 @@ export class WorldRoom extends Room<WorldState> {
     // Nhật ký kiểm toán (M4 2.4): chỉ ghi khi `startAudit` đã bật ở index.ts
     w.audit = audit;
     w.auditCoinMin = auditCoinThreshold(process.env);
+    w.hiddenZones = WorldRoom.hiddenZones.filter(
+      (z) => z.mapId === this.mapId || z.sourceMapId === this.mapId,
+    );
+    w.hiddenSecret = WorldRoom.hiddenSecret;
+    w.onHiddenMove = (sid, move) =>
+      void this.hiddenMove(sid, move).catch((e) => console.error("hidden move failed", e));
     w.onSaveNow = async (sid) => {
       const p = this.state.players.get(sid);
       const c = w.ctrl.get(sid);
@@ -1176,6 +1188,33 @@ export class WorldRoom extends Room<WorldState> {
     return true;
   }
 
+  // ---------------- Vùng ẩn (docs/THIET_KE_VUNG_AN.md) ----------------
+
+  /** Vào: ghi chỗ cũ rồi sang vùng ẩn (đứng ở khu an toàn). Ra: về chỗ cũ, hỏng / thiếu thì trấn bản đồ mặc định. Dùng chung đường `travelTo`. */
+  private async hiddenMove(sid: string, move: HiddenMove) {
+    const p = this.state.players.get(sid);
+    const c = this.world.ctrl.get(sid);
+    if (!p || !c) return;
+    const before = c.save.hiddenReturn;
+    let plan: { mapId: string; x: number; y: number };
+    if (move.kind === "enter") {
+      const map = getMap(move.zone.mapId);
+      if (!map) return;
+      c.save = {
+        ...c.save,
+        hiddenReturn: { mapId: this.mapId, x: Math.round(p.x), y: Math.round(p.y) },
+      };
+      plan = { mapId: move.zone.mapId, x: map.townPx.x, y: map.townPx.y };
+      audit("hidden.enter", { name: p.name, zone: move.zone.id, map: this.mapId });
+    } else {
+      const town = getMap(DEFAULT_MAP_ID)!.townPx;
+      plan = sanitizeHiddenReturn(before) ?? { mapId: DEFAULT_MAP_ID, x: town.x, y: town.y };
+      c.save = { ...c.save, hiddenReturn: undefined };
+    }
+    // Đi không được (lưu lỗi, chết giữa chừng...): trả chỗ cũ về như trước
+    if (!(await this.handOff(sid, plan))) c.save = { ...c.save, hiddenReturn: before };
+  }
+
   // ---------------- Bí cảnh (docs/THIET_KE_BI_CANH.md mục 4) ----------------
 
   /** `onCreate` của phòng bí cảnh: nhận run `runId` (còn `gathering`, chưa có phòng, đúng bí cảnh) hoặc ném lỗi. */
@@ -1894,4 +1933,6 @@ export function defineRooms(gameServer: Server) {
   for (const m of DUNGEON_MAPS) gameServer.define(roomNameOf(m.id), WorldRoom, { mapId: m.id });
   // Đấu trường chặn đường (mục 52): cũng chỉ do server mở cho một vé (`onCreate` đòi `ambushId` hợp lệ); vào bằng `joinById`
   for (const m of ARENA_MAPS) gameServer.define(roomNameOf(m.id), WorldRoom, { mapId: m.id });
+  // Vùng ẩn: phòng sống như bản đồ thường, nhưng không nằm trong `MAPS`
+  for (const m of HIDDEN_MAPS) gameServer.define(roomNameOf(m.id), WorldRoom, { mapId: m.id });
 }

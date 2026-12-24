@@ -15,6 +15,8 @@ export interface HiddenZoneDef {
   periodMs: number;
   /** Cảnh giới tối thiểu */
   reqRealm: number;
+  /** Lối ra (px trên `mapId`): bước vào thì về chỗ cũ; máy chủ tự phát hiện, không có tin nhắn */
+  exit: Readonly<{ x: number; y: number; r: number }>;
 }
 
 export const HIDDEN_ZONES: readonly HiddenZoneDef[] = [];

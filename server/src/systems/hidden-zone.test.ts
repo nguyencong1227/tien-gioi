@@ -12,6 +12,7 @@ const zone: HiddenZoneDef = {
   radius: 30,
   periodMs: 1000,
   reqRealm: 0,
+  exit: { x: 0, y: 0, r: 30 },
 };
 const KEY = "k".repeat(HIDDEN_SECRET_MIN);
 
