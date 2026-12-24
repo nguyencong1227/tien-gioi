@@ -1,6 +1,6 @@
 // TRÙM THẾ GIỚI THEO GIỜ (M9, tách khỏi `social.ts` ở #2425). Hàm MẪU (`sampleWorldBossSchedule`) ở `social-samples.ts`. Hợp đồng chung: xem đầu `social.ts`.
 import { MONSTER_BY_ID } from "./game";
-import { MAP_BY_ID, isDungeonMap } from "./map";
+import { MAP_BY_ID, isDungeonMap, isHiddenMap } from "./map";
 import { ITEM_BY_ID } from "./items";
 import { bossDefOf } from "./bosses";
 import { hasOwn, ID_RE } from "./social-util";
@@ -222,7 +222,7 @@ export function worldBossNoneMsg(): WorldBossMsg {
 }
 
 /**
- * Kiểm lịch trùm thế giới (trả danh sách lỗi, rỗng = hợp lệ): id duy nhất; mỗi lần xảy ra nằm gọn trong MỘT ngày (không vắt qua nửa đêm); `boss` là loài trùm có thật CÓ bộ chiêu; bản đồ có thật và KHÔNG phải bí cảnh; giờ / phút / thời lượng hợp lệ;
+ * Kiểm lịch trùm thế giới (trả danh sách lỗi, rỗng = hợp lệ): id duy nhất; mỗi lần xảy ra nằm gọn trong MỘT ngày (không vắt qua nửa đêm); `boss` là loài trùm có thật CÓ bộ chiêu; bản đồ có thật và KHÔNG phải bí cảnh hay vùng ẩn; giờ / phút / thời lượng hợp lệ;
  * mốc báo trước giảm dần, dương, nhỏ hơn 60 phút; thưởng là số nguyên dương hợp lý, vật phẩm có thật; không hai khung giờ chồng lên nhau (một trùm thế giới tại một thời điểm).
  */
 export function worldBossViolations(
@@ -243,6 +243,9 @@ export function worldBossViolations(
       bad.push(`${at}: không có bản đồ "${String(s.mapId)}"`);
     else if (isDungeonMap(s.mapId))
       bad.push(`${at}: bản đồ "${s.mapId}" là bí cảnh (cần bản đồ thường)`);
+    else if (isHiddenMap(s.mapId))
+      // thông báo trùm gửi tên vùng cho toàn máy chủ: lộ vùng ẩn
+      bad.push(`${at}: bản đồ "${s.mapId}" là vùng ẩn (cần bản đồ thường)`);
     if (!Number.isInteger(s.hour) || s.hour < 0 || s.hour > 23)
       bad.push(`${at}: giờ phải là số nguyên 0-23`);
     if (!Number.isInteger(s.minute) || s.minute < 0 || s.minute > 59)
