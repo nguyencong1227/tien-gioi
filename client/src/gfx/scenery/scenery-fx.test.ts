@@ -8,28 +8,38 @@ import type { Tier } from "../quality";
 
 const TIERS: readonly Tier[] = ["low", "mid", "high", "ultra"];
 
-describe("#2628: cờ ?sceneryfx (mặc định TẮT)", () => {
-  it("không có cờ, rỗng, hoặc giá trị khác '1' (true, on, 0, 2, chữ hoa) đều TẮT", () => {
+describe("#2628 / mục 98: cờ ?sceneryfx (mặc định BẬT, chỉ ?sceneryfx=0 tắt)", () => {
+  it("không có cờ, rỗng, hoặc giá trị khác '0' (1, true, on, off, 2, rỗng, chữ hoa) đều BẬT", () => {
     for (const s of [
       "",
       "?",
       "?scenery=1",
-      "?sceneryfx=0",
+      "?sceneryfx=1",
       "?sceneryfx=true",
       "?sceneryfx=on",
+      "?sceneryfx=off", // KHÔNG phải cửa thoát: chỉ đúng `0` (như `?scenery=0` / `?gd=cu` / `?fx=goc`)
+      "?sceneryfx=false",
       "?sceneryfx=",
       "?sceneryfx=2",
-      "?SCENERYFX=1",
-      "?sceneryfx=yes",
-      "?sceneryfar=1",
-      "?scenery=1&sceneryfxx=1",
+      "?sceneryfx=00",
+      "?sceneryfx= 0",
+      "?SCENERYFX=0", // tên tham số phân biệt hoa thường
+      "?sceneryfar=0",
+      "?scenery=0&sceneryfxx=0",
+      "?scenery=0", // tắt cảnh quan không tắt cờ hiệu ứng (cờ hiệu ứng chỉ đọc `sceneryfx`)
     ])
-      expect(sceneryFxEnabled(s), JSON.stringify(s)).toBe(false);
+      expect(sceneryFxEnabled(s), JSON.stringify(s)).toBe(true);
   });
-  it("bật đúng bằng '1', đứng cạnh cờ khác vẫn đọc được", () => {
-    expect(sceneryFxEnabled("?sceneryfx=1")).toBe(true);
-    expect(sceneryFxEnabled("sceneryfx=1")).toBe(true);
-    expect(sceneryFxEnabled("?a=b&sceneryfx=1&debug=1&scenery=1")).toBe(true);
+  it("TẮT đúng bằng '0', đứng cạnh cờ khác vẫn đọc được", () => {
+    expect(sceneryFxEnabled("?sceneryfx=0")).toBe(false);
+    expect(sceneryFxEnabled("sceneryfx=0")).toBe(false);
+    expect(sceneryFxEnabled("?a=b&sceneryfx=0&debug=1&scenery=1")).toBe(false);
+    expect(sceneryFxEnabled("?sceneryfx=1&sceneryfx=0")).toBe(true); // `get` lấy giá trị ĐẦU
+  });
+  it("chuỗi truy vấn không đọc được -> TẮT (an toàn hơn bật: hạt chỉ là trang trí)", () => {
+    expect(sceneryFxEnabled(undefined as unknown as string)).toBe(true); // URLSearchParams(undefined) là hợp lệ (rỗng): không ném, nên theo mặc định BẬT
+    const bad = Symbol("không đọc được") as unknown as string; // `URLSearchParams(Symbol())` ném TypeError
+    expect(sceneryFxEnabled(bad)).toBe(false);
   });
 });
 

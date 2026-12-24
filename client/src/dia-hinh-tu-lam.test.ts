@@ -11,6 +11,13 @@ import zlib from "node:zlib";
 import { beforeAll, describe, expect, it } from "vitest";
 import { canonicalMask, neighborMask, resolveAutotile } from "@tien-gioi/shared/src/autotile";
 
+type BangMau = Record<string, number | string>;
+const VUNG_URL = new URL("../scripts/art/dia-hinh-vung.mjs", import.meta.url).href;
+const { BANG_VUNG, MA_DIA_HINH } = (await import(/* @vite-ignore */ VUNG_URL)) as {
+  BANG_VUNG: Record<string, Record<"grass" | "dat" | "cat" | "dalat" | "nuoc", BangMau>>;
+  MA_DIA_HINH: [ma: string, id: string, ten: string][];
+};
+
 interface Img {
   w: number;
   h: number;
@@ -291,6 +298,144 @@ describe("trang duyệt: DH-01 (địa hình Lạc Hà)", () => {
           .equals(fs.readFileSync(path.join(dir, "DH-01", f))),
         f,
       ).toBe(true);
+  });
+});
+
+describe("DH-02..15: địa hình tự làm của 14 bản đồ còn lại (QUYET_DINH_M3 mục 95)", () => {
+  const REPO_DIR = fileURLToPath(new URL("../../docs/art/tu-lam/", import.meta.url));
+  const PY = fileURLToPath(new URL("../scripts/art/dung-tileset-world.py", import.meta.url));
+  const KHOI = { dat: [0, 7], cat: [0, 0], dalat: [11, 7], nuoc: [0, 21] } as const;
+  type Loai = keyof typeof KHOI;
+  let dir = "";
+  const to = new Map<string, Img>();
+  beforeAll(() => {
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-dh-vung-"));
+    execFileSync(process.execPath, [SCRIPT, "--tu-lam", dir], { stdio: "pipe" });
+    for (const [ma, id] of MA_DIA_HINH)
+      to.set(id, decode(fs.readFileSync(path.join(dir, ma, `o-${id}.png`))));
+    return () => fs.rmSync(dir, { recursive: true, force: true });
+  }, 60000);
+  const oTai = (id: string, kind: Loai, mask: number, x: number, y: number) => {
+    const r = resolveAutotile(mask);
+    const [bc, br] = KHOI[kind];
+    return hexAt(to.get(id)!, (bc + r.col) * 16 + x, (br + r.row) * 16 + y);
+  };
+
+  it("mã cố định: DH-02..15, mỗi bản đồ một mã, đủ bảng màu; tệp trong repo khớp bản sinh từng byte", () => {
+    expect(MA_DIA_HINH.map((m) => m[0])).toEqual(
+      Array.from({ length: 14 }, (_, i) => `DH-${String(i + 2).padStart(2, "0")}`),
+    );
+    expect(MA_DIA_HINH.map((m) => m[1]).sort()).toEqual(Object.keys(BANG_VUNG).sort());
+    for (const [ma, id] of MA_DIA_HINH)
+      for (const f of ["T.png", "hien-tai.png", `o-${id}.png`])
+        expect(
+          fs
+            .readFileSync(path.join(REPO_DIR, ma, f))
+            .equals(fs.readFileSync(path.join(dir, ma, f))),
+          `${ma}/${f}`,
+        ).toBe(true);
+  });
+
+  it("CHƯA vào game khi chưa được tick: tờ vá không khai trong `DIA_HINH_TU_LAM` của script dựng tileset", () => {
+    const khai = /^DIA_HINH_TU_LAM = \{(.*)\}$/m.exec(fs.readFileSync(PY, "utf-8"))![1]!;
+    expect([...khai.matchAll(/"(\w+)":/g)].map((m) => m[1])).toEqual(["lac_ha"]);
+  });
+
+  it.each(MA_DIA_HINH.map((m) => m[1]))(
+    "%s: tờ vá đúng 189 ô đặc; cạnh thiếu là nền, ô giữa toàn địa hình, chỉ dùng màu trong bảng",
+    (id) => {
+      const va = to.get(id)!;
+      expect([va.w, va.h]).toEqual([22 * 16, 28 * 16]);
+      let tiles = 0;
+      for (let r = 0; r < 28; r++)
+        for (let c = 0; c < 22; c++) {
+          let solid = 0;
+          for (let i = 0; i < 256; i++)
+            if (va.data[((r * 16 + (i >> 4)) * va.w + c * 16 + (i & 15)) * 4 + 3] === 255) solid++;
+          expect([0, 256]).toContain(solid);
+          if (solid) tiles++;
+        }
+      expect(tiles).toBe(189);
+      const b = BANG_VUNG[id]!;
+      const so = (o: object) => Object.values(o).filter((v) => typeof v === "number") as number[];
+      const nen = so(b.grass);
+      for (const kind of Object.keys(KHOI) as Loai[]) {
+        const dat = so(b[kind]);
+        for (const m of CANON)
+          for (let i = 0; i < 16; i++) {
+            for (const [side, x, y] of [
+              [T, i, 0],
+              [B, i, 15],
+              [L, 0, i],
+              [R, 15, i],
+            ] as const)
+              if (!bit(m, side)) expect(nen, `${kind} ${m}`).toContain(oTai(id, kind, m, x, y));
+            for (let y = 0; y < 16; y++)
+              expect([...nen, ...dat]).toContain(oTai(id, kind, m, i, y));
+          }
+        for (let i = 0; i < 256; i++)
+          expect(dat, kind).toContain(oTai(id, kind, 255, i & 15, i >> 4));
+      }
+    },
+  );
+
+  it.each(MA_DIA_HINH.map((m) => m[1]))(
+    "%s: hai ô kề khớp mép (>= 14 / 16 điểm) dù góc lồi bo rộng",
+    (id) => {
+      const b = BANG_VUNG[id]!;
+      const nen = Object.values(b.grass).filter((v) => typeof v === "number") as number[];
+      const W = 24;
+      const H = 16;
+      let seed = 20261224;
+      const grid = Array.from({ length: W * H }, () => {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        return seed / 4294967296 < 0.6;
+      });
+      const at = (x: number, y: number) => x >= 0 && y >= 0 && x < W && y < H && grid[y * W + x]!;
+      const mk = (x: number, y: number) => canonicalMask(neighborMask(at, x, y));
+      const laNen = (x: number, y: number, px: number, py: number) =>
+        nen.includes(oTai(id, "nuoc", mk(x, y), px, py));
+      let cap = 0;
+      for (let y = 0; y < H; y++)
+        for (let x = 0; x < W; x++) {
+          if (!at(x, y)) continue;
+          for (const [dx, dy] of [
+            [1, 0],
+            [0, 1],
+          ] as const) {
+            if (!at(x + dx, y + dy)) continue;
+            cap++;
+            let same = 0;
+            for (let i = 0; i < 16; i++)
+              if (
+                dx
+                  ? laNen(x, y, 15, i) === laNen(x + 1, y, 0, i)
+                  : laNen(x, y, i, 15) === laNen(x, y + 1, i, 0)
+              )
+                same++;
+            expect(same, `(${x}, ${y}) -> (${x + dx}, ${y + dy})`).toBeGreaterThanOrEqual(14);
+          }
+        }
+      expect(cap).toBeGreaterThan(200);
+    },
+  );
+
+  it("góc lồi bo rộng: ô góc của hồ mất nhiều đất hơn hẳn ô góc của Lạc Hà", () => {
+    const goc = 16 + 64 + 128; // có R, B, BR; thiếu T và L
+    const dem = (f: (x: number, y: number) => boolean) => {
+      let n = 0;
+      for (let i = 0; i < 256; i++) if (f(i & 15, i >> 4)) n++;
+      return n;
+    };
+    const lh = dem((x, y) => !isDirt(img[`dh-nuoc-lac_ha-${goc}`]!, x, y));
+    const nen = Object.values(BANG_VUNG.han_van!.grass) as unknown[];
+    expect(dem((x, y) => nen.includes(oTai("han_van", "nuoc", goc, x, y)))).toBeGreaterThan(
+      lh + 12,
+    );
+    // đầu mút dải rộng MỘT ô (chỉ còn hàng xóm dưới): bo tối đa nửa ô, không vót thành mũi nhọn
+    let rong = 0;
+    for (let x = 0; x < 16; x++) if (!nen.includes(oTai("han_van", "nuoc", 64, x, 6))) rong++;
+    expect(rong).toBeGreaterThanOrEqual(8);
   });
 });
 

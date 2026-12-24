@@ -2,7 +2,7 @@
 // Chụp cặp TẮT | BẬT cảnh quan cho trang duyệt đồ hoạ của người dùng (docs/screenshots/canh-quan-duyet/, điều kiện 11 của L5 ở docs/THIET_KE_CANH_DA_DANG.md).
 //
 //   node client/scripts/chup-duyet-canh-quan.mjs --out /tmp/anh-duyet [--maps lac_ha,hac_phong] [--url <client đang chạy>] [--on-flag 1|auto] [--mode scenery|fx] [--tier low|mid|high|ultra]
-//   `--mode fx` (#2628): cặp TẮT | BẬT của HIỆU ỨNG thêm `hieu_ung` (cả hai nửa `scenery=1&weather=1`, nửa BẬT thêm `sceneryfx=1`); nửa BẬT chụp ngay sau một lần phát hạt để hạt còn sống.
+//   `--mode fx` (#2628): cặp TẮT | BẬT của HIỆU ỨNG thêm `hieu_ung` (cả hai nửa `scenery=1&weather=1`, nửa TẮT `sceneryfx=0`, nửa BẬT `sceneryfx=1`; mặc định của game đã BẬT từ mục 98); nửa BẬT chụp ngay sau một lần phát hạt để hạt còn sống.
 //   python3 client/scripts/ghep-duyet-canh-quan.py /tmp/anh-duyet docs/screenshots/canh-quan-duyet     (ghép nhãn + nén webp; tự đọc `mode.txt` do script này ghi nên nhãn đúng chế độ: `fx` là "BẬT (thêm hiệu ứng)")
 //
 // Mỗi bản đồ x (360x640, 1366x768): Chrome thật, bậc Vừa, DPR 1, HUD ẩn, nhân vật ngoài khung, CÙNG vị trí camera ở hai nửa = cửa sổ nhiều ô cây + đá (T.Tree / T.Rock) nhất; nửa BẬT chờ cảnh quan

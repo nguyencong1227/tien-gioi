@@ -1,0 +1,187 @@
+// QUÁI NHIỀU KHUNG (QUYET_DINH_M3 mục 97), CHỜ DUYỆT: `client/scripts/quai-khung/` vẽ, chỉ ra trang duyệt (phương án U). Game KHÔNG đổi.
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { afterAll, describe, expect, it } from "vitest";
+
+interface Mat {
+  w: number;
+  h: number;
+  data: Uint8Array;
+  alpha(x: number, y: number): number;
+}
+interface DongTac {
+  id: string;
+  khung: number;
+  lap: boolean;
+}
+interface Loai {
+  ma: string;
+  w: number;
+  h: number;
+  rieng: string;
+  chu_thich: string;
+  soDo: { dat: number; saiDi: number; saiChay: number; truDi?: number; truChay?: number };
+  /** Loài có xương riêng (rùa, cóc...); vắng thì là bốn chân của `bon-chan.mjs`. */
+  xuong?(id: string, k: number): { chan: Chan[] };
+  dinh?: { dung: number; nam: number };
+  ve(id: string, k: number): Mat;
+}
+interface Chan {
+  ban: [number, number];
+  cham: boolean;
+}
+// nạp qua biến: tệp `.mjs` không có khai báo kiểu
+const nap = async (p: string) =>
+  (await import(
+    /* @vite-ignore */ new URL(`../scripts/quai-khung/${p}`, import.meta.url).href
+  )) as Record<string, unknown>;
+const { DONG_TAC, TONG_KHUNG, tuThe } = (await nap("dong-tac.mjs")) as unknown as {
+  DONG_TAC: DongTac[];
+  TONG_KHUNG: number;
+  tuThe(id: string, k: number, sd: unknown): unknown;
+};
+const { xuong } = (await nap("bon-chan.mjs")) as unknown as {
+  xuong(id: string, k: number, sd: unknown): { chan: Chan[] };
+};
+const { QUAI_KHUNG, ghiTuLam } = (await nap("gen-quai.mjs")) as unknown as {
+  QUAI_KHUNG: Record<string, Loai>;
+  ghiTuLam(dir: string): void;
+};
+const REPO = fileURLToPath(new URL("../../docs/art/tu-lam/", import.meta.url));
+const tam = fs.mkdtempSync(path.join(os.tmpdir(), "tg-quai-khung-"));
+afterAll(() => fs.rmSync(tam, { recursive: true, force: true }));
+
+const DU_SO_KHUNG: Record<string, number> = {
+  tho: 4,
+  di: 6,
+  chay: 6,
+  danh: 5,
+  trung: 2,
+  chet: 5,
+  rieng: 4,
+};
+
+describe("quái nhiều khung", () => {
+  it("bộ động tác đủ bảy loại, mỗi loại không ít khung hơn mức người dùng nêu", () => {
+    expect(DONG_TAC.map((d) => d.id)).toEqual(Object.keys(DU_SO_KHUNG));
+    for (const d of DONG_TAC) expect(d.khung, d.id).toBeGreaterThanOrEqual(DU_SO_KHUNG[d.id]!);
+    expect(TONG_KHUNG).toBeLessThanOrEqual(64); // trần `so_khung` của trang duyệt
+  });
+
+  it("ảnh + manifest trong repo đúng là bản bộ sinh ra, và phương án khác của mã được giữ", () => {
+    fs.copyFileSync(path.join(REPO, "manifest.json"), path.join(tam, "manifest.json"));
+    ghiTuLam(tam);
+    const doc = (d: string) => JSON.parse(fs.readFileSync(path.join(d, "manifest.json"), "utf-8"));
+    expect(doc(tam)).toEqual(doc(REPO));
+    for (const v of Object.values(QUAI_KHUNG)) {
+      const p = `${v.ma}/U.png`;
+      expect(
+        fs.readFileSync(path.join(tam, p)).equals(fs.readFileSync(path.join(REPO, p))),
+        p,
+      ).toBe(true);
+      const chu = (doc(tam).ma[v.ma].phuong_an as { chu: string }[]).map((x) => x.chu);
+      expect(chu).toEqual(["T", "U"]);
+      expect(v.chu_thich.length).toBeLessThanOrEqual(200);
+    }
+  });
+
+  describe.each(Object.entries(QUAI_KHUNG))("%s", (_id, v) => {
+    const khung = DONG_TAC.flatMap((d) =>
+      Array.from({ length: d.khung }, (_, k) => ({ ten: `${d.id}-${k}`, d, k, f: v.ve(d.id, k) })),
+    );
+
+    it("đúng cỡ khung, không cụt hình ở mép, không chân nào lún dưới mặt đất", () => {
+      for (const { ten, f } of khung) {
+        expect([f.w, f.h], ten).toEqual([v.w, v.h]);
+        let cham = 0;
+        let lun = 0;
+        for (let y = 0; y < f.h; y++)
+          for (let x = 0; x < f.w; x++) {
+            if (f.alpha(x, y) !== 255) continue;
+            if (x === 0 || x === f.w - 1 || y === 0) cham++;
+            if (y > v.soDo.dat + 2) lun++;
+          }
+        expect(cham, `${ten}: điểm ở mép`).toBe(0);
+        expect(lun, `${ten}: điểm dưới đất`).toBe(0);
+      }
+    });
+
+    it("mọi khung trong một động tác khác nhau (không độn khung lặp)", () => {
+      for (const d of DONG_TAC) {
+        const s = new Set(
+          khung.filter((x) => x.d === d).map((x) => Buffer.from(x.f.data).toString("base64")),
+        );
+        expect(s.size, d.id).toBe(d.khung);
+      }
+    });
+
+    it("động tác lặp khép kín: khung sau khung cuối trùng khung đầu", () => {
+      for (const d of DONG_TAC.filter((x) => x.lap))
+        expect(
+          Buffer.from(v.ve(d.id, d.khung).data).equals(Buffer.from(v.ve(d.id, 0).data)),
+          d.id,
+        ).toBe(true);
+    });
+
+    it("chân không trượt: lúc chạm đất, bàn chân lùi đều đúng một quãng mỗi khung", () => {
+      for (const [id, n, tru, sai] of [
+        ["di", 8, v.soDo.truDi ?? 0.62, v.soDo.saiDi],
+        ["chay", 6, v.soDo.truChay ?? 0.34, v.soDo.saiChay],
+      ] as const) {
+        const x = Array.from(
+          { length: n + 1 },
+          (_, k) => (v.xuong ? v.xuong(id, k) : xuong(id, k, v.soDo)).chan,
+        );
+        let dem = 0;
+        for (let k = 0; k < n; k++)
+          for (let c = 0; c < 4; c++) {
+            const [a, b] = [x[k]![c]!, x[k + 1]![c]!];
+            if (!a.cham || !b.cham) continue;
+            dem++;
+            expect(b.ban[0] - a.ban[0], `${id} khung ${k} chân ${c}`).toBeCloseTo(
+              -sai / (n * tru),
+              6,
+            );
+            expect(b.ban[1]).toBeCloseTo(a.ban[1], 6);
+          }
+        expect(dem, id).toBeGreaterThanOrEqual(4);
+      }
+    });
+
+    it("chết: nằm hẳn xuống (đỉnh hình thấp hơn nửa khung, loài mai cứng theo số riêng), khung đầu còn đứng", () => {
+      const dinh = (f: Mat) => {
+        for (let y = 0; y < f.h; y++)
+          for (let x = 0; x < f.w; x++) if (f.alpha(x, y) === 255) return y;
+        return f.h;
+      };
+      expect(dinh(v.ve("chet", 0))).toBeLessThan(v.h * (v.dinh?.dung ?? 0.3));
+      expect(dinh(v.ve("chet", 5))).toBeGreaterThan(v.h * (v.dinh?.nam ?? 0.5));
+    });
+  });
+
+  it("mỗi loài một dáng riêng: bóng hình không trùng nhau (không phải một hình đổi màu)", () => {
+    const loai = Object.entries(QUAI_KHUNG);
+    for (const [i, [a, va]] of loai.entries())
+      for (const [b, vb] of loai.slice(i + 1)) {
+        if (va.w !== vb.w || va.h !== vb.h) continue;
+        let giao = 0;
+        let hop = 0;
+        for (let k = 0; k < 8; k++) {
+          const [fa, fb] = [va.ve("di", k), vb.ve("di", k)];
+          for (let y = 0; y < va.h; y++)
+            for (let x = 0; x < va.w; x++) {
+              const [pa, pb] = [fa.alpha(x, y) === 255, fb.alpha(x, y) === 255];
+              if (pa && pb) giao++;
+              if (pa || pb) hop++;
+            }
+        }
+        expect(giao / hop, `${a} và ${b}`).toBeLessThan(0.85);
+      }
+  });
+
+  it("tư thế động tác riêng thiếu dữ liệu thì báo lỗi, không vẽ lặng lẽ tư thế đứng", () => {
+    expect(() => tuThe("rieng", 0, { saiDi: 1, saiChay: 1, nhac: 1 })).toThrow(/riêng/);
+  });
+});
