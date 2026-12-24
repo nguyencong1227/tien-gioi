@@ -1137,6 +1137,9 @@ describe("nhóm VÔ SẮC: nét nhận dạng từng chiêu", () => {
       doan(khung("HU-76", k), "cot", x, (c, a) => vai(c, a, 0, 0));
     expect(manh(1, 40)).toBe(1);
     expect(manh(4, 40)).toBe(6);
+    // giữa các mảnh là KHE HỞ nhìn thấu, không chỉ là vạch đỏ
+    expect(doan(khung("HU-76", 1), "cot", 40, (_c, a) => a > 100)).toBe(1);
+    expect(doan(khung("HU-76", 4), "cot", 40, (_c, a) => a > 100)).toBe(6);
     const mau_ = (k: number) =>
       do1("HU-76", k, (c, a) => a > 150 && (c === 0xd81c34 || c === 0x7c0c1c));
     expect(mau_(3).n).toBe(0);
