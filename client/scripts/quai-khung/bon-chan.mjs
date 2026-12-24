@@ -35,7 +35,7 @@ export function xuong(id, k, sd) {
     const co = [bx - Math.sin(nga + f.g) * cao, by - Math.cos(nga + f.g) * cao];
     const [l1, l2] = truoc ? sd.tay : sd.dui;
     const gap = khop(g0[0], g0[1], co[0], co[1], l1, l2, truoc ? 1 : -1);
-    if (p.nam) gap[1] = Math.min(gap[1], sd.dat - 1.6); // nằm: khuỷu / gối không lún xuống đất
+    gap[1] = Math.min(gap[1], sd.dat - 1.6); // khuỷu / gối không lún xuống đất khi gục, nằm
     return { goc: g0, gap, co, ban: [bx, by], g: f.g, cham: f.cham };
   });
   return { p, hong, vai, lung, dau, gocDau: p.dau + p.co_ * 0.45 + p.nghieng, chan };

@@ -1336,7 +1336,9 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
       "T-03",
       "T-04",
     ]) {
-      expect(repo.ma[ma], ma).toEqual(made.ma[ma]);
+      // phương án U (nhiều khung, mục 97) do `quai-khung/gen-quai.mjs` sinh, có ca canh riêng ở `quai-khung.test.ts`
+      const t = { ...repo.ma[ma]!, phuong_an: repo.ma[ma]!.phuong_an.filter((p) => p.chu === "T") };
+      expect(t, ma).toEqual(made.ma[ma]);
       expect(
         fs
           .readFileSync(path.join(REPO_DIR, ma, "T.png"))
