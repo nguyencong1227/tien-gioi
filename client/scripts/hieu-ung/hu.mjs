@@ -12,10 +12,12 @@
 import { mix, Ve } from "../so-sanh-opus/ve.mjs";
 import { HU_BANG_PHONG } from "./hu-bang-phong.mjs";
 import { HU_LOI_AM } from "./hu-loi-am.mjs";
+import { HU_LOI_AM_2 } from "./hu-loi-am-2.mjs";
 import { HU_KIM } from "./hu-kim.mjs";
 import { HU_MOC } from "./hu-moc.mjs";
 import { HU_THO } from "./hu-tho.mjs";
 import { HU_THUY_HOA } from "./hu-thuy-hoa.mjs";
+import { HU_VO_SAC } from "./hu-vo-sac.mjs";
 
 /** Bảng màu theo hệ: lõi (trắng nóng) -> sáng -> giữa -> mép -> tối; tàn (đốm). */
 export const HE = {
@@ -451,6 +453,8 @@ export const HU_RIENG = {
   ...HU_THO,
   ...HU_BANG_PHONG,
   ...HU_LOI_AM,
+  ...HU_LOI_AM_2,
+  ...HU_VO_SAC,
 };
 export const HU_RIENG_NGAY = "2026-12-24";
 
