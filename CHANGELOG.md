@@ -5,6 +5,7 @@
 ## [Chưa phát hành] — sau v0.7.1
 
 ### Người chơi
+- **Chạm lệch vào viền / khe của hộp menu không còn xuyên xuống thế giới ở màn hẹp (B, #2811, nit của L ở #2739):** ở màn điện thoại (<= 669 px, dùng nút ☰) hộp menu mở ra có nền đặc nhưng chạm vào lề 3 px hay khe 4 px giữa hai nút lại lọt xuống cảnh bên dưới (chọn mục tiêu / đi tới đó) rồi menu tự đóng; nay hộp bắt chạm trọn. Hàng nút nằm ngang (màn rộng) vẫn xuyên chạm để không chặn vùng joystick (#2715).
 - **Bản đồ nhỏ nằm giữa màn hình, không còn hở dải nền bên phải (B, báo của J):** đấu trường chặn đường và các bản đồ hẹp hơn vùng nhìn (màn 1280 px hở ~114 px, màn Full HD hở ~450 px) trước đây dính mép trái; nay camera căn giữa, hai dải nền chia đều, đổi cỡ cửa sổ giữa chừng cũng tự căn lại. Bản đồ thường không đổi.
 - **Nước ở Uy Vân Kinh nhìn ra ngay (J, #2777):** hồ và sông đổi sang đỏ rượu sẫm, không còn lẫn với màu đất; chỗ nào có nước vẫn chặn đường như cũ.
 - **Cảnh báo đòn thấy được qua tán cây (J, #2777):** vùng báo đòn có cây phủ lên thì có thêm nét viền mảnh vẽ trên cây; vùng tô vẫn nằm dưới đất.
