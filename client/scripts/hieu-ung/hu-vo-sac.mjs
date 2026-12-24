@@ -251,20 +251,22 @@ function huyetAnhXuyenTam(k) {
           : null;
     });
   }
-  // ma niệm: khói đen đỏ quấn cổ tay, mỗi lúc một dày
+  // ma niệm: vòng khí đen siết quanh cổ tay rồi bàn tay, mỗi lúc thêm một vòng
   if (k >= 3)
     for (let i = 0; i < min(4, k - 2); i++) {
-      const x = 6 + i * 9;
+      const [x, r] = [
+        [3, 9],
+        [10, 14],
+        [18, 13],
+        [27, 7],
+      ][i];
       net(
         m,
-        Array.from({ length: 24 }, (_, j) => [
-          x + sin(j / 3.6 + i * 1.7 + k * 0.8) * (2 + j * 0.16),
-          oy + 14 - j * 1.55 - i * 1.5,
-        ]),
-        (t) => 2.6 * sin(PI * (0.15 + t * 0.8)),
+        cung(x + 3, oy + 3 - i * 0.6, 4.5, r, -2.2, 2.2, 40),
+        (t) => 0.8 + 1.9 * sin(PI * t),
         [
-          [0.55, 0x1c0818, 225],
-          [0, 0x6c1838, 170],
+          [0.5, 0x1c0818, 245],
+          [0, 0x8c1838, 220],
         ],
         [1, 1, 1, 0.85, 0.5][k - 3],
       );
@@ -555,31 +557,53 @@ function camLongKhau(k) {
     const n = new Man(m.w, m.h);
     const X = (y) => x0 + (y - oy) * nghieng;
     n.do(
-      new Truong(m.w, m.h)
-        .net(
-          [
-            [X(oy + 46), oy + 46],
-            [X(oy - 16), oy - 16],
-          ],
-          (t) => 9.4 - t * 2,
-        )
-        .cham(X(oy - 24) + 1, oy - 24, 12, 1.1),
+      new Truong(m.w, m.h).net(
+        [
+          [X(oy + 46), oy + 46],
+          [X(oy - 16), oy - 16],
+        ],
+        (t) => 11 - 5.4 * sin((PI / 2) * min(1, t * 1.25)),
+      ),
       [
         [0.5, 0xf0c8a4, 255],
         [0.2, 0xc88c6c, 255],
         [0, 0x5c3430, 255],
       ],
     );
-    for (let i = 0; i < 3; i++)
-      net(
+    // nắm tay siết: bốn ngón gập xếp cạnh nhau, ngón cái vắt ngang
+    const nx = X(oy - 26);
+    mang(
+      n,
+      [
+        [nx - 9, oy - 15],
+        [nx + 9, oy - 15],
+        [nx + 13, oy - 25],
+        [nx + 11, oy - 36],
+        [nx - 10, oy - 36],
+        [nx - 13, oy - 25],
+      ],
+      0xdca484,
+      0x5c3430,
+    );
+    for (let i = 0; i < 4; i++) {
+      const x = nx - 9.4 + i * 6.2;
+      mang(
         n,
         [
-          [X(oy - 24) - 5, oy - 30 + i * 5],
-          [X(oy - 24) + 6, oy - 31 + i * 5],
+          [x - 2.8, oy - 38 + abs(i - 1.4)],
+          [x + 2.8, oy - 38 + abs(i - 1.4)],
+          [x + 3, oy - 25],
+          [x - 3, oy - 25],
         ],
-        () => 0.8,
-        [[0, 0x7c4840, 240]],
+        (u) => (u < x ? 0xf8d8b8 : 0xecbc98),
+        0x5c3430,
       );
+    }
+    net(n, cong([nx - 12, oy - 20], [nx - 2, oy - 25], [nx + 7, oy - 21]), () => 3.4, [
+      [0.5, 0xf8d8b8, 255],
+      [0.24, 0xdca484, 255],
+      [0, 0x5c3430, 255],
+    ]);
     // tay áo
     mang(
       n,
@@ -803,6 +827,14 @@ function hoaHuyetPheNguyen(k) {
       const r = 14 + (r0 - 14) * (1 - t ** 1.3);
       const gg = g * (1 - t * 0.55) + t * 0.5 * (i % 2 ? 1 : -1);
       const [x, y] = doi(ox, oy, gg, r);
+      if (r > 20)
+        net(
+          m,
+          [doi(x, y, gg - (i % 2 ? 0.25 : -0.25), 13 + t * 9), [x, y]],
+          (q) => 0.2 + q * 1.1,
+          [[0, 0xa81830, 215]],
+          k === 7 ? 0.6 : 0.9,
+        );
       giot(
         m,
         x,
@@ -1213,29 +1245,34 @@ function huyetTraoPhaMach(k) {
         [255, 255, 255, 255, 255, 250, 225, 150][k],
       ];
     });
-  // năm ngón tay máu cào từ gần ra xa
+  // bàn tay cào từ gần ra xa: cổ tay + tay áo đen ở sau, mu bàn tay, năm ngón
+  const giuaTay = lua(max(0, cao - 0.36), 0);
+  const tay = [giuaTay[0] - (k === 2 ? 0 : 2), (giuaTay[1] + lua(min(1, cao), 0)[1]) / 2];
   for (let i = 0; i < 5; i++) {
     const v = -0.667 + i * 0.333;
     if (k >= 2 && k <= 4) {
       const p = lua(min(1, cao), v);
       if (k < 4) {
-        const q = lua(max(0, cao - 0.32), v * 0.85);
-        const mg = lua(min(1.02, cao + 0.09), v);
-        // ngón co ở đốt giữa: gốc ngón da, đầu ngón đẫm máu, móng nhọn
-        const dot = [(q[0] + p[0]) / 2, (q[1] + p[1]) / 2 - 7];
-        const T = new Truong(m.w, m.h)
-          .net([q, dot], (t) => 3 - t * 0.2)
-          .net([dot, p], (t) => 2.9 - t * 1.1);
+        // ngón mọc từ đốt bàn tay, co ở đốt giữa, đầu ngón đẫm máu, móng nhọn
+        const mg = lua(min(1.02, cao + 0.1), v);
+        const q = [tay[0] + 7 - abs(i - 2) * 1.6, tay[1] - 10 + i * 5];
+        const dot = [(q[0] + p[0]) / 2 + 1, (q[1] + p[1]) / 2 - 4 + i * 1.6];
+        const T = new Truong(m.w, m.h).net([q, dot], () => 3.2).net([dot, p], (t) => 3.1 - t * 1.1);
         m.do(T, [
-          [0.6, 0xf8d8c4, 255],
-          [0.25, 0xd8a08c, 255],
+          [0.5, 0xf8d8c4, 255],
+          [0.2, 0xd8a08c, 255],
           [0, 0x5c2028, 255],
         ]);
-        net(m, [[(dot[0] + p[0]) / 2, (dot[1] + p[1]) / 2], p], (t) => 2.4 - t * 0.6, [
-          [0.4, 0xe83c48, 255],
-          [0, 0x8c1020, 255],
-        ]);
-        net(m, [p, mg], (t) => 2 * (1 - t) + 0.3, [
+        net(
+          m,
+          [[dot[0] * 0.35 + p[0] * 0.65, dot[1] * 0.35 + p[1] * 0.65], p],
+          (t) => 2.6 - t * 0.6,
+          [
+            [0.4, 0xe83c48, 255],
+            [0, 0x8c1020, 255],
+          ],
+        );
+        net(m, [p, mg], (t) => 2.1 * (1 - t) + 0.3, [
           [0.45, 0xffe4d8, 255],
           [0, 0x5c0c18, 255],
         ]);
@@ -1244,6 +1281,55 @@ function huyetTraoPhaMach(k) {
           const g = -0.7 + j * 0.7 + v * 0.6;
           giot(m, ...doi(p[0] - 4, p[1], g, 5 + j), 1.4, g);
         }
+    }
+    // mu bàn tay đè lên gốc năm ngón, vẽ sau cùng
+    if (i === 4 && (k === 2 || k === 3)) {
+      const [x, y] = tay;
+      mang(
+        m,
+        [
+          [x - 34, y - 11, 1],
+          [x - 12, y - 8, 1],
+          [x - 10, y + 9, 1],
+          [x - 34, y + 13, 1],
+        ],
+        (u, w) => (w < y - 3 ? 0x54445c : 0x342838),
+        0x140c18,
+      );
+      net(
+        m,
+        [
+          [x - 11, y - 8],
+          [x - 10, y + 9],
+        ],
+        () => 1.4,
+        [[0, 0xb01c34, 255]],
+      );
+      mang(
+        m,
+        [
+          [x - 11, y - 5],
+          [x - 3, y - 11],
+          [x + 7, y - 13],
+          [x + 10, y - 5],
+          [x + 10, y + 5],
+          [x + 7, y + 13],
+          [x - 3, y + 11],
+          [x - 11, y + 6],
+        ],
+        (u, w, e) => (e < 2.6 ? 0xd8a08c : 0xf8d8c4),
+        0x5c2028,
+      );
+      for (let j = 0; j < 4; j++)
+        net(
+          m,
+          [
+            [x - 3, y - 6 + j * 4],
+            [x + 6, y - 7.5 + j * 5],
+          ],
+          () => 0.7,
+          [[0, 0xc08070, 235]],
+        );
     }
     // máu chảy theo rãnh, đọng rồi nhỏ
     if (k >= 4)
