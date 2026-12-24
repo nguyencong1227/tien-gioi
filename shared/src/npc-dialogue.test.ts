@@ -32,6 +32,9 @@ const ORIG_INTROS: Record<string, string> = {
   // Sứ giả Huyền Vũ Môn (mục 83 #2036): NPC mới điểm đến tông môn nguồn, chốt chặn giữ dòng giới thiệu khi mở rộng lời thoại
   uy_tri_han:
     "Ta Úy Trì Hàn, trưởng lão tuần biên Huyền Vũ Môn. Bắc Minh sai ta đóng ở Hàn Vân dạy đồ đệ tự luyện: sống sót thì về kể, đừng mong ta dạy.",
+  // Sứ giả Kim Cương Tự (mục 83 #2036 lô ii): NPC mới điểm đến tông môn nguồn Ma Xà Hoang, chốt chặn giữ dòng giới thiệu
+  hue_nghiem:
+    "Ta Huệ Nghiêm, sứ giả Kim Cương Tự. Đại tự sai ta đóng ở đây quan sát biên sự — thí chủ đến vì Phật hay vì chùa, cứ nói thật.",
   thu_mon: "Linh Hư Bí Cảnh mở cho đội tu sĩ đồng tâm. Một mình vào đó chỉ là nạp mạng.",
   // Lò đan (nghề nhỏ lát 1, #763): chốt chặn giữ dòng giới thiệu của NPC mới không đổi khi mở rộng lời thoại
   lao_dan:

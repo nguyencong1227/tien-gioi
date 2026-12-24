@@ -1882,6 +1882,58 @@ export const QUESTS: QuestDef[] = [
       ],
     },
   },
+  // Việc phụ sứ giả Kim Cương Tự (Huệ Nghiêm, mục 83 #2036 lô ii): điểm đến tông môn nguồn ở Hương Hỏa Trạm (Ma Xà Hoang).
+  // Sứ giả dạy đồ đệ trừ ma hộ biên, nên việc phụ là tẩy uế xà miếu + trừ đầu đàn Xà — thưởng exp sàn + đan có sẵn, KHÔNG thưởng kinh quyển / trang bị mới (ràng buộc #2036).
+  // Monster / vật phẩm sinh ở Ma Xà Hoang; exp sàn Kim Đan (1000 / 1120 >= ceil(2 % thanh bậc nhận), trên sàn, dưới trần side 8 % (#2641) và tổng 1-lần 16,5 %; đo thật kim-dan-world.test.ts / quest-reward.test.ts).
+  // Sứ giả + 2 việc phụ là MỘT đơn vị (npcs.ts `hue_nghiem` thoại dòng 3 hứa thưởng) — dựng cùng lúc.
+  {
+    id: "hx_tay_ue_xa_mieu",
+    title: "Tẩy uế xà miếu",
+    giver: "hue_nghiem",
+    desc: "Việc phụ (không bắt buộc): Xà miếu trước trạm nhiễm ma khí, hương tàn lạnh. Thu sáu vảy mãng ngươi giết được, ta tẩy uế miếu cho làng yên.",
+    steps: [{ kind: "collect", itemId: "vay_mang", count: 6 }],
+    rewards: {
+      exp: 1000,
+      items: [{ itemId: "hoi_huyet_dan", qty: 3 }],
+    },
+    minRealm: { realm: 3, tier: 0 },
+    talk: {
+      offer: [
+        "Xà miếu trước trạm xưa là nơi làng cúng tế, nay ma khí đọng lại, hương tàn lạnh. Dẹp ma trước, rồi mới tế được.",
+        "Vảy mãng vừa lột là vật tẩy uế tốt. Giết sáu con Xà ở bãi, mang sáu vảy về, ta làm lễ sạch miếu cho làng yên.",
+      ],
+      progress: ["Vảy tươi nhất là vảy vừa lột, còn dính máu. Thu đủ sáu, đừng lấy vảy khô mục."],
+      complete: [
+        "Ma khí tan, hương lại thơm. Làng sẽ ngủ yên đêm nay — ngươi làm việc thật cẩn thận, thí chủ.",
+        "Bãi vẫn còn một con rắn lớn hơn cả đàn, Huyền Lân Xà Quân, đầu đàn. Nó làm tổ gần miếu. Muốn làng thật yên thì hãy tìm trừ nó.",
+      ],
+    },
+  },
+  {
+    id: "hx_tru_huyen_lan",
+    title: "Trừ Huyền Lân Xà Quân",
+    giver: "hue_nghiem",
+    desc: "Việc phụ (không bắt buộc): Rắn lớn nhất bãi, Huyền Lân Xà Quân, đang làm tổ gần miếu. Trừ nó, làng mới dám ra đồng.",
+    steps: [{ kind: "kill", monster: "huyen_lan_xa_quan", count: 1 }],
+    rewards: {
+      exp: 1120,
+      items: [{ itemId: "hoi_linh_dan", qty: 3 }],
+    },
+    minRealm: { realm: 3, tier: 1 },
+    talk: {
+      offer: [
+        "Huyền Lân Xà Quân là đầu đàn, to bằng cột nhà, đã thành linh. Nó làm tổ gần miếu, khiến ma khí không dứt.",
+        "Trừ nó, bãi mới thật sạch, làng mới dám ra đồng. Đây là việc ta giao cho người có bản lĩnh.",
+      ],
+      progress: [
+        "Huyền Lân Xà Quân khôn, hay ẩn trong hang. Thấy dấu vệt lớn thì phòng thân, đừng để nó cuốn lấy.",
+      ],
+      complete: [
+        "Đầu đàn đã trừ, đàn Xà tan chạy. Bãi Ma Xà Hoang hết ma khí, làng lại làm ăn được.",
+        "Ngươi đã làm tròn hai việc ta giao. Ta sẽ dẫn ngươi đến gặp người của Kim Cương Tự — biên ải này có chỗ cho người như ngươi.",
+      ],
+    },
+  },
 
   // ---------- Việc phụ Lạc Hà (Luyện Khí, D6 #754): mỗi NPC một việc, một tầng, KHÔNG thuộc chuỗi chính ----------
   // Việc phụ KHÔNG bắt buộc: thưởng cho công sức săn quái thêm. exp nhỏ (đã trên sàn 2 %; trần việc phụ 4 % tổng thanh Luyện Khí, xem kim-dan-world.test.ts),
