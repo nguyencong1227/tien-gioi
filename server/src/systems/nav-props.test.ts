@@ -15,18 +15,18 @@ const map = (props: PropDef[]) =>
   });
 
 describe("tìm đường thấy vật đặt tay (#2663)", () => {
-  it("vật không phủ tâm ô nào vẫn chặn", () => {
-    // trụ trái phủ x 632..652: không trúng tâm ô 19 (x 624) hay 20 (x 656)
+  it("vùng chặn so đúng chữ nhật, không quy theo tâm ô", () => {
+    // trụ trái phủ x 600..632: chờm sang ô 18 (576..608) mà không trúng tâm ô đó (x 592)
     const m = map([{ id: "c", kind: "cua_that", x: 664, y: 384 }]);
-    expect(squareFree(m, 642, 372, 1)).toBe(false);
-    expect(squareFree(m, 620, 372, 8)).toBe(true);
+    expect(squareFree(m, 602, 372, 1)).toBe(false);
+    expect(squareFree(m, 590, 372, 8)).toBe(true);
   });
 
-  it("vật phủ tâm ô không bít cả ô: lối giữa cửa thất vẫn thông", () => {
+  it("vật không bít lối cạnh nó: lối giữa cửa thất vẫn thông", () => {
     const m = map([{ id: "c", kind: "cua_that", x: 640, y: 384 }]);
     expect(squareFree(m, 640, 372, 8)).toBe(true);
     const lu = map([{ id: "l", kind: "lu_tranh", x: 640, y: 384 }]);
-    expect(squareFree(lu, 600, 370, 8)).toBe(true);
-    expect(squareFree(lu, 604, 370, 8)).toBe(false);
+    expect(squareFree(lu, 573, 370, 8)).toBe(true);
+    expect(squareFree(lu, 575, 370, 8)).toBe(false);
   });
 });
