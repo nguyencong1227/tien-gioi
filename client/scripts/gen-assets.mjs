@@ -7322,11 +7322,14 @@ for (const [id, [ma, , ten]] of Object.entries(DAN_PHU_3_TU_LAM))
 /**
  * Mã CHƯA được người dùng tick ở trang duyệt (`DUYET_DO_HOA.json`): bản tự làm CHỈ vào trang duyệt (`docs/art/tu-lam/<mã>/T.png`),
  * `buildAtlas` vẫn dùng hình nền `drawItemIcon` cho các id này (`docs/THIET_KE_DO_HOA_TU_LAM.md` mục 2). Người dùng tick xong thì XOÁ id khỏi đây ở MỘT PR riêng (atlas + `items/` đổi theo).
- * Hiện RỖNG: VP-001..236 duyệt 14/12 (mục 81), VP-237..264 duyệt 21/12 (mục 86, #2366; tiền lệ #2006) đều đã vào game. Đợt icon mới chưa tick thì thêm id vào đây (test `vat-pham-tu-lam.test.ts` canh bảng khớp danh sách CHỜ tick).
+ * Hiện CHỜ tick: VP-265..268 (4 kinh quyển đợt 8). VP-001..236 duyệt 14/12 (mục 81), VP-237..264 duyệt 21/12 (mục 86, #2366; tiền lệ #2006) đều đã vào game. Đợt icon mới chưa tick thì thêm id vào đây (test `vat-pham-tu-lam.test.ts` canh bảng khớp danh sách CHỜ tick).
  */
-// Main (23/12) đã hưu cơ chế "chờ tick": mọi icon tự làm (kể cả sách chiêu) vào game ngay, KHÔNG giữ nét cũ.
-// VP-001..268 đã duyệt / sinh tất định từ id → bảng RỖNG (test vat-pham-tu-lam.can-bang canh khớp).
-const VAT_PHAM_CHO_TICK = new Set([]);
+const VAT_PHAM_CHO_TICK = new Set([
+  "kinh_thi_hong_chan_hon",
+  "kinh_tu_truc_phi_diep",
+  "kinh_kho_vinh_nhat_niem",
+  "kinh_thien_loi_cuu_giang",
+]);
 
 /** Sách khâu chỉ: thân lấy từ hình đang dùng (bìa + dấu), thêm đường chỉ dọc sát gáy, bốn mũi chỉ ngắn nhú về phía gáy, và một hàng ruột giấy ló dưới đáy bìa. */
 function sachTuLam(id) {
