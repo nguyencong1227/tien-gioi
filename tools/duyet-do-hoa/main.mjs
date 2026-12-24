@@ -27,7 +27,7 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
   process.exit(2);
 }
 const jsonPath = env.DUYET_JSON || path.join(REPO, "docs/art/huong-moi/duyet.json");
-const preview = env.DUYET_PREVIEW || "/mnt/data/assets-private/preview";
+const preview = env.DUYET_PREVIEW || path.join(REPO, "docs/art/huong-moi");
 const tuLamFile = env.DUYET_TULAM || path.join(REPO, "docs/art/tu-lam/manifest.json");
 const out = env.DUYET_OUT || path.join(ORCH, "DUYET_DO_HOA.json");
 const sendScript = env.DUYET_SEND || path.join(ORCH, "send.sh");
@@ -41,7 +41,6 @@ try {
   const store = createDecisionStore({ file: out });
   const images = createImageResolver([
     { prefix: "anh", dir: preview },
-    { prefix: "repo", dir: path.join(REPO, "docs/art/huong-moi") },
     { prefix: TULAM_KHO, dir: path.dirname(tuLamFile) },
   ]);
   const mailer = createMailer({ sendScript, to: mailTo });
@@ -59,7 +58,7 @@ try {
   await app.listen();
   const live = await source.get();
   console.log(
-    `Trang duyệt đồ hoạ: http://${host}:${port}/  (${live.catalog.codes.size} mã, trong đó ${live.catalog.codes.size - catalog.codes.size} mã mới của bản tự làm; ghi vào ${out}; ảnh riêng từ ${preview}; bản tự làm từ ${tuLamFile}${live.loi.length ? `; ${live.loi.length} LỖI manifest` : ""})`,
+    `Trang duyệt đồ hoạ: http://${host}:${port}/  (${live.catalog.codes.size} mã, trong đó ${live.catalog.codes.size - catalog.codes.size} mã mới của bản tự làm; ghi vào ${out}; hình hiện tại từ ${preview}; bản tự làm từ ${tuLamFile}${live.loi.length ? `; ${live.loi.length} LỖI manifest` : ""})`,
   );
   for (const sig of ["SIGINT", "SIGTERM"])
     process.on(sig, () => app.close().then(() => process.exit(0)));

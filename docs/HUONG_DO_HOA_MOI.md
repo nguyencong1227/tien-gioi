@@ -2,6 +2,8 @@
 
 > Quyết định gốc: `~/TT/orchestra/QUYET_DINH_M3.md` mục 62, giai đoạn 1 (người dùng, 21/11/2026). Người viết: Dev B. Người duyệt hướng: người dùng, rồi Dev A.
 > **Trạng thái: BẢN NHÁP CHỜ NGƯỜI DÙNG DUYỆT.** Chưa đổi tệp nào trong `client/public/`, chưa đổi mã client. Chỉ có tài liệu này, hai ảnh mẫu `docs/art/huong-moi/` và script dựng ảnh `client/scripts/art/mau-huong-moi.py`.
+>
+> **24/12/2026 (QUYET_DINH_M3 mục 95, #2642): tài liệu LỊCH SỬ.** Không lấy thêm đồ hoạ ngoài. Script `mau-huong-moi.py`, `xuat-luoi-ban-do.ts` và các ảnh `01-*`, `04-*` nhắc bên dưới đã xoá khỏi repo; phần nền bản đồ còn dùng dựng bằng `client/scripts/art/dung-tileset-world.py`.
 
 ## 0. Tóm tắt và việc cần người dùng quyết
 
