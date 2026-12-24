@@ -89,7 +89,7 @@ dao_bao: {
 Mười hai áo bào của game có hoạ tiết riêng theo tên món (`client/scripts/avatar/ao-trang-bi.mjs`, `ao-trang-bi-2.mjs`). **Chỉ áo có thẻ được người dùng tick phương án T mới vào game**: NV-03 bật cả ba áo mẫu, AO-04 .. AO-12 mỗi thẻ một áo.
 
 - **Client:** `AVATAR_ART_L0.outfitItems` đọc `client/src/gfx/avatar/robe-items.json` (tệp SINH, đừng sửa tay). Rỗng thì mọi người mặc bộ theo bậc như cũ. Áo đã bật dùng tờ `outfit-<id>-<giới>.png` và màu gốc `OUTFIT_ITEM_COLORS` (đúng màu trên trang duyệt); người chơi nhuộm thì màu nhuộm thắng; y phục ngoại trang thắng cả tờ lẫn màu.
-- **Tờ tải lỗi:** kho lớp nạp bộ theo bậc và vẽ đúng hình cũ (`outfitFallbackOf`), không ném lỗi.
+- **Tờ tải lỗi:** kho lớp nạp bộ theo bậc và vẽ đúng hình cũ (`outfitFallbackOf`), không ném lỗi; thử lại mỗi `retryMs`, tải được thì `AvatarLayerStore.latest` cho khoá mới và hàng được ghép lại bằng tờ của món.
 - **Hiệu ứng lặp quanh áo** (`hieuUngAo`, `hieuUngAo2`: khói, tuyết, bọt nước...) CHƯA vào game: đường này chỉ đưa lớp y phục.
 - **Bộ nhớ:** mỗi tờ ~0,31 MiB sau giải mã. Bật đủ mười hai áo (24 tờ), cả gói vẫn dưới trần kho 24 MiB (`dong-goi-ao.test.ts` đo).
 

@@ -174,6 +174,7 @@ export class AvatarSystem {
     now: number,
     priority = 0,
   ): AvatarFrame {
+    lookKey = this.store.latest(lookKey); // tờ áo theo tên món từng lỗi nay tải được: đổi khoá như đổi đồ (giữ hình cũ tới khi hàng mới ghép xong)
     let want = avatarStateFor(state, this.states);
     if (want === null || !want.startsWith("cast_")) user.castDecision = undefined; // hết niệm chiêu: lần niệm sau quyết định lại
     // Hàng niệm chiêu của người ở xa chỉ khi còn phiếu + còn chỗ không phải đuổi hàng khác (#2458); không thì thân `slash` (cùng hàng đã có), vệt cũng theo `f.state`
