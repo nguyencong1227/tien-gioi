@@ -46,13 +46,13 @@ function thamCo(v, x, k, id, truoc) {
   }
 }
 
-/** Vệt vằn đen vắt ngang một đốt chi / đuôi: tại `t` trên đoạn A-B, nửa rộng `r`. Chỉ tô lên chỗ đã có hình. */
-function vanChi(v, A, B, t, r, day = 0.7) {
+/** Vệt vằn đen vắt ngang một đốt chi / đuôi: tại `t` trên đoạn A-B, nửa rộng `r`, dừng ở `den` (theo `r`; 1 = vắt hết bề ngang). Chỉ tô lên chỗ đã có hình. */
+function vanChi(v, A, B, t, r, day = 0.7, den = 1) {
   const [dx, dy] = [B[0] - A[0], B[1] - A[1]];
   const l = Math.hypot(dx, dy) || 1;
   const [ux, uy] = [dx / l, dy / l];
   const o = [A[0] + dx * t, A[1] + dy * t];
-  for (let e = -r; e <= r; e += 0.4) {
+  for (let e = -r; e <= r * den; e += 0.4) {
     const n = day * (1 - ((e + r) / (2 * r)) * 0.75);
     const cong = 1.5 * (1 - (e / r) ** 2);
     for (let j = -n; j <= n; j += 0.4) {
@@ -124,6 +124,16 @@ const loai = {
     nhac: 5.4,
     dauSan: 60.8,
     haToiDa: 15.6,
+    // rình: hít vào vai nhô lưng căng, thở ra hạ thấp đầu, đuôi quất qua lại
+    tho: (k) => ({
+      tho: [0, 0.6, 1.4, 0.7][k],
+      y: [1.4, 0.2, -1.2, 0.2][k],
+      gu: [0, 0.5, 1.2, 0.5][k],
+      co_: [-0.1, 0.02, 0.08, -0.02][k],
+      dau: [0.05, 0, -0.04, 0][k],
+      duoi: [0, 0.3, 0.04, -0.26][k],
+      duoiCong: [0.3, 0.9, -0.1, -0.8][k],
+    }),
     danh: (k, chan) =>
       [
         { x: -2, y: 4, co: -1, co_: -0.1, dau: 0.06, ham: 0.3, chan: chan([0, 0, 0, 0]) },
@@ -231,11 +241,10 @@ const loai = {
     for (const i of [1, 0]) {
       const c = x.chan[i];
       const r = i ? 6.4 : 5.6;
-      vanChi(v, c.goc, c.gap, 0.08, r * 0.9, 1);
-      vanChi(v, c.goc, c.gap, 0.5, r, 1);
-      vanChi(v, c.goc, c.gap, 0.92, r * 0.86, 0.9);
-      vanChi(v, c.gap, c.co, 0.42, r * 0.7, 0.8);
-      vanChi(v, c.gap, c.co, 0.8, r * 0.62, 0.7);
+      // vằn chân thưa, chỉ là nêm từ một mép vào nửa chân: ống chân và bàn chân để trắng cho đọc được từng chân khi chạy
+      vanChi(v, c.goc, c.gap, 0.3, r, 0.8, 0.1);
+      vanChi(v, c.goc, c.gap, 0.74, r * 0.92, 0.7, 0);
+      vanChi(v, c.gap, c.co, 0.34, r * 0.72, 0.6, 0);
     }
     const g = -x.gocDau;
     const { D } = x;

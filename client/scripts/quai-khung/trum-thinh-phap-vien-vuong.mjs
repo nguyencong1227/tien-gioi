@@ -42,8 +42,15 @@ const SO_DO = {
   ...CHUNG,
   dong: {
     tho: (k, t, p) => ({
-      dau: [-0.04, -0.06, -0.08, -0.06][k],
-      tay: haiTay(null, [CHUONG[0], CHUONG[1] - 0.8 * p.tho]),
+      // hít vào vươn người, chưởng nâng, tay kia khuỳnh ra; thở ra trùng gối cúi đầu
+      tho: 1.8 * p.tho,
+      y: 1.2 - 2.4 * p.tho,
+      than: 0.06 * p.tho - 0.03,
+      dau: [-0.16, -0.08, 0.04, -0.06][k],
+      tay: haiTay(
+        [-14 - 2.6 * p.tho, 20 - 2.4 * p.tho],
+        [CHUONG[0] - Math.sin(t * 2 * PI), CHUONG[1] + 1 - 2.6 * p.tho],
+      ),
     }),
     di: (k, t, p) => ({
       tay: [p.tay[0], { v: [CHUONG[0], CHUONG[1] + Math.sin(t * 4 * PI) * 0.7] }],

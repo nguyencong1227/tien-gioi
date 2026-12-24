@@ -45,6 +45,15 @@ const CHUNG = {
 const SO_DO = {
   ...CHUNG,
   dong: {
+    // thở nặng: hít vào ưỡn ngực hai tay dang, thở ra trùng gối gục đầu
+    tho: (k, t, p) => ({
+      tho: 2 * p.tho,
+      y: 1.4 - 2.4 * p.tho,
+      than: 0.09 * p.tho - 0.04,
+      dau: [-0.14, -0.05, 0.08, -0.02][k],
+      ham: [0, 0, 0.1, 0.4][k],
+      tay: haiTay([-17 - 3 * p.tho, 22 - 4 * p.tho], [24 + 1.6 * p.tho, 14 - 4 * p.tho]),
+    }),
     // bảng chung của họ vượn, sửa tay để không che mặt, dời vào giữa khung vì gấu to
     trung: (k) => ({
       ...tuTheVien("trung", k, CHUNG),
