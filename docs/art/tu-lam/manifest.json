@@ -10448,6 +10448,83 @@
         }
       ]
     },
+    "T-16": {
+      "doi_tuong": "Đoạn Thiên Chiến Hồn",
+      "nhom": "T",
+      "hien_tai": {
+        "anh": "T-16/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game, một thế đứng",
+        "co_goc": [88, 109]
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "T-16/U.png",
+          "chu_thich": "Đoạn Thiên Chiến Hồn 88x109, 39 khung: hồn tướng cầm cờ, chân tan khói; đi, chạy, vung cờ chém xuống, trúng đòn, chết khuỵu gối tay còn nắm cán cờ gãy, múa cờ cuộn vòng mây sét",
+          "co_goc": [88, 109],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Chiến Kỳ Quyển Vân",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 97,
+            "di": {
+              "tru": 0.62,
+              "sai": 13,
+              "quang": 21
+            },
+            "chay": {
+              "tru": 0.44,
+              "sai": 20,
+              "quang": 45.5
+            }
+          },
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "T-17": {
       "phuong_an": [
         {
