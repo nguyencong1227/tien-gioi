@@ -12,9 +12,13 @@ import { HAC_PHONG_LANG } from "./hac-phong-lang.mjs";
 import { HAN_LANG } from "./han-lang.mjs";
 import { HO } from "./ho.mjs";
 import { HO_LY } from "./ho-ly.mjs";
+import { HUYET_NGUYET_LANG } from "./huyet-nguyet-lang.mjs";
 import { LANG } from "./lang.mjs";
+import { NGAN_NGUYET_LANG } from "./ngan-nguyet-lang.mjs";
 import { LOAI_XUONG_RIENG } from "./loai-xuong-rieng.mjs";
 import { THO } from "./tho.mjs";
+import { THUONG_NGUYET_LANG } from "./thuong-nguyet-lang.mjs";
+import { XICH_DIEM_LANG } from "./xich-diem-lang.mjs";
 
 /** Loài đã có bản nhiều khung: id trong game -> `{ ma, w, h, rieng (tên động tác riêng), chu_thich, ngay, ve(dongTac, khung) }`. */
 export const QUAI_KHUNG = {
@@ -25,6 +29,10 @@ export const QUAI_KHUNG = {
   han_lang: HAN_LANG,
   da_lang: DA_LANG,
   hac_phong_lang: HAC_PHONG_LANG,
+  huyet_nguyet_lang: HUYET_NGUYET_LANG,
+  xich_diem_lang: XICH_DIEM_LANG,
+  thuong_nguyet_lang: THUONG_NGUYET_LANG,
+  ngan_nguyet_lang: NGAN_NGUYET_LANG,
   ...LOAI_XUONG_RIENG,
 };
 
@@ -35,6 +43,16 @@ export const dongTacCua = (v) =>
     ms,
     lap,
   }));
+
+/**
+ * Nhịp chân ghi vào manifest để client đặt tốc độ khung: `tru` = phần chu kì chân chạm đất, `sai` = quãng chân lùi lúc chạm đất (px),
+ * `quang` = quãng thân tiến trong MỘT chu kì động tác (px) = sai / tru; đi đúng quãng đó mỗi chu kì thì chân không trượt.
+ */
+export const buocCua = (v) => {
+  const { dat, saiDi, saiChay, truDi = 0.62, truChay = 0.34 } = v.soDo;
+  const nhip = (tru, sai) => ({ tru, sai, quang: Math.round((sai / tru) * 10) / 10 });
+  return { dat, di: nhip(truDi, saiDi), chay: nhip(truChay, saiChay) };
+};
 
 export function dai(v) {
   const s = new Surface(v.w * TONG_KHUNG, v.h);
@@ -67,6 +85,7 @@ export function ghiTuLam(dir) {
       co_goc: [v.w, v.h],
       so_khung: TONG_KHUNG,
       dong_tac: dongTacCua(v),
+      buoc: buocCua(v),
       ngay: v.ngay,
     });
     manifest.ma[v.ma] = { ...cu, phuong_an: phuongAn.sort((a, b) => (a.chu < b.chu ? -1 : 1)) };
