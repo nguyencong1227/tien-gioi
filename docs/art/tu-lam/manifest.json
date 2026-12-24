@@ -11402,6 +11402,72 @@
           "co_goc": [80, 72],
           "so_khung": 2,
           "ngay": "2026-12-23"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "T-26/U.png",
+          "chu_thich": "Đại Thánh Viên 80x72, 39 khung: cụ vượn nâu to như quả đồi, lưng phủ rêu cỏ mọc cây non, mày râu bạc dài, đom đóm bay quanh; nhổ tảng đá đập vỡ, giáng đất trồi măng đá và chồi cây, chết gục sấp",
+          "co_goc": [80, 72],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Sơn Hà Chấn Địa",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 63,
+            "di": {
+              "tru": 0.64,
+              "sai": 11,
+              "quang": 17.2
+            },
+            "chay": {
+              "tru": 0.36,
+              "sai": 17,
+              "quang": 47.2
+            }
+          },
+          "ngay": "2026-12-25"
         }
       ]
     },
