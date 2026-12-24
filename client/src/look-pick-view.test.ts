@@ -385,6 +385,17 @@ describe("nối dây (canh mã nguồn)", () => {
       ui.indexOf('host.addEventListener("change", onPick)'),
     );
     expect(onPick.match(/renderEdit\(\)/g)).toHaveLength(1); // chỉ nhánh giá trị bị từ chối
+    // đổi giới và nhận ngoại hình từ bảng khác: vẽ lại thẻ + lưới (dữ liệu đổi theo giới sẽ có khi D / E thêm mục riêng nam / nữ)
+    const onGender = ui.slice(
+      ui.indexOf("const onGender"),
+      ui.indexOf('document.addEventListener("change", onGender)'),
+    );
+    expect(onGender).toContain("renderEdit()");
+    const onSync = ui.slice(
+      ui.indexOf("const onSync"),
+      ui.indexOf("document.addEventListener(LOOK_SYNC_EVENT, onSync)"),
+    );
+    expect(onSync).toContain("renderEdit()");
     expect(ui).toContain('tabsEl.addEventListener("keydown", onTabKey)');
     expect(ui).toContain('host.removeEventListener("change", onPick)');
     expect(ui).toContain('tabsEl.removeEventListener("keydown", onTabKey)');

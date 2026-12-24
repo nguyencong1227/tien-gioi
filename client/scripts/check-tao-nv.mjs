@@ -361,6 +361,7 @@ try {
   p = await probe();
   check(await settled(), "đổi sang Nữ: xem trước vẫn có hình");
   check(p.hash !== maleLook.hash, "đổi giới đổi hình (thân nữ)");
+
   check(p.rows.find((r) => r.key === "skin").value === skin1, "đổi giới giữ tông da đã chọn");
   const consistent = await evalJs(
     "(() => { const v = localStorage.getItem('tg.pendingLook'); return v === null || /^[0-9a-z]{1,3}(\\.[0-9a-z]{1,3})*$/.test(v); })()",
@@ -402,8 +403,22 @@ try {
   await click(opt("auth-char-gender", "skin", 1));
   const charSkin1 = (await probe("auth-char-gender")).rows.find((r) => r.key === "skin").value;
   check(charSkin1 !== charSkin0, `chọn ở màn tạo đạo hiệu (${charSkin0} -> ${charSkin1})`);
+  check(
+    (await probe("auth-char-gender")).loginWide === true,
+    "màn tạo đạo hiệu (có bảng): thẻ đăng nhập nới rộng",
+  );
+  await evalJs("window.__switchAuthView('login'); 0");
+  await frames(5);
+  check(
+    (await evalJs("document.getElementById('login').classList.contains('login-look')")) === false,
+    "màn đăng nhập (KHÔNG có bảng): thẻ trở về cỡ cũ (hết lớp login-look)",
+  );
   await evalJs("window.__switchAuthView('legacy'); 0");
   await frames(5);
+  check(
+    (await probe("login-gender")).loginWide === true,
+    "về màn chế độ cũ (có bảng): nới rộng lại",
+  );
   p = await probe("login-gender");
   check(
     p.rows.find((r) => r.key === "skin").value === charSkin1,
