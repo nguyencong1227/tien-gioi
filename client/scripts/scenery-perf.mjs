@@ -38,8 +38,8 @@ const METRICS = [
 ];
 
 /**
- * Bản đồ / bậc của bộ cặp đo mặc định (#2156 việc 1): MƯỜI HAI bản đồ đều có `scenery.json` THẬT: `kiem_trach` (2325 cây, ca nặng nhất; gói thật từ #2195, trước đó rải bằng catalog tạm)
- * cùng `lac_ha`, `hac_phong`, `am_suong`, `han_van`, `lang_hoang`, `uy_van`, `trieu_khu`, `u_hon_dien`, `thien_mon_ha`, `ma_xa_hoang`, `ho_lam_hai`; thêm bản đồ có gói thật mới thì thêm vào đây, test mốc buộc đo lại (`--only` + `--write` GHÉP vào mốc cũ).
+ * Bản đồ / bậc của bộ cặp đo mặc định (#2156 việc 1): MƯỜI LĂM bản đồ đều có `scenery.json` THẬT: `kiem_trach` (2325 cây, ca nặng nhất; gói thật từ #2195, trước đó rải bằng catalog tạm)
+ * cùng `lac_ha`, `hac_phong`, `am_suong`, `han_van`, `lang_hoang`, `uy_van`, `trieu_khu`, `u_hon_dien`, `thien_mon_ha`, `ma_xa_hoang`, `ho_lam_hai`, `u_hung_linh`, `liet_ho_hoang`, `linh_vien_son`; thêm bản đồ có gói thật mới thì thêm vào đây, test mốc buộc đo lại (`--only` + `--write` GHÉP vào mốc cũ).
  */
 export const SCENERY_PAIR_MAPS = [
   "kiem_trach",
