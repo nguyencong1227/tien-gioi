@@ -8872,6 +8872,83 @@
         }
       ]
     },
+    "T-06": {
+      "doi_tuong": "Lang Vương",
+      "nhom": "T",
+      "hien_tai": {
+        "anh": "T-06/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game, một thế đứng",
+        "co_goc": [64, 58]
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "T-06/U.png",
+          "chu_thich": "Lang Vương 64x58, 39 khung: thở, đi, chạy, rạp mình rồi chồm ngoạm xé, trúng đòn, chết gục, ngửa cổ hú toả sóng âm; sói chiến đỏ hung, bờm hổ phách, sẹo qua mắt, vòng cổ nanh thú",
+          "co_goc": [64, 58],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Hú Lang Lĩnh",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 50,
+            "di": {
+              "tru": 0.62,
+              "sai": 11,
+              "quang": 17.7
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 17,
+              "quang": 50
+            }
+          },
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
     "T-17": {
       "phuong_an": [
         {

@@ -1,5 +1,6 @@
 // TRÙM nhiều khung (Dev M, QUYET_DINH_M3 mục 97 / 99): `gen-quai.mjs` gộp vào `QUAI_KHUNG`. Để riêng cho ba dev thêm loài mà không đụng cùng dòng.
 import { HAC_GIAO } from "./trum-hac-giao.mjs";
+import { LANG_VUONG } from "./trum-lang-vuong.mjs";
 import { LINH_HU_YEU_VUONG } from "./trum-linh-hu-yeu-vuong.mjs";
 import { THANH_XA } from "./trum-thanh-xa.mjs";
 import { THIEN_HAN_VUONG } from "./trum-thien-han-vuong.mjs";
@@ -11,4 +12,5 @@ export const LOAI_TRUM = {
   thanh_xa: THANH_XA,
   thien_han_vuong: THIEN_HAN_VUONG,
   yeu_vuong: LINH_HU_YEU_VUONG,
+  lang_vuong: LANG_VUONG,
 };
