@@ -446,6 +446,56 @@ function nhanh(c, R, x, y, ang, len, rad, r, depth) {
  * Loài `khac` chưa có ở đây thì rơi về dáng `vua` (test `to-canh-quan.test.ts` canh: mọi cây `khac` của 13 md phải có hình riêng).
  */
 export const KHAC_CAY = {
+  /** Tùng lùn đá: gốc bám tảng đá thấp, thân vặn ngang một bên, ba tầng tán dẹt so le. */
+  tung_lun_da(c, R, P) {
+    const cx = c.w / 2;
+    const d = R() < 0.5 ? -1 : 1;
+    const vo = c.use(0x4a3c34);
+    const da = c.use(0x7f878f);
+    const y1 = c.h - 1;
+    c.blob(cx - d * 2, y1 - 2, 8, 3.6, da);
+    c.blob(cx + d * 5, y1 - 1, 4, 2.4, da);
+    // thân gãy khúc chữ S: từ khe đá ngả ra rồi vặn ngược lên
+    c.limb(cx - d * 2, y1 - 4, cx + d * 4, y1 - 11, 1.6, 1.3, vo);
+    c.limb(cx + d * 4, y1 - 11, cx - d * 2, y1 - 19, 1.3, 1, vo);
+    c.limb(cx + d * 3, y1 - 12, cx + d * 9, y1 - 14, 0.9, 0.6, vo);
+    // tán: [lệch, cao so với gốc, nửa rộng, nửa cao]
+    for (const [dx, dy, rx, ry] of [
+      [8, 15, 6, 2.6],
+      [-6, 18, 7, 3],
+      [0, 24, 8, 3.4],
+    ])
+      c.blob(cx + d * dx, y1 - dy, rx, ry, P.leaf);
+    leafTexture(c, R, P.leaf, 14);
+  },
+  /** Cây khô phủ rêu: thân nghiêng chẽ đôi, cành khẳng khiu, rêu bám mặt trên. */
+  cay_kho(c, R, P) {
+    const cx = c.w / 2;
+    const d = R() < 0.5 ? -1 : 1;
+    const reu = c.use(0x5f8a58);
+    const y1 = c.h - 1;
+    trunk(c, R, cx - d * 2, y1 - 7, P.leaf, 1.9);
+    c.limb(cx - d * 2, y1 - 6, cx + d, y1 - 15, 1.7, 1.3, P.leaf);
+    c.limb(cx + d, y1 - 15, cx + d * 8, y1 - 24, 1.2, 0.7, P.leaf);
+    c.limb(cx + d, y1 - 15, cx - d * 5, y1 - 25, 1.1, 0.6, P.leaf);
+    c.limb(cx - d, y1 - 11, cx - d * 9, y1 - 15, 0.8, 0.5, P.leaf);
+    // cành nhỏ gãy ở đầu
+    for (const [a, b, u, v] of [
+      [8, 24, 11, 25],
+      [6, 21, 7, 27],
+      [-5, 25, -8, 27],
+      [-4, 22, -1, 27],
+      [-9, 15, -11, 18],
+    ])
+      c.limb(cx + d * a, y1 - b, cx + d * u, y1 - v, 0.4, 0.2, P.leaf, 2);
+    // rêu: đốm ngắn trên mặt trên của thân và cành
+    for (let x = 2; x < c.w - 2; x++)
+      for (let y = 3; y < c.h - 3; y++)
+        if (c.has(x, y) && !c.has(x, y - 1) && R() < 0.42) {
+          c.put(x, y, reu, R() < 0.5 ? 0 : 1, 1);
+          if (c.has(x, y + 1) && R() < 0.5) c.put(x, y + 1, reu, 2, 1);
+        }
+  },
   /** Đước đầm lầy: rễ chống cong như chân nhện đỡ tán tròn thấp. */
   duoc_dam_lay(c, R, P) {
     const cx = c.w / 2;
@@ -648,6 +698,31 @@ export const KHAC_CAY = {
 };
 
 /** Vẽ một cây. `leaf` / `trunk` / `accent` là màu gốc (hex); `accent` có thể bỏ. */
+/** Phủ GIÁ: mặt trên của tán / cành (điểm có khoảng trống phía trên) đọng một lớp trắng lam 1-2 px, đứt quãng; chỉ đổi màu, không đổi dáng. */
+function phuGia(c, R) {
+  const gia = c.use(0xe3edf4);
+  const tren = [];
+  for (let x = 1; x < c.w - 1; x++)
+    for (let y = 2; y < c.h * 0.8; y++)
+      if (c.has(x, y) && !c.has(x, y - 1) && !c.has(x, y - 2)) tren.push([x, y]);
+  let dut = 0;
+  for (const [x, y] of tren) {
+    if (dut > 0) {
+      dut--;
+      continue;
+    }
+    if (R() < 0.12) dut = 1 + Math.floor(R() * 2);
+    // hàng viền trên giữ mực; giá nằm ngay dưới. Cành mảnh (dưới nó trống) thì phủ thẳng lên cành
+    if (!c.has(x, y + 1)) c.put(x, y, gia, 1, 1);
+    else {
+      c.put(x, y + 1, gia, 0);
+      if (R() < 0.6 && c.has(x, y + 2) && c.has(x, y + 3)) c.put(x, y + 2, gia, 1);
+    }
+  }
+}
+/** Loài mọc trong giá tuyết của U Hùng Lĩnh: nhận theo id đầy đủ (bản đồ + slug) để cây các vùng khác không đổi. */
+export const CAY_PHU_GIA = /^u_hung_linh\.cay\.(?!linh_moc)/;
+
 export function veCay({ dang, id, w = 1, h = 2, leaf, trunk: tr = 0x6b4a34, accent, seed }) {
   const fn = (dang === "khac" && id ? KHAC_CAY[id.split(".").pop()] : undefined) ?? DANG[dang];
   if (!fn) throw new Error(`veCay: chưa có dáng '${dang}'`);
@@ -658,6 +733,7 @@ export function veCay({ dang, id, w = 1, h = 2, leaf, trunk: tr = 0x6b4a34, acce
     accent: accent === undefined ? -1 : c.use(accent),
   };
   fn(c, rng(seed), P);
+  if (id && CAY_PHU_GIA.test(id)) phuGia(c, rng(`${seed}~gia`));
   return c.finish();
 }
 export const DANG_CAY = Object.keys(DANG);

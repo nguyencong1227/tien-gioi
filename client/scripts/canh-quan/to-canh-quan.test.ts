@@ -10,8 +10,8 @@ import { DEFAULT_DOCS_DIR, listCanhQuanIds } from "../dung-canh-quan.mjs";
 import { DEFAULT_PACKS_DIR } from "../build-packs.mjs";
 import { ANH_CAO_TOI_DA, TILESET_CAO, TO_BAN_DO, TO_DIR, run, toCua } from "./dung-to.mjs";
 import { BUOC_LUOI, COT_LUOI, O_LUOI, TO_RONG, veBanDo, xepTo } from "./to-canh-quan.mjs";
-import { KHAC_CANH } from "./ve-canh.mjs";
-import { KHAC_CAY } from "./ve-cay.mjs";
+import { KHAC_CANH, TUONG_THU, veCanh } from "./ve-canh.mjs";
+import { CAY_PHU_GIA, KHAC_CAY, veCay } from "./ve-cay.mjs";
 import { KHAC_THAM } from "./ve-tham.mjs";
 
 interface Cell {
@@ -165,6 +165,57 @@ describe("tờ cảnh quan: vẽ từ danh mục md", () => {
         expect(can, `hình riêng "${slug}" không còn dòng md nào dùng`).toContain(slug);
     },
   );
+
+  it("tượng THÚ (gấu, hổ, vượn) mỗi con một hình riêng, khác tượng người ngồi; không hình nào mồ côi", () => {
+    const co = Object.keys(TUONG_THU as Record<string, unknown>);
+    const can: string[] = [];
+    for (const id of IDS)
+      for (const r of rowsOf(id)["Cảnh"]!)
+        if (r["Loại"] === "tuong") can.push(r.id!.split(".").pop()!);
+    for (const slug of co)
+      expect(can, `TUONG_THU.${slug} không còn dòng md nào dùng`).toContain(slug);
+    // cùng màu, cùng hạt giống: chỉ slug khác nhau
+    const hinh = (slug: string) => {
+      const s = veCanh({ loai: "tuong", id: `x.canh.${slug}`, seed: "mot" }) as {
+        data: Uint8Array;
+      };
+      return Buffer.from(s.data).toString("base64");
+    };
+    expect(co.length).toBeGreaterThanOrEqual(3);
+    expect(new Set([...co, "tuong_nguoi"].map(hinh)).size).toBe(co.length + 1);
+  });
+
+  it("phủ giá: chỉ cây U Hùng Lĩnh (trừ linh mộc), đổi MÀU mặt trên mà không đổi dáng", () => {
+    let n = 0;
+    for (const id of IDS)
+      for (const r of rowsOf(id)["Cây"]!) {
+        const phu = (CAY_PHU_GIA as RegExp).test(r.id!);
+        expect(phu, r.id).toBe(id === "u_hung_linh" && r["Dáng"] !== "linh_moc");
+        if (!phu) continue;
+        n++;
+        const [w] = r["Chân"]!.split("x").map(Number);
+        const ve = (ban: string) =>
+          veCay({
+            dang: r["Dáng"],
+            id: r.id!.replace("u_hung_linh", ban),
+            w,
+            h: Number(r["Cao"]),
+            leaf: 0x4f8a4a,
+            seed: r.id,
+          }) as { data: Uint8Array };
+        const a = ve("u_hung_linh").data;
+        const b = ve("khong_gia").data;
+        let lechDang = 0;
+        let sangHon = 0;
+        for (let i = 0; i < a.length; i += 4) {
+          if (a[i + 3] !== b[i + 3]) lechDang++;
+          else if (a[i + 3] && a[i]! > 200 && a[i + 2]! > a[i]! && b[i]! !== a[i]!) sangHon++;
+        }
+        expect(lechDang, `${r.id}: giá đổi dáng cây`).toBe(0);
+        expect(sangHon, `${r.id}: không thấy giá`).toBeGreaterThan(3);
+      }
+    expect(n).toBeGreaterThanOrEqual(7);
+  });
 
   it.each(IDS)(
     "%s: MỌI khung 16 x 16 nằm trên lưới ô tileset (x = 1 + 18 col, y = 1 + 18 row, 22 cột, không trùng ô), đùn mép 1 px đúng; khung lớn hơn không có col / row",

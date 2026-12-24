@@ -1,0 +1,910 @@
+{
+  "version": 1,
+  "mapId": "liet_ho_hoang",
+  "frames": {
+    "tg_tree": {
+      "x": 217,
+      "y": 1,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    },
+    "liet_ho_hoang_cay_xoan_kho_0": {
+      "x": 202,
+      "y": 542,
+      "w": 32,
+      "h": 48,
+      "ax": 16,
+      "ay": 48
+    },
+    "liet_ho_hoang_cay_xoan_kho_1": {
+      "x": 236,
+      "y": 542,
+      "w": 32,
+      "h": 48,
+      "ax": 16,
+      "ay": 48
+    },
+    "liet_ho_hoang_cay_goi_vang_cam_0": {
+      "x": 2,
+      "y": 542,
+      "w": 64,
+      "h": 64,
+      "ax": 32,
+      "ay": 64
+    },
+    "liet_ho_hoang_cay_goi_vang_cam_1": {
+      "x": 68,
+      "y": 542,
+      "w": 64,
+      "h": 64,
+      "ax": 32,
+      "ay": 64
+    },
+    "liet_ho_hoang_cay_nuc_nac_gai_0": {
+      "x": 240,
+      "y": 608,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    },
+    "liet_ho_hoang_cay_nuc_nac_gai_1": {
+      "x": 274,
+      "y": 608,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    },
+    "liet_ho_hoang_cay_lieu_gai_0": {
+      "x": 104,
+      "y": 608,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    },
+    "liet_ho_hoang_cay_lieu_gai_1": {
+      "x": 138,
+      "y": 608,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    },
+    "liet_ho_hoang_cay_cay_non_kho_0": {
+      "x": 36,
+      "y": 608,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    },
+    "liet_ho_hoang_cay_cay_non_kho_1": {
+      "x": 70,
+      "y": 608,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    },
+    "liet_ho_hoang_cay_mua_gai_0": {
+      "x": 172,
+      "y": 608,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    },
+    "liet_ho_hoang_cay_mua_gai_1": {
+      "x": 206,
+      "y": 608,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    },
+    "liet_ho_hoang_cay_cay_kho_khom_0": {
+      "x": 338,
+      "y": 542,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    },
+    "liet_ho_hoang_cay_cay_kho_khom_1": {
+      "x": 2,
+      "y": 608,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    },
+    "liet_ho_hoang_cay_linh_moc_kho_0": {
+      "x": 134,
+      "y": 542,
+      "w": 32,
+      "h": 48,
+      "ax": 16,
+      "ay": 48
+    },
+    "liet_ho_hoang_cay_linh_moc_kho_1": {
+      "x": 168,
+      "y": 542,
+      "w": 32,
+      "h": 48,
+      "ax": 16,
+      "ay": 48
+    },
+    "liet_ho_hoang_tham_co_sac_0": {
+      "x": 1,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "liet_ho_hoang_tham_co_sac_1": {
+      "x": 19,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "liet_ho_hoang_tham_co_sac_2": {
+      "x": 37,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "liet_ho_hoang_tham_hoa_cam_van_0": {
+      "x": 55,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "liet_ho_hoang_tham_hoa_cam_van_1": {
+      "x": 73,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "liet_ho_hoang_tham_duong_xi_kho_0": {
+      "x": 91,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "liet_ho_hoang_tham_duong_xi_kho_1": {
+      "x": 109,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "liet_ho_hoang_tham_nam_nau_cam_0": {
+      "x": 127,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "liet_ho_hoang_tham_nam_nau_cam_1": {
+      "x": 145,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "liet_ho_hoang_tham_reu_da_nau_0": {
+      "x": 163,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "liet_ho_hoang_tham_reu_da_nau_1": {
+      "x": 181,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "liet_ho_hoang_tham_bui_gai_thap_0": {
+      "x": 199,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "liet_ho_hoang_tham_bui_gai_thap_1": {
+      "x": 217,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "liet_ho_hoang_tham_lau_so_bo_nuoc_0": {
+      "x": 235,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "liet_ho_hoang_tham_lau_so_bo_nuoc_1": {
+      "x": 253,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "liet_ho_hoang_tham_thao_suong_kho_0": {
+      "x": 271,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "liet_ho_hoang_tham_thao_suong_kho_1": {
+      "x": 289,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "liet_ho_hoang_tham_beo_bo_nuoc_0": {
+      "x": 307,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "liet_ho_hoang_tham_beo_bo_nuoc_1": {
+      "x": 325,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "liet_ho_hoang_canh_da_nau_vang_0": {
+      "x": 343,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "liet_ho_hoang_canh_da_phu_bui_0": {
+      "x": 361,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "liet_ho_hoang_canh_da_soi_kho_0": {
+      "x": 379,
+      "y": 505,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "liet_ho_hoang_canh_da_tang_lon_0": {
+      "x": 304,
+      "y": 542,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32,
+      "cells": [
+        638,
+        639,
+        640,
+        641
+      ]
+    },
+    "liet_ho_hoang_canh_tuong_ho_da_0": {
+      "x": 2,
+      "y": 642,
+      "w": 16,
+      "h": 32,
+      "ax": 8,
+      "ay": 32
+    },
+    "liet_ho_hoang_canh_bia_tranh_cuong_0": {
+      "x": 308,
+      "y": 608,
+      "w": 16,
+      "h": 32,
+      "ax": 8,
+      "ay": 32
+    },
+    "liet_ho_hoang_canh_dinh_tram_0": {
+      "x": 344,
+      "y": 608,
+      "w": 16,
+      "h": 32,
+      "ax": 8,
+      "ay": 32
+    },
+    "liet_ho_hoang_canh_den_da_hoang_0": {
+      "x": 326,
+      "y": 608,
+      "w": 16,
+      "h": 32,
+      "ax": 8,
+      "ay": 32
+    },
+    "liet_ho_hoang_canh_cong_hoi_dao_0": {
+      "x": 270,
+      "y": 542,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    },
+    "liet_ho_hoang_canh_tan_tich_mieu_0": {
+      "x": 362,
+      "y": 608,
+      "w": 16,
+      "h": 32,
+      "ax": 8,
+      "ay": 32
+    }
+  },
+  "kinds": [
+    {
+      "id": "liet_ho_hoang.cay.xoan_kho",
+      "blocks": true,
+      "w": 1,
+      "d": 1,
+      "height": 3,
+      "frames": [
+        "liet_ho_hoang_cay_xoan_kho_0",
+        "liet_ho_hoang_cay_xoan_kho_1"
+      ],
+      "density": "day",
+      "grows": [
+        "co"
+      ],
+      "priority": 1
+    },
+    {
+      "id": "liet_ho_hoang.cay.goi_vang_cam",
+      "blocks": true,
+      "w": 2,
+      "d": 2,
+      "height": 4,
+      "frames": [
+        "liet_ho_hoang_cay_goi_vang_cam_0",
+        "liet_ho_hoang_cay_goi_vang_cam_1"
+      ],
+      "density": "hiem",
+      "grows": [
+        "co"
+      ],
+      "priority": 1
+    },
+    {
+      "id": "liet_ho_hoang.cay.nuc_nac_gai",
+      "blocks": true,
+      "w": 1,
+      "d": 1,
+      "height": 2,
+      "frames": [
+        "liet_ho_hoang_cay_nuc_nac_gai_0",
+        "liet_ho_hoang_cay_nuc_nac_gai_1"
+      ],
+      "density": "vua",
+      "grows": [
+        "co"
+      ],
+      "priority": 1
+    },
+    {
+      "id": "liet_ho_hoang.cay.lieu_gai",
+      "blocks": true,
+      "w": 1,
+      "d": 1,
+      "height": 2,
+      "frames": [
+        "liet_ho_hoang_cay_lieu_gai_0",
+        "liet_ho_hoang_cay_lieu_gai_1"
+      ],
+      "density": "vua",
+      "grows": [
+        "ven_nuoc"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "liet_ho_hoang.cay.cay_non_kho",
+      "blocks": true,
+      "w": 1,
+      "d": 1,
+      "height": 2,
+      "frames": [
+        "liet_ho_hoang_cay_cay_non_kho_0",
+        "liet_ho_hoang_cay_cay_non_kho_1"
+      ],
+      "density": "vua",
+      "grows": [
+        "bo_duong"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "liet_ho_hoang.cay.mua_gai",
+      "blocks": true,
+      "w": 1,
+      "d": 1,
+      "height": 2,
+      "frames": [
+        "liet_ho_hoang_cay_mua_gai_0",
+        "liet_ho_hoang_cay_mua_gai_1"
+      ],
+      "density": "hiem",
+      "grows": [
+        "ven_nuoc",
+        "can_da"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "liet_ho_hoang.cay.cay_kho_khom",
+      "blocks": true,
+      "w": 1,
+      "d": 1,
+      "height": 2,
+      "frames": [
+        "liet_ho_hoang_cay_cay_kho_khom_0",
+        "liet_ho_hoang_cay_cay_kho_khom_1"
+      ],
+      "density": "hiem",
+      "grows": [
+        "ngoai_tran"
+      ],
+      "priority": 3
+    },
+    {
+      "id": "liet_ho_hoang.cay.linh_moc_kho",
+      "blocks": true,
+      "w": 1,
+      "d": 1,
+      "height": 3,
+      "frames": [
+        "liet_ho_hoang_cay_linh_moc_kho_0",
+        "liet_ho_hoang_cay_linh_moc_kho_1"
+      ],
+      "density": "hiem",
+      "grows": [
+        "ngoai_tran",
+        "ven_nuoc"
+      ],
+      "priority": 3
+    },
+    {
+      "id": "liet_ho_hoang.tham.co_sac",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "liet_ho_hoang_tham_co_sac_0",
+        "liet_ho_hoang_tham_co_sac_1",
+        "liet_ho_hoang_tham_co_sac_2"
+      ],
+      "density": "day",
+      "grows": [
+        "co"
+      ],
+      "priority": 1
+    },
+    {
+      "id": "liet_ho_hoang.tham.hoa_cam_van",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "liet_ho_hoang_tham_hoa_cam_van_0",
+        "liet_ho_hoang_tham_hoa_cam_van_1"
+      ],
+      "density": "vua",
+      "grows": [
+        "co",
+        "co_cao"
+      ],
+      "priority": 1
+    },
+    {
+      "id": "liet_ho_hoang.tham.duong_xi_kho",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "liet_ho_hoang_tham_duong_xi_kho_0",
+        "liet_ho_hoang_tham_duong_xi_kho_1"
+      ],
+      "density": "vua",
+      "grows": [
+        "co_cao"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "liet_ho_hoang.tham.nam_nau_cam",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "liet_ho_hoang_tham_nam_nau_cam_0",
+        "liet_ho_hoang_tham_nam_nau_cam_1"
+      ],
+      "density": "vua",
+      "grows": [
+        "co_cao"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "liet_ho_hoang.tham.reu_da_nau",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "liet_ho_hoang_tham_reu_da_nau_0",
+        "liet_ho_hoang_tham_reu_da_nau_1"
+      ],
+      "density": "vua",
+      "grows": [
+        "can_da"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "liet_ho_hoang.tham.bui_gai_thap",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "liet_ho_hoang_tham_bui_gai_thap_0",
+        "liet_ho_hoang_tham_bui_gai_thap_1"
+      ],
+      "density": "vua",
+      "grows": [
+        "co"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "liet_ho_hoang.tham.lau_so_bo_nuoc",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "liet_ho_hoang_tham_lau_so_bo_nuoc_0",
+        "liet_ho_hoang_tham_lau_so_bo_nuoc_1"
+      ],
+      "density": "day",
+      "grows": [
+        "ven_nuoc"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "liet_ho_hoang.tham.thao_suong_kho",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "liet_ho_hoang_tham_thao_suong_kho_0",
+        "liet_ho_hoang_tham_thao_suong_kho_1"
+      ],
+      "density": "hiem",
+      "grows": [
+        "ngoai_tran",
+        "co_cao"
+      ],
+      "priority": 3
+    },
+    {
+      "id": "liet_ho_hoang.tham.beo_bo_nuoc",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "liet_ho_hoang_tham_beo_bo_nuoc_0",
+        "liet_ho_hoang_tham_beo_bo_nuoc_1"
+      ],
+      "density": "vua",
+      "grows": [
+        "ven_nuoc",
+        "cat"
+      ],
+      "priority": 3
+    },
+    {
+      "id": "liet_ho_hoang.canh.da_nau_vang",
+      "blocks": true,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "liet_ho_hoang_canh_da_nau_vang_0"
+      ],
+      "density": "day",
+      "grows": [
+        "co"
+      ],
+      "priority": 1
+    },
+    {
+      "id": "liet_ho_hoang.canh.da_phu_bui",
+      "blocks": true,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "liet_ho_hoang_canh_da_phu_bui_0"
+      ],
+      "density": "vua",
+      "grows": [
+        "co"
+      ],
+      "priority": 1
+    },
+    {
+      "id": "liet_ho_hoang.canh.da_soi_kho",
+      "blocks": true,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "liet_ho_hoang_canh_da_soi_kho_0"
+      ],
+      "density": "vua",
+      "grows": [
+        "co"
+      ],
+      "priority": 1
+    },
+    {
+      "id": "liet_ho_hoang.canh.da_tang_lon",
+      "blocks": true,
+      "w": 2,
+      "d": 2,
+      "height": 2,
+      "frames": [
+        "liet_ho_hoang_canh_da_tang_lon_0"
+      ],
+      "density": "hiem",
+      "grows": [
+        "co"
+      ],
+      "priority": 1
+    },
+    {
+      "id": "liet_ho_hoang.canh.tuong_ho_da",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 2,
+      "frames": [
+        "liet_ho_hoang_canh_tuong_ho_da_0"
+      ],
+      "density": "hiem",
+      "grows": [
+        "bo_duong"
+      ],
+      "priority": 3
+    },
+    {
+      "id": "liet_ho_hoang.canh.bia_tranh_cuong",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 2,
+      "frames": [
+        "liet_ho_hoang_canh_bia_tranh_cuong_0"
+      ],
+      "density": "hiem",
+      "grows": [
+        "moi_noi",
+        "trong_tran"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "liet_ho_hoang.canh.dinh_tram",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 2,
+      "frames": [
+        "liet_ho_hoang_canh_dinh_tram_0"
+      ],
+      "density": "vua",
+      "grows": [
+        "gan_cong"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "liet_ho_hoang.canh.den_da_hoang",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 2,
+      "frames": [
+        "liet_ho_hoang_canh_den_da_hoang_0"
+      ],
+      "density": "hiem",
+      "grows": [
+        "bo_duong"
+      ],
+      "priority": 3
+    },
+    {
+      "id": "liet_ho_hoang.canh.cong_hoi_dao",
+      "blocks": false,
+      "w": 2,
+      "d": 1,
+      "height": 2,
+      "frames": [
+        "liet_ho_hoang_canh_cong_hoi_dao_0"
+      ],
+      "density": "day",
+      "grows": [
+        "gan_cong"
+      ],
+      "priority": 3
+    },
+    {
+      "id": "liet_ho_hoang.canh.tan_tich_mieu",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 2,
+      "frames": [
+        "liet_ho_hoang_canh_tan_tich_mieu_0"
+      ],
+      "density": "hiem",
+      "grows": [
+        "ngoai_tran"
+      ],
+      "priority": 3
+    }
+  ],
+  "clusters": [
+    {
+      "id": "liet_ho_hoang.cum.dinh_tram",
+      "members": [
+        "liet_ho_hoang.canh.dinh_tram",
+        "liet_ho_hoang.canh.den_da_hoang",
+        "liet_ho_hoang.cay.xoan_kho",
+        "liet_ho_hoang.tham.co_sac"
+      ],
+      "where": "quanh_tran",
+      "minSize": 4,
+      "maxSize": 8
+    },
+    {
+      "id": "liet_ho_hoang.cum.tuong_ho",
+      "members": [
+        "liet_ho_hoang.canh.tuong_ho_da",
+        "liet_ho_hoang.cay.cay_non_kho",
+        "liet_ho_hoang.tham.bui_gai_thap"
+      ],
+      "where": "doc_duong",
+      "minSize": 3,
+      "maxSize": 5
+    },
+    {
+      "id": "liet_ho_hoang.cum.cong_hoi_dao",
+      "members": [
+        "liet_ho_hoang.canh.cong_hoi_dao",
+        "liet_ho_hoang.cay.lieu_gai",
+        "liet_ho_hoang.tham.lau_so_bo_nuoc"
+      ],
+      "where": "gan_cong",
+      "minSize": 4,
+      "maxSize": 8
+    },
+    {
+      "id": "liet_ho_hoang.cum.da_re_nau",
+      "members": [
+        "liet_ho_hoang.canh.da_phu_bui",
+        "liet_ho_hoang.tham.reu_da_nau",
+        "liet_ho_hoang.tham.duong_xi_kho"
+      ],
+      "where": "rai_rac",
+      "minSize": 3,
+      "maxSize": 6
+    },
+    {
+      "id": "liet_ho_hoang.cum.linh_kho",
+      "members": [
+        "liet_ho_hoang.cay.linh_moc_kho",
+        "liet_ho_hoang.tham.thao_suong_kho",
+        "liet_ho_hoang.cay.mua_gai"
+      ],
+      "where": "bo_ven",
+      "minSize": 5,
+      "maxSize": 10
+    },
+    {
+      "id": "liet_ho_hoang.cum.tan_tich",
+      "members": [
+        "liet_ho_hoang.canh.tan_tich_mieu",
+        "liet_ho_hoang.cay.cay_kho_khom",
+        "liet_ho_hoang.tham.nam_nau_cam"
+      ],
+      "where": "bo_ven",
+      "minSize": 4,
+      "maxSize": 8
+    }
+  ],
+  "far": [
+    {
+      "id": "liet_ho_hoang.xa.nui_vang",
+      "frame": "tg_tree",
+      "priority": 2
+    },
+    {
+      "id": "liet_ho_hoang.xa.may_kho",
+      "frame": "tg_tree",
+      "priority": 3
+    }
+  ],
+  "fx": [
+    {
+      "id": "liet_ho_hoang.fx.gio_luoi_dao",
+      "particle": "dust",
+      "priority": 1
+    },
+    {
+      "id": "liet_ho_hoang.fx.bui_kho",
+      "particle": "dust",
+      "priority": 2
+    },
+    {
+      "id": "liet_ho_hoang.fx.tan_lua",
+      "particle": "ember",
+      "priority": 3
+    }
+  ],
+  "looks": {}
+}
