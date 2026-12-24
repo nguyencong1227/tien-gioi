@@ -121,4 +121,25 @@ describe("totem.taunt", () => {
     t.run(500);
     expect(t.mon.m.y).toBe(Y + 100);
   });
+
+  it("quái hiền chưa có mục tiêu cũng bị hút, đi đều MỖI tick (không theo nhịp lang thang)", () => {
+    const t = setup({}, "tho");
+    t.place();
+    const ys: number[] = [];
+    for (let i = 0; i < 4; i++) {
+      t.run(TICK_MS);
+      ys.push(t.mon.m.y);
+    }
+    expect(ys[0]).toBeGreaterThan(Y + 100);
+    for (let i = 1; i < ys.length; i++) expect(ys[i]).toBeGreaterThan(ys[i - 1]!);
+  });
+
+  it("tượng đã quá hạn nhưng chưa kịp dọn thì không còn hút", () => {
+    const t = setup();
+    t.mon.mc.target = "a";
+    t.place();
+    t.w.now += DUR;
+    tickMonsters(t.w, TICK_MS / 1000);
+    expect(t.mon.m.y).toBeLessThan(Y + 100);
+  });
 });
