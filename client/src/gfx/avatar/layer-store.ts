@@ -179,7 +179,8 @@ export class AvatarLayerStore {
           // dạng chỉ số màu khi đổi được (một byte / điểm thay vì bốn, #2580); không đổi được thì giữ RGBA
           const kept = toIndexed(img) ?? img;
           this.images.set(file, { state: "ready", value: kept });
-          this.missing.delete(file);
+          // tờ từng LỖI về lại: người dùng nó đang vẽ bằng bản lùi về theo bậc (đã nằm trong `built`) nên bỏ bản dựng đó, `assets` dựng lại bằng tờ vừa về (#2811)
+          if (this.missing.delete(file)) this.dropBuiltUsing(file);
           this.heldBytes += imageBytes(kept);
           this.trim();
         })
@@ -219,9 +220,14 @@ export class AvatarLayerStore {
       if (s?.state === "ready") this.heldBytes -= imageBytes(s.value);
       this.images.delete(victim);
       this.evictedCount++;
-      for (const [key, files] of this.filesOf) {
-        if (files.includes(victim)) this.built.delete(key);
-      }
+      this.dropBuiltUsing(victim);
+    }
+  }
+
+  /** Bỏ mọi bản dựng `LookAssets` đang tham chiếu tờ `file` (bị bỏ khỏi kho, hoặc vừa tải lại được sau khi lỗi). */
+  private dropBuiltUsing(file: string): void {
+    for (const [key, files] of this.filesOf) {
+      if (files.includes(file)) this.built.delete(key);
     }
   }
 

@@ -461,6 +461,39 @@ describe("áo theo tên món tải lỗi thì lùi về hình cũ (#2378)", () =
     expect(a.palettes.outfit).toEqual(chuan.assets(kc)!.palettes.outfit);
   });
 
+  it("CHỈ tờ của món hỏng (tờ theo bậc tải được), rồi tờ của món về sau `retryMs`: bản dựng lùi về được LÀM MỚI bằng tờ của món, người khác không bị đụng (#2811)", async () => {
+    const { store, loi, time } = kho();
+    loi.mon = true;
+    const k = store.register(mac());
+    await flush();
+    store.assets(k); // vừa biết hỏng: bắt đầu nạp tờ thay thế
+    await flush();
+    const lui = store.assets(k)!; // bản lùi về: hình theo bậc, ĐÃ nằm trong `built`
+    expect(lui).not.toBeNull();
+    expect(store.assets(k)).toBe(lui);
+    const khac = store.register({ ...spec("nu"), bac: 0 });
+    await flush();
+    const cuaKhac = store.assets(khac)!;
+    expect(cuaKhac).not.toBeNull();
+
+    loi.mon = false;
+    time.now = 1001;
+    store.register(mac()); // lần gọi `register` kế (đổi trang bị / người khác cùng ngoại hình) thử lại tờ của món
+    await flush();
+    const moi = store.assets(k)!;
+    expect(moi).not.toBeNull();
+    expect(moi).not.toBe(lui);
+    const { store: chuan } = kho();
+    const kc = chuan.register(mac());
+    await flush();
+    const dung = chuan.assets(kc)!;
+    expect(moi.images.outfit).toEqual(dung.images.outfit); // đúng như người tải được ngay từ đầu
+    expect(lui.images.outfit).not.toEqual(dung.images.outfit); // và bản lùi về đúng là khác (ca có răng)
+    expect(moi.palettes.outfit).toEqual(dung.palettes.outfit);
+    expect(store.assets(k)).toBe(moi); // dựng một lần: lần sau trả CHÍNH đối tượng đó
+    expect(store.assets(khac)).toBe(cuaKhac); // người không dùng tờ này giữ nguyên bản dựng (bảng nhuộm giữ định danh)
+  });
+
   it("kho đầy: tờ thay thế được tính là vừa dùng nên không bị bỏ ngay lúc về (không nạp đi nạp lại)", async () => {
     const IDX = 100 * 10 + 8; // tờ giả một màu: chỉ số + bảng hai mục
     const { store, calls, loi } = kho(7 * IDX);
