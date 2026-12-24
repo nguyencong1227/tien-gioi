@@ -85,18 +85,26 @@ export const OUTFITS_TB = {
     nam: { sleeve: { len: 0.74, flare: 1.3 }, skirt: { len: 1.42, flare: 1.7 } },
     nu: { sleeve: { len: 0.78, flare: 1.6 }, skirt: { len: 1.38, flare: 2.2 } },
     ve(L, S, J, { rows, yW, top, bottom }) {
+      // mỗi vằn là một nét liềm: gốc dày ở mép vạt, đầu nhọn chúc xuống giữa thân (bảy hàng một vằn, hai hàng nền chen giữa)
       for (const [y, lo, hi] of rows) {
-        const r = y - top - 3;
-        if (r < 0 || y > bottom - 3) continue;
-        const cao = Math.floor(r / 5);
-        const dai = [6, 4, 2, 0, 0][du(r, 5)];
+        const r = y - top - 2;
+        if (r < 0 || y > bottom - 2) continue;
         const rong = (hi - lo) / 2 - 1;
-        // sườn trái và phải so le nửa nhịp
-        for (let i = 0; i < Math.min(rong, dai + (cao & 1)); i++)
-          L.decal(lo + 1 + i, y, SUB, PART.SKIRT, i < 2 ? 0 : 1);
-        const dai2 = [2, 0, 0, 6, 4][du(r, 5)];
-        for (let i = 0; i < Math.min(rong, dai2); i++)
-          L.decal(hi - 1 - i, y, SUB, PART.SKIRT, i < 2 ? 2 : 1);
+        const vet = (nhip, dat) => {
+          const [tu, den] = [
+            [0, 3],
+            [0, 4],
+            [2, 6],
+            [4, 7],
+            [6, 7],
+            [0, 0],
+            [0, 0],
+          ][nhip];
+          for (let i = tu; i < Math.min(rong, den); i++) dat(i);
+        };
+        vet(du(r, 7), (i) => L.decal(lo + 1 + i, y, SUB, PART.SKIRT, i < 3 ? 0 : 1));
+        // sườn phải lệch nửa nhịp
+        vet(du(r + 4, 7), (i) => L.decal(hi - 1 - i, y, SUB, PART.SKIRT, i < 3 ? 2 : 1));
       }
       quaMain(L, TAY, (x, y) => {
         if (du(y * 2 + x, 7) < 2) L.decal(x, y, SUB, L.part[y * L.w + x], 1);

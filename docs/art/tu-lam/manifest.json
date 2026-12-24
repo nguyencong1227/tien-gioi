@@ -15426,6 +15426,139 @@
           "ngay": "2026-12-25"
         }
       ]
+    },
+    "CD-01": {
+      "doi_tuong": "Chân dung hộp thoại: Lâm Thanh Tùng",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "CD-01/hien-tai.png",
+        "chu_thich": "đang dùng ở hộp thoại (Xianxia Pixel Pack, CC0)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CD-01/T.png",
+          "chu_thich": "trưởng trấn 128x128: tóc bạc búi vành vàng cài trâm, mày râu bạc dài phủ ngực, áo nâu nẹp vàng, tay cầm trượng đầu ngọc vàng; cùng màu với thân NPC-01",
+          "co_goc": [128, 128],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CD-02": {
+      "doi_tuong": "Chân dung hộp thoại: Hà lão",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "CD-02/hien-tai.png",
+        "chu_thich": "đang dùng ở hộp thoại (Xianxia Pixel Pack, CC0)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CD-02/T.png",
+          "chu_thich": "BÀ lão dược sư 128x128: tóc bạc vấn búi thấp cài trâm hạt đỏ, mặt nhăn mỉm cười, áo lục nẹp lục nhạt, dây túi thuốc chéo, tay cầm bó linh thảo có hoa; màu áo theo NPC-02",
+          "co_goc": [128, 128],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CD-03": {
+      "doi_tuong": "Chân dung hộp thoại: Thiết Ngưu",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "CD-03/hien-tai.png",
+        "chu_thich": "đang dùng ở hộp thoại (Xianxia Pixel Pack, CC0)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CD-03/T.png",
+          "chu_thich": "thợ rèn 128x128: da rám, mặt nhẵn, mày rậm xếch, tóc đen búi buộc khăn trán, vai trần rộng, áo đỏ gạch + tạp dề da, vác búa sắt, tàn lửa; theo thân NPC-03",
+          "co_goc": [128, 128],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CD-04": {
+      "doi_tuong": "Chân dung hộp thoại: Mạc Thông",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "CD-04/hien-tai.png",
+        "chu_thich": "đang dùng ở hộp thoại (Xianxia Pixel Pack, CC0)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CD-04/T.png",
+          "chu_thich": "lái buôn 128x128: mặt tròn cười, ria vểnh, mũ quả dưa tím nẹp vàng đính ngọc, áo tím nẹp vàng, gùi mây chất cuộn vải, tay giơ xâu tiền đồng; theo thân NPC-05",
+          "co_goc": [128, 128],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CD-05": {
+      "doi_tuong": "Chân dung hộp thoại: Lôi Báo",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "CD-05/hien-tai.png",
+        "chu_thich": "đang dùng ở hộp thoại (Xianxia Pixel Pack, CC0)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CD-05/T.png",
+          "chu_thich": "trạm úy 128x128: da rám, mày xếch, râu quai nón đen, sẹo má, mũ da nẹp thép, giáp da đinh tán + cầu vai ba lớp trên áo ô-liu, giáo thép tua đỏ; theo thân NPC-06",
+          "co_goc": [128, 128],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CD-06": {
+      "doi_tuong": "Chân dung hộp thoại: Tống Vân Hạc",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "CD-06/hien-tai.png",
+        "chu_thich": "đang dùng ở hộp thoại (Xianxia Pixel Pack, CC0)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CD-06/T.png",
+          "chu_thich": "trạm trưởng Vọng Sương 128x128: nho sinh già râu bạc, khăn nho sẫm đai lam buông dải, áo lam xám, ngọc phù trước ngực, tay chống gậy treo đèn lồng sáng; theo thân NPC-07",
+          "co_goc": [128, 128],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CD-07": {
+      "doi_tuong": "Chân dung hộp thoại: Phó Quang",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "CD-07/hien-tai.png",
+        "chu_thich": "đang dùng ở hộp thoại (Xianxia Pixel Pack, CC0)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CD-07/T.png",
+          "chu_thich": "lái buôn Vọng Sương 128x128: nón lá rộng vành quai đỏ, râu tóc hoa râm, áo tím xám nẹp vàng, gùi mây chất cuộn vải, tay giơ xâu tiền; theo thân NPC-08 (trước dùng chung ảnh Mạc Thông)",
+          "co_goc": [128, 128],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
     }
   }
 }
