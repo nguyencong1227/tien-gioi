@@ -265,15 +265,42 @@ describe("ngoại hình theo lớp ở phòng thật (bảng thật: mặt + tó
     const room = await join(newName());
     const before = publicLook(room);
     const n = wardrobes.get(room.sessionId)!.length;
-    room.send(LOOK_MSG.set, { look: encodeLook({ ...defaultLook("nam"), outfit: 2, skin: 7 }) });
+    room.send(LOOK_MSG.set, { look: encodeLook({ ...defaultLook("nam"), outfit: 2 }) });
     await waitFor(() => wardrobes.get(room.sessionId)!.length > n);
-    expect(publicLook(room)).toBe(before); // áo chưa mua + da không đổi được ở tủ đồ
+    expect(publicLook(room)).toBe(before); // áo chưa mua bị bác
     const m = wardrobes.get(room.sessionId)!.length;
     room.send(LOOK_MSG.set, { look: 5 });
     room.send(LOOK_MSG.set, "constructor");
     room.send(LOOK_MSG.set, null);
     await sleep(150);
     expect(wardrobes.get(room.sessionId)!.length).toBe(m);
+  });
+
+  it("lookSet đổi da / màu mắt / màu tóc (#2658): nhận, người chơi khác thấy đúng, lưu hồ sơ; giá trị ngoài bảng bị bác", async () => {
+    const name = newName();
+    const room = await join(name);
+    const b = await join(newName());
+    const seenBy = () =>
+      decodeLook((b.state as any).players?.get(room.sessionId)?.look as string | undefined);
+    room.send(LOOK_MSG.set, {
+      look: encodeLook({ ...defaultLook("nam"), skin: 7, eyeColor: 3, hairColor: 5 }),
+    });
+    await waitFor(() => decodeLook(publicLook(room)).skin === 7);
+    await waitFor(() => seenBy().skin === 7);
+    expect(seenBy()).toMatchObject({ skin: 7, eyeColor: 3, hairColor: 5 });
+    await sleep(100);
+    expect(decodeLook((await loadPlayer(name))?.look)).toMatchObject({
+      skin: 7,
+      eyeColor: 3,
+      hairColor: 5,
+    }); // lưu ngay
+    // ngoài bảng màu (da chỉ 0..7): bác, giữ giá trị đang có
+    const before = publicLook(room);
+    room.send(LOOK_MSG.set, {
+      look: encodeLook({ ...defaultLook("nam"), skin: 7, eyeColor: 3, hairColor: 99 }),
+    });
+    await sleep(150);
+    expect(publicLook(room)).toBe(before);
   });
 
   it("lookSet với bảng thử: áo khởi đầu mặc được (đồng bộ cho người khác + lưu hồ sơ), áo bán chỉ khi có trong kho", async () => {
