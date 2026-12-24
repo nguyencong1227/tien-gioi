@@ -43,7 +43,7 @@ Tệp gồm đúng các mục sau, theo thứ tự này (test `shared/src/canh-q
 | `Dáng` (Cây) | `co_thu` (cổ thụ) / `vua` / `non` / `tung_bach` / `truc` / `lieu` / `hoa_no` / `kho` (cây khô) / `linh_moc` (phát sáng) / `khac` |
 | `Loại` (Thảm) | `co` / `bui` / `hoa` / `duong_xi` / `nam` / `reu` / `lau_so` / `sen` / `linh_thao` / `khac` |
 | `Loại` (Cảnh) | `da_tang` / `vach` / `thac_suoi` / `cau` / `bia` / `tuong` / `dinh_lau` / `den_da` / `cong` / `tan_tich` / `khac` |
-| `Loại` (Lớp xa và hiệu ứng) | `xa` (núi mây, chân trời: vẽ SAU lưng bản đồ, không đụng va chạm) / `hieu_ung` (sương, lá bay, đom đóm, linh khí: hạt hoặc lớp phủ nhẹ) |
+| `Loại` (Lớp xa và hiệu ứng) | `xa` (núi mây, chân trời: chỉ là tư liệu, game KHÔNG vẽ, xem `docs/THIET_KE_CANH_DA_DANG.md` mục 6.3) / `hieu_ung` (sương, lá bay, đom đóm, linh khí: hạt hoặc lớp phủ nhẹ) |
 | `Chân` | cỡ chân trên MẶT ĐẤT, rộng x sâu theo ô (1 ô = 32 px): `1x1` / `2x1` / `1x2` / `2x2` / `3x3`. Thân cây chỉ tính phần gốc; tán xoè trên đầu KHÔNG tính vào chân |
 | `Cao` | số nguyên 1-8: chiều cao tổng (ô) kể cả tán; > `Chân` sâu thì phần dư vẽ ở lớp phủ trên đầu (`over`). **Cây (vật chặn) phải `Cao` >= 2** tới khi có hình cho lớp ô (L4): vật chặn Cao 1 không phải sprite, cảnh quan đếm phủ lệch số ô cây và CẢ bản đồ giữ cây mặc định (bộ dựng `npm run canh-quan -w client` đỏ) |
 | `Chặn` | `co` = vật nằm trên ô logic CHẶN sẵn (`T.Tree` / `T.Rock`) và người đi bộ không qua được; `khong` = trang trí thuần hình, đi xuyên qua. **Đồ hoạ không bao giờ đổi va chạm**: vật `Chặn=co` chỉ được đặt trên ô chặn đã có (B ghi quy tắc ở thiết kế rải); chưa cho kiểu ô logic mới. Thảm thực vật luôn không chặn (không có cột). |

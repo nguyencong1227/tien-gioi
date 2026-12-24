@@ -87,7 +87,7 @@ Lớp vẽ suy ra từ (`blocks`, `height`):
 | vật chặn, `height = 1` (đá thấp) | `floor` | ô trong lớp `decor` (như `GID_ROCK`) | -9 |
 | không chặn, `height <= 2` (cỏ, hoa, nấm, dương xỉ, sen, bia thấp) | `floor` | ô trong lớp `decor` (dập khuôn nhiều ô nếu `Chân` > 1x1) | -9, LUÔN DƯỚI thực thể |
 | không chặn, `height >= 3` | **cấm** | một vật cao mà đi xuyên qua được là lỗi nhìn (người biến mất giữa tán); cao >= 3 phải chặn | |
-| `xa` (núi mây, chân trời) | `far` | 1-3 `Image` sau lưng bản đồ | -20 |
+| `xa` (núi mây, chân trời) | `far` | **KHÔNG VẼ** (A chốt 24/12, mục 6.3); dữ liệu `far` giữ làm tư liệu | - |
 | `hieu_ung` | (không phải hình) | dùng `WeatherKind` / lớp sương có sẵn | mục 6.3 |
 | phần "mái" của công trình không chặn (đình, cầu có lan can) | `over` (hiếm) | ô trong lớp `over`, PHỦ cả thực thể, PHẢI mờ khi người chơi dưới nó | `worldH - 0.01` |
 
@@ -246,14 +246,14 @@ Trần tuyệt đối = số đo x 1,10 (issue) nhưng số đo ~1 ms quá nhỏ
 | Khung hình thêm vào ảnh (tương đương 32x32) | <= 190 | | | |
 | Loại khác nhau hiển thị cùng bản đồ (Cây + Thảm + Cảnh) | <= 16 | <= 28 | <= 40 | <= 40 |
 | Sprite sống tối đa (`object`) | 2600 | 3000 | 3500 | 4000 |
-| `far`: số ảnh | 1 | 2 | 3 | 3 |
+| `far`: số ảnh (bỏ, xem 6.3) | 0 | 0 | 0 | 0 |
 | Thời gian một lát dựng `placeScenery` | <= 2 ms / khung (4x) | | | |
 
 Ghi chú: (a) cột "tuyệt đối" CHỈ để tham chiếu; số trần chốt sau khi C đo ca camera trong rừng dày (đã nhờ ở #2146); (b) bộ nhớ texture ca xấu nhất hiện 35,07 / 48 MB ở Thấp: thêm 0,78 MB còn dư ~12 MB; avatar theo lớp bậc Thấp thêm 3,94 MB (trang động, không nằm trong phép tính tĩnh), vẫn trong trần.
 
 ### 6.3 `xa` và `hieu_ung` vào ngân sách hạt / emitter
 
-- `xa`: 1-3 `Image` cùng texture tileset ở độ sâu -20 (không `scrollFactor` riêng ở lát đầu); +0 texture, +0-1 draw call nếu cần bật `scrollFactor` khác.
+- `xa`: **bỏ, không vẽ** (A chốt 24/12 theo kiểm của I ở #2628). Thiết kế đầu đặt 1-3 `Image` ở độ sâu -20, nhưng game nhìn từ trên xuống nên không có chỗ cho chân trời: lớp đất (-10) phủ kín và đục ở cả 15 bản đồ có gói, camera khoá trong bản đồ (`cam.setBounds`), hình ở -20 không bao giờ hiện. Dải ở mép bắc cũng không đủ chỗ: chỉ hàng ô đầu (32 px) chặn kín, hàng thứ hai chặn 18-48 %. Muốn có chân trời thì phải nới camera ra ngoài bản đồ, việc đó cần người dùng quyết. Dòng `xa` trong `docs/canh-quan/*.md` và mảng `far` trong `scenery.json` giữ nguyên, client không đọc để vẽ.
 - `hieu_ung`: dùng loại hạt `WeatherKind` có sẵn; **bản đồ nào cũng đã có MỘT bộ thời tiết** (`MAP_STYLES[id].weather`, `rate` <= `MAX_WEATHER_RATE` 40). Danh mục chỉ được thêm: Thấp 0 emitter (giữ đúng bộ có sẵn), Vừa +1 (<= 6 hạt/giây), Cao +2, Rất cao +2; mỗi emitter thêm tính vào `emitterBudget`, hạt vào `peakParticles` (`perf-gate` canh). `Hạt = moi` (cần loại hạt mới) phải đi PR riêng có test ngân sách hạt.
 
 ### 6.4 Giữ draw call không tăng (câu (e) của issue, đã đo)
