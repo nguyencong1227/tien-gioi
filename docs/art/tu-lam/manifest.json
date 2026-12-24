@@ -1360,6 +1360,136 @@
         }
       ]
     },
+    "HU-28": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-28/T.png",
+          "chu_thich": "Bôn Thạch Quyền (Thổ, cone): VẼ RIÊNG: tảng đá lớn lăn nảy như lở sườn núi, kéo đá con và vệt bụi, chạm đích thì nứt đôi rồi vỡ",
+          "co_goc": [104, 136],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-29": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-29/T.png",
+          "chu_thich": "Trọng Nhạc Trảm (Thổ, cone): VẼ RIÊNG: trọng kiếm sắt đen đội bóng núi bổ xuống, đất hai bên bị ép dựng thành phiến, sóng tê lan ra",
+          "co_goc": [116, 188],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-30": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-30/T.png",
+          "chu_thich": "Cửu Cung Khốn Sát (Thổ, ground): VẼ RIÊNG: chín bia đá cắm theo cửu cung, chấm sáng 1 tới 9, vách đất nối nhau nhốt lại rồi lún xuống",
+          "co_goc": [224, 224],
+          "so_khung": 9,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-31": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-31/T.png",
+          "chu_thich": "Vân Thạch Trận (Thổ, ground): VẼ RIÊNG: mười phiến đá vân mây dựng thành vòng, trượt khép vào giữa đập một cú rồi vỡ, mảnh giáp văng",
+          "co_goc": [244, 244],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-32": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-32/T.png",
+          "chu_thich": "Bàn Thạch Hộ Thể (Thổ, self): VẼ RIÊNG: mảnh đá bay lên ghép thành lớp da đá quanh người, đao chém vào toé lửa gãy mũi, rồi rơi rụng",
+          "co_goc": [104, 124],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-33": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-33/T.png",
+          "chu_thich": "Liệt Địa Nhất Quyền (Thổ, ground): VẼ RIÊNG: nắm đấm đá nện xuống, đất nứt toả ra, khí lực vàng bị hút ngược về nắm tay",
+          "co_goc": [184, 184],
+          "so_khung": 9,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-34": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-34/T.png",
+          "chu_thich": "Phân Nhạc Trảm (Thổ, cone): VẼ RIÊNG: ngọn đồi có tùng bị một vệt kiếm chẻ dọc từ đỉnh, hai nửa trượt rời rồi sụp thành đá lở",
+          "co_goc": [124, 212],
+          "so_khung": 9,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-35": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-35/T.png",
+          "chu_thich": "Thiết Sa Chưởng (Thổ, cone): VẼ RIÊNG: chảo cát sắt nung đỏ hắt thành luồng hạt, tấm giáp lõm hình bàn tay rồi gãy, cát nguội thành đen",
+          "co_goc": [112, 128],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-36": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-36/T.png",
+          "chu_thich": "Chướng Vụ Phong Lâm (Thổ, cone): VẼ RIÊNG: năm luồng chướng khí năm màu gom vào tay, vung thành sương vàng nuốt rừng khô, rồi dội ngược",
+          "co_goc": [148, 232],
+          "so_khung": 9,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-37": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-37/T.png",
+          "chu_thich": "Phá Sơn Nhất Kích (Thổ, ground): VẼ RIÊNG: gồng lâu, bóng đổ phình, sỏi lơ lửng, rồi ngọn núi lộn ngược cắm xuống, đất toác khe dài",
+          "co_goc": [224, 224],
+          "so_khung": 9,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
     "HU-38": {
       "phuong_an": [
         {
