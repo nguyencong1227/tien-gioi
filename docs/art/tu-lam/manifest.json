@@ -15757,6 +15757,141 @@
         }
       ]
     },
+    "AO-04": {
+      "doi_tuong": "Áo theo trang bị: Sương Hồ Bào",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AO-04/T.png",
+          "chu_thich": "cổ lông, vạt tan thành sương, mặt cáo ở đai, đuôi cáo sau lưng; khói mỏng bay. Khung 40x52: đứng 4, đi phải 6, nữ đi xuống 6, sau lưng 4",
+          "co_goc": [40, 52],
+          "so_khung": 20,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "AO-05": {
+      "doi_tuong": "Áo theo trang bị: Quy Giáp Bào",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AO-05/T.png",
+          "chu_thich": "phiến mai lục giác, yếm mai trước bụng, mai rùa viền vàng sau lưng; vòng hộ thuẫn loé. Khung 40x52: đứng 4, đi phải 6, nữ đi xuống 6, sau lưng 4",
+          "co_goc": [40, 52],
+          "so_khung": 20,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "AO-06": {
+      "doi_tuong": "Áo theo trang bị: Giao Lân Bào",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AO-06/T.png",
+          "chu_thich": "vảy giọt nước ánh ngọc, gấu sóng, hàng vây trắng dọc sống lưng; bọt nước nổi. Khung 40x52: đứng 4, đi phải 6, nữ đi xuống 6, sau lưng 4",
+          "co_goc": [40, 52],
+          "so_khung": 20,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "AO-07": {
+      "doi_tuong": "Áo theo trang bị: Hàn Lang Bào",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AO-07/T.png",
+          "chu_thich": "cổ + gấu lông sói, khuy ngà cài ngang vạt, đầu sói sau lưng; tuyết rơi. Khung 40x52: đứng 4, đi phải 6, nữ đi xuống 6, sau lưng 4",
+          "co_goc": [40, 52],
+          "so_khung": 20,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "AO-08": {
+      "doi_tuong": "Áo theo trang bị: Bào Huyết Nguyệt",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AO-08/T.png",
+          "chu_thich": "trăng khuyết đỏ trước bụng, trăng tròn có bóng sói sau lưng, vòng răng sói; trăng đỏ + tàn lửa. Khung 40x52: đứng 4, đi phải 6, nữ đi xuống 6, sau lưng 4",
+          "co_goc": [40, 52],
+          "so_khung": 20,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "AO-09": {
+      "doi_tuong": "Áo theo trang bị: Bào Lân Giao",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AO-09/T.png",
+          "chu_thich": "dải vảy lớn khâu bằng gân trắng bện, trân châu ở đai; sóng vỗ hai bên chân. Khung 40x52: đứng 4, đi phải 6, nữ đi xuống 6, sau lưng 4",
+          "co_goc": [40, 52],
+          "so_khung": 20,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "AO-10": {
+      "doi_tuong": "Áo theo trang bị: Bào Sa Giáp",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AO-10/T.png",
+          "chu_thich": "đốt giáp bọ cạp chồng lớp, nang độc tím, càng vàng ở đai, con bọ cạp sau lưng; cát xoáy. Khung 40x52: đứng 4, đi phải 6, nữ đi xuống 6, sau lưng 4",
+          "co_goc": [40, 52],
+          "so_khung": 20,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "AO-11": {
+      "doi_tuong": "Áo theo trang bị: Bào Khôi Giáp",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AO-11/T.png",
+          "chu_thich": "phiến giáp đinh vàng, lệnh bài gỗ trước vạt, bánh răng sau lưng; vòng chuông ngân. Khung 40x52: đứng 4, đi phải 6, nữ đi xuống 6, sau lưng 4",
+          "co_goc": [40, 52],
+          "so_khung": 20,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "AO-12": {
+      "doi_tuong": "Áo theo trang bị: Bào Hào Quang",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AO-12/T.png",
+          "chu_thich": "xích phong ấn bắt chéo, ấn vàng ở đai, tia vàng trên vạt, mặt trời sau lưng; tia sáng quanh người. Khung 40x52: đứng 4, đi phải 6, nữ đi xuống 6, sau lưng 4",
+          "co_goc": [40, 52],
+          "so_khung": 20,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "CD-01": {
       "doi_tuong": "Chân dung hộp thoại: Lâm Thanh Tùng",
       "nhom": "NPC",
@@ -16379,141 +16514,6 @@
           "co_goc": [24, 24],
           "so_khung": 1,
           "ngay": "2026-12-05"
-        }
-      ]
-    },
-    "AO-04": {
-      "doi_tuong": "Áo theo trang bị: Sương Hồ Bào",
-      "nhom": "NV",
-      "phuong_an": [
-        {
-          "chu": "T",
-          "ten": "tự làm v1",
-          "anh": "AO-04/T.png",
-          "chu_thich": "cổ lông, vạt tan thành sương, mặt cáo ở đai, đuôi cáo sau lưng; khói mỏng bay. Khung 40x52: đứng 4, đi phải 6, nữ đi xuống 6, sau lưng 4",
-          "co_goc": [40, 52],
-          "so_khung": 20,
-          "ngay": "2026-12-25"
-        }
-      ]
-    },
-    "AO-05": {
-      "doi_tuong": "Áo theo trang bị: Quy Giáp Bào",
-      "nhom": "NV",
-      "phuong_an": [
-        {
-          "chu": "T",
-          "ten": "tự làm v1",
-          "anh": "AO-05/T.png",
-          "chu_thich": "phiến mai lục giác, yếm mai trước bụng, mai rùa viền vàng sau lưng; vòng hộ thuẫn loé. Khung 40x52: đứng 4, đi phải 6, nữ đi xuống 6, sau lưng 4",
-          "co_goc": [40, 52],
-          "so_khung": 20,
-          "ngay": "2026-12-25"
-        }
-      ]
-    },
-    "AO-06": {
-      "doi_tuong": "Áo theo trang bị: Giao Lân Bào",
-      "nhom": "NV",
-      "phuong_an": [
-        {
-          "chu": "T",
-          "ten": "tự làm v1",
-          "anh": "AO-06/T.png",
-          "chu_thich": "vảy giọt nước ánh ngọc, gấu sóng, hàng vây trắng dọc sống lưng; bọt nước nổi. Khung 40x52: đứng 4, đi phải 6, nữ đi xuống 6, sau lưng 4",
-          "co_goc": [40, 52],
-          "so_khung": 20,
-          "ngay": "2026-12-25"
-        }
-      ]
-    },
-    "AO-07": {
-      "doi_tuong": "Áo theo trang bị: Hàn Lang Bào",
-      "nhom": "NV",
-      "phuong_an": [
-        {
-          "chu": "T",
-          "ten": "tự làm v1",
-          "anh": "AO-07/T.png",
-          "chu_thich": "cổ + gấu lông sói, khuy ngà cài ngang vạt, đầu sói sau lưng; tuyết rơi. Khung 40x52: đứng 4, đi phải 6, nữ đi xuống 6, sau lưng 4",
-          "co_goc": [40, 52],
-          "so_khung": 20,
-          "ngay": "2026-12-25"
-        }
-      ]
-    },
-    "AO-08": {
-      "doi_tuong": "Áo theo trang bị: Bào Huyết Nguyệt",
-      "nhom": "NV",
-      "phuong_an": [
-        {
-          "chu": "T",
-          "ten": "tự làm v1",
-          "anh": "AO-08/T.png",
-          "chu_thich": "trăng khuyết đỏ trước bụng, trăng tròn có bóng sói sau lưng, vòng răng sói; trăng đỏ + tàn lửa. Khung 40x52: đứng 4, đi phải 6, nữ đi xuống 6, sau lưng 4",
-          "co_goc": [40, 52],
-          "so_khung": 20,
-          "ngay": "2026-12-25"
-        }
-      ]
-    },
-    "AO-09": {
-      "doi_tuong": "Áo theo trang bị: Bào Lân Giao",
-      "nhom": "NV",
-      "phuong_an": [
-        {
-          "chu": "T",
-          "ten": "tự làm v1",
-          "anh": "AO-09/T.png",
-          "chu_thich": "dải vảy lớn khâu bằng gân trắng bện, trân châu ở đai; sóng vỗ hai bên chân. Khung 40x52: đứng 4, đi phải 6, nữ đi xuống 6, sau lưng 4",
-          "co_goc": [40, 52],
-          "so_khung": 20,
-          "ngay": "2026-12-25"
-        }
-      ]
-    },
-    "AO-10": {
-      "doi_tuong": "Áo theo trang bị: Bào Sa Giáp",
-      "nhom": "NV",
-      "phuong_an": [
-        {
-          "chu": "T",
-          "ten": "tự làm v1",
-          "anh": "AO-10/T.png",
-          "chu_thich": "đốt giáp bọ cạp chồng lớp, nang độc tím, càng vàng ở đai, con bọ cạp sau lưng; cát xoáy. Khung 40x52: đứng 4, đi phải 6, nữ đi xuống 6, sau lưng 4",
-          "co_goc": [40, 52],
-          "so_khung": 20,
-          "ngay": "2026-12-25"
-        }
-      ]
-    },
-    "AO-11": {
-      "doi_tuong": "Áo theo trang bị: Bào Khôi Giáp",
-      "nhom": "NV",
-      "phuong_an": [
-        {
-          "chu": "T",
-          "ten": "tự làm v1",
-          "anh": "AO-11/T.png",
-          "chu_thich": "phiến giáp đinh vàng, lệnh bài gỗ trước vạt, bánh răng sau lưng; vòng chuông ngân. Khung 40x52: đứng 4, đi phải 6, nữ đi xuống 6, sau lưng 4",
-          "co_goc": [40, 52],
-          "so_khung": 20,
-          "ngay": "2026-12-25"
-        }
-      ]
-    },
-    "AO-12": {
-      "doi_tuong": "Áo theo trang bị: Bào Hào Quang",
-      "nhom": "NV",
-      "phuong_an": [
-        {
-          "chu": "T",
-          "ten": "tự làm v1",
-          "anh": "AO-12/T.png",
-          "chu_thich": "xích phong ấn bắt chéo, ấn vàng ở đai, tia vàng trên vạt, mặt trời sau lưng; tia sáng quanh người. Khung 40x52: đứng 4, đi phải 6, nữ đi xuống 6, sau lưng 4",
-          "co_goc": [40, 52],
-          "so_khung": 20,
-          "ngay": "2026-12-25"
         }
       ]
     }

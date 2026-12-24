@@ -19,9 +19,10 @@ const at = (kind: PropDef["kind"], x = 640, y = 400): PropDef => ({ id: kind, ki
 
 describe("vật đặt tay (#2663)", () => {
   it("kích thước theo mẫu #2742, vùng chặn gọn trong hình", () => {
-    expect([PROP_KINDS.lu_tranh.w, PROP_KINDS.lu_tranh.h]).toEqual([64, 60]);
-    expect([PROP_KINDS.cua_that.w, PROP_KINDS.cua_that.h]).toEqual([64, 56]);
-    expect([PROP_KINDS.tran_do.w, PROP_KINDS.tran_do.h]).toEqual([96, 72]);
+    expect([PROP_KINDS.lu_tranh.w, PROP_KINDS.lu_tranh.h]).toEqual([128, 120]);
+    expect([PROP_KINDS.cua_that.w, PROP_KINDS.cua_that.h]).toEqual([128, 112]);
+    expect([PROP_KINDS.tran_do.w, PROP_KINDS.tran_do.h]).toEqual([192, 144]);
+    expect([PROP_KINDS.da_khe.w, PROP_KINDS.da_khe.h]).toEqual([96, 88]);
     for (const k of Object.values(PROP_KINDS))
       for (const b of k.blocks) {
         expect(b.x).toBeGreaterThanOrEqual(-k.w / 2);
@@ -33,17 +34,18 @@ describe("vật đặt tay (#2663)", () => {
 
   it("lư chặn tường, mái thì đi ra sau được; biên trùng đúng cạnh", () => {
     const m = new GameMap(def([at("lu_tranh")]));
+    // chặn x 582..698, y 344..400 (biên trái / trên tính là chặn, biên phải / đáy thì không)
     expect(m.isBlockedPx(640, 390)).toBe(true);
-    expect(m.isBlockedPx(611, 372)).toBe(true);
-    expect(m.isBlockedPx(610, 390)).toBe(false);
-    expect(m.isBlockedPx(668, 390)).toBe(true);
-    expect(m.isBlockedPx(669, 390)).toBe(false);
-    expect(m.circleBlocked(669 + R, 390, R)).toBe(false);
-    expect(m.circleBlocked(669 + R - 0.5, 390, R)).toBe(true);
+    expect(m.isBlockedPx(582, 344)).toBe(true);
+    expect(m.isBlockedPx(581, 390)).toBe(false);
+    expect(m.isBlockedPx(697, 390)).toBe(true);
+    expect(m.isBlockedPx(698, 390)).toBe(false);
+    expect(m.circleBlocked(698 + R, 390, R)).toBe(false);
+    expect(m.circleBlocked(698 + R - 0.5, 390, R)).toBe(true);
     expect(m.isBlockedPx(640, 400)).toBe(false);
-    expect(m.isBlockedPx(640, 350)).toBe(false);
-    expect(m.circleBlocked(611 - R, 390, R)).toBe(true);
-    expect(m.circleBlocked(611 - R - 0.5, 390, R)).toBe(false);
+    expect(m.isBlockedPx(640, 343)).toBe(false);
+    expect(m.circleBlocked(582 - R, 390, R)).toBe(true);
+    expect(m.circleBlocked(582 - R - 0.5, 390, R)).toBe(false);
     expect(m.circleBlocked(640, 400 + R, R)).toBe(false);
   });
 
@@ -58,10 +60,10 @@ describe("vật đặt tay (#2663)", () => {
     let p = { x: 640, y: 440 };
     for (let i = 0; i < 10; i++) p = m.moveWithCollision(p.x, p.y, 0, -8, R);
     expect(p.y).toBe(360);
-    // lệch khỏi giữa cửa 5 px mỗi bên vẫn lọt (bàn phím không canh được từng px)
-    for (const x of [635, 644])
+    // lệch khỏi giữa cửa 20 px mỗi bên vẫn lọt (bàn phím không canh được từng px)
+    for (const x of [620, 660])
       expect(m.moveWithCollision(x, 385, 0, -8, R)).toEqual({ x, y: 377 });
-    // trụ hẹp hơn đường kính: đứng trùm lên trụ mà 5 điểm mẫu đều ở ngoài vẫn phải bị chặn
+    // đứng chạm mép trụ, và thân to trùm góc trụ mà 5 điểm mẫu đều ở ngoài: vẫn phải bị chặn
     expect(m.circleBlocked(640 - 22, 388, R)).toBe(true);
     expect(m.circleBlocked(640 + 22, 388, R)).toBe(true);
     expect(m.circleBlocked(640, 420, 40)).toBe(true);
@@ -76,9 +78,10 @@ describe("vật đặt tay (#2663)", () => {
     expect(co.props).toHaveLength(1);
   });
 
-  it("bản đồ hiện có không có vật đặt tay nào", () => {
+  it("bản đồ thường chỉ có vật đi qua được (không đổi va chạm)", () => {
     for (const d of [...MAPS, ...PROCEDURAL_MAPS, ...DUNGEON_MAPS, ...ARENA_MAPS])
-      expect(d.props, d.id).toBeUndefined();
+      for (const p of d.props ?? [])
+        expect(PROP_KINDS[p.kind].blocks, `${d.id}/${p.id}`).toEqual([]);
   });
 
   it.each([
