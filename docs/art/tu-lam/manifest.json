@@ -9906,6 +9906,83 @@
         }
       ]
     },
+    "T-12": {
+      "doi_tuong": "Giao Hoàng",
+      "nhom": "T",
+      "hien_tai": {
+        "anh": "T-12/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game, một thế đứng",
+        "co_goc": [112, 94]
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "T-12/U.png",
+          "chu_thich": "Giao Hoàng 112x94, 39 khung: thở, đi, chạy, giơ vuốt quạt ba vệt băng, trúng đòn, chết gục, gọi vảy đá cổ bay quanh rồi khép thành vòm khiên; vương miện năm mũi băng, gai băng lưng, mảng cổ lân xám ở ngực",
+          "co_goc": [112, 94],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Cổ Lân Hộ Thể",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 87,
+            "di": {
+              "tru": 0.62,
+              "sai": 14,
+              "quang": 22.6
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 22,
+              "quang": 64.7
+            }
+          },
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
     "T-17": {
       "phuong_an": [
         {

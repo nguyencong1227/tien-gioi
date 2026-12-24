@@ -39,6 +39,7 @@
 
 ### Đồ hoạ (chờ duyệt, game chưa đổi)
 - **Trùm nhiều khung: Long Huyết Giao Vương (T-11) (M, mục 97 / 99; `Refs #2708`), chờ tick:** 39 khung, khung 94x82: giao đỏ mận mình thon cao, bờm lửa huyết từ gáy xuống lưng, mạch long huyết sáng chạy dọc sườn, hai mầm sừng ngà; dựng mình giậm nứt đất, tụ huyết hồi thân mọc cặp sừng rồng bằng huyết quang.
+- **Trùm nhiều khung: Giao Hoàng (T-12) (M, mục 97 / 99; `Refs #2708`), chờ tick:** 39 khung, khung 112x94: vua loài giao xanh lam đậm, cổ cao, vương miện năm mũi băng trên đai vàng, gai băng dọc lưng, mảng cổ lân xám đá khảm ở ngực; giơ vuốt quạt ba vệt băng, gọi vảy đá cổ bay quanh mình rồi khép thành vòm khiên.
 - **Trùm nhiều khung: Trầm Uyên Lão Giao (T-10) (M, mục 97 / 99; `Refs #2708`), chờ tick:** 39 khung, khung 86x76: giao già mình thấp nặng, chòm râu trắng rậm, một sừng gãy, sẹo qua mắt, lưng mọc phiến đá khắc dấu sáng phủ rêu, chót đuôi hoá chuỳ đá; phun hàn khí đóng băng đất, gọi sóng lớn cuộn qua đầu đổ sập.
 - **Trùm nhiều khung: Huyết Ma Hộ Pháp (T-09) (M, mục 97 / 99; `Refs #2708`), chờ tick:** 39 khung, khung 88x80: ma tướng da đỏ lưng gù cơ bắp, sừng ngà, nanh trồi, giáp vai gai xương, đai vàng mặt quỷ, chuỳ gai sắt; nện chuỳ dựng gai máu, giơ chuỳ gầm gọi bàn tay máu vươn lên từ vũng.
 - **Trùm nhiều khung: Huyết Hải Lão Ma (T-08) (M, mục 97 / 99; `Refs #2708`), chờ tick:** 39 khung, khung 72x64: lão ma áo tím râu tóc bạc dài, trượng huyết châu, ba đầu lâu bay vòng quanh, biển máu dưới chân; đâm trượng phóng ảnh đầu lâu máu, lơ lửng hút cột máu vào huyết châu.
