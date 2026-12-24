@@ -14,13 +14,15 @@ import {
   LOOK_KEY_LABELS,
   clearPendingLook,
   lookChoiceLabel,
+  lookOptions,
+  lookTabs,
   normalizeCreateLook,
-  pickableLookKeys,
   readPendingLook,
-  stepLook,
+  setLookChoice,
   writePendingLook,
   type LookStorage,
 } from "./look-pick";
+import { DYE_PALETTE, EYE_COLORS, HAIR_COLORS, SKIN_TONES } from "./gfx/avatar/palettes";
 
 /** Trạng thái của bảng chọn: giới đang chọn ở nhóm Nam / Nữ cạnh nó và ngoại hình đang xem (luôn đã qua `normalizeCreateLook`). */
 export interface LookPickView {
@@ -32,7 +34,7 @@ export interface LookPickView {
 export const LOOK_SYNC_EVENT = "tg-look-changed";
 
 export type LookPickAction =
-  { type: "step"; key: LookKey; dir: number } | { type: "gender"; gender: Gender };
+  { type: "set"; key: LookKey; value: number } | { type: "gender"; gender: Gender };
 
 const ESC: Record<string, string> = {
   "&": "&amp;",
@@ -62,10 +64,10 @@ export function reduceLookView(
   action: LookPickAction,
   table: readonly CosmeticDef[] = COSMETICS,
 ): LookPickView {
-  if (action.type === "step")
+  if (action.type === "set")
     return {
       gender: view.gender,
-      look: stepLook(view.look, action.key, action.dir, view.gender, table),
+      look: setLookChoice(view.look, action.key, action.value, view.gender, table),
     };
   return {
     gender: action.gender,
@@ -103,34 +105,106 @@ export function persistLookView(
   return writePendingLook(storage, view.look, view.gender, table);
 }
 
-/** HTML các hàng chọn (một hàng mỗi ô có từ 2 lựa chọn): nhãn, nút lùi, lựa chọn hiện tại (vùng thông báo), nút tiến. Nút >= 40 px nhờ CSS `.look-row button`. */
-export function lookPickRowsHtml(
+/** Màu hiển thị của một lựa chọn bảng màu (`#rrggbb`), hoặc `undefined` nếu ô không phải ô màu / chỉ số ngoài bảng / "Màu gốc" của nhuộm (0 = không nhuộm). */
+export function lookSwatchColor(key: LookKey, value: number): string | undefined {
+  const table =
+    key === "skin"
+      ? SKIN_TONES
+      : key === "eyeColor"
+        ? EYE_COLORS
+        : key === "hairColor"
+          ? HAIR_COLORS
+          : key === "dyeA" || key === "dyeB"
+            ? DYE_PALETTE
+            : undefined;
+  if (!table) return undefined;
+  const rgb = table[key === "dyeA" || key === "dyeB" ? value - 1 : value];
+  return rgb === undefined ? undefined : `#${rgb.toString(16).padStart(6, "0")}`;
+}
+
+/** Thẻ đang mở: `id` hợp lệ thì giữ, không thì thẻ đầu (đổi giới có thể làm một thẻ biến mất). `undefined` khi không có thẻ nào. */
+export function resolveLookTab(
+  tabs: readonly { id: string }[],
+  id: string | undefined,
+): string | undefined {
+  return tabs.find((t) => t.id === id)?.id ?? tabs[0]?.id;
+}
+
+/** HTML các thẻ (tablist). Chỉ thẻ đang mở có `tabindex=0` (mũi tên đổi thẻ ở `look-pick-ui.ts`). */
+export function lookPickTabsHtml(
+  groupId: string,
   view: LookPickView,
+  activeTab: string | undefined,
   table: readonly CosmeticDef[] = COSMETICS,
 ): string {
-  return pickableLookKeys(view.gender, table)
-    .map((key) => {
-      const label = esc(LOOK_KEY_LABELS[key]);
-      const value = esc(lookChoiceLabel(view.look, key, view.gender, table) || "—");
+  const g = esc(groupId);
+  const tabs = lookTabs(view.gender, table);
+  const active = resolveLookTab(tabs, activeTab);
+  return tabs
+    .map((t) => {
+      const on = t.id === active;
       return (
-        `<div class="look-row" role="group" aria-label="${label}" data-look-key="${key}">` +
-        `<span class="look-label">${label}</span>` +
-        `<button type="button" data-look-step="-1" aria-label="${label}: lựa chọn trước">‹</button>` +
-        `<output class="look-value" aria-live="polite">${value}</output>` +
-        `<button type="button" data-look-step="1" aria-label="${label}: lựa chọn sau">›</button>` +
-        `</div>`
+        `<button type="button" role="tab" class="lp-tab" id="lp-tab-${g}-${esc(t.id)}" data-look-tab="${esc(t.id)}" ` +
+        `aria-selected="${on}" aria-controls="lp-panel-${g}" tabindex="${on ? 0 : -1}">${esc(t.label)}</button>`
       );
     })
     .join("");
 }
 
-/** HTML cả bảng (khung xem trước + các nút xoay / đi + các hàng chọn). `groupId`: id nhóm Nam / Nữ đi kèm (khoá liên kết ở `data-look-pick`). */
+/**
+ * HTML nội dung thẻ đang mở: mỗi ô một nhóm radio (`fieldset`), tên nhóm + lựa chọn hiện tại (vùng thông báo) và lưới lựa chọn. Radio thật nên bàn phím (mũi tên trong nhóm) và đọc màn hình
+ * chạy sẵn; ô bảng màu vẽ thành ô màu (chữ chỉ cho trình đọc màn hình), ô mã vẽ thành nút chữ. Ô tròn / nút >= 40 px nhờ CSS `.lp-opt`.
+ */
+export function lookPickChoicesHtml(
+  groupId: string,
+  view: LookPickView,
+  activeTab: string | undefined,
+  table: readonly CosmeticDef[] = COSMETICS,
+): string {
+  const g = esc(groupId);
+  const tabs = lookTabs(view.gender, table);
+  const tab = tabs.find((t) => t.id === resolveLookTab(tabs, activeTab));
+  if (!tab) return "";
+  return tab.keys
+    .map((key) => {
+      const label = esc(LOOK_KEY_LABELS[key]);
+      const value = esc(lookChoiceLabel(view.look, key, view.gender, table) || "—");
+      const opts = lookOptions(key, view.gender, table)
+        .map((o) => {
+          const color = lookSwatchColor(key, o.value);
+          const dyeNone = (key === "dyeA" || key === "dyeB") && o.value === 0;
+          const text = esc(o.label);
+          const face =
+            color !== undefined
+              ? `<span class="lp-sw" style="--sw:${color}" aria-hidden="true"></span><span class="lp-sr">${text}</span>`
+              : dyeNone
+                ? `<span class="lp-sw lp-sw-none" aria-hidden="true"></span><span class="lp-sr">${text}</span>`
+                : `<span class="lp-txt">${text}</span>`;
+          const checked = view.look[key] === o.value ? " checked" : "";
+          return (
+            `<label class="lp-opt${color !== undefined || dyeNone ? " lp-opt-sw" : ""}" title="${text}">` +
+            `<input type="radio" name="lp-${g}-${key}" value="${o.value}"${checked}>${face}</label>`
+          );
+        })
+        .join("");
+      return (
+        `<fieldset class="lp-sect" data-look-key="${key}">` +
+        `<legend><span class="lp-sect-name">${label}</span> <output class="look-value" aria-live="polite">${value}</output></legend>` +
+        `<div class="lp-grid">${opts}</div></fieldset>`
+      );
+    })
+    .join("");
+}
+
+/** HTML cả bảng: khung xem trước LỚN (canvas + nút xoay / đi) và vùng chỉnh (thẻ + nội dung thẻ). `groupId`: id nhóm Nam / Nữ đi kèm (khoá liên kết ở `data-look-pick`). */
 export function lookPickPanelHtml(
   groupId: string,
   view: LookPickView,
   table: readonly CosmeticDef[] = COSMETICS,
+  activeTab?: string,
 ): string {
   const g = esc(groupId);
+  const active = resolveLookTab(lookTabs(view.gender, table), activeTab);
   return (
     `<div class="look-preview-wrap">` +
     `<canvas class="look-preview" width="48" height="64" role="img" aria-label="Xem trước ngoại hình"></canvas>` +
@@ -140,6 +214,9 @@ export function lookPickPanelHtml(
     `<button type="button" data-look-act="rot-r" aria-label="Xoay sang phải">⟳</button>` +
     `<button type="button" data-look-act="walk" aria-pressed="false">Đi bộ</button>` +
     `</div></div>` +
-    `<div class="look-rows" data-look-rows="${g}">${lookPickRowsHtml(view, table)}</div>`
+    `<div class="lp-edit" data-look-rows="${g}">` +
+    `<div class="lp-tabs" role="tablist" aria-label="Phần ngoại hình">${lookPickTabsHtml(groupId, view, active, table)}</div>` +
+    `<div class="lp-panel" role="tabpanel" id="lp-panel-${g}"${active ? ` aria-labelledby="lp-tab-${g}-${esc(active)}"` : ""}>${lookPickChoicesHtml(groupId, view, active, table)}</div>` +
+    `</div>`
   );
 }

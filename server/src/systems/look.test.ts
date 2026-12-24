@@ -4,6 +4,7 @@ import {
   LOOK_SALON_FEE,
   NPC_BY_ID,
   NPC_RANGE,
+  decodeLook,
   defaultLook,
   displayLook,
   encodeLook,
@@ -223,13 +224,18 @@ describe("lookSet", () => {
     expect(p.look).toBe(c.save.look);
   });
 
-  it("tủ đồ KHÔNG đổi được ô gốc (da, mặt, tóc, màu tóc, mắt)", () => {
+  it("tủ đồ đổi được ô gốc (da, màu mắt, màu tóc; #2658), MIỄN PHÍ, người khác thấy đúng qua Player.look", () => {
     const { w, p } = setup();
-    const before = p.look;
     lookSet(w, "a", {
       look: encodeLook({ ...defaultLook("nam", TABLE), skin: 6, eyeColor: 3, hairColor: 5 }),
     });
-    expect(p.look).toBe(before);
+    expect(currentLook(w, "a")).toMatchObject({ skin: 6, eyeColor: 3, hairColor: 5 });
+    expect(decodeLook(p.look, "nam", TABLE)).toMatchObject({ skin: 6, eyeColor: 3, hairColor: 5 });
+    // giá trị ngoài khoảng bị bác, ô khác giữ nguyên
+    lookSet(w, "a", {
+      look: encodeLook({ ...defaultLook("nam", TABLE), skin: 6, eyeColor: 3, hairColor: 99 }),
+    });
+    expect(currentLook(w, "a")).toMatchObject({ skin: 6, eyeColor: 3, hairColor: 5 });
   });
 
   it("nhuộm: màu trong khoảng thì nhận, ngoài khoảng bị bác", () => {
@@ -464,7 +470,7 @@ describe("lookSalon (Thợ Tóc)", () => {
     expect(t.saves).toEqual([]);
   });
 
-  it("tiệm tóc KHÔNG đổi da và ngoại trang, chỉ ô gốc", async () => {
+  it("tiệm tóc đổi cả da (#2658) nhưng KHÔNG đổi ngoại trang, chỉ ô gốc", async () => {
     const t = atNpc();
     await lookSalon(t.w, "a", {
       npcId: NPC,
@@ -476,7 +482,7 @@ describe("lookSalon (Thợ Tóc)", () => {
         eyeColor: 2,
       }),
     });
-    expect(currentLook(t.w, "a")).toMatchObject({ skin: 0, outfit: 0, hairColor: 3, eyeColor: 2 });
+    expect(currentLook(t.w, "a")).toMatchObject({ skin: 6, outfit: 0, hairColor: 3, eyeColor: 2 });
   });
 
   it("mặt bán chỉ chọn được khi đã sở hữu", async () => {

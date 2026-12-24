@@ -32,14 +32,15 @@ const quoteOf = (offer: SalonOffer, coin: number, draft: Look = { ...base(), hai
   salonQuote(base(), draft, offer, coin, "nam", NONE, TABLE);
 
 describe("salon-view: các hàng chọn", () => {
-  it("một hàng mỗi ô có từ 2 lựa chọn, theo thứ tự mặt / màu mắt / tóc / màu tóc, mỗi hàng hai nút ‹ ›", () => {
+  it("một hàng mỗi ô có từ 2 lựa chọn, theo thứ tự da / mặt / màu mắt / tóc / màu tóc, mỗi hàng hai nút ‹ ›", () => {
     const html = salonRowsHtml(base(), "nam", NONE, TABLE);
     const keys = [...html.matchAll(/data-salon-key="(\w+)" data-salon-step="-1"/g)].map(
       (m) => m[1],
     );
-    expect(keys).toEqual(["face", "eyeColor", "hair", "hairColor"]);
-    expect([...html.matchAll(/data-salon-step="1"/g)]).toHaveLength(4);
-    expect([...html.matchAll(/<button /g)]).toHaveLength(8);
+    expect(keys).toEqual(["skin", "face", "eyeColor", "hair", "hairColor"]);
+    expect([...html.matchAll(/data-salon-step="1"/g)]).toHaveLength(5);
+    expect([...html.matchAll(/<button /g)]).toHaveLength(10);
+    expect(html).toContain("Tông da");
     expect(html).toContain("Khuôn mặt");
     expect(html).toContain("Màu mắt");
     expect(html).toContain("Màu tóc");

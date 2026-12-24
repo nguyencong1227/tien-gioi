@@ -201,10 +201,13 @@ describe("hasLayerArt", () => {
 });
 
 describe("wardrobeView", () => {
-  it("có đủ bảy ô ngoại trang theo đúng chế độ wear của shared (không gồm mặt / tóc / màu)", () => {
+  it("có đủ bảy ô ngoại trang theo chế độ wear của shared (không gồm năm ô gốc và hai màu nhuộm: tủ đồ chưa có lưới cho chúng, #2658 phần c)", () => {
     const v = wardrobeView(base(), "nam", NONE, T);
     expect(v.map((s) => s.slot)).toEqual([...WARDROBE_SLOTS]);
-    const wearKeys = LOOK_MODE_KEYS.wear.filter((k) => k !== "dyeA" && k !== "dyeB");
+    const ROOT = ["skin", "face", "eyeColor", "hair", "hairColor"];
+    const wearKeys = LOOK_MODE_KEYS.wear.filter(
+      (k) => k !== "dyeA" && k !== "dyeB" && !ROOT.includes(k),
+    );
     expect([...WARDROBE_SLOTS]).toEqual(wearKeys);
     for (const s of v) expect(s.label).toBe(COSMETIC_SLOT_NAMES[s.slot]);
   });

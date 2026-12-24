@@ -24,7 +24,7 @@ interface Loai {
   chu_thich: string;
   soDo: { dat: number; saiDi: number; saiChay: number; truDi?: number; truChay?: number };
   /** Loài có xương riêng (rùa, cóc...); vắng thì là bốn chân của `bon-chan.mjs`. */
-  xuong?(id: string, k: number): { chan: Chan[] };
+  xuong?(id: string, k: number): { chan: Chan[]; dau?: [number, number] };
   dinh?: { dung: number; nam: number };
   ve(id: string, k: number): Mat;
 }
@@ -101,8 +101,11 @@ describe("quái nhiều khung", () => {
     );
 
     it("đúng cỡ khung, không cụt hình ở mép, không chân nào lún dưới mặt đất", () => {
-      for (const { ten, f } of khung) {
+      for (const { ten, d, k, f } of khung) {
         expect([f.w, f.h], ten).toEqual([v.w, v.h]);
+        // đầu tụt khỏi khung thì không để lại điểm nào dưới đất cho phép đếm bên dưới thấy
+        const dau = v.xuong?.(d.id, k).dau;
+        if (dau) expect(dau[1], `${ten}: tâm đầu`).toBeLessThan(v.soDo.dat);
         let cham = 0;
         let lun = 0;
         for (let y = 0; y < f.h; y++)
@@ -165,6 +168,9 @@ describe("quái nhiều khung", () => {
         return f.h;
       };
       expect(dinh(v.ve("chet", 0))).toBeLessThan(v.h * (v.dinh?.dung ?? 0.3));
+      // nằm xuống chứ không tụt ra ngoài khung: còn ít nhất 55 % số điểm của hình đứng (mang xẹp, lửa tắt thì bớt)
+      const dac = (f: Mat) => f.data.filter((a, i) => i % 4 === 3 && a === 255).length;
+      expect(dac(v.ve("chet", 5))).toBeGreaterThan(dac(v.ve("tho", 0)) * 0.55);
       expect(dinh(v.ve("chet", 5))).toBeGreaterThan(v.h * (v.dinh?.nam ?? 0.5));
     });
   });
