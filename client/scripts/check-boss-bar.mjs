@@ -139,6 +139,10 @@ async function main() {
     const until = (fn, ms = 15000) => waitUntilTrue(fn, ms, 50);
     await send("Page.enable");
     await send("Runtime.enable");
+    // Ca này kiểm thanh máu trùm, không kiểm service worker (đã có `e2e:pwa`). Từ lần mở trang thứ hai SW kiểm soát trang, và trên CI đã thấy `import()` chunk phaser hỏng
+    // ("Failed to fetch dynamically imported module") ở lần mở thứ sáu khi bật ngoại hình theo lớp (#2638): bỏ qua SW như các `check-*.mjs` chế độ mock khác.
+    await send("Network.enable");
+    await send("Network.setBypassServiceWorker", { bypass: true });
     await send("Page.addScriptToEvaluateOnNewDocument", {
       source: `try { localStorage.setItem('tg_newbie_guide_dismissed','1'); localStorage.setItem('tg_quality','low'); } catch (e) {}${slowFrameSource(slowFrameMs())}`,
     });
