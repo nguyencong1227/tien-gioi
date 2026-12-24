@@ -11165,6 +11165,72 @@
           "co_goc": [72, 72],
           "so_khung": 2,
           "ngay": "2026-12-21"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "T-23/U.png",
+          "chu_thich": "Vạn Tướng Hồ Vương 72x72, 39 khung: hồ vương vàng kim, mặt nạ trắng khe mắt đỏ, chín đuôi xoè quạt chót bạc, bóng hồ sương sau lưng; phóng đuôi đâm qua đầu, chín mặt nạ xếp vòng, chết thì đuôi rũ",
+          "co_goc": [72, 72],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Huyễn Ảnh Vạn Tướng",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 63,
+            "di": {
+              "tru": 0.62,
+              "sai": 12,
+              "quang": 19.4
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 19,
+              "quang": 55.9
+            }
+          },
+          "ngay": "2026-12-25"
         }
       ]
     },
@@ -11178,6 +11244,72 @@
           "co_goc": [64, 64],
           "so_khung": 2,
           "ngay": "2026-12-21"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "T-24/U.png",
+          "chu_thich": "Huyền Lân Xà Quân 64x64, 39 khung: mãng xà vảy đen ánh lục cuộn hai vòng, cổ bạnh dựng cao bụng ngà, ba nén hương cháy trên lưng; trườn, phun độc thành vũng, vảy hoá vàng trong khói hương, chết duỗi",
+          "co_goc": [64, 64],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Hương Hỏa Kim Thân",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 57,
+            "di": {
+              "tru": 1,
+              "sai": 17,
+              "quang": 17
+            },
+            "chay": {
+              "tru": 1,
+              "sai": 17,
+              "quang": 17
+            }
+          },
+          "ngay": "2026-12-25"
         }
       ]
     },
@@ -11191,6 +11323,72 @@
           "co_goc": [72, 72],
           "so_khung": 2,
           "ngay": "2026-12-21"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "T-25/U.png",
+          "chu_thich": "Bách Miếu Xà Vương 72x72, 39 khung: hổ mang chúa hoá đá phủ rêu thếp vàng, mang bạnh, vương miện, lụa đỏ, khói hương chảy về thân; bổ đầu đá, vỡ vỏ lộ vảy ngọc, chết sụp thành đống đá",
+          "co_goc": [72, 72],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Lột xác",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 64,
+            "di": {
+              "tru": 1,
+              "sai": 19,
+              "quang": 19
+            },
+            "chay": {
+              "tru": 1,
+              "sai": 19,
+              "quang": 19
+            }
+          },
+          "ngay": "2026-12-25"
         }
       ]
     },
