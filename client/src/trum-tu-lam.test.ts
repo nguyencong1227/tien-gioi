@@ -2,12 +2,13 @@
 // `gen-assets.mjs` chỉ xuất ra TRANG DUYỆT (`--tu-lam`) và ảnh thử (`--xem-thu-tu-lam`: `trum-cu-*` = khung đang dùng, `trum-moi-*` = tự làm).
 // Gói trùm trong game KHÔNG đổi cho tới khi người dùng tick T. Giữ cỡ khung + đường chân của hình đang dùng (khung TRONG GÓI của trùm, không phải
 // bí danh mượn hình ở atlas chính) để thanh máu / bóng / vùng bấm không lệch.
-import { execFileSync } from "node:child_process";
+import { execFile } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
 import zlib from "node:zlib";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -81,17 +82,21 @@ const GOI: Record<string, string> = Object.fromEntries(CASES.map(([id, , goi]) =
 
 let img: Record<string, Img>;
 let outDir: string;
-beforeAll(() => {
+beforeAll(async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-trum-"));
   outDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-trum-out-"));
-  execFileSync(process.execPath, [SCRIPT, "--xem-thu-tu-lam", dir], { stdio: "pipe" });
-  execFileSync(process.execPath, [SCRIPT, "--tu-lam", outDir], { stdio: "pipe" });
+  // hai lượt vẽ độc lập: chạy song song (#2724)
+  const chay = promisify(execFile);
+  await Promise.all([
+    chay(process.execPath, [SCRIPT, "--xem-thu-tu-lam", dir]),
+    chay(process.execPath, [SCRIPT, "--tu-lam", outDir]),
+  ]);
   img = {};
   for (const f of fs.readdirSync(dir))
     if (f.startsWith("trum-"))
       img[f.replace(/\.png$/, "")] = decode(fs.readFileSync(path.join(dir, f)));
   fs.rmSync(dir, { recursive: true, force: true });
-}, 60000);
+}, 180_000);
 afterAll(() => fs.rmSync(outDir, { recursive: true, force: true }));
 
 const cu = (id: string, b = 0) => img[`trum-cu-${id}-${b}`]!;
