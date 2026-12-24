@@ -1108,6 +1108,18 @@ export const DAT_TAY = {
   tran_do: { hinh: "tran_do", phang: true },
 };
 
+/** Hình xếp cảnh trong vùng (client/src/gfx/hidden-dressing.ts đặt lên các ô chặn): tên -> số màu. */
+export const XEP_CANH = {
+  vach_bang: 1,
+  tung_ganh_tuyet: 1,
+  mai_co: 2,
+  da_doi_tuyet: 1,
+  cum_bang: 1,
+  co_suong: 2,
+  den_da: 1,
+  ban_dan: 1,
+};
+
 export const HINH = {
   nen_khe: { dang: 1, ve: nenKhe },
   da_khe: { dang: 3, ve: daKhe },

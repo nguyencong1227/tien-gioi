@@ -21,12 +21,19 @@ export interface PropArt {
   /** Hình chính cũng nằm trên đất (trận đồ): không bao giờ che người. */
   flat: boolean;
 }
-export type PropSheet = ReadonlyMap<PropKindId, PropArt>;
+export interface PropSheet {
+  kinds: ReadonlyMap<PropKindId, PropArt>;
+  /** Hình xếp cảnh của vùng ẩn (`hidden-dressing.ts`): tên -> các khung. */
+  frames: ReadonlyMap<string, readonly PropRectPx[]>;
+}
 
 /** Trên lớp ô và lớp nước (-8), dưới mọi thực thể: cùng mức với cảnh không chặn của `WorldScene.createSceneryTrees`. */
 export const PROP_FLAT_DEPTH = -7.9;
 
 export const propTextureKey = (mapId: string): string => `map-props:${mapId}`;
+
+/** Gói chứa tờ vật của bản đồ: luôn là gói của CHÍNH nó, kể cả khi nền mượn của vùng khác (`mapArtId`). */
+export const propPackId = (mapId: string): string => `map:${mapId}`;
 
 /** Tên tệp trong gói (tương đối với `/packs/`); id lạ thì `null`. */
 export function propPackPaths(mapId: string): { json: string; image: string } | null {
@@ -41,11 +48,19 @@ function rectOf(v: unknown): PropRectPx | undefined {
   return ok && (w as number) > 0 && (h as number) > 0 ? ({ x, y, w, h } as PropRectPx) : undefined;
 }
 
-/** Đọc `props.json` (`{ kinds: { <loại>: { frame, ground?, flat? } } }`). Không bao giờ ném lỗi. */
+/** Đọc `props.json` (`{ kinds: { <loại>: { frame, ground?, flat? } }, frames?: { <tên>: [khung] } }`). Không bao giờ ném lỗi. */
 export function propSheetFromJson(raw: unknown): PropSheet {
   const out = new Map<PropKindId, PropArt>();
-  const kinds = (raw as { kinds?: unknown } | null | undefined)?.kinds;
-  if (!kinds || typeof kinds !== "object") return out;
+  const frames = new Map<string, readonly PropRectPx[]>();
+  const sheet = { kinds: out, frames };
+  const file = raw as { kinds?: unknown; frames?: unknown } | null | undefined;
+  if (file?.frames && typeof file.frames === "object")
+    for (const [name, list] of Object.entries(file.frames)) {
+      const rects = Array.isArray(list) ? list.map(rectOf) : [];
+      if (rects.length > 0 && rects.every((r) => r !== undefined)) frames.set(name, rects);
+    }
+  const kinds = file?.kinds;
+  if (!kinds || typeof kinds !== "object") return sheet;
   for (const id of Object.keys(PROP_KINDS) as PropKindId[]) {
     if (!Object.hasOwn(kinds, id)) continue;
     const k = (kinds as Record<string, Record<string, unknown> | null>)[id];
@@ -54,7 +69,7 @@ export function propSheetFromJson(raw: unknown): PropSheet {
     const ground = rectOf(k?.ground);
     out.set(id, { frame, ...(ground ? { ground } : {}), flat: k?.flat === true });
   }
-  return out;
+  return sheet;
 }
 
 export interface PropSprite {
@@ -78,7 +93,7 @@ export function planMapProps(
 ): PropSprite[] {
   const out: PropSprite[] = [];
   for (const p of props) {
-    const art = sheet.get(p.kind);
+    const art = sheet.kinds.get(p.kind);
     if (!art || !frameInsideImage(art.frame, image.width, image.height)) continue;
     const scale = PROP_KINDS[p.kind].w / art.frame.w;
     if (art.ground && frameInsideImage(art.ground, image.width, image.height))

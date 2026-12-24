@@ -70,7 +70,7 @@ describe("planMapProps", () => {
 describe("propSheetFromJson", () => {
   it("tệp lạ: không ném lỗi, chỉ giữ loại đúng dạng", () => {
     for (const raw of [undefined, null, 1, "x", [], {}, { kinds: null }, { kinds: 3 }])
-      expect(propSheetFromJson(raw).size).toBe(0);
+      expect(propSheetFromJson(raw).kinds.size).toBe(0);
     const f = { x: 0, y: 0, w: 8, h: 8 };
     for (const frame of [
       null,
@@ -80,9 +80,15 @@ describe("propSheetFromJson", () => {
       { ...f, h: 1.5 },
       { ...f, y: "0" },
     ])
-      expect(propSheetFromJson({ kinds: { [KIND]: { frame } } }).size).toBe(0);
+      expect(propSheetFromJson({ kinds: { [KIND]: { frame } } }).kinds.size).toBe(0);
     const kinds = { la: { frame: f }, constructor: { frame: f }, [KIND]: { frame: f, ground: 5 } };
-    expect([...propSheetFromJson({ kinds })]).toEqual([[KIND, { frame: f, flat: false }]]);
+    expect([...propSheetFromJson({ kinds }).kinds]).toEqual([[KIND, { frame: f, flat: false }]]);
+  });
+
+  it("hình xếp cảnh: một khung sai thì bỏ cả tên đó", () => {
+    const f = { x: 0, y: 0, w: 8, h: 8 };
+    const { frames } = propSheetFromJson({ frames: { a: [f, f], b: [f, null], c: [], d: 1 } });
+    expect([...frames]).toEqual([["a", [f, f]]]);
   });
 
   it("đường dẫn gói chỉ nhận id bản đồ thường", () => {
@@ -114,10 +120,11 @@ describe("nối ở WorldScene", () => {
     return src.slice(i, src.indexOf("\n  }\n", i));
   };
   it("xin hình lúc dựng cảnh, lúc đổi bản đồ và khi gói về muộn", () => {
-    expect(src.match(/this\.refreshMapVisual\(\);\s*this\.refreshMapProps\(\);/g)).toHaveLength(3);
+    expect(src.match(/this\.refreshMapVisual\(\);\s*this\.refreshMapProps\(\);/g)).toHaveLength(2);
+    expect(src).toContain("if (id === propPackId(this.map.def.id)) this.refreshMapProps();");
   });
   it("rời bản đồ thì huỷ hình và bỏ lần tải dở; vật đứng vào bộ mờ che người", () => {
-    expect(than("dropMapVisual")).toContain("this.dropMapProps(keepTexture);");
+    expect(than("dropMapVisual")).toContain("this.dropMapProps();");
     expect(than("dropMapProps")).toMatch(/this\.propsSeq\+\+;[\s\S]*p\.im\.destroy\(\)/);
     expect(than("refreshMapProps")).toContain("this.buildOccluders();");
     expect(than("buildOccluders")).toContain("if (p.standing) standing.push(p.im);");

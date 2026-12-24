@@ -17,6 +17,7 @@
 - **Tượng thu hút quái (`totem.taunt`) đã có tác dụng (#1119):** quái thường trong tầm tượng quay sang đánh tượng, tượng hết hạn thì quay lại người chơi; trùm không bị hút. Chưa có chiêu nào trong game dùng cờ này nên người chơi chưa thấy thay đổi.
 
 ### Client
+- **Vùng ẩn Hàn Mai Lư có cảnh riêng (J, #2663; CHỜ người dùng duyệt hình):** vách băng quanh thạch thất, tùng / mai / đá phủ tuyết quanh lư, đặt đúng trên các ô vốn đã chặn (`gfx/hidden-dressing.ts`); va chạm không đổi. Tờ hình ở gói riêng `map:han_mai_lu`, chỉ tải khi vào vùng.
 - **Bộ hình vẽ thử cho vùng ẩn Hàn Mai Lư (J, #2655, QUYET_DINH_M3 mục 96.6; game CHƯA đổi):** 18 loại hình ở `client/scripts/canh-quan/vung/han-mai-lu.mjs` (lư tranh, mai cổ, cửa thạch thất, băng trận, đài truyền thừa, lối vào giấu trong đá núi) và hai phối cảnh cho người dùng xem trước (mọi khe đá `da_khe` mang cùng một hình và cùng dấu hiệu, theo số liệu A chốt ở #2790); chưa đăng ký vào bản đồ nào.
 - **Vẽ được vật đặt tay của bản đồ (J, #2663; game CHƯA đổi vì chưa bản đồ nào có vật và chưa có tờ hình):** lư, cửa thất, trận đồ, khe đá trong `MapDef.props` lấy hình từ `props.png` + `props.json` của gói bản đồ, cỡ theo `PROP_KINDS` nên khớp vùng chặn; vật cao che người thì mờ như cây. Vùng ẩn mượn cảnh của vùng gốc (`gfx/hidden-map-art.ts`).
 - **Gói quái nhiều khung nhẹ hơn (J, tiếp #2762; chỉ công cụ, game CHƯA đổi vì chưa có hình nào được tick):** công cụ đóng gói cắt lề trong suốt của từng khung và xếp chặt hơn: 103 loài từ 29 còn 24 gói, bộ nhớ ảnh giảm khoảng 37 %.
