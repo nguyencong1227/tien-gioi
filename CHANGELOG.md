@@ -17,6 +17,7 @@
 - **Tượng thu hút quái (`totem.taunt`) đã có tác dụng (#1119):** quái thường trong tầm tượng quay sang đánh tượng, tượng hết hạn thì quay lại người chơi; trùm không bị hút. Chưa có chiêu nào trong game dùng cờ này nên người chơi chưa thấy thay đổi.
 
 ### Client
+- **Tám chân dung hộp thoại lô bốn (I, #2378; chỉ hình ở trang duyệt, game CHƯA đổi):** Lạc Thanh Sơn, Lỗ Trọng, Đàm bà, Cố Tẫn, Thanh Tố, Tạ Hoài Chu, Mặc Lão Thiết, Hải Lão Thiết (thẻ CD-20..27). Mọi NPC có thân tự làm (NPC-01..28, trừ bảng cáo thị) nay đều có chân dung chờ duyệt.
 - **Năm chân dung hộp thoại lô ba (I, #2378; chỉ hình ở trang duyệt, game CHƯA đổi):** Đồng Lão Thiết, Ngô Cự, Chu Bách Lượng, Đỗ Thập Tam Nương, Đoan Mộc Thu (thẻ CD-15..19). Năm người này trước giờ chưa có chân dung.
 - **Gói quái nhiều khung nhẹ hơn (J, tiếp #2762; chỉ công cụ, game CHƯA đổi vì chưa có hình nào được tick):** công cụ đóng gói cắt lề trong suốt của từng khung và xếp chặt hơn: 103 loài từ 29 còn 24 gói, bộ nhớ ảnh giảm khoảng 37 %.
 - **Quái nhiều khung không bị gói hình cũ ghi đè (J, #2659; game CHƯA đổi vì chưa có gói nào):** gói hình cũ tải xong sau gói chuyển động thì quái giữ hình mới; trước đây chế độ giảm chuyển động kẹt ở hình cũ.

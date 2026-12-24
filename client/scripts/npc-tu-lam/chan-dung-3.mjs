@@ -4,10 +4,10 @@ import { buou, dai, nep, soi, Tranh, VIEN } from "./chan-dung-khung.mjs";
 import { BAC, coAo, cungTayAo, DA, DEN, GO, gui, mat, namNgon, than, THEP, trucRau, VANG } from "./chan-dung.mjs"; // prettier-ignore
 import { gay, kep, long, NAU, NGOC, P, tapDe } from "./chan-dung-2.mjs";
 
-const DA_NU = dai(0x9a5a4c, 0xf0c4a4, 0xffeedc);
+export const DA_NU = dai(0x9a5a4c, 0xf0c4a4, 0xffeedc);
 
 /** Đoạn THẲNG liền nét (bút `net` lấy ít mẫu nên đoạn dài bị đứt chấm). */
-const thang = (t, [x0, y0], [x1, y1], mau, rong, trong) => {
+export const thang = (t, [x0, y0], [x1, y1], mau, rong, trong) => {
   const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 8));
   const p = Array.from({ length: n + 1 }, (_, i) => [x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n]); // prettier-ignore
   t.net(p, mau, rong, trong);

@@ -16306,6 +16306,126 @@
           "ngay": "2026-12-05"
         }
       ]
+    },
+    "CD-20": {
+      "doi_tuong": "Chân dung hộp thoại: Lạc Thanh Sơn",
+      "nhom": "NPC",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CD-20/T.png",
+          "chu_thich": "lão tiều phu: nón lá, râu bạc dài, áo vải nâu vá, đòn gánh tre ngang vai treo hai bó củi, rìu cắm trong bó bên phải",
+          "co_goc": [128, 128],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CD-21": {
+      "doi_tuong": "Chân dung hộp thoại: Lỗ Trọng",
+      "nhom": "NPC",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CD-21/T.png",
+          "chu_thich": "đô úy giữ cổng nam: mũ trụ thép ngù đỏ, râu quai nón đen, giáp vảy, áo choàng đỏ, đao bản lớn dựng bên vai",
+          "co_goc": [128, 128],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CD-22": {
+      "doi_tuong": "Chân dung hộp thoại: Đàm bà",
+      "nhom": "NPC",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CD-22/T.png",
+          "chu_thich": "BÀ lão bán đèn: khăn đỏ gạch trùm đầu thắt dưới cằm, tóc bạc rẽ ngôi, sào treo hai đèn lồng đỏ thắp sáng",
+          "co_goc": [128, 128],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CD-23": {
+      "doi_tuong": "Chân dung hộp thoại: Cố Tẫn",
+      "nhom": "NPC",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CD-23/T.png",
+          "chu_thich": "lính ải trẻ: tóc đuôi ngựa buộc cao, dải trán đỏ, sẹo trên má, giáp cũ nứt, tay miết đá mài trên lưỡi đao toé lửa",
+          "co_goc": [128, 128],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CD-24": {
+      "doi_tuong": "Chân dung hộp thoại: Thanh Tố",
+      "nhom": "NPC",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CD-24/T.png",
+          "chu_thich": "NỮ đạo cô dò tin: mũ trùm tím nẹp trắng, mạng mỏng che nửa mặt, hai ngón kẹp mảnh sổ xé dính máu, phất trần trắng sau vai",
+          "co_goc": [128, 128],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CD-25": {
+      "doi_tuong": "Chân dung hộp thoại: Tạ Hoài Chu",
+      "nhom": "NPC",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CD-25/T.png",
+          "chu_thich": "phong chủ ghi sổ: mũ quan đen hai cánh ngang, mặt tái, ria rủ râu dê, áo đen viền đỏ, sổ mở, bút lông nhỏ giọt mực đỏ đen",
+          "co_goc": [128, 128],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CD-26": {
+      "doi_tuong": "Chân dung hộp thoại: Mặc Lão Thiết",
+      "nhom": "NPC",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CD-26/T.png",
+          "chu_thich": "thợ rèn đồ đeo: kính vành đồng đẩy lên trán, râu xám chẻ đôi, tạp dề da cài búa nhỏ, tay giơ ngọc bội đỏ treo dây",
+          "co_goc": [128, 128],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CD-27": {
+      "doi_tuong": "Chân dung hộp thoại: Hải Lão Thiết",
+      "nhom": "NPC",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CD-27/T.png",
+          "chu_thich": "thợ rèn bến nước: khăn vảy giao long đuôi vây cá, râu dài xanh bạc, tạp dề da cá, lưỡi kiếm nung lửa xanh, chậu lửa ma",
+          "co_goc": [128, 128],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
     }
   }
 }

@@ -1738,6 +1738,51 @@ function tongVanHac() {
   return t.s;
 }
 
+/** Nón lá rộng vành: mặt dưới tối rồi chóp đan. */
+export function nonLa(t) {
+  const NON = dai(0x6a4c1c, 0xd0a850, 0xfff0b0);
+  t.hinh(
+    [
+      [14, 36],
+      [40, 28],
+      [66, 26],
+      [94, 28],
+      [118, 34],
+      [96, 40],
+      [66, 37],
+      [38, 41],
+    ],
+    dai(0x2c1c10, 0x5c4424, 0x8c6c38),
+    { phong: 6 },
+  );
+  t.hinh(
+    [
+      [64, 0],
+      [90, 18],
+      [121, 34],
+      [92, 32],
+      [66, 31],
+      [38, 33],
+      [10, 37],
+      [38, 18],
+    ],
+    NON,
+    {
+      phong: 16,
+      thang: true,
+      them: (x, y) => {
+        const g = Math.atan2(x - 64, y + 4) * 15;
+        const r = Math.hypot((x - 64) * 0.55, y + 4);
+        return (
+          (Math.abs(g - Math.round(g)) < 0.16 ? -0.2 : 0) +
+          (r % 8 < 1.2 ? -0.24 : 0) -
+          (x - 64) * 0.004
+        );
+      },
+    },
+  );
+  t.bauDuc(64, 2, 4, 3.6, GO, { phong: 4 });
+}
 /** CD-07 Phó Quang, lái buôn Vọng Sương: nón lá rộng vành, râu hoa râm, áo tím xám, gùi hàng, xâu tiền. */
 function phoQuang() {
   const t = new Tranh();
@@ -1831,49 +1876,7 @@ function phoQuang() {
     0x9a2a28,
     1.6,
   );
-  // nón lá: mặt dưới tối rồi chóp
-  const NON = dai(0x6a4c1c, 0xd0a850, 0xfff0b0);
-  t.hinh(
-    [
-      [14, 36],
-      [40, 28],
-      [66, 26],
-      [94, 28],
-      [118, 34],
-      [96, 40],
-      [66, 37],
-      [38, 41],
-    ],
-    dai(0x2c1c10, 0x5c4424, 0x8c6c38),
-    { phong: 6 },
-  );
-  t.hinh(
-    [
-      [64, 0],
-      [90, 18],
-      [121, 34],
-      [92, 32],
-      [66, 31],
-      [38, 33],
-      [10, 37],
-      [38, 18],
-    ],
-    NON,
-    {
-      phong: 16,
-      thang: true,
-      them: (x, y) => {
-        const g = Math.atan2(x - 64, y + 4) * 15;
-        const r = Math.hypot((x - 64) * 0.55, y + 4);
-        return (
-          (Math.abs(g - Math.round(g)) < 0.16 ? -0.2 : 0) +
-          (r % 8 < 1.2 ? -0.24 : 0) -
-          (x - 64) * 0.004
-        );
-      },
-    },
-  );
-  t.bauDuc(64, 2, 4, 3.6, GO, { phong: 4 });
+  nonLa(t);
   xauTien(t, 106, 98, DA.gia, namNgon);
   cungTayAo(t, TX, VANG);
   return t.s;
