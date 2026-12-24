@@ -52,5 +52,9 @@ describe("LootDepth: đồ rơi sau vật cảnh (#2777)", () => {
     expect(s).toContain("this.lootDepth = new LootDepth(this.visualTrees.map(occluderOfImage)");
     expect(s).toMatch(/this\.occ = undefined;[^\n]*\n\s*this\.lootDepth = undefined;/);
     expect(s).not.toMatch(/setDepth\(l\.y - 2\)/);
+    // viền cảnh báo đòn: chỉ khi có cây phủ, ngay trên tán cây
+    expect(s).toMatch(
+      /canopyDepth: \(x, y, r\) =>\s*this\.lootDepth\?\.phu\(x, y, r\) \? visualOverDepth\(this\.map\.worldH\) \+ 0\.005 : null/,
+    );
   });
 });
