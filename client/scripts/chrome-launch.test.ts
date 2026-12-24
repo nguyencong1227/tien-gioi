@@ -215,7 +215,13 @@ async function runGuard(mode: "exit" | "throw" | "wait", signal?: NodeJS.Signals
       expect(alive(info.pid), "Chrome giả phải đang sống trước khi ngắt").toBe(true);
       proc.kill(signal);
     }
-    const ex = await exited;
+    // Hạn chờ có giới hạn: tín hiệu bị nuốt thì node con không bao giờ thoát; ném lỗi để `finally` bên dưới còn kịp kill nó.
+    const ex = await Promise.race([
+      exited,
+      new Promise<never>((_, rej) => {
+        setTimeout(() => rej(new Error("node con không thoát sau 8 s")), 8000).unref();
+      }),
+    ]);
     // Chờ theo điều kiện (không `sleep` cố định): cả nhóm chết và hồ sơ tạm biến mất.
     for (let i = 0; i < 50 && (alive(info.pid) || alive(info.child) || existsSync(info.tmp)); i++) {
       await new Promise((r) => setTimeout(r, 100));
