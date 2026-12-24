@@ -3446,6 +3446,83 @@
         }
       ]
     },
+    "Q-48": {
+      "doi_tuong": "Tàn Ảnh Hạt",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-48/hien-tai.png",
+        "chu_thich": "đang mượn hình Huyết Vĩ Hạt đổi màu",
+        "co_goc": [87, 58]
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-48/U.png",
+          "chu_thich": "Tàn Ảnh Hạt 83x58, 39 khung: thở, bò, chạy, gồng rồi lao bổ đuôi, trúng đòn, chết lật ngửa rã khói, tan khói rồi tụ lại; bóng tím gần đen, kẽ giáp rỉ sáng, đuôi nhỏ khói",
+          "co_goc": [83, 58],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Tan khói",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 54.18,
+            "di": {
+              "tru": 0.62,
+              "sai": 7.74,
+              "quang": 12.5
+            },
+            "chay": {
+              "tru": 0.5,
+              "sai": 12.04,
+              "quang": 24.1
+            }
+          },
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
     "Q-49": {
       "doi_tuong": "Ngân Hồ",
       "nhom": "Q",
