@@ -19,7 +19,7 @@ name: Đo cặp cảnh quan (perf-scenery)
 # - Vì vậy CỔNG CỨNG CI = draw call + heap (+ ready / tierActual), `strict_js` mặc định `false`
 #   và truyền `--js-report-only` / `PERF_JS_REPORT_ONLY=1` để JS p95 LUÔN chỉ báo + cảnh báo
 #   không phụ thuộc ngưỡng `load > 4`. Giữ tuỳ chọn `strict_js: true` để thử lại trên runner rảnh.
-# - Ngân sách thời gian: `timeout-minutes: 50` (nâng 30 -> 40 -> 50 sau khi #2264 thêm thảm 16x16
+# - Ngân sách thời gian: `timeout-minutes: 60` (50 -> 60 khi lên 15 bản đồ; trước đó nâng 30 -> 40 -> 50 sau khi #2264 thêm thảm 16x16
 #   vào `DRAWABLE_GROUPS` đẩy job `high` lên `30m11s` ở SwiftShader 4,3 FPS, kết hợp nới hạn chờ
 #   `pairReady` 30 s -> 60 s để lượt `han_van` không bị cắt non khi còn huỷ cây cũ).
 on:
@@ -69,10 +69,10 @@ jobs:
     # (`isUltraCapable` ở `client/src/gfx/quality.ts`), trên runner CI không có GPU sẽ âm thầm hạ bậc
     # và bị `tierMismatchNote` đánh hỏng. Chia ma trận theo bậc (3 job song song) để mỗi job đo đủ
     # 15 bản đồ + ca camera rừng dày (`kiem_trach-rung-day`) x 3 lượt = 96 lần Chrome (12 bản đồ, 78 lần: ~14-35 phút)
-    # (đặt `timeout-minutes: 50` cho job `high` — đã 30m11s ở lượt 50448175338 sau thảm #2264 và hạn chờ `pairReady` 60 s), KHÔNG thử lại (`no_retry`).
+    # (đặt `timeout-minutes: 60` cho job `high`: 50 -> 60 khi thêm ba bản đồ; lượt 12 bản đồ 51464791532 dài 37 phút — đã 30m11s ở lượt 50448175338 sau thảm #2264 và hạn chờ `pairReady` 60 s), KHÔNG thử lại (`no_retry`).
     name: Cảnh quan perf (${{ matrix.tier }})
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
