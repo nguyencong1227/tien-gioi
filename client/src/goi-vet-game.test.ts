@@ -1,5 +1,5 @@
 // Sáu tờ vệt chiêu bám neo cỡ U 40x52 nằm TRONG GAME (#2365 PR 3): `client/public/assets/avatar-fx/<cỡ>/` là bản SAO BYTE-GIỐNG của `docs/art/ngoai-hinh/fx/<cỡ>/` (nguồn sinh:
-// `client/scripts/avatar/fx-*.mjs`, Dev I). Cờ `?avatar=lop` MẶC ĐỊNH TẮT nên chỉ tải lười khi bật; test canh hai bản không lệch và `FxTrailStore` sẽ tìm thấy đủ tệp nó hỏi.
+// `client/scripts/avatar/fx-*.mjs`, Dev I). Gói được tải lười (`?avatar=cu` thì không tải); test canh hai bản không lệch và `FxTrailStore` sẽ tìm thấy đủ tệp nó hỏi.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

@@ -10,6 +10,7 @@ import {
   LOOK_PALETTE_MAX,
   LOOK_STR_MAX,
   PALETTE_LOOK_KEYS,
+  SKIN_TONE_COUNT,
   decodeLook,
   defaultLook,
   displayLook,
@@ -161,14 +162,18 @@ describe("LOOK_KEYS", () => {
       expect((CODE_LOOK_KEYS as readonly string[]).includes(k)).toBe(false);
   });
 
-  it("chế độ đổi: tạo = mọi ô; tiệm tóc không đụng da / ngoại trang; tủ đồ không đụng da / mặt / tóc / mắt", () => {
+  it("chế độ đổi: tạo = mọi ô; tiệm tóc = năm ô gốc (có da), không đụng ngoại trang; tủ đồ = năm ô gốc + mọi ô ngoại trang + nhuộm (A chốt 24/12, #2658)", () => {
+    const ROOT = ["skin", "face", "eyeColor", "hair", "hairColor"] as const;
     expect(LOOK_MODE_KEYS.create).toEqual(LOOK_KEYS);
-    expect(LOOK_MODE_KEYS.salon).not.toContain("skin");
+    expect([...LOOK_MODE_KEYS.salon]).toEqual([...ROOT]);
     expect(LOOK_MODE_KEYS.salon).not.toContain("outfit");
-    for (const k of ["skin", "face", "eyeColor", "hair", "hairColor"] as const)
-      expect(LOOK_MODE_KEYS.wear).not.toContain(k);
-    // hai chế độ đổi sau tạo không chồng nhau: một ô chỉ có MỘT đường đổi
-    for (const k of LOOK_MODE_KEYS.salon) expect(LOOK_MODE_KEYS.wear).not.toContain(k);
+    for (const k of ROOT) expect(LOOK_MODE_KEYS.wear).toContain(k);
+    // tủ đồ = MỌI ô (không còn ô nào chỉ có ở tạo nhân vật: giới tính không phải một ô của `Look`)
+    expect([...LOOK_MODE_KEYS.wear].sort()).toEqual([...LOOK_KEYS].sort());
+    // tủ đồ gồm trọn bộ của tiệm tóc; không ô nào lặp trong một chế độ
+    for (const k of LOOK_MODE_KEYS.salon) expect(LOOK_MODE_KEYS.wear).toContain(k);
+    for (const m of ["create", "salon", "wear"] as const)
+      expect(new Set(LOOK_MODE_KEYS[m]).size).toBe(LOOK_MODE_KEYS[m].length);
   });
 });
 
@@ -396,12 +401,25 @@ describe("sanitizeLook: chế độ tủ đồ (wear)", () => {
     expect(sanitizeLook({ face: 0, hair: 0 }, ctx("create")).hair).toBe(1);
   });
 
-  it("tủ đồ không đổi được da / mặt / mắt / tóc / màu tóc (ô gốc nằm ngoài chế độ)", () => {
+  it("tủ đồ đổi được da / mặt / mắt / tóc / màu tóc (ô gốc, #2658): bảng màu theo khoảng, ô mã theo sở hữu + hợp giới", () => {
     const out = sanitizeLook(
       { skin: 5, face: 3, eyeColor: 4, hair: 1, hairColor: 6, outfit: 1 },
       ctx("wear", { owned: SHOP }),
     );
-    expect(out).toEqual({ ...prev, outfit: 1 });
+    expect(out).toEqual({
+      ...prev,
+      skin: 5,
+      face: 3,
+      eyeColor: 4,
+      hair: 1,
+      hairColor: 6,
+      outfit: 1,
+    });
+    // mặt bán chưa mua thì bị bác (như ở tiệm tóc); ô bảng màu ngoài khoảng bị bác
+    const bad = sanitizeLook({ skin: SKIN_TONE_COUNT, face: 3, hairColor: -1 }, ctx("wear"));
+    expect(bad).toEqual(prev);
+    // mặt / tóc không có "0": gửi 0 thì giữ giá trị hiện có
+    expect(sanitizeLook({ face: 0, hair: 0 }, ctx("wear"))).toEqual(prev);
   });
 
   it("màu nhuộm: 0..16 nhận, 17 trở lên / âm / lẻ bị bác", () => {
@@ -415,12 +433,12 @@ describe("sanitizeLook: chế độ tủ đồ (wear)", () => {
 });
 
 describe("sanitizeLook: chế độ tiệm tóc (salon) và tạo nhân vật (create)", () => {
-  it("tiệm tóc đổi mặt / mắt / tóc / màu tóc (mục có sở hữu), KHÔNG đổi da và ngoại trang", () => {
+  it("tiệm tóc đổi da / mặt / mắt / tóc / màu tóc (mục có sở hữu), KHÔNG đổi ngoại trang", () => {
     const out = sanitizeLook(
       { skin: 6, face: 3, eyeColor: 5, hair: 1, hairColor: 8, outfit: 1 },
       ctx("salon", { owned: SHOP }),
     );
-    expect(out).toMatchObject({ skin: 0, face: 3, eyeColor: 5, hairColor: 8, outfit: 0 });
+    expect(out).toMatchObject({ skin: 6, face: 3, eyeColor: 5, hairColor: 8, outfit: 0 });
     // mặt bán chưa mua thì bị bác
     expect(sanitizeLook({ face: 3 }, ctx("salon")).face).toBe(1);
   });

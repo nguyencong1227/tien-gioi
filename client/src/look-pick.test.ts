@@ -16,14 +16,16 @@ import {
 } from "@tien-gioi/shared";
 import {
   LOOK_KEY_LABELS,
+  LOOK_TAB_DEFS,
   PENDING_LOOK_KEY,
   clearPendingLook,
   lookChoiceLabel,
   lookOptions,
+  lookTabs,
   normalizeCreateLook,
   pickableLookKeys,
   readPendingLook,
-  stepLook,
+  setLookChoice,
   writePendingLook,
   type LookStorage,
 } from "./look-pick";
@@ -163,56 +165,68 @@ describe("pickableLookKeys", () => {
   });
 });
 
-describe("stepLook", () => {
+describe("setLookChoice", () => {
   const base = defaultLook("nu", TABLE);
 
-  it("tiến / lui và đi vòng ở hai đầu", () => {
-    expect(stepLook(base, "skin", 1, "nu", TABLE).skin).toBe(1);
-    expect(stepLook(base, "skin", -1, "nu", TABLE).skin).toBe(SKIN_TONE_COUNT - 1);
-    const last = { ...base, skin: SKIN_TONE_COUNT - 1 };
-    expect(stepLook(last, "skin", 1, "nu", TABLE).skin).toBe(0);
-    // nhuộm: 0 -> 1 ... 16 -> 0
-    expect(stepLook({ ...base, dyeA: DYE_COLOR_COUNT }, "dyeA", 1, "nu", TABLE).dyeA).toBe(0);
+  it("đặt thẳng một lựa chọn hợp lệ (ô màu, ô mã, nhuộm) và chỉ đổi đúng ô đó", () => {
+    expect(setLookChoice(base, "skin", 5, "nu", TABLE)).toEqual({ ...base, skin: 5 });
+    expect(setLookChoice(base, "outfit", 5, "nu", TABLE)).toEqual({ ...base, outfit: 5 });
+    expect(setLookChoice(base, "hair", 3, "nu", TABLE)).toEqual({ ...base, hair: 3 });
+    expect(setLookChoice(base, "dyeA", DYE_COLOR_COUNT, "nu", TABLE).dyeA).toBe(DYE_COLOR_COUNT);
+    // về "Theo trang bị" / "Màu gốc"
+    expect(setLookChoice({ ...base, outfit: 5 }, "outfit", 0, "nu", TABLE).outfit).toBe(0);
+    expect(setLookChoice({ ...base, dyeB: 4 }, "dyeB", 0, "nu", TABLE).dyeB).toBe(0);
   });
 
-  it("ô mã: đi theo danh sách lựa chọn (0, 5) chứ không theo số liên tiếp", () => {
-    const a = stepLook(base, "outfit", 1, "nu", TABLE);
-    expect(a.outfit).toBe(5);
-    expect(stepLook(a, "outfit", 1, "nu", TABLE).outfit).toBe(0);
-    expect(stepLook(a, "outfit", -1, "nu", TABLE).outfit).toBe(0);
-    expect(stepLook(base, "hair", 1, "nu", TABLE).hair).toBe(3);
-  });
-
-  it("giá trị hiện tại không có trong danh sách (đổi giới): tiến nhảy về đầu, lui nhảy về cuối", () => {
-    const wrong = { ...base, hair: 1 }; // tóc nam, nhưng đang là nữ
-    expect(stepLook(wrong, "hair", 1, "nu", TABLE).hair).toBe(2);
-    expect(stepLook(wrong, "hair", -1, "nu", TABLE).hair).toBe(3);
-  });
-
-  it("không đổi khi ô chỉ có một lựa chọn, hướng 0 / NaN, hoặc khoá lạ; luôn trả đối tượng MỚI và không sửa đầu vào", () => {
-    const before = JSON.stringify(base);
+  it("giá trị KHÔNG nằm trong lựa chọn thì không đổi: mã bán / đã gỡ / sai giới, số lẻ / âm / NaN / vượt bảng màu, khoá lạ", () => {
     for (const r of [
-      stepLook(base, "hat", 1, "nu", TABLE),
-      stepLook(base, "skin", 0, "nu", TABLE),
-      stepLook(base, "skin", Number.NaN, "nu", TABLE),
-      stepLook(base, "constructor" as never, 1, "nu", TABLE),
+      setLookChoice(base, "face", 3, "nu", TABLE), // mặt C là hàng bán, không chọn được lúc tạo
+      setLookChoice(base, "hair", 1, "nu", TABLE), // tóc nam trên thân nữ
+      setLookChoice(base, "hair", 4, "nu", TABLE), // tóc đã gỡ
+      setLookChoice(base, "outfit", 6, "nu", TABLE), // áo bán
+      setLookChoice(base, "skin", SKIN_TONE_COUNT, "nu", TABLE),
+      setLookChoice(base, "skin", -1, "nu", TABLE),
+      setLookChoice(base, "skin", 1.5, "nu", TABLE),
+      setLookChoice(base, "skin", Number.NaN, "nu", TABLE),
+      setLookChoice(base, "dyeA", DYE_COLOR_COUNT + 1, "nu", TABLE),
+      setLookChoice(base, "constructor" as never, 1, "nu", TABLE),
     ]) {
       expect(r).toEqual(base);
-      expect(r).not.toBe(base);
+      expect(r).not.toBe(base); // luôn đối tượng MỚI
     }
-    stepLook(base, "skin", 1, "nu", TABLE);
+  });
+
+  it("không sửa đầu vào", () => {
+    const before = JSON.stringify(base);
+    setLookChoice(base, "skin", 3, "nu", TABLE);
     expect(JSON.stringify(base)).toBe(before);
   });
+});
 
-  it("hướng 0 không đổi gì, kể cả khi giá trị hiện tại không có trong danh sách (không nhảy về cuối)", () => {
-    const wrong = { ...base, hair: 1 }; // tóc nam, nhưng đang là nữ
-    expect(stepLook(wrong, "hair", 0, "nu", TABLE)).toEqual(wrong);
-    expect(stepLook({ ...base, skin: 5 }, "skin", 0, "nu", TABLE).skin).toBe(5);
+describe("lookTabs", () => {
+  it("mỗi LookKey thuộc đúng MỘT thẻ (thêm ô mới ở shared/ mà quên xếp vào LOOK_TAB_DEFS thì đỏ)", () => {
+    const seen = LOOK_TAB_DEFS.flatMap((t) => t.keys);
+    expect(new Set(seen).size).toBe(seen.length);
+    expect([...seen].sort()).toEqual([...LOOK_KEYS].sort());
+    expect(new Set(LOOK_TAB_DEFS.map((t) => t.id)).size).toBe(LOOK_TAB_DEFS.length);
   });
 
-  it("hướng lớn / nhỏ vẫn chỉ nhích một nấc", () => {
-    expect(stepLook(base, "skin", 99, "nu", TABLE).skin).toBe(1);
-    expect(stepLook(base, "skin", -99, "nu", TABLE).skin).toBe(SKIN_TONE_COUNT - 1);
+  it("chỉ giữ ô chọn được lúc tạo và bỏ thẻ rỗng, theo thứ tự thẻ", () => {
+    const nu = lookTabs("nu", TABLE);
+    expect(nu.map((t) => t.id)).toEqual(["than", "toc", "y-phuc", "nhuom"]); // nữ có áo khởi đầu; không có thẻ phụ kiện
+    expect(nu.find((t) => t.id === "than")!.keys).toEqual(["skin", "face", "eyeColor"]);
+    expect(nu.find((t) => t.id === "y-phuc")!.keys).toEqual(["outfit"]); // legs / boots / cloak chỉ có "Theo trang bị"
+    // nam: tóc chỉ có một kiểu nhưng còn ô màu tóc; chưa có y phục khởi đầu nên không có thẻ y phục
+    const nam = lookTabs("nam", TABLE);
+    expect(nam.map((t) => t.id)).toEqual(["than", "toc", "nhuom"]);
+    expect(nam.find((t) => t.id === "toc")!.keys).toEqual(["hairColor"]);
+  });
+
+  it("mọi ô chọn được đều nằm trong đúng một thẻ hiện ra", () => {
+    for (const g of ["nam", "nu"] as const) {
+      const inTabs = lookTabs(g, TABLE).flatMap((t) => t.keys);
+      expect([...inTabs].sort()).toEqual([...pickableLookKeys(g, TABLE)].sort());
+    }
   });
 });
 

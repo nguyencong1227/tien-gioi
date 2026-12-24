@@ -934,6 +934,20 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
       "DA-09",
       "DA-10",
       "DH-01",
+      "DH-02",
+      "DH-03",
+      "DH-04",
+      "DH-05",
+      "DH-06",
+      "DH-07",
+      "DH-08",
+      "DH-09",
+      "DH-10",
+      "DH-11",
+      "DH-12",
+      "DH-13",
+      "DH-14",
+      "DH-15",
       "HAT-01",
       "KK-01",
       "NPC-01",
@@ -1306,6 +1320,9 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
       "VP-266",
       "VP-267",
       "VP-268",
+      // Đợt 9 (#2039): 2 kinh quyển lấp ô vô sắc r5-r6 (VP-269/270) thêm vào manifest khi chạy `--tu-lam`
+      "VP-269",
+      "VP-270",
       "X-99",
     ]);
   });
@@ -1336,7 +1353,9 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
       "T-03",
       "T-04",
     ]) {
-      expect(repo.ma[ma], ma).toEqual(made.ma[ma]);
+      // phương án U (nhiều khung, mục 97) do `quai-khung/gen-quai.mjs` sinh, có ca canh riêng ở `quai-khung.test.ts`
+      const t = { ...repo.ma[ma]!, phuong_an: repo.ma[ma]!.phuong_an.filter((p) => p.chu === "T") };
+      expect(t, ma).toEqual(made.ma[ma]);
       expect(
         fs
           .readFileSync(path.join(REPO_DIR, ma, "T.png"))

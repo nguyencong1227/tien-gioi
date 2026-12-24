@@ -2,7 +2,7 @@
 // Kiểm hộp thoại Thợ Tóc (#2000 L5 phần 3 lát 2) trong Chrome thật (phòng giả `?skills=mock&debug=1&avatar=lop`). `COSMETIC_NPCS` rỗng tới khi E thêm NPC thật, nên script mở hộp qua
 // `window.__mockSalon.open({ owned, free, fee, coin })` (gửi tin `wardrobe` mẫu + ví đúng đường tin của cảnh rồi `ui.openSalon("tho_toc")`) và đặt bảng ngoại trang MẪU bằng `__mockSalon.useTable`.
 // Máy chủ giả: đoạn bọc `room.send` ghi lại mọi tin (`window.__sent`); KHÔNG đáp (hộp đóng ngay sau khi gửi, máy chủ thật đáp bằng toast + `wardrobe` + `Player.look`).
-//   Máy tính (chuột + bàn phím): hộp mở, tiêu điểm nằm trong, bốn hàng chọn (mặt, màu mắt, tóc, màu tóc); chưa đổi gì thì nút KHOÁ và nói giá lần đầu; bấm › / ‹ đổi chữ rồi đổi lại thì nút khoá lại;
+//   Máy tính (chuột + bàn phím): hộp mở, tiêu điểm nằm trong, năm hàng chọn (da, mặt, màu mắt, tóc, màu tóc; da từ #2658); chưa đổi gì thì nút KHOÁ và nói giá lần đầu; bấm › / ‹ đổi chữ rồi đổi lại thì nút khoá lại;
 //   mặt bán chưa có KHÔNG nằm trong vòng chọn, tin `wardrobe` mới (đã mua) thì hộp đang mở vẽ lại và mặt đó vào vòng; hết lần miễn phí + thiếu Linh thạch thì nút khoá kèm lý do và bấm (kể cả gỡ `disabled`) KHÔNG gửi gì,
 //   đủ ví thì nút ghi giá; bấm Đổi gửi ĐÚNG một `lookSalon { npcId, look }` (ô ngoài Thợ Tóc giữ nguyên, ô chọn đúng) rồi hộp đóng; Esc / ✕ đóng mà không gửi gì.
 //   Điện thoại (390x844, 320x568, chạm thật): hộp nằm gọn trong màn, mọi nút >= 40 px, chạm › đổi, chạm Đổi gửi tin.
@@ -212,7 +212,7 @@ try {
     fs.mkdirSync(SHOTS, { recursive: true });
     fs.writeFileSync(path.join(SHOTS, name), Buffer.from(png.result.data, "base64"));
   };
-  /** Nút ‹ / › của hàng `key` (mặt `face`, màu mắt `eyeColor`, tóc `hair`, màu tóc `hairColor`). */
+  /** Nút ‹ / › của hàng `key` (da `skin`, mặt `face`, màu mắt `eyeColor`, tóc `hair`, màu tóc `hairColor`). */
   const step = (k, dir) => `#sl-rows [data-salon-key="${k}"][data-salon-step="${dir}"]`;
   const rowOf = (p, label) => p.rows.find((r) => r.label === label);
   /** Gửi tin `wardrobe` mới (đúng đường tin của cảnh) lúc hộp đang mở. */
@@ -239,8 +239,8 @@ try {
   check(p.open && p.uiOpen, "mở hộp Thợ Tóc qua `ui.openSalon`");
   check(p.inside, "tiêu điểm bàn phím nằm TRONG hộp");
   check(
-    p.rows.map((r) => r.label).join() === "Khuôn mặt,Màu mắt,Kiểu tóc,Màu tóc",
-    `bốn hàng chọn theo thứ tự (${p.rows.map((r) => r.label).join()})`,
+    p.rows.map((r) => r.label).join() === "Tông da,Khuôn mặt,Màu mắt,Kiểu tóc,Màu tóc",
+    `năm hàng chọn theo thứ tự, da đứng đầu (#2658) (${p.rows.map((r) => r.label).join()})`,
   );
   check(
     p.applyDisabled &&
@@ -282,7 +282,7 @@ try {
   await waitUntilTrue(
     () =>
       evalJs(
-        `(async () => { const b = document.querySelector('${step("face", 1)}'); if (!b) return false; b.click(); b.click(); return document.querySelector('#sl-rows .look-row .look-value').textContent === 'Mặt bán'; })()`,
+        `(async () => { const b = document.querySelector('${step("face", 1)}'); if (!b) return false; b.click(); b.click(); const row = [...document.querySelectorAll('#sl-rows .look-row')].find((r) => r.querySelector('.look-label').textContent === 'Khuôn mặt'); return row?.querySelector('.look-value').textContent === 'Mặt bán'; })()`,
       ),
     5000,
     100,

@@ -2,7 +2,7 @@
 
 > File này **SINH TỰ ĐỘNG** từ `server/src/balance/so-tay-quai.ts`, đọc dữ liệu thật ở `shared/` (`MONSTERS`, `DROP_TABLES`, `COIN_DROPS`, `ITEMS`, `MONSTER_REALM`, bản đồ).
 > Sau khi sửa số liệu quái / rơi đồ / bản đồ, chạy `npm run so-tay-quai -w server` để cập nhật; test `server/src/balance/so-tay-quai-sync.test.ts` bắt tài liệu lệch bản sinh.
-> Trạng thái: **110 quái**, **531 dòng rơi đồ**.
+> Trạng thái: **110 quái**, **533 dòng rơi đồ**.
 
 ---
 
@@ -302,6 +302,8 @@
 | **Tử Trúc Kiếm Kinh** | `kinh_tu_truc_phi_diep` | Kinh quyển | Tiên phẩm | Dã Lang 0,8% |
 | **Khô Vinh Vạn Mộc Kinh** | `kinh_kho_vinh_nhat_niem` | Kinh quyển | Tiên phẩm | Thủy Thi 0,8% |
 | **Thiên Lôi Chính Pháp** | `kinh_thien_loi_cuu_giang` | Kinh quyển | Tiên phẩm | Huyền Băng Giao 0,8% |
+| **Vạn Hồn Chú** | `kinh_van_hon_chu` | Kinh quyển | Tiên phẩm | Bạch Văn Thiếu Hổ 0,8% |
+| **Khai Thiên Quyền** | `kinh_khai_thien_quyen` | Kinh quyển | Tiên phẩm | Hàn Giao Hộ Vệ 0,8% |
 
 ## Mục 3 — Sách chiêu rơi từ đâu, và soát luật bậc quái
 
@@ -391,11 +393,13 @@
 | **Thái Sơn Áp Đỉnh** | Thái Sơn Áp Đỉnh (`thai_son_ap_dinh`) | Hóa Thần | Tiên phẩm | Thương Nguyệt Lang [Hóa Thần] 1,2%; Thiên Lang Vương [Hóa Thần] 20% |
 | **Thanh Minh Phong Kinh** | Thanh Minh Phong Vũ (`thanh_minh_phong_kinh`) | Hóa Thần | Tiên phẩm | Hắc Phong Lang [Hóa Thần] 0,8% |
 | **Tử Trúc Kiếm Kinh** | Tử Trúc Phi Diệp (`tu_truc_phi_diep`) | Hóa Thần | Tiên phẩm | Dã Lang [Hóa Thần] 0,8% |
+| **Vạn Hồn Chú** | Oán Hồn Xuy Phong (`van_hon_chu`) | Hóa Thần | Tiên phẩm | Bạch Văn Thiếu Hổ [Hóa Thần] 0,8% |
 | **Xích Luyện Ma Đao** | Xích Luyện Đoạn Hồn (`xich_luyen_doan_hon`) | Hóa Thần | Tiên phẩm | Huyết Nguyệt Lang [Hóa Thần] 0,6%; Xích Diễm Lang [Hóa Thần] 1%; Lang Vương [Hóa Thần] 5%; Thiên Lang Vương [Hóa Thần] 20% |
 | **Ám Nguyệt Quyết** | Ám Nguyệt Phược Hồn (`am_nguyet_phuoc_hon`) | Luyện Hư | Tiên phẩm | Thủy Thi [Luyện Hư] 0,8%; Giao Hoàng [Luyện Hư] 20% |
 | **Cửu Minh Chân Kinh** | Cửu Minh Truy Hồn (`cuu_minh_truy_hon`) | Luyện Hư | Tiên phẩm | Nịch Hồn [Luyện Hư] 0,8%; Hải U Linh [Luyện Hư] 1% |
 | **Cửu Thiên Cương Phong** | Cương Phong Liệt Không (`cuu_thien_cuong_phong`) | Luyện Hư | Tiên phẩm | Nịch Hồn [Luyện Hư] 0,8% |
 | **Huyết Sơn Ma Thân** | Huyết Sơn Bất Động (`huyet_son_bat_dong`) | Luyện Hư | Tiên phẩm | Nịch Hồn [Luyện Hư] 0,8% |
+| **Khai Thiên Quyền** | Khai Thiên Nhất Quyền (`khai_thien_quyen`) | Luyện Hư | Tiên phẩm | Hàn Giao Hộ Vệ [Luyện Hư] 0,8% |
 | **Khô Vinh Vạn Mộc Kinh** | Khô Vinh Nhất Niệm (`kho_vinh_nhat_niem`) | Luyện Hư | Tiên phẩm | Thủy Thi [Luyện Hư] 0,8% |
 | **Phần Thiên Chân Hỏa** | Phần Thiên Liệt Diễm (`phan_thien_liet_diem`) | Luyện Hư | Tiên phẩm | Hàn Giao Ấu [Luyện Hư] 0,8% |
 | **Quy Xà Chân Kinh** | Quy Xà Hộ Thể (`quy_xa_ho_the`) | Luyện Hư | Tiên phẩm | Trầm Uyên Lão Giao [Luyện Hư] 20%; Long Huyết Giao Vương [Luyện Hư] 20% |

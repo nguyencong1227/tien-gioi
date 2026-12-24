@@ -107,7 +107,7 @@ Trò chơi có hai đòn mặc định và các ô chiêu thức bạn tự gắ
 - **Kiếm khí** (K): nhát kiếm tầm xa, mạnh hơn, tốn linh lực và có thời gian hồi chiêu. Dùng để đánh từ xa hoặc bổ sung sát thương.
 - **Ô chiêu thức 2–5** (L / U / I / O): bốn ô bạn gắn chiêu đã học. Mở bảng **Công pháp (Shift + K)** để gắn hoặc gỡ chiêu vào ô. Ô còn trống thì bấm sẽ báo lý do, không làm gì.
 
-> **Sổ tay chiêu thức:** danh sách đầy đủ **123 chiêu** học được — hệ, cảnh giới yêu cầu, phẩm, hình đòn, hồi chiêu, hiệu ứng và **cách có được** (bán ở cửa hàng nào và giá Linh thạch; rơi từ quái nào, tỉ lệ %; đổi ở Tàng Kinh Các tông môn; hoặc thưởng nhiệm vụ nào), kèm ma trận độ phủ hệ × cảnh giới: xem [`docs/SO_TAY_CHIEU_THUC.md`](SO_TAY_CHIEU_THUC.md).
+> **Sổ tay chiêu thức:** danh sách đầy đủ **125 chiêu** học được — hệ, cảnh giới yêu cầu, phẩm, hình đòn, hồi chiêu, hiệu ứng và **cách có được** (bán ở cửa hàng nào và giá Linh thạch; rơi từ quái nào, tỉ lệ %; đổi ở Tàng Kinh Các tông môn; hoặc thưởng nhiệm vụ nào), kèm ma trận độ phủ hệ × cảnh giới: xem [`docs/SO_TAY_CHIEU_THUC.md`](SO_TAY_CHIEU_THUC.md).
 
 ### Hệ (ngũ hành) và tương khắc
 
@@ -258,7 +258,7 @@ Ba ô đầu (Vũ khí, Áo bào, Hộ phù) ảnh hưởng ngoại hình và hi
 Trên đầu NPC (và trên bản đồ) có hai dấu: **!** là NPC có nhiệm vụ mới để bạn **nhận**; **?** màu **vàng**, to hơn, là NPC đang chờ bạn **trả nhiệm vụ** (bạn đã làm đủ mục tiêu). Sổ nhiệm vụ mở bằng **N**.
 
 - **Chuỗi chính** dẫn bạn từ Phàm Nhân qua Luyện Khí, Trúc Cơ, Kim Đan, Nguyên Anh tới tận Độ Kiếp: mười chương, mỗi chương ở một vùng đất mới (Lạc Hà Trấn → Hắc Phong Cốc → Âm Sương Trạch → Hàn Vân Lĩnh → Lang Hoang → Uy Vân Kinh → Triều Khư → U Hồn Điện → Kiếm Trạch → Thiên Môn Hạ). Mấy chương đầu dạy lần lượt: đánh quái, nhặt đồ, đột phá, đả tọa, đổi đồ, dùng đan.
-- **Việc phụ** (không bắt buộc): thường là hạ một con trùm (Xích Mãng, Hắc Giao…) — **nên đi theo đội**.
+- **Việc phụ** (không bắt buộc): thường là hạ một con trùm (Xích Mãng, Hắc Giao…) — **nên đi theo đội**. Ở **Mị Ảnh Trạm** (Hồ Lâm Hải, nhánh phụ phía đông Hắc Phong Cốc) có **ba việc phụ săn hồ, độc lập theo bậc (không nối tiếp)**: trạm trưởng **Cung Vọng Nguyệt** giao "Tiếng cười dưới trăng" (Trúc Cơ) và "Mật Hồ khử mị khí" (Kim Đan); chủ quán trà **Bà Diệp** giao "Lời của người đeo mặt" (Kim Đan trung kỳ). Săn hồ lấy Da Hồ Lâm Hải / Mật Hồ / Châu Mị Hồ. Chi tiết xem [Phụ lục: quái theo bậc và bản đồ](#phụ-lục-quái-theo-bậc-và-bản-đồ).
 - **Nhiệm vụ hằng ngày** ở Bảng cáo thị: làm lặp lại mỗi ngày để có thêm phần thưởng.
 
 Các bước nhiệm vụ gồm: hạ quái, thu thập vật phẩm, nói chuyện với NPC, hoặc đạt cảnh giới. Thưởng là tu vi và đan dược (đôi khi có Linh thạch hoặc kinh quyển). Thưởng tu vi của nhiệm vụ chính và việc phụ chỉ nhận **một lần**; mỗi nhiệm vụ chính cho khoảng 5 % thanh tu vi của bậc nhận trở lên, mỗi việc phụ khoảng 2 % trở lên.
@@ -287,6 +287,8 @@ Có ba trạm chế tạo:
 - **Bàn Phù** — chế phù.
 
 **Cửa hàng** (NPC bán hàng) hiện chỉ bán **đan hồi phục và kinh quyển chiêu cơ bản**, giá mua gấp đôi, bán lại được 50% giá trị. Cửa hàng **cố ý không bán** Tụ Khí Đan và trang bị — những thứ đó bạn tự luyện hoặc kiếm từ quái. Tiền tệ là **Linh thạch** (tối đa ~1 tỷ), kiếm được từ rơi đồ và bán vật phẩm.
+
+> **Công thức thay thế bằng nguyên liệu yêu tộc:** Lò Rèn có thêm công thức **thay thế** cho phép đổi một phần nguyên liệu sói sang **nguyên liệu riêng của yêu tộc** — **cùng đầu ra, cùng phí, vẫn cần một phần nguyên liệu sói**. Công thức **thay thế cho trang bị Hóa Thần** (rèn tại **Tuyết Đao Quan**, Lang Hoang) dùng nguyên liệu **Hổ tộc** (Hổ Bì / Hổ Nha / Hổ Cốt, Liệt Hổ Hoang) hoặc **Viên tộc** (Viên Mao / Viên Tâm Huyết / Xuyên Bích Giác, Linh Viên Sơn); công thức **thay thế cho trang bị Nguyên Anh** (rèn tại **Hàn Vân Trạm**) dùng nguyên liệu **Hùng tộc** (Tuyết Hùng Bì / Hùng Đảm / Hùng Chưởng / Thái Nhạc Hùng Đởm, U Hùng Lĩnh). Bàn Phù cũng có công thức **thay thế** bốn phù Hồ tộc (Da Hồ Lâm Hải / Mật Hồ / Châu Mị Hồ / Vân Tương Hồ Điệp, Hồ Lâm Hải) và bốn phù Xà tộc (Xà Thuế / Xà Đảm / Linh Xà Châu / Xà Quân Nghịch Lân, Ma Xà Hoang). Cách rèn này chỉ dành cho ai đã săn được nguyên liệu tộc đó; nguyên liệu thường vẫn dùng được như cũ.
 
 > **Mẹo:** Đừng bán đồ ngay — tích nguyên liệu để luyện đan và chế phù sẽ tiết kiệm hơn nhiều so với mua lại.
 

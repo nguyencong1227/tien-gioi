@@ -1,14 +1,16 @@
-// HIỆU ỨNG CHIÊU tự làm (lô 3 của 137 mã GIU, mục 89, #2380): THƯ VIỆN theo HÌNH x HỆ, KHÔNG vẽ 93 hiệu ứng rời.
-//  - HÌNH: mỗi hình một hàm vẽ một khung (k = 0..so_khung-1) ở CỠ CHUẨN; game phóng theo tầm thật (nearest).
+// HIỆU ỨNG CHIÊU tự làm (lô 3 của 137 mã GIU, #2380). QUYET_DINH_M3 mục 96.2: VẼ RIÊNG TỪNG CHIÊU, không dùng khuôn chung đổi màu.
+//  - Bốn mẫu đầu (HU-02, 22, 27, 38) ở tệp này là bản của CHÍNH bốn chiêu đó, KHÔNG nhân ra chiêu khác.
+//  - Chiêu còn lại: mỗi chiêu một hàm riêng ở `hu-<hệ>.mjs`, gom vào `HU_RIENG` (cuối tệp); bút vẽ chung ở `but.mjs`.
+//  - HÌNH của bốn mẫu: mỗi hình một hàm vẽ một khung (k = 0..so_khung-1) ở CỠ CHUẨN; game phóng theo tầm thật (nearest).
 //      cone: dải 5 khung 64x96, NEO người dùng tại (2, 48), hướng PHẢI; vệt lửa hình trăng khuyết quét ±60° ở bán kính chuẩn 44..56.
 //      zone: dải 4 khung 96x96 LẶP, tâm (48, 48), bán kính chuẩn 44 (vùng trên đất, nhìn từ trên xuống).
 //      line: dải 5 khung 96x32, NEO người dùng tại (2, 16), hướng PHẢI; tia đâm thẳng dài chuẩn 88, dày chuẩn 10.
 //      self: dải 5 khung 64x72, NEO chân người dùng tại (32, 62); phủ người 40x52, lòng phải trong để còn thấy nhân vật.
 //  - HỆ: bảng màu + motif (Hỏa: lưỡi lửa lông phượng, tàn lửa; Băng: tinh thể, bụi tuyết; Kim: chuông đồng, vân vàng).
-//    Hệ khác thêm dần (Mộc, Thủy, Thổ, Phong, Lôi, Âm, Vô sắc).
-//  - BẢNG ÁNH XẠ `HU_TU_LAM`: mã trang duyệt -> (hình, hệ, chú thích). CHỜ DUYỆT: chỉ ra trang duyệt, game vẫn dùng hiệu ứng hạt hiện tại.
+//  - `HU_TU_LAM`: mã trang duyệt -> (hình, hệ, chú thích) của bốn mẫu. CHỜ DUYỆT: chỉ ra trang duyệt, game vẫn dùng hiệu ứng hiện tại.
 // Nền trong suốt; phần cháy / tàn bán trong suốt. Tất định (không Math.random).
 import { mix, Ve } from "../so-sanh-opus/ve.mjs";
+import { HU_KIM } from "./hu-kim.mjs";
 
 /** Bảng màu theo hệ: lõi (trắng nóng) -> sáng -> giữa -> mép -> tối; tàn (đốm). */
 export const HE = {
@@ -407,32 +409,49 @@ export function veHieuUng(hinh, he, k) {
   return { w: v.w, h: v.h, data: v.s.data };
 }
 
-/** Bảng ánh xạ mã trang duyệt -> (hình, hệ, chú thích). Mẫu chờ duyệt phong cách (#2380): hệ Hỏa đủ hai hình nó có
- * (cone, zone); hình line / self không chiêu Hỏa nào dùng nên mẫu lấy ở hệ Băng / Kim. Duyệt xong mới nhân ra 93 mã. */
+/** Bốn mẫu đầu, mỗi mẫu là hiệu ứng của chính chiêu đó (mục 96.2: không nhân ra chiêu khác). */
 export const HU_TU_LAM = {
   "HU-22": {
     hinh: "cone",
     he: "hoa",
     chu_thich:
-      "Hỏa Vân Kiếm (Hỏa, cone): MẪU thư viện hình x hệ, 5 khung 64x96 neo người dùng (2, 48) hướng phải, vệt trăng khuyết lửa quét ±60°, mép ngoài lưỡi lửa lông phượng, tàn lửa nguội dần",
+      "Hỏa Vân Kiếm (Hỏa, cone): 5 khung 64x96 neo người dùng (2, 48) hướng phải, vệt trăng khuyết lửa quét ±60°, mép ngoài lưỡi lửa lông phượng, tàn lửa nguội dần",
   },
   "HU-27": {
     hinh: "zone",
     he: "hoa",
     chu_thich:
-      "Liệt Diễm Trận (Hỏa, zone): MẪU thư viện hình x hệ, 4 khung 96x96 lặp, tâm (48, 48), trận lửa trên đất: vòng sáng, sao sáu cánh mờ xoay, mười sáu lưỡi lửa dựng quanh vòng, tàn lửa",
+      "Liệt Diễm Trận (Hỏa, zone): 4 khung 96x96 lặp, tâm (48, 48), trận lửa trên đất: vòng sáng, sao sáu cánh mờ xoay, mười sáu lưỡi lửa dựng quanh vòng, tàn lửa",
   },
   "HU-38": {
     hinh: "line",
     he: "bang",
     chu_thich:
-      "Huyền Băng Chỉ (Băng, line): MẪU hình tia, 5 khung 96x32 neo người dùng (2, 16) hướng phải: tụ ở đầu ngón, mũi băng đâm tới, tinh thể mọc hai bên, vỡ mảnh, bụi tuyết",
+      "Huyền Băng Chỉ (Băng, line): 5 khung 96x32 neo người dùng (2, 16) hướng phải: tụ ở đầu ngón, mũi băng đâm tới, tinh thể mọc hai bên, vỡ mảnh, bụi tuyết",
   },
   "HU-02": {
     hinh: "self",
     he: "kim",
     chu_thich:
-      "Kim Chung Tráo (Kim, self): MẪU hình hộ thể, 5 khung 64x72 neo chân (32, 62): chuông vàng úp xuống quanh người, lòng trong thấy nhân vật, ngân sóng ở miệng, tan thành đốm",
+      "Kim Chung Tráo (Kim, self): 5 khung 64x72 neo chân (32, 62): chuông vàng úp xuống quanh người, lòng trong thấy nhân vật, ngân sóng ở miệng, tan thành đốm",
   },
 };
 export const HU_NGAY = "2026-12-23";
+
+/** Hiệu ứng VẼ RIÊNG từng chiêu: mã -> `{w, h, so_khung, neo, ve(k) -> Man, chu_thich, pha?}`. Thêm hệ mới thì trải thêm ở đây. */
+export const HU_RIENG = { ...HU_KIM };
+export const HU_RIENG_NGAY = "2026-12-24";
+
+/** Mọi mã (bốn mẫu + vẽ riêng) về một dạng: `{w, h, so_khung, chu_thich, ngay, khung(k) -> {w, h, data}}`. */
+export const HU_TAT_CA = Object.fromEntries([
+  ...Object.entries(HU_TU_LAM).map(([ma, v]) => [
+    ma,
+    {
+      ...HINH[v.hinh],
+      chu_thich: v.chu_thich,
+      ngay: HU_NGAY,
+      khung: (k) => veHieuUng(v.hinh, v.he, k),
+    },
+  ]),
+  ...Object.entries(HU_RIENG).map(([ma, v]) => [ma, { ...v, ngay: HU_RIENG_NGAY, khung: v.ve }]),
+]);
