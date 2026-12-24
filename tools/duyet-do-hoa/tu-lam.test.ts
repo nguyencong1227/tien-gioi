@@ -22,7 +22,7 @@ import {
   parseManifest,
   safeImagePath,
 } from "./tu-lam.mjs";
-import { FAKE_PNG, fixtureCatalog, tmpDir } from "./test-fixture";
+import { FAKE_PNG, baseCatalog, tmpDir } from "./test-fixture";
 
 const entry = (over: Record<string, unknown> = {}) => ({
   phuong_an: [
@@ -170,7 +170,7 @@ describe("mergeTuLam + createCatalogSource + máy chủ", () => {
   let port: number;
   let app: { listen(): Promise<number>; close(): Promise<void> };
   let mails: string[];
-  const base = fixtureCatalog();
+  const base = baseCatalog();
   let images: ReturnType<typeof createImageResolver>;
   let source: { get(): Promise<{ catalog: any; loi: string[]; ma_so: string }> };
   const logs: string[] = [];
@@ -299,7 +299,7 @@ describe("mergeTuLam + createCatalogSource + máy chủ", () => {
     expect([...r.catalog.codes.keys()]).toEqual([...base.codes.keys()]);
   });
 
-  it("gộp vào thẻ CÙNG mã: phương án T nằm sau A-C, nguon 'tu-lam', rieng false, kho 'tulam'; danh mục gốc không bị sửa", async () => {
+  it("gộp vào thẻ CÙNG mã: thẻ có đúng phương án T, nguon 'tu-lam', rieng false, kho 'tulam'; danh mục gốc không bị sửa", async () => {
     const truoc = base.codes.get("NV-01").phuong_an.length;
     await write(
       manifest({
@@ -313,8 +313,8 @@ describe("mergeTuLam + createCatalogSource + máy chủ", () => {
     const r = await source.get();
     expect(r.loi).toEqual([]);
     const the = r.catalog.codes.get("NV-01");
-    expect(the.phuong_an.map((p: { chu: string }) => p.chu)).toEqual(["A", "B", "C", "T"]);
-    expect(the.phuong_an[3]).toMatchObject({
+    expect(the.phuong_an.map((p: { chu: string }) => p.chu)).toEqual(["T"]);
+    expect(the.phuong_an[0]).toMatchObject({
       nguon: "tu-lam",
       ten_nguon: "Tự làm",
       rieng: false,
@@ -323,7 +323,7 @@ describe("mergeTuLam + createCatalogSource + máy chủ", () => {
       so_khung: 4,
       co_goc: [32, 40],
     });
-    expect(the.phuong_an[0].kho).toBe("anh");
+    expect(the.hien_tai.kho).toBe("anh");
     expect(base.codes.get("NV-01").phuong_an).toHaveLength(truoc); // không đụng bản gốc
     expect(r.catalog.nhom[0].ma).toEqual(["NV-01", "NV-02"]);
   });
@@ -359,8 +359,8 @@ describe("mergeTuLam + createCatalogSource + máy chủ", () => {
   });
 
   it("chữ trùng với phương án có sẵn của duyet.json (vd T đã có ở một mã gốc) bị từ chối, mã đó không đổi", async () => {
-    const goc = fixtureCatalog();
-    goc.codes.get("NV-02").phuong_an.push({ ...goc.codes.get("NV-02").phuong_an[0], chu: "T" });
+    const goc = baseCatalog();
+    goc.codes.get("NV-02").phuong_an.push({ chu: "T" });
     const r = await mergeTuLam(
       goc,
       parseManifest(
@@ -426,13 +426,7 @@ describe("mergeTuLam + createCatalogSource + máy chủ", () => {
       }),
     );
     const j = JSON.parse((await get("/api/catalog")).text);
-    expect(j.the["NV-01"].phuong_an.map((p: { chu: string }) => p.chu)).toEqual([
-      "A",
-      "B",
-      "C",
-      "T",
-      "V",
-    ]);
+    expect(j.the["NV-01"].phuong_an.map((p: { chu: string }) => p.chu)).toEqual(["T", "V"]);
     expect(j.tu_lam_loi).toHaveLength(1);
     expect(typeof j.ma_so).toBe("string");
     expect(j.ma_so).toHaveLength(12);
@@ -507,7 +501,7 @@ describe("mergeTuLam + createCatalogSource + máy chủ", () => {
 
 describe("thư tick nhãn phương án tự làm", () => {
   it("formatTickMail: 'T (Tự làm: tên)'; không có tên thì 'T (Tự làm)'; mặc định người nhận là i và a", async () => {
-    const goc = fixtureCatalog();
+    const goc = baseCatalog();
     const parsed = parseManifest(
       manifest({
         "NV-01": entry({

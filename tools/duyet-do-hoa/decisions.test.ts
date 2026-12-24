@@ -18,9 +18,9 @@ const catalog = fixtureCatalog();
 
 describe("validateTick: kiểm cú tick từ trình duyệt", () => {
   it("nhận phương án có thật, GIU và null (bỏ duyệt)", () => {
-    expect(validateTick(catalog, { ma: "NV-01", phuong_an: "A", ghi_chu: "đẹp" })).toEqual({
+    expect(validateTick(catalog, { ma: "NV-01", phuong_an: "X", ghi_chu: "đẹp" })).toEqual({
       ok: true,
-      tick: { ma: "NV-01", phuong_an: "A", ghi_chu: "đẹp" },
+      tick: { ma: "NV-01", phuong_an: "X", ghi_chu: "đẹp" },
     });
     expect(validateTick(catalog, { ma: "VP-01", phuong_an: VARIANT_KEEP })).toEqual({
       ok: true,
@@ -46,9 +46,9 @@ describe("validateTick: kiểm cú tick từ trình duyệt", () => {
       "prototype",
       "valueOf",
     ])
-      expect(validateTick(catalog, { ma, phuong_an: "A" }), ma).toMatchObject({ ok: false });
+      expect(validateTick(catalog, { ma, phuong_an: "X" }), ma).toMatchObject({ ok: false });
     for (const ma of [undefined, null, 1, {}, [], ["NV-01"], true])
-      expect(validateTick(catalog, { ma, phuong_an: "A" }), String(ma)).toMatchObject({
+      expect(validateTick(catalog, { ma, phuong_an: "X" }), String(ma)).toMatchObject({
         ok: false,
       });
   });
@@ -65,7 +65,7 @@ describe("validateTick: kiểm cú tick từ trình duyệt", () => {
       1,
       true,
       {},
-      ["A"],
+      ["X"],
     ])
       expect(validateTick(catalog, { ma: "NV-01", phuong_an }), String(phuong_an)).toMatchObject({
         ok: false,
@@ -79,26 +79,26 @@ describe("validateTick: kiểm cú tick từ trình duyệt", () => {
 
   it("ghi chú: tối đa NOTE_MAX (vừa đủ nhận, quá thì TỪ CHỐI, không cắt lặng lẽ); kiểu sai bị từ chối; ký tự điều khiển bị bỏ", () => {
     expect(
-      validateTick(catalog, { ma: "NV-01", phuong_an: "A", ghi_chu: "x".repeat(NOTE_MAX) }).ok,
+      validateTick(catalog, { ma: "NV-01", phuong_an: "X", ghi_chu: "x".repeat(NOTE_MAX) }).ok,
     ).toBe(true);
     expect(
-      validateTick(catalog, { ma: "NV-01", phuong_an: "A", ghi_chu: "x".repeat(NOTE_MAX + 1) }),
+      validateTick(catalog, { ma: "NV-01", phuong_an: "X", ghi_chu: "x".repeat(NOTE_MAX + 1) }),
     ).toMatchObject({ ok: false });
-    expect(validateTick(catalog, { ma: "NV-01", phuong_an: "A", ghi_chu: 5 })).toMatchObject({
+    expect(validateTick(catalog, { ma: "NV-01", phuong_an: "X", ghi_chu: 5 })).toMatchObject({
       ok: false,
     });
-    expect(validateTick(catalog, { ma: "NV-01", phuong_an: "A", ghi_chu: {} })).toMatchObject({
+    expect(validateTick(catalog, { ma: "NV-01", phuong_an: "X", ghi_chu: {} })).toMatchObject({
       ok: false,
     });
     expect(
       validateTick(catalog, {
         ma: "NV-01",
-        phuong_an: "A",
+        phuong_an: "X",
         ghi_chu: "  a\u0000b\u0007c\u007fd\ne  ",
       }),
     ).toEqual({
       ok: true,
-      tick: { ma: "NV-01", phuong_an: "A", ghi_chu: "abcd\ne" },
+      tick: { ma: "NV-01", phuong_an: "X", ghi_chu: "abcd\ne" },
     });
   });
 
@@ -132,31 +132,31 @@ describe("kho quyết định (đọc tệp tươi, ghi nguyên tử, hàng đ�
 
   it("tick ghi đúng dạng tệp; tick lại cùng mã là ĐỔI ý, null là BỎ", async () => {
     const s = mk();
-    const r1 = await s.apply(tick("NV-01", "A", "ổn"));
+    const r1 = await s.apply(tick("NV-01", "X", "ổn"));
     expect(r1.truoc).toBeNull();
-    expect(r1.moi).toMatchObject({ phuong_an: "A", ghi_chu: "ổn" });
+    expect(r1.moi).toMatchObject({ phuong_an: "X", ghi_chu: "ổn" });
     const json = JSON.parse(await fs.readFile(file, "utf8"));
     expect(json.phien_ban).toBe("1");
     expect(json.ghi_chu).toMatch(/CHÍNH THỨC/);
     expect(json.cap_nhat).toMatch(/^2026-11-29T16:40:\d\d[+-]\d\d:\d\d$/);
-    expect(json.duyet["NV-01"]).toMatchObject({ phuong_an: "A", ghi_chu: "ổn" });
+    expect(json.duyet["NV-01"]).toMatchObject({ phuong_an: "X", ghi_chu: "ổn" });
     expect(json.duyet["NV-01"].luc).toMatch(/^2026-11-29T16:40:\d\d[+-]\d\d:\d\d$/);
 
-    const r2 = await s.apply(tick("NV-01", "B", "đổi ý"));
-    expect(r2.truoc?.phuong_an).toBe("A");
-    expect(r2.moi?.phuong_an).toBe("B");
-    expect((await s.snapshot()).duyet["NV-01"].phuong_an).toBe("B");
+    const r2 = await s.apply(tick("NV-01", "Y", "đổi ý"));
+    expect(r2.truoc?.phuong_an).toBe("X");
+    expect(r2.moi?.phuong_an).toBe("Y");
+    expect((await s.snapshot()).duyet["NV-01"].phuong_an).toBe("Y");
 
     const r3 = await s.apply(tick("NV-01", null));
     expect(r3.moi).toBeNull();
-    expect(r3.truoc?.phuong_an).toBe("B");
+    expect(r3.truoc?.phuong_an).toBe("Y");
     expect((await s.snapshot()).duyet).toEqual({});
     expect(JSON.parse(await fs.readFile(file, "utf8")).duyet).toEqual({});
   });
 
   it("ĐỌC LẠI tệp trước mỗi lần ghi: mục + trường lạ do người dùng sửa tay được GIỮ", async () => {
     const s = mk();
-    await s.apply(tick("NV-01", "A"));
+    await s.apply(tick("NV-01", "X"));
     // người dùng mở tệp, thêm tay một mã khác, một trường cấp cao và một trường lạ trong mục
     const tay = JSON.parse(await fs.readFile(file, "utf8"));
     tay.duyet["VP-01"] = {
@@ -168,16 +168,16 @@ describe("kho quyết định (đọc tệp tươi, ghi nguyên tử, hàng đ�
     tay.nguoi_dung_ghi = "đừng xoá";
     tay.duyet["NV-01"].ghi_nho = 7;
     await fs.writeFile(file, JSON.stringify(tay));
-    await s.apply(tick("NV-02", "C"));
+    await s.apply(tick("NV-02", "Z"));
     const sau = JSON.parse(await fs.readFile(file, "utf8"));
     expect(sau.duyet["VP-01"]).toEqual(tay.duyet["VP-01"]);
     expect(sau.nguoi_dung_ghi).toBe("đừng xoá");
     expect(sau.duyet["NV-01"].ghi_nho).toBe(7);
-    expect(sau.duyet["NV-02"].phuong_an).toBe("C");
+    expect(sau.duyet["NV-02"].phuong_an).toBe("Z");
     // đổi ý trên mục có trường lạ vẫn giữ trường lạ
-    await s.apply(tick("NV-01", "B"));
+    await s.apply(tick("NV-01", "Y"));
     expect(JSON.parse(await fs.readFile(file, "utf8")).duyet["NV-01"]).toMatchObject({
-      phuong_an: "B",
+      phuong_an: "Y",
       ghi_nho: 7,
     });
   });
@@ -185,7 +185,7 @@ describe("kho quyết định (đọc tệp tươi, ghi nguyên tử, hàng đ�
   it("tệp HỎNG (không phải JSON): đổi tên giữ lại, bắt đầu rỗng, KHÔNG ném lỗi", async () => {
     await fs.writeFile(file, '{ "duyet": { "NV-01": ');
     const s = mk();
-    const r = await s.apply(tick("NV-02", "A"));
+    const r = await s.apply(tick("NV-02", "X"));
     expect(r.truoc).toBeNull();
     const names = await fs.readdir(t.dir);
     const hong = names.find((x) => x.includes(".hong-"));
@@ -211,7 +211,7 @@ describe("kho quyết định (đọc tệp tươi, ghi nguyên tử, hàng đ�
       file,
       JSON.stringify({
         duyet: {
-          "NV-01": { phuong_an: "A" },
+          "NV-01": { phuong_an: "X" },
           "NV-02": 5,
           "VP-01": { ghi_chu: "thiếu phương án" },
           "X-1": null,
@@ -224,15 +224,15 @@ describe("kho quyết định (đọc tệp tươi, ghi nguyên tử, hàng đ�
   });
 
   it("khoá __proto__ trong tệp sửa tay KHÔNG đổi prototype và không bị nuốt", async () => {
-    await fs.writeFile(file, '{ "duyet": { "__proto__": { "phuong_an": "A" } }, "__proto__x": 1 }');
+    await fs.writeFile(file, '{ "duyet": { "__proto__": { "phuong_an": "X" } }, "__proto__x": 1 }');
     const snap = await mk().snapshot();
     expect(Object.getPrototypeOf(snap.duyet)).toBe(Object.prototype);
     expect(Object.hasOwn(snap.duyet, "__proto__")).toBe(true);
     expect(({} as Record<string, unknown>).phuong_an).toBeUndefined();
-    await mk().apply(tick("NV-01", "A"));
+    await mk().apply(tick("NV-01", "X"));
     const sau = JSON.parse(await fs.readFile(file, "utf8"));
     expect(Object.hasOwn(sau.duyet, "__proto__")).toBe(true);
-    expect(sau.duyet["NV-01"].phuong_an).toBe("A");
+    expect(sau.duyet["NV-01"].phuong_an).toBe("X");
   });
 
   it("hàng đợi: 30 cú tick song song (mã khác nhau và cùng mã) đều được ghi, tệp luôn là JSON hợp lệ, không còn tệp tạm", async () => {
@@ -240,7 +240,7 @@ describe("kho quyết định (đọc tệp tươi, ghi nguyên tử, hàng đ�
     const codes = ["NV-01", "NV-02", "VP-01"];
     const jobs: Promise<unknown>[] = [];
     for (let i = 0; i < 30; i++)
-      jobs.push(s.apply(tick(codes[i % 3], i % 2 ? "A" : "B", `lần ${i}`)));
+      jobs.push(s.apply(tick(codes[i % 3], i % 2 ? "X" : "Y", `lần ${i}`)));
     await Promise.all(jobs);
     const json = JSON.parse(await fs.readFile(file, "utf8"));
     expect(Object.keys(json.duyet).sort()).toEqual(codes.slice().sort());
@@ -252,8 +252,8 @@ describe("kho quyết định (đọc tệp tươi, ghi nguyên tử, hàng đ�
   });
 
   it("hai kho cùng một tệp (hai tiến trình) vẫn không mất mục của nhau khi ghi lần lượt", async () => {
-    await mk().apply(tick("NV-01", "A"));
-    await mk().apply(tick("NV-02", "B"));
+    await mk().apply(tick("NV-01", "X"));
+    await mk().apply(tick("NV-02", "Y"));
     expect(Object.keys((await mk().snapshot()).duyet).sort()).toEqual(["NV-01", "NV-02"]);
   });
 
@@ -263,9 +263,9 @@ describe("kho quyết định (đọc tệp tươi, ghi nguyên tử, hàng đ�
       now: clock,
       log: () => undefined,
     });
-    await expect(sai.apply(tick("NV-01", "A"))).rejects.toBeTruthy();
+    await expect(sai.apply(tick("NV-01", "X"))).rejects.toBeTruthy();
     await fs.mkdir(path.join(t.dir, "khong-co"));
-    await expect(sai.apply(tick("NV-01", "A"))).resolves.toMatchObject({ moi: { phuong_an: "A" } });
+    await expect(sai.apply(tick("NV-01", "X"))).resolves.toMatchObject({ moi: { phuong_an: "X" } });
     expect((await fs.readdir(path.join(t.dir, "khong-co"))).sort()).toEqual(["x.json"]);
   });
 

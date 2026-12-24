@@ -1,4 +1,4 @@
-/* global console, Buffer */
+/* global console, Buffer, setTimeout */
 /**
  * Kiểm THANH MÁU TRÙM + VÙNG CẢNH BÁO VÀNH KHUYÊN (QUYET_DINH_M3 mục 42, issue T4 #873) trong Chrome THẬT, chế độ mock (không cần máy chủ / Vite), 6 khung nhìn (có 568x320):
  *
@@ -93,8 +93,17 @@ async function main() {
     });
     let nextId = 1;
     const pending = new Map();
+    // Lỗi trang gần nhất, chỉ in khi cảnh không sẵn sàng (chẩn đoán).
+    const pageErrors = [];
     ws.onmessage = (e) => {
       const msg = JSON.parse(e.data);
+      if (msg.method === "Runtime.exceptionThrown")
+        pageErrors.push(
+          msg.params.exceptionDetails.exception?.description ?? msg.params.exceptionDetails.text,
+        );
+      if (msg.method === "Runtime.consoleAPICalled" && msg.params.type === "error")
+        pageErrors.push(msg.params.args.map((a) => a.value ?? a.description).join(" "));
+      if (msg.method === "Inspector.targetCrashed") pageErrors.push("trang bị sập (targetCrashed)");
       if (msg.id && pending.has(msg.id)) {
         pending.get(msg.id)(msg);
         pending.delete(msg.id);
@@ -161,6 +170,16 @@ async function main() {
       );
       if (!ready) {
         console.log("  ✗ cảnh không sẵn sàng (cần ?debug)");
+        const state = await Promise.race([
+          evalJs(
+            `JSON.stringify({ old: !!window.__isOldPage, readyState: document.readyState, getMap: !!window.__getMap, scene: !!window.__scene, ui: !!window.__ui, craft: !!window.__craftData, uiHidden: document.getElementById("ui")?.hidden ?? null, url: location.href, res: performance.getEntriesByType("resource").length, sw: !!navigator.serviceWorker?.controller })`,
+          ),
+          new Promise((r) => setTimeout(() => r("trang không trả lời sau 10 s"), 10000)),
+        ]).catch((e) => String(e));
+        console.log(`    trạng thái: ${state}`);
+        console.log(
+          `    lỗi trang (${pageErrors.length}): ${pageErrors.slice(-5).join(" | ").slice(0, 1500)}`,
+        );
         failures++;
         continue;
       }

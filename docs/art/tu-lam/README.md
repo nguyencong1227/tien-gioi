@@ -22,8 +22,8 @@ Thư mục này là CỬA VÀO của đồ hoạ tự làm (QUYET_DINH_M3 mục 
 }
 ```
 
-- **`chu`: chỉ `T` đến `Z`** (A-C dành cho gói ngoài của `docs/art/huong-moi/duyet.json`). Mỗi mã tối đa 7 phương án tự làm, không trùng chữ.
-- **Gộp vào thẻ CÙNG mã** của `duyet.json` (hình hiện tại + A-C có sẵn ở đó). Mã CHƯA có trong `duyet.json` thì thêm `doi_tuong` (bắt buộc), `nhom` (`NV` / `NPC` / `Q` / `T` / `VP` / `HU` / `UI` / `NEN`: vào nhóm cùng kiểu; bỏ trống thì vào nhóm "Mã mới do bản tự làm") và `hien_tai` (`{ "anh": "<mã>/hien-tai.png", "chu_thich": "..." }`) để có hình so sánh.
+- **`chu`: chỉ `T` đến `Z`** (A-C từng là gói ngoài, đã gỡ ở mục 95, không dùng lại). Mỗi mã tối đa 7 phương án tự làm, không trùng chữ.
+- **Gộp vào thẻ CÙNG mã** của `duyet.json` (hình hiện tại có sẵn ở đó). Mã CHƯA có trong `duyet.json` thì thêm `doi_tuong` (bắt buộc), `nhom` (`NV` / `NPC` / `Q` / `T` / `VP` / `HU` / `UI` / `NEN`: vào nhóm cùng kiểu; bỏ trống thì vào nhóm "Mã mới do bản tự làm") và `hien_tai` (`{ "anh": "<mã>/hien-tai.png", "chu_thich": "..." }`) để có hình so sánh.
 - **Hoạt ảnh:** `so_khung` > 1 thì ảnh là MỘT DẢI NGANG `so_khung` khung, mỗi khung `co_goc` = `[rộng, cao]` (bắt buộc khi nhiều khung); trang hiện cả dải lẫn bản chạy.
 - **Nhiều động tác trong một dải:** thêm `dong_tac`: `[{ "ten": "Đi", "khung": 8, "ms": 90, "lap": true }, ...]` theo đúng thứ tự khung, tổng `khung` = `so_khung`; trang chạy riêng từng động tác, có tên. Quái nhiều khung (mục 97) dùng chữ `U`, sinh bằng `node client/scripts/quai-khung/gen-quai.mjs --tu-lam`.
 - Giữ ĐÚNG cỡ khung và neo của hình đang dùng (`docs/THIET_KE_DO_HOA_TU_LAM.md` mục 3) để lúc thay hình thật không phải sửa logic.

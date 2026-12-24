@@ -1126,6 +1126,162 @@
         }
       ]
     },
+    "HU-10": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-10/T.png",
+          "chu_thich": "Thanh Tùng Phi Châm (Mộc, line): VẼ RIÊNG, 7 khung: cành tùng bật, ba loạt lá kim bay ghim dọc đường, nhựa xanh loang và nhỏ giọt",
+          "co_goc": [256, 64],
+          "so_khung": 7,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-11": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-11/T.png",
+          "chu_thich": "Triền Xà Tỏa Hầu (Mộc, cone): VẼ RIÊNG, 8 khung: cánh tay hoá rắn lục uốn ra, quấn ba vòng, siết hẹp lại, tróc vảy tan",
+          "co_goc": [112, 144],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-12": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-12/T.png",
+          "chu_thich": "Hắc Sa Chưởng (Mộc, cone): VẼ RIÊNG, 8 khung: cát sắt đen đúc thành bàn tay, in xuống, chỉ tay rỉ độc lục, rã thành dòng cát",
+          "co_goc": [112, 152],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-13": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-13/T.png",
+          "chu_thich": "Thiềm Tô Liệu Thương (Mộc, self): VẼ RIÊNG, 8 khung: cóc linh phồng má phun hai dải nhựa trắng xoắn quanh người, xèo khói cam rồi liền da",
+          "co_goc": [88, 108],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-14": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-14/T.png",
+          "chu_thich": "Đoạn Trường Chỉ (Mộc, line): VẼ RIÊNG, 7 khung: ngón tay điểm ra hai sợi khí độc xoắn như ruột, thắt nút rồi đứt đôi, hoa cỏ ngón vàng",
+          "co_goc": [256, 64],
+          "so_khung": 7,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-15": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-15/T.png",
+          "chu_thich": "Khô Mộc Phùng Xuân (Mộc, self): VẼ RIÊNG, 9 khung: hai cành khô khép vòm quanh người, đâm chồi, nở hoa hồng phấn, cánh rụng",
+          "co_goc": [112, 116],
+          "so_khung": 9,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-16": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-16/T.png",
+          "chu_thich": "Mạn Đà Hoa Vũ (Mộc, cone): VẼ RIÊNG, 8 khung: phất tay áo lụa, vạt hoa mạn đà la trắng bung quạt, cánh rơi như tuyết, hương tím nhạt",
+          "co_goc": [116, 192],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-17": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-17/T.png",
+          "chu_thich": "Mê Hồn Hương (Mộc, cone): VẼ RIÊNG, 8 khung: ba làn khói hương hồng uốn lượn cuộn đầu, bông hợp hoan tơ hồng nở trong khói",
+          "co_goc": [116, 164],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-18": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-18/T.png",
+          "chu_thich": "Độc Đằng Phục (Mộc, trap): VẼ RIÊNG, 9 khung: lá khô phủ mầm độc, đất nứt, bảy dây leo gai bật dậy cụp vào giữa siết lại, rồi héo",
+          "co_goc": [176, 176],
+          "so_khung": 9,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-19": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-19/T.png",
+          "chu_thich": "Hồi Xuân (Thủy, self): VẼ RIÊNG: giọt nước lớn vỡ trên đầu thành rèm nước chảy quanh người, ba vết thương khép dần, mầm xuân mọc quanh vũng",
+          "co_goc": [96, 124],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-20": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-20/T.png",
+          "chu_thich": "Hủ Thủy Kình (Thủy, cone): VẼ RIÊNG: sóng đầm thối dựng lên cuộn đầu rồi đổ sập, để lại vũng rêu loang như vết bầm và bong bóng khí",
+          "co_goc": [116, 156],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-21": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-21/T.png",
+          "chu_thich": "Âm Thi Độc Chưởng (Thủy, cone): VẼ RIÊNG: ba cánh tay xác tím trồi lên từ vũng nước đen, vồ lại, thịt thối từ trong ra lộ xương rồi rã",
+          "co_goc": [120, 164],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
     "HU-22": {
       "phuong_an": [
         {
@@ -1136,6 +1292,58 @@
           "co_goc": [64, 96],
           "so_khung": 5,
           "ngay": "2026-12-23"
+        }
+      ]
+    },
+    "HU-23": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-23/T.png",
+          "chu_thich": "Liệt Hỏa Kiếm (Hỏa, cone): VẼ RIÊNG: thanh kiếm bọc lửa bổ từ trên xuống, lưỡi lửa liếm theo sau, để lại đường bỏng nứt cháy âm ỉ",
+          "co_goc": [116, 188],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-24": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-24/T.png",
+          "chu_thich": "Liệt Diễm Chưởng (Hỏa, cone): VẼ RIÊNG: lòng bàn tay nung trắng, năm luồng lửa phụt theo năm ngón, đầu luồng cuộn móc rồi hoá khói",
+          "co_goc": [112, 144],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-25": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-25/T.png",
+          "chu_thich": "Xích Tước Phù (Hỏa, cone): VẼ RIÊNG: nét phù chu sa vẽ giữa không trung, khép lại thì hoá chim lửa sải cánh lao tới, vỡ thành quạt lông lửa",
+          "co_goc": [144, 248],
+          "so_khung": 10,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-26": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-26/T.png",
+          "chu_thich": "Phượng Minh Cầu Hoàng (Hỏa, cone): VẼ RIÊNG: đàn ngân thành sóng lửa, đôi phượng hoàng vàng cam và hồng sen lượn vòng, tan thành lông xoáy",
+          "co_goc": [128, 236],
+          "so_khung": 10,
+          "ngay": "2026-12-24"
         }
       ]
     },
@@ -1152,6 +1360,136 @@
         }
       ]
     },
+    "HU-28": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-28/T.png",
+          "chu_thich": "Bôn Thạch Quyền (Thổ, cone): VẼ RIÊNG: tảng đá lớn lăn nảy như lở sườn núi, kéo đá con và vệt bụi, chạm đích thì nứt đôi rồi vỡ",
+          "co_goc": [104, 136],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-29": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-29/T.png",
+          "chu_thich": "Trọng Nhạc Trảm (Thổ, cone): VẼ RIÊNG: trọng kiếm sắt đen đội bóng núi bổ xuống, đất hai bên bị ép dựng thành phiến, sóng tê lan ra",
+          "co_goc": [116, 188],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-30": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-30/T.png",
+          "chu_thich": "Cửu Cung Khốn Sát (Thổ, ground): VẼ RIÊNG: chín bia đá cắm theo cửu cung, chấm sáng 1 tới 9, vách đất nối nhau nhốt lại rồi lún xuống",
+          "co_goc": [224, 224],
+          "so_khung": 9,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-31": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-31/T.png",
+          "chu_thich": "Vân Thạch Trận (Thổ, ground): VẼ RIÊNG: mười phiến đá vân mây dựng thành vòng, trượt khép vào giữa đập một cú rồi vỡ, mảnh giáp văng",
+          "co_goc": [244, 244],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-32": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-32/T.png",
+          "chu_thich": "Bàn Thạch Hộ Thể (Thổ, self): VẼ RIÊNG: mảnh đá bay lên ghép thành lớp da đá quanh người, đao chém vào toé lửa gãy mũi, rồi rơi rụng",
+          "co_goc": [104, 124],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-33": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-33/T.png",
+          "chu_thich": "Liệt Địa Nhất Quyền (Thổ, ground): VẼ RIÊNG: nắm đấm đá nện xuống, đất nứt toả ra, khí lực vàng bị hút ngược về nắm tay",
+          "co_goc": [184, 184],
+          "so_khung": 9,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-34": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-34/T.png",
+          "chu_thich": "Phân Nhạc Trảm (Thổ, cone): VẼ RIÊNG: ngọn đồi có tùng bị một vệt kiếm chẻ dọc từ đỉnh, hai nửa trượt rời rồi sụp thành đá lở",
+          "co_goc": [124, 212],
+          "so_khung": 9,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-35": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-35/T.png",
+          "chu_thich": "Thiết Sa Chưởng (Thổ, cone): VẼ RIÊNG: chảo cát sắt nung đỏ hắt thành luồng hạt, tấm giáp lõm hình bàn tay rồi gãy, cát nguội thành đen",
+          "co_goc": [112, 128],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-36": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-36/T.png",
+          "chu_thich": "Chướng Vụ Phong Lâm (Thổ, cone): VẼ RIÊNG: năm luồng chướng khí năm màu gom vào tay, vung thành sương vàng nuốt rừng khô, rồi dội ngược",
+          "co_goc": [148, 232],
+          "so_khung": 9,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-37": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-37/T.png",
+          "chu_thich": "Phá Sơn Nhất Kích (Thổ, ground): VẼ RIÊNG: gồng lâu, bóng đổ phình, sỏi lơ lửng, rồi ngọn núi lộn ngược cắm xuống, đất toác khe dài",
+          "co_goc": [224, 224],
+          "so_khung": 9,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
     "HU-38": {
       "phuong_an": [
         {
@@ -1162,6 +1500,214 @@
           "co_goc": [96, 32],
           "so_khung": 5,
           "ngay": "2026-12-23"
+        }
+      ]
+    },
+    "HU-39": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-39/T.png",
+          "chu_thich": "Lạc Tuyết Phân Phi (Băng, fan): VẼ RIÊNG: một nhát kiếm tách thành trăm mũi băng và bông tuyết toả quạt, chạm đâu đóng sương ở đó",
+          "co_goc": [212, 300],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-40": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-40/T.png",
+          "chu_thich": "Hàn Quang Tiễn (Băng, line): VẼ RIÊNG: cung băng kéo căng, tiễn kết tinh trên dây, bắn thành tia lạnh, đích đông thành khối băng rồi nứt",
+          "co_goc": [248, 84],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-41": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-41/T.png",
+          "chu_thich": "Băng Hoa Loạn (Băng, fan): VẼ RIÊNG: đoá băng hoa nở trên không, vỡ thành năm cánh xoay tít toả quạt, phủ lớp lớp lên nhau",
+          "co_goc": [212, 300],
+          "so_khung": 9,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-42": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-42/T.png",
+          "chu_thich": "Hàn Băng Nhất Chưởng (Băng, cone): VẼ RIÊNG: vảy cá óng tuôn theo tay, trúng thì sương dương xỉ mọc quanh dấu bàn tay rồi rã",
+          "co_goc": [112, 148],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-43": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-43/T.png",
+          "chu_thich": "Phiêu Phong Bộ (Phong, dash): VẼ RIÊNG: hai dải lụa xiếc đỏ vàng uốn theo bước lướt, lá khô bị gió cuốn, vệt gió mảnh",
+          "co_goc": [152, 88],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-44": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-44/T.png",
+          "chu_thich": "Mê Tung Bộ (Phong, self): VẼ RIÊNG: bước chéo theo hoa mai năm cánh, mỗi cánh để lại một bóng người, bóng chồng lên bóng rồi tan",
+          "co_goc": [128, 132],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-45": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-45/T.png",
+          "chu_thich": "Vân Hành Bộ (Phong, self): VẼ RIÊNG: đôi đám tường vân cuộn dưới hai chân, khí gió lượn quanh ống chân, đuôi mây trôi về sau",
+          "co_goc": [124, 100],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-46": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-46/T.png",
+          "chu_thich": "Hồi Phong Liên Chưởng (Phong, cone): VẼ RIÊNG: lốc xoáy nằm ngang mở về trước, trong lốc ba chưởng nối đuôi nhau xoắn ra",
+          "co_goc": [108, 152],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-47": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-47/T.png",
+          "chu_thich": "Bách Thú Khiếu Phong (Phong, self): VẼ RIÊNG: đầu sói gió ngửa lên hú, rồi sói, hươu, hổ, ưng bằng gió chạy vòng quanh, đốm lành thương",
+          "co_goc": [176, 156],
+          "so_khung": 9,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-48": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-48/T.png",
+          "chu_thich": "Lôi Đình Nhất Miết (Lôi, line): VẼ RIÊNG: lửa lòng dồn lên khoé mắt, mắt mở, liếc một vệt là năm nhát sét giáng nối nhau ra xa; người đã lướt đi, để lại vệt gió",
+          "co_goc": [248, 124],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-49": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-49/T.png",
+          "chu_thich": "Thiên La Lôi Cấm (Lôi, ground): VẼ RIÊNG: năm trận nhãn cắm xuống, sét kéo lên giữa trời đan thành lưới vòm, trút xuống rồi để lại dấu sét",
+          "co_goc": [248, 208],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-50": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-50/T.png",
+          "chu_thich": "Chưởng Tâm Lôi Bạo (Lôi, cone): VẼ RIÊNG: nắm tay giữ sét, tia rỉ qua kẽ ngón, vỗ mở ra nổ một tiếng rồi nổ tiếp to gấp đôi",
+          "co_goc": [108, 144],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-51": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-51/T.png",
+          "chu_thich": "Liên Châu Lôi (Lôi, chain): VẼ RIÊNG: sét nảy qua năm kẻ như chuỗi hạt ngọc, mỗi lần nảy hạt nhỏ đi, cuối cùng đứt dây rơi hạt",
+          "co_goc": [268, 116],
+          "so_khung": 7,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-52": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-52/T.png",
+          "chu_thich": "Minh Ảnh Phúc Chưởng (Âm, cone): VẼ RIÊNG: bóng trườn sát đất, dựng lên thành bàn tay đen rồi úp xuống; bóng tan mà hơi lạnh còn bốc lên",
+          "co_goc": [104, 140],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-53": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-53/T.png",
+          "chu_thich": "Minh Vũ Lạc Hồn (Âm, fan): VẼ RIÊNG: kiếm hất lên, kiếm khí tản thành mưa đen rơi xiên; hạt chạm xuyên một lỗ nhỏ, máu rỉ dài ra",
+          "co_goc": [164, 244],
+          "so_khung": 9,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-54": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-54/T.png",
+          "chu_thich": "Hồn Phiên Tượng (Âm, totem): VẼ RIÊNG: cây phiên đen cắm giữa trận, rèm xổ xuống hiện mặt quỷ, oan hồn chui ra lượn quanh vồ kẻ lại gần",
+          "co_goc": [176, 172],
+          "so_khung": 9,
+          "ngay": "2026-12-24"
         }
       ]
     },
@@ -1773,6 +2319,19 @@
               "lap": false
             }
           ],
+          "buoc": {
+            "dat": 27.4,
+            "di": {
+              "tru": 0.4,
+              "sai": 4.6,
+              "quang": 11.5
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 6.4,
+              "quang": 18.8
+            }
+          },
           "ngay": "2026-12-24"
         }
       ]
@@ -1839,6 +2398,19 @@
               "lap": false
             }
           ],
+          "buoc": {
+            "dat": 33.6,
+            "di": {
+              "tru": 0.62,
+              "sai": 7,
+              "quang": 11.3
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 11,
+              "quang": 32.4
+            }
+          },
           "ngay": "2026-12-24"
         }
       ]
@@ -1905,6 +2477,19 @@
               "lap": false
             }
           ],
+          "buoc": {
+            "dat": 40.4,
+            "di": {
+              "tru": 0.62,
+              "sai": 8.4,
+              "quang": 13.5
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 13,
+              "quang": 38.2
+            }
+          },
           "ngay": "2026-12-24"
         }
       ]
@@ -1971,6 +2556,19 @@
               "lap": false
             }
           ],
+          "buoc": {
+            "dat": 34.2,
+            "di": {
+              "tru": 0.62,
+              "sai": 6,
+              "quang": 9.7
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 10,
+              "quang": 29.4
+            }
+          },
           "ngay": "2026-12-24"
         }
       ]
@@ -2037,6 +2635,19 @@
               "lap": false
             }
           ],
+          "buoc": {
+            "dat": 39.4,
+            "di": {
+              "tru": 0.7,
+              "sai": 6,
+              "quang": 8.6
+            },
+            "chay": {
+              "tru": 0.5,
+              "sai": 8,
+              "quang": 16
+            }
+          },
           "ngay": "2026-12-24"
         }
       ]
@@ -2103,6 +2714,19 @@
               "lap": false
             }
           ],
+          "buoc": {
+            "dat": 35.4,
+            "di": {
+              "tru": 0.62,
+              "sai": 5.5,
+              "quang": 8.9
+            },
+            "chay": {
+              "tru": 0.5,
+              "sai": 7,
+              "quang": 14
+            }
+          },
           "ngay": "2026-12-24"
         }
       ]
@@ -2117,6 +2741,72 @@
           "co_goc": [48, 44],
           "so_khung": 2,
           "ngay": "2026-12-05"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-07/U.png",
+          "chu_thich": "Hàn Lang 48x44, 39 khung: thở, đi, chạy, vồ cắn, trúng đòn, chết, phun hơi băng; sói lam vai nặng, tinh thể băng dọc sống lưng mọc cao khi giận",
+          "co_goc": [48, 44],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Phun hơi băng",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 37.6,
+            "di": {
+              "tru": 0.62,
+              "sai": 7.6,
+              "quang": 12.3
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 12,
+              "quang": 35.3
+            }
+          },
+          "ngay": "2026-12-24"
         }
       ]
     },
@@ -2169,6 +2859,72 @@
           "co_goc": [32, 32],
           "so_khung": 2,
           "ngay": "2026-12-05"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-11/U.png",
+          "chu_thich": "Xích Mãng con 32x32, 39 khung: thở thè lưỡi, trườn, lao, phóng cắn, trúng đòn, chết lật bụng, cuộn mình rung đuôi; đỏ son chấm vàng, bụng ngà",
+          "co_goc": [32, 32],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Cuộn mình",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 27.4,
+            "di": {
+              "tru": 1,
+              "sai": 8.4,
+              "quang": 8.4
+            },
+            "chay": {
+              "tru": 1,
+              "sai": 8.4,
+              "quang": 8.4
+            }
+          },
+          "ngay": "2026-12-24"
         }
       ]
     },
@@ -2195,6 +2951,72 @@
           "co_goc": [48, 44],
           "so_khung": 2,
           "ngay": "2026-12-05"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-13/U.png",
+          "chu_thich": "Dã Lang 48x44, 39 khung: thở, đi, chạy, đớp thấp rồi giằng lắc, trúng đòn, chết, đào đất văng ra sau; sói đồng cỏ gầy cao chân, tai rất to, yên lông sẫm",
+          "co_goc": [48, 44],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Đào đất",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 37.6,
+            "di": {
+              "tru": 0.62,
+              "sai": 8.6,
+              "quang": 13.9
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 13,
+              "quang": 38.2
+            }
+          },
+          "ngay": "2026-12-24"
         }
       ]
     },
@@ -2208,6 +3030,72 @@
           "co_goc": [48, 44],
           "so_khung": 2,
           "ngay": "2026-12-05"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-14/U.png",
+          "chu_thich": "Hắc Phong Lang 48x44, 39 khung: thở, đi, chạy, lướt chém lưỡi gió, trúng đòn, chết, hoá gió rồi tụ lại; sói thẫm thấp dài, bờm là dải gió bay về sau",
+          "co_goc": [48, 44],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Hoá gió",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 37.6,
+            "di": {
+              "tru": 0.62,
+              "sai": 8,
+              "quang": 12.9
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 14,
+              "quang": 41.2
+            }
+          },
+          "ngay": "2026-12-24"
         }
       ]
     },
@@ -2221,6 +3109,72 @@
           "co_goc": [48, 44],
           "so_khung": 2,
           "ngay": "2026-12-05"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-15/U.png",
+          "chu_thich": "Huyết Nguyệt Lang 48x44, 39 khung: thở, đi, chạy, chồm cào hai vuốt, trúng đòn, chết, đứng tru dưới trăng máu; sói gù đỏ sẫm, bờm tua rách, trăng khuyết trên trán",
+          "co_goc": [48, 44],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Tru trăng máu",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 37.6,
+            "di": {
+              "tru": 0.62,
+              "sai": 7.4,
+              "quang": 11.9
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 12,
+              "quang": 35.3
+            }
+          },
+          "ngay": "2026-12-24"
         }
       ]
     },
@@ -2234,6 +3188,72 @@
           "co_goc": [48, 44],
           "so_khung": 2,
           "ngay": "2026-12-05"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-16/U.png",
+          "chu_thich": "Xích Diễm Lang 48x44, 39 khung: thở, đi, chạy, đớp phụt lửa, trúng đòn, chết (lửa tắt dần), bùng vòng lửa; bờm và đuôi là lửa cháy lay, chân than hồng",
+          "co_goc": [48, 44],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Bùng lửa",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 37.6,
+            "di": {
+              "tru": 0.62,
+              "sai": 7.4,
+              "quang": 11.9
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 12.4,
+              "quang": 36.5
+            }
+          },
+          "ngay": "2026-12-24"
         }
       ]
     },
@@ -2247,6 +3267,72 @@
           "co_goc": [48, 44],
           "so_khung": 2,
           "ngay": "2026-12-05"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-17/U.png",
+          "chu_thich": "Thương Nguyệt Lang 48x44, 39 khung: thở, đi, chạy, giậm chân toả sóng trăng, trúng đòn, chết, ngồi hứng trăng khuyết; sói già xanh ngọc, bờm bạc trùm vai, râu cằm, sẹo qua mắt",
+          "co_goc": [48, 44],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Ngồi hứng trăng",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 37.6,
+            "di": {
+              "tru": 0.62,
+              "sai": 6.4,
+              "quang": 10.3
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 11.4,
+              "quang": 33.5
+            }
+          },
+          "ngay": "2026-12-24"
         }
       ]
     },
@@ -2260,6 +3346,611 @@
           "co_goc": [48, 44],
           "so_khung": 2,
           "ngay": "2026-12-05"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-18/U.png",
+          "chu_thich": "Ngân Nguyệt Lang 48x44, 39 khung: thở, đi, chạy, hất chém bán nguyệt tím, trúng đòn, chết, tung mình qua vầng trăng; sói bạc thanh mảnh, bờm lụa trắng lượn, đuôi dài cong, trăng khuyết tím trên trán",
+          "co_goc": [48, 44],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Vũ trăng",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 37.6,
+            "di": {
+              "tru": 0.62,
+              "sai": 7.6,
+              "quang": 12.3
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 13.4,
+              "quang": 39.4
+            }
+          },
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-19": {
+      "doi_tuong": "Luyện Huyết Đệ Tử",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-19/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game, một thế đứng",
+        "co_goc": [50, 48]
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-19/U.png",
+          "chu_thich": "Luyện Huyết Đệ Tử 50x48, 39 khung: thở, đi, chạy, gồng rồi lao cào, trúng đòn, chết ngã ngửa, quỳ huyết tế máu xoáy quanh thân; áo đỏ thẫm viền vàng, tóc búi, móng máu",
+          "co_goc": [50, 48],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Huyết tế",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 42,
+            "di": {
+              "tru": 0.62,
+              "sai": 7,
+              "quang": 11.3
+            },
+            "chay": {
+              "tru": 0.42,
+              "sai": 11,
+              "quang": 26.2
+            }
+          },
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-20": {
+      "doi_tuong": "Ngạ Quỷ",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-20/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game, một thế đứng",
+        "co_goc": [44, 46]
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-20/U.png",
+          "chu_thich": "Ngạ Quỷ 44x46, 39 khung: thở bụng phập phồng, đi, chạy, thu mình vồ cắn, trúng đòn, chết ngã ngửa lửa tắt, căng bụng phả lửa xanh; bụng phình nổi gân, tay chân que, lửa xanh trên đầu",
+          "co_goc": [44, 46],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Phả lửa xanh",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 40,
+            "di": {
+              "tru": 0.6,
+              "sai": 7,
+              "quang": 11.7
+            },
+            "chay": {
+              "tru": 0.4,
+              "sai": 11.6,
+              "quang": 29
+            }
+          },
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-21": {
+      "doi_tuong": "Cương Thi",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-21/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game, một thế đứng",
+        "co_goc": [62, 60]
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-21/U.png",
+          "chu_thich": "Cương Thi 62x60, 39 khung: đứng tay duỗi, nhảy cứng hai chân, nhảy nhanh, bổ móng, trúng đòn, chết đổ như khúc gỗ, bùa bật lên thở thi khí; áo quan xanh sẫm, mũ quan, bùa trán",
+          "co_goc": [62, 60],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Bùa rung",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 53,
+            "di": {
+              "tru": 0.62,
+              "sai": 7.4,
+              "quang": 11.9
+            },
+            "chay": {
+              "tru": 0.5,
+              "sai": 9.6,
+              "quang": 19.2
+            }
+          },
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-22": {
+      "doi_tuong": "Huyết Mị",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-22/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game, một thế đứng",
+        "co_goc": [50, 48]
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-22/U.png",
+          "chu_thich": "Huyết Mị 50x48, 39 khung: thở, đi, chạy tóc bay, tụ cầu máu hất đi, trúng đòn, chết ngã ngửa tóc xoã, múa xoay dải lụa máu; thiếu nữ váy hồng thẫm, tóc đen dài cài trâm",
+          "co_goc": [50, 48],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Huyết vũ",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 42,
+            "di": {
+              "tru": 0.64,
+              "sai": 5.6,
+              "quang": 8.8
+            },
+            "chay": {
+              "tru": 0.44,
+              "sai": 9,
+              "quang": 20.5
+            }
+          },
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-23": {
+      "doi_tuong": "Huyết Ảnh",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-23/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game, một thế đứng",
+        "co_goc": [44, 46]
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-23/U.png",
+          "chu_thich": "Huyết Ảnh 44x46, 39 khung: thở, lướt lê vạt áo, chạy kéo tàn ảnh, dang tay bắn ba tia máu, trúng đòn, chết đổ xuống, sụp thành vũng máu rồi trồi lên; áo trùm đỏ sẫm, chỉ thấy hai mắt",
+          "co_goc": [44, 46],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Hoá vũng máu",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 40,
+            "di": {
+              "tru": 0.62,
+              "sai": 6.4,
+              "quang": 10.3
+            },
+            "chay": {
+              "tru": 0.42,
+              "sai": 11,
+              "quang": 26.2
+            }
+          },
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-24": {
+      "doi_tuong": "Huyết Sát Chân Truyền",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-24/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game, một thế đứng",
+        "co_goc": [54, 52]
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-24/U.png",
+          "chu_thich": "Huyết Sát Chân Truyền 54x52, 39 khung: thở, đi, chạy, hất lưỡi liềm máu, trúng đòn, chết ngã trên áo choàng, liếm máu trên tay rồi cười bốc sát khí; tóc trắng, áo đỏ, choàng đen",
+          "co_goc": [54, 52],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Liếm máu",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 46,
+            "di": {
+              "tru": 0.62,
+              "sai": 7.6,
+              "quang": 12.3
+            },
+            "chay": {
+              "tru": 0.42,
+              "sai": 12,
+              "quang": 28.6
+            }
+          },
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-25": {
+      "doi_tuong": "Hàn Giao Ấu",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-25/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game, một thế đứng",
+        "co_goc": [54, 44]
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-25/U.png",
+          "chu_thich": "Hàn Giao Ấu 54x44, 39 khung: giao non thở, bò uốn lưng, chạy, thu mình lao cắn, trúng đòn, chết gục, ngẩng cổ hít rồi phả sương; vảy xanh phủ sương, vây lụa, mầm sừng, râu mảnh",
+          "co_goc": [54, 44],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Hà sương",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 38,
+            "di": {
+              "tru": 0.62,
+              "sai": 7,
+              "quang": 11.3
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 11,
+              "quang": 32.4
+            }
+          },
+          "ngay": "2026-12-24"
         }
       ]
     },
@@ -2273,6 +3964,72 @@
           "co_goc": [66, 50],
           "so_khung": 2,
           "ngay": "2026-12-21"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-29/U.png",
+          "chu_thich": "Huyền Băng Giao 66x50, 39 khung: thở, bò uốn lưng, chạy, lao bổ sừng, trúng đòn, chết gục gãy băng, chồm giậm chân cho trụ băng trồi lên; tinh thể băng dọc lưng, sừng pha lê chẻ nhánh",
+          "co_goc": [66, 50],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Băng trụ",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 44,
+            "di": {
+              "tru": 0.62,
+              "sai": 8.4,
+              "quang": 13.5
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 13,
+              "quang": 38.2
+            }
+          },
+          "ngay": "2026-12-24"
         }
       ]
     },
@@ -2286,6 +4043,72 @@
           "co_goc": [72, 56],
           "so_khung": 2,
           "ngay": "2026-12-21"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-30/U.png",
+          "chu_thich": "Hàn Giao Hộ Vệ 72x56, 39 khung: thở, bước nặng, chạy tung bụi, hạ đầu húc rồi hất sừng, trúng đòn, chết gục, dựng tấm giáp lưng lộ khe sáng; giáp xương rêu, chuỳ đuôi, sừng gãy, sẹo mắt",
+          "co_goc": [72, 56],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Dựng giáp",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 50,
+            "di": {
+              "tru": 0.62,
+              "sai": 8.6,
+              "quang": 13.9
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 12.6,
+              "quang": 37.1
+            }
+          },
+          "ngay": "2026-12-24"
         }
       ]
     },
@@ -2299,6 +4122,72 @@
           "co_goc": [69, 49],
           "so_khung": 2,
           "ngay": "2026-12-21"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-31/U.png",
+          "chu_thich": "Sa Hạt 69x49, 39 khung: thở, bò tám chân, chạy tung cát, càng chộp rồi đuôi chích, trúng đòn, chết lật ngửa, ẩn mình dưới cát rồi trồi lên; bọ cạp cát nhỏ thon",
+          "co_goc": [69, 49],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Ẩn cát",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 45.36,
+            "di": {
+              "tru": 0.62,
+              "sai": 6.4799999999999995,
+              "quang": 10.5
+            },
+            "chay": {
+              "tru": 0.5,
+              "sai": 10.08,
+              "quang": 20.2
+            }
+          },
+          "ngay": "2026-12-24"
         }
       ]
     },
@@ -2312,6 +4201,72 @@
           "co_goc": [73, 52],
           "so_khung": 2,
           "ngay": "2026-12-21"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-32/U.png",
+          "chu_thich": "Mê Hạt Vệ 73x52, 39 khung: thở, bò, chạy, càng chộp rồi đuôi chích, trúng đòn, chết lật ngửa, dựng mình gọi hồn; bọ cạp canh mộ đeo mặt nạ xương, gai xương, vải tang rách",
+          "co_goc": [73, 52],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Gọi hồn",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 47.88,
+            "di": {
+              "tru": 0.62,
+              "sai": 6.84,
+              "quang": 11
+            },
+            "chay": {
+              "tru": 0.5,
+              "sai": 10.64,
+              "quang": 21.3
+            }
+          },
+          "ngay": "2026-12-24"
         }
       ]
     },
@@ -2325,6 +4280,72 @@
           "co_goc": [96, 68],
           "so_khung": 2,
           "ngay": "2026-12-21"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-33/U.png",
+          "chu_thich": "Thiết Giáp Hạt 96x68, 39 khung: thở, bò, chạy, càng chộp rồi đuôi chích, trúng đòn, chết lật ngửa, thu mình khép càng làm khiên; giáp tấm sắt đinh tán vệt gỉ, càng rất to",
+          "co_goc": [96, 68],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Thủ giáp",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 63,
+            "di": {
+              "tru": 0.62,
+              "sai": 7.6,
+              "quang": 12.3
+            },
+            "chay": {
+              "tru": 0.5,
+              "sai": 12,
+              "quang": 24
+            }
+          },
+          "ngay": "2026-12-24"
         }
       ]
     },
@@ -2338,6 +4359,72 @@
           "co_goc": [83, 58],
           "so_khung": 2,
           "ngay": "2026-12-21"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-34/U.png",
+          "chu_thich": "Huyết Vĩ Hạt 83x58, 39 khung: thở, bò, chạy, càng chộp rồi đuôi chích, trúng đòn, chết lật ngửa, quật đuôi vẩy mưa máu; thân nâu sẫm, đuôi đỏ máu to dần, ngòi nhỏ giọt",
+          "co_goc": [83, 58],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Mưa máu",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 54.18,
+            "di": {
+              "tru": 0.62,
+              "sai": 7.74,
+              "quang": 12.5
+            },
+            "chay": {
+              "tru": 0.5,
+              "sai": 12.04,
+              "quang": 24.1
+            }
+          },
+          "ngay": "2026-12-24"
         }
       ]
     },
@@ -2351,6 +4438,72 @@
           "co_goc": [106, 75],
           "so_khung": 2,
           "ngay": "2026-12-21"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-35/U.png",
+          "chu_thich": "Cửu Tiết Hạt 106x75, 39 khung: thở, bò, chạy tung bụi, càng chộp rồi đuôi chích, trúng đòn, chết lật ngửa, chín đốt rực sáng rồi quất như roi; bọ cạp vàng đồng, đuôi chín đốt",
+          "co_goc": [106, 75],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Cửu tiết tiên",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 69.30000000000001,
+            "di": {
+              "tru": 0.62,
+              "sai": 9.9,
+              "quang": 16
+            },
+            "chay": {
+              "tru": 0.5,
+              "sai": 15.400000000000002,
+              "quang": 30.8
+            }
+          },
+          "ngay": "2026-12-24"
         }
       ]
     },
@@ -2364,6 +4517,919 @@
           "co_goc": [88, 63],
           "so_khung": 2,
           "ngay": "2026-12-21"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-36/U.png",
+          "chu_thich": "Thiên Độc Hạt 88x63, 39 khung: thở túi độc phập phồng, bò, chạy, càng chộp rồi đuôi chích, trúng đòn, chết lật ngửa, căng túi phun sương độc; thân tím, ngòi nhỏ giọt độc",
+          "co_goc": [88, 63],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Sương độc",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 57.96,
+            "di": {
+              "tru": 0.62,
+              "sai": 8.280000000000001,
+              "quang": 13.4
+            },
+            "chay": {
+              "tru": 0.5,
+              "sai": 12.88,
+              "quang": 25.8
+            }
+          },
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-37": {
+      "doi_tuong": "Âm Binh",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-37/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game, một thế đứng",
+        "co_goc": [44, 54]
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-37/U.png",
+          "chu_thich": "Âm Binh 44x54, 39 khung: đứng vác giáo, bước đều, chạy chĩa giáo, thu giáo lao đâm, trúng đòn, chết ngã giáo rơi, nện cán giáo ba nhịp; giáp rỉ, mắt lửa xanh, ống chân tan khói",
+          "co_goc": [44, 54],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Dộng giáo",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 47,
+            "di": {
+              "tru": 0.6,
+              "sai": 7.4,
+              "quang": 12.3
+            },
+            "chay": {
+              "tru": 0.42,
+              "sai": 11,
+              "quang": 26.2
+            }
+          },
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-38": {
+      "doi_tuong": "Cổ Chiến Khôi Binh",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-38/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game, một thế đứng",
+        "co_goc": [44, 54]
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-38/U.png",
+          "chu_thich": "Cổ Chiến Khôi Binh 44x54, 39 khung: đứng gác, đi tuần cứng như máy, chạy che khiên, bổ kiếm, trúng đòn, chết đổ tắt lõi, quỳ cắm khiên dựng màn chắn; giáp bạc, mũ khối, mắt vàng",
+          "co_goc": [44, 54],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Thiết bích",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 47,
+            "di": {
+              "tru": 0.64,
+              "sai": 6.8,
+              "quang": 10.6
+            },
+            "chay": {
+              "tru": 0.46,
+              "sai": 10,
+              "quang": 21.7
+            }
+          },
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-39": {
+      "doi_tuong": "Kiếm Linh",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-39/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game, một thế đứng",
+        "co_goc": [32, 48]
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-39/U.png",
+          "chu_thich": "Kiếm Linh 32x48, 39 khung: kiếm cổ tự bay, lướt nghiêng, lao mũi tới, dựng ngược rồi chém phóng vầng kiếm khí, trúng đòn, gãy đôi, bóng kiếm khách hiện ra cầm kiếm; đuôi vải đỏ",
+          "co_goc": [32, 48],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Bóng kiếm khách",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 42,
+            "di": {
+              "tru": 0.6,
+              "sai": 9,
+              "quang": 15
+            },
+            "chay": {
+              "tru": 0.5,
+              "sai": 14,
+              "quang": 28
+            }
+          },
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-40": {
+      "doi_tuong": "Thiết Giáp Âm Binh",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-40/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game, một thế đứng",
+        "co_goc": [68, 84]
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-40/U.png",
+          "chu_thich": "Thiết Giáp Âm Binh 68x84, 39 khung: đứng vác đại đao, bước nặng, chạy kéo đao, bổ dọc, trúng đòn, chết giáp rỗng đổ hồn khói bay, nhấc mũ khói trào rồi hút lại; giáp đen, mũ chóp ngù đỏ",
+          "co_goc": [68, 84],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Tụ khói",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 74,
+            "di": {
+              "tru": 0.68,
+              "sai": 9,
+              "quang": 13.2
+            },
+            "chay": {
+              "tru": 0.52,
+              "sai": 13,
+              "quang": 25
+            }
+          },
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-41": {
+      "doi_tuong": "Âm Tướng",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-41/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game, một thế đứng",
+        "co_goc": [51, 63]
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-41/U.png",
+          "chu_thich": "Âm Tướng 51x63, 39 khung: cưỡi ngựa xương bờm lửa hồn, đi, phi, ngựa chồm rồi bổ đại đao, trúng đòn, ngựa quỵ tướng gục, giơ lệnh bài gọi hồn; giáp tím, sừng đồng",
+          "co_goc": [51, 63],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Điểm binh",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 57,
+            "di": {
+              "tru": 0.62,
+              "sai": 11,
+              "quang": 17.7
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 13.4,
+              "quang": 39.4
+            }
+          },
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-42": {
+      "doi_tuong": "Cổ Chiến Khôi Lỗi",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-42/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game, một thế đứng",
+        "co_goc": [75, 92]
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-42/U.png",
+          "chu_thich": "Cổ Chiến Khôi Lỗi 75x92, 39 khung: khổng lồ đồng cổ nứt rêu, bước nặng, lao tới, hai nắm đập đất nứt, trúng đòn, lõi tắt quỳ gục, chữ trận sáng toả hào quang",
+          "co_goc": [75, 92],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Cổ trận thức tỉnh",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 85,
+            "di": {
+              "tru": 0.68,
+              "sai": 14,
+              "quang": 20.6
+            },
+            "chay": {
+              "tru": 0.52,
+              "sai": 19,
+              "quang": 36.5
+            }
+          },
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-43": {
+      "doi_tuong": "Tàn Ảnh Âm Binh",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-43/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game, một thế đứng",
+        "co_goc": [52, 46]
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-43/U.png",
+          "chu_thich": "Tàn Ảnh Âm Binh 52x46, 39 khung: đứng lom khom, lê bước, chạy kéo tàn ảnh, gồng rồi lao chém, trúng đòn, chết ngã rã khói, hai bóng lính bước ra thành hàng; cờ rách sau lưng",
+          "co_goc": [52, 46],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Nhập hàng",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 40,
+            "di": {
+              "tru": 0.62,
+              "sai": 6.4,
+              "quang": 10.3
+            },
+            "chay": {
+              "tru": 0.42,
+              "sai": 11,
+              "quang": 26.2
+            }
+          },
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-44": {
+      "doi_tuong": "Tàn Ảnh Giao",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-44/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game, một thế đứng",
+        "co_goc": [58, 44]
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-44/U.png",
+          "chu_thich": "Tàn Ảnh Giao 58x44, 39 khung: bóng giao mờ sương, đốt sống sáng, cổ mang cùm xích đứt; thở, bò, chạy kéo tàn ảnh, lao cắn, trúng đòn, chết tan sương, giật xích ghìm cổ tới khi vỡ",
+          "co_goc": [58, 44],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Vùng xiềng",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 38,
+            "di": {
+              "tru": 0.62,
+              "sai": 7.4,
+              "quang": 11.9
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 12,
+              "quang": 35.3
+            }
+          },
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-45": {
+      "doi_tuong": "Tàn Ảnh Lang",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-45/hien-tai.png",
+        "chu_thich": "đang mượn hình Hắc Phong Lang đổi màu",
+        "co_goc": [48, 44]
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-45/U.png",
+          "chu_thich": "Tàn Ảnh Lang 48x44, 39 khung: thở, đi, chạy, nhả tàn ảnh đầu sói (đánh xa), trúng đòn, chết, phân ba bóng rồi nhập lại; sói bóng xám đá đen, tai dài, mông rách, luôn kéo tàn ảnh",
+          "co_goc": [48, 44],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Phân ảnh",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 37.6,
+            "di": {
+              "tru": 0.62,
+              "sai": 8,
+              "quang": 12.9
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 13.4,
+              "quang": 39.4
+            }
+          },
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-47": {
+      "doi_tuong": "Xích Ảnh Thủ",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-47/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game, một thế đứng",
+        "co_goc": [88, 80]
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-47/U.png",
+          "chu_thich": "Xích Ảnh Thủ 88x80, 39 khung: người bằng dây xích phong ấn, đi kéo lê chuỳ gai, lao tới, quay chuỳ quật xuống, trúng đòn, ấn tắt rồi đổ thành đống xích, bung sáu dây từ lưng",
+          "co_goc": [88, 80],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Bung xích",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 73,
+            "di": {
+              "tru": 0.68,
+              "sai": 12,
+              "quang": 17.6
+            },
+            "chay": {
+              "tru": 0.52,
+              "sai": 17,
+              "quang": 32.7
+            }
+          },
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "Q-48": {
+      "doi_tuong": "Tàn Ảnh Hạt",
+      "nhom": "Q",
+      "hien_tai": {
+        "anh": "Q-48/hien-tai.png",
+        "chu_thich": "đang mượn hình Huyết Vĩ Hạt đổi màu",
+        "co_goc": [87, 58]
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-48/U.png",
+          "chu_thich": "Tàn Ảnh Hạt 83x58, 39 khung: thở, bò, chạy, gồng rồi lao bổ đuôi, trúng đòn, chết lật ngửa rã khói, tan khói rồi tụ lại; bóng tím gần đen, kẽ giáp rỉ sáng, đuôi nhỏ khói",
+          "co_goc": [83, 58],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Tan khói",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 54.18,
+            "di": {
+              "tru": 0.62,
+              "sai": 7.74,
+              "quang": 12.5
+            },
+            "chay": {
+              "tru": 0.5,
+              "sai": 12.04,
+              "quang": 24.1
+            }
+          },
+          "ngay": "2026-12-24"
         }
       ]
     },
@@ -2383,6 +5449,72 @@
           "chu_thich": "Ngân Hồ 40x40 x2 nhịp: cáo lông bạc chạy nhẹ, chân và tai xám sẫm, vệt trăng khuyết trên trán, bụi trăng rơi từ chóp đuôi",
           "co_goc": [40, 40],
           "so_khung": 2,
+          "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-49/U.png",
+          "chu_thich": "Ngân Hồ 40x40, 39 khung: thở, đi, chạy, quất đuôi chém trăng khuyết, trúng đòn, chết, đứng múa đuôi rắc bụi trăng; cáo bạc chân tai xám sẫm, một đuôi bông rất lớn, trăng khuyết trên trán",
+          "co_goc": [40, 40],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Rắc bụi trăng",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 34.8,
+            "di": {
+              "tru": 0.62,
+              "sai": 6.4,
+              "quang": 10.3
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 11,
+              "quang": 32.4
+            }
+          },
           "ngay": "2026-12-24"
         }
       ]
@@ -2404,6 +5536,72 @@
           "co_goc": [40, 40],
           "so_khung": 2,
           "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-50/U.png",
+          "chu_thich": "Nhị Vĩ Linh Hồ 40x40, 39 khung: thở, đi, chạy, búng hai đốm hồ hoả, trúng đòn, chết, ngồi cười rồi mở mắt đỏ; hồ trắng nhỏ tròn, hai đuôi chóp hồng, vệt son trên trán",
+          "co_goc": [40, 40],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Ngồi ngoan, mở mắt lạnh",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 34.8,
+            "di": {
+              "tru": 0.62,
+              "sai": 5.6,
+              "quang": 9
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 9.4,
+              "quang": 27.6
+            }
+          },
+          "ngay": "2026-12-24"
         }
       ]
     },
@@ -2423,6 +5621,72 @@
           "chu_thich": "Hồng Diệp Hồ 48x48 x2 nhịp: cáo đỏ phục giữa đống lá phong, lá cháy âm ỉ quanh mình, tàn lửa bay lên",
           "co_goc": [48, 48],
           "so_khung": 2,
+          "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-51/U.png",
+          "chu_thich": "Hồng Diệp Hồ 48x48, 39 khung: thở, đi, chạy, hất lá phong cháy, trúng đòn, chết, vùi mình trong lá rồi nhổm lên; cáo đỏ chân đen, đuôi to chóp trắng vương than hồng, lá phong cài gáy",
+          "co_goc": [48, 48],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Vùi mình trong lá",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 41.4,
+            "di": {
+              "tru": 0.62,
+              "sai": 7.6,
+              "quang": 12.3
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 13,
+              "quang": 38.2
+            }
+          },
           "ngay": "2026-12-24"
         }
       ]
@@ -2444,6 +5708,72 @@
           "co_goc": [40, 40],
           "so_khung": 2,
           "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-52/U.png",
+          "chu_thich": "Huyễn Hồ 40x40, 39 khung: thở, đi, chạy, bóng ảo lao cắn trước, trúng đòn, chết, ba bóng tráo chỗ; cáo tím ba đuôi xoè quạt, tai rất dài, hai bóng ảo mờ đi kèm",
+          "co_goc": [40, 40],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Đổi bóng",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 34.8,
+            "di": {
+              "tru": 0.62,
+              "sai": 6.2,
+              "quang": 10
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 10.6,
+              "quang": 31.2
+            }
+          },
+          "ngay": "2026-12-24"
         }
       ]
     },
@@ -2463,6 +5793,72 @@
           "chu_thich": "Ngũ Vĩ Yêu Hồ 48x48 x2 nhịp: cáo đỏ sẫm gầm gừ, năm đuôi xoè, mỗi chóp đuôi mang một mặt nạ người, nhịp 2 các mặt nạ há miệng",
           "co_goc": [48, 48],
           "so_khung": 2,
+          "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-53/U.png",
+          "chu_thich": "Ngũ Vĩ Yêu Hồ 48x48, 39 khung: thở, đi, chạy, ba mặt nạ lao ra cắn, trúng đòn, chết, năm mặt nạ cùng gào; yêu hồ đỏ rượu đầu chúi, năm đuôi xoè mang mặt nạ người",
+          "co_goc": [48, 48],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Mặt nạ gào",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 41.4,
+            "di": {
+              "tru": 0.62,
+              "sai": 7.4,
+              "quang": 11.9
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 12.4,
+              "quang": 36.5
+            }
+          },
           "ngay": "2026-12-24"
         }
       ]
@@ -2484,6 +5880,72 @@
           "co_goc": [48, 48],
           "so_khung": 2,
           "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-54/U.png",
+          "chu_thich": "Cửu Vĩ Thiên Hồ 48x48, 39 khung: thở, đi, chạy, chín tia sáng từ chóp đuôi, trúng đòn, chết, ngồi toạ thắp đủ chín đèn; thiên hồ vàng nhạt, chín đuôi xoè, chóp sáng luân phiên, vòng ngọc đỏ",
+          "co_goc": [48, 48],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Thắp chín đèn",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 41.4,
+            "di": {
+              "tru": 0.62,
+              "sai": 6.8,
+              "quang": 11
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 11.6,
+              "quang": 34.1
+            }
+          },
+          "ngay": "2026-12-24"
         }
       ]
     },
@@ -2503,6 +5965,72 @@
           "chu_thich": "Thanh Lân Mãng 64x64 x2 nhịp: mãng xanh dài uốn khúc, gai lưng và vảy cứng ánh ngọc, nhịp 2 rướn tới há miệng",
           "co_goc": [64, 64],
           "so_khung": 2,
+          "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-55/U.png",
+          "chu_thich": "Thanh Lân Mãng 64x64, 39 khung: thở thè lưỡi, trườn, lao, phóng cắn, trúng đòn, chết lật bụng, dựng gai ánh ngọc chạy dọc lưng; vảy ngọc so le",
+          "co_goc": [64, 64],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Dựng gai",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 56.4,
+            "di": {
+              "tru": 1,
+              "sai": 17,
+              "quang": 17
+            },
+            "chay": {
+              "tru": 1,
+              "sai": 17,
+              "quang": 17
+            }
+          },
           "ngay": "2026-12-24"
         }
       ]
@@ -2524,6 +6052,72 @@
           "co_goc": [64, 64],
           "so_khung": 2,
           "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-56/U.png",
+          "chu_thich": "Miếu Xà 64x64, 39 khung: thở, trườn, lao, phóng cắn, trúng đòn, chết lật bụng, khoanh tròn trong khói hương; trăn thần thân to, đốm yên ngựa, lụa đỏ buộc cổ",
+          "co_goc": [64, 64],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Hương khói",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 56.4,
+            "di": {
+              "tru": 1,
+              "sai": 21,
+              "quang": 21
+            },
+            "chay": {
+              "tru": 1,
+              "sai": 21,
+              "quang": 21
+            }
+          },
+          "ngay": "2026-12-24"
         }
       ]
     },
@@ -2543,6 +6137,72 @@
           "chu_thich": "Thanh Lân Xà 64x64 x2 nhịp: rắn lam nhạt hai sừng nhú, ngoi lên từ mặt đầm lạnh, nhịp 2 phun sương giá",
           "co_goc": [64, 64],
           "so_khung": 2,
+          "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-57/U.png",
+          "chu_thich": "Thanh Lân Xà 64x64, 39 khung: thở, trườn, lao, phóng cắn, trúng đòn, chết lật bụng, phun sương giá; thân thon lam nhạt có khoang, hai sừng nhú, vây má xoè",
+          "co_goc": [64, 64],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Phun sương giá",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 56.4,
+            "di": {
+              "tru": 1,
+              "sai": 14.6,
+              "quang": 14.6
+            },
+            "chay": {
+              "tru": 1,
+              "sai": 14.6,
+              "quang": 14.6
+            }
+          },
           "ngay": "2026-12-24"
         }
       ]
@@ -2564,6 +6224,72 @@
           "co_goc": [64, 64],
           "so_khung": 2,
           "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-58/U.png",
+          "chu_thich": "Bích Lân Xà 64x64, 39 khung: thở, trườn, lao, phóng cắn, trúng đòn, chết (hương tắt), phun nọc; xanh biếc, răng cưa vàng chanh, chóp đuôi quấn nén hương",
+          "co_goc": [64, 64],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Phun nọc",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 56.4,
+            "di": {
+              "tru": 1,
+              "sai": 15.6,
+              "quang": 15.6
+            },
+            "chay": {
+              "tru": 1,
+              "sai": 15.6,
+              "quang": 15.6
+            }
+          },
+          "ngay": "2026-12-24"
         }
       ]
     },
@@ -2583,6 +6309,72 @@
           "chu_thich": "Ma Xà Thủ 64x64 x2 nhịp: rắn đen bóng như sơn bạnh mang canh bãi, ba đốm lửa của ba ngôi miếu cháy lơ lửng quanh mình",
           "co_goc": [64, 64],
           "so_khung": 2,
+          "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-59/U.png",
+          "chu_thich": "Ma Xà Thủ 64x64, 39 khung: thở, trườn, lao, phóng cắn, trúng đòn, chết (lửa tắt dần), bạnh mang gọi lửa; hổ mang đen bóng, lòng mang đỏ, ba đốm lửa miếu bay quanh",
+          "co_goc": [64, 64],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Bạnh mang gọi lửa",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 56.4,
+            "di": {
+              "tru": 1,
+              "sai": 17.4,
+              "quang": 17.4
+            },
+            "chay": {
+              "tru": 1,
+              "sai": 17.4,
+              "quang": 17.4
+            }
+          },
           "ngay": "2026-12-24"
         }
       ]
@@ -2604,6 +6396,72 @@
           "co_goc": [64, 64],
           "so_khung": 2,
           "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-60/U.png",
+          "chu_thich": "Kim Lân Mãng 64x64, 39 khung: thở, trườn, lao, phóng cắn, trúng đòn, chết lật bụng, gầm gọi sóng dâng; vảy vàng hình quạt, bờm vây đỏ lửa, râu dài bay",
+          "co_goc": [64, 64],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Dâng sóng",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 56.4,
+            "di": {
+              "tru": 1,
+              "sai": 18.6,
+              "quang": 18.6
+            },
+            "chay": {
+              "tru": 1,
+              "sai": 18.6,
+              "quang": 18.6
+            }
+          },
+          "ngay": "2026-12-24"
         }
       ]
     },
@@ -2623,6 +6481,72 @@
           "chu_thich": "Hùng Ấu 48x48 x2 nhịp: gấu non lông đen xù ngồi bệt, chỏm tuyết trên đầu, nhịp 2 há miệng gầm và vung chân trước cào",
           "co_goc": [48, 48],
           "so_khung": 2,
+          "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-61/U.png",
+          "chu_thich": "Hùng Ấu 48x48, 39 khung: thở, đi, chạy, chồm tát rồi ngã chúi, trúng đòn, chết, ngồi bệt ôm tổ ong liếm mật; gấu con đen xù đầu to, chỏm tuyết trên đầu và lưng",
+          "co_goc": [48, 48],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Ôm tổ ong",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 41.4,
+            "di": {
+              "tru": 0.62,
+              "sai": 5,
+              "quang": 8.1
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 8,
+              "quang": 23.5
+            }
+          },
           "ngay": "2026-12-24"
         }
       ]
@@ -2644,6 +6568,72 @@
           "co_goc": [48, 48],
           "so_khung": 2,
           "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-62/U.png",
+          "chu_thich": "Hắc Hùng 48x48, 39 khung: thở, đi hai chân, chạy bốn chân, giơ hai tay bổ xuống, trúng đòn, chết, đấm ngực gầm; gấu đen đứng thẳng, yếm trăng khuyết trắng, thở ra khói",
+          "co_goc": [48, 48],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Đấm ngực",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 41,
+            "di": {
+              "tru": 0.62,
+              "sai": 6.4,
+              "quang": 10.3
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 10.4,
+              "quang": 30.6
+            }
+          },
+          "ngay": "2026-12-24"
         }
       ]
     },
@@ -2663,6 +6653,72 @@
           "chu_thich": "Thiết Bì Hùng 48x48 x2 nhịp: gấu xám bốn chân, lưng da sắt xếp lớp có đinh tán, tia lửa toé trên lưng ở nhịp 2",
           "co_goc": [48, 48],
           "so_khung": 2,
+          "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-63/U.png",
+          "chu_thich": "Thiết Bì Hùng 48x48, 39 khung: thở, đi, chạy, cúi trán húc toé lửa, trúng đòn, chết, dựng giáp theo sóng; gấu xám lưng da sắt bốn lớp có đinh tán, trán bọc sắt, mắt đỏ",
+          "co_goc": [48, 48],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Dựng giáp",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 41,
+            "di": {
+              "tru": 0.62,
+              "sai": 5.4,
+              "quang": 8.7
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 9.4,
+              "quang": 27.6
+            }
+          },
           "ngay": "2026-12-24"
         }
       ]
@@ -2684,6 +6740,72 @@
           "co_goc": [48, 48],
           "so_khung": 2,
           "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-64/U.png",
+          "chu_thich": "Bàn Sơn Hùng 48x48, 39 khung: thở, đi, chạy, nhấc đá qua đầu giáng xuống, trúng đòn, chết đá lăn khỏi lưng, đứng cử đá; gấu nâu cõng tảng đá phủ rêu, tay to như cột",
+          "co_goc": [48, 48],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Cử đá",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 41,
+            "di": {
+              "tru": 0.62,
+              "sai": 5.6,
+              "quang": 9
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 9.2,
+              "quang": 27.1
+            }
+          },
+          "ngay": "2026-12-24"
         }
       ]
     },
@@ -2703,6 +6825,72 @@
           "chu_thich": "Kim Bối Hùng 48x48 x2 nhịp: gấu nâu sẫm, lưng dựng lông cứng ánh vàng, một thanh phi kiếm gãy còn cắm, ánh kim chạy dọc lưng",
           "co_goc": [48, 48],
           "so_khung": 2,
+          "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-65/U.png",
+          "chu_thich": "Kim Bối Hùng 48x48, 39 khung: thở, đi, chạy, cúi mình bắn gai vàng, trúng đòn, chết, rung gai ánh kim chạy dọc lưng; gấu nâu sẫm lưng gai vàng, kiếm gãy còn cắm",
+          "co_goc": [48, 48],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Rung gai vàng",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 41,
+            "di": {
+              "tru": 0.62,
+              "sai": 5.8,
+              "quang": 9.4
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 9.6,
+              "quang": 28.2
+            }
+          },
           "ngay": "2026-12-24"
         }
       ]
@@ -2724,6 +6912,72 @@
           "co_goc": [48, 48],
           "so_khung": 2,
           "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-66/U.png",
+          "chu_thich": "Thái Nhạc Hùng 48x48, 39 khung: thở, đi, chạy, giậm đất trồi cột đá, trúng đòn, chết thông đổ rạp, ngủ hoá núi có chim đậu; gấu đá xám bè rộng, rêu và ba cây thông trên lưng",
+          "co_goc": [48, 48],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Ngủ hoá núi",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 41,
+            "di": {
+              "tru": 0.62,
+              "sai": 4.8,
+              "quang": 7.7
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 8.2,
+              "quang": 24.1
+            }
+          },
+          "ngay": "2026-12-24"
         }
       ]
     },
@@ -2743,6 +6997,72 @@
           "chu_thich": "U Lĩnh Hùng 48x48 x2 nhịp: gấu xanh xám chồm trên gờ đá, vuốt băng ghim vào đá nứt, dây thề đỏ quấn cổ bay theo nhịp",
           "co_goc": [48, 48],
           "so_khung": 2,
+          "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-67/U.png",
+          "chu_thich": "U Lĩnh Hùng 48x48, 39 khung: thở, đi, chạy, cào ba vệt băng, trúng đòn, chết, cắm vuốt gọi gai băng; gấu xanh xám cao cẳng, phiến băng dọc lưng, dây thề đỏ quấn cổ",
+          "co_goc": [48, 48],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Cắm vuốt gọi băng",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 41,
+            "di": {
+              "tru": 0.62,
+              "sai": 7.2,
+              "quang": 11.6
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 11.4,
+              "quang": 33.5
+            }
+          },
           "ngay": "2026-12-24"
         }
       ]
@@ -2764,6 +7084,72 @@
           "co_goc": [48, 48],
           "so_khung": 2,
           "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-68/U.png",
+          "chu_thich": "Hổ Ấu 48x48, 39 khung: thở, đi, chạy, nhảy cẫng bổ hai vuốt, trúng đòn, chết, đứng hai chân vờn bướm; hổ con đầu to chân ngắn, vằn còn mờ, thiếu một răng nanh",
+          "co_goc": [48, 48],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Vờn bướm",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 41.4,
+            "di": {
+              "tru": 0.62,
+              "sai": 5.4,
+              "quang": 8.7
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 8.4,
+              "quang": 24.7
+            }
+          },
+          "ngay": "2026-12-24"
         }
       ]
     },
@@ -2783,6 +7169,72 @@
           "chu_thich": "Bạch Văn Thiếu Hổ 48x48 x2 nhịp: hổ trắng choai mảnh dẻ ép sát đất rình mồi sau bụi cỏ, mông nhổm, đuôi ngoắc theo nhịp",
           "co_goc": [48, 48],
           "so_khung": 2,
+          "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-69/U.png",
+          "chu_thich": "Bạch Văn Thiếu Hổ 48x48, 39 khung: thở, đi, chạy, trườn quét vuốt, trúng đòn, chết, nấp bụi cỏ lắc mông; hổ trắng choai mảnh dẻ, vằn đen, mắt xanh, đuôi rất dài",
+          "co_goc": [48, 48],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Nấp cỏ",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 41,
+            "di": {
+              "tru": 0.62,
+              "sai": 8,
+              "quang": 12.9
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 13,
+              "quang": 38.2
+            }
+          },
           "ngay": "2026-12-24"
         }
       ]
@@ -2804,6 +7256,72 @@
           "co_goc": [48, 48],
           "so_khung": 2,
           "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-70/U.png",
+          "chu_thich": "Ban Văn Hổ 48x48, 39 khung: thở, đi, chạy, lao cắn giật ngược, trúng đòn, chết, gầm vang giữa lau sậy; hổ vàng cam vằn đen dày, ức trắng, chân đi tất trắng",
+          "co_goc": [48, 48],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Gầm vang",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 41,
+            "di": {
+              "tru": 0.62,
+              "sai": 8.6,
+              "quang": 13.9
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 13,
+              "quang": 38.2
+            }
+          },
+          "ngay": "2026-12-24"
         }
       ]
     },
@@ -2823,6 +7341,72 @@
           "chu_thich": "Kim Trảo Hổ 48x48 x2 nhịp: hổ đứng chồm giơ bộ vuốt vàng dài, há miệng gầm, lá rụng bay NGƯỢC lên quanh đầu",
           "co_goc": [48, 48],
           "so_khung": 2,
+          "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-71/U.png",
+          "chu_thich": "Kim Trảo Hổ 48x48, 39 khung: thở, đi, chạy, đứng bổ hai vuốt vàng, trúng đòn, chết, đứng gầm giương vuốt giữa lá bay ngược; hổ nâu vai u, tay to, vuốt vàng dài, lông gáy dựng",
+          "co_goc": [48, 48],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Đứng gầm giương vuốt",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 41,
+            "di": {
+              "tru": 0.62,
+              "sai": 7.6,
+              "quang": 12.3
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 12,
+              "quang": 35.3
+            }
+          },
           "ngay": "2026-12-24"
         }
       ]
@@ -2844,6 +7428,72 @@
           "co_goc": [48, 48],
           "so_khung": 2,
           "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-72/U.png",
+          "chu_thich": "Bạch Văn Mãnh Hổ 48x48, 39 khung: thở, đi, chạy, chồm giậm nứt đất, trúng đòn, chết, rung mình xù bờm; hổ trắng đồ sộ, u vai cao, vành bờm má, một vằn ngang giữa trán",
+          "co_goc": [48, 48],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Rung mình xù bờm",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 41,
+            "di": {
+              "tru": 0.62,
+              "sai": 6.6,
+              "quang": 10.6
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 11,
+              "quang": 32.4
+            }
+          },
+          "ngay": "2026-12-24"
         }
       ]
     },
@@ -2863,6 +7513,72 @@
           "chu_thich": "Liệt Hổ Tướng 48x48 x2 nhịp: hổ đỏ ngồi thẳng như tướng, miệng ngậm kín, vết đao cũ chéo trán qua mắt, khăn choàng rách sau vai",
           "co_goc": [48, 48],
           "so_khung": 2,
+          "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-73/U.png",
+          "chu_thich": "Liệt Hổ Tướng 48x48, 39 khung: thở, đi, chạy, chém vuốt chữ X lửa, trúng đòn, chết, ngồi oai khí nóng bốc; hổ đỏ đầu ngẩng, khăn choàng lam rách cài khuy vàng, sẹo đao chéo mắt",
+          "co_goc": [48, 48],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Ngồi oai",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 41,
+            "di": {
+              "tru": 0.62,
+              "sai": 8,
+              "quang": 12.9
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 12.4,
+              "quang": 36.5
+            }
+          },
           "ngay": "2026-12-24"
         }
       ]
@@ -2884,6 +7600,72 @@
           "co_goc": [48, 48],
           "so_khung": 2,
           "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-74/U.png",
+          "chu_thich": "Bạch Ngạch Hổ 48x48, 39 khung: thở, đi, chạy, vụt từ bóng tối cắn cổ, trúng đòn, chết, tan vào bóng giữa đom đóm; hổ xám gầy đầu cúi thấp, trán trắng vằn chữ V, mắt lục",
+          "co_goc": [48, 48],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Tan vào bóng",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 41,
+            "di": {
+              "tru": 0.62,
+              "sai": 7,
+              "quang": 11.3
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 13,
+              "quang": 38.2
+            }
+          },
+          "ngay": "2026-12-24"
         }
       ]
     },
@@ -2903,6 +7685,72 @@
           "chu_thich": "Dã Viên 40x40 x2 nhịp: vượn hoang nhỏ chạy bốn chân, đuôi dài cong móc câu, vác túi vải giật được, tay cầm hòn đá",
           "co_goc": [40, 40],
           "so_khung": 2,
+          "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-75/U.png",
+          "chu_thich": "Dã Viên 40x40, 39 khung: thở, đi, phi bốn chân, chồm dậy ném đá, trúng đòn, chết gục sấp, giật đồ nhét túi; vượn hoang nhỏ, đuôi móc câu, túi vải xanh trên lưng",
+          "co_goc": [40, 40],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Giật đồ",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 34.4,
+            "di": {
+              "tru": 0.62,
+              "sai": 7,
+              "quang": 11.3
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 10,
+              "quang": 29.4
+            }
+          },
           "ngay": "2026-12-24"
         }
       ]
@@ -2924,6 +7772,72 @@
           "co_goc": [40, 40],
           "so_khung": 2,
           "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-76/U.png",
+          "chu_thich": "Bạch Viên 40x40, 39 khung: ngồi lần chuỗi, đi lon ton hai chân, chạy, quất chuỗi, trúng đòn, chết ngã ngửa chuỗi văng, nhại kinh toả vòng âm; vượn trắng con đầu to",
+          "co_goc": [40, 40],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Nhại kinh",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 34.4,
+            "di": {
+              "tru": 0.62,
+              "sai": 5,
+              "quang": 8.1
+            },
+            "chay": {
+              "tru": 0.5,
+              "sai": 7.6,
+              "quang": 15.2
+            }
+          },
+          "ngay": "2026-12-24"
         }
       ]
     },
@@ -2943,6 +7857,72 @@
           "chu_thich": "Linh Viên 40x40 x2 nhịp: vượn lông xanh rêu đứng hai chân, vòng lá trên đầu, nâng quả cầu linh khí xanh, nhịp 2 cầu lớn lên",
           "co_goc": [40, 40],
           "so_khung": 2,
+          "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-77/U.png",
+          "chu_thich": "Linh Viên 40x40, 39 khung: thở, đi hai chân, chạy, ném cầu linh khí, trúng đòn, chết ngã ngửa cầu tan, tụ linh nâng cầu lớn; vượn xanh rêu, vòng lá và váy lá",
+          "co_goc": [40, 40],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Tụ linh",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 34.4,
+            "di": {
+              "tru": 0.62,
+              "sai": 6,
+              "quang": 9.7
+            },
+            "chay": {
+              "tru": 0.5,
+              "sai": 9,
+              "quang": 18
+            }
+          },
           "ngay": "2026-12-24"
         }
       ]
@@ -2964,6 +7944,72 @@
           "co_goc": [40, 40],
           "so_khung": 2,
           "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-78/U.png",
+          "chu_thich": "Thông Tý Viên 40x40, 39 khung: thở, đi chống tay như nạng, phi, hai tay nện đất, trúng đòn, chết gục sấp, quay tay thành vòng gió; vượn vàng nâu tay rất dài, ấn đồng trước ngực",
+          "co_goc": [40, 40],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Cối xay tay",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 34.4,
+            "di": {
+              "tru": 0.62,
+              "sai": 8,
+              "quang": 12.9
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 11,
+              "quang": 32.4
+            }
+          },
+          "ngay": "2026-12-24"
         }
       ]
     },
@@ -2983,6 +8029,72 @@
           "chu_thich": "Kim Cương Viên 48x48 x2 nhịp: vượn đồng vai rộng chống nắm đấm, da kim loại bóng, hai hàng sẹo hương đốt trên lưng, đai sắt đinh tán",
           "co_goc": [48, 48],
           "so_khung": 2,
+          "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-79/U.png",
+          "chu_thich": "Kim Cương Viên 48x48, 39 khung: thở, đi chống nắm đấm, phi, giáng hai nắm đấm, trúng đòn, chết gục sấp, đấm ngực vang vòng đồng; da đồng bóng, sẹo hương, đai sắt đinh tán",
+          "co_goc": [48, 48],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Đấm ngực",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 41.4,
+            "di": {
+              "tru": 0.62,
+              "sai": 7,
+              "quang": 11.3
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 11,
+              "quang": 32.4
+            }
+          },
           "ngay": "2026-12-24"
         }
       ]
@@ -3004,6 +8116,72 @@
           "co_goc": [48, 48],
           "so_khung": 2,
           "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-80/U.png",
+          "chu_thich": "Thính Kinh Bạch Viên 48x48, 39 khung: đứng đọc kinh, đi, chạy, tung dải kinh quất, trúng đòn, chết ngã ngửa kinh rơi, giơ ngón tay giảng có vầng sáng; vượn trắng già, khăn cam",
+          "co_goc": [48, 48],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Giảng kinh",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 41.4,
+            "di": {
+              "tru": 0.62,
+              "sai": 6.4,
+              "quang": 10.3
+            },
+            "chay": {
+              "tru": 0.5,
+              "sai": 9.6,
+              "quang": 19.2
+            }
+          },
+          "ngay": "2026-12-24"
         }
       ]
     },
@@ -3023,6 +8201,72 @@
           "chu_thich": "Bạch Mi Viên Tôn 48x48 x2 nhịp: vượn xám bạc lưng còng, lông mày trắng dài chấm vai bay theo nhịp, móng dài cào vách đá toé mảnh vụn",
           "co_goc": [48, 48],
           "so_khung": 2,
+          "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-81/U.png",
+          "chu_thich": "Bạch Mi Viên Tôn 48x48, 39 khung: thở, đi khom, chạy, cào hai nhịp, trúng đòn, chết gục sấp, lông mày vươn thành hai roi; vượn xám bạc lưng còng, bờm gáy dựng, móng dài",
+          "co_goc": [48, 48],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Mày bạc",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 41.4,
+            "di": {
+              "tru": 0.62,
+              "sai": 7,
+              "quang": 11.3
+            },
+            "chay": {
+              "tru": 0.5,
+              "sai": 11,
+              "quang": 22
+            }
+          },
           "ngay": "2026-12-24"
         }
       ]
@@ -7424,6 +12668,44 @@
           "chu": "T",
           "ten": "tự làm v1",
           "anh": "VP-268/T.png",
+          "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-269": {
+      "doi_tuong": "Vạn Hồn Chú",
+      "nhom": "VP",
+      "hien_tai": {
+        "anh": "VP-269/hien-tai.png",
+        "chu_thich": "hiện tại (hình đang dùng trong game)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-269/T.png",
+          "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-270": {
+      "doi_tuong": "Khai Thiên Quyền",
+      "nhom": "VP",
+      "hien_tai": {
+        "anh": "VP-270/hien-tai.png",
+        "chu_thich": "hiện tại (hình đang dùng trong game)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-270/T.png",
           "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
           "co_goc": [24, 24],
           "so_khung": 1,

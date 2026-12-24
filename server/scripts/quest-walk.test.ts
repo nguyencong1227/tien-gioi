@@ -18,6 +18,7 @@ import {
   APPROACH_STALL_MS,
   approachByProgress,
   buildDangerPenaltyMap,
+  deadZoneSteer,
   estimateDropsRequired,
   findDropsFor,
   huntDiag,
@@ -25,13 +26,15 @@ import {
   findMapForMonster,
   findPortalTo,
   getPatrolPoints,
+  HUNT_SELECT_RADIUS,
   isLootSafeToPick,
   isMapReachableForQuest,
+  pickDeadZoneTarget,
   planQuestSteps,
   planSafePath,
   walkSingleQuest,
 } from "./quest-walk";
-import { gridOf, planPath, newGrid } from "../src/balance/search-check";
+import { gridOf, planPath, newGrid, type Grid } from "../src/balance/search-check";
 import { Server, matchMaker } from "colyseus";
 import { WebSocketTransport } from "@colyseus/ws-transport";
 import { Client } from "colyseus.js";
@@ -615,6 +618,11 @@ describe("quest-walk: chẩn đoán lúc hết hạn săn (#2031, ca 'long_tho' 
     lootSkipped: 1,
     lootTried: 2,
     targetsAlive: 4,
+    attacksSent: 40,
+    attackRangeFrames: 120,
+    killsEst: 2,
+    botX: 1234.6,
+    botY: -56.4,
     hp: 812.4,
     maxHp: 1000,
   };
@@ -624,13 +632,23 @@ describe("quest-walk: chẩn đoán lúc hết hạn săn (#2031, ca 'long_tho' 
     expect(s).toContain("100012 ms / hạn 100000 ms");
     expect(s).toContain("vật phẩm 0 -> 2");
     expect(s).toContain("đồ rơi thấy 3 (bỏ qua 1, thử nhặt rồi mà còn nằm đất 2)");
+    expect(s).toContain("đòn đánh 40 (tầm 120 lượt)");
     expect(s).toContain("quái đích còn sống 4");
+    expect(s).toContain("đã hạ ~2");
+    expect(s).toContain("bot (1235, -56)");
     expect(s).toContain("khí huyết bot 812/1000");
   });
 
+  it("bot chưa từng vào tầm đánh (0 đòn / 0 lượt) thì chẩn đoán cho biết bot kẹt tiếp cận, KHÔNG phải chậm", () => {
+    const s = huntDiag({ ...base, attacksSent: 0, attackRangeFrames: 0, killsEst: 0 });
+    expect(s).toContain("đòn đánh 0 (tầm 0 lượt)");
+    expect(s).toContain("đã hạ ~0");
+  });
+
   it("không thấy bot thì nói rõ, không in NaN / null", () => {
-    const s = huntDiag({ ...base, hp: null, maxHp: null });
+    const s = huntDiag({ ...base, hp: null, maxHp: null, botX: null, botY: null });
     expect(s).toContain("khí huyết bot không thấy bot");
+    expect(s).toContain("không thấy bot; khí huyết"); // vị trí bot
     expect(s).not.toMatch(/NaN|null|undefined/);
   });
 });
@@ -656,5 +674,80 @@ describe("quest-walk: lootAttemptStats chỉ đếm đồ còn nằm đất (nit
 
   it("bản đồ rỗng: cả hai bằng 0", () => {
     expect(lootAttemptStats(new Map(), () => true)).toEqual({ skipped: 0, tried: 0 });
+  });
+});
+
+describe("quest-walk: pickDeadZoneTarget — hướng cụm khi bot ở vùng chết (#2630)", () => {
+  // Quái hợp lệ: hp > 0, kind khớp. Dùng để lọc như `isValidTarget` trong hunt loop thật.
+  const valid = (m: { hp?: number; kind?: string }) => m.hp! > 0 && m.kind === "ho";
+  const at = (x: number, y: number, over: Partial<{ hp: number; kind: string }> = {}) => ({
+    x,
+    y,
+    hp: 100,
+    kind: "ho",
+    ...over,
+  });
+
+  it("mặc định chọn con GẦN NHẤT ở NGOÀI 1000px (vùng chết), bỏ những con trong vùng chọn", () => {
+    // bot ở gốc; một con trong vùng chọn (500px) bị bỏ, hai con ngoài vùng chọn → chọn con gần hơn (1100px)
+    const pick = pickDeadZoneTarget(0, 0, [at(500, 0), at(1500, 0), at(1100, 0)], valid);
+    expect(pick).toEqual({ x: 1100, y: 0 });
+  });
+
+  it("khoảng cách dùng Euclid: con chéo xa hơn không thắng con thẳng gần hơn", () => {
+    const pick = pickDeadZoneTarget(0, 0, [at(1200, 0), at(900, 900)], valid);
+    // 1200 thẳng < √(900²+900²)=1272 chéo → chọn con thẳng
+    expect(pick).toEqual({ x: 1200, y: 0 });
+  });
+
+  it("TẤT CẢ quái trong vùng chọn (<=1000px): trả null → về tuần tra điểm cố định", () => {
+    const pick = pickDeadZoneTarget(0, 0, [at(300, 0), at(1000, 0), at(800, 600)], valid);
+    // 1000px vừa đúng biên: d <= selectRadius → KHÔNG chọn (đúng ngưỡng khối targetId)
+    expect(pick).toBeNull();
+  });
+
+  it("rìa đúng 1000px KHÔNG chọn, 1001px CHỌN (ngưỡng đóng — đột biến nới `<=` thành `<` sẽ đỏ ca này)", () => {
+    expect(pickDeadZoneTarget(0, 0, [at(1000, 0)], valid)).toBeNull();
+    expect(pickDeadZoneTarget(0, 0, [at(1001, 0)], valid)).toEqual({ x: 1001, y: 0 });
+  });
+
+  it("lọc theo isValid: quái chết (hp<=0) và sai loài bị bỏ", () => {
+    const pick = pickDeadZoneTarget(
+      0,
+      0,
+      [at(2000, 0, { hp: 0 }), at(2000, 0, { kind: "lang" })],
+      valid,
+    );
+    expect(pick).toBeNull();
+  });
+
+  it("không có quái nào: trả null", () => {
+    expect(pickDeadZoneTarget(0, 0, [], valid)).toBeNull();
+  });
+
+  it("HUNT_SELECT_RADIUS là 1000 px (cùng ngưỡng chọn targetId)", () => {
+    expect(HUNT_SELECT_RADIUS).toBe(1000);
+  });
+});
+
+describe("quest-walk: deadZoneSteer — hướng cụm vùng chết CHỈ khi CÓ đường (#2630, vá điều 1 review A)", () => {
+  const T = 32; // cỡ ô (cùng TILE trong hunt loop)
+  const freeAll = (w: number, h: number): Grid => newGrid(w, h, new Uint8Array(w * h).fill(1));
+
+  it("CÓ đường tới con ở ngoài vùng chọn: trả hướng bước về phía cụm (cells.length > 1)", () => {
+    // lưới trống 20x20; bot ở cột 2, cụm ở cột 18 cùng hàng → đường thẳng, hướng dx>0, dy≈0
+    const grid = freeAll(20, 20);
+    const dir = deadZoneSteer(grid, 2 * T + 8, 10 * T + 8, { x: 18 * T + 8, y: 10 * T + 8 });
+    expect(dir).not.toBeNull();
+    expect(dir!.dx).toBeGreaterThan(0.9);
+    expect(Math.abs(dir!.dy)).toBeLessThan(0.3);
+  });
+
+  it("KHÔNG có đường (vách thẳng đứng chặn giữa bot và cụm): trả null → caller RƠI XUỐNG tuần tra, KHÔNG đẩy vào địa hình (đột biến: bỏ `!pathRes ||` ở deadZoneSteer -> ca này đỏ: bot sẽ lái thẳng vào vách)", () => {
+    const free = new Uint8Array(20 * 20).fill(1);
+    for (let r = 0; r < 20; r++) free[r * 20 + 10] = 0; // tường cột 10 chặn hoàn toàn
+    const grid = newGrid(20, 20, free);
+    const dir = deadZoneSteer(grid, 2 * T + 8, 10 * T + 8, { x: 18 * T + 8, y: 10 * T + 8 });
+    expect(dir).toBeNull();
   });
 });

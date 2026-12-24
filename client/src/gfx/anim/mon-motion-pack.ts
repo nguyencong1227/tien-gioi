@@ -1,0 +1,185 @@
+/**
+ * GÓI quái nhiều khung (#2659 lát 2; A chốt 24/12 ở comment #2659: dùng cơ chế gói `atlas:<tên>`, KHÔNG nâng trần 256 KB / 1024 px cao, tách gói theo họ, bậc Thấp giữ đường cũ). Phần THUẦN
+ * (không Phaser): khai báo gói, đọc `mon-motion.json`, kiểm đủ khung, luật theo bậc đồ hoạ. Phần Phaser ở `WorldScene` (nạp, gắn `MonMotionTracker`).
+ *
+ * KHÁC gói `atlas-overlay.ts` (`MONSTER_ATLAS_PACKS`: khung THAY THẾ của loài ở chương sau, trùng tên khung bí danh): gói chuyển động chứa khung MỚI `mon-<loài>-<động tác>-<số>` và KHÔNG
+ * thay khung cũ; một loài có thể ở cả hai loại gói (vd Tàn Ảnh Hạt), nên đăng ký RIÊNG, khoá texture RIÊNG (`atlas-mot-<tên>`). Tệp của gói (`client/public/packs/atlas-<tên>/`):
+ * `atlas.png` + `atlas.json` (khung), `mon-motion.json` (`{ "<loài>": <manifest v1> }`, xem `docs/QUAI_NHIEU_KHUNG.md`). Bước đóng gói là việc của Dev I SAU khi người dùng tick hình;
+ * cho tới lúc đó `MOTION_PACKS` rỗng và client y như cũ.
+ */
+import { atlasPackId } from "../packs";
+import { monFrameName, parseMonMotion, type MonAction, type MonMotionDef } from "./mon-motion";
+
+export interface MotionPack {
+  readonly name: string;
+  readonly packId: string;
+  /** Khoá texture của gói trong Phaser. */
+  readonly key: string;
+  readonly image: string;
+  readonly json: string;
+  readonly motionJson: string;
+  /** Bản đồ (id phòng) cần gói; vào là xin gói. */
+  readonly maps: readonly string[];
+  /** Loài có khung chuyển động trong gói. */
+  readonly kinds: readonly string[];
+}
+
+export function defMotionPack(
+  name: string,
+  maps: readonly string[],
+  kinds: readonly string[],
+): MotionPack {
+  return {
+    name,
+    packId: atlasPackId(name),
+    key: `atlas-mot-${name}`,
+    image: `atlas-${name}/atlas.png`,
+    json: `atlas-${name}/atlas.json`,
+    motionJson: `atlas-${name}/mon-motion.json`,
+    maps,
+    kinds,
+  };
+}
+
+/** Mọi gói chuyển động. RỖNG cho tới khi người dùng tick hình quái nhiều khung và Dev I đóng gói (một loài chỉ thuộc MỘT gói chuyển động; test canh khi có gói). */
+export const MOTION_PACKS: readonly MotionPack[] = [];
+
+/** Danh sách gói tra cứu được (test thay bằng bảng giả). */
+export interface MotionRegistry {
+  packOfKind(kind: string): MotionPack | undefined;
+  packsOfMap(mapId: string): MotionPack[];
+}
+
+export function motionRegistry(packs: readonly MotionPack[]): MotionRegistry {
+  // `Map` (không phải object): id lạ như "constructor" không trùng thuộc tính của Object
+  const byKind = new Map(packs.flatMap((p) => p.kinds.map((k) => [k, p] as const)));
+  return {
+    packOfKind: (kind) => byKind.get(kind),
+    packsOfMap: (mapId) => packs.filter((p) => p.maps.includes(mapId)),
+  };
+}
+
+export const MOTION = motionRegistry(MOTION_PACKS);
+
+/** Bậc đồ hoạ nào được dùng quái nhiều khung: bậc Thấp giữ đường cũ HOÀN TOÀN (không tải gói, A2). */
+export function motionTierAllowed(tier: string): boolean {
+  return tier !== "low";
+}
+
+/**
+ * Đọc `mon-motion.json` của gói (KHÔNG tin tệp): chỉ nhận loài khai trong `kinds` của gói (khoá khác bị bỏ), mỗi loài đi qua `parseMonMotion` (hỏng thì không có mặt trong kết quả
+ * = loài đó rơi về đường cũ). Rác (không phải đối tượng) -> bảng rỗng.
+ */
+export function readMotionJson(raw: unknown, kinds: readonly string[]): Map<string, MonMotionDef> {
+  const out = new Map<string, MonMotionDef>();
+  if (raw === null || typeof raw !== "object" || Array.isArray(raw)) return out;
+  const obj = raw as Record<string, unknown>;
+  for (const k of kinds) {
+    if (!Object.prototype.hasOwnProperty.call(obj, k)) continue;
+    const def = parseMonMotion(obj[k]);
+    if (def) out.set(k, def);
+  }
+  return out;
+}
+
+/** Số khung của từng động tác loài có. */
+export function motionActionFrames(def: MonMotionDef): Array<[MonAction, number]> {
+  const out: Array<[MonAction, number]> = [
+    ["idle", def.idle.n],
+    ["walk", def.walk.n],
+  ];
+  if (def.run) out.push(["run", def.run.n]);
+  if (def.attack) out.push(["attack", def.attack.n]);
+  if (def.hurt) out.push(["hurt", def.hurt.n]);
+  if (def.die) out.push(["die", def.die.n]);
+  if (def.special) out.push(["special", def.special.n]);
+  return out;
+}
+
+/** Atlas có ĐỦ mọi khung manifest khai (không thiếu một khung nào) không: thiếu thì loài rơi về đường cũ (không để ô trống giữa chuỗi). */
+export function motionFramesComplete(
+  kind: string,
+  def: MonMotionDef,
+  has: (frame: string) => boolean,
+): boolean {
+  for (const [action, n] of motionActionFrames(def))
+    for (let i = 0; i < n; i++) if (!has(monFrameName(kind, action, i))) return false;
+  return true;
+}
+
+/** Số khung của một loài (để ước bộ nhớ ảnh: `frames x w x h x 4` byte). */
+export function motionFrameCount(def: MonMotionDef): number {
+  return motionActionFrames(def).reduce((s, [, n]) => s + n, 0);
+}
+
+/** Bộ nhớ ảnh ước tính (byte, RGBA không nén) của các khung một loài. */
+export function motionTextureBytes(def: MonMotionDef): number {
+  return motionFrameCount(def) * def.w * def.h * 4;
+}
+
+/** Phần của `Phaser.Scene` mà bộ nạp gói chuyển động cần (test dùng bản giả). */
+export interface MotionLoaderScene {
+  textures: {
+    exists(key: string): boolean;
+    get(key: string): { has(frame: string): boolean };
+    remove(key: string): unknown;
+  };
+  cache: { json: { get(key: string): unknown; remove(key: string): unknown } };
+  load: {
+    atlas(key: string, image: string, json: string): unknown;
+    json(key: string, url: string): unknown;
+    once(event: string, fn: () => void): unknown;
+    off(event: string, fn: () => void): unknown;
+    start(): unknown;
+  };
+}
+
+export const motionJsonKey = (pack: MotionPack): string => `${pack.key}-motion`;
+
+/**
+ * Nạp gói chuyển động `pack` từ URL của gói (`packs().fileUrl`): atlas + `mon-motion.json`. Gọi `done(defs)` với các loài DÙNG ĐƯỢC (manifest đọc được VÀ atlas có đủ mọi khung nó khai), hoặc
+ * `done(null)` khi lỗi (tệp thiếu / hỏng, không loài nào dùng được: texture dở dang bị gỡ). Loài không có mặt trong `defs` rơi về đường cũ. Không bao giờ ném lỗi; gọi lại khi đã nạp thì tính lại
+ * từ texture + bộ nhớ đệm có sẵn.
+ */
+export function loadMotionPack(
+  scene: MotionLoaderScene,
+  pack: MotionPack,
+  urls: { image: string; json: string; motion: string },
+  done: (defs: Map<string, MonMotionDef> | null) => void,
+): void {
+  const jsonKey = motionJsonKey(pack);
+  let finished = false;
+  const finish = (defs: Map<string, MonMotionDef> | null) => {
+    if (finished) return;
+    finished = true;
+    scene.load.off("complete", onComplete);
+    done(defs);
+  };
+  const compute = (): Map<string, MonMotionDef> | null => {
+    if (!scene.textures.exists(pack.key)) return null;
+    const tex = scene.textures.get(pack.key);
+    const all = readMotionJson(scene.cache.json.get(jsonKey), pack.kinds);
+    const ok = new Map<string, MonMotionDef>();
+    for (const [k, def] of all) if (motionFramesComplete(k, def, (f) => tex.has(f))) ok.set(k, def);
+    return ok.size > 0 ? ok : null;
+  };
+  const onComplete = () => {
+    const defs = compute();
+    if (!defs && scene.textures.exists(pack.key)) scene.textures.remove(pack.key);
+    finish(defs);
+  };
+  if (scene.textures.exists(pack.key)) {
+    // đã nạp từ trước (vào lại bản đồ): tính lại từ texture + bộ nhớ đệm, KHÔNG nạp chồng cùng khoá
+    finished = true;
+    done(compute());
+    return;
+  }
+  try {
+    scene.load.atlas(pack.key, urls.image, urls.json);
+    scene.load.json(jsonKey, urls.motion);
+    scene.load.once("complete", onComplete);
+    scene.load.start();
+  } catch {
+    finish(null);
+  }
+}

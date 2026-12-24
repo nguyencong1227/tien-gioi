@@ -346,6 +346,7 @@ export const COC = {
   ngay: "2026-12-24",
   soDo: SO_DO,
   xuong: xuongCoc,
+  khungCham: 2, // lưỡi vươn dài nhất ở khung 2, khung 3 đã rút về
   dinh: { dung: 0.34, nam: 0.5 }, // cóc thấp: đỉnh mắt lúc đứng ở khoảng y = 13 / 40
   ve: veCoc,
 };

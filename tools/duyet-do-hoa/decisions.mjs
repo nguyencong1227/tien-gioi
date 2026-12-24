@@ -3,7 +3,7 @@
 // (QUYET_DINH_M3 mục 74): các dev chỉ đọc. Người dùng có thể SỬA TAY nên mỗi lần ghi đều ĐỌC LẠI tệp trước, tệp hỏng / thiếu thì bắt đầu rỗng (không sập), ghi NGUYÊN TỬ (tệp tạm cùng
 // thư mục rồi rename) và TUẦN TỰ hoá các lần ghi (hàng đợi): hai cú tick gần nhau không ghi đè nhau.
 //
-// Dạng tệp: { phien_ban, ghi_chu, cap_nhat, duyet: { "NV-01": { phuong_an: "A" | "T" | "GIU", ghi_chu, luc } } }; "GIU" = giữ hình hiện tại, T-Z = bản tự làm của Dev I. Trường lạ (người dùng thêm tay) được GIỮ NGUYÊN.
+// Dạng tệp: { phien_ban, ghi_chu, cap_nhat, duyet: { "NV-01": { phuong_an: "T" | "GIU", ghi_chu, luc } } }; "GIU" = giữ hình hiện tại, T-Z = bản tự làm của Dev I. Trường lạ (người dùng thêm tay) được GIỮ NGUYÊN.
 import fs from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
@@ -12,7 +12,7 @@ export const VARIANT_KEEP = "GIU";
 export const NOTE_MAX = 500;
 export const FILE_VERSION = "1";
 export const FILE_NOTE =
-  "Quyết định CHÍNH THỨC của người dùng về đồ hoạ (QUYET_DINH_M3 mục 74 / 77), do trang tools/duyet-do-hoa ghi mỗi lần tick; các dev chỉ ĐỌC. phuong_an: A / B / C = phương án trong docs/art/huong-moi/duyet.json, T-Z = bản TỰ LÀM của Dev I (docs/art/tu-lam/manifest.json), GIU = giữ hình hiện tại.";
+  "Quyết định CHÍNH THỨC của người dùng về đồ hoạ (QUYET_DINH_M3 mục 74 / 77), do trang tools/duyet-do-hoa ghi mỗi lần tick; các dev chỉ ĐỌC. phuong_an: T-Z = bản TỰ LÀM của Dev I (docs/art/tu-lam/manifest.json), GIU = giữ hình hiện tại; A / B / C là phương án gói ngoài đã gỡ (mục 95), không còn hiệu lực.";
 
 const isObj = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
 

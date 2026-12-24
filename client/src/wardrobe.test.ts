@@ -5,6 +5,7 @@ import {
   COSMETIC_SLOT_NAMES,
   DYE_COLOR_COUNT,
   LOOK_MODE_KEYS,
+  LOOK_PALETTE_MAX,
   LOOK_SALON_FEE,
   MONSTERS,
   QUEST_BY_ID,
@@ -24,8 +25,11 @@ import {
   SENT_LOOK_HOLD_MS,
   WARDROBE_FEE_MAX,
   WARDROBE_SLOTS,
+  ROOT_PALETTE_KEYS,
+  WARDROBE_PALETTE_KEYS,
   clickedCode,
   dyeChange,
+  paletteChange,
   hasLayerArt,
   itemBadge,
   itemHint,
@@ -201,12 +205,32 @@ describe("hasLayerArt", () => {
 });
 
 describe("wardrobeView", () => {
-  it("có đủ bảy ô ngoại trang theo đúng chế độ wear của shared (không gồm mặt / tóc / màu)", () => {
+  it("tủ đồ phủ ĐỦ chế độ wear của shared: ô mã (WARDROBE_SLOTS) + ba ô màu diện mạo + hai màu nhuộm = LOOK_MODE_KEYS.wear, không ô nào hai lần (thêm ô mới ở shared/ mà quên giao diện thì đỏ)", () => {
     const v = wardrobeView(base(), "nam", NONE, T);
     expect(v.map((s) => s.slot)).toEqual([...WARDROBE_SLOTS]);
-    const wearKeys = LOOK_MODE_KEYS.wear.filter((k) => k !== "dyeA" && k !== "dyeB");
-    expect([...WARDROBE_SLOTS]).toEqual(wearKeys);
+    const all = [...WARDROBE_SLOTS, ...ROOT_PALETTE_KEYS, "dyeA", "dyeB"];
+    expect(new Set(all).size).toBe(all.length);
+    expect([...all].sort()).toEqual([...LOOK_MODE_KEYS.wear].sort());
+    // bảy ô ngoại trang đứng trước (ô mặc định cũ không đổi), hai ô gốc đứng sau
+    expect([...WARDROBE_SLOTS].slice(0, 7)).toEqual([
+      "outfit",
+      "legs",
+      "boots",
+      "hat",
+      "cloak",
+      "accessory",
+      "weaponSkin",
+    ]);
+    expect([...WARDROBE_SLOTS].slice(7)).toEqual(["hair", "face"]);
     for (const s of v) expect(s.label).toBe(COSMETIC_SLOT_NAMES[s.slot]);
+  });
+
+  it("ô gốc (mặt, tóc) đánh dấu `required`, ô ngoại trang thì không; mặt / tóc đang dùng hiện là `worn`", () => {
+    const v = wardrobeView(base(), "nam", NONE, T);
+    for (const s of v) expect(s.required, s.slot).toBe(s.slot === "face" || s.slot === "hair");
+    const hair = v.find((s) => s.slot === "hair")!;
+    expect(hair.worn).toBe(1);
+    expect(hair.items.map((i) => [i.name, i.status])).toEqual([["Tóc A", "worn"]]);
   });
 
   it("trạng thái từng mục: đang đeo / mặc được (khởi đầu hoặc đã sở hữu) / khoá (kèm cách mở)", () => {
@@ -352,6 +376,78 @@ describe("dyeChange", () => {
     expect(dyeChange(base(), "nam", "dyeA", 0, T)).toBeUndefined();
     expect(dyeChange(base(), "nam", "dyeA", Number.NaN, T)).toBeUndefined();
     expect(dyeChange(base(), "nam", "skin" as never, 1, T)).toBeUndefined();
+  });
+});
+
+describe("ô gốc ở tủ đồ (#2658 phần c)", () => {
+  it("clickedCode: bấm mục ĐANG dùng của mặt / tóc không gỡ được, và không có 'không đeo'; mục khác thì đổi", () => {
+    const T2: readonly CosmeticDef[] = [
+      ...T,
+      def("hair_b", "hair", 2, "Tóc B", "chung", { kind: "start" }),
+      def("hair_shop", "hair", 3, "Tóc bán", "chung", { kind: "shop", price: 300 }),
+    ];
+    const hair = wardrobeView(defaultLook("nam", T2), "nam", NONE, T2).find(
+      (s) => s.slot === "hair",
+    )!;
+    expect(clickedCode(hair, 1)).toBeUndefined(); // đang dùng: không gỡ
+    expect(clickedCode(hair, 0)).toBeUndefined(); // không có "không đeo"
+    expect(clickedCode(hair, 2)).toBe(2); // mục khởi đầu khác: đổi
+    expect(clickedCode(hair, 3)).toBeUndefined(); // bán, chưa mua: khoá
+    const owned = wardrobeView(defaultLook("nam", T2), "nam", new Set(["hair_shop"]), T2).find(
+      (s) => s.slot === "hair",
+    )!;
+    expect(clickedCode(owned, 3)).toBe(3);
+    // ô ngoại trang vẫn gỡ được (không đổi hành vi cũ)
+    const outfit = wardrobeView({ ...base(), outfit: 1 }, "nam", NONE, T).find(
+      (s) => s.slot === "outfit",
+    )!;
+    expect(clickedCode(outfit, 1)).toBe(0);
+  });
+
+  it("đổi tóc / mặt qua wearChange theo luật wear của máy chủ: mục khởi đầu nhận, mục bán chưa mua bị bác, 0 bị bác", () => {
+    const T2: readonly CosmeticDef[] = [
+      ...T,
+      def("hair_b", "hair", 2, "Tóc B", "chung", { kind: "start" }),
+      def("hair_shop", "hair", 3, "Tóc bán", "chung", { kind: "shop", price: 300 }),
+    ];
+    const look = defaultLook("nam", T2);
+    expect(wearChange(look, "nam", NONE, "hair", 2, T2)!.hair).toBe(2);
+    expect(wearChange(look, "nam", NONE, "hair", 3, T2)).toBeUndefined();
+    expect(wearChange(look, "nam", new Set(["hair_shop"]), "hair", 3, T2)!.hair).toBe(3);
+    expect(wearChange(look, "nam", NONE, "hair", 0, T2)).toBeUndefined();
+    expect(wearChange(look, "nam", NONE, "face", 0, T2)).toBeUndefined();
+  });
+});
+
+describe("paletteChange (da, màu mắt, màu tóc, nhuộm)", () => {
+  it("nhích một nấc, vòng tròn 0..LOOK_PALETTE_MAX của từng ô", () => {
+    expect(paletteChange(base(), "nam", "skin", 1, T)!.skin).toBe(1);
+    expect(paletteChange(base(), "nam", "skin", -1, T)!.skin).toBe(LOOK_PALETTE_MAX.skin);
+    expect(
+      paletteChange({ ...base(), skin: LOOK_PALETTE_MAX.skin }, "nam", "skin", 1, T)!.skin,
+    ).toBe(0);
+    expect(paletteChange(base(), "nam", "eyeColor", -1, T)!.eyeColor).toBe(
+      LOOK_PALETTE_MAX.eyeColor,
+    );
+    expect(paletteChange(base(), "nam", "hairColor", -1, T)!.hairColor).toBe(
+      LOOK_PALETTE_MAX.hairColor,
+    );
+    expect(paletteChange(base(), "nam", "dyeA", -1, T)!.dyeA).toBe(LOOK_PALETTE_MAX.dyeA);
+    // chỉ đổi đúng ô đó
+    const n = paletteChange(base(), "nam", "skin", 1, T)!;
+    expect({ ...n, skin: 0 }).toEqual(base());
+  });
+
+  it("hướng 0 / NaN và khoá KHÔNG phải ô bảng màu của tủ đồ: không đổi", () => {
+    expect(paletteChange(base(), "nam", "skin", 0, T)).toBeUndefined();
+    expect(paletteChange(base(), "nam", "skin", Number.NaN, T)).toBeUndefined();
+    for (const k of ["outfit", "hair", "face", "constructor", "__proto__"] as never[])
+      expect(paletteChange(base(), "nam", k, 1, T), String(k)).toBeUndefined();
+  });
+
+  it("hợp nhất các ô bảng màu: WARDROBE_PALETTE_KEYS = ba ô diện mạo + hai ô nhuộm, đều có trong LOOK_PALETTE_MAX", () => {
+    expect([...WARDROBE_PALETTE_KEYS]).toEqual([...ROOT_PALETTE_KEYS, "dyeA", "dyeB"]);
+    for (const k of WARDROBE_PALETTE_KEYS) expect(LOOK_PALETTE_MAX[k]).toBeGreaterThan(0);
   });
 });
 

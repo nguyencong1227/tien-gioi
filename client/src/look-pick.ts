@@ -34,6 +34,15 @@ export interface LookStorage {
 
 const hasOwn = (o: object, k: string): boolean => Object.prototype.hasOwnProperty.call(o, k);
 
+/** Chữ của một giá trị bảng màu: nhuộm "Màu gốc" (0) / "Màu n"; da, màu mắt, màu tóc "Tông n" (n từ 1). Một nguồn chung cho màn tạo nhân vật và tủ đồ. */
+export function paletteLabel(key: LookKey, value: number): string {
+  return key === "dyeA" || key === "dyeB"
+    ? value === 0
+      ? "Màu gốc"
+      : `Màu ${value}`
+    : `Tông ${value + 1}`;
+}
+
 /** Ô nhận chỉ số bảng màu (không qua `COSMETICS`). */
 const isPaletteKey = (k: LookKey): k is PaletteLookKey => hasOwn(LOOK_PALETTE_MAX, k);
 
@@ -77,9 +86,8 @@ export function lookOptions(
   if (!LOOK_KEYS.includes(key)) return [];
   if (isPaletteKey(key)) {
     const out: LookOption[] = [];
-    const dye = key === "dyeA" || key === "dyeB";
     for (let v = 0; v <= LOOK_PALETTE_MAX[key]; v++)
-      out.push({ value: v, label: dye ? (v === 0 ? "Màu gốc" : `Màu ${v}`) : `Tông ${v + 1}` });
+      out.push({ value: v, label: paletteLabel(key, v) });
     return out;
   }
   const defs = table
@@ -120,22 +128,47 @@ export function normalizeCreateLook(
 }
 
 /**
- * Bước tới / lui một lựa chọn của ô `key` (vòng tròn: hết cuối quay về đầu). Giá trị hiện tại không có trong danh sách (đổi giới làm mã cũ không còn hợp) thì nhảy về đầu (tiến)
- * hoặc cuối (lui). Ô chỉ có một lựa chọn, hướng 0 hoặc khoá lạ: không đổi. Trả `Look` MỚI, không sửa đầu vào.
+ * Đặt THẲNG lựa chọn của ô `key` về `value` (bấm một ô trong lưới chọn). Giá trị không nằm trong `lookOptions` (khoá lạ, số lẻ, mã không hợp giới / không phải mục khởi đầu) thì KHÔNG đổi:
+ * lưới chỉ vẽ những giá trị hợp lệ, nhưng bộ nhớ / sự kiện giả không được phép đưa mã lạ vào ngoại hình. Trả `Look` MỚI, không sửa đầu vào.
  */
-export function stepLook(
+export function setLookChoice(
   look: Look,
   key: LookKey,
-  dir: number,
+  value: number,
   gender: Gender,
   table: readonly CosmeticDef[] = COSMETICS,
 ): Look {
-  const opts = lookOptions(key, gender, table);
-  const step = dir > 0 ? 1 : dir < 0 ? -1 : 0;
-  if (opts.length < 2 || step === 0) return { ...look };
-  const at = opts.findIndex((o) => o.value === look[key]);
-  const next = at < 0 ? (step > 0 ? 0 : opts.length - 1) : (at + step + opts.length) % opts.length;
-  return { ...look, [key]: opts[next].value };
+  if (!lookOptions(key, gender, table).some((o) => o.value === value)) return { ...look };
+  return { ...look, [key]: value };
+}
+
+/** Một thẻ (tab) của bảng chọn: gom vài ô cùng chủ đề để người chơi không phải lướt qua cả chục ô một lúc. */
+export interface LookTabDef {
+  id: string;
+  label: string;
+  keys: readonly LookKey[];
+}
+
+/** Các thẻ theo thứ tự hiện; mỗi `LookKey` thuộc đúng MỘT thẻ (test canh: thêm ô mới ở `shared/` mà quên xếp vào đây thì test đỏ). */
+export const LOOK_TAB_DEFS: readonly LookTabDef[] = [
+  { id: "than", label: "Thân hình", keys: ["skin", "face", "eyeColor"] },
+  { id: "toc", label: "Tóc", keys: ["hair", "hairColor"] },
+  { id: "y-phuc", label: "Y phục", keys: ["outfit", "legs", "boots", "cloak"] },
+  { id: "phu-kien", label: "Phụ kiện", keys: ["hat", "accessory", "weaponSkin"] },
+  { id: "nhuom", label: "Nhuộm màu", keys: ["dyeA", "dyeB"] },
+];
+
+/** Thẻ NGƯỜI CHƠI thấy lúc tạo cho `gender`: mỗi thẻ chỉ giữ các ô chọn được (>= 2 lựa chọn), thẻ rỗng bỏ. Rỗng cả khi chưa có ô nào chọn được. */
+export function lookTabs(
+  gender: Gender,
+  table: readonly CosmeticDef[] = COSMETICS,
+): { id: string; label: string; keys: LookKey[] }[] {
+  const pickable = new Set(pickableLookKeys(gender, table));
+  return LOOK_TAB_DEFS.map((t) => ({
+    id: t.id,
+    label: t.label,
+    keys: t.keys.filter((k) => pickable.has(k)),
+  })).filter((t) => t.keys.length > 0);
 }
 
 /** Chữ của lựa chọn hiện tại của ô `key` (rỗng nếu giá trị không có trong danh sách). */
