@@ -29,7 +29,7 @@ const SO_DO = soDoHat(0.86, 83, {
 /** Phần thân đã rã thành khói theo khung. */
 const RA = {
   rieng: [0.22, 0.55, 0.86, 0.62, 0.3, 0.12],
-  chet: [0.05, 0.1, 0.16, 0.26, 0.36, 0.44],
+  chet: [0.05, 0.08, 0.12, 0.16, 0.2, 0.24],
   trung: [0.3, 0.2, 0.1],
 };
 const VE = {
