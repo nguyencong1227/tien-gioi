@@ -2310,7 +2310,9 @@ export const QUESTS: QuestDef[] = [
         "Tấm bia không chữ giữa đồng Lạc Hà, cỏ chẳng mọc quanh chân. Lão từng áp tay lên đó — bia thì thầm đếm năm, mà chưa tới số cuối.",
         "Ngươi muốn biết năm nào tới hồi? Ngồi xuống đây nghe lão kể — bia thì thầm gì lão nghe cả đời rồi, vẫn chẳng hiểu nổi.",
       ],
-      progress: ["Đỗ Tang đang kể về tấm bia không chữ giữa đồng. Dừng lại nghe lão nói hết chuyện."],
+      progress: [
+        "Đỗ Tang đang kể về tấm bia không chữ giữa đồng. Dừng lại nghe lão nói hết chuyện.",
+      ],
       complete: [
         "Đỗ Tang kể xong, thở dài: 'Bia thì thầm một hồi rồi lặng. Lão không hiểu hết — chỉ thấy một con số lớn đang từ từ tiến lại.'",
         "Lão nhắc: bia đếm năm, mà chưa tới số cuối. Có những cửa trời, chỉ mở khi con số ấy hết. Ngươi về mà suy nghiệm.",
