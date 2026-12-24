@@ -20,6 +20,7 @@
 - **Tượng thu hút quái (`totem.taunt`) đã có tác dụng (#1119):** quái thường trong tầm tượng quay sang đánh tượng, tượng hết hạn thì quay lại người chơi; trùm không bị hút. Chưa có chiêu nào trong game dùng cờ này nên người chơi chưa thấy thay đổi.
 
 ### Client
+- **Tải game nhẹ hơn khoảng 46 KB (K, #2807):** bản build dựng Phaser chỉ gồm những phân hệ game dùng (bỏ vật lý Arcade và đối tượng / loại tệp không dùng): tổng JS gzip 582,1 -> 535,9 KiB, gói khởi động giữ nguyên, không nâng trần nào. Dev và test vẫn dùng Phaser đầy đủ; dùng `add.X` / `load.X` mới thì thêm vào `client/build/phaser-entry.js` (test `phaser-slim.test.ts` đỏ nếu quên).
 - **Vẽ được vật đặt tay của bản đồ (J, #2663; game CHƯA đổi vì chưa bản đồ nào có vật và chưa có tờ hình):** lư, cửa thất, trận đồ, khe đá trong `MapDef.props` lấy hình từ `props.png` + `props.json` của gói bản đồ, cỡ theo `PROP_KINDS` nên khớp vùng chặn; vật cao che người thì mờ như cây. Vùng ẩn mượn cảnh của vùng gốc (`gfx/hidden-map-art.ts`).
 - **Gói quái nhiều khung nhẹ hơn (J, tiếp #2762; chỉ công cụ, game CHƯA đổi vì chưa có hình nào được tick):** công cụ đóng gói cắt lề trong suốt của từng khung và xếp chặt hơn: 103 loài từ 29 còn 24 gói, bộ nhớ ảnh giảm khoảng 37 %.
 - **Quái nhiều khung không bị gói hình cũ ghi đè (J, #2659; game CHƯA đổi vì chưa có gói nào):** gói hình cũ tải xong sau gói chuyển động thì quái giữ hình mới; trước đây chế độ giảm chuyển động kẹt ở hình cũ.
