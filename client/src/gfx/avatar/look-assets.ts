@@ -14,6 +14,7 @@ import type { LayerName } from "./anchors";
 import type { LayerPalettes } from "./compose";
 import { rampOf, type Rgb } from "./dye";
 import { dyePaletteOf } from "./palettes";
+import robeItems from "./robe-items.json";
 
 /** Những gì gói hình CÓ (một bộ ảnh lớp ở một cỡ khung). Mỗi ô là danh sách mã có hình; mục ĐẦU là mặc định khi mã khác không có hình. */
 export interface AvatarArtManifest {
@@ -40,6 +41,11 @@ export interface AvatarArtManifest {
    * Mã có hình thì thay bộ theo bậc VÀ thay màu gốc của y phục (`OUTFIT_COLORS`, màu pháp bào không còn tác dụng).
    */
   readonly outfitCodes?: readonly number[];
+  /**
+   * id PHÁP BÀO đang trang bị CÓ hình riêng theo tên món (`outfit-<id>-<giới>.png`, #2378): thay bộ theo bậc và màu gốc của y phục (`OUTFIT_ITEM_COLORS`). TÙY CHỌN: thiếu / rỗng = mọi người
+   * dùng bộ theo bậc. Y phục ngoại trang (`outfitCodes`) vẫn THẮNG. Tờ tải lỗi thì kho lớp lùi về bộ theo bậc (`outfitFallbackOf`).
+   */
+  readonly outfitItems?: readonly string[];
   /** Mã áo choàng (ô ngoại trang `cloak`) CÓ hình (`cloak-<mã>-<giới>.png`, cùng lưới khung với y phục). TÙY CHỌN: thiếu / rỗng = không có áo choàng nào (người chơi không bị vẽ thêm lớp). */
   readonly cloak?: readonly number[];
   /**
@@ -79,6 +85,7 @@ export const AVATAR_ART_L0: AvatarArtManifest = {
   ],
   outfits: ["dao_bao", "vai_tho", "phap_y", "kim_van", "vu_y", "tien_bao"],
   outfitCodes: [3, 4, 5],
+  outfitItems: robeItems, // tệp SINH theo tick của người dùng (`npm run ao-mon:dong-goi -w server`), đừng sửa tay; rỗng = chưa món nào được duyệt
   hat: [1, 2, 3, 4],
   accessory: [1, 2, 3, 4, 5, 6],
   cloak: [2, 3],
@@ -102,6 +109,8 @@ export interface AvatarLookSpec {
   defaults: { main: Rgb; sub: Rgb };
   /** Bậc áo bào đang mặc (`robeBacOf`: `reqRealm` của pháp bào, 0 = không mặc / Phàm Nhân). THIẾU = chưa biết (bản xem trước): dùng bộ mẫu (mục đầu của `outfits`). */
   bac?: number;
+  /** id pháp bào đang trang bị (`Player.robe`): chọn hình áo theo tên món (`outfitItems`). THIẾU / "" = chỉ theo bậc. */
+  robe?: string;
   /** id vũ khí đang trang bị (`Player.weapon`, "" = tay không). THIẾU = chưa biết (bản xem trước cũ): kiếm mẫu. */
   weapon?: string;
 }
@@ -158,12 +167,52 @@ export const OUTFIT_COLORS: Readonly<Record<number, readonly [Rgb, Rgb]>> = {
   5: [0xcfe0f2, 0x4f86c8],
 };
 
-/** Màu gốc y phục THẬT SỰ dùng: của áo ngoại trang nếu mặc áo ngoại trang có hình (và có bảng màu), không thì của pháp bào (`spec.defaults`). */
+/**
+ * Màu gốc (chính, phụ) của áo vẽ theo TÊN MÓN khi chưa nhuộm (`AO_TB_MAU` / `AO_TB2_MAU` của I ở `client/scripts/avatar/ao-trang-bi*.mjs`, test canh): đúng màu người dùng thấy trên trang
+ * duyệt, không phải `ItemDef.color` + màu độ hiếm.
+ */
+export const OUTFIT_ITEM_COLORS: Readonly<Record<string, readonly [Rgb, Rgb]>> = {
+  tho_nhung_bao: [0xe9dcc2, 0x4ba368],
+  hac_ho_bao: [0x3b3430, 0xe8a838],
+  xich_lan_bao: [0xb8302a, 0x5c1420],
+  suong_ho_bao: [0xd9e7ec, 0x6f86b4],
+  quy_giap_bao: [0x6c7d5c, 0x3f5a4a],
+  giao_lan_bao: [0x23507c, 0x46c4c0],
+  han_lang_bao: [0x7fa6cc, 0x3c5478],
+  bao_huyet_nguyet: [0x54303a, 0xd23434],
+  bao_lan_giao: [0x2f5f95, 0x8ccfe4],
+  bao_sa_giap: [0xb08a54, 0x8a4cb4],
+  bao_khoi_giap: [0x8a919c, 0x8a5a34],
+  bao_hao_quang: [0x7f8a9c, 0xe6d9ae],
+};
+
+/** id pháp bào có hình theo TÊN MÓN mà người này đang mặc; "" = không (mặc y phục ngoại trang, món chưa có hình, id lạ, món không phải áo bào). */
+export function outfitItemOf(spec: AvatarLookSpec, m: AvatarArtManifest): string {
+  const id = spec.robe;
+  return typeof id === "string" &&
+    outfitCodeOf(spec, m) === 0 &&
+    (m.outfitItems ?? []).includes(id) &&
+    hasOwn(OUTFIT_ITEM_COLORS, id) &&
+    hasOwn(ITEM_BY_ID, id) &&
+    ITEM_BY_ID[id]!.equip?.slot === "robe"
+    ? id
+    : "";
+}
+
+/** Ngoại hình dùng thay khi tờ áo theo tên món tải LỖI: đúng hình cũ (bộ theo bậc + màu pháp bào). `null` = người này không mặc áo theo tên món. */
+export function outfitFallbackOf(
+  spec: AvatarLookSpec,
+  m: AvatarArtManifest,
+): AvatarLookSpec | null {
+  return outfitItemOf(spec, m) ? { ...spec, robe: "" } : null;
+}
+
+/** Màu gốc y phục THẬT SỰ dùng: của áo ngoại trang nếu mặc áo ngoại trang có hình (và có bảng màu), rồi của áo vẽ theo tên món, không thì của pháp bào (`spec.defaults`). */
 export function outfitDefaultsOf(
   spec: AvatarLookSpec,
   m: AvatarArtManifest,
 ): { main: Rgb; sub: Rgb } {
-  const c = OUTFIT_COLORS[outfitCodeOf(spec, m)];
+  const c = OUTFIT_COLORS[outfitCodeOf(spec, m)] ?? OUTFIT_ITEM_COLORS[outfitItemOf(spec, m)];
   return c ? { main: c[0], sub: c[1] } : spec.defaults;
 }
 
@@ -313,7 +362,7 @@ export function layerFilesOf(spec: AvatarLookSpec, m: AvatarArtManifest): LayerF
     ...(hat > 0 ? { hat: `hat-${hat}.png` } : {}),
     body: `body-${g}.png`,
     boots: `boots-${boots}-${g}.png`,
-    outfit: `outfit-${outfitCode > 0 ? outfitCode : outfitByBac(m, spec.bac)}-${g}.png`,
+    outfit: `outfit-${outfitCode > 0 ? outfitCode : outfitItemOf(spec, m) || outfitByBac(m, spec.bac)}-${g}.png`,
     hairBack: `hair-${hair}-back.png`,
     hairFront: `hair-${hair}-front.png`,
     face: `face-${face}.png`,

@@ -299,6 +299,8 @@ Harness C thêm phép đo: `Network.emulateNetworkConditions` ("Fast 4G": ~9 Mbp
 Các chỉ số ngân sách trên đã được lưu vào khối `packs.timeToWorld4gMs` của `client/perf-budget.json`. Script `measure-4g.mjs` tự động so sánh trung vị p50 với trần và thoát mã 1 nếu vượt (hỗ trợ cờ `--no-gate` và `--no-compress`). Lệnh chạy: `npm run perf:4g` (hoặc `node client/scripts/measure-4g.mjs`); đã được tích hợp vào job `client-perf` của `.github/workflows/bench.yml` hằng đêm (`npm run perf:4g -- --runs=3`).
 
 ### 10.6 Cỡ gói chính và bản dựng Phaser (M7, A đo)
+
+**Từ 25/12/2026 (#2807):** alias production trỏ `client/build/phaser-entry.js` (Phaser chọn lọc dựng từ `src`), không còn bản `.min.js` chính thức; số đo ở `docs/BAO_CAO_NGAN_SACH_GOI_TAI.md` mục 9. Phần dưới là lịch sử.
 - **Trước:** Vite nạp `node_modules/phaser/dist/phaser.js` (mã nguồn UMD không nén, 7,8 MB) rồi esbuild tự nén: gói chính gzip **~497 KB** (Vite báo 511,6 KB), còn ~9 KB tới ngân sách cứng 520 KB sau bốn PR M7 liên tiếp.
 - **Sau (`client/vite.config.ts`, chỉ `mode === "production"`):** alias `phaser` -> `phaser/dist/phaser-arcade-physics.min.js` (bản đã nén của chính Phaser, không Matter vì game không dùng vật lý): gói chính gzip **~463 KB** (Vite báo 467,5 KB, `check:budget` báo 454,6 KB), **dư ~57 KB**. Chỉ dựng lại, không đổi mã game; dev (`vite`) vẫn dùng bản đọc được. Các lựa chọn khác đã đo: `phaser.min.js` (có Matter) 501 KB; Phaser tách chunk riêng / dựng tuỳ biến (`phaser3-custom-build`) chưa cần.
 - **Kiểm sau khi đổi (Chrome thật, bản dựng production):** `e2e:chieu`, `e2e:goi-tai`, `e2e:ban-phim` đạt; `check-cast-fx`, `check-warn-bolt-fx`, `check-skills-panel`, `check-limbo-engrave` đạt (qua `vite preview`); `leak-test` (textures 93, GameObjects 50 -> 50, heap +2,2 %).

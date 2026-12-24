@@ -206,6 +206,8 @@ describe("mockLookOf", () => {
     const packPngs = fs
       .readdirSync(packDir)
       .filter((f) => f.endsWith(".png") && !noItem.has(f))
+      // áo theo tên món (#2378) bật dần theo tick: `dong-goi-ao.test.ts` canh, bot ở đây phủ bộ theo bậc
+      .filter((f) => !(AVATAR_ART_L0.outfitItems ?? []).some((id) => f.startsWith(`outfit-${id}-`)))
       .sort();
     expect([...touchedFiles].sort()).toEqual(packPngs);
   });

@@ -110,7 +110,7 @@ export function anchorsOf(S, gender = "nam") {
 }
 
 /** Tờ lớp theo lưới khung: cột = idle 4 + walk 6 + slash 5 + năm tư thế `cast_*` x 4 + run 6 + hurt 2 (L4), hàng = down / right / up. */
-function bodySheet(S, gender, name, look = LOOKS[gender]) {
+export function bodySheet(S, gender, name, look = LOOKS[gender]) {
   const sheet = new Surface(COLS * S.W, DRAWN_DIRS.length * S.H);
   each((dir, anim, f, col) => {
     const { parts } = frameLayers(S, look, dir, anim, f);
