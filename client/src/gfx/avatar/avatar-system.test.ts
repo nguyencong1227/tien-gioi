@@ -78,6 +78,7 @@ function make(tier: "low" | "mid" | "high" | "ultra" = "mid") {
   const sys = new AvatarSystem({
     scene: f.scene,
     tier,
+    manifest: { ...AVATAR_ART_L0, outfitItems: [] }, // áo theo tên món (#2378) bật theo tick: các ca ở đây xét bộ theo BẬC
     baseUrl: "/assets/avatar/",
     fetchJson: async (url) => {
       urls.push(url);

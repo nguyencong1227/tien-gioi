@@ -96,7 +96,7 @@ Mười hai áo bào của game có hoạ tiết riêng theo tên món (`client/
 Khi có tick:
 
 1. `npm run ao-mon:dong-goi -w server`: đọc sổ duyệt (chỉ đọc), dựng lại mọi tờ + danh sách; bỏ tick thì tờ cũ bị gỡ.
-2. Bỏ ca "chưa có tick: danh sách rỗng" ở `dong-goi-ao.test.ts`; ghi đường dẫn tờ mới và số tệp vào `CREDITS.md` mục gói L0.
+2. Bỏ ca "chưa có tick: danh sách rỗng" ở `dong-goi-ao.test.ts`; ghi đường dẫn tờ mới và số tệp vào `CREDITS.md` mục gói L0, rồi `npm run assets -w client` để cập nhật các số đếm tự động.
 3. `npm run check:budget`, `npm run check:credits`, `npm test`, xem trong Chrome rồi mở PR.
 
 ## 6. Kiểu tóc
