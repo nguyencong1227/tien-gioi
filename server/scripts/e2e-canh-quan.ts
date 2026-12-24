@@ -583,6 +583,36 @@ async function main() {
       );
     }
 
+    // #2612: không cờ thì bản đồ chưa duyệt giữ cây mặc định, bản đồ đã duyệt vẫn rải (gói THẬT)
+    for (const [mapId, want] of [
+      ["u_hung_linh", "kept"],
+      ["liet_ho_hoang", "kept"],
+      ["linh_vien_son", "kept"],
+      ["lac_ha", "done"],
+    ] as const) {
+      await T.send("Page.navigate", { url: "about:blank" });
+      await T.send("Page.navigate", {
+        url: `http://127.0.0.1:${PORT}/?map=${mapId}&crowd=3&debug=1&visual=1`,
+      });
+      await T.waitFor(
+        `!!window.__scene && !!window.__scene.state?.players`,
+        "cảnh dựng xong",
+        60000,
+      );
+      await mustBeOnMap(mapId);
+      await T.waitFor(
+        `!!window.__scene.scenery && window.__scene.scenery.state !== "running"`,
+        "cảnh quan quyết xong",
+        45000,
+      );
+      const st3 = JSON.parse(String(await ev(`JSON.stringify(window.__scene.scenery)`)));
+      must(
+        st3.state === want && (want === "done" || st3.source === "none"),
+        `${mapId} không cờ: muốn ${want}, đang ${JSON.stringify(st3)}`,
+      );
+      ok(`${mapId} không cờ: ${st3.state} (${st3.source})`);
+    }
+
     // ---------------------------------------------------------------- 6. L1b: gói có `scenery.json`
     const runPack = async (mode: typeof sceneryMode, flag = "1") => {
       sceneryMode = mode;
