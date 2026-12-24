@@ -18,7 +18,7 @@ describe("chup-duyet-canh-quan: dựng URL (#2628)", () => {
       expect(duyetUrl({ base: B, id: "x", half })).not.toMatch(/sceneryfx|weather/);
   });
 
-  it("chế độ fx: CẢ HAI nửa bật cảnh quan + thời tiết, CHỈ nửa BẬT thêm sceneryfx=1", () => {
+  it("chế độ fx: CẢ HAI nửa bật cảnh quan + thời tiết; nửa TẮT thêm sceneryfx=0 (mặc định game đã BẬT), nửa BẬT sceneryfx=1", () => {
     const tat = duyetUrl({ base: B, id: "lac_ha", half: "tat", mode: "fx" });
     const bat = duyetUrl({ base: B, id: "lac_ha", half: "bat", mode: "fx" });
     for (const u of [tat, bat]) {
@@ -26,9 +26,11 @@ describe("chup-duyet-canh-quan: dựng URL (#2628)", () => {
       expect(u).toContain("&weather=1");
       expect(u).not.toContain("scenery=0");
     }
-    expect(tat).not.toContain("sceneryfx");
+    expect(tat).toContain("&sceneryfx=0");
+    expect(tat).not.toContain("sceneryfx=1");
     expect(bat).toContain("&sceneryfx=1");
-    expect(bat.replace("&sceneryfx=1", "")).toBe(tat);
+    expect(bat).not.toContain("sceneryfx=0");
+    expect(bat.replace("&sceneryfx=1", "&sceneryfx=0")).toBe(tat);
   });
 
   it("chế độ lạ hoặc nửa lạ ném lỗi (không chụp sai cặp một cách âm thầm)", () => {
