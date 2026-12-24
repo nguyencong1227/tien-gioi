@@ -244,12 +244,12 @@ function ve(id, k) {
   }
 
   const u = 5.9;
-  // sừng hươu bạc: thân cong ra sau, hai nhánh dựng
+  // sừng hươu bạc: thân cong ra sau, một nhánh dựng; chết thì ngả sát gáy
   const sung = (D, dx, mo) => {
     const c = mo ? -0.35 : 0;
     const doan = (q) =>
       q
-        .map(([a, b, r]) => [...trongKhung(D(a + dx, b)), r])
+        .map(([a, b, r]) => [...trongKhung(D(a + dx, chet > 2 ? -4 + (b + 4) * 0.7 : b)), r])
         .reduce((o, m, i, all) => {
           if (i) o.push([...all[i - 1], ...m]);
           return o;
