@@ -1,0 +1,85 @@
+// Canh nối dây quái NHIỀU KHUNG vào `WorldScene` (#2659 lát 2): cảnh Phaser không chạy được ở môi trường node nên canh mã nguồn; hành vi thật do `quai-khung:check` (Chrome) kiểm.
+import { describe, it, expect } from "vitest";
+import { readFileSync } from "node:fs";
+
+const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
+const scene = read("./scenes/WorldScene.ts");
+const body = (name: string): string => {
+  const i = scene.indexOf(name);
+  if (i < 0) throw new Error(`không thấy ${name}`);
+  return scene.slice(i, i + 2600);
+};
+
+describe("WorldScene: quái nhiều khung", () => {
+  it("xin gói chuyển động khi vào bản đồ (cả lúc vào phòng lẫn lúc đổi bản đồ) và khi quái thuộc gói sinh ra; bậc Thấp KHÔNG xin gì", () => {
+    expect(scene.match(/MOTION\.packsOfMap\(/g)).toHaveLength(2);
+    expect(scene).toContain("MOTION.packOfKind(m.kind)");
+    const w = body("private wantMotionPack(");
+    expect(w).toContain("if (!motionTierAllowed(getQuality().tier)) return;");
+    expect(w.indexOf("motionTierAllowed")).toBeLessThan(w.indexOf("packs()"));
+    expect(w).toContain("tries >= 3"); // như gói quái thường: tối đa 3 lần
+  });
+
+  it("applyMotionPack nạp bằng loadMotionPack rồi cài từng loài ĐỦ khung; installMotion chỉ cài khi có texture và gắn cho quái đang sống cùng loài", () => {
+    const a = body("private applyMotionPack(");
+    expect(a).toContain("loadMotionPack(this, pack,");
+    expect(a).toContain("this.installMotion(kind, def, pack.key)");
+    const i = body("public installMotion(");
+    expect(i).toContain("if (!this.textures.exists(key)) return;");
+    expect(i).toContain("this.attachMotion(e, id)");
+  });
+
+  it("gắn lúc sinh quái (sau đồng hồ hoạt ảnh cũ); attachMotion dừng hoạt ảnh Phaser cũ, mầm theo ID quái (không Math.random)", () => {
+    expect(scene).toMatch(
+      /e\.monAnim = newMonAnimClock\(\);[\s\S]{0,400}this\.attachMotion\(e, id\);/,
+    );
+    const t = body("private attachMotion(");
+    expect(t).toContain("e.sprite.anims.stop()");
+    expect(t).toContain("motionSeedOf(id)");
+    expect(t).toContain('monFrameName(kind, "idle", 0)');
+    expect(scene).toMatch(/function motionSeedOf\(id: string\)[\s\S]{0,200}charCodeAt/);
+    expect(body("function motionSeedOf(")).not.toContain("Math.random");
+  });
+
+  it("mỗi khung: quái có motion đi đường `updateMotionFrame`, KHÔNG chạy hoạt ảnh cũ; tween nhún / lấn / giật lùi thủ tục tắt cho quái có motion (tư thế vận chiêu của trùm vẫn giữ)", () => {
+    expect(scene).toMatch(
+      /if \(e\.motion\) \{\s*if \(this\.animDue\(e\)\) this\.updateMotionFrame\([^)]*\);\s*\} else if \(this\.animDue\(e\)\) this\.updateMonsterAnim\(e\);/,
+    );
+    const m = scene.slice(
+      scene.indexOf("const pose = def.boss ? this.bossPose(e, id) : NEUTRAL_POSE;"),
+    );
+    const call = m.slice(0, m.indexOf("this.syncShadow(e)"));
+    expect(call).toContain("!e.motion && monDist > 1.5");
+    expect((call.match(/e\.monAnim && !e\.motion/g) ?? []).length).toBe(2);
+    expect(call).toContain("pose,");
+  });
+
+  it("giảm chuyển động: đứng ở khung idle-0 (không thở / đi / đánh), KHÔNG gọi step; đòn đánh / trúng chỉ đánh dấu khi KHÔNG giảm chuyển động", () => {
+    const u = body("private updateMotionFrame(");
+    expect(u).toMatch(/if \(animReducedMotion\(\)\) \{[\s\S]{0,200}"idle", 0[\s\S]{0,40}return;/);
+    expect(u.indexOf("animReducedMotion()")).toBeLessThan(u.indexOf("e.motion.step("));
+    expect(scene).toContain(
+      "if (mon?.motion && !animReducedMotion()) mon.motion.markHurt(this.time.now);",
+    );
+    expect(scene).toContain(
+      "if (mon?.motion && !animReducedMotion()) mon.motion.markAttack(this.time.now);",
+    );
+  });
+
+  it("gục: quái có motion + động tác die + không giảm chuyển động thì chơi chuỗi chết của loài theo giờ (markDie, dieMs) rồi mờ dần; không thì đường cũ", () => {
+    const d = scene.slice(scene.indexOf('if (e.motion?.has("die") && !animReducedMotion()) {'));
+    const die = d.slice(0, d.indexOf("} else if (dieKey"));
+    expect(die).toContain("m.markDie(this.time.now)");
+    expect(die).toContain("m.dieMs()");
+    expect(die).toContain("e.bar.setVisible(false)");
+    expect(die).toContain("delay: dieMs");
+    expect(d).toContain("} else if (dieKey && e.monAnim && !animReducedMotion()");
+  });
+
+  it("gói chuyển động đăng ký RIÊNG gói thay thế (khoá texture khác, không đụng MONSTER_ATLAS_PACKS)", () => {
+    const old = read("./gfx/atlas-overlay.ts");
+    expect(old).not.toContain("mon-motion");
+    const pk = read("./gfx/anim/mon-motion-pack.ts");
+    expect(pk).toContain("`atlas-mot-${name}`");
+  });
+});
