@@ -198,8 +198,25 @@ describe("MonMotionTracker: đứng / đi / chạy theo tốc độ đo được
     const movingFirst = new MonMotionTracker(DEF, 1, 1);
     movingFirst.step(0, 0, 0);
     const w = walk(movingFirst, 0, 0, 40, 800); // đang đi
-    const b = walk(movingFirst, w.t, w.x, mid, 400);
-    expect(b.seq.every((s) => s.startsWith("walk:"))).toBe(true); // chưa tụt dưới MOVE_OFF: vẫn đi
+    const b = walk(movingFirst, w.t, w.x, mid, 2000); // đủ lâu để tốc độ làm mượt hội tụ về `mid`
+    expect(movingFirst.measuredSpeed).toBeLessThan(MOVE_ON); // dưới MOVE_ON...
+    expect(movingFirst.measuredSpeed).toBeGreaterThan(MOVE_OFF); // ...nhưng trên MOVE_OFF
+    expect(b.seq.slice(-6).every((s) => s.startsWith("walk:"))).toBe(true); // vẫn đi (có trễ)
+  });
+
+  it("trễ ở ngưỡng chạy: tốc độ nằm giữa 0,85 x ngưỡng và ngưỡng thì GIỮ dáng đang có (đang chạy vẫn chạy, đang đi vẫn đi)", () => {
+    const at = runThreshold(DEF, 1); // 46,4
+    const v = at * 0.92;
+    const fromRun = new MonMotionTracker(DEF, 1, 1);
+    fromRun.step(0, 0, 0);
+    let r = walk(fromRun, 0, 0, 120, 1200);
+    r = walk(fromRun, r.t, r.x, v, 2000);
+    expect(r.seq.slice(-5).every((s) => s.startsWith("run:"))).toBe(true);
+    const fromWalk = new MonMotionTracker(DEF, 1, 1);
+    fromWalk.step(0, 0, 0);
+    r = walk(fromWalk, 0, 0, 25, 1200);
+    r = walk(fromWalk, r.t, r.x, v, 2000);
+    expect(r.seq.slice(-5).every((s) => s.startsWith("walk:"))).toBe(true);
   });
 
   it("dịch chuyển tức thời (bước nhảy > TELEPORT_PX): không tính thành tốc độ, quái vẫn đứng", () => {
