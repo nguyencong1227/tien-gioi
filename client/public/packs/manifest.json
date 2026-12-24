@@ -464,8 +464,8 @@
         },
         {
           "path": "map-linh_vien_son/tileset_world.png",
-          "bytes": 54116,
-          "sha256": "1111bb91b91f296e89c217742aaa60b690661bcc7f6bcd9ae16d63c888dc0c37"
+          "bytes": 54119,
+          "sha256": "1fb008553f45fd5a2254120b3a8d45922111801465df784546bcd65278451a25"
         },
         {
           "path": "map-linh_vien_son/visual.json",
@@ -473,7 +473,7 @@
           "sha256": "a134ae481cfad3445adda9d5cfa0586e4a7c44b2e18162f7b109a24bfde1a6cf"
         }
       ],
-      "bytes": 227367
+      "bytes": 227370
     },
     {
       "id": "map:ma_xa_hoang",
