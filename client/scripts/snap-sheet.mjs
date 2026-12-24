@@ -288,8 +288,10 @@ try {
         if (vp.orient === "portrait") {
           check(Math.abs(m.sheet.w - m.iw) < 1 && m.sheet.x < 1, "phone dọc: tấm toàn màn hình");
         } else {
+          // Bản đồ lớn cố ý rộng hơn (style.css: `min(780px, 94%)`, cần bề ngang cho chín nút / bản đồ); các bảng khác là ngăn kéo <= 64 %
+          const maxW = id === "map-modal" ? Math.min(780, m.iw * 0.94) : m.iw * 0.64;
           check(
-            Math.abs(m.sheet.r - m.iw) < 1 && m.sheet.w <= m.iw * 0.64 + 1,
+            Math.abs(m.sheet.r - m.iw) < 1 && m.sheet.w <= maxW + 1,
             `phone ngang: ngăn kéo sát cạnh phải (rộng ${Math.round(m.sheet.w)})`,
           );
         }
