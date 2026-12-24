@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import ts from "typescript";
 import { describe, expect, it } from "vitest";
 import viteConfig from "../vite.config";
 import { PHASER_ENTRY, replacePhaserFlags } from "./phaser-slim";
@@ -31,6 +32,34 @@ const FACTORY_MODULES: Record<string, string> = {
 /** Phương thức của `LoaderPlugin` (không phải loại tệp) */
 const LOADER_METHODS = new Set(["load.off", "load.once", "load.on", "load.start"]);
 
+/** Namespace `phaser-entry.js` chỉ xuất MỘT PHẦN: cấp hai phải có tên trong đó (các namespace khác nạp nguyên thư mục) */
+const PARTIAL = new Set(["Cameras", "GameObjects", "Geom", "Loader"]);
+
+/** Chuỗi `Phaser.a.b` được đọc LÚC CHẠY (truy cập thuộc tính); tên KIỂU là `QualifiedName` nên không tính */
+function runtimeChains(code: string): Set<string> {
+  const sf = ts.createSourceFile("x.ts", code, ts.ScriptTarget.Latest, true);
+  const out = new Set<string>();
+  const visit = (n: ts.Node): void => {
+    if (ts.isPropertyAccessExpression(n) && /^Phaser(\.\w+)+$/.test(n.getText(sf))) {
+      out.add(n.getText(sf));
+      return;
+    }
+    ts.forEachChild(n, visit);
+  };
+  visit(sf);
+  return out;
+}
+
+/** `null` = bản chọn lọc có; ngược lại là lời nhắc */
+function missingIn(chain: string, entry: string, consts: string): string | null {
+  const [, top, second] = chain.split(".");
+  if (new RegExp(`^\\s+${top}: `, "m").test(consts)) return null;
+  const block = new RegExp(`^  ${top}: (.*?)(?=^  \\w+: |^\\};)`, "ms").exec(entry)?.[1];
+  if (block === undefined) return `thêm Phaser.${top} vào phaser-entry.js`;
+  if (!PARTIAL.has(top) || (second && new RegExp(`\\b${second}: `).test(block))) return null;
+  return `thêm Phaser.${top}.${second ?? "?"} vào phaser-entry.js`;
+}
+
 describe("Phaser chọn lọc (#2807)", () => {
   it("mọi add.X / make.X / load.X ở client/src có module trong phaser-entry.js", () => {
     const used = new Set<string>();
@@ -46,22 +75,25 @@ describe("Phaser chọn lọc (#2807)", () => {
     }
   });
 
-  it("mọi Phaser.X dùng ở client/src có trong phaser-entry.js hoặc là hằng của Phaser", () => {
+  it("mọi Phaser.X dùng ở client/src (giá trị lúc chạy) có trong phaser-entry.js hoặc là hằng của Phaser", () => {
     const consts = readFileSync(
       fileURLToPath(new URL("../../node_modules/phaser/src/const.js", import.meta.url)),
       "utf8",
     );
-    for (const s of sources) {
-      for (const m of s.matchAll(/\bPhaser\.([A-Za-z0-9_]+)/g)) {
-        const name = m[1];
-        if (name === "Types") continue;
-        const inEntry = new RegExp(`^  ${name}: `, "m").test(entry);
-        const isConst = new RegExp(`^\\s+${name}: `, "m").test(consts);
-        expect(inEntry || isConst, `Phaser.${name}`).toBe(true);
-      }
-      // lớp GameObjects KHÔNG được xuất ở namespace của bản chọn lọc: chỉ dùng làm KIỂU
-      expect(s).not.toMatch(/\b(new|instanceof)\s+Phaser\.(GameObjects|Tilemaps|Textures)\./);
-    }
+    const used = new Set<string>();
+    for (const s of sources) for (const c of runtimeChains(s)) used.add(c);
+    expect(used.size).toBeGreaterThan(5);
+    for (const chain of used) expect(missingIn(chain, entry, consts), chain).toBeNull();
+  });
+
+  it("bộ kiểm trên bắt được lớp thiếu ở cấp hai, bỏ qua chỗ chỉ dùng làm kiểu", () => {
+    const code =
+      "let a: Phaser.GameObjects.Image; new Phaser.Geom.Circle(); Phaser.Geom.Line.Length(l);";
+    expect([...runtimeChains(code)]).toEqual(["Phaser.Geom.Circle", "Phaser.Geom.Line.Length"]);
+    expect(missingIn("Phaser.Geom.Circle", entry, "")).not.toBeNull();
+    expect(missingIn("Phaser.Geom.Line.Length", entry, "")).toBeNull();
+    expect(missingIn("Phaser.GameObjects.Image", entry, "")).not.toBeNull();
+    expect(missingIn("Phaser.Physics", entry, "")).not.toBeNull();
   });
 
   it("mọi require trỏ tệp có thật, không kéo vật lý", () => {
