@@ -1,7 +1,13 @@
 // Vùng ẩn (#2663): điều kiện kích hoạt lối vào / lối ra và che tên nơi. World giả.
 import { describe, expect, it } from "vitest";
-import { getMap, registerHiddenMap, DEFAULT_MAP_ID, type MapDef } from "@tien-gioi/shared";
-import type { HiddenZoneDef } from "../hidden/zones";
+import {
+  getMap,
+  registerHiddenMap,
+  DEFAULT_MAP_ID,
+  ITEM_BY_ID,
+  type MapDef,
+} from "@tien-gioi/shared";
+import { HIDDEN_ZONES, type HiddenZoneDef } from "../hidden/zones";
 import {
   HIDDEN_CHECK_EVERY_TICKS,
   HIDDEN_HURT_BLOCK_MS,
@@ -147,5 +153,49 @@ describe("trong vùng ẩn", () => {
     hurt.c.lastHitAt = hurt.w.now;
     hurt.walkIn(zone.exit);
     expect(hurt.moves).toHaveLength(0);
+  });
+});
+
+describe("điểm truyền thừa", () => {
+  const withHeritage: HiddenZoneDef = {
+    ...zone,
+    heritage: { x: 400, y: 400, r: 30, exp: 1, coin: 1, items: [] },
+  };
+  const at = () => {
+    const t = setup(fake.id);
+    const asked: string[] = [];
+    t.w.hiddenZones = [withHeritage];
+    t.w.onHeritage = (sid) => asked.push(sid);
+    return { ...t, asked };
+  };
+
+  it("chưa nhận thì xin; đã nhận / đang ghi sổ / đã gục thì không", () => {
+    const t = at();
+    const c = t.w.ctrl.get("a")!;
+    t.check(400, 400);
+    expect(t.asked).toEqual(["a"]);
+    c.soul = { ...c.soul, heritage: [zone.id] };
+    t.check(400, 400);
+    c.soul = { ...c.soul, heritage: undefined };
+    c.heritageBusy = true;
+    t.check(400, 400);
+    c.heritageBusy = false;
+    t.p.dead = true;
+    t.check(400, 400);
+    expect(t.asked).toEqual(["a"]);
+  });
+});
+
+describe("dữ liệu HIDDEN_ZONES", () => {
+  it("thưởng truyền thừa: vật phẩm có thật, số không âm", () => {
+    for (const z of HIDDEN_ZONES) {
+      if (!z.heritage) continue;
+      expect(z.heritage.exp).toBeGreaterThanOrEqual(0);
+      expect(z.heritage.coin).toBeGreaterThanOrEqual(0);
+      for (const it of z.heritage.items) {
+        expect(Object.hasOwn(ITEM_BY_ID, it.itemId), it.itemId).toBe(true);
+        expect(it.count).toBeGreaterThan(0);
+      }
+    }
   });
 });
