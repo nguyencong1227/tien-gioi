@@ -10824,6 +10824,72 @@
           "co_goc": [126, 88],
           "so_khung": 2,
           "ngay": "2026-12-21"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "T-20/U.png",
+          "chu_thich": "Hổ Hoàng Tàn Hồn 126x88, 39 khung: hổ than khổng lồ vằn dung nham, bờm lửa, nanh kiếm, nửa sau rã tàn tro; đi để vệt lửa, chồm vả ba vệt vuốt lửa, hút tàn lửa rồi gầm bùng bờm, chết thì lửa tắt",
+          "co_goc": [126, 88],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Hổ Uy Áp",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 77,
+            "di": {
+              "tru": 0.62,
+              "sai": 17,
+              "quang": 27.4
+            },
+            "chay": {
+              "tru": 0.34,
+              "sai": 28,
+              "quang": 82.4
+            }
+          },
+          "ngay": "2026-12-25"
         }
       ]
     },
