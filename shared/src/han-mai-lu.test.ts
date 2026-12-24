@@ -76,10 +76,11 @@ describe("Hàn Mai Lư", () => {
         expect(p.kind).toBe("da_khe");
         // chỗ ứng viên (một ô về phía nam) đứng được, ngoài trạm và ngoài khu an toàn của cổng
         expect(m.circleBlocked(p.x, p.y + 32, R), p.id).toBe(false);
-        // J vẽ cánh mai / tuyết tan / dấu chân ~48 px dưới chân đá: không cây, đá ở đó
-        for (const dx of [-24, 0, 23])
-          for (const dy of [8, 28, 48])
-            expect(m.isBlockedPx(p.x + dx, p.y + dy), `${p.id} +${dx},${dy}`).toBe(false);
+        // hình của J: khe đá 96x88 trên điểm neo, nền cánh mai / tuyết tan / dấu chân 128x96 ngay phía nam: không cây, đá, nước dưới cả hai
+        for (let dx = -60; dx < 64; dx += 8)
+          for (let dy = -84; dy < 96; dy += 8)
+            if (dy > 0 || Math.abs(dx) < 48)
+              expect(m.isBlockedPx(p.x + dx, p.y + dy), `${p.id} ${dx},${dy}`).toBe(false);
         expect(m.inSafe(p.x, p.y + 32, 160), p.id).toBe(false);
       }
     };
