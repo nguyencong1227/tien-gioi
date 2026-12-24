@@ -45,6 +45,8 @@ describe("WorldScene: quái nhiều khung", () => {
     expect(scene).toMatch(
       /if \(e\.motion\) \{\s*if \(this\.animDue\(e\)\) this\.updateMotionFrame\([^)]*\);\s*\} else if \(this\.animDue\(e\)\) this\.updateMonsterAnim\(e\);/,
     );
+    // hoạt ảnh cũ chỉ được gọi Ở ĐÚNG MỘT chỗ (nhánh không có motion): thêm lời gọi thứ hai làm quái nhiều khung bị hoạt ảnh cũ đè khung
+    expect(scene.match(/this\.updateMonsterAnim\(/g)).toHaveLength(1);
     const m = scene.slice(
       scene.indexOf("const pose = def.boss ? this.bossPose(e, id) : NEUTRAL_POSE;"),
     );
