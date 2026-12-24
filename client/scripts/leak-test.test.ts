@@ -195,7 +195,7 @@ describe("leak-test đi qua nhiều bản đồ (#408 bước 4)", () => {
     const beforeInit = src.slice(0, initIdx);
     const between = src.slice(initIdx, finalIdx);
     expect(beforeInit).toContain("__tgAvatarDriver.stop()");
-    expect(between).toContain("__tgAvatarDriver.start()");
+    expect(between).toContain("__tgAvatarDriver.start(");
     expect(between).toContain("__tgAvatarDriver.stop()");
   });
 });
