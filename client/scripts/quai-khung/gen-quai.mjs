@@ -22,6 +22,7 @@ import { KIM_TRAO_HO } from "./kim-trao-ho.mjs";
 import { LANG } from "./lang.mjs";
 import { LIET_HO_TUONG } from "./liet-ho-tuong.mjs";
 import { NGAN_NGUYET_LANG } from "./ngan-nguyet-lang.mjs";
+import { LOAI_TRUM } from "./loai-trum.mjs";
 import { LOAI_XUONG_RIENG } from "./loai-xuong-rieng.mjs";
 import { HUNG_AU } from "./hung-au.mjs";
 import { HAC_HUNG } from "./hac-hung.mjs";
@@ -76,6 +77,7 @@ export const QUAI_KHUNG = {
   thai_nhac_hung: THAI_NHAC_HUNG,
   hung_u_lanh: U_LINH_HUNG,
   ...LOAI_XUONG_RIENG,
+  ...LOAI_TRUM,
 };
 
 export const dongTacCua = (v) =>

@@ -31,6 +31,7 @@ import {
   monsterArtViolations,
   noiDungCheoViolations,
   portalLinkViolations,
+  questSideCapViolations,
   sectQuestViolations,
   sectShopViolations,
   skillViolations,
@@ -136,6 +137,12 @@ export const CHECKS: readonly Check[] = [
     name: "chéo NPC ↔ nhiệm vụ (NPCS ↔ QUESTS — giver / bước talk / dialog)",
     file: "shared/src/noi-dung-cheo.ts",
     run: () => noiDungCheoViolations(),
+  },
+  {
+    func: "questSideCapViolations",
+    name: "trần thưởng việc phụ theo cảnh giới (QUESTS)",
+    file: "shared/src/quest-caps.ts",
+    run: () => questSideCapViolations(),
   },
 ];
 
