@@ -87,6 +87,21 @@ describe("áo theo trang bị (NV-03)", () => {
       expect(van).toBeGreaterThan(30);
       expect(van / (van + nen)).toBeGreaterThan(0.2);
       expect(van / (van + nen)).toBeLessThan(0.65);
+      // độ dài vằn mọc từ sườn trái, từng hàng: có hàng dài, có hàng trống, và thuôn dần qua các hàng liền nhau
+      const lung = ao("hac_ho_bao", g, "up");
+      const dai_ = [];
+      for (let y = Math.ceil(y0) + 1; y < y1; y++) {
+        const h = lung.filter((q) => q[1] === y).sort((u, v) => u[0] - v[0]);
+        let n = 0;
+        while (n + 1 < h.length && dai("SUB").includes(h[n + 1]![2])) n++;
+        dai_.push(n);
+      }
+      expect(Math.max(...dai_), dai_.join()).toBeGreaterThanOrEqual(5);
+      expect(Math.min(...dai_), dai_.join()).toBe(0);
+      expect(
+        dai_.some((n, i) => n > dai_[i + 1]! && dai_[i + 1]! > dai_[i + 2]! && dai_[i + 2]! > 0),
+        dai_.join(),
+      ).toBe(true);
       expect(dem(p, "WHITE", (_x, y) => y > J.shC.y && y < J.shC.y + 6)).toBeGreaterThanOrEqual(6);
       expect(dem(p, "GOLD", (_x, y) => Math.abs(y - J.waistC.y) < 5)).toBeGreaterThanOrEqual(8);
     }
