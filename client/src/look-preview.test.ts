@@ -116,7 +116,10 @@ describe("previewSpec", () => {
     const s = previewSpec("nu", defaultLook("nu"), "suong_ho_bao");
     expect(s.bac).toBe(3);
     expect(s.defaults).toEqual(robeDefaults("suong_ho_bao"));
-    expect(layerFilesOf(s, AVATAR_ART_L0).outfit).toBe("outfit-kim_van-nu.png");
+    const m = (outfitItems: string[]) => ({ ...AVATAR_ART_L0, outfitItems });
+    expect(layerFilesOf(s, m([])).outfit).toBe("outfit-kim_van-nu.png");
+    expect(layerFilesOf(s, m(["suong_ho_bao"])).outfit).toBe("outfit-suong_ho_bao-nu.png"); // áo theo tên món (#2378) khi đã bật
+    expect(previewSpec("nu", defaultLook("nu"), 7).robe).toBe("");
   });
 });
 

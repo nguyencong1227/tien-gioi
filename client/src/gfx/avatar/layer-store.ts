@@ -13,6 +13,7 @@ import {
   avatarLookKey,
   layerFilesOf,
   layerPalettesOf,
+  outfitFallbackOf,
   type AvatarArtManifest,
   type AvatarLookSpec,
 } from "./look-assets";
@@ -53,6 +54,8 @@ export class AvatarLayerStore {
   private readonly specs = new Map<string, AvatarLookSpec>();
   private readonly built = new Map<string, LookAssets>();
   private readonly images = new Map<string, Slot<LayerImage>>();
+  /** Tệp đã tải LỖI và chưa tải được lần nào sau đó: áo theo tên món có tờ ở đây thì vẽ bằng bộ theo bậc (`drawnSpec`). */
+  private readonly missing = new Set<string>();
   /** Tệp lớp của từng khoá (tính một lần ở `register`): chạm / bỏ tờ tra ở đây, khỏi dựng lại bảng mỗi lần gọi. */
   private readonly filesOf = new Map<string, readonly string[]>();
   /** Lượt chạm gần nhất của từng tờ (số thứ tự tăng dần): nhỏ nhất = dùng lâu nhất = bỏ trước. */
@@ -92,7 +95,8 @@ export class AvatarLayerStore {
     if (!spec) return null;
     this.ensureLoading(lookKey);
     if (this.anchors?.state !== "ready") return null;
-    const files = layerFilesOf(spec, this.o.manifest);
+    const drawn = this.drawnSpec(spec);
+    const files = layerFilesOf(drawn, this.o.manifest);
     const images: Partial<Record<LayerName, LayerImage>> = {};
     for (const [layer, file] of Object.entries(files) as [LayerName, string][]) {
       const s = this.images.get(file);
@@ -102,7 +106,7 @@ export class AvatarLayerStore {
     const out: LookAssets = {
       anchors: this.anchors.value,
       images: images as LayerImages,
-      palettes: layerPalettesOf(spec, this.o.manifest),
+      palettes: layerPalettesOf(drawn, this.o.manifest),
     };
     this.built.set(lookKey, out);
     return out;
@@ -126,6 +130,12 @@ export class AvatarLayerStore {
 
   // ---------------------------------------------------------------- nội bộ
 
+  /** Ngoại hình THẬT SỰ vẽ: như `spec`, trừ khi tờ áo theo tên món tải lỗi thì là bộ theo bậc (hình cũ) thay vì chờ mãi / về bản dựng sẵn. */
+  private drawnSpec(spec: AvatarLookSpec): AvatarLookSpec {
+    const cu = outfitFallbackOf(spec, this.o.manifest);
+    return cu && this.missing.has(layerFilesOf(spec, this.o.manifest).outfit) ? cu : spec;
+  }
+
   private ensureLoading(lookKey: string): void {
     const spec = this.specs.get(lookKey);
     if (!spec) return;
@@ -147,7 +157,14 @@ export class AvatarLayerStore {
           if (this.anchors === slot) this.anchors = { state: "failed", at: this.clock() };
         });
     }
-    for (const file of Object.values(layerFilesOf(spec, this.o.manifest))) {
+    const drawn = this.drawnSpec(spec);
+    const files = new Set(Object.values(layerFilesOf(spec, this.o.manifest))); // kể cả tờ đang lỗi: hết `retryMs` thì thử lại
+    if (drawn !== spec) {
+      files.add(layerFilesOf(drawn, this.o.manifest).outfit);
+      this.filesOf.set(lookKey, [...files]); // chạm / bỏ tờ phải tính cả tờ ĐANG vẽ, không thì tờ thay thế bị bỏ ngay khi kho đầy
+      this.touch(lookKey);
+    }
+    for (const file of files) {
       if (!this.stale(this.images.get(file) ?? null, now)) continue;
       const slot: Slot<LayerImage> = { state: "loading" };
       this.images.set(file, slot);
@@ -156,20 +173,25 @@ export class AvatarLayerStore {
         .then((img) => {
           if (this.images.get(file) !== slot) return;
           if (!img) {
-            this.images.set(file, { state: "failed", at: this.clock() });
+            this.fail(file);
             return;
           }
           // dạng chỉ số màu khi đổi được (một byte / điểm thay vì bốn, #2580); không đổi được thì giữ RGBA
           const kept = toIndexed(img) ?? img;
           this.images.set(file, { state: "ready", value: kept });
+          this.missing.delete(file);
           this.heldBytes += imageBytes(kept);
           this.trim();
         })
         .catch(() => {
-          if (this.images.get(file) === slot)
-            this.images.set(file, { state: "failed", at: this.clock() });
+          if (this.images.get(file) === slot) this.fail(file);
         });
     }
+  }
+
+  private fail(file: string): void {
+    this.images.set(file, { state: "failed", at: this.clock() });
+    this.missing.add(file);
   }
 
   /** Đánh dấu mọi tờ của ngoại hình này là vừa dùng (mới nhất). */

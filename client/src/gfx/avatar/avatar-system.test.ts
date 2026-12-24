@@ -78,6 +78,7 @@ function make(tier: "low" | "mid" | "high" | "ultra" = "mid") {
   const sys = new AvatarSystem({
     scene: f.scene,
     tier,
+    manifest: { ...AVATAR_ART_L0, outfitItems: [] }, // áo theo tên món (#2378) bật theo tick: các ca ở đây xét bộ theo BẬC
     baseUrl: "/assets/avatar/",
     fetchJson: async (url) => {
       urls.push(url);
@@ -133,6 +134,28 @@ describe("AvatarSystem", () => {
     expect(sys.lookKeyFor(view("nam"))).toBe(key);
     await flush();
     expect(urls).toHaveLength(loaded);
+  });
+
+  it("áo bào theo tên món (#2378): món đã bật thì xin đúng tờ của món, gói chưa bật món nào thì xin tờ theo bậc", () => {
+    for (const [bat, tep] of [
+      [["suong_ho_bao"], "outfit-suong_ho_bao-nu.png"],
+      [[], "outfit-kim_van-nu.png"],
+    ] as const) {
+      const urls: string[] = [];
+      const manifest = { ...AVATAR_ART_L0, outfitItems: bat };
+      const sys = new AvatarSystem({
+        scene: fakeScene().scene,
+        tier: "mid",
+        manifest,
+        fetchJson: async () => ({}),
+        decode: async (url) => {
+          urls.push(url.slice(url.lastIndexOf("/") + 1));
+          return null;
+        },
+      });
+      sys.lookKeyFor(view("nu", "suong_ho_bao"));
+      expect(urls.filter((u) => u.startsWith("outfit-"))).toEqual([tep]);
+    }
   });
 
   it("bậc chất lượng: số trang 2 / 4 / 8 / 16 tăng dần, ngân sách ghép không giảm; trang nhỏ hơn 1 MB cỡ 1024x1024", () => {
