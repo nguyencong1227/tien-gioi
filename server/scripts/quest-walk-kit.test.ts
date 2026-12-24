@@ -84,16 +84,18 @@ const DEATH_HAS_THO =
   /quanh bot \(<= \d+ px\): (?:\d+ \w+ \(gần nhất \d+ px\), )*\d+ tho \(gần nhất \d+ px\)/;
 
 /**
- * Hướng thoát THÔNG từ (x,y): quét 8 hướng kompas theo thứ tự ưu tiên (tây, đông, bắc, nam, rồi chéo), trả hướng ĐẦU TIÊN KHÔNG bị chặn ở
- * `FLEE_PROBE_PX` (cùng bước dò của `fleeAngle`) VÀ thông suốt tới 160 px (đủ không gian bot chạy thoát ≥ FLEE_MOVED_PX=40 dù sói đuổi).
- * Dùng cùng `map.circleBlocked` + `PLAYER_RADIUS` như `fleeAngle` nên hướng trả về đúng là hướng `fleeAngle` sẽ chọn khi đàn sói đặt về
- * phía đối diện. Không có hướng nào thông (bot bị cornered — KHÔNG xảy ra khi săn ngoài trấn) thì mặc định tây. THUẦN theo `map`.
+ * Hướng thoát THÔNG từ (x,y): quét 8 hướng kompas theo thứ tự ưu tiên (tây, đông, bắc, nam, rồi chéo), trả hướng ĐẦU TIÊN KHÔNG bị chặn trên
+ * đoạn từ 0 tới 160 px (đủ không gian bot chạy thoát ≥ FLEE_MOVED_PX=40 dù sói đuổi). Dò LIÊN TỤC bước 16 px (ô 32 px → bắt mọi cây/đá xen
+ * giữa, KHÔNG bỏ khe như dò đúng 2 điểm 56/160 px — lỗ đó khiến ca vẫn chập chờn theo địa hình, A/H #2634). Dùng cùng `map.circleBlocked` +
+ * `PLAYER_RADIUS` như `fleeAngle` nên hướng trả về đúng là hướng `fleeAngle` sẽ chọn khi đàn sói đặt về phía đối diện. KHÔNG có hướng nào
+ * thông (bot bị cornered — KHÔNG nên xảy ra khi săn ngoài trấn) thì trả `undefined`, để nơi gọi `expect` báo sai đúng nguyên nhân thay vì
+ * âm thầm dựng ca trên địa hình bị chặn. THUẦN theo `map`.
  */
 function findOpenDirection(
   map: { circleBlocked: (px: number, py: number, r: number) => boolean },
   x: number,
   y: number,
-): { dx: number; dy: number } {
+): { dx: number; dy: number } | undefined {
   const dirs: Array<[number, number]> = [
     [-1, 0],
     [1, 0],
@@ -106,7 +108,7 @@ function findOpenDirection(
   ];
   for (const [dx, dy] of dirs) {
     let open = true;
-    for (const t of [FLEE_PROBE_PX, 160]) {
+    for (let t = 0; t <= 160; t += 16) {
       if (map.circleBlocked(x + dx * t, y + dy * t, PLAYER_RADIUS)) {
         open = false;
         break;
@@ -114,7 +116,7 @@ function findOpenDirection(
     }
     if (open) return { dx, dy };
   }
-  return { dx: -1, dy: 0 };
+  return undefined;
 }
 
 describe("quest-walk: buildBotKit (bộ chiêu đúng bậc)", () => {
@@ -907,14 +909,21 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
         p.maxHp = FLEE_TEST_MAX_HP;
         p.hp = Math.floor(FLEE_TEST_MAX_HP * 0.65);
         const fleeDir = findOpenDirection(w.map, p.x, p.y);
-        fleeDirX = fleeDir.dx;
-        fleeDirY = fleeDir.dy;
-        const sx = p.x - fleeDir.dx * 120;
-        const sy = p.y - fleeDir.dy * 120;
-        for (let i = 0; i < 4; i++) addMonster(w, "lang", sx + fleeDir.dx * (i * 20), sy + (i - 1.5) * 25);
+        // KHÔNG có hướng thoát nào thông: KHÔNG âm thầm dựng ca trên địa hình bị chặn (sẽ đỏ oan theo scheduling) — báo sai đúng nguyên nhân.
+        expect(
+          fleeDir,
+          `không có hướng thoát nào thông từ bot (${Math.round(p.x)}, ${Math.round(p.y)}) — ca KHÔNG nên dựng trên địa hình bị chặn; kiểm tra map / patrol points`,
+        ).toBeDefined();
+        const fleeDirXy = fleeDir!;
+        fleeDirX = fleeDirXy.dx;
+        fleeDirY = fleeDirXy.dy;
+        const sx = p.x - fleeDirXy.dx * 120;
+        const sy = p.y - fleeDirXy.dy * 120;
+        for (let i = 0; i < 4; i++)
+          addMonster(w, "lang", sx + fleeDirXy.dx * (i * 20), sy + (i - 1.5) * 25);
         // Ép ô chiêu SẴN SÀNG và đặt một con thỏ (mục tiêu săn) sát bot phía -D: nếu bot KHÔNG đang rút thì nó sẽ bấm chiêu ngay
         botKitStats.ready?.clear();
-        addMonster(w, "tho", p.x - fleeDir.dx * 40, p.y - fleeDir.dy * 40);
+        addMonster(w, "tho", p.x - fleeDirXy.dx * 40, p.y - fleeDirXy.dy * 40);
       }
       if (injected && !ended) {
         // Giữ maxHp cao + khí huyết ở 65 % MỌI nhịp: đan hồi huyết của bot muốn hồi máu trong vài chục ms, và applyStats (lên bậc /
