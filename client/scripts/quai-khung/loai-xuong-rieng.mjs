@@ -30,6 +30,10 @@ import { HAN_GIAO_AU } from "./han-giao-au.mjs";
 import { HAN_GIAO_HO_VE } from "./han-giao-ho-ve.mjs";
 import { HUYEN_BANG_GIAO } from "./huyen-bang-giao.mjs";
 import { TAN_ANH_GIAO } from "./tan-anh-giao.mjs";
+import { NICH_HON } from "./nich-hon.mjs";
+import { HAI_U_LINH } from "./hai-u-linh.mjs";
+import { THUY_THI } from "./thuy-thi.mjs";
+import { HAO_QUANG_LINH } from "./hao-quang-linh.mjs";
 import { KIEM_LINH } from "./kiem-linh.mjs";
 import { AM_TUONG } from "./am-tuong.mjs";
 import { CO_CHIEN_KHOI_LOI } from "./co-chien-khoi-loi.mjs";
@@ -84,4 +88,8 @@ export const LOAI_XUONG_RIENG = {
   huyen_bang_giao: HUYEN_BANG_GIAO,
   han_giao_ho_ve: HAN_GIAO_HO_VE,
   tan_anh_giao: TAN_ANH_GIAO,
+  nich_hon: NICH_HON,
+  hai_u_linh: HAI_U_LINH,
+  thuy_thi: THUY_THI,
+  hao_quang_linh: HAO_QUANG_LINH,
 };
