@@ -2023,6 +2023,97 @@
         }
       ]
     },
+    "HU-79": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-79/T.png",
+          "chu_thich": "Xích Viêm (Hỏa, cone): VẼ RIÊNG: ấn đồng núm thú đóng một dấu chu sa giữa không trung, dấu cháy lên nhả ra quả cầu lửa xoáy bay tới nổ tung",
+          "co_goc": [116, 124],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-80": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-80/T.png",
+          "chu_thich": "Chúc Ảnh Dao Hồng (Hỏa, cone): VẼ RIÊNG: cặp nến đỏ đắp rồng phượng vàng, lụa kết nơ giăng như hỷ đường; lửa lay lắt rồi tắt, hai làn khói quấn nhau",
+          "co_goc": [116, 164],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-81": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-81/T.png",
+          "chu_thich": "Hỏa Dược Nổ (Hỏa, cone): VẼ RIÊNG: ống tre ba đốt nhồi thuốc, ngòi cháy ngắn dần; nổ chớp trắng, nan tre văng, sóng âm răng cưa dội ra, khói vòng",
+          "co_goc": [104, 124],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-82": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-82/T.png",
+          "chu_thich": "Quỷ Hỏa Phệ Hồn (Hỏa, cone): VẼ RIÊNG: bãi tha ma bia nghiêng, năm đốm ma trơi xanh mặt quỷ lượn tới ngoạm hồn, để lại vệt băng lạnh trên đường bay",
+          "co_goc": [112, 132],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-83": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-83/T.png",
+          "chu_thich": "Ma Trảo Phệ Huyết (Hỏa, cone): VẼ RIÊNG: bàn tay quỷ năm ngón bốc lửa máu quét một vòng cung, để lại năm vệt cháy; vệt bùng lại và ứa máu nhiều lượt",
+          "co_goc": [116, 144],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-84": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-84/T.png",
+          "chu_thich": "Phật Hỏa Hàng Ma (Hỏa, cone): VẼ RIÊNG: bàn tay dựng trên toà sen, lòng tay cháy ngọn đèn vàng; lửa bắn sang tà vật, thiêu dần từ ngoài vào trong",
+          "co_goc": [116, 144],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-85": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-85/T.png",
+          "chu_thich": "Huyết Mang Phá Giáp (Hỏa, cone): VẼ RIÊNG: sợi mang đỏ từ đầu ngón tay khâu xuyên qua giáp vảy như kim qua lụa; rút chỉ thì giáp bung từng lá",
+          "co_goc": [116, 132],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
     "HU-86": {
       "phuong_an": [
         {
