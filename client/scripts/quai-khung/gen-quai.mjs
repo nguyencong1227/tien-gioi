@@ -15,6 +15,7 @@ import { HO_LY } from "./ho-ly.mjs";
 import { HUYET_NGUYET_LANG } from "./huyet-nguyet-lang.mjs";
 import { LANG } from "./lang.mjs";
 import { NGAN_NGUYET_LANG } from "./ngan-nguyet-lang.mjs";
+import { LOAI_XUONG_RIENG } from "./loai-xuong-rieng.mjs";
 import { THO } from "./tho.mjs";
 import { THUONG_NGUYET_LANG } from "./thuong-nguyet-lang.mjs";
 import { XICH_DIEM_LANG } from "./xich-diem-lang.mjs";
@@ -32,6 +33,7 @@ export const QUAI_KHUNG = {
   xich_diem_lang: XICH_DIEM_LANG,
   thuong_nguyet_lang: THUONG_NGUYET_LANG,
   ngan_nguyet_lang: NGAN_NGUYET_LANG,
+  ...LOAI_XUONG_RIENG,
 };
 
 export const dongTacCua = (v) =>
@@ -47,12 +49,9 @@ export const dongTacCua = (v) =>
  * `quang` = quãng thân tiến trong MỘT chu kì động tác (px) = sai / tru; đi đúng quãng đó mỗi chu kì thì chân không trượt.
  */
 export const buocCua = (v) => {
-  const { di, chay } = v.buoc ?? {
-    di: { tru: v.soDo.truDi ?? 0.62, sai: v.soDo.saiDi },
-    chay: { tru: v.soDo.truChay ?? 0.34, sai: v.soDo.saiChay },
-  };
-  const nhip = ({ tru, sai }) => ({ tru, sai, quang: Math.round((sai / tru) * 10) / 10 });
-  return { dat: v.soDo?.dat, di: nhip(di), chay: nhip(chay) };
+  const { dat, saiDi, saiChay, truDi = 0.62, truChay = 0.34 } = v.soDo;
+  const nhip = (tru, sai) => ({ tru, sai, quang: Math.round((sai / tru) * 10) / 10 });
+  return { dat, di: nhip(truDi, saiDi), chay: nhip(truChay, saiChay) };
 };
 
 export function dai(v) {

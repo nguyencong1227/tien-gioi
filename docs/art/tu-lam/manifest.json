@@ -2037,6 +2037,72 @@
           "co_goc": [48, 48],
           "so_khung": 2,
           "ngay": "2026-12-05"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-05/U.png",
+          "chu_thich": "Thạch Quy 48x48, 39 khung: thở, đi, chạy, bật cổ cắn, trúng đòn, chết (mai nứt), thu mai; mai ghép phiến đá phủ rêu, mầm đá nhọn, mỏ quặp",
+          "co_goc": [48, 48],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Thu mai",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 39.4,
+            "di": {
+              "tru": 0.7,
+              "sai": 6,
+              "quang": 8.6
+            },
+            "chay": {
+              "tru": 0.5,
+              "sai": 8,
+              "quang": 16
+            }
+          },
+          "ngay": "2026-12-24"
         }
       ]
     },
@@ -2050,6 +2116,72 @@
           "co_goc": [40, 40],
           "so_khung": 2,
           "ngay": "2026-12-05"
+        },
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-06/U.png",
+          "chu_thich": "Độc Thiềm 40x40, 39 khung: thở (bìu cổ phồng), bò, nhảy, phóng lưỡi, trúng đòn, chết bẹp, phồng mình phun độc; da tím, mụn xanh sáng theo nhịp",
+          "co_goc": [40, 40],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Phun độc",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 35.4,
+            "di": {
+              "tru": 0.62,
+              "sai": 5.5,
+              "quang": 8.9
+            },
+            "chay": {
+              "tru": 0.5,
+              "sai": 7,
+              "quang": 14
+            }
+          },
+          "ngay": "2026-12-24"
         }
       ]
     },
