@@ -559,6 +559,258 @@
         }
       ]
     },
+    "DH-02": {
+      "doi_tuong": "Địa hình (nền, đường đất, cát, đá lát, nước) — Hắc Phong Cốc",
+      "hien_tai": {
+        "anh": "DH-02/hien-tai.png",
+        "chu_thich": "đang dùng: bộ ô ghép góc dẫn xuất từ gói Ninja Adventure, cùng một cảnh thử"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "DH-02/T.png",
+          "chu_thich": "cảnh thử 14x9 ô vẽ bằng mã, sắc giữ như bản đồ đang có, nền cỏ rừng thấp lẫn lá rụng",
+          "co_goc": [224, 144],
+          "so_khung": 1,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "DH-03": {
+      "doi_tuong": "Địa hình (nền, đường đất, cát, đá lát, nước) — Âm Sương Trạch",
+      "hien_tai": {
+        "anh": "DH-03/hien-tai.png",
+        "chu_thich": "đang dùng: bộ ô ghép góc dẫn xuất từ gói Ninja Adventure, cùng một cảnh thử"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "DH-03/T.png",
+          "chu_thich": "cảnh thử 14x9 ô vẽ bằng mã, sắc giữ như bản đồ đang có, nền đệm rêu tròn",
+          "co_goc": [224, 144],
+          "so_khung": 1,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "DH-04": {
+      "doi_tuong": "Địa hình (nền, đường đất, cát, đá lát, nước) — Hàn Vân Lĩnh",
+      "hien_tai": {
+        "anh": "DH-04/hien-tai.png",
+        "chu_thich": "đang dùng: bộ ô ghép góc dẫn xuất từ gói Ninja Adventure, cùng một cảnh thử"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "DH-04/T.png",
+          "chu_thich": "cảnh thử 14x9 ô vẽ bằng mã, sắc giữ như bản đồ đang có, nền tuyết lượn gờ gió",
+          "co_goc": [224, 144],
+          "so_khung": 1,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "DH-05": {
+      "doi_tuong": "Địa hình (nền, đường đất, cát, đá lát, nước) — Lang Hoang",
+      "hien_tai": {
+        "anh": "DH-05/hien-tai.png",
+        "chu_thich": "đang dùng: bộ ô ghép góc dẫn xuất từ gói Ninja Adventure, cùng một cảnh thử"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "DH-05/T.png",
+          "chu_thich": "cảnh thử 14x9 ô vẽ bằng mã, sắc giữ như bản đồ đang có, nền cỏ khô ngả theo gió",
+          "co_goc": [224, 144],
+          "so_khung": 1,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "DH-06": {
+      "doi_tuong": "Địa hình (nền, đường đất, cát, đá lát, nước) — Uy Vân Kinh",
+      "hien_tai": {
+        "anh": "DH-06/hien-tai.png",
+        "chu_thich": "đang dùng: bộ ô ghép góc dẫn xuất từ gói Ninja Adventure, cùng một cảnh thử"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "DH-06/T.png",
+          "chu_thich": "cảnh thử 14x9 ô vẽ bằng mã, sắc giữ như bản đồ đang có, nền đất nứt",
+          "co_goc": [224, 144],
+          "so_khung": 1,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "DH-07": {
+      "doi_tuong": "Địa hình (nền, đường đất, cát, đá lát, nước) — Triều Khư",
+      "hien_tai": {
+        "anh": "DH-07/hien-tai.png",
+        "chu_thich": "đang dùng: bộ ô ghép góc dẫn xuất từ gói Ninja Adventure, cùng một cảnh thử"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "DH-07/T.png",
+          "chu_thich": "cảnh thử 14x9 ô vẽ bằng mã, sắc giữ như bản đồ đang có, nền đệm rêu tròn",
+          "co_goc": [224, 144],
+          "so_khung": 1,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "DH-08": {
+      "doi_tuong": "Địa hình (nền, đường đất, cát, đá lát, nước) — U Hồn Điện",
+      "hien_tai": {
+        "anh": "DH-08/hien-tai.png",
+        "chu_thich": "đang dùng: bộ ô ghép góc dẫn xuất từ gói Ninja Adventure, cùng một cảnh thử"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "DH-08/T.png",
+          "chu_thich": "cảnh thử 14x9 ô vẽ bằng mã, sắc giữ như bản đồ đang có, nền cồn cát gợn sóng",
+          "co_goc": [224, 144],
+          "so_khung": 1,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "DH-09": {
+      "doi_tuong": "Địa hình (nền, đường đất, cát, đá lát, nước) — Kiếm Trạch",
+      "hien_tai": {
+        "anh": "DH-09/hien-tai.png",
+        "chu_thich": "đang dùng: bộ ô ghép góc dẫn xuất từ gói Ninja Adventure, cùng một cảnh thử"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "DH-09/T.png",
+          "chu_thich": "cảnh thử 14x9 ô vẽ bằng mã, sắc giữ như bản đồ đang có, nền tro xám lẫn mảnh thép",
+          "co_goc": [224, 144],
+          "so_khung": 1,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "DH-10": {
+      "doi_tuong": "Địa hình (nền, đường đất, cát, đá lát, nước) — Thiên Môn Hạ",
+      "hien_tai": {
+        "anh": "DH-10/hien-tai.png",
+        "chu_thich": "đang dùng: bộ ô ghép góc dẫn xuất từ gói Ninja Adventure, cùng một cảnh thử"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "DH-10/T.png",
+          "chu_thich": "cảnh thử 14x9 ô vẽ bằng mã, sắc giữ như bản đồ đang có, nền tuyết lượn gờ gió",
+          "co_goc": [224, 144],
+          "so_khung": 1,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "DH-11": {
+      "doi_tuong": "Địa hình (nền, đường đất, cát, đá lát, nước) — Hồ Lâm Hải",
+      "hien_tai": {
+        "anh": "DH-11/hien-tai.png",
+        "chu_thich": "đang dùng: bộ ô ghép góc dẫn xuất từ gói Ninja Adventure, cùng một cảnh thử"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "DH-11/T.png",
+          "chu_thich": "cảnh thử 14x9 ô vẽ bằng mã, sắc giữ như bản đồ đang có, nền cỏ rừng thấp lẫn lá rụng",
+          "co_goc": [224, 144],
+          "so_khung": 1,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "DH-12": {
+      "doi_tuong": "Địa hình (nền, đường đất, cát, đá lát, nước) — Ma Xà Hoang",
+      "hien_tai": {
+        "anh": "DH-12/hien-tai.png",
+        "chu_thich": "đang dùng: bộ ô ghép góc dẫn xuất từ gói Ninja Adventure, cùng một cảnh thử"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "DH-12/T.png",
+          "chu_thich": "cảnh thử 14x9 ô vẽ bằng mã, sắc giữ như bản đồ đang có, nền cỏ khô ngả theo gió",
+          "co_goc": [224, 144],
+          "so_khung": 1,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "DH-13": {
+      "doi_tuong": "Địa hình (nền, đường đất, cát, đá lát, nước) — U Hùng Lĩnh",
+      "hien_tai": {
+        "anh": "DH-13/hien-tai.png",
+        "chu_thich": "đang dùng: bộ ô ghép góc dẫn xuất từ gói Ninja Adventure, cùng một cảnh thử"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "DH-13/T.png",
+          "chu_thich": "cảnh thử 14x9 ô vẽ bằng mã, sắc giữ như bản đồ đang có, nền cỏ lạnh lấm tuyết",
+          "co_goc": [224, 144],
+          "so_khung": 1,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "DH-14": {
+      "doi_tuong": "Địa hình (nền, đường đất, cát, đá lát, nước) — Liệt Hổ Hoang",
+      "hien_tai": {
+        "anh": "DH-14/hien-tai.png",
+        "chu_thich": "đang dùng: bộ ô ghép góc dẫn xuất từ gói Ninja Adventure, cùng một cảnh thử"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "DH-14/T.png",
+          "chu_thich": "cảnh thử 14x9 ô vẽ bằng mã, sắc giữ như bản đồ đang có, nền cỏ khô ngả theo gió",
+          "co_goc": [224, 144],
+          "so_khung": 1,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "DH-15": {
+      "doi_tuong": "Địa hình (nền, đường đất, cát, đá lát, nước) — Linh Viên Sơn",
+      "hien_tai": {
+        "anh": "DH-15/hien-tai.png",
+        "chu_thich": "đang dùng: bộ ô ghép góc dẫn xuất từ gói Ninja Adventure, cùng một cảnh thử"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "DH-15/T.png",
+          "chu_thich": "cảnh thử 14x9 ô vẽ bằng mã, sắc giữ như bản đồ đang có, nền đệm rêu tròn",
+          "co_goc": [224, 144],
+          "so_khung": 1,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
     "FX-01": {
       "doi_tuong": "Vệt chém (đòn đánh thường)",
       "nhom": "HU",
