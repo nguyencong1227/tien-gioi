@@ -326,11 +326,50 @@ describe("nối dây (canh mã nguồn)", () => {
   const ui = read("./look-pick-ui.ts");
   const css = read("./style.css");
 
-  it("auth-ui.ts: bảng chọn chỉ dựng khi cờ ?avatar=lop BẬT (cờ tắt: màn không đổi)", () => {
-    expect(authUi).toMatch(
-      /if \(avatarLayersOn\(\)\)\s*document\s*\.querySelectorAll<HTMLElement>\("\[data-gender-pick\]"\)\s*\.forEach\(\(el\) => mountLookPick\(el, el\.dataset\.genderPick \?\? "gender"\)\)/,
+  it("auth-ui.ts: bảng chọn chỉ dựng khi cờ ?avatar=lop BẬT (cờ tắt: màn không đổi); khung giữ chỗ chèn ĐỒNG BỘ, bảng thật nạp LƯỜI qua chunk ui-panels; tải lỗi thì gỡ khung", () => {
+    const f = authUi.slice(
+      authUi.indexOf("if (avatarLayersOn()) {"),
+      authUi.indexOf("// Ảnh xem trước (nit A"),
     );
-    expect(authUi.match(/mountLookPick\(/g)).toHaveLength(1);
+    expect(f).toContain("reserveLookPick(el, groupId)");
+    expect(f).toMatch(/loadUiPanels\(\)\.then\(/);
+    expect(f).toContain("m.lookPick.mountLookPick(host, groupId)");
+    expect(f).toContain("dropLookPick(host)");
+    // gói khởi động KHÔNG import tĩnh cụm bảng (mất ý nghĩa nạp lười): chỉ khung giữ chỗ + bộ nạp
+    // mọi dạng nhắc tới module bảng (import tĩnh, import phụ, import động) đều bị cấm ở gói khởi động
+    expect(authUi).not.toMatch(/["']\.\/look-pick-ui["']/);
+    expect(authUi).not.toMatch(/["']\.\/look-pick-view["']/);
+    expect(authUi).toContain('from "./look-pick-host"');
+    expect(authUi.match(/reserveLookPick\(/g)).toHaveLength(1);
+    expect(authUi).not.toContain("mountLookPick(el");
+    // chunk nạp lười có đường vào bảng
+    expect(read("./ui-panels.ts")).toContain(
+      'export * as lookPick from "./panels/look-pick-panel"',
+    );
+    expect(read("./panels/look-pick-panel.ts")).toContain(
+      'export { mountLookPick } from "../look-pick-ui"',
+    );
+  });
+
+  it("look-pick-host.ts: khung giữ chỗ nhỏ, KHÔNG import gì (không kéo cụm bảng về gói khởi động), đánh dấu aria-busy tới khi bảng dựng xong", () => {
+    const h = read("./look-pick-host.ts");
+    expect(h).not.toMatch(/^import /m);
+    expect(h).toContain('"look-pick look-pick-pending"');
+    expect(h).toContain('setAttribute("aria-busy", "true")');
+    expect(ui).toContain('host.removeAttribute("aria-busy")');
+    expect(ui).toContain('host.className = "look-pick"'); // bỏ lớp giữ chỗ khi dựng xong
+  });
+
+  it("auth-ui.ts: thẻ đăng nhập mang lớp `login-look` khi màn đang hiện có bảng (nới rộng cho xem trước lớn); gọi sau MỖI lần đổi màn, sau khi chèn khung và khi bỏ khung", () => {
+    const f = authUi.slice(
+      authUi.indexOf("export function syncLoginWide"),
+      authUi.indexOf("export function switchAuthView"),
+    );
+    expect(f).toMatch(/classList\.toggle\(\s*"login-look"/);
+    expect(f).toContain(".auth-view:not([hidden]) .look-pick");
+    expect(authUi.match(/syncLoginWide\(\);/g)).toHaveLength(3); // switchAuthView + sau reserveLookPick + sau dropLookPick
+    const sw = authUi.slice(authUi.indexOf("export function switchAuthView"));
+    expect(sw.indexOf("syncLoginWide();")).toBeGreaterThan(sw.indexOf("el.hidden = k !== view"));
   });
 
   it("look-pick-ui.ts: xem trước dùng kho ảnh dùng chung + tôn trọng giảm chuyển động; đổi giới lắng nghe đúng nhóm; ghi bộ nhớ qua persistLookView", () => {
@@ -363,18 +402,6 @@ describe("nối dây (canh mã nguồn)", () => {
     expect(pv).toContain("new IntersectionObserver(");
     expect(pv).toMatch(/if \(!v\) \{\s*cancelAnimationFrame\(this\.raf\);/);
     expect(pv).toMatch(/if \(!this\.running \|\| !this\.visible\) return;/);
-  });
-
-  it("auth-ui.ts: thẻ đăng nhập mang lớp `login-look` khi màn đang hiện có bảng (nới rộng cho xem trước lớn); gọi sau MỖI lần đổi màn và sau khi dựng bảng", () => {
-    const f = authUi.slice(
-      authUi.indexOf("export function syncLoginWide"),
-      authUi.indexOf("export function switchAuthView"),
-    );
-    expect(f).toMatch(/classList\.toggle\(\s*"login-look"/);
-    expect(f).toContain(".auth-view:not([hidden]) .look-pick");
-    expect(authUi.match(/syncLoginWide\(\);/g)).toHaveLength(2); // switchAuthView + initGenderPicks
-    const sw = authUi.slice(authUi.indexOf("export function switchAuthView"));
-    expect(sw.indexOf("syncLoginWide();")).toBeGreaterThan(sw.indexOf("el.hidden = k !== view"));
   });
 
   it("look-pick-ui.ts: chọn ô = sự kiện `change` của radio thật, KHÔNG vẽ lại lưới khi chọn thành công (giữ tiêu điểm bàn phím); mũi tên đổi thẻ ở dải thẻ", () => {

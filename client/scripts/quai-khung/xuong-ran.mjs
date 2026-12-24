@@ -197,6 +197,8 @@ export function toThan(v, x, mau, { ngua = 0 } = {}) {
       let m = -1;
       for (let i = 0; i < diem.length; i++) {
         const q = diem[i];
+        // loại nhanh theo trục trước khi tính khoảng cách (phần lớn điểm sống ở xa)
+        if (Math.abs(px - q.x) >= q.r || Math.abs(py - q.y) >= q.r) continue;
         if (Math.hypot(px - q.x, py - q.y) < q.r && (m < 0 || q.z > diem[m].z)) m = i;
       }
       if (m < 0) continue;
