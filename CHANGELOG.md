@@ -5,6 +5,7 @@
 ## [Chưa phát hành] — sau v0.7.1
 
 ### Người chơi
+- **Đấu trường chặn đường mang cảnh của vùng bạn đang đi (J, #1136):** nền, cây, đá, bụi giống bản đồ gốc (Hàn Vân phủ tuyết, Hồ Lâm Hải rừng vàng...) thay cho bãi cỏ chung; vật trang trí không đứng giữa sân. Không tải thêm hình.
 - **Tên cổng không còn bị cây che (J):** chữ tên cổng luôn nằm trên cây cối và cảnh vật ở mọi bản đồ.
 - **Hết bị đưa về màn đăng nhập ngay sau khi vừa vào game lúc có bản mới (#2719):** trang đã chạy đúng bản mới thì service worker được kích hoạt ngầm, không tải lại. Người còn mở bản cũ vẫn được tải lại như trước.
 - **Gói trò chơi tải hỏng thì trang tự tải lại một lần (#2674):** trước đây hiện "Không tải được gói trò chơi" ngay; lỗi vẫn còn sau khi tải lại thì câu này hiện như cũ.
