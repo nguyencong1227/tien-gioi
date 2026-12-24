@@ -35,6 +35,10 @@ describe("Tờ vật đặt tay trong gói bản đồ (#2663)", () => {
     for (const r of rects) expect(frameInsideImage(r, anh.width, anh.height)).toBe(true);
     const ds = dressingOf(getMap(HAN_MAI_LU_ID)!);
     expect(at.map((a) => [a[1], a[2]])).toEqual(ds.map((p) => [p.x, p.y]));
+    // chỉ sàn băng nằm trên đất
+    expect(at.filter((a) => rects[a[0]!]!.flat).map((a) => [a[1], a[2]])).toEqual(
+      ds.filter((p) => p.slug === "san_bang").map((p) => [p.x, p.y]),
+    );
     // thứ tự khung trong tờ = thứ tự bảng DRESS_FRAMES
     let dau = 0;
     for (const [slug, n] of Object.entries(DRESS_FRAMES)) {

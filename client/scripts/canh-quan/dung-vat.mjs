@@ -58,7 +58,7 @@ export function toVat({ DAT_TAY: bang, XEP_CANH: xep, HINH: hinh, map }) {
     ]),
   );
   const dress = map && {
-    rects: canh.map((t) => o[t]),
+    rects: canh.map((t) => ({ ...o[t], ...(hinh[t.split("#")[0]].phang ? { flat: true } : {}) })),
     at: dressRows(getMap(map), (t) => canh.indexOf(t)),
   };
   const json = `${JSON.stringify({ kinds, ...(dress ? { dress } : {}) })}\n`;

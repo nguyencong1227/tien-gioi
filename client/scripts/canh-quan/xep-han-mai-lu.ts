@@ -22,6 +22,7 @@ export interface DressPiece {
 
 /** Số khung của từng hình đang dùng (`HINH` ở client/scripts/canh-quan/vung/han-mai-lu.mjs; test đối chiếu). Màu trước, dáng sau. */
 export const DRESS_FRAMES = {
+  san_bang: 1,
   vach_bang: 3,
   tung_ganh_tuyet: 3,
   mai_co: 6,
@@ -98,6 +99,13 @@ export function dressingOf(map: GameMap): DressPiece[] {
         cells: [x, y, cw, cd],
       });
     }
+  // sàn băng: một tấm phủ trọn phòng, nằm trên đất
+  const room: number[] = [];
+  for (let i = 0; i < wall * w; i++) if (map.tiles[i] === T.Stone) room.push(i);
+  const xs = room.map((i) => i % w);
+  const [x0, x1] = [Math.min(...xs), Math.max(...xs) + 1];
+  const y1 = Math.floor(Math.max(...room) / w) + 1;
+  out.push({ slug: "san_bang", frame: 0, x: ((x0 + x1) / 2) * TILE, y: y1 * TILE });
   // tinh thể băng mọc sát chân vách, ngay trước mặt nên vẽ sau vách
   for (const p of [...out]) {
     if (p.slug !== "vach_bang" || !p.cells) continue;

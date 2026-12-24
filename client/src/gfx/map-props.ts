@@ -27,13 +27,17 @@ export interface PropSheet {
   dress?: Dressing;
 }
 export interface Dressing {
-  rects: readonly PropRectPx[];
+  /** `flat`: nằm trên đất (sàn băng), dưới cả trận đồ. */
+  rects: readonly (PropRectPx & { flat?: boolean })[];
   /** Mỗi vật: `[khung, x, y, màu nhuộm, ô x, ô y, rộng, sâu]`; `x, y` là giữa cạnh đáy (px), bốn số sau là ô chặn nó phủ (0 = không phủ). */
   at: readonly (readonly number[])[];
 }
 
 /** Trên lớp ô và lớp nước (-8), dưới mọi thực thể: cùng mức với cảnh không chặn của `WorldScene.createSceneryTrees`. */
 export const PROP_FLAT_DEPTH = -7.9;
+
+/** Sàn của cảnh xếp sẵn: trên lớp nước, dưới trận đồ. */
+export const DRESS_FLOOR_DEPTH = -7.95;
 
 export const propTextureKey = (mapId: string): string => `map-props:${mapId}`;
 

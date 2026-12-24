@@ -110,6 +110,7 @@ import type {
 import { buildDecorGrid } from "../gfx/map-decor";
 import { hiddenMapArt } from "../gfx/hidden-map-art";
 import {
+  DRESS_FLOOR_DEPTH,
   planMapProps,
   propPackId,
   propPackPaths,
@@ -1645,7 +1646,7 @@ export class WorldScene extends Phaser.Scene {
         .image(x!, y!, key, `dress:${i}`)
         .setOrigin(0.5, 1)
         .setScale(TILE / VISUAL_TILE)
-        .setDepth(y!)
+        .setDepth(dress.rects[i!]!.flat ? DRESS_FLOOR_DEPTH : y!)
         .setTint(tint);
     });
     this.buildOccluders();
@@ -2104,7 +2105,8 @@ export class WorldScene extends Phaser.Scene {
    * KHÔNG có vật che nào (không lập lưới, không tốn mỗi khung); vật cao >= 3 ô (cổ thụ, lát L2) tự vào đây.
    */
   private buildOccluders() {
-    const standing = [...this.visualTrees];
+    // độ sâu âm = nằm trên đất (sàn, thảm): không che ai
+    const standing = this.visualTrees.filter((t) => t.depth > 0);
     for (const p of this.propImages) if (p.standing) standing.push(p.im);
     this.lootDepth = new LootDepth(standing.map(occluderOfImage), this.map.worldW);
     this.occ = undefined;

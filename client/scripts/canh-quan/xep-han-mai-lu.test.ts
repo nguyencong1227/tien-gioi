@@ -1,6 +1,8 @@
 import { T, TILE, getMap, propBlocks } from "@tien-gioi/shared";
 import { HAN_MAI_LU_ID } from "@tien-gioi/shared/src/han-mai-lu";
 import { describe, expect, it } from "vitest";
+// @ts-expect-error mô-đun .mjs của công cụ dựng hình, không có kiểu
+import { HINH } from "./vung/han-mai-lu.mjs";
 import { DRESS_FRAMES, EDGE_JITTER, dressingOf, type DressPiece } from "./xep-han-mai-lu";
 
 const map = getMap(HAN_MAI_LU_ID)!;
@@ -47,7 +49,7 @@ describe("Xếp cảnh Hàn Mai Lư (#2663)", () => {
       if (p.slug === "vach_bang") expect(p.y).toBeLessThanOrEqual(cua.y);
       if (["mai_co", "tung_ganh_tuyet", "da_doi_tuyet"].includes(p.slug))
         expect(p.y).toBeGreaterThan(cua.y);
-      if (!p.cells && p.slug !== "cum_bang")
+      if (!p.cells && !["cum_bang", "san_bang"].includes(p.slug))
         expect(Math.abs(p.x - town.cx * TILE)).toBeGreaterThan(TILE);
     }
   });
@@ -61,6 +63,22 @@ describe("Xếp cảnh Hàn Mai Lư (#2663)", () => {
     expect(sat.length).toBeGreaterThan(5);
     for (const p of sat) expect(p.tint).toBeUndefined();
     expect(vach.find((p) => p.cells![0] === 0 && p.cells![1] === 0)!.tint).toBeLessThan(0x808080);
+  });
+
+  it("sàn băng: đúng một tấm, phủ vừa khít mọi ô sàn của thạch thất", () => {
+    const san = ds.filter((p) => p.slug === "san_bang");
+    expect(san).toHaveLength(1);
+    const { w: rong, h: cao } = HINH.san_bang.ve();
+    const [{ x, y }] = san as [DressPiece];
+    const o2 = (px: number) => px / TILE;
+    const trong = new Set<number>();
+    for (let j = o2(y - cao * 2); j < o2(y); j++)
+      for (let i = o2(x - rong); i < o2(x + rong); i++) trong.add(j * w + i);
+    const cua = map.props.find((p) => p.kind === "cua_that")!;
+    const phong = [...map.tiles.keys()].filter(
+      (i) => map.tiles[i] === T.Stone && Math.floor(i / w) * TILE < cua.y,
+    );
+    expect([...trong].sort((a, b) => a - b)).toEqual(phong);
   });
 
   it("bản đồ khác không xếp cảnh kiểu này", () => {
