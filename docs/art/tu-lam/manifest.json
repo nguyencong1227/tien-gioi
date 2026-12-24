@@ -1711,6 +1711,110 @@
         }
       ]
     },
+    "HU-55": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-55/T.png",
+          "chu_thich": "Huyết Ảnh Xuyên Tâm (Vô sắc, line): VẼ RIÊNG: mài đầu ngón trỏ trên đá tới bật máu, điểm một chỉ mảnh xuyên qua; để lại một lỗ nhỏ rỉ máu mãi, ma niệm quấn cổ tay",
+          "co_goc": [188, 84],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-56": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-56/T.png",
+          "chu_thich": "Sư Tử Hống (Vô sắc, cone): VẼ RIÊNG: khí từ bụng dâng lên họng, đầu sư tử hiện ra há miệng gầm, sóng âm toả nửa vòng từng lớp, đá vụn nảy khỏi đất",
+          "co_goc": [120, 200],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-57": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-57/T.png",
+          "chu_thich": "Cầm Long Khấu (Vô sắc, cone): VẼ RIÊNG: cánh tay vảy sắt vươn ra, năm ngón như gọng kìm khoá cổ tay địch, ấn quyết trên tay địch vỡ, rồi giật về",
+          "co_goc": [128, 132],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-58": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-58/T.png",
+          "chu_thich": "Hóa Huyết Phệ Nguyên (Vô sắc, cone): VẼ RIÊNG: máu mình bốc cháy đúc thành lưỡi đao rộng, bổ một vòng; máu địch tan thành giọt bay ngược về người dùng",
+          "co_goc": [116, 208],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-59": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-59/T.png",
+          "chu_thich": "Long Tượng Hộ Thể (Vô sắc, self): VẼ RIÊNG: tường thành mọc quanh chân, đầu voi trắng dựng sau lưng, rồng vàng quấn quanh; pháp thuật dội vào vỡ tan",
+          "co_goc": [148, 148],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-76": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-76/T.png",
+          "chu_thich": "Huyết Trảo Phá Mạch (Vô sắc, cone): VẼ RIÊNG: dải lụa trắng tung ra, năm ngón máu cào dọc, lụa rách thành sáu mảnh, máu theo năm đường chảy không dứt",
+          "co_goc": [104, 144],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-77": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-77/T.png",
+          "chu_thich": "Bạch Cốt Hồng Nhan (Vô sắc, cone): VẼ RIÊNG: giai nhân hiện ra giữa phấn hồng, phấn nứt lộ nửa mặt xương, rồi đầu lâu cài trâm lao tới cắn, tan thành phấn",
+          "co_goc": [120, 156],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-78": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-78/T.png",
+          "chu_thich": "Nhiếp Hồn Đoạt Phách (Vô sắc, cone): VẼ RIÊNG: đôi mắt mở, vòng thôi miên chụp tới, hồn bị rút khỏi thân kéo vào mắt; thân còn lại đứng như tượng gỗ, mang dấu hồn",
+          "co_goc": [120, 156],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
     "HU-88": {
       "phuong_an": [
         {

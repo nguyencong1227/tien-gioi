@@ -166,7 +166,7 @@ describe("hiệu ứng chiêu tự làm: khung chung (gen-hu.mjs)", () => {
     }
     for (const f of [SCRIPT, HU])
       expect(fs.readFileSync(f, "utf-8")).not.toMatch(/client\/public|public\/assets/);
-  });
+  }, 60_000); // vẽ lại MỌI mã trong một tiến trình con: vài giây lúc máy rảnh, lâu hơn khi chạy cả bộ
 });
 
 describe("hình CONE (HU-22 Hỏa Vân Kiếm): vệt trăng khuyết quét quanh NEO người dùng", () => {

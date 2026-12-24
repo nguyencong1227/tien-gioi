@@ -582,11 +582,6 @@ function minhVuLacHon(k) {
       net(m, [p0, [px, py]], (s) => 0.2 + s * s * 1.9, [[0, 0x100c20, 255]]);
     } else if (t >= 0) {
       const mo = k === 8 ? 0.62 : 1;
-      if (t < 1)
-        for (const b of [-1, 0, 1])
-          net(m, [doi(x, y, -PI / 2 + b * 0.8, 3), doi(x, y, -PI / 2 + b * 0.8, 7)], () => 0.8, [
-            [0, 0xb4a4e0, 235],
-          ]);
       // lỗ kim + giọt máu bò xuống
       if (bam(i, 7) < 0.6 || t < 1.4) {
         const dai = min(6 + bam(i, 6) * 11, t * 4.2);
