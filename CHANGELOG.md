@@ -7,6 +7,11 @@
 ### Client
 - **Cảnh quan Hồ Lâm Hải vẽ lại riêng từng loài (J, QUYET_DINH_M3 mục 96 điểm 5, bản đồ MẪU chờ người dùng xem):** 35 loài / vật, 150 hình (trước 59), mỗi màu cây có 2-4 dáng khác nhau, sáu khóm cỏ cao thay một bụi lặp; cổng đá, đèn, tượng cáo, bia, miếu, trạm nghỉ lần đầu hiện trong game. Va chạm không đổi. Ảnh ô lưu dạng bảng màu nên chỉ nặng 52 KB (trước 37 KB). Các bản đồ khác giữ nguyên.
 - **Vệt / quầng chiêu FX-01..06 theo công tắc `?fx=` (K, QUYET_DINH_M3 mục 94.4; `Refs #2639`):** sáu tờ vệt đã nối sẵn vào hình nhân vật theo lớp (#2365), phát khi đánh thường và niệm chiêu; giờ `?fx=goc` cũng tắt chúng (không tải, không vẽ). Người chơi thấy vệt MẶC ĐỊNH khi ngoại hình theo lớp được bật mặc định (#2638).
+- **Địa hình tự làm cho 14 bản đồ còn lại, CHỜ người dùng tick (I, đồ hoạ thuần; `Refs #1827`, mục 95; CHƯA vào game):** mã trang duyệt DH-02..15 (nền, đường đất, cát, đá lát, nước) để thay bộ ô dẫn xuất từ gói Ninja Adventure; giữ sắc từng vùng, mỗi vùng một kiểu nền (tuyết, cát, tro, rêu, cỏ khô, đất nứt...), bờ hồ và đường lượn bo mềm. Ảnh trên bản đồ thật: `docs/screenshots/tu-lam/DH-14-ban-do-{1,2}.webp`.
+- **Hiệu ứng vẽ RIÊNG cho chín chiêu hệ Kim, chờ duyệt (I, đồ hoạ thuần; `Refs #2380`, `Refs #1829`; QUYET_DINH_M3 mục 96.2; CHƯA vào game):** Ưng Trảo (HU-01), Bạch Kim Trảo, Thanh Vân Kiếm Khí, Thu Thủy Kiếm Ảnh, Vạn Kiếm Quy Tông, Kim Thoa Xuyên Tâm, Thực Giáp Phi Tán, Phi Kiếm Tam Liên (HU-03 tới HU-09) và Tâm Kiếm Vô Hình (HU-88). Mỗi chiêu một hàm vẽ, bố cục, nhịp và bảng màu riêng theo tên và mô tả chiêu, cỡ khung theo tầm thật. Bỏ cách dùng một khuôn đổi màu theo hệ; bốn mẫu HU-02 / 22 / 27 / 38 giữ cho chính chiêu đó. Hình chỉ ra trang duyệt.
+
+### Đồ hoạ (chờ duyệt, game chưa đổi)
+- **Quái nhiều khung, loài đầu: Hôi Lang (Q-02, mục 97):** bảy động tác, 39 khung (thở, đi, chạy phi, vồ cắn, trúng đòn, chết, tru) thay cho 2 nhịp đi; bàn chân không trượt đất. Khung xương bốn chân dùng chung ở `client/scripts/quai-khung/`, hình từng loài vẽ riêng. Trang duyệt chạy riêng từng động tác (`dong_tac` trong manifest).
 
 ## [0.7.1] — 24/12/2026: bốn bản đồ yêu tộc còn lại đã có quái và trùm, giao diện tự làm bật mặc định, nguyên liệu và cách rèn yêu tộc (ngoại hình theo lớp, hiệu ứng FX bám neo, hiệu ứng cảnh quan và trùm thế giới vẫn TẮT / chưa nối)
 
