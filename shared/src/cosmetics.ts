@@ -316,16 +316,7 @@ export const COSMETICS: readonly CosmeticDef[] = [
     for: "chung",
     source: { kind: "achievement", id: "trum_giao_5" },
   },
-  // --- Hài / mũ / phụ kiện đã có hình lớp (#2003, mục 98.2). Mục `shop` (mũ 2-3, phụ kiện 2-3) chờ NPC bán được duyệt hình: docs/NGOAI_TRANG_DE_XUAT.md. ---
-  {
-    id: "boots_vai_moc",
-    slot: "boots",
-    code: 1,
-    name: "Hài vải mộc",
-    desc: "Đôi hài vải mộc mạc, ai mới nhập thế cũng có.",
-    for: "chung",
-    source: { kind: "start" },
-  },
+  // --- Mũ / phụ kiện đã có hình lớp (#2003, mục 98.2). Mục `shop` (mũ 2-3, phụ kiện 2-3) chờ NPC bán được duyệt hình: docs/NGOAI_TRANG_DE_XUAT.md. ---
   {
     id: "hat_phat_quan",
     slot: "hat",
