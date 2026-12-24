@@ -381,6 +381,32 @@ try {
     `vài khung sau vẫn đường cũ (không có tên khung chuyển động: ${low2?.frame})`,
   );
   check(pageErrors === 0, `0 lỗi trang ở bậc Thấp (${pageErrors})`);
+  // ---------------- Phase 4: đổi bậc đồ hoạ LÚC CHẠY (ô Chất lượng ở Cài đặt) ----------------
+  console.log("\n--- 7. đổi bậc lúc chạy: xuống Thấp về đường cũ, lên lại thì gắn lại ---");
+  await setup("");
+  const setTier = (t) =>
+    evalJs(
+      `(() => { const s = document.getElementById('set-quality'); if (!s) return 0; s.value = ${JSON.stringify(t)}; s.dispatchEvent(new Event('change')); return 1; })()`,
+    );
+  const hi0 = await info();
+  check(hi0?.motion === true, `bậc Cao: quái có gói đi đường nhiều khung (motion ${hi0?.motion})`);
+  check((await setTier("low")) === 1, "có ô Chất lượng đồ hoạ để đổi bậc");
+  await frames(8);
+  const dn = await info();
+  const dnOld = await info("m-cu");
+  check(
+    dn?.motion === false && dn.frame === null && dn.tex !== "atlas-mot-thu" && dn.playing === true,
+    `hạ xuống Thấp: quái đang sống về đường cũ (motion ${dn?.motion}, texture ${dn?.tex}, hoạt ảnh cũ đang phát ${dn?.playing})`,
+  );
+  check(dnOld?.motion === false, "quái loài không có gói vẫn đường cũ");
+  await setTier("high");
+  await frames(8);
+  const up = await info();
+  check(
+    up?.motion === true && up.tex === "atlas-mot-thu",
+    `lên lại Cao: quái đang sống gắn lại chuyển động (motion ${up?.motion}, texture ${up?.tex})`,
+  );
+  check(pageErrors === 0, `0 lỗi trang khi đổi bậc (${pageErrors})`);
   console.log(failures === 0 ? "\nXANH" : `\nĐỎ: ${failures} ca`);
 } catch (err) {
   console.error("LỖI:", err?.message ?? err);
