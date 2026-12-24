@@ -36,6 +36,13 @@ const SO_DO = {
   truChay: 0.36,
   nhac: 4,
   dong: {
+    // thân nặng nhún theo từng bước chống tay, vai và mông thay nhau nhô lên
+    di: (k, t) => ({
+      y: -0.4 - 1.5 * Math.cos(t * 4 * PI),
+      than: 0.1 * Math.sin(t * 4 * PI),
+      dau: -0.09 * Math.sin(t * 4 * PI),
+    }),
+    chay: (k, t, p) => ({ y: p.y * 1.5, than: p.than * 1.4, dau: p.dau * 1.2 }),
     // bảng trúng đòn / chết chung của họ vượn, chỉ sửa tay để không che mặt
     trung: (k) => ({
       ...tuTheVien("trung", k, CHUNG),
@@ -193,6 +200,33 @@ function cay(v, o, g, no, heo, lay) {
   }
 }
 
+/** Tô lại chi to đã vẽ: lông từng lọn theo ống, sáng theo mặt quay; chỉ đổi điểm đang mang màu lông `R`. `chi` = [[khớp, bán kính], ...]. */
+export function toLongChi(v, chi, R) {
+  const long = new Set(R);
+  for (const [c, r] of chi)
+    for (const [p, q, r0, r1] of [
+      [c.goc, c.gap, r, r * 0.74],
+      [c.gap, c.ban, r * 0.74, r * 0.66],
+    ]) {
+      const [dx, dy] = [q[0] - p[0], q[1] - p[1]];
+      const l2 = dx * dx + dy * dy || 1;
+      const L = Math.sqrt(l2);
+      for (let b = Math.floor(Math.min(p[1], q[1]) - r); b <= Math.max(p[1], q[1]) + r; b++)
+        for (let a = Math.floor(Math.min(p[0], q[0]) - r); a <= Math.max(p[0], q[0]) + r; a++) {
+          const t = ((a + 0.5 - p[0]) * dx + (b + 0.5 - p[1]) * dy) / l2;
+          if (t < 0 || t > 1 || !v.dac(a, b) || !long.has(v.mau(a, b))) continue;
+          const w = (dx * (b + 0.5 - p[1]) - dy * (a + 0.5 - p[0])) / L / (r0 + (r1 - r0) * t);
+          if (Math.abs(w) > 0.86) continue;
+          // mặt quay lên trên-trái sáng
+          const nx = (-dy / L) * w;
+          const ny = (dx / L) * w;
+          const s = 0.5 - nx * 0.34 - ny * 0.36;
+          const lon = (((t * L + bam(Math.round(w * 3), 537) * 5) % 5) + 5) % 5;
+          v.px(a, b, tong(R, s + (lon < 1.1 ? -0.14 : lon > 3.8 ? 0.1 : 0)));
+        }
+    }
+}
+
 const VE = {
   w: W,
   h: H,
@@ -271,33 +305,14 @@ const VE = {
       );
   },
   cam(v, x) {
-    // chân, tay gần: tô lại lông từng lọn theo ống chi, đốt ngón tay ngón chân
-    const long = new Set(NAU);
-    for (const [c, r] of [
-      [x.chan[1], SO_DO.r.chan],
-      [x.chan[0], SO_DO.r.tay],
-    ])
-      for (const [p, q, r0, r1] of [
-        [c.goc, c.gap, r, r * 0.74],
-        [c.gap, c.ban, r * 0.74, r * 0.66],
-      ]) {
-        const [dx, dy] = [q[0] - p[0], q[1] - p[1]];
-        const l2 = dx * dx + dy * dy || 1;
-        const L = Math.sqrt(l2);
-        for (let b = Math.floor(Math.min(p[1], q[1]) - r); b <= Math.max(p[1], q[1]) + r; b++)
-          for (let a = Math.floor(Math.min(p[0], q[0]) - r); a <= Math.max(p[0], q[0]) + r; a++) {
-            const t = ((a + 0.5 - p[0]) * dx + (b + 0.5 - p[1]) * dy) / l2;
-            if (t < 0 || t > 1 || !v.dac(a, b) || !long.has(v.mau(a, b))) continue;
-            const w = (dx * (b + 0.5 - p[1]) - dy * (a + 0.5 - p[0])) / L / (r0 + (r1 - r0) * t);
-            if (Math.abs(w) > 0.86) continue;
-            // mặt quay lên trên-trái sáng
-            const nx = (-dy / L) * w;
-            const ny = (dx / L) * w;
-            const s = 0.5 - nx * 0.34 - ny * 0.36;
-            const lon = (((t * L + bam(Math.round(w * 3), 537) * 5) % 5) + 5) % 5;
-            v.px(a, b, tong(NAU, s + (lon < 1.1 ? -0.14 : lon > 3.8 ? 0.1 : 0)));
-          }
-      }
+    toLongChi(
+      v,
+      [
+        [x.chan[1], SO_DO.r.chan],
+        [x.chan[0], SO_DO.r.tay],
+      ],
+      NAU,
+    );
     const [m, n] = x.chan[0].ban;
     const [e, h] = x.chan[1].ban;
     // chỉ khía lên da, không khía lên râu hay lông đang che bàn tay

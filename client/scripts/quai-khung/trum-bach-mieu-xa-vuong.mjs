@@ -35,7 +35,7 @@ export const SO_DO = {
   cuon: [32, 22, 9, 1.86],
   // cổ thon ở chỗ buộc lụa, mang bạnh rộng ngay sau đầu
   r: (s) =>
-    (s < 0.45 ? 1.8 + 5.2 * Math.sin((s / 0.45) * PI * 0.5) : 7 - (s - 0.45) * 5.4) +
+    (s < 0.45 ? 0.9 + 6.1 * Math.sin((s / 0.45) * PI * 0.5) : 7 - (s - 0.45) * 5.4) +
     6.4 * Math.exp(-(((s - 0.88) / 0.066) ** 2)),
 };
 const CAO = { ...SO_DO, dau: [47, 22] };
@@ -175,8 +175,9 @@ function ve(id, k) {
         if (mang && ngang < -0.72) return KIM[3];
         return tong(NGOC, Math.min(0.82, sang * 0.84 + 0.06 + gan));
       }
-      // xác da lột trắng còn dính ở đuôi
-      if (s < 0.13) return (Math.round(dai) + hang) % 2 ? XAC[0] : XAC[1];
+      // xác da lột còn dính ở đuôi: vài vảy rách lẫn trong đá, thưa dần, không thành mảng trắng
+      if (s < 0.2 && !bung && bam(Math.round(dai / 1.6), hang, 514) < 0.44 - s * 2.2)
+        return XAC[sang > 0.5 ? 1 : 0];
       if (mang && !bung) {
         if (ngang < -0.74) return tong(KIM, sang * 0.6 + 0.26); // viền mang
         if (Math.round(dai) % 4 === 0) return tong(DA, sang * 0.86 - 0.2);
