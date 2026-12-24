@@ -1,5 +1,7 @@
 # Kim Cương Tự — lô 2 (#2036): dữ liệu đề xuất sứ giả (A chốt (b) Ma Xà Hoang)
 
+> **CẬP NHẬT (24/12, lượt E 211):** Rà ground truth origin/main — **PHÁT HIỆN + SỬA lỗi prep Ma Xà Hoang**: (1) "Hắc Hổ (elite)" **KHÔNG tồn tại ở Ma Xà Hoang** (Hổ tộc ở `liet_ho_hoang`; Ma Xà Hoang chỉ có monsterCap Xà 8 loài) — đã bỏ. (2) `da_ho`/`nanh_soi` là da hổ/nanh sói (items.ts:356/347), rơi từ Hổ/Sói bản đồ khác — KHÔNG rơi ở Ma Xà Hoang, chỉ hợp lệ làm thưởng. (3) **Việc phụ 2** dùng `mang` (Xích Mãng) — `mang` KHÔNG trong monsterCap bản đồ nào (chưa sinh); monsterCap Ma Xà Hoang có 2 trùm Xà thật `huyen_lan_xa_quan`/`bach_mieu_xa_vuong` → **CẦN A chốt mục tiêu trùm trước khi dựng việc phụ 2**. `vay_mang` (việc phụ 1) vẫn hợp lệ. De-risk build — KHÔNG push/PR. Trạng thái chính KHÔNG đổi: vẫn CHỜ trần Kim Đan + A chốt việc phụ 2.
+
 > **CẬP NHẬT (24/12, lượt E 209):** Soạn **thoại `talk` (offer/progress/complete) cho 2 việc phụ Ma Xà Hoang** vào mục "Thoại việc phụ" — xác nhận khuôn `QuestDef` (`shared/src/quests.ts`) CÓ field `talk` (ví dụ `mi_anh_mat_ho` có `offer`/`progress`/`complete`) → KHÔNG premature, dựng nguyên văn khi trần nới. Giọng sứ giả Huệ Nghiêm (Phật môn kim+thổ, nghiêm nghị) + hợp Ma Xà Hoang炎 cảnh; complete việc 1 dẫn sang việc 2, complete việc 2 kết chuỗi (khớp thoại mở đầu dòng 4). Docs-only prep A uỷ quyền mục (ii), KHÔNG push/PR. Trạng thái chính KHÔNG đổi: vẫn CHỜ trần Kim Đan nới.
 
 > **CẬP NHẬT (24/12, lượt E 201):** Soạn **chi tiết 2 việc phụ Ma Xà Hoang** (`hx_tay_ue_xa_mieu` collect vảy mãng + `hx_tru_xich_mang` trừ Xích Mãng trùm) vào mục "Việc phụ" — mục tiêu dùng quái `thanh_lan_mang`/`bich_lan_xa`/`mang` + vật phẩm `vay_mang`/`da_ho` ĐÃ xác nhận tồn tại trên main; thưởng exp để dành theo trần (DUY NHẤT còn chặn = trần Kim Đan user decision). Ghi ràng buộc "sứ giả + việc phụ = một đơn vị". Prep A uỷ quyền mục (ii), docs-only, KHÔNG push/PR.
@@ -47,8 +49,9 @@
 > **VỊ TRÍ ĐÃ CHỐT (b) Ma Xà Hoang** → soạn chi tiết được; **DUY NHẤT còn chặn = trần exp Kim Đan** (user decision). Dữ liệu quái / vật phẩm bên dưới đã xác nhận tồn tại trên `main`. **RÀNG BUỘC then chốt (lượt E 187):** thoại sứ giả dòng 3 hứa thưởng ("Hạ yêu thú, mang nguyên liệu về… ta có phần thưởng") → **sứ giả + việc phụ = MỘT đơn vị**, dựng CÙNG LÚC khi trần nới (đừng đặt sứ giả không việc phụ = hứa suông).
 
 **Quái Ma Xà Hoang có sẵn (Kim Đan r3, `ambush-data.ts` #2104 lát Xà-B) — làm mục tiêu:**
-- `thanh_lan_mang` (Thanh Lân Mãng, normal) · `bich_lan_xa` (Bích Lân Xà, normal) · Hắc Hổ (elite) · trùm `mang` (Xích Mãng, leader — đầu đàn đe dọa thần làng).
-- **Vật phẩm rơi có sẵn thưởng / thu:** `vay_mang` (vảy mãng, rơi 100 % từ quái Xà) · `da_ho` (da hổ) · `nanh_soi` (nanh sói). Khuôn collect: `{ kind: "collect", itemId, count }` (như `quests.ts` việc phụ Lạc Hà/Hắc Phong).
+- **`monsterCap` `ma_xa_hoang` (`shared/maps/ma_xa_hoang.json`) — CHỈ XÀ TỘC, 8 loài (ĐÃ rà origin/main lượt E 211):** `thanh_lan_mang` (16) · `xa_tram` (12) · `thanh_lan_xa` (8) · `bich_lan_xa` (10) · `xa_ma_mang` (10) · `kim_lan_mang` (6, vảy đen — tinh anh bản đồ) · `huyen_lan_xa_quan` (1, trùm) · `bach_mieu_xa_vuong` (1, trùm). **KHÔNG có Hổ** (Hổ tộc ở `liet_ho_hoang`, KHÔNG phải Ma Xà Hoang) — bản ghi "Hắc Hổ (elite)" trước đây là **SAI, đã bỏ**.
+- **Vật phẩm (`items.ts`):** `vay_mang` (vảy mãng, items.ts:365, rơi từ quái Xà — **hợp lệ là collect target Ma Xà Hoang**, như quests.ts:283). `da_ho` (da hổ, items.ts:356) / `nanh_soi` (nanh sói, items.ts:347) TỒN TẠI nhưng là da hổ / nanh sói — rơi từ Hổ / Sói (bản đồ khác), **KHÔNG rơi ở Ma Xà Hoang** → CHỈ hợp lệ làm **thưởng** (reward item), KHÔNG phải collect target. Khuôn collect: `{ kind: "collect", itemId, count }` (như `quests.ts` việc phụ Lạc Hà/Hắc Phong).
+- **⚠️ Việc phụ 2 cần A xác nhận mục tiêu trùm (rà lượt E 211):** bản ghi trước ghi hạ trùm `mang` (Xích Mãng, game.ts:171 hp 4000) — NHƯNG `git grep -l "\"mang\""` trên `shared/maps/*.json` **TRỐNG** = `mang` KHÔNG trong monsterCap bản đồ nào (chưa sinh). MonsterCap Ma Xà Hoang có 2 trùm Xà thật: `huyen_lan_xa_quan` / `bach_mieu_xa_vuong`. → CẦN A chốt: (a) `mang` là trùm Ma Xà Hoang sẽ thêm vào `monsterCap` khi lấp đầy bản đồ, hay (b) việc phụ 2 đổi mục tiêu sang `huyen_lan_xa_quan` / `bach_mieu_xa_vuong`. **KHÔNG dựng việc phụ 2 tới khi A chốt.**
 
 **Việc phụ 1 — `hx_tay_ue_xa_mieu` (collect, cho bởi `hue_nghiem`):**
 - **Mục tiêu:** `{ kind: "collect", itemId: "vay_mang", count: 6 }` — thu vảy mãng từ quái Xà để làm lễ **tẩy uế xà miếu** đổ nát.
@@ -57,8 +60,8 @@
 - **Lore nguồn:** `ev.tru_ma_mieu_chuc_go_chuong` (trừ ma ở miếu, chúc gỏ chuông).
 
 **Việc phụ 2 — `hx_tru_xich_mang` (kill boss, cho bởi `hue_nghiem`):**
-- **Mục tiêu:** hạ trùm `mang` (Xích Mãng đầu đàn) — đe dọa thần làng.
-- **desc:** "Rắn lớn nhất bãi, Xích Mãng, đang làm tổ gần miếu. Trừ nó, làng mới dám ra đồng."
+- **Mục tiêu:** hạ trùm `mang` (Xích Mãng đầu đàn) — đe dọa thần làng. **⚠️ CHỜ A chốt (lượt E 211):** `mang` chưa sinh (không trong monsterCap bản đồ nào); đổi thành `huyen_lan_xa_quan` / `bach_mieu_xa_vuong` nếu A chọn (b). id việc `hx_tru_xich_mang` có thể đổi theo tên trùm mới.
+- **desc:** "Rắn lớn nhất bãi, Xích Mãng, đang làm tổ gần miếu. Trừ nó, làng mới dám ra đồng." *(chỉnh theo trùm A chốt)*
 - **Thưởng:** Linh thạch + Duyên + **exp sàn** (CHỜ trần nới).
 - **Lore nguồn:** `ev.cx_bia_kim_cuong` (bia tổ sư, móc chân tướng tông).
 
