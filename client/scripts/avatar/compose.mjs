@@ -2,6 +2,7 @@
 // Client (Dev B, L2) ghép theo đúng cách này từ PNG lớp + bảng neo; ở đây chỉ dùng để dựng ảnh mẫu và kiểm thử.
 import { bodyLayer, headTileSize, MARKER, outfitLayer, RAMP, Z_ORDER } from "./layers.mjs";
 import { OUTFITS_TB } from "./ao-trang-bi.mjs";
+import { OUTFITS_TB2 } from "./ao-trang-bi-2.mjs";
 import { CHOANG, choangLayer } from "./ao-choang.mjs";
 import { OUTFITS_KD } from "./do-khoi-dau.mjs";
 import { haiLayer } from "./hai.mjs";
@@ -212,7 +213,8 @@ export function frameLayers(S, look, dir, anim, f) {
           OUTFITS_NT[look.outfit] ??
           OUTFITS_SHOP[look.outfit] ??
           OUTFITS_KD[look.outfit] ??
-          OUTFITS_TB[look.outfit],
+          OUTFITS_TB[look.outfit] ??
+          OUTFITS_TB2[look.outfit],
       ),
       x: 0,
       y: 0,
