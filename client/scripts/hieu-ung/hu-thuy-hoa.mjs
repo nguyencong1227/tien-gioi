@@ -15,6 +15,18 @@ const khuc = (ds, a, b) =>
   ds.slice(floor(kep(a) * (ds.length - 1)), floor(kep(b) * (ds.length - 1)) + 1);
 const LUA = { l: 0xfff8d8, v: 0xffd84c, c: 0xff8c20, d: 0xdc3c14, t: 0x7c1810 };
 
+/** Điểm nằm trong đa giác. */
+function trong(P, x, y) {
+  let c = false;
+  for (let i = 0, j = P.length - 1; i < P.length; j = i++)
+    if (
+      P[i][1] > y !== P[j][1] > y &&
+      x < ((P[j][0] - P[i][0]) * (y - P[i][1])) / (P[j][1] - P[i][1]) + P[i][0]
+    )
+      c = !c;
+  return c;
+}
+
 /** HU-19 Hồi Xuân: một giọt nước lớn tụ trên đầu, vỡ ra thành rèm nước chảy quanh người; vết thương khép lại, mầm xuân mọc quanh vũng. */
 function hoiXuan(k) {
   const m = new Man(96, 124);
@@ -176,73 +188,81 @@ function huThuyKinh(k) {
   const oy = 78;
   const ox = 4;
   const B = { v: 0x1c2010, t: 0x3c4420, g: 0x6c7430, s: 0xa0a448, b: 0xe0dc98, r: 0x54883c };
-  const R = [24, 44, 62, 76, 82, 0, 0, 0][k]; // đầu sóng
+  const R = [16, 32, 48, 60, 66, 0, 0, 0][k]; // đầu sóng
   if (R) {
-    const mo = k === 4 ? 0.8 : 1;
-    const goc = 0.94; // nửa góc quạt
-    const cao = [13, 22, 30, 34, 13][k]; // sóng dựng cao bao nhiêu
-    // mép sóng gồ ghề: mỗi hướng một mức nhô, hai đầu quạt thấp dần
-    const nho = (g) => R * (1 - 0.1 * (g / goc) ** 2) + (nhieu(g * 5 + 9, k * 0.4, 3) - 0.5) * 11;
-    const hep = (g) => kep(1.12 - abs(g / goc) ** 3);
-    // màng nước bẩn kéo sau, vệt chảy toả từ chỗ người dùng
+    const mo = k === 4 ? 0.85 : 1;
+    const N = [0x10302c, 0x24544c, 0x3c7c64, 0x74a868, 0xf0f4d0];
+    // màng nước loang trên đất sau sóng
     m.to((x, y) => {
       const g = atan2(y - oy, x - ox);
-      const d = hypot(x - ox, y - oy);
-      if (abs(g) > goc || d > nho(g) || d < max(8, R - 46)) return null;
-      const v = nhieu(g * 16, d / 26 - k, 5);
-      const q = (d - R + 46) / 46;
-      return v > 0.9 - q * 0.6 ? [v > 0.72 ? B.s : B.g, (70 + 130 * q) * mo] : null;
+      const d = hypot(x - ox, (y - oy) * 1.05);
+      if (abs(g) > 0.95 || d > R + 8 || d < 6) return null;
+      const v = nhieu(g * 9, d / 9 - k * 1.5, 5);
+      return v > 0.55 ? [v > 0.72 ? N[3] : N[2], (60 + d * 1.6) * mo] : null;
     });
-    // thân sóng: tường nước dựng, chân sẫm, lưng có thớ nước đục, ngọn đổ về trước
-    for (let i = 0; i <= 190; i++) {
-      const g = -goc + (i / 190) * 2 * goc;
-      const c = cao * hep(g);
-      if (c < 1) continue;
-      const [x, y] = doi(ox, oy, g, nho(g));
-      for (let q = 0; q <= 1; q += 0.03) {
-        // mặt cắt: từ chân (q = 0) lùi lên rồi vươn ra trước ở ngọn (q = 1)
-        const dx = -sin(q * PI * 0.9) * c * 0.55 + q ** 3 * c * 0.35;
-        const tho = nhieu(g * 13 + q * 1.2, q * 2.2 + k, 7);
-        const mau = q < 0.1 ? B.v : tho > 0.68 ? B.r : tho > 0.5 ? B.g : q > 0.62 ? B.s : B.t;
-        for (const [a, b] of [
-          [0, 0],
-          [1, 0],
-          [0, 1],
-        ])
-          m.phu(x + dx + a, y - q * c + 5 + b, mau, 245 * mo);
+    // ba ngọn sóng nối nhau thành hàng ngang quạt, ngọn sau (trên) nhỏ hơn; mỗi ngọn cuộn đầu về phía địch
+    for (const [i, [g, c0]] of [
+      [-0.72, 0.8],
+      [0.02, 1.08],
+      [0.7, 0.98],
+    ].entries()) {
+      const c = c0 * [0.5, 0.75, 0.98, 1.08, 0.8][k];
+      const [x0, y0] = doi(ox, oy + 17, g, R * (i === 1 ? 1.02 : 0.98));
+      const xep = k === 4 ? 0.62 : 1;
+      const P = ([u, v]) => [x0 + u * c, y0 - v * c * xep];
+      const lung = [
+        ...cong([-44, -3], [-20, 0], [-16, 40], [4, 45]),
+        ...cong([4, 45], [24, 47], [33, 32], [24, 21]).slice(1),
+      ];
+      const long = [
+        ...cong([24, 21], [18, 13], [10, 20], [14, 27]),
+        ...cong([14, 27], [2, 28], [-4, 4], [22, -3]).slice(1),
+      ];
+      const D = [...lung, ...long].map(P);
+      m.to((x, y) => {
+        if (!trong(D, x, y)) return null;
+        // thớ nước chạy theo lưng sóng
+        const [u, v] = [(x - x0) / c, (y0 - y) / (c * xep)];
+        const t = sin(
+          (u * 0.62 - v * 0.34 + (v * v) / 95) * 1.05 + i + nhieu(x / 8, y / 8, 6) * 2 - k,
+        );
+        const day = v < 3 + nhieu(x / 4, i, 8) * 4;
+        return [day ? N[0] : t > 0.62 ? N[3] : t > -0.15 ? N[2] : N[1], 245 * mo];
+      });
+      // viền bọt dọc lưng trên và ngọn cuộn
+      const mep = khuc(lung, 0.28, 1).map(P);
+      net(
+        m,
+        mep,
+        (t) => (0.7 + 1.9 * t) * c,
+        [
+          [0.4, N[4], 255],
+          [0, 0xb4c890, 250],
+        ],
+        mo,
+      );
+      const T = new Truong(m.w, m.h);
+      for (let j = 0; j < 15; j++) {
+        const [x, y] = P(lung[floor((0.6 + ((j * VANG) % 1) * 0.4) * (lung.length - 1))]);
+        T.cham(
+          x + (bam(j, i, k) - 0.3) * 7 * c,
+          y + (bam(j, i, k + 9) - 0.55) * 7 * c,
+          (1.3 + bam(j, i) * 1.9) * c,
+          1,
+        );
       }
+      // bọt chân sóng
+      for (let j = 0; j < 13; j++)
+        T.cham(...P([-38 + j * 5.2, -3 + bam(j, i, k) * 3]), (1.4 + bam(j, i, 4) * 1.6) * c, 0.8);
+      m.do(
+        T,
+        [
+          [0.35, N[4], 255],
+          [0, 0xb4c890, 245],
+        ],
+        mo,
+      );
     }
-    // bọt ngọn sóng: váng bẩn sủi lăn tăn, chỗ dày chỗ đứt; vài lưỡi nước chồm về trước rồi rơi giọt
-    const T = new Truong(m.w, m.h);
-    const ngon = (g) => {
-      const c = cao * hep(g);
-      const [x, y] = doi(ox, oy, g, nho(g));
-      return [x + c * 0.2, y - c + 5];
-    };
-    for (let i = 0; i < 70; i++) {
-      const g = -goc + ((i + bam(i, 2, k)) / 70) * 2 * goc;
-      const [x, y] = ngon(g);
-      const r = 0.9 + nhieu(g * 7, k, 6) * 2.6;
-      T.cham(x + (bam(i, 3, k) - 0.6) * 5, y + (bam(i, 4, k) - 0.35) * 6, r, 0.5 + bam(i, 5) * 0.5);
-    }
-    for (let i = 0; i < 6; i++) {
-      const [x, y] = ngon(-0.76 + i * 0.29 + bam(i, 7, k) * 0.16);
-      const L = 9 + bam(i, 8, k) * 7;
-      T.net(
-        cong([x - 3, y + 1], [x + L * 0.7, y - 4], [x + L, y + L * 0.6]),
-        (t) => 3.2 * (1 - t) + 0.4,
-        (t) => 0.8 - t * 0.4,
-      ).cham(x + L + 1, y + L * 0.6 + 5, 1.4, 0.4);
-    }
-    m.do(
-      T,
-      [
-        [0.62, B.b, 255],
-        [0.3, 0xc0bc68, 250],
-        [0, B.g, 240],
-      ],
-      mo,
-    );
   }
   // sóng sập: vũng rêu loang, mép tung toé
   if (k >= 4) {
@@ -859,25 +879,47 @@ function phuongMinhCauHoang(k) {
   // đàn: thân gỗ dài dựng nghiêng, bảy dây sáng, phím ngọc
   const md = [1, 1, 1, 1, 0.9, 0.6, 0.3, 0, 0, 0][k];
   if (md) {
-    const Q = (u, v) => [ox + 10 + v + u * 0.16, oy + u];
-    for (let u = -36; u <= 36; u += 0.5)
-      for (let v = -7; v <= 7; v += 0.5) {
-        const r = 6.4 - (u > 12 && u < 18 ? 1.4 : 0) - max(0, abs(u) - 32) * 0.9;
+    // cổ cầm sơn đen: đầu đàn rộng, hai chỗ thắt eo, ngựa đàn, bảy phím ngọc, dây vàng, tua đỏ ở đuôi
+    const Q = (u, v) => [ox + 12 + v + u * 0.12, oy + u];
+    for (const h of [-1, 1])
+      net(
+        m,
+        cong(Q(42, h * 3), Q(50, h * 5 + sin(k) * 2), Q(59, h * 3 + sin(k + 1) * 3)),
+        (t) => 1 + t * 1.6,
+        [
+          [0.5, 0xf04c40, 255],
+          [0, 0x981c28, 255],
+        ],
+        md,
+      );
+    for (let u = -44; u <= 44; u += 0.5)
+      for (let v = -11; v <= 11; v += 0.5) {
+        const eo = max(0, 1 - abs(u + 18) / 5) * 2.6 + max(0, 1 - abs(u - 24) / 5) * 2.2;
+        const r = 10 - (u + 44) * 0.03 - eo - max(0, abs(u) - 41) * 0.9;
         if (abs(v) > r) continue;
+        const nga = u < -35 && u > -37.5; // ngựa đàn
         m.phu(
           ...Q(u, v),
-          abs(v) > r - 1.1 ? 0x34100c : v < -2 ? 0xa8582c : v < 2.4 ? 0x8c4020 : 0x682c18,
+          abs(v) > r - 1.1
+            ? 0xb87830
+            : nga
+              ? 0xf4e4b8
+              : u > 38
+                ? 0x8c3c20
+                : v < -r * 0.4
+                  ? 0x5c2c24
+                  : 0x34181c,
           255 * md,
         );
       }
-    for (let i = 0; i < 3; i++)
-      for (let u = -31; u <= 31; u += 0.5)
+    for (let i = 0; i < 4; i++)
+      for (let u = -35; u <= 40; u += 0.5)
         m.phu(
-          ...Q(u, i * 3 - 4 + (k && k < 5 ? sin(u * 0.1 + k * 2 + i) * 0.5 : 0)),
-          i % 2 ? 0xffe8a0 : 0xffc458,
-          240 * md,
+          ...Q(u, i * 3 - 5.4 + (k && k < 5 ? sin(u * 0.09 + k * 2 + i) * 0.8 : 0)),
+          i % 2 ? 0xfff4c8 : 0xffd068,
+          250 * md,
         );
-    for (let i = 0; i < 6; i++) m.phu(...Q(-26 + i * 9, 5), 0xe8fff0, 255 * md);
+    for (let i = 0; i < 7; i++) m.phu(...Q(-28 + i * 10, 6.4), 0xe8fff0, 255 * md);
   }
   // sóng âm: năm dây lửa rời đàn, uốn theo nhịp, tắt dần
   const am = [0.3, 0.75, 1, 1, 1, 0.9, 0.5, 0, 0, 0][k];
@@ -886,7 +928,7 @@ function phuongMinhCauHoang(k) {
       const a = (i - 2) * 0.33;
       const ds = Array.from({ length: 60 }, (_, j) => {
         const t = j / 59;
-        const [x, y] = doi(ox + 16, oy + (i - 2) * 9, a, t * 84);
+        const [x, y] = doi(ox + 22, oy + (i - 2) * 11, a, t * 80);
         return [x, y + sin(t * 13 - k * 1.7 + i) * 5 * sin(PI * t)];
       });
       net(

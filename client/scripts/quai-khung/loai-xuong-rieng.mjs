@@ -23,9 +23,20 @@ import { SA_HAT } from "./sa-hat.mjs";
 import { TAN_ANH_HAT } from "./tan-anh-hat.mjs";
 import { THIEN_DOC_HAT } from "./thien-doc-hat.mjs";
 import { THIET_GIAP_HAT } from "./thiet-giap-hat.mjs";
+import { AM_BINH } from "./am-binh.mjs";
+import { TAN_ANH_AM_BINH } from "./tan-anh-am-binh.mjs";
+import { XICH_ANH_THU } from "./xich-anh-thu.mjs";
+import { KIEM_LINH } from "./kiem-linh.mjs";
+import { AM_TUONG } from "./am-tuong.mjs";
+import { CO_CHIEN_KHOI_LOI } from "./co-chien-khoi-loi.mjs";
+import { CO_CHIEN_KHOI_BINH } from "./co-chien-khoi-binh.mjs";
 import { CUONG_THI } from "./cuong-thi.mjs";
+import { HUYET_ANH } from "./huyet-anh.mjs";
+import { HUYET_MI } from "./huyet-mi.mjs";
+import { HUYET_SAT_CHAN_TRUYEN } from "./huyet-sat-chan-truyen.mjs";
 import { LUYEN_HUYET_DE_TU } from "./luyen-huyet-de-tu.mjs";
 import { NGA_QUY } from "./nga-quy.mjs";
+import { THIET_GIAP_AM_BINH } from "./thiet-giap-am-binh.mjs";
 
 export const LOAI_XUONG_RIENG = {
   thach_quy: RUA,
@@ -54,4 +65,15 @@ export const LOAI_XUONG_RIENG = {
   luyen_huyet_de_tu: LUYEN_HUYET_DE_TU,
   nga_quy: NGA_QUY,
   cuong_thi: CUONG_THI,
+  huyet_mi: HUYET_MI,
+  huyet_anh: HUYET_ANH,
+  huyet_sat_chan_truyen: HUYET_SAT_CHAN_TRUYEN,
+  am_binh: AM_BINH,
+  co_chien_khoi_binh: CO_CHIEN_KHOI_BINH,
+  thiet_giap_am_binh: THIET_GIAP_AM_BINH,
+  kiem_linh: KIEM_LINH,
+  am_tuong: AM_TUONG,
+  co_chien_khoi_loi: CO_CHIEN_KHOI_LOI,
+  tan_anh_am_binh: TAN_ANH_AM_BINH,
+  xich_anh_thu: XICH_ANH_THU,
 };

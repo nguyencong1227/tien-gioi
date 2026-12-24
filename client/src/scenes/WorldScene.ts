@@ -54,6 +54,13 @@ import {
   type MyAttack,
 } from "../gfx/fx/combat-fx";
 import { getQuality, onQualityChange } from "../gfx/quality";
+import { MonMotionTracker, monFrameName, type MonMotionDef } from "../gfx/anim/mon-motion";
+import {
+  MOTION,
+  loadMotionPack,
+  motionTierAllowed,
+  type MotionPack,
+} from "../gfx/anim/mon-motion-pack";
 import {
   getRendererKind,
   overlayFlags,
@@ -499,6 +506,9 @@ interface Entity {
   monKind?: string;
   monAnim?: MonAnimClock;
   monAnimState?: MonAnimState;
+  /** Quái NHIỀU KHUNG (#2659 lát 2): bộ chọn động tác theo tốc độ đo / tin đánh / trúng / chết, và tên khung đang hiện (chỉ gọi `setFrame` khi đổi). Vắng = đường cũ (`monAnim`). */
+  motion?: MonMotionTracker;
+  motionFrame?: string;
   /** Hoạt ảnh người chơi (M5.2 #328 phần 2): cờ bị đánh và trạng thái đang phát. */
   playerAnim?: PlayerAnimClock;
   playerAnimState?: PlayerAnimState;
@@ -578,6 +588,13 @@ function safeLocalStorage(): Storage | null {
   } catch {
     return null;
   }
+}
+
+/** Mầm cho động tác riêng của một quái: băm id quái (ổn định, không `Math.random`: hai quái cùng loài không tru cùng lúc). */
+function motionSeedOf(id: string): number {
+  let h = 0;
+  for (let i = 0; i < id.length; i++) h = (Math.imul(h, 31) + id.charCodeAt(i)) | 0;
+  return h;
 }
 
 export class WorldScene extends Phaser.Scene {
@@ -844,6 +861,10 @@ export class WorldScene extends Phaser.Scene {
   private visualSeq = 0;
   /** Atlas quái (các gói `atlas:hoa_than`, `atlas:luyen_hu`..., `gfx/atlas-overlay.ts`): gói đang xin / số lần đã xin trong scene này (gói lỗi thì xin lại ở lần quái thuộc gói sinh sau, tối đa 3 lần MỖI gói). */
   private monPackAsking = new Set<string>();
+  /** Gói chuyển động quái (#2659 lát 2): loài -> manifest + khoá texture của gói (chỉ loài ĐỦ khung); gói đang xin / số lần thử. */
+  private motionOf = new Map<string, { def: MonMotionDef; key: string }>();
+  private motionAsking = new Set<string>();
+  private motionTries = new Map<string, number>();
   /** Thân NPC từ gói riêng (Wuxia, `gfx/private-npc.ts`): NPC đang nạp ảnh. */
   private privateNpcBusy = new Set<string>();
   private monPackTries = new Map<string, number>();
@@ -912,6 +933,7 @@ export class WorldScene extends Phaser.Scene {
     this.prefetchPacks();
     // Bản đồ có gói quái vẽ riêng (Hóa Thần, Luyện Hư...): xin gói ngay (thiếu thì quái dùng hình mượn ở atlas chính, không treo)
     for (const pack of packsOfMap(this.map.def.id)) this.wantMonsterPack(pack);
+    for (const pack of MOTION.packsOfMap(this.map.def.id)) this.wantMotionPack(pack);
     // Thân người chơi Xianxia (thân nữ): xin MỘT lần lúc vào phòng bất kể giới tính của mình (thiếu gói thì mọi người giữ dáng chibi, không treo)
     this.wantBodyPack();
     // Nền từ gói riêng (mục 63): xin gói, nạp dải ô khi sẵn sàng (kể cả về muộn) rồi dựng lại nền MỘT lần; không có gói thì không làm gì
@@ -986,6 +1008,7 @@ export class WorldScene extends Phaser.Scene {
     const offQuality = onQualityChange(() => {
       this.applyLight();
       this.applyFog();
+      this.syncMotionTier();
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       offQuality();
@@ -3209,6 +3232,114 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /**
+   * Xin gói chuyển động quái nhiều khung (#2659 lát 2; luật như `wantMonsterPack`: mỗi gói một lần tại một lúc, tối đa 3 lần). Bậc đồ hoạ THẤP giữ đường cũ hoàn toàn: KHÔNG xin gì
+   * (A chốt 24/12). Không chặn gì: thiếu gói thì quái dùng hoạt ảnh cũ.
+   */
+  private wantMotionPack(pack: MotionPack) {
+    if (!motionTierAllowed(getQuality().tier)) return;
+    if (this.textures.exists(pack.key)) {
+      // texture của gói còn (nạp từ lần trước / cảnh đã khởi động lại giữa lúc nạp) mà loài chưa được cài: cài lại từ texture + bộ nhớ đệm, KHÔNG xin gói nữa
+      if (!pack.kinds.some((k) => this.motionOf.has(k))) this.installLoadedMotionPack(pack);
+      return;
+    }
+    const tries = this.motionTries.get(pack.name) ?? 0;
+    if (this.motionAsking.has(pack.name) || tries >= 3) return;
+    this.motionAsking.add(pack.name);
+    this.motionTries.set(pack.name, tries + 1);
+    void packs()
+      .ensure(pack.packId)
+      .then((res) => {
+        this.motionAsking.delete(pack.name);
+        if (!this.sys.isActive()) return;
+        if (res === "loaded" || res === "cached") this.applyMotionPack(pack);
+      });
+  }
+
+  /** Gói chuyển động sẵn sàng: nạp atlas + `mon-motion.json`, cài các loài ĐỦ khung và gắn bộ chọn động tác cho quái đang sống. */
+  private applyMotionPack(pack: MotionPack) {
+    const p = packs();
+    const image = p.fileUrl(pack.packId, pack.image);
+    const json = p.fileUrl(pack.packId, pack.json);
+    const motion = p.fileUrl(pack.packId, pack.motionJson);
+    if (!image || !json || !motion) return;
+    loadMotionPack(this, pack, { image, json, motion }, (defs) =>
+      this.installMotionDefs(pack, defs),
+    );
+  }
+
+  /** Texture + bộ nhớ đệm của gói đã có sẵn: tính lại các loài dùng được (đường "đã nạp" của `loadMotionPack`, không cần URL) rồi cài. */
+  private installLoadedMotionPack(pack: MotionPack) {
+    loadMotionPack(this, pack, { image: "", json: "", motion: "" }, (defs) =>
+      this.installMotionDefs(pack, defs),
+    );
+  }
+
+  private installMotionDefs(pack: MotionPack, defs: Map<string, MonMotionDef> | null) {
+    if (!defs || !this.sys.isActive()) return;
+    for (const [kind, def] of defs) this.installMotion(kind, def, pack.key);
+  }
+
+  /** Cài manifest + texture của một loài và gắn cho quái đang sống cùng loài (cũng là đường cho kịch bản kiểm: `window.__scene.installMotion`). */
+  public installMotion(kind: string, def: MonMotionDef, key: string) {
+    if (!this.textures.exists(key)) return;
+    this.motionOf.set(kind, { def, key });
+    for (const [id, e] of this.monsters) if (e.monKind === kind) this.attachMotion(e, id);
+  }
+
+  /** Quái `e` có manifest + texture chuyển động thì chuyển sang đường nhiều khung (dừng hoạt ảnh Phaser cũ, đặt khung đứng). Không có thì giữ đường cũ. */
+  private attachMotion(e: Entity, id: string) {
+    const kind = e.monKind;
+    if (!kind || e.motion) return;
+    // bậc Thấp giữ đường cũ HOÀN TOÀN, kể cả quái sinh SAU khi hạ bậc lúc gói đã cài (A2)
+    if (!motionTierAllowed(getQuality().tier)) return;
+    const m = this.motionOf.get(kind);
+    if (!m) return;
+    e.motion = new MonMotionTracker(m.def, 1, motionSeedOf(id), this.time.now);
+    e.sprite.anims.stop();
+    this.setMotionFrame(e, monFrameName(kind, "idle", 0));
+  }
+
+  /** Quái `e` về đường cũ (hạ xuống bậc Thấp giữa chừng): bỏ bộ chọn động tác, trả khung / hoạt ảnh của atlas như hôm nay. */
+  private detachMotion(e: Entity) {
+    if (!e.motion) return;
+    e.motion = undefined;
+    e.motionFrame = undefined;
+    e.monAnimState = undefined; // `updateMonsterAnim` phát lại hoạt ảnh cũ ở lần cập nhật kế
+    const kind = e.monKind;
+    if (kind) {
+      const frame = `mon-${kind}`;
+      e.sprite.setTexture(monAtlasKey(this.textures, ATLAS_KEY, kind, frame), frame);
+    }
+  }
+
+  /** Bậc đồ hoạ đổi: xuống Thấp thì mọi quái nhiều khung về đường cũ; lên lại thì quái đang sống có manifest đi đường mới. */
+  private syncMotionTier() {
+    const allowed = motionTierAllowed(getQuality().tier);
+    for (const [id, e] of this.monsters) {
+      if (allowed) this.attachMotion(e, id);
+      else this.detachMotion(e);
+    }
+  }
+
+  private setMotionFrame(e: Entity, frame: string) {
+    const key = e.monKind ? this.motionOf.get(e.monKind)?.key : undefined;
+    if (!key || e.motionFrame === frame) return;
+    e.motionFrame = frame;
+    e.sprite.setTexture(key, frame);
+  }
+
+  /** Vẽ khung của quái nhiều khung cho khung hình này. Giảm chuyển động: đứng yên ở khung đứng đầu (không thở, không đi, không động tác riêng), như hôm nay. */
+  private updateMotionFrame(e: Entity, now: number, x: number, y: number) {
+    if (!e.motion || !e.monKind) return;
+    if (animReducedMotion()) {
+      this.setMotionFrame(e, monFrameName(e.monKind, "idle", 0));
+      return;
+    }
+    const f = e.motion.step(now, x, y);
+    this.setMotionFrame(e, monFrameName(e.monKind, f.action, f.index));
+  }
+
+  /**
    * Xin các gói thân người chơi Xianxia (`atlas:than_xianxia` luôn; `atlas:than_xianxia_nam` chỉ khi cờ `?than_nam` bật). Không chặn gì: thiếu gói thì người chơi giữ dáng chibi (`playerLook` lùi về).
    * Mỗi gói một lần xin tại một thời điểm; lỗi thì lần đổi bản đồ sau xin lại (tối đa 3 lần mỗi gói). Đã có texture thì thôi.
    */
@@ -3295,6 +3426,7 @@ export class WorldScene extends Phaser.Scene {
     this.syncAudioZone();
     this.prefetchPacks();
     for (const pack of packsOfMap(newMap.def.id)) this.wantMonsterPack(pack);
+    for (const pack of MOTION.packsOfMap(newMap.def.id)) this.wantMotionPack(pack);
     this.wantBodyPack();
   }
 
@@ -4854,6 +4986,9 @@ export class WorldScene extends Phaser.Scene {
         const monPack = packOfKind(m.kind);
         if (monPack) this.wantMonsterPack(monPack); // quái thuộc gói xuất hiện ở bản đồ khác (vd trùm thế giới): xin gói
         e.monAnim = newMonAnimClock();
+        const motionPack = MOTION.packOfKind(m.kind);
+        if (motionPack) this.wantMotionPack(motionPack); // loài có gói chuyển động ở bản đồ khác (vd trùm thế giới): xin gói
+        this.attachMotion(e, id);
         if (def.boss) {
           e.label = this.add
             .text(0, -def.radius - 22, def.name, {
@@ -4882,15 +5017,22 @@ export class WorldScene extends Phaser.Scene {
       }
       if (!e.root.visible) e.root.setVisible(true);
       if (e.sprite.anims.isPaused) e.sprite.anims.resume();
-      if (this.animDue(e)) this.updateMonsterAnim(e);
+      // quái nhiều khung: chân đã chuyển động thật nên KHÔNG chạy hoạt ảnh Phaser cũ và KHÔNG nhún / co dãn thủ tục (chỉ giữ tư thế vận chiêu của trùm)
+      if (e.motion) {
+        if (this.animDue(e)) this.updateMotionFrame(e, this.time.now, e.root.x, e.root.y);
+      } else if (this.animDue(e)) this.updateMonsterAnim(e);
       const pose = def.boss ? this.bossPose(e, id) : NEUTRAL_POSE;
       this.stepTween(
         e,
         false,
-        monDist > 1.5,
+        !e.motion && monDist > 1.5,
         false,
-        e.monAnim ? sinceStart(this.time.now, e.monAnim.attackUntil, monAnimMs("attack")) : -1,
-        e.monAnim ? sinceStart(this.time.now, e.monAnim.hurtUntil, monAnimMs("hurt")) : -1,
+        e.monAnim && !e.motion
+          ? sinceStart(this.time.now, e.monAnim.attackUntil, monAnimMs("attack"))
+          : -1,
+        e.monAnim && !e.motion
+          ? sinceStart(this.time.now, e.monAnim.hurtUntil, monAnimMs("hurt"))
+          : -1,
         pose,
       );
       this.syncShadow(e);
@@ -4934,7 +5076,23 @@ export class WorldScene extends Phaser.Scene {
           });
         }
         const dieKey = e.monKind ? monAnimKey(e.monKind, "die") : "";
-        if (dieKey && e.monAnim && !animReducedMotion() && this.anims.exists(dieKey)) {
+        if (e.motion?.has("die") && !animReducedMotion()) {
+          // quái nhiều khung: chơi chuỗi chết của chính loài (theo giờ, giữ khung cuối) rồi mờ dần; thanh máu ẩn ngay
+          const m = e.motion;
+          const dieMs = m.dieMs();
+          m.markDie(this.time.now);
+          e.bar.setVisible(false);
+          const draw = () => this.updateMotionFrame(e, this.time.now, e.root.x, e.root.y);
+          draw();
+          this.tweens.addCounter({ from: 0, to: 1, duration: dieMs, onUpdate: draw });
+          this.tweens.add({
+            targets: e.root,
+            alpha: 0,
+            delay: dieMs,
+            duration: 220,
+            onComplete: () => e.root.destroy(),
+          });
+        } else if (dieKey && e.monAnim && !animReducedMotion() && this.anims.exists(dieKey)) {
           // Gục: 4 khung (đổ bẹp, tan thành điểm sáng) rồi mờ dần; thanh máu ẩn ngay
           e.monAnim.dying = true;
           e.monAnimState = "die";
@@ -5462,6 +5620,7 @@ export class WorldScene extends Phaser.Scene {
       } else {
         const mon = this.monsters.get(m.target);
         if (mon?.monAnim) markMonHurt(mon.monAnim, this.time.now);
+        if (mon?.motion && !animReducedMotion()) mon.motion.markHurt(this.time.now);
       }
     }
     this.onHitFx(m);
@@ -5502,6 +5661,7 @@ export class WorldScene extends Phaser.Scene {
       case "mslash": {
         const mon = this.monsters.get(m.by);
         if (mon?.monAnim && !animReducedMotion()) markMonAttack(mon.monAnim, this.time.now);
+        if (mon?.motion && !animReducedMotion()) mon.motion.markAttack(this.time.now);
         if (!this.inView(m.x, m.y, 96)) return;
         return this.fxSlash(m.x, m.y, m.angle, 0xff6050, 0.6);
       }
