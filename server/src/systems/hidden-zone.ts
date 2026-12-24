@@ -41,7 +41,7 @@ export function sanitizeHiddenReturn(raw: unknown): HiddenReturn | undefined {
   if (typeof x !== "number" || typeof y !== "number" || !Number.isFinite(x) || !Number.isFinite(y))
     return undefined;
   const map = getMap(mapId)!;
-  if (x < 0 || y < 0 || x >= map.worldW || y >= map.worldH) return undefined;
+  // ngoài bản đồ cũng tính là ô chặn (`tileAt` trả đá)
   if (map.circleBlocked(x, y, PLAYER_RADIUS)) return undefined;
   return { mapId, x, y };
 }

@@ -56,7 +56,8 @@ describe("sanitizeHiddenReturn", () => {
       null,
       "x",
       { ...ok, mapId: "khong_co" },
-      { ...ok, mapId: DUNGEON_MAPS[0]!.id },
+      // chỗ đứng được trên bí cảnh: chỉ bị loại vì KHÔNG phải bản đồ thường
+      { mapId: DUNGEON_MAPS[0]!.id, ...getMap(DUNGEON_MAPS[0]!.id)!.townPx },
       { ...ok, x: NaN },
       { ...ok, y: "5" },
       { ...ok, x: -1 },
