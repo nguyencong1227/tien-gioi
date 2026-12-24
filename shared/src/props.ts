@@ -29,6 +29,8 @@ export const PROP_KINDS = {
       { x: 16, y: -24, w: 16, h: 24 },
     ],
   },
+  /** Khe đá ở chỗ ứng viên lối vào vùng ẩn (mọi chỗ giống hệt nhau, `docs/VUNG_AN.md` mục 1): đi qua được. */
+  da_khe: { w: 32, h: 40, blocks: [] },
   /** Trận đồ vẽ trên nền. */
   tran_do: { w: 96, h: 72, blocks: [] },
 } as const satisfies Record<string, PropKind>;

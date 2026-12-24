@@ -47,6 +47,7 @@ vi.mock("./skills-bang-tc", () => ({ SKILLS_BANG_TC: [fake("gia_bang_tc", "bang"
 vi.mock("./skills-ton-kho-d7", () => ({ SKILLS_TON_KHO_D7: [fake("gia_ton_kho_d7", "am")] }));
 vi.mock("./skills-ton-kho-d8", () => ({ SKILLS_TON_KHO_D8: [fake("gia_ton_kho_d8", "moc")] }));
 vi.mock("./skills-ton-kho-d9", () => ({ SKILLS_TON_KHO_D9: [fake("gia_ton_kho_d9", "none")] }));
+vi.mock("./skills-ton-kho-d10", () => ({ SKILLS_TON_KHO_D10: [fake("gia_ton_kho_d10", "none")] }));
 
 import {
   LEARNABLE_SKILLS,
@@ -76,10 +77,11 @@ const IDS = [
   "gia_ton_kho_d7",
   "gia_ton_kho_d8",
   "gia_ton_kho_d9",
+  "gia_ton_kho_d10",
 ];
 
 describe("LEARNABLE_SKILLS gom các tệp nhóm (dữ liệu giả)", () => {
-  it("18 chiêu gốc đứng đầu, rồi mười sáu nhóm theo thứ tự Kim-Thổ, Mộc-Thủy, Hỏa, khác, Phong-Băng cao cảnh, dạng mới, Hóa Thần, Luyện Hư, Hợp Thể, Đại Thừa, Độ Kiếp, Phong-Băng Luyện Khí tồn kho, Băng Trúc Cơ, Tồn kho lấp ô hệ, Tồn kho lấp ô hệ đợt 8, Tồn kho lấp ô vô sắc đợt 9", () => {
+  it("18 chiêu gốc đứng đầu, rồi mười bảy nhóm theo thứ tự Kim-Thổ, Mộc-Thủy, Hỏa, khác, Phong-Băng cao cảnh, dạng mới, Hóa Thần, Luyện Hư, Hợp Thể, Đại Thừa, Độ Kiếp, Phong-Băng Luyện Khí tồn kho, Băng Trúc Cơ, Tồn kho lấp ô hệ, Tồn kho lấp ô hệ đợt 8, Tồn kho lấp ô vô sắc đợt 9, none r7-9 chiêu GỐC đợt 10", () => {
     expect(LEARNABLE_SKILLS.length).toBe(SKILLS_M7.length + IDS.length);
     expect(LEARNABLE_SKILLS.slice(0, SKILLS_M7.length)).toEqual(SKILLS_M7);
     expect(LEARNABLE_SKILLS.slice(SKILLS_M7.length).map((s) => s.id)).toEqual(IDS);
