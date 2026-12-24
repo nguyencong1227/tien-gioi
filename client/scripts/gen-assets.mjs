@@ -14313,6 +14313,11 @@ if (tuLam >= 0) {
   const manifest = fs.existsSync(manifestFile)
     ? JSON.parse(fs.readFileSync(manifestFile, "utf-8"))
     : { phien_ban: 1, ma: {} };
+  // phương án U-Z do bộ sinh khác ghi (vd `quai-khung/gen-quai.mjs`): giữ lại sau khi các vòng dưới ghi đè T
+  const khacT = Object.entries(manifest.ma).map(([ma, e]) => [
+    ma,
+    e.phuong_an.filter((p) => p.chu !== "T"),
+  ]);
   for (const id of Object.keys(QUAI_TU_LAM)) {
     const ma = QUAI_TU_LAM[id];
     const frames = [drawMonsterFrameTuLam(id, 0), drawMonsterFrameTuLam(id, 1)];
@@ -14740,6 +14745,10 @@ if (tuLam >= 0) {
       ],
     };
   }
+  for (const [ma, ds] of khacT)
+    for (const p of ds)
+      if (!manifest.ma[ma].phuong_an.some((q) => q.chu === p.chu))
+        manifest.ma[ma].phuong_an.push(p);
   manifest.ma = Object.fromEntries(
     Object.entries(manifest.ma).sort(([a], [b]) => (a < b ? -1 : 1)),
   );
