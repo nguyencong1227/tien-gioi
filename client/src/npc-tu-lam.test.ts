@@ -628,6 +628,14 @@ const CHO_CASES = [
   ["lai_buon_tuyet_dao", "NPC-18"],
   ["do_thap_tam_nuong", "NPC-19"],
   ["doan_moc_thu", "NPC-20"],
+  ["lac_thanh_son", "NPC-21"],
+  ["do_uy_uy_van", "NPC-22"],
+  ["dam_ba", "NPC-23"],
+  ["co_tan", "NPC-24"],
+  ["dao_co_do_tin", "NPC-25"],
+  ["phong_chu", "NPC-26"],
+  ["tho_ren_uy_van", "NPC-27"],
+  ["tho_ren_ben_vong_xuyen", "NPC-28"],
 ] as const;
 const maskOf = (p: Img) => {
   let s = "";
@@ -639,8 +647,15 @@ describe("NPC tự làm CHỜ DUYỆT (NPC_TU_LAM_CHO): trang duyệt có, game 
   it("bảng CHO_CASES khớp NPC_TU_LAM_CHO trong gen-assets.mjs", () => {
     const block = /const NPC_TU_LAM_CHO = \{([\s\S]*?)\n\};/.exec(SCRIPT_TEXT);
     expect(block, "không thấy NPC_TU_LAM_CHO").not.toBeNull();
-    const ids = [...block![1]!.matchAll(/^ {2}([a-z_]+): \{/gm)].map((m) => m[1]);
-    const mas = [...block![1]!.matchAll(/ma: "([A-Z]+-\d+)"/g)].map((m) => m[1]);
+    expect(block![1]).toContain("...NPC_UY_VAN_CHO");
+    // phần tách tệp (NPC-21..28) nối vào sau các mục viết tại chỗ
+    const uyVan = fs.readFileSync(
+      fileURLToPath(new URL("../scripts/npc-tu-lam/uy-van.mjs", import.meta.url)),
+      "utf-8",
+    );
+    const text = block![1]! + uyVan.slice(uyVan.indexOf("export const NPC_UY_VAN_CHO"));
+    const ids = [...text.matchAll(/^ {2}([a-z_]+): \{/gm)].map((m) => m[1]);
+    const mas = [...text.matchAll(/ma: "([A-Z]+-\d+)"/g)].map((m) => m[1]);
     expect(ids.map((id, i) => [id, mas[i]])).toEqual(CHO_CASES.map((c) => [...c]));
     // một NPC không được nằm ở CẢ hai bảng (bảng game thắng thì bản chờ không bao giờ được xem)
     for (const [id] of CHO_CASES) expect(CASES.map(([c]) => c)).not.toContain(id);
@@ -785,6 +800,93 @@ describe("NPC tự làm CHỜ DUYỆT (NPC_TU_LAM_CHO): trang duyệt có, game 
     expect(boxCho(id, 0x1d1a16, 12, 24, 25, 31)).toBe(3);
     expect(boxCho(id, 0xf3ecda, 12, 24, 25, 31)).toBe(3);
     expect(boxCho(id, 0x6a8ab0, 7, 24, 7, 12)).toBeGreaterThanOrEqual(10); // đai khăn nho sinh
+  });
+  it("Lão tiều phu (NPC-21): đòn gánh suốt bề ngang, HAI bó củi hai đầu, nón lá", () => {
+    const id = "lac_thanh_son";
+    const cot = new Set<number>();
+    for (let x = 0; x < 36; x++) if (boxCho(id, 0xd8b878, x, x, 17, 21)) cot.add(x);
+    // tay vịn và râu che bớt giữa đòn: đo hai ĐẦU chìa ra + tổng phần lộ
+    expect(Math.min(...cot)).toBeLessThanOrEqual(3);
+    expect(Math.max(...cot)).toBeGreaterThanOrEqual(32);
+    expect(cot.size).toBeGreaterThanOrEqual(14);
+    for (const [a, b] of [
+      [1, 7],
+      [28, 34],
+    ] as const)
+      expect(boxCho(id, 0xe6c792, a, b, 22, 26), `đầu củi ${a}`).toBeGreaterThanOrEqual(4);
+    expect(boxCho(id, 0xd9c079, 6, 30, 2, 10)).toBeGreaterThanOrEqual(30);
+  });
+
+  it("Đô úy (NPC-22): áo choàng đỏ xoè HAI bên, đao chống giữa người, giáp vảy; khác quan úy cầm giáo", () => {
+    const id = "do_uy_uy_van";
+    expect(boxCho(id, 0xa82c2c, 1, 9, 24, 37)).toBeGreaterThanOrEqual(20);
+    expect(boxCho(id, 0x7c1c22, 27, 34, 24, 37)).toBeGreaterThanOrEqual(12);
+    expect(boxCho(id, 0xd4dee6, 16, 20, 29, 36)).toBeGreaterThanOrEqual(10);
+    expect(boxCho(id, 0xd23434, 14, 21, 1, 5)).toBeGreaterThanOrEqual(6); // ngù đỏ
+  });
+
+  it("Đàm bà (NPC-23): BA đèn lồng đỏ tách nhau, mặt bà lão (nếp má, không râu), tóc bạc dưới khăn", () => {
+    const id = "dam_ba";
+    for (const [x0, x1, y0, y1] of [
+      [26, 34, 7, 13],
+      [26, 34, 17, 23],
+      [2, 10, 30, 36],
+    ] as const)
+      expect(boxCho(id, 0xd42c24, x0, x1, y0, y1), `đèn ${x0},${y0}`).toBeGreaterThanOrEqual(14);
+    expect(boxCho(id, 0xe8a8a0, 14, 22, 16, 16)).toBe(0); // nếp má thay má hồng
+    expect(boxCho(id, 0xe8e4dc, 13, 22, 10, 10)).toBeGreaterThanOrEqual(8);
+    expect(boxCho(id, 0xb04a38, 14, 21, 11, 16)).toBe(0); // khăn không tràn xuống mặt
+  });
+
+  it("Lính mài đao (NPC-24): đao dài CHÉO ngang người, lửa mài bắn ra, đuôi ngựa + dải đỏ, sẹo", () => {
+    const id = "co_tan";
+    let [x0, x1] = [99, -1];
+    for (let x = 0; x < 36; x++)
+      if (boxCho(id, 0xf2f8fc, x, x, 20, 32)) [x0, x1] = [Math.min(x0, x), Math.max(x1, x)];
+    expect(x1 - x0).toBeGreaterThanOrEqual(16);
+    expect(boxCho(id, 0xffe08a, 27, 34, 14, 21)).toBeGreaterThanOrEqual(2);
+    expect(boxCho(id, 0x1f1c1e, 5, 10, 1, 9)).toBeGreaterThanOrEqual(8);
+    expect(boxCho(id, 0xa8584a, 20, 24, 14, 18)).toBeGreaterThanOrEqual(2);
+  });
+
+  it("Đạo cô dò tin (NPC-25): mạng che ngang nửa mặt, THẲNG mép dưới (không thành râu), mảnh sổ dính máu, phất trần", () => {
+    const id = "dao_co_do_tin";
+    expect(boxCho(id, 0xf4f0ff, 12, 23, 15, 15)).toBeGreaterThanOrEqual(10);
+    expect(boxCho(id, 0x9c8cc8, 12, 23, 16, 18)).toBeGreaterThanOrEqual(18);
+    expect(boxCho(id, 0x9c8cc8, 12, 23, 20, 26)).toBe(0);
+    expect(boxCho(id, 0xefe2bc, 25, 33, 12, 23)).toBeGreaterThanOrEqual(20);
+    expect(boxCho(id, 0xb02430, 28, 33, 18, 23)).toBeGreaterThanOrEqual(3);
+    expect(boxCho(id, 0xf4f2fa, 2, 9, 21, 34)).toBeGreaterThanOrEqual(10);
+  });
+
+  it("Phong chủ (NPC-26): mũ quan HAI cánh vươn quá vai, sổ mở hai trang, bút lông", () => {
+    const id = "phong_chu";
+    for (const [a, b] of [
+      [3, 8],
+      [28, 32],
+    ] as const)
+      expect(boxCho(id, 0x1c181c, a, b, 7, 7), `cánh ${a}`).toBeGreaterThanOrEqual(5);
+    expect(boxCho(id, 0xf2e8cc, 5, 13, 22, 32)).toBeGreaterThanOrEqual(20);
+    expect(boxCho(id, 0xd8caa4, 13, 21, 22, 33)).toBeGreaterThanOrEqual(20);
+    expect(boxCho(id, 0x8a5f38, 22, 31, 14, 26)).toBeGreaterThanOrEqual(5);
+  });
+
+  it("Thợ rèn đồ đeo (NPC-27): hai mắt kính lúp trên trán, ngọc bội đỏ có LỖ giữa, đe con", () => {
+    const id = "tho_ren_uy_van";
+    expect(boxCho(id, 0x9fdcec, 13, 17, 6, 10)).toBeGreaterThanOrEqual(3);
+    expect(boxCho(id, 0x74b8cc, 19, 23, 6, 10)).toBeGreaterThanOrEqual(3);
+    expect(boxCho(id, 0xe0343c, 1, 8, 23, 30)).toBeGreaterThanOrEqual(8);
+    expect(boxCho(id, 0x4a0c18, 3, 7, 25, 29)).toBeGreaterThanOrEqual(1);
+    expect(boxCho(id, 0xc8d0d8, 25, 34, 28, 28)).toBeGreaterThanOrEqual(7);
+  });
+
+  it("Thợ rèn bến nước (NPC-28): lưỡi kiếm nung LỬA XANH dựng cao, chậu lửa ma, khăn vảy", () => {
+    const id = "tho_ren_ben_vong_xuyen";
+    let hang = 0;
+    for (let y = 2; y <= 22; y++) if (boxCho(id, 0x7ae8f8, 28, 33, y, y)) hang++;
+    expect(hang).toBeGreaterThanOrEqual(14);
+    expect(boxCho(id, 0x28b8d8, 2, 10, 20, 30)).toBeGreaterThanOrEqual(10);
+    expect(boxCho(id, 0xa4e4ec, 10, 25, 3, 10)).toBeGreaterThanOrEqual(10);
   });
 });
 
