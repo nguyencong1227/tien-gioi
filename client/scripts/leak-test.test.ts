@@ -302,3 +302,13 @@ describe("chờ texture lười trước mốc đầu (#2715)", () => {
     );
   });
 });
+
+describe("số texture ở hai mốc đo bỏ texture lười (#2740)", () => {
+  it("readMetrics lọc LEAK_LAZY_TEXTURES: máy một lõi tạo vệt chém ở pha đo không bị tính là rò", () => {
+    const src = readFileSync(new URL("./leak-test.mjs", import.meta.url), "utf8");
+    const read = src.slice(src.indexOf("const readMetrics = async"));
+    expect(read).toContain(
+      "filter((k) => !${JSON.stringify(LEAK_LAZY_TEXTURES)}.includes(k)).length",
+    );
+  });
+});

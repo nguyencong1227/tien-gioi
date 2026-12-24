@@ -7,7 +7,7 @@
 // A* 8 hướng, không cắt góc, có TRẦN số nút xét (không bao giờ tốn quá `NAV_MAX_NODES` nút một lần tìm). Không tới được đích (người đứng chỗ trùm không lọt tới) thì
 // trả đường tới nút GẦN đích nhất đã xét (`reached: false`), để người gọi biết mà không đứng im.
 // Dùng một bộ đệm chung cho mỗi bản đồ (không cấp phát trong lúc tìm), tìm xong chép ra mảng riêng; an toàn vì Node chạy một luồng và `findPath` không `await`.
-import { TILE, type GameMap } from "@tien-gioi/shared";
+import { BLOCKING, TILE, type GameMap } from "@tien-gioi/shared";
 
 /** Khoảng cách giữa hai nút lưới (px): nửa ô. */
 export const NAV_CELL = TILE / 2;
@@ -40,12 +40,13 @@ export function squareFree(map: GameMap, x: number, y: number, r: number): boole
   const y1 = Math.floor((y + r) / TILE);
   for (let ty = y0; ty <= y1; ty++)
     for (let tx = x0; tx <= x1; tx++) if (isBlockedTile(map, tx, ty)) return false;
-  return true;
+  // vật đặt tay (#2663) có thể nhỏ hơn ô: so đúng chữ nhật, không quy về cả ô (kẻo bít lối cửa hẹp)
+  return !map.propBlocked(x, y, r);
 }
 
 function isBlockedTile(map: GameMap, tx: number, ty: number): boolean {
-  // `isBlockedPx` đã coi ngoài bản đồ là đá; lấy tâm ô để tra đúng ô (tx, ty)
-  return map.isBlockedPx(tx * TILE + TILE / 2, ty * TILE + TILE / 2);
+  // `tileAt` đã coi ngoài bản đồ là đá
+  return BLOCKING.has(map.tileAt(tx, ty));
 }
 
 /**

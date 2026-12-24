@@ -621,11 +621,11 @@ function quyHoaPheHon(k) {
   // năm đường bay: từ mồ vòng lên rồi chụm vào mồi ở bên phải
   const [tx, ty] = [92, 52];
   const D = [
-    cong([22, 104], [2, 58], [34, 14], [tx - 6, ty - 14], 60),
-    cong([30, 104], [22, 60], [56, 40], [tx - 12, ty - 2], 60),
-    cong([54, 106], [40, 74], [72, 70], [tx - 9, ty + 11], 60),
-    cong([58, 106], [98, 104], [106, 84], [tx + 2, ty + 15], 60),
-    cong([26, 104], [44, 96], [48, 6], [tx + 6, ty - 15], 60),
+    cong([22, 104], [2, 58], [34, 14], [tx - 13, ty - 17], 60),
+    cong([30, 104], [14, 74], [48, 54], [tx - 21, ty + 2], 60),
+    cong([54, 106], [40, 74], [72, 70], [tx - 13, ty + 19], 60),
+    cong([58, 106], [98, 104], [106, 84], [tx + 7, ty + 20], 60),
+    cong([26, 104], [44, 96], [48, 6], [tx + 7, ty - 20], 60),
   ];
   const T = [0.06, 0.26, 0.5, 0.76, 1, 1, 1, 1][k];
   // vệt lạnh: đường băng mảnh có gai sương
@@ -648,13 +648,42 @@ function quyHoaPheHon(k) {
         net(m, [a[j], doi(...a[j], h + s * 2.1, 4)], () => 0.6, [[0, 0xc8ecfc, 235]], mo);
     }
   });
-  // mồi: đốm hồn trắng, bị ngoạm nhỏ dần
-  const hon = [0, 5, 7, 8, 7, 4.4, 0, 0][k];
-  if (hon)
-    m.do(new Truong(m.w, m.h).cham(tx, ty, hon, 1), [
-      [0.35, 0xffffff, 255],
-      [0, 0xd8e4f4, 235],
+  // mồi: HỒN NGƯỜI trắng mặt hốt hoảng, hai tay giơ, đuôi khói; bị ngoạm nhỏ dần
+  const hon = [0.7, 0.9, 1, 1, 0.8, 0.45, 0, 0][k];
+  if (hon) {
+    const H = new Truong(m.w, m.h);
+    const P = (u, v) => [tx + u * hon + (k % 2 ? 0.6 : -0.6), ty + v * hon];
+    H.cham(...P(0, -8), 7.4 * hon, 1);
+    H.net(
+      cong(P(0, -3), P(-1, 8), P(5, 17)),
+      (t) => (6.4 * (1 - t) + 0.8) * hon,
+      () => 1,
+    );
+    for (const e of [-1, 1])
+      H.net(
+        cong(P(e * 3, 0), P(e * 10, 1), P(e * 11, -8)),
+        (t) => (2.7 - t) * hon,
+        () => 1,
+      );
+    m.do(H, [
+      [0.4, 0xffffff, 255],
+      [0.2, 0xb8cce8, 255],
+      [0, 0x5c74a4, 255],
     ]);
+    const M = new Truong(m.w, m.h);
+    for (const e of [-1, 1]) M.cham(...P(e * 2.7, -9), 1.7 * hon, 1);
+    M.cham(...P(0, -4.6), 1.9 * hon, 1);
+    if (k < 5) m.do(M, [[0, 0x283c64, 255]]);
+    // tóc dài xoã hai bên
+    for (const [u, h] of [
+      [-6.4, 3],
+      [6.4, 1],
+      [-4.6, 7],
+    ])
+      net(m, cong(P(0, -15.4), P(u * 1.25, -14), P(u, h)), (t) => (1.9 - t * 1.3) * hon, [
+        [0, 0x344468, 255],
+      ]);
+  }
   // ma trơi: ngọn lửa xanh có mặt quỷ
   if (k < 7)
     D.forEach((d, i) => {
@@ -717,7 +746,7 @@ function maTraoPheHuyet(k) {
     [0.18, 0xb0102c, 255],
     [0, 0x4c0420, 255],
   ];
-  const G = [-0.4, -0.22, 0.12, 0.5, 0.74, 0.74, 0.74, 0.74][k];
+  const G = [0.06, 0.2, 0.4, 0.6, 0.74, 0.74, 0.74, 0.74][k];
   const R = [44, 57, 70, 83, 95];
   // năm vệt cong theo tay: mép lửa
   if (k >= 1) {
@@ -760,58 +789,82 @@ function maTraoPheHuyet(k) {
         );
         giot(m, x, y + L + 2, 1.9, PI / 2, mo);
       }
-  // bàn tay quỷ: cổ tay phía người dùng, ngón chĩa theo chiều quét
+  // bàn tay quỷ nhìn từ MU TAY: ngón chĩa theo chiều quét, mỗi đầu ngón trên một vệt; cổ tay kéo phía sau, tan thành lửa
   if (k <= 4) {
     const n = new Man(m.w, m.h);
-    const g0 = G - 0.4; // hướng của mu bàn tay; đầu ngón đi trước, ở góc G
-    const C = (r, g) => doi(nx, ny, g, r);
+    const g0 = G - 0.5;
+    const O = doi(nx, ny, g0, 71); // hàng khớp gốc ngón
+    // u: ngang ra phía ngoài, v: tới theo chiều quét
+    const Q = (u, v, q) => [O[0] + u * cos(g0) - v * sin(g0), O[1] + u * sin(g0) + v * cos(g0), q];
     const DA = (x, y, e) => (e < 2 ? 0xb83440 : nhieu(x / 4, y / 4, 3) > 0.6 ? 0x5c1428 : 0x842034);
-    mang(n, [C(7, g0 - 1), C(48, g0 - 0.13), C(48, g0 + 0.13), C(7, g0 + 1)], DA, 0x240410);
+    const VIEN = [0, 0x240410, 255];
     const F = new Truong(m.w, m.h);
-    const dau = [];
-    // năm ngón XOÈ: gốc sát nhau trên mu tay, ngọn trúng năm vệt cào
-    R.forEach((r, i) => {
-      const goc = C(48 + i * 8.6, g0 + (i ? 0.08 : 0.04));
-      const khop = C(45 + i * 11.6, g0 + [0.17, 0.25, 0.27, 0.25, 0.18][i]);
-      const c = C(r, G - 0.07);
-      net(n, [goc, khop], () => 4.1, [
-        [0.34, 0x9c2838, 255],
-        [0, 0x240410, 255],
-      ]);
-      net(n, [khop, c], (t) => 3.7 - t * 0.9, [
-        [0.34, 0xb83440, 255],
-        [0, 0x240410, 255],
-      ]);
-      n.do(new Truong(m.w, m.h).cham(...khop, 2.2, 1), [[0, 0xdc6460, 255]]);
-      net(n, cong(c, C(r + 1, G), C(r - 2, G + 0.09)), (t) => 2.7 * (1 - t) + 0.4, [
-        [0.35, 0xf4dcc0, 255],
-        [0, 0x3c1c14, 255],
-      ]);
-      dau.push(c);
+    for (let i = 0; i < 6; i++)
+      F.net(
+        [Q(-10 + i * 4, -26), Q(-15 + i * 6 + bam(i, k) * 4, -33 - bam(k, i) * 9 - k * 2)],
+        (t) => 4.6 * (1 - t) + 0.4,
+        (t) => 1 - t * 0.6,
+      );
+    // ngón cái ở phía trong, thấp và choãi; bốn ngón dài, giữa dài nhất
+    const NG = [
+      [[-13, -15], [-25, -10], -0.4, 4.6],
+      [[-13, -1], [-15, 13], -0.05, 4.4],
+      [[-4, 1], [-2, 17], 0.02, 4.6],
+      [[5, 0], [10, 14], -0.03, 4.4],
+      [[13, -4], [21, 6], -0.13, 3.8],
+    ];
+    NG.forEach(([goc, khop, lui, r], i) => {
+      const c = doi(nx, ny, G - 0.1 + lui, R[i]);
+      const A = Q(...goc);
+      const B = Q(...khop);
+      net(n, [B, c], (t) => r - 0.3 - t * 1.1, [[0.62, 0xb83440, 255], [0.3, 0x842034, 255], VIEN]);
+      net(n, [A, B], (t) => r + 0.5 - t * 0.4, [[0.62, 0x9c2838, 255], [0.3, 0x842034, 255], VIEN]);
+      n.do(new Truong(m.w, m.h).cham(...B, 2.3, 1), [[0, 0xdc6460, 255]]);
+      const h = Math.atan2(c[1] - B[1], c[0] - B[0]);
+      net(
+        n,
+        [doi(...c, h, -1), doi(...c, h, 4), doi(...c, h + 0.25, 9)],
+        (t) => 2.7 * (1 - t) + 0.4,
+        [
+          [0.35, 0xf4dcc0, 255],
+          [0, 0x3c1c14, 255],
+        ],
+      );
     });
-    for (const c of dau) {
-      F.cham(...c, 6, 0.6);
-      ngon(F, c[0], c[1] - 1, 15 + bam(c[0], k) * 6, 4.2, -5);
-    }
     mang(
       n,
       [
-        C(43, g0 - 0.13),
-        C(60, g0 - 0.2),
-        C(78, g0 - 0.13),
-        C(86, g0),
-        C(78, g0 + 0.11),
-        C(60, g0 + 0.13),
-        C(43, g0 + 0.13),
+        Q(-8, -44),
+        Q(-8, -28),
+        Q(-15, -19),
+        Q(-17, -4),
+        Q(-9, 3),
+        Q(0, 4),
+        Q(10, 2),
+        Q(17, -4),
+        Q(14, -17),
+        Q(8, -28),
+        Q(8, -44),
       ],
       DA,
       0x240410,
     );
-    for (let i = 0; i < 4; i++)
-      net(n, [C(55 + i * 8, g0 + 0.07), C(53 + i * 6, g0 - 0.09)], () => 0.7, [[0, 0x3c0818, 230]]);
+    // gân mu bàn tay toả từ cổ tay tới khớp, khớp gồ sáng
+    for (const [u, v] of [
+      [-11, -2],
+      [-3, 0],
+      [5, -1],
+      [12, -5],
+    ]) {
+      net(n, [Q(u * 0.35, -23), Q(u, v - 3)], () => 0.8, [[0, 0x3c0818, 235]]);
+      n.do(new Truong(m.w, m.h).cham(...Q(u, v), 2.5, 1), [
+        [0.4, 0xdc6460, 255],
+        [0, 0xb83440, 255],
+      ]);
+    }
     const a = k === 4 ? 0.55 : 1;
     m.do(F, HUYET, a);
-    dan(m, n, (x) => a * kep((x - 2) / 14));
+    dan(m, n, (x, y) => a * kep(((x - O[0]) * -sin(g0) + (y - O[1]) * cos(g0) + 36) / 14));
   }
   return m;
 }

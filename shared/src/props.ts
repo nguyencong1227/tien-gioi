@@ -20,13 +20,13 @@ export interface PropKind {
 export const PROP_KINDS = {
   /** Lư tranh: chặn phần tường và hiên, mái đi ra sau được. */
   lu_tranh: { w: 64, h: 60, blocks: [{ x: -29, y: -28, w: 58, h: 28 }] },
-  /** Cửa thạch thất: hai trụ đá chặn, lối giữa rộng 24 px đi qua được. */
+  /** Cửa thạch thất: hai trụ đá chặn, lối giữa rộng 32 px (một ô; thân người 22 px nên còn 10 px để lách). */
   cua_that: {
     w: 64,
     h: 56,
     blocks: [
-      { x: -32, y: -24, w: 20, h: 24 },
-      { x: 12, y: -24, w: 20, h: 24 },
+      { x: -32, y: -24, w: 16, h: 24 },
+      { x: 16, y: -24, w: 16, h: 24 },
     ],
   },
   /** Trận đồ vẽ trên nền. */

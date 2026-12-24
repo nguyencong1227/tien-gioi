@@ -138,7 +138,8 @@ function veXoay(v, muc, k, truoc) {
       const g = (i / 420) * 2 * Math.PI;
       if (Math.sin(g) >= 0 !== truoc) continue;
       const f = (((i / 420 - k * 0.11 + tang * 0.13) * 3) % 3) + 3;
-      const day = 6.4 * m * (f % 1) ** 1.6 * co; // dày dần tới đầu dải
+      // dày dần tới đầu dải; nửa trước của hai tầng trên chỉ là sợi nước mảnh để không che thân
+      const day = (truoc && tang ? 2.2 : truoc ? 4.4 : 6.4) * m * (f % 1) ** 1.6 * co;
       if (day < 0.5) continue;
       const x = Math.round(38 + Math.cos(g) * 35.5 * co);
       const y = SO_DO.dat - 6 - cao + Math.sin(g) * 6.6 * co - day / 2 - (f % 1) * 2.4;
@@ -187,7 +188,7 @@ function ve(id, k) {
       continue;
     }
     const f = (d / dai - 0.2) / 0.75;
-    const cao = (3.4 + 9.4 * Math.sin(Math.PI * Math.min(1, f * 0.9 + 0.12)) ** 1.2) * cang;
+    const cao = (3.6 + 14 * Math.sin(Math.PI * Math.min(1, f * 0.9 + 0.12)) ** 1.2) * cang;
     const nga = 0.7 + (1.3 - cang) * 0.9 + 0.12 * Math.sin((t - f) * 2 * Math.PI);
     const l = Math.hypot(1, nga);
     const h = [(g.u[0] - g.t[0] * nga) / l, (g.u[1] - g.t[1] * nga) / l];

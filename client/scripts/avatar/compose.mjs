@@ -1,6 +1,7 @@
 // Bộ ghép THAM CHIẾU của mẫu nhân vật theo lớp (mục 81, #1996): ghép các lớp theo `Z_ORDER` + điểm neo, tô bằng bảng màu thật.
 // Client (Dev B, L2) ghép theo đúng cách này từ PNG lớp + bảng neo; ở đây chỉ dùng để dựng ảnh mẫu và kiểm thử.
 import { bodyLayer, headTileSize, MARKER, outfitLayer, RAMP, Z_ORDER } from "./layers.mjs";
+import { OUTFITS_TB } from "./ao-trang-bi.mjs";
 import { CHOANG, choangLayer } from "./ao-choang.mjs";
 import { haiLayer } from "./hai.mjs";
 import { kiemTile } from "./kiem.mjs";
@@ -205,7 +206,10 @@ export function frameLayers(S, look, dir, anim, f) {
       layer: outfitLayer(
         S,
         J,
-        OUTFITS[look.outfit] ?? OUTFITS_NT[look.outfit] ?? OUTFITS_SHOP[look.outfit],
+        OUTFITS[look.outfit] ??
+          OUTFITS_NT[look.outfit] ??
+          OUTFITS_SHOP[look.outfit] ??
+          OUTFITS_TB[look.outfit],
       ),
       x: 0,
       y: 0,

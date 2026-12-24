@@ -414,12 +414,12 @@ function ve(id, k0) {
           if (sau.s.alpha(a, b) && !v.dac(a, b)) v.s.set(a, b, sau.s.rgb(a, b), sau.s.alpha(a, b));
     }
     if (p.song === 5) {
-      // đổ sập: nước phủ nửa dưới, bọt tung lên phía trước
-      veSong(v, 66, 25, 18, 0.7, k, 0.9);
+      // đổ sập ra TRƯỚC mặt: chỉ phủ chân trước, thân và râu vẫn thấy
+      veSong(v, 70, 20, 13, 0.7, k, 0.9);
       for (let i = 0; i < 34; i++) {
         const g = -Math.PI * (0.05 + 0.9 * bam(i, 129));
         const l = 16 + bam(i, 130) * 22;
-        const [a, b] = [62 + Math.cos(g) * l, DAT - 8 + Math.sin(g) * l * 1.2];
+        const [a, b] = [66 + Math.cos(g) * l, DAT - 8 + Math.sin(g) * l * 1.2];
         if (a < 3 || a > W - 4 || b < 3) continue;
         v.phu(a, b, NUOC[4], 0.95);
         v.phu(a, b + 1, NUOC[3], 0.8);
