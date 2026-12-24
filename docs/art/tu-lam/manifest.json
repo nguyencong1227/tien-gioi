@@ -1776,6 +1776,110 @@
         }
       ]
     },
+    "HU-68": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-68/T.png",
+          "chu_thich": "Lôi Hỏa Chưởng (Lôi, cone): VẼ RIÊNG: chưởng đẩy ra, ba đường sấm dẫn trước, lửa chạy theo đúng đường sấm; cương thi trúng phải hoá than rồi tan tro",
+          "co_goc": [112, 172],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-69": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-69/T.png",
+          "chu_thich": "Âm Lôi Chấn Hồn (Lôi, fan): VẼ RIÊNG: sấm đen không ánh sáng đánh vào quả chuông khói, chuông lắc, bóng chuông rung nhoè hai bên; để lại lửa dấu hồn",
+          "co_goc": [164, 236],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-70": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-70/T.png",
+          "chu_thich": "Lôi Âm (Lôi, ground): VẼ RIÊNG: ấn đồng khắc sấm nện xuống, đất in dấu ấn sáng, tiếng sét dội từng vòng gãy khúc, sao choáng xoay",
+          "co_goc": [156, 156],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-71": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-71/T.png",
+          "chu_thich": "Tử Điện Xuyên Vân (Lôi, bolt): VẼ RIÊNG, 4 khung bay + 5 khung trúng: trâm tím kéo tia sét mảnh xuyên qua vành mây; trúng thì sét chạy rễ, trâm cắm rung",
+          "co_goc": [168, 104],
+          "so_khung": 9,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-72": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-72/T.png",
+          "chu_thich": "Thực Hồn Nhất Chỉ (Âm, cone): VẼ RIÊNG: ngón tay đen như nhúng mực chấm tới, mực loang thành vết bầm tím vàng ăn dần ra, hồn rỉ khói về đầu ngón",
+          "co_goc": [108, 140],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-73": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-73/T.png",
+          "chu_thich": "Tịch Dạ Phân Ảnh (Âm, fan): VẼ RIÊNG: màn đêm không trăng trùm xuống, một kiếm tách thành năm bóng kiếm đen; vết cắt mảnh như chỉ rồi rỉ máu",
+          "co_goc": [164, 240],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-74": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-74/T.png",
+          "chu_thich": "Thực Phách Âm Trảo (Âm, cone): VẼ RIÊNG: bàn tay xương tím móc vào đốm khí của địch, giật rách khí ra; đốm khí còn năm vết móng tím, tê cóng dần",
+          "co_goc": [112, 144],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-75": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-75/T.png",
+          "chu_thich": "Khô Mạch Đoạn Lưu (Âm, cone): VẼ RIÊNG: hình người lộ kinh mạch sáng, một chỉ điểm trúng ngực, mạch thâm đen dần từng đoạn ra tới tay chân, thân khô nứt",
+          "co_goc": [112, 152],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
     "HU-76": {
       "phuong_an": [
         {
