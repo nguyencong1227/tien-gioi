@@ -2,7 +2,18 @@
 
 Định dạng theo từng bản phát hành (thẻ `vX.Y.Z`). Số `#` là PR / issue trên GitHub.
 
-## [Chưa phát hành] — sau v0.7.0
+## [Chưa phát hành] — sau v0.7.1
+
+## [0.7.1] — 24/12/2026: bốn bản đồ yêu tộc còn lại đã có quái và trùm, giao diện tự làm bật mặc định, nguyên liệu và cách rèn yêu tộc (ngoại hình theo lớp, hiệu ứng FX bám neo, hiệu ứng cảnh quan và trùm thế giới vẫn TẮT / chưa nối)
+
+Bản phát hành theo QUYET_DINH_M3 mục 94.1 (người dùng đồng ý; "giữ nguyên cờ", lỗi thì vá tiến; quy trình mục 65 / 80). Giao thức KHÔNG đổi (`git diff v0.7.0..main -- shared/src/protocol.ts server/src/protocol.ts` RỖNG), không đổi `Dockerfile` / `docker-compose.yml`, không thêm biến môi trường.
+
+- **Người chơi THẤY:** (1) **giao diện tự làm bật mặc định** (`?gd=cu` quay lại giao diện cũ); (2) **Ma Xà Hoang, U Hùng Lĩnh, Liệt Hổ Hoang, Linh Viên Sơn đã có quái và trùm** (v0.7.0 mở nhưng trống); (3) NPC ở các trạm yêu tộc, ba việc phụ ở Mị Ảnh Trạm; (4) nguyên liệu riêng Hùng / Hổ / Viên / Xà và cách rèn thay thế; (5) trần tu vi việc phụ 4 -> 5 %, Hà lão sửa lời thoại thành nữ; (6) 28 icon vật phẩm tự làm; (7) tải lần đầu nhẹ hơn (nhiều bảng nạp lười).
+- **Người chơi KHÔNG thấy (mặc định TẮT / chưa nối):** ngoại hình theo lớp (`?avatar=lop`), hiệu ứng FX-01..06, hiệu ứng cảnh quan (`?sceneryfx=1`), cảnh quan riêng của U Hùng Lĩnh / Liệt Hổ Hoang / Linh Viên Sơn (`?scenery=1`), trùm thế giới theo giờ. Phần đổi mặc định (mục 94.4) vào bản sau.
+- **Bản chạy thật GIỮ NGUYÊN mọi cờ** `.env.production`; chỉ đổi `TIEN_GIOI_TAG`.
+- **Bằng chứng (đo ở đầu `d2260f44`; PR phát hành chỉ đổi số bản + CHANGELOG):** @@BANGCHUNG@@
+- **Triển khai:** `prod.sh backup` (kiểm `gzip -t`) TRƯỚC `prod.sh up 0.7.1`; kiểm `/health`, tên miền, log 5 phút.
+- **Quay lui:** ưu tiên VÁ TIẾN. Lùi ảnh về `0.7.0` KHÔNG trả lại dữ liệu đã bị làm sạch (vật phẩm / nhiệm vụ mới sẽ mất khi `0.7.0` nạp rồi lưu); chỉ `prod.sh restore` khi mất dữ liệu nặng, và báo người dùng.
 
 ### Máy chủ
 - **`docs/HUONG_DAN_NGUOI_CHOI.md`: bổ sung hai mục player-facing chưa phát hành (G, #2618; chỉ tài liệu, không đổi mã):** (1) mục "Cửa hàng, rèn, đổi đồ" thêm ghi chú về **công thức thay thế bằng nguyên liệu yêu tộc** — Lò Rèn cho trang bị Hóa Thần (tại Tuyết Đao Quan, nguyên liệu Hổ / Viên tộc) và Nguyên Anh (tại Hàn Vân Trạm, nguyên liệu Hùng tộc) có thể đổi một phần nguyên liệu sói sang nguyên liệu riêng (cùng đầu ra, cùng phí, vẫn cần một phần nguyên liệu sói); Bàn Phù có bốn công thức phù thay thế bằng nguyên liệu Xà tộc — trước đó hướng dẫn KHÔNG nhắc gì tới các công thức đã ra mắt này. (2) mục "Nhiệm vụ" thêm **ba việc phụ săn hồ ở Mị Ảnh Trạm** (Hồ Lâm Hải): "Tiếng cười dưới trăng" (Cung Vọng Nguyệt, Trúc Cơ), "Mật Hồ khử mị khí" (Cung Vọng Nguyệt, Kim Đan), "Lời của người đeo mặt" (Bà Diệp, Kim Đan trung kỳ), săn hồ lấy Da Hồ Lâm Hải / Mật Hồ / Châu Mị Hồ — trước đó chỉ nói chung "việc phụ: hạ trùm", trong khi Phụ lục đã ghi Hồ Lâm Hải "giao ba việc phụ" (mâu thuẫn nội bộ đã gỡ). Đối chiếu `shared/src/recipes.ts` (`HOA_THAN_COP_RECIPES` / `HOA_THAN_VIEN_RECIPES` / `NGUYEN_ANH_HUNG_RECIPES` / phù `*_xa`) và `shared/src/quests.ts`; `huong-dan-doc.test.ts` xanh (20/20), `check:content` sạch, prettier sạch.
