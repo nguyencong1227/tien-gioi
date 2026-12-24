@@ -492,6 +492,9 @@ const APPROACH_TRACE_KEEP = 3;
 
 /**
  * Áp sát cổng: lặp `moveTo` theo `approachByProgress` và ghi tóm tắt từng lượt vào `trace`. `stallMs` / `moveWaitMs` chỉ để test chạy nhanh.
+ * Lượt nào không gần cổng thêm được `APPROACH_MIN_GAIN_PX` thì từ lượt sau THÔI né quái (#2778): phạt né quái tính lại mỗi khung theo quái đang đi, nên hai đường vòng gần ngang giá
+ * đổi chỗ cho nhau và bot đi qua đi lại (đo trên CI và tái hiện cục bộ: ~6 km trong khung ~900x350 px, khoảng cách tới cổng gần như không đổi). Đường ngắn nhất theo địa hình không
+ * phụ thuộc quái nên không dao động; bot vẫn tự vệ và uống đan trong `moveTo`.
  */
 export async function approachPortal(
   room: Room,
@@ -501,8 +504,14 @@ export async function approachPortal(
   opts: { targetDist?: number; stallMs?: number; moveWaitMs?: number } = {},
 ): Promise<ApproachResult & { trace: string }> {
   const loops: string[] = [];
+  const dist = () => {
+    const me = room.state.players?.get(room.sessionId);
+    return me ? Math.hypot(me.x - portal.x, me.y - portal.y) : Infinity;
+  };
+  let avoidMonsters = true;
   const result = await approachByProgress({
     step: async () => {
+      const before = dist();
       const samples: ApproachSample[] = [];
       const take = () => {
         const s = approachSample(room);
@@ -521,15 +530,18 @@ export async function approachPortal(
           checkAbort();
           take();
         },
+        avoidMonsters,
       );
       take();
-      loops.push(`lượt ${loops.length + 1}: ${approachLoopSummary(samples)}`);
+      loops.push(
+        `lượt ${loops.length + 1}${avoidMonsters ? "" : " (đi thẳng)"}: ${approachLoopSummary(samples)}`,
+      );
+      // chưa đọc được vị trí (`Infinity`) thì chưa kết luận được gì
+      if (Number.isFinite(before) && !(dist() <= before - APPROACH_MIN_GAIN_PX))
+        avoidMonsters = false;
       return arrived;
     },
-    dist: () => {
-      const me = room.state.players?.get(room.sessionId);
-      return me ? Math.hypot(me.x - portal.x, me.y - portal.y) : Infinity;
-    },
+    dist,
     checkAbort,
     stallMs: opts.stallMs,
   });

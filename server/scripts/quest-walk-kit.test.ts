@@ -1860,10 +1860,56 @@ describe("quest-walk: chẩn đoán áp sát cổng (#2778)", () => {
     expect(r.loops).toBeGreaterThan(4);
     expect(r.trace).toMatch(/^lượt 1: \(100,100\)->\(100,100\) đi 0 px/);
     expect(r.trace).toContain("; ...; ");
-    expect(r.trace).toContain(`lượt ${r.loops}: `);
+    expect(r.trace).toContain(`lượt ${r.loops} (đi thẳng): `);
     // mẫu lấy trong TỪNG khung của moveTo, không chỉ một mẫu sau khi xong
     expect(r.trace).not.toContain(" 1 mẫu");
     expect(r.trace).toContain("seq 7->7, khí huyết 50, quái gần 1, gần nhất ho 50 px");
     expect(approachFailMessage("lac_ha_bac", r, "T")).toContain(`[đường đi: ${r.trace}] Toast: T`);
   });
+});
+
+describe("quest-walk: hết tiến thì thôi né quái (#2778)", () => {
+  const portal = { x: 1536, y: 112 };
+  /** Phòng giả chạy va chạm thật của Lạc Hà; mỗi input đi `step` px. `chaser`: một con quái luôn đứng chắn giữa bot và cổng (ca tất định của dao động do phạt né quái). */
+  const fakeRoom = (step: number, chaser: boolean) => {
+    const map = getMap(DEFAULT_MAP_ID)!;
+    const me = { x: 1504, y: 600, hp: 100, maxHp: 100, lastSeq: 0 };
+    const monster = { x: me.x, y: me.y - 200, hp: 10, kind: "ho", aggro: 400 };
+    return {
+      sessionId: "a",
+      state: {
+        players: new Map([["a", me]]),
+        monsters: new Map(chaser ? [["m", monster]] : []),
+      },
+      send: (type: string, m: { seq: number; dx: number; dy: number }) => {
+        if (type !== "input") return;
+        Object.assign(
+          me,
+          map.moveWithCollision(me.x, me.y, m.dx * step, m.dy * step, PLAYER_RADIUS),
+        );
+        me.lastSeq = m.seq;
+        monster.x = me.x;
+        monster.y = me.y - 200;
+      },
+    } as unknown as Parameters<typeof approachPortal>[0];
+  };
+
+  it("quái chắn đường đi theo bot: lượt né quái không tiến, lượt sau đi thẳng và tới cổng", async () => {
+    const r = await approachPortal(fakeRoom(8, true), portal, DEFAULT_MAP_ID, () => {}, {
+      moveWaitMs: 2500,
+      stallMs: 8000,
+    });
+    expect(r.trace).toContain("lượt 2 (đi thẳng): ");
+    expect(r.arrived).toBe(true);
+  }, 20_000);
+
+  it("lượt chưa tới nhưng CÓ tiến thì vẫn né quái (ca âm)", async () => {
+    const r = await approachPortal(fakeRoom(8, false), portal, DEFAULT_MAP_ID, () => {}, {
+      moveWaitMs: 2500,
+      stallMs: 8000,
+    });
+    expect(r.arrived).toBe(true);
+    expect(r.loops).toBeGreaterThan(1);
+    expect(r.trace).not.toContain("đi thẳng");
+  }, 20_000);
 });
