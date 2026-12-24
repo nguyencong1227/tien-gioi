@@ -1,0 +1,107 @@
+import { describe, expect, it } from "vitest";
+import { PLAYER_RADIUS } from "./game";
+import { ARENA_MAPS, DUNGEON_MAPS, GameMap, MAPS, PROCEDURAL_MAPS, type MapDef } from "./map";
+import { PROP_KINDS, type PropDef } from "./props";
+
+const R = PLAYER_RADIUS;
+/** Bản đồ trống toàn cỏ 40x40 ô: mọi ô chặn đo được đều do vật. */
+const def = (props?: readonly PropDef[]): MapDef => ({
+  id: "gia",
+  name: "Giả",
+  seed: 1,
+  w: 40,
+  h: 40,
+  town: { cx: 20, cy: 32, r: 3 },
+  tiles: new Uint8Array(1600),
+  props,
+});
+const at = (kind: PropDef["kind"], x = 640, y = 400): PropDef => ({ id: kind, kind, x, y });
+
+describe("vật đặt tay (#2663)", () => {
+  it("kích thước theo mẫu #2742, vùng chặn gọn trong hình", () => {
+    expect([PROP_KINDS.lu_tranh.w, PROP_KINDS.lu_tranh.h]).toEqual([64, 60]);
+    expect([PROP_KINDS.cua_that.w, PROP_KINDS.cua_that.h]).toEqual([64, 56]);
+    expect([PROP_KINDS.tran_do.w, PROP_KINDS.tran_do.h]).toEqual([96, 72]);
+    for (const k of Object.values(PROP_KINDS))
+      for (const b of k.blocks) {
+        expect(b.x).toBeGreaterThanOrEqual(-k.w / 2);
+        expect(b.x + b.w).toBeLessThanOrEqual(k.w / 2);
+        expect(b.y).toBeGreaterThanOrEqual(-k.h);
+        expect(b.y + b.h).toBeLessThanOrEqual(0);
+      }
+  });
+
+  it("lư chặn tường, mái thì đi ra sau được; biên trùng đúng cạnh", () => {
+    const m = new GameMap(def([at("lu_tranh")]));
+    expect(m.isBlockedPx(640, 390)).toBe(true);
+    expect(m.isBlockedPx(611, 372)).toBe(true);
+    expect(m.isBlockedPx(610, 390)).toBe(false);
+    expect(m.isBlockedPx(668, 390)).toBe(true);
+    expect(m.isBlockedPx(669, 390)).toBe(false);
+    expect(m.circleBlocked(669 + R, 390, R)).toBe(false);
+    expect(m.circleBlocked(669 + R - 0.5, 390, R)).toBe(true);
+    expect(m.isBlockedPx(640, 400)).toBe(false);
+    expect(m.isBlockedPx(640, 350)).toBe(false);
+    expect(m.circleBlocked(611 - R, 390, R)).toBe(true);
+    expect(m.circleBlocked(611 - R - 0.5, 390, R)).toBe(false);
+    expect(m.circleBlocked(640, 400 + R, R)).toBe(false);
+  });
+
+  it("đi vào lư bị dừng và trượt dọc tường", () => {
+    const m = new GameMap(def([at("lu_tranh")]));
+    const p = m.moveWithCollision(640, 415, 5, -10, R);
+    expect(p).toEqual({ x: 645, y: 415 });
+  });
+
+  it("cửa thất: đi lọt lối giữa, đụng hai trụ", () => {
+    const m = new GameMap(def([at("cua_that")]));
+    let p = { x: 640, y: 440 };
+    for (let i = 0; i < 10; i++) p = m.moveWithCollision(p.x, p.y, 0, -8, R);
+    expect(p.y).toBe(360);
+    // trụ hẹp hơn đường kính: đứng trùm lên trụ mà 5 điểm mẫu đều ở ngoài vẫn phải bị chặn
+    expect(m.circleBlocked(640 - 22, 388, R)).toBe(true);
+    expect(m.circleBlocked(640 + 22, 388, R)).toBe(true);
+    expect(m.circleBlocked(640, 420, 40)).toBe(true);
+  });
+
+  it("trận đồ đi qua được và vật không đổi ô nào", () => {
+    const m = new GameMap(def([at("tran_do")]));
+    for (let y = 328; y <= 400; y += 4)
+      for (let x = 592; x <= 688; x += 4) expect(m.circleBlocked(x, y, R)).toBe(false);
+    const co = new GameMap(def([at("lu_tranh")]));
+    expect(co.tiles).toEqual(new GameMap(def()).tiles);
+    expect(co.props).toHaveLength(1);
+  });
+
+  it("bản đồ hiện có không có vật đặt tay nào", () => {
+    for (const d of [...MAPS, ...PROCEDURAL_MAPS, ...DUNGEON_MAPS, ...ARENA_MAPS])
+      expect(d.props, d.id).toBeUndefined();
+  });
+
+  it.each([
+    ["loại lạ", [{ id: "a", kind: "constructor" as never, x: 640, y: 400 }], /loại lạ/],
+    ["id trùng", [at("tran_do"), at("tran_do", 200, 200)], /trùng/],
+    ["ra ngoài", [at("lu_tranh", 40, 400)], /nằm gọn/],
+    ["toạ độ NaN", [at("lu_tranh", NaN, 400)], /hữu hạn/],
+    ["chặn trấn", [at("lu_tranh", 640, 1040)], /tâm trấn/],
+  ])("từ chối %s", (_, props, re) => {
+    expect(() => new GameMap(def(props))).toThrow(re);
+  });
+
+  it("từ chối vật chặn cổng", () => {
+    const portals = [
+      {
+        id: "p",
+        name: "P",
+        x: 640,
+        y: 390,
+        r: 32,
+        safeR: 96,
+        spawn: { x: 640, y: 440 },
+        toMap: "x",
+        toPortal: "y",
+      },
+    ];
+    expect(() => new GameMap({ ...def([at("lu_tranh")]), portals })).toThrow(/cổng p/);
+  });
+});

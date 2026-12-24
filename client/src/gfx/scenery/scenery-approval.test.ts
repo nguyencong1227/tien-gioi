@@ -25,7 +25,7 @@ describe("cảnh quan chờ duyệt", () => {
     const i = scene.indexOf("  private startScenery() {");
     const body = scene.slice(i, scene.indexOf("\n  }\n", i));
     const gate = body.search(
-      /if \(!explicit && sceneryAwaitingApproval\(id\)\) \{\s*drop\("[^"]+"\);\s*return;\s*\}/,
+      /if \(!explicit && sceneryAwaitingApproval\(artId\)\) \{\s*drop\("[^"]+"\);\s*return;\s*\}/,
     );
     expect(gate).toBeGreaterThan(0);
     expect(gate).toBeLessThan(body.indexOf("packs().fileUrl("));

@@ -27,6 +27,9 @@ Dự báo TRƯỚC khi người dùng tick hàng loạt tờ nhiều khung (QUYE
 | Cao | 256 MB | 49,68 MB | 110,97 MB, đạt | 56,74 MB, đạt |
 | Rất cao | 512 MB | 62,38 MB | 123,67 MB, đạt | 69,44 MB, đạt |
 
+## Quyết định (A, 24/12, #2744)
+Làm theo đề xuất B: **vào bản đồ khác thì gỡ gói chuyển động bản đồ cũ**; không nâng ngân sách bậc Vừa, không hạ hình. Đã làm ở client (`WorldScene.releaseMotionPacks`, xem `docs/QUAI_NHIEU_KHUNG.md` mục 5). Ba lưu ý của A: (1) texture nạp theo GÓI nên phải cộng nguyên gói theo `pack.maps`, gói nên chia theo bản đồ / họ; (2) `mapKinds` phải gồm quái con trùm triệu hồi (`summon`) và trùm thế giới (đã thêm ở `motion-budget.ts`); (3) khi gỡ phải huỷ sprite / `motion` quái bản đồ cũ trước `textures.remove` và quay lại bản đồ phải nạp lại được (đã làm: gỡ sau `clearEntities`, ca Chrome thật quay lại). Còn lại: chỉnh `checkWorstCaseTextureMemoryByTier` tính riêng gói chuyển động theo bản đồ khi có gói thật (nếu không `check:budget` vẫn cộng dồn mọi gói `atlas` và đỏ ở bậc Vừa).
+
 ## Kết luận và đề xuất cho A (A chốt)
 - Bậc Cao và Rất cao đủ chỗ ở cả hai cách. **Bậc Vừa vượt ngân sách 80 MB nếu cộng dồn** (vượt từ ~84 MB khi gói hết 84 loài đã vẽ, tới ~105 MB khi vẽ đủ 110 loài), còn theo bản đồ thì còn thừa ~30 MB.
 - Đề xuất B: **client gỡ gói chuyển động của bản đồ cũ khi vào bản đồ khác** (một thay đổi nhỏ ở `WorldScene` / `mon-motion-pack.ts`: `textures.remove` khoá `atlas-mot-<tên>` mà bản đồ mới không cần, xoá `motionOf` loài đó; vào lại thì nạp từ bộ nhớ đệm trình duyệt / service worker, mỗi gói <= 256 KB). Ca xấu nhất thành "theo bản đồ" (~50 MB ở bậc Vừa), không cần nâng ngân sách, không hạ chất lượng hình.

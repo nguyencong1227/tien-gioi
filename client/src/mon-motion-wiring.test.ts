@@ -96,6 +96,58 @@ describe("WorldScene: quái nhiều khung", () => {
     );
   });
 
+  it("đổi bản đồ (#2744, A chốt): changeMap gỡ gói chuyển động bản đồ cũ SAU attachRoom (đã clearEntities) và TRƯỚC khi xin gói bản đồ mới", () => {
+    const c = body("public changeMap(");
+    const att = c.indexOf("this.attachRoom(room);");
+    const rel = c.indexOf("this.releaseMotionPacks();");
+    const want = c.indexOf("this.wantMotionPack(pack);");
+    expect(att).toBeGreaterThan(-1);
+    expect(rel).toBeGreaterThan(att);
+    expect(want).toBeGreaterThan(rel);
+    const r = body("public releaseMotionPacks(");
+    expect(r).toContain("motionPacksToRelease(list, this.map.def.id, live)");
+    expect(r).toContain("this.motionOf.delete(kind)"); // loài trong gói về đường cũ
+    expect(r).toContain("this.motionAsking.delete(pack.name)");
+    expect(r).toContain("this.motionTries.delete(pack.name)"); // quay lại bản đồ được xin gói lại từ đầu
+    expect(r).toContain("packs().release(pack.packId)");
+    expect(r).toContain("releaseMotionTextures(this, pack)");
+    // clearEntities chạy TRƯỚC: không ai còn vẽ bằng texture sắp gỡ
+    const attach = body("public attachRoom(");
+    expect(attach).toContain("this.clearEntities();");
+  });
+
+  it("xác quái đang gục (A, review #2757): mọi nhánh gục theo dõi bằng trackDying, endDying thay root.destroy trực tiếp, clearEntities huỷ xác TRƯỚC khi huỷ quái, gói còn cần khi còn xác", () => {
+    const sync = scene.slice(
+      scene.indexOf("private syncMonsters("),
+      scene.indexOf("private syncBossBar("),
+    );
+    expect((sync.match(/this\.trackDying\(e, \[/g) ?? []).length).toBe(3); // chuỗi chết nhiều khung, hoạt ảnh cũ, tan nhỏ dần
+    expect(sync).not.toMatch(/onComplete: \(\) => e\.root\.destroy\(\)/);
+    expect((sync.match(/onComplete: \(\) => this\.endDying\(e\)/g) ?? []).length).toBe(3);
+    const r = body("private reapDying(");
+    expect(r).toContain("t.remove()"); // dừng cả bộ đếm `addCounter` (killTweensOf(root) không bắt được)
+    expect(r).toContain("e.root.destroy()");
+    expect(r).toContain("this.dying.clear()");
+    const c = body("private clearEntities(");
+    expect(c.indexOf("this.reapDying()")).toBeGreaterThanOrEqual(0);
+    expect(c.indexOf("this.reapDying()")).toBeLessThan(c.indexOf("this.players"));
+    expect(body("private liveMonsterKinds(")).toContain("of this.dying");
+    expect(body("private endDying(")).toContain("this.dying.delete(e)");
+  });
+
+  it("gói về MUỘN sau khi đã sang bản đồ khác: installMotionDefs không cài mà gỡ ngay (quái SỐNG thuộc gói thì giữ)", () => {
+    const t = body("private installMotionDefs(");
+    expect(t).toContain("this.motionPackReleasable(pack)");
+    expect(t.indexOf("this.motionPackReleasable(pack)")).toBeLessThan(
+      t.indexOf("this.installMotion(kind, def, pack.key)"),
+    );
+    expect(t).toContain("this.releaseMotionPacks([pack])");
+    expect(body("private motionPackReleasable(")).toContain(
+      "motionPacksToRelease([pack], this.map.def.id, this.liveMonsterKinds())",
+    );
+    expect(body("private liveMonsterKinds(")).toContain("this.monsters.values()");
+  });
+
   it("gục: quái có motion + động tác die + không giảm chuyển động thì chơi chuỗi chết của loài theo giờ (markDie, dieMs) rồi mờ dần; không thì đường cũ", () => {
     const d = scene.slice(scene.indexOf('if (e.motion?.has("die") && !animReducedMotion()) {'));
     const die = d.slice(0, d.indexOf("} else if (dieKey"));
