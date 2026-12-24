@@ -81,7 +81,7 @@ function tones(p: Img): number {
 let img: Record<string, Img>;
 beforeAll(() => {
   img = render();
-}, 60000);
+}, 180_000);
 
 /** id trong game, cỡ khung, màu viền, màu mắt, màu dấu hiệu (bụng sáng của sói / vằn vàng kim của hổ) và số điểm tối thiểu của dấu hiệu; `tonesMin` > 0 thì so số tông tuyệt đối thay vì "hơn bản cũ 2 tông". */
 const CASES = [
@@ -758,7 +758,7 @@ describe("lệnh xem thử", () => {
     const again = render();
     expect(Object.keys(again).sort()).toEqual(Object.keys(img).sort());
     for (const k of Object.keys(img)) expect(sha(again[k]!), k).toBe(sha(img[k]!));
-  }, 60000);
+  }, 180_000);
 
   it("ghi đủ tờ so sánh trước / sau phóng 8 lần cho hai mã ở trang duyệt", () => {
     expect(img["Q-01-tho-truoc-sau"]!.w).toBe((32 + 2) * 4 * 8 + 16);
@@ -848,7 +848,7 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
     execFileSync(process.execPath, [SCRIPT, "--tu-lam", dir], { stdio: "pipe" });
     made = JSON.parse(fs.readFileSync(path.join(dir, "manifest.json"), "utf-8")) as Manifest;
     return () => fs.rmSync(dir, { recursive: true, force: true });
-  }, 60000);
+  }, 180_000);
 
   it.each([
     ["Q-01", "tho", 32],

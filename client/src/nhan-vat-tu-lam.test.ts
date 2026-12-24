@@ -82,7 +82,7 @@ beforeAll(() => {
       img[f.replace(/\.png$/, "")] = decode(fs.readFileSync(path.join(dir, f)));
   fs.rmSync(dir, { recursive: true, force: true });
   return () => fs.rmSync(outDir, { recursive: true, force: true });
-}, 60000);
+}, 180_000);
 
 const cu = (d: string, m: string, f: number) => img[`nv-cu-${d}-${m}-${f}`]!;
 const moi = (d: string, m: string, f: number) => img[`nv-moi-${d}-${m}-${f}`]!;

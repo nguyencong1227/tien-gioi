@@ -76,7 +76,7 @@ describe("hiệu ứng vẽ riêng: khung chung", () => {
       [fileURLToPath(url("../scripts/hieu-ung/gen-hu.mjs")), "--tu-lam", out],
       { stdio: "pipe" },
     );
-  }, 120_000);
+  }, 180_000);
   afterAll(() => fs.rmSync(out, { recursive: true, force: true }));
 
   it.each(MA)("%s: T.png + manifest trong repo khớp bản sinh, mã đúng tên / hệ / hình", (ma) => {

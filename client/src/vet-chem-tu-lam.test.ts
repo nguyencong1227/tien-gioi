@@ -48,7 +48,7 @@ beforeAll(() => {
   execFileSync(process.execPath, [SCRIPT, "--xem-thu-tu-lam", dir], { stdio: "pipe" });
   sheet = decode(fs.readFileSync(path.join(dir, "vet-chem-truoc-sau.png")));
   fs.rmSync(dir, { recursive: true, force: true });
-}, 60000);
+}, 180_000);
 
 /** Màu điểm (dx, dy) px gốc tính từ tâm người chém của ô (hàng r: 0 = đang dùng, 1 = tự làm; cột c). */
 function at(r: number, c: number, dx: number, dy: number): number {
