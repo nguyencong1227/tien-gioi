@@ -311,6 +311,11 @@ export interface Soul {
    * ghi bởi máy chủ trong `SoulStore.update` (nguyên tử) qua `towerRecordWin`, đọc qua `sanitizeTower` (đã nằm trong `sanitizeSoul`).
    */
   tower?: SoulTower;
+  /**
+   * Sổ truyền thừa vùng ẩn (#2663, `docs/THIET_KE_VUNG_AN.md` mục 5): id các vùng linh hồn này ĐÃ nhận, giữ qua mọi kiếp. TUỲ CHỌN (file cũ không có = chưa nhận gì). Máy chủ ghi
+   * trong `SoulStore.update` TRƯỚC khi trao thưởng; KHÔNG nằm trong `soulView` (không lộ vùng cho client).
+   */
+  heritage?: string[];
   createdAt: string;
   updatedAt: string;
 }
@@ -336,6 +341,16 @@ export function newSoul(id: string, now: string): Soul {
 const intIn = (v: unknown, lo: number, hi: number): number =>
   typeof v === "number" && Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.floor(v))) : lo;
 const str = (v: unknown, max: number): string => (typeof v === "string" ? v.slice(0, max) : "");
+
+/** Trần số dòng sổ truyền thừa: lớn hơn nhiều số vùng thật (cắt mất dòng là cho nhận lại). */
+export const HERITAGE_MAX = 256;
+
+/** Sổ truyền thừa từ file lưu: chuỗi không rỗng, tối đa 64 ký tự, không trùng. KHÔNG lọc id lạ (danh sách vùng chỉ máy chủ biết; vùng tạm gỡ rồi mở lại không được cho nhận lần hai). */
+function sanitizeHeritage(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  const ids = raw.filter((v): v is string => typeof v === "string" && v !== "" && v.length <= 64);
+  return [...new Set(ids)].slice(0, HERITAGE_MAX);
+}
 
 /**
  * Đọc chân linh từ file lưu: không tin giá trị trong file. Số hữu hạn và kẹp về khoảng, bỏ id mục / xuất thân lạ,
@@ -384,6 +399,8 @@ export function sanitizeSoul(raw: unknown, now = ""): Soul | null {
   if (wardrobe) soul.wardrobe = wardrobe;
   const tower = sanitizeTower(r.tower); // mục 83: tuỳ chọn, không tin file
   if (tower) soul.tower = tower;
+  const heritage = sanitizeHeritage(r.heritage); // #2663: tuỳ chọn, không tin file
+  if (heritage.length > 0) soul.heritage = heritage;
   soul.updatedAt = str(r.updatedAt, 40) || soul.createdAt;
   return soul;
 }
