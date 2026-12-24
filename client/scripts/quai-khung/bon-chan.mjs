@@ -22,6 +22,7 @@ export function xuong(id, k, sd) {
   const lung = xoay([mx, my - p.gu]);
   const gocCo = sd.co[1] + p.co_ + p.nghieng;
   const dau = [vai[0] + Math.cos(gocCo) * sd.co[0], vai[1] - 2 - Math.sin(gocCo) * sd.co[0]];
+  if (sd.dauSan) dau[1] = Math.min(dau[1], sd.dauSan); // loài cúi đầu: lúc gục đầu gối lên đất, không lún
   const chan = p.chan.map((f, i) => {
     const truoc = i % 2 === 0;
     const xa = i >= 2;

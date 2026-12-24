@@ -38,7 +38,7 @@ function duoi(v, L, x) {
     const [a, b] = dot[i];
     const rr = r[i + 1];
     dot.push([
-      Math.max(rr + 1.4, a + Math.cos(h) * dai[i]),
+      Math.max(rr + 2.4, a + Math.cos(h) * dai[i]),
       Math.min(L.soDo.dat - rr, b - Math.sin(h) * dai[i]),
     ]);
     h += cong - p.duoiCong * 0.4 - p.duoi * 0.2;

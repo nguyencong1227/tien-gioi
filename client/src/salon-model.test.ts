@@ -7,6 +7,7 @@ import {
   LOOK_MODE_KEYS,
   LOOK_PALETTE_MAX,
   LOOK_SALON_FEE,
+  SKIN_TONE_COUNT,
   decodeLook,
   defaultLook,
   encodeLook,
@@ -66,9 +67,16 @@ const labels = (g: Gender, owned: ReadonlySet<string> = NONE, key: "face" | "hai
   salonOptions(key, g, owned, TABLE).map((o) => o.label);
 
 describe("salon-model: lựa chọn ở Thợ Tóc", () => {
-  it("ô đổi được lấy từ shared (mặt, màu mắt, tóc, màu tóc), không chép lại", () => {
+  it("ô đổi được lấy từ shared (da, mặt, màu mắt, tóc, màu tóc; da từ #2658), không chép lại", () => {
     expect(SALON_KEYS).toBe(LOOK_MODE_KEYS.salon);
-    expect([...SALON_KEYS]).toEqual(["face", "eyeColor", "hair", "hairColor"]);
+    expect([...SALON_KEYS]).toEqual(["skin", "face", "eyeColor", "hair", "hairColor"]);
+  });
+
+  it("tông da (#2658): cả bảng như màu mắt / màu tóc, không phụ thuộc kho; có trong ô chọn được", () => {
+    expect(salonOptions("skin", "nu", NONE, TABLE).map((o) => o.value)).toEqual(
+      Array.from({ length: SKIN_TONE_COUNT }, (_, i) => i),
+    );
+    expect(salonPickableKeys("nam", NONE, TABLE)[0]).toBe("skin");
   });
 
   it("ô bảng màu: cả bảng (0..max), không phụ thuộc kho", () => {
@@ -95,9 +103,8 @@ describe("salon-model: lựa chọn ở Thợ Tóc", () => {
     expect(labels("nam", NONE, "hair")).toEqual(["Tóc một", "Tóc hai"]);
   });
 
-  it("ô KHÔNG thuộc Thợ Tóc (da, y phục, nhuộm) và khoá lạ -> rỗng", () => {
+  it("ô KHÔNG thuộc Thợ Tóc (y phục, nhuộm) và khoá lạ -> rỗng", () => {
     for (const k of [
-      "skin",
       "outfit",
       "legs",
       "boots",
@@ -116,18 +123,20 @@ describe("salon-model: lựa chọn ở Thợ Tóc", () => {
   it("salonPickableKeys: chỉ ô có từ 2 lựa chọn trở lên", () => {
     // bảng thử: mặt có 2 (chung + giới), tóc 2, hai ô màu đầy đủ
     expect(salonPickableKeys("nam", NONE, TABLE)).toEqual([
+      "skin",
       "face",
       "eyeColor",
       "hair",
       "hairColor",
     ]);
     const one = TABLE.filter((d) => d.id !== "h_2"); // tóc chỉ còn MỘT lựa chọn
-    expect(salonPickableKeys("nam", NONE, one)).toEqual(["face", "eyeColor", "hairColor"]);
+    expect(salonPickableKeys("nam", NONE, one)).toEqual(["skin", "face", "eyeColor", "hairColor"]);
   });
 
-  it("bảng THẬT: cả hai giới chọn được mặt, tóc, màu mắt, màu tóc ngay từ đầu", () => {
+  it("bảng THẬT: cả hai giới chọn được da, mặt, tóc, màu mắt, màu tóc ngay từ đầu", () => {
     for (const g of ["nam", "nu"] as const)
       expect(salonPickableKeys(g, NONE, COSMETICS), g).toEqual([
+        "skin",
         "face",
         "eyeColor",
         "hair",
@@ -163,7 +172,7 @@ describe("salon-model: bước chọn và nhãn", () => {
     expect(salonStep({ ...l, outfit: 1 }, "outfit", 1, "nam", new Set(["o_2"]), TABLE).outfit).toBe(
       1,
     );
-    expect(salonStep(l, "skin", 1, "nam", NONE, TABLE)).toEqual(l);
+    expect(salonStep(l, "dyeA", 1, "nam", NONE, TABLE)).toEqual(l);
     expect(salonStep(l, "constructor" as never, 1, "nam", NONE, TABLE)).toEqual(l);
   });
 
@@ -178,12 +187,12 @@ describe("salon-model: bước chọn và nhãn", () => {
 describe("salon-model: làm sạch bản nháp = luật của shared", () => {
   it("ô ngoài Thợ Tóc và ô chưa sở hữu giữ giá trị hiện có", () => {
     const cur = { ...base(), outfit: 1 };
-    const draft = { ...cur, face: 4, hair: 2, outfit: 2, skin: 5, dyeA: 3 }; // mặt bán CHƯA có; y phục / da / nhuộm không thuộc Thợ Tóc
+    const draft = { ...cur, face: 4, hair: 2, outfit: 2, skin: 5, dyeA: 3 }; // mặt bán CHƯA có; y phục / nhuộm không thuộc Thợ Tóc; da thuộc Thợ Tóc (#2658)
     const clean = normalizeSalonLook(draft, cur, "nam", NONE, TABLE);
     expect(clean.face).toBe(cur.face); // chưa sở hữu -> giữ
     expect(clean.hair).toBe(2); // tóc khởi đầu -> nhận
     expect(clean.outfit).toBe(1);
-    expect(clean.skin).toBe(cur.skin);
+    expect(clean.skin).toBe(5); // da đổi được ở Thợ Tóc (A chốt 24/12)
     expect(clean.dyeA).toBe(cur.dyeA);
     expect(normalizeSalonLook(draft, cur, "nam", new Set(["f_ban"]), TABLE).face).toBe(4); // có rồi -> nhận
   });
@@ -227,7 +236,9 @@ describe("salon-model: làm sạch bản nháp = luật của shared", () => {
       "hair",
     ]);
     // chỉ đổi ô ngoài Thợ Tóc, hoặc ô bị từ chối (chưa sở hữu): coi như không đổi gì
-    expect(salonChangedKeys(cur, { ...cur, outfit: 1, skin: 4 }, "nam", NONE, TABLE)).toEqual([]);
+    expect(salonChangedKeys(cur, { ...cur, outfit: 1, dyeA: 4 }, "nam", NONE, TABLE)).toEqual([]);
+    // da là ô của Thợ Tóc: đổi da được tính là có đổi
+    expect(salonChangedKeys(cur, { ...cur, skin: 4 }, "nam", NONE, TABLE)).toEqual(["skin"]);
     expect(salonChangedKeys(cur, { ...cur, face: 4 }, "nam", NONE, TABLE)).toEqual([]);
   });
 });
@@ -305,7 +316,7 @@ describe("salon-model: tin lookSalon", () => {
   const cur = { ...base(), outfit: 1, skin: 2 };
 
   it("đóng gói bản nháp ĐÃ làm sạch; ô ngoài Thợ Tóc giữ như hiện có; bộ đọc của shared nhận lại đúng", () => {
-    const draft = { ...cur, hair: 2, eyeColor: 5, outfit: 2, skin: 7 };
+    const draft = { ...cur, hair: 2, eyeColor: 5, outfit: 2, skin: 7, dyeA: 9 };
     const p = salonPayload("tho_toc", cur, draft, "nam", NONE, TABLE);
     expect(p).toBeDefined();
     expect(parseLookSalon(p)).toEqual(p); // đúng hợp đồng tin (shared)
@@ -313,7 +324,8 @@ describe("salon-model: tin lookSalon", () => {
     expect(sent.hair).toBe(2);
     expect(sent.eyeColor).toBe(5);
     expect(sent.outfit).toBe(1); // không đổi
-    expect(sent.skin).toBe(2); // không đổi (da không đổi sau khi tạo)
+    expect(sent.skin).toBe(7); // da đổi được ở Thợ Tóc (#2658)
+    expect(sent.dyeA).toBe(cur.dyeA); // nhuộm không thuộc Thợ Tóc: giữ
     expect(p!.look).toBe(encodeLook(normalizeSalonLook(draft, cur, "nam", NONE, TABLE)));
   });
 

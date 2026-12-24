@@ -24,7 +24,7 @@ interface Loai {
   chu_thich: string;
   soDo: { dat: number; saiDi: number; saiChay: number; truDi?: number; truChay?: number };
   /** Loài có xương riêng (rùa, cóc...); vắng thì là bốn chân của `bon-chan.mjs`. */
-  xuong?(id: string, k: number): { chan: Chan[] };
+  xuong?(id: string, k: number): { chan: Chan[]; dau?: [number, number] };
   dinh?: { dung: number; nam: number };
   ve(id: string, k: number): Mat;
 }
@@ -82,7 +82,8 @@ describe("quái nhiều khung", () => {
         p,
       ).toBe(true);
       const chu = (doc(tam).ma[v.ma].phuong_an as { chu: string }[]).map((x) => x.chu);
-      expect(chu).toEqual(["T", "U"]);
+      // mã chưa từng có bản tự làm (tự khai `the`) chỉ có U; mã khác phải giữ nguyên T
+      expect(chu).toEqual("the" in v ? ["U"] : ["T", "U"]);
       expect(v.chu_thich.length).toBeLessThanOrEqual(200);
     }
   });
@@ -93,8 +94,11 @@ describe("quái nhiều khung", () => {
     );
 
     it("đúng cỡ khung, không cụt hình ở mép, không chân nào lún dưới mặt đất", () => {
-      for (const { ten, f } of khung) {
+      for (const { ten, d, k, f } of khung) {
         expect([f.w, f.h], ten).toEqual([v.w, v.h]);
+        // đầu tụt khỏi khung thì không để lại điểm nào dưới đất cho phép đếm bên dưới thấy
+        const dau = v.xuong?.(d.id, k).dau;
+        if (dau) expect(dau[1], `${ten}: tâm đầu`).toBeLessThan(v.soDo.dat);
         let cham = 0;
         let lun = 0;
         for (let y = 0; y < f.h; y++)
@@ -157,27 +161,63 @@ describe("quái nhiều khung", () => {
         return f.h;
       };
       expect(dinh(v.ve("chet", 0))).toBeLessThan(v.h * (v.dinh?.dung ?? 0.3));
+      // nằm xuống chứ không tụt ra ngoài khung: còn ít nhất 55 % số điểm của hình đứng (mang xẹp, lửa tắt thì bớt)
+      const dac = (f: Mat) => f.data.filter((a, i) => i % 4 === 3 && a === 255).length;
+      expect(dac(v.ve("chet", 5))).toBeGreaterThan(dac(v.ve("tho", 0)) * 0.55);
       expect(dinh(v.ve("chet", 5))).toBeGreaterThan(v.h * (v.dinh?.nam ?? 0.5));
     });
   });
 
+  it("`buoc` trong manifest đúng nhịp chân thật: quãng thân tiến một chu kì khớp bàn chân lùi (client đặt tốc độ khung theo số này)", () => {
+    const { ma } = JSON.parse(fs.readFileSync(path.join(REPO, "manifest.json"), "utf-8"));
+    for (const [ten, v] of Object.entries(QUAI_KHUNG)) {
+      const { buoc } = ma[v.ma].phuong_an.find((p: { chu: string }) => p.chu === "U");
+      for (const [id, n] of [
+        ["di", 8],
+        ["chay", 6],
+      ] as const) {
+        const x = Array.from(
+          { length: n + 1 },
+          (_, k) => (v.xuong ? v.xuong(id, k) : xuong(id, k, v.soDo)).chan,
+        );
+        const lui = x
+          .slice(0, n)
+          .flatMap((f, k) =>
+            f.flatMap((c, i) =>
+              c.cham && x[k + 1]![i]!.cham ? [c.ban[0] - x[k + 1]![i]!.ban[0]] : [],
+            ),
+          );
+        const tb = lui.reduce((a, b) => a + b, 0) / lui.length;
+        expect(Math.abs(tb * n - buoc[id].quang), `${ten} ${id}`).toBeLessThan(0.06);
+      }
+    }
+  });
+
   it("mỗi loài một dáng riêng: bóng hình không trùng nhau (không phải một hình đổi màu)", () => {
-    const loai = Object.entries(QUAI_KHUNG);
-    for (const [i, [a, va]] of loai.entries())
-      for (const [b, vb] of loai.slice(i + 1)) {
-        if (va.w !== vb.w || va.h !== vb.h) continue;
+    // bóng tám khung đi của mỗi loài chỉ vẽ MỘT lần: vẽ lại theo từng cặp thì chậm theo bình phương số loài
+    const loai = Object.entries(QUAI_KHUNG).map(([ten, v]) => ({
+      ten,
+      co: `${v.w}x${v.h}`,
+      bong: Array.from({ length: 8 }, (_, k) => {
+        const f = v.ve("di", k);
+        return Uint8Array.from({ length: v.w * v.h }, (_, i) =>
+          f.alpha(i % v.w, Math.floor(i / v.w)) === 255 ? 1 : 0,
+        );
+      }),
+    }));
+    for (const [i, a] of loai.entries())
+      for (const b of loai.slice(i + 1)) {
+        if (a.co !== b.co) continue;
         let giao = 0;
         let hop = 0;
         for (let k = 0; k < 8; k++) {
-          const [fa, fb] = [va.ve("di", k), vb.ve("di", k)];
-          for (let y = 0; y < va.h; y++)
-            for (let x = 0; x < va.w; x++) {
-              const [pa, pb] = [fa.alpha(x, y) === 255, fb.alpha(x, y) === 255];
-              if (pa && pb) giao++;
-              if (pa || pb) hop++;
-            }
+          const [fa, fb] = [a.bong[k]!, b.bong[k]!];
+          for (let o = 0; o < fa.length; o++) {
+            giao += fa[o]! & fb[o]!;
+            hop += fa[o]! | fb[o]!;
+          }
         }
-        expect(giao / hop, `${a} và ${b}`).toBeLessThan(0.85);
+        expect(giao / hop, `${a.ten} và ${b.ten}`).toBeLessThan(0.85);
       }
   });
 
