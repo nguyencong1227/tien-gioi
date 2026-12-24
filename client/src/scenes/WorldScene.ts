@@ -78,6 +78,7 @@ import {
   type OccSubject,
   type Occluder,
 } from "../gfx/scenery/occlusion";
+import { LootDepth } from "../gfx/scenery/loot-depth";
 import { SceneryJob } from "../gfx/scenery/scenery-job";
 import { sceneryFromPackJson, sceneryPackPath } from "../gfx/scenery/scenery-pack";
 import { npcSpotsOf } from "../gfx/scenery/scenery-place";
@@ -571,6 +572,11 @@ interface LootEntity {
   qty: number;
   /** Mốc lấp lánh kế tiếp (ms, đồng hồ cảnh) cho đồ từ lam trở lên (M5.2 #329). */
   nextGlintAt?: number;
+  /** Độ sâu đã tính cho chỗ (`zx`, `zy`) với bộ vật che `zOf` (`LootDepth`): cây đứng yên nên không tính lại mỗi khung. */
+  z?: number;
+  zx?: number;
+  zy?: number;
+  zOf?: LootDepth;
 }
 
 interface NpcEntity {
@@ -802,6 +808,8 @@ export class WorldScene extends Phaser.Scene {
   private visualTrees: Phaser.GameObjects.Image[] = [];
   /** Mờ khi che người (L3 của #2146, `gfx/scenery/occlusion.ts`): chỉ có khi có sprite cao >= ngưỡng (mặc định 3 ô; hiện chưa có vật nào, nên không tốn gì). */
   private occ?: { fader: OcclusionFader };
+  /** Độ sâu đồ rơi: món nằm sau cây / đá được vẽ trên vật che (#2777). */
+  private lootDepth?: LootDepth;
   private readonly occSubjects: OccSubject[] = [];
   /** Sprite cây mặc định đã bị thay (ẩn), chờ huỷ dần mỗi khung. */
   private retiringTrees: Phaser.GameObjects.Image[] = [];
@@ -981,6 +989,8 @@ export class WorldScene extends Phaser.Scene {
       reduced: () => getQuality().reducedMotion,
       inView: (x, y, pad) => this.inView(x, y, pad),
       isBlocked: (x, y) => this.map.isBlockedPx(x, y), // đạn cắt tầm ở ô chặn như máy chủ
+      canopyDepth: (x, y, r) =>
+        this.lootDepth?.phu(x, y, r) ? visualOverDepth(this.map.worldH) + 0.005 : null,
       // Mình đứng trong vùng báo trước đòn: viền trắng dày + một tiếng báo cho vùng đó (nhìn vị trí đoán trước, đúng chỗ thân mình đang hiện)
       player: () => (this.hasMe ? { x: this.predX, y: this.predY, r: PLAYER_RADIUS } : null),
       onDanger: () => {
@@ -1464,6 +1474,7 @@ export class WorldScene extends Phaser.Scene {
     for (const t of this.visualTilemaps) t.destroy();
     for (const tr of this.visualTrees) tr.destroy();
     this.occ = undefined; // sprite vật che đã bị huỷ cùng `visualTrees`
+    this.lootDepth = undefined;
     for (const tr of this.retiringTrees) tr.destroy(); // cây mặc định đã thay mà chưa kịp huỷ
     this.retiringTrees = [];
     this.pendingGridTiles = []; // thảm chờ ghi thuộc lớp ô vừa huỷ
@@ -1938,6 +1949,7 @@ export class WorldScene extends Phaser.Scene {
    * KHÔNG có vật che nào (không lập lưới, không tốn mỗi khung); vật cao >= 3 ô (cổ thụ, lát L2) tự vào đây.
    */
   private buildOccluders() {
+    this.lootDepth = new LootDepth(this.visualTrees.map(occluderOfImage), this.map.worldW);
     this.occ = undefined;
     const minTiles = occluderMinTiles(typeof window === "undefined" ? "" : window.location.search);
     if (minTiles === null) return;
@@ -5262,7 +5274,7 @@ export class WorldScene extends Phaser.Scene {
       const rarityColor = def ? RARITY_COLORS[def.rarity] : 0xc9c4b8;
       let le = this.loots.get(id);
       if (!le) {
-        const root = this.add.container(l.x, l.y).setDepth(l.y - 2);
+        const root = this.add.container(l.x, l.y);
         const ring = this.add
           .circle(0, 2, 11, rarityColor, 0.18)
           .setStrokeStyle(1.8, rarityColor, 0.9);
@@ -5308,7 +5320,13 @@ export class WorldScene extends Phaser.Scene {
       if (!le.root.visible) le.root.setVisible(true);
 
       le.root.setPosition(l.x, l.y);
-      le.root.setDepth(l.y - 2);
+      if (le.z === undefined || le.zx !== l.x || le.zy !== l.y || le.zOf !== this.lootDepth) {
+        le.zx = l.x;
+        le.zy = l.y;
+        le.zOf = this.lootDepth;
+        le.z = this.lootDepth?.at(l.x, l.y) ?? l.y - 2;
+      }
+      le.root.setDepth(le.z);
       le.ring.setVisible(!lowFx);
       if (!lowFx) {
         const s = 1 + 0.3 * this.lootWave;
