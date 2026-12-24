@@ -31,6 +31,7 @@ import {
   prefetchGameModulesWhenIdle,
 } from "./game-modules";
 import { loadUiPanels, prefetchUiPanelsWhenIdle } from "./panels-loader";
+import { reloadOnceForChunkError } from "./chunk-recover";
 import { ui } from "./ui";
 import { setBossCardOverride } from "./boss-card";
 import { setMapCardOverride } from "./map-card";
@@ -773,6 +774,14 @@ async function start(room: Room, mapId: string) {
   if (!modules) {
     // mất mạng / gói trò chơi không tải được: rời phòng vừa vào (không để nhân vật đứng ngoài đó) rồi báo người chơi bấm Vào lại
     room.leave?.();
+    // #2674: trình duyệt nhớ lần `import()` hỏng trong cả tài liệu, nên tải lại trang một lần trước khi báo người chơi
+    const reloading = reloadOnceForChunkError({
+      storage: () => sessionStorage,
+      online: navigator.onLine,
+      now: Date.now(),
+      reload: () => location.reload(),
+    });
+    if (reloading) return;
     throw new Error("Không tải được gói trò chơi. Kiểm tra mạng rồi bấm Vào lại.", {
       cause: modulesLoadError,
     });
