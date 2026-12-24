@@ -9235,6 +9235,83 @@
         }
       ]
     },
+    "T-05": {
+      "doi_tuong": "Thanh Xà",
+      "nhom": "T",
+      "hien_tai": {
+        "anh": "T-05/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game, một thế đứng",
+        "co_goc": [64, 64]
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "T-05/U.png",
+          "chu_thich": "Thanh Xà 64x64, 39 khung: thở vểnh đuôi, trườn, lao, phóng cắn, trúng đòn, chết lật bụng, vung chuỳ đuôi nện vỡ đá; lá rừng dọc lưng, mày sừng, sườn cắm nửa mũi tên",
+          "co_goc": [64, 64],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Quật đuôi",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 57,
+            "di": {
+              "tru": 1,
+              "sai": 16.4,
+              "quang": 16.4
+            },
+            "chay": {
+              "tru": 1,
+              "sai": 16.4,
+              "quang": 16.4
+            }
+          },
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
     "T-17": {
       "phuong_an": [
         {
