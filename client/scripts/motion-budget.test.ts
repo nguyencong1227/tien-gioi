@@ -47,7 +47,7 @@ describe("motion-budget: hàm thuần", () => {
     expect(p.tiers.mid.cumulativeTotalMb).toBe(47);
     expect(p.tiers.mid.perMapMb).toBe(6);
     expect(p.tiers.mid.perMapTotalMb).toBe(46);
-    expect(Object.keys(p.tiers)).toEqual([...MOTION_TIERS]); // bậc Thấp không có: giữ đường cũ
+    expect(Object.keys(p.tiers)).toEqual(["mid", "high", "ultra"]); // bậc Thấp KHÔNG có: giữ đường cũ, 0 byte nhiều khung
   });
 
   it("đúng ngưỡng thì ĐẠT, hơn một chút thì VƯỢT; mỗi cách tính một kết quả riêng", () => {
