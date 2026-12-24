@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { defineConfig, loadEnv } from "vite";
 import { colyseusNoH3 } from "./build/colyseus-no-h3";
+import { PHASER_ENTRY, phaserSlim } from "./build/phaser-slim";
 import { stripServerFields } from "./build/strip-server-fields";
 import { stripServerText } from "./build/strip-server-text";
 
@@ -49,6 +50,8 @@ export default defineConfig(({ mode }) => {
       colyseusNoH3(),
       // Trường chỉ máy chủ dùng của `MONSTERS` / `BOSSES` (hồi chiêu, số sát thương, tầm phát hiện, bộ chiêu trùm) không vào gói client (#1702 lát 2/4); xem `build/strip-server-fields.ts`
       stripServerFields(),
+      // Cờ `typeof` của bản Phaser chọn lọc (#2807), xem `build/phaser-slim.ts`
+      phaserSlim(),
     ],
     server: { port: clientPort, strictPort: true, proxy },
     preview: { port: clientPort, strictPort: true, proxy },
@@ -66,14 +69,13 @@ export default defineConfig(({ mode }) => {
           }
         : {}),
     },
-    // Cỡ gói (M7): bản production dùng bản dựng ĐÃ NÉN của chính Phaser (`phaser-arcade-physics.min.js`: terser của đội Phaser, không có Matter vì game không dùng vật lý)
-    // thay cho `dist/phaser.js` (mã nguồn không nén 7,8 MB để esbuild tự nén). gzip của gói chính ~497 KB -> ~463 KB (-34 KB); dev vẫn dùng bản đọc được. Cần Matter
-    // (hoặc cần tên `Phaser.Physics.Matter`) thì đổi sang `phaser.min.js` (+33 KB gzip). Xem docs/THIET_KE_GIAO_DIEN_DO_HOA.md mục 10.6.
+    // Cỡ gói: bản production dựng Phaser CHỌN LỌC từ `phaser/src` (`build/phaser-entry.js`, #2807: bỏ Arcade Physics và phân hệ không dùng, chunk Phaser ~285 -> ~238 KiB gzip);
+    // dev và test vẫn dùng Phaser đầy đủ. Cần thêm phân hệ (hay Matter) thì thêm `require` ở tệp đó. Xem docs/THIET_KE_GIAO_DIEN_DO_HOA.md mục 10.6.
     resolve:
       mode === "production"
         ? {
             alias: [
-              { find: /^phaser$/, replacement: "phaser/dist/phaser-arcade-physics.min.js" },
+              { find: /^phaser$/, replacement: PHASER_ENTRY },
               // Colyseus: `exports` của `@colyseus/schema` / `colyseus.js` đặt điều kiện "browser" TRƯỚC "import", nên Vite lấy bản UMD / CJS (không tree-shake được, kéo cả phần MÃ HOÁ chỉ máy chủ dùng);
               // trỏ thẳng bản ESM thì Rollup gỡ phần client không dùng: đo 30/11/2026 khởi động 201,63 -> 193,63 KiB, tổng mã 543,54 -> 535,54 KiB gzip (#1702). Chỉ `vite build`; dev / test không đổi.
               {
@@ -88,6 +90,8 @@ export default defineConfig(({ mode }) => {
     // Build chậm hơn ~7 giây (2,4 -> 9,4 giây); chỉ lúc `vite build`, dev không đổi. Xem docs/THIET_KE_GIAO_DIEN_DO_HOA.md mục 10.7.
     build: {
       chunkSizeWarningLimit: 2000,
+      // `phaser-entry.js` viết bằng `require` và nằm ngoài node_modules
+      commonjsOptions: { include: [/node_modules/, /phaser-entry/] },
       minify: "terser",
       // `passes: 3` + `ecma: 2020` (#1702, A chốt 30/11): -0,5 KiB tổng JS (đo 549,31 -> 548,8). KHÔNG dùng `pure_getters` / `unsafe_*` (gỡ lần đọc getter có hiệu ứng phụ, rủi ro với Phaser).
       terserOptions: { ecma: 2020, compress: { passes: 3 }, format: { comments: false } },
