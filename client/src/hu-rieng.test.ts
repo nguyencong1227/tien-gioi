@@ -1515,6 +1515,10 @@ describe("Hiệu ứng riêng từng chiêu, hệ Hỏa đợt hai (#2380)", () 
     expect(bang(5).x0).toBeLessThan(ma(5) - 40);
     const hon = (k: number) => do1("HU-82", k, (c, a, x) => a > 200 && x > 84 && c === 0xffffff).n;
     expect(hon(5)).toBeLessThan(hon(3) * 0.5);
+    // mồi là HỒN NGƯỜI có tóc xoã (góp ý review), không phải một chấm tròn
+    const toc = do1("HU-82", 3, la(0x344468));
+    expect(toc.n).toBeGreaterThan(40);
+    expect(toc.y1 - toc.y0).toBeGreaterThan(14);
   });
   it("HU-83 Ma Trảo Phệ Huyết: tay quỷ quét từ trên xuống, để lại NĂM vệt; vệt dịu đi rồi BÙNG lại", () => {
     const tay = (k: number) => do1("HU-83", k, la(0x842034)).y;
@@ -1523,6 +1527,11 @@ describe("Hiệu ứng riêng từng chiêu, hệ Hỏa đợt hai (#2380)", () 
     const nong = (k: number) => do1("HU-83", k, la(0xffb48c)).n;
     expect(nong(5)).toBeGreaterThan(nong(4) * 1.4);
     expect(do1("HU-83", 5, la(0x842034)).n).toBe(0);
+    // đọc ra BÀN TAY: năm móng tách nhau, mọi móng trỏ xuống dưới mu bàn tay (bản đầu giống càng tôm)
+    for (const k of [0, 3]) {
+      expect(cum("HU-83", k, la(0xf4dcc0), 5), `khung ${k}`).toBe(5);
+      expect(do1("HU-83", k, la(0xf4dcc0)).y, `khung ${k}`).toBeGreaterThan(tay(k) + 12);
+    }
   });
   it("HU-84 Phật Hỏa Hàng Ma: tà vật bị thiêu DẦN TỪ NGOÀI VÀO, bàn tay và ngọn đèn vẫn nguyên", () => {
     const ta = (k: number) => do1("HU-84", k, la(0x2c2440, 0x4c3c64));
