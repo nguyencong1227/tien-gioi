@@ -715,43 +715,44 @@ describe("hệ THỔ: nét nhận dạng từng chiêu", () => {
   });
 });
 
-describe("hệ BĂNG + PHONG: nét nhận dạng từng chiêu", () => {
-  type Loc = (c: number, a: number, x: number, y: number) => boolean;
-  /** Số điểm, trọng tâm và khoảng ngang / dọc của các điểm thoả `f`. */
-  const do1 = (ma: string, k: number, f: Loc) => {
-    const r = { n: 0, x: 0, y: 0, x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity };
-    dem(khung(ma, k), (c, a, x, y) => {
-      if (!f(c, a, x, y)) return false;
-      r.n++;
-      r.x += x;
-      r.y += y;
-      [r.x0, r.x1] = [Math.min(r.x0, x), Math.max(r.x1, x)];
-      [r.y0, r.y1] = [Math.min(r.y0, y), Math.max(r.y1, y)];
-      return true;
-    });
-    return { ...r, x: r.x / r.n, y: r.y / r.n };
-  };
-  /** Số cụm liền (8 hướng) có ít nhất `it_` điểm thoả `f`. */
-  const cum = (ma: string, k: number, f: Loc, it_: number) => {
-    const p = khung(ma, k);
-    const co = new Set<number>();
-    dem(p, (c, a, x, y) => (f(c, a, x, y) && co.add(y * p.w + x), false));
-    let n = 0;
-    for (const goc of co) {
-      co.delete(goc);
-      const cho = [goc];
-      let s = 0;
-      while (cho.length) {
-        const q = cho.pop()!;
-        s++;
-        for (const d of [-1, 1, -p.w, p.w, -p.w - 1, -p.w + 1, p.w - 1, p.w + 1])
-          if (co.delete(q + d)) cho.push(q + d);
-      }
-      if (s >= it_) n++;
+type Loc = (c: number, a: number, x: number, y: number) => boolean;
+/** Số điểm, trọng tâm và khoảng ngang / dọc của các điểm thoả `f`. */
+const do1 = (ma: string, k: number, f: Loc) => {
+  const r = { n: 0, x: 0, y: 0, x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity };
+  dem(khung(ma, k), (c, a, x, y) => {
+    if (!f(c, a, x, y)) return false;
+    r.n++;
+    r.x += x;
+    r.y += y;
+    [r.x0, r.x1] = [Math.min(r.x0, x), Math.max(r.x1, x)];
+    [r.y0, r.y1] = [Math.min(r.y0, y), Math.max(r.y1, y)];
+    return true;
+  });
+  return { ...r, x: r.x / r.n, y: r.y / r.n };
+};
+/** Số cụm liền (8 hướng) có ít nhất `it_` điểm thoả `f`. */
+const cum = (ma: string, k: number, f: Loc, it_: number) => {
+  const p = khung(ma, k);
+  const co = new Set<number>();
+  dem(p, (c, a, x, y) => (f(c, a, x, y) && co.add(y * p.w + x), false));
+  let n = 0;
+  for (const goc of co) {
+    co.delete(goc);
+    const cho = [goc];
+    let s = 0;
+    while (cho.length) {
+      const q = cho.pop()!;
+      s++;
+      for (const d of [-1, 1, -p.w, p.w, -p.w - 1, -p.w + 1, p.w - 1, p.w + 1])
+        if (co.delete(q + d)) cho.push(q + d);
     }
-    return n;
-  };
-  const dac: Loc = (_c, a) => a > 150;
+    if (s >= it_) n++;
+  }
+  return n;
+};
+const dac: Loc = (_c, a) => a > 150;
+
+describe("hệ BĂNG + PHONG: nét nhận dạng từng chiêu", () => {
   it("HU-39 Lạc Tuyết Phân Phi: một nhát vung sát người, rồi TÁCH thành hàng chục mũi rời toả quạt", () => {
     const xa = (k: number) => do1("HU-39", k, (_c, a, x) => a > 150 && x > 100).n;
     expect(cum("HU-39", 0, dac, 20)).toBe(1);
@@ -918,5 +919,142 @@ describe("hệ BĂNG + PHONG: nét nhận dạng từng chiêu", () => {
     const lanh = (k: number) => do1("HU-47", k, (c, a) => c === 0x7cf08c && a > 200).n;
     expect(lanh(2)).toBe(0);
     expect(lanh(5)).toBeGreaterThan(30);
+  });
+});
+
+describe("hệ LÔI + ÂM: nét nhận dạng từng chiêu", () => {
+  const la =
+    (...m: number[]) =>
+    (c: number, a: number) =>
+      a > 200 && m.includes(c);
+  it("HU-48 Lôi Đình Nhất Miết: mắt nhắm rồi MỞ, tròng liếc sang phải; sét giáng xa dần, người để lại vệt gió", () => {
+    const trong = (k: number) =>
+      do1("HU-48", k, (c, a, _x, y) => c === 0xffc838 && a > 200 && y < 50);
+    expect(trong(2).n).toBeGreaterThan(trong(0).n + 50);
+    expect(trong(2).x).toBeGreaterThan(trong(1).x + 6);
+    // cột sét cao hết khung: nơi đang đánh (đặc nhất ở lưng chừng) dời dần ra xa
+    const set = (k: number) =>
+      do1("HU-48", k, (c, a, x, y) => c === 0xffffff && a > 220 && x > 58 && y > 60 && y < 88);
+    expect(set(1).n).toBe(0);
+    expect(set(4).x).toBeGreaterThan(set(3).x + 25);
+    expect(set(5).x).toBeGreaterThan(set(4).x + 60);
+    const gio = (k: number) => do1("HU-48", k, (_c, a, x, y) => a > 90 && x < 40 && y > 68).n;
+    expect(gio(3)).toBe(0);
+    expect(gio(5)).toBeGreaterThan(60);
+  });
+  it("HU-49 Thiên La Lôi Cấm: đủ NĂM trận nhãn đứng yên tới cuối, lưới khép trên không rồi mới trút, để lại dấu sét", () => {
+    const nhan = la(0xe8e0ff, 0x8c74f0, 0x34248c);
+    for (const k of [2, 5]) {
+      for (let i = 0; i < 5; i++) {
+        const g = Math.PI / 2 + (i * 2 * Math.PI) / 5;
+        const [cx, cy] = [124 + Math.cos(g) * 108, 128 + Math.sin(g) * 68];
+        const o = do1(
+          "HU-49",
+          k,
+          (c, a, x, y) => nhan(c, a) && Math.abs(x - cx) < 6 && y > cy - 20 && y < cy + 5,
+        );
+        expect(o.n, `nhãn ${i} khung ${k}`).toBeGreaterThan(70);
+      }
+    }
+    const dinh = (k: number) =>
+      do1("HU-49", k, (_c, a, x, y) => a > 200 && Math.hypot(x - 124, y - 22) < 8).n;
+    expect(dinh(1)).toBe(0);
+    expect(dinh(3)).toBeGreaterThan(40);
+    // khung cuối: lưới tan, còn đúng 5 nhãn + 9 dấu sét rời nhau
+    expect(cum("HU-49", 7, (_c, a) => a > 100, 12)).toBe(14);
+  });
+  it("HU-50 Chưởng Tâm Lôi Bạo: nắm tay rồi xoè NĂM ngón, nổ HAI lần, lần sau rộng gấp đôi", () => {
+    const da = (k: number) =>
+      do1("HU-50", k, la(0xe0a078, 0xffe8c8, 0xffe0bc, 0xffd8b0, 0x9c5c50)).n;
+    expect(da(1)).toBeGreaterThan(300);
+    expect(da(3)).toBe(0);
+    let ngon = 0;
+    let truoc = false;
+    for (let j = 0; j <= 300; j++) {
+      const g = -1.5 + j * 0.01;
+      const [u, v] = [Math.floor(34 + Math.cos(g) * 25), Math.floor(72 + Math.sin(g) * 25)];
+      // năm ngón cắt vòng tròn quanh lòng bàn tay
+      const co =
+        do1("HU-50", 2, (_c, a, x, y) => a > 200 && Math.floor(x) === u && Math.floor(y) === v).n >
+        0;
+      if (co && !truoc) ngon++;
+      truoc = co;
+    }
+    expect(ngon).toBe(5);
+    const rong = (k: number) => {
+      const r = do1("HU-50", k, dac);
+      return r.y1 - r.y0;
+    };
+    expect(rong(5)).toBeGreaterThan(rong(3) * 1.8);
+    expect(do1("HU-50", 5, dac).n).toBeGreaterThan(do1("HU-50", 3, dac).n * 3);
+    expect(do1("HU-50", 4, dac).n).toBeLessThan(do1("HU-50", 5, dac).n * 0.5);
+  });
+  it("HU-51 Liên Châu Lôi: mỗi khung nảy thêm MỘT hạt, đủ năm, hạt sau nhỏ hơn hạt trước; cuối cùng dây đứt", () => {
+    const P = [
+      [72, 34],
+      [128, 82],
+      [180, 36],
+      [224, 78],
+      [256, 48],
+    ];
+    const hat = (k: number, i: number) =>
+      do1("HU-51", k, (_c, a, x, y) => a > 250 && Math.hypot(x - P[i]![0]!, y - P[i]![1]!) < 4.5).n;
+    for (let k = 0; k < 5; k++)
+      for (let i = 0; i < 5; i++)
+        if (i <= k) expect(hat(k, i), `hạt ${i} khung ${k}`).toBeGreaterThan(50);
+        else expect(hat(k, i), `hạt ${i} khung ${k}`).toBeLessThan(5);
+    const to_ = P.map(
+      ([u, v]) =>
+        do1(
+          "HU-51",
+          5,
+          (c, a, x, y) => a > 250 && c === 0x0c4c6c && Math.hypot(x - u!, y - v!) < 14,
+        ).n,
+    );
+    for (let i = 1; i < 5; i++) expect(to_[i]!, `hạt ${i}`).toBeLessThan(to_[i - 1]!);
+    for (let i = 0; i < 5; i++) expect(hat(6, i)).toBe(0);
+  });
+  it("HU-52 Minh Ảnh Phúc Chưởng: bóng sát đất dựng thành bàn tay CAO, úp xuống bẹp; tan rồi hơi lạnh mới bốc", () => {
+    const cao = (k: number) => do1("HU-52", k, dac).y0;
+    expect(cao(0)).toBeGreaterThan(80);
+    expect(cao(2)).toBeLessThan(35);
+    expect(cao(4)).toBeGreaterThan(75);
+    const den = (k: number) => do1("HU-52", k, la(0x0c0a18)).n;
+    expect(den(2)).toBeGreaterThan(1200);
+    // vết in còn liền một khối, rồi vỡ thành nhiều mảnh
+    const manh = (k: number) => cum("HU-52", k, (_c, a, _x, y) => a > 100 && y >= 84, 6);
+    expect(manh(4)).toBe(1);
+    expect(manh(7)).toBeGreaterThan(7);
+    const hoi = (k: number) => do1("HU-52", k, (c, a) => c === 0xe0f4ff && a > 100).n;
+    expect(hoi(4)).toBe(0);
+    expect(hoi(5)).toBeGreaterThan(80);
+  });
+  it("HU-53 Minh Vũ Lạc Hồn: một nhát hất, rồi mưa ĐEN rơi hàng chục hạt; tạnh mưa mới đầy vệt máu rời nhau", () => {
+    expect(cum("HU-53", 0, dac, 20)).toBe(1);
+    const mua = (k: number) => do1("HU-53", k, (c, a, x) => a > 200 && c === 0x100c20 && x > 50).n;
+    const mau_ = la(0xd82c3c, 0x7c1028);
+    const mau2 = (k: number) => do1("HU-53", k, mau_).n;
+    expect(mua(3)).toBeGreaterThan(700);
+    expect(mua(7)).toBeLessThan(120);
+    expect(mau2(2)).toBe(0);
+    expect(mau2(7)).toBeGreaterThan(mau2(4) * 1.5);
+    expect(cum("HU-53", 7, mau_, 6)).toBeGreaterThan(30);
+    const r = do1("HU-53", 7, mau_);
+    expect(r.y1 - r.y0).toBeGreaterThan(180);
+  });
+  it("HU-54 Hồn Phiên Tượng: phiên đứng yên giữa trận suốt, rèm xổ rồi hiện HAI mắt; bốn oan hồn bay ra hai bên", () => {
+    const can = (k: number) =>
+      do1("HU-54", k, (_c, a, x, y) => a > 200 && Math.abs(x - 88) < 1.6 && y > 112 && y < 136).n;
+    for (let k = 1; k <= 6; k++) expect(can(k), `cán khung ${k}`).toBeGreaterThan(60);
+    const mat = (k: number) =>
+      cum("HU-54", k, (c, a, x, y) => a > 200 && c === 0xd4fc9c && y < 80 && x > 60 && x < 116, 10);
+    expect(mat(1)).toBe(0);
+    expect(mat(3)).toBe(2);
+    const mat_hon = la(0xfcfff0);
+    expect(cum("HU-54", 2, mat_hon, 6)).toBe(0);
+    expect(cum("HU-54", 3, mat_hon, 6)).toBe(2);
+    expect(cum("HU-54", 5, mat_hon, 6)).toBe(4);
+    const hon = do1("HU-54", 5, mat_hon);
+    expect(hon.x1 - hon.x0).toBeGreaterThan(130);
   });
 });

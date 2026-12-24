@@ -1620,6 +1620,97 @@
         }
       ]
     },
+    "HU-48": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-48/T.png",
+          "chu_thich": "Lôi Đình Nhất Miết (Lôi, line): VẼ RIÊNG: lửa lòng dồn lên khoé mắt, mắt mở, liếc một vệt là năm nhát sét giáng nối nhau ra xa; người đã lướt đi, để lại vệt gió",
+          "co_goc": [248, 124],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-49": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-49/T.png",
+          "chu_thich": "Thiên La Lôi Cấm (Lôi, ground): VẼ RIÊNG: năm trận nhãn cắm xuống, sét kéo lên giữa trời đan thành lưới vòm, trút xuống rồi để lại dấu sét",
+          "co_goc": [248, 208],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-50": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-50/T.png",
+          "chu_thich": "Chưởng Tâm Lôi Bạo (Lôi, cone): VẼ RIÊNG: nắm tay giữ sét, tia rỉ qua kẽ ngón, vỗ mở ra nổ một tiếng rồi nổ tiếp to gấp đôi",
+          "co_goc": [108, 144],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-51": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-51/T.png",
+          "chu_thich": "Liên Châu Lôi (Lôi, chain): VẼ RIÊNG: sét nảy qua năm kẻ như chuỗi hạt ngọc, mỗi lần nảy hạt nhỏ đi, cuối cùng đứt dây rơi hạt",
+          "co_goc": [268, 116],
+          "so_khung": 7,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-52": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-52/T.png",
+          "chu_thich": "Minh Ảnh Phúc Chưởng (Âm, cone): VẼ RIÊNG: bóng trườn sát đất, dựng lên thành bàn tay đen rồi úp xuống; bóng tan mà hơi lạnh còn bốc lên",
+          "co_goc": [104, 140],
+          "so_khung": 8,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-53": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-53/T.png",
+          "chu_thich": "Minh Vũ Lạc Hồn (Âm, fan): VẼ RIÊNG: kiếm hất lên, kiếm khí tản thành mưa đen rơi xiên; hạt chạm xuyên một lỗ nhỏ, máu rỉ dài ra",
+          "co_goc": [164, 244],
+          "so_khung": 9,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "HU-54": {
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-54/T.png",
+          "chu_thich": "Hồn Phiên Tượng (Âm, totem): VẼ RIÊNG: cây phiên đen cắm giữa trận, rèm xổ xuống hiện mặt quỷ, oan hồn chui ra lượn quanh vồ kẻ lại gần",
+          "co_goc": [176, 172],
+          "so_khung": 9,
+          "ngay": "2026-12-24"
+        }
+      ]
+    },
     "HU-88": {
       "phuong_an": [
         {
