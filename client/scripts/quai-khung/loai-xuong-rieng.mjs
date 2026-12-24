@@ -16,6 +16,12 @@ import { THANH_LAN_MANG } from "./thanh-lan-mang.mjs";
 import { THANH_LAN_XA } from "./thanh-lan-xa.mjs";
 import { THINH_KINH_VIEN } from "./thinh-kinh-vien.mjs";
 import { THONG_TY_VIEN } from "./thong-ty-vien.mjs";
+import { CUU_TIET_HAT } from "./cuu-tiet-hat.mjs";
+import { HUYET_VI_HAT } from "./huyet-vi-hat.mjs";
+import { ME_HAT_VE } from "./me-hat-ve.mjs";
+import { SA_HAT } from "./sa-hat.mjs";
+import { THIEN_DOC_HAT } from "./thien-doc-hat.mjs";
+import { THIET_GIAP_HAT } from "./thiet-giap-hat.mjs";
 
 export const LOAI_XUONG_RIENG = {
   thach_quy: RUA,
@@ -34,4 +40,10 @@ export const LOAI_XUONG_RIENG = {
   vien_tinh_anh: KIM_CUONG_VIEN,
   thinh_kinh_bach_vien: THINH_KINH_VIEN,
   bach_mi_vien_ton: BACH_MI_VIEN,
+  sa_hat: SA_HAT,
+  me_hat_ve: ME_HAT_VE,
+  thiet_giap_hat: THIET_GIAP_HAT,
+  huyet_vi_hat: HUYET_VI_HAT,
+  cuu_tiet_hat: CUU_TIET_HAT,
+  thien_doc_hat: THIEN_DOC_HAT,
 };
