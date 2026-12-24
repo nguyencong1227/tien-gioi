@@ -78,6 +78,8 @@ export function previewSpec(
 export interface PreviewAssetSource {
   register(spec: AvatarLookSpec): string;
   assets(lookKey: string): LookAssets | null;
+  /** Khoá nên dùng bây giờ (đổi khi tờ áo từng lỗi nay tải lại được); bình thường là chính `lookKey`. */
+  latest(lookKey: string): string;
 }
 
 export interface PreviewCoreOptions {
@@ -157,7 +159,13 @@ export class LookPreviewCore {
   /** Mỗi khung hình: ghép + vẽ nếu cần. Không ném lỗi (thiếu ảnh / bảng neo thiếu khung -> xoá và đợi). */
   tick(): void {
     const now = this.o.now();
-    const a = this.key ? this.o.source.assets(this.key) : null;
+    const key = this.key && this.o.source.latest(this.key);
+    if (key !== this.key) {
+      this.key = key;
+      this.startedAt = now;
+      this.lastDrawn = "";
+    }
+    const a = key ? this.o.source.assets(key) : null;
     if (!a) {
       this.setStatus(now - this.startedAt >= PREVIEW_MISSING_MS ? "missing" : "loading");
       if (this.lastDrawn !== "none") {
