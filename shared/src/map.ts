@@ -1,6 +1,7 @@
 // Bản đồ sinh tất định từ seed: client và server sinh ra cùng một bản đồ,
 // nên không phải gửi dữ liệu bản đồ qua mạng.
 import { MONSTER_BY_ID, MONSTER_CAP, PLAYER_RADIUS } from "./game";
+import { HAN_VAN_DA_KHE, hanMaiLuDef } from "./han-mai-lu";
 import { propBlocks, propErrors, type PropDef, type PropRect } from "./props";
 import { mapDefFromTiled } from "./tiled";
 
@@ -715,6 +716,8 @@ export const PROCEDURAL_MAPS: readonly MapDef[] = [
     // Seed chọn bằng cách quét 300 seed (20262000-20262299; công cụ quét tạm, đã bỏ): đường nam tới sát rìa (hai ô đường ở hàng 124), liên thông 97,8 % từ trạm,
     // nước + cát chỉ ~7,6 % (băng nguyên thoáng, nhiều cỏ và cây), sức chứa quái theo dải nguy hiểm >= 500 lần số quái dự kiến (62 con ở cổng M7.5b)
     seed: 20262122,
+    // khe đá của lối vào vùng ẩn: tệp Tiled không chứa vật, `adoptTiledMaps` giữ danh sách này
+    props: HAN_VAN_DA_KHE,
     w: 128,
     h: 128,
     // Trạm an toàn ở phía nam, cách cổng ~10 ô: người mới tới thấy trạm trước, càng đi lên bắc càng nguy hiểm (như Âm Sương Trạch)
@@ -1341,15 +1344,15 @@ export const ARENA_MAPS: readonly MapDef[] = PROCEDURAL_MAPS.map((m) => ({
   monsterCap: {},
 }));
 
-const hiddenDefs: MapDef[] = [];
+const hiddenDefs: MapDef[] = [hanMaiLuDef(T)];
 /**
  * Vùng ẩn truyền thừa (docs/THIET_KE_VUNG_AN.md): KHÔNG nằm trong `MAPS` (không hiện trong danh sách bản đồ, không cổng nào dẫn vào; máy chủ tự chuyển người tới) nhưng `getMap` tra được.
- * Toạ độ LỐI VÀO không nằm ở đây (repo công khai). Hiện CHƯA có vùng nào: thêm vùng bằng `registerHiddenMap`.
+ * Chỗ lối vào ĐANG MỞ không nằm ở đây (repo công khai). Vùng thật khai sẵn trong mảng (gói `sideEffects: false` nên không đăng ký bằng hiệu ứng phụ); `registerHiddenMap` dùng cho test.
  */
 export const HIDDEN_MAPS: readonly MapDef[] = hiddenDefs;
 
 const mapById: Record<string, MapDef> = Object.fromEntries(
-  [...MAPS, ...DUNGEON_MAPS, ...ARENA_MAPS].map((m) => [m.id, m]),
+  [...MAPS, ...DUNGEON_MAPS, ...ARENA_MAPS, ...HIDDEN_MAPS].map((m) => [m.id, m]),
 );
 export const MAP_BY_ID: Readonly<Record<string, MapDef>> = mapById;
 
@@ -1410,8 +1413,11 @@ export function adoptTiledMaps(sources: Readonly<Record<string, unknown>>): stri
   for (const [id, src] of Object.entries(sources)) {
     const idx = worldDefs.findIndex((d) => d.id === id);
     if (idx < 0) throw new Error(`adoptTiledMaps: '${id}' không phải bản đồ thường`);
-    const def = mapDefFromTiled(src, TILE);
-    if (def.id !== id) throw new Error(`adoptTiledMaps: tệp của '${id}' khai id '${def.id}'`);
+    const file = mapDefFromTiled(src, TILE);
+    if (file.id !== id) throw new Error(`adoptTiledMaps: tệp của '${id}' khai id '${file.id}'`);
+    // vật đặt tay khai ở sổ đăng ký, tệp Tiled không có
+    const { props } = worldDefs[idx]!;
+    const def = props ? { ...file, props } : file;
     worldDefs[idx] = def;
     mapById[id] = def;
     mapCache.delete(id);
