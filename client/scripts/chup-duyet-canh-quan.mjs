@@ -3,7 +3,7 @@
 //
 //   node client/scripts/chup-duyet-canh-quan.mjs --out /tmp/anh-duyet [--maps lac_ha,hac_phong] [--url <client đang chạy>] [--on-flag 1|auto] [--mode scenery|fx] [--tier low|mid|high|ultra]
 //   `--mode fx` (#2628): cặp TẮT | BẬT của HIỆU ỨNG thêm `hieu_ung` (cả hai nửa `scenery=1&weather=1`, nửa BẬT thêm `sceneryfx=1`); nửa BẬT chụp ngay sau một lần phát hạt để hạt còn sống.
-//   python3 client/scripts/ghep-duyet-canh-quan.py /tmp/anh-duyet docs/screenshots/canh-quan-duyet     (ghép nhãn + nén webp)
+//   python3 client/scripts/ghep-duyet-canh-quan.py /tmp/anh-duyet docs/screenshots/canh-quan-duyet     (ghép nhãn + nén webp; tự đọc `mode.txt` do script này ghi nên nhãn đúng chế độ: `fx` là "BẬT (thêm hiệu ứng)")
 //
 // Mỗi bản đồ x (360x640, 1366x768): Chrome thật, bậc Vừa, DPR 1, HUD ẩn, nhân vật ngoài khung, CÙNG vị trí camera ở hai nửa = cửa sổ nhiều ô cây + đá (T.Tree / T.Rock) nhất; nửa BẬT chờ cảnh quan
 // XONG (`state done` + hết cây chờ huỷ + hết thảm chờ ghi). Mặc định chụp mọi bản đồ có `scenery.json` THẬT trong `client/public/packs`. Ghi `<id>-<WxH>-tat.png` / `-bat.png`.
@@ -165,6 +165,7 @@ try {
       }
       fs.writeFileSync(path.join(OUT, `${id}-${W}x${H}-tat.png`), shots.tat);
       fs.writeFileSync(path.join(OUT, `${id}-${W}x${H}-bat.png`), shots.bat);
+      fs.writeFileSync(path.join(OUT, "mode.txt"), MODE); // dấu chế độ cho `ghep-duyet-canh-quan.py` (nhãn "BẬT (thêm hiệu ứng)" ở chế độ fx)
       console.log(
         `${id} ${W}x${H}: xong (camera ${Math.round(center.cx)},${Math.round(center.cy)})`,
       );
