@@ -12,7 +12,7 @@ import { monFrameName } from "../../src/gfx/anim/mon-motion";
 import { decodePNG } from "../avatar/surface.mjs";
 import { DEFAULT_PACKS_DIR } from "../build-packs.mjs";
 import { mapKinds } from "../motion-budget";
-import { CANH_TOI_DA, TRAN_BYTE, chiaNhom, dongGoi, loaiDaTick, main } from "./dong-goi";
+import { CANH_TOI_DA, TRAN_BYTE, chiaNhom, dongGoi, loaiDaTick, main, xepTo } from "./dong-goi";
 import { QUAI_KHUNG, dai } from "./gen-quai.mjs";
 
 const QUAI = QUAI_KHUNG as unknown as Record<string, { ma: string; w: number; h: number }>;
@@ -155,11 +155,34 @@ describe("dong-goi: chạy cả công cụ với tick giả vào thư mục tạ
 
   it("--do (cả loài chưa duyệt) không ghi được vào client/", async () => {
     await expect(main(["--do"])).rejects.toThrow("--ra");
-    await expect(main(["--do", "--ra", DEFAULT_PACKS_DIR])).rejects.toThrow("--ra");
+    // đường dẫn trong client/ nhưng git bỏ qua: chặn có hỏng thì ca này cũng không làm bẩn thư mục gói thật
+    const trong = path.resolve(import.meta.dirname, "../../node_modules/.tam-dong-goi");
+    try {
+      await expect(main(["--do", "--ra", trong])).rejects.toThrow("--ra");
+    } finally {
+      fs.rmSync(trong, { recursive: true, force: true });
+    }
   });
 });
 
 describe("dong-goi: trần gói", () => {
+  it("vượt 1024 px (dù còn dưới trần byte) thì tách gói", () => {
+    const xa = [
+      "thanh_lan_mang",
+      "xa_tram",
+      "thanh_lan_xa",
+      "bich_lan_xa",
+      "xa_ma_mang",
+      "kim_lan_mang",
+    ];
+    expect(xepTo(xa)).toBeNull();
+    const vua = xepTo(xa.slice(0, 5))!;
+    expect(Math.max(vua.w, vua.h)).toBeLessThanOrEqual(CANH_TOI_DA);
+    const { goi } = dongGoi(xa, [{ id: "m", kinds: xa }]);
+    expect(goi).toHaveLength(2);
+    for (const g of goi) expect(Math.max(g.w, g.h)).toBeLessThanOrEqual(CANH_TOI_DA);
+  }, 60_000);
+
   it("vượt trần byte thì tách gói, không loài nào mất hay lặp; một loài đã vượt thì ném lỗi", () => {
     const maps = [{ id: "m", kinds: ["tho", "lang", "ho"] }];
     const mot = dongGoi(["tho", "lang", "ho"], maps);
