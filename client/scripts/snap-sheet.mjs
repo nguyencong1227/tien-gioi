@@ -9,6 +9,8 @@ import { fileURLToPath } from "node:url";
 import WebSocket from "ws";
 import { launchChrome } from "./chrome-launch.mjs";
 import { resolveClientUrl } from "./client-url.mjs";
+import { resolveDistUrl } from "./dist-url.mjs";
+import { slowFrameMs, slowFrameSource } from "./slow-frame.mjs";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -17,7 +19,10 @@ const arg = (name, def) => {
   const i = process.argv.indexOf(`--${name}`);
   return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : def;
 };
-const BASE_URL = await resolveClientUrl(arg("url", ""));
+// `--dist` (nightly, #2740): phục vụ gói đã build `client/dist` thay vì dựng Vite; `--slow-frame <ms>`: giả runner chậm (`slow-frame.mjs`)
+const resolveUrl = process.argv.includes("--dist") ? resolveDistUrl : resolveClientUrl;
+const BASE_URL = await resolveUrl(arg("url", ""));
+const SLOW_FRAME = slowFrameMs();
 const OUT_DIR = path.resolve(REPO, arg("out", "docs/screenshots"));
 const NO_SHOT = process.argv.includes("--no-shot");
 
@@ -133,6 +138,8 @@ try {
     mobile: false,
   });
   // Tắt bảng chỉ dẫn người mới (nếu không nó phủ lên tấm đang thử)
+  if (SLOW_FRAME)
+    await send("Page.addScriptToEvaluateOnNewDocument", { source: slowFrameSource(SLOW_FRAME) });
   await send("Page.addScriptToEvaluateOnNewDocument", {
     source: "try{localStorage.setItem('tg_newbie_guide_dismissed','1')}catch(e){}",
   });
@@ -599,9 +606,15 @@ try {
   // ---- Bàn phím ảo: khung nhìn chỉ thấp đi (không xoay máy) thì tấm KHÔNG được đổi dạng (#339) ----
   // Ca thật: điện thoại nhỏ 360x640 mở bàn phím còn ~360x340 (rộng >= cao nên phân loại thô sẽ ra landscape).
   console.log("\n[bàn phím ảo] 360x640 -> 360x340 -> xoay 640x360 -> về 360x640");
+  // Chờ hết hoạt ảnh / chuyển tiếp HỮU HẠN rồi mới đo: máy một lõi trượt ngăn kéo lâu hơn `sleep` cố định (#2740: "xoay máy: ngăn kéo cạnh phải" đỏ oan)
   const measure = async (id) =>
     JSON.parse(
-      await evalJs(`(() => {
+      await evalJs(`(async () => {
+        const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
+        await frame();
+        await frame();
+        const running = document.getAnimations().filter((a) => Number.isFinite(a.effect?.getComputedTiming().endTime));
+        await Promise.race([Promise.allSettled(running.map((a) => a.finished)), new Promise((r) => setTimeout(r, 5000))]);
         const el = document.getElementById(${JSON.stringify(id)});
         const r = el.getBoundingClientRect();
         const de = document.documentElement;

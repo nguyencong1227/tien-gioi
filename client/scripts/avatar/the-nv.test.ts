@@ -87,20 +87,35 @@ describe("áo theo trang bị (NV-03)", () => {
       expect(van).toBeGreaterThan(30);
       expect(van / (van + nen)).toBeGreaterThan(0.2);
       expect(van / (van + nen)).toBeLessThan(0.65);
-      // độ dài vằn mọc từ sườn trái, từng hàng: có hàng dài, có hàng trống, và thuôn dần qua các hàng liền nhau
+      // nét liềm mọc từ sườn trái (nhìn sau lưng): [cách mép, bề dài] từng hàng; đầu vằn đi dần vào giữa thân và nhọn lại
       const lung = ao("hac_ho_bao", g, "up");
-      const dai_ = [];
+      const hang: [number, number][] = [];
       for (let y = Math.ceil(y0) + 1; y < y1; y++) {
         const h = lung.filter((q) => q[1] === y).sort((u, v) => u[0] - v[0]);
+        const lo = h[0]![0];
+        const nua = h.filter((q) => q[0] < lo + h.length / 2 && dai("SUB").includes(q[2]));
         let n = 0;
-        while (n + 1 < h.length && dai("SUB").includes(h[n + 1]![2])) n++;
-        dai_.push(n);
+        while (n < nua.length && nua[n]![0] === nua[0]![0] + n) n++;
+        hang.push(n ? [nua[0]![0] - lo, n] : [-1, 0]);
       }
-      expect(Math.max(...dai_), dai_.join()).toBeGreaterThanOrEqual(5);
-      expect(Math.min(...dai_), dai_.join()).toBe(0);
+      const ke = JSON.stringify(hang);
+      // mảnh: không hàng nào quá 4 điểm; có hàng nền chen giữa hai vằn
+      expect(Math.max(...hang.map((h) => h[1])), ke).toBeLessThanOrEqual(4);
       expect(
-        dai_.some((n, i) => n > dai_[i + 1]! && dai_[i + 1]! > dai_[i + 2]! && dai_[i + 2]! > 0),
-        dai_.join(),
+        hang.some((h) => h[1] === 0),
+        ke,
+      ).toBe(true);
+      // thân vằn dày ở mép rồi XIÊN vào trong
+      expect(
+        hang.some(
+          ([a, n], i) => n >= 3 && a <= 1 && hang.slice(i + 1, i + 3).some(([b]) => b >= a + 2),
+        ),
+        ke,
+      ).toBe(true);
+      // mũi vằn: đúng một điểm, nằm hẳn bên trong
+      expect(
+        hang.some(([a, n]) => n === 1 && a >= 4),
+        ke,
       ).toBe(true);
       expect(dem(p, "WHITE", (_x, y) => y > J.shC.y && y < J.shC.y + 6)).toBeGreaterThanOrEqual(6);
       expect(dem(p, "GOLD", (_x, y) => Math.abs(y - J.waistC.y) < 5)).toBeGreaterThanOrEqual(8);
