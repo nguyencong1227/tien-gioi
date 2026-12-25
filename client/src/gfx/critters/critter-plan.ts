@@ -87,6 +87,10 @@ export function clearPath(map: GameMap, x: number, y: number, tx: number, ty: nu
   return true;
 }
 
+/** Khuất sau tán cây: có cây ở một hai ô ngay phía dưới (tán vẽ cao lên trên gốc). */
+const hidden = (map: GameMap, x: number, y: number) =>
+  [1, 2].some((j) => map.tileAt(Math.floor(x / TILE), Math.floor(y / TILE) + j) === T.Tree);
+
 export interface Home {
   row: number;
   x: number;
@@ -102,7 +106,8 @@ export function homeAt(map: GameMap, rows: readonly number[], cx: number, cy: nu
   for (let i = 0; i < 8; i++) {
     const x = Math.round((cx + rnd(cx, cy, seed + 2 + i * 2)) * CRITTER_CELL);
     const y = Math.round((cy + rnd(cx, cy, seed + 3 + i * 2)) * CRITTER_CELL);
-    if (canLive(map, x, y) && (!shore || nearWater(map, x, y))) return { row, x, y };
+    if (canLive(map, x, y) && !hidden(map, x, y) && (!shore || nearWater(map, x, y)))
+      return { row, x, y };
   }
   return null;
 }

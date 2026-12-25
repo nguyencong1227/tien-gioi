@@ -64,19 +64,24 @@ describe("tệp nhúng", () => {
 });
 
 describe("chỗ ở", () => {
-  it.each(MAPS)("%s: có con vật, tất định, ở chỗ trống ngoài trấn / cổng / hang trùm", (id) => {
-    const map = getMap(id)!;
-    const all = homes(id);
-    expect(all.length).toBeGreaterThan(3);
-    expect(homes(id)).toEqual(all);
-    for (const h of all) {
-      expect(map.circleBlocked(h.x, h.y, CRITTER_R)).toBe(false);
-      expect(map.inSafe(h.x, h.y)).toBe(false);
-      const l = map.lairPx;
-      if (l) expect(Math.hypot(h.x - l.x, h.y - l.y)).toBeGreaterThan(l.r);
-      expect(CRITTER_ROWS[h.row]!.maps as readonly string[]).toContain(id);
-    }
-  });
+  it.each(MAPS)(
+    "%s: có con vật, tất định, ở chỗ trống không khuất sau cây, ngoài trấn / cổng / hang trùm",
+    (id) => {
+      const map = getMap(id)!;
+      const all = homes(id);
+      expect(all.length).toBeGreaterThan(3);
+      expect(homes(id)).toEqual(all);
+      for (const h of all) {
+        expect(map.circleBlocked(h.x, h.y, CRITTER_R)).toBe(false);
+        expect(map.inSafe(h.x, h.y)).toBe(false);
+        for (const j of [1, 2])
+          expect(map.tileAt(Math.floor(h.x / TILE), Math.floor(h.y / TILE) + j)).not.toBe(T.Tree);
+        const l = map.lairPx;
+        if (l) expect(Math.hypot(h.x - l.x, h.y - l.y)).toBeGreaterThan(l.r);
+        expect(CRITTER_ROWS[h.row]!.maps as readonly string[]).toContain(id);
+      }
+    },
+  );
 
   it("cua chỉ ở gần nước", () => {
     const map = getMap("trieu_khu")!;
