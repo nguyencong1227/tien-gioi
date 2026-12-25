@@ -130,6 +130,28 @@ describe("M7.15: stamp-sw (Đóng dấu Service Worker và chỉ precache gói c
     }
   });
 
+  it("tờ hình chiêu HU (`/assets/fx-hu/`; tải lười theo chiêu, kho LRU) KHÔNG vào PRECACHE_URLS, tệp lân cận có tên gần giống thì vẫn vào", () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-stamp-hu-"));
+    try {
+      const all = [
+        "/index.html",
+        "/assets/atlas.png",
+        "/assets/fx-hu/manifest.json",
+        "/assets/fx-hu/bach_kim_trao.png",
+        "/assets/fx-hu.json", // tên gần giống (không phải thư mục fx-hu/)
+        "/assets/fx-hu-fake.png",
+        "/assets/fx/x.png",
+      ];
+      const precache = buildPrecacheUrls(tmpDir, all);
+      for (const gone of all.filter((f) => f.startsWith("/assets/fx-hu/")))
+        expect(precache, gone).not.toContain(gone);
+      for (const keep of all.filter((f) => !f.startsWith("/assets/fx-hu/")))
+        expect(precache, keep).toContain(keep);
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
   it("gói ảnh minh hoạ AI `art` (art-trum, art-npc, art/boss) KHÔNG vào PRECACHE_URLS: thêm gói art không làm đổi danh sách precache", () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-stamp-art-"));
     try {

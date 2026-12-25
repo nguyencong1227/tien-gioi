@@ -6,6 +6,7 @@ import {
   PLAYER_RADIUS,
   SKILL_BY_ID,
   SKILL_MSG,
+  SKILL_TIER_MAX,
   elementMult,
   skillCooldownMs,
   skillDamageMult,
@@ -158,12 +159,36 @@ describe("cast: kiểm tin và điều kiện", () => {
     const cd = skillCooldownMs(def, 3, 0);
     expect(t.c.skillCd[1]).toBe(t.w.now + cd);
     expect(t.fx).toEqual([
-      { kind: "cast", by: "a", skill: def.id, x: t.p.x, y: t.p.y, angle: 1, range: def.range },
+      {
+        kind: "cast",
+        by: "a",
+        skill: def.id,
+        x: t.p.x,
+        y: t.p.y,
+        angle: 1,
+        range: def.range,
+        lv: 3,
+      },
     ]);
     const msg = t.skillMsgs.at(-1)!.msg;
     expect(msg.cd[1]).toBe(cd);
     expect(msg.cdMax[1]).toBe(cd);
     expect(msg.cd[0]).toBe(0);
+  });
+
+  it("`fx cast` mang tầng `lv` đúng theo tầng đã học, kẹp 1..SKILL_TIER_MAX (thang hào nhoáng, #2887)", () => {
+    for (const [learned, lv] of [
+      [1, 1],
+      [2.9, 2],
+      [SKILL_TIER_MAX, SKILL_TIER_MAX],
+      [99, SKILL_TIER_MAX],
+      [-4, 1],
+    ] as const) {
+      const t = setup();
+      equip(t.c, 2, "bon_thach_quyen", learned);
+      cast(t.w, "a", { slot: 2, angle: 0 });
+      expect(t.fx, String(learned)).toMatchObject([{ kind: "cast", lv }]);
+    }
   });
 
   it("chưa đủ cảnh giới (chiêu khắc từ kiếp trước, kiếp mới còn thấp): báo cần cảnh giới nào, KHÔNG tốn linh lực / hồi chiêu; đủ đúng mốc thì dùng được", () => {

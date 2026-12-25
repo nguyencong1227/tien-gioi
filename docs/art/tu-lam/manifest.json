@@ -361,6 +361,96 @@
         }
       ]
     },
+    "CT-01": {
+      "doi_tuong": "Xích Mãng: Quất đuôi (cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-01/T.png",
+          "chu_thich": "Xích Mãng: Quất đuôi (cone): VẼ RIÊNG: đuôi vảy đỏ khổng lồ quật nửa vòng, chót đuôi cày đất thành rãnh nứt, vảy vàng bắn tung",
+          "co_goc": [156, 262],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-02": {
+      "doi_tuong": "Xích Mãng: Phun độc bủa vũng (pool)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-02/T.png",
+          "chu_thich": "Xích Mãng: Phun độc bủa vũng (pool): VẼ RIÊNG: hai giọt nọc hình nanh cắm xuống, vũng độc trào từ hai lỗ nanh, sủi bọt, hơi độc uốn như rắn",
+          "co_goc": [144, 144],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-03": {
+      "doi_tuong": "Xích Mãng: Cuộn mình lao tới (charge)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-03/T.png",
+          "chu_thich": "Xích Mãng: Cuộn mình lao tới (charge): VẼ RIÊNG: thân cuộn thành bánh xe vảy lăn ầm ầm, ủi đất thành hai luống, cuối đường vảy vàng nổ tung",
+          "co_goc": [158, 92],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-04": {
+      "doi_tuong": "Xích Mãng: Gọi rắn con (summon)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-04/T.png",
+          "chu_thich": "Xích Mãng: Gọi rắn con (summon): VẼ RIÊNG: đất nứt thành ổ, trứng rắn đội đất trồi lên, nứt sáng rồi bật vỏ (hiện ở chỗ từng rắn con chui ra)",
+          "co_goc": [84, 84],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-05": {
+      "doi_tuong": "Thanh Xà: Quật đuôi (cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-05/T.png",
+          "chu_thich": "Thanh Xà: Quật đuôi (cone): VẼ RIÊNG: đuôi mảnh như roi trúc vụt ngược từ dưới lên, ba vầng lưỡi liềm lục so le, lá trúc và cỏ đứt bay",
+          "co_goc": [146, 246],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-06": {
+      "doi_tuong": "Thanh Xà: Xà xung lao tới (charge)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-06/T.png",
+          "chu_thich": "Thanh Xà: Xà xung lao tới (charge): VẼ RIÊNG: đầu rắn lục bằng khí há nanh phóng thẳng, thân uốn sóng phía sau, cuối đường hai nanh cắn phập",
+          "co_goc": [156, 84],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "DA-01": {
       "doi_tuong": "Tảng đá — Lạc Hà Trấn",
       "hien_tai": {
@@ -2878,6 +2968,282 @@
         }
       ]
     },
+    "KT-01": {
+      "doi_tuong": "Họ Xà: xuất hiện",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-01/T.png",
+          "chu_thich": "Đất nứt đỏ mở miệng hang, hai con mãng lửa quấn xoắn quanh chỗ trùm trồi lên rồi há miệng toẽ ra. Hiện nay lúc này không có hiệu ứng nào.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-02": {
+      "doi_tuong": "Họ Xà: chuyển pha",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-02/T.png",
+          "chu_thich": "Lột xác: vỏ cũ trong mờ rách dọc, đổ sang hai bên, lửa mới bùng từ khe, vảy bắn vòng. Hiện nay chỉ có rung khung hình và thanh máu chớp.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-03": {
+      "doi_tuong": "Họ Xà: gục",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-03/T.png",
+          "chu_thich": "Vảy rã bay lên, hồn mãng quấn nội đan đang nổi, đan nứt rồi vỡ, vảy nguội rơi. Hiện nay là 20 hạt tròn đổi màu theo loài.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-04": {
+      "doi_tuong": "Họ Giao: xuất hiện",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-04/T.png",
+          "chu_thich": "Đất hoá vực xoáy, vòng cột nước dựng thành giếng che chỗ trùm rồi đổ thành vành sóng để lộ trùm. Hiện nay lúc này không có hiệu ứng nào.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-05": {
+      "doi_tuong": "Họ Giao: chuyển pha",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-05/T.png",
+          "chu_thich": "Nghịch lân: chín vảy lớn kết vòm, lật dựng sáng gắt rồi bung ra, mây giông giáng sét. Hiện nay chỉ có rung khung hình và thanh máu chớp.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-06": {
+      "doi_tuong": "Họ Giao: gục",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-06/T.png",
+          "chu_thich": "Thân vỡ thành vũng nước, long hồn uốn khúc bay lên trời, mưa rơi gợn vũng. Hiện nay là 20 hạt tròn đổi màu theo loài.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-07": {
+      "doi_tuong": "Họ Sói: xuất hiện",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-07/T.png",
+          "chu_thich": "Trăng tròn lên, bầy sói bóng từ hai phía phóng tới nhập làm một chỗ trùm đứng, rồi tiếng hú toả vòng cung. Hiện nay lúc này không có hiệu ứng nào.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-08": {
+      "doi_tuong": "Họ Sói: chuyển pha",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-08/T.png",
+          "chu_thich": "Huyết nguyệt: trăng bạc bị nuốt đỏ, đầu sói lớn hiện sau lưng trùm, ba vệt vuốt xé ngang. Hiện nay chỉ có rung khung hình và thanh máu chớp.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-09": {
+      "doi_tuong": "Họ Sói: gục",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-09/T.png",
+          "chu_thich": "Trăng khuyết nứt vỡ, thân trùm tan thành bầy hồn sói chạy vòng lên trời. Hiện nay là 20 hạt tròn đổi màu theo loài.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-10": {
+      "doi_tuong": "Họ Hổ: xuất hiện",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-10/T.png",
+          "chu_thich": "Cỏ tranh mọc kín, đôi mắt sáng lên trong bóng tối, vuốt chém ngang, ngọn cỏ đứt bay để lộ trùm. Hiện nay lúc này không có hiệu ứng nào.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-11": {
+      "doi_tuong": "Họ Hổ: chuyển pha",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-11/T.png",
+          "chu_thich": "Vằn hổ viền lửa rời thân kết thành lồng xoay, tiếng gầm thổi bung, đá nảy. Hiện nay chỉ có rung khung hình và thanh máu chớp.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-12": {
+      "doi_tuong": "Họ Hổ: gục",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-12/T.png",
+          "chu_thich": "Hồn mặt hổ chìm xuống đất hoá khối hổ phách bọc xác, rồi nứt vỡ thành bụi vàng. Hiện nay là 20 hạt tròn đổi màu theo loài.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "NEN-01": {
       "phuong_an": [
         {
@@ -3320,6 +3686,41 @@
         }
       ]
     },
+    "NPC-21-DT": {
+      "doi_tuong": "Tiều phu Lạc Thanh Sơn: đứng thở + xốc gánh",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-21-DT/hien-tai.png",
+        "chu_thich": "hình đã duyệt đang dùng trong game, một khung đứng yên",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-21-DT/T.png",
+          "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung xốc gánh",
+          "co_goc": [36, 42],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Xốc gánh",
+              "khung": 8,
+              "ms": 120,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "NPC-22": {
       "phuong_an": [
         {
@@ -3329,6 +3730,41 @@
           "chu_thich": "đô úy Uy Vân 36x42: mũ trụ thép ngù đỏ dựng đứng, râu quai nón đen, giáp vảy thép, áo choàng đỏ; hai tay chống đao bản lớn trước người; cùng phong cách NPC-01",
           "co_goc": [36, 42],
           "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NPC-22-DT": {
+      "doi_tuong": "Đô úy Lỗ Trọng: đứng thở + dằn đao",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-22-DT/hien-tai.png",
+        "chu_thich": "hình đã duyệt đang dùng trong game, một khung đứng yên",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-22-DT/T.png",
+          "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung dằn đao",
+          "co_goc": [36, 42],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Dằn đao",
+              "khung": 8,
+              "ms": 120,
+              "lap": true
+            }
+          ],
           "ngay": "2026-12-25"
         }
       ]
@@ -3346,6 +3782,41 @@
         }
       ]
     },
+    "NPC-23-DT": {
+      "doi_tuong": "Đàm bà bán đèn đỏ: đứng thở + giơ đèn mời khách",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-23-DT/hien-tai.png",
+        "chu_thich": "hình đã duyệt đang dùng trong game, một khung đứng yên",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-23-DT/T.png",
+          "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung giơ đèn mời khách",
+          "co_goc": [36, 42],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Giơ đèn mời khách",
+              "khung": 8,
+              "ms": 150,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "NPC-24": {
       "phuong_an": [
         {
@@ -3355,6 +3826,41 @@
           "chu_thich": "lính mài đao 36x42: trẻ, tóc buộc đuôi ngựa dải đỏ, sẹo trên má, giáp cũ nứt quá khổ; đao dài đặt ngang người, tay kia miết đá mài toé lửa; cùng phong cách NPC-01",
           "co_goc": [36, 42],
           "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NPC-24-DT": {
+      "doi_tuong": "Lính mài đao Cố Tẫn: đứng thở + mài đao",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-24-DT/hien-tai.png",
+        "chu_thich": "hình đã duyệt đang dùng trong game, một khung đứng yên",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-24-DT/T.png",
+          "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung mài đao",
+          "co_goc": [36, 42],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Mài đao",
+              "khung": 8,
+              "ms": 100,
+              "lap": true
+            }
+          ],
           "ngay": "2026-12-25"
         }
       ]
@@ -3372,6 +3878,41 @@
         }
       ]
     },
+    "NPC-25-DT": {
+      "doi_tuong": "Đạo cô Thanh Tố: đứng thở + vung phất trần",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-25-DT/hien-tai.png",
+        "chu_thich": "hình đã duyệt đang dùng trong game, một khung đứng yên",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-25-DT/T.png",
+          "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung vung phất trần",
+          "co_goc": [36, 42],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Vung phất trần",
+              "khung": 8,
+              "ms": 130,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "NPC-26": {
       "phuong_an": [
         {
@@ -3381,6 +3922,41 @@
           "chu_thich": "phong chủ ghi sổ 36x42: mũ quan đen hai cánh ngang, mặt tái, ria rủ râu dê, áo đen viền đỏ; sổ mở trên tay, bút lông nhỏ giọt mực như máu khô; cùng phong cách NPC-01",
           "co_goc": [36, 42],
           "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NPC-26-DT": {
+      "doi_tuong": "Phong chủ Tạ Hoài Chu: đứng thở + ghi sổ",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-26-DT/hien-tai.png",
+        "chu_thich": "hình đã duyệt đang dùng trong game, một khung đứng yên",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-26-DT/T.png",
+          "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung ghi sổ",
+          "co_goc": [36, 42],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Ghi sổ",
+              "khung": 8,
+              "ms": 160,
+              "lap": true
+            }
+          ],
           "ngay": "2026-12-25"
         }
       ]
@@ -3398,6 +3974,41 @@
         }
       ]
     },
+    "NPC-27-DT": {
+      "doi_tuong": "Thợ rèn Mặc Lão Thiết: đứng thở + gõ búa nhỏ",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-27-DT/hien-tai.png",
+        "chu_thich": "hình đã duyệt đang dùng trong game, một khung đứng yên",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-27-DT/T.png",
+          "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung gõ búa nhỏ",
+          "co_goc": [36, 42],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Gõ búa nhỏ",
+              "khung": 8,
+              "ms": 100,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "NPC-28": {
       "phuong_an": [
         {
@@ -3407,6 +4018,41 @@
           "chu_thich": "thợ rèn bến nước 36x42: khăn vảy giao long lam ngọc, râu dài xanh bạc, tạp dề da cá; tay phải giơ lưỡi kiếm nung lửa xanh, chậu lửa ma cháy bên trái; cùng phong cách NPC-01",
           "co_goc": [36, 42],
           "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NPC-28-DT": {
+      "doi_tuong": "Thợ rèn Hải Lão Thiết: đứng thở + vận lửa ma vào kiếm",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-28-DT/hien-tai.png",
+        "chu_thich": "hình đã duyệt đang dùng trong game, một khung đứng yên",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-28-DT/T.png",
+          "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung vận lửa ma vào kiếm",
+          "co_goc": [36, 48],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Vận lửa ma vào kiếm",
+              "khung": 8,
+              "ms": 130,
+              "lap": true
+            }
+          ],
           "ngay": "2026-12-25"
         }
       ]
@@ -3426,6 +4072,41 @@
         }
       ]
     },
+    "NT-01-DT": {
+      "doi_tuong": "Người bán phục sức Tống Cẩm Nhi: đứng thở + rũ lụa cho khách xem",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NT-01-DT/hien-tai.png",
+        "chu_thich": "hình đã duyệt đang dùng trong game, một khung đứng yên",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NT-01-DT/T.png",
+          "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung rũ lụa cho khách xem",
+          "co_goc": [36, 42],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Rũ lụa cho khách xem",
+              "khung": 8,
+              "ms": 140,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "NT-02": {
       "doi_tuong": "Cầm Tú — Thợ tóc (NPC mới)",
       "nhom": "NPC",
@@ -3438,6 +4119,41 @@
           "co_goc": [36, 42],
           "so_khung": 1,
           "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "NT-02-DT": {
+      "doi_tuong": "Người trang điểm Cầm Tú: đứng thở + chải tóc soi gương",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NT-02-DT/hien-tai.png",
+        "chu_thich": "hình đã duyệt đang dùng trong game, một khung đứng yên",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NT-02-DT/T.png",
+          "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung chải tóc soi gương",
+          "co_goc": [36, 42],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Chải tóc soi gương",
+              "khung": 8,
+              "ms": 150,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
         }
       ]
     },
@@ -21014,6 +21730,288 @@
           "chu_thich": "ống sắt ba đốt, gờ và mũi bọc vàng. Cắt phần chân 28x24: đi xuống 6, đi phải 6, chạy phải 6, mặc áo vải ngắn",
           "co_goc": [28, 24],
           "so_khung": 18,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "BC-11": {
+      "doi_tuong": "Thang hào nhoáng của chiêu lên bản thân: bậc 1 đến 5",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "thang bậc v1",
+          "anh": "BC-11/T.png",
+          "chu_thich": "CÙNG một chiêu ở năm bậc, để so độ hào nhoáng: bậc cao thêm quầng, vành, dư ảnh, trận dưới chân, chớp, đáp đòn thứ hai. Tầm đánh không đổi",
+          "co_goc": [156, 182],
+          "so_khung": 50,
+          "dong_tac": [
+            {
+              "ten": "Bậc 1 (Luyện Khí)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 2 (Trúc Cơ)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 3 (Kim Đan, Nguyên Anh)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 4 (Hóa Thần, Luyện Hư)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 5 (Hợp Thể trở lên)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "BC-12": {
+      "doi_tuong": "Thang hào nhoáng của chiêu đường thẳng: bậc 1 đến 5",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "thang bậc v1",
+          "anh": "BC-12/T.png",
+          "chu_thich": "CÙNG một chiêu ở năm bậc, để so độ hào nhoáng: bậc cao thêm quầng, vành, dư ảnh, trận dưới chân, chớp, đáp đòn thứ hai. Tầm đánh không đổi",
+          "co_goc": [308, 176],
+          "so_khung": 50,
+          "dong_tac": [
+            {
+              "ten": "Bậc 1 (Luyện Khí)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 2 (Trúc Cơ)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 3 (Kim Đan, Nguyên Anh)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 4 (Hóa Thần, Luyện Hư)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 5 (Hợp Thể trở lên)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "BC-13": {
+      "doi_tuong": "Thang hào nhoáng của chiêu đạn bay: bậc 1 đến 5",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "thang bậc v1",
+          "anh": "BC-13/T.png",
+          "chu_thich": "CÙNG một chiêu ở năm bậc, để so độ hào nhoáng: bậc cao thêm quầng, vành, dư ảnh, trận dưới chân, chớp, đáp đòn thứ hai. Tầm đánh không đổi",
+          "co_goc": [290, 130],
+          "so_khung": 50,
+          "dong_tac": [
+            {
+              "ten": "Bậc 1 (Luyện Khí)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 2 (Trúc Cơ)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 3 (Kim Đan, Nguyên Anh)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 4 (Hóa Thần, Luyện Hư)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 5 (Hợp Thể trở lên)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "BC-14": {
+      "doi_tuong": "Thang hào nhoáng của chiêu nện xuống đất: bậc 1 đến 5",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "thang bậc v1",
+          "anh": "BC-14/T.png",
+          "chu_thich": "CÙNG một chiêu ở năm bậc, để so độ hào nhoáng: bậc cao thêm quầng, vành, dư ảnh, trận dưới chân, chớp, đáp đòn thứ hai. Tầm đánh không đổi",
+          "co_goc": [270, 192],
+          "so_khung": 50,
+          "dong_tac": [
+            {
+              "ten": "Bậc 1 (Luyện Khí)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 2 (Trúc Cơ)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 3 (Kim Đan, Nguyên Anh)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 4 (Hóa Thần, Luyện Hư)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 5 (Hợp Thể trở lên)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "BC-15": {
+      "doi_tuong": "Thang hào nhoáng của chiêu vùng lưu lại: bậc 1 đến 5",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "thang bậc v1",
+          "anh": "BC-15/T.png",
+          "chu_thich": "CÙNG một chiêu ở năm bậc, để so độ hào nhoáng: bậc cao thêm quầng, vành, dư ảnh, trận dưới chân, chớp, đáp đòn thứ hai. Tầm đánh không đổi",
+          "co_goc": [318, 164],
+          "so_khung": 50,
+          "dong_tac": [
+            {
+              "ten": "Bậc 1 (Luyện Khí)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 2 (Trúc Cơ)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 3 (Kim Đan, Nguyên Anh)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 4 (Hóa Thần, Luyện Hư)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 5 (Hợp Thể trở lên)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "BC-16": {
+      "doi_tuong": "Thang hào nhoáng của chiêu bẫy: bậc 1 đến 5",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "thang bậc v1",
+          "anh": "BC-16/T.png",
+          "chu_thich": "CÙNG một chiêu ở năm bậc, để so độ hào nhoáng: bậc cao thêm quầng, vành, dư ảnh, trận dưới chân, chớp, đáp đòn thứ hai. Tầm đánh không đổi",
+          "co_goc": [226, 156],
+          "so_khung": 50,
+          "dong_tac": [
+            {
+              "ten": "Bậc 1 (Luyện Khí)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 2 (Trúc Cơ)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 3 (Kim Đan, Nguyên Anh)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 4 (Hóa Thần, Luyện Hư)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 5 (Hợp Thể trở lên)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            }
+          ],
           "ngay": "2026-12-25"
         }
       ]
