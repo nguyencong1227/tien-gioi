@@ -102,5 +102,8 @@ export function bakedRowOf8(d: Dir8 | Dir4): { row: BakedRow8; flip: boolean } {
       return { row: "down_right", flip: true };
     case "up_left":
       return { row: "up_right", flip: true };
+    default:
+      // giá trị lạ (dữ liệu từ ngoài): giữ nguyên làm tên hàng, không lật; bảng neo không có hàng này nên người gọi nhận "không có hình" (không ném)
+      return { row: d as BakedRow8, flip: false };
   }
 }

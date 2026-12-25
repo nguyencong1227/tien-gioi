@@ -24,6 +24,8 @@ interface Muc {
   /** Lớp vẽ so với thân trùm. */
   lop: "truoc" | "sau";
   ve: (k: number) => Khung;
+  /** Phương án U (bản vẽ lại): khung, lớp như T. */
+  u?: { ten: string; chu_thich: string; ve: (k: number) => Khung };
 }
 const url = (p: string) => new URL(p, import.meta.url);
 const { KHOANH_KHAC } = (await import(
@@ -36,6 +38,11 @@ const khung = new Map(
     const v = KHOANH_KHAC[ma]!;
     return [ma, Array.from({ length: v.so_khung }, (_, k) => v.ve(k))] as const;
   }),
+);
+/** Khung của phương án U. */
+const MA_U = MA.filter((ma) => KHOANH_KHAC[ma]!.u);
+const khungU = new Map(
+  MA_U.map((ma) => [ma, Array.from({ length: 8 }, (_, k) => KHOANH_KHAC[ma]!.u!.ve(k))] as const),
 );
 /** Tổng alpha (đơn vị: điểm đặc) trong ô [x0, x1) x [y0, y1). */
 function phu(f: Khung, x0 = 0, y0 = 0, x1 = f.w, y1 = f.h) {
@@ -83,19 +90,59 @@ describe("khoảnh khắc của trùm", () => {
     expect(v.w * v.h * v.so_khung * 4).toBeLessThanOrEqual(800_000);
   });
 
-  it.each(MA)("%s: khung nào cũng đổi, khung cuối tan gần hết, không cụt mép", (ma) => {
-    const F = khung.get(ma)!;
-    const nang = F.map((f) => phu(f));
-    for (let k = 1; k < F.length; k++)
-      expect(Buffer.from(F[k]!.data).equals(Buffer.from(F[k - 1]!.data))).toBe(false);
-    expect(nang.at(-1)! / Math.max(...nang)).toBeLessThan(0.35);
-    F.forEach((f, k) => {
-      const { w, h } = f;
-      const mep =
-        phu(f, 0, 0, w, 1) + phu(f, 0, h - 1, w, h) + phu(f, 0, 0, 1, h) + phu(f, w - 1, 0, w, h);
-      expect(mep, `khung ${k}`).toBeLessThan(6);
-    });
+  it("phương án U: đúng bốn mã rồng / rắn vẽ lại (#2986), tờ + thẻ khớp bản sinh", () => {
+    expect(MA_U).toEqual(["KT-01", "KT-02", "KT-03", "KT-06"]);
+    const m = JSON.parse(fs.readFileSync(path.join(REPO, "manifest.json"), "utf-8")).ma;
+    for (const ma of MA_U) {
+      const a = fs.readFileSync(path.join(out, ma, "U.png"));
+      expect(a.equals(fs.readFileSync(path.join(REPO, ma, "U.png"))), ma).toBe(true);
+      expect([a.readUInt32BE(16), a.readUInt32BE(20)]).toEqual([152 * 8, 156]);
+      expect(a.length).toBeLessThanOrEqual(64 * 1024);
+      expect(m[ma].phuong_an[1]).toMatchObject({ chu: "U", so_khung: 8, co_goc: [152, 156] });
+      expect(m[ma].phuong_an[1].chu_thich.length).toBeLessThanOrEqual(200);
+    }
   });
+
+  it("phương án U giữ ý nghĩa của khoảnh khắc: hiện thì trống chỗ trùm ở cuối, lột vỏ thì HAI nửa tách xa, gục thì hồn bay LÊN", () => {
+    const [hien, lot] = [khungU.get("KT-01")!, khungU.get("KT-02")!];
+    expect(phu(hien[0]!, 0, 0, 152, 90)).toBe(0);
+    expect(phu(hien[4]!, 0, 0, 152, 60)).toBeGreaterThan(600);
+    expect(phu(hien[7]!, 46, 50, 106, 112) / (60 * 62)).toBeLessThan(0.05);
+    lot.forEach((f, k) =>
+      expect(phu(f, 50, 60, 102, 118) / (52 * 58), `lột ${k}`).toBeLessThan(0.7),
+    );
+    // đầu vỏ (y 36-58): liền qua trục ở khung 1, tới khung 4 nửa mõm đã dạt sang phải
+    expect(phu(lot[1]!, 70, 36, 82, 58)).toBeGreaterThan(80);
+    const mom = (k: number) => phu(lot[k]!, 114, 36, 152, 58);
+    expect(mom(4)).toBeGreaterThan(mom(1) + 60);
+    // hồn: trọng tâm màu miệng / thân (điểm đặc, trên vũng) đi lên
+    const tam = (ma: string, k: number) => {
+      const f = khungU.get(ma)![k]!;
+      let [n, t] = [0, 0];
+      for (let y = 0; y < 104; y++)
+        for (let x = 0; x < f.w; x++)
+          if (f.data[(y * f.w + x) * 4 + 3]! > 120) [n, t] = [n + 1, t + y];
+      return t / n;
+    };
+    for (const ma of ["KT-03", "KT-06"]) expect(tam(ma, 1) - tam(ma, 4), ma).toBeGreaterThan(18);
+  });
+
+  it.each([...MA, ...MA_U.map((m) => `${m} U`)])(
+    "%s: khung nào cũng đổi, khung cuối tan gần hết, không cụt mép",
+    (ma) => {
+      const F = (ma.endsWith(" U") ? khungU : khung).get(ma.slice(0, 5))!;
+      const nang = F.map((f) => phu(f));
+      for (let k = 1; k < F.length; k++)
+        expect(Buffer.from(F[k]!.data).equals(Buffer.from(F[k - 1]!.data))).toBe(false);
+      expect(nang.at(-1)! / Math.max(...nang)).toBeLessThan(0.35);
+      F.forEach((f, k) => {
+        const { w, h } = f;
+        const mep =
+          phu(f, 0, 0, w, 1) + phu(f, 0, h - 1, w, h) + phu(f, 0, 0, 1, h) + phu(f, w - 1, 0, w, h);
+        expect(mep, `khung ${k}`).toBeLessThan(6);
+      });
+    },
+  );
 
   it("mỗi họ đủ ba khoảnh khắc, không hình nào trùng hình nào", () => {
     const ten = MA.map((ma) => KHOANH_KHAC[ma]!.ten.split(": "));

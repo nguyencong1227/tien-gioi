@@ -448,6 +448,15 @@
           "co_goc": [156, 84],
           "so_khung": 8,
           "ngay": "2026-12-25"
+        },
+        {
+          "chu": "U",
+          "ten": "rắn xanh vẽ lại theo mẫu DM-02",
+          "anh": "CT-06/U.png",
+          "chu_thich": "Rắn lam lục sọc vàng dọc lưng trườn lao thẳng, há hàm phô nanh nhỏ nọc, cuối đường cắn phập; đường cỏ rạp và cú cắn giữ như bản T",
+          "co_goc": [156, 84],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
         }
       ]
     },
@@ -460,6 +469,15 @@
           "ten": "tự làm v1",
           "anh": "CT-07/T.png",
           "chu_thich": "Hắc Giao: Sóng nước xé đường (line): VẼ RIÊNG: giao nước sừng bạc lao rẽ đất thành khe, hai vách sóng dựng hai bên rồi đổ sập (vẽ nửa cỡ)",
+          "co_goc": [250, 60],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        },
+        {
+          "chu": "U",
+          "ten": "giao đen vẽ lại theo mẫu DM-01",
+          "anh": "CT-07/U.png",
+          "chu_thich": "Giao đen một sừng bạc, vây màng xanh, lao rẽ đất thành khe; hai vách sóng và nước đập cuối đường giữ như bản T (vẽ nửa cỡ)",
           "co_goc": [250, 60],
           "so_khung": 8,
           "ngay": "2026-12-25"
@@ -565,6 +583,15 @@
           "ten": "tự làm v1",
           "anh": "CT-14/T.png",
           "chu_thich": "Thiên Hàn Vương: Hàn long lao tới (charge): VẼ RIÊNG: rồng ghép bằng tinh thể băng bờm gai, đất phía sau đóng thành đường băng, cuối đường vỡ tung",
+          "co_goc": [164, 100],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        },
+        {
+          "chu": "U",
+          "ten": "rồng tuyết vẽ lại theo mẫu DM-01",
+          "anh": "CT-14/U.png",
+          "chu_thich": "Rồng tuyết trắng, sừng và gai lưng là tinh thể, bờm lam bay ngược, mắt đỏ, lao trên đường băng rồi vỡ tung cuối đường như bản T",
           "co_goc": [164, 100],
           "so_khung": 8,
           "ngay": "2026-12-25"
@@ -1093,6 +1120,15 @@
           "co_goc": [254, 60],
           "so_khung": 8,
           "ngay": "2026-12-25"
+        },
+        {
+          "chu": "U",
+          "ten": "hai giao vẽ lại theo mẫu DM-01",
+          "anh": "CT-49/U.png",
+          "chu_thich": "Giao nước lam và giao máu đỏ bện nhau lao thẳng, hai đầu rồng há ngậm luân phiên; vệt nước hai màu và cú nổ cuối đường giữ như bản T (vẽ nửa cỡ)",
+          "co_goc": [254, 60],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
         }
       ]
     },
@@ -1105,6 +1141,15 @@
           "ten": "tự làm v1",
           "anh": "CT-50/T.png",
           "chu_thich": "Long Huyết Giao Vương: Long Tức Phúc Hải (ring): VẼ RIÊNG: con giao máu khổng lồ bơi quấn quanh vành vùng kéo theo sóng bọt, lòng vòng để trống",
+          "co_goc": [244, 244],
+          "so_khung": 5,
+          "ngay": "2026-12-25"
+        },
+        {
+          "chu": "U",
+          "ten": "rồng máu vẽ lại theo mẫu DM-01",
+          "anh": "CT-50/U.png",
+          "chu_thich": "Rồng máu bờm vàng bơi quấn quanh vành vùng, sừng và gai lưng quay ra ngoài, há hàm đuổi theo sóng bọt; lòng vòng để trống (vẽ nửa cỡ)",
           "co_goc": [244, 244],
           "so_khung": 5,
           "ngay": "2026-12-25"
@@ -1871,6 +1916,336 @@
           "anh": "CT-101/T.png",
           "chu_thich": "Vạn Tướng Hồ Vương: Yêu huyết tái sinh (heal): VẼ RIÊNG: hồ ly bạc cuộn tròn quanh viên huyết châu, thân phập phồng theo nhịp châu đập, giọt máu chảy ngược vào",
           "co_goc": [120, 120],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-102": {
+      "doi_tuong": "Huyền Lân Xà Quân: Quấn siết (charge)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-102/T.png",
+          "chu_thich": "Huyền Lân Xà Quân: Quấn siết (charge): VẼ RIÊNG: thân vảy huyền cuộn lò xo năm vòng quanh đường lao, siết sát dần quanh trùm, vảy bong",
+          "co_goc": [150, 46],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-103": {
+      "doi_tuong": "Huyền Lân Xà Quân: Phun độc bủa vũng (pool)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-103/T.png",
+          "chu_thich": "Huyền Lân Xà Quân: Phun độc bủa vũng (pool): VẼ RIÊNG: đầm mực đen, mặt nước lợp vảy rắn trôi ra, bong bóng độc phồng rồi vỡ",
+          "co_goc": [180, 180],
+          "so_khung": 7,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-104": {
+      "doi_tuong": "Huyền Lân Xà Quân: Hương hỏa kim thân (buff)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-104/T.png",
+          "chu_thich": "Huyền Lân Xà Quân: Hương hỏa kim thân (buff): VẼ RIÊNG: ba nén hương lớn sau lưng trùm, khói trầm uốn lên, vành vảy huyền viền vàng xoay dưới chân",
+          "co_goc": [112, 120],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-105": {
+      "doi_tuong": "Bách Miếu Xà Vương: Quấn siết (charge)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-105/T.png",
+          "chu_thich": "Bách Miếu Xà Vương: Quấn siết (charge): VẼ RIÊNG: hai thân rắn ngọc và ngà bện thừng kéo sau trùm, thít lại, nút thắt loé vàng",
+          "co_goc": [170, 48],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-106": {
+      "doi_tuong": "Bách Miếu Xà Vương: Phun độc bủa vũng (pool)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-106/T.png",
+          "chu_thich": "Bách Miếu Xà Vương: Phun độc bủa vũng (pool): VẼ RIÊNG: đầm ngọc bích soi bóng ngôi miếu lộn ngược lay theo sóng, mười hai hoa đăng trôi quanh bờ",
+          "co_goc": [188, 188],
+          "so_khung": 7,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-107": {
+      "doi_tuong": "Bách Miếu Xà Vương: Hương hỏa kim thân (buff)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-107/T.png",
+          "chu_thich": "Bách Miếu Xà Vương: Hương hỏa kim thân (buff): VẼ RIÊNG: ngôi miếu vàng trong suốt dựng quanh trùm, mái cong hai tầng, vệt sáng chạy dọc ngói, chuông gió đong đưa",
+          "co_goc": [120, 116],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-108": {
+      "doi_tuong": "Bách Miếu Xà Vương: Lột xác (summon)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-108/T.png",
+          "chu_thich": "Bách Miếu Xà Vương: Lột xác (summon): VẼ RIÊNG: tấm xác rắn trắng nứt dọc sống lưng, hai vệt vảy lục trườn ra hai bên, xác khô vụn đi",
+          "co_goc": [120, 84],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-109": {
+      "doi_tuong": "Đại Thánh Viên: Mãnh Phác (charge)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-109/T.png",
+          "chu_thich": "Đại Thánh Viên: Mãnh Phác (charge): VẼ RIÊNG: hai nắm đấm rễ cây bện nện so le tới trước, sau lưng in dấu bốn đốt lún đất",
+          "co_goc": [206, 88],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-110": {
+      "doi_tuong": "Đại Thánh Viên: Sơn Hà chấn địa (ring)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-110/T.png",
+          "chu_thich": "Đại Thánh Viên: Sơn Hà chấn địa (ring): VẼ RIÊNG: tám ngọn núi trồi thành vòng, sông bạc uốn giữa chân núi, rồi núi sụt thành đá (vẽ nửa cỡ)",
+          "co_goc": [232, 232],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-111": {
+      "doi_tuong": "Đại Thánh Viên: Yêu Hống (cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-111/T.png",
+          "chu_thich": "Đại Thánh Viên: Yêu Hống (cone): VẼ RIÊNG: tiếng gầm thành các vòng vân gỗ méo quanh mắt gỗ dồn ra xa, cuốn lá xanh",
+          "co_goc": [154, 262],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-112": {
+      "doi_tuong": "Thính Pháp Viên Vương: Kim Cương Phục Ma (charge)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-112/T.png",
+          "chu_thich": "Thính Pháp Viên Vương: Kim Cương Phục Ma (charge): VẼ RIÊNG: chày kim cương vàng nằm ngang xoay quanh trục lao tới, năm vệt sáng xoắn phía sau",
+          "co_goc": [220, 92],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-113": {
+      "doi_tuong": "Thính Pháp Viên Vương: Kim Cương hộ thể (buff)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-113/T.png",
+          "chu_thich": "Thính Pháp Viên Vương: Kim Cương hộ thể (buff): VẼ RIÊNG: hai chuỗi hạt bồ đề lớn, một quấn ngang một vắt đứng, quay ngược nhau quanh thân, hạt cái son có tua",
+          "co_goc": [120, 118],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-114": {
+      "doi_tuong": "Thính Pháp Viên Vương: Tâm Viên Ý Mã (ring)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-114/T.png",
+          "chu_thich": "Thính Pháp Viên Vương: Tâm Viên Ý Mã (ring): VẼ RIÊNG: đèn kéo quân mười hai ô giấy vàng, bóng khỉ và bóng ngựa chạy ngược chiều (vẽ nửa cỡ)",
+          "co_goc": [252, 252],
+          "so_khung": 5,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-115": {
+      "doi_tuong": "Thính Pháp Viên Vương: Vượn chưởng (cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-115/T.png",
+          "chu_thich": "Thính Pháp Viên Vương: Vượn chưởng (cone): VẼ RIÊNG: bàn tay vượn khổng lồ bằng khí vàng đẩy ra lớn dần, lòng tay vân xoáy, đầu ngón bung đốm",
+          "co_goc": [154, 262],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-116": {
+      "doi_tuong": "Thính Pháp Viên Vương: Yêu Huyết Tái Sinh (heal)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-116/T.png",
+          "chu_thich": "Thính Pháp Viên Vương: Yêu Huyết Tái Sinh (heal): VẼ RIÊNG: quả đào tiên lớn, gân máu trong vỏ đập theo nhịp, tinh huyết thấm vào, cuối cùng chín nứt",
+          "co_goc": [116, 118],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-117": {
+      "doi_tuong": "Thính Pháp Viên Vương: Gọi con (summon)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-117/T.png",
+          "chu_thich": "Thính Pháp Viên Vương: Gọi con (summon): VẼ RIÊNG: cuộn kinh mở sang hai bên, hàng chấm vàng sáng dần, bạch viên ngồi chắp tay hiện ra từ tranh",
+          "co_goc": [118, 84],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-118": {
+      "doi_tuong": "Bạch Sát Hổ Vương: Mãnh Hổ Phác Sát (charge)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-118/T.png",
+          "chu_thich": "Bạch Sát Hổ Vương: Mãnh Hổ Phác Sát (charge): VẼ RIÊNG: bộ hàm khổng lồ hai bên đường lao, hai hàng nanh thép há ra rồi ngoạm lại trước mũi trùm",
+          "co_goc": [210, 92],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-119": {
+      "doi_tuong": "Bạch Sát Hổ Vương: Bạch Hổ Liệt Sát (ring)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-119/T.png",
+          "chu_thich": "Bạch Sát Hổ Vương: Bạch Hổ Liệt Sát (ring): VẼ RIÊNG: chong chóng bảy vết cào ba rạch xoay một nhịp, trắng thép rồi đỏ và rỉ máu (vẽ nửa cỡ)",
+          "co_goc": [242, 242],
+          "so_khung": 5,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-120": {
+      "doi_tuong": "Bạch Sát Hổ Vương: Hổ Khiếu Sơn Lâm (cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-120/T.png",
+          "chu_thich": "Bạch Sát Hổ Vương: Hổ Khiếu Sơn Lâm (cone): VẼ RIÊNG: rừng tre ba hàng trong nón, sóng gầm quét tới đâu tre rạp tới đó, lá bay ngang",
+          "co_goc": [166, 284],
+          "so_khung": 5,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-121": {
+      "doi_tuong": "Bạch Sát Hổ Vương: Hổ uy trấn sơn (buff)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-121/T.png",
+          "chu_thich": "Bạch Sát Hổ Vương: Hổ uy trấn sơn (buff): VẼ RIÊNG: bờm lông trắng chót đen dựng sau lưng và hai bên như cổ áo lông, sóng dựng chạy ngang",
+          "co_goc": [118, 116],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-122": {
+      "doi_tuong": "Bạch Sát Hổ Vương: Yêu huyết tái sinh (heal)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-122/T.png",
+          "chu_thich": "Bạch Sát Hổ Vương: Yêu huyết tái sinh (heal): VẼ RIÊNG: vầng trăng khuyết, máu rỉ vào làm đầy lòng trăng, mặt máu sóng sánh, đầy thì loé đỏ",
+          "co_goc": [116, 118],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-123": {
+      "doi_tuong": "Bạch Sát Hổ Vương: Gọi bầy Bạch Ngạch (summon)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-123/T.png",
+          "chu_thich": "Bạch Sát Hổ Vương: Gọi bầy Bạch Ngạch (summon): VẼ RIÊNG: bụi cỏ lau rung, hai đuôi vằn ve vẩy, rồi hai bạch hổ rẽ cỏ bước ra hai phía",
+          "co_goc": [120, 74],
           "so_khung": 8,
           "ngay": "2026-12-25"
         }
@@ -2790,6 +3165,15 @@
           "co_goc": [112, 144],
           "so_khung": 8,
           "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "rắn vẽ lại theo mẫu DM-02",
+          "anh": "HU-11/U.png",
+          "chu_thich": "Rắn lục phóng từ tay, quấn ba vòng quanh chỗ quái đứng, siết hẹp rồi há hàm bổ xuống cắn; nanh cong nhỏ nọc, hoa văn thoi, tróc vảy tan",
+          "co_goc": [112, 144],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
         }
       ]
     },
@@ -3423,6 +3807,15 @@
           "co_goc": [148, 148],
           "so_khung": 8,
           "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "rồng vẽ lại theo mẫu DM-01",
+          "anh": "HU-59/U.png",
+          "chu_thich": "Rồng vàng bờm đỏ, sừng nhánh, thân có vảy và gai lưng xoắn quanh voi trắng rồi vươn đầu gầm; voi, tường thành và đòn phép dội vỡ giữ như bản T",
+          "co_goc": [188, 176],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
         }
       ]
     },
@@ -3462,6 +3855,15 @@
           "co_goc": [116, 140],
           "so_khung": 8,
           "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "giao long nước, không nạn nhân",
+          "anh": "HU-62/U.png",
+          "chu_thich": "Giao long bằng nước phóng từ tay, lượn quanh chỗ quái đứng, thân đông thành mắt xích, hàm ngoạm giữ rồi giật về phía người ra đòn; vỡ thành nước. Không vẽ sẵn con vật bị trói",
+          "co_goc": [144, 140],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
         }
       ]
     },
@@ -3510,6 +3912,15 @@
           "co_goc": [176, 108],
           "so_khung": 9,
           "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "giao long băng vẽ lại theo mẫu DM-01",
+          "anh": "HU-65/U.png",
+          "chu_thich": "Giao long băng sừng và bờm là gai băng, ngậm mũi tên, thân quấn quanh thân tên; trúng thì há hàm lao lên ngoạm, gai băng bật tua tủa rồi vỡ sương",
+          "co_goc": [176, 108],
+          "so_khung": 9,
+          "ngay": "2026-12-25"
         }
       ]
     },
@@ -4177,6 +4588,15 @@
           "co_goc": [144, 144],
           "so_khung": 8,
           "ngay": "2026-12-25"
+        },
+        {
+          "chu": "U",
+          "ten": "rắn biển vẽ lại theo mẫu DM-02",
+          "anh": "HU-109/U.png",
+          "chu_thich": "Rắn biển khoanh xanh trắng quấn hai vòng dưới chân mai rùa, cổ vươn khỏi vai mai, há hàm doạ kẻ tới gần; mai rùa và sóng giữ như bản T",
+          "co_goc": [176, 144],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
         }
       ]
     },
@@ -4447,6 +4867,15 @@
           "co_goc": [146, 168],
           "so_khung": 8,
           "ngay": "2026-12-25"
+        },
+        {
+          "chu": "U",
+          "ten": "lôi long vẽ lại theo mẫu DM-01",
+          "anh": "HU-127/U.png",
+          "chu_thich": "Lôi long tím, sừng sét vàng, bờm sét tím gãy khúc, uốn mình từ trời lao xuống há hàm ngoạm đúng dấu; mạng nứt và cột sét giữ như bản T",
+          "co_goc": [146, 168],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
         }
       ]
     },
@@ -4497,6 +4926,18 @@
           "ten": "điện hồn lơ lửng",
           "anh": "KC-03/U.webp",
           "chu_thich": "quay trong game ngay phía bắc trấn: tháp hồn vỡ thành từng tầng lơ lửng, chính điện đổ nát trôi trên hồ, sông hồn chảy qua đường nối hai hồ, đèn hồn trôi. Bậc Thấp không có",
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KC-04": {
+      "doi_tuong": "Kỳ cảnh Triều Khư: xương rồng và phố cổ dưới triều",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "phố chìm, xương rồng",
+          "anh": "KC-04/U.webp",
+          "chu_thich": "quay trong game ở vùng nước hai bên đường lên phía bắc: bộ xương rồng mắt còn cháy, phố cổ chìm dưới triều, thuyền đắm. Đông bắc có cột nước treo ngược (ảnh ở PR). Bậc Thấp không có",
           "ngay": "2026-12-25"
         }
       ]
@@ -4815,6 +5256,23 @@
             }
           ],
           "ngay": "2026-12-25"
+        },
+        {
+          "chu": "U",
+          "ten": "đôi mãng vẽ lại theo mẫu DM-02",
+          "anh": "KT-01/U.png",
+          "chu_thich": "Hai con mãng, một lửa một than, từ miệng hang trồi lên quấn xoắn quanh chỗ trùm rồi quay ra hai bên há hàm; hang nứt và tàn lửa giữ như bản T",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
         }
       ]
     },
@@ -4838,6 +5296,23 @@
             }
           ],
           "ngay": "2026-12-25"
+        },
+        {
+          "chu": "U",
+          "ten": "vỏ rắn lột vẽ lại theo mẫu DM-02",
+          "anh": "KT-02/U.png",
+          "chu_thich": "Lột xác: vỏ rắn trong mờ còn nguyên đầu, nanh và hoa văn, rách răng cưa ở giữa rồi hai nửa đổ sang hai bên; lửa mới và vảy bắn giữ như bản T",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
         }
       ]
     },
@@ -4850,6 +5325,23 @@
           "ten": "tự làm v1",
           "anh": "KT-03/T.png",
           "chu_thich": "Vảy rã bay lên, hồn mãng quấn nội đan đang nổi, đan nứt rồi vỡ, vảy nguội rơi. Hiện nay là 20 hạt tròn đổi màu theo loài.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        },
+        {
+          "chu": "U",
+          "ten": "hồn mãng vẽ lại theo mẫu DM-02",
+          "anh": "KT-03/U.png",
+          "chu_thich": "Hồn mãng xoắn mình bay lên, hàm ngậm nội đan đang sáng; đan nứt rồi vỡ thì hồn tan thành khói; vảy rã và tro nguội giữ như bản T",
           "co_goc": [152, 156],
           "so_khung": 8,
           "dong_tac": [
@@ -4919,6 +5411,23 @@
           "ten": "tự làm v1",
           "anh": "KT-06/T.png",
           "chu_thich": "Thân vỡ thành vũng nước, long hồn uốn khúc bay lên trời, mưa rơi gợn vũng. Hiện nay là 20 hạt tròn đổi màu theo loài.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        },
+        {
+          "chu": "U",
+          "ten": "long hồn vẽ lại theo mẫu DM-01",
+          "anh": "KT-06/U.png",
+          "chu_thich": "Long hồn bằng nước, sừng nhánh bờm trắng, uốn khúc rời vũng nước bay lên trời, há hàm ngâm rồi tan thành mưa; vũng và mưa giữ như bản T",
           "co_goc": [152, 156],
           "so_khung": 8,
           "dong_tac": [
@@ -31447,6 +31956,141 @@
           "chu_thich": "bông tuyết trắng giữa trán, hạt sương dưới đuôi mắt. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
           "co_goc": [24, 26],
           "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "YP-43": {
+      "doi_tuong": "Y phục: Dung nham chiến giáp (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-43/T.png",
+          "chu_thich": "giáp đá đen nứt vỡ, dung nham rực trong khe, gấu nung đỏ. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "YP-44": {
+      "doi_tuong": "Y phục: Tử đằng hoa y (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-44/T.png",
+          "chu_thich": "chùm tử đằng tím rủ từ thắt lưng xuống vạt, chùm nhỏ trên vai. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "YP-45": {
+      "doi_tuong": "Y phục: Huyền nha vũ bào (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-45/T.png",
+          "chu_thich": "lông quạ đen xếp lớp, mép lông ánh xanh, gấu chót lông bạc, ngọc cài cổ. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "YP-46": {
+      "doi_tuong": "Y phục: Kim lũ ngọc y (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-46/T.png",
+          "chu_thich": "phiến ngọc vuông khâu chỉ vàng, nút vàng ở góc phiến. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MU-25": {
+      "doi_tuong": "Mũ: Băng tinh quan (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-25/T.png",
+          "chu_thich": "chùm tinh thể băng mọc quanh đầu, cao nhất ở giữa, ngọc giữa trán. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MU-26": {
+      "doi_tuong": "Mũ: Mũ gấu trúc (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-26/T.png",
+          "chu_thich": "mũ gấu trúc tròn: tai đen, quầng mắt đen, mũi nhỏ. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MU-27": {
+      "doi_tuong": "Mũ: Bảo tháp quan (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-27/T.png",
+          "chu_thich": "bảo tháp hai tầng mái cong, chóp và đầu mái vàng, cửa tháp sáng đèn. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "AC-15": {
+      "doi_tuong": "Áo choàng: Tinh không phi phong (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-15/T.png",
+          "chu_thich": "trời đêm chàm sẫm, trăng khuyết vàng, sao sáng bốn tia, gấu tím. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "AC-16": {
+      "doi_tuong": "Áo choàng: Cẩm lý phi phong (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-16/T.png",
+          "chu_thich": "mặt nước xanh, cá chép lớn đầu trắng thân cam uốn mình, đuôi xoè, gấu bọt sóng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
           "ngay": "2026-12-25"
         }
       ]

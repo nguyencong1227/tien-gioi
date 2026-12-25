@@ -5,7 +5,6 @@ import { OUTFITS_TB } from "./ao-trang-bi.mjs";
 import { OUTFITS_TB2 } from "./ao-trang-bi-2.mjs";
 import { CHOANG, choangLayer } from "./ao-choang.mjs";
 import { OUTFITS_KD } from "./do-khoi-dau.mjs";
-import { laCheo, matCheo, tocSauCheo, tocTruocCheo } from "./goc-cheo.mjs";
 import { haiLayer } from "./hai.mjs";
 import { kiemTile } from "./kiem.mjs";
 import { matTile } from "./mat.mjs";
@@ -20,12 +19,13 @@ import { PHU_KIEN_7 } from "./lo-7.mjs";
 import { skeleton } from "./rig.mjs";
 import { CHOANG_SHOP, OUTFITS_SHOP } from "./shop.mjs";
 import { Surface } from "./surface.mjs";
-import { duaTocCheo as dua, tocLay, tocTruoc } from "./toc.mjs";
+import { tocLay, tocTruoc } from "./toc.mjs";
 import { CHOANG_TP2, MU_TP2, OUTFITS_TP2 } from "./trang-phuc-2.mjs";
 import { CHOANG_TP3, MU_TP3, OUTFITS_TP3 } from "./trang-phuc-3.mjs";
 import { CHOANG_TP4, MU_TP4, OUTFITS_TP4 } from "./trang-phuc-4.mjs";
 import { CHOANG_TP5, MU_TP5, OUTFITS_TP5 } from "./trang-phuc-5.mjs";
 import { CHOANG_TP6, MU_TP6, OUTFITS_TP6 } from "./trang-phuc-6.mjs";
+import { CHOANG_TP7, MU_TP7, OUTFITS_TP7 } from "./trang-phuc-7.mjs";
 
 /** Dải bốn sắc [sáng, gốc, tối, mực] sinh từ MỘT màu gốc (quy ước nhuộm: `docs/art/NGOAI_HINH_LOP.md`). */
 export function rampOf(hex) {
@@ -242,25 +242,18 @@ export function frameLayers(S, look, dir, anim, f, P) {
           OUTFITS_TP4[look.outfit] ??
           OUTFITS_TP5[look.outfit] ??
           OUTFITS_TP6[look.outfit] ??
+          OUTFITS_TP7[look.outfit] ??
           OUTFITS_TB[look.outfit] ??
           OUTFITS_TB2[look.outfit],
       ),
       x: 0,
       y: 0,
     },
-    hairBack: { layer: laCheo(dir) ? null : tocLay(S, dir, J.pose.hair, look.toc), x: hx, y: hy },
-    hairFront: { layer: laCheo(dir) ? null : tocTruoc(S, dir, look.toc), x: hx, y: hy },
-    face: { layer: laCheo(dir) ? null : matTile(S, dir, J.pose.mat, look.mat), x: hx, y: hy },
+    hairBack: { layer: tocLay(S, dir, J.pose.hair, look.toc), x: hx, y: hy },
+    hairFront: { layer: tocTruoc(S, dir, look.toc), x: hx, y: hy },
+    face: { layer: matTile(S, dir, J.pose.mat, look.mat), x: hx, y: hy },
     weapon: { layer: wt, x: J.weapon.x - wt.w / 2, y: J.weapon.y - wt.h / 2 },
   };
-  if (laCheo(dir)) {
-    // mẫu góc chéo mới có tóc 1 và mặt 1
-    if ((look.toc ?? 1) !== 1 || (look.mat ?? 1) !== 1)
-      throw new Error("góc chéo mới có tóc 1 và mặt 1");
-    parts.hairBack.layer = dua(S, tocSauCheo(S, dir, 0), J.pose.hair);
-    parts.hairFront.layer = tocTruocCheo(S, dir);
-    parts.face.layer = matCheo(S, dir, J.pose.mat);
-  }
   if (
     CHOANG[look.choang] ??
     CHOANG_SHOP[look.choang] ??
@@ -268,7 +261,8 @@ export function frameLayers(S, look, dir, anim, f, P) {
     CHOANG_TP3[look.choang] ??
     CHOANG_TP4[look.choang] ??
     CHOANG_TP5[look.choang] ??
-    CHOANG_TP6[look.choang]
+    CHOANG_TP6[look.choang] ??
+    CHOANG_TP7[look.choang]
   )
     parts.cloak = { layer: choangLayer(S, J, look.choang), x: 0, y: 0 };
   if (
@@ -277,7 +271,8 @@ export function frameLayers(S, look, dir, anim, f, P) {
     MU_TP3[look.mu] ??
     MU_TP4[look.mu] ??
     MU_TP5[look.mu] ??
-    MU_TP6[look.mu]
+    MU_TP6[look.mu] ??
+    MU_TP7[look.mu]
   ) {
     parts.hat = { layer: muTile(S, dir, look.mu), x: hx, y: hy };
     const cat = hangCatToc(S);

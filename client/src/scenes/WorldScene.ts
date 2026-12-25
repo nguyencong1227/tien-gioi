@@ -163,6 +163,7 @@ import {
 import { groundHalf, groundWanted, wavesWanted } from "../gfx/ground/ground-gate";
 import type { GroundLayer } from "../gfx/ground/ground-layer";
 import { kyCanhWanted } from "../gfx/ky-canh/ky-canh-gate";
+import { skyCells, skyPatches, skyTiles } from "../gfx/ky-canh/sky-flat";
 import type { KyCanhLayer } from "../gfx/ky-canh/ky-canh-layer";
 import { CritterHost } from "../gfx/critters/critter-gate";
 import { WeatherArt } from "../gfx/weather-art/weather-gate";
@@ -1773,6 +1774,7 @@ export class WorldScene extends Phaser.Scene {
           .setDepth(s.y),
       );
     }
+    this.paintSkyIsland(false);
     this.startGround(mapArtId(id), id);
     this.startKyCanh(id);
     this.buildOccluders();
@@ -1788,7 +1790,8 @@ export class WorldScene extends Phaser.Scene {
       .then(({ createGround }) => {
         if (seq !== this.groundSeq || !this.sys.isActive()) return;
         this.ground =
-          createGround(this, this.map, groundId, groundHalf(getQuality().tier)) ?? undefined;
+          createGround(this, this.skyGroundMap(), groundId, groundHalf(getQuality().tier)) ??
+          undefined;
       })
       .catch(() => {});
   }
@@ -1800,8 +1803,23 @@ export class WorldScene extends Phaser.Scene {
       this.visualLayers.length > 0 && kyCanhWanted(window.location.search, id, getQuality().tier);
     if (!muon) {
       this.kyCanh?.destroy();
+      if (!this.kyCanh) return;
       this.kyCanh = undefined;
+      this.redrawSkyIsland(); // gỡ ảnh đảo thì vẽ phẳng lại ngay, kẻo ô đứng được thành vô hình
+      this.tiaCayKyCanh();
     } else if (!this.kyCanh) this.startKyCanh(id);
+  }
+
+  /** Kỳ cảnh vừa hiện / vừa gỡ, hoặc cảnh quan vừa rải xong: ẩn / hiện lại cây trong vùng kỳ cảnh xin tỉa (mục 108.1). Chỉ đụng gốc ở ô CÂY, va chạm không đổi. */
+  private tiaCayKyCanh() {
+    const w = this.map.def.w;
+    for (const im of this.visualTrees) {
+      // gốc ở giữa đáy khuôn chân; lùi nửa ô để rơi vào trong ô gốc dù cây có xê dịch
+      const x = Math.floor(im.x / TILE);
+      const y = Math.floor((im.y - TILE / 2) / TILE);
+      if (this.map.tiles[y * w + x] !== T.Tree) continue;
+      im.setVisible(!this.kyCanh?.tiaCay(x, y));
+    }
   }
 
   /** Kỳ cảnh (#2964): nạp lười chunk + ảnh khi bản đồ có và được xem; lỗi thì bản đồ như cũ. */
@@ -1816,8 +1834,45 @@ export class WorldScene extends Phaser.Scene {
       kyCanhWanted(window.location.search, id, getQuality().tier);
     void import("../gfx/ky-canh/ky-canh-layer")
       .then(({ taiKyCanh }) => taiKyCanh(this, id, con))
-      .then((l) => (con() ? (this.kyCanh = l ?? undefined) : l?.destroy()))
+      .then((l) => {
+        if (!con()) return l?.destroy();
+        this.kyCanh = l ?? undefined;
+        if (!l) return;
+        this.redrawSkyIsland(); // ảnh đảo đã hiện: ô đảo dưới nó vẽ thành nước (đảo bay #2989)
+        this.tiaCayKyCanh();
+      })
       .catch(() => {});
+  }
+
+  /** Đảo bay (#2989): vẽ lại ô đảo theo việc ảnh đảo đang hiện hay không; bản đồ có đảo thì nền tự nhiên đã dựng cũng dựng lại. */
+  private redrawSkyIsland() {
+    this.paintSkyIsland(this.kyCanh !== undefined);
+    const { id } = this.map.def;
+    if (!this.ground || skyCells(id).length === 0) return;
+    this.ground.destroy();
+    this.ground = undefined;
+    this.startGround(mapArtId(id), id);
+  }
+
+  /** Đảo bay (#2989): ghi lại ô đảo trên hai lớp hình Tiled; `art` = ảnh đảo đang hiện (vẽ nước) hay chưa (vẽ phẳng mặt đảo). Không đổi `map.tiles`. */
+  private paintSkyIsland(art: boolean) {
+    const [ground, decor] = this.visualLayers;
+    if (!ground || !decor) return;
+    const { id, w, h } = this.map.def;
+    for (const p of skyPatches(this.map.tiles, id, w, h, art)) {
+      ground.putTileAt(p.ground, p.x, p.y);
+      if (p.decor === -1) decor.removeTileAt(p.x, p.y);
+      else if (p.decor !== undefined) decor.putTileAt(p.decor, p.x, p.y);
+    }
+  }
+
+  /** Bản đồ đưa cho bộ vẽ nền tự nhiên: cùng bản đồ, chỉ khác lưới ô ở chỗ đảo bay. */
+  private skyGroundMap() {
+    const { id, w } = this.map.def;
+    const tiles = skyTiles(this.map.tiles, id, w, this.kyCanh !== undefined);
+    return tiles === this.map.tiles
+      ? this.map
+      : (Object.create(this.map, { tiles: { value: tiles } }) as typeof this.map);
   }
 
   /**
@@ -2104,6 +2159,7 @@ export class WorldScene extends Phaser.Scene {
     st.thamUndrawable = tham.undrawable;
     const t2 = performance.now();
     this.visualTrees = fresh; // gồm cả sprite cảnh chặn (cùng độ sâu theo `y`, không vào bộ mờ vì thấp hơn 3 ô)
+    this.tiaCayKyCanh();
     this.buildOccluders(); // cổ thụ cao >= 3 ô vào bộ mờ che người (L3)
     st.state = "done";
     const t3 = performance.now();
@@ -2322,8 +2378,8 @@ export class WorldScene extends Phaser.Scene {
       const data: number[][] = [];
       const mw = this.map.def.w;
       const mh = this.map.def.h;
-      for (let y = 0; y < mh; y++)
-        data.push(Array.from(this.map.tiles.subarray(y * mw, (y + 1) * mw)));
+      const nen = skyTiles(this.map.tiles, this.map.def.id, mw, false);
+      for (let y = 0; y < mh; y++) data.push(Array.from(nen.subarray(y * mw, (y + 1) * mw)));
       this.mapTilemap = this.make.tilemap({ data, tileWidth: TILE, tileHeight: TILE });
       // Nền từ gói riêng (mục 63) nếu đã nạp xong, ngược lại hình thay thế `tileset.png` (`gfx/private-tileset.ts`)
       const tilesetKey = tilesetKeyFor((k) => this.textures.exists(k), TILESET_KEY);

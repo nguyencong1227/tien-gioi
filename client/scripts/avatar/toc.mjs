@@ -16,6 +16,8 @@ import { TOC_LO_3 } from "./lo-3.mjs";
 import { TOC_LO_4 } from "./lo-4.mjs";
 import { TOC_LO_5 } from "./lo-5.mjs";
 import { TOC_LO_6 } from "./lo-6.mjs";
+import { laCheo } from "./goc-cheo.mjs";
+import { tocSauCheoMa, tocTruocCheoMa } from "./toc-cheo.mjs";
 import { TOC_LO_7 } from "./lo-7.mjs";
 
 /**
@@ -34,8 +36,19 @@ export const TOC = {
 /** Mọi mã tóc có hình. */
 export const MA_TOC = [1, ...Object.keys(TOC).map(Number)];
 
+/** Dòng bảng của kiểu tóc `ma` (kiểu 1 không có bảng). */
+export const traToc = (ma) =>
+  TOC[ma] ??
+  TOC_MOI[ma] ??
+  TOC_MOI_2[ma] ??
+  TOC_LO_3[ma] ??
+  TOC_LO_4[ma] ??
+  TOC_LO_5[ma] ??
+  TOC_LO_6[ma] ??
+  TOC_LO_7[ma];
+
 /** Khối bầu dục có sáng từ trên-trái (búi tóc). */
-function bau(L, cx, cy, rx, ry, d, ramp = RAMP.HAIR) {
+export function bau(L, cx, cy, rx, ry, d, ramp = RAMP.HAIR) {
   for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++)
     for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
       const u = (x + 0.5 - cx) / rx;
@@ -45,7 +58,7 @@ function bau(L, cx, cy, rx, ry, d, ramp = RAMP.HAIR) {
     }
 }
 /** Lọn / đuôi tóc theo đường gấp khúc `[x, y, nửa rộng]`; `tet` = khúc sáng tối xen kẽ như bím. */
-function lon(L, pts, d, { tet = false, ramp = RAMP.HAIR, part = 23 } = {}) {
+export function lon(L, pts, d, { tet = false, ramp = RAMP.HAIR, part = 23 } = {}) {
   for (let i = 1; i < pts.length; i++) {
     const [x0, y0, r0] = pts[i - 1];
     const [x1, y1, r1] = pts[i];
@@ -66,12 +79,12 @@ function lon(L, pts, d, { tet = false, ramp = RAMP.HAIR, part = 23 } = {}) {
   }
 }
 /** Dải lụa một điểm rộng, màu phụ của y phục. */
-function lua(L, x, y0, n, lech, d) {
+export function lua(L, x, y0, n, lech, d) {
   for (let i = 0; i < n; i++)
     L.put(Math.round(x + (lech * i) / n), Math.round(y0 + i), RAMP.SUB, i % 4 === 3 ? 2 : 1, 22, d);
 }
 /** Sợi bạc buông dọc. */
-function bac(L, x, y0, y1, d) {
+export function bac(L, x, y0, y1, d) {
   for (let y = Math.round(y0); y <= y1; y++)
     if ((y + Math.round(x)) % 6 && L.at(Math.round(x), y) === RAMP.HAIR)
       L.put(Math.round(x), y, RAMP.WHITE, 2, 23, d); // đứt quãng, sắc xám: vài sợi, không thành vạch sơn
@@ -80,15 +93,7 @@ function bac(L, x, y0, y1, d) {
 /** Phần SAU của kiểu `ma`. */
 export function tocSau(S, dir, sway = 0, ma = 1) {
   if (ma === 1) return hairBackTile(S, dir, sway);
-  const D =
-    TOC[ma] ??
-    TOC_MOI[ma] ??
-    TOC_MOI_2[ma] ??
-    TOC_LO_3[ma] ??
-    TOC_LO_4[ma] ??
-    TOC_LO_5[ma] ??
-    TOC_LO_6[ma] ??
-    TOC_LO_7[ma];
+  const D = traToc(ma);
   const R = S.headR;
   const T = headTileSize(S);
   const L = new Layer(T.w, T.h);
@@ -167,7 +172,14 @@ export function tocSau(S, dir, sway = 0, ma = 1) {
   if (D.bac)
     for (const k of up ? [-0.6, 0.45] : [-0.95, 0.95])
       bac(L, T.ox + R * k, T.oy + (up ? -R * 0.4 : R * 0.7), T.oy + cuoi - 2, 0.1);
-  if (up) {
+  phuSau(L, T, R, dir, D, sway);
+  D.sau?.(butToc(L, T, R, { bau, lon, lua }), dir, sway);
+  return L.finish();
+}
+
+/** Búi / đuôi / dải lụa của trường `bui`, `lua` ở phần sau, nhìn thẳng hoặc sau lưng. */
+export function phuSau(L, T, R, dir, D, sway) {
+  if (dir === "up") {
     // nhìn sau lưng: búi / đuôi / dải lụa nằm TRÊN tóc
     if (D.bui === "thap") {
       bau(L, T.ox, T.oy + R * 1.02, R * 0.6, R * 0.5, 2);
@@ -213,8 +225,6 @@ export function tocSau(S, dir, sway = 0, ma = 1) {
         s * (R * 0.45 + sway),
         1,
       );
-  D.sau?.(butToc(L, T, R, { bau, lon, lua }), dir, sway);
-  return L.finish();
 }
 
 /** Số nấc lay của tóc sau: 0, 1 là hai tư thế cũ; từ 2 trở đi là độ lệch của ĐUÔI tóc `TOC_LECH[nấc]` (px). */
@@ -226,6 +236,7 @@ export const phatTheoToc = (nac) => (nac < 2 ? nac : TOC_LECH[nac] * 0.7);
  * Nhìn ngang: dương = đuôi bay ra SAU lưng; nhìn thẳng / sau lưng: dương = sang phải màn hình.
  */
 export function tocLay(S, dir, nac = 0, ma = 1) {
+  if (laCheo(dir)) return duaTocCheo(S, tocSauCheoMa(S, dir, ma), nac);
   if (nac < 2) return tocSau(S, dir, nac, ma);
   // nhìn thẳng / sau lưng: tóc rộng gần kín ô nên đuôi chỉ lay tới 2 px, quá nữa thì bị cắt
   return duaNgang(
@@ -235,7 +246,7 @@ export function tocLay(S, dir, nac = 0, ma = 1) {
   );
 }
 /** Tóc góc chéo ở nấc `nac`: đuôi bay ra SAU lưng (trái màn hình), như nhìn ngang. */
-export const duaTocCheo = (S, goc, nac) => duaNgang(S, goc, -(nac < 2 ? nac : TOC_LECH[nac]));
+const duaTocCheo = (S, goc, nac) => duaNgang(S, goc, -(nac < 2 ? nac : TOC_LECH[nac]));
 /** Đưa ngang từng hàng của ô tóc `goc`: đuôi lệch `px`, gốc tóc đứng yên. */
 function duaNgang(S, goc, px) {
   const T = headTileSize(S);
@@ -259,7 +270,7 @@ function duaNgang(S, goc, px) {
 }
 
 /** Búi / buộc trên đỉnh đầu (thuộc phần trước khi nhìn thẳng / ngang, phần sau khi nhìn sau lưng). */
-function dinh(L, T, R, dir, D, sway = 0) {
+export function dinh(L, T, R, dir, D, sway = 0) {
   const ngang = dir === "right";
   const cx = ngang ? T.ox - R * 0.2 : T.ox;
   if (D.bui === "cao") knot(L, T, R, cx, 3, dir !== "right");
@@ -320,16 +331,9 @@ function duongMai(kieu, R, u) {
 
 /** Phần TRƯỚC của kiểu `ma`. */
 export function tocTruoc(S, dir, ma = 1) {
+  if (laCheo(dir)) return tocTruocCheoMa(S, dir, ma);
   if (ma === 1) return hairFrontTile(S, dir);
-  const D =
-    TOC[ma] ??
-    TOC_MOI[ma] ??
-    TOC_MOI_2[ma] ??
-    TOC_LO_3[ma] ??
-    TOC_LO_4[ma] ??
-    TOC_LO_5[ma] ??
-    TOC_LO_6[ma] ??
-    TOC_LO_7[ma];
+  const D = traToc(ma);
   const R = S.headR;
   const T = headTileSize(S);
   const L = new Layer(T.w, T.h);
