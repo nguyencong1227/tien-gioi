@@ -106,25 +106,19 @@ function haBao(k, u, v, d, lay) {
 }
 /** Trái tim tóc trên đỉnh đầu quanh cột `u`; `hep` = bớt một cột mỗi thuỳ (nhìn ngang). */
 const TIM = {
-  6: [
-    ".###..###.",
-    "##########",
-    "##########",
-    ".########.",
-    "..######..",
-    "...####...",
-    "....##....",
-  ],
-  7: ["..###..###..", ".##########.", "############", "############", ".##########.", "..########..", "...######...", ".....##....."], // prettier-ignore
+  6: [".####..####.", "############", "############", "############", "..########..", "...######...", "....####...."], // prettier-ignore
+  7: [".#####..#####.", "##############", "##############", "##############", ".############.", "..##########..", "...########...", ".....####....."], // prettier-ignore
 };
 function dongTam(k, u, d, hep) {
   const hinh = TIM[k.R >= 7 ? 7 : 6];
   const n = hinh[0].length / 2;
+  // cả trái tim sáng hơn mái tóc cho nổi hình, chỉ tối ở mép phải và mép dưới
+  const toi = (i, j) => Math.max(0, i) + j;
   hinh.forEach((h, j) =>
     [...h].forEach((c, x) => {
       const i = x - n;
       if (c === "." || (hep && Math.abs(i + 0.5) > n - 1)) return;
-      cham(k, u, -2.02, HAIR, i < -1 && j < 3 && j > 0 ? 0 : i > n - 3 || j > 4 ? 2 : 1, d, i, j);
+      cham(k, u, -2.02, HAIR, toi(i, j) < 6 ? 0 : toi(i, j) < 8 ? 1 : 2, d, i, j);
     }),
   );
   for (const j of [0, 1]) for (let i = -2; i < 2; i++) cham(k, u, -0.88, GOLD, j, d + 1, i, j);
@@ -146,7 +140,7 @@ export const MAT_LO_10 = {
       for (const [x, s] of c.trong) {
         for (const i of [0, 1, 2]) c.cham(x + s * i, c.day + 1, SKIN, 3);
         for (let y = 1; y <= c.day; y++) c.cham(x + s * 2, y, SKIN, 3);
-        c.cham(x + s, c.day + 2, SKIN, 2);
+        for (const i of [0, 1]) c.cham(x + s * i, c.day + 2, SKIN, 2);
       }
     },
   },

@@ -33586,6 +33586,141 @@
           "ngay": "2026-12-26"
         }
       ]
+    },
+    "YP-55": {
+      "doi_tuong": "Y phục: Phong sào kim y (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-55/T.png",
+          "chu_thich": "ô lục giác mật vàng viền sáp nâu, mật cam chảy từ thắt lưng xuống. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-56": {
+      "doi_tuong": "Y phục: Hướng dương hoa quần (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-56/T.png",
+          "chu_thich": "ba bông hướng dương lớn trên vạt, cuống và lá xanh. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-57": {
+      "doi_tuong": "Y phục: Thanh đồng thú diện giáp (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-57/T.png",
+          "chu_thich": "giáp đồng cổ, mặt thú trừng mắt có hàng nanh trên vạt, tay đai gờ vàng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-58": {
+      "doi_tuong": "Y phục: Huỳnh hoả dạ y (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-58/T.png",
+          "chu_thich": "rừng đêm, cỏ lau ở gấu, đom đóm sáng bay lên. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-34": {
+      "doi_tuong": "Mũ: Mũ đầu lân (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-34/T.png",
+          "chu_thich": "đầu lân múa hội: mắt lồi mày vàng, mũi cam, miệng rộng, râu trắng, sừng vàng, tai cụp. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-35": {
+      "doi_tuong": "Mũ: Hải loa quan (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-35/T.png",
+          "chu_thich": "vỏ ốc xoắn úp trên đầu, đỉnh nghiêng, chuỗi ngọc trai quanh miệng ốc. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-36": {
+      "doi_tuong": "Mũ: Mũ hoa đăng (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-36/T.png",
+          "chu_thich": "lồng đèn đỏ nan vàng úp đầu, móc treo, hai chùm tua bên tai. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "AC-21": {
+      "doi_tuong": "Áo choàng: Kiếm trận phi phong (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-21/T.png",
+          "chu_thich": "ba phi kiếm trắng xoè quạt chúc mũi xuống gấu, chắn vàng, nền đêm, gấu lam. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "AC-22": {
+      "doi_tuong": "Áo choàng: Lưu ly phi phong (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-22/T.png",
+          "chu_thich": "mảnh kính màu ghép so le, nẹp chì sẫm giữa các mảnh. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
     }
   }
 }
