@@ -175,13 +175,16 @@ describe("Trùm tự làm: khung chung (T-17..)", () => {
   });
 
   it.each(CASES)(
-    "%s: CHƯA vào game: khung `mon-<id>-0/1` trong gói trùm vẫn là hình đang dùng (khung mới: chưa có khung nào, game vẫn mượn hình)",
+    "%s: bản hai nhịp CHƯA vào game (ngoài gói nhiều khung `atlas-mot_*`, #2824): khung `mon-<id>-0/1` trong gói trùm vẫn là hình đang dùng (khung mới: chưa có khung nào, game vẫn mượn hình)",
     (id) => {
       if (GOI[id] === "moi") {
         // không atlas nào (chính + mọi gói) có khung của trùm này, và dữ liệu vẫn mượn hình qua `art`
         const atlases = [
           ATLAS_CHINH,
-          ...fs.readdirSync(PACKS).map((d) => path.join(PACKS, d, "atlas.json")),
+          ...fs
+            .readdirSync(PACKS)
+            .filter((d) => !d.startsWith("atlas-mot_"))
+            .map((d) => path.join(PACKS, d, "atlas.json")),
         ].filter((f) => fs.existsSync(f));
         for (const f of atlases) {
           const a = JSON.parse(fs.readFileSync(f, "utf-8")) as { frames: Record<string, unknown> };
