@@ -5,9 +5,11 @@ import { CT_GIAO_LONG } from "./ct-giao-long.mjs";
 import { CT_GIAO_YEU } from "./ct-giao-yeu.mjs";
 import { CT_HAN_VUONG } from "./ct-han-vuong.mjs";
 import { CT_HAT } from "./ct-hat.mjs";
+import { CT_HAT_HOANG } from "./ct-hat-hoang.mjs";
 import { CT_HO_PHAP } from "./ct-ho-phap.mjs";
 import { CT_HUNG_VUONG } from "./ct-hung-vuong.mjs";
 import { CT_HUYET } from "./ct-huyet.mjs";
+import { CT_KHOI_TUONG } from "./ct-khoi-tuong.mjs";
 import { CT_LANG } from "./ct-lang.mjs";
 import { CT_RAN } from "./ct-ran.mjs";
 
@@ -22,4 +24,6 @@ export const CT_RIENG = {
   ...CT_GIAO_LONG,
   ...CT_GIAO_HOANG,
   ...CT_HAT,
+  ...CT_HAT_HOANG,
+  ...CT_KHOI_TUONG,
 };
