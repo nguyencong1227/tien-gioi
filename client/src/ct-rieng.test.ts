@@ -1523,7 +1523,7 @@ describe("hai trùm giao long (đá cổ / long huyết): nét nhận dạng t�
 
   it("CT-49 Hàn Triều (Giao Vương): HAI thân giao đỏ và lam bện qua nhau, đổi bên nhiều lần, lao tới cuối đường", () => {
     const do_: Loc = ([r, g, b], a) => a > 235 && r > 180 && g < 130 && b < 110;
-    const lam: Loc = ([r, g, b], a) => a > 235 && b > 190 && b > r + 40;
+    const lam: Loc = ([r, _g, b], a) => a > 235 && b > 190 && b > r + 40;
     const f = 3;
     // dấu (đỏ ở trên hay dưới lam) dọc thân
     const dau: number[] = [];
