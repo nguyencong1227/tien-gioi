@@ -244,9 +244,14 @@ async function main() {
     must(early.length === 0 || early.every((s) => !s.visible), "chưa tới giờ nổ: sprite chưa hiện");
     await visibleSprites(1);
     const waited = Date.now() - t0;
+    // thời điểm nổ PHÍA CẢNH = `shownMs` (1500 ms trừ bù RTT, đổi theo máy chậm): đọc từ tin đã ghi, chừa 100 ms cho `time.now` cũ một khung
+    const shown = (await ev(
+      `JSON.parse(window.__ctlog.find((l) => l[0] === 'onCast')[1]).shownMs`,
+    )) as number;
+    must(shown >= 1000, `bù RTT không nuốt hết báo trước: nổ sau ${shown} ms`);
     must(
-      waited >= 1300,
-      `sprite chỉ hiện từ lúc đòn nổ (sau ${waited} ms, đòn nổ ở ~1500 ms trừ bù RTT)`,
+      waited >= shown - 100,
+      `sprite chỉ hiện từ lúc đòn nổ (sau ${waited} ms, đòn nổ ở ${shown} ms)`,
     );
     await T.shot("ct-1-non");
     const s1 = (await sprites())[0]!;

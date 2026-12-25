@@ -239,6 +239,8 @@ async function main() {
           const t0 = performance.now();
           await new Promise((res) => { const f = () => {
             const e = sc.players.get(sc.sid); const tr = e && e.fxTrail;
+            // đòn chạy xong thì đứng ở khung cuối, mà khung cuối của vài hướng (lên) không khai vệt: phát lại để vệt lặp lại, không phụ thuộc tốc độ khung
+            if (e && e.playerAnimState === 'slash' && !e.sprite.anims.isPlaying) e.sprite.anims.restart();
             out.push({ dir8: (e && e.dir8) || null, vis: !!(tr && tr.visible), key: tr && tr.texture ? tr.texture.key : null, flip: tr ? tr.flipX : null, st: (e && e.playerAnimState) || null, d: Math.round(sc.game.loop.delta) });
             // freeze: ngừng vòng lặp Phaser ngay khi đã thấy vệt để chụp ảnh đọc bằng mắt (khung vẽ cuối giữ nguyên trên canvas); người gọi bật lại bằng wake()
             if (${freeze} && out.filter((x) => x.vis).length >= 3) { sc.game.loop.sleep(); res(); }
