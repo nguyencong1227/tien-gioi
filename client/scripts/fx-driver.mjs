@@ -181,6 +181,13 @@ export const FX_CAST_SKILLS = [
   "tu_truc_phi_diep",
   "kho_vinh_nhat_niem",
   "thien_loi_cuu_giang",
+  // Băng + Phong CT9 lát 2 (#1054, G): zone / bolt / trap / aura (dạng mới)
+  "han_thi_chuong",
+  "bang_tien_vu",
+  "han_tiem_phuc",
+  "phong_lam_phuc",
+  "cuong_phong_vu",
+  "phong_huyen_hao",
 ];
 
 /** Màu chữ (trùng `FX_COLOR` trong `recipes-combat.ts`; test đối chiếu). */

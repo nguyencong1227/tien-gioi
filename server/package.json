@@ -54,6 +54,7 @@
     "e2e:salon": "node ../client/scripts/check-salon.mjs",
     "e2e:ngoai-hinh-lop": "tsx scripts/e2e-ngoai-hinh-lop.ts",
     "e2e:chieu-moi": "tsx scripts/e2e-chieu-moi.ts",
+    "e2e:chieu-bang-phong": "tsx scripts/e2e-chieu-bang-phong.ts",
     "e2e:chieu-dau": "tsx scripts/e2e-chieu-dau.ts",
     "e2e:chieu-vo-sac": "tsx scripts/e2e-chieu-vo-sac.ts",
     "e2e:dau-thai-moi": "tsx scripts/e2e-dau-thai-moi.ts",

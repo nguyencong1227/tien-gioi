@@ -70,6 +70,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:chieu-dau": 31, // đo CI trung vị 08/12 (32 -> 46; trung vị CI 45.7 s (3 lượt)); 09/12 trung vị 5 lượt: 46 -> 31
   "e2e:boss-card": 29,
   "e2e:chieu-moi": 29,
+  "e2e:chieu-bang-phong": 40, // ước (chưa có số đo CI đầy đủ): 4 dạng mới (bẫy/vùng/hào quang/đạn bay) server thật + Chrome; tương đương chieu-moi (29) + một ca, đo lại khi có lượt CI đầu
   "e2e:khac-nguon": 40, // đo CI trung vị 08/12 (27 -> 40; trung vị CI 39.6 s (3 lượt))
   "e2e:net-shield": 26,
   "e2e:tai-khoan": 11, // đo CI trung vị 08/12 (26 -> 11; trung vị CI 10.8 s (3 lượt))

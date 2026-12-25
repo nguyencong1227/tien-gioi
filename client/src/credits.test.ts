@@ -236,6 +236,12 @@ const ORIGINAL_SKILL_IDS: string[] = [
   "xich_phong_an_toa",
   "hao_quang_chieu_the",
   "loi_kiep_giang_the",
+  // 6 chiêu Băng + Phong DẠNG MỚI (CT9 lát 2 #1054, G): 5 chiêu GỐC Tiên Giới (han_thi_chuong là nguồn VKTT, khai ở bảng NGUON_NOI_DUNG), mỗi chiêu một hình (vùng, đạn bay, bẫy, chiêu vận)
+  "bang_tien_vu",
+  "han_tiem_phuc",
+  "phong_lam_phuc",
+  "cuong_phong_vu",
+  "phong_huyen_hao",
 ];
 
 describe("Nguồn nội dung, hình ảnh và âm thanh bên ngoài (M7.16 #517, QUYET_DINH_M3 mục 19-20)", () => {
