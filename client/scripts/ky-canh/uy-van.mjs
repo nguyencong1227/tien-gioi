@@ -204,8 +204,11 @@ function tranDo() {
       if (r > 1) continue;
       const g = (Math.atan2(dy, dx) / T2 + 1) % 1;
       const d = (a) => Math.abs(r - a) * (W / 2);
-      if (d(0.985) < 1.6 || d(0.8) < 1.1 || d(0.4) < 1.3) net(x, y, VANG[2], 190);
-      else if (d(0.955) < 0.7 || d(0.83) < 0.6 || d(0.37) < 0.6) net(x, y, VANG[1], 170);
+      // vòng ngoài màu tím: vòng vàng cam lớn dễ bị tưởng là mép vùng báo đòn
+      if (d(0.985) < 1.6 || d(0.8) < 1.1) net(x, y, TIM[1], 200);
+      else if (d(0.4) < 1.3) net(x, y, VANG[2], 190);
+      else if (d(0.955) < 0.7 || d(0.83) < 0.6) net(x, y, TIM[2], 150);
+      else if (d(0.37) < 0.6) net(x, y, VANG[1], 170);
       else if (r > 0.84 && r < 0.95) {
         // dải khắc giữa hai vòng ngoài: vạch dài ngắn xen kẽ, không phải chữ
         const k = Math.floor(g * 96);
