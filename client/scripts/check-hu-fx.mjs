@@ -8,6 +8,7 @@
 //   - đông người: 14 người khác cùng tung chiêu chỉ phát tối đa `HU_OTHERS_MAX[bậc]` hình (Thấp 2, Cao 10), phần còn lại tính `limited` và vẫn có hạt; chiêu của MÌNH sau đó vẫn phát;
 //   - bậc Thấp: kho giữ tối đa 2 tờ dù xin 3 tờ khác nhau, và tờ của người khác KHÔNG gỡ / không đòi nạp khi kho đã đầy tờ ưu tiên của mình;
 //   - vùng (`fx zone`, L2b-3a): MỘT sprite ở tâm vùng đúng tờ, khung vào -> vòng 2..5, `fxEnd gone` mờ tắt rồi trả pool; bẫy chưa có hình HU nên không sprite;
+//   - chuỗi sét (`fx chain`, L2b-3c): MỘT sprite mỗi đoạn, đoạn nảy sau ẩn tới giờ rồi hiện (xoay theo đoạn), hết khung trả về pool, hạt vẫn phát;
 //   - giảm chuyển động (`tg_reduced_motion=1`): không sprite, KHÔNG tải tờ, `limited` tăng, hạt vẫn phát;
 //   - không lỗi JS trên trang. Có thể chụp ảnh: `--shots <thư mục>`.
 // Phục vụ `client/dist` bằng máy chủ tĩnh của script: chạy `npm run build -w client` trước.
@@ -84,6 +85,10 @@ const NO_SHEET = "thanh_minh_phong_kinh";
 /** Vùng (vật bền `zone`) có tờ HU: 8 khung, vào 0-1, vòng 2-5, ra 6-7 (L2b-3a). Bẫy đối chứng: chưa có hình HU nên chỉ Graphics. */
 const ZONE = ["am_hoa_thieu_cot", "zone"];
 const TRAP_SKILL = "doc_dang_phuc";
+/** Chuỗi sét có tờ HU: 7 khung, chuỗi mọc dài rồi tan, MỘT sprite mỗi đoạn (L2b-3c). */
+const CHAIN = "loi_lien_chau";
+/** Khớp `CHAIN_SEG_MS` (ct2-fx.ts, test đơn vị canh số gốc). */
+const CHAIN_SEG_MS = 70;
 /** Khớp `HU_PERSIST_DEPTH` (hu-layer.ts = `PERSIST_GROUND_DEPTH` của persist-layer.ts; test đơn vị canh). */
 const HU_PERSIST_DEPTH = -3;
 /** Khớp `HU_OTHERS_MAX` (hu-fx.ts) và `HU_STORE_CAP_BY_TIER` (hu-store.ts); test đơn vị của hai tệp đó canh số gốc. */
@@ -461,6 +466,70 @@ try {
       await evalJs(
         `(() => { const sc = window.__scene; sc.room.emit("fx", { kind: "fxEnd", id: 900003, x: sc.predX + 60, y: sc.predY, why: "gone" }); return 1; })()`,
       );
+    }
+    await settle();
+  }
+
+  for (const q of ["high", "low"]) {
+    console.log(`--- chuỗi sét (chain) bậc ${q === "high" ? "Cao" : "Thấp"} ---`);
+    await open(q, false);
+    await settle();
+    check(await preload([[CHAIN, "chain"]]), `tờ HU của chuỗi sét nạp lười thật: ${CHAIN}`);
+    // MỘT lượt chạy trong trang: phát tin `fx chain` ba điểm (hai đoạn) qua đúng đường tin, đọc sprite lúc phát, chờ bằng đồng hồ của CHÍNH cảnh tới đoạn hai rồi tới hết, đọc lại
+    const c = JSON.parse(
+      await evalJs(`(async () => {
+        const sc = window.__scene;
+        const wait = (ms) => new Promise((r) => sc.time.delayedCall(ms, r));
+        const sprs = () => sc.children.list
+          .filter((o) => o.type === "Sprite" && o.visible && typeof o.texture?.key === "string" && o.texture.key.startsWith("hu-${CHAIN}"))
+          .map((o) => ({ x: o.x - sc.predX, y: o.y - sc.predY, rot: o.rotation, sx: o.scaleX, sy: o.scaleY, frame: Number(o.frame.name), depth: o.depth }));
+        sc.cameras.main.centerOn(sc.predX, sc.predY);
+        window.__fx.clear();
+        const h0 = sc.hu.stats(), a0 = window.__fx.stats().admitted;
+        const px = sc.predX, py = sc.predY;
+        sc.room.emit("fx", { kind: "chain", by: sc.sid, skill: ${JSON.stringify(CHAIN)}, x: px, y: py, pts: [px, py, px + 130, py, px + 130, py + 90] });
+        const h1 = sc.hu.stats(), a1 = window.__fx.stats().admitted;
+        const t0 = { played: h1.played - h0.played, active: h1.active, admitted: a1 - a0, sprites: sprs() };
+        await wait(${CHAIN_SEG_MS} + 40);
+        const t1 = { sprites: sprs(), admitted: window.__fx.stats().admitted - a0 };
+        await wait(1200);
+        const t2 = { active: sc.hu.stats().active, pooled: sc.hu.stats().pooled, sprites: sprs() };
+        return JSON.stringify({ t0, t1, t2 });
+      })()`),
+    );
+    check(
+      c.t0.played === 1 && c.t0.active === 2 && c.t0.sprites.length === 1,
+      `chuỗi 3 điểm: cả chuỗi MỘT hình (played ${c.t0.played}), 2 sprite (active ${c.t0.active}), chỉ đoạn đầu hiện lúc phát (${c.t0.sprites.length})`,
+    );
+    const g0 = c.t0.sprites[0];
+    check(
+      g0 &&
+        Math.abs(g0.rot) < 0.01 &&
+        Math.abs(g0.x) <= 2 &&
+        g0.sx > 0.3 &&
+        g0.sx < 1.3 &&
+        g0.sy >= 0.5,
+      `đoạn đầu: nút đầu ở người dùng (${Math.round(g0?.x ?? 0)}, ${Math.round(g0?.y ?? 0)}), hướng phải (xoay ${g0?.rot?.toFixed(2)}), dài theo đoạn (tỉ lệ X ${g0?.sx?.toFixed(2)}, Y ${g0?.sy?.toFixed(2)})`,
+    );
+    check(
+      c.t1.admitted >= 1,
+      `hạt VẪN phát cùng hình (điểm hạt của đoạn đầu trễ tới ${CHAIN_SEG_MS} ms nên đo sau đó: nhận ${c.t1.admitted})`,
+    );
+    const g1 = c.t1.sprites.find((s) => Math.abs(s.rot - Math.PI / 2) < 0.01);
+    check(
+      c.t1.sprites.length === 2 && g1 && Math.abs(g1.x - 130) <= 2,
+      `tới giờ đoạn hai: hiện thêm một sprite ở điểm nối (130, 0), xoay xuống (${c.t1.sprites.length} sprite, đoạn hai ${g1 ? `x ${Math.round(g1.x)}` : "chưa thấy"})`,
+    );
+    check(
+      c.t2.active === 0 && c.t2.sprites.length === 0 && c.t2.pooled >= 2,
+      `hết khung: cả hai sprite trả về pool (active ${c.t2.active}, pool ${c.t2.pooled})`,
+    );
+    if (SHOTS) {
+      // ảnh xem bằng mắt (chỉ khi `--shots`): chuỗi ba đoạn nảy qua ba mục tiêu, chụp lúc chuỗi mọc gần đủ
+      await evalJs(`(() => { const sc = window.__scene, x = sc.predX, y = sc.predY; sc.cameras.main.centerOn(x + 90, y);
+        sc.room.emit("fx", { kind: "chain", by: sc.sid, skill: ${JSON.stringify(CHAIN)}, x, y, pts: [x, y, x + 150, y - 30, x + 230, y + 40, x + 300, y - 20] }); return 1; })()`);
+      await frames(22);
+      await shot(`${q}-chuoi-set`);
     }
     await settle();
   }
