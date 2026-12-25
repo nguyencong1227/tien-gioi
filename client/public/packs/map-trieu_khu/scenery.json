@@ -12,191 +12,191 @@
     },
     "trieu_khu_cay_cay_chet_bac_muoi_0": {
       "x": 334,
-      "y": 650,
+      "y": 254,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "trieu_khu_cay_cay_chet_bac_muoi_1": {
-      "x": 2,
-      "y": 716,
+      "x": 266,
+      "y": 304,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "trieu_khu_cay_cay_chet_bac_muoi_2": {
-      "x": 36,
-      "y": 716,
+      "x": 300,
+      "y": 304,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "trieu_khu_cay_cay_chet_bac_muoi_3": {
-      "x": 70,
-      "y": 716,
+      "x": 334,
+      "y": 304,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "trieu_khu_cay_cay_chet_bac_muoi_4": {
-      "x": 104,
-      "y": 716,
+      "x": 2,
+      "y": 320,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "trieu_khu_cay_cay_chet_bac_muoi_5": {
-      "x": 138,
-      "y": 716,
+      "x": 36,
+      "y": 320,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "trieu_khu_cay_cay_chet_bac_muoi_6": {
-      "x": 172,
-      "y": 716,
+      "x": 70,
+      "y": 320,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "trieu_khu_cay_cay_chet_bac_muoi_7": {
-      "x": 206,
-      "y": 716,
+      "x": 104,
+      "y": 320,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "trieu_khu_cay_cay_chet_bac_muoi_8": {
-      "x": 240,
-      "y": 716,
+      "x": 138,
+      "y": 320,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "trieu_khu_cay_rang_san_ho_kho_0": {
-      "x": 36,
-      "y": 900,
+      "x": 240,
+      "y": 768,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "trieu_khu_cay_rang_san_ho_kho_1": {
-      "x": 70,
-      "y": 900,
+      "x": 274,
+      "y": 768,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "trieu_khu_cay_rang_san_ho_kho_2": {
-      "x": 104,
-      "y": 900,
+      "x": 308,
+      "y": 768,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "trieu_khu_cay_rang_san_ho_kho_3": {
-      "x": 138,
-      "y": 900,
+      "x": 342,
+      "y": 768,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "trieu_khu_cay_rang_san_ho_kho_4": {
-      "x": 172,
-      "y": 900,
+      "x": 2,
+      "y": 784,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "trieu_khu_cay_rang_san_ho_kho_5": {
-      "x": 206,
-      "y": 900,
+      "x": 36,
+      "y": 784,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "trieu_khu_cay_rang_san_ho_kho_6": {
-      "x": 240,
-      "y": 900,
+      "x": 70,
+      "y": 784,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "trieu_khu_cay_rang_san_ho_kho_7": {
-      "x": 274,
-      "y": 900,
+      "x": 104,
+      "y": 784,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "trieu_khu_cay_rang_san_ho_kho_8": {
-      "x": 308,
-      "y": 900,
+      "x": 138,
+      "y": 784,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "trieu_khu_cay_tung_muoi_coi_0": {
-      "x": 308,
-      "y": 766,
+      "x": 342,
+      "y": 650,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "trieu_khu_cay_tung_muoi_coi_1": {
-      "x": 342,
-      "y": 766,
+      "x": 2,
+      "y": 700,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "trieu_khu_cay_tung_muoi_coi_2": {
-      "x": 2,
-      "y": 816,
+      "x": 36,
+      "y": 700,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "trieu_khu_cay_tung_muoi_coi_3": {
-      "x": 36,
-      "y": 816,
+      "x": 70,
+      "y": 700,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "trieu_khu_cay_tung_muoi_coi_4": {
-      "x": 70,
-      "y": 816,
+      "x": 104,
+      "y": 700,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "trieu_khu_cay_tung_muoi_coi_5": {
-      "x": 104,
-      "y": 816,
+      "x": 138,
+      "y": 700,
       "w": 32,
       "h": 48,
       "ax": 16,
@@ -204,7 +204,7 @@
     },
     "trieu_khu_cay_duoc_co_re_chong_0": {
       "x": 2,
-      "y": 650,
+      "y": 254,
       "w": 64,
       "h": 64,
       "ax": 32,
@@ -212,7 +212,7 @@
     },
     "trieu_khu_cay_duoc_co_re_chong_1": {
       "x": 68,
-      "y": 650,
+      "y": 254,
       "w": 64,
       "h": 64,
       "ax": 32,
@@ -220,7 +220,7 @@
     },
     "trieu_khu_cay_duoc_co_re_chong_2": {
       "x": 134,
-      "y": 650,
+      "y": 254,
       "w": 64,
       "h": 64,
       "ax": 32,
@@ -228,199 +228,199 @@
     },
     "trieu_khu_cay_duoc_co_re_chong_3": {
       "x": 200,
-      "y": 650,
+      "y": 254,
       "w": 64,
       "h": 64,
       "ax": 32,
       "ay": 64
     },
     "trieu_khu_cay_mam_duoc_non_0": {
-      "x": 206,
-      "y": 866,
+      "x": 36,
+      "y": 750,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "trieu_khu_cay_mam_duoc_non_1": {
-      "x": 240,
-      "y": 866,
+      "x": 70,
+      "y": 750,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "trieu_khu_cay_mam_duoc_non_2": {
-      "x": 274,
-      "y": 866,
+      "x": 104,
+      "y": 750,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "trieu_khu_cay_mam_duoc_non_3": {
-      "x": 308,
-      "y": 866,
+      "x": 138,
+      "y": 750,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "trieu_khu_cay_mam_duoc_non_4": {
-      "x": 342,
-      "y": 866,
+      "x": 172,
+      "y": 768,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "trieu_khu_cay_mam_duoc_non_5": {
-      "x": 2,
-      "y": 900,
+      "x": 206,
+      "y": 768,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "trieu_khu_cay_lieu_nuoc_man_0": {
-      "x": 274,
-      "y": 716,
+      "x": 172,
+      "y": 320,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "trieu_khu_cay_lieu_nuoc_man_1": {
-      "x": 308,
-      "y": 716,
+      "x": 206,
+      "y": 320,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "trieu_khu_cay_lieu_nuoc_man_2": {
-      "x": 342,
-      "y": 716,
+      "x": 2,
+      "y": 650,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "trieu_khu_cay_lieu_nuoc_man_3": {
-      "x": 2,
-      "y": 766,
+      "x": 36,
+      "y": 650,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "trieu_khu_cay_truc_troi_dat_0": {
-      "x": 172,
-      "y": 766,
+      "x": 206,
+      "y": 650,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "trieu_khu_cay_truc_troi_dat_1": {
-      "x": 206,
-      "y": 766,
+      "x": 240,
+      "y": 650,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "trieu_khu_cay_truc_troi_dat_2": {
-      "x": 240,
-      "y": 766,
+      "x": 274,
+      "y": 650,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "trieu_khu_cay_truc_troi_dat_3": {
-      "x": 274,
-      "y": 766,
+      "x": 308,
+      "y": 650,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "trieu_khu_cay_hai_duong_bac_muoi_0": {
-      "x": 2,
-      "y": 866,
+      "x": 206,
+      "y": 734,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "trieu_khu_cay_hai_duong_bac_muoi_1": {
-      "x": 36,
-      "y": 866,
+      "x": 240,
+      "y": 734,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "trieu_khu_cay_hai_duong_bac_muoi_2": {
-      "x": 70,
-      "y": 866,
+      "x": 274,
+      "y": 734,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "trieu_khu_cay_hai_duong_bac_muoi_3": {
-      "x": 104,
-      "y": 866,
+      "x": 308,
+      "y": 734,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "trieu_khu_cay_hai_duong_bac_muoi_4": {
-      "x": 138,
-      "y": 866,
+      "x": 342,
+      "y": 734,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "trieu_khu_cay_hai_duong_bac_muoi_5": {
-      "x": 172,
-      "y": 866,
+      "x": 2,
+      "y": 750,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "trieu_khu_cay_linh_moc_tao_sang_0": {
-      "x": 36,
-      "y": 766,
+      "x": 70,
+      "y": 650,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "trieu_khu_cay_linh_moc_tao_sang_1": {
-      "x": 70,
-      "y": 766,
+      "x": 104,
+      "y": 650,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "trieu_khu_cay_linh_moc_tao_sang_2": {
-      "x": 104,
-      "y": 766,
+      "x": 138,
+      "y": 650,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "trieu_khu_cay_linh_moc_tao_sang_3": {
-      "x": 138,
-      "y": 766,
+      "x": 172,
+      "y": 650,
       "w": 32,
       "h": 48,
       "ax": 16,
@@ -1123,8 +1123,8 @@
       "ay": 16
     },
     "trieu_khu_canh_tang_da_phu_tao_0": {
-      "x": 240,
-      "y": 816,
+      "x": 274,
+      "y": 700,
       "w": 32,
       "h": 32,
       "ax": 16,
@@ -1137,8 +1137,8 @@
       ]
     },
     "trieu_khu_canh_tang_da_phu_tao_1": {
-      "x": 274,
-      "y": 816,
+      "x": 308,
+      "y": 700,
       "w": 32,
       "h": 32,
       "ax": 16,
@@ -1151,8 +1151,8 @@
       ]
     },
     "trieu_khu_canh_tang_da_phu_tao_2": {
-      "x": 308,
-      "y": 816,
+      "x": 342,
+      "y": 700,
       "w": 32,
       "h": 32,
       "ax": 16,
@@ -1165,8 +1165,8 @@
       ]
     },
     "trieu_khu_canh_da_dai_rong_phu_0": {
-      "x": 108,
-      "y": 934,
+      "x": 274,
+      "y": 354,
       "w": 32,
       "h": 16,
       "ax": 16,
@@ -1177,8 +1177,8 @@
       ]
     },
     "trieu_khu_canh_da_dai_rong_phu_1": {
-      "x": 142,
-      "y": 934,
+      "x": 308,
+      "y": 354,
       "w": 32,
       "h": 16,
       "ax": 16,
@@ -1189,8 +1189,8 @@
       ]
     },
     "trieu_khu_canh_da_dai_rong_phu_2": {
-      "x": 176,
-      "y": 934,
+      "x": 342,
+      "y": 356,
       "w": 32,
       "h": 16,
       "ax": 16,
@@ -1201,8 +1201,8 @@
       ]
     },
     "trieu_khu_canh_da_dung_thung_lo_0": {
-      "x": 2,
-      "y": 934,
+      "x": 368,
+      "y": 322,
       "w": 16,
       "h": 32,
       "ax": 8,
@@ -1213,8 +1213,8 @@
       ]
     },
     "trieu_khu_canh_da_dung_thung_lo_1": {
-      "x": 20,
-      "y": 934,
+      "x": 376,
+      "y": 650,
       "w": 16,
       "h": 32,
       "ax": 8,
@@ -1226,7 +1226,7 @@
     },
     "trieu_khu_canh_vach_da_trieu_khoet_0": {
       "x": 266,
-      "y": 650,
+      "y": 254,
       "w": 32,
       "h": 48,
       "ax": 16,
@@ -1242,7 +1242,7 @@
     },
     "trieu_khu_canh_vach_da_trieu_khoet_1": {
       "x": 300,
-      "y": 650,
+      "y": 254,
       "w": 32,
       "h": 48,
       "ax": 16,
@@ -1257,80 +1257,80 @@
       ]
     },
     "trieu_khu_canh_coc_neo_xich_gi_0": {
-      "x": 360,
-      "y": 900,
+      "x": 368,
+      "y": 288,
       "w": 16,
       "h": 32,
       "ax": 8,
       "ay": 32
     },
     "trieu_khu_canh_coc_neo_xich_gi_1": {
-      "x": 378,
-      "y": 900,
+      "x": 240,
+      "y": 320,
       "w": 16,
       "h": 32,
       "ax": 8,
       "ay": 32
     },
     "trieu_khu_canh_bia_ben_do_mon_0": {
-      "x": 342,
-      "y": 900,
+      "x": 368,
+      "y": 254,
       "w": 16,
       "h": 32,
       "ax": 8,
       "ay": 32
     },
     "trieu_khu_canh_mai_dien_chim_nua_0": {
-      "x": 206,
-      "y": 816,
+      "x": 240,
+      "y": 700,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "trieu_khu_canh_xuong_thuyen_muc_0": {
-      "x": 342,
-      "y": 816,
+      "x": 172,
+      "y": 734,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "trieu_khu_canh_cau_van_bac_bai_0": {
-      "x": 74,
-      "y": 934,
+      "x": 240,
+      "y": 354,
       "w": 32,
       "h": 16,
       "ax": 16,
       "ay": 16
     },
     "trieu_khu_canh_den_long_ben_do_0": {
-      "x": 38,
-      "y": 934,
+      "x": 376,
+      "y": 684,
       "w": 16,
       "h": 32,
       "ax": 8,
       "ay": 32
     },
     "trieu_khu_canh_cong_phao_chuong_0": {
-      "x": 138,
-      "y": 816,
+      "x": 172,
+      "y": 700,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "trieu_khu_canh_lan_dan_chai_0": {
-      "x": 172,
-      "y": 816,
+      "x": 206,
+      "y": 700,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "trieu_khu_canh_tuong_giao_da_mon_0": {
-      "x": 56,
-      "y": 934,
+      "x": 376,
+      "y": 718,
       "w": 16,
       "h": 32,
       "ax": 8,
