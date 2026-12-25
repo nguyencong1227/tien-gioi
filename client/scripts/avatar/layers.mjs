@@ -74,10 +74,11 @@ export class Layer {
   /** Đoạn bo tròn hai đầu, bán kính đổi dần `r0` -> `r1` (tay, chân, ống tay áo). */
   capsule(a, b, r0, r1, ramp, part, bias = 0, toneAdd = 0) {
     const rm = Math.max(r0, r1) + 1;
-    const x0 = Math.floor(Math.min(a.x, b.x) - rm);
-    const x1 = Math.ceil(Math.max(a.x, b.x) + rm);
-    const y0 = Math.floor(Math.min(a.y, b.y) - rm);
-    const y1 = Math.ceil(Math.max(a.y, b.y) + rm);
+    // kẹp vào khung: `put` bỏ điểm ngoài khung
+    const x0 = Math.max(0, Math.floor(Math.min(a.x, b.x) - rm));
+    const x1 = Math.min(this.w - 1, Math.ceil(Math.max(a.x, b.x) + rm));
+    const y0 = Math.max(0, Math.floor(Math.min(a.y, b.y) - rm));
+    const y1 = Math.min(this.h - 1, Math.ceil(Math.max(a.y, b.y) + rm));
     const vx = b.x - a.x;
     const vy = b.y - a.y;
     const len2 = vx * vx + vy * vy || 1e-6;
@@ -89,8 +90,8 @@ export class Layer {
         const r = r0 + (r1 - r0) * t;
         const dx = px - (a.x + vx * t);
         const dy = py - (a.y + vy * t);
-        const dist = Math.hypot(dx, dy);
-        if (dist > r) continue;
+        // loại sớm điểm chắc chắn ở ngoài; sát mép vẫn so bằng `hypot` để hình giống hệt từng điểm
+        if (dx * dx + dy * dy > r * r + 1e-6 || Math.hypot(dx, dy) > r) continue;
         const tone = Math.min(
           2,
           Layer.lit(dx / Math.max(r, 0.01), dy / Math.max(r, 0.01)) + toneAdd,
@@ -120,12 +121,6 @@ export class Layer {
    */
   finish() {
     const { w, h } = this;
-    const N = [
-      [1, 0],
-      [-1, 0],
-      [0, 1],
-      [0, -1],
-    ];
     const tone2 = new Uint8Array(this.tone);
     for (let y = 0; y < h; y++)
       for (let x = 0; x < w; x++) {
@@ -133,13 +128,13 @@ export class Layer {
         if (this.ramp[i] < 0) continue;
         let edge = false;
         let gap = 0;
-        for (const [dx, dy] of N) {
-          const r = this.at(x + dx, y + dy);
-          if (r === EMPTY) {
+        for (let k = 0; k < 4; k++) {
+          const trong = k === 0 ? x + 1 < w : k === 1 ? x > 0 : k === 2 ? y + 1 < h : y > 0;
+          const j = k === 0 ? i + 1 : k === 1 ? i - 1 : k === 2 ? i + w : i - w;
+          if (!trong || this.ramp[j] === EMPTY) {
             edge = true;
             continue;
           }
-          const j = (y + dy) * w + x + dx;
           if (this.part[j] !== this.part[i]) gap = Math.max(gap, this.depth[j] - this.depth[i]);
         }
         if (edge || gap > 1.6) tone2[i] = 3;
