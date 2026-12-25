@@ -2,11 +2,27 @@
 
 Định dạng theo từng bản phát hành (thẻ `vX.Y.Z`). Số `#` là PR / issue trên GitHub.
 
-## [Chưa phát hành] — sau v0.7.1
+## [Chưa phát hành] — sau v0.7.2
 
 ### Người chơi
+- **Hai người mới ở Lạc Hà Trấn (K, #2003):** Thợ Tóc Cầm Tú đổi màu da, mặt, mắt, tóc, màu tóc (lần đầu miễn phí); Tống Cẩm Nhi bán mũ toả la, mũ ngọc nghi, dải lụa, mặt nạ (máy chủ đã sẵn, giao diện cửa hàng phục sức làm sau).
+
+## [0.7.2] — 25/12/2026: quái và trùm có bộ chuyển động mới, nhân vật theo lớp đẹp hơn, NPC Tuyết Đao Quan hình mới
+
+Bản phát hành theo QUYET_DINH_M3 mục 102.1 (người dùng đồng ý; giữ nguyên cờ, lỗi thì vá tiến; quy trình mục 65 / 80). Giao thức tăng 6 -> 7, tương thích ngược (`MIN_PROTOCOL_VERSION` vẫn 0: client cũ vẫn vào được); không đổi `Dockerfile` / `docker-compose.yml`. Vùng ẩn (#2663) có biến tuỳ chọn `HIDDEN_ZONE_SECRET`: bản thật KHÔNG đặt nên tính năng TẮT.
+
+- **Người chơi THẤY:** 110 loài quái và trùm có bộ chuyển động nhiều khung (bậc đồ hoạ Vừa trở lên); áo dài phủ tự nhiên, hài gọn; năm NPC ở Tuyết Đao Quan hình mới; các sửa lỗi giao diện bên dưới.
+- **Người chơi KHÔNG thấy (mặc định TẮT / chờ duyệt):** nền bản đồ tự nhiên (`?diahinh=1`), trùm thế giới theo giờ.
+- **Bản chạy thật GIỮ NGUYÊN mọi cờ** `.env.production`; chỉ đổi `TIEN_GIOI_TAG`.
+- **Bằng chứng (đo ở đầu `9df45912`; PR phát hành chỉ đổi số bản + CHANGELOG):** CI `main` trên `9df45912` xanh; Bench hằng đêm (dispatch, run `51712261713`) XANH; E2E đầy đủ (dispatch, run `51712257676`) XANH 8/8 shard; soak 100 bot 10 phút (`--m7 --boss --sect`) ĐẠT: rớt 0, 0 lỗi / 0 cảnh báo, tick p95 phòng tệ nhất TB 1,66 / max 2,05 ms, 161 B/tick (p95 211), độ trễ vòng lặp p99 44,4 ms, kiem-save 0, bảo toàn tiền tệ đạt (lượt đầu chạy lúc máy chung tải ~65 nên không đạt tick p95 13,44 ms và p99 101,8 ms; đo lại lúc tải thấp); `check:content` 15/15; `check:budget` trong ngân sách (bậc Vừa 51,4 / 80 MB).
+- **Triển khai:** `prod.sh backup` (kiểm `gzip -t`) TRƯỚC `prod.sh up 0.7.2`; kiểm `/health`, tên miền, log 5 phút.
+- **Quay lui:** ưu tiên VÁ TIẾN; lùi ảnh về `0.7.1` không trả lại dữ liệu đã bị làm sạch, chỉ `prod.sh restore` khi mất dữ liệu nặng, và báo người dùng.
+
+### Người chơi
+- **Năm NPC ở Tuyết Đao Quan có hình mới (I, #2378, người dùng duyệt 25/12):** Đồng Lão Thiết, Ngô Cự, Chu Bách Lượng, Đỗ Thập Tam Nương và Đoan Mộc Thu vẽ lại cùng phong cách với NPC Lạc Hà. Hình của Tống Cẩm Nhi và Cầm Tú cũng đã nằm sẵn trong gói, hai người này xuất hiện khi có dữ liệu NPC (#2003).
 - **Nền bản đồ tự nhiên, bản thử ở Triều Khư (M, mục 100; chờ người dùng duyệt, game chưa đổi):** bờ nước và đường đi uốn lượn, nước nông sâu, cỏ thưa dần sang đất, đá lát mòn vỡ; không còn thấy lưới ô. Xem bằng `?diahinh=1`.
-- **73 loài quái có bộ chuyển động mới (J + I, #2824):** quái đứng thở, đi, chạy, đánh, trúng đòn, gục bằng 39 khung hình riêng, chân không trượt đất; mỗi loài còn một động tác riêng (sói tru, hổ rình rồi vồ...). Đồ hoạ bậc Thấp giữ hình cũ; trùm chưa đổi.
+- **110 loài quái và trùm có bộ chuyển động mới (J + I + M, B, #2824; người dùng duyệt 25/12, mục 100 và 102.2):** 81 quái thường và 29 trùm đứng thở, đi, chạy, đánh, trúng đòn, gục bằng 39 khung hình riêng, chân không trượt đất; mỗi loài còn một động tác riêng (sói tru, hổ rình rồi vồ...). 28 gói tải theo bản đồ, bậc Vừa tối đa 51,4 / 80 MB (không nâng trần nào). Đồ hoạ bậc Thấp giữ hình cũ.
+- **Quái họ Hồ, Xà, Hùng, Hổ, Viên hiện đúng màu của hình mới (J, #2824):** hình riêng không còn bị phủ màu nhuộm của hình mượn cũ.
 - **Chạm lệch vào viền / khe của hộp menu không còn xuyên xuống thế giới ở màn hẹp (B, #2811, nit của L ở #2739):** ở màn điện thoại (<= 669 px, dùng nút ☰) hộp menu mở ra có nền đặc nhưng chạm vào lề 3 px hay khe 4 px giữa hai nút lại lọt xuống cảnh bên dưới (chọn mục tiêu / đi tới đó) rồi menu tự đóng; nay hộp bắt chạm trọn. Hàng nút nằm ngang (màn rộng) vẫn xuyên chạm để không chặn vùng joystick (#2715).
 - **Bản đồ nhỏ nằm giữa màn hình, không còn hở dải nền bên phải (B, báo của J):** đấu trường chặn đường và các bản đồ hẹp hơn vùng nhìn (màn 1280 px hở ~114 px, màn Full HD hở ~450 px) trước đây dính mép trái; nay camera căn giữa, hai dải nền chia đều, đổi cỡ cửa sổ giữa chừng cũng tự căn lại. Bản đồ thường không đổi.
 - **Nước ở Uy Vân Kinh nhìn ra ngay (J, #2777):** hồ và sông đổi sang đỏ rượu sẫm, không còn lẫn với màu đất; chỗ nào có nước vẫn chặn đường như cũ.
@@ -22,6 +38,7 @@
 - **Tượng thu hút quái (`totem.taunt`) đã có tác dụng (#1119):** quái thường trong tầm tượng quay sang đánh tượng, tượng hết hạn thì quay lại người chơi; trùm không bị hút. Chưa có chiêu nào trong game dùng cờ này nên người chơi chưa thấy thay đổi.
 
 ### Client
+- **Áo dài của nhân vật phủ tự nhiên tới mu bàn chân, hài gọn lại (I, đồ hoạ; `Closes #2838`; QUYET_DINH_M3 mục 102.3, thay mục 96.3 / #2547):** đứng yên thì áo che hài, bước đi mới ló mũi hài; áp cho mọi y phục dài (theo bậc, ngoại trang, shop, bộ khởi đầu, áo theo trang bị). Áo vải Phàm Nhân của nam dài xuống dưới gối, không còn hở ống chân. Hài Xích Mãng hạ ống xuống ngang cổ chân; sáu hài chờ duyệt HAI-04..09 vẽ lại theo cùng hướng. Ảnh: `docs/screenshots/2838/`.
 - **Hai ca E2E hằng đêm hết chập chờn (B, nightly 25/12 đỏ `e2e:social-shell` và `e2e:salon`; game KHÔNG đổi):** `salon`: kịch bản coi cảnh sẵn sàng khi `__scene.me()` đúng, nhưng ở phòng giả điều đó đúng cả lúc cảnh còn `preload()`, trước `create()` / `ui.init`, nên ở runner chậm hộp Thợ Tóc mở khi `ui` chưa khởi tạo và hiện rỗng mãi; nay chờ `sys.isActive()`, thêm cờ `--slow-network <ms>` để tái hiện (đột biến bỏ điều kiện ĐỎ ở 900 ms). `social-shell`: ba chỗ `sleep(6300)` cố định chờ bộ hẹn giờ 6 s TRONG trang nay chờ theo điều kiện (hạn trên 25 s, cận dưới 4,5 s; đột biến hạn 1 s / 60 s đều ĐỎ).
 - **Tải game nhẹ hơn khoảng 46 KB (K, #2807):** bản build dựng Phaser chỉ gồm những phân hệ game dùng (bỏ vật lý Arcade và đối tượng / loại tệp không dùng): tổng JS gzip 582,1 -> 535,9 KiB, gói khởi động giữ nguyên, không nâng trần nào. Dev và test vẫn dùng Phaser đầy đủ; dùng `add.X` / `load.X` mới thì thêm vào `client/build/phaser-entry.js` (test `phaser-slim.test.ts` đỏ nếu quên).
 - **Vẽ được vật đặt tay của bản đồ (J, #2663; game CHƯA đổi vì chưa bản đồ nào có vật và chưa có tờ hình):** lư, cửa thất, trận đồ, khe đá trong `MapDef.props` lấy hình từ `props.png` + `props.json` của gói bản đồ, cỡ theo `PROP_KINDS` nên khớp vùng chặn; vật cao che người thì mờ như cây. Vùng ẩn mượn cảnh của vùng gốc (`gfx/hidden-map-art.ts`).

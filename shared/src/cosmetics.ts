@@ -105,12 +105,13 @@ export interface CosmeticNpcDef {
 }
 
 /**
- * NPC làm Thợ Tóc / bán ngoại trang. DỮ LIỆU của E (#2003, L6): **RỖNG tới khi E thêm NPC thật** (lúc đó `lookSalon` / `lookBuy` ở máy chủ mới có người dùng được);
+ * NPC làm Thợ Tóc / bán ngoại trang (#2003, L6; hai NPC ở Lạc Hà Trấn, hình đã tick NT-01 / NT-02): `lookSalon` / `lookBuy` ở máy chủ dùng bảng này;
  * bộ kiểm (`cosmeticViolations`) canh id có thật và bảng có người bán khi có mục `shop`.
  */
-export const COSMETIC_NPCS: readonly CosmeticNpcDef[] = [];
-// Ràng buộc mục 82 (14/12): chưa có hình lớp nên KHÔNG thêm NPC vào COSMETIC_NPCS (người chơi mua món mà hình không đổi là lỗi trải nghiệm).
-// 2 NPC (Tống Cẩm Nhi người bán phục sức / Cầm Tú Thợ Tóc) đã chuyển sang docs/NGOAI_TRANG_DE_XUAT.md, đưa lại khi lớp vẽ vào main.
+export const COSMETIC_NPCS: readonly CosmeticNpcDef[] = [
+  { npcId: "tong_cam_nhi", role: "shop" },
+  { npcId: "cam_tu_guong", role: "salon" },
+];
 
 /** Số ngoại trang tối đa trong kho của một linh hồn (file sửa tay không phình được). */
 export const WARDROBE_MAX = 512;
@@ -250,9 +251,7 @@ export const COSMETICS: readonly CosmeticDef[] = [
     source: { kind: "achievement", id: "trum_han_5" },
   },
   // --- Y phục / hài / áo choàng / vũ khí: NGUỒN THÀNH TỰU của ô E (#2003 L6). (E) ---
-  // Ràng buộc mục 82 (14/12): chưa có hình lớp nên KHÔNG bán mục shop, KHÔNG thêm NPC vào COSMETIC_NPCS.
-  // Mọi mục shop + mũ (hat, ô của D) + phụ kiện (accessory, ô của D) + 2 NPC đã CHUYỂN sang docs/NGOAI_TRANG_DE_XUAT.md,
-  // đưa lại vào COSMETICS / COSMETIC_NPCS / NPCS khi lớp vẽ tương ứng vào main. code giữ nguyên (không dùng lại; khoảng trống bình thường).
+  // Ràng buộc mục 82 (14/12): chỉ bán ô đã có hình lớp. Y phục / hài / áo choàng / vũ khí shop còn ở docs/NGOAI_TRANG_DE_XUAT.md (chưa được tick); code không dùng lại.
   {
     id: "outfit_hac_phong",
     slot: "outfit",
@@ -370,6 +369,43 @@ export const COSMETICS: readonly CosmeticDef[] = [
     desc: "Sợi chỉ đỏ gắn với mười kiếp luân hồi, dấu tích người bất tử.",
     for: "chung",
     source: { kind: "achievement", id: "kiep_10" },
+  },
+  // --- Mục bán ở Tống Cẩm Nhi (`lookBuy`): chỉ ô đã có hình lớp trong gói game (mũ, phụ kiện). ---
+  {
+    id: "hat_toa_la",
+    slot: "hat",
+    code: 2,
+    name: "Mũ toả la",
+    desc: "Mũ rộng vành che nắng, tiện cho người đi đường dài.",
+    for: "chung",
+    source: { kind: "shop", price: 1800 },
+  },
+  {
+    id: "hat_ngoc_nghi",
+    slot: "hat",
+    code: 3,
+    name: "Mũ ngọc nghi",
+    desc: "Mũ đính ngọc nhỏ, dành cho những dịp lễ trọng của tông môn.",
+    for: "chung",
+    source: { kind: "shop", price: 3500 },
+  },
+  {
+    id: "acc_dai_lua",
+    slot: "accessory",
+    code: 2,
+    name: "Dải lụa mờ ảo",
+    desc: "Dải lụa bay theo gió, thêm phần tiêu dao nhàn hạ.",
+    for: "chung",
+    source: { kind: "shop", price: 1800 },
+  },
+  {
+    id: "acc_mat_nac",
+    slot: "accessory",
+    code: 3,
+    name: "Mặt nạ bán nguyệt",
+    desc: "Mặt nạ che nửa mặt, bí ẩn, dành cho kẻ ưa ẩn danh.",
+    for: "chung",
+    source: { kind: "shop", price: 2600 },
   },
 ];
 
