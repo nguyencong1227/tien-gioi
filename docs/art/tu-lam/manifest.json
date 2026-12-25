@@ -31330,6 +31330,141 @@
           "ngay": "2026-12-25"
         }
       ]
+    },
+    "YP-43": {
+      "doi_tuong": "Y phục: Dung nham chiến giáp (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-43/T.png",
+          "chu_thich": "giáp đá đen nứt vỡ, dung nham rực trong khe, gấu nung đỏ. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "YP-44": {
+      "doi_tuong": "Y phục: Tử đằng hoa y (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-44/T.png",
+          "chu_thich": "chùm tử đằng tím rủ từ thắt lưng xuống vạt, chùm nhỏ trên vai. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "YP-45": {
+      "doi_tuong": "Y phục: Huyền nha vũ bào (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-45/T.png",
+          "chu_thich": "lông quạ đen xếp lớp, mép lông ánh xanh, gấu chót lông bạc, ngọc cài cổ. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "YP-46": {
+      "doi_tuong": "Y phục: Kim lũ ngọc y (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-46/T.png",
+          "chu_thich": "phiến ngọc vuông khâu chỉ vàng, nút vàng ở góc phiến. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MU-25": {
+      "doi_tuong": "Mũ: Băng tinh quan (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-25/T.png",
+          "chu_thich": "chùm tinh thể băng mọc quanh đầu, cao nhất ở giữa, ngọc giữa trán. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MU-26": {
+      "doi_tuong": "Mũ: Mũ gấu trúc (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-26/T.png",
+          "chu_thich": "mũ gấu trúc tròn: tai đen, quầng mắt đen, mũi nhỏ. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MU-27": {
+      "doi_tuong": "Mũ: Bảo tháp quan (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-27/T.png",
+          "chu_thich": "bảo tháp hai tầng mái cong, chóp và đầu mái vàng, cửa tháp sáng đèn. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "AC-15": {
+      "doi_tuong": "Áo choàng: Tinh không phi phong (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-15/T.png",
+          "chu_thich": "trời đêm chàm sẫm, trăng khuyết vàng, sao sáng bốn tia, gấu tím. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "AC-16": {
+      "doi_tuong": "Áo choàng: Cẩm lý phi phong (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-16/T.png",
+          "chu_thich": "mặt nước xanh, cá chép lớn đầu trắng thân cam uốn mình, đuôi xoè, gấu bọt sóng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-25"
+        }
+      ]
     }
   }
 }
