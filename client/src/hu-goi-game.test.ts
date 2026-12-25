@@ -213,6 +213,7 @@ const nguon = (ma: string, chuThich: string): HuNguon => ({
   frames: 8,
   chuThich,
   neo: [2, 20],
+  phuongAn: "T",
 });
 const SKILLS = [
   sk({ id: "ung_trao", name: "Ưng Trảo" }),
