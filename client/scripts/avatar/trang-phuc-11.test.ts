@@ -209,13 +209,13 @@ describe("mũ 37-39", () => {
       expect(Math.min(...am.map(X)), d).toBeLessThan(-R * 1.1);
       expect(Math.max(...am.map(X)), d).toBeGreaterThan(R * 1.1);
       expect(cao(cua(am, "GOLD")), d).toBeLessThan(cao(cua(am, "MAIN")) + 1);
-      // vòi tách khỏi thân: hàng miệng vòi có khe trống giữa vòi và nắp
+      // vòi tách khỏi thân: hàng miệng vòi có khe trống ba điểm giữa vòi và nắp (góc chéo một điểm)
       const voi = d === "up" || d === "up_right" ? -1 : 1;
       const mep = Math.max(...am.map((q) => X(q) * voi));
       const mieng = am.filter((q) => X(q) * voi > mep - 1);
       const hang = am.filter((q) => q[1] === cao(mieng)).map((q) => X(q) * voi).sort((a, b) => a - b); // prettier-ignore
       expect(
-        hang.some((v, i) => i > 0 && v > hang[i - 1]! + 1),
+        hang.some((v, i) => i > 0 && v > hang[i - 1]! + (d.includes("_") ? 1 : 3)),
         d,
       ).toBe(true);
       // 39: vây lưng nhô hẹp trên đỉnh; hàm răng trắng ở mép dưới, chỉ thấy từ phía trước
