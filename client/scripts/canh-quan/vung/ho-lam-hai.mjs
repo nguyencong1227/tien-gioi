@@ -1,5 +1,6 @@
 // Cảnh quan Hồ Lâm Hải vẽ RIÊNG từng loài (QUYET_DINH_M3 mục 96 điểm 5): mỗi màu của danh mục có nhiều DÁNG khác hẳn nhau (không đổi màu một khuôn).
 // `HINH[slug] = { dang: số dáng, ve(màu, dáng) -> Tranh }`; `màu` là thứ tự ở cột `Biến thể` của docs/canh-quan/ho_lam_hai.md. Mọi điểm ảnh đặc hẳn (tờ không nhận bán trong suốt).
+import { coBong, cucDai, hoaChuong, hoaLiTi } from "../bai-hoa.mjs";
 import { bam, tong, Tranh, tron } from "../net.mjs";
 
 const GO = [0x24161a, 0x40282a, 0x64423a, 0x8a6048, 0xb48a62];
@@ -908,6 +909,26 @@ function non(m, d) {
   bong(v, 16, 30.4, 11, 1.4);
   return v;
 }
+
+// Bãi cỏ trống: màu riêng cho bốn loài dùng chung ở `bai-hoa.mjs` (trắng / hồng / vàng, tím / lam: khác hẳn sắc cam của hoa đuôi cáo).
+const CUC = [
+  [0x8c94a4, 0xdce0dc, 0xfcfcf0, 0xf0b432],
+  [0xa04a68, 0xe08ca4, 0xfcc8d0, 0xffdc74],
+  [0xa87418, 0xf0c03c, 0xffe88c, 0xb0561c],
+];
+const CHUONG = [
+  [0x4a3478, 0x7c5cb4, 0xb094e0, 0xdcccfc],
+  [0x2c4c84, 0x4c80bc, 0x88b8e4, 0xd0ecfc],
+];
+const BONG_CO = [
+  [0x9c8448, 0xe0cc88],
+  [0x8c5c50, 0xd8a08c],
+];
+const LI_TI = [
+  [0xb4bcc4, 0xfcfcf0],
+  [0x7c5cb4, 0xc4acf0],
+  [0xc88c24, 0xffdc74],
+];
 
 // ------------------------------------------------------------------ THẢM (16 x 16)
 const o16 = () => new Tranh(16, 16);
@@ -2217,6 +2238,10 @@ export const HINH = {
   lau_long_cao_ven_ao: { dang: 3, ve: lau },
   dau_chan_cao_tren_dat: { dang: 1, ve: dauChan },
   linh_thao_ho_phach: { dang: 2, ve: linhThao },
+  cuc_dai_ven_rung: { dang: 3, ve: (m, d) => cucDai(CUC[m], d) },
+  chuong_tim_rung_mi: { dang: 3, ve: (m, d) => hoaChuong(CHUONG[m], d) },
+  co_dai_tro_bong: { dang: 3, ve: (m, d) => coBong(CO[m], BONG_CO[m], d) },
+  tham_hoa_li_ti: { dang: 3, ve: (m, d) => hoaLiTi(LI_TI[m], d) },
   canh_gay_goc_cua: { dang: 3, ve: canhGay },
   da_phu_reu_nhan: { dang: 4, ve: daReu },
   da_ho_phach_nut: { dang: 4, ve: daHoPhach },
