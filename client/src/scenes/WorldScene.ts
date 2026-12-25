@@ -153,6 +153,8 @@ import {
 } from "../gfx/private-tileset";
 import { groundHalf, groundIdOf, groundWanted, wavesWanted } from "../gfx/ground/ground-gate";
 import type { GroundLayer } from "../gfx/ground/ground-layer";
+import { kyCanhWanted } from "../gfx/ky-canh/ky-canh-gate";
+import type { KyCanhLayer } from "../gfx/ky-canh/ky-canh-layer";
 import { CritterHost } from "../gfx/critters/critter-gate";
 import { WeatherArt } from "../gfx/weather-art/weather-gate";
 import { arenaSceneryCatalog, buildsVisualInPlace, visualFromTiles } from "../gfx/arena-visual";
@@ -829,6 +831,8 @@ export class WorldScene extends Phaser.Scene {
   ground?: GroundLayer;
   /** Chống đua: chunk nền về sau khi đã gỡ / đổi bản đồ thì bị bỏ. */
   private groundSeq = 0;
+  /** Kỳ cảnh (đảo bay... mục 104.3; `?kycanh=1` tới khi được duyệt); công khai cho script chụp. */
+  kyCanh?: KyCanhLayer;
   /** Sinh vật nền (#2901, công tắc `?sinhvat=1`): tự tải, tự dựng lại khi đổi bản đồ. */
   critters = new CritterHost(window.location.search);
   /** Hạt thời tiết tự làm + mưa (#2901, công tắc `?thoitiet=1` / `mua`). */
@@ -1056,6 +1060,8 @@ export class WorldScene extends Phaser.Scene {
       reduced: () => getQuality().reducedMotion,
       inView: (x, y, pad) => this.inView(x, y, pad),
       anchor: (by, mine) => this.persistAnchor(by, mine),
+      huOn: (id) => this.hu.persistActive(id),
+      huDrop: (id) => this.hu.dropPersist(id),
     });
     this.huTex = new HuTextures({
       io: createHuTextureIo(browserHuIoDeps(this.textures, (key) => this.hu?.dropKey(key))),
@@ -1526,6 +1532,8 @@ export class WorldScene extends Phaser.Scene {
     this.groundSeq++;
     this.ground?.destroy();
     this.ground = undefined;
+    this.kyCanh?.destroy();
+    this.kyCanh = undefined;
     for (const l of this.visualLayers) l.destroy();
     for (const t of this.visualTilemaps) t.destroy();
     for (const tr of this.visualTrees) tr.destroy();
@@ -1722,6 +1730,7 @@ export class WorldScene extends Phaser.Scene {
       );
     }
     this.startGround(groundIdOf(id, mapArtId(id)));
+    this.startKyCanh(id);
     this.buildOccluders();
     this.startScenery();
     return true;
@@ -1737,6 +1746,17 @@ export class WorldScene extends Phaser.Scene {
         this.ground =
           createGround(this, this.map, groundId, groundHalf(getQuality().tier)) ?? undefined;
       })
+      .catch(() => {});
+  }
+
+  /** Kỳ cảnh (#2964): nạp lười chunk + ảnh khi bản đồ có và được xem; lỗi thì bản đồ như cũ. */
+  private startKyCanh(id: string) {
+    if (!kyCanhWanted(window.location.search, id, getQuality().tier)) return;
+    const seq = this.groundSeq;
+    const con = () => seq === this.groundSeq && this.sys.isActive() && this.map.def.id === id;
+    void import("../gfx/ky-canh/ky-canh-layer")
+      .then(({ taiKyCanh }) => taiKyCanh(this, id, con))
+      .then((l) => (con() ? (this.kyCanh = l ?? undefined) : l?.destroy()))
       .catch(() => {});
   }
 
@@ -4203,6 +4223,7 @@ export class WorldScene extends Phaser.Scene {
     this.stepScenery();
     this.ground?.step();
     this.ground?.stepWaves(this.time.now, wavesWanted(window.location.search, getQuality()));
+    this.kyCanh?.step(this.time.now, getQuality().reducedMotion);
     this.critters.step(
       this,
       this.map,
@@ -6089,7 +6110,20 @@ export class WorldScene extends Phaser.Scene {
         if (!def || !p) return;
         const near = p.kind === "aura" ? (this.persistAnchor(p.by, false) ?? p) : p;
         if (!this.inView(near.x, near.y, p.r + 160)) return;
-        this.persists.add(persistPlan(p, def, p.by === this.sid), this.time.now);
+        const plan = persistPlan(p, def, p.by === this.sid);
+        // thêm TRƯỚC (vượt trần thì thả sprite của cái bị thay), rồi xin sprite HU cho vùng mới: tờ sẵn thì `PersistLayer` chỉ còn vẽ vòng biên, chưa sẵn thì giữ hình Graphics đầy đủ
+        this.persists.add(plan, this.time.now);
+        this.hu.playPersist({
+          skill: def.id,
+          kind: p.kind,
+          id: p.id,
+          x: p.x,
+          y: p.y,
+          r: p.r,
+          ms: p.ms,
+          mine: plan.mine,
+          now: this.time.now,
+        });
         return;
       }
       case "fxEnd": {
@@ -6097,6 +6131,7 @@ export class WorldScene extends Phaser.Scene {
         const e = parsePersistEnd(m);
         if (!e) return;
         const ended = this.persists.endOne(e.id, e.why, this.time.now);
+        this.hu.endPersist(e.id, e.why, this.time.now);
         if (ended && e.why === "pop")
           this.playFxPoints(planPersistPop(ended.plan, ended.x, ended.y));
         return;
