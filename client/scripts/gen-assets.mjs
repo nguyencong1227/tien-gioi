@@ -5205,14 +5205,7 @@ const NPC_TU_LAM = {
     chu_thich:
       "bảng cáo thị 36x42: hai cột gỗ có mặt sáng / tối + đá kê chân, khung gỗ ba tông, mái ngói có hàng ngói + nẹp vàng + đầu mái cong, ba tờ giấy có nét mực + ấn đỏ (một tờ cũ ngả vàng), tua đỏ; viền tối",
   },
-};
-
-/**
- * NPC tự làm CHỜ DUYỆT (lô 1 của 137 mã GIU, mục 89, #2378): cùng bộ dựng `drawNpcSpriteTuLam` với NPC-01..15 nhưng CHỈ xuất ra trang duyệt
- * (`--tu-lam`, `--xem-thu-tu-lam`), KHÔNG vào atlas game: hình thật vẫn là `drawNpcSprite` cho tới khi người dùng tick T ở `DUYET_DO_HOA.json`;
- * khi đó chuyển mục từ đây sang `NPC_TU_LAM` (kèm ca canh ở `client/src/npc-tu-lam.test.ts`).
- */
-const NPC_TU_LAM_CHO = {
+  // --- Năm NPC Tuyết Đao Quan (NPC-16..20, #2378): người dùng duyệt 25/12/2026 ---
   // Thợ rèn Tuyết Đao Đồng Lão Thiết (Lang Hoang): LÃO thợ (râu bạc dài), da rám lửa lò, mũ lông trắng chống tuyết, tấm da sói xám choàng vai
   // (da Lang Hoang là thứ lão nhận rèn), tạp dề da sẫm; búa rèn dựng bên phải + tay trái cầm kìm kẹp thanh sắt nung đỏ (nét nhận dạng của bản đang dùng)
   tho_ren_tuyet_dao: {
@@ -5282,15 +5275,24 @@ const NPC_TU_LAM_CHO = {
     chu_thich:
       "người xem cờ 36x42: khăn nho sinh, ria mảnh, áo lam ngọc viền trắng; hai tay ôm bàn cờ vây nhỏ trước ngực (lưới + quân đen trắng); cùng phong cách NPC-01",
   },
+};
+
+/**
+ * NPC tự làm CHỜ DUYỆT (lô 1 của 137 mã GIU, mục 89, #2378): cùng bộ dựng `drawNpcSpriteTuLam` với NPC-01..20 nhưng CHỈ xuất ra trang duyệt
+ * (`--tu-lam`, `--xem-thu-tu-lam`), KHÔNG vào atlas game: hình thật vẫn là `drawNpcSprite` cho tới khi người dùng tick T ở `DUYET_DO_HOA.json`;
+ * khi đó chuyển mục từ đây sang `NPC_TU_LAM` (kèm ca canh ở `client/src/npc-tu-lam.test.ts`).
+ */
+const NPC_TU_LAM_CHO = {
   // NPC-21..28 (Lang Hoang, Uy Vân Kinh, Bến Vong Xuyên): cấu hình + nét riêng ở `npc-tu-lam/uy-van.mjs`
   ...NPC_UY_VAN_CHO,
 };
 
 /**
- * NPC tự làm CHƯA CÓ trong `NPCS` (hai NPC ngoại trang ở `docs/NGOAI_TRANG_DE_XUAT.md`, #2001): chưa có hình đang dùng để so nên bảng riêng, chỉ xuất ra trang duyệt.
- * Mã `NT-nn` để không giành số của dãy `NPC-nn` (cấp theo thứ tự `NPCS`). Khi NPC vào `shared/` VÀ người dùng đã tick thì chuyển mục sang `NPC_TU_LAM`.
+ * NPC tự làm CHƯA CÓ trong `NPCS` (hai NPC ngoại trang ở `docs/NGOAI_TRANG_DE_XUAT.md`, #2001): không có hình cũ để so nên bảng riêng.
+ * Mã `NT-nn` để không giành số của dãy `NPC-nn` (cấp theo thứ tự `NPCS`). Người dùng đã duyệt 25/12/2026: khung `npc-<id>` ĐÃ vào atlas,
+ * còn dữ liệu NPC (`NPCS`, `COSMETIC_NPCS`) đi ở PR `shared/` của #2003.
  */
-const NPC_NGOAI_TRANG_CHO = {
+const NPC_NGOAI_TRANG = {
   // Tống Cẩm Nhi, người bán phục sức: hai búi tóc bên cài hoa, áo nâu vàng; hai tay ôm chồng vải gấp ba màu, dải lụa buông
   tong_cam_nhi: {
     ma: "NT-01",
@@ -5397,7 +5399,7 @@ function drawCaoThiTuLam() {
 }
 
 function drawNpcSpriteTuLam(id) {
-  const cfg = NPC_TU_LAM[id] ?? NPC_TU_LAM_CHO[id] ?? NPC_NGOAI_TRANG_CHO[id];
+  const cfg = NPC_TU_LAM[id] ?? NPC_TU_LAM_CHO[id] ?? NPC_NGOAI_TRANG[id];
   if (!cfg) throw new Error(`drawNpcSpriteTuLam: chưa có bản tự làm cho '${id}'`);
   if (cfg.vat) return drawCaoThiTuLam();
   const s = new Surface(36, 42);
@@ -13814,11 +13816,12 @@ function buildAtlas() {
     // Hai NPC Tranh Cường Trạm (#2496), Liệt Hổ Hoang
     "tram_truong_tranh_cuong",
     "tho_san_tranh_cuong",
-    // (Hai NPC ngoại trang Tống Cẩm Nhi / Cầm Tú KHÔNG vẽ sprite: ràng buộc mục 82 — chưa thêm NPC vào main)
   ]) {
-    // 15 NPC có bản TỰ LÀM đã được người dùng duyệt (QUYET_DINH_M3 mục 81, 14/12/2026: `DUYET_DO_HOA.json` NPC-01..15 = T) dùng bản tự làm; NPC còn lại giữ nét cũ
+    // 20 NPC có bản TỰ LÀM đã được người dùng duyệt (`DUYET_DO_HOA.json`: NPC-01..15 = T ngày 14/12/2026, NPC-16..20 = T ngày 25/12/2026) dùng bản tự làm; NPC còn lại giữ nét cũ
     push(`npc-${npcId}`, NPC_TU_LAM[npcId] ? drawNpcSpriteTuLam(npcId) : drawNpcSprite(npcId));
   }
+  // Hai NPC ngoại trang (NT-01, NT-02 = T, 25/12/2026): tranh vào trước, dữ liệu NPC nối sau (#2003)
+  for (const npcId of Object.keys(NPC_NGOAI_TRANG)) push(`npc-${npcId}`, drawNpcSpriteTuLam(npcId));
   // Lão Đò đứng ở hai bản đồ (id khác nhau, cùng một người): dùng lại khung `lao_do`, không tốn điểm ảnh
   pushAlias("npc-lao_do_ben_cuoi", "npc-lao_do");
   // Thủ Môn Vô Nhai (Diêu Không, #2055 lát T4): NPC thủ môn tháp, KHÔNG vẽ mới (issue: dùng hình sẵn) — mượn khung thủ môn bí cảnh `thu_mon` (cùng vai mở cổng); NPC này hiển thị y hệt Thu Môn Bí Cảnh (màu `0x5a7a6a` chỉ dùng cho khung "dot" dự phòng khi chưa có khung, WorldScene.ts)
@@ -14427,7 +14430,7 @@ if (tuLam >= 0) {
     };
   }
   // Hai NPC ngoại trang: thẻ MỚI (chưa có ở `duyet.json`, chưa có hình đang dùng) nên khai `doi_tuong` + `nhom`, không có `hien_tai`
-  for (const [id, v] of Object.entries(NPC_NGOAI_TRANG_CHO)) {
+  for (const [id, v] of Object.entries(NPC_NGOAI_TRANG)) {
     const f = drawNpcSpriteTuLam(id);
     fs.mkdirSync(path.join(dir, v.ma), { recursive: true });
     fs.writeFileSync(path.join(dir, v.ma, "T.png"), f.toPNG());
@@ -14902,7 +14905,7 @@ if (xemThu >= 0) {
       npcTuLamSheet(id).toPNG(),
     );
   }
-  for (const id of Object.keys(NPC_NGOAI_TRANG_CHO))
+  for (const id of Object.keys(NPC_NGOAI_TRANG))
     fs.writeFileSync(path.join(dir, `npc-moi-${id}.png`), drawNpcSpriteTuLam(id).toPNG());
   // Hạt tộc tự làm chờ duyệt: khung thô 1x (`cu` = đang dùng trong gói, `moi` = tự làm), hai nhịp: `client/src/hat-toc-tu-lam.test.ts` giải mã
   for (const id of Object.keys(HAT_TU_LAM))
