@@ -581,7 +581,7 @@ const GATE = { map: "lac_ha", frames: 16, lowFrames: 2 };
 
 /**
  * Bộ nhớ texture của thứ chỉ nạp ở MỘT bản đồ và được gỡ khi rời đi: kỳ cảnh (`ky-canh/<bản đồ>.png`, #2964, bậc Thấp không nạp) và cửa bí cảnh (`cua/`, #2941).
- * Cùng bản đồ có nhiều thứ thì CỘNG. Hình đòn của quái (`mon-fx/`, bậc Thấp không nạp) cộng thêm ở `withMonFx`.
+ * Cùng bản đồ có nhiều thứ thì CỘNG. Hình đòn của quái (`mon-fx/`, #2942, bậc Thấp không nạp) lấy từ `MON_FX_MAPS_FILE`.
  * @param {string} assetsDir
  * @returns {Record<string, Record<string, number>>} bản đồ -> bậc -> byte
  */
@@ -601,16 +601,9 @@ export function mapOnlyBytes(assetsDir) {
     if (f.endsWith(".png")) add(f.slice(0, -4), 0, size(path.join(ky, f)));
   const gate = path.join(assetsDir, "cua", "vt-07.png");
   if (fs.existsSync(gate)) add(GATE.map, (size(gate) * GATE.lowFrames) / GATE.frames, size(gate));
-  return out;
-}
-
-/** Cộng hình đòn của quái (bản đồ -> byte) vào kết quả `mapOnlyBytes`; bậc Thấp không nạp. */
-export function withMonFx(extra, monFx) {
-  const out = Object.fromEntries(Object.entries(extra).map(([id, o]) => [id, { ...o }]));
-  for (const [mapId, b] of Object.entries(monFx)) {
-    const o = (out[mapId] ??= { low: 0, mid: 0, high: 0, ultra: 0 });
-    for (const t of ["mid", "high", "ultra"]) o[t] += b;
-  }
+  if (fs.existsSync(path.join(assetsDir, "mon-fx")))
+    for (const [mapId, b] of Object.entries(JSON.parse(fs.readFileSync(MON_FX_MAPS_FILE, "utf8"))))
+      add(mapId, 0, b);
   return out;
 }
 
@@ -1379,10 +1372,7 @@ export function checkPerfBudget(opts = {}) {
       ),
       groundMbByTier,
     ),
-    mapExtraBytes: withMonFx(
-      mapOnlyBytes(assetsDir),
-      JSON.parse(fs.readFileSync(MON_FX_MAPS_FILE, "utf8")),
-    ),
+    mapExtraBytes: mapOnlyBytes(assetsDir),
     motionPacks: readMotionPackList(motionListPath),
   });
   if (!worstCaseTexture.ok) {

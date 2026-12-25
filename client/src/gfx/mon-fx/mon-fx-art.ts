@@ -2,7 +2,7 @@
  * Hình đòn của quái THƯỜNG (#2942; người dùng duyệt 25/12, mục 106): đạn theo hệ (DQ-01..08) và vệt đòn gần theo loài + hệ (VQ-01..07). Phần THUẦN: loài nào dùng tờ nào, khung nào.
  * Tờ ở `assets/mon-fx/` là bản sao byte-giống `docs/art/tu-lam/<mã>/T.png` (`npm run cong -w client`; test canh). Trùm, hệ chưa có hình, tờ chưa về, bậc Thấp: giữ hình vẽ bằng nét cũ.
  */
-import { MONSTER_BY_ID, type MonsterKind } from "@tien-gioi/shared";
+import { MONSTER_BY_ID } from "@tien-gioi/shared";
 
 /** Đạn: ô 64x40, tâm đạn (40, 20), hướng sang phải; 8 khung bay (lặp) rồi 6 khung trúng. */
 export const BOLT_ART = { w: 64, h: 40, ax: 40, ay: 20, fly: 8, flyMs: 60, hit: 6, hitMs: 50 };
@@ -18,6 +18,18 @@ const BOLT_SHEET: Readonly<Record<string, string>> = {
   phong: "dq-06",
   bang: "dq-07",
   am: "dq-08",
+};
+
+/** Hệ đạn -> loài bắn nó. Ghi tay vì gói client không có `behavior` / `boltElement` (`build/strip-server-fields.ts`); test đối chiếu với luật bắn của máy chủ. */
+export const BOLT_KINDS: Readonly<Record<string, readonly string[]>> = {
+  kim: ["phong_nha", "kiem_linh", "hao_quang_linh", "thong_ty_vien"],
+  moc: ["vien_linh"],
+  thuy: ["thanh_lan_xa"],
+  hoa: ["huyet_anh", "huyen_ho"],
+  tho: ["thinh_kinh_bach_vien"],
+  phong: ["hac_phong_lang"],
+  bang: ["suong_ho"],
+  am: ["doc_thiem", "doc_tuoc", "huyet_mi", "huyet_sat_chan_truyen", "hai_u_linh", "tan_anh_lang"],
 };
 
 export const MELEE_SHEETS: Readonly<
@@ -111,6 +123,9 @@ export const MELEE_SHEETS: Readonly<
   },
 };
 
+const BOLT_OF = new Map<string, string>();
+for (const [element, kinds] of Object.entries(BOLT_KINDS))
+  for (const kind of kinds) BOLT_OF.set(kind, element);
 const MELEE_OF = new Map<string, string>();
 for (const [sheet, s] of Object.entries(MELEE_SHEETS))
   for (const kind of s.kinds) MELEE_OF.set(kind, sheet);
@@ -145,16 +160,9 @@ export function meleePart(kind: string | undefined): MonFxPart | null {
   return { key: `mf:${sheet}:${element}`, sheet, w, h, from: i * count, count, total };
 }
 
-/** Cùng luật với `isRanged` của máy chủ (`server/src/systems/bolt.ts`; test canh). */
-export const shootsBolt = (d: MonsterKind): boolean =>
-  d.behavior === "ranged" || (d.behavior === "poisoner" && d.boltRange !== undefined);
-
 /** Mọi phần hình một loài quái dùng tới. */
 export function partsOfKind(kind: string): MonFxPart[] {
-  const def = Object.hasOwn(MONSTER_BY_ID, kind) ? MONSTER_BY_ID[kind] : undefined;
-  if (!def) return [];
-  const bolt = shootsBolt(def) ? boltPart(def.boltElement ?? def.element) : null;
-  return [meleePart(kind), bolt].filter((p) => p !== null);
+  return [meleePart(kind), boltPart(BOLT_OF.get(kind))].filter((p) => p !== null);
 }
 
 export const partBytes = (p: MonFxPart): number => p.w * p.h * p.count * 4;

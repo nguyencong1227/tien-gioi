@@ -698,11 +698,10 @@ describe("TelegraphLayer: đạn có hình nhiều khung (#2942)", () => {
 
   it("nhiều đạn: chỉ viên gần người trúng nhất vỡ", () => {
     const { layer, imgs } = co();
-    layer.bolt(bolt({ element: "hoa", y: 170 }), 0);
-    layer.bolt(bolt({ element: "hoa", y: 202 }), 0);
+    for (const y of [170, 202, 225]) layer.bolt(bolt({ element: "hoa", y }), 0);
     layer.boltHit(250, 200, 500);
     layer.update(500);
-    expect(imgs.map((i) => Number(i.frame.name) >= 8)).toEqual([false, true]);
+    expect(imgs.map((i) => Number(i.frame.name) >= 8)).toEqual([false, true, false]);
   });
 
   it("chạm tường thì vỡ ở chân tường; hết tầm giữa trời thì chỉ mờ đi", () => {

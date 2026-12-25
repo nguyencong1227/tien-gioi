@@ -3,13 +3,18 @@ import path from "node:path";
 import { MONSTER_BY_ID, MONSTERS } from "@tien-gioi/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { isRanged } from "../../server/src/systems/bolt";
-import { MON_FX_MAPS_FILE, withMonFx } from "./check-perf-budget.mjs";
+import {
+  calculateStaticTextureMemory,
+  MON_FX_MAPS_FILE,
+  mapOnlyBytes,
+} from "./check-perf-budget.mjs";
 import { mapKinds } from "./motion-budget";
 import { DAN_NEO, DAN_QUAI, DH, DW } from "./vat-the/dan-quai.mjs";
 import { DON, HE_DON, VH, VQ_NEO, VW } from "./vat-the/don-gan.mjs";
 import { MELEE_MAX, MeleeLayer } from "../src/gfx/mon-fx/melee-layer";
 import {
   BOLT_ART,
+  BOLT_KINDS,
   boltPart,
   hitFrame,
   MELEE_ART,
@@ -18,7 +23,6 @@ import {
   meleePart,
   partBytes,
   partsOfKind,
-  shootsBolt,
 } from "../src/gfx/mon-fx/mon-fx-art";
 import { MON_FX_CAP, MonFxStore } from "../src/gfx/mon-fx/mon-fx-store";
 
@@ -62,12 +66,14 @@ describe("đòn quái thường: dữ liệu (#2942)", () => {
       ]);
   });
 
-  it("mọi quái thường có hình cho đòn của nó: bắn thì có đạn (trừ hệ không có hình), đánh gần thì có vệt đúng hệ", () => {
+  it("mọi quái thường có hình cho đòn của nó: bắn thì có đạn đúng hệ, đánh gần thì có vệt đúng hệ", () => {
     for (const d of MONSTERS) {
-      expect(shootsBolt(d), d.id).toBe(isRanged(d));
-      if (d.boss) continue;
-      if (shootsBolt(d)) expect(boltPart(d.boltElement ?? d.element), d.id).not.toBeNull();
-      else expect(meleePart(d.id)?.key, d.id).toMatch(new RegExp(`:${d.element ?? "none"}$`));
+      const el = d.boltElement ?? d.element;
+      const bolts = Object.keys(BOLT_KINDS).filter((e) => BOLT_KINDS[e]!.includes(d.id));
+      expect(bolts, d.id).toEqual(isRanged(d) ? [el] : []);
+      if (isRanged(d)) expect(partsOfKind(d.id), d.id).toContainEqual(boltPart(el));
+      else if (!d.boss)
+        expect(meleePart(d.id)?.key, d.id).toMatch(new RegExp(`:${d.element ?? "none"}$`));
     }
     expect([meleePart("constructor"), boltPart("constructor"), boltPart(undefined)]).toEqual([
       null,
@@ -88,11 +94,12 @@ describe("đòn quái thường: dữ liệu (#2942)", () => {
       fs.writeFileSync(MON_FX_MAPS_FILE, `${JSON.stringify(want, null, 2)}\n`);
     expect(JSON.parse(fs.readFileSync(MON_FX_MAPS_FILE, "utf8"))).toEqual(want);
     expect(Math.max(...Object.values(want))).toBeLessThanOrEqual(MON_FX_CAP);
-    const r = withMonFx({ a: { low: 1, mid: 2, high: 2, ultra: 2 } }, { a: 5, b: 7 });
-    expect(r).toEqual({
-      a: { low: 1, mid: 7, high: 7, ultra: 7 },
-      b: { low: 0, mid: 7, high: 7, ultra: 7 },
-    });
+    // `check:budget` có cộng chúng (Uy Vân chỉ có đòn quái), và không đếm lần nữa ở phần tĩnh
+    const assets = path.join(ROOT, "client/public/assets");
+    const b = want.uy_van!;
+    expect(mapOnlyBytes(assets).uy_van).toEqual({ low: 0, mid: b, high: b, ultra: b });
+    const names = calculateStaticTextureMemory(assets).items.map((i) => i.name);
+    expect(names.some((n) => n.startsWith(`mon-fx${path.sep}`))).toBe(false);
   });
 
   it("khung: trúng chạy 8-13 rồi hết; đòn gần chạy 0-4 rồi hết, giảm chuyển động thì đứng ở khung vung hết tầm", () => {
@@ -189,6 +196,13 @@ describe("MonFxStore: nạp theo loài đang có mặt", () => {
     g.store.release();
     await xong();
     expect(g.tex.size).toBe(0);
+    // qua nhiều bản đồ: chỗ đã giải phóng dùng lại được, không hết dần
+    for (let i = 0; i < 3; i++) {
+      for (const m of MONSTERS) g.store.want(m.id);
+      await xong();
+      expect(g.tex.size, `lượt ${i}`).toBeGreaterThan(5);
+      g.store.release();
+    }
     g.store.want("ho");
     await xong();
     expect(g.store.ready(meleePart("ho"))).not.toBeNull();

@@ -6100,7 +6100,7 @@ export class WorldScene extends Phaser.Scene {
       this.recordCombat();
     }
     if (!m.toPlayer) this.recentHit.set(m.target, this.time.now);
-    if (m.toPlayer) this.telegraphs.boltHit(m.x, m.y, this.time.now);
+    if (m.toPlayer) this.telegraphs.boltHit(m.x, m.y + 20, this.time.now); // máy chủ gửi y cao hơn chân 20 px (chỗ hiện số)
     if (!this.inView(m.x, m.y, 96)) return;
     if (!animReducedMotion()) {
       if (m.toPlayer) {
