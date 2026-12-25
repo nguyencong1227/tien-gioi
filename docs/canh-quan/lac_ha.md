@@ -40,7 +40,7 @@
 | `lac_ha.tham.hoa_dai` | Hoa dại vàng trắng | hoa | 3: vàng, trắng ngà, hồng nhạt | vua | co, co_cao | 1 | Những đốm hoa nhỏ rải trong cỏ, màu ấm nhận ra ở cỡ 40 px: điểm sáng làm cảnh ngày xuân. |
 | `lac_ha.tham.bui_thap` | Bụi cây thấp | bui | 2: xanh sẫm, xanh nhạt | vua | co, bo_duong | 2 | Bụi tròn thấp, lá dày hai bên đường đất: chỉ đến đầu gối, người đi không bị che. |
 | `lac_ha.tham.lau_ven_song` | Lau sậy bờ sông | lau_so | 2: nâu vàng, bạc | vua | ven_nuoc | 2 | Khóm lau cao tới thắt lưng, bông bạc rung theo gió: mọc sát mép nước dọc Hà Thủy. |
-| `lac_ha.tham.sen_ven_bo` | Sen nở ven bờ | sen | 2: hồng phấn, trắng | hiem | ven_nuoc | 3 | Vài lá sen tròn và một bông hé nở ở chỗ nước nông sát bờ: chỉ làm điểm nhấn hiếm cho bến sông. |
+| `lac_ha.tham.sen_ven_bo` | Sen nở ven bờ | sen | 2: hồng phấn, trắng | hiem | ven_nuoc | 3 | Vũng nước nông sát bờ có vài lá sen tròn và một bông hé nở: chỉ làm điểm nhấn hiếm cho bến sông. |
 | `lac_ha.tham.duong_xi_cao` | Dương xỉ cỏ cao | duong_xi | 2: xanh lục, xanh ngọc | vua | co_cao | 2 | Tán lá xoè như quạt nhỏ, mọc lẫn trong cỏ cao: tạo chiều sâu cho đám cỏ rậm ngoài trấn. |
 | `lac_ha.tham.nam_do` | Nấm mũ đỏ | nam | 2: đỏ gạch, vàng đất | hiem | co_cao | 3 | Cụm nấm nhỏ mũ đỏ chấm trắng ở chỗ cỏ cao ẩm: điểm màu hiếm, nhìn rõ ở cỡ 40 px. |
 | `lac_ha.tham.reu_da` | Rêu xanh bám đá | reu | 2: xanh rêu, xanh vàng | vua | can_da | 2 | Mảng rêu nhung phủ chân đá tảng: chỉ ở ô kề đá, nối đá với thảm cỏ cho khỏi trơ. |

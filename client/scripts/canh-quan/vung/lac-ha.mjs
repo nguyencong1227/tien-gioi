@@ -12,6 +12,7 @@ const NGOI = [0x343842, 0x505662, 0x727a86, 0x98a2aa, 0xc2cacc];
 const DO = [0x7c2424, 0xb83c30, 0xe4664c];
 const NGOC = [0x245a4c, 0x36785e, 0x549c78, 0x84c098, 0xbce4c0]; // lá sen, dương xỉ ngọc, linh thảo
 const VANG = [0xe0a030, 0xffd878, 0xfff6cc];
+const NUOC = [0x5c94a4, 0x84b8c8, 0xa4d0d8]; // vũng nước nông dưới sen: mép khuất, mặt nước, ánh sáng
 const NEN_TOI = 0x5c8244; // bóng tiếp đất: đốm lục sẫm, đặc
 const VIEN = 0x1e1a1c;
 
@@ -938,6 +939,18 @@ function sen(m, d) {
   const v = o16();
   const H = m === 0 ? DAO[0] : DAO[1];
   const L = NGOC;
+  // Ô "ven nước" là ô BỜ (cát, cỏ), không phải ô nước: vẽ kèm vũng nước nông để sen không nằm trên cát khô.
+  for (let y = 4; y < 16; y++)
+    for (let x = 0; x < 16; x++) {
+      const e = ((x + 0.5 - 8) / (7.9 + (bam(y, d, 71) - 0.5) * 0.8)) ** 2;
+      const q = e + ((y + 0.5 - 10) / 5.9) ** 2;
+      if (q >= 1) continue;
+      v.px(
+        x,
+        y,
+        NUOC[q > 0.74 && y < 10 ? 0 : (x + y * 3 + d * 5) % 13 < 2 && y % 3 === 0 ? 2 : 1],
+      );
+    }
   for (const [cx, cy, rx, ry] of d === 0
     ? [
         [4.6, 11.6, 4.2, 2.6],
