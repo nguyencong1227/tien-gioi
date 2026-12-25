@@ -1,5 +1,5 @@
 {
-  "_ghi_chu": "Bảng MÃ ỔN ĐỊNH của tờ duyệt đồ hoạ (client/scripts/art/ma-co-dinh.py). id -> số; mã = NPC-<số 2 chữ số> (NPC, nhóm 11) / Q-<số 2 chữ số> (quái thường, nhóm 12) / T-<số 2 chữ số> (trùm, nhóm 13) / VP-<số 3 chữ số> / HU-<số 2 chữ số>. Phần <= dong_bang là mã NGƯỜI DÙNG ĐÃ NHẬN (tờ 23/11/2026 13:00 +0700, commit dd32ff1b: NPC-01..15, Q-01..12, T-01..04, VP-001..128, HU-01..59), KHÔNG BAO GIỜ sửa / đổi số. Mã mới nối ở CUỐI. Xoá / đổi id vật phẩm hay chiêu thì GIỮ dòng trong bảng (số không dùng lại) và ghi vào mo_coi. Mã từ sau mốc 23/11 đã có thẻ (duyet.json) hoặc bản tự làm (docs/art/tu-lam/manifest.json) cũng ghi ở đây: người dùng duyệt theo mã nên KHÔNG đổi số (ghi bổ sung 24/12/2026: NPC tới 28, Q tới 81, T tới 29, VP tới 273 (kinh quyển Đợt 8 VP-265..268 + Đợt 9 VP-269/270 + Đợt 10 VP-271/272/273, sách chiêu tự làm qua gen-assets --tu-lam), HU tới 128 (lô 1 tới 6 #2870).",
+  "_ghi_chu": "Bảng MÃ ỔN ĐỊNH của tờ duyệt đồ hoạ (client/scripts/art/ma-co-dinh.py). id -> số; mã = NPC-<số 2 chữ số> (NPC, nhóm 11) / Q-<số 2 chữ số> (quái thường, nhóm 12) / T-<số 2 chữ số> (trùm, nhóm 13) / VP-<số 3 chữ số> / HU-<số 2 chữ số>. Phần <= dong_bang là mã NGƯỜI DÙNG ĐÃ NHẬN (tờ 23/11/2026 13:00 +0700, commit dd32ff1b: NPC-01..15, Q-01..12, T-01..04, VP-001..128, HU-01..59), KHÔNG BAO GIỜ sửa / đổi số. Mã mới nối ở CUỐI. Xoá / đổi id vật phẩm hay chiêu thì GIỮ dòng trong bảng (số không dùng lại) và ghi vào mo_coi. Mã từ sau mốc 23/11 đã có thẻ (duyet.json) hoặc bản tự làm (docs/art/tu-lam/manifest.json) cũng ghi ở đây: người dùng duyệt theo mã nên KHÔNG đổi số (ghi bổ sung 24/12/2026: NPC tới 46, Q tới 81, T tới 29, VP tới 273 (kinh quyển Đợt 8 VP-265..268 + Đợt 9 VP-269/270 + Đợt 10 VP-271/272/273, sách chiêu tự làm qua gen-assets --tu-lam), HU tới 128 (lô 1 tới 6 #2870).",
   "dong_bang": {
     "commit": "dd32ff1b",
     "luc": "2026-11-23T13:00:16+07:00",
@@ -557,6 +557,24 @@
     "dao_co_do_tin": 25,
     "phong_chu": 26,
     "tho_ren_uy_van": 27,
-    "tho_ren_ben_vong_xuyen": 28
+    "tho_ren_ben_vong_xuyen": 28,
+    "an_gia_van_mong": 29,
+    "an_gia_ho_dan": 30,
+    "an_gia_suong_canh": 31,
+    "an_gia_binh_tro": 32,
+    "uy_tri_han": 33,
+    "an_gia_thanh_xa": 34,
+    "an_gia_tam_thuy": 35,
+    "vo_nhai": 36,
+    "lao_do": 37,
+    "minh_do": 38,
+    "ong_chai_trieu_khu": 39,
+    "quy_tram": 40,
+    "nguoi_giu_den_ben": 41,
+    "tho_ren_ben_cuoi": 42,
+    "lao_do_ben_cuoi": 43,
+    "ninh_tam_sinh": 44,
+    "phong_chu_tam_thien": 45,
+    "nguoi_dem_nam": 46
   }
 }

@@ -1,6 +1,8 @@
 // Bảng hiệu ứng CHIÊU TRÙM (#2894, mục 100.4): mã `CT-xx` -> `{boss, chieu, w, h, so_khung, neo, ve(k) -> Man, ten, chu_thich, pha?, bam?}`.
 // Mã đã giao người dùng KHÔNG đổi nghĩa; lô mới nối số ở cuối. Mỗi lô một tệp `ct-<nhóm trùm>.mjs`.
 import { CT_GIAO_YEU } from "./ct-giao-yeu.mjs";
+import { CT_HAN_VUONG } from "./ct-han-vuong.mjs";
+import { CT_HUNG_VUONG } from "./ct-hung-vuong.mjs";
 import { CT_RAN } from "./ct-ran.mjs";
 
-export const CT_RIENG = { ...CT_RAN, ...CT_GIAO_YEU };
+export const CT_RIENG = { ...CT_RAN, ...CT_GIAO_YEU, ...CT_HAN_VUONG, ...CT_HUNG_VUONG };

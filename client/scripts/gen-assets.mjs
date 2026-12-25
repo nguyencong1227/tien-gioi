@@ -8,7 +8,14 @@ import process from "node:process";
 import { fileURLToPath, URL } from "node:url";
 import zlib from "node:zlib";
 import { sigilRows } from "./book-marks.mjs";
-import { lech, NPC_DT_NGAY, theNpcDongTac, THO_MS } from "./npc-tu-lam/dong-tac-npc.mjs";
+import { NPC_CHO_DUYET } from "./npc-tu-lam/an-gia.mjs";
+import {
+  lech,
+  NPC_DONG_TAC_CHO_DUYET,
+  NPC_DT_NGAY,
+  theNpcDongTac,
+  THO_MS,
+} from "./npc-tu-lam/dong-tac-npc.mjs";
 import { NPC_UY_VAN } from "./npc-tu-lam/uy-van.mjs";
 import { GIAO_NGAY, GIAO_TU_LAM, veGiao } from "./quai-tu-lam/giao.mjs";
 import { HAT_NGAY, HAT_TU_LAM, veHat } from "./quai-tu-lam/hat.mjs";
@@ -5396,7 +5403,7 @@ function drawCaoThiTuLam() {
 const HAI_TAY = new Set(["cauldron", "cloth", "board", "hammer", "hammerTongs", "pack", "bow"]);
 
 function drawNpcSpriteTuLam(id, P = {}) {
-  const cfg = NPC_TU_LAM[id] ?? NPC_NGOAI_TRANG[id];
+  const cfg = NPC_TU_LAM[id] ?? NPC_NGOAI_TRANG[id] ?? NPC_CHO_DUYET[id];
   if (!cfg) throw new Error(`drawNpcSpriteTuLam: chưa có bản tự làm cho '${id}'`);
   if (cfg.vat) return drawCaoThiTuLam();
   const mat = new Surface(...(P.co ?? [36, 42]));
@@ -6128,6 +6135,9 @@ function drawNpcSpriteTuLam(id, P = {}) {
   outlineBody(mat, OUT);
   return mat;
 }
+
+/** Hình `npc-<id>` ĐANG DÙNG trong game: bản tự làm đã duyệt nếu có, không thì nét cũ. */
+const hinhNpcDangDung = (id) => (NPC_TU_LAM[id] ? drawNpcSpriteTuLam(id) : drawNpcSprite(id));
 
 /** Tờ so sánh TRƯỚC / SAU của một NPC (đứng yên, một khung): trái là hình đang dùng, phải là bản tự làm, mỗi bản trên nền cỏ và nền đất lát của trấn. Phóng `k` lần. */
 function npcTuLamSheet(id, k = 8) {
@@ -9832,6 +9842,13 @@ const BOOKS = {
   kinh_tu_truc_phi_diep: [0x3a5a3a, 0xb8e0a0], // Tử Trúc Mộc: lục trúc tím đậm, viền lục sáng lá non
   kinh_kho_vinh_nhat_niem: [0x6a5a3a, 0xd8c8a0], // Khô Vinh Mộc: nâu héo rễ khô, viền be giấy già
   kinh_thien_loi_cuu_giang: [0x4a2a6a, 0xc8a0ff], // Thiên Lôi: tím sấm trời cao, viền tím sáng điện
+  // Băng + Phong CT9 lát 2 (#1054, G): bìa theo hệ, KHÔNG dấu (dấu ấn sinh tự động từ id #1303); mỗi quyển một sắc riêng để không trùng pixel
+  kinh_han_thi_chuong: [0x5aa8d8, 0xdff0ff], // Hàn Thi Tỏa Mạch: băng lam trung, viền trắng buốt (Băng Nguyên Anh, vùng hàn làm chậm)
+  kinh_bang_tien_vu: [0x7ec8ee, 0xeaf6ff], // Băng Tiễn Vũ: băng lam sáng, viền trắng (Băng Kim Đan, đạn bay băng)
+  kinh_han_tiem_phuc: [0x4a90c0, 0xd0e8f8], // Hàn Tiêm Phục: băng lam sẫm, viền băng buốt (Băng Trúc Cơ, bẫy băng)
+  kinh_phong_lam_phuc: [0x68b898, 0xe0f8ec], // Phong Lâm Phục: phong lục, viền trắng gió (Phong Trúc Cơ, bẫy gió)
+  kinh_cuong_phong_vu: [0x80c8a8, 0xe8fff4], // Cuồng Phong Vũ: phong lục sáng, viền mint (Phong Kim Đan, đạn bay gió)
+  kinh_phong_huyen_hao: [0x58a888, 0xd8f0e4], // Phong Huyền Hào: phong lục sẫm, viền lá non (Phong Nguyên Anh, chiêu vận aura gió)
   // Đợt 9 (#2039, D): hai chiêu vô sắc (none) tồn kho r5/r6, bìa xám theo hệ none mỗi quyển một sắc riêng để không trùng pixel (oán khí lam chì / quyền phong xám nâu), dấu ấn sinh tự động từ id (#1303)
   kinh_van_hon_chu: [0x6e7678, 0xd8e0dc], // Vạn Hồn Chú: xám lam chì lạnh (oán khí ăn mòn), viền xám nhạt
   kinh_khai_thien_quyen: [0x96908a, 0xf2ece0], // Khai Thiên Quyền: xám nâu hoang cổ (quyền phong choáng), viền be nhạt
@@ -14504,6 +14521,70 @@ if (tuLam >= 0) {
       ],
     };
   }
+  // NPC MỚI chờ duyệt (#2902): mỗi người hai thẻ, hình một khung (cạnh hình đang dùng trong game) + nhiều khung (cạnh hình một khung)
+  for (const { id, v, dai, w, h, so } of theNpcDongTac(
+    drawNpcSpriteTuLam,
+    (rong, cao) => new Surface(rong, cao),
+    NPC_DONG_TAC_CHO_DUYET,
+  )) {
+    const c = NPC_CHO_DUYET[id];
+    const tinh = drawNpcSpriteTuLam(id);
+    const cu = hinhNpcDangDung(c.muon ?? id);
+    const ghi = (ma, ten, s) => {
+      fs.mkdirSync(path.join(dir, ma), { recursive: true });
+      fs.writeFileSync(path.join(dir, ma, ten), s.toPNG());
+    };
+    ghi(c.ma, "T.png", tinh);
+    ghi(c.ma, "hien-tai.png", cu);
+    ghi(v.ma, "T.png", dai);
+    ghi(v.ma, "hien-tai.png", tinh);
+    const oHienTai = (ma, s, chu_thich) => ({
+      anh: `${ma}/hien-tai.png`,
+      chu_thich,
+      co_goc: [s.w, s.h],
+      so_khung: 1,
+    });
+    manifest.ma[c.ma] = {
+      doi_tuong: c.ten,
+      nhom: "NPC",
+      hien_tai: oHienTai(
+        c.ma,
+        cu,
+        c.muon ? "hình đang dùng trong game (mượn của NPC khác)" : "hình đang dùng trong game",
+      ),
+      phuong_an: [
+        {
+          chu: "T",
+          ten: "tự làm v1",
+          anh: `${c.ma}/T.png`,
+          chu_thich: c.chu_thich,
+          co_goc: [tinh.w, tinh.h],
+          so_khung: 1,
+          ngay: NPC_DT_NGAY,
+        },
+      ],
+    };
+    manifest.ma[v.ma] = {
+      doi_tuong: `${v.ten}: đứng thở + ${v.nghe.ten.toLowerCase()}`,
+      nhom: "NPC",
+      hien_tai: oHienTai(v.ma, tinh, `bản một khung ở thẻ ${c.ma} (cũng đang chờ duyệt)`),
+      phuong_an: [
+        {
+          chu: "T",
+          ten: "nhiều khung",
+          anh: `${v.ma}/T.png`,
+          chu_thich: `khung gốc là thẻ ${c.ma}; ${so / 2} khung đứng thở (chớp mắt) + ${so / 2} khung ${v.nghe.ten.toLowerCase()}`,
+          co_goc: [w, h],
+          so_khung: so,
+          dong_tac: [
+            { ten: "Đứng thở", khung: so / 2, ms: THO_MS, lap: true },
+            { ten: v.nghe.ten, khung: so / 2, ms: v.nghe.ms, lap: true },
+          ],
+          ngay: NPC_DT_NGAY,
+        },
+      ],
+    };
+  }
   // NPC nhiều khung CHỜ DUYỆT (#2864): đứng thở + động tác theo nghề, cạnh hình một khung đang dùng
   for (const { id, v, dai, w, h, so } of theNpcDongTac(
     drawNpcSpriteTuLam,
@@ -14995,6 +15076,8 @@ if (xemThu >= 0) {
     );
   }
   for (const id of Object.keys(NPC_NGOAI_TRANG))
+    fs.writeFileSync(path.join(dir, `npc-moi-${id}.png`), drawNpcSpriteTuLam(id).toPNG());
+  for (const id of Object.keys(NPC_CHO_DUYET))
     fs.writeFileSync(path.join(dir, `npc-moi-${id}.png`), drawNpcSpriteTuLam(id).toPNG());
   // Hạt tộc tự làm chờ duyệt: khung thô 1x (`cu` = đang dùng trong gói, `moi` = tự làm), hai nhịp: `client/src/hat-toc-tu-lam.test.ts` giải mã
   for (const id of Object.keys(HAT_TU_LAM))
