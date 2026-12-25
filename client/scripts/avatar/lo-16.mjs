@@ -1,7 +1,7 @@
 // Lô ngoại hình mười sáu (QUYET_DINH_M3 mục 100.4 + 102.4, #2830): kiểu tóc 81-84, mặt 79-82, phụ kiện 63-66, ngoại hình vũ khí 68-71. CHỜ DUYỆT, CHƯA vào gói game.
 // Cùng dạng bảng và bút vẽ với `lo-15.mjs`; món nào người dùng tick thì mới nối vào gói.
 import { lerp, RAMP } from "./layers.mjs";
-import { canhDau, chamMat, dong } from "./lo-13.mjs";
+import { canhDau, dong } from "./lo-13.mjs";
 import { kieu } from "./lo-14.mjs";
 
 const { LIP, MAIN, SUB, GOLD, WHITE, GRIP, SKIN } = RAMP;
@@ -168,11 +168,10 @@ export const PHU_KIEN_16 = {
   63: {
     ten: "Kê tử tuỳ hành",
     id: "acc_ga_con",
-    ve({ S, J, k, hong, sau, phat, cham }) {
+    ve({ S, k, hong, sau, phat, cham }) {
       const B = { m: [MAIN, 0], n: [MAIN, 1], s: [SUB, 0], k: [GRIP, 3] };
       const GA = ["..kkkk..", ".kmmmmk.", ".kmmkmsk", "kkmmmmk.", "kmmmmmk.", ".knmmnk.", "..kskk.."]; // prettier-ignore
       const GA_SAU = GA.map((h) => h.replace("mmkmsk", "mmmmk."));
-      const nam = Math.abs(J.headAnchor.x - hong.x) > 8 * k;
       const h = sau ? GA_SAU : GA;
       // hai con một bên, con thứ ba chạy trước; thay nhau nhảy
       for (const [i, [dx, dy]] of [
@@ -182,7 +181,6 @@ export const PHU_KIEN_16 = {
       ].entries()) {
         const X = Math.max(2, Math.min(S.W - 10, hong.x + dx * k - 4));
         const Y = S.ground - 7 + dy - ((i % 2 === 0) === phat > 0 ? 1 : 0);
-        if (nam && chamMat(S, J, X + 4, Y + 3, 4)) continue;
         dong(cham, S, h, B, X, Y, dy < 0 ? 40 : 300 + i);
       }
       return 0;

@@ -212,7 +212,7 @@ describe("kiểu tóc 81-84", () => {
       const thap = Math.max(...meo.map((q) => q[1]));
       for (const q of meo.filter((v) => v[1] === thap)) expect(q[0]).toBeGreaterThan(3);
       // nhìn trước có mắt nhắm và mũi hồng, nhìn sau thì trơn
-      const matMeo = cua(lay(84), "GRIP").filter((q) => meo.some((v) => v[1] === q[1]) && q[1] < -S.headR * 0.8 && q[0] < 0); // prettier-ignore
+      const matMeo = cua(lay(84), "GRIP").filter((q) => meo.some((v) => v[1] === q[1]) && q[1] < -S.headR * 0.8 && (q[0] + 0.5) * huong < 0); // prettier-ignore
       if (huong > 0) expect(matMeo.length).toBeGreaterThanOrEqual(4);
       else expect(matMeo).toEqual([]);
     }
@@ -355,6 +355,9 @@ describe("phụ kiện 63-66", () => {
           const p = canh.filter((q) => (q[0] + 0.5 - J.shC.x) * s > 5);
           expect(cua(p, "MAIN").length, `${nhan} xương ${s}`).toBeGreaterThanOrEqual(8);
           expect(cua(p, "SUB").length, `${nhan} màng ${s}`).toBeGreaterThanOrEqual(12);
+          // mép trên dốc lên dần từ vai chứ không bẹt ngang: ngay sát thân đã cao hơn vai
+          const sat = p.filter((q) => (q[0] + 0.5 - J.shC.x) * s < 9);
+          expect(cao(sat), `${nhan} mép trên ${s}`).toBeLessThan(J.shC.y);
           expect(cao(p), `${nhan} khớp ${s}`).toBeLessThan(J.shC.y - 4);
         }
         // 65: ngang tầm đầu, thân tròn, tia tách khỏi thân; nhịp này tia thẳng, nhịp kia tia chéo
@@ -449,14 +452,10 @@ describe("ngoại hình vũ khí 68-71", () => {
     expect(hoa.length).toBeGreaterThan(dia.length * 2);
     expect(cua(o(S, "70"), "SUB").length).toBeGreaterThanOrEqual(4);
     const tamHoa = [tb(dia, 0), tb(dia, 1)] as const;
-    // bán kính mép theo mười sáu hướng phải lồi lõm (cánh), không phải hình tròn
-    const mep = Array.from({ length: 16 }, (_, i) => {
-      const a = (i * Math.PI) / 8;
-      let r = 2;
-      while (hoa.some((q) => q[0] === Math.floor(tamHoa[0] + Math.cos(a) * r) && q[1] === Math.floor(tamHoa[1] + Math.sin(a) * r)) || r < 3) r += 0.25; // prettier-ignore
-      return r;
-    });
-    expect(Math.max(...mep) - Math.min(...mep)).toBeGreaterThan(0.9);
+    // mép có cánh: tám hướng đỉnh cánh vươn xa hơn tám hướng kẽ
+    const xaNhat = (g: number) => Math.max(...hoa.map((q) => [q[0] + 0.5 - tamHoa[0], q[1] + 0.5 - tamHoa[1]] as const).filter(([a, b]) => Math.abs(((Math.atan2(b, a) - g + 5 * Math.PI) % (2 * Math.PI)) - Math.PI) < 0.14).map(([a, b]) => Math.hypot(a, b))); // prettier-ignore
+    const tbinh = (lech: number) => Array.from({ length: 8 }, (_, i) => xaNhat((i * Math.PI) / 4 + lech)).reduce((a, b) => a + b) / 8; // prettier-ignore
+    expect(Math.abs(tbinh(0) - tbinh(Math.PI / 8))).toBeGreaterThan(0.45);
     // 71: bản dao vuông lệch một bên cán, lưỡi trắng ở mép ngoài, lỗ treo sát góc xa phía sống
     const dao = cua(luoi("71"), "MAIN", "WHITE");
     expect(rong(dao)).toBeGreaterThanOrEqual(8);

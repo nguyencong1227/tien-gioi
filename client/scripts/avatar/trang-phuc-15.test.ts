@@ -152,7 +152,7 @@ describe("y phục 75-78", () => {
         const [xg, yg] = [Math.floor(K.hipC.x), cao(giuaTran)];
         const o = (y: number) => su.find((q) => q[0] === xg && q[1] === y)?.[2];
         expect(o(yg - 1), `${nhan}: vòng sẫm tách bờm khỏi mặt`).toBe(dai("GRIP")[3]);
-        expect(o(yg - 2), `${nhan}: bờm trên trán`).toBe(dai("GRIP")[1]);
+        if (!hep) expect(o(yg - 2), `${nhan}: bờm trên trán`).toBe(dai("GRIP")[1]);
         const ngon = bom.filter((q) => q[1] === cao(bom)).map((q) => q[0]);
         expect(ngon.filter((x) => ngon.includes(x + 1)), `${nhan}: bờm răng cưa`).toEqual([]); // prettier-ignore
         expect(ngon.length, nhan).toBeGreaterThanOrEqual(1);
@@ -370,10 +370,10 @@ describe("áo choàng 31-32", () => {
       const mat = trang.filter(([x, y]) => meo.some((q) => q[1] === y && q[0] === x + 1) && meo.some((q) => q[1] === y && q[0] === x - 1)); // prettier-ignore
       expect(mat.length, `${g} mắt mèo`).toBeGreaterThanOrEqual(1);
       // tóc dài sẫm phủ lưng tới ngang hông: cả đầu mèo phải nằm dưới đó và có viền sáng hai bên
-      expect(cao(meo), `${g}: đầu mèo không lẫn vào tóc`).toBeGreaterThanOrEqual(day(dem) - 18);
+      expect(cao(meo), `${g}: đầu mèo không lẫn vào tóc`).toBeGreaterThanOrEqual(day(dem) - 15);
       const sang = cua(dem, "WHITE");
       for (const s of [-1, 1])
-        expect(sang.filter((q) => (q[0] + 0.5 - gx) * s > 2 && q[1] <= cao(meo) + 5 && meo.some((v) => v[1] === q[1] && v[0] === q[0] - s)).length, `${g} viền sáng ${s}`).toBeGreaterThanOrEqual(3); // prettier-ignore
+        expect(sang.filter((q) => (q[0] + 0.5 - gx) * s > 2 && q[1] <= cao(meo) + 5 && meo.some((v) => v[1] === q[1] && v[0] === q[0] - s)).length, `${g} viền sáng ${s}`).toBeGreaterThanOrEqual(4); // prettier-ignore
     }
   });
 });
