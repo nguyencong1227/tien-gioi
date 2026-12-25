@@ -416,11 +416,17 @@ def with_canh_quan(img, mid):
         return img
     to = Image.open(os.path.join(TU_LAM_DIR, rel)).convert("RGBA")
     assert to.size[0] == img.size[0], f"{mid}: tờ cảnh quan rộng {to.size[0]}, ảnh tileset rộng {img.size[0]}"
-    assert img.size[1] + to.size[1] <= ANH_CAO_TOI_DA, f"{mid}: ảnh sau khi nối cao {img.size[1] + to.size[1]} > {ANH_CAO_TOI_DA}"
+    # `dai`: các hàng cuối tờ dời vào dải không ô nào dùng của ảnh gốc (xem `DAI_TRONG` ở to-canh-quan.mjs)
+    dai = json.load(open(os.path.join(TU_LAM_DIR, rel[:-4] + ".json"), encoding="utf8"))["dai"]
+    rong, cao = img.size[0], img.size[1] + dai["tu"]
+    assert cao <= ANH_CAO_TOI_DA, f"{mid}: ảnh sau khi nối cao {cao} > {ANH_CAO_TOI_DA}"
     assert set(to.getchannel("A").getdata()) <= {0, 255}, f"{mid}: tờ cảnh quan có điểm bán trong suốt"
-    out = Image.new("RGBA", (img.size[0], img.size[1] + to.size[1]), (0, 0, 0, 0))
+    cho = (0, dai["den"], rong, dai["den"] + dai["h"])
+    assert img.crop(cho).getchannel("A").getbbox() is None, f"{mid}: dải {cho} của ảnh ô không còn trống"
+    out = Image.new("RGBA", (rong, cao), (0, 0, 0, 0))
     out.paste(img, (0, 0))
-    out.paste(to, (0, img.size[1]))
+    out.paste(to.crop((0, 0, rong, dai["tu"])), (0, img.size[1]))
+    out.paste(to.crop((0, dai["tu"], rong, to.size[1])), cho[:2])
     return out
 
 
