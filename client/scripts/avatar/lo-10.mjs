@@ -251,14 +251,16 @@ export const PHU_KIEN_10 = {
   40: {
     ten: "Khổng tước khai bình",
     id: "acc_khong_tuoc",
-    ve({ be, L, S, k, vai, hong, ngang, sau, phat, khoetThan }) {
+    ve({ be, khep, L, S, k, vai, hong, ngang, sau, phat, khoetThan }) {
       const [x0, y0] = [(vai.x + hong.x) / 2 - (ngang ? 3 * k : 0), hong.y - 3 * k];
       const d = sau ? 80 : 40;
       const long = (g, n) => {
-        const h = 27 * k * (g > 0 ? be(1) : 1);
+        const h0 = 27 * k * (g > 0 ? be(1) : 1);
+        const xa = Math.sin(g) * h0 * khep(x0, g < 0 ? -1 : 1, 19 * k, 0);
+        const h = Math.hypot(xa, Math.cos(g) * h0);
         // lông co lại vừa khung chứ không bị cắt phẳng ở mép
         const vua = (goc, dau, mep) => (Math.abs(dau) < 0.05 ? 99 : (mep - goc) / dau);
-        const [ux, uy] = [Math.sin(g), -Math.cos(g)];
+        const [ux, uy] = [xa / h, (-Math.cos(g) * h0) / h];
         const dai = Math.min(h, vua(x0, ux, ux < 0 ? 3 : S.W - 3), vua(y0, uy, uy < 0 ? 3 : S.ground - 3)); // prettier-ignore
         for (let y = 2; y < S.ground - 1; y++)
           for (let x = 2; x < S.W - 2; x++) {
