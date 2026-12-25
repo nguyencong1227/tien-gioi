@@ -931,6 +931,96 @@
         }
       ]
     },
+    "CT-39": {
+      "doi_tuong": "Huyết Ma Hộ Pháp: Phế huyết trảo (cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-39/T.png",
+          "chu_thich": "Huyết Ma Hộ Pháp: Phế huyết trảo (cone): VẼ RIÊNG: bàn tay quỷ năm ngón móng ngà xoè kín nón, bấm xuống rồi co về, để lại năm rãnh rỉ máu",
+          "co_goc": [154, 262],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-40": {
+      "doi_tuong": "Huyết Ma Hộ Pháp: Hộ Pháp lao tới (charge)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-40/T.png",
+          "chu_thich": "Huyết Ma Hộ Pháp: Hộ Pháp lao tới (charge): VẼ RIÊNG: cặp sừng ngà trên vành sắt húc tới, bốn dây xích đứt kéo lê toé lửa, hết đà sừng gãy",
+          "co_goc": [170, 92],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-41": {
+      "doi_tuong": "Huyết Ma Hộ Pháp: Huyết ảnh đoạt mệnh (ring)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-41/T.png",
+          "chu_thich": "Huyết Ma Hộ Pháp: Huyết ảnh đoạt mệnh (ring): VẼ RIÊNG: sáu bóng máu trùm mũ xoáy từ quanh trùm ra tới mép vùng, mỗi bóng ôm một đốm hồn trắng",
+          "co_goc": [254, 254],
+          "so_khung": 5,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-42": {
+      "doi_tuong": "Huyết Ma Hộ Pháp: Huyết trì (pool)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-42/T.png",
+          "chu_thich": "Huyết Ma Hộ Pháp: Huyết trì (pool): VẼ RIÊNG: ao máu sôi bọt viền vàng, giữa ao nở đoá sen máu tám cánh, cánh rụng trôi vòng quanh",
+          "co_goc": [144, 144],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-43": {
+      "doi_tuong": "Huyết Ma Hộ Pháp: Huyết vũ phiêu linh (rain)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-43/T.png",
+          "chu_thich": "Huyết Ma Hộ Pháp: Huyết vũ phiêu linh (rain): VẼ RIÊNG: giọt máu lớn rơi, bật lên vương miện máu chín gai rồi đổ thành vòng gợn (hình của MỘT vòng mưa)",
+          "co_goc": [114, 114],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-44": {
+      "doi_tuong": "Huyết Ma Hộ Pháp: Triệu Ngạ Quỷ (summon)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-44/T.png",
+          "chu_thich": "Huyết Ma Hộ Pháp: Triệu Ngạ Quỷ (summon): VẼ RIÊNG: bát cơm cúng trồi lên, cơm vơi dần như có ai ăn, bát nứt đôi, hai đốm ma trơi vọt ra",
+          "co_goc": [104, 96],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "DA-01": {
       "doi_tuong": "Tảng đá — Lạc Hà Trấn",
       "hien_tai": {
@@ -5607,6 +5697,670 @@
               "khung": 16,
               "ms": 90,
               "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VT-01": {
+      "doi_tuong": "Cổng dịch chuyển: nguyệt môn đá rêu",
+      "hien_tai": {
+        "anh": "VT-01/H.png",
+        "chu_thich": "Một hình tròn dùng chung cho mọi vùng, game xoay cả hình.",
+        "co_goc": [48, 48],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VT-01/T.png",
+          "chu_thich": "Vòng đá ghép phủ rêu, xoáy ngọc lục, ngọc trên vành sáng đuổi nhau. Dự kiến: Lạc Hà Trấn, Triều Khư, Hồ Lâm Hải, Linh Viên Sơn.",
+          "co_goc": [104, 112],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "xoáy",
+              "khung": 8,
+              "ms": 110,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VT-02": {
+      "doi_tuong": "Cổng dịch chuyển: cổ thụ quấn vòm",
+      "hien_tai": {
+        "anh": "VT-02/H.png",
+        "chu_thich": "Một hình tròn dùng chung cho mọi vùng, game xoay cả hình.",
+        "co_goc": [48, 48],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VT-02/T.png",
+          "chu_thich": "Hai thân cổ thụ quấn thành vòm, nấm phát sáng, xoáy tím. Dự kiến: Hắc Phong Cốc, Âm Sương Trạch, Ma Xà Hoang.",
+          "co_goc": [104, 112],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "xoáy",
+              "khung": 8,
+              "ms": 110,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VT-03": {
+      "doi_tuong": "Cổng dịch chuyển: vòm băng tinh",
+      "hien_tai": {
+        "anh": "VT-03/H.png",
+        "chu_thich": "Một hình tròn dùng chung cho mọi vùng, game xoay cả hình.",
+        "co_goc": [48, 48],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VT-03/T.png",
+          "chu_thich": "Vòm tinh thể băng, ánh chạy dọc vòm, hơi lạnh bò sát đất. Dự kiến: Hàn Vân Lĩnh, Thiên Môn Hạ, U Hùng Lĩnh.",
+          "co_goc": [104, 112],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "xoáy",
+              "khung": 8,
+              "ms": 110,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VT-04": {
+      "doi_tuong": "Cổng dịch chuyển: trụ sa thạch vỡ",
+      "hien_tai": {
+        "anh": "VT-04/H.png",
+        "chu_thich": "Một hình tròn dùng chung cho mọi vùng, game xoay cả hình.",
+        "co_goc": [48, 48],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VT-04/T.png",
+          "chu_thich": "Hai trụ sa thạch, xà vỡ lơ lửng bập bềnh, cát vàng chảy. Dự kiến: Lang Hoang, Uy Vân Kinh, Liệt Hổ Hoang.",
+          "co_goc": [104, 112],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "xoáy",
+              "khung": 8,
+              "ms": 110,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VT-05": {
+      "doi_tuong": "Cổng dịch chuyển: ngà xương u minh",
+      "hien_tai": {
+        "anh": "VT-05/H.png",
+        "chu_thich": "Một hình tròn dùng chung cho mọi vùng, game xoay cả hình.",
+        "co_goc": [48, 48],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VT-05/T.png",
+          "chu_thich": "Hai ngà xương chụm đầu, xích sắt, lửa ma xanh. Dự kiến: U Hồn Điện.",
+          "co_goc": [104, 112],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "xoáy",
+              "khung": 8,
+              "ms": 110,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VT-06": {
+      "doi_tuong": "Cổng dịch chuyển: song kiếm môn",
+      "hien_tai": {
+        "anh": "VT-06/H.png",
+        "chu_thich": "Một hình tròn dùng chung cho mọi vùng, game xoay cả hình.",
+        "co_goc": [48, 48],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VT-06/T.png",
+          "chu_thich": "Hai cự kiếm bắt chéo, kiếm quang chạy dọc lưỡi, tua đỏ bay. Dự kiến: Kiếm Trạch.",
+          "co_goc": [104, 112],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "xoáy",
+              "khung": 8,
+              "ms": 110,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VT-07": {
+      "doi_tuong": "Cửa bí cảnh: vách núi song môn",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VT-07/T.png",
+          "chu_thich": "LƯU Ý: game CHƯA có vật này. Tick là THÊM VẬT MỚI ở cửa vào bí cảnh (cạnh Thủ môn, Lạc Hà), cần thêm việc client. Đóng: đài sen thở sáng. Mở: hai cánh trượt vào vách.",
+          "co_goc": [120, 112],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "đóng",
+              "khung": 8,
+              "ms": 130,
+              "lap": true
+            },
+            {
+              "ten": "mở",
+              "khung": 8,
+              "ms": 110,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VT-08": {
+      "doi_tuong": "Dấu nhiệm vụ: có việc mới",
+      "hien_tai": {
+        "anh": "VT-08/H.png",
+        "chu_thich": "Chữ in đậm trên vòng tròn vàng mờ.",
+        "co_goc": [40, 40],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VT-08/T.png",
+          "chu_thich": "Dấu chấm than vàng, vệt bóng quét qua, nảy nhẹ trên đầu NPC. Cỡ thật trong game: cao 27 px.",
+          "co_goc": [28, 38],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "chờ",
+              "khung": 8,
+              "ms": 110,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VT-09": {
+      "doi_tuong": "Dấu nhiệm vụ: đã xong, về trả",
+      "hien_tai": {
+        "anh": "VT-09/H.png",
+        "chu_thich": "Chữ in đậm trên vòng tròn vàng mờ, phóng 1,3 lần.",
+        "co_goc": [40, 40],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VT-09/T.png",
+          "chu_thich": "Dấu hỏi vàng tươi, to hơn dấu nhận, có vành sáng và tám tia quay: về trả là việc quan trọng nhất.",
+          "co_goc": [40, 44],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "chờ",
+              "khung": 8,
+              "ms": 110,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VT-10": {
+      "doi_tuong": "Quầng đồ rơi: Phàm phẩm",
+      "hien_tai": {
+        "anh": "VT-10/H.png",
+        "chu_thich": "Vòng tròn mờ, chỉ khác màu giữa các bậc.",
+        "co_goc": [28, 28],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VT-10/T.png",
+          "chu_thich": "Vành xám, bốn khấc nhỏ quay chậm. Vẽ sau icon vật phẩm nằm trên đất.",
+          "co_goc": [48, 68],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "chờ",
+              "khung": 8,
+              "ms": 120,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VT-11": {
+      "doi_tuong": "Quầng đồ rơi: Linh phẩm",
+      "hien_tai": {
+        "anh": "VT-11/H.png",
+        "chu_thich": "Vòng tròn mờ, chỉ khác màu giữa các bậc.",
+        "co_goc": [28, 28],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VT-11/T.png",
+          "chu_thich": "Vành lục, ba chiếc lá lượn quanh. Vẽ sau icon vật phẩm nằm trên đất.",
+          "co_goc": [48, 68],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "chờ",
+              "khung": 8,
+              "ms": 120,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VT-12": {
+      "doi_tuong": "Quầng đồ rơi: Bảo phẩm",
+      "hien_tai": {
+        "anh": "VT-12/H.png",
+        "chu_thich": "Vòng tròn mờ, chỉ khác màu giữa các bậc.",
+        "co_goc": [28, 28],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VT-12/T.png",
+          "chu_thich": "Vành lam, bốn thoi pha lê, cột sáng thấp. Vẽ sau icon vật phẩm nằm trên đất.",
+          "co_goc": [48, 68],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "chờ",
+              "khung": 8,
+              "ms": 120,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VT-13": {
+      "doi_tuong": "Quầng đồ rơi: Tiên phẩm",
+      "hien_tai": {
+        "anh": "VT-13/H.png",
+        "chu_thich": "Vòng tròn mờ, chỉ khác màu giữa các bậc.",
+        "co_goc": [28, 28],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VT-13/T.png",
+          "chu_thich": "Vành tím, sao sáu cánh quay, cột sáng cao vừa. Vẽ sau icon vật phẩm nằm trên đất.",
+          "co_goc": [48, 68],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "chờ",
+              "khung": 8,
+              "ms": 120,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VT-14": {
+      "doi_tuong": "Quầng đồ rơi: Thần phẩm",
+      "hien_tai": {
+        "anh": "VT-14/H.png",
+        "chu_thich": "Vòng tròn mờ, chỉ khác màu giữa các bậc.",
+        "co_goc": [28, 28],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VT-14/T.png",
+          "chu_thich": "Đài sen vàng tám cánh, cột sáng cao, đốm bay lên. Vẽ sau icon vật phẩm nằm trên đất.",
+          "co_goc": [48, 68],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "chờ",
+              "khung": 8,
+              "ms": 120,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "DQ-01": {
+      "doi_tuong": "Đạn quái thường, hệ Kim: phi luân bốn lưỡi",
+      "hien_tai": {
+        "anh": "DQ-01/H.png",
+        "chu_thich": "Chấm tròn đổi màu theo hệ; không có hình lúc trúng.",
+        "co_goc": [64, 40],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "DQ-01/T.png",
+          "chu_thich": "Thân đạn đúng cỡ máy chủ tính trúng (6 px), đuôi chỉ kéo về sau. Quái dùng: Phong Nha, Kiếm Linh, Hào Quang Linh, Thông Tý Viên.",
+          "co_goc": [64, 40],
+          "so_khung": 14,
+          "dong_tac": [
+            {
+              "ten": "bay",
+              "khung": 8,
+              "ms": 60,
+              "lap": true
+            },
+            {
+              "ten": "trúng",
+              "khung": 6,
+              "ms": 50,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "DQ-02": {
+      "doi_tuong": "Đạn quái thường, hệ Mộc: hạt gai cuốn lá",
+      "hien_tai": {
+        "anh": "DQ-02/H.png",
+        "chu_thich": "Chấm tròn đổi màu theo hệ; không có hình lúc trúng.",
+        "co_goc": [64, 40],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "DQ-02/T.png",
+          "chu_thich": "Thân đạn đúng cỡ máy chủ tính trúng (6 px), đuôi chỉ kéo về sau. Quái dùng: Linh Viên.",
+          "co_goc": [64, 40],
+          "so_khung": 14,
+          "dong_tac": [
+            {
+              "ten": "bay",
+              "khung": 8,
+              "ms": 60,
+              "lap": true
+            },
+            {
+              "ten": "trúng",
+              "khung": 6,
+              "ms": 50,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "DQ-03": {
+      "doi_tuong": "Đạn quái thường, hệ Thuỷ: giọt nước chẻ dòng",
+      "hien_tai": {
+        "anh": "DQ-03/H.png",
+        "chu_thich": "Chấm tròn đổi màu theo hệ; không có hình lúc trúng.",
+        "co_goc": [64, 40],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "DQ-03/T.png",
+          "chu_thich": "Thân đạn đúng cỡ máy chủ tính trúng (6 px), đuôi chỉ kéo về sau. Quái dùng: Thanh Lân Xà.",
+          "co_goc": [64, 40],
+          "so_khung": 14,
+          "dong_tac": [
+            {
+              "ten": "bay",
+              "khung": 8,
+              "ms": 60,
+              "lap": true
+            },
+            {
+              "ten": "trúng",
+              "khung": 6,
+              "ms": 50,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "DQ-04": {
+      "doi_tuong": "Đạn quái thường, hệ Hoả: cầu lửa ba lưỡi",
+      "hien_tai": {
+        "anh": "DQ-04/H.png",
+        "chu_thich": "Chấm tròn đổi màu theo hệ; không có hình lúc trúng.",
+        "co_goc": [64, 40],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "DQ-04/T.png",
+          "chu_thich": "Thân đạn đúng cỡ máy chủ tính trúng (6 px), đuôi chỉ kéo về sau. Quái dùng: Huyết Ảnh, Huyễn Hồ.",
+          "co_goc": [64, 40],
+          "so_khung": 14,
+          "dong_tac": [
+            {
+              "ten": "bay",
+              "khung": 8,
+              "ms": 60,
+              "lap": true
+            },
+            {
+              "ten": "trúng",
+              "khung": 6,
+              "ms": 50,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "DQ-05": {
+      "doi_tuong": "Đạn quái thường, hệ Thổ: tảng đá lăn",
+      "hien_tai": {
+        "anh": "DQ-05/H.png",
+        "chu_thich": "Chấm tròn đổi màu theo hệ; không có hình lúc trúng.",
+        "co_goc": [64, 40],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "DQ-05/T.png",
+          "chu_thich": "Thân đạn đúng cỡ máy chủ tính trúng (6 px), đuôi chỉ kéo về sau. Quái dùng: Thính Kinh Bạch Viên.",
+          "co_goc": [64, 40],
+          "so_khung": 14,
+          "dong_tac": [
+            {
+              "ten": "bay",
+              "khung": 8,
+              "ms": 60,
+              "lap": true
+            },
+            {
+              "ten": "trúng",
+              "khung": 6,
+              "ms": 50,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "DQ-06": {
+      "doi_tuong": "Đạn quái thường, hệ Phong: lưỡi gió khuyết",
+      "hien_tai": {
+        "anh": "DQ-06/H.png",
+        "chu_thich": "Chấm tròn đổi màu theo hệ; không có hình lúc trúng.",
+        "co_goc": [64, 40],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "DQ-06/T.png",
+          "chu_thich": "Thân đạn đúng cỡ máy chủ tính trúng (6 px), đuôi chỉ kéo về sau. Quái dùng: Hắc Phong Lang.",
+          "co_goc": [64, 40],
+          "so_khung": 14,
+          "dong_tac": [
+            {
+              "ten": "bay",
+              "khung": 8,
+              "ms": 60,
+              "lap": true
+            },
+            {
+              "ten": "trúng",
+              "khung": 6,
+              "ms": 50,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "DQ-07": {
+      "doi_tuong": "Đạn quái thường, hệ Băng: mũi tinh thể",
+      "hien_tai": {
+        "anh": "DQ-07/H.png",
+        "chu_thich": "Chấm tròn đổi màu theo hệ; không có hình lúc trúng.",
+        "co_goc": [64, 40],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "DQ-07/T.png",
+          "chu_thich": "Thân đạn đúng cỡ máy chủ tính trúng (6 px), đuôi chỉ kéo về sau. Quái dùng: Sương Hồ.",
+          "co_goc": [64, 40],
+          "so_khung": 14,
+          "dong_tac": [
+            {
+              "ten": "bay",
+              "khung": 8,
+              "ms": 60,
+              "lap": true
+            },
+            {
+              "ten": "trúng",
+              "khung": 6,
+              "ms": 50,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "DQ-08": {
+      "doi_tuong": "Đạn quái thường, hệ Âm / độc: khối khí có hốc mắt",
+      "hien_tai": {
+        "anh": "DQ-08/H.png",
+        "chu_thich": "Chấm tròn đổi màu theo hệ; không có hình lúc trúng.",
+        "co_goc": [64, 40],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "DQ-08/T.png",
+          "chu_thich": "Thân đạn đúng cỡ máy chủ tính trúng (6 px), đuôi chỉ kéo về sau. Quái dùng: Độc Thiềm, Độc Tước, Huyết Mị, Huyết Sát Chân Truyền, Hải U Linh, Tàn Ảnh Lang.",
+          "co_goc": [64, 40],
+          "so_khung": 14,
+          "dong_tac": [
+            {
+              "ten": "bay",
+              "khung": 8,
+              "ms": 60,
+              "lap": true
+            },
+            {
+              "ten": "trúng",
+              "khung": 6,
+              "ms": 50,
+              "lap": false
             }
           ],
           "ngay": "2026-12-25"
