@@ -2008,11 +2008,14 @@ describe("LÔ 112 (#2870), năm chiêu Luyện Hư còn lại + chiêu Hợp Th�
     // răng cưa: một cột cắt qua cùng một lớp sóng nhiều lần
     expect(
       Math.max(
-        ...[78, 80, 82, 84].map((x) =>
+        ...[80, 84, 88, 92, 96, 100].map((x) =>
           doan(khung("HU-113", 4), "cot", x, (c, a) => a > 200 && c === 0xfffbe0),
         ),
       ),
-    ).toBeGreaterThanOrEqual(8);
+    ).toBeGreaterThanOrEqual(7); // ba lớp cung trơn chỉ cắt tối đa sáu lần
+    // chỗ người dùng đứng (quanh neo) không bị sọ che
+    for (let k = 0; k < 8; k++)
+      expect(che("HU-113", k, 0, 20, 62, 110), `khung ${k}`).toBeLessThan(0.05);
     const bia = (k: number) => do1("HU-113", k, mau(0xb4bca4));
     expect(bia(1).n).toBe(0);
     for (const k of [3, 4])
@@ -2053,15 +2056,20 @@ describe("LÔ 112 (#2870), năm chiêu Luyện Hư còn lại + chiêu Hợp Th�
     const dam = (k: number) => do1("HU-116", k, mau(0xf4c888, 0xc0803c));
     for (const k of [1, 2, 3]) expect(dam(k).x1, `khung ${k}`).toBeGreaterThan(dam(k - 1).x1 + 12);
     expect(dam(6).n).toBe(0);
-    const may = (k: number, y0 = 0, y1 = 160) =>
+    const may = (k: number, y0 = 0, y1 = 160, dac = 200) =>
       do1(
         "HU-116",
         k,
-        (c, a, _x, y) => a > 200 && [0xe0d0e4, 0x9c8cac, 0x5c5078].includes(c) && y >= y0 && y < y1,
+        (c, a, _x, y) => a > dac && [0xe0d0e4, 0x9c8cac, 0x5c5078].includes(c) && y >= y0 && y < y1,
       ).n;
-    expect(may(1, 60, 100)).toBeGreaterThan(500);
-    for (const k of [4, 5]) {
+    // ngang tầm thân: vách có thật nhưng TRONG (mục tiêu hiện qua), từ khung 3 thì thủng hẳn
+    expect(may(1, 60, 100, 60)).toBeGreaterThan(500);
+    for (const k of [0, 1, 2]) {
       expect(may(k, 60, 100), `khung ${k}`).toBe(0);
+      expect(che("HU-116", k, 88, 116, 56, 104), `khung ${k}`).toBeLessThan(0.45);
+    }
+    for (const k of [4, 5]) {
+      expect(may(k, 60, 100, 60), `khung ${k}`).toBe(0);
       expect(may(k), `khung ${k}`).toBeGreaterThan(1000);
     }
   });
