@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { MAPS, MONSTER_BY_ID, RARITY_COLORS, RARITY_NAMES } from "@tien-gioi/shared";
+import { MAPS, MONSTER_BY_ID, PLAYER_RADIUS, RARITY_COLORS, RARITY_NAMES } from "@tien-gioi/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { castTint } from "./gfx/fx/cast-fx";
 
@@ -350,6 +350,116 @@ describe("đạn quái thường theo hệ (#2942)", () => {
       const khungSo = v.dong_tac.reduce((t, d) => t + d.khung, 0);
       expect(v.w * v.h * 4 * khungSo).toBe(143_360);
       expect(fs.statSync(path.join(REPO, ma, "T.png")).size).toBeLessThan(12_000);
+    }
+  });
+});
+
+const { DON, HE_DON, VQ_NEO, NV, veDon } = (await import(
+  /* @vite-ignore */ url("../scripts/vat-the/don-gan.mjs").href
+)) as {
+  DON: Record<string, { tam: number; loai: string[] }>;
+  HE_DON: Record<string, string[]>;
+  VQ_NEO: [number, number];
+  NV: number;
+  veDon: (ma: string, he: string, k: number) => Khung;
+};
+const VQ = Object.keys(DON);
+
+describe("vệt đòn gần quái thường (#2942)", () => {
+  const [X, Y] = VQ_NEO;
+  const F = new Map(
+    VQ.flatMap((ma) =>
+      HE_DON[ma]!.map(
+        (he) => [`${ma} ${he}`, Array.from({ length: NV }, (_, k) => veDon(ma, he, k))] as const,
+      ),
+    ),
+  );
+  const dac = (k: Khung) => Array.from({ length: k.w * k.h }, (_, i) => k.data[i * 4 + 3]! > 100);
+  /** Số điểm lệch bóng; `dx` = dời `b` sang phải trước khi so (hai dáng khác tầm phải canh thẳng đầu đòn). */
+  const lech = (a: Khung, b: Khung, dx = 0) => {
+    const [u, v] = [dac(a), dac(b)];
+    let n = 0;
+    for (let y = 0; y < a.h; y++)
+      for (let x = 0; x < a.w; x++) {
+        const t = x - dx;
+        if (u[y * a.w + x] !== (t >= 0 && t < a.w && v[y * a.w + t]!)) n++;
+      }
+    return n;
+  };
+  // tầm xa (kể cả quái độc có đạn) không đánh gần: khớp `isRanged` của máy chủ
+  const ganDanh = Object.values(MONSTER_BY_ID).filter(
+    (m) =>
+      !m.boss &&
+      m.behavior !== "ranged" &&
+      !(m.behavior === "poisoner" && m.boltRange !== undefined),
+  );
+
+  it("mọi quái thường đánh gần thuộc đúng một dáng, đủ hệ, tầm vẽ = tầm ngắn nhất của nhóm", () => {
+    expect(VQ.flatMap((ma) => DON[ma]!.loai).sort()).toEqual(ganDanh.map((m) => m.id).sort());
+    for (const ma of VQ) {
+      const nhom = DON[ma]!.loai.map((id) => MONSTER_BY_ID[id]!);
+      expect(DON[ma]!.tam).toBe(Math.min(...nhom.map((m) => m.attackRange)) + PLAYER_RADIUS);
+      expect([...HE_DON[ma]!].sort()).toEqual(
+        [...new Set(nhom.map((m) => m.element ?? "none"))].sort(),
+      );
+    }
+  });
+
+  it.each([...F.keys()])(
+    "%s: thấy ngay từ khung đầu, tới gần hết tầm mà không vượt, rồi tan",
+    (ten) => {
+      const f = F.get(ten)!;
+      const tam = DON[ten.slice(0, 5)]!.tam;
+      let xa = 0;
+      const tong = f.map((k) => {
+        let t = 0;
+        for (let y = 0; y < k.h; y++)
+          for (let x = 0; x < k.w; x++) {
+            const a = k.data[(y * k.w + x) * 4 + 3]!;
+            if (!a) continue;
+            t += a;
+            xa = Math.max(xa, Math.hypot(x + 0.5 - X, y + 0.5 - Y));
+            // không bị ô cắt cụt
+            expect(y > 0 && y < k.h - 1 && x < k.w - 1).toBe(true);
+          }
+        return t / 255;
+      });
+      expect(xa).toBeLessThanOrEqual(tam);
+      expect(xa).toBeGreaterThan(tam * 0.85);
+      expect(tong[0]!).toBeGreaterThan(70); // sát thương tới cùng lúc với tin: không được mở màn trống
+      expect(tong[4]!).toBeLessThan(Math.max(...tong) * 0.62);
+      for (let k = 1; k < NV; k++) expect(khac(f[k - 1]!, f[k]!)).toBeGreaterThan(40);
+    },
+  );
+
+  it("bảy dáng khác nhau về HÌNH; cùng dáng thì hệ khác nhau ở hạt chứ không chỉ đổi màu", () => {
+    for (let i = 0; i < VQ.length; i++)
+      for (let j = 0; j < i; j++)
+        expect(
+          lech(
+            veDon(VQ[i]!, HE_DON[VQ[i]!]![0]!, 1),
+            veDon(VQ[j]!, HE_DON[VQ[j]!]![0]!, 1),
+            DON[VQ[i]!]!.tam - DON[VQ[j]!]!.tam,
+          ),
+          `${VQ[i]} / ${VQ[j]}`,
+        ).toBeGreaterThan(150);
+    for (const ma of VQ) {
+      const H = HE_DON[ma]!;
+      for (let i = 0; i < H.length; i++)
+        for (let j = 0; j < i; j++)
+          expect(
+            lech(F.get(`${ma} ${H[i]}`)![3]!, F.get(`${ma} ${H[j]}`)![3]!),
+            `${ma} ${H[i]} / ${H[j]}`,
+          ).toBeGreaterThan(8);
+    }
+  });
+
+  it("bộ nhớ ảnh mỗi dáng mỗi hệ: 5 khung 60x60 = 72 KB, tệp mỗi thẻ dưới 20 KB", () => {
+    for (const ma of VQ) {
+      const v = VAT_THE[ma]!;
+      expect(v.w * v.h * 4 * NV).toBe(72_000);
+      expect(v.dong_tac).toHaveLength(HE_DON[ma]!.length);
+      expect(fs.statSync(path.join(REPO, ma, "T.png")).size).toBeLessThan(20_000);
     }
   });
 });
