@@ -184,6 +184,15 @@ describe("mặt góc chéo", () => {
         expect(Math.max(...lua)).toBeGreaterThan(R * 0.6);
         return;
       }
+      if (ma === 71) {
+        // kính đen: tròng che kín con ngươi ở cả mắt gần lẫn mắt xa, tròng gần rộng hơn
+        const den = diem(mat("down_right", ma), (r) => r === RAMP.GRIP).map((p) => p[0]);
+        const xaKinh = den.filter((u) => u > R * 0.2).length;
+        expect([N(0).length, N(1).length]).toEqual([0, 0]);
+        expect(xaKinh).toBeGreaterThan(0);
+        expect(den.length - xaKinh).toBeGreaterThan(xaKinh);
+        return;
+      }
       const [gan, xa] = [N(0).filter((p) => p[0] < R * 0.2), N(0).filter((p) => p[0] > R * 0.2)];
       if (ma === 57) {
         // nháy mắt GẦN: bên gần chỉ còn vòng mi, mắt xa vẫn mở
