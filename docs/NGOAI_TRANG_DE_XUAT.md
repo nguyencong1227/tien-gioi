@@ -108,13 +108,13 @@
 
 - **id:** `cam_tu_guong`
 - **title:** "Thợ tóc"
-- **vai:** `salon` (đổi ô GỐC trừ da: mặt / mắt / tóc / màu tóc qua tin `lookSalon`; lần đầu mỗi nhân vật miễn phí, sau thu `LOOK_SALON_FEE`)
+- **vai:** `salon` (đổi ô GỐC: da / mặt / mắt / tóc / màu tóc qua tin `lookSalon`; lần đầu mỗi nhân vật miễn phí, sau thu `LOOK_SALON_FEE`)
 - **vị trí:** `x: TOWN_PX.x + 140`, `y: TOWN_PX.y + 160`
 - **màu:** `0x6b8e9c`
 - **lời thoại** (dòng đầu = giới thiệu, giữ nguyên khi mở rộng):
   1. "Gương đồng này soi đủ mọi kiểu tóc, khuôn mặt. Đạo hữu muốn đổi dáng vẻ nào?"
   2. "Lần đầu đổi hình là miễn phí, sau đó thu một chút Linh thạch."
-  3. "Màu da và giới tính thì định sẵn từ khi nhập thế, không đổi được đâu nhé."
+  3. "Màu da cũng đổi được ở đây, chỉ giới tính là định sẵn từ khi nhập thế."
   4. "Muốn kiểu tóc lạ hơn thì ra tiệm của Tống Cẩm Nhi mua, rồi vào đây đội thử."
   5. "Trộm vía tay ta cắt tóc trăm người vẫn vững, đạo hữu yên tâm mà đổi."
 

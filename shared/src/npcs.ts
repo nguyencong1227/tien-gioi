@@ -1201,7 +1201,7 @@ export const NPCS: NpcDef[] = [
     dialog: [
       "Gương đồng này soi đủ mọi kiểu tóc, khuôn mặt. Đạo hữu muốn đổi dáng vẻ nào?",
       "Lần đầu đổi hình là miễn phí, sau đó thu một chút Linh thạch.",
-      "Màu da và giới tính thì định sẵn từ khi nhập thế, không đổi được ở chỗ ta đâu.",
+      "Màu da cũng đổi được ở đây, chỉ giới tính là định sẵn từ khi nhập thế.",
       "Muốn thêm mũ hay phụ kiện thì ghé sạp của Tống Cẩm Nhi bên kia.",
       "Trộm vía tay ta cắt tóc trăm người vẫn vững, đạo hữu yên tâm mà đổi.",
     ],
