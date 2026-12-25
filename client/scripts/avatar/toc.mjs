@@ -19,6 +19,7 @@ import { TOC_LO_6, TOC_LO_6_U } from "./lo-6.mjs";
 import { laCheo } from "./goc-cheo.mjs";
 import { tocSauCheoMa, tocTruocCheoMa } from "./toc-cheo.mjs";
 import { TOC_LO_7 } from "./lo-7.mjs";
+import { TOC_LO_8 } from "./lo-8.mjs";
 
 /**
  * `dai`: đuôi tóc sau dài mấy lần bán kính đầu (tính từ tâm đầu); `rong`: nửa bề rộng ở cuối đuôi (theo bán kính); `mai`: kiểu mái trước trán;
@@ -46,6 +47,7 @@ export const traToc = (ma) =>
   TOC_LO_5[ma] ??
   TOC_LO_6[ma] ??
   TOC_LO_7[ma] ??
+  TOC_LO_8[ma] ??
   TOC_LO_6_U[ma];
 
 /** Khối bầu dục có sáng từ trên-trái (búi tóc). */

@@ -10,6 +10,7 @@ import { MU_TP4 } from "./trang-phuc-4.mjs";
 import { MU_TP5, MU_TP5_U } from "./trang-phuc-5.mjs";
 import { MU_TP6 } from "./trang-phuc-6.mjs";
 import { MU_TP7 } from "./trang-phuc-7.mjs";
+import { MU_TP8 } from "./trang-phuc-8.mjs";
 
 export const MU = {
   1: { ten: "Phát quan", id: "hat_phat_quan" },
@@ -50,6 +51,7 @@ function veMu(S, dir, ma) {
     !MU_TP5[ma] &&
     !MU_TP6[ma] &&
     !MU_TP7[ma] &&
+    !MU_TP8[ma] &&
     !MU_TP5_U[ma]
   )
     throw new Error(`muTile: không có mũ '${ma}'`);
@@ -204,6 +206,7 @@ function veMu(S, dir, ma) {
     MU_TP5[ma] ??
     MU_TP6[ma] ??
     MU_TP7[ma] ??
+    MU_TP8[ma] ??
     MU_TP5_U[ma]
   )?.ve({
     L,
