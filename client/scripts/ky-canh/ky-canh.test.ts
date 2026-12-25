@@ -226,6 +226,66 @@ describe("chỗ đặt", () => {
   );
 });
 
+describe("dễ đọc khi đang chơi (#3107)", () => {
+  it.each(MAPS.filter((id) => !TRAN.includes(id)))(
+    "%s: vật nhún, trôi, bay vòng, đổi khung không lúc nào che ô người chơi tới được",
+    (id) => {
+      const den = loang(id);
+      const { w, h } = getMap(id)!.def;
+      const { data, sheet } = SINH.get(id)!;
+      for (const m of data.vat) {
+        if (typeof m.z !== "number") continue;
+        const { neo, o } = data.khung[m.v]!;
+        const xau = new Set<string>();
+        // 40 thời điểm cách 1,37 giây: không trùng nhịp với chu kỳ nào trong bố cục
+        for (let k = 0; k < 40; k++) {
+          const d = dangCua(m, o.length, k * 1.37);
+          const z = m.z + (d.dz ?? 0);
+          const [fx, fy, fw, fh] = o[d.khung]!;
+          const phu = new Map<number, number>();
+          for (let j = 0; j < fh; j += 2)
+            for (let i = 0; i < fw; i += 2) {
+              const a = (sheet.alpha(fx + (m.lat ? fw - 1 - i : i), fy + j) / 255) * d.mo;
+              if (a < 0.3) continue;
+              const tx = Math.floor((m.x + d.dx + (i - (m.lat ? fw - neo[0] : neo[0])) * 2) / TILE);
+              const ty = Math.floor((m.y + d.dy + (j - neo[1]) * 2) / TILE);
+              // chỉ tính khi vẽ đè lên người đứng giữa ô đó
+              if (tx < 0 || ty < 0 || tx >= w || ty >= h || z <= (ty + 0.5) * TILE || !den(tx, ty))
+                continue;
+              phu.set(ty * w + tx, (phu.get(ty * w + tx) ?? 0) + a / 64);
+            }
+          for (const [i, v] of phu) if (v > 0.4) xau.add(`${i % w},${Math.floor(i / w)}`);
+        }
+        // kiếm bay vòng nhỏ và lướt qua ngay: cho chạm mép đúng một ô; vật khác không ô nào
+        const ten = `${m.v} ở ${m.x / TILE},${m.y / TILE} che ${[...xau].join(" ")}`;
+        expect(xau.size, ten).toBeLessThanOrEqual(m.vong ? 1 : 0);
+      }
+    },
+  );
+
+  it("Uy Vân: tâm trận nằm trên đường nên không được giống cổng (cổng của vùng là xoáy vàng): đối xứng gương, không lõi sáng, không quay", () => {
+    const { data, sheet } = SINH.get("uy_van")!;
+    const m = data.vat.find((v) => v.v === "tam_tran")!;
+    expect(loang("uy_van")(Math.floor(m.x / TILE), Math.floor(m.y / TILE))).toBe(true);
+    const { o } = data.khung.tam_tran!;
+    const dac = ([x, y, w, h]: (typeof o)[number], guong: boolean) =>
+      Array.from({ length: w * h }, (_, k) => {
+        const i = k % w;
+        return sheet.alpha(x + (guong ? w - 1 - i : i), y + Math.floor(k / w)) > 0;
+      });
+    const lech = (a: boolean[], b: boolean[]) =>
+      a.filter((v, k) => v !== b[k]).length / a.filter(Boolean).length;
+    for (const k of o) {
+      expect(lech(dac(k, false), dac(k, true)), "xoáy thì lật gương ra hình khác").toBeLessThan(
+        0.35,
+      );
+      expect(lech(dac(k, false), dac(o[0]!, false)), "các khung cùng một dáng").toBe(0);
+      const [x, y, w, h] = k;
+      expect(sheet.alpha(x + (w >> 1), y + (h >> 1)), "giữa ấn để trống").toBe(0);
+    }
+  });
+});
+
 describe("đảo đi lên được (mục 105, docs/THIET_KE_DAO_BAY.md)", () => {
   const { CAU } = BAN_DO.thien_mon_ha!;
   const O = oDung(DAO, CAU!);
