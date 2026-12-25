@@ -11,7 +11,7 @@ Bản phát hành theo QUYET_DINH_M3 mục 102.1 (người dùng đồng ý; gi�
 - **Người chơi THẤY:** 110 loài quái và trùm có bộ chuyển động nhiều khung (bậc đồ hoạ Vừa trở lên); áo dài phủ tự nhiên, hài gọn; năm NPC ở Tuyết Đao Quan hình mới; các sửa lỗi giao diện bên dưới.
 - **Người chơi KHÔNG thấy (mặc định TẮT / chờ duyệt):** nền bản đồ tự nhiên (`?diahinh=1`), trùm thế giới theo giờ.
 - **Bản chạy thật GIỮ NGUYÊN mọi cờ** `.env.production`; chỉ đổi `TIEN_GIOI_TAG`.
-- **Bằng chứng (đo ở đầu `9df45912`; PR phát hành chỉ đổi số bản + CHANGELOG):** @@BANGCHUNG@@
+- **Bằng chứng (đo ở đầu `9df45912`; PR phát hành chỉ đổi số bản + CHANGELOG):** CI `main` trên `9df45912` xanh; Bench hằng đêm (dispatch, run `51712261713`) XANH; E2E đầy đủ (dispatch, run `51712236396`) XANH 8/8 shard; soak 100 bot 10 phút (`--m7 --boss --sect`) ĐẠT: rớt 0, 0 lỗi / 0 cảnh báo, tick p95 phòng tệ nhất TB 1,66 / max 2,05 ms, 161 B/tick (p95 211), độ trễ vòng lặp p99 44,4 ms, kiem-save 0, bảo toàn tiền tệ đạt (lượt đầu chạy lúc máy chung tải ~65 nên không đạt tick p95 13,44 ms và p99 101,8 ms; đo lại lúc tải thấp); `check:content` 15/15; `check:budget` trong ngân sách (bậc Vừa 51,4 / 80 MB).
 - **Triển khai:** `prod.sh backup` (kiểm `gzip -t`) TRƯỚC `prod.sh up 0.7.2`; kiểm `/health`, tên miền, log 5 phút.
 - **Quay lui:** ưu tiên VÁ TIẾN; lùi ảnh về `0.7.1` không trả lại dữ liệu đã bị làm sạch, chỉ `prod.sh restore` khi mất dữ liệu nặng, và báo người dùng.
 
