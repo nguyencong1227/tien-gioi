@@ -5571,6 +5571,209 @@
         }
       ]
     },
+    "TR-01": {
+      "doi_tuong": "Trạng thái: Bỏng",
+      "nhom": "HU",
+      "hien_tai": {
+        "anh": "TR-01/hien-tai.png",
+        "chu_thich": "chấm 8 px trên thanh máu, đang dùng trong game",
+        "co_goc": [14, 14],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TR-01/T.png",
+          "chu_thich": "ba lưỡi lửa bám hông phải, tàn lửa bay lên",
+          "co_goc": [56, 44],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Bỏng",
+              "khung": 8,
+              "ms": 100,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TR-02": {
+      "doi_tuong": "Trạng thái: Độc",
+      "nhom": "HU",
+      "hien_tai": {
+        "anh": "TR-02/hien-tai.png",
+        "chu_thich": "chấm 8 px trên thanh máu, đang dùng trong game",
+        "co_goc": [14, 14],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TR-02/T.png",
+          "chu_thich": "bọt lục sủi từ hông trái lên, to dần rồi vỡ thành vành hở",
+          "co_goc": [56, 44],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Độc",
+              "khung": 8,
+              "ms": 100,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TR-03": {
+      "doi_tuong": "Trạng thái: Chảy máu",
+      "nhom": "HU",
+      "hien_tai": {
+        "anh": "TR-03/hien-tai.png",
+        "chu_thich": "chấm 8 px trên thanh máu, đang dùng trong game",
+        "co_goc": [14, 14],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TR-03/T.png",
+          "chu_thich": "ba vết vuốt trên ngực trái, máu ứa thành giọt rơi xuống",
+          "co_goc": [56, 44],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Chảy máu",
+              "khung": 8,
+              "ms": 100,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TR-04": {
+      "doi_tuong": "Trạng thái: Tê cóng",
+      "nhom": "HU",
+      "hien_tai": {
+        "anh": "TR-04/hien-tai.png",
+        "chu_thich": "chấm 8 px trên thanh máu, đang dùng trong game",
+        "co_goc": [14, 14],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TR-04/T.png",
+          "chu_thich": "tinh thể băng mọc quanh chân, ánh sáng chạy ngang, hơi lạnh sát đất",
+          "co_goc": [56, 44],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Tê cóng",
+              "khung": 8,
+              "ms": 100,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TR-05": {
+      "doi_tuong": "Trạng thái: Vỡ giáp",
+      "nhom": "HU",
+      "hien_tai": {
+        "anh": "TR-05/hien-tai.png",
+        "chu_thich": "chấm 8 px trên thanh máu, đang dùng trong game",
+        "co_goc": [14, 14],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TR-05/T.png",
+          "chu_thich": "khiên vàng nhỏ nứt đôi trên ngực phải, hai nửa giật ra, mảnh vụn rơi",
+          "co_goc": [56, 44],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Vỡ giáp",
+              "khung": 8,
+              "ms": 100,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TR-06": {
+      "doi_tuong": "Trạng thái: Choáng",
+      "nhom": "HU",
+      "hien_tai": {
+        "anh": "TR-06/hien-tai.png",
+        "chu_thich": "chấm 8 px trên thanh máu, đang dùng trong game",
+        "co_goc": [14, 14],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TR-06/T.png",
+          "chu_thich": "bốn ngôi sao vàng quay trên vành nghiêng trước trán",
+          "co_goc": [56, 44],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Choáng",
+              "khung": 8,
+              "ms": 100,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TR-07": {
+      "doi_tuong": "Trạng thái: Suy yếu",
+      "nhom": "HU",
+      "hien_tai": {
+        "anh": "TR-07/hien-tai.png",
+        "chu_thich": "chấm 8 px trên thanh máu, đang dùng trong game",
+        "co_goc": [14, 14],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TR-07/T.png",
+          "chu_thich": "mũi tên tím chúc xuống hai bên hông, tối dần khi rơi",
+          "co_goc": [56, 44],
+          "so_khung": 4,
+          "dong_tac": [
+            {
+              "ten": "Suy yếu",
+              "khung": 4,
+              "ms": 130,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "TT-01": {
       "doi_tuong": "Thời tiết: tuyết",
       "phuong_an": [
