@@ -398,7 +398,7 @@ export const MU_TP6 = {
         for (let k = 0; k <= N; k++) {
           const t = k / N;
           const x = x0 + s * (gap && t > 0.5 ? cao * 0.1 + (t - 0.5) * cao * 1.15 : t * cao * 0.2);
-          const y = gap && t > 0.5 ? y1 - cao * 0.5 - Math.sin((t - 0.5) * Math.PI * 2) * cao * 0.16 + (t - 0.5) * cao * 0.2 : y1 - t * cao; // prettier-ignore
+          const y = gap && t > 0.5 ? y1 - cao * 0.5 - Math.sin((t - 0.5) * Math.PI * 2) * cao * 0.08 + (t - 0.5) * cao * 0.2 : y1 - t * cao; // prettier-ignore
           const r = w * (0.72 + 0.45 * Math.sin(Math.PI * Math.min(1, t * 1.05)));
           for (let b = Math.floor(y - r); b <= y + r; b++)
             for (let a = Math.floor(x - r); a <= x + r; a++) {
@@ -410,8 +410,9 @@ export const MU_TP6 = {
         }
       };
       if (ngang) {
-        tai(cx - R * 0.05, 1, false, 6);
-        tai(cx - R * 0.45, -1, true, 7);
+        // chừa cột giữa đầu: có điểm đặc ở đó thì bộ ghép coi là mũ phủ và giấu búi tóc
+        tai(cx + R * 0.66, 0.4, false, 6);
+        tai(cx - R * 0.5, -1, true, 7);
       } else {
         const s = sau ? -1 : 1;
         tai(cx - s * R * 0.5, -s, false, 6);

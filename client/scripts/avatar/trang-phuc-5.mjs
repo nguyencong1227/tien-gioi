@@ -316,9 +316,21 @@ export const MU_TP5 = {
       for (let y = Y(-0.62); y <= y1; y++)
         for (let x = 1; x < T.w - 1; x++) {
           const u = (x + 0.5 - cx) / R;
-          const co = sau ? Math.abs(u) < 1.12 : ngang ? u < -0.12 && u > -1.14 : Math.abs(Math.abs(u) - 1.1) < 0.22; // prettier-ignore
+          // nhìn sau là tấm da: thon dần xuống, gấu chia hai chân và đuôi khoang ở giữa
+          const v = (y - Y(-0.62)) / (y1 - Y(-0.62));
+          const au = Math.abs(u);
+          const da = au < 1.12 - Math.max(0, v - 0.35) * 0.45 && (v < 0.74 || au > 0.34);
+          const co = sau ? da : ngang ? u < -0.12 && u > -1.14 : Math.abs(Math.abs(u) - 1.1) < 0.22; // prettier-ignore
           if (co) L.put(x, y, y > y1 - 2 ? WHITE : MAIN, y > y1 - 2 ? 1 : u > 0.5 ? 2 : u < -0.6 ? 0 : 1, 50, 3); // prettier-ignore
         }
+      // đuôi khoang rủ giữa gáy
+      if (sau)
+        for (let y = y1 - 4; y <= Math.min(T.h - 2, y1 + 3); y++)
+          for (const i of [-2, -1, 0, 1]) {
+            const vien = i === -2 || i === 1 || y === Math.min(T.h - 2, y1 + 3);
+            nho.push([Math.round(cx) + i, y, SUB, 3]);
+            if (!vien) nho.push([Math.round(cx) + i, y, (y - y1) & 2 ? SUB : MAIN, i ? 0 : 1]);
+          }
       // tai tròn ruột sáng
       const tai = (x0, d) => {
         const r = R * 0.4;
