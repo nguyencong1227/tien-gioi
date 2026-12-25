@@ -11,8 +11,8 @@ import { SIZES } from "./rig.mjs";
 
 const S = (SIZES as any).S;
 const MAU = new Proxy({}, { get: () => [1, 1, 1, 1] });
-/** Mã món -> đoạn điểm liền nhau dài nhất được phép ở cột sát mép (mũi trăng và bụng hồ lô vốn dựng đứng nên nới hơn). */
-const MON: [string, number][] = [["27", 5], ["30", 7], ["37", 5], ["40", 5], ["48", 5], ["50", 7]]; // prettier-ignore
+/** Mã món -> đoạn điểm liền nhau dài nhất được phép ở cột sát mép (mũi trăng, bụng hồ lô, mai rùa, cánh bướm và chùm lông đuôi rồng vốn dựng đứng nên nới hơn). */
+const MON: [string, number][] = [["13", 10], ["21", 7], ["23", 7], ["27", 5], ["30", 7], ["37", 5], ["40", 5], ["48", 5], ["50", 7]]; // prettier-ignore
 
 it.each(MON)(
   "phụ kiện %s: không bị xén phẳng ở mép ô, không biến mất",
