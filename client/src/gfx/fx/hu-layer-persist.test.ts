@@ -3,11 +3,11 @@
 import { describe, expect, it } from "vitest";
 import { HU_FRAME_MS, HU_OTHERS_MAX } from "./hu-fx";
 import { HU_PIN_MARGIN_MS, HU_PERSIST_DEPTH, HuLayer } from "./hu-layer";
-import { planHuPersist } from "./hu-persist";
+import { HU_TOTEM_DEPTH_OFFSET, planHuPersist } from "./hu-persist";
 import { HU_PRIO_OTHER, HU_PRIO_OWN, type HuSheetInfo } from "./hu-store";
 import type { HuTex } from "./hu-textures";
 import { PERSIST_FADE_IN_MS, PERSIST_FADE_OUT_MS } from "./persist-fx";
-import { PERSIST_GROUND_DEPTH } from "./persist-layer";
+import { PERSIST_GROUND_DEPTH, PERSIST_TOTEM_DEPTH_OFFSET } from "./persist-layer";
 import { WARN_DEPTH } from "./telegraph-layer";
 
 const ZONE: HuSheetInfo = {
@@ -62,6 +62,7 @@ function dung(
     reduced?: boolean;
     ready?: boolean;
     half?: boolean;
+    info?: HuSheetInfo;
   } = {},
 ) {
   const sprites: FakeSprite[] = [];
@@ -72,7 +73,7 @@ function dung(
   const pinned: [string, number][] = [];
   const alive = new Set<string>(["hu-a", "hu-a-h"]);
   const ready = over.ready ?? true;
-  const tex = (id: string): HuTex => ({ id, key: over.half ? `hu-${id}-h` : `hu-${id}`, info: ZONE, half: !!over.half, frameW: ZONE.w, frameH: ZONE.h }); // prettier-ignore
+  const tex = (id: string): HuTex => ({ id, key: over.half ? `hu-${id}-h` : `hu-${id}`, info: over.info ?? ZONE, half: !!over.half, frameW: (over.info ?? ZONE).w, frameH: (over.info ?? ZONE).h }); // prettier-ignore
   const textures = {
     get: (id: string) => (ready && id !== "khong" ? tex(id) : undefined),
     request: (id: string, prio: number) => { asked.push([id, prio]); }, // prettier-ignore
@@ -139,9 +140,10 @@ describe("HuLayer.playPersist", () => {
     );
   });
 
-  it("không phát (và trả false): loại chưa có hình, tờ chưa sẵn (xin nạp theo ưu tiên), tờ có mà texture đã gỡ, giảm chuyển động (không xin tải)", () => {
+  it("không phát (và trả false): loại không có tờ HU (hào quang) hoặc tờ không khớp loại, tờ chưa sẵn (xin nạp theo ưu tiên), tờ có mà texture đã gỡ, giảm chuyển động (không xin tải)", () => {
     const a = dung();
-    expect(a.layer.playPersist(zone({ kind: "trap" }))).toBe(false);
+    expect(a.layer.playPersist(zone({ kind: "aura" }))).toBe(false);
+    expect(a.layer.playPersist(zone({ kind: "trap" }))).toBe(false); // tờ của dựng giả là tờ vùng
     expect(a.layer.playPersist(zone({ kind: "totem" }))).toBe(false);
     expect(a.sprites).toHaveLength(0);
     expect(a.asked).toEqual([]);
@@ -279,11 +281,87 @@ describe("HuLayer.dropPersist / dropKey / clear với vùng", () => {
 });
 
 describe("HuLayer.prefetch với vùng", () => {
-  it("chiêu hình `zone` trên thanh được tải sẵn (ưu tiên của mình); hình chưa có hình HU (trap) thì không", () => {
+  it("chiêu hình `zone` / `trap` / `totem` trên thanh được tải sẵn (ưu tiên của mình); hào quang thì không", () => {
     const { layer, asked } = dung();
     layer.prefetch("a", "zone");
     layer.prefetch("b", "trap");
     layer.prefetch("c", "totem");
-    expect(asked).toEqual([["a", HU_PRIO_OWN]]);
+    layer.prefetch("d", "aura");
+    expect(asked).toEqual([
+      ["a", HU_PRIO_OWN],
+      ["b", HU_PRIO_OWN],
+      ["c", HU_PRIO_OWN],
+    ]);
+  });
+});
+
+const BAY: HuSheetInfo = { ma: "HU-66", w: 140, h: 136, frames: 8, shape: "trap", element: "bang", neo: [70, 102] }; // prettier-ignore
+const TRU: HuSheetInfo = { ma: "HU-54", w: 176, h: 172, frames: 9, shape: "totem", element: "am", neo: [88, 138] }; // prettier-ignore
+
+describe("HuLayer: bẫy", () => {
+  const bay = (over: Record<string, unknown> = {}) =>
+    zone({ kind: "trap", r: 60, ms: 8000, ...over });
+
+  it("dựng: sprite ở tâm bẫy, khung chờ 0, độ sâu mặt đất; giữ khung chờ suốt thời gian chờ", () => {
+    const { layer, sprites } = dung({ info: BAY });
+    expect(layer.playPersist(bay())).toBe(true);
+    const s = sprites[0]!;
+    expect(s.last("pos")).toEqual([300, 200]);
+    expect(s.depth).toBe(HU_PERSIST_DEPTH);
+    layer.update(1000 + 3000);
+    expect(s.frame).toBe(0);
+    expect(s.alpha).toBe(1);
+  });
+
+  it("`endPersist pop`: phát cảnh nổ khung 1..7 ở độ đục 1, sống ĐỦ 7 khung (dài hơn `PERSIST_POP_MS`), rồi thả", () => {
+    const { layer, sprites } = dung({ info: BAY });
+    layer.playPersist(bay());
+    const s = sprites[0]!;
+    layer.update(4000);
+    layer.endPersist(7, "pop", 4000);
+    layer.update(4000 + HU_FRAME_MS);
+    expect(s.frame).toBe(2);
+    expect(s.alpha).toBe(1);
+    layer.update(4000 + 6 * HU_FRAME_MS);
+    expect(s.frame).toBe(7);
+    expect(s.visible).toBe(true); // Graphics đã tắt từ lâu (PERSIST_POP_MS = 280) nhưng cảnh nổ chưa hết
+    layer.update(4000 + 7 * HU_FRAME_MS);
+    expect(s.visible).toBe(false);
+    expect(layer.persistActive(7)).toBe(false);
+  });
+
+  it("`endPersist gone`: không phát cảnh nổ (khung chờ), mờ tắt rồi thả", () => {
+    const { layer, sprites } = dung({ info: BAY });
+    layer.playPersist(bay());
+    layer.update(2000);
+    layer.endPersist(7, "gone", 2000);
+    layer.update(2000 + HU_FRAME_MS);
+    expect(sprites[0]!.frame).toBe(0);
+    layer.update(2000 + PERSIST_FADE_OUT_MS);
+    expect(sprites[0]!.visible).toBe(false);
+  });
+});
+
+describe("HuLayer: tượng", () => {
+  it("dựng: cỡ cố định (không theo tầm đánh 220), gốc ở chân, độ sâu theo hàng y của chân (đứng như thực thể), vào 0-1 rồi vòng 2..7, ra khung 8 cuối đời", () => {
+    const { layer, sprites } = dung({ info: TRU });
+    const t = zone({ kind: "totem", r: 220, ms: 6000 });
+    expect(layer.playPersist(t)).toBe(true);
+    const s = sprites[0]!;
+    expect(s.last("scale")).toEqual([1]);
+    expect(s.last("origin")).toEqual([88 / 176, 138 / 172]);
+    expect(s.depth).toBe(200 + HU_TOTEM_DEPTH_OFFSET);
+    layer.update(1000 + HU_FRAME_MS);
+    expect(s.frame).toBe(1);
+    layer.update(1000 + 4 * HU_FRAME_MS);
+    expect(s.frame).toBe(4);
+    layer.update(1000 + 6000 - HU_FRAME_MS);
+    expect(s.frame).toBe(8);
+    layer.update(1000 + 6000);
+    expect(s.visible).toBe(false);
+  });
+
+  it("độ sâu của tượng khớp `PERSIST_TOTEM_DEPTH_OFFSET` của PersistLayer", () => {
+    expect(HU_TOTEM_DEPTH_OFFSET).toBe(PERSIST_TOTEM_DEPTH_OFFSET);
   });
 });

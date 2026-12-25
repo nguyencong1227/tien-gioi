@@ -127,24 +127,61 @@ describe("PersistLayer: vùng có sprite HU", () => {
     expect(made[0]!.rec.fillCircles).toBeGreaterThan(0);
   });
 
-  it("bẫy / tượng / hào quang KHÔNG đi theo đường vòng biên dù `huOn` luôn trả true", () => {
-    for (const kind of ["trap", "totem", "aura"] as const) {
-      const { layer, made } = dung({ huOn: () => true });
-      layer.add(plan({ kind }), 0);
-      layer.update(1000);
-      const r = made[0]!.rec;
-      expect(r.fillCircles + r.arcs, kind).toBeGreaterThan(0);
-    }
+  it("hào quang KHÔNG đi theo đường vòng biên dù `huOn` luôn trả true (chưa có tờ HU)", () => {
+    const { layer, made } = dung({ huOn: () => true });
+    layer.add(plan({ kind: "aura" }), 0);
+    layer.update(1000);
+    const r = made[0]!.rec;
+    expect(r.fillCircles + r.arcs).toBeGreaterThan(0);
   });
 
-  it("hết hạn: báo thả sprite của đúng `id`", () => {
+  it("BẪY có sprite: chỉ vòng biên (không nền, không thoi); bẫy nổ thì KHÔNG vẽ vòng nổ / chớp trắng của Graphics (cảnh nổ do sprite)", () => {
+    const { layer, made } = dung({ huOn: () => true });
+    layer.add(plan({ kind: "trap", ms: 8000 }), 0);
+    layer.update(2000);
+    const r = made[0]!.rec;
+    expect(r.fillCircles).toBe(0);
+    expect(r.strokes).toBe(1);
+    expect(r.lines).toEqual([{ width: PERSIST_HU_RING_WIDTH, alpha: PERSIST_HU_RING_ALPHA }]);
+    layer.endOne(1, "pop", 2000);
+    layer.update(2100);
+    expect(made[0]!.rec.fillCircles).toBe(0);
+    expect(made[0]!.rec.strokes).toBeLessThanOrEqual(1);
+  });
+
+  it("BẪY không có sprite: nổ vẽ vòng nổ Graphics như cũ", () => {
+    const { layer, made } = dung({ huOn: () => false });
+    layer.add(plan({ kind: "trap", ms: 8000 }), 0);
+    layer.update(2000);
+    layer.endOne(1, "pop", 2000);
+    layer.update(2100);
+    expect(made[0]!.rec.strokes).toBeGreaterThan(0);
+    expect(made[0]!.rec.fillCircles).toBeGreaterThan(0);
+  });
+
+  it("TƯỢNG có sprite: Graphics chỉ giữ vòng tầm đánh nét đứt (không cột, không quầng); không sprite thì vẽ đủ như cũ", () => {
+    const on = dung({ huOn: () => true });
+    on.layer.add(plan({ kind: "totem", ms: 6000, r: 220 }), 0);
+    on.layer.update(1000);
+    const off = dung({ huOn: () => false });
+    off.layer.add(plan({ kind: "totem", ms: 6000, r: 220 }), 0);
+    off.layer.update(1000);
+    expect(on.made[0]!.rec.arcs).toBeGreaterThan(0); // vòng tầm đánh nét đứt còn
+    expect(on.made[0]!.rec.arcs).toBe(off.made[0]!.rec.arcs);
+    expect(on.made[0]!.rec.fillCircles).toBeLessThan(off.made[0]!.rec.fillCircles); // quầng + lõi sáng của cột bỏ
+  });
+
+  it("hết hạn / `fxEnd`: KHÔNG thả sprite (sprite tự hết theo đời của nó: bẫy nổ sống lâu hơn Graphics để phát đủ cảnh nổ)", () => {
     const dropped: number[] = [];
     const { layer } = dung({ huDrop: (id) => dropped.push(id) });
     layer.add(plan({ id: 5, ms: 1000 }), 0);
     layer.update(500);
-    expect(dropped).toEqual([]);
     layer.update(1000);
-    expect(dropped).toEqual([5]);
+    expect(dropped).toEqual([]);
+    layer.add(plan({ id: 6, kind: "trap", ms: 5000 }), 2000);
+    layer.endOne(6, "pop", 2500);
+    layer.update(2000 + 500 + 300); // quá PERSIST_POP_MS: Graphics của bẫy đã gỡ
+    expect(dropped).toEqual([]);
   });
 
   it("vượt trần chủ (`persistPerPlayerMax`): vùng cũ nhất bị thay, báo thả sprite CỦA CÁI BỊ THAY (không phải cái mới)", () => {

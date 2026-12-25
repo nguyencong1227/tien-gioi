@@ -161,10 +161,11 @@ describe("chuyển bản đồ: hợp đồng (M3 bước 1)", () => {
       "tram_truong_mi_anh",
       "ba_tra_mi_anh",
     ]);
-    // Ma Xà Hoang (#2036 lô 2): hai NPC trạm Hương Hỏa — CHỈ lời thoại + móc truyện, KHÔNG việc phụ
+    // Ma Xà Hoang (#2036 lô 2 + lô ii): hai NPC trạm Hương Hỏa (CHỈ lời thoại) + sứ giả Huệ Nghiêm giao một việc phụ Kim Cương Tự (lô ii, #2820; việc phụ thứ hai để sau)
     expect(npcsOfMap(MA_XA_HOANG_ID).map((n) => n.id)).toEqual([
       "huong_hoa_tram_truong",
       "huong_hoa_mi_dien",
+      "hue_nghiem",
     ]);
     // Linh Viên Sơn (#2499): hai NPC trạm, chỉ lời thoại
     expect(npcsOfMap(LINH_VIEN_SON_ID).map((n) => n.id)).toEqual([
