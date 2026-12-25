@@ -10,7 +10,8 @@
 //   [3] Đổi tủ đồ lookSet -> NV2 thấy LIVE (có RĂNG): inject server-side `soul.wardrobe.owned` một mục ngoại trang (outfit_hac_phong) cho NV1, NV1 mở bảng Ngoại trang
 //       (`?avatar=lop` + `#btn-wardrobe`) chọn ô y phục áp mục code 3 -> lookSet -> server `applyLook` ghi `p.look` -> NV2 (KHÔNG reload) thấy `Player.look` NV1 đổi LIVE.
 //       ĐỘT BIẾN răng: làm `applyLook` KHÔNG ghi `p.look` (server KHÔNG áp lookSet) -> NV2 KHÔNG thấy đổi -> ca [3] ĐỎ; ca [1]/[2] KHÔNG phụ thuộc lookSet nên vẫn XANH.
-//       (Ca [3] RĂNG vào server áp lookSet: assertion `look === L3_STR` chỉ đạt nếu applyLook ghi `p.look`. Đột biến HÌNH THỨC CHƯA chạy — CHỜ cửa sổ máy yên, chạy TRƯỚC khi mở PR; nightly 5x đã xác nhận ca XANH với mã thật.)
+//       (Ca [3] RĂNG vào server áp lookSet: assertion `look === L3_STR` chỉ đạt nếu applyLook ghi `p.look`. ĐỘT BIẾN HÌNH THỨC ĐÃ CHẠY (l233, qua hàng đợi kiểm tra): bỏ ghi `r.p.look` -> ca [3] ĐỎ
+//       ("NV2 KHÔNG thấy Player.look đổi LIVE, thực tế null"), ca [1]/[2] vẫn XANH (biệt lập: chỉ lookSet->applyLook dùng dòng ghi p.look, ca [1]/[2] tạo/reload KHÔNG qua). nightly 5x xác nhận ca XANH với mã thật.)
 // Thoát 0 khi đạt, 1 khi sai. Không lỗi console. Không đụng `server/data/players` thật.
 //
 // Chạy: `npm run build -w client && npm run e2e:look -w server` (cần google-chrome; client/dist phải là bản build mới). MUST import launchChrome (e2e-cdp-wait.test.ts canh).
