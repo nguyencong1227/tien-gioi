@@ -2,6 +2,7 @@
 // Mã đã giao người dùng KHÔNG đổi nghĩa; lô mới nối số ở cuối. Mỗi lô một tệp `ct-<nhóm trùm>.mjs`.
 import { CT_GIAO_YEU } from "./ct-giao-yeu.mjs";
 import { CT_HAN_VUONG } from "./ct-han-vuong.mjs";
+import { CT_HO_PHAP } from "./ct-ho-phap.mjs";
 import { CT_HUNG_VUONG } from "./ct-hung-vuong.mjs";
 import { CT_HUYET } from "./ct-huyet.mjs";
 import { CT_LANG } from "./ct-lang.mjs";
@@ -14,4 +15,5 @@ export const CT_RIENG = {
   ...CT_HUNG_VUONG,
   ...CT_LANG,
   ...CT_HUYET,
+  ...CT_HO_PHAP,
 };

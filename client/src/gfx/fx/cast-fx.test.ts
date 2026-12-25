@@ -120,6 +120,29 @@ describe("planCastFx: số điểm theo ngân sách emitter", () => {
   });
 });
 
+describe("planCastFx: hệ số cỡ hạt của thang hào nhoáng (#2842 lát 2)", () => {
+  it("`scale` hợp lệ được áp lên MỌI điểm, ở mọi hình; vị trí, hướng, trễ, ưu tiên không đổi", () => {
+    for (const shape of SHAPES) {
+      const d = sample(shape);
+      const reach = shape === "ground" ? (d.reach ?? 0) + d.range : d.range;
+      const goc = plan(d.id, { skill: d, range: reach });
+      const lon = plan(d.id, { skill: d, range: reach, scale: 1.4 });
+      expect(lon.length, shape).toBe(goc.length);
+      lon.forEach((p, i) => {
+        expect(p.scale, `${shape} #${i}`).toBe(1.4);
+        const { scale: _bo, ...con } = p;
+        expect(con, `${shape} #${i}`).toEqual(goc[i]);
+      });
+    }
+  });
+  it("thiếu, bằng 1, không dương, không hữu hạn hoặc không phải số: KHÔNG ghi khoá `scale` (điểm y hệt bản cũ)", () => {
+    const goc = plan("hoa_van_kiem");
+    for (const bad of [undefined, 1, 0, -2, Number.NaN, Infinity, "1.4" as unknown as number])
+      expect(plan("hoa_van_kiem", { scale: bad }), String(bad)).toEqual(goc);
+    for (const p of goc) expect("scale" in p).toBe(false);
+  });
+});
+
 describe("planCastFx: hình học theo hình chiêu", () => {
   it("cone: điểm giữa ở 70 % tầm trước mặt, hai đầu cung ở 90 % tầm lệch ± nửa cung", () => {
     const d = def("hoa_van_kiem"); // cone, range 90, arc 0,7 pi
