@@ -2405,9 +2405,9 @@ describe("bản cho game (phương án U) và pha của bẫy / trụ", () => {
     for (let k = 0; k < 4; k++) {
       const f = u("HU-65").ve(k) as Khung;
       expect(dem(f, (_c, a, px, py) => a > 200 && Math.abs(px - nx) < 3 && Math.abs(py - ny) < 3), `${k}`).toBeGreaterThan(3); // prettier-ignore
-      expect(mieng("HU-65", 4)).toBeGreaterThan(mieng("HU-65", k) * 1.5);
+      expect(mieng("HU-65", 4)).toBeGreaterThan(mieng("HU-65", k) * 4);
     }
-    expect(mieng("HU-65", 5)).toBeLessThan(mieng("HU-65", 4));
+    expect(mieng("HU-65", 5)).toBeLessThan(mieng("HU-65", 4) * 0.6); // rồi NGOẠM lại
   });
   it("bản U cho game của chín chiêu: không còn nạn nhân vẽ sẵn, nét hiệu ứng vẫn đủ (#3028)", () => {
     // màu CHỈ người mẫu dùng (da, áo, mũ, thân tà vật) + khung đầu tiên người mẫu hiện
