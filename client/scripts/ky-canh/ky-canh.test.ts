@@ -140,6 +140,50 @@ describe("đồ trong trấn (#2943)", () => {
   });
 });
 
+/** Sạp vải / sạp quả đứng ngay sau người bán của chính nó: nhãn nằm trên mặt sạp là chủ ý, chữ có viền vẫn đọc rõ. */
+const SAP_CUA_NPC = new Set(["sap_vai", "sap_qua"]);
+
+describe("nhãn NPC đọc được giữa đồ trấn (góp ý của B ở #3092)", () => {
+  // khung chữ như `spawnNpcs` vẽ; bề rộng lấy trần đo trong Chrome (tên 8,4 px / chữ, chức danh 6 px / chữ)
+  const khung = (n: (typeof NPCS)[number]) =>
+    [
+      ["tên", n.name.length * 4.2, -51, -33],
+      ["chức danh", n.title.length * 3, -38, -22],
+      ["dấu !", 5, -68, -44],
+    ] as const;
+  it("khung giả định trong test khớp chỗ `spawnNpcs` đặt chữ", () => {
+    const s = fs.readFileSync(new URL("../../src/scenes/WorldScene.ts", import.meta.url), "utf8");
+    const f = s.slice(s.indexOf("private spawnNpcs()"));
+    for (const c of ["0, -42, npc.name", "0, -30, npc.title", '0, -56, "!"'])
+      expect(f).toContain(c);
+  });
+  it.each(TRAN)("%s: không vật nào đè lên chữ, vật đứng sau chiếm dưới 12%% khung chữ", (id) => {
+    const { data, sheet } = SINH.get(id)!;
+    for (const n of NPCS.filter((n) => (n.mapId ?? "lac_ha") === banDo(id)))
+      for (const m of data.vat) {
+        if (SAP_CUA_NPC.has(m.v)) continue;
+        const { neo, o } = data.khung[m.v]!;
+        for (const [ten, nua, tren, duoi] of khung(n)) {
+          let max = 0;
+          for (const [fx, fy, fw, fh] of o) {
+            let phu = 0;
+            for (let j = 0; j < fh; j++)
+              for (let i = 0; i < fw; i++) {
+                const x = m.x + (i - (m.lat ? fw - neo[0] : neo[0])) * 2 - n.x;
+                const y = m.y + (j - neo[1]) * 2 - n.y;
+                if (Math.abs(x) < nua && y > tren && y < duoi)
+                  if (sheet.alpha(fx + (m.lat ? fw - 1 - i : i), fy + j) > 127) phu++;
+              }
+            max = Math.max(max, (phu * 4) / (nua * 2 * (duoi - tren)));
+          }
+          const noi = `${m.v} ở ${m.x / TILE},${m.y / TILE} với ${ten} của ${n.name}`;
+          if (typeof m.z === "number" && m.z > n.y) expect(max, `đè lên: ${noi}`).toBe(0);
+          else expect(max, `nằm sau: ${noi}`).toBeLessThan(0.12);
+        }
+      }
+  });
+});
+
 describe("chỗ đặt", () => {
   it.each(MAPS.filter((id) => !TRAN.includes(id)))(
     "%s: không điểm đặc nào của vật đứng (đảo, cổng, kiếm...) nằm trên ô người chơi tới được",
