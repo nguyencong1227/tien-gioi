@@ -55,7 +55,7 @@ const cau = (n, r, C, fn = () => 0) =>
   });
 
 // ---- KIM: phi luân bốn lưỡi, xoay một phần tư vòng mỗi chu kỳ (bốn lưỡi giống nhau nên khép)
-const KIM = [0xfffbe0, 0xf4d874, 0xc89838, 0x6e4a18];
+export const KIM = [0xfffbe0, 0xf4d874, 0xc89838, 0x6e4a18];
 function danKim(m, k) {
   for (const [s, L] of [
     [-3.2, 24],
@@ -115,8 +115,8 @@ function trungKim(m, q) {
 }
 
 // ---- MỘC: hạt gai, hai lá cuốn phía sau
-const MOC = [0xdcffa8, 0x8cd858, 0x4c9038, 0x24501c];
-const la = (m, x, y, g, r, a = 255) =>
+export const MOC = [0xdcffa8, 0x8cd858, 0x4c9038, 0x24501c];
+export const la = (m, x, y, g, r, a = 255) =>
   mang(
     m,
     [
@@ -163,8 +163,8 @@ function trungMoc(m, q) {
 }
 
 // ---- THUỶ: giọt nước đầu tròn, đuôi chẻ hai dòng, bọt khí rơi lại
-const THUY = [0xf0fcff, 0x9cd8ff, 0x4a90e2, 0x1c4490];
-const bot = (m, x, y, r, a) =>
+export const THUY = [0xf0fcff, 0x9cd8ff, 0x4a90e2, 0x1c4490];
+export const bot = (m, x, y, r, a) =>
   m.to((u, v) => {
     const d = hypot(u - x, v - y);
     return d > r ? null : [d > r - 1 ? THUY[1] : THUY[2], d > r - 1 ? a : a * 0.45];
@@ -207,7 +207,7 @@ function trungThuy(m, q) {
 }
 
 // ---- HOẢ: cầu lửa, ba lưỡi lửa liếm ngược, tàn đỏ
-const HOA = [0xfffbd0, 0xffd048, 0xf87828, 0xb42818];
+export const HOA = [0xfffbd0, 0xffd048, 0xf87828, 0xb42818];
 function danHoa(m, k) {
   duoi(m, k, 30, 5, 3.4, 0, [HOA[2], HOA[2], HOA[3]], 0.95);
   duoi(m, k, 20, 2.8, 3.2, 2.1, [HOA[1], HOA[1], HOA[2]], 1, -2.4);
@@ -243,8 +243,8 @@ function trungHoa(m, q) {
 }
 
 // ---- THỔ: tảng đá nhiều mặt lăn tròn, bụi và sỏi
-const THO = [0xf4dcaa, 0xd0a468, 0x966c3c, 0x553a1e];
-const cuc = (m, x, y, r, g, a = 255) =>
+export const THO = [0xf4dcaa, 0xd0a468, 0x966c3c, 0x553a1e];
+export const cuc = (m, x, y, r, g, a = 255) =>
   mang(
     m,
     [0, 1, 2, 3, 4].map((i) => [...doi(x, y, g + (i * TAU) / 5, r * (0.8 + 0.3 * bam(i, 5))), 1]),
@@ -296,7 +296,7 @@ function trungTho(m, q) {
 }
 
 // ---- PHONG: lưỡi gió trăng khuyết, bụng lưỡi phía trước, vệt xé kéo từ hai mũi
-const PHONG = [0xffffff, 0xc4f8e0, 0x78cca8, 0x2c7460];
+export const PHONG = [0xffffff, 0xc4f8e0, 0x78cca8, 0x2c7460];
 function danPhong(m, k) {
   const nhip = sin((k / N) * TAU);
   for (const s of [-1, 1])
@@ -370,8 +370,8 @@ function trungPhong(m, q) {
 }
 
 // ---- BĂNG: mũi tinh thể hai mảnh, vụn băng hình thoi lấp lánh phía sau
-const BANG = [0xffffff, 0xc8f4ff, 0x68bce8, 0x2a5c9c];
-const thoi = (m, x, y, g, L, r, a = 255, v0 = null) =>
+export const BANG = [0xffffff, 0xc8f4ff, 0x68bce8, 0x2a5c9c];
+export const thoi = (m, x, y, g, L, r, a = 255, v0 = null) =>
   mang(
     m,
     [
@@ -437,7 +437,7 @@ function trungBang(m, q) {
 }
 
 // ---- ÂM: khối khí tím có hốc mắt, hai dải khí quấn, bong bóng độc vỡ
-const AM = [0xf4d8ff, 0xb884ec, 0x74489c, 0x34184c];
+export const AM = [0xf4d8ff, 0xb884ec, 0x74489c, 0x34184c];
 function danAm(m, k) {
   duoi(m, k, 28, 3.8, 4.4, 0, [AM[1], AM[2], AM[3]]);
   duoi(m, k, 25, 2.6, 4.4, PI, [AM[0], AM[1], AM[2]], 0.9);
