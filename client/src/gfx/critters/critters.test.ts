@@ -103,6 +103,19 @@ describe("chỗ ở", () => {
     },
   );
 
+  it("ô không có nước thì cá nhường chỗ: thêm cá không làm vắng ô nào", () => {
+    const map = getMap("lac_ha")!;
+    const [ca, se] = [rowOf("SV-08"), rowOf("SV-02")];
+    let n = 0;
+    for (let y = 0; y * CRITTER_CELL < map.worldH; y++)
+      for (let x = 0; x * CRITTER_CELL < map.worldW; x++)
+        if (homeAt(map, [se], x, y)) {
+          n++;
+          expect(homeAt(map, [ca, se], x, y), `ô ${x}, ${y}`).not.toBeNull();
+        }
+    expect(n).toBeGreaterThan(5);
+  });
+
   it("thỏ tuyết không ở bản đồ có quái Linh Thố (khỏi nhầm cảnh với quái)", () => {
     for (const id of CRITTER_ROWS[rowOf("SV-04")]!.maps)
       expect(getMap(id)!.monsterCapOf("tho")).toBe(0);
