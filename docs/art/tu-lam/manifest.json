@@ -3779,7 +3779,31 @@
           "chu": "U",
           "ten": "đảo bay ba tầng",
           "anh": "KC-01/U.webp",
-          "chu_thich": "quay trong game trên hồ tây bắc: cổng trời, thác đổ xuống mây, xích neo đảo, cầu xích, bậc mây, trận truyền tống. Mặt đảo vẽ sẵn để sau này đi lên được. Bậc Thấp không có",
+          "chu_thich": "quay trong game trên hồ tây bắc: cổng trời, thác đổ xuống mây, xích neo đảo. Lối lên: cầu xích từ bờ đông, rồi hai cầu mây; ba đảo lớn đứng yên để đi được. Bậc Thấp không có",
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KC-02": {
+      "doi_tuong": "Kỳ cảnh Kiếm Trạch: kiếm khổng lồ và Kiếm Đài",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "kiếm trủng",
+          "anh": "KC-02/U.webp",
+          "chu_thich": "quay trong game ở khối đá phía đông: kiếm khổng lồ bị xích trấn, kiếm gãy, kiếm bay lượn vòng, vết chém xé đất. Hồ đông bắc có thêm Kiếm Đài lơ lửng. Bậc Thấp không có",
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KC-03": {
+      "doi_tuong": "Kỳ cảnh U Hồn Điện: tháp hồn và sông hồn",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "điện hồn lơ lửng",
+          "anh": "KC-03/U.webp",
+          "chu_thich": "quay trong game ngay phía bắc trấn: tháp hồn vỡ thành từng tầng lơ lửng, chính điện đổ nát trôi trên hồ, sông hồn chảy qua đường nối hai hồ, đèn hồn trôi. Bậc Thấp không có",
           "ngay": "2026-12-25"
         }
       ]

@@ -21,6 +21,7 @@ import { TelegraphLayer } from "../gfx/fx/telegraph-layer";
 import { WARN_MAX_MS } from "../gfx/fx/telegraph";
 import { PBoltLayer } from "../gfx/fx/pbolt-layer";
 import { WindupLayer, type WindupWatchResult } from "../gfx/fx/windup-layer";
+import { headClear } from "../gfx/fx/head-clear";
 import { PersistLayer, type PersistAnchor } from "../gfx/fx/persist-layer";
 import { browserHuIoDeps, createHuTextureIo } from "../gfx/fx/hu-io";
 import { HuLayer } from "../gfx/fx/hu-layer";
@@ -157,7 +158,7 @@ import {
   privateTilesetUrl,
   tilesetKeyFor,
 } from "../gfx/private-tileset";
-import { groundHalf, groundIdOf, groundWanted, wavesWanted } from "../gfx/ground/ground-gate";
+import { groundHalf, groundWanted, wavesWanted } from "../gfx/ground/ground-gate";
 import type { GroundLayer } from "../gfx/ground/ground-layer";
 import { kyCanhWanted } from "../gfx/ky-canh/ky-canh-gate";
 import type { KyCanhLayer } from "../gfx/ky-canh/ky-canh-layer";
@@ -1108,6 +1109,7 @@ export class WorldScene extends Phaser.Scene {
       this.applyFog();
       this.syncMotionTier();
       this.ground?.setHalf(groundHalf(getQuality().tier));
+      this.syncKyCanh();
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off("resize", this.applyCameraFrame, this);
@@ -1751,7 +1753,7 @@ export class WorldScene extends Phaser.Scene {
           .setDepth(s.y),
       );
     }
-    this.startGround(groundIdOf(id, mapArtId(id)));
+    this.startGround(mapArtId(id), id);
     this.startKyCanh(id);
     this.buildOccluders();
     this.startScenery();
@@ -1759,8 +1761,8 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /** Nền tự nhiên (mục 100): tải chunk vẽ nền khi vùng này dùng, rồi dựng lớp mảnh. Tải lỗi / vùng chưa có bảng màu thì giữ lớp ô nền như cũ. */
-  private startGround(groundId: string) {
-    if (!groundWanted(window.location.search, groundId)) return;
+  private startGround(groundId: string, mapId: string) {
+    if (!groundWanted(window.location.search, groundId, mapId)) return;
     const seq = ++this.groundSeq;
     void import("../gfx/ground/ground-pack")
       .then(({ createGround }) => {
@@ -1771,11 +1773,27 @@ export class WorldScene extends Phaser.Scene {
       .catch(() => {});
   }
 
+  /** Đổi bậc đồ hoạ giữa chừng: xuống bậc Thấp thì gỡ kỳ cảnh ngay (bộ nhớ hình bậc này sát trần), lên lại thì dựng. */
+  private syncKyCanh() {
+    const id = this.map.def.id;
+    const muon =
+      this.visualLayers.length > 0 && kyCanhWanted(window.location.search, id, getQuality().tier);
+    if (!muon) {
+      this.kyCanh?.destroy();
+      this.kyCanh = undefined;
+    } else if (!this.kyCanh) this.startKyCanh(id);
+  }
+
   /** Kỳ cảnh (#2964): nạp lười chunk + ảnh khi bản đồ có và được xem; lỗi thì bản đồ như cũ. */
   private startKyCanh(id: string) {
     if (!kyCanhWanted(window.location.search, id, getQuality().tier)) return;
     const seq = this.groundSeq;
-    const con = () => seq === this.groundSeq && this.sys.isActive() && this.map.def.id === id;
+    const con = () =>
+      seq === this.groundSeq &&
+      this.sys.isActive() &&
+      this.map.def.id === id &&
+      !this.kyCanh && // đổi bậc qua lại lúc đang tải: chỉ giữ lớp đầu tiên
+      kyCanhWanted(window.location.search, id, getQuality().tier);
     void import("../gfx/ky-canh/ky-canh-layer")
       .then(({ taiKyCanh }) => taiKyCanh(this, id, con))
       .then((l) => (con() ? (this.kyCanh = l ?? undefined) : l?.destroy()))
@@ -6310,7 +6328,9 @@ export class WorldScene extends Phaser.Scene {
   private fxSlash(x: number, y: number, angle: number, color: number, scale = 1, mine = false) {
     const g = this.slashPool.pop() ?? this.add.graphics();
     g.clear();
-    g.setPosition(x, y - 8)
+    // nhìn LÊN thì vệt nâng thêm `headClear` để nằm trước mặt, trên đầu (mục 106.4)
+    const nang = headClear(angle);
+    g.setPosition(x, y - 8 - nang)
       .setDepth(y + 1)
       .setAlpha(1)
       .setScale(1)
@@ -6330,7 +6350,7 @@ export class WorldScene extends Phaser.Scene {
       this.playFxPoints(
         planSlashEdges(
           x,
-          y,
+          y - nang,
           angle,
           SKILLS.slash.range,
           SKILLS.slash.arc,
