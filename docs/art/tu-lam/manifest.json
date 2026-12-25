@@ -3441,6 +3441,18 @@
         }
       ]
     },
+    "NUOC-01": {
+      "doi_tuong": "Nước động trên nền tự nhiên (mọi vùng có nước lỏng)",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "bọt vỗ bờ và lăn tăn",
+          "anh": "NUOC-01/U.webp",
+          "chu_thich": "chụp trong game ở Triều Khư, cùng một chỗ: TRÊN nền đứng yên, DƯỚI có nước động (bọt trôi chậm vào bờ rồi tan, vệt lăn tăn ngoài xa). Bậc Thấp và chế độ giảm chuyển động không có",
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "NV-01": {
       "phuong_an": [
         {

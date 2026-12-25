@@ -7,6 +7,7 @@
 ### Người chơi
 - **Nền bản đồ tự nhiên cho đủ 15 bản đồ (M, #2827, mục 100; chờ người dùng duyệt, game chưa đổi):** thêm 14 vùng sau Triều Khư, mỗi vùng một chất nền riêng (cỏ, tuyết và hồ băng, cồn cát, đất nứt, tro). Xem bằng `?diahinh=1`; đồ hoạ bậc Thấp và Vừa dùng nền nửa độ phân giải, đổi bậc giữa chừng thì nền tự vẽ lại.
 - **Bí cảnh Linh Hư có nền tự nhiên và cây đá mới (M, #2885; chờ người dùng duyệt, game chưa đổi):** sắc lam ngọc riêng, hồ linh khí trong và sâu, cây và đá mượn của Triều Khư. Xem bằng `?diahinh=1`.
+- **Nước động trên nền tự nhiên (M, #2886; chờ người dùng duyệt, game chưa đổi):** bọt trắng trôi vào đúng bờ rồi tan, vệt lăn tăn ngoài xa. Không có ở đồ hoạ bậc Thấp, khi giảm chuyển động và ở hồ đóng băng. Xem bằng `?diahinh=1&songbo=1`.
 - **Mười hai áo bào có hình riêng khi mặc (I, #2839, người dùng duyệt 25/12):** Thố Nhung Bào, Hắc Hổ Bào, Quy Giáp Bào, Xích Lân Bào, Giao Lân Bào, Bào Huyết Nguyệt... hiện đúng hoạ tiết của món đồ trên nhân vật, thay cho bộ chung theo bậc. Màu nhuộm và ngoại trang vẫn được ưu tiên.
 - **Tám NPC ở Uy Vân Kinh và Bến Vong Xuyên có hình mới (I, #2839, người dùng duyệt 25/12):** Lạc Thanh Sơn, Lỗ Trọng, Đàm bà, Cố Tẫn, Thanh Tố, Tạ Hoài Chu, Mặc Lão Thiết và Hải Lão Thiết.
 - **Tủ đồ không còn ghi nhầm "Chưa có hình riêng" (I, #2845):** y phục, mũ, áo choàng, phụ kiện ngoại trang đã có hình nên lời nhắc này chỉ còn hiện ở món thật sự chưa có hình.
