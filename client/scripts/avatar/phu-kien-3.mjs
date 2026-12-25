@@ -80,6 +80,7 @@ export const PHU_KIEN_3 = {
       cheo,
       phat,
       buoc,
+      khep,
       uon,
       khoetThan,
       khoetTay,
@@ -88,14 +89,16 @@ export const PHU_KIEN_3 = {
       const s = truoc && !cheo ? 1 : -1;
       const [x, y] = [hong.x + s * (ngang ? 2 : truoc ? 3 : 1) * k, hong.y];
       const b = ngang ? buoc : 0;
+      // sát mép ô thì đuôi cuộn gần người hơn, không bị ép thành vệt thẳng ở mép
+      const e = khep(x, s, 15 * k + b + Math.abs(phat) * 1.4, 2.4 * k);
       uon(
         [
           [x, y, 2.8 * k, MAIN],
-          [x + s * (6 * k + b), y + 9 * k, 2.8 * k, MAIN],
-          [x + s * (11 * k + b + phat * 0.6), y + 11 * k, 2.2 * k, MAIN],
-          [x + s * (14.5 * k + b + phat), y + 7 * k, 1.7 * k, MAIN],
-          [x + s * (15 * k + b + phat * 1.4), y + 2 * k, 2.4 * k, SUB],
-          [x + s * (14 * k + b + phat * 1.8), y - 2 * k, 0.8 * k, SUB],
+          [x + s * e * (6 * k + b), y + 9 * k, 2.8 * k, MAIN],
+          [x + s * e * (11 * k + b + phat * 0.6), y + 11 * k, 2.2 * k, MAIN],
+          [x + s * e * (14.5 * k + b + phat), y + 7 * k, 1.7 * k, MAIN],
+          [x + s * e * (15 * k + b + phat * 1.4), y + 2 * k, 2.4 * k, SUB],
+          [x + s * e * (14 * k + b + phat * 1.8), y - 2 * k, 0.8 * k, SUB],
         ],
         sau ? 80 : 40,
         71,
