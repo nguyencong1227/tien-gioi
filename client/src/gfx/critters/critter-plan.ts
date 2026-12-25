@@ -25,6 +25,8 @@ export interface Habit {
   /** Tốc độ đi dạo / lúc giật mình (px/s). */
   walk: number;
   flee: number;
+  /** Luôn có bóng dưới chân (con trắng trên nền tuyết). */
+  shade?: boolean;
   /** Chỉ ở trên cạn gần nước. */
   shore?: boolean;
 }
@@ -34,7 +36,7 @@ export const HABITS: Readonly<Record<string, Habit>> = {
   "SV-01": { mode: "flit", walk: 34, flee: 80 },
   "SV-02": { mode: "fly", walk: 0, flee: 170 },
   "SV-03": { mode: "fly", walk: 0, flee: 160 },
-  "SV-04": { mode: "run", walk: 70, flee: 210 },
+  "SV-04": { mode: "run", walk: 70, flee: 210, shade: true },
   "SV-05": { mode: "run", walk: 34, flee: 120, shore: true },
   "SV-06": { mode: "run", walk: 60, flee: 220 },
   "SV-07": { mode: "flit", walk: 55, flee: 130, shore: true },
@@ -151,6 +153,9 @@ export class Critter {
   left: boolean;
   /** `rest` nghỉ, `walk` đi dạo, `flee` chạy trốn, `glide` cá lượn dưới nước, `up` bay đi, `away` vắng, `down` bay về. */
   state: "rest" | "walk" | "flee" | "glide" | "up" | "away" | "down" = "rest";
+  /** Vẽ bóng cả khi đứng dưới đất. */
+  readonly shade: boolean;
+  private fled = false;
   private since: number;
   private until: number;
   private fx = 0;
@@ -171,6 +176,7 @@ export class Critter {
     this.y = home.y;
     this.id = home.x * 7919 + home.y;
     this.habit = HABITS[CRITTER_ROWS[home.row]!.code]!;
+    this.shade = this.habit.shade === true;
     this.left = this.roll() < 0.5;
     this.since = now;
     this.until = now + this.roll() * 3000;
@@ -195,6 +201,7 @@ export class Critter {
   }
 
   private rest(now: number): void {
+    this.fled = false;
     this.state = "rest";
     this.since = now;
     this.until = now + (this.habit.mode === "flit" ? 600 : 2200) + this.roll() * 3200;
@@ -220,8 +227,10 @@ export class Critter {
         const x = this.x + Math.cos(a0 + t) * d;
         const y = this.y + Math.sin(a0 + t) * d;
         if (mode === "swim") {
-          if (clearPath(this.map, this.x, this.y, x, y, canSwim))
+          if (clearPath(this.map, this.x, this.y, x, y, canSwim)) {
+            this.fled = true;
             return this.go("glide", x, y, now, (d / flee) * 1000);
+          }
         } else if (
           canLive(this.map, x, y) &&
           (mode === "flit" || clearPath(this.map, this.x, this.y, x, y))
@@ -267,7 +276,11 @@ export class Critter {
     const { mode } = this.habit;
     const row = CRITTER_ROWS[this.home.row]!;
     const near = Math.hypot(this.x - px, this.y - py) < SCARE_DIST;
-    if (near && (this.state === "rest" || this.state === "walk")) this.flee(now, px, py);
+    const calm =
+      this.state === "rest" ||
+      (this.state === "walk" && mode !== "swim") || // cá đang quẫy thì quẫy cho xong
+      (this.state === "glide" && !this.fled);
+    if (near && calm) this.flee(now, px, py);
     else if (this.state === "rest" && now >= this.until) this.stroll(now, px, py);
     else if (
       this.state === "away" &&

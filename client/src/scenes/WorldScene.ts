@@ -147,6 +147,7 @@ import {
 import { groundHalf, groundIdOf, groundWanted, wavesWanted } from "../gfx/ground/ground-gate";
 import type { GroundLayer } from "../gfx/ground/ground-layer";
 import { CritterHost } from "../gfx/critters/critter-gate";
+import { WeatherArt } from "../gfx/weather-art/weather-gate";
 import { arenaSceneryCatalog, buildsVisualInPlace, visualFromTiles } from "../gfx/arena-visual";
 import { planTileTint, styleIdFor, styleKeyOf, styleOf } from "../gfx/map-style";
 import { lairLabel, townSubLabel } from "../gfx/map-labels";
@@ -821,6 +822,8 @@ export class WorldScene extends Phaser.Scene {
   private groundSeq = 0;
   /** Sinh vật nền (#2901, công tắc `?sinhvat=1`): tự tải, tự dựng lại khi đổi bản đồ. */
   critters = new CritterHost(window.location.search);
+  /** Hạt thời tiết tự làm + mưa (#2901, công tắc `?thoitiet=1` / `mua`). */
+  private weatherArt = new WeatherArt(window.location.search);
   /** Cây nguyên khối của lớp hình Tiled (mục 73): mỗi ô thân cây là một sprite neo ở gốc, xếp lớp theo y */
   private visualTrees: Phaser.GameObjects.Image[] = [];
   /** Hình vật đặt tay (`MapDef.props`, #2663): sống tới khi đổi bản đồ, không dựng lại cùng nền. */
@@ -1379,11 +1382,13 @@ export class WorldScene extends Phaser.Scene {
   private emitWeather(now: number) {
     if (this.weatherPaused) return;
     const prof = getQuality();
+    const view = this.cameras.main.worldView;
+    if (this.weatherArt.step(this, this.fx, this.map.def.id, prof, view, now)) return;
     const plan = planWeather(
       styleOf(this.styleId()).weather,
       prof.weather,
       prof.reducedMotion,
-      this.cameras.main.worldView,
+      view,
       now,
       this.weatherNextAt,
     );
