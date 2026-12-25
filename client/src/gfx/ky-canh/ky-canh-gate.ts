@@ -4,6 +4,7 @@ import type { Tier } from "../quality";
 /** Tờ kỳ cảnh đã có: id bản đồ, hoặc `<id>-tran` = đồ trong trấn (#2943) của vùng đã có kỳ cảnh, duyệt và bật riêng. */
 export const KY_CANH_MAPS: readonly string[] = [
   "am_suong",
+  "bi_canh_linh_hu",
   "hac_phong",
   "han_van",
   "ho_lam_hai",

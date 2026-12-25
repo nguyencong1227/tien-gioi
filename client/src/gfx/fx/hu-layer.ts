@@ -38,6 +38,9 @@ export const HU_PERSIST_DEPTH = -3;
 /** Trần số sprite giữ trong pool (dư thì huỷ): đủ cho mười người cùng tung chiêu. */
 export const HU_POOL_MAX = 24;
 
+/** Độ đục của dư ảnh 1, 2, 3 (`docs/THANG_HAO_NHOANG.md` mục 6). */
+export const HU_GHOST_ALPHA: readonly number[] = [0.33, 0.24, 0.15];
+
 /** Số khung hiện lúc `elapsed` ms kể từ đầu (kẹp khung cuối); `-1` khi đã hết giờ. */
 export function huFrameAt(elapsed: number, frames: number, frameMs: number): number {
   if (!(frames > 0) || !(frameMs > 0) || !Number.isFinite(elapsed)) return -1;
@@ -66,6 +69,8 @@ export interface HuPlayArgs {
   range: number;
   mine: boolean;
   now: number;
+  /** Số dư ảnh của thang hào nhoáng (`spectacleOf(...).duAnh`, #2842): bản mờ phát TRỄ 1..n khung; thiếu = 0 */
+  ghosts?: number;
 }
 
 interface Item {
@@ -185,25 +190,31 @@ export class HuLayer {
       this.limited++;
       return false;
     }
-    this.d.textures.pin(a.skill, plan.durationMs + HU_PIN_MARGIN_MS);
-    const s = this.take(tex.key);
-    s.setPosition(plan.x, plan.y)
-      .setOrigin(plan.originX, plan.originY)
-      .setRotation(plan.rotation)
-      .setScale(plan.scale)
-      .setDepth(a.shape === "ground" ? HU_GROUND_DEPTH : a.y + 1)
-      .setAlpha(1)
-      .setVisible(true)
-      .setActive(true);
-    s.setFrame(0);
-    this.active.push({
-      s,
-      key: tex.key,
-      start: a.now,
-      frames: plan.frames,
-      frameMs: plan.frameMs,
-      frame: 0,
-    });
+    const ghosts = Math.min(HU_GHOST_ALPHA.length, Math.max(0, a.ghosts ?? 0));
+    this.d.textures.pin(a.skill, plan.durationMs + ghosts * plan.frameMs + HU_PIN_MARGIN_MS);
+    const depth = a.shape === "ground" ? HU_GROUND_DEPTH : a.y + 1;
+    // dư ảnh trước, hình chính sau (vẽ trên): dư ảnh `i` ẩn tới giờ của nó rồi phát lại đúng các khung đó (`pending` như đoạn chuỗi)
+    for (let i = ghosts; i >= 0; i--) {
+      const s = this.take(tex.key);
+      s.setPosition(plan.x, plan.y)
+        .setOrigin(plan.originX, plan.originY)
+        .setRotation(plan.rotation)
+        .setScale(plan.scale)
+        .setDepth(i ? depth - 0.01 * i : depth)
+        .setAlpha(i ? HU_GHOST_ALPHA[i - 1]! : 1)
+        .setVisible(i === 0)
+        .setActive(true);
+      s.setFrame(0);
+      this.active.push({
+        s,
+        key: tex.key,
+        start: a.now + i * plan.frameMs,
+        frames: plan.frames,
+        frameMs: plan.frameMs,
+        frame: 0,
+        pending: i > 0,
+      });
+    }
     this.played++;
     return true;
   }
