@@ -18,7 +18,8 @@
    "nu"
   ],
   "boots": [
-   "1"
+   "1",
+   "3"
   ],
   "cloak": [
    "2",
@@ -31,7 +32,13 @@
    "3",
    "4",
    "5",
-   "6"
+   "6",
+   "7",
+   "8",
+   "9",
+   "10",
+   "11",
+   "12"
   ],
   "hair": [
    "1",
@@ -41,7 +48,13 @@
    "5",
    "6",
    "7",
-   "8"
+   "8",
+   "9",
+   "10",
+   "11",
+   "12",
+   "13",
+   "14"
   ],
   "hat": [
    "1",
@@ -50,15 +63,53 @@
    "4"
   ],
   "outfit": [
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8",
+   "9",
+   "10",
+   "11",
+   "12",
+   "bao_hao_quang",
+   "bao_huyet_nguyet",
+   "bao_khoi_giap",
+   "bao_lan_giao",
+   "bao_sa_giap",
    "dao_bao",
+   "giao_lan_bao",
+   "hac_ho_bao",
+   "han_lang_bao",
    "kim_van",
    "phap_y",
+   "quy_giap_bao",
+   "suong_ho_bao",
+   "tho_nhung_bao",
    "tien_bao",
    "vai_tho",
-   "vu_y"
+   "vu_y",
+   "xich_lan_bao"
   ],
   "weapon": [
-   "1"
+   "1",
+   "4",
+   "5",
+   "6",
+   "7",
+   "hac_giao_kiem",
+   "hac_ho_kiem",
+   "han_vu_kiem",
+   "huyen_quy_kiem",
+   "kiem_giac_giao",
+   "kiem_hat_vi",
+   "kiem_nanh_nguyet",
+   "kiem_pha_an",
+   "kiem_tan_y",
+   "lang_nha_kiem",
+   "suong_vu_kiem",
+   "xich_mang_kiem"
   ]
  }
 }

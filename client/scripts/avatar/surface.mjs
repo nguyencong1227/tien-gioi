@@ -177,33 +177,37 @@ export function decodePNG(buf) {
   };
   for (let y = 0; y < h; y++) {
     const ft = raw[y * (bpl + 1)];
+    if (ft === 0) {
+      // dòng không lọc (mọi tờ do `toPNGBang` ghi): chép thẳng
+      px.set(raw.subarray(y * (bpl + 1) + 1, (y + 1) * (bpl + 1)), y * bpl);
+      continue;
+    }
     for (let i = 0; i < bpl; i++) {
       const x = raw[y * (bpl + 1) + 1 + i];
       const a = i >= n ? px[y * bpl + i - n] : 0;
       const b = y ? px[(y - 1) * bpl + i] : 0;
       const c = y && i >= n ? px[(y - 1) * bpl + i - n] : 0;
       const v =
-        ft === 0
-          ? x
-          : ft === 1
-            ? x + a
-            : ft === 2
-              ? x + b
-              : ft === 3
-                ? x + ((a + b) >> 1)
-                : x + paeth(a, b, c);
+        ft === 1 ? x + a : ft === 2 ? x + b : ft === 3 ? x + ((a + b) >> 1) : x + paeth(a, b, c);
       px[y * bpl + i] = v & 255;
     }
   }
+  // ghi từng byte, không `set(subarray())`: hai mảng con mỗi điểm làm `check:budget` chậm hàng giây
+  const d = out.data;
   if (n === 3)
-    for (let i = 0; i < w * h; i++) {
-      out.data.set(px.subarray(i * 3, i * 3 + 3), i * 4);
-      out.data[i * 4 + 3] = 255;
+    for (let i = 0, o4 = 0, o3 = 0; i < w * h; i++, o4 += 4, o3 += 3) {
+      d[o4] = px[o3];
+      d[o4 + 1] = px[o3 + 1];
+      d[o4 + 2] = px[o3 + 2];
+      d[o4 + 3] = 255;
     }
   if (n === 1)
-    for (let i = 0; i < w * h; i++) {
-      out.data.set(bang.subarray(px[i] * 3, px[i] * 3 + 3), i * 4);
-      out.data[i * 4 + 3] = trong[px[i]] ?? 255;
+    for (let i = 0, o4 = 0; i < w * h; i++, o4 += 4) {
+      const m = px[i] * 3;
+      d[o4] = bang[m];
+      d[o4 + 1] = bang[m + 1];
+      d[o4 + 2] = bang[m + 2];
+      d[o4 + 3] = trong[px[i]] ?? 255;
     }
   return out;
 }

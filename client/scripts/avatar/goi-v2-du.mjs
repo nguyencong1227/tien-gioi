@@ -2,7 +2,7 @@
 //   node client/scripts/avatar/goi-v2-du.mjs            chỉ ĐO (KB tải, MiB giải mã nguyên ô / cắt lề), không ghi gì
 //   node client/scripts/avatar/goi-v2-du.mjs <thư mục>  đo và ghi gói
 //   thêm `--vet`: ghi cả sáu tờ vệt mới (texture GPU, 1,4 MB nếu nạp hết): vào `fx/`, riêng gói trong game thì vào `assets/avatar-v2-fx/`
-//   thêm `--lo 1` (1-4: chỉ các món tới hết lô đó, `LO`) và `--nhom co_ban,chieu` (chỉ các nhóm tờ đó)
+//   thêm `--lo 1` (1-5: chỉ các món tới hết lô đó, `LO`) và `--nhom co_ban,chieu` (chỉ các nhóm tờ đó)
 // Gói ghi ra có `anchors.json` (bảng neo chung) và `manifest.json` (món nào CÓ ĐỦ tờ v2: client chọn gói theo ngoại hình, B ở #2987).
 // Món mà mã vẽ đã KHÁC tờ đang trong game (vẽ lại, phương án mới chưa duyệt) thì báo tên và KHÔNG ghi: hình chưa duyệt không được lọt vào gói.
 // Mỗi giới một tiến trình con để nhanh gấp đôi; các món cùng giới vẽ chung một lần dựng khung.
@@ -66,7 +66,18 @@ export function cachVe(tep) {
   return null;
 }
 
-/** Thứ tự đưa vào game (B chốt ở #2987): bộ mặc định, bộ ô đầu + phụ kiện cơ bản, y phục và hài, rồi mọi món còn lại. */
+/** Mã ngoại trang đang có trong game theo lớp, đọc thẳng `COSMETICS` (tệp .mjs không import được .ts): món mới mở bán tự vào lô 3. */
+export const MA_BAN = (() => {
+  const chu = fs.readFileSync(new URL("../../../shared/src/cosmetics.ts", import.meta.url), "utf8");
+  const ra = {};
+  for (const [, o, ma] of chu.matchAll(/slot: "(\w+)",\s*code: (\d+)/g))
+    (ra[o === "weaponSkin" ? "weapon" : o] ??= new Set()).add(ma);
+  return ra;
+})();
+/**
+ * Thứ tự đưa vào game (B chốt ở #2987): 1 bộ mặc định; 2 bộ ô đầu + phụ kiện cơ bản; 3 mọi món còn lại người chơi MẶC ĐƯỢC
+ * (trang bị rơi / rèn, mã chữ; ngoại trang có trong `COSMETICS`); 4 y phục chưa mở bán; 5 các món khác chưa mở bán.
+ */
 const so = (m, a, b) => /^\d+$/.test(m) && +m >= a && +m <= b;
 export function loCua(tep) {
   const m = /^([a-z]+)(?:-(.+?))?(?:-(?:nam|nu|back|front))?\.png$/.exec(tep);
@@ -74,7 +85,8 @@ export function loCua(tep) {
   if (lop === "body" || (lop === "outfit" ? OUTFIT_BAC.includes(ma) : ["boots", "hair", "face", "weapon"].includes(lop) && ma === "1")) return 1; // prettier-ignore
   const co = { hair: [2, 8], face: [2, 6], hat: [1, 4], accessory: [1, 6], cloak: [2, 4] }[lop];
   if (co && so(ma, ...co)) return 2;
-  return lop === "outfit" || lop === "boots" ? 3 : 4;
+  if (!/^\d+$/.test(ma) || MA_BAN[lop]?.has(ma)) return 3;
+  return lop === "outfit" ? 4 : 5;
 }
 /** Bảng kê `manifest.json`: `mon[lớp]` = các mã có đủ MỌI tờ (hai giới, sau và trước, mọi nhóm trong `nhom`) trong `co` (tên tệp đã ghi). */
 export function keMon(co, nhom) {
@@ -317,10 +329,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     };
     const i = doi.indexOf("--vet");
     const vet = i >= 0 && doi.splice(i, 1).length > 0;
-    const lo = +co("--lo", 4);
+    const lo = +co("--lo", 5);
     const nhom = co("--nhom", Object.keys(NHOM).join(",")).split(",");
-    if (![1, 2, 3, 4].includes(lo) || !nhom.includes("co_ban") || nhom.some((n) => !NHOM[n]))
-      throw new Error(`--lo nhận 1-4; --nhom phải có co_ban, chọn trong ${Object.keys(NHOM)}`);
+    if (![1, 2, 3, 4, 5].includes(lo) || !nhom.includes("co_ban") || nhom.some((n) => !NHOM[n]))
+      throw new Error(`--lo nhận 1-5; --nhom phải có co_ban, chọn trong ${Object.keys(NHOM)}`);
     await chinh(doi[0] ? path.resolve(doi[0]) : null, lo, nhom, vet);
   }
 }
