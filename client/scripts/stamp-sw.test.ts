@@ -163,6 +163,17 @@ describe("M7.15: stamp-sw (Đóng dấu Service Worker và chỉ precache gói c
     }
   });
 
+  it("kỳ cảnh (`/assets/ky-canh/`, #2964; chỉ tải ở bản đồ của nó) KHÔNG vào PRECACHE_URLS", () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-stamp-kc-"));
+    try {
+      const p = buildPrecacheUrls(tmpDir, ["/assets/ky-canh/x.png", "/assets/ky-canh.png"]);
+      expect(p).not.toContain("/assets/ky-canh/x.png");
+      expect(p).toContain("/assets/ky-canh.png");
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
   it("gói ảnh minh hoạ AI `art` (art-trum, art-npc, art/boss) KHÔNG vào PRECACHE_URLS: thêm gói art không làm đổi danh sách precache", () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-stamp-art-"));
     try {
