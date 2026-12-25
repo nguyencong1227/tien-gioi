@@ -19,6 +19,7 @@
     "preview": "vite preview --host",
     "assets": "node scripts/gen-assets.mjs",
     "canh-quan": "node scripts/dung-canh-quan.mjs",
+    "vat-dat-tay": "tsx scripts/canh-quan/dung-vat.mjs",
     "assets:sync": "node scripts/sync-asset-docs.mjs",
     "assets:merge-fix": "node scripts/merge-fix.mjs"
   },

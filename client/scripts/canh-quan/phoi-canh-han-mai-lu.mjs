@@ -3,7 +3,7 @@
 import { writeFileSync } from "node:fs";
 import process from "node:process";
 import { bam, tron, Tranh } from "./net.mjs";
-import { DAT_TAY, HINH } from "./vung/han-mai-lu.mjs";
+import { DAT_TAY, HINH, mauSanBang } from "./vung/han-mai-lu.mjs";
 
 const W = 416;
 const H = 480;
@@ -20,14 +20,7 @@ function nen(v) {
       const song = Math.sin(x * 0.045 + Math.sin(y * 0.06) * 1.8) + Math.sin(y * 0.09 + x * 0.02);
       const h = bam(x >> 1, y >> 1, 5);
       if (y < RANH) {
-        // sàn băng: tấm lớn nứt, sáng dần về giữa phòng
-        const d = Math.hypot((x - CUA_X) / 190, (y - 130) / 120);
-        const [ux, uy] = [x + Math.sin(y * 0.11) * 5, y + Math.sin(x * 0.09) * 4];
-        const nut =
-          Math.abs((ux + uy * 0.6) % 46) < 0.9 || Math.abs((uy - ux * 0.35 + 400) % 38) < 0.9;
-        let c = tron(0x7cb4d8, 0x2c5484, Math.min(1, Math.floor(d * 6) / 6));
-        if (song > 1.2) c = tron(c, 0xd0ecf8, 0.18);
-        v.px(x, y, nut ? tron(c, 0xe4f6fc, 0.35) : c);
+        v.px(x, y, mauSanBang(x, y, CUA_X, 130, 190, 120));
       } else {
         // lối chính + nhánh rẽ vào hiên lư
         const re =

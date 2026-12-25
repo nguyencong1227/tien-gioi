@@ -1,7 +1,7 @@
 // Bộ hình vùng ẩn "Hàn Mai Lư" (QUYET_DINH_M3 mục 96 điểm 6, #2655): lư tranh của ẩn sĩ giữa núi băng và thạch thất truyền thừa phía sau.
 // BẢN VẼ THỬ: chưa có bản đồ nên CHƯA đăng ký ở `VUNG` (to-canh-quan.mjs). Cách vẽ như `ho-lam-hai.mjs`: `HINH[slug] = { dang, ve(màu, dáng) -> Tranh }`, mọi điểm ảnh đặc hẳn.
 // Hai nửa đối nhau: ngoài lư ấm (gỗ, rơm, đèn vàng, mai hồng), trong thất lạnh (băng lam, trận sáng); người chơi nhìn màu là biết đã sang phần nguy hiểm.
-import { bam, tong, Tranh } from "../net.mjs";
+import { bam, tong, tron, Tranh } from "../net.mjs";
 import { kho, khoiDa } from "./ho-lam-hai.mjs";
 import { phan as phanChung, vo } from "./liet-ho-hoang.mjs";
 
@@ -748,7 +748,7 @@ function truTran(_m, d) {
 function tranDo(_m, d) {
   const v = new Tranh(96, 72);
   const [cx, cy] = [48, 36];
-  const S = d ? TRAN : [0x3a74a4, 0x5c98c4, 0x8cc4e2];
+  const S = d ? TRAN : [BANG[0], BANG[4], BANG[5]];
   const cham = (r, a, c) => v.px(cx + Math.cos(a) * r - 0.5, cy + Math.sin(a) * r * 0.74 - 0.5, c);
   const vong = (r, c, dut = 0) => {
     for (let i = 0; i < r * 9; i++) {
@@ -1098,17 +1098,49 @@ function nenKhe() {
 }
 
 /**
- * Hình của từng loại vật đặt tay (`PROP_KINDS` ở shared, docs/VUNG_AN.md): `hinh` neo giữa cạnh đáy; `nen` là hình nằm trên đất, giữa cạnh TRÊN đặt tại điểm neo.
+ * Hình của từng loại vật đặt tay (`PROP_KINDS` ở shared, docs/VUNG_AN.md): `hinh` neo giữa cạnh đáy (`phang`: nằm trên đất); `nen` là hình nằm trên đất, giữa cạnh TRÊN đặt tại điểm neo.
  * Mỗi loại đúng một dáng: vật giống nhau thì hình giống nhau, máy khách không có gì để lộ chỗ đang mở.
  */
 export const DAT_TAY = {
   da_khe: { hinh: "da_khe", nen: "nen_khe" },
   lu_tranh: { hinh: "lu_tranh" },
   cua_that: { hinh: "cua_that" },
-  tran_do: { hinh: "tran_do" },
+  tran_do: { hinh: "tran_do", phang: true },
+};
+
+/** Màu sàn băng tại (x, y): tấm lớn nứt, sáng dần theo bậc về (cx, cy). `sang` = màu ở giữa. Dùng chung với phối cảnh. */
+export function mauSanBang(x, y, cx, cy, rx, ry, sang = 0x7cb4d8) {
+  const song = Math.sin(x * 0.045 + Math.sin(y * 0.06) * 1.8) + Math.sin(y * 0.09 + x * 0.02);
+  const d = Math.hypot((x - cx) / rx, (y - cy) / ry);
+  const [ux, uy] = [x + Math.sin(y * 0.11) * 5, y + Math.sin(x * 0.09) * 4];
+  const nut = Math.abs((ux + uy * 0.6) % 46) < 0.9 || Math.abs((uy - ux * 0.35 + 400) % 38) < 0.9;
+  let c = tron(sang, 0x264c7a, Math.min(1, Math.floor(d * 5) / 5));
+  if (song > 1.2) c = tron(c, 0xd0ecf8, 0.18);
+  return nut ? tron(c, 0xe4f6fc, 0.28) : c;
+}
+/** Sàn thạch thất: MỘT tấm phủ cả phòng (20 x 15 ô), sáng nhất ở chỗ trận đồ. */
+function sanBang() {
+  const v = new Tranh(320, 240);
+  for (let y = 0; y < 240; y++)
+    for (let x = 0; x < 320; x++) v.px(x, y, mauSanBang(x, y, 160, 64, 180, 170, 0x5a92bc));
+  return v;
+}
+
+/** Hình xếp cảnh trong vùng (xep-han-mai-lu.ts đặt lên các ô chặn): tên -> số màu. */
+export const XEP_CANH = {
+  san_bang: 1,
+  vach_bang: 1,
+  tung_ganh_tuyet: 1,
+  mai_co: 2,
+  da_doi_tuyet: 1,
+  cum_bang: 1,
+  co_suong: 2,
+  den_da: 1,
+  ban_dan: 1,
 };
 
 export const HINH = {
+  san_bang: { dang: 1, ve: sanBang, phang: true },
   nen_khe: { dang: 1, ve: nenKhe },
   da_khe: { dang: 3, ve: daKhe },
   dau_hieu: { dang: 3, ve: dauHieu },

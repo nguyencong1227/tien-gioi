@@ -21,12 +21,28 @@ export interface PropArt {
   /** Hình chính cũng nằm trên đất (trận đồ): không bao giờ che người. */
   flat: boolean;
 }
-export type PropSheet = ReadonlyMap<PropKindId, PropArt>;
+export interface PropSheet {
+  kinds: ReadonlyMap<PropKindId, PropArt>;
+  /** Cảnh xếp sẵn của vùng ẩn, thay cây / đá mặc định (tính lúc dựng hình: client/scripts/canh-quan/xep-han-mai-lu.ts). */
+  dress?: Dressing;
+}
+export interface Dressing {
+  /** `flat`: nằm trên đất (sàn băng), dưới cả trận đồ. */
+  rects: readonly (PropRectPx & { flat?: boolean })[];
+  /** Mỗi vật: `[khung, x, y, màu nhuộm, ô x, ô y, rộng, sâu]`; `x, y` là giữa cạnh đáy (px), bốn số sau là ô chặn nó phủ (0 = không phủ). */
+  at: readonly (readonly number[])[];
+}
 
 /** Trên lớp ô và lớp nước (-8), dưới mọi thực thể: cùng mức với cảnh không chặn của `WorldScene.createSceneryTrees`. */
 export const PROP_FLAT_DEPTH = -7.9;
 
+/** Sàn của cảnh xếp sẵn: trên lớp nước, dưới trận đồ. */
+export const DRESS_FLOOR_DEPTH = -7.95;
+
 export const propTextureKey = (mapId: string): string => `map-props:${mapId}`;
+
+/** Gói chứa tờ vật của bản đồ: luôn là gói của CHÍNH nó, kể cả khi nền mượn của vùng khác (`mapArtId`). */
+export const propPackId = (mapId: string): string => `map:${mapId}`;
 
 /** Tên tệp trong gói (tương đối với `/packs/`); id lạ thì `null`. */
 export function propPackPaths(mapId: string): { json: string; image: string } | null {
@@ -41,11 +57,32 @@ function rectOf(v: unknown): PropRectPx | undefined {
   return ok && (w as number) > 0 && (h as number) > 0 ? ({ x, y, w, h } as PropRectPx) : undefined;
 }
 
-/** Đọc `props.json` (`{ kinds: { <loại>: { frame, ground?, flat? } } }`). Không bao giờ ném lỗi. */
+/** Sai một dòng là bỏ cả bộ: ô chặn không được trống hình. */
+function dressOf(v: unknown): Dressing | undefined {
+  const { rects, at } = (v ?? {}) as { rects?: unknown; at?: unknown };
+  if (!Array.isArray(rects) || !Array.isArray(at) || at.length === 0) return undefined;
+  const ok =
+    rects.every(rectOf) &&
+    at.every(
+      (a) =>
+        Array.isArray(a) &&
+        a.length === 8 &&
+        a.every((n) => Number.isInteger(n) && n >= 0) &&
+        a[0] < rects.length &&
+        a[6] <= 4 &&
+        a[7] <= 4,
+    );
+  return ok ? { rects, at } : undefined;
+}
+
+/** Đọc `props.json` (`{ kinds: { <loại>: { frame, ground?, flat? } }, dress? }`). Không bao giờ ném lỗi. */
 export function propSheetFromJson(raw: unknown): PropSheet {
   const out = new Map<PropKindId, PropArt>();
-  const kinds = (raw as { kinds?: unknown } | null | undefined)?.kinds;
-  if (!kinds || typeof kinds !== "object") return out;
+  const file = raw as { kinds?: unknown; dress?: unknown } | null | undefined;
+  const dress = dressOf(file?.dress);
+  const sheet = { kinds: out, ...(dress ? { dress } : {}) };
+  const kinds = file?.kinds;
+  if (!kinds || typeof kinds !== "object") return sheet;
   for (const id of Object.keys(PROP_KINDS) as PropKindId[]) {
     if (!Object.hasOwn(kinds, id)) continue;
     const k = (kinds as Record<string, Record<string, unknown> | null>)[id];
@@ -54,7 +91,7 @@ export function propSheetFromJson(raw: unknown): PropSheet {
     const ground = rectOf(k?.ground);
     out.set(id, { frame, ...(ground ? { ground } : {}), flat: k?.flat === true });
   }
-  return out;
+  return sheet;
 }
 
 export interface PropSprite {
@@ -78,7 +115,7 @@ export function planMapProps(
 ): PropSprite[] {
   const out: PropSprite[] = [];
   for (const p of props) {
-    const art = sheet.get(p.kind);
+    const art = sheet.kinds.get(p.kind);
     if (!art || !frameInsideImage(art.frame, image.width, image.height)) continue;
     const scale = PROP_KINDS[p.kind].w / art.frame.w;
     if (art.ground && frameInsideImage(art.ground, image.width, image.height))

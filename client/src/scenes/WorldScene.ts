@@ -108,7 +108,16 @@ import type {
   ScenerySet,
 } from "../gfx/scenery/scenery-types";
 import { buildDecorGrid } from "../gfx/map-decor";
-import { planMapProps, propPackPaths, propSheetFromJson, propTextureKey } from "../gfx/map-props";
+import { hiddenMapArt } from "../gfx/hidden-map-art";
+import {
+  DRESS_FLOOR_DEPTH,
+  planMapProps,
+  propPackId,
+  propPackPaths,
+  propSheetFromJson,
+  propTextureKey,
+  type PropSheet,
+} from "../gfx/map-props";
 import {
   VISUAL_TILE,
   fetchVisualJson,
@@ -819,6 +828,7 @@ export class WorldScene extends Phaser.Scene {
   /** Hình vật đặt tay (`MapDef.props`, #2663): sống tới khi đổi bản đồ, không dựng lại cùng nền. */
   private propImages: { im: Phaser.GameObjects.Image; standing: boolean }[] = [];
   private propsSeq = 0;
+  private propSheet?: PropSheet;
   /** Mờ khi che người (L3 của #2146, `gfx/scenery/occlusion.ts`): chỉ có khi có sprite cao >= ngưỡng (mặc định 3 ô; hiện chưa có vật nào, nên không tốn gì). */
   private occ?: { fader: OcclusionFader };
   /** Độ sâu đồ rơi: món nằm sau cây / đá được vẽ trên vật che (#2777). */
@@ -962,7 +972,7 @@ export class WorldScene extends Phaser.Scene {
     this.detectRenderer(); // TRƯỚC mọi lớp phủ: Canvas2D không có `setTint` (#2149)
     makeTextures(this);
 
-    this.dropMapProps(true); // cảnh khởi động lại: hình của lượt trước đã huỷ cùng cảnh
+    this.dropMapProps(); // cảnh khởi động lại: hình của lượt trước đã huỷ cùng cảnh
     this.buildMapVisuals();
     ui.setCurrentMapId(this.map.def.id);
     this.prefetchPacks();
@@ -983,9 +993,8 @@ export class WorldScene extends Phaser.Scene {
     const offPrivateReady = packs().onReady((id) => {
       if (isPrivatePackDefId(id)) this.refreshPrivateTileset();
       if (isPrivatePackDefId(id)) this.refreshPrivateNpcs(); // gói riêng về muộn: thân NPC (Wuxia) đổi ngay
-      if (id !== mapPackId(this.map.def.id)) return;
-      this.refreshMapVisual();
-      this.refreshMapProps();
+      if (id === mapPackId(this.map.def.id)) this.refreshMapVisual();
+      if (id === propPackId(this.map.def.id)) this.refreshMapProps();
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, offPrivateReady);
 
@@ -1512,7 +1521,7 @@ export class WorldScene extends Phaser.Scene {
   private dropMapVisual(keepTexture: boolean) {
     this.visualSeq++;
     this.destroyTiledVisual();
-    this.dropMapProps(keepTexture);
+    this.dropMapProps();
     const key = visualTextureKey(mapArtId(this.map.def.id));
     if (!keepTexture && this.textures.exists(key)) this.textures.remove(key);
     this.visualMap = undefined;
@@ -1570,27 +1579,26 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /**
-   * Vẽ vật đặt tay của bản đồ (`MapDef.props`, #2663) khi gói `map:<vùng>` có tờ hình. Không phụ thuộc cờ cảnh kiểu mới: vật chặn đường thì phải thấy được. Thiếu tờ thì không vẽ gì.
+   * Vẽ vật đặt tay của bản đồ (`MapDef.props`, #2663) khi gói `map:<id>` có tờ hình (vùng ẩn: gói RIÊNG, khác gói nền đang mượn). Không phụ thuộc cờ cảnh kiểu mới: vật chặn đường thì phải thấy được. Thiếu tờ thì không vẽ gì.
    */
   private refreshMapProps() {
     const { id, props } = this.map.def;
     if (!props?.length || this.propImages.length > 0) return;
     const p = packs();
-    const pid = mapPackId(id);
+    const pid = propPackId(id);
     const st = p.state(pid);
     if (st === "idle" || st === "failed") void p.ensure(pid);
     if (st !== "ready") return;
-    const artId = mapArtId(id);
-    const paths = propPackPaths(artId);
+    const paths = propPackPaths(id);
     const jsonUrl = paths && p.fileUrl(pid, paths.json);
     const imageUrl = paths && p.fileUrl(pid, paths.image);
     if (!jsonUrl || !imageUrl) return;
     const seq = ++this.propsSeq;
     const stale = () => seq !== this.propsSeq || !this.sys.isActive();
-    const key = propTextureKey(artId);
+    const key = propTextureKey(id);
     void fetchVisualJson(jsonUrl, fetch.bind(globalThis)).then((raw) => {
       const sheet = propSheetFromJson(raw);
-      if (stale() || sheet.size === 0) return;
+      if (stale() || sheet.kinds.size === 0) return;
       loadVisualTexture(
         this,
         key,
@@ -1609,19 +1617,53 @@ export class WorldScene extends Phaser.Scene {
               .setDepth(s.depth);
             this.propImages.push({ im, standing: s.standing });
           }
+          this.propSheet = sheet;
           this.buildOccluders();
+          this.applyDressing();
         },
       );
     });
   }
 
+  /**
+   * Thay cây / đá mặc định của vùng ẩn bằng cảnh xếp riêng (`dress` của `props.json`). Chạy khi có đủ CẢ lớp hình lẫn tờ vật, cái nào về sau thì gọi; thiếu hình thì giữ cảnh mặc định.
+   */
+  private applyDressing() {
+    const dress = this.propSheet?.dress;
+    const decor = this.visualLayers[1];
+    if (!dress || !decor) return;
+    const key = propTextureKey(this.map.def.id);
+    const tex = this.textures.get(key);
+    const src = tex.source[0]!;
+    // thiếu dù một hình thì không thay gì: ô chặn không được trống hình
+    if (!dress.rects.every((r) => frameInsideImage(r, src.width, src.height))) return;
+    dress.rects.forEach((r, i) => {
+      if (!tex.has(`dress:${i}`)) tex.add(`dress:${i}`, 0, r.x, r.y, r.w, r.h);
+    });
+    for (const tr of this.visualTrees) tr.destroy();
+    this.visualTrees = dress.at.map(([i, x, y, tint, cx, cy, cw, cd]) => {
+      for (let k = 0; k < cw! * cd!; k++)
+        decor.removeTileAt(cx! + (k % cw!), cy! + Math.floor(k / cw!), true, false);
+      return this.add
+        .image(x!, y!, key, `dress:${i}`)
+        .setOrigin(0.5, 1)
+        .setScale(TILE / VISUAL_TILE)
+        .setDepth(dress.rects[i!]!.flat ? DRESS_FLOOR_DEPTH : y!)
+        .setTint(tint);
+    });
+    this.buildOccluders();
+  }
+
   /** Bỏ hình vật đặt tay của bản đồ vừa rời, kể cả lần tải đang dở. */
-  private dropMapProps(keepTexture: boolean) {
+  private dropMapProps() {
     this.propsSeq++;
+    this.propSheet = undefined;
     for (const p of this.propImages) p.im.destroy();
     this.propImages = [];
-    const key = propTextureKey(mapArtId(this.map.def.id));
-    if (!keepTexture && this.textures.exists(key)) this.textures.remove(key);
+    const { id } = this.map.def;
+    const key = propTextureKey(id);
+    if (this.textures.exists(key)) this.textures.remove(key);
+    if (propPackId(id) !== mapPackId(id)) packs().release(propPackId(id)); // gói nền do `changeMap` giải phóng
   }
 
   /**
@@ -1710,6 +1752,10 @@ export class WorldScene extends Phaser.Scene {
     this.pendingGridTiles = [];
     this.scenery = undefined;
     this.sceneryFx = null;
+    if (hiddenMapArt(this.map.def.id)) {
+      this.applyDressing();
+      return;
+    }
     const seq = ++this.scenerySeq;
     const mode = typeof window === "undefined" ? "off" : sceneryMode(window.location.search);
     if (mode === "off") return;
@@ -2074,7 +2120,8 @@ export class WorldScene extends Phaser.Scene {
    * KHÔNG có vật che nào (không lập lưới, không tốn mỗi khung); vật cao >= 3 ô (cổ thụ, lát L2) tự vào đây.
    */
   private buildOccluders() {
-    const standing = [...this.visualTrees];
+    // độ sâu âm = nằm trên đất (sàn, thảm): không che ai
+    const standing = this.visualTrees.filter((t) => t.depth > 0);
     for (const p of this.propImages) if (p.standing) standing.push(p.im);
     this.lootDepth = new LootDepth(standing.map(occluderOfImage), this.map.worldW);
     this.occ = undefined;
@@ -2152,6 +2199,8 @@ export class WorldScene extends Phaser.Scene {
     // 1. Tháo nền cũ; còn dùng được cho cách vẽ cũ thì DỰNG LẠI từ đầu bên dưới (như trước), còn lớp hình sẵn sàng thì gỡ (ngay hoặc sau khi mờ xong)
     const legacy = this.detachLegacyVisual();
     const tiled = this.buildTiledVisual();
+    // `destroyTiledVisual` vừa bỏ bộ mờ; cảnh kiểu cũ không dựng lại, mà vật đặt tay thì vẫn đứng đó
+    if (!tiled && this.propImages.length > 0) this.buildOccluders();
     const plan = visualFadePlan(legacy.length > 0, getQuality().reducedMotion);
     if (tiled && fade && plan.fade) {
       this.visualFades++;
