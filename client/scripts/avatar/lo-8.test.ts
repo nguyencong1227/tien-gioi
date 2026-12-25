@@ -24,6 +24,7 @@ import { SIZES, skeleton } from "./rig.mjs";
 import { MA_SHOP } from "./shop.mjs";
 import { theLo8, writeLo8TuLam } from "./the-lo-8.mjs";
 import { MA_TOC, tocSau, tocTruoc } from "./toc.mjs";
+import { tocSauCheoMa } from "./toc-cheo.mjs";
 
 const { KIEM_LO_8, KIEM_LO_8_MAU, MA_KIEM_LO_8, MA_MAT_LO_8, MA_PHU_KIEN_8, MA_TOC_LO_8, PHU_KIEN_8, PHU_KIEN_8_MAU, TOC_LO_8 } = LO8 as any; // prettier-ignore
 const repo = (rel: string) => fileURLToPath(new URL(`../../../${rel}`, import.meta.url));
@@ -177,7 +178,7 @@ describe("kiểu tóc 49-52", () => {
     expect(sao.length + cua(nh, "GOLD").length).toBeLessThan(nh.length * 0.15);
     expect(Math.min(...sao.map((q) => q[1]))).toBeLessThan(R);
     expect(day(sao)).toBeGreaterThan(R * 1.8);
-    expect(cua(sau(S, 52, "up_right"), "WHITE").length).toBeGreaterThanOrEqual(4);
+    expect(cua(dau(S, tocSauCheoMa(S, "up_right", 52)), "WHITE").length).toBeGreaterThanOrEqual(4);
   });
 });
 
