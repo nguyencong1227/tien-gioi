@@ -61,6 +61,13 @@ function missingIn(chain: string, entry: string, consts: string): string | null 
 }
 
 describe("Phaser chọn lọc (#2807)", () => {
+  it("bộ âm thanh của Phaser bị bỏ khỏi bản build (#3030): không mã nào dùng `game.sound` / `scene.sound`, cấu hình game đặt noAudio", () => {
+    // bản build đặt FEATURE_SOUND = false nên `game.sound` là null: dùng tới là hỏng ở bản thật mà dev vẫn chạy
+    for (const s of sources) expect(s).not.toMatch(/\b(game|scene|sys)\??\.sound\b/);
+    expect(entry).not.toContain("phaser/src/sound");
+    expect(readFileSync(srcDir + "main.ts", "utf8")).toMatch(/audio: \{ noAudio: true \}/);
+  });
+
   it("mọi add.X / make.X / load.X ở client/src có module trong phaser-entry.js", () => {
     const used = new Set<string>();
     for (const s of sources)
