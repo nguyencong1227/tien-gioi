@@ -17,6 +17,7 @@ import { arenaSceneryCatalog, buildsVisualInPlace, visualFromTiles } from "./are
 import { sanitizeVisualMap } from "./map-visual";
 import { mapArtId, mapPackId } from "./packs";
 import { SceneryJob } from "./scenery/scenery-job";
+import { npcSpotsOf, placeScenery } from "./scenery/scenery-place";
 import { blockingScenes } from "./scenery/scenery-sprite";
 import { sceneryFromPackJson } from "./scenery/scenery-pack";
 
@@ -94,6 +95,32 @@ describe("arenaSceneryCatalog", () => {
   });
 });
 
+describe("bí cảnh Linh Hư lọc catalog của chính nó", () => {
+  const id = LINH_HU_MAP_ID;
+  const map = getMap(id)!;
+  const goc = sceneryFromPackJson(json(`client/public/packs/map-${id}/scenery.json`), id)!.catalog;
+
+  it("không cây / vật nào cao hơn 2 ô (che cảnh báo đòn trùm), dù gói có cổ thụ 4 ô; cảnh điểm nhấn thấp vẫn được vẽ ở mọi bậc", () => {
+    expect(Math.max(...goc.kinds.map((k) => k.height))).toBe(4); // ca này không rỗng
+    const loc = arenaSceneryCatalog(goc, true);
+    expect(Math.max(...loc.kinds.map((k) => k.height))).toBe(2);
+    expect(loc.kinds.filter((k) => k.free)).toEqual(goc.kinds.filter((k) => k.free));
+    for (const tier of ["low", "mid", "high", "ultra"] as const) {
+      const set = placeScenery(map, loc, tier, npcSpotsOf(id));
+      const o = (nhom: readonly { kind: { w: number; d: number } }[]) =>
+        nhom.reduce((n, p) => n + p.kind.w * p.kind.d, 0);
+      const dem = (t: number) => map.tiles.reduce((n, v) => n + (v === t ? 1 : 0), 0);
+      expect(o(set.objects.filter((p) => p.kind.group === "cay"))).toBe(dem(T.Tree));
+      expect(o(blockingScenes(set))).toBe(dem(T.Rock));
+      expect(set.floor.filter((p) => p.kind.free).length, tier).toBeGreaterThan(0);
+    }
+  });
+
+  it("đấu trường mượn hình vùng gốc thì vẫn bỏ cảnh điểm nhấn", () => {
+    expect(arenaSceneryCatalog(goc).kinds.some((k) => k.free)).toBe(false);
+  });
+});
+
 describe("nối ở WorldScene", () => {
   it("vào / ra đấu trường cùng gói thì không giải phóng gói và giữ texture", () => {
     const f = src.slice(src.indexOf("  public changeMap("));
@@ -104,7 +131,7 @@ describe("nối ở WorldScene", () => {
   it("đấu trường dựng lớp hình tại chỗ và rải bằng catalog đã lọc", () => {
     expect(src).toMatch(/buildsVisualInPlace\(kind\)\s*\? Promise\.resolve\(visualFromTiles\(/);
     expect(src).toMatch(
-      /buildsVisualInPlace\(this\.map\.def\.kind\)\s*\? arenaSceneryCatalog\(tc\.catalog\)\s*: tc\.catalog/,
+      /buildsVisualInPlace\(this\.map\.def\.kind\)\s*\? arenaSceneryCatalog\(tc\.catalog, mapArtId\(id\) === id\)\s*: tc\.catalog/,
     );
     expect(
       (["arena", "hidden", "world", "dungeon", undefined] as const).map(buildsVisualInPlace),

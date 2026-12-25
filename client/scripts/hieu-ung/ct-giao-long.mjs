@@ -187,7 +187,7 @@ function hanTrieuDa(k) {
   const [nx, ny] = [2, 30];
   const X = [18, 62, 108, 154, 198, 224, 224, 224][k];
   const mo = [0.95, 1, 1, 1, 1, 0.9, 0.62, 0.28][k];
-  // vệt nước đã tràn qua: gợn dài, nhạt dần về phía trùm, mép rách
+  // vệt nước đã tràn qua (chính là vùng nguy hiểm nên phải thấy được trên cỏ sáng): lõi xanh trầm, hai mép bọt trắng, gợn dài bên trong
   m.to((x, y) => {
     const dy = y - ny;
     const gan = max(0, 1 - (X - x) / (k <= 5 ? 150 : 260));
@@ -195,10 +195,12 @@ function hanTrieuDa(k) {
     if (x > X - (k > 5 ? 16 * nhieu(4, y * 0.17, 9) + dy * dy * 0.03 : 0)) return null;
     const mep = 25.5 - 9 * nhieu(x * 0.09, dy > 0 ? 3 : 8, 5) - (1 - gan) * 5;
     if (abs(dy) > mep) return null;
-    if (abs(dy) > mep - 1.6) return [SU.sang, 200 * mo * gan];
+    const dam = (0.45 + 0.55 * gan) * min(1, gan * 5);
+    if (abs(dy) > mep - 1) return [SU.toi, 205 * mo * dam];
+    if (abs(dy) > mep - 3.4) return [SU.trang, 228 * mo * dam];
     const s = nhieu(x * 0.05 - k * 0.3, y * 0.28, 2);
-    if (s > 0.64) return [SU.trang, 150 * mo * gan];
-    return s > 0.46 ? null : [0x245468, 120 * mo * gan];
+    if (s > 0.64) return [SU.sang, 190 * mo * dam];
+    return [s > 0.46 ? 0x3c84a8 : 0x28648c, 160 * mo * dam];
   });
   // rong rách và đá vụn nằm lại
   for (let i = 0; i < 9; i++) {
