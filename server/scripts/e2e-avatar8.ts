@@ -4,7 +4,8 @@
 //   3. Đi chéo (giữ hai phím): tờ nhóm `co_ban` của v2 được xin; ra đòn (J): tờ nhóm `chieu` được xin, hàng ghép của đòn lên được trang (số hàng đã ghép tăng).
 //   4. Đòn đánh theo TÁM hướng (#2987 mục 4): ra đòn chéo / lên / ngang / sang trái; hình ghép nhận hướng tám phía (`e.dir8`) và vệt lấy ĐÚNG tờ theo `vet` của khung (`slash-len` cho
 //      hướng chéo và lên, `slash` cho hướng ngang; lật khi quay trái), đo trong MỘT lượt chạy trong trang (gọi `slash(góc)` rồi lấy mẫu từng khung hình).
-//   5. Không có lỗi console / exception; ảnh chụp lúc đi chéo và lúc ra đòn (E2E_SHOTS) để đọc bằng mắt.
+//   5. Dời hình theo khung (`doi`: chém lao tới, bóng ở lại, vệt bám sprite, về chỗ cũ sau đòn) và giảm chuyển động tắt độ dời + vệt kể cả giữa đòn.
+//   6. Không có lỗi console / exception; ảnh chụp lúc đi chéo và lúc ra đòn (E2E_SHOTS) để đọc bằng mắt.
 // Thoát 0 khi đạt, 1 khi sai.
 // Chạy: `npm run build -w client && cd server && npx tsx scripts/e2e-avatar8.ts` (cần google-chrome). CHƯA có lệnh `e2e:avatar8` trong package.json vì `e2e-all.test.ts` đòi dòng chi phí đo từ >= 5 lượt CI.
 import { execSync, type ChildProcess } from "node:child_process";
@@ -210,7 +211,18 @@ async function main() {
     );
     // Gọi `slash(góc)` ĐỒNG BỘ rồi lấy mẫu từng khung hình trong CÙNG lượt chạy trong trang (máy tải cao làm trang đứng hình giữa hai lệnh CDP). Hàng ghép của đòn ở hướng mới có thể chưa
     // xong lúc đầu (khi đó thân là bản dựng sẵn, chưa có vệt): lặp lại đòn cho tới khi thấy >= 3 mẫu có vệt hoặc hết hạn.
-    type Sample = { dir8: string | null; vis: boolean; key: string | null; flip: boolean | null };
+    type Sample = {
+      dir8: string | null;
+      vis: boolean;
+      key: string | null;
+      flip: boolean | null;
+      dx: number; // độ dời hình đang áp (doi): `e.doiX`, `e.doiY`
+      dy: number;
+      sx: number | null; // vị trí sprite / bóng / vệt thật trong root
+      sy: number | null;
+      shx: number | null;
+      tx: number | null;
+    };
     const strike = async (angle: number, freeze = false): Promise<Sample[]> =>
       (await ev(`(async () => {
         const sc = window.__scene; const out = [];
@@ -220,7 +232,7 @@ async function main() {
           const t0 = performance.now();
           await new Promise((res) => { const f = () => {
             const e = sc.players.get(sc.sid); const tr = e && e.fxTrail;
-            out.push({ dir8: (e && e.dir8) || null, vis: !!(tr && tr.visible), key: tr && tr.texture ? tr.texture.key : null, flip: tr ? tr.flipX : null });
+            out.push({ dir8: (e && e.dir8) || null, vis: !!(tr && tr.visible), key: tr && tr.texture ? tr.texture.key : null, flip: tr ? tr.flipX : null, dx: (e && e.doiX) || 0, dy: (e && e.doiY) || 0, sx: e ? e.sprite.x : null, sy: e ? e.sprite.y : null, shx: e && e.shadow ? e.shadow.x : null, tx: tr ? tr.x : null });
             // freeze: ngừng vòng lặp Phaser ngay khi đã thấy vệt để chụp ảnh đọc bằng mắt (khung vẽ cuối giữ nguyên trên canvas); người gọi bật lại bằng wake()
             if (${freeze} && out.filter((x) => x.vis).length >= 3) { sc.game.loop.sleep(); res(); }
             else if (performance.now() - t0 > 700) res(); else requestAnimationFrame(f);
@@ -229,13 +241,22 @@ async function main() {
         }
         return out;
       })()`)) as Sample[];
-    const cases: { name: string; angle: number; dir8: string; key: string; flip: boolean }[] = [
+    const cases: {
+      name: string;
+      angle: number;
+      dir8: string;
+      key: string;
+      flip: boolean;
+      /** Độ dời hình tối thiểu phải thấy (dấu = chiều: chém lao tới theo hướng nhìn; bảng `doi` của gói v2). 0 = trục đó không dời. */
+      lunge: { x: number; y: number };
+    }[] = [
       {
         name: "xuống-phải",
         angle: Math.PI / 4,
         dir8: "down_right",
         key: "avatar-fx-slash-len",
         flip: false,
+        lunge: { x: 4, y: 4 },
       },
       {
         name: "lên-trái",
@@ -243,6 +264,7 @@ async function main() {
         dir8: "up_left",
         key: "avatar-fx-slash-len",
         flip: true,
+        lunge: { x: -4, y: -4 },
       },
       {
         name: "lên-phải",
@@ -250,11 +272,34 @@ async function main() {
         dir8: "up_right",
         key: "avatar-fx-slash-len",
         flip: false,
+        lunge: { x: 4, y: -4 },
       },
-      { name: "lên", angle: -Math.PI / 2, dir8: "up", key: "avatar-fx-slash-len", flip: false },
-      { name: "sang phải", angle: 0, dir8: "right", key: "avatar-fx-slash", flip: false },
-      { name: "sang trái", angle: Math.PI, dir8: "left", key: "avatar-fx-slash", flip: true },
+      {
+        name: "lên",
+        angle: -Math.PI / 2,
+        dir8: "up",
+        key: "avatar-fx-slash-len",
+        flip: false,
+        lunge: { x: 0, y: -6 },
+      },
+      {
+        name: "sang phải",
+        angle: 0,
+        dir8: "right",
+        key: "avatar-fx-slash",
+        flip: false,
+        lunge: { x: 6, y: 0 },
+      },
+      {
+        name: "sang trái",
+        angle: Math.PI,
+        dir8: "left",
+        key: "avatar-fx-slash",
+        flip: true,
+        lunge: { x: -6, y: 0 },
+      },
     ];
+    const isDiag = (d: string) => d.includes("_");
     for (const c of cases) {
       const shotName =
         c.dir8 === "down_right"
@@ -262,6 +307,19 @@ async function main() {
           : c.dir8 === "up_left"
             ? "av8-5-don-len-trai"
             : null;
+      const restAt = async () =>
+        (await ev(
+          `(() => { const sc = window.__scene; const e = sc.players.get(sc.sid); return { sx: e.sprite.x, sy: e.sprite.y, shx: e.shadow.x, shy: e.shadow.y, dx: e.doiX || 0, dy: e.doiY || 0 }; })()`,
+        )) as {
+          sx: number;
+          sy: number;
+          shx: number;
+          shy: number;
+          dx: number;
+          dy: number;
+        };
+      await sleep(900); // đòn trước đã xong, tween co giãn đã trả về chỗ cũ
+      const rest = await restAt();
       const seen = await strike(c.angle, shotName !== null);
       const vis = seen.filter((x) => x.vis);
       must(
@@ -281,10 +339,69 @@ async function main() {
         `đòn ${c.name}: vệt ${c.flip ? "phải" : "không"} lật: ${JSON.stringify([...new Set(vis.map((x) => x.flip))])}`,
       );
       ok(`đòn ${c.name}: hướng ${c.dir8}, ${vis.length} mẫu vệt ${c.key}${c.flip ? " (lật)" : ""}`);
+      // dời hình theo khung (doi): đúng chiều và đủ lớn ở trục có dời, trục kia không lệch; sprite thật dời đúng bằng `doi`; vệt dời CÙNG sprite
+      const peak = (f: (x: Sample) => number, sign: number) =>
+        Math.max(...seen.map((x) => sign * f(x)));
+      if (c.lunge.x !== 0)
+        must(
+          peak((x) => x.dx, Math.sign(c.lunge.x)) >= Math.abs(c.lunge.x),
+          `đòn ${c.name}: hình phải lao tới >= ${Math.abs(c.lunge.x)} điểm theo trục x (chiều ${Math.sign(c.lunge.x)}): đỉnh thấy ${peak((x) => x.dx, Math.sign(c.lunge.x))}`,
+        );
+      else
+        must(
+          seen.every((x) => x.dx === 0),
+          `đòn ${c.name}: trục x không được dời`,
+        );
+      if (c.lunge.y !== 0)
+        must(
+          peak((x) => x.dy, Math.sign(c.lunge.y)) >= Math.abs(c.lunge.y),
+          `đòn ${c.name}: hình phải lao tới >= ${Math.abs(c.lunge.y)} điểm theo trục y (chiều ${Math.sign(c.lunge.y)}): đỉnh thấy ${peak((x) => x.dy, Math.sign(c.lunge.y))}`,
+        );
+      else
+        must(
+          seen.every((x) => x.dy === 0),
+          `đòn ${c.name}: trục y không được dời`,
+        );
+      must(
+        seen.every((x) => x.sx !== null && Math.abs(x.sx - x.dx) < 1e-6),
+        `đòn ${c.name}: sprite.x phải bằng độ dời đang áp`,
+      );
+      must(
+        seen.every((x) => x.shx !== null && Math.abs(x.shx - x.dx) < 1e-6),
+        `đòn ${c.name}: bóng dời theo x cùng hình (can = 0 ở đòn chém)`,
+      );
+      must(
+        vis.every(
+          (x) =>
+            x.tx !== null &&
+            x.sx !== null &&
+            Math.abs(x.tx - x.sx) <= (isDiag(c.dir8) ? 2.5 : 0.01),
+        ),
+        `đòn ${c.name}: vệt bám ĐÚNG sprite đã dời (vệt dời thêm dx của bảng neo: <= 2 ở hướng chéo, 0 ở hướng thẳng; lệch hơn là đặt vệt TRƯỚC khi dời hình): ${JSON.stringify(vis.map((x) => [x.tx, x.sx]).slice(0, 6))}`,
+      );
+      ok(
+        `đòn ${c.name}: hình lao tới đỉnh x=${peak((x) => x.dx, Math.sign(c.lunge.x) || 1)}, y=${peak((x) => x.dy, Math.sign(c.lunge.y) || 1)}; vệt bám theo`,
+      );
       if (shotName) {
         await T.shot(shotName); // vòng lặp đang ngừng: ảnh có đúng khung có vệt
         await ev(`window.__scene.game.loop.wake(); 1`);
       }
+      // hết đòn: độ dời về 0 và sprite / bóng về đúng chỗ cũ (không trôi dần sau nhiều đòn)
+      await T.waitFor(
+        `(() => { const sc = window.__scene; const e = sc.players.get(sc.sid); return !e.doiX && !e.doiY && !e.doiBX && !e.doiBY; })()`,
+        `đòn ${c.name}: độ dời về 0 sau khi hết đòn`,
+        8000,
+      );
+      await sleep(700);
+      const after = await restAt();
+      must(
+        after.sx === rest.sx && after.shx === rest.shx && after.shy === rest.shy,
+        `đòn ${c.name}: sprite / bóng không về chỗ cũ: trước ${JSON.stringify(rest)}, sau ${JSON.stringify(after)}`,
+      );
+      must(
+        Math.abs(after.sy - rest.sy) < 1e-6,
+        `đòn ${c.name}: sprite.y không về chỗ cũ (trôi): trước ${rest.sy}, sau ${after.sy}`,
+      );
     }
     must(
       (await tab.ev(`!!window.__scene.textures.exists('avatar-fx-slash-len')`)) === true,
@@ -295,6 +412,51 @@ async function main() {
     )) as string[];
     must(badFx.length === 0, `không tờ vệt mới nào lỗi tải: ${JSON.stringify(badFx)}`);
     ok("đòn tám hướng: hình ghép đúng hướng, vệt đúng tờ, không lỗi tải tờ vệt mới");
+
+    // ---------------- Ca 5: giảm chuyển động tắt độ dời + vệt, kể cả GIỮA đòn ----------------
+    out(
+      "\n--- Ca 5: bật giảm chuyển động giữa lúc hình đang lao tới: độ dời về 0 và vệt tắt; đòn sau không dời ---",
+    );
+    const r5 = (await ev(`(async () => {
+      const sc = window.__scene; const me = () => sc.players.get(sc.sid);
+      const setRm = (on) => { const c = document.getElementById('set-reduced-motion'); c.checked = on; c.dispatchEvent(new Event('change')); };
+      const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
+      const nap = (ms) => new Promise((r) => setTimeout(r, ms));
+      const read = () => { const e = me(); const tr = e.fxTrail; return { dx: e.doiX || 0, dy: e.doiY || 0, sx: e.sprite.x, shx: e.shadow ? e.shadow.x : 0, vis: !!(tr && tr.visible) }; };
+      const t00 = performance.now(); let peaked = false;
+      while (performance.now() - t00 < 12000 && !peaked) {
+        sc.slash(0);
+        const t0 = performance.now();
+        while (performance.now() - t0 < 700) { await frame(); if (read().dx >= 6) { peaked = true; break; } }
+        if (!peaked) await nap(400);
+      }
+      if (!peaked) { return { peaked: false }; }
+      setRm(true); // ĐỒNG BỘ ngay lúc đang lao tới
+      const mid = [];
+      for (let i = 0; i < 12; i++) { await frame(); mid.push(read()); }
+      await nap(900); // hết hồi chiêu
+      sc.slash(0);
+      const fresh = []; const t1 = performance.now();
+      while (performance.now() - t1 < 700) { await frame(); fresh.push(read()); }
+      setRm(false);
+      return { peaked: true, mid, fresh };
+    })()`)) as {
+      peaked: boolean;
+      mid?: { dx: number; dy: number; sx: number; shx: number; vis: boolean }[];
+      fresh?: { dx: number; dy: number; sx: number; shx: number; vis: boolean }[];
+    };
+    must(r5.peaked, "Ca 5: không thấy hình lao tới (dx >= 6) để thử bật giảm chuyển động giữa đòn");
+    const zero = (x: { dx: number; dy: number; sx: number; shx: number; vis: boolean }) =>
+      x.dx === 0 && x.dy === 0 && x.sx === 0 && x.shx === 0 && !x.vis;
+    must(
+      r5.mid!.slice(1).every(zero),
+      `Ca 5: bật giảm chuyển động giữa đòn: từ khung thứ 2 độ dời phải về 0, sprite / bóng về chỗ cũ, vệt tắt: ${JSON.stringify(r5.mid!.slice(0, 5))}`,
+    );
+    must(
+      r5.fresh!.length > 10 && r5.fresh!.every(zero),
+      `Ca 5: đòn mới khi đang giảm chuyển động KHÔNG dời hình / không vệt: ${JSON.stringify(r5.fresh!.filter((x) => !zero(x)).slice(0, 3))}`,
+    );
+    ok("giảm chuyển động: độ dời và vệt tắt ngay giữa đòn, đòn sau đứng yên tại chỗ");
 
     must(T.errors.length === 0, `lỗi console: ${JSON.stringify(T.errors)}`);
     ok("0 lỗi console / exception");
