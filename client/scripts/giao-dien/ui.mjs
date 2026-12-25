@@ -1,6 +1,7 @@
-// HÌNH GIAO DIỆN TỰ LÀM (lô 4 của 137 mã GIU, mục 89, #2381): phần `?gd=tulam` (CSS) CHƯA phủ. UI-05 con trỏ chuột, UI-09 huy hiệu trạng thái.
+// HÌNH GIAO DIỆN TỰ LÀM (lô 4 của 137 mã GIU, mục 89, #2381): phần `?gd=tulam` (CSS) CHƯA phủ. UI-05 con trỏ chuột, UI-09 huy hiệu trạng thái, UI-10 phù / dấu của tám hệ còn lại.
 // CHỜ DUYỆT: chỉ ra trang duyệt qua `gen-ui.mjs`; game vẫn dùng con trỏ hệ thống và ô chữ "tên + số giây" cho tới khi người dùng tick T.
 import { mix, Ve } from "../so-sanh-opus/ve.mjs";
+import { TRANG_THAI_HE } from "./huy-hieu-he.mjs";
 
 export const UI_NGAY = "2026-12-23";
 
@@ -407,7 +408,7 @@ function de(v, hai) {
 }
 
 export function veHuyHieu(id) {
-  const t = TRANG_THAI.find((x) => x.id === id);
+  const t = [...TRANG_THAI, ...TRANG_THAI_HE].find((x) => x.id === id);
   if (!t) throw new Error(`veHuyHieu: không có trạng thái '${id}'`);
   const v = new Ve(HUY_HIEU.w, HUY_HIEU.h);
   de(v, t.hai);
@@ -430,5 +431,13 @@ export const UI_TU_LAM = {
     khung: () => TRANG_THAI.map((t) => veHuyHieu(t.id)),
     chu_thich:
       "huy hiệu 20x20 đứng cạnh tên + số giây: đế vát son = có hại, đế tròn ngọc = có lợi; 14 trạng thái + mẫu phù hệ và dấu hệ (Hỏa)",
+  },
+  "UI-10": {
+    doi_tuong: "Huy hiệu phù hệ / dấu hệ (tám hệ còn thiếu của UI-09)",
+    nhom: "UI",
+    ngay: "2026-12-26",
+    khung: () => TRANG_THAI_HE.map((t) => veHuyHieu(t.id)),
+    chu_thich:
+      "cùng khuôn mẫu Hỏa đã duyệt; mỗi hệ một cặp phù + dấu: kim kiếm, mộc lá, thuỷ hai giọt nước, thổ núi, băng tuyết, phong gió, lôi sét, âm trăng khuyết",
   },
 };

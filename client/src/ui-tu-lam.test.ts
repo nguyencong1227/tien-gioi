@@ -1,12 +1,12 @@
 // HÌNH GIAO DIỆN TỰ LÀM CHỜ DUYỆT (lô 4 của 137 mã GIU, mục 89, #2381): `client/scripts/giao-dien/ui.mjs` + `gen-ui.mjs` chỉ ghi ra
-// TRANG DUYỆT. UI-05 con trỏ kiếm (ĐÃ vào game ở #2840, người dùng duyệt 25/12), UI-09 huy hiệu trạng thái (game vẫn dùng ô chữ tới khi người dùng tick T).
+// TRANG DUYỆT. UI-05 con trỏ kiếm (ĐÃ vào game ở #2840, người dùng duyệt 25/12), UI-09 huy hiệu trạng thái (game vẫn dùng ô chữ tới khi người dùng tick T), UI-10 phù / dấu tám hệ còn lại (#3151).
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import zlib from "node:zlib";
-import { STATUSES } from "@tien-gioi/shared";
+import { AMP_ELEMENTS, STATUSES } from "@tien-gioi/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 interface Img {
@@ -40,6 +40,7 @@ const SRC = fileURLToPath(new URL(".", import.meta.url));
 const CASES = [
   ["UI-05", 32, 3],
   ["UI-09", 20, 16],
+  ["UI-10", 20, 16],
 ] as const;
 
 let outA: string;
@@ -93,11 +94,11 @@ describe("giao diện tự làm: khung chung (UI-05 / UI-09)", () => {
       expect(manifest(REPO_TU_LAM).ma[ma]).toEqual(e);
     },
   );
-  it("UI-09 CHƯA vào game (UI-05 đã vào game ở #2840, xem `con-tro-tu-lam.test.ts`): CSS / mã client không trỏ tới huy hiệu, script TRANG DUYỆT không ghi vào tài sản của game, giữ mã khác của manifest", () => {
+  it("UI-09, UI-10 CHƯA vào game (UI-05 đã vào game ở #2840, xem `con-tro-tu-lam.test.ts`): CSS / mã client không trỏ tới huy hiệu, script TRANG DUYỆT không ghi vào tài sản của game, giữ mã khác của manifest", () => {
     for (const f of [SCRIPT, UI])
       expect(fs.readFileSync(f, "utf-8")).not.toMatch(/client\/public|public\/assets/);
     for (const f of ["style.css", "gd-tulam.css", "ui.ts", "status-badges.ts"])
-      expect(fs.readFileSync(path.join(SRC, f), "utf-8")).not.toMatch(/UI-09/);
+      expect(fs.readFileSync(path.join(SRC, f), "utf-8")).not.toMatch(/UI-09|UI-10/);
     const d = fs.mkdtempSync(path.join(os.tmpdir(), "tg-ui-c-"));
     try {
       fs.writeFileSync(
@@ -209,5 +210,97 @@ describe("UI-09 huy hiệu trạng thái", () => {
     };
     expect(tong("shield")).toBeLessThan(-40);
     expect(tong("windup")).toBeGreaterThan(20);
+  });
+});
+
+describe("UI-10 phù hệ / dấu hệ của tám hệ còn thiếu (#3151)", () => {
+  /** Thứ tự khung: mỗi hệ một cặp phù, dấu; bỏ Hỏa vì đã có ở UI-09. */
+  const HE = AMP_ELEMENTS.filter((h) => h !== "hoa");
+  const mau = (p: Img, x: number, y: number) => [...px(p, x, y)].join();
+  /** Khung mẫu Hỏa đã duyệt: 14 = phù, 15 = dấu. */
+  const hoa = (dau: number) => khung("UI-09", 20, 14 + dau);
+
+  it("cùng thứ tự hệ với shared, đủ phù + dấu cho mọi hệ (cộng Hỏa của UI-09), chú thích nêu đủ tám hệ", () => {
+    const nguon = fs.readFileSync(UI.replace("ui.mjs", "huy-hieu-he.mjs"), "utf-8");
+    const co = [...nguon.matchAll(/^ {2}([a-z]+): \{$/gm)].map((m) => m[1]);
+    expect(co).toEqual(HE);
+    const ids = [...trangThai().map(([id]) => id), ...HE.flatMap((h) => [`amp_${h}`, `mark_${h}`])];
+    expect(ids.sort()).toEqual(STATUSES.map((s) => s.id).sort());
+    const chu = String(manifest(outA).ma["UI-10"]!.phuong_an[0]!.chu_thich);
+    for (const t of ["kim", "mộc", "thuỷ", "thổ", "băng", "phong", "lôi", "âm"])
+      expect(chu).toContain(t);
+  });
+
+  it("đúng khuôn mẫu Hỏa đã duyệt: đế y hệt, viền giấy và mặt giấy của phù y hệt, vòng ấn của dấu cùng chỗ", () => {
+    HE.forEach((he, i) => {
+      for (const dau of [0, 1]) {
+        const [p, q] = [khung("UI-10", 20, i * 2 + dau), hoa(dau)];
+        for (let y = 0; y < 20; y++)
+          for (let x = 0; x < 20; x++) {
+            const trong = x >= 4 && x < 16 && y >= 4 && y < 16;
+            const giay = x >= 6 && x < 14 && !(x >= 7 && x < 13 && y >= 8 && y < 14); // ngoài ô 6x6 của hình hệ
+            const an = giay && y === 6 && (x === 9 || x === 10); // đầu ấn mang màu của hệ
+            if (!trong || (!dau && giay && !an))
+              expect([he, dau, x, y, mau(p, x, y)]).toEqual([he, dau, x, y, mau(q, x, y)]);
+          }
+        // vòng ấn: cạnh trên / dưới / hai bên và bốn mấu đều có nét, không phải nền
+        if (dau)
+          for (const [x, y] of [
+            [9, 4],
+            [10, 15],
+            [4, 9],
+            [15, 10],
+            [8, 5],
+            [11, 14],
+            [5, 8],
+            [14, 11],
+          ] as const)
+            // prettier-ignore
+            expect(["58,22,26,255", "38,12,18,255"], `${he} ${x},${y}`).not.toContain(mau(p, x, y));
+      }
+    });
+  });
+
+  it("phân biệt được bằng HÌNH chứ không chỉ bằng màu: hình hệ của hai hệ bất kỳ (cả Hỏa) lệch nhau đủ nhiều", () => {
+    for (const dau of [0, 1]) {
+      const [a0, b0, n] = dau ? [6, 6, 8] : [7, 8, 6];
+      const nen = dau ? ["58,22,26,255", "38,12,18,255"] : ["255,240,192,255"];
+      const hinh = [hoa(dau), ...HE.map((_h, i) => khung("UI-10", 20, i * 2 + dau))].map(
+        (p) =>
+        Array.from({ length: n * n }, (_, i) => !nen.includes(mau(p, a0 + (i % n), b0 + Math.floor(i / n)))), // prettier-ignore
+      );
+      for (const h of hinh) expect(h.filter(Boolean).length).toBeGreaterThanOrEqual(12);
+      for (let a = 0; a < hinh.length; a++)
+        for (let b = a + 1; b < hinh.length; b++)
+          expect(
+            hinh[a]!.filter((v, i) => v !== hinh[b]![i]).length,
+            `${dau ? "dấu" : "phù"} ${["hoa", ...HE][a]} / ${["hoa", ...HE][b]}`,
+          ).toBeGreaterThanOrEqual(dau ? 12 : 8);
+    }
+  });
+
+  it("nét chính đủ tương phản với giấy / nền sẫm (>= 2:1 trên giấy, >= 4:1 trên nền dấu)", () => {
+    const sang = (c: Uint8Array) => {
+      const [r, g, b] = [...c].slice(0, 3).map((v) => {
+        const u = v / 255;
+        return u <= 0.03928 ? u / 12.92 : ((u + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+    };
+    const ti = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    HE.forEach((he, i) => {
+      const [phu, dau] = [khung("UI-10", 20, i * 2), khung("UI-10", 20, i * 2 + 1)];
+      const giay = sang(px(phu, 7, 5));
+      const net: number[] = [];
+      for (let y = 8; y < 14; y++)
+        for (let x = 7; x < 13; x++)
+          if (mau(phu, x, y) !== mau(phu, 7, 5)) net.push(ti(sang(px(phu, x, y)), giay));
+      expect(Math.min(...net), `phù ${he}`).toBeGreaterThanOrEqual(2);
+      const nen = sang(Uint8Array.from([58, 22, 26]));
+      let ro = 0;
+      for (let y = 6; y < 14; y++)
+        for (let x = 6; x < 14; x++) if (ti(sang(px(dau, x, y)), nen) >= 4) ro++;
+      expect(ro, `dấu ${he}`).toBeGreaterThanOrEqual(12);
+    });
   });
 });
