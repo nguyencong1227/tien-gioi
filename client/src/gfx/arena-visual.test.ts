@@ -108,6 +108,6 @@ describe("nối ở WorldScene", () => {
     );
     expect(
       (["arena", "hidden", "world", "dungeon", undefined] as const).map(buildsVisualInPlace),
-    ).toEqual([true, true, false, false, false]);
+    ).toEqual([true, true, false, true, false]);
   });
 });

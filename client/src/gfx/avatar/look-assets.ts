@@ -62,13 +62,13 @@ export interface AvatarArtManifest {
   readonly states: readonly AvatarState[];
 }
 
-/** Mẫu L0 của Dev I (#1996/#2009): tám kiểu tóc, sáu mặt, hai hài, mười ba kiếm (mẫu + mười hai vũ khí theo trang bị) + một kiếm ngoại trang, sáu y phục theo bậc áo bào. Thay bằng bảng của gói thật khi có (cỡ khung đã chốt 40x52, #2365). */
+/** Mẫu L0 của Dev I (#1996/#2009): mười bốn kiểu tóc, mười hai mặt, hai hài, mười ba kiếm (mẫu + mười hai vũ khí theo trang bị) + bốn kiếm ngoại trang, sáu y phục theo bậc áo bào, mười y phục và ba áo choàng ngoại trang. Hình được đi TRƯỚC bảng `COSMETICS`: mã chưa có món thì `displayLook` bỏ, không ai mặc được. Thay bằng bảng của gói thật khi có (cỡ khung đã chốt 40x52, #2365). */
 export const AVATAR_ART_L0: AvatarArtManifest = {
   size: "40x52",
-  hair: [1, 2, 3, 4, 5, 6, 7, 8],
-  face: [1, 2, 3, 4, 5, 6],
+  hair: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14],
+  face: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
   boots: [1, 3],
-  weapon: [1, 4],
+  weapon: [1, 4, 5, 6, 7],
   weaponItems: [
     "lang_nha_kiem",
     "hac_ho_kiem",
@@ -84,11 +84,11 @@ export const AVATAR_ART_L0: AvatarArtManifest = {
     "kiem_pha_an",
   ],
   outfits: ["dao_bao", "vai_tho", "phap_y", "kim_van", "vu_y", "tien_bao"],
-  outfitCodes: [3, 4, 5],
+  outfitCodes: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
   outfitItems: robeItems, // tệp SINH theo tick của người dùng (`npm run ao-mon:dong-goi -w server`), đừng sửa tay; rỗng = chưa món nào được duyệt
   hat: [1, 2, 3, 4],
   accessory: [1, 2, 3, 4, 5, 6],
-  cloak: [2, 3],
+  cloak: [2, 3, 4],
   states: [
     "idle",
     "walk",
@@ -158,13 +158,20 @@ export function outfitCodeOf(spec: AvatarLookSpec, m: AvatarArtManifest): number
 }
 
 /**
- * Màu gốc (chính, phụ) của y phục NGOẠI TRANG khi người chơi chưa nhuộm (`Y_PHUC_MAU` của I ở `client/scripts/avatar/compose.mjs`): thay màu pháp bào, vì áo ngoại trang
+ * Màu gốc (chính, phụ) của y phục NGOẠI TRANG khi người chơi chưa nhuộm (`Y_PHUC_MAU`, `SHOP_MAU`, `OUTFITS_KD_MAU` của I ở `client/scripts/avatar/`): thay màu pháp bào, vì áo ngoại trang
  * là áo khác hẳn chứ không phải áo bào đổi màu.
  */
 export const OUTFIT_COLORS: Readonly<Record<number, readonly [Rgb, Rgb]>> = {
   3: [0x94a0b4, 0x2a2d3c],
   4: [0xa3c0cc, 0x4a7084],
   5: [0xcfe0f2, 0x4f86c8],
+  6: [0x9aa58c, 0x5b4a3a],
+  7: [0x4b4a60, 0xa08a62],
+  8: [0xf3f7fc, 0x62b0dc],
+  9: [0xb8663c, 0x3c4258],
+  10: [0x8fb8a4, 0x2f5d56],
+  11: [0xf0a8b4, 0x7a4a8c],
+  12: [0xe8e6de, 0x3a3f56],
 };
 
 /**
@@ -229,6 +236,7 @@ export function cloakCodeOf(spec: AvatarLookSpec, m: AvatarArtManifest): number 
 export const CLOAK_COLORS: Readonly<Record<number, readonly [Rgb, Rgb]>> = {
   2: [0x2f3f70, 0xa9c4e6],
   3: [0x33262f, 0xa81f30],
+  4: [0xf1f5fb, 0x9cc3ea],
 };
 
 /**
@@ -237,6 +245,9 @@ export const CLOAK_COLORS: Readonly<Record<number, readonly [Rgb, Rgb]>> = {
  */
 export const WEAPON_SKIN_COLORS: Readonly<Record<number, readonly [Rgb, Rgb]>> = {
   4: [0x2a3550, 0x8a6ae0],
+  5: [0x7cc0d2, 0x2f6f9c],
+  6: [0xe2562c, 0xffc84e],
+  7: [0x9adcf6, 0x3f80d4],
 };
 
 /** Hình kiếm của một người: `key` = phần giữa của tên tệp (`weapon-<key>.png`), `colors` = bảng nhuộm riêng (kiếm mẫu `1` không có: chỉ dùng dải thép / vàng / chuôi cố định). */

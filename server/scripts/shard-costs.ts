@@ -37,6 +37,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:hud": 93, // đo CI trung vị 08/12 (76 -> 93; trung vị CI 92.3 s (3 lượt))
   "e2e:skill-book": 43, // 18/12 trung vị 5 lượt nightly: 55 -> 43 (42,7 s)
   "e2e:chan-duong": 65,
+  "e2e:look": 120, // ƯỚC ban đầu (2 tab Chrome + 3 login + ca 1/ca 3); cập nhật bằng trung vị CI >=5 lượt khi nối nightly
   "e2e:doc-duoc": 82, // 18/12 trung vị 4 lượt nightly XANH: 64 -> 82 (81,7 s)
   "e2e:skills-panel": 71, // đo CI trung vị 08/12 (61 -> 96; trung vị CI 95.1 s (3 lượt)); 11/12 trung vị 3 lượt 7 shard: 96 -> 71
   "e2e:act-confirm": 76, // 21/12 runner Chrome 159, trung vị 3 lượt CI: 60 -> 76 (76,0 s)
@@ -70,6 +71,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:chieu-dau": 31, // đo CI trung vị 08/12 (32 -> 46; trung vị CI 45.7 s (3 lượt)); 09/12 trung vị 5 lượt: 46 -> 31
   "e2e:boss-card": 29,
   "e2e:chieu-moi": 29,
+  "e2e:chieu-bang-phong": 40, // ước (chưa có số đo CI đầy đủ): 4 dạng mới (bẫy/vùng/hào quang/đạn bay) server thật + Chrome; tương đương chieu-moi (29) + một ca, đo lại khi có lượt CI đầu
   "e2e:khac-nguon": 40, // đo CI trung vị 08/12 (27 -> 40; trung vị CI 39.6 s (3 lượt))
   "e2e:net-shield": 26,
   "e2e:tai-khoan": 11, // đo CI trung vị 08/12 (26 -> 11; trung vị CI 10.8 s (3 lượt))
@@ -125,6 +127,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:tao-nv": 22, // đo CI trung vị 17/12 (ước 90 -> 22; trung vị CI 21,7 s (5 lượt `no_retry` XANH: 14,5 / 20,1 / 21,7 / 26,9 / 30,0 s))
   "e2e:ngoai-hinh-lop": 26, // đo CI trung vị 17/12 (ước 25 -> 26; trung vị CI 25,7 s (5 lượt `no_retry` XANH trên đầu 3b274844: 7,4 / 25,3 / 25,7 / 31,6 / 42,6 s; 5 lượt trước trên đầu b07d1c71, trước khi đổi tên mô-đun: 15,8 / 17,7 / 25,2 / 40,4 / 50,6 s); 3 x lớn nhất = 152 s < 300 nên không cần hạn riêng))
   "e2e:salon": 44, // đo CI trung vị 17/12 (ước 15 -> 44; trung vị CI 44,4 s (5 lượt `no_retry` XANH: 17,2 / 43,9 / 44,4 / 45,3 / 49,1 s; 3 x lớn nhất = 147 s < 300 nên không cần hạn riêng))
+  "e2e:phuc-suc": 51, // đo CI trung vị 25/12 (ước 60 -> 51; trung vị CI 51,4 s (5 lượt `no_retry` XANH liền nhau trên đầu 08987dc4, runs 51725603494 / 51726858123 / 51728749032 / 51729494191 / 51730228573: 43,2 / 47,6 / 51,4 / 55,7 / 77,5 s; 3 x lớn nhất = 233 s < 300 nên không cần hạn riêng))
   "e2e:tu-do": 125, // đo CI trung vị 17/12 (ước 60 -> 125; trung vị CI 125,0 s (5 lượt `no_retry` XANH: 68,8 / 109,9 / 125,0 / 137,5 / 182,2 s))
   "e2e:hide-ghost-click-a": 120, // 18/12 trung vị 5 lượt nightly: 143 -> 120 (119,1 s)
   "e2e:hide-ghost-click-b": 144, // trung vị CI 144,0 s (cùng 5 lượt: 119,4 / 132,5 / 144,0 / 156,5 / 164,6 s; 3 x lớn nhất = 494 s > 300 nên có sàn 540)

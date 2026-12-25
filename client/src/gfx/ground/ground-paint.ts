@@ -14,7 +14,8 @@ import type { GroundPalette } from "./ground-palette";
 /** Cạnh một mảnh nền (px thế giới, 1 điểm ảnh = 1 px thế giới). */
 export const GROUND_CHUNK = 256;
 /** Lề vẽ dư quanh mảnh: khóm cỏ / sỏi có gốc ngoài mảnh vẫn thò được vào trong. */
-const PAD = 12;
+export const GROUND_PAD = 12;
+const PAD = GROUND_PAD;
 /** Bước lưới của các nhiễu tần số thấp (px), nội suy tuyến tính ở giữa. */
 const STEP = 4;
 
@@ -104,6 +105,8 @@ interface LowFields {
 /** Việc vẽ một mảnh nền, chia lát. */
 export interface GroundJob {
   step(over: () => boolean): boolean;
+  /** Loại nền từng điểm ảnh, vùng (`size` + 2 x `GROUND_PAD`)²; chỉ đủ sau khi `step` trả `true`. */
+  readonly mats: Uint8Array;
 }
 
 export class GroundPainter {
@@ -233,7 +236,7 @@ export class GroundPainter {
       }
       return true;
     };
-    return { step };
+    return { step, mats };
   }
 
   /** Loại nền ĐƯỢC VẼ ở từng điểm ảnh của vùng (test đo độ lệch giữa hình và ô logic). */
@@ -285,6 +288,8 @@ export class GroundPainter {
     const L = new Float32Array(LOW);
     const wt = new Float32Array(5);
     const P = this.pal;
+    const top = P.ground ?? "co";
+    const ice = P.ice === true;
     const cG = rgb(P.grass.base);
     const cGd = rgb(P.grass.dark);
     const cGl = rgb(P.grass.light);
@@ -451,12 +456,21 @@ export class GroundPainter {
           const bed = 1 - smooth(0, 0.62, dd + f2 * 0.05);
           if (bed > 0) mix(cSd, bed * 0.72);
           // gợn: vệt ngang dài ngắn khác nhau
-          const rip =
-            fine[(((Y + ((small * 5) | 0)) & 255) << 8) | (((X >> 3) + (Y >> 2) * 37) & 255)]! *
-              0.7 +
-            mid * 0.35;
+          const rip = ice
+            ? 0
+            : fine[(((Y + ((small * 5) | 0)) & 255) << 8) | (((X >> 3) + (Y >> 2) * 37) & 255)]! *
+                0.7 +
+              mid * 0.35;
           if (rip > 0.52) mix(cWs, Math.min(0.42, (rip - 0.52) * 1.3));
           else if (rip < -0.55) mix(cWd, Math.min(0.25, (-rip - 0.55) * 0.9));
+          if (ice) {
+            // mặt băng: vết nứt gãy khúc ở cạnh các mảng băng lớn (đứt quãng), tuyết mỏng dạt thành vệt
+            const q = this.slab(X * 0.17 + small * 0.35, Y * 0.17 + mid * 0.4);
+            if (q.edge < 0.11 && q.tone > 0.3) mix(cWf, 0.7);
+            else if (q.edge < 0.3 && q.tone > 0.3) mix(q.lit ? cWf : cWd, 0.16);
+            mix(cWf, smooth(0.2, 0.75, mid * 0.8 + small * 0.35 + f2 * 0.12) * 0.55);
+            if (f1 > 0.62) mix(cWf, 0.3);
+          }
           // bọt sát bờ: mảnh, đứt quãng, chỗ có chỗ không
           const foam = -shore * 32;
           const lap = mid * 0.7 + small * 0.6;
@@ -471,8 +485,10 @@ export class GroundPainter {
             else mix(cGd, Math.min(0.7, -t * 0.72));
             mix(cGa, smooth(0.05, 0.75, mid * 0.7 - big * 0.55 + small * 0.2) * 0.55);
             const e = f1 * 0.6 + f2 * 0.6;
-            if (e > 0) mix(cGl, e * 0.2);
-            else mix(cGd, -e * 0.3);
+            const grain = top === "tro" ? 0.5 : 1;
+            if (e > 0) mix(cGl, e * 0.2 * grain);
+            else mix(cGd, -e * 0.3 * grain);
+            if (top !== "co") this.topping(top, X, Y, L, f1, f2, mix, cGd, cGl);
             // cỏ thưa dần: lộ đất / cát theo hạt nhiễu khi gần mép
             if (near !== Mat.Grass && m < 0.62) {
               const under = near === Mat.Sand ? cS : cDd;
@@ -547,6 +563,45 @@ export class GroundPainter {
           (rk > 0.3 ? 32 : 0) |
           (kind === Mat.Water && dep < 1.2 ? 64 : 0);
       }
+    }
+  }
+
+  /** Vân riêng của mặt nền không phải cỏ (tuyết, cồn cát, đất nứt, tro), tô chồng lên mảng đậm nhạt chung. */
+  private topping(
+    top: string,
+    X: number,
+    Y: number,
+    L: Float32Array,
+    f1: number,
+    f2: number,
+    mix: (c: Rgb, t: number) => void,
+    dark: Rgb,
+    light: Rgb,
+  ): void {
+    const mid = L[4]!;
+    const small = L[5]!;
+    if (top === "tuyet" || top === "cat") {
+      // gờ gió: sóng dài uốn theo nhiễu, sườn khuất tối, sống gờ sáng; chỗ rõ chỗ lặng
+      const len = top === "tuyet" ? 0.115 : 0.3;
+      const w = (Y + X * 0.22 + mid * 34 + L[2]! * 20 + small * 3) * len;
+      const s = Math.sin(w);
+      let amp = clamp01(0.35 + L[3]! * 0.9 + mid * 0.3);
+      // cát: gợn nhỏ hiện thành từng đám giữa mặt cát phẳng, mờ hơn tuyết
+      if (top === "cat") amp *= clamp01(0.25 + L[2]! * 1.1 + small * 0.7) * 0.8;
+      if (s > 0.55) mix(light, (s - 0.55) * 1.5 * amp);
+      else if (s < -0.35) mix(dark, (-s - 0.35) * 0.55 * amp);
+      if (top === "tuyet" && f1 > 0.66 && f2 > 0.62) mix(light, 0.9); // tinh thể lấp lánh
+    } else if (top === "nut") {
+      const q = this.slab(X * 0.62 + small * 3, Y * 0.62 + mid * 5);
+      if (q.edge < 0.5 + f2 * 0.4 && mid + small * 0.4 > -0.25) mix(dark, 0.75);
+      else if (q.edge < 1.3 && q.lit) mix(light, 0.22);
+    } else {
+      // tro: vệt tro dạt mềm theo gió, lấm tấm vụn sắt thưa, chỗ cháy sẫm
+      const drift = Math.sin((Y * 0.8 - X * 0.35 + mid * 40 + small * 8) * 0.11);
+      if (drift > 0.3) mix(light, (drift - 0.3) * 0.34 * clamp01(0.5 + L[2]!));
+      mix(dark, smooth(0.15, 0.8, -mid * 0.8 + small * 0.3) * 0.4);
+      if (f1 < -0.72 && f2 < 0) mix(dark, 0.55);
+      else if (f1 > 0.8 && f2 > 0.3) mix(light, 0.7);
     }
   }
 

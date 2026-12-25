@@ -180,12 +180,20 @@ describe("Tài liệu rà soát khớp số tệp thật (M6, #411)", () => {
     expect(ai).toHaveLength(6); // login_bg.webp + 5 thẻ bản đồ (#513)
     // `assets/avatar/` = gói hình ngoại hình theo lớp (L0, cỡ U 40x52; #2365 PR 1b), sao byte-giống `docs/art/ngoai-hinh/{l0,y-phuc,hai,ngoai-trang,mu,phu-kien}/<cỡ>/` (`goi-avatar-game.test.ts` canh); tính trong "assets" nhưng đếm riêng
     const avatar = under("assets/avatar");
-    expect(avatar).toHaveLength(81 + robeItems.length * 2); // anchors.json + 2 thân + 2 kiểu hài x 2 + 6 mặt + 8 kiểu tóc x 2 + (6 + 3) bộ y phục x 2 + 2 áo choàng x 2 + 4 mũ + 6 phụ kiện x 2 + 14 kiếm; mỗi áo theo tên món đã tick thêm 2
+    expect(avatar).toHaveLength(118 + robeItems.length * 2); // anchors.json + 2 thân + 2 kiểu hài x 2 + 12 mặt + 14 kiểu tóc x 2 + (6 + 10) bộ y phục x 2 + 3 áo choàng x 2 + 4 mũ + 6 phụ kiện x 2 + 17 kiếm; mỗi áo theo tên món đã tick thêm 2
     // `assets/avatar-fx/` = sáu tờ vệt chiêu bám neo (cỡ U; #2365 PR 3), sao byte-giống `docs/art/ngoai-hinh/fx/<cỡ>/` (`goi-vet-game.test.ts` canh): mỗi tờ một `.json` + một `.png`
     const vet = under("assets/avatar-fx");
     expect(vet).toHaveLength(12);
+    // `assets/fx-hu/` = 93 tờ hình chiêu HU (#2869 L1) + `manifest.json`, `npm run hu:dong-goi -w server` sinh, test `hu-goi-game.test.ts` canh từng byte
+    const hu = under("assets/fx-hu");
+    expect(hu).toHaveLength(94);
+    // `assets/cursor/` = ba con trỏ chuột kiếm ngọc (UI-05, #2840), `gen-assets.mjs` sinh, test `con-tro-tu-lam.test.ts` canh từng điểm
+    const cursor = under("assets/cursor");
+    expect(cursor).toHaveLength(3);
     // 3 tệp tĩnh: tileset.png, atlas.png, atlas.json
-    expect(under("assets")).toHaveLength(items.length + ai.length + avatar.length + vet.length + 3);
+    expect(under("assets")).toHaveLength(
+      items.length + ai.length + avatar.length + vet.length + hu.length + cursor.length + 3,
+    );
     expect(under("icons")).toHaveLength(5);
     expect(under("fonts")).toHaveLength(5);
     expect(items.length).toBe(
@@ -237,6 +245,12 @@ const ORIGINAL_SKILL_IDS: string[] = [
   "xich_phong_an_toa",
   "hao_quang_chieu_the",
   "loi_kiep_giang_the",
+  // 6 chiêu Băng + Phong DẠNG MỚI (CT9 lát 2 #1054, G): 5 chiêu GỐC Tiên Giới (han_thi_chuong là nguồn VKTT, khai ở bảng NGUON_NOI_DUNG), mỗi chiêu một hình (vùng, đạn bay, bẫy, chiêu vận)
+  "bang_tien_vu",
+  "han_tiem_phuc",
+  "phong_lam_phuc",
+  "cuong_phong_vu",
+  "phong_huyen_hao",
   // 3 chiêu none (vô sắc) cảnh giới cao Đợt 10 (#2039): VKTT không có công pháp `canh_gioi` 6-8 nên ô none r7/r8/r9 lấp bằng chiêu GỐC (hư không / hồn ma), hình cone/zone/ground cũ
   "huyen_hon_tru_mo",
   "vong_xuyen_hu_mo",

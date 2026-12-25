@@ -1,7 +1,12 @@
 // KHUÔN MẶT của nhân vật theo lớp (L3, #2001) + cột NHẮM MẮT (`facePose` 1, #2002): mặt 1 mở mắt là mẫu L0 (`faceTile`, giữ nguyên từng byte), mặt 2-6 dựng từ bảng `MAT`.
 // Mã + tên theo ô `face` của `shared/src/cosmetics.ts`. Hướng `left` là gương của `right` nên vết sẹo của mặt 6 đổi bên khi quay trái, cũng như kiếm đổi tay.
 import { MAT_MOI } from "./dau-moi.mjs";
-import { faceTile, headTileSize, Layer, RAMP } from "./layers.mjs";
+import { MAT_MOI_2 } from "./dau-moi-2.mjs";
+import { faceTile, headHalf, headTileSize, Layer, RAMP } from "./layers.mjs";
+import { MAT_LO_3 } from "./lo-3.mjs";
+import { MAT_LO_4 } from "./lo-4.mjs";
+import { MAT_LO_5 } from "./lo-5.mjs";
+import { MAT_LO_6 } from "./lo-6.mjs";
 
 /** Cột của tờ mặt: 0 = mở mắt, 1 = nhắm mắt. */
 export const COT_MAT = 2;
@@ -76,7 +81,14 @@ export const MA_MAT = Object.keys(MAT).map(Number);
 /** Ô mặt của kiểu `ma`; `nham` = cột nhắm mắt. Hướng `up` không có mặt. */
 export function matTile(S, dir, nham = 0, ma = 1) {
   if (ma === 1 && !nham) return faceTile(S, dir);
-  const D = MAT[ma] ?? MAT_MOI[ma];
+  const D =
+    MAT[ma] ??
+    MAT_MOI[ma] ??
+    MAT_MOI_2[ma] ??
+    MAT_LO_3[ma] ??
+    MAT_LO_4[ma] ??
+    MAT_LO_5[ma] ??
+    MAT_LO_6[ma];
   const R = S.headR;
   const T = headTileSize(S);
   const L = new Layer(T.w, T.h);
@@ -133,9 +145,22 @@ export function matTile(S, dir, nham = 0, ma = 1) {
   /** Bút cho nét riêng `them`: hàng tính từ mi trên; các cột giữa / đầu trong mắt / đuôi mắt / ria. */
   const them = (giua, trong, ngoai, ria) =>
     D.them?.({
-      cham: (x, v, ramp, tone) => cham(x, y0 + v, ramp, tone),
+      cham: (x, v, ramp, tone) => {
+        // lô ba tới sáu: nét nào lọt ra ngoài mặt thì bỏ (mặt là lớp riêng, thân không cắt giúp)
+        const u = (x + 0.5 - T.ox) * (dir === "right" && x >= T.ox ? 1.12 : 1);
+        if (
+          !(MAT_LO_3[ma] ?? MAT_LO_4[ma] ?? MAT_LO_5[ma] ?? MAT_LO_6[ma]) ||
+          Math.abs(u) <= headHalf(R, v + 0.5)
+        )
+          cham(x, y0 + v, ramp, tone);
+      },
       my: my - y0,
       day: cao ? 2 : 1,
+      nham: !!nham,
+      ngang: dir === "right",
+      ox: T.ox,
+      /** Nửa bề rộng mặt (px) ở hàng `v`: nét phủ rộng dựa vào đây để không lọt ra ngoài mặt. */
+      nua: (v) => headHalf(R, v + 0.5),
       giua,
       trong,
       ngoai,

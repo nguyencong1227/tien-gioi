@@ -70,6 +70,9 @@ function zonePoints(def: SkillDef): { in: [number, number]; out: [number, number
       return { in: [def.reach ?? 0, 0], out: [(def.reach ?? 0) + def.range + 300, 0] }; // tâm vùng / bẫy; xa hẳn
     case "totem":
       return { in: [(def.reach ?? 0) + 30, 0], out: [(def.reach ?? 0) + def.range + 400, 0] }; // trong tầm đánh của tượng; ngoài tầm
+    case "aura":
+      // Hào quang tâm theo người dùng (reach = 0), bán kính = `range`: quái trong/bán kính, miss ra ngoài
+      return { in: [def.range * 0.5, 0], out: [def.range + 60, 0] };
     default:
       return { in: [def.range + 100, 0], out: [def.range + 300, 0] }; // self / không vùng
   }
@@ -141,6 +144,7 @@ describe.each(LEARNABLE_SKILLS.map((d) => [d.id, d] as const))(
         y: y0,
         angle: 0,
         range: fxRangeOf(def),
+        lv: 1,
       });
       const msg = t.skillMsgs.at(-1)!.msg;
       expect(msg.cd[0], def.id).toBe(skillCooldownMs(def, 1, 0)); // cd còn lại = đầy

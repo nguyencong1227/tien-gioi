@@ -1,7 +1,11 @@
 // MŨ / PHÁT QUAN của nhân vật theo lớp (ô `hat`, #2001 L3): lớp ĐẦU dùng chung hai giới, ba hướng, đặt theo điểm neo `head` như tóc và mặt.
 // Tên món theo `docs/NGOAI_TRANG_DE_XUAT.md` (phần của D). `COSMETICS` CHƯA có mục nào của ô này nên mã 1-4 là ĐỀ XUẤT; client cũng chưa có lớp `hat`.
-// Mũ vẽ TRÊN CÙNG các lớp đầu và tự phủ búi tóc của mọi kiểu tóc (ở khung 40x52 chỉ lộ tối đa 2 điểm: đầu trâm, dây buộc; test canh) nên bộ ghép không cần cắt tóc theo mũ.
+// Mũ vẽ TRÊN CÙNG các lớp đầu và tự phủ búi của kiểu tóc 1-8. Búi đôi, quai tóc, trâm dài của các kiểu sau rộng hơn mũ nên bộ ghép giấu phần tóc trên hàng `o_dau.cat_toc` khi mũ phủ đỉnh đầu (`phuDinh` ở `compose.mjs`); mũ mới phải có điểm đặc ở cột giữa đầu phía trên hàng đó, dải buộc trán thì không.
 import { headTileSize, Layer, lerp, RAMP } from "./layers.mjs";
+import { MU_TP2 } from "./trang-phuc-2.mjs";
+import { MU_TP3 } from "./trang-phuc-3.mjs";
+import { MU_TP4 } from "./trang-phuc-4.mjs";
+import { MU_TP5 } from "./trang-phuc-5.mjs";
 
 export const MU = {
   1: { ten: "Phát quan", id: "hat_phat_quan" },
@@ -20,7 +24,8 @@ export const MA_MU = Object.keys(MU);
 
 /** Ô mũ của kiểu `ma`, nhìn theo `dir`. */
 export function muTile(S, dir, ma) {
-  if (!MU[ma]) throw new Error(`muTile: không có mũ '${ma}'`);
+  if (!MU[ma] && !MU_TP2[ma] && !MU_TP3[ma] && !MU_TP4[ma] && !MU_TP5[ma])
+    throw new Error(`muTile: không có mũ '${ma}'`);
   const R = S.headR;
   const T = headTileSize(S);
   const L = new Layer(T.w, T.h);
@@ -164,6 +169,19 @@ export function muTile(S, dir, ma) {
     if (ngang) canh(-1, cx + R * 0.1, 7);
     else for (const s of [-1, 1]) canh(s, cx + s * R * 0.6, 5.2);
   }
+  (MU_TP2[ma] ?? MU_TP3[ma] ?? MU_TP4[ma] ?? MU_TP5[ma])?.ve({
+    L,
+    R,
+    T,
+    cx,
+    ngang,
+    sau,
+    Y,
+    khoi,
+    vach,
+    ngoc,
+    nho,
+  });
   L.finish();
   for (const [x, y, ramp, tone] of nho) L.put(x, y, ramp, tone, 60, 99);
   return L;
