@@ -30,7 +30,7 @@ const TA = {
     64: "quạt xếp xoè cài sau đầu, nan vàng viền sáng, tóc dài thả lưng",
   },
   mat: {
-    59: "vằn hổ giữa trán và hai bên má, chóp mũi hồng",
+    59: "mặt vẽ vằn hổ: phấn vàng và vằn sẫm ở má, trán, chóp mũi hồng",
     60: "con ngươi có sao vàng, một ngôi sao nhỏ dưới đuôi mắt",
     61: "mày cau, hai má phồng đỏ, dấu giận bên trán",
     62: "miếng băng dán ngang mũi, vết xước trên má, miệng cười",

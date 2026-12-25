@@ -222,13 +222,16 @@ describe("khuôn mặt 59-62", () => {
 
   it.each(CO)("%s: nét riêng: vằn hổ / mắt sao / phồng má / băng mũi", (_i, S) => {
     const ben = (p: Diem[]) => [p.filter((q) => q[0] < 0).length, p.filter((q) => q[0] >= 0).length]; // prettier-ignore
-    // 59: vằn sẫm cân hai bên má (dưới mắt), ít nhất hai hàng; mũi hồng nằm giữa
+    // 59: vằn sẫm cân hai bên má (dưới mắt), ngay trên là hàng phấn vàng (cỡ lớn có thêm hàng dưới); mũi hồng nằm giữa
     const van = cua(mat(S, 59), "HAIR").filter((q) => q[1] >= (S.headR >= 7 ? 3 : 2));
     expect(ben(van)[0]).toBe(ben(van)[1]);
-    expect(new Set(van.map((q) => q[1])).size).toBeGreaterThanOrEqual(2);
+    expect(van.length).toBeGreaterThanOrEqual(4);
+    const phan = cua(mat(S, 59), "GOLD").filter((q) => q[1] > 0);
+    expect(ben(phan)[0]).toBe(ben(phan)[1]);
+    for (const c of [-1, 1]) expect(van.some((q) => phan.some((v) => Math.sign(v[0] + 0.5) === c && v[0] === q[0] && v[1] === q[1] - 1)), `phấn bên ${c}`).toBe(true); // prettier-ignore
     expect(cua(mat(S, 59), "LIP").filter((q) => q[1] === 2)).toHaveLength(2);
     // 60: sao vàng trong CẢ hai mắt khi mở; nhắm mắt chỉ còn sao dưới đuôi mắt một bên
-    expect(Math.min(...ben(cua(mat(S, 60), "GOLD")))).toBeGreaterThan(0);
+    expect(Math.min(...ben(cua(mat(S, 60), "GOLD")))).toBeGreaterThanOrEqual(2);
     expect(ben(cua(mat(S, 60, "down", 1), "GOLD"))[0]).toBe(0);
     // 61: má đỏ dày hai bên, dấu giận trên trán chỉ một bên
     const do_ = cua(mat(S, 61), "LIP");
