@@ -688,6 +688,9 @@ export const DEFAULT_AVATAR_LIMITS = {
   pagesByTier: { low: 2, mid: 4, high: 8, ultra: 16 },
 };
 
+/** Tên nhóm tờ của gói bản 2 (`nhom` ở `anchors.json`; đuôi `-<nhóm>` của tên tệp tờ lưới khung): khớp `look-assets.ts` (`groupFileSuffix`), `goi-avatar-game.test.ts` canh khi gói có anchors bản 2. */
+export const AVATAR_SHEET_GROUPS = ["chieu", "chieu_cao"];
+
 /** "Ô" của một tờ lớp: mọi biến thể của cùng một lớp (body-nam / body-nu, outfit-<bộ>-<giới>, hair-<mã>-back...) chung một ô; một ngoại hình dùng MỖI ô đúng một tờ. */
 function avatarSheetSlot(fileName) {
   const parts = path.basename(fileName, path.extname(fileName)).split("-");
@@ -769,6 +772,7 @@ export function checkAvatarMemory(assetsDir, limits = DEFAULT_AVATAR_LIMITS) {
   let bytes = 0;
   let maxSheetBytes = 0;
   const maxBySlot = new Map();
+  const byVariant = new Map();
   const walk = (dir) => {
     if (!fs.existsSync(dir)) return;
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -786,12 +790,21 @@ export function checkAvatarMemory(assetsDir, limits = DEFAULT_AVATAR_LIMITS) {
             : dim.width * dim.height * 4;
         bytes += n;
         maxSheetBytes = Math.max(maxSheetBytes, n);
+        // Gói bản 2 tách tờ lưới khung theo nhóm động tác (`<tờ>-chieu.png`, `<tờ>-chieu_cao.png`): một ngoại hình có thể nạp CẢ ba nhóm của cùng một tờ, nên bộ nhớ một biến thể = TỔNG các nhóm.
+        const variant = path
+          .basename(e.name, ext)
+          .replace(new RegExp(`-(${AVATAR_SHEET_GROUPS.join("|")})$`), "");
         const slot = avatarSheetSlot(e.name);
-        maxBySlot.set(slot, Math.max(maxBySlot.get(slot) ?? 0, n));
+        const k = `${path.dirname(full)}|${variant}`;
+        const cur = byVariant.get(k) ?? { slot, bytes: 0 };
+        cur.bytes += n;
+        byVariant.set(k, cur);
       }
     }
   };
   walk(path.join(assetsDir, "avatar"));
+  for (const { slot, bytes } of byVariant.values())
+    maxBySlot.set(slot, Math.max(maxBySlot.get(slot) ?? 0, bytes));
   const MB = 1024 * 1024;
   const round2 = (n) => Number((n / MB).toFixed(2));
   const decodedMb = round2(bytes);

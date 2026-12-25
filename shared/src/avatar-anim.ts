@@ -35,7 +35,13 @@ export type AvatarState =
   | "cast_channel"
   | "hurt"
   | "die"
-  | "meditate";
+  | "meditate"
+  // chiêu BẬC CAO (QUYET_DINH_M3 mục 108.3, NV-18..22): cùng năm tư thế, vẽ riêng (người rời đất, xoay, 10 khung). Gói hình bản 1 KHÔNG có hàng này: người vẽ lùi về `cast_<tư thế>` (`castBaseStateOf`).
+  | "cast_thrust_cao"
+  | "cast_sweep_cao"
+  | "cast_raise_cao"
+  | "cast_slam_cao"
+  | "cast_channel_cao";
 
 export interface AvatarAnimDef {
   state: AvatarState;
@@ -66,6 +72,13 @@ export const AVATAR_ANIMS: readonly AvatarAnimDef[] = [
   { state: "hurt", directional: true, frames: 2, fps: 6, loop: false },
   { state: "die", directional: false, frames: 5, fps: 10, loop: false },
   { state: "meditate", directional: false, frames: 4, fps: 4, loop: true },
+  // Bậc cao (mục 108.3): 10 khung mỗi hàng; số khung và nhịp CHÍNH THỨC do `anchors.json` của gói bản 2 khai (`hoat_anh`, `ms`), client ưu tiên số của gói. Dòng cũ phía trên KHÔNG đổi `frames` / `fps`:
+  // gói bản 1 đang phát hành đọc theo đó (A chốt ở #2987).
+  { state: "cast_thrust_cao", directional: true, frames: 10, fps: 20, loop: false },
+  { state: "cast_sweep_cao", directional: true, frames: 10, fps: 20, loop: false },
+  { state: "cast_raise_cao", directional: true, frames: 10, fps: 20, loop: false },
+  { state: "cast_slam_cao", directional: true, frames: 10, fps: 20, loop: false },
+  { state: "cast_channel_cao", directional: true, frames: 10, fps: 14, loop: false },
 ];
 
 export const AVATAR_STATES: readonly AvatarState[] = AVATAR_ANIMS.map((a) => a.state);
@@ -92,6 +105,24 @@ export function avatarAnimOf(state: unknown): AvatarAnimDef | undefined {
 /** Tên trạng thái niệm chiêu của một tư thế: `cast_<tư thế>`. */
 export function castStateOf(pose: CastPose): AvatarState {
   return `cast_${pose}`;
+}
+
+/** Tên trạng thái niệm chiêu BẬC CAO của một tư thế: `cast_<tư thế>_cao`. */
+export function castHighStateOf(pose: CastPose): AvatarState {
+  return `cast_${pose}_cao`;
+}
+
+/** `state` là trạng thái niệm chiêu bậc cao (`cast_<tư thế>_cao`)? */
+export function isHighCastState(state: unknown): boolean {
+  return isAvatarState(state) && state.startsWith("cast_") && state.endsWith("_cao");
+}
+
+/**
+ * Trạng thái dùng khi GÓI HÌNH không có hàng của `state`: bậc cao lùi về bậc thường cùng tư thế (`cast_sweep_cao` -> `cast_sweep`), mọi trạng thái khác (kể cả bậc thường) giữ nguyên.
+ * Gói bản 1 không có hàng bậc cao nên chiêu bậc cao vẫn thấy người niệm chiêu, không mất hình.
+ */
+export function castBaseStateOf(state: AvatarState): AvatarState {
+  return isHighCastState(state) ? (state.slice(0, -"_cao".length) as AvatarState) : state;
 }
 
 /** Hướng thật sự có hình để vẽ hướng `dir` (`left` -> `right`; còn lại giữ nguyên) và có phải lật `flipX` không. */
@@ -140,7 +171,7 @@ export function avatarRows(): AvatarRow[] {
 }
 
 /**
- * Tổng số khung của một ngoại hình ĐỦ HƯỚNG (tính cả `left`): 181 với bảng hiện tại. Con số của thiết kế mục 4.1 / 7: một ngoại hình ghép đầy đủ ~181 khung
+ * Tổng số khung của một ngoại hình ĐỦ HƯỚNG (tính cả `left`): 381 với bảng hiện tại (181 của bảy trạng thái cũ + 200 của năm hàng bậc cao). Con số của thiết kế mục 4.1 / 7: một ngoại hình ghép đầy đủ ~181 khung
  * (~2,1 MB ở 48x64 RGBA) nên CẤM "một texture đầy đủ cho mỗi người", chỉ ghép theo hàng đang cần.
  */
 export function avatarTotalFrames(): number {
