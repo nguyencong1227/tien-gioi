@@ -56,8 +56,8 @@ export const CODE_LOOK_KEYS = [
   "weaponSkin",
 ] as const satisfies readonly CosmeticSlot[];
 
-/** Số tông da / màu mắt / màu tóc / màu nhuộm hiện có (bảng màu RGB nằm ở client, `gfx/avatar`; đây chỉ là số lượng hợp lệ). */
-export const SKIN_TONE_COUNT = 8;
+/** Số tông da / màu mắt / màu tóc / màu nhuộm hiện có (bảng màu RGB nằm ở client, `gfx/avatar`; đây chỉ là số lượng hợp lệ). Thêm màu thì chỉ thêm ở CUỐI bảng: chỉ số cũ nằm trong tệp lưu. */
+export const SKIN_TONE_COUNT = 12;
 export const EYE_COLOR_COUNT = 8;
 export const HAIR_COLOR_COUNT = 12;
 export const DYE_COLOR_COUNT = 16;
