@@ -10,6 +10,7 @@ import { describe, expect, it } from "vitest";
 import {
   composeFrame,
   frameLayers,
+  hangCatToc,
   LOOKS,
   OUTFIT_BAC,
   OUTFITS,
@@ -134,6 +135,7 @@ import { bootsLayer, faceTile, headTileSize, outfitLayer, RAMP, weaponTile } fro
 import { ANIMS, BODY_ANIMS, FX_ANIMS, lerpPose, pose, SIZES, skeleton } from "./rig.mjs";
 import { decodePNG } from "./surface.mjs";
 import { COT_MAT, MA_MAT, MAT, matTile } from "./mat.mjs";
+import { MA_TOC_MOI } from "./dau-moi.mjs";
 import { MA_TOC, TOC, tocSau, tocTruoc } from "./toc.mjs";
 
 const repo = (rel: string) => fileURLToPath(new URL(`../../../${rel}`, import.meta.url));
@@ -1723,6 +1725,29 @@ describe("mũ (ô `hat`, L3, #2001)", () => {
           expect(lo, `mũ ${m} tóc ${toc} ${d}`).toBeLessThanOrEqual(2);
         }
   });
+
+  it.each(SZ.map((s) => [s.id, s]))(
+    "%s: khung đã ghép: phía trên hàng cắt, đội mũ thì mọi kiểu tóc (1-14) cho cùng một hình (không búi, quai, trâm nào lòi ra)",
+    (_id, S) => {
+      const T = headTileSize(S);
+      const cat = hangCatToc(S);
+      expect(cat).toBeGreaterThan(0);
+      for (const m of MA_MU)
+        for (const d of DRAWN_DIRS) {
+          const tren = (toc: number) => {
+            const look = { ...LOOKS.nu, mu: m, toc, kiem: null };
+            const im = composeFrame(S, look, d, "idle", 0);
+            const { J } = frameLayers(S, look, d, "idle", 0);
+            const hang = Math.max(0, J.headAnchor.y - T.oy + cat);
+            return Buffer.from(im.data.slice(0, hang * im.w * 4));
+          };
+          const mau = tren(2); // kiểu 2 xoã, không búi
+          expect(mau.some((v) => v > 0)).toBe(true);
+          for (const toc of [...MA_TOC, ...MA_TOC_MOI.map(Number)])
+            expect(tren(toc).equals(mau), `mũ ${m} tóc ${toc} ${d}`).toBe(true);
+        }
+    },
+  );
 
   it.each(SZ.map((s) => [s.id, s]))(
     "%s: nét riêng: trâm vàng phát quan, vành toả la rộng hơn đầu, chuỗi ngọc hai bên mũ ngọc nghi, hai cánh thiên phong",
