@@ -22099,6 +22099,618 @@
           "ngay": "2026-12-25"
         }
       ]
+    },
+    "BC-11": {
+      "doi_tuong": "Thang hào nhoáng của chiêu lên bản thân: bậc 1 đến 5",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "thang bậc v1",
+          "anh": "BC-11/T.png",
+          "chu_thich": "CÙNG một chiêu ở năm bậc, để so độ hào nhoáng: bậc cao thêm quầng, vành, dư ảnh, trận dưới chân, chớp, đáp đòn thứ hai. Tầm đánh không đổi",
+          "co_goc": [156, 182],
+          "so_khung": 50,
+          "dong_tac": [
+            {
+              "ten": "Bậc 1 (Luyện Khí)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 2 (Trúc Cơ)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 3 (Kim Đan, Nguyên Anh)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 4 (Hóa Thần, Luyện Hư)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 5 (Hợp Thể trở lên)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "BC-12": {
+      "doi_tuong": "Thang hào nhoáng của chiêu đường thẳng: bậc 1 đến 5",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "thang bậc v1",
+          "anh": "BC-12/T.png",
+          "chu_thich": "CÙNG một chiêu ở năm bậc, để so độ hào nhoáng: bậc cao thêm quầng, vành, dư ảnh, trận dưới chân, chớp, đáp đòn thứ hai. Tầm đánh không đổi",
+          "co_goc": [308, 176],
+          "so_khung": 50,
+          "dong_tac": [
+            {
+              "ten": "Bậc 1 (Luyện Khí)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 2 (Trúc Cơ)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 3 (Kim Đan, Nguyên Anh)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 4 (Hóa Thần, Luyện Hư)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 5 (Hợp Thể trở lên)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "BC-13": {
+      "doi_tuong": "Thang hào nhoáng của chiêu đạn bay: bậc 1 đến 5",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "thang bậc v1",
+          "anh": "BC-13/T.png",
+          "chu_thich": "CÙNG một chiêu ở năm bậc, để so độ hào nhoáng: bậc cao thêm quầng, vành, dư ảnh, trận dưới chân, chớp, đáp đòn thứ hai. Tầm đánh không đổi",
+          "co_goc": [290, 130],
+          "so_khung": 50,
+          "dong_tac": [
+            {
+              "ten": "Bậc 1 (Luyện Khí)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 2 (Trúc Cơ)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 3 (Kim Đan, Nguyên Anh)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 4 (Hóa Thần, Luyện Hư)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 5 (Hợp Thể trở lên)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "BC-14": {
+      "doi_tuong": "Thang hào nhoáng của chiêu nện xuống đất: bậc 1 đến 5",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "thang bậc v1",
+          "anh": "BC-14/T.png",
+          "chu_thich": "CÙNG một chiêu ở năm bậc, để so độ hào nhoáng: bậc cao thêm quầng, vành, dư ảnh, trận dưới chân, chớp, đáp đòn thứ hai. Tầm đánh không đổi",
+          "co_goc": [270, 192],
+          "so_khung": 50,
+          "dong_tac": [
+            {
+              "ten": "Bậc 1 (Luyện Khí)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 2 (Trúc Cơ)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 3 (Kim Đan, Nguyên Anh)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 4 (Hóa Thần, Luyện Hư)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 5 (Hợp Thể trở lên)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "BC-15": {
+      "doi_tuong": "Thang hào nhoáng của chiêu vùng lưu lại: bậc 1 đến 5",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "thang bậc v1",
+          "anh": "BC-15/T.png",
+          "chu_thich": "CÙNG một chiêu ở năm bậc, để so độ hào nhoáng: bậc cao thêm quầng, vành, dư ảnh, trận dưới chân, chớp, đáp đòn thứ hai. Tầm đánh không đổi",
+          "co_goc": [318, 164],
+          "so_khung": 50,
+          "dong_tac": [
+            {
+              "ten": "Bậc 1 (Luyện Khí)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 2 (Trúc Cơ)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 3 (Kim Đan, Nguyên Anh)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 4 (Hóa Thần, Luyện Hư)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 5 (Hợp Thể trở lên)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "BC-16": {
+      "doi_tuong": "Thang hào nhoáng của chiêu bẫy: bậc 1 đến 5",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "thang bậc v1",
+          "anh": "BC-16/T.png",
+          "chu_thich": "CÙNG một chiêu ở năm bậc, để so độ hào nhoáng: bậc cao thêm quầng, vành, dư ảnh, trận dưới chân, chớp, đáp đòn thứ hai. Tầm đánh không đổi",
+          "co_goc": [226, 156],
+          "so_khung": 50,
+          "dong_tac": [
+            {
+              "ten": "Bậc 1 (Luyện Khí)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 2 (Trúc Cơ)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 3 (Kim Đan, Nguyên Anh)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 4 (Hóa Thần, Luyện Hư)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 5 (Hợp Thể trở lên)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TOC-27": {
+      "doi_tuong": "Kiểu tóc chiến mào (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TOC-27/T.png",
+          "chu_thich": "hai bên cạo sát, sống tóc dựng cao giữa đầu, đuôi tết nhỏ sau gáy. Khung 40x52: đứng 4, đi phải 6, đi lên 6; màu tóc và dây đổi theo người chơi",
+          "co_goc": [40, 52],
+          "so_khung": 16,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TOC-28": {
+      "doi_tuong": "Kiểu tóc trường phát khoen đồng (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TOC-28/T.png",
+          "chu_thich": "tóc dài xoã, hai bím nhỏ trước tai đeo khoen đồng. Khung 40x52: đứng 4, đi phải 6, đi lên 6; màu tóc và dây đổi theo người chơi",
+          "co_goc": [40, 52],
+          "so_khung": 16,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TOC-29": {
+      "doi_tuong": "Kiểu tóc vân quyển ngắn (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TOC-29/T.png",
+          "chu_thich": "tóc ngắn xoăn từng lọn tròn. Khung 40x52: đứng 4, đi phải 6, đi lên 6; màu tóc và dây đổi theo người chơi",
+          "co_goc": [40, 52],
+          "so_khung": 16,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TOC-30": {
+      "doi_tuong": "Kiểu tóc tam hoàn vọng tiên (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TOC-30/T.png",
+          "chu_thich": "ba vòng tóc dựng xoè trên đỉnh, chân cài hoa và trâm vàng. Khung 40x52: đứng 4, đi phải 6, đi lên 6; màu tóc và dây đổi theo người chơi",
+          "co_goc": [40, 52],
+          "so_khung": 16,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TOC-31": {
+      "doi_tuong": "Kiểu tóc song hoàn bên tai (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TOC-31/T.png",
+          "chu_thich": "hai vòng tóc bên tai buộc nơ, tua lụa buông. Khung 40x52: đứng 4, đi phải 6, đi lên 6; màu tóc và dây đổi theo người chơi",
+          "co_goc": [40, 52],
+          "so_khung": 16,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TOC-32": {
+      "doi_tuong": "Kiểu tóc bím vương miện (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TOC-32/T.png",
+          "chu_thich": "bím tết quấn đỉnh đầu cài hoa trắng, tóc gợn dài. Khung 40x52: đứng 4, đi phải 6, đi lên 6; màu tóc và dây đổi theo người chơi",
+          "co_goc": [40, 52],
+          "so_khung": 16,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MAT-25": {
+      "doi_tuong": "Khuôn mặt liên ấn kim trang (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MAT-25/T.png",
+          "chu_thich": "ấn sen vàng giữa mày, nhũ vàng dưới mắt, má ửng. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
+          "co_goc": [24, 26],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MAT-26": {
+      "doi_tuong": "Khuôn mặt tuồng diện (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MAT-26/T.png",
+          "chu_thich": "mặt vẽ tuồng: má trắng, vệt đỏ xếch qua đuôi mắt. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
+          "co_goc": [24, 26],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MAT-27": {
+      "doi_tuong": "Khuôn mặt kính lưu ly (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MAT-27/T.png",
+          "chu_thich": "kính tròn gọng vàng. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
+          "co_goc": [24, 26],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MAT-28": {
+      "doi_tuong": "Khuôn mặt hồng cân che mặt (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MAT-28/T.png",
+          "chu_thich": "khăn đỏ xếp nếp che từ sống mũi xuống cằm. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
+          "co_goc": [24, 26],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MAT-29": {
+      "doi_tuong": "Khuôn mặt tuý tiên (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MAT-29/T.png",
+          "chu_thich": "má và mũi đỏ vì rượu, mắt lim dim, cười ngà ngà. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
+          "co_goc": [24, 26],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MAT-30": {
+      "doi_tuong": "Khuôn mặt miêu tiếu (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MAT-30/T.png",
+          "chu_thich": "mắt to, ria mèo hai bên, chóp mũi hồng, miệng mèo. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
+          "co_goc": [24, 26],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "PK-15": {
+      "doi_tuong": "Phụ kiện Tán hoa sau vai (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "PK-15/T.png",
+          "chu_thich": "dù giấy xoè sau vai, nan trắng, hai vòng hoa văn. Khung 40x52, nam rồi nữ: đứng 4, đi phải 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 32,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "PK-16": {
+      "doi_tuong": "Phụ kiện Linh điệp vờn quanh (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "PK-16/T.png",
+          "chu_thich": "ba cánh bướm sáng bay quanh người, cánh khép mở. Khung 40x52, nam rồi nữ: đứng 4, đi phải 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 32,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "PK-17": {
+      "doi_tuong": "Phụ kiện Kiếm hạp (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "PK-17/T.png",
+          "chu_thich": "hộp kiếm gỗ sơn sau lưng, ba chuôi nhô trên vai, đai chéo ngực. Khung 40x52, nam rồi nữ: đứng 4, đi phải 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 32,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "PK-18": {
+      "doi_tuong": "Phụ kiện Linh tước đậu vai (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "PK-18/T.png",
+          "chu_thich": "chim nhỏ lam ức trắng đậu trên vai, đuôi dài. Khung 40x52, nam rồi nữ: đứng 4, đi phải 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 32,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VK-14": {
+      "doi_tuong": "Ngoại hình vũ khí: Phán quan bút (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VK-14/T.png",
+          "chu_thich": "bút lớn cán đỏ, khoen vàng, ngòi lông chấm mực. Khung 40x52: đứng 4, chém phải 5, quét ngang 4, giơ tay niệm 4",
+          "co_goc": [40, 52],
+          "so_khung": 17,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VK-15": {
+      "doi_tuong": "Ngoại hình vũ khí: Nhật nguyệt luân (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VK-15/T.png",
+          "chu_thich": "vòng lưỡi răng cưa vàng, tay nắm giữa lòng. Khung 40x52: đứng 4, chém phải 5, quét ngang 4, giơ tay niệm 4",
+          "co_goc": [40, 52],
+          "so_khung": 17,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VK-16": {
+      "doi_tuong": "Ngoại hình vũ khí: Thiên la tán (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VK-16/T.png",
+          "chu_thich": "ô gập vải đỏ xếp nếp, đầu nhọn vàng. Khung 40x52: đứng 4, chém phải 5, quét ngang 4, giơ tay niệm 4",
+          "co_goc": [40, 52],
+          "so_khung": 17,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VK-17": {
+      "doi_tuong": "Ngoại hình vũ khí: Linh xà tiên (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VK-17/T.png",
+          "chu_thich": "roi hình rắn lục uốn khúc, mắt vàng. Khung 40x52: đứng 4, chém phải 5, quét ngang 4, giơ tay niệm 4",
+          "co_goc": [40, 52],
+          "so_khung": 17,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VK-18": {
+      "doi_tuong": "Ngoại hình vũ khí: Lang nha chuỳ (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VK-18/T.png",
+          "chu_thich": "chuỳ sắt đầu tròn, gai trắng. Khung 40x52: đứng 4, chém phải 5, quét ngang 4, giơ tay niệm 4",
+          "co_goc": [40, 52],
+          "so_khung": 17,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VK-19": {
+      "doi_tuong": "Ngoại hình vũ khí: Câu hồn liêm (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VK-19/T.png",
+          "chu_thich": "liềm lớn lưỡi cong một bên, cán sẫm. Khung 40x52: đứng 4, chém phải 5, quét ngang 4, giơ tay niệm 4",
+          "co_goc": [40, 52],
+          "so_khung": 17,
+          "ngay": "2026-12-25"
+        }
+      ]
     }
   }
 }
