@@ -178,7 +178,7 @@ function chinhDien(sang) {
     hop(t, 9 - i * 3, yD + 1 + i * 3, 122 + i * 3, yD + 3 + i * 3 - (i >> 1), (x, y) =>
       y === yD + 1 + i * 3 ? SA[5] : (x + i * 4) % 11 === 0 ? SA[1] : SA[3],
     );
-  dayVo(t, 14, 113, yD + 9, 17, 21);
+  dayVo(t, 14, 110, yD + 9, 17, 21);
   // mái lớn thủng bên phải, mái trên chỉ còn nửa trái
   mai(t, cx, 60, 40, 21, 8, 26, 0.95, 33);
   // nửa phải mái đã sập: dọn mẩu sót, chỉ còn vì kèo trơ
