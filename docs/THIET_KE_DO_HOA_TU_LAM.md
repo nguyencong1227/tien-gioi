@@ -66,6 +66,14 @@ Từ mục 82 (Dev I tắt) quái mới do D / E / G thêm KHÔNG có hình riê
 
 **Kích cỡ khi mượn hình (nit của B ở #2046):** `radius` / `shadow` / `bodyExtra` của quái mượn lấy theo `MonsterKind` của CHÍNH nó, còn hình lấy theo `like`: D / E / G giữ `radius` gần `like` (cùng cỡ thân) kẻo bóng và vùng bấm lệch khỏi hình; mượn loài to cho quái nhỏ (hoặc ngược lại) thì chỉnh `radius` cho khớp hình, đừng chỉnh bằng `tint`.
 
+## 5c. NPC nhiều khung (mục 100.3, #2864, CHỜ DUYỆT, chưa vào game)
+
+- Tư thế ở `client/scripts/npc-tu-lam/dong-tac-npc.mjs` (bảng `NPC_DONG_TAC`): mỗi NPC 8 khung đứng thở (190 ms) + 8 khung theo nghề (95-150 ms). `drawNpcSpriteTuLam(id, P)` vẽ theo tư thế `P`; thiếu `P` thì ra đúng hình một khung đang dùng.
+- Khung 0 của cả hai động tác là hình đã duyệt, nên nối động tác không giật. Thêm NPC: thêm một dòng vào bảng, chạy `--tu-lam`, thêm id vào ca canh ở `client/src/npc-tu-lam.test.ts`.
+- Thợ rèn dùng ô 54x48 (hình gốc đặt ở (1, 6)) vì có thêm cái đe bên phải; lúc đưa vào game phải bù neo và kiểm chỗ đặt đe.
+- Đã có: NPC-01, 02, 03, 13, 14, 15. Chưa làm ở Lạc Hà: bảng cáo thị (đồ vật) và ba NPC chưa có hình tự làm được duyệt (`an_gia_van_mong`, `an_gia_ho_dan`, `vo_nhai`).
+- Dự kiến nếu đưa vào game: 78 khung khác nhau (bỏ khung lặp) = 0,50 MiB RGBA, tương đương thêm khoảng 128 hàng ở atlas rộng 1024 (chưa tính đệm giữa khung). Bậc Vừa 51,4 -> khoảng 51,9 / 80 MB. Tổng sáu dải PNG khoảng 13 KB. Đây là số tính từ dải, chưa đóng gói thử.
+
 ## 6. Gợi ý cách vẽ bằng mã (I tự chọn, đây không phải bắt buộc)
 
 - Pixel art định nghĩa bằng **lưới ký tự + bảng màu** (một ký tự = một màu trong bảng) rồi script dựng thành PNG / khung atlas: dễ sửa, tất định, diff đọc được.

@@ -10,7 +10,6 @@ import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import zlib from "node:zlib";
 import { beforeAll, describe, expect, it } from "vitest";
-import { NPC_DONG_TAC } from "../scripts/npc-tu-lam/dong-tac-npc.mjs";
 
 interface Img {
   w: number;
@@ -1003,9 +1002,12 @@ describe("NPC ngoại trang tự làm (NPC_NGOAI_TRANG): thẻ ở trang duyệt
 });
 
 // NPC nhiều khung CHỜ DUYỆT (#2864): thẻ `NPC-xx-DT` = dải 8 khung đứng thở + 8 khung theo nghề, khung gốc là hình đã duyệt.
+type DongTacNpc = Record<string, { ma: string; goc?: number[] }>;
+const DONG_TAC_URL = new URL("../scripts/npc-tu-lam/dong-tac-npc.mjs", import.meta.url).href;
+const { NPC_DONG_TAC } = (await import(DONG_TAC_URL)) as { NPC_DONG_TAC: DongTacNpc };
 describe("NPC nhiều khung (#2864)", () => {
   type The = { ma: string; w: number; h: number; dai: Img; goc: Img };
-  const MA = Object.entries(NPC_DONG_TAC as Record<string, { ma: string; goc?: number[] }>);
+  const MA = Object.entries(NPC_DONG_TAC);
   const manifest = () =>
     JSON.parse(fs.readFileSync(path.join(outDir, "manifest.json"), "utf-8")).ma as Record<
       string,
