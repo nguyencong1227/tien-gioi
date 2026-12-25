@@ -54,6 +54,16 @@ export interface HuTexturesOptions {
 export const HU_MANIFEST_URL = "/assets/fx-hu/manifest.json";
 
 /**
+ * Bộ đếm lượt nạp ở MỨC MÔ-ĐUN, dùng chung mọi thể hiện `HuTextures`: cảnh dựng lại khi còn lượt nạp dở thì khoá texture của thể hiện cũ và mới KHÔNG trùng nhau
+ * (mỗi thể hiện từng đếm từ 1: lượt về muộn của thể hiện cũ gỡ nhầm texture mới cùng khoá `hu-<id>-1`; A góp ý ở #2918).
+ */
+let loadSeq = 0;
+/** Chỉ cho test: về 0 để khoá đoán trước được. */
+export function resetHuLoadSeqForTest(): void {
+  loadSeq = 0;
+}
+
+/**
  * Khoá texture MỖI LƯỢT NẠP một số riêng `n` (id chỉ có chữ thường / số / `_`, nên `-h` và `-<n>` không nhập nhằng): tờ nửa độ phân giải không lẫn với tờ nguyên, và một lượt nạp CŨ về muộn sau `clear()`
  * (kho gọi `unload` cho nó) chỉ gỡ đúng texture của chính nó, không bao giờ gỡ nhầm texture mới cùng id đã nạp lại (A góp ý ở #2876).
  */
@@ -65,7 +75,6 @@ export class HuTextures {
   private manifestLoading: Promise<void> | null = null;
   private manifestFailedAt = -Infinity;
   /** Số thứ tự lượt nạp (cho khoá texture duy nhất) */
-  private loadSeq = 0;
   private half: boolean;
   private readonly store: HuStore<HuTex>;
   /** Lời xin đến trước khi manifest về: nạp sau khi có manifest. */
@@ -159,7 +168,7 @@ export class HuTextures {
     const half = this.half;
     const frameW = half ? halfSize(info.w) : info.w;
     const frameH = half ? halfSize(info.h) : info.h;
-    const key = huTextureKey(id, half, ++this.loadSeq);
+    const key = huTextureKey(id, half, ++loadSeq);
     await this.o.io.addSheet({ url, key, info, half, frameW, frameH });
     return { id, key, info, half, frameW, frameH };
   }
