@@ -8,6 +8,7 @@ import {
   HAC_PHONG_ID,
   MAPS,
   MONSTER_BY_ID,
+  questExpCapSide,
   NPC_BY_ID,
   PLAYER_RADIUS,
   PROTOCOL_VERSION,
@@ -130,8 +131,8 @@ describe("Âm Sương Trạch: bản đồ thứ ba", () => {
 });
 
 describe("giao thức", () => {
-  it("PROTOCOL_VERSION = 6 (3: M7.1 chiêu thức / hành vi quái / kinh quyển; 4: nghề nhỏ #514 vật phẩm `status` + trạm Lò đan / Bàn phù; 5: chặn đường #1061 tin ambush* + bản đồ arena; 6: thêm chiêu thức CT1b #1076 hình / trạng thái / fx mới); MIN_PROTOCOL_VERSION KHÔNG đổi (người vận hành quyết lúc phát hành)", () => {
-    expect(PROTOCOL_VERSION).toBe(6);
+  it("PROTOCOL_VERSION = 7 (3: M7.1 chiêu thức / hành vi quái / kinh quyển; 4: nghề nhỏ #514 vật phẩm `status` + trạm Lò đan / Bàn phù; 5: chặn đường #1061 tin ambush* + bản đồ arena; 6: thêm chiêu thức CT1b #1076 hình / trạng thái / fx mới; 7: vùng ẩn #2663); MIN_PROTOCOL_VERSION KHÔNG đổi (người vận hành quyết lúc phát hành)", () => {
+    expect(PROTOCOL_VERSION).toBe(7);
     expect(MIN_PROTOCOL_VERSION).toBe(0);
   });
 });
@@ -213,7 +214,6 @@ describe("nhiệm vụ Trúc Cơ / Kim Đan làm được từ đầu tới cu�
   const QUEST_EXP_FLOOR_MAIN = 0.05;
   const QUEST_EXP_FLOOR_SIDE = 0.02;
   const QUEST_EXP_CAP_MAIN = 0.1;
-  const QUEST_EXP_CAP_SIDE = 0.05; // nới 4 -> 5 % (QUYET_DINH_M3 mục 90, 21/12/2026: Trúc Cơ đã sát 3,99 %, E cần chỗ cho lô 2 #2036)
 
   it("SÀN thưởng tu vi: mỗi nhiệm vụ chính không daily >= 5 % thanh bậc nhận (minRealm), mỗi việc phụ >= 2 % (mục 66.4, #1333)", () => {
     for (const q of QUESTS) {
@@ -249,7 +249,7 @@ describe("nhiệm vụ Trúc Cơ / Kim Đan làm được từ đầu tới cu�
     }
   });
 
-  it("thưởng tu vi VIỆC PHỤ mỗi cảnh giới (Luyện Khí / Trúc Cơ / Kim Đan / Nguyên Anh) <= 4 % tổng thanh (việc phụ được loại khỏi cap chuỗi chính ở trên nên cần cap RIÊNG)", () => {
+  it("thưởng tu vi VIỆC PHỤ mỗi cảnh giới <= trần theo cảnh giới (`questExpCapSide`: 8 % Trúc Cơ / Kim Đan, 6 % Hóa Thần, 5 % còn lại; #2641) (việc phụ được loại khỏi cap chuỗi chính ở trên nên cần cap RIÊNG)", () => {
     // Số thật (#1333 bước 2, sau khi nâng lên sàn 2 %): Luyện Khí 2,89 % (đã trên sàn), Trúc Cơ 1,96 %, Kim Đan 3,60 % (gồm Giao Hoàn 2500), Nguyên Anh 2,05 %.
     // Trước #1333 trần là 2,5 % (#725); thêm việc phụ mới vượt 4 % thì phải cân lại có chủ ý (đổi ngưỡng này cùng PR), không để lọt vì "việc phụ không bị chặn".
     // Realm 1 (Luyện Khí, D6 #754): ba việc phụ Lạc Hà exp 25/30/35 = 90 + hai kỳ ngộ đợt 1 (#2037 lát 1) exp 10/10 = 20 → 110, tổng thanh 9 tầng = 3803 → 2,89 %.
@@ -260,15 +260,17 @@ describe("nhiệm vụ Trúc Cơ / Kim Đan làm được từ đầu tới cu�
       const realm = reach?.kind === "reachRealm" ? reach.realm : (q.minRealm?.realm ?? 1);
       sums.set(realm, (sums.get(realm) ?? 0) + q.rewards.exp);
     }
-    // Hóa Thần (5): ba việc phụ Tuyết Đao Quan (#1465 lát 1) 113.000 + hai việc phụ Uy Vân Kinh (lát 3) 41.000 + 47.000 + kỳ ngộ Sương Canh (#2037 lát 2) 36.000 = 237.000 / 6.000.480 = 3,95 % (trần 5 %).
-    // Luyện Hư (6): ba việc phụ Bến Vong Xuyên (#1663 lát 7-C) 210.000 + 240.000 + 280.000 + kỳ ngộ Tro Viễn (#2037 lát 2) 300.000 = 1.030.000 / 36.002.880 = 2,86 % (trần 5 %).
-    // Hợp Thể (7): ba việc phụ Vọng Quan (#1663 lát 8-C) 1.250.000 + 1.450.000 + 1.650.000 = 4.350.000 / 216.017.280 = 2,01 % (trần 5 %).
+    // Hóa Thần (5): ba việc phụ Tuyết Đao Quan (#1465 lát 1) 113.000 + hai việc phụ Uy Vân Kinh (lát 3) 41.000 + 47.000 + kỳ ngộ Sương Canh (#2037 lát 2) 36.000 = 237.000 / 6.000.480 = 3,95 % (trần theo cảnh giới).
+    // Luyện Hư (6): ba việc phụ Bến Vong Xuyên (#1663 lát 7-C) 210.000 + 240.000 + 280.000 + kỳ ngộ Tro Viễn (#2037 lát 2) 300.000 = 1.030.000 / 36.002.880 = 2,86 % (trần theo cảnh giới).
+    // Hợp Thể (7): ba việc phụ Vọng Quan (#1663 lát 8-C) 1.250.000 + 1.450.000 + 1.650.000 = 4.350.000 / 216.017.280 = 2,01 % (trần theo cảnh giới).
     for (const realm of [1, 2, 3, 4, 5, 6, 7]) {
       // Luyện Khí có 9 tầng (0-8); Trúc Cơ / Kim Đan / Nguyên Anh mỗi cảnh 3 tầng (0-2).
       const tiers = realm === 1 ? [0, 1, 2, 3, 4, 5, 6, 7, 8] : [0, 1, 2];
       const bars = tiers.reduce((a, t) => a + expToNext(realm, t), 0);
       expect(sums.get(realm)!, `cảnh giới ${realm}`).toBeGreaterThan(0);
-      expect(sums.get(realm)! / bars, `cảnh giới ${realm}`).toBeLessThanOrEqual(QUEST_EXP_CAP_SIDE);
+      expect(sums.get(realm)! / bars, `cảnh giới ${realm}`).toBeLessThanOrEqual(
+        questExpCapSide(realm),
+      );
     }
   });
 });

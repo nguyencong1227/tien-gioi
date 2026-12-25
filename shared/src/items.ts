@@ -2003,6 +2003,8 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: "ho_nha", chance: 0.25, min: 1, max: 1 },
     { itemId: "dai_hoi_huyet_dan", chance: 0.09, min: 1, max: 1 },
     { itemId: "dai_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
+    // Oán Hồn Xuy Phong (vô sắc, chú gọi hồn oan oán khí ăn mòn; chiêu tồn kho ĐỢT 9 #2039): rơi hiếm từ hổ non Bạch Vân bậc Hóa Thần
+    { itemId: bookIdOf("van_hon_chu"), chance: 0.008, min: 1, max: 1 },
   ],
   ho_van: [
     { itemId: "ho_nha", chance: 0.4, min: 1, max: 1 },
@@ -2338,6 +2340,8 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: "lan_giao_long", chance: 0.55, min: 1, max: 2 },
     { itemId: "thuong_hoi_huyet_dan", chance: 0.1, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.08, min: 1, max: 1 },
+    // Khai Thiên Nhất Quyền (vô sắc, quyền pháp hoang cổ một thức đấm thủng mây kiếp, khống chế; chiêu tồn kho ĐỢT 9 #2039): rơi hiếm từ Hà Giao hộ vệ bậc Luyện Hư
+    { itemId: bookIdOf("khai_thien_quyen"), chance: 0.008, min: 1, max: 1 },
   ],
   // Quái Đại Thừa của Kiếm Trạch (#1703 lát 9-A1): CHƯA sinh. Bảng rơi TẠM chỉ có đan cấp 3 có sẵn; nguyên liệu khôi lỗi / âm binh / kiếm, bộ VIII và sách chiêu `reqRealm` 8 thêm ở các lát sau (`docs/QUAI_DAI_THUA_DO_KIEP_DE_XUAT.md` mục 5).
   am_binh: [
@@ -2353,6 +2357,7 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
   ],
   kiem_linh: [
     { itemId: bookIdOf("van_kiem_quy_phong"), chance: 0.01, min: 1, max: 1 }, // Quy Phong Kiếm Phổ: quạt kiếm, Kiếm Linh (#1703 lát 11-A)
+    { itemId: bookIdOf("vong_xuyen_hu_mo"), chance: 0.008, min: 1, max: 1 }, // Hư Mộ Kinh: nấm mộ hư không, Kiếm Linh (Đợt 10 #2039, chiêu GỐC none r8)
     { itemId: "thuong_hoi_huyet_dan", chance: 0.09, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.07, min: 1, max: 1 },
     { itemId: "tan_kiem_y", chance: 0.6, min: 1, max: 2 }, // nguyên liệu bộ VIII (#1703 lát 9-B1)
@@ -2433,6 +2438,7 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
   ],
   hao_quang_linh: [
     { itemId: bookIdOf("hao_quang_chieu_the"), chance: 0.01, min: 1, max: 1 }, // Quang Chiếu Quyết: vầng hào quang
+    { itemId: bookIdOf("minh_khong_miet_hon"), chance: 0.008, min: 1, max: 1 }, // Minh Không Quyết: hồn diệt, Hào Quang Linh (Đợt 10 #2039, chiêu GỐC none r9)
     { itemId: "thuong_hoi_huyet_dan", chance: 0.1, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.08, min: 1, max: 1 },
     { itemId: "manh_hao_quang", chance: 0.6, min: 1, max: 2 }, // nguyên liệu bộ IX (#1703 lát 10-B)
@@ -2530,6 +2536,7 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
   ],
   me_hat_ve: [
     { itemId: "gai_doc_hat_vuong", chance: 0.35, min: 1, max: 2 }, // nguyên liệu bộ VII (#1663 lát 8-B1)
+    { itemId: bookIdOf("huyen_hon_tru_mo"), chance: 0.008, min: 1, max: 1 }, // Huyền Hồn Kinh: hồn ma trú mộ, Mê Hạt Vê (Đợt 10 #2039, chiêu GỐC none r7)
     { itemId: "thuong_hoi_huyet_dan", chance: 0.07, min: 1, max: 1 },
     { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
   ],

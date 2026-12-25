@@ -22,6 +22,8 @@ import {
   dayKey,
   getMap,
   INVENTORY_SLOTS,
+  registerHiddenMap,
+  type MapDef,
 } from "@tien-gioi/shared";
 import { Hub } from "../hub";
 import { FileSectStore } from "../sect-store";
@@ -384,6 +386,34 @@ describe("vào bí cảnh (dungeonEnter)", () => {
     dun.w.onDungeonEnter = hook;
     expect(enterDungeon(dun.w, LEADER, me)).toBe(false);
     expect(hook).toHaveBeenCalledTimes(1);
+  });
+
+  it("đang ở vùng ẩn: không vào được (lời mời không phải đường thoát), có toast", () => {
+    const fake: MapDef = {
+      id: "an_bi_canh",
+      kind: "hidden",
+      name: "Vùng Thử",
+      seed: 7,
+      w: 32,
+      h: 32,
+      town: { cx: 16, cy: 16, r: 4 },
+      monsterCap: {},
+    };
+    const off = registerHiddenMap(fake);
+    try {
+      const t = setup();
+      const run = open(t);
+      const an = makeWorld(getMap(fake.id)!, t.hub);
+      addPlayer(an.w, LEADER, 1, 8);
+      an.w.now = t.lh.w.now;
+      const hook = vi.fn();
+      an.w.onDungeonEnter = hook;
+      expect(enterDungeon(an.w, LEADER, { runId: run.id })).toBe(false);
+      expect(hook).not.toHaveBeenCalled();
+      expect(lastToast(an)).toMatch(/không thể vào bí cảnh/);
+    } finally {
+      off();
+    }
   });
 
   it("không có hook phòng: không làm gì (không đổi trạng thái)", () => {

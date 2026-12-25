@@ -1,9 +1,8 @@
 /* global console */
-// Phương án "TỰ LÀM" của Dev I (QUYET_DINH_M3 mục 78 / 79, issue #1831): Dev I KHÔNG lấy đồ hoạ ngoài nữa nên bản tự vẽ đi vào trang duyệt bằng một đường riêng, không đụng `duyet.json`
-// (sinh từ gói ngoài bởi `client/scripts/art/dung-bang-duyet.py`):
+// Phương án "TỰ LÀM" của Dev I (QUYET_DINH_M3 mục 78 / 79 / 95, issue #1831): phương án DUY NHẤT của trang duyệt, đi vào bằng một đường riêng, không đụng `duyet.json` (chỉ có hình hiện tại):
 //   docs/art/tu-lam/manifest.json            { "phien_ban": 1, "ma": { "NV-01": { "doi_tuong", "nhom", "hien_tai", "phuong_an": [ { "chu": "T", ... } ] } } }
 //   docs/art/tu-lam/<đường dẫn>/<tên>.png    ảnh nằm TRONG repo (đồ tự làm, không phải gói riêng); phục vụ ở `/tulam/...`
-// Quy ước: chữ phương án tự làm chỉ là T-Z (A-C dành cho gói ngoài của `duyet.json`); phương án được GỘP vào thẻ CÙNG mã (mã chưa có trong `duyet.json` thì tạo thẻ mới); mọi thứ đọc LẠI mỗi lần
+// Quy ước: chữ phương án tự làm chỉ là T-Z (A-C từng dành cho gói ngoài, đã gỡ; không dùng lại để quyết định cũ không đổi nghĩa); phương án được GỘP vào thẻ CÙNG mã (mã chưa có trong `duyet.json` thì tạo thẻ mới); mọi thứ đọc LẠI mỗi lần
 // hỏi (`createCatalogSource`) nên Dev I thả tệp vào repo là trang thấy, không cần khởi động lại dịch vụ (dev không tự khởi động lại dịch vụ systemd).
 // Manifest hỏng KHÔNG làm sập trang: lỗi từng mã được báo ở đầu trang (`tu_lam_loi`), mã hợp lệ vẫn hiện, mã hỏng bị bỏ (không tick được).
 import fs from "node:fs/promises";
@@ -74,13 +73,38 @@ function frameSize(v, soKhung) {
   return [int(v[0], "`co_goc` rộng", 1, SIZE_MAX), int(v[1], "`co_goc` cao", 1, SIZE_MAX)];
 }
 
+/**
+ * Các động tác nối nhau trong dải (tuỳ chọn): `[{ ten, khung, ms, lap }]`, tổng `khung` phải ĐÚNG bằng `so_khung`; trang chạy riêng từng động tác.
+ */
+function actions(v, soKhung) {
+  if (v === undefined || v === null) return [];
+  if (!Array.isArray(v) || v.length === 0 || v.length > 16)
+    throw new Error("`dong_tac` phải là mảng 1-16 động tác");
+  const out = v.map((d) => {
+    if (!isObj(d)) throw new Error("`dong_tac`: mỗi động tác phải là một đối tượng");
+    const ten = text(d.ten, "`dong_tac.ten`");
+    if (ten === "") throw new Error("`dong_tac`: thiếu `ten`");
+    return {
+      ten,
+      khung: int(d.khung, "`dong_tac.khung`", 1, FRAMES_MAX),
+      ms: int(d.ms, "`dong_tac.ms`", 20, 2000),
+      lap: d.lap === true,
+    };
+  });
+  const tong = out.reduce((n, d) => n + d.khung, 0);
+  if (tong !== soKhung)
+    throw new Error(`\`dong_tac\` có ${tong} khung, \`so_khung\` là ${soKhung}`);
+  return out;
+}
+
 /** Một ảnh (phương án hoặc hình hiện tại): phần dùng chung đã kiểm. */
 function parseImage(p) {
   if (!isObj(p)) throw new Error("mục ảnh phải là một đối tượng");
   const anh = safeImagePath(p.anh).join("/");
   const so_khung = p.so_khung === undefined ? 1 : int(p.so_khung, "`so_khung`", 1, FRAMES_MAX);
   const co_goc = frameSize(p.co_goc, so_khung);
-  return { anh, so_khung, co_goc, chu_thich: text(p.chu_thich, "`chu_thich`") };
+  const dong_tac = actions(p.dong_tac, so_khung);
+  return { anh, so_khung, co_goc, dong_tac, chu_thich: text(p.chu_thich, "`chu_thich`") };
 }
 
 /**
@@ -173,6 +197,7 @@ export async function mergeTuLam(base, parsed, images) {
       kho: TULAM_KHO,
       co_goc: img.co_goc,
       so_khung: img.so_khung,
+      dong_tac: img.dong_tac,
     };
   }
   let groupIdx = -1;
@@ -216,7 +241,7 @@ export async function mergeTuLam(base, parsed, images) {
     if (idx < 0) {
       if (groupIdx < 0) {
         groupIdx = catalog.nhom.length;
-        catalog.nhom.push({ idx: groupIdx, ...TULAM_GROUP, to_cong_khai: "", ma: [] });
+        catalog.nhom.push({ idx: groupIdx, ...TULAM_GROUP, ma: [] });
       }
       idx = groupIdx;
     }
@@ -226,7 +251,6 @@ export async function mergeTuLam(base, parsed, images) {
       nhom: idx,
       doi_tuong: e.doi_tuong,
       moi: true,
-      khuyen_nghi: "",
       hien_tai: e.hien_tai
         ? await toImage(e.hien_tai, { nguon: "cur", ten_nguon: "Hiện tại", ten: "", ngay: "" })
         : null,

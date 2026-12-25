@@ -96,13 +96,6 @@ body {
   font-size: 0.95rem;
   color: var(--chu);
 }
-.to-nhom {
-  margin: 0 14px;
-  font-size: 0.85rem;
-}
-.to-nhom a {
-  color: var(--nhan);
-}
 .danh-sach {
   display: grid;
   gap: 14px;
@@ -146,10 +139,6 @@ body {
 .nhan.duyet {
   color: var(--duyet);
   border-color: var(--duyet);
-}
-.nhan.rieng {
-  color: var(--loi);
-  border-color: var(--loi);
 }
 .nhan.tu-lam {
   color: var(--duyet);
@@ -216,13 +205,34 @@ body {
   margin-left: 8px;
   image-rendering: pixelated;
   background-repeat: no-repeat;
+  background-position: var(--dau, 0) 0;
   animation-name: chay;
   animation-iteration-count: infinite;
   animation-timing-function: steps(1);
 }
+/* dải nhiều động tác: mỗi động tác một ô chạy riêng */
+.dong-tac {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  padding: 8px;
+}
+.hinh:has(.dong-tac) {
+  grid-column: span 2;
+}
+.mot-dong-tac {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 0.75rem;
+}
+.mot-dong-tac .hoat-anh {
+  margin-left: 0;
+}
 @keyframes chay {
   from {
-    background-position: 0 0;
+    background-position: var(--dau, 0) 0;
   }
   to {
     background-position: var(--cuoi) 0;

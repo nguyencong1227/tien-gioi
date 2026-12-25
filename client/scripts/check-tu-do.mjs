@@ -45,6 +45,7 @@ const d = (id, slot, code, name, source) => ({
 const TABLE = [
   d("t_face", "face", 1, "Mặt thử", { kind: "start" }),
   d("t_hair", "hair", 1, "Tóc thử", { kind: "start" }),
+  d("t_hair2", "hair", 2, "Tóc thử hai", { kind: "start" }),
   d("t_o_start", "outfit", 1, "Y phục thường", { kind: "start" }),
   d("t_o_shop", "outfit", 2, "Y phục bán", { kind: "shop", price: 1500 }),
   d("t_o_ach", "outfit", 3, "Y phục thành tựu", { kind: "achievement", id: "trum_han_5" }),
@@ -191,6 +192,7 @@ try {
           disabled: b.getAttribute('aria-disabled'), how: txt(b, '.wd-how'), note: txt(b, '.wd-note') })),
         empty: q('#wd-items .wd-empty').length,
         dye: q('.wd-dye-row').map((row) => ({ key: row.dataset.dyeKey, val: txt(row, '.wd-dye-val') })),
+        pal: q('.wd-pal-row').map((row) => ({ key: row.dataset.palKey, val: txt(row, '.wd-pal-val'), chip: row.querySelector('.wd-pal-chip')?.style.getPropertyValue('--sw') ?? '' })),
         minBtn: Math.min(...q('#wardrobe-modal button').filter((b) => b.getBoundingClientRect().width > 0).map((b) => { const x = b.getBoundingClientRect(); return Math.min(x.width, x.height); })),
         active: act ? (act.dataset.nav || act.id || act.tagName) : null,
         inside: m.contains(act),
@@ -292,9 +294,10 @@ try {
   check(!p.charOpen && !p.uiCharOpen, "bảng nhân vật tạm ĐÓNG (không chồng hai tờ)");
   check(p.inside, `tiêu điểm bàn phím nằm TRONG bảng (${p.active})`);
   check(
-    p.tabs.length === 7 &&
-      p.tabs.map((t) => t.slot).join() === "outfit,legs,boots,hat,cloak,accessory,weaponSkin",
-    `bảy thẻ ô theo thứ tự (${p.tabs.map((t) => t.slot).join()})`,
+    p.tabs.length === 9 &&
+      p.tabs.map((t) => t.slot).join() ===
+        "outfit,legs,boots,hat,cloak,accessory,weaponSkin,hair,face",
+    `chín thẻ ô theo thứ tự: bảy ô ngoại trang rồi tóc, mặt (${p.tabs.map((t) => t.slot).join()})`,
   );
   check(
     p.tabs.filter((t) => t.sel === "true").length === 1 && p.tabs[0].sel === "true",
@@ -500,6 +503,65 @@ try {
   p = await probe();
   check(p.dye[0].val === "Màu gốc", "lùi một nấc về màu gốc");
 
+  // màu DIỆN MẠO (da / mắt / tóc; #2658 phần c): ba hàng riêng `.wd-pal-row`, ô màu thật, đổi miễn phí, không lẫn hàng nhuộm
+  check(
+    p.pal.length === 3 &&
+      p.pal.map((x) => x.key).join() === "skin,eyeColor,hairColor" &&
+      p.pal.every((x) => /^#[0-9a-f]{6}$/.test(x.chip)) &&
+      p.dye.length === 2,
+    `ba hàng màu diện mạo (da, mắt, tóc) có ô màu thật, hai hàng nhuộm giữ nguyên (${p.pal.map((x) => `${x.key}=${x.val}`).join(" / ")})`,
+  );
+  const palBefore = p.pal.map((x) => x.val);
+  const chipSkin0 = p.pal[0].chip;
+  const sentBeforePal = p.sent.length;
+  await click('[data-pal-key="skin"] [data-pal-step="1"]');
+  await srvSettled();
+  p = await probe();
+  check(
+    p.sent.length === sentBeforePal + 1 &&
+      p.pal[0].val !== palBefore[0] &&
+      p.pal[1].val === palBefore[1] &&
+      p.pal[2].val === palBefore[2] &&
+      p.pal[0].chip !== chipSkin0,
+    `đổi da một nấc: gửi lookSet, chữ và ô màu đổi, mắt / tóc giữ (${palBefore[0]} -> ${p.pal[0].val})`,
+  );
+  check(p.active === "pal:skin:1", `tiêu điểm giữ đúng nút sau khi vẽ lại (${p.active})`);
+  await click('[data-pal-key="skin"] [data-pal-step="-1"]');
+  await srvSettled();
+  p = await probe();
+  check(p.pal[0].val === palBefore[0], "lùi một nấc về tông cũ");
+  // thẻ Kiểu tóc: ô gốc không có "Không đeo", mục đang dùng không gỡ được, mục khác đổi được
+  await click('#wd-tabs [data-slot="hair"]');
+  p = await probe();
+  check(
+    p.items.length === 2 &&
+      p.items.every((i) => i.name !== "Không đeo") &&
+      p.items[0].pressed === "true" &&
+      p.items[0].badge === "Đang dùng",
+    `thẻ Kiểu tóc: hai mục, KHÔNG có "Không đeo", mục đang dùng ghi "Đang dùng" (${p.items.map((i) => `${i.name}:${i.badge}`).join(" | ")})`,
+  );
+  const sentBeforeHair = p.sent.length;
+  await click(item(1)); // bấm mục ĐANG dùng: không gỡ được, không gửi gì
+  await frames(3);
+  p = await probe();
+  check(
+    p.sent.length === sentBeforeHair,
+    "bấm mục tóc đang dùng: không gửi gì (mặt / tóc không gỡ được)",
+  );
+  await click(item(2));
+  await srvSettled();
+  p = await probe();
+  check(
+    p.sent.length === sentBeforeHair + 1 &&
+      itemOf(p, 2)?.pressed === "true" &&
+      itemOf(p, 1)?.pressed === "false",
+    `đổi sang Tóc thử hai: gửi lookSet và mục mới thành "đang dùng"`,
+  );
+  await click(item(1));
+  await srvSettled();
+  await click('#wd-tabs [data-slot="outfit"]'); // trả về thẻ Y phục cho các ca bàn phím phía sau
+  p = await probe();
+
   // Player.look đổi từ NGUỒN KHÁC (Thợ Tóc, lệnh khác...) mà KHÔNG có tin wardrobe: bảng đang mở phải đọc lại (cảnh báo qua `applyPlayerEquip` -> `ui.onMyLookChanged`)
   const look0 = await evalJs("window.__scene.me().look");
   for (let i = 0; i < 3; i++) {
@@ -555,8 +617,8 @@ try {
   await key("ArrowLeft"); // vòng từ Y phục về ô cuối
   p = await probe();
   check(
-    p.tabs[6].sel === "true" && p.active === "tab:weaponSkin",
-    `mũi tên trái ở ô đầu vòng về ô cuối (${p.active})`,
+    p.tabs[8].sel === "true" && p.active === "tab:face",
+    `mũi tên trái ở ô đầu vòng về ô cuối: Khuôn mặt (${p.active})`,
   );
   await key("ArrowRight"); // về Y phục
   await focusSel(item(1));

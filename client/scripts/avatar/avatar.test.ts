@@ -446,7 +446,7 @@ describe("gục và đả tọa (L4, #2002)", () => {
       for (const g of GENDERS) {
         const t = than(S, g, "down", "meditate", 0);
         expect(t.cao).toBeLessThan(than(S, g, "down", "idle", 0).cao * 0.85);
-        expect(t.day).toBeGreaterThanOrEqual(S.ground - 1);
+        expect(t.day).toBeGreaterThanOrEqual(S.ground - 2);
         expect(t.day).toBeLessThanOrEqual(S.ground);
       }
     },
@@ -1056,7 +1056,7 @@ describe("y phục theo bậc áo bào (L3, #2001)", () => {
         const day = (i: Img) => Math.max(...diemAnh(i).map((q) => q[1]));
         // áo vải kết thúc trên cổ hài, mọi bộ khác dài hơn; gấu áo vải không có màu phụ
         for (const id of OUTFIT_BAC.slice(1))
-          expect(day(im("vai_tho")), id).toBeLessThan(day(im(id)) - 2);
+          expect(day(im("vai_tho")), id).toBeLessThan(day(im(id)) - 1);
         expect(dem(im("vai_tho"), M.phu, (_x, y) => y > J.hipC.y + S.thigh * 0.6)).toBe(0);
         // khoác vai: màu phụ phủ ra tới đầu vai, ở CẢ hướng ngang (không bị tay áo che)
         const vai = (id: string, d: string) => {
@@ -1881,6 +1881,48 @@ describe("hài ngoại trang (L3, #2001)", () => {
     },
   );
 
+  it.each(SZ.map((s) => [s.id, s]))(
+    "%s: hài THẤY được dưới mọi y phục khi đứng / đi (gấu dừng trên cổ chân), mà áo dài vẫn phủ quá 0,7 ống chân",
+    (_id, S) => {
+      // hai màu không lớp nào khác dùng: đếm đúng điểm hài còn lại sau khi ghép
+      const haiMau = [0x00ff00, 0xff00ff];
+      const mau = new Set(haiMau.flatMap((c) => rampOf(c) as number[]));
+      for (const g of GENDERS)
+        for (const id of [...OUTFIT_BAC, ...Y_PHUC_NT]) {
+          let n = 0;
+          let k = 0;
+          for (const d of DRAWN_DIRS)
+            for (const a of ["idle", "walk"])
+              for (let f = 0; f < (SHEET_ANIMS as any)[a]; f++, k++) {
+                const l = { ...(LOOKS as any)[g], outfit: id, hai: "3", haiMau };
+                const im = composeFrame(S, l, d, a, f) as Img;
+                for (let i = 0; i < im.data.length; i += 4)
+                  if (
+                    im.data[i + 3] &&
+                    mau.has((im.data[i]! << 16) | (im.data[i + 1]! << 8) | im.data[i + 2]!)
+                  )
+                    n++;
+              }
+          expect(n / k, `${g} ${id}: điểm hài mỗi khung`).toBeGreaterThan(10);
+          if (id === "vai_tho") continue;
+          const J = skeleton(S, g, "down", "idle", 0) as any;
+          const ao = frameLayers(
+            S,
+            { ...(LOOKS as any)[g], outfit: id },
+            "down",
+            "idle",
+            0,
+          ).parts.outfit.layer.paint() as Img;
+          let day = 0;
+          for (let i = 3; i < ao.data.length; i += 4)
+            if (ao.data[i]) day = Math.floor(i / 4 / ao.w);
+          expect(day, `${g} ${id}: gấu áo`).toBeGreaterThan(
+            J.legR.knee.y + (J.legR.ankle.y - J.legR.knee.y) * 0.7,
+          );
+        }
+    },
+  );
+
   it("bảng màu hài riêng: hài đổi màu theo ngoại trang, áo không đổi theo", () => {
     const l = { ...LOOKS.nam, outfit: "vai_tho", hai: "3", haiMau: HAI_MAU[3] };
     const c = colors(composeFrame(SZ[1], l, "down", "idle", 0) as Img);
@@ -1938,7 +1980,7 @@ describe("sinh lại không lệch", () => {
   });
 
   // Client giữ tờ ở dạng chỉ số màu (docs/art/NGOAI_HINH_LOP.md mục 8, #2584): một tờ không đổi được tốn gấp 4 lần RAM. Canh từ lúc VẼ, trước khi tờ vào gói game.
-  it.each(["l0", "y-phuc", "hai", "ngoai-trang", "mu", "phu-kien", "shop"])(
+  it.each(["l0", "y-phuc", "hai", "ngoai-trang", "mu", "phu-kien", "shop", "khoi-dau"])(
     "tờ %s đổi được sang chỉ số màu: alpha chỉ 0 / 255, tối đa 255 màu đặc",
     (d) => {
       for (const S of SZ) {

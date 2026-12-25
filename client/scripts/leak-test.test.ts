@@ -3,6 +3,10 @@ import { describe, expect, it } from "vitest";
 import { MAPS, getMap, isDungeonMap } from "@tien-gioi/shared";
 import {
   LEAK_CHURN_PLAN,
+  LEAK_LAZY_TEXTURES,
+  LEAK_TEXTURE_SETTLE,
+  NAMED_TEXTURES_JS,
+  missingTexturesJs,
   LEAK_MAP_IDS,
   avatarLoadError,
   LEAK_WARMUP_CYCLES,
@@ -237,8 +241,74 @@ describe("leak-test: pha đo phải có bot ra / vào (#2610)", () => {
   it("kế hoạch ra / vào ngắn hơn pha đo, và được truyền vào lần start() của pha đo", () => {
     expect(LEAK_CHURN_PLAN.churnEveryMs).toBeLessThanOrEqual(600);
     expect(LEAK_CHURN_PLAN.churnAwayMs).toBeLessThan(LEAK_CHURN_PLAN.churnEveryMs);
+    // `--quick` (5 chu kỳ, ~0,7 s) phải kịp có ít nhất vài nhát chém: nhịp chém mặc định 1000 ms làm `avatarLoadError` báo "không có tải" (#2715)
+    expect(LEAK_CHURN_PLAN.slashEveryMs).toBeLessThanOrEqual(300);
     const src = readFileSync(new URL("./leak-test.mjs", import.meta.url), "utf8");
     const between = src.slice(src.indexOf("const initial = await readMetrics();"));
     expect(between).toContain("__tgAvatarDriver.start(${JSON.stringify(LEAK_CHURN_PLAN)})");
+  });
+});
+
+describe("chờ texture lười trước mốc đầu (#2715)", () => {
+  const winWith = (keys: string[]) => ({
+    __scene: {
+      textures: {
+        list: Object.fromEntries(keys.map((k) => [k, {}])),
+        exists: (k: string) => keys.includes(k),
+      },
+    },
+  });
+  const run = (expr: string, keys: string[]) =>
+    new Function("window", `return ${expr};`)(winWith(keys));
+
+  it("NAMED_TEXTURES_JS đếm texture có tên và BỎ texture tạm khoá UUID", () => {
+    const keys = [
+      "atlas",
+      "decor-lac_ha",
+      "avatar-fx-slash",
+      "6b0ce1f5-1d4e-4e5a-9a37-0f2f9d7c2b11",
+      "e9077c35-9ae9-4735-87c6-5adf7a4aaa31",
+    ];
+    expect(run(NAMED_TEXTURES_JS, keys)).toBe(3);
+  });
+
+  it("missingTexturesJs trả đúng các khoá chưa có (JSON), rỗng khi đủ", () => {
+    expect(JSON.parse(run(missingTexturesJs(LEAK_LAZY_TEXTURES), ["atlas"]))).toEqual([
+      "avatar-fx-slash",
+    ]);
+    expect(
+      JSON.parse(run(missingTexturesJs(LEAK_LAZY_TEXTURES), ["atlas", "avatar-fx-slash"])),
+    ).toEqual([]);
+  });
+
+  it("danh sách texture lười có tờ vệt chém và hạn chờ hợp lý (ổn định < hạn chờ tối đa)", () => {
+    expect(LEAK_LAZY_TEXTURES).toContain("avatar-fx-slash");
+    expect(LEAK_TEXTURE_SETTLE.stableMs).toBeGreaterThan(0);
+    expect(LEAK_TEXTURE_SETTLE.maxMs).toBeGreaterThan(LEAK_TEXTURE_SETTLE.stableMs * 2);
+  });
+
+  it("khối chờ nằm SAU vòng khởi động, TRƯỚC khi dừng bot và đọc mốc đầu; bot khởi động lần đầu bằng nhịp chém nhanh", () => {
+    const src = readFileSync(new URL("./leak-test.mjs", import.meta.url), "utf8");
+    const warm = src.indexOf("for (let w = 0; w < LEAK_WARMUP_CYCLES; w++)");
+    const wait = src.indexOf("missingTexturesJs(LEAK_LAZY_TEXTURES)");
+    const stop = src.indexOf("__tgAvatarDriver.stop()", wait);
+    const initial = src.indexOf("const initial = await readMetrics();");
+    expect(warm).toBeGreaterThan(0);
+    expect(wait).toBeGreaterThan(warm);
+    expect(stop).toBeGreaterThan(wait);
+    expect(initial).toBeGreaterThan(stop);
+    expect(src).toContain(
+      "start(${JSON.stringify({ slashEveryMs: LEAK_CHURN_PLAN.slashEveryMs })})",
+    );
+  });
+});
+
+describe("số texture ở hai mốc đo bỏ texture lười (#2740)", () => {
+  it("readMetrics lọc LEAK_LAZY_TEXTURES: máy một lõi tạo vệt chém ở pha đo không bị tính là rò", () => {
+    const src = readFileSync(new URL("./leak-test.mjs", import.meta.url), "utf8");
+    const read = src.slice(src.indexOf("const readMetrics = async"));
+    expect(read).toContain(
+      "filter((k) => !${JSON.stringify(LEAK_LAZY_TEXTURES)}.includes(k)).length",
+    );
   });
 });

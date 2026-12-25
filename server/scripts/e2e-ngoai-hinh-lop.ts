@@ -4,7 +4,7 @@
 //   A. Cờ `?avatar=lop` BẬT: người chơi hiện bằng hàng ghép (texture `avatar-page-*`, hoạt ảnh `av|...`), chân khớp mặt đất theo bảng neo (sprite.y = baseY khi đứng yên,
 //      nhãn tên dời lên `labelY`); đi trái = LẬT hàng `right`; đi phải không lật; đánh phát `slash-*` rồi về `idle`; người thứ hai mặc pháp bào khác có khoá ngoại hình KHÁC;
 //      gục (chưa có hình `die`) lùi về bản dựng sẵn và trả nhãn / độ lệch về cũ.
-//   B. Cờ TẮT (mặc định): không dựng hệ, không trang `avatar-page-*`, hoạt ảnh vẫn là `me-*` trong atlas, và KHÔNG có yêu cầu mạng nào tới `/assets/avatar/`.
+//   B. Cờ TẮT (`?avatar=cu`): không dựng hệ, không trang `avatar-page-*`, hoạt ảnh vẫn là `me-*` trong atlas, và KHÔNG có yêu cầu mạng nào tới `/assets/avatar/`.
 // 0 lỗi console là điều kiện đạt. Ảnh: đặt `E2E_SHOTS=<thư mục>`. Thoát 0 khi đạt, 1 khi sai. Dữ liệu dùng thư mục tạm, không đụng `server/data/players` thật.
 //
 // Chạy: `npm run build -w client && npm run e2e:ngoai-hinh-lop -w server [-- --slow-frame <ms>]` (cần google-chrome). Đã nối `e2e:all` (nightly, #2115). Mọi chờ là chờ ĐIỀU KIỆN / KHUNG,
@@ -97,11 +97,12 @@ async function main() {
   const NAME_A = "Ngoai Hinh Lop A";
   const NAME_B = "Ngoai Hinh Lop B";
   const NAME_2 = "Ngoai Hinh Lop C";
+  const NAME_GOC = "Ngoai Hinh Lop D";
   const secretOf = (n: string) => `e2e_secret_${n.replace(/ /g, "_")}_1111111`;
 
   try {
     const now = new Date().toISOString();
-    for (const n of [NAME_A, NAME_B, NAME_2])
+    for (const n of [NAME_A, NAME_B, NAME_2, NAME_GOC])
       await savePlayer({
         name: n,
         secretHash: hashSecret(secretOf(n)),
@@ -752,6 +753,30 @@ async function main() {
     );
     must(T.errors.length === 0, `0 lỗi console ở phần B (${T.errors.join(" | ").slice(0, 300)})`);
     ok("cờ tắt: đường cũ nguyên vẹn, không tải ảnh lớp, 0 lỗi console");
+
+    // ============ C. Ngoại hình theo lớp BẬT, hiệu ứng cũ (`?fx=goc`, mục 94.4) ============
+    out("C. ?avatar=lop&fx=goc");
+    const fxBeforeGoc = fxHits;
+    await login(NAME_GOC, "avatar=lop&fx=goc");
+    await whenEnt(`s.shown`, "fx=goc: người chơi vẫn hiện bằng hàng ghép");
+    // ép một đòn chém (đúng đường `slashUntil` của cảnh), chờ tới khi thân phát hàng `slash` rồi mới kiểm là không có vệt
+    await T.waitFor(
+      `(() => { const sc = window.__scene; const e = sc.players.get(sc.room.sessionId); if (!e) return false; e.slashUntil = sc.time.now + 500; return (e.sprite.anims.currentAnim?.key ?? "").includes("|slash-"); })()`,
+      "fx=goc: thân phát hàng `slash`",
+    );
+    await frames(10);
+    must(
+      (await ev(
+        `(() => { const sc = window.__scene; const e = sc.players.get(sc.room.sessionId); return sc.fxStore === undefined && !e.fxTrail; })()`,
+      )) === true,
+      "fx=goc: không dựng kho vệt, không có ảnh vệt",
+    );
+    must(
+      fxHits === fxBeforeGoc,
+      `fx=goc: không tải gì từ /assets/avatar-fx/ (${fxHits - fxBeforeGoc})`,
+    );
+    must(T.errors.length === 0, `0 lỗi console ở phần C (${T.errors.join(" | ").slice(0, 300)})`);
+    ok("fx=goc: thân theo lớp vẫn chạy, không vệt, không tải, 0 lỗi console");
   } catch (e) {
     failed = String((e as Error).stack ?? e);
     out(`LỖI: ${failed}`);

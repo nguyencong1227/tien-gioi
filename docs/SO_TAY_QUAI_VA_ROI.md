@@ -2,7 +2,7 @@
 
 > File này **SINH TỰ ĐỘNG** từ `server/src/balance/so-tay-quai.ts`, đọc dữ liệu thật ở `shared/` (`MONSTERS`, `DROP_TABLES`, `COIN_DROPS`, `ITEMS`, `MONSTER_REALM`, bản đồ).
 > Sau khi sửa số liệu quái / rơi đồ / bản đồ, chạy `npm run so-tay-quai -w server` để cập nhật; test `server/src/balance/so-tay-quai-sync.test.ts` bắt tài liệu lệch bản sinh.
-> Trạng thái: **110 quái**, **537 dòng rơi đồ**.
+> Trạng thái: **110 quái**, **536 dòng rơi đồ**.
 
 ---
 
@@ -263,12 +263,6 @@
 | **Băng Phách Thần Châm** | `kinh_bang_phach_than_cham` | Kinh quyển | Tiên phẩm | Hàn Lang 0,6% |
 | **Lôi Âm Ấn** | `kinh_loi_am_an` | Kinh quyển | Bảo phẩm | Xích Mãng 0,6% |
 | **Tử Điện Thoa** | `kinh_tu_dien_thoa` | Kinh quyển | Bảo phẩm | Sương Hồ 0,6% |
-| **Hàn Thi Chưởng** | `kinh_han_thi_chuong` | Kinh quyển | Tiên phẩm | Thiên Hàn Vương 0,6% |
-| **Băng Tiễn Quyết** | `kinh_bang_tien_vu` | Kinh quyển | Bảo phẩm | Hắc Giao 0,6% |
-| **Hàn Tiêm Kinh** | `kinh_han_tiem_phuc` | Kinh quyển | Bảo phẩm | Xích Mãng 0,6% |
-| **Phong Lâm Quyết** | `kinh_phong_lam_phuc` | Kinh quyển | Bảo phẩm | Xích Mãng 0,6% |
-| **Cuồng Phong Quyết** | `kinh_cuong_phong_vu` | Kinh quyển | Bảo phẩm | Hắc Giao 0,6% |
-| **Phong Huyền Kinh** | `kinh_phong_huyen_hao` | Kinh quyển | Tiên phẩm | U Hùng Vương 0,6% |
 | **Thanh Minh Phong Kinh** | `kinh_thanh_minh_phong_kinh` | Kinh quyển | Tiên phẩm | Hắc Phong Lang 0,8% |
 | **Cửu U Hàn Ma Kinh** | `kinh_cuu_u_han_ma_kinh` | Kinh quyển | Tiên phẩm | Huyết Nguyệt Lang 0,8% |
 | **Cửu Thiên Cương Phong** | `kinh_cuu_thien_cuong_phong` | Kinh quyển | Tiên phẩm | Nịch Hồn 0,8% |
@@ -308,6 +302,11 @@
 | **Tử Trúc Kiếm Kinh** | `kinh_tu_truc_phi_diep` | Kinh quyển | Tiên phẩm | Dã Lang 0,8% |
 | **Khô Vinh Vạn Mộc Kinh** | `kinh_kho_vinh_nhat_niem` | Kinh quyển | Tiên phẩm | Thủy Thi 0,8% |
 | **Thiên Lôi Chính Pháp** | `kinh_thien_loi_cuu_giang` | Kinh quyển | Tiên phẩm | Huyền Băng Giao 0,8% |
+| **Vạn Hồn Chú** | `kinh_van_hon_chu` | Kinh quyển | Tiên phẩm | Bạch Văn Thiếu Hổ 0,8% |
+| **Khai Thiên Quyền** | `kinh_khai_thien_quyen` | Kinh quyển | Tiên phẩm | Hàn Giao Hộ Vệ 0,8% |
+| **Huyền Hồn Kinh** | `kinh_huyen_hon_tru_mo` | Kinh quyển | Tiên phẩm | Mê Hạt Vệ 0,8% |
+| **Hư Mộ Kinh** | `kinh_vong_xuyen_hu_mo` | Kinh quyển | Tiên phẩm | Kiếm Linh 0,8% |
+| **Minh Không Quyết** | `kinh_minh_khong_miet_hon` | Kinh quyển | Tiên phẩm | Hào Quang Linh 0,8% |
 
 ## Mục 3 — Sách chiêu rơi từ đâu, và soát luật bậc quái
 
@@ -326,7 +325,6 @@
 | **Hắc Sa Độc Chưởng** | Hắc Sa Chưởng (`hac_sa_doc_chuong`) | Trúc Cơ | Bảo phẩm | Xích Mãng [Trúc Cơ] 0,6%; Độc Tước [Nguyên Anh] 1,2% |
 | **Hàn Băng Chưởng** | Hàn Băng Nhất Chưởng (`han_bang_nhat_chuong`) | Trúc Cơ | Bảo phẩm | Hắc Hổ [Trúc Cơ] 0,35% |
 | **Hàn Phách Chú** | Hàn Phách Tỏa Âm (`han_phach_chu`) | Trúc Cơ | Bảo phẩm | Xích Mãng [Trúc Cơ] 0,6% |
-| **Hàn Tiêm Kinh** | Hàn Tiêm Phục (`han_tiem_phuc`) | Trúc Cơ | Bảo phẩm | Xích Mãng [Trúc Cơ] 0,6% |
 | **Lạc Tuyết Kiếm Quyết** | Lạc Tuyết Phân Phi (`lac_tuyet_phan_phi`) | Trúc Cơ | Bảo phẩm | Sương Hồ [Kim Đan] 2%; Hàn Lang [Nguyên Anh] 2%; Linh Hư Yêu Vương [Trúc Cơ] 30% |
 | **Lôi Âm Ấn** | Lôi Âm (`loi_am_an`) | Trúc Cơ | Bảo phẩm | Xích Mãng [Trúc Cơ] 0,6% |
 | **Lôi Hỏa Phá Tà Chưởng** | Lôi Hỏa Chưởng (`loi_hoa_pha_ta_chuong`) | Trúc Cơ | Bảo phẩm | Xích Mãng [Trúc Cơ] 0,6% |
@@ -334,7 +332,6 @@
 | **Mê Hồn Hương Quyết** | Mê Hồn Hương (`me_hon_huong_quyet`) | Trúc Cơ | Bảo phẩm | Xích Mãng [Trúc Cơ] 0,6% |
 | **Mê Tung Bộ** | Mê Tung Bộ (`me_tung_bo`) | Trúc Cơ | Bảo phẩm | Độc Thiềm [Kim Đan] 2%; Độc Tước [Nguyên Anh] 2% |
 | **Minh Ảnh Chưởng** | Minh Ảnh Phúc Chưởng (`minh_anh_phuc_chuong`) | Trúc Cơ | Bảo phẩm | Hắc Hổ [Trúc Cơ] 0,35% |
-| **Phong Lâm Quyết** | Phong Lâm Phục (`phong_lam_phuc`) | Trúc Cơ | Bảo phẩm | Xích Mãng [Trúc Cơ] 0,6% |
 | **Sư Tử Hống** | Sư Tử Hống (`su_tu_hong`) | Trúc Cơ | Bảo phẩm | Xích Mãng [Trúc Cơ] 0,6% |
 | **Thái Hoa Quyết** | Thái Hoa Bổ Nguyên (`thai_hoa_bo_nguyen`) | Trúc Cơ | Bảo phẩm | Xích Mãng [Trúc Cơ] 0,6% |
 | **Thanh Tùng Châm Quyết** | Thanh Tùng Phi Châm (`thanh_tung_phi_cham`) | Trúc Cơ | Bảo phẩm | Xích Mãng [Trúc Cơ] 25%; Độc Thiềm [Kim Đan] 2%; Phong Nha [Nguyên Anh] 2% |
@@ -345,8 +342,6 @@
 | **Tịch Dạ Kiếm Quyết** | Tịch Dạ Phân Ảnh (`tich_da_phan_anh`) | Trúc Cơ | Bảo phẩm | Hắc Hổ [Trúc Cơ] 0,35% |
 | **Cầm Long Thủ** | Cầm Long Khấu (`cam_long_khau`) | Trúc Cơ | Bảo phẩm | Xích Mãng [Trúc Cơ] 0,6% |
 | **Quỷ Phong Quyết** | Âm Phong Quyển Hồn (`am_phong_quyen_hon`) | Kim Đan | Bảo phẩm | Thạch Quy [Kim Đan] 0,5% |
-| **Băng Tiễn Quyết** | Băng Tiễn Vũ (`bang_tien_vu`) | Kim Đan | Bảo phẩm | Hắc Giao [Kim Đan] 0,6% |
-| **Cuồng Phong Quyết** | Cuồng Phong Vũ (`cuong_phong_vu`) | Kim Đan | Bảo phẩm | Hắc Giao [Kim Đan] 0,6% |
 | **Đoạn Trường Chỉ Pháp** | Đoạn Trường Chỉ (`doan_truong_chi_phap`) | Kim Đan | Bảo phẩm | Độc Tước [Nguyên Anh] 1,2% |
 | **Hàn Sương Tỏa** | Hàn Sương Phong Mạch (`han_suong_toa`) | Kim Đan | Bảo phẩm | Sương Hồ [Kim Đan] 0,6% |
 | **Hồi Phong Chưởng** | Hồi Phong Liên Chưởng (`hoi_phong_lien_chuong`) | Kim Đan | Bảo phẩm | Sương Hồ [Kim Đan] 0,5% |
@@ -372,7 +367,6 @@
 | **Chấn Hồn Lôi Pháp** | Âm Lôi Chấn Hồn (`chan_hon_loi_phap`) | Nguyên Anh | Tiên phẩm | Phong Nha [Nguyên Anh] 0,6% |
 | **Ngũ Chướng Huyền Công** | Chướng Vụ Phong Lâm (`chuong_vu_phong_lam`) | Nguyên Anh | Tiên phẩm | Phong Nha [Nguyên Anh] 0,8% |
 | **Hàn Quang Tiễn Quyết** | Hàn Quang Tiễn (`han_quang_tien`) | Nguyên Anh | Bảo phẩm | Hàn Lang [Nguyên Anh] 2%; Phong Nha [Nguyên Anh] 1,2% |
-| **Hàn Thi Chưởng** | Hàn Thi Tỏa Mạch (`han_thi_chuong`) | Nguyên Anh | Tiên phẩm | Thiên Hàn Vương [Nguyên Anh] 0,6% |
 | **Hồn Phiên Trận Kinh** | Hồn Phiên Tượng (`hon_phien_tuong`) | Nguyên Anh | Tiên phẩm | Hàn Lang [Nguyên Anh] 0,6% |
 | **Huyết Mang Kinh** | Huyết Mang Phá Giáp (`huyet_mang_pha_giap`) | Nguyên Anh | Tiên phẩm | Phong Nha [Nguyên Anh] 0,5% |
 | **Huyết Phược Chú** | Huyết Ti Phược Thân (`huyet_ti_phuoc_than`) | Nguyên Anh | Tiên phẩm | Hàn Lang [Nguyên Anh] 0,6% |
@@ -382,7 +376,6 @@
 | **Nhiếp Hồn Đại Pháp** | Nhiếp Hồn Đoạt Phách (`niep_hon_doat_phat`) | Nguyên Anh | Tiên phẩm | Độc Tước [Nguyên Anh] 0,6% |
 | **Vĩnh Triều Chưởng** | Nộ Đào Bài Không (`no_dao_bai_khong`) | Nguyên Anh | Tiên phẩm | Hàn Lang [Nguyên Anh] 0,6% |
 | **Phá Sơn Quyền Kinh** | Phá Sơn Nhất Kích (`pha_son_nhat_kich`) | Nguyên Anh | Tiên phẩm | Cốt Tượng [Nguyên Anh] 0,6% |
-| **Phong Huyền Kinh** | Phong Huyền Hào (`phong_huyen_hao`) | Nguyên Anh | Tiên phẩm | U Hùng Vương [Nguyên Anh] 0,6% |
 | **Thiên La Lôi Trận** | Thiên La Lôi Cấm (`thien_la_loi_cam`) | Nguyên Anh | Tiên phẩm | Phong Nha [Nguyên Anh] 0,6% |
 | **Băng Hoa Loạn Quyết** | Băng Hoa Loạn (`bang_hoa_loan`) | Nguyên Anh | Tiên phẩm | Phong Nha [Nguyên Anh] 2% |
 | **Chưởng Tâm Lôi** | Chưởng Tâm Lôi Bạo (`chuong_tam_loi_bao`) | Nguyên Anh | Tiên phẩm | Phong Nha [Nguyên Anh] 0,6% |
@@ -403,11 +396,13 @@
 | **Thái Sơn Áp Đỉnh** | Thái Sơn Áp Đỉnh (`thai_son_ap_dinh`) | Hóa Thần | Tiên phẩm | Thương Nguyệt Lang [Hóa Thần] 1,2%; Thiên Lang Vương [Hóa Thần] 20% |
 | **Thanh Minh Phong Kinh** | Thanh Minh Phong Vũ (`thanh_minh_phong_kinh`) | Hóa Thần | Tiên phẩm | Hắc Phong Lang [Hóa Thần] 0,8% |
 | **Tử Trúc Kiếm Kinh** | Tử Trúc Phi Diệp (`tu_truc_phi_diep`) | Hóa Thần | Tiên phẩm | Dã Lang [Hóa Thần] 0,8% |
+| **Vạn Hồn Chú** | Oán Hồn Xuy Phong (`van_hon_chu`) | Hóa Thần | Tiên phẩm | Bạch Văn Thiếu Hổ [Hóa Thần] 0,8% |
 | **Xích Luyện Ma Đao** | Xích Luyện Đoạn Hồn (`xich_luyen_doan_hon`) | Hóa Thần | Tiên phẩm | Huyết Nguyệt Lang [Hóa Thần] 0,6%; Xích Diễm Lang [Hóa Thần] 1%; Lang Vương [Hóa Thần] 5%; Thiên Lang Vương [Hóa Thần] 20% |
 | **Ám Nguyệt Quyết** | Ám Nguyệt Phược Hồn (`am_nguyet_phuoc_hon`) | Luyện Hư | Tiên phẩm | Thủy Thi [Luyện Hư] 0,8%; Giao Hoàng [Luyện Hư] 20% |
 | **Cửu Minh Chân Kinh** | Cửu Minh Truy Hồn (`cuu_minh_truy_hon`) | Luyện Hư | Tiên phẩm | Nịch Hồn [Luyện Hư] 0,8%; Hải U Linh [Luyện Hư] 1% |
 | **Cửu Thiên Cương Phong** | Cương Phong Liệt Không (`cuu_thien_cuong_phong`) | Luyện Hư | Tiên phẩm | Nịch Hồn [Luyện Hư] 0,8% |
 | **Huyết Sơn Ma Thân** | Huyết Sơn Bất Động (`huyet_son_bat_dong`) | Luyện Hư | Tiên phẩm | Nịch Hồn [Luyện Hư] 0,8% |
+| **Khai Thiên Quyền** | Khai Thiên Nhất Quyền (`khai_thien_quyen`) | Luyện Hư | Tiên phẩm | Hàn Giao Hộ Vệ [Luyện Hư] 0,8% |
 | **Khô Vinh Vạn Mộc Kinh** | Khô Vinh Nhất Niệm (`kho_vinh_nhat_niem`) | Luyện Hư | Tiên phẩm | Thủy Thi [Luyện Hư] 0,8% |
 | **Phần Thiên Chân Hỏa** | Phần Thiên Liệt Diễm (`phan_thien_liet_diem`) | Luyện Hư | Tiên phẩm | Hàn Giao Ấu [Luyện Hư] 0,8% |
 | **Quy Xà Chân Kinh** | Quy Xà Hộ Thể (`quy_xa_ho_the`) | Luyện Hư | Tiên phẩm | Trầm Uyên Lão Giao [Luyện Hư] 20%; Long Huyết Giao Vương [Luyện Hư] 20% |
@@ -417,11 +412,14 @@
 | **Sa Phong Quyết** | Bão Cát Phong Tỏa (`bao_cat_phong_toa`) | Hợp Thể | Tiên phẩm | Cửu Tiết Hạt [Hợp Thể] 1%; Hạt Hoàng Thủ Lăng [Hợp Thể] 20% |
 | **Hạt Độc Phổ** | Độc Hoa Khai Nở (`doc_hoa_khai_no`) | Hợp Thể | Tiên phẩm | Thiên Độc Hạt [Hợp Thể] 0,8%; Tử Sa Hạt Vương [Hợp Thể] 20%; Hạt Hoàng Thủ Lăng [Hợp Thể] 25% |
 | **Cát Giáp Quyết** | Giáp Cát Hộ Thể (`giap_cat_ho_the`) | Hợp Thể | Tiên phẩm | Cửu Tiết Hạt [Hợp Thể] 0,6%; Tử Sa Hạt Vương [Hợp Thể] 20% |
+| **Huyền Hồn Kinh** | Huyền Hồn Trú Mộ (`huyen_hon_tru_mo`) | Hợp Thể | Tiên phẩm | Mê Hạt Vệ [Hợp Thể] 0,8% |
 | **Âm Khóa Trận Đồ** | Âm Binh Khóa Trận (`am_binh_khoa_tran`) | Đại Thừa | Tiên phẩm | Thiết Giáp Âm Binh [Đại Thừa] 0,6%; Âm Tướng [Đại Thừa] 0,8%; Đoạn Thiên Chiến Hồn [Đại Thừa] 20%; Vạn Kiếm Oán Hồn [Đại Thừa] 20%; Ngũ Tổ Tàn Trận [Đại Thừa] 20% |
 | **Khôi Giáp Quyết** | Khôi Lỗi Hộ Pháp (`khoi_loi_ho_phap`) | Đại Thừa | Tiên phẩm | Cổ Chiến Khôi Binh [Đại Thừa] 0,6%; Cổ Chiến Khôi Lỗi [Đại Thừa] 0,8%; Cổ Chiến Khôi Tướng [Đại Thừa] 20%; Đoạn Thiên Chiến Hồn [Đại Thừa] 20% |
 | **Quy Phong Kiếm Phổ** | Vạn Kiếm Quy Phong (`van_kiem_quy_phong`) | Đại Thừa | Tiên phẩm | Kiếm Linh [Đại Thừa] 1%; Cổ Chiến Khôi Tướng [Đại Thừa] 20%; Vạn Kiếm Oán Hồn [Đại Thừa] 20%; Ngũ Tổ Tàn Trận [Đại Thừa] 25% |
+| **Hư Mộ Kinh** | Vọng Xuyên Hư Mộ (`vong_xuyen_hu_mo`) | Đại Thừa | Tiên phẩm | Kiếm Linh [Đại Thừa] 0,8% |
 | **Quang Chiếu Quyết** | Hào Quang Chiếu Thế (`hao_quang_chieu_the`) | Độ Kiếp | Tiên phẩm | Hào Quang Linh [Độ Kiếp] 1%; Tàn Bằng Lão Tổ [Độ Kiếp] 20%; Tàn hồn Yêu Hoàng [Độ Kiếp] 20% |
 | **Kiếp Lôi Chân Kinh** | Lôi Kiếp Giáng Thế (`loi_kiep_giang_the`) | Độ Kiếp | Tiên phẩm | Tàn Ảnh Lang [Độ Kiếp] 0,6%; Tàn Ảnh Hạt [Độ Kiếp] 0,8%; Tàn Bằng Lão Tổ [Độ Kiếp] 20%; Hổ Hoàng Tàn Hồn [Độ Kiếp] 20% |
+| **Minh Không Quyết** | Minh Không Diệt Hồn (`minh_khong_miet_hon`) | Độ Kiếp | Tiên phẩm | Hào Quang Linh [Độ Kiếp] 0,8% |
 | **Xích Ấn Chú Thư** | Xích Phong Ấn Tỏa (`xich_phong_an_toa`) | Độ Kiếp | Tiên phẩm | Tàn Ảnh Giao [Độ Kiếp] 0,6%; Xích Ảnh Thủ [Độ Kiếp] 1%; Hổ Hoàng Tàn Hồn [Độ Kiếp] 20%; Tàn hồn Yêu Hoàng [Độ Kiếp] 25% |
 
 ### Vi phạm luật bậc quái

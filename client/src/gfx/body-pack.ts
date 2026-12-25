@@ -5,7 +5,7 @@
  * - **Khung** đặt tên `<bộ>-<trạng thái>-<hướng>-<số>` (`me-nu-walk-right-2`) với hướng nướng sẵn `left` / `right` (lật gương đã nướng vì `WorldScene` không lật khi có hoạt ảnh); gục không hướng `<bộ>-die-<số>`.
  *   `me-*` và `other-*` dùng chung ô ảnh trong atlas (hai tên, một ô).
  * - **Hoạt ảnh** đăng ký với khoá y như bộ chibi (`<bộ>-<trạng thái>-<down|up|left|right>`, `<bộ>-die`) để `playerAnimKey` không phải đổi: lên / xuống dùng chung khung ngang (xuống = phải, lên = trái;
- *   người dùng đã biết ở `DUYET_TUNG_PHAN.md`, A đồng ý).
+ *   người dùng đã biết ở bảng duyệt từng phần cũ, A đồng ý).
  * - **Client chạy đủ khi thiếu gói** (chưa tải xong, mạng lỗi, bản APK): không có hoạt ảnh `<bộ>-idle-down` thì `playerLook` (`gender-pick.ts`) lùi về dáng chibi cũ; gói về thì dựng hoạt ảnh và làm mới ngoại hình mọi người chơi.
  * - Tải MỘT lần lúc vào phòng bất kể giới tính của mình (người Nữ vào sau không bị nhấp nháy đổi hình: A, 1/12).
  *

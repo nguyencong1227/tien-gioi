@@ -13,7 +13,7 @@ client/public/notices.html
 shared/maps/
 client/public/packs/map-*/
 
-# Tệp SINH bởi `client/scripts/art/dung-bang-duyet.py --json` (mỗi MÃ một dòng gọn để diff dễ đọc): định dạng của bộ sinh, không qua Prettier; test dung-bang-duyet.test.ts giữ khớp bản sinh
+# Danh mục trang duyệt (mỗi MÃ một dòng gọn để diff dễ đọc), ghi bằng `dongDuyet` ở client/scripts/art/them-the-trum.ts; test duyet-json.test.ts giữ đúng dạng
 docs/art/huong-moi/duyet.json
 # bảng neo của mẫu nhân vật theo lớp: tệp sinh (một dòng), `client/scripts/avatar/avatar.test.ts` canh
 docs/art/ngoai-hinh/**/anchors.json
@@ -29,3 +29,5 @@ docs/art/tu-lam/canh-quan/*.json
 client/public/assets/avatar/**/anchors.json
 # tờ vệt chiêu bám neo trong game: sao BYTE-GIỐNG `docs/art/ngoai-hinh/fx/<cỡ>/` (bảng mô tả là tệp sinh một dòng); `goi-vet-game.test.ts` canh khớp byte
 client/public/assets/avatar-fx/**/*.json
+# gói quái nhiều khung: tệp SINH một dòng cho nhẹ (`client/scripts/quai-khung/dong-goi.ts`)
+client/public/packs/atlas-mot_*/

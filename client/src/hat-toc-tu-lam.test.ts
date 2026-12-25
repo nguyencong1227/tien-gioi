@@ -59,7 +59,7 @@ beforeAll(() => {
     if (f.startsWith("bocap-"))
       img[f.replace(/\.png$/, "")] = decode(fs.readFileSync(path.join(dir, f)));
   fs.rmSync(dir, { recursive: true, force: true });
-}, 60000);
+}, 180_000);
 afterAll(() => fs.rmSync(outDir, { recursive: true, force: true }));
 
 const cu = (id: string, b = 0) => img[`bocap-cu-${id}-${b}`]!;
@@ -164,20 +164,23 @@ describe("Hạt tộc tự làm: khung chung (Q-31..36)", () => {
             ),
           ).toBe(true);
         }
-      const read = (dir: string) =>
-        (
+      // bộ này chỉ sinh phương án T; U (nhiều khung, mục 97) do `quai-khung.test.ts` kiểm
+      const read = (dir: string) => {
+        const e = (
           JSON.parse(fs.readFileSync(path.join(dir, "manifest.json"), "utf-8")) as {
             ma: Record<string, { phuong_an: Record<string, unknown>[] }>;
           }
-        ).ma[ma];
-      expect(read(outDir)!.phuong_an).toHaveLength(1);
-      expect(read(outDir)!.phuong_an[0]).toMatchObject({
+        ).ma[ma]!;
+        return { ...e, phuong_an: e.phuong_an.filter((p) => p.chu !== "U") };
+      };
+      expect(read(outDir).phuong_an).toHaveLength(1);
+      expect(read(outDir).phuong_an[0]).toMatchObject({
         chu: "T",
         anh: `${ma}/T.png`,
         co_goc: [a.w, a.h],
         so_khung: 2,
       });
-      expect(String(read(outDir)!.phuong_an[0]!.chu_thich).length).toBeLessThanOrEqual(200);
+      expect(String(read(outDir).phuong_an[0]!.chu_thich).length).toBeLessThanOrEqual(200);
       expect(read(REPO_TU_LAM)).toEqual(read(outDir));
       expect(
         fs

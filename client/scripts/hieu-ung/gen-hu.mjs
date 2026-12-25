@@ -6,7 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, URL } from "node:url";
 import { Surface } from "../avatar/surface.mjs";
-import { HINH, HU_NGAY, HU_TU_LAM, veHieuUng } from "./hu.mjs";
+import { HU_TAT_CA, HU_TU_LAM } from "./hu.mjs";
 
 /** Hình lặp (khung sau khung cuối phải trùng khung 0). */
 export const LAP = new Set(["zone"]);
@@ -18,11 +18,10 @@ function khungSurface(f) {
 }
 
 function dai(ma) {
-  const { hinh, he } = HU_TU_LAM[ma];
-  const { w, h, so_khung } = HINH[hinh];
+  const { w, h, so_khung, khung } = HU_TAT_CA[ma];
   const s = new Surface(w * so_khung, h);
   for (let k = 0; k < so_khung; k++) {
-    const f = veHieuUng(hinh, he, k);
+    const f = khung(k);
     // chép THẲNG từng hàng (giữ alpha bán trong suốt, không trộn)
     for (let y = 0; y < h; y++)
       s.data.set(f.data.subarray(y * w * 4, (y + 1) * w * 4), (y * s.w + k * w) * 4);
@@ -35,8 +34,8 @@ export function ghiTuLam(dir) {
   const manifest = fs.existsSync(file)
     ? JSON.parse(fs.readFileSync(file, "utf-8"))
     : { phien_ban: 1, ma: {} };
-  for (const [ma, v] of Object.entries(HU_TU_LAM)) {
-    const { w, h, so_khung } = HINH[v.hinh];
+  for (const [ma, v] of Object.entries(HU_TAT_CA)) {
+    const { w, h, so_khung } = v;
     fs.mkdirSync(path.join(dir, ma), { recursive: true });
     fs.writeFileSync(path.join(dir, ma, "T.png"), dai(ma).toPNG());
     manifest.ma[ma] = {
@@ -48,7 +47,7 @@ export function ghiTuLam(dir) {
           chu_thich: v.chu_thich,
           co_goc: [w, h],
           so_khung,
-          ngay: HU_NGAY,
+          ngay: v.ngay,
         },
       ],
     };
@@ -65,18 +64,11 @@ export function ghiTuLam(dir) {
 
 export function ghiKhung(dir) {
   fs.mkdirSync(dir, { recursive: true });
-  for (const [ma, v] of Object.entries(HU_TU_LAM)) {
-    const { so_khung } = HINH[v.hinh];
-    for (let k = 0; k < so_khung; k++)
-      fs.writeFileSync(
-        path.join(dir, `${ma}-${k}.png`),
-        khungSurface(veHieuUng(v.hinh, v.he, k)).toPNG(),
-      );
-    if (LAP.has(v.hinh))
-      fs.writeFileSync(
-        path.join(dir, `${ma}-lap.png`),
-        khungSurface(veHieuUng(v.hinh, v.he, so_khung)).toPNG(),
-      );
+  for (const [ma, v] of Object.entries(HU_TAT_CA)) {
+    for (let k = 0; k < v.so_khung; k++)
+      fs.writeFileSync(path.join(dir, `${ma}-${k}.png`), khungSurface(v.khung(k)).toPNG());
+    if (LAP.has(HU_TU_LAM[ma]?.hinh))
+      fs.writeFileSync(path.join(dir, `${ma}-lap.png`), khungSurface(v.khung(v.so_khung)).toPNG());
   }
 }
 

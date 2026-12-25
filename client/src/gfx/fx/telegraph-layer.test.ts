@@ -44,13 +44,16 @@ class FakeG {
     this.calls.length = 0;
     this.radii.length = 0;
     this.fillAlphas.length = 0;
+    this.lines.length = 0;
     return this;
   }
   fillStyle(_c?: number, a?: number) {
     this.fillAlphas.push(a ?? 1);
     return this;
   }
-  lineStyle() {
+  lines: number[][] = [];
+  lineStyle(w?: number, c?: number, a?: number) {
+    this.lines.push([w ?? 0, c ?? 0, a ?? 1]);
     return this;
   }
   fillCircle(_x?: number, _y?: number, r?: number) {
@@ -76,7 +79,12 @@ class FakeG {
   }
 }
 
-function make(budget = 24, view = { value: true }, isBlocked?: (x: number, y: number) => boolean) {
+function make(
+  budget = 24,
+  view = { value: true },
+  isBlocked?: (x: number, y: number) => boolean,
+  canopyDepth?: (x: number, y: number, r: number) => number | null,
+) {
   const me = { value: null as { x: number; y: number; r: number } | null };
   const dangers: number[] = [];
   const made: FakeG[] = [];
@@ -98,6 +106,7 @@ function make(budget = 24, view = { value: true }, isBlocked?: (x: number, y: nu
     player: () => me.value,
     onDanger: () => void dangers.push(1),
     isBlocked,
+    canopyDepth,
   });
   return { layer, made, budget: b, reduced, view, me, dangers };
 }
@@ -499,5 +508,96 @@ describe("TelegraphLayer: báo động khi mình đứng trong vùng", () => {
     view.value = false;
     layer.update(200); // không vẽ nên không đánh giá
     expect(dangers).toHaveLength(0);
+  });
+});
+
+describe("Viền trên tán cây (#2777)", () => {
+  const cay = (cao: { value: number | null }) => {
+    const hoi: number[][] = [];
+    const o = make(24, { value: true }, undefined, (x, y, r) => (hoi.push([x, y, r]), cao.value));
+    return { ...o, hoi };
+  };
+
+  it("có cây phủ: thêm MỘT nét viền ở độ sâu tán cây, cùng chỗ, không tô, mảnh hơn viền gốc", () => {
+    const { layer, made, hoi } = cay({ value: 999 });
+    layer.warn(warn({ x: 321, y: 654, r: 60 }), 0);
+    layer.update(400);
+    expect(hoi).toEqual([[321, 654, 60]]);
+    expect(made).toHaveLength(2);
+    const [duoi, tren] = made;
+    expect(duoi).toMatchObject({ depth: WARN_DEPTH });
+    expect(duoi.calls).toContain("fillCircle");
+    expect(tren).toMatchObject({ x: 321, y: 654, depth: 999, visible: true });
+    expect(tren.calls).toEqual(["strokeCircle"]);
+    expect(tren.radii).toEqual([60]);
+    expect(tren.lines).toHaveLength(1);
+    expect(tren.lines[0][0]).toBeLessThan(duoi.lines[0][0]);
+    expect(tren.lines[0][2]).toBeLessThan(duoi.lines[0][2]);
+    expect(tren.lines[0][2]).toBeGreaterThan(0);
+  });
+
+  it("vành khuyên viền cả mép trong; quạt / thẳng viền đa giác", () => {
+    const { layer, made } = cay({ value: 9 });
+    layer.warn(warn({ r: 60, r0: 30 }), 0);
+    layer.warn(warn({ shape: "cone", angle: 0, arc: 1 }), 0);
+    layer.warn(warn({ shape: "line", angle: 0, w: 20 }), 0);
+    expect(made[1].radii).toEqual([60, 30]);
+    for (const i of [3, 5]) {
+      expect(made[i].calls).toHaveLength(1);
+      expect(made[i].calls[0]).toMatch(/^strokePoints:/);
+    }
+  });
+
+  it("chỗ trống không tạo thêm hình nào", () => {
+    const { layer, made } = cay({ value: null });
+    layer.warn(warn(), 0);
+    layer.update(100);
+    expect(made).toHaveLength(1);
+  });
+
+  it("mình đứng trong vùng: viền trên tán cũng trắng", () => {
+    const { layer, made, me } = cay({ value: 9 });
+    layer.warn(warn(), 0);
+    expect(made[1].lines[0][1]).not.toBe(0xffffff);
+    me.value = { x: 100, y: 200, r: 11 };
+    layer.update(100);
+    expect(made[1].lines[0][1]).toBe(0xffffff);
+  });
+
+  it("mờ dần rồi tắt cùng cảnh báo gốc; ra khỏi khung nhìn và `clear` cũng tắt", () => {
+    const { layer, made, view } = cay({ value: 9 });
+    layer.warn(warn({ ms: 800 }), 0);
+    layer.update(799);
+    const ro = made[1].lines[0][2];
+    layer.update(800 + WARN_FADE_MS - 5);
+    expect(made[1].lines[0][2]).toBeLessThan(ro / 2);
+    layer.update(800 + WARN_FADE_MS + 1);
+    expect(made.map((g) => g.visible)).toEqual([false, false]);
+    layer.warn(warn(), 2000);
+    view.value = false;
+    layer.update(2010);
+    expect(made.map((g) => g.visible)).toEqual([false, false]);
+    view.value = true;
+    layer.update(2020);
+    expect(made.map((g) => g.visible)).toEqual([true, true]);
+    layer.clear();
+    expect(made.map((g) => g.visible)).toEqual([false, false]);
+  });
+
+  it("dùng lại Graphics: nhiều đợt và cả khi vượt trần đều không tạo thêm, không sót viền cũ", () => {
+    const cao = { value: 9 as number | null };
+    const { layer, made } = cay(cao);
+    for (let k = 0; k < 5; k++) {
+      layer.warn(warn({ ms: 300 }), k * 1000);
+      for (let t = 0; t < 600; t += 50) layer.update(k * 1000 + t);
+    }
+    expect(made).toHaveLength(2);
+    for (let i = 0; i < 80; i++) layer.warn(warn({ ms: 800 }), 9000 + i);
+    const song = layer.stats().warns;
+    expect(song).toBeLessThan(80); // đã vượt trần
+    expect(made).toHaveLength(song * 2);
+    cao.value = null; // các vùng mới ở chỗ trống thay hết vùng cũ: không viền nào còn hiện trên cây
+    for (let i = 0; i < song; i++) layer.warn(warn({ ms: 5000 }), 9100 + i);
+    expect(made.filter((g) => g.visible && g.depth === 9)).toHaveLength(0);
   });
 });

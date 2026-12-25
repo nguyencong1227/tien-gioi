@@ -1,7 +1,10 @@
 // Bộ ghép THAM CHIẾU của mẫu nhân vật theo lớp (mục 81, #1996): ghép các lớp theo `Z_ORDER` + điểm neo, tô bằng bảng màu thật.
 // Client (Dev B, L2) ghép theo đúng cách này từ PNG lớp + bảng neo; ở đây chỉ dùng để dựng ảnh mẫu và kiểm thử.
 import { bodyLayer, headTileSize, MARKER, outfitLayer, RAMP, Z_ORDER } from "./layers.mjs";
+import { OUTFITS_TB } from "./ao-trang-bi.mjs";
+import { OUTFITS_TB2 } from "./ao-trang-bi-2.mjs";
 import { CHOANG, choangLayer } from "./ao-choang.mjs";
+import { OUTFITS_KD } from "./do-khoi-dau.mjs";
 import { haiLayer } from "./hai.mjs";
 import { kiemTile } from "./kiem.mjs";
 import { matTile } from "./mat.mjs";
@@ -21,15 +24,15 @@ export function rampOf(hex) {
   return [to(hex, 0xfff8e8, 0.42), hex, to(hex, 0x1a1830, 0.34), to(hex, 0x0c0a1c, 0.72)];
 }
 
-/** Y phục là dữ liệu thuần (áo mới = thêm một bảng như thế này): `dao_bao` là mẫu L0, năm bộ sau dựng cho các bậc áo bào còn lại (`OUTFIT_BAC`). */
+/** Y phục là dữ liệu thuần (áo mới = thêm một bảng như thế này; áo dài kết thúc trên cổ chân, nam 1,45 / nữ 1,4, để còn thấy hài): `dao_bao` là mẫu L0, năm bộ sau dựng cho các bậc áo bào còn lại (`OUTFIT_BAC`). */
 export const OUTFITS = {
   dao_bao: {
     collar: "cheo",
     belt: true,
     hem: true,
     cuff: true,
-    nam: { sleeve: { len: 0.72, flare: 1.5 }, skirt: { len: 1.62, flare: 1.4 } },
-    nu: { sleeve: { len: 0.8, flare: 2 }, skirt: { len: 1.82, flare: 2.2 } },
+    nam: { sleeve: { len: 0.72, flare: 1.5 }, skirt: { len: 1.45, flare: 1.4 } },
+    nu: { sleeve: { len: 0.8, flare: 2 }, skirt: { len: 1.4, flare: 2.2 } },
   },
   // Phàm Nhân: áo vải ngắn tới gối, tay hẹp xắn cao, không viền
   vai_tho: {
@@ -50,8 +53,8 @@ export const OUTFITS = {
     cuff: true,
     vai: "tron",
     song: true,
-    nam: { sleeve: { len: 0.78, flare: 1.9 }, skirt: { len: 1.7, flare: 1.7 } },
-    nu: { sleeve: { len: 0.84, flare: 2.2 }, skirt: { len: 1.86, flare: 2.4 } },
+    nam: { sleeve: { len: 0.78, flare: 1.9 }, skirt: { len: 1.45, flare: 1.7 } },
+    nu: { sleeve: { len: 0.84, flare: 2.2 }, skirt: { len: 1.4, flare: 2.4 } },
   },
   // Kim Đan: dải giữa vạt điểm vàng, khoá đai vàng, gấu chỉ vàng
   kim_van: {
@@ -63,8 +66,8 @@ export const OUTFITS = {
     giua: true,
     boi: true,
     kim_gau: true,
-    nam: { sleeve: { len: 0.82, flare: 2 }, skirt: { len: 1.75, flare: 1.8 } },
-    nu: { sleeve: { len: 0.86, flare: 2.3 }, skirt: { len: 1.88, flare: 2.5 } },
+    nam: { sleeve: { len: 0.82, flare: 2 }, skirt: { len: 1.45, flare: 1.8 } },
+    nu: { sleeve: { len: 0.86, flare: 2.3 }, skirt: { len: 1.4, flare: 2.5 } },
   },
   // Nguyên Anh: vạt xẻ lộ lụa trắng, vân kiên bốn múi viền vàng
   vu_y: {
@@ -77,8 +80,8 @@ export const OUTFITS = {
     vai: "mui",
     kim_vai: true,
     boi: true,
-    nam: { sleeve: { len: 0.88, flare: 2.3 }, skirt: { len: 1.8, flare: 2.1 } },
-    nu: { sleeve: { len: 0.9, flare: 2.6 }, skirt: { len: 1.9, flare: 2.7 } },
+    nam: { sleeve: { len: 0.88, flare: 2.3 }, skirt: { len: 1.45, flare: 2.1 } },
+    nu: { sleeve: { len: 0.9, flare: 2.6 }, skirt: { len: 1.4, flare: 2.7 } },
   },
   // Hóa Thần trở lên: vai vểnh viền vàng, dải giữa, gấu vàng + sóng
   tien_bao: {
@@ -93,8 +96,8 @@ export const OUTFITS = {
     boi: true,
     kim_gau: true,
     song: true,
-    nam: { sleeve: { len: 0.9, flare: 2.5 }, skirt: { len: 1.84, flare: 2.3 } },
-    nu: { sleeve: { len: 0.92, flare: 2.7 }, skirt: { len: 1.92, flare: 2.8 } },
+    nam: { sleeve: { len: 0.9, flare: 2.5 }, skirt: { len: 1.45, flare: 2.3 } },
+    nu: { sleeve: { len: 0.92, flare: 2.7 }, skirt: { len: 1.4, flare: 2.8 } },
   },
 };
 /** Y phục của từng bậc áo bào, chỉ số = `reqRealm` (0 Phàm Nhân ... 5 Hóa Thần); bậc cao hơn dùng bộ cuối. */
@@ -197,7 +200,8 @@ export function frameLayers(S, look, dir, anim, f) {
   const T = headTileSize(S);
   const hx = J.headAnchor.x - T.ox;
   const hy = J.headAnchor.y - T.oy;
-  const wt = kiemTile(S, J.weapon.ang, look.kiem);
+  // `kiem: null` = tay không (thẻ duyệt y phục / hài: kiếm che mất áo)
+  const wt = kiemTile(S, J.weapon.ang, look.kiem ?? undefined);
   const parts = {
     body: { layer: bodyLayer(S, J), x: 0, y: 0 },
     boots: { layer: haiLayer(S, J, look.hai), x: 0, y: 0 },
@@ -205,7 +209,12 @@ export function frameLayers(S, look, dir, anim, f) {
       layer: outfitLayer(
         S,
         J,
-        OUTFITS[look.outfit] ?? OUTFITS_NT[look.outfit] ?? OUTFITS_SHOP[look.outfit],
+        OUTFITS[look.outfit] ??
+          OUTFITS_NT[look.outfit] ??
+          OUTFITS_SHOP[look.outfit] ??
+          OUTFITS_KD[look.outfit] ??
+          OUTFITS_TB[look.outfit] ??
+          OUTFITS_TB2[look.outfit],
       ),
       x: 0,
       y: 0,
@@ -222,6 +231,7 @@ export function frameLayers(S, look, dir, anim, f) {
     parts.accessory = { layer: phuKienLayer(S, J, look.phuKien), x: 0, y: 0 };
   // không mặc áo choàng / không đeo phụ kiện / không đội mũ thì không có lớp đó (client: thiếu tờ thì bỏ qua)
   const order = Z_ORDER[dir].filter((n) => parts[n]);
+  if (look.kiem === null) return { J, parts, order };
   if (J.weapon.z === "front") order.push("weapon");
   else order.unshift("weapon");
   return { J, parts, order };

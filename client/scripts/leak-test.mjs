@@ -19,13 +19,12 @@
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
-import os from "node:os";
 import process from "node:process";
-import { spawn } from "node:child_process";
 import { fileURLToPath, URLSearchParams } from "node:url";
 import WebSocket from "ws";
 import { freePort } from "./free-port.mjs";
-import { getChromeGpuFlags } from "./chrome-gpu.mjs";
+import { launchChrome } from "./chrome-launch.mjs";
+import { slowFrameMs, slowFrameSource } from "./slow-frame.mjs";
 import {
   AVATAR_PACK_URL,
   avatarPackFile,
@@ -66,9 +65,28 @@ export function leakPlan(raw, def) {
 }
 
 /**
- * Pha đo chỉ dài vài giây (~20 chu kỳ x 120 ms), ngắn hơn `churnEveryMs` mặc định (4000): không rút ngắn thì không bot nào ra / vào, đường GỠ hàng không được đo.
+ * Pha đo chỉ dài vài giây (~20 chu kỳ x 120 ms; `--quick` chỉ 5 chu kỳ, ~0,7 s), ngắn hơn `churnEveryMs` mặc định (4000): không rút ngắn thì không bot nào ra / vào, đường GỠ hàng không được đo.
+ * Cùng lý do với nhịp CHÉM (`slashEveryMs` mặc định 1000): `--quick` kết thúc trước nhát chém đầu tiên nên `avatarLoadError` báo "không có tải" dù bot đi lại bình thường (đỏ sẵn ở `main`, #2715).
  */
-export const LEAK_CHURN_PLAN = { churnEveryMs: 400, churnAwayMs: 200 };
+export const LEAK_CHURN_PLAN = { churnEveryMs: 400, churnAwayMs: 200, slashEveryMs: 200 };
+
+/**
+ * Chờ texture CÓ TÊN (không tính texture tạm khoá UUID) ngừng tăng trước mốc "ban đầu" (#2715). Một số texture của ngoại hình theo lớp được tạo LƯỜI ở lần dùng đầu (vd `avatar-fx-slash`
+ * ở nhát chém đầu tiên có bot trong khung nhìn): khởi động theo chu kỳ đổi bản đồ liên tục nên nhát chém đầu lúc rơi vào khởi động, lúc rơi vào pha đo, và pha đo báo "+1 texture"
+ * dù không rò (đỏ ~25 % lượt cả ở chế độ đầy đủ). Chờ THEO ĐIỀU KIỆN (không đoán số chu kỳ): ở bản đồ gốc, bộ điều khiển bot đang chém, tới khi số texture có tên không đổi `stableMs`.
+ */
+export const LEAK_TEXTURE_SETTLE = { stableMs: 1500, maxMs: 10000, pollMs: 150 };
+/**
+ * Texture tạo LƯỜI mà phải CÓ MẶT trước mốc đầu (chờ ở khởi động, tối đa `maxMs`): chỉ riêng "số texture có tên ổn định 1,5 s" vẫn để lọt ~5 % lượt (tờ vệt chém `avatar-fx-slash` tạo khi tờ fx tải
+ * xong VÀ có nhát chém đầu trước mắt, máy tải thì trễ hơn 1,5 s) và pha đo báo "+1 texture". Thêm khoá vào đây khi gặp texture lười khác.
+ */
+export const LEAK_LAZY_TEXTURES = ["avatar-fx-slash"];
+/** Biểu thức đếm texture có tên (bỏ khoá UUID của texture tạm) trong cảnh. */
+export const NAMED_TEXTURES_JS =
+  "Object.keys(window.__scene.textures.list).filter((k) => !/^[0-9a-f]{8}-[0-9a-f]{4}-/.test(k)).length";
+/** Biểu thức: các khoá trong `keys` CHƯA có texture trong cảnh. */
+export const missingTexturesJs = (keys) =>
+  `JSON.stringify(${JSON.stringify(keys)}.filter((k) => !window.__scene.textures.exists(k)))`;
 
 /** Lỗi của báo cáo bot ở pha đo (chuỗi), hoặc null. Báo cáo không có tải thì "không rò" là xanh giả. */
 export function avatarLoadError({ ticks, turns, slashes, left }) {
@@ -249,38 +267,15 @@ async function runLeakTest() {
   const HTTP_PORT = await freePort();
   await new Promise((resolve) => server.listen(HTTP_PORT, "127.0.0.1", resolve));
 
-  const CDP_PORT = await freePort();
-  const tmpChromeDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-leak-test-"));
-
-  const chromeProcess = spawn("google-chrome", [
-    "--headless=new",
-    `--remote-debugging-port=${CDP_PORT}`,
-    "--enable-precise-memory-info", // không có cờ này performance.memory bị làm nhiễu / lượng tử hoá (±2 MB), phép đo heap dao động
-    `--user-data-dir=${tmpChromeDir}`,
-    "--no-sandbox",
-    "--disable-dev-shm-usage",
-    ...getChromeGpuFlags(),
-    "about:blank",
-  ]);
+  // Chrome qua `launchChrome` (chờ page target, thử lại một lần, dọn CẢ NHÓM tiến trình khi node thoát / nhận tín hiệu: #2621, #2625); giữ cờ như trước.
+  // `--enable-precise-memory-info`: không có cờ này performance.memory bị làm nhiễu / lượng tử hoá (±2 MB), phép đo heap dao động
+  const launched = await launchChrome({
+    name: "leak-test",
+    extraArgs: ["--enable-precise-memory-info", "--disable-dev-shm-usage"],
+  });
+  const CDP_PORT = launched.cdpPort;
 
   try {
-    // 30 s (không phải 4 s): lần mở Chrome đầu tiên trên runner CI lạnh có thể chậm (run đầu của #398 đỏ vì 15 s không đủ)
-    let chromeUp = false;
-    for (let i = 0; i < 300; i++) {
-      try {
-        const res = await fetch(`http://127.0.0.1:${CDP_PORT}/json/version`);
-        if (res.ok) {
-          chromeUp = true;
-          break;
-        }
-      } catch {
-        // Đợi Chrome
-      }
-      await sleep(100);
-    }
-    // Báo rõ (giống measure-mobile-perf.mjs) thay vì nổ ECONNREFUSED ở fetch(/json/new) bên dưới
-    if (!chromeUp) throw new Error("Chrome headless không khởi động kịp sau 30 giây.");
-
     const newTabRes = await fetch(`http://127.0.0.1:${CDP_PORT}/json/new?about:blank`, {
       method: "PUT",
     });
@@ -308,6 +303,13 @@ async function runLeakTest() {
     await cdpSend("Page.enable");
     await cdpSend("Runtime.enable");
     await cdpSend("HeapProfiler.enable");
+
+    // `--slow-frame <ms>`: giả runner chậm (#2740)
+    const slowFrame = slowFrameMs();
+    if (slowFrame)
+      await cdpSend("Page.addScriptToEvaluateOnNewDocument", {
+        source: slowFrameSource(slowFrame),
+      });
 
     // Đánh dấu bỏ qua bảng chỉ dẫn người mới và đặt chất lượng cao
     await cdpSend("Page.addScriptToEvaluateOnNewDocument", {
@@ -342,7 +344,7 @@ async function runLeakTest() {
     const AVATAR_STORE_JS = `JSON.stringify(window.__scene && window.__scene.avatar && window.__scene.avatar.store ? window.__scene.avatar.store.stats() : null)`;
     if (avatarMode) {
       const started = await cdpSend("Runtime.evaluate", {
-        expression: `${AVATAR_DRIVER_SOURCE}\n;JSON.stringify(window.__tgAvatarDriver.start())`,
+        expression: `${AVATAR_DRIVER_SOURCE}\n;JSON.stringify(window.__tgAvatarDriver.start(${JSON.stringify({ slashEveryMs: LEAK_CHURN_PLAN.slashEveryMs })}))`,
         returnByValue: true,
       });
       const st = JSON.parse(started?.result?.result?.value ?? "null");
@@ -372,7 +374,8 @@ async function runLeakTest() {
         expression: `
           (() => {
             const sc = window.__scene;
-            const textures = sc ? Object.keys(sc.textures.list || {}).length : 0;
+            // Texture lười khoá CỐ ĐỊNH (LEAK_LAZY_TEXTURES) không tính: nó tạo đúng một lần nên không thể rò dần, mà máy một lõi có khi tới pha đo mới tạo (#2740)
+            const textures = sc ? Object.keys(sc.textures.list || {}).filter((k) => !${JSON.stringify(LEAK_LAZY_TEXTURES)}.includes(k)).length : 0;
             let vramBytes = 0;
             if (sc && sc.textures?.list) {
               for (const tex of Object.values(sc.textures.list)) {
@@ -515,6 +518,40 @@ async function runLeakTest() {
       await cdpSend("Runtime.evaluate", { expression: cycleExpr(w) });
       await sleep(80);
     }
+    // Ngoại hình theo lớp: về bản đồ gốc (bot hiện trong khung nhìn) và chờ texture có tên ngừng tăng khi bot đang chém (xem LEAK_TEXTURE_SETTLE)
+    if (avatarMode) {
+      await settleMap();
+      const t0 = Date.now();
+      let last = -1;
+      let lastChange = t0;
+      let missing = LEAK_LAZY_TEXTURES;
+      for (;;) {
+        const r = await cdpSend("Runtime.evaluate", {
+          expression: NAMED_TEXTURES_JS,
+          returnByValue: true,
+        });
+        const m = await cdpSend("Runtime.evaluate", {
+          expression: missingTexturesJs(LEAK_LAZY_TEXTURES),
+          returnByValue: true,
+        });
+        missing = JSON.parse(m.result?.result?.value ?? "[]");
+        const n = Number(r.result?.result?.value ?? -1);
+        const now = Date.now();
+        if (n !== last) {
+          last = n;
+          lastChange = now;
+        }
+        if (now - lastChange >= LEAK_TEXTURE_SETTLE.stableMs && missing.length === 0) break;
+        if (now - t0 >= LEAK_TEXTURE_SETTLE.maxMs) {
+          console.log(
+            `- Khởi động: hết ${LEAK_TEXTURE_SETTLE.maxMs} ms mà còn thiếu texture lười [${missing.join(", ")}] (texture có tên: ${n}); đo tiếp.`,
+          );
+          break;
+        }
+        await sleep(LEAK_TEXTURE_SETTLE.pollMs);
+      }
+      console.log(`- Khởi động: texture có tên ổn định ở ${last} (chờ ${Date.now() - t0} ms)`);
+    }
     // Ngoại hình theo lớp: tạm dừng bộ điều khiển trước mốc đầu để trả hết bot đang tạm rời (`churnCount`) về cảnh (giống lúc đọc mốc cuối), tránh đếm nhầm bot quay lại thành rò rỉ.
     if (avatarMode) {
       await cdpSend("Runtime.evaluate", {
@@ -617,13 +654,8 @@ async function runLeakTest() {
     console.log("🎉 KHÔNG CÓ RÒ RỈ TÀI NGUYÊN! TẤT CẢ CHỈ SỐ ỔN ĐỊNH.");
     cdpWs.close();
   } finally {
-    chromeProcess.kill("SIGKILL");
     server.close();
-    try {
-      fs.rmSync(tmpChromeDir, { recursive: true, force: true });
-    } catch {
-      // Bỏ qua
-    }
+    await launched.close();
   }
 }
 

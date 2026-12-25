@@ -110,6 +110,8 @@ Script đo nằm ngoài repo (thư mục tạm của B, chưa đưa vào `client
 
 > **Cập nhật 21/12/2026 (A, Refs #2383):** ứng viên 1 (`colyseus.js` + `@colyseus/schema` + `@colyseus/msgpackr` sang chunk lười riêng, `game-modules.ts`): khởi động 219,27 -> 189,04, tổng 580,26 -> 581,27 (chunk riêng nén kém hơn +1,0). Ứng viên 2 (Cửa hàng NPC + Lò Rèn sang `ui-panels`, `panels/shop-forge-modal.ts`): khởi động -> 186,95, tổng -> 579,18, chunk UI lười 20,55 -> 23,60 (trần riêng 22 -> 26); gói ít hơn dự đoán (-2,1 thay vì -4,5..-6) vì `recipes.ts` còn ở gói khởi động do móc `?debug=1` của `main.ts`. Còn lại: ứng viên 3 (`look-pick-ui` ở `auth-ui.ts`, B hoãn 16/12 vì chunk bị prefetch cho mọi người), 4 (Xã hội, -9..13 KiB cả hai trần), 5 (Chặn đường / Công pháp).
 
+> **Cập nhật 24/12/2026 (B, #2658; A chốt nạp lười ở review #2668): ứng viên 3 XONG.** Cụm `look-pick-*` (`look-pick-ui.ts`, `look-pick-view.ts`, `look-pick.ts`, `look-preview.ts`, bảng màu và kho ảnh lớp) rời gói KHỞI ĐỘNG sang chunk `ui-panels` (`panels/look-pick-panel.ts`, một dòng `export * as lookPick` ở `ui-panels.ts`); gói khởi động chỉ giữ `look-pick-host.ts` (khung giữ chỗ cao sẵn, chèn ĐỒNG BỘ nên nút "Nhập thế" không nhảy). `auth-ui.ts` gọi `loadUiPanels()` rồi dựng bảng; tải lỗi thì gỡ khung (màn như khi cờ tắt). Đo trên `main` `084b5623`: khởi động 172,59 -> 163,10 KiB gzip, tổng MÃ 576,85 -> 574,37 (dưới mốc xem lại 576; thêm một chunk chung nhỏ `shared-store-*.js` 17 KB thô vì kho ảnh lớp nay do cả `ui-panels` lẫn `WorldScene` dùng), chunk UI lười 32,88 -> 35,97 (trần 45 giữ). `ui-panels` vốn đã được tải sẵn lúc rảnh ở màn đăng nhập (`prefetchUiPanelsWhenIdle`), nên bảng chỉ chờ chunk khi mạng chậm; trong lúc chờ khung giữ chỗ hiện sẵn.
+
 > **Cập nhật 21/12/2026 (B, Refs #2383):** ứng viên 4 (bảng Xã hội: Xếp hạng + Thành tựu + Sự kiện + banner trùm thế giới sang `ui-panels`, `panels/social-modal.ts`; tin MẪU `?debug=1` sang `panels/debug-samples.ts`; `fmtInt` / `countdownText` sang module lá `num-fmt.ts`): khởi động 187,00 -> 180,52, tổng 581,51 -> 575,03 (dư 8,97, về lại dưới mốc 576; đo trên main đã có vệt chém #2401), chunk UI lười 23,60 -> 31,01 (trần riêng 26 -> 35). Gói ít hơn dự đoán -9..-13 vì Rollup đặt MỖI module vào một chunk: `shared/src/social.ts` (26,8 KB thô) vẫn ở gói khởi động do `chat-view.ts` dùng `titleOf` ở đó, nên mọi phần bảng Xã hội dùng cũng được in ở gói khởi động; hàm mẫu `sample*` của `social.ts` / `sect-depth.ts` chiếm ~1,95 KB tổng. Muốn lấy nốt phải tách trong `shared/` (PR riêng, ví dụ `titles` / `social-msg` tách khỏi bảng xếp hạng + thành tựu + lịch trùm + hàm mẫu; hàm mẫu sang tệp riêng) rồi client mới chuyển hẳn được sang `ui-panels`.
 
 > **Cập nhật 23/12/2026 (B, Refs #2383, ứng viên 5 theo A):** Chặn đường (hộp thoại + HUD đấu trường + bảng bỏ chạy + thẻ kết quả: `panels/ambush-modal.ts`; máy chủ giả `?ambush=mock` sang `ui-panels`, cờ ở module lá `ambush-mock-flag.ts`): khởi động 181,12 -> 175,41, tổng 575,63 -> 570,79 (dư 13,21), chunk UI lười 31,01 -> 36,53 (trần riêng 35 -> 41). Đúng ước lượng -4..-4,8 của báo cáo ở phía TỔNG (-4,84) và hơn ở phía khởi động (-5,71). `shared/src/ambush.ts` dùng chung giữa `WorldScene` (`AMBUSH_MSG`) và panel nên thành chunk chung 0,88 KB (tính vào tổng): muốn bỏ chunk này phải tách `AMBUSH_MSG` khỏi `ambush.ts` trong `shared/` (PR riêng, lợi < 1 KB).
@@ -182,3 +184,20 @@ Dữ liệu `shared/` đi vào gói khởi động nên mỗi bản đồ / bả
 **Vì sao nâng chứ không cắt:** hai hướng cắt rẻ của mục 6 đã nằm TRONG số đo: `strip-server-fields` cho `MONSTERS` / `BOSSES` (-2,42 KiB, #1702 lát 2/4) và terser `passes: 3` (-0,5). Phần còn lại (`DROP_TABLES` `min` / `max` -0,16, `SECT_QUESTS` / `SECT_SHOP` <= 0,5) chỉ ~0,7 KiB, nên "-2,5 đến -3,5 KiB" ở mục 6.2 là con số TRƯỚC khi làm lát 2/4 và nay lỗi thời (đừng hứa nó nữa). `pure_getters` / `unsafe_*` vẫn bị cấm (rủi ro với Phaser). Lazy-load không giúp: trần TỔNG đếm mọi chunk trừ `ui-panels` (mục 6.1). Mã bộ rải (~5,9 KiB gzip) là mã thật của tính năng sắp bật cho mọi người chơi (L5), không phải mã ít dùng.
 
 **Điều kiện đi kèm (đã ghi ở `_ghiChuJs`):** (1) L1b (đọc `scenery.json` thật từ gói bản đồ) KHÔNG kéo `sanitizeScenery` (~2 KiB) vào gói client: dữ liệu là tệp của repo, kiểm bằng test + `check:content` trên MỌI tệp thật, client chỉ có bộ chuyển đổi mỏng; đầu ra đã có kiểm phủ ĐÚNG số ô `T.Tree` lúc thay cây (`applyScenery`: sai thì giữ cây mặc định) và nên bọc `try / catch` quanh dựng catalog; (2) mã UI ít dùng VẪN phải nạp lười (mục 7); (3) mốc xem lại 576: tổng > 576 thì cắt phần còn lại của mục 6.2 TRƯỚC khi tính nâng tiếp.
+
+## 9. 25/12/2026 (K, #2807): Phaser chọn lọc, tổng MÃ 582,1 -> 535,9 KiB
+
+Đo bằng `npm run build && npm run check:budget` (KiB gzip):
+
+| Chunk | Trước (`c5e481b3`) | Sau |
+| --- | ---: | ---: |
+| Phaser | 285,2 (Vite, kB) | 237,1 (Vite, kB) |
+| Khởi động `index-*.js` (trần 220) | 165,54 | 165,51 |
+| Tổng mã (trần 584, mốc 576) | 582,10 | **535,93** |
+| Chunk UI lười / dữ liệu bản đồ | 36,3 / 46,54 | 36,3 / 46,54 |
+
+**Cách làm:** `client/build/phaser-entry.js` `require` đúng phân hệ game dùng từ `phaser/src` (thay cho `dist/phaser-arcade-physics.min.js`), `client/build/phaser-slim.ts` thay cờ `typeof WEBGL_RENDERER`... như webpack của Phaser (build đỏ nếu sót). Chỉ `vite build` chế độ production; dev, test và `build:native` không đổi.
+
+**Đã đo mà KHÔNG dùng:** bỏ riêng Arcade Physics nhưng giữ mọi phân hệ, dựng từ `src` = 290,6 kB (to hơn bản `.min.js` 285,2 vì lớp bọc CommonJS), nên phải chọn lọc. Cắt thêm dữ liệu chỉ máy chủ (mục 6.2) còn dưới 1 KiB.
+
+**Rủi ro và cái canh:** thiếu một phân hệ thì dev vẫn chạy mà bản build hỏng. `client/build/phaser-slim.test.ts` đỏ khi `client/src` dùng `add.X` / `make.X` / `load.X` / `Phaser.X` chưa có trong tệp vào; kịch bản E2E phục vụ `client/dist` nên chạy chính bản rút gọn. Phương thức gọi trên đối tượng (không qua các dạng trên) thì test không thấy: thêm kiểu đối tượng mới phải kiểm bản build.

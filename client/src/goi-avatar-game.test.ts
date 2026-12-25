@@ -1,5 +1,5 @@
 // Gói hình ngoại hình theo lớp (L0) CỠ U 40x52 nằm TRONG GAME (#2365 PR 1b; QUYET_DINH_M3 mục 86 + 89): `client/public/assets/avatar/<cỡ>/` là bản SAO BYTE-GIỐNG của
-// `docs/art/ngoai-hinh/{l0,y-phuc,hai,ngoai-trang,mu,phu-kien}/<cỡ>/` (nguồn sinh: `client/scripts/avatar/gen-avatar.mjs`, Dev I). Cờ `?avatar=lop` MẶC ĐỊNH TẮT nên gói chỉ được tải lười khi bật; test này canh để hai bản
+// `docs/art/ngoai-hinh/{l0,y-phuc,hai,ngoai-trang,mu,phu-kien}/<cỡ>/` (nguồn sinh: `client/scripts/avatar/gen-avatar.mjs`, Dev I). Gói được tải lười (không precache; `?avatar=cu` thì không tải); test này canh để hai bản
 // không lệch nhau và để mọi tệp mà bộ nạp (`AvatarLayerStore`) sẽ hỏi đều CÓ ở thư mục phục vụ.
 import fs from "node:fs";
 import path from "node:path";
@@ -28,7 +28,13 @@ describe("gói L0 trong game (client/public/assets/avatar)", () => {
 
   it("danh sách tệp ở game = danh sách tệp ở docs/art (không thiếu, không thừa), không rỗng", () => {
     for (const d of NGUON) expect(list(d).length, d).toBeGreaterThan(0);
-    const nguon = NGUON.flatMap(list);
+    const nguon = [
+      ...NGUON.flatMap(list),
+      // áo theo tên món (#2378): sinh thẳng vào game theo tick, `dong-goi-ao.test.ts` so từng byte với mã sinh
+      ...(AVATAR_ART_L0.outfitItems ?? []).flatMap((id) =>
+        ["nam", "nu"].map((g) => `outfit-${id}-${g}.png`),
+      ),
+    ];
     expect(new Set(nguon).size, "tên tệp trùng giữa các nguồn").toBe(nguon.length);
     expect(list(GAME)).toEqual(nguon.sort());
   });

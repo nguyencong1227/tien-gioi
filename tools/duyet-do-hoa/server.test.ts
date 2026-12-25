@@ -238,7 +238,7 @@ describe("nghe và lớp bảo vệ", () => {
   });
 
   it("mọi phản hồi có tiêu đề an toàn (nosniff, CSP chặn script / style nội tuyến, không khung nhúng)", async () => {
-    for (const p of ["/", "/api/duyet", "/app.js", "/khong-co"]) {
+    for (const p of ["/", "/api/duyet", "/app.js", "/trang-thai.js", "/khong-co"]) {
       const r = await call(port, { path: p });
       expect(r.headers["x-content-type-options"], p).toBe("nosniff");
       expect(r.headers["content-security-policy"], p).toMatch(/default-src 'none'/);
@@ -269,6 +269,9 @@ describe("trang và API đọc", () => {
     expect(r.text).toContain("Duyệt đồ hoạ");
     expect(r.text).not.toMatch(/<script(?![^>]*\bsrc=)/i); // không script nội tuyến (CSP)
     expect((await call(port, { path: "/app.js" })).headers["content-type"]).toMatch(/javascript/);
+    expect((await call(port, { path: "/trang-thai.js" })).headers["content-type"]).toMatch(
+      /javascript/,
+    );
     expect((await call(port, { path: "/style.css" })).headers["content-type"]).toMatch(/text\/css/);
     for (const p of [
       "/public/",
@@ -309,25 +312,23 @@ describe("trang và API đọc", () => {
 
 describe("POST /api/tick", () => {
   it("tick hợp lệ: ghi tệp quyết định, gửi thư, trả mục mới; đọc lại thấy ngay; đổi ý và bỏ tick", async () => {
-    const r = await tick({ ma: "NV-01", phuong_an: "B", ghi_chu: "đẹp hơn" });
+    const r = await tick({ ma: "NV-01", phuong_an: "Y", ghi_chu: "đẹp hơn" });
     expect(r.status).toBe(200);
     const j = r.json();
     expect(j).toMatchObject({
       ok: true,
       ma: "NV-01",
-      moi: { phuong_an: "B", ghi_chu: "đẹp hơn" },
+      moi: { phuong_an: "Y", ghi_chu: "đẹp hơn" },
       truoc: null,
       thu: { gui: 2, loi: 0 },
     });
-    expect(JSON.parse(await fs.readFile(outFile, "utf8")).duyet["NV-01"].phuong_an).toBe("B");
-    expect(mails).toEqual([
-      "NV-01 (Người chơi (nam)) -> B (Ninja Adventure) đã duyệt; ghi chú: đẹp hơn",
-    ]);
-    expect((await call(port, { path: "/api/duyet" })).json().duyet["NV-01"].phuong_an).toBe("B");
+    expect(JSON.parse(await fs.readFile(outFile, "utf8")).duyet["NV-01"].phuong_an).toBe("Y");
+    expect(mails).toEqual(["NV-01 (Người chơi (nam)) -> Y (Tự làm) đã duyệt; ghi chú: đẹp hơn"]);
+    expect((await call(port, { path: "/api/duyet" })).json().duyet["NV-01"].phuong_an).toBe("Y");
 
     const doi = (await tick({ ma: "NV-01", phuong_an: "GIU", ghi_chu: "" })).json();
-    expect(doi).toMatchObject({ moi: { phuong_an: "GIU" }, truoc: { phuong_an: "B" } });
-    expect(mails[1]).toContain("đổi từ B (Ninja Adventure)");
+    expect(doi).toMatchObject({ moi: { phuong_an: "GIU" }, truoc: { phuong_an: "Y" } });
+    expect(mails[1]).toContain("đổi từ Y (Tự làm)");
 
     const bo = (await tick({ ma: "NV-01", phuong_an: null })).json();
     expect(bo).toMatchObject({ ok: true, moi: null, truoc: { phuong_an: "GIU" } });
@@ -344,7 +345,7 @@ describe("POST /api/tick", () => {
       "application/jsonx",
       "text/json",
     ]) {
-      const r = await tick({ ma: "NV-01", phuong_an: "A" }, ct ? { "Content-Type": ct } : {});
+      const r = await tick({ ma: "NV-01", phuong_an: "X" }, ct ? { "Content-Type": ct } : {});
       expect(r.status, ct).toBe(415);
     }
     await expect(fs.access(outFile)).rejects.toBeTruthy();
@@ -355,7 +356,7 @@ describe("POST /api/tick", () => {
     expect(
       (
         await tick(
-          { ma: "NV-01", phuong_an: "A" },
+          { ma: "NV-01", phuong_an: "X" },
           { "Content-Type": "application/json; charset=utf-8" },
         )
       ).status,
@@ -364,33 +365,33 @@ describe("POST /api/tick", () => {
 
   it("Origin lạ hoặc Sec-Fetch-Site chéo nguồn → 403; cùng nguồn thì qua", async () => {
     expect(
-      (await tick({ ma: "NV-01", phuong_an: "A" }, { ...JSON_H, Origin: "http://evil.example" }))
+      (await tick({ ma: "NV-01", phuong_an: "X" }, { ...JSON_H, Origin: "http://evil.example" }))
         .status,
     ).toBe(403);
     expect(
       (
         await tick(
-          { ma: "NV-01", phuong_an: "A" },
+          { ma: "NV-01", phuong_an: "X" },
           { ...JSON_H, Origin: `http://127.0.0.1:${port + 1}` },
         )
       ).status,
     ).toBe(403);
     expect(
-      (await tick({ ma: "NV-01", phuong_an: "A" }, { ...JSON_H, Origin: "null" })).status,
+      (await tick({ ma: "NV-01", phuong_an: "X" }, { ...JSON_H, Origin: "null" })).status,
     ).toBe(403);
     expect(
-      (await tick({ ma: "NV-01", phuong_an: "A" }, { ...JSON_H, "Sec-Fetch-Site": "cross-site" }))
+      (await tick({ ma: "NV-01", phuong_an: "X" }, { ...JSON_H, "Sec-Fetch-Site": "cross-site" }))
         .status,
     ).toBe(403);
     expect(
-      (await tick({ ma: "NV-01", phuong_an: "A" }, { ...JSON_H, "Sec-Fetch-Site": "same-site" }))
+      (await tick({ ma: "NV-01", phuong_an: "X" }, { ...JSON_H, "Sec-Fetch-Site": "same-site" }))
         .status,
     ).toBe(403);
     await expect(fs.access(outFile)).rejects.toBeTruthy();
     expect(
       (
         await tick(
-          { ma: "NV-01", phuong_an: "A" },
+          { ma: "NV-01", phuong_an: "X" },
           { ...JSON_H, Origin: `http://127.0.0.1:${port}`, "Sec-Fetch-Site": "same-origin" },
         )
       ).status,
@@ -398,7 +399,7 @@ describe("POST /api/tick", () => {
   });
 
   it(`thân quá ${BODY_MAX} byte → 413 (không ghi); JSON hỏng → 400`, async () => {
-    const to = JSON.stringify({ ma: "NV-01", phuong_an: "A", ghi_chu: "x".repeat(BODY_MAX) });
+    const to = JSON.stringify({ ma: "NV-01", phuong_an: "X", ghi_chu: "x".repeat(BODY_MAX) });
     expect(to.length).toBeGreaterThan(BODY_MAX);
     expect((await tick(to)).status).toBe(413);
     expect((await tick("{không phải json")).status).toBe(400);
@@ -408,14 +409,15 @@ describe("POST /api/tick", () => {
 
   it("mã lạ / mã prototype / phương án lạ / ghi chú quá dài / kiểu sai → 400 và KHÔNG ghi, KHÔNG gửi thư", async () => {
     const xau = [
-      { ma: "NV-99", phuong_an: "A" },
-      { ma: "constructor", phuong_an: "A" },
-      { ma: "__proto__", phuong_an: "A" },
-      { ma: "NV-01", phuong_an: "Z" },
+      { ma: "NV-99", phuong_an: "X" },
+      { ma: "constructor", phuong_an: "X" },
+      { ma: "__proto__", phuong_an: "X" },
+      { ma: "NV-01", phuong_an: "A" }, // phương án gói ngoài đã gỡ (mục 95)
+      { ma: "VP-01", phuong_an: "Z" },
       { ma: "NV-01", phuong_an: "constructor" },
-      { ma: "NV-01", phuong_an: "A", ghi_chu: "y".repeat(501) },
+      { ma: "NV-01", phuong_an: "X", ghi_chu: "y".repeat(501) },
       { ma: "NV-01", phuong_an: 7 },
-      { ma: ["NV-01"], phuong_an: "A" },
+      { ma: ["NV-01"], phuong_an: "X" },
       [],
       "NV-01",
       null,
@@ -431,11 +433,11 @@ describe("POST /api/tick", () => {
 
   it("gửi thư LỖI hoặc ném: tick vẫn ghi và trả 200, báo số thư lỗi", async () => {
     mailMode = "loi";
-    const a = await tick({ ma: "NV-01", phuong_an: "A" });
+    const a = await tick({ ma: "NV-01", phuong_an: "X" });
     expect(a.status).toBe(200);
     expect(a.json().thu).toEqual({ gui: 0, loi: 2, den: ["i", "a"] });
     mailMode = "ném";
-    const b = await tick({ ma: "NV-02", phuong_an: "C" });
+    const b = await tick({ ma: "NV-02", phuong_an: "Z" });
     expect(b.status).toBe(200);
     expect(b.json().thu).toEqual({ gui: 0, loi: 1, den: ["i", "a"] });
     expect(Object.keys(JSON.parse(await fs.readFile(outFile, "utf8")).duyet).sort()).toEqual([
@@ -448,7 +450,7 @@ describe("POST /api/tick", () => {
     const codes = ["NV-01", "NV-02", "VP-01"];
     const rs = await Promise.all(
       Array.from({ length: 20 }, (_, i) =>
-        tick({ ma: codes[i % 3], phuong_an: i % 2 ? "A" : "B", ghi_chu: `n${i}` }),
+        tick({ ma: codes[i % 3], phuong_an: i % 2 ? "X" : "Y", ghi_chu: `n${i}` }),
       ),
     );
     expect(rs.every((r) => r.status === 200)).toBe(true);
@@ -458,12 +460,12 @@ describe("POST /api/tick", () => {
   });
 
   it("tệp quyết định bị người dùng sửa tay giữa hai lần tick: không mất mục tay", async () => {
-    await tick({ ma: "NV-01", phuong_an: "A" });
+    await tick({ ma: "NV-01", phuong_an: "X" });
     const tay = JSON.parse(await fs.readFile(outFile, "utf8"));
     tay.duyet["VP-01"] = { phuong_an: "GIU", ghi_chu: "tay", luc: "x" };
     await fs.writeFile(outFile, JSON.stringify(tay));
     expect((await call(port, { path: "/api/duyet" })).json().duyet["VP-01"].ghi_chu).toBe("tay"); // đọc tươi
-    await tick({ ma: "NV-02", phuong_an: "B" });
+    await tick({ ma: "NV-02", phuong_an: "Y" });
     expect(Object.keys(JSON.parse(await fs.readFile(outFile, "utf8")).duyet).sort()).toEqual([
       "NV-01",
       "NV-02",

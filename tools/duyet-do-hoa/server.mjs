@@ -4,7 +4,7 @@
 //  - lớp chống dùng ké từ trang web khác mở trong trình duyệt của người dùng: `Host` phải đúng `host:cổng` (chống DNS rebinding), `Origin` / `Sec-Fetch-Site` của POST phải cùng nguồn,
 //    POST phải là `application/json` (cú gửi đơn giản của trang lạ không có preflight nào được chấp nhận), thân tối đa `BODY_MAX` byte;
 //  - API: GET /api/catalog (danh mục, đổi hiếm), GET /api/duyet (quyết định hiện có, đọc tươi từ tệp), POST /api/tick (ghi quyết định + gửi thư);
-//  - ảnh: /anh/..., /repo/... và /tulam/... (bản tự làm của Dev I, #1831) qua `createImageResolver` (danh sách cho phép, chống traversal); tệp giao diện cố định trong `public/` (không liệt kê thư mục);
+//  - ảnh: /anh/... và /tulam/... (bản tự làm của Dev I, #1831) qua `createImageResolver` (danh sách cho phép, chống traversal); tệp giao diện cố định trong `public/` (không liệt kê thư mục);
 //  - danh mục SỐNG: `getCatalog()` (tu-lam.mjs) dựng lại từ duyet.json + manifest tự làm mỗi lần hỏi, nên bản tự làm mới hiện ra mà không phải khởi động lại dịch vụ.
 import http from "node:http";
 import fs from "node:fs/promises";
@@ -21,6 +21,7 @@ const STATIC = Object.freeze({
   "/": ["index.html", "text/html; charset=utf-8"],
   "/index.html": ["index.html", "text/html; charset=utf-8"],
   "/app.js": ["app.js", "text/javascript; charset=utf-8"],
+  "/trang-thai.js": ["trang-thai.js", "text/javascript; charset=utf-8"],
   "/style.css": ["style.css", "text/css; charset=utf-8"],
 });
 const SECURITY_HEADERS = Object.freeze({

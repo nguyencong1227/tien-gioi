@@ -21,6 +21,8 @@
 | `hair-<mã>-back.png` | 2 cột (tư thế lay 0 / 1) x 3 hàng Ô ĐẦU | phần tóc sau |
 | `hair-<mã>-front.png` | 1 cột x 3 hàng ô đầu | mái + búi + trâm |
 | `face-<mã>.png` | 2 cột (0 = mở mắt, 1 = nhắm mắt) x 3 hàng ô đầu | mắt, mày, miệng + nét riêng; mã 1-6 theo ô `face` của `shared/src/cosmetics.ts`, bảng số `MAT` ở `client/scripts/avatar/mat.mjs` |
+| `dau/<cỡ>/hair-<mã>-{back,front}.png`, `face-<mã>.png` | như tờ cùng loại | kiểu tóc 9-14 và mặt 7-12 (mục 96.4, #2003), bảng ở `client/scripts/avatar/dau-moi.mjs` (`TOC_MOI`, `MAT_MOI`; trường `cho` = giới nên khai ở `for`). Tóc: 9 song kế, 10 song biện, 11 vân kế cài hoa (dùng thêm dải môi cố định cho hoa), 12 tóc ngắn, 13 nửa búi, 14 dải trán. Mặt: 7 tươi cười, 8 huyết văn, 9 ngây thơ, 10 kiều diễm, 11 râu ba chòm, 12 hào sảng. **Chờ duyệt** (thẻ `TOC-09..14`, `MAT-07..12`), CHƯA vào gói game: khi `COSMETICS` có món thì dời dòng sang `TOC` / `MAT` và chép tờ 40x52 |
+| `khoi-dau/<cỡ>/{outfit,boots}-<mã>-<giới>.png` | như tờ cùng loại | bộ khởi đầu (mục 96.4, #2003 lát 2), bảng số + màu ở `client/scripts/avatar/do-khoi-dau.mjs` (`OUTFITS_KD`, `HAI_KD`; trường `cho` = giới nên khai ở `for`). Y phục: 9 võ phục luyện công, 10 nho sam đối khâm, 11 nhu quần lụa (nữ), 12 Lưỡng Nghi bào. Hài: 7 vải đế bằng, 8 cỏ bện, 9 ủng da hai đai; hài 7, 8 dùng thêm dải TRẮNG. **Chờ duyệt** (thẻ `YP-09..12`, `HAI-07..09`; mười món shop là `YP-06..08`, `HAI-04..06`, `AC-04`, `VK-05..07`), CHƯA vào gói game: khi `COSMETICS` có món thì dời dòng sang `OUTFITS_NT` / `HAI` và chép tờ 40x52 |
 | `weapon-<mã>.png` | 8 ô vuông | mã `1` = kiếm mẫu; mã là id vũ khí (`ITEM_BY_ID`, hình theo trang bị) hoặc số = mã ô `weaponSkin` (ngoại trang, `4` = `ws_giao_hon`); bảng số `KIEM` ở `client/scripts/avatar/kiem.mjs`; kiếm ở 8 góc (0 = chỉ sang phải, mỗi bước 45 độ theo chiều kim đồng hồ), chuôi ở tâm ô. **Client đọc từ 24/12 (B):** ngoại trang `weaponSkin` CÓ hình (`AvatarArtManifest.weapon`, hiện `1`, `4`) THẮNG; không thì VŨ KHÍ ĐANG TRANG BỊ có hình (`AvatarArtManifest.weaponItems`, id món `slot: "weapon"`, hiện đủ 12) với bảng nhuộm RIÊNG: chính = `ItemDef.color`, phụ = màu độ hiếm (như thanh kiếm đeo sau lưng của bản dựng sẵn), ngoại trang lấy `WEAPON_SKIN_COLORS` (= `KIEM_MAU`, test canh); không trang bị / món chưa có hình dùng kiếm mẫu `1` (bảng chung, chỉ dùng dải thép / vàng / chuôi). Mỗi vũ khí là một khoá ngoại hình riêng nên người khác vũ khí không dùng chung hàng ghép |
 | `anchors.json` | | bảng neo (mục 3) |
 
@@ -81,6 +83,21 @@ dao_bao: {
 ```
 
 `sleeve.len` 0..1 = phần cẳng tay được che, `flare` = độ loe cổ tay (px ở khung 48); `skirt.len` 0..2 = vạt dài tới đâu (1 = gối, 2 = cổ chân), `flare` = độ xoè. Hoạ tiết theo tên áo (`ROBE_PATTERN`, thiết kế mục 4.3) là việc của L3.
+
+### 5.1. Áo bào theo tên món (#2378)
+
+Mười hai áo bào của game có hoạ tiết riêng theo tên món (`client/scripts/avatar/ao-trang-bi.mjs`, `ao-trang-bi-2.mjs`). **Chỉ áo có thẻ được người dùng tick phương án T mới vào game**: NV-03 bật cả ba áo mẫu, AO-04 .. AO-12 mỗi thẻ một áo.
+
+- **Client:** `AVATAR_ART_L0.outfitItems` đọc `client/src/gfx/avatar/robe-items.json` (tệp SINH, đừng sửa tay). Rỗng thì mọi người mặc bộ theo bậc như cũ. Áo đã bật dùng tờ `outfit-<id>-<giới>.png` và màu gốc `OUTFIT_ITEM_COLORS` (đúng màu trên trang duyệt); người chơi nhuộm thì màu nhuộm thắng; y phục ngoại trang thắng cả tờ lẫn màu.
+- **Tờ tải lỗi:** kho lớp nạp bộ theo bậc và vẽ đúng hình cũ (`outfitFallbackOf`), không ném lỗi; thử lại mỗi `retryMs`, tải được thì `AvatarLayerStore.latest` cho khoá mới và hàng được ghép lại bằng tờ của món.
+- **Hiệu ứng lặp quanh áo** (`hieuUngAo`, `hieuUngAo2`: khói, tuyết, bọt nước...) CHƯA vào game: đường này chỉ đưa lớp y phục.
+- **Bộ nhớ:** mỗi tờ ~0,31 MiB sau giải mã. Bật đủ mười hai áo (24 tờ), cả gói vẫn dưới trần kho 24 MiB (`dong-goi-ao.test.ts` đo).
+
+Khi có tick:
+
+1. `npm run ao-mon:dong-goi -w server`: đọc sổ duyệt (chỉ đọc), dựng lại mọi tờ + danh sách; bỏ tick thì tờ cũ bị gỡ.
+2. Bỏ ca "chưa có tick: danh sách rỗng" ở `dong-goi-ao.test.ts`; ghi đường dẫn tờ mới và số tệp vào `CREDITS.md` mục gói L0, rồi `npm run assets -w client` để cập nhật các số đếm tự động.
+3. `npm run check:budget`, `npm run check:credits`, `npm test`, xem trong Chrome rồi mở PR.
 
 ## 6. Kiểu tóc
 

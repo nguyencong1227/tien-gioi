@@ -9,6 +9,7 @@ import { WebSocketTransport } from "@colyseus/ws-transport";
 import { Client } from "colyseus.js";
 import { describe, expect, it } from "vitest";
 import {
+  DEFAULT_MAP_ID,
   LEARNABLE_SLOTS,
   MONSTER_BY_ID,
   PLAYER_RADIUS,
@@ -41,10 +42,15 @@ import {
   FLEE_TRIGGER_RADIUS,
   DEATH_SAMPLE_EVERY_MS,
   DEATH_WINDOW_MS,
+  botClusterStats,
   botFleeStats,
   botKitStats,
   botPatrolStats,
+  approachFailMessage,
+  approachLoopSummary,
+  approachPortal,
   buildBotKit,
+  huntTrailSummary,
   decideFleeState,
   fleeAngle,
   getPatrolPoints,
@@ -566,7 +572,7 @@ describe("quest-walk: báo điểm gục (#1757 việc 3)", () => {
     }
   };
   const DIAG_TAIL =
-    "\\[chẩn đoán săn: \\d+ ms \\/ hạn 1500 ms; vật phẩm \\d+ -> \\d+; đồ rơi thấy \\d+ \\(bỏ qua \\d+, thử nhặt rồi mà còn nằm đất \\d+\\); quái đích còn sống \\d+; khí huyết bot [^\\]]+\\]";
+    "\\[chẩn đoán săn: \\d+ ms \\/ hạn 1500 ms; vật phẩm \\d+ -> \\d+; đồ rơi thấy \\d+ \\(bỏ qua \\d+, thử nhặt rồi mà còn nằm đất \\d+\\); đòn đánh \\d+ \\(tầm \\d+ lượt\\); quái đích còn sống \\d+; đã hạ ~\\d+; bot \\(-?\\d+, -?\\d+\\); khí huyết bot [^\\]]+\\]";
   it("máy chủ thật: hết hạn SĂN QUÁI thì lỗi mang chẩn đoán '[chẩn đoán săn: ...]' (giữ dây nối `huntDiag` vào luồng thật, nit B ở #2362)", async () => {
     // `tru_tho`: hạ 5 thỏ rồi gom 3 `long_tho`; bước đầu là hạ thỏ
     const result = await walkHetHan(QUEST_BY_ID.tru_tho, "san");
@@ -574,6 +580,8 @@ describe("quest-walk: báo điểm gục (#1757 việc 3)", () => {
     expect(result.error).toMatch(
       new RegExp(`^Quá thời gian săn quái 'tho' \\(5\\)\\. ${DIAG_TAIL}`),
     );
+    // đường săn phải có mẫu thật từ vòng săn (#2778)
+    expect(result.error).toMatch(/đường săn: đoạn 1: \(\d+,\d+\)->\(\d+,\d+\) đi \d+ px/);
   }, 60_000);
   it("máy chủ thật: hết hạn THU THẬP đồ rơi thì lỗi cũng mang chẩn đoán (nhánh thông báo thứ hai)", async () => {
     // cùng nhiệm vụ nhưng bước duy nhất là gom 3 `long_tho` (chỉ phía bot; máy chủ không bị hỏi tới bước này vì hết hạn ngay vòng săn)
@@ -1470,6 +1478,83 @@ describe("quest-walk: mở rộng tuần tra khi bí (#1757, quái đích không
   }, 120_000);
 });
 
+describe("quest-walk: botClusterStats — dòng nối hướng cụm vùng chết có RĂNG (máy chủ thật, #2630 vá điều 2 review A)", () => {
+  it("máy chủ thật: con hổ ở vùng chết (1050px, ngoài 1000px chọn mục tiêu, TRONG VIEW_ENTER=1100 nên bot thấy) CÓ đường → bot CHỦ ĐỘNG lái về (botClusterStats.steered > 0); bỏ khối cluster thì steered vẫn 0 → ca này đỏ (đảm bảo dòng nối KHÔNG chỉ đếm hàm thuần)", async () => {
+    const tempDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-qw-cluster-"));
+    process.env.DATA_DIR = path.join(tempDir, "players");
+    const server = new Server({ transport: new WebSocketTransport(), gracefullyShutdown: false });
+    defineRooms(server);
+    const port = await listenWithRetry({
+      listen: (p) => {
+        assertNotProd(p, "quest-walk-cluster-test");
+        return server.listen(p);
+      },
+    });
+    const client = new Client(`ws://127.0.0.1:${port}`);
+    let roomId = "";
+    let sessionId = "";
+    const origJoin = client.joinOrCreate.bind(client);
+    client.joinOrCreate = async (...args: any[]) => {
+      const rm = await (origJoin as any)(...args);
+      roomId = rm.roomId;
+      sessionId = rm.sessionId;
+      return rm;
+    };
+    botClusterStats.steered = 0;
+    let clusterId = "";
+    let ended = false;
+    const timer = setInterval(() => {
+      const room: any = roomId ? matchMaker.getLocalRoomById(roomId) : null;
+      if (!room) return;
+      const w = room.world;
+      const p = w.state.players.get(sessionId);
+      if (!p) return;
+      // Giữ MỘT con hổ bám theo bot ở 1050px: NGOÀI HUNT_SELECT_RADIUS=1000 → targetId null → bot vào khối cluster;
+      // TRONG VIEW_ENTER=1100 → quái được THÊM vào view nên bot thấy (interest.ts: >1100 thì KHÔNG bao giờ được thêm,
+      // nên phải <1100; <1300 VIEW_EXIT để không bị bỏ). Về phía giữa bản đồ để có nhiều chỗ trống cho đường đi.
+      const dir = p.x > w.map.worldW / 2 ? -1 : 1;
+      const ids: string[] = [];
+      w.state.monsters.forEach((m: any, id: string) => {
+        if (m.kind === "ho" && id !== clusterId) ids.push(id);
+      });
+      for (const id of ids) {
+        w.state.monsters.delete(id);
+        w.mctrl.delete(id);
+      }
+      const mon = clusterId ? w.state.monsters.get(clusterId) : null;
+      if (!mon) {
+        const before = new Set<string>();
+        w.state.monsters.forEach((_m: any, id: string) => before.add(id));
+        addMonster(w, "ho", p.x + dir * 1050, p.y);
+        w.state.monsters.forEach((m: any, id: string) => {
+          if (m.kind === "ho" && !before.has(id)) clusterId = id;
+        });
+      } else {
+        mon.x = p.x + dir * 1050; // bám theo bot → khoảng cách luôn ~1050px, bot KHÔNG khép vào (<1000) nên targetId luôn null
+        mon.y = p.y;
+        mon.hp = mon.maxHp; // đừng để bot hạ trong lúc quan sát
+      }
+      if (!ended && botClusterStats.steered > 0) {
+        ended = true;
+        room.broadcast("limbo", {}); // kết thúc ngay khi đã thấy bot lái về cụm (dòng nối fired)
+      }
+    }, 50);
+    let result;
+    try {
+      result = await walkSingleQuest(client, QUEST_BY_ID.lac_ha_tru_ho, {
+        silent: true,
+        timeoutSec: 60,
+      });
+    } finally {
+      clearInterval(timer);
+      await server.gracefullyShutdown(false);
+      rmSync(tempDir, { recursive: true, force: true });
+    }
+    expect(ended, `kết quả: ${JSON.stringify(result)}`).toBe(true);
+    expect(botClusterStats.steered).toBeGreaterThan(0);
+  }, 120_000);
+});
+
 // ---------- Việc phụ theo bản đồ (#2041) ----------
 
 /** Tập id của chuỗi chính (đi từ MAIN_QUEST_START theo `next`), giống logic `--chain` / `listSideQuestsForMap`. */
@@ -1742,4 +1827,101 @@ describe("quest-walk: bot đi VIỆC PHỤ trên máy chủ thật (#2041, mục
     // Hạn 300 s (trước 180 s): vòng áp sát cổng nay có hạn theo tiến độ tới trần `APPROACH_CAP_MS` 240 s (#2031); hạn của vitest phải ĐỨNG TRÊN trần đó + phần săn / trả,
     // nếu không bot chậm nhưng vẫn tiến bị vitest cắt ngang bằng thông báo hết giờ mù. Ca xanh vẫn xong trong ~75-100 s. Hạn này tính cho CẢ ca (áp sát + săn + trả): hai lần áp sát cùng chạm trần vẫn có thể bị vitest cắt, ca xấu nhất đó chấp nhận.
   }, 300_000);
+});
+
+describe("quest-walk: chẩn đoán áp sát cổng (#2778)", () => {
+  const s = (x: number, y: number, lastSeq: number) => ({
+    x,
+    y,
+    lastSeq,
+    hp: 100,
+    foes: 0,
+    nearest: null,
+  });
+
+  it("dao động tại chỗ: đi nhiều px nhưng khung nhỏ; không mẫu thì nói rõ", () => {
+    const out = approachLoopSummary([s(0, 0, 1), s(10, 0, 2), s(0, 0, 3), s(10, 0, 4)]);
+    expect(out).toContain("(0,0)->(10,0) đi 30 px trong khung 10x0, 4 mẫu, seq 1->4");
+    expect(approachLoopSummary([])).toBe("không có mẫu");
+  });
+
+  it("đường săn chia ba đoạn theo thời gian; rỗng thì nói rõ", () => {
+    const out = huntTrailSummary([0, 1, 2, 3, 4, 5, 6].map((i) => s(i * 10, 0, i)));
+    expect(out).toContain("đoạn 1: (0,0)->(20,0) đi 20 px");
+    expect(out).toContain("; đoạn 2: (30,0)->(50,0)");
+    expect(out).toContain("; đoạn 3: (60,0)->(60,0)");
+    expect(out).not.toContain("đoạn 4");
+    expect(huntTrailSummary([])).toBe("không có mẫu");
+  });
+
+  it("bot kẹt: approachPortal ghi đường đi từng lượt (giữ lượt đầu + ba lượt cuối) vào thông báo lỗi", async () => {
+    const me = { x: 100, y: 100, hp: 50, maxHp: 50, lastSeq: 7 };
+    const room = {
+      sessionId: "a",
+      state: {
+        players: new Map([["a", me]]),
+        monsters: new Map([["m", { x: 150, y: 100, hp: 10, kind: "ho" }]]),
+      },
+      send: () => {},
+    } as unknown as Parameters<typeof approachPortal>[0];
+    const r = await approachPortal(room, { x: 1536, y: 112 }, DEFAULT_MAP_ID, () => {}, {
+      moveWaitMs: 60,
+      stallMs: 900,
+    });
+    expect(r.arrived).toBe(false);
+    expect(r.loops).toBeGreaterThan(4);
+    expect(r.trace).toMatch(/^lượt 1: \(100,100\)->\(100,100\) đi 0 px/);
+    expect(r.trace).toContain("; ...; ");
+    expect(r.trace).toContain(`lượt ${r.loops} (đi thẳng): `);
+    // mẫu lấy trong TỪNG khung của moveTo, không chỉ một mẫu sau khi xong
+    expect(r.trace).not.toContain(" 1 mẫu");
+    expect(r.trace).toContain("seq 7->7, khí huyết 50, quái gần 1, gần nhất ho 50 px");
+    expect(approachFailMessage("lac_ha_bac", r, "T")).toContain(`[đường đi: ${r.trace}] Toast: T`);
+  });
+});
+
+describe("quest-walk: hết tiến thì thôi né quái (#2778)", () => {
+  const portal = { x: 1536, y: 112 };
+  /** Phòng giả chạy va chạm thật của Lạc Hà; mỗi input đi `step` px. `chaser`: một con quái luôn đứng chắn giữa bot và cổng (ca tất định của dao động do phạt né quái). */
+  const fakeRoom = (step: number, chaser: boolean) => {
+    const map = getMap(DEFAULT_MAP_ID)!;
+    const me = { x: 1504, y: 600, hp: 100, maxHp: 100, lastSeq: 0 };
+    const monster = { x: me.x, y: me.y - 200, hp: 10, kind: "ho", aggro: 400 };
+    return {
+      sessionId: "a",
+      state: {
+        players: new Map([["a", me]]),
+        monsters: new Map(chaser ? [["m", monster]] : []),
+      },
+      send: (type: string, m: { seq: number; dx: number; dy: number }) => {
+        if (type !== "input") return;
+        Object.assign(
+          me,
+          map.moveWithCollision(me.x, me.y, m.dx * step, m.dy * step, PLAYER_RADIUS),
+        );
+        me.lastSeq = m.seq;
+        monster.x = me.x;
+        monster.y = me.y - 200;
+      },
+    } as unknown as Parameters<typeof approachPortal>[0];
+  };
+
+  it("quái chắn đường đi theo bot: lượt né quái không tiến, lượt sau đi thẳng và tới cổng", async () => {
+    const r = await approachPortal(fakeRoom(8, true), portal, DEFAULT_MAP_ID, () => {}, {
+      moveWaitMs: 2500,
+      stallMs: 8000,
+    });
+    expect(r.trace).toContain("lượt 2 (đi thẳng): ");
+    expect(r.arrived).toBe(true);
+  }, 20_000);
+
+  it("lượt chưa tới nhưng CÓ tiến thì vẫn né quái (ca âm)", async () => {
+    const r = await approachPortal(fakeRoom(8, false), portal, DEFAULT_MAP_ID, () => {}, {
+      moveWaitMs: 2500,
+      stallMs: 8000,
+    });
+    expect(r.arrived).toBe(true);
+    expect(r.loops).toBeGreaterThan(1);
+    expect(r.trace).not.toContain("đi thẳng");
+  }, 20_000);
 });

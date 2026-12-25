@@ -18,6 +18,7 @@ import {
   MONSTER_RESPAWN_MS,
   DEFAULT_MAP_ID,
   MAPS,
+  HIDDEN_MAPS,
   JOIN_WRONG_MAP,
   JOIN_CLIENT_OUTDATED,
   MIN_PROTOCOL_VERSION,
@@ -235,6 +236,13 @@ import { applyRebirth, creditSoul } from "../systems/reincarnation";
 import { lenientRebirth } from "../systems/rebirth-choice";
 import { headersAllowed, isProduction, type OriginPolicy } from "../origin-guard";
 import { RateLimiter } from "../rate-limit";
+import { HIDDEN_ZONES, type HiddenZoneDef } from "../hidden/zones";
+import {
+  hiddenSecret,
+  payHeritage,
+  sanitizeHiddenReturn,
+  type HiddenMove,
+} from "../systems/hidden-zone";
 import { audit, auditCoinThreshold } from "../audit";
 import { bossMovesOf } from "../systems/boss-config";
 import { ambushBotsOn, ambushMinPotions, ambushOn } from "../systems/ambush-config";
@@ -336,6 +344,9 @@ export class WorldRoom extends Room<WorldState> {
    * Mặc định rỗng = tắt. Tra MỘT lần lúc vào phòng (`onJoin`), không đọc lại trong tick.
    */
   static testExpMult: ReadonlyMap<string, number> = new Map();
+  /** Vùng ẩn (`hidden/zones.ts`) và khoá chọn chỗ (`HIDDEN_ZONE_SECRET`, thiếu = không ai vào được); test ghi đè trước khi tạo phòng. */
+  static hiddenZones = HIDDEN_ZONES;
+  static hiddenSecret = hiddenSecret();
   /**
    * Dịch vụ tông môn (đặt ở `index.ts` theo `STORE`). `null`: dùng kho tệp mặc định (`defaultSectStore`, dựng lười). `SECTS=off`
    * (biến môi trường) gỡ tính năng: không có dịch vụ, mọi tin tông môn bị từ chối.
@@ -453,6 +464,13 @@ export class WorldRoom extends Room<WorldState> {
     // Nhật ký kiểm toán (M4 2.4): chỉ ghi khi `startAudit` đã bật ở index.ts
     w.audit = audit;
     w.auditCoinMin = auditCoinThreshold(process.env);
+    w.hiddenZones = WorldRoom.hiddenZones.filter(
+      (z) => z.mapId === this.mapId || z.sourceMapId === this.mapId,
+    );
+    w.hiddenSecret = WorldRoom.hiddenSecret;
+    w.onHiddenMove = (sid, move) =>
+      void this.hiddenMove(sid, move).catch((e) => console.error("hidden move failed", e));
+    w.onHeritage = (sid, zone) => void this.claimHeritage(sid, zone);
     w.onSaveNow = async (sid) => {
       const p = this.state.players.get(sid);
       const c = w.ctrl.get(sid);
@@ -1176,6 +1194,65 @@ export class WorldRoom extends Room<WorldState> {
     return true;
   }
 
+  // ---------------- Vùng ẩn (docs/THIET_KE_VUNG_AN.md) ----------------
+
+  /** Vào: ghi chỗ cũ rồi sang vùng ẩn (đứng ở khu an toàn). Ra: về chỗ cũ, hỏng / thiếu thì trấn bản đồ mặc định. Dùng chung đường `travelTo`. */
+  private async hiddenMove(sid: string, move: HiddenMove) {
+    const p = this.state.players.get(sid);
+    const c = this.world.ctrl.get(sid);
+    if (!p || !c) return;
+    const before = c.save.hiddenReturn;
+    let plan: { mapId: string; x: number; y: number };
+    if (move.kind === "enter") {
+      const map = getMap(move.zone.mapId);
+      if (!map) return;
+      c.save = {
+        ...c.save,
+        hiddenReturn: { mapId: this.mapId, x: Math.round(p.x), y: Math.round(p.y) },
+      };
+      plan = { mapId: move.zone.mapId, x: map.townPx.x, y: map.townPx.y };
+      audit("hidden.enter", { name: p.name, zone: move.zone.id, map: this.mapId });
+    } else {
+      const town = getMap(DEFAULT_MAP_ID)!.townPx;
+      plan = sanitizeHiddenReturn(before) ?? { mapId: DEFAULT_MAP_ID, x: town.x, y: town.y };
+      c.save = { ...c.save, hiddenReturn: undefined };
+    }
+    // Đi không được (lưu lỗi, chết giữa chừng...): trả chỗ cũ về như trước
+    if (!(await this.handOff(sid, plan))) c.save = { ...c.save, hiddenReturn: before };
+  }
+
+  /**
+   * Truyền thừa vùng ẩn: GHI SỔ linh hồn TRƯỚC (`SoulStore.update`, nguyên tử: hai nhân vật cùng linh hồn chỉ một lần thắng) rồi mới trao. Sổ ghi xong mà người đó đã rời phòng / gục / đang chuyển
+   * thì thưởng MẤT (không bao giờ nhân đôi). Ghi lỗi thì không trao, lần kiểm sau thử lại.
+   */
+  private async claimHeritage(sid: string, zone: HiddenZoneDef) {
+    const c = this.world.ctrl.get(sid);
+    if (!c || c.heritageBusy) return;
+    c.heritageBusy = true;
+    const soulKey = c.identity.soulKey;
+    let claimed = false;
+    try {
+      const soul = await this.souls.update(soulKey, (s) => {
+        // gán lại mỗi lần chạy (PostgreSQL có thể thử lại); gục trong lúc xếp hàng thì không ghi
+        claimed = !c.limbo && !s.heritage?.includes(zone.id);
+        return claimed ? { ...s, heritage: [...(s.heritage ?? []), zone.id] } : s;
+      });
+      this.publishSoul(soulKey, soul, []);
+      if (!claimed) return;
+      const p = this.state.players.get(sid);
+      if (this.world.ctrl.get(sid) !== c || !p || p.dead || c.limbo || c.travelling) {
+        audit("hidden.heritage_lost", { soul: soulKey, zone: zone.id });
+        return;
+      }
+      payHeritage(this.world, sid, zone);
+      await this.world.onSaveNow?.(sid); // lưu ngay phần vừa trao
+    } catch (e) {
+      console.error("[vùng ẩn] truyền thừa thất bại", e);
+    } finally {
+      c.heritageBusy = false;
+    }
+  }
+
   // ---------------- Bí cảnh (docs/THIET_KE_BI_CANH.md mục 4) ----------------
 
   /** `onCreate` của phòng bí cảnh: nhận run `runId` (còn `gathering`, chưa có phòng, đúng bí cảnh) hoặc ném lỗi. */
@@ -1894,4 +1971,6 @@ export function defineRooms(gameServer: Server) {
   for (const m of DUNGEON_MAPS) gameServer.define(roomNameOf(m.id), WorldRoom, { mapId: m.id });
   // Đấu trường chặn đường (mục 52): cũng chỉ do server mở cho một vé (`onCreate` đòi `ambushId` hợp lệ); vào bằng `joinById`
   for (const m of ARENA_MAPS) gameServer.define(roomNameOf(m.id), WorldRoom, { mapId: m.id });
+  // Vùng ẩn: phòng sống như bản đồ thường, nhưng không nằm trong `MAPS`
+  for (const m of HIDDEN_MAPS) gameServer.define(roomNameOf(m.id), WorldRoom, { mapId: m.id });
 }
