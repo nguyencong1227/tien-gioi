@@ -46,7 +46,18 @@ var Phaser = {
     UpdateList: require("../../node_modules/phaser/src/gameobjects/UpdateList"),
   },
   Geom: { Line: require("../../node_modules/phaser/src/geom/line") },
-  Input: require("../../node_modules/phaser/src/input"),
+  // Không lấy cả `src/input`: phím đi qua DOM (`move-keys.ts`) và game không dùng tay cầm, nên bỏ `keyboard` / `gamepad` (#3096)
+  Input: Extend(
+    false,
+    {
+      CreateInteractiveObject: require("../../node_modules/phaser/src/input/CreateInteractiveObject"),
+      Events: require("../../node_modules/phaser/src/input/events"),
+      InputManager: require("../../node_modules/phaser/src/input/InputManager"),
+      InputPlugin: require("../../node_modules/phaser/src/input/InputPlugin"),
+      Pointer: require("../../node_modules/phaser/src/input/Pointer"),
+    },
+    require("../../node_modules/phaser/src/input/const"),
+  ),
   Loader: { LoaderPlugin: require("../../node_modules/phaser/src/loader/LoaderPlugin") },
   Math: require("../../node_modules/phaser/src/math"),
   Renderer: require("../../node_modules/phaser/src/renderer"),
