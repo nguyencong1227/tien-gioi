@@ -1,6 +1,7 @@
 // KHUÔN MẶT của nhân vật theo lớp (L3, #2001) + cột NHẮM MẮT (`facePose` 1, #2002): mặt 1 mở mắt là mẫu L0 (`faceTile`, giữ nguyên từng byte), mặt 2-6 dựng từ bảng `MAT`.
 // Mã + tên theo ô `face` của `shared/src/cosmetics.ts`. Hướng `left` là gương của `right` nên vết sẹo của mặt 6 đổi bên khi quay trái, cũng như kiếm đổi tay.
 import { MAT_MOI } from "./dau-moi.mjs";
+import { MAT_MOI_2 } from "./dau-moi-2.mjs";
 import { faceTile, headTileSize, Layer, RAMP } from "./layers.mjs";
 
 /** Cột của tờ mặt: 0 = mở mắt, 1 = nhắm mắt. */
@@ -76,7 +77,7 @@ export const MA_MAT = Object.keys(MAT).map(Number);
 /** Ô mặt của kiểu `ma`; `nham` = cột nhắm mắt. Hướng `up` không có mặt. */
 export function matTile(S, dir, nham = 0, ma = 1) {
   if (ma === 1 && !nham) return faceTile(S, dir);
-  const D = MAT[ma] ?? MAT_MOI[ma];
+  const D = MAT[ma] ?? MAT_MOI[ma] ?? MAT_MOI_2[ma];
   const R = S.headR;
   const T = headTileSize(S);
   const L = new Layer(T.w, T.h);

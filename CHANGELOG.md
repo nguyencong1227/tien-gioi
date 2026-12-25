@@ -2,14 +2,34 @@
 
 Định dạng theo từng bản phát hành (thẻ `vX.Y.Z`). Số `#` là PR / issue trên GitHub.
 
-## [Chưa phát hành] — sau v0.7.1
+## [Chưa phát hành] — sau v0.7.2
 
 ### Người chơi
+- **Mười hai áo bào có hình riêng khi mặc (I, #2839, người dùng duyệt 25/12):** Thố Nhung Bào, Hắc Hổ Bào, Quy Giáp Bào, Xích Lân Bào, Giao Lân Bào, Bào Huyết Nguyệt... hiện đúng hoạ tiết của món đồ trên nhân vật, thay cho bộ chung theo bậc. Màu nhuộm và ngoại trang vẫn được ưu tiên.
+- **Tám NPC ở Uy Vân Kinh và Bến Vong Xuyên có hình mới (I, #2839, người dùng duyệt 25/12):** Lạc Thanh Sơn, Lỗ Trọng, Đàm bà, Cố Tẫn, Thanh Tố, Tạ Hoài Chu, Mặc Lão Thiết và Hải Lão Thiết.
+- **Tủ đồ không còn ghi nhầm "Chưa có hình riêng" (I, #2845):** y phục, mũ, áo choàng, phụ kiện ngoại trang đã có hình nên lời nhắc này chỉ còn hiện ở món thật sự chưa có hình.
 - **Đội mũ không còn lòi búi tóc (I, #2830):** búi đôi, quai tóc và trâm dài được giấu gọn trong nón, mũ; dải buộc trán vẫn để hở búi như cũ.
 - **Hai người mới ở Lạc Hà Trấn (K, #2003):** Thợ Tóc Cầm Tú đổi màu da, mặt, mắt, tóc, màu tóc (lần đầu miễn phí); Tống Cẩm Nhi bán mũ toả la, mũ ngọc nghi, dải lụa, mặt nạ (máy chủ đã sẵn, giao diện cửa hàng phục sức làm sau).
-- **Năm NPC ở Tuyết Đao Quan có hình mới (I, #2378, người dùng duyệt 25/12):** Đồng Lão Thiết, Ngô Cự, Chu Bách Lượng, Đỗ Thập Tam Nương và Đoan Mộc Thu vẽ lại cùng phong cách với NPC Lạc Hà. Hình của Tống Cẩm Nhi và Cầm Tú cũng đã nằm sẵn trong gói, hai người này xuất hiện khi có dữ liệu NPC (#2003).
-- **Nền bản đồ tự nhiên, bản thử ở Triều Khư (M, mục 100; chờ người dùng duyệt, game chưa đổi):** bờ nước và đường đi uốn lượn, nước nông sâu, cỏ thưa dần sang đất, đá lát mòn vỡ; không còn thấy lưới ô. Xem bằng `?diahinh=1`.
-- **73 loài quái có bộ chuyển động mới (J + I, #2824):** quái đứng thở, đi, chạy, đánh, trúng đòn, gục bằng 39 khung hình riêng, chân không trượt đất; mỗi loài còn một động tác riêng (sói tru, hổ rình rồi vồ...). Đồ hoạ bậc Thấp giữ hình cũ; trùm chưa đổi.
+
+### Client
+
+- **Lô tuỳ biến ngoại hình hai: sáu kiểu tóc, sáu khuôn mặt, bốn phụ kiện mới, chờ duyệt (I, đồ hoạ thuần; `Refs #2830`; QUYET_DINH_M3 mục 100.3; CHƯA vào game):** tóc phi tiên kế, song đuôi nơ lụa, gợn sóng vòng hoa (nữ), cuồng phát, kim quan ngọc, đuôi ngựa phiêu dật (nam); mặt lôi văn, độc nhãn, râu quai nón (nam), điệp trang, hồ mị (nữ), bán diện ma văn (hai giới); phụ kiện linh hồ tai đuôi, linh vũ dực (đôi cánh), khăn quàng lữ khách, hồ lô tửu. Thẻ TOC-15..20, MAT-13..18, PK-07..10. Tờ xem: `docs/screenshots/tu-lam/{TOC-kieu-toc-2,MAT-khuon-mat-2,PK-phu-kien-2}.png`.
+- **Bốn tông da mới, chờ duyệt (I, #2830; người chơi CHƯA thấy đổi):** hồng đào, ô liu, hàn ngọc, tử yên (thẻ MDA-01..04; ảnh so mười hai tông: `docs/screenshots/tu-lam/MDA-tong-da.png`). Màu đã nằm cuối bảng của client; duyệt rồi thì tăng `SKIN_TONE_COUNT` ở `shared/`.
+- **Trang phục đợt hai, chờ duyệt (I, #2831; người chơi CHƯA thấy đổi):** sáu y phục (kiếm khách, rồng vàng, bách điệp, phượng vũ, mặc trúc, tinh hà), bốn mũ (nón màn lụa, phượng quan, dải trán ngọc, mũ trùm), hai áo choàng (hạc vũ, viêm vân), hai đôi hài (thêu hoa, phi vũ); thẻ YP-13..18, MU-05..08, AC-05..06, HAI-10..11. Tờ lớp ở `docs/art/ngoai-hinh/trang-phuc-2/`, chưa vào gói tải.
+- **Hình sáu kiểu tóc, sáu khuôn mặt, bảy y phục, áo choàng bạch tuyết và ba ngoại hình kiếm đã nằm trong gói nhân vật (I, #2845, #2839, người dùng duyệt 25/12; người chơi CHƯA thấy đổi):** TOC-09..14, MAT-07..12, YP-06..12, AC-04, VK-05..07. Chọn được khi bảng `COSMETICS` có món (K, #2003). Cả gói giải mã 25,13 MB, hơn trần kho 24 MB một chút: kho bỏ tờ dùng lâu nhất như thiết kế #2542, trần giữ nguyên. Hài 4..9 còn chờ duyệt nên chưa vào.
+
+## [0.7.2] — 25/12/2026: quái và trùm có bộ chuyển động mới, nhân vật theo lớp đẹp hơn, NPC Tuyết Đao Quan hình mới
+
+Bản phát hành theo QUYET_DINH_M3 mục 102.1 (người dùng đồng ý; giữ nguyên cờ, lỗi thì vá tiến; quy trình mục 65 / 80). Giao thức tăng 6 -> 7, tương thích ngược (`MIN_PROTOCOL_VERSION` vẫn 0: client cũ vẫn vào được); không đổi `Dockerfile` / `docker-compose.yml`. Vùng ẩn (#2663) có biến tuỳ chọn `HIDDEN_ZONE_SECRET`: bản thật KHÔNG đặt nên tính năng TẮT.
+
+- **Người chơi THẤY:** 110 loài quái và trùm có bộ chuyển động nhiều khung (bậc đồ hoạ Vừa trở lên); áo dài phủ tự nhiên, hài gọn; năm NPC ở Tuyết Đao Quan hình mới; các sửa lỗi giao diện bên dưới.
+- **Người chơi KHÔNG thấy (mặc định TẮT / chờ duyệt):** nền bản đồ tự nhiên (`?diahinh=1`), trùm thế giới theo giờ.
+- **Bản chạy thật GIỮ NGUYÊN mọi cờ** `.env.production`; chỉ đổi `TIEN_GIOI_TAG`.
+- **Bằng chứng (đo ở đầu `9df45912`; PR phát hành chỉ đổi số bản + CHANGELOG):** CI `main` trên `9df45912` xanh; Bench hằng đêm (dispatch, run `51712261713`) XANH; E2E đầy đủ (dispatch, run `51712257676`) XANH 8/8 shard; soak 100 bot 10 phút (`--m7 --boss --sect`) ĐẠT: rớt 0, 0 lỗi / 0 cảnh báo, tick p95 phòng tệ nhất TB 1,66 / max 2,05 ms, 161 B/tick (p95 211), độ trễ vòng lặp p99 44,4 ms, kiem-save 0, bảo toàn tiền tệ đạt (lượt đầu chạy lúc máy chung tải ~65 nên không đạt tick p95 13,44 ms và p99 101,8 ms; đo lại lúc tải thấp); `check:content` 15/15; `check:budget` trong ngân sách (bậc Vừa 51,4 / 80 MB).
+- **Triển khai:** `prod.sh backup` (kiểm `gzip -t`) TRƯỚC `prod.sh up 0.7.2`; kiểm `/health`, tên miền, log 5 phút.
+- **Quay lui:** ưu tiên VÁ TIẾN; lùi ảnh về `0.7.1` không trả lại dữ liệu đã bị làm sạch, chỉ `prod.sh restore` khi mất dữ liệu nặng, và báo người dùng.
+
+### Người chơi
 - **Năm NPC ở Tuyết Đao Quan có hình mới (I, #2378, người dùng duyệt 25/12):** Đồng Lão Thiết, Ngô Cự, Chu Bách Lượng, Đỗ Thập Tam Nương và Đoan Mộc Thu vẽ lại cùng phong cách với NPC Lạc Hà. Hình của Tống Cẩm Nhi và Cầm Tú cũng đã nằm sẵn trong gói, hai người này xuất hiện khi có dữ liệu NPC (#2003).
 - **Nền bản đồ tự nhiên, bản thử ở Triều Khư (M, mục 100; chờ người dùng duyệt, game chưa đổi):** bờ nước và đường đi uốn lượn, nước nông sâu, cỏ thưa dần sang đất, đá lát mòn vỡ; không còn thấy lưới ô. Xem bằng `?diahinh=1`.
 - **110 loài quái và trùm có bộ chuyển động mới (J + I + M, B, #2824; người dùng duyệt 25/12, mục 100 và 102.2):** 81 quái thường và 29 trùm đứng thở, đi, chạy, đánh, trúng đòn, gục bằng 39 khung hình riêng, chân không trượt đất; mỗi loài còn một động tác riêng (sói tru, hổ rình rồi vồ...). 28 gói tải theo bản đồ, bậc Vừa tối đa 51,4 / 80 MB (không nâng trần nào). Đồ hoạ bậc Thấp giữ hình cũ.
