@@ -18,6 +18,7 @@
 - **Hình của 152 món ngoại hình đã nằm trong gói game (I, #2986; người dùng duyệt 25/12, mục 106; chưa mặc được):** 30 kiểu tóc, 30 khuôn mặt, 16 mũ, 24 y phục, 8 áo choàng, 20 phụ kiện, 24 kiểu vũ khí. Món chỉ hiện trong Tủ đồ khi có dữ liệu bán / tặng (#2999). Hài đang vẽ lại nên chưa vào.
 
 ### Client
+- **Ba trạm Hắc Phong, Âm Sương, Hàn Vân sống động, chờ duyệt (J, `Refs #2943`, mục 100.4; người chơi CHƯA thấy đổi):** Thanh Lộ Trạm có chong chóng gió, giá binh khí, hoả đàn; Vọng Sương Trạm có giá phơi cá, nồi canh bốc hơi, đèn chài xanh; Hàn Vân Trạm có chuông đồng, dây cờ gió, mái đọng tuyết. Chỉ là hình, không đổi va chạm. Xem bằng `?kycanh=1`.
 - **Trấn Lạc Hà sống động, chờ duyệt (J, `Refs #2943`, mục 100.4; người chơi CHƯA thấy đổi):** cột đèn lồng đung đưa, cờ phướn bay, đỉnh hương, lò rèn đỏ lửa, lò đan bốc hơi, hai sạp hàng quanh sân trấn. Chỉ là hình, không đổi va chạm. Xem bằng `?kycanh=1`.
 - **Kỳ cảnh Lang Hoang, chờ duyệt (J, `Refs #2964`, mục 104.3; người chơi CHƯA thấy đổi):** vầng trăng lớn nhô khỏi hồ đông bắc trấn, vệt trăng lay trên nước; tượng sói đá ngồi hú trăng cạnh đường bắc; cột đá treo trên các khối đá. Chỉ là hình. Xem bằng `?kycanh=1`.
 - **Kỳ cảnh Uy Vân Kinh, chờ duyệt (J, `Refs #2964`, mục 104.3; người chơi CHƯA thấy đổi):** trận đồ lớn trải trên đất giữa đường chính phía bắc trấn, phù văn sáng lần lượt; hai tháp trấn kẹp đường, tháp đông gãy, đỉnh còn lơ lửng. Chỉ là hình. Xem bằng `?kycanh=1`.

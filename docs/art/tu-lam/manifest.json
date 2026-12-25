@@ -4978,6 +4978,42 @@
         }
       ]
     },
+    "KC-08": {
+      "doi_tuong": "Thanh Lộ Trạm (Hắc Phong Cốc) sống động",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "trạm có người ở",
+          "anh": "KC-08/U.webp",
+          "chu_thich": "quay trong game: chong chóng gió quay, cờ và lửa ngả theo gió, giá binh khí tua đỏ, sạp thuốc. Không đổi va chạm, không che NPC. Bậc Thấp không có",
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "KC-09": {
+      "doi_tuong": "Vọng Sương Trạm (Âm Sương Trạch) sống động",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "trạm có người ở",
+          "anh": "KC-09/U.webp",
+          "chu_thich": "quay trong game: giá phơi cá và lưới đung đưa, nồi canh bốc hơi, đèn chài xanh, sạp cá, lò rèn. Không đổi va chạm, không che NPC. Bậc Thấp không có",
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "KC-10": {
+      "doi_tuong": "Hàn Vân Trạm (Hàn Vân Lĩnh) sống động",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "trạm có người ở",
+          "anh": "KC-10/U.webp",
+          "chu_thich": "quay trong game: chuông đồng lắc, dây cờ gió, hoả đàn, sạp áo lông, lò rèn, tuyết đọng trên mái. Không đổi va chạm, không che NPC. Bậc Thấp không có",
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
     "KK-01": {
       "doi_tuong": "Kiếm khí (đòn Ngự Kiếm cơ bản)",
       "hien_tai": {
