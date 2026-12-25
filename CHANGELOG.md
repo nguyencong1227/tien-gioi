@@ -58,6 +58,7 @@
 - **Kỳ cảnh Uy Vân Kinh, chờ duyệt (J, `Refs #2964`, mục 104.3; người chơi CHƯA thấy đổi):** trận đồ lớn trải trên đất giữa đường chính phía bắc trấn, phù văn sáng lần lượt; hai tháp trấn kẹp đường, tháp đông gãy, đỉnh còn lơ lửng. Chỉ là hình. Xem bằng `?kycanh=1`.
 - **Ngoại hình lô tám, chờ duyệt (I, `Refs #2830`, mục 102.4; người chơi CHƯA thấy đổi):** bốn kiểu tóc (quan sen, bím quấn cổ, trâm rủ tua, tóc rắc sao), bốn khuôn mặt (ngậm cỏ, lá bùa trán, dây vàng che mặt, nửa mặt nạ cáo), bốn phụ kiện (trận đồ dưới chân, rùa theo chân, bút lớn đeo lưng, cánh băng), bốn vũ khí (kim cương xử, ma kiếm gai đỏ, như ý ngọc, kiếm nửa trắng nửa đen); thẻ `TOC-49..52`, `MAT-47..50`, `PK-31..34`, `VK-36..39`.
 - **Trang phục đợt tám, chờ duyệt (I, `Refs #2831`, mục 102.4; người chơi CHƯA thấy đổi):** bốn y phục (mặt trời toả tia, biển mây, da bạch hổ, đạo bào treo bùa), ba mũ (nấm, ếch, quan lửa), hai áo choàng (anh đào, thổ cẩm); thẻ `YP-47..50`, `MU-28..30`, `AC-17..18`.
+- **Ngoại hình lô chín, chờ duyệt (I, #2830; người chơi CHƯA thấy đổi):** bốn kiểu tóc (kiếm nhỏ cài búi, chuỗi châu, trâm san hô, búi thỏi vàng), bốn khuôn mặt (một mắt kính, vết nứt hàn vàng, lem than lò đan, cánh hoa rơi), bốn phụ kiện (thỏ ngọc, thái cực đồ sau lưng, lụa phi thiên, đan lô bay), bốn ngoại hình vũ khí (bàn tính sắt, hồng anh thương, cá chép, khoan xoáy); có sẵn góc chéo. Thẻ `TOC-53..56`, `MAT-51..54`, `PK-35..38`, `VK-40..43`.
 
 ## [0.7.3] — 25/12/2026: cảnh quan và địa hình tự nhiên cho mọi bản đồ, hình chiêu vẽ riêng, Tiệm Phục Sức
 
