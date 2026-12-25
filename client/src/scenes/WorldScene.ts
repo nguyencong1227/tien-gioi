@@ -1688,7 +1688,7 @@ export class WorldScene extends Phaser.Scene {
     void import("../gfx/ground/ground-pack")
       .then(({ createGround }) => {
         if (seq !== this.groundSeq || !this.sys.isActive()) return;
-        this.ground = createGround(this, this.map, artId) ?? undefined;
+        this.ground = createGround(this, this.map, artId, getQuality().tier === "low") ?? undefined;
       })
       .catch(() => {});
   }

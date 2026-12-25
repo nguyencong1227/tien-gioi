@@ -21,7 +21,14 @@ import { MA_PHU_KIEN_2 } from "./phu-kien-2.mjs";
 import { MA_MU, muTile } from "./mu.mjs";
 import { MA_PHU_KIEN } from "./phu-kien.mjs";
 import { fileURLToPath, URL } from "node:url";
-import { composeFrame, frameLayers, LOOKS, OUTFIT_BAC, OUTFITS_NT } from "./compose.mjs";
+import {
+  composeFrame,
+  frameLayers,
+  hangCatToc,
+  LOOKS,
+  OUTFIT_BAC,
+  OUTFITS_NT,
+} from "./compose.mjs";
 import { writeGlow, writeGlowShots, writeGlowTuLam } from "./fx-glow.mjs";
 import { writeFx, writeFxShots, writeFxTuLam } from "./fx-slash.mjs";
 import { writeSlam, writeSlamShots, writeSlamTuLam } from "./fx-slam.mjs";
@@ -103,7 +110,7 @@ export function anchorsOf(S, gender = "nam") {
     ),
     huong_ve: DRAWN_DIRS,
     huong_left: "gương của right (lật ngang cả khung đã ghép; lớp asym mới vẽ riêng)",
-    o_dau: { rong: T.w, cao: T.h, tam: [T.ox, T.oy] },
+    o_dau: { rong: T.w, cao: T.h, tam: [T.ox, T.oy], cat_toc: hangCatToc(S) },
     o_vu_khi: {
       canh: weaponTile(S, 0).w,
       tam: [weaponTile(S, 0).w / 2, weaponTile(S, 0).w / 2],
