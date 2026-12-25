@@ -88,6 +88,11 @@ export function loCua(tep) {
   if (!/^\d+$/.test(ma) || MA_BAN[lop]?.has(ma)) return 3;
   return lop === "outfit" ? 4 : 5;
 }
+/**
+ * Nhóm tờ đang đưa vào gói game DỞ DANG: `goi-v2-du.mjs` ghi tệp của nhóm này cho các món tới hết `lo` nhưng KHÔNG khai vào `manifest.json`, nên client chưa dùng.
+ * Đủ mọi món thì đặt `null` và sinh lại với `--nhom` có nhóm đó. `kiem-goi-v2.mjs` canh đúng tập tệp này.
+ */
+export const DANG_CHO = { nhom: "chieu_cao", lo: 3 };
 /** Bảng kê `manifest.json`: `mon[lớp]` = các mã có đủ MỌI tờ (hai giới, sau và trước, mọi nhóm trong `nhom`) trong `co` (tên tệp đã ghi). */
 export function keMon(co, nhom) {
   const du = new Set(co);
@@ -212,6 +217,16 @@ export function sinhPhan(ds, phan, nhan, cacNhom = Object.keys(NHOM)) {
       for (const c of luot) nhan(tenTo(c.tep.slice(0, -4), nhom), c.tep, nhom, to[c.lop]);
     }
 }
+/** Sinh thêm tờ của nhóm `DANG_CHO` (không làm gì khi nhóm đó đã nằm trong `cacNhom` hoặc không còn nhóm dở). Tờ đầu và kiếm không chia nhóm nên không có phần này. */
+export function sinhCho(ds, phan, nhan, cacNhom) {
+  if (!DANG_CHO || phan === "chung" || cacNhom.includes(DANG_CHO.nhom)) return;
+  sinhPhan(
+    ds.filter((f) => loCua(f) <= DANG_CHO.lo),
+    phan,
+    nhan,
+    [DANG_CHO.nhom],
+  );
+}
 const docGame = (tep) => decodePNG(fs.readFileSync(path.join(GOI_GAME, tep)));
 const PHAN = ["nam", "nu", "chung"];
 export const dsGame = () =>
@@ -225,26 +240,23 @@ function chayPhan(phan, ra, lo, cacNhom) {
   const ghi = [];
   const so = [];
   const lech = new Set(lechNguon(ds, phan, docGame));
-  sinhPhan(
-    ds,
-    phan,
-    (ten, goc, nhom, to) => {
-      const png = to.toPNGBang();
-      if (!lech.has(goc)) {
-        ghi.push(ten);
-        if (ra) fs.writeFileSync(path.join(ra, ten), png);
-      }
-      const luoi = phan !== "chung";
-      so.push({
-        goc,
-        nhom,
-        png: png.length,
-        nguyen: to.w * to.h,
-        cat: luoi ? byteCat(to, S.W, S.H) : to.w * to.h,
-      });
-    },
-    cacNhom,
-  );
+  const nhan = (ten, goc, nhom, to) => {
+    const png = to.toPNGBang();
+    if (!lech.has(goc)) {
+      ghi.push(ten);
+      if (ra) fs.writeFileSync(path.join(ra, ten), png);
+    }
+    const luoi = phan !== "chung";
+    so.push({
+      goc,
+      nhom,
+      png: png.length,
+      nguyen: to.w * to.h,
+      cat: luoi ? byteCat(to, S.W, S.H) : to.w * to.h,
+    });
+  };
+  sinhPhan(ds, phan, nhan, cacNhom);
+  if (ra === GOI_V2) sinhCho(ds, phan, nhan, cacNhom);
   process.stdout.write(JSON.stringify({ so, ghi, lech: [...lech] }));
 }
 

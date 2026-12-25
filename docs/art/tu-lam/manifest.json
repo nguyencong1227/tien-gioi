@@ -5146,6 +5146,18 @@
         }
       ]
     },
+    "KC-22": {
+      "doi_tuong": "Kỳ cảnh Linh Hư Bí Cảnh (núi ngọc treo, đài sen, Kính Trăng)",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "cõi ngọc trên hồ",
+          "anh": "KC-22/U.webp",
+          "chu_thich": "quay trong game: núi bạch ngọc treo có thác, đài sen nâng linh châu, cá linh. Kính Trăng ở hồ đông nam xem ảnh trong PR. Không đổi va chạm. Bậc Thấp không có",
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
     "KK-01": {
       "doi_tuong": "Kiếm khí (đòn Ngự Kiếm cơ bản)",
       "hien_tai": {
@@ -32886,14 +32898,14 @@
       ]
     },
     "MU-28": {
-      "doi_tuong": "Mũ: Mũ nấm linh chi (nam và nữ)",
+      "doi_tuong": "Mũ: Mũ bí vàng (nam và nữ)",
       "nhom": "NV",
       "phuong_an": [
         {
           "chu": "T",
           "ten": "tự làm v1",
           "anh": "MU-28/T.png",
-          "chu_thich": "mũ nấm đỏ đốm trắng, vành phiến nấm sáng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "chu_thich": "quả bí vàng nhiều múi úp đầu, cuống cong, một lá xanh. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
           "co_goc": [40, 52],
           "so_khung": 22,
           "ngay": "2026-12-26"
@@ -33196,6 +33208,141 @@
           "chu_thich": "khoan nón nhọn, rãnh xoắn chạy quanh, đế vàng. Khung 40x52: đứng 4, chém phải 5, quét ngang 4, giơ tay niệm 4",
           "co_goc": [40, 52],
           "so_khung": 17,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-51": {
+      "doi_tuong": "Y phục: Kim tiền bảo giáp (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-51/T.png",
+          "chu_thich": "đồng tiền vàng lỗ vuông xâu chỉ đỏ, xếp so le kín thân và vạt. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-52": {
+      "doi_tuong": "Y phục: Hoa đăng dạ y (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-52/T.png",
+          "chu_thich": "nền đêm lam, đèn lồng đỏ thắp sáng treo so le quanh vạt. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-53": {
+      "doi_tuong": "Y phục: Tiên hạc trường bào (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-53/T.png",
+          "chu_thich": "hạc trắng sải cánh trên vạt trước và sau, mây ở gấu và cửa tay. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-54": {
+      "doi_tuong": "Y phục: Thiên la chu y (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-54/T.png",
+          "chu_thich": "tơ nhện bạc giăng từ đai xuống gấu, nhện đỏ bám giữa vạt. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-31": {
+      "doi_tuong": "Mũ: Nón quai thao (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-31/T.png",
+          "chu_thich": "nón phẳng rộng vành, viền sẫm, quai lụa và chùm tua vàng rủ hai bên. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-32": {
+      "doi_tuong": "Mũ: Mũ thuyền giấy (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-32/T.png",
+          "chu_thich": "thuyền giấy trắng gấp nếp úp trên đầu, vạch xanh dọc mép. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-33": {
+      "doi_tuong": "Mũ: Tổ chim non (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-33/T.png",
+          "chu_thich": "tổ rơm trên đầu, chim non vàng há mỏ. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "AC-19": {
+      "doi_tuong": "Áo choàng: Huyết nguyệt lang phi phong (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-19/T.png",
+          "chu_thich": "trăng đỏ lớn, bóng sói tru trên mỏm đá, rừng thông đen ở gấu. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "AC-20": {
+      "doi_tuong": "Áo choàng: Cực quang phi phong (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-20/T.png",
+          "chu_thich": "ba màn cực quang lượn trên trời đêm, sao rải. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
           "ngay": "2026-12-26"
         }
       ]
