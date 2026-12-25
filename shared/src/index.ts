@@ -1,5 +1,6 @@
 export * from "./realms";
 export * from "./map";
+export * from "./sky-island";
 export * from "./props";
 export * from "./tiled";
 export * from "./game";
