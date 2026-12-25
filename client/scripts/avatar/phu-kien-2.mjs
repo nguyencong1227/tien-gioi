@@ -13,6 +13,7 @@ import { PHU_KIEN_12 } from "./lo-12.mjs";
 import { PHU_KIEN_13 } from "./lo-13.mjs";
 import { PHU_KIEN_14 } from "./lo-14.mjs";
 import { PHU_KIEN_15 } from "./lo-15.mjs";
+import { PHU_KIEN_16 } from "./lo-16.mjs";
 import { PHU_KIEN_9 } from "./lo-9.mjs";
 
 const { MAIN, SUB, WHITE, GOLD, LIP } = RAMP;
@@ -59,7 +60,8 @@ export function phuKienLayer2(S, J0, ma) {
     !PHU_KIEN_12[ma] &&
     !PHU_KIEN_13[ma] &&
     !PHU_KIEN_14[ma] &&
-    !PHU_KIEN_15[ma]
+    !PHU_KIEN_15[ma] &&
+    !PHU_KIEN_16[ma]
   )
     throw new Error(`phuKienLayer2: không có phụ kiện '${ma}'`);
   const L = new Layer(S.W, S.H);
@@ -120,7 +122,8 @@ export function phuKienLayer2(S, J0, ma) {
     PHU_KIEN_12[ma] ??
     PHU_KIEN_13[ma] ??
     PHU_KIEN_14[ma] ??
-    PHU_KIEN_15[ma];
+    PHU_KIEN_15[ma] ??
+    PHU_KIEN_16[ma];
   if (moi)
     dauCao = moi.ve({ cheo, be, nguc, L, S, J, k, G, vai, hong, ngang, sau, truoc, phat, buoc, kep, khep, uon, khoetThan, khoetTay, cham }); // prettier-ignore
 

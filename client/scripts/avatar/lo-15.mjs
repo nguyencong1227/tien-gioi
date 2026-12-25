@@ -32,25 +32,26 @@ const KIEM = [
 ];
 const BANG = [
   ".......www.......",
-  "...ww..wwS..ww...",
-  "...wwS.wwS.wwS...",
-  "ww.wwS.wwS.wwS.ww",
-  "wwswwSswwSswwSsww",
-  "wwswwSswwSswwSsww",
-  ".wswwSswwSswwSsw.",
+  "...ww..wwv..ww...",
+  "...wwv.wwv.wwv...",
+  "ww.wwv.wwv.wwv.ww",
+  "wwvwwvvwwvvwwvvww",
+  "wwvwwvvwwvvwwvvww",
+  ".wvwwvvwwvvwwvvw.",
   "..gggggggggggGG..",
   "..hhhhhhhhhhhhh..",
 ];
+// ba viên cách nhau bằng khe sẫm để ở cỡ thật vẫn đếm được ba
 const BANH = [
-  "...........sss...",
-  "..........swssskk",
+  "...........sss.k.",
+  "..........swssk..",
   "......www.sssss..",
-  ".....wwwwwsssSS..",
-  ".ggg.wwwwwsSSS...",
-  "gwgggwwwwwShhh...",
-  "ggggggwwwhhhhh...",
-  "ggggGhhhhhhhhhh..",
-  "kGGGhhhhhhhhhhh..",
+  ".....wwwwwksssS..",
+  ".ggg.wwwwwkkSS...",
+  "gwggkwwwwv.hhh...",
+  "gggggkwwvhhhhh...",
+  "ggggGhkkhhhhhhh..",
+  ".GGGhhhhhhhhhhh..",
 ];
 export const TOC_LO_15 = {
   // cặp sừng trâu trắng cong ra hai bên rồi vút lên, chót vàng
@@ -117,7 +118,7 @@ export const MAT_LO_15 = {
     them(c) {
       for (const [x, s] of c.trong)
         for (let v = c.day + 1; v <= c.my + 3; v++)
-          for (const i of [1, 2]) c.cham(x + s * i, v, WHITE, i === 1 ? 0 : 2);
+          for (const i of [1, 2]) c.cham(x + s * i, v, WHITE, i === 1 && v > c.day + 1 ? 0 : 2);
       const [a, b] = [Math.min(...c.giua), Math.max(...c.giua)];
       for (let x = a - 1; x <= b + 1; x++) {
         const mep = x < a || x > b;
@@ -335,7 +336,8 @@ export const KIEM_LO_15 = {
         if (e < 1 && (!tot || e < tot[0])) tot = [e, i, s - b];
       }
       if (tot) return tot[0] > 0.72 && tot[2] > 0 ? [SUB, 0] : [MAIN, tot[2] < -0.6 ? 0 : 1];
-      return Math.abs(s) < 1.2 && t < f - 7 ? [WHITE, s < 0 ? 0 : 1] : null;
+      // que tre nâu: que trắng lộ giữa tay và bông trông như khe hở
+      return Math.abs(s) < 1.2 && t < f - 7 ? [GRIP, s < 0 ? 1 : 2] : null;
     },
   },
 };
