@@ -1,5 +1,5 @@
-// NPC-58..67 (#2902 lô 4: năm trạm ở đất yêu tộc: Mị Ảnh, Hương Hỏa, Thính Kinh, Thệ Ấn, Tranh Cường), CHỜ DUYỆT, chưa vào game: được trải vào `NPC_CHO_DUYET`
-// (`an-gia.mjs`), KHÔNG trải vào `NPC_TU_LAM`. Khuôn vẽ, ý nghĩa `ve` / `K` / `P` như `an-gia.mjs`; động tác ở `dong-tac-yeu-toc.mjs`. Khung 36x42, nét đặc trong x 2..33, y 2..39.
+// NPC-58..67 (#2902 lô 4: năm trạm ở đất yêu tộc: Mị Ảnh, Hương Hỏa, Thính Kinh, Thệ Ấn, Tranh Cường), ĐÃ DUYỆT và ĐÃ VÀO GAME (mục 106.1): được trải vào `NPC_CHO_DUYET`
+// (`an-gia.mjs`), bảng mà `gen-assets.mjs` dùng dựng khung atlas. Khuôn vẽ, ý nghĩa `ve` / `K` / `P` như `an-gia.mjs`; động tác ở `dong-tac-yeu-toc.mjs`. Khung 36x42, nét đặc trong x 2..33, y 2..39.
 import { cham } from "./ben-do.mjs";
 import { canhTay, diem, lech } from "./dong-tac-npc.mjs";
 import { tayPhai, theo } from "./uy-van.mjs";

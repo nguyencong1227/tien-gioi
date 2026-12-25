@@ -5,6 +5,7 @@
 ## [Chưa phát hành] — sau v0.7.2
 
 ### Người chơi
+- **39 NPC mới có hình vẽ riêng trong game (N, #2902; nối B, mục 106.1, người dùng tick 25/12 19:12; `Refs #2987`):** NPC-29..67: sáu ẩn giả (Đỗ Tang Vân Mộng...), Úy Trì Hàn, Diêu Không (thủ môn Vô Nhai), mười NPC bến Vong Xuyên / Bến Cuối (kể cả Lão Đò Bến Cuối), mười một NPC hai ải Tiểu Phong / Vọng Quan, mười NPC năm trạm đất yêu tộc (Mị Ảnh, Hương Hỏa, Thính Kinh, Thệ Ấn, Tranh Cường). Ba người trước đây MƯỢN hình NPC khác (Lão Đò Bến Cuối, Diêu Không, Úy Trì Hàn) nay có hình riêng. Hình một khung như các NPC trước; động tác (thẻ -DT) chưa phát trong game (NPC trong game chưa có hoạt ảnh). Atlas vẫn 1024x1328, bộ nhớ không đổi.
 - **Cảnh quan vẽ lại và địa hình tự nhiên bật cho mọi bản đồ (K, #2965, mục 104):** không cần thêm gì vào địa chỉ. Muốn về như cũ: `?diahinh=0` (nền) và `?scenery=0` (cây, đá). Nước động và vùng ẩn chưa gồm trong đợt này.
 - **Cửa bí cảnh ở Lạc Hà (M, #2941; người dùng duyệt 25/12, mục 106):** vách núi có đôi cánh cửa đá sau lưng Thủ môn Huyền Cơ. Tới gần thì cửa mở, đi xa thì khép. Chỉ là cảnh: vào bí cảnh vẫn nói chuyện với Huyền Cơ.
 - **Dấu nhiệm vụ và đồ rơi có hình mới (M, #2941; người dùng duyệt 25/12, mục 106):** dấu "!" và "?" vàng trên đầu NPC có vệt sáng quét qua, dấu "?" (về trả) to hơn và có tia quay. Đồ rơi nằm trên quầng sáng khác hẳn nhau theo độ hiếm: vành xám, vành lá, pha lê lam, sao tím, đài sen vàng có cột sáng. Bậc đồ hoạ Thấp không vẽ quầng, như trước.
