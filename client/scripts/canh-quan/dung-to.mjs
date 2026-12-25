@@ -14,7 +14,7 @@ import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath, URL } from "node:url";
-import { BUOC_LUOI, TO_RONG, veBanDo, xepTo } from "./to-canh-quan.mjs";
+import { BUOC_LUOI, idCoCao, TO_RONG, veBanDo, VUNG, xepTo } from "./to-canh-quan.mjs";
 
 /** Bản đồ đã có tờ cảnh quan nối vào gói (thêm dần từng bản đồ; KHỚP `CANH_QUAN_TU_LAM` của dung-tileset-world.py). */
 export const TO_BAN_DO = [
@@ -33,6 +33,7 @@ export const TO_BAN_DO = [
   "u_hung_linh",
   "liet_ho_hoang",
   "linh_vien_son",
+  "bi_canh_linh_hu",
 ];
 /** Chiều cao `tileset_world.png` trước khi nối tờ (28 hàng ô 16 px đùn mép: 28 x 18) và trần ảnh sau khi nối (THIET_KE_CANH_DA_DANG mục 6.2). */
 export const TILESET_CAO = 504;
@@ -40,6 +41,44 @@ export const ANH_CAO_TOI_DA = 1008;
 export const TO_DIR = fileURLToPath(
   new URL("../../../docs/art/tu-lam/canh-quan/", import.meta.url),
 );
+
+/**
+ * Gộp màu gần nhau của tờ vẽ riêng: ảnh ô (nền + tờ) phải <= 256 màu để lưu PNG BẢNG MÀU (131 KB -> ~52 KB; trần 90 KB mỗi ảnh).
+ * Tất định: màu dùng nhiều đứng trước, hoà thì theo giá trị; màu sau nhập vào màu đã giữ gần nhất trong tầm `tam`. Trả số màu còn lại.
+ */
+export const TAM_GOM_MAU = 8;
+export function gomMau(sheet, tam = TAM_GOM_MAU) {
+  const dem = new Map();
+  for (let i = 0; i < sheet.data.length; i += 4) {
+    if (sheet.data[i + 3] === 0) continue;
+    const c = (sheet.data[i] << 16) | (sheet.data[i + 1] << 8) | sheet.data[i + 2];
+    dem.set(c, (dem.get(c) ?? 0) + 1);
+  }
+  const cach = (a, b) =>
+    (0.55 * ((a >> 16) - (b >> 16))) ** 2 +
+    (0.8 * (((a >> 8) & 255) - ((b >> 8) & 255))) ** 2 +
+    (0.45 * ((a & 255) - (b & 255))) ** 2;
+  const giu = [];
+  const sang = new Map();
+  for (const [c] of [...dem].sort((a, b) => b[1] - a[1] || a[0] - b[0])) {
+    let gan = c;
+    let d = tam * tam;
+    for (const g of giu) {
+      const k = cach(g, c);
+      if (k < d) [gan, d] = [g, k];
+    }
+    if (gan === c) giu.push(c);
+    sang.set(c, gan);
+  }
+  for (let i = 0; i < sheet.data.length; i += 4) {
+    if (sheet.data[i + 3] === 0) continue;
+    const c = sang.get((sheet.data[i] << 16) | (sheet.data[i + 1] << 8) | sheet.data[i + 2]);
+    sheet.data[i] = c >> 16;
+    sheet.data[i + 1] = (c >> 8) & 255;
+    sheet.data[i + 2] = c & 255;
+  }
+  return giu.length;
+}
 
 /** Tờ + bảng khung của `mapId` dưới dạng hai tệp `{ png: Buffer, json: string }` (tất định). */
 export function toCua(mapId, docsDir) {
@@ -60,7 +99,19 @@ export function toCua(mapId, docsDir) {
           : f,
     ]),
   );
-  const json = `${JSON.stringify({ mapId, w: TO_RONG, h: sheet.h, offsetY: TILESET_CAO, frames: ghi, kinds }, null, 2)}\n`;
+  // bản đồ vẽ riêng: số dáng mỗi màu của từng loại + khoá khóm cỏ cao (`buildSceneryJson` chuyển thành `shapes`, `tall`, `free`)
+  const rieng = {};
+  if (VUNG[mapId]) {
+    rieng.shapes = Object.fromEntries(
+      Object.keys(kinds)
+        .filter((id) => id !== idCoCao(mapId))
+        .map((id) => [id, VUNG[mapId].HINH[id.split(".").pop()].dang]),
+    );
+    rieng.tall = idCoCao(mapId);
+    if (VUNG[mapId].KHONG_LAT) rieng.noFlip = true; // cây, cỏ ngả cùng một hướng gió: bộ rải không lật ngang
+    rieng.colors = gomMau(sheet); // có khoá này thì `dung-tileset-world.py` lưu ảnh ô bằng bảng màu
+  }
+  const json = `${JSON.stringify({ mapId, w: TO_RONG, h: sheet.h, offsetY: TILESET_CAO, frames: ghi, kinds, ...rieng }, null, 2)}\n`;
   return { png: sheet.toPNG(), json, sheet, frames, kinds };
 }
 

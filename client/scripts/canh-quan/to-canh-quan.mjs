@@ -10,6 +10,47 @@ import { mauTuTen } from "./mau.mjs";
 import { veCanh } from "./ve-canh.mjs";
 import { veCay } from "./ve-cay.mjs";
 import { veTham } from "./ve-tham.mjs";
+import * as hoLamHai from "./vung/ho-lam-hai.mjs";
+import * as uHungLinh from "./vung/u-hung-linh.mjs";
+import * as lietHoHoang from "./vung/liet-ho-hoang.mjs";
+import * as linhVienSon from "./vung/linh-vien-son.mjs";
+import * as lacHa from "./vung/lac-ha.mjs";
+import * as hacPhong from "./vung/hac-phong.mjs";
+import * as amSuong from "./vung/am-suong.mjs";
+import * as hanVan from "./vung/han-van.mjs";
+import * as langHoang from "./vung/lang-hoang.mjs";
+import * as kiemTrach from "./vung/kiem-trach.mjs";
+import * as trieuKhu from "./vung/trieu-khu.mjs";
+import * as uHonDien from "./vung/u-hon-dien.mjs";
+import * as uyVan from "./vung/uy-van.mjs";
+import * as maXaHoang from "./vung/ma-xa-hoang.mjs";
+import * as thienMonHa from "./vung/thien-mon-ha.mjs";
+import * as linhHu from "./vung/linh-hu.mjs";
+
+/**
+ * Bản đồ đã VẼ RIÊNG (QUYET_DINH_M3 mục 96 điểm 5): `HINH[slug] = { dang, ve(màu, dáng) }` thay bộ vẽ chung; mỗi màu của md có `dang` khung liền nhau
+ * (khung thứ `màu * dang + dáng`). `CO_CAO` = các khóm thay bụi cỏ cao lặp lại. Bản đồ không có ở đây giữ nguyên từng byte.
+ */
+export const VUNG = {
+  lac_ha: lacHa,
+  hac_phong: hacPhong,
+  am_suong: amSuong,
+  han_van: hanVan,
+  lang_hoang: langHoang,
+  kiem_trach: kiemTrach,
+  trieu_khu: trieuKhu,
+  u_hon_dien: uHonDien,
+  uy_van: uyVan,
+  ma_xa_hoang: maXaHoang,
+  thien_mon_ha: thienMonHa,
+  bi_canh_linh_hu: linhHu,
+  ho_lam_hai: hoLamHai,
+  u_hung_linh: uHungLinh,
+  liet_ho_hoang: lietHoHoang,
+  linh_vien_son: linhVienSon,
+};
+/** Id khung của khóm cỏ cao (không phải loại rải nên không có dòng md). */
+export const idCoCao = (mapId) => `${mapId}.tham.o_co_cao`;
 
 export const TO_RONG = 396;
 const KHE = 2;
@@ -66,7 +107,18 @@ export function veBanDo(mapId, docsDir = DOCS) {
       ay: surf.h,
       canh,
     });
+  const vung = VUNG[mapId];
+  /** Vẽ loại `id` bằng hình riêng của vùng (`so` màu x số dáng); `false` khi bản đồ chưa vẽ riêng. Loài của md mà thiếu hình riêng là LỖI. */
+  const veRieng = (id, so, canh = false) => {
+    if (!vung) return false;
+    const h = vung.HINH[id.split(".").pop()];
+    if (!h) throw new Error(`${id}: chưa có hình riêng trong vung/`);
+    for (let m = 0; m < so; m++)
+      for (let k = 0; k < h.dang; k++) them(id, m * h.dang + k, h.ve(m, k).s, canh);
+    return true;
+  };
   for (const r of rows["Cây"]) {
+    if (veRieng(r.id, tenBienThe(r["Biến thể"]).length)) continue;
     const [w, d] = r["Chân"].split("x").map(Number);
     tenBienThe(r["Biến thể"]).forEach((ten, i) => {
       const m = mauTuTen(ten);
@@ -96,13 +148,17 @@ export function veBanDo(mapId, docsDir = DOCS) {
       them(r.id, i, veCay(o));
     });
   }
-  for (const r of rows["Thảm thực vật"])
+  for (const r of rows["Thảm thực vật"]) {
+    if (veRieng(r.id, tenBienThe(r["Biến thể"]).length)) continue;
     tenBienThe(r["Biến thể"]).forEach((ten, i) => {
       const m = mauTuTen(ten);
       la_.push(...m.la);
       them(r.id, i, veTham({ loai: r["Loại"], id: r.id, mau: m.hex, la, seed: `${r.id}#${i}` }));
     });
+  }
+  if (vung) for (let i = 0; i < vung.CO_CAO.so; i++) them(idCoCao(mapId), i, vung.CO_CAO.ve(i).s);
   for (const r of rows["Cảnh"]) {
+    if (veRieng(r.id, 1, true)) continue;
     const [w] = r["Chân"].split("x").map(Number);
     them(
       r.id,

@@ -1,4 +1,4 @@
-// Hạt thời tiết tự làm (#2901): mặc định tắt; hình mới không tốn thêm ngân sách; mưa chỉ khi được bật, không vượt phần môi trường của `FxBudget`.
+// Hạt thời tiết tự làm (#2901): mặc định tắt; hình mới vẫn trong ngân sách; mưa chỉ khi được bật, không vượt phần môi trường của `FxBudget`.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -8,6 +8,7 @@ import { AMBIENT_SHARE, FxBudget } from "../fx/budget";
 import type { FxSystem } from "../fx/fx";
 import { getRecipe, recipeCost, validateRecipe } from "../fx/recipes";
 import { MAP_STYLES } from "../map-style";
+import { weatherIntervalMs, weatherRate } from "../map-weather";
 import { buildProfile } from "../quality";
 import { RAIN_MAPS, WEATHER_ART_APPROVED, WeatherArt, weatherArtMode } from "./weather-gate";
 import {
@@ -53,19 +54,60 @@ describe("tờ hình", () => {
 
 describe("hình mới của hạt đang có", () => {
   it.each(Object.keys(REPAINT))(
-    "%s: chi phí ngân sách y như cũ, id riêng, có dáng thật, vẫn được một vùng dùng",
+    "%s: chi phí = cũ x `dense`, id riêng, có dáng thật, vẫn được một vùng dùng",
     (id) => {
       const base = getRecipe(id)!;
       const s = skinOf(id);
       validateRecipe(s.recipe);
-      expect(recipeCost(s.recipe)).toEqual(recipeCost(base));
+      const goc = recipeCost(base);
+      expect(recipeCost(s.recipe)).toEqual({
+        ...goc,
+        particles: goc.particles * (REPAINT[id]!.dense ?? 1),
+        ms: goc.ms * (REPAINT[id]!.life ?? 1),
+      });
       expect(s.recipe.priority).toBe(0);
       expect(s.recipe.id).not.toBe(id);
-      for (const k of ["speed", "angle", "zone", "gravityY", "alpha", "blend", "lifespan"] as const)
+      for (const k of ["speed", "angle", "zone", "gravityY", "blend"] as const)
         expect(s.recipe.particles![k]).toEqual(base.particles![k]);
+      // mờ dưới 0,85 thì chìm vào nền (cỏ khô gốc 0,6)
+      expect(s.recipe.particles!.alpha.start).toBeGreaterThanOrEqual(0.85);
       expect(s.frames.length).toBeGreaterThanOrEqual(3);
       for (const f of s.frames) expect(WEATHER_FRAMES).toContain(f);
       expect(Object.values(MAP_STYLES).some((m) => `weather-${m.weather.kind}` === id)).toBe(true);
+    },
+  );
+});
+
+describe("hạt dày hơn vẫn trong ngân sách", () => {
+  const DAY = Object.keys(REPAINT).filter((id) => (REPAINT[id]!.dense ?? 1) > 1);
+  it("tuyết và cỏ khô là hai loại chìm vào nền nên dày hơn", () => {
+    expect(DAY.sort()).toEqual(["weather-dust", "weather-snow"]);
+  });
+  it.each(DAY.flatMap((id) => (["mid", "high", "ultra"] as const).map((t) => [id, t] as const)))(
+    "%s bậc %s: không đợt nào bị bỏ, chừa ít nhất 3/10 phần môi trường",
+    (id, tier) => {
+      const q = buildProfile(tier, {
+        mode: tier,
+        reducedMotion: false,
+        batterySaver: false,
+      } as never);
+      let t = 0;
+      const b = new FxBudget(
+        () => ({ particles: q.particleBudget, emitters: q.emitterBudget }),
+        () => t,
+      );
+      const w = Object.values(MAP_STYLES).find((m) => `weather-${m.weather.kind}` === id)!.weather;
+      const step = weatherIntervalMs(weatherRate(w, q.weather, false))!;
+      // đợt sau ra trước khi hạt đầu tiên của đợt trước tắt: không có lúc trời trống
+      expect(skinOf(id).recipe.particles!.lifespan.min).toBeGreaterThan(step);
+      let top = 0;
+      for (; t < 20_000; t += step) {
+        expect(b.tryAcquire(recipeCost(skinOf(id).recipe), 0)).toBe(true);
+        top = Math.max(top, b.live().particles);
+      }
+      expect(top).toBeLessThanOrEqual(q.particleBudget * AMBIENT_SHARE * 0.7);
+      // đủ dày để nhìn thấy: ít nhất 36 hạt cùng lúc
+      expect(top).toBeGreaterThanOrEqual(36);
     },
   );
 });
@@ -99,7 +141,7 @@ describe("mưa", () => {
   });
 
   it.each(["mid", "high", "ultra"] as const)(
-    "bậc %s: không lượt mưa nào bị ngân sách bỏ, còn chừa ít nhất nửa phần môi trường cho hạt khác",
+    "bậc %s: không lượt mưa nào bị ngân sách bỏ, còn chừa ít nhất 3/10 phần môi trường cho hạt khác",
     (tier) => {
       const q = buildProfile(tier, {
         mode: tier,
