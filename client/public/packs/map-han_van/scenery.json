@@ -1686,7 +1686,7 @@
         "han_van_canh_da_tang_bang_lon_1",
         "han_van_canh_da_tang_bang_lon_2"
       ],
-      "density": "hiem",
+      "density": "day",
       "grows": [
         "co"
       ],
@@ -1704,7 +1704,7 @@
         "han_van_canh_da_dai_vui_tuyet_1",
         "han_van_canh_da_dai_vui_tuyet_2"
       ],
-      "density": "day",
+      "density": "hiem",
       "grows": [
         "co"
       ],
