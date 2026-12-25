@@ -86,19 +86,22 @@ export function nudgeTiles(
       ] as const;
       return tries.find(([a, b]) => fits(a, b)) ?? [0, 0];
     };
-    /** Khoảng cách tới khóm gần nhất đã đặt ở tám ô quanh. */
+    /** Bình phương khoảng cách tới khóm gần nhất đã đặt ở tám ô quanh. */
     const thoang = ([i, j]: readonly [number, number]) => {
       let d = Infinity;
       for (let v = -1; v <= 1; v++)
         for (let u = -1; u <= 1; u++) {
           const k = dat.get(khoa(x + u, y + v));
-          if (k) d = Math.min(d, Math.hypot(k[0] - x * CELL - i, k[1] - y * CELL - j));
+          if (!k) continue;
+          const a = k[0] - x * CELL - i;
+          const b = k[1] - y * CELL - j;
+          d = Math.min(d, a * a + b * b);
         }
       return d;
     };
     let tot = cho(0);
     let xa = thoang(tot);
-    for (let lan = 1; lan < NUDGE_TRIES && xa < NUDGE_GAP; lan++) {
+    for (let lan = 1; lan < NUDGE_TRIES && xa < NUDGE_GAP * NUDGE_GAP; lan++) {
       const c = cho(lan);
       const d = thoang(c);
       if (d > xa) [tot, xa] = [c, d];
