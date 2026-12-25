@@ -6412,6 +6412,16 @@ export class WorldScene extends Phaser.Scene {
     // Tiếng chiêu (#508 (a), tổng hợp bằng mã): của mình luôn nghe; của người khác chỉ khi trong tầm nhìn (nhỏ hơn)
     if (mine || this.inView(x, y, range + 96)) sound.cast(def.element, def.shape, mine);
     if (!this.inView(x, y, range + 96)) return;
+    // Thang hào nhoáng (#2842): cỡ hạt theo cảnh giới học của chiêu + tầng `lv` của tin (thiếu / hỏng = 1), rung màn (chỉ của mình, bậc 4 trở lên), quầng chân + vành.
+    // Trần `hat` chỉ dành cho lớp mới có hạt (dư ảnh, trận, chớp, đáp đòn: lát sau)
+    const q = getQuality();
+    const spec = spectacleOf(def, lv, {
+      tier: q.tier,
+      shake: q.shake,
+      flashes: q.flashes,
+      reducedMotion: q.reducedMotion,
+      mine,
+    });
     // Hình chiêu vẽ riêng (HU) nếu tờ đã sẵn; hạt bên dưới VẪN phát (chưa có tờ / chưa nạp xong / giảm chuyển động thì chỉ có hạt)
     this.hu.play({
       skill: def.id,
@@ -6423,16 +6433,7 @@ export class WorldScene extends Phaser.Scene {
       range,
       mine,
       now: this.time.now,
-    });
-    // Thang hào nhoáng (#2842): cỡ hạt theo cảnh giới học của chiêu + tầng `lv` của tin (thiếu / hỏng = 1), rung màn (chỉ của mình, bậc 4 trở lên), quầng chân + vành.
-    // Trần `hat` chỉ dành cho lớp mới có hạt (dư ảnh, trận, chớp, đáp đòn: lát sau)
-    const q = getQuality();
-    const spec = spectacleOf(def, lv, {
-      tier: q.tier,
-      shake: q.shake,
-      flashes: q.flashes,
-      reducedMotion: q.reducedMotion,
-      mine,
+      ghosts: spec.duAnh,
     });
     if (spec.rung) shakeCamera(this.cameras.main, spec.rung.ms, spec.rung.bien);
     this.auras.play({

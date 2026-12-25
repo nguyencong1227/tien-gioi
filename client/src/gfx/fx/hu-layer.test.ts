@@ -7,6 +7,7 @@ import { HU_PRIO_OTHER, HU_PRIO_OWN, HU_STORE_CAP_BY_TIER, type HuSheetInfo } fr
 import type { HuTex } from "./hu-textures";
 import {
   HU_BOLT_DEPTH_OFFSET,
+  HU_GHOST_ALPHA,
   HU_GROUND_DEPTH,
   HU_PIN_MARGIN_MS,
   HuLayer,
@@ -434,5 +435,45 @@ describe("HuLayer.update", () => {
     layer.destroy();
     expect(sprites[0]!.destroyed).toBe(true);
     expect(layer.stats().pooled).toBe(0);
+  });
+});
+
+describe("dư ảnh của thang hào nhoáng (#2842)", () => {
+  it("phát lại đúng các khung, trễ 1..n khung, mờ 0,33 / 0,24 / 0,15, nằm dưới hình chính rồi trả pool", () => {
+    const { layer, sprites, pinned } = dung();
+    layer.play(cast({ ghosts: 3 }));
+    expect(sprites).toHaveLength(4);
+    const main = sprites[3]!;
+    const ghost = (i: number) => sprites[3 - i]!;
+    expect([main.visible, main.depth, main.last("alpha")]).toEqual([true, 201, [1]]);
+    for (let i = 1; i <= 3; i++) {
+      expect(ghost(i).visible).toBe(false);
+      expect(ghost(i).last("alpha")).toEqual([HU_GHOST_ALPHA[i - 1]]);
+      expect(ghost(i).depth).toBeLessThan(main.depth);
+      expect(ghost(i).last("pos")).toEqual(main.last("pos"));
+    }
+    expect(pinned).toEqual([["a", DUR + 3 * HU_FRAME_MS + HU_PIN_MARGIN_MS]]);
+    layer.update(1000 + 2 * HU_FRAME_MS);
+    expect(main.last("frame")).toEqual([2]);
+    expect(ghost(1).visible && ghost(2).visible).toBe(true);
+    expect(ghost(3).visible).toBe(false);
+    expect(ghost(1).last("frame")).toEqual([1]);
+    layer.update(1000 + DUR);
+    expect(main.visible).toBe(false);
+    expect(ghost(1).visible).toBe(true); // dư ảnh còn lại sau hình chính
+    layer.update(1000 + DUR + 3 * HU_FRAME_MS);
+    expect(layer.stats().active).toBe(0);
+  });
+
+  it("thiếu / âm thì không có; quá 3 kẹp còn 3", () => {
+    for (const [ghosts, n] of [
+      [undefined, 1],
+      [-2, 1],
+      [9, 4],
+    ] as const) {
+      const { layer, sprites } = dung();
+      layer.play(cast({ ghosts }));
+      expect(sprites).toHaveLength(n);
+    }
   });
 });
