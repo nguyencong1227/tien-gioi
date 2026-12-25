@@ -2668,6 +2668,81 @@
         }
       ]
     },
+    "HU-124": {
+      "doi_tuong": "Vọng Xuyên Hư Mộ (Vô sắc, zone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-124/T.png",
+          "chu_thich": "Vọng Xuyên Hư Mộ (Vô sắc, zone): VẼ RIÊNG, khung 2-5 lặp: nấm mộ hư không tách đôi hai bên, dòng Vọng Xuyên xám bạc uốn qua vùng, hoa đăng trôi theo dòng, hồn khí bốc lên",
+          "co_goc": [160, 156],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HU-125": {
+      "doi_tuong": "Xích Phong Ấn Tỏa (Hỏa, cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-125/T.png",
+          "chu_thich": "Xích Phong Ấn Tỏa (Hỏa, cone): VẼ RIÊNG: phong ấn đỏ vỡ ra, một sợi xích lửa quất tới địch, quấn ba vòng rồi giật về, để lại dấu ấn thoi lửa đỏ rực",
+          "co_goc": [134, 148],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HU-126": {
+      "doi_tuong": "Hào Quang Chiếu Thế (Kim, zone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-126/T.png",
+          "chu_thich": "Hào Quang Chiếu Thế (Kim, zone): VẼ RIÊNG, khung 2-5 lặp: cổng trời mở trên mây rải cột sáng trong, dưới đất nở vầng hào quang mười hai cánh xoay",
+          "co_goc": [164, 152],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HU-127": {
+      "doi_tuong": "Lôi Kiếp Giáng Thế (Lôi, ground)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-127/T.png",
+          "chu_thich": "Lôi Kiếp Giáng Thế (Lôi, ground): VẼ RIÊNG: lôi long tím trắng uốn mình lao từ trời xuống đúng dấu, đất nứt thành mạng nhện phát sáng",
+          "co_goc": [146, 168],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HU-128": {
+      "doi_tuong": "Minh Không Diệt Hồn (Vô sắc, ground)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-128/T.png",
+          "chu_thich": "Minh Không Diệt Hồn (Vô sắc, ground): VẼ RIÊNG: đất rách thành con mắt hố hồn sáng rực, hút hồn bốn phía xoáy vào, phụt cột sáng rồi răng đá sập lại",
+          "co_goc": [150, 164],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "KK-01": {
       "doi_tuong": "Kiếm khí (đòn Ngự Kiếm cơ bản)",
       "hien_tai": {
