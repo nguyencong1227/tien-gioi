@@ -310,7 +310,7 @@ export function dauRong(n, x, y, s, P, { goc = 0, lat = 1, ha = 0.6, t = 0, kieu
     if (kieu === "loi") {
       if (i % 2) continue; // thưa để từng tia đọc được
       const g = 15 + song(i + 2, 5);
-      const D = [[...uon(0, 0)], uon(0.34, g), uon(0.42, -g * 0.7), uon(0.76, g * 0.7), uon(0.82, -g * 0.5), uon(1.12, 4)]; // prettier-ignore
+      const D = [[...uon(0, 0)], uon(0.34, g * 0.8), uon(0.4, -g * 0.6), uon(0.88, 4)]; // prettier-ignore
       b.ong(D.map(ngua), (q) => r * (1 - q) + 0.6, P.bom, { vien: V, sang: 0.7 });
       continue;
     }

@@ -59,7 +59,7 @@ const RONG_LOI = {
   ...RONG_VANG,
   da: [0xf0e4ff, 0xb88cff, 0x8450e0, 0x5428a8, 0x301868],
   bung: [0xffffff, 0xf0e4ff, 0xc4a4f4, 0x7c54c4],
-  bom: [0xffffff, 0xfff4a8, 0xffd43c, 0xc88418],
+  bom: [0xffffff, 0xe0ccff, 0xa87cf0, 0x5c34b0],
   sung: [0xffffff, 0xfff0a0, 0xf4bc34, 0x9c6420],
   rau: [0xffffff, 0xffec80, 0xe0a428],
   mat: [0xffffff, 0xffc070, 0xff5c20, 0xb42c10],
@@ -85,11 +85,11 @@ function loiLong(m, k) {
     80,
   );
   const n = taoManMin(m.w, m.h);
-  thanKhoi(n, ds, (t) => 1.4 + 6 * sin(min(1, t * 1.6 + 0.08) * PI * 0.5), P, { lung: lat > 0 ? -1 : 1, gai: { cach: 7, cao: 1, mau: P.bom }, vay: 4 }); // prettier-ignore
+  thanKhoi(n, ds, (t) => 1.4 + 6 * sin(min(1, t * 1.6 + 0.08) * PI * 0.5), P, { lung: lat > 0 ? -1 : 1, gai: { cach: 7, cao: 1, mau: P.sung }, vay: 4 }); // prettier-ignore
   dauRong(n, hx, hy, 0.42, P, { goc: goc * lat, lat, ha: [0.4, 0.8, 1][k - 1], t: k / 4, kieu: "loi" }); // prettier-ignore
   n.gop(m, P.vien);
   // Tia sét vụn bắn khỏi thân.
-  for (let i = 8; i < ds.length - 14; i += 13) {
+  for (let i = 8; i < ds.length * 0.5; i += 13) {
     const [x, y] = ds[i];
     const h = atan2(ds[i + 2][1] - y, ds[i + 2][0] - x) + (i % 2 ? PI / 2 : -PI / 2);
     let [u, v] = [x + cos(h) * 11, y + sin(h) * 11];
@@ -104,5 +104,5 @@ export const LOI_KIEP_MOI = (ve) => ({
   ten: "lôi long vẽ lại theo mẫu DM-01",
   ve: (k) => ve(k, loiLong),
   chu_thich:
-    "Lôi long tím, sừng và bờm là tia sét vàng gãy khúc, uốn mình từ trời lao xuống há hàm ngoạm đúng dấu; mạng nứt và cột sét giữ như bản T",
+    "Lôi long tím, sừng sét vàng, bờm sét tím gãy khúc, uốn mình từ trời lao xuống há hàm ngoạm đúng dấu; mạng nứt và cột sét giữ như bản T",
 });
