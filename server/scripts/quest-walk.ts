@@ -24,6 +24,7 @@ import {
   HAN_VAN_ID,
   HO_LAM_HAI_ID,
   LIET_HO_HOANG_ID,
+  MA_XA_HOANG_ID,
   LANG_HOANG_ID,
   UY_VAN_ID,
   TRIEU_KHU_ID,
@@ -91,6 +92,8 @@ export const MAP_ORDER = [
 export const BRANCH_PARENT: Readonly<Record<string, string>> = {
   [HO_LAM_HAI_ID]: HAC_PHONG_ID,
   [LIET_HO_HOANG_ID]: LANG_HOANG_ID,
+  // Ma Xà Hoang (#2036 lô ii): nhánh phụ Kim Đan, vào từ cổng Vọng Xà Quan ở Âm Sương Trạch (map.ts `am_suong_tay` -> `ma_xa_hoang_nam`).
+  [MA_XA_HOANG_ID]: AM_SUONG_ID,
 };
 
 /** Mọi bản đồ có NPC giao nhiệm vụ: mạch chính + nhánh phụ (nguồn cho `--phu all` và các bất biến phủ nhiệm vụ). */
@@ -864,6 +867,7 @@ export function isMapReachableForQuest(
     [THIEN_MON_HA_ID]: 9,
     [HO_LAM_HAI_ID]: 2, // nhánh phụ Trúc Cơ - Kim Đan (cha Hắc Phong Cốc, đòi 1)
     [LIET_HO_HOANG_ID]: 5, // nhánh phụ Hóa Thần (cha Lang Hoang)
+    [MA_XA_HOANG_ID]: 3, // nhánh phụ Kim Đan (cha Âm Sương Trạch, đòi 2; việc phụ sứ giả Kim Cương đòi 3)
   };
   const r = minRealm?.realm ?? 0;
   const targetReq = mapReqRealm[targetMapId] ?? 0;
