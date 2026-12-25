@@ -257,7 +257,7 @@ export const MAT_LO_6 = {
     // hai dòng lệ đỏ, một dài một ngắn
     them(c) {
       c.trong.forEach(([x, s], n) => {
-        for (let j = 1; j < (n ? c.my + 2 - c.day : 2); j++) c.cham(x + s, c.day + j, LIP, j === 1 ? 0 : 1); // prettier-ignore
+        for (let j = 1; j < (n ? c.my + 2 - c.day : 2); j++) c.cham(x + s, c.day + j, LIP, j === 1 ? 1 : 2); // prettier-ignore
       });
     },
   },
