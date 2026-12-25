@@ -233,7 +233,6 @@ function xuong(c, r, x0, y0, x1, y1) {
 export const KHAC_THAM = {
   beo_xanh_bo_nuoc: beo,
   beo_vang_bo_nuoc: beo,
-  beo_bo_nuoc: beo,
   beo_lanh_bo_nuoc: beo,
   beo_ho: beo,
   /** Vài mảnh xương thú: hai khúc xương + cung sườn. */

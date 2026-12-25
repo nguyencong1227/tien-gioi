@@ -1,6 +1,7 @@
 // Cảnh quan U Hùng Lĩnh vẽ RIÊNG từng loài (QUYET_DINH_M3 mục 96 điểm 5, #2714): sơn mạch tuyết của Hùng tộc. Cách làm như `ho-lam-hai.mjs`:
 // `HINH[slug] = { dang, ve(màu, dáng) -> Tranh }`, `màu` theo cột `Biến thể` của docs/canh-quan/u_hung_linh.md; mọi điểm ảnh đặc hẳn.
 // Tuyết là một BƯỚC VẼ riêng (`phuTuyet`: đọng trên mặt ngửa của từng lớp cành / tảng đá), không phải đổi màu cả khối.
+import { coBong, cucDai, hoaChuong, hoaLiTi } from "../bai-hoa.mjs";
 import { bam, tong, Tranh, tron } from "../net.mjs";
 import { kho, khoiDa } from "./ho-lam-hai.mjs";
 
@@ -1960,7 +1961,30 @@ function thapDa(_m, d) {
 }
 
 /** slug -> { dang, ve(màu, dáng) }. */
+// Bãi cỏ trống: màu riêng của vùng cho bốn loài dùng chung ở `bai-hoa.mjs`; `LA_BAI` = ba bậc màu lá.
+const LA_BAI = [0x3e5450, 0x647c74, 0x9cb0a4];
+const BAI_CUC = [
+  [0x8c9cb4, 0xd4dfe8, 0xf6fafc, 0xe8c064],
+  [0x4c6ca0, 0x88acd8, 0xc4dcf4, 0xf4e8b8],
+  [0x8c5478, 0xcc90ac, 0xf0c8d4, 0xf0d484],
+];
+const BAI_CHUONG = [0x28508c, 0x4884c0, 0x90c4ec, 0xe0f4fc];
+const BAI_CO = [0x5c6450, 0x7c8468, 0xa0a484, 0xc4c4a4, 0xe4e0c8];
+const BAI_BONG = [0xb4bcc4, 0xf6fafc];
+const BAI_LI_TI = [
+  [0xb4c4d4, 0xf6fafc],
+  [0x4884c0, 0x90c4ec],
+];
+
 export const HINH = {
+  cuc_tuyet: {
+    dang: 3,
+    ve: (m, d) => (m < 3 ? cucDai(BAI_CUC[m], d, LA_BAI) : hoaChuong(BAI_CHUONG, d, LA_BAI)),
+  },
+  co_bong_gia: {
+    dang: 3,
+    ve: (m, d) => (m === 0 ? coBong(BAI_CO, BAI_BONG, d) : hoaLiTi(BAI_LI_TI[m - 1], d, LA_BAI)),
+  },
   tung_tuyet_cao: { dang: 4, ve: tungCao },
   tung_vuot_tan: { dang: 2, ve: tungVuot },
   tung_san_co_thu: { dang: 2, ve: coThu },
