@@ -11,7 +11,7 @@ Bản phát hành theo QUYET_DINH_M3 mục 105.1 (người dùng đồng ý; gi�
 - **Người chơi THẤY:** cảnh quan vẽ lại và nền tự nhiên bật cho mọi bản đồ (tắt bằng `?diahinh=0`, `?scenery=0`; ghi chú "chờ duyệt, game chưa đổi" ở các mục nền bản đồ bên dưới được thay bằng dòng này); cổng, cửa bí cảnh, dấu nhiệm vụ, đồ rơi hình mới; hình chiêu vẽ riêng; thêm kiểu ngoại hình và Tiệm Phục Sức.
 - **Người chơi KHÔNG thấy (mặc định TẮT / chờ duyệt):** nước động (`?songbo=1`), vùng ẩn, trùm thế giới theo giờ, các mục đồ hoạ ghi "chờ duyệt".
 - **Bản chạy thật GIỮ NGUYÊN mọi cờ** `.env.production`; chỉ đổi `TIEN_GIOI_TAG`.
-- **Bằng chứng (đo ở đầu `1569434c6`; PR phát hành chỉ đổi số bản + CHANGELOG):** @@BANGCHUNG@@
+- **Bằng chứng (đo ở đầu `1569434c6`; PR phát hành chỉ đổi số bản + CHANGELOG):** CI `main` 51800887286 xanh. E2E toàn bộ 51800895030: chỉ `e2e:map` đỏ (bài kiểm đếm đối tượng khi cửa bí cảnh chưa dựng xong, không phải lỗi game; sửa ở #3043), mọi kịch bản khác xanh. Chạy lại `e2e:map` với bản sửa đó (cherry-pick vào nhánh phát hành, không đổi mã game): 51810534400 xanh.
 - **Triển khai:** `prod.sh backup` (kiểm `gzip -t`) TRƯỚC `prod.sh up 0.7.3`; kiểm `/health`, tên miền, log 5 phút.
 - **Quay lui:** ưu tiên VÁ TIẾN; lùi ảnh về `0.7.2` không trả lại dữ liệu đã bị làm sạch, chỉ `prod.sh restore` khi mất dữ liệu nặng, và báo người dùng.
 
