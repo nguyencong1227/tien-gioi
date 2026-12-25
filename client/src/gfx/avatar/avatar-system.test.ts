@@ -669,6 +669,25 @@ describe("gói v2 cạnh gói bản 1 (#2987)", () => {
     expect(sys.diagonals(k3)).toBe(true); // tờ v2 của ngoại hình này đã nạp (cùng tờ với `k1`)
   });
 
+  it("người ĐÃ nâng lên v2 mà cảnh vẫn giữ khoá bản 1: mỗi khung hỏi lại `latest` của kho v2, tờ v2 từng lỗi nay tải được thì đổi sang khoá mới (nit của A ở #3078)", async () => {
+    const { sys } = makeV2();
+    await flush();
+    const k = sys.lookKeyFor(eligible());
+    expect(k.startsWith("v2:"), "cảnh còn giữ khoá bản 1").toBe(false);
+    sys.diagonals(k); // đăng ký tờ v2
+    await flush();
+    const a: AvatarUser = {};
+    sys.frame(a, k, "walk", "down", true, 0);
+    const cu = a.want!.lookKey;
+    expect(cu.startsWith("v2:"), "đã nâng").toBe(true);
+    // kho v2 báo tờ của món đã tải lại được: khoá mới thay khoá cũ
+    const store = (sys as unknown as { v2: { store: { latest(k: string): string } } }).v2.store;
+    const goc = store.latest.bind(store);
+    store.latest = (key) => (key === cu.slice(3) ? `${key}~moi` : goc(key));
+    sys.frame(a, k, "walk", "down", true, 100); // cảnh vẫn truyền `k` (khoá bản 1)
+    expect(a.want?.lookKey).toBe(`${cu}~moi`);
+  });
+
   it("hàng chéo: sau khi bảng neo v2 về, `diagonals(khoá)` = true cho người v2 và false cho người bản 1; `down_left` xin hàng `down_right` của v2, người bản 1 lùi về bốn phía", async () => {
     const { sys } = makeV2();
     await flush(); // bảng kê v2 về

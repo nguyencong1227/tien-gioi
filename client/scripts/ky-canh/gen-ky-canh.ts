@@ -24,6 +24,7 @@ import * as hoLamHai from "./bo-cuc-ho-lam-hai";
 import * as maXaHoang from "./bo-cuc-ma-xa-hoang";
 import * as uHungLinh from "./bo-cuc-u-hung-linh";
 import * as lietHoHoang from "./bo-cuc-liet-ho-hoang";
+import * as linhHu from "./bo-cuc-linh-hu";
 import * as linhVienSon from "./bo-cuc-linh-vien-son";
 import * as kiemTrach from "./bo-cuc-kiem-trach";
 import * as lacHa from "./bo-cuc-lac-ha";
@@ -39,6 +40,7 @@ import { VAT as VAT_HO_LAM_HAI } from "./ho-lam-hai.mjs";
 import { VAT as VAT_MA_XA_HOANG } from "./ma-xa-hoang.mjs";
 import { VAT as VAT_U_HUNG_LINH } from "./u-hung-linh.mjs";
 import { VAT as VAT_LIET_HO_HOANG } from "./liet-ho-hoang.mjs";
+import { VAT as VAT_LINH_HU } from "./linh-hu.mjs";
 import { VAT as VAT_LINH_VIEN_SON } from "./linh-vien-son.mjs";
 import { VAT as VAT_KIEM_TRACH } from "./kiem-trach.mjs";
 import { VAT as VAT_LAC_HA } from "./lac-ha.mjs";
@@ -79,6 +81,7 @@ export const BAN_DO: Readonly<Record<string, BanDo>> = {
   u_hung_linh: { ...uHungLinh, VAT: VAT_U_HUNG_LINH },
   liet_ho_hoang: { ...lietHoHoang, VAT: VAT_LIET_HO_HOANG },
   linh_vien_son: { ...linhVienSon, VAT: VAT_LINH_VIEN_SON },
+  bi_canh_linh_hu: { ...linhHu, VAT: VAT_LINH_HU },
   lang_hoang: { ...langHoang, VAT: VAT_LANG_HOANG },
   ...Object.fromEntries(
     Object.entries(TRAN_DAT).map(([id, VAT_DAT]) => [

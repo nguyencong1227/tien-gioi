@@ -186,7 +186,7 @@ describe("mũ 28-30", () => {
     }
   });
 
-  it.each(CO)("%s: nét riêng: mũ nấm / mũ ếch / quan lửa", (_i, S) => {
+  it.each(CO)("%s: nét riêng: mũ bí / mũ ếch / quan lửa", (_i, S) => {
     const T = headTileSize(S);
     const R = S.headR;
     const X = (q: Diem) => q[0] + 0.5 - T.ox;
@@ -195,14 +195,15 @@ describe("mũ 28-30", () => {
         const p = frameLayers(S, { ...(LOOKS as any).nu, mu: m, toc: 3 }, d, "idle", 0).parts as any; // prettier-ignore
         expect(p.hairBack.tu, `${m} ${d}: giấu búi tóc`).toBeGreaterThan(0);
       }
-      // 28: vòm nấm rộng hơn đầu nhiều, có từ ba đốm trắng rời nhau, vành phiến màu phụ ở dưới
-      const nam = mu(S, "28", d);
-      expect(Math.max(...nam.map(X)) - Math.min(...nam.map(X)), d).toBeGreaterThan(R * 2.6);
-      const dom = cua(nam, "WHITE");
-      expect(new Set(dom.map((q) => q[1])).size, d).toBeGreaterThanOrEqual(3);
-      expect(dom.length, d).toBeGreaterThanOrEqual(8);
-      const phien = cua(nam, "SUB").map((q) => q[1]);
-      expect(Math.min(...phien), d).toBeGreaterThan(day(dom));
+      // 28: quả bí rộng hơn đầu, từ ba khe sẫm chia múi, cuống lá màu phụ nhô trên đỉnh
+      const bi = mu(S, "28", d);
+      expect(Math.max(...bi.map(X)) - Math.min(...bi.map(X)), d).toBeGreaterThan(R * 2.4);
+      const giua = Math.round(T.oy - R * 1.1);
+      const khe = bi.filter((q) => q[1] === giua && q[2] === dai("MAIN")[3]).map((q) => q[0]);
+      expect(khe.filter((x) => !khe.includes(x - 1)).length, d).toBeGreaterThanOrEqual(3);
+      const cuong = cua(bi, "SUB");
+      expect(cuong.length, d).toBeGreaterThanOrEqual(8);
+      expect(Math.min(...cuong.map((q) => q[1])), d).toBeLessThan(Math.min(...cua(bi, "MAIN").map((q) => q[1]))); // prettier-ignore
       // 30: mép trên lởm chởm, lõi sáng vàng / màu phụ trong lửa
       const lua = mu(S, "30", d);
       const cot = new Map<number, number>();
