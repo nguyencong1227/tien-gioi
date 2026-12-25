@@ -128,6 +128,44 @@ describe("đảo bay: hình không nói dối về chỗ đứng (mục 105)", (
   });
 });
 
+describe("đảo bay: mặt đảo không lộ lưới ô", () => {
+  const sum = (a: IslandArt, x: number, y: number) => px(a, x, y).reduce((q, r) => q + r, 0);
+  // tuyết (kể cả cỏ, vệt trên tuyết) sáng hơn thân gờ và chân gờ của vùng
+  const { base } = pal.stone;
+  const GO = (base >> 16) + ((base >> 8) & 255) + (base & 255);
+  const snow = (a: IslandArt, x: number, y: number) => sum(a, x, y) > GO + 6;
+
+  it("góc lồi của ô được gờ bo tròn, chỉ vài px: giữa ô vẫn là mặt đảo", () => {
+    for (let seed = 1; seed <= 12; seed++) {
+      const a = paintIsland(
+        def({ w: 2, h: 2, tiles: new Array<number>(4).fill(T.Grass), seed }),
+        pal,
+      );
+      const e = 2 * TILE - 1;
+      for (const [x, y] of [
+        [0, 0],
+        [e, 0],
+        [0, e],
+        [e, e],
+      ] as const) {
+        expect(snow(a, a.ox + x, a.oy + y), `#${seed} ${x},${y}`).toBe(false);
+        const [ix, iy] = [x ? e - 10 : 10, y ? e - 10 : 10];
+        expect(snow(a, a.ox + ix, a.oy + iy), `#${seed} ${ix},${iy}`).toBe(true);
+      }
+    }
+  });
+
+  it("ô lên xuống không có vệt chân gờ chắn ngang", () => {
+    for (let seed = 1; seed <= 12; seed++) {
+      const base = { w: 2, h: 2, tiles: new Array<number>(4).fill(T.Grass), seed };
+      const a = paintIsland(def({ ...base, gates: [{ x: 1, y: 0, dx: 1, dy: 0 }] }), pal);
+      for (let y = 0; y < TILE; y++)
+        for (let x = TILE; x < 2 * TILE; x++)
+          expect(snow(a, a.ox + x, a.oy + y), `#${seed} ${x},${y}`).toBe(true);
+    }
+  });
+});
+
 describe("đảo bay: vách và bóng", () => {
   const d = def();
   const a = paintIsland(d, pal);
@@ -191,7 +229,7 @@ describe("đảo bay: vách và bóng", () => {
       expect(seen.has(60)).toBe(true);
       let hole = 0;
       for (let y = TILE; y < 5 * TILE; y++)
-        for (let x = TILE; x < 7 * TILE; x++) if (alpha(s, x, y) !== 112) hole++;
+        for (let x = TILE; x < 7 * TILE; x++) if (alpha(s, s.ox + x, s.oy + y) !== 112) hole++;
       expect(hole).toBe(0);
     }
   });
@@ -204,8 +242,8 @@ describe("đảo bay: vách và bóng", () => {
         def({ w: 5, h: 5, tiles: new Array<number>(25).fill(T.Grass) }),
         p,
       );
-      const [r, g, b] = px(s, 80, 80) as [number, number, number];
-      const a = alpha(s, 80, 80) / 255;
+      const [r, g, b] = px(s, s.ox + 80, s.oy + 80) as [number, number, number];
+      const a = alpha(s, s.ox + 80, s.oy + 80) / 255;
       for (const nen of [of(p.water.base), of(p.grass.base)]) {
         const giam = (a * (nen - lum(r, g, b))) / nen;
         expect(giam, id).toBeGreaterThan(SHADOW_MIN);
@@ -229,6 +267,9 @@ describe("đảo bay: vách và bóng", () => {
           def({ w, h, tiles: new Array<number>(n).fill(T.Grass), seed }),
           pal,
         );
+        // không chạm khung ảnh: chạm là bóng bị cắt thẳng cạnh
+        for (let x = 0; x < s.w; x++) expect(alpha(s, x, 0) + alpha(s, x, s.h - 1)).toBe(0);
+        for (let y = 0; y < s.h; y++) expect(alpha(s, 0, y) + alpha(s, s.w - 1, y)).toBe(0);
         let phu = 0;
         let loi = 0;
         for (let i = 3; i < s.data.length; i += 4) {
