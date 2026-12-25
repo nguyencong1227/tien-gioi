@@ -33,7 +33,7 @@ const TA = {
     39: "cá mập ngoạm đầu: vây lưng, mắt nhỏ, lợi đỏ, răng trắng quanh trán",
   },
   AC: {
-    23: "rồng vàng uốn khúc ở nửa dưới lưng, mây lửa ở gấu",
+    23: "rồng vàng sừng trắng há miệng, uốn khúc ở nửa dưới lưng, mây lửa ở gấu",
     24: "ao sen: hai bông sen nở, một nụ, lá sen tròn, gợn nước",
   },
 };

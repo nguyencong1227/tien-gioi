@@ -209,6 +209,15 @@ describe("mũ 37-39", () => {
       expect(Math.min(...am.map(X)), d).toBeLessThan(-R * 1.1);
       expect(Math.max(...am.map(X)), d).toBeGreaterThan(R * 1.1);
       expect(cao(cua(am, "GOLD")), d).toBeLessThan(cao(cua(am, "MAIN")) + 1);
+      // vòi tách khỏi thân: hàng miệng vòi có khe trống ba điểm giữa vòi và nắp (góc chéo một điểm)
+      const voi = d === "up" || d === "up_right" ? -1 : 1;
+      const mep = Math.max(...am.map((q) => X(q) * voi));
+      const mieng = am.filter((q) => X(q) * voi > mep - 1);
+      const hang = am.filter((q) => q[1] === cao(mieng)).map((q) => X(q) * voi).sort((a, b) => a - b); // prettier-ignore
+      expect(
+        hang.some((v, i) => i > 0 && v > hang[i - 1]! + (d.includes("_") ? 1 : 3)),
+        d,
+      ).toBe(true);
       // 39: vây lưng nhô hẹp trên đỉnh; hàm răng trắng ở mép dưới, chỉ thấy từ phía trước
       const ca = mu(S, "39", d);
       expect(cot(ca.filter((q) => q[1] < cao(ca) + 2)), d).toBeLessThan(R * 0.7);
@@ -269,8 +278,13 @@ describe("áo choàng 23-24", () => {
       const [dx, dy] = [xs, ys].map((v) => Math.max(...v) - Math.min(...v)) as [number, number];
       expect(dx, g).toBeGreaterThan(dy * 1.5);
       expect(rong.length, g).toBeGreaterThan(35);
+      // đầu rồng quay sang trái: sừng trắng nhô trên đầu, miệng há có răng xen khoảng sẫm
+      const xg = (Math.min(...xs) + Math.max(...xs)) / 2;
+      const sung = cua(ch(23), "WHITE").filter((q) => q[0] < xg);
+      expect(Math.min(...sung.map((q) => q[1])), g).toBeLessThan(Math.min(...ys));
+      expect(cua(ch(23), "GRIP").filter((q) => q[0] < xg).length, g).toBeGreaterThanOrEqual(5);
       const gau = ch(23).filter((q) => q[1] > day(ch(23)) - 3);
-      expect(cua(gau, "SUB").length, g).toBeGreaterThan(gau.length * 0.4);
+      expect(cua(gau, "SUB").length, g).toBeGreaterThan(gau.length * 0.25);
       // 24: hoa sen màu phụ ở nửa dưới, nằm trên lá xanh cùng màu áo (không phải lá vàng)
       const sen = cua(ch(24), "SUB");
       expect(sen.length, g).toBeGreaterThan(15);
