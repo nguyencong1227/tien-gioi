@@ -184,9 +184,9 @@ describe("Tài liệu rà soát khớp số tệp thật (M6, #411)", () => {
     // `assets/avatar-fx/` = sáu tờ vệt chiêu bám neo (cỡ U; #2365 PR 3), sao byte-giống `docs/art/ngoai-hinh/fx/<cỡ>/` (`goi-vet-game.test.ts` canh): mỗi tờ một `.json` + một `.png`
     const vet = under("assets/avatar-fx");
     expect(vet).toHaveLength(12);
-    // `assets/fx-hu/` = 93 tờ hình chiêu HU (#2869 L1) + `manifest.json`, `npm run hu:dong-goi -w server` sinh, test `hu-goi-game.test.ts` canh từng byte
+    // `assets/fx-hu/` = 122 tờ hình chiêu HU (HU-01..128 trừ sáu mã đầu rồng / rắn rút lại; #2869) + `manifest.json`, `npm run hu:dong-goi -w server` sinh, test `hu-goi-game.test.ts` canh từng byte
     const hu = under("assets/fx-hu");
-    expect(hu).toHaveLength(94);
+    expect(hu).toHaveLength(123);
     // `assets/fx-tr/` = bảy tờ dấu hiệu trạng thái TR-01..07 (#2987) + `manifest.json`, `npm run tr:dong-goi -w client` sinh, test `tr-goi-game.test.ts` canh từng byte
     const tr = under("assets/fx-tr");
     expect(tr).toHaveLength(8);

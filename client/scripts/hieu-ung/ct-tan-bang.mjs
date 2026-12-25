@@ -218,64 +218,90 @@ function vuTien(k) {
   return m;
 }
 
-/** CT-84 Yêu Huyết Tái Sinh: lông vũ băng khép quanh thân thành quả trứng mờ, mạch yêu huyết đập sáng trên vỏ, rồi vỏ nứt bung lông. */
+/** CT-84 Yêu Huyết Tái Sinh: quả trứng trắng ngà đặc trùm lấy thân, hai cánh lông băng nhỏ phía sau, mạch yêu huyết bò trên vỏ và đập, rồi vỏ nứt bật chỏm. */
 function trungVu(k) {
   const m = new Man(116, 120);
   const [nx, ny] = [58, 62];
-  const mo = [0.8, 1, 1, 1, 1, 1, 0.75, 0.3][k];
+  const mo = [0.75, 1, 1, 1, 1, 1, 0.8, 0.3][k];
   const p = ((k - 2) / 4) * TAU;
-  const mo_ = k >= 6 ? (k - 5) * 4 : [6, 3, 0, 0, 0, 0][k]; // độ hở của vỏ
-  // lòng trứng mờ
-  if (k >= 1 && k <= 5)
-    m.to((x, y) => {
-      const v = (y - ny) / 46;
-      const w = 33 * max(0, 1 - v * v) ** 0.5 * (1 + 0.16 * v);
-      return abs(v) < 1 && abs(x - nx) < w
-        ? [cos(p) > 0.5 ? 0xe8b8c8 : B.vua, 62 + 14 * cos(p)]
-        : null;
-    });
-  // vỏ: mỗi bên năm lông cong ôm từ dưới lên, chừa đỉnh trứng
-  for (const s of [-1, 1])
-    for (let i = 0; i < 5; i++) {
-      const t = i / 5; // 0 dưới .. 1 trên
-      const y = ny + 40 - t * 62;
-      const x = nx + s * (12 + 21 * sin(PI * (0.18 + t * 0.62)) + mo_ * (0.5 + t * 0.6));
-      const g = -PI / 2 + s * (0.72 - t * 1.25) + s * mo_ * 0.03;
-      long(m, x, y, g, 35, 5.4, 255 * mo);
-    }
-  // đường vỏ trứng khép kín phía trong lông; vỡ thì chỉ còn từng mảnh cung
-  for (let i = 0; i < 6; i++) {
-    const L = Array.from({ length: 13 }, (_, j) => {
-      const g = ((i + (j / 12) * (k >= 6 ? 0.55 : 1)) / 6) * TAU - PI / 2;
-      return [nx + cos(g) * (25 + mo_) * (1 + 0.12 * sin(g)), ny - 2 + sin(g) * (43 + mo_ * 0.4)];
-    });
-    if (k >= 1) net(m, L, () => 1.2, [[0, B.sang, 225]], mo);
-  }
-  // mạch yêu huyết: từ ổ dưới chân toả lên vỏ, đốm máu chạy
   const mach = 0.55 + 0.45 * cos(p);
+  const no = k >= 6 ? (k - 5) * 7 : 0; // chỏm vỏ bật lên bao nhiêu
+  // ổ máu dưới chân
+  net(m, cung(nx, ny + 45, 30 + mach * 3, 7, 0, TAU), () => 1.5, [[0.4, H.sang, 235], [0, H.vua, 210]], mo); // prettier-ignore
+  // hai cánh nhỏ nằm SAU trứng, vỗ khẽ theo nhịp đập
+  for (const s of [-1, 1])
+    for (let i = 0; i < 4; i++) {
+      const g = -PI / 2 + s * (1.5 - i * 0.3 + 0.06 * cos(p) + no * 0.012);
+      long(m, nx + s * 20, ny + 6 - i * 6, g, 33 - i * 1.5, 4.2, 255 * mo);
+    }
+  // thân trứng đặc: đáy bầu, đỉnh thon
+  const cx = nx;
+  const [cy, hy] = [ny + 7, 38 + (k < 6 ? mach : 0)];
+  const hx = (v) => 27 * max(0, 1 - v * v) ** 0.5 * (1 + 0.17 * v);
+  // mép nứt răng cưa: nối thẳng các đỉnh cách nhau 6,6 px
+  const RANG = [0, 5, -5, 4, -7, 5, -4, 6, -5, 3, 0, 0];
+  const nut = (x) => {
+    const t = min(9.99, max(0, (x - nx + 33) / 6.6));
+    const i = Math.floor(t);
+    return cy - 9 + RANG[i] + (RANG[i + 1] - RANG[i]) * (t - i);
+  };
+  const vo = (x, y) => {
+    const v = (y - cy) / hy;
+    if (abs(v) >= 1) return null;
+    const w = hx(v);
+    const u = (x - cx) / w;
+    if (abs(u) >= 1) return null;
+    const e = min(w - abs(x - cx), (1 - abs(v)) * hy);
+    if (e < 1.3) return 0x5c3c34;
+    if (hypot((u + 0.42) / 0.2, (v + 0.5) / 0.17) < 1) return 0xffffff; // điểm sáng
+    // chấm vân
+    for (let i = 0; i < 11; i++) {
+      const [a, b] = [bam(i, 4) * 1.5 - 0.75, bam(i, 9) * 1.5 - 0.7];
+      if (hypot(x - cx - a * 28, y - cy - b * 34) < 1.2 + bam(i, 2) * 1.1) return 0xc09c78;
+    }
+    const d = u * 0.62 + v * 0.5; // sáng từ trên trái
+    return d > 0.62 ? 0xc8a88c : d > 0.2 ? 0xe8d0b0 : 0xfcf0d8;
+  };
+  if (k < 6)
+    m.to((x, y) => { const c = vo(x, y); return c === null ? null : [c, 236 * mo]; }); // prettier-ignore
+  else {
+    // vỏ nứt đôi: nửa dưới nằm lại, chỏm bật lên, ánh máu lọt qua khe
+    m.to((x, y) => {
+      if (abs(x - nx) < 26 && y < nut(x) + 3 && y > nut(x) - no) return [y > nut(x) - no * 0.5 ? H.sang : 0xffe8d8, 215 * mo]; // prettier-ignore
+      return null;
+    });
+    m.to((x, y) => {
+      const c = vo(x, y);
+      return c === null || y < nut(x) ? null : [y < nut(x) + 1.4 ? 0x5c3c34 : c, 240 * mo];
+    });
+    m.to((x, y) => {
+      const c = vo(x, y + no);
+      return c === null || y + no >= nut(x) ? null : [y + no > nut(x) - 1.4 ? 0x5c3c34 : c, 240 * mo]; // prettier-ignore
+    });
+  }
+  // mạch yêu huyết BÒ TRÊN vỏ: bốn gốc từ đáy, uốn theo mặt cong, mỗi gốc rẽ một nhánh; đốm máu chạy
   if (k >= 1)
-    for (let i = 0; i < 6; i++) {
-      const s = i % 2 ? 1 : -1;
-      const j = i >> 1;
-      const L = Array.from({ length: 31 }, (_, q) => {
-        const t = q / 30;
-        return [
-          nx + s * (4 + (12 + j * 9 + mo_ * 0.6) * sin(PI * t * 0.62) + 2 * sin(t * 11 + i)),
-          ny + 46 - t * (74 - j * 15),
-        ];
-      });
-      net(m, L, (t) => (1.9 + mach * 0.7) * (1 - t * 0.75), [[0.5, H.vua, 245], [0, H.toi, 215]], mo); // prettier-ignore
-      const q = L[Math.floor((((((k - 2) / 4 + i * 0.17) % 1) + 1) % 1) * 30)];
+    for (let i = 0; i < 4; i++) {
+      const u0 = [-0.72, -0.25, 0.3, 0.76][i];
+      const cao = [0.95, 1.3, 1.1, 0.8][i];
+      const M = (t, lech = 0) => {
+        const v = 0.93 - t * cao;
+        return [cx + hx(v) * 0.9 * (u0 * (0.75 + 0.25 * t) + 0.09 * sin(t * 10 + i * 2) + lech), cy + v * hy]; // prettier-ignore
+      };
+      const L = Array.from({ length: 31 }, (_, q) => M(q / 30));
+      const R = Array.from({ length: 11 }, (_, q) => M(0.42 + q * 0.03, (q / 10) * (i % 2 ? 0.26 : -0.24) * (i > 1 ? -1 : 1))); // prettier-ignore
+      if (k >= 6) L.splice(14 + i); // phần trên khe đã đứt
+      const but = [[0.45, H.vua, 250], [0, H.toi, 225]]; // prettier-ignore
+      net(m, L, (t) => (1.7 + mach * 0.9) * (1 - t * 0.6), but, mo);
+      if (k < 6) net(m, R, (t) => (1.2 + mach * 0.6) * (1 - t * 0.5), but, mo);
+      const q = L[Math.floor((((((k - 2) / 4 + i * 0.23) % 1) + 1) % 1) * L.length)];
       m.sao(...q, 2, H.sang, 0xffe8d8, 250 * mo);
     }
-  // ổ máu dưới chân
-  net(m, cung(nx, ny + 47, 24 + mach * 3, 6, 0, TAU), () => 1.5, [[0.4, H.sang, 235], [0, H.vua, 210]], mo); // prettier-ignore
   if (k >= 6)
-    for (let i = 0; i < 12; i++) long(m, ...doi(nx, ny, i * 0.524 + 0.2, 24 + (k - 6) * 9), i * 0.524 + 0.7, 9, 1.8, 250 * mo); // prettier-ignore
-  if (k === 0) bui(m, nx, ny + 46, 12, 120, B.sang);
+    for (let i = 0; i < 10; i++) manh(m, ...doi(nx, ny - 8, i * 0.63 + 0.2, 34 + (k - 6) * 8), 3.6, i * 1.7, [0xfcf0d8, 0xc8a88c, 0x5c3c34], 250 * mo); // prettier-ignore
+  if (k === 0) bui(m, nx, ny + 44, 12, 120, B.sang);
   return m;
 }
-
 const TB = "tan_bang_lao_to";
 const TEN = "Tàn Bằng Lão Tổ";
 export const CT_TAN_BANG = {
@@ -283,5 +309,5 @@ export const CT_TAN_BANG = {
   "CT-81": the(TB, "bang_tuyet_vu", 114, 114, 8, [57, 57], vuRoi, `${TEN}: Băng Tuyết Vũ (rain)`, "một chiếc lông vũ băng xoay rơi cắm thẳng xuống tâm, băng nở tám cánh dưới chân lông (hình của một vòng)"), // prettier-ignore
   "CT-82": the(TB, "bang_phong_nhan", 252, 56, 8, [4, 28], luanDao, `${TEN}: Băng Phong Nhận (line)`, "ba luân đao gió băng xoay tít lăn nối nhau dọc đường, hai mép mọc răng băng (vẽ nửa cỡ)", { ti_le: 2 }), // prettier-ignore
   "CT-83": the(TB, "han_vu_tien", 284, 38, 7, [4, 19], vuTien, `${TEN}: Hàn Vũ Tiễn (line)`, "một mũi tên lông vũ khổng lồ bay hết đường, lông nhỏ cắm so le hai bên sau lưng nó (vẽ nửa cỡ)", { ti_le: 2 }), // prettier-ignore
-  "CT-84": the(TB, "yeu_huyet_tai_sinh", 116, 120, 8, [58, 62], trungVu, `${TEN}: Yêu Huyết Tái Sinh (heal)`, "lông vũ băng khép quanh thân thành quả trứng mờ, mạch yêu huyết đập trên vỏ rồi vỏ bung", { pha: { lap: [2, 5] } }), // prettier-ignore
+  "CT-84": the(TB, "yeu_huyet_tai_sinh", 116, 120, 8, [58, 62], trungVu, `${TEN}: Yêu Huyết Tái Sinh (heal)`, "quả trứng trắng ngà có đôi cánh băng nhỏ phía sau, mạch yêu huyết bò trên vỏ đập theo nhịp rồi vỏ nứt bật chỏm", { pha: { lap: [2, 5] } }), // prettier-ignore
 };

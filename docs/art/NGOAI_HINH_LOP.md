@@ -127,13 +127,17 @@ Mã 1-8 = ô `hair` của `shared/src/cosmetics.ts`. Kiểu 1 là mẫu L0 (`lay
 
 **Hệ quả cho người làm hình: tờ mới PHẢI đổi được sang chỉ số màu**: alpha chỉ 0 hoặc 255 (không bán trong suốt, không khử răng cưa mờ), và <= 255 màu đặc. `goi-avatar-game.test.ts` đỏ nếu một tờ trong gói không đổi được (tờ như vậy tốn gấp bốn RAM). Tờ nằm ngoài quy tắc thì báo B / A trước khi chép vào gói.
 
+**Cắt lề trống từng ô (#3007).** Trong tờ lưới khung (thân, hài, y phục, áo choàng, phụ kiện: 52 cột x 3 hàng ô 40 x 52) nhân vật chỉ chiếm giữa ô, lề trống chiếm phần lớn. Kho giữ cho mỗi ô một **hộp bao phần đặc** (`CroppedImage` ở `indexed.ts`: lề trái, lề trên, rộng, cao + chỉ số màu của hộp; ô trống không tốn điểm nào) cùng thư mục 12 byte mỗi ô (156 ô = ~1,8 KiB một tờ). Cỡ ô lấy từ tên thư mục cỡ (`40x52`, `cellOfSize`); chỉ năm lớp lưới khung bị cắt (`FRAME_GRID_LAYERS`), tờ tóc / mũ / mặt / kiếm vài trăm điểm nên giữ nguyên. Bộ ghép (`blitCropped` ở `compose.ts`) chỉ duyệt hộp bao nên ghép cũng nhanh hơn; hình ghép GIỐNG TỪNG BYTE dạng RGBA (`compose.test.ts`, kể cả ô lệch khung). Gói hiện tại (141 tờ) giải mã 25,13 -> **6,37 MiB** (ví dụ một tờ `body` 0,31 -> 0,10 MiB; y phục 17,33 -> 4,97 MiB cho cả 56 tờ). `check:budget` (`decodedSheetBytes(buf, dim, ô)`) đếm đúng cách đó, `goi-avatar-game.test.ts` canh hai số khớp từng tờ và đòi CẢ gói (kể cả món chưa bán) vừa trọn `AVATAR_STORE_CAP_MB`.
+
+**Hệ quả cho người làm hình (cắt lề):** hộp bao càng chật càng rẻ, nên đừng vẽ điểm lẻ xa thân (một điểm đặc ở góc ô làm hộp phình ra cả ô); tờ đặc kín ô thì không co được (`goi-avatar-game.test.ts` đòi cả gói nhỏ hơn một phần ba dạng nguyên tờ). Cỡ khung đổi thì `anchors.json` `khung` phải khớp tên thư mục cỡ (test canh), không thì ô cắt lệch và tờ không co.
+
 Trần RAM của cả hệ là `static.avatar.decodedMaxMb` = **32 MB** (A chốt, KHÔNG nâng). Kho giữ tối đa `AVATAR_STORE_CAP_MB` = **24 MiB** (`static.avatar.storeCapMb` ở `client/perf-budget.json` phải bằng số này, `scripts/avatar-budget.test.ts` canh); số byte kho đếm là `imageBytes` (chỉ số + bảng màu, hoặc `w x h x 4` cho RGBA) và `npm run check:budget -w client` mục 3b đếm đúng cách đó (`decodedSheetBytes`, `goi-avatar-game.test.ts` canh hai số khớp). Vượt trần thì bỏ tờ dùng lâu nhất (cùng các bản dựng tham chiếu nó), ngoại hình cần lại thì nạp lại từ bộ nhớ đệm của trình duyệt. Hệ quả:
 
 - `check:budget` mục 3b in "RAM thực giữ tối đa" = `min(cả gói, 24 MB)` + một tờ đang giải mã, phải <= 32 MB. Với dạng chỉ số, gói còn dư chỗ gấp ba lần trước khi chạm trần 24 MB.
 - **Một ngoại hình phải vừa trong kho**: tờ lớn nhất của mỗi ô (thân, hài, áo, áo choàng, tóc trước / sau, mặt, vũ khí) cộng lại <= 24 MB.
 - Nếu gói lớn lên quá trần, cảnh đông làm kho bỏ rồi nạp lại: hàng ghép chờ như lúc chưa tải xong, không lỗi; số tờ đã bỏ ở `store.stats().evicted`.
 
-**Lô 2-6 vào gói (25/12, #2986): cả gói vượt xa trần kho.** 376 tệp, giải mã **58,0 MiB** (trước 25,1). Trong đó y phục 32,2, phụ kiện 16,1, áo choàng 6,8; tóc, mặt, mũ, vũ khí cộng lại chỉ khoảng 1,1. Hình chưa có món trong `COSMETICS` thì không ai mặc được nên game chưa tốn thêm; `goi-avatar-game.test.ts` chặn ở 28 MiB cho các tờ MẶC ĐƯỢC, nên PR thêm món (#2999) sẽ đỏ nếu kho chưa thu nhỏ tờ.
+**Lô 2-6 vào gói (25/12, #2986): cả gói vượt xa trần kho.** 376 tệp, giải mã **58,0 MiB** (trước 25,1). Trong đó y phục 32,2, phụ kiện 16,1, áo choàng 6,8; tóc, mặt, mũ, vũ khí cộng lại chỉ khoảng 1,1. Hình chưa có món trong `COSMETICS` thì không ai mặc được nên game chưa tốn thêm. **Đã xử lý ở #3007 (kho cắt lề từng ô, mục trên):** cả gói giải mã còn **14,99 MiB** nên `goi-avatar-game.test.ts` nay đòi CẢ gói (kể cả món chưa bán) vừa trọn `AVATAR_STORE_CAP_MB`, không còn lọc theo `COSMETICS`.
 
 Tổng MiB các tờ KHÁC NHAU mà một nhóm người mặc ngẫu nhiên cần cùng lúc (60 lượt, có hạt cố định; mỗi người 70 % có áo choàng, 70 % có phụ kiện). Cột "cắt lề" là ƯỚC TÍNH từ hộp bao phần đặc của từng ô 40 x 52, chưa tính bảng vị trí ô (khoảng 1 KB mỗi tờ), chưa có mã:
 
@@ -144,7 +148,7 @@ Tổng MiB các tờ KHÁC NHAU mà một nhóm người mặc ngẫu nhiên c�
 | 50 | 18,0 / 19,2 | 28,5 / 31,7 | 7,2 / 8,0 |
 | 100 | 22,3 / 23,9 | 41,2 / 45,2 | 10,4 / 11,4 |
 
-**Đề xuất cho client (B):** ở `indexed.ts`, tờ lưới khung giữ mỗi ô một hộp bao (x, y, rộng, cao, vị trí trong mảng) thay vì cả ô 40 x 52. Cả gói còn khoảng **14,6 MiB**, vừa trọn kho 24 MiB nên không phải bỏ tờ nào. Không đổi tệp hình, không đổi trần. Làm trước khi thêm món lô 2-6 và trước khi thêm góc chéo (mục 106).
+**Đề xuất cho client (B): ĐÃ LÀM (#3007, #3021).** `indexed.ts` giữ mỗi ô một hộp bao; đo thật trên gói 376 tệp: 58,02 -> **14,99 MiB** (ước tính 14,6 + thư mục ô). Cắt theo từng dòng của ô chỉ còn 12,62 nhưng hơn có 16 % nên không làm. Không đổi tệp hình, không đổi trần.
 
 **Trang ghép hàng được tạo TRƯỚC (#2594).** Hàng ghép của mọi người ghép lên các trang canvas 1000 x 416 (1,66 MB mỗi trang, trần theo bậc máy: Thấp 2 / Vừa 4 / Cao 8 / Rất cao 16, ghi ở `perf-budget.json` `pagesByTier`). Tạo một canvas mới tốn ~2,5 ms thật (~15 ms khi CPU chậm 6 lần) và không chia nhỏ được, nên nếu để lúc ghép thì khung đó vượt ngân sách "ghép CPU khung lâu nhất" (<= 4 ms quy về CPU 4x). Vì vậy:
 
@@ -186,3 +190,25 @@ Mã ở `client/scripts/avatar/dong-tac.mjs`, thẻ ở `the-dong-tac.mjs`. `pos
   - **Trang ghép là chỗ KHÔNG đủ:** dòng 25 cột chứa 6 hàng đứng yên cũ, chỉ 3 hàng mới (đi: 4 -> 3). Mô phỏng 50 người vừa đi vừa đứng, 20 giây, hai trang của bậc Thấp: 12 chỗ ngồi thì số hàng bị gỡ 0 -> 79; bộ mới chỉ còn 0 khi hạ xuống 8 chỗ (9 chỗ: 16). Chỉ đi, không đứng thì 12 chỗ vẫn là 0.
   - Cách xử lý đã thử (số hàng gỡ ở 8 / 9 / 10 / 12 chỗ): giữ nguyên 0 / 16 / 44 / 79; đứng thở 6 khung 0 / 13 / 36 / 82 (không giúp); đứng 6 + đi 6 khung 0 / 0 / 0 / 16; trang 11 dòng (VRAM trang +37 %) 0 / 0 / 0 / 9. Đề xuất: giữ số khung và cỡ trang, hạ chỗ ngồi từ sáu xuống bốn người mỗi trang (bậc Thấp 12 -> 8); người ngoài số chỗ vẽ bản dựng sẵn. A chọn. Mới là mô phỏng ở hai trang, chưa đo trên Chrome thật.
 - **Khi có tick (có logic, A review):** đổi số khung các trạng thái này ở `shared/src/avatar-anim.ts` (PR riêng), sinh lại mọi tờ lớp và tờ tóc sau, đo lại kho 24 MiB, trang ghép và số chỗ ngồi theo bậc.
+
+## 10. Di chuyển 8 hướng (mục 106 điểm 2, #2985): MẪU, chờ người dùng xem thẻ NV-23 .. NV-26
+
+Mẫu một bộ: đạo bào, tóc 1, mặt 1, nam và nữ. Chưa có gì vào gói game.
+
+- **Vẽ thêm hai góc, không phải bốn:** `down_right` và `up_right` (`goc-cheo.mjs`); hai góc trái là gương, như `left` hiện nay. Hình dựng từ khung xương chiếu ở 45 độ, đầu, tóc, mặt có nét riêng; không xoay hay bóp hình cũ. Mọi động tác ở mục 9 (kể cả ra chiêu bậc cao) đã dựng được ở hai góc này.
+- **Vệt chém chéo:** `vetLen(..., headAnchor, 'up_right' | 'down_right')`; chéo lên vòng ngoài đầu, không chạm tóc.
+- **Nhân ra mọi món (Dev I, sau khi mẫu được duyệt):** thân, tay, chân, vạt áo tự có góc chéo; phải vẽ tay phần đầu (tóc, mặt, mũ) và các nét riêng của áo, choàng, phụ kiện đang rẽ nhánh theo `J.dir`. Tóc / mặt chưa có góc chéo thì `composeFrame` báo lỗi.
+
+**Đo bộ nhớ (25/12, sinh thử tờ thân, áo, hài của nam; một byte mỗi điểm như kho đang giữ):**
+
+| Bộ | Cột | Ô mỗi tờ | MiB mỗi tờ | Ô khác nhau thật | PNG ba tờ (KB) |
+| --- | --- | --- | --- | --- | --- |
+| Đang có, 3 hướng vẽ | 52 | 156 | 0,31 | 133 | 46 |
+| Động tác mới, 3 hướng | 101 | 303 | 0,60 | 284 | 98 |
+| Động tác mới + bậc cao, 3 hướng | 151 | 453 | 0,90 | 425 | 151 |
+| Động tác mới, 5 hướng | 101 | 505 | 1,00 | 474 | 167 |
+| Động tác mới + bậc cao, 5 hướng | 151 | 755 | 1,50 | 709 | 258 |
+
+- Trần kho 24 MiB chứa khoảng 77 tờ như hiện nay, còn 24 tờ (động tác mới, 5 hướng) hoặc 16 tờ (thêm bậc cao). Một người mặc đủ dùng năm tờ (thân, áo, hài, choàng, phụ kiện), nên chỉ còn 4-5 hoặc 3 ngoại hình khác nhau cùng lúc: **không nhân ra theo cách một tờ chứa tất cả.**
+- **Đề xuất:** cắt tờ lớp theo NHÓM động tác (di chuyển; đánh và trúng đòn; ra chiêu thường; ra chiêu cao), mỗi nhóm nạp khi cần. Nhóm di chuyển (đứng, đi, chạy; 24 cột x 5 hướng) chỉ 0,24 MiB mỗi tờ, nhỏ hơn tờ hiện nay. Bỏ ô trùng chỉ bớt khoảng 6 %, không đủ. B và A chọn.
+- Chưa đo: trang ghép trên GPU (bậc Thấp sát trần 48 MB) và số hàng bị gỡ khi người chơi đổi hướng liên tục. Mỗi người vẫn chỉ cần một hàng tại một lúc, nhưng số hàng khác nhau phải giữ tăng từ 3 lên 5 mỗi động tác. Phải đo trên Chrome thật khi nối.

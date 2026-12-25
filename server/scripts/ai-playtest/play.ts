@@ -40,6 +40,7 @@ import {
   validateManifest,
   exitCodeOf,
   formatStepFindings,
+  netErrorLine,
   currentCommit,
   pickViewports,
   type Manifest,
@@ -114,6 +115,7 @@ class PlayTab {
   private pending = new Map<number, (r: any) => void>();
   readonly errors: string[] = []; // console error + exception
   readonly networkErrors: string[] = [];
+  private requestUrls = new Map<string, string>();
   /** Ảnh chụp thêm giữa bước (`snap`), theo thứ tự; `runStep` ghép vào `shots` trước ảnh cuối bước. */
   readonly extraShots: string[] = [];
   /** Nơi / định dạng / tiền tố tên tệp của `snap` (do `runStep` đặt trước khi chạy hành động). */
@@ -149,9 +151,10 @@ class PlayTab {
         }
         if (d.method === "Network.loadingFailed") {
           const p = d.params;
-          this.networkErrors.push(
-            `NET ${p.requestId} ${p.type ?? "?"} ${(p.errorText ?? p.canceled) ? "canceled" : "failed"}`,
-          );
+          this.networkErrors.push(netErrorLine(this.requestUrls.get(p.requestId), p));
+        }
+        if (d.method === "Network.requestWillBeSent") {
+          this.requestUrls.set(d.params.requestId, d.params.request?.url ?? "");
         }
       } catch {
         /* bỏ qua thông điệp không parse được */
