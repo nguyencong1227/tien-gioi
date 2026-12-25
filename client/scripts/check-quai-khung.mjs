@@ -671,13 +671,15 @@ try {
   await waitUntilTrue(async () => (await real()).every(dung), 30000, 100);
   for (const r of await real()) check(dung(r), `${r.k}: vẽ bằng gói thật (${r.tex} / ${r.fr})`);
   await startLog(`r-${kinds[0]}`);
-  await evalJs(
-    `(() => { const sc = window.__scene, e = sc.monsters.get('r-${kinds[0]}'); sc.onFx({ kind: 'mslash', by: 'r-${kinds[0]}', x: e.root.x, y: e.root.y, angle: 0 }); return 1; })()`,
-  );
-  check(
-    await waitUntilTrue(() => seen("attack"), 10000, 20),
-    `${kinds[0]}: tin mslash ra khung attack của gói thật`,
-  );
+  // đòn thật chỉ 450 ms: trang đứng hình lâu hơn thế thì lỡ cả đòn, nên đánh lại tối đa 4 lần
+  let danh = false;
+  for (let k = 0; k < 4 && !danh; k++) {
+    await evalJs(
+      `(() => { const sc = window.__scene, e = sc.monsters.get('r-${kinds[0]}'); sc.onFx({ kind: 'mslash', by: 'r-${kinds[0]}', x: e.root.x, y: e.root.y, angle: 0 }); return 1; })()`,
+    );
+    danh = await waitUntilTrue(() => seen("attack"), 3000, 20);
+  }
+  check(danh, `${kinds[0]}: tin mslash ra khung attack của gói thật`);
   check(pageErrors === 0, `0 lỗi trang với gói thật (${pageErrors})`);
   await send("Page.navigate", { url: "about:blank" });
   xinGoiThat = 0;
