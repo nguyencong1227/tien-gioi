@@ -556,19 +556,15 @@ describe("Thiên Hàn Vương: nét nhận dạng từng chiêu", () => {
     expect(tren(d[0]!, 60, 100)).toBeLessThan(20);
     expect(tren(d[1]!, 25, 58)).toBeGreaterThan(tren(d[0]!, 25, 58) * 2);
     expect(tren(d[2]!, 62, 100)).toBeGreaterThan(tren(d[1]!, 62, 100) * 2);
-    expect(
+    // viền tinh thể sẫm ở vòng trong: còn ở khung 3, mất hẳn ở khung 4
+    const vien = (k: number) =>
       tren(
-        cach("CT-13", 4, (_c, a) => a > 150),
+        cach("CT-13", k, ([r, , b], a) => a > 100 && r < 60 && b > 60),
         28,
         50,
-      ),
-    ).toBeLessThan(
-      tren(
-        cach("CT-13", 3, (_c, a) => a > 150),
-        28,
-        50,
-      ) / 2,
-    );
+      );
+    expect(vien(3)).toBeGreaterThan(200);
+    expect(vien(4)).toBeLessThan(30);
   });
 
   it("CT-14 Hàn long: đầu tinh thể hai nửa sáng / tối, đường băng TRONG kéo dài dần, cuối đường vỡ tung", () => {
@@ -636,13 +632,28 @@ describe("Thiên Hàn Vương: nét nhận dạng từng chiêu", () => {
       const d = cach("CT-16", k, (_c, a) => a <= 160).filter((r) => r < 58).length;
       expect(d / (Math.PI * 58 * 58), `khung ${k}`).toBeGreaterThan(0.8);
     }
-    const lech = (a: number, b: number) => {
-      const [p, q] = [khung("CT-16", a), khung("CT-16", b)];
-      let n = 0;
-      for (let i = 0; i < p.data.length; i++) n += Math.abs(p.data[i]! - q.data[i]!);
-      return n;
+    // sáu bông tuyết trôi mỗi khung một phần tư chặng, khung 5 nối về khung 2 cũng đúng một bước như thế
+    const pha = (k: number) => {
+      let [sx, sy] = [0, 0];
+      for (const [x, y] of loc(
+        khung("CT-16", k),
+        (c, a, x, y) => bang(c, a, x, y) && Math.abs(Math.hypot(x - 71.5, y - 68.5) - 32) < 6,
+      )) {
+        const g = Math.atan2(y - 68.5, x - 71.5) * 6;
+        sx += Math.cos(g);
+        sy += Math.sin(g);
+      }
+      return (Math.atan2(sy, sx) * 180) / Math.PI;
     };
-    expect(lech(5, 2)).toBeLessThan(1.35 * Math.max(lech(2, 3), lech(3, 4), lech(4, 5)));
+    for (const [a, b] of [
+      [2, 3],
+      [3, 4],
+      [4, 5],
+      [5, 2],
+    ] as const) {
+      const buoc = (((pha(b) - pha(a)) % 360) + 360) % 360;
+      expect(Math.abs(buoc - 90), `khung ${a} -> ${b}: ${buoc}`).toBeLessThan(15);
+    }
     expect(dem(khung("CT-16", 6), () => true)).toBeLessThan(phu[2]! * 0.85);
     expect(dem(khung("CT-16", 7), () => true)).toBeLessThan(phu[2]! * 0.5);
   });
