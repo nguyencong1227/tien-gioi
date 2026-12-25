@@ -1,0 +1,749 @@
+{
+  "version": 1,
+  "sheets": {
+    "am_hoa_thieu_cot": {
+      "ma": "HU-93",
+      "w": 232,
+      "h": 156,
+      "frames": 8,
+      "shape": "zone",
+      "element": "hoa"
+    },
+    "am_phong_quyen_hon": {
+      "ma": "HU-87",
+      "w": 136,
+      "h": 200,
+      "frames": 8,
+      "shape": "fan",
+      "element": "phong"
+    },
+    "bach_cot_hong_nhan": {
+      "ma": "HU-77",
+      "w": 120,
+      "h": 156,
+      "frames": 8,
+      "shape": "cone",
+      "element": "none"
+    },
+    "bach_kim_trao": {
+      "ma": "HU-03",
+      "w": 104,
+      "h": 144,
+      "frames": 7,
+      "shape": "cone",
+      "element": "kim"
+    },
+    "bach_thu_khieu_phong": {
+      "ma": "HU-47",
+      "w": 176,
+      "h": 156,
+      "frames": 9,
+      "shape": "self",
+      "element": "phong"
+    },
+    "ban_thach_ho_the": {
+      "ma": "HU-32",
+      "w": 104,
+      "h": 124,
+      "frames": 8,
+      "shape": "self",
+      "element": "tho"
+    },
+    "bang_hoa_loan": {
+      "ma": "HU-41",
+      "w": 212,
+      "h": 300,
+      "frames": 9,
+      "shape": "fan",
+      "element": "bang"
+    },
+    "bang_phach_than_cham": {
+      "ma": "HU-67",
+      "w": 152,
+      "h": 108,
+      "frames": 9,
+      "shape": "bolt",
+      "element": "bang"
+    },
+    "bich_thuy_hoi_xuan": {
+      "ma": "HU-19",
+      "w": 96,
+      "h": 124,
+      "frames": 8,
+      "shape": "self",
+      "element": "thuy"
+    },
+    "bon_thach_quyen": {
+      "ma": "HU-28",
+      "w": 104,
+      "h": 136,
+      "frames": 8,
+      "shape": "cone",
+      "element": "tho"
+    },
+    "cam_long_khau": {
+      "ma": "HU-57",
+      "w": 128,
+      "h": 132,
+      "frames": 8,
+      "shape": "cone",
+      "element": "none"
+    },
+    "chan_hon_loi_phap": {
+      "ma": "HU-69",
+      "w": 164,
+      "h": 236,
+      "frames": 8,
+      "shape": "fan",
+      "element": "loi"
+    },
+    "chu_canh_dao_hong": {
+      "ma": "HU-80",
+      "w": 116,
+      "h": 164,
+      "frames": 8,
+      "shape": "cone",
+      "element": "hoa"
+    },
+    "chuong_tam_loi_bao": {
+      "ma": "HU-50",
+      "w": 108,
+      "h": 144,
+      "frames": 8,
+      "shape": "cone",
+      "element": "loi"
+    },
+    "chuong_vu_phong_lam": {
+      "ma": "HU-36",
+      "w": 148,
+      "h": 232,
+      "frames": 9,
+      "shape": "cone",
+      "element": "tho"
+    },
+    "cuu_cung_khon_sat": {
+      "ma": "HU-30",
+      "w": 224,
+      "h": 224,
+      "frames": 9,
+      "shape": "ground",
+      "element": "tho"
+    },
+    "doan_truong_chi_phap": {
+      "ma": "HU-14",
+      "w": 256,
+      "h": 64,
+      "frames": 7,
+      "shape": "line",
+      "element": "moc"
+    },
+    "doc_dang_phuc": {
+      "ma": "HU-18",
+      "w": 176,
+      "h": 176,
+      "frames": 9,
+      "shape": "trap",
+      "element": "moc"
+    },
+    "giao_can_cung": {
+      "ma": "HU-65",
+      "w": 176,
+      "h": 108,
+      "frames": 9,
+      "shape": "bolt",
+      "element": "bang"
+    },
+    "hac_sa_doc_chuong": {
+      "ma": "HU-12",
+      "w": 112,
+      "h": 152,
+      "frames": 8,
+      "shape": "cone",
+      "element": "moc"
+    },
+    "han_bang_nhat_chuong": {
+      "ma": "HU-42",
+      "w": 112,
+      "h": 148,
+      "frames": 8,
+      "shape": "cone",
+      "element": "bang"
+    },
+    "han_quang_tien": {
+      "ma": "HU-40",
+      "w": 248,
+      "h": 84,
+      "frames": 8,
+      "shape": "line",
+      "element": "bang"
+    },
+    "han_suong_toa": {
+      "ma": "HU-66",
+      "w": 140,
+      "h": 136,
+      "frames": 8,
+      "shape": "trap",
+      "element": "bang"
+    },
+    "hoa_duoc_no": {
+      "ma": "HU-81",
+      "w": 104,
+      "h": 124,
+      "frames": 8,
+      "shape": "cone",
+      "element": "hoa"
+    },
+    "hoa_huyet_phe_nguyen": {
+      "ma": "HU-58",
+      "w": 116,
+      "h": 208,
+      "frames": 8,
+      "shape": "cone",
+      "element": "none"
+    },
+    "hoa_van_kiem": {
+      "ma": "HU-22",
+      "w": 64,
+      "h": 96,
+      "frames": 5,
+      "shape": "cone",
+      "element": "hoa"
+    },
+    "hoi_phong_lien_chuong": {
+      "ma": "HU-46",
+      "w": 108,
+      "h": 152,
+      "frames": 8,
+      "shape": "cone",
+      "element": "phong"
+    },
+    "hon_phien_tuong": {
+      "ma": "HU-54",
+      "w": 176,
+      "h": 172,
+      "frames": 9,
+      "shape": "totem",
+      "element": "am"
+    },
+    "hu_thuy_chuong": {
+      "ma": "HU-20",
+      "w": 116,
+      "h": 156,
+      "frames": 8,
+      "shape": "cone",
+      "element": "thuy"
+    },
+    "huyen_bang_chi": {
+      "ma": "HU-38",
+      "w": 96,
+      "h": 32,
+      "frames": 5,
+      "shape": "line",
+      "element": "bang"
+    },
+    "huyet_anh_xuyen_tam": {
+      "ma": "HU-55",
+      "w": 188,
+      "h": 84,
+      "frames": 8,
+      "shape": "line",
+      "element": "none"
+    },
+    "huyet_co_bi_kinh": {
+      "ma": "HU-61",
+      "w": 244,
+      "h": 84,
+      "frames": 8,
+      "shape": "line",
+      "element": "thuy"
+    },
+    "huyet_lao_khon_thien": {
+      "ma": "HU-91",
+      "w": 164,
+      "h": 156,
+      "frames": 8,
+      "shape": "trap",
+      "element": "thuy"
+    },
+    "huyet_ma_thon_thien": {
+      "ma": "HU-92",
+      "w": 124,
+      "h": 208,
+      "frames": 8,
+      "shape": "cone",
+      "element": "hoa"
+    },
+    "huyet_mang_pha_giap": {
+      "ma": "HU-85",
+      "w": 116,
+      "h": 132,
+      "frames": 8,
+      "shape": "cone",
+      "element": "hoa"
+    },
+    "huyet_ti_phuoc_than": {
+      "ma": "HU-63",
+      "w": 112,
+      "h": 164,
+      "frames": 8,
+      "shape": "cone",
+      "element": "thuy"
+    },
+    "huyet_trao_pha_mach": {
+      "ma": "HU-76",
+      "w": 104,
+      "h": 144,
+      "frames": 8,
+      "shape": "cone",
+      "element": "none"
+    },
+    "kho_mach_dan_luu": {
+      "ma": "HU-75",
+      "w": 112,
+      "h": 152,
+      "frames": 8,
+      "shape": "cone",
+      "element": "am"
+    },
+    "kho_moc_phung_xuan_quyet": {
+      "ma": "HU-15",
+      "w": 112,
+      "h": 116,
+      "frames": 9,
+      "shape": "self",
+      "element": "moc"
+    },
+    "kim_chung_trao": {
+      "ma": "HU-02",
+      "w": 64,
+      "h": 72,
+      "frames": 5,
+      "shape": "self",
+      "element": "kim"
+    },
+    "kim_thoa_xuyen_tam": {
+      "ma": "HU-07",
+      "w": 120,
+      "h": 92,
+      "frames": 9,
+      "shape": "bolt",
+      "element": "kim"
+    },
+    "lac_tuyet_phan_phi": {
+      "ma": "HU-39",
+      "w": 212,
+      "h": 300,
+      "frames": 8,
+      "shape": "fan",
+      "element": "bang"
+    },
+    "liet_dia_nhat_quyen": {
+      "ma": "HU-33",
+      "w": 184,
+      "h": 184,
+      "frames": 9,
+      "shape": "ground",
+      "element": "tho"
+    },
+    "liet_diem_chuong": {
+      "ma": "HU-24",
+      "w": 112,
+      "h": 144,
+      "frames": 8,
+      "shape": "cone",
+      "element": "hoa"
+    },
+    "liet_diem_tran": {
+      "ma": "HU-27",
+      "w": 96,
+      "h": 96,
+      "frames": 4,
+      "shape": "zone",
+      "element": "hoa"
+    },
+    "liet_hoa_kiem": {
+      "ma": "HU-23",
+      "w": 116,
+      "h": 188,
+      "frames": 8,
+      "shape": "cone",
+      "element": "hoa"
+    },
+    "loi_am_an": {
+      "ma": "HU-70",
+      "w": 156,
+      "h": 156,
+      "frames": 8,
+      "shape": "ground",
+      "element": "loi"
+    },
+    "loi_dinh_nhat_miet": {
+      "ma": "HU-48",
+      "w": 248,
+      "h": 124,
+      "frames": 8,
+      "shape": "line",
+      "element": "loi"
+    },
+    "loi_hoa_pha_ta_chuong": {
+      "ma": "HU-68",
+      "w": 112,
+      "h": 172,
+      "frames": 8,
+      "shape": "cone",
+      "element": "loi"
+    },
+    "loi_lien_chau": {
+      "ma": "HU-51",
+      "w": 268,
+      "h": 116,
+      "frames": 7,
+      "shape": "chain",
+      "element": "loi"
+    },
+    "long_tuong_ho_the": {
+      "ma": "HU-59",
+      "w": 148,
+      "h": 148,
+      "frames": 8,
+      "shape": "self",
+      "element": "none"
+    },
+    "ma_trao_phe_huyet": {
+      "ma": "HU-83",
+      "w": 116,
+      "h": 144,
+      "frames": 8,
+      "shape": "cone",
+      "element": "hoa"
+    },
+    "man_da_hoa_kinh": {
+      "ma": "HU-16",
+      "w": 116,
+      "h": 192,
+      "frames": 8,
+      "shape": "cone",
+      "element": "moc"
+    },
+    "me_hon_huong_quyet": {
+      "ma": "HU-17",
+      "w": 116,
+      "h": 164,
+      "frames": 8,
+      "shape": "cone",
+      "element": "moc"
+    },
+    "me_tung_bo": {
+      "ma": "HU-44",
+      "w": 128,
+      "h": 132,
+      "frames": 8,
+      "shape": "self",
+      "element": "phong"
+    },
+    "minh_anh_phuc_chuong": {
+      "ma": "HU-52",
+      "w": 104,
+      "h": 140,
+      "frames": 8,
+      "shape": "cone",
+      "element": "am"
+    },
+    "minh_vu_lac_hon": {
+      "ma": "HU-53",
+      "w": 164,
+      "h": 244,
+      "frames": 9,
+      "shape": "fan",
+      "element": "am"
+    },
+    "niep_hon_doat_phat": {
+      "ma": "HU-78",
+      "w": 120,
+      "h": 156,
+      "frames": 8,
+      "shape": "cone",
+      "element": "none"
+    },
+    "no_dao_bai_khong": {
+      "ma": "HU-64",
+      "w": 116,
+      "h": 172,
+      "frames": 8,
+      "shape": "cone",
+      "element": "thuy"
+    },
+    "pha_son_nhat_kich": {
+      "ma": "HU-37",
+      "w": 224,
+      "h": 224,
+      "frames": 9,
+      "shape": "ground",
+      "element": "tho"
+    },
+    "phan_nhac_tram": {
+      "ma": "HU-34",
+      "w": 124,
+      "h": 212,
+      "frames": 9,
+      "shape": "cone",
+      "element": "tho"
+    },
+    "phat_hoa_hang_ma": {
+      "ma": "HU-84",
+      "w": 116,
+      "h": 144,
+      "frames": 8,
+      "shape": "cone",
+      "element": "hoa"
+    },
+    "phi_kiem_tam_lien": {
+      "ma": "HU-09",
+      "w": 196,
+      "h": 176,
+      "frames": 8,
+      "shape": "bolt",
+      "element": "kim"
+    },
+    "phieu_phong_bo": {
+      "ma": "HU-43",
+      "w": 152,
+      "h": 88,
+      "frames": 8,
+      "shape": "dash",
+      "element": "phong"
+    },
+    "phuong_minh_cau_hoang": {
+      "ma": "HU-26",
+      "w": 128,
+      "h": 236,
+      "frames": 10,
+      "shape": "cone",
+      "element": "hoa"
+    },
+    "quy_anh_me_tung": {
+      "ma": "HU-86",
+      "w": 152,
+      "h": 140,
+      "frames": 8,
+      "shape": "self",
+      "element": "phong"
+    },
+    "quy_hoa_phe_hon": {
+      "ma": "HU-82",
+      "w": 112,
+      "h": 132,
+      "frames": 8,
+      "shape": "cone",
+      "element": "hoa"
+    },
+    "su_tu_hong": {
+      "ma": "HU-56",
+      "w": 120,
+      "h": 200,
+      "frames": 8,
+      "shape": "cone",
+      "element": "none"
+    },
+    "tam_kiem_vo_hinh": {
+      "ma": "HU-88",
+      "w": 272,
+      "h": 64,
+      "frames": 7,
+      "shape": "line",
+      "element": "kim"
+    },
+    "thai_hoa_bo_nguyen": {
+      "ma": "HU-60",
+      "w": 116,
+      "h": 140,
+      "frames": 8,
+      "shape": "self",
+      "element": "thuy"
+    },
+    "thai_son_ap_dinh": {
+      "ma": "HU-90",
+      "w": 192,
+      "h": 214,
+      "frames": 8,
+      "shape": "ground",
+      "element": "tho"
+    },
+    "thanh_tung_phi_cham": {
+      "ma": "HU-10",
+      "w": 256,
+      "h": 64,
+      "frames": 7,
+      "shape": "line",
+      "element": "moc"
+    },
+    "thanh_van_kiem_khi": {
+      "ma": "HU-04",
+      "w": 232,
+      "h": 56,
+      "frames": 7,
+      "shape": "line",
+      "element": "kim"
+    },
+    "thi_doc_am_chuong": {
+      "ma": "HU-21",
+      "w": 120,
+      "h": 164,
+      "frames": 8,
+      "shape": "cone",
+      "element": "thuy"
+    },
+    "thiem_to_cong": {
+      "ma": "HU-13",
+      "w": 88,
+      "h": 108,
+      "frames": 8,
+      "shape": "self",
+      "element": "moc"
+    },
+    "thien_la_loi_cam": {
+      "ma": "HU-49",
+      "w": 248,
+      "h": 208,
+      "frames": 8,
+      "shape": "ground",
+      "element": "loi"
+    },
+    "thiet_sa_chuong": {
+      "ma": "HU-35",
+      "w": 112,
+      "h": 128,
+      "frames": 8,
+      "shape": "cone",
+      "element": "tho"
+    },
+    "thu_thuy_kiem_anh": {
+      "ma": "HU-05",
+      "w": 118,
+      "h": 176,
+      "frames": 8,
+      "shape": "cone",
+      "element": "kim"
+    },
+    "thuc_giap_phi_tan": {
+      "ma": "HU-08",
+      "w": 124,
+      "h": 172,
+      "frames": 8,
+      "shape": "cone",
+      "element": "kim"
+    },
+    "thuc_hon_nhat_chi": {
+      "ma": "HU-72",
+      "w": 108,
+      "h": 140,
+      "frames": 8,
+      "shape": "cone",
+      "element": "am"
+    },
+    "thuc_phat_am_trao": {
+      "ma": "HU-74",
+      "w": 112,
+      "h": 144,
+      "frames": 8,
+      "shape": "cone",
+      "element": "am"
+    },
+    "tich_da_phan_anh": {
+      "ma": "HU-73",
+      "w": 164,
+      "h": 240,
+      "frames": 8,
+      "shape": "fan",
+      "element": "am"
+    },
+    "toa_long_cam_na": {
+      "ma": "HU-62",
+      "w": 116,
+      "h": 140,
+      "frames": 8,
+      "shape": "cone",
+      "element": "thuy"
+    },
+    "trien_xa_thu": {
+      "ma": "HU-11",
+      "w": 112,
+      "h": 144,
+      "frames": 8,
+      "shape": "cone",
+      "element": "moc"
+    },
+    "trong_nhac_tram": {
+      "ma": "HU-29",
+      "w": 116,
+      "h": 188,
+      "frames": 8,
+      "shape": "cone",
+      "element": "tho"
+    },
+    "tu_dien_thoa": {
+      "ma": "HU-71",
+      "w": 168,
+      "h": 104,
+      "frames": 9,
+      "shape": "bolt",
+      "element": "loi"
+    },
+    "ung_trao": {
+      "ma": "HU-01",
+      "w": 84,
+      "h": 112,
+      "frames": 7,
+      "shape": "cone",
+      "element": "kim"
+    },
+    "van_hanh_bo": {
+      "ma": "HU-45",
+      "w": 124,
+      "h": 100,
+      "frames": 8,
+      "shape": "self",
+      "element": "phong"
+    },
+    "van_kiem_quy_tong": {
+      "ma": "HU-06",
+      "w": 240,
+      "h": 296,
+      "frames": 8,
+      "shape": "fan",
+      "element": "kim"
+    },
+    "van_thach_tran": {
+      "ma": "HU-31",
+      "w": 244,
+      "h": 244,
+      "frames": 8,
+      "shape": "ground",
+      "element": "tho"
+    },
+    "xich_luyen_doan_hon": {
+      "ma": "HU-89",
+      "w": 134,
+      "h": 236,
+      "frames": 8,
+      "shape": "cone",
+      "element": "hoa"
+    },
+    "xich_tuoc_phu": {
+      "ma": "HU-25",
+      "w": 144,
+      "h": 248,
+      "frames": 10,
+      "shape": "cone",
+      "element": "hoa"
+    },
+    "xich_viem": {
+      "ma": "HU-79",
+      "w": 116,
+      "h": 124,
+      "frames": 8,
+      "shape": "cone",
+      "element": "hoa"
+    }
+  }
+}

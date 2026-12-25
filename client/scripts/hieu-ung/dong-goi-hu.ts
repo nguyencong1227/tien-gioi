@@ -1,0 +1,192 @@
+// Đóng gói HÌNH CHIÊU HU-01..93 vào game (#2869 L1, mục 102.2; người dùng đã tick T cả 93 ngày 25/12/2026): sao BYTE-GIỐNG tờ `docs/art/tu-lam/HU-xx/T.png` sang
+// `client/public/assets/fx-hu/<idChiêu>.png` + `manifest.json` (chiêu -> mã HU, cỡ một khung, số khung, hình, hệ). Client tải LƯỜI từng tờ theo chiêu (kho LRU theo bậc đồ hoạ), KHÔNG precache.
+//
+// Ánh xạ HU -> chiêu theo TÊN trong chú thích ("Ưng Trảo (Kim, cone): ..." -> chiêu tên "Ưng Trảo"), rồi KIỂM CHÉO hệ và hình với `SkillDef` (tên trùng nhưng hệ / hình khác là lỗi, không đoán).
+// Tên chiêu phải DUY NHẤT trong `LEARNABLE_SKILLS` và mỗi chiêu chỉ có một tờ. 35 chiêu chưa có hình KHÔNG có tờ (client giữ hạt hiện có).
+//
+// Chạy: `npm run hu:dong-goi -w server` (rồi `npm run check:credits`, `npm run check:budget`). Cùng đầu vào cho cùng tệp từng byte; tệp cũ không còn trong bảng bị xoá.
+//   --ra <thư mục>   ghi vào thư mục khác (không đụng client/ và CREDITS.md)
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { ELEMENT_BY_ID, LEARNABLE_SKILLS, type SkillDef } from "@tien-gioi/shared";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(here, "../../..");
+export const NGUON = path.join(ROOT, "docs/art/tu-lam");
+export const DICH = path.join(ROOT, "client/public/assets/fx-hu");
+const CREDITS = path.join(ROOT, "CREDITS.md");
+export const CREDITS_BAT_DAU = "<!-- AUTO-HU-FX-LIST:START -->";
+export const CREDITS_KET_THUC = "<!-- AUTO-HU-FX-LIST:END -->";
+
+export interface HuNguon {
+  /** Mã trang duyệt, `HU-01`... */
+  ma: string;
+  w: number;
+  h: number;
+  frames: number;
+  chuThich: string;
+}
+export interface HuTo {
+  skillId: string;
+  ma: string;
+  /** Cỡ MỘT khung (px) */
+  w: number;
+  h: number;
+  frames: number;
+  shape: string;
+  element: string;
+}
+export interface HuKeHoach {
+  sheets: HuTo[];
+  loi: string[];
+}
+
+/** Tách "Tên (Hệ, hình): mô tả" -> tên, hệ, hình; không đúng dạng thì `null`. */
+export function tachChuThich(ct: string): { name: string; element: string; shape: string } | null {
+  const m = /^(.+?) \(([^,()]+), ([a-z]+)\)/.exec(ct.normalize("NFC"));
+  return m ? { name: m[1]!.trim(), element: m[2]!.trim(), shape: m[3]! } : null;
+}
+
+/** Bỏ dấu để so tên hệ ("Thủy" / "Thuỷ"). */
+const chuan = (s: string): string =>
+  s
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .toLowerCase();
+
+/** Lập kế hoạch: ánh xạ theo tên + kiểm chéo hệ / hình. THUẦN (không đọc tệp). `loi` rỗng mới được ghi. */
+export function lapKeHoach(
+  nguon: readonly HuNguon[],
+  skills: readonly SkillDef[] = LEARNABLE_SKILLS,
+): HuKeHoach {
+  const theoTen = new Map<string, SkillDef[]>();
+  for (const s of skills) theoTen.set(s.name, [...(theoTen.get(s.name) ?? []), s]);
+  const sheets: HuTo[] = [];
+  const loi: string[] = [];
+  const daDung = new Map<string, string>();
+  for (const n of nguon) {
+    const t = tachChuThich(n.chuThich);
+    if (!t) {
+      loi.push(`${n.ma}: chú thích không đúng dạng "Tên (Hệ, hình): ..."`);
+      continue;
+    }
+    const cands = theoTen.get(t.name) ?? [];
+    if (cands.length === 0) {
+      loi.push(`${n.ma}: không có chiêu học được tên "${t.name}"`);
+      continue;
+    }
+    if (cands.length > 1) {
+      loi.push(
+        `${n.ma}: tên "${t.name}" trùng ${cands.length} chiêu (${cands.map((c) => c.id).join(", ")})`,
+      );
+      continue;
+    }
+    const sk = cands[0]!;
+    const heSkill = ELEMENT_BY_ID[sk.element]?.name ?? String(sk.element);
+    if (chuan(heSkill) !== chuan(t.element))
+      loi.push(`${n.ma}: hệ chú thích "${t.element}" khác hệ chiêu ${sk.id} ("${heSkill}")`);
+    if (sk.shape !== t.shape)
+      loi.push(`${n.ma}: hình chú thích "${t.shape}" khác hình chiêu ${sk.id} ("${sk.shape}")`);
+    const truoc = daDung.get(sk.id);
+    if (truoc) {
+      loi.push(`${n.ma}: chiêu ${sk.id} đã có tờ ${truoc}`);
+      continue;
+    }
+    daDung.set(sk.id, n.ma);
+    if (!/^[a-z][a-z0-9_]*$/.test(sk.id))
+      loi.push(`${n.ma}: id chiêu "${sk.id}" không dùng làm tên tệp được`);
+    sheets.push({
+      skillId: sk.id,
+      ma: n.ma,
+      w: n.w,
+      h: n.h,
+      frames: n.frames,
+      shape: sk.shape,
+      element: sk.element,
+    });
+  }
+  sheets.sort((a, b) => (a.skillId < b.skillId ? -1 : 1));
+  return { sheets, loi };
+}
+
+/** Bảng manifest ghi ra (khoá theo id chiêu, đã sắp). */
+export function manifestHu(sheets: readonly HuTo[]) {
+  return {
+    version: 1,
+    sheets: Object.fromEntries(
+      sheets.map((s) => [
+        s.skillId,
+        { ma: s.ma, w: s.w, h: s.h, frames: s.frames, shape: s.shape, element: s.element },
+      ]),
+    ),
+  };
+}
+
+/** Đọc các mục HU của `manifest.json` trang duyệt (chỉ phương án T, như người dùng đã tick). */
+export function docNguon(dir: string = NGUON): HuNguon[] {
+  const m = JSON.parse(fs.readFileSync(path.join(dir, "manifest.json"), "utf8")) as {
+    ma: Record<
+      string,
+      { phuong_an: { chu: string; chu_thich: string; co_goc: number[]; so_khung: number }[] }
+    >;
+  };
+  const out: HuNguon[] = [];
+  for (const ma of Object.keys(m.ma)
+    .filter((k) => /^HU-\d+$/.test(k))
+    .sort()) {
+    const t = m.ma[ma]!.phuong_an.find((p) => p.chu === "T");
+    if (!t) continue;
+    out.push({ ma, w: t.co_goc[0]!, h: t.co_goc[1]!, frames: t.so_khung, chuThich: t.chu_thich });
+  }
+  return out;
+}
+
+/** Khối CREDITS: danh sách tên tệp (mỗi tệp một token để `check:credits` nhận) + manifest. */
+export function khoiCredits(sheets: readonly HuTo[]): string {
+  return `${CREDITS_BAT_DAU}${sheets.map((s) => `\`${s.skillId}.png\``).join(", ")}, \`manifest.json\`${CREDITS_KET_THUC}`;
+}
+
+export function ghi(
+  dich: string = DICH,
+  nguonDir: string = NGUON,
+  capNhatCredits = true,
+): HuKeHoach {
+  const kh = lapKeHoach(docNguon(nguonDir));
+  if (kh.loi.length > 0) return kh;
+  fs.mkdirSync(dich, { recursive: true });
+  const giu = new Set<string>(["manifest.json"]);
+  for (const s of kh.sheets) {
+    const ten = `${s.skillId}.png`;
+    giu.add(ten);
+    fs.copyFileSync(path.join(nguonDir, s.ma, "T.png"), path.join(dich, ten));
+  }
+  for (const f of fs.readdirSync(dich)) if (!giu.has(f)) fs.rmSync(path.join(dich, f));
+  fs.writeFileSync(
+    path.join(dich, "manifest.json"),
+    `${JSON.stringify(manifestHu(kh.sheets), null, 2)}\n`,
+  );
+  if (capNhatCredits && fs.existsSync(CREDITS)) {
+    const c = fs.readFileSync(CREDITS, "utf8");
+    const i = c.indexOf(CREDITS_BAT_DAU);
+    const j = c.indexOf(CREDITS_KET_THUC);
+    if (i >= 0 && j > i)
+      fs.writeFileSync(
+        CREDITS,
+        c.slice(0, i) + khoiCredits(kh.sheets) + c.slice(j + CREDITS_KET_THUC.length),
+      );
+  }
+  return kh;
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const iRa = process.argv.indexOf("--ra");
+  const ra = iRa >= 0 ? path.resolve(process.argv[iRa + 1] ?? "") : null;
+  const kh = ghi(ra ?? DICH, NGUON, ra === null);
+  if (kh.loi.length > 0) {
+    console.error(`Không đóng gói được (${kh.loi.length} lỗi):\n- ${kh.loi.join("\n- ")}`);
+    process.exit(1);
+  }
+  console.log(`Đã đóng gói ${kh.sheets.length} tờ HU vào ${ra ?? DICH}`);
+}

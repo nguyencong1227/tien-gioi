@@ -458,8 +458,10 @@ export function calculateStaticTextureMemory(assetsDir) {
     for (const entry of entries) {
       const fullPath = path.join(dir, entry.name);
       if (entry.isDirectory()) {
-        // Tờ lớp ngoại hình (`avatar/`) được giải mã ra RAM (`layer-store.ts`), KHÔNG phải texture GPU: tính riêng ở `checkAvatarMemory`
-        if (path.relative(assetsDir, fullPath) !== "avatar") scanTextures(fullPath);
+        // Tờ lớp ngoại hình (`avatar/`) được giải mã ra RAM (`layer-store.ts`), KHÔNG phải texture GPU: tính riêng ở `checkAvatarMemory`.
+        // Tờ hình chiêu HU (`fx-hu/`, #2869) tải LƯỜI vào kho LRU theo bậc (không nằm sẵn trong VRAM cả 93 tờ): tính riêng ở `checkHuFxMemory`, ca xấu nhất theo bậc.
+        const rel = path.relative(assetsDir, fullPath);
+        if (rel !== "avatar" && rel !== "fx-hu") scanTextures(fullPath);
       } else if (entry.isFile()) {
         const ext = path.extname(entry.name).toLowerCase();
         if (ext === ".png" || ext === ".webp") {
@@ -513,6 +515,42 @@ export function calculateStaticTextureMemory(assetsDir) {
     items,
     totalBytes,
     totalMb,
+  };
+}
+
+/**
+ * Mặc định khi `perf-budget.json` không khai `static.huFx` (A chốt ở #2869: kho LRU theo bậc, bậc Thấp nạp nửa độ phân giải = 1/4 số điểm ảnh). Số tờ giữ lại phải khớp
+ * `HU_STORE_CAP_BY_TIER` / `HU_LOW_SCALE` ở `client/src/gfx/fx/hu-store.ts` (`hu-store.test.ts` canh).
+ */
+export const DEFAULT_HU_FX_LIMITS = {
+  capByTier: { low: 6, mid: 16, high: 24, ultra: 24 },
+  lowScale: 0.25,
+};
+
+/**
+ * Bộ nhớ texture CA XẤU NHẤT của kho tờ hình chiêu HU (`assets/fx-hu/`) theo bậc: kho giữ tối đa `capByTier[bậc]` tờ, ca xấu nhất là các tờ LỚN NHẤT nằm cùng lúc;
+ * bậc Thấp nhân `lowScale` (nạp nửa độ phân giải). Cộng vào VRAM ca xấu nhất qua `tierExtraBytes`. Thiếu manifest thì 0.
+ * @returns {{ sheetCount: number, totalMb: number, bytesByTier: Record<string, number> }}
+ */
+export function checkHuFxMemory(assetsDir, limits = DEFAULT_HU_FX_LIMITS) {
+  const file = path.join(assetsDir, "fx-hu", "manifest.json");
+  const sizes = [];
+  if (fs.existsSync(file)) {
+    const m = JSON.parse(fs.readFileSync(file, "utf8"));
+    for (const e of Object.values(m.sheets ?? {})) sizes.push(e.w * e.frames * e.h * 4);
+  }
+  const MB = 1024 * 1024;
+  sizes.sort((a, b) => b - a);
+  const bytesByTier = Object.fromEntries(
+    Object.entries(limits.capByTier).map(([tier, cap]) => {
+      const raw = sizes.slice(0, cap).reduce((a, b) => a + b, 0);
+      return [tier, Math.round(tier === "low" ? raw * limits.lowScale : raw)];
+    }),
+  );
+  return {
+    sheetCount: sizes.length,
+    totalMb: Number((sizes.reduce((a, b) => a + b, 0) / MB).toFixed(2)),
+    bytesByTier,
   };
 }
 
@@ -1178,6 +1216,7 @@ export function checkPerfBudget(opts = {}) {
 
   // 3b. Ngoại hình theo lớp: trần RAM cho tờ đã giải mã; trang ghép (VRAM) cộng vào ca xấu nhất ở mục 5
   const avatar = checkAvatarMemory(assetsDir, budget.static.avatar ?? DEFAULT_AVATAR_LIMITS);
+  const huFx = checkHuFxMemory(assetsDir, budget.static.huFx ?? DEFAULT_HU_FX_LIMITS);
   if (!avatar.retainedOk) {
     errors.push(
       avatar.storeCapMb === null
@@ -1214,7 +1253,12 @@ export function checkPerfBudget(opts = {}) {
     staticTextureBytes: texture.totalBytes,
     packs: packs.packs,
     tierLimits,
-    tierExtraBytes: avatar.pageBytesByTier,
+    tierExtraBytes: Object.fromEntries(
+      Object.keys({ ...avatar.pageBytesByTier, ...huFx.bytesByTier }).map((t) => [
+        t,
+        (avatar.pageBytesByTier[t] ?? 0) + (huFx.bytesByTier[t] ?? 0),
+      ]),
+    ),
     motionPacks: readMotionPackList(motionListPath),
   });
   if (!worstCaseTexture.ok) {
@@ -1229,6 +1273,7 @@ export function checkPerfBudget(opts = {}) {
     aiAssets,
     texture: { ...texture, limitMb: textureLimitMb, ok: textureOk },
     avatar,
+    huFx,
     packs,
     worstCaseTexture,
     errors,
@@ -1323,6 +1368,15 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       );
     }
 
+    console.log(`\n3c. Tờ hình chiêu HU (tải lười, kho LRU theo bậc; ca xấu nhất cộng vào mục 5):`);
+    console.log(
+      `   • ${res.huFx.sheetCount} tờ, nếu nạp hết ${res.huFx.totalMb} MB RGBA (KHÔNG bao giờ nạp hết). Ca xấu nhất theo bậc: ${Object.entries(
+        res.huFx.bytesByTier,
+      )
+        .map(([t, b]) => `${t} ${(b / 1048576).toFixed(2)} MB`)
+        .join(", ")}`,
+    );
+
     console.log(`\n4. Các gói tài nguyên tải theo nhu cầu (Packs):`);
     if (res.packs.packs.length === 0) {
       console.log(`   ✓ Chưa có gói tải nào trong client/public/packs/ (manifest rỗng là hợp lệ).`);
@@ -1337,7 +1391,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.log(`\n5. Bộ nhớ Texture ca xấu nhất theo bậc đồ hoạ (Worst-case VRAM):`);
     for (const [tier, r] of Object.entries(res.worstCaseTexture.tiers)) {
       console.log(
-        `   ${r.ok ? "✓" : "✗"} Bậc ${tier}: ${r.totalMb} MB (Tĩnh: ${r.staticMb} MB + Gói: ${r.packMb} MB + Trang ghép ngoại hình: ${((res.avatar.pageBytesByTier[tier] ?? 0) / 1048576).toFixed(2)} MB) / Ngân sách: <= ${r.limitMb} MB`,
+        `   ${r.ok ? "✓" : "✗"} Bậc ${tier}: ${r.totalMb} MB (Tĩnh: ${r.staticMb} MB + Gói: ${r.packMb} MB + Trang ghép ngoại hình: ${((res.avatar.pageBytesByTier[tier] ?? 0) / 1048576).toFixed(2)} MB + Kho tờ chiêu HU: ${((res.huFx.bytesByTier[tier] ?? 0) / 1048576).toFixed(2)} MB) / Ngân sách: <= ${r.limitMb} MB`,
       );
     }
 
