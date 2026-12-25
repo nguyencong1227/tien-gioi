@@ -496,6 +496,27 @@ async function main() {
     ok("ba vòng mưa ở đúng ba tâm; warn sai bán kính bị bỏ");
     await idle();
 
+    // ---------------- Ca 5b: chiêu bị huỷ (bossPhase) thì KHÔNG nổ hình ----------------
+    out("\n--- Ca 5b: trùm sang giai đoạn mới giữa lúc vận chiêu: hình chiêu chưa nổ bị huỷ ---");
+    await asBoss("mang");
+    const A7 = abil("mang", "quat_duoi");
+    const p7 = await bossPos();
+    await sendFx({
+      kind: "bossCast",
+      by: monId,
+      x: p7.x,
+      y: p7.y,
+      ability: "quat_duoi",
+      ms: A7.telegraphMs + 500,
+      angle: 0.2,
+    });
+    await sleep(250);
+    await sendFx({ kind: "bossPhase", by: monId, x: p7.x, y: p7.y, phase: 1 });
+    await sleep(A7.telegraphMs + 900); // quá giờ nổ
+    must((await sprites()).length === 0, "chiêu bị huỷ: không có sprite CT");
+    must((await stats()).pending === 0, "chiêu bị huỷ: không còn mục chờ");
+    ok("bossPhase giữa lúc vận: hình chiêu không nổ");
+
     // ---------------- Ca 6: bộ nhớ + lỗi ----------------
     out("\n--- Ca 6: bộ nhớ texture CT và lỗi console ---");
     const ctTex = (await ev(
