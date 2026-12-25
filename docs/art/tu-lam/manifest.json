@@ -4474,6 +4474,144 @@
         }
       ]
     },
+    "KN-07": {
+      "doi_tuong": "Khoảnh khắc: đi vào cổng",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KN-07/T.png",
+          "chu_thich": "Khoảnh khắc: đi vào cổng: tơ sáng dệt thành kén quanh người, kén khép dần thành một khe sáng đứng rồi chụm lại một điểm và tắt",
+          "co_goc": [84, 112],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 90,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KN-08": {
+      "doi_tuong": "Khoảnh khắc: bước ra khỏi cổng",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KN-08/T.png",
+          "chu_thich": "Khoảnh khắc: bước ra khỏi cổng: một khe sáng hé ra, hai vạt màn sáng vén sang hai bên, người bước ra, gợn sáng lan trước mũi chân",
+          "co_goc": [100, 114],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 90,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KN-09": {
+      "doi_tuong": "Khoảnh khắc: nhặt đồ hiếm (tím)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KN-09/T.png",
+          "chu_thich": "Khoảnh khắc: nhặt đồ hiếm (tím): viên tinh thạch tím bật khỏi mặt đất, lượn lên trên đầu, loé bốn cánh sao rồi rã thành bụi sáng",
+          "co_goc": [72, 104],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 80,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KN-10": {
+      "doi_tuong": "Khoảnh khắc: nhặt đồ hiếm (cam)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KN-10/T.png",
+          "chu_thich": "Khoảnh khắc: nhặt đồ hiếm (cam): bảo châu cam bay lên đỉnh đầu, sau lưng xoè quạt hào quang mười một tia, hai dải lụa vàng tung sang hai bên",
+          "co_goc": [108, 128],
+          "so_khung": 9,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 9,
+              "ms": 100,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KN-11": {
+      "doi_tuong": "Khoảnh khắc: nhận nhiệm vụ",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KN-11/T.png",
+          "chu_thich": "Khoảnh khắc: nhận nhiệm vụ: cuộn trục rơi xuống trên đầu, mở ngang, nét mực hiện dần, cuộn lại rồi bay vào ngực áo",
+          "co_goc": [64, 100],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 90,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KN-12": {
+      "doi_tuong": "Khoảnh khắc: trả nhiệm vụ",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KN-12/T.png",
+          "chu_thich": "Khoảnh khắc: trả nhiệm vụ: tờ trục treo đứng, ấn son đóng xuống để lại dấu đỏ có nét đánh dấu xong, tờ trục hoá sao vàng",
+          "co_goc": [64, 120],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 90,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "KT-01": {
       "doi_tuong": "Họ Xà: xuất hiện",
       "nhom": "T",
