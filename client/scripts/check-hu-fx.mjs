@@ -1,0 +1,372 @@
+/* global console, process, Buffer */
+// Kiểm HÌNH CHIÊU VẼ RIÊNG (HU, #2869 lát 2a) trong Chrome THẬT (`?skills=mock`, không cần máy chủ): phát tin `fx` kiểu `cast` qua ĐÚNG đường tin nhắn của cảnh (mock room `emit`)
+// rồi đọc SPRITE THẬT của `scene.hu` (`HuLayer`) và kho tờ `scene.huTex`. Khẳng định, ở bậc Cao VÀ bậc Thấp:
+//   - tờ nạp lười thật từ `client/dist/assets/fx-hu/` (bậc Thấp nạp NỬA độ phân giải, khoá texture `hu-<id>-h-<n>`; bậc Cao nguyên);
+//   - chiêu của mình có tờ: phát ĐÚNG MỘT sprite (hiện, tỉ lệ dương, đúng texture, quanh người dùng) và hạt VẪN phát; sprite được trả về pool khi hết khung;
+//   - hình `ground` nằm DƯỚI hình khác và dưới 0 (dưới lớp báo trước đòn);
+//   - chiêu hình tức thời KHÔNG có tờ (`thanh_minh_phong_kinh`): không sprite nào, hạt vẫn phát;
+//   - đông người: 14 người khác cùng tung chiêu chỉ phát tối đa `HU_OTHERS_MAX[bậc]` hình (Thấp 2, Cao 10), phần còn lại tính `limited` và vẫn có hạt; chiêu của MÌNH sau đó vẫn phát;
+//   - bậc Thấp: kho giữ tối đa 2 tờ dù xin 3 tờ khác nhau;
+//   - giảm chuyển động (`tg_reduced_motion=1`): không sprite, `limited` tăng, hạt vẫn phát;
+//   - không lỗi JS trên trang. Có thể chụp ảnh: `--shots <thư mục>`.
+// Phục vụ `client/dist` bằng máy chủ tĩnh của script: chạy `npm run build -w client` trước.
+//   node client/scripts/check-hu-fx.mjs [--shots /tmp/tg-b-shots] [--slow-frame <ms>]
+// ĐO TRONG TRANG, MỘT LƯỢT CHẠY cho mỗi ca (phát tin + đọc `hu.stats()` / sprite / `__fx.stats()` đồng bộ trong CÙNG một `Runtime.evaluate`): máy tải cao làm trang đứng hình giữa hai lệnh CDP,
+// ghép nhiều lệnh rời nhau cho kết quả sai. Chờ THEO ĐIỀU KIỆN (`waitUntilTrue`, `frames(n)`), không `sleep` cố định; `--slow-frame <ms>` (hoặc `TG_SLOW_FRAME_MS`) giả lập khung chậm.
+import fs from "node:fs";
+import http from "node:http";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import WebSocket from "ws";
+import { freePort } from "./free-port.mjs";
+import { launchChrome } from "./chrome-launch.mjs";
+import { waitUntilTrue } from "./chrome-wait.mjs";
+import { slowFrameMs, slowFrameSource } from "./slow-frame.mjs";
+
+const __filename = fileURLToPath(import.meta.url);
+const DIST = path.join(path.resolve(path.dirname(__filename), "../.."), "client/dist");
+const argOf = (name, dflt) => {
+  const i = process.argv.indexOf(name);
+  return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : dflt;
+};
+if (!fs.existsSync(path.join(DIST, "assets/fx-hu/manifest.json")))
+  throw new Error(
+    "Chưa có client/dist (hoặc thiếu assets/fx-hu): chạy `npm run build -w client` trước.",
+  );
+const MIMES = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "application/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json",
+  ".png": "image/png",
+  ".webp": "image/webp",
+  ".svg": "image/svg+xml",
+};
+const server = http.createServer((req, res) => {
+  const urlPath = req.url.split("?")[0];
+  let filePath = path.join(DIST, urlPath === "/" ? "index.html" : urlPath);
+  if (!fs.existsSync(filePath)) filePath = path.join(DIST, "index.html");
+  try {
+    res.writeHead(200, {
+      "Content-Type": MIMES[path.extname(filePath)] || "application/octet-stream",
+    });
+    res.end(fs.readFileSync(filePath));
+  } catch {
+    res.writeHead(404);
+    res.end();
+  }
+});
+const HTTP_PORT = await freePort();
+await new Promise((r) => server.listen(HTTP_PORT, "127.0.0.1", r));
+const BASE_URL = `http://127.0.0.1:${HTTP_PORT}`;
+const SHOTS = argOf("--shots", "");
+
+/** Chiêu có tờ HU: nón (depth theo y), vùng đặt đất (depth cố định dưới lớp báo trước), ba chiêu để thử trần kho. */
+const CONE = ["hoa_van_kiem", "cone"];
+const GROUND = ["cuu_cung_khon_sat", "ground"];
+const THREE = ["hoa_van_kiem", "ung_trao", "bon_thach_quyen"];
+/** Chiêu hình tức thời KHÔNG có tờ HU (đối chứng: chỉ hạt). */
+const NO_SHEET = "thanh_minh_phong_kinh";
+/** Khớp `HU_OTHERS_MAX` (hu-fx.ts) và `HU_STORE_CAP_BY_TIER` (hu-store.ts); test đơn vị của hai tệp đó canh số gốc. */
+const OTHERS_MAX = { low: 2, high: 10 };
+const STORE_CAP = { low: 2, high: 24 };
+const HU_GROUND_DEPTH = -4.5;
+
+let launched = null;
+let failures = 0;
+const check = (ok, msg) => {
+  console.log(`  ${ok ? "✓" : "✗"} ${msg}`);
+  if (!ok) failures++;
+};
+try {
+  launched = await launchChrome({ name: "hu-fx", extraArgs: [] });
+  const ws = new WebSocket(launched.page.webSocketDebuggerUrl);
+  await new Promise((res, rej) => {
+    ws.onopen = res;
+    ws.onerror = rej;
+  });
+  let nextId = 1;
+  const pending = new Map();
+  let pageErrors = 0;
+  ws.onmessage = (e) => {
+    const msg = JSON.parse(e.data);
+    if (msg.method === "Runtime.exceptionThrown") pageErrors++;
+    if (msg.id && pending.has(msg.id)) {
+      pending.get(msg.id)(msg);
+      pending.delete(msg.id);
+    }
+  };
+  const send = (method, params = {}) =>
+    new Promise((resolve) => {
+      const id = nextId++;
+      pending.set(id, resolve);
+      ws.send(JSON.stringify({ id, method, params }));
+    });
+  const evalJs = async (expression) => {
+    const r = await send("Runtime.evaluate", {
+      expression,
+      returnByValue: true,
+      awaitPromise: true,
+    });
+    if (r.result?.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails));
+    return r.result?.result?.value;
+  };
+  const frames = (n) =>
+    evalJs(
+      `new Promise((r) => { let k = ${n}; const f = () => (--k <= 0 ? r(1) : requestAnimationFrame(f)); requestAnimationFrame(f); })`,
+    );
+  const until = (probe, ms = 30000) => waitUntilTrue(async () => Boolean(await probe()), ms, 60);
+  await send("Runtime.enable");
+  await send("Page.enable");
+  let scriptId = null;
+  const open = async (quality, reduced) => {
+    if (scriptId) await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: scriptId });
+    const r = await send("Page.addScriptToEvaluateOnNewDocument", {
+      source: `try{localStorage.setItem('tg_newbie_guide_dismissed','1');localStorage.setItem('tg_quality','${quality}');${
+        reduced
+          ? "localStorage.setItem('tg_reduced_motion','1')"
+          : "localStorage.setItem('tg_reduced_motion','0')"
+      }}catch(e){}${slowFrameSource(slowFrameMs())}`,
+    });
+    scriptId = String(r.result?.identifier ?? "");
+    await send("Emulation.setDeviceMetricsOverride", {
+      width: 1280,
+      height: 720,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
+    await send("Page.navigate", { url: `${BASE_URL}/?skills=mock&n=4&debug=1` });
+    check(
+      await until(
+        () =>
+          evalJs(
+            "Boolean(window.__scene && window.__scene.me && window.__scene.me() && window.__fx && window.__scene.hu && window.__scene.huTex)",
+          ),
+        60000,
+      ),
+      `cảnh mock sẵn sàng (bậc ${quality}${reduced ? ", giảm chuyển động" : ""}): có HuLayer + kho tờ`,
+    );
+    await frames(10);
+    await evalJs(`(() => { const sc = window.__scene, me = sc.me(), t = sc.map.townPx;
+      me.x = t.x; me.y = t.y; sc.predX = me.x; sc.predY = me.y; sc.pending.length = 0; sc.cameras.main.centerOn(me.x, me.y); return 1; })()`);
+    await frames(8);
+  };
+  /**
+   * Xin nạp `skills` (ưu tiên của mình, như lần dùng chiêu đầu) rồi chờ tới khi MỌI tờ đã nạp xong. Dùng `request` chứ không phải `hu.prefetch`: thanh chiêu của người chơi mock
+   * đã tự tải sẵn đủ trần kho của bậc (Thấp 2 tờ) nên `prefetch` thêm bị bỏ qua theo thiết kế (không gỡ tờ của thanh để nạp tờ khác).
+   */
+  const preload = async (skills) => {
+    await evalJs(
+      `(() => { for (const [id] of ${JSON.stringify(skills)}) window.__scene.huTex.request(id, 2); return 1; })()`,
+    );
+    return until(
+      () =>
+        evalJs(
+          `${JSON.stringify(skills.map(([id]) => id))}.every((id) => Boolean(window.__scene.huTex.get(id)))`,
+        ),
+      30000,
+    );
+  };
+  /**
+   * Phát MỘT lô tin `fx` cast trong CÙNG lượt chạy rồi đọc: số tăng của `hu.stats()`, hạt nhận (`__fx.stats().admitted`) và các sprite HU đang hiện.
+   * `casts`: [{ skill, by: "me" | chuỗi, dx?, dy?, angle? }]. Trả số liệu TỨC THÌ ngay sau phát (trước mọi khung hình).
+   */
+  const burst = (casts) =>
+    evalJs(`(() => {
+      const sc = window.__scene; sc.cameras.main.centerOn(sc.predX, sc.predY);
+      window.__fx.clear();
+      const h0 = sc.hu.stats(), a0 = window.__fx.stats().admitted;
+      for (const c of ${JSON.stringify(casts)}) {
+        sc.room.emit("fx", { kind: "cast", by: c.by === "me" ? sc.sid : c.by, skill: c.skill,
+          x: sc.predX + (c.dx ?? 0), y: sc.predY + (c.dy ?? 0), angle: c.angle ?? 0, range: c.range ?? 150 });
+      }
+      const h1 = sc.hu.stats(), a1 = window.__fx.stats().admitted;
+      const sprites = sc.children.list
+        .filter((o) => o.type === "Sprite" && o.visible && typeof o.texture?.key === "string" && o.texture.key.startsWith("hu-"))
+        .map((o) => ({ key: o.texture.key, depth: o.depth, scale: o.scaleX, x: o.x, y: o.y, dx: o.x - sc.predX, dy: o.y - sc.predY }));
+      return { played: h1.played - h0.played, limited: h1.limited - h0.limited, notReady: h1.notReady - h0.notReady,
+        active: h1.active, admitted: a1 - a0, sprites, px: sc.predX, py: sc.predY };
+    })()`);
+  /** Chờ tới khi mọi hình HU đã trả về pool (`active === 0`) và dọn hạt cũ. */
+  const settle = async () => {
+    await until(() => evalJs("window.__scene.hu.stats().active === 0"), 20000);
+    await evalJs("window.__fx.clear(); 0");
+    await frames(3);
+    await until(async () => (await evalJs("window.__fx.stats().liveParticles")) === 0);
+  };
+  const shot = async (name) => {
+    if (!SHOTS) return;
+    const png = await send("Page.captureScreenshot", {
+      format: "png",
+      clip: { x: 390, y: 210, width: 500, height: 300, scale: 2 },
+    });
+    fs.mkdirSync(SHOTS, { recursive: true });
+    fs.writeFileSync(path.join(SHOTS, `hu-${name}.png`), Buffer.from(png.result.data, "base64"));
+  };
+
+  for (const q of ["high", "low"]) {
+    console.log(`--- bậc ${q === "high" ? "Cao" : "Thấp"} ---`);
+    await open(q, false);
+    const tier = await evalJs("document.documentElement.dataset.quality");
+    check(tier === q, `đã ghim bậc chất lượng ${q} (data-quality=${tier})`);
+    check(
+      await preload([CONE, GROUND]),
+      "tờ HU nạp lười thật từ máy chủ tĩnh: hoa_van_kiem + cuu_cung_khon_sat",
+    );
+    const tex = JSON.parse(
+      await evalJs(`JSON.stringify((() => { const t = window.__scene.huTex.get("hoa_van_kiem");
+        return { key: t.key, half: t.half, fw: t.frameW, fh: t.frameH, w: t.info.w, h: t.info.h, frames: t.info.frames,
+          alive: window.__scene.textures.exists(t.key) }; })())`),
+    );
+    check(tex.alive, `texture ${tex.key} có trong bộ nhớ ảnh của cảnh`);
+    if (q === "low") {
+      check(
+        tex.half && /^hu-hoa_van_kiem-h-\d+$/.test(tex.key) && tex.fw === Math.round(tex.w / 2),
+        `bậc Thấp nạp NỬA độ phân giải (${tex.fw}x${tex.fh} so với ${tex.w}x${tex.h}, khoá ${tex.key})`,
+      );
+    } else {
+      check(
+        !tex.half && /^hu-hoa_van_kiem-\d+$/.test(tex.key) && tex.fw === tex.w && tex.fh === tex.h,
+        `bậc Cao nạp nguyên độ phân giải (${tex.fw}x${tex.fh}, khoá ${tex.key})`,
+      );
+    }
+
+    await settle();
+    const c1 = await burst([{ skill: CONE[0], by: "me" }]);
+    check(
+      c1.played === 1 && c1.sprites.length === 1 && c1.sprites[0].key === tex.key,
+      `chiêu của mình có tờ: phát ĐÚNG 1 sprite đúng texture (played ${c1.played}, ${c1.sprites.length} sprite)`,
+    );
+    const sp = c1.sprites[0];
+    check(
+      sp && sp.scale > 0 && Math.hypot(sp.dx, sp.dy) < 400,
+      `sprite hiện, tỉ lệ dương (${sp?.scale?.toFixed(2)}), quanh người dùng (lệch ${Math.round(Math.hypot(sp?.dx ?? 0, sp?.dy ?? 0))} px)`,
+    );
+    check(
+      c1.admitted >= 1,
+      `hạt VẪN phát cùng hình (nhận ${c1.admitted} điểm hạt, không bị sprite thay thế)`,
+    );
+    await frames(2);
+    await shot(`${q}-non`);
+    check(
+      await until(() => evalJs("window.__scene.hu.stats().active === 0"), 20000),
+      "hết khung thì sprite được trả về pool (active 0)",
+    );
+    const pooled = await evalJs("window.__scene.hu.stats().pooled");
+    check(pooled >= 1, `sprite được giữ lại để dùng lại (pool ${pooled})`);
+
+    await settle();
+    const both = await burst([
+      { skill: CONE[0], by: "me", angle: Math.PI },
+      { skill: GROUND[0], by: "me" },
+    ]);
+    const gs = both.sprites.filter((s) => s.depth === HU_GROUND_DEPTH);
+    const ns = both.sprites.filter((s) => s.depth !== HU_GROUND_DEPTH);
+    check(
+      both.played === 2 && gs.length === 1 && ns.length === 1,
+      `nón + vùng đặt đất cùng lúc: 2 sprite (played ${both.played})`,
+    );
+    check(
+      gs.length === 1 && gs[0].depth < 0 && ns.length === 1 && gs[0].depth < ns[0].depth,
+      `hình ground nằm DƯỚI (độ sâu ${gs[0]?.depth}, dưới 0) và dưới hình nón (${ns[0]?.depth})`,
+    );
+    await frames(2);
+    await shot(`${q}-non-dat`);
+
+    await settle();
+    const ns0 = await burst([{ skill: NO_SHEET, by: "me" }]);
+    check(
+      ns0.played === 0 && ns0.sprites.length === 0 && ns0.admitted >= 1,
+      `chiêu hình tức thời KHÔNG có tờ (${NO_SHEET}): 0 sprite, hạt vẫn phát (nhận ${ns0.admitted})`,
+    );
+
+    await settle();
+    const bots = Array.from({ length: 14 }, (_, i) => ({
+      skill: CONE[0],
+      by: `mock-bot-${i + 1}`,
+    }));
+    const crowd = await burst(bots);
+    const max = OTHERS_MAX[q];
+    check(
+      crowd.played === max && crowd.limited === 14 - max && crowd.sprites.length === max,
+      `14 người khác cùng tung chiêu: chỉ ${crowd.played} hình (trần ${max}), ${crowd.limited} bị cổng từ chối`,
+    );
+    const minPoints = q === "high" ? 14 : 1; // bậc Thấp: ngân sách emitter 4 nên chỉ cần còn hạt
+    check(
+      crowd.admitted >= minPoints,
+      `đông người vẫn có hạt (nhận ${crowd.admitted} điểm hạt cho 14 chiêu, tối thiểu ${minPoints})`,
+    );
+    const mine2 = await burst([{ skill: CONE[0], by: "me" }]);
+    check(
+      mine2.played === 1,
+      `chiêu của MÌNH vẫn phát khi hình của người khác đã đủ trần (played ${mine2.played})`,
+    );
+    await shot(`${q}-dong-nguoi`);
+    await settle();
+
+    if (q === "high") {
+      // như đổi bản đồ: kho bị dọn, lần dùng ĐẦU chỉ có hạt (tờ chưa nạp), nạp xong thì lần SAU có hình với khoá texture MỚI
+      const keyBefore = await evalJs("window.__scene.huTex.get('hoa_van_kiem').key");
+      await evalJs("window.__scene.hu.clear(); window.__scene.huTex.clear(); 0");
+      const first = await burst([{ skill: CONE[0], by: "me" }]);
+      check(
+        first.played === 0 &&
+          first.sprites.length === 0 &&
+          first.notReady === 1 &&
+          first.admitted >= 1,
+        `sau khi dọn kho: lần dùng đầu chưa có hình, chỉ hạt (played ${first.played}, notReady ${first.notReady}, hạt ${first.admitted})`,
+      );
+      check(await preload([CONE]), "tờ được nạp lại sau khi bị xin");
+      await settle();
+      const again = await burst([{ skill: CONE[0], by: "me" }]);
+      const keyAfter = await evalJs("window.__scene.huTex.get('hoa_van_kiem').key");
+      check(
+        again.played === 1 && keyAfter !== keyBefore,
+        `nạp xong thì lần sau có hình, khoá texture MỚI (${keyBefore} -> ${keyAfter})`,
+      );
+      await settle();
+    }
+
+    if (q === "low") {
+      await evalJs(
+        `(() => { for (const id of ${JSON.stringify(THREE)}) window.__scene.huTex.request(id, 2); return 1; })()`,
+      );
+      await until(() => evalJs("window.__scene.huTex.stats().loads >= 3"), 30000);
+      await frames(6);
+      const st = JSON.parse(await evalJs("JSON.stringify(window.__scene.huTex.stats())"));
+      check(
+        st.resident <= STORE_CAP[q],
+        `bậc Thấp: xin 3 tờ khác nhau, kho vẫn giữ tối đa ${STORE_CAP[q]} (resident ${st.resident}, nạp ${st.loads}, bỏ ${st.evictions})`,
+      );
+    }
+  }
+
+  console.log("--- giảm chuyển động (bậc Cao) ---");
+  await open("high", true);
+  await settle();
+  const rm = await burst([{ skill: CONE[0], by: "me" }]);
+  check(
+    rm.played === 0 && rm.sprites.length === 0,
+    `giảm chuyển động: KHÔNG sprite (played ${rm.played}, ${rm.sprites.length} sprite)`,
+  );
+  check(rm.admitted >= 1, `giảm chuyển động: hạt vẫn phát (nhận ${rm.admitted})`);
+  // hiện tại `play` vẫn xin tải tờ cả khi giảm chuyển động (A góp ý ở #2918, sẽ sửa ở lát 2b): chờ tải xong rồi dùng lần nữa vẫn KHÔNG phát hình, tính `limited`
+  await until(() => evalJs("Boolean(window.__scene.huTex.get('hoa_van_kiem'))"), 15000);
+  await settle();
+  const rm2 = await burst([{ skill: CONE[0], by: "me" }]);
+  check(
+    rm2.played === 0 && rm2.limited === 1 && rm2.sprites.length === 0 && rm2.admitted >= 1,
+    `giảm chuyển động, tờ đã nạp: vẫn KHÔNG sprite, tính limited, hạt vẫn phát (played ${rm2.played}, limited ${rm2.limited}, hạt ${rm2.admitted})`,
+  );
+
+  check(pageErrors === 0, `không có lỗi JS trên trang (${pageErrors})`);
+  ws.close();
+} catch (err) {
+  console.error(err);
+  failures++;
+} finally {
+  await launched?.close();
+  server.close();
+}
+console.log(failures === 0 ? "\nTẤT CẢ ĐẠT" : `\n${failures} LỖI`);
+process.exit(failures === 0 ? 0 : 1);
