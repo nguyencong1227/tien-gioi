@@ -305,6 +305,20 @@ describe("áo choàng 29-30", () => {
     60000,
   );
 
+  it.each(CO)("%s: mũ góc chéo không có điểm nào rời khỏi mũ", (_i, S) => {
+    for (const d of ["down_right", "up_right"])
+      for (const m of TP.MA_MU_TP14) {
+        const p = diem(muTile(S, d, m).paint());
+        const o = new Set(p.map((q) => `${q[0]},${q[1]}`));
+        for (const [x, y] of p) {
+          let ke = -1;
+          for (const i of [-1, 0, 1])
+            for (const j of [-1, 0, 1]) if (o.has(`${x + i},${y + j}`)) ke++;
+          expect(ke, `mũ ${m} ${d} (${x},${y})`).toBeGreaterThan(0);
+        }
+      }
+  });
+
   it.each(CO)("%s: góc chéo trước: mặt ong và mặt cú dời về phía quay", (_i, S) => {
     const giua = (m: string, d: string, r: string) => {
       const p = cua(diem(muTile(S, d, m).paint()), r);

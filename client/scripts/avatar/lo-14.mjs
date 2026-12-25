@@ -88,8 +88,10 @@ export const MAT_LO_14 = {
     // hai tròng đen đặc nối nhau bằng cầu kính liền qua sống mũi, đuôi mỗi tròng là càng kính bạc tách kính khỏi tóc mai (N: bản đầu giống mắt to đen)
     them(c) {
       for (const [x, s] of c.trong) {
+        const xa = c.cheo && s > 0; // tròng bên xa hẹp hơn một điểm
         for (let v = 0; v <= c.day; v++)
-          for (let i = 0; i < 3; i++) if (v < c.day || i < 2) c.cham(x + s * i, v, GRIP, 3);
+          for (let i = 0; i < 3; i++)
+            if (v < c.day ? !(v && xa && i === 2) : i < (xa ? 1 : 2)) c.cham(x + s * i, v, GRIP, 3);
         for (const i of [2, 3]) c.cham(x + s * i, 0, WHITE, i === 2 ? 0 : 2);
       }
       const X = [...c.giua, ...c.trong.map((q) => q[0])];

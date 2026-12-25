@@ -59,9 +59,8 @@ export const OUTFITS_TP14 = {
     cuff: true,
     nam: { sleeve: { len: 0.9, flare: 2 }, skirt: vat(2.2) },
     nu: { sleeve: { len: 0.94, flare: 2.8 }, skirt: vatNu(3) },
-    ve(L, S, J, { yW, bottom }) {
+    ve(L, S, J, { bottom }) {
       const cx = Math.round(J.hipC.x);
-      const cao = bottom - yW;
       qua(L, [PART.SKIRT], (x, y, p, r) => {
         if (r === MAIN) L.decal(x, y, MAIN, p, 2);
       });
