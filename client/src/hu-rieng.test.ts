@@ -1829,7 +1829,7 @@ describe("LÔ 100 (#2870), sáu chiêu Hóa Thần: nét nhận dạng từng ch
     // cắt dọc ở x = 76: năm vết tách rời
     expect(doan(khung("HU-104", 5), "cot", 76, (c, a) => rach(c, a, 0, 0))).toBe(5);
     expect(do1("HU-104", 2, rach).n).toBe(0);
-    const nhua = (k: number) => do1("HU-104", k, mau(80, 0x9c4cd8)).n;
+    const nhua = (k: number) => do1("HU-104", k, mau(50, 0x9c4cd8)).n;
     for (const k of [5, 6, 7]) expect(nhua(k), `khung ${k}`).toBeGreaterThan(nhua(k - 1) * 1.3);
   });
   it("HU-105 Oán Hồn Xuy Phong: bùa cháy ngắn dần, BẢY đầu hồn tuôn ra xa dần, dấu răng chỉ hiện sau khi cắn", () => {

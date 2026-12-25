@@ -8,12 +8,12 @@ import {
   cung,
   dan,
   doi,
-  em,
   gay,
   giot,
   kep,
   khuc,
   Man,
+  moTren,
   mang,
   net,
   nhieu,
@@ -756,14 +756,14 @@ function cuuTieuThanLoi(k) {
       );
     }
   }
-  return m;
+  return moTren(m, 5);
 }
 
 /** HU-104 Tử Trúc Phi Diệp: bụi TRÚC TÍM mọc bên người, uốn cong như cung rồi bật, NĂM LÁ TRÚC dài như kiếm bay xoè; nơi lá qua để lại vết rạch rỉ nhựa tím không khép. */
 function tuTrucPhiDiep(k) {
   const m = new Man(134, 186);
   const [nx, ny] = [6, 93];
-  const mo = [1, 1, 1, 1, 1, 1, 0.85, 0.4][k];
+  const mo = [1, 1, 1, 1, 1, 1, 0.8, 0.3][k];
   const LA = [0xf4dcff, 0xbc84ec, 0x7c44b4, 0x301450];
   const HUONG = [-0.74, -0.37, 0, 0.37, 0.74];
   // ba thân trúc: đốt sáng, uốn về sau (trái) rồi bật tới trước
