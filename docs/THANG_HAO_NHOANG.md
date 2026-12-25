@@ -2,7 +2,7 @@
 
 Quy tắc của người dùng: chiêu ở cấp càng cao, hoặc học được ở tu vi càng cao, thì càng hào nhoáng. Tài liệu này là hợp đồng giữa A (dữ liệu, tin nhắn), B (lớp hiệu ứng, #2840) và I (hình). Số dưới đây là **số khởi điểm**: đo rồi chỉnh, giữ nguyên thứ tự tăng dần.
 
-Làm SAU khi 93 hình HU đã vào game (#2840). **Tiến độ (25/12):** lát 1 `spectacleOf` (#2928) và lát 2 nối vào đường dùng chiêu (#2945: cỡ hạt theo bậc + tầng, rung màn bậc 4 trở lên, chỉ chiêu của mình) ĐÃ vào `main`. Người dùng đã duyệt `BC-01..16`. Lát 3a: quầng chân + vành + vành tầng (`client/src/gfx/fx/aura.ts`). Lát 3b: chớp tại chỗ (đạn bay chưa chớp: client chưa biết chỗ chạm thật). Còn dư ảnh, trận, đáp đòn.
+Làm SAU khi 93 hình HU đã vào game (#2840). **Tiến độ (25/12):** lát 1 `spectacleOf` (#2928) và lát 2 nối vào đường dùng chiêu (#2945: cỡ hạt theo bậc + tầng, rung màn bậc 4 trở lên, chỉ chiêu của mình) ĐÃ vào `main`. Người dùng đã duyệt `BC-01..16`. Lát 3a: quầng chân + vành + vành tầng (`client/src/gfx/fx/aura.ts`). Lát 3b: chớp tại chỗ (đạn bay chưa chớp: client chưa biết chỗ chạm thật). Lát 3c: dư ảnh của hình chiêu tức thời (`ghosts` ở `hu-layer.ts`; đạn bay chưa có). Lát 3d: hoa văn trận dưới chân (`client/public/assets/fx-bac/`, chỉ bậc Cao trở lên). Còn đáp đòn. Lát 3e nối ĐÁP ĐÒN THỨ HAI vào game (`dapPlanOf` ở `gfx/fx/aura.ts`; đạn bay chưa có vì client chưa biết chỗ chạm).
 
 ## 1. Bậc theo cảnh giới học
 
@@ -76,4 +76,4 @@ Hình riêng của chiêu giữ nguyên cỡ vì đó là tầm đánh thật; b
 | vùng | ground, zone, trap, totem, nova | tâm vùng | 0,7 cạnh gần nhất của hình | BC-14, BC-15, BC-16 |
 | bay | bolt | chỗ đạn chạm, chỉ từ lúc chạm; dư ảnh nằm trên đường bay | 0,7 cạnh gần nhất của hình | BC-13 |
 
-- Bộ nhớ ảnh nếu nạp cả hai tệp: khoảng 0,22 MB một hệ, 2,2 MB đủ mười hệ. Nên nạp theo hệ khi có chiêu bậc 4 trở lên, vì hồ sơ Vừa chỉ còn dư khoảng 4,5 MB (#2876).
+- Bộ nhớ ảnh nếu nạp cả hai tệp: khoảng 0,22 MB một hệ, 2,2 MB đủ mười hệ. Nạp theo hệ khi có chiêu bậc 4 trở lên, và CHỈ ở bậc đồ hoạ Cao trở lên: bậc Vừa đã sát trần 80 MB (A chốt 25/12); hồ sơ Vừa / Thấp không có trận, đáp đòn.
