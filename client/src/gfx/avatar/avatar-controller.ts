@@ -32,6 +32,9 @@ export interface AvatarControllerScene extends SurfaceScene {
   anims: AnimsApi;
 }
 
+/** Tiền tố khoá texture của trang ghép ngoại hình (sprite dùng hình ghép có khoá texture bắt đầu bằng tiền tố này). */
+export const AVATAR_PAGE_KEY_PREFIX = "avatar-page-";
+
 export interface AvatarControllerOptions {
   scene: AvatarControllerScene;
   /** Tài nguyên ghép của ngoại hình `lookKey` (`null` = lớp chưa tải xong). */
@@ -255,7 +258,7 @@ export class AvatarController {
       maxPages: o.maxPages,
     });
     this.surface = new AvatarRowSurface(o.scene, {
-      keyPrefix: o.pagePrefix ?? "avatar-page-",
+      keyPrefix: o.pagePrefix ?? AVATAR_PAGE_KEY_PREFIX,
       cell: o.cell,
       pageW: o.pageW,
       pageH: o.pageH,
