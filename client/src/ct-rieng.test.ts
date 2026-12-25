@@ -287,6 +287,13 @@ describe("hiệu ứng chiêu trùm: khung chung", () => {
       "van_tuong_ho_vuong/hoa_hinh",
       "van_tuong_ho_vuong/chan_than_goi",
       "van_tuong_ho_vuong/yeu_huyet",
+      "huyen_lan_xa_quan/xa_siet",
+      "huyen_lan_xa_quan/xa_doc_vu",
+      "huyen_lan_xa_quan/xa_kim_than",
+      "bach_mieu_xa_vuong/xa_siet",
+      "bach_mieu_xa_vuong/xa_doc_vu",
+      "bach_mieu_xa_vuong/xa_kim_than",
+      "bach_mieu_xa_vuong/xa_loi_xac",
     ]);
   });
 
@@ -2882,5 +2889,168 @@ describe("CT-94..101 (Ngọc Diện Hồ Cơ, Vạn Tướng Hồ Vương): nét
     };
     expect(giot(2) - giot(3)).toBeGreaterThan(3);
     lapKin("CT-101");
+  });
+});
+
+describe("CT-102..108 (Huyền Lân Xà Quân, Bách Miếu Xà Vương): nét nhận dạng từng chiêu", () => {
+  const TAU = Math.PI * 2;
+  /** Đúng màu `c` (xê dịch 14 mỗi kênh vì các lớp trong pha nhau), đậm hơn `n`. */
+  const sac = (c: number, n: number): Loc => (m, a) => a > n && [c >> 16, (c >> 8) & 255, c & 255].every((v, i) => Math.abs(v - m[i]!) < 14); // prettier-ignore
+  const hoac = (...f: Loc[]): Loc => (c, a, x, y) => f.some((g) => g(c, a, x, y)); // prettier-ignore
+  const vong = (x: number, y: number, r: number) => day(900, (i): [number, number] => [x + Math.cos((i / 900) * TAU) * r, y + Math.sin((i / 900) * TAU) * r]); // prettier-ignore
+
+  it("CT-102 Quấn siết: NĂM vòng thân vảy huyền, các vòng sát dần lại, giữa hai vòng còn nhìn xuyên được", () => {
+    const than = hoac(sac(0x2c5c64, 200), sac(0x16343c, 200), sac(0x78c0c0, 200), sac(0xd8b060, 200), sac(0xc8e0d8, 200), sac(0x081418, 200)); // prettier-ignore
+    const hang = (k: number) => {
+      const x = [];
+      for (let i = 0; i < 150; i++) {
+        const o = (23 * 150 + i) * 4;
+        const d = khung("CT-102", k).data;
+        if (than([d[o]!, d[o + 1]!, d[o + 2]!], d[o + 3]!, i, 23)) x.push(i);
+      }
+      return cum(x.map((i): [number, number] => [i, 0]), 4).map((c) => c[0]); // prettier-ignore
+    };
+    const buoc = [0, 1, 2].map((k) => {
+      const X = hang(k).sort((a, b) => a - b);
+      expect(X.length, `khung ${k}`).toBeGreaterThanOrEqual(5);
+      expect(X.length, `khung ${k}`).toBeLessThanOrEqual(6);
+      return (X[4]! - X[0]!) / 4;
+    });
+    expect(buoc[1]!).toBeLessThan(buoc[0]! - 0.7);
+    expect(buoc[2]!).toBeLessThan(buoc[1]! - 1.5);
+    // bề dài cả cuộn (đo theo sống vảy) ngắn lại rõ rệt
+    const dai = (k: number) => { const X = loc(khung("CT-102", k), (c, a, x, y) => than(c, a, x, y) && y > 8 && y < 38 && x > 30).map((p) => p[0]); return Math.max(...X) - Math.min(...X); }; // prettier-ignore
+    expect(dai(4)).toBeLessThan(dai(0) * 0.85);
+  });
+
+  it("CT-103 Phun độc: đầm MỰC chàm lợp vảy (hàng vảy trôi ra ngoài), bong bóng phồng rồi vỡ, vòng lặp khép kín", () => {
+    // mực: phần trong đầm xanh chàm hơn lục
+    const [nx, ny] = [90, 90];
+    const f = khung("CT-103", 3);
+    const trong = loc(f, (_c, a, x, y) => a > 90 && a < 160 && Math.hypot(x - nx, y - ny) < 70);
+    const cham = trong.filter(([x, y]) => f.data[(y * 180 + x) * 4 + 2]! > f.data[(y * 180 + x) * 4 + 1]! + 20); // prettier-ignore
+    expect(cham.length / trong.length).toBeGreaterThan(0.9);
+    // một vòng tròn cắt qua khoảng mười tám vảy
+    const vay: Loc = (c, a, x, y) => sac(0x080c38, 100)(c, a, x, y);
+    const n = [41, 50, 62].map((r) => quang(f, vong(nx, ny, r), vay));
+    // (vài vảy bị bong bóng che, vài mép vảy răng cưa)
+    expect(Math.min(...n)).toBeGreaterThanOrEqual(15);
+    expect(Math.max(...n)).toBeLessThanOrEqual(21);
+    // bóng sáng: mỗi bong bóng một đốm trắng, số bóng đang phồng đổi theo khung
+    const bong = [2, 3, 4, 5].map((k) => { const g = khung("CT-103", k); return cum(loc(g, (c, a, x, y) => sac(0x98c8f0, 215)(c, a, x, y) && Math.hypot(x - nx, y - ny) < 74), 5).length; }); // prettier-ignore
+    for (const b of bong) expect(b).toBeGreaterThanOrEqual(5);
+    lapKin("CT-103");
+  });
+
+  it("CT-104 Hương hỏa: đúng BA tàn hương đỏ, nén giữa cao nhất, khói bay lên trên tàn, vành vảy viền vàng quanh chân", () => {
+    const tan = sac(0xff6830, 200);
+    for (const k of [2, 3, 4, 5]) {
+      const T = cum(loc(khung("CT-104", k), tan), 4).sort((a, b) => a[0] - b[0]);
+      expect(T.length, `khung ${k}`).toBe(3);
+      expect(T[1]![1]).toBeLessThan(T[0]![1] - 10);
+      expect(Math.abs(T[0]![1] - T[2]![1])).toBeLessThan(1);
+      const khoi = loc(khung("CT-104", k), sac(0xf4fcf4, 150));
+      for (const t of T) expect(khoi.filter(([x, y]) => Math.abs(x - t[0]) < 12 && y < t[1] - 2).length).toBeGreaterThan(15); // prettier-ignore
+    }
+    // sóng khói leo LÊN: hình khói khung sau khớp khung trước dời lên hơn là đứng yên
+    const khoiTrai = (k: number) => new Set(loc(khung("CT-104", k), sac(0xf4fcf4, 150)).filter((p) => p[0] < 42).map(([x, y]) => y * 1000 + x)); // prettier-ignore
+    for (const k of [2, 3, 4]) {
+      const [p, q] = [khoiTrai(k), khoiTrai(k + 1)];
+      const khop = (d: number) => [...p].filter((o) => q.has(o + d * 1000)).length;
+      const len = Math.max(...[4, 5, 6, 7, 8, 9].map((d) => khop(-d)));
+      expect(len, `khung ${k}`).toBeGreaterThan(khop(0) * 1.2);
+    }
+    const cao = [0, 1, 2].map((k) => Math.min(...loc(khung("CT-104", k), tan).map((p) => p[1])));
+    expect(cao[0]! - cao[1]!).toBeGreaterThan(12);
+    expect(cao[1]! - cao[2]!).toBeGreaterThan(4);
+    const vien = loc(khung("CT-104", 3), sac(0xe0a838, 200)).filter((p) => p[1] > 84);
+    expect(Math.max(...vien.map((p) => p[0])) - Math.min(...vien.map((p) => p[0]))).toBeGreaterThan(90); // prettier-ignore
+    lapKin("CT-104");
+  });
+
+  it("CT-105 Quấn siết: HAI thân khác màu bện nhau, chỗ này ngọc nằm trên thì chỗ kia ngà, bện thít dần, nút thắt loé từ khung 2", () => {
+    const ngoc = hoac(sac(0x38a070, 200), sac(0x98e0b0, 200), sac(0x1c6848, 200));
+    const nga = hoac(sac(0xe0c890, 200), sac(0xfff4d0, 200), sac(0xa08048, 200));
+    /** Số lần thân nằm bên trên trục đổi giữa ngọc và ngà khi đi dọc đường lao. */
+    const doi = (k: number) => {
+      const Y = (f: Loc) => Array.from({ length: 170 }, (_, x) => loc(khung("CT-105", k), (c, a, u, v) => u === x && f(c, a, u, v)).map((p) => p[1])); // prettier-ignore
+      const [A, B] = [Y(ngoc), Y(nga)];
+      let [n, truoc] = [0, 0];
+      for (let x = 0; x < 170; x++) {
+        if (A[x]!.length < 3 || B[x]!.length < 3) continue;
+        const d = tb(A[x]!) - tb(B[x]!);
+        if (Math.abs(d) < 5) continue;
+        if (truoc && Math.sign(d) !== truoc) n++;
+        truoc = Math.sign(d);
+      }
+      return n;
+    };
+    const n = [1, 2, 3].map(doi);
+    expect(n[0]!).toBeGreaterThanOrEqual(2);
+    expect(n[2]!).toBeGreaterThan(n[0]!);
+    for (const k of [1, 2, 3]) {
+      const [p, q] = [dem(khung("CT-105", k), ngoc), dem(khung("CT-105", k), nga)];
+      expect(Math.min(p, q) / Math.max(p, q)).toBeGreaterThan(0.6);
+    }
+    const loe = [0, 1, 2, 3].map((k) => dem(khung("CT-105", k), (c, a, x, y) => a > 250 && c[0] > 252 && c[1] > 252 && c[2] > 252 && Math.abs(y - 24) < 2)); // prettier-ignore
+    expect(loe.slice(0, 2)).toEqual([0, 0]);
+    expect(Math.min(loe[2]!, loe[3]!)).toBeGreaterThanOrEqual(3);
+  });
+
+  it("CT-106 Phun độc: bóng miếu LỘN NGƯỢC (cửa sáng đèn ở trên, nóc ở dưới), mười hai hoa đăng quanh bờ, vòng lặp khép kín", () => {
+    const [nx, ny] = [94, 94];
+    const f = khung("CT-106", 3);
+    const muc = loc(f, sac(0x0c3426, 140)).filter(([x, y]) => Math.hypot(x - nx, y - ny) < 72);
+    const rong = (y0: number, y1: number) => { const X = muc.filter((p) => p[1] >= y0 && p[1] < y1).map((p) => p[0]); return X.length ? Math.max(...X) - Math.min(...X) : 0; }; // prettier-ignore
+    // mái dưới (rộng nhất) nằm TRÊN mái trên, nóc nhọn quay xuống
+    expect(rong(82, 92)).toBeGreaterThan(rong(119, 128) + 25);
+    expect(rong(119, 128)).toBeGreaterThan(rong(138, 146) + 30);
+    const cua = loc(f, (c, a, x, y) => a > 120 && c[0] > 175 && c[1] > 160 && c[2] < 150 && Math.hypot(x - nx, y - ny) < 60); // prettier-ignore
+    expect(cua.filter((p) => p[1] < ny - 5).length).toBeGreaterThan(300);
+    for (const k of [2, 3, 4, 5]) expect(cum(loc(khung("CT-106", k), sac(0xc03828, 200)), 4).length, `khung ${k}`).toBe(12); // prettier-ignore
+    // hoa đăng trôi chậm: một phần bốn khoảng cách hai chiếc mỗi khung
+    const goc = [2, 3, 4, 5].map((k) => { const c = cum(loc(khung("CT-106", k), sac(0xc03828, 200)), 4)[0]!; return Math.atan2(c[1] - 2 - ny, c[0] - nx); }); // prettier-ignore
+    for (let i = 1; i < 4; i++) {
+      const d = (((goc[i]! - goc[i - 1]!) % (TAU / 12)) + TAU / 12) % (TAU / 12);
+      expect(Math.abs(d - TAU / 48), `bước ${i}`).toBeLessThan(0.06);
+    }
+    lapKin("CT-106");
+  });
+
+  it("CT-107 Hương hỏa: miếu vàng HAI mái (mái dưới rộng hơn), bốn cột son, mái hạ xuống khớp cột, vệt sáng chạy, ruột trống", () => {
+    const cot = sac(0xe86848, 200);
+    const ngoi = hoac(sac(0xffe088, 200), sac(0xe0a838, 200), sac(0xfff8d8, 200));
+    for (const k of [2, 4]) {
+      const f = khung("CT-107", k);
+      expect(quang(f, day(120, (x) => [x, 80]), cot)).toBe(4); // prettier-ignore
+      const rong = (y: number) => { const X = loc(f, ngoi).filter((p) => p[1] === y).map((p) => p[0]); return Math.max(...X) - Math.min(...X); }; // prettier-ignore
+      expect(rong(49)).toBeGreaterThan(rong(23) + 25);
+      // ruột miếu trống cho thấy trùm
+      expect(dem(f, (_c, a, x, y) => a > 60 && x > 42 && x < 78 && y > 58 && y < 96)).toBe(0);
+    }
+    const mai = [0, 1, 2].map((k) => Math.min(...loc(khung("CT-107", k), sac(0xc03828, 100)).map((p) => p[1]))); // prettier-ignore
+    expect(mai[1]!).toBeGreaterThan(mai[0]!);
+    expect(mai[2]!).toBeGreaterThan(mai[1]!);
+    const sang = [2, 3, 4, 5].map((k) => tb(loc(khung("CT-107", k), (c, a, x, y) => sac(0xfff8d8, 200)(c, a, x, y) && y > 39 && y < 53 && x > 20 && x < 100).map((p) => p[0] % 48))); // prettier-ignore
+    expect(new Set(sang.map((x) => Math.round(x))).size).toBeGreaterThanOrEqual(3);
+    lapKin("CT-107");
+  });
+
+  it("CT-108 Lột xác: xác trắng có mặt từ đầu, nứt rộng dần, HAI vệt vảy lục trườn ra hai phía rồi tan", () => {
+    const luc = hoac(sac(0x38a070, 200), sac(0x1c6848, 200), sac(0x98e0b0, 200));
+    const nut = [1, 2, 3].map((k) => dem(khung("CT-108", k), sac(0x0c3426, 200)));
+    expect(dem(khung("CT-108", 0), sac(0x0c3426, 100))).toBe(0);
+    expect(nut[1]!).toBeGreaterThan(nut[0]! * 2);
+    expect(dem(khung("CT-108", 1), (c, a) => a > 150 && Math.min(...c) > 175)).toBeGreaterThan(400);
+    expect(dem(khung("CT-108", 1), sac(0x38a070, 200))).toBe(0);
+    const xa = [3, 4, 5].map((k) => {
+      const P = loc(khung("CT-108", k), luc).filter(([x, y]) => Math.abs(y - 44) > 12 || Math.abs(x - 54) > 30); // prettier-ignore
+      const [t, p] = [P.filter((q) => q[0] < 54 && q[1] < 44), P.filter((q) => q[0] > 54 && q[1] > 44)]; // prettier-ignore
+      return [t.length ? 54 - Math.min(...t.map((q) => q[0])) : 0, p.length ? Math.max(...p.map((q) => q[0])) - 54 : 0]; // prettier-ignore
+    });
+    for (const s of [0, 1]) {
+      expect(xa[1]![s]!).toBeGreaterThan(xa[0]![s]! + 5);
+      expect(xa[2]![s]!).toBeGreaterThan(40);
+    }
   });
 });

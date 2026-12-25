@@ -236,14 +236,15 @@ function chinDuoi(k) {
       S,
       be,
       [
-        [0.58, T.trang, 116],
+        [0.58, T.trang, 118],
         [0.3, T.sang, 118],
-        [0, T.toi, 118],
+        [0.13, T.toi, 118],
+        [0, T.vien, 205],
       ],
       mo,
     );
     // chót đuôi đặc, sợi lông giữa
-    net(m, S.slice(26), (t) => be(0.79 + t * 0.21) + 0.6, [[0.35, T.trang, 252], [0.18, T.sang, 250], [0, T.vien, 245]], mo); // prettier-ignore
+    net(m, S.slice(26), (t) => be(0.79 + t * 0.21) + 0.6, [[0.35, T.trang, 252], [0.18, T.sang, 250], [0, T.vien, 250]], mo); // prettier-ignore
     net(m, S.slice(4, 25), (t) => 1.1 * sin(PI * t) + 0.2, [[0, T.toi, 170]], mo);
     const [x, y] = S[33];
     if (k === 2 || k === 3) lua(m, ...doi(x, y, g, -3), g, 10, 3, { trang: T.trang, sang: H.sang, vua: H.vua }, 1); // prettier-ignore
