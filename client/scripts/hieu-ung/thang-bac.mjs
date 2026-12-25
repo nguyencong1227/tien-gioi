@@ -22,11 +22,11 @@ export const BAC = [
   { bac: 4, co: 1.4, hat: [14, 28, 36], duAnh: 2 },
   { bac: 5, co: 1.6, hat: [18, 38, 48], duAnh: 3 },
 ];
-/** Các lớp có mặt ở một bậc. Hồ sơ Thấp (0) bỏ lớp phụ nhưng bậc 3+ vẫn còn quầng (mục 4 của hợp đồng). */
+/** Các lớp có mặt ở một bậc. Hồ sơ Thấp (0) bỏ lớp phụ nhưng bậc 2 trở lên vẫn còn quầng (mục 4 của hợp đồng). */
 export function lopCua(bac, hoSo = 2, tang = 1) {
   const cao = hoSo > 0;
   return {
-    quang: bac >= (cao ? 2 : 3),
+    quang: bac >= 2,
     vanh: cao && bac >= 3,
     duAnh: cao ? BAC[bac - 1].duAnh : 0,
     tran: cao && bac >= 4,

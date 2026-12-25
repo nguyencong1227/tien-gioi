@@ -56,7 +56,7 @@ describe("số của thang", () => {
     ).toEqual(M.BAC);
   });
 
-  it("bậc hoặc tầng cao hơn không bao giờ cho cỡ / hạt / lớp ít hơn, ở mọi hồ sơ; hồ sơ Thấp từ bậc 3 vẫn có quầng", () => {
+  it("bậc hoặc tầng cao hơn không bao giờ cho cỡ / hạt / lớp ít hơn, ở mọi hồ sơ; quầng có từ bậc 2 ở mọi hồ sơ, bậc 1 không có", () => {
     const so = (b: number, h: number, t: number) => {
       const { co, hat, duAnh, ...co_ } = M.lopCua(b, h, t);
       return [co, hat, duAnh, ...Object.values(co_).map(Number)] as number[];
@@ -68,7 +68,14 @@ describe("số của thang", () => {
           if (b < 5) expect(khongKem(so(b, h, t), so(b + 1, h, t)), `${b}/${h}/${t}`).toBe(true);
           if (t < 6) expect(khongKem(so(b, h, t), so(b, h, t + 1)), `${b}/${h}/${t}`).toBe(true);
         }
-    for (const b of [3, 4, 5]) expect(M.lopCua(b, 0).quang).toBe(true);
+    for (const h of HO_SO)
+      expect([1, 2, 3, 4, 5].map((b) => M.lopCua(b, h).quang)).toEqual([
+        false,
+        true,
+        true,
+        true,
+        true,
+      ]);
   });
 
   it("đủ mọi hệ của `shared`, mỗi thẻ một hệ", () => {
