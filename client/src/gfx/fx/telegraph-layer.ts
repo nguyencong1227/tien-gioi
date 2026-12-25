@@ -463,6 +463,17 @@ export class TelegraphLayer {
     return true;
   }
 
+  /** Sắp gỡ các tờ đạn: đạn đang bay về hình vẽ bằng nét và bay tiếp, đạn đang vỡ thì bỏ. Vùng báo trước giữ nguyên. */
+  dropSkins(): void {
+    for (let i = this.bolts.length - 1; i >= 0; i--) {
+      const it = this.bolts[i];
+      this.releaseImg(it);
+      if (it.hitAt < 0) continue;
+      this.release(it.g);
+      this.bolts.splice(i, 1);
+    }
+  }
+
   /** Bỏ hết (đổi bản đồ / nối lại phòng): trả Graphics về pool. */
   clear(): void {
     for (const it of this.warns) {

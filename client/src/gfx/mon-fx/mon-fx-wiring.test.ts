@@ -34,4 +34,11 @@ describe("canh nối mã: hình đòn quái thường ở WorldScene.ts (#2942)"
     expect(src).toMatch(/\n {4}this\.melee\.clear\(\);\n {4}this\.telegraphs\.clear\(\);/);
     expect(src).toMatch(/\n {4}this\.attachRoom\(room\);\n {4}this\.monFx\.release\(\);/);
   });
+
+  it("đổi bậc đồ hoạ giữa chừng: xuống Thấp thì thôi dùng hình rồi mới gỡ texture, lên lại thì xin cho quái đang có mặt", () => {
+    expect(src).toMatch(/onQualityChange\(\(\) => \{[^}]*this\.syncMonFxTier\(\);/);
+    expect(body("syncMonFxTier")).toMatch(
+      /tier === "low"\) \{\s*this\.melee\.clear\(\);\s*this\.telegraphs\.dropSkins\(\);\s*this\.monFx\.release\(\);\s*return;\s*\}\s*for \(const e of this\.monsters\.values\(\)\) if \(e\.monKind\) this\.monFx\.want\(e\.monKind\);/,
+    );
+  });
 });

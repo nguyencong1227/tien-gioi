@@ -1116,6 +1116,7 @@ export class WorldScene extends Phaser.Scene {
       this.applyLight();
       this.applyFog();
       this.syncMotionTier();
+      this.syncMonFxTier();
       this.ground?.setHalf(groundHalf(getQuality().tier));
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
@@ -4497,6 +4498,17 @@ export class WorldScene extends Phaser.Scene {
         }
       })
       .catch(() => {}); // mất mạng: giữ hình tròn
+  }
+
+  /** Đổi bậc đồ hoạ: xuống Thấp thì gỡ ngay hình đòn quái (#2942), lên lại thì xin cho quái đang có mặt. */
+  private syncMonFxTier() {
+    if (getQuality().tier === "low") {
+      this.melee.clear();
+      this.telegraphs.dropSkins();
+      this.monFx.release();
+      return;
+    }
+    for (const e of this.monsters.values()) if (e.monKind) this.monFx.want(e.monKind);
   }
 
   /** Cổng truyền tống xoáy: đốm sáng tím trôi lên từ hai điểm quay quanh cổng (ngân sách hiệu ứng, ưu tiên 0). */

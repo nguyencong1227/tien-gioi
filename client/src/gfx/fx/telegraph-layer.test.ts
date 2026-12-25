@@ -740,4 +740,18 @@ describe("TelegraphLayer: đạn có hình nhiều khung (#2942)", () => {
     layer.destroy();
     expect(imgs.every((i) => i.destroyed)).toBe(true);
   });
+
+  it("gỡ tờ giữa chừng (xuống bậc Thấp): đạn bay tiếp bằng nét, đạn đang vỡ thì bỏ, vùng báo trước còn nguyên", () => {
+    const { layer, imgs, made } = co();
+    layer.warn(warn(), 0);
+    layer.bolt(bolt({ element: "hoa", y: 100 }), 0);
+    layer.bolt(bolt({ element: "hoa" }), 0);
+    layer.boltHit(250, 200, 500);
+    layer.dropSkins();
+    layer.update(510);
+    expect(layer.stats()).toMatchObject({ warns: 1, bolts: 1 });
+    expect(imgs.every((i) => !i.visible)).toBe(true);
+    expect(layer.snapshot(510).bolts[0]).toMatchObject({ y: 100, frame: null, visible: true });
+    expect(made.some((g) => g.visible && g.x === 253 && g.calls.length > 0)).toBe(true);
+  });
 });
