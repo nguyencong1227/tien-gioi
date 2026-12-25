@@ -53,6 +53,8 @@ export interface FxSkin {
   recipe: FxRecipe;
   /** Góc xoay trong đời hạt (độ), mỗi hạt một chiều và một góc đầu. */
   spin?: number;
+  /** Giữ độ đục `alpha.start` suốt giữa đời hạt, chỉ mờ ở hai đầu (thiếu = mờ dần ngay từ lúc sinh). */
+  hold?: boolean;
   /** Độ sâu vẽ cố định; thiếu = như mọi hiệu ứng. */
   depth?: number;
 }
@@ -86,6 +88,10 @@ export interface FxDeps {
 
 const DEG = 180 / Math.PI;
 
+/** Độ đục của hạt `hold` ở phần đời `t` (0..1): hiện nhanh, giữ, tan trong phần tư cuối. */
+export const holdAlpha = (top: number, t: number): number =>
+  top * Math.max(0, Math.min(1, t * 10, (1 - t) * 4));
+
 function buildEmitterConfig(
   r: FxRecipe,
   zone?: ZoneSource,
@@ -103,6 +109,10 @@ function buildEmitterConfig(
     gravityY: p.gravityY ?? 0,
     tint: p.tint ?? 0xffffff,
   };
+  if (skin?.hold) {
+    const top = p.alpha.start;
+    cfg.alpha = { onEmit: () => 0, onUpdate: (_q, _k, t) => holdAlpha(top, t) };
+  }
   if (skin?.spin) {
     const { spin } = skin;
     // góc đầu và chiều xoay lấy từ tuổi thọ ngẫu nhiên của chính hạt: không phụ thuộc tốc độ khung hình

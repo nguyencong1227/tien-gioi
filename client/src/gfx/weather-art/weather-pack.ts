@@ -12,13 +12,13 @@ export const RIPPLE = "weather-ripple";
 /** Các dáng của một loại hạt trong tờ hình. */
 const poses = (kind: string): string[] => WEATHER_FRAMES.filter((f) => f.startsWith(`${kind}-`));
 
-/** Công thức gốc -> loại hạt mới. Hình vẽ đúng cỡ nên tỉ lệ 1; lá, cỏ, hoa xoay khi bay (độ). */
-export const REPAINT: Readonly<Record<string, { kind: string; spin?: number }>> = {
-  "weather-snow": { kind: "tuyet" },
-  "weather-blizzard": { kind: "gio_tuyet" },
-  "weather-razor": { kind: "la", spin: 200 },
-  "weather-dust": { kind: "co_kho", spin: 260 },
-  "weather-petals": { kind: "hoa", spin: 160 },
+/** Công thức gốc -> loại hạt mới, tỉ lệ vẽ (hạt cũ rộng ~10-13 px, dáng mới vẽ ở 3-10 px) và góc xoay khi bay (độ). */
+export const REPAINT: Readonly<Record<string, { kind: string; size: number; spin?: number }>> = {
+  "weather-snow": { kind: "tuyet", size: 2 },
+  "weather-blizzard": { kind: "gio_tuyet", size: 2 },
+  "weather-razor": { kind: "la", size: 1.5, spin: 200 },
+  "weather-dust": { kind: "co_kho", size: 2, spin: 260 },
+  "weather-petals": { kind: "hoa", size: 2, spin: 160 },
 };
 
 const rain = (id: string, p: Omit<FxParticles, "frames" | "blend" | "tint">): FxRecipe => ({
@@ -27,48 +27,50 @@ const rain = (id: string, p: Omit<FxParticles, "frames" | "blend" | "tint">): Fx
   particles: { ...p, frames: ["dot"], tint: 0xffffff, blend: "normal" },
 });
 
-/** Ba mươi vệt mỗi 250 ms, sống 0,4-0,55 s: khoảng 60 vệt trên màn hình. */
+/** Nhiều đợt nhỏ gối nhau (mỗi vệt sống gần gấp đôi khoảng cách hai đợt ở bậc Vừa): mưa đều, không chớp tắt theo nhịp. */
 export const RAIN_RECIPE = rain(RAIN, {
-  count: 30,
-  lifespan: { min: 400, max: 550 },
+  count: 26,
+  lifespan: { min: 380, max: 490 },
   speed: { min: 460, max: 560 },
   angle: { min: 99, max: 101 },
-  scale: { start: 1, end: 1 },
-  alpha: { start: 0.9, end: 0.5 },
+  scale: { start: 2, end: 2 },
+  alpha: { start: 0.9, end: 0 },
   zone: { w: 1200, h: 700 },
 });
 /** Vòng gợn nở trên đất, nằm dưới mọi thực thể. */
 export const RIPPLE_RECIPE = rain(RIPPLE, {
-  count: 14,
-  lifespan: { min: 380, max: 620 },
+  count: 10,
+  lifespan: { min: 340, max: 490 },
   speed: { min: 0, max: 0 },
-  scale: { start: 0.3, end: 1 },
+  scale: { start: 0.6, end: 2 },
   alpha: { start: 0.9, end: 0 },
   zone: { w: 1200, h: 700 },
 });
-export const RAIN_STEP_MS = 250;
+/** Khoảng cách hai đợt mưa ở bậc Cao; bậc Vừa gấp đôi. */
+export const RAIN_STEP_MS = 125;
 /** Trên nền và trang trí đất, dưới mọi thực thể (độ sâu = y >= 0). */
 export const RIPPLE_DEPTH = -1;
 
 /** Hình mới của một công thức đang có; chỉ đổi hình, tỉ lệ và màu, nên chi phí ngân sách y như cũ. */
 export function skinOf(id: string): FxSkin {
   const base = getRecipe(id)!;
-  const { kind, spin } = REPAINT[id]!;
+  const { kind, size, spin } = REPAINT[id]!;
   return {
     texture: WEATHER_TEX,
     frames: poses(kind),
     spin,
+    hold: true,
     recipe: {
       ...base,
       id: `${id}-art`,
-      particles: { ...base.particles!, scale: { start: 1, end: 1 }, tint: 0xffffff },
+      particles: { ...base.particles!, scale: { start: size, end: size }, tint: 0xffffff },
     },
   };
 }
 
 function install(fx: FxSystem): void {
   for (const id of Object.keys(REPAINT)) fx.skin(id, skinOf(id));
-  fx.skin(RAIN, { texture: WEATHER_TEX, frames: poses("mua"), recipe: RAIN_RECIPE });
+  fx.skin(RAIN, { texture: WEATHER_TEX, frames: poses("mua"), hold: true, recipe: RAIN_RECIPE });
   fx.skin(RIPPLE, {
     texture: WEATHER_TEX,
     frames: poses("gon"),

@@ -1,5 +1,7 @@
 // Hạt thời tiết tự làm (#2901): mặc định tắt; hình mới không tốn thêm ngân sách; mưa chỉ khi được bật, không vượt phần môi trường của `FxBudget`.
 import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
 import { AMBIENT_SHARE, FxBudget } from "../fx/budget";
@@ -59,7 +61,7 @@ describe("hình mới của hạt đang có", () => {
       expect(recipeCost(s.recipe)).toEqual(recipeCost(base));
       expect(s.recipe.priority).toBe(0);
       expect(s.recipe.id).not.toBe(id);
-      for (const k of ["speed", "angle", "zone", "gravityY", "alpha", "blend"] as const)
+      for (const k of ["speed", "angle", "zone", "gravityY", "alpha", "blend", "lifespan"] as const)
         expect(s.recipe.particles![k]).toEqual(base.particles![k]);
       expect(s.frames.length).toBeGreaterThanOrEqual(3);
       for (const f of s.frames) expect(WEATHER_FRAMES).toContain(f);
@@ -111,6 +113,8 @@ describe("mưa", () => {
       );
       const step = q.weather === "light" ? RAIN_STEP_MS * 2 : RAIN_STEP_MS;
       let top = 0;
+      // mưa đều: lúc nào cũng có ít nhất hai đợt vệt mưa gối nhau
+      expect(RAIN_RECIPE.particles!.lifespan.min).toBeGreaterThan(step * 1.4);
       for (; t < 5000; t += step)
         for (const r of [RAIN_RECIPE, RIPPLE_RECIPE]) {
           validateRecipe(r);
@@ -174,5 +178,40 @@ describe("cổng", () => {
     m.step();
     await flush();
     expect(m.step()).toBe(true);
+  });
+});
+
+describe("thẻ trang duyệt", () => {
+  it("ảnh + thẻ TT-xx trong repo khớp bản sinh; vòng lặp khép kín", async () => {
+    const goc = (p: string) => new URL(`../../../scripts/thoi-tiet/${p}`, import.meta.url).href;
+    const { ghiTuLam } = (await import(/* @vite-ignore */ goc("gen-thoi-tiet.mjs"))) as {
+      ghiTuLam: (dir: string) => void;
+    };
+    const { THOI_TIET } = (await import(/* @vite-ignore */ goc("thoi-tiet.mjs"))) as {
+      THOI_TIET: Record<
+        string,
+        { w: number; h: number; di: [number, number]; lap: number; chu_thich: string }
+      >;
+    };
+    const out = fs.mkdtempSync(path.join(os.tmpdir(), "tg-tt-"));
+    const repo = fileURLToPath(new URL("../../../../docs/art/tu-lam", import.meta.url));
+    try {
+      ghiTuLam(out);
+      const doc = (d: string) =>
+        JSON.parse(fs.readFileSync(path.join(d, "manifest.json"), "utf-8")).ma;
+      for (const [ma, v] of Object.entries(THOI_TIET)) {
+        const anh = (d: string) => fs.readFileSync(path.join(d, ma, "T.png"));
+        expect(anh(out).equals(anh(repo)), ma).toBe(true);
+        expect(doc(repo)[ma]).toEqual(doc(out)[ma]);
+        expect(v.chu_thich.length).toBeLessThanOrEqual(200);
+        // sau `lap` vòng hạt về đúng chỗ cũ
+        expect([(v.di[0] * v.lap) % v.w === 0, (v.di[1] * v.lap) % v.h === 0]).toEqual([
+          true,
+          true,
+        ]);
+      }
+    } finally {
+      fs.rmSync(out, { recursive: true, force: true });
+    }
   });
 });

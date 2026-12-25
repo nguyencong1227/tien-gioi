@@ -2,11 +2,11 @@
 // Hiện nay các loại này dùng chung chấm tròn. Mỗi hạt là bản đồ điểm: mỗi chữ một màu `[rgb, độ đục]`. Tất định.
 
 /** Hạt: tên -> { mau, hinh: [bản đồ, ...] }. Mỗi bản đồ là một dáng, hạt bốc ngẫu nhiên một dáng. */
-const TUYET = { w: [0xffffff, 255], b: [0xa8c4e4, 235], c: [0xc8dcf4, 150] };
+const TUYET = { w: [0xffffff, 255], b: [0x7ca4d8, 255], c: [0xa8c8ec, 200] };
 const LA = { a: [0xf0b048, 255], b: [0xc87828, 255], c: [0x7c4818, 255] };
-const RA = { a: [0xe8d080, 255], b: [0xb09048, 255], c: [0x7c6430, 230] };
+const RA = { a: [0xfff0b0, 255], b: [0x906428, 255], c: [0x543810, 255] };
 const HOA = { a: [0xffd8e4, 255], b: [0xf49cb8, 255], c: [0xc86488, 235] };
-const MUA = { a: [0xe4f2ff, 210], b: [0xc0d8ec, 150], c: [0xa8c8e0, 80] };
+const MUA = { a: [0xf0f8ff, 255], b: [0xd0e4f4, 215], c: [0xb4d0e8, 130] };
 
 export const HAT = {
   tuyet: {
@@ -54,8 +54,8 @@ export const HAT = {
   mua: {
     mau: MUA,
     hinh: [
-      ["..c", "..c", "..c", "..b", ".b.", ".b.", ".b.", ".a.", "a..", "a.."],
-      [".c", ".c", ".b", "b.", "a.", "a."],
+      ["..c", "..c", "..c", "..c", "..b", ".b.", ".b.", ".b.", ".b.", ".a.", "a..", "a..", "a.."],
+      [".c", ".c", ".c", ".b", "b.", "b.", "a.", "a."],
     ],
   },
   gon: {

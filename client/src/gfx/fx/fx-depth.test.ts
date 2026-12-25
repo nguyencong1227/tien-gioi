@@ -9,7 +9,7 @@ vi.mock("./atlas", () => ({
   FX_FONT_KEY: "fx-font",
 }));
 
-import { createFxSystem } from "./fx";
+import { createFxSystem, holdAlpha } from "./fx";
 import { getRecipe } from "./recipes";
 import { FX_ADD_LIFT, fxLayerDepth } from "./fx-depth";
 import type { QualityProfile } from "../quality";
@@ -133,5 +133,12 @@ describe("gfx/fx: độ sâu theo kiểu hoà trộn", () => {
     expect(made).toEqual([{ blend: 0, depth: -1, key: "hinh", frame: ["a", "b"] }]);
     expect(fx.play("x", 0, 0, { priority: 1 })).toBe(false);
     fx.destroy();
+  });
+
+  it("`hold`: hiện nhanh, giữ đậm giữa đời, tan hết ở cuối", () => {
+    expect(holdAlpha(0.9, 0)).toBe(0);
+    for (const t of [0.1, 0.4, 0.75]) expect(holdAlpha(0.9, t)).toBeCloseTo(0.9);
+    expect(holdAlpha(0.9, 0.9)).toBeLessThan(0.5);
+    expect(holdAlpha(0.9, 1)).toBe(0);
   });
 });
