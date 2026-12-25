@@ -95,6 +95,9 @@ const HU_PERSIST_DEPTH = -3;
 const OTHERS_MAX = { low: 2, high: 10 };
 const STORE_CAP = { low: 2, high: 24 };
 const HU_GROUND_DEPTH = -4.5;
+/** Khớp `HU_ANCHOR_LIFT` (hu-fx.ts) và `HEAD_CLEAR_MAX` (head-clear.ts); test đơn vị của hai tệp đó canh số gốc. */
+const HU_ANCHOR_LIFT = 10;
+const HEAD_CLEAR_MAX = 18;
 
 let launched = null;
 let failures = 0;
@@ -278,6 +281,21 @@ try {
     );
     const pooled = await evalJs("window.__scene.hu.stats().pooled");
     check(pooled >= 1, `sprite được giữ lại để dùng lại (pool ${pooled})`);
+
+    // nhìn LÊN (mục 106.4): gốc hình có hướng nâng thêm HEAD_CLEAR_MAX để hình nằm trước mặt, trên đầu; nhìn ngang thì không (neo = chân - HU_ANCHOR_LIFT)
+    await settle();
+    const ngang = await burst([{ skill: CONE[0], by: "me", angle: 0 }]);
+    await settle();
+    const len = await burst([{ skill: CONE[0], by: "me", angle: -Math.PI / 2 }]);
+    const dyNgang = ngang.sprites[0]?.dy;
+    const dyLen = len.sprites[0]?.dy;
+    check(
+      dyNgang !== undefined &&
+        dyLen !== undefined &&
+        Math.abs(dyNgang + HU_ANCHOR_LIFT) <= 1.5 &&
+        Math.abs(dyLen + HU_ANCHOR_LIFT + HEAD_CLEAR_MAX) <= 1.5,
+      `nhìn lên nâng gốc hình nón khỏi đầu: neo cách người dùng ${dyLen?.toFixed(1)} px (mong đợi ${-HU_ANCHOR_LIFT - HEAD_CLEAR_MAX}), nhìn ngang ${dyNgang?.toFixed(1)} (mong đợi ${-HU_ANCHOR_LIFT})`,
+    );
 
     await settle();
     const both = await burst([
