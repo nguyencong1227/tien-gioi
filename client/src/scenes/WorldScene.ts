@@ -3,6 +3,7 @@ import { welcomeText } from "../welcome";
 import { createFxSystem, type FxSystem } from "../gfx/fx/fx";
 import { fxLayerDepth } from "../gfx/fx/fx-depth";
 import { planCastFx } from "../gfx/fx/cast-fx";
+import { spectacleOf } from "../gfx/fx/spectacle";
 import { fxTuLam } from "../gfx/fx/fx-variant";
 import { veVetChemGoc, veVetChemTuLam } from "../gfx/fx/vet-chem";
 import {
@@ -5972,7 +5973,7 @@ export class WorldScene extends Phaser.Scene {
           this.windups.begin(wind, this.time.now);
           return;
         }
-        return this.castVisuals(def, m.by, m.x, m.y, m.angle, m.range);
+        return this.castVisuals(def, m.by, m.x, m.y, m.angle, m.range, m.lv);
       }
       case "chain": {
         // Sét lan (mục 51, CT11b): tia nối tiếp từng đoạn giữa các mục tiêu máy chủ đã chọn, màu theo hệ; client chỉ vẽ, sát thương đã có `dmg`. Tin hỏng: bỏ cả tin
@@ -6168,6 +6169,7 @@ export class WorldScene extends Phaser.Scene {
     y: number,
     angle: number,
     range: number,
+    lv?: unknown,
   ) {
     const mine = by === this.sid;
     if (mine) {
@@ -6195,6 +6197,17 @@ export class WorldScene extends Phaser.Scene {
       mine,
       now: this.time.now,
     });
+    // Thang hào nhoáng (#2842 lát 2): cỡ hạt theo cảnh giới học của chiêu + tầng `lv` của tin (thiếu / hỏng = 1), rung màn (chỉ của mình, bậc 4 trở lên). Chưa áp trần hạt
+    // (`hat`) và các lớp hình: lát sau (hạt hiện có nhiều hơn bảng gốc nên cần A chốt cách áp)
+    const q = getQuality();
+    const spec = spectacleOf(def, lv, {
+      tier: q.tier,
+      shake: q.shake,
+      flashes: q.flashes,
+      reducedMotion: q.reducedMotion,
+      mine,
+    });
+    if (spec.rung) this.cameras.main.shake(spec.rung.ms, spec.rung.bien);
     return this.playFxPoints(
       planCastFx({
         skill: def,
@@ -6203,7 +6216,8 @@ export class WorldScene extends Phaser.Scene {
         angle,
         range,
         mine,
-        emitterBudget: getQuality().emitterBudget,
+        emitterBudget: q.emitterBudget,
+        scale: spec.co,
       }),
     );
   }
@@ -6234,7 +6248,7 @@ export class WorldScene extends Phaser.Scene {
   /** Vận xong không bị huỷ: hiệu ứng + tiếng đáp tại chỗ người vận đứng LÚC NÀY (như máy chủ). Chiêu đã bị gỡ khỏi bảng giữa chừng thì bỏ. */
   private onWindupRelease(plan: WindupPlan, x: number, y: number) {
     const def = skillOf(plan.skill);
-    if (def) this.castVisuals(def, plan.by, x, y, plan.angle, plan.range);
+    if (def) this.castVisuals(def, plan.by, x, y, plan.angle, plan.range, plan.lv);
   }
 
   private playFxPoints(points: FxPoint[]) {
@@ -6244,6 +6258,7 @@ export class WorldScene extends Phaser.Scene {
           priority: p.priority,
           tint: p.tint,
           angle: p.angle,
+          scale: p.scale,
         });
       if (p.delayMs <= 0) play();
       else this.time.delayedCall(p.delayMs, play);
