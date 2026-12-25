@@ -99,6 +99,16 @@ const CHO_DUYET_CASES = [
   ["an_gia_thanh_xa", "NPC-34"],
   ["an_gia_tam_thuy", "NPC-35"],
   ["vo_nhai", "NPC-36"],
+  ["lao_do", "NPC-37"],
+  ["minh_do", "NPC-38"],
+  ["ong_chai_trieu_khu", "NPC-39"],
+  ["quy_tram", "NPC-40"],
+  ["nguoi_giu_den_ben", "NPC-41"],
+  ["tho_ren_ben_cuoi", "NPC-42"],
+  ["lao_do_ben_cuoi", "NPC-43"],
+  ["ninh_tam_sinh", "NPC-44"],
+  ["phong_chu_tam_thien", "NPC-45"],
+  ["nguoi_dem_nam", "NPC-46"],
 ] as const;
 /** NPC-21..28: cấu hình ở `npc-tu-lam/uy-van.mjs`. */
 const UY_VAN_CASES = CASES.filter(([, ma]) => /^NPC-2[1-8]$/.test(ma));
@@ -1397,6 +1407,117 @@ describe("NPC nhiều khung (#2864)", () => {
     // hồn hoả tụ trên đỉnh tháp
     const tren = [0, 8, 1, 7] as [number, number, number, number];
     expect(mo("NPC-36-DT", NGHE0 + 5, tren)).toBeGreaterThan(mo("NPC-36-DT", NGHE0, tren));
+  });
+
+  it("NPC-37 khua chèo: lưỡi chèo ngả ra ngoài rồi thu về, vòng sóng chỉ có sau khi chèo đã xuống nước và lan rộng dần", () => {
+    const luoi = (f: number) => vung("NPC-37-DT", NGHE0 + f, [0xb8865a], 24).x1;
+    expect(luoi(3)).toBeGreaterThan(luoi(0) + 2);
+    expect(luoi(7)).toBeLessThan(luoi(3));
+    // mép phải ngoài cùng của sóng, hàng 34..41 (cột >= 34: ngoài bóng chân)
+    const song = (f: number) => {
+      const k = khung(the("NPC-37-DT"), NGHE0 + f);
+      let x1 = 0;
+      for (let y = 36; y < 42; y++)
+        for (let x = 34; x < k.w; x++) {
+          const a = k.data[(y * k.w + x) * 4 + 3]!;
+          if (a > 30 && a < 255) x1 = Math.max(x1, x);
+        }
+      return x1;
+    };
+    expect([0, 1, 2].map(song)).toEqual([0, 0, 0]);
+    expect(song(6)).toBeGreaterThan(song(3) + 2);
+  });
+
+  it("NPC-38 lần chuỗi: hạt sáng đi tiếp từng hạt theo vòng, nhấc tích trượng một lần giữa chừng", () => {
+    const hat = (f: number) => vung("NPC-38-DT", NGHE0 + f, [0xffe060], 0, 16);
+    for (let f = 0; f < 8; f++) expect(hat(f).n, `khung ${f}`).toBeGreaterThan(0);
+    // từ đỉnh vòng (khung 0) xuống đáy (khung 6), rồi sang nửa trái (khung 7)
+    expect(hat(6).y0).toBeGreaterThan(hat(0).y0 + 5);
+    expect(hat(3).x0).toBeGreaterThan(hat(0).x0 + 2);
+    expect(hat(7).x0).toBeLessThan(hat(5).x0);
+    const truong = (f: number) => vung("NPC-38-DT", NGHE0 + f, [0xe8b83c], 24).y0;
+    expect([0, 1, 2, 3, 4].map((f) => truong(f) - truong(0))).toEqual([0, 0, -1, -2, 0]);
+  });
+
+  it("NPC-39 giật câu: cần cong trĩu xuống trước, rồi cá mới lên khỏi mặt nước", () => {
+    const ngon = (f: number) => vung("NPC-39-DT", NGHE0 + f, [0xc49c54], 29).y0;
+    expect(ngon(3)).toBeGreaterThan(ngon(0) + 6);
+    expect(ngon(5)).toBeLessThan(ngon(3));
+    const ca = (f: number) => vung("NPC-39-DT", NGHE0 + f, [0xd8f4fc], 28);
+    expect([0, 1, 2, 3].map((f) => ca(f).n)).toEqual([0, 0, 0, 0]);
+    expect(ca(4).n).toBeGreaterThan(0);
+    expect(ca(5).y0).toBeLessThan(ca(4).y0 - 3);
+  });
+
+  it("NPC-40 đọc bia: bốn hàng vạch sáng lần lượt từ trên xuống, đọc xong thì tắt", () => {
+    const hang = (f: number) => vung("NPC-40-DT", NGHE0 + f, [0x9cfcd8], 0, 16);
+    // số vạch mỗi hàng 5, 4, 3, 2
+    expect([0, 1, 2, 3, 4, 5, 6, 7].map((f) => hang(f).n)).toEqual([0, 0, 5, 9, 12, 14, 14, 0]);
+    expect(hang(5).y0).toBe(hang(2).y0);
+    expect(hang(5).y1).toBeGreaterThan(hang(2).y1 + 4);
+  });
+
+  it("NPC-41 rót dầu: lửa lụi dần lúc chờ, vòi bình tới miệng đèn mới có dòng dầu, rồi lửa bùng cao hơn trước", () => {
+    const lua = (f: number) => vung("NPC-41-DT", NGHE0 + f, [0x2aa8e0, 0x8cf0ff], 26).n;
+    expect(lua(3)).toBeLessThan(lua(0) - 3);
+    expect(lua(6)).toBeGreaterThan(lua(0));
+    const dau = (f: number) => vung("NPC-41-DT", NGHE0 + f, [0xffd87a], 24).n;
+    expect([0, 1, 2, 3, 4, 5, 6, 7].map((f) => dau(f) > 0)).toEqual(
+      [3, 4].reduce((a, f) => ((a[f] = true), a), Array<boolean>(8).fill(false)),
+    );
+  });
+
+  it("NPC-42 rèn băng: búa giơ cao rồi nện xuống đe bên phải, mảnh băng chỉ văng sau nhát nện", () => {
+    const bua = (f: number) => vung("NPC-42-DT", NGHE0 + f, [0x6ab4dc, 0xb4e6fa], 20, 37);
+    expect(bua(2).y0).toBeLessThan(bua(0).y0 - 5);
+    const canBua = (f: number) => vung("NPC-42-DT", NGHE0 + f, [0x94683e], 20).x1;
+    for (const f of [4, 6]) expect(canBua(f), `khung ${f}`).toBeGreaterThan(canBua(0) + 6);
+    // mảnh băng: điểm sáng cao hơn hẳn mặt đe, bên phải đầu búa
+    const manh = (f: number) => vung("NPC-42-DT", NGHE0 + f, [0xeafcff], 49).n;
+    expect([0, 1, 2, 3].map(manh)).toEqual([0, 0, 0, 0]);
+    expect(manh(5)).toBeGreaterThan(0);
+  });
+
+  it("NPC-43 hất nón: vành nón bên trái nhấc lên theo bàn tay, tảng tuyết trượt xuống dần", () => {
+    const vanhTrai = (f: number) => vung("NPC-43-DT", NGHE0 + f, [0x6e5a2e], 3, 6).y0;
+    expect(vanhTrai(4)).toBe(vanhTrai(0) - 3);
+    const cuc = (f: number) => vung("NPC-43-DT", NGHE0 + f, [0xf8fcff], 26, 29);
+    expect(cuc(3).n).toBe(0);
+    expect(cuc(5).y1).toBeGreaterThan(cuc(4).y1);
+    expect(cuc(6).y1).toBeGreaterThan(cuc(5).y1);
+  });
+
+  it("NPC-44 thắp đèn: đứng thở thì đèn tắt, lửa cao dần rồi lụi; nhắm mắt đúng lúc đèn sáng nhất", () => {
+    const lua = (f: number) => vung("NPC-44-DT", f, [0xff9a3a], 2, 10).n;
+    for (let f = 0; f <= NGHE0 + 1; f++) expect(lua(f), `khung ${f}`).toBe(0);
+    expect(lua(NGHE0 + 3)).toBeGreaterThan(lua(NGHE0 + 2));
+    expect(lua(NGHE0 + 5)).toBeGreaterThan(lua(NGHE0 + 3));
+    expect(lua(NGHE0 + 7)).toBeLessThan(lua(NGHE0 + 5));
+    const mat = (f: number) => vung("NPC-44-DT", NGHE0 + f, [0xffffff], 13, 21).n;
+    expect(mat(5)).toBeLessThan(mat(4));
+  });
+
+  it("NPC-45 xoay thiên bàn: vành kinh tuyến hẹp rồi rộng theo góc quay, cầu nổi cao dần, sao trên bản đồ sáng thêm", () => {
+    const rong = (f: number) => {
+      const v = vung("NPC-45-DT", NGHE0 + f, [0xb08a34], 1, 15);
+      return v.x1 - v.x0;
+    };
+    expect(rong(2)).toBeLessThan(rong(1));
+    expect(rong(4)).toBeGreaterThan(rong(2) + 3);
+    const cau = (f: number) => vung("NPC-45-DT", NGHE0 + f, [0xfff0b0], 8, 8).y1;
+    expect(cau(4)).toBeLessThan(cau(0) - 2);
+    const sao = (f: number) => vung("NPC-45-DT", NGHE0 + f, [0xffffff], 27).n;
+    expect([0, 1, 2, 3, 4].map(sao)).toEqual([0, 1, 2, 3, 4]);
+  });
+
+  it("NPC-46 đếm thẻ: quạt gập hẳn lại rồi xoè thêm từng nấc tới đủ chín thẻ như lúc đầu", () => {
+    const the46 = (f: number) => vung("NPC-46-DT", NGHE0 + f, [0xecd69a, 0x94703a], 17).n;
+    expect(the46(1)).toBeLessThan(the46(0));
+    expect(the46(2)).toBeLessThan(the46(1));
+    expect(the46(3)).toBeLessThan(the46(2));
+    expect(the46(4)).toBeGreaterThan(the46(3));
+    expect(the46(5)).toBeGreaterThan(the46(4));
+    expect(the46(6)).toBeGreaterThan(the46(5));
   });
 
   it("chưa vào game: atlas không có khung NPC động", () => {

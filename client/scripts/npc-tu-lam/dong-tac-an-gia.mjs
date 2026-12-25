@@ -1,6 +1,8 @@
 // Động tác của NPC-29..36 (#2902 lô 1), CHỜ DUYỆT, chưa vào game. Tệp này chỉ có DỮ LIỆU tư thế; nét vẽ theo tư thế ở `an-gia.mjs`.
 // Quy ước `P` như `dong-tac-npc.mjs`. Khung 0 của cả hai động tác là hình một khung nên nối vào nhau không giật.
 
+import { NPC_DONG_TAC_BEN_DO } from "./dong-tac-ben-do.mjs";
+
 const TAY = [0, 0, 0, 0, 1, 1, 1, 0];
 const DUA = [0, 0, 1, 1, 0, 0, -1, -1];
 const LUA = [0, 0.8, -0.6, 0.4, 1, -0.4, 0.6, -0.8];
@@ -349,4 +351,5 @@ export const NPC_DONG_TAC_CHO_DUYET = {
       },
     },
   },
+  ...NPC_DONG_TAC_BEN_DO,
 };
