@@ -18,8 +18,11 @@ describe("canh nối mã: NPC nhiều khung ở WorldScene.ts", () => {
     expect(body).toContain("reduced: () => getQuality().reducedMotion");
     expect(body).toContain("now: () => this.time.now");
     expect(body).toContain("inView: (x, y, pad) => this.inView(x, y, pad)");
-    // phải dựng trước lần gọi `spawnNpcs()` đầu tiên (bind ở cuối spawnNpcs dùng lớp này)
-    expect(i).toBeLessThan(scene.indexOf("    this.spawnNpcs();"));
+    // phải dựng trước lần dựng bản đồ ĐẦU TIÊN lúc chạy (`create` gọi `buildMapVisuals()` -> `spawnNpcs()` -> `npcDt.bind`): đứng sau là lỗi ném lúc vào game (E2E Chrome thật bắt được),
+    // vị trí văn bản của chính hàm `spawnNpcs` không nói lên thứ tự chạy
+    const create = scene.indexOf("  create() {");
+    expect(i).toBeGreaterThan(create);
+    expect(i).toBeLessThan(scene.indexOf("this.buildMapVisuals();", create));
   });
 
   it("cuối `spawnNpcs`: `npcDt.bind` chỉ NPC đang dùng hình đứng `npc-<id>` và KHÔNG phải thân riêng; sau khi NPC cũ đã bị huỷ", () => {

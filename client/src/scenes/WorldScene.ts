@@ -1037,6 +1037,14 @@ export class WorldScene extends Phaser.Scene {
     this.detectRenderer(); // TRƯỚC mọi lớp phủ: Canvas2D không có `setTint` (#2149)
     makeTextures(this);
 
+    // NPC nhiều khung (#3114): dựng TRƯỚC `buildMapVisuals()` (nó dựng NPC của bản đồ và `spawnNpcs` gọi `npcDt.bind`)
+    this.npcDt = new NpcDtLayer({
+      io: createHuTextureIo(browserHuIoDeps(this.textures, () => undefined)),
+      tier: () => getQuality().tier,
+      reduced: () => getQuality().reducedMotion,
+      now: () => this.time.now,
+      inView: (x, y, pad) => this.inView(x, y, pad),
+    });
     this.dropMapProps(true); // cảnh khởi động lại: hình của lượt trước đã huỷ cùng cảnh
     this.buildMapVisuals();
     ui.setCurrentMapId(this.map.def.id);
@@ -1130,13 +1138,6 @@ export class WorldScene extends Phaser.Scene {
       io: createHuTextureIo(browserHuIoDeps(this.textures, (key) => this.trLayer?.dropKey(key))),
       tier: () => getQuality().tier,
       now: () => this.time.now,
-    });
-    this.npcDt = new NpcDtLayer({
-      io: createHuTextureIo(browserHuIoDeps(this.textures, () => undefined)),
-      tier: () => getQuality().tier,
-      reduced: () => getQuality().reducedMotion,
-      now: () => this.time.now,
-      inView: (x, y, pad) => this.inView(x, y, pad),
     });
     this.trLayer = new TrLayer(this as unknown as TrSceneLike, {
       textures: this.trTex,
