@@ -141,7 +141,7 @@ describe("mưa", () => {
   });
 
   it.each(["mid", "high", "ultra"] as const)(
-    "bậc %s: không lượt mưa nào bị ngân sách bỏ, còn chừa ít nhất nửa phần môi trường cho hạt khác",
+    "bậc %s: không lượt mưa nào bị ngân sách bỏ, còn chừa ít nhất 3/10 phần môi trường cho hạt khác",
     (tier) => {
       const q = buildProfile(tier, {
         mode: tier,
