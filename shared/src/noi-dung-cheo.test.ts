@@ -126,6 +126,27 @@ describe("noiDungCheoViolations — răng từng luật với bảng hỏng", ()
     expect(noiDungCheoViolations(worldNpcs(), quests)).toEqual([]);
   });
 
+  it("luật 7: bước collect đòi vật phẩm KHÔNG rơi từ quái nào sinh ở bản đồ NPC giao → báo id nhiệm vụ + vật phẩm + bản đồ", () => {
+    // truong_tran đổi sang bản đồ Ma Xà Hoang; `vay_mang` CHỈ rơi từ `mang` (sinh ở Lạc Hà) — Ma Xà Hoang chỉ có
+    // Xà tộc rơi xa_thue / xa_dam / linh_xa_chau → KHÔNG ai rơi `vay_mang` → vi phạm.
+    const quests = [
+      quest("gom_sai_map", {
+        giver: "n_han_van",
+        steps: [{ kind: "collect", itemId: "vay_mang", count: 3 }],
+      }),
+    ];
+    const errs = noiDungCheoViolations(worldNpcs(), quests);
+    expect(errs.length).toBe(1);
+    expect(errs[0]).toContain("gom_sai_map");
+    expect(errs[0]).toContain("vay_mang");
+  });
+
+  it("luật 7: collect vật phẩm rơi từ quái sinh đúng bản đồ NPC giao → KHÔNG lỗi", () => {
+    // `vay_mang` rơi chắc từ `mang` (cap 6 ở Lạc Hà — bản đồ mặc định của truong_tran) → hợp lệ.
+    const quests = [quest("gom_dung_map", { steps: [{ kind: "collect", itemId: "vay_mang", count: 2 }] })];
+    expect(noiDungCheoViolations(worldNpcs(), quests)).toEqual([]);
+  });
+
   it("bảng tối thiểu hợp lệ → KHÔNG lỗi (không dương tính giả)", () => {
     // worldNpcs() đủ NPC cho mọi bản đồ; quest talk-step trỏ NPC có thật → mọi luật yên lặng.
     const npcs = worldNpcs();
