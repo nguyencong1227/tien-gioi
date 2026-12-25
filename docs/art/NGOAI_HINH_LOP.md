@@ -86,7 +86,7 @@ dao_bao: {
 
 ### 5.1. Áo bào theo tên món (#2378)
 
-Mười hai áo bào của game có hoạ tiết riêng theo tên món (`client/scripts/avatar/ao-trang-bi.mjs`, `ao-trang-bi-2.mjs`). **Chỉ áo có thẻ được người dùng tick phương án T mới vào game**: NV-03 bật cả ba áo mẫu, AO-04 .. AO-12 mỗi thẻ một áo.
+Mười hai áo bào của game có hoạ tiết riêng theo tên món (`client/scripts/avatar/ao-trang-bi.mjs`, `ao-trang-bi-2.mjs`). **Chỉ áo có thẻ được người dùng tick phương án T mới vào game**: NV-03 bật cả ba áo mẫu, AO-04 .. AO-12 mỗi thẻ một áo. Người dùng tick đủ mười ngày 25/12/2026: **cả mười hai áo đã vào game** (#2839).
 
 - **Client:** `AVATAR_ART_L0.outfitItems` đọc `client/src/gfx/avatar/robe-items.json` (tệp SINH, đừng sửa tay). Rỗng thì mọi người mặc bộ theo bậc như cũ. Áo đã bật dùng tờ `outfit-<id>-<giới>.png` và màu gốc `OUTFIT_ITEM_COLORS` (đúng màu trên trang duyệt); người chơi nhuộm thì màu nhuộm thắng; y phục ngoại trang thắng cả tờ lẫn màu.
 - **Tờ tải lỗi:** kho lớp nạp bộ theo bậc và vẽ đúng hình cũ (`outfitFallbackOf`), không ném lỗi; thử lại mỗi `retryMs`, tải được thì `AvatarLayerStore.latest` cho khoá mới và hàng được ghép lại bằng tờ của món.
@@ -96,7 +96,7 @@ Mười hai áo bào của game có hoạ tiết riêng theo tên món (`client/
 Khi có tick:
 
 1. `npm run ao-mon:dong-goi -w server`: đọc sổ duyệt (chỉ đọc), dựng lại mọi tờ + danh sách; bỏ tick thì tờ cũ bị gỡ.
-2. Bỏ ca "chưa có tick: danh sách rỗng" ở `dong-goi-ao.test.ts`; ghi đường dẫn tờ mới và số tệp vào `CREDITS.md` mục gói L0, rồi `npm run assets -w client` để cập nhật các số đếm tự động.
+2. Sửa số áo ở ca "đủ mười hai áo đã duyệt" của `dong-goi-ao.test.ts`; ghi đường dẫn tờ mới và số tệp vào `CREDITS.md` mục gói L0, rồi `npm run assets -w client` để cập nhật các số đếm tự động.
 3. `npm run check:budget`, `npm run check:credits`, `npm test`, xem trong Chrome rồi mở PR.
 
 ## 6. Kiểu tóc
