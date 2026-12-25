@@ -47,9 +47,9 @@ Tin `fx` `cast` hiện không mang tầng, nên người khác không thấy đ�
 - Đo trước / sau khung giữa và khung chậm nhất ở bậc 5, hồ sơ Thấp và Cao, 10 người cùng dùng chiêu (`fx-driver.mjs` `burst-cast`).
 - Ảnh cạnh nhau bậc 1-5 cùng hệ cho người dùng xem.
 
-## 6. Phần hình (I, CHỜ người dùng duyệt ở thẻ `BC-01..10`)
+## 6. Phần hình (I, CHỜ người dùng duyệt ở thẻ `BC-01..16`)
 
-Mã vẽ: `client/scripts/hieu-ung/thang-bac.mjs`; chạy thẳng tệp này để sinh lại. Ảnh so: `docs/screenshots/tu-lam/BC-thang-bac.webp` (hồ sơ Cao, mười hệ), `BC-thang-bac-ho-so-thap.webp` (hồ sơ Thấp). Số lấy đúng bảng mục 2 và 3, `client/src/thang-bac.test.ts` đỏ nếu lệch.
+Mã vẽ: `client/scripts/hieu-ung/thang-bac.mjs`; chạy thẳng tệp này để sinh lại. Ảnh so: `docs/screenshots/tu-lam/BC-thang-bac.webp` (hồ sơ Cao, mười hệ), `BC-thang-bac-ho-so-thap.webp` (hồ sơ Thấp), `BC-sau-hinh.webp` (sáu hình chiêu khác hình quạt). Số lấy đúng bảng mục 2 và 3, `client/src/thang-bac.test.ts` đỏ nếu lệch.
 
 Hình riêng của chiêu giữ nguyên cỡ vì đó là tầm đánh thật; bậc chỉ thêm lớp:
 
@@ -59,10 +59,19 @@ Hình riêng của chiêu giữ nguyên cỡ vì đó là tầm đánh thật; b
 | Vành | 3 | nở từ 0,7 tới 1,12 lần bán kính quầng rồi nhạt | vẽ bằng mã, theo `veVanh` |
 | Dư ảnh | 3 | vẽ lại chính các khung trước của tờ HU, độ đục 0,33 / 0,24 / 0,15 | không cần tệp |
 | Hoa văn trận | 4 | dưới nhân vật, trên quầng | `docs/art/hieu-ung-bac/tran-<hệ>.png`, 96x62, bán kính 43 px |
-| Chớp tại chỗ | 4 | sao tám tia ở 0,58 tầm, hai khung | vẽ bằng mã, theo `veChop` |
-| Đáp đòn thứ hai | 5 | ở 0,58 tầm, bán kính 0,36 tầm | `docs/art/hieu-ung-bac/dap-<hệ>.png`, 5 khung 100x100, bán kính 42 px |
+| Chớp tại chỗ | 4 | sao tám tia ở chỗ trúng, hai khung | vẽ bằng mã, theo `veChop` |
+| Đáp đòn thứ hai | 5 | ở chỗ trúng, bán kính theo bảng dưới | `docs/art/hieu-ung-bac/dap-<hệ>.png`, 5 khung 100x100, bán kính 42 px |
 | Vành tầng | tầng 4 của chiêu | vành mảnh 1,16 lần bán kính quầng | như Vành |
 
 - Mỗi hệ có hoạ tiết riêng (lửa, kiếm, lá, giọt nước, đá, tinh thể băng, móc gió, sét, trăng khuyết, khí), số cánh và sao giữa trận riêng. Hạt bay ra cũng dùng hoạ tiết đó.
-- Mọi lớp ở chỗ trúng nằm trong tầm của hình chiêu (test canh). Bản dựng thử mới có chiêu hình quạt; chiêu vùng, bẫy, tượng, bay và chiêu lên bản thân cần B chọn chỗ đặt.
+- Mọi lớp ở chỗ trúng nằm trong tầm của hình chiêu (test canh).
+- Quầng, vành và trận luôn ở chân người dùng. Chớp, đáp đòn và hạt ở chỗ trúng, đặt theo nhóm hình (`NHOM_HINH`, `boCuc`):
+
+| Nhóm | `shape` | Chỗ trúng | Bán kính đáp đòn | Thẻ thử |
+| --- | --- | --- | --- | --- |
+| hướng | cone, fan, line, dash, chain | 0,58 tầm phía trước | 0,36 tầm, không quá 0,8 nửa bề ngang của hình (tia hẹp thì nhỏ theo) | BC-01..10, BC-12 |
+| thân | self, aura | dưới chân, vẽ DƯỚI nhân vật, dẹt 0,62, không có chớp để khỏi che mặt | 0,86 tầm | BC-11 |
+| vùng | ground, zone, trap, totem, nova | tâm vùng | 0,7 cạnh gần nhất của hình | BC-14, BC-15, BC-16 |
+| bay | bolt | chỗ đạn chạm, chỉ từ lúc chạm; dư ảnh nằm trên đường bay | 0,7 cạnh gần nhất của hình | BC-13 |
+
 - Bộ nhớ ảnh nếu nạp cả hai tệp: khoảng 0,22 MB một hệ, 2,2 MB đủ mười hệ. Nên nạp theo hệ khi có chiêu bậc 4 trở lên, vì hồ sơ Vừa chỉ còn dư khoảng 4,5 MB (#2876).
