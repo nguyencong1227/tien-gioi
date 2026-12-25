@@ -2494,7 +2494,20 @@ export type FxMsg =
   | { kind: "levelup"; by: string; x: number; y: number; major: boolean }
   | { kind: "breakfail"; by: string; x: number; y: number }
   /** Người chơi dùng chiêu `skill` (id `SkillDef`, client tra `fx` + hệ để vẽ) tại (x, y) theo hướng `angle`; `range` là tầm thật server tính (px) */
-  | { kind: "cast"; by: string; skill: string; x: number; y: number; angle: number; range: number }
+  | {
+      kind: "cast";
+      by: string;
+      skill: string;
+      x: number;
+      y: number;
+      angle: number;
+      range: number;
+      /**
+       * Tầng chiêu của người dùng, 1..`SKILL_TIER_MAX` (`docs/THANG_HAO_NHOANG.md` mục 3, #2887): chỉ để client vẽ hào nhoáng hơn, KHÔNG đổi tầm / sát thương.
+       * TUỲ CHỌN (không tăng `PROTOCOL_VERSION`): client coi thiếu / hỏng là 1 và kẹp vào khoảng; client cũ bỏ qua trường lạ.
+       */
+      lv?: number;
+    }
   /** Báo trước đòn của quái (telegraph): vùng `circle` (bán kính `r`), `cone` (`r`, `angle`, `arc`) hoặc `line` (`r` dài, `w` rộng, `angle`) tồn tại `ms`, rồi mới đáp đòn */
   | {
       kind: "warn";
