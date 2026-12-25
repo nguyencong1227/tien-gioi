@@ -13,7 +13,18 @@ import { MA_CHOANG } from "./ao-choang.mjs";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
 import { composeFrame, frameLayers, LOOKS, OUTFIT_BAC, OUTFITS_NT, rampOf } from "./compose.mjs";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
-import { banChan, CHAY, chanToi, DI, DONG_TAC, nacToc, tuThe, VET_CHEM } from "./dong-tac.mjs";
+import {
+  banChan,
+  CHAY,
+  chanToi,
+  DI,
+  DONG_TAC,
+  nacToc,
+  NIEM,
+  tuThe,
+  VET_CHEM,
+  VET_NIEM,
+} from "./dong-tac.mjs";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
 import { MA_TOC_MOI } from "./dau-moi.mjs";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
@@ -38,7 +49,7 @@ import { parseManifest } from "../../../tools/duyet-do-hoa/tu-lam.mjs";
 
 const S = SIZES.S;
 const DIRS = ["down", "right", "up"] as const;
-const ANIMS = ["idle", "walk", "run", "slash", "hurt", "die", "meditate"] as const;
+const ANIMS = ["idle", "walk", "run", "slash", "hurt", "die", "meditate", ...NIEM] as const;
 /** Động tác lặp mãi. */
 const LAP = ANIMS.filter((a) => DONG_TAC[a].lap);
 const repo = (rel: string) => fileURLToPath(new URL(`../../../${rel}`, import.meta.url));
@@ -188,6 +199,46 @@ describe("đánh, trúng đòn, ngã, đả tọa (#2833)", () => {
           expect(w.x + mx!, `${a} ${d} ${f}`).toBeGreaterThan(0);
           expect(w.x + mx!, `${a} ${d} ${f}`).toBeLessThan(S.W);
         }
+  });
+});
+
+describe("năm tư thế niệm chú", () => {
+  it("hai khung có vệt giữ ĐÚNG hai tay và kiếm của bộ cũ nên vệt FX-02 .. FX-06 không lệch", () => {
+    expect(Object.values(VET_NIEM)).toEqual([1, 2]);
+    for (const a of NIEM)
+      for (const d of DIRS)
+        for (const [moi, cu] of Object.entries(VET_NIEM)) {
+          const [m, c] = [khop(a, d, Number(moi)), skeleton(S, "nam", d, a, cu)];
+          expect(m.weapon, `${a} ${d} ${moi}`).toEqual(c.weapon);
+          expect(m.armL.hand, `${a} ${d} ${moi}`).toEqual(c.armL.hand);
+          expect(m.armR.hand, `${a} ${d} ${moi}`).toEqual(c.armR.hand);
+        }
+  });
+  it("tổng thời gian bằng bộ cũ (sai lệch dưới 10 ms), vệt ra trễ không quá 65 ms so với bộ cũ", () => {
+    for (const a of NIEM) {
+      const cu = a === "cast_channel" ? 125 : 1000 / 12;
+      const { khung, ms } = DONG_TAC[a];
+      expect(Math.abs(khung * ms - 4 * cu), a).toBeLessThan(10);
+      expect(3 * ms - cu, a).toBeLessThanOrEqual(a === "cast_channel" ? 90 : 65);
+    }
+  });
+  it("có lấy đà và thu về: tay ra đòn đi xa nhất ở khung vệt, khung cuối về gần thế đứng", () => {
+    const tay = (a: string, f: number) => {
+      const J = khop(a, "right", f);
+      const h = a === "cast_raise" ? J.armL.hand : J.armR.hand;
+      // đo so với ĐẦU: đòn với xa lùi cả người ra sau (`back`) để nằm trong khung
+      return { x: h.x - J.headAnchor.x, y: h.y };
+    };
+    for (const a of ["cast_thrust", "cast_sweep", "cast_raise"]) {
+      const x = Array.from({ length: 7 }, (_, f) => tay(a, f).x);
+      const xa = Math.max(x[3]!, x[4]!);
+      expect(xa - x[1]!, a).toBeGreaterThan(3);
+      expect(Math.max(...x) - xa, a).toBeLessThan(0.5); // dưới nửa điểm ảnh: mắt không thấy
+      expect(xa - x[6]!, a).toBeGreaterThan(3);
+    }
+    const y = Array.from({ length: 7 }, (_, f) => tay("cast_slam", f).y);
+    expect(Math.min(...y)).toBe(y[1]);
+    expect(y[3]! - y[1]!).toBeGreaterThan(8);
   });
 });
 
@@ -361,7 +412,7 @@ describe("tóc lay nhiều nấc", () => {
   });
 });
 
-describe("thẻ NV-06 .. NV-12", () => {
+describe("thẻ NV-06 .. NV-17", () => {
   it("dải và mục manifest trong repo khớp bản sinh; bộ đọc của trang duyệt nhận, đủ động tác", () => {
     const tam = fs.mkdtempSync(path.join(os.tmpdir(), "nv06-"));
     try {

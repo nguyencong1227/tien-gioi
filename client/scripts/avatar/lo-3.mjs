@@ -289,7 +289,7 @@ export const MAT_LO_3 = {
       [0, 0, 3],
       [1, 0, 2],
     ],
-    // sẹo chữ thập trên má, râu lún phún quanh cằm
+    // vệt sẹo trên má phải, râu lún phún quanh cằm
     them(c) {
       const [x, s] = c.trong.at(-1);
       const y = c.day + 2;

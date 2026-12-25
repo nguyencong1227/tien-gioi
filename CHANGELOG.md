@@ -9,6 +9,7 @@
 - **Tám NPC ở Uy Vân Kinh và Bến Vong Xuyên có hình mới (I, #2839, người dùng duyệt 25/12):** Lạc Thanh Sơn, Lỗ Trọng, Đàm bà, Cố Tẫn, Thanh Tố, Tạ Hoài Chu, Mặc Lão Thiết và Hải Lão Thiết.
 - **Tủ đồ không còn ghi nhầm "Chưa có hình riêng" (I, #2845):** y phục, mũ, áo choàng, phụ kiện ngoại trang đã có hình nên lời nhắc này chỉ còn hiện ở món thật sự chưa có hình.
 - **Đội mũ không còn lòi búi tóc (I, #2830):** búi đôi, quai tóc và trâm dài được giấu gọn trong nón, mũ; dải buộc trán vẫn để hở búi như cũ.
+- **Thêm kiểu ngoại hình và đồ mặc (K, #2003):** sáu kiểu tóc, sáu kiểu mặt, bảy y phục, một áo choàng và ba kiểu kiếm mới. Kiểu tóc và mặt chọn được từ đầu; một số y phục, áo choàng và kiểu kiếm mua bằng Linh thạch.
 - **Hai người mới ở Lạc Hà Trấn (K, #2003):** Thợ Tóc Cầm Tú đổi màu da, mặt, mắt, tóc, màu tóc (lần đầu miễn phí); Tống Cẩm Nhi bán mũ toả la, mũ ngọc nghi, dải lụa, mặt nạ (máy chủ đã sẵn, giao diện cửa hàng phục sức làm sau).
 
 ### Client

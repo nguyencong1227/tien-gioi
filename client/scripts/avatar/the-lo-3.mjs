@@ -30,7 +30,7 @@ const TA = {
     20: "mày xuôi buồn, giọt lệ lăn trên má, má ửng",
     21: "một mắt vàng kim, mắt kia theo màu người chơi chọn, cười nhẹ",
     22: "mắt to, tàn nhang trên má, miệng cười hé lưỡi",
-    23: "sẹo chữ thập trên má, râu lún phún, mày rậm",
+    23: "vệt sẹo trên má phải, râu lún phún, mày rậm",
     24: "mạng lụa trắng viền vàng che từ sống mũi xuống cằm, ấn đỏ giữa mày",
   },
   pk: {
