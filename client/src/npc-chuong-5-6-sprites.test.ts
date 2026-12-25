@@ -108,40 +108,33 @@ describe("NPC chương 5-6 có tranh RIÊNG (không còn ảnh tạm theo tông 
     // Mặc Lão Thiết: kính bảo hộ gọng đồng trên trán + áo tím sẫm
     expect(count(f("tho_ren_uy_van"), 0xc9a24a, [5, 11]), "gọng kính").toBeGreaterThanOrEqual(5);
     expect(count(f("tho_ren_uy_van"), 0x5a3a4a), "áo tím sẫm").toBeGreaterThanOrEqual(60);
-    // Đoạn Lão Thiết (Kiếm Trạch, #1806 lô 1): đầu trọc rám nắng bịt mắt + tạp dề da + kiếm gãy nung đỏ trên đe; KHÔNG còn búa lớn / băng trán của Mặc Lão Thiết
+    // Đoạn Lão Thiết (Kiếm Trạch, Tiểu Phong Quan): bản TỰ LÀM NPC-48 (người dùng tick 25/12, mục 106.1; màu theo `npc-tu-lam/kiem-trach.mjs`): đầu trọc sạm bịt một mắt + râu bạc chẻ đôi + tạp dề sẫm,
+    // kiếm gãy nung trắng nhúng thùng tôi. Hình cũ (#1806: đe + đầu gãy nung đỏ + búa lớn) KHÔNG còn.
     expect(
-      count(f("tho_ren_tieu_phong_quan"), 0x14120f, [9, 15]),
-      "bịt mắt",
-    ).toBeGreaterThanOrEqual(10);
-    expect(
-      count(f("tho_ren_tieu_phong_quan"), 0xc89870, [0, 16]),
-      "đầu trọc rám nắng",
-    ).toBeGreaterThanOrEqual(90);
-    expect(count(f("tho_ren_tieu_phong_quan"), 0x4a3a2a), "tạp dề da").toBeGreaterThanOrEqual(60);
-    expect(count(f("tho_ren_tieu_phong_quan"), 0xff6a2a), "đầu gãy nung đỏ").toBeGreaterThanOrEqual(
-      3,
+      count(f("tho_ren_tieu_phong_quan"), 0x241c18, [8, 15]),
+      "băng bịt mắt",
+    ).toBeGreaterThanOrEqual(20);
+    expect(count(f("tho_ren_tieu_phong_quan"), 0xe4e6e8), "râu bạc").toBeGreaterThanOrEqual(20);
+    expect(count(f("tho_ren_tieu_phong_quan"), 0xc48e60), "da sạm").toBeGreaterThanOrEqual(60);
+    expect(count(f("tho_ren_tieu_phong_quan"), 0x3e3a40), "tạp dề sẫm").toBeGreaterThanOrEqual(40);
+    expect(count(f("tho_ren_tieu_phong_quan"), 0x7a5230), "thùng tôi").toBeGreaterThanOrEqual(12);
+    expect(count(f("tho_ren_tieu_phong_quan"), 0xffd87a), "đầu gãy nung").toBeGreaterThanOrEqual(4);
+    expect(count(f("tho_ren_tieu_phong_quan"), 0x9aaab8), "lưỡi kiếm gãy").toBeGreaterThanOrEqual(
+      5,
     );
-    expect(count(f("tho_ren_tieu_phong_quan"), 0xffd36b), "tia lửa").toBeGreaterThanOrEqual(3);
-    expect(count(f("tho_ren_tieu_phong_quan"), 0x3a3a42), "đe").toBeGreaterThanOrEqual(30);
-    expect(count(f("tho_ren_tieu_phong_quan"), 0x4a4f58), "không còn búa lớn").toBe(0);
-    expect(count(f("tho_ren_tieu_phong_quan"), 0x2a2a30, [8, 10]), "không còn băng trán").toBe(0);
-    // Đầu trọc TRÒN (nit A ở #1810 / #1811, `flatTop`): hàng 0-2 trống (không còn đỉnh nhọn hình quả trứng của đầu tăng nhân), hàng 3 là đỉnh rộng >= 5 điểm ảnh, không sót chỏm / búi tóc trắng, có vết sẹo mờ trên da đầu
-    expect(count(f("tho_ren_tieu_phong_quan"), 0xc89870, [0, 2]), "đỉnh đầu không nhô lên").toBe(0);
     expect(
-      count(f("tho_ren_tieu_phong_quan"), 0xc89870, [3, 3]),
-      "đỉnh bằng",
-    ).toBeGreaterThanOrEqual(5);
-    expect(count(f("tho_ren_tieu_phong_quan"), 0xd8dce0, [0, 3]), "không sót búi tóc").toBe(0);
+      count(f("tho_ren_tieu_phong_quan"), 0x945c3c, [3, 10]),
+      "sẹo đỉnh đầu",
+    ).toBeGreaterThanOrEqual(2);
+    expect(count(f("tho_ren_tieu_phong_quan"), 0xff6a2a), "không còn đầu gãy đỏ của hình cũ").toBe(
+      0,
+    );
     expect(
-      count(f("tho_ren_tieu_phong_quan"), 0x8a5a3a, [3, 8]),
-      "sẹo da đầu",
-    ).toBeGreaterThanOrEqual(3);
-    // đầu trọc của người cũ (tăng nhân, rùa già, sa di) KHÔNG đổi: vẫn đỉnh nhọn chạm hàng 1 và có ba nốt giới
-    for (const monk of ["minh_do", "sa_di_giu_bia"])
-      expect(
-        count(f(monk), 0xf2d7b6, [0, 1]),
-        `${monk} đỉnh nhọn giữ nguyên`,
-      ).toBeGreaterThanOrEqual(1);
+      count(f("tho_ren_tieu_phong_quan"), 0x4a4f58),
+      "không còn búa lớn của Mặc Lão Thiết",
+    ).toBe(0);
+    // Tăng nhân Minh Độ và sa di giữ bia từng là "người cũ" đỉnh nhọn; từ 25/12 (mục 106.1) cũng dùng bản TỰ LÀM, nên ca đỉnh nhọn cũ không còn áp dụng:
+    // hình của họ do `npc-tu-lam.test.ts` canh (39 ca "ĐÃ vào game", mỗi NPC một khung khác nhau).
     // Đàm bà: khăn trùm đầu + ba lồng đèn đỏ
     expect(count(f("dam_ba"), 0xb04a38, [3, 19]), "khăn trùm").toBeGreaterThanOrEqual(50);
     expect(count(f("dam_ba"), 0xd42c24), "lồng đèn").toBeGreaterThanOrEqual(40);

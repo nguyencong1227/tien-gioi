@@ -389,7 +389,9 @@ it("tờ lớp và thẻ đã commit đúng bằng đầu ra của mã; gói gam
           fs.readFileSync(path.join(b, f)).equals(fs.readFileSync(path.join(a, f))),
           `${S.id}/${f} lệch: chạy node client/scripts/avatar/gen-avatar.mjs`,
         ).toBe(true);
-        expect(fs.existsSync(repo(`client/public/assets/avatar/${S.id}/${f}`)), f).toBe(false);
+        expect(fs.existsSync(repo(`client/public/assets/avatar/${S.id}/${f}`)), f).toBe(
+          S.id === "40x52",
+        );
       }
     }
     writeLo5TuLam(dir);

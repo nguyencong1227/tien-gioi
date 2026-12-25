@@ -21,23 +21,33 @@ const NHIP = {
   cast_sweep: { 1: { dau: 0.62, duoi: 0, tuoi: 1 }, 2: { dau: 1, duoi: 0.14, tuoi: 0.92 } },
 };
 
+/**
+ * Góc chéo (mục 106 điểm 2): chéo lên thì cung lên xoay về phía mặt quay, vẫn vòng quanh ĐẦU; chéo xuống thì cung vòng trước ngực (tâm hạ `ha` px dưới tâm đầu, bán kính trong riêng).
+ */
+const HUONG = {
+  up: {},
+  up_right: { goc: [22, -132] },
+  down_right: { goc: [128, -30], trong: [14, 10], ha: 15 },
+};
 /** `dau` = tâm đầu {x, y} trong khung thân. `cu` = cột vệt của bộ cũ (`VET_CHEM` / `VET_NIEM`). */
-export function vetLen(S, anim, cu, dau) {
+export function vetLen(S, anim, cu, dau, dir = "up") {
   const [le, ly] = LEN_LE;
   const [w, h] = [S.W + 2 * le, S.H + 2 * ly];
   const tone = new Int8Array(w * h).fill(-1);
   const N = NHIP[anim]?.[cu];
   let cat = 0;
   if (!N) return { tone, w, h, le, ly, cat };
-  const [rx, ry] = TRONG[anim];
-  const { day, goc } = CUNG[anim];
+  const H = HUONG[dir];
+  const [rx, ry] = H.trong ?? TRONG[anim];
+  const { day } = CUNG[anim];
+  const goc = H.goc ?? CUNG[anim].goc;
   for (let y = -4; y < h + 4; y++)
     for (let x = -4; x < w + 4; x++) {
       const dx = x + 0.5 - le - dau.x;
-      const dy = y + 0.5 - ly - dau.y;
-      // góc tính trên hình tròn (bỏ dẹt), từ đầu cung (phải) ngược chiều kim đồng hồ qua đỉnh đầu
-      let g = (Math.atan2(dy / ry, dx / rx) * 180) / Math.PI;
-      if (g > 90) g -= 360;
+      const dy = y + 0.5 - ly - dau.y - (H.ha ?? 0);
+      // góc tính trên hình tròn (bỏ dẹt), đo từ đầu cung ngược chiều kim đồng hồ
+      const a = (Math.atan2(dy / ry, dx / rx) * 180) / Math.PI;
+      const g = goc[0] - ((((goc[0] - a) % 360) + 360) % 360);
       const p = (g - goc[0]) / (goc[1] - goc[0]);
       if (p < N.duoi || p > N.dau) continue;
       const moi = (p - N.duoi) / (N.dau - N.duoi); // 0 ở đuôi, 1 ở mép dẫn
