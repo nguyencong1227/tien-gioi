@@ -2279,6 +2279,30 @@ describe("checkCtFxMemory: kho hình chiêu trùm CT (#2987)", () => {
     fs.writeFileSync(path.join(dir, rel), b);
   };
 
+  it("tờ có bảng cắt khoảng trống (`cat`, #3112): tính theo texture ĐÃ CẮT (cat.w x cat.h), tờ không có thì tính nguyên; xếp hạng 'lớn nhất' theo cỡ sau cắt", () => {
+    const dir = mk();
+    try {
+      fs.mkdirSync(path.join(dir, "fx-ct"), { recursive: true });
+      fs.writeFileSync(
+        path.join(dir, "fx-ct", "manifest.json"),
+        JSON.stringify({
+          version: 1,
+          sheets: {
+            // nguyên 200x100x8 = 640000 px nhưng cắt còn 100x300 = 30000 px
+            ct_01: { w: 200, h: 100, frames: 8, cat: { w: 100, h: 300, o: [] } },
+            // nguyên 50x50x4 = 10000 px, không cắt
+            ct_02: { w: 50, h: 50, frames: 4 },
+          },
+        }),
+      );
+      const r = checkCtFxMemory(dir, { capByTier: { low: 1, mid: 2 } });
+      expect(r.bytesByTier).toEqual({ low: 30000 * 4, mid: (30000 + 10000) * 4 });
+      expect(r.totalMb).toBeCloseTo(((30000 + 10000) * 4) / 1048576, 2);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it("ca xấu nhất = `capByTier[bậc]` tờ LỚN NHẤT cộng lại (không hạ độ phân giải); bậc Thấp 0 tờ = 0 byte; trần mặc định khớp `static.ctFx` của perf-budget.json", () => {
     const dir = mk();
     try {

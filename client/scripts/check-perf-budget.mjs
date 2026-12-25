@@ -662,7 +662,9 @@ export function checkCtFxMemory(assetsDir, limits = DEFAULT_CT_FX_LIMITS) {
   const sizes = [];
   if (fs.existsSync(file)) {
     const m = JSON.parse(fs.readFileSync(file, "utf8"));
-    for (const e of Object.values(m.sheets ?? {})) sizes.push(e.w * e.frames * e.h * 4);
+    // tờ có bảng cắt khoảng trống (`cat`, #3112 của M) chỉ nạp phần có hình: texture rộng `cat.w` x cao `cat.h` (bậc Thấp của CT không nạp nên không cần nhánh nửa cỡ)
+    for (const e of Object.values(m.sheets ?? {}))
+      sizes.push(e.cat ? e.cat.w * e.cat.h * 4 : e.w * e.frames * e.h * 4);
   }
   const MB = 1024 * 1024;
   sizes.sort((a, b) => b - a);

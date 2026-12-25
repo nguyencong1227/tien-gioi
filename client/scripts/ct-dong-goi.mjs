@@ -7,6 +7,8 @@ import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
+import { BOSS_BY_KIND } from "@tien-gioi/shared";
+import { catKhung } from "./hieu-ung/cat-khung.mjs";
 import { CT_RIENG } from "./hieu-ung/ct.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -28,6 +30,41 @@ export const idCua = (ma) => ma.toLowerCase().replace("-", "_");
 
 const KHOA_RE = /^[a-z][a-z0-9_]{0,63}$/;
 
+/**
+ * Hình chiêu THẬT của máy chủ mà client cần để vẽ (`ct-plan.ts` / `ct-layer.ts`): loại hình `t`, báo trước `tele` (ms), và các số theo hình. Ghi vào manifest vì gói client CẮT trường chỉ-máy-chủ của `BOSSES`
+ * lúc dựng (`client/build/strip-server-fields.ts`: `telegraphMs`, `shape.r`, `ttlMs`, `ms`, `gapMs`...), nên `BOSS_BY_KIND` ở client không còn các số này. Lấy từ `shared/src/bosses.ts` lúc đóng gói: đổi số trùm
+ * thì chạy lại `npm run ct:dong-goi -w client` (test `ct-goi-game.test.ts` đỏ nếu manifest lệch). Chạy bằng `tsx` (đọc được `@tien-gioi/shared`).
+ */
+export function hinhCua(boss, chieu) {
+  const ab = BOSS_BY_KIND[boss]?.abilities.find((a) => a.id === chieu);
+  if (!ab) throw new Error(`${boss}/${chieu}: không có chiêu này ở shared/src/bosses.ts`);
+  const sh = ab.shape;
+  const h = { t: sh.t, tele: ab.telegraphMs };
+  switch (sh.t) {
+    case "circleAt":
+      h.r = sh.r;
+      break;
+    case "pool":
+      h.r = sh.r;
+      h.ttlMs = sh.ttlMs;
+      break;
+    case "blink":
+      h.r = sh.landR;
+      break;
+    case "rain":
+      h.r = sh.r;
+      h.count = sh.count;
+      h.gapMs = sh.gapMs;
+      break;
+    case "buff":
+      h.ms = sh.ms;
+      break;
+    default:
+      break;
+  }
+  return h;
+}
+
 /** Dựng nội dung gói (không ghi đĩa): `{ manifest, tep: [{ten, nguon}] }`. Ném lỗi nếu mã duyệt thiếu ở bảng `CT_RIENG` / thiếu tờ / sai cỡ / trùng cặp (trùm, chiêu). */
 export function dungGoi() {
   const sheets = {};
@@ -48,6 +85,8 @@ export function dungGoi() {
     if (w !== t.w * t.so_khung || h !== t.h)
       throw new Error(`${ma}: tờ ${w}x${h}, bảng CT_RIENG đòi ${t.w * t.so_khung}x${t.h}`);
     const id = idCua(ma);
+    // Bảng cắt khoảng trống (#3112 của M): lúc nạp chỉ đưa phần có hình của từng khung lên GPU, tệp ảnh giữ nguyên byte; `undefined` khi cắt không lợi
+    const cat = catKhung(buf, t.w, t.h, t.so_khung);
     sheets[id] = {
       ma,
       w: t.w,
@@ -58,18 +97,23 @@ export function dungGoi() {
       boss: t.boss,
       chieu: t.chieu,
       neo: [t.neo[0], t.neo[1]],
+      hinh: hinhCua(t.boss, t.chieu),
       ...(t.pha?.lap ? { pha: { lap: [t.pha.lap[0], t.pha.lap[1]] } } : {}),
       ...(t.bam ? { bam: true } : {}),
       ...(t.ti_le && t.ti_le !== 1 ? { ti_le: t.ti_le } : {}),
+      ...(cat ? { cat: { w: cat.w, h: cat.h, o: cat.o } } : {}),
     };
     tep.push({ ten: `${id}.png`, nguon });
   }
   return { manifest: { version: 1, sheets }, tep };
 }
 
-/** JSON thụt 2 ô nhưng mảng hai số (`neo`, khoảng khung) viết trên MỘT dòng cho gọn (đúng dạng Prettier giữ, như `tr-dong-goi.mjs`). */
+/** JSON thụt 2 ô nhưng mảng số (`neo`, khoảng khung, hộp cắt) viết trên MỘT dòng cho gọn (đúng dạng Prettier giữ, như `dong-goi-hu.ts`). */
 const jsonGon = (v) =>
-  JSON.stringify(v, null, 2).replace(/\[\n\s+(-?\d+),\n\s+(-?\d+)\n\s+\]/g, "[$1, $2]");
+  JSON.stringify(v, null, 2).replace(
+    /\[\s+(-?\d+(?:,\s+-?\d+)*)\s+\]/g,
+    (_, so) => `[${so.replace(/\s+/g, " ")}]`,
+  );
 const json = (m) => `${jsonGon(m)}\n`;
 
 const CREDITS = path.join(ROOT, "CREDITS.md");
