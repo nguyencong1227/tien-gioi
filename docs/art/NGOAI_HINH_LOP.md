@@ -193,13 +193,14 @@ Mã ở `client/scripts/avatar/dong-tac.mjs`, thẻ ở `the-dong-tac.mjs`. `pos
   - Cách xử lý đã thử (số hàng gỡ ở 8 / 9 / 10 / 12 chỗ): giữ nguyên 0 / 16 / 44 / 79; đứng thở 6 khung 0 / 13 / 36 / 82 (không giúp); đứng 6 + đi 6 khung 0 / 0 / 0 / 16; trang 11 dòng (VRAM trang +37 %) 0 / 0 / 0 / 9. Đề xuất: giữ số khung và cỡ trang, hạ chỗ ngồi từ sáu xuống bốn người mỗi trang (bậc Thấp 12 -> 8); người ngoài số chỗ vẽ bản dựng sẵn. A chọn. Mới là mô phỏng ở hai trang, chưa đo trên Chrome thật.
 - **Khi có tick (có logic, A review):** đổi số khung các trạng thái này ở `shared/src/avatar-anim.ts` (PR riêng), sinh lại mọi tờ lớp và tờ tóc sau, đo lại kho 24 MiB, trang ghép và số chỗ ngồi theo bậc.
 
-## 10. Di chuyển 8 hướng (mục 106 điểm 2, #2985): MẪU, chờ người dùng xem thẻ NV-23 .. NV-26
+## 10. Di chuyển 8 hướng (mục 106 điểm 2, #2985): mẫu NV-23 .. NV-26 ĐÃ DUYỆT (mục 108)
 
 Mẫu một bộ: đạo bào, tóc 1, mặt 1, nam và nữ. Chưa có gì vào gói game.
 
 - **Vẽ thêm hai góc, không phải bốn:** `down_right` và `up_right` (`goc-cheo.mjs`); hai góc trái là gương, như `left` hiện nay. Hình dựng từ khung xương chiếu ở 45 độ, đầu, tóc, mặt có nét riêng; không xoay hay bóp hình cũ. Mọi động tác ở mục 9 (kể cả ra chiêu bậc cao) đã dựng được ở hai góc này.
 - **Vệt chém chéo:** `vetLen(..., headAnchor, 'up_right' | 'down_right')`; chéo lên vòng ngoài đầu, không chạm tóc.
-- **Nhân ra mọi món (Dev I, sau khi mẫu được duyệt):** thân, tay, chân, vạt áo tự có góc chéo; phải vẽ tay phần đầu (tóc, mặt, mũ) và các nét riêng của áo, choàng, phụ kiện đang rẽ nhánh theo `J.dir`. Tóc / mặt chưa có góc chéo thì `composeFrame` báo lỗi.
+- **Nhân ra mọi món (mục 108 điểm 4):** y phục, áo choàng, phụ kiện: XONG (N, `goc-cheo-mon.test.ts`). Còn lại: tóc, mặt, mũ, hài (I). Tóc / mặt chưa có góc chéo thì `composeFrame` báo lỗi.
+- **Cách làm cho y phục / choàng / phụ kiện mới:** không phải viết nhánh riêng cho góc chéo. Nét trang trí nhận khung xương đã đổi qua `khungNet(J)` (`layers.mjs`): `J.dir` là `down` / `up`, tâm ngực, eo, hông dời theo mặt trước (sau) của thân, bề ngang vai thu lại; `J.cheo` là hướng thật nếu cần. Phụ kiện mọc từ lưng thì thêm mã vào `SAU_LUNG` (`phu-kien-2.mjs`); cánh, cờ hai bên nhân bề ngang với `be(s)` cho bên xa ngắn lại.
 
 **Đo bộ nhớ (25/12, sinh thử tờ thân, áo, hài của nam; một byte mỗi điểm như kho đang giữ):**
 
@@ -211,6 +212,33 @@ Mẫu một bộ: đạo bào, tóc 1, mặt 1, nam và nữ. Chưa có gì vào
 | Động tác mới, 5 hướng | 101 | 505 | 1,00 | 474 | 167 |
 | Động tác mới + bậc cao, 5 hướng | 151 | 755 | 1,50 | 709 | 258 |
 
-- Trần kho 24 MiB chứa khoảng 77 tờ như hiện nay, còn 24 tờ (động tác mới, 5 hướng) hoặc 16 tờ (thêm bậc cao). Một người mặc đủ dùng năm tờ (thân, áo, hài, choàng, phụ kiện), nên chỉ còn 4-5 hoặc 3 ngoại hình khác nhau cùng lúc: **không nhân ra theo cách một tờ chứa tất cả.**
-- **Đề xuất:** cắt tờ lớp theo NHÓM động tác (di chuyển; đánh và trúng đòn; ra chiêu thường; ra chiêu cao), mỗi nhóm nạp khi cần. Nhóm di chuyển (đứng, đi, chạy; 24 cột x 5 hướng) chỉ 0,24 MiB mỗi tờ, nhỏ hơn tờ hiện nay. Bỏ ô trùng chỉ bớt khoảng 6 %, không đủ. B và A chọn.
+- Bảng trên tính NGUYÊN Ô: trần kho 24 MiB chỉ chứa 24 tờ (5 hướng) hoặc 16 tờ (thêm bậc cao). Vì vậy tờ 5 hướng chỉ dùng cùng kho đã cắt lề (#3021).
+- **Cắt tờ theo nhóm động tác: đã rút.** Kho cắt lề trống từng ô (#3021) thì tờ 5 hướng còn khoảng 0,23 MiB, nhẹ hơn tờ nguyên ô đang dùng (số đo ở #2985). Chỉ nên để riêng nhóm ra chiêu bậc cao, nạp khi cần.
 - Chưa đo: trang ghép trên GPU (bậc Thấp sát trần 48 MB) và số hàng bị gỡ khi người chơi đổi hướng liên tục. Mỗi người vẫn chỉ cần một hàng tại một lúc, nhưng số hàng khác nhau phải giữ tăng từ 3 lên 5 mỗi động tác. Phải đo trên Chrome thật khi nối.
+
+## 11. Gói hình phiên bản 2: động tác mới + 8 hướng (hợp đồng #2987)
+
+Bộ sinh `client/scripts/avatar/goi-v2.mjs`; gói thử `docs/art/ngoai-hinh/thu-v2/40x52/` (nam: thân, đạo bào, hài 1, tóc 1, mặt 1, kiếm 1). Bộ ghép tham chiếu là hàm `ghep` trong `goi-v2.test.ts`: ghép từ tờ + bảng neo trùng từng điểm ảnh với bộ vẽ ở cả 755 ô. Gói game vẫn là phiên bản 1.
+
+`anchors.json` giữ mọi trường của phiên bản 1, thêm hoặc đổi:
+
+- `phien_ban: 2`, `tam_huong: true`, `huong_ve` năm hàng: `down, right, up, down_right, up_right`. `thu_tu_lop` có đủ năm khoá.
+- `nhom`: `co_ban` (44 cột, tệp `<tờ>.png`), `chieu` (57 cột: đánh + ra chiêu, `<tờ>-chieu.png`), `chieu_cao` (50 cột: ra chiêu bậc cao, `<tờ>-chieu_cao.png`). **`cot` đếm lại từ 0 trong MỖI nhóm**, chỉ kiểm chồng cột trong cùng nhóm. Tờ ô đầu và tờ kiếm không tách nhóm; tờ tóc sau có 8 cột.
+- `ms`: thời lượng mỗi khung của từng động tác.
+- Mỗi khung có thêm trường TUỲ CHỌN, thiếu = không có gì:
+  - `doi: [dx, dy, cao, can]`: hình đặt lệch `(dx, dy - cao)`; tâm bóng lệch `(dx + can, dy)`. `dx` đã trừ `can` nên bóng phải cộng lại. Hướng trái thì đổi dấu `dx` và `can`.
+  - `huong`: hướng nhìn của riêng khung (quét bậc cao xoay vòng). Ô THÂN vẫn đọc ở hàng của động tác; thứ tự lớp VÀ hàng của ô đầu (tóc, mặt, mũ) lấy theo `huong`.
+  - `lat: true`: ghép xong thì lật ngang cả khung (khung đang quay sang trái). Lật thêm lần nữa nếu người chơi nhìn trái.
+  - `vet: [tờ, cột, dx, dy]`: khung có vệt, đọc cột `cột` của tờ FX, dời ô vệt thêm `(dx, dy)`. Tờ `slash`, `cast_*` là tờ đang có trong game (lề 10 x 10). Tờ `slash-len`, `cast_sweep-len` là vệt vòng quanh đầu ở `fx/`: hàng `up, up_right, down_right`, ô 80 x 104, lề 20 x 26, dùng cho hướng lên và hai góc chéo.
+- **Vệt góc chéo của đâm, bổ, giơ tay, kết ấn** (`fx-cheo.mjs`): tờ `<đòn>-cheo` ở `fx/`, hàng `down_right, up_right`, ô và lề như tờ vệt đang có (60 x 72, lề 10 x 10), dùng cùng luật `vet`. Giơ tay nhìn chéo sau lưng thì bàn tay khuất sau đầu, nên quầng đã đẩy sẵn ra ngoài bóng người (`DAY_QUANG`): client đặt theo `vet`, đừng tính lại từ `handL`.
+- Phiên bản 1 của `parseAnchors` từ chối gọn gói này nên không thể vẽ sai.
+
+**Đo gói thử (MiB mỗi tờ):**
+
+| Tờ | Nguyên ô, gói cũ | Cắt lề, gói cũ | Cắt lề, cơ bản | Cắt lề, `chieu` | Cắt lề, `chieu_cao` |
+| --- | --- | --- | --- | --- | --- |
+| Thân | 0,309 | 0,101 | 0,134 | 0,222 | 0,197 |
+| Hài 1 | 0,309 | 0,016 | 0,022 | 0,035 | 0,029 |
+| Đạo bào | 0,309 | 0,085 | 0,108 | 0,177 | 0,154 |
+
+"Cắt lề" tính theo khung bao điểm đặc của từng ô, một byte mỗi điểm; chưa cộng bảng màu và chỉ mục của kho. Cả gói thử nặng 396 KB, riêng `anchors.json` 125 KB (nén gzip 14 KB).
