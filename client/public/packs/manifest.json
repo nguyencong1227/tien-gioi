@@ -695,13 +695,13 @@
       "files": [
         {
           "path": "map-han_van/scenery.json",
-          "bytes": 17675,
-          "sha256": "435e4758b813b586849d6abb409efd1974a6086ed539604085d0899fbf742a2b"
+          "bytes": 37973,
+          "sha256": "66598c1cb061a3d3a9137bf10d062a3f49983681df13d2efbc8e8d0221757d16"
         },
         {
           "path": "map-han_van/tileset_world.png",
-          "bytes": 35678,
-          "sha256": "214bf54a0b3a6b35fba1f74c9c4b3909cdd3342ff3cc673698455b38fa9f6b8c"
+          "bytes": 38734,
+          "sha256": "71f9614a822e49d05f785b3cbd2aa6c469dc1cf2e84f379e30b2cc3932af5b6b"
         },
         {
           "path": "map-han_van/visual.json",
@@ -709,7 +709,7 @@
           "sha256": "d1975aec884f726b18b1ad6fd4e8f858eb612073bfb24e88f9539531908892dd"
         }
       ],
-      "bytes": 199407
+      "bytes": 222761
     },
     {
       "id": "map:ho_lam_hai",

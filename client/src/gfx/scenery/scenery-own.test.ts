@@ -55,6 +55,7 @@ describe.each([
   ["linh_vien_son", 5, 20],
   ["hac_phong", 3, 10],
   ["am_suong", 3, 10],
+  ["han_van", 3, 10],
 ] as const)("rải nhiều dáng (%s thật)", (id, loaiDong, canhItNhat) => {
   const raw = doc(id);
   const s = set(raw, id);
@@ -106,7 +107,7 @@ describe("noFlip: vùng gió vẽ mọi thứ ngả một hướng", () => {
   });
 });
 
-it.each(["u_hung_linh", "liet_ho_hoang", "linh_vien_son", "hac_phong", "am_suong"])(
+it.each(["u_hung_linh", "liet_ho_hoang", "linh_vien_son", "hac_phong", "am_suong", "han_van"])(
   "%s: không cây nào phủ tán lên cổng",
   (id) => {
     const m = getMap(id)!;
