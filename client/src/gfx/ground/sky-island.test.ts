@@ -17,6 +17,9 @@ import {
 const RATIO = 0.9;
 /** Bóng làm nền tối đi ít nhất bấy nhiêu: đo bản nhạt cũ và bản nay rồi đặt giữa. */
 const SHADOW_MIN = 0.25;
+/** Đảo rộng một ô: phần ô có bóng và phần là lõi, đo bản cũ và bản nay rồi đặt giữa. */
+const PHU_MIN = 0.6;
+const LOI_MIN = 0.12;
 const ROWS = ["..ggg...", ".ggggggg", "gggddggg", ".ggddgg.", "...dd..."];
 const def = (over: Partial<IslandDef> = {}): IslandDef => ({
   w: 8,
@@ -209,6 +212,31 @@ describe("đảo bay: vách và bóng", () => {
         expect(giam, id).toBeLessThan(0.45);
       }
     }
+  });
+
+  it("đảo hẹp vẫn có bóng đủ rộng và có lõi (đảo một ô từng ra bóng trống)", () => {
+    for (const [w, h] of [
+      [1, 1],
+      [2, 1],
+      [1, 2],
+      [3, 1],
+      [1, 4],
+    ] as const)
+      for (let seed = 1; seed <= 12; seed++) {
+        const n = w * h;
+        const s = paintIslandShadow(
+          def({ w, h, tiles: new Array<number>(n).fill(T.Grass), seed }),
+          pal,
+        );
+        let phu = 0;
+        let loi = 0;
+        for (let i = 3; i < s.data.length; i += 4) {
+          if (s.data[i]) phu++;
+          if (s.data[i] === 112) loi++;
+        }
+        expect(phu / (n * TILE * TILE), `${w}x${h} #${seed}`).toBeGreaterThan(PHU_MIN);
+        expect(loi / (n * TILE * TILE), `${w}x${h} #${seed}`).toBeGreaterThan(LOI_MIN);
+      }
   });
 
   it("bóng nằm trên nền và vật phẳng, DƯỚI hiệu ứng chiêu và cảnh báo đòn", () => {

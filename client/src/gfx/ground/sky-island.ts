@@ -219,10 +219,14 @@ export function paintIslandShadow(d: IslandDef, pal: GroundPalette): IslandArt {
   const on = solid(d);
   // sẫm hơn đá của vùng: để nguyên màu đá thì trên nước sáng và tuyết gần như không thấy bóng
   const c = rgb(pal.stone.dark);
+  // đảo hẹp (rộng một ô) thì trường không lên tới 1: chia cho đỉnh của chính đảo để bóng không teo mất
+  let top = 0;
+  for (let y = 1; y < d.h * 2; y++)
+    for (let x = 1; x < d.w * 2; x++) top = Math.max(top, spline(on, x / 2, y / 2));
   for (let y = 0; y < H; y += 2)
     for (let x = 0; x < W; x += 2) {
       const f =
-        spline(on, (x + 1) / TILE, (y + 1) / TILE) +
+        spline(on, (x + 1) / TILE, (y + 1) / TILE) / top +
         (noise(x / 18, y / 18, d.seed + 61) - 0.5) * 0.24;
       const a = f > 0.84 ? 112 : f > 0.6 ? 60 : 0;
       if (!a) continue;
