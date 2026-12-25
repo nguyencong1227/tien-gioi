@@ -1,4 +1,4 @@
-// Trang phục đợt ba (QUYET_DINH_M3 mục 100.3, #2831): y phục 19-24, mũ 9-12, áo choàng 7-8, hài 12-13. CHỜ DUYỆT, CHƯA vào gói game.
+// Trang phục đợt ba (QUYET_DINH_M3 mục 100.3, #2831): y phục 19-24, mũ 9-12, áo choàng 7-8, hài 12-13. Đã duyệt 25/12 và nằm trong gói game, TRỪ hài (đang vẽ lại, mục 106).
 // Cùng dạng bảng và cùng dải màu quy ước với `trang-phuc-2.mjs`; món nào người dùng tick thì mới nối vào gói.
 import { qua, quan } from "./do-khoi-dau.mjs";
 import { lerp, PART, RAMP } from "./layers.mjs";
@@ -484,49 +484,12 @@ export const CHOANG_TP3 = {
 };
 export const CHOANG_TP3_MAU = { 7: [0x2f7466, 0xe0c070], 8: [0xe9ece6, 0x4f7484] };
 
+// Hình ở `hai-gon.mjs` (khuôn điểm ảnh, mục 106 điểm 6); bảng này chỉ giữ tên, mã và giới.
 export const HAI_TP3 = {
-  // guốc gỗ hai răng, quai màu, tất trắng
-  12: {
-    ten: "Guốc mộc",
-    id: "boots_guoc_moc",
-    cho: "chung",
-    co: 1.62,
-    no: 0.2,
-    vien: 1,
-    ve(L, S, J, { G, part }) {
-      const day = S.ground - 1;
-      qua(L, [part], (x, y, p, _r, t) => {
-        const h = day - y;
-        // tất trắng ở trên, đế gỗ hai hàng dưới
-        if (h > 2) L.decal(x, y, WHITE, p, t);
-      });
-      const [x, y] = [Math.round(lerp(G.ankle.x, G.toe.x, 0.5)), Math.round(G.toe.y - 1)];
-      for (const [i, j] of [[-1, -1], [0, 0], [1, -1], [0, 1]]) L.decal(x + i, y + j, SUB, part, 1); // prettier-ignore
-    },
-  },
-  // ống sắt ba đốt, gờ vàng, mũi bọc thép
-  13: {
-    ten: "Thiết giáp chiến ngoa",
-    id: "boots_thiet_giap",
-    cho: "chung",
-    co: 1.36,
-    no: 0.8,
-    vien: 1.4,
-    mui: true,
-    venh: 0.4,
-    ve(L, S, J, { G, part }) {
-      const ay = Math.round(G.ankle.y);
-      qua(L, [part], (x, y, p, r) => {
-        if (r !== MAIN || y > ay) return;
-        const h = du(ay - y, 3);
-        if (h === 0) L.decal(x, y, MAIN, p, 2);
-        else if (h === 2) L.decal(x, y, MAIN, p, 0);
-      });
-      for (const i of [0, 1]) L.decal(Math.round(G.ankle.x) - i, ay - 1, GOLD, part, i);
-    },
-  },
+  12: { ten: "Guốc mộc", id: "boots_guoc_moc", cho: "chung" },
+  13: { ten: "Thiết giáp chiến ngoa", id: "boots_thiet_giap", cho: "chung" },
 };
-export const HAI_TP3_MAU = { 12: [0xa8703c, 0xc23a3a], 13: [0x7f8a9c, 0xd8a94c] };
+export const HAI_TP3_MAU = { 12: [0x80603e, 0x8e4440], 13: [0x6a7384, 0xa08550] };
 
 export const MA_OUTFIT_TP3 = Object.keys(OUTFITS_TP3);
 export const MA_MU_TP3 = Object.keys(MU_TP3);

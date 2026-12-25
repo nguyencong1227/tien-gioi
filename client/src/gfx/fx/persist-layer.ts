@@ -27,6 +27,7 @@ import {
   type PersistWhy,
 } from "./persist-fx";
 import { fxTuLam } from "./fx-variant";
+import { isHuPersist } from "./hu-persist";
 import { veHoaVanTran } from "./hoa-van-tran";
 
 /** Vùng / bẫy / hào quang là hình trên mặt đất: vẽ trên nền, dưới mọi thực thể (cùng lớp với vùng báo trước đòn, trên nó một bậc). */
@@ -61,7 +62,7 @@ export interface PersistDeps {
   tuLam?: () => boolean;
   /** Vật `id` đang có sprite HU (`HuLayer.persistActive`)? Có thì Graphics chỉ vẽ vòng biên đúng bán kính thật (hình do sprite lo); hỏi mỗi khung nên sprite bị thả giữa chừng thì hình đầy đủ trở lại. */
   huOn?: (id: number) => boolean;
-  /** Vật `id` bị thay chỗ (vượt trần): thả sprite HU của nó (`HuLayer.dropPersist`). Hết hạn tự nhiên thì sprite tự hết cùng giờ. */
+  /** Vật `id` bị thay chỗ (vượt trần): thả sprite HU của nó (`HuLayer.dropPersist`). Hết hạn / `fxEnd` thì sprite tự hết theo đời của nó (bẫy nổ sống lâu hơn Graphics: cảnh nổ phát đủ). */
   huDrop?: (id: number) => void;
 }
 
@@ -190,7 +191,6 @@ export class PersistLayer {
       }
       if (!persistAlive(it.plan, elapsed, it.end)) {
         this.release(it.g);
-        this.deps.huDrop?.(it.plan.id);
         const last = this.items.pop()!;
         if (i < this.items.length) this.items[i] = last;
         continue;
@@ -216,7 +216,7 @@ export class PersistLayer {
     const spin = calm ? 0 : elapsed * 0.0009;
     const mineBoost = plan.mine ? 1.25 : 1;
     const r = plan.r;
-    const hu = plan.kind === "zone" && (this.deps.huOn?.(plan.id) ?? false);
+    const hu = isHuPersist(plan.kind) && (this.deps.huOn?.(plan.id) ?? false);
     g.setVisible(true)
       .setPosition(it.x, it.y)
       .setDepth(plan.kind === "totem" ? it.y + PERSIST_TOTEM_DEPTH_OFFSET : PERSIST_GROUND_DEPTH)
@@ -229,10 +229,11 @@ export class PersistLayer {
           else this.drawZone(g, plan, r, a, mineBoost, pulse, spin, lim.detail);
           break;
         case "trap":
-          this.drawTrap(g, plan, r, a, mineBoost, elapsed, calm);
+          if (hu) this.drawHuRing(g, plan, r, a);
+          else this.drawTrap(g, plan, r, a, mineBoost, elapsed, calm);
           break;
         case "totem":
-          this.drawTotem(g, plan, r, a, mineBoost, pulse, lim.detail);
+          this.drawTotem(g, plan, r, a, mineBoost, pulse, lim.detail, hu);
           break;
         case "aura":
           this.drawAura(g, plan, r, a, mineBoost, pulse, spin, lim.detail);
@@ -247,8 +248,8 @@ export class PersistLayer {
       )
         veHoaVanTran(g, plan.kind, r, plan.tint, a, spin);
     }
-    if (pop >= 0) {
-      // vòng nổ của bẫy: toả ra từ tâm, mờ dần; chớp trắng nửa đầu
+    if (pop >= 0 && !hu) {
+      // vòng nổ của bẫy (có sprite HU thì cảnh nổ do sprite lo: hạt bụi do cảnh phát vẫn có): toả ra từ tâm, mờ dần; chớp trắng nửa đầu
       const pr = r * (0.35 + 0.85 * pop);
       g.lineStyle(3, plan.tint, 0.9 * (1 - pop));
       g.strokeCircle(0, 0, pr);
@@ -353,6 +354,7 @@ export class PersistLayer {
     boost: number,
     pulse: number,
     detail: boolean,
+    hu = false,
   ): void {
     if (detail) {
       g.fillStyle(plan.tint, PERSIST_TOTEM_FILL_ALPHA * a * boost);
@@ -369,6 +371,8 @@ export class PersistLayer {
       g.arc(0, 0, r, s, s + PERSIST_TOTEM_RING_ARC);
       g.strokePath();
     }
+    // có sprite HU thì cột phiên + quầng do sprite vẽ: Graphics chỉ giữ vòng tầm đánh (người chơi cần thấy tượng với tới đâu để dụ quái)
+    if (hu) return;
     g.fillStyle(0x1b1612, 0.55 * a);
     g.fillEllipse(0, 1, 22, 8);
     g.fillStyle(0x6a5f52, a);

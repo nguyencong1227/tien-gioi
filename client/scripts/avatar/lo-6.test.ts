@@ -20,6 +20,7 @@ import { MA_PHU_KIEN_2, phuKienLayer2 } from "./phu-kien-2.mjs";
 import { MA_PHU_KIEN_3 } from "./phu-kien-3.mjs";
 import { SIZES, skeleton } from "./rig.mjs";
 import { MA_SHOP } from "./shop.mjs";
+import { anhSinh } from "./the-dau.mjs";
 import { theLo6, writeLo6TuLam } from "./the-lo-6.mjs";
 import { MA_TOC, tocSau, tocTruoc } from "./toc.mjs";
 
@@ -150,6 +151,10 @@ describe("kiểu tóc 39-44", () => {
       expect(Math.max(...q.map((x) => x[0])) - Math.min(...q.map((x) => x[0]))).toBeGreaterThan(R * 2 + 1); // prettier-ignore
       expect(Math.min(...ben(cua(q, "GOLD")))).toBeGreaterThanOrEqual(2);
     }
+    // 42: năm mắt công (nhân màu phụ) tách nhau trên quạt
+    const nhan = cua(sau(S, 42), "SUB").filter((x) => x[1] < -R * 0.7);
+    const cot = [...new Set(nhan.map((x) => x[0]))].sort((a, b) => a - b);
+    expect(cot.filter((x, i) => i === 0 || x > cot[i - 1]! + 1).length).toBeGreaterThanOrEqual(4);
     // 43: lưới ngọc trắng phủ sau đầu, nhiều hàng nhiều cột; đuôi tóc để trơn
     const ngoc = cua(sau(S, 43), "WHITE");
     expect(new Set(ngoc.map((q) => q[1])).size).toBeGreaterThanOrEqual(5);
@@ -383,6 +388,11 @@ describe("ngoại hình vũ khí 26-31", () => {
       expect(Math.max(...tam) - Math.min(...tam)).toBeGreaterThanOrEqual(1.5);
       const doi = tam.slice(1).map((v, i) => Math.sign(v - tam[i]!)).filter(Boolean); // prettier-ignore
       expect(doi.filter((v, i) => i > 0 && v !== doi[i - 1]).length).toBeGreaterThanOrEqual(1);
+      // đầu rắn ở mũi: hai mắt vàng hai bên, hai nanh trắng chìa ra trước mắt
+      const dauRan = luoi("30").filter((q) => q[0] > Math.max(...luoi("30").map((r) => r[0])) - 8);
+      const mat = cua(dauRan, "GOLD");
+      expect(new Set(mat.map((q) => q[1])).size).toBeGreaterThanOrEqual(2);
+      expect(cua(dauRan, "WHITE").some((q) => q[0] > Math.max(...mat.map((r) => r[0])))).toBe(true);
       // 31: chuỗi sao vàng rời nhau dọc thân sẫm
       const sao = new Set(cua(luoi("31"), "GOLD").map((q) => q[0]));
       expect(sao.size).toBeGreaterThanOrEqual(4);
@@ -391,7 +401,7 @@ describe("ngoại hình vũ khí 26-31", () => {
   );
 });
 
-it("tờ lớp và thẻ đã commit đúng bằng đầu ra của mã; gói game chưa có tệp nào của lô", () => {
+it("tờ lớp và thẻ đã commit đúng bằng đầu ra của mã; gói game có đủ tờ 40x52, không có cỡ 48x64", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "lo-6-"));
   try {
     writeLo6(path.join(dir, "lop"));
@@ -405,7 +415,9 @@ it("tờ lớp và thẻ đã commit đúng bằng đầu ra của mã; gói gam
           fs.readFileSync(path.join(b, f)).equals(fs.readFileSync(path.join(a, f))),
           `${S.id}/${f} lệch: chạy node client/scripts/avatar/gen-avatar.mjs`,
         ).toBe(true);
-        expect(fs.existsSync(repo(`client/public/assets/avatar/${S.id}/${f}`)), f).toBe(false);
+        expect(fs.existsSync(repo(`client/public/assets/avatar/${S.id}/${f}`)), f).toBe(
+          S.id === "40x52",
+        );
       }
     }
     writeLo6TuLam(dir);
@@ -424,8 +436,8 @@ it("tờ lớp và thẻ đã commit đúng bằng đầu ra của mã; gói gam
       expect(t.chu_thich).not.toContain("undefined");
       expect(
         fs
-          .readFileSync(repo(`docs/art/tu-lam/${t.ma}/T.png`))
-          .equals(fs.readFileSync(path.join(dir, t.ma, "T.png"))),
+          .readFileSync(repo(`docs/art/tu-lam/${t.ma}/${anhSinh(t.ma)}`))
+          .equals(fs.readFileSync(path.join(dir, t.ma, anhSinh(t.ma)))),
         `${t.ma} lệch: chạy node client/scripts/avatar/the-lo-6.mjs`,
       ).toBe(true);
     }

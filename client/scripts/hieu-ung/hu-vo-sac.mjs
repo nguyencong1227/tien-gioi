@@ -1,5 +1,6 @@
 // HIỆU ỨNG RIÊNG TỪNG CHIÊU, NHÓM VÔ SẮC (QUYET_DINH_M3 mục 96.2, #2380). Quy ước như `hu-kim.mjs`: mỗi chiêu một hàm vẽ, một bố cục,
 // một nhịp, một bảng màu, lấy ý từ tên và mô tả chiêu trong `shared/`; cỡ khung theo TẦM THẬT, `neo` = chỗ người dùng, hướng PHẢI.
+import { longTuongMoi } from "./hu-rong-ran.mjs";
 import {
   bam,
   cong,
@@ -474,7 +475,7 @@ function suTuHong(k) {
 }
 
 /** HU-57 Cầm Long Khấu: cánh tay VẢY SẮT vươn dài, năm ngón như gọng kìm chụp lấy CỔ TAY địch, chốt khoá sập lại rồi giật về. */
-function camLongKhau(k) {
+function camLongKhau(k, nguoi = true) {
   const m = new Man(128, 132);
   const [ox, oy] = [4, 66];
   const px = [16, 34, 56, 66, 66, 48, 30, 26][k]; // vị trí lòng bàn tay
@@ -488,7 +489,7 @@ function camLongKhau(k) {
     [0, 0x1c2830, 255],
   ];
   // cổ tay địch: cẳng tay dựng đứng, nắm tay phía trên
-  const dich = k >= 2;
+  const dich = nguoi && k >= 2; // bản cho game không vẽ tay địch: gọng kìm chụp thẳng vào quái thật
   const x0 = k === 2 ? 91 : tx;
   const nghieng = k >= 5 ? 0.22 : 0;
   if (dich) {
@@ -792,9 +793,10 @@ function hoaHuyetPheNguyen(k) {
 }
 
 /** HU-59 Long Tượng Hộ Thể: TƯỜNG THÀNH mọc quanh chân, đầu VOI trắng dựng sau lưng, RỒNG vàng quấn quanh; pháp thuật dội vào vỡ tan. */
-function longTuongHoThe(k) {
-  const m = new Man(148, 148);
-  const [cx, dat] = [74, 120];
+/** `moi` = { w, h, neo, rong(m, k, truoc) }: bản U thay con rồng (`hu-rong-ran.mjs`); bỏ trống là bản T. */
+function longTuongHoThe(k, moi = null) {
+  const m = new Man(moi?.w ?? 148, moi?.h ?? 148);
+  const [cx, dat] = moi?.neo ?? [74, 120];
   const mo = [1, 1, 1, 1, 1, 1, 0.7, 0.3][k];
   const len = [0, 0.5, 1, 1, 1, 1, 1, 1][k];
   // rồng: xoắn từ đất lên, đầu ở trên bên phải
@@ -805,6 +807,7 @@ function longTuongHoThe(k) {
   });
   const toi = [0, 0.42, 0.8, 1, 1, 1, 1, 1][k];
   const rong = (truoc) => {
+    if (moi) return moi.rong(m, k, truoc);
     const n = new Man(m.w, m.h);
     let ds = [];
     const xa = () => {
@@ -853,7 +856,7 @@ function longTuongHoThe(k) {
   // đầu voi nhìn thẳng: tai quạt, trán hai gò, vòi buông, ngà cong
   if (k >= 1 && k < 8) {
     const n = new Man(m.w, m.h);
-    const cy = 62 + (1 - len) * 30;
+    const cy = dat - 58 + (1 - len) * 30;
     const P = (ds, d = 1) => ds.map(([x, y, g]) => [cx + x * d, cy + y, g]);
     const DA = (x, y, e) => {
       const u = (x - cx) / 24;
@@ -978,7 +981,7 @@ function longTuongHoThe(k) {
       0xffc838,
       0x9c5c18,
     );
-    dan(m, n, (x, y) => (k === 1 ? (y < 104 ? 0.8 : 0) : vo(x, y)));
+    dan(m, n, (x, y) => (k === 1 ? (y < dat - 16 ? 0.8 : 0) : vo(x, y)));
   }
   // tường thành: vòng gạch có lỗ châu mai, mọc từ đất
   const cao = [5, 13, 20, 22, 22, 22, 20, 17][k];
@@ -1007,7 +1010,7 @@ function longTuongHoThe(k) {
   });
   if (k >= 1) rong(true);
   // đầu rồng
-  if (k >= 3) {
+  if (k >= 3 && !moi) {
     const n = new Man(m.w, m.h);
     const [hx, hy] = vong[140];
     const P = (ds) => ds.map(([x, y, g]) => [hx - x, hy + y, g]);
@@ -1104,7 +1107,7 @@ function longTuongHoThe(k) {
     ].forEach(([g, c], i) => {
       const t = k - 3 - (i % 2) * 0.5;
       if (t < 0 || t > 2) return;
-      const [x, y] = [cx + cos(g) * 64, 70 + sin(g) * 58];
+      const [x, y] = [cx + cos(g) * (moi ? 74 : 64), dat - 50 + sin(g) * 58];
       if (t < 0.6)
         net(m, [doi(x, y, g, 7), [x, y]], (q) => 0.8 + q * 3.4, [
           [0.5, 0xffffff, 255],
@@ -1785,7 +1788,7 @@ function bachCotHongNhan(k) {
 }
 
 /** HU-78 Nhiếp Hồn Đoạt Phách: đôi MẮT mở, vòng thôi miên lồng nhau chụp tới; hồn bị RÚT khỏi thân, kéo dài vào mắt; người còn đứng như tượng gỗ. */
-function nhiepHonDoatPhach(k) {
+function nhiepHonDoatPhach(k, nguoi = true) {
   const m = new Man(120, 156);
   const [mx, my, tx, dat] = [18, 60, 94, 112];
   const mo = [0.35, 1, 1, 1, 1, 1, 0.5, 0][k];
@@ -1807,8 +1810,8 @@ function nhiepHonDoatPhach(k) {
         (k === 5 ? 0.6 : 1) * (1 - t * 0.35),
       );
     }
-  // thân địch: da màu gỗ, đứng thẳng đơ, vân gỗ lan dần
-  if (k >= 1) {
+  // thân địch: da màu gỗ, đứng thẳng đơ, vân gỗ lan dần (bản cho game bỏ: hồn rút ra từ chỗ quái thật đứng)
+  if (nguoi && k >= 1) {
     const go = [0, 0, 0.3, 0.6, 1, 1, 1, 1][k];
     const a = [0, 1, 1, 1, 1, 1, 0.85, 0.4][k];
     const n = new Man(m.w, m.h);
@@ -2011,6 +2014,12 @@ export const HU_VO_SAC = {
     so_khung: 8,
     neo: [4, 66],
     ve: camLongKhau,
+    u: {
+      ten: "bản cho game: bỏ người mẫu",
+      ve: (k) => camLongKhau(k, false),
+      chu_thich:
+        "Như bản T nhưng KHÔNG vẽ sẵn tay địch: cánh tay vảy sắt vươn ra, năm ngón khép như gọng kìm chụp vào quái thật, chốt khoá sập rồi giật về",
+    },
     chu_thich:
       "Cầm Long Khấu (Vô sắc, cone): VẼ RIÊNG: cánh tay vảy sắt vươn ra, năm ngón như gọng kìm khoá cổ tay địch, ấn quyết trên tay địch vỡ, rồi giật về",
   },
@@ -2029,6 +2038,7 @@ export const HU_VO_SAC = {
     so_khung: 8,
     neo: [74, 120],
     ve: longTuongHoThe,
+    u: longTuongMoi(longTuongHoThe),
     chu_thich:
       "Long Tượng Hộ Thể (Vô sắc, self): VẼ RIÊNG: tường thành mọc quanh chân, đầu voi trắng dựng sau lưng, rồng vàng quấn quanh; pháp thuật dội vào vỡ tan",
   },
@@ -2056,6 +2066,12 @@ export const HU_VO_SAC = {
     so_khung: 8,
     neo: [6, 78],
     ve: nhiepHonDoatPhach,
+    u: {
+      ten: "bản cho game: bỏ người mẫu",
+      ve: (k) => nhiepHonDoatPhach(k, false),
+      chu_thich:
+        "Như bản T nhưng KHÔNG vẽ sẵn thân địch: đôi mắt mở, vòng thôi miên chụp tới, hồn bị rút từ chỗ quái thật đứng kéo dài vào mắt",
+    },
     chu_thich:
       "Nhiếp Hồn Đoạt Phách (Vô sắc, cone): VẼ RIÊNG: đôi mắt mở, vòng thôi miên chụp tới, hồn bị rút khỏi thân kéo vào mắt; thân còn lại đứng như tượng gỗ, mang dấu hồn",
   },

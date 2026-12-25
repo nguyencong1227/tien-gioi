@@ -1,5 +1,6 @@
 // HIỆU ỨNG RIÊNG TỪNG CHIÊU, HỆ MỘC (QUYET_DINH_M3 mục 96.2, #2380). Quy ước như `hu-kim.mjs`: mỗi chiêu một hàm vẽ, một bố cục, một nhịp,
 // một bảng màu, lấy ý từ tên và mô tả chiêu trong `shared/`; cỡ khung theo TẦM THẬT (1 điểm ảnh = 1 px thế giới), `neo` = chỗ người dùng, hướng PHẢI.
+import { TRIEN_XA_MOI } from "./hu-rong-ran.mjs";
 import { bam, cong, em, kep, Man, nhieu, Truong } from "./but.mjs";
 
 const { PI, cos, sin, hypot, atan2, max, min, floor, abs } = Math;
@@ -1102,6 +1103,7 @@ export const HU_MOC = {
     so_khung: 8,
     neo: [4, 72],
     ve: trienXaToaHau,
+    u: TRIEN_XA_MOI,
     chu_thich:
       "Triền Xà Tỏa Hầu (Mộc, cone): VẼ RIÊNG, 8 khung: cánh tay hoá rắn lục uốn ra, quấn ba vòng, siết hẹp lại, tróc vảy tan",
   },
@@ -1164,6 +1166,7 @@ export const HU_MOC = {
     h: 176,
     so_khung: 9,
     neo: [88, 88],
+    pha: { lap: [0, 0] },
     ve: docDangPhuc,
     chu_thich:
       "Độc Đằng Phục (Mộc, trap): VẼ RIÊNG, 9 khung: lá khô phủ mầm độc, đất nứt, bảy dây leo gai bật dậy cụp vào giữa siết lại, rồi héo",

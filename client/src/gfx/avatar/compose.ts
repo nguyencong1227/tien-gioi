@@ -6,9 +6,17 @@
 // lưới Ô ĐẦU (tóc sau 2 cột theo `hairPose`, tóc trước, mặt 1 cột + các cột nét mặt theo `facePose`, thiếu = 0) hàng theo hướng; lưới Ô VŨ KHÍ 1 hàng `so_goc` ô. Hướng `left` = lật ngang CẢ khung đã ghép
 // của `right`. Đối chiếu từng byte với `composeFrame` của I (`client/scripts/avatar/compose.mjs`) ở `compose.test.ts`.
 import type { AvatarDir } from "@tien-gioi/shared";
+import { bakedRowOf8, type Dir8 } from "./dir8";
 import { dyeLookup, type DyePalette } from "./dye";
-import { isIndexed, type IndexedImage, type LayerImage } from "./indexed";
-import type { AvatarAnchors, BakedDir, LayerName } from "./anchors";
+import {
+  isCropped,
+  isIndexed,
+  solidAt,
+  type CroppedImage,
+  type IndexedImage,
+  type LayerImage,
+} from "./indexed";
+import type { AvatarAnchors, LayerName } from "./anchors";
 
 /** Ảnh RGBA 8 bit (`ImageData` hoặc tương đương): `data.length >= w * h * 4`. */
 export interface RawImage {
@@ -186,6 +194,66 @@ function blitIndexed(
   }
 }
 
+/**
+ * Như `blitIndexed` cho tờ CẮT LỀ theo ô (#3007): chỉ duyệt các ô mà vùng nguồn chạm tới (khung thường trùng đúng một ô) và trong mỗi ô chỉ duyệt HỘP BAO phần đặc, nên cả ô trống lẫn lề
+ * trống đều khỏi tốn công. Điểm ngoài hộp là trong suốt (chỉ số 0) nên bỏ qua đúng như điểm 0 của dạng nguyên tờ; cùng quy tắc cắt biên và lật, kết quả GIỐNG TỪNG BYTE.
+ */
+function blitCropped(
+  dst: RawImage,
+  ox: number,
+  oy: number,
+  fw: number,
+  fh: number,
+  flip: boolean,
+  img: CroppedImage,
+  p: Placement,
+  lookup: ReadonlyMap<number, number>,
+): void {
+  const pal = img.pal;
+  for (let i = 1; i < pal.length; i++) MAPPED[i] = lookup.get(pal[i]!) ?? pal[i]!;
+  const out = dst.data;
+  const px = img.px;
+  const { cw, ch, cols, box, off } = img;
+  const left = Math.max(p.sx, 0);
+  const top = Math.max(p.sy, 0);
+  const right = Math.min(p.sx + p.w, img.w);
+  const bottom = Math.min(p.sy + p.h, img.h);
+  if (right <= left || bottom <= top) return;
+  for (let r = Math.floor(top / ch), r1 = Math.floor((bottom - 1) / ch); r <= r1; r++) {
+    for (let c = Math.floor(left / cw), c1 = Math.floor((right - 1) / cw); c <= c1; c++) {
+      const cell = r * cols + c;
+      const bw = box[cell * 4 + 2]!;
+      if (bw === 0) continue;
+      const bx = c * cw + box[cell * 4]!;
+      const by = r * ch + box[cell * 4 + 1]!;
+      const xs = Math.max(bx, left);
+      const xe = Math.min(bx + bw, right);
+      const ye = Math.min(by + box[cell * 4 + 3]!, bottom);
+      for (let sy = Math.max(by, top); sy < ye; sy++) {
+        const fy = p.dy + (sy - p.sy);
+        if (fy < 0 || fy >= fh) continue;
+        const ty = oy + fy;
+        if (ty < 0 || ty >= dst.h) continue;
+        const row = off[cell]! + (sy - by) * bw - bx;
+        for (let sx = xs; sx < xe; sx++) {
+          const k = px[row + sx]!;
+          if (k === 0) continue;
+          const fx = p.dx + (sx - p.sx);
+          if (fx < 0 || fx >= fw) continue;
+          const tx = ox + (flip ? fw - 1 - fx : fx);
+          if (tx < 0 || tx >= dst.w) continue;
+          const d = (ty * dst.w + tx) * 4;
+          const col = MAPPED[k]!;
+          out[d] = col >> 16;
+          out[d + 1] = (col >> 8) & 255;
+          out[d + 2] = col & 255;
+          out[d + 3] = 255;
+        }
+      }
+    }
+  }
+}
+
 function blit(
   dst: RawImage,
   ox: number,
@@ -197,7 +265,8 @@ function blit(
   p: Placement,
   lookup: ReadonlyMap<number, number>,
 ): void {
-  if (isIndexed(img)) blitIndexed(dst, ox, oy, fw, fh, flip, img, p, lookup);
+  if (isCropped(img)) blitCropped(dst, ox, oy, fw, fh, flip, img, p, lookup);
+  else if (isIndexed(img)) blitIndexed(dst, ox, oy, fw, fh, flip, img, p, lookup);
   else blitRaw(dst, ox, oy, fw, fh, flip, img, p, lookup);
 }
 
@@ -214,8 +283,7 @@ function hatCovers(
   for (let y = 0; y < T.hairCut; y++) {
     const sy = row * T.h + y;
     if (sy >= hat.h) return false;
-    const i = sy * hat.w + T.cx;
-    if (isIndexed(hat) ? hat.idx[i] : hat.data[i * 4 + 3]) return true;
+    if (solidAt(hat, T.cx, sy)) return true;
   }
   return false;
 }
@@ -231,17 +299,21 @@ export function composeFrameInto(
   anchors: AvatarAnchors,
   images: LayerImages,
   palettes: LayerPalettes,
-  dir: AvatarDir,
+  dir: AvatarDir | Dir8,
   anim: string,
   frame: number,
 ): boolean {
-  const flip = dir === "left";
-  const baked: BakedDir = flip ? "right" : (dir as BakedDir);
+  const { row: baked, flip: dirFlip } = bakedRowOf8(dir);
   const info = anchors.anims.get(anim);
   const anchor = anchors.frames.get(baked)?.get(anim)?.[frame];
+  // khung `lat` (v2) quay sang trái trong chính bộ vẽ: lật thêm một lần; hướng trái cũng lật, hai lần lật triệt tiêu nhau
+  const flip = dirFlip !== (anchor?.mirror === true);
   const row = anchors.dirs.indexOf(baked);
-  const order = anchors.order.get(baked);
-  if (!info || !anchor || row < 0 || !order) return false;
+  // hướng nhìn RIÊNG của khung (`huong`, anchors v2: vd quét bậc cao xoay một vòng): thứ tự lớp và hàng ô đầu (tóc, mặt, mũ) theo hướng này; thân / y phục vẫn đọc hàng của động tác (`row`)
+  const facing = anchor?.facing ?? baked;
+  const headRow = facing === baked ? row : anchors.dirs.indexOf(facing);
+  const order = anchors.order.get(facing);
+  if (!info || !anchor || row < 0 || headRow < 0 || !order) return false;
 
   const { w: fw, h: fh } = anchors.frame;
   const T = anchors.headTile;
@@ -256,11 +328,19 @@ export function composeFrameInto(
   setPlace(places.cloak, colX, rowY, fw, fh, 0, 0); // lưới khung cùng y phục; chỉ vẽ khi `thu_tu_lop` của hướng có `cloak` và có tờ
   const hx = anchor.head[0] - T.cx;
   const hy = anchor.head[1] - T.cy;
-  const cut = order.includes("hat") && hatCovers(images.hat, T, row) ? T.hairCut : 0; // tóc trên hàng cắt nằm trong mũ: búi, quai, trâm không lòi ra ngoài
-  setPlace(places.hairBack, anchor.hairPose * T.w, row * T.h + cut, T.w, T.h - cut, hx, hy + cut);
-  setPlace(places.hairFront, 0, row * T.h + cut, T.w, T.h - cut, hx, hy + cut);
-  setPlace(places.hat, 0, row * T.h, T.w, T.h, hx, hy); // mũ (#2581): ô đầu 1 cột x 3 hàng như tờ tóc trước; chỉ vẽ khi `thu_tu_lop` của hướng có `hat` và có tờ
-  setPlace(places.face, anchor.facePose * T.w, row * T.h, T.w, T.h, hx, hy);
+  const cut = order.includes("hat") && hatCovers(images.hat, T, headRow) ? T.hairCut : 0; // tóc trên hàng cắt nằm trong mũ: búi, quai, trâm không lòi ra ngoài
+  setPlace(
+    places.hairBack,
+    anchor.hairPose * T.w,
+    headRow * T.h + cut,
+    T.w,
+    T.h - cut,
+    hx,
+    hy + cut,
+  );
+  setPlace(places.hairFront, 0, headRow * T.h + cut, T.w, T.h - cut, hx, hy + cut);
+  setPlace(places.hat, 0, headRow * T.h, T.w, T.h, hx, hy); // mũ (#2581): ô đầu 1 cột x 3 hàng như tờ tóc trước; chỉ vẽ khi `thu_tu_lop` của hướng có `hat` và có tờ
+  setPlace(places.face, anchor.facePose * T.w, headRow * T.h, T.w, T.h, hx, hy);
   setPlace(
     places.weapon,
     anchor.weapon.ang * Wp.side,
@@ -287,7 +367,7 @@ export function composeFrame(
   anchors: AvatarAnchors,
   images: LayerImages,
   palettes: LayerPalettes,
-  dir: AvatarDir,
+  dir: AvatarDir | Dir8,
   anim: string,
   frame: number,
 ): RawImage | null {

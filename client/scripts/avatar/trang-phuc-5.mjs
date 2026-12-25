@@ -1,4 +1,4 @@
-// Trang phục đợt năm (QUYET_DINH_M3 mục 100.4 + 102.4, #2831): y phục 31-36, mũ 17-20, áo choàng 11-12, hài 16-17. CHỜ DUYỆT, CHƯA vào gói game.
+// Trang phục đợt năm (QUYET_DINH_M3 mục 100.4 + 102.4, #2831): y phục 31-36, mũ 17-20, áo choàng 11-12, hài 16-17. Đã duyệt 25/12 và nằm trong gói game, TRỪ hài (đang vẽ lại, mục 106).
 // Cùng dạng bảng và cùng dải màu quy ước với `trang-phuc-4.mjs`; món nào người dùng tick thì mới nối vào gói.
 import { qua, quan } from "./do-khoi-dau.mjs";
 import { lerp, PART, RAMP } from "./layers.mjs";
@@ -316,9 +316,21 @@ export const MU_TP5 = {
       for (let y = Y(-0.62); y <= y1; y++)
         for (let x = 1; x < T.w - 1; x++) {
           const u = (x + 0.5 - cx) / R;
-          const co = sau ? Math.abs(u) < 1.12 : ngang ? u < -0.12 && u > -1.14 : Math.abs(Math.abs(u) - 1.1) < 0.22; // prettier-ignore
+          // nhìn sau là tấm da: thon dần xuống, gấu chia hai chân và đuôi khoang ở giữa
+          const v = (y - Y(-0.62)) / (y1 - Y(-0.62));
+          const au = Math.abs(u);
+          const da = au < 1.12 - Math.max(0, v - 0.35) * 0.45 && (v < 0.74 || au > 0.34);
+          const co = sau ? da : ngang ? u < -0.12 && u > -1.14 : Math.abs(Math.abs(u) - 1.1) < 0.22; // prettier-ignore
           if (co) L.put(x, y, y > y1 - 2 ? WHITE : MAIN, y > y1 - 2 ? 1 : u > 0.5 ? 2 : u < -0.6 ? 0 : 1, 50, 3); // prettier-ignore
         }
+      // đuôi khoang rủ giữa gáy
+      if (sau)
+        for (let y = y1 - 4; y <= Math.min(T.h - 2, y1 + 3); y++)
+          for (const i of [-2, -1, 0, 1]) {
+            const vien = i === -2 || i === 1 || y === Math.min(T.h - 2, y1 + 3);
+            nho.push([Math.round(cx) + i, y, SUB, 3]);
+            if (!vien) nho.push([Math.round(cx) + i, y, (y - y1) & 2 ? SUB : MAIN, i ? 0 : 1]);
+          }
       // tai tròn ruột sáng
       const tai = (x0, d) => {
         const r = R * 0.4;
@@ -462,53 +474,12 @@ export const CHOANG_TP5 = {
 };
 export const CHOANG_TP5_MAU = { 11: [0x3a3052, 0x9a4a78], 12: [0x9c2434, 0xe8743a] };
 
+// Hình ở `hai-gon.mjs` (khuôn điểm ảnh, mục 106 điểm 6); bảng này chỉ giữ tên, mã và giới.
 export const HAI_TP5 = {
-  // đế toà sen: hàng cánh trắng ôm quanh bàn chân, mũi ngọc
-  16: {
-    ten: "Hài liên đài",
-    id: "boots_lien_dai",
-    cho: "nu",
-    co: 1.66,
-    no: 0.25,
-    vien: 1,
-    ve(L, S, J, { G, part }) {
-      const day = S.ground - 1;
-      const c = Math.round(G.ankle.x);
-      qua(L, [part], (x, y, p) => {
-        const h = day - y;
-        const i = du(x - c, 4);
-        if (h > (i === 0 ? 1 : i === 2 ? 3 : 2) || h < 0) return;
-        L.decal(x, y, i === 0 ? SUB : WHITE, p, i === 0 ? 1 : h === 0 ? 1 : 0);
-      });
-    },
-  },
-  // bàn chân thú: lông trắng ở cổ, ba vuốt ngà ở mũi
-  17: {
-    ten: "Thú trảo ngoa",
-    id: "boots_thu_trao",
-    cho: "chung",
-    co: 1.36,
-    no: 0.7,
-    vien: 1.6,
-    long: true,
-    ve(L, S, J, { G, part }) {
-      const day = S.ground - 1;
-      const [tx, ax] = [Math.round(G.toe.x), Math.round(G.ankle.x)];
-      const D = J.dir;
-      // vằn lông trên mu bàn chân
-      qua(L, [part], (x, y, p, r) => {
-        if (r === MAIN && du(x - ax + (day - y) * 2, 5) === 0 && day - y > 2)
-          L.decal(x, y, SUB, p, 2);
-      });
-      const y0 = Math.min(day - 1, Math.round(G.toe.y));
-      // vuốt đặt trong lòng hình: điểm ngoài cùng sẽ thành mực viền
-      const W = { w: [WHITE, 0] };
-      if (D === "right") dau(L, Math.floor(G.toe.x) - 4, y0 - 1, ["....w", "w.w.w"], W, [part]);
-      else if (D === "down") dau(L, tx - 2, y0 - 1, ["wwwww"], W, [part]);
-    },
-  },
+  16: { ten: "Hài liên đài", id: "boots_lien_dai", cho: "nu" },
+  17: { ten: "Thú trảo ngoa", id: "boots_thu_trao", cho: "chung" },
 };
-export const HAI_TP5_MAU = { 16: [0xe8a0b8, 0xc4527a], 17: [0x7a5638, 0x3e2a20] };
+export const HAI_TP5_MAU = { 16: [0xa8788a, 0x8a4c66], 17: [0x6c5038, 0x40302a] };
 
 export const MA_OUTFIT_TP5 = Object.keys(OUTFITS_TP5);
 export const MA_MU_TP5 = Object.keys(MU_TP5);

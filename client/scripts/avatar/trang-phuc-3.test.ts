@@ -250,15 +250,7 @@ describe("áo choàng 7-8, hài 12-13", () => {
         for (const p of ch.slice(1))
           for (const [x, y] of p)
             if (x === 0 || x === S.W - 1 || y === 0) expect.fail(`choàng ${nhan} (${x},${y})`);
-        // hài vẫn phủ mũi bàn chân
-        const J = skeleton(S, g, d, a, f) as any;
-        for (const p of ha.slice(1)) {
-          const co = new Set(p.map((q) => q[1] * S.W + q[0]));
-          for (const G of [J.legR, J.legL]) {
-            const [x, y] = [Math.floor(G.toe.x), Math.floor(G.toe.y)];
-            if (y < S.ground && x >= 0 && x < S.W) expect(co.has(y * S.W + x), nhan).toBe(true);
-          }
-        }
+        // hài phủ kín bàn chân: `hai-gon.test.ts`
       });
     },
     60000,
@@ -307,7 +299,9 @@ describe("thẻ duyệt và tệp sinh", () => {
             fs.readFileSync(path.join(b, f)).equals(fs.readFileSync(path.join(a, f))),
             `${S.id}/${f} lệch: chạy node client/scripts/avatar/gen-avatar.mjs`,
           ).toBe(true);
-          expect(fs.existsSync(repo(`client/public/assets/avatar/${S.id}/${f}`)), f).toBe(false);
+          expect(fs.existsSync(repo(`client/public/assets/avatar/${S.id}/${f}`)), f).toBe(
+            S.id === "40x52" && !f.startsWith("boots-"),
+          );
         }
       }
       writeTrangPhuc3TuLam(dir);

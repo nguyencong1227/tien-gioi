@@ -6,6 +6,8 @@ import { MU_TP2 } from "./trang-phuc-2.mjs";
 import { MU_TP3 } from "./trang-phuc-3.mjs";
 import { MU_TP4 } from "./trang-phuc-4.mjs";
 import { MU_TP5 } from "./trang-phuc-5.mjs";
+import { MU_TP6 } from "./trang-phuc-6.mjs";
+import { MU_TP7 } from "./trang-phuc-7.mjs";
 
 export const MU = {
   1: { ten: "Phát quan", id: "hat_phat_quan" },
@@ -24,7 +26,15 @@ export const MA_MU = Object.keys(MU);
 
 /** Ô mũ của kiểu `ma`, nhìn theo `dir`. */
 export function muTile(S, dir, ma) {
-  if (!MU[ma] && !MU_TP2[ma] && !MU_TP3[ma] && !MU_TP4[ma] && !MU_TP5[ma])
+  if (
+    !MU[ma] &&
+    !MU_TP2[ma] &&
+    !MU_TP3[ma] &&
+    !MU_TP4[ma] &&
+    !MU_TP5[ma] &&
+    !MU_TP6[ma] &&
+    !MU_TP7[ma]
+  )
     throw new Error(`muTile: không có mũ '${ma}'`);
   const R = S.headR;
   const T = headTileSize(S);
@@ -169,7 +179,7 @@ export function muTile(S, dir, ma) {
     if (ngang) canh(-1, cx + R * 0.1, 7);
     else for (const s of [-1, 1]) canh(s, cx + s * R * 0.6, 5.2);
   }
-  (MU_TP2[ma] ?? MU_TP3[ma] ?? MU_TP4[ma] ?? MU_TP5[ma])?.ve({
+  (MU_TP2[ma] ?? MU_TP3[ma] ?? MU_TP4[ma] ?? MU_TP5[ma] ?? MU_TP6[ma] ?? MU_TP7[ma])?.ve({
     L,
     R,
     T,

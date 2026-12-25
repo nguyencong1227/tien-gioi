@@ -24,6 +24,7 @@ import {
   HAN_VAN_ID,
   HO_LAM_HAI_ID,
   LIET_HO_HOANG_ID,
+  MA_XA_HOANG_ID,
   LANG_HOANG_ID,
   UY_VAN_ID,
   TRIEU_KHU_ID,
@@ -91,6 +92,8 @@ export const MAP_ORDER = [
 export const BRANCH_PARENT: Readonly<Record<string, string>> = {
   [HO_LAM_HAI_ID]: HAC_PHONG_ID,
   [LIET_HO_HOANG_ID]: LANG_HOANG_ID,
+  // Ma Xà Hoang (#2036 lô ii): nhánh phụ Kim Đan, vào từ cổng Vọng Xà Quan ở Âm Sương Trạch (map.ts `am_suong_tay` -> `ma_xa_hoang_nam`).
+  [MA_XA_HOANG_ID]: AM_SUONG_ID,
 };
 
 /** Mọi bản đồ có NPC giao nhiệm vụ: mạch chính + nhánh phụ (nguồn cho `--phu all` và các bất biến phủ nhiệm vụ). */
@@ -567,6 +570,45 @@ export async function approachPortal(
   return { ...result, trace: kept.join("; ") };
 }
 
+/**
+ * Một lượt tuần tra săn (#2778): như `moveTo` né quái, nhưng lượt nào HẾT GIỜ mà không gần điểm tuần tra thêm `APPROACH_MIN_GAIN_PX` thì từ lượt sau đi đường địa
+ * hình ngắn nhất (`nav.avoid = false`). Cùng gốc với `approachPortal`: phạt né quái tính lại mỗi khung, hai đường vòng gần ngang giá đổi chỗ cho nhau (CI: 8 km mỗi
+ * 50 s trong dải 1850x611 px, hết 150 s mới hạ được 1/6 Hắc Hổ). Lượt tới nơi hoặc bị ngắt (`abortIf`) không tính là kẹt.
+ */
+export async function patrolLeg(
+  room: Room,
+  pt: { x: number; y: number },
+  mapId: string,
+  nav: { avoid: boolean },
+  opts: {
+    waitMs?: number;
+    abortIf?: () => boolean;
+    onTick?: () => void;
+    ignoreMonsterKind?: string;
+  } = {},
+): Promise<void> {
+  const dist = () => {
+    const me = room.state.players?.get(room.sessionId);
+    return me ? Math.hypot(me.x - pt.x, me.y - pt.y) : Infinity;
+  };
+  const before = dist();
+  const done = await moveTo(
+    room,
+    pt.x,
+    pt.y,
+    48,
+    mapId,
+    opts.waitMs ?? 6000,
+    opts.abortIf,
+    opts.onTick,
+    nav.avoid,
+    opts.ignoreMonsterKind,
+  );
+  // chưa đọc được vị trí (`Infinity`) thì chưa kết luận được gì
+  if (!done && Number.isFinite(before) && !(dist() <= before - APPROACH_MIN_GAIN_PX))
+    nav.avoid = false;
+}
+
 /** Thông báo lỗi khi không tới được cổng. THUẦN. */
 export function approachFailMessage(
   portalId: string,
@@ -864,6 +906,7 @@ export function isMapReachableForQuest(
     [THIEN_MON_HA_ID]: 9,
     [HO_LAM_HAI_ID]: 2, // nhánh phụ Trúc Cơ - Kim Đan (cha Hắc Phong Cốc, đòi 1)
     [LIET_HO_HOANG_ID]: 5, // nhánh phụ Hóa Thần (cha Lang Hoang)
+    [MA_XA_HOANG_ID]: 3, // nhánh phụ Kim Đan (cha Âm Sương Trạch, đòi 2; việc phụ sứ giả Kim Cương đòi 3)
   };
   const r = minRealm?.realm ?? 0;
   const targetReq = mapReqRealm[targetMapId] ?? 0;
@@ -2110,6 +2153,7 @@ export async function walkSingleQuest(
         `[HUNT] Patrol points (${patrolPoints.length}): ${JSON.stringify(patrolPoints.slice(0, 5))}`,
       );
       let patrolIdx = 0;
+      const patrolNav = { avoid: true };
 
       const expectedKills =
         isCollect && collectItemId
@@ -2561,14 +2605,8 @@ export async function walkSingleQuest(
         // Tuần tra có tìm đường A* tránh vật cản tới bãi quái
         const pt = patrolPoints[patrolIdx % patrolPoints.length];
         let aborted = false;
-        await moveTo(
-          room!,
-          pt.x,
-          pt.y,
-          48,
-          currentMapId,
-          6000,
-          () => {
+        await patrolLeg(room!, pt, currentMapId, patrolNav, {
+          abortIf: () => {
             sampleTrail();
             const curMe = room!.state.players?.get(room!.sessionId);
             if (!curMe) return false;
@@ -2605,10 +2643,9 @@ export async function walkSingleQuest(
             }
             return false;
           },
-          checkAbort,
-          true,
-          monDef?.id,
-        );
+          onTick: checkAbort,
+          ignoreMonsterKind: monDef?.id,
+        });
         if (!aborted) {
           patrolIdx++;
         }

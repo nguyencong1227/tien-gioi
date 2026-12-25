@@ -55,6 +55,11 @@ export function buildPrecacheUrls(distDir, allFiles) {
       !rel.startsWith("/assets/avatar-fx/") &&
       // Hình chiêu HU-01..93 (#2869 L1): 93 tờ ~2 MB, tải LƯỜI theo chiêu đang dùng / đang thấy (kho LRU theo bậc đồ hoạ), không bao giờ precache cả bộ
       !rel.startsWith("/assets/fx-hu/") &&
+      !rel.startsWith("/assets/cong/") && // cổng theo vùng (#2941): mỗi bản đồ chỉ tải một tờ
+      !rel.startsWith("/assets/cua/") && // cửa bí cảnh (#2941): chỉ Lạc Hà
+      !rel.startsWith("/assets/mon-fx/") && // đòn của quái (#2942): nạp theo loài đang có mặt
+      !rel.startsWith("/assets/boss-moment/") && // khoảnh khắc trùm (#2900): chỉ tải ở bản đồ có trùm đó
+      !rel.startsWith("/assets/dau/") && // dấu nhiệm vụ, quầng đồ rơi (#2941): thiếu thì có hình cũ thay
       !rel.startsWith("/assets/ky-canh/") && // kỳ cảnh: chỉ tải ở bản đồ của nó
       !/^\/assets\/ui-debug-mock-[\w-]+\.js$/.test(rel),
   );

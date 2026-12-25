@@ -1,6 +1,6 @@
 // Bộ ghép THAM CHIẾU của mẫu nhân vật theo lớp (mục 81, #1996): ghép các lớp theo `Z_ORDER` + điểm neo, tô bằng bảng màu thật.
 // Client (Dev B, L2) ghép theo đúng cách này từ PNG lớp + bảng neo; ở đây chỉ dùng để dựng ảnh mẫu và kiểm thử.
-import { bodyLayer, headTileSize, MARKER, outfitLayer, RAMP, Z_ORDER } from "./layers.mjs";
+import { bodyLayer, headTileSize, MARKER, outfitLayer, RAMP, Z_CHEO, Z_ORDER } from "./layers.mjs";
 import { OUTFITS_TB } from "./ao-trang-bi.mjs";
 import { OUTFITS_TB2 } from "./ao-trang-bi-2.mjs";
 import { CHOANG, choangLayer } from "./ao-choang.mjs";
@@ -15,6 +15,7 @@ import { PHU_KIEN_3 } from "./phu-kien-3.mjs";
 import { PHU_KIEN_4 } from "./lo-4.mjs";
 import { PHU_KIEN_5 } from "./lo-5.mjs";
 import { PHU_KIEN_6 } from "./lo-6.mjs";
+import { PHU_KIEN_7 } from "./lo-7.mjs";
 import { skeleton } from "./rig.mjs";
 import { CHOANG_SHOP, OUTFITS_SHOP } from "./shop.mjs";
 import { Surface } from "./surface.mjs";
@@ -23,6 +24,8 @@ import { CHOANG_TP2, MU_TP2, OUTFITS_TP2 } from "./trang-phuc-2.mjs";
 import { CHOANG_TP3, MU_TP3, OUTFITS_TP3 } from "./trang-phuc-3.mjs";
 import { CHOANG_TP4, MU_TP4, OUTFITS_TP4 } from "./trang-phuc-4.mjs";
 import { CHOANG_TP5, MU_TP5, OUTFITS_TP5 } from "./trang-phuc-5.mjs";
+import { CHOANG_TP6, MU_TP6, OUTFITS_TP6 } from "./trang-phuc-6.mjs";
+import { CHOANG_TP7, MU_TP7, OUTFITS_TP7 } from "./trang-phuc-7.mjs";
 
 /** Dải bốn sắc [sáng, gốc, tối, mực] sinh từ MỘT màu gốc (quy ước nhuộm: `docs/art/NGOAI_HINH_LOP.md`). */
 export function rampOf(hex) {
@@ -238,6 +241,8 @@ export function frameLayers(S, look, dir, anim, f, P) {
           OUTFITS_TP3[look.outfit] ??
           OUTFITS_TP4[look.outfit] ??
           OUTFITS_TP5[look.outfit] ??
+          OUTFITS_TP6[look.outfit] ??
+          OUTFITS_TP7[look.outfit] ??
           OUTFITS_TB[look.outfit] ??
           OUTFITS_TB2[look.outfit],
       ),
@@ -255,10 +260,20 @@ export function frameLayers(S, look, dir, anim, f, P) {
     CHOANG_TP2[look.choang] ??
     CHOANG_TP3[look.choang] ??
     CHOANG_TP4[look.choang] ??
-    CHOANG_TP5[look.choang]
+    CHOANG_TP5[look.choang] ??
+    CHOANG_TP6[look.choang] ??
+    CHOANG_TP7[look.choang]
   )
     parts.cloak = { layer: choangLayer(S, J, look.choang), x: 0, y: 0 };
-  if (MU[look.mu] ?? MU_TP2[look.mu] ?? MU_TP3[look.mu] ?? MU_TP4[look.mu] ?? MU_TP5[look.mu]) {
+  if (
+    MU[look.mu] ??
+    MU_TP2[look.mu] ??
+    MU_TP3[look.mu] ??
+    MU_TP4[look.mu] ??
+    MU_TP5[look.mu] ??
+    MU_TP6[look.mu] ??
+    MU_TP7[look.mu]
+  ) {
     parts.hat = { layer: muTile(S, dir, look.mu), x: hx, y: hy };
     const cat = hangCatToc(S);
     if (phuDinh(parts.hat.layer.paint(), T, cat))
@@ -271,11 +286,12 @@ export function frameLayers(S, look, dir, anim, f, P) {
     PHU_KIEN_3[look.phuKien] ??
     PHU_KIEN_4[look.phuKien] ??
     PHU_KIEN_5[look.phuKien] ??
-    PHU_KIEN_6[look.phuKien]
+    PHU_KIEN_6[look.phuKien] ??
+    PHU_KIEN_7[look.phuKien]
   )
     parts.accessory = { layer: phuKienLayer2(S, J, look.phuKien), x: 0, y: 0 };
   // không mặc áo choàng / không đeo phụ kiện / không đội mũ thì không có lớp đó (client: thiếu tờ thì bỏ qua)
-  const order = Z_ORDER[dir].filter((n) => parts[n]);
+  const order = (Z_ORDER[dir] ?? Z_CHEO[dir]).filter((n) => parts[n]);
   if (look.kiem === null) return { J, parts, order };
   if (J.weapon.z === "front") order.push("weapon");
   else order.unshift("weapon");
@@ -284,7 +300,8 @@ export function frameLayers(S, look, dir, anim, f, P) {
 
 /** Một khung đã ghép, tô màu thật. Hướng `left` = gương của `right`. */
 export function composeFrame(S, look, dir, anim, f, P) {
-  const src = dir === "left" ? "right" : dir;
+  const lat = dir.endsWith("left");
+  const src = lat ? dir.replace("left", "right") : dir;
   const { parts, order } = frameLayers(S, look, src, anim, f, P);
   const out = new Surface(S.W, S.H);
   for (const name of order) {
@@ -293,5 +310,5 @@ export function composeFrame(S, look, dir, anim, f, P) {
     if (p.tu) im.data.fill(0, 0, p.tu * im.w * 4);
     out.blit(im, p.x, p.y);
   }
-  return dir === "left" ? out.flipX() : out;
+  return lat ? out.flipX() : out;
 }

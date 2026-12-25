@@ -43,15 +43,7 @@ import { MA_AO_TB2 } from "./ao-trang-bi-2.mjs";
 import { MA_HAI_KD, MA_OUTFIT_KD } from "./do-khoi-dau.mjs";
 import { HAI, HAI_MAU, haiLayer, MA_HAI } from "./hai.mjs";
 import { MA_MU, MU, MU_MAU, muTile } from "./mu.mjs";
-import {
-  CHOANG_SHOP,
-  HAI_SHOP,
-  KIEM_SHOP,
-  MA_SHOP,
-  OUTFITS_SHOP,
-  SHOP,
-  SHOP_MAU,
-} from "./shop.mjs";
+import { CHOANG_SHOP, KIEM_SHOP, MA_SHOP, OUTFITS_SHOP, SHOP, SHOP_MAU } from "./shop.mjs";
 import { MA_PHU_KIEN, PHU_KIEN, PHU_KIEN_MAU, phuKienLayer } from "./phu-kien.mjs";
 import {
   composeGlow,
@@ -241,7 +233,10 @@ describe("bảng hoạt ảnh và khung", () => {
 
 describe("điểm neo", () => {
   it("hàng thân cast_* (L4, #2002) khớp bảng hoạt ảnh của shared: đủ năm tư thế, ĐÚNG thứ tự, đúng số khung", () => {
-    const shared = AVATAR_ANIMS.filter((a) => a.state.startsWith("cast_"));
+    // năm hàng bậc thường: `cast_<tư thế>`; năm hàng bậc cao (`cast_<tư thế>_cao`, mục 108.3) CHƯA có trong tờ bản 1 nên không so ở đây
+    const shared = AVATAR_ANIMS.filter(
+      (a) => a.state.startsWith("cast_") && !a.state.endsWith("_cao"),
+    );
     expect(CAST_ROWS).toEqual(shared.map((a) => a.state));
     for (const a of shared) expect(SHEET_ANIMS[a.state], a.state).toBe(a.frames);
   });
@@ -488,7 +483,7 @@ describe("quy ước nhuộm: lớp chỉ dùng ĐÚNG bảng màu quy ước", 
         [`cloak-2-${g}`, [M.chinh, M.phu, M.trang]],
         [`cloak-3-${g}`, [M.chinh, M.phu]],
         [`cloak-4-${g}`, [M.chinh, M.phu, M.trang]],
-        [`boots-4-${g}`, [M.chinh, M.phu]],
+        [`boots-4-${g}`, [M.chinh, M.phu, M.trang]],
         [`boots-5-${g}`, [M.chinh, M.phu]],
         [`boots-6-${g}`, [M.chinh, M.trang]],
       ]),
@@ -1526,7 +1521,7 @@ describe("phụ kiện (ô `accessory`, L3, #2001)", () => {
 describe("mười món shop (L3, #2001)", () => {
   const BANG: Record<string, Record<string, unknown>> = {
     outfit: OUTFITS_SHOP,
-    boots: HAI_SHOP,
+    boots: SHOP.boots,
     cloak: CHOANG_SHOP,
     weaponSkin: KIEM_SHOP,
   };
@@ -1594,8 +1589,10 @@ describe("mười món shop (L3, #2001)", () => {
         const dinh = (o: D[]) => Math.min(...o.map((p) => p[1]));
         const long = mau(hai("6", "down"), M.trang);
         expect(long.length, "cổ lông").toBeGreaterThan(5);
-        expect(dinh(long)).toBe(dinh(hai("6", "down")));
-        expect(dinh(hai("4", "down"))).toBeGreaterThan(dinh(hai("5", "down")));
+        // lông nằm ngay dưới nét viền của miệng ống
+        expect(dinh(long)).toBeLessThanOrEqual(dinh(hai("6", "down")) + 1);
+        expect(mau(hai("4", "down"), M.trang).length, "da nhẹ lộ tất").toBeGreaterThan(0);
+        expect(mau(hai("5", "down"), M.trang), "phi vân kín cổ").toEqual([]);
         // vân mây ở cổ chân: nhìn từ sau (không thấy mũi bọc) vẫn có màu phụ dưới viền cổ
         const van = mau(hai("5", "up"), M.phu).filter(([, y]) => y > dinh(hai("5", "up")) + 1);
         expect(van.length, "vân mây").toBeGreaterThanOrEqual(2);
@@ -1817,7 +1814,7 @@ describe("hài ngoại trang (L3, #2001)", () => {
   it.each(SZ.map((s) => [s.id, s]))(
     "%s: ở MỌI khung hài mới phủ kín bàn chân, khác mẫu, không chạm mép bên hơn hài mẫu",
     (_id, S) => {
-      for (const m of [...HAI_MOI, ...MA_SHOP.boots!])
+      for (const m of HAI_MOI)
         for (const g of GENDERS)
           for (const d of DRAWN_DIRS)
             for (const [a, n] of Object.entries(SHEET_ANIMS))
@@ -1832,11 +1829,9 @@ describe("hài ngoại trang (L3, #2001)", () => {
                   if (y < S.ground && x >= 0 && x < S.W)
                     expect(co.has(y * S.W + x), nhan).toBe(true);
                 }
-                // hài gọn ngang hài mẫu, hài da nhẹ (4) còn thấp ống hơn: chỉ đòi gần bằng và khác hình
+                // hài gọn ngang hài mẫu: chỉ đòi gần bằng và khác hình (hài 4-17 kiểm ở `hai-gon.test.ts`)
                 const mau1 = ve(S, "1", g, d, a, f);
-                expect(moi.length, nhan).toBeGreaterThanOrEqual(
-                  mau1.length * (m === "4" ? 0.75 : 0.9),
-                );
+                expect(moi.length, nhan).toBeGreaterThanOrEqual(mau1.length * 0.9);
                 expect(JSON.stringify(moi), nhan).not.toBe(JSON.stringify(mau1));
                 // hài mẫu cỡ 48x64 đã chạm mép ở thế đâm: hài mới không được tệ hơn
                 const mep = (o: D[]) => o.filter(([x]) => x === 0 || x === S.W - 1).length;

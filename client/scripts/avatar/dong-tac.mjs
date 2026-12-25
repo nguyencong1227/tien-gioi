@@ -2,6 +2,8 @@
 // Tách khỏi `pose()` của `rig.mjs`: gói đang chạy trong game vẫn dùng bộ cũ tới khi người dùng tick thẻ NV-06 .. NV-17. Mỗi hàm trả một tư thế cùng dạng với `pose()`,
 // truyền vào `composeFrame(S, look, dir, anim, f, P)`.
 import { lerpPose, pose } from "./rig.mjs";
+import { lechVet as lech, NIEM, NIEM_CAO, SO_KHUNG, tuTheChieu, VET_NIEM } from "./ra-chieu.mjs";
+import { laCheo } from "./goc-cheo.mjs";
 import { TOC_LECH } from "./toc.mjs";
 
 /** Động tác: số khung, thời lượng mỗi khung (ms), lặp. */
@@ -13,21 +15,25 @@ export const DONG_TAC = {
   hurt: { ten: "Trúng đòn", khung: 4, ms: 85, lap: false },
   die: { ten: "Ngã", khung: 8, ms: 100, lap: false },
   meditate: { ten: "Đả tọa", khung: 8, ms: 220, lap: true },
-  // năm tư thế niệm chú: cùng tổng thời gian với bộ cũ (4 khung ở 12 / 8 khung mỗi giây)
-  cast_thrust: { ten: "Đâm", khung: 7, ms: 48, lap: false },
-  cast_slam: { ten: "Bổ xuống đất", khung: 7, ms: 48, lap: false },
-  cast_sweep: { ten: "Quét ngang", khung: 7, ms: 48, lap: false },
-  cast_raise: { ten: "Giơ tay phóng", khung: 7, ms: 48, lap: false },
-  cast_channel: { ten: "Kết ấn", khung: 7, ms: 71, lap: false },
+  // ra chiêu cử động cả người (`ra-chieu.mjs`): đòn chạm ở khung 3, dừng ở đỉnh đòn tới khung 6 rồi thu
+  cast_thrust: { ten: "Đâm", khung: SO_KHUNG, ms: 45, lap: false },
+  cast_slam: { ten: "Bổ xuống đất", khung: SO_KHUNG, ms: 45, lap: false },
+  cast_sweep: { ten: "Quét ngang", khung: SO_KHUNG, ms: 45, lap: false },
+  cast_raise: { ten: "Giơ tay phóng", khung: SO_KHUNG, ms: 45, lap: false },
+  cast_channel: { ten: "Kết ấn", khung: SO_KHUNG, ms: 60, lap: false },
+  // bậc cao: nhảy, xoay vòng, lơ lửng
+  cast_thrust_cao: { ten: "Phi thân đâm", khung: SO_KHUNG, ms: 50, lap: false },
+  cast_slam_cao: { ten: "Tung mình giáng xuống", khung: SO_KHUNG, ms: 50, lap: false },
+  cast_sweep_cao: { ten: "Quét xoay vòng", khung: SO_KHUNG, ms: 50, lap: false },
+  cast_raise_cao: { ten: "Lơ lửng phóng", khung: SO_KHUNG, ms: 50, lap: false },
+  cast_channel_cao: { ten: "Toạ thiền giữa không trung", khung: SO_KHUNG, ms: 70, lap: false },
 };
 /**
  * Khung vệt kiếm đã có (`fx-slash.mjs`, cột 2-4 của bộ cũ) ứng với từng khung đánh mới. Khung bổ và khung quá đà giữ ĐÚNG tư thế cũ nên vệt vẫn bám mũi kiếm.
  */
 export const VET_CHEM = { 3: 2, 4: 3, 5: 4 };
 
-/** Như `VET_CHEM` cho năm tư thế niệm chú (vệt FX-02 .. FX-06 đều nằm ở khung cũ 1 và 2): hai khung này giữ ĐÚNG tư thế cũ. */
-export const VET_NIEM = { 3: 1, 4: 2 };
-export const NIEM = ["cast_thrust", "cast_slam", "cast_sweep", "cast_raise", "cast_channel"];
+export { NIEM, NIEM_CAO, VET_NIEM };
 
 const DO = 180 / Math.PI;
 const TAU = 2 * Math.PI;
@@ -189,94 +195,6 @@ function danh(f) {
   );
 }
 
-/**
- * Khung riêng của từng tư thế niệm chú: `da` = lấy đà sâu hơn khung 0 cũ, `qua` = phần đường từ lấy đà tới khung ra đòn, `tre` = tóc và vạt từng khung (`treTheo`).
- */
-const NIEM_RIENG = {
-  cast_thrust: {
-    da: (p) => ({ ...p, lean: -8, twist: -20 }),
-    qua: 0.45,
-    tre: [
-      [0, 0, 0.3, -0.5],
-      [-1, -1, 0, -1.2],
-      [1, 0, 1.5, 0],
-      [4, 1, 4, 1.5],
-      [4, 2, 4.4, 2],
-      [2, 1, 2.4, 1],
-      [1, 0, 1, 0.5],
-    ],
-  },
-  cast_slam: {
-    da: (p) => ({ ...p, lean: -9, lift: 1 }),
-    qua: 0.4,
-    tre: [
-      [0, 0, 0.3, 0],
-      [-2, 0, 0, 0.6],
-      [1, 1, 1.5, 1],
-      [3, 1, 3, 1.6],
-      [4, -1, 3.4, -1.2],
-      [2, -1, 2, -0.8],
-      [1, 0, 0.8, 0],
-    ],
-  },
-  cast_sweep: {
-    da: (p) => ({ ...p, twist: -32, lean: -1 }),
-    qua: 0.45,
-    tre: [
-      [0, 0, 0.3, -0.6],
-      [-1, -2, 0, -2],
-      [1, -1, 1.2, -1],
-      [3, 2, 3, 1.8],
-      [3, 3, 3, 3.2],
-      [1, 2, 1.6, 2],
-      [0, 1, 0.6, 0.8],
-    ],
-  },
-  cast_raise: {
-    da: (p) => ({ ...p, lean: 1, twist: 9 }),
-    qua: 0.5,
-    tre: [
-      [0, 0, 0.3, 0],
-      [0, 1, 0.3, 0.8],
-      [-1, 0, 0.6, 0.4],
-      [-1, -1, 1, -1],
-      [3, -2, 3.4, -2],
-      [2, -1, 2, -1],
-      [1, 0, 0.8, 0],
-    ],
-  },
-  cast_channel: {
-    da: (p) => p,
-    qua: 0.5,
-    tre: [
-      [0, 0, 0.3, 0],
-      [0, 0, 0.4, 0.6],
-      [1, 1, 0.8, 1.2],
-      [1, -1, 1.2, -1],
-      [2, 1, 1.8, 1.6],
-      [1, -1, 1.2, -0.8],
-      [0, 0, 0.6, 0],
-    ],
-  },
-};
-
-/** Niệm chú: nhập thế, lấy đà, chuyển, RA ĐÒN (khung cũ 1), giữ (khung cũ 2), ghì lại, thu về. */
-function niem(anim, f) {
-  const cu = (i) => pose(anim, i);
-  const R = NIEM_RIENG[anim];
-  const da = () => R.da(cu(0));
-  const p = [
-    () => lerpPose(nen(), cu(0), 0.55),
-    da,
-    () => lerpPose(da(), cu(1), R.qua),
-    () => cu(1),
-    () => cu(2),
-    () => lerpPose(cu(2), cu(3), 0.65),
-    () => lerpPose(cu(3), nen(), 0.5),
-  ][f]();
-  return treTheo(p, R.tre[f]);
-}
-
 function trung(f) {
   const [a, b] = [pose("hurt", 0), pose("hurt", 1)];
   const p = [
@@ -340,10 +258,34 @@ function daToa(f, n) {
 
 /** Ô kiếm (góc 0..7, 45 độ một nấc) và phía vẽ, giữ NGUYÊN suốt một vòng lặp theo hướng nhìn. */
 const KIEM = {
-  idle: { down: [2, "front"], right: [2, "front"], up: [2, "front"] },
-  walk: { down: [2, "front"], right: [3, "front"], up: [2, "front"] },
-  run: { down: [3, "front"], right: [3, "front"], up: [1, "front"] },
-  meditate: { down: [0, "front"], right: [4, "back"], up: [4, "back"] },
+  idle: {
+    down: [2, "front"],
+    right: [2, "front"],
+    up: [2, "front"],
+    down_right: [2, "front"],
+    up_right: [2, "front"],
+  },
+  walk: {
+    down: [2, "front"],
+    right: [3, "front"],
+    up: [2, "front"],
+    down_right: [3, "front"],
+    up_right: [3, "front"],
+  },
+  run: {
+    down: [3, "front"],
+    right: [3, "front"],
+    up: [1, "front"],
+    down_right: [3, "front"],
+    up_right: [3, "front"],
+  },
+  meditate: {
+    down: [0, "front"],
+    right: [4, "back"],
+    up: [4, "back"],
+    down_right: [3, "front"],
+    up_right: [4, "back"],
+  },
 };
 /** Gấu áo dài nhấc lên (px) từng khung: bước, chạy, xoạc chân ra đòn thì ló mũi hài; đứng yên thì phủ kín (mục 102.3). */
 const GAU = {
@@ -351,16 +293,22 @@ const GAU = {
   run: Array(8).fill(3),
   slash: [0, 0, 0, 2, 2, 2, 0],
   hurt: [2, 2, 2, 0],
-  cast_thrust: [0, 0, 0, 2, 2, 2, 0],
-  cast_slam: [0, 0, 0, 2, 2, 2, 0],
-  cast_sweep: [0, 0, 0, 2, 2, 2, 0],
-  cast_raise: [0, 0, 0, 0, 2, 2, 0],
+};
+/** Đánh: cả người chồm tới trước mấy điểm từng khung (`doi`, như `ra-chieu.mjs`). */
+const DANH_TOI = [0, -2, 1, 6, 7, 6, 2];
+/** Đánh khi quay lưng: tay kiếm và kiếm của ba khung ra đòn. */
+const DANH_LEN = {
+  3: { armR: { a: 128, s: 30, e: 6 }, wp: { a: 178, s: 6 } },
+  4: { armR: { a: 100, s: 40, e: 4 }, wp: { a: 178, s: 0 } },
+  5: { armR: { a: 60, s: 34, e: 10 }, wp: { a: 100, s: 40 } },
 };
 /** Kiếm lúc ngã: hạ dần rồi nằm ngang dưới đất, không cắm xuyên đường chân. */
 const KIEM_NGA = {
   down: [2, 2, 1, 1, 0, 0, 0, 0],
   right: [1, 1, 1, 1, 0, 0, 0, 0],
   up: [2, 3, 3, 3, 4, 4, 4, 4],
+  down_right: [2, 1, 1, 1, 0, 0, 0, 0],
+  up_right: [2, 1, 1, 1, 0, 0, 0, 0],
 };
 const HAM = {
   idle: dungTho,
@@ -370,21 +318,41 @@ const HAM = {
   hurt: trung,
   die: nga,
   meditate: daToa,
-  ...Object.fromEntries(NIEM.map((a) => [a, (f) => niem(a, f)])),
 };
 
 /** Tư thế khung `f` của động tác `anim` nhìn từ `dir` (tóc lay khác nhau theo hướng nên cần biết hướng). */
 export function tuThe(anim, f, dir) {
+  if (anim.startsWith("cast_")) return tuTheChieu(anim, f, dir === "left" ? "right" : dir, nacToc);
   const p = HAM[anim](f, DONG_TAC[anim].khung);
   const h = dir === "left" ? "right" : dir;
+  const cheo = laCheo(h);
   // đứng, đi, chạy, đánh, trúng đòn: áo dài rủ phủ hài; quỳ và ngồi thì vạt trải trên đất
   p.phu = anim !== "die" && anim !== "meditate";
   p.gau = GAU[anim]?.[f] ?? 0;
-  p.hair = p.hair[h];
+  p.hair = p.hair[cheo ? "right" : h];
   // đánh, trúng đòn: kiếm đi theo tay, tự chọn ô gần nhất
   if (KIEM[anim]) p.kiem = { ang: KIEM[anim][h][0], z: KIEM[anim][h][1] };
-  // kết ấn nhìn từ sau lưng: kiếm còn xuôi theo người rồi khuất sau thân, không chìa ngang một khung
-  if (anim === "cast_channel" && h === "up" && f === 0) p.kiem = { ang: 2, z: "back" };
+  if (anim === "slash") {
+    const toi = DANH_TOI[f];
+    p.doi = { x: h === "right" ? toi : 0, y: h === "down" ? toi : h === "up" ? -toi : 0, cao: 0 };
+    if (cheo) {
+      const c = Math.round(toi * 0.71);
+      p.doi = { x: c, y: h === "down_right" ? c : -c, cao: 0 };
+    }
+    // quay lưng: kiếm vung CAO bên đầu rồi mới hạ, không khuất sau thân (mục 106 điểm 4)
+    if ((h === "up" || h === "up_right") && DANH_LEN[f]) Object.assign(p, DANH_LEN[f]);
+    // chéo lên, khung ghì: gập tay lại cho lưỡi kiếm lọt khung
+    if (h === "up_right" && f === 5)
+      Object.assign(p, { armR: { a: 40, s: 6, e: 40 }, kiem: { ang: 7, z: "front" } });
+  }
   if (anim === "die") p.kiem = { ang: KIEM_NGA[h][f], z: "front" };
   return p;
 }
+
+/** Vệt của khung đánh / ra chiêu `f`: cột vệt cũ và độ lệch (xem `lechVet` của `ra-chieu.mjs`), khung không vệt thì `null`. */
+export const lechVet = (anim, f, dir) =>
+  anim === "slash"
+    ? VET_CHEM[f] === undefined
+      ? null
+      : { cu: VET_CHEM[f], x: 0, y: 0, khop: dir !== "up" && !laCheo(dir) }
+    : lech(anim, f, dir, nacToc);

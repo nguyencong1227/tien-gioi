@@ -1,6 +1,7 @@
 // HIỆU ỨNG RIÊNG TỪNG CHIÊU, HỆ THỦY, ĐỢT HAI (QUYET_DINH_M3 mục 96.2, #2380). Quy ước như `hu-kim.mjs`: mỗi chiêu một hàm vẽ, một
 // bố cục, một nhịp, một bảng màu, lấy ý từ tên và mô tả chiêu trong `shared/`; cỡ khung theo TẦM THẬT, `neo` = chỗ người dùng, hướng
 // PHẢI; bẫy: `neo` = tâm bẫy.
+import { TOA_LONG_MOI } from "./hu-rong-ran.mjs";
 import {
   bam,
   cong,
@@ -616,7 +617,7 @@ function toaLongCamNa(k) {
 }
 
 /** HU-63 Huyết Ti Phược Thân: giọt máu bay lên KÉO TƠ, tơ đỏ căng khắp quạt đòn rồi cuốn kẻ địch thành KÉN treo lơ lửng, chỉ thò bàn tay; kén siết, tơ đứt. */
-function huyetTiPhuocThan(k) {
+function huyetTiPhuocThan(k, nguoi = true) {
   const m = new Man(112, 164);
   const [cx, cy] = [66, 84];
   const mo = [1, 1, 1, 1, 1, 1, 0.75, 0.3][k];
@@ -658,9 +659,9 @@ function huyetTiPhuocThan(k) {
       }
       if (k < 7) giot(m, p[0], p[1], k === 0 ? 4 : 2.8, PI / 2, mo);
     });
-  // kẻ địch: áo lam, vẫy vùng; nửa bị cuốn hiện thành kén
+  // kẻ địch: áo lam, vẫy vùng; nửa bị cuốn hiện thành kén (bản cho game bỏ: tơ cuốn quanh quái thật)
   const n = new Man(m.w, m.h);
-  if (k < 6) {
+  if (nguoi && k < 6) {
     const r = k === 3 || k === 5 ? 1.2 : 0;
     const x = cx + r;
     mang(
@@ -975,7 +976,7 @@ function noDaoBaiKhong(k) {
 }
 
 /** HU-91 Huyết Lao Khốn Thiên: màn máu đổ từ trên thành LỒNG thịt mềm trùm ba kẻ; kẻ trong đẩy vách phồng ra thì lồng càng thắt; rồi nhũn chảy thành vũng. */
-function huyetLaoKhonThien(k) {
+function huyetLaoKhonThien(k, coNguoi = true) {
   const m = new Man(164, 156);
   const [cx, dat] = [82, 108];
   const mo = [1, 1, 1, 1, 1, 1, 0.9, 0.4][k];
@@ -1153,9 +1154,12 @@ function huyetLaoKhonThien(k) {
     return m;
   }
   ve(false);
-  nguoi(cx - 24 * cum, dat - 1, 0x6c9cc8, 0x44709c, k >= 3 ? [-13, -9] : [-7, 7]);
-  nguoi(cx + 25 * cum, dat, 0x9cb464, 0x6c8440, k >= 3 ? [13, 9] : [-7, 7]);
-  nguoi(cx, dat + 11 * cum, 0xe0c07c, 0xac8c4c, k >= 3 ? [-9, 9] : [-7, 7]);
+  // bản cho game không vẽ nạn nhân: quái thật đứng trong lồng
+  if (coNguoi) {
+    nguoi(cx - 24 * cum, dat - 1, 0x6c9cc8, 0x44709c, k >= 3 ? [-13, -9] : [-7, 7]);
+    nguoi(cx + 25 * cum, dat, 0x9cb464, 0x6c8440, k >= 3 ? [13, 9] : [-7, 7]);
+    nguoi(cx, dat + 11 * cum, 0xe0c07c, 0xac8c4c, k >= 3 ? [-9, 9] : [-7, 7]);
+  }
   ve(true);
   // búi máu ở đỉnh
   if (k < 6)
@@ -1210,6 +1214,7 @@ export const HU_THUY_2 = {
     so_khung: 8,
     neo: [6, 70],
     ve: toaLongCamNa,
+    u: TOA_LONG_MOI,
     chu_thich:
       "Tỏa Long Cầm Nã (Thủy, cone): VẼ RIÊNG: dải nước mềm quấn giao long đang vẫy, hoá thành mắt xích nước siết lại rồi giật nó về phía người ra đòn",
   },
@@ -1219,6 +1224,12 @@ export const HU_THUY_2 = {
     so_khung: 8,
     neo: [6, 82],
     ve: huyetTiPhuocThan,
+    u: {
+      ten: "bản cho game: bỏ người mẫu",
+      ve: (k) => huyetTiPhuocThan(k, false),
+      chu_thich:
+        "Như bản T nhưng KHÔNG vẽ sẵn người bị trói (trong game quái thật đứng ở đó): tơ máu căng khắp quạt rồi cuốn thành kén, kén siết, tơ đứt",
+    },
     chu_thich:
       "Huyết Ti Phược Thân (Thủy, cone): VẼ RIÊNG: giọt máu kéo tơ căng khắp quạt đòn, cuốn kẻ địch thành kén đỏ chỉ thò một bàn tay; kén siết rồi tơ đứt",
   },
@@ -1236,7 +1247,14 @@ export const HU_THUY_2 = {
     h: 156,
     so_khung: 8,
     neo: [82, 108],
+    pha: { lap: [0, 0] },
     ve: huyetLaoKhonThien,
+    u: {
+      ten: "bản cho game: bỏ người mẫu",
+      ve: (k) => huyetLaoKhonThien(k, false),
+      chu_thich:
+        "Như bản T nhưng KHÔNG vẽ sẵn ba người trong lồng (trong game quái thật đứng ở đó): lồng máu chụp xuống, thắt lại, rồi nhũn thành vũng",
+    },
     chu_thich:
       "Huyết Lao Khốn Thiên (Thủy, trap): VẼ RIÊNG: màn máu đổ xuống thành lồng thịt mềm trùm ba kẻ, càng đẩy vách phồng lồng càng thắt, rồi nhũn thành vũng",
   },

@@ -173,8 +173,10 @@ async function main() {
       source: `try { localStorage.setItem("tg_quality", "mid"); localStorage.setItem("tg_newbie_guide_dismissed", "1"); } catch (e) { /* about:blank: không có localStorage, KHÔNG được ném lỗi (ở một lõi sự kiện này kịp vào T.errors và làm đỏ oan) */ }
         window.__frames = []; window.__stepLog = []; (() => { let last = performance.now(); const f = (t) => { window.__frames.push(Math.round(t - last)); last = t; const sc = window.__scene; window.__stepLog.push(sc && sc.scenery ? sc.scenery.steps : -1); requestAnimationFrame(f); }; requestAnimationFrame(f); })();${slowFrameSource(SLOW_MS)}`,
     });
+    // Các ca đếm cây ở Kiếm Trạch tắt kỳ cảnh: kỳ cảnh (bật mặc định, mục 108) ẩn vài cây ở chân kiếm khổng lồ nên số cây hiện khác số ô cây. Vòng "gói thật" vẫn chạy với kỳ cảnh.
+    const KHONG_KY_CANH = "&kycanh=0";
     const open = async (query: string) => {
-      await T.send("Page.navigate", { url: `http://127.0.0.1:${PORT}/?${query}` });
+      await T.send("Page.navigate", { url: `http://127.0.0.1:${PORT}/?${query}${KHONG_KY_CANH}` });
       await T.waitFor(
         `!!window.__scene && !!window.__scene.state?.players`,
         "cảnh dựng xong",
@@ -234,7 +236,7 @@ async function main() {
     // ---------------------------------------------------------------- 1. ?scenery=1: chia lát
     await T.send("Page.navigate", { url: "about:blank" });
     await T.send("Page.navigate", {
-      url: `http://127.0.0.1:${PORT}/?map=kiem_trach&crowd=3&debug=1&visual=1&scenery=1`,
+      url: `http://127.0.0.1:${PORT}/?map=kiem_trach&crowd=3&debug=1&visual=1&scenery=1${KHONG_KY_CANH}`,
     });
     await T.waitFor(`!!window.__scene && !!window.__scene.state?.players`, "cảnh dựng xong", 60000);
     await mustBeOnMap("kiem_trach");
@@ -615,13 +617,8 @@ async function main() {
       );
     }
 
-    // #2612: không cờ thì bản đồ chưa duyệt giữ cây mặc định, bản đồ đã duyệt vẫn rải (gói THẬT)
-    for (const [mapId, want] of [
-      ["u_hung_linh", "kept"],
-      ["liet_ho_hoang", "kept"],
-      ["linh_vien_son", "kept"],
-      ["lac_ha", "done"],
-    ] as const) {
+    // Mục 104: mọi bản đồ đã duyệt nên KHÔNG cờ vẫn rải bằng gói THẬT (ba bản đồ đất yêu tộc từng chờ duyệt ở #2612; danh sách chờ: `scenery-approval.ts`)
+    for (const mapId of ["u_hung_linh", "liet_ho_hoang", "linh_vien_son", "lac_ha"]) {
       await T.send("Page.navigate", { url: "about:blank" });
       await T.send("Page.navigate", {
         url: `http://127.0.0.1:${PORT}/?map=${mapId}&crowd=3&debug=1&visual=1`,
@@ -639,8 +636,8 @@ async function main() {
       );
       const st3 = JSON.parse(String(await ev(`JSON.stringify(window.__scene.scenery)`)));
       must(
-        st3.state === want && (want === "done" || st3.source === "none"),
-        `${mapId} không cờ: muốn ${want}, đang ${JSON.stringify(st3)}`,
+        st3.state === "done" && st3.source === "pack",
+        `${mapId} không cờ: muốn rải bằng gói, đang ${JSON.stringify(st3)}`,
       );
       ok(`${mapId} không cờ: ${st3.state} (${st3.source})`);
     }
@@ -651,7 +648,7 @@ async function main() {
       sceneryHits = 0;
       await T.send("Page.navigate", { url: "about:blank" });
       await T.send("Page.navigate", {
-        url: `http://127.0.0.1:${PORT}/?map=kiem_trach&crowd=3&debug=1&visual=1${flag === "" ? "" : `&scenery=${flag}`}`,
+        url: `http://127.0.0.1:${PORT}/?map=kiem_trach&crowd=3&debug=1&visual=1${flag === "" ? "" : `&scenery=${flag}`}${KHONG_KY_CANH}`,
       });
       await T.waitFor(
         `!!window.__scene && !!window.__scene.state?.players`,
@@ -798,7 +795,7 @@ async function main() {
       sceneryMode = "good";
       await T.send("Page.navigate", { url: "about:blank" });
       await T.send("Page.navigate", {
-        url: `http://127.0.0.1:${PORT}/?map=kiem_trach&crowd=3&debug=1&visual=1&scenery=0`,
+        url: `http://127.0.0.1:${PORT}/?map=kiem_trach&crowd=3&debug=1&visual=1&scenery=0${KHONG_KY_CANH}`,
       });
       await T.waitFor(
         `!!window.__scene && !!window.__scene.state?.players && window.__scene.visualTrees.length > 0`,

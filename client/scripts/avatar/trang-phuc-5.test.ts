@@ -15,6 +15,7 @@ import { MA_MAT, matTile } from "./mat.mjs";
 import { MA_MU, muTile } from "./mu.mjs";
 import { SIZES, skeleton } from "./rig.mjs";
 import { MA_SHOP } from "./shop.mjs";
+import { anhSinh } from "./the-dau.mjs";
 import { theTrangPhuc5, writeTrangPhuc5TuLam } from "./the-trang-phuc-5.mjs";
 import { MA_HAI_TP2, MA_CHOANG_TP2, MA_MU_TP2, MA_OUTFIT_TP2 } from "./trang-phuc-2.mjs";
 import { MA_CHOANG_TP3, MA_HAI_TP3, MA_MU_TP3, MA_OUTFIT_TP3 } from "./trang-phuc-3.mjs";
@@ -265,15 +266,7 @@ describe("áo choàng 11-12, hài 16-17", () => {
         for (const p of ch.slice(5))
           for (const [x, y] of p)
             if (x === 0 || x === S.W - 1 || y === 0) expect.fail(`choàng ${nhan} (${x},${y})`);
-        // hài vẫn phủ mũi bàn chân
-        const J = skeleton(S, g, d, a, f) as any;
-        for (const p of ha.slice(5)) {
-          const co = new Set(p.map((q) => q[1] * S.W + q[0]));
-          for (const G of [J.legR, J.legL]) {
-            const [x, y] = [Math.floor(G.toe.x), Math.floor(G.toe.y)];
-            if (y < S.ground && x >= 0 && x < S.W) expect(co.has(y * S.W + x), nhan).toBe(true);
-          }
-        }
+        // hài phủ kín bàn chân: `hai-gon.test.ts`
       });
     },
     60000,
@@ -300,14 +293,14 @@ describe("áo choàng 11-12, hài 16-17", () => {
       expect(tb("MAIN") + 3, g).toBeLessThan(tb("SUB"));
       expect(tb("SUB") + 3, g).toBeLessThan(tb("GOLD"));
       const h = (m: number, d: string) => lop(S, { hai: m }, g, d, "idle", 0, "boots");
-      // 16: cánh trắng chỉ ở phần đế; 17: vuốt trắng ở mũi (nhìn sau không thấy), lông trắng ở cổ
+      // 16: cánh trắng ôm đế; 17: vuốt trắng ở mũi (nhìn sau không thấy), lông trắng ở cổ
       for (const d of DRAWN_DIRS) {
-        const sen = cua(h(16, d), "WHITE");
-        expect(sen.length, d).toBeGreaterThanOrEqual(3);
-        expect(Math.min(...sen.map((q) => q[1])), d).toBeGreaterThan(day(h(16, d)) - 5);
+        // hai hàng cuối (đế) là cánh sen; phía trên là tất trắng nên không tính
+        const sen = cua(h(16, d), "WHITE").filter((q) => q[1] > day(h(16, d)) - 2);
+        expect(sen.length, d).toBeGreaterThanOrEqual(6);
         const vuot = cua(h(17, d), "WHITE").filter((q) => q[1] > day(h(17, d)) - 4).length;
         if (d === "up") expect(vuot, d).toBe(0);
-        else expect(vuot, d).toBeGreaterThanOrEqual(3);
+        else expect(vuot, d).toBeGreaterThanOrEqual(2);
       }
     }
   });
@@ -335,7 +328,7 @@ describe("áo choàng 11-12, hài 16-17", () => {
 });
 
 describe("thẻ duyệt và tệp sinh", () => {
-  it("tờ lớp và thẻ đã commit đúng bằng đầu ra của mã; gói game chưa có tệp nào của lô", () => {
+  it("tờ lớp và thẻ đã commit đúng bằng đầu ra của mã; gói game có đủ tờ 40x52 trừ hài, không có cỡ 48x64", () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "trang-phuc-5-"));
     try {
       writeTrangPhuc5(path.join(dir, "lop"));
@@ -349,7 +342,9 @@ describe("thẻ duyệt và tệp sinh", () => {
             fs.readFileSync(path.join(b, f)).equals(fs.readFileSync(path.join(a, f))),
             `${S.id}/${f} lệch: chạy node client/scripts/avatar/gen-avatar.mjs`,
           ).toBe(true);
-          expect(fs.existsSync(repo(`client/public/assets/avatar/${S.id}/${f}`)), f).toBe(false);
+          expect(fs.existsSync(repo(`client/public/assets/avatar/${S.id}/${f}`)), f).toBe(
+            S.id === "40x52" && !f.startsWith("boots-"),
+          );
         }
       }
       writeTrangPhuc5TuLam(dir);
@@ -367,8 +362,8 @@ describe("thẻ duyệt và tệp sinh", () => {
         expect(t.chu_thich).not.toContain("undefined");
         expect(
           fs
-            .readFileSync(repo(`docs/art/tu-lam/${t.ma}/T.png`))
-            .equals(fs.readFileSync(path.join(dir, t.ma, "T.png"))),
+            .readFileSync(repo(`docs/art/tu-lam/${t.ma}/${anhSinh(t.ma)}`))
+            .equals(fs.readFileSync(path.join(dir, t.ma, anhSinh(t.ma)))),
           `${t.ma} lệch: chạy node client/scripts/avatar/the-trang-phuc-5.mjs`,
         ).toBe(true);
       }
