@@ -149,4 +149,10 @@ Mã ở `client/scripts/avatar/dong-tac.mjs`, thẻ ở `the-dong-tac.mjs`. `pos
 - **Đánh:** khung 3 và 4 giữ đúng tay + kiếm của khung 2 và 3 bộ cũ nên vệt FX-01 dùng lại được (`VET_CHEM`: khung mới -> cột vệt cũ).
 - **Đồ đi theo chuyển động (Dev I nhắc):** áo choàng cộng thêm `vat`; đồ đeo phất theo `phatTheoToc(hair)` thay cho cờ 0 / 1; hiệu ứng lặp quanh áo (`hieuUngAo`) không theo tư thế nên khi ngã phải tắt.
 - **Áo / tóc / choàng mới không phải làm gì thêm:** `dong-tac.test.ts` dựng mọi món đang có trên mọi khung mới.
+- **Đo trước khi đưa vào game (25/12, sinh thử đủ 40 tờ thân / áo / hài / choàng / phụ kiện của gói ở lưới 86 cột; cùng cách sinh, lưới cũ ra trùng từng byte 40/40 tờ đang có):**
+  - Kho lớp: 12,64 -> 20,73 MiB (thêm ~0,13 khi tờ tóc sau đủ tám nấc), còn VỪA trần 24. Mỗi tờ 0,31 -> 0,51 MiB, một ngoại hình 1,57 -> 2,59 MiB. PNG của 40 tờ: khoảng 560 -> 894 KB.
+  - Chỗ còn lại chỉ đủ khoảng sáu tờ, trong khi có 56 tờ đồ vẽ xong đang chờ duyệt. Ngay với lưới cũ, đủ 56 tờ cũng vượt 24 MiB (~30). Kho vượt trần thì bỏ rồi nạp lại, không lỗi, nhưng ca "cả gói vừa trần kho" ở `goi-avatar-game.test.ts` sẽ đỏ.
+  - Ngã và đả tọa không có hướng mà tờ lớp vẫn chứa ba hàng: bỏ hai hàng thừa thì mỗi tờ còn 0,45 MiB (chưa làm, đụng cách đọc của bộ ghép).
+  - **Trang ghép là chỗ KHÔNG đủ:** dòng 25 cột chứa 6 hàng đứng yên cũ, chỉ 3 hàng mới (đi: 4 -> 3). Mô phỏng 50 người vừa đi vừa đứng, 20 giây, hai trang của bậc Thấp: 12 chỗ ngồi thì số hàng bị gỡ 0 -> 79; bộ mới chỉ còn 0 khi hạ xuống 8 chỗ (9 chỗ: 16). Chỉ đi, không đứng thì 12 chỗ vẫn là 0.
+  - Ba cách, A chọn: hạ chỗ ngồi từ sáu xuống bốn người mỗi trang; thêm dòng cho trang (tốn VRAM); hoặc đứng thở 6 khung thay vì 8. Mô phỏng giả lập, chưa đo trên Chrome thật.
 - **Khi có tick (có logic, A review):** đổi số khung các trạng thái này ở `shared/src/avatar-anim.ts` (PR riêng), sinh lại mọi tờ lớp và tờ tóc sau, đo lại kho 24 MiB, trang ghép và số chỗ ngồi theo bậc.
