@@ -144,7 +144,7 @@ describe("y phục 75-78", () => {
         const su = vay(75);
         const [vang, bom, mom] = [cua(su, "GOLD"), cua(su, "SUB"), cua(su, "WHITE")];
         expect(vang.length, nhan).toBeGreaterThanOrEqual(hep ? 24 : 32);
-        expect(cao(bom), nhan).toBeLessThanOrEqual(cao(vang));
+        expect(cao(bom), nhan).toBeLessThanOrEqual(cao(vang.filter((q) => Math.abs(q[0] + 0.5 - K.hipC.x) < 2.5)) - 2); // prettier-ignore
         expect(day(bom), nhan).toBeGreaterThan(day(vang));
         expect(tb(mom), nhan).toBeGreaterThan(tb(vang) + 1);
         expect(cua(su, "GRIP").length, nhan).toBeGreaterThanOrEqual(hep ? 6 : 8);
@@ -338,7 +338,7 @@ describe("áo choàng 31-32", () => {
       const tren = hoc.filter((q) => q[1] < tb(xuong) + 2);
       const [t, p] = [-1, 1].map((s) => tren.filter((q) => (q[0] + 0.5 - gx) * s > 1).length) as [number, number]; // prettier-ignore
       expect(Math.min(t, p), g).toBeGreaterThanOrEqual(10);
-      expect(Math.abs(t - p), g).toBeLessThanOrEqual(6);
+      expect(Math.abs(t - p), g).toBeLessThanOrEqual(3);
       expect(cua(so, "SUB").length, g).toBeGreaterThanOrEqual(2);
       expect(hoc.filter((q) => q[1] > tb(xuong) + 4).length, `${g} kẽ răng`).toBeGreaterThanOrEqual(
         4,
