@@ -649,13 +649,13 @@
       "files": [
         {
           "path": "map-am_suong/scenery.json",
-          "bytes": 18675,
-          "sha256": "fb5ae832ca0f992ff61efa6345087de9c53985ced567c047dc106a123e3db37e"
+          "bytes": 39867,
+          "sha256": "4411da9f0f17b5cc6b57ba2c10a2350edd86283d516f6d6279a2c880d1ef1ca3"
         },
         {
           "path": "map-am_suong/tileset_world.png",
-          "bytes": 36538,
-          "sha256": "8f8d51a11c683050567b8e8fb1934f4ae594b831882608decce55034316075ff"
+          "bytes": 45563,
+          "sha256": "840c7aa783b8454eeda5a05579373cacd7be732a639e485f8cc5b97b8736fb77"
         },
         {
           "path": "map-am_suong/visual.json",
@@ -663,7 +663,7 @@
           "sha256": "5ba1cb52022615b3fba01814c3076f8cb498256b27c7142711ba4d6af5032465"
         }
       ],
-      "bytes": 181109
+      "bytes": 211326
     },
     {
       "id": "map:hac_phong",
