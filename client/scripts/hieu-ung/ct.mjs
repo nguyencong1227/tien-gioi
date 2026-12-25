@@ -3,6 +3,7 @@
 import { CT_GIAO_YEU } from "./ct-giao-yeu.mjs";
 import { CT_HAN_VUONG } from "./ct-han-vuong.mjs";
 import { CT_HUNG_VUONG } from "./ct-hung-vuong.mjs";
+import { CT_HUYET } from "./ct-huyet.mjs";
 import { CT_LANG } from "./ct-lang.mjs";
 import { CT_RAN } from "./ct-ran.mjs";
 
@@ -12,4 +13,5 @@ export const CT_RIENG = {
   ...CT_HAN_VUONG,
   ...CT_HUNG_VUONG,
   ...CT_LANG,
+  ...CT_HUYET,
 };
