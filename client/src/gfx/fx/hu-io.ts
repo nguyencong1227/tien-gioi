@@ -51,7 +51,11 @@ export interface HuTexture {
     y: number,
     w: number,
     h: number,
-  ): unknown;
+  ): HuFrame | null;
+}
+/** Phần khung của Phaser dùng khi tờ được cắt khoảng trống. */
+export interface HuFrame {
+  setTrim(w: number, h: number, dx: number, dy: number, dw: number, dh: number): unknown;
 }
 
 export interface HuIoDeps {
@@ -72,7 +76,18 @@ export function createHuTextureIo(d: HuIoDeps): HuTextureIo {
       if (img.width !== info.w * info.frames || img.height !== info.h)
         throw new Error(`tờ HU ${info.ma}: ảnh ${img.width}x${img.height} lệch manifest`);
       let src: HuImage | HuCanvas = img;
-      if (half) {
+      const cat = half ? undefined : info.cat;
+      if (cat) {
+        // chỉ đưa phần có hình lên GPU (#3112): chép 1:1 từng hộp, không làm mượt
+        const cv = d.makeCanvas(cat.w, cat.h);
+        const ctx = cv.getContext("2d");
+        if (!ctx) throw new Error("không dựng được canvas 2D");
+        ctx.imageSmoothingEnabled = false;
+        cat.o.forEach(([x, y, w, h, dx, dy], k) =>
+          ctx.drawImage(img, k * info.w + dx, dy, w, h, x, y, w, h),
+        );
+        src = cv;
+      } else if (half) {
         const cv = d.makeCanvas(frameW * info.frames, frameH);
         const ctx = cv.getContext("2d");
         if (!ctx) throw new Error("không dựng được canvas 2D");
@@ -87,11 +102,16 @@ export function createHuTextureIo(d: HuIoDeps): HuTextureIo {
         d.beforeRemove?.(key);
         d.textures.remove(key);
       }
-      const tex = half
-        ? d.textures.addCanvas(key, src as HuCanvas)
-        : d.textures.addImage(key, src as HuImage);
+      const tex =
+        half || cat
+          ? d.textures.addCanvas(key, src as HuCanvas)
+          : d.textures.addImage(key, src as HuImage);
       if (!tex) throw new Error(`không thêm được texture ${key}`);
-      for (let k = 0; k < info.frames; k++) tex.add(k, 0, k * frameW, 0, frameW, frameH);
+      if (cat)
+        cat.o.forEach(([x, y, w, h, dx, dy], k) =>
+          tex.add(k, 0, x, y, w, h)?.setTrim(info.w, info.h, dx, dy, w, h),
+        );
+      else for (let k = 0; k < info.frames; k++) tex.add(k, 0, k * frameW, 0, frameW, frameH);
     },
     removeTexture(key) {
       if (!d.textures.exists(key)) return;

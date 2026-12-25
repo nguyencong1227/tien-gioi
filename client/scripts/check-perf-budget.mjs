@@ -576,21 +576,27 @@ export const DEFAULT_HU_FX_LIMITS = {
 export function checkHuFxMemory(assetsDir, limits = DEFAULT_HU_FX_LIMITS) {
   const file = path.join(assetsDir, "fx-hu", "manifest.json");
   const sizes = [];
+  const cut = []; // bậc nguyên độ phân giải nạp tờ đã cắt khoảng trống (`cat`, #3112); bậc Thấp nạp nửa cỡ cả khung
   if (fs.existsSync(file)) {
     const m = JSON.parse(fs.readFileSync(file, "utf8"));
-    for (const e of Object.values(m.sheets ?? {})) sizes.push(e.w * e.frames * e.h * 4);
+    for (const e of Object.values(m.sheets ?? {})) {
+      const full = e.w * e.frames * e.h * 4;
+      sizes.push(full);
+      cut.push(e.cat ? e.cat.w * e.cat.h * 4 : full);
+    }
   }
   const MB = 1024 * 1024;
   sizes.sort((a, b) => b - a);
+  cut.sort((a, b) => b - a);
   const bytesByTier = Object.fromEntries(
     Object.entries(limits.capByTier).map(([tier, cap]) => {
-      const raw = sizes.slice(0, cap).reduce((a, b) => a + b, 0);
+      const raw = (tier === "low" ? sizes : cut).slice(0, cap).reduce((a, b) => a + b, 0);
       return [tier, Math.round(tier === "low" ? raw * limits.lowScale : raw)];
     }),
   );
   return {
     sheetCount: sizes.length,
-    totalMb: Number((sizes.reduce((a, b) => a + b, 0) / MB).toFixed(2)),
+    totalMb: Number((cut.reduce((a, b) => a + b, 0) / MB).toFixed(2)),
     bytesByTier,
   };
 }

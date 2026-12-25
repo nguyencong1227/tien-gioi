@@ -34,6 +34,15 @@ export interface HuPha {
   trung?: HuKhoang;
   lap?: HuKhoang;
 }
+/**
+ * Bảng cắt khoảng trống (`client/scripts/hieu-ung/cat-khung.mjs`, #3112): texture nạp vào chỉ rộng `w` x `h`; khung k là ô `o[k] = [x, y, rộng, cao, dx, dy]`,
+ * tức hộp ở (`x`, `y`) của texture đặt vào chỗ (`dx`, `dy`) của khung nguyên.
+ */
+export interface HuCat {
+  w: number;
+  h: number;
+  o: [number, number, number, number, number, number][];
+}
 export interface HuSheetInfo {
   /** Mã trang duyệt `HU-xx` */
   ma: string;
@@ -46,6 +55,8 @@ export interface HuSheetInfo {
   /** Chỗ người dùng đứng trong khung (px, gốc góc trên-trái khung, trong 0..w x 0..h); hình vẽ hướng PHẢI, 1 px = 1 px thế giới. */
   neo: [number, number];
   pha?: HuPha;
+  /** Có thì bậc nguyên độ phân giải nạp tờ ĐÃ CẮT (ít VRAM, hình y như cũ); bậc Thấp vẫn nạp nửa cỡ cả khung. */
+  cat?: HuCat;
 }
 export interface HuManifest {
   version: 1;
@@ -76,6 +87,28 @@ function parsePha(raw: unknown, frames: number): HuPha | undefined | null {
   if ((out.bay === undefined) !== (out.trung === undefined)) return null;
   if (out.lap && out.bay) return null;
   return Object.keys(out).length > 0 ? out : null;
+}
+
+/** Bảng cắt hợp lệ (đủ khung, hộp nằm trọn trong texture và trong khung) hoặc `undefined`: hỏng thì nạp tờ nguyên, hình vẫn đúng. */
+function parseCat(raw: unknown, w: number, h: number, frames: number): HuCat | undefined {
+  if (raw === null || typeof raw !== "object") return undefined;
+  const r = raw as Record<string, unknown>;
+  if (!isInt(r.w, 1, 4096) || !isInt(r.h, 1, 4096)) return undefined;
+  const { w: W, h: H, o } = r;
+  if (!Array.isArray(o) || o.length !== frames) return undefined;
+  const ok = (o as unknown[]).every((b) => {
+    if (!Array.isArray(b) || b.length !== 6) return false;
+    const [x, y, bw, bh, dx, dy] = b as unknown[];
+    return (
+      isInt(bw, 1, w) &&
+      isInt(bh, 1, h) &&
+      isInt(x, 0, W - bw) &&
+      isInt(y, 0, H - bh) &&
+      isInt(dx, 0, w - bw) &&
+      isInt(dy, 0, h - bh)
+    );
+  });
+  return ok ? { w: W, h: H, o: o as HuCat["o"] } : undefined;
 }
 
 /**
@@ -110,6 +143,7 @@ export function parseHuManifest(raw: unknown): HuManifest | undefined {
       continue;
     const pha = parsePha(e.pha, e.frames);
     if (pha === null) continue; // `pha` có nhưng sai
+    const cat = parseCat(e.cat, e.w, e.h, e.frames);
     sheets[id] = {
       ma: e.ma,
       w: e.w,
@@ -119,6 +153,7 @@ export function parseHuManifest(raw: unknown): HuManifest | undefined {
       element: e.element,
       neo: [neo[0], neo[1]],
       ...(pha ? { pha } : {}),
+      ...(cat ? { cat } : {}),
     };
   }
   return { version: 1, sheets };
@@ -129,8 +164,9 @@ export function huSheetUrl(id: string): string | undefined {
   return HU_ID_RE.test(id) ? `/assets/fx-hu/${id}.png` : undefined;
 }
 
-/** Byte RGBA của một tờ khi nạp ở hệ số `scale` (1 = nguyên, `HU_LOW_SCALE` = nửa độ phân giải). */
+/** Byte RGBA của một tờ khi nạp ở hệ số `scale` (1 = nguyên, đã cắt khoảng trống nếu có `cat`; `HU_LOW_SCALE` = nửa độ phân giải, cả khung). */
 export function huSheetBytes(info: HuSheetInfo, scale: number = 1): number {
+  if (scale === 1 && info.cat) return info.cat.w * info.cat.h * 4;
   return Math.round(info.w * info.frames * info.h * 4 * scale);
 }
 
