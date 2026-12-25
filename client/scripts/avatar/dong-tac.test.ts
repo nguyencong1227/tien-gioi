@@ -560,15 +560,15 @@ describe("mọi lớp đang có đều mặc được", () => {
         const { parts } = frameLayers(S, LOOKS[g], d, a, f, tuThe(a, f, d));
         for (const lop of ["body", "outfit", "boots"]) {
           const L = parts[lop].layer;
-          for (let y = 0; y < S.H; y++) {
-            expect(L.at(0, y), `${lop} ${a} ${d} ${f}`).toBeLessThan(0);
-            expect(L.at(S.W - 1, y), `${lop} ${a} ${d} ${f}`).toBeLessThan(0);
-          }
-          for (let x = 0; x < S.W; x++) expect(L.at(x, 0)).toBeLessThan(0);
+          // đếm rồi mới `expect` một lần: gọi `expect` từng điểm làm ca này chạy vài giây khi máy bận
+          let cham = 0;
+          for (let y = 0; y < S.H; y++) for (const x of [0, S.W - 1]) if (L.at(x, y) >= 0) cham++;
+          for (let x = 0; x < S.W; x++) if (L.at(x, 0) >= 0) cham++;
           // đế giày không thấp hơn đường chân
           // (quỳ, ngồi: vạt áo trải trên đất dùng nốt hàng cuối của khung, như bộ cũ)
           if (a !== "die" && a !== "meditate")
-            for (let x = 0; x < S.W; x++) expect(L.at(x, S.ground)).toBeLessThan(0);
+            for (let x = 0; x < S.W; x++) if (L.at(x, S.ground) >= 0) cham++;
+          expect(cham, `${lop} ${g} ${a} ${d} ${f}`).toBe(0);
         }
       });
   });
