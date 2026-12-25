@@ -153,6 +153,9 @@ describe("y phục 63-66", () => {
         // nhìn ngang thì tay áo che gần hết cuống nên chỉ đo bốn hướng còn lại
         if (!hep) expect(cua(dao, "GRIP").length, nhan).toBeGreaterThanOrEqual(3);
         if (!hep) expect(day(cua(dao, "GRIP")), nhan).toBeLessThan(day(cua(dao, "WHITE")));
+        // tay áo KHÔNG có màu của quả, để quả không chìm vào tay
+        const tay = lop(S, { outfit: 64 }, g, d).filter((q) => q[1] <= K.waistC.y + 3 && Math.abs(q[0] - K.shC.x) > 7); // prettier-ignore
+        expect(cua(tay, "SUB"), nhan).toEqual([]);
         // 65: tán ô màu phụ nằm trên cán; sợi mưa trắng thưa
         const mua = vay(65);
         const giua = mua.filter((q) => q[1] < day(mua) - 5);
@@ -309,6 +312,16 @@ describe("áo choàng 25-26", () => {
       expect(b, g).toBeLessThan(c!);
       expect(cao(cua(cau, "SUB").filter((q) => Math.abs(q[0] + 0.5 - gx) > 7)), g).toBeGreaterThan(a! + 1); // prettier-ignore
       const may = cua(cau, "WHITE").filter((q) => q[1] > day(cau) - 6);
+      // nhìn từ trước: mảnh vạt lộ ở MỖI bên đều có dải đỏ và dải vàng, đỏ nằm ngoài
+      const truoc = lop(S, { choang: 26 }, g, "down", "idle", 0, "cloak").filter((q) => q[1] > J.hipC.y); // prettier-ignore
+      for (const s of [-1, 1]) {
+        const xa = (r: string) => {
+          const p = cua(truoc, r).map((q) => (q[0] + 0.5 - gx) * s).filter((v) => v > 0); // prettier-ignore
+          return p.length < 5 ? 0 : p.reduce((u, v) => u + v, 0) / p.length;
+        };
+        expect(xa("GOLD"), `${g} ${s}`).toBeGreaterThan(0);
+        expect(xa("SUB"), `${g} ${s}`).toBeGreaterThan(xa("GOLD"));
+      }
       expect(may.filter((q) => q[0] + 0.5 < gx - 3).length, g).toBeGreaterThanOrEqual(8);
       expect(may.filter((q) => q[0] + 0.5 > gx + 3).length, g).toBeGreaterThanOrEqual(8);
     }
