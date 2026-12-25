@@ -17,8 +17,7 @@ function khungSurface(f) {
   return s;
 }
 
-function dai(ma) {
-  const { w, h, so_khung, khung } = HU_TAT_CA[ma];
+function dai({ w, h, so_khung, khung }) {
   const s = new Surface(w * so_khung, h);
   for (let k = 0; k < so_khung; k++) {
     const f = khung(k);
@@ -29,24 +28,25 @@ function dai(ma) {
   return s;
 }
 
-export function ghiTuLam(dir) {
+/** Ghi một BẢNG hiệu ứng (`mã -> {w, h, so_khung, khung, chu_thich, ten?, ngay}`, mọi mã chung tiền tố ba ký tự như `HU-`, `CT-`) ra trang duyệt. */
+export function ghiTuLam(dir, bang = HU_TAT_CA) {
   const file = path.join(dir, "manifest.json");
   const manifest = fs.existsSync(file)
     ? JSON.parse(fs.readFileSync(file, "utf-8"))
     : { phien_ban: 1, ma: {} };
   const thuTu = Object.keys(manifest.ma);
-  for (const [ma, v] of Object.entries(HU_TAT_CA)) {
+  for (const [ma, v] of Object.entries(bang)) {
     const { w, h, so_khung } = v;
     // mã mới đứng ngay sau mã liền trước nó, mã đã có giữ nguyên chỗ (không xếp lại cả tệp)
     if (!thuTu.includes(ma)) {
       // so theo SỐ: so theo chữ thì HU-100 đứng trước HU-94
       const so = (m) => Number(m.slice(3));
-      const truoc = thuTu.findLastIndex((m) => m.startsWith("HU-") && so(m) < so(ma));
+      const truoc = thuTu.findLastIndex((m) => m.startsWith(ma.slice(0, 3)) && so(m) < so(ma));
       const sau = thuTu.findIndex((m) => m > ma);
       thuTu.splice(truoc >= 0 ? truoc + 1 : sau >= 0 ? sau : thuTu.length, 0, ma);
     }
     fs.mkdirSync(path.join(dir, ma), { recursive: true });
-    fs.writeFileSync(path.join(dir, ma, "T.png"), dai(ma).toPNG());
+    fs.writeFileSync(path.join(dir, ma, "T.png"), dai(v).toPNG());
     manifest.ma[ma] = {
       // mã chưa có thẻ ở `duyet.json` (HU-94 trở đi) phải tự khai tên + nhóm (docs/art/tu-lam/README.md)
       ...(v.ten && { doi_tuong: v.ten, nhom: "HU" }),
