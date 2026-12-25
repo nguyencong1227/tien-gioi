@@ -66,6 +66,14 @@ describe("gói nhân vật phiên bản 2 trong game", () => {
     });
   });
 
+  it("nhóm tờ đang đưa dở có tệp nhưng KHÔNG khai trong bảng kê (client chưa được dùng); hết dở thì mọi tệp có nhóm đều đã khai", () => {
+    const cho = D.DANG_CHO as { nhom: string; lo: number } | null;
+    const chuaKhai = new Set(
+      png.flatMap((f) => /-(?:nam|nu)-([a-z_]+)\.png$/.exec(f)?.[1] ?? []).filter((n) => !ke.nhom.includes(n)), // prettier-ignore
+    );
+    expect([...chuaKhai]).toEqual(cho ? [cho.nhom] : []);
+  });
+
   it("không tờ nào vẽ từ món mà mã vẽ khác hình đang duyệt trong game", () => {
     const doc = (t: string) => decodePNG(fs.readFileSync(path.join(D.GOI_GAME, t)));
     for (const phan of ["nam", "nu", "chung"]) expect(D.lechNguon(goc, phan, doc)).toEqual([]);
