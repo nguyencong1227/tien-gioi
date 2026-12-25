@@ -8,6 +8,7 @@
 - **Hai người mới ở Lạc Hà Trấn (K, #2003):** Thợ Tóc Cầm Tú đổi màu da, mặt, mắt, tóc, màu tóc (lần đầu miễn phí); Tống Cẩm Nhi bán mũ toả la, mũ ngọc nghi, dải lụa, mặt nạ (máy chủ đã sẵn, giao diện cửa hàng phục sức làm sau).
 
 ### Client
+- **Trang duyệt đồ hoạ có ô nhập số trang (B, #2841, QUYET_DINH_M3 mục 101; công cụ duyệt, game KHÔNG đổi):** thanh phân trang thêm ô số (1…tổng) và nút "Đến", Enter cũng chuyển; số ngoài khoảng thì kẹp, ô trống / không phải số thì giữ trang; bàn phím số trên điện thoại. Hàm thuần `trangDen` có test, giao diện chỉ dùng `textContent` / thuộc tính (giữ CSP).
 - **Công cụ đo điện thoại giả lập với gói quái / trùm thật (B, #2659; chỉ công cụ, game KHÔNG đổi):** `client/scripts/perf-quai-khung.mjs` đặt mọi loài của gói một bản đồ vào khung nhìn rồi đo FPS, khung p95, heap, texture gói ở ba bậc đồ hoạ trên điện thoại giả lập (CPU chậm tới 6 lần). Kiếm Trạch (nặng nhất, 8,06 MB gói): 60 FPS với 30 quái ở CPU chậm 4 lần và 58-60 FPS với 60 quái ở chậm 6 lần; số đo ở `docs/QUAI_NHIEU_KHUNG.md` mục 5.
 
 ## [0.7.2] — 25/12/2026: quái và trùm có bộ chuyển động mới, nhân vật theo lớp đẹp hơn, NPC Tuyết Đao Quan hình mới

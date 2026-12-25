@@ -199,6 +199,39 @@ export function tocSau(S, dir, sway = 0, ma = 1) {
   return L.finish();
 }
 
+/** Số nấc lay của tóc sau: 0, 1 là hai tư thế cũ; từ 2 trở đi là độ lệch của ĐUÔI tóc `TOC_LECH[nấc]` (px). */
+export const TOC_LECH = [null, null, -2, -1, 1, 2, 3, 4];
+/** Độ phất (-2 .. 2,8) của đồ đeo đi theo tóc: 0 / 1 như hai tư thế cũ, nấc >= 2 tỉ lệ với độ lệch đuôi tóc nên dải lụa không giật giữa hai nấc. */
+export const phatTheoToc = (nac) => (nac < 2 ? nac : TOC_LECH[nac] * 0.7);
+/**
+ * Tóc sau ở nấc lay `nac`. Nấc >= 2: lấy hình đứng yên rồi đưa ngang từng hàng, càng xuống đuôi càng lệch (gốc tóc dính đầu).
+ * Nhìn ngang: dương = đuôi bay ra SAU lưng; nhìn thẳng / sau lưng: dương = sang phải màn hình.
+ */
+export function tocLay(S, dir, nac = 0, ma = 1) {
+  if (nac < 2) return tocSau(S, dir, nac, ma);
+  const goc = tocSau(S, dir, 0, ma);
+  const T = headTileSize(S);
+  const L = new Layer(T.w, T.h);
+  // nhìn thẳng / sau lưng: tóc rộng gần kín ô nên đuôi chỉ lay tới 2 px, quá nữa thì bị cắt
+  const px = dir === "right" ? -TOC_LECH[nac] : Math.min(2, TOC_LECH[nac]);
+  const y0 = T.oy + S.headR * 0.35;
+  let duoi = 0;
+  for (let i = 0; i < goc.ramp.length; i++) if (goc.ramp[i] >= 0) duoi = Math.floor(i / T.w);
+  for (let y = 0; y < T.h; y++) {
+    const t = Math.max(0, (y - y0) / Math.max(1, duoi - y0));
+    const d = Math.round(px * t ** 1.3);
+    for (let x = 0; x < T.w; x++) {
+      const i = y * T.w + x;
+      const x2 = x + d;
+      if (goc.ramp[i] < 0 || x2 < 0 || x2 >= T.w) continue;
+      const j = y * T.w + x2;
+      L.ramp[j] = goc.ramp[i];
+      L.tone[j] = goc.tone[i];
+    }
+  }
+  return L;
+}
+
 /** Búi / buộc trên đỉnh đầu (thuộc phần trước khi nhìn thẳng / ngang, phần sau khi nhìn sau lưng). */
 function dinh(L, T, R, dir, D, sway = 0) {
   const ngang = dir === "right";
