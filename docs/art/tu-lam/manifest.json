@@ -5894,6 +5894,347 @@
         }
       ]
     },
+    "TR-08": {
+      "doi_tuong": "Trạng thái: Hộ thể",
+      "nhom": "HU",
+      "hien_tai": {
+        "anh": "TR-08/hien-tai.png",
+        "chu_thich": "ô chữ ở góc màn hình; trên người chưa có dấu hiệu gì"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TR-08/T.png",
+          "chu_thich": "vỏ cầu vàng mỏng quanh người, vệt sáng chạy vòng, bên trong nhìn xuyên được",
+          "co_goc": [56, 44],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Hộ thể",
+              "khung": 8,
+              "ms": 100,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TR-09": {
+      "doi_tuong": "Trạng thái: Tăng tốc",
+      "nhom": "HU",
+      "hien_tai": {
+        "anh": "TR-09/hien-tai.png",
+        "chu_thich": "ô chữ ở góc màn hình; trên người chưa có dấu hiệu gì"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TR-09/T.png",
+          "chu_thich": "hai luồng gió xanh ngọc cuốn quanh cổ chân (vẽ sau lưng)",
+          "co_goc": [56, 44],
+          "so_khung": 4,
+          "dong_tac": [
+            {
+              "ten": "Tăng tốc",
+              "khung": 4,
+              "ms": 90,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TR-10": {
+      "doi_tuong": "Trạng thái: Hồi phục",
+      "nhom": "HU",
+      "hien_tai": {
+        "anh": "TR-10/hien-tai.png",
+        "chu_thich": "ô chữ ở góc màn hình; trên người chưa có dấu hiệu gì"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TR-10/T.png",
+          "chu_thich": "lá non và dấu cộng sáng bay lên hai bên người",
+          "co_goc": [56, 44],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Hồi phục",
+              "khung": 8,
+              "ms": 100,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TR-11": {
+      "doi_tuong": "Trạng thái: Hộ đạo",
+      "nhom": "HU",
+      "hien_tai": {
+        "anh": "TR-11/hien-tai.png",
+        "chu_thich": "ô chữ ở góc màn hình; trên người chưa có dấu hiệu gì"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TR-11/T.png",
+          "chu_thich": "hào quang vàng mười hai tia quay chậm sau đầu (vẽ sau lưng)",
+          "co_goc": [56, 44],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Hộ đạo",
+              "khung": 8,
+              "ms": 100,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TR-12": {
+      "doi_tuong": "Trạng thái: Cường Lực",
+      "nhom": "HU",
+      "hien_tai": {
+        "anh": "TR-12/hien-tai.png",
+        "chu_thich": "ô chữ ở góc màn hình; trên người chưa có dấu hiệu gì"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TR-12/T.png",
+          "chu_thich": "mũi tên đỏ vàng đẩy lên hai bên người, ngược với Suy yếu",
+          "co_goc": [56, 44],
+          "so_khung": 4,
+          "dong_tac": [
+            {
+              "ten": "Cường Lực",
+              "khung": 4,
+              "ms": 90,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TR-13": {
+      "doi_tuong": "Trạng thái: Vận Khí",
+      "nhom": "HU",
+      "hien_tai": {
+        "anh": "TR-13/hien-tai.png",
+        "chu_thich": "ô chữ ở góc màn hình; trên người chưa có dấu hiệu gì"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TR-13/T.png",
+          "chu_thich": "sáu luồng khí lam xoáy tụ vào ngực (vẽ sau lưng)",
+          "co_goc": [56, 44],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Vận Khí",
+              "khung": 8,
+              "ms": 100,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TR-14": {
+      "doi_tuong": "Trạng thái: Phù Tốc Chiêu",
+      "nhom": "HU",
+      "hien_tai": {
+        "anh": "TR-14/hien-tai.png",
+        "chu_thich": "ô chữ ở góc màn hình; trên người chưa có dấu hiệu gì"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TR-14/T.png",
+          "chu_thich": "lá bùa có đồng hồ cát lơ lửng cạnh vai phải",
+          "co_goc": [56, 44],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Phù Tốc Chiêu",
+              "khung": 8,
+              "ms": 160,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TR-15": {
+      "doi_tuong": "Trạng thái: Phù chín hệ",
+      "nhom": "HU",
+      "hien_tai": {
+        "anh": "TR-15/hien-tai.png",
+        "chu_thich": "ô chữ ở góc màn hình; trên người chưa có dấu hiệu gì"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TR-15/T.png",
+          "chu_thich": "lá bùa màu hệ cạnh vai trái, giữa là hình riêng của từng hệ",
+          "co_goc": [56, 44],
+          "so_khung": 54,
+          "dong_tac": [
+            {
+              "ten": "Phù Kim",
+              "khung": 6,
+              "ms": 130,
+              "lap": true
+            },
+            {
+              "ten": "Phù Mộc",
+              "khung": 6,
+              "ms": 130,
+              "lap": true
+            },
+            {
+              "ten": "Phù Thủy",
+              "khung": 6,
+              "ms": 130,
+              "lap": true
+            },
+            {
+              "ten": "Phù Hỏa",
+              "khung": 6,
+              "ms": 130,
+              "lap": true
+            },
+            {
+              "ten": "Phù Thổ",
+              "khung": 6,
+              "ms": 130,
+              "lap": true
+            },
+            {
+              "ten": "Phù Băng",
+              "khung": 6,
+              "ms": 130,
+              "lap": true
+            },
+            {
+              "ten": "Phù Phong",
+              "khung": 6,
+              "ms": 130,
+              "lap": true
+            },
+            {
+              "ten": "Phù Lôi",
+              "khung": 6,
+              "ms": 130,
+              "lap": true
+            },
+            {
+              "ten": "Phù Âm",
+              "khung": 6,
+              "ms": 130,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TR-16": {
+      "doi_tuong": "Trạng thái: Dấu chín hệ",
+      "nhom": "HU",
+      "hien_tai": {
+        "anh": "TR-16/hien-tai.png",
+        "chu_thich": "vòng rỗng 8 px trên thanh máu, chín hệ chỉ khác nhau ở màu",
+        "co_goc": [14, 14],
+        "so_khung": 9
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TR-16/T.png",
+          "chu_thich": "đĩa màu hệ khắc hình của hệ, nằm ở hàng chấm trên thanh máu quái",
+          "co_goc": [18, 18],
+          "so_khung": 36,
+          "dong_tac": [
+            {
+              "ten": "Dấu Kim",
+              "khung": 4,
+              "ms": 150,
+              "lap": true
+            },
+            {
+              "ten": "Dấu Mộc",
+              "khung": 4,
+              "ms": 150,
+              "lap": true
+            },
+            {
+              "ten": "Dấu Thủy",
+              "khung": 4,
+              "ms": 150,
+              "lap": true
+            },
+            {
+              "ten": "Dấu Hỏa",
+              "khung": 4,
+              "ms": 150,
+              "lap": true
+            },
+            {
+              "ten": "Dấu Thổ",
+              "khung": 4,
+              "ms": 150,
+              "lap": true
+            },
+            {
+              "ten": "Dấu Băng",
+              "khung": 4,
+              "ms": 150,
+              "lap": true
+            },
+            {
+              "ten": "Dấu Phong",
+              "khung": 4,
+              "ms": 150,
+              "lap": true
+            },
+            {
+              "ten": "Dấu Lôi",
+              "khung": 4,
+              "ms": 150,
+              "lap": true
+            },
+            {
+              "ten": "Dấu Âm",
+              "khung": 4,
+              "ms": 150,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "TT-01": {
       "doi_tuong": "Thời tiết: tuyết",
       "phuong_an": [
