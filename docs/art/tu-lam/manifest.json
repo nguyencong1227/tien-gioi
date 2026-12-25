@@ -5146,6 +5146,18 @@
         }
       ]
     },
+    "KC-22": {
+      "doi_tuong": "Kỳ cảnh Linh Hư Bí Cảnh (núi ngọc treo, đài sen, Kính Trăng)",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "cõi ngọc trên hồ",
+          "anh": "KC-22/U.webp",
+          "chu_thich": "quay trong game: núi bạch ngọc treo có thác, đài sen nâng linh châu, cá linh. Kính Trăng ở hồ đông nam xem ảnh trong PR. Không đổi va chạm. Bậc Thấp không có",
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
     "KK-01": {
       "doi_tuong": "Kiếm khí (đòn Ngự Kiếm cơ bản)",
       "hien_tai": {
