@@ -4978,6 +4978,174 @@
         }
       ]
     },
+    "KC-08": {
+      "doi_tuong": "Thanh Lộ Trạm (Hắc Phong Cốc) sống động",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "trạm có người ở",
+          "anh": "KC-08/U.webp",
+          "chu_thich": "quay trong game: chong chóng gió quay, cờ và lửa ngả theo gió, giá binh khí tua đỏ, sạp thuốc. Không đổi va chạm, không che NPC. Bậc Thấp không có",
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "KC-09": {
+      "doi_tuong": "Vọng Sương Trạm (Âm Sương Trạch) sống động",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "trạm có người ở",
+          "anh": "KC-09/U.webp",
+          "chu_thich": "quay trong game: giá phơi cá và lưới đung đưa, nồi canh bốc hơi, đèn chài xanh, sạp cá, lò rèn. Không đổi va chạm, không che NPC. Bậc Thấp không có",
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "KC-10": {
+      "doi_tuong": "Hàn Vân Trạm (Hàn Vân Lĩnh) sống động",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "trạm có người ở",
+          "anh": "KC-10/U.webp",
+          "chu_thich": "quay trong game: chuông đồng lắc, dây cờ gió, hoả đàn, sạp áo lông, lò rèn, tuyết đọng trên mái. Không đổi va chạm, không che NPC. Bậc Thấp không có",
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "KC-11": {
+      "doi_tuong": "Mị Ảnh Trạm (Hồ Lâm Hải) sống động",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "trạm có người ở",
+          "anh": "KC-11/U.webp",
+          "chu_thich": "quay trong game: quán trà bốc hơi, giá mặt nạ cáo đung đưa, dây đèn sáng lần lượt. Không đổi va chạm, không che NPC. Bậc Thấp không có",
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "KC-12": {
+      "doi_tuong": "Hương Hỏa Trạm (Ma Xà Hoang) sống động",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "trạm có người ở",
+          "anh": "KC-12/U.webp",
+          "chu_thich": "quay trong game: miếu nhỏ toả hào quang, hai vòng hương treo và đỉnh hương nhả khói. Không đổi va chạm, không che NPC. Bậc Thấp không có",
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "KC-13": {
+      "doi_tuong": "Thệ Ấn Trạm (U Hùng Lĩnh) sống động",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "trạm có người ở",
+          "anh": "KC-13/U.webp",
+          "chu_thich": "quay trong game: cọc khắc đầu gấu treo thẻ thề, bàn sổ lật trang, hoả đàn. Không đổi va chạm, không che NPC. Bậc Thấp không có",
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "KC-14": {
+      "doi_tuong": "Tranh Cường Trạm (Liệt Hổ Hoang) sống động",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "trạm có người ở",
+          "anh": "KC-14/U.webp",
+          "chu_thich": "quay trong game: trống trận rung mặt, hai mộc nhân xoay tay đòn, giá binh khí, cờ vằn hổ. Không đổi va chạm, không che NPC. Bậc Thấp không có",
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "KC-15": {
+      "doi_tuong": "Thính Kinh Trạm (Linh Viên Sơn) sống động",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "trạm có người ở",
+          "anh": "KC-15/U.webp",
+          "chu_thich": "quay trong game: giá phơi tranh thuỷ mặc, bàn chép kinh, chuông đồng lắc, đỉnh hương. Không đổi va chạm, không che NPC. Bậc Thấp không có",
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "KC-16": {
+      "doi_tuong": "Tuyết Đao Quan (Lang Hoang) sống động",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "trấn có người ở",
+          "anh": "KC-16/U.webp",
+          "chu_thich": "quay trong game: bàn cờ có quân nhấc lên hạ xuống, bia bắn cắm tên rung, sạp da, lò rèn, hoả đàn. Không đổi va chạm, không che NPC. Bậc Thấp không có",
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "KC-17": {
+      "doi_tuong": "Uy Vân Kinh (trong trấn) sống động",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "trấn có người ở",
+          "anh": "KC-17/U.webp",
+          "chu_thich": "quay trong game: dây đèn đỏ sáng lần lượt, đá mài quay bắn tàn lửa, bàn sổ, lò rèn. Không đổi va chạm, không che NPC. Bậc Thấp không có",
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "KC-18": {
+      "doi_tuong": "Bến Vong Xuyên (Triều Khư) sống động",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "trấn có người ở",
+          "anh": "KC-18/U.webp",
+          "chu_thich": "quay trong game: đèn cuối bến toả quầng xanh, thuyền đò có mui, giá phơi cá, lò lửa xanh. Không đổi va chạm, không che NPC. Bậc Thấp không có",
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "KC-19": {
+      "doi_tuong": "Vọng Quan (U Hồn Điện) sống động",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "trấn có người ở",
+          "anh": "KC-19/U.webp",
+          "chu_thich": "quay trong game: lều vải phồng theo gió, bia khắc bọ cạp phát sáng, chum nước, lò rèn. Không đổi va chạm, không che NPC. Bậc Thấp không có",
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "KC-20": {
+      "doi_tuong": "Tiểu Phong Quan (Kiếm Trạch) sống động",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "trấn có người ở",
+          "anh": "KC-20/U.webp",
+          "chu_thich": "quay trong game: giá kiếm gãy loé lần lượt, bia vết chém, trống canh, lò lửa trắng. Không đổi va chạm, không che NPC. Bậc Thấp không có",
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "KC-21": {
+      "doi_tuong": "Bến Cuối (Thiên Môn Hạ) sống động",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "trấn có người ở",
+          "anh": "KC-21/U.webp",
+          "chu_thich": "quay trong game: xích băng lắc giữa hai trụ, thuyền phủ tuyết, lò và hoả đàn lửa băng. Không đổi va chạm, không che NPC. Bậc Thấp không có",
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
     "KK-01": {
       "doi_tuong": "Kiếm khí (đòn Ngự Kiếm cơ bản)",
       "hien_tai": {

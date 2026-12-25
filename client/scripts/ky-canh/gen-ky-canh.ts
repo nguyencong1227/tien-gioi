@@ -17,6 +17,14 @@ import {
 import type { KyCanhData, KyCanhVat } from "../../src/gfx/ky-canh/ky-canh-layer";
 import { decodePNG, Surface } from "../avatar/surface.mjs";
 import { O_CHU, type Cau, type Dao, type Vat } from "./bo-cuc";
+import * as amSuong from "./bo-cuc-am-suong";
+import * as hacPhong from "./bo-cuc-hac-phong";
+import * as hanVan from "./bo-cuc-han-van";
+import * as hoLamHai from "./bo-cuc-ho-lam-hai";
+import * as maXaHoang from "./bo-cuc-ma-xa-hoang";
+import * as uHungLinh from "./bo-cuc-u-hung-linh";
+import * as lietHoHoang from "./bo-cuc-liet-ho-hoang";
+import * as linhVienSon from "./bo-cuc-linh-vien-son";
 import * as kiemTrach from "./bo-cuc-kiem-trach";
 import * as lacHa from "./bo-cuc-lac-ha";
 import * as langHoang from "./bo-cuc-lang-hoang";
@@ -24,9 +32,19 @@ import * as thienMonHa from "./bo-cuc-thien-mon-ha";
 import * as trieuKhu from "./bo-cuc-trieu-khu";
 import * as uHonDien from "./bo-cuc-u-hon-dien";
 import * as uyVan from "./bo-cuc-uy-van";
+import { VAT as VAT_AM_SUONG } from "./am-suong.mjs";
+import { VAT as VAT_HAC_PHONG } from "./hac-phong.mjs";
+import { VAT as VAT_HAN_VAN } from "./han-van.mjs";
+import { VAT as VAT_HO_LAM_HAI } from "./ho-lam-hai.mjs";
+import { VAT as VAT_MA_XA_HOANG } from "./ma-xa-hoang.mjs";
+import { VAT as VAT_U_HUNG_LINH } from "./u-hung-linh.mjs";
+import { VAT as VAT_LIET_HO_HOANG } from "./liet-ho-hoang.mjs";
+import { VAT as VAT_LINH_VIEN_SON } from "./linh-vien-son.mjs";
 import { VAT as VAT_KIEM_TRACH } from "./kiem-trach.mjs";
 import { VAT as VAT_LAC_HA } from "./lac-ha.mjs";
 import { VAT as VAT_LANG_HOANG } from "./lang-hoang.mjs";
+import { TRAN_DAT } from "./bo-cuc-tran";
+import { VAT_TRAN } from "./tran-co-ky-canh.mjs";
 import type { Tranh } from "../canh-quan/net.mjs";
 import { VAT as VAT_THIEN_MON_HA } from "./thien-mon-ha.mjs";
 import { VAT as VAT_TRIEU_KHU } from "./trieu-khu.mjs";
@@ -45,6 +63,7 @@ interface BanDo {
   readonly CANH: Readonly<Record<string, string>>;
   readonly VAT: Readonly<Record<string, { khung: Tranh[]; neo: number[] }>>;
 }
+/** Tên tờ: id bản đồ, hoặc `<id>-tran` (đồ trấn của vùng đã có kỳ cảnh). */
 export const BAN_DO: Readonly<Record<string, BanDo>> = {
   thien_mon_ha: { ...thienMonHa, VAT: VAT_THIEN_MON_HA },
   kiem_trach: { ...kiemTrach, VAT: VAT_KIEM_TRACH },
@@ -52,7 +71,21 @@ export const BAN_DO: Readonly<Record<string, BanDo>> = {
   u_hon_dien: { ...uHonDien, VAT: VAT_U_HON_DIEN },
   uy_van: { ...uyVan, VAT: VAT_UY_VAN },
   lac_ha: { ...lacHa, VAT: VAT_LAC_HA },
+  hac_phong: { ...hacPhong, VAT: VAT_HAC_PHONG },
+  am_suong: { ...amSuong, VAT: VAT_AM_SUONG },
+  han_van: { ...hanVan, VAT: VAT_HAN_VAN },
+  ho_lam_hai: { ...hoLamHai, VAT: VAT_HO_LAM_HAI },
+  ma_xa_hoang: { ...maXaHoang, VAT: VAT_MA_XA_HOANG },
+  u_hung_linh: { ...uHungLinh, VAT: VAT_U_HUNG_LINH },
+  liet_ho_hoang: { ...lietHoHoang, VAT: VAT_LIET_HO_HOANG },
+  linh_vien_son: { ...linhVienSon, VAT: VAT_LINH_VIEN_SON },
   lang_hoang: { ...langHoang, VAT: VAT_LANG_HOANG },
+  ...Object.fromEntries(
+    Object.entries(TRAN_DAT).map(([id, VAT_DAT]) => [
+      `${id}-tran`,
+      { DAO: [], CANH: {}, VAT_DAT, VAT: VAT_TRAN[id as keyof typeof VAT_TRAN] },
+    ]),
+  ),
 };
 const RONG = 512;
 const KHE = 2;
@@ -119,7 +152,7 @@ export function sinh(map: string): {
     hinh.push({ ten: `bong_${d.ten}`, khung: [nua(b)], neo: [b.ox / 2, b.oy / 2] });
   }
   // cây, đèn, trụ: cắt đúng khung cảnh quan của vùng
-  const goi = new URL(`../../public/packs/map-${map}/`, import.meta.url);
+  const goi = new URL(`../../public/packs/map-${map.replace(/-tran$/, "")}/`, import.meta.url);
   const to = decodePNG(fs.readFileSync(new URL("tileset_world.png", goi)));
   const khung = JSON.parse(fs.readFileSync(new URL("scenery.json", goi), "utf8")).frames;
   for (const [ten, k] of Object.entries(CANH)) {
