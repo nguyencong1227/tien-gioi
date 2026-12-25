@@ -30,7 +30,7 @@ function vayRe(k) {
     if (dy > mep - 1) return [C.vien, 200 * dam];
     if (dy > mep - 3) return [C.bot, 235 * dam];
     const s = nhieu(x * 0.05 - k * 0.4, y * 0.3, 2);
-    return s > 0.56 ? [C.vua, 108 * dam] : [s > 0.42 ? C.than : C.toi, 158 * dam]; // vệt nước loang sáng, trong hơn
+    return s > 0.56 ? [0x5a68f0, 118 * dam] : [s > 0.42 ? 0x3c34c8 : 0x241c88, 158 * dam]; // vệt nước loang sáng, trong hơn
   });
   for (let i = 0; i < 9; i++) {
     const x = 16 + i * 26.5;
