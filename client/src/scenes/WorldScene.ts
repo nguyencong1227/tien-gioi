@@ -6144,6 +6144,8 @@ export class WorldScene extends Phaser.Scene {
         const pts = parseChainPts(m.pts);
         if (!def || !pts) return;
         if (!this.inView(m.x, m.y, 480)) return;
+        // Hình chiêu vẽ riêng (HU) nếu tờ đã sẵn: một sprite cho mỗi đoạn; hạt bên dưới VẪN phát
+        this.hu.playChain({ skill: def.id, pts, mine: m.by === this.sid, now: this.time.now });
         return this.playFxPoints(
           planChainFx({
             skill: def,
