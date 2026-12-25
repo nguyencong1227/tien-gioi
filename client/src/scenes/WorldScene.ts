@@ -62,6 +62,9 @@ import {
 import { PORTAL_ANCHOR, PORTAL_FRAME, portalPlace } from "../gfx/portal/portal-art";
 import { loadPortalSheet } from "../gfx/portal/portal-sheet";
 import { DungeonGate } from "../gfx/dungeon-gate/dungeon-gate";
+import { MeleeLayer } from "../gfx/mon-fx/melee-layer";
+import { boltPart, meleePart } from "../gfx/mon-fx/mon-fx-art";
+import { MonFxStore } from "../gfx/mon-fx/mon-fx-store";
 import { GATE_MAP, GATE_NPC } from "../gfx/dungeon-gate/gate-art";
 import { HALO_Y, haloArt, QUEST_ART, QUEST_MARK_Y, type MarkArt } from "../gfx/mark/mark-art";
 import { loadMarkSheets, markKey, wearMark } from "../gfx/mark/mark-sheet";
@@ -791,6 +794,9 @@ export class WorldScene extends Phaser.Scene {
   telegraphs!: TelegraphLayer;
   /** Đạn bay của người chơi (`fx` `pbolt`, CT11b bước 2): vẽ theo từng đoạn máy chủ gửi, không mô phỏng */
   pbolts!: PBoltLayer;
+  /** Hình đòn của quái thường (#2942): kho tờ và lớp vẽ đòn gần; đạn vẽ ở `telegraphs`. Công khai cho kịch bản kiểm. */
+  monFx!: MonFxStore;
+  melee!: MeleeLayer;
   /** Vòng tụ khí của chiêu vận (`SkillDef.windupMs`, CT11b bước 3): hiệu ứng đáp hoãn tới hết `windupMs`, bỏ nếu người vận bị huỷ */
   windups!: WindupLayer;
   /** Vật thể bền `zone` / `trap` / `totem` / `aura` (`fx` + `fxEnd`, CT11b bước 3b): vẽ theo tin máy chủ, tự tắt khi hết `ms` hoặc khi có `fxEnd` */
@@ -1051,7 +1057,10 @@ export class WorldScene extends Phaser.Scene {
       });
     for (const anim of FX_ANIM_LIST) this.fxStore?.get(anim); // tải sẵn sáu tờ vệt (đòn đánh + năm tư thế niệm, mỗi tờ hai tệp nhỏ ~1,5 KB) để đòn / chiêu ĐẦU TIÊN đã có vệt
     this.fx = createFxSystem(this, { getProfile: getQuality, depth: () => this.map.worldH });
+    this.monFx = new MonFxStore(this, () => getQuality().tier !== "low");
+    this.melee = new MeleeLayer(this, () => getQuality().reducedMotion);
     this.telegraphs = new TelegraphLayer(this, {
+      boltSkin: (element) => this.monFx.ready(boltPart(element)),
       emitterBudget: () => getQuality().emitterBudget,
       reduced: () => getQuality().reducedMotion,
       inView: (x, y, pad) => this.inView(x, y, pad),
@@ -3753,6 +3762,7 @@ export class WorldScene extends Phaser.Scene {
     this.refreshMapVisual();
     this.refreshMapProps();
     this.attachRoom(room);
+    this.monFx.release(); // sau `clearEntities` như dòng dưới; quái của bản đồ mới tự xin lại
     this.releaseMotionPacks(); // sau `clearEntities` (trong `attachRoom`): gỡ gói chuyển động của bản đồ cũ, giữ gói bản đồ mới cần
     this.syncAudioZone();
     this.prefetchPacks();
@@ -3836,6 +3846,7 @@ export class WorldScene extends Phaser.Scene {
     }
     this.activeSlashes.length = 0;
     this.telegraphs.clear();
+    this.melee.clear();
     this.pbolts.clear();
     this.windups.clear();
     this.persists.clear();
@@ -5447,6 +5458,7 @@ export class WorldScene extends Phaser.Scene {
       if (!e) {
         e = this.makeEntity(`mon-${m.kind}`, m.x, m.y, false, monsterShadow(def.radius), m.kind);
         e.monKind = m.kind;
+        this.monFx.want(m.kind);
         this.resetMonTint(e); // quái mượn hình (`MonsterKind.art.tint`): nhuộm màu riêng ngay từ lúc sinh
         const monPack = packOfKind(m.kind);
         if (monPack) this.wantMonsterPack(monPack); // quái thuộc gói xuất hiện ở bản đồ khác (vd trùm thế giới): xin gói
@@ -6037,6 +6049,7 @@ export class WorldScene extends Phaser.Scene {
   private stepTransientFx(now: number) {
     // 0. Báo trước đòn + đạn của quái: vẽ lại theo đồng hồ cảnh (vị trí đạn tính từ lúc bắn, không từ khung)
     this.telegraphs.update(now);
+    this.melee.update(now);
     this.pbolts.update(now);
     this.windups.update(now);
     this.persists.update(now);
@@ -6087,6 +6100,7 @@ export class WorldScene extends Phaser.Scene {
       this.recordCombat();
     }
     if (!m.toPlayer) this.recentHit.set(m.target, this.time.now);
+    if (m.toPlayer) this.telegraphs.boltHit(m.x, m.y, this.time.now);
     if (!this.inView(m.x, m.y, 96)) return;
     if (!animReducedMotion()) {
       if (m.toPlayer) {
@@ -6143,6 +6157,8 @@ export class WorldScene extends Phaser.Scene {
         if (mon?.monAnim && !animReducedMotion()) markMonAttack(mon.monAnim, this.time.now);
         if (mon?.motion && !animReducedMotion()) mon.motion.markAttack(this.time.now);
         if (!this.inView(m.x, m.y, 96)) return;
+        const art = this.monFx.ready(meleePart(mon?.monKind));
+        if (art) return this.melee.play(art, m.x, m.y, m.angle, this.time.now);
         return this.fxSlash(m.x, m.y, m.angle, 0xff6050, 0.6);
       }
       case "cast": {

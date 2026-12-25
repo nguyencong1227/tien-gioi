@@ -1,0 +1,180 @@
+/**
+ * Hình đòn của quái THƯỜNG (#2942; người dùng duyệt 25/12, mục 106): đạn theo hệ (DQ-01..08) và vệt đòn gần theo loài + hệ (VQ-01..07). Phần THUẦN: loài nào dùng tờ nào, khung nào.
+ * Tờ ở `assets/mon-fx/` là bản sao byte-giống `docs/art/tu-lam/<mã>/T.png` (`npm run cong -w client`; test canh). Trùm, hệ chưa có hình, tờ chưa về, bậc Thấp: giữ hình vẽ bằng nét cũ.
+ */
+import { MONSTER_BY_ID, type MonsterKind } from "@tien-gioi/shared";
+
+/** Đạn: ô 64x40, tâm đạn (40, 20), hướng sang phải; 8 khung bay (lặp) rồi 6 khung trúng. */
+export const BOLT_ART = { w: 64, h: 40, ax: 40, ay: 20, fly: 8, flyMs: 60, hit: 6, hitMs: 50 };
+/** Đòn gần: ô 60x60, tâm quái (6, 30), hướng sang phải; 5 khung mỗi hệ, các hệ nối nhau trong một tờ. */
+export const MELEE_ART = { w: 60, h: 60, ax: 6, ay: 30, count: 5, ms: 45 };
+
+const BOLT_SHEET: Readonly<Record<string, string>> = {
+  kim: "dq-01",
+  moc: "dq-02",
+  thuy: "dq-03",
+  hoa: "dq-04",
+  tho: "dq-05",
+  phong: "dq-06",
+  bang: "dq-07",
+  am: "dq-08",
+};
+
+export const MELEE_SHEETS: Readonly<
+  Record<string, { elements: readonly string[]; kinds: readonly string[] }>
+> = {
+  "vq-01": {
+    elements: ["none", "kim", "moc", "hoa", "tho", "bang"],
+    kinds: [
+      "ho",
+      "ngan_ho",
+      "nhi_vi_linh_ho",
+      "hong_diep_ho",
+      "ngu_vi_yeu_ho",
+      "cuu_vi_thien_ho",
+      "hung_au",
+      "hung_non",
+      "thiet_bi_hung",
+      "ban_son_hung",
+      "kim_boi_hung",
+      "thai_nhac_hung",
+      "hung_u_lanh",
+      "ho_au",
+      "bach_van_thieu_ho",
+      "ho_van",
+      "ho_kim_cuong",
+      "bach_van_manh_ho",
+      "ho_liet_vuong",
+      "bach_ngach_ho",
+    ],
+  },
+  "vq-02": {
+    elements: ["none", "thuy", "hoa", "phong", "bang"],
+    kinds: [
+      "tho",
+      "lang",
+      "da_lang",
+      "han_lang",
+      "huyet_nguyet_lang",
+      "xich_diem_lang",
+      "thuong_nguyet_lang",
+      "ngan_nguyet_lang",
+      "nga_quy",
+      "han_giao_au",
+      "huyen_bang_giao",
+      "han_giao_ho_ve",
+      "tan_anh_giao",
+    ],
+  },
+  "vq-03": {
+    elements: ["none", "moc", "thuy"],
+    kinds: ["ran_con", "thanh_lan_mang", "xa_tram", "bich_lan_xa", "xa_ma_mang", "kim_lan_mang"],
+  },
+  "vq-04": {
+    elements: ["kim", "hoa", "am"],
+    kinds: [
+      "luyen_huyet_de_tu",
+      "am_binh",
+      "thiet_giap_am_binh",
+      "am_tuong",
+      "tan_anh_am_binh",
+      "co_chien_khoi_binh",
+    ],
+  },
+  "vq-05": {
+    elements: ["tho", "am"],
+    kinds: [
+      "sa_hat",
+      "me_hat_ve",
+      "thiet_giap_hat",
+      "huyet_vi_hat",
+      "cuu_tiet_hat",
+      "thien_doc_hat",
+      "tan_anh_hat",
+    ],
+  },
+  "vq-06": {
+    elements: ["none", "kim", "moc", "tho"],
+    kinds: [
+      "thach_quy",
+      "cot_tuong",
+      "co_chien_khoi_loi",
+      "da_vien",
+      "vien_con",
+      "vien_tinh_anh",
+      "bach_mi_vien_ton",
+    ],
+  },
+  "vq-07": {
+    elements: ["none", "tho", "am"],
+    kinds: ["cuong_thi", "thuy_thi", "nich_hon", "xich_anh_thu", "phan_than_yeu_vuong"],
+  },
+};
+
+const MELEE_OF = new Map<string, string>();
+for (const [sheet, s] of Object.entries(MELEE_SHEETS))
+  for (const kind of s.kinds) MELEE_OF.set(kind, sheet);
+
+/** Phần của một tờ cần nạp: `from` là khung đầu, `count` số khung giữ lại, `total` số khung trong tệp. */
+export interface MonFxPart {
+  key: string;
+  sheet: string;
+  w: number;
+  h: number;
+  from: number;
+  count: number;
+  total: number;
+}
+
+export function boltPart(element: unknown): MonFxPart | null {
+  if (typeof element !== "string" || !Object.hasOwn(BOLT_SHEET, element)) return null;
+  const sheet = BOLT_SHEET[element]!;
+  const { w, h, fly, hit } = BOLT_ART;
+  return { key: `mf:${sheet}`, sheet, w, h, from: 0, count: fly + hit, total: fly + hit };
+}
+
+export function meleePart(kind: string | undefined): MonFxPart | null {
+  const sheet = kind === undefined ? undefined : MELEE_OF.get(kind);
+  if (!sheet) return null;
+  const { elements } = MELEE_SHEETS[sheet]!;
+  const element = MONSTER_BY_ID[kind!]?.element ?? "none";
+  const i = elements.indexOf(element);
+  if (i < 0) return null;
+  const { w, h, count } = MELEE_ART;
+  const total = elements.length * count;
+  return { key: `mf:${sheet}:${element}`, sheet, w, h, from: i * count, count, total };
+}
+
+/** Cùng luật với `isRanged` của máy chủ (`server/src/systems/bolt.ts`; test canh). */
+export const shootsBolt = (d: MonsterKind): boolean =>
+  d.behavior === "ranged" || (d.behavior === "poisoner" && d.boltRange !== undefined);
+
+/** Mọi phần hình một loài quái dùng tới. */
+export function partsOfKind(kind: string): MonFxPart[] {
+  const def = Object.hasOwn(MONSTER_BY_ID, kind) ? MONSTER_BY_ID[kind] : undefined;
+  if (!def) return [];
+  const bolt = shootsBolt(def) ? boltPart(def.boltElement ?? def.element) : null;
+  return [meleePart(kind), bolt].filter((p) => p !== null);
+}
+
+export const partBytes = (p: MonFxPart): number => p.w * p.h * p.count * 4;
+
+/** Hình vẽ hướng sang phải; hướng sang trái thì lật dọc để mặt sáng vẫn ở trên. */
+export const facesLeft = (angle: number): boolean => Math.cos(angle) < 0;
+
+/** Khung bay của đạn sau `elapsed` ms. */
+export const flyFrame = (elapsed: number): number =>
+  Math.floor(Math.max(0, elapsed) / BOLT_ART.flyMs) % BOLT_ART.fly;
+
+/** Khung trúng sau `since` ms kể từ lúc trúng; `null` khi đã hết. */
+export function hitFrame(since: number): number | null {
+  const k = Math.floor(Math.max(0, since) / BOLT_ART.hitMs);
+  return k < BOLT_ART.hit ? BOLT_ART.fly + k : null;
+}
+
+/** Khung đòn gần; giảm chuyển động thì đứng ở khung vung hết tầm. `null` khi đã hết. */
+export function meleeFrame(since: number, still: boolean): number | null {
+  const k = Math.floor(Math.max(0, since) / MELEE_ART.ms);
+  if (k >= MELEE_ART.count) return null;
+  return still ? 1 : k;
+}

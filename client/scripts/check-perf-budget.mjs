@@ -464,7 +464,7 @@ export function calculateStaticTextureMemory(assetsDir) {
         // Cổng theo vùng (`cong/`, #2941): mỗi lúc chỉ một tờ, bậc Thấp nửa số khung: tính ở `portalBytesByTier`.
         // Kỳ cảnh (`ky-canh/`, #2964) chỉ nạp ở bản đồ của nó, bậc Thấp không nạp: tính theo bản đồ ở `mapOnlyBytes`.
         // Dấu nhiệm vụ + quầng đồ rơi (`dau/`, #2941): bậc Thấp chỉ nạp dấu, nửa số khung: tính ở `markBytesByTier`.
-        if (!["avatar", "fx-hu", "cong", "cua", "dau", "ky-canh"].includes(rel))
+        if (!["avatar", "fx-hu", "cong", "cua", "dau", "ky-canh", "mon-fx"].includes(rel))
           scanTextures(fullPath);
       } else if (entry.isFile()) {
         const ext = path.extname(entry.name).toLowerCase();
@@ -573,12 +573,15 @@ export function portalBytesByTier(assetsDir) {
   return { low: max / 2, mid: max, high: max, ultra: max };
 }
 
+/** Byte hình đòn của quái thường (`assets/mon-fx/`, #2942) mà mỗi bản đồ cần; `mon-fx.test.ts` tính lại từ bảng quái và đỏ khi lệch. */
+export const MON_FX_MAPS_FILE = path.resolve(CLIENT_DIR, "scripts/mon-fx-maps.json");
+
 /** Cửa bí cảnh (`gfx/dungeon-gate/gate-art.ts`; test canh cả ba số): bản đồ có cửa, số khung trong tờ, số khung giữ ở bậc Thấp. */
 const GATE = { map: "lac_ha", frames: 16, lowFrames: 2 };
 
 /**
  * Bộ nhớ texture của thứ chỉ nạp ở MỘT bản đồ và được gỡ khi rời đi: kỳ cảnh (`ky-canh/<bản đồ>.png`, #2964, bậc Thấp không nạp) và cửa bí cảnh (`cua/`, #2941).
- * Cùng một bản đồ có cả hai thì CỘNG.
+ * Cùng bản đồ có nhiều thứ thì CỘNG. Hình đòn của quái (`mon-fx/`, bậc Thấp không nạp) cộng thêm ở `withMonFx`.
  * @param {string} assetsDir
  * @returns {Record<string, Record<string, number>>} bản đồ -> bậc -> byte
  */
@@ -598,6 +601,16 @@ export function mapOnlyBytes(assetsDir) {
     if (f.endsWith(".png")) add(f.slice(0, -4), 0, size(path.join(ky, f)));
   const gate = path.join(assetsDir, "cua", "vt-07.png");
   if (fs.existsSync(gate)) add(GATE.map, (size(gate) * GATE.lowFrames) / GATE.frames, size(gate));
+  return out;
+}
+
+/** Cộng hình đòn của quái (bản đồ -> byte) vào kết quả `mapOnlyBytes`; bậc Thấp không nạp. */
+export function withMonFx(extra, monFx) {
+  const out = Object.fromEntries(Object.entries(extra).map(([id, o]) => [id, { ...o }]));
+  for (const [mapId, b] of Object.entries(monFx)) {
+    const o = (out[mapId] ??= { low: 0, mid: 0, high: 0, ultra: 0 });
+    for (const t of ["mid", "high", "ultra"]) o[t] += b;
+  }
   return out;
 }
 
@@ -1366,7 +1379,10 @@ export function checkPerfBudget(opts = {}) {
       ),
       groundMbByTier,
     ),
-    mapExtraBytes: mapOnlyBytes(assetsDir),
+    mapExtraBytes: withMonFx(
+      mapOnlyBytes(assetsDir),
+      JSON.parse(fs.readFileSync(MON_FX_MAPS_FILE, "utf8")),
+    ),
     motionPacks: readMotionPackList(motionListPath),
   });
   if (!worstCaseTexture.ok) {
@@ -1502,7 +1518,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.log(`\n5. Bộ nhớ Texture ca xấu nhất theo bậc đồ hoạ (Worst-case VRAM):`);
     for (const [tier, r] of Object.entries(res.worstCaseTexture.tiers)) {
       console.log(
-        `   ${r.ok ? "✓" : "✗"} Bậc ${tier}: ${r.totalMb} MB ở ${r.mapId} (Tĩnh: ${r.staticMb} MB + Gói: ${r.packMb} MB + Trang ghép ngoại hình: ${((res.avatar.pageBytesByTier[tier] ?? 0) / 1048576).toFixed(2)} MB + Kho tờ chiêu HU: ${((res.huFx.bytesByTier[tier] ?? 0) / 1048576).toFixed(2)} MB + Cổng: ${((res.portal[tier] ?? 0) / 1048576).toFixed(2)} MB + Dấu, quầng: ${((res.mark[tier] ?? 0) / 1048576).toFixed(2)} MB + Kỳ cảnh hoặc cửa bí cảnh: ${r.mapOnlyMb} MB + Nền tự nhiên: ${res.groundMbByTier[tier] ?? 0} MB) / Ngân sách: <= ${r.limitMb} MB`,
+        `   ${r.ok ? "✓" : "✗"} Bậc ${tier}: ${r.totalMb} MB ở ${r.mapId} (Tĩnh: ${r.staticMb} MB + Gói: ${r.packMb} MB + Trang ghép ngoại hình: ${((res.avatar.pageBytesByTier[tier] ?? 0) / 1048576).toFixed(2)} MB + Kho tờ chiêu HU: ${((res.huFx.bytesByTier[tier] ?? 0) / 1048576).toFixed(2)} MB + Cổng: ${((res.portal[tier] ?? 0) / 1048576).toFixed(2)} MB + Dấu, quầng: ${((res.mark[tier] ?? 0) / 1048576).toFixed(2)} MB + Kỳ cảnh, cửa bí cảnh, đòn quái: ${r.mapOnlyMb} MB + Nền tự nhiên: ${res.groundMbByTier[tier] ?? 0} MB) / Ngân sách: <= ${r.limitMb} MB`,
       );
     }
 

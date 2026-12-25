@@ -79,21 +79,80 @@ class FakeG {
   }
 }
 
+class FakeImg {
+  x = 0;
+  y = 0;
+  depth = 0;
+  alpha = 1;
+  visible = false;
+  rotation = 0;
+  flipY = false;
+  key = "";
+  destroyed = false;
+  frame = { name: "0" };
+  setTexture(k: string, f: number) {
+    this.key = k;
+    return this.setFrame(f);
+  }
+  setFrame(f: number) {
+    this.frame = { name: String(f) };
+    return this;
+  }
+  setOrigin() {
+    return this;
+  }
+  setRotation(a: number) {
+    this.rotation = a;
+    return this;
+  }
+  setFlipY(v: boolean) {
+    this.flipY = v;
+    return this;
+  }
+  setVisible(v: boolean) {
+    this.visible = v;
+    return this;
+  }
+  setPosition(x: number, y: number) {
+    this.x = x;
+    this.y = y;
+    return this;
+  }
+  setDepth(d: number) {
+    this.depth = d;
+    return this;
+  }
+  setAlpha(a: number) {
+    this.alpha = a;
+    return this;
+  }
+  destroy() {
+    this.destroyed = true;
+  }
+}
+
 function make(
   budget = 24,
   view = { value: true },
   isBlocked?: (x: number, y: number) => boolean,
   canopyDepth?: (x: number, y: number, r: number) => number | null,
+  boltSkin?: (element: unknown) => string | null,
 ) {
   const me = { value: null as { x: number; y: number; r: number } | null };
   const dangers: number[] = [];
   const made: FakeG[] = [];
+  const imgs: FakeImg[] = [];
   const scene = {
     add: {
       graphics: () => {
         const g = new FakeG();
         made.push(g);
         return g;
+      },
+      image: () => {
+        const o = new FakeImg();
+        imgs.push(o);
+        return o;
       },
     },
   };
@@ -107,8 +166,9 @@ function make(
     onDanger: () => void dangers.push(1),
     isBlocked,
     canopyDepth,
+    boltSkin,
   });
-  return { layer, made, budget: b, reduced, view, me, dangers };
+  return { layer, made, imgs, budget: b, reduced, view, me, dangers };
 }
 
 const warn = (o: Partial<WarnMsg> = {}): WarnMsg =>
@@ -599,5 +659,86 @@ describe("Viền trên tán cây (#2777)", () => {
     cao.value = null; // các vùng mới ở chỗ trống thay hết vùng cũ: không viền nào còn hiện trên cây
     for (let i = 0; i < song; i++) layer.warn(warn({ ms: 5000 }), 9100 + i);
     expect(made.filter((g) => g.visible && g.depth === 9)).toHaveLength(0);
+  });
+});
+
+describe("TelegraphLayer: đạn có hình nhiều khung (#2942)", () => {
+  const skin = (e: unknown) => (e === "hoa" ? "mf:dq-04" : null);
+  const co = (o: { blocked?: (x: number, y: number) => boolean } = {}) =>
+    make(24, { value: true }, o.blocked, undefined, skin);
+
+  it("hệ có hình: bay đúng chỗ như đạn cũ, đổi khung, không vẽ nét; hệ khác vẫn vẽ nét", () => {
+    const { layer, made, imgs } = co();
+    layer.bolt(bolt({ element: "hoa" }), 0);
+    layer.update(500);
+    expect(imgs[0]).toMatchObject({ x: 250, y: 200, visible: true, key: "mf:dq-04", alpha: 1 });
+    expect(layer.snapshot(500).bolts[0]).toMatchObject({ x: 250, frame: 0, visible: true });
+    layer.update(560);
+    expect(layer.snapshot(560).bolts[0]!.frame).toBe(1);
+    expect(made[0]).toMatchObject({ visible: false, calls: [] });
+    layer.bolt(bolt({ element: "am" }), 560);
+    expect(imgs).toHaveLength(1);
+    expect(layer.snapshot(560).bolts[1]!.frame).toBeNull();
+  });
+
+  it("máy chủ báo trúng người ở gần: đạn dừng và vỡ tại chỗ rồi biến mất; ở xa thì bay tiếp", () => {
+    const { layer, imgs } = co();
+    layer.bolt(bolt({ element: "hoa" }), 0);
+    layer.boltHit(400, 200, 500);
+    layer.update(510);
+    expect(imgs[0]!.frame.name).toBe("0");
+    layer.boltHit(262, 206, 510);
+    layer.update(520);
+    expect([imgs[0]!.x, imgs[0]!.frame.name]).toEqual([253, "8"]);
+    layer.update(700);
+    expect([imgs[0]!.x, imgs[0]!.frame.name]).toEqual([253, "11"]);
+    layer.update(811);
+    expect([layer.stats().bolts, imgs[0]!.visible]).toEqual([0, false]);
+  });
+
+  it("nhiều đạn: chỉ viên gần người trúng nhất vỡ", () => {
+    const { layer, imgs } = co();
+    layer.bolt(bolt({ element: "hoa", y: 170 }), 0);
+    layer.bolt(bolt({ element: "hoa", y: 202 }), 0);
+    layer.boltHit(250, 200, 500);
+    layer.update(500);
+    expect(imgs.map((i) => Number(i.frame.name) >= 8)).toEqual([false, true]);
+  });
+
+  it("chạm tường thì vỡ ở chân tường; hết tầm giữa trời thì chỉ mờ đi", () => {
+    const t = co({ blocked: (x) => x >= 250 });
+    t.layer.bolt(bolt({ element: "hoa" }), 0);
+    t.layer.update(560);
+    expect(Number(t.imgs[0]!.frame.name)).toBeGreaterThanOrEqual(8);
+    expect(t.imgs[0]!.x).toBeLessThanOrEqual(250);
+    const h = co();
+    h.layer.bolt(bolt({ element: "hoa" }), 0);
+    h.layer.update(1530);
+    expect(Number(h.imgs[0]!.frame.name)).toBeLessThan(8);
+    expect(h.imgs[0]!.alpha).toBeLessThan(1);
+  });
+
+  it("giảm chuyển động: đạn vẫn bay nhưng không đổi khung, trúng thì tắt ngay", () => {
+    const { layer, imgs, reduced } = co();
+    reduced.value = true;
+    layer.bolt(bolt({ element: "hoa" }), 0);
+    layer.update(560);
+    expect([imgs[0]!.x, imgs[0]!.frame.name]).toEqual([268, "0"]);
+    layer.boltHit(268, 200, 560);
+    layer.update(561);
+    expect(layer.stats().bolts).toBe(0);
+  });
+
+  it("bay sang trái thì lật dọc; dọn cảnh và vượt trần đều trả ảnh về pool, huỷ lớp thì huỷ ảnh", () => {
+    const { layer, imgs, budget } = co();
+    layer.bolt(bolt({ element: "hoa", angle: Math.PI }), 0);
+    expect(imgs[0]).toMatchObject({ flipY: true, rotation: Math.PI });
+    layer.clear();
+    expect(imgs[0]!.visible).toBe(false);
+    budget.value = 8;
+    for (let i = 0; i < 12; i++) layer.bolt(bolt({ element: "hoa" }), i);
+    expect(imgs).toHaveLength(8);
+    layer.destroy();
+    expect(imgs.every((i) => i.destroyed)).toBe(true);
   });
 });

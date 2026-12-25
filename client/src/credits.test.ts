@@ -193,6 +193,9 @@ describe("Tài liệu rà soát khớp số tệp thật (M6, #411)", () => {
     // `assets/cong/` = sáu tờ cổng theo vùng (VT-01..06, #2941), test `gfx/portal/portal.test.ts` canh từng byte
     const cong = under("assets/cong");
     expect(cong).toHaveLength(6);
+    // `assets/mon-fx/` = đạn và vệt đòn gần của quái (DQ-01..08, VQ-01..07, #2942), test `gfx/mon-fx/mon-fx.test.ts` canh từng byte
+    const monFx = under("assets/mon-fx");
+    expect(monFx).toHaveLength(15);
     // `assets/cua/` = cửa bí cảnh (VT-07, #2941), test `gfx/dungeon-gate/gate.test.ts` canh từng byte
     const cua = under("assets/cua");
     expect(cua).toHaveLength(1);
@@ -212,6 +215,7 @@ describe("Tài liệu rà soát khớp số tệp thật (M6, #411)", () => {
         cursor.length +
         cong.length +
         cua.length +
+        monFx.length +
         dau.length +
         kyCanh.length +
         3,

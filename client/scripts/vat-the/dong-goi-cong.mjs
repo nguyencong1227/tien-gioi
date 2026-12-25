@@ -8,6 +8,11 @@ const TU = fileURLToPath(new URL("../../../docs/art/tu-lam/", import.meta.url));
 export const CONG_DIR = fileURLToPath(new URL("../../public/assets/cong/", import.meta.url));
 export const DAU_DIR = fileURLToPath(new URL("../../public/assets/dau/", import.meta.url));
 export const CUA_DIR = fileURLToPath(new URL("../../public/assets/cua/", import.meta.url));
+export const MON_FX_DIR = fileURLToPath(new URL("../../public/assets/mon-fx/", import.meta.url));
+export const MON_FX_MA = [
+  ...Array.from({ length: 8 }, (_, i) => `DQ-0${i + 1}`),
+  ...Array.from({ length: 7 }, (_, i) => `VQ-0${i + 1}`),
+];
 export const CONG_MA = ["VT-01", "VT-02", "VT-03", "VT-04", "VT-05", "VT-06"];
 export const DAU_MA = ["VT-08", "VT-09", "VT-10", "VT-11", "VT-12", "VT-13", "VT-14"];
 
@@ -16,10 +21,13 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     [CONG_DIR, CONG_MA],
     [CUA_DIR, ["VT-07"]],
     [DAU_DIR, DAU_MA],
+    [MON_FX_DIR, MON_FX_MA],
   ]) {
     fs.mkdirSync(dir, { recursive: true });
     for (const ma of cac)
       fs.copyFileSync(path.join(TU, ma, "T.png"), path.join(dir, `${ma.toLowerCase()}.png`));
   }
-  console.log(`đã chép ${CONG_MA.length} tờ cổng, 1 cửa bí cảnh, ${DAU_MA.length} tờ dấu và quầng`);
+  console.log(
+    `đã chép ${CONG_MA.length} tờ cổng, 1 cửa bí cảnh, ${DAU_MA.length} tờ dấu và quầng, ${MON_FX_MA.length} tờ đòn của quái`,
+  );
 }

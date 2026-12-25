@@ -1,0 +1,250 @@
+import fs from "node:fs";
+import path from "node:path";
+import { MONSTER_BY_ID, MONSTERS } from "@tien-gioi/shared";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { isRanged } from "../../server/src/systems/bolt";
+import { MON_FX_MAPS_FILE, withMonFx } from "./check-perf-budget.mjs";
+import { mapKinds } from "./motion-budget";
+import { DAN_NEO, DAN_QUAI, DH, DW } from "./vat-the/dan-quai.mjs";
+import { DON, HE_DON, VH, VQ_NEO, VW } from "./vat-the/don-gan.mjs";
+import { MELEE_MAX, MeleeLayer } from "../src/gfx/mon-fx/melee-layer";
+import {
+  BOLT_ART,
+  boltPart,
+  hitFrame,
+  MELEE_ART,
+  MELEE_SHEETS,
+  meleeFrame,
+  meleePart,
+  partBytes,
+  partsOfKind,
+  shootsBolt,
+} from "../src/gfx/mon-fx/mon-fx-art";
+import { MON_FX_CAP, MonFxStore } from "../src/gfx/mon-fx/mon-fx-store";
+
+const ROOT = path.resolve(import.meta.dirname, "../..");
+const HE = ["kim", "moc", "thuy", "hoa", "tho", "phong", "bang", "am"];
+const size = (f: string) => {
+  const b = fs.readFileSync(f);
+  return [b.readUInt32BE(16), b.readUInt32BE(20)];
+};
+
+describe("đòn quái thường: dữ liệu (#2942)", () => {
+  it("tệp trong game giống từng byte tờ đã duyệt, không thừa tệp, đúng số khung", () => {
+    const dir = path.join(ROOT, "client/public/assets/mon-fx");
+    const parts = [
+      ...HE.map((e) => boltPart(e)!),
+      ...Object.values(MELEE_SHEETS).map((s) => meleePart(s.kinds[0])!),
+    ];
+    expect(fs.readdirSync(dir).sort()).toEqual(parts.map((p) => `${p.sheet}.png`).sort());
+    for (const p of parts) {
+      const f = path.join(dir, `${p.sheet}.png`);
+      const t = path.join(ROOT, "docs/art/tu-lam", p.sheet.toUpperCase(), "T.png");
+      expect(fs.readFileSync(f).equals(fs.readFileSync(t)), p.sheet).toBe(true);
+      expect(size(f), p.sheet).toEqual([p.w * p.total, p.h]);
+    }
+  });
+
+  it("bảng loài, hệ, cỡ ô và điểm neo khớp mã vẽ đã duyệt", () => {
+    for (const [ma, d] of Object.entries(DON as Record<string, { loai: string[] }>))
+      expect(MELEE_SHEETS[ma.toLowerCase()], ma).toEqual({
+        elements: HE_DON[ma],
+        kinds: d.loai,
+      });
+    expect(Object.keys(MELEE_SHEETS)).toHaveLength(Object.keys(DON).length);
+    expect([BOLT_ART.w, BOLT_ART.h, BOLT_ART.ax, BOLT_ART.ay]).toEqual([DW, DH, ...DAN_NEO]);
+    expect([MELEE_ART.w, MELEE_ART.h, MELEE_ART.ax, MELEE_ART.ay]).toEqual([VW, VH, ...VQ_NEO]);
+    HE.forEach((he, i) => expect(boltPart(he)!.sheet).toBe(`dq-0${i + 1}`));
+    for (const v of Object.values(DAN_QUAI as Record<string, { dong_tac: object[] }>))
+      expect(v.dong_tac).toMatchObject([
+        { khung: BOLT_ART.fly, ms: BOLT_ART.flyMs },
+        { khung: BOLT_ART.hit, ms: BOLT_ART.hitMs },
+      ]);
+  });
+
+  it("mọi quái thường có hình cho đòn của nó: bắn thì có đạn (trừ hệ không có hình), đánh gần thì có vệt đúng hệ", () => {
+    for (const d of MONSTERS) {
+      expect(shootsBolt(d), d.id).toBe(isRanged(d));
+      if (d.boss) continue;
+      if (shootsBolt(d)) expect(boltPart(d.boltElement ?? d.element), d.id).not.toBeNull();
+      else expect(meleePart(d.id)?.key, d.id).toMatch(new RegExp(`:${d.element ?? "none"}$`));
+    }
+    expect([meleePart("constructor"), boltPart("constructor"), boltPart(undefined)]).toEqual([
+      null,
+      null,
+      null,
+    ]);
+    expect(partsOfKind("constructor")).toEqual([]);
+  });
+
+  it("bảng bộ nhớ từng bản đồ (`scripts/mon-fx-maps.json`) khớp bảng quái; bản đồ nào cũng dưới trần của kho", () => {
+    const want: Record<string, number> = {};
+    for (const m of mapKinds()) {
+      const parts = new Map(m.kinds.flatMap(partsOfKind).map((p) => [p.key, partBytes(p)]));
+      const b = [...parts.values()].reduce((a, x) => a + x, 0);
+      if (b > 0) want[m.id] = b;
+    }
+    if (process.env.GHI_MON_FX)
+      fs.writeFileSync(MON_FX_MAPS_FILE, `${JSON.stringify(want, null, 2)}\n`);
+    expect(JSON.parse(fs.readFileSync(MON_FX_MAPS_FILE, "utf8"))).toEqual(want);
+    expect(Math.max(...Object.values(want))).toBeLessThanOrEqual(MON_FX_CAP);
+    const r = withMonFx({ a: { low: 1, mid: 2, high: 2, ultra: 2 } }, { a: 5, b: 7 });
+    expect(r).toEqual({
+      a: { low: 1, mid: 7, high: 7, ultra: 7 },
+      b: { low: 0, mid: 7, high: 7, ultra: 7 },
+    });
+  });
+
+  it("khung: trúng chạy 8-13 rồi hết; đòn gần chạy 0-4 rồi hết, giảm chuyển động thì đứng ở khung vung hết tầm", () => {
+    expect([0, 49, 50, 299, 300].map(hitFrame)).toEqual([8, 8, 9, 13, null]);
+    expect([0, 45, 224, 225].map((t) => meleeFrame(t, false))).toEqual([0, 1, 4, null]);
+    expect([0, 200, 225].map((t) => meleeFrame(t, true))).toEqual([1, 1, null]);
+  });
+});
+
+describe("MonFxStore: nạp theo loài đang có mặt", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  function gia(allowed = true) {
+    const urls: string[] = [];
+    vi.stubGlobal(
+      "Image",
+      class {
+        src = "";
+        width = 0;
+        height = 0;
+        async decode() {
+          urls.push(this.src);
+          [this.width, this.height] = size(path.join(ROOT, "client/public", this.src)) as [
+            number,
+            number,
+          ];
+        }
+      },
+    );
+    const tex = new Map<string, number[]>();
+    const scene = {
+      sys: { isActive: () => true },
+      textures: {
+        exists: (k: string) => tex.has(k),
+        remove: (k: string) => tex.delete(k),
+        createCanvas: (k: string) => {
+          const from: number[] = [];
+          tex.set(k, from);
+          return {
+            context: { drawImage: (_: unknown, x: number) => from.push(x) },
+            add() {},
+            refresh() {},
+          };
+        },
+      },
+    };
+    const st = { allowed };
+    return { store: new MonFxStore(scene as never, () => st.allowed), tex, urls, st };
+  }
+  const xong = () => new Promise((r) => setTimeout(r, 5));
+  const cung = MONSTERS.filter((m) => meleePart(m.id)?.sheet === "vq-06" && m.element === "tho");
+
+  it("nạp đúng hàng của hệ, mỗi tờ một lần dù nhiều con xuất hiện", async () => {
+    const g = gia();
+    const kind = cung[0]!.id;
+    const p = meleePart(kind)!;
+    expect(p.from).toBeGreaterThan(0);
+    expect(g.store.ready(p)).toBeNull();
+    for (let i = 0; i < 5; i++) g.store.want(kind);
+    await xong();
+    expect(g.urls.filter((u) => u.includes("vq-06"))).toHaveLength(1);
+    expect(g.tex.get(p.key)).toEqual([0, 1, 2, 3, 4].map((i) => (p.from + i) * 60));
+    expect(g.store.ready(p)).toBe(p.key);
+  });
+
+  it("bậc Thấp không nạp, và đổi xuống bậc Thấp giữa chừng thì về hình cũ", async () => {
+    const g = gia(false);
+    g.store.want("ho");
+    await xong();
+    expect(g.urls).toEqual([]);
+    g.st.allowed = true;
+    g.store.want("ho");
+    await xong();
+    expect(g.store.ready(meleePart("ho"))).not.toBeNull();
+    g.st.allowed = false;
+    expect(g.store.ready(meleePart("ho"))).toBeNull();
+  });
+
+  it("không bao giờ vượt trần bộ nhớ dù mọi loài cùng xuất hiện", async () => {
+    const g = gia();
+    for (const m of MONSTERS) g.store.want(m.id);
+    await xong();
+    const parts = new Map(MONSTERS.flatMap((m) => partsOfKind(m.id)).map((p) => [p.key, p]));
+    const used = [...g.tex.keys()].reduce((a, k) => a + partBytes(parts.get(k)!), 0);
+    expect(used).toBeGreaterThan(MON_FX_CAP / 2);
+    expect(used).toBeLessThanOrEqual(MON_FX_CAP);
+  });
+
+  it("đổi bản đồ: gỡ hết texture, tờ đang tải dở không hiện lại, xin lại thì có", async () => {
+    const g = gia();
+    g.store.want("ho");
+    await xong();
+    g.store.want("lang");
+    g.store.release();
+    await xong();
+    expect(g.tex.size).toBe(0);
+    g.store.want("ho");
+    await xong();
+    expect(g.store.ready(meleePart("ho"))).not.toBeNull();
+  });
+});
+
+describe("MeleeLayer", () => {
+  function gia() {
+    const made: Record<string, unknown>[] = [];
+    const image = () => {
+      const o: Record<string, unknown> = {};
+      for (const f of [
+        "Texture",
+        "Origin",
+        "Position",
+        "Depth",
+        "Rotation",
+        "FlipY",
+        "Visible",
+        "Frame",
+      ])
+        o[`set${f}`] = (...a: unknown[]) => {
+          o[f] = a;
+          return o;
+        };
+      made.push(o);
+      return o;
+    };
+    const st = { still: false };
+    const l = new MeleeLayer({ add: { image } } as never, () => st.still);
+    return { l, made, st };
+  }
+
+  it("chạy hết năm khung rồi ẩn; hình cũ được dùng lại; đánh sang trái thì lật dọc", () => {
+    const { l, made } = gia();
+    l.play("a", 100, 200, 0, 0);
+    expect(made[0]).toMatchObject({ Position: [100, 192], Depth: [201], FlipY: [false] });
+    l.update(100);
+    expect(made[0]!.Frame).toEqual([2]);
+    l.update(225);
+    expect([l.count, made[0]!.Visible]).toEqual([0, [false]]);
+    l.play("b", 0, 0, Math.PI, 300);
+    expect(made).toHaveLength(1);
+    expect(made[0]).toMatchObject({ Texture: ["b", 0], FlipY: [true], Visible: [true] });
+    l.clear();
+    expect([l.count, made[0]!.Visible]).toEqual([0, [false]]);
+  });
+
+  it("quá đông thì dùng lại vệt cũ nhất, không tạo thêm ảnh", () => {
+    const { l, made } = gia();
+    for (let i = 0; i < MELEE_MAX + 5; i++) l.play("a", i, 0, 0, i);
+    expect([l.count, made.length]).toEqual([MELEE_MAX, MELEE_MAX]);
+  });
+});
+
+it("quái có trong bảng đòn gần đều còn trong game", () => {
+  for (const s of Object.values(MELEE_SHEETS))
+    for (const k of s.kinds) expect(Object.hasOwn(MONSTER_BY_ID, k), k).toBe(true);
+});
