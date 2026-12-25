@@ -53,13 +53,19 @@ export interface HuTexturesOptions {
 
 export const HU_MANIFEST_URL = "/assets/fx-hu/manifest.json";
 
-/** Khoá texture: tách theo độ phân giải để tờ nửa-độ-phân-giải không lẫn với tờ nguyên. */
-export const huTextureKey = (id: string, half: boolean): string => `hu-${id}${half ? "-h" : ""}`;
+/**
+ * Khoá texture MỖI LƯỢT NẠP một số riêng `n` (id chỉ có chữ thường / số / `_`, nên `-h` và `-<n>` không nhập nhằng): tờ nửa độ phân giải không lẫn với tờ nguyên, và một lượt nạp CŨ về muộn sau `clear()`
+ * (kho gọi `unload` cho nó) chỉ gỡ đúng texture của chính nó, không bao giờ gỡ nhầm texture mới cùng id đã nạp lại (A góp ý ở #2876).
+ */
+export const huTextureKey = (id: string, half: boolean, n: number): string =>
+  `hu-${id}${half ? "-h" : ""}-${n}`;
 
 export class HuTextures {
   private manifest: HuManifest | undefined;
   private manifestLoading: Promise<void> | null = null;
   private manifestFailedAt = -Infinity;
+  /** Số thứ tự lượt nạp (cho khoá texture duy nhất) */
+  private loadSeq = 0;
   private half: boolean;
   private readonly store: HuStore<HuTex>;
   /** Lời xin đến trước khi manifest về: nạp sau khi có manifest. */
@@ -153,7 +159,7 @@ export class HuTextures {
     const half = this.half;
     const frameW = half ? halfSize(info.w) : info.w;
     const frameH = half ? halfSize(info.h) : info.h;
-    const key = huTextureKey(id, half);
+    const key = huTextureKey(id, half, ++this.loadSeq);
     await this.o.io.addSheet({ url, key, info, half, frameW, frameH });
     return { id, key, info, half, frameW, frameH };
   }

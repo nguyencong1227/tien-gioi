@@ -73,6 +73,10 @@ function dung(over: { tier?: HuTier; manifest?: unknown; manifestFail?: boolean 
     pend.splice(i, 1)[0]!.ok();
     await tick();
   };
+  /** Khoá của lượt nạp `id` MỚI NHẤT (`hu-<id>[-h]-<n>`) */
+  const khoaCua = (id: string) =>
+    [...added].reverse().find((x) => new RegExp(`^hu-${id}(-h)?-\\d+$`).test(x.key))!.key;
+  const xongId = (id: string) => xong(khoaCua(id));
   return {
     hu,
     fetched,
@@ -80,6 +84,8 @@ function dung(over: { tier?: HuTier; manifest?: unknown; manifestFail?: boolean 
     removed,
     tick,
     xong,
+    xongId,
+    khoaCua,
     setTier: (t: HuTier) => (tier = t),
     advance: (ms: number) => (now += ms),
   };
@@ -93,14 +99,14 @@ describe("hu-textures", () => {
     t.hu.request("b");
     await t.tick();
     expect(t.fetched).toEqual([HU_MANIFEST_URL]);
-    expect(t.added.map((x) => x.key)).toEqual(["hu-a", "hu-b"]);
+    expect(t.added.map((x) => x.key)).toEqual(["hu-a-1", "hu-b-2"]);
     expect(t.added[0]!.url).toBe("/assets/fx-hu/a.png");
     expect(t.hu.hasSheet("a")).toBe(true);
     expect(t.hu.get("a")).toBeUndefined(); // ảnh chưa về
-    await t.xong("hu-a");
+    await t.xongId("a");
     expect(t.hu.get("a")).toMatchObject({
       id: "a",
-      key: "hu-a",
+      key: "hu-a-1",
       half: false,
       frameW: 84,
       frameH: 112,
@@ -145,8 +151,8 @@ describe("hu-textures", () => {
     const t = dung({ tier: "low" });
     t.hu.request("b");
     await t.tick();
-    expect(t.added[0]).toMatchObject({ key: "hu-b-h", half: true, frameW: 43, frameH: 57 });
-    await t.xong("hu-b-h");
+    expect(t.added[0]).toMatchObject({ key: "hu-b-h-1", half: true, frameW: 43, frameH: 57 });
+    await t.xongId("b");
     const tex = t.hu.get("b")!;
     expect(huLoadedBytes(tex)).toBe(43 * 7 * 57 * 4);
     expect(huLoadedBytes(tex) / huSheetBytes(tex.info)).toBeCloseTo(HU_LOW_SCALE, 1);
@@ -172,46 +178,69 @@ describe("hu-textures", () => {
   });
 
   it("kho bỏ tờ (quá trần) thì GỠ texture của nó; không bao giờ giữ quá trần của bậc", async () => {
-    const t = dung({ tier: "low" }); // trần 6
+    const t = dung({ tier: "low" }); // trần HU_STORE_CAP_BY_TIER.low
     const ids = ["a", "b", "c", "d", "e", "f", "g", "h"];
     for (const id of ids) {
       t.hu.request(id);
       await t.tick();
-      await t.xong(`hu-${id}-h`);
+      await t.xongId(id);
       t.advance(10);
     }
     expect(t.hu.stats().resident).toBeLessThanOrEqual(HU_STORE_CAP_BY_TIER.low);
     expect(t.removed.length).toBe(ids.length - HU_STORE_CAP_BY_TIER.low);
-    expect(t.removed.every((k) => k.endsWith("-h"))).toBe(true);
+    expect(t.removed.every((k) => /-h-\d+$/.test(k))).toBe(true);
   });
 
   it("đổi bậc Thấp -> Vừa: bỏ hết tờ nửa độ phân giải (gỡ texture), nạp lại NGUYÊN khi xin; cùng độ phân giải (Vừa -> Cao) giữ tờ", async () => {
     const t = dung({ tier: "low" });
     t.hu.request("a");
     await t.tick();
-    await t.xong("hu-a-h");
+    await t.xongId("a");
     expect(t.hu.get("a")).toBeDefined();
     t.setTier("mid");
     expect(t.hu.get("a")).toBeUndefined();
-    expect(t.removed).toEqual(["hu-a-h"]);
+    expect(t.removed).toEqual(["hu-a-h-1"]);
     t.hu.request("a");
     await t.tick();
-    expect(t.added.at(-1)).toMatchObject({ key: "hu-a", half: false, frameW: 84, frameH: 112 });
-    await t.xong("hu-a");
+    expect(t.added.at(-1)).toMatchObject({ key: "hu-a-2", half: false, frameW: 84, frameH: 112 });
+    await t.xongId("a");
     t.setTier("high");
     expect(t.hu.get("a")).toBeDefined();
-    expect(t.removed).toEqual(["hu-a-h"]);
+    expect(t.removed).toEqual(["hu-a-h-1"]);
   });
 
   it("`clear` gỡ hết texture và quên lời xin đang chờ manifest", async () => {
     const t = dung();
     t.hu.request("a");
     await t.tick();
-    await t.xong("hu-a");
+    await t.xongId("a");
     t.hu.clear();
-    expect(t.removed).toEqual(["hu-a"]);
+    expect(t.removed).toEqual(["hu-a-1"]);
     expect(t.hu.get("a")).toBeUndefined();
-    expect(huTextureKey("x", true)).toBe("hu-x-h");
-    expect(huTextureKey("x", false)).toBe("hu-x");
+    expect(huTextureKey("x", true, 7)).toBe("hu-x-h-7");
+    expect(huTextureKey("x", false, 7)).toBe("hu-x-7");
+  });
+
+  it("lượt nạp CŨ về muộn sau `clear` chỉ gỡ texture của chính nó, KHÔNG gỡ nhầm texture mới cùng id đã nạp lại (A góp ý ở #2876), ở cả hai thứ tự về", async () => {
+    for (const cuTruoc of [true, false]) {
+      const t = dung();
+      t.hu.request("a");
+      await t.tick();
+      const cu = t.khoaCua("a"); // lượt 1 đang nạp dở
+      t.hu.clear();
+      t.hu.request("a");
+      await t.tick();
+      const moi = t.khoaCua("a"); // lượt 2 sau clear
+      expect(moi).not.toBe(cu);
+      if (cuTruoc) {
+        await t.xong(cu);
+        await t.xong(moi);
+      } else {
+        await t.xong(moi);
+        await t.xong(cu);
+      }
+      expect(t.removed, `cuTruoc=${cuTruoc}`).toEqual([cu]);
+      expect(t.hu.get("a")).toMatchObject({ key: moi });
+    }
   });
 });
