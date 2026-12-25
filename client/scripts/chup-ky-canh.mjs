@@ -1,5 +1,5 @@
 /* global console, setTimeout, Buffer */
-// Chụp và đo kỳ cảnh (#2964) trên client đang chạy: node client/scripts/chup-ky-canh.mjs --url <client> --out <thư mục> [--size 1366x768] [--o 36,18] [--khung 1] [--do]
+// Chụp và đo kỳ cảnh (#2964) trên client đang chạy: node client/scripts/chup-ky-canh.mjs --url <client> --out <thư mục> [--size 1366x768] [--o 36,18] [--khung 1] [--do] [--doi-bac]
 import fs from "node:fs";
 import process from "node:process";
 import WebSocket from "ws";
@@ -103,6 +103,26 @@ try {
       fs.writeFileSync(ten, Buffer.from(s.result.data, "base64"));
     }
     console.log(`${KHUNG} ảnh, ${await ev("window.__scene.kyCanh.count")} vật`);
+    if (process.argv.includes("--doi-bac")) {
+      // hạ xuống bậc Thấp giữa chừng: lớp và texture phải biến mất; lên lại thì dựng lại đúng một lớp
+      const dat = (b) =>
+        ev(
+          `(()=>{const e=document.querySelector("#set-quality");e.value="${b}";e.dispatchEvent(new Event("input",{bubbles:true}));e.dispatchEvent(new Event("change",{bubbles:true}));return 1})()`,
+        );
+      const xem = () =>
+        ev(
+          `(()=>{const s=window.__scene,k="ky-canh:${MAP}";return [!!s.kyCanh,s.textures.exists(k),s.children.list.filter(o=>o.texture?.key===k).length].join()})()`,
+        );
+      const dau = await xem();
+      await dat("low");
+      const thap = await waitUntilTrue(async () => (await xem()) === "false,false,0", 5000, 100);
+      await dat("high");
+      await dat("low");
+      await dat("high");
+      const cao = await waitUntilTrue(async () => (await xem()) === dau, 10000, 100);
+      console.log(`đổi bậc: đầu ${dau}; Thấp gỡ hết ${thap}; Cao dựng lại ${cao} (${await xem()})`);
+      if (!thap || !cao) loi = 1;
+    }
   }
 } catch (e) {
   console.error(e);

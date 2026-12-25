@@ -152,6 +152,16 @@ export function rebuildMapExpr(id) {
 }
 
 /**
+ * Trần của hai kho tạo LƯỜI rồi giữ lại (test canh bằng hằng thật `HU_POOL_MAX`, `FX_MAX_EMITTERS`): sprite hình chiêu trong `HuLayer`, emitter của `FxSystem`. Số lượng lớn dần tới
+ * đỉnh phát cùng lúc rồi đứng (25/12: +3 ở cả 20 lẫn 40 chu kỳ, #3010), nên cái kho CÒN GIỮ không tính vào đối tượng cơ sở; cái đã rơi khỏi kho mà chưa huỷ thì vẫn tính.
+ */
+export const LEAK_POOL_LIMITS = { huSprites: 24, fxEmitters: 96 };
+
+/** Số đối tượng của cảnh, không kể những gì các kho tái dùng còn giữ. */
+export const baseObjects = (m) =>
+  m.gameObjects - (m.bitmapTexts || 0) - (m.huSprites || 0) - (m.fxEmitters || 0);
+
+/**
  * Đánh giá kết quả rò rỉ (hàm thuần logic, dễ test)
  * @param {{ initial: any, final: any, maxHeapGrowthPercent: number, maxDamageNumbers?: number }} params
  * @returns {{ ok: boolean, heapGrowthPercent: number, errors: string[] }}
@@ -172,13 +182,18 @@ export function evaluateLeakResults({
   }
 
   // 2. Kiểm tra GameObjects rò rỉ (phân biệt giữa đối tượng cơ sở và pool BitmapText tái dùng)
-  const initialBase = initial.gameObjects - (initial.bitmapTexts || 0);
-  const finalBase = final.gameObjects - (final.bitmapTexts || 0);
+  const initialBase = baseObjects(initial);
+  const finalBase = baseObjects(final);
   const diffBase = finalBase - initialBase;
   if (diffBase > 1) {
     errors.push(
       `Rò rỉ GameObjects cơ sở: số đối tượng tăng từ ${initialBase} lên ${finalBase} (+${diffBase})`,
     );
+  }
+
+  for (const [k, limit] of Object.entries(LEAK_POOL_LIMITS)) {
+    if ((final[k] || 0) > limit)
+      errors.push(`Rò rỉ kho ${k}: đang giữ ${final[k]} đối tượng, vượt trần ${limit}`);
   }
 
   // Pool BitmapText không được vượt trần damageNumbers
@@ -389,7 +404,10 @@ async function runLeakTest() {
             const tweens = sc ? ((sc.tweens?.tweens?.length) ?? (sc.tweens?.getTweens?.().length || 0)) : 0;
             const heapBytes = performance?.memory ? performance.memory.usedJSHeapSize : 0;
             const bitmapTexts = sc ? sc.children.list.filter(c => c.type === 'BitmapText' || c.constructor.name === 'BitmapText').length : 0;
-            return { textures, vramBytes, gameObjects, tweens, heapBytes, bitmapTexts };
+            const hu = sc.hu.stats();
+            const huSprites = hu.active + hu.pooled;
+            const fxEmitters = sc.fx.stats().emitters;
+            return { textures, vramBytes, gameObjects, tweens, heapBytes, bitmapTexts, huSprites, fxEmitters };
           })()
         `,
         returnByValue: true,
@@ -567,7 +585,7 @@ async function runLeakTest() {
 
     const initial = await readMetrics();
     console.log(
-      `- Ban đầu: Textures=${initial.textures} (VRAM ${(initial.vramBytes / 1048576).toFixed(2)} MB) | GameObjects=${initial.gameObjects} (Base=${initial.gameObjects - initial.bitmapTexts}, BitmapTexts=${initial.bitmapTexts}) | Heap=${(initial.heapBytes / 1048576).toFixed(1)} MB`,
+      `- Ban đầu: Textures=${initial.textures} (VRAM ${(initial.vramBytes / 1048576).toFixed(2)} MB) | GameObjects=${initial.gameObjects} (Base=${baseObjects(initial)}, BitmapTexts=${initial.bitmapTexts}, HU=${initial.huSprites}, Emitter=${initial.fxEmitters}) | Heap=${(initial.heapBytes / 1048576).toFixed(1)} MB`,
     );
 
     if (avatarMode) {
@@ -633,7 +651,7 @@ async function runLeakTest() {
 
     const final = await readMetrics();
     console.log(
-      `- Sau cùng: Textures=${final.textures} (VRAM ${(final.vramBytes / 1048576).toFixed(2)} MB) | GameObjects=${final.gameObjects} (Base=${final.gameObjects - final.bitmapTexts}, BitmapTexts=${final.bitmapTexts}) | Heap=${(final.heapBytes / 1048576).toFixed(1)} MB`,
+      `- Sau cùng: Textures=${final.textures} (VRAM ${(final.vramBytes / 1048576).toFixed(2)} MB) | GameObjects=${final.gameObjects} (Base=${baseObjects(final)}, BitmapTexts=${final.bitmapTexts}, HU=${final.huSprites}, Emitter=${final.fxEmitters}) | Heap=${(final.heapBytes / 1048576).toFixed(1)} MB`,
     );
 
     const evaluation = evaluateLeakResults({ initial, final, maxHeapGrowthPercent });
