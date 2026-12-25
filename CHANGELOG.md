@@ -49,6 +49,7 @@
 - **Trang phục đợt bảy, chờ duyệt (I, #2831; người chơi CHƯA thấy đổi):** bốn y phục (giáp dung nham, hoa tử đằng, lông quạ, phiến ngọc khâu chỉ vàng), ba mũ (tinh thể băng, gấu trúc, bảo tháp), hai áo choàng (trời sao, cá chép); thẻ `YP-43..46`, `MU-25..27`, `AC-15..16`.
 - **Ngoại hình lô bảy, chờ duyệt (I, #2830; người chơi CHƯA thấy đổi):** bốn kiểu tóc (cánh ưng, miện chuỗi ngọc, hai búi ốc, khăn sa trắng), bốn khuôn mặt (bông tuyết trán, bảy chấm sao, bướm đỏ đậu trán, dải lụa che mắt), bốn phụ kiện (đuôi phượng, bùa bay, hạc theo chân, trăng khuyết sau vai), bốn vũ khí (trượng đèn sen, trọng kiếm, lông phượng, kích trăng); thẻ `TOC-45..48`, `MAT-43..46`, `PK-27..30`, `VK-32..35`.
 - **Ngoại hình lô tám, chờ duyệt (I, `Refs #2830`, mục 102.4; người chơi CHƯA thấy đổi):** bốn kiểu tóc (quan sen, bím quấn cổ, trâm rủ tua, tóc rắc sao), bốn khuôn mặt (ngậm cỏ, lá bùa trán, dây vàng che mặt, nửa mặt nạ cáo), bốn phụ kiện (trận đồ dưới chân, rùa theo chân, bút lớn đeo lưng, cánh băng), bốn vũ khí (kim cương xử, ma kiếm gai đỏ, như ý ngọc, kiếm nửa trắng nửa đen); thẻ `TOC-49..52`, `MAT-47..50`, `PK-31..34`, `VK-36..39`.
+- **Trang phục đợt tám, chờ duyệt (I, `Refs #2831`, mục 102.4; người chơi CHƯA thấy đổi):** bốn y phục (mặt trời toả tia, biển mây, da bạch hổ, đạo bào treo bùa), ba mũ (nấm, ếch, quan lửa), hai áo choàng (anh đào, thổ cẩm); thẻ `YP-47..50`, `MU-28..30`, `AC-17..18`.
 
 ## [0.7.3] — 25/12/2026: cảnh quan và địa hình tự nhiên cho mọi bản đồ, hình chiêu vẽ riêng, Tiệm Phục Sức
 
