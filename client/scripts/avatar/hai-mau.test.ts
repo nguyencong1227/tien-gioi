@@ -66,6 +66,16 @@ describe("mẫu hài làm lại", () => {
     });
   });
 
+  it("chân trụ thấy đủ bốn hàng bàn chân dưới gấu áo (không còn vệt mỏng hai ba điểm)", () => {
+    moi((nhan, { chan }) => {
+      const cao = chan.map((c) => {
+        const y = c.map((q) => q[1]);
+        return Math.max(...y) === dat ? dat - Math.min(...y) + 1 : 0;
+      });
+      expect(Math.max(...cao), nhan).toBeGreaterThanOrEqual(4);
+    });
+  });
+
   it("khi bước có khung chân sau khuất một phần: thấy ít hơn chân trước, đế cao hơn", () => {
     for (const d of ["down", "up"]) {
       let n = 0;
