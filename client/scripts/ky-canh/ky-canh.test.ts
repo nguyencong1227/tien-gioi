@@ -250,8 +250,13 @@ describe("tỉa cây quanh kiếm khổng lồ (mục 108.1)", () => {
 
 describe("công tắc", () => {
   it("bản đồ đã duyệt vẽ mặc định, `?kycanh=0` tắt; chưa duyệt chỉ `?kycanh=1` mới vẽ; bậc Thấp và bản đồ khác không bao giờ", () => {
-    // mục 108.1; Thiên Môn Hạ (mục 107) bật cùng phần đi lên đảo (#2989)
-    expect([...KY_CANH_APPROVED].sort()).toEqual(["kiem_trach", "trieu_khu", "u_hon_dien"]);
+    // mục 107 (Thiên Môn Hạ, bật cùng phần đi lên đảo #2989), mục 108.1 (ba bản đồ kia)
+    expect([...KY_CANH_APPROVED].sort()).toEqual([
+      "kiem_trach",
+      "thien_mon_ha",
+      "trieu_khu",
+      "u_hon_dien",
+    ]);
     for (const id of MAPS) {
       expect(kyCanhWanted("", id, "mid"), id).toBe(KY_CANH_APPROVED.includes(id));
       expect(kyCanhWanted("?kycanh=0", id, "high"), id).toBe(false);
