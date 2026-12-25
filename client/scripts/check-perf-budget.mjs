@@ -484,6 +484,7 @@ export function calculateStaticTextureMemory(assetsDir) {
             "dau",
             "ky-canh",
             "mon-fx",
+            "npc-dt",
             "boss-moment",
           ].includes(rel)
         )
@@ -706,12 +707,15 @@ export function bossMomentBytesByTier(assetsDir) {
 /** Byte hình đòn của quái thường (`assets/mon-fx/`, #2942) mà mỗi bản đồ cần; `mon-fx.test.ts` tính lại từ bảng quái và đỏ khi lệch. */
 export const MON_FX_MAPS_FILE = path.resolve(CLIENT_DIR, "scripts/mon-fx-maps.json");
 
+/** Byte tờ NPC nhiều khung (`assets/npc-dt/`, #3114) của các NPC đứng ở mỗi bản đồ; `npc-dong-goi.test.ts` tính lại từ bảng NPC và đỏ khi lệch. */
+export const NPC_DT_MAPS_FILE = path.resolve(CLIENT_DIR, "scripts/npc-dt-maps.json");
+
 /** Cửa bí cảnh (`gfx/dungeon-gate/gate-art.ts`; test canh cả ba số): bản đồ có cửa, số khung trong tờ, số khung giữ ở bậc Thấp. */
 const GATE = { map: "lac_ha", frames: 16, lowFrames: 2 };
 
 /**
  * Bộ nhớ texture của thứ chỉ nạp ở MỘT bản đồ và được gỡ khi rời đi: kỳ cảnh (`ky-canh/<bản đồ>.png`, #2964, bậc Thấp không nạp) và cửa bí cảnh (`cua/`, #2941).
- * Cùng bản đồ có nhiều thứ thì CỘNG. Hình đòn của quái (`mon-fx/`, #2942, bậc Thấp không nạp) lấy từ `MON_FX_MAPS_FILE`.
+ * Cùng bản đồ có nhiều thứ thì CỘNG. Hình đòn của quái (`mon-fx/`, #2942, bậc Thấp không nạp) lấy từ `MON_FX_MAPS_FILE`, NPC nhiều khung (`npc-dt/`, #3114, bậc Thấp không nạp) lấy từ `NPC_DT_MAPS_FILE`.
  * @param {string} assetsDir
  * @returns {Record<string, Record<string, number>>} bản đồ -> bậc -> byte
  */
@@ -731,9 +735,13 @@ export function mapOnlyBytes(assetsDir) {
     if (f.endsWith(".png")) add(f.slice(0, -4).replace(/-tran$/, ""), 0, size(path.join(ky, f)));
   const gate = path.join(assetsDir, "cua", "vt-07.png");
   if (fs.existsSync(gate)) add(GATE.map, (size(gate) * GATE.lowFrames) / GATE.frames, size(gate));
-  if (fs.existsSync(path.join(assetsDir, "mon-fx")))
-    for (const [mapId, b] of Object.entries(JSON.parse(fs.readFileSync(MON_FX_MAPS_FILE, "utf8"))))
-      add(mapId, 0, b);
+  for (const [goi, bang] of [
+    ["mon-fx", MON_FX_MAPS_FILE],
+    ["npc-dt", NPC_DT_MAPS_FILE],
+  ])
+    if (fs.existsSync(path.join(assetsDir, goi)))
+      for (const [mapId, b] of Object.entries(JSON.parse(fs.readFileSync(bang, "utf8"))))
+        add(mapId, 0, b);
   return out;
 }
 

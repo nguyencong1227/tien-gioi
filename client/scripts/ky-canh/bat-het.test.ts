@@ -11,6 +11,7 @@ import {
   mapOnlyBytes,
   motionVramByMap,
   MON_FX_MAPS_FILE,
+  NPC_DT_MAPS_FILE,
   readMotionPackList,
   readPngDimensions,
 } from "../check-perf-budget.mjs";
@@ -52,13 +53,14 @@ describe("bật hết kỳ cảnh và đồ trấn (#3117)", () => {
     expect(KY_CANH_MAPS.some((id) => !KY_CANH_APPROVED.includes(id))).toBe(true);
     const them = mapOnlyBytes(ASSETS);
     const donQuai = JSON.parse(fs.readFileSync(MON_FX_MAPS_FILE, "utf8")) as Record<string, number>;
+    const npc = JSON.parse(fs.readFileSync(NPC_DT_MAPS_FILE, "utf8")) as Record<string, number>; // NPC nhiều khung (#3114)
     for (const m of BAN_DO) {
       const ky = toCua(m).reduce((n, id) => n + byteAnh(id), 0);
       const cua =
         m === "lac_ha"
           ? readPngDimensions(fs.readFileSync(path.join(ASSETS, "cua/vt-07.png")))!
           : null;
-      const khac = (donQuai[m] ?? 0) + (cua ? cua.width * cua.height * 4 : 0);
+      const khac = (donQuai[m] ?? 0) + (npc[m] ?? 0) + (cua ? cua.width * cua.height * 4 : 0);
       expect(them[m]!.mid! - khac, m).toBe(ky);
       expect(them[m]!.high! - khac, m).toBe(ky);
     }
