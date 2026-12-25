@@ -5,7 +5,12 @@
 // Cách xét "đủ tờ" KHÔNG liệt kê từng lớp: dựng `AvatarArtManifest` của v2 từ bảng kê rồi so TÊN TỆP mà `layerFilesOf` chọn cho cùng ngoại hình ở hai bảng kê (`eligibleForV2`). Mã nào chưa có hình ở v2 thì
 // `artCode` quy về mặc định nên tên tệp LỆCH bản 1 -> không đủ. Nhờ vậy mọi luật chọn của bản 1 (y phục theo bậc, ngoại trang, vũ khí theo món, pháp bào theo tên...) tự áp cho cả hai gói.
 import type { AvatarState } from "@tien-gioi/shared";
-import { layerFilesOf, type AvatarArtManifest, type AvatarLookSpec } from "./look-assets";
+import {
+  OUTFIT_BAC,
+  layerFilesOf,
+  type AvatarArtManifest,
+  type AvatarLookSpec,
+} from "./look-assets";
 
 /** Thư mục gốc gói v2 trên máy chủ tĩnh (có `/` cuối); tệp ở `<gốc><cỡ>/...`. */
 export const AVATAR_V2_BASE_URL = "/assets/avatar-v2/";
@@ -49,6 +54,14 @@ function ids(v: unknown): string[] {
 }
 
 /**
+ * Danh sách TRỘN số và chữ (gói v2 lô 3 ghi chung mã ngoại trang dạng số `"3"` và id món dạng chữ `"bao_hao_quang"` trong cùng một mục `outfit` / `weapon`): tách thành số (mã ngoại trang) và chữ (id).
+ * Mỗi phần lọc như `codes` / `ids`.
+ */
+function mixed(v: unknown): { nums: number[]; names: string[] } {
+  return { nums: codes(v), names: ids(v) };
+}
+
+/**
  * Đọc `manifest.json` của gói v2 (`{ phien_ban: 2, nhom: [...], mon: { lớp: [mã...] } }`). Dữ liệu từ mạng không tin: sai bản / thiếu nhóm gốc `co_ban` / thiếu thân, tóc, mặt, hài, kiếm, y phục
  * (không dựng nổi một ngoại hình tối thiểu) thì `null` (client ở lại gói bản 1); phần còn lại lọc từng mục. `v1` chỉ để lấy cỡ khung.
  */
@@ -59,13 +72,19 @@ export function parseV2Manifest(raw: unknown, v1: AvatarArtManifest): V2Manifest
   if (!nhom.includes("co_ban") || nhom.length > 8) return null;
   const mon = raw.mon;
   const body = ids(mon.body);
-  const outfits = ids(mon.outfit);
+  const outfitAll = mixed(mon.outfit);
+  const weaponAll = mixed(mon.weapon);
   const hair = codes(mon.hair);
   const face = codes(mon.face);
   const boots = codes(mon.boots);
-  const weapon = codes(mon.weapon);
+  // `outfit` trộn ba loại: id y phục THEO BẬC (`OUTFIT_BAC`), id pháp bào theo TÊN món (chữ khác), mã y phục NGOẠI TRANG (số). `weapon` trộn mã kiếm ngoại trang (số) và id vũ khí trang bị (chữ).
+  const bacSet = new Set<string>(OUTFIT_BAC);
+  const outfits = [...v1.outfits, ...OUTFIT_BAC].filter(
+    (id, i, a) => a.indexOf(id) === i && outfitAll.names.includes(id),
+  );
+  const outfitItems = outfitAll.names.filter((id) => !bacSet.has(id));
   if (!body.includes("nam") || !body.includes("nu")) return null;
-  if (!outfits.length || !hair.length || !face.length || !boots.length || !weapon.length)
+  if (!outfits.length || !hair.length || !face.length || !boots.length || !weaponAll.nums.length)
     return null;
   return {
     manifest: {
@@ -73,12 +92,14 @@ export function parseV2Manifest(raw: unknown, v1: AvatarArtManifest): V2Manifest
       hair,
       face,
       boots,
-      weapon,
+      weapon: weaponAll.nums,
+      ...(weaponAll.names.length ? { weaponItems: weaponAll.names } : {}),
       outfits,
+      ...(outfitAll.nums.length ? { outfitCodes: outfitAll.nums } : {}),
+      ...(outfitItems.length ? { outfitItems } : {}),
       hat: codes(mon.hat),
       accessory: codes(mon.accessory),
       cloak: codes(mon.cloak),
-      // gói v2 chưa có y phục ngoại trang (`outfitCodes`), pháp bào theo tên món (`outfitItems`) hay vũ khí theo món (`weaponItems`): để trống thì các ngoại hình đó tự LỆCH bản 1 và ở lại gói bản 1
       states: [], // trạng thái có hình suy từ BẢNG NEO (`AvatarSystem`), không từ bảng kê
     },
     groups: new Set(nhom),

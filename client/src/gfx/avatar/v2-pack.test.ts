@@ -50,7 +50,8 @@ describe("parseV2Manifest: đọc bảng kê gói v2 (dữ liệu từ mạng kh
     expect(p.manifest.hat).toEqual([1, 2, 3, 4]);
     expect(p.manifest.accessory).toEqual([1, 2, 3, 4, 5, 6]);
     expect(p.manifest.cloak).toEqual([2, 3, 4]);
-    expect(p.manifest.outfits).toEqual(RAW.mon.outfit);
+    // y phục theo bậc giữ thứ tự của bản 1 (mục đầu = bộ mẫu `dao_bao`), không theo thứ tự chữ cái của bảng kê
+    expect(p.manifest.outfits).toEqual(AVATAR_ART_L0.outfits);
     // gói v2 chưa có y phục ngoại trang / pháp bào theo tên / vũ khí theo món: để trống để các ngoại hình đó tự ở lại bản 1
     expect(p.manifest.outfitCodes).toBeUndefined();
     expect(p.manifest.outfitItems).toBeUndefined();
@@ -152,6 +153,61 @@ describe("eligibleForV2: ngoại hình dùng v2 CHỈ KHI mọi tờ lớp có t
     )!;
     expect(eligibleForV2(spec({ hair: 8 }), AVATAR_ART_L0, p.manifest)).toBe(false);
     expect(eligibleForV2(spec({ hair: 7 }), AVATAR_ART_L0, p.manifest)).toBe(true);
+  });
+});
+
+/** Dạng `manifest.json` của gói lô 3 (#3080): `outfit` và `weapon` TRỘN mã số (ngoại trang), id món (chữ) và, với `outfit`, id y phục theo bậc. */
+const ITEM_ROBE = AVATAR_ART_L0.outfitItems![0]!;
+const ITEM_SWORD = AVATAR_ART_L0.weaponItems![0]!;
+const RAW3 = {
+  ...RAW,
+  mon: {
+    ...RAW.mon,
+    boots: ["1", "3"],
+    outfit: ["3", "4", "12", ITEM_ROBE, ...RAW.mon.outfit],
+    weapon: ["1", "4", "5", ITEM_SWORD],
+  },
+};
+
+describe("parseV2Manifest với gói lô 3: `outfit` / `weapon` trộn số và chữ", () => {
+  const p3 = () => parseV2Manifest(RAW3, AVATAR_ART_L0)!;
+
+  it("tách đúng: số -> `outfitCodes` / `weapon`, id món -> `outfitItems` / `weaponItems`, id y phục theo bậc -> `outfits` (không lẫn pháp bào theo tên món vào bộ theo bậc)", () => {
+    const m = p3().manifest;
+    expect(m.outfitCodes).toEqual([3, 4, 12]);
+    expect(m.outfitItems).toEqual([ITEM_ROBE]);
+    expect(m.outfits).toEqual(AVATAR_ART_L0.outfits);
+    expect(m.weapon).toEqual([1, 4, 5]);
+    expect(m.weaponItems).toEqual([ITEM_SWORD]);
+    expect(m.boots).toEqual([1, 3]);
+  });
+
+  it("nhờ đó ngoại hình mặc y phục ngoại trang / pháp bào theo tên món / kiếm trang bị / hài 3 đủ tờ ở lô 3 nhưng KHÔNG ở lô 1+2", () => {
+    const v12 = parsed().manifest;
+    const v3 = p3().manifest;
+    const cases: [string, AvatarLookSpec][] = [
+      ["y phục ngoại trang 4", spec({ outfit: 4 })],
+      ["pháp bào theo tên món", spec({}, { robe: ITEM_ROBE, bac: 1 })],
+      ["kiếm ngoại trang 5", spec({ weaponSkin: 5 })],
+      ["kiếm trang bị theo tên món", spec({}, { weapon: ITEM_SWORD })],
+      ["hài 3", spec({ boots: 3 })],
+    ];
+    for (const [why, sp] of cases) {
+      expect(eligibleForV2(sp, AVATAR_ART_L0, v3), `lô 3: ${why}`).toBe(true);
+      expect(eligibleForV2(sp, AVATAR_ART_L0, v12), `lô 1+2: ${why}`).toBe(false);
+    }
+    // mã chưa có ở lô 3 vẫn ở lại bản 1
+    expect(eligibleForV2(spec({ outfit: 20 }), AVATAR_ART_L0, v3)).toBe(false);
+    expect(eligibleForV2(spec({ weaponSkin: 9 }), AVATAR_ART_L0, v3)).toBe(false);
+  });
+
+  it("thiếu mọi mã kiếm dạng số (chỉ có id món) hoặc thiếu mọi id y phục theo bậc thì bảng kê không dựng nổi ngoại hình tối thiểu -> null", () => {
+    expect(
+      parseV2Manifest({ ...RAW3, mon: { ...RAW3.mon, weapon: [ITEM_SWORD] } }, AVATAR_ART_L0),
+    ).toBeNull();
+    expect(
+      parseV2Manifest({ ...RAW3, mon: { ...RAW3.mon, outfit: ["3", ITEM_ROBE] } }, AVATAR_ART_L0),
+    ).toBeNull();
   });
 });
 
