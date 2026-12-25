@@ -80,7 +80,17 @@ const CASES = [
   ["lai_buon_tuyet_dao", "NPC-18"],
   ["do_thap_tam_nuong", "NPC-19"],
   ["doan_moc_thu", "NPC-20"],
+  ["lac_thanh_son", "NPC-21"],
+  ["do_uy_uy_van", "NPC-22"],
+  ["dam_ba", "NPC-23"],
+  ["co_tan", "NPC-24"],
+  ["dao_co_do_tin", "NPC-25"],
+  ["phong_chu", "NPC-26"],
+  ["tho_ren_uy_van", "NPC-27"],
+  ["tho_ren_ben_vong_xuyen", "NPC-28"],
 ] as const;
+/** NPC-21..28: cấu hình ở `npc-tu-lam/uy-van.mjs`. */
+const UY_VAN_CASES = CASES.filter(([, ma]) => /^NPC-2[1-8]$/.test(ma));
 
 let img: Record<string, Img>;
 let outDir: string;
@@ -139,8 +149,15 @@ describe("NPC tự làm: khung chung", () => {
   it("bảng CASES khớp NPC_TU_LAM trong gen-assets.mjs (thêm NPC mà quên ca canh thì đỏ)", () => {
     const block = /const NPC_TU_LAM = \{([\s\S]*?)\n\};/.exec(SCRIPT_TEXT);
     expect(block, "không thấy NPC_TU_LAM").not.toBeNull();
-    const ids = [...block![1]!.matchAll(/^ {2}([a-z_]+): \{/gm)].map((m) => m[1]);
-    const mas = [...block![1]!.matchAll(/ma: "([A-Z]+-\d+)"/g)].map((m) => m[1]);
+    // phần tách tệp (NPC-21..28) nối vào sau các mục viết tại chỗ
+    expect(block![1]).toContain("...NPC_UY_VAN");
+    const uyVan = fs.readFileSync(
+      fileURLToPath(new URL("../scripts/npc-tu-lam/uy-van.mjs", import.meta.url)),
+      "utf-8",
+    );
+    const text = block![1]! + uyVan.slice(uyVan.indexOf("export const NPC_UY_VAN"));
+    const ids = [...text.matchAll(/^ {2}([a-z_]+): \{/gm)].map((m) => m[1]);
+    const mas = [...text.matchAll(/ma: "([A-Z]+-\d+)"/g)].map((m) => m[1]);
     expect(ids.map((id, i) => [id, mas[i]])).toEqual(CASES.map((c) => [...c]));
   });
 
@@ -636,57 +653,16 @@ describe("NPC ở trang duyệt (docs/art/tu-lam)", () => {
   );
 });
 
-/** NPC tự làm CHỜ DUYỆT (`NPC_TU_LAM_CHO`, lô 1 của 137 mã GIU, mục 89, #2378): chỉ ở trang duyệt, atlas game vẫn là hình cũ. */
-const CHO_CASES = [
-  ["lac_thanh_son", "NPC-21"],
-  ["do_uy_uy_van", "NPC-22"],
-  ["dam_ba", "NPC-23"],
-  ["co_tan", "NPC-24"],
-  ["dao_co_do_tin", "NPC-25"],
-  ["phong_chu", "NPC-26"],
-  ["tho_ren_uy_van", "NPC-27"],
-  ["tho_ren_ben_vong_xuyen", "NPC-28"],
-] as const;
 const maskOf = (p: Img) => {
   let s = "";
   for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) s += solid(p, x, y) ? "1" : "0";
   return s;
 };
 
-describe("NPC tự làm CHỜ DUYỆT (NPC_TU_LAM_CHO): trang duyệt có, game chưa", () => {
-  it("bảng CHO_CASES khớp NPC_TU_LAM_CHO trong gen-assets.mjs", () => {
-    const block = /const NPC_TU_LAM_CHO = \{([\s\S]*?)\n\};/.exec(SCRIPT_TEXT);
-    expect(block, "không thấy NPC_TU_LAM_CHO").not.toBeNull();
-    expect(block![1]).toContain("...NPC_UY_VAN_CHO");
-    // phần tách tệp (NPC-21..28) nối vào sau các mục viết tại chỗ
-    const uyVan = fs.readFileSync(
-      fileURLToPath(new URL("../scripts/npc-tu-lam/uy-van.mjs", import.meta.url)),
-      "utf-8",
-    );
-    const text = block![1]! + uyVan.slice(uyVan.indexOf("export const NPC_UY_VAN_CHO"));
-    const ids = [...text.matchAll(/^ {2}([a-z_]+): \{/gm)].map((m) => m[1]);
-    const mas = [...text.matchAll(/ma: "([A-Z]+-\d+)"/g)].map((m) => m[1]);
-    expect(ids.map((id, i) => [id, mas[i]])).toEqual(CHO_CASES.map((c) => [...c]));
-    // một NPC không được nằm ở CẢ hai bảng (bảng game thắng thì bản chờ không bao giờ được xem)
-    for (const [id] of CHO_CASES) expect(CASES.map(([c]) => c)).not.toContain(id);
-  });
-
-  it.each(CHO_CASES)(
-    "%s: 36x42, đường chân lệch tối đa 2 px so với bản đang dùng, không chạm mép, nhiều tông hơn bản cũ",
-    (id) => {
-      const p = moi(id);
-      expect([p.w, p.h]).toEqual([36, 42]);
-      expect(Math.abs(bottomRow(p) - bottomRow(cu(id)))).toBeLessThanOrEqual(2);
-      for (let y = 0; y < p.h; y++) expect(solid(p, 0, y) || solid(p, p.w - 1, y)).toBe(false);
-      for (let x = 0; x < p.w; x++) expect(solid(p, x, 0) || solid(p, x, p.h - 1)).toBe(false);
-      expect(count(p, OUT)).toBeGreaterThan(100);
-      expect(tones(p)).toBeGreaterThanOrEqual(tones(cu(id)) + 5);
-    },
-  );
-
-  it.each(CHO_CASES)("%s: dáng khác ít nhất 12 điểm so với MỌI NPC tự làm khác", (id) => {
+describe("NPC-21..28 tự làm: dáng riêng từng người, trang duyệt khớp bản sinh", () => {
+  it.each(UY_VAN_CASES)("%s: dáng khác ít nhất 12 điểm so với MỌI NPC tự làm khác", (id) => {
     const a = maskOf(moi(id));
-    for (const other of [...CASES, ...CHO_CASES].map(([o]) => o).filter((o) => o !== id)) {
+    for (const other of [...CASES].map(([o]) => o).filter((o) => o !== id)) {
       const b = maskOf(moi(other));
       let d = 0;
       for (let k = 0; k < a.length; k++) if (a[k] !== b[k]) d++;
@@ -694,16 +670,7 @@ describe("NPC tự làm CHỜ DUYỆT (NPC_TU_LAM_CHO): trang duyệt có, game 
     }
   });
 
-  it.each(CHO_CASES)(
-    "%s: CHƯA vào game: khung `npc-<id>` trong atlas.png vẫn là hình đang dùng (người dùng chưa tick T)",
-    (id) => {
-      const cut = khungAtlas(id);
-      expect(sha(cut)).toBe(sha(cu(id)));
-      expect(sha(cut)).not.toBe(sha(moi(id)));
-    },
-  );
-
-  it.each(CHO_CASES)(
+  it.each(UY_VAN_CASES)(
     "%s: trang duyệt có T.png = bản tự làm, manifest đúng hợp đồng, tệp trong repo khớp bản sinh",
     (id, ma) => {
       const t = decode(fs.readFileSync(path.join(outDir, ma, "T.png")));
@@ -911,7 +878,7 @@ describe("NPC ngoại trang tự làm (NPC_NGOAI_TRANG): thẻ ở trang duyệt
     const ids = [...block![1]!.matchAll(/^ {2}([a-z_]+): \{/gm)].map((m) => m[1]);
     const mas = [...block![1]!.matchAll(/ma: "([A-Z]+-\d+)"/g)].map((m) => m[1]);
     expect(ids.map((id, i) => [id, mas[i]])).toEqual(NGOAI_TRANG_CASES.map((c) => [...c]));
-    const khac: string[] = [...CASES, ...CHO_CASES].map(([c]) => c);
+    const khac: string[] = [...CASES].map(([c]) => c);
     for (const [id] of NGOAI_TRANG_CASES) expect(khac).not.toContain(id);
   });
 
@@ -932,7 +899,7 @@ describe("NPC ngoại trang tự làm (NPC_NGOAI_TRANG): thẻ ở trang duyệt
 
   it.each(NGOAI_TRANG_CASES)("%s: dáng khác ít nhất 12 điểm so với MỌI NPC tự làm khác", (id) => {
     const a = maskOf(moi(id));
-    for (const [other] of [...CASES, ...CHO_CASES, ...NGOAI_TRANG_CASES]) {
+    for (const [other] of [...CASES, ...NGOAI_TRANG_CASES]) {
       if (other === id) continue;
       const b = maskOf(moi(other));
       let d = 0;
@@ -1027,9 +994,13 @@ describe("NPC nhiều khung (#2864)", () => {
     return { w: t.w, h: t.h, data };
   };
 
-  it("đủ mọi NPC đang dùng (trừ bảng cáo thị là đồ vật), thẻ khớp bản sinh trong repo", () => {
+  /** NPC đã vào game (#2839) nhưng CHƯA có bộ động tác (#2864): vẽ xong thì bỏ mã khỏi đây, ca dưới đỏ nếu quên. */
+  const CHO_DONG_TAC = [21, 22, 23, 24, 25, 26, 27, 28].map((n) => `NPC-${n}`);
+
+  it("đủ mọi NPC đang dùng (trừ bảng cáo thị là đồ vật và NPC đang chờ vẽ động tác), thẻ khớp bản sinh trong repo", () => {
+    expect(CASES.map(([, ma]) => ma)).toEqual(expect.arrayContaining(CHO_DONG_TAC));
     expect(MA.map(([id, v]) => `${id} ${v.ma}`).sort()).toEqual(
-      CASES.filter(([id]) => id !== "cao_thi")
+      CASES.filter(([id, ma]) => id !== "cao_thi" && !CHO_DONG_TAC.includes(ma))
         .map(([id, ma]) => `${id} ${ma}-DT`)
         .sort(),
     );

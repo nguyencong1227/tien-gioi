@@ -2218,6 +2218,96 @@
         }
       ]
     },
+    "HU-94": {
+      "doi_tuong": "Âm Hàn Quyết (Băng, self)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-94/T.png",
+          "chu_thich": "Âm Hàn Quyết (Băng, self): VẼ RIÊNG: đôi cá băng một trắng một chàm đuổi nhau bơi vòng quanh người từ chân lên, mặt nước dưới chân kết sương",
+          "co_goc": [108, 128],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HU-95": {
+      "doi_tuong": "Ngự Phong Quyết (Phong, self)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-95/T.png",
+          "chu_thich": "Ngự Phong Quyết (Phong, self): VẼ RIÊNG: chiếc lá lớn theo gió lượn tới đỡ dưới gót rồi nâng lên, gió cuộn vòng đẩy lưng, lá rã thành đàn lá con",
+          "co_goc": [128, 120],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HU-96": {
+      "doi_tuong": "Phong Nguyệt Quyết (Phong, self)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-96/T.png",
+          "chu_thich": "Phong Nguyệt Quyết (Phong, self): VẼ RIÊNG: vầng trăng tròn dần sau lưng, bình rượu men ngọc nghiêng rót ánh trăng xuống chân, hoa mai theo gió",
+          "co_goc": [116, 132],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HU-97": {
+      "doi_tuong": "Băng Cơ Hộ Thể (Băng, self)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-97/T.png",
+          "chu_thich": "Băng Cơ Hộ Thể (Băng, self): VẼ RIÊNG: ngọn lửa giữa ngực lụi thành khói, da băng ghép mảnh phủ từ ngực ra; kiếm chém trượt, lưỡi kiếm đóng sương",
+          "co_goc": [116, 116],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HU-98": {
+      "doi_tuong": "Hàn Phách Tỏa Âm (Băng, cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-98/T.png",
+          "chu_thich": "Hàn Phách Tỏa Âm (Băng, cone): VẼ RIÊNG: ma niệm hai sừng cháy trong tay, nổ thành trận sương âm cuộn đầu toả quạt, mặt sương cắm tua tủa mũi băng",
+          "co_goc": [104, 168],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HU-99": {
+      "doi_tuong": "Hàn Tỏa Câu Hồn (Băng, cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-99/T.png",
+          "chu_thich": "Hàn Tỏa Câu Hồn (Băng, cone): VẼ RIÊNG: xích băng có móc phóng ra quấn ba vòng rồi siết, màng sương trong suốt bò từ chân lên, hồn mờ bị móc lìa ra",
+          "co_goc": [116, 124],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "KK-01": {
       "doi_tuong": "Kiếm khí (đòn Ngự Kiếm cơ bản)",
       "hien_tai": {
@@ -2418,41 +2508,6 @@
         }
       ]
     },
-    "NPC-01-DT": {
-      "doi_tuong": "Trưởng trấn Lâm Thanh Tùng: đứng thở + vuốt râu",
-      "nhom": "NPC",
-      "hien_tai": {
-        "anh": "NPC-01-DT/hien-tai.png",
-        "chu_thich": "hình đã duyệt đang dùng trong game, một khung đứng yên",
-        "co_goc": [36, 42],
-        "so_khung": 1
-      },
-      "phuong_an": [
-        {
-          "chu": "T",
-          "ten": "nhiều khung",
-          "anh": "NPC-01-DT/T.png",
-          "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung vuốt râu",
-          "co_goc": [36, 42],
-          "so_khung": 16,
-          "dong_tac": [
-            {
-              "ten": "Đứng thở",
-              "khung": 8,
-              "ms": 190,
-              "lap": true
-            },
-            {
-              "ten": "Vuốt râu",
-              "khung": 8,
-              "ms": 150,
-              "lap": true
-            }
-          ],
-          "ngay": "2026-12-25"
-        }
-      ]
-    },
     "NPC-02": {
       "phuong_an": [
         {
@@ -2466,41 +2521,6 @@
         }
       ]
     },
-    "NPC-02-DT": {
-      "doi_tuong": "Dược sư Hà lão: đứng thở + rót thuốc",
-      "nhom": "NPC",
-      "hien_tai": {
-        "anh": "NPC-02-DT/hien-tai.png",
-        "chu_thich": "hình đã duyệt đang dùng trong game, một khung đứng yên",
-        "co_goc": [36, 42],
-        "so_khung": 1
-      },
-      "phuong_an": [
-        {
-          "chu": "T",
-          "ten": "nhiều khung",
-          "anh": "NPC-02-DT/T.png",
-          "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung rót thuốc",
-          "co_goc": [36, 42],
-          "so_khung": 16,
-          "dong_tac": [
-            {
-              "ten": "Đứng thở",
-              "khung": 8,
-              "ms": 190,
-              "lap": true
-            },
-            {
-              "ten": "Rót thuốc",
-              "khung": 8,
-              "ms": 150,
-              "lap": true
-            }
-          ],
-          "ngay": "2026-12-25"
-        }
-      ]
-    },
     "NPC-03": {
       "phuong_an": [
         {
@@ -2511,41 +2531,6 @@
           "co_goc": [36, 42],
           "so_khung": 1,
           "ngay": "2026-12-05"
-        }
-      ]
-    },
-    "NPC-03-DT": {
-      "doi_tuong": "Thợ rèn Thiết Ngưu: đứng thở + rèn sắt",
-      "nhom": "NPC",
-      "hien_tai": {
-        "anh": "NPC-03-DT/hien-tai.png",
-        "chu_thich": "hình đã duyệt đang dùng trong game, một khung đứng yên",
-        "co_goc": [36, 42],
-        "so_khung": 1
-      },
-      "phuong_an": [
-        {
-          "chu": "T",
-          "ten": "nhiều khung",
-          "anh": "NPC-03-DT/T.png",
-          "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung rèn sắt",
-          "co_goc": [54, 48],
-          "so_khung": 16,
-          "dong_tac": [
-            {
-              "ten": "Đứng thở",
-              "khung": 8,
-              "ms": 190,
-              "lap": true
-            },
-            {
-              "ten": "Rèn sắt",
-              "khung": 8,
-              "ms": 95,
-              "lap": true
-            }
-          ],
-          "ngay": "2026-12-25"
         }
       ]
     },
@@ -2575,41 +2560,6 @@
         }
       ]
     },
-    "NPC-05-DT": {
-      "doi_tuong": "Lái buôn Mạc Thông: đứng thở + tung đồng tiền",
-      "nhom": "NPC",
-      "hien_tai": {
-        "anh": "NPC-05-DT/hien-tai.png",
-        "chu_thich": "hình đã duyệt đang dùng trong game, một khung đứng yên",
-        "co_goc": [36, 42],
-        "so_khung": 1
-      },
-      "phuong_an": [
-        {
-          "chu": "T",
-          "ten": "nhiều khung",
-          "anh": "NPC-05-DT/T.png",
-          "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung tung đồng tiền",
-          "co_goc": [36, 42],
-          "so_khung": 16,
-          "dong_tac": [
-            {
-              "ten": "Đứng thở",
-              "khung": 8,
-              "ms": 190,
-              "lap": true
-            },
-            {
-              "ten": "Tung đồng tiền",
-              "khung": 8,
-              "ms": 110,
-              "lap": true
-            }
-          ],
-          "ngay": "2026-12-25"
-        }
-      ]
-    },
     "NPC-06": {
       "phuong_an": [
         {
@@ -2620,41 +2570,6 @@
           "co_goc": [36, 42],
           "so_khung": 1,
           "ngay": "2026-12-05"
-        }
-      ]
-    },
-    "NPC-06-DT": {
-      "doi_tuong": "Trạm úy Lôi Báo: đứng thở + dậm giáo",
-      "nhom": "NPC",
-      "hien_tai": {
-        "anh": "NPC-06-DT/hien-tai.png",
-        "chu_thich": "hình đã duyệt đang dùng trong game, một khung đứng yên",
-        "co_goc": [36, 42],
-        "so_khung": 1
-      },
-      "phuong_an": [
-        {
-          "chu": "T",
-          "ten": "nhiều khung",
-          "anh": "NPC-06-DT/T.png",
-          "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung dậm giáo",
-          "co_goc": [36, 48],
-          "so_khung": 16,
-          "dong_tac": [
-            {
-              "ten": "Đứng thở",
-              "khung": 8,
-              "ms": 190,
-              "lap": true
-            },
-            {
-              "ten": "Dậm giáo",
-              "khung": 8,
-              "ms": 120,
-              "lap": true
-            }
-          ],
-          "ngay": "2026-12-25"
         }
       ]
     },
@@ -2671,41 +2586,6 @@
         }
       ]
     },
-    "NPC-07-DT": {
-      "doi_tuong": "Trạm trưởng Tống Vân Hạc: đứng thở + soi đèn",
-      "nhom": "NPC",
-      "hien_tai": {
-        "anh": "NPC-07-DT/hien-tai.png",
-        "chu_thich": "hình đã duyệt đang dùng trong game, một khung đứng yên",
-        "co_goc": [36, 42],
-        "so_khung": 1
-      },
-      "phuong_an": [
-        {
-          "chu": "T",
-          "ten": "nhiều khung",
-          "anh": "NPC-07-DT/T.png",
-          "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung soi đèn",
-          "co_goc": [36, 42],
-          "so_khung": 16,
-          "dong_tac": [
-            {
-              "ten": "Đứng thở",
-              "khung": 8,
-              "ms": 190,
-              "lap": true
-            },
-            {
-              "ten": "Soi đèn",
-              "khung": 8,
-              "ms": 150,
-              "lap": true
-            }
-          ],
-          "ngay": "2026-12-25"
-        }
-      ]
-    },
     "NPC-08": {
       "phuong_an": [
         {
@@ -2716,41 +2596,6 @@
           "co_goc": [36, 42],
           "so_khung": 1,
           "ngay": "2026-12-05"
-        }
-      ]
-    },
-    "NPC-08-DT": {
-      "doi_tuong": "Lái buôn Phó Quang: đứng thở + tung đồng tiền",
-      "nhom": "NPC",
-      "hien_tai": {
-        "anh": "NPC-08-DT/hien-tai.png",
-        "chu_thich": "hình đã duyệt đang dùng trong game, một khung đứng yên",
-        "co_goc": [36, 42],
-        "so_khung": 1
-      },
-      "phuong_an": [
-        {
-          "chu": "T",
-          "ten": "nhiều khung",
-          "anh": "NPC-08-DT/T.png",
-          "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung tung đồng tiền",
-          "co_goc": [36, 42],
-          "so_khung": 16,
-          "dong_tac": [
-            {
-              "ten": "Đứng thở",
-              "khung": 8,
-              "ms": 190,
-              "lap": true
-            },
-            {
-              "ten": "Tung đồng tiền",
-              "khung": 8,
-              "ms": 110,
-              "lap": true
-            }
-          ],
-          "ngay": "2026-12-25"
         }
       ]
     },
@@ -2767,41 +2612,6 @@
         }
       ]
     },
-    "NPC-09-DT": {
-      "doi_tuong": "Thợ rèn Hồ Thiết: đứng thở + rèn sắt",
-      "nhom": "NPC",
-      "hien_tai": {
-        "anh": "NPC-09-DT/hien-tai.png",
-        "chu_thich": "hình đã duyệt đang dùng trong game, một khung đứng yên",
-        "co_goc": [36, 42],
-        "so_khung": 1
-      },
-      "phuong_an": [
-        {
-          "chu": "T",
-          "ten": "nhiều khung",
-          "anh": "NPC-09-DT/T.png",
-          "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung rèn sắt",
-          "co_goc": [54, 48],
-          "so_khung": 16,
-          "dong_tac": [
-            {
-              "ten": "Đứng thở",
-              "khung": 8,
-              "ms": 190,
-              "lap": true
-            },
-            {
-              "ten": "Rèn sắt",
-              "khung": 8,
-              "ms": 95,
-              "lap": true
-            }
-          ],
-          "ngay": "2026-12-25"
-        }
-      ]
-    },
     "NPC-10": {
       "phuong_an": [
         {
@@ -2812,41 +2622,6 @@
           "co_goc": [36, 42],
           "so_khung": 1,
           "ngay": "2026-12-05"
-        }
-      ]
-    },
-    "NPC-10-DT": {
-      "doi_tuong": "Trạm trưởng Thôi Tuyết Phong: đứng thở + soi đèn",
-      "nhom": "NPC",
-      "hien_tai": {
-        "anh": "NPC-10-DT/hien-tai.png",
-        "chu_thich": "hình đã duyệt đang dùng trong game, một khung đứng yên",
-        "co_goc": [36, 42],
-        "so_khung": 1
-      },
-      "phuong_an": [
-        {
-          "chu": "T",
-          "ten": "nhiều khung",
-          "anh": "NPC-10-DT/T.png",
-          "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung soi đèn",
-          "co_goc": [36, 42],
-          "so_khung": 16,
-          "dong_tac": [
-            {
-              "ten": "Đứng thở",
-              "khung": 8,
-              "ms": 190,
-              "lap": true
-            },
-            {
-              "ten": "Soi đèn",
-              "khung": 8,
-              "ms": 150,
-              "lap": true
-            }
-          ],
-          "ngay": "2026-12-25"
         }
       ]
     },
@@ -2863,41 +2638,6 @@
         }
       ]
     },
-    "NPC-11-DT": {
-      "doi_tuong": "Lái buôn Kỳ Thiên Lộc: đứng thở + tung đồng tiền",
-      "nhom": "NPC",
-      "hien_tai": {
-        "anh": "NPC-11-DT/hien-tai.png",
-        "chu_thich": "hình đã duyệt đang dùng trong game, một khung đứng yên",
-        "co_goc": [36, 42],
-        "so_khung": 1
-      },
-      "phuong_an": [
-        {
-          "chu": "T",
-          "ten": "nhiều khung",
-          "anh": "NPC-11-DT/T.png",
-          "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung tung đồng tiền",
-          "co_goc": [36, 42],
-          "so_khung": 16,
-          "dong_tac": [
-            {
-              "ten": "Đứng thở",
-              "khung": 8,
-              "ms": 190,
-              "lap": true
-            },
-            {
-              "ten": "Tung đồng tiền",
-              "khung": 8,
-              "ms": 110,
-              "lap": true
-            }
-          ],
-          "ngay": "2026-12-25"
-        }
-      ]
-    },
     "NPC-12": {
       "phuong_an": [
         {
@@ -2908,41 +2648,6 @@
           "co_goc": [36, 42],
           "so_khung": 1,
           "ngay": "2026-12-05"
-        }
-      ]
-    },
-    "NPC-12-DT": {
-      "doi_tuong": "Thợ rèn Lô Băng Thiết: đứng thở + rèn sắt",
-      "nhom": "NPC",
-      "hien_tai": {
-        "anh": "NPC-12-DT/hien-tai.png",
-        "chu_thich": "hình đã duyệt đang dùng trong game, một khung đứng yên",
-        "co_goc": [36, 42],
-        "so_khung": 1
-      },
-      "phuong_an": [
-        {
-          "chu": "T",
-          "ten": "nhiều khung",
-          "anh": "NPC-12-DT/T.png",
-          "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung rèn sắt",
-          "co_goc": [54, 48],
-          "so_khung": 16,
-          "dong_tac": [
-            {
-              "ten": "Đứng thở",
-              "khung": 8,
-              "ms": 190,
-              "lap": true
-            },
-            {
-              "ten": "Rèn sắt",
-              "khung": 8,
-              "ms": 95,
-              "lap": true
-            }
-          ],
-          "ngay": "2026-12-25"
         }
       ]
     },
@@ -2959,41 +2664,6 @@
         }
       ]
     },
-    "NPC-13-DT": {
-      "doi_tuong": "Thủ môn Huyền Cơ: đứng thở + soi đèn",
-      "nhom": "NPC",
-      "hien_tai": {
-        "anh": "NPC-13-DT/hien-tai.png",
-        "chu_thich": "hình đã duyệt đang dùng trong game, một khung đứng yên",
-        "co_goc": [36, 42],
-        "so_khung": 1
-      },
-      "phuong_an": [
-        {
-          "chu": "T",
-          "ten": "nhiều khung",
-          "anh": "NPC-13-DT/T.png",
-          "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung soi đèn",
-          "co_goc": [36, 42],
-          "so_khung": 16,
-          "dong_tac": [
-            {
-              "ten": "Đứng thở",
-              "khung": 8,
-              "ms": 190,
-              "lap": true
-            },
-            {
-              "ten": "Soi đèn",
-              "khung": 8,
-              "ms": 150,
-              "lap": true
-            }
-          ],
-          "ngay": "2026-12-25"
-        }
-      ]
-    },
     "NPC-14": {
       "phuong_an": [
         {
@@ -3004,41 +2674,6 @@
           "co_goc": [36, 42],
           "so_khung": 1,
           "ngay": "2026-12-05"
-        }
-      ]
-    },
-    "NPC-14-DT": {
-      "doi_tuong": "Đan sư Mộc Diên: đứng thở + quạt lò",
-      "nhom": "NPC",
-      "hien_tai": {
-        "anh": "NPC-14-DT/hien-tai.png",
-        "chu_thich": "hình đã duyệt đang dùng trong game, một khung đứng yên",
-        "co_goc": [36, 42],
-        "so_khung": 1
-      },
-      "phuong_an": [
-        {
-          "chu": "T",
-          "ten": "nhiều khung",
-          "anh": "NPC-14-DT/T.png",
-          "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung quạt lò",
-          "co_goc": [36, 42],
-          "so_khung": 16,
-          "dong_tac": [
-            {
-              "ten": "Đứng thở",
-              "khung": 8,
-              "ms": 190,
-              "lap": true
-            },
-            {
-              "ten": "Quạt lò",
-              "khung": 8,
-              "ms": 120,
-              "lap": true
-            }
-          ],
-          "ngay": "2026-12-25"
         }
       ]
     },
@@ -3055,41 +2690,6 @@
         }
       ]
     },
-    "NPC-15-DT": {
-      "doi_tuong": "Phù sư Tô Linh Ấn: đứng thở + vẽ phù",
-      "nhom": "NPC",
-      "hien_tai": {
-        "anh": "NPC-15-DT/hien-tai.png",
-        "chu_thich": "hình đã duyệt đang dùng trong game, một khung đứng yên",
-        "co_goc": [36, 42],
-        "so_khung": 1
-      },
-      "phuong_an": [
-        {
-          "chu": "T",
-          "ten": "nhiều khung",
-          "anh": "NPC-15-DT/T.png",
-          "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung vẽ phù",
-          "co_goc": [36, 42],
-          "so_khung": 16,
-          "dong_tac": [
-            {
-              "ten": "Đứng thở",
-              "khung": 8,
-              "ms": 190,
-              "lap": true
-            },
-            {
-              "ten": "Vẽ phù",
-              "khung": 8,
-              "ms": 150,
-              "lap": true
-            }
-          ],
-          "ngay": "2026-12-25"
-        }
-      ]
-    },
     "NPC-16": {
       "phuong_an": [
         {
@@ -3100,41 +2700,6 @@
           "co_goc": [36, 42],
           "so_khung": 1,
           "ngay": "2026-12-21"
-        }
-      ]
-    },
-    "NPC-16-DT": {
-      "doi_tuong": "Thợ rèn Đồng Lão Thiết: đứng thở + rèn sắt",
-      "nhom": "NPC",
-      "hien_tai": {
-        "anh": "NPC-16-DT/hien-tai.png",
-        "chu_thich": "hình đã duyệt đang dùng trong game, một khung đứng yên",
-        "co_goc": [36, 42],
-        "so_khung": 1
-      },
-      "phuong_an": [
-        {
-          "chu": "T",
-          "ten": "nhiều khung",
-          "anh": "NPC-16-DT/T.png",
-          "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung rèn sắt",
-          "co_goc": [54, 48],
-          "so_khung": 16,
-          "dong_tac": [
-            {
-              "ten": "Đứng thở",
-              "khung": 8,
-              "ms": 190,
-              "lap": true
-            },
-            {
-              "ten": "Rèn sắt",
-              "khung": 8,
-              "ms": 95,
-              "lap": true
-            }
-          ],
-          "ngay": "2026-12-25"
         }
       ]
     },
@@ -3151,41 +2716,6 @@
         }
       ]
     },
-    "NPC-17-DT": {
-      "doi_tuong": "Quan úy Ngô Cự: đứng thở + dậm giáo",
-      "nhom": "NPC",
-      "hien_tai": {
-        "anh": "NPC-17-DT/hien-tai.png",
-        "chu_thich": "hình đã duyệt đang dùng trong game, một khung đứng yên",
-        "co_goc": [36, 42],
-        "so_khung": 1
-      },
-      "phuong_an": [
-        {
-          "chu": "T",
-          "ten": "nhiều khung",
-          "anh": "NPC-17-DT/T.png",
-          "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung dậm giáo",
-          "co_goc": [36, 48],
-          "so_khung": 16,
-          "dong_tac": [
-            {
-              "ten": "Đứng thở",
-              "khung": 8,
-              "ms": 190,
-              "lap": true
-            },
-            {
-              "ten": "Dậm giáo",
-              "khung": 8,
-              "ms": 120,
-              "lap": true
-            }
-          ],
-          "ngay": "2026-12-25"
-        }
-      ]
-    },
     "NPC-18": {
       "phuong_an": [
         {
@@ -3196,41 +2726,6 @@
           "co_goc": [36, 42],
           "so_khung": 1,
           "ngay": "2026-12-21"
-        }
-      ]
-    },
-    "NPC-18-DT": {
-      "doi_tuong": "Lái buôn Chu Bách Lượng: đứng thở + tung đồng tiền",
-      "nhom": "NPC",
-      "hien_tai": {
-        "anh": "NPC-18-DT/hien-tai.png",
-        "chu_thich": "hình đã duyệt đang dùng trong game, một khung đứng yên",
-        "co_goc": [36, 42],
-        "so_khung": 1
-      },
-      "phuong_an": [
-        {
-          "chu": "T",
-          "ten": "nhiều khung",
-          "anh": "NPC-18-DT/T.png",
-          "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung tung đồng tiền",
-          "co_goc": [36, 42],
-          "so_khung": 16,
-          "dong_tac": [
-            {
-              "ten": "Đứng thở",
-              "khung": 8,
-              "ms": 190,
-              "lap": true
-            },
-            {
-              "ten": "Tung đồng tiền",
-              "khung": 8,
-              "ms": 110,
-              "lap": true
-            }
-          ],
-          "ngay": "2026-12-25"
         }
       ]
     },
@@ -3247,41 +2742,6 @@
         }
       ]
     },
-    "NPC-19-DT": {
-      "doi_tuong": "Tán tu Đỗ Thập Tam Nương: đứng thở + uống rượu",
-      "nhom": "NPC",
-      "hien_tai": {
-        "anh": "NPC-19-DT/hien-tai.png",
-        "chu_thich": "hình đã duyệt đang dùng trong game, một khung đứng yên",
-        "co_goc": [36, 42],
-        "so_khung": 1
-      },
-      "phuong_an": [
-        {
-          "chu": "T",
-          "ten": "nhiều khung",
-          "anh": "NPC-19-DT/T.png",
-          "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung uống rượu",
-          "co_goc": [36, 42],
-          "so_khung": 16,
-          "dong_tac": [
-            {
-              "ten": "Đứng thở",
-              "khung": 8,
-              "ms": 190,
-              "lap": true
-            },
-            {
-              "ten": "Uống rượu",
-              "khung": 8,
-              "ms": 160,
-              "lap": true
-            }
-          ],
-          "ngay": "2026-12-25"
-        }
-      ]
-    },
     "NPC-20": {
       "phuong_an": [
         {
@@ -3292,41 +2752,6 @@
           "co_goc": [36, 42],
           "so_khung": 1,
           "ngay": "2026-12-21"
-        }
-      ]
-    },
-    "NPC-20-DT": {
-      "doi_tuong": "Người xem cờ Đoan Mộc Thu: đứng thở + đặt quân cờ",
-      "nhom": "NPC",
-      "hien_tai": {
-        "anh": "NPC-20-DT/hien-tai.png",
-        "chu_thich": "hình đã duyệt đang dùng trong game, một khung đứng yên",
-        "co_goc": [36, 42],
-        "so_khung": 1
-      },
-      "phuong_an": [
-        {
-          "chu": "T",
-          "ten": "nhiều khung",
-          "anh": "NPC-20-DT/T.png",
-          "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung đặt quân cờ",
-          "co_goc": [36, 42],
-          "so_khung": 16,
-          "dong_tac": [
-            {
-              "ten": "Đứng thở",
-              "khung": 8,
-              "ms": 190,
-              "lap": true
-            },
-            {
-              "ten": "Đặt quân cờ",
-              "khung": 8,
-              "ms": 170,
-              "lap": true
-            }
-          ],
-          "ngay": "2026-12-25"
         }
       ]
     },
@@ -17676,6 +17101,1181 @@
           "chu_thich": "thợ rèn bến nước: khăn vảy giao long đuôi vây cá, râu dài xanh bạc, tạp dề da cá, lưỡi kiếm nung lửa xanh, chậu lửa ma",
           "co_goc": [128, 128],
           "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TOC-15": {
+      "doi_tuong": "Kiểu tóc phi tiên kế (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TOC-15/T.png",
+          "chu_thich": "búi giữa, hai quai tóc uốn như cánh bướm, lược vàng đính ngọc đỏ, chuỗi hạt rủ hai bên. Khung 40x52: đứng 4, đi phải 6, đi lên 6; màu tóc và dây đổi theo người chơi",
+          "co_goc": [40, 52],
+          "so_khung": 16,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TOC-16": {
+      "doi_tuong": "Kiểu tóc song đuôi nơ lụa (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TOC-16/T.png",
+          "chu_thich": "hai đuôi buộc cao hai bên bằng nơ lụa to, mái thưa. Khung 40x52: đứng 4, đi phải 6, đi lên 6; màu tóc và dây đổi theo người chơi",
+          "co_goc": [40, 52],
+          "so_khung": 16,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TOC-17": {
+      "doi_tuong": "Kiểu tóc gợn sóng vòng hoa (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TOC-17/T.png",
+          "chu_thich": "tóc xoã uốn sóng rộng, vòng hoa lá quanh đầu. Khung 40x52: đứng 4, đi phải 6, đi lên 6; màu tóc và dây đổi theo người chơi",
+          "co_goc": [40, 52],
+          "so_khung": 16,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TOC-18": {
+      "doi_tuong": "Kiểu tóc cuồng phát (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TOC-18/T.png",
+          "chu_thich": "bờm dài rối, lọn nhọn chĩa trên đỉnh và đâm ra hai bên. Khung 40x52: đứng 4, đi phải 6, đi lên 6; màu tóc và dây đổi theo người chơi",
+          "co_goc": [40, 52],
+          "so_khung": 16,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TOC-19": {
+      "doi_tuong": "Kiểu tóc kim quan ngọc (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TOC-19/T.png",
+          "chu_thich": "kim quan bo tròn ôm búi, trâm ngang, ngọc đỏ; tóc dài và hai dải tua. Khung 40x52: đứng 4, đi phải 6, đi lên 6; màu tóc và dây đổi theo người chơi",
+          "co_goc": [40, 52],
+          "so_khung": 16,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TOC-20": {
+      "doi_tuong": "Kiểu tóc đuôi ngựa phiêu dật (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TOC-20/T.png",
+          "chu_thich": "đuôi ngựa buộc cao dài quá lưng, hai dây lụa bay theo. Khung 40x52: đứng 4, đi phải 6, đi lên 6; màu tóc và dây đổi theo người chơi",
+          "co_goc": [40, 52],
+          "so_khung": 16,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MAT-13": {
+      "doi_tuong": "Khuôn mặt lôi văn (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MAT-13/T.png",
+          "chu_thich": "tia sét vàng giữa trán, vệt vàng dưới đuôi mắt, mày xếch. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
+          "co_goc": [24, 26],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MAT-14": {
+      "doi_tuong": "Khuôn mặt điệp trang (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MAT-14/T.png",
+          "chu_thich": "phấn mắt hồng toả lên đuôi mày, ấn vàng giữa mày, hạt vàng dưới mắt, má ửng. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
+          "co_goc": [24, 26],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MAT-15": {
+      "doi_tuong": "Khuôn mặt hồ mị (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MAT-15/T.png",
+          "chu_thich": "kẻ mắt đỏ hất lên, ấn lửa giữa trán, môi cười lộ một răng nanh. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
+          "co_goc": [24, 26],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MAT-16": {
+      "doi_tuong": "Khuôn mặt độc nhãn (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MAT-16/T.png",
+          "chu_thich": "bịt mắt da nâu một bên, dây chéo qua trán, mày rậm. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
+          "co_goc": [24, 26],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MAT-17": {
+      "doi_tuong": "Khuôn mặt râu quai nón (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MAT-17/T.png",
+          "chu_thich": "râu ôm kín hàm từ tóc mai xuống cằm, chừa miệng, mày rậm. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
+          "co_goc": [24, 26],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MAT-18": {
+      "doi_tuong": "Khuôn mặt bán diện ma văn (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MAT-18/T.png",
+          "chu_thich": "hoa văn đỏ sẫm bò khắp một bên mặt, từ trán qua mắt xuống hàm. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
+          "co_goc": [24, 26],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "PK-07": {
+      "doi_tuong": "Phụ kiện Linh hồ tai đuôi (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "PK-07/T.png",
+          "chu_thich": "đuôi hồ ly xù chót trắng cong sau lưng, hai tai nhọn nhô khỏi tóc. Khung 40x52, nam rồi nữ: đứng 4, đi phải 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 32,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "PK-08": {
+      "doi_tuong": "Phụ kiện Linh vũ dực (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "PK-08/T.png",
+          "chu_thich": "đôi cánh lông vũ sau lưng, chót lông xanh, vỗ nhẹ theo nhịp. Khung 40x52, nam rồi nữ: đứng 4, đi phải 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 32,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "PK-09": {
+      "doi_tuong": "Phụ kiện Khăn quàng lữ khách (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "PK-09/T.png",
+          "chu_thich": "khăn quấn hai vòng quanh cổ, đuôi khăn có sọc bay sau lưng. Khung 40x52, nam rồi nữ: đứng 4, đi phải 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 32,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "PK-10": {
+      "doi_tuong": "Phụ kiện Hồ lô tửu (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "PK-10/T.png",
+          "chu_thich": "hồ lô rượu hai bầu treo bên hông, dây đỏ thắt eo bầu. Khung 40x52, nam rồi nữ: đứng 4, đi phải 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 32,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MDA-01": {
+      "doi_tuong": "Tông da hồng đào (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MDA-01/T.png",
+          "chu_thich": "da ửng hồng khoẻ khoắn, ấm hơn tông hồng nhạt. Khung 40x52, nam rồi nữ: đứng 4, đi phải 6; đổi màu mặt, cổ, tay",
+          "co_goc": [40, 52],
+          "so_khung": 20,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MDA-02": {
+      "doi_tuong": "Tông da ô liu (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MDA-02/T.png",
+          "chu_thich": "da ngả vàng xanh, trầm hơn lúa chín. Khung 40x52, nam rồi nữ: đứng 4, đi phải 6; đổi màu mặt, cổ, tay",
+          "co_goc": [40, 52],
+          "so_khung": 20,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MDA-03": {
+      "doi_tuong": "Tông da hàn ngọc (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MDA-03/T.png",
+          "chu_thich": "da trắng xanh lạnh như ngọc, hợp người tu băng. Khung 40x52, nam rồi nữ: đứng 4, đi phải 6; đổi màu mặt, cổ, tay",
+          "co_goc": [40, 52],
+          "so_khung": 20,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MDA-04": {
+      "doi_tuong": "Tông da tử yên (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MDA-04/T.png",
+          "chu_thich": "da tím khói, hợp ma tu, yêu tu. Khung 40x52, nam rồi nữ: đứng 4, đi phải 6; đổi màu mặt, cổ, tay",
+          "co_goc": [40, 52],
+          "so_khung": 20,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "YP-13": {
+      "doi_tuong": "Y phục: Kiếm khách kình trang (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-13/T.png",
+          "chu_thich": "áo ngắn trên quần dài, giáp vai một bên, đai da chéo ngực, bao tay khoá vàng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "YP-14": {
+      "doi_tuong": "Y phục: Long văn cẩm bào (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-14/T.png",
+          "chu_thich": "rồng vàng bò trên vạt trước, rồng cuộn tròn sau lưng, gấu chỉ vàng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "YP-15": {
+      "doi_tuong": "Y phục: Bách điệp quần (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-15/T.png",
+          "chu_thich": "hồng ngả dần sang tím ở gấu và tay, bướm trắng đậu trên vạt, nơ lụa sau lưng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "YP-16": {
+      "doi_tuong": "Y phục: Phượng vũ hà y (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-16/T.png",
+          "chu_thich": "vạt ba tầng lông phượng chót vàng, sau lưng buông ba lông đuôi có mắt. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "YP-17": {
+      "doi_tuong": "Y phục: Mặc trúc trường sam (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-17/T.png",
+          "chu_thich": "áo trắng vẽ thân trúc bằng mực, gấu và ống tay loang mực. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "YP-18": {
+      "doi_tuong": "Y phục: Tinh hà đạo bào (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-18/T.png",
+          "chu_thich": "nền trời đêm, dải ngân hà vắt chéo vạt, sao rải; sau lưng trăng khuyết vàng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MU-05": {
+      "doi_tuong": "Mũ: Nón rủ màn lụa (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-05/T.png",
+          "chu_thich": "nón đan rộng vành, màn lụa rủ quanh, vén hở trước mặt. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MU-06": {
+      "doi_tuong": "Mũ: Phượng quan (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-06/T.png",
+          "chu_thich": "mũ đỏ có phượng vàng xoè cánh, chuỗi ngọc rủ hai bên thái dương. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MU-07": {
+      "doi_tuong": "Mũ: Mạt ngạch ngọc (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-07/T.png",
+          "chu_thich": "dải lụa trắng buộc trán có ngọc xanh, hai đuôi buông sau gáy. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MU-08": {
+      "doi_tuong": "Mũ: Mũ trùm dạ hành (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-08/T.png",
+          "chu_thich": "mũ trùm kín đầu, viền đỏ quanh mặt, khuy vàng dưới cằm. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "AC-05": {
+      "doi_tuong": "Áo choàng: Hạc vũ sưởng (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-05/T.png",
+          "chu_thich": "lông hạc trắng xếp lớp, hàng lông cuối đen, cổ lông. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "AC-06": {
+      "doi_tuong": "Áo choàng: Viêm vân phi phong (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-06/T.png",
+          "chu_thich": "nền đen, lửa bốc từ gấu, tàn lửa bay trên lưng, cổ dựng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HAI-10": {
+      "doi_tuong": "Hài: Hài thêu hoa (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HAI-10/T.png",
+          "chu_thich": "hài lụa mũi cong, hoa thêu ở mu. Cắt phần chân 28x24: đi xuống 6, đi phải 6, chạy phải 6, mặc áo vải ngắn",
+          "co_goc": [28, 24],
+          "so_khung": 18,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HAI-11": {
+      "doi_tuong": "Hài: Hài phi vũ (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HAI-11/T.png",
+          "chu_thich": "ống bó, đôi cánh trắng nhỏ ở cổ chân. Cắt phần chân 28x24: đi xuống 6, đi phải 6, chạy phải 6, mặc áo vải ngắn",
+          "co_goc": [28, 24],
+          "so_khung": 18,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NPC-01-DT": {
+      "doi_tuong": "Trưởng trấn Lâm Thanh Tùng: đứng thở + vuốt râu",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-01-DT/hien-tai.png",
+        "chu_thich": "hình đã duyệt đang dùng trong game, một khung đứng yên",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-01-DT/T.png",
+          "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung vuốt râu",
+          "co_goc": [36, 42],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Vuốt râu",
+              "khung": 8,
+              "ms": 150,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NPC-02-DT": {
+      "doi_tuong": "Dược sư Hà lão: đứng thở + rót thuốc",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-02-DT/hien-tai.png",
+        "chu_thich": "hình đã duyệt đang dùng trong game, một khung đứng yên",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-02-DT/T.png",
+          "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung rót thuốc",
+          "co_goc": [36, 42],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Rót thuốc",
+              "khung": 8,
+              "ms": 150,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NPC-03-DT": {
+      "doi_tuong": "Thợ rèn Thiết Ngưu: đứng thở + rèn sắt",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-03-DT/hien-tai.png",
+        "chu_thich": "hình đã duyệt đang dùng trong game, một khung đứng yên",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-03-DT/T.png",
+          "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung rèn sắt",
+          "co_goc": [54, 48],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Rèn sắt",
+              "khung": 8,
+              "ms": 95,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NPC-05-DT": {
+      "doi_tuong": "Lái buôn Mạc Thông: đứng thở + tung đồng tiền",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-05-DT/hien-tai.png",
+        "chu_thich": "hình đã duyệt đang dùng trong game, một khung đứng yên",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-05-DT/T.png",
+          "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung tung đồng tiền",
+          "co_goc": [36, 42],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Tung đồng tiền",
+              "khung": 8,
+              "ms": 110,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NPC-06-DT": {
+      "doi_tuong": "Trạm úy Lôi Báo: đứng thở + dậm giáo",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-06-DT/hien-tai.png",
+        "chu_thich": "hình đã duyệt đang dùng trong game, một khung đứng yên",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-06-DT/T.png",
+          "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung dậm giáo",
+          "co_goc": [36, 48],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Dậm giáo",
+              "khung": 8,
+              "ms": 120,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NPC-07-DT": {
+      "doi_tuong": "Trạm trưởng Tống Vân Hạc: đứng thở + soi đèn",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-07-DT/hien-tai.png",
+        "chu_thich": "hình đã duyệt đang dùng trong game, một khung đứng yên",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-07-DT/T.png",
+          "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung soi đèn",
+          "co_goc": [36, 42],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Soi đèn",
+              "khung": 8,
+              "ms": 150,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NPC-08-DT": {
+      "doi_tuong": "Lái buôn Phó Quang: đứng thở + tung đồng tiền",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-08-DT/hien-tai.png",
+        "chu_thich": "hình đã duyệt đang dùng trong game, một khung đứng yên",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-08-DT/T.png",
+          "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung tung đồng tiền",
+          "co_goc": [36, 42],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Tung đồng tiền",
+              "khung": 8,
+              "ms": 110,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NPC-09-DT": {
+      "doi_tuong": "Thợ rèn Hồ Thiết: đứng thở + rèn sắt",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-09-DT/hien-tai.png",
+        "chu_thich": "hình đã duyệt đang dùng trong game, một khung đứng yên",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-09-DT/T.png",
+          "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung rèn sắt",
+          "co_goc": [54, 48],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Rèn sắt",
+              "khung": 8,
+              "ms": 95,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NPC-10-DT": {
+      "doi_tuong": "Trạm trưởng Thôi Tuyết Phong: đứng thở + soi đèn",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-10-DT/hien-tai.png",
+        "chu_thich": "hình đã duyệt đang dùng trong game, một khung đứng yên",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-10-DT/T.png",
+          "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung soi đèn",
+          "co_goc": [36, 42],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Soi đèn",
+              "khung": 8,
+              "ms": 150,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NPC-11-DT": {
+      "doi_tuong": "Lái buôn Kỳ Thiên Lộc: đứng thở + tung đồng tiền",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-11-DT/hien-tai.png",
+        "chu_thich": "hình đã duyệt đang dùng trong game, một khung đứng yên",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-11-DT/T.png",
+          "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung tung đồng tiền",
+          "co_goc": [36, 42],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Tung đồng tiền",
+              "khung": 8,
+              "ms": 110,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NPC-12-DT": {
+      "doi_tuong": "Thợ rèn Lô Băng Thiết: đứng thở + rèn sắt",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-12-DT/hien-tai.png",
+        "chu_thich": "hình đã duyệt đang dùng trong game, một khung đứng yên",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-12-DT/T.png",
+          "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung rèn sắt",
+          "co_goc": [54, 48],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Rèn sắt",
+              "khung": 8,
+              "ms": 95,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NPC-13-DT": {
+      "doi_tuong": "Thủ môn Huyền Cơ: đứng thở + soi đèn",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-13-DT/hien-tai.png",
+        "chu_thich": "hình đã duyệt đang dùng trong game, một khung đứng yên",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-13-DT/T.png",
+          "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung soi đèn",
+          "co_goc": [36, 42],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Soi đèn",
+              "khung": 8,
+              "ms": 150,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NPC-14-DT": {
+      "doi_tuong": "Đan sư Mộc Diên: đứng thở + quạt lò",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-14-DT/hien-tai.png",
+        "chu_thich": "hình đã duyệt đang dùng trong game, một khung đứng yên",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-14-DT/T.png",
+          "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung quạt lò",
+          "co_goc": [36, 42],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Quạt lò",
+              "khung": 8,
+              "ms": 120,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NPC-15-DT": {
+      "doi_tuong": "Phù sư Tô Linh Ấn: đứng thở + vẽ phù",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-15-DT/hien-tai.png",
+        "chu_thich": "hình đã duyệt đang dùng trong game, một khung đứng yên",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-15-DT/T.png",
+          "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung vẽ phù",
+          "co_goc": [36, 42],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Vẽ phù",
+              "khung": 8,
+              "ms": 150,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NPC-16-DT": {
+      "doi_tuong": "Thợ rèn Đồng Lão Thiết: đứng thở + rèn sắt",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-16-DT/hien-tai.png",
+        "chu_thich": "hình đã duyệt đang dùng trong game, một khung đứng yên",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-16-DT/T.png",
+          "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung rèn sắt",
+          "co_goc": [54, 48],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Rèn sắt",
+              "khung": 8,
+              "ms": 95,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NPC-17-DT": {
+      "doi_tuong": "Quan úy Ngô Cự: đứng thở + dậm giáo",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-17-DT/hien-tai.png",
+        "chu_thich": "hình đã duyệt đang dùng trong game, một khung đứng yên",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-17-DT/T.png",
+          "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung dậm giáo",
+          "co_goc": [36, 48],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Dậm giáo",
+              "khung": 8,
+              "ms": 120,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NPC-18-DT": {
+      "doi_tuong": "Lái buôn Chu Bách Lượng: đứng thở + tung đồng tiền",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-18-DT/hien-tai.png",
+        "chu_thich": "hình đã duyệt đang dùng trong game, một khung đứng yên",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-18-DT/T.png",
+          "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung tung đồng tiền",
+          "co_goc": [36, 42],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Tung đồng tiền",
+              "khung": 8,
+              "ms": 110,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NPC-19-DT": {
+      "doi_tuong": "Tán tu Đỗ Thập Tam Nương: đứng thở + uống rượu",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-19-DT/hien-tai.png",
+        "chu_thich": "hình đã duyệt đang dùng trong game, một khung đứng yên",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-19-DT/T.png",
+          "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung uống rượu",
+          "co_goc": [36, 42],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Uống rượu",
+              "khung": 8,
+              "ms": 160,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NPC-20-DT": {
+      "doi_tuong": "Người xem cờ Đoan Mộc Thu: đứng thở + đặt quân cờ",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-20-DT/hien-tai.png",
+        "chu_thich": "hình đã duyệt đang dùng trong game, một khung đứng yên",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-20-DT/T.png",
+          "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung đặt quân cờ",
+          "co_goc": [36, 42],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Đặt quân cờ",
+              "khung": 8,
+              "ms": 170,
+              "lap": true
+            }
+          ],
           "ngay": "2026-12-25"
         }
       ]
