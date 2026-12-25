@@ -474,7 +474,7 @@ function suTuHong(k) {
 }
 
 /** HU-57 Cầm Long Khấu: cánh tay VẢY SẮT vươn dài, năm ngón như gọng kìm chụp lấy CỔ TAY địch, chốt khoá sập lại rồi giật về. */
-function camLongKhau(k) {
+function camLongKhau(k, nguoi = true) {
   const m = new Man(128, 132);
   const [ox, oy] = [4, 66];
   const px = [16, 34, 56, 66, 66, 48, 30, 26][k]; // vị trí lòng bàn tay
@@ -488,7 +488,7 @@ function camLongKhau(k) {
     [0, 0x1c2830, 255],
   ];
   // cổ tay địch: cẳng tay dựng đứng, nắm tay phía trên
-  const dich = k >= 2;
+  const dich = nguoi && k >= 2; // bản cho game không vẽ tay địch: gọng kìm chụp thẳng vào quái thật
   const x0 = k === 2 ? 91 : tx;
   const nghieng = k >= 5 ? 0.22 : 0;
   if (dich) {
@@ -1785,7 +1785,7 @@ function bachCotHongNhan(k) {
 }
 
 /** HU-78 Nhiếp Hồn Đoạt Phách: đôi MẮT mở, vòng thôi miên lồng nhau chụp tới; hồn bị RÚT khỏi thân, kéo dài vào mắt; người còn đứng như tượng gỗ. */
-function nhiepHonDoatPhach(k) {
+function nhiepHonDoatPhach(k, nguoi = true) {
   const m = new Man(120, 156);
   const [mx, my, tx, dat] = [18, 60, 94, 112];
   const mo = [0.35, 1, 1, 1, 1, 1, 0.5, 0][k];
@@ -1807,8 +1807,8 @@ function nhiepHonDoatPhach(k) {
         (k === 5 ? 0.6 : 1) * (1 - t * 0.35),
       );
     }
-  // thân địch: da màu gỗ, đứng thẳng đơ, vân gỗ lan dần
-  if (k >= 1) {
+  // thân địch: da màu gỗ, đứng thẳng đơ, vân gỗ lan dần (bản cho game bỏ: hồn rút ra từ chỗ quái thật đứng)
+  if (nguoi && k >= 1) {
     const go = [0, 0, 0.3, 0.6, 1, 1, 1, 1][k];
     const a = [0, 1, 1, 1, 1, 1, 0.85, 0.4][k];
     const n = new Man(m.w, m.h);
@@ -2011,6 +2011,12 @@ export const HU_VO_SAC = {
     so_khung: 8,
     neo: [4, 66],
     ve: camLongKhau,
+    u: {
+      ten: "bản cho game: bỏ người mẫu",
+      ve: (k) => camLongKhau(k, false),
+      chu_thich:
+        "Như bản T nhưng KHÔNG vẽ sẵn tay địch: cánh tay vảy sắt vươn ra, năm ngón khép như gọng kìm chụp vào quái thật, chốt khoá sập rồi giật về",
+    },
     chu_thich:
       "Cầm Long Khấu (Vô sắc, cone): VẼ RIÊNG: cánh tay vảy sắt vươn ra, năm ngón như gọng kìm khoá cổ tay địch, ấn quyết trên tay địch vỡ, rồi giật về",
   },
@@ -2056,6 +2062,12 @@ export const HU_VO_SAC = {
     so_khung: 8,
     neo: [6, 78],
     ve: nhiepHonDoatPhach,
+    u: {
+      ten: "bản cho game: bỏ người mẫu",
+      ve: (k) => nhiepHonDoatPhach(k, false),
+      chu_thich:
+        "Như bản T nhưng KHÔNG vẽ sẵn thân địch: đôi mắt mở, vòng thôi miên chụp tới, hồn bị rút từ chỗ quái thật đứng kéo dài vào mắt",
+    },
     chu_thich:
       "Nhiếp Hồn Đoạt Phách (Vô sắc, cone): VẼ RIÊNG: đôi mắt mở, vòng thôi miên chụp tới, hồn bị rút khỏi thân kéo vào mắt; thân còn lại đứng như tượng gỗ, mang dấu hồn",
   },

@@ -150,6 +150,12 @@ describe("kiểu tóc 45-48", () => {
       expect(Math.max(...c.map((q) => q[1])), d).toBeLessThanOrEqual(0);
     }
     expect(cua(truoc(S, 45), "GOLD").length).toBeGreaterThanOrEqual(4);
+    // lông cánh xếp tầng: chót vàng mỗi bên tách thành bậc, và chót không vút cao như sừng
+    for (const s of [-1, 1]) {
+      const chot = cua(sau(S, 45), "GOLD").filter((q) => (q[0] + 0.5) * s > R);
+      expect(cum(chot)).toBeGreaterThanOrEqual(2);
+      expect(Math.min(...chot.map((q) => q[1]))).toBeGreaterThan(-R * 1.4);
+    }
     // 46: ván phẳng rộng hơn đầu nằm trên cùng; chuỗi ngọc hai bên rủ thấp hơn ván, không chuỗi nào ở giữa
     for (const p of [truoc(S, 46), sau(S, 46)]) {
       const y0 = Math.min(...p.map((q) => q[1]));
@@ -215,7 +221,7 @@ describe("khuôn mặt 43-46", () => {
     expect(sao).toHaveLength(7);
     for (const p of sao) expect(sao.some((q) => Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]) === 1)).toBe(false); // prettier-ignore
     expect(ben(sao.filter((q) => q[1] > 0))[0]).toBe(0);
-    // 45: cánh đỏ cân hai mắt, có cả phía trên lẫn phía dưới mắt; thân vàng ở giữa
+    // 45: cánh bướm đỏ cân hai bên trán, má hồng dưới mắt cân hai bên; thân vàng ở giữa
     const canh = cua(mat(S, 45), "LIP").filter((q) => Math.abs(q[0] + 0.5) > 2);
     for (const p of [canh.filter((q) => q[1] < -1), canh.filter((q) => q[1] > 0)]) {
       expect(ben(p)[0]).toBe(ben(p)[1]);
@@ -366,6 +372,9 @@ describe("ngoại hình vũ khí 32-35", () => {
     // 35: lưỡi trăng chỉ ở một phía cán, mũi nhọn vượt quá lưỡi trăng
     const tr = cua(luoi("35"), "WHITE");
     expect(tr.length).toBeGreaterThanOrEqual(4);
+    // lưỡi đủ to để đọc ra kích: trải ít nhất 7 điểm dọc cán
+    const doc = tr.filter((q) => q[1] < -1).map((q) => q[0]);
+    expect(Math.max(...doc) - Math.min(...doc)).toBeGreaterThanOrEqual(7);
     expect(tr.every((q) => q[1] < 0)).toBe(true);
     expect(Math.max(...luoi("35").map((q) => q[0]))).toBeGreaterThan(Math.max(...tr.map((q) => q[0])) + 1); // prettier-ignore
   });

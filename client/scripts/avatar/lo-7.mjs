@@ -8,7 +8,7 @@ const { HAIR, LIP, MAIN, SUB, GOLD, WHITE, GRIP } = RAMP;
 const du = (n, m) => ((n % m) + m) % m;
 
 export const TOC_LO_7 = {
-  // tóc vuốt ngược, mỗi bên một mảng tóc xẻ bậc vểnh ra như cánh ưng
+  // tóc vuốt ngược, mỗi bên bốn lọn xếp tầng như lông cánh ưng tạt ngang ra sau, chót vàng
   45: {
     ten: "ưng dực phát",
     cho: "nam",
@@ -98,19 +98,31 @@ export const TOC_LO_7 = {
     },
   },
 };
-/** Một cánh tóc liền khối ở phía `s`: mép trên vút lên chót, mép dưới xẻ ba bậc lông; `lui` = dời gốc vào trong (nhìn ngang). */
+/** Một cánh lông ở phía `s`: bốn lông xếp tầng tạt ngang ra sau, lông trên dài nhất, chót vàng; `lui` = dời gốc vào trong (nhìn ngang). */
 function canhToc(k, s, d, lui = 0) {
   const { R } = k;
-  const [g, c] = [0.6 - lui, 1.75 - lui * 0.6];
-  for (let i = Math.round(g * R); i < Math.round(c * R); i++) {
-    const p = (i + 0.5 - g * R) / ((c - g) * R);
-    const tren = lerp(-0.85, -1.35, p);
-    // ba bậc lông: mỗi bậc rủ nhọn dần ra ngoài rồi thụt lên
-    const n = Math.min(2, Math.floor(p * 3));
-    const duoi = [0.35, -0.1, -0.55][n] + (p * 3 - n) * 0.25;
-    for (let j = Math.round(tren * R); j < Math.round(duoi * R); j++) {
-      const q = (j / R - tren) / (duoi - tren);
-      cham(k, 0, 0, HAIR, q < 0.25 ? 0 : q < 0.65 ? 1 : 2, d, s > 0 ? i : -1 - i, j);
+  const day = Math.max(2, Math.round(R * 0.32));
+  for (let n = 0; n < 4; n++) {
+    const [g, c] = [0.55 - lui, [1.7, 1.7, 1.6, 1.3][n] - lui * 0.7];
+    const [a, b] = [Math.round(g * R), Math.round(c * R)];
+    for (let i = a; i < b; i++) {
+      const p = (i + 0.5 - a) / (b - a);
+      // lông trên hơi vểnh, các lông dưới rủ dần
+      const y = Math.round((-0.98 + (n - 1) * 0.12 * p) * R) + n * day;
+      const chot = i >= b - 2;
+      for (let j = 0; j < day; j++) {
+        if (i === b - 1 && j) continue;
+        cham(
+          k,
+          0,
+          0,
+          chot ? GOLD : HAIR,
+          chot ? j : j ? 2 : n ? 0 : 1,
+          d - n * 0.05,
+          s > 0 ? i : -1 - i,
+          y + j,
+        );
+      }
     }
   }
 }
@@ -182,17 +194,15 @@ export const MAT_LO_7 = {
     mo: 2,
     mi_day: true,
     moi: [[0, 0, 0], [1, 0, 0]], // prettier-ignore
-    // mặt nạ cánh bướm đỏ ôm kín quanh hai mắt, thân vàng giữa mày
+    // bướm đỏ đậu giữa trán (cánh trên to, cánh dưới nhỏ, thân vàng), hai vệt má hồng vểnh như đuôi cánh; trán hẹp nên không ôm quanh mắt
     them(c) {
-      const d = c.day + 1;
-      for (const [x, s] of c.trong) {
-        for (const i of [-1, 0, 1, 2, 3]) c.cham(x + s * i, -2, LIP, i > 1 ? 1 : 0);
-        for (const i of [1, 2, 3]) c.cham(x + s * i, -3, LIP, 1);
-        for (const y of [-1, 0, 1]) c.cham(x + s * 3, y, LIP, 2);
-        for (const i of [0, 1, 2]) c.cham(x + s * i, d, LIP, i ? 1 : 0);
-        c.cham(x + s * 2, d - 1, LIP, 1);
+      const [t, p] = [c.giua[0], c.giua.at(-1)];
+      const canh = c.ngang ? [[t, -1]] : [[t, -1], [p, 1]]; // prettier-ignore
+      for (const [x, s] of canh) {
+        for (const [i, y, r] of [[1, -3, 0], [2, -3, 0], [3, -4, 2], [2, -4, 2], [3, -3, 2], [1, -2, 0], [2, -2, 2], [1, -1, 2]]) c.cham(x + s * i, y, LIP, r); // prettier-ignore
       }
-      for (const x of c.giua) for (const y of [-2, -1, 0]) c.cham(x, y, GOLD, y + 2);
+      for (const x of c.giua) for (const y of [-3, -2, -1]) c.cham(x, y, GOLD, y === -3 ? 0 : 1);
+      for (const [x, s] of c.trong) for (const [i, y] of [[1, 2], [2, 2], [3, 1]]) c.cham(x + s * i, c.day + y - 1, LIP, i > 2 ? 2 : 0); // prettier-ignore
     },
   },
   46: {
@@ -413,11 +423,14 @@ export const KIEM_LO_7 = {
     tua: SUB,
     hinh({ t, s, v, dai }) {
       const a = Math.abs(s);
-      const x = t - dai * 0.44;
-      if (s < -1 && Math.hypot(x, s + 1) < 4.3 && Math.hypot(x, s - 1.6) > 4.1) return Math.hypot(x, s + 1) > 3.2 ? [WHITE, 0] : [MAIN, 0]; // prettier-ignore
+      // lưỡi trăng lớn đặc một bên, bụng áp vào cán, mép ngoài trắng bạc
+      const x = t - dai * 0.4;
+      const ngoai = Math.hypot(x, s + 1);
+      if (s < -1 && ngoai < 5.6 && Math.hypot(x, s - 4.2) > 5.9) return ngoai > 4 ? [WHITE, 0] : [MAIN, x < 0 ? 0 : 1]; // prettier-ignore
       if (v < 0.62) return a < 1.1 ? [GRIP, s < 0 ? 1 : 2] : null;
-      const w = v < 0.72 ? lerp(1.2, 2.6, (v - 0.62) / 0.1) : 2.6 * ((1.06 - v) / 0.34);
-      return a > w ? null : [MAIN, s < 0 ? 0 : 2];
+      // mũi giáo thẳng nhô hẳn qua lưỡi trăng
+      const w = v < 0.72 ? lerp(1.2, 2.5, (v - 0.62) / 0.1) : 2.5 * ((1.08 - v) / 0.36);
+      return a > w ? null : a < 0.5 ? [WHITE, 0] : [MAIN, s < 0 ? 0 : 2];
     },
   },
 };

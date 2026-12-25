@@ -24,7 +24,7 @@ const repo = (rel) => fileURLToPath(new URL(`../../../${rel}`, import.meta.url))
 const CHO = { nam: "nam", nu: "nữ", chung: "nam và nữ" };
 const TA = {
   toc: {
-    45: "tóc vuốt ngược, hai mảng tóc xẻ bậc vểnh ra như cánh ưng, đai trán vàng",
+    45: "tóc vuốt ngược, mỗi bên bốn lọn xếp tầng như lông cánh ưng chót vàng, đai trán vàng",
     46: "miện ván phẳng trên quan thấp, chuỗi ngọc rủ trước và sau",
     47: "hai búi ốc hình nón vươn chéo hai bên, quấn vòng vàng",
     48: "khăn sa trắng phủ từ đỉnh đầu xuống lưng, vòng vàng, gấu viền màu",
@@ -32,7 +32,7 @@ const TA = {
   mat: {
     43: "bông tuyết trắng giữa trán, hạt sương dưới đuôi mắt",
     44: "bảy chấm sao vàng: cán gáo giữa trán, lòng gáo trên một má",
-    45: "mặt nạ cánh bướm đỏ ôm hai mắt, thân vàng giữa mày",
+    45: "bướm đỏ thân vàng đậu giữa trán, má hồng vểnh như đuôi cánh",
     46: "dải lụa trắng quấn kín hai mắt, giữa thêu chấm vàng",
   },
   pk: {
@@ -45,7 +45,7 @@ const TA = {
     32: "trượng đầu đèn hoa sen, lửa vàng trong lòng hoa",
     33: "trọng kiếm bản rộng mũi vát, một rãnh vàng chạy giữa",
     34: "lưỡi hình lông phượng, sống vàng, chót xanh, một mép xẻ khía",
-    35: "kích mũi thẳng, một bên lưỡi trăng",
+    35: "kích mũi giáo thẳng, một bên lưỡi trăng lớn mép bạc",
   },
 };
 export function theLo7() {
