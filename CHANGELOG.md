@@ -27,6 +27,7 @@
 
 ### Máy chủ
 - **Gửi tầng chiêu khi dùng chiêu (K, #2887; người chơi chưa thấy đổi):** tin `fx` `cast` thêm `lv` (1..6, trường tuỳ chọn, không tăng `PROTOCOL_VERSION`), chỉ tới người trong vùng nhìn, để client vẽ chiêu tầng cao hào nhoáng hơn (`docs/THANG_HAO_NHOANG.md`).
+- **Việc phụ "Tẩy uế xà miếu" của sứ giả Huệ Nghiêm giờ làm được ở Ma Xà Hoang (E, #2820, #2036 lô ii):** bước thu thập từng đòi `vay_mang` — không loài Ma Xà Hoang rơi nó nên người chơi giết mãi không đủ, phải quay về Hắc Phong. Đổi sang `xa_thue` (Xà Thuế, xác rắn lột rơi từ Thanh Lân Mãng / Xà Trầm ở bãi) và sửa lời thoại "vảy" thành "xác rắn lột"; thưởng exp / đan giữ nguyên. Thêm ca kiểm: mọi vật phẩm thu thập của việc phụ phải rơi từ ít nhất một loài sinh ở bản đồ người giao (đổi lại `vay_mang` sẽ đỏ).
 
 ### Client
 - **Kỳ cảnh Thiên Môn Hạ: đảo bay và cổng trời, chờ duyệt (J, `Refs #2964`, mục 104.3, 105; người chơi CHƯA thấy đổi):** trên hồ tây bắc có ba đảo nối nhau bằng cầu xích, bậc mây và xích neo, thác đổ xuống mây, trận truyền tống, ba đảo nhỏ trôi quanh. Chỉ là hình, không đổi va chạm. Xem bằng `?kycanh=1`; đồ hoạ bậc Thấp không có.
