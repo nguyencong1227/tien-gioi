@@ -52,7 +52,9 @@ describe("mẫu hài làm lại", () => {
     moi((nhan, { chan, ho }) => {
       const y = chan.flat().map((q) => q[1]);
       expect(Math.max(...y), nhan).toBe(dat);
-      expect(Math.min(...y), `${nhan}: chỉ thấy phần bàn chân`).toBeGreaterThanOrEqual(dat - 4);
+      expect(Math.min(...y), `${nhan}: chỉ thấy phần bàn chân`).toBeGreaterThanOrEqual(
+        dat - M.GAU_MAU - 1,
+      );
       expect(ho, `${nhan}: ống chân hở`).toBe(0);
     });
   });
