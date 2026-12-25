@@ -275,6 +275,49 @@ export const OUTFITS_TP5_MAU = {
   35: [0xefe0bc, 0xcc5a2a],
   36: [0x34406e, 0xc43a54],
 };
+/** Mũ đầu hổ. `tamDa` = phương án U (chờ tick): nhìn sau là tấm da thon có đuôi khoang; bản đã duyệt thì vạt gáy buông thẳng. */
+function veDauHo({ L, R, T, cx, ngang, sau, cheo, Y, khoi, nho }, tamDa) {
+  khoi(-1.95, -0.62, (t) => R * 1.14 * Math.sqrt(Math.min(1, 0.3 + t * 1.3)), MAIN, 50, 4);
+  // vạt má / vạt gáy
+  const y1 = Y(sau ? 1.15 : 0.62);
+  for (let y = Y(-0.62); y <= y1; y++)
+    for (let x = 1; x < T.w - 1; x++) {
+      const u = (x + 0.5 - cx) / R;
+      // tấm da: thon dần xuống, gấu chia hai chân và đuôi khoang ở giữa
+      const v = (y - Y(-0.62)) / (y1 - Y(-0.62));
+      const au = Math.abs(cheo && sau ? u + 0.2 : u);
+      const da = tamDa ? au < 1.12 - Math.max(0, v - 0.35) * 0.45 && (v < 0.74 || au > 0.34) : au < 1.12; // prettier-ignore
+      const co = cheo && !sau ? (u > -1.14 && u < -0.6) || (u > 0.98 && u < 1.14) : sau ? da : ngang ? u < -0.12 && u > -1.14 : Math.abs(Math.abs(u) - 1.1) < 0.22; // prettier-ignore
+      if (co) L.put(x, y, y > y1 - 2 ? WHITE : MAIN, y > y1 - 2 ? 1 : u > 0.5 ? 2 : u < -0.6 ? 0 : 1, 50, 3); // prettier-ignore
+    }
+  // đuôi khoang rủ giữa gáy
+  if (sau && tamDa)
+    for (let y = y1 - 4; y <= Math.min(T.h - 2, y1 + 3); y++)
+      for (const i of [-2, -1, 0, 1]) {
+        const vien = i === -2 || i === 1 || y === Math.min(T.h - 2, y1 + 3);
+        nho.push([Math.round(cx) + i, y, SUB, 3]);
+        if (!vien) nho.push([Math.round(cx) + i, y, (y - y1) & 2 ? SUB : MAIN, i ? 0 : 1]);
+      }
+  // tai tròn ruột sáng
+  const tai = (x0, d) => {
+    const r = R * 0.4;
+    const oy = Y(-1.78);
+    for (let y = Math.floor(oy - r); y <= oy + r; y++)
+      for (let x = Math.floor(x0 - r); x <= x0 + r; x++) {
+        const e = Math.hypot(x + 0.5 - x0, y + 0.5 - oy);
+        if (e <= r && y > 1) L.put(x, y, !sau && e < r * 0.5 ? WHITE : MAIN, e < r * 0.5 ? 1 : 0, 51, d); // prettier-ignore
+      }
+  };
+  if (ngang) tai(cx - R * 0.35, 6);
+  else for (const s of [-1, 1]) tai(cx + s * R * 0.86, 5);
+  const c = Math.round(cx);
+  const cham = (hang, x, y, B) => hang.forEach((h, j) => [...h].forEach((k, i) => B[k] && nho.push([x + i, y + j, ...B[k]]))); // prettier-ignore
+  const B = { k: [SUB, 3], G: [GOLD, 0], w: [WHITE, 0], o: [WHITE, 1], s: [SUB, 1] };
+  if (sau) cham(["k..kk..k", ".kk..kk.", "........", "k..kk..k", ".kk..kk.", "........", "k..kk..k", ".kk..kk."], c - 4, Y(-1.5), B); // prettier-ignore
+  else if (ngang) cham(["k..k....", ".k..k.Gk", "k..k..kk", ".k..wwww", "...ws.wo"], c - 2, Y(-1.42), B); // prettier-ignore
+  else cham(["...kk...", "k..kk..k", ".k....k.", "Gk.ww.kG", "..wssw..", ".wwwwww.", "w.o..o.w"], c - 4, Y(-1.72), B); // prettier-ignore
+  if (ngang) cham(["k..k", ".kk.", "....", "k..k", ".kk."], c - Math.round(R * 0.95), Y(-0.5), B);
+}
 
 export const MU_TP5 = {
   // lá sen úp ngược: mép lượn, gân toả, cuống cong, giọt sương
@@ -309,49 +352,7 @@ export const MU_TP5 = {
     ten: "Mũ đầu hổ",
     id: "hat_dau_ho",
     cho: "chung",
-    ve({ L, R, T, cx, ngang, sau, cheo, Y, khoi, nho }) {
-      khoi(-1.95, -0.62, (t) => R * 1.14 * Math.sqrt(Math.min(1, 0.3 + t * 1.3)), MAIN, 50, 4);
-      // vạt má / vạt gáy
-      const y1 = Y(sau ? 1.15 : 0.62);
-      for (let y = Y(-0.62); y <= y1; y++)
-        for (let x = 1; x < T.w - 1; x++) {
-          const u = (x + 0.5 - cx) / R;
-          // nhìn sau là tấm da: thon dần xuống, gấu chia hai chân và đuôi khoang ở giữa
-          const v = (y - Y(-0.62)) / (y1 - Y(-0.62));
-          const au = Math.abs(cheo && sau ? u + 0.2 : u);
-          const da = au < 1.12 - Math.max(0, v - 0.35) * 0.45 && (v < 0.74 || au > 0.34);
-          const co = cheo && !sau ? (u > -1.14 && u < -0.6) || (u > 0.98 && u < 1.14) : sau ? da : ngang ? u < -0.12 && u > -1.14 : Math.abs(Math.abs(u) - 1.1) < 0.22; // prettier-ignore
-          if (co) L.put(x, y, y > y1 - 2 ? WHITE : MAIN, y > y1 - 2 ? 1 : u > 0.5 ? 2 : u < -0.6 ? 0 : 1, 50, 3); // prettier-ignore
-        }
-      // đuôi khoang rủ giữa gáy
-      if (sau)
-        for (let y = y1 - 4; y <= Math.min(T.h - 2, y1 + 3); y++)
-          for (const i of [-2, -1, 0, 1]) {
-            const vien = i === -2 || i === 1 || y === Math.min(T.h - 2, y1 + 3);
-            nho.push([Math.round(cx) + i, y, SUB, 3]);
-            if (!vien) nho.push([Math.round(cx) + i, y, (y - y1) & 2 ? SUB : MAIN, i ? 0 : 1]);
-          }
-      // tai tròn ruột sáng
-      const tai = (x0, d) => {
-        const r = R * 0.4;
-        const oy = Y(-1.78);
-        for (let y = Math.floor(oy - r); y <= oy + r; y++)
-          for (let x = Math.floor(x0 - r); x <= x0 + r; x++) {
-            const e = Math.hypot(x + 0.5 - x0, y + 0.5 - oy);
-            if (e <= r && y > 1) L.put(x, y, !sau && e < r * 0.5 ? WHITE : MAIN, e < r * 0.5 ? 1 : 0, 51, d); // prettier-ignore
-          }
-      };
-      if (ngang) tai(cx - R * 0.35, 6);
-      else for (const s of [-1, 1]) tai(cx + s * R * 0.86, 5);
-      const c = Math.round(cx);
-      const cham = (hang, x, y, B) => hang.forEach((h, j) => [...h].forEach((k, i) => B[k] && nho.push([x + i, y + j, ...B[k]]))); // prettier-ignore
-      const B = { k: [SUB, 3], G: [GOLD, 0], w: [WHITE, 0], o: [WHITE, 1], s: [SUB, 1] };
-      if (sau) cham(["k..kk..k", ".kk..kk.", "........", "k..kk..k", ".kk..kk.", "........", "k..kk..k", ".kk..kk."], c - 4, Y(-1.5), B); // prettier-ignore
-      else if (ngang) cham(["k..k....", ".k..k.Gk", "k..k..kk", ".k..wwww", "...ws.wo"], c - 2, Y(-1.42), B); // prettier-ignore
-      else cham(["...kk...", "k..kk..k", ".k....k.", "Gk.ww.kG", "..wssw..", ".wwwwww.", "w.o..o.w"], c - 4, Y(-1.72), B); // prettier-ignore
-      if (ngang)
-        cham(["k..k", ".kk.", "....", "k..k", ".kk."], c - Math.round(R * 0.95), Y(-0.5), B);
-    },
+    ve: (c) => veDauHo(c, false),
   },
   // quan năm cánh sen vàng dựng quanh trán, mỗi cánh một viên ngọc
   19: {
@@ -484,5 +485,7 @@ export const HAI_TP5_MAU = { 16: [0xa8788a, 0x8a4c66], 17: [0x6c5038, 0x40302a] 
 
 export const MA_OUTFIT_TP5 = Object.keys(OUTFITS_TP5);
 export const MA_MU_TP5 = Object.keys(MU_TP5);
+/** Phương án U của mũ đầu hổ, CHƯA được tick (người dùng đã duyệt bản T ở mã 18): chỉ để dựng thẻ duyệt, không vào gói nào. */
+export const MU_TP5_U = { "18u": { ...MU_TP5[18], ve: (c) => veDauHo(c, true) } };
 export const MA_CHOANG_TP5 = Object.keys(CHOANG_TP5);
 export const MA_HAI_TP5 = Object.keys(HAI_TP5);

@@ -14,7 +14,7 @@ import {
   TOC_LO_6,
 } from "./lo-6.mjs";
 import { Surface } from "./surface.mjs";
-import { ghiThe } from "./the-dau.mjs";
+import { ghiThe, maVe } from "./the-dau.mjs";
 import { quay } from "./the-do.mjs";
 import { daiMat, vong } from "./the-lo-2.mjs";
 
@@ -60,7 +60,7 @@ export function theLo6() {
       ma: `TOC-${m}`,
       doi_tuong: `Kiểu tóc ${d.ten} (${CHO[d.cho]})`,
       // khai `toc` sau cùng nên hướng lên vẫn dùng đúng kiểu này
-      khung: quay({ toc: Number(m) }, [
+      khung: quay({ toc: maVe(`TOC-${m}`, m) }, [
         [d.cho, "down", "idle", 4],
         [d.cho, "right", "walk", 6],
         [d.cho, "up", "walk", 6],
@@ -84,7 +84,7 @@ export function theLo6() {
     ...Object.entries(KIEM_LO_6).map(([m, d]) => ({
       ma: `VK-${m.padStart(2, "0")}`,
       doi_tuong: `Ngoại hình vũ khí: ${d.ten} (nam và nữ)`,
-      khung: quay({ kiem: m, kiemMau: KIEM_LO_6_MAU[m] }, [
+      khung: quay({ kiem: maVe(`VK-${m}`, m), kiemMau: KIEM_LO_6_MAU[m] }, [
         ["nam", "down", "idle", 4],
         ["nam", "right", "slash", 5],
         ["nu", "right", "cast_sweep", 4],

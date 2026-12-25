@@ -114,9 +114,7 @@ export const TOC_LO_6 = {
     },
     truoc(k, dir) {
       if (dir === "right") quat(k, -0.45, 1.5, 0.55);
-      // lược vàng chân quạt
-      const n = Math.round(k.R * (dir === "down" ? 0.5 : 0.35));
-      for (let i = -n; i < n; i++) cham(k, dir === "down" ? 0 : -0.25, -0.98, GOLD, i < 0 ? 0 : 1, 4, i, 0); // prettier-ignore
+      luocQuat(k, dir);
     },
   },
   // tóc dài phủ lưới ngọc trai, giọt ngọc giữa trán
@@ -196,8 +194,24 @@ function sung(k, u, s, d) {
   k.lon(o, d, { tet: true });
   khoen(k, u - s * 0.06, -0.72, GOLD, d + 0.2, 1, 2);
 }
-/** Quạt lông công sau đỉnh đầu: `rong` = độ xoè ngang. Nan vàng sẫm, mỗi đầu nan một mắt công: vành vàng, nhân màu phụ. */
+/** Quạt tóc sau đỉnh đầu: `rong` = độ xoè ngang. Nan vàng, mép ngoài hạt màu phụ. */
 function quat(k, u0, d, rong) {
+  const { R } = k;
+  const [ry, rx] = [R * 1.3, R * 1.55 * rong];
+  for (let j = -Math.ceil(ry); j <= 0; j++)
+    for (let i = -Math.ceil(rx); i < rx; i++) {
+      const [p, q] = [(i + 0.5) / rx, j / ry];
+      const e = Math.hypot(p, q);
+      if (e > 1) continue;
+      const g = Math.atan2(-q, p) / Math.PI; // 0..1 quanh nửa vòng
+      const nan = Math.abs(du(g * 7, 1) - 0.5) < 0.13;
+      const vien = e > 0.84;
+      const r = vien ? (nan ? SUB : HAIR) : nan && e > 0.3 ? GOLD : HAIR;
+      cham(k, u0, -0.62, r, vien ? (nan ? 0 : 1) : nan && e > 0.3 ? 1 : p < -0.2 ? 0 : p > 0.4 ? 2 : 1, d, i, j); // prettier-ignore
+    }
+}
+/** Quạt lông công sau đỉnh đầu: `rong` = độ xoè ngang. Nan vàng sẫm, mỗi đầu nan một mắt công: vành vàng, nhân màu phụ. */
+function quatCong(k, u0, d, rong) {
   const { R } = k;
   const [ry, rx] = [R * 1.36, R * 1.6 * rong];
   const n = rong < 0.8 ? 3 : 5;
@@ -215,6 +229,11 @@ function quat(k, u0, d, rong) {
       const c = m < 0.9 ? [SUB, 0] : m < 1.75 ? [GOLD, x < 0 ? 0 : 1] : nan ? [GOLD, 2] : [HAIR, x < -rx * 0.2 ? 1 : 2]; // prettier-ignore
       cham(k, u0, -0.62, ...c, d, i, j);
     }
+}
+/** Lược vàng ở chân quạt. */
+function luocQuat(k, dir) {
+  const n = Math.round(k.R * (dir === "down" ? 0.5 : 0.35));
+  for (let i = -n; i < n; i++) cham(k, dir === "down" ? 0 : -0.25, -0.98, GOLD, i < 0 ? 0 : 1, 4, i, 0); // prettier-ignore
 }
 /** Lưới ngọc: hạt trắng ở mắt lưới hình thoi. */
 function luoi(k, d, trong) {
@@ -554,18 +573,11 @@ export const KIEM_LO_6 = {
       if (v < 0.14) return Math.abs(s) < 1.2 ? [SUB, null] : null;
       if (v < 0.22) return Math.abs(s) < 2.3 ? [GOLD, null] : null;
       const u = (v - 0.22) / 0.78;
-      // thân rắn uốn hai nhịp lớn, sống trắng; đầu rắn bè ra ở mũi, mắt vàng, hai nanh trắng
-      const e =
-        s - 1.7 * Math.sin(u * Math.PI * 2) * (u > 0.7 ? Math.max(0, (0.95 - u) / 0.25) : 1);
+      // lưỡi lượn ba khúc như rắn trườn, sống trắng, mũi thon
+      const e = s - 1.4 * Math.sin(u * Math.PI * 2.6) * (1 - u * 0.6);
       const a = Math.abs(e);
-      if (u > 0.68) {
-        const h = (u - 0.68) / 0.32;
-        if (h > 0.72) return a > 0.5 && a < 1.7 ? [WHITE, 0] : null;
-        if (a > 3 * Math.sin(Math.PI * (0.22 + h * 0.75))) return null;
-        return h > 0.2 && h < 0.5 && a > 0.7 && a < 1.8 ? [GOLD, 0] : [MAIN, e < 0 ? 0 : 1];
-      }
-      if (a > 2.3) return null;
-      return a < 0.6 ? [WHITE, 0] : [MAIN, e < 0 ? 0 : 2];
+      if (a > 2.5 * Math.min(1, (1 - u) * 1.9 + 0.25)) return null;
+      return a < 0.6 && u < 0.8 ? [WHITE, 0] : [MAIN, e < 0 ? 0 : 2];
     },
   },
   // kiếm sẫm khảm bảy sao vàng nối nét
@@ -595,3 +607,42 @@ export const KIEM_LO_6_MAU = {
   31: [0x2c3458, 0x8fb4e0],
 };
 export const MA_KIEM_LO_6 = Object.keys(KIEM_LO_6);
+
+/**
+ * Phương án U, CHƯA được tick: người dùng đã duyệt bản T (42, 30 ở trên). Mã `42u`, `30u` chỉ để dựng thẻ duyệt, KHÔNG nằm trong `MA_*` nên không vào gói nào.
+ * Người dùng chọn U thì đưa nét vẽ lên mã chính, sinh lại tờ trong gói rồi bỏ mục ở đây và ở `VE_LAI_SAU_DUYET` (`the-dau.mjs`).
+ */
+export const TOC_LO_6_U = {
+  "42u": {
+    ...TOC_LO_6[42],
+    sau(k, dir) {
+      if (dir !== "right") quatCong(k, 0, dir === "up" ? 2 : 1, 1);
+    },
+    truoc(k, dir) {
+      if (dir === "right") quatCong(k, -0.45, 1.5, 0.55);
+      luocQuat(k, dir);
+    },
+  },
+};
+export const KIEM_LO_6_U = {
+  "30u": {
+    ...KIEM_LO_6[30],
+    hinh({ s, v }) {
+      if (v < 0.14) return Math.abs(s) < 1.2 ? [SUB, null] : null;
+      if (v < 0.22) return Math.abs(s) < 2.3 ? [GOLD, null] : null;
+      const u = (v - 0.22) / 0.78;
+      // thân rắn uốn hai nhịp lớn, sống trắng; đầu rắn bè ra ở mũi, mắt vàng, hai nanh trắng
+      const e =
+        s - 1.7 * Math.sin(u * Math.PI * 2) * (u > 0.7 ? Math.max(0, (0.95 - u) / 0.25) : 1);
+      const a = Math.abs(e);
+      if (u > 0.68) {
+        const h = (u - 0.68) / 0.32;
+        if (h > 0.72) return a > 0.5 && a < 1.7 ? [WHITE, 0] : null;
+        if (a > 3 * Math.sin(Math.PI * (0.22 + h * 0.75))) return null;
+        return h > 0.2 && h < 0.5 && a > 0.7 && a < 1.8 ? [GOLD, 0] : [MAIN, e < 0 ? 0 : 1];
+      }
+      if (a > 2.3) return null;
+      return a < 0.6 ? [WHITE, 0] : [MAIN, e < 0 ? 0 : 2];
+    },
+  },
+};

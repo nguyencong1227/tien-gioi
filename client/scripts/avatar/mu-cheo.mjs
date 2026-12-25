@@ -72,7 +72,7 @@ function mangLien(ds) {
 
 /** Ghép lại mũ đã vẽ ở `G` (nét nhìn thẳng hoặc sau lưng) và chi tiết `nho` thành góc chéo: trả `[lớp, chi tiết]`. */
 export function chieuMu(G, nho, { R, T, ma, sau, nhoNgang }) {
-  const cach = CHEO_MU[ma] ?? {};
+  const cach = CHEO_MU[parseInt(ma, 10)] ?? {};
   const L = new Layer(T.w, T.h);
   const s = sau ? -1 : 1;
   const gan = -s;

@@ -4,7 +4,7 @@ import { Layer, lerp, RAMP, weaponTile } from "./layers.mjs";
 import { KIEM_LO_3 } from "./lo-3.mjs";
 import { KIEM_LO_4 } from "./lo-4.mjs";
 import { KIEM_LO_5 } from "./lo-5.mjs";
-import { KIEM_LO_6 } from "./lo-6.mjs";
+import { KIEM_LO_6, KIEM_LO_6_U } from "./lo-6.mjs";
 import { KIEM_LO_7 } from "./lo-7.mjs";
 import { KIEM_SHOP } from "./shop.mjs";
 
@@ -175,7 +175,8 @@ export function kiemTile(S, ang, ma = "1") {
     KIEM_LO_4[ma] ??
     KIEM_LO_5[ma] ??
     KIEM_LO_6[ma] ??
-    KIEM_LO_7[ma];
+    KIEM_LO_7[ma] ??
+    KIEM_LO_6_U[ma];
   const n = weaponTile(S, 0).w;
   const L = new Layer(n, n);
   const o = n / 2;
