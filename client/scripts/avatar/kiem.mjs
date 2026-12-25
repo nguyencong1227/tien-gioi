@@ -11,6 +11,7 @@ import { KIEM_LO_10 } from "./lo-10.mjs";
 import { KIEM_LO_11 } from "./lo-11.mjs";
 import { KIEM_LO_12 } from "./lo-12.mjs";
 import { KIEM_LO_13 } from "./lo-13.mjs";
+import { KIEM_LO_14 } from "./lo-14.mjs";
 import { KIEM_LO_9 } from "./lo-9.mjs";
 import { KIEM_SHOP } from "./shop.mjs";
 
@@ -188,6 +189,7 @@ export function kiemTile(S, ang, ma = "1") {
     KIEM_LO_11[ma] ??
     KIEM_LO_12[ma] ??
     KIEM_LO_13[ma] ??
+    KIEM_LO_14[ma] ??
     KIEM_LO_6_U[ma];
   const n = weaponTile(S, 0).w;
   const L = new Layer(n, n);

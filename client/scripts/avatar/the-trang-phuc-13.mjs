@@ -33,7 +33,7 @@ const TA = {
     45: "đầu chim cánh cụt: mặt trắng, mỏ vàng, chỏm lông con, khăn len đỏ",
   },
   AC: {
-    27: "núi lửa phun ở nửa dưới lưng, dòng nham chảy xuống sườn, tàn lửa bay",
+    27: "ngọn núi lửa ở nửa dưới lưng, khói bốc từ miệng núi, vệt nham gãy khúc chảy xuống sườn",
     28: "thiên nga trắng bơi trên mặt hồ gợn sóng",
   },
 };

@@ -43,6 +43,9 @@ export const CHEO_MU = {
   43: { p: { 53: "co" }, nho: (x, y, r, { v, sau }) => (sau ? -0.3 : v > -1.34 ? 0.45 : 0.15) },
   44: { nho: (x, y, r, { sau }) => (sau ? -0.15 : 0.15) },
   45: { nho: (x, y, r, { v, sau }) => (v < -1.02 ? 0.32 : sau ? -0.15 : "giu") },
+  46: { p: { 53: 0.15 }, nho: (x, y, r, { v }) => (v > -1.3 && v < -0.86 ? 0.35 : "giu") },
+  47: { p: { 55: 0.15 } },
+  48: { nho: (x, y, r, { v, sau }) => (v > -0.86 ? "giu" : sau ? -0.2 : 0.3) },
 };
 
 /** Lớp ghi riêng từng bộ phận, để phần bị che vẫn còn nguyên khi dời. */

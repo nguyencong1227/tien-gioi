@@ -6,7 +6,7 @@ const { HAIR, LIP, MAIN, SUB, GOLD, WHITE, GRIP } = RAMP;
 const du = (n, m) => ((n % m) + m) % m;
 
 /** Hình ký tự 17 cột dựng trên đỉnh đầu (h tóc, s màu dây, S màu dây tối, g vàng, G vàng tối, w trắng, k mắt sẫm); hàng cuối nằm ở `v` bán kính đầu, nhìn sau lưng thì lật gương. */
-function dungTrenDau(k, dir, hinh, v, d, giu) {
+export function dungTrenDau(k, dir, hinh, v, d, giu) {
   const cao = hinh.length;
   const B = {
     h: [HAIR, 1],
@@ -184,7 +184,7 @@ export const MAT_LO_13 = {
 export const MA_MAT_LO_13 = Object.keys(MAT_LO_13).map(Number);
 
 /** Đóng hình ký tự, bỏ điểm sát mép khung. */
-const dong = (cham, S, hang, B, x, y, d) =>
+export const dong = (cham, S, hang, B, x, y, d) =>
   hang.forEach((h, j) =>
     [...h].forEach((c, i) => {
       const [X, Y] = [Math.round(x) + i, Math.round(y) + j];
@@ -192,9 +192,9 @@ const dong = (cham, S, hang, B, x, y, d) =>
     }),
   );
 /** Điểm (x, y) bán kính `r` có đè lên mặt không. */
-const chamMat = (S, J, x, y, r) => Math.hypot(x - J.headAnchor.x, y - J.headAnchor.y) < S.headR * 0.6 + r; // prettier-ignore
+export const chamMat = (S, J, x, y, r) => Math.hypot(x - J.headAnchor.x, y - J.headAnchor.y) < S.headR * 0.6 + r; // prettier-ignore
 /** Góc trái của món bay cạnh đầu ở phía `s`: sát mép thì dịch vào, chạm mặt thì sang bên kia. */
-const canhDau = (S, J, k, s, w) => {
+export const canhDau = (S, J, k, s, w) => {
   const hx = J.headAnchor.x;
   const X = (t) => Math.max(2, Math.min(S.W - w - 2, hx + t * 14.5 * k - w / 2));
   return Math.abs(X(s) + w / 2 - hx) < S.headR * 0.6 + w / 2 ? X(-s) : X(s);
@@ -309,7 +309,7 @@ export const KIEM_LO_13 = {
     can: 4,
     hinh({ t, s, dai }) {
       // cá: thân bầu dục dọc theo dây, đuôi xoè
-      const [a, b] = [t - (dai - 3.4), s - 6];
+      const [a, b] = [t - (dai - 3.9), s - 6];
       if (Math.hypot(a / 2.9, b / 2.5) < 1) return b < -1 && Math.abs(a) < 0.8 ? [WHITE, 0] : [MAIN, a < 0 ? 0 : 1]; // prettier-ignore
       if (b > 1.6 && b < 4.6 && Math.abs(a) < (b - 0.8) * 0.85) return [SUB, a < 0 ? 0 : 1];
       if (s > 0 && s < 4 && Math.abs(t - (dai - 1.4)) < 0.7) return [WHITE, 1];
