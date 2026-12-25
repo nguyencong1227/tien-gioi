@@ -1,7 +1,7 @@
 # Quái nhiều khung: hợp đồng client (mục 97, #2659)
 
 > **Dùng cho ai:** Dev I / J (vẽ, đóng gói khung), Dev B (client chọn động tác), Dev A (duyệt hợp đồng, trạng thái server).
-> **Trạng thái:** 73 loài quái thường đã vào game từ 25/12/2026 (#2824), 17 gói. Hình mới chỉ vào gói khi người dùng tick (QUYET_DINH_M3 mục 97); loài chưa tick (mọi trùm, Q-08, Q-09, Q-10, Q-12, Q-26, Q-27, Q-28, `hao_quang_linh`) vẫn dùng đường cũ `mon-anim.ts` (hai khung đi + bốn hoạt ảnh một lần).
+> **Trạng thái:** 110 loài (81 quái thường + 29 trùm) đã vào game từ 25/12/2026 (#2824: 73 quái đợt đầu, rồi 8 quái + 29 trùm sau lần tick 08:30), 28 gói. Hình mới chỉ vào gói khi người dùng tick (QUYET_DINH_M3 mục 97, 102.2); loài chưa vẽ hoặc chưa tick vẫn dùng đường cũ `mon-anim.ts` (hai khung đi + bốn hoạt ảnh một lần).
 
 ## 1. Nguyên tắc
 
