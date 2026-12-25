@@ -4,6 +4,7 @@
 import { butToc } from "./dau-moi.mjs";
 import { tocSauCheo, tocTruocCheo } from "./goc-cheo.mjs";
 import { headHalf, headTileSize, Layer, lerp, RAMP } from "./layers.mjs";
+import { nhuomDuoi } from "./lo-10.mjs";
 import { bac, bau, dinh, lon, lua, phuSau, traToc } from "./toc.mjs";
 
 const C45 = Math.SQRT1_2;
@@ -206,6 +207,7 @@ export function tocSauCheoMa(S, dir, ma = 1) {
   if (!D.troc) phuSau(G, T, R, goc, D, 0);
   D.sau?.(butToc(G, T, R, { bau, lon, lua }), goc, 0);
   chieu(L, G, T, R, len ? "lung" : "sau", 0.05);
+  if (D.nhuom) nhuomDuoi(L, T, R, D.nhuom);
   return D.troc ? L : L.finish();
 }
 
@@ -232,6 +234,7 @@ export function tocTruocCheoMa(S, dir, ma = 1) {
     if (!D.troc && D.mai_ben > 0.1)
       for (let v = Math.round(-R * 0.3); v < R * kep(D.mai_ben, 0.2, 1.3); v++)
         L.put(T.ox + Math.round(R * 0.72), T.oy + v, RAMP.HAIR, 2, 24, 2);
+    if (D.nhuom) nhuomDuoi(L, T, R, D.nhuom);
     return L.finish();
   }
   if (!D.troc) {
@@ -260,5 +263,6 @@ export function tocTruocCheoMa(S, dir, ma = 1) {
   if (!D.troc) dinh(G, T, R, "down", D);
   D.truoc?.(butToc(G, T, R, { bau, lon, lua }), "down");
   chieu(L, G, T, R, "truoc", 0.05);
+  if (D.nhuom) nhuomDuoi(L, T, R, D.nhuom);
   return D.troc ? L : L.finish();
 }
