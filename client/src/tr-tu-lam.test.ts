@@ -1,4 +1,4 @@
-// DẤU HIỆU TRẠNG THÁI vẽ lại (#2944, mục 100.4): mã `TT-xx` ở `client/scripts/hieu-ung/tt*.mjs`, chỉ lên trang duyệt.
+// DẤU HIỆU TRẠNG THÁI vẽ lại (#2944, mục 100.4): mã `TR-xx` ở `client/scripts/hieu-ung/tr*.mjs`, chỉ lên trang duyệt.
 // Kiểm: đủ trạng thái có bit công khai, hình so sánh đúng chấm đang dùng, chừa thanh máu, vòng lặp khép kín, và bốn trạng thái chồng nhau vẫn thấy từng cái.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -25,17 +25,17 @@ interface The {
   khung: (k: number) => Khung;
 }
 const url = (p: string) => new URL(p, import.meta.url);
-const { TT, CHAM_HIEN_TAI, DA_GIAC } = (await import(
-  /* @vite-ignore */ url("../scripts/hieu-ung/tt.mjs").href
+const { TR, CHAM_HIEN_TAI, DA_GIAC } = (await import(
+  /* @vite-ignore */ url("../scripts/hieu-ung/tr.mjs").href
 )) as {
-  TT: Record<string, The>;
+  TR: Record<string, The>;
   CHAM_HIEN_TAI: Record<string, [string, number]>;
   DA_GIAC: Record<string, [number, number][]>;
 };
-const MA = Object.keys(TT);
+const MA = Object.keys(TR);
 const REPO = fileURLToPath(url("../../docs/art/tu-lam/"));
 const HINH = Object.fromEntries(
-  MA.map((ma) => [ma, Array.from({ length: TT[ma]!.so_khung }, (_, k) => TT[ma]!.khung(k))]),
+  MA.map((ma) => [ma, Array.from({ length: TR[ma]!.so_khung }, (_, k) => TR[ma]!.khung(k))]),
 );
 const a = (f: Khung, x: number, y: number) => f.data[(y * f.w + x) * 4 + 3]!;
 /** Chỉ số các điểm đọc được (đủ đậm) của một khung. */
@@ -48,19 +48,19 @@ const diem = (f: Khung, nguong = 170) => {
 describe("dấu hiệu trạng thái tự làm", () => {
   let out: string;
   beforeAll(() => {
-    out = fs.mkdtempSync(path.join(os.tmpdir(), "tg-tt-"));
+    out = fs.mkdtempSync(path.join(os.tmpdir(), "tg-tr-"));
     execFileSync(
       process.execPath,
-      [fileURLToPath(url("../scripts/hieu-ung/gen-tt.mjs")), "--tu-lam", out],
+      [fileURLToPath(url("../scripts/hieu-ung/gen-tr.mjs")), "--tu-lam", out],
       { stdio: "pipe" },
     );
   }, 60_000);
   afterAll(() => fs.rmSync(out, { recursive: true, force: true }));
 
   it("đủ mọi trạng thái có bit công khai trên quái, mỗi trạng thái một mã; mã đã giao không đổi nghĩa", () => {
-    expect(MA).toEqual(MA.map((_, i) => `TT-${String(i + 1).padStart(2, "0")}`));
+    expect(MA).toEqual(MA.map((_, i) => `TR-${String(i + 1).padStart(2, "0")}`));
     // lô sau chỉ được NỐI thêm vào cuối
-    expect(MA.map((m) => TT[m]!.trang_thai)).toEqual([
+    expect(MA.map((m) => TR[m]!.trang_thai)).toEqual([
       "burn",
       "poison",
       "bleed",
@@ -71,12 +71,12 @@ describe("dấu hiệu trạng thái tự làm", () => {
     ]);
     for (const id of Object.keys(STATUS_BIT))
       expect(
-        MA.some((m) => TT[m]!.trang_thai === id),
+        MA.some((m) => TR[m]!.trang_thai === id),
         id,
       ).toBe(true);
     for (const ma of MA)
-      expect(TT[ma]!.ten.toLowerCase()).toBe(
-        `trạng thái: ${statusOf(TT[ma]!.trang_thai)!.name.toLowerCase()}`,
+      expect(TR[ma]!.ten.toLowerCase()).toBe(
+        `trạng thái: ${statusOf(TR[ma]!.trang_thai)!.name.toLowerCase()}`,
       );
   });
 
@@ -94,7 +94,7 @@ describe("dấu hiệu trạng thái tự làm", () => {
   });
 
   it.each(MA)("%s: tệp + manifest khớp bản sinh, khung nào cũng đổi, vòng lặp khép kín", (ma) => {
-    const v = TT[ma]!;
+    const v = TR[ma]!;
     for (const t of ["T.png", "hien-tai.png"])
       expect(
         fs.readFileSync(path.join(out, ma, t)).equals(fs.readFileSync(path.join(REPO, ma, t))),
@@ -111,7 +111,7 @@ describe("dấu hiệu trạng thái tự làm", () => {
   });
 
   it.each(MA)("%s: nằm trọn trong chỗ riêng, chừa thanh máu, đủ to để đọc", (ma) => {
-    const v = TT[ma]!;
+    const v = TR[ma]!;
     const [x0, y0, x1, y1] = v.cho;
     for (const f of HINH[ma]!) {
       expect([f.w, f.h]).toEqual([56, 44]);
@@ -129,8 +129,8 @@ describe("dấu hiệu trạng thái tự làm", () => {
   it("bốn trạng thái cùng lúc (tối đa của máy chủ): mỗi cái còn thấy ít nhất 60 % nét dù bị ba cái kia vẽ đè", () => {
     expect(MAX_STATUSES).toBe(4);
     for (let k = 0; k < 8; k++) {
-      const D = MA.map((ma) => diem(HINH[ma]![k % TT[ma]!.so_khung]!));
-      const S = MA.map((ma) => new Set(diem(HINH[ma]![k % TT[ma]!.so_khung]!, 140)));
+      const D = MA.map((ma) => diem(HINH[ma]![k % TR[ma]!.so_khung]!));
+      const S = MA.map((ma) => new Set(diem(HINH[ma]![k % TR[ma]!.so_khung]!, 140)));
       MA.forEach((ma, i) => {
         const khac = MA.map((_, j) => j).filter((j) => j !== i);
         for (const p of khac)

@@ -1,11 +1,11 @@
-// Bảng DẤU HIỆU TRẠNG THÁI (#2944, mục 100.4): mã `TT-xx` -> `{trang_thai, w, h, so_khung, neo, khung(k) -> Man, cho, ten, chu_thich, dong_tac}`.
+// Bảng DẤU HIỆU TRẠNG THÁI (#2944, mục 100.4): mã `TR-xx` -> `{trang_thai, w, h, so_khung, neo, khung(k) -> Man, cho, ten, chu_thich, dong_tac}`.
 // Mã đã giao người dùng KHÔNG đổi nghĩa; lô mới nối số ở cuối. Chỉ lên trang duyệt, game chưa đọc.
 import { Man, mang } from "./but.mjs";
-import { TT_CO_HAI } from "./tt-co-hai.mjs";
+import { TR_CO_HAI } from "./tr-co-hai.mjs";
 
-export const TT = { ...TT_CO_HAI };
+export const TR = { ...TR_CO_HAI };
 
-/** Chấm đang dùng trong game (`PIP_STYLE` + `drawPips`, `client/src/monster-status.ts`; test `tt.test.ts` giữ khớp) để làm hình so sánh. */
+/** Chấm đang dùng trong game (`PIP_STYLE` + `drawPips`, `client/src/monster-status.ts`; test `tr-tu-lam.test.ts` giữ khớp) để làm hình so sánh. */
 export const CHAM_HIEN_TAI = {
   burn: ["triangle", 0xff8a3d],
   poison: ["circle", 0x8be04e],

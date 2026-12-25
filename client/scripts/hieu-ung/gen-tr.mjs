@@ -1,12 +1,12 @@
 /* global process */
-// Sinh DẤU HIỆU TRẠNG THÁI ra TRANG DUYỆT (#2944): `node client/scripts/hieu-ung/gen-tt.mjs --tu-lam [thư mục]` ghi `<mã>/T.png`
+// Sinh DẤU HIỆU TRẠNG THÁI ra TRANG DUYỆT (#2944): `node client/scripts/hieu-ung/gen-tr.mjs --tu-lam [thư mục]` ghi `<mã>/T.png`
 // (dải khung), `<mã>/hien-tai.png` (chấm đang dùng trong game) + dòng manifest, giữ nguyên mã khác. Không ghi vào tài sản của game.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, URL } from "node:url";
 import { Surface } from "../avatar/surface.mjs";
 import { ghiTuLam } from "./gen-hu.mjs";
-import { TT, chamHienTai } from "./tt.mjs";
+import { TR, chamHienTai } from "./tr.mjs";
 
 const i = process.argv.indexOf("--tu-lam");
 if (i > 0) {
@@ -14,7 +14,7 @@ if (i > 0) {
     process.argv[i + 1] ?? fileURLToPath(new URL("../../../docs/art/tu-lam", import.meta.url)),
   );
   const bang = Object.fromEntries(
-    Object.entries(TT).map(([ma, v]) => {
+    Object.entries(TR).map(([ma, v]) => {
       const c = chamHienTai(v.trang_thai);
       const s = new Surface(c.w, c.h);
       s.data.set(c.data);

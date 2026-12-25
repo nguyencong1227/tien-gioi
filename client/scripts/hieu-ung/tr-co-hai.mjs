@@ -26,7 +26,7 @@ export function vien(m, c = VIEN, a = 190) {
 }
 const frac = (v) => v - floor(v);
 
-/** TT-01 Bỏng: ba lưỡi lửa bám hông phải, lưỡi giữa cao nhất, tàn lửa bay lên. */
+/** TR-01 Bỏng: ba lưỡi lửa bám hông phải, lưỡi giữa cao nhất, tàn lửa bay lên. */
 function bong(k) {
   const m = new Man(W, H);
   const t = k / KHUNG;
@@ -66,7 +66,7 @@ function bong(k) {
   return m;
 }
 
-/** TT-02 Độc: bốn bọt lục sủi từ hông trái lên, to dần rồi vỡ thành vành hở, mỗi bọt có vành sẫm riêng nên chạm nhau vẫn tách. */
+/** TR-02 Độc: bốn bọt lục sủi từ hông trái lên, to dần rồi vỡ thành vành hở, mỗi bọt có vành sẫm riêng nên chạm nhau vẫn tách. */
 function doc(k) {
   const m = new Man(W, H);
   const t = k / KHUNG;
@@ -98,7 +98,7 @@ function doc(k) {
   return m;
 }
 
-/** TT-03 Chảy máu: ba vết vuốt mảnh trên ngực trái, máu ứa thành giọt to rơi xuống bụng. */
+/** TR-03 Chảy máu: ba vết vuốt mảnh trên ngực trái, máu ứa thành giọt to rơi xuống bụng. */
 function mau(k) {
   const m = new Man(W, H);
   const t = k / KHUNG;
@@ -132,7 +132,7 @@ function mau(k) {
   return vien(m, 0x2a0408);
 }
 
-/** TT-04 Tê cóng: chùm tinh thể băng mọc quanh chân, ánh sáng chạy từ trái sang phải, hơi lạnh bò sát đất. */
+/** TR-04 Tê cóng: chùm tinh thể băng mọc quanh chân, ánh sáng chạy từ trái sang phải, hơi lạnh bò sát đất. */
 function bang(k) {
   const m = new Man(W, H);
   const t = k / KHUNG;
@@ -174,7 +174,7 @@ function bang(k) {
   return vien(m, 0x0a2c50);
 }
 
-/** TT-05 Vỡ giáp: khiên vàng nhỏ nứt đôi trên ngực phải, hai nửa giật ra rồi khép lại, mảnh vụn văng xuống. */
+/** TR-05 Vỡ giáp: khiên vàng nhỏ nứt đôi trên ngực phải, hai nửa giật ra rồi khép lại, mảnh vụn văng xuống. */
 function vo(k) {
   const m = new Man(W, H);
   const t = k / KHUNG;
@@ -213,7 +213,7 @@ const SAO = [
   ["....a....", "...awa...", "aaawwwaaa", ".aawwwaa.", "..aawaa..", ".aaa.aaa.", ".a.....a."],
 ];
 
-/** TT-06 Choáng: bốn ngôi sao vàng chạy trên vành nghiêng trước trán, sao ở phía sau nhỏ và mờ hơn. */
+/** TR-06 Choáng: bốn ngôi sao vàng chạy trên vành nghiêng trước trán, sao ở phía sau nhỏ và mờ hơn. */
 function choang(k) {
   const m = new Man(W, H);
   const t = k / KHUNG;
@@ -239,7 +239,7 @@ function choang(k) {
   return vien(m, 0x3a2a06);
 }
 
-/** TT-07 Suy yếu: mỗi bên hông một cột mũi tên tím chúc xuống, tối dần khi rơi. */
+/** TR-07 Suy yếu: mỗi bên hông một cột mũi tên tím chúc xuống, tối dần khi rơi. */
 function suy(k) {
   const m = new Man(W, H);
   const t = k / KHUNG;
@@ -270,44 +270,44 @@ const the = (trang_thai, ten, khung, y, cho, n = KHUNG, ms = 100) => ({
 });
 
 /** `cho` = [x0, y0, x1, y1]: chỗ riêng của trạng thái trong khung (kể cả viền). Hai chỗ chỉ được chạm nhau ở mép. */
-export const TT_CO_HAI = {
-  "TT-01": the("burn", "Bỏng", bong, "ba lưỡi lửa bám hông phải, tàn lửa bay lên", [38, 3, 56, 28]),
-  "TT-02": the(
+export const TR_CO_HAI = {
+  "TR-01": the("burn", "Bỏng", bong, "ba lưỡi lửa bám hông phải, tàn lửa bay lên", [38, 3, 56, 28]),
+  "TR-02": the(
     "poison",
     "Độc",
     doc,
     "bọt lục sủi từ hông trái lên, to dần rồi vỡ thành vành hở",
     [0, 2, 18, 28],
   ),
-  "TT-03": the(
+  "TR-03": the(
     "bleed",
     "Chảy máu",
     mau,
     "ba vết vuốt trên ngực trái, máu ứa thành giọt rơi xuống",
     [14, 11, 28, 32],
   ),
-  "TT-04": the(
+  "TR-04": the(
     "chill",
     "Tê cóng",
     bang,
     "tinh thể băng mọc quanh chân, ánh sáng chạy ngang, hơi lạnh sát đất",
     [2, 29, 54, 43],
   ),
-  "TT-05": the(
+  "TR-05": the(
     "sunder",
     "Vỡ giáp",
     vo,
     "khiên vàng nhỏ nứt đôi trên ngực phải, hai nửa giật ra, mảnh vụn rơi",
     [26, 11, 44, 32],
   ),
-  "TT-06": the(
+  "TR-06": the(
     "stun",
     "Choáng",
     choang,
     "bốn ngôi sao vàng quay trên vành nghiêng trước trán",
     [7, 3, 49, 17],
   ),
-  "TT-07": the(
+  "TR-07": the(
     "weaken",
     "Suy yếu",
     suy,
