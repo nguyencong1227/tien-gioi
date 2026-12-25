@@ -34906,6 +34906,141 @@
           "ngay": "2026-12-26"
         }
       ]
+    },
+    "YP-67": {
+      "doi_tuong": "Y phục: Đan lô đạo bào (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-67/T.png",
+          "chu_thich": "lò luyện đan ba chân, đai vàng, lửa cháy dưới đáy, khói trắng cuộn lên. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-68": {
+      "doi_tuong": "Y phục: Liễu yến xuân sam (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-68/T.png",
+          "chu_thich": "nhành liễu rủ từ thắt lưng, én đen dang cánh chao dưới tán. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-69": {
+      "doi_tuong": "Y phục: Thuỷ mẫu vũ y (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-69/T.png",
+          "chu_thich": "sứa hồng phát sáng trôi giữa nước sâu, tua trắng uốn lượn, bọt khí. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-70": {
+      "doi_tuong": "Y phục: Tùng thử thu sam (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-70/T.png",
+          "chu_thich": "sóc cam đuôi xù ngồi trên cành, ôm hạt dẻ. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-43": {
+      "doi_tuong": "Mũ: Mũ rùa con (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-43/T.png",
+          "chu_thich": "rùa con úp trên đầu: mai nâu có vân ô, đầu xanh thò ra trước, chân và đuôi con. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-44": {
+      "doi_tuong": "Mũ: Mũ dâu tây (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-44/T.png",
+          "chu_thich": "quả dâu đỏ chấm hạt vàng, đài lá xanh ở chóp. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-45": {
+      "doi_tuong": "Mũ: Mũ chim cánh cụt (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-45/T.png",
+          "chu_thich": "đầu chim cánh cụt: mặt trắng, mỏ vàng, chỏm lông con, khăn len đỏ. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "AC-27": {
+      "doi_tuong": "Áo choàng: Hoả sơn phi phong (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-27/T.png",
+          "chu_thich": "núi lửa phun ở nửa dưới lưng, dòng nham chảy xuống sườn, tàn lửa bay. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "AC-28": {
+      "doi_tuong": "Áo choàng: Thiên nga phi phong (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-28/T.png",
+          "chu_thich": "thiên nga trắng bơi trên mặt hồ gợn sóng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
     }
   }
 }
