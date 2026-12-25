@@ -24,7 +24,6 @@ import {
   validateAiSource,
   webpChunks,
 } from "../scripts/check-credits.mjs";
-import robeItems from "./gfx/avatar/robe-items.json";
 import { NEGATIVE_PROMPT } from "../scripts/art/prompt-rules.mjs";
 
 describe("Rà soát tài sản và giấy phép (check-credits)", () => {
@@ -158,76 +157,39 @@ describe("SHA-256 của tài sản bên thứ ba (check-credits, #331)", () => {
   });
 });
 
-describe("Tài liệu rà soát khớp số tệp thật (M6, #411)", () => {
+describe("Tài liệu rà soát khớp tệp thật (M6, #411)", () => {
   const rootDir = path.resolve(__dirname, "../..");
   const { scanned } = auditAssets(path.resolve(rootDir, "CREDITS.md"));
   const doc = (rel: string) => fs.readFileSync(path.resolve(rootDir, rel), "utf8");
 
-  it("CREDITS.md mục 4 và docs/RA_SOAT_TAI_SAN.md ghi ĐÚNG số tệp tĩnh quét được (thêm tài sản mà quên cập nhật tài liệu thì đỏ)", () => {
-    expect(doc("CREDITS.md")).toContain(
-      `quét qua script tự động (\`npm run check:credits\`):** ${scanned.length} tệp`,
+  // Tên từng tệp đã do `auditAssets` canh; ở đây canh thêm THƯ MỤC: tệp tên chung chung (`manifest.json`...) trong thư mục mới không được ăn theo dòng của thư mục khác.
+  // Không đếm số tệp: con số viết tay làm mọi PR thêm hình xung đột nhau.
+  const thieuDong = (credits: string, dirs: string[]) =>
+    dirs.filter(
+      (d) => !credits.split("\n").some((l) => l.startsWith("|") && l.includes(`${ASSETS}${d}/`)),
     );
-    expect(doc("docs/RA_SOAT_TAI_SAN.md")).toContain(`(${scanned.length} tệp tĩnh`);
-    expect(doc("docs/RA_SOAT_TAI_SAN.md")).toContain(`**${scanned.length} tệp**`);
+  const ASSETS = "client/public/assets/";
+  const thuMuc = fs
+    .readdirSync(path.resolve(rootDir, ASSETS), { withFileTypes: true })
+    .filter((e) => e.isDirectory())
+    .map((e) => e.name);
+
+  it("mỗi thư mục con của assets/ có một hàng nguồn trong bảng của CREDITS.md", () => {
+    expect(thuMuc.length).toBeGreaterThanOrEqual(10);
+    expect(thieuDong(doc("CREDITS.md"), thuMuc)).toEqual([]);
+    expect(thieuDong(doc("CREDITS.md"), [...thuMuc, "thu-muc-la"])).toEqual(["thu-muc-la"]);
   });
 
-  it("số tệp theo thư mục khớp tài liệu: assets, icons 5, fonts 5; icon vật phẩm tính từ đĩa", () => {
+  it("biểu tượng ứng dụng 5 tệp, phông 5 tệp; tệp lẻ ngay dưới assets/ chỉ có tileset và atlas", () => {
     const under = (d: string) =>
       scanned.filter((f) => f.replace(/\\/g, "/").includes(`client/public/${d}/`));
-    const items = under("assets").filter((f) => f.replace(/\\/g, "/").includes("/items/"));
-    // `assets/ai/` (ảnh AI, mục 7 CREDITS.md / 2e RA_SOAT) tính trong "assets" nhưng đếm riêng
-    const ai = under("assets/ai");
-    expect(ai).toHaveLength(6); // login_bg.webp + 5 thẻ bản đồ (#513)
-    // `assets/avatar/` = gói hình ngoại hình theo lớp (L0, cỡ U 40x52; #2365 PR 1b), sao byte-giống `docs/art/ngoai-hinh/{l0,y-phuc,hai,ngoai-trang,mu,phu-kien}/<cỡ>/` (`goi-avatar-game.test.ts` canh); tính trong "assets" nhưng đếm riêng
-    const avatar = under("assets/avatar");
-    expect(avatar).toHaveLength(352 + robeItems.length * 2); // anchors.json + 2 thân + 2 kiểu hài x 2 + 42 mặt + 44 kiểu tóc x 2 + (6 + 34) bộ y phục x 2 + 11 áo choàng x 2 + 20 mũ + 26 phụ kiện x 2 + 41 kiếm; mỗi áo theo tên món đã tick thêm 2
-    // `assets/avatar-fx/` = sáu tờ vệt chiêu bám neo (cỡ U; #2365 PR 3), sao byte-giống `docs/art/ngoai-hinh/fx/<cỡ>/` (`goi-vet-game.test.ts` canh): mỗi tờ một `.json` + một `.png`
-    const vet = under("assets/avatar-fx");
-    expect(vet).toHaveLength(12);
-    // `assets/fx-hu/` = 122 tờ hình chiêu HU (HU-01..128 trừ sáu mã đầu rồng / rắn rút lại; #2869) + `manifest.json`, `npm run hu:dong-goi -w server` sinh, test `hu-goi-game.test.ts` canh từng byte
-    const hu = under("assets/fx-hu");
-    expect(hu).toHaveLength(123);
-    // `assets/fx-tr/` = bảy tờ dấu hiệu trạng thái TR-01..07 (#2987) + `manifest.json`, `npm run tr:dong-goi -w client` sinh, test `tr-goi-game.test.ts` canh từng byte
-    const tr = under("assets/fx-tr");
-    expect(tr).toHaveLength(8);
-    // `assets/cursor/` = ba con trỏ chuột kiếm ngọc (UI-05, #2840), `gen-assets.mjs` sinh, test `con-tro-tu-lam.test.ts` canh từng điểm
-    const cursor = under("assets/cursor");
-    expect(cursor).toHaveLength(3);
-    // `assets/cong/` = sáu tờ cổng theo vùng (VT-01..06, #2941), test `gfx/portal/portal.test.ts` canh từng byte
-    const cong = under("assets/cong");
-    expect(cong).toHaveLength(6);
-    // `assets/cua/` = cửa bí cảnh (VT-07, #2941), test `gfx/dungeon-gate/gate.test.ts` canh từng byte
-    const cua = under("assets/cua");
-    expect(cua).toHaveLength(1);
-    // `assets/dau/` = dấu nhiệm vụ + quầng đồ rơi (VT-08..14, #2941), test `gfx/mark/mark.test.ts` canh từng byte
-    const dau = under("assets/dau");
-    expect(dau).toHaveLength(7);
-    // `assets/ky-canh/` = tờ hình + bố cục kỳ cảnh (#2964), `gen-ky-canh.ts` sinh, test `ky-canh.test.ts` canh từng byte
-    const kyCanh = under("assets/ky-canh");
-    expect(kyCanh).toHaveLength(6); // ba bản đồ x (png + json)
-    // 3 tệp tĩnh: tileset.png, atlas.png, atlas.json
-    expect(under("assets")).toHaveLength(
-      items.length +
-        ai.length +
-        avatar.length +
-        vet.length +
-        hu.length +
-        tr.length +
-        cursor.length +
-        cong.length +
-        cua.length +
-        dau.length +
-        kyCanh.length +
-        3,
-    );
     expect(under("icons")).toHaveLength(5);
     expect(under("fonts")).toHaveLength(5);
-    expect(items.length).toBe(
-      scanFiles(path.resolve(rootDir, "client/public/assets/items")).length,
-    );
-    const credits = doc("CREDITS.md");
-    expect(credits).toContain(`\`client/public/assets/\`: ${under("assets").length} tệp`);
-    expect(credits).toContain(`${items.length} biểu tượng vật phẩm`);
+    const le = fs
+      .readdirSync(path.resolve(rootDir, ASSETS), { withFileTypes: true })
+      .filter((e) => e.isFile())
+      .map((e) => e.name);
+    expect(le.sort()).toEqual(["atlas.json", "atlas.png", "tileset.png"]);
   });
 
   it("mọi icon vật phẩm có một hàng trong bảng của docs/RA_SOAT_TAI_SAN.md (thiếu hàng thì đỏ)", () => {

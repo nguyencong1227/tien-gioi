@@ -1,6 +1,7 @@
 // HIỆU ỨNG RIÊNG TỪNG CHIÊU, HỆ THỦY, ĐỢT HAI (QUYET_DINH_M3 mục 96.2, #2380). Quy ước như `hu-kim.mjs`: mỗi chiêu một hàm vẽ, một
 // bố cục, một nhịp, một bảng màu, lấy ý từ tên và mô tả chiêu trong `shared/`; cỡ khung theo TẦM THẬT, `neo` = chỗ người dùng, hướng
 // PHẢI; bẫy: `neo` = tâm bẫy.
+import { TOA_LONG_MOI } from "./hu-rong-ran.mjs";
 import {
   bam,
   cong,
@@ -1213,6 +1214,7 @@ export const HU_THUY_2 = {
     so_khung: 8,
     neo: [6, 70],
     ve: toaLongCamNa,
+    u: TOA_LONG_MOI,
     chu_thich:
       "Tỏa Long Cầm Nã (Thủy, cone): VẼ RIÊNG: dải nước mềm quấn giao long đang vẫy, hoá thành mắt xích nước siết lại rồi giật nó về phía người ra đòn",
   },

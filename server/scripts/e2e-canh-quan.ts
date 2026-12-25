@@ -173,8 +173,10 @@ async function main() {
       source: `try { localStorage.setItem("tg_quality", "mid"); localStorage.setItem("tg_newbie_guide_dismissed", "1"); } catch (e) { /* about:blank: không có localStorage, KHÔNG được ném lỗi (ở một lõi sự kiện này kịp vào T.errors và làm đỏ oan) */ }
         window.__frames = []; window.__stepLog = []; (() => { let last = performance.now(); const f = (t) => { window.__frames.push(Math.round(t - last)); last = t; const sc = window.__scene; window.__stepLog.push(sc && sc.scenery ? sc.scenery.steps : -1); requestAnimationFrame(f); }; requestAnimationFrame(f); })();${slowFrameSource(SLOW_MS)}`,
     });
+    // Các ca đếm cây ở Kiếm Trạch tắt kỳ cảnh: kỳ cảnh (bật mặc định, mục 108) ẩn vài cây ở chân kiếm khổng lồ nên số cây hiện khác số ô cây. Vòng "gói thật" vẫn chạy với kỳ cảnh.
+    const KHONG_KY_CANH = "&kycanh=0";
     const open = async (query: string) => {
-      await T.send("Page.navigate", { url: `http://127.0.0.1:${PORT}/?${query}` });
+      await T.send("Page.navigate", { url: `http://127.0.0.1:${PORT}/?${query}${KHONG_KY_CANH}` });
       await T.waitFor(
         `!!window.__scene && !!window.__scene.state?.players`,
         "cảnh dựng xong",
@@ -234,7 +236,7 @@ async function main() {
     // ---------------------------------------------------------------- 1. ?scenery=1: chia lát
     await T.send("Page.navigate", { url: "about:blank" });
     await T.send("Page.navigate", {
-      url: `http://127.0.0.1:${PORT}/?map=kiem_trach&crowd=3&debug=1&visual=1&scenery=1`,
+      url: `http://127.0.0.1:${PORT}/?map=kiem_trach&crowd=3&debug=1&visual=1&scenery=1${KHONG_KY_CANH}`,
     });
     await T.waitFor(`!!window.__scene && !!window.__scene.state?.players`, "cảnh dựng xong", 60000);
     await mustBeOnMap("kiem_trach");
@@ -646,7 +648,7 @@ async function main() {
       sceneryHits = 0;
       await T.send("Page.navigate", { url: "about:blank" });
       await T.send("Page.navigate", {
-        url: `http://127.0.0.1:${PORT}/?map=kiem_trach&crowd=3&debug=1&visual=1${flag === "" ? "" : `&scenery=${flag}`}`,
+        url: `http://127.0.0.1:${PORT}/?map=kiem_trach&crowd=3&debug=1&visual=1${flag === "" ? "" : `&scenery=${flag}`}${KHONG_KY_CANH}`,
       });
       await T.waitFor(
         `!!window.__scene && !!window.__scene.state?.players`,
@@ -793,7 +795,7 @@ async function main() {
       sceneryMode = "good";
       await T.send("Page.navigate", { url: "about:blank" });
       await T.send("Page.navigate", {
-        url: `http://127.0.0.1:${PORT}/?map=kiem_trach&crowd=3&debug=1&visual=1&scenery=0`,
+        url: `http://127.0.0.1:${PORT}/?map=kiem_trach&crowd=3&debug=1&visual=1&scenery=0${KHONG_KY_CANH}`,
       });
       await T.waitFor(
         `!!window.__scene && !!window.__scene.state?.players && window.__scene.visualTrees.length > 0`,

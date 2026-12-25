@@ -18,7 +18,26 @@ export const DAO: readonly Dao[] = [
   },
 ];
 
-export const CANH = {} as const;
+/** Đá cảnh quan đã duyệt của vùng (tên khung ở `scenery.json`), đặt thay cây ở `TIA_CAY`. */
+export const CANH = {
+  da_tang: "kiem_trach_canh_da_tang_chem_doi_1",
+  da_dai: "kiem_trach_canh_da_dai_vet_chem_0",
+  da_dai_2: "kiem_trach_canh_da_dai_vet_chem_1",
+  da_dung: "kiem_trach_canh_da_dung_vat_cheo_0",
+  da_le: "kiem_trach_canh_da_nut_vet_kiem_1",
+} as const;
+
+/** Vùng ô [x0, y0, x1, y1) trước chân kiếm khổng lồ: cây cảnh quan ở đây ẩn đi khi kỳ cảnh hiện (người dùng, mục 108.1), chỗ đó đặt đá thấp vì ô vẫn chặn đường. */
+export const TIA_CAY = [88, 44, 95, 47] as const;
+/** Đá đặt thay: [tên, ô trái, ô trên, rộng, sâu]; phủ kín mọi ô cây trong `TIA_CAY` (test canh khớp bản đồ). */
+export const DA_THAY: readonly (readonly [keyof typeof CANH, number, number, number, number])[] = [
+  ["da_dai", 88, 44, 2, 1],
+  ["da_dai_2", 90, 44, 2, 1],
+  ["da_tang", 89, 45, 2, 2],
+  ["da_dung", 92, 45, 1, 2],
+  ["da_le", 91, 46, 1, 1],
+  ["da_dai", 93, 46, 2, 1],
+];
 
 const vong = (rx: number, ry: number, giay: number, n: number, y: number): Vat[] =>
   Array.from({ length: n }, (_, i) => ({
@@ -39,6 +58,7 @@ export const VAT_DAT: readonly Vat[] = [
   { v: "gay_b", x: 85.6, y: 43 },
   { v: "gay_c", x: 91.4, y: 43.9 },
   { v: "gay_b", x: 95.7, y: 44.9, lat: true },
+  ...DA_THAY.map(([v, x, y, w, d], i): Vat => ({ v, x: x + w / 2, y: y + d, lat: i % 2 === 1 })),
   ...vong(5.6, 1.6, 16, 7, 35.8),
   ...vong(-3.6, 1, 11, 4, 39.2),
   { v: "suong", x: 86.4, y: 45, mo: 0.9, troi: [12, 24, 0], z: 40 },

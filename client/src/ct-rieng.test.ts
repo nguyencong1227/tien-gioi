@@ -30,6 +30,8 @@ interface The {
   /** Hình vẽ thu nhỏ mấy lần so với tầm thật (chiêu tầm quá lớn: 2). */
   ti_le?: number;
   ve: (k: number) => Khung;
+  /** Phương án U (bản vẽ lại): thiếu trường nào thì theo T. `nghieng` = đầu nhìn nghiêng, đòn sang trái phải lật dọc. */
+  u?: Partial<The> & { ten: string; nghieng?: boolean };
 }
 const url = (p: string) => new URL(p, import.meta.url);
 const { CT_RIENG } = (await import(/* @vite-ignore */ url("../scripts/hieu-ung/ct.mjs").href)) as {
@@ -40,6 +42,12 @@ const { decodePNG } = (await import(
 )) as { decodePNG: (b: Buffer) => { w: number; h: number; data: Uint8Array } };
 const MA = Object.keys(CT_RIENG);
 const REPO = fileURLToPath(url("../../docs/art/tu-lam/"));
+/** Phương án U kiểm vùng trúng như T: mã giả `CT-06 U` trỏ tới bản U. */
+const MA_U = MA.filter((ma) => CT_RIENG[ma]!.u).map((ma) => `${ma} U`);
+for (const m of MA_U) {
+  const v = CT_RIENG[m.slice(0, 5)]!;
+  CT_RIENG[m] = { ...v, ...v.u };
+}
 
 const nho = new Map<string, Khung>();
 const khung = (ma: string, k: number) => {
@@ -335,54 +343,60 @@ describe("hiệu ứng chiêu trùm: khung chung", () => {
     expect(v.bam ?? false).toBe(c.shape.t === "charge" || c.shape.t === "buff");
   });
 
-  it.each(MA)("%s: khung nào cũng đổi, khung cuối tan gần hết, không cụt ở mép khung", (ma) => {
-    const v = CT_RIENG[ma]!;
-    const nang = moi(ma).map((f, k) => {
-      expect([f.w, f.h]).toEqual([v.w, v.h]);
-      if (k) expect(Buffer.from(f.data).equals(Buffer.from(khung(ma, k - 1).data))).toBe(false);
-      const mep = dem(f, (_c, a, x, y) => a > 150 && (x === v.w - 1 || y === 0 || y === v.h - 1));
-      expect(mep, `khung ${k}`).toBeLessThanOrEqual(6);
-      let s = 0;
-      for (let i = 3; i < f.data.length; i += 4) s += f.data[i]!;
-      return s;
-    });
-    expect(nang.at(-1)! / Math.max(...nang)).toBeLessThan(0.45);
-  });
-
-  it.each(MA)("%s: KHÔNG vẽ ra ngoài vùng trúng thật, và lấp gần hết tầm đòn", (ma) => {
-    const v = CT_RIENG[ma]!;
-    const s = chieuCua(ma).shape;
-    const [nx, ny] = v.neo;
-    if (trongVung(s, 1, 0) === null) {
-      // không có vùng trúng: chỉ cần gọn quanh thân
-      expect(Math.max(v.w, v.h)).toBeLessThanOrEqual(120);
-      return;
-    }
-    let xa = 0;
-    for (const [k, f] of moi(ma).entries()) {
-      // nới 1,5 px cho nét răng cưa
-      const ngoai = loc(f, (_c, _a, x, y) => {
-        const z = v.ti_le ?? 1;
-        const [dx, dy] = [(x + 0.5 - nx) * z, (y + 0.5 - ny) * z];
-        const r = Math.hypot(dx, dy) || 1;
-        // co điểm về phía trong 1,5 px rồi mới hỏi
-        const q = Math.max(0, 1 - (1.5 * z) / r);
-        const trong =
-          trongVung(s, dx * q, dy * q) ||
-          trongVung(s, dx, dy - Math.sign(dy) * 1.5 * z) ||
-          trongVung(s, dx * (2 - q), dy * (2 - q)) ||
-          // gốc nón nằm dưới thân trùm
-          (s.t === "cone" && r < 24);
-        if (trong) xa = Math.max(xa, s.t === "charge" || s.t === "line" ? Math.abs(dy) : r);
-        return !trong;
+  it.each([...MA, ...MA_U])(
+    "%s: khung nào cũng đổi, khung cuối tan gần hết, không cụt ở mép khung",
+    (ma) => {
+      const v = CT_RIENG[ma]!;
+      const nang = moi(ma).map((f, k) => {
+        expect([f.w, f.h]).toEqual([v.w, v.h]);
+        if (k) expect(Buffer.from(f.data).equals(Buffer.from(khung(ma, k - 1).data))).toBe(false);
+        const mep = dem(f, (_c, a, x, y) => a > 150 && (x === v.w - 1 || y === 0 || y === v.h - 1));
+        expect(mep, `khung ${k}`).toBeLessThanOrEqual(6);
+        let s = 0;
+        for (let i = 3; i < f.data.length; i += 4) s += f.data[i]!;
+        return s;
       });
-      expect(ngoai.length, `khung ${k}: ${ngoai.slice(0, 4).join(" ")}`).toBe(0);
-    }
-    const tam = tamCua(s);
-    expect(xa).toBeGreaterThan(tam * 0.85);
-  });
+      expect(nang.at(-1)! / Math.max(...nang)).toBeLessThan(0.45);
+    },
+  );
 
-  it.each(MA)("%s: người đứng trong vùng không bị che kín quá hai khung", (ma) => {
+  it.each([...MA, ...MA_U])(
+    "%s: KHÔNG vẽ ra ngoài vùng trúng thật, và lấp gần hết tầm đòn",
+    (ma) => {
+      const v = CT_RIENG[ma]!;
+      const s = chieuCua(ma).shape;
+      const [nx, ny] = v.neo;
+      if (trongVung(s, 1, 0) === null) {
+        // không có vùng trúng: chỉ cần gọn quanh thân
+        expect(Math.max(v.w, v.h)).toBeLessThanOrEqual(120);
+        return;
+      }
+      let xa = 0;
+      for (const [k, f] of moi(ma).entries()) {
+        // nới 1,5 px cho nét răng cưa
+        const ngoai = loc(f, (_c, _a, x, y) => {
+          const z = v.ti_le ?? 1;
+          const [dx, dy] = [(x + 0.5 - nx) * z, (y + 0.5 - ny) * z];
+          const r = Math.hypot(dx, dy) || 1;
+          // co điểm về phía trong 1,5 px rồi mới hỏi
+          const q = Math.max(0, 1 - (1.5 * z) / r);
+          const trong =
+            trongVung(s, dx * q, dy * q) ||
+            trongVung(s, dx, dy - Math.sign(dy) * 1.5 * z) ||
+            trongVung(s, dx * (2 - q), dy * (2 - q)) ||
+            // gốc nón nằm dưới thân trùm
+            (s.t === "cone" && r < 24);
+          if (trong) xa = Math.max(xa, s.t === "charge" || s.t === "line" ? Math.abs(dy) : r);
+          return !trong;
+        });
+        expect(ngoai.length, `khung ${k}: ${ngoai.slice(0, 4).join(" ")}`).toBe(0);
+      }
+      const tam = tamCua(s);
+      expect(xa).toBeGreaterThan(tam * 0.85);
+    },
+  );
+
+  it.each([...MA, ...MA_U])("%s: người đứng trong vùng không bị che kín quá hai khung", (ma) => {
     const s = chieuCua(ma).shape;
     const [nx, ny] = CT_RIENG[ma]!.neo;
     const cho: [number, number][] =
@@ -429,6 +443,24 @@ describe("hiệu ứng chiêu trùm: khung chung", () => {
           0.35,
       ).length;
       expect(day, `chỗ ${Math.round(dx)},${Math.round(dy)}`).toBeLessThanOrEqual(2);
+    }
+  });
+
+  it("phương án U: đúng năm chiêu rồng / rắn, tờ + manifest khớp bản sinh, đầu nghiêng nên khai `nghieng`", () => {
+    expect(MA_U).toEqual(["CT-06 U", "CT-07 U", "CT-14 U", "CT-49 U", "CT-50 U"]);
+    for (const m of MA_U) {
+      const ma = m.slice(0, 5);
+      const v = CT_RIENG[m]!;
+      const a = fs.readFileSync(path.join(out, ma, "U.png"));
+      expect(a.equals(fs.readFileSync(path.join(REPO, ma, "U.png"))), ma).toBe(true);
+      expect([a.readUInt32BE(16), a.readUInt32BE(20)]).toEqual([v.w * v.so_khung, v.h]);
+      expect(a.length).toBeLessThanOrEqual(64 * 1024);
+      expect(v.chu_thich.length).toBeLessThanOrEqual(200);
+      expect(CT_RIENG[ma]!.u!.nghieng ?? false, ma).toBe(ma !== "CT-50"); // CT-50 bơi vòng, không xoay theo hướng đòn
+      // miệng hồng của đầu mới: có lúc lao, hết ở hai khung cuối
+      const mieng = mau(0x98283c, 0x561428, 0x9c3450, 0x54162c);
+      expect(dem(khung(m, 2), mieng), ma).toBeGreaterThan(20);
+      if (v.so_khung === 8) expect(dem(khung(m, 6), mieng) + dem(khung(m, 7), mieng), ma).toBe(0);
     }
   });
 
