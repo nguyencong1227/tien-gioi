@@ -28,6 +28,7 @@ import { browserHuIoDeps, createHuTextureIo } from "../gfx/fx/hu-io";
 import { CtLayer } from "../gfx/fx/ct-layer";
 import { CtTextures } from "../gfx/fx/ct-textures";
 import { HuLayer } from "../gfx/fx/hu-layer";
+import { NpcDtLayer } from "../gfx/npc/npc-dt-layer";
 import { HuTextures } from "../gfx/fx/hu-textures";
 import { TrLayer, type TrSceneLike } from "../gfx/fx/tr-layer";
 import { TrTextures } from "../gfx/fx/tr-textures";
@@ -324,6 +325,13 @@ import {
 } from "../gfx/avatar/avatar-state";
 import { castPoseOf } from "../gfx/avatar/cast-pose";
 import { avatarDirFor, type Dir8 } from "../gfx/avatar/dir8";
+import {
+  VET_V2_BASE_URL,
+  VetPlainStore,
+  vetFrameV2,
+  type VetFrame,
+  type VetReady,
+} from "../gfx/avatar/vet-v2";
 import type { AvatarControllerScene, AvatarUser } from "../gfx/avatar/avatar-controller";
 import { PLAYER_LABEL_Y } from "../gfx/avatar/avatar-offsets";
 import {
@@ -800,6 +808,8 @@ export class WorldScene extends Phaser.Scene {
   private avatar?: AvatarSystem;
   /** Kho tờ vệt chiêu bám neo (#2365 PR 3): cùng điều kiện với `avatar` (cờ `?avatar=lop`). */
   private fxStore?: FxTrailStore;
+  /** Kho tờ vệt MỚI của gói v2 (`<đòn>-len` / `<đòn>-cheo`, chỉ PNG): chỉ dựng khi `?avatar8=1` bật (`vetFrameV2`). */
+  private vetStore?: VetPlainStore;
   /** Những người đang hiện vệt (để đếm trần `FX_TRAIL_MAX`). Thực thể bị gỡ / huỷ phải RA khỏi tập này ngay (`syncPlayers`, `clearEntities`); vòng đếm vẫn lọc `root.active` cho chắc. */
   private readonly fxShown = new Set<Entity>();
   /** Báo trước đòn + đạn tầm xa của quái (M7.7, #508): Graphics từ pool, không tốn ngân sách hạt */
@@ -824,6 +834,8 @@ export class WorldScene extends Phaser.Scene {
   private auras!: AuraLayer;
   /** Dấu hiệu trạng thái TR-01..07 bám thân quái (#2987 lát 2): kho tờ + lớp vẽ; bậc Thấp / tờ chưa nạp giữ chấm cũ */
   private trTex!: TrTextures;
+  /** NPC nhiều khung (#3114): đổi texture sprite NPC sang dải đứng thở / động tác theo nghề, nạp lười theo bản đồ */
+  private npcDt!: NpcDtLayer;
   /** Hình chiêu TRÙM CT-xx (#2987): kho tờ + lớp vẽ, nối `fx` `bossCast` / `warn` */
   private ctTex!: CtTextures;
   private ctLayer!: CtLayer;
@@ -1039,6 +1051,14 @@ export class WorldScene extends Phaser.Scene {
     this.detectRenderer(); // TRƯỚC mọi lớp phủ: Canvas2D không có `setTint` (#2149)
     makeTextures(this);
 
+    // NPC nhiều khung (#3114): dựng TRƯỚC `buildMapVisuals()` (nó dựng NPC của bản đồ và `spawnNpcs` gọi `npcDt.bind`)
+    this.npcDt = new NpcDtLayer({
+      io: createHuTextureIo(browserHuIoDeps(this.textures, () => undefined)),
+      tier: () => getQuality().tier,
+      reduced: () => getQuality().reducedMotion,
+      now: () => this.time.now,
+      inView: (x, y, pad) => this.inView(x, y, pad),
+    });
     this.dropMapProps(true); // cảnh khởi động lại: hình của lượt trước đã huỷ cùng cảnh
     this.buildMapVisuals();
     ui.setCurrentMapId(this.map.def.id);
@@ -1080,6 +1100,12 @@ export class WorldScene extends Phaser.Scene {
         baseUrl: FX_PACK_BASE_URL,
         size: AVATAR_ART_L0.size,
         fetchJson: fetchJsonUrl,
+        decode: decodePngUrl,
+      });
+    if (this.avatar && this.fxStore && avatar8On())
+      this.vetStore = new VetPlainStore({
+        baseUrl: VET_V2_BASE_URL,
+        size: AVATAR_ART_L0.size,
         decode: decodePngUrl,
       });
     for (const anim of FX_ANIM_LIST) this.fxStore?.get(anim); // tải sẵn sáu tờ vệt (đòn đánh + năm tư thế niệm, mỗi tờ hai tệp nhỏ ~1,5 KB) để đòn / chiêu ĐẦU TIÊN đã có vệt
@@ -1181,6 +1207,7 @@ export class WorldScene extends Phaser.Scene {
       this.syncDoTran();
       // Đổi bậc lúc đang chơi: gỡ tờ TR dư theo trần mới (về Thấp thì gỡ hết, chấm cũ quay lại). `TrLayer.sync` ở bậc Thấp trả về sớm nên không tới `get()` để tự gỡ (A, review #3066)
       this.trTex?.syncTier();
+      this.npcDt?.syncTier(); // NPC nhiều khung (#3114): về Thấp thì trả hình đứng + gỡ dải
       this.ctTex?.syncTier(); // CT (#2987): về Thấp thì gỡ hết tờ, hình báo trước cũ vẫn còn
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
@@ -1192,6 +1219,7 @@ export class WorldScene extends Phaser.Scene {
       this.avatar?.destroy();
       this.avatar = undefined;
       this.fxStore = undefined;
+      this.vetStore = undefined;
       this.fx.destroy();
       this.bossMoments?.clear(true);
       this.bossMoments = undefined;
@@ -1202,6 +1230,7 @@ export class WorldScene extends Phaser.Scene {
       this.hu.destroy();
       this.huTex.clear();
       this.trTex.clear();
+      this.npcDt.destroy();
       this.ctLayer.destroy();
       this.ctTex.clear();
     });
@@ -2725,6 +2754,15 @@ export class WorldScene extends Phaser.Scene {
         y: npc.y,
       });
     }
+    // NPC nhiều khung (#3114): chỉ NPC đang dùng hình đứng `npc-<id>` của atlas chính (thân riêng / chấm màu thì giữ nguyên)
+    this.npcDt.bind(
+      mapNpcs.flatMap((n) => {
+        const ne = this.npcs.get(n.id);
+        return ne && ne.sprite.texture.key === `npc-${n.id}` && !hasPrivateNpcArt(n.id)
+          ? [{ id: n.id, sprite: ne.sprite, staticKey: `npc-${n.id}`, x: n.x, y: n.y }]
+          : [];
+      }),
+    );
   }
 
   private createNavArrow() {
@@ -4454,6 +4492,7 @@ export class WorldScene extends Phaser.Scene {
     this.syncTargetBtnIdle();
     this.syncLoot();
     this.stepTransientFx(this.time.now);
+    this.npcDt.update(); // NPC nhiều khung (#3114): đổi khung theo giờ (mỗi khung: nhịp 95-190 ms, không để theo `lastAuxSync` 150 ms)
     if (this.time.now - this.lastAuxSync >= 150) {
       this.lastAuxSync = this.time.now;
       this.syncNpcs();
@@ -5239,14 +5278,8 @@ export class WorldScene extends Phaser.Scene {
         meditating: ext?.meditating === true,
         running: tr.running,
       });
-      // Tám phía khi gói có hàng chéo (không phải đòn); bốn phía như cũ khi không (gói bản 1: hành vi KHÔNG đổi)
-      const av = avatarDirFor(
-        angle,
-        dir,
-        avState === "slash" || avState.startsWith("cast_"),
-        this.avatar.diagonals(e.avatarLook),
-        e.dir8,
-      );
+      // Tám phía khi gói có hàng chéo (kể cả đòn: vệt theo `vet` của bảng neo, `syncFxTrail`); bốn phía như cũ khi không (gói bản 1: hành vi KHÔNG đổi)
+      const av = avatarDirFor(angle, dir, this.avatar.diagonals(e.avatarLook), e.dir8);
       e.dir8 = av.dir8;
       const f = this.avatar.frame(
         (e.avatarUser ??= {}),
@@ -5262,7 +5295,7 @@ export class WorldScene extends Phaser.Scene {
         if (e.sprite.anims.currentAnim?.key !== f.anim.key) e.sprite.play(f.anim.key, true);
         e.sprite.setFlipX(f.anim.flip);
         // vệt theo ĐÚNG hoạt ảnh thân đang phát (gói thiếu thân niệm chiêu thì thân lùi về `slash`, vệt cũng vậy)
-        this.syncFxTrail(e, who === "me", f.state ?? avState, dir);
+        this.syncFxTrail(e, who === "me", f.state ?? avState, dir, av.dir);
         return;
       }
       if (f.step === "keep") return;
@@ -5298,12 +5331,43 @@ export class WorldScene extends Phaser.Scene {
    * `-lề` so với khung thân (tâm ô trùng tâm khung: cùng gốc quay `origin` quy đổi theo lề), lật theo hướng `left`, luôn NGAY TRÊN thân. Hiện nay chỉ `slash` có thân
    * (gói L0: idle / walk / slash); tư thế niệm chiêu tự chạy khi thân `cast_*` vào. Giảm chuyển động tắt hẳn; bậc Thấp chỉ người của mình; trần `FX_TRAIL_MAX`.
    */
-  private syncFxTrail(e: Entity, isMe: boolean, state: string, dir: AvatarDir) {
+  private syncFxTrail(
+    e: Entity,
+    isMe: boolean,
+    state: string,
+    dir: AvatarDir,
+    /** Hướng của hình ghép (tám phía khi gói v2 có hàng chéo); thiếu thì như `dir`. */
+    dirAv: AvatarDir | Dir8 = dir,
+  ) {
     const store = this.fxStore;
     const idx = (e.sprite.anims.currentFrame?.index ?? 0) - 1; // chỉ số khung Phaser tính từ 1
-    const f = store && idx >= 0 ? fxFrameOf(store, state, dir, idx) : null;
+    // Gói v2: MỖI khung bảng neo tự khai vệt (`vet`: tờ, cột, dời), tờ mới `-len` / `-cheo` cho hướng lên và hai góc chéo (`vetFrameV2`); gói bản 1: tra theo chỉ số khung thân như cũ.
+    // Gói v2 mà khung không khai vệt thì KHÔNG vẽ (không lùi về cách cũ: chỉ số khung v2 không ứng với cột tờ cũ).
+    let anim = "";
+    let draw: VetFrame["draw"] | null = null;
+    let ready: VetReady | null = null;
+    let dx = 0;
+    let dy = 0;
+    const va = idx >= 0 && e.avatarLook ? this.avatar?.trailAnchors(e.avatarLook) : null;
+    if (va) {
+      const v = vetFrameV2({ old: store, plain: this.vetStore }, va, dirAv, state, idx);
+      if (v) {
+        anim = v.sheet;
+        draw = v.draw;
+        ready = v.ready;
+        dx = v.dx;
+        dy = v.dy;
+      }
+    } else if (store && idx >= 0) {
+      const o = fxFrameOf(store, state, dir, idx);
+      if (o) {
+        anim = o.anim;
+        draw = o.draw;
+        ready = o.ready;
+      }
+    }
     // Hàm này chạy mỗi lần `updatePlayerAnim` cho MỌI người chơi: không có ô vệt thì thoát NGAY (không đếm), và đếm bằng vòng lặp (không dựng mảng mới trong vòng nóng)
-    if (!f) {
+    if (!draw || !ready) {
       this.hideFxTrail(e);
       return;
     }
@@ -5314,12 +5378,12 @@ export class WorldScene extends Phaser.Scene {
       this.hideFxTrail(e);
       return;
     }
-    const { sheet } = f.ready;
-    // chiêu có hệ thì nhuộm ba sắc quy ước của tờ sang dải màu hệ (một texture cho mỗi cặp tờ x hệ, dựng lười MỘT lần); đòn đánh thường `slash` giữ sắc gốc
-    const element = f.anim === "slash" ? undefined : e.castElement;
-    const key = fxTextureKey(f.anim, element);
+    const { sheet } = ready;
+    // chiêu có hệ thì nhuộm ba sắc quy ước của tờ sang dải màu hệ (một texture cho mỗi cặp tờ x hệ, dựng lười MỘT lần); đòn đánh thường `slash` (và `slash-len`) giữ sắc gốc
+    const element = anim === "slash" || anim.startsWith("slash-") ? undefined : e.castElement;
+    const key = fxTextureKey(anim, element);
     if (!this.textures.exists(key)) {
-      const image = tintedFxImage(f.ready, element);
+      const image = tintedFxImage(ready, element);
       const c = document.createElement("canvas");
       c.width = image.w;
       c.height = image.h;
@@ -5331,8 +5395,8 @@ export class WorldScene extends Phaser.Scene {
       this.textures.addCanvas(key, c);
     }
     const tex = this.textures.get(key);
-    const frame = `${f.draw.sx},${f.draw.sy}`;
-    if (!tex.has(frame)) tex.add(frame, 0, f.draw.sx, f.draw.sy, f.draw.sw, f.draw.sh);
+    const frame = `${draw.sx},${draw.sy}`;
+    if (!tex.has(frame)) tex.add(frame, 0, draw.sx, draw.sy, draw.sw, draw.sh);
     const img = e.fxTrail ?? this.add.image(0, 0, key, frame);
     if (!e.fxTrail) {
       e.fxTrail = img;
@@ -5345,8 +5409,11 @@ export class WorldScene extends Phaser.Scene {
       (sheet.margin.x + s.originX * sheet.body.w) / sheet.cell.w,
       (sheet.margin.y + s.originY * sheet.body.h) / sheet.cell.h,
     );
-    img.setPosition(s.x, s.y).setScale(s.scaleX, s.scaleY).setAlpha(s.alpha);
-    img.setFlipX(f.draw.flipX).setVisible(true);
+    img
+      .setPosition(s.x + dx * s.scaleX, s.y + dy * s.scaleY)
+      .setScale(s.scaleX, s.scaleY)
+      .setAlpha(s.alpha);
+    img.setFlipX(draw.flipX).setVisible(true);
     this.fxShown.add(e);
   }
 

@@ -2,7 +2,9 @@
 //   1. Cờ bật: bảng kê v2 tải về, kho ảnh v2 có tờ đã giải mã (nhân vật của mình được nâng lên v2), KHÔNG tờ nào lỗi (404).
 //   2. Trang ghép dùng ô CÓ LỀ: canvas trang 992x544 (16 cột x 8 dòng ô 62x68), không phải 1000x416.
 //   3. Đi chéo (giữ hai phím): tờ nhóm `co_ban` của v2 được xin; ra đòn (J): tờ nhóm `chieu` được xin, hàng ghép của đòn lên được trang (số hàng đã ghép tăng).
-//   4. Không có lỗi console / exception; ảnh chụp lúc đi chéo và lúc ra đòn (E2E_SHOTS) để đọc bằng mắt.
+//   4. Đòn đánh theo TÁM hướng (#2987 mục 4): ra đòn chéo / lên / ngang / sang trái; hình ghép nhận hướng tám phía (`e.dir8`) và vệt lấy ĐÚNG tờ theo `vet` của khung (`slash-len` cho
+//      hướng chéo và lên, `slash` cho hướng ngang; lật khi quay trái), đo trong MỘT lượt chạy trong trang (gọi `slash(góc)` rồi lấy mẫu từng khung hình).
+//   5. Không có lỗi console / exception; ảnh chụp lúc đi chéo và lúc ra đòn (E2E_SHOTS) để đọc bằng mắt.
 // Thoát 0 khi đạt, 1 khi sai.
 // Chạy: `npm run build -w client && cd server && npx tsx scripts/e2e-avatar8.ts` (cần google-chrome). CHƯA có lệnh `e2e:avatar8` trong package.json vì `e2e-all.test.ts` đòi dòng chi phí đo từ >= 5 lượt CI.
 import { execSync, type ChildProcess } from "node:child_process";
@@ -201,6 +203,98 @@ async function main() {
     )) as string[];
     must(bad.length === 0, `không tờ v2 nào lỗi tải: ${JSON.stringify(bad)}`);
     ok("đi chéo + ra đòn: tờ co_ban và chieu của v2 được xin và ghép, không lỗi tải");
+
+    // ---------------- Ca 4: đòn tám hướng + vệt theo `vet` ----------------
+    out(
+      "\n--- Ca 4: đòn đánh theo tám hướng: hướng của hình ghép + tờ vệt đúng theo `vet` của khung ---",
+    );
+    // Gọi `slash(góc)` ĐỒNG BỘ rồi lấy mẫu từng khung hình trong CÙNG lượt chạy trong trang (máy tải cao làm trang đứng hình giữa hai lệnh CDP). Hàng ghép của đòn ở hướng mới có thể chưa
+    // xong lúc đầu (khi đó thân là bản dựng sẵn, chưa có vệt): lặp lại đòn cho tới khi thấy >= 3 mẫu có vệt hoặc hết hạn.
+    type Sample = { dir8: string | null; vis: boolean; key: string | null; flip: boolean | null };
+    const strike = async (angle: number, freeze = false): Promise<Sample[]> =>
+      (await ev(`(async () => {
+        const sc = window.__scene; const out = [];
+        const t00 = performance.now();
+        while (performance.now() - t00 < 12000) {
+          sc.slash(${angle});
+          const t0 = performance.now();
+          await new Promise((res) => { const f = () => {
+            const e = sc.players.get(sc.sid); const tr = e && e.fxTrail;
+            out.push({ dir8: (e && e.dir8) || null, vis: !!(tr && tr.visible), key: tr && tr.texture ? tr.texture.key : null, flip: tr ? tr.flipX : null });
+            // freeze: ngừng vòng lặp Phaser ngay khi đã thấy vệt để chụp ảnh đọc bằng mắt (khung vẽ cuối giữ nguyên trên canvas); người gọi bật lại bằng wake()
+            if (${freeze} && out.filter((x) => x.vis).length >= 3) { sc.game.loop.sleep(); res(); }
+            else if (performance.now() - t0 > 700) res(); else requestAnimationFrame(f);
+          }; requestAnimationFrame(f); });
+          if (out.filter((x) => x.vis).length >= 3) break;
+        }
+        return out;
+      })()`)) as Sample[];
+    const cases: { name: string; angle: number; dir8: string; key: string; flip: boolean }[] = [
+      {
+        name: "xuống-phải",
+        angle: Math.PI / 4,
+        dir8: "down_right",
+        key: "avatar-fx-slash-len",
+        flip: false,
+      },
+      {
+        name: "lên-trái",
+        angle: (-3 * Math.PI) / 4,
+        dir8: "up_left",
+        key: "avatar-fx-slash-len",
+        flip: true,
+      },
+      {
+        name: "lên-phải",
+        angle: -Math.PI / 4,
+        dir8: "up_right",
+        key: "avatar-fx-slash-len",
+        flip: false,
+      },
+      { name: "lên", angle: -Math.PI / 2, dir8: "up", key: "avatar-fx-slash-len", flip: false },
+      { name: "sang phải", angle: 0, dir8: "right", key: "avatar-fx-slash", flip: false },
+      { name: "sang trái", angle: Math.PI, dir8: "left", key: "avatar-fx-slash", flip: true },
+    ];
+    for (const c of cases) {
+      const shotName =
+        c.dir8 === "down_right"
+          ? "av8-4-don-cheo"
+          : c.dir8 === "up_left"
+            ? "av8-5-don-len-trai"
+            : null;
+      const seen = await strike(c.angle, shotName !== null);
+      const vis = seen.filter((x) => x.vis);
+      must(
+        vis.length >= 3,
+        `đòn ${c.name}: chỉ ${vis.length} mẫu có vệt / ${seen.length} mẫu (hàng ghép của đòn chưa lên?)`,
+      );
+      must(
+        seen.some((x) => x.dir8 === c.dir8),
+        `đòn ${c.name}: hình ghép nhận hướng tám phía ${c.dir8}: ${JSON.stringify([...new Set(seen.map((x) => x.dir8))])}`,
+      );
+      must(
+        vis.every((x) => x.key === c.key),
+        `đòn ${c.name}: vệt phải là tờ ${c.key}: ${JSON.stringify([...new Set(vis.map((x) => x.key))])}`,
+      );
+      must(
+        vis.every((x) => x.flip === c.flip),
+        `đòn ${c.name}: vệt ${c.flip ? "phải" : "không"} lật: ${JSON.stringify([...new Set(vis.map((x) => x.flip))])}`,
+      );
+      ok(`đòn ${c.name}: hướng ${c.dir8}, ${vis.length} mẫu vệt ${c.key}${c.flip ? " (lật)" : ""}`);
+      if (shotName) {
+        await T.shot(shotName); // vòng lặp đang ngừng: ảnh có đúng khung có vệt
+        await ev(`window.__scene.game.loop.wake(); 1`);
+      }
+    }
+    must(
+      (await tab.ev(`!!window.__scene.textures.exists('avatar-fx-slash-len')`)) === true,
+      "texture vệt `avatar-fx-slash-len` đã dựng",
+    );
+    const badFx = (await ev(
+      `performance.getEntriesByType('resource').filter((r) => r.name.includes('/assets/avatar-v2-fx/') && r.responseStatus >= 400).map((r) => r.name)`,
+    )) as string[];
+    must(badFx.length === 0, `không tờ vệt mới nào lỗi tải: ${JSON.stringify(badFx)}`);
+    ok("đòn tám hướng: hình ghép đúng hướng, vệt đúng tờ, không lỗi tải tờ vệt mới");
 
     must(T.errors.length === 0, `lỗi console: ${JSON.stringify(T.errors)}`);
     ok("0 lỗi console / exception");

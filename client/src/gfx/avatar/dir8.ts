@@ -130,18 +130,17 @@ export function dir4Of8(d: Dir8 | Dir4): Dir4 {
 }
 
 /**
- * Hướng đưa cho hình ghép theo lớp (`AvatarSystem.frame`) ở MỘT khung. Gói có hàng chéo (`diagonals`) thì chọn tám phía có trễ (`dir8FromAngle`, `prev` = hướng tám phía lần trước)
- * cho mọi trạng thái KHÔNG phải đòn; đòn (`slash` / `cast_*`) giữ bốn phía `dir4` của cảnh vì vệt chiêu chéo (`vet`) chưa nối. Không có hàng chéo thì trả đúng `dir4` như trước
- * (`dir8` không đổi, `undefined`). Luôn trả `dir8` mới khi có hàng chéo (kể cả lúc đang đánh) để độ trễ không mất.
+ * Hướng đưa cho hình ghép theo lớp (`AvatarSystem.frame`) ở MỘT khung. Gói có hàng chéo (`diagonals`) thì chọn tám phía có trễ (`dir8FromAngle`, `prev` = hướng tám phía lần trước) cho MỌI trạng thái,
+ * kể cả đòn (`slash` / `cast_*`): từ khi cảnh đọc `vet` của bảng neo v2 (`vet-v2.ts`) thì vệt chém / niệm cũng có hàng chéo và hướng lên (`<đòn>-cheo`, `<đòn>-len`). Không có hàng chéo thì trả đúng
+ * `dir4` như trước (`dir8` không đổi, `undefined`).
  */
 export function avatarDirFor(
   angle: number,
   dir4: Dir4,
-  attacking: boolean,
   diagonals: boolean,
   prev?: Dir8,
 ): { dir: Dir8 | Dir4; dir8: Dir8 | undefined } {
   if (!diagonals) return { dir: dir4, dir8: undefined };
   const d8 = dir8FromAngle(angle, prev);
-  return { dir: attacking ? dir4 : d8, dir8: d8 };
+  return { dir: d8, dir8: d8 };
 }
