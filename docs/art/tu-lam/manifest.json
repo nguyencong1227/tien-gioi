@@ -931,6 +931,96 @@
         }
       ]
     },
+    "CT-39": {
+      "doi_tuong": "Huyết Ma Hộ Pháp: Phế huyết trảo (cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-39/T.png",
+          "chu_thich": "Huyết Ma Hộ Pháp: Phế huyết trảo (cone): VẼ RIÊNG: bàn tay quỷ năm ngón móng ngà xoè kín nón, bấm xuống rồi co về, để lại năm rãnh rỉ máu",
+          "co_goc": [154, 262],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-40": {
+      "doi_tuong": "Huyết Ma Hộ Pháp: Hộ Pháp lao tới (charge)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-40/T.png",
+          "chu_thich": "Huyết Ma Hộ Pháp: Hộ Pháp lao tới (charge): VẼ RIÊNG: cặp sừng ngà trên vành sắt húc tới, bốn dây xích đứt kéo lê toé lửa, hết đà sừng gãy",
+          "co_goc": [170, 92],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-41": {
+      "doi_tuong": "Huyết Ma Hộ Pháp: Huyết ảnh đoạt mệnh (ring)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-41/T.png",
+          "chu_thich": "Huyết Ma Hộ Pháp: Huyết ảnh đoạt mệnh (ring): VẼ RIÊNG: sáu bóng máu trùm mũ xoáy từ quanh trùm ra tới mép vùng, mỗi bóng ôm một đốm hồn trắng",
+          "co_goc": [254, 254],
+          "so_khung": 5,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-42": {
+      "doi_tuong": "Huyết Ma Hộ Pháp: Huyết trì (pool)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-42/T.png",
+          "chu_thich": "Huyết Ma Hộ Pháp: Huyết trì (pool): VẼ RIÊNG: ao máu sôi bọt viền vàng, giữa ao nở đoá sen máu tám cánh, cánh rụng trôi vòng quanh",
+          "co_goc": [144, 144],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-43": {
+      "doi_tuong": "Huyết Ma Hộ Pháp: Huyết vũ phiêu linh (rain)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-43/T.png",
+          "chu_thich": "Huyết Ma Hộ Pháp: Huyết vũ phiêu linh (rain): VẼ RIÊNG: giọt máu lớn rơi, bật lên vương miện máu chín gai rồi đổ thành vòng gợn (hình của MỘT vòng mưa)",
+          "co_goc": [114, 114],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-44": {
+      "doi_tuong": "Huyết Ma Hộ Pháp: Triệu Ngạ Quỷ (summon)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-44/T.png",
+          "chu_thich": "Huyết Ma Hộ Pháp: Triệu Ngạ Quỷ (summon): VẼ RIÊNG: bát cơm cúng trồi lên, cơm vơi dần như có ai ăn, bát nứt đôi, hai đốm ma trơi vọt ra",
+          "co_goc": [104, 96],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "DA-01": {
       "doi_tuong": "Tảng đá — Lạc Hà Trấn",
       "hien_tai": {
