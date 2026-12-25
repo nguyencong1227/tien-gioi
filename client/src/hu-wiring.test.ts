@@ -99,6 +99,18 @@ describe("canh nối mã: hình chiêu HU ở WorldScene.ts", () => {
     expect(ctor).toContain("huDrop: (id) => this.hu.dropPersist(id)");
   });
 
+  it("chuỗi sét (`fx chain`): xin sprite HU cho từng đoạn TRƯỚC khi đẩy hạt, truyền chiêu / điểm / của mình / giờ cảnh (hạt hiện có vẫn phát)", () => {
+    const fn = body('case "chain"', 'case "pbolt"');
+    expect(fn).not.toBe("");
+    const iHu = fn.indexOf("this.hu.playChain({");
+    const iFx = fn.indexOf("return this.playFxPoints(");
+    expect(iHu).toBeGreaterThan(0);
+    expect(iFx).toBeGreaterThan(iHu);
+    const call = fn.slice(iHu, iFx);
+    for (const k of ["skill: def.id,", "pts,", "mine: m.by === this.sid,", "now: this.time.now"])
+      expect(call, k).toContain(k);
+  });
+
   it("`fxEnd`: báo cả PersistLayer lẫn lớp HU (sprite sang khung ra, mờ tắt)", () => {
     const fn = body('case "fxEnd"', 'case "warn"');
     expect(fn).not.toBe("");
