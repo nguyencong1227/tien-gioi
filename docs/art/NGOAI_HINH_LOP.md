@@ -199,7 +199,8 @@ Mẫu một bộ: đạo bào, tóc 1, mặt 1, nam và nữ. Chưa có gì vào
 
 - **Vẽ thêm hai góc, không phải bốn:** `down_right` và `up_right` (`goc-cheo.mjs`); hai góc trái là gương, như `left` hiện nay. Hình dựng từ khung xương chiếu ở 45 độ, đầu, tóc, mặt có nét riêng; không xoay hay bóp hình cũ. Mọi động tác ở mục 9 (kể cả ra chiêu bậc cao) đã dựng được ở hai góc này.
 - **Vệt chém chéo:** `vetLen(..., headAnchor, 'up_right' | 'down_right')`; chéo lên vòng ngoài đầu, không chạm tóc.
-- **Nhân ra mọi món (mục 108 điểm 4):** y phục, áo choàng, phụ kiện: XONG (N, `goc-cheo-mon.test.ts`). Còn lại: tóc, mặt, mũ, hài (I). Tóc / mặt chưa có góc chéo thì `composeFrame` báo lỗi.
+- **Nhân ra mọi món (mục 108 điểm 4):** y phục, áo choàng, phụ kiện: XONG (N, `goc-cheo-mon.test.ts`). Tóc, mặt: XONG cho mọi mã trong bảng (N, `toc-mat-cheo.test.ts`). Còn lại: mũ, hài (I).
+- **Tóc, mặt mới:** thêm dòng vào bảng là có góc chéo, không viết nhánh riêng. Tóc (`toc-cheo.mjs`): nền dựng từ `dai`, `rong`, `mai`, `mai_ben`; `sau` / `truoc` được gọi với `dir` là `down` / `up`, nét vẽ ra tách thành từng mảng liền rồi dời theo khối cầu đầu; đồ chỉ có một bên nằm bên gần. Mặt (`mat.mjs`): `them` nhận `trong` theo thứ tự mắt xa, mắt gần nên nét một bên dùng `trong.at(-1)` rơi vào mắt gần; nét lọt ra ngoài má bị bỏ. Sinh tờ: `toTocSau`, `toTocTruoc`, `toMat` ở `goi-v2.mjs`.
 - **Cách làm cho y phục / choàng / phụ kiện mới:** không phải viết nhánh riêng cho góc chéo. Nét trang trí nhận khung xương đã đổi qua `khungNet(J)` (`layers.mjs`): `J.dir` là `down` / `up`, tâm ngực, eo, hông dời theo mặt trước (sau) của thân, bề ngang vai thu lại; `J.cheo` là hướng thật nếu cần. Phụ kiện mọc từ lưng thì thêm mã vào `SAU_LUNG` (`phu-kien-2.mjs`); cánh, cờ hai bên nhân bề ngang với `be(s)` cho bên xa ngắn lại.
 
 **Đo bộ nhớ (25/12, sinh thử tờ thân, áo, hài của nam; một byte mỗi điểm như kho đang giữ):**
