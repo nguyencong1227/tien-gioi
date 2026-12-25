@@ -11,11 +11,14 @@ import {
   CREDITS_BAT_DAU,
   CREDITS_KET_THUC,
   HU_DA_DUYET_DEN,
+  HU_DUNG_U,
   HU_RUT_LAI,
   docNguon,
+  ghi,
   khoiCredits,
   lapKeHoach,
   manifestHu,
+  phuongAnHu,
   tachChuThich,
   type HuNguon,
 } from "../scripts/hieu-ung/dong-goi-hu";
@@ -96,11 +99,48 @@ describe("hình chiêu HU vào game: gói thật", () => {
     );
     for (const s of kh.sheets) {
       const a = fs.readFileSync(path.join(DICH, `${s.skillId}.png`));
-      const b = fs.readFileSync(path.join(NGUON, s.ma, "T.png"));
+      const b = fs.readFileSync(path.join(NGUON, s.ma, `${s.phuongAn}.png`));
       expect(
         a.equals(b),
         `${s.skillId} (${s.ma}) lệch bản đã duyệt: chạy \`npm run hu:dong-goi -w server\``,
       ).toBe(true);
+    }
+  });
+
+  it("chín chiêu bỏ 'nạn nhân' (mục 108.6) dùng phương án U: tờ trong game == `U.png`, KHÁC `T.png`, cùng cỡ / số khung / neo / pha với T; bảy chiêu còn lại của lô vẫn T", () => {
+    expect([...HU_DUNG_U].sort((a, b) => a - b)).toEqual([57, 63, 66, 68, 75, 78, 84, 85, 91]);
+    let dem = 0;
+    for (const s of kh.sheets) {
+      const n = Number(s.ma.slice(3));
+      expect(s.phuongAn, s.ma).toBe(HU_DUNG_U.has(n) ? "U" : "T");
+      expect(phuongAnHu(n), s.ma).toBe(s.phuongAn);
+      if (!HU_DUNG_U.has(n)) continue;
+      dem++;
+      const game = fs.readFileSync(path.join(DICH, `${s.skillId}.png`));
+      const u = fs.readFileSync(path.join(NGUON, s.ma, "U.png"));
+      const t = fs.readFileSync(path.join(NGUON, s.ma, "T.png"));
+      expect(game.equals(u), `${s.ma} phải là U`).toBe(true);
+      expect(game.equals(t), `${s.ma} không được là T`).toBe(false);
+      // cỡ trong PNG == cỡ khai ở manifest (w x số khung, h): U không đổi hình học so với T
+      expect([game.readUInt32BE(16), game.readUInt32BE(20)], s.ma).toEqual([s.w * s.frames, s.h]);
+      expect([t.readUInt32BE(16), t.readUInt32BE(20)], s.ma).toEqual([s.w * s.frames, s.h]);
+    }
+    expect(dem).toBe(9);
+  });
+
+  it("công cụ `ghi` (hu:dong-goi) ghi ra thư mục tạm ĐÚNG như thư mục game từng byte, kể cả chín tờ U (chạy lại không đổi, không đụng CREDITS / game)", () => {
+    const tmp = fs.mkdtempSync(path.join(fs.realpathSync("/dev/shm"), "tg-hu-"));
+    try {
+      const r = ghi(tmp, NGUON, false);
+      expect(r.loi).toEqual([]);
+      expect(fs.readdirSync(tmp).sort()).toEqual(fs.readdirSync(DICH).sort());
+      for (const f of fs.readdirSync(DICH))
+        expect(
+          fs.readFileSync(path.join(tmp, f)).equals(fs.readFileSync(path.join(DICH, f))),
+          f,
+        ).toBe(true);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
     }
   });
 
