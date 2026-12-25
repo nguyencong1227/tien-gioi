@@ -9,6 +9,7 @@ import { MAT_LO_4 } from "./lo-4.mjs";
 import { MAT_LO_5 } from "./lo-5.mjs";
 import { MAT_LO_6 } from "./lo-6.mjs";
 import { MAT_LO_7 } from "./lo-7.mjs";
+import { MAT_LO_8 } from "./lo-8.mjs";
 
 /** Cột của tờ mặt: 0 = mở mắt, 1 = nhắm mắt. */
 export const COT_MAT = 2;
@@ -92,7 +93,8 @@ export function matTile(S, dir, nham = 0, ma = 1) {
     MAT_LO_4[ma] ??
     MAT_LO_5[ma] ??
     MAT_LO_6[ma] ??
-    MAT_LO_7[ma];
+    MAT_LO_7[ma] ??
+    MAT_LO_8[ma];
   const R = S.headR;
   const T = headTileSize(S);
   const L = new Layer(T.w, T.h);
@@ -162,10 +164,17 @@ export function matTile(S, dir, nham = 0, ma = 1) {
   const them = (giua, trong, ngoai, ria) =>
     D.them?.({
       cham: (x, v, ramp, tone) => {
-        // lô ba tới bảy: nét nào lọt ra ngoài mặt thì bỏ (mặt là lớp riêng, thân không cắt giúp)
+        // lô ba tới tám: nét nào lọt ra ngoài mặt thì bỏ (mặt là lớp riêng, thân không cắt giúp)
         const u = (x + 0.5 - T.ox) * (dir === "right" && x >= T.ox ? 1.12 : 1);
         if (
-          !(MAT_LO_3[ma] ?? MAT_LO_4[ma] ?? MAT_LO_5[ma] ?? MAT_LO_6[ma] ?? MAT_LO_7[ma]) ||
+          !(
+            MAT_LO_3[ma] ??
+            MAT_LO_4[ma] ??
+            MAT_LO_5[ma] ??
+            MAT_LO_6[ma] ??
+            MAT_LO_7[ma] ??
+            MAT_LO_8[ma]
+          ) ||
           Math.abs(u) <= headHalf(R, v + 0.5)
         )
           cham(x, y0 + v, ramp, tone);
