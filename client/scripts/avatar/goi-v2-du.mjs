@@ -89,10 +89,11 @@ export function loCua(tep) {
   return lop === "outfit" ? 4 : 5;
 }
 /**
- * Nhóm tờ đang đưa vào gói game DỞ DANG: `goi-v2-du.mjs` ghi tệp của nhóm này cho các món tới hết `lo` nhưng KHÔNG khai vào `manifest.json`, nên client chưa dùng.
+ * Nhóm tờ đang đưa vào gói game DỞ DANG (`{ nhom, lo }`, `null` = không có): `goi-v2-du.mjs` ghi tệp của nhóm này cho các món tới hết `lo` nhưng KHÔNG khai vào `manifest.json`, nên client chưa dùng.
  * Đủ mọi món thì đặt `null` và sinh lại với `--nhom` có nhóm đó. `kiem-goi-v2.mjs` canh đúng tập tệp này.
  */
-export const DANG_CHO = { nhom: "chieu_cao", lo: 3 };
+/** @type {{ nhom: string, lo: number } | null} */
+export const DANG_CHO = null;
 /** Bảng kê `manifest.json`: `mon[lớp]` = các mã có đủ MỌI tờ (hai giới, sau và trước, mọi nhóm trong `nhom`) trong `co` (tên tệp đã ghi). */
 export function keMon(co, nhom) {
   const du = new Set(co);

@@ -22,6 +22,8 @@ import {
   tachChuThich,
   type HuNguon,
 } from "../scripts/hieu-ung/dong-goi-hu";
+// @ts-expect-error mô-đun .mjs không có tệp khai báo kiểu
+import { decodePNG } from "../scripts/avatar/surface.mjs";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const DICH = path.join(ROOT, "client/public/assets/fx-hu");
@@ -159,6 +161,57 @@ describe("hình chiêu HU vào game: gói thật", () => {
       expect(e.frames, id).toBeLessThanOrEqual(10);
       expect(Math.max(e.w, e.h), id).toBeLessThanOrEqual(300);
     }
+  });
+
+  it("bảng cắt khoảng trống (#3112): dựng lại từng khung từ các hộp ra ĐÚNG tờ gốc từng điểm; hộp cách nhau ít nhất 1 px, viền trong suốt", () => {
+    let co = 0;
+    for (const [id, e] of Object.entries(manifest.sheets)) {
+      const { cat } = e as { cat?: { w: number; h: number; o: number[][] } };
+      if (!cat) continue;
+      co++;
+      const a = decodePNG(fs.readFileSync(path.join(DICH, `${id}.png`))) as {
+        w: number;
+        data: Uint8Array;
+      };
+      const goc = new Uint32Array(new Uint8Array(a.data).buffer);
+      const dung = new Uint32Array(goc.length);
+      const o = new Uint8Array(cat.w * cat.h);
+      let de = 0;
+      let mep = 0;
+      cat.o.forEach(([x, y, w, h, dx, dy], k) => {
+        for (let j = 0; j < h!; j++)
+          for (let i = 0; i < w!; i++) {
+            const v = goc[(dy! + j) * a.w + k * e.w + dx! + i]!;
+            dung[(dy! + j) * a.w + k * e.w + dx! + i] = v;
+            // ô này đã thuộc hộp khác -> hai hộp chồng nhau
+            const p = (y! + j) * cat.w + x! + i;
+            if (o[p]) de++;
+            o[p] = 1;
+            // mép hộp phải trong suốt, trừ khi trùng mép khung
+            if (
+              v >>> 24 &&
+              ((i === 0 && dx! > 0) ||
+                (j === 0 && dy! > 0) ||
+                (i === w! - 1 && dx! + w! < e.w) ||
+                (j === h! - 1 && dy! + h! < e.h))
+            )
+              mep++;
+          }
+      });
+      let lech = 0;
+      for (let i = 0; i < goc.length; i++) if (goc[i]! >>> 24 && goc[i] !== dung[i]) lech++;
+      expect({ id, lech, de, mep }).toEqual({ id, lech: 0, de: 0, mep: 0 });
+      for (const [i, p] of cat.o.entries())
+        for (const q of cat.o.slice(i + 1))
+          expect(
+            p[0]! + p[2]! < q[0]! ||
+              q[0]! + q[2]! < p[0]! ||
+              p[1]! + p[3]! < q[1]! ||
+              q[1]! + q[3]! < p[1]!,
+            `${id}: hai hộp dính nhau`,
+          ).toBe(true);
+    }
+    expect(co).toBeGreaterThan(SO_TO * 0.9);
   });
 
   it("mỗi tờ có `neo` trong khung (từ mã vẽ) và `pha` hợp lệ; hình bay có đủ bay + trúng, hình lặp có khoảng lặp", () => {
