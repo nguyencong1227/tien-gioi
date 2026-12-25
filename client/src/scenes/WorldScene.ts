@@ -141,7 +141,7 @@ import {
   privateTilesetUrl,
   tilesetKeyFor,
 } from "../gfx/private-tileset";
-import { groundIdOf, groundWanted } from "../gfx/ground/ground-gate";
+import { groundHalf, groundIdOf, groundWanted } from "../gfx/ground/ground-gate";
 import type { GroundLayer } from "../gfx/ground/ground-layer";
 import { arenaSceneryCatalog, buildsVisualInPlace, visualFromTiles } from "../gfx/arena-visual";
 import { planTileTint, styleIdFor, styleKeyOf, styleOf } from "../gfx/map-style";
@@ -1041,7 +1041,7 @@ export class WorldScene extends Phaser.Scene {
       this.applyLight();
       this.applyFog();
       this.syncMotionTier();
-      this.ground?.setHalf(getQuality().tier === "low");
+      this.ground?.setHalf(groundHalf(getQuality().tier));
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off("resize", this.applyCameraFrame, this);
@@ -1690,7 +1690,7 @@ export class WorldScene extends Phaser.Scene {
       .then(({ createGround }) => {
         if (seq !== this.groundSeq || !this.sys.isActive()) return;
         this.ground =
-          createGround(this, this.map, groundId, getQuality().tier === "low") ?? undefined;
+          createGround(this, this.map, groundId, groundHalf(getQuality().tier)) ?? undefined;
       })
       .catch(() => {});
   }

@@ -48,7 +48,7 @@ export function wantedChunks(
 const BLEED = 1;
 const TEX = GROUND_CHUNK + BLEED * 2;
 
-/** Bộ nhớ đồ hoạ của một mảnh (byte RGBA): bậc Thấp giữ nửa độ phân giải nên chỉ còn một phần tư. */
+/** Bộ nhớ đồ hoạ của một mảnh (byte RGBA): bậc Thấp và Vừa giữ nửa độ phân giải nên chỉ còn một phần tư. */
 export const groundChunkBytes = (half: boolean): number => (half ? TEX / 2 : TEX) ** 2 * 4;
 
 /** Thu nhỏ một nửa mỗi chiều (trung bình 2 x 2). `size` chẵn. */
@@ -86,7 +86,7 @@ export class GroundLayer {
     private readonly scene: Phaser.Scene,
     private readonly map: GameMap,
     pal: GroundPalette,
-    /** Bậc Thấp: texture nửa độ phân giải (hình mềm hơn, bộ nhớ còn 1/4). */
+    /** Bậc Thấp và Vừa: texture nửa độ phân giải (hình mềm hơn, bộ nhớ còn 1/4). */
     private half = false,
   ) {
     const { w, h, seed } = map.def;
