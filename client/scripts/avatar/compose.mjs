@@ -15,6 +15,7 @@ import { skeleton } from "./rig.mjs";
 import { CHOANG_SHOP, OUTFITS_SHOP } from "./shop.mjs";
 import { Surface } from "./surface.mjs";
 import { tocSau, tocTruoc } from "./toc.mjs";
+import { CHOANG_TP2, MU_TP2, OUTFITS_TP2 } from "./trang-phuc-2.mjs";
 
 /** Dải bốn sắc [sáng, gốc, tối, mực] sinh từ MỘT màu gốc (quy ước nhuộm: `docs/art/NGOAI_HINH_LOP.md`). */
 export function rampOf(hex) {
@@ -214,6 +215,7 @@ export function frameLayers(S, look, dir, anim, f) {
           OUTFITS_NT[look.outfit] ??
           OUTFITS_SHOP[look.outfit] ??
           OUTFITS_KD[look.outfit] ??
+          OUTFITS_TP2[look.outfit] ??
           OUTFITS_TB[look.outfit] ??
           OUTFITS_TB2[look.outfit],
       ),
@@ -225,9 +227,9 @@ export function frameLayers(S, look, dir, anim, f) {
     face: { layer: matTile(S, dir, J.pose.mat, look.mat), x: hx, y: hy },
     weapon: { layer: wt, x: J.weapon.x - wt.w / 2, y: J.weapon.y - wt.h / 2 },
   };
-  if (CHOANG[look.choang] ?? CHOANG_SHOP[look.choang])
+  if (CHOANG[look.choang] ?? CHOANG_SHOP[look.choang] ?? CHOANG_TP2[look.choang])
     parts.cloak = { layer: choangLayer(S, J, look.choang), x: 0, y: 0 };
-  if (MU[look.mu]) parts.hat = { layer: muTile(S, dir, look.mu), x: hx, y: hy };
+  if (MU[look.mu] ?? MU_TP2[look.mu]) parts.hat = { layer: muTile(S, dir, look.mu), x: hx, y: hy };
   if (PHU_KIEN[look.phuKien])
     parts.accessory = { layer: phuKienLayer(S, J, look.phuKien), x: 0, y: 0 };
   if (PHU_KIEN_2[look.phuKien])
