@@ -266,7 +266,7 @@ export const PHU_KIEN_9 = {
   37: {
     ten: "Phi thiên lụa",
     id: "acc_phi_thien_lua",
-    ve({ be, L, S, J, k, vai, hong, ngang, sau, phat, uon, khoetThan }) {
+    ve({ be, S, J, k, vai, hong, ngang, sau, phat, uon, khoetThan }) {
       const d = sau ? 80 : 40;
       const { x: hx, y: hy } = J.headAnchor;
       const dinh = hy - S.headR * 1.75;
