@@ -109,7 +109,7 @@ describe("khoảnh khắc của trùm", () => {
   });
 
   it("xuất hiện: dựng cao từ đất, cuối lượt chỗ thân trùm trống để thấy trùm", () => {
-    for (const ma of ["KT-01", "KT-04", "KT-07", "KT-10", "KT-13", "KT-16"]) {
+    for (const ma of ["KT-01", "KT-04", "KT-07", "KT-10", "KT-13", "KT-16", "KT-19", "KT-22"]) {
       const F = khung.get(ma)!;
       if (ma !== "KT-07" && ma !== "KT-16") expect(phu(F[0]!, 0, 0, 152, 75), ma).toBe(0); // khung đầu chưa dựng cao (họ Sói mở bằng trăng, họ Viên bằng đá rơi)
       expect(Math.max(...F.slice(1, 5).map((f) => phu(f, 0, 0, 152, 60))), ma).toBeGreaterThan(300);
@@ -118,7 +118,7 @@ describe("khoảnh khắc của trùm", () => {
   });
 
   it("chuyển pha: trùm còn sống nên thân không bị che kín ở khung nào", () => {
-    for (const ma of ["KT-02", "KT-05", "KT-08", "KT-11", "KT-17"])
+    for (const ma of ["KT-02", "KT-05", "KT-08", "KT-11", "KT-17", "KT-20", "KT-23"])
       khung.get(ma)!.forEach((f, k) => {
         expect(phu(f, 50, 60, 102, 118) / (52 * 58), `${ma} khung ${k}`).toBeLessThan(0.7);
       });
@@ -235,5 +235,96 @@ describe("khoảnh khắc của trùm", () => {
     expect(tan(3).xanh).toBeGreaterThan(tan(3).vang * 2);
     expect(tan(5).vang).toBeGreaterThan(tan(5).xanh * 10);
     expect(tan(7).vang).toBeLessThan(tan(5).vang * 0.3);
+  });
+
+  /** Số cụm điểm liền nhau (>= `nho` điểm) thoả `loc(r, g, b, a, y)`. */
+  const cum = (
+    f: Khung,
+    nho: number,
+    loc: (r: number, g: number, b: number, a: number) => boolean,
+  ) => {
+    const co = Array.from({ length: f.w * f.h }, (_, i) =>
+      loc(f.data[i * 4]!, f.data[i * 4 + 1]!, f.data[i * 4 + 2]!, f.data[i * 4 + 3]!),
+    );
+    let so = 0;
+    for (let i = 0; i < co.length; i++) {
+      if (!co[i]) continue;
+      let n = 0;
+      const cho = [i];
+      co[i] = false;
+      while (cho.length) {
+        const j = cho.pop()!;
+        n++;
+        for (const q of [j - 1, j + 1, j - f.w, j + f.w])
+          if (co[q]) {
+            co[q] = false;
+            cho.push(q);
+          }
+      }
+      if (n >= nho) so++;
+    }
+    return so;
+  };
+  /** Số sao Bắc Đẩu đang thắp: đúng bảy chỗ của chòm sao, ô 2x2 quanh tâm phải trắng và đặc. */
+  const saoThap = (f: Khung) =>
+    [
+      [18, 27],
+      [38, 15],
+      [55, 17],
+      [74, 22],
+      [84, 35],
+      [113, 33],
+      [120, 14],
+    ].filter(([x, y]) =>
+      [0, 1, f.w, f.w + 1].every((d) => {
+        const i = ((y! - 1) * f.w + x! - 1 + d) * 4;
+        return f.data[i + 3]! > 200 && Math.min(...f.data.subarray(i, i + 3)) > 215;
+      }),
+    ).length;
+  const trang = (r: number, g: number, b: number, a: number) => a > 240 && Math.min(r, g, b) > 250;
+
+  it("họ Hùng chuyển pha: đủ BẢY sao Bắc Đẩu trên đầu, rơi xuống rồi tinh thể mọc từ đất", () => {
+    const F = khung.get("KT-20")!;
+    expect([0, 1, 2, 5].map((k) => saoThap(F[k]!))).toEqual([3, 6, 7, 0]);
+    expect(phu(F[2]!, 0, 62, 152, 156)).toBe(0);
+    expect(phu(F[5]!, 0, 0, 152, 48)).toBeLessThan(40);
+    expect(phu(F[5]!, 0, 100, 152, 156)).toBeGreaterThan(1200);
+  });
+
+  it("gục họ Hùng: tuyết phủ dày dần, dấu chân đi LÊN trời, cuối cùng đủ bảy sao", () => {
+    const F = khung.get("KT-21")!;
+    const cao = [1, 2, 3, 4].map((k) => {
+      const f = F[k]!;
+      for (let y = 36; y < f.h; y++)
+        for (let x = 0; x < f.w; x++) {
+          const i = (y * f.w + x) * 4;
+          if (f.data[i + 3]! > 200 && f.data[i]! < 70 && f.data[i + 2]! > 190) return y; // viền lam của dấu chân
+        }
+      return f.h;
+    });
+    expect(cao[0]! - cao[2]!).toBeGreaterThan(15);
+    expect(cao[2]! - cao[3]!).toBeGreaterThan(8);
+    expect(phu(F[4]!, 0, 100, 152, 156)).toBeGreaterThan(phu(F[1]!, 0, 100, 152, 156) * 2);
+    expect([3, 6].map((k) => saoThap(F[k]!))).toEqual([0, 7]);
+  });
+
+  it("họ Hạt chuyển pha: đủ SÁU nang độc sáng lúc lấy đà", () => {
+    expect(cum(khung.get("KT-23")![3]!, 20, trang)).toBe(6);
+  });
+
+  it("gục họ Hạt: nang độc nổ trên cao, đàn bọ cạp con toả ra xa dần", () => {
+    const F = khung.get("KT-24")!;
+    expect(phu(F[4]!, 56, 10, 96, 48)).toBeGreaterThan(500);
+    expect(phu(F[7]!, 0, 0, 152, 90)).toBeLessThan(5);
+    const xa = (k: number) => {
+      const f = F[k]!;
+      let r = 0;
+      for (let i = 0; i < f.data.length; i += 4)
+        if (f.data[i] === 0xe0 && f.data[i + 1] === 0xcc && f.data[i + 2] === 0xff)
+          r = Math.max(r, Math.abs(((i / 4) % f.w) - 76));
+      return r;
+    };
+    expect(xa(2)).toBeGreaterThan(10);
+    expect(xa(5)).toBeGreaterThan(xa(2) + 15);
   });
 });

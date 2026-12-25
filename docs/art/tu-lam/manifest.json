@@ -3292,6 +3292,144 @@
         }
       ]
     },
+    "KT-19": {
+      "doi_tuong": "Họ Hùng: xuất hiện",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-19/T.png",
+          "chu_thich": "Tuyết dồn thành gò lớn, trong hang tối mở đôi mắt, hai bàn chân vuốt xé gò rồi tuyết nổ tung để lộ trùm. Hiện nay lúc này không có hiệu ứng nào.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-20": {
+      "doi_tuong": "Họ Hùng: chuyển pha",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-20/T.png",
+          "chu_thich": "Bảy sao Bắc Đẩu (chòm Đại Hùng) thắp trên đầu, rơi xuống thành trận thất tinh, tinh thể thép mọc lên. Hiện nay chỉ có rung khung hình và thanh máu chớp.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-21": {
+      "doi_tuong": "Họ Hùng: gục",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-21/T.png",
+          "chu_thich": "Tuyết phủ kín xác, dấu chân gấu sáng bước từng bước lên trời rồi hoá thành bảy sao Bắc Đẩu. Hiện nay là 20 hạt tròn đổi màu theo loài.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-22": {
+      "doi_tuong": "Họ Hạt: xuất hiện",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-22/T.png",
+          "chu_thich": "Cát lún thành phễu xoáy, hai càng khổng lồ và đuôi độc trồi lên khép lại, đuôi đâm xuống, cát tung để lộ trùm. Hiện nay lúc này không có hiệu ứng nào.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-23": {
+      "doi_tuong": "Họ Hạt: chuyển pha",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-23/T.png",
+          "chu_thich": "Sáu đuôi bọ cạp trồi khỏi cát quanh trùm, nang độc sáng lên rồi cùng đâm ra ngoài, độc bắn thành vũng. Hiện nay chỉ có rung khung hình và thanh máu chớp.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-24": {
+      "doi_tuong": "Họ Hạt: gục",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-24/T.png",
+          "chu_thich": "Hồn đuôi sáng dựng đứng lần cuối, nang độc nổ, các đốt đuôi rụng, đàn bọ cạp con chạy tứ tán rồi lặn xuống cát. Hiện nay là 20 hạt tròn đổi màu theo loài.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "NEN-01": {
       "phuong_an": [
         {
