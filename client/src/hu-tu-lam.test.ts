@@ -1,7 +1,7 @@
 // BỐN MẪU ĐẦU của hiệu ứng chiêu tự làm (#2380): HU-22 (cone), HU-27 (zone), HU-38 (line, Băng), HU-02 (self, Kim) ở
 // `client/scripts/hieu-ung/hu.mjs`; từ mục 96.2 mỗi mẫu là hiệu ứng của CHÍNH chiêu đó, chiêu khác vẽ riêng (`hu-rieng.test.ts`).
 // `gen-hu.mjs --tu-lam` chỉ ghi ra TRANG DUYỆT, `--khung` ghi khung thô cho test. Game vẫn dùng hiệu ứng hạt tới khi người dùng tick T.
-import { execFile, execFileSync } from "node:child_process";
+import { execFile } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -155,14 +155,17 @@ describe("hiệu ứng chiêu tự làm: khung chung (gen-hu.mjs)", () => {
     },
   );
 
-  it("chỉ ghi vào thư mục trang duyệt: giữ nguyên mã khác của manifest, không đụng client/public", () => {
+  it("chỉ ghi vào thư mục trang duyệt: giữ nguyên mã khác của manifest, không đụng client/public", async () => {
     const d = fs.mkdtempSync(path.join(os.tmpdir(), "tg-hu-c-"));
     try {
       fs.writeFileSync(
         path.join(d, "manifest.json"),
         JSON.stringify({ phien_ban: 1, ma: { "X-99": { phuong_an: [] } } }),
       );
-      execFileSync(process.execPath, [SCRIPT, "--tu-lam", d], { stdio: "pipe" });
+      // bất đồng bộ: hơn 60 s đồng bộ thì vitest ném `Timeout calling "onTaskUpdate"` (#3104)
+      await promisify(execFile)(process.execPath, [SCRIPT, "--tu-lam", d], {
+        maxBuffer: 64 * 1024 * 1024,
+      });
       const m = manifest(d);
       expect(m.ma["X-99"]).toEqual({ phuong_an: [] });
       // xếp theo SỐ mã: HU-99 rồi mới HU-100
