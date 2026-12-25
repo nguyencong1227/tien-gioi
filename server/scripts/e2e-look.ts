@@ -3,8 +3,11 @@
 // WorldRoom.ngoai-hinh.test.ts):
 //   [1] TẠO NV chọn ngoại hình -> NGƯỜI THỨ HAI THẤY ĐÚNG: NV1 chọn ngoại hình khác mặc định (da tone 3) lúc tạo (localStorage `tg.pendingLook` -> JoinOptions.look),
 //       NV2 vào cùng phòng -> state công khai `Player.look` của NV1 đúng chuỗi đã chọn VÀ entity của NV2 vẽ NV1 bằng hệ ngoại hình theo lớp.
-//   [3] GIỮ ngoai hình qua lần vào lại: NV1 tải lại trang (không reload NV2) -> hồ sơ giữ ngoại hình -> NV2 vẫn thấy ĐÚNG (không về mặc định).
-//   [2] (lượt sau) Đổi tủ đồ lookSet -> NV2 thấy LIVE: inject server-side `soul.wardrobe.owned` một mục ngoại trang, NV1 mở bảng Ngoại trang (`?avatar=lop` + `btn-wardrobe`)
+//   [2] GIỮ ngoại hình qua lần vào lại (có RĂNG): NV1 tải lại trang (không reload NV2) -> hồ sơ giữ ngoại hình -> NV2 vẫn thấy ĐÚNG (không về mặc định).
+//       ĐỂ CÓ RĂNG: gỡ script `addScriptToEvaluateOnNewDocument` đã ghi `tg.pendingLook` ở ca [1] TRƯỚC khi tải lại, nên client KHÔNG gửi lại look
+//       (nếu để cộng dồn, client gửi lại look -> ca này chỉ kiểm cái client tự gửi, hỏng tính bền từ hồ sơ). Đọc look theo sessionId MỚI của NV1,
+//       tránh đọc nhầm thực thể cũ đang chờ nối lại. Đột biến răng: bỏ `look` khi nạp hồ sơ (`player-store.load`) -> ca [2] phải ĐỎ (đã xác nhận).
+//   [3] (lượt sau) Đổi tủ đồ lookSet -> NV2 thấy LIVE: inject server-side `soul.wardrobe.owned` một mục ngoại trang, NV1 mở bảng Ngoại trang (`?avatar=lop` + `btn-wardrobe`)
 //       áp mục -> lookSet -> NV2 thấy `Player.look` NV1 đổi KHÔNG cần reload.
 // Thoát 0 khi đạt, 1 khi sai. Không lỗi console. Không đụng `server/data/players` thật.
 //
@@ -87,9 +90,18 @@ async function main() {
     await tb.send("Network.enable");
     await tb.send("Network.setBypassServiceWorker", { bypass: true });
 
-    /** Vào game bằng form thật legacy với `name`; `pending` ghi `tg.pendingLook` TRƯỚC navigate (chỉ NV1 ca 1). */
-    const login = async (tab: Tab, name: string, host: string, pending?: string) => {
-      await tab.send("Page.addScriptToEvaluateOnNewDocument", {
+    /**
+     * Vào game bằng form thật legacy với `name`; `pending` ghi `tg.pendingLook` TRƯỚC navigate (chỉ NV1 ca 1). Trả về `identifier`
+     * của script vừa đăng ký: `addScriptToEvaluateOnNewDocument` CỘNG ĐỒN theo tab, nên lần tải lại sẽ chạy LẠI script cũ (gửi lại
+     * look) trừ khi gỡ nó bằng `removeScriptToEvaluateOnNewDocument` — ca [3] PHẢI gỡ để kiểm đúng tính bền từ hồ sơ máy chủ.
+     */
+    const login = async (
+      tab: Tab,
+      name: string,
+      host: string,
+      pending?: string,
+    ): Promise<string> => {
+      const { identifier } = await tab.send("Page.addScriptToEvaluateOnNewDocument", {
         source: `localStorage.setItem("tg_newbie_guide_dismissed","1"); localStorage.setItem("tg_quality","high"); localStorage.setItem("tien-gioi:name", ${JSON.stringify(name)}); localStorage.setItem("tien-gioi:secret", ${JSON.stringify(secretOf(name))}); ${pending ? `localStorage.setItem("tg.pendingLook", ${JSON.stringify(pending)});` : ""}`,
       });
       await tab.send("Page.navigate", { url: `http://${host}:${PORT}/?debug=1&avatar=lop` });
@@ -103,6 +115,7 @@ async function main() {
         "vào game + hệ ngoại hình theo lớp dựng",
         25000,
       );
+      return identifier as string;
     };
 
     /** ánh xạ name -> state player / entity của tab. */
@@ -112,8 +125,9 @@ async function main() {
       `(() => { for (const [sid, e] of window.__scene.players) if (window.__scene.state.players.get(sid)?.name === ${JSON.stringify(name)}) return { shown: e.avatarShown === true, look: e.avatarLook ?? null, anim: (e.sprite.anims.currentAnim?.key ?? "") }; return null; })()`;
 
     // ============ [1] Tạo NV chọn ngoại hình -> NV2 thấy đúng ============
-    out("[1/3] Tạo NV1 chọn ngoại hình khác mặc định; NV2 vào cùng phòng");
-    await login(ta, NAME_1, "127.0.0.1", L1_STR);
+    out("[1/2] Tạo NV1 chọn ngoại hình khác mặc định; NV2 vào cùng phòng");
+    // Ghi lại identifier script pendingLook: ca [3] phải gỡ nó TRƯỚC khi tải lại, kẻo script cộng dồn gửi lại look
+    const nv1LookScript = await login(ta, NAME_1, "127.0.0.1", L1_STR);
     // Chờ server tạo hồ sơ NV1 với look = L1 (state công khai)
     let p1: { sid: string; look: string } | null = null;
     for (const end = Date.now() + 15000; Date.now() < end && !p1;) {
@@ -149,26 +163,48 @@ async function main() {
     if (!seen) throw new Error("NV2 KHÔNG thấy ngoại hình đã chọn của NV1 (state hoặc entity)");
     ok(`NV2 thấy state Player.look của NV1 = ${L1_STR}`);
     const ent2 = (await tb.ev(findEntity(tb, NAME_1))) as { shown: boolean; look: string } | null;
-    if (!ent2?.shown) throw new Error("NV2 không VẪN entity NV1 bằng hệ ngoại hình theo lớp");
+    if (!ent2?.shown) throw new Error("NV2 KHÔNG vẽ lại entity NV1 bằng hệ ngoại hình theo lớp");
     ok("NV2 vẽ NV1 bằng hàng ghép ngoại hình theo lớp (avatarShown)");
 
-    // ============ [3] Giữ ngoại hình qua lần vào lại (NV1 reload, KHÔNG reload NV2) ============
-    out("[3/3] NV1 tải lại trang; NV2 vẫn thấy đúng (không về mặc định)");
-    await login(ta, NAME_1, "127.0.0.1"); // localStorage còn name/secret; pendingLook đã clear sau lần join đầu
-    let p1b: { look: string } | null = null;
+    // ============ [2] Giữ ngoại hình qua lần vào lại (NV1 reload, KHÔNG reload NV2) ============
+    out("[2/2] NV1 tải lại trang; NV2 vẫn thấy đúng (không về mặc định)");
+    // Gỡ script pendingLook đã đăng ký ở ca [1]: nếu KHÔNG gỡ, `addScriptToEvaluateOnNewDocument` cộng dồn sẽ chạy LẠI
+    // script cũ lúc tải lại -> client gửi lại `look: L1` (main.ts `pendingLook()`) -> ca này kiểm lại cái client tự gửi,
+    // KHÔNG có răng với tính bền từ hồ sơ máy chủ. Gỡ rồi client KHÔNG gửi look -> look phải đến từ hồ sơ (resume -> loadLook).
+    await ta.send("Page.removeScriptToEvaluateOnNewDocument", { identifier: nv1LookScript });
+    await login(ta, NAME_1, "127.0.0.1"); // localStorage còn name/secret; KHÔNG pending -> KHÔNG gửi look
+    // Xác nhận pendingLook THẬT sự đã clear (không còn script nào inject lại): bằng chứng client KHÔNG gửi lại look
+    const pendingAfter = await ta.ev(`localStorage.getItem("tg.pendingLook")`);
+    if (pendingAfter !== null)
+      throw new Error(
+        "pendingLook vẫn còn sau tải lại (client sẽ gửi lại look -> ca này hết răng): " +
+          JSON.stringify(pendingAfter),
+      );
+    ok("pendingLook đã clear sau tải lại (client KHÔNG gửi lại look)");
+    // NV1 sau reload có sessionId MỚI; đọc look của CHÍNH sessionId đó (tránh đọc nhầm thực thể cũ đang chờ nối lại theo tên)
+    let p1b: { sid: string; look: string } | null = null;
     for (const end = Date.now() + 15000; Date.now() < end && !p1b;) {
-      p1b = (await ta.ev(findPlayer(ta, NAME_1))) as { look: string } | null;
+      p1b = (await ta.ev(
+        `(() => { const s = window.__scene.room.sessionId; const p = window.__scene.state.players.get(s); return p ? { sid: s, look: p.look } : null; })()`,
+      )) as { sid: string; look: string } | null;
       if (p1b && p1b.look === L1_STR) break;
       p1b = null;
       await sleep(100);
     }
     if (!p1b)
-      throw new Error("NV1 sau tải lại KHÔNG giữ ngoại hình (thực tế " + JSON.stringify(p1b) + ")");
-    ok("NV1 sau tải lại vẫn có look = " + L1_STR + " (từ hồ sơ, KHÔNG gửi look)");
-    // NV2 KHÔNG reload: vẫn thấy đúng
+      throw new Error(
+        "NV1 sau tải lại KHÔNG giữ ngoại hình từ hồ sơ (client KHÔNG gửi look; thực tế " +
+          JSON.stringify(p1b) +
+          ")",
+      );
+    ok("NV1 sau tải lại vẫn có look = " + L1_STR + " (từ hồ sơ máy chủ, KHÔNG gửi look)");
+    // NV2 KHÔNG reload: chờ thấy look của sessionId MỚI đó (đọc đúng sid, không đọc nhầm thực thể cũ theo tên)
+    const nv1NewSid = p1b.sid;
     let seenB: { look: string } | null = null;
     for (const end = Date.now() + 12000; Date.now() < end;) {
-      const st = (await tb.ev(findPlayer(tb, NAME_1))) as { look: string } | null;
+      const st = (await tb.ev(
+        `(() => { const p = window.__scene.state.players.get(${JSON.stringify(nv1NewSid)}); return p ? { look: p.look } : null; })()`,
+      )) as { look: string } | null;
       if (st?.look === L1_STR) {
         seenB = st;
         break;
@@ -176,7 +212,7 @@ async function main() {
       await sleep(100);
     }
     if (!seenB) throw new Error("NV2 KHÔNG còn thấy ngoại hình đã chọn của NV1 sau lần vào lại");
-    ok("NV2 vẫn thấy ngoại hình đã chọn của NV1 (không reload NV2)");
+    ok("NV2 vẫn thấy ngoại hình đã chọn của NV1 (đọc đúng sid mới, không reload NV2)");
 
     const errors = [ta, tb]
       .filter((t): t is Tab => !!t)
