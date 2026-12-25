@@ -141,6 +141,8 @@ import {
   privateTilesetUrl,
   tilesetKeyFor,
 } from "../gfx/private-tileset";
+import { groundWanted } from "../gfx/ground/ground-gate";
+import type { GroundLayer } from "../gfx/ground/ground-layer";
 import { arenaSceneryCatalog, buildsVisualInPlace, visualFromTiles } from "../gfx/arena-visual";
 import { planTileTint, styleIdFor, styleKeyOf, styleOf } from "../gfx/map-style";
 import { lairLabel, townSubLabel } from "../gfx/map-labels";
@@ -805,6 +807,10 @@ export class WorldScene extends Phaser.Scene {
   private visualMapId = "";
   visualLayers: Phaser.Tilemaps.TilemapLayer[] = [];
   private visualTilemaps: Phaser.Tilemaps.Tilemap[] = [];
+  /** Nền tự nhiên (mục 100, `?diahinh=1` tới khi được duyệt): các mảnh vẽ bằng mã phủ trên lớp ô nền; công khai cho script chụp. */
+  ground?: GroundLayer;
+  /** Chống đua: chunk nền về sau khi đã gỡ / đổi bản đồ thì bị bỏ. */
+  private groundSeq = 0;
   /** Cây nguyên khối của lớp hình Tiled (mục 73): mỗi ô thân cây là một sprite neo ở gốc, xếp lớp theo y */
   private visualTrees: Phaser.GameObjects.Image[] = [];
   /** Hình vật đặt tay (`MapDef.props`, #2663): sống tới khi đổi bản đồ, không dựng lại cùng nền. */
@@ -1471,6 +1477,9 @@ export class WorldScene extends Phaser.Scene {
 
   /** Huỷ ba lớp hình Tiled (nếu có). */
   private destroyTiledVisual() {
+    this.groundSeq++;
+    this.ground?.destroy();
+    this.ground = undefined;
     for (const l of this.visualLayers) l.destroy();
     for (const t of this.visualTilemaps) t.destroy();
     for (const tr of this.visualTrees) tr.destroy();
@@ -1666,9 +1675,22 @@ export class WorldScene extends Phaser.Scene {
           .setDepth(s.y),
       );
     }
+    this.startGround(mapArtId(id));
     this.buildOccluders();
     this.startScenery();
     return true;
+  }
+
+  /** Nền tự nhiên (mục 100): tải chunk vẽ nền khi vùng này dùng, rồi dựng lớp mảnh. Tải lỗi / vùng chưa có bảng màu thì giữ lớp ô nền như cũ. */
+  private startGround(artId: string) {
+    if (!groundWanted(window.location.search, artId)) return;
+    const seq = ++this.groundSeq;
+    void import("../gfx/ground/ground-pack")
+      .then(({ createGround }) => {
+        if (seq !== this.groundSeq || !this.sys.isActive()) return;
+        this.ground = createGround(this, this.map, artId) ?? undefined;
+      })
+      .catch(() => {});
   }
 
   /**
@@ -3441,6 +3463,7 @@ export class WorldScene extends Phaser.Scene {
     if (!m) return;
     e.motion = new MonMotionTracker(m.def, 1, motionSeedOf(id), this.time.now);
     e.sprite.anims.stop();
+    this.resetMonTint(e); // hình riêng thay hình mượn: bỏ màu nhuộm
     this.setMotionFrame(e, monFrameName(kind, "idle", 0));
   }
 
@@ -3450,6 +3473,7 @@ export class WorldScene extends Phaser.Scene {
     e.motion = undefined;
     e.motionFrame = undefined;
     e.monAnimState = undefined; // `updateMonsterAnim` phát lại hoạt ảnh cũ ở lần cập nhật kế
+    this.resetMonTint(e); // về hình mượn: nhuộm lại
     const kind = e.monKind;
     if (kind) {
       const frame = `mon-${kind}`;
@@ -4062,6 +4086,7 @@ export class WorldScene extends Phaser.Scene {
     this.syncMonsters(k);
     this.stepOcclusion(deltaMs);
     this.stepScenery();
+    this.ground?.step();
     this.syncBossBar(this.time.now);
     this.tickAutoTarget();
     this.syncShield();
@@ -5485,9 +5510,9 @@ export class WorldScene extends Phaser.Scene {
       .setAlpha(Math.min(1, 0.35 + 0.65 * Math.min(1, a.frac * 3)) * (0.75 + 0.25 * pulse));
   }
 
-  /** Trả màu của sprite quái về MÀU GỐC của nó: quái mượn hình có `art.tint` thì nhuộm lại màu đó, còn lại bỏ nhuộm. */
+  /** Trả màu của sprite quái về MÀU GỐC của nó: quái mượn hình có `art.tint` thì nhuộm lại màu đó, còn lại bỏ nhuộm. Quái đang vẽ bằng gói nhiều khung có hình RIÊNG đúng màu nên không nhuộm. */
   private resetMonTint(e: Entity): void {
-    const tint = e.monKind ? MONSTER_BY_ID[e.monKind]?.art?.tint : undefined;
+    const tint = e.monKind && !e.motion ? MONSTER_BY_ID[e.monKind]?.art?.tint : undefined;
     if (tint === undefined) e.sprite.clearTint();
     else e.sprite.setTint(tint);
   }

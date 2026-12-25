@@ -1,0 +1,199 @@
+// Nền tự nhiên (QUYET_DINH_M3 mục 100): mảnh khớp mép, biên không theo lưới ô, hình không lệch quá xa va chạm, vẽ chia lát, chỉ hiện khi được duyệt / có cờ.
+import { describe, expect, it, vi } from "vitest";
+import { getMap, T, TILE } from "@tien-gioi/shared";
+import { GROUND_CHUNK, GroundPainter, Mat } from "./ground-paint";
+import fs from "node:fs";
+import { GROUND_APPROVED_MAPS, groundWanted } from "./ground-gate";
+import { GROUND_DEPTH, GroundLayer, wantedChunks } from "./ground-layer";
+import { createGround } from "./ground-pack";
+import { GROUND_PALETTES } from "./ground-palette";
+
+const map = getMap("trieu_khu")!;
+const make = (tiles: ArrayLike<number> = map.tiles, w = map.def.w, h = map.def.h) =>
+  new GroundPainter(tiles, w, h, 7, GROUND_PALETTES.trieu_khu!);
+const paint = (p: GroundPainter, x: number, y: number, s: number) => {
+  const o = new Uint8ClampedArray(s * s * 4);
+  p.paint(x, y, s, o);
+  return o;
+};
+
+/** Cảnh giả: đếm texture / hình còn sống (`live`, `at`), khung nhìn `view` dời được. */
+function fakeScene() {
+  vi.stubGlobal(
+    "ImageData",
+    class {
+      data: Uint8ClampedArray;
+      constructor(w: number, h: number) {
+        this.data = new Uint8ClampedArray(w * h * 4);
+      }
+    },
+  );
+  const live = new Set<string>();
+  const at = new Map<object, string>();
+  const view = { x: 0, y: 0, width: 200, height: 200 };
+  const scene = {
+    cameras: { main: { worldView: view } },
+    textures: {
+      createCanvas: (key: string) => {
+        expect(live.has(key)).toBe(false);
+        live.add(key);
+        return { key, context: { putImageData: () => {} }, refresh: () => {} };
+      },
+      remove: (key: string) => live.delete(key),
+    },
+    add: {
+      image: () => {
+        const im = {
+          setOrigin: () => im,
+          setDepth: (d: number) => (expect(d).toBe(GROUND_DEPTH), im),
+          setPosition: (x: number, y: number) => (at.set(im, `${x},${y}`), im),
+          destroy: () => at.delete(im),
+        };
+        return im;
+      },
+    },
+  };
+  return { scene: scene as never, view, live, at };
+}
+
+describe("GroundPainter", () => {
+  it("hai mảnh kề nhau khớp TUYỆT ĐỐI ở vùng chung (không lộ đường ghép), kể cả khóm cỏ / sỏi nằm vắt mép", () => {
+    const p = make();
+    const s = 128;
+    const a = paint(p, 1500, 500, s);
+    const b = paint(p, 1500 + 61, 500 + 37, s);
+    let diff = 0;
+    for (let y = 37; y < s; y++)
+      for (let x = 61; x < s; x++)
+        for (let c = 0; c < 4; c++)
+          if (a[(y * s + x) * 4 + c] !== b[((y - 37) * s + x - 61) * 4 + c]) diff++;
+    expect(diff).toBe(0);
+  });
+
+  it("vẽ chia lát ra đúng ảnh như vẽ một lần", () => {
+    const p = make();
+    const whole = paint(p, 2000, 3200, 96);
+    const out = new Uint8ClampedArray(96 * 96 * 4);
+    const job = p.begin(2000, 3200, 96, out);
+    let n = 1;
+    while (!job.step(() => true)) n++;
+    expect(n).toBeGreaterThan(20);
+    expect(out).toEqual(whole);
+  });
+
+  it("biên của một dải đường THẲNG trong dữ liệu vẫn uốn lượn, rộng hẹp thay đổi, mà không đứt", () => {
+    const w = 20;
+    const h = 40;
+    const tiles = Array.from({ length: w * h }, (_, i) =>
+      i % w === 9 || i % w === 10 ? T.Dirt : T.Grass,
+    );
+    const S = 640;
+    const m = make(tiles, w, h).materials(0, 0, S);
+    const left: number[] = [];
+    const width: number[] = [];
+    for (let y = 0; y < S; y++) {
+      const xs: number[] = [];
+      for (let x = 0; x < S; x++) if (m[y * S + x] === Mat.Dirt) xs.push(x);
+      left.push(xs[0]!);
+      width.push(xs.length);
+    }
+    expect(Math.max(...left) - Math.min(...left)).toBeGreaterThan(TILE / 2);
+    expect(Math.max(...width) - Math.min(...width)).toBeGreaterThan(TILE / 4);
+    expect(Math.min(...width)).toBeGreaterThan(TILE); // đường hai ô không bị thắt mất
+  });
+
+  it("hình bám va chạm: giữa ô nước vẽ là nước, giữa ô cạn vẽ là cạn ở >= 97 % số ô sát bờ", () => {
+    const S = 1024;
+    const ox = 32 * 40;
+    const m = make().materials(ox, 0, S);
+    let shore = 0;
+    let off = 0;
+    for (let ty = 1; ty < S / TILE - 1; ty++)
+      for (let tx = 1; tx < S / TILE - 1; tx++) {
+        const at = (x: number, y: number) => map.tileAt(x + ox / TILE, y) === T.Water;
+        const wet = at(tx, ty);
+        if (
+          [at(tx - 1, ty), at(tx + 1, ty), at(tx, ty - 1), at(tx, ty + 1)].every((v) => v === wet)
+        )
+          continue;
+        shore++;
+        const px = (ty * TILE + TILE / 2) * S + tx * TILE + TILE / 2;
+        if ((m[px] === Mat.Water) !== wet) off++;
+      }
+    expect(shore).toBeGreaterThan(100);
+    expect(off / shore).toBeLessThan(0.03);
+  });
+});
+
+describe("GroundLayer", () => {
+  it("chỉ xin khi có cờ hoặc vùng đã duyệt; `diahinh=0` luôn tắt; vùng chưa có bảng màu thì không dựng", () => {
+    expect(groundWanted("?diahinh=1", "trieu_khu")).toBe(true);
+    expect(groundWanted("", "trieu_khu")).toBe(GROUND_APPROVED_MAPS.includes("trieu_khu"));
+    expect(groundWanted("", "constructor")).toBe(false);
+    for (const id of GROUND_APPROVED_MAPS) {
+      expect(GROUND_PALETTES[id], id).toBeDefined();
+      expect(groundWanted("", id)).toBe(true);
+      expect(groundWanted("?diahinh=0", id)).toBe(false);
+    }
+    expect(createGround({} as never, map, "constructor")).toBeNull();
+    expect(createGround({} as never, map, "trieu_khu")).toBeInstanceOf(GroundLayer);
+  });
+
+  it("nạp lười: cảnh chỉ `import()` chunk nền, không import tĩnh bộ vẽ; chunk về muộn thì kiểm `groundSeq`", () => {
+    const src = fs.readFileSync(new URL("../../scenes/WorldScene.ts", import.meta.url), "utf8");
+    const tinh = [...src.matchAll(/^import (?!type )[^;]*?from "([^"]*gfx\/ground\/[^"]*)";/gm)];
+    expect(tinh.map((m) => m[1])).toEqual(["../gfx/ground/ground-gate"]);
+    expect(src).toMatch(/import\("\.\.\/gfx\/ground\/ground-pack"\)/);
+    expect(src).toMatch(/if \(seq !== this\.groundSeq \|\| !this\.sys\.isActive\(\)\) return;/);
+    expect(src).toMatch(/this\.groundSeq\+\+;\s*this\.ground\?\.destroy\(\);/);
+  });
+
+  it("chọn mảnh: phủ kín khung nhìn, mảnh đang thấy đứng trước, không ra ngoài bản đồ", () => {
+    const c = wantedChunks({ x: 300, y: 10, width: 700, height: 300 }, 4096, 3584);
+    const seen = c.filter((v) => v.seen).map((v) => `${v.cx},${v.cy}`);
+    expect(seen.sort()).toEqual(["1,0", "1,1", "2,0", "2,1", "3,0", "3,1"]);
+    expect(c.slice(0, 6).every((v) => v.seen)).toBe(true);
+    expect(c.every((v) => v.cx >= 0 && v.cy >= 0)).toBe(true);
+    expect(
+      wantedChunks({ x: 3900, y: 3400, width: 900, height: 900 }, 4096, 3584).every(
+        (v) => v.cx < 16 && v.cy < 14,
+      ),
+    ).toBe(true);
+  });
+
+  it("camera đổi hướng khi mảnh ở vành đang vẽ dở: không vẽ hai lần một mảnh, không bỏ rơi hình / texture", () => {
+    const { scene, view, live, at } = fakeScene();
+    const g = new GroundLayer(scene, map, GROUND_PALETTES.trieu_khu!);
+    // giữa mảnh (2, 2), lệch phải: xong mảnh nhìn thấy thì vẽ dở mảnh (3, 2)
+    Object.assign(view, { x: 562, y: 540 });
+    let t = 0;
+    for (let i = 0; i < 5000 && g.count === 0; i++) g.step(() => t++);
+    g.step(() => t++);
+    expect([g.count, g.missing]).toEqual([1, 0]);
+    // lệch trái: mảnh (1, 2) nay đứng trước mảnh đang dở, cả hai đều ngoài khung nhìn
+    view.x = 517;
+    for (let i = 0; i < 2; i++) g.step(() => 0);
+    expect(g.count).toBe(9);
+    expect([live.size, at.size]).toEqual([9, 9]);
+    g.destroy();
+    expect(live.size + at.size).toBe(0);
+    vi.unstubAllGlobals();
+  });
+
+  it("đi khắp bản đồ thì số texture có trần, khung nhìn luôn được phủ, huỷ thì gỡ hết", () => {
+    const { scene, view, live, at } = fakeScene();
+    const g = new GroundLayer(scene, map, GROUND_PALETTES.trieu_khu!);
+    for (const x of [0, 1024, 2048, 3072]) {
+      view.x = x;
+      for (let i = 0; i < 3; i++) g.step(() => 0); // đồng hồ đứng: không bao giờ hết giờ
+      expect(g.missing).toBe(0);
+      expect([...at.values()]).toContain(`${x - 1},-1`);
+    }
+    expect(live.size).toBeLessThanOrEqual(16);
+    expect(new Set(at.values()).size).toBe(at.size); // không hai mảnh chồng một chỗ
+    g.destroy();
+    expect(live.size + at.size).toBe(0);
+    expect(GROUND_CHUNK % TILE).toBe(0);
+    vi.unstubAllGlobals();
+  });
+});
