@@ -379,7 +379,7 @@ export const PHU_KIEN_6 = {
   23: {
     ten: "Điệp dực",
     id: "acc_diep_duc",
-    ve({ L, S, k, G, vai, ngang, sau, be, phat, khoetThan, khoetTay }) {
+    ve({ L, S, k, G, vai, ngang, sau, be, khep, phat, khoetThan, khoetTay }) {
       const d = sau ? 80 : 40;
       const manh = (s, cx, cy, rx, ry, nghieng, part) => {
         for (let y = Math.floor(cy - ry - 3); y <= cy + ry + 3; y++)
@@ -397,7 +397,8 @@ export const PHU_KIEN_6 = {
       };
       for (const s of ngang ? [-1] : [-1, 1]) {
         const x0 = vai.x + s * (ngang ? G.chestD : 2 * k);
-        const mo = (ngang ? 0.8 : be(s)) + phat * 0.05;
+        const xoe = (ngang ? 0.8 : be(s)) + phat * 0.05;
+        const mo = xoe * khep(x0, s, 18.6 * k * xoe, 0); // sát mép ô thì cánh khép lại, không bị xén phẳng
         manh(s, x0 + s * 9.5 * k * mo, vai.y - 1 * k - phat, 10 * k * mo, 7 * k, -0.62, 71);
         manh(s, x0 + s * 7.5 * k * mo, vai.y + 11 * k, 7.6 * k * mo, 5.4 * k, 0.62, 72);
       }

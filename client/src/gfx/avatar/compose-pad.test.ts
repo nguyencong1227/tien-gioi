@@ -172,3 +172,31 @@ describe("cỡ ô và trang của gói v2", () => {
     expect(v2 / v1).toBeLessThan(1.4); // so với bản 1: không phải 2,1 lần như giữ nguyên 25 cột
   });
 });
+
+it("vũ khí CHỜ DUYỆT (chưa vào gói) cũng nằm trọn trong lề ô: tick là đóng gói được ngay", async () => {
+  const goi = (f: string) =>
+    fileURLToPath(new URL(`../../../scripts/avatar/${f}`, import.meta.url));
+  const { toKiem } = (await import(goi("goi-v2.mjs"))) as { toKiem: (m: string) => { toPNG(): Buffer } }; // prettier-ignore
+  const cho = new Set<string>();
+  const goc = path.join(ROOT, "docs/art/ngoai-hinh");
+  for (const lo of fs.readdirSync(goc).filter((d) => /^lo-\d+$/.test(d)))
+    for (const f of fs.readdirSync(path.join(goc, lo, "40x52"))) {
+      const m = /^weapon-(.+)\.png$/.exec(f);
+      if (m && !weapons.has(m[1]!)) cho.add(m[1]!);
+    }
+  const loi: string[] = [];
+  const cu = new Map(weapons);
+  try {
+    for (const m of cho) weapons.set(m, decodePNG(toKiem(m).toPNG()));
+    for (const [dir, anim, f] of allFrames())
+      for (const m of cho) {
+        const mat = weaponPixels(m, dir, anim, f, BIG) - weaponPixels(m, dir, anim, f, AVATAR_V2_PAD); // prettier-ignore
+        if (mat) loi.push(`VK-${m} ${dir} ${anim}#${f}: mất ${mat} điểm`);
+      }
+  } finally {
+    weapons.clear();
+    for (const [k, v] of cu) weapons.set(k, v);
+  }
+  expect(cho.size).toBeGreaterThan(0);
+  expect(loi).toEqual([]);
+}, 60000);

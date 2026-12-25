@@ -671,6 +671,24 @@ describe("gói v2 cạnh gói bản 1 (#2987)", () => {
     expect(sys.diagonals(k3)).toBe(true); // tờ v2 của ngoại hình này đã nạp (cùng tờ với `k1`)
   });
 
+  it("trailAnchors (vệt theo khung, `vet-v2.ts`): chỉ ngoại hình ĐANG ở gói v2 mới có bảng neo để tra vệt; gói bản 1 / chưa nâng / khoá lạ thì null (cảnh giữ cách tra cũ)", async () => {
+    const { sys } = makeV2();
+    const k1 = sys.lookKeyFor(eligible());
+    const k2 = sys.lookKeyFor(ineligible());
+    expect(sys.trailAnchors(k1), "chưa có bảng kê v2").toBeNull();
+    await flush();
+    const a: AvatarUser = {};
+    sys.frame(a, k1, "walk", "down", true, 0);
+    await flush();
+    sys.frame(a, k1, "walk", "down", true, 100);
+    expect(a.want?.lookKey.startsWith("v2:")).toBe(true);
+    const t = sys.trailAnchors(k1);
+    expect(t, "đã ở v2").not.toBeNull();
+    expect(t?.frames.get("down_right")?.get("slash")?.[3]?.trail?.sheet).toBe("slash-len");
+    expect(sys.trailAnchors(k2), "tóc 12 ở lại bản 1").toBeNull();
+    expect(sys.trailAnchors("khong-co-khoa")).toBeNull();
+  });
+
   it("người ĐÃ nâng lên v2 mà cảnh vẫn giữ khoá bản 1: mỗi khung hỏi lại `latest` của kho v2, tờ v2 từng lỗi nay tải được thì đổi sang khoá mới (nit của A ở #3078)", async () => {
     const { sys } = makeV2();
     await flush();

@@ -366,7 +366,8 @@ export const PHU_KIEN_5 = {
     ve({ L, S, J, k, vai, hong, G, ngang, sau, truoc, cheo, nguc, cham, khoetThan, khoetTay }) {
       const cy = (vai.y + hong.y) / 2 + 1.5 * k;
       const [rx, ry] = [ngang ? 5.4 * k : G.shHW + 6.4 * k, 11.5 * k];
-      const cx = vai.x - (ngang ? G.chestD + 3 * k : cheo ? 2.5 * k : 0);
+      // người dạt sát mép ô thì mai dịch vào, không bị xén phẳng
+      const cx = Math.max(rx + 2, Math.min(S.W - rx - 2, vai.x - (ngang ? G.chestD + 3 * k : cheo ? 2.5 * k : 0))); // prettier-ignore
       for (let y = Math.floor(cy - ry); y <= cy + ry; y++)
         for (let x = Math.floor(cx - rx); x <= cx + rx; x++) {
           const [p, q] = [(x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry];
