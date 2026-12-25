@@ -1093,6 +1093,18 @@ describe("NPC nhiều khung (#2864)", () => {
     }
   });
 
+  it("thợ rèn: cẳng tay trần bên trái còn nguyên ở mọi khung vung búa", () => {
+    const t = the("NPC-03-DT");
+    const da = (i: number) => {
+      const k = khung(t, i);
+      let n = 0;
+      for (let y = 30; y <= 40; y++)
+        for (let x = 8; x <= 14; x++) if (solid(k, x, y) && hexAt(k, x, y) === 0xdcb088) n++;
+      return n;
+    };
+    for (let i = 9; i < 16; i++) expect(da(i), `khung ${i}`).toBeGreaterThanOrEqual(da(8) - 2);
+  });
+
   it("chưa vào game: atlas không có khung NPC động", () => {
     const at = fs.readFileSync(path.join(ASSETS, "atlas.json"), "utf-8");
     for (const [id] of MA) expect(at).not.toMatch(new RegExp(`"npc-${id}-(tho|nghe|\\d)`));

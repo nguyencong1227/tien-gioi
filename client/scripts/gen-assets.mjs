@@ -5400,7 +5400,7 @@ function drawCaoThiTuLam() {
 }
 
 /** Đồ nghề mà nhánh vẽ tay phải còn vẽ cả vật ở phía kia (lò, bàn cờ, chồng vải): bỏ tay phải thì vẫn phải vào nhánh. */
-const HAI_TAY = new Set(["cauldron", "cloth", "board"]);
+const HAI_TAY = new Set(["cauldron", "cloth", "board", "hammer", "hammerTongs"]);
 
 function drawNpcSpriteTuLam(id, P = {}) {
   const cfg = NPC_TU_LAM[id] ?? NPC_TU_LAM_CHO[id] ?? NPC_NGOAI_TRANG[id];
@@ -5632,9 +5632,12 @@ function drawNpcSpriteTuLam(id, P = {}) {
     s.ellipse(10.2, 28.8, 1.9, 2.6, SKIN);
     s.set(9, 29, SKIN_D);
     phan("tayP");
-    s.ellipse(28.2, 26.2, 2.4, 1.7, SKIN);
-    s.circle(30, 26.4, 1.8, SKIN);
-    s.set(31, 27, SKIN_D);
+    if (!bo("tayP")) {
+      s.ellipse(28.2, 26.2, 2.4, 1.7, SKIN);
+      s.circle(30, 26.4, 1.8, SKIN);
+      s.set(31, 27, SKIN_D);
+    }
+    phan("tayT");
     if (prop === "hammerTongs") {
       // tay trái chìa kìm rèn ra trước: hai càng sắt chéo xuống trái, mỏ kìm kẹp thanh sắt nung (đầu vàng rực -> cam -> đỏ sẫm phía kìm) + hai tia lửa
       s.line(10, 30.4, 6.6, 26.6, 0x3a3d44, 1);
