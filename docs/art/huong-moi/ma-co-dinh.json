@@ -1,5 +1,5 @@
 {
-  "_ghi_chu": "Bảng MÃ ỔN ĐỊNH của tờ duyệt đồ hoạ (client/scripts/art/ma-co-dinh.py). id -> số; mã = NPC-<số 2 chữ số> (NPC, nhóm 11) / Q-<số 2 chữ số> (quái thường, nhóm 12) / T-<số 2 chữ số> (trùm, nhóm 13) / VP-<số 3 chữ số> / HU-<số 2 chữ số>. Phần <= dong_bang là mã NGƯỜI DÙNG ĐÃ NHẬN (tờ 23/11/2026 13:00 +0700, commit dd32ff1b: NPC-01..15, Q-01..12, T-01..04, VP-001..128, HU-01..59), KHÔNG BAO GIỜ sửa / đổi số. Mã mới nối ở CUỐI. Xoá / đổi id vật phẩm hay chiêu thì GIỮ dòng trong bảng (số không dùng lại) và ghi vào mo_coi. Mã từ sau mốc 23/11 đã có thẻ (duyet.json) hoặc bản tự làm (docs/art/tu-lam/manifest.json) cũng ghi ở đây: người dùng duyệt theo mã nên KHÔNG đổi số (ghi bổ sung 24/12/2026: NPC tới 28, Q tới 81, T tới 29, VP tới 273 (kinh quyển Đợt 8 VP-265..268 + Đợt 9 VP-269/270 + Đợt 10 VP-271/272/273, sách chiêu tự làm qua gen-assets --tu-lam), HU tới 105 (lô 1 + 2 #2870).",
+  "_ghi_chu": "Bảng MÃ ỔN ĐỊNH của tờ duyệt đồ hoạ (client/scripts/art/ma-co-dinh.py). id -> số; mã = NPC-<số 2 chữ số> (NPC, nhóm 11) / Q-<số 2 chữ số> (quái thường, nhóm 12) / T-<số 2 chữ số> (trùm, nhóm 13) / VP-<số 3 chữ số> / HU-<số 2 chữ số>. Phần <= dong_bang là mã NGƯỜI DÙNG ĐÃ NHẬN (tờ 23/11/2026 13:00 +0700, commit dd32ff1b: NPC-01..15, Q-01..12, T-01..04, VP-001..128, HU-01..59), KHÔNG BAO GIỜ sửa / đổi số. Mã mới nối ở CUỐI. Xoá / đổi id vật phẩm hay chiêu thì GIỮ dòng trong bảng (số không dùng lại) và ghi vào mo_coi. Mã từ sau mốc 23/11 đã có thẻ (duyet.json) hoặc bản tự làm (docs/art/tu-lam/manifest.json) cũng ghi ở đây: người dùng duyệt theo mã nên KHÔNG đổi số (ghi bổ sung 24/12/2026: NPC tới 28, Q tới 81, T tới 29, VP tới 273 (kinh quyển Đợt 8 VP-265..268 + Đợt 9 VP-269/270 + Đợt 10 VP-271/272/273, sách chiêu tự làm qua gen-assets --tu-lam), HU tới 111 (lô 1 tới 3 #2870).",
   "dong_bang": {
     "commit": "dd32ff1b",
     "luc": "2026-11-23T13:00:16+07:00",
@@ -390,7 +390,13 @@
     "kho_hon_an_than": 102,
     "cuu_tieu_than_loi": 103,
     "tu_truc_phi_diep": 104,
-    "van_hon_chu": 105
+    "van_hon_chu": 105,
+    "cuu_thien_cuong_phong": 106,
+    "thai_am_han_vuc": 107,
+    "cuu_minh_truy_hon": 108,
+    "quy_xa_ho_the": 109,
+    "am_nguyet_phuoc_hon": 110,
+    "phan_thien_liet_diem": 111
   },
   "t": {
     "mang": 1,
