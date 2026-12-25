@@ -1,5 +1,6 @@
 // HIỆU ỨNG CHIÊU TRÙM, lô 2 (#2894, mục 100.4): Hắc Giao (thủy, đen biếc) và Linh Hư Yêu Vương (yêu khí tím, vuốt ngà).
 // Chiêu tầm quá lớn (đường 440, vòng 200-230) vẽ NỬA CỠ, khai `ti_le: 2`: game phóng x2 (pixel gấp đôi), mọi toạ độ dưới đây là toạ độ ĐÃ thu nửa.
+import { SONG_NUOC_MOI } from "./ct-rong-ran.mjs";
 import { Man, bam, cong, cung, doi, em, gay, kep, mang, net, nhieu } from "./but.mjs";
 import { DAT, bui, manh, thanRan, the, xenLan, xenTron } from "./ct-but.mjs";
 
@@ -105,7 +106,8 @@ function dauGiao(m, x, y, q, a, goc = 0) {
 }
 
 /** CT-07 Sóng nước xé đường (Hắc Giao): con giao bằng nước lao dọc đường, đầu sừng bạc rẽ đất thành khe, hai vách sóng dựng hai bên rồi đổ sập. */
-function songNuocXeDuong(k) {
+/** `giaoMoi(m, k, F)`: bản U thay con giao (`ct-rong-ran.mjs`); bỏ trống là bản T. */
+function songNuocXeDuong(k, giaoMoi = null) {
   const m = new Man(250, 60);
   const [nx, ny] = [2, 30];
   const F = [30, 84, 144, 200, 222, 222, 222, 222][k];
@@ -160,7 +162,8 @@ function songNuocXeDuong(k) {
     }
   }
   // thân giao lượn trong khe, tan dần về đuôi
-  if (k <= 4) {
+  if (giaoMoi) giaoMoi(m, k, F);
+  else if (k <= 4) {
     const L = [22, 62, 84, 88, 74][k];
     const ds = Array.from({ length: 40 }, (_, i) => {
       const t = i / 39;
@@ -762,7 +765,7 @@ export const CT_GIAO_YEU = {
     songNuocXeDuong,
     "Hắc Giao: Sóng nước xé đường (line)",
     "giao nước sừng bạc lao rẽ đất thành khe, hai vách sóng dựng hai bên rồi đổ sập (vẽ nửa cỡ)",
-    { ti_le: 2 },
+    { ti_le: 2, u: SONG_NUOC_MOI((k, giao) => songNuocXeDuong(k, giao)) },
   ),
   "CT-08": the(
     "hac_giao",
