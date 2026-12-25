@@ -39,16 +39,16 @@ const matOf = (t: number): Mat =>
           : Mat.Grass;
 
 /** Băm nguyên 32 bit của (x, y, k). */
-function hash(x: number, y: number, k: number): number {
+export function hash(x: number, y: number, k: number): number {
   let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(k, 1274126177);
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   h = Math.imul(h ^ (h >>> 16), 2246822519);
   return (h ^ (h >>> 13)) >>> 0;
 }
-const h01 = (x: number, y: number, k: number) => hash(x, y, k) / 4294967296;
+export const h01 = (x: number, y: number, k: number) => hash(x, y, k) / 4294967296;
 
 /** Nhiễu giá trị trơn 0..1, bước sóng 1 đơn vị. */
-function noise(x: number, y: number, k: number): number {
+export function noise(x: number, y: number, k: number): number {
   const xi = Math.floor(x);
   const yi = Math.floor(y);
   let fx = x - xi;

@@ -1807,7 +1807,7 @@ export class WorldScene extends Phaser.Scene {
   ) {
     if (this.scenery) this.scenery.source = source;
     const catalog = buildsVisualInPlace(this.map.def.kind)
-      ? arenaSceneryCatalog(tc.catalog)
+      ? arenaSceneryCatalog(tc.catalog, mapArtId(id) === id)
       : tc.catalog;
     this.sceneryRun = {
       job: new SceneryJob(this.map, catalog, getQuality().tier, npcSpotsOf(id), () =>
