@@ -615,13 +615,8 @@ async function main() {
       );
     }
 
-    // #2612: không cờ thì bản đồ chưa duyệt giữ cây mặc định, bản đồ đã duyệt vẫn rải (gói THẬT)
-    for (const [mapId, want] of [
-      ["u_hung_linh", "kept"],
-      ["liet_ho_hoang", "kept"],
-      ["linh_vien_son", "kept"],
-      ["lac_ha", "done"],
-    ] as const) {
+    // Mục 104: mọi bản đồ đã duyệt nên KHÔNG cờ vẫn rải bằng gói THẬT (ba bản đồ đất yêu tộc từng chờ duyệt ở #2612; danh sách chờ: `scenery-approval.ts`)
+    for (const mapId of ["u_hung_linh", "liet_ho_hoang", "linh_vien_son", "lac_ha"]) {
       await T.send("Page.navigate", { url: "about:blank" });
       await T.send("Page.navigate", {
         url: `http://127.0.0.1:${PORT}/?map=${mapId}&crowd=3&debug=1&visual=1`,
@@ -639,8 +634,8 @@ async function main() {
       );
       const st3 = JSON.parse(String(await ev(`JSON.stringify(window.__scene.scenery)`)));
       must(
-        st3.state === want && (want === "done" || st3.source === "none"),
-        `${mapId} không cờ: muốn ${want}, đang ${JSON.stringify(st3)}`,
+        st3.state === "done" && st3.source === "pack",
+        `${mapId} không cờ: muốn rải bằng gói, đang ${JSON.stringify(st3)}`,
       );
       ok(`${mapId} không cờ: ${st3.state} (${st3.source})`);
     }
