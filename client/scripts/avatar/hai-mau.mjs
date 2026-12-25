@@ -1,0 +1,141 @@
+// MẪU HÀI LÀM LẠI (QUYET_DINH_M3 mục 108 điểm 5, #2986): MỘT đôi nam, MỘT đôi nữ để người dùng xem trước; ưng thì mới nhân ra HAI-04..19.
+// Khác `hai-gon.mjs` ở ba chỗ: (1) nhìn thẳng / sau lưng / chéo hai bàn chân luôn đứng CẠNH NHAU, không chập theo ống chân;
+// (2) gấu áo (kể cả áo ngắn) rủ che cổ chân, chừa đúng phần bàn chân; (3) chân trước vẽ đủ, chân sau lùi lên khuất một phần dưới gấu và tối hơn.
+import { Layer, PART, RAMP } from "./layers.mjs";
+import { tuThe } from "./dong-tac.mjs";
+import { SIZES } from "./rig.mjs";
+
+const { MAIN, SUB } = RAMP;
+/** Ký hiệu khuôn -> [dải màu, sắc độ 0 sáng .. 3 mực]. */
+const MAU_KHUON = {
+  A: [MAIN, 0],
+  a: [MAIN, 1],
+  b: [MAIN, 2],
+  k: [MAIN, 3],
+  s: [SUB, 1],
+  z: [SUB, 2],
+};
+/** Khuôn một bàn chân (khung 40x52), hàng cuối là đế. Nhìn thẳng / chéo vẽ cho chân bên PHẢI màn hình, chân kia là gương (chéo thì không). */
+const KHUON = {
+  nam: {
+    down: ["kssk.", "kAaak", "kAaak", "kaabk", "kkkkk"],
+    up: ["kzzk.", "kaabk", "kaabk", "kabbk", ".kkk."],
+    right: ["kssk...", "kAaak..", "kAaaakk", "kaaaabk", "kkkkkkk"],
+    down_right: ["kssk..", "kAaak.", "kAaaak", "kaaabk", ".kkkkk"],
+    up_right: ["kzzk..", "kaabk.", "kaabbk", "kabbbk", ".kkkk."],
+  },
+  nu: {
+    down: ["kssk", "kAak", "kAak", "kask", ".kk."],
+    up: ["kzzk", "kabk", "kabk", "kbbk", ".kk."],
+    right: ["kssk..", "kAak..", "kAaakk", "kaaask", ".kkkk."],
+    down_right: ["kssk.", "kAak.", "kAaak", "kaask", ".kkk."],
+    up_right: ["kzzk.", "kabk.", "kaabk", "kabbk", ".kkk."],
+  },
+};
+/** Gấu áo cách đường chân bao nhiêu điểm: chừa bốn hàng dưới của khuôn (hàng cổ hài nằm dưới gấu). */
+export const GAU_MAU = 4;
+/** Áo ngắn tới đâu thì mẫu cũng kéo vạt xuống che cổ chân. */
+export const VAT_MAU = 1.6;
+
+const nua = (J) => (J.G.bust > 0 ? "nu" : "nam");
+
+/** Chỗ đặt hai bàn chân: `[{ x, y, sau, part, khuon }]`, `x` = cột trái, `y` = hàng đế, chân ở SAU đứng trước trong mảng để chân trước đè lên. */
+export function choDat(S, J) {
+  const g = nua(J);
+  const K = KHUON[g][J.dir];
+  const w = K[0].length;
+  const dat = S.ground - 1;
+  const cx = Math.round(J.hipC.x);
+  const chan = [
+    [J.legR, PART.LEG_R, 1],
+    [J.legL, PART.LEG_L, -1],
+  ].map(([G, part, ben]) => ({ G, part, ben, d: G.ankle.d, nhac: Math.max(0, S.ground - S.footH - G.ankle.y) })); // prettier-ignore
+  const truoc = Math.max(...chan.map((c) => c.d));
+  // chân trụ luôn chạm đất: độ nhấc tính so với chân thấp hơn
+  const it = Math.min(...chan.map((c) => c.nhac));
+  const ra = chan.map((c) => {
+    const lui = truoc - c.d;
+    if (J.dir === "right") {
+      // nhìn ngang: theo cổ chân; chân bên kia lệch tới trước hai điểm khi hai chân chập nhau
+      const chap = Math.abs(J.legR.ankle.x - J.legL.ankle.x) < 3;
+      const x = Math.floor(c.G.ankle.x) - 1 + (chap ? (c.ben > 0 ? -1 : 2) : 0);
+      return { ...c, x, y: dat - Math.min(2, Math.round(c.nhac - it)), sau: c.ben < 0, khuon: K };
+    }
+    const phai = J.dir === "up" || J.dir === "up_right" ? c.ben > 0 : c.ben < 0;
+    const cheo = J.dir.endsWith("_right");
+    // hai bàn chân kề nhau quanh trục người, nhìn chéo thì chân xa nhích lên một điểm
+    const x = phai ? cx : cx - w + (cheo ? 1 : 0);
+    const xa = cheo && (J.dir === "down_right" ? phai : !phai) ? 1 : 0;
+    const y = dat - Math.min(1, Math.max(xa, Math.round((c.nhac - it) * 0.7), lui > 3 ? 1 : 0));
+    const khuon = phai || cheo ? K : K.map((h) => [...h].reverse().join(""));
+    return { ...c, x, y, sau: y < dat, khuon };
+  });
+  const ho = dat - Math.max(...ra.map((c) => c.y));
+  for (const c of ra) c.y += ho;
+  return ra.sort((a, b) => b.sau - a.sau || a.d - b.d);
+}
+
+/** Lớp hài của mẫu. */
+export function haiMauLayer(S, J) {
+  const L = new Layer(S.W, S.H);
+  for (const { x, y, sau, part, khuon, d } of choDat(S, J))
+    khuon.forEach((h, j) =>
+      [...h].forEach((c, i) => {
+        const [X, Y] = [x + i, y - khuon.length + 1 + j];
+        if (c === "." || X < 1 || X > S.W - 2) return;
+        const [r, t] = MAU_KHUON[c];
+        const o = Y * S.W + X;
+        [L.ramp[o], L.tone[o], L.part[o], L.depth[o]] = [r, t < 2 && sau ? t + 1 : t, part, d]; // prettier-ignore
+      }),
+    );
+  return L;
+}
+
+/** Thân trần của mẫu: bỏ bàn chân cũ (đặt theo cổ chân) để không lòi da cạnh hài. Nhân ra thật thì thân trần vẽ bàn chân ở đúng `choDat`. */
+export function giauBanChan(S, L) {
+  for (let i = (S.ground - GAU_MAU - 1) * S.W; i < L.ramp.length; i++)
+    if (L.part[i] === PART.LEG_R || L.part[i] === PART.LEG_L) L.ramp[i] = -1;
+  return L;
+}
+/** Màu hài (chính, phụ): nam da nâu cổ vải ngà, nữ lụa đỏ mận thêu vàng trầm. */
+export const HAI_MAU = { nam: [0x7a5a44, 0xb0a488], nu: [0x94485a, 0xb89a5c] };
+
+/** Bảng áo `def` với vạt dài ít nhất `VAT_MAU`. */
+export const aoMau = (def) => {
+  const keo = (g) => ({ ...g, skirt: { ...g.skirt, len: Math.max(VAT_MAU, g.skirt.len) } });
+  return { ...def, nam: keo(def.nam), nu: keo(def.nu) };
+};
+/** Tư thế động tác mới với gấu áo của mẫu. */
+export function tuTheMau(anim, f, dir) {
+  const p = tuThe(anim, f, dir);
+  if (p.phu) p.gau = Math.max(GAU_MAU, p.gau);
+  return p;
+}
+
+const S = SIZES.S;
+/** Khung xem: đứng thẳng, đi xuống, đi ngang, đi lên, đi chéo xuống phải (động tác mới, tay không để thấy chân). */
+const XEM = [
+  ["Đứng", "down", "idle", 1],
+  ["Đi xuống", "down", "walk", 8],
+  ["Đi ngang", "right", "walk", 8],
+  ["Đi lên", "up", "walk", 8],
+  ["Đi chéo", "down_right", "walk", 8],
+];
+/** Trang duyệt nhận tối đa 64 khung một dải nên áo dài bỏ hàng đi lên (giống áo ngắn). */
+const BO = [
+  ["vai_tho", "áo ngắn", XEM],
+  ["dao_bao", "áo dài", XEM.filter((x) => x[1] !== "up")],
+];
+/** Mọi khung của một thẻ: áo vải ngắn rồi áo dài. `cu` = hài và áo như trước (để so). */
+export const khungMau = (g, ve, cu = false) =>
+  BO.flatMap(([ao, , ds]) =>
+    ds.flatMap(([, d, a, n]) => Array.from({ length: n }, (_, f) => ve(S, g, ao, d, a, f, cu))),
+  );
+export const DONG_TAC_MAU = BO.flatMap(([, ao, ds]) =>
+  ds.map(([ten, , , khung]) => ({
+    ten: `${ten} (${ao})`,
+    khung,
+    ms: khung > 1 ? 65 : 400,
+    lap: true,
+  })),
+);

@@ -171,7 +171,7 @@ export const MU_TP7 = {
     ten: "Băng tinh quan",
     id: "hat_bang_tinh",
     cho: "chung",
-    ve({ L, R, T, cx, ngang, sau, Y, vach, ngoc }) {
+    ve({ L, R, T, cx, ngang, sau, cheo, Y, vach, ngoc }) {
       const y1 = Y(-0.72);
       const GAI = ngang ? [[-0.75, -0.35, 1.05, 2], [-0.05, 0.02, 1.55, 2.2], [0.42, 0.12, 1.2, 2]] : [[-0.88, -0.42, 0.95, 1.9], [0.88, 0.42, 0.95, 1.9], [-0.48, -0.2, 1.3, 2.1], [0.48, 0.2, 1.3, 2.1], [0, 0, 1.6, 2.4]]; // prettier-ignore
       GAI.forEach(([u, nghieng, cao, w], n) => {
@@ -189,7 +189,7 @@ export const MU_TP7 = {
         }
       });
       vach(-0.7, R * 1.04, SUB, 8);
-      if (!sau) ngoc(Math.round(cx + (ngang ? R * 0.62 : 0)) - 1, Y(-0.8), 9);
+      if (!sau) ngoc(Math.round(cx + (ngang ? R * 0.62 : cheo ? R * 0.45 : 0)) - 1, Y(-0.8), 9);
     },
   },
   // mũ gấu trúc tròn: tai đen, quầng mắt đen, mũi nhỏ

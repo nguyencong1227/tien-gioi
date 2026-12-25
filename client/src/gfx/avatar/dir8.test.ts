@@ -14,6 +14,9 @@ import {
   isDir8,
   type Dir4,
   type Dir8,
+  avatarDirFor,
+  dir4Of8,
+  isDiagonal8,
 } from "./dir8";
 
 const rad = (deg: number) => (deg * Math.PI) / 180;
@@ -187,5 +190,53 @@ describe("hàng hình", () => {
       expect(r.flip, d).toBe(c > 90 && c < 270);
       expect(mirror).toBeDefined();
     }
+  });
+});
+
+describe("tám hướng cho hình ghép (#2987): isDiagonal8, dir4Of8, avatarDirFor", () => {
+  it("isDiagonal8: đúng bốn hướng chéo, bốn hướng cũ và giá trị lạ thì không", () => {
+    for (const d of ["down_right", "down_left", "up_right", "up_left"])
+      expect(isDiagonal8(d), d).toBe(true);
+    for (const d of ["down", "up", "left", "right", "", "constructor", null, undefined, 3])
+      expect(isDiagonal8(d), String(d)).toBe(false);
+  });
+
+  it("dir4Of8: chéo lùi về hướng NGANG (đúng luật `dir4FromAngle`), bốn hướng cũ giữ nguyên; khớp `dir4FromAngle` ở tâm mỗi hướng chéo", () => {
+    expect([
+      dir4Of8("down_right"),
+      dir4Of8("up_right"),
+      dir4Of8("down_left"),
+      dir4Of8("up_left"),
+      dir4Of8("down"),
+      dir4Of8("up"),
+      dir4Of8("left"),
+      dir4Of8("right"),
+    ]).toEqual(["right", "right", "left", "left", "down", "up", "left", "right"]);
+    // quy ước phòng thủ (khi gói không có hàng chéo mà vẫn bị xin hướng chéo): MỌI hướng tám phía đều ra một hướng bốn phía hợp lệ
+    for (const d of DIR8) expect(["down", "up", "left", "right"], d).toContain(dir4Of8(d));
+  });
+
+  it("avatarDirFor: không có hàng chéo -> đúng `dir4` của cảnh và KHÔNG ghi nhớ hướng tám phía (hành vi gói bản 1 không đổi)", () => {
+    for (let deg = 0; deg < 360; deg += 15) {
+      const a = (deg * Math.PI) / 180;
+      const d4 = dir4FromAngle(a);
+      expect(avatarDirFor(a, d4, false, false, "down_right")).toEqual({ dir: d4, dir8: undefined });
+      expect(avatarDirFor(a, d4, true, false)).toEqual({ dir: d4, dir8: undefined });
+    }
+  });
+
+  it("avatarDirFor: có hàng chéo -> tám phía có trễ cho trạng thái KHÔNG phải đòn; đòn giữ bốn phía nhưng vẫn cập nhật hướng tám phía (độ trễ không mất)", () => {
+    const toRad = (deg: number) => (deg * Math.PI) / 180;
+    // 40° = xuống-phải (tám phía), còn bốn phía cũ cho 'ngang' (<= 45°)
+    const idle = avatarDirFor(toRad(40), dir4FromAngle(toRad(40)), false, true);
+    expect(idle).toEqual({ dir: "down_right", dir8: "down_right" });
+    const hit = avatarDirFor(toRad(40), dir4FromAngle(toRad(40)), true, true);
+    expect(hit).toEqual({ dir: "right", dir8: "down_right" }); // đòn: bốn phía như cũ, vẫn ghi nhớ hướng tám phía
+    // trễ: tâm `down_right` là 45°, đang nhìn nó thì góc 18° (lệch 27° <= 22,5 + 6) vẫn giữ; không có `prev` thì 18° (< 22,5) là `right`
+    expect(avatarDirFor(toRad(18), "right", false, true, "down_right").dir).toBe("down_right");
+    expect(avatarDirFor(toRad(18), "right", false, true).dir).toBe("right");
+    expect(avatarDirFor(toRad(10), "right", false, true, "down_right").dir).toBe("right"); // lệch 35° > 28,5: sang hướng mới
+    // trễ tiếp tục qua một khung đánh: hướng tám phía được trả về để cảnh lưu
+    expect(avatarDirFor(toRad(20), "right", true, true, "down_right").dir8).toBe("down_right");
   });
 });
