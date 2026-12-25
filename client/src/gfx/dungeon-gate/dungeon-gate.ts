@@ -36,7 +36,7 @@ export class DungeonGate {
     const key = low ? "cua:vt-07:thap" : "cua:vt-07";
     const pick = low ? GATE_LOW_FRAMES : undefined;
     const spec = { key, url: "/assets/cua/vt-07.png", w, h, count, pick };
-    if (!(await loadStrip(scene, spec, alive)) || !alive()) return null;
+    if (!(await loadStrip(scene, spec, alive))) return null;
     const at = gatePlace(npc);
     const spr = scene.add
       .sprite(at.x, at.y, key, 0)
