@@ -14,6 +14,7 @@ export default defineConfig({
       sequencer: WeightedSequencer,
     },
     environment: "node",
+    setupFiles: ["./vitest.yield.ts"],
     // Colyseus gọi process.send() (tích hợp pm2) nếu chạy trong tiến trình con: dùng worker thread thay vì fork
     // (worker_threads KHÔNG cho --expose-gc qua execArgv → muốn force GC thì expose gc tại runtime trong chính test).
     pool: "threads",

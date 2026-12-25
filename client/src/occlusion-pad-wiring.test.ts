@@ -14,7 +14,8 @@ describe("canh nối mã: che khuất theo thân thật ở WorldScene.ts", () =
     expect(i, "không thấy `add` của stepOcclusion").toBeGreaterThan(0);
     const body = scene.slice(i, i + 1400);
     expect(body).toContain("sp.texture.key.startsWith(AVATAR_PAGE_KEY_PREFIX)");
-    expect(body).toContain("this.avatar.cellPad()");
+    // `?.` (không truy cập thẳng): `world-wiring.test.ts` chỉ cho HAI chỗ `this.avatar.` thẳng (`diagonals` / `frame`); thiếu hệ ngoại hình thì không lề
+    expect(body).toContain("this.avatar?.cellPad() ?? NO_PAD");
     expect(body).toContain(": NO_PAD");
     expect(body).toContain(
       "occlusionSize(sp.displayWidth, sp.displayHeight, sp.scaleX, sp.scaleY, pad)",

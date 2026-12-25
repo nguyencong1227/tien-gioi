@@ -170,11 +170,16 @@ describe("kiểu tóc 69-72", () => {
       expect(tren(la.filter((q) => q[0] < -1))).not.toBe(tren(la.filter((q) => q[0] > 1)));
       const vong = cua(lay(70), "GOLD").filter((q) => q[1] > Math.max(...la.map((v) => v[1])));
       expect(rong(vong)).toBeGreaterThanOrEqual(R);
-      // 71: hai chót cánh cao hơn chỗ cánh nối thân; có màu dây ở giữa
-      const cot = (x: number) => tren(cua(lay(71), "GOLD").filter((q) => q[0] === x));
-      expect(cot(-8)).toBeLessThan(cot(-4) - 1);
-      expect(cot(8)).toBeLessThan(cot(4) - 1);
-      expect(cua(lay(71), "SUB").filter((q) => Math.abs(q[0]) < 3).length).toBeGreaterThanOrEqual(4); // prettier-ignore
+      // 71: đầu chim vàng có mắt sẫm ở bên phải (mọi hướng), đuôi màu dây vểnh cao bên trái, giữa đầu và đuôi là khoảng trống
+      const chim = lay(71).filter((q) => q[1] < -R * 0.9);
+      const dauChim = cua(chim, "GOLD").filter((q) => q[0] >= 3);
+      const duoi = cua(chim, "SUB").filter((q) => q[0] <= -1);
+      expect(dauChim.length).toBeGreaterThanOrEqual(6);
+      expect(cua(chim, "GRIP").filter((q) => q[0] >= 3)).toHaveLength(1);
+      expect(duoi.length).toBeGreaterThanOrEqual(18);
+      expect(cua(chim, "SUB").filter((q) => q[0] <= -1).length).toBeGreaterThan(cua(chim, "SUB").filter((q) => q[0] > 1).length * 3); // prettier-ignore
+      const dinh = chim.filter((q) => q[1] <= tren(chim) + 2);
+      expect(cum(dinh)).toBeGreaterThanOrEqual(2);
       // 72: hai tai có lòng màu dây, một tai dựng cao hơn hẳn tai kia
       const long = cua(lay(72), "SUB").filter((q) => q[1] < -R * 0.7);
       expect(cum(long)).toBe(2);
@@ -214,13 +219,16 @@ describe("khuôn mặt 67-70", () => {
   it.each(CO)("%s: nét riêng: mặt nạ thép / ngủ gật / âm dương / kiếm ấn", (_i, S) => {
     const ben = (p: Diem[]) => [p.filter((q) => q[0] < 0).length, p.filter((q) => q[0] >= 0).length]; // prettier-ignore
     const my = Math.round(S.headR * 0.62);
-    // 67: thép phủ kín bề ngang dưới mắt, chủ yếu là sắc TỐI (sáng thì thành râu bạc), có khe thở, không thấy môi
+    // 67: mép trên viền vàng vạt chéo (giữa cao hơn hai má), thép không có sắc trắng nhất (thành râu bạc), dừng ở cằm, không thấy môi
     const thep = cua(mat(S, 67), "WHITE").filter((q) => q[1] > 1);
-    const tren = Math.min(...thep.map((q) => q[1]));
-    expect(thep.filter((q) => q[1] === tren).length).toBeGreaterThanOrEqual(S.headR * 1.3);
-    const toi = thep.filter((q) => [dai("WHITE")[2], dai("WHITE")[3]].includes(q[2]));
-    expect(toi.length).toBeGreaterThan(thep.length * 0.5);
-    expect(cua(mat(S, 67), "HAIR").filter((q) => q[1] >= my).length).toBeGreaterThanOrEqual(3);
+    const vien = cua(mat(S, 67), "GOLD");
+    const cao = (p: Diem[]) => Math.min(...p.map((q) => q[1]));
+    expect(vien.length).toBeGreaterThanOrEqual(6);
+    expect(cao(vien.filter((q) => Math.abs(q[0] + 0.5) < 1.6))).toBeLessThan(cao(vien.filter((q) => Math.abs(q[0] + 0.5) > 3))); // prettier-ignore
+    expect(cao(vien)).toBeLessThan(cao(thep));
+    expect(thep.length).toBeGreaterThanOrEqual(S.headR * 2);
+    expect(cua(thep, "WHITE").filter((q) => q[2] === dai("WHITE")[0])).toEqual([]);
+    expect(Math.max(...thep.map((q) => q[1]))).toBeLessThanOrEqual(my + 3);
     expect(cua(mat(S, 67), "LIP")).toEqual([]);
     // 68: bong bóng chỉ ở một bên, ruột sáng trong viền xám
     const bong = cua(mat(S, 68), "WHITE");
@@ -320,6 +328,7 @@ describe("phụ kiện 51-54", () => {
   });
 });
 
+const tb59 = (p: Diem[]) => p.reduce((a, q) => a + q[1] + 0.5, 0) / p.length;
 describe("ngoại hình vũ khí 56-59", () => {
   const o = (S: any, m: string, a = 0) => {
     const t = kiemTile(S, a, m).paint() as any;
@@ -378,9 +387,13 @@ describe("ngoại hình vũ khí 56-59", () => {
     const sam = cua(luoi("58"), "MAIN");
     expect(cum(sam.filter((q) => q[0] >= max(sam, 0) - 1))).toBe(2);
     expect(max(cua(o(S, "58"), "SUB"), 0)).toBeLessThan(min(sam, 0) + 3);
-    // 59: răng trắng ở cả hai mép, mỗi mép ít nhất ba cụm
+    // 59: răng trắng chỉ ở MỘT mép, ba răng rời nhau, răng nào cũng dày từ hai điểm; mép kia là sống liền
     const rang = cua(luoi("59"), "WHITE");
-    for (const s of [-1, 1]) expect(cum(rang.filter((q) => (q[1] + 0.5) * s > 3)), `${s}`).toBeGreaterThanOrEqual(3); // prettier-ignore
+    const mep = Math.sign(tb59(rang));
+    expect(rang.filter((q) => (q[1] + 0.5) * mep < 0)).toEqual([]);
+    const chot = rang.filter((q) => (q[1] + 0.5) * mep > 2);
+    expect(cum(chot)).toBe(3);
+    expect(chot.length).toBeGreaterThanOrEqual(8);
   });
 });
 

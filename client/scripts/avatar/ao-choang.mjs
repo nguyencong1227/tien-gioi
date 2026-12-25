@@ -22,6 +22,7 @@ import { CHOANG_TP8 } from "./trang-phuc-8.mjs";
 import { CHOANG_TP10 } from "./trang-phuc-10.mjs";
 import { CHOANG_TP11 } from "./trang-phuc-11.mjs";
 import { CHOANG_TP12 } from "./trang-phuc-12.mjs";
+import { CHOANG_TP13 } from "./trang-phuc-13.mjs";
 import { CHOANG_TP9 } from "./trang-phuc-9.mjs";
 
 /**
@@ -55,7 +56,8 @@ export function choangLayer(S, J, ma) {
     CHOANG_TP9[ma] ??
     CHOANG_TP10[ma] ??
     CHOANG_TP11[ma] ??
-    CHOANG_TP12[ma];
+    CHOANG_TP12[ma] ??
+    CHOANG_TP13[ma];
   const L = new Layer(S.W, S.H);
   const k = S.W / 48;
   const ngang = J.dir === "right";

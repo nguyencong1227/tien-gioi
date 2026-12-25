@@ -28,6 +28,7 @@ import { browserHuIoDeps, createHuTextureIo } from "../gfx/fx/hu-io";
 import { CtLayer } from "../gfx/fx/ct-layer";
 import { CtTextures } from "../gfx/fx/ct-textures";
 import { HuLayer } from "../gfx/fx/hu-layer";
+import { NpcDtLayer } from "../gfx/npc/npc-dt-layer";
 import { HuTextures } from "../gfx/fx/hu-textures";
 import { TrLayer, type TrSceneLike } from "../gfx/fx/tr-layer";
 import { TrTextures } from "../gfx/fx/tr-textures";
@@ -829,6 +830,8 @@ export class WorldScene extends Phaser.Scene {
   private auras!: AuraLayer;
   /** Dấu hiệu trạng thái TR-01..07 bám thân quái (#2987 lát 2): kho tờ + lớp vẽ; bậc Thấp / tờ chưa nạp giữ chấm cũ */
   private trTex!: TrTextures;
+  /** NPC nhiều khung (#3114): đổi texture sprite NPC sang dải đứng thở / động tác theo nghề, nạp lười theo bản đồ */
+  private npcDt!: NpcDtLayer;
   /** Hình chiêu TRÙM CT-xx (#2987): kho tờ + lớp vẽ, nối `fx` `bossCast` / `warn` */
   private ctTex!: CtTextures;
   private ctLayer!: CtLayer;
@@ -1044,6 +1047,14 @@ export class WorldScene extends Phaser.Scene {
     this.detectRenderer(); // TRƯỚC mọi lớp phủ: Canvas2D không có `setTint` (#2149)
     makeTextures(this);
 
+    // NPC nhiều khung (#3114): dựng TRƯỚC `buildMapVisuals()` (nó dựng NPC của bản đồ và `spawnNpcs` gọi `npcDt.bind`)
+    this.npcDt = new NpcDtLayer({
+      io: createHuTextureIo(browserHuIoDeps(this.textures, () => undefined)),
+      tier: () => getQuality().tier,
+      reduced: () => getQuality().reducedMotion,
+      now: () => this.time.now,
+      inView: (x, y, pad) => this.inView(x, y, pad),
+    });
     this.dropMapProps(true); // cảnh khởi động lại: hình của lượt trước đã huỷ cùng cảnh
     this.buildMapVisuals();
     ui.setCurrentMapId(this.map.def.id);
@@ -1186,6 +1197,7 @@ export class WorldScene extends Phaser.Scene {
       this.syncDoTran();
       // Đổi bậc lúc đang chơi: gỡ tờ TR dư theo trần mới (về Thấp thì gỡ hết, chấm cũ quay lại). `TrLayer.sync` ở bậc Thấp trả về sớm nên không tới `get()` để tự gỡ (A, review #3066)
       this.trTex?.syncTier();
+      this.npcDt?.syncTier(); // NPC nhiều khung (#3114): về Thấp thì trả hình đứng + gỡ dải
       this.ctTex?.syncTier(); // CT (#2987): về Thấp thì gỡ hết tờ, hình báo trước cũ vẫn còn
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
@@ -1207,6 +1219,7 @@ export class WorldScene extends Phaser.Scene {
       this.hu.destroy();
       this.huTex.clear();
       this.trTex.clear();
+      this.npcDt.destroy();
       this.ctLayer.destroy();
       this.ctTex.clear();
     });
@@ -2392,10 +2405,9 @@ export class WorldScene extends Phaser.Scene {
       s.y = e.root.y;
       // hình ghép của gói v2 nằm trong ô có LỀ trong suốt: bù lề để cây không mờ sớm hơn thân thật (hình dựng sẵn / bản 1: không lề, kết quả như cũ)
       const sp = e.sprite;
-      const pad =
-        this.avatar && sp.texture.key.startsWith(AVATAR_PAGE_KEY_PREFIX)
-          ? this.avatar.cellPad()
-          : NO_PAD;
+      const pad = sp.texture.key.startsWith(AVATAR_PAGE_KEY_PREFIX)
+        ? (this.avatar?.cellPad() ?? NO_PAD)
+        : NO_PAD;
       const t = occlusionSize(sp.displayWidth, sp.displayHeight, sp.scaleX, sp.scaleY, pad);
       s.w = t.w;
       s.h = 12 + t.halfH;
@@ -2737,6 +2749,15 @@ export class WorldScene extends Phaser.Scene {
         y: npc.y,
       });
     }
+    // NPC nhiều khung (#3114): chỉ NPC đang dùng hình đứng `npc-<id>` của atlas chính (thân riêng / chấm màu thì giữ nguyên)
+    this.npcDt.bind(
+      mapNpcs.flatMap((n) => {
+        const ne = this.npcs.get(n.id);
+        return ne && ne.sprite.texture.key === `npc-${n.id}` && !hasPrivateNpcArt(n.id)
+          ? [{ id: n.id, sprite: ne.sprite, staticKey: `npc-${n.id}`, x: n.x, y: n.y }]
+          : [];
+      }),
+    );
   }
 
   private createNavArrow() {
@@ -4466,6 +4487,7 @@ export class WorldScene extends Phaser.Scene {
     this.syncTargetBtnIdle();
     this.syncLoot();
     this.stepTransientFx(this.time.now);
+    this.npcDt.update(); // NPC nhiều khung (#3114): đổi khung theo giờ (mỗi khung: nhịp 95-190 ms, không để theo `lastAuxSync` 150 ms)
     if (this.time.now - this.lastAuxSync >= 150) {
       this.lastAuxSync = this.time.now;
       this.syncNpcs();
