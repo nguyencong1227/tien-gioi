@@ -765,7 +765,7 @@
         {
           "path": "map-lac_ha/scenery.json",
           "bytes": 40211,
-          "sha256": "deda422cbc7d44cc83723d9b8d52de78cde3bc6db67888b6acaee4602335c568"
+          "sha256": "bcc5d2057f1f6f28d00b01b65af57d2b06149c5a9c5da521624874fcc6fda9b1"
         },
         {
           "path": "map-lac_ha/tileset_world.png",

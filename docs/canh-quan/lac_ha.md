@@ -56,8 +56,8 @@
 | `lac_ha.canh.da_xam_tron` | Đá xám tròn | da_tang | 1x1 | 1 | co | day | co | 1 | Tảng đá tròn thấp màu xám ấm, mặt hơi nghiêng: loại đá nền của cả bản đồ, không có chi tiết rối. |
 | `lac_ha.canh.da_phu_reu` | Đá phủ rêu | da_tang | 1x1 | 1 | co | vua | co | 1 | Tảng đá phủ rêu xanh ở đỉnh và một bên: nhận ra ngay khác đá xám trơn, hợp bờ sông ẩm. |
 | `lac_ha.canh.da_nut_van` | Đá nứt vân trắng | da_tang | 1x1 | 1 | co | vua | co | 1 | Đá xám có vết nứt và vân trắng chạy chéo: thêm một chữ ký thứ ba để đá không lặp quá hai tảng liền. |
-| `lac_ha.canh.da_tang_lon` | Đá tảng lớn | da_tang | 2x2 | 2 | co | hiem | co | 1 | Khối đá lớn gồm hai tảng chồng, rêu lấm tấm: điểm nhấn hiếm ở chỗ có cụm đá bốn ô liền nhau. |
-| `lac_ha.canh.da_dai_ben_song` | Đá dài ven sông | da_tang | 2x1 | 1 | co | day | co | 1 | Mấy tảng đá sông mòn tròn nằm nối nhau, rêu phủ lưng: nối các ô đá thành dải tự nhiên thay vì hàng tảng rời. |
+| `lac_ha.canh.da_tang_lon` | Đá tảng lớn | da_tang | 2x2 | 2 | co | day | co | 1 | Khối đá lớn gồm hai tảng chồng, rêu lấm tấm: đặt dày để bãi đá có khối to nhỏ, không xếp thành hàng. |
+| `lac_ha.canh.da_dai_ben_song` | Đá dài ven sông | da_tang | 2x1 | 1 | co | hiem | co | 1 | Mấy tảng đá sông mòn tròn nằm nối nhau, rêu phủ lưng: xen thưa giữa các tảng tròn, nhiều quá thì bãi đá thành bậc thang. |
 | `lac_ha.canh.da_dung_ven_rung` | Đá dựng ven rừng | da_tang | 1x2 | 2 | co | vua | co | 1 | Tảng đá sông dựng đứng, chân có hai hòn nhỏ: điểm cao giữa bãi đá thấp. |
 | `lac_ha.canh.bia_khong_chu` | Bia đá không chữ | bia | 1x1 | 2 | khong | day | moi_noi, trong_tran | 2 | Bia đá cao ngang người, mặt trơn không một chữ, nền đá lát quanh bia: gợi lời đồn bia đếm năm của trấn. Mật độ day vì chỉ lòng trấn mới hợp, ô rất ít. |
 | `lac_ha.canh.den_da` | Đèn đá nhỏ | den_da | 1x1 | 2 | khong | day | moi_noi, trong_tran | 2 | Cột đèn đá thấp, đầu đèn vuông, ánh vàng ấm khi tối: đặt dọc lối lát đá trong trấn. |
