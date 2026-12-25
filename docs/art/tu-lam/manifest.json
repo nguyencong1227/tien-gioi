@@ -5439,6 +5439,230 @@
         }
       ]
     },
+    "VT-07": {
+      "doi_tuong": "Cửa bí cảnh: vách núi song môn",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VT-07/T.png",
+          "chu_thich": "Đóng: khe cửa và đài sen thở sáng. Mở: hai cánh trượt vào vách, lộ khoảng không. Đặt cạnh Thủ môn ở Lạc Hà; hiện nay chỉ có người, không có cửa.",
+          "co_goc": [120, 112],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "đóng",
+              "khung": 8,
+              "ms": 130,
+              "lap": true
+            },
+            {
+              "ten": "mở",
+              "khung": 8,
+              "ms": 110,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VT-08": {
+      "doi_tuong": "Dấu nhiệm vụ: có việc mới",
+      "hien_tai": {
+        "anh": "VT-08/H.png",
+        "chu_thich": "Chữ in đậm trên vòng tròn vàng mờ.",
+        "co_goc": [40, 40],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VT-08/T.png",
+          "chu_thich": "Dấu chấm than vàng, vệt bóng quét qua, nảy nhẹ trên đầu NPC. Cỡ thật trong game: cao 27 px.",
+          "co_goc": [28, 38],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "chờ",
+              "khung": 8,
+              "ms": 110,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VT-09": {
+      "doi_tuong": "Dấu nhiệm vụ: đã xong, về trả",
+      "hien_tai": {
+        "anh": "VT-09/H.png",
+        "chu_thich": "Chữ in đậm trên vòng tròn vàng mờ, phóng 1,3 lần.",
+        "co_goc": [40, 40],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VT-09/T.png",
+          "chu_thich": "Dấu hỏi vàng tươi, to hơn dấu nhận, có vành sáng và tám tia quay: về trả là việc quan trọng nhất.",
+          "co_goc": [40, 44],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "chờ",
+              "khung": 8,
+              "ms": 110,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VT-10": {
+      "doi_tuong": "Quầng đồ rơi: Phàm phẩm",
+      "hien_tai": {
+        "anh": "VT-10/H.png",
+        "chu_thich": "Vòng tròn mờ, chỉ khác màu giữa các bậc.",
+        "co_goc": [28, 28],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VT-10/T.png",
+          "chu_thich": "Vành xám, bốn khấc nhỏ quay chậm. Vẽ sau icon vật phẩm nằm trên đất.",
+          "co_goc": [48, 60],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "chờ",
+              "khung": 8,
+              "ms": 120,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VT-11": {
+      "doi_tuong": "Quầng đồ rơi: Linh phẩm",
+      "hien_tai": {
+        "anh": "VT-11/H.png",
+        "chu_thich": "Vòng tròn mờ, chỉ khác màu giữa các bậc.",
+        "co_goc": [28, 28],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VT-11/T.png",
+          "chu_thich": "Vành lục, ba chiếc lá lượn quanh. Vẽ sau icon vật phẩm nằm trên đất.",
+          "co_goc": [48, 60],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "chờ",
+              "khung": 8,
+              "ms": 120,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VT-12": {
+      "doi_tuong": "Quầng đồ rơi: Bảo phẩm",
+      "hien_tai": {
+        "anh": "VT-12/H.png",
+        "chu_thich": "Vòng tròn mờ, chỉ khác màu giữa các bậc.",
+        "co_goc": [28, 28],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VT-12/T.png",
+          "chu_thich": "Vành lam, bốn thoi pha lê, cột sáng thấp. Vẽ sau icon vật phẩm nằm trên đất.",
+          "co_goc": [48, 60],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "chờ",
+              "khung": 8,
+              "ms": 120,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VT-13": {
+      "doi_tuong": "Quầng đồ rơi: Tiên phẩm",
+      "hien_tai": {
+        "anh": "VT-13/H.png",
+        "chu_thich": "Vòng tròn mờ, chỉ khác màu giữa các bậc.",
+        "co_goc": [28, 28],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VT-13/T.png",
+          "chu_thich": "Vành tím, sao sáu cánh quay, cột sáng cao vừa. Vẽ sau icon vật phẩm nằm trên đất.",
+          "co_goc": [48, 60],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "chờ",
+              "khung": 8,
+              "ms": 120,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VT-14": {
+      "doi_tuong": "Quầng đồ rơi: Thần phẩm",
+      "hien_tai": {
+        "anh": "VT-14/H.png",
+        "chu_thich": "Vòng tròn mờ, chỉ khác màu giữa các bậc.",
+        "co_goc": [28, 28],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VT-14/T.png",
+          "chu_thich": "Đài sen vàng tám cánh, cột sáng cao, đốm bay lên. Vẽ sau icon vật phẩm nằm trên đất.",
+          "co_goc": [48, 60],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "chờ",
+              "khung": 8,
+              "ms": 120,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "NV-01": {
       "phuong_an": [
         {

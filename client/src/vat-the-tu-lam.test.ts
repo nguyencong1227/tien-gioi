@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { MAPS } from "@tien-gioi/shared";
+import { MAPS, RARITY_COLORS, RARITY_NAMES } from "@tien-gioi/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 interface Khung {
@@ -22,6 +22,19 @@ const url = (p: string) => new URL(p, import.meta.url);
 const { CONG, TEN_VUNG, NEO } = (await import(
   /* @vite-ignore */ url("../scripts/vat-the/cong.mjs").href
 )) as { CONG: Record<string, Cong>; TEN_VUNG: Record<string, string>; NEO: [number, number] };
+interface Vat {
+  ten: string;
+  chu_thich: string;
+  w: number;
+  h: number;
+  neo: [number, number];
+  ve: (k: number) => Khung;
+  dong_tac: { ten: string; khung: number; ms: number; lap: boolean }[];
+  hien_tai?: { ve?: () => Khung };
+}
+const { VAT_THE } = (await import(
+  /* @vite-ignore */ url("../scripts/vat-the/gen-vat-the.mjs").href
+)) as { VAT_THE: Record<string, Vat> };
 const MA = Object.keys(CONG);
 const REPO = fileURLToPath(url("../../docs/art/tu-lam/"));
 const khung = new Map(
@@ -52,16 +65,19 @@ describe("cổng dịch chuyển tự làm", () => {
   }, 60_000);
   afterAll(() => fs.rmSync(out, { recursive: true, force: true }));
 
-  it.each(MA)("%s: ảnh + thẻ trong repo khớp bản sinh, có hình hiện tại để so, tệp nhẹ", (ma) => {
-    for (const tep of ["T.png", "H.png"])
+  it.each(Object.keys(VAT_THE))("%s: ảnh + thẻ trong repo khớp bản sinh, tệp nhẹ", (ma) => {
+    const v = VAT_THE[ma]!;
+    for (const tep of v.hien_tai?.ve ? ["T.png", "H.png"] : ["T.png"])
       expect(
         fs.readFileSync(path.join(out, ma, tep)).equals(fs.readFileSync(path.join(REPO, ma, tep))),
       ).toBe(true);
     const doc = (d: string) =>
       JSON.parse(fs.readFileSync(path.join(d, "manifest.json"), "utf-8")).ma[ma];
     expect(doc(REPO)).toEqual(doc(out));
-    expect(doc(REPO).hien_tai.anh).toBe(`${ma}/H.png`);
-    expect(doc(REPO).phuong_an[0].chu_thich.length).toBeLessThanOrEqual(200);
+    // vật đã có trong game thì thẻ phải có hình hiện tại để so
+    expect(Boolean(v.hien_tai)).toBe(ma !== "VT-07");
+    if (v.hien_tai) expect(fs.existsSync(path.join(REPO, doc(REPO).hien_tai.anh))).toBe(true);
+    expect(v.chu_thich.length).toBeLessThanOrEqual(200);
     expect(fs.statSync(path.join(REPO, ma, "T.png")).size).toBeLessThanOrEqual(64 * 1024);
   });
 
@@ -116,5 +132,107 @@ describe("cổng dịch chuyển tự làm", () => {
         }
         expect(giao / hop, `${a} / ${b}`).toBeLessThan(0.88);
       }
+  });
+});
+
+/** Số điểm thoả `f(r, g, b, a)` trong ô. */
+function dem(
+  k: Khung,
+  f: (r: number, g: number, b: number, a: number) => boolean,
+  x0 = 0,
+  y0 = 0,
+  x1 = k.w,
+  y1 = k.h,
+) {
+  let n = 0;
+  for (let y = y0; y < y1; y++)
+    for (let x = x0; x < x1; x++) {
+      const i = (y * k.w + x) * 4;
+      if (f(k.data[i]!, k.data[i + 1]!, k.data[i + 2]!, k.data[i + 3]!)) n++;
+    }
+  return n;
+}
+
+describe("cửa bí cảnh, dấu nhiệm vụ, quầng đồ rơi", () => {
+  it("cửa bí cảnh: đóng thì không lộ khoảng không, mở thì lộ rộng dần tới hết và vách đứng yên", () => {
+    const v = VAT_THE["VT-07"]!;
+    expect(v.dong_tac.map((d) => [d.khung, d.lap])).toEqual([
+      [8, true],
+      [8, false],
+    ]);
+    // nền trời đêm 0x141c3c chỉ có ở khoảng không
+    const troi = Array.from({ length: 16 }, (_, k) =>
+      dem(v.ve(k), (r, g, b) => r === 0x14 && g === 0x1c && b === 0x3c),
+    );
+    for (const n of troi.slice(0, 8)) expect(n).toBe(0);
+    expect(troi[10]!).toBeGreaterThan(20);
+    expect(troi[12]!).toBeGreaterThan(troi[10]! * 1.5);
+    expect(troi[15]!).toBeGreaterThan(600);
+    // mở hết thì không sót mép cánh đá trong lòng cửa (chừa vài điểm bụi đá đang rơi)
+    expect(
+      dem(
+        v.ve(15),
+        (r, g, b) => r > 0x50 && Math.abs(r - g) < 8 && Math.abs(g - b) < 14,
+        38,
+        56,
+        82,
+        90,
+      ),
+    ).toBeLessThan(6);
+    expect(khac(v.ve(0), v.ve(15), 8, 0, 120, 22)).toBeLessThan(4);
+  });
+
+  it("dấu nhiệm vụ: `?` to và sáng hơn `!`, cả hai có viền tối để thấy trên nền sáng", () => {
+    const vang = (r: number, g: number, b: number, a: number) =>
+      a > 200 && r > 230 && g > 150 && b < 235;
+    const [nhan, tra] = ["VT-08", "VT-09"].map((ma) => VAT_THE[ma]!.ve(0));
+    expect(dem(tra!, vang)).toBeGreaterThan(dem(nhan!, vang) * 1.3);
+    for (const f of [nhan!, tra!])
+      expect(dem(f, (r, g, b, a) => a === 255 && r < 60 && g < 40 && b < 30)).toBeGreaterThan(40);
+  });
+
+  it("quầng đồ rơi: đủ năm bậc đúng tên, đúng màu; càng hiếm càng cao và nhiều nét hơn", () => {
+    const Q = RARITY_NAMES.map((ten, b) => {
+      const v = VAT_THE[`VT-${10 + b}`]!;
+      expect(v.ten).toBe(`Quầng đồ rơi: ${ten}`);
+      const c = RARITY_COLORS[b]!;
+      const f = v.ve(0);
+      expect(
+        dem(
+          f,
+          (r, g, bl, a) =>
+            a > 20 &&
+            Math.abs(r - (c >> 16)) + Math.abs(g - ((c >> 8) & 255)) + Math.abs(bl - (c & 255)) <
+              12,
+        ),
+        ten,
+      ).toBeGreaterThan(60);
+      let dinh = f.h;
+      for (let y = f.h - 1; y >= 0; y--)
+        if (dem(f, (_r, _g, _b, a) => a > 20, 0, y, f.w, y + 1) > 2) dinh = y;
+      return { cao: v.neo[1] - dinh, net: dem(f, (_r, _g, _b, a) => a > 200) };
+    });
+    for (let b = 1; b < 5; b++) {
+      expect(Q[b]!.net, `bậc ${b}`).toBeGreaterThan(Q[b - 1]!.net);
+      if (b > 1) expect(Q[b]!.cao, `bậc ${b}`).toBeGreaterThan(Q[b - 1]!.cao);
+    }
+  });
+
+  it("vật nhỏ: khung lặp khép vòng, không chạm mép", () => {
+    for (const ma of Object.keys(VAT_THE).slice(6)) {
+      const F = Array.from({ length: 8 }, (_, k) => VAT_THE[ma]!.ve(k));
+      const buoc = F.map((f, k) => khac(f, F[(k + 1) % 8]!));
+      expect(Math.min(...buoc), ma).toBeGreaterThan(0);
+      expect(buoc[7]!, ma).toBeLessThanOrEqual(Math.max(...buoc.slice(0, 7)) * 1.5);
+      for (const f of F) {
+        const hien = (_r: number, _g: number, _b: number, a: number) => a > 0;
+        expect(
+          dem(f, hien, 0, 0, f.w, 1) +
+            dem(f, hien, 0, 0, 1, f.h) +
+            dem(f, hien, f.w - 1, 0, f.w, f.h),
+          ma,
+        ).toBe(0);
+      }
+    }
   });
 });
