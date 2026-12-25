@@ -1125,20 +1125,28 @@ function thaoNgoc(m, d) {
   }
   return v;
 }
-/** Sáu khóm cỏ cao (ô có luật chơi riêng): rong đứng kín ô, vài khóm có bọt nước. */
+/** Sáu khóm cỏ cao (ô có luật chơi riêng): rong toả từ gốc, vài khóm có bọt nước. */
 function coCao(d) {
   const v = o16();
-  for (const lp of [0, 1, 2])
-    for (let i = 0; i < 6; i++) {
-      const x0 = 1 + i * 2.7 + (lp % 2) * 1.2;
-      const h = 13 - lp * 3 + bam(i, d, 131 + lp) * 3;
-      const R = CO[(d + (i % 3 === 0 ? 1 : 0)) % 2];
-      for (let k = 0; k < h; k++) {
-        const x = Math.max(0, Math.min(14, x0 + Math.sin(k * 0.55 + i + d) * 1.1));
-        v.px(x, 15 - k, R[Math.min(4, (k > h - 2 ? 3 : k > h * 0.5 ? 2 : 1) + (lp > 1 ? 1 : 0))]);
-        if (k < h - 1) v.px(x + 1, 15 - k, R[lp > 1 ? 1 : 0]);
-      }
+  // dải rong toả từ gốc, giữa cao rìa thấp: các ô cạnh nhau không thành khối vuông
+  for (let i = 0; i < 11; i++) {
+    const x0 = 1.6 + ((i * 7) % 11) * 1.2;
+    const lech = (x0 - 7.6) / 7.6;
+    const day = Math.round(15 - lech * lech * 2.6);
+    const h = 6 + bam(i, d, 131) * 7 - Math.abs(lech) * 2.5;
+    const R = CO[(d + (i % 4 === 0 ? 1 : 0)) % 2];
+    const pha = bam(i, d, 132) * 6;
+    for (let k = 0; k < h; k++) {
+      const x = x0 + lech * k * 0.26 + Math.sin(k * 0.6 + pha) * 0.9;
+      if (x < 0 || x > 15) continue;
+      v.px(
+        x,
+        day - k,
+        R[Math.min(4, (k > h - 2 ? 3 : k > h * 0.45 ? 2 : 1) + (i % 3 === 2 ? 1 : 0))],
+      );
+      if (k < h * 0.6 && x < 15) v.px(x + 1, day - k, R[0]);
     }
+  }
   if (d > 2)
     for (const [x, y] of [
       [3 + d, 4],
