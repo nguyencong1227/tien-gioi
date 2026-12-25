@@ -126,12 +126,13 @@ export function manifestGame(v) {
   return m;
 }
 
-export function dai(v) {
+/** Dải mọi khung của một loài. `khung` = các khung đã vẽ sẵn theo thứ tự `DONG_TAC` (test dùng lại, khỏi vẽ hai lần); vắng thì vẽ. */
+export function dai(v, khung) {
   const s = new Surface(v.w * TONG_KHUNG, v.h);
   let o = 0;
   for (const d of DONG_TAC)
     for (let k = 0; k < d.khung; k++, o++) {
-      const f = v.ve(d.id, k);
+      const f = khung?.[o] ?? v.ve(d.id, k);
       // chép THẲNG từng hàng (giữ bóng bán trong suốt, không trộn)
       for (let y = 0; y < v.h; y++)
         s.data.set(f.data.subarray(y * v.w * 4, (y + 1) * v.w * 4), (y * s.w + o * v.w) * 4);
@@ -139,14 +140,17 @@ export function dai(v) {
   return s;
 }
 
-export function ghiTuLam(dir) {
+/** Ghi ảnh + manifest vào `dir`; `anh` = false thì chỉ manifest. */
+export function ghiTuLam(dir, { anh = true } = {}) {
   const file = path.join(dir, "manifest.json");
   const manifest = fs.existsSync(file)
     ? JSON.parse(fs.readFileSync(file, "utf-8"))
     : { phien_ban: 1, ma: {} };
   for (const v of Object.values(QUAI_KHUNG)) {
-    fs.mkdirSync(path.join(dir, v.ma), { recursive: true });
-    fs.writeFileSync(path.join(dir, v.ma, "U.png"), dai(v).toPNG());
+    if (anh) {
+      fs.mkdirSync(path.join(dir, v.ma), { recursive: true });
+      fs.writeFileSync(path.join(dir, v.ma, "U.png"), dai(v).toPNG());
+    }
     const cu = manifest.ma[v.ma] ?? { phuong_an: [] };
     const phuongAn = cu.phuong_an.filter((p) => p.chu !== "U");
     phuongAn.push({
