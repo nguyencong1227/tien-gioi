@@ -1390,9 +1390,9 @@ describe("NPC nhiều khung (#2864)", () => {
   it("NPC-36 thắp tháp: bốn tầng sáng lần lượt từ DƯỚI lên, tháp con nổi cao dần", () => {
     const den = (f: number) => vung("NPC-36-DT", NGHE0 + f, [0xfff2a0], 0, 12);
     expect([0, 1, 2, 3, 4, 5].map((f) => den(f).n)).toEqual([0, 0, 1, 2, 3, 4]);
-    expect(den(3).y1).toBeGreaterThan(den(5).y0);
-    expect(den(5).y0).toBeLessThan(den(4).y0);
     const dinh = (f: number) => vung("NPC-36-DT", NGHE0 + f, [0xc9a24a], 0, 9).y0;
+    // so với đỉnh tháp: ô cửa sáng đầu tiên ở tầng đáy, tầng trên cùng sáng cuối
+    expect([2, 3, 4, 5].map((f) => den(f).y0 - dinh(f))).toEqual([16, 12, 8, 4]);
     expect(dinh(5)).toBe(dinh(0) - 4);
     // hồn hoả tụ trên đỉnh tháp
     const tren = [0, 8, 1, 7] as [number, number, number, number];
