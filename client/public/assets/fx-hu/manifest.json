@@ -275,7 +275,10 @@
       "frames": 9,
       "shape": "trap",
       "element": "moc",
-      "neo": [88, 88]
+      "neo": [88, 88],
+      "pha": {
+        "lap": [0, 0]
+      }
     },
     "doc_hoa_khai_no": {
       "ma": "HU-117",
@@ -341,7 +344,10 @@
       "frames": 8,
       "shape": "trap",
       "element": "bang",
-      "neo": [70, 102]
+      "neo": [70, 102],
+      "pha": {
+        "lap": [0, 0]
+      }
     },
     "hao_quang_chieu_the": {
       "ma": "HU-126",
@@ -398,7 +404,10 @@
       "frames": 9,
       "shape": "totem",
       "element": "am",
-      "neo": [88, 138]
+      "neo": [88, 138],
+      "pha": {
+        "lap": [2, 6]
+      }
     },
     "hu_thuy_chuong": {
       "ma": "HU-20",
@@ -452,7 +461,10 @@
       "frames": 8,
       "shape": "trap",
       "element": "thuy",
-      "neo": [82, 108]
+      "neo": [82, 108],
+      "pha": {
+        "lap": [0, 0]
+      }
     },
     "huyet_ma_thon_thien": {
       "ma": "HU-92",

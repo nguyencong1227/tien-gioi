@@ -219,15 +219,7 @@ describe("áo choàng 5-6, hài 10-11", () => {
         for (const p of ch.slice(1))
           for (const [x, y] of p)
             if (x === 0 || x === S.W - 1 || y === 0) expect.fail(`choàng ${nhan} (${x},${y})`);
-        // hài vẫn phủ mũi bàn chân
-        const J = skeleton(S, g, d, a, f) as any;
-        for (const p of ha.slice(1)) {
-          const co = new Set(p.map((q) => q[1] * S.W + q[0]));
-          for (const G of [J.legR, J.legL]) {
-            const [x, y] = [Math.floor(G.toe.x), Math.floor(G.toe.y)];
-            if (y < S.ground && x >= 0 && x < S.W) expect(co.has(y * S.W + x), nhan).toBe(true);
-          }
-        }
+        // hài phủ kín bàn chân: `hai-gon.test.ts`
       });
     },
     60000,
@@ -252,8 +244,9 @@ describe("áo choàng 5-6, hài 10-11", () => {
         expect(new Set(ngon.values()).size).toBeGreaterThanOrEqual(4);
         expect(Math.min(...vang.map((q) => q[1]))).toBeGreaterThan(Math.min(...ngon.values()));
         const h = (m: number, d: string) => lop(S, { hai: m }, g, d, "idle", 0, "boots");
-        expect(cua(h(10, "right"), "GOLD").length).toBeGreaterThan(0);
-        expect(cua(h(10, "right"), "WHITE").length).toBeGreaterThan(0);
+        // hoa thêu màu phụ ở mu hài, trên tất trắng
+        for (const r of ["SUB", "WHITE"])
+          expect(cua(h(10, "right"), r).length, r).toBeGreaterThan(0);
         // cánh trắng chìa RA NGOÀI hai chân khi nhìn thẳng, ra SAU khi nhìn ngang
         const canh = cua(h(11, "down"), "WHITE");
         const gx = (skeleton(S, g, "down", "idle", 0) as any).hipC.x;

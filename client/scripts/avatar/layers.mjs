@@ -295,6 +295,27 @@ export function drawFoot(L, S, J, side, ramp, grow = 0, bias = 0) {
   L.capsule(a, b, r, r - 0.2, ramp, side > 0 ? PART.LEG_R : PART.LEG_L, -0.4 + bias, far);
 }
 
+/**
+ * Chỗ đặt BÀN CHÂN GỌN của một bên (mục 106 điểm 6): `(c, r)` = cột tính từ giữa cổ chân, hàng tính từ đế lên (0 = đế) -> điểm ảnh `[x, y]`.
+ * Nhìn ngang: cột dương về phía mũi; chân sau nhấc GÓT còn mũi giữ đất, chân trước chạm gót thì mũi hơi chếch lên. Nhìn thẳng / sau lưng: cột dương về phía TRONG.
+ */
+export function datBanChan(S, J, side) {
+  const G = side > 0 ? J.legR : J.legL;
+  const dat = S.ground - 1;
+  const x0 = Math.floor(G.ankle.x);
+  const de = Math.min(dat, Math.round(G.ankle.y + S.footH - 1));
+  if (J.dir !== "right") {
+    const trong = G.ankle.x > J.hipC.x || (G.ankle.x === J.hipC.x && side < 0) ? -1 : 1;
+    return (c, r) => [x0 + c * trong, de - r];
+  }
+  const nhac = dat - de;
+  const sau = G.ankle.x < G.hip.x - 1;
+  const nghieng = sau ? Math.min(3, nhac) : G.ankle.x > G.hip.x + 1 && nhac > 0 ? -1 : 0;
+  return (c, r) => [x0 + c, de - r + Math.round((nghieng * Math.max(0, Math.min(4, c + 1))) / 4)];
+}
+/** Cột bàn chân thân trần ở từng hàng (đế, giữa, cổ), nằm lọt trong mọi khuôn hài của `hai.mjs`. */
+const O_BAN_CHAN = { right: [[-1, 2], [-1, 3], [-1, 1]], down: [[-1, 2], [-1, 2], [-1, 1]], up: [[-1, 1], [-1, 1], [-1, 1]] }; // prettier-ignore
+
 /** Lớp THÂN (z 3): thân trần theo dải da, có đồ lót trắng cố định. Riêng mỗi giới. */
 export function bodyLayer(S, J) {
   const L = new Layer(S.W, S.H);
@@ -303,7 +324,17 @@ export function bodyLayer(S, J) {
   L.column({ ...J.shC, y: J.shC.y - 0.5 }, J.hipC, torsoHalf(J), RAMP.SKIN, PART.TORSO);
   for (const side of [1, -1]) {
     drawLeg(L, S, J, side, RAMP.SKIN);
-    drawFoot(L, S, J, side, RAMP.SKIN);
+    // bàn chân GỌN: chỉ những điểm lọt trong khuôn hài, và không vượt khối bàn chân cũ (hài mẫu 1, hài 3 vẫn phủ kín)
+    const khoi = new Layer(S.W, S.H);
+    drawFoot(khoi, S, J, side, RAMP.SKIN);
+    const dat = datBanChan(S, J, side);
+    O_BAN_CHAN[J.dir].forEach(([c0, c1], r) => {
+      for (let c = c0; c <= c1; c++) {
+        const [x, y] = dat(c, r);
+        const i = y * S.W + x;
+        if (khoi.at(x, y) >= 0) L.put(x, y, RAMP.SKIN, khoi.tone[i], khoi.part[i], khoi.depth[i]);
+      }
+    });
     drawArm(L, S, J, side, RAMP.SKIN);
     drawHand(L, S, J, side, RAMP.SKIN);
     // đồ lót: quần ngắn

@@ -1164,6 +1164,7 @@ export const HU_MOC = {
     h: 176,
     so_khung: 9,
     neo: [88, 88],
+    pha: { lap: [0, 0] },
     ve: docDangPhuc,
     chu_thich:
       "Độc Đằng Phục (Mộc, trap): VẼ RIÊNG, 9 khung: lá khô phủ mầm độc, đất nứt, bảy dây leo gai bật dậy cụp vào giữa siết lại, rồi héo",

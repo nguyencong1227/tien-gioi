@@ -42,8 +42,8 @@ const TA = {
     10: "thái cực lớn giữa lưng, vạch quẻ dọc gấu",
   },
   HAI: {
-    14: "hài lụa mũi cong đính bông tua trắng",
-    15: "ủng sẫm, lửa liếm từ đế lên",
+    14: "lụa mận, bông tua nhỏ ở mũi",
+    15: "ủng sẫm, than hồng ở đế",
   },
 };
 

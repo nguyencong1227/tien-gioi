@@ -551,51 +551,12 @@ export const CHOANG_TP2 = {
 };
 export const CHOANG_TP2_MAU = { 5: [0xf2f3f0, 0x2c303c], 6: [0x35262c, 0xe2562c] };
 
+// Hình ở `hai-gon.mjs` (khuôn điểm ảnh, mục 106 điểm 6); bảng này chỉ giữ tên, mã và giới.
 export const HAI_TP2 = {
-  // hài lụa mũi cong, hoa thêu ở mu
-  10: {
-    ten: "Hài thêu hoa",
-    id: "boots_theu_hoa",
-    cho: "nu",
-    co: 1.6,
-    no: 0.3,
-    vien: 1,
-    mui: true,
-    venh: 1.8,
-    ve(L, S, J, { G, part }) {
-      const x = Math.round(lerp(G.ankle.x, G.toe.x, 0.45));
-      const y = Math.round(G.toe.y - 1);
-      L.decal(x - 1, y, WHITE, part, 0);
-      L.decal(x, y - 1, WHITE, part, 0);
-      L.decal(x, y, GOLD, part, 0);
-    },
-  },
-  // ống bó, sau cổ chân mọc đôi cánh trắng nhỏ
-  11: {
-    ten: "Hài phi vũ",
-    id: "boots_phi_vu",
-    cho: "chung",
-    co: 1.42,
-    no: 0.4,
-    vien: 1,
-    ve(L, S, J, { G, part }) {
-      const side = part === PART.LEG_R ? 1 : -1;
-      const s = J.dir === "right" ? -1 : Math.sign(G.ankle.x - J.hipC.x) || side;
-      const ax = Math.round(G.ankle.x + s * 1.6);
-      const ay = Math.round(G.ankle.y);
-      ["##...", "###..", "#####", ".#o##", "..##."].forEach((h, j) =>
-        [...h].forEach((c, i) => {
-          const x = ax + s * (4 - i) - (s < 0 ? 1 : 0);
-          const y = ay - 6 + j;
-          if (c !== "." && x > 1 && x < S.W - 2 && y < S.ground - 1)
-            L.put(x, y, WHITE, c === "o" ? 2 : 0, part, G.ankle.d + 2);
-        }),
-      );
-      L.decal(Math.round(G.ankle.x), ay, GOLD, part, 0);
-    },
-  },
+  10: { ten: "Hài thêu hoa", id: "boots_theu_hoa", cho: "nu" },
+  11: { ten: "Hài phi vũ", id: "boots_phi_vu", cho: "chung" },
 };
-export const HAI_TP2_MAU = { 10: [0xd8586c, 0xf0d9a0], 11: [0x3f6fa8, 0xe6c56a] };
+export const HAI_TP2_MAU = { 10: [0x96505e, 0xb8a27c], 11: [0x466080, 0xb09a5e] };
 
 export const MA_OUTFIT_TP2 = Object.keys(OUTFITS_TP2);
 export const MA_MU_TP2 = Object.keys(MU_TP2);

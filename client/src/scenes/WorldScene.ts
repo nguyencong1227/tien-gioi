@@ -21,6 +21,7 @@ import { TelegraphLayer } from "../gfx/fx/telegraph-layer";
 import { WARN_MAX_MS } from "../gfx/fx/telegraph";
 import { PBoltLayer } from "../gfx/fx/pbolt-layer";
 import { WindupLayer, type WindupWatchResult } from "../gfx/fx/windup-layer";
+import { headClear } from "../gfx/fx/head-clear";
 import { PersistLayer, type PersistAnchor } from "../gfx/fx/persist-layer";
 import { browserHuIoDeps, createHuTextureIo } from "../gfx/fx/hu-io";
 import { HuLayer } from "../gfx/fx/hu-layer";
@@ -61,6 +62,10 @@ import {
 } from "../gfx/fx/combat-fx";
 import { PORTAL_ANCHOR, PORTAL_FRAME, portalPlace } from "../gfx/portal/portal-art";
 import { loadPortalSheet } from "../gfx/portal/portal-sheet";
+import { DungeonGate } from "../gfx/dungeon-gate/dungeon-gate";
+import { GATE_MAP, GATE_NPC } from "../gfx/dungeon-gate/gate-art";
+import { HALO_Y, haloArt, QUEST_ART, QUEST_MARK_Y, type MarkArt } from "../gfx/mark/mark-art";
+import { loadMarkSheets, markKey, wearMark } from "../gfx/mark/mark-sheet";
 import { getQuality, onQualityChange } from "../gfx/quality";
 import { MonMotionTracker, monFrameName, type MonMotionDef } from "../gfx/anim/mon-motion";
 import {
@@ -358,7 +363,7 @@ import { towerFallenDeathText } from "../tower";
 import { MOCK_SESSION_ID } from "../mock-map";
 import { respawnDeathText } from "../death-text";
 import { dropSourceIn, hopLabel, nextHop, questGoal, type NavHop } from "../quest-nav";
-import { npcMarkerStyle } from "../npc-marker";
+import { npcMarkerStyle, type NpcMarkerKind } from "../npc-marker";
 import { clientCanChallenge } from "../duel";
 import { replayEarlyMessages } from "../early-messages";
 import { sound } from "../audio";
@@ -587,7 +592,10 @@ interface SwordFxItem {
 
 interface LootEntity {
   root: Phaser.GameObjects.Container;
+  /** Vòng màu độ hiếm: chỉ còn dùng khi chưa có tờ quầng. */
   ring: Phaser.GameObjects.Arc;
+  /** Quầng nhiều khung theo độ hiếm (VT-10..14); có nó thì `ring` ẩn. */
+  halo?: Phaser.GameObjects.Sprite;
   icon: Phaser.GameObjects.Image;
   label: Phaser.GameObjects.Text;
   itemId: string;
@@ -609,6 +617,8 @@ interface NpcEntity {
   titleLabel: Phaser.GameObjects.Text;
   markerText: Phaser.GameObjects.Text;
   markerAura: Phaser.GameObjects.Arc;
+  /** Dấu nhiệm vụ nhiều khung (VT-08, VT-09); hiện thì chữ và vòng tròn ẩn. */
+  mark?: Phaser.GameObjects.Sprite;
   x: number;
   y: number;
 }
@@ -969,6 +979,8 @@ export class WorldScene extends Phaser.Scene {
   /** Khoá tờ cổng đang vẽ (`gfx/portal`); rỗng = hình tròn cũ. Công khai cho kịch bản kiểm. */
   portalArt = "";
   private portalSeq = 0;
+  /** Cửa bí cảnh cạnh Thủ môn (VT-07), chỉ ở Lạc Hà. Công khai cho kịch bản kiểm. */
+  dungeonGate?: DungeonGate;
   private nearPortal: PortalDef | null = null;
   /** Lúc (ms, performance.now) bấm Dùng vật phẩm gần nhất: chip chế phẩm mới hiện ngay sau đó thì báo thành công (`useSuccessText`, #514) */
   private lastUseAt: number | null = null;
@@ -1097,6 +1109,7 @@ export class WorldScene extends Phaser.Scene {
       this.applyFog();
       this.syncMotionTier();
       this.ground?.setHalf(groundHalf(getQuality().tier));
+      this.syncKyCanh();
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off("resize", this.applyCameraFrame, this);
@@ -1760,11 +1773,27 @@ export class WorldScene extends Phaser.Scene {
       .catch(() => {});
   }
 
+  /** Đổi bậc đồ hoạ giữa chừng: xuống bậc Thấp thì gỡ kỳ cảnh ngay (bộ nhớ hình bậc này sát trần), lên lại thì dựng. */
+  private syncKyCanh() {
+    const id = this.map.def.id;
+    const muon =
+      this.visualLayers.length > 0 && kyCanhWanted(window.location.search, id, getQuality().tier);
+    if (!muon) {
+      this.kyCanh?.destroy();
+      this.kyCanh = undefined;
+    } else if (!this.kyCanh) this.startKyCanh(id);
+  }
+
   /** Kỳ cảnh (#2964): nạp lười chunk + ảnh khi bản đồ có và được xem; lỗi thì bản đồ như cũ. */
   private startKyCanh(id: string) {
     if (!kyCanhWanted(window.location.search, id, getQuality().tier)) return;
     const seq = this.groundSeq;
-    const con = () => seq === this.groundSeq && this.sys.isActive() && this.map.def.id === id;
+    const con = () =>
+      seq === this.groundSeq &&
+      this.sys.isActive() &&
+      this.map.def.id === id &&
+      !this.kyCanh && // đổi bậc qua lại lúc đang tải: chỉ giữ lớp đầu tiên
+      kyCanhWanted(window.location.search, id, getQuality().tier);
     void import("../gfx/ky-canh/ky-canh-layer")
       .then(({ taiKyCanh }) => taiKyCanh(this, id, con))
       .then((l) => (con() ? (this.kyCanh = l ?? undefined) : l?.destroy()))
@@ -2430,6 +2459,8 @@ export class WorldScene extends Phaser.Scene {
       gates.push({ p, spr, label });
     }
     this.startPortalArt(gates);
+    this.startDungeonGate();
+    void loadMarkSheets(this, ui.isLowFx(), () => this.sys.isActive());
 
     // 5. Khởi tạo / cập nhật lại các NPC của bản đồ hiện tại
     this.spawnNpcs();
@@ -4237,6 +4268,7 @@ export class WorldScene extends Phaser.Scene {
     this.stepScenery();
     this.ground?.step();
     this.ground?.stepWaves(this.time.now, wavesWanted(window.location.search, getQuality()));
+    this.dungeonGate?.step(this.predX, this.predY, this.time.now, getQuality().reducedMotion);
     this.kyCanh?.step(this.time.now, getQuality().reducedMotion);
     this.critters.step(
       this,
@@ -4412,6 +4444,43 @@ export class WorldScene extends Phaser.Scene {
     }
   }
 
+  /** Dựng cửa bí cảnh ở bản đồ có Thủ môn; nạp lỗi thì không có cửa, vào bí cảnh vẫn như cũ. */
+  private startDungeonGate() {
+    this.dungeonGate?.destroy();
+    this.dungeonGate = undefined;
+    if (this.map.def.id !== GATE_MAP) return;
+    const npc = npcsOfMap(GATE_MAP).find((n) => n.id === GATE_NPC);
+    if (!npc) return;
+    const seq = this.portalSeq;
+    const alive = () => seq === this.portalSeq && this.sys.isActive();
+    void DungeonGate.load(this, npc, ui.isLowFx(), alive)
+      .then((g) => (this.dungeonGate = g ?? undefined))
+      .catch(() => {});
+  }
+
+  /** Vẽ dấu nhiệm vụ bằng tờ nhiều khung; `false` khi tờ chưa về (chỗ gọi vẽ chữ trên vòng tròn). */
+  private showQuestMark(ne: NpcEntity, art: MarkArt): boolean {
+    const key = markKey(this, art);
+    if (!key) return false;
+    if (!ne.mark) {
+      ne.mark = this.add.sprite(0, QUEST_MARK_Y, key);
+      ne.root.add(ne.mark);
+      wearMark(ne.mark, art, key, isReducedMotion());
+    } else if (ne.mark.texture.key !== key) wearMark(ne.mark, art, key, isReducedMotion());
+    ne.mark.setVisible(true);
+    return true;
+  }
+
+  /** Quầng dưới món đồ khi tờ của bậc hiếm đã về; nằm dưới icon và tên. */
+  private addLootHalo(le: LootEntity): void {
+    const art = haloArt(ITEM_BY_ID[le.itemId]?.rarity);
+    const key = markKey(this, art);
+    if (!key) return;
+    le.halo = this.add.sprite(0, HALO_Y, key);
+    le.root.addAt(le.halo, 0);
+    wearMark(le.halo, art, key, isReducedMotion());
+  }
+
   /** Thay hình tròn bằng cổng của vùng khi tờ hình về tới; không có hình hay nạp lỗi thì hình tròn ở lại. */
   private startPortalArt(gates: readonly PortalView[]) {
     const seq = ++this.portalSeq;
@@ -4468,15 +4537,17 @@ export class WorldScene extends Phaser.Scene {
       const style = npcMarkerStyle(marker);
       if (style) {
         // "?" (đã đủ, về trả) VÀNG tươi và to hơn "!" (mục 66): npc-marker.ts
-        ne.markerText.setText(marker).setVisible(true).setColor(style.text).setScale(style.scale);
+        const drawn = this.showQuestMark(ne, QUEST_ART[marker as NpcMarkerKind]);
+        ne.markerText.setText(marker).setVisible(!drawn).setColor(style.text).setScale(style.scale);
         ne.markerAura
-          .setVisible(true)
+          .setVisible(!drawn)
           .setFillStyle(style.aura, style.auraAlpha)
           .setStrokeStyle(1.6, style.aura, 0.9)
           .setScale(style.scale);
       } else {
         ne.markerText.setVisible(false);
         ne.markerAura.setVisible(false);
+        ne.mark?.setVisible(false);
       }
 
       const d = Math.hypot(ne.x - this.predX, ne.y - this.predY);
@@ -5642,8 +5713,10 @@ export class WorldScene extends Phaser.Scene {
         le.z = this.lootDepth?.at(l.x, l.y) ?? l.y - 2;
       }
       le.root.setDepth(le.z);
-      le.ring.setVisible(!lowFx);
-      if (!lowFx) {
+      if (!le.halo && !lowFx) this.addLootHalo(le);
+      le.halo?.setVisible(!lowFx);
+      le.ring.setVisible(!lowFx && !le.halo);
+      if (le.ring.visible) {
         const s = 1 + 0.3 * this.lootWave;
         le.ring.setScale(s, s).setAlpha(0.18 + 0.17 * this.lootWave);
       }
@@ -6255,7 +6328,9 @@ export class WorldScene extends Phaser.Scene {
   private fxSlash(x: number, y: number, angle: number, color: number, scale = 1, mine = false) {
     const g = this.slashPool.pop() ?? this.add.graphics();
     g.clear();
-    g.setPosition(x, y - 8)
+    // nhìn LÊN thì vệt nâng thêm `headClear` để nằm trước mặt, trên đầu (mục 106.4)
+    const nang = headClear(angle);
+    g.setPosition(x, y - 8 - nang)
       .setDepth(y + 1)
       .setAlpha(1)
       .setScale(1)
@@ -6275,7 +6350,7 @@ export class WorldScene extends Phaser.Scene {
       this.playFxPoints(
         planSlashEdges(
           x,
-          y,
+          y - nang,
           angle,
           SKILLS.slash.range,
           SKILLS.slash.arc,
