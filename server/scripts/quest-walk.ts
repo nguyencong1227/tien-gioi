@@ -352,6 +352,8 @@ export interface HuntDiagInput {
   /** Vị trí bot lúc hết hạn (px), để biết bot có kẹt ở đâu (#2630). */
   botX: number | null;
   botY: number | null;
+  /** Đường đi cả bước săn (`huntTrailSummary`, #2778): phân biệt dao động / đứng im / đi xa mà ít quái. */
+  trail?: string;
   hp: number | null;
   maxHp: number | null;
 }
@@ -383,7 +385,7 @@ export function huntDiag(i: HuntDiagInput): string {
   return (
     `[chẩn đoán săn: ${i.elapsedMs} ms / hạn ${i.budgetMs} ms; vật phẩm ${i.qtyStart} -> ${i.qtyNow}; ` +
     `đồ rơi thấy ${i.lootVisible} (bỏ qua ${i.lootSkipped}, thử nhặt rồi mà còn nằm đất ${i.lootTried}); ` +
-    `đòn đánh ${i.attacksSent} (tầm ${i.attackRangeFrames} lượt); quái đích còn sống ${i.targetsAlive}; đã hạ ~${i.killsEst}; ${pos}; khí huyết bot ${hp}]`
+    `đòn đánh ${i.attacksSent} (tầm ${i.attackRangeFrames} lượt); quái đích còn sống ${i.targetsAlive}; đã hạ ~${i.killsEst}; ${pos}; khí huyết bot ${hp}${i.trail ? `; đường săn: ${i.trail}` : ""}]`
   );
 }
 
@@ -472,6 +474,19 @@ export function approachLoopSummary(samples: readonly ApproachSample[]): string 
   );
 }
 
+/** Chia đường đi bước săn làm ba đoạn thời gian bằng nhau, mỗi đoạn một `approachLoopSummary`. THUẦN. */
+export function huntTrailSummary(samples: readonly ApproachSample[]): string {
+  if (samples.length === 0) return approachLoopSummary(samples);
+  const size = Math.ceil(samples.length / 3);
+  const parts: string[] = [];
+  for (let i = 0; i < samples.length; i += size)
+    parts.push(`đoạn ${parts.length + 1}: ${approachLoopSummary(samples.slice(i, i + size))}`);
+  return parts.join("; ");
+}
+
+/** Nhịp lấy mẫu đường săn (ms): đủ thấy đi qua đi lại mà không phình bộ nhớ. */
+const HUNT_TRAIL_EVERY_MS = 500;
+
 function approachSample(room: Room): ApproachSample | null {
   const me = room.state.players?.get(room.sessionId);
   if (!me) return null;
@@ -492,6 +507,9 @@ const APPROACH_TRACE_KEEP = 3;
 
 /**
  * Áp sát cổng: lặp `moveTo` theo `approachByProgress` và ghi tóm tắt từng lượt vào `trace`. `stallMs` / `moveWaitMs` chỉ để test chạy nhanh.
+ * Lượt nào không gần cổng thêm được `APPROACH_MIN_GAIN_PX` thì từ lượt sau THÔI né quái (#2778): phạt né quái tính lại mỗi khung theo quái đang đi, nên hai đường vòng gần ngang giá
+ * đổi chỗ cho nhau và bot đi qua đi lại (đo trên CI và tái hiện cục bộ: ~6 km trong khung ~900x350 px, khoảng cách tới cổng gần như không đổi). Đường ngắn nhất theo địa hình không
+ * phụ thuộc quái nên không dao động; bot vẫn tự vệ và uống đan trong `moveTo`.
  */
 export async function approachPortal(
   room: Room,
@@ -501,8 +519,14 @@ export async function approachPortal(
   opts: { targetDist?: number; stallMs?: number; moveWaitMs?: number } = {},
 ): Promise<ApproachResult & { trace: string }> {
   const loops: string[] = [];
+  const dist = () => {
+    const me = room.state.players?.get(room.sessionId);
+    return me ? Math.hypot(me.x - portal.x, me.y - portal.y) : Infinity;
+  };
+  let avoidMonsters = true;
   const result = await approachByProgress({
     step: async () => {
+      const before = dist();
       const samples: ApproachSample[] = [];
       const take = () => {
         const s = approachSample(room);
@@ -521,15 +545,18 @@ export async function approachPortal(
           checkAbort();
           take();
         },
+        avoidMonsters,
       );
       take();
-      loops.push(`lượt ${loops.length + 1}: ${approachLoopSummary(samples)}`);
+      loops.push(
+        `lượt ${loops.length + 1}${avoidMonsters ? "" : " (đi thẳng)"}: ${approachLoopSummary(samples)}`,
+      );
+      // chưa đọc được vị trí (`Infinity`) thì chưa kết luận được gì
+      if (Number.isFinite(before) && !(dist() <= before - APPROACH_MIN_GAIN_PX))
+        avoidMonsters = false;
       return arrived;
     },
-    dist: () => {
-      const me = room.state.players?.get(room.sessionId);
-      return me ? Math.hypot(me.x - portal.x, me.y - portal.y) : Infinity;
-    },
+    dist,
     checkAbort,
     stallMs: opts.stallMs,
   });
@@ -2143,9 +2170,21 @@ export async function walkSingleQuest(
         return true;
       };
 
+      const trail: ApproachSample[] = [];
+      let nextTrailAt = 0;
+      // gọi ở cả vòng săn lẫn trong `moveTo` tuần tra (bot đi phần lớn quãng đường ở đó)
+      const sampleTrail = () => {
+        if (Date.now() < nextTrailAt) return;
+        const s = approachSample(room!);
+        if (!s) return;
+        trail.push(s);
+        nextTrailAt = Date.now() + HUNT_TRAIL_EVERY_MS;
+      };
+
       let lastStatusLog = 0;
       while (Date.now() - huntStart < huntTimeoutMs) {
         checkAbort();
+        sampleTrail();
         const me = room!.state.players?.get(room!.sessionId);
         if (!me || me.hp <= 0) {
           if (me && me.hp <= 0 && !abortReason) {
@@ -2530,6 +2569,7 @@ export async function walkSingleQuest(
           currentMapId,
           6000,
           () => {
+            sampleTrail();
             const curMe = room!.state.players?.get(room!.sessionId);
             if (!curMe) return false;
             // Ngắt tuần tra nếu có loot gần (<= 250px)
@@ -2598,6 +2638,7 @@ export async function walkSingleQuest(
         }
       }
       const diag = huntDiag({
+        trail: huntTrailSummary(trail),
         elapsedMs: Date.now() - huntStart,
         budgetMs: huntTimeoutMs,
         qtyStart: initialQty,

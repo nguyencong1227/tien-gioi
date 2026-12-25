@@ -1,1 +1,161 @@
-[]
+[
+  {
+    "name": "mot_kiem_trach",
+    "maps": ["kiem_trach", "arena_kiem_trach"],
+    "kinds": [
+      "am_binh",
+      "am_tuong",
+      "co_chien_khoi_binh",
+      "co_chien_khoi_loi",
+      "kiem_linh",
+      "thiet_giap_am_binh"
+    ]
+  },
+  {
+    "name": "mot_linh_vien_son",
+    "maps": ["linh_vien_son", "arena_linh_vien_son"],
+    "kinds": [
+      "bach_mi_vien_ton",
+      "da_vien",
+      "thinh_kinh_bach_vien",
+      "thong_ty_vien",
+      "vien_con",
+      "vien_linh",
+      "vien_tinh_anh"
+    ]
+  },
+  {
+    "name": "mot_liet_ho_hoang",
+    "maps": ["liet_ho_hoang", "arena_liet_ho_hoang"],
+    "kinds": [
+      "bach_ngach_ho",
+      "bach_van_manh_ho",
+      "bach_van_thieu_ho",
+      "ho_au",
+      "ho_kim_cuong",
+      "ho_liet_vuong",
+      "ho_van"
+    ]
+  },
+  {
+    "name": "mot_u_hung_linh",
+    "maps": ["u_hung_linh", "arena_u_hung_linh"],
+    "kinds": [
+      "ban_son_hung",
+      "hung_au",
+      "hung_non",
+      "hung_u_lanh",
+      "kim_boi_hung",
+      "thai_nhac_hung",
+      "thiet_bi_hung"
+    ]
+  },
+  {
+    "name": "mot_ma_xa_hoang",
+    "maps": ["ma_xa_hoang", "arena_ma_xa_hoang"],
+    "kinds": [
+      "bich_lan_xa",
+      "kim_lan_mang",
+      "thanh_lan_mang",
+      "thanh_lan_xa",
+      "xa_ma_mang",
+      "xa_tram"
+    ]
+  },
+  {
+    "name": "mot_uy_van",
+    "maps": ["uy_van", "arena_uy_van", "arena_kiem_trach"],
+    "kinds": [
+      "cuong_thi",
+      "huyet_anh",
+      "huyet_mi",
+      "huyet_sat_chan_truyen",
+      "luyen_huyet_de_tu",
+      "nga_quy"
+    ]
+  },
+  {
+    "name": "mot_u_hon_dien",
+    "maps": ["u_hon_dien", "arena_u_hon_dien"],
+    "kinds": ["cuu_tiet_hat", "huyet_vi_hat", "sa_hat", "thien_doc_hat", "thiet_giap_hat"]
+  },
+  { "name": "mot_u_hon_dien_2", "maps": ["u_hon_dien"], "kinds": ["me_hat_ve"] },
+  {
+    "name": "mot_ho_lam_hai",
+    "maps": ["ho_lam_hai", "arena_ho_lam_hai"],
+    "kinds": [
+      "cuu_vi_thien_ho",
+      "hong_diep_ho",
+      "huyen_ho",
+      "ngan_ho",
+      "ngu_vi_yeu_ho",
+      "nhi_vi_linh_ho"
+    ]
+  },
+  {
+    "name": "mot_lang_hoang",
+    "maps": ["lang_hoang", "arena_lang_hoang"],
+    "kinds": [
+      "da_lang",
+      "hac_phong_lang",
+      "huyet_nguyet_lang",
+      "ngan_nguyet_lang",
+      "thuong_nguyet_lang",
+      "xich_diem_lang"
+    ]
+  },
+  {
+    "name": "mot_am_suong",
+    "maps": ["am_suong", "arena_hac_phong", "arena_am_suong"],
+    "kinds": ["doc_thiem", "suong_ho", "thach_quy"]
+  },
+  {
+    "name": "mot_trieu_khu",
+    "maps": ["trieu_khu"],
+    "kinds": ["han_giao_au", "han_giao_ho_ve", "huyen_bang_giao"]
+  },
+  { "name": "mot_han_van", "maps": ["han_van", "arena_han_van"], "kinds": ["han_lang"] },
+  {
+    "name": "mot_lac_ha",
+    "maps": [
+      "lac_ha",
+      "hac_phong",
+      "bi_canh_linh_hu",
+      "arena_lac_ha",
+      "arena_hac_phong",
+      "arena_am_suong",
+      "arena_han_van",
+      "arena_lang_hoang",
+      "arena_uy_van",
+      "arena_trieu_khu",
+      "arena_u_hon_dien",
+      "arena_kiem_trach",
+      "arena_thien_mon_ha",
+      "arena_ma_xa_hoang",
+      "arena_u_hung_linh",
+      "arena_liet_ho_hoang",
+      "arena_linh_vien_son"
+    ],
+    "kinds": ["ho", "lang"]
+  },
+  {
+    "name": "mot_lac_ha_2",
+    "maps": [
+      "lac_ha",
+      "hac_phong",
+      "arena_hac_phong",
+      "arena_am_suong",
+      "arena_han_van",
+      "arena_ho_lam_hai",
+      "arena_ma_xa_hoang",
+      "arena_u_hung_linh"
+    ],
+    "kinds": ["ran_con"]
+  },
+  {
+    "name": "mot_thien_mon_ha",
+    "maps": ["thien_mon_ha", "arena_thien_mon_ha"],
+    "kinds": ["tan_anh_am_binh", "tan_anh_giao", "tan_anh_hat", "tan_anh_lang", "xich_anh_thu"]
+  },
+  { "name": "mot_lac_ha_3", "maps": ["lac_ha"], "kinds": ["tho"] }
+]

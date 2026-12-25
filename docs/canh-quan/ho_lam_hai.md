@@ -42,11 +42,15 @@
 | `ho_lam_hai.tham.bui_rung_tham` | Bụi rừng thẫm | bui | 2: xanh thẫm, xanh rêu | vua | co | 1 | Bụi thấp lá dày xanh thẫm, chỉ cao tới gối nên không che người đi: tối hơn cỏ quanh nó, chỗ nấp quen thuộc của thú nhỏ. |
 | `ho_lam_hai.tham.la_phong_rung_tham` | Lá phong rụng thành thảm | khac | 3: đỏ cam, vàng hổ phách, nâu đỏ | vua | co, dat | 1 | Lớp lá phong rụng xếp đè lên nhau thành mảng cam đỏ trên nền rêu: dấu riêng của rừng phong, bước chân nghe xào xạc. |
 | `ho_lam_hai.tham.duong_xi_long_cao` | Dương xỉ lông cáo | duong_xi | 2: xanh rêu, vàng nhạt | vua | co, co_cao | 2 | Tàu dương xỉ rộng, mép lá phủ lông tơ vàng nhạt như lông cáo: lấp chỗ trống dưới gốc phong, mềm hơn dương xỉ thường. |
-| `ho_lam_hai.tham.reu_ho_phach_bam_da` | Rêu hổ phách bám đá | reu | 2: xanh rêu, hổ phách | vua | can_da | 2 | Mảng rêu mỏng ánh hổ phách bám chân đá và gốc cây: nối đá với thảm cỏ cho khỏi trơ, sáng nhẹ ở chỗ khuất. |
+| `ho_lam_hai.tham.reu_ho_phach_bam_da` | Rêu hổ phách bám đá | reu | 2: xanh rêu, hổ phách | vua | can_da | 3 | Mảng rêu mỏng ánh hổ phách bám chân đá và gốc cây: nối đá với thảm cỏ cho khỏi trơ, sáng nhẹ ở chỗ khuất. |
 | `ho_lam_hai.tham.lau_long_cao_ven_ao` | Lau lông cáo ven ao | lau_so | 2: nâu vàng, xám bạc | vua | ven_nuoc | 2 | Khóm lau bông xù như đuôi cáo, nâu vàng pha xám bạc, đứng sát mép ao: thành dải mềm viền quanh mặt nước. |
 | `ho_lam_hai.tham.dau_chan_cao_tren_dat` | Dấu chân cáo trên đất | khac | 2: in nông, in sâu | hiem | dat | 3 | Vệt dấu chân nhỏ in trên đất ẩm dọc lối, vài dấu mờ hẳn: báo có thứ gì đi qua trước người chơi, hợp rừng bị theo dõi. |
 | `ho_lam_hai.tham.linh_thao_ho_phach` | Linh thảo hổ phách | linh_thao | 2: hổ phách, cam nhạt | hiem | ngoai_tran, can_da | 3 | Bụi thảo lá mỏng gân lá phát sáng hổ phách: loại linh thảo hay mọc quanh chân đá, hiếm và chỉ ngoài trấn. |
 | `ho_lam_hai.tham.canh_gay_goc_cua` | Cành gãy gốc cưa | khac | 2: nâu, nâu xám | hiem | co | 2 | Cành khô gãy, gốc cây cưa còn vòng năm: dấu vết người và thú trên nền rừng, phá thảm cỏ đều. |
+| `ho_lam_hai.tham.cuc_dai_ven_rung` | Cúc dại ven rừng | hoa | 3: trắng, hồng phấn, vàng | vua | co | 1 | Bông cúc tròn nhỏ mọc từng đám ở bãi trống: sắc trắng, hồng, vàng xen với hoa cam để bãi cỏ không lặp một loại hoa. |
+| `ho_lam_hai.tham.co_dai_tro_bong` | Cỏ dài trổ bông | co | 2: vàng rơm, nâu hồng | vua | co | 2 | Cỏ cao gần đầu gối, bông rơm ngả theo gió: mọc dày thành vạt ở chỗ không có cây, phá mặt cỏ bằng phẳng. |
+| `ho_lam_hai.tham.chuong_tim_rung_mi` | Chuông tím rừng mị | hoa | 2: tím, lam | hiem | co | 3 | Cành hoa chuông rủ một bên, tím hoặc lam: màu lạnh hiếm hoi trong khu rừng cam đỏ. |
+| `ho_lam_hai.tham.tham_hoa_li_ti` | Thảm hoa li ti | hoa | 3: trắng, tím nhạt, vàng | vua | co | 3 | Đốm hoa nhỏ bám sát đất, ô nọ nối ô kia thành mảng: nền cho các khóm hoa cao hơn mọc lên. |
 
 ## Cảnh
 | id | Tên | Loại | Chân | Cao | Chặn | Mật độ | Mọc ở | Ưu tiên | Ghi chú |
@@ -80,12 +84,14 @@
 ## Cụm
 | id | Tên | Gồm | Ở đâu | Cỡ cụm | Ghi chú |
 |---|---|---|---|---|---|
-| `ho_lam_hai.cum.quanh_tram_mi_anh` | Quanh trạm Mị Ảnh | ho_lam_hai.canh.tram_nghi_mi_anh; ho_lam_hai.canh.den_long_ho_phach; ho_lam_hai.tham.duong_xi_long_cao; ho_lam_hai.tham.hoa_cam_duoi_cao | quanh_tran | 4-8 | Trạm nghỉ, đèn lồng hổ phách, dương xỉ và hoa cam đuôi cáo quanh trấn: nhận ra chỗ an toàn ngay từ xa dù sương xanh. |
+| `ho_lam_hai.cum.quanh_tram_mi_anh` | Quanh trạm Mị Ảnh | ho_lam_hai.canh.tram_nghi_mi_anh; ho_lam_hai.canh.den_long_ho_phach; ho_lam_hai.tham.duong_xi_long_cao; ho_lam_hai.tham.hoa_cam_duoi_cao; ho_lam_hai.tham.cuc_dai_ven_rung; ho_lam_hai.tham.chuong_tim_rung_mi; ho_lam_hai.tham.co_dai_tro_bong; ho_lam_hai.tham.tham_hoa_li_ti | quanh_tran | 4-8 | Trạm nghỉ, đèn lồng hổ phách, dương xỉ và hoa cam đuôi cáo quanh trấn: nhận ra chỗ an toàn ngay từ xa dù sương xanh. |
 | `ho_lam_hai.cum.cong_da_hoi_coc` | Cổng Hồi Cốc | ho_lam_hai.canh.cong_da_hoi_coc; ho_lam_hai.cay.phong_do_long_cao; ho_lam_hai.canh.tuong_cao_da_reu | gan_cong | 4-8 | Cổng đá giữa hai cây phong đỏ, tượng cáo đá ngồi canh: nhận ra lối về Hắc Phong từ xa, dù rừng dày. |
 | `ho_lam_hai.cum.ao_reu_lau_long_cao` | Ao rêu lau lông cáo | ho_lam_hai.cay.lieu_ho_phach_ben_ao; ho_lam_hai.tham.lau_long_cao_ven_ao; ho_lam_hai.canh.cau_go_qua_ao | ven_nuoc | 5-10 | Liễu hổ phách, lau lông cáo và cầu gỗ qua nước nông: chỗ lặng nhất rừng, để người chơi dừng chân giữa hai trận đánh. |
 | `ho_lam_hai.cum.rung_phong_tre_cao` | Rừng phong và tre cáo | ho_lam_hai.cay.phong_do_long_cao; ho_lam_hai.cay.tre_cao_rung_mi; ho_lam_hai.tham.nam_cam_duoi_tan; ho_lam_hai.tham.la_phong_rung_tham; ho_lam_hai.tham.duong_xi_long_cao | rai_rac | 6-14 | Phong đỏ chen tre cáo, dưới gốc nấm cam, lá phong rụng và dương xỉ: khung cảnh chính của rừng mị, ấm và hơi quá yên. |
 | `ho_lam_hai.cum.goc_co_thu_hang_ho` | Gốc cổ thụ hang hồ | ho_lam_hai.cay.co_thu_ho_ly_reu_phu; ho_lam_hai.canh.da_tang_hang_ho; ho_lam_hai.tham.reu_ho_phach_bam_da; ho_lam_hai.tham.linh_thao_ho_phach | bo_ven | 5-10 | Cổ thụ hồ ly cạnh đá tảng có hốc hang, rêu hổ phách bám chân và linh thảo mọc quanh: chỗ người chơi nấp giữa trận. |
 | `ho_lam_hai.cum.vach_yeu_vuc_dau_cao` | Vách yêu vực dấu cáo | ho_lam_hai.canh.vach_da_yeu_vuc; ho_lam_hai.cay.goc_rong_lam_to_cao; ho_lam_hai.tham.dau_chan_cao_tren_dat; ho_lam_hai.canh.da_ho_phach_nut | bo_ven | 5-10 | Vách đá hang đen, gốc rỗng làm tổ cáo, dấu chân nhỏ in trên đất và đá hổ phách nứt: tối và nhiều đá hơn, báo vùng yêu vực. |
+| `ho_lam_hai.cum.bai_hoa_ven_rung` | Bãi hoa ven rừng | ho_lam_hai.tham.cuc_dai_ven_rung; ho_lam_hai.tham.chuong_tim_rung_mi; ho_lam_hai.tham.tham_hoa_li_ti; ho_lam_hai.tham.co_dai_tro_bong; ho_lam_hai.tham.co_reu_rung_mi | rai_rac | 8-14 | Bãi hoa nhiều màu ở chỗ trống giữa các khu rừng: mắt có nơi nghỉ mà không thấy cỏ trơ. |
+| `ho_lam_hai.cum.vat_co_cao` | Vạt cỏ cao | ho_lam_hai.tham.co_dai_tro_bong; ho_lam_hai.tham.co_reu_rung_mi; ho_lam_hai.tham.duong_xi_long_cao; ho_lam_hai.tham.bui_rung_tham | rai_rac | 6-12 | Cỏ dài, dương xỉ và bụi thấp mọc dày một vạt: chỗ thú nhỏ nấp, chen giữa các bãi hoa. |
 
 ## Cảm hứng
 Mô-típ chung của thể loại tu tiên: rừng của loài hồ ly tinh, đẹp và ấm một cách đáng ngờ, nơi cáo hóa hình sống lẫn với người, ánh đèn lồng hổ phách và đom đóm dẫn đường nhưng cũng dễ dẫn lạc; càng vào sâu càng nhiều đá nứt và hang đen của yêu vực. Đây là cảnh quan gốc của Tiên Giới, dùng lại màu rêu thẫm, cam đỏ và hổ phách có sẵn của kiểu bản đồ `ho_lam_hai`.
