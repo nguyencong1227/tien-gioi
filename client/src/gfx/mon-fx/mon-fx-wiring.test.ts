@@ -10,7 +10,9 @@ const body = (name: string): string => {
 
 describe("canh nối mã: hình đòn quái thường ở WorldScene.ts (#2942)", () => {
   it("quái vừa xuất hiện thì xin tờ; bậc Thấp không dùng", () => {
-    expect(body("syncMonsters")).toMatch(/\n {8}this\.resetMonTint\(e\);.*\n {8}this\.monFx\.want\(m\.kind\);/);
+    expect(body("syncMonsters")).toMatch(
+      /\n {8}this\.resetMonTint\(e\);.*\n {8}this\.monFx\.want\(m\.kind\);/,
+    );
     expect(src).toMatch(/new MonFxStore\(this, \(\) => getQuality\(\)\.tier !== "low"\)/);
   });
 
