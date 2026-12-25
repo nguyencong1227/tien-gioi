@@ -19,9 +19,11 @@ import { decodePNG, Surface } from "../avatar/surface.mjs";
 import { O_CHU, type Cau, type Dao, type Vat } from "./bo-cuc";
 import * as kiemTrach from "./bo-cuc-kiem-trach";
 import * as thienMonHa from "./bo-cuc-thien-mon-ha";
+import * as uHonDien from "./bo-cuc-u-hon-dien";
 import { VAT as VAT_KIEM_TRACH } from "./kiem-trach.mjs";
 import type { Tranh } from "../canh-quan/net.mjs";
 import { VAT as VAT_THIEN_MON_HA } from "./thien-mon-ha.mjs";
+import { VAT as VAT_U_HON_DIEN } from "./u-hon-dien.mjs";
 
 export const KY_CANH_DIR = fileURLToPath(new URL("../../public/assets/ky-canh/", import.meta.url));
 
@@ -36,6 +38,7 @@ interface BanDo {
 export const BAN_DO: Readonly<Record<string, BanDo>> = {
   thien_mon_ha: { ...thienMonHa, VAT: VAT_THIEN_MON_HA },
   kiem_trach: { ...kiemTrach, VAT: VAT_KIEM_TRACH },
+  u_hon_dien: { ...uHonDien, VAT: VAT_U_HON_DIEN },
 };
 const RONG = 512;
 const KHE = 2;
@@ -165,7 +168,7 @@ export function sinh(map: string): {
     });
   }
   for (const m of VAT_DAT) {
-    const nhun = m.dao ? nhunCua.get(m.dao) : undefined;
+    const nhun = m.dao ? nhunCua.get(m.dao) : m.nhun;
     if (m.dao && !nhun) throw new Error(`vật ${m.v}: không có đảo ${m.dao}`);
     vat.push({
       v: m.v,
