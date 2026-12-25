@@ -1749,6 +1749,8 @@ describe("Giao Hoàng và Tử Sa Hạt Vương: nét nhận dạng từng chiê
       return n;
     };
     expect(lech(5, 2)).toBeLessThan(1.35 * Math.max(lech(2, 3), lech(3, 4), lech(4, 5)));
+    // không được đứng lại một khung ở chỗ nối vòng
+    expect(lech(5, 2)).toBeGreaterThan(0.6 * Math.min(lech(2, 3), lech(3, 4), lech(4, 5)));
   });
 
   it("CT-57 Độc Vĩ Châm: MỘT đuôi tím liền từ gốc tới kim, quật trên - dưới - giữa; mỗi nhát thêm một vết nọc", () => {
