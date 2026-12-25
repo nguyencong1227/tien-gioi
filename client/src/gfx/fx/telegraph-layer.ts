@@ -32,6 +32,7 @@ import {
   type WarnPlan,
 } from "./telegraph";
 import { warnShownMs } from "../../net-latency";
+import { BOLT_ART, facesLeft, flyFrame, hitFrame } from "../mon-fx/mon-fx-art";
 
 /** Phía trên nền + vòng trấn (-5), dưới mọi thực thể (độ sâu = y >= 0): vùng báo nằm DƯỚI chân người và quái, không che chữ / hình. */
 export const WARN_DEPTH = -4;
@@ -81,6 +82,8 @@ export interface TelegraphDeps {
   isBlocked?: (x: number, y: number) => boolean;
   /** Độ sâu ngay trên tán cây nếu có cây phủ lên vùng bán kính `r` quanh (x, y), `null` khi trống (không vẽ viền thứ hai). Hỏi một lần lúc nhận tin: cây đứng yên. */
   canopyDepth?: (x: number, y: number, r: number) => number | null;
+  /** Khoá tờ đạn nhiều khung của hệ này (DQ-01..08, #2942); `null` / bỏ trống thì vẽ chấm tròn bằng nét. */
+  boltSkin?: (element: unknown) => string | null;
 }
 
 interface WarnItem {
@@ -95,9 +98,17 @@ interface WarnItem {
 }
 interface BoltItem {
   g: Phaser.GameObjects.Graphics;
+  /** Hình nhiều khung; có nó thì `g` ẩn */
+  img: Phaser.GameObjects.Image | null;
   plan: BoltPlan;
   start: number;
+  /** Đường bay bị ô chặn cắt: tới nơi thì vỡ */
+  walled: boolean;
+  /** Mốc trúng (máy chủ báo, hoặc chạm tường); -1 = đang bay */
+  hitAt: number;
 }
+/** Tin `dmg` của người chơi cách đạn trong khoảng này (px) thì coi là đạn đó trúng: bán kính trúng 6 + thân người 11 + quãng bay của một tick máy chủ. */
+const HIT_NEAR = 40;
 
 export interface TelegraphStats {
   warns: number;
@@ -123,6 +134,7 @@ export class TelegraphLayer {
   private readonly warns: WarnItem[] = [];
   private readonly bolts: BoltItem[] = [];
   private readonly pool: Phaser.GameObjects.Graphics[] = [];
+  private readonly imgPool: Phaser.GameObjects.Image[] = [];
   private readonly scratch: Pt[] = Array.from({ length: WARN_MAX_ARC_STEPS + 2 }, () => ({
     x: 0,
     y: 0,
@@ -223,18 +235,62 @@ export class TelegraphLayer {
           k = i;
         }
       }
-      item = { g: this.bolts[k].g, plan, start: now };
+      this.releaseImg(this.bolts[k]);
+      item = { g: this.bolts[k].g, img: null, plan, start: now, walled: false, hitAt: -1 };
       this.bolts[k] = item;
       this.recycledBolts++;
     } else {
-      item = { g: this.take(), plan, start: now };
+      item = { g: this.take(), img: null, plan, start: now, walled: false, hitAt: -1 };
       this.bolts.push(item);
     }
+    item.walled = plan !== planned;
+    const skin = this.deps.boltSkin?.(m.element);
+    if (skin) item.img = this.takeImg(skin, plan.angle);
     item.g.setAlpha(1).setVisible(true).setPosition(plan.x, plan.y);
     this.spawnedBolts++;
     this.peakBolts = Math.max(this.peakBolts, this.bolts.length);
     this.drawBolt(item, now);
     return true;
+  }
+
+  /** Máy chủ vừa báo người chơi ở (x, y) trúng đòn: viên đạn có hình ở gần nhất vỡ tại chỗ nó đang bay. */
+  boltHit(x: number, y: number, now: number): void {
+    let near: BoltItem | null = null;
+    let best = HIT_NEAR;
+    for (const it of this.bolts) {
+      if (!it.img || it.hitAt >= 0) continue;
+      const at = boltPosition(this.pos, it.plan, now - it.start);
+      const d = Math.hypot(at.x - x, at.y - y);
+      if (d <= best) {
+        best = d;
+        near = it;
+      }
+    }
+    if (near) near.hitAt = now;
+  }
+
+  private takeImg(key: string, angle: number): Phaser.GameObjects.Image {
+    const { w, h, ax, ay } = BOLT_ART;
+    const img = this.imgPool.pop() ?? this.scene.add.image(0, 0, key);
+    return img
+      .setTexture(key, 0)
+      .setOrigin(ax / w, ay / h)
+      .setRotation(angle)
+      .setFlipY(facesLeft(angle));
+  }
+
+  private releaseImg(it: BoltItem): void {
+    if (it.img) this.imgPool.push(it.img.setVisible(false));
+    it.img = null;
+  }
+
+  /** Còn vẽ không. Đạn có hình: chạm tường hay trúng người thì sống thêm đúng cảnh vỡ. */
+  private boltLives(it: BoltItem, now: number): boolean {
+    if (!it.img) return boltAlive(it.plan, now - it.start);
+    if (it.hitAt < 0 && it.walled && now - it.start >= it.plan.flightMs)
+      it.hitAt = it.start + it.plan.flightMs;
+    if (it.hitAt < 0) return boltAlive(it.plan, now - it.start);
+    return !this.deps.reduced() && hitFrame(now - it.hitAt) !== null;
   }
 
   /** Cập nhật mỗi khung: vẽ lại, dọn cái đã hết hạn (hoán đổi với phần tử cuối, không dịch mảng). */
@@ -255,8 +311,9 @@ export class TelegraphLayer {
     let drawnB = 0;
     for (let i = this.bolts.length - 1; i >= 0; i--) {
       const it = this.bolts[i];
-      if (!boltAlive(it.plan, now - it.start)) {
+      if (!this.boltLives(it, now)) {
         this.release(it.g);
+        this.releaseImg(it);
         const last = this.bolts.pop()!;
         if (i < this.bolts.length) this.bolts[i] = last;
         continue;
@@ -355,12 +412,24 @@ export class TelegraphLayer {
 
   /** Vẽ một viên đạn tại vị trí theo thời gian; `false` (và ẩn) khi ngoài khung nhìn. */
   private drawBolt(it: BoltItem, now: number): boolean {
-    const { g, plan } = it;
-    const elapsed = now - it.start;
+    const { g, img, plan } = it;
+    const elapsed = (it.hitAt < 0 ? now : it.hitAt) - it.start;
     const at = boltPosition(this.pos, plan, elapsed);
     if (!this.deps.inView(at.x, at.y, VIEW_PAD)) {
       g.setVisible(false);
+      img?.setVisible(false);
       return false;
+    }
+    if (img) {
+      g.setVisible(false).setPosition(at.x, at.y);
+      const fly = this.deps.reduced() ? 0 : flyFrame(elapsed);
+      img
+        .setVisible(true)
+        .setPosition(at.x, at.y)
+        .setDepth(at.y + BOLT_DEPTH_OFFSET)
+        .setAlpha(it.hitAt < 0 ? boltAlpha(plan, elapsed) : 1)
+        .setFrame(it.hitAt < 0 ? fly : (hitFrame(now - it.hitAt) ?? fly));
+      return true;
     }
     g.setVisible(true)
       .setPosition(at.x, at.y)
@@ -394,13 +463,27 @@ export class TelegraphLayer {
     return true;
   }
 
+  /** Sắp gỡ các tờ đạn: đạn đang bay về hình vẽ bằng nét và bay tiếp, đạn đang vỡ thì bỏ. Vùng báo trước giữ nguyên. */
+  dropSkins(): void {
+    for (let i = this.bolts.length - 1; i >= 0; i--) {
+      const it = this.bolts[i];
+      this.releaseImg(it);
+      if (it.hitAt < 0) continue;
+      this.release(it.g);
+      this.bolts.splice(i, 1);
+    }
+  }
+
   /** Bỏ hết (đổi bản đồ / nối lại phòng): trả Graphics về pool. */
   clear(): void {
     for (const it of this.warns) {
       this.release(it.g);
       if (it.top) this.release(it.top);
     }
-    for (const it of this.bolts) this.release(it.g);
+    for (const it of this.bolts) {
+      this.release(it.g);
+      this.releaseImg(it);
+    }
     this.warns.length = 0;
     this.bolts.length = 0;
     this.drawnWarns = 0;
@@ -445,6 +528,8 @@ export class TelegraphLayer {
       travelled: number;
       alpha: number;
       visible: boolean;
+      /** Khung của hình nhiều khung; `null` = vẽ bằng nét */
+      frame: number | null;
     }>;
   } {
     return {
@@ -465,7 +550,8 @@ export class TelegraphLayer {
         elapsed: now - it.start,
         travelled: boltTravelled(it.plan, now - it.start),
         alpha: it.g.alpha,
-        visible: it.g.visible,
+        visible: it.g.visible || !!it.img?.visible,
+        frame: it.img ? Number(it.img.frame.name) : null,
       })),
     };
   }
@@ -474,5 +560,7 @@ export class TelegraphLayer {
     this.clear();
     for (const g of this.pool) g.destroy();
     this.pool.length = 0;
+    for (const i of this.imgPool) i.destroy();
+    this.imgPool.length = 0;
   }
 }

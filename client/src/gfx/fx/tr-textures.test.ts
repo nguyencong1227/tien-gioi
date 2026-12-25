@@ -3,7 +3,13 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { HU_PRIO_OWN } from "./hu-store";
 import type { HuTextureIo } from "./hu-textures";
 import { TR_DRAW_ORDER, TR_MANIFEST_URL, TR_STORE_CAP_BY_TIER, type TrTier } from "./tr-store";
-import { TrTextures, resetTrLoadSeqForTest, trLoadedBytes, trTextureKey } from "./tr-textures";
+import {
+  TR_IDLE_MS,
+  TrTextures,
+  resetTrLoadSeqForTest,
+  trLoadedBytes,
+  trTextureKey,
+} from "./tr-textures";
 
 const ent = (id: string, over: Record<string, unknown> = {}) => ({
   ma: "TR-01",
@@ -185,5 +191,84 @@ describe("tr-textures", () => {
     expect(t.tr.get("burn")).toBeUndefined();
     expect(t.tr.stats().resident).toBe(0);
     expect(t.tr.stats().failed).toBeGreaterThan(0);
+  });
+});
+
+describe("tr-textures: KHÔNG nạp xoay vòng khi nhiều trạng thái hơn trần của bậc (A, #3033)", () => {
+  beforeEach(() => resetTrLoadSeqForTest());
+  const CAP = TR_STORE_CAP_BY_TIER.mid;
+  const NAM = ["burn", "poison", "bleed", "chill", "sunder", "stun"] as const; // 6 trạng thái, bậc Vừa giữ 4
+
+  /** Mô phỏng nhiều khung: mỗi khung `get` các tờ ĐANG vẽ rồi xin các trạng thái chưa có hình. */
+  async function chay(t: ReturnType<typeof dung>, khung: number, dang: readonly string[]) {
+    for (let i = 0; i < khung; i++) {
+      for (const id of dang) {
+        if (!t.tr.get(id)) t.tr.request(id);
+      }
+      await t.tick();
+      await t.xongMoi();
+      t.advance(50);
+    }
+  }
+
+  it(`năm / sáu trạng thái cùng lúc ở bậc Vừa (trần ${CAP}): chỉ nạp ${CAP} tờ, KHÔNG gỡ tờ nào, số lượt nạp không tăng qua nhiều khung; trạng thái thừa giữ chấm`, async () => {
+    const t = dung({ tier: "mid" });
+    await chay(t, 400, NAM);
+    const st = t.tr.stats();
+    expect(st.loads).toBe(CAP);
+    expect(st.evictions).toBe(0);
+    expect(t.removed).toEqual([]);
+    expect(t.added).toHaveLength(CAP);
+    expect(NAM.filter((id) => t.tr.get(id))).toHaveLength(CAP);
+    expect(NAM.filter((id) => !t.tr.get(id))).toHaveLength(NAM.length - CAP);
+  });
+
+  it(`một trạng thái hết (vắng mặt quá ${TR_IDLE_MS / 1000} s) thì nhường chỗ cho trạng thái đang chờ: đúng MỘT lần nạp thêm, tờ vắng bị gỡ, rồi lại im lặng`, async () => {
+    const t = dung({ tier: "mid" });
+    await chay(t, 50, NAM);
+    const truoc = t.tr.stats().loads;
+    expect(truoc).toBe(CAP);
+    const dangCo = NAM.filter((id) => t.tr.get(id));
+    const cho = NAM.filter((id) => !t.tr.get(id));
+    expect(cho).toHaveLength(2);
+    // tờ `vang` không còn được vẽ nữa: chỉ vẽ ba tờ còn lại + hai trạng thái đang chờ
+    const vang = dangCo[0]!;
+    const con = [...dangCo.slice(1), ...cho];
+    await chay(t, 100, con); // chưa tới hạn vắng: không đổi gì
+    expect(t.tr.stats().loads).toBe(truoc);
+    t.advance(TR_IDLE_MS);
+    await chay(t, 200, con);
+    const st = t.tr.stats();
+    expect(st.loads).toBe(truoc + 1); // MỘT trạng thái chờ được nạp, không xoay vòng
+    expect(st.evictions).toBe(1);
+    expect(t.removed).toHaveLength(1);
+    expect(t.tr.get(vang)).toBeUndefined();
+    expect(con.filter((id) => t.tr.get(id))).toHaveLength(CAP);
+  });
+
+  it("hai trạng thái chờ cùng lúc mà chỉ có MỘT tờ vắng thì chỉ một được nạp (không đuổi tờ đang vẽ)", async () => {
+    const t = dung({ tier: "mid" });
+    await chay(t, 20, ["burn", "poison", "bleed", "chill"]);
+    expect(t.tr.stats().loads).toBe(CAP);
+    t.advance(TR_IDLE_MS + 1);
+    // `chill` vắng; ba tờ kia vẫn được vẽ; hai trạng thái mới xin cùng lúc
+    await chay(t, 100, ["burn", "poison", "bleed", "sunder", "stun"]);
+    expect(t.tr.stats().loads).toBe(CAP + 1);
+    expect(["burn", "poison", "bleed"].every((id) => t.tr.get(id))).toBe(true);
+    expect(t.tr.get("chill")).toBeUndefined();
+    expect(["sunder", "stun"].filter((id) => t.tr.get(id))).toHaveLength(1);
+  });
+
+  it("bậc Cao (trần 7) đủ chỗ cho cả sáu: nạp hết, không gỡ tờ nào; manifest về muộn với 6 lời xin chờ ở bậc Vừa chỉ nạp đúng trần", async () => {
+    const hi = dung({ tier: "high" });
+    await chay(hi, 30, NAM);
+    expect(hi.tr.stats().loads).toBe(NAM.length);
+    expect(hi.tr.stats().evictions).toBe(0);
+    const mid = dung({ tier: "mid" });
+    for (const id of NAM) mid.tr.request(id); // manifest chưa về: nhớ lời xin
+    await mid.tick();
+    await mid.xongMoi();
+    expect(mid.tr.stats().loads).toBe(CAP);
+    expect(mid.added).toHaveLength(CAP);
   });
 });
