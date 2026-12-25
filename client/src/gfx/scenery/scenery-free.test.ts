@@ -17,14 +17,15 @@ const doc = (id: string) =>
 const set = (r: unknown, id: string): ScenerySet =>
   placeScenery(getMap(id)!, sceneryFromPackJson(r, id)!.catalog, "high", npcSpotsOf(id));
 
+// cột cuối: số cảnh ít nhất để ca so sánh không rỗng (Lạc Hà và Hắc Phong ít chỗ đặt: mỗi nơi 12 cảnh)
 describe.each([
-  ["ho_lam_hai", "ho_lam_hai.canh.cong_da_hoi_coc"],
-  ["u_hung_linh", "u_hung_linh.canh.cong_hoi_linh"],
-  ["liet_ho_hoang", "liet_ho_hoang.canh.cong_xa_go"],
-  ["linh_vien_son", "linh_vien_son.canh.cong_chua"],
-  ["lac_ha", "lac_ha.canh.cong_go_bac_mon"],
-  ["hac_phong", "hac_phong.canh.cong_don_gio"],
-])("cảnh điểm nhấn (%s thật)", (id, cong) => {
+  ["ho_lam_hai", "ho_lam_hai.canh.cong_da_hoi_coc", 20],
+  ["u_hung_linh", "u_hung_linh.canh.cong_hoi_linh", 20],
+  ["liet_ho_hoang", "liet_ho_hoang.canh.cong_xa_go", 20],
+  ["linh_vien_son", "linh_vien_son.canh.cong_chua", 20],
+  ["lac_ha", "lac_ha.canh.cong_go_bac_mon", 10],
+  ["hac_phong", "hac_phong.canh.cong_don_gio", 10],
+])("cảnh điểm nhấn (%s thật)", (id, cong, itNhat) => {
   const nhan = (s: ScenerySet) =>
     s.floor.filter((p) => p.kind.free).map((p) => `${p.kind.id}@${p.x},${p.y}`);
 
@@ -37,7 +38,7 @@ describe.each([
       for (const k of r.kinds) if (matDo && k.id.includes(".tham.")) k.density = matDo;
       return nhan(set(r, id));
     };
-    expect(rai().length).toBeGreaterThan(10); // Lạc Hà nhỏ, ít đường: 12 cảnh
+    expect(rai().length).toBeGreaterThan(itNhat);
     expect(rai("day")).toEqual(rai());
   });
 

@@ -1503,9 +1503,10 @@
       ],
       "density": "vua",
       "grows": [
+        "co",
         "bo_duong"
       ],
-      "priority": 2,
+      "priority": 1,
       "shapes": 3
     },
     {

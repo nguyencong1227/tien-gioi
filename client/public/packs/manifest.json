@@ -764,8 +764,8 @@
       "files": [
         {
           "path": "map-lac_ha/scenery.json",
-          "bytes": 40197,
-          "sha256": "37a5b6e7aeb991cb17c207595af5701636f215d68cbcca10ee55663fde4c165b"
+          "bytes": 40211,
+          "sha256": "deda422cbc7d44cc83723d9b8d52de78cde3bc6db67888b6acaee4602335c568"
         },
         {
           "path": "map-lac_ha/tileset_world.png",
@@ -778,7 +778,7 @@
           "sha256": "215e64a7c48bd21dc59513f1fe190cc54d033c188aee9d1cb2bafcfccc04adca"
         }
       ],
-      "bytes": 167919
+      "bytes": 167933
     },
     {
       "id": "map:lang_hoang",
