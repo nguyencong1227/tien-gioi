@@ -243,20 +243,20 @@ describe("UI-10 phù hệ / dấu hệ của tám hệ còn thiếu (#3151)", ()
             if (!trong || (!dau && giay && !an))
               expect([he, dau, x, y, mau(p, x, y)]).toEqual([he, dau, x, y, mau(q, x, y)]);
           }
-        // vòng ấn: cạnh trên / dưới / hai bên và bốn mấu đều có nét, không phải nền
-        if (dau)
-          for (const [x, y] of [
-            [9, 4],
-            [10, 15],
-            [4, 9],
-            [15, 10],
-            [8, 5],
-            [11, 14],
-            [5, 8],
-            [14, 11],
-          ] as const)
-            // prettier-ignore
-            expect(["58,22,26,255", "38,12,18,255"], `${he} ${x},${y}`).not.toContain(mau(p, x, y));
+        const nen = ["58,22,26,255", "38,12,18,255"];
+        if (!dau)
+          for (const x of [9, 10]) expect(mau(p, x, 6), `${he}: đầu ấn`).not.toBe(mau(p, 8, 6)); // prettier-ignore
+        // vòng ấn và bốn mấu: mọi điểm ở rìa của mẫu Hỏa đều có nét
+        else {
+          let vong = 0;
+          for (let y = 4; y < 16; y++)
+            for (let x = 4; x < 16; x++) {
+              if (Math.hypot(x - 9.5, y - 9.5) < 4.2 || nen.includes(mau(q, x, y))) continue;
+              vong++;
+              expect(nen, `${he}: vòng ấn hở ở ${x},${y}`).not.toContain(mau(p, x, y));
+            }
+          expect(vong).toBeGreaterThanOrEqual(32);
+        }
       }
     });
   });
