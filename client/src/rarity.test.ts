@@ -167,6 +167,7 @@ describe("rarity: mọi chỗ hiển thị đi qua một hàm (không còn màu 
   // ui.ts + panel cửa hàng / lò rèn nạp lười (#2383 ứng viên 2): hai hàng cửa hàng và lò rèn vẽ ở panel
   const ui =
     fs.readFileSync(path.join(ROOT, "client/src/ui.ts"), "utf8") +
+    fs.readFileSync(path.join(ROOT, "client/src/panels/char-modal.ts"), "utf8") +
     "\n" +
     fs.readFileSync(path.join(ROOT, "client/src/panels/shop-forge-modal.ts"), "utf8");
   const css = fs.readFileSync(path.join(ROOT, "client/src/style.css"), "utf8");
