@@ -231,7 +231,7 @@ describe("NPC tự làm: khung chung", () => {
       expect(sha(cut)).not.toBe(sha(cu(id)));
       const build = /function buildAtlas\(\) \{[\s\S]*?\n\}\n/.exec(SCRIPT_TEXT);
       expect(build![0]).toMatch(
-        /NPC_TU_LAM\[npcId\] \? drawNpcSpriteTuLam\(npcId\) : drawNpcSprite\(npcId\)/,
+        /NPC_TU_LAM\[npcId\] \|\| NPC_CHO_DUYET\[npcId\]\s*\? drawNpcSpriteTuLam\(npcId\)\s*: drawNpcSprite\(npcId\)/,
       );
     },
   );
@@ -1269,10 +1269,11 @@ describe("NPC nhiều khung (#2864)", () => {
   });
 
   it.each(CHO_DUYET_CASES)(
-    "%s: CHƯA vào game: ô hiện tại của thẻ đúng là khung `npc-<id>` trong atlas, khác hẳn bản mới",
+    "%s: ĐÃ vào game (người dùng tick mục 106.1): khung `npc-<id>` trong atlas là bản TỰ LÀM; ô hiện tại của thẻ giữ hình TRƯỚC khi vào game, khác hẳn bản mới",
     (id, ma) => {
       const hienTai = decode(fs.readFileSync(path.join(outDir, ma, "hien-tai.png")));
-      expect(shaHien(hienTai)).toBe(shaHien(khungAtlas(id)));
+      expect(shaHien(khungAtlas(id))).toBe(shaHien(moi(id)));
+      expect(shaHien(khungAtlas(id))).not.toBe(shaHien(hienTai));
       expect(shaHien(moi(id))).not.toBe(shaHien(hienTai));
     },
   );

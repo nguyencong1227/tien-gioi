@@ -3,6 +3,7 @@
 // truyền vào `composeFrame(S, look, dir, anim, f, P)`.
 import { lerpPose, pose } from "./rig.mjs";
 import { lechVet as lech, NIEM, NIEM_CAO, SO_KHUNG, tuTheChieu, VET_NIEM } from "./ra-chieu.mjs";
+import { laCheo } from "./goc-cheo.mjs";
 import { TOC_LECH } from "./toc.mjs";
 
 /** Động tác: số khung, thời lượng mỗi khung (ms), lặp. */
@@ -257,10 +258,34 @@ function daToa(f, n) {
 
 /** Ô kiếm (góc 0..7, 45 độ một nấc) và phía vẽ, giữ NGUYÊN suốt một vòng lặp theo hướng nhìn. */
 const KIEM = {
-  idle: { down: [2, "front"], right: [2, "front"], up: [2, "front"] },
-  walk: { down: [2, "front"], right: [3, "front"], up: [2, "front"] },
-  run: { down: [3, "front"], right: [3, "front"], up: [1, "front"] },
-  meditate: { down: [0, "front"], right: [4, "back"], up: [4, "back"] },
+  idle: {
+    down: [2, "front"],
+    right: [2, "front"],
+    up: [2, "front"],
+    down_right: [2, "front"],
+    up_right: [2, "front"],
+  },
+  walk: {
+    down: [2, "front"],
+    right: [3, "front"],
+    up: [2, "front"],
+    down_right: [3, "front"],
+    up_right: [3, "front"],
+  },
+  run: {
+    down: [3, "front"],
+    right: [3, "front"],
+    up: [1, "front"],
+    down_right: [3, "front"],
+    up_right: [3, "front"],
+  },
+  meditate: {
+    down: [0, "front"],
+    right: [4, "back"],
+    up: [4, "back"],
+    down_right: [3, "front"],
+    up_right: [4, "back"],
+  },
 };
 /** Gấu áo dài nhấc lên (px) từng khung: bước, chạy, xoạc chân ra đòn thì ló mũi hài; đứng yên thì phủ kín (mục 102.3). */
 const GAU = {
@@ -282,6 +307,8 @@ const KIEM_NGA = {
   down: [2, 2, 1, 1, 0, 0, 0, 0],
   right: [1, 1, 1, 1, 0, 0, 0, 0],
   up: [2, 3, 3, 3, 4, 4, 4, 4],
+  down_right: [2, 1, 1, 1, 0, 0, 0, 0],
+  up_right: [2, 1, 1, 1, 0, 0, 0, 0],
 };
 const HAM = {
   idle: dungTho,
@@ -298,17 +325,25 @@ export function tuThe(anim, f, dir) {
   if (anim.startsWith("cast_")) return tuTheChieu(anim, f, dir === "left" ? "right" : dir, nacToc);
   const p = HAM[anim](f, DONG_TAC[anim].khung);
   const h = dir === "left" ? "right" : dir;
+  const cheo = laCheo(h);
   // đứng, đi, chạy, đánh, trúng đòn: áo dài rủ phủ hài; quỳ và ngồi thì vạt trải trên đất
   p.phu = anim !== "die" && anim !== "meditate";
   p.gau = GAU[anim]?.[f] ?? 0;
-  p.hair = p.hair[h];
+  p.hair = p.hair[cheo ? "right" : h];
   // đánh, trúng đòn: kiếm đi theo tay, tự chọn ô gần nhất
   if (KIEM[anim]) p.kiem = { ang: KIEM[anim][h][0], z: KIEM[anim][h][1] };
   if (anim === "slash") {
     const toi = DANH_TOI[f];
     p.doi = { x: h === "right" ? toi : 0, y: h === "down" ? toi : h === "up" ? -toi : 0, cao: 0 };
+    if (cheo) {
+      const c = Math.round(toi * 0.71);
+      p.doi = { x: c, y: h === "down_right" ? c : -c, cao: 0 };
+    }
     // quay lưng: kiếm vung CAO bên đầu rồi mới hạ, không khuất sau thân (mục 106 điểm 4)
-    if (h === "up" && DANH_LEN[f]) Object.assign(p, DANH_LEN[f]);
+    if ((h === "up" || h === "up_right") && DANH_LEN[f]) Object.assign(p, DANH_LEN[f]);
+    // chéo lên, khung ghì: gập tay lại cho lưỡi kiếm lọt khung
+    if (h === "up_right" && f === 5)
+      Object.assign(p, { armR: { a: 40, s: 6, e: 40 }, kiem: { ang: 7, z: "front" } });
   }
   if (anim === "die") p.kiem = { ang: KIEM_NGA[h][f], z: "front" };
   return p;
@@ -319,5 +354,5 @@ export const lechVet = (anim, f, dir) =>
   anim === "slash"
     ? VET_CHEM[f] === undefined
       ? null
-      : { cu: VET_CHEM[f], x: 0, y: 0, khop: dir !== "up" }
+      : { cu: VET_CHEM[f], x: 0, y: 0, khop: dir !== "up" && !laCheo(dir) }
     : lech(anim, f, dir, nacToc);

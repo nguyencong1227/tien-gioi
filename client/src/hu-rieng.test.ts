@@ -2311,14 +2311,14 @@ describe("bản cho game (phương án U) và pha của bẫy / trụ", () => {
     const dam = (k: number) => dem(khung("HU-54", k), (_c, a) => a > 240);
     for (let k = 2; k <= 6; k++) expect(dam(k), `${k}`).toBeGreaterThan(dam(7) * 2);
   });
-  it("trang duyệt có đúng ba phương án U, tệp khớp bản sinh; gói game vẫn là bản T đã tick", () => {
+  it("trang duyệt có đúng mười phương án U, tệp khớp bản sinh", () => {
     const out = fs.mkdtempSync(path.join(os.tmpdir(), "tg-huu-"));
     try {
       const gen = fileURLToPath(url("../scripts/hieu-ung/gen-hu.mjs"));
       execFileSync(process.execPath, [gen, "--tu-lam", out], { stdio: "pipe" });
       const m = JSON.parse(fs.readFileSync(path.join(REPO, "manifest.json"), "utf-8")).ma;
       const co = MA.filter((ma) => m[ma].phuong_an.some((p: any) => p.chu === "U"));
-      expect(co).toEqual(["HU-09", "HU-66", "HU-91"]);
+      expect(co.sort()).toEqual(["HU-09", "HU-57", "HU-63", "HU-66", "HU-68", "HU-75", "HU-78", "HU-84", "HU-85", "HU-91"]); // prettier-ignore
       for (const ma of co) {
         const a = fs.readFileSync(path.join(REPO, ma, "U.png"));
         expect(a.equals(fs.readFileSync(path.join(out, ma, "U.png"))), ma).toBe(true);
@@ -2346,17 +2346,33 @@ describe("bản cho game (phương án U) và pha của bẫy / trụ", () => {
     const ben = (s: number) => dem(f, (_c, a, px) => a > 100 && (px - x) * s > 3);
     expect(Math.min(ben(1), ben(-1))).toBeGreaterThan(30);
   });
-  it("HU-66 / HU-91 U: không còn màu da và áo của người mẫu, phần còn lại giữ nguyên", () => {
-    const NGUOI: Record<string, number[]> = {
-      "HU-66": [0xf0c8a4, 0xa83c44],
-      "HU-91": [0xf0c49c, 0x6c9cc8, 0x9cb464, 0xe0c07c],
+  it("bản U cho game của chín chiêu: không còn nạn nhân vẽ sẵn, nét hiệu ứng vẫn đủ (#3028)", () => {
+    // màu CHỈ người mẫu dùng (da, áo, mũ, thân tà vật) + khung đầu tiên người mẫu hiện
+    const NGUOI: Record<string, { mau: number[]; tu: number; khung0Giong?: true }> = {
+      "HU-57": { mau: [0x4c3c64, 0x70588c, 0xecbc98], tu: 2, khung0Giong: true },
+      "HU-63": { mau: [0x5c80bc, 0x3c5c98, 0xf4c8a0], tu: 0 },
+      "HU-66": { mau: [0xf0c8a4, 0xa83c44], tu: 1, khung0Giong: true },
+      "HU-68": { mau: [0x3c4c8c, 0x28306c, 0xa8ccac], tu: 0 },
+      "HU-75": { mau: [0x3c6c9c, 0x1c3458], tu: 1 },
+      "HU-78": { mau: [0x3c6c8c, 0xf0c8a4, 0xb08454], tu: 1, khung0Giong: true },
+      "HU-84": { mau: [0x4c3c64, 0x2c2440], tu: 0 },
+      "HU-85": { mau: [0xb4c4dc, 0x10141c, 0xf4584c], tu: 0 },
+      "HU-91": { mau: [0xf0c49c, 0x6c9cc8, 0x9cb464, 0xe0c07c], tu: 1, khung0Giong: true },
     };
-    for (const [ma, ds] of Object.entries(NGUOI))
-      for (let k = 1; k <= 3; k++) {
-        expect(mau(khung(ma, k), ds), `${ma} T ${k}`).toBeGreaterThan(40);
-        expect(mau(u(ma).ve(k), ds), `${ma} U ${k}`).toBe(0);
+    for (const [ma, { mau: ds, tu, khung0Giong }] of Object.entries(NGUOI)) {
+      for (let k = 0; k < 8; k++) {
+        const f = u(ma).ve(k) as Khung;
+        expect(mau(f, ds), `${ma} U ${k}`).toBe(0);
+        if (k >= tu && k < tu + 3) {
+          expect(mau(khung(ma, k), ds), `${ma} T ${k}`).toBeGreaterThan(40);
+          expect(
+            dem(f, (_c, a) => a > 100),
+            `${ma} U ${k} còn nét`,
+          ).toBeGreaterThan(90);
+        }
       }
-    for (const ma of Object.keys(NGUOI))
-      expect(Buffer.from(u(ma).ve(0).data).equals(Buffer.from(khung(ma, 0).data)), ma).toBe(true);
+      if (khung0Giong)
+        expect(Buffer.from(u(ma).ve(0).data).equals(Buffer.from(khung(ma, 0).data)), ma).toBe(true);
+    }
   });
 });
