@@ -12,6 +12,8 @@ import { fileURLToPath } from "node:url";
 import { ELEMENT_BY_ID, LEARNABLE_SKILLS, type SkillDef } from "@tien-gioi/shared";
 // @ts-expect-error mô-đun .mjs của kịch bản vẽ không có tệp khai báo kiểu
 import { HU_TAT_CA } from "./hu.mjs";
+// @ts-expect-error mô-đun .mjs không có tệp khai báo kiểu
+import { catKhung } from "./cat-khung.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(here, "../../..");
@@ -140,24 +142,38 @@ export function lapKeHoach(
   return { sheets, loi };
 }
 
-/** Bảng manifest ghi ra (khoá theo id chiêu, đã sắp). */
-export function manifestHu(sheets: readonly HuTo[]) {
+/** Bảng cắt khoảng trống của một tờ (`cat-khung.mjs`, #3112). */
+export type HuCatGhi = { w: number; h: number; o: number[][] };
+
+/** Bảng manifest ghi ra (khoá theo id chiêu, đã sắp). `nguonDir`: chỗ đọc tờ để tính bảng cắt `cat`. */
+export function manifestHu(sheets: readonly HuTo[], nguonDir: string = NGUON) {
+  const catCua = (s: HuTo) =>
+    catKhung(
+      fs.readFileSync(path.join(nguonDir, s.ma, `${s.phuongAn}.png`)),
+      s.w,
+      s.h,
+      s.frames,
+    ) as HuCatGhi | undefined;
   return {
     version: 1,
     sheets: Object.fromEntries(
-      sheets.map((s) => [
-        s.skillId,
-        {
-          ma: s.ma,
-          w: s.w,
-          h: s.h,
-          frames: s.frames,
-          shape: s.shape,
-          element: s.element,
-          neo: s.neo,
-          ...(s.pha ? { pha: s.pha } : {}),
-        },
-      ]),
+      sheets.map((s) => {
+        const cat = catCua(s);
+        return [
+          s.skillId,
+          {
+            ma: s.ma,
+            w: s.w,
+            h: s.h,
+            frames: s.frames,
+            shape: s.shape,
+            element: s.element,
+            neo: s.neo,
+            ...(s.pha ? { pha: s.pha } : {}),
+            ...(cat ? { cat } : {}),
+          },
+        ];
+      }),
     ),
   };
 }
@@ -243,9 +259,12 @@ export function khoiCredits(sheets: readonly HuTo[]): string {
   return `${CREDITS_BAT_DAU}${sheets.map((s) => `\`${s.skillId}.png\``).join(", ")}, \`manifest.json\`${CREDITS_KET_THUC}`;
 }
 
-/** JSON thụt 2 ô nhưng mảng hai số (`neo`, khoảng khung) viết trên MỘT dòng cho gọn. */
+/** JSON thụt 2 ô nhưng mảng số (`neo`, khoảng khung, hộp cắt) viết trên MỘT dòng cho gọn. */
 export function jsonGon(v: unknown): string {
-  return JSON.stringify(v, null, 2).replace(/\[\n\s+(-?\d+),\n\s+(-?\d+)\n\s+\]/g, "[$1, $2]");
+  return JSON.stringify(v, null, 2).replace(
+    /\[\s+(-?\d+(?:,\s+-?\d+)*)\s+\]/g,
+    (_, so: string) => `[${so.replace(/\s+/g, " ")}]`,
+  );
 }
 
 export function ghi(
@@ -263,7 +282,10 @@ export function ghi(
     fs.copyFileSync(path.join(nguonDir, s.ma, `${s.phuongAn}.png`), path.join(dich, ten));
   }
   for (const f of fs.readdirSync(dich)) if (!giu.has(f)) fs.rmSync(path.join(dich, f));
-  fs.writeFileSync(path.join(dich, "manifest.json"), `${jsonGon(manifestHu(kh.sheets))}\n`);
+  fs.writeFileSync(
+    path.join(dich, "manifest.json"),
+    `${jsonGon(manifestHu(kh.sheets, nguonDir))}\n`,
+  );
   if (capNhatCredits && fs.existsSync(CREDITS)) {
     const c = fs.readFileSync(CREDITS, "utf8");
     const i = c.indexOf(CREDITS_BAT_DAU);

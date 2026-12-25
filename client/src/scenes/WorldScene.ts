@@ -25,6 +25,8 @@ import { WindupLayer, type WindupWatchResult } from "../gfx/fx/windup-layer";
 import { headClear } from "../gfx/fx/head-clear";
 import { PersistLayer, type PersistAnchor } from "../gfx/fx/persist-layer";
 import { browserHuIoDeps, createHuTextureIo } from "../gfx/fx/hu-io";
+import { CtLayer } from "../gfx/fx/ct-layer";
+import { CtTextures } from "../gfx/fx/ct-textures";
 import { HuLayer } from "../gfx/fx/hu-layer";
 import { HuTextures } from "../gfx/fx/hu-textures";
 import { TrLayer, type TrSceneLike } from "../gfx/fx/tr-layer";
@@ -822,6 +824,9 @@ export class WorldScene extends Phaser.Scene {
   private auras!: AuraLayer;
   /** Dấu hiệu trạng thái TR-01..07 bám thân quái (#2987 lát 2): kho tờ + lớp vẽ; bậc Thấp / tờ chưa nạp giữ chấm cũ */
   private trTex!: TrTextures;
+  /** Hình chiêu TRÙM CT-xx (#2987): kho tờ + lớp vẽ, nối `fx` `bossCast` / `warn` */
+  private ctTex!: CtTextures;
+  private ctLayer!: CtLayer;
   private trLayer!: TrLayer;
   /** Số tiếng báo "đang trong vùng nguy hiểm" đã phát (script kiểm `?debug`) */
   dangerCues = 0;
@@ -1140,6 +1145,21 @@ export class WorldScene extends Phaser.Scene {
       reduced: () => getQuality().reducedMotion,
       alive: (key) => this.textures.exists(key),
     });
+    this.ctTex = new CtTextures({
+      io: createHuTextureIo(browserHuIoDeps(this.textures, (key) => this.ctLayer?.dropKey(key))),
+      tier: () => getQuality().tier,
+      now: () => this.time.now,
+    });
+    this.ctLayer = new CtLayer(this, {
+      textures: this.ctTex,
+      tier: () => getQuality().tier,
+      reduced: () => getQuality().reducedMotion,
+      alive: (key) => this.textures.exists(key),
+      anchor: (by) => {
+        const r = this.monsters.get(by)?.root;
+        return r ? { x: r.x, y: r.y } : undefined;
+      },
+    });
     this.auras = new AuraLayer(this, {
       tier: () => getQuality().tier,
       anchor: (by, mine) => this.persistAnchor(by, mine),
@@ -1161,6 +1181,7 @@ export class WorldScene extends Phaser.Scene {
       this.syncDoTran();
       // Đổi bậc lúc đang chơi: gỡ tờ TR dư theo trần mới (về Thấp thì gỡ hết, chấm cũ quay lại). `TrLayer.sync` ở bậc Thấp trả về sớm nên không tới `get()` để tự gỡ (A, review #3066)
       this.trTex?.syncTier();
+      this.ctTex?.syncTier(); // CT (#2987): về Thấp thì gỡ hết tờ, hình báo trước cũ vẫn còn
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off("resize", this.applyCameraFrame, this);
@@ -1181,6 +1202,8 @@ export class WorldScene extends Phaser.Scene {
       this.hu.destroy();
       this.huTex.clear();
       this.trTex.clear();
+      this.ctLayer.destroy();
+      this.ctTex.clear();
     });
 
     // Mũi tên chỉ hướng nhiệm vụ xoay quanh người chơi
@@ -4000,6 +4023,7 @@ export class WorldScene extends Phaser.Scene {
     this.windups.clear();
     this.persists.clear();
     this.hu.clear();
+    this.ctLayer.clear();
 
     for (const it of this.activeSwords) {
       it.img.setVisible(false);
@@ -5825,6 +5849,7 @@ export class WorldScene extends Phaser.Scene {
       }
       this.monsters.delete(id);
       this.bossFx.forget(id);
+      this.ctLayer.cancel(id, true); // trùm chết / bị gỡ: hình chiêu của nó (kể cả giáp đang lặp) không còn đáng vẽ
     }
   }
 
@@ -5842,6 +5867,8 @@ export class WorldScene extends Phaser.Scene {
     const me = this.hasMe ? { x: this.predX, y: this.predY } : null;
     const pick = pickBossForBar(cands, me, { always: isDungeonMap(this.map.def.id) });
     this.bossBar.update(pick ? this.bossFx.modelOf(pick, now) : null);
+    // Hình chiêu trùm CT (#2987): trùm gần người chơi thì tải sẵn tờ của nó, để lần vận chiêu đầu tiên đã có hình
+    if (pick) this.ctLayer.prefetch(pick.kind);
   }
 
   /** Phát hoạt ảnh theo máy trạng thái (gfx/anim/mon-anim.ts); chỉ đổi khi trạng thái đổi. */
@@ -6287,6 +6314,7 @@ export class WorldScene extends Phaser.Scene {
     this.windups.update(now);
     this.persists.update(now);
     this.hu.update(now);
+    this.ctLayer.update(now);
     this.auras.update(now);
 
     // 1. Vệt chém (180ms)
@@ -6486,6 +6514,16 @@ export class WorldScene extends Phaser.Scene {
         // Báo trước đòn của quái (M7.7, #508): vùng tô đặc lớn dần tới lúc đòn đáp xuống; client chỉ vẽ, máy chủ quyết định trúng / trượt
         // Đếm tới "đầy" rút ngắn theo RTT (`net-latency.ts`, #873): cùng một nguồn RTT với thanh gồng của trùm bên dưới
         if (this.telegraphs.warn(m, this.time.now, this.rttMs())) this.markWarning(m);
+        // Hình chiêu trùm CT (#2987): tâm vùng của chiêu rơi tại chỗ / vũng / dịch chuyển, hoặc một vòng mưa; `CtLayer` tự đối chiếu với `bossCast` đang chờ
+        if (m.shape === "circle")
+          this.ctLayer.onWarn({
+            x: m.x,
+            y: m.y,
+            r: m.r,
+            ms: m.ms,
+            shownMs: warnShownMs(m.ms, this.rttMs()),
+            now: this.time.now,
+          });
         return;
       case "bossCast":
         // Trùm bắt đầu vận chiêu (mục 42): tên chiêu lên thanh máu trùm; vùng cảnh báo trên đất do `fx` `warn` đi kèm lo.
@@ -6498,10 +6536,24 @@ export class WorldScene extends Phaser.Scene {
           this.state.monsters.get(m.by)?.hp, // khí huyết lúc bắt đầu vận: chiêu hồi máu cho biết đội đã dồn bao nhiêu để cắt
         );
         this.bossCastSound(m);
+        // Hình chiêu trùm CT (#2987): hiện đúng lúc đòn nổ; `angle` thiếu (máy chủ cũ) = 0
+        this.ctLayer.onCast({
+          by: m.by,
+          boss: this.monsters.get(m.by)?.monKind ?? "",
+          ability: m.ability,
+          x: m.x,
+          y: m.y,
+          angle: m.angle,
+          ms: m.ms,
+          shownMs: warnShownMs(m.ms, this.rttMs()),
+          now: this.time.now,
+        });
         return;
       case "bossPhase":
         // Trùm chuyển giai đoạn: thanh chớp + rung nhẹ khung hình (bỏ rung khi giảm chuyển động)
         this.bossFx.onPhase(m.by, this.time.now);
+        // máy chủ bỏ chiêu đang vận khi sang giai đoạn mới (`enterPhase`): hình chiêu chưa nổ không được nổ
+        this.ctLayer.cancel(m.by);
         if (!getQuality().reducedMotion && this.inView(m.x, m.y, 240))
           shakeCamera(this.cameras.main, 320, 0.004);
         if (this.inView(m.x, m.y, 240)) {
@@ -6525,6 +6577,8 @@ export class WorldScene extends Phaser.Scene {
       case "bossHeal":
         // Kết quả chiêu hồi máu của trùm (#1606): dòng "Trùm hồi +N" / "Đã CẮT hồi máu" trên thanh trùm vài giây; vận công đã hiện qua `bossCast` (tên chiêu + thanh gồng + chữ nhắc cắt)
         this.bossFx.onHeal(m.by, m.state, m.amount, this.time.now);
+        // chiêu hồi máu bị CẮT: dừng hình vận công
+        if (m.state === "cut") this.ctLayer.cancel(m.by);
         return;
       case "bossSummon":
         // Trùm gọi quái con: chữ "Gọi N quái con" trên thanh trùm + hồn bốc lên ở chỗ trùm đứng + tiếng; quái con tự hiện qua state như quái thường

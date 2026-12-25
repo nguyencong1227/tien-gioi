@@ -1,0 +1,1161 @@
+{
+  "version": 1,
+  "sheets": {
+    "truong_tran": {
+      "ma": "NPC-01-DT",
+      "tep": "npc-01.png",
+      "w": 36,
+      "h": 42,
+      "frames": 12,
+      "neo": [18, 21],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Vuốt râu",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 150
+      }
+    },
+    "duoc_su": {
+      "ma": "NPC-02-DT",
+      "tep": "npc-02.png",
+      "w": 36,
+      "h": 42,
+      "frames": 12,
+      "neo": [18, 21],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Rót thuốc",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 150
+      }
+    },
+    "tho_ren": {
+      "ma": "NPC-03-DT",
+      "tep": "npc-03.png",
+      "w": 54,
+      "h": 48,
+      "frames": 12,
+      "neo": [19, 27],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Rèn sắt",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 95
+      }
+    },
+    "thu_mon": {
+      "ma": "NPC-13-DT",
+      "tep": "npc-13.png",
+      "w": 36,
+      "h": 42,
+      "frames": 15,
+      "neo": [18, 21],
+      "tho": {
+        "khung": [0, 1, 2, 3, 4, 5, 6, 7],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Soi đèn",
+        "khung": [0, 8, 9, 10, 11, 12, 13, 14],
+        "ms": 150
+      }
+    },
+    "lao_dan": {
+      "ma": "NPC-14-DT",
+      "tep": "npc-14.png",
+      "w": 36,
+      "h": 42,
+      "frames": 15,
+      "neo": [18, 21],
+      "tho": {
+        "khung": [0, 1, 2, 3, 4, 5, 6, 7],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Quạt lò",
+        "khung": [0, 8, 9, 10, 11, 12, 13, 14],
+        "ms": 120
+      }
+    },
+    "lao_phu": {
+      "ma": "NPC-15-DT",
+      "tep": "npc-15.png",
+      "w": 36,
+      "h": 42,
+      "frames": 12,
+      "neo": [18, 21],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Vẽ phù",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 150
+      }
+    },
+    "lai_buon": {
+      "ma": "NPC-05-DT",
+      "tep": "npc-05.png",
+      "w": 36,
+      "h": 42,
+      "frames": 12,
+      "neo": [18, 21],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Tung đồng tiền",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 110
+      }
+    },
+    "tran_uy": {
+      "ma": "NPC-06-DT",
+      "tep": "npc-06.png",
+      "w": 36,
+      "h": 48,
+      "frames": 12,
+      "neo": [18, 27],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Dậm giáo",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 120
+      }
+    },
+    "tram_truong": {
+      "ma": "NPC-07-DT",
+      "tep": "npc-07.png",
+      "w": 36,
+      "h": 42,
+      "frames": 15,
+      "neo": [18, 21],
+      "tho": {
+        "khung": [0, 1, 2, 3, 4, 5, 6, 7],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Soi đèn",
+        "khung": [0, 8, 9, 10, 11, 12, 13, 14],
+        "ms": 150
+      }
+    },
+    "lai_buon_suong": {
+      "ma": "NPC-08-DT",
+      "tep": "npc-08.png",
+      "w": 36,
+      "h": 42,
+      "frames": 12,
+      "neo": [18, 21],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Tung đồng tiền",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 110
+      }
+    },
+    "tho_ren_suong": {
+      "ma": "NPC-09-DT",
+      "tep": "npc-09.png",
+      "w": 54,
+      "h": 48,
+      "frames": 12,
+      "neo": [19, 27],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Rèn sắt",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 95
+      }
+    },
+    "tram_truong_han": {
+      "ma": "NPC-10-DT",
+      "tep": "npc-10.png",
+      "w": 36,
+      "h": 42,
+      "frames": 15,
+      "neo": [18, 21],
+      "tho": {
+        "khung": [0, 1, 2, 3, 4, 5, 6, 7],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Soi đèn",
+        "khung": [0, 8, 9, 10, 11, 12, 13, 14],
+        "ms": 150
+      }
+    },
+    "lai_buon_han": {
+      "ma": "NPC-11-DT",
+      "tep": "npc-11.png",
+      "w": 36,
+      "h": 42,
+      "frames": 12,
+      "neo": [18, 21],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Tung đồng tiền",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 110
+      }
+    },
+    "tho_ren_han": {
+      "ma": "NPC-12-DT",
+      "tep": "npc-12.png",
+      "w": 54,
+      "h": 48,
+      "frames": 12,
+      "neo": [19, 27],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Rèn sắt",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 95
+      }
+    },
+    "tho_ren_tuyet_dao": {
+      "ma": "NPC-16-DT",
+      "tep": "npc-16.png",
+      "w": 54,
+      "h": 48,
+      "frames": 12,
+      "neo": [19, 27],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Rèn sắt",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 95
+      }
+    },
+    "quan_uy_tuyet_dao": {
+      "ma": "NPC-17-DT",
+      "tep": "npc-17.png",
+      "w": 36,
+      "h": 48,
+      "frames": 12,
+      "neo": [18, 27],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Dậm giáo",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 120
+      }
+    },
+    "lai_buon_tuyet_dao": {
+      "ma": "NPC-18-DT",
+      "tep": "npc-18.png",
+      "w": 36,
+      "h": 42,
+      "frames": 12,
+      "neo": [18, 21],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Tung đồng tiền",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 110
+      }
+    },
+    "do_thap_tam_nuong": {
+      "ma": "NPC-19-DT",
+      "tep": "npc-19.png",
+      "w": 36,
+      "h": 42,
+      "frames": 12,
+      "neo": [18, 21],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Uống rượu",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 160
+      }
+    },
+    "doan_moc_thu": {
+      "ma": "NPC-20-DT",
+      "tep": "npc-20.png",
+      "w": 36,
+      "h": 42,
+      "frames": 12,
+      "neo": [18, 21],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Đặt quân cờ",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 170
+      }
+    },
+    "lac_thanh_son": {
+      "ma": "NPC-21-DT",
+      "tep": "npc-21.png",
+      "w": 36,
+      "h": 42,
+      "frames": 13,
+      "neo": [18, 21],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 5],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Xốc gánh",
+        "khung": [0, 6, 7, 8, 9, 10, 11, 12],
+        "ms": 120
+      }
+    },
+    "do_uy_uy_van": {
+      "ma": "NPC-22-DT",
+      "tep": "npc-22.png",
+      "w": 36,
+      "h": 42,
+      "frames": 13,
+      "neo": [18, 21],
+      "tho": {
+        "khung": [0, 0, 1, 2, 3, 4, 5, 5],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Dằn đao",
+        "khung": [0, 6, 7, 8, 9, 10, 11, 12],
+        "ms": 120
+      }
+    },
+    "dam_ba": {
+      "ma": "NPC-23-DT",
+      "tep": "npc-23.png",
+      "w": 36,
+      "h": 42,
+      "frames": 13,
+      "neo": [18, 21],
+      "tho": {
+        "khung": [0, 0, 1, 2, 3, 4, 5, 5],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Giơ đèn mời khách",
+        "khung": [0, 6, 7, 8, 9, 10, 11, 12],
+        "ms": 150
+      }
+    },
+    "co_tan": {
+      "ma": "NPC-24-DT",
+      "tep": "npc-24.png",
+      "w": 36,
+      "h": 42,
+      "frames": 14,
+      "neo": [18, 21],
+      "tho": {
+        "khung": [0, 1, 2, 3, 4, 5, 6, 6],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Mài đao",
+        "khung": [0, 7, 8, 9, 10, 11, 12, 13],
+        "ms": 100
+      }
+    },
+    "dao_co_do_tin": {
+      "ma": "NPC-25-DT",
+      "tep": "npc-25.png",
+      "w": 36,
+      "h": 42,
+      "frames": 12,
+      "neo": [18, 21],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Vung phất trần",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 130
+      }
+    },
+    "phong_chu": {
+      "ma": "NPC-26-DT",
+      "tep": "npc-26.png",
+      "w": 36,
+      "h": 42,
+      "frames": 12,
+      "neo": [18, 21],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Ghi sổ",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 160
+      }
+    },
+    "tho_ren_uy_van": {
+      "ma": "NPC-27-DT",
+      "tep": "npc-27.png",
+      "w": 36,
+      "h": 42,
+      "frames": 13,
+      "neo": [18, 21],
+      "tho": {
+        "khung": [0, 0, 1, 2, 3, 4, 5, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Gõ búa nhỏ",
+        "khung": [0, 6, 7, 8, 9, 10, 11, 12],
+        "ms": 100
+      }
+    },
+    "tho_ren_ben_vong_xuyen": {
+      "ma": "NPC-28-DT",
+      "tep": "npc-28.png",
+      "w": 36,
+      "h": 48,
+      "frames": 15,
+      "neo": [18, 27],
+      "tho": {
+        "khung": [0, 1, 2, 3, 4, 5, 6, 7],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Vận lửa ma vào kiếm",
+        "khung": [0, 8, 9, 10, 11, 12, 13, 14],
+        "ms": 130
+      }
+    },
+    "tong_cam_nhi": {
+      "ma": "NT-01-DT",
+      "tep": "nt-01.png",
+      "w": 36,
+      "h": 42,
+      "frames": 12,
+      "neo": [18, 21],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Rũ lụa cho khách xem",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 140
+      }
+    },
+    "cam_tu_guong": {
+      "ma": "NT-02-DT",
+      "tep": "nt-02.png",
+      "w": 36,
+      "h": 42,
+      "frames": 12,
+      "neo": [18, 21],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Chải tóc soi gương",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 150
+      }
+    },
+    "an_gia_van_mong": {
+      "ma": "NPC-29-DT",
+      "tep": "npc-29.png",
+      "w": 36,
+      "h": 42,
+      "frames": 12,
+      "neo": [18, 21],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Khắc vạch đếm ngày",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 130
+      }
+    },
+    "an_gia_ho_dan": {
+      "ma": "NPC-30-DT",
+      "tep": "npc-30.png",
+      "w": 36,
+      "h": 42,
+      "frames": 15,
+      "neo": [18, 21],
+      "tho": {
+        "khung": [0, 1, 2, 3, 4, 5, 6, 7],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Nghiêng tai nghe đàn",
+        "khung": [0, 8, 9, 10, 11, 12, 13, 14],
+        "ms": 170
+      }
+    },
+    "an_gia_suong_canh": {
+      "ma": "NPC-31-DT",
+      "tep": "npc-31.png",
+      "w": 36,
+      "h": 48,
+      "frames": 15,
+      "neo": [18, 27],
+      "tho": {
+        "khung": [0, 1, 2, 3, 4, 5, 6, 7],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Giơ lửa hiệu",
+        "khung": [0, 8, 9, 10, 11, 12, 13, 14],
+        "ms": 130
+      }
+    },
+    "an_gia_binh_tro": {
+      "ma": "NPC-32-DT",
+      "tep": "npc-32.png",
+      "w": 36,
+      "h": 42,
+      "frames": 12,
+      "neo": [18, 21],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Vuốt nắp bình",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 170
+      }
+    },
+    "uy_tri_han": {
+      "ma": "NPC-33-DT",
+      "tep": "npc-33.png",
+      "w": 36,
+      "h": 42,
+      "frames": 12,
+      "neo": [18, 21],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Dựng thuẫn mai rùa",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 130
+      }
+    },
+    "an_gia_thanh_xa": {
+      "ma": "NPC-34-DT",
+      "tep": "npc-34.png",
+      "w": 49,
+      "h": 42,
+      "frames": 12,
+      "neo": [18, 21],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Che mắt ngắm thành ảo",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 180
+      }
+    },
+    "an_gia_tam_thuy": {
+      "ma": "NPC-35-DT",
+      "tep": "npc-35.png",
+      "w": 36,
+      "h": 42,
+      "frames": 14,
+      "neo": [18, 21],
+      "tho": {
+        "khung": [0, 0, 1, 2, 3, 4, 5, 6],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Dò mạch nước",
+        "khung": [0, 7, 8, 9, 10, 11, 12, 13],
+        "ms": 140
+      }
+    },
+    "vo_nhai": {
+      "ma": "NPC-36-DT",
+      "tep": "npc-36.png",
+      "w": 36,
+      "h": 42,
+      "frames": 12,
+      "neo": [18, 21],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Thắp đèn tháp con",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 150
+      }
+    },
+    "lao_do": {
+      "ma": "NPC-37-DT",
+      "tep": "npc-37.png",
+      "w": 46,
+      "h": 42,
+      "frames": 12,
+      "neo": [18, 21],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Khua chèo",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 160
+      }
+    },
+    "minh_do": {
+      "ma": "NPC-38-DT",
+      "tep": "npc-38.png",
+      "w": 36,
+      "h": 46,
+      "frames": 12,
+      "neo": [18, 25],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Lần chuỗi đếm triều",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 200
+      }
+    },
+    "ong_chai_trieu_khu": {
+      "ma": "NPC-39-DT",
+      "tep": "npc-39.png",
+      "w": 36,
+      "h": 42,
+      "frames": 12,
+      "neo": [18, 21],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Giật câu",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 150
+      }
+    },
+    "quy_tram": {
+      "ma": "NPC-40-DT",
+      "tep": "npc-40.png",
+      "w": 36,
+      "h": 42,
+      "frames": 12,
+      "neo": [18, 21],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Đọc mảnh bia",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 220
+      }
+    },
+    "nguoi_giu_den_ben": {
+      "ma": "NPC-41-DT",
+      "tep": "npc-41.png",
+      "w": 36,
+      "h": 42,
+      "frames": 15,
+      "neo": [18, 21],
+      "tho": {
+        "khung": [0, 1, 2, 3, 4, 5, 6, 7],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Rót dầu đèn",
+        "khung": [0, 8, 9, 10, 11, 12, 13, 14],
+        "ms": 170
+      }
+    },
+    "tho_ren_ben_cuoi": {
+      "ma": "NPC-42-DT",
+      "tep": "npc-42.png",
+      "w": 54,
+      "h": 48,
+      "frames": 14,
+      "neo": [19, 27],
+      "tho": {
+        "khung": [0, 1, 2, 3, 4, 5, 6, 2],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Rèn trên đe băng",
+        "khung": [0, 7, 8, 9, 10, 11, 12, 13],
+        "ms": 130
+      }
+    },
+    "lao_do_ben_cuoi": {
+      "ma": "NPC-43-DT",
+      "tep": "npc-43.png",
+      "w": 36,
+      "h": 42,
+      "frames": 12,
+      "neo": [18, 21],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Hất nón nhìn cửa trời",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 190
+      }
+    },
+    "ninh_tam_sinh": {
+      "ma": "NPC-44-DT",
+      "tep": "npc-44.png",
+      "w": 36,
+      "h": 42,
+      "frames": 13,
+      "neo": [18, 21],
+      "tho": {
+        "khung": [0, 0, 1, 2, 3, 4, 5, 1],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Thắp đèn đợi người",
+        "khung": [0, 6, 7, 8, 9, 10, 11, 12],
+        "ms": 190
+      }
+    },
+    "phong_chu_tam_thien": {
+      "ma": "NPC-45-DT",
+      "tep": "npc-45.png",
+      "w": 36,
+      "h": 42,
+      "frames": 12,
+      "neo": [18, 21],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Xoay thiên bàn",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 160
+      }
+    },
+    "nguoi_dem_nam": {
+      "ma": "NPC-46-DT",
+      "tep": "npc-46.png",
+      "w": 36,
+      "h": 42,
+      "frames": 12,
+      "neo": [18, 21],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Đếm thẻ khắc vạch",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 170
+      }
+    },
+    "tho_ren_vong_quan": {
+      "ma": "NPC-47-DT",
+      "tep": "npc-47.png",
+      "w": 36,
+      "h": 42,
+      "frames": 15,
+      "neo": [18, 21],
+      "tho": {
+        "khung": [0, 1, 2, 3, 4, 5, 6, 7],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Hơ túi độc ba lượt lửa",
+        "khung": [0, 8, 9, 10, 11, 12, 13, 14],
+        "ms": 190
+      }
+    },
+    "tho_ren_tieu_phong_quan": {
+      "ma": "NPC-48-DT",
+      "tep": "npc-48.png",
+      "w": 36,
+      "h": 42,
+      "frames": 12,
+      "neo": [18, 21],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Tôi kiếm gãy",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 170
+      }
+    },
+    "quan_thu_tieu_phong": {
+      "ma": "NPC-49-DT",
+      "tep": "npc-49.png",
+      "w": 48,
+      "h": 46,
+      "frames": 12,
+      "neo": [19, 25],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Nâng kiếm chào",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 150
+      }
+    },
+    "kiem_nhan_gia": {
+      "ma": "NPC-50-DT",
+      "tep": "npc-50.png",
+      "w": 36,
+      "h": 42,
+      "frames": 12,
+      "neo": [18, 21],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Ghép mảnh kiếm",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 180
+      }
+    },
+    "sa_di_giu_bia": {
+      "ma": "NPC-51-DT",
+      "tep": "npc-51.png",
+      "w": 36,
+      "h": 42,
+      "frames": 12,
+      "neo": [18, 21],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Quét cát trước bia",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 160
+      }
+    },
+    "doi_truong_tuan_tieu_phong": {
+      "ma": "NPC-52-DT",
+      "tep": "npc-52.png",
+      "w": 36,
+      "h": 42,
+      "frames": 12,
+      "neo": [18, 21],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Điểm danh thiếu một",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 210
+      }
+    },
+    "quan_uy_vong_quan": {
+      "ma": "NPC-53-DT",
+      "tep": "npc-53.png",
+      "w": 50,
+      "h": 50,
+      "frames": 12,
+      "neo": [19, 29],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Phất cờ báo cát độc",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 150
+      }
+    },
+    "bang_that": {
+      "ma": "NPC-54-DT",
+      "tep": "npc-54.png",
+      "w": 64,
+      "h": 48,
+      "frames": 12,
+      "neo": [32, 27],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Hồn Hoàng nhập",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 200
+      }
+    },
+    "tho_mo_ho_tam_chi": {
+      "ma": "NPC-55-DT",
+      "tep": "npc-55.png",
+      "w": 46,
+      "h": 42,
+      "frames": 12,
+      "neo": [18, 21],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Đào cát tìm bia",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 150
+      }
+    },
+    "lai_buon_vong_quan": {
+      "ma": "NPC-56-DT",
+      "tep": "npc-56.png",
+      "w": 36,
+      "h": 42,
+      "frames": 12,
+      "neo": [18, 21],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Dốc bầu nước cạn",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 190
+      }
+    },
+    "thu_bia_hat": {
+      "ma": "NPC-57-DT",
+      "tep": "npc-57.png",
+      "w": 48,
+      "h": 44,
+      "frames": 12,
+      "neo": [18, 23],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Đuôi khắc bia",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 170
+      }
+    },
+    "tram_truong_mi_anh": {
+      "ma": "NPC-58-DT",
+      "tep": "npc-58.png",
+      "w": 54,
+      "h": 48,
+      "frames": 12,
+      "neo": [19, 27],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Soi đèn thấy đuôi cáo",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 190
+      }
+    },
+    "ba_tra_mi_anh": {
+      "ma": "NPC-59-DT",
+      "tep": "npc-59.png",
+      "w": 36,
+      "h": 42,
+      "frames": 12,
+      "neo": [18, 21],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Rót trà",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 190
+      }
+    },
+    "huong_hoa_tram_truong": {
+      "ma": "NPC-60-DT",
+      "tep": "npc-60.png",
+      "w": 52,
+      "h": 46,
+      "frames": 12,
+      "neo": [19, 24],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Đè rắn bằng chạc",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 150
+      }
+    },
+    "huong_hoa_mi_dien": {
+      "ma": "NPC-61-DT",
+      "tep": "npc-61.png",
+      "w": 36,
+      "h": 42,
+      "frames": 15,
+      "neo": [18, 21],
+      "tho": {
+        "khung": [0, 1, 2, 3, 4, 5, 6, 7],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Vái rồi cắm hương",
+        "khung": [0, 8, 9, 10, 11, 12, 13, 14],
+        "ms": 220
+      }
+    },
+    "thinh_kinh_tram_truong": {
+      "ma": "NPC-62-DT",
+      "tep": "npc-62.png",
+      "w": 52,
+      "h": 46,
+      "frames": 12,
+      "neo": [19, 24],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Đỡ đá vượn ném",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 130
+      }
+    },
+    "thinh_kinh_chep_kinh": {
+      "ma": "NPC-63-DT",
+      "tep": "npc-63.png",
+      "w": 42,
+      "h": 42,
+      "frames": 12,
+      "neo": [18, 21],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Chép kinh, vượn nhắc chỗ sai",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 220
+      }
+    },
+    "the_an_tram_truong": {
+      "ma": "NPC-64-DT",
+      "tep": "npc-64.png",
+      "w": 36,
+      "h": 42,
+      "frames": 12,
+      "neo": [18, 21],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Đóng tay lên đá thề",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 180
+      }
+    },
+    "the_an_giu_so": {
+      "ma": "NPC-65-DT",
+      "tep": "npc-65.png",
+      "w": 36,
+      "h": 42,
+      "frames": 12,
+      "neo": [18, 21],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Lật sổ gạch lời thất hứa",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 200
+      }
+    },
+    "tram_truong_tranh_cuong": {
+      "ma": "NPC-66-DT",
+      "tep": "npc-66.png",
+      "w": 64,
+      "h": 50,
+      "frames": 12,
+      "neo": [23, 28],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Bổ đại đao",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 140
+      }
+    },
+    "tho_san_tranh_cuong": {
+      "ma": "NPC-67-DT",
+      "tep": "npc-67.png",
+      "w": 36,
+      "h": 42,
+      "frames": 12,
+      "neo": [18, 21],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Cạo da hổ",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 170
+      }
+    }
+  }
+}

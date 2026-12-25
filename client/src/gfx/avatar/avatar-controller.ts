@@ -5,6 +5,7 @@
 // Phần thuần của logic (chọn hàng, lật hướng trái, mốc "đã thấy được") test bằng cảnh giả; chỉ cần giao diện hẹp của `anims` / `textures` (không import Phaser).
 import { avatarAnimOf, isAvatarState, type AvatarDir, type AvatarState } from "@tien-gioi/shared";
 import type { BakedDir } from "./anchors";
+import type { CellPad } from "./compose";
 import { bakedRowOf8, type Dir8 } from "./dir8";
 import {
   AvatarRowCache,
@@ -35,7 +36,10 @@ export interface AvatarControllerOptions {
   scene: AvatarControllerScene;
   /** Tài nguyên ghép của ngoại hình `lookKey` (`null` = lớp chưa tải xong). */
   assets: (lookKey: string, state?: AvatarState) => LookAssets | null;
+  /** Cỡ MỘT ô trong trang (px): khung nguồn cộng lề `pad` hai bên. */
   cell: { w: number; h: number };
+  /** Lề quanh khung nguồn trong ô (xem `CellPad`): gói v2 cần để mũi kiếm không bị cắt; thiếu = không lề. */
+  pad?: CellPad;
   pageW: number;
   pageH: number;
   /** Trần số trang theo bậc chất lượng (Thấp 2 / Vừa 4 / Cao 8 / Rất cao 16 là khởi điểm của thiết kế mục 7). */
@@ -266,6 +270,7 @@ export class AvatarController {
         evict: (key) => this.dropRow(key),
       },
       o.cell,
+      o.pad,
     );
   }
 

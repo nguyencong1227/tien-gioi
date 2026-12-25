@@ -11,7 +11,8 @@ import {
   type AvatarControllerScene,
   type AvatarUser,
 } from "./avatar-controller";
-import type { LayerImages, RawImage } from "./compose";
+import { composeRowInto, rowFrameCount } from "./row-compose";
+import type { CellPad, LayerImages, RawImage } from "./compose";
 import { dyePaletteOf } from "./palettes";
 import type { LookAssets } from "./row-cache";
 import type { PageTexture } from "./row-surface";
@@ -139,6 +140,72 @@ function make(
   return { ...f, ctl, ready };
 }
 const U = (): AvatarUser => ({});
+
+describe("AvatarController: ô có lề (gói v2, #2987)", () => {
+  it("`pad` đi hết đường từ controller xuống bộ ghép: hàng ghi lên trang == ghép trực tiếp với CÙNG lề, và khung đăng ký rộng đúng ô lớn", () => {
+    const pad: CellPad = { x: 4, y: 3 };
+    const big = { w: cell.w + 2 * pad.x, h: cell.h + 2 * pad.y };
+    const f = fakeScene();
+    const rows: Uint8ClampedArray[] = [];
+    const create = f.scene.textures.createCanvas.bind(f.scene.textures);
+    f.scene.textures.createCanvas = (k, w, h) => {
+      const t = create(k, w, h);
+      if (!t) return t;
+      const get = t.getContext.bind(t);
+      t.getContext = () => {
+        const ctx = get();
+        const put = ctx.putImageData.bind(ctx);
+        ctx.putImageData = (im, x, y) => {
+          if (im.data.length > 4) rows.push(new Uint8ClampedArray(im.data));
+          put(im, x, y);
+        };
+        return ctx;
+      };
+      return t;
+    };
+    const ctl = new AvatarController({
+      scene: f.scene,
+      assets: (k) => assetsFor(k),
+      cell: big,
+      pad,
+      pageW: big.w * 12,
+      pageH: big.h * 2,
+      maxPages: 1,
+      budgetMs: 1000,
+      maxRows: 100,
+    });
+    const u = U();
+    ctl.bind(u, "A", "walk", "right", 0);
+    ctl.tick(0);
+    expect(rows).toHaveLength(1);
+    const n = rowFrameCount(base.anchors, "right", "walk");
+    const direct = {
+      w: n * big.w,
+      h: big.h,
+      data: new Uint8ClampedArray(n * big.w * big.h * 4),
+    };
+    expect(
+      composeRowInto(
+        direct,
+        0,
+        0,
+        base.anchors,
+        base.images,
+        assetsFor("A").palettes,
+        "right",
+        "walk",
+        pad,
+      ),
+    ).toBe(n);
+    expect(
+      Buffer.from(rows[0]!.subarray(0, direct.data.length)).equals(Buffer.from(direct.data)),
+    ).toBe(true);
+    // khác bản không lề: lề thật sự có tác dụng
+    const flat = { ...direct, data: new Uint8ClampedArray(direct.data.length) };
+    composeRowInto(flat, 0, 0, base.anchors, base.images, assetsFor("A").palettes, "right", "walk");
+    expect(Buffer.from(flat.data).equals(Buffer.from(direct.data))).toBe(false);
+  });
+});
 
 describe("AvatarController: luồng bind -> tick -> sẵn sàng", () => {
   it("chưa ghép: bind trả null (cảnh vẽ bản dựng sẵn); sau tick: hoạt ảnh được đăng ký đúng khung / tốc độ / lặp và bind trả khoá", () => {

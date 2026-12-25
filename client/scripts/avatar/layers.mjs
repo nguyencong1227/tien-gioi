@@ -582,13 +582,18 @@ function ruVat(S, J, rows) {
 
 /**
  * Vạt áo bay TRỄ theo chuyển động (`pose.vat`, không có thì giữ nguyên): `sau` = gấu kéo dài về phía sau khi nhìn ngang (px), `lac` = gấu đưa sang một bên khi nhìn
- * thẳng / sau lưng (px, dương = bên phải nhân vật). Chỉ NỚI mép vạt nên không bao giờ hở chân.
+ * thẳng / sau lưng (px, dương = bên phải nhân vật), `xoe` = gấu phồng đều ra hai bên, mép gợn sóng (px; khí bung lúc đột phá). Chỉ NỚI mép vạt nên không bao giờ hở chân.
  */
 function bayVat(S, J, rows, top, bottom) {
   const vat = J.pose.vat;
   if (!vat) return;
   for (const r of rows) {
     const v = ((r[0] - top) / Math.max(1, bottom - top)) ** 1.15;
+    if (vat.xoe) {
+      const gon = vat.xoe * v + Math.sin(v * 7 + (vat.lac ?? 0)) * Math.min(1, vat.xoe * 0.25);
+      r[1] = Math.max(1, Math.round(r[1] - Math.max(0, gon)));
+      r[2] = Math.min(S.W - 2, Math.round(r[2] + Math.max(0, gon * (J.dir === "right" ? 0.5 : 1))));
+    }
     if (J.dir === "right" || laGocCheo(J.dir))
       r[1] = Math.max(1, r[1] - Math.round((vat.sau ?? 0) * v));
     else {

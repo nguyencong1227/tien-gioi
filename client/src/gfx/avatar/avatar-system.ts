@@ -11,6 +11,7 @@ import {
 import type { Tier } from "../quality";
 import { registerPerfStat } from "../perf-overlay";
 import type { AvatarAnchors } from "./anchors";
+import { NO_PAD, paddedCell, type CellPad } from "./compose";
 import { avatarOffsets, type AvatarOffsets } from "./avatar-offsets";
 import { avatarStateFor, avatarStep, type AvatarStep } from "./avatar-state";
 import {
@@ -53,6 +54,16 @@ import {
  */
 export const AVATAR_PAGE_COLS = 25;
 export const AVATAR_PAGE_LINES = 8;
+
+/**
+ * Lề ô của gói v2 (đối xứng, px): đo trên 41 kiếm x 755 khung x mọi góc vẽ của gói thật, kiếm vươn khỏi khung 40x52 tới trái 11, phải 9, trên 3, dưới 8 px (idle / walk không bao giờ,
+ * die / meditate / chiêu tới ~33-40 % cặp khung x kiếm). Lề x = 11 (lớn hơn của trái / phải: lật hướng trái cần đối xứng), y = 8 (đối xứng để tâm ô trùng tâm khung, `avatarOffsets` không đổi);
+ * ô 62 x 68 thay 40 x 52. `compose-pad.test.ts` đo lại trên gói thật: bớt một điểm ảnh là có kiếm bị cắt. CHỈ khi bật gói v2 (cờ `?avatar8=1`): cờ tắt giữ ô 40 x 52 và bộ nhớ như cũ.
+ */
+export const AVATAR_V2_PAD: CellPad = { x: 11, y: 8 };
+
+/** Trang của gói v2: ô 62 px nên 16 cột (992 px, vẫn <= 1024 như trang bản 1) thay 25: mỗi trang 128 ô thay 200 nhưng chỉ 2,06 MiB thay 1,59 (không phải 3,3). Một hàng v2 dài tối đa 10 khung nên vừa. */
+export const AVATAR_V2_PAGE_COLS = 16;
 
 /**
  * Ngân sách theo bậc chất lượng (khởi điểm của thiết kế mục 7): số trang, mili giây ghép, số hàng ghép tối đa mỗi khung, và giãn cách tối thiểu giữa hai lần TẢI trang lên GPU
@@ -175,13 +186,16 @@ export class AvatarSystem {
         clock: o.clock,
       });
     const b = AVATAR_TIER_BUDGET[o.tier];
+    const pad = o.v2 ? AVATAR_V2_PAD : NO_PAD;
+    const cell = paddedCell(AVATAR_FRAME, pad);
     this.controller = new AvatarController({
       scene: o.scene,
       assets: (k, st) =>
         isV2Key(k) ? (this.v2?.store.assets(stripV2Key(k), st) ?? null) : this.store.assets(k, st),
-      cell: { w: AVATAR_FRAME.w, h: AVATAR_FRAME.h },
-      pageW: AVATAR_FRAME.w * AVATAR_PAGE_COLS,
-      pageH: AVATAR_FRAME.h * AVATAR_PAGE_LINES,
+      cell,
+      pad,
+      pageW: cell.w * (o.v2 ? AVATAR_V2_PAGE_COLS : AVATAR_PAGE_COLS),
+      pageH: cell.h * AVATAR_PAGE_LINES,
       maxPages: b.maxPages,
       budgetMs: b.budgetMs,
       maxRows: b.maxRows,
@@ -274,7 +288,8 @@ export class AvatarSystem {
           up = k;
         }
       }
-      if (up) return up;
+      // Người đã được nâng: khoá cảnh giữ vẫn là khoá bản 1 nên MỖI khung phải hỏi lại `latest` của kho v2, nếu không tờ v2 từng lỗi nay tải được cũng không bao giờ đổi khoá (#3078, nit của A)
+      if (up) return V2_KEY_PREFIX + v2.store.latest(stripV2Key(up));
     }
     return this.store.latest(lookKey);
   }

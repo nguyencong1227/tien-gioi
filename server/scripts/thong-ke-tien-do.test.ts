@@ -302,7 +302,7 @@ describe("thong-ke-tien-do: mô hình tối ưu simulate & buildProgressReport",
     // (trước: 2,86 / 5,97 / 8,21 giờ, ngưỡng 5,03 / 6,86 giờ; #756 từng rút ~4 phút bằng việc phụ Âm Sương +1500 exp)
     expect(model.preKdFinishHours).toBeCloseTo(2.77, 1); // #2106 lát 1: thêm việc phụ Hồ Lâm Hải (Trúc Cơ +100 exp, Kim Đan +2.150): 2,78 -> 2,77
     expect(model.kdHauKyReachHours).toBeCloseTo(5.62, 1); // 5,68 -> 5,62
-    expect(model.kdFinishHours).toBeCloseTo(7.75, 1); // 7,83 -> 7,75
+    expect(model.kdFinishHours).toBeCloseTo(7.7, 1); // 7,83 -> 7,75 (#2106 lát 1) -> 7,70 (#2106 lát 4: kỳ ngộ 'Tiếng gọi' exp 100 cộng vào mô hình simulate)
     // Ngưỡng Kim Đan Hậu kỳ = preKd + 0.7 * (kdHauKyReach - preKd) ~ 4.86h
     expect(model.kdHauKyThresholdHours).toBeCloseTo(4.77, 1);
     // Ngưỡng hết Kim Đan = preKd + 4.0 = ~6.82h

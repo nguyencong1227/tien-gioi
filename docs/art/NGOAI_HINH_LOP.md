@@ -285,5 +285,25 @@ Bộ sinh `client/scripts/avatar/goi-v2.mjs`; gói thử `docs/art/ngoai-hinh/th
 - Mỗi lô thêm không quá 3 MB (mức của B: 3-4 MB mỗi PR). Xong lô 3 thì mọi ngoại hình mặc được hiện nay đều đủ tờ v2. Lô 3 đọc thẳng `COSMETICS`: món mới mở bán tự chuyển từ lô 4, 5 sang lô 3.
 - **Hình chưa duyệt không vào gói:** bộ sinh so mã vẽ với tờ đang trong game và không ghi món bị lệch. Hiện mọi món đều khớp: bản vẽ lại chờ duyệt của tóc 42, mũ 18, kiếm 30 nằm ở mã riêng `42u`, `18u`, `30u` (#3070).
 - Chưa đo: trang ghép trên GPU, phải đo trên Chrome khi nối.
-- **Đã sinh vào game (26/12, client đọc sau cờ ở #3078):** cả năm lô, nhóm `co_ban` + `chieu`: `client/public/assets/avatar-v2/40x52/`, 559 tờ, 8,6 MB kèm bảng neo. Nhóm `chieu_cao` đưa vào làm hai đợt: đợt một (80 tờ, 2,2 MB, món lô 1-3) đã có tệp nhưng CHƯA khai trong `manifest.json` (`DANG_CHO` ở `goi-v2-du.mjs`) nên client chưa dùng; đợt hai thêm 2,5 MB rồi mới khai. Sinh lại: `node client/scripts/avatar/goi-v2-du.mjs client/public/assets/avatar-v2/40x52 --lo 5 --nhom co_ban,chieu --vet` (tự cập nhật danh sách tệp ở `CREDITS.md`).
+- **Đã sinh vào game (26/12, client đọc sau cờ ở #3078):** cả năm lô, đủ ba nhóm: `client/public/assets/avatar-v2/40x52/`, 743 tờ, 13,4 MB kèm bảng neo. Đưa dở một nhóm (có tệp mà chưa cho client dùng) thì đặt `DANG_CHO` ở `goi-v2-du.mjs`. Sinh lại: `node client/scripts/avatar/goi-v2-du.mjs client/public/assets/avatar-v2/40x52 --lo 5 --nhom co_ban,chieu,chieu_cao --vet` (tự cập nhật danh sách tệp ở `CREDITS.md`).
 - **Tờ vệt mới** (sáu tờ `-len` / `-cheo`) ở `client/public/assets/avatar-v2-fx/40x52/`: texture GPU, 1,38 MB nếu nạp hết, `check:budget` đã tính vào phần tĩnh. Bậc Thấp sau khi thêm: 41,2 / 48 MB.
+
+## 12. Động tác đột phá (#3115, CHỜ DUYỆT, chưa vào game)
+
+Bộ vẽ `client/scripts/avatar/dot-pha.mjs`, thẻ `the-dot-pha.mjs` (NV-27 nam, NV-28 nữ, NV-29 hai góc chéo). Mẫu một bộ: đạo bào, tóc 1, kiếm 1.
+
+- 16 khung, 110 ms mỗi khung (1,76 giây), không lặp, năm hướng vẽ: ngồi xuống (0-2), vận khí (3-5), nhấc khỏi mặt đất (6-8), khí bung (9-12), đáp và đứng dậy (13-15).
+- Mốc để nối hiệu ứng: `DOT_PHA.bung` = khung 9 (cột sáng nổ), `DOT_PHA.dap` = khung 13 (bụi chạm đất).
+- Người nhấc lên bằng `doi.cao` như chiêu bậc cao, nên ô vẫn là 40x52. Mọi khung đều chừa đủ chỗ cho kiếm 1; kiếm dài hơn phải đo lại khi nhân ra.
+- `vat.xoe` (mới): gấu áo phồng đều hai bên. Động tác cũ không khai nên hình giữ nguyên.
+- Động tác không nằm trong `DONG_TAC`, nên gói v2 đang có không đổi tờ nào.
+
+**Ước lượng khi nhân ra mọi món (nhóm tờ riêng, chỉ nạp khi có người đột phá):**
+
+| | Số đo |
+| --- | --- |
+| Mọi món đang vẽ (184 tờ, hai giới) | khoảng 1,5 MB đĩa |
+| Riêng món người chơi mặc được hiện nay | khoảng 0,69 MB đĩa |
+| Mỗi ngoại hình đang đột phá, trong kho 24 MiB (cắt lề) | khoảng 0,24 MiB |
+
+Tóc, mặt, mũ dùng lại cột đang có, không thêm tờ. Chưa đo trang ghép trên GPU: phải đo trên Chrome khi nối.

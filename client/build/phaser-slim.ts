@@ -22,14 +22,47 @@ export function replacePhaserFlags(code: string): string {
   return code.replace(FLAG_RE, (_, name: string) => String(PHASER_FLAGS[name]));
 }
 
+/**
+ * `tilemaps/components/GetTilesWithinShape.js` nạp CẢ `src/geom` (kể cả lưới 3D `geom/mesh`, đa giác...) và cả `geom/intersects` chỉ để dùng bốn hình / bốn phép giao (#3096): thay hai
+ * `require` đó bằng đúng các tệp cần. Phaser đổi cách viết (nâng phiên bản) thì ném lỗi chứ không im lặng giữ bản to.
+ */
+export const NARROW_FILE = "/node_modules/phaser/src/tilemaps/components/GetTilesWithinShape.js";
+
+const shapes = ["Circle", "Line", "Rectangle", "Triangle"]
+  .map((n) => `${n}: require('../../geom/${n.toLowerCase()}/${n}')`)
+  .join(", ");
+const tests = [
+  "CircleToRectangle",
+  "LineToRectangle",
+  "RectangleToRectangle",
+  "RectangleToTriangle",
+]
+  .map((n) => `${n}: require('../../geom/intersects/${n}')`)
+  .join(", ");
+
+export function narrowGeom(code: string): string {
+  let out = code;
+  for (const [from, to] of [
+    ["require('../../geom/')", `{ ${shapes} }`],
+    ["require('../../geom/intersects/')", `{ ${tests} }`],
+  ]) {
+    if (!out.includes(from))
+      throw new Error(`phaser-slim: không thấy ${from} trong ${NARROW_FILE}`);
+    out = out.replace(from, to);
+  }
+  return out;
+}
+
 export function phaserSlim(): Plugin {
   return {
     name: "tien-gioi:phaser-slim",
     apply: "build",
     enforce: "pre",
     transform(code, id) {
-      if (!id.replace(/\\/g, "/").includes("/node_modules/phaser/src/")) return null;
-      const out = replacePhaserFlags(code);
+      const file = id.replace(/\\/g, "/");
+      if (!file.includes("/node_modules/phaser/src/")) return null;
+      let out = replacePhaserFlags(code);
+      if (file.endsWith(NARROW_FILE)) out = narrowGeom(out);
       return out === code ? null : { code: out, map: null };
     },
     generateBundle(_options, bundle) {
