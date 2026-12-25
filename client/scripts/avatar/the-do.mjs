@@ -20,7 +20,7 @@ const so = (m) => String(m).padStart(2, "0");
 const CHO = { nam: "nam", nu: "nữ", chung: "nam và nữ" };
 
 /** Khung của một món: `kich` = các đoạn [giới, hướng, trạng thái, số khung]. Sau lưng dùng tóc ngắn (mã 12) cho khỏi che áo. */
-const quay = (look, kich, cat) =>
+export const quay = (look, kich, cat) =>
   kich.flatMap(([g, d, a, n]) =>
     Array.from({ length: n }, (_, f) => {
       const im = composeFrame(S, { ...LOOKS[g], ...(d === "up" ? { toc: 12 } : {}), ...look }, d, a, f); // prettier-ignore
@@ -35,9 +35,9 @@ function catKhung(im, [x0, y0, w, h]) {
     for (let x = 0; x < w; x++) if (im.alpha(x + x0, y + y0)) o.set(x, y, im.rgb(x + x0, y + y0));
   return o;
 }
-const mau = (c) => ({ main: rampOf(c[0]), sub: rampOf(c[1]) });
+export const mau = (c) => ({ main: rampOf(c[0]), sub: rampOf(c[1]) });
 
-const KICH_AO = (cho) => {
+export const KICH_AO = (cho) => {
   const [a, b] = cho === "nu" ? ["nu", "nu"] : ["nam", "nu"];
   return [
     [a, "down", "idle", 4],
