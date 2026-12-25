@@ -3676,6 +3676,18 @@
         }
       ]
     },
+    "KC-04": {
+      "doi_tuong": "Kỳ cảnh Triều Khư: xương rồng và phố cổ dưới triều",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "phố chìm, xương rồng",
+          "anh": "KC-04/U.webp",
+          "chu_thich": "quay trong game ở vùng nước hai bên đường lên phía bắc: bộ xương rồng mắt còn cháy, phố cổ chìm dưới triều, thuyền đắm. Đông bắc có cột nước treo ngược (ảnh ở PR). Bậc Thấp không có",
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "KK-01": {
       "doi_tuong": "Kiếm khí (đòn Ngự Kiếm cơ bản)",
       "hien_tai": {

@@ -135,7 +135,10 @@ export const VAT_DAT: readonly Vat[] = [
   { v: "cau", x: 44, y: 25, mat: 40 },
   { v: "cau_lan", x: 44, y: 26 },
   { v: "cau_may", x: 39, y: 22, mat: 42 },
-  { v: "cau_may", x: 33, y: 22, mat: 42 },
+  { v: "cau_may", x: 33, y: 22, mat: 42, lat: true },
+  { v: "bong_cau", x: 33, y: 25, dat: true },
+  { v: "bong_cau", x: 39, y: 25, dat: true },
+  { v: "bong_cau", x: 44, y: 27.4, dat: true },
   // đảo B, đảo C
   { v: "tru", x: 42.5, y: 23.9 },
   { v: "pha_le", x: 38.5, y: 25.9 },
