@@ -2116,6 +2116,96 @@
         }
       ]
     },
+    "CT-118": {
+      "doi_tuong": "Bạch Sát Hổ Vương: Mãnh Hổ Phác Sát (charge)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-118/T.png",
+          "chu_thich": "Bạch Sát Hổ Vương: Mãnh Hổ Phác Sát (charge): VẼ RIÊNG: bộ hàm khổng lồ hai bên đường lao, hai hàng nanh thép há ra rồi ngoạm lại trước mũi trùm",
+          "co_goc": [210, 92],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-119": {
+      "doi_tuong": "Bạch Sát Hổ Vương: Bạch Hổ Liệt Sát (ring)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-119/T.png",
+          "chu_thich": "Bạch Sát Hổ Vương: Bạch Hổ Liệt Sát (ring): VẼ RIÊNG: chong chóng bảy vết cào ba rạch xoay một nhịp, trắng thép rồi đỏ và rỉ máu (vẽ nửa cỡ)",
+          "co_goc": [242, 242],
+          "so_khung": 5,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-120": {
+      "doi_tuong": "Bạch Sát Hổ Vương: Hổ Khiếu Sơn Lâm (cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-120/T.png",
+          "chu_thich": "Bạch Sát Hổ Vương: Hổ Khiếu Sơn Lâm (cone): VẼ RIÊNG: rừng tre ba hàng trong nón, sóng gầm quét tới đâu tre rạp tới đó, lá bay ngang",
+          "co_goc": [166, 284],
+          "so_khung": 5,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-121": {
+      "doi_tuong": "Bạch Sát Hổ Vương: Hổ uy trấn sơn (buff)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-121/T.png",
+          "chu_thich": "Bạch Sát Hổ Vương: Hổ uy trấn sơn (buff): VẼ RIÊNG: bờm lông trắng chót đen dựng sau lưng và hai bên như cổ áo lông, sóng dựng chạy ngang",
+          "co_goc": [118, 116],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-122": {
+      "doi_tuong": "Bạch Sát Hổ Vương: Yêu huyết tái sinh (heal)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-122/T.png",
+          "chu_thich": "Bạch Sát Hổ Vương: Yêu huyết tái sinh (heal): VẼ RIÊNG: vầng trăng khuyết, máu rỉ vào làm đầy lòng trăng, mặt máu sóng sánh, đầy thì loé đỏ",
+          "co_goc": [116, 118],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-123": {
+      "doi_tuong": "Bạch Sát Hổ Vương: Gọi bầy Bạch Ngạch (summon)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-123/T.png",
+          "chu_thich": "Bạch Sát Hổ Vương: Gọi bầy Bạch Ngạch (summon): VẼ RIÊNG: bụi cỏ lau rung, hai đuôi vằn ve vẩy, rồi hai bạch hổ rẽ cỏ bước ra hai phía",
+          "co_goc": [120, 74],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "DA-01": {
       "doi_tuong": "Tảng đá — Lạc Hà Trấn",
       "hien_tai": {
