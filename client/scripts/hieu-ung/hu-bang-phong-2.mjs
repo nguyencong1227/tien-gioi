@@ -1,6 +1,7 @@
 // HIỆU ỨNG RIÊNG TỪNG CHIÊU, HỆ BĂNG + PHONG, ĐỢT HAI (QUYET_DINH_M3 mục 96.2, #2380). Quy ước như `hu-kim.mjs`: mỗi chiêu một hàm vẽ,
 // một bố cục, một nhịp, một bảng màu, lấy ý từ tên và mô tả chiêu trong `shared/`; cỡ khung theo TẦM THẬT, `neo` = chỗ người dùng, hướng
 // PHẢI; bẫy: `neo` = tâm bẫy; đạn bay: `neo` = mũi đạn, `pha` = khoảng khung bay (lặp) và trúng.
+import { HAN_GIAO_MOI } from "./hu-rong-ran.mjs";
 import {
   bam,
   cong,
@@ -910,6 +911,7 @@ export const HU_BANG_PHONG_2 = {
     neo: [128, 54],
     pha: { bay: [0, 3], trung: [4, 8] },
     ve: hanGiaoTien,
+    u: HAN_GIAO_MOI,
     chu_thich:
       "Hàn Giao Tiễn (Băng, bolt): VẼ RIÊNG, 4 khung bay + 5 khung trúng: mũi tên băng có giao long băng uốn quanh thân; trúng thì giao ngoạm, gai băng tua tủa",
   },

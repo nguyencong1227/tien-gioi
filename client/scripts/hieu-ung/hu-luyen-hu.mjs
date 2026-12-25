@@ -2,6 +2,7 @@
 //  - KHÔNG vẽ thân người / quái trúng đòn: mục tiêu thật phải hiện qua (góp ý B ở #2872).
 //  - Vùng trên đất: nền phủ rộng để TRONG (alpha <= 115, trần độ đục 0,45 ở `docs/THANG_HAO_NHOANG.md` mục 4), chỉ viền và vật dựng là đặc.
 // HU-106 tầm thật 140 px vẽ ở 0,85 tầm cho vừa trần 0,8 MB, game phóng lên. Tất định.
+import { QUY_XA_MOI } from "./hu-rong-ran-2.mjs";
 import {
   bac3,
   bam,
@@ -359,8 +360,9 @@ function cuuMinhTruyHon(k) {
 }
 
 /** HU-109 Quy Xà Hộ Thể: nước biển dồn lên kết thành MAI RÙA trong suốt úp quanh người, RẮN biển quấn một vòng dưới chân rồi ngóc đầu bên vai; đòn đánh vào chỉ gợn vân nước. */
-function quyXaHoThe(k) {
-  const m = new Man(144, 144);
+/** `moi` = { w, ran(m, T, k, truoc, mo) }: bản U thay con rắn (`hu-rong-ran-2.mjs`); bỏ trống là bản T. */
+function quyXaHoThe(k, moi = null) {
+  const m = new Man(moi?.w ?? 144, 144);
   const [cx, dat] = [70, 128];
   const mo = [1, 1, 1, 1, 1, 1, 0.75, 0.36][k];
   const len = [0, 0.4, 0.85, 1, 1, 1, 1, 1][k]; // mai mọc từ chân lên
@@ -449,6 +451,7 @@ function quyXaHoThe(k) {
     ];
   });
   const ran = (truoc) => {
+    if (moi) return moi.ran(m, T.slice(0, floor(dai * 90) + (dai === 1)), k, truoc, mo);
     const n = floor(dai * 90);
     if (n < 3) return;
     let i = 0;
@@ -487,7 +490,7 @@ function quyXaHoThe(k) {
   ran(false);
   mai();
   ran(true);
-  if (dai === 1) {
+  if (dai === 1 && !moi) {
     // đầu rắn quay ra ngoài, lưỡi chẻ
     const [x, y] = T[90];
     mang(
@@ -860,6 +863,7 @@ export const HU_LUYEN_HU = {
     quyXaHoThe,
     "Quy Xà Hộ Thể (Thủy, self)",
     ": nước biển dâng kết thành mai rùa trong suốt úp quanh người, rắn biển quấn dưới chân ngóc đầu bên vai",
+    { u: QUY_XA_MOI((k, moi) => quyXaHoThe(k, moi)) },
   ),
   "HU-110": muc(
     148,
