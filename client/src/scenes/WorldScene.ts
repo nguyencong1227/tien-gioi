@@ -4,6 +4,7 @@ import { createFxSystem, type FxSystem } from "../gfx/fx/fx";
 import { fxLayerDepth } from "../gfx/fx/fx-depth";
 import { planCastFx } from "../gfx/fx/cast-fx";
 import { spectacleOf } from "../gfx/fx/spectacle";
+import { shakeCamera } from "../gfx/fx/shake";
 import { fxTuLam } from "../gfx/fx/fx-variant";
 import { veVetChemGoc, veVetChemTuLam } from "../gfx/fx/vet-chem";
 import {
@@ -6054,7 +6055,7 @@ export class WorldScene extends Phaser.Scene {
         // Trùm chuyển giai đoạn: thanh chớp + rung nhẹ khung hình (bỏ rung khi giảm chuyển động)
         this.bossFx.onPhase(m.by, this.time.now);
         if (!getQuality().reducedMotion && this.inView(m.x, m.y, 240))
-          this.cameras.main.shake(320, 0.004);
+          shakeCamera(this.cameras.main, 320, 0.004);
         if (this.inView(m.x, m.y, BOSS_SFX_VIEW)) sound.boss("phase");
         return;
       case "bossEnrage":
@@ -6207,7 +6208,7 @@ export class WorldScene extends Phaser.Scene {
       reducedMotion: q.reducedMotion,
       mine,
     });
-    if (spec.rung) this.cameras.main.shake(spec.rung.ms, spec.rung.bien);
+    if (spec.rung) shakeCamera(this.cameras.main, spec.rung.ms, spec.rung.bien);
     return this.playFxPoints(
       planCastFx({
         skill: def,

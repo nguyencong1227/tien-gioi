@@ -19,6 +19,7 @@ import { registerPerfStat } from "../perf-overlay";
 import { REDUCED_MOTION_PARTICLE_FACTOR, type QualityProfile } from "../quality";
 import { fxLayerDepth } from "./fx-depth";
 import { FX_MAX_EMITTERS, fxEmitterKey, fxScaleOf } from "./fx-scale";
+import { shakeCamera } from "./shake";
 import { makeZoneSource, type ZoneSource } from "./zone";
 
 export interface FxOpts {
@@ -243,7 +244,7 @@ export function createFxSystem(scene: Phaser.Scene, deps: FxDeps): FxSystem {
       }
       // Rung / chớp toàn màn hình: chỉ khi hồ sơ cho phép (giảm chuyển động tắt cả hai) và là việc của mình
       if (r.shake && prof.shake && priority === 2) {
-        scene.cameras.main.shake(r.shake.durationMs, r.shake.intensity);
+        shakeCamera(scene.cameras.main, r.shake.durationMs, r.shake.intensity);
         played = true;
       }
       if (r.flash && prof.flashes && priority === 2) {
