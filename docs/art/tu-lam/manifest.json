@@ -448,6 +448,15 @@
           "co_goc": [156, 84],
           "so_khung": 8,
           "ngay": "2026-12-25"
+        },
+        {
+          "chu": "U",
+          "ten": "rắn xanh vẽ lại theo mẫu DM-02",
+          "anh": "CT-06/U.png",
+          "chu_thich": "Rắn lam lục sọc vàng dọc lưng trườn lao thẳng, há hàm phô nanh nhỏ nọc, cuối đường cắn phập; đường cỏ rạp và cú cắn giữ như bản T",
+          "co_goc": [156, 84],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
         }
       ]
     },
@@ -460,6 +469,15 @@
           "ten": "tự làm v1",
           "anh": "CT-07/T.png",
           "chu_thich": "Hắc Giao: Sóng nước xé đường (line): VẼ RIÊNG: giao nước sừng bạc lao rẽ đất thành khe, hai vách sóng dựng hai bên rồi đổ sập (vẽ nửa cỡ)",
+          "co_goc": [250, 60],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        },
+        {
+          "chu": "U",
+          "ten": "giao đen vẽ lại theo mẫu DM-01",
+          "anh": "CT-07/U.png",
+          "chu_thich": "Giao đen một sừng bạc, vây màng xanh, lao rẽ đất thành khe; hai vách sóng và nước đập cuối đường giữ như bản T (vẽ nửa cỡ)",
           "co_goc": [250, 60],
           "so_khung": 8,
           "ngay": "2026-12-25"
@@ -565,6 +583,15 @@
           "ten": "tự làm v1",
           "anh": "CT-14/T.png",
           "chu_thich": "Thiên Hàn Vương: Hàn long lao tới (charge): VẼ RIÊNG: rồng ghép bằng tinh thể băng bờm gai, đất phía sau đóng thành đường băng, cuối đường vỡ tung",
+          "co_goc": [164, 100],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        },
+        {
+          "chu": "U",
+          "ten": "rồng tuyết vẽ lại theo mẫu DM-01",
+          "anh": "CT-14/U.png",
+          "chu_thich": "Rồng tuyết trắng, sừng và gai lưng là tinh thể, bờm lam bay ngược, mắt đỏ, lao trên đường băng rồi vỡ tung cuối đường như bản T",
           "co_goc": [164, 100],
           "so_khung": 8,
           "ngay": "2026-12-25"
@@ -1093,6 +1120,15 @@
           "co_goc": [254, 60],
           "so_khung": 8,
           "ngay": "2026-12-25"
+        },
+        {
+          "chu": "U",
+          "ten": "hai giao vẽ lại theo mẫu DM-01",
+          "anh": "CT-49/U.png",
+          "chu_thich": "Giao nước lam và giao máu đỏ bện nhau lao thẳng, hai đầu rồng há ngậm luân phiên; vệt nước hai màu và cú nổ cuối đường giữ như bản T (vẽ nửa cỡ)",
+          "co_goc": [254, 60],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
         }
       ]
     },
@@ -1105,6 +1141,15 @@
           "ten": "tự làm v1",
           "anh": "CT-50/T.png",
           "chu_thich": "Long Huyết Giao Vương: Long Tức Phúc Hải (ring): VẼ RIÊNG: con giao máu khổng lồ bơi quấn quanh vành vùng kéo theo sóng bọt, lòng vòng để trống",
+          "co_goc": [244, 244],
+          "so_khung": 5,
+          "ngay": "2026-12-25"
+        },
+        {
+          "chu": "U",
+          "ten": "rồng máu vẽ lại theo mẫu DM-01",
+          "anh": "CT-50/U.png",
+          "chu_thich": "Rồng máu bờm vàng bơi quấn quanh vành vùng, sừng và gai lưng quay ra ngoài, há hàm đuổi theo sóng bọt; lòng vòng để trống (vẽ nửa cỡ)",
           "co_goc": [244, 244],
           "so_khung": 5,
           "ngay": "2026-12-25"
@@ -3120,6 +3165,15 @@
           "co_goc": [112, 144],
           "so_khung": 8,
           "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "rắn vẽ lại theo mẫu DM-02",
+          "anh": "HU-11/U.png",
+          "chu_thich": "Rắn lục phóng từ tay, quấn ba vòng quanh chỗ quái đứng, siết hẹp rồi há hàm bổ xuống cắn; nanh cong nhỏ nọc, hoa văn thoi, tróc vảy tan",
+          "co_goc": [112, 144],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
         }
       ]
     },
@@ -3753,6 +3807,15 @@
           "co_goc": [148, 148],
           "so_khung": 8,
           "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "rồng vẽ lại theo mẫu DM-01",
+          "anh": "HU-59/U.png",
+          "chu_thich": "Rồng vàng bờm đỏ, sừng nhánh, thân có vảy và gai lưng xoắn quanh voi trắng rồi vươn đầu gầm; voi, tường thành và đòn phép dội vỡ giữ như bản T",
+          "co_goc": [188, 176],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
         }
       ]
     },
@@ -3792,6 +3855,15 @@
           "co_goc": [116, 140],
           "so_khung": 8,
           "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "giao long nước, không nạn nhân",
+          "anh": "HU-62/U.png",
+          "chu_thich": "Giao long bằng nước phóng từ tay, lượn quanh chỗ quái đứng, thân đông thành mắt xích, hàm ngoạm giữ rồi giật về phía người ra đòn; vỡ thành nước. Không vẽ sẵn con vật bị trói",
+          "co_goc": [144, 140],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
         }
       ]
     },
@@ -3840,6 +3912,15 @@
           "co_goc": [176, 108],
           "so_khung": 9,
           "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "giao long băng vẽ lại theo mẫu DM-01",
+          "anh": "HU-65/U.png",
+          "chu_thich": "Giao long băng sừng và bờm là gai băng, ngậm mũi tên, thân quấn quanh thân tên; trúng thì há hàm lao lên ngoạm, gai băng bật tua tủa rồi vỡ sương",
+          "co_goc": [176, 108],
+          "so_khung": 9,
+          "ngay": "2026-12-25"
         }
       ]
     },
@@ -4507,6 +4588,15 @@
           "co_goc": [144, 144],
           "so_khung": 8,
           "ngay": "2026-12-25"
+        },
+        {
+          "chu": "U",
+          "ten": "rắn biển vẽ lại theo mẫu DM-02",
+          "anh": "HU-109/U.png",
+          "chu_thich": "Rắn biển khoanh xanh trắng quấn hai vòng dưới chân mai rùa, cổ vươn khỏi vai mai, há hàm doạ kẻ tới gần; mai rùa và sóng giữ như bản T",
+          "co_goc": [176, 144],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
         }
       ]
     },
@@ -4774,6 +4864,15 @@
           "ten": "tự làm v1",
           "anh": "HU-127/T.png",
           "chu_thich": "Lôi Kiếp Giáng Thế (Lôi, ground): VẼ RIÊNG: lôi long tím trắng uốn mình lao từ trời xuống đúng dấu, đất nứt thành mạng nhện phát sáng",
+          "co_goc": [146, 168],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        },
+        {
+          "chu": "U",
+          "ten": "lôi long vẽ lại theo mẫu DM-01",
+          "anh": "HU-127/U.png",
+          "chu_thich": "Lôi long tím, sừng sét vàng, bờm sét tím gãy khúc, uốn mình từ trời lao xuống há hàm ngoạm đúng dấu; mạng nứt và cột sét giữ như bản T",
           "co_goc": [146, 168],
           "so_khung": 8,
           "ngay": "2026-12-25"
@@ -5157,6 +5256,23 @@
             }
           ],
           "ngay": "2026-12-25"
+        },
+        {
+          "chu": "U",
+          "ten": "đôi mãng vẽ lại theo mẫu DM-02",
+          "anh": "KT-01/U.png",
+          "chu_thich": "Hai con mãng, một lửa một than, từ miệng hang trồi lên quấn xoắn quanh chỗ trùm rồi quay ra hai bên há hàm; hang nứt và tàn lửa giữ như bản T",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
         }
       ]
     },
@@ -5180,6 +5296,23 @@
             }
           ],
           "ngay": "2026-12-25"
+        },
+        {
+          "chu": "U",
+          "ten": "vỏ rắn lột vẽ lại theo mẫu DM-02",
+          "anh": "KT-02/U.png",
+          "chu_thich": "Lột xác: vỏ rắn trong mờ còn nguyên đầu, nanh và hoa văn, rách răng cưa ở giữa rồi hai nửa đổ sang hai bên; lửa mới và vảy bắn giữ như bản T",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
         }
       ]
     },
@@ -5192,6 +5325,23 @@
           "ten": "tự làm v1",
           "anh": "KT-03/T.png",
           "chu_thich": "Vảy rã bay lên, hồn mãng quấn nội đan đang nổi, đan nứt rồi vỡ, vảy nguội rơi. Hiện nay là 20 hạt tròn đổi màu theo loài.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        },
+        {
+          "chu": "U",
+          "ten": "hồn mãng vẽ lại theo mẫu DM-02",
+          "anh": "KT-03/U.png",
+          "chu_thich": "Hồn mãng xoắn mình bay lên, hàm ngậm nội đan đang sáng; đan nứt rồi vỡ thì hồn tan thành khói; vảy rã và tro nguội giữ như bản T",
           "co_goc": [152, 156],
           "so_khung": 8,
           "dong_tac": [
@@ -5261,6 +5411,23 @@
           "ten": "tự làm v1",
           "anh": "KT-06/T.png",
           "chu_thich": "Thân vỡ thành vũng nước, long hồn uốn khúc bay lên trời, mưa rơi gợn vũng. Hiện nay là 20 hạt tròn đổi màu theo loài.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        },
+        {
+          "chu": "U",
+          "ten": "long hồn vẽ lại theo mẫu DM-01",
+          "anh": "KT-06/U.png",
+          "chu_thich": "Long hồn bằng nước, sừng nhánh bờm trắng, uốn khúc rời vũng nước bay lên trời, há hàm ngâm rồi tan thành mưa; vũng và mưa giữ như bản T",
           "co_goc": [152, 156],
           "so_khung": 8,
           "dong_tac": [

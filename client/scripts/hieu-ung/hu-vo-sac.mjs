@@ -1,5 +1,6 @@
 // HIỆU ỨNG RIÊNG TỪNG CHIÊU, NHÓM VÔ SẮC (QUYET_DINH_M3 mục 96.2, #2380). Quy ước như `hu-kim.mjs`: mỗi chiêu một hàm vẽ, một bố cục,
 // một nhịp, một bảng màu, lấy ý từ tên và mô tả chiêu trong `shared/`; cỡ khung theo TẦM THẬT, `neo` = chỗ người dùng, hướng PHẢI.
+import { longTuongMoi } from "./hu-rong-ran.mjs";
 import {
   bam,
   cong,
@@ -792,9 +793,10 @@ function hoaHuyetPheNguyen(k) {
 }
 
 /** HU-59 Long Tượng Hộ Thể: TƯỜNG THÀNH mọc quanh chân, đầu VOI trắng dựng sau lưng, RỒNG vàng quấn quanh; pháp thuật dội vào vỡ tan. */
-function longTuongHoThe(k) {
-  const m = new Man(148, 148);
-  const [cx, dat] = [74, 120];
+/** `moi` = { w, h, neo, rong(m, k, truoc) }: bản U thay con rồng (`hu-rong-ran.mjs`); bỏ trống là bản T. */
+function longTuongHoThe(k, moi = null) {
+  const m = new Man(moi?.w ?? 148, moi?.h ?? 148);
+  const [cx, dat] = moi?.neo ?? [74, 120];
   const mo = [1, 1, 1, 1, 1, 1, 0.7, 0.3][k];
   const len = [0, 0.5, 1, 1, 1, 1, 1, 1][k];
   // rồng: xoắn từ đất lên, đầu ở trên bên phải
@@ -805,6 +807,7 @@ function longTuongHoThe(k) {
   });
   const toi = [0, 0.42, 0.8, 1, 1, 1, 1, 1][k];
   const rong = (truoc) => {
+    if (moi) return moi.rong(m, k, truoc);
     const n = new Man(m.w, m.h);
     let ds = [];
     const xa = () => {
@@ -853,7 +856,7 @@ function longTuongHoThe(k) {
   // đầu voi nhìn thẳng: tai quạt, trán hai gò, vòi buông, ngà cong
   if (k >= 1 && k < 8) {
     const n = new Man(m.w, m.h);
-    const cy = 62 + (1 - len) * 30;
+    const cy = dat - 58 + (1 - len) * 30;
     const P = (ds, d = 1) => ds.map(([x, y, g]) => [cx + x * d, cy + y, g]);
     const DA = (x, y, e) => {
       const u = (x - cx) / 24;
@@ -978,7 +981,7 @@ function longTuongHoThe(k) {
       0xffc838,
       0x9c5c18,
     );
-    dan(m, n, (x, y) => (k === 1 ? (y < 104 ? 0.8 : 0) : vo(x, y)));
+    dan(m, n, (x, y) => (k === 1 ? (y < dat - 16 ? 0.8 : 0) : vo(x, y)));
   }
   // tường thành: vòng gạch có lỗ châu mai, mọc từ đất
   const cao = [5, 13, 20, 22, 22, 22, 20, 17][k];
@@ -1007,7 +1010,7 @@ function longTuongHoThe(k) {
   });
   if (k >= 1) rong(true);
   // đầu rồng
-  if (k >= 3) {
+  if (k >= 3 && !moi) {
     const n = new Man(m.w, m.h);
     const [hx, hy] = vong[140];
     const P = (ds) => ds.map(([x, y, g]) => [hx - x, hy + y, g]);
@@ -1104,7 +1107,7 @@ function longTuongHoThe(k) {
     ].forEach(([g, c], i) => {
       const t = k - 3 - (i % 2) * 0.5;
       if (t < 0 || t > 2) return;
-      const [x, y] = [cx + cos(g) * 64, 70 + sin(g) * 58];
+      const [x, y] = [cx + cos(g) * (moi ? 74 : 64), dat - 50 + sin(g) * 58];
       if (t < 0.6)
         net(m, [doi(x, y, g, 7), [x, y]], (q) => 0.8 + q * 3.4, [
           [0.5, 0xffffff, 255],
@@ -2035,6 +2038,7 @@ export const HU_VO_SAC = {
     so_khung: 8,
     neo: [74, 120],
     ve: longTuongHoThe,
+    u: longTuongMoi(longTuongHoThe),
     chu_thich:
       "Long Tượng Hộ Thể (Vô sắc, self): VẼ RIÊNG: tường thành mọc quanh chân, đầu voi trắng dựng sau lưng, rồng vàng quấn quanh; pháp thuật dội vào vỡ tan",
   },
