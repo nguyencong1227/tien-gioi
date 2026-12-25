@@ -143,8 +143,15 @@ describe("y phục 71-74", () => {
         };
         // 71: ít nhất hai tầng: hàng mái đỏ rộng, giữa hai mái là vách trắng có cửa sổ vàng; mái dưới không hẹp hơn mái trên
         const lau = vay(71);
+        /** Đoạn liền dài nhất ở hàng `y`: hai mút mái cong rời nhau không tính là mái. */
+        const lien = (p: Diem[], y: number) => {
+          const o = new Set(p.filter((q) => q[1] === y).map((q) => q[0]));
+          let [dai, n] = [0, 0];
+          for (let x = 0; x < S.W; x++) dai = Math.max(dai, (n = o.has(x) ? n + 1 : 0));
+          return dai;
+        };
         const chan = day(cua(lau, "WHITE").filter((q) => Math.abs(q[0] - K.hipC.x) < 5));
-        const mai = [...hang(cua(lau, "SUB"))].filter(([y, n]) => n >= 6 && y < chan).sort((a, b) => a[0] - b[0]); // prettier-ignore
+        const mai = [...hang(cua(lau, "SUB"))].filter(([y, n]) => n >= 6 && y < chan && lien(cua(lau, "SUB"), y) >= 6).sort((a, b) => a[0] - b[0]); // prettier-ignore
         expect(mai.length, `${nhan}: mái`).toBeGreaterThanOrEqual(hep ? 2 : 3);
         expect(mai.at(-1)![1], nhan).toBeGreaterThanOrEqual(mai[0]![1]);
         const giua = (p: Diem[]) => p.filter((q) => q[1] > mai[0]![0] && q[1] < mai.at(-1)![0]).length; // prettier-ignore
