@@ -15,6 +15,8 @@ const GI = [0x261a18, 0x4a322b, 0x6e4c3e, 0x937060, 0xbe9f8a];
 const DEN = [0x0c1014, 0x23292f, 0x3f4850, 0x68727c, 0x9ca6b0];
 const GO = [0x1c1a1c, 0x38322f, 0x5a4e46, 0x7e7064, 0xa89a8a];
 const VAI = [0x3c1c20, 0x743438, 0xa45c54];
+/** Vải quấn chuôi đã bạc màu: dùng cho phần lớn kiếm, để màu đỏ dành cho vòng báo đòn. */
+const VAI_MUC = [0x2a2426, 0x50464a, 0x7c6e6c];
 const XANH = [0x1a2e3c, 0x32546a, 0x55849c, 0x8fbccf, 0xdcf0f6];
 const LA_XANH = [0x202c2a, 0x34463f, 0x4e665a, 0x708a78, 0x9cb49e];
 const LA_THEP = [0x1e262c, 0x323e46, 0x4c5a64, 0x6c7c86, 0x96a4ac, 0xc4ced4];
@@ -95,7 +97,7 @@ function dongTro(v, cx, day, r, cao) {
  * Thanh kiếm từ điểm chạm đất (x0, y0) tới đỉnh (x1, y1): lưỡi, đốc, chuôi quấn vải.
  * `gay` = chỉ còn khúc lưỡi, đầu gãy vát.
  */
-function kiem(t, [x0, y0, x1, y1], R, { gay = false, rong = 1.1, vai = VAI } = {}) {
+function kiem(t, [x0, y0, x1, y1], R, { gay = false, rong = 1.1, vai = VAI_MUC } = {}) {
   const L = Math.hypot(x1 - x0, y1 - y0);
   const [ux, uy] = [(x1 - x0) / L, (y1 - y0) / L];
   const doc = L * 0.7;
