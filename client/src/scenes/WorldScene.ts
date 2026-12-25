@@ -1046,6 +1046,8 @@ export class WorldScene extends Phaser.Scene {
       reduced: () => getQuality().reducedMotion,
       inView: (x, y, pad) => this.inView(x, y, pad),
       anchor: (by, mine) => this.persistAnchor(by, mine),
+      huOn: (id) => this.hu.persistActive(id),
+      huDrop: (id) => this.hu.dropPersist(id),
     });
     this.huTex = new HuTextures({
       io: createHuTextureIo(browserHuIoDeps(this.textures, (key) => this.hu?.dropKey(key))),
@@ -6021,7 +6023,20 @@ export class WorldScene extends Phaser.Scene {
         if (!def || !p) return;
         const near = p.kind === "aura" ? (this.persistAnchor(p.by, false) ?? p) : p;
         if (!this.inView(near.x, near.y, p.r + 160)) return;
-        this.persists.add(persistPlan(p, def, p.by === this.sid), this.time.now);
+        const plan = persistPlan(p, def, p.by === this.sid);
+        // thêm TRƯỚC (vượt trần thì thả sprite của cái bị thay), rồi xin sprite HU cho vùng mới: tờ sẵn thì `PersistLayer` chỉ còn vẽ vòng biên, chưa sẵn thì giữ hình Graphics đầy đủ
+        this.persists.add(plan, this.time.now);
+        this.hu.playPersist({
+          skill: def.id,
+          kind: p.kind,
+          id: p.id,
+          x: p.x,
+          y: p.y,
+          r: p.r,
+          ms: p.ms,
+          mine: plan.mine,
+          now: this.time.now,
+        });
         return;
       }
       case "fxEnd": {
@@ -6029,6 +6044,7 @@ export class WorldScene extends Phaser.Scene {
         const e = parsePersistEnd(m);
         if (!e) return;
         const ended = this.persists.endOne(e.id, e.why, this.time.now);
+        this.hu.endPersist(e.id, e.why, this.time.now);
         if (ended && e.why === "pop")
           this.playFxPoints(planPersistPop(ended.plan, ended.x, ended.y));
         return;
