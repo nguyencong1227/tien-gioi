@@ -5,12 +5,14 @@
 ## [Chưa phát hành] — sau v0.7.2
 
 ### Người chơi
+- **Nền bản đồ tự nhiên cho đủ 15 bản đồ (M, #2827, mục 100; chờ người dùng duyệt, game chưa đổi):** thêm 14 vùng sau Triều Khư, mỗi vùng một chất nền riêng (cỏ, tuyết và hồ băng, cồn cát, đất nứt, tro). Xem bằng `?diahinh=1`; đồ hoạ bậc Thấp dùng nền nửa độ phân giải, đổi bậc giữa chừng thì nền tự vẽ lại.
 - **Mười hai áo bào có hình riêng khi mặc (I, #2839, người dùng duyệt 25/12):** Thố Nhung Bào, Hắc Hổ Bào, Quy Giáp Bào, Xích Lân Bào, Giao Lân Bào, Bào Huyết Nguyệt... hiện đúng hoạ tiết của món đồ trên nhân vật, thay cho bộ chung theo bậc. Màu nhuộm và ngoại trang vẫn được ưu tiên.
 - **Tám NPC ở Uy Vân Kinh và Bến Vong Xuyên có hình mới (I, #2839, người dùng duyệt 25/12):** Lạc Thanh Sơn, Lỗ Trọng, Đàm bà, Cố Tẫn, Thanh Tố, Tạ Hoài Chu, Mặc Lão Thiết và Hải Lão Thiết.
 - **Tủ đồ không còn ghi nhầm "Chưa có hình riêng" (I, #2845):** y phục, mũ, áo choàng, phụ kiện ngoại trang đã có hình nên lời nhắc này chỉ còn hiện ở món thật sự chưa có hình.
 - **Đội mũ không còn lòi búi tóc (I, #2830):** búi đôi, quai tóc và trâm dài được giấu gọn trong nón, mũ; dải buộc trán vẫn để hở búi như cũ.
 - **Thêm kiểu ngoại hình và đồ mặc (K, #2003):** sáu kiểu tóc, sáu kiểu mặt, bảy y phục, một áo choàng và ba kiểu kiếm mới. Kiểu tóc và mặt chọn được từ đầu; một số y phục, áo choàng và kiểu kiếm mua bằng Linh thạch.
 - **Hai người mới ở Lạc Hà Trấn (K, #2003):** Thợ Tóc Cầm Tú đổi màu da, mặt, mắt, tóc, màu tóc (lần đầu miễn phí); Tống Cẩm Nhi bán mũ toả la, mũ ngọc nghi, dải lụa, mặt nạ (máy chủ đã sẵn, giao diện cửa hàng phục sức làm sau).
+- **Chín kinh quyển mới có hình tự làm (B, #2840 phần VP; người dùng duyệt 25/12, mục 102.2):** Thi Hống Công, Tử Trúc Kiếm Kinh, Khô Vinh Vạn Mộc Kinh, Thiên Lôi Chính Pháp, Vạn Hồn Chú, Khai Thiên Quyền, Huyền Hồn Kinh, Hư Mộ Kinh, Minh Không Quyết (VP-265..273) hiện bằng bìa sách khâu chỉ theo hệ, cùng khung với các kinh quyển trước, thay hình nền cũ trong túi đồ, cửa hàng và rơi đồ.
 
 ### Client
 - **Hình cho thang hào nhoáng của chiêu, chờ duyệt (I, #2842; người chơi CHƯA thấy đổi):** thẻ BC-01..10 chiếu cùng một chiêu ở năm bậc cho từng hệ, BC-11..16 thử thêm sáu hình chiêu khác (lên bản thân, tia, đạn bay, giáng xuống, vùng, bẫy); bậc cao thêm quầng, vành, dư ảnh, trận dưới chân, chớp và đáp đòn thứ hai, tầm đánh không đổi. Ảnh: `docs/screenshots/tu-lam/BC-thang-bac.webp`.
@@ -18,6 +20,7 @@
 - **Bốn tông da mới, chờ duyệt (I, #2830; người chơi CHƯA thấy đổi):** hồng đào, ô liu, hàn ngọc, tử yên (thẻ MDA-01..04; ảnh so mười hai tông: `docs/screenshots/tu-lam/MDA-tong-da.png`). Màu đã nằm cuối bảng của client; duyệt rồi thì tăng `SKIN_TONE_COUNT` ở `shared/`.
 - **Trang phục đợt hai, chờ duyệt (I, #2831; người chơi CHƯA thấy đổi):** sáu y phục (kiếm khách, rồng vàng, bách điệp, phượng vũ, mặc trúc, tinh hà), bốn mũ (nón màn lụa, phượng quan, dải trán ngọc, mũ trùm), hai áo choàng (hạc vũ, viêm vân), hai đôi hài (thêu hoa, phi vũ); thẻ YP-13..18, MU-05..08, AC-05..06, HAI-10..11. Tờ lớp ở `docs/art/ngoai-hinh/trang-phuc-2/`, chưa vào gói tải.
 - **Hình sáu kiểu tóc, sáu khuôn mặt, bảy y phục, áo choàng bạch tuyết và ba ngoại hình kiếm đã nằm trong gói nhân vật (I, #2845, #2839, người dùng duyệt 25/12; người chơi CHƯA thấy đổi):** TOC-09..14, MAT-07..12, YP-06..12, AC-04, VK-05..07. Chọn được khi bảng `COSMETICS` có món (K, #2003). Cả gói giải mã 25,13 MB, hơn trần kho 24 MB một chút: kho bỏ tờ dùng lâu nhất như thiết kế #2542, trần giữ nguyên. Hài 4..9 còn chờ duyệt nên chưa vào.
+- **Lô ngoại hình ba, chờ duyệt (I, #2830; người chơi CHƯA thấy đổi):** sáu kiểu tóc (bím khoen vàng, búi lệch, vuốt ngược, đoạ mã kế, búi cài trăng, ngang vai băng đô), sáu khuôn mặt (mày râu bạc, lệ châu, hai màu mắt, tàn nhang, sẹo, mạng che), bốn phụ kiện (phi kiếm, hào quang, sừng và đuôi rồng, đàn đeo lưng) và sáu ngoại hình vũ khí không chỉ là kiếm (trúc trượng, long cốt, quạt, cành đào, tia sét, ngọc tiêu); thẻ TOC-21..26, MAT-19..24, PK-11..14, VK-08..13. Tờ lớp ở `docs/art/ngoai-hinh/lo-3/`, chưa vào gói tải.
 - **Trang duyệt đồ hoạ có ô nhập số trang (B, #2841, QUYET_DINH_M3 mục 101; công cụ duyệt, game KHÔNG đổi):** thanh phân trang thêm ô số (1…tổng) và nút "Đến", Enter cũng chuyển; số ngoài khoảng thì kẹp, ô trống / không phải số thì giữ trang; bàn phím số trên điện thoại. Hàm thuần `trangDen` có test, giao diện chỉ dùng `textContent` / thuộc tính (giữ CSP).
 
 ## [0.7.2] — 25/12/2026: quái và trùm có bộ chuyển động mới, nhân vật theo lớp đẹp hơn, NPC Tuyết Đao Quan hình mới

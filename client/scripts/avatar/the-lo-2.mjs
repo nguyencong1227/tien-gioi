@@ -19,7 +19,7 @@ const gioi = (cho) => (cho === "nu" ? "nu" : "nam");
 const day = (n, fn) => Array.from({ length: n }, (_, f) => fn(f));
 
 /** Đứng xuống 4, đi phải 6, đi lên 6. */
-const vong = (look) =>
+export const vong = (look) =>
   [
     ["down", "idle", 4],
     ["right", "walk", 6],
@@ -27,8 +27,7 @@ const vong = (look) =>
   ].flatMap(([d, a, n]) => day(n, (f) => composeFrame(S, look, d, a, f)));
 /** Phần đầu cắt 24x26, đỉnh đầu nằm ở hàng 1: thẳng, ngang, nhắm mắt; hai kiểu tóc. */
 const O_MAT = [24, 26];
-function daiMat(ma) {
-  const D = MAT_MOI_2[ma];
+export function daiMat(ma, D = MAT_MOI_2[ma]) {
   const nguoi = D.cho === "chung" ? [["nam", 1], ["nu", 2]] : [[gioi(D.cho), 1], [gioi(D.cho), 2]]; // prettier-ignore
   return nguoi.flatMap(([g, toc]) =>
     [
@@ -118,7 +117,12 @@ export function writeLo2Anh(dir) {
     ),
     4,
   );
-  ghi("MAT-khuon-mat-2.png", 12, Object.keys(MAT_MOI_2).flatMap(daiMat), 6);
+  ghi(
+    "MAT-khuon-mat-2.png",
+    12,
+    Object.keys(MAT_MOI_2).flatMap((m) => daiMat(m)),
+    6,
+  );
   const DANG = [["down", "idle", 0], ["right", "idle", 0], ["up", "idle", 0], ["right", "walk", 1], ["right", "slash", 2], ["down", "meditate", 0]]; // prettier-ignore
   ghi(
     "PK-phu-kien-2.png",

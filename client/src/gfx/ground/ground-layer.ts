@@ -63,6 +63,9 @@ export function halve(src: Uint8ClampedArray, size: number, out: Uint8ClampedArr
       }
 }
 
+/** Số mảnh dư giữ lại ngoài khung nhìn + vành: trần số texture = số mảnh cần + chừng này (`recycle`). */
+export const GROUND_SPARE = 6;
+
 interface Chunk {
   tex: Phaser.Textures.CanvasTexture;
   im: Phaser.GameObjects.Image;
@@ -84,10 +87,17 @@ export class GroundLayer {
     private readonly map: GameMap,
     pal: GroundPalette,
     /** Bậc Thấp: texture nửa độ phân giải (hình mềm hơn, bộ nhớ còn 1/4). */
-    private readonly half = false,
+    private half = false,
   ) {
     const { w, h, seed } = map.def;
     this.painter = new GroundPainter(map.tiles, w, h, seed, pal);
+  }
+
+  /** Người chơi đổi bậc đồ hoạ giữa chừng: khác độ phân giải thì bỏ hết mảnh, `step` vẽ lại dần (trong lúc đó thấy lớp ô nền cũ). */
+  setHalf(half: boolean): void {
+    if (half === this.half) return;
+    this.destroy();
+    this.half = half;
   }
 
   get count(): number {
@@ -154,7 +164,7 @@ export class GroundLayer {
 
   /** Lấy lại một mảnh không còn cần khi đã đủ dùng (khung nhìn + vành + một hàng dư), để số texture có trần. */
   private recycle(want: ChunkRef[]): Chunk | null {
-    if (this.chunks.size < want.length + 6) return null;
+    if (this.chunks.size < want.length + GROUND_SPARE) return null;
     const keep = new Set(want.map((c) => `${c.cx},${c.cy}`));
     for (const [key, c] of this.chunks)
       if (!keep.has(key)) {
