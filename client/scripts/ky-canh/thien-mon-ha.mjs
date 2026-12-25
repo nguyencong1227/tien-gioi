@@ -384,6 +384,19 @@ function vangSang() {
   return t;
 }
 
+/** Bóng của cầu trên mặt hồ. */
+function bongCau() {
+  const t = new Tranh(44, 20);
+  for (let y = 0; y < 20; y++)
+    for (let x = 0; x < 44; x++) {
+      const d =
+        Math.hypot((x + 0.5 - 22) / 22, (y + 0.5 - 10) / 10) +
+        (bam(x >> 1, y >> 1, 2) - 0.5) * 0.12;
+      if (d < 1) t.px(x, y, DA[1], d < 0.7 ? 120 : 64);
+    }
+  return t;
+}
+
 /** Mọi vật: tên -> { khung, neo: [x, y] } (điểm nửa cỡ; neo là chỗ đặt vào toạ độ thế giới). */
 export const VAT = {
   cong: { khung: [0, 0.5, 1].map(congTroi), neo: [62, 109] },
@@ -392,6 +405,7 @@ export const VAT = {
   thac_nho: { khung: [0, 1, 2, 3, 4, 5].map((p) => thac(12, 60, p, 7)), neo: [6, 0] },
   may_lon: { khung: [mayLon()], neo: [52, 20] },
   may_nho: { khung: [mayNho()], neo: [24, 12] },
+  bong_cau: { khung: [bongCau()], neo: [22, 10] },
   cau: { khung: [cauXich(44)], neo: [22, 30] },
   cau_lan: { khung: [lanCau(44)], neo: [22, 14] },
   cau_may: { khung: [cauMay()], neo: [29, 30] },

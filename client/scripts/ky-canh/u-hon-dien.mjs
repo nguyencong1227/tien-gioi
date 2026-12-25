@@ -1,7 +1,7 @@
 // Kỳ cảnh U Hồn Điện (QUYET_DINH_M3 mục 104.3; #2964): tháp hồn vỡ thành từng tầng lơ lửng, chính điện đổ nát trôi trên hồ, sông hồn, đèn hồn.
 // Vẽ ở nửa cỡ (1 điểm = 2 px trong game). Bố cục ở `bo-cuc-u-hon-dien.ts`.
 import { Tranh, bam, tron } from "../canh-quan/net.mjs";
-import { hop, may, vien } from "./net-chung.mjs";
+import { hop, maiVo, may, vien } from "./net-chung.mjs";
 
 const SA = [0x3a2a24, 0x5c4632, 0x84683f, 0xad8d58, 0xcfb27c, 0xecd9a8]; // sa thạch
 const NGOI = [0x1d1a38, 0x2f2c5a, 0x474480, 0x6a68a8, 0x9a9ad0]; // ngói tím chàm
@@ -9,45 +9,7 @@ const DONG = [0x3f3218, 0x74592a, 0xa98440, 0xd9b765, 0xf6e6a8];
 const HON = [0x3c4fa0, 0x5f86dc, 0x93c8f6, 0xd6f3ff, 0xffffff];
 const MUC = 0x15101c;
 
-/** Mái cong vỡ: `lo` = mức vỡ 0..1 (thủng lỗ, sứt diềm). */
-function mai(t, cx, nua, yMai, yNoc, venh, noc, lo, seed) {
-  for (let x = cx - nua; x <= cx + nua; x++) {
-    const d = Math.abs(x + 0.5 - cx);
-    const s = d / nua;
-    const duoi = Math.round(yMai - venh * s ** 4);
-    const k = Math.max(0, (d - noc) / (nua - noc));
-    const tren = Math.round(yNoc + (duoi - 3 - yNoc) * Math.min(1, k ** 0.62));
-    for (let y = tren; y <= duoi; y++) {
-      const g = bam(Math.floor((x + (y >> 2)) / 4), Math.floor(y / 4), seed);
-      const mep = Math.hypot(
-        (x - cx - nua * 0.5) / (nua * 0.34),
-        (y - (yMai + yNoc) / 2) / ((yMai - yNoc) * 0.62),
-      );
-      if (lo > 0 && mep < 0.75 + g * 0.5 * lo + (lo - 0.5)) continue; // lỗ thủng lớn lệch một bên
-      if (lo > 0 && g > 1 - lo * 0.1) continue;
-      const v = (y - tren) / Math.max(1, duoi - tren);
-      const song = (((x - cx) % 4) + 4) % 4;
-      let c = NGOI[song < 1 ? 0 : song < 2 ? 3 : 2];
-      if (v > 0.55 && song >= 1) c = NGOI[song < 2 ? 2 : 1];
-      if (y === duoi) c = DONG[1];
-      else if (y === duoi - 1) c = song < 2 && song >= 1 ? DONG[4] : DONG[2];
-      else if (y === tren) c = DONG[2];
-      t.px(x, y, c);
-    }
-  }
-  for (const h of [-1, 1]) {
-    const x = cx + h * nua;
-    const y = yMai - venh;
-    t.net(
-      [
-        [x, y],
-        [x + h * 2, y - 2],
-        [x + h * 2, y - 5],
-      ],
-      DONG[3],
-    );
-  }
-}
+const mai = (t, ...a) => maiVo(t, { NGOI, DONG }, ...a);
 
 /** Gạch sa thạch: mạch so le, sáng trên-trái. */
 const gach = (seed) => (x, y) => {
