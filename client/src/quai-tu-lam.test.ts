@@ -766,7 +766,7 @@ describe("lệnh xem thử", () => {
     expect(img["Q-03-ho-truoc-sau"]!.w).toBe((48 + 2) * 4 * 8 + 16);
   });
 
-  it("tờ CỠ THẬT (#1842): 20 NPC (kể cả bảng cáo thị) + mọi quái tự làm trên ô cỏ / ô đá, khối x1 rồi khối x2; hàng dưới mỗi nền là bản TỰ LÀM đúng từng điểm thân", () => {
+  it("tờ CỠ THẬT (#1842): 28 NPC (kể cả bảng cáo thị) + mọi quái tự làm trên ô cỏ / ô đá, khối x1 rồi khối x2; hàng dưới mỗi nền là bản TỰ LÀM đúng từng điểm thân", () => {
     const p = img["co-that-npc-quai"]!;
     const CELL = 56;
     const ids = [
@@ -787,7 +787,7 @@ describe("lệnh xem thử", () => {
       "thuong_nguyet_lang",
       "ngan_nguyet_lang",
     ];
-    const cols = 20 + ids.length;
+    const cols = 28 + ids.length;
     expect([p.w, p.h]).toEqual([cols * CELL * 2, CELL * 4 + CELL * 8]);
     ids.forEach((id, k) => {
       for (const [ten, row] of [
@@ -796,7 +796,7 @@ describe("lệnh xem thử", () => {
       ] as const) {
         const f = img[`${id}-${ten}-0`]!;
         for (const band of [0, 1]) {
-          const ox = (20 + k) * CELL + Math.floor((CELL - f.w) / 2);
+          const ox = (28 + k) * CELL + Math.floor((CELL - f.w) / 2);
           const oy = band * CELL * 2 + row * CELL + (CELL - f.h);
           let n = 0;
           for (let y = 0; y < f.h; y++)
@@ -951,25 +951,44 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
       "HAT-01",
       "KK-01",
       "NPC-01",
+      "NPC-01-DT",
       "NPC-02",
+      "NPC-02-DT",
       "NPC-03",
+      "NPC-03-DT",
       "NPC-04",
       "NPC-05",
+      "NPC-05-DT",
       "NPC-06",
+      "NPC-06-DT",
       "NPC-07",
+      "NPC-07-DT",
       "NPC-08",
+      "NPC-08-DT",
       "NPC-09",
+      "NPC-09-DT",
       "NPC-10",
+      "NPC-10-DT",
       "NPC-11",
+      "NPC-11-DT",
       "NPC-12",
+      "NPC-12-DT",
       "NPC-13",
+      "NPC-13-DT",
       "NPC-14",
+      "NPC-14-DT",
       "NPC-15",
+      "NPC-15-DT",
       "NPC-16",
+      "NPC-16-DT",
       "NPC-17",
+      "NPC-17-DT",
       "NPC-18",
+      "NPC-18-DT",
       "NPC-19",
+      "NPC-19-DT",
       "NPC-20",
+      "NPC-20-DT",
       "NPC-21",
       "NPC-22",
       "NPC-23",

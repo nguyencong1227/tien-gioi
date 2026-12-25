@@ -2,6 +2,7 @@
 // Tên món theo `docs/NGOAI_TRANG_DE_XUAT.md` (phần của D). `COSMETICS` CHƯA có mục nào của ô này nên mã 1-6 là ĐỀ XUẤT; tờ đã vào gói game, chờ `COSMETICS` có món.
 // Cả sáu món dùng MỘT vị trí lớp: ngay DƯỚI `hairFront` (trên áo, áo choàng và mặt; dưới mái tóc nên mặt nạ luồn dưới tóc mái).
 import { drawHead, headHalf, HOLE, Layer, lerp, RAMP } from "./layers.mjs";
+import { phatTheoToc } from "./toc.mjs";
 
 export const PHU_KIEN = {
   1: { ten: "Ngọc bội thanh tâm", id: "acc_ngoc_boi" },
@@ -91,7 +92,7 @@ export function phuKienLayer(S, J, ma) {
 
   if (ma === "2") {
     // dải lụa: vắt qua lưng, choàng ngoài hai khuỷu tay, hai đuôi bay; đuôi phất theo nhịp tóc và theo bước chạy
-    const phat = (J.pose.hair ? 1.4 : 0) * k;
+    const phat = 1.4 * phatTheoToc(J.pose.hair) * k;
     const buoc = Math.min(5 * k, Math.abs(J.legR.ankle.x - J.legL.ankle.x) * 0.25);
     const kep = (x) => Math.max(3, Math.min(S.W - 4, x));
     const day = S.ground - 5 * k;
@@ -254,7 +255,7 @@ export function phuKienLayer(S, J, ma) {
             80,
           );
       const dai = Math.round(11 * k);
-      const pha = (J.pose.hair ? 1.2 : 0) + (s > 0 ? 0.6 : 0);
+      const pha = 1.2 * phatTheoToc(J.pose.hair) + (s > 0 ? 0.6 : 0);
       for (let i = 0; i < dai; i++) {
         const x = c.x + s * (r + i * 0.55) + Math.sin(i * 0.8 + pha) * 0.9;
         const y = c.y + i * 0.75;

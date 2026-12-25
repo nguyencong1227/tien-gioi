@@ -17,8 +17,10 @@ import { HU_HOA_2 } from "./hu-hoa-2.mjs";
 import { HU_CUOI } from "./hu-cuoi.mjs";
 import { HU_LOI_AM } from "./hu-loi-am.mjs";
 import { HU_LOI_AM_2 } from "./hu-loi-am-2.mjs";
+import { HU_HOA_THAN } from "./hu-hoa-than.mjs";
 import { HU_KIM } from "./hu-kim.mjs";
 import { HU_MOC } from "./hu-moc.mjs";
+import { HU_NHAP_MON } from "./hu-nhap-mon.mjs";
 import { HU_THO } from "./hu-tho.mjs";
 import { HU_THUY_HOA } from "./hu-thuy-hoa.mjs";
 import { HU_VO_SAC } from "./hu-vo-sac.mjs";
@@ -463,6 +465,8 @@ export const HU_RIENG = {
   ...HU_LOI_AM,
   ...HU_LOI_AM_2,
   ...HU_VO_SAC,
+  ...HU_NHAP_MON,
+  ...HU_HOA_THAN,
 };
 export const HU_RIENG_NGAY = "2026-12-24";
 
@@ -477,5 +481,5 @@ export const HU_TAT_CA = Object.fromEntries([
       khung: (k) => veHieuUng(v.hinh, v.he, k),
     },
   ]),
-  ...Object.entries(HU_RIENG).map(([ma, v]) => [ma, { ...v, ngay: HU_RIENG_NGAY, khung: v.ve }]),
+  ...Object.entries(HU_RIENG).map(([ma, v]) => [ma, { ngay: HU_RIENG_NGAY, ...v, khung: v.ve }]),
 ]);
