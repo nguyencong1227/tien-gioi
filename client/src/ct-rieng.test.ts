@@ -1013,5 +1013,21 @@ describe("hai trùm sói: nét nhận dạng từng chiêu", () => {
     expect(Math.max(...pha)).toBeGreaterThan(0.95);
     for (const i of [1, 2, 3]) expect(pha[i]!).toBeGreaterThan(pha[i - 1]! + 0.1);
     for (const i of [5, 6, 7]) expect(pha[i]!).toBeLessThan(pha[i - 1]!);
+    // trăng lên sáng bên phải, trăng tàn sáng bên trái
+    for (const [i, ben] of [
+      [2, 1],
+      [6, -1],
+    ] as const) {
+      const g = -Math.PI / 2 + 0.32 + (i / 8) * Math.PI * 2;
+      const [cx, cy] = [127 + Math.cos(g) * 104, 127 + Math.sin(g) * 104];
+      const sang = loc(
+        f,
+        ([r], a, x, y) => a > 200 && r > 130 && Math.hypot(x + 0.5 - cx, y + 0.5 - cy) < 9,
+      );
+      expect(
+        (tb(sang.map((q) => q[0] + 0.5)) - cx) * ben,
+        `bên sáng của trăng ${i}`,
+      ).toBeGreaterThan(2);
+    }
   });
 });
