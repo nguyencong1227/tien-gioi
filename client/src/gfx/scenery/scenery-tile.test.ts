@@ -496,16 +496,17 @@ describe.each(REAL_MAPS)("gói thật `%s`", (mapId) => {
       expect(cells, `${p.kind.id} có cells trong gói`).toHaveLength(p.kind.w * p.kind.d);
       for (const c of cells) expect(c).toBeGreaterThanOrEqual(grid.baseRows * grid.columns);
     }
-    // một ô che không chặn: CHỈ đá tảng đó giữ Image, mọi đá khác vẫn là ô
-    const first = big[0]!;
+    // một ô che không chặn: CHỈ đá tảng che ô đó giữ Image, mọi đá khác (kể cả đá 2x1 / 1x2 không chạm tới ô đó) vẫn là ô
+    const first = big.find((p) => p.kind.w === 2 && p.kind.d === 2)!;
+    const cham = big.filter((p) => p.kind.w === 2 && p.kind.d === 2);
     const some = planRocks(
       placed,
       data.catalog.frames,
       grid,
       (x, y) => !(x === first.x + 1 && y === first.y + 1),
     );
-    expect(some.images).toEqual(big);
-    expect(some.tiledRocks).toBe(small.length);
+    expect(some.images).toEqual(cham);
+    expect(some.tiledRocks).toBe(placed.length - cham.length);
     // `blockingScenes` nhận cả hai dạng; kiểm một lần tên hàm còn đúng nghĩa
     expect(blockingScenes({ objects: big, floor: small } as never)).toHaveLength(placed.length);
   });

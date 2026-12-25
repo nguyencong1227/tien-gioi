@@ -91,14 +91,17 @@ import { npcSpotsOf } from "../gfx/scenery/scenery-place";
 import {
   planFloorTiles,
   planRocks,
+  planTallTiles,
   type GridTile,
   type TileGrid,
 } from "../gfx/scenery/scenery-tile";
 import { sceneryMode, tempCatalog, type TempLook } from "../gfx/scenery/scenery-temp";
 import { planSceneryFx, sceneryFxEnabled, type FxEmitter } from "../gfx/scenery/scenery-fx";
+import { hash01 } from "../gfx/map-decor";
 import { sceneryAwaitingApproval } from "../gfx/scenery/scenery-approval";
 import {
   TreeSpriteCache,
+  treeJitter,
   blockingScenes,
   frameInsideImage,
   occluderOfImage,
@@ -851,6 +854,8 @@ export class WorldScene extends Phaser.Scene {
     looks: ReadonlyMap<string, TempLook>;
     /** Khung của catalog (khung thật của tờ cảnh quan nếu gói có, L4). */
     frames: ReadonlyMap<string, SceneryFrame>;
+    /** Phần thêm của bản đồ vẽ riêng (mục 96): khóm cỏ cao và xê dịch cây. */
+    extra: { tall?: readonly string[]; jitter: boolean; noFlip?: boolean };
     mapId: string;
     startedAt: number;
   };
@@ -899,6 +904,9 @@ export class WorldScene extends Phaser.Scene {
     thamPending?: number;
     thamOccupied?: number;
     thamUndrawable?: number;
+    /** Bản đồ vẽ riêng (mục 96): số cảnh không chặn vẽ bằng sprite, số ô cỏ cao đã đổi hình. */
+    free?: number;
+    tallTiles?: number;
     /** Hiệu ứng thêm (#2628, `?sceneryfx`, mặc định BẬT): các bộ hạt đang chạy và số lần đã phát (vắng khi cờ tắt). */
     fx?: { emitters: readonly FxEmitter[]; played: number };
   };
@@ -1807,6 +1815,11 @@ export class WorldScene extends Phaser.Scene {
       ),
       looks: tc.looks,
       frames: tc.catalog.frames,
+      extra: {
+        tall: tc.catalog.tall,
+        jitter: tc.catalog.jitter === true,
+        noFlip: tc.catalog.noFlip,
+      },
       mapId: id,
       startedAt: this.time.now,
     };
@@ -1848,7 +1861,7 @@ export class WorldScene extends Phaser.Scene {
     if (this.time.now - run.startedAt < SCENERY_APPLY_DELAY_MS) return; // sau tween làm mờ chuyển bản đồ (đang chạy trên cây mặc định)
     this.sceneryRun = undefined;
     if (this.map.def.id !== run.mapId || !this.visualMap) return;
-    this.applyScenery(run.job.result!, run.looks, run.frames, run.job);
+    this.applyScenery(run.job.result!, run.looks, run.frames, run.job, run.extra);
   }
 
   /** Dựng các bộ hạt thêm từ `set.fx` (#2628): trừ khi `?sceneryfx=0`; số bộ theo bậc (`planSceneryFx`: Thấp 0, Vừa 1, Cao / Rất cao 2). Rỗng thì để `sceneryFx = null`. */
@@ -1869,6 +1882,7 @@ export class WorldScene extends Phaser.Scene {
     looks: ReadonlyMap<string, TempLook>,
     frames: ReadonlyMap<string, SceneryFrame>,
     job: SceneryJob,
+    extra: { tall?: readonly string[]; jitter: boolean; noFlip?: boolean },
   ) {
     const t0 = performance.now();
     const key = visualTextureKey(mapArtId(this.map.def.id));
@@ -1932,8 +1946,17 @@ export class WorldScene extends Phaser.Scene {
       (x, y) => vm.decor[y * vm.width + x] === 0,
     );
     try {
-      const made = this.createSceneryTrees(set, looks, frames, key, fresh, plan.images);
+      const made = this.createSceneryTrees(
+        set,
+        looks,
+        frames,
+        key,
+        fresh,
+        plan.images,
+        extra.jitter,
+      );
       st.realFrames = made.real;
+      st.free = made.free;
       st.rocks = made.rocks + plan.tiledRocks;
       st.rockTiles = plan.tiledRocks;
       st.rockTileCells = plan.tiles.length;
@@ -1965,8 +1988,24 @@ export class WorldScene extends Phaser.Scene {
       this.putGridTiles(plan.tiles);
     }
     st.putMs = performance.now() - tp; // riêng thời gian ghi ô ĐÁ (A hỏi ở #2261: không để `putTileAt` từng ô ăn thời gian khung đầu); thảm ghi dần ở `stepScenery`
-    this.pendingGridTiles = tham.tiles.slice();
-    st.thamPending = tham.tiles.length;
+    // Khóm cỏ cao (mục 96): thay HÌNH bụi mặc định ở ô cỏ cao, ô logic không đổi; ghi dần cùng thảm
+    const seed = this.map.def.seed | 0;
+    const tall = planTallTiles(
+      extra.tall,
+      frames,
+      grid,
+      vm.width,
+      vm.height,
+      (x, y) => {
+        const i = y * vm.width + x;
+        return this.map.tiles[i] === T.TallGrass && vm.decor[i] !== 0;
+      },
+      (x, y) => hash01(seed, x, y, 0x72),
+      extra.noFlip,
+    );
+    st.tallTiles = tall.length;
+    this.pendingGridTiles = [...tham.tiles, ...tall];
+    st.thamPending = this.pendingGridTiles.length;
     st.thamTiles = tham.tiles.length;
     st.thamOccupied = tham.occupied;
     st.thamUndrawable = tham.undrawable;
@@ -2027,7 +2066,8 @@ export class WorldScene extends Phaser.Scene {
     key: string,
     out: Phaser.GameObjects.Image[],
     rocks: readonly PlacedScenery[],
-  ): { real: number; rocks: number } {
+    jitter: boolean,
+  ): { real: number; rocks: number; free: number } {
     const tex = this.textures.get(key);
     const src = tex.source[0];
     const specs = new TreeSpriteCache(frames, looks);
@@ -2048,18 +2088,28 @@ export class WorldScene extends Phaser.Scene {
       // gốc ở giữa đáy khuôn chân; độ sâu = y của gốc như mọi thực thể
       const x = (p.x + p.kind.w / 2) * TILE;
       const y = (p.y + p.kind.d) * TILE - sp.baseInset;
+      // bản đồ vẽ riêng: xê dịch cây (bội của 2 px để giữ lưới điểm ảnh của hình phóng x2) cho rừng khỏi thẳng hàng; va chạm vẫn theo ô
+      const [dx, dy] = jitter ? treeJitter(p) : [0, 0];
+      // cảnh không chặn nằm sát đất (cầu, cây đổ): trên lớp ô và lớp nước lấp lánh (-8: đốm nước không chạy trên ván cầu), DƯỚI mọi thực thể
+      const flat = !p.kind.blocks && p.kind.height < 2;
       const im = this.add
-        .image(x, y, key, frame)
+        .image(x + dx, y + dy, key, frame)
         .setOrigin(spriteOriginX(sp.originX, p.flip), sp.originY)
         .setScale((TILE / VISUAL_TILE) * sp.scale)
         .setFlipX(p.flip)
-        .setDepth(y);
+        .setDepth(flat ? -7.9 : y + dy);
       out.push(im);
       if (sp.tint !== undefined) im.setTint(sp.tint);
     };
     for (const p of set.objects) if (p.kind.group === "cay") make(p);
     for (const p of rocks) make(p);
-    return { real, rocks: rocks.length };
+    let free = 0;
+    for (const p of set.floor)
+      if (p.kind.free === true) {
+        make(p);
+        free++;
+      }
+    return { real, rocks: rocks.length, free };
   }
 
   /**

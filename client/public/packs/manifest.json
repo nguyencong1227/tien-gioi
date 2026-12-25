@@ -891,13 +891,13 @@
       "files": [
         {
           "path": "map-am_suong/scenery.json",
-          "bytes": 18675,
-          "sha256": "fb5ae832ca0f992ff61efa6345087de9c53985ced567c047dc106a123e3db37e"
+          "bytes": 39868,
+          "sha256": "716824f7561f44dd80a1377bbe91c13bc6d29ed0415e2d70777d3815a6419c0f"
         },
         {
           "path": "map-am_suong/tileset_world.png",
-          "bytes": 36538,
-          "sha256": "8f8d51a11c683050567b8e8fb1934f4ae594b831882608decce55034316075ff"
+          "bytes": 45563,
+          "sha256": "840c7aa783b8454eeda5a05579373cacd7be732a639e485f8cc5b97b8736fb77"
         },
         {
           "path": "map-am_suong/visual.json",
@@ -905,7 +905,30 @@
           "sha256": "5ba1cb52022615b3fba01814c3076f8cb498256b27c7142711ba4d6af5032465"
         }
       ],
-      "bytes": 181109
+      "bytes": 211327
+    },
+    {
+      "id": "map:bi_canh_linh_hu",
+      "kind": "map",
+      "mapId": "bi_canh_linh_hu",
+      "files": [
+        {
+          "path": "map-bi_canh_linh_hu/scenery.json",
+          "bytes": 35768,
+          "sha256": "c2f530abc293570e07c696771d70962edd00771d1ed47610b5b411c5badf1a5a"
+        },
+        {
+          "path": "map-bi_canh_linh_hu/tileset_world.png",
+          "bytes": 36292,
+          "sha256": "e9ac235f1f54f3e81e80b7c33b07aeda94a25fba8eb4d33867350d9efb874f52"
+        },
+        {
+          "path": "map-bi_canh_linh_hu/visual.json",
+          "bytes": 35903,
+          "sha256": "644428413baf264c9d6f81145cd19aef6da0b22e79bd4c022f6626a5d8483e7e"
+        }
+      ],
+      "bytes": 107963
     },
     {
       "id": "map:hac_phong",
@@ -914,13 +937,13 @@
       "files": [
         {
           "path": "map-hac_phong/scenery.json",
-          "bytes": 18196,
-          "sha256": "01c0841a6c002d459665004d96a5f0463a62c52e2bd2dd43eb54f38e8536a55a"
+          "bytes": 39594,
+          "sha256": "097c061b8815b6c60dc4d0fbf95cf1eb52b4ab2664a2ad71b515ae6d03a10b8f"
         },
         {
           "path": "map-hac_phong/tileset_world.png",
-          "bytes": 37028,
-          "sha256": "5cca8b1c36148c621ca7bb44d58ff8dc124e6869ec2de6d7388eb268084b3ac7"
+          "bytes": 40198,
+          "sha256": "8b3e37fa82a1e569c98caab58a42d262006dc20541087c35fdd0c641b4126d24"
         },
         {
           "path": "map-hac_phong/visual.json",
@@ -928,7 +951,7 @@
           "sha256": "215fdc7a6866a11e259a07da16654479c5bb0de195ce92d27b138ff961ecbb0a"
         }
       ],
-      "bytes": 165247
+      "bytes": 189815
     },
     {
       "id": "map:han_van",
@@ -937,13 +960,13 @@
       "files": [
         {
           "path": "map-han_van/scenery.json",
-          "bytes": 17675,
-          "sha256": "435e4758b813b586849d6abb409efd1974a6086ed539604085d0899fbf742a2b"
+          "bytes": 37973,
+          "sha256": "4858cf334958f30d2632c13d60f30d8ad4ad450429d6cb4f220147c408eaceb9"
         },
         {
           "path": "map-han_van/tileset_world.png",
-          "bytes": 35678,
-          "sha256": "214bf54a0b3a6b35fba1f74c9c4b3909cdd3342ff3cc673698455b38fa9f6b8c"
+          "bytes": 38734,
+          "sha256": "71f9614a822e49d05f785b3cbd2aa6c469dc1cf2e84f379e30b2cc3932af5b6b"
         },
         {
           "path": "map-han_van/visual.json",
@@ -951,7 +974,7 @@
           "sha256": "d1975aec884f726b18b1ad6fd4e8f858eb612073bfb24e88f9539531908892dd"
         }
       ],
-      "bytes": 199407
+      "bytes": 222761
     },
     {
       "id": "map:ho_lam_hai",
@@ -960,13 +983,13 @@
       "files": [
         {
           "path": "map-ho_lam_hai/scenery.json",
-          "bytes": 19229,
-          "sha256": "3c2782f862782fc2bcaa2ddf1efdcb83fe450d8693c4983b7bc81ca83eb01a9a"
+          "bytes": 48655,
+          "sha256": "5acc722699dde177f9bac1f416e73f7103026df4d042a823415c45503d4bea74"
         },
         {
           "path": "map-ho_lam_hai/tileset_world.png",
-          "bytes": 36975,
-          "sha256": "9259d80cf3758e6a1cd890a536fb02de6db566634649f35a70248d7f8c88962a"
+          "bytes": 54194,
+          "sha256": "d2ae8a252af71ebc8f06b839f63eec29ac4641a27537a0364bb3c6923b031a87"
         },
         {
           "path": "map-ho_lam_hai/visual.json",
@@ -974,7 +997,7 @@
           "sha256": "83170da391222fd0d8ae73d18ed8956e24a4836fbd72368cdcf447c9adf51123"
         }
       ],
-      "bytes": 185103
+      "bytes": 231748
     },
     {
       "id": "map:kiem_trach",
@@ -983,13 +1006,13 @@
       "files": [
         {
           "path": "map-kiem_trach/scenery.json",
-          "bytes": 21345,
-          "sha256": "ef699b1f30a0387d821cce1ffc8a48a8cead949d85f0166a5691cf14348b01c4"
+          "bytes": 44372,
+          "sha256": "42b88ce4ee21f1c474fe4f974b0839f1a6b7399f2f0af2d2f404fbd9451efa8c"
         },
         {
           "path": "map-kiem_trach/tileset_world.png",
-          "bytes": 39665,
-          "sha256": "122fa46e7b66d757e68f4cbadaf42396ea6f06d9864469c6e14d270392944aeb"
+          "bytes": 44445,
+          "sha256": "1d79db72475c8a71ca5b6d3246e2fb9eb01567b449d6fec7b2a113e9bedb4e95"
         },
         {
           "path": "map-kiem_trach/visual.json",
@@ -997,7 +1020,7 @@
           "sha256": "62804ad774d35f897e3eded4901822e4a2ddfd5824387984b7bc2d1e54e10128"
         }
       ],
-      "bytes": 190598
+      "bytes": 218405
     },
     {
       "id": "map:lac_ha",
@@ -1006,13 +1029,13 @@
       "files": [
         {
           "path": "map-lac_ha/scenery.json",
-          "bytes": 17819,
-          "sha256": "3539a0febd113321adacf3f013262b43bcb0b5c7173db5d28d27e89e800e9c8d"
+          "bytes": 40211,
+          "sha256": "bcc5d2057f1f6f28d00b01b65af57d2b06149c5a9c5da521624874fcc6fda9b1"
         },
         {
           "path": "map-lac_ha/tileset_world.png",
-          "bytes": 31779,
-          "sha256": "1abf7237291fbd8e7768137ed249ae9b5ac4336007991737ef460ff11ff71c4e"
+          "bytes": 45316,
+          "sha256": "3b875d19dad7891413830acc9c5c67b50574b0da34c1af0e4e8a5cf25ea85cea"
         },
         {
           "path": "map-lac_ha/visual.json",
@@ -1020,7 +1043,7 @@
           "sha256": "215e64a7c48bd21dc59513f1fe190cc54d033c188aee9d1cb2bafcfccc04adca"
         }
       ],
-      "bytes": 132004
+      "bytes": 167933
     },
     {
       "id": "map:lang_hoang",
@@ -1029,13 +1052,13 @@
       "files": [
         {
           "path": "map-lang_hoang/scenery.json",
-          "bytes": 18419,
-          "sha256": "4ccedcb7d3b938ed898680e33f0eaf8c5afc10963b38314dc7580ea976e28845"
+          "bytes": 39220,
+          "sha256": "6eb4a7f2db3c78d18d95224607e48404926e7a83b019803a190f66c8da841845"
         },
         {
           "path": "map-lang_hoang/tileset_world.png",
-          "bytes": 35712,
-          "sha256": "d71243736edf163c79df7d4d16cbf9cd328a57fb5ae7c160b5c313410efe4559"
+          "bytes": 38536,
+          "sha256": "20c22b0b17d8abe698a0e9bf92f0cac96030c5184071c19cdec8caa24a23a51f"
         },
         {
           "path": "map-lang_hoang/visual.json",
@@ -1043,7 +1066,7 @@
           "sha256": "d74dcb175ede6cc8791da76aafc70ab788b04e04346d00bbdfee515dca92fd57"
         }
       ],
-      "bytes": 180394
+      "bytes": 204019
     },
     {
       "id": "map:liet_ho_hoang",
@@ -1052,13 +1075,13 @@
       "files": [
         {
           "path": "map-liet_ho_hoang/scenery.json",
-          "bytes": 17422,
-          "sha256": "83f1fff65fe96ada4456939da57d6a89f139a400c3ce954a63813eb23873b13a"
+          "bytes": 47974,
+          "sha256": "38b161345360b5c9d1f4e13dd6ae153efdd5e114625742fb2b5d8105a67ab913"
         },
         {
           "path": "map-liet_ho_hoang/tileset_world.png",
-          "bytes": 35453,
-          "sha256": "2a6b2af75e4e271371ff9bb1b35b4fb531cf83ed9b9b3f46a7134a9f8beea3d7"
+          "bytes": 57000,
+          "sha256": "48303acd9f45eeedcf2f08e8e02d3db432da7db7b6c2285b9d07d4b92399dc67"
         },
         {
           "path": "map-liet_ho_hoang/visual.json",
@@ -1066,7 +1089,7 @@
           "sha256": "db77c3185c69ec04f6c8970d6a6eae3b7bc0d3c2a93ff27a9d4e57d4340cd95d"
         }
       ],
-      "bytes": 182151
+      "bytes": 234250
     },
     {
       "id": "map:linh_vien_son",
@@ -1075,13 +1098,13 @@
       "files": [
         {
           "path": "map-linh_vien_son/scenery.json",
-          "bytes": 17296,
-          "sha256": "5683dce6c025acc6c3b647c6cf6db7655e63ba36118650b9b113091fba255c1d"
+          "bytes": 47331,
+          "sha256": "7a5e530673b04b43363e35a2da218d50b4c8d8865a8bf8135babb4ede1abd82b"
         },
         {
           "path": "map-linh_vien_son/tileset_world.png",
-          "bytes": 35380,
-          "sha256": "aad145817e9ed2d5502eb9cafdba819cd52b8ad0582926cfbf671eb18d8499df"
+          "bytes": 55266,
+          "sha256": "1b332c3dd7816595343d2e971bd7d1a46a7cb39ad9e17488f82a95eb44cf7e9e"
         },
         {
           "path": "map-linh_vien_son/visual.json",
@@ -1089,7 +1112,7 @@
           "sha256": "a134ae481cfad3445adda9d5cfa0586e4a7c44b2e18162f7b109a24bfde1a6cf"
         }
       ],
-      "bytes": 182697
+      "bytes": 232618
     },
     {
       "id": "map:ma_xa_hoang",
@@ -1098,13 +1121,13 @@
       "files": [
         {
           "path": "map-ma_xa_hoang/scenery.json",
-          "bytes": 18744,
-          "sha256": "af582df996a58130f7e3b5a254adb98998e06827e1a2af3af703a3d96f7cacfd"
+          "bytes": 39508,
+          "sha256": "160581a53a3f1dcae69f981bed72f966c7d70e56ebb5edea1f5f84cfadf2bd0b"
         },
         {
           "path": "map-ma_xa_hoang/tileset_world.png",
-          "bytes": 35744,
-          "sha256": "ea409e83222d2d70cff6af8abbedceec520a751b2428b92e0016150840cc6877"
+          "bytes": 39454,
+          "sha256": "733dea993467a6fc78d9fb09cce2da43473efda7a904ae4997e344e529659944"
         },
         {
           "path": "map-ma_xa_hoang/visual.json",
@@ -1112,7 +1135,7 @@
           "sha256": "2c043a5cfdde59cb6790738700df544c08854edd29c3ae8dcd352e9b3ea254e7"
         }
       ],
-      "bytes": 181652
+      "bytes": 206126
     },
     {
       "id": "map:thien_mon_ha",
@@ -1121,13 +1144,13 @@
       "files": [
         {
           "path": "map-thien_mon_ha/scenery.json",
-          "bytes": 20121,
-          "sha256": "cea61712989f871bafdd5a7ff388fd5d07b3e0420253b8feb5c8bf29d2fd6d13"
+          "bytes": 41790,
+          "sha256": "7002dbf37ec8babb125d335fc385ad704c2484522c20a5cb4b3a4f79ea808907"
         },
         {
           "path": "map-thien_mon_ha/tileset_world.png",
-          "bytes": 36157,
-          "sha256": "a50aff701a240eed54cb3f8af470adcdcd221c2cea3b1e906825a231bb2f7404"
+          "bytes": 42388,
+          "sha256": "3d414e558444e4ed417eb7fbeda2cb0d25d3ff8c0fff100968918f39f98b3672"
         },
         {
           "path": "map-thien_mon_ha/visual.json",
@@ -1135,7 +1158,7 @@
           "sha256": "b1966996e8a3b8fd14c1851ddc69728e759a3702bae49b89efffa9c345d9ac20"
         }
       ],
-      "bytes": 181603
+      "bytes": 209503
     },
     {
       "id": "map:trieu_khu",
@@ -1144,13 +1167,13 @@
       "files": [
         {
           "path": "map-trieu_khu/scenery.json",
-          "bytes": 21663,
-          "sha256": "100cfc3d9facb48110c1625568601f72c9d65d5e4b08e7c9d52da7ea9596225b"
+          "bytes": 44309,
+          "sha256": "3185dcc46fa8ec5073fe2743705fb7f02e49106287b7cdbfbf24cb1bfcfc5fe3"
         },
         {
           "path": "map-trieu_khu/tileset_world.png",
-          "bytes": 40961,
-          "sha256": "2841d8ec3625b69698c0cd7e02b28f10021d3a76d186619f49fadd0ae74d2fda"
+          "bytes": 51284,
+          "sha256": "1856dc49f779261e61813ce8757009d83db174206c2c0580ba2b32560245fa72"
         },
         {
           "path": "map-trieu_khu/visual.json",
@@ -1158,7 +1181,7 @@
           "sha256": "3507825499d6ee14ac7ca4e0fbf8d0213971560818df7391b744ca04c427c10c"
         }
       ],
-      "bytes": 189365
+      "bytes": 222334
     },
     {
       "id": "map:u_hon_dien",
@@ -1167,13 +1190,13 @@
       "files": [
         {
           "path": "map-u_hon_dien/scenery.json",
-          "bytes": 19555,
-          "sha256": "8805f54a175785e8dc8015e52cfff7428ef4a239248fca49349f4410705c210a"
+          "bytes": 41287,
+          "sha256": "f32c6923fc810e2f4cf386f63f38fd6c22918ec8a0327e240d5540fe1e658591"
         },
         {
           "path": "map-u_hon_dien/tileset_world.png",
-          "bytes": 37224,
-          "sha256": "91403e991d9344c53aaf3594ee9c76d0858a2789d53cb8b56390079a293bc7a4"
+          "bytes": 38234,
+          "sha256": "c11e6d76f1092b5ded8835c11cbd3109b957ea717147d6c8c4e4dc0790084426"
         },
         {
           "path": "map-u_hon_dien/visual.json",
@@ -1181,7 +1204,7 @@
           "sha256": "e0f596f5633e17889a80da2de715164b226ac12a4019362a24eb76f060ad2e4e"
         }
       ],
-      "bytes": 184809
+      "bytes": 207551
     },
     {
       "id": "map:u_hung_linh",
@@ -1190,13 +1213,13 @@
       "files": [
         {
           "path": "map-u_hung_linh/scenery.json",
-          "bytes": 17334,
-          "sha256": "5d13eff1823665024280d0e831de868036c331cc2e945d2f3fd094ccc1381763"
+          "bytes": 47159,
+          "sha256": "ab22a52e105b223baa85a43d37305af277eec53c31396e68cf84c8980cc3bee4"
         },
         {
           "path": "map-u_hung_linh/tileset_world.png",
-          "bytes": 37255,
-          "sha256": "e97d060cda28343720aa83b788108eb473de0aebfcf4d0d0e9700c8da27e424b"
+          "bytes": 52507,
+          "sha256": "c98eef61d435a1e6660f94811124926770585684a411793f02664c6211261295"
         },
         {
           "path": "map-u_hung_linh/visual.json",
@@ -1204,7 +1227,7 @@
           "sha256": "71b541a8602cc171af5fbfca4218197278869f8fdc14d77442770277f00c3487"
         }
       ],
-      "bytes": 180738
+      "bytes": 225815
     },
     {
       "id": "map:uy_van",
@@ -1213,13 +1236,13 @@
       "files": [
         {
           "path": "map-uy_van/scenery.json",
-          "bytes": 18317,
-          "sha256": "180d4b589034f159b6d82f15e832a7618f6d3c6764a177befeb780eddfcbb213"
+          "bytes": 37960,
+          "sha256": "7794842c2bb46a852010cef88c085cd97cef741c43cbded52aa8f2845202d682"
         },
         {
           "path": "map-uy_van/tileset_world.png",
-          "bytes": 37867,
-          "sha256": "d6759de337cf88552f0b7f3f88e9249672719d036f6533b994c2d6888fb66d8a"
+          "bytes": 42278,
+          "sha256": "4c2a6def16cb2dbd368173cc67e5203023fca4acc905dd070b293fa76595b7af"
         },
         {
           "path": "map-uy_van/visual.json",
@@ -1227,7 +1250,7 @@
           "sha256": "6d5b9e434855e6ee1c23eea0384638fe33c3023a5f2e1d9f40cd2430233c0eed"
         }
       ],
-      "bytes": 184492
+      "bytes": 208546
     }
   ]
 }
