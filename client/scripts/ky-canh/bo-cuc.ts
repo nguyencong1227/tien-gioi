@@ -65,6 +65,8 @@ export interface Vat {
   readonly y: number;
   readonly dao?: string;
   readonly z?: number;
+  /** Nhún riêng của vật (không theo đảo nào): biên độ px, chu kỳ giây, pha. */
+  readonly nhun?: readonly [number, number, number];
   /** Thuộc mặt đảo / vách / cầu: vẽ ở độ sâu `-6,9 + mat / 100` (trên bóng, dưới hiệu ứng chiêu, cảnh báo đòn và mọi thực thể). */
   readonly mat?: number;
   readonly cap?: number;

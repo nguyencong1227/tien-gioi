@@ -74,10 +74,18 @@ export function dangCua(
 }
 
 export class KyCanhLayer {
-  private readonly ims: { im: Phaser.GameObjects.Image; m: KyCanhVat; n: number; khung: number }[] =
-    [];
+  private readonly ims: {
+    im: Phaser.GameObjects.Image;
+    m: KyCanhVat;
+    n: number;
+    khung: number;
+    dz: number;
+    /** Đã đặt về dáng đứng yên (giảm chuyển động). */
+    yen: boolean;
+    /** Vùng vật có thể nằm trong (đã gồm nhún, trôi, bay vòng): ngoài khung nhìn thì ẩn, không tính, không vẽ. */
+    b: { x0: number; y0: number; x1: number; y1: number };
+  }[] = [];
   private readonly hop = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
-  private dung = false;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -101,13 +109,15 @@ export class KyCanhLayer {
         .setDepth(m.z === "bong" ? ISLAND_SHADOW_DEPTH : m.z === "dat" ? DAT_DEPTH : m.z)
         .setAlpha(m.mo ?? 1);
       if (m.cong) im.setBlendMode("ADD");
-      this.ims.push({ im, m, n: k.o.length, khung: 0 });
       const b = im.getBounds();
-      const [vx, vy] = m.vong ? [Math.abs(m.vong[0]), Math.abs(m.vong[1])] : [0, 0];
-      this.hop.x0 = Math.min(this.hop.x0, b.x - vx - DEM);
-      this.hop.y0 = Math.min(this.hop.y0, b.y - vy - DEM);
-      this.hop.x1 = Math.max(this.hop.x1, b.right + vx + DEM);
-      this.hop.y1 = Math.max(this.hop.y1, b.bottom + vy + DEM);
+      const lx = Math.abs(m.vong?.[0] ?? m.troi?.[0] ?? 0) + 2;
+      const ly = Math.abs(m.vong?.[1] ?? 0) + Math.abs(m.nhun?.[0] ?? 0) + 2;
+      const o = { x0: b.x - lx, y0: b.y - ly, x1: b.right + lx, y1: b.bottom + ly };
+      this.ims.push({ im, m, n: k.o.length, khung: 0, dz: 0, yen: false, b: o });
+      this.hop.x0 = Math.min(this.hop.x0, o.x0 - DEM);
+      this.hop.y0 = Math.min(this.hop.y0, o.y0 - DEM);
+      this.hop.x1 = Math.max(this.hop.x1, o.x1 + DEM);
+      this.hop.y1 = Math.max(this.hop.y1, o.y1 + DEM);
     }
   }
 
@@ -120,15 +130,21 @@ export class KyCanhLayer {
     const v = this.scene.cameras.main.worldView;
     if (v.right < this.hop.x0 || v.x > this.hop.x1 || v.bottom < this.hop.y0 || v.y > this.hop.y1)
       return;
-    if (reduced && this.dung) return;
-    this.dung = reduced;
     for (const o of this.ims) {
+      const thay = v.right > o.b.x0 && v.x < o.b.x1 && v.bottom > o.b.y0 && v.y < o.b.y1;
+      if (o.im.visible !== thay) o.im.setVisible(thay);
+      if (!thay || (reduced && o.yen)) continue;
+      o.yen = reduced;
       const d = dangCua(o.m, o.n, reduced ? 0 : now / 1000);
       // đứng yên: vật bay vòng vẫn nằm rải trên vòng, vật khác về dáng gốc
       if (reduced && !o.m.vong) o.im.setPosition(o.m.x, o.m.y);
       else o.im.setPosition(o.m.x + Math.round(d.dx), o.m.y + Math.round(d.dy));
       if (o.m.z === "bong") o.im.setAlpha(d.mo);
-      if (d.dz !== undefined && typeof o.m.z === "number") o.im.setDepth(o.m.z + d.dz);
+      // đổi độ sâu là xếp lại cả danh sách vẽ: chỉ khi đi qua trước / sau tâm
+      if (d.dz !== undefined && d.dz !== o.dz && typeof o.m.z === "number") {
+        o.dz = d.dz;
+        o.im.setDepth(o.m.z + d.dz);
+      }
       if (d.khung !== o.khung) {
         o.khung = d.khung;
         o.im.setFrame(`${o.m.v}:${d.khung}`, false, false);
