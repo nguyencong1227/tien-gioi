@@ -20,8 +20,7 @@ import { MA_SHOP } from "./shop.mjs";
 import { theLo3, writeLo3TuLam } from "./the-lo-3.mjs";
 import { MA_TOC, tocSau, tocTruoc } from "./toc.mjs";
 
-const { KIEM_LO_3, KIEM_LO_3_MAU, MA_KIEM_LO_3, MA_MAT_LO_3, MA_TOC_LO_3, MAT_LO_3, TOC_LO_3 } =
-  LO3 as any;
+const { KIEM_LO_3, KIEM_LO_3_MAU, MA_KIEM_LO_3, MA_MAT_LO_3, MA_TOC_LO_3, TOC_LO_3 } = LO3 as any;
 const repo = (rel: string) => fileURLToPath(new URL(`../../../${rel}`, import.meta.url));
 const SZ = Object.values(SIZES as Record<string, any>);
 const CO = SZ.map((s) => [s.id, s] as const);
@@ -227,7 +226,7 @@ describe("phụ kiện 11-14", () => {
         const v = ve(S, "12", g, "down");
         expect(Math.min(...ben(v))).toBeGreaterThan(20);
         expect(Math.min(...v.map((q) => q[1]))).toBeLessThan(J.headAnchor.y - S.headR - 2);
-        expect(Math.max(...v.map((q) => q[1]))).toBeLessThan(J.shC.y + 3);
+        expect(Math.max(...v.map((q) => q[1]))).toBeLessThan(J.headAnchor.y + S.headR);
         // 13: sừng vàng cân hai bên trên đầu; đuôi một bên dưới hông
         const r = ve(S, "13", g, "down");
         const sung = ben(cua(r, "GOLD").filter((q) => q[1] < J.headAnchor.y));
