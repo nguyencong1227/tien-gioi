@@ -138,18 +138,11 @@ describe("hai góc chéo vẽ riêng", () => {
         expect(d === "down_right" ? doi.y : -doi.y, `${a} ${d}`).toBeGreaterThan(2);
       }
   });
-  it("tóc và mặt chưa vẽ góc chéo thì báo lỗi, không lặng lẽ vẽ sai", () => {
-    for (const l of [{ toc: 2 }, { mat: 2 }])
-      expect(() =>
-        composeFrame(
-          S,
-          { ...LOOKS.nam, ...l },
-          "up_right",
-          "idle",
-          0,
-          tuThe("idle", 0, "up_right"),
-        ),
-      ).toThrow(/góc chéo/);
+  it("tóc và mặt khác mẫu vẽ đúng hình của chính nó, không lặng lẽ dùng tóc 1 / mặt 1", () => {
+    const ve = (l: object, d: string) =>
+      Buffer.from(composeFrame(S, { ...LOOKS.nam, ...l }, d, "idle", 0, tuThe("idle", 0, d)).data);
+    for (const d of CHEO) expect(ve({ toc: 2 }, d).equals(ve({}, d)), d).toBe(false);
+    expect(ve({ mat: 2 }, "down_right").equals(ve({}, "down_right"))).toBe(false);
   });
 });
 

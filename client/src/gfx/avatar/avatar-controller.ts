@@ -33,7 +33,7 @@ export interface AvatarControllerScene extends SurfaceScene {
 export interface AvatarControllerOptions {
   scene: AvatarControllerScene;
   /** Tài nguyên ghép của ngoại hình `lookKey` (`null` = lớp chưa tải xong). */
-  assets: (lookKey: string) => LookAssets | null;
+  assets: (lookKey: string, state?: AvatarState) => LookAssets | null;
   cell: { w: number; h: number };
   pageW: number;
   pageH: number;
@@ -260,7 +260,7 @@ export class AvatarController {
     this.cache = new AvatarRowCache(
       this.atlas,
       {
-        assets: (k) => o.assets(k),
+        assets: (k, st) => o.assets(k, st),
         write: (key, slot, frames, px) => this.surface.write(key, slot, frames, px),
         evict: (key) => this.dropRow(key),
       },

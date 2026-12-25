@@ -222,13 +222,15 @@ describe("đảo đi lên được (mục 105, docs/THIET_KE_DAO_BAY.md)", () =>
 });
 
 describe("công tắc", () => {
-  it("chưa duyệt thì chỉ `?kycanh=1` mới vẽ; bậc Thấp và bản đồ khác không bao giờ", () => {
-    expect(KY_CANH_APPROVED).toEqual([]);
-    expect(kyCanhWanted("", "thien_mon_ha", "high")).toBe(false);
-    expect(kyCanhWanted("?kycanh=1", "thien_mon_ha", "high")).toBe(true);
+  it("bản đồ đã duyệt (KC-01) vẽ cho mọi người; chưa duyệt thì chỉ `?kycanh=1`; bậc Thấp và bản đồ khác không bao giờ", () => {
+    expect(KY_CANH_APPROVED).toEqual(["thien_mon_ha"]);
+    expect(kyCanhWanted("", "thien_mon_ha", "high")).toBe(true);
+    expect(kyCanhWanted("", "kiem_trach", "high")).toBe(false);
+    expect(kyCanhWanted("?kycanh=1", "kiem_trach", "high")).toBe(true);
     expect(kyCanhWanted("?kycanh=1", "thien_mon_ha", "mid")).toBe(true);
     expect(kyCanhWanted("?kycanh=0", "thien_mon_ha", "high")).toBe(false);
     expect(kyCanhWanted("?kycanh=1", "thien_mon_ha", "low")).toBe(false);
+    expect(kyCanhWanted("", "thien_mon_ha", "low")).toBe(false);
     for (const id of ["lac_ha", "constructor", ""])
       expect(kyCanhWanted("?kycanh=1", id, "high")).toBe(false);
   });
