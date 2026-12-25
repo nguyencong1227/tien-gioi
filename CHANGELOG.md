@@ -5,6 +5,7 @@
 ## [Chưa phát hành] — sau v0.7.2
 
 ### Người chơi
+- **Vùng báo dạng đường vẽ đúng chỗ trúng đòn (A, #3035):** đòn lao của quái và chiêu đường của trùm nay vẽ hai đầu TRÒN như máy chủ tính; trước đó đứng ngoài hình đỏ chữ nhật ở hai đầu mút vẫn dính đòn. Chỉ đổi hình, sát thương và vùng trúng giữ nguyên.
 - **Cảnh quan vẽ lại và địa hình tự nhiên bật cho mọi bản đồ (K, #2965, mục 104):** không cần thêm gì vào địa chỉ. Muốn về như cũ: `?diahinh=0` (nền) và `?scenery=0` (cây, đá). Nước động và vùng ẩn chưa gồm trong đợt này.
 - **Cửa bí cảnh ở Lạc Hà (M, #2941; người dùng duyệt 25/12, mục 106):** vách núi có đôi cánh cửa đá sau lưng Thủ môn Huyền Cơ. Tới gần thì cửa mở, đi xa thì khép. Chỉ là cảnh: vào bí cảnh vẫn nói chuyện với Huyền Cơ.
 - **Dấu nhiệm vụ và đồ rơi có hình mới (M, #2941; người dùng duyệt 25/12, mục 106):** dấu "!" và "?" vàng trên đầu NPC có vệt sáng quét qua, dấu "?" (về trả) to hơn và có tia quay. Đồ rơi nằm trên quầng sáng khác hẳn nhau theo độ hiếm: vành xám, vành lá, pha lê lam, sao tím, đài sen vàng có cột sáng. Bậc đồ hoạ Thấp không vẽ quầng, như trước.
