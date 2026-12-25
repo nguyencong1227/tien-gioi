@@ -193,6 +193,9 @@ describe("Tài liệu rà soát khớp số tệp thật (M6, #411)", () => {
     // `assets/cong/` = sáu tờ cổng theo vùng (VT-01..06, #2941), test `gfx/portal/portal.test.ts` canh từng byte
     const cong = under("assets/cong");
     expect(cong).toHaveLength(6);
+    // `assets/dau/` = dấu nhiệm vụ + quầng đồ rơi (VT-08..14, #2941), test `gfx/mark/mark.test.ts` canh từng byte
+    const dau = under("assets/dau");
+    expect(dau).toHaveLength(7);
     // `assets/ky-canh/` = tờ hình + bố cục kỳ cảnh (#2964), `gen-ky-canh.ts` sinh, test `ky-canh.test.ts` canh từng byte
     const kyCanh = under("assets/ky-canh");
     expect(kyCanh).toHaveLength(4); // hai bản đồ x (png + json)
@@ -205,6 +208,7 @@ describe("Tài liệu rà soát khớp số tệp thật (M6, #411)", () => {
         hu.length +
         cursor.length +
         cong.length +
+        dau.length +
         kyCanh.length +
         3,
     );
