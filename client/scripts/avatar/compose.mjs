@@ -26,6 +26,7 @@ import { CHOANG_TP3, MU_TP3, OUTFITS_TP3 } from "./trang-phuc-3.mjs";
 import { CHOANG_TP4, MU_TP4, OUTFITS_TP4 } from "./trang-phuc-4.mjs";
 import { CHOANG_TP5, MU_TP5, OUTFITS_TP5 } from "./trang-phuc-5.mjs";
 import { CHOANG_TP6, MU_TP6, OUTFITS_TP6 } from "./trang-phuc-6.mjs";
+import { CHOANG_TP7, MU_TP7, OUTFITS_TP7 } from "./trang-phuc-7.mjs";
 
 /** Dải bốn sắc [sáng, gốc, tối, mực] sinh từ MỘT màu gốc (quy ước nhuộm: `docs/art/NGOAI_HINH_LOP.md`). */
 export function rampOf(hex) {
@@ -242,6 +243,7 @@ export function frameLayers(S, look, dir, anim, f, P) {
           OUTFITS_TP4[look.outfit] ??
           OUTFITS_TP5[look.outfit] ??
           OUTFITS_TP6[look.outfit] ??
+          OUTFITS_TP7[look.outfit] ??
           OUTFITS_TB[look.outfit] ??
           OUTFITS_TB2[look.outfit],
       ),
@@ -268,7 +270,8 @@ export function frameLayers(S, look, dir, anim, f, P) {
     CHOANG_TP3[look.choang] ??
     CHOANG_TP4[look.choang] ??
     CHOANG_TP5[look.choang] ??
-    CHOANG_TP6[look.choang]
+    CHOANG_TP6[look.choang] ??
+    CHOANG_TP7[look.choang]
   )
     parts.cloak = { layer: choangLayer(S, J, look.choang), x: 0, y: 0 };
   if (
@@ -277,7 +280,8 @@ export function frameLayers(S, look, dir, anim, f, P) {
     MU_TP3[look.mu] ??
     MU_TP4[look.mu] ??
     MU_TP5[look.mu] ??
-    MU_TP6[look.mu]
+    MU_TP6[look.mu] ??
+    MU_TP7[look.mu]
   ) {
     parts.hat = { layer: muTile(S, dir, look.mu), x: hx, y: hy };
     const cat = hangCatToc(S);
