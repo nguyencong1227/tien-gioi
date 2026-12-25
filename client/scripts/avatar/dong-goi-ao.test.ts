@@ -132,8 +132,9 @@ describe("áo theo tên món TRONG GAME", () => {
         ).toBe(true);
   });
 
-  // Chưa có tick nào: game KHÔNG đổi. Người dùng tick rồi đóng gói thì bỏ ca này (cùng PR đó).
-  it("chưa có tick: danh sách rỗng", () => {
-    expect(bat).toEqual([]);
+  // Người dùng tick NV-03 và AO-04 .. AO-12 ngày 25/12/2026: đủ mười hai áo, mỗi áo hai tờ.
+  it("đủ mười hai áo đã duyệt", () => {
+    expect(new Set(bat).size).toBe(12);
+    expect(bat).toHaveLength(12);
   });
 });

@@ -5,6 +5,8 @@
 ## [Chưa phát hành] — sau v0.7.1
 
 ### Người chơi
+- **Mười hai áo bào có hình riêng khi mặc (I, #2839, người dùng duyệt 25/12):** Thố Nhung Bào, Hắc Hổ Bào, Quy Giáp Bào, Xích Lân Bào, Giao Lân Bào, Bào Huyết Nguyệt... hiện đúng hoạ tiết của món đồ trên nhân vật, thay cho bộ chung theo bậc. Màu nhuộm và ngoại trang vẫn được ưu tiên.
+- **Tám NPC ở Uy Vân Kinh và Bến Vong Xuyên có hình mới (I, #2839, người dùng duyệt 25/12):** Lạc Thanh Sơn, Lỗ Trọng, Đàm bà, Cố Tẫn, Thanh Tố, Tạ Hoài Chu, Mặc Lão Thiết và Hải Lão Thiết.
 - **Năm NPC ở Tuyết Đao Quan có hình mới (I, #2378, người dùng duyệt 25/12):** Đồng Lão Thiết, Ngô Cự, Chu Bách Lượng, Đỗ Thập Tam Nương và Đoan Mộc Thu vẽ lại cùng phong cách với NPC Lạc Hà. Hình của Tống Cẩm Nhi và Cầm Tú cũng đã nằm sẵn trong gói, hai người này xuất hiện khi có dữ liệu NPC (#2003).
 - **73 loài quái có bộ chuyển động mới (J + I, #2824):** quái đứng thở, đi, chạy, đánh, trúng đòn, gục bằng 39 khung hình riêng, chân không trượt đất; mỗi loài còn một động tác riêng (sói tru, hổ rình rồi vồ...). Đồ hoạ bậc Thấp giữ hình cũ; trùm chưa đổi.
 - **Chạm lệch vào viền / khe của hộp menu không còn xuyên xuống thế giới ở màn hẹp (B, #2811, nit của L ở #2739):** ở màn điện thoại (<= 669 px, dùng nút ☰) hộp menu mở ra có nền đặc nhưng chạm vào lề 3 px hay khe 4 px giữa hai nút lại lọt xuống cảnh bên dưới (chọn mục tiêu / đi tới đó) rồi menu tự đóng; nay hộp bắt chạm trọn. Hàng nút nằm ngang (màn rộng) vẫn xuyên chạm để không chặn vùng joystick (#2715).
