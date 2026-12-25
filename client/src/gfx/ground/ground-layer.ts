@@ -104,6 +104,8 @@ export class GroundLayer {
     const over = () => now() >= end;
     for (const c of todo) {
       const key = `${c.cx},${c.cy}`;
+      // vừa xong ở lượt trước của chính vòng này (mảnh dở được làm nốt trước mảnh đứng đầu): vẽ lại là bỏ rơi hình cũ
+      if (this.chunks.has(key)) continue;
       // mảnh dở dang nay ở xa: bỏ, làm mảnh đang cần
       if (
         !this.job ||
