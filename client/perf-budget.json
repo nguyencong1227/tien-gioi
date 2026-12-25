@@ -30,6 +30,10 @@
       "capByTier": { "low": 2, "mid": 12, "high": 24, "ultra": 24 },
       "lowScale": 0.25
     },
+    "trFx": {
+      "_ghiChu": "Dấu hiệu trạng thái TR-01..07 (#2987, người dùng tick 25/12): 7 tờ `assets/fx-tr/<trạng thái>.png` (56 x 44, 4-8 khung, ~0,5 MB RGBA cả bảy) tải LƯỜI vào kho theo bậc, KHÔNG tính vào textureMemoryMb tĩnh (`check:budget` bỏ qua thư mục này khi quét); ca xấu nhất cộng vào VRAM theo bậc = `capByTier[bậc]` tờ LỚN NHẤT nằm cùng lúc, không hạ độ phân giải. Bậc Thấp 0 tờ (giữ chấm cũ trên thanh máu: VRAM Thấp 47,74 / 48 MB), Vừa 4 (dư VRAM Vừa chỉ ~0,5 MB), Cao / Rất cao 7. Số tờ phải khớp `TR_STORE_CAP_BY_TIER` ở `client/src/gfx/fx/tr-store.ts` (`tr-store.test.ts` canh). Thêm tờ TR-08.. (chưa tick) thì đo lại.",
+      "capByTier": { "low": 0, "mid": 4, "high": 7, "ultra": 7 }
+    },
     "ground": {
       "_ghiChu": "Nền bản đồ tự nhiên (mục 100): các mảnh vẽ lúc chạy quanh camera, cộng vào ca xấu nhất. Số đo = mọi mảnh của khung nhìn lớn nhất (VIEW_MAX_W x VIEW_MAX_H, gfx/scale.ts) + vành + mảnh dư; bậc Thấp và Vừa nửa độ phân giải. 25/12 (A, #2963): bậc Thấp khai 6 (ca xấu nhất đo được 94 mảnh = 5,97 MB, trước khai dư 6,5) để tờ cảnh quan cao hơn (mục 104) vừa trần 48 MB: Thấp còn ~47,7 / 48, gần sát, thêm tài sản tĩnh phải đo lại. `ground.test.ts` đỏ nếu lớp nền dùng nhiều hơn mức khai ở đây.",
       "maxMbByTier": { "low": 6, "mid": 6.5, "high": 25, "ultra": 25 }
