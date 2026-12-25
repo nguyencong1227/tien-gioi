@@ -21,7 +21,9 @@ export const dau = (L, x, y, hang, bang, parts = THAN) =>
   );
 /** Tâm vạt ở hàng `y` (nhìn ngang thì lệch về mép trước). */
 export const tamVat = (rows, J) => {
-  const m = new Map(rows.map(([y, lo, hi]) => [y, lerp(lo, hi, J.dir === "right" ? 0.62 : 0.5)]));
+  const m = new Map(
+    rows.map(([y, lo, hi]) => [y, lerp(lo, hi, J.dir === "right" ? 0.62 : (J.lechVat ?? 0.5))]),
+  );
   return (y) => Math.round(m.get(y) ?? J.hipC.x);
 };
 /** Vạt dài: càng xoè thì `len` càng ngắn để gấu dừng ở mu bàn chân. */
