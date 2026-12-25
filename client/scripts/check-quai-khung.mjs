@@ -146,7 +146,7 @@ try {
       async () =>
         Boolean(
           await evalJs(
-            "Boolean(window.__scene && window.__scene.me && window.__scene.me() && window.__scene.state?.monsters)",
+            "Boolean(window.__scene && window.__scene.sys && window.__scene.sys.isActive() && window.__scene.me && window.__scene.me() && window.__scene.state?.monsters)",
           ),
         ),
       60000,
@@ -640,7 +640,10 @@ try {
   const openReal = async (query) => {
     await send("Page.navigate", { url: `${BASE_URL}/?skills=mock&n=2&debug=1${query}` });
     const ok = await waitUntilTrue(
-      async () => Boolean(await evalJs("Boolean(window.__scene?.me?.())")),
+      // `__scene.me()` đúng cả lúc cảnh còn `preload()` (phòng giả có sẵn state), TRƯỚC `create()`: `create` chạy sau gọi `startFollow(me)` kéo camera đi nơi khác, quái đặt quanh `me` rơi ngoài vùng nhìn nên
+      // không bao giờ đổi khung (ca mslash phần 10 đỏ ngẫu nhiên). Chờ cảnh ĐANG CHẠY (`sys.isActive()`: sau `create`) như `check-salon.mjs`.
+      async () =>
+        Boolean(await evalJs("Boolean(window.__scene?.sys?.isActive() && window.__scene?.me?.())")),
       60000,
       100,
     );
