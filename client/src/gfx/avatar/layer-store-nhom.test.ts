@@ -199,3 +199,81 @@ describe("AvatarLayerStore: nạp theo nhóm", () => {
     expect(store.stats().bytes).toBeLessThanOrEqual(bytesBoth - 1);
   });
 });
+
+describe("áo theo tên món + nhóm tờ: đường lùi về y phục theo bậc", () => {
+  const MON = "outfit-xich_lan_bao-nam";
+  const CU = "outfit-dao_bao-nam";
+  const mac = (): AvatarLookSpec => ({ ...spec(), bac: 1, robe: "xich_lan_bao" });
+  function kho(fail: Set<string>) {
+    const raw = toV2();
+    const calls: string[] = [];
+    const time = { now: 0 };
+    const store = new AvatarLayerStore({
+      manifest: { ...AVATAR_ART_L0, outfitItems: ["xich_lan_bao"] },
+      baseUrl: "/assets/avatar/",
+      retryMs: 1000,
+      clock: () => time.now,
+      fetchJson: async () => structuredClone(raw),
+      decode: async (url) => {
+        const f = url.slice(url.lastIndexOf("/") + 1);
+        calls.push(f);
+        if (fail.has(f)) return null;
+        const data = new Uint8ClampedArray(100 * 10 * 4);
+        for (let i = 0; i < 100 * 10; i++) {
+          data[i * 4] = f.startsWith(MON) ? 200 : 50;
+          data[i * 4 + 3] = 255;
+        }
+        return { w: 100, h: 10, data };
+      },
+    });
+    return { store, calls, time };
+  }
+
+  it("tờ áo của món ở nhóm CHIÊU lỗi: nhóm chiêu lùi về áo theo bậc (cùng nhóm), nhóm gốc vẫn mặc áo của món; tệp về lại thì khoá mới, dựng bằng tờ của món", async () => {
+    const fail = new Set([`${MON}-chieu.png`]);
+    const { store, calls, time } = kho(fail);
+    const key = store.register(mac());
+    await flush();
+    const goc = store.assets(key, "idle")!;
+    expect(goc).not.toBeNull();
+    expect(store.assets(key, "slash")).toBeNull(); // bắt đầu nạp nhóm chiêu: tờ áo của món lỗi
+    await flush();
+    expect(store.assets(key, "slash")).toBeNull(); // bắt đầu nạp tờ áo theo bậc của nhóm chiêu
+    await flush();
+    expect(calls).toContain(`${CU}-chieu.png`);
+    const chieu = store.assets(key, "slash")!;
+    expect(chieu).not.toBeNull();
+    expect(chieu.images.outfit).not.toBe(goc.images.outfit);
+    expect(store.assets(key, "idle")).toBe(goc); // nhóm gốc không đổi
+    // tệp của món về: hết hạn chờ thì thử lại, tải được thì ĐỔI KHOÁ (hàng đã ghép nhớ theo khoá)
+    fail.clear();
+    time.now = 2000;
+    expect(store.latest(key)).toBe(key);
+    await flush();
+    const moi = store.latest(key);
+    expect(moi).not.toBe(key);
+    store.register(mac());
+    expect(store.assets(moi, "idle")).not.toBeNull();
+    store.assets(moi, "slash");
+    await flush();
+    const moiChieu = store.assets(moi, "slash")!;
+    expect(moiChieu).not.toBeNull();
+    expect(moiChieu.images.outfit).not.toBe(chieu.images.outfit);
+  });
+
+  it("tờ GỐC của món không có (404): mọi nhóm cùng lùi về áo theo bậc (không đứng áo món, đánh áo bậc)", async () => {
+    const { store, calls } = kho(new Set([`${MON}.png`, `${MON}-chieu.png`]));
+    const key = store.register(mac());
+    await flush();
+    store.assets(key, "idle");
+    await flush();
+    expect(store.assets(key, "idle")).not.toBeNull();
+    expect(calls).toContain(`${CU}.png`);
+    store.assets(key, "slash");
+    await flush();
+    store.assets(key, "slash");
+    await flush();
+    expect(calls).toContain(`${CU}-chieu.png`);
+    expect(store.assets(key, "slash")).not.toBeNull();
+  });
+});

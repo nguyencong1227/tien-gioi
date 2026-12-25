@@ -58,8 +58,11 @@ export class AvatarLayerStore {
   private readonly images = new Map<string, Slot<LayerImage>>();
   /** Tệp đã tải LỖI và chưa tải được lần nào sau đó: áo theo tên món có tờ ở đây thì vẽ bằng bộ theo bậc (`drawnSpec`). */
   private readonly missing = new Set<string>();
-  /** Khoá đang vẽ bằng bộ theo bậc vì tờ áo theo tên món lỗi -> tệp còn thiếu. Thường rỗng. */
-  private readonly fallback = new Map<string, string>();
+  /**
+   * Khoá đang vẽ bằng bộ theo bậc vì tờ áo theo tên món lỗi -> (tệp còn thiếu -> nhóm tờ của tệp đó, `null` = nhóm gốc). Thường rỗng. Mỗi nhóm tờ (anchors v2) có thể lỗi riêng nên một khoá
+   * giữ nhiều tệp.
+   */
+  private readonly fallback = new Map<string, Map<string, string | null>>();
   /** Khoá từng vẽ thay thế -> khoá mới sau khi tờ của món tải lại được (`latest`). */
   private readonly renamed = new Map<string, string>();
   /** Tệp lớp của từng khoá (tính một lần ở `register`): chạm / bỏ tờ tra ở đây, khỏi dựng lại bảng mỗi lần gọi. */
@@ -100,9 +103,10 @@ export class AvatarLayerStore {
     if (this.fallback.size === 0 && this.renamed.size === 0) return lookKey;
     let key = lookKey;
     for (let k = this.renamed.get(key); k !== undefined; k = this.renamed.get(key)) key = k;
-    const file = this.fallback.get(key);
-    if (file !== undefined && this.stale(this.images.get(file) ?? null, this.clock()))
-      this.ensureLoading(key);
+    const files = this.fallback.get(key);
+    if (files)
+      for (const [file, group] of files)
+        if (this.stale(this.images.get(file) ?? null, this.clock())) this.ensureLoading(key, group);
     return key;
   }
 
@@ -121,7 +125,7 @@ export class AvatarLayerStore {
     if (!spec) return null;
     this.ensureLoading(lookKey, group);
     if (this.anchors?.state !== "ready") return null;
-    const drawn = this.drawnSpec(spec);
+    const drawn = this.drawnSpec(spec, group);
     const files = layerFilesOf(drawn, this.o.manifest, group);
     const images: Partial<Record<LayerName, LayerImage>> = {};
     for (const [layer, file] of Object.entries(files) as [LayerName, string][]) {
@@ -135,8 +139,11 @@ export class AvatarLayerStore {
       palettes: layerPalettesOf(drawn, this.o.manifest),
     };
     this.built.set(ck, out);
-    if (drawn !== spec && !group)
-      this.fallback.set(lookKey, layerFilesOf(spec, this.o.manifest).outfit);
+    if (drawn !== spec) {
+      const m = this.fallback.get(lookKey) ?? new Map<string, string | null>();
+      m.set(layerFilesOf(spec, this.o.manifest, group).outfit, group);
+      this.fallback.set(lookKey, m);
+    }
     return out;
   }
 
@@ -167,10 +174,17 @@ export class AvatarLayerStore {
 
   // ---------------------------------------------------------------- nội bộ
 
-  /** Ngoại hình THẬT SỰ vẽ: như `spec`, trừ khi tờ áo theo tên món tải lỗi thì là bộ theo bậc (hình cũ) thay vì chờ mãi / về bản dựng sẵn. */
-  private drawnSpec(spec: AvatarLookSpec): AvatarLookSpec {
+  /**
+   * Ngoại hình THẬT SỰ vẽ ở nhóm tờ `group`: như `spec`, trừ khi tờ áo theo tên món tải lỗi thì là bộ theo bậc (hình cũ) thay vì chờ mãi / về bản dựng sẵn. Lỗi tính cả ở tờ GỐC của món: món không có
+   * tờ nào thì mọi nhóm cùng lùi (không để đứng mặc áo món, đánh mặc áo bậc), và lỗi RIÊNG của tờ nhóm chiêu / chiêu cao chỉ lùi nhóm đó.
+   */
+  private drawnSpec(spec: AvatarLookSpec, group: string | null = null): AvatarLookSpec {
     const cu = outfitFallbackOf(spec, this.o.manifest);
-    return cu && this.missing.has(layerFilesOf(spec, this.o.manifest).outfit) ? cu : spec;
+    if (!cu) return spec;
+    const hong =
+      this.missing.has(layerFilesOf(spec, this.o.manifest).outfit) ||
+      (group !== null && this.missing.has(layerFilesOf(spec, this.o.manifest, group).outfit));
+    return hong ? cu : spec;
   }
 
   private ensureLoading(lookKey: string, group: string | null = null): void {
@@ -194,7 +208,7 @@ export class AvatarLayerStore {
           if (this.anchors === slot) this.anchors = { state: "failed", at: this.clock() };
         });
     }
-    const drawn = this.drawnSpec(spec);
+    const drawn = this.drawnSpec(spec, group);
     const byLayer = layerFilesOf(spec, this.o.manifest, group);
     const files = new Set(Object.values(byLayer)); // kể cả tờ đang lỗi: hết `retryMs` thì thử lại
     const ck = group ? `${lookKey}#${group}` : lookKey;
@@ -240,8 +254,8 @@ export class AvatarLayerStore {
 
   /** Tờ từng lỗi đã về: mọi khoá đang vẽ thay thế vì nó có khoá mới, dựng lại từ đầu bằng tờ của món. */
   private recover(file: string): void {
-    for (const [key, f] of this.fallback) {
-      if (f !== file) continue;
+    for (const [key, files] of this.fallback) {
+      if (!files.has(file)) continue;
       const spec = this.specs.get(key)!;
       const next = `${key}#`;
       this.specs.set(next, spec);
