@@ -1,7 +1,7 @@
-// Sinh vật nền (#2901): mặc định tắt, không có ở bậc Thấp / giảm chuyển động; chỗ ở tất định, không đứng trong vật cản, trấn, cổng; giật mình thì chạy ra xa.
+// Sinh vật nền (#2901): không có ở bậc Thấp / giảm chuyển động; chỗ ở tất định, không đứng trong vật cản, trấn, cổng; giật mình thì chạy ra xa.
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { getMap, T, TILE } from "@tien-gioi/shared";
 import { CritterHost, CRITTERS_APPROVED, crittersSwitch } from "./critter-gate";
 import { CRITTER_MAX, CRITTER_TEX, CritterLayer } from "./critter-layer";
@@ -17,7 +17,8 @@ import {
   speciesOf,
   type Home,
 } from "./critter-plan";
-import { CRITTER_ROWS } from "./critter-sheet";
+import { createCritters } from "./critter-pack";
+import { CRITTER_ROWS, CRITTER_SHEET } from "./critter-sheet";
 
 const MAPS = [...new Set(CRITTER_ROWS.flatMap((r) => r.maps as readonly string[]))];
 const FAR = -9999;
@@ -329,6 +330,70 @@ describe("lớp vẽ", () => {
   });
 });
 
+describe("nạp hình theo bản đồ", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  function gia() {
+    const imgs: { onload?: () => void }[] = [];
+    vi.stubGlobal(
+      "Image",
+      class {
+        onload?: () => void;
+        src = "";
+        constructor() {
+          imgs.push(this);
+        }
+      },
+    );
+    const tex = new Map<string, { h: number; frames: number[]; cat: number[] }>();
+    const scene = {
+      textures: {
+        exists: (k: string) => tex.has(k),
+        remove: (k: string) => tex.delete(k),
+        createCanvas: (k: string, _w: number, h: number) => {
+          const t = { h, frames: [] as number[], cat: [] as number[] };
+          tex.set(k, t);
+          return {
+            context: { drawImage: (_i: unknown, _x: number, y: number) => t.cat.push(y) },
+            add: (f: number) => t.frames.push(f),
+            refresh() {},
+          };
+        },
+      },
+    };
+    return { scene: scene as never, tex, imgs };
+  }
+
+  it("chỉ giữ hàng của loài có ở bản đồ, số khung theo tờ gốc; gỡ lớp là gỡ hình", () => {
+    const g = gia();
+    const rows = speciesOf("kiem_trach");
+    const lop = createCritters(g.scene, getMap("kiem_trach")!)!;
+    g.imgs[0]!.onload!();
+    const t = g.tex.get(CRITTER_TEX)!;
+    expect(rows.length).toBeLessThan(CRITTER_ROWS.length);
+    expect(t.h).toBe(rows.length * CRITTER_SHEET.h);
+    expect(t.cat).toEqual(rows.map((r) => r * CRITTER_SHEET.h));
+    expect(t.frames).toEqual(
+      rows.flatMap((r) =>
+        Array.from({ length: CRITTER_SHEET.cols }, (_, i) => r * CRITTER_SHEET.cols + i),
+      ),
+    );
+    lop.destroy();
+    expect(g.tex.size).toBe(0);
+  });
+
+  it("đổi bản đồ khi ảnh cũ chưa giải mã xong: ảnh cũ về sau không dựng nhầm", () => {
+    const g = gia();
+    createCritters(g.scene, getMap("kiem_trach")!)!.destroy();
+    g.imgs[0]!.onload!();
+    expect(g.tex.size).toBe(0);
+    createCritters(g.scene, getMap("han_van")!);
+    g.imgs[0]!.onload!();
+    expect(g.tex.size).toBe(0);
+    g.imgs[1]!.onload!();
+    expect(g.tex.get(CRITTER_TEX)!.h).toBe(speciesOf("han_van").length * CRITTER_SHEET.h);
+  });
+});
+
 describe("cổng", () => {
   const Q = { tier: "mid" as const, reducedMotion: false };
   const mapA = getMap("lac_ha")!;
@@ -348,14 +413,20 @@ describe("cổng", () => {
     return { host, step, load, layers };
   };
 
-  it("chưa duyệt: mặc định tắt, không tải chunk; `?sinhvat=1` mới bật", () => {
-    expect(CRITTERS_APPROVED).toBe(false);
-    expect(crittersSwitch("")).toBe(false);
+  it("đã duyệt (mục 106): mặc định bật; `?sinhvat=0` tắt, không tải chunk", () => {
+    expect(CRITTERS_APPROVED).toBe(true);
+    expect(crittersSwitch("")).toBe(true);
     expect(crittersSwitch("?sinhvat=0")).toBe(false);
     expect(crittersSwitch("?a=2&sinhvat=1")).toBe(true);
-    const { step, load } = setup("");
+    // script kiểm (`?debug`) cần cảnh tĩnh: phải tự xin mới có
+    expect(crittersSwitch("?debug=1")).toBe(false);
+    expect(crittersSwitch("?debug=1&sinhvat=1")).toBe(true);
+    const { step, load } = setup("?sinhvat=0");
     step();
     expect(load).not.toHaveBeenCalled();
+    const b = setup("");
+    b.step();
+    expect(b.load).toHaveBeenCalledTimes(1);
   });
 
   it("bậc Thấp / giảm chuyển động: không tải; đang chạy mà đổi sang thì gỡ, đổi lại thì dựng lại", async () => {

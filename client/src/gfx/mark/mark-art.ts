@@ -9,6 +9,9 @@ export interface MarkArt {
   id: string;
   w: number;
   h: number;
+  /** Phần khung giữ trong bộ nhớ: `rows` hàng kể từ hàng `top` (quầng thấp bỏ hàng trống phía trên; tệp vẫn nguyên). */
+  top: number;
+  rows: number;
   /** Điểm neo trong khung: chân dấu, hoặc tâm vành quầng. */
   ax: number;
   ay: number;
@@ -18,15 +21,25 @@ export interface MarkArt {
 export const MARK_FRAMES = 8;
 
 export const QUEST_ART: Readonly<Record<NpcMarkerKind, MarkArt>> = {
-  "!": { id: "vt-08", w: 28, h: 38, ax: 14, ay: 34, ms: 110 },
-  "?": { id: "vt-09", w: 40, h: 44, ax: 20, ay: 40, ms: 110 },
+  "!": { id: "vt-08", w: 28, h: 38, top: 0, rows: 38, ax: 14, ay: 34, ms: 110 },
+  "?": { id: "vt-09", w: 40, h: 44, top: 0, rows: 44, ax: 20, ay: 40, ms: 110 },
 };
 
 /** Quầng theo độ hiếm 0..4. */
-export const HALO_ART: readonly MarkArt[] = [10, 11, 12, 13, 14].map((n) => ({
+export const HALO_ART: readonly MarkArt[] = (
+  [
+    [10, 47, 14],
+    [11, 45, 18],
+    [12, 25, 38],
+    [13, 15, 49],
+    [14, 3, 61],
+  ] as const
+).map(([n, top, rows]) => ({
   id: `vt-${n}`,
   w: 48,
   h: 68,
+  top,
+  rows,
   ax: 24,
   ay: 54,
   ms: 120,
