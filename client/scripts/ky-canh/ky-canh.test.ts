@@ -1,7 +1,7 @@
 // Kỳ cảnh Thiên Môn Hạ (#2964): tệp khớp mã sinh, đảo không phủ lên chỗ người chơi tới được, lối lên nối liền, công tắc và lớp vẽ.
 import fs from "node:fs";
 import { describe, expect, it, vi } from "vitest";
-import { getMap, T, TILE } from "@tien-gioi/shared";
+import { getMap, onSkyIsland, T, TILE } from "@tien-gioi/shared";
 import { adoptTiledMapFiles } from "@tien-gioi/shared/src/map-files";
 import { WARN_DEPTH } from "../../src/gfx/fx/telegraph-layer";
 import { ISLAND_SHADOW_DEPTH, LIP_MAX } from "../../src/gfx/ground/sky-island";
@@ -17,7 +17,10 @@ const { w: MW, h: MH } = map.def;
 
 /** Ô người chơi tới được: loang từ trấn qua mọi ô đi được. */
 const toi = (() => {
-  const chan = (i: number) => [T.Water, T.Tree, T.Rock].includes(map.tiles[i] as never);
+  // ô đảo / cầu (#2989) đi được NHỜ đảo: coi như chặn khi loang, để canh hình đảo không che đất liền người chơi vốn đi tới
+  const chan = (i: number) =>
+    onSkyIsland(map.def.id, i % MW, Math.floor(i / MW)) ||
+    [T.Water, T.Tree, T.Rock].includes(map.tiles[i] as never);
   const seen = new Uint8Array(MW * MH);
   const q = [map.def.town.cy * MW + map.def.town.cx];
   seen[q[0]!] = 1;
