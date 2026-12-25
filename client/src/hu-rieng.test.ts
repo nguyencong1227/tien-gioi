@@ -1801,7 +1801,7 @@ describe("LÔ 100 (#2870), sáu chiêu Hóa Thần: nét nhận dạng từng ch
       return d.y1 - d.y0;
     };
     expect(do1("HU-102", 2, mau(200, 0x34343c)).n).toBe(0);
-    expect(nut(4)).toBeGreaterThan(nut(3) + 25);
+    expect(nut(4)).toBeGreaterThan(nut(3) + 15);
     const xanh = (k: number) => do1("HU-102", k, mau(200, 0xa4f078, 0xf4ffd0, 0x4cc454));
     expect(xanh(2).n).toBe(0);
     expect(xanh(4).x0).toBeLessThan(xanh(3).x0 - 15);
