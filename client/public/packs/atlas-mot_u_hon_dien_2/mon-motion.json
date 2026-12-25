@@ -1,0 +1,1 @@
+{"me_hat_ve":{"v":1,"w":73,"h":52,"idle":{"n":4,"ms":220},"walk":{"n":8,"ms":90,"stride":11},"run":{"n":6,"ms":70,"stride":21.3},"attack":{"n":6,"ms":75,"hit":3},"hurt":{"n":3,"ms":90},"die":{"n":6,"ms":110},"special":{"n":6,"ms":130,"name":"Gọi hồn","everyMs":9000}}}

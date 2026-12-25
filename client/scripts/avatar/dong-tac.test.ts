@@ -11,7 +11,7 @@ import { OUTFITS_TB2 } from "./ao-trang-bi-2.mjs";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
 import { MA_CHOANG } from "./ao-choang.mjs";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
-import { composeFrame, frameLayers, LOOKS, OUTFIT_BAC, OUTFITS_NT } from "./compose.mjs";
+import { composeFrame, frameLayers, LOOKS, OUTFIT_BAC, OUTFITS_NT, rampOf } from "./compose.mjs";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
 import {
   banChan,
@@ -266,6 +266,30 @@ describe("áo dài phủ tự nhiên (QUYET_DINH_M3 mục 102.3)", () => {
               // gấu co theo MỘT chân thì hàng cuối chỉ còn bề ngang một chân (đo được 0,07-0,6)
               expect(rong(day) / rong(day - 4), `${id} ${g} ${a} ${d} ${f}`).toBeGreaterThan(0.7);
             }
+  });
+  it("đứng yên phủ kín hài (tối đa 3 điểm); đi, chạy ló mũi hài ở MỌI khung nhìn ngang, không quá 24 điểm", () => {
+    // hai màu không lớp nào khác dùng: đếm đúng điểm hài còn thấy sau khi ghép
+    const haiMau = [0x00ff00, 0xff00ff];
+    const mau = new Set(haiMau.flatMap((c) => rampOf(c) as number[]));
+    const lo = (g: string, id: string, d: string, a: string, f: number) => {
+      const look = { ...LOOKS[g], outfit: id, hai: "1", haiMau, kiem: null };
+      const { data } = composeFrame(S, look, d, a, f, tuThe(a, f, d));
+      let n = 0;
+      for (let i = 0; i < data.length; i += 4)
+        if (data[i + 3] && mau.has((data[i] << 16) | (data[i + 1] << 8) | data[i + 2])) n++;
+      return n;
+    };
+    for (const id of ["dao_bao", "phap_y", "kim_van", "vu_y", "tien_bao"])
+      for (const g of ["nam", "nu"])
+        for (const d of DIRS)
+          for (let f = 0; f < 8; f++) {
+            expect(lo(g, id, d, "idle", f), `${id} ${g} đứng ${d} ${f}`).toBeLessThanOrEqual(3);
+            for (const a of ["walk", "run"]) {
+              const n = lo(g, id, d, a, f);
+              expect(n, `${id} ${g} ${a} ${d} ${f}`).toBeLessThanOrEqual(24);
+              if (d === "right") expect(n, `${id} ${g} ${a} ${d} ${f}`).toBeGreaterThanOrEqual(5);
+            }
+          }
   });
   it("áo ngắn (vải thô nam, võ phục) giữ dáng cũ, không bị kéo dài", () => {
     for (const id of ["vai_tho", "9"]) {

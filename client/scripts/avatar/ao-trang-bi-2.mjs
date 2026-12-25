@@ -26,15 +26,18 @@ const dau = (L, x, y, hang, bang, parts = THAN) =>
 /** Cột giữa của thân nhìn từ mỗi hướng (nhìn ngang thì lệch ra mép trước). */
 const giua = (J) => Math.round(J.hipC.x) + (J.dir === "right" ? 2 : 0);
 
-/** Phần chung của bảng: tay rộng, vạt dài tới trên cổ chân. */
+/** Phần chung của bảng: tay rộng, vạt phủ tới mu bàn chân (vạt càng xoè thì `len` càng ngắn, xem `OUTFITS`). */
 const dang = (o, tay = 1.9, vat = 1.8) => ({
   collar: "cheo",
   belt: true,
   chua_mep: true,
   hem: true,
   cuff: true,
-  nam: { sleeve: { len: 0.82, flare: tay }, skirt: { len: 1.44, flare: vat } },
-  nu: { sleeve: { len: 0.86, flare: tay + 0.3 }, skirt: { len: 1.4, flare: vat + 0.6 } },
+  nam: { sleeve: { len: 0.82, flare: tay }, skirt: { len: 1.9 - vat * 0.13, flare: vat } },
+  nu: {
+    sleeve: { len: 0.86, flare: tay + 0.3 },
+    skirt: { len: 1.82 - vat * 0.13, flare: vat + 0.6 },
+  },
   ...o,
 });
 
