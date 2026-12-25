@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
 import {
+  runtimeTextureBytesByTier,
   readPngDimensions,
   readWebpDimensions,
   readImageDimensions,
@@ -797,6 +798,21 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
     });
     expect(over.ok).toBe(false);
     expect(over.errors[0]).toMatch(/ở bậc low.*vượt ngân sách 46 MB/);
+  });
+
+  it("nền bản đồ tự nhiên (mục 100) cộng vào ca xấu nhất cùng trang ghép ngoại hình", () => {
+    const MB = 1024 * 1024;
+    const extra = runtimeTextureBytesByTier({ low: 3 * MB, mid: 6 * MB }, { low: 6.5, high: 25 });
+    expect(extra).toEqual({ low: 9.5 * MB, mid: 6 * MB, high: 25 * MB, ultra: 0 });
+    const src = fs.readFileSync(new URL("./check-perf-budget.mjs", import.meta.url), "utf8");
+    expect(src).toMatch(/tierExtraBytes: runtimeTextureBytesByTier\(/);
+    const over = checkWorstCaseTextureMemoryByTier({
+      staticTextureBytes: 40 * MB,
+      packs: [],
+      tierExtraBytes: extra,
+    });
+    expect(over.errors).toHaveLength(1);
+    expect(over.errors[0]).toMatch(/ở bậc low \(49.5 MB\)/);
   });
 
   it("checkPacksBudget: kiểm tra ngân sách gói, hdMaxFactor và tính toàn vẹn 2 chiều", () => {

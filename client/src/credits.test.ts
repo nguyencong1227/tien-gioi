@@ -180,7 +180,7 @@ describe("Tài liệu rà soát khớp số tệp thật (M6, #411)", () => {
     expect(ai).toHaveLength(6); // login_bg.webp + 5 thẻ bản đồ (#513)
     // `assets/avatar/` = gói hình ngoại hình theo lớp (L0, cỡ U 40x52; #2365 PR 1b), sao byte-giống `docs/art/ngoai-hinh/{l0,y-phuc,hai,ngoai-trang,mu,phu-kien}/<cỡ>/` (`goi-avatar-game.test.ts` canh); tính trong "assets" nhưng đếm riêng
     const avatar = under("assets/avatar");
-    expect(avatar).toHaveLength(81 + robeItems.length * 2); // anchors.json + 2 thân + 2 kiểu hài x 2 + 6 mặt + 8 kiểu tóc x 2 + (6 + 3) bộ y phục x 2 + 2 áo choàng x 2 + 4 mũ + 6 phụ kiện x 2 + 14 kiếm; mỗi áo theo tên món đã tick thêm 2
+    expect(avatar).toHaveLength(118 + robeItems.length * 2); // anchors.json + 2 thân + 2 kiểu hài x 2 + 12 mặt + 14 kiểu tóc x 2 + (6 + 10) bộ y phục x 2 + 3 áo choàng x 2 + 4 mũ + 6 phụ kiện x 2 + 17 kiếm; mỗi áo theo tên món đã tick thêm 2
     // `assets/avatar-fx/` = sáu tờ vệt chiêu bám neo (cỡ U; #2365 PR 3), sao byte-giống `docs/art/ngoai-hinh/fx/<cỡ>/` (`goi-vet-game.test.ts` canh): mỗi tờ một `.json` + một `.png`
     const vet = under("assets/avatar-fx");
     expect(vet).toHaveLength(12);

@@ -26,9 +26,13 @@
       "pagesByTier": { "low": 2, "mid": 4, "high": 8, "ultra": 16 }
     },
     "huFx": {
-      "_ghiChu": "Hình chiêu HU-01..93 (#2869, A chốt): 93 tờ `assets/fx-hu/<idChiêu>.png` tải LƯỜI vào kho LRU theo bậc, KHÔNG nằm sẵn trong VRAM nên không tính vào textureMemoryMb tĩnh (`check:budget` bỏ qua thư mục này khi quét); ca xấu nhất cộng vào VRAM theo bậc = `capByTier[bậc]` tờ LỚN NHẤT nằm cùng lúc, bậc Thấp nạp nửa độ phân giải nên nhân `lowScale` (1/4 số điểm ảnh). Số tờ và hệ số phải khớp `HU_STORE_CAP_BY_TIER` / `HU_LOW_SCALE` ở `client/src/gfx/fx/hu-store.ts` (`hu-store.test.ts` canh). Bậc Vừa hạ 16 -> 12 tờ ngày 25/12 (A): 75,5 -> 70,9 / 80 MB, dư ~9,1 MB; nền tự nhiên nạp ở bậc Vừa (#2847, ~25 MB nếu nguyên độ phân giải) chưa tính: phải nhìn số này khi thêm tài sản tĩnh / gói ở bậc Vừa.",
-      "capByTier": { "low": 6, "mid": 12, "high": 24, "ultra": 24 },
+      "_ghiChu": "Hình chiêu HU-01..93 (#2869, A chốt): 93 tờ `assets/fx-hu/<idChiêu>.png` tải LƯỜI vào kho LRU theo bậc, KHÔNG nằm sẵn trong VRAM nên không tính vào textureMemoryMb tĩnh (`check:budget` bỏ qua thư mục này khi quét); ca xấu nhất cộng vào VRAM theo bậc = `capByTier[bậc]` tờ LỚN NHẤT nằm cùng lúc, bậc Thấp nạp nửa độ phân giải nên nhân `lowScale` (1/4 số điểm ảnh). Số tờ và hệ số phải khớp `HU_STORE_CAP_BY_TIER` / `HU_LOW_SCALE` ở `client/src/gfx/fx/hu-store.ts` (`hu-store.test.ts` canh). Bậc Vừa hạ 16 -> 12 tờ ngày 25/12 (A); sau khi nền tự nhiên của M (`static.ground`, 6,5 MB ở Thấp / Vừa) vào: Vừa 77,4 / 80 MB (dư 2,6), Thấp 47,75 / 48 MB với trần 2 tờ (trần 3 tờ cho 48,24, vượt 0,24 MB; muốn 3 tờ thì nền Thấp phải <= 6,26 MB). Phải nhìn các số này khi thêm tài sản tĩnh / gói ở bậc Thấp / Vừa.",
+      "capByTier": { "low": 2, "mid": 12, "high": 24, "ultra": 24 },
       "lowScale": 0.25
+    },
+    "ground": {
+      "_ghiChu": "Nền bản đồ tự nhiên (mục 100): các mảnh vẽ lúc chạy quanh camera, cộng vào ca xấu nhất. Số đo = mọi mảnh của khung nhìn lớn nhất (VIEW_MAX_W x VIEW_MAX_H, gfx/scale.ts) + vành + mảnh dư; bậc Thấp và Vừa nửa độ phân giải. `ground.test.ts` đỏ nếu lớp nền dùng nhiều hơn mức khai ở đây.",
+      "maxMbByTier": { "low": 6.5, "mid": 6.5, "high": 25, "ultra": 25 }
     },
     "textureMemoryMb": {
       "low": 48,
