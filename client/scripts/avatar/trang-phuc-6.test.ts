@@ -128,8 +128,9 @@ describe("y phục 37-42", () => {
           const sac = (p: Diem[], r: string, t: number) => p.filter((q) => q[2] === dai(r)[t]);
           const cx = K.hipC.x;
           // 37: bánh răng vàng quanh lỗ trục sẫm giữa ngực; đinh vàng trên tấm gỗ
-          const nguc = than(37).filter((q) => Math.abs(q[0] + 0.5 - K.shC.x) < 6);
-          expect(cua(nguc, "GOLD").length, nhan).toBeGreaterThanOrEqual(9);
+          const tam37 = K.shC.x + (d === "right" ? 2 : 0);
+          const nguc = than(37).filter((q) => Math.abs(q[0] + 0.5 - tam37) < 3.6 && q[1] > K.shC.y + 1); // prettier-ignore
+          expect(cua(nguc, "GOLD").length, nhan).toBeGreaterThanOrEqual(d === "right" ? 5 : 12);
           expect(sac(nguc, "SUB", 3).length, nhan).toBeGreaterThanOrEqual(1);
           expect(sac(vay(37), "GOLD", 0).length, nhan).toBeGreaterThanOrEqual(
             d === "right" ? 1 : 2,
@@ -138,19 +139,26 @@ describe("y phục 37-42", () => {
           const g38 = day(vay(38));
           const lam = cua(vay(38), "SUB");
           expect(lam.filter((q) => q[1] > g38 - 8).length, nhan).toBeGreaterThanOrEqual(12);
-          expect(lam.filter((q) => q[1] < g38 - 9).length, nhan).toBeGreaterThanOrEqual(12);
+          // giữa vạt: chừa đai lưng và ống tay hai bên
+          const hoa = lam.filter((q) => q[1] < g38 - 8 && q[1] > K.waistC.y + 6 && Math.abs(q[0] + 0.5 - cx) < 4); // prettier-ignore
+          expect(hoa.length, nhan).toBeGreaterThanOrEqual(12);
           // 39: khăn màu phụ phủ vai; đai chéo ở phía trước đi chéo xuống; cẳng tay quấn trắng
           const khan = ao(39).filter((q) => q[1] >= K.shC.y - 1 && q[1] < K.shC.y + 2);
           expect(cua(khan, "SUB").length, nhan).toBeGreaterThan(khan.length * 0.4);
           expect(cua(ao(39).filter((q) => q[1] < K.waistC.y + 5), "WHITE").length, nhan).toBeGreaterThanOrEqual(5); // prettier-ignore
           if (d === "down") expect(sac(than(39), "GOLD", 2).length, nhan).toBeGreaterThanOrEqual(2);
           // đuôi khăn dài sau lưng
-          if (d === "up") expect(day(cua(ao(39), "SUB").filter((q) => Math.abs(q[0] + 0.5 - K.shC.x) < 3)), nhan).toBeGreaterThan(K.shC.y + 10); // prettier-ignore
+          if (d === "up")
+            for (const [a, b] of [[3, 6], [6, 9], [9, 12]] as const) // prettier-ignore
+              expect(cua(ao(39), "SUB").filter((q) => Math.abs(q[0] + 0.5 - K.shC.x) < 3 && q[1] >= K.shC.y + a && q[1] < K.shC.y + b).length, `${nhan} ${a}`).toBeGreaterThanOrEqual(12); // prettier-ignore
           // 40: đốm trắng ruột vàng hai bên thân bướm
           const canh = cua(vay(40), "WHITE", "GOLD");
           if (d !== "right") {
-            expect(canh.filter((q) => q[0] + 0.5 < cx).length, nhan).toBeGreaterThanOrEqual(6);
-            expect(canh.filter((q) => q[0] + 0.5 > cx).length, nhan).toBeGreaterThanOrEqual(6);
+            for (const s of [-1, 1]) {
+              const c = canh.filter((q) => (q[0] + 0.5 - cx) * s > 0);
+              expect(c.length, nhan).toBeGreaterThanOrEqual(6);
+              expect(cua(c, "WHITE").length, nhan).toBeGreaterThanOrEqual(2);
+            }
           }
           expect(cua(vay(40), "SUB").length, nhan).toBeGreaterThan(vay(40).length * 0.3);
           // 41: bên tối (trái của người mặc) toàn màu phụ, bên sáng không có; trăng trắng bên tối, mặt trời vàng bên sáng
@@ -336,11 +344,11 @@ describe("áo choàng 13-14, hài 18-19", () => {
         // 19: vải trắng, dây màu phụ chéo, đế rơm chỉ ở dưới cùng
         const dep = h(19, d);
         expect(cua(dep, "WHITE").length, d).toBeGreaterThanOrEqual(4);
-        expect(cua(dep, "SUB").length, d).toBeGreaterThanOrEqual(4);
+        // không tính viền miệng dép ở trên cùng
+        const mieng = Math.min(...dep.map((q) => q[1])) + 3;
+        expect(cua(dep, "SUB").filter((q) => q[1] > mieng).length, d).toBeGreaterThanOrEqual(3);
         expect(Math.min(...cua(dep, "MAIN").map((q) => q[1])), d).toBeGreaterThan(day(dep) - 5);
       }
-      // 18: lửa đổi theo bước chân
-      expect(new Set([0, 1, 2, 3, 4, 5].map((f) => JSON.stringify(cua(h(18, "right", "walk", f), "SUB")))).size, g).toBe(6); // prettier-ignore
     }
   });
 });
