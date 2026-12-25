@@ -145,7 +145,7 @@ describe("y phục 71-74", () => {
         const lau = vay(71);
         const chan = day(cua(lau, "WHITE").filter((q) => Math.abs(q[0] - K.hipC.x) < 5));
         const mai = [...hang(cua(lau, "SUB"))].filter(([y, n]) => n >= 6 && y < chan).sort((a, b) => a[0] - b[0]); // prettier-ignore
-        expect(mai.length, `${nhan}: mái`).toBeGreaterThanOrEqual(2);
+        expect(mai.length, `${nhan}: mái`).toBeGreaterThanOrEqual(hep ? 2 : 3);
         expect(mai.at(-1)![1], nhan).toBeGreaterThanOrEqual(mai[0]![1]);
         const giua = (p: Diem[]) => p.filter((q) => q[1] > mai[0]![0] && q[1] < mai.at(-1)![0]).length; // prettier-ignore
         expect(giua(cua(lau, "WHITE")), `${nhan}: vách`).toBeGreaterThanOrEqual(5);
