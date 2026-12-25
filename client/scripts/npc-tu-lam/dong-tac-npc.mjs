@@ -1,4 +1,4 @@
-// NPC NHIỀU KHUNG ở Lạc Hà (#2864, QUYET_DINH_M3 mục 100.3), CHỜ DUYỆT, chưa vào game: mỗi người đứng thở + một động tác theo nghề.
+// NPC NHIỀU KHUNG (#2864, QUYET_DINH_M3 mục 100.3), CHỜ DUYỆT, chưa vào game: mỗi người đứng thở + một động tác theo nghề.
 // Khung gốc là hình NPC đã duyệt: `drawNpcSpriteTuLam(id, P)` (gen-assets.mjs) vẽ từng phần theo tư thế `P`; thiếu `P` thì ra đúng hình cũ.
 //
 // `P`: `co` + `goc` = cỡ ô và chỗ đặt khung 36x42; `[dx, dy]` nguyên cho từng phần: `dau` (đầu, tóc, râu), `tayT` / `tayP` (tay trái / phải nhìn từ người xem,
@@ -125,12 +125,12 @@ const renSat = (f) => {
 
 // ---------- dược sư ----------
 /** Hồ lô có miệng chỉ hướng `goc`, tâm bầu lớn ở `(x, y)`. */
-function hoLo(s, x, y, goc, nut) {
-  const o = (u, v = 0) => diem(x, y, goc, u, v);
-  s.circle(...o(0), 3.3, 0xc9922c);
-  s.circle(...o(-0.8, 0.8), 2, 0xa87420);
-  s.circle(...o(4.2), 2.2, 0xd8a63a);
-  s.circle(...o(2.4), 1.4, 0xa31d1d);
+function hoLo(s, x, y, goc, nut, ti = 1) {
+  const o = (u, v = 0) => diem(x, y, goc, u * ti, v * ti);
+  s.circle(...o(0), 3.3 * ti, 0xc9922c);
+  s.circle(...o(-0.8, 0.8), 2 * ti, 0xa87420);
+  s.circle(...o(4.2), 2.2 * ti, 0xd8a63a);
+  s.circle(...o(2.4), 1.4 * ti, 0xa31d1d);
   s.line(...o(6), ...o(7.2), nut ? 0xa31d1d : 0x5c3d24, 1.4);
   s.set(...o(0.6, -1.6), 0xf2cf6a);
   s.set(...o(4.6, -0.8), 0xffe9a8);
@@ -350,6 +350,174 @@ const soiDen = (f) => {
   };
 };
 
+// ---------- lái buôn ----------
+/** [bàn tay, khuỷu, đồng tiền [x, y, nửa bề ngang] đang bay, đầu] */
+const TUNG = [
+  null,
+  [[26.4, 28.6], [28.4, 26], null, [0, 1]],
+  [
+    [28, 24.4],
+    [29.6, 26.4],
+    [28.4, 20.6, 2.6],
+    [0, 0],
+  ],
+  [
+    [28.6, 22.6],
+    [30, 25.8],
+    [29, 12.6, 1],
+    [0, 0],
+  ],
+  [
+    [28.6, 22.6],
+    [30, 25.8],
+    [29.4, 5.4, 2.6],
+    [0, -1],
+  ],
+  [
+    [28.4, 23],
+    [30, 26],
+    [29, 13.6, 1],
+    [0, 0],
+  ],
+  [
+    [27.8, 25],
+    [29.6, 26.6],
+    [28.2, 21.2, 2.6],
+    [0, 0],
+  ],
+  [[26.4, 28], [28.6, 26], null, [0, 1]],
+];
+const tungTien = (f) => {
+  if (!TUNG[f]) return {};
+  const [tay, khuyu, tien, dau] = TUNG[f];
+  return {
+    dau,
+    bo: ["tayP"],
+    cuoi(s, K) {
+      canhTay(s, K, [25.4, 21.6], khuyu, tay, { toi: true });
+      // xâu tiền vẫn treo dưới bàn tay như hình gốc, ngón cái búng một đồng lên
+      const [x, y] = [Math.round(tay[0]), Math.round(tay[1]) + 2];
+      s.rect(x, y, 1, 5, 0x8a6a3a);
+      for (const d of [0, 2, 4]) s.rect(x - 1, y + d, 3, 1, 0xe6c365);
+      if (!tien) return;
+      const [tx, ty, r] = tien;
+      s.ellipse(tx, ty, r + 1, 3.6, 0x3a2a1c);
+      s.ellipse(tx, ty, r, 2.6, 0xe6c365);
+      if (r > 2) {
+        s.set(Math.round(tx), Math.round(ty), 0x5c4020);
+        s.set(Math.round(tx) - 1, Math.round(ty) - 1, 0xfff6d0);
+      }
+    },
+  };
+};
+
+// ---------- lính giữ ải ----------
+/** Ô cao hơn sáu hàng để mũi giáo nhấc lên không bị cắt. */
+const LO_GIAO = { co: [36, 48], goc: [0, 6] };
+const damGiao = (f) => {
+  const cao = [0, -1, -3, -5, -2, 0, 0, 0][f];
+  return {
+    dau: [0, [0, 0, 0, -1, 0, 1, 1, 0][f]],
+    vat: [0, cao],
+    tayP: [0, cao],
+    nham: f === 5,
+    cuoi(s) {
+      // bụi tung ở chân cán giáo: gần rồi loe ra
+      const bui = {
+        5: [
+          [-3, 0],
+          [3, 0],
+          [-2, -1],
+          [2, -1],
+        ],
+        6: [
+          [-5, -1],
+          [4, -2],
+          [-4, 0],
+        ],
+        7: [[-6, -2]],
+      }[f];
+      for (const [x, y] of bui ?? []) s.set(30 + x, 36 + y, 0xd8ccb0);
+    },
+  };
+};
+
+// ---------- tán tu ----------
+/** [góc miệng bầu, tâm bầu, khuỷu, đầu] */
+const UONG = [
+  null,
+  [-90, [9.4, 30], [7.6, 26.6], [0, 0]],
+  [-74, [10.4, 24.6], [6.6, 26], [0, 0]],
+  [-46, [12.8, 20.8], [6.6, 24.4], [0, 0]],
+  [-30, [12.4, 19.6], [6.4, 23.6], [0, -1]],
+  [-20, [12, 18.8], [6.2, 23], [0, -1]],
+  [-64, [11, 23.4], [6.6, 25.6], [0, 0]],
+  [-90, [9.6, 29], [7.4, 26.4], [0, 0]],
+];
+const uongRuou = (f) => {
+  if (!UONG[f]) return {};
+  const [goc, bau, khuyu, dau] = UONG[f];
+  return {
+    dau,
+    nham: f === 4 || f === 5,
+    bo: ["tayT"],
+    cuoi(s, K) {
+      const tay = diem(...bau, goc, -2.2, -0.6);
+      canhTay(s, K, [11, 22], khuyu, tay);
+      hoLo(s, ...bau, goc, false, 0.72);
+      s.circle(...tay, 1.3, K.SKIN);
+    },
+  };
+};
+
+// ---------- người xem cờ ----------
+/** [bàn tay, khuỷu, đầu, quân cờ: 0 chưa có, 1 cầm ở tay, 2 đã đặt] */
+const CO = [
+  null,
+  [[26.4, 26], [28.6, 26], [0, 0], 0],
+  [[23, 20.4], [28.4, 25], [0, 1], 1],
+  [[22.6, 19.6], [28.4, 24.6], [0, 1], 1],
+  [[22.4, 23], [28.6, 25.4], [0, 1], 1],
+  [[21, 26.4], [28, 27], [0, 1], 2],
+  [[24, 24.4], [28.6, 26], [0, 0], 2],
+  [[25.4, 28], [28.4, 26.4], [0, 0], 2],
+];
+const datCo = (f) => {
+  if (!CO[f]) return {};
+  const [tay, khuyu, dau, quan] = CO[f];
+  return {
+    dau,
+    nham: f === 3,
+    bo: ["tayP"],
+    cuoi(s, K) {
+      if (quan === 2) s.rect(18, 27, 2, 2, 0x1d1a16);
+      canhTay(s, K, [25.4, 21.6], khuyu, tay, { toi: true });
+      if (quan === 1) s.rect(Math.round(tay[0]) - 2, Math.round(tay[1]), 2, 2, 0x1d1a16);
+      if (f === 6) {
+        s.set(17, 26, 0xffffff);
+        s.set(20, 25, 0xffe9a0);
+      }
+    },
+  };
+};
+
+/** Động tác theo nghề, dùng chung cho mọi NPC cùng nghề. */
+const NGHE = {
+  ren: {
+    ...LO_REN,
+    tho: (f) => ({ vat: [0, TAY[f]], sau: (s) => de(s, 0) }),
+    nghe: { ten: "Rèn sắt", ms: 95, khung: renSat },
+  },
+  den: {
+    tho: (f) => ({
+      den: [[0, 0, 1, 1, 0, 0, -1, -1][f], 0],
+      quang: 1 + 0.08 * Math.sin((TAU * f) / 8),
+    }),
+    nghe: { ten: "Soi đèn", ms: 150, khung: soiDen },
+  },
+  buon: { nghe: { ten: "Tung đồng tiền", ms: 110, khung: tungTien } },
+  giao: { ...LO_GIAO, nghe: { ten: "Dậm giáo", ms: 120, khung: damGiao } },
+};
 /** Bảng động tác: `tho(f)` / `nghe(f)` trả tư thế `P`; khung 0 của cả hai là hình đã duyệt nên nối vào nhau không giật. */
 export const NPC_DONG_TAC = {
   truong_tran: {
@@ -363,22 +531,8 @@ export const NPC_DONG_TAC = {
     tho: (f) => ({ vat: [0, TAY[f]] }),
     nghe: { ten: "Rót thuốc", ms: 150, khung: rotThuoc },
   },
-  tho_ren: {
-    ma: "NPC-03-DT",
-    ten: "Thợ rèn Thiết Ngưu",
-    ...LO_REN,
-    tho: (f) => ({ vat: [0, TAY[f]], sau: (s) => de(s, 0) }),
-    nghe: { ten: "Rèn sắt", ms: 95, khung: renSat },
-  },
-  thu_mon: {
-    ma: "NPC-13-DT",
-    ten: "Thủ môn Huyền Cơ",
-    tho: (f) => ({
-      den: [[0, 0, 1, 1, 0, 0, -1, -1][f], 0],
-      quang: 1 + 0.08 * Math.sin((TAU * f) / 8),
-    }),
-    nghe: { ten: "Soi đèn", ms: 150, khung: soiDen },
-  },
+  tho_ren: { ma: "NPC-03-DT", ten: "Thợ rèn Thiết Ngưu", ...NGHE.ren },
+  thu_mon: { ma: "NPC-13-DT", ten: "Thủ môn Huyền Cơ", ...NGHE.den },
   lao_dan: {
     ma: "NPC-14-DT",
     ten: "Đan sư Mộc Diên",
@@ -389,6 +543,30 @@ export const NPC_DONG_TAC = {
     ma: "NPC-15-DT",
     ten: "Phù sư Tô Linh Ấn",
     nghe: { ten: "Vẽ phù", ms: 150, khung: vePhu },
+  },
+  // đợt hai: NPC các trạm Thanh Lộ, Vọng Sương, Hàn Vân, Tuyết Đao Quan
+  lai_buon: { ma: "NPC-05-DT", ten: "Lái buôn Mạc Thông", ...NGHE.buon },
+  tran_uy: { ma: "NPC-06-DT", ten: "Trạm úy Lôi Báo", ...NGHE.giao },
+  tram_truong: { ma: "NPC-07-DT", ten: "Trạm trưởng Tống Vân Hạc", ...NGHE.den },
+  lai_buon_suong: { ma: "NPC-08-DT", ten: "Lái buôn Phó Quang", ...NGHE.buon },
+  tho_ren_suong: { ma: "NPC-09-DT", ten: "Thợ rèn Hồ Thiết", ...NGHE.ren },
+  tram_truong_han: { ma: "NPC-10-DT", ten: "Trạm trưởng Thôi Tuyết Phong", ...NGHE.den },
+  lai_buon_han: { ma: "NPC-11-DT", ten: "Lái buôn Kỳ Thiên Lộc", ...NGHE.buon },
+  tho_ren_han: { ma: "NPC-12-DT", ten: "Thợ rèn Lô Băng Thiết", ...NGHE.ren },
+  tho_ren_tuyet_dao: { ma: "NPC-16-DT", ten: "Thợ rèn Đồng Lão Thiết", ...NGHE.ren },
+  quan_uy_tuyet_dao: { ma: "NPC-17-DT", ten: "Quan úy Ngô Cự", ...NGHE.giao },
+  lai_buon_tuyet_dao: { ma: "NPC-18-DT", ten: "Lái buôn Chu Bách Lượng", ...NGHE.buon },
+  do_thap_tam_nuong: {
+    ma: "NPC-19-DT",
+    ten: "Tán tu Đỗ Thập Tam Nương",
+    // cây cung chống đất: tay nắm cung không nhấp nhô theo hơi thở
+    tho: () => ({ tayP: [0, 0] }),
+    nghe: { ten: "Uống rượu", ms: 160, khung: uongRuou },
+  },
+  doan_moc_thu: {
+    ma: "NPC-20-DT",
+    ten: "Người xem cờ Đoan Mộc Thu",
+    nghe: { ten: "Đặt quân cờ", ms: 170, khung: datCo },
   },
 };
 export const SO_KHUNG = 8;

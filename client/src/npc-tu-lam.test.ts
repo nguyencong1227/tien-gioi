@@ -1027,9 +1027,11 @@ describe("NPC nhiều khung (#2864)", () => {
     return { w: t.w, h: t.h, data };
   };
 
-  it("đủ sáu NPC Lạc Hà, thẻ khớp bản sinh trong repo", () => {
-    expect(MA.map(([id]) => id).sort()).toEqual(
-      ["truong_tran", "duoc_su", "tho_ren", "thu_mon", "lao_dan", "lao_phu"].sort(),
+  it("đủ mọi NPC đang dùng (trừ bảng cáo thị là đồ vật), thẻ khớp bản sinh trong repo", () => {
+    expect(MA.map(([id, v]) => `${id} ${v.ma}`).sort()).toEqual(
+      CASES.filter(([id]) => id !== "cao_thi")
+        .map(([id, ma]) => `${id} ${ma}-DT`)
+        .sort(),
     );
     const repo = JSON.parse(fs.readFileSync(path.join(REPO_TU_LAM, "manifest.json"), "utf-8")).ma;
     for (const [, { ma }] of MA) {
@@ -1093,13 +1095,17 @@ describe("NPC nhiều khung (#2864)", () => {
     }
   });
 
-  it("thợ rèn: cẳng tay trần bên trái còn nguyên ở mọi khung vung búa", () => {
-    const t = the("NPC-03-DT");
+  it.each([
+    ["NPC-03-DT", 0xdcb088],
+    ["NPC-09-DT", 0xd9aa80],
+    ["NPC-16-DT", 0xd8a880],
+  ])("%s thợ rèn: cẳng tay trần bên trái còn nguyên ở mọi khung vung búa", (ma, mauDa) => {
+    const t = the(ma);
     const da = (i: number) => {
       const k = khung(t, i);
       let n = 0;
       for (let y = 30; y <= 40; y++)
-        for (let x = 8; x <= 14; x++) if (solid(k, x, y) && hexAt(k, x, y) === 0xdcb088) n++;
+        for (let x = 8; x <= 14; x++) if (solid(k, x, y) && hexAt(k, x, y) === mauDa) n++;
       return n;
     };
     for (let i = 9; i < 16; i++) expect(da(i), `khung ${i}`).toBeGreaterThanOrEqual(da(8) - 2);

@@ -71,8 +71,10 @@ Từ mục 82 (Dev I tắt) quái mới do D / E / G thêm KHÔNG có hình riê
 - Tư thế ở `client/scripts/npc-tu-lam/dong-tac-npc.mjs` (bảng `NPC_DONG_TAC`): mỗi NPC 8 khung đứng thở (190 ms) + 8 khung theo nghề (95-150 ms). `drawNpcSpriteTuLam(id, P)` vẽ theo tư thế `P`; thiếu `P` thì ra đúng hình một khung đang dùng.
 - Khung 0 của cả hai động tác là hình đã duyệt, nên nối động tác không giật. Thêm NPC: thêm một dòng vào bảng, chạy `--tu-lam`, thêm id vào ca canh ở `client/src/npc-tu-lam.test.ts`.
 - Thợ rèn dùng ô 54x48 (hình gốc đặt ở (1, 6)) vì có thêm cái đe bên phải; lúc đưa vào game phải bù neo và kiểm chỗ đặt đe.
-- Đã có: NPC-01, 02, 03, 13, 14, 15. Chưa làm ở Lạc Hà: bảng cáo thị (đồ vật) và ba NPC chưa có hình tự làm được duyệt (`an_gia_van_mong`, `an_gia_ho_dan`, `vo_nhai`).
-- Dự kiến nếu đưa vào game: 78 khung khác nhau (bỏ khung lặp) = 0,50 MiB RGBA, tương đương thêm khoảng 128 hàng ở atlas rộng 1024 (chưa tính đệm giữa khung). Bậc Vừa 51,4 -> khoảng 51,9 / 80 MB. Tổng sáu dải PNG khoảng 13 KB. Đây là số tính từ dải, chưa đóng gói thử.
+- Đợt một (Lạc Hà): NPC-01, 02, 03, 13, 14, 15. Đợt hai (Thanh Lộ, Vọng Sương, Hàn Vân, Tuyết Đao Quan): NPC-05 .. 12, 16 .. 20. Người cùng nghề dùng chung động tác (bảng `NGHE`: rèn, soi đèn, tung đồng tiền, dậm giáo).
+- Lính giữ ải dùng ô 36x48 (hình gốc ở (0, 6)) để mũi giáo nhấc lên không bị cắt; đường chân vẫn sát đáy ô như cũ nên neo giữa-đáy không đổi, neo giữa ô thì phải bù.
+- Chưa làm: bảng cáo thị (đồ vật) và các NPC chưa có hình tự làm được duyệt (vd `an_gia_van_mong`, `an_gia_ho_dan`, `vo_nhai`).
+- Dự kiến nếu đưa vào game (bỏ khung lặp): đợt một 78 khung = 0,50 MiB RGBA; cả hai đợt 238 khung = 1,59 MiB, khoảng 407 hàng ở atlas rộng 1024 (đang cao 1328, trần 2048). Bậc Vừa 51,4 -> khoảng 53,0 / 80 MB. Tổng mười chín dải PNG khoảng 42 KB. Đây là số tính từ dải, chưa đóng gói thử.
 
 ## 6. Gợi ý cách vẽ bằng mã (I tự chọn, đây không phải bắt buộc)
 

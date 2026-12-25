@@ -5400,7 +5400,7 @@ function drawCaoThiTuLam() {
 }
 
 /** Đồ nghề mà nhánh vẽ tay phải còn vẽ cả vật ở phía kia (lò, bàn cờ, chồng vải): bỏ tay phải thì vẫn phải vào nhánh. */
-const HAI_TAY = new Set(["cauldron", "cloth", "board", "hammer", "hammerTongs"]);
+const HAI_TAY = new Set(["cauldron", "cloth", "board", "hammer", "hammerTongs", "pack", "bow"]);
 
 function drawNpcSpriteTuLam(id, P = {}) {
   const cfg = NPC_TU_LAM[id] ?? NPC_TU_LAM_CHO[id] ?? NPC_NGOAI_TRANG[id];
@@ -5609,10 +5609,13 @@ function drawNpcSpriteTuLam(id, P = {}) {
     s.set(32, 28, SKIN_D);
   } else if (prop === "pack") {
     // tay phải buông cầm xâu tiền đồng; hai dây gùi vắt qua vai
-    s.ellipse(25.8, 28.2, 2.6, 1.4, trimD);
-    s.circle(25.8, 29.8, 1.4, SKIN_D);
-    s.rect(26, 31, 1, 5, 0x8a6a3a);
-    for (const y of [31, 33, 35]) s.rect(25, y, 3, 1, 0xe6c365);
+    if (!bo("tayP")) {
+      s.ellipse(25.8, 28.2, 2.6, 1.4, trimD);
+      s.circle(25.8, 29.8, 1.4, SKIN_D);
+      s.rect(26, 31, 1, 5, 0x8a6a3a);
+      for (const y of [31, 33, 35]) s.rect(25, y, 3, 1, 0xe6c365);
+    }
+    phan("than");
     s.line(13, 19.4, 12.4, 25, 0x5c3d24, 1);
     s.line(23, 19.4, 23.6, 25, 0x5c3d24, 1);
   } else if (prop === "spear") {
@@ -5620,6 +5623,7 @@ function drawNpcSpriteTuLam(id, P = {}) {
     s.ellipse(27.6, 27.4, 2.6, 1.4, trimD);
     s.circle(29.8, 27.6, 1.7, SKIN);
     s.set(30, 28, SKIN_D);
+    phan("than");
     if (cfg.armor !== undefined) {
       s.ellipse(10.6, 20.4, 3, 2, cfg.armor);
       s.rect(9, 19, 4, 1, shadeHex(cfg.armor, 1.3));
@@ -5708,11 +5712,14 @@ function drawNpcSpriteTuLam(id, P = {}) {
     s.ellipse(28.4, 27.4, 2.4, 1.4, trimD);
     s.circle(30.6, 27, 1.7, SKIN);
     s.set(31, 28, SKIN_D);
-    s.rect(9, 27, 1, 2, 0xa31d1d);
-    s.circle(9.4, 30.4, 1.6, 0xc9922c);
-    s.circle(9.4, 33, 2.2, 0xb07a24);
-    s.set(9, 29, 0x5c3d24);
-    s.set(8, 32, 0xf2cf6a);
+    phan("tayT");
+    if (!bo("tayT")) {
+      s.rect(9, 27, 1, 2, 0xa31d1d);
+      s.circle(9.4, 30.4, 1.6, 0xc9922c);
+      s.circle(9.4, 33, 2.2, 0xb07a24);
+      s.set(9, 29, 0x5c3d24);
+      s.set(8, 32, 0xf2cf6a);
+    }
   } else if (prop === "cloth") {
     // Hai tay ôm chồng vải gấp trước bụng: ba xấp ngọc / đỏ / lam, mỗi xấp có mặt sáng, thân và nếp gấp sẫm; dải lụa đỏ thêu vàng buông trước vạt
     const xap = [
@@ -5770,8 +5777,10 @@ function drawNpcSpriteTuLam(id, P = {}) {
     ])
       s.set(x, y, 0xf3ecda);
     s.circle(11, 29, 1.5, SKIN);
-    s.circle(25, 29, 1.5, SKIN);
-    s.set(25, 30, SKIN_D);
+    if (!bo("tayP")) {
+      s.circle(25, 29, 1.5, SKIN);
+      s.set(25, 30, SKIN_D);
+    }
   } else if (prop === "gourd") {
     // tay phải nắm dây hồ lô; tay trái cầm nhánh linh thảo ba lá
     s.ellipse(28, 24.6, 2.4, 1.4, trimD);
@@ -6050,8 +6059,10 @@ function drawNpcSpriteTuLam(id, P = {}) {
   }
   if (P.nham)
     for (const ex of [15, 20]) {
-      s.rect(ex, 13, 2, 1, SKIN);
-      s.rect(ex, 14, 2, 1, 0x241c18);
+      // người mày mảnh: mí nằm cao hơn một hàng để không dính vào ria
+      const mi = prop === "pack" || cfg.head === "helm" ? 13 : 14;
+      s.rect(ex, 13, 2, 2, SKIN);
+      s.rect(ex, mi, 2, 1, 0x241c18);
     }
   if (!cfg.nu || cfg.gia) {
     s.set(14, 16, SKIN_D);
