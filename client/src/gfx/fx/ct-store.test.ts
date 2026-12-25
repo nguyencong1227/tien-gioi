@@ -1,0 +1,148 @@
+// Kho tờ HÌNH CHIÊU TRÙM CT (#2987, hạ tầng CT): đọc manifest không tin, khoá tra (trùm, chiêu), trần theo bậc khớp ngân sách.
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+import {
+  CT_ID_RE,
+  CT_MANIFEST_URL,
+  CT_STORE_CAP_BY_TIER,
+  ctKey,
+  ctLoadedBytes,
+  ctSheetUrl,
+  parseCtManifest,
+} from "./ct-store";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../..");
+const real = () =>
+  JSON.parse(fs.readFileSync(path.join(ROOT, "client/public/assets/fx-ct/manifest.json"), "utf8"));
+
+const ent = (over: Record<string, unknown> = {}) => ({
+  ma: "CT-01",
+  w: 100,
+  h: 80,
+  frames: 6,
+  shape: "chieu_trum",
+  element: "mang",
+  boss: "mang",
+  chieu: "quat_duoi",
+  neo: [4, 40],
+  ...over,
+});
+const man = (sheets: Record<string, unknown>) => ({ version: 1, sheets });
+
+describe("ct-store: manifest THẬT của gói fx-ct", () => {
+  it("đọc đủ 47 tờ, mỗi cặp (trùm, chiêu) một tờ, id đúng `ct_xx`, byBoss khớp byKey", () => {
+    const m = parseCtManifest(real())!;
+    expect(m).toBeDefined();
+    const raw = Object.keys(real().sheets);
+    expect(raw).toHaveLength(47);
+    expect(Object.keys(m.sheets)).toEqual(raw); // không mục nào bị bỏ
+    expect(m.byKey.size).toBe(47);
+    expect([...m.byBoss.values()].reduce((n, a) => n + a.length, 0)).toBe(47);
+    for (const id of Object.keys(m.sheets)) expect(CT_ID_RE.test(id), id).toBe(true);
+    for (const [k, id] of m.byKey) expect(k).toBe(ctKey(m.sheets[id]!.boss, m.sheets[id]!.chieu));
+  });
+
+  it("các trường đặc biệt đọc đúng từ bảng thật: CT-01 Xích Mãng quất đuôi (không bám, nguyên cỡ), CT-03 bám trùm, CT-08 tờ nửa cỡ (tiLe 2), CT-02 có khoảng lặp", () => {
+    const m = parseCtManifest(real())!;
+    expect(m.sheets.ct_01).toMatchObject({ boss: "mang", chieu: "quat_duoi", bam: false, tiLe: 1 });
+    expect(m.sheets.ct_03!.bam).toBe(true);
+    expect(m.sheets.ct_08!.tiLe).toBe(2);
+    expect(m.sheets.ct_02!.pha?.lap).toEqual([2, 5]);
+    expect(m.byBoss.get("mang")!.length).toBe(4);
+    expect(m.byKey.get(ctKey("mang", "quat_duoi"))).toBe("ct_01");
+  });
+
+  it("tờ lớn nhất ~1,3 MB và bốn tờ lớn nhất ~5 MB (số đo đã dùng chọn trần Vừa 4 tờ)", () => {
+    const m = parseCtManifest(real())!;
+    const mb = Object.values(m.sheets)
+      .map((s) => ctLoadedBytes(s) / 1048576)
+      .sort((a, b) => b - a);
+    expect(mb[0]).toBeLessThan(1.4);
+    expect(mb.slice(0, CT_STORE_CAP_BY_TIER.mid).reduce((a, b) => a + b, 0)).toBeLessThan(5.2);
+  });
+});
+
+describe("ct-store: đọc manifest KHÔNG tin", () => {
+  it("sai dạng toàn bộ -> undefined", () => {
+    for (const bad of [
+      null,
+      undefined,
+      1,
+      "x",
+      [],
+      { version: 2, sheets: {} },
+      { version: 1 },
+      { version: 1, sheets: [] },
+    ])
+      expect(parseCtManifest(bad), JSON.stringify(bad)).toBeUndefined();
+  });
+
+  it("mục sai bị BỎ, mục đúng giữ: id không phải ct_xx, thiếu / sai boss hoặc chieu, bam không phải true, ti_le ngoài 1..4 hoặc không nguyên", () => {
+    const m = parseCtManifest(
+      man({
+        ct_01: ent(),
+        ct_02: ent({ ma: "CT-02", chieu: "b", bam: true, ti_le: 2 }),
+        burn: ent({ chieu: "c" }),
+        ct_1: ent({ chieu: "d" }),
+        ct_03: ent({ chieu: undefined }),
+        ct_04: ent({ boss: "Mang" }),
+        ct_05: ent({ boss: 5, chieu: "e" }),
+        ct_06: ent({ chieu: "f", bam: false }),
+        ct_07: ent({ chieu: "g", ti_le: 0 }),
+        ct_08: ent({ chieu: "h", ti_le: 5 }),
+        ct_09: ent({ chieu: "i", ti_le: 1.5 }),
+        ct_10: ent({ chieu: "j", w: 0 }),
+        ct_11: ent({ chieu: "k", pha: { lap: [3, 9] } }),
+      }),
+    )!;
+    expect(Object.keys(m.sheets)).toEqual(["ct_01", "ct_02"]);
+    expect(m.sheets.ct_02).toMatchObject({ bam: true, tiLe: 2 });
+    expect(m.sheets.ct_01).toMatchObject({ bam: false, tiLe: 1 });
+  });
+
+  it("hai tờ trùng cặp (trùm, chiêu): giữ tờ đứng trước, bỏ tờ sau; id lạ kiểu constructor / __proto__ không lọt", () => {
+    const m = parseCtManifest(
+      man({
+        ct_01: ent(),
+        ct_02: ent({ ma: "CT-02" }),
+        constructor: ent({ chieu: "x" }),
+        __proto__: ent({ chieu: "y" }),
+      }),
+    )!;
+    expect(Object.keys(m.sheets)).toEqual(["ct_01"]);
+    expect(m.byKey.get("mang/quat_duoi")).toBe("ct_01");
+    expect(m.byBoss.get("mang")).toEqual(["ct_01"]);
+  });
+});
+
+describe("ct-store: đường dẫn và trần", () => {
+  it("chỉ id đúng dạng `ct_xx` mới có đường dẫn (không ghép đường dẫn từ chuỗi tuỳ ý)", () => {
+    expect(ctSheetUrl("ct_01")).toBe("/assets/fx-ct/ct_01.png");
+    expect(ctSheetUrl("ct_123")).toBe("/assets/fx-ct/ct_123.png");
+    for (const bad of [
+      "",
+      "ct_1",
+      "CT_01",
+      "ct-01",
+      "../x",
+      "ct_01/../x",
+      "burn",
+      "constructor",
+      "ct_01.png",
+    ])
+      expect(ctSheetUrl(bad), bad).toBeUndefined();
+    expect(CT_MANIFEST_URL).toBe("/assets/fx-ct/manifest.json");
+  });
+
+  it("trần theo bậc: Thấp 0 (giữ vẽ cũ), Vừa 4, Cao / Rất cao 12, và KHỚP `static.ctFx.capByTier` của perf-budget.json (hai nơi không lệch)", () => {
+    expect(CT_STORE_CAP_BY_TIER).toEqual({ low: 0, mid: 4, high: 12, ultra: 12 });
+    const b = JSON.parse(fs.readFileSync(path.join(ROOT, "client/perf-budget.json"), "utf8"));
+    expect(b.static.ctFx.capByTier).toEqual(CT_STORE_CAP_BY_TIER);
+  });
+
+  it("byte tờ nạp = w x frames x h x 4", () => {
+    expect(ctLoadedBytes({ w: 156, h: 262, frames: 6 })).toBe(156 * 6 * 262 * 4);
+  });
+});

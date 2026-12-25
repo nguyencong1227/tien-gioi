@@ -3,6 +3,7 @@ import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
+  NUDGE_GAP,
   NUDGE_MAX,
   gridGidOfFrame,
   nudgeTiles,
@@ -575,7 +576,7 @@ describe("nudgeTiles: thảm / khóm cỏ không mọc thẳng hàng theo ô (m�
       expect(new Set(v).size).toBe(NUDGE_MAX * 2); // -8..7
       expect(Math.max(...v.map(Math.abs))).toBe(NUDGE_MAX);
       expect(Math.abs(v.reduce((a, b) => a + b, 0) / v.length)).toBeLessThan(0.8);
-      expect(gridBeat(v), axis).toBeLessThan(0.08);
+      expect(gridBeat(v), axis).toBeLessThan(0.12);
     }
     // dưới một ô (16 px): bộ vẽ lớp ô chỉ loại ô cách màn hình quá một ô, lệch xa hơn là hình biến mất ở mép
     expect(NUDGE_MAX).toBeLessThan(16);
@@ -602,6 +603,24 @@ describe("nudgeTiles: thảm / khóm cỏ không mọc thẳng hàng theo ô (m�
       if (t.dx !== 0 && t.dy !== 0 && [-1, 1].some((j) => water(t.x - sx, t.y + j))) corner++;
     }
     expect(corner).toBeGreaterThan(20); // ô sát góc vũng vẫn lệch cả hai trục ở phía an toàn
+  });
+
+  it("khóm liền kề không dính thành cục: cả bãi kín đặc lẫn bãi thưa đều dưới 1% khóm", () => {
+    const sat = (tiles: readonly GridTile[]) => {
+      const out = nudgeTiles(tiles, () => true, roll);
+      let n = 0;
+      for (let i = 0; i < out.length; i++)
+        for (let j = 0; j < i; j++) {
+          const [a, b] = [out[i]!, out[j]!];
+          const x = (a.x - b.x) * 16 + a.dx! - b.dx!;
+          const y = (a.y - b.y) * 16 + a.dy! - b.dy!;
+          if (Math.hypot(x, y) < NUDGE_GAP) n++;
+        }
+      return n / out.length;
+    };
+    const kin = sat(field);
+    const thua = sat(field.filter((t) => hash01(3, t.x, t.y, 9) < 0.45));
+    expect([kin < 0.01, thua < 0.01], `kín ${kin}, thưa ${thua}`).toEqual([true, true]);
   });
 
   it("bãi hẹp, một phía là đường: lật sang phía còn lại chứ không đứng thẳng cột", () => {

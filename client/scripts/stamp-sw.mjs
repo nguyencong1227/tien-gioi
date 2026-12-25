@@ -57,6 +57,7 @@ export function buildPrecacheUrls(distDir, allFiles) {
       !rel.startsWith("/assets/avatar-v2/") && // gói hình phiên bản 2 (#2985): tải lười theo món và nhóm động tác
       // Hình chiêu HU-01..93 (#2869 L1): 93 tờ ~2 MB, tải LƯỜI theo chiêu đang dùng / đang thấy (kho LRU theo bậc đồ hoạ), không bao giờ precache cả bộ
       !rel.startsWith("/assets/fx-hu/") &&
+      !rel.startsWith("/assets/fx-ct/") && // hình chiêu trùm CT (#2987): 47 tờ ~1,2 MB, tải lười theo trùm đang đánh (kho LRU theo bậc)
       !rel.startsWith("/assets/fx-bac/") && // hoa văn trận (#2842): chỉ bậc Cao, tải theo hệ
       !rel.startsWith("/assets/cong/") && // cổng theo vùng (#2941): mỗi bản đồ chỉ tải một tờ
       !rel.startsWith("/assets/cua/") && // cửa bí cảnh (#2941): chỉ Lạc Hà

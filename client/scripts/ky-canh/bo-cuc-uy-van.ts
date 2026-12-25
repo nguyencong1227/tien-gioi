@@ -14,7 +14,7 @@ const TAU = Math.PI * 2;
 
 export const VAT_DAT: readonly Vat[] = [
   { v: "tran_do", x: TX, y: TY, dat: true },
-  { v: "tam_tran", x: TX, y: TY, cap: 5, dat: true },
+  { v: "tam_tran", x: TX, y: TY, cap: 2, dat: true },
   // tám phù văn trên vòng giữa, sáng lần lượt
   ...Array.from({ length: 8 }, (_, i): Vat => {
     const g = ((i + 0.5) / 8) * TAU;

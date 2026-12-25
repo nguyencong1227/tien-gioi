@@ -8,6 +8,7 @@ import { KIEM_LO_6, KIEM_LO_6_U } from "./lo-6.mjs";
 import { KIEM_LO_7 } from "./lo-7.mjs";
 import { KIEM_LO_8 } from "./lo-8.mjs";
 import { KIEM_LO_10 } from "./lo-10.mjs";
+import { KIEM_LO_11 } from "./lo-11.mjs";
 import { KIEM_LO_9 } from "./lo-9.mjs";
 import { KIEM_SHOP } from "./shop.mjs";
 
@@ -182,6 +183,7 @@ export function kiemTile(S, ang, ma = "1") {
     KIEM_LO_8[ma] ??
     KIEM_LO_9[ma] ??
     KIEM_LO_10[ma] ??
+    KIEM_LO_11[ma] ??
     KIEM_LO_6_U[ma];
   const n = weaponTile(S, 0).w;
   const L = new Layer(n, n);
@@ -237,8 +239,13 @@ export function kiemTile(S, ang, ma = "1") {
   L.capsule(at(-3.4), at(-3), 1.6, 1.6, K.mau_chan === GRIP ? GRIP : GOLD, 41, 0.1);
   for (const [t0, s0, t1, s1, r] of CHAN[K.chan])
     L.capsule(at(t0, s0), at(t1, s1), r, r * 0.9, K.mau_chan, 41, 0.2);
+  // vũ khí cán dài cầm ở giữa: cán kéo tiếp `can` điểm về sau tay, bịt đầu bằng khoen
+  if (K.can) {
+    L.capsule(at(-3.4), at(-3.4 - K.can), 1.1, 1.1, MAIN, 40);
+    L.capsule(at(-2.9 - K.can), at(-3.4 - K.can), 1.3, 1.3, K.mau_chan, 41, 0.1);
+  }
   // tua buông thẳng xuống đất từ đuôi chuôi, không quay theo kiếm
-  if (K.tua !== undefined) {
+  if (K.tua !== undefined && !K.can) {
     const a = at(-4.2);
     for (let i = 0; i < 4; i++)
       L.put(Math.floor(a.x), Math.floor(a.y) + i, K.tua, i < 2 ? 0 : 1, 43, 0.3);

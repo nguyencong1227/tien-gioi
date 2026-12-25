@@ -179,6 +179,26 @@ describe("M7.15: stamp-sw (Đóng dấu Service Worker và chỉ precache gói c
     }
   });
 
+  it("hình chiêu trùm CT (`/assets/fx-ct/`, #2987; tải lười theo trùm đang đánh) KHÔNG vào PRECACHE_URLS, tệp lân cận có tên gần giống thì vẫn vào", () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-stamp-ct-"));
+    try {
+      const all = [
+        "/index.html",
+        "/assets/fx-ct/manifest.json",
+        "/assets/fx-ct/ct_01.png",
+        "/assets/fx-ct.json", // tên gần giống (không phải thư mục fx-ct/)
+        "/assets/fx-ct-fake.png",
+      ];
+      const precache = buildPrecacheUrls(tmpDir, all);
+      for (const gone of all.filter((f) => f.startsWith("/assets/fx-ct/")))
+        expect(precache, gone).not.toContain(gone);
+      for (const keep of all.filter((f) => !f.startsWith("/assets/fx-ct/")))
+        expect(precache, keep).toContain(keep);
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
   it("kỳ cảnh (`/assets/ky-canh/`, #2964; chỉ tải ở bản đồ của nó) KHÔNG vào PRECACHE_URLS", () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-stamp-kc-"));
     try {
