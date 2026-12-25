@@ -32,6 +32,8 @@ export interface HuPha {
 export interface HuNguon {
   /** Mã trang duyệt, `HU-01`... */
   ma: string;
+  /** Phương án đưa vào game (`T`, hoặc `U` của chín chiêu `HU_DUNG_U`). */
+  phuongAn: "T" | "U";
   w: number;
   h: number;
   frames: number;
@@ -43,6 +45,8 @@ export interface HuNguon {
 export interface HuTo {
   skillId: string;
   ma: string;
+  /** Phương án nguồn (xem `HuNguon.phuongAn`). Không ghi vào manifest. */
+  phuongAn: "T" | "U";
   /** Cỡ MỘT khung (px) */
   w: number;
   h: number;
@@ -122,6 +126,7 @@ export function lapKeHoach(
     sheets.push({
       skillId: sk.id,
       ma: n.ma,
+      phuongAn: n.phuongAn,
       w: n.w,
       h: n.h,
       frames: n.frames,
@@ -169,11 +174,20 @@ export const HU_DA_DUYET_DEN = 128;
  */
 export const HU_RUT_LAI: ReadonlySet<number> = new Set([11, 59, 62, 65, 109, 127]);
 
+/**
+ * Chín chiêu dùng phương án **U** (bỏ "nạn nhân" / tà vật vẽ sẵn, nét hiệu ứng giữ như bản T đã duyệt; cỡ khung, số khung, neo, pha KHÔNG đổi): QUYET_DINH_M3 mục 108.6: HU-66, HU-91 người dùng
+ * tick U (21:45); bảy mã còn lại (57, 63, 68, 75, 78, 84, 85) "I làm nốt, giữ nguyên nét hiệu ứng đã duyệt, không cần duyệt lại" (bản U ở #3031). HU-62 vẽ lại theo mẫu đầu rồng / rắn, chưa vào game.
+ */
+export const HU_DUNG_U: ReadonlySet<number> = new Set([57, 63, 66, 68, 75, 78, 84, 85, 91]);
+
+/** Phương án (tệp `<mã>/<phương án>.png` ở trang duyệt) của mã HU `n` được đưa vào game. */
+export const phuongAnHu = (n: number): "T" | "U" => (HU_DUNG_U.has(n) ? "U" : "T");
+
 /** Mã HU (số thứ tự) có được đóng gói vào game không: tới `HU_DA_DUYET_DEN` và không bị rút lại. */
 export const huDaDuyet = (n: number): boolean =>
   Number.isInteger(n) && n >= 1 && n <= HU_DA_DUYET_DEN && !HU_RUT_LAI.has(n);
 
-/** Đọc các mục HU của `manifest.json` trang duyệt (chỉ phương án T, như người dùng đã tick; chỉ mã `huDaDuyet`). */
+/** Đọc các mục HU của `manifest.json` trang duyệt (phương án T như người dùng đã tick, riêng `HU_DUNG_U` lấy U; chỉ mã `huDaDuyet`). */
 export function docNguon(dir: string = NGUON): HuNguon[] {
   const m = JSON.parse(fs.readFileSync(path.join(dir, "manifest.json"), "utf8")) as {
     ma: Record<
@@ -185,8 +199,20 @@ export function docNguon(dir: string = NGUON): HuNguon[] {
   for (const ma of Object.keys(m.ma)
     .filter((k) => /^HU-\d+$/.test(k) && huDaDuyet(Number(k.slice(3))))
     .sort()) {
-    const t = m.ma[ma]!.phuong_an.find((p) => p.chu === "T");
-    if (!t) continue;
+    const pa = phuongAnHu(Number(ma.slice(3)));
+    // chú thích "Tên (Hệ, hình): ..." (dùng ánh xạ sang chiêu) là của bản T; bản U có chú thích riêng không theo khuôn đó, nên cỡ / số khung lấy ở bản ĐƯỢC CHỌN còn chú thích luôn lấy ở T
+    const goc = m.ma[ma]!.phuong_an.find((p) => p.chu === "T");
+    if (!goc) continue;
+    const t = pa === "T" ? goc : m.ma[ma]!.phuong_an.find((p) => p.chu === pa);
+    if (!t) throw new Error(`${ma}: thiếu phương án ${pa} ở trang duyệt`);
+    if (
+      t.co_goc[0] !== goc.co_goc[0] ||
+      t.co_goc[1] !== goc.co_goc[1] ||
+      t.so_khung !== goc.so_khung
+    )
+      throw new Error(
+        `${ma}: phương án ${pa} khác cỡ / số khung bản T (neo và pha dùng chung với T)`,
+      );
     const code = (
       HU_TAT_CA as Record<
         string,
@@ -200,10 +226,11 @@ export function docNguon(dir: string = NGUON): HuNguon[] {
       );
     out.push({
       ma,
+      phuongAn: pa,
       w: t.co_goc[0]!,
       h: t.co_goc[1]!,
       frames: t.so_khung,
-      chuThich: t.chu_thich,
+      chuThich: goc.chu_thich,
       ...(code?.neo ? { neo: code.neo } : {}),
       ...(code?.pha ? { pha: code.pha } : {}),
     });
@@ -233,7 +260,7 @@ export function ghi(
   for (const s of kh.sheets) {
     const ten = `${s.skillId}.png`;
     giu.add(ten);
-    fs.copyFileSync(path.join(nguonDir, s.ma, "T.png"), path.join(dich, ten));
+    fs.copyFileSync(path.join(nguonDir, s.ma, `${s.phuongAn}.png`), path.join(dich, ten));
   }
   for (const f of fs.readdirSync(dich)) if (!giu.has(f)) fs.rmSync(path.join(dich, f));
   fs.writeFileSync(path.join(dich, "manifest.json"), `${jsonGon(manifestHu(kh.sheets))}\n`);
