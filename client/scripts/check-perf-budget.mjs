@@ -760,6 +760,15 @@ export function decodedSheetBytes(buf, dim, cell = null) {
   }
 }
 
+/** Nhớ kết quả theo NỘI DUNG tệp + ô khung: một tiến trình (test) gọi `checkAvatarMemory` nhiều lần trên cùng gói hàng trăm tờ, giải mã lại mỗi lần là quá hạn ở máy CI. */
+const nhoByte = new Map();
+function decodedSheetBytesNho(buf, dim, cell) {
+  const k = `${crypto.createHash("sha1").update(buf).digest("hex")}|${cell ? `${cell.w}x${cell.h}` : ""}`;
+  let n = nhoByte.get(k);
+  if (n === undefined) nhoByte.set(k, (n = decodedSheetBytes(buf, dim, cell)));
+  return n;
+}
+
 /** Ô khung của tờ lớp ở `file` (trong `.../avatar/<rộng>x<cao>/<tên>.png`) nếu là tờ LƯỚI KHUNG, không thì `null`: khớp `FRAME_GRID_LAYERS` + `cellOfSize` ở `indexed.ts` (`goi-avatar-game.test.ts` canh). */
 export function avatarSheetCell(file) {
   const slot = avatarSheetSlot(file);
@@ -792,7 +801,7 @@ export function checkAvatarMemory(
         if (!dim) continue;
         const n =
           ext === ".png"
-            ? decodedSheetBytes(buf, dim, avatarSheetCell(full))
+            ? decodedSheetBytesNho(buf, dim, avatarSheetCell(full))
             : dim.width * dim.height * 4;
         bytes += n;
         maxSheetBytes = Math.max(maxSheetBytes, n);
