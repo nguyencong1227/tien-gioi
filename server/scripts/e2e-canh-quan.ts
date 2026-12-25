@@ -197,13 +197,13 @@ async function main() {
     const SCENERY_GID_BASE = 10 + 28 * 22;
     const T_TALL = 1; // T.TallGrass (shared/src/map.ts)
     const tilesHash = `(() => { const t = window.__scene.map.tiles; let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t[i]; h = Math.imul(h, 16777619); } return h >>> 0; })()`;
-    // Bản đồ đang CHẠY thật phải đúng bản đồ xin bằng `?map=`: `mockStartMapId` âm thầm lùi về `lac_ha` với id bí cảnh / id lạ, nên mọi số "gói thật"
+    // Bản đồ đang CHẠY thật phải đúng bản đồ xin bằng `?map=`: `mockStartMapId` âm thầm lùi về `lac_ha` với id lạ, nên mọi số "gói thật"
     // in ra sẽ là của `lac_ha` (xanh GIẢ, #2162). Gọi sau MỖI lần mở `?map=<id>`, trước khi đọc bất kỳ số đo nào.
     const mustBeOnMap = async (mapId: string) => {
       const actual = await ev(`window.__scene.map.def.id`);
       must(
         actual === mapId,
-        `xin ?map=${mapId} nhưng cảnh đang chạy bản đồ ${JSON.stringify(actual)} (mockStartMapId lùi về lac_ha? bản đồ bí cảnh phải vào bằng ?dungeon=fallen): mọi số đo sau đó là của bản đồ khác`,
+        `xin ?map=${mapId} nhưng cảnh đang chạy bản đồ ${JSON.stringify(actual)} (mockStartMapId lùi về lac_ha?): mọi số đo sau đó là của bản đồ khác`,
       );
     };
 

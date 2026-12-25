@@ -46,7 +46,7 @@ function bong(v, cx, cy, rx, ry) {
 }
 const vo = (R, hat) => (x, y, s) => tong(R, s * 0.94 + (bam(x, y >> 2, hat) - 0.5) * 0.2);
 /** Vẽ một lớp ở tranh riêng, viền rồi mới chép: hai lớp chồng nhau vẫn còn nét ngăn. */
-function lop(v, ve, { sang = 0.5, khuat = 0.74, vien = VIEN } = {}) {
+export function lop(v, ve, { sang = 0.5, khuat = 0.74, vien = VIEN } = {}) {
   const t = new Tranh(v.w, v.h);
   ve(t);
   t.vien(vien, { sang, khuat });
@@ -56,7 +56,7 @@ function lop(v, ve, { sang = 0.5, khuat = 0.74, vien = VIEN } = {}) {
 /**
  * Tinh thể: gốc (x, y), nghiêng `goc` độ so với phương đứng, dài `n`, nửa bề ngang `r`. Sống giữa trắng, mặt trái sáng, mặt phải khuất, ngọn vát.
  */
-function tinh(v, [x, y, goc, n, r], R) {
+export function tinh(v, [x, y, goc, n, r], R) {
   const a = (goc * Math.PI) / 180;
   const [dx, dy] = [Math.sin(a), -Math.cos(a)];
   lop(v, (q) => {

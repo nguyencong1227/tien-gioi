@@ -63,6 +63,7 @@ describe.each([
   ["uy_van", 3, 10],
   ["ma_xa_hoang", 3, 10],
   ["thien_mon_ha", 3, 10],
+  ["bi_canh_linh_hu", 2, 5],
 ] as const)("rải nhiều dáng (%s thật)", (id, loaiDong, canhItNhat) => {
   const raw = doc(id);
   const s = set(raw, id);

@@ -2,8 +2,17 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { ARENA_MAPS, MAPS, T, TILE, getMap, mapDefFromTiled } from "@tien-gioi/shared";
+import {
+  ARENA_MAPS,
+  LINH_HU_MAP_ID,
+  MAPS,
+  T,
+  TILE,
+  getMap,
+  mapDefFromTiled,
+} from "@tien-gioi/shared";
 import { describe, expect, it } from "vitest";
+import { nuongHinh } from "../../scripts/canh-quan/nuong-hinh";
 import { arenaSceneryCatalog, buildsVisualInPlace, visualFromTiles } from "./arena-visual";
 import { sanitizeVisualMap } from "./map-visual";
 import { mapArtId, mapPackId } from "./packs";
@@ -25,6 +34,14 @@ describe("visualFromTiles", () => {
     );
     expect(baked).not.toBeNull();
     expect(visualFromTiles(def.tiles!, def.w, def.h)).toEqual(baked);
+  });
+  it("Linh Hư Bí Cảnh (sinh theo seed): visual.json khớp từng byte bản nướng lại từ lưới ô", () => {
+    expect(
+      fs.readFileSync(
+        path.join(root, `client/public/packs/map-${LINH_HU_MAP_ID}/visual.json`),
+        "utf8",
+      ),
+    ).toBe(nuongHinh(LINH_HU_MAP_ID));
   });
 });
 

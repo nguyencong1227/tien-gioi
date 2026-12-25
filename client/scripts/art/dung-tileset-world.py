@@ -208,6 +208,15 @@ PALETTES = {
         "water": ["#8fcfc0", "#dff5ee"],
         "stone": {"mortar": "#6f7d73", "stone": "#93a398", "deep": "#52605a", "hi": "#b1c0b5"},
     },
+    # Linh Hư Bí Cảnh (64 x 64, sinh theo seed; mục 96.5): cõi ngọc lam trong hang; bộ cây / đá / bụi lùi dùng lại của Thiên Môn Hạ (`TU_LAM_SO` = 10).
+    "bi_canh_linh_hu": {
+        "grass": ["#5f9a7e", "#548a71", "#437461", "#2d574c"],
+        "dirt": ["#7c8f92", "#6b7d82", "#94a6a6", "#526368"],
+        "tuft": ["#7ab592", "#659e80"],
+        "sand": ["#c3c8ae", "#aeb49b", "#d8dcc4", "#8b927c"],
+        "water": ["#4fb4c0", "#bffcf2"],
+        "stone": {"mortar": "#4e6a72", "stone": "#86a8ac", "deep": "#385058", "hi": "#a8c6c6"},
+    },
 }
 
 
@@ -363,7 +372,7 @@ def with_trees(extruded, src, pal):
 # Cảnh TỰ LÀM đã được người dùng duyệt (QUYET_DINH_M3 mục 81, 14/12/2026: CAY / DA / BUI-01..10 = T): số thứ tự mã theo bản đồ (KHỚP `CANH_TU_LAM` của gen-assets.mjs).
 # Hình lấy từ `docs/art/tu-lam/<mã>/T.png` (do `gen-assets.mjs --tu-lam` sinh, có test canh): cây 32 x 32 thay sprite ở `TREE_FRAME`, đá / bụi 16 x 16 thay ô `SLOT_ROCK` / `SLOT_BUSH`.
 TU_LAM_DIR = os.path.join(ROOT, "docs", "art", "tu-lam")
-TU_LAM_SO = {"lac_ha": 1, "hac_phong": 2, "am_suong": 3, "han_van": 4, "lang_hoang": 5, "uy_van": 6, "trieu_khu": 7, "u_hon_dien": 8, "kiem_trach": 9, "thien_mon_ha": 10, "ho_lam_hai": 2, "ma_xa_hoang": 3, "u_hung_linh": 4, "liet_ho_hoang": 5, "linh_vien_son": 6}  # ho_lam_hai (bản đồ yêu tộc, nhánh phụ của Hắc Phong, mục 83 A5) dùng lại bộ cây / đá / bụi tự làm của bản đồ cha (hac_phong = 2)
+TU_LAM_SO = {"lac_ha": 1, "hac_phong": 2, "am_suong": 3, "han_van": 4, "lang_hoang": 5, "uy_van": 6, "trieu_khu": 7, "u_hon_dien": 8, "kiem_trach": 9, "thien_mon_ha": 10, "ho_lam_hai": 2, "ma_xa_hoang": 3, "u_hung_linh": 4, "liet_ho_hoang": 5, "linh_vien_son": 6, "bi_canh_linh_hu": 10}  # ho_lam_hai (bản đồ yêu tộc, nhánh phụ của Hắc Phong, mục 83 A5) dùng lại bộ cây / đá / bụi tự làm của bản đồ cha (hac_phong = 2)
 
 
 # Địa hình TỰ LÀM đã duyệt (mục 81: DH-01 = T): tờ vá cùng bố cục 22 x 28 ô CHƯA đùn mép do `gen-assets.mjs --tu-lam` sinh (`diaHinhTo`); ô nào của tờ vá có hình thì thay ô gốc.
@@ -396,7 +405,7 @@ def with_dia_hinh(sheet, mid):
 
 # Tờ CẢNH QUAN tự làm (mục 84, #2141; `docs/THIET_KE_CANH_DA_DANG.md` mục 2.3): khung cây / thảm / cảnh của `docs/canh-quan/<id>.md` do `client/scripts/canh-quan/dung-to.mjs` vẽ
 # (KHỚP `TO_BAN_DO` ở đó), nối DƯỚI ảnh đã đùn mép để nền + cây + cảnh quan chung MỘT texture. Client chỉ buộc ĐÚNG chiều rộng (`visualImageFits`); trần ảnh 396 x 1008.
-CANH_QUAN_TU_LAM = {"lac_ha": os.path.join("canh-quan", "to-lac_ha.png"), "hac_phong": os.path.join("canh-quan", "to-hac_phong.png"), "am_suong": os.path.join("canh-quan", "to-am_suong.png"), "han_van": os.path.join("canh-quan", "to-han_van.png"), "lang_hoang": os.path.join("canh-quan", "to-lang_hoang.png"), "ho_lam_hai": os.path.join("canh-quan", "to-ho_lam_hai.png"), "thien_mon_ha": os.path.join("canh-quan", "to-thien_mon_ha.png"), "kiem_trach": os.path.join("canh-quan", "to-kiem_trach.png"), "uy_van": os.path.join("canh-quan", "to-uy_van.png"), "ma_xa_hoang": os.path.join("canh-quan", "to-ma_xa_hoang.png"), "trieu_khu": os.path.join("canh-quan", "to-trieu_khu.png"), "u_hon_dien": os.path.join("canh-quan", "to-u_hon_dien.png"), "u_hung_linh": os.path.join("canh-quan", "to-u_hung_linh.png"), "liet_ho_hoang": os.path.join("canh-quan", "to-liet_ho_hoang.png"), "linh_vien_son": os.path.join("canh-quan", "to-linh_vien_son.png")}
+CANH_QUAN_TU_LAM = {"lac_ha": os.path.join("canh-quan", "to-lac_ha.png"), "hac_phong": os.path.join("canh-quan", "to-hac_phong.png"), "am_suong": os.path.join("canh-quan", "to-am_suong.png"), "han_van": os.path.join("canh-quan", "to-han_van.png"), "lang_hoang": os.path.join("canh-quan", "to-lang_hoang.png"), "ho_lam_hai": os.path.join("canh-quan", "to-ho_lam_hai.png"), "thien_mon_ha": os.path.join("canh-quan", "to-thien_mon_ha.png"), "kiem_trach": os.path.join("canh-quan", "to-kiem_trach.png"), "uy_van": os.path.join("canh-quan", "to-uy_van.png"), "ma_xa_hoang": os.path.join("canh-quan", "to-ma_xa_hoang.png"), "trieu_khu": os.path.join("canh-quan", "to-trieu_khu.png"), "u_hon_dien": os.path.join("canh-quan", "to-u_hon_dien.png"), "u_hung_linh": os.path.join("canh-quan", "to-u_hung_linh.png"), "liet_ho_hoang": os.path.join("canh-quan", "to-liet_ho_hoang.png"), "linh_vien_son": os.path.join("canh-quan", "to-linh_vien_son.png"), "bi_canh_linh_hu": os.path.join("canh-quan", "to-bi_canh_linh_hu.png")}
 ANH_CAO_TOI_DA = 1008
 
 
