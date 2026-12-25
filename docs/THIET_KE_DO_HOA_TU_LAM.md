@@ -83,6 +83,8 @@ Từ mục 82 (Dev I tắt) quái mới do D / E / G thêm KHÔNG có hình riê
 - `neo`: chỗ trùm đứng (nón, lao), tâm vùng (vũng) hoặc chỗ quái con chui ra (gọi quái). `bam: true` = hình đi theo trùm lúc lao. `pha.lap` = đoạn khung lặp suốt thời gian vũng tồn tại.
 - Lô 1: CT-01..04 Xích Mãng, CT-05..06 Thanh Xà.
 - Lô 2: CT-07..09 Hắc Giao, CT-10..12 Linh Hư Yêu Vương ("Phân thân huyễn ảnh" ở lô sau). Chiêu tầm lớn (bán kính từ 180, đường từ 360) vẽ NỬA CỠ, khai `ti_le: 2`, game phóng x2; trần 1,35 MB.
+- Lô 3: CT-13..18 Thiên Hàn Vương. CT-15 là hình của MỘT vòng mưa, game lặp lại ở từng chỗ rơi.
+- Khi nối vào game: `neo`, `ti_le`, `bam`, `pha` hiện chỉ có ở `CT_RIENG` (manifest chỉ có `co_goc`, `so_khung`); phải xuất ra tệp dữ liệu cho client đọc, không suy từ chú thích. B đã đồng ý phóng x2 ở bậc Cao cho chiêu tầm lớn.
 
 ## 6. Gợi ý cách vẽ bằng mã (I tự chọn, đây không phải bắt buộc)
 

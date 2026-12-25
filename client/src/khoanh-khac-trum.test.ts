@@ -123,7 +123,20 @@ describe("khoảnh khắc của trùm", () => {
   });
 
   it("xuất hiện: dựng cao từ đất, cuối lượt chỗ thân trùm trống để thấy trùm", () => {
-    for (const ma of ["KT-01", "KT-04", "KT-07", "KT-10", "KT-13", "KT-16", "KT-19", "KT-22"]) {
+    for (const ma of [
+      "KT-01",
+      "KT-04",
+      "KT-07",
+      "KT-10",
+      "KT-13",
+      "KT-16",
+      "KT-19",
+      "KT-22",
+      "KT-25",
+      "KT-28",
+      "KT-31",
+      "KT-34",
+    ]) {
       const F = khung.get(ma)!;
       // họ Sói mở bằng trăng, họ Viên bằng đá rơi: hai tờ này không dựng từ đất
       if (ma !== "KT-07" && ma !== "KT-16") {
@@ -136,7 +149,17 @@ describe("khoảnh khắc của trùm", () => {
   });
 
   it("chuyển pha: trùm còn sống nên thân không bị che kín ở khung nào", () => {
-    for (const ma of ["KT-02", "KT-05", "KT-08", "KT-11", "KT-17", "KT-20", "KT-23"])
+    for (const ma of [
+      "KT-02",
+      "KT-05",
+      "KT-08",
+      "KT-11",
+      "KT-17",
+      "KT-20",
+      "KT-23",
+      "KT-29",
+      "KT-32",
+    ])
       khung.get(ma)!.forEach((f, k) => {
         expect(phu(f, 50, 60, 102, 118) / (52 * 58), `${ma} khung ${k}`).toBeLessThan(0.7);
       });
@@ -191,8 +214,9 @@ describe("khoảnh khắc của trùm", () => {
   });
 
   it("họ Hồ chuyển pha: vẽ SAU LƯNG (che kín thân nếu vẽ trước), đủ chín chót đuôi bạc tách nhau", () => {
-    expect(MA.filter((ma) => KHOANH_KHAC[ma]!.lop === "sau")).toEqual(["KT-14"]);
-    expect(KHOANH_KHAC["KT-14"]!.chu_thich).toContain("SAU LƯNG");
+    expect(MA.filter((ma) => KHOANH_KHAC[ma]!.lop === "sau")).toEqual(["KT-14", "KT-26", "KT-35"]);
+    for (const ma of ["KT-14", "KT-26", "KT-35"])
+      expect(KHOANH_KHAC[ma]!.chu_thich).toContain("SAU LƯNG");
     const f = khung.get("KT-14")![3]!;
     // đi theo cung quanh gốc đuôi, đếm đoạn trắng bạc
     let [so, truoc] = [0, false];
@@ -344,6 +368,119 @@ describe("khoảnh khắc của trùm", () => {
     };
     expect(xa(2)).toBeGreaterThan(10);
     expect(xa(5)).toBeGreaterThan(xa(2) + 15);
+  });
+
+  /** Số điểm thoả `loc(r, g, b, a)` trong ô [x0, x1) x [y0, y1). */
+  const dem = (
+    f: Khung,
+    loc: (r: number, g: number, b: number, a: number) => boolean,
+    x0 = 0,
+    y0 = 0,
+    x1 = 152,
+    y1 = 156,
+  ) => {
+    let n = 0;
+    for (let y = y0; y < y1; y++)
+      for (let x = x0; x < x1; x++) {
+        const i = (y * f.w + x) * 4;
+        if (loc(f.data[i]!, f.data[i + 1]!, f.data[i + 2]!, f.data[i + 3]!)) n++;
+      }
+    return n;
+  };
+
+  it("họ Huyết Ma chuyển pha: cánh bung rộng rồi VỖ xuống, vòng gai chỉ có sau nhịp vỗ", () => {
+    const F = khung.get("KT-26")!;
+    const d = dinh("KT-26");
+    expect(d[0]! - d[2]!).toBeGreaterThan(5);
+    expect(d[4]! - d[3]!).toBeGreaterThan(10);
+    expect(phu(F[3]!, 0, 124, 152, 156)).toBeLessThan(40);
+    expect(phu(F[5]!, 0, 124, 152, 156)).toBeGreaterThan(200);
+  });
+
+  it("gục họ Huyết Ma: oan hồn bay lên dần, ao máu loang ra rồi co lại hết", () => {
+    const F = khung.get("KT-27")!;
+    const hon = (r: number, g: number, b: number, a: number) => a > 200 && g > r + 15 && b > r + 5;
+    const mau = (r: number, g: number, _b: number, a: number) => a > 150 && r > g + 60;
+    const cao = [1, 3, 5].map((k) => {
+      for (let y = 0; y < 156; y++) if (dem(F[k]!, hon, 0, y, 152, y + 1) >= 3) return y;
+      return 156;
+    });
+    expect(cao[0]! - cao[1]!).toBeGreaterThan(20);
+    expect(cao[1]! - cao[2]!).toBeGreaterThan(15);
+    expect(dem(F[2]!, mau)).toBeGreaterThan(dem(F[0]!, mau) * 2);
+    expect(dem(F[6]!, mau)).toBeLessThan(dem(F[2]!, mau) * 0.15);
+  });
+
+  it("họ Chiến Hồn chuyển pha: đủ TÁM âm binh, thương dựng rồi đâm ngang", () => {
+    const F = khung.get("KT-29")!;
+    const matNa = (r: number, g: number, b: number, a: number) =>
+      a > 200 && r < 45 && g < 60 && b > 80 && b < 105;
+    expect(cum(F[2]!, 12, matNa)).toBe(8);
+    expect(phu(F[3]!, 0, 50, 30, 78)).toBeGreaterThan(40);
+    expect(phu(F[4]!, 0, 50, 30, 78)).toBeLessThan(phu(F[3]!, 0, 50, 30, 78) * 0.3);
+  });
+
+  it("gục họ Chiến Hồn: cờ cháy ngược từ đuôi về cán tới hết, kiếm mộ còn cắm lại", () => {
+    const F = khung.get("KT-30")!;
+    const vai = (r: number, g: number, b: number, a: number) =>
+      a > 200 && r > 95 && g < 66 && b < 75;
+    const co = [2, 3, 4, 5, 6].map((k) => dem(F[k]!, vai, 45, 14, 140, 74));
+    for (let i = 1; i < 4; i++) expect(co[i]!).toBeLessThan(co[i - 1]!);
+    expect(co[4]).toBe(0);
+    expect(dem(F[4]!, vai, 45, 14, 76, 74)).toBeGreaterThan(300); // nửa gần cán còn khi nửa đuôi đã cháy
+    expect(dem(F[4]!, vai, 105, 14, 140, 74)).toBe(0);
+    expect(phu(F[6]!, 100, 80, 120, 130)).toBeGreaterThan(250);
+  });
+
+  it("họ Hàn Băng chuyển pha: ba vòng gió siết vào, nổ rồi mới mọc gai băng", () => {
+    const F = khung.get("KT-32")!;
+    /** Nửa bề ngang của phần vẽ ở tầng giữa (y 76..92). */
+    const rong = (k: number) => {
+      let r = 0;
+      for (let x = 0; x < 152; x++)
+        if (phu(F[k]!, x, 76, x + 1, 92) > 1) r = Math.max(r, Math.abs(x - 76));
+      return r;
+    };
+    expect(rong(1) - rong(3)).toBeGreaterThan(6);
+    expect(rong(4) - rong(3)).toBeGreaterThan(6);
+    const gai = (k: number) => phu(F[k]!, 20, 122, 132, 145);
+    expect(gai(5)).toBeGreaterThan(gai(3));
+  });
+
+  it("gục họ Hàn Băng: đàn bướm băng bay lên, rời hẳn mặt đất", () => {
+    const F = khung.get("KT-33")!;
+    const tam = [2, 4, 6].map((k) => {
+      let [n, s] = [0, 0];
+      for (let y = 0; y < 106; y++) {
+        const p = phu(F[k]!, 0, y, 152, y + 1);
+        n += p;
+        s += p * y;
+      }
+      return s / n;
+    });
+    expect(tam[0]! - tam[1]!).toBeGreaterThan(10);
+    expect(tam[1]! - tam[2]!).toBeGreaterThan(15);
+    expect(phu(F[6]!, 0, 76, 152, 106)).toBeLessThan(20);
+  });
+
+  it("họ Yêu Hoàng chuyển pha: đủ CHÍN ngọn yêu hoả quanh nhật luân", () => {
+    const loi = (r: number, g: number, b: number, a: number) => a > 200 && Math.min(r, g, b) > 225;
+    expect([1, 2, 3].map((k) => cum(khung.get("KT-35")![k]!, 3, loi))).toEqual([3, 6, 9]);
+  });
+
+  it("gục họ Yêu Hoàng: hố đen lớn dần rồi biến mất, vương miện nằm lại trên đất", () => {
+    const F = khung.get("KT-36")!;
+    const den = (r: number, g: number, b: number, a: number) =>
+      a > 250 && r === 5 && g === 2 && b === 12;
+    const ho = [0, 1, 3, 5, 6].map((k) => dem(F[k]!, den));
+    expect(ho[1]!).toBeGreaterThan(ho[0]! * 2);
+    expect(ho[2]!).toBeGreaterThan(ho[1]! * 2);
+    expect(ho[3]!).toBeLessThan(ho[2]! * 0.5);
+    expect(ho[4]).toBe(0);
+    const vang = (r: number, g: number, b: number, a: number) =>
+      a > 150 && r > 180 && g > 110 && b < 90;
+    expect(dem(F[7]!, vang, 90, 100, 152, 140)).toBeGreaterThan(60);
+    expect(dem(F[7]!, vang, 0, 0, 152, 100)).toBe(0);
   });
 
   it("bảng loại quái -> họ: mọi trùm trong BOSSES có đúng một chỗ, mã tờ đúng họ đúng thứ tự", () => {
