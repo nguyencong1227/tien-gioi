@@ -902,13 +902,13 @@
       "files": [
         {
           "path": "map-trieu_khu/scenery.json",
-          "bytes": 21663,
-          "sha256": "100cfc3d9facb48110c1625568601f72c9d65d5e4b08e7c9d52da7ea9596225b"
+          "bytes": 44309,
+          "sha256": "3185dcc46fa8ec5073fe2743705fb7f02e49106287b7cdbfbf24cb1bfcfc5fe3"
         },
         {
           "path": "map-trieu_khu/tileset_world.png",
-          "bytes": 40961,
-          "sha256": "2841d8ec3625b69698c0cd7e02b28f10021d3a76d186619f49fadd0ae74d2fda"
+          "bytes": 51374,
+          "sha256": "2a7dca7f09eaccb9e57f0026ca08b341d41b38a806ccf1c36a8d074c68a4104e"
         },
         {
           "path": "map-trieu_khu/visual.json",
@@ -916,7 +916,7 @@
           "sha256": "3507825499d6ee14ac7ca4e0fbf8d0213971560818df7391b744ca04c427c10c"
         }
       ],
-      "bytes": 189365
+      "bytes": 222424
     },
     {
       "id": "map:u_hon_dien",
