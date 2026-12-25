@@ -258,5 +258,15 @@ Bộ sinh `client/scripts/avatar/goi-v2.mjs`; gói thử `docs/art/ngoai-hinh/th
 | **Cả ba nhóm (743 tờ)** | **12,7 MB** | **2,38 MiB** |
 
 - Tệp tải lười theo món và theo nhóm, nên người chơi không tải cả gói. Kho 24 MiB chứa khoảng 10 ngoại hình khác nhau hoàn toàn nếu ai cũng nạp đủ ba nhóm, khoảng 35 nếu chỉ nạp `co_ban`.
+- **Đưa vào game theo lô (B chốt ở #2987, #3067):** gói v2 ở thư mục riêng, gói cũ giữ nguyên; client chỉ dùng v2 khi MỌI lớp của ngoại hình có trong `manifest.json` (`mon[lớp]` = các mã đủ hai giới và đủ nhóm tờ). Lệnh: `goi-v2-du.mjs <thư mục> --lo 2 --nhom co_ban,chieu`.
+
+| Tới hết lô (`--lo`) | Món thêm vào | `co_ban` + `chieu` |
+| --- | --- | --- |
+| 1 | thân, hài 1, sáu y phục theo bậc, tóc 1, mặt 1, kiếm 1 | 0,8 MB |
+| 2 | tóc 2-8, mặt 2-6, mũ 1-4, phụ kiện 1-6, áo choàng 2-4 | 1,1 MB |
+| 3 | y phục và hài còn lại | 6,6 MB |
+| 4 | mọi món còn lại | 8,1 MB |
+
+- Lô 3 vượt mức 3-4 MB mỗi PR của B nên khi sinh phải chia tiếp theo thứ tự bán ở cửa hàng.
 - **Hình chưa duyệt không vào gói:** bộ sinh so mã vẽ với tờ đang trong game và không ghi món bị lệch. Hiện lệch ba món đã vẽ lại sau khi được duyệt (phương án U còn chờ): tóc 42, mũ 18, kiếm 30.
 - Chưa đo: trang ghép trên GPU (bậc Thấp sát trần 48 MB), phải đo trên Chrome khi nối.

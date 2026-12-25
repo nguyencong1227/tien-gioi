@@ -84,4 +84,34 @@ describe("gói phiên bản 2 đủ mọi món", () => {
     for (const [x, y] of [[2, 3], [5, 4]]) im.data[(y! * 20 + x!) * 4 + 3] = 255; // prettier-ignore
     expect(D.byteCat(im, 10, 10)).toBe(4 * 2 + 12 * 2);
   });
+
+  it("lô 1 + 2 là bộ mặc định và ô đầu cơ bản; mọi tệp thuộc đúng một lô", () => {
+    const cua = (n: number) => ds.filter((f) => D.loCua(f) === n);
+    expect([1, 2, 3, 4].reduce((a, n) => a + cua(n).length, 0)).toBe(ds.length);
+    // thân 2, hài 2, sáu y phục theo bậc x 2 giới, tóc 2 tờ, mặt, kiếm
+    expect(cua(1).length).toBe(2 + 2 + 12 + 2 + 1 + 1);
+    expect(cua(1)).toEqual(expect.arrayContaining(["body-nu.png", "outfit-tien_bao-nam.png", "hair-1-back.png", "weapon-1.png"])); // prettier-ignore
+    expect(cua(2).filter((f) => f.startsWith("hair")).length).toBe(7 * 2);
+    expect(D.loCua("hair-12-back.png")).toBe(4);
+    expect(D.loCua("outfit-7-nu.png")).toBe(3);
+    expect(D.loCua("boots-3-nam.png")).toBe(3);
+  });
+
+  it("bảng kê chỉ nhận món đủ MỌI tờ: thiếu một giới, một nhóm hay một nửa tóc là loại", () => {
+    const nhom = ["co_ban", "chieu"];
+    const du = ["cloak-3-nam.png", "cloak-3-nam-chieu.png", "cloak-3-nu.png", "cloak-3-nu-chieu.png", "hair-2-back.png", "hair-2-front.png", "hat-1.png"]; // prettier-ignore
+    const mon = (co: string[]) => D.keMon(co, nhom).mon as Record<string, string[]>;
+    expect(mon(du)).toMatchObject({ cloak: ["3"], hair: ["2"], hat: ["1"], outfit: [], body: [] });
+    for (const t of du.slice(0, 4)) expect(mon(du.filter((f) => f !== t)).cloak, t).toEqual([]);
+    for (const t of du.slice(4, 6)) expect(mon(du.filter((f) => f !== t)).hair, t).toEqual([]);
+    expect(D.keMon(du, [...nhom, "chieu_cao"]).mon.cloak).toEqual([]);
+  });
+
+  it("tờ vệt đi kèm: mọi tờ vệt mới trong bảng neo đều được ghi", () => {
+    const can = new Set<string>();
+    for (const h of Object.values(V.neoV2().khung_hinh as Record<string, Record<string, { vet?: [string] }[]>>)) // prettier-ignore
+      for (const khung of Object.values(h)) for (const n of khung) if (n.vet && /-(len|cheo)$/.test(n.vet[0])) can.add(`${n.vet[0]}.png`); // prettier-ignore
+    expect(can.size).toBeGreaterThan(3);
+    expect(Object.keys(D.toVet())).toEqual(expect.arrayContaining([...can]));
+  });
 });

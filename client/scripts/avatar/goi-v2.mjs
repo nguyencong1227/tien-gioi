@@ -49,7 +49,7 @@ const pt = (p) => [Math.round(p.x), Math.round(p.y)];
 
 /** Tâm đầu mà tờ vệt vòng quanh đầu (`<đòn>-len.png`) vẽ sẵn; khung thật chỉ cộng độ lệch tới đó. */
 const DAU_VET = { x: S.cx, y: 14 };
-const DON_LEN = ["slash", "cast_sweep"];
+export const DON_LEN = ["slash", "cast_sweep"];
 /** Vệt của một khung: `[tờ, cột, dx, dy]` (lề ô tính theo tờ), `null` = không vệt. */
 function vetCua(anim, f, dir, J) {
   const dau = J.headAnchor;

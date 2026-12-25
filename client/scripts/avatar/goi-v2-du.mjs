@@ -1,6 +1,8 @@
 // Gói hình phiên bản 2 cho ĐỦ MỌI MÓN đang có trong game (mục 108, #2985): mỗi tệp của gói phiên bản 1 (`client/public/assets/avatar/40x52`) ra tờ v2 cùng tên, tờ lưới khung thêm tờ theo nhóm.
 //   node client/scripts/avatar/goi-v2-du.mjs            chỉ ĐO (KB tải, MiB giải mã nguyên ô / cắt lề), không ghi gì
 //   node client/scripts/avatar/goi-v2-du.mjs <thư mục>  đo và ghi gói
+//   thêm `--lo 1` (1-4: chỉ các món tới hết lô đó, `LO`) và `--nhom co_ban,chieu` (chỉ các nhóm tờ đó)
+// Gói ghi ra có `anchors.json` (bảng neo chung) và `manifest.json` (món nào CÓ ĐỦ tờ v2: client chọn gói theo ngoại hình, B ở #2987).
 // Món mà mã vẽ đã KHÁC tờ đang trong game (vẽ lại, phương án mới chưa duyệt) thì báo tên và KHÔNG ghi: hình chưa duyệt không được lọt vào gói.
 // Mỗi giới một tiến trình con để nhanh gấp đôi; các món cùng giới vẽ chung một lần dựng khung.
 import { spawn } from "node:child_process";
@@ -8,8 +10,10 @@ import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath, URL } from "node:url";
-import { frameLayers, LOOKS } from "./compose.mjs";
+import { frameLayers, LOOKS, OUTFIT_BAC } from "./compose.mjs";
+import { DON_CHEO } from "./fx-cheo.mjs";
 import {
+  DON_LEN,
   HUONG_VE,
   neoV2,
   NHOM,
@@ -20,6 +24,8 @@ import {
   toThan,
   toTocSau,
   toTocTruoc,
+  toVetCheo,
+  toVetLen,
 } from "./goi-v2.mjs";
 import { SIZES } from "./rig.mjs";
 import { decodePNG } from "./surface.mjs";
@@ -49,6 +55,43 @@ export function cachVe(tep) {
   if (m) return { loai: "kiem", ve: () => toKiem(m[1]) };
   return null;
 }
+
+/** Thứ tự đưa vào game (B chốt ở #2987): bộ mặc định, bộ ô đầu + phụ kiện cơ bản, y phục và hài, rồi mọi món còn lại. */
+const so = (m, a, b) => /^\d+$/.test(m) && +m >= a && +m <= b;
+export function loCua(tep) {
+  const m = /^([a-z]+)(?:-(.+?))?(?:-(?:nam|nu|back|front))?\.png$/.exec(tep);
+  const [lop, ma] = [m[1], m[2] ?? "1"];
+  if (lop === "body" || (lop === "outfit" ? OUTFIT_BAC.includes(ma) : ["boots", "hair", "face", "weapon"].includes(lop) && ma === "1")) return 1; // prettier-ignore
+  const co = { hair: [2, 8], face: [2, 6], hat: [1, 4], accessory: [1, 6], cloak: [2, 4] }[lop];
+  if (co && so(ma, ...co)) return 2;
+  return lop === "outfit" || lop === "boots" ? 3 : 4;
+}
+/** Bảng kê `manifest.json`: `mon[lớp]` = các mã có đủ MỌI tờ (hai giới, sau và trước, mọi nhóm trong `nhom`) trong `co` (tên tệp đã ghi). */
+export function keMon(co, nhom) {
+  const du = new Set(co);
+  const mon = {};
+  for (const goc of dsGame()) {
+    const m = /^([a-z]+)(?:-(.+?))?(?:-(?:nam|nu|back|front))?\.png$/.exec(goc);
+    const cac = cachVe(goc).loai === "luoi" ? nhom.map((n) => tenTo(goc.slice(0, -4), n)) : [goc];
+    const ma = m[2] ?? "1";
+    const k = ((mon[m[1]] ??= {})[ma] ??= { du: true });
+    k.du &&= cac.every((t) => du.has(t));
+  }
+  return {
+    phien_ban: 2,
+    nhom,
+    mon: Object.fromEntries(
+      Object.entries(mon).map(([l, o]) => [l, Object.keys(o).filter((ma) => o[ma].du)]),
+    ),
+  };
+}
+
+/** Tờ vệt mới mà `vet` trong bảng neo trỏ tới (vệt cũ đã ở `assets/avatar-fx/`). */
+export const toVet = () =>
+  Object.fromEntries([
+    ...DON_LEN.map((d) => [`${d}-len.png`, toVetLen(d)]),
+    ...DON_CHEO.map((d) => [`${d}-cheo.png`, toVetCheo(d)]),
+  ]);
 
 /** Gom món cùng giới thành từng lượt dựng khung: lượt thứ i vẽ món thứ i của mỗi lớp. */
 export function chiaLuot(ds, gioi) {
@@ -129,7 +172,7 @@ export function byteCat(to, oW, oH) {
 }
 
 /** Sinh các tờ của một phần (`nam`, `nu` = tờ lưới khung; `chung` = tờ đầu và kiếm), gọi `nhan(tên tệp, tệp gốc, nhóm, tờ)`. */
-export function sinhPhan(ds, phan, nhan) {
+export function sinhPhan(ds, phan, nhan, cacNhom = Object.keys(NHOM)) {
   if (phan === "chung") {
     for (const tep of ds) {
       const c = cachVe(tep);
@@ -138,7 +181,7 @@ export function sinhPhan(ds, phan, nhan) {
     return;
   }
   for (const luot of chiaLuot(ds, phan))
-    for (const nhom of Object.keys(NHOM)) {
+    for (const nhom of cacNhom) {
       const to = toThan(
         lookCua(luot, phan),
         luot.map((c) => c.lop),
@@ -155,38 +198,53 @@ export const dsGame = () =>
     .filter((f) => f.endsWith(".png"))
     .sort();
 
-function chayPhan(phan, ra) {
+function chayPhan(phan, ra, lo, cacNhom) {
+  const ds = dsGame().filter((f) => loCua(f) <= lo);
+  const ghi = [];
   const so = [];
-  const lech = new Set(lechNguon(dsGame(), phan, docGame));
-  sinhPhan(dsGame(), phan, (ten, goc, nhom, to) => {
-    const png = to.toPNGBang();
-    if (ra && !lech.has(goc)) fs.writeFileSync(path.join(ra, ten), png);
-    const luoi = phan !== "chung";
-    so.push({
-      goc,
-      nhom,
-      png: png.length,
-      nguyen: to.w * to.h,
-      cat: luoi ? byteCat(to, S.W, S.H) : to.w * to.h,
-    });
-  });
-  process.stdout.write(JSON.stringify({ so, lech: [...lech] }));
+  const lech = new Set(lechNguon(ds, phan, docGame));
+  sinhPhan(
+    ds,
+    phan,
+    (ten, goc, nhom, to) => {
+      const png = to.toPNGBang();
+      if (!lech.has(goc)) {
+        ghi.push(ten);
+        if (ra) fs.writeFileSync(path.join(ra, ten), png);
+      }
+      const luoi = phan !== "chung";
+      so.push({
+        goc,
+        nhom,
+        png: png.length,
+        nguyen: to.w * to.h,
+        cat: luoi ? byteCat(to, S.W, S.H) : to.w * to.h,
+      });
+    },
+    cacNhom,
+  );
+  process.stdout.write(JSON.stringify({ so, ghi, lech: [...lech] }));
 }
 
-async function chinh(ra) {
-  const ds = dsGame();
+async function chinh(ra, lo, cacNhom) {
+  const ds = dsGame().filter((f) => loCua(f) <= lo);
   const la = ds.filter((f) => !cachVe(f));
   if (la.length) throw new Error(`Tệp chưa biết cách vẽ v2: ${la.join(", ")}`);
   if (ra) {
-    fs.mkdirSync(ra, { recursive: true });
+    fs.mkdirSync(path.join(ra, "fx"), { recursive: true });
+    for (const [ten, to] of Object.entries(toVet())) fs.writeFileSync(path.join(ra, "fx", ten), to.toPNGBang()); // prettier-ignore
     fs.writeFileSync(path.join(ra, "anchors.json"), `${JSON.stringify(neoV2())}\n`);
   }
   const con = PHAN.map(
     (p) =>
       new Promise((xong, loi) => {
-        const c = spawn(process.execPath, [fileURLToPath(import.meta.url), "--phan", p, ra ?? ""], {
-          stdio: ["ignore", "pipe", "inherit"],
-        });
+        const c = spawn(
+          process.execPath,
+          [fileURLToPath(import.meta.url), "--phan", p, ra ?? "", lo, cacNhom.join(",")],
+          {
+            stdio: ["ignore", "pipe", "inherit"],
+          },
+        );
         let s = "";
         c.stdout.on("data", (d) => (s += d));
         c.on("error", loi);
@@ -196,6 +254,8 @@ async function chinh(ra) {
   const kq = await Promise.all(con);
   const so = kq.flatMap((k) => k.so);
   const lech = kq.flatMap((k) => k.lech);
+  if (ra)
+    fs.writeFileSync(path.join(ra, "manifest.json"), `${JSON.stringify(keMon(kq.flatMap((k) => k.ghi), cacNhom), null, 1)}\n`); // prettier-ignore
   const kb = (n) => (n / 1024).toFixed(0).padStart(7);
   const mib = (n) => (n / 1048576).toFixed(3).padStart(7);
   const cong = (l, k) => l.reduce((a, x) => a + x[k], 0);
@@ -227,6 +287,18 @@ async function chinh(ra) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  if (process.argv[2] === "--phan") chayPhan(process.argv[3], process.argv[4] || null);
-  else await chinh(process.argv[2] ? path.resolve(process.argv[2]) : null);
+  const doi = process.argv.slice(2);
+  if (doi[0] === "--phan") chayPhan(doi[1], doi[2] || null, +doi[3], doi[4].split(","));
+  else {
+    /** Lấy giá trị của cờ và gỡ nó khỏi danh sách tham số. */
+    const co = (ten, mac) => {
+      const i = doi.indexOf(ten);
+      return i < 0 ? mac : doi.splice(i, 2)[1];
+    };
+    const lo = +co("--lo", 4);
+    const nhom = co("--nhom", Object.keys(NHOM).join(",")).split(",");
+    if (![1, 2, 3, 4].includes(lo) || !nhom.includes("co_ban") || nhom.some((n) => !NHOM[n]))
+      throw new Error(`--lo nhận 1-4; --nhom phải có co_ban, chọn trong ${Object.keys(NHOM)}`);
+    await chinh(doi[0] ? path.resolve(doi[0]) : null, lo, nhom);
+  }
 }
