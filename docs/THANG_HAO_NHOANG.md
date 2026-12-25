@@ -37,7 +37,7 @@ Tin `fx` `cast` hiện không mang tầng, nên người khác không thấy đ�
 - **Hình không được nói dối về tầm đánh:** vùng tô / vành đánh dấu đòn không vượt `range` / `radius` máy chủ tính. Hệ số cỡ chỉ áp lên hạt, quầng và trang trí.
 - **Không che báo trước đòn** (`warn`): mọi lớp mới vẽ dưới lớp cảnh báo, độ đục của lớp phủ diện rộng <= 0,45.
 - **Ngân sách:** mọi lớp đi qua `FxBudget` (`gfx/fx/budget.ts`), không nâng `particleBudget` / `emitterBudget` / trần gói JS. Khi thiếu ngân sách, bỏ lớp phụ trước (dư ảnh, hoa văn, quầng), giữ hạt chính.
-- **Máy yếu (bậc Thấp):** bớt hạt và lớp, nhưng cỡ vẫn tăng theo bậc và bậc 3 trở lên còn ít nhất một quầng, để vẫn thấy hơn kém.
+- **Máy yếu (bậc Thấp):** bớt hạt và lớp, nhưng cỡ vẫn tăng theo bậc và bậc 2 trở lên còn ít nhất một quầng (A chốt 25/12), để vẫn thấy hơn kém.
 - **Giảm chuyển động / tắt chớp:** theo `getQuality().shake`, `.flashes`, `.reducedMotion`.
 - **Đông người:** chiêu của người khác không rung, không chớp, hạt nhân 0,7.
 
@@ -46,3 +46,23 @@ Tin `fx` `cast` hiện không mang tầng, nên người khác không thấy đ�
 - Hàm thuần `spectacleOf(def, level, profile)` trả thông số; test trên MỌI chiêu: bậc cao hơn hoặc tầng cao hơn không bao giờ cho cỡ / hạt / số lớp nhỏ hơn, ở cả bốn hồ sơ chất lượng.
 - Đo trước / sau khung giữa và khung chậm nhất ở bậc 5, hồ sơ Thấp và Cao, 10 người cùng dùng chiêu (`fx-driver.mjs` `burst-cast`).
 - Ảnh cạnh nhau bậc 1-5 cùng hệ cho người dùng xem.
+
+## 6. Phần hình (I, CHỜ người dùng duyệt ở thẻ `BC-01..10`)
+
+Mã vẽ: `client/scripts/hieu-ung/thang-bac.mjs`; chạy thẳng tệp này để sinh lại. Ảnh so: `docs/screenshots/tu-lam/BC-thang-bac.webp` (hồ sơ Cao, mười hệ), `BC-thang-bac-ho-so-thap.webp` (hồ sơ Thấp). Số lấy đúng bảng mục 2 và 3, `client/src/thang-bac.test.ts` đỏ nếu lệch.
+
+Hình riêng của chiêu giữ nguyên cỡ vì đó là tầm đánh thật; bậc chỉ thêm lớp:
+
+| Lớp | Từ bậc | Cách vẽ trong game | Tệp |
+| --- | --- | --- | --- |
+| Quầng chân | 2, ở mọi hồ sơ | elip dẹt 0,62 dưới nhân vật, bán kính 27 px x cỡ, độ đục <= 0,45 | vẽ bằng mã, theo `veQuang` |
+| Vành | 3 | nở từ 0,7 tới 1,12 lần bán kính quầng rồi nhạt | vẽ bằng mã, theo `veVanh` |
+| Dư ảnh | 3 | vẽ lại chính các khung trước của tờ HU, độ đục 0,33 / 0,24 / 0,15 | không cần tệp |
+| Hoa văn trận | 4 | dưới nhân vật, trên quầng | `docs/art/hieu-ung-bac/tran-<hệ>.png`, 96x62, bán kính 43 px |
+| Chớp tại chỗ | 4 | sao tám tia ở 0,58 tầm, hai khung | vẽ bằng mã, theo `veChop` |
+| Đáp đòn thứ hai | 5 | ở 0,58 tầm, bán kính 0,36 tầm | `docs/art/hieu-ung-bac/dap-<hệ>.png`, 5 khung 100x100, bán kính 42 px |
+| Vành tầng | tầng 4 của chiêu | vành mảnh 1,16 lần bán kính quầng | như Vành |
+
+- Mỗi hệ có hoạ tiết riêng (lửa, kiếm, lá, giọt nước, đá, tinh thể băng, móc gió, sét, trăng khuyết, khí), số cánh và sao giữa trận riêng. Hạt bay ra cũng dùng hoạ tiết đó.
+- Mọi lớp ở chỗ trúng nằm trong tầm của hình chiêu (test canh). Bản dựng thử mới có chiêu hình quạt; chiêu vùng, bẫy, tượng, bay và chiêu lên bản thân cần B chọn chỗ đặt.
+- Bộ nhớ ảnh nếu nạp cả hai tệp: khoảng 0,22 MB một hệ, 2,2 MB đủ mười hệ. Nên nạp theo hệ khi có chiêu bậc 4 trở lên, vì hồ sơ Vừa chỉ còn dư khoảng 4,5 MB (#2876).

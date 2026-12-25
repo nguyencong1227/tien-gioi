@@ -1,4 +1,4 @@
-// Y phục 9-12 và hài 7-9 cho màn tạo nhân vật (QUYET_DINH_M3 mục 96.4, #2003 lát 2): bộ KHỞI ĐẦU để người mới có cái chọn, CHỜ DUYỆT, CHƯA vào gói game.
+// Y phục 9-12 và hài 7-9 cho màn tạo nhân vật (QUYET_DINH_M3 mục 96.4, #2003 lát 2): bộ KHỞI ĐẦU để người mới có cái chọn, y phục đã duyệt 25/12/2026 và vào gói game (#2845), hài CHỜ DUYỆT.
 // Để RIÊNG khỏi `OUTFITS_NT` / `HAI` vì hai bảng đó phải khớp từng mã với `COSMETICS`; khi món vào `shared/` thì dời dòng sang bảng kia.
 // Cùng dạng bảng với `OUTFITS` / `HAI`; nét riêng vẽ bằng `ve` trên chính lớp đó (dải màu quy ước, nhuộm được). `cho` = giới nên khai ở `for`.
 import { drawLeg, Layer, lerp, PART, RAMP } from "./layers.mjs";
@@ -9,7 +9,7 @@ const TAY = [PART.ARM_R, PART.ARM_L];
 const du = (n, m) => ((n % m) + m) % m;
 
 /** Duyệt mọi điểm đã có của các phần `parts`: `fn(x, y, phần, dải, sắc)`. */
-function qua(L, parts, fn) {
+export function qua(L, parts, fn) {
   for (let y = 0; y < L.h; y++)
     for (let x = 0; x < L.w; x++) {
       const i = y * L.w + x;
@@ -17,7 +17,7 @@ function qua(L, parts, fn) {
     }
 }
 /** Quần dài dưới vạt ngắn: ống quần màu phụ, cẳng chân quấn xà cạp trắng. Chỉ lấp chỗ vạt áo để trống, dừng ở miệng hài. */
-function quan(L, S, J) {
+export function quan(L, S, J) {
   const nen = J.hipC.d - 0.6;
   for (const [side, part, G, K] of [
     [1, PART.LEG_R, J.legR, J.legL],

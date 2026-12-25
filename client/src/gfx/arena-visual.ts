@@ -75,9 +75,9 @@ export function visualFromTiles(
   };
 }
 
-/** Bản đồ không có `visual.json` nướng sẵn: dựng lớp hình tại chỗ và rải bằng catalog đã lọc (đấu trường #1136, vùng ẩn #2663). */
+/** Bản đồ không có `visual.json` nướng sẵn: dựng lớp hình tại chỗ và rải bằng catalog đã lọc (đấu trường #1136, vùng ẩn #2663, bí cảnh #2885). */
 export const buildsVisualInPlace = (kind: MapDef["kind"]): boolean =>
-  kind === "arena" || kind === "hidden";
+  kind === "arena" || kind === "hidden" || kind === "dungeon";
 
 /** Cây / đá trong đấu trường cao tối đa chừng này ô. Cảnh báo đòn vẽ sát đất (`WARN_DEPTH`), bộ mờ chỉ mờ tán che NGƯỜI / QUÁI: cổ thụ cao 3-4 ô sẽ che mất vùng báo đòn. */
 export const ARENA_MAX_HEIGHT = 2;
