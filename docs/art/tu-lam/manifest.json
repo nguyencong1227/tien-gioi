@@ -451,6 +451,96 @@
         }
       ]
     },
+    "CT-07": {
+      "doi_tuong": "Hắc Giao: Sóng nước xé đường (line)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-07/T.png",
+          "chu_thich": "Hắc Giao: Sóng nước xé đường (line): VẼ RIÊNG: giao nước sừng bạc lao rẽ đất thành khe, hai vách sóng dựng hai bên rồi đổ sập (vẽ nửa cỡ)",
+          "co_goc": [250, 60],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-08": {
+      "doi_tuong": "Hắc Giao: Vực xoáy nuốt người (pull)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-08/T.png",
+          "chu_thich": "Hắc Giao: Vực xoáy nuốt người (pull): VẼ RIÊNG: ba dòng xoáy siết vào mắt vực, thân giao cuộn theo, rồi tâm vực phụt vành cột nước (vẽ nửa cỡ)",
+          "co_goc": [204, 204],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-09": {
+      "doi_tuong": "Hắc Giao: Vảy giáp hộ thân (buff)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-09/T.png",
+          "chu_thich": "Hắc Giao: Vảy giáp hộ thân (buff): VẼ RIÊNG: vảy đen biếc dựng lên lợp thành mai quanh thân, ánh nước chạy vòng mép vảy, hết thì vảy rụng",
+          "co_goc": [116, 114],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-10": {
+      "doi_tuong": "Linh Hư Yêu Vương: Vòng nổ yêu khí (ring)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-10/T.png",
+          "chu_thich": "Linh Hư Yêu Vương: Vòng nổ yêu khí (ring): VẼ RIÊNG: tường lửa tím hình vuốt toả ra, để lại vằn hổ cháy âm ỉ, trong lòng vòng yên (vẽ nửa cỡ)",
+          "co_goc": [234, 234],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-11": {
+      "doi_tuong": "Linh Hư Yêu Vương: Truy kích kẻ đứng xa (circleAt)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-11/T.png",
+          "chu_thich": "Linh Hư Yêu Vương: Truy kích kẻ đứng xa (circleAt): VẼ RIÊNG: bàn chân thú yêu khí giáng từ trời, bốn vuốt ngà bập đất, để lại dấu chân cháy tím",
+          "co_goc": [144, 144],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-12": {
+      "doi_tuong": "Linh Hư Yêu Vương: Dịch chuyển chớp (blink)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-12/T.png",
+          "chu_thich": "Linh Hư Yêu Vương: Dịch chuyển chớp (blink): VẼ RIÊNG: không gian rách khe dọc loé mắt vàng sừng ngà, sét đen tím phóng tám hướng, sóng xung toả tới mép",
+          "co_goc": [194, 194],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "DA-01": {
       "doi_tuong": "Tảng đá — Lạc Hà Trấn",
       "hien_tai": {
