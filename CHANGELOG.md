@@ -7,6 +7,9 @@
 ### Người chơi
 - **Hai người mới ở Lạc Hà Trấn (K, #2003):** Thợ Tóc Cầm Tú đổi màu da, mặt, mắt, tóc, màu tóc (lần đầu miễn phí); Tống Cẩm Nhi bán mũ toả la, mũ ngọc nghi, dải lụa, mặt nạ (máy chủ đã sẵn, giao diện cửa hàng phục sức làm sau).
 
+### Client
+- **Công cụ đo điện thoại giả lập với gói quái / trùm thật (B, #2659; chỉ công cụ, game KHÔNG đổi):** `client/scripts/perf-quai-khung.mjs` đặt mọi loài của gói một bản đồ vào khung nhìn rồi đo FPS, khung p95, heap, texture gói ở ba bậc đồ hoạ trên điện thoại giả lập (CPU chậm tới 6 lần). Kiếm Trạch (nặng nhất, 8,06 MB gói): 60 FPS với 30 quái ở CPU chậm 4 lần và 58-60 FPS với 60 quái ở chậm 6 lần; số đo ở `docs/QUAI_NHIEU_KHUNG.md` mục 5.
+
 ## [0.7.2] — 25/12/2026: quái và trùm có bộ chuyển động mới, nhân vật theo lớp đẹp hơn, NPC Tuyết Đao Quan hình mới
 
 Bản phát hành theo QUYET_DINH_M3 mục 102.1 (người dùng đồng ý; giữ nguyên cờ, lỗi thì vá tiến; quy trình mục 65 / 80). Giao thức tăng 6 -> 7, tương thích ngược (`MIN_PROTOCOL_VERSION` vẫn 0: client cũ vẫn vào được); không đổi `Dockerfile` / `docker-compose.yml`. Vùng ẩn (#2663) có biến tuỳ chọn `HIDDEN_ZONE_SECRET`: bản thật KHÔNG đặt nên tính năng TẮT.
@@ -38,7 +41,6 @@ Bản phát hành theo QUYET_DINH_M3 mục 102.1 (người dùng đồng ý; gi�
 - **Tượng thu hút quái (`totem.taunt`) đã có tác dụng (#1119):** quái thường trong tầm tượng quay sang đánh tượng, tượng hết hạn thì quay lại người chơi; trùm không bị hút. Chưa có chiêu nào trong game dùng cờ này nên người chơi chưa thấy thay đổi.
 
 ### Client
-- **Công cụ đo điện thoại giả lập với gói quái / trùm thật (B, #2659; chỉ công cụ, game KHÔNG đổi):** `client/scripts/perf-quai-khung.mjs` đặt mọi loài của gói một bản đồ vào khung nhìn rồi đo FPS, khung p95, heap, texture gói ở ba bậc đồ hoạ trên điện thoại giả lập (CPU chậm tới 6 lần). Kiếm Trạch (nặng nhất, 8,06 MB gói): 60 FPS với 30 quái ở CPU chậm 4 lần và 58-60 FPS với 60 quái ở chậm 6 lần; số đo ở `docs/QUAI_NHIEU_KHUNG.md` mục 5.
 - **Áo dài của nhân vật phủ tự nhiên tới mu bàn chân, hài gọn lại (I, đồ hoạ; `Closes #2838`; QUYET_DINH_M3 mục 102.3, thay mục 96.3 / #2547):** đứng yên thì áo che hài, bước đi mới ló mũi hài; áp cho mọi y phục dài (theo bậc, ngoại trang, shop, bộ khởi đầu, áo theo trang bị). Áo vải Phàm Nhân của nam dài xuống dưới gối, không còn hở ống chân. Hài Xích Mãng hạ ống xuống ngang cổ chân; sáu hài chờ duyệt HAI-04..09 vẽ lại theo cùng hướng. Ảnh: `docs/screenshots/2838/`.
 - **Hai ca E2E hằng đêm hết chập chờn (B, nightly 25/12 đỏ `e2e:social-shell` và `e2e:salon`; game KHÔNG đổi):** `salon`: kịch bản coi cảnh sẵn sàng khi `__scene.me()` đúng, nhưng ở phòng giả điều đó đúng cả lúc cảnh còn `preload()`, trước `create()` / `ui.init`, nên ở runner chậm hộp Thợ Tóc mở khi `ui` chưa khởi tạo và hiện rỗng mãi; nay chờ `sys.isActive()`, thêm cờ `--slow-network <ms>` để tái hiện (đột biến bỏ điều kiện ĐỎ ở 900 ms). `social-shell`: ba chỗ `sleep(6300)` cố định chờ bộ hẹn giờ 6 s TRONG trang nay chờ theo điều kiện (hạn trên 25 s, cận dưới 4,5 s; đột biến hạn 1 s / 60 s đều ĐỎ).
 - **Tải game nhẹ hơn khoảng 46 KB (K, #2807):** bản build dựng Phaser chỉ gồm những phân hệ game dùng (bỏ vật lý Arcade và đối tượng / loại tệp không dùng): tổng JS gzip 582,1 -> 535,9 KiB, gói khởi động giữ nguyên, không nâng trần nào. Dev và test vẫn dùng Phaser đầy đủ; dùng `add.X` / `load.X` mới thì thêm vào `client/build/phaser-entry.js` (test `phaser-slim.test.ts` đỏ nếu quên).
