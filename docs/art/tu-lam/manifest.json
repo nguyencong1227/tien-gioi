@@ -541,6 +541,96 @@
         }
       ]
     },
+    "CT-13": {
+      "doi_tuong": "Thiên Hàn Vương: Đập đất băng giá (circleAt)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-13/T.png",
+          "chu_thich": "Thiên Hàn Vương: Đập đất băng giá (circleAt): VẼ RIÊNG: hai vòng gai băng đâm lên nối nhau từ trong ra ngoài, sương giá nứt hình sao, rồi vỡ vụn",
+          "co_goc": [204, 204],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-14": {
+      "doi_tuong": "Thiên Hàn Vương: Hàn long lao tới (charge)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-14/T.png",
+          "chu_thich": "Thiên Hàn Vương: Hàn long lao tới (charge): VẼ RIÊNG: rồng ghép bằng tinh thể băng bờm gai, đất phía sau đóng thành đường băng, cuối đường vỡ tung",
+          "co_goc": [164, 100],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-15": {
+      "doi_tuong": "Thiên Hàn Vương: Mưa băng (rain)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-15/T.png",
+          "chu_thich": "Thiên Hàn Vương: Mưa băng (rain): VẼ RIÊNG: nanh băng rơi cắm phập, hoa tuyết sáu cánh bung dưới đất, trụ rạn rồi nổ (hình của MỘT vòng mưa)",
+          "co_goc": [114, 114],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-16": {
+      "doi_tuong": "Thiên Hàn Vương: Vùng băng giá (pool)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-16/T.png",
+          "chu_thich": "Thiên Hàn Vương: Vùng băng giá (pool): VẼ RIÊNG: mặt băng ghép mảng đông lại từ tâm, rìa kết gai băng, vệt loé quét qua, tuyết xoay chậm",
+          "co_goc": [144, 144],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-17": {
+      "doi_tuong": "Thiên Hàn Vương: Hàn khí bủa thân (ring)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-17/T.png",
+          "chu_thich": "Thiên Hàn Vương: Hàn khí bủa thân (ring): VẼ RIÊNG: luồng tuyết cuộn và kim băng hai lớp toả ra, hoa tuyết trôi giữa, quanh thân lặng gió (vẽ nửa cỡ)",
+          "co_goc": [234, 234],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-18": {
+      "doi_tuong": "Thiên Hàn Vương: Triệu Hàn Lang (summon)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-18/T.png",
+          "chu_thich": "Thiên Hàn Vương: Triệu Hàn Lang (summon): VẼ RIÊNG: hai nanh băng trồi lên chụm thành cổng gió tuyết, loé đôi mắt sói rồi vỡ (hiện ở chỗ từng con ra)",
+          "co_goc": [96, 96],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "DA-01": {
       "doi_tuong": "Tảng đá — Lạc Hà Trấn",
       "hien_tai": {
