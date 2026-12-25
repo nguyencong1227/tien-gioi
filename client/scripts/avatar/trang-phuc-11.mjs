@@ -234,30 +234,31 @@ export const MU_TP11 = {
     ten: "Mũ ấm trà",
     id: "hat_am_tra",
     cho: "chung",
-    ve({ L, R, T, cx, ngang, sau, Y, khoi, vach, nho }) {
+    ve({ L, R, T, cx, sau, Y, khoi, vach, nho }) {
       khoi(
-        -1.74,
+        -1.86,
         -0.72,
-        (t) => R * (0.7 + 0.5 * Math.sin(Math.PI * (0.16 + t * 0.6))),
+        (t) => R * (0.52 + 0.5 * Math.sin(Math.PI * (0.12 + t * 0.7))),
         MAIN,
         50,
         5,
       );
-      khoi(-1.98, -1.74, (t) => R * (0.36 + t * 0.4), SUB, 53, 5.4);
-      khoi(-2.28, -1.98, () => 1.4, GOLD, 54, 5.6);
-      vach(-0.72, R * 1.02, SUB, 6);
+      khoi(-2.1, -1.86, (t) => R * (0.3 + t * 0.35), SUB, 53, 5.4);
+      khoi(-2.4, -2.1, () => 1.4, GOLD, 54, 5.6);
+      vach(-0.72, R * 0.76, SUB, 6);
       // vòi và quai đổi bên khi nhìn sau; nhìn ngang vòi ở phía trước
       const s = sau ? -1 : 1;
       const put = (u, y, ramp, tone, part) => {
         const x = Math.floor(cx + u);
         if (x > 0 && x < T.w - 1) L.put(x, y, ramp, tone, part, 4.6);
       };
-      const g = R * (ngang ? 1 : 1.08);
+      const g = R * 0.92;
       // vòi cong vểnh lên
-      const [ya, yb] = [Y(-1.62), Y(-0.98)];
+      const [ya, yb] = [Y(-1.8), Y(-0.98)];
       for (let y = ya; y <= yb; y++) {
         const t = (yb - y) / (yb - ya);
-        for (let i = 0; i < 3; i++) put(s * (g + t * R * 0.42 + i - 0.6), y, MAIN, i ? 1 : 0, 51);
+        for (let i = 0; i < 3; i++)
+          put(s * (g + t * R * 0.5 + i - 0.6), y, y === ya ? SUB : MAIN, i ? 1 : 0, 51);
       }
       // quai: vòng nửa rỗng
       for (let a = -1.5; a <= 1.5; a += 0.06)
@@ -324,22 +325,22 @@ export const CHOANG_TP11 = {
       const cao = day - y0;
       const B = { g: [GOLD, 0], G: [GOLD, 1], D: [GOLD, 2], h: [WHITE, 0], k: [GRIP, 3], s: [SUB, 0], S: [SUB, 1] }; // prettier-ignore
       const LONG = [
-        "....h..h...........",
-        "ss..ghhg.....ss....",
-        "sS.gggggg...ggggs..",
-        "..ggkggggs.ggggGG.s",
-        ".gggggggGGsgGD.DGgG",
-        ".kwkwgg.gGGGGD..DGG",
-        "..gggg..DGGGD....D.",
-        ".h.g.....DGDg......",
-        "h..g......G..G.....",
+        "h.....h..h.........",
+        "h....hh.hh.........",
+        "hh.gggggg....ggg...",
+        "ggggkgggGG..gGDGg.s",
+        "gkgggggGGG.gG...Ggs",
+        ".hkhkhgGGDgGD...DGG",
+        "..kkkkgGGGGD.....G.",
+        ".ggggggGDGD........",
+        "......g...g........",
       ];
       const [rx, ry] = [cx - 9, Math.round(y0 + cao * 0.5)];
       for (const [y, lo, hi] of rows)
         for (let x = lo; x <= hi; x++) {
           if (y < y0) continue;
           let [m, tone] = [MAIN, y < ry - 1 ? 1 : 2];
-          const lua = day - y - 1.6 - Math.abs(du(x - cx, 6) - 3) * 0.9;
+          const lua = day - y - 0.6 - Math.abs(du(x - cx, 6) - 3) * 0.7;
           if (lua < 0) [m, tone] = [SUB, lua < -1.6 ? 1 : 0];
           const c = B[LONG[y - ry]?.[x - rx]];
           if (c) [m, tone] = c;

@@ -147,14 +147,14 @@ export const MAT_LO_11 = {
     duoi: 0,
     mo: 1,
     moi: [[0, 0, 1]],
-    // vằn giữa trán, hai vằn sẫm mỗi bên má, chóp mũi hồng
+    // hai vệt phấn vàng kẹp một vằn sẫm ở mỗi má (vằn sẫm không thôi thì chìm vào tóc), vằn trán, chóp mũi hồng
     them(c) {
       for (const x of c.giua) {
-        for (const y of [-3, -2]) c.cham(x, y, HAIR, 3);
+        for (const y of [-4, -3, -2]) c.cham(x, y, y === -3 ? GOLD : HAIR, y === -3 ? 1 : 3);
         c.cham(x, c.my - 2, LIP, 1);
       }
       for (const [x, s] of c.trong)
-        for (const [i, j] of [[0, 1], [1, 1], [2, 1], [0, 3], [1, 3]]) c.cham(x + s * i, c.day + j, HAIR, 3); // prettier-ignore
+        for (const [i, j, r, t] of [[0, 1, GOLD, 1], [1, 1, GOLD, 1], [2, 1, GOLD, 1], [0, 2, HAIR, 3], [1, 2, HAIR, 3], [2, 2, HAIR, 3], [1, 3, GOLD, 1], [2, 3, GOLD, 1]]) c.cham(x + s * i, c.day + j, r, t); // prettier-ignore
     },
   },
   60: {
@@ -167,9 +167,9 @@ export const MAT_LO_11 = {
     moi: [[0, 0, 1]],
     // con ngươi có sao vàng, một ngôi sao nhỏ dưới đuôi mắt
     them(c) {
-      if (!c.nham) for (const [x] of c.trong) c.cham(x, 1, GOLD, 0);
+      if (!c.nham) for (const [x] of c.trong) for (const y of [0, 1]) c.cham(x, y, GOLD, y ? 0 : 1);
       const [x, s] = c.trong.at(-1);
-      for (const [i, j, t] of [[2, 1, 0], [1, 2, 0], [2, 2, 0], [3, 2, 1], [2, 3, 1]]) c.cham(x + s * i, c.day + j, GOLD, t); // prettier-ignore
+      for (const [i, j, t] of [[1, 1, 1], [0, 2, 1], [1, 2, 0], [2, 2, 1], [1, 3, 2]]) c.cham(x + s * i, c.day + j, GOLD, t); // prettier-ignore
     },
   },
   61: {
