@@ -1,5 +1,6 @@
 /** Nạp tờ cổng của MỘT bản đồ thành texture (#2941). Phần thuần ở `portal-art.ts`. */
 import type Phaser from "phaser";
+import { loadStrip } from "../strip-sheet";
 import { PORTAL_ART, PORTAL_FRAME, portalFrames } from "./portal-art";
 
 const PREFIX = "cong:";
@@ -26,28 +27,11 @@ export async function loadPortalSheet(
   const id = Object.hasOwn(PORTAL_ART, mapId) ? PORTAL_ART[mapId] : undefined;
   if (!id) return null;
   const key = `${PREFIX}${id}${low ? ":thap" : ""}`;
-  if (!scene.textures.exists(key)) {
-    const img = new Image();
-    img.src = `/assets/cong/${id}.png`;
-    await img.decode();
-    if (!alive()) return null;
-    const { w, h, count } = PORTAL_FRAME;
-    if (img.width !== w * count || img.height !== h) return null;
-    dropPortalSheets(scene);
-    const f = portalFrames(low);
-    const tex = scene.textures.createCanvas(key, w * f.count, h);
-    if (!tex) return null;
-    for (let i = 0; i < f.count; i++) {
-      tex.context.drawImage(img, i * f.step * w, 0, w, h, i * w, 0, w, h);
-      tex.add(i, 0, i * w, 0, w, h);
-    }
-    tex.refresh();
-    scene.anims.create({
-      key,
-      frames: Array.from({ length: f.count }, (_, frame) => ({ key, frame })),
-      frameRate: 1000 / f.ms,
-      repeat: -1,
-    });
-  }
-  return key;
+  const { w, h, count, ms } = PORTAL_FRAME;
+  const url = `/assets/cong/${id}.png`;
+  const { step } = portalFrames(low);
+  const ok = await loadStrip(scene, { key, url, w, h, count, step, ms }, alive, () =>
+    dropPortalSheets(scene),
+  );
+  return ok ? key : null;
 }
