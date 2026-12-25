@@ -35110,7 +35110,7 @@
           "chu": "T",
           "ten": "tự làm v1",
           "anh": "MAT-71/T.png",
-          "chu_thich": "kính tròng đen gọng vàng vắt ngang, khoé môi nhếch. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
+          "chu_thich": "kính tròng đen cầu liền qua mũi, càng bạc, khoé môi nhếch. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
           "co_goc": [24, 26],
           "so_khung": 6,
           "ngay": "2026-12-26"
@@ -35278,6 +35278,141 @@
           "chu_thich": "cây kéo lớn hai lưỡi xoè, chốt vàng. Khung 40x52: đứng 4, chém phải 5, quét ngang 4, giơ tay niệm 4",
           "co_goc": [40, 52],
           "so_khung": 17,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-71": {
+      "doi_tuong": "Y phục: Quỳnh lâu dạ bào (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-71/T.png",
+          "chu_thich": "lầu các ba tầng mái cong trên nền trời đêm, cửa sổ sáng đèn vàng, sao rải rác. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-72": {
+      "doi_tuong": "Y phục: Nguyệt thỏ dạ y (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-72/T.png",
+          "chu_thich": "trăng rằm vàng lớn, thỏ ngọc trắng ngồi giữa trăng, mây vắt ngang chân. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-73": {
+      "doi_tuong": "Y phục: Kim giải hải bào (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-73/T.png",
+          "chu_thich": "cua đỏ giơ hai càng trên bãi cát, sóng trắng phía sau. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-74": {
+      "doi_tuong": "Y phục: Bạch tượng cát phục (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-74/T.png",
+          "chu_thich": "đầu voi trắng nhìn thẳng: tai lớn, khăn trán thêu, ngà vàng, vòi buông. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-46": {
+      "doi_tuong": "Mũ: Mũ ong mật (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-46/T.png",
+          "chu_thich": "ong mật: thân vàng sọc sẫm, hai râu, đôi cánh trắng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-47": {
+      "doi_tuong": "Mũ: Mũ bánh kem (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-47/T.png",
+          "chu_thich": "bánh kem dâu: cốt bánh hai tầng, kem trắng chảy viền, quả dâu trên đỉnh. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-48": {
+      "doi_tuong": "Mũ: Mũ cú mèo (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-48/T.png",
+          "chu_thich": "cú mèo: hai chỏm tai, mắt tròn to viền trắng, mỏ vàng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "AC-29": {
+      "doi_tuong": "Áo choàng: Quỷ diện phi phong (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-29/T.png",
+          "chu_thich": "mặt quỷ đỏ có sừng và nanh trắng phủ giữa lưng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "AC-30": {
+      "doi_tuong": "Áo choàng: Chiết phiến phi phong (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-30/T.png",
+          "chu_thich": "quạt giấy lớn xoè giữa lưng, nan vàng, viền hoa. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
           "ngay": "2026-12-26"
         }
       ]

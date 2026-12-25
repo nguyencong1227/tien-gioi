@@ -30,7 +30,7 @@ const TA = {
     76: "gà con vàng nằm trong ổ tóc trên đỉnh đầu",
   },
   mat: {
-    71: "kính tròng đen gọng vàng vắt ngang, khoé môi nhếch",
+    71: "kính tròng đen cầu liền qua mũi, càng bạc, khoé môi nhếch",
     72: "má đỏ bừng có vạch chéo, giọt mồ hôi bên trán",
     73: "mặt hề: mũi đỏ tròn, miệng vẽ viền trắng, vệt son dọc mắt",
     74: "bong bóng kẹo hồng thổi phồng trước miệng",
