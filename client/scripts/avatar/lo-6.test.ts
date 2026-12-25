@@ -20,6 +20,7 @@ import { MA_PHU_KIEN_2, phuKienLayer2 } from "./phu-kien-2.mjs";
 import { MA_PHU_KIEN_3 } from "./phu-kien-3.mjs";
 import { SIZES, skeleton } from "./rig.mjs";
 import { MA_SHOP } from "./shop.mjs";
+import { anhSinh } from "./the-dau.mjs";
 import { theLo6, writeLo6TuLam } from "./the-lo-6.mjs";
 import { MA_TOC, tocSau, tocTruoc } from "./toc.mjs";
 
@@ -400,7 +401,7 @@ describe("ngoại hình vũ khí 26-31", () => {
   );
 });
 
-it("tờ lớp và thẻ đã commit đúng bằng đầu ra của mã; gói game chưa có tệp nào của lô", () => {
+it("tờ lớp và thẻ đã commit đúng bằng đầu ra của mã; gói game có đủ tờ 40x52, không có cỡ 48x64", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "lo-6-"));
   try {
     writeLo6(path.join(dir, "lop"));
@@ -435,8 +436,8 @@ it("tờ lớp và thẻ đã commit đúng bằng đầu ra của mã; gói gam
       expect(t.chu_thich).not.toContain("undefined");
       expect(
         fs
-          .readFileSync(repo(`docs/art/tu-lam/${t.ma}/T.png`))
-          .equals(fs.readFileSync(path.join(dir, t.ma, "T.png"))),
+          .readFileSync(repo(`docs/art/tu-lam/${t.ma}/${anhSinh(t.ma)}`))
+          .equals(fs.readFileSync(path.join(dir, t.ma, anhSinh(t.ma)))),
         `${t.ma} lệch: chạy node client/scripts/avatar/the-lo-6.mjs`,
       ).toBe(true);
     }
