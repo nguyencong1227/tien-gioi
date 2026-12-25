@@ -667,6 +667,11 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
     for (const m of MAPS)
       expect(b[m.id] ?? 0, m.id).toBe(speciesOf(m.id).length * w * CRITTER_SHEET.h * 4);
     expect(b.kiem_trach).toBeGreaterThan(0);
+    // và thật sự nằm trong tổng của ca xấu nhất
+    const { mapId, mapOnlyMb } = checkPerfBudget().worstCaseTexture.tiers.mid!;
+    expect(b[mapId!]).toBeGreaterThan(0);
+    const rieng = mapOnlyBytes(ASSETS)[mapId!]!.mid! + b[mapId!]!;
+    expect(mapOnlyMb).toBeCloseTo(rieng / 1048576, 2);
   });
 
   it("tờ hình chiêu HU (`fx-hu/`, #2869) KHÔNG tính là texture tĩnh; ca xấu nhất = các tờ LỚN NHẤT nằm cùng lúc theo trần kho của từng bậc, bậc Thấp nhân 1/4", () => {

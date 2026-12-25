@@ -91,26 +91,32 @@ describe("dấu nhiệm vụ và quầng: nạp tờ", () => {
       },
     );
     const tex = new Map<string, number>();
+    const cat = new Map<string, [number, number]>();
     const anims = new Map<string, { frames: unknown[]; frameRate: number }>();
     const scene = {
       textures: {
         exists: (k: string) => tex.has(k),
         createCanvas: (k: string, w: number) => {
           tex.set(k, w);
-          return { context: { drawImage() {} }, add() {}, refresh() {} };
+          const context = {
+            drawImage: (_i: unknown, _x: number, y: number, _w: number, h: number) =>
+              cat.set(k, [y, h]),
+          };
+          return { context, add() {}, refresh() {} };
         },
       },
       anims: {
         create: (c: { key: string; frames: unknown[]; frameRate: number }) => anims.set(c.key, c),
       },
     };
-    return { scene: scene as never, tex, anims, urls };
+    return { scene: scene as never, tex, cat, anims, urls };
   }
 
   it("bậc thường nạp đủ bảy tờ, gọi lại không tải lại", async () => {
     const g = gia();
     await loadMarkSheets(g.scene, false, () => true);
     expect(g.tex.size).toBe(7);
+    for (const a of all) expect(g.cat.get(`dau:${a.id}`), a.id).toEqual([a.top, a.rows]);
     expect(markKey(g.scene, haloArt(3))).toBe("dau:vt-13");
     await loadMarkSheets(g.scene, false, () => true);
     expect(g.urls).toHaveLength(7);
