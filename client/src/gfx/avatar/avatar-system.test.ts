@@ -72,7 +72,7 @@ const view = (gender: Gender = "nam", robe = "", weapon = ""): AvatarPlayerView 
   weapon,
 });
 
-function make(tier: "low" | "mid" | "high" | "ultra" = "mid") {
+function make(tier: "low" | "mid" | "high" | "ultra" = "mid", anchorsFile = dir + "anchors.json") {
   const f = fakeScene();
   const urls: string[] = [];
   const sys = new AvatarSystem({
@@ -82,7 +82,7 @@ function make(tier: "low" | "mid" | "high" | "ultra" = "mid") {
     baseUrl: "/assets/avatar/",
     fetchJson: async (url) => {
       urls.push(url);
-      return JSON.parse(fs.readFileSync(dir + "anchors.json", "utf-8"));
+      return JSON.parse(fs.readFileSync(anchorsFile, "utf-8"));
     },
     decode: async (url) => {
       urls.push(url);
@@ -552,4 +552,36 @@ describe("AvatarSystem.frame: hàng niệm chiêu của người ở xa có phi�
   function sys0(m: ReturnType<typeof make>): string {
     return m.sys.lookKeyFor(view());
   }
+  it("tám hướng (#2987): gói bản 1 (không hàng chéo) `diagonals()` = false, và hướng chéo bị LÙI về bốn phía cũ (đường chéo thuộc hướng ngang) nên không bao giờ xin hàng không tồn tại", async () => {
+    const { sys } = make();
+    expect(sys.diagonals()).toBe(false); // bảng neo chưa tải
+    const key = sys.lookKeyFor(view());
+    await flush();
+    expect(sys.diagonals()).toBe(false); // gói L0 bản 1
+    const a: AvatarUser = {};
+    sys.frame(a, key, "walk", "down_left", true, 0);
+    expect(a.want?.dir).toBe("right"); // down_left -> left -> hàng `right` (lật ở sprite)
+    const b: AvatarUser = {};
+    sys.frame(b, key, "walk", "up_right", true, 0);
+    expect(b.want?.dir).toBe("right");
+    ticks(sys, 0);
+    const r = sys.frame(a, key, "walk", "down_left", true, 500);
+    expect([r.step, r.anim?.flip]).toEqual(["use", true]);
+  });
+
+  it("tám hướng (#2987): gói có `diagonals` (gói thử v2 của N) thì `diagonals()` = true và hướng chéo xin ĐÚNG hàng chéo (`down_left` = hàng `down_right`, lật ở sprite)", async () => {
+    const v2 = fileURLToPath(
+      new URL("../../../../docs/art/ngoai-hinh/thu-v2/40x52/anchors.json", import.meta.url),
+    );
+    const { sys } = make("mid", v2);
+    const key = sys.lookKeyFor(view());
+    await flush();
+    expect(sys.diagonals()).toBe(true);
+    const a: AvatarUser = {};
+    sys.frame(a, key, "walk", "down_left", true, 0);
+    expect(a.want?.dir).toBe("down_right");
+    const b: AvatarUser = {};
+    sys.frame(b, key, "idle", "up_right", true, 0);
+    expect(b.want?.dir).toBe("up_right");
+  });
 });
