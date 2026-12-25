@@ -354,6 +354,8 @@ export interface UiCallbacks {
   onLookSet?: (msg: { look: string }) => void;
   /** Hộp thoại Thợ Tóc (#2000 L5 phần 3): gửi `lookSalon { npcId, look }` (nội dung đã qua `salonPayload`; máy chủ làm sạch lại theo luật `salon`, kiểm tầm NPC, thu phí) */
   onLookSalon?: (msg: { npcId: string; look: string }) => void;
+  /** Hộp thoại cửa hàng phục sức (#2658 d): gửi `lookBuy { npcId, id }` (nội dung đã qua `shopBuyPayload`; máy chủ kiểm vai `shop`, tầm NPC, mục bán, ví; đáp bằng toast + `wardrobe` + ví) */
+  onLookBuy?: (msg: { npcId: string; id: string }) => void;
   /** Ngoại hình công khai của chính mình (`Player.look` / `Player.gender`), `undefined` khi chưa có người chơi */
   getMyAppearance?: () =>
     | {
@@ -2002,6 +2004,9 @@ let wardrobeRaw: unknown;
 // Hộp thoại Thợ Tóc (#2000 L5 phần 3 lát 2, NẠP LƯỜI: phần vẽ ở `panels/salon-modal.ts`): cờ ý định mở + id Thợ Tóc đang mở (tin `wardrobe` thô dùng chung `wardrobeRaw` với bảng Ngoại trang)
 let salonOpen = false;
 let salonNpc = "";
+// Hộp thoại cửa hàng phục sức (#2658 d, NẠP LƯỜI: phần vẽ ở `panels/cosshop-modal.ts`): cờ ý định mở + id người bán đang mở (tin `wardrobe` thô dùng chung `wardrobeRaw`)
+let cosShopOpen = false;
+let cosShopNpc = "";
 
 let currentCoin = 0;
 
@@ -4076,17 +4081,67 @@ export const ui = {
     return salonNpc;
   },
 
+  /** Mở hộp thoại cửa hàng phục sức của người bán `npcId`: danh sách món bán, mặc thử, mua bằng Linh thạch. */
+  openCosShop(npcId: string) {
+    cosShopNpc = npcId;
+    this.toggleCosShop(true);
+  },
+
+  /**
+   * Hộp thoại cửa hàng phục sức, NẠP LƯỜI (#1702 P2) như `toggleSalon`: cờ ý định `cosShopOpen` đổi NGAY; chunk đã về thì mở / đóng ĐỒNG BỘ, chưa về thì lần mở đầu chờ chunk
+   * (đóng trong lúc chờ chỉ tắt cờ); tải lỗi thì tắt cờ và báo, lần bấm sau thử tải lại.
+   */
+  toggleCosShop(force?: boolean) {
+    const open = force ?? !cosShopOpen;
+    if (open === cosShopOpen) return;
+    cosShopOpen = open;
+    const ready = peekUiPanels();
+    if (!open) {
+      ready?.cosShop.hide();
+      return;
+    }
+    const showNow = (p: NonNullable<typeof ready>) => {
+      if (panelBindTap)
+        p.cosShop.init({
+          bindTap: panelBindTap,
+          requestClose: () => this.toggleCosShop(false),
+          getNpc: () => cosShopNpc,
+          getWardrobeRaw: () => wardrobeRaw,
+          getAppearance: () => callbacks?.getMyAppearance?.(),
+          getCoin: () => currentCoin,
+          onBuy: (msg) => callbacks?.onLookBuy?.(msg),
+        });
+      if (cosShopOpen) p.cosShop.show();
+    };
+    if (ready) return showNow(ready);
+    loadUiPanels().then(showNow, () => {
+      cosShopOpen = false;
+      showToastLine({ text: "Chưa tải được Tiệm Phục Sức, hãy thử lại.", tone: "bad" }, 4000);
+    });
+  },
+
+  isCosShopOpen() {
+    return cosShopOpen;
+  },
+
+  /** Id người bán mà hộp thoại đang mở cho (rỗng nếu chưa mở lần nào). */
+  getCosShopNpc() {
+    return cosShopNpc;
+  },
+
   /** Tin `wardrobe` từ máy chủ (id ngoại trang đang sở hữu): nhớ bản thô, bảng đang mở thì vẽ lại. Làm sạch ở `readWardrobe` (panel). */
   onWardrobe(raw: unknown) {
     wardrobeRaw = raw;
     if (wardrobeOpen) peekUiPanels()?.wardrobe.refresh();
     if (salonOpen) peekUiPanels()?.salon.refresh(); // phí / lần miễn phí / kho đổi lúc hộp còn mở
+    if (cosShopOpen) peekUiPanels()?.cosShop.refresh(); // mua xong: dòng chuyển "Đã có"
   },
 
   /** Ngoại hình của chính mình đổi (cảnh báo khi `Player.look` / trang bị đổi): bảng Ngoại trang đang mở thì đọc lại. */
   onMyLookChanged() {
     if (wardrobeOpen) peekUiPanels()?.wardrobe.refresh();
     if (salonOpen) peekUiPanels()?.salon.refresh();
+    if (cosShopOpen) peekUiPanels()?.cosShop.refresh();
   },
 
   /** Id Thủ Môn mà hộp chọn tầng đang mở cho (rỗng nếu chưa mở lần nào). */
@@ -4232,6 +4287,10 @@ export const ui = {
       this.toggleSalon(false);
       closedAny = true;
     }
+    if (cosShopOpen) {
+      this.toggleCosShop(false);
+      closedAny = true;
+    }
     if (questModalOpen) {
       this.toggleQuestModal(false);
       closedAny = true;
@@ -4302,6 +4361,9 @@ export const ui = {
         return true;
       case "salon-modal":
         this.toggleSalon(false);
+        return true;
+      case "cosshop-modal":
+        this.toggleCosShop(false);
         return true;
       case "wardrobe-modal":
         this.toggleWardrobe(false); // Esc: về bảng nhân vật (đóng tiếp bằng Esc lần nữa)
@@ -4637,6 +4699,7 @@ export const ui = {
   onWallet(m: WalletMsg) {
     currentCoin = m.coin;
     if (salonOpen) peekUiPanels()?.salon.refresh(); // báo giá / khoá nút theo ví mới
+    if (cosShopOpen) peekUiPanels()?.cosShop.refresh(); // khoá / mở nút Mua theo ví mới
     depositStepper?.setMax(currentCoin); // ô góp quỹ kẹp theo ví
     const coinStr = m.coin.toLocaleString("vi-VN");
     const hudCoin = $("hud-coin");

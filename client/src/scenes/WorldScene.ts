@@ -270,6 +270,7 @@ import { ui } from "../ui";
 import { playerLabelText } from "../player-label";
 import { genderOfPlayer, playerLook } from "../gender-pick";
 import { avatarLayersOn } from "../gfx/avatar/avatar-flag";
+import { isCosShopNpc } from "../cosshop-npc";
 import { isSalonNpc } from "../salon-npc";
 import { AvatarSystem } from "../gfx/avatar/avatar-system";
 import { sharedLayerStore } from "../gfx/avatar/shared-store";
@@ -1172,6 +1173,8 @@ export class WorldScene extends Phaser.Scene {
       onLookSet: (msg) => !this.isReconnecting && this.room.send(LOOK_MSG.set, msg),
       // Hộp thoại Thợ Tóc (#2000 L5 phần 3): máy chủ kiểm tầm NPC + vai `salon` + phí, làm sạch `look` theo luật `salon`, rồi gửi lại `wardrobe` (kể cả khi từ chối)
       onLookSalon: (msg) => !this.isReconnecting && this.room.send(LOOK_MSG.salon, msg),
+      // Hộp thoại cửa hàng phục sức (#2658 d): máy chủ kiểm tầm NPC + vai `shop` + mục bán + ví (trừ ví -> lưu -> cấp kho), rồi gửi toast + `wardrobe` + ví mới
+      onLookBuy: (msg) => !this.isReconnecting && this.room.send(LOOK_MSG.buy, msg),
       getMyAppearance: () => {
         const me = this.me();
         return me
@@ -2565,6 +2568,7 @@ export class WorldScene extends Phaser.Scene {
         ui.isSocialModalOpen() ||
         ui.isTowerGateOpen() ||
         ui.isSalonOpen() ||
+        ui.isCosShopOpen() ||
         ui.isDialogOpen()
       )
         return;
@@ -3272,6 +3276,11 @@ export class WorldScene extends Phaser.Scene {
     // Thợ Tóc (`COSMETIC_NPCS` vai `salon`, dữ liệu của E): hộp đổi diện mạo thay hộp thoại thường (#2000 L5 phần 3 lát 3). CHỈ khi bật `?avatar=lop`: cờ tắt thì đổi mặt / tóc không thấy gì, nên NPC nói chuyện như thường.
     if (avatarLayersOn() && isSalonNpc(this.closestNpcId)) {
       ui.openSalon(this.closestNpcId);
+      return;
+    }
+    // Người bán phục sức (`COSMETIC_NPCS` vai `shop`): hộp mặc thử + mua thay hộp thoại thường (#2658 d); cùng điều kiện `?avatar=lop` với Thợ Tóc (cờ tắt thì không có lớp để mặc thử)
+    if (avatarLayersOn() && isCosShopNpc(this.closestNpcId)) {
+      ui.openCosShop(this.closestNpcId);
       return;
     }
     this.room.send("talk", { npcId: this.closestNpcId });
@@ -4338,6 +4347,13 @@ export class WorldScene extends Phaser.Scene {
     // như Thủ Môn: rời tầm Thợ Tóc mà hộp đang mở cho (hoặc sang NPC khác) thì hộp tự đóng; hộp thử `window.__mockSalon` mở cho NPC không thuộc `COSMETIC_NPCS` không bị đóng ở khung kế
     if (ui.isSalonOpen() && isSalonNpc(ui.getSalonNpc()) && bestNpc?.id !== ui.getSalonNpc())
       ui.toggleSalon(false);
+    // như Thợ Tóc: rời tầm người bán phục sức mà hộp đang mở cho (hoặc sang NPC khác) thì hộp tự đóng; hộp thử `window.__mockCosShop` mở cho NPC không thuộc `COSMETIC_NPCS` không bị đóng ở đây
+    if (
+      ui.isCosShopOpen() &&
+      isCosShopNpc(ui.getCosShopNpc()) &&
+      bestNpc?.id !== ui.getCosShopNpc()
+    )
+      ui.toggleCosShop(false);
     if (bestNpc) {
       const npcDef = NPC_BY_ID[bestNpc.id];
       ui.talkPrompt(npcDef?.name ?? "");
