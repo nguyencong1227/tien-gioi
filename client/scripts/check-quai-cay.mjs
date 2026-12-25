@@ -2,7 +2,7 @@
 /**
  * Kiểm #2938 trong Chrome thật: quái đang gồng đòn và trùm không bị cây che khuất. Mock `?duel=mock&debug=1&map=<id>` trên dist tĩnh, KHÔNG cần server:
  *
- *   npm run build -w client && node client/scripts/check-quai-cay.mjs [--map <id>] [--shots <thư mục>]
+ *   npm run build -w client && node client/scripts/check-quai-cay.mjs [--map <id>] [--shots <thư mục>] [--slow-frame <ms>]
  *
  * Đặt quái sau một cây thật của bản đồ rồi chạy ĐÚNG `sc.update` của cảnh với giờ ảo, đọc độ sâu của quái: thường = theo y (dưới cây), gồng (`onFx warn`) = trên cây, hết `ms` = trả về; trùm = luôn trên cây.
  * `--shots` chụp ảnh 360x640: `truoc` (như khi chưa có luật) và `sau`.
@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 import WebSocket from "ws";
 import { freePort } from "./free-port.mjs";
 import { launchChrome } from "./chrome-launch.mjs";
+import { slowFrameMs, slowFrameSource } from "./slow-frame.mjs";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const DIST = path.join(REPO, "client/dist");
@@ -99,7 +100,7 @@ async function main() {
       mobile: true,
     });
     await send("Page.addScriptToEvaluateOnNewDocument", {
-      source: "try{localStorage.setItem('tg_newbie_guide_dismissed','1')}catch(e){}",
+      source: `try{localStorage.setItem('tg_newbie_guide_dismissed','1')}catch(e){}${slowFrameSource(slowFrameMs())}`,
     });
     await send("Page.navigate", {
       url: `http://127.0.0.1:${port}/?duel=mock&debug=1&visual=1&map=${map}`,

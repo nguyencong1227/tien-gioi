@@ -156,10 +156,17 @@ describe("nối cảnh quan ở WorldScene", () => {
     expect(f).toMatch(
       /const tp = performance\.now\(\);\s*if \(rocksOk\) \{\s*this\.removeRockTiles\(plan\.images\);\s*this\.putGridTiles\(plan\.tiles\);\s*\}\s*st\.putMs = performance\.now\(\) - tp;/,
     );
+    expect(f).toMatch(
+      /this\.pendingGridTiles = extra\.jitter\s*\? nudgeTiles\(\s*soft,[\s\S]*?\)\s*: soft;/,
+    );
+    expect(f).not.toMatch(/nudgeTiles\([^)]*plan\.tiles/); // đá chặn đường: hình phải đứng đúng ô chặn
     const put = body("putGridTiles");
     expect(put).toMatch(/this\.visualLayers\[1\]/); // lớp `decor`
     expect(put).toMatch(/decor\.putTileAt\(t\.gid, t\.x, t\.y, false\)/);
-    expect(put).toMatch(/if \(tile && t\.flip\) tile\.setFlip\(true, false\)/);
+    expect(put).toMatch(/if \(!tile\) continue;\s*if \(t\.flip\) tile\.setFlip\(true, false\);/);
+    // đặt TUYỆT ĐỐI (không cộng dồn: ghi lại cùng một ô không trôi thêm)
+    expect(put).toMatch(/tile\.pixelX = tile\.x \* tile\.baseWidth \+ \(t\.dx \?\? 0\);/);
+    expect(put).toMatch(/tile\.pixelY = tile\.y \* tile\.baseHeight \+ \(t\.dy \?\? 0\);/);
     expect(put, "đồ hoạ KHÔNG đổi va chạm").not.toMatch(/map\.tiles/);
     // lưới lấy từ tileset của `visual.json` đã kiểm + cỡ ảnh texture THẬT (không suy từ `tilecount`)
     const g = body("tileGrid");
@@ -182,7 +189,7 @@ describe("nối cảnh quan ở WorldScene", () => {
     // nguồn trống đọc từ dữ liệu `visual.json` (KHÔNG từ lớp đang vẽ: ô đá đã đổi gid không được tính là trống)
     expect(f).toMatch(/const vm = this\.visualMap!;/);
     // thảm KHÔNG ghi một lúc: xếp hàng chờ, `stepScenery` ghi dần mỗi khung (sau khối try dựng sprite, nên lỗi sprite thì chưa có ô nào bị xếp hàng)
-    expect(f.indexOf("this.pendingGridTiles = [...tham.tiles, ...tall];")).toBeGreaterThan(
+    expect(f.indexOf("const soft = [...tham.tiles, ...tall];")).toBeGreaterThan(
       f.indexOf("this.createSceneryTrees("),
     );
     expect(f, "thảm không được ghi thẳng một lúc ở applyScenery").not.toMatch(
