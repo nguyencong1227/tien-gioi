@@ -99,6 +99,9 @@ export function choangLayer(S, J, ma) {
       lo = xg - hw + lac - bay * td;
       hi = xg + hw + lac - (cheo ? 1.2 * k * td : 0);
     }
+    const phong = (J.pose.vat?.xoe ?? 0) * td; // phồng theo gấu áo bên trong
+    lo -= phong;
+    if (!ngang) hi += phong;
     rows.push([y, Math.max(1, Math.round(lo)), Math.min(S.W - 2, Math.round(hi)), t]);
   }
   // giữa khe mở khi nhìn chéo: đi theo mặt trước của thân
