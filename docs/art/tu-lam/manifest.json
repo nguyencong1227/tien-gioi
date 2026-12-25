@@ -6095,6 +6095,278 @@
         }
       ]
     },
+    "DQ-01": {
+      "doi_tuong": "Đạn quái thường, hệ Kim: phi luân bốn lưỡi",
+      "hien_tai": {
+        "anh": "DQ-01/H.png",
+        "chu_thich": "Chấm tròn đổi màu theo hệ; không có hình lúc trúng.",
+        "co_goc": [64, 40],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "DQ-01/T.png",
+          "chu_thich": "Thân đạn đúng cỡ máy chủ tính trúng (6 px), đuôi chỉ kéo về sau. Quái dùng: Phong Nha, Kiếm Linh, Hào Quang Linh, Thông Tý Viên.",
+          "co_goc": [64, 40],
+          "so_khung": 14,
+          "dong_tac": [
+            {
+              "ten": "bay",
+              "khung": 8,
+              "ms": 60,
+              "lap": true
+            },
+            {
+              "ten": "trúng",
+              "khung": 6,
+              "ms": 50,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "DQ-02": {
+      "doi_tuong": "Đạn quái thường, hệ Mộc: hạt gai cuốn lá",
+      "hien_tai": {
+        "anh": "DQ-02/H.png",
+        "chu_thich": "Chấm tròn đổi màu theo hệ; không có hình lúc trúng.",
+        "co_goc": [64, 40],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "DQ-02/T.png",
+          "chu_thich": "Thân đạn đúng cỡ máy chủ tính trúng (6 px), đuôi chỉ kéo về sau. Quái dùng: Linh Viên.",
+          "co_goc": [64, 40],
+          "so_khung": 14,
+          "dong_tac": [
+            {
+              "ten": "bay",
+              "khung": 8,
+              "ms": 60,
+              "lap": true
+            },
+            {
+              "ten": "trúng",
+              "khung": 6,
+              "ms": 50,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "DQ-03": {
+      "doi_tuong": "Đạn quái thường, hệ Thuỷ: giọt nước chẻ dòng",
+      "hien_tai": {
+        "anh": "DQ-03/H.png",
+        "chu_thich": "Chấm tròn đổi màu theo hệ; không có hình lúc trúng.",
+        "co_goc": [64, 40],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "DQ-03/T.png",
+          "chu_thich": "Thân đạn đúng cỡ máy chủ tính trúng (6 px), đuôi chỉ kéo về sau. Quái dùng: Thanh Lân Xà.",
+          "co_goc": [64, 40],
+          "so_khung": 14,
+          "dong_tac": [
+            {
+              "ten": "bay",
+              "khung": 8,
+              "ms": 60,
+              "lap": true
+            },
+            {
+              "ten": "trúng",
+              "khung": 6,
+              "ms": 50,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "DQ-04": {
+      "doi_tuong": "Đạn quái thường, hệ Hoả: cầu lửa ba lưỡi",
+      "hien_tai": {
+        "anh": "DQ-04/H.png",
+        "chu_thich": "Chấm tròn đổi màu theo hệ; không có hình lúc trúng.",
+        "co_goc": [64, 40],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "DQ-04/T.png",
+          "chu_thich": "Thân đạn đúng cỡ máy chủ tính trúng (6 px), đuôi chỉ kéo về sau. Quái dùng: Huyết Ảnh, Huyễn Hồ.",
+          "co_goc": [64, 40],
+          "so_khung": 14,
+          "dong_tac": [
+            {
+              "ten": "bay",
+              "khung": 8,
+              "ms": 60,
+              "lap": true
+            },
+            {
+              "ten": "trúng",
+              "khung": 6,
+              "ms": 50,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "DQ-05": {
+      "doi_tuong": "Đạn quái thường, hệ Thổ: tảng đá lăn",
+      "hien_tai": {
+        "anh": "DQ-05/H.png",
+        "chu_thich": "Chấm tròn đổi màu theo hệ; không có hình lúc trúng.",
+        "co_goc": [64, 40],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "DQ-05/T.png",
+          "chu_thich": "Thân đạn đúng cỡ máy chủ tính trúng (6 px), đuôi chỉ kéo về sau. Quái dùng: Thính Kinh Bạch Viên.",
+          "co_goc": [64, 40],
+          "so_khung": 14,
+          "dong_tac": [
+            {
+              "ten": "bay",
+              "khung": 8,
+              "ms": 60,
+              "lap": true
+            },
+            {
+              "ten": "trúng",
+              "khung": 6,
+              "ms": 50,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "DQ-06": {
+      "doi_tuong": "Đạn quái thường, hệ Phong: lưỡi gió khuyết",
+      "hien_tai": {
+        "anh": "DQ-06/H.png",
+        "chu_thich": "Chấm tròn đổi màu theo hệ; không có hình lúc trúng.",
+        "co_goc": [64, 40],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "DQ-06/T.png",
+          "chu_thich": "Thân đạn đúng cỡ máy chủ tính trúng (6 px), đuôi chỉ kéo về sau. Quái dùng: Hắc Phong Lang.",
+          "co_goc": [64, 40],
+          "so_khung": 14,
+          "dong_tac": [
+            {
+              "ten": "bay",
+              "khung": 8,
+              "ms": 60,
+              "lap": true
+            },
+            {
+              "ten": "trúng",
+              "khung": 6,
+              "ms": 50,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "DQ-07": {
+      "doi_tuong": "Đạn quái thường, hệ Băng: mũi tinh thể",
+      "hien_tai": {
+        "anh": "DQ-07/H.png",
+        "chu_thich": "Chấm tròn đổi màu theo hệ; không có hình lúc trúng.",
+        "co_goc": [64, 40],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "DQ-07/T.png",
+          "chu_thich": "Thân đạn đúng cỡ máy chủ tính trúng (6 px), đuôi chỉ kéo về sau. Quái dùng: Sương Hồ.",
+          "co_goc": [64, 40],
+          "so_khung": 14,
+          "dong_tac": [
+            {
+              "ten": "bay",
+              "khung": 8,
+              "ms": 60,
+              "lap": true
+            },
+            {
+              "ten": "trúng",
+              "khung": 6,
+              "ms": 50,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "DQ-08": {
+      "doi_tuong": "Đạn quái thường, hệ Âm / độc: khối khí có hốc mắt",
+      "hien_tai": {
+        "anh": "DQ-08/H.png",
+        "chu_thich": "Chấm tròn đổi màu theo hệ; không có hình lúc trúng.",
+        "co_goc": [64, 40],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "DQ-08/T.png",
+          "chu_thich": "Thân đạn đúng cỡ máy chủ tính trúng (6 px), đuôi chỉ kéo về sau. Quái dùng: Độc Thiềm, Độc Tước, Huyết Mị, Huyết Sát Chân Truyền, Hải U Linh, Tàn Ảnh Lang.",
+          "co_goc": [64, 40],
+          "so_khung": 14,
+          "dong_tac": [
+            {
+              "ten": "bay",
+              "khung": 8,
+              "ms": 60,
+              "lap": true
+            },
+            {
+              "ten": "trúng",
+              "khung": 6,
+              "ms": 50,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "NV-01": {
       "phuong_an": [
         {
