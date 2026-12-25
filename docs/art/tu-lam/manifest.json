@@ -3664,6 +3664,18 @@
         }
       ]
     },
+    "KC-03": {
+      "doi_tuong": "Kỳ cảnh U Hồn Điện: tháp hồn và sông hồn",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "điện hồn lơ lửng",
+          "anh": "KC-03/U.webp",
+          "chu_thich": "quay trong game ngay phía bắc trấn: tháp hồn vỡ thành từng tầng lơ lửng, chính điện đổ nát trôi trên hồ, sông hồn chảy qua đường nối hai hồ, đèn hồn trôi. Bậc Thấp không có",
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "KK-01": {
       "doi_tuong": "Kiếm khí (đòn Ngự Kiếm cơ bản)",
       "hien_tai": {

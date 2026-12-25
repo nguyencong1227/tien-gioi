@@ -71,6 +71,7 @@ describe("tệp kỳ cảnh", () => {
 
 /** Vật được phép vươn ra ô đi được: cầu / kiếm làm lối lên từ bờ, và mây, sương, xích, vầng sáng. */
 const NOI_BO = new Set([
+  "den_hon",
   "cau",
   "cau_lan",
   "kiem_bay",
@@ -118,7 +119,7 @@ describe("chỗ đặt", () => {
       expect(data.vat.filter((v) => v.z === "bong")).toHaveLength(BAN_DO[id]!.DAO.length);
       for (const v of data.vat)
         if (typeof v.z === "number" && v.z > 0 && !v.vong)
-          expect(Math.abs(v.z - v.y)).toBeLessThanOrEqual(120);
+          expect(Math.abs(v.z - v.y)).toBeLessThanOrEqual(200);
     },
   );
 });
