@@ -1876,6 +1876,111 @@
         }
       ]
     },
+    "CT-102": {
+      "doi_tuong": "Huyền Lân Xà Quân: Quấn siết (charge)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-102/T.png",
+          "chu_thich": "Huyền Lân Xà Quân: Quấn siết (charge): VẼ RIÊNG: thân vảy huyền cuộn lò xo năm vòng quanh đường lao, siết sát dần quanh trùm, vảy bong",
+          "co_goc": [150, 46],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-103": {
+      "doi_tuong": "Huyền Lân Xà Quân: Phun độc bủa vũng (pool)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-103/T.png",
+          "chu_thich": "Huyền Lân Xà Quân: Phun độc bủa vũng (pool): VẼ RIÊNG: đầm mực đen, mặt nước lợp vảy rắn trôi ra, bong bóng độc phồng rồi vỡ",
+          "co_goc": [180, 180],
+          "so_khung": 7,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-104": {
+      "doi_tuong": "Huyền Lân Xà Quân: Hương hỏa kim thân (buff)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-104/T.png",
+          "chu_thich": "Huyền Lân Xà Quân: Hương hỏa kim thân (buff): VẼ RIÊNG: ba nén hương lớn sau lưng trùm, khói trầm uốn lên, vành vảy huyền viền vàng xoay dưới chân",
+          "co_goc": [112, 120],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-105": {
+      "doi_tuong": "Bách Miếu Xà Vương: Quấn siết (charge)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-105/T.png",
+          "chu_thich": "Bách Miếu Xà Vương: Quấn siết (charge): VẼ RIÊNG: hai thân rắn ngọc và ngà bện thừng kéo sau trùm, thít lại, nút thắt loé vàng",
+          "co_goc": [170, 48],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-106": {
+      "doi_tuong": "Bách Miếu Xà Vương: Phun độc bủa vũng (pool)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-106/T.png",
+          "chu_thich": "Bách Miếu Xà Vương: Phun độc bủa vũng (pool): VẼ RIÊNG: đầm ngọc bích soi bóng ngôi miếu lộn ngược lay theo sóng, mười hai hoa đăng trôi quanh bờ",
+          "co_goc": [188, 188],
+          "so_khung": 7,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-107": {
+      "doi_tuong": "Bách Miếu Xà Vương: Hương hỏa kim thân (buff)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-107/T.png",
+          "chu_thich": "Bách Miếu Xà Vương: Hương hỏa kim thân (buff): VẼ RIÊNG: ngôi miếu vàng trong suốt dựng quanh trùm, mái cong hai tầng, vệt sáng chạy dọc ngói, chuông gió đong đưa",
+          "co_goc": [120, 116],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-108": {
+      "doi_tuong": "Bách Miếu Xà Vương: Lột xác (summon)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-108/T.png",
+          "chu_thich": "Bách Miếu Xà Vương: Lột xác (summon): VẼ RIÊNG: tấm xác rắn trắng nứt dọc sống lưng, hai vệt vảy lục trườn ra hai bên, xác khô vụn đi",
+          "co_goc": [120, 84],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "DA-01": {
       "doi_tuong": "Tảng đá — Lạc Hà Trấn",
       "hien_tai": {
