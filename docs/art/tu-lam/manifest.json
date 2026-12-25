@@ -1981,6 +1981,231 @@
         }
       ]
     },
+    "CT-109": {
+      "doi_tuong": "Đại Thánh Viên: Mãnh Phác (charge)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-109/T.png",
+          "chu_thich": "Đại Thánh Viên: Mãnh Phác (charge): VẼ RIÊNG: hai nắm đấm rễ cây bện nện so le tới trước, sau lưng in dấu bốn đốt lún đất",
+          "co_goc": [206, 88],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-110": {
+      "doi_tuong": "Đại Thánh Viên: Sơn Hà chấn địa (ring)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-110/T.png",
+          "chu_thich": "Đại Thánh Viên: Sơn Hà chấn địa (ring): VẼ RIÊNG: tám ngọn núi trồi thành vòng, sông bạc uốn giữa chân núi, rồi núi sụt thành đá (vẽ nửa cỡ)",
+          "co_goc": [232, 232],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-111": {
+      "doi_tuong": "Đại Thánh Viên: Yêu Hống (cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-111/T.png",
+          "chu_thich": "Đại Thánh Viên: Yêu Hống (cone): VẼ RIÊNG: tiếng gầm thành các vòng vân gỗ méo quanh mắt gỗ dồn ra xa, cuốn lá xanh",
+          "co_goc": [154, 262],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-112": {
+      "doi_tuong": "Thính Pháp Viên Vương: Kim Cương Phục Ma (charge)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-112/T.png",
+          "chu_thich": "Thính Pháp Viên Vương: Kim Cương Phục Ma (charge): VẼ RIÊNG: chày kim cương vàng nằm ngang xoay quanh trục lao tới, năm vệt sáng xoắn phía sau",
+          "co_goc": [220, 92],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-113": {
+      "doi_tuong": "Thính Pháp Viên Vương: Kim Cương hộ thể (buff)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-113/T.png",
+          "chu_thich": "Thính Pháp Viên Vương: Kim Cương hộ thể (buff): VẼ RIÊNG: hai chuỗi hạt bồ đề lớn, một quấn ngang một vắt đứng, quay ngược nhau quanh thân, hạt cái son có tua",
+          "co_goc": [120, 118],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-114": {
+      "doi_tuong": "Thính Pháp Viên Vương: Tâm Viên Ý Mã (ring)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-114/T.png",
+          "chu_thich": "Thính Pháp Viên Vương: Tâm Viên Ý Mã (ring): VẼ RIÊNG: đèn kéo quân mười hai ô giấy vàng, bóng khỉ và bóng ngựa chạy ngược chiều (vẽ nửa cỡ)",
+          "co_goc": [252, 252],
+          "so_khung": 5,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-115": {
+      "doi_tuong": "Thính Pháp Viên Vương: Vượn chưởng (cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-115/T.png",
+          "chu_thich": "Thính Pháp Viên Vương: Vượn chưởng (cone): VẼ RIÊNG: bàn tay vượn khổng lồ bằng khí vàng đẩy ra lớn dần, lòng tay vân xoáy, đầu ngón bung đốm",
+          "co_goc": [154, 262],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-116": {
+      "doi_tuong": "Thính Pháp Viên Vương: Yêu Huyết Tái Sinh (heal)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-116/T.png",
+          "chu_thich": "Thính Pháp Viên Vương: Yêu Huyết Tái Sinh (heal): VẼ RIÊNG: quả đào tiên lớn, gân máu trong vỏ đập theo nhịp, tinh huyết thấm vào, cuối cùng chín nứt",
+          "co_goc": [116, 118],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-117": {
+      "doi_tuong": "Thính Pháp Viên Vương: Gọi con (summon)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-117/T.png",
+          "chu_thich": "Thính Pháp Viên Vương: Gọi con (summon): VẼ RIÊNG: cuộn kinh mở sang hai bên, hàng chấm vàng sáng dần, bạch viên ngồi chắp tay hiện ra từ tranh",
+          "co_goc": [118, 84],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-118": {
+      "doi_tuong": "Bạch Sát Hổ Vương: Mãnh Hổ Phác Sát (charge)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-118/T.png",
+          "chu_thich": "Bạch Sát Hổ Vương: Mãnh Hổ Phác Sát (charge): VẼ RIÊNG: bộ hàm khổng lồ hai bên đường lao, hai hàng nanh thép há ra rồi ngoạm lại trước mũi trùm",
+          "co_goc": [210, 92],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-119": {
+      "doi_tuong": "Bạch Sát Hổ Vương: Bạch Hổ Liệt Sát (ring)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-119/T.png",
+          "chu_thich": "Bạch Sát Hổ Vương: Bạch Hổ Liệt Sát (ring): VẼ RIÊNG: chong chóng bảy vết cào ba rạch xoay một nhịp, trắng thép rồi đỏ và rỉ máu (vẽ nửa cỡ)",
+          "co_goc": [242, 242],
+          "so_khung": 5,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-120": {
+      "doi_tuong": "Bạch Sát Hổ Vương: Hổ Khiếu Sơn Lâm (cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-120/T.png",
+          "chu_thich": "Bạch Sát Hổ Vương: Hổ Khiếu Sơn Lâm (cone): VẼ RIÊNG: rừng tre ba hàng trong nón, sóng gầm quét tới đâu tre rạp tới đó, lá bay ngang",
+          "co_goc": [166, 284],
+          "so_khung": 5,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-121": {
+      "doi_tuong": "Bạch Sát Hổ Vương: Hổ uy trấn sơn (buff)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-121/T.png",
+          "chu_thich": "Bạch Sát Hổ Vương: Hổ uy trấn sơn (buff): VẼ RIÊNG: bờm lông trắng chót đen dựng sau lưng và hai bên như cổ áo lông, sóng dựng chạy ngang",
+          "co_goc": [118, 116],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-122": {
+      "doi_tuong": "Bạch Sát Hổ Vương: Yêu huyết tái sinh (heal)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-122/T.png",
+          "chu_thich": "Bạch Sát Hổ Vương: Yêu huyết tái sinh (heal): VẼ RIÊNG: vầng trăng khuyết, máu rỉ vào làm đầy lòng trăng, mặt máu sóng sánh, đầy thì loé đỏ",
+          "co_goc": [116, 118],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-123": {
+      "doi_tuong": "Bạch Sát Hổ Vương: Gọi bầy Bạch Ngạch (summon)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-123/T.png",
+          "chu_thich": "Bạch Sát Hổ Vương: Gọi bầy Bạch Ngạch (summon): VẼ RIÊNG: bụi cỏ lau rung, hai đuôi vằn ve vẩy, rồi hai bạch hổ rẽ cỏ bước ra hai phía",
+          "co_goc": [120, 74],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "DA-01": {
       "doi_tuong": "Tảng đá — Lạc Hà Trấn",
       "hien_tai": {
@@ -31552,6 +31777,141 @@
           "chu_thich": "bông tuyết trắng giữa trán, hạt sương dưới đuôi mắt. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
           "co_goc": [24, 26],
           "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "YP-43": {
+      "doi_tuong": "Y phục: Dung nham chiến giáp (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-43/T.png",
+          "chu_thich": "giáp đá đen nứt vỡ, dung nham rực trong khe, gấu nung đỏ. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "YP-44": {
+      "doi_tuong": "Y phục: Tử đằng hoa y (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-44/T.png",
+          "chu_thich": "chùm tử đằng tím rủ từ thắt lưng xuống vạt, chùm nhỏ trên vai. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "YP-45": {
+      "doi_tuong": "Y phục: Huyền nha vũ bào (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-45/T.png",
+          "chu_thich": "lông quạ đen xếp lớp, mép lông ánh xanh, gấu chót lông bạc, ngọc cài cổ. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "YP-46": {
+      "doi_tuong": "Y phục: Kim lũ ngọc y (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-46/T.png",
+          "chu_thich": "phiến ngọc vuông khâu chỉ vàng, nút vàng ở góc phiến. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MU-25": {
+      "doi_tuong": "Mũ: Băng tinh quan (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-25/T.png",
+          "chu_thich": "chùm tinh thể băng mọc quanh đầu, cao nhất ở giữa, ngọc giữa trán. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MU-26": {
+      "doi_tuong": "Mũ: Mũ gấu trúc (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-26/T.png",
+          "chu_thich": "mũ gấu trúc tròn: tai đen, quầng mắt đen, mũi nhỏ. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MU-27": {
+      "doi_tuong": "Mũ: Bảo tháp quan (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-27/T.png",
+          "chu_thich": "bảo tháp hai tầng mái cong, chóp và đầu mái vàng, cửa tháp sáng đèn. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "AC-15": {
+      "doi_tuong": "Áo choàng: Tinh không phi phong (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-15/T.png",
+          "chu_thich": "trời đêm chàm sẫm, trăng khuyết vàng, sao sáng bốn tia, gấu tím. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "AC-16": {
+      "doi_tuong": "Áo choàng: Cẩm lý phi phong (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-16/T.png",
+          "chu_thich": "mặt nước xanh, cá chép lớn đầu trắng thân cam uốn mình, đuôi xoè, gấu bọt sóng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
           "ngay": "2026-12-25"
         }
       ]

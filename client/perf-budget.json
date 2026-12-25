@@ -38,6 +38,7 @@
       "_ghiChu": "Nền bản đồ tự nhiên (mục 100): các mảnh vẽ lúc chạy quanh camera, cộng vào ca xấu nhất. Số đo = mọi mảnh của khung nhìn lớn nhất (VIEW_MAX_W x VIEW_MAX_H, gfx/scale.ts) + vành + mảnh dư; bậc Thấp và Vừa nửa độ phân giải. 25/12 (A, #2963): bậc Thấp khai 6 (ca xấu nhất đo được 94 mảnh = 5,97 MB, trước khai dư 6,5) để tờ cảnh quan cao hơn (mục 104) vừa trần 48 MB: Thấp còn ~47,7 / 48, gần sát, thêm tài sản tĩnh phải đo lại. `ground.test.ts` đỏ nếu lớp nền dùng nhiều hơn mức khai ở đây.",
       "maxMbByTier": { "low": 6, "mid": 6.5, "high": 25, "ultra": 25 }
     },
+    "_ghiChuTextureDom": "25/12 (#3030, A): ĐỔI PHÉP ĐO, không giảm tải: ảnh chỉ DOM (`ai/login_bg.webp`, `ai/the_*.webp`) không còn cộng từng tệp vào texture tĩnh, chỉ cộng MỘT thẻ bản đồ lớn nhất (bảng bản đồ / chuyển cảnh). Phần dư ra ở bốn bậc đến từ đó; trần giữ nguyên.",
     "textureMemoryMb": {
       "low": 48,
       "mid": 80,
