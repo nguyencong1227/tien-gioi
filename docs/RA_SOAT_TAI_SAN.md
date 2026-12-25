@@ -24,7 +24,7 @@
 
 ---
 
-<!-- AUTO-RA-SOAT-HEADER:START -->## 2. Bảng thống kê chi tiết tài sản (567 tệp tĩnh; các mô-đun vẽ bằng mã ở mục 2c)<!-- AUTO-RA-SOAT-HEADER:END -->
+<!-- AUTO-RA-SOAT-HEADER:START -->## 2. Bảng thống kê chi tiết tài sản (585 tệp tĩnh; các mô-đun vẽ bằng mã ở mục 2c)<!-- AUTO-RA-SOAT-HEADER:END -->
 
 | STT | Đường dẫn tệp | Loại tài nguyên | Nguồn gốc / Tác giả | Giấy phép | Tình trạng |
 |:---:|---|---|---|:---:|:---:|
@@ -345,7 +345,7 @@
 >
 > **Ấn kinh quyển (#1303, B):** quyển KHÔNG có dấu vẽ tay trong bảng `BOOKS` (`gen-assets.mjs`) tự có "ấn" 7 x 7 đối xứng sinh tất định từ id (`client/scripts/book-marks.mjs`; luật chống chữ Hán: không nét liền dài từ 4 điểm trở lên), nên quyển mới của G / D / E không phải vẽ tay. `client/scripts/book-marks.test.ts` giữ bất biến cho mọi quyển học được: không hai icon giống hệt, không cùng (bìa, viền, dấu), và hai quyển bìa + viền gần nhau phải khác nhau từ 10 điểm ảnh ở vùng dấu (trùng thì thêm `salt` ở phần tử thứ tư của mục `BOOKS`). Số khung atlas không đổi (mỗi quyển đã có khung).
 
-<!-- AUTO-RA-SOAT-ATLAS-HEADER:START -->### 2b. Khung atlas (tệp 2-3) sau NPC `tran_uy` (D7 #755, E): 1243 khung, toàn bộ sinh bằng `gen-assets.mjs`<!-- AUTO-RA-SOAT-ATLAS-HEADER:END -->
+<!-- AUTO-RA-SOAT-ATLAS-HEADER:START -->### 2b. Khung atlas (tệp 2-3) sau NPC `tran_uy` (D7 #755, E): 1244 khung, toàn bộ sinh bằng `gen-assets.mjs`<!-- AUTO-RA-SOAT-ATLAS-HEADER:END -->
 
 | Nhóm khung | Số khung | Nội dung |
 |---|:---:|---|
@@ -429,7 +429,7 @@ Danh sách HIỆN HÀNH, lấy từ dữ liệu của `shared/` (bản M4 ghi id
 
 | Hạng mục | Kết quả |
 |---|---|
-<!-- AUTO-RA-SOAT-SUMMARY-ROW:START -->| Tệp tĩnh quét (`client/public/assets`, `icons`, `fonts`) | **567 tệp** (3 trong `assets/` + 6 ảnh AI `assets/ai/` (`login_bg.webp` + 5 thẻ bản đồ) + 297 icon + 5 icon PWA + 5 phông), **0 tệp thiếu nguồn / tác giả / giấy phép** |<!-- AUTO-RA-SOAT-SUMMARY-ROW:END -->
+<!-- AUTO-RA-SOAT-SUMMARY-ROW:START -->| Tệp tĩnh quét (`client/public/assets`, `icons`, `fonts`) | **585 tệp** (3 trong `assets/` + 6 ảnh AI `assets/ai/` (`login_bg.webp` + 5 thẻ bản đồ) + 297 icon + 5 icon PWA + 5 phông), **0 tệp thiếu nguồn / tác giả / giấy phép** |<!-- AUTO-RA-SOAT-SUMMARY-ROW:END -->
 | Tài sản bên thứ ba có SHA-256 khớp `CREDITS.md` mục 6 | 5 / 5 (4 tệp `woff2` + `OFL.txt`) |
 | Giấy phép | CC0 1.0 (Tiên Giới tự tạo) cho 39 tệp; SIL OFL 1.1 cho 5 tệp phông (Noto Serif); không có CC-BY mới |
 | Mô-đun đồ hoạ / âm thanh vẽ bằng mã | 7 dòng (mô-đun hoặc nhóm mô-đun) ở 2c, không có tài sản ngoài |

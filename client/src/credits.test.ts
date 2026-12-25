@@ -190,9 +190,31 @@ describe("Tài liệu rà soát khớp số tệp thật (M6, #411)", () => {
     // `assets/cursor/` = ba con trỏ chuột kiếm ngọc (UI-05, #2840), `gen-assets.mjs` sinh, test `con-tro-tu-lam.test.ts` canh từng điểm
     const cursor = under("assets/cursor");
     expect(cursor).toHaveLength(3);
+    // `assets/cong/` = sáu tờ cổng theo vùng (VT-01..06, #2941), test `gfx/portal/portal.test.ts` canh từng byte
+    const cong = under("assets/cong");
+    expect(cong).toHaveLength(6);
+    // `assets/cua/` = cửa bí cảnh (VT-07, #2941), test `gfx/dungeon-gate/gate.test.ts` canh từng byte
+    const cua = under("assets/cua");
+    expect(cua).toHaveLength(1);
+    // `assets/dau/` = dấu nhiệm vụ + quầng đồ rơi (VT-08..14, #2941), test `gfx/mark/mark.test.ts` canh từng byte
+    const dau = under("assets/dau");
+    expect(dau).toHaveLength(7);
+    // `assets/ky-canh/` = tờ hình + bố cục kỳ cảnh (#2964), `gen-ky-canh.ts` sinh, test `ky-canh.test.ts` canh từng byte
+    const kyCanh = under("assets/ky-canh");
+    expect(kyCanh).toHaveLength(4); // hai bản đồ x (png + json)
     // 3 tệp tĩnh: tileset.png, atlas.png, atlas.json
     expect(under("assets")).toHaveLength(
-      items.length + ai.length + avatar.length + vet.length + hu.length + cursor.length + 3,
+      items.length +
+        ai.length +
+        avatar.length +
+        vet.length +
+        hu.length +
+        cursor.length +
+        cong.length +
+        cua.length +
+        dau.length +
+        kyCanh.length +
+        3,
     );
     expect(under("icons")).toHaveLength(5);
     expect(under("fonts")).toHaveLength(5);

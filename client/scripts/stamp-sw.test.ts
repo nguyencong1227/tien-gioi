@@ -130,6 +130,24 @@ describe("M7.15: stamp-sw (Đóng dấu Service Worker và chỉ precache gói c
     }
   });
 
+  it("cổng theo vùng (`/assets/cong/`, #2941; mỗi bản đồ một tờ) KHÔNG vào PRECACHE_URLS", () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-stamp-cong-"));
+    try {
+      const p = buildPrecacheUrls(tmpDir, [
+        "/assets/cong/vt-01.png",
+        "/assets/dau/vt-08.png",
+        "/assets/cua/vt-07.png",
+        "/assets/cong.png",
+      ]);
+      expect(p).not.toContain("/assets/dau/vt-08.png");
+      expect(p).not.toContain("/assets/cua/vt-07.png");
+      expect(p).not.toContain("/assets/cong/vt-01.png");
+      expect(p).toContain("/assets/cong.png");
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
   it("tờ hình chiêu HU (`/assets/fx-hu/`; tải lười theo chiêu, kho LRU) KHÔNG vào PRECACHE_URLS, tệp lân cận có tên gần giống thì vẫn vào", () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-stamp-hu-"));
     try {
@@ -147,6 +165,17 @@ describe("M7.15: stamp-sw (Đóng dấu Service Worker và chỉ precache gói c
         expect(precache, gone).not.toContain(gone);
       for (const keep of all.filter((f) => !f.startsWith("/assets/fx-hu/")))
         expect(precache, keep).toContain(keep);
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it("kỳ cảnh (`/assets/ky-canh/`, #2964; chỉ tải ở bản đồ của nó) KHÔNG vào PRECACHE_URLS", () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-stamp-kc-"));
+    try {
+      const p = buildPrecacheUrls(tmpDir, ["/assets/ky-canh/x.png", "/assets/ky-canh.png"]);
+      expect(p).not.toContain("/assets/ky-canh/x.png");
+      expect(p).toContain("/assets/ky-canh.png");
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }

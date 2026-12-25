@@ -1,0 +1,215 @@
+/**
+ * Sinh tờ hình + bố cục kỳ cảnh vào `client/public/assets/ky-canh/<bản đồ>.{png,json}` (tất định; `--check` chỉ so).
+ *   npx tsx client/scripts/ky-canh/gen-ky-canh.ts [--check]
+ * Mặt đảo do `paintIsland` / `paintIslandShadow` vẽ rồi thu nửa cỡ: điện thoại không phải vẽ đảo lúc chạy, và cỡ điểm ảnh khớp với cây, đá, cổng.
+ */
+import fs from "node:fs";
+import process from "node:process";
+import { fileURLToPath } from "node:url";
+import { TILE } from "@tien-gioi/shared";
+import { GROUND_PALETTES } from "../../src/gfx/ground/ground-palette";
+import {
+  paintIsland,
+  paintIslandShadow,
+  type IslandArt,
+  type IslandDef,
+} from "../../src/gfx/ground/sky-island";
+import type { KyCanhData, KyCanhVat } from "../../src/gfx/ky-canh/ky-canh-layer";
+import { decodePNG, Surface } from "../avatar/surface.mjs";
+import { O_CHU, type Cau, type Dao, type Vat } from "./bo-cuc";
+import * as kiemTrach from "./bo-cuc-kiem-trach";
+import * as thienMonHa from "./bo-cuc-thien-mon-ha";
+import { VAT as VAT_KIEM_TRACH } from "./kiem-trach.mjs";
+import type { Tranh } from "../canh-quan/net.mjs";
+import { VAT as VAT_THIEN_MON_HA } from "./thien-mon-ha.mjs";
+
+export const KY_CANH_DIR = fileURLToPath(new URL("../../public/assets/ky-canh/", import.meta.url));
+
+interface BanDo {
+  readonly DAO: readonly Dao[];
+  readonly VAT_DAT: readonly Vat[];
+  readonly CAU?: readonly Cau[];
+  /** Hình cảnh quan của chính vùng dùng lại trên đảo: tên -> khung ở `scenery.json`. */
+  readonly CANH: Readonly<Record<string, string>>;
+  readonly VAT: Readonly<Record<string, { khung: Tranh[]; neo: number[] }>>;
+}
+export const BAN_DO: Readonly<Record<string, BanDo>> = {
+  thien_mon_ha: { ...thienMonHa, VAT: VAT_THIEN_MON_HA },
+  kiem_trach: { ...kiemTrach, VAT: VAT_KIEM_TRACH },
+};
+const RONG = 512;
+const KHE = 2;
+
+/** Độ sâu của mặt đảo, vách, thác, cầu đi được: trên bóng đảo (-7), dưới hiệu ứng chiêu dưới đất (-4,5) và cảnh báo đòn (-4). */
+export const doSauMat = (mat: number): number => Number((-6.9 + mat / 100).toFixed(2));
+
+export function defCua(d: Dao): IslandDef {
+  const w = d.luoi[0]!.length;
+  return {
+    w,
+    h: d.luoi.length,
+    tiles: d.luoi.flatMap((h) => [...h].map((c) => O_CHU[c]!)),
+    gates: d.len.filter((g) => g.dx || g.dy),
+    cliff: d.vach,
+    seed: d.hat,
+  };
+}
+
+/** Thu nửa cỡ: lấy trung bình các điểm đặc trong ô 2 x 2, giữ mép răng cưa (không sinh viền mờ). */
+function nua(a: IslandArt) {
+  const w = Math.ceil(a.w / 2);
+  const h = Math.ceil(a.h / 2);
+  const s = new Surface(w, h);
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const t = [0, 0, 0, 0];
+      let n = 0;
+      for (let k = 0; k < 4; k++) {
+        const px = x * 2 + (k & 1);
+        const py = y * 2 + (k >> 1);
+        if (px >= a.w || py >= a.h) continue;
+        const i = (py * a.w + px) * 4;
+        if (!a.data[i + 3]) continue;
+        n++;
+        for (let c = 0; c < 4; c++) t[c]! += a.data[i + c]!;
+      }
+      if (n < 2) continue;
+      const [r, g, b, al] = t.map((v) => Math.round(v / n)) as [number, number, number, number];
+      s.set(x, y, (r << 16) | (g << 8) | b, al);
+    }
+  return s;
+}
+
+type Hinh = { ten: string; khung: InstanceType<typeof Surface>[]; neo: readonly [number, number] };
+
+export function sinh(map: string): {
+  png: Buffer;
+  json: string;
+  sheet: InstanceType<typeof Surface>;
+  data: KyCanhData;
+} {
+  const { DAO, VAT_DAT, CANH, VAT } = BAN_DO[map]!;
+  const pal = GROUND_PALETTES[map]!;
+  const hinh: Hinh[] = [];
+  for (const [ten, v] of Object.entries(VAT))
+    hinh.push({ ten, khung: v.khung.map((t) => t.s), neo: v.neo as [number, number] });
+  for (const d of DAO) {
+    const a = paintIsland(defCua(d), pal);
+    hinh.push({ ten: `dao_${d.ten}`, khung: [nua(a)], neo: [a.ox / 2, a.oy / 2] });
+    const b = paintIslandShadow(defCua(d), pal);
+    hinh.push({ ten: `bong_${d.ten}`, khung: [nua(b)], neo: [b.ox / 2, b.oy / 2] });
+  }
+  // cây, đèn, trụ: cắt đúng khung cảnh quan của vùng
+  const goi = new URL(`../../public/packs/map-${map}/`, import.meta.url);
+  const to = decodePNG(fs.readFileSync(new URL("tileset_world.png", goi)));
+  const khung = JSON.parse(fs.readFileSync(new URL("scenery.json", goi), "utf8")).frames;
+  for (const [ten, k] of Object.entries(CANH)) {
+    const f = khung[k];
+    if (!f) throw new Error(`không có khung cảnh quan ${k}`);
+    const s = new Surface(f.w, f.h);
+    for (let y = 0; y < f.h; y++)
+      for (let x = 0; x < f.w; x++) {
+        const i = ((f.y + y) * to.w + f.x + x) * 4;
+        if (to.data[i + 3])
+          s.set(x, y, (to.data[i]! << 16) | (to.data[i + 1]! << 8) | to.data[i + 2]!, 255);
+      }
+    hinh.push({ ten, khung: [s], neo: [f.w / 2, f.h] });
+  }
+
+  // xếp khít: cao trước, mỗi khung vào chỗ cao nhất còn vừa
+  const o = hinh.flatMap((h) => h.khung.map((s, i) => ({ h, i, s })));
+  o.sort((a, b) => b.s.h - a.s.h || b.s.w - a.s.w);
+  const day = new Array<number>(RONG).fill(KHE);
+  const rect: KyCanhData["khung"] = {};
+  for (const h of hinh) rect[h.ten] = { neo: h.neo, o: [] };
+  const cho: { s: InstanceType<typeof Surface>; x: number; y: number }[] = [];
+  let cao = 0;
+  for (const { h, i, s } of o) {
+    let tot: { x: number; y: number } | null = null;
+    for (let x = KHE; x + s.w + KHE <= RONG; x++) {
+      let y = KHE;
+      for (let k = x; k < x + s.w; k++) y = Math.max(y, day[k]!);
+      if (!tot || y < tot.y) tot = { x, y };
+    }
+    const { x, y } = tot!;
+    for (let k = x - KHE; k < x + s.w + KHE; k++) day[k] = Math.max(day[k]!, y + s.h + KHE);
+    cao = Math.max(cao, y + s.h + KHE);
+    rect[h.ten]!.o[i] = [x, y, s.w, s.h];
+    cho.push({ s, x, y });
+  }
+  const sheet = new Surface(RONG, cao);
+  // chép nguyên điểm (kể cả độ mờ): `blit` hoà với nền trống nên làm mây xám đi
+  for (const { s, x: x0, y: y0 } of cho)
+    for (let y = 0; y < s.h; y++)
+      sheet.data.set(s.data.subarray(y * s.w * 4, (y + 1) * s.w * 4), ((y0 + y) * RONG + x0) * 4);
+
+  const vat: KyCanhVat[] = [];
+  const px = (v: number) => Math.round(v * TILE);
+  const nhunCua = new Map(DAO.map((d) => [d.ten, d.nhun]));
+  for (const d of DAO) {
+    const cuoi = d.y + d.luoi.length;
+    vat.push({
+      v: `bong_${d.ten}`,
+      x: px(d.x),
+      y: px(d.y) + d.bong,
+      z: "bong",
+      ...(d.nhun[0] ? { nhun: d.nhun } : {}),
+    });
+    vat.push({
+      v: `dao_${d.ten}`,
+      x: px(d.x),
+      y: px(d.y),
+      z: d.mat === undefined ? px(d.y) : doSauMat(d.mat),
+      ...(d.nhun[0] ? { nhun: d.nhun } : {}),
+      day: px(cuoi) + d.vach,
+    });
+  }
+  for (const m of VAT_DAT) {
+    const nhun = m.dao ? nhunCua.get(m.dao) : undefined;
+    if (m.dao && !nhun) throw new Error(`vật ${m.v}: không có đảo ${m.dao}`);
+    vat.push({
+      v: m.v,
+      x: px(m.x),
+      y: px(m.y),
+      z: m.dat ? "dat" : m.mat !== undefined ? doSauMat(m.mat) : px(m.y) + Math.round(m.z ?? 0),
+      ...(nhun ? { nhun } : {}),
+      ...(m.cap ? { cap: m.cap } : {}),
+      ...(m.lat ? { lat: true } : {}),
+      ...(m.mo ? { mo: m.mo } : {}),
+      ...(m.cong ? { cong: true } : {}),
+      ...(m.troi ? { troi: m.troi } : {}),
+      ...(m.vong ? { vong: [px(m.vong[0]), px(m.vong[1]), m.vong[2], m.vong[3]] as const } : {}),
+    });
+  }
+  const data: KyCanhData = { map, w: RONG, h: cao, khung: rect, vat };
+  return { png: sheet.toPNG(), json: `${JSON.stringify(data)}\n`, sheet, data };
+}
+
+export function run(check: boolean): string[] {
+  const lech: string[] = [];
+  for (const map of Object.keys(BAN_DO)) {
+    const r = sinh(map);
+    for (const [ten, noi] of [
+      [`${map}.png`, r.png],
+      [`${map}.json`, Buffer.from(r.json)],
+    ] as const) {
+      const f = KY_CANH_DIR + ten;
+      if (fs.existsSync(f) && fs.readFileSync(f).equals(noi)) continue;
+      if (check) lech.push(ten);
+      else {
+        fs.mkdirSync(KY_CANH_DIR, { recursive: true });
+        fs.writeFileSync(f, noi);
+        console.log(`ghi ${ten} (${noi.length} byte, tờ ${r.data.w} x ${r.data.h})`);
+      }
+    }
+  }
+  return lech;
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const lech = run(process.argv.includes("--check"));
+  if (lech.length) {
+    console.error(`kỳ cảnh LỆCH bản sinh lại: ${lech.join(", ")} (chạy gen-ky-canh.ts)`);
+    process.exit(1);
+  }
+}

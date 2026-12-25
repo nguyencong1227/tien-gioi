@@ -331,6 +331,10 @@ try {
     sc.cameras.main.shake = (...a) => { window.__rungGoi.push(a.slice(0, 2)); return g(...a); }; return 1; })()`);
   const rung = async (skill, by) => {
     await settle();
+    // cổng rung (`shakeCamera`) bỏ lệnh yếu hơn khi camera còn đang rung: chờ rung trước tắt hẳn (khung chậm thì 200 ms kéo dài hơn lúc hạt tắt)
+    await until(
+      async () => (await evalJs("window.__scene.cameras.main.shakeEffect.isRunning")) === false,
+    );
     return JSON.parse(
       await evalJs(`(() => { const sc = window.__scene; window.__rungGoi.length = 0;
         sc.room.emit("fx", { kind: "cast", by: ${by === "me" ? "sc.sid" : JSON.stringify(by)}, skill: ${JSON.stringify(skill)}, x: sc.predX, y: sc.predY, angle: 0, range: 150, lv: 1 });

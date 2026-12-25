@@ -617,8 +617,9 @@ async function main() {
       );
       ok(`${nhan}: xin ${tep.join(" + ")}, vẫn hiện bằng hàng ghép`);
     };
-    await doiVaCho("pháp bào bậc 3 -> y phục kim_van", () => (me1.robe = "suong_ho_bao"), [
-      "outfit-kim_van-nam.png",
+    // cả 12 pháp bào đã có tờ áo vẽ riêng được duyệt (`robe-items.json`, #2378) nên client xin tờ theo TÊN MÓN, không còn tờ theo bậc
+    await doiVaCho("pháp bào -> áo theo tên món", () => (me1.robe = "suong_ho_bao"), [
+      "outfit-suong_ho_bao-nam.png",
     ]);
     await doiVaCho("vũ khí han_vu_kiem -> kiếm theo trang bị", () => (me1.weapon = "han_vu_kiem"), [
       "weapon-han_vu_kiem.png",

@@ -461,7 +461,11 @@ export function calculateStaticTextureMemory(assetsDir) {
         // Tờ lớp ngoại hình (`avatar/`) được giải mã ra RAM (`layer-store.ts`), KHÔNG phải texture GPU: tính riêng ở `checkAvatarMemory`.
         // Tờ hình chiêu HU (`fx-hu/`, #2869) tải LƯỜI vào kho LRU theo bậc (không nằm sẵn trong VRAM cả 93 tờ): tính riêng ở `checkHuFxMemory`, ca xấu nhất theo bậc.
         const rel = path.relative(assetsDir, fullPath);
-        if (rel !== "avatar" && rel !== "fx-hu") scanTextures(fullPath);
+        // Cổng theo vùng (`cong/`, #2941): mỗi lúc chỉ một tờ, bậc Thấp nửa số khung: tính ở `portalBytesByTier`.
+        // Kỳ cảnh (`ky-canh/`, #2964) chỉ nạp ở bản đồ của nó, bậc Thấp không nạp: tính theo bản đồ ở `mapOnlyBytes`.
+        // Dấu nhiệm vụ + quầng đồ rơi (`dau/`, #2941): bậc Thấp chỉ nạp dấu, nửa số khung: tính ở `markBytesByTier`.
+        if (!["avatar", "fx-hu", "cong", "cua", "dau", "ky-canh"].includes(rel))
+          scanTextures(fullPath);
       } else if (entry.isFile()) {
         const ext = path.extname(entry.name).toLowerCase();
         if (ext === ".png" || ext === ".webp") {
@@ -552,6 +556,70 @@ export function checkHuFxMemory(assetsDir, limits = DEFAULT_HU_FX_LIMITS) {
     totalMb: Number((sizes.reduce((a, b) => a + b, 0) / MB).toFixed(2)),
     bytesByTier,
   };
+}
+
+/**
+ * Bộ nhớ texture của cổng theo vùng (`assets/cong/`, #2941): mỗi bản đồ một tờ nên lấy tờ LỚN NHẤT; bậc Thấp giữ nửa số khung (`portalFrames`).
+ * @param {string} assetsDir
+ * @returns {Record<string, number>}
+ */
+export function portalBytesByTier(assetsDir) {
+  const dir = path.join(assetsDir, "cong");
+  let max = 0;
+  for (const f of fs.existsSync(dir) ? fs.readdirSync(dir) : []) {
+    const d = f.endsWith(".png") ? readPngDimensions(fs.readFileSync(path.join(dir, f))) : null;
+    if (d) max = Math.max(max, d.width * d.height * 4);
+  }
+  return { low: max / 2, mid: max, high: max, ultra: max };
+}
+
+/** Cửa bí cảnh (`gfx/dungeon-gate/gate-art.ts`; test canh cả ba số): bản đồ có cửa, số khung trong tờ, số khung giữ ở bậc Thấp. */
+const GATE = { map: "lac_ha", frames: 16, lowFrames: 2 };
+
+/**
+ * Bộ nhớ texture của thứ chỉ nạp ở MỘT bản đồ và được gỡ khi rời đi: kỳ cảnh (`ky-canh/<bản đồ>.png`, #2964, bậc Thấp không nạp) và cửa bí cảnh (`cua/`, #2941).
+ * Cùng một bản đồ có cả hai thì CỘNG.
+ * @param {string} assetsDir
+ * @returns {Record<string, Record<string, number>>} bản đồ -> bậc -> byte
+ */
+export function mapOnlyBytes(assetsDir) {
+  const out = {};
+  const add = (mapId, low, full) => {
+    const o = (out[mapId] ??= { low: 0, mid: 0, high: 0, ultra: 0 });
+    o.low += low;
+    for (const t of ["mid", "high", "ultra"]) o[t] += full;
+  };
+  const size = (file) => {
+    const d = readPngDimensions(fs.readFileSync(file));
+    return d ? d.width * d.height * 4 : 0;
+  };
+  const ky = path.join(assetsDir, "ky-canh");
+  for (const f of fs.existsSync(ky) ? fs.readdirSync(ky) : [])
+    if (f.endsWith(".png")) add(f.slice(0, -4), 0, size(path.join(ky, f)));
+  const gate = path.join(assetsDir, "cua", "vt-07.png");
+  if (fs.existsSync(gate)) add(GATE.map, (size(gate) * GATE.lowFrames) / GATE.frames, size(gate));
+  return out;
+}
+
+/** Tờ nạp ở bậc Thấp (`marksToLoad` ở `gfx/mark/mark-art.ts`; test canh). */
+export const LOW_TIER_MARKS = ["vt-08.png", "vt-09.png"];
+
+/**
+ * Bộ nhớ texture của dấu nhiệm vụ + quầng đồ rơi (`assets/dau/`, #2941): nạp cả bộ; bậc Thấp chỉ hai dấu, nửa số khung.
+ * @param {string} assetsDir
+ * @returns {Record<string, number>}
+ */
+export function markBytesByTier(assetsDir) {
+  const dir = path.join(assetsDir, "dau");
+  let all = 0;
+  let low = 0;
+  for (const f of fs.existsSync(dir) ? fs.readdirSync(dir) : []) {
+    const d = f.endsWith(".png") ? readPngDimensions(fs.readFileSync(path.join(dir, f))) : null;
+    if (!d) continue;
+    all += d.width * d.height * 4;
+    if (LOW_TIER_MARKS.includes(f)) low += d.width * d.height * 2;
+  }
+  return { low, mid: all, high: all, ultra: all };
 }
 
 /**
@@ -1000,11 +1068,11 @@ export function readMotionPackList(file = MOTION_PACK_LIST_FILE) {
 }
 
 /**
- * Bộ nhớ texture của gói quái nhiều khung ở BẢN ĐỒ NẶNG NHẤT: client gỡ gói của bản đồ cũ khi sang bản đồ khác (`motionPacksToRelease`, A chốt #2744) nên không cộng dồn mọi bản đồ.
- * Cộng NGUYÊN GÓI (texture nạp theo gói). Gói không khai bản đồ nào thì không biết lúc nào gỡ: luôn cộng.
- * @returns {{ bytes: number, mapId: string | null, ids: Set<string> }}
+ * Bộ nhớ texture của gói quái nhiều khung ở TỪNG bản đồ: client gỡ gói của bản đồ cũ khi sang bản đồ khác (`motionPacksToRelease`, A chốt #2744) nên không cộng dồn mọi bản đồ.
+ * Cộng NGUYÊN GÓI (texture nạp theo gói). Gói không khai bản đồ nào thì không biết lúc nào gỡ: vào `always`.
+ * @returns {{ always: number, byMap: Map<string, number>, ids: Set<string> }}
  */
-export function motionVramWorstMap(packs, motionPacks) {
+export function motionVramByMap(packs, motionPacks) {
   const vram = new Map(packs.map((p) => [p.id, p.vramBytes || 0]));
   const byMap = new Map();
   let always = 0;
@@ -1016,31 +1084,27 @@ export function motionVramWorstMap(packs, motionPacks) {
     if (m.maps.length === 0) always += v;
     for (const mapId of new Set(m.maps)) byMap.set(mapId, (byMap.get(mapId) ?? 0) + v);
   }
-  let worst = 0;
-  let mapId = null;
-  for (const [id, v] of byMap)
-    if (v > worst) {
-      worst = v;
-      mapId = id;
-    }
-  return { bytes: worst + always, mapId, ids };
+  return { always, byMap, ids };
 }
 
 /**
- * Kiểm tra bộ nhớ texture ca xấu nhất lúc chạy (Worst-case Texture Memory) theo từng bậc đồ hoạ:
- * - Các bậc Thấp (low), Vừa (mid), Cao (high): static textures + core + icons + max(map) + TỔNG mọi gói atlas (`atlas:*` tải theo nhu cầu, ca xấu nhất là đã nạp hết)
- * - Bậc Rất cao (ultra): static textures + (hd:core ?? core) + (hd:icons ?? icons) + max(hd:map ?? map) + TỔNG mọi gói atlas
- * - Gói quái nhiều khung (`motionPacks`) KHÔNG cộng dồn: chỉ bản đồ nặng nhất, và bậc Thấp không nạp (`motionTierAllowed`)
+ * Kiểm tra bộ nhớ texture ca xấu nhất lúc chạy (Worst-case Texture Memory) theo từng bậc đồ hoạ. Tính tổng ở TỪNG bản đồ rồi lấy bản đồ nặng nhất (A chốt 25/12, #2941),
+ * vì gói cảnh, gói quái nhiều khung, kỳ cảnh và cửa bí cảnh của bản đồ cũ đều được gỡ khi sang bản đồ khác:
+ * - Mọi bản đồ đều cộng: texture tĩnh + core + icons + MỌI gói atlas không phải gói quái nhiều khung + `tierExtraBytes`
+ * - Riêng bản đồ: gói cảnh + gói quái nhiều khung (bậc Thấp không nạp, `motionTierAllowed`) + `mapExtraBytes`
+ * - Bản đồ không có gói cảnh riêng (đấu trường, vùng ẩn mượn hình vùng khác) thì tính gói cảnh LỚN NHẤT
+ * - Bậc Rất cao (ultra) dùng `hd:*` khi có
  * @param {{
  *   staticTextureBytes: number,
  *   packs: Array<{ id: string, kind: string, mapId?: string, vramBytes?: number }>,
  *   tierLimits?: { low?: number, mid?: number, high?: number, ultra?: number },
  *   tierExtraBytes?: Record<string, number>,
+ *   mapExtraBytes?: Record<string, Record<string, number>>,
  *   motionPacks?: Array<{ name: string, maps: string[] }>
  * }} params
  * @returns {{
  *   ok: boolean,
- *   tiers: Record<string, { tier: string, staticMb: number, packMb: number, totalMb: number, limitMb: number, ok: boolean }>,
+ *   tiers: Record<string, { tier: string, mapId: string | null, mapOnlyMb: number, staticMb: number, packMb: number, totalMb: number, limitMb: number, ok: boolean }>,
  *   errors: string[]
  * }}
  */
@@ -1049,6 +1113,7 @@ export function checkWorstCaseTextureMemoryByTier({
   packs = [],
   tierLimits = { low: 48, mid: 80, high: 256, ultra: 512 },
   tierExtraBytes = {},
+  mapExtraBytes = {},
   motionPacks = [],
 }) {
   const packMap = new Map();
@@ -1059,53 +1124,68 @@ export function checkWorstCaseTextureMemoryByTier({
   const corePack = packMap.get("core");
   const iconsPack = packMap.get("icons");
   const mapPacks = packs.filter((p) => p.kind === "map");
-  const maxMapVram = mapPacks.length > 0 ? Math.max(...mapPacks.map((p) => p.vramBytes || 0)) : 0;
+  const mapPackOf = new Map(mapPacks.map((p) => [p.mapId ?? p.id.replace(/^map:/, ""), p]));
 
-  // Gói atlas (quái Hóa Thần vẽ riêng...) nạp THÊM khi vào bản đồ cần: ca xấu nhất cộng cả tổng, không chỉ gói lớn nhất
-  const motion = motionVramWorstMap(packs, motionPacks);
+  // Gói atlas (quái Hóa Thần vẽ riêng...) nạp THÊM khi vào bản đồ cần và KHÔNG gỡ: ca xấu nhất cộng cả tổng, không chỉ gói lớn nhất
+  const motion = motionVramByMap(packs, motionPacks);
   const atlasVram = packs
     .filter((p) => p.kind === "atlas" && !motion.ids.has(p.id))
     .reduce((sum, p) => sum + (p.vramBytes || 0), 0);
 
-  const normalWorstPackVram =
-    (corePack?.vramBytes || 0) + (iconsPack?.vramBytes || 0) + maxMapVram + atlasVram;
+  // Bậc Rất cao: dùng bản HD nếu có
+  const vramOf = (pack, ultra) =>
+    ((ultra ? packMap.get(`hd:${pack?.id}`)?.vramBytes : undefined) ?? pack?.vramBytes) || 0;
 
-  // Ultra: dùng HD nếu có
-  const hdCorePack = packMap.get("hd:core");
-  const hdIconsPack = packMap.get("hd:icons");
-  const ultraCoreVram = (hdCorePack?.vramBytes ?? corePack?.vramBytes) || 0;
-  const ultraIconsVram = (hdIconsPack?.vramBytes ?? iconsPack?.vramBytes) || 0;
-
-  let maxUltraMapVram = 0;
-  if (mapPacks.length > 0) {
-    for (const m of mapPacks) {
-      const hdMap = packMap.get(`hd:${m.id}`);
-      const v = (hdMap?.vramBytes ?? m.vramBytes) || 0;
-      if (v > maxUltraMapVram) maxUltraMapVram = v;
+  const mapIds = new Set([
+    ...mapPackOf.keys(),
+    ...motion.byMap.keys(),
+    ...Object.keys(mapExtraBytes),
+  ]);
+  /** Bản đồ nặng nhất ở `tier`: gói (cảnh + quái) và phần riêng của bản đồ. */
+  const heaviest = (tier) => {
+    const ultra = tier === "ultra";
+    const maxMap = Math.max(0, ...mapPacks.map((p) => vramOf(p, ultra)));
+    let best = { mapId: null, pack: maxMap, extra: 0 };
+    let bestSum = -1;
+    for (const mapId of mapIds) {
+      const own = mapPackOf.get(mapId);
+      const pack =
+        (own ? vramOf(own, ultra) : maxMap) + (tier === "low" ? 0 : (motion.byMap.get(mapId) ?? 0));
+      const extra = mapExtraBytes[mapId]?.[tier] ?? 0;
+      if (pack + extra > bestSum) {
+        bestSum = pack + extra;
+        best = { mapId, pack, extra };
+      }
     }
-  }
-
-  const ultraWorstPackVram = ultraCoreVram + ultraIconsVram + maxUltraMapVram + atlasVram;
+    return best;
+  };
 
   const results = {};
   const tiers = ["low", "mid", "high", "ultra"];
   const errors = [];
 
   for (const tier of tiers) {
+    const ultra = tier === "ultra";
+    const map = heaviest(tier);
     const packVram =
-      (tier === "ultra" ? ultraWorstPackVram : normalWorstPackVram) +
-      (tier === "low" ? 0 : motion.bytes);
-    const totalBytes = staticTextureBytes + packVram + (tierExtraBytes[tier] ?? 0);
+      vramOf(corePack, ultra) +
+      vramOf(iconsPack, ultra) +
+      atlasVram +
+      (tier === "low" ? 0 : motion.always) +
+      map.pack;
+    const totalBytes = staticTextureBytes + packVram + map.extra + (tierExtraBytes[tier] ?? 0);
     const totalMb = Number((totalBytes / (1024 * 1024)).toFixed(2));
     const limitMb = tierLimits[tier] ?? (tier === "ultra" ? 512 : 48);
     const ok = totalMb <= limitMb;
     if (!ok) {
       errors.push(
-        `Bộ nhớ texture ca xấu nhất ở bậc ${tier} (${totalMb} MB) vượt ngân sách ${limitMb} MB!`,
+        `Bộ nhớ texture ca xấu nhất ở bậc ${tier} (${totalMb} MB${map.mapId ? `, bản đồ ${map.mapId}` : ""}) vượt ngân sách ${limitMb} MB!`,
       );
     }
     results[tier] = {
       tier,
+      mapId: map.mapId,
+      mapOnlyMb: Number((map.extra / (1024 * 1024)).toFixed(2)),
       staticMb: Number((staticTextureBytes / (1024 * 1024)).toFixed(2)),
       packMb: Number((packVram / (1024 * 1024)).toFixed(2)),
       totalMb,
@@ -1263,19 +1343,30 @@ export function checkPerfBudget(opts = {}) {
     ultra: staticLimits.ultra ?? runtimeTiers.ultra?.maxTextureMemoryMb ?? 512,
   };
   const groundMbByTier = budget.static.ground?.maxMbByTier ?? {};
+  const portal = portalBytesByTier(assetsDir);
+  const mark = markBytesByTier(assetsDir);
   const worstCaseTexture = checkWorstCaseTextureMemoryByTier({
     staticTextureBytes: texture.totalBytes,
     packs: packs.packs,
     tierLimits,
     tierExtraBytes: runtimeTextureBytesByTier(
       Object.fromEntries(
-        Object.keys({ ...avatar.pageBytesByTier, ...huFx.bytesByTier }).map((t) => [
+        Object.keys({
+          ...avatar.pageBytesByTier,
+          ...huFx.bytesByTier,
+          ...portal,
+          ...mark,
+        }).map((t) => [
           t,
-          (avatar.pageBytesByTier[t] ?? 0) + (huFx.bytesByTier[t] ?? 0),
+          (avatar.pageBytesByTier[t] ?? 0) +
+            (huFx.bytesByTier[t] ?? 0) +
+            (portal[t] ?? 0) +
+            (mark[t] ?? 0),
         ]),
       ),
       groundMbByTier,
     ),
+    mapExtraBytes: mapOnlyBytes(assetsDir),
     motionPacks: readMotionPackList(motionListPath),
   });
   if (!worstCaseTexture.ok) {
@@ -1291,6 +1382,8 @@ export function checkPerfBudget(opts = {}) {
     texture: { ...texture, limitMb: textureLimitMb, ok: textureOk },
     avatar,
     huFx,
+    portal,
+    mark,
     packs,
     groundMbByTier,
     worstCaseTexture,
@@ -1409,7 +1502,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.log(`\n5. Bộ nhớ Texture ca xấu nhất theo bậc đồ hoạ (Worst-case VRAM):`);
     for (const [tier, r] of Object.entries(res.worstCaseTexture.tiers)) {
       console.log(
-        `   ${r.ok ? "✓" : "✗"} Bậc ${tier}: ${r.totalMb} MB (Tĩnh: ${r.staticMb} MB + Gói: ${r.packMb} MB + Trang ghép ngoại hình: ${((res.avatar.pageBytesByTier[tier] ?? 0) / 1048576).toFixed(2)} MB + Kho tờ chiêu HU: ${((res.huFx.bytesByTier[tier] ?? 0) / 1048576).toFixed(2)} MB + Nền tự nhiên: ${res.groundMbByTier[tier] ?? 0} MB) / Ngân sách: <= ${r.limitMb} MB`,
+        `   ${r.ok ? "✓" : "✗"} Bậc ${tier}: ${r.totalMb} MB ở ${r.mapId} (Tĩnh: ${r.staticMb} MB + Gói: ${r.packMb} MB + Trang ghép ngoại hình: ${((res.avatar.pageBytesByTier[tier] ?? 0) / 1048576).toFixed(2)} MB + Kho tờ chiêu HU: ${((res.huFx.bytesByTier[tier] ?? 0) / 1048576).toFixed(2)} MB + Cổng: ${((res.portal[tier] ?? 0) / 1048576).toFixed(2)} MB + Dấu, quầng: ${((res.mark[tier] ?? 0) / 1048576).toFixed(2)} MB + Kỳ cảnh hoặc cửa bí cảnh: ${r.mapOnlyMb} MB + Nền tự nhiên: ${res.groundMbByTier[tier] ?? 0} MB) / Ngân sách: <= ${r.limitMb} MB`,
       );
     }
 

@@ -1,0 +1,14 @@
+/** Cổng của kỳ cảnh (mục 104.3, #2964): phần DUY NHẤT nằm trong gói cảnh; lớp vẽ là chunk nạp lười. */
+import type { Tier } from "../quality";
+
+/** Bản đồ đã có kỳ cảnh. */
+export const KY_CANH_MAPS: readonly string[] = ["kiem_trach", "thien_mon_ha"];
+/** Bản đồ người dùng ĐÃ DUYỆT kỳ cảnh: vẽ cho mọi người chơi. */
+export const KY_CANH_APPROVED: readonly string[] = [];
+
+/** Có vẽ kỳ cảnh không: `?kycanh=1` xem trước, `?kycanh=0` tắt. Bậc Thấp không bao giờ (bộ nhớ hình đã sát trần). */
+export function kyCanhWanted(search: string, mapId: string, tier: Tier): boolean {
+  if (tier === "low" || !KY_CANH_MAPS.includes(mapId)) return false;
+  const v = new URLSearchParams(search).get("kycanh");
+  return v === "1" || (v !== "0" && KY_CANH_APPROVED.includes(mapId));
+}
