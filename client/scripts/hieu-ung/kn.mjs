@@ -2,6 +2,8 @@
 // Mỗi khoảnh khắc một hàm vẽ riêng; NEO là chỗ hai chân nhân vật, thân cao ~46 px đứng ngay trên neo nên cột giữa phải thoáng. Tất định, CHỜ DUYỆT.
 import { Man, bam, cong, cung, doi, em, gay, kep, mang, net, nhieu } from "./but.mjs";
 import { bui, manh } from "./ct-but.mjs";
+import { buocRa, nhanViec, nhatCam, nhatTim, traViec, vaoCong } from "./kn-2.mjs";
+import { sauLung } from "./kn-but.mjs";
 
 const { PI, abs, atan2, cos, floor, hypot, max, min, sin } = Math;
 const TAU = PI * 2;
@@ -11,19 +13,6 @@ const TIM = { trang: 0xf0d8ff, sang: 0xc088f0, vua: 0x7838b0, toi: 0x381458, vie
 const HON = { trang: 0xffffff, sang: 0xd0f4f8, vua: 0x78b8d8, toi: 0x345c90 };
 const NGOC = { trang: 0xf4fff0, sang: 0xb0f0b0, vua: 0x48b878, toi: 0x186048, vien: 0x0c3024 };
 const HONG = { trang: 0xfff4f4, sang: 0xffc0cc, vua: 0xe87898, toi: 0x98345c };
-
-/** Khoét chỗ thân người khỏi những gì ĐÃ vẽ: lớp đó thành ra nằm SAU lưng (tờ hình chỉ có một lớp, vẽ đè lên người). Mép mềm 1 px. */
-function sauLung(m, nx, ny) {
-  for (let y = 0; y < m.h; y++)
-    for (let x = 0; x < m.w; x++) {
-      const [dx, dy] = [abs(x + 0.5 - nx), y + 0.5 - ny];
-      const dau = 9.5 - hypot(dx, dy + 37); // đầu
-      const minh = min(10.5 - dx * (dy > -12 ? 1.05 : 1), dy + 32, 1.5 - dy); // thân áo
-      const e = max(dau, minh);
-      if (e > 0) m.data[(y * m.w + x) * 4 + 3] *= 1 - min(1, e);
-    }
-  return m;
-}
 
 /** KN-01 Lên tầng: hai dải chân khí xoắn ốc từ chân lên đỉnh đầu, đỡ một vòng sáng mỏng đi lên cùng, tới đỉnh thì nở thành tia. */
 function lenTang(k) {
@@ -396,4 +385,10 @@ export const KHOANH_KHAC_NHAN_VAT = {
   "KN-04": the(80, 116, 9, [40, 96], 130, honLia, "Khoảnh khắc: hồn lìa xác", "từ người nằm, bóng hồn áo dài tách ra bay lên, sợi hồn nối với xác căng ra rồi đứt"), // prettier-ignore
   "KN-05": the(92, 116, 9, [46, 96], 100, hoiSinh, "Khoảnh khắc: hồi sinh", "giọt sinh khí ngọc bích rơi xuống chân, gợn ba vòng nước, tám chồi non mọc hai bên rồi hoá đốm sáng"), // prettier-ignore
   "KN-06": the(116, 124, 9, [58, 108], 110, dauThai, "Khoảnh khắc: đầu thai", "bánh xe luân hồi sáu nan sáu màu quay sau lưng rồi vỡ thành cánh hoa, người bước ra từ giữa"), // prettier-ignore
+  "KN-07": the(84, 112, 8, [42, 94], 90, vaoCong, "Khoảnh khắc: đi vào cổng", "tơ sáng dệt thành kén quanh người, kén khép dần thành một khe sáng đứng rồi chụm lại một điểm và tắt"), // prettier-ignore
+  "KN-08": the(100, 114, 8, [50, 94], 90, buocRa, "Khoảnh khắc: bước ra khỏi cổng", "một khe sáng hé ra, hai vạt màn sáng vén sang hai bên, người bước ra, gợn sáng lan trước mũi chân"), // prettier-ignore
+  "KN-09": the(72, 104, 8, [36, 88], 80, nhatTim, "Khoảnh khắc: nhặt đồ hiếm (tím)", "viên tinh thạch tím bật khỏi mặt đất, lượn lên trên đầu, loé bốn cánh sao rồi rã thành bụi sáng"), // prettier-ignore
+  "KN-10": the(108, 128, 9, [54, 106], 100, nhatCam, "Khoảnh khắc: nhặt đồ hiếm (cam)", "bảo châu cam bay lên đỉnh đầu, sau lưng xoè quạt hào quang mười một tia, hai dải lụa vàng tung sang hai bên"), // prettier-ignore
+  "KN-11": the(64, 100, 8, [32, 86], 90, nhanViec, "Khoảnh khắc: nhận nhiệm vụ", "cuộn trục rơi xuống trên đầu, mở ngang, nét mực hiện dần, cuộn lại rồi bay vào ngực áo"), // prettier-ignore
+  "KN-12": the(64, 120, 8, [32, 106], 90, traViec, "Khoảnh khắc: trả nhiệm vụ", "tờ trục treo đứng, ấn son đóng xuống để lại dấu đỏ có nét đánh dấu xong, tờ trục hoá sao vàng"), // prettier-ignore
 };

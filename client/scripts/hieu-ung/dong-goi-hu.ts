@@ -1,4 +1,4 @@
-// Đóng gói HÌNH CHIÊU HU-01..93 vào game (#2869 L1, mục 102.2; người dùng đã tick T cả 93 ngày 25/12/2026): sao BYTE-GIỐNG tờ `docs/art/tu-lam/HU-xx/T.png` sang
+// Đóng gói HÌNH CHIÊU HU đã duyệt vào game (#2869 L1, mục 102.2 + 106.1; người dùng đã tick T HU-01..128 trừ sáu mã đầu rồng / rắn, ngày 25/12/2026): sao BYTE-GIỐNG tờ `docs/art/tu-lam/HU-xx/T.png` sang
 // `client/public/assets/fx-hu/<idChiêu>.png` + `manifest.json` (chiêu -> mã HU, cỡ một khung, số khung, hình, hệ, NEO = chỗ người dùng đứng trong khung, `pha` của chiêu bay / lặp). Client tải LƯỜI từng tờ theo chiêu (kho LRU theo bậc đồ hoạ), KHÔNG precache.
 //
 // Ánh xạ HU -> chiêu theo TÊN trong chú thích ("Ưng Trảo (Kim, cone): ..." -> chiêu tên "Ưng Trảo"), rồi KIỂM CHÉO hệ và hình với `SkillDef` (tên trùng nhưng hệ / hình khác là lỗi, không đoán).
@@ -158,12 +158,22 @@ export function manifestHu(sheets: readonly HuTo[]) {
 }
 
 /**
- * Mã HU cuối cùng NGƯỜI DÙNG ĐÃ TICK (25/12/2026: HU-01..93, mục 102.2). Trang duyệt còn thẻ HU-94..128 của N (#2870, lô 1-6, "chỉ lên trang duyệt") CHƯA được tick: KHÔNG đóng gói vào game.
+ * Mã HU cuối cùng NGƯỜI DÙNG ĐÃ TICK: HU-01..93 ở mục 102.2 (25/12/2026 08:29), HU-94..128 của N (#2870, lô 1-6) ở lần tick lớn 19:12 cùng ngày (QUYET_DINH_M3 mục 106.1: "mọi mã còn chờ").
  * Người dùng tick thêm thì nâng số này cùng PR đưa các tờ đó vào game (test `hu-goi-game.test.ts` canh số tờ).
  */
-export const HU_DA_DUYET_DEN = 93;
+export const HU_DA_DUYET_DEN = 128;
 
-/** Đọc các mục HU của `manifest.json` trang duyệt (chỉ phương án T, như người dùng đã tick; chỉ tới `HU_DA_DUYET_DEN`). */
+/**
+ * Mã HU người dùng KHÔNG tick hoặc RÚT LẠI ở mục 106.1 (25/12/2026 19:16): chiêu có đầu rồng / đầu rắn "bị thô, không giống và xấu" (điểm 5): HU-11, 59, 62, 65 (đã tick ở mục 102.2, nay rút lại: tờ BỊ GỠ
+ * khỏi game, chiêu về hạt như trước) và HU-109, 127 (chưa tick). I vẽ lại rồi người dùng tick thì BỎ mã khỏi bảng này cùng PR đưa tờ mới vào.
+ */
+export const HU_RUT_LAI: ReadonlySet<number> = new Set([11, 59, 62, 65, 109, 127]);
+
+/** Mã HU (số thứ tự) có được đóng gói vào game không: tới `HU_DA_DUYET_DEN` và không bị rút lại. */
+export const huDaDuyet = (n: number): boolean =>
+  Number.isInteger(n) && n >= 1 && n <= HU_DA_DUYET_DEN && !HU_RUT_LAI.has(n);
+
+/** Đọc các mục HU của `manifest.json` trang duyệt (chỉ phương án T, như người dùng đã tick; chỉ mã `huDaDuyet`). */
 export function docNguon(dir: string = NGUON): HuNguon[] {
   const m = JSON.parse(fs.readFileSync(path.join(dir, "manifest.json"), "utf8")) as {
     ma: Record<
@@ -173,7 +183,7 @@ export function docNguon(dir: string = NGUON): HuNguon[] {
   };
   const out: HuNguon[] = [];
   for (const ma of Object.keys(m.ma)
-    .filter((k) => /^HU-\d+$/.test(k) && Number(k.slice(3)) <= HU_DA_DUYET_DEN)
+    .filter((k) => /^HU-\d+$/.test(k) && huDaDuyet(Number(k.slice(3))))
     .sort()) {
     const t = m.ma[ma]!.phuong_an.find((p) => p.chu === "T");
     if (!t) continue;
