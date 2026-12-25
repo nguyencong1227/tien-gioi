@@ -229,7 +229,7 @@ describe("khuôn mặt 7-12", () => {
 });
 
 describe("tệp sinh", () => {
-  it("tờ lớp, thẻ và ảnh đã commit đúng bằng đầu ra của mã; gói game chưa có tệp nào của lô", () => {
+  it("tờ lớp, thẻ và ảnh đã commit đúng bằng đầu ra của mã; gói game có đúng tờ đã duyệt (#2845)", () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "dau-moi-"));
     try {
       writeDau(path.join(dir, "lop"));
@@ -243,7 +243,9 @@ describe("tệp sinh", () => {
             fs.readFileSync(path.join(b, f)).equals(fs.readFileSync(path.join(a, f))),
             `${S.id}/${f} lệch: chạy node client/scripts/avatar/gen-avatar.mjs`,
           ).toBe(true);
-          expect(fs.existsSync(repo(`client/public/assets/avatar/${S.id}/${f}`)), f).toBe(false);
+          expect(fs.existsSync(repo(`client/public/assets/avatar/${S.id}/${f}`)), f).toBe(
+            S.id === "40x52",
+          );
         }
       }
       writeDauTuLam(dir);
