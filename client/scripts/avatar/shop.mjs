@@ -27,7 +27,7 @@ export const SHOP = {
 /** Màu thật (chính, phụ) của từng món, khoá như `SHOP`. */
 export const SHOP_MAU = {
   outfit: { 6: [0x9aa58c, 0x5b4a3a], 7: [0x4b4a60, 0xa08a62], 8: [0xf3f7fc, 0x62b0dc] },
-  boots: { 4: [0x8a5c3c, 0xd9ba8c], 5: [0x4a7abc, 0xf0f4ff], 6: [0x6a8ab4, 0xc9d8ea] },
+  boots: { 4: [0x74563e, 0xa88a62], 5: [0x44587a, 0xaeb4bc], 6: [0x5c6c84, 0xa8b2c0] },
   cloak: { 4: [0xf1f5fb, 0x9cc3ea] },
   weaponSkin: { 5: [0x7cc0d2, 0x2f6f9c], 6: [0xe2562c, 0xffc84e], 7: [0x9adcf6, 0x3f80d4] },
 };
@@ -114,16 +114,6 @@ export const OUTFITS_SHOP = {
       );
     },
   },
-};
-
-/** Hài: cùng dạng bảng với `HAI` (thêm `van`: vân mây bên ống, `long`: cổ lông trắng). */
-export const HAI_SHOP = {
-  // da mềm, ống thấp, cổ gập
-  4: { co: 1.56, no: 0.4, vien: 1 },
-  // vân mây thêu trên mu, mũi hơi vểnh
-  5: { co: 1.42, no: 0.35, vien: 1, van: true, mui: true, venh: 1.6 },
-  // cổ lông tuyết
-  6: { co: 1.42, no: 0.6, vien: 1.5, long: true },
 };
 
 /** Áo choàng: cùng dạng bảng với `CHOANG`. */
