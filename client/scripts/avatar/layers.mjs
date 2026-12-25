@@ -469,7 +469,7 @@ function bayVat(S, J, rows, top, bottom) {
   const vat = J.pose.vat;
   if (!vat) return;
   for (const r of rows) {
-    const v = ((r[0] - top) / Math.max(1, bottom - top)) ** 1.6;
+    const v = ((r[0] - top) / Math.max(1, bottom - top)) ** 1.15;
     if (J.dir === "right") r[1] = Math.max(1, r[1] - Math.round((vat.sau ?? 0) * v));
     else {
       const d = Math.round((vat.lac ?? 0) * v * (J.dir === "down" ? -1 : 1));

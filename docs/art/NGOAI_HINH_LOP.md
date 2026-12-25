@@ -136,3 +136,13 @@ Trần RAM của cả hệ là `static.avatar.decodedMaxMb` = **32 MB** (A chố
 - **Soi hàm nào tốn thời gian:** `PERF_DIST=<thư mục build không nén> node client/scripts/measure-mobile-perf.mjs --only <id> --cpuprofile <thư mục>` ghi `<id>.cpuprofile` của đúng cửa sổ đo (`vite build --minify false --outDir /dev/shm/... ` cho tên hàm đọc được).
 
 Người đổi bậc máy hay kích thước trang: nâng trần trang thì nâng cả số trang tạo trước tương ứng, rồi đo lại bằng `node client/scripts/measure-mobile-perf.mjs --avatar --tier <bậc> --cpu 6` và đọc dòng "Ghép CPU khung lâu nhất".
+
+## 9. Bộ động tác mới (#2832, CHỜ DUYỆT: thẻ NV-06 đứng, NV-07 đi, NV-08 chạy)
+
+Mã ở `client/scripts/avatar/dong-tac.mjs`, thẻ ở `the-dong-tac.mjs`. `pose()` của `rig.mjs`, tờ lớp và gói game KHÔNG đổi: bộ mới truyền tư thế vào `composeFrame(S, look, dir, anim, f, P)`.
+
+- **Khung:** đứng 8 x 170 ms, đi 8 x 65 ms, chạy 8 x 52 ms, ba hướng vẽ. Khung 40x52, neo chân, `Z_ORDER` và bảng neo chung hai giới giữ nguyên.
+- **Trường tuỳ chọn của tư thế** (thiếu thì ra đúng hình cũ từng byte): `tru` + `sai` (hông cao cố định, chân tính bằng động học ngược `chanToi`), `lac` (dồn người sang chân trụ), `vat` (gấu áo bay trễ), `nep` (nếp vạt chạy), `kiem` (giữ một góc và một phía kiếm suốt vòng lặp).
+- **Tóc lay nhiều nấc:** `hair` từ 2 trở lên là cột thêm của tờ tóc sau (`TOC_LECH` ở `toc.mjs`). `anchors.ts` của client đã nhận `hairPose` tới 63.
+- **Áo / tóc / choàng mới không phải làm gì thêm:** `dong-tac.test.ts` dựng mọi món đang có trên mọi khung mới.
+- **Khi có tick (có logic, A review):** đổi số khung `idle` / `walk` / `run` ở `shared/src/avatar-anim.ts` (PR riêng), sinh lại mọi tờ lớp và tờ tóc sau, đo lại kho 24 MiB, trang ghép và số chỗ ngồi theo bậc.

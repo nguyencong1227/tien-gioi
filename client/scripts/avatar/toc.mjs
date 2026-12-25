@@ -210,7 +210,8 @@ export function tocLay(S, dir, nac = 0, ma = 1) {
   const goc = tocSau(S, dir, 0, ma);
   const T = headTileSize(S);
   const L = new Layer(T.w, T.h);
-  const px = TOC_LECH[nac] * (dir === "right" ? -1 : 1);
+  // nhìn thẳng / sau lưng: tóc rộng gần kín ô nên đuôi chỉ lay tới 2 px, quá nữa thì bị cắt
+  const px = dir === "right" ? -TOC_LECH[nac] : Math.min(2, TOC_LECH[nac]);
   const y0 = T.oy + S.headR * 0.35;
   let duoi = 0;
   for (let i = 0; i < goc.ramp.length; i++) if (goc.ramp[i] >= 0) duoi = Math.floor(i / T.w);

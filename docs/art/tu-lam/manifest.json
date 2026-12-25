@@ -17014,6 +17014,297 @@
           "ngay": "2026-12-25"
         }
       ]
+    },
+    "NV-06": {
+      "doi_tuong": "Động tác nhân vật: đứng thở (nam + nữ)",
+      "nhom": "NV",
+      "hien_tai": {
+        "anh": "NV-06/hien-tai.png",
+        "chu_thich": "nhân vật lớp đang có, 4 khung mỗi hướng: bốn khung nhưng chỉ có hai hình",
+        "co_goc": [40, 52],
+        "so_khung": 24,
+        "dong_tac": [
+          {
+            "ten": "Nam, xuống",
+            "khung": 4,
+            "ms": 167,
+            "lap": true
+          },
+          {
+            "ten": "Nam, phải",
+            "khung": 4,
+            "ms": 167,
+            "lap": true
+          },
+          {
+            "ten": "Nam, lên",
+            "khung": 4,
+            "ms": 167,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, xuống",
+            "khung": 4,
+            "ms": 167,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, phải",
+            "khung": 4,
+            "ms": 167,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, lên",
+            "khung": 4,
+            "ms": 167,
+            "lap": true
+          }
+        ]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "động tác mới",
+          "anh": "NV-06/T.png",
+          "chu_thich": "khung 40x52, 8 khung mỗi hướng (trái = lật phải): ngực, tay, tóc, vạt áo thở lệch nhịp nhau, có chớp mắt",
+          "co_goc": [40, 52],
+          "so_khung": 48,
+          "dong_tac": [
+            {
+              "ten": "Nam, xuống",
+              "khung": 8,
+              "ms": 170,
+              "lap": true
+            },
+            {
+              "ten": "Nam, phải",
+              "khung": 8,
+              "ms": 170,
+              "lap": true
+            },
+            {
+              "ten": "Nam, lên",
+              "khung": 8,
+              "ms": 170,
+              "lap": true
+            },
+            {
+              "ten": "Nữ, xuống",
+              "khung": 8,
+              "ms": 170,
+              "lap": true
+            },
+            {
+              "ten": "Nữ, phải",
+              "khung": 8,
+              "ms": 170,
+              "lap": true
+            },
+            {
+              "ten": "Nữ, lên",
+              "khung": 8,
+              "ms": 170,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NV-07": {
+      "doi_tuong": "Động tác nhân vật: đi (nam + nữ)",
+      "nhom": "NV",
+      "hien_tai": {
+        "anh": "NV-07/hien-tai.png",
+        "chu_thich": "nhân vật lớp đang có, 6 khung mỗi hướng: vạt áo và tóc gần như đứng yên, kiếm nhảy góc giữa các khung",
+        "co_goc": [40, 52],
+        "so_khung": 36,
+        "dong_tac": [
+          {
+            "ten": "Nam, xuống",
+            "khung": 6,
+            "ms": 100,
+            "lap": true
+          },
+          {
+            "ten": "Nam, phải",
+            "khung": 6,
+            "ms": 100,
+            "lap": true
+          },
+          {
+            "ten": "Nam, lên",
+            "khung": 6,
+            "ms": 100,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, xuống",
+            "khung": 6,
+            "ms": 100,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, phải",
+            "khung": 6,
+            "ms": 100,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, lên",
+            "khung": 6,
+            "ms": 100,
+            "lap": true
+          }
+        ]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "động tác mới",
+          "anh": "NV-07/T.png",
+          "chu_thich": "khung 40x52, 8 khung mỗi hướng (trái = lật phải): bàn chân trụ lướt đều trên đất, người dồn sang chân trụ, tóc và vạt áo đưa trễ theo bước, kiếm không chớp trước / sau thân",
+          "co_goc": [40, 52],
+          "so_khung": 48,
+          "dong_tac": [
+            {
+              "ten": "Nam, xuống",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Nam, phải",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Nam, lên",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Nữ, xuống",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Nữ, phải",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Nữ, lên",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NV-08": {
+      "doi_tuong": "Động tác nhân vật: chạy (nam + nữ)",
+      "nhom": "NV",
+      "hien_tai": {
+        "anh": "NV-08/hien-tai.png",
+        "chu_thich": "nhân vật lớp đang có, 6 khung mỗi hướng: ba dáng mỗi chân, vạt áo không bay",
+        "co_goc": [40, 52],
+        "so_khung": 36,
+        "dong_tac": [
+          {
+            "ten": "Nam, xuống",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          },
+          {
+            "ten": "Nam, phải",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          },
+          {
+            "ten": "Nam, lên",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, xuống",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, phải",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, lên",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          }
+        ]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "động tác mới",
+          "anh": "NV-08/T.png",
+          "chu_thich": "khung 40x52, 8 khung mỗi hướng (trái = lật phải): người đổ trước, có nhịp bay, tóc và vạt áo bay ra sau, tay gập đánh mạnh",
+          "co_goc": [40, 52],
+          "so_khung": 48,
+          "dong_tac": [
+            {
+              "ten": "Nam, xuống",
+              "khung": 8,
+              "ms": 52,
+              "lap": true
+            },
+            {
+              "ten": "Nam, phải",
+              "khung": 8,
+              "ms": 52,
+              "lap": true
+            },
+            {
+              "ten": "Nam, lên",
+              "khung": 8,
+              "ms": 52,
+              "lap": true
+            },
+            {
+              "ten": "Nữ, xuống",
+              "khung": 8,
+              "ms": 52,
+              "lap": true
+            },
+            {
+              "ten": "Nữ, phải",
+              "khung": 8,
+              "ms": 52,
+              "lap": true
+            },
+            {
+              "ten": "Nữ, lên",
+              "khung": 8,
+              "ms": 52,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
     }
   }
 }
