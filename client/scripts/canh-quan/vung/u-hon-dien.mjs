@@ -722,7 +722,7 @@ function hoaSaMac(m, d) {
   }
   return v;
 }
-/** Bụi sa mạc: nấm bụi thấp gai xoắn, kẽ tối chàm. */
+/** Bụi sa mạc: cành gai toả tia từ gốc, ruột rối màu chàm. */
 function bui(m, d) {
   const v = o16();
   const R =
@@ -730,27 +730,29 @@ function bui(m, d) {
       ? [GO[0], GO[1], 0x5a4236, 0x80604a, 0xaa8860, 0xd4b482]
       : [0x1c2438, 0x303e44, 0x4c5e54, 0x6e8068, 0x98a884, 0xc4d0a8];
   const [cx, r] = [
-    [8, 7.2],
-    [7, 6],
-    [8.4, 7.6],
+    [8, 6.6],
+    [7.2, 5.6],
+    [8.2, 7],
   ][d];
-  lop(v, (t) => {
-    for (let x = Math.ceil(cx - r); x <= cx + r; x++) {
-      const a = (x - cx) / r;
-      const y0 = 13 - 8.6 * Math.sqrt(1 - a * a) + bam(x, d, 81) * 2.4;
-      for (let y = Math.round(y0); y < 14; y++) {
-        const xoan = Math.sin(x * 1.7 + y * 1.2 + d) + Math.sin(x * 0.9 - y * 1.6);
-        t.px(x, y, xoan < -0.9 ? R[0] : tong(R, 0.62 - a * 0.2 - (y - 6) * 0.045 + xoan * 0.13));
-      }
+  // ruột bụi: đám cành rối tối màu, thấp
+  for (let y = 9; y < 15; y++)
+    for (let x = 1; x < 15; x++) {
+      const q = Math.hypot((x + 0.5 - cx) / (r * 0.8), (y + 0.5 - 13) / 4);
+      if (q < 0.95 - bam(x, y, 83 + d) * 0.4) v.px(x, y, R[bam(x, y, 84 + d) < 0.35 ? 1 : 0]);
     }
-  });
-  for (const q of [-0.7, -0.1, 0.5]) {
-    const x = Math.round(cx + r * q);
-    for (let y = 1; y < 12; y++)
-      if (v.dac(x, y)) {
-        v.px(x, y - 1, NGA[1]);
-        break;
-      }
+  // cành toả tia từ gốc, dài ngắn không đều, mỗi cành đâm một hai gai
+  for (let i = 0; i < 9; i++) {
+    const g = 0.12 + (i / 8) * 0.76 + (bam(i, d, 85) - 0.5) * 0.08;
+    const dai = r * (0.95 + bam(i, d, 86) * 0.5);
+    const [ux, uy] = [-Math.cos(g * Math.PI), -Math.sin(g * Math.PI)];
+    for (let k = 1; k < dai; k += 0.5) {
+      const [x, y] = [cx + ux * k * 1.05, 13.4 + uy * k + (k / dai) ** 2 * 1.2];
+      if (x < 0 || x >= 16 || y < 0) continue;
+      v.px(x, y, R[k > dai * 0.75 ? 5 : k > dai * 0.4 ? 4 - (i % 2) : 2]);
+    }
+    const k = dai * (0.45 + bam(i, d, 87) * 0.25);
+    const [x, y] = [cx + ux * k * 1.05 + (i % 2 ? 1 : -1), 13.2 + uy * k];
+    if (x >= 0 && x < 16 && !v.dac(x, y)) v.px(x, y, R[3]);
   }
   vui(v, cx, 15, 7, 1.6);
   return v;
@@ -975,10 +977,11 @@ function coCao(d) {
   const v = o16();
   const R = CO[d % 2];
   for (let i = 0; i < 16; i++) {
-    const x = 0.5 + ((i * 7) % 16);
-    const h = 8 + bam(i, d, 91) * 6;
-    const g = 15 - ((x - 7.5) / 7.5) ** 2 * 1.6;
-    const x1 = Math.max(0, Math.min(15, x + (bam(i, d, 93) - 0.5) * 6));
+    const x = 1.4 + ((i * 7) % 16) * 0.82;
+    const lech = (x - 7.5) / 7.5;
+    const h = (8 + bam(i, d, 91) * 6) * (1 - lech * lech * 0.55);
+    const g = 15 - lech * lech * 2.2;
+    const x1 = Math.max(0, Math.min(15, x + lech * 2 + (bam(i, d, 93) - 0.5) * 3.6));
     kho(v, [[x, g, x1, g - h, x1 > x ? 0.6 : -0.6, 1 + (i % 3)]], R);
     if (d > 2 && i % 5 === 0)
       for (let k = 0; k < 4; k++) {
