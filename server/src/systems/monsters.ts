@@ -1,5 +1,7 @@
 // Quái: sinh, bổ sung, AI (lang thang, phát hiện, đuổi, tấn công, về nhà).
 import {
+  TILE,
+  onSkyIsland,
   PLAYER_RADIUS,
   MONSTERS,
   inSpawnZone,
@@ -163,6 +165,7 @@ export function zoneSpawnSpot(
       const y = z.y + rand(0, z.h);
       if (!inSpawnZone(z, x, y)) continue;
       if (map.inSafe(x, y, 160) || map.circleBlocked(x, y, def.radius)) continue;
+      if (onSkyIsland(map.def.id, Math.floor(x / TILE), Math.floor(y / TILE))) continue; // đảo bay / cầu: không sinh quái
       if (strict && !bossSpawnOk(w, def, x, y)) continue;
       if (opts.spread !== undefined && sameKindNear(w, def.id, x, y, opts.spread)) continue;
       return { x, y };
@@ -192,6 +195,7 @@ export function spawnMonster(w: World, def: MonsterKind) {
       const d = map.dangerAt(x, y);
       if (d < def.minDanger || (def.id === "tho" && d > 0.45)) continue;
       if (map.inSafe(x, y, 160) || map.circleBlocked(x, y, def.radius)) continue;
+      if (onSkyIsland(map.def.id, Math.floor(x / TILE), Math.floor(y / TILE))) continue; // đảo bay / cầu: không sinh quái
       if (strict && !bossSpawnOk(w, def, x, y)) continue;
       if (spread !== undefined && sameKindNear(w, def.id, x, y, spread)) continue; // rải đều (mục 32 / 54)
       placeMonster(w, def, x, y, rollElite(w, def));

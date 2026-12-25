@@ -177,7 +177,35 @@ export const PART = {
 };
 /** Nhìn ngang và nhìn chéo: tay chân trái ở phía xa, tối hơn một bậc. */
 const xa = (J, side) => (J.dir !== "down" && J.dir !== "up" && side < 0 ? 1 : 0);
-const laGocCheo = (d) => d === "down_right" || d === "up_right";
+/**
+ * Khung xương cho NÉT TRANG TRÍ ở góc chéo (#2985): hoạ tiết của mọi món viết theo ba hướng thẳng, nên góc chéo trước dùng nét nhìn thẳng và chéo sau dùng nét sau lưng,
+ * còn tâm ngực / eo / hông dời tới đúng chỗ mặt trước (mặt sau) của thân sau khi xoay 45 độ. Tay, chân, đầu giữ nguyên vị trí thật.
+ * Bề ngang vai, hông thu lại theo góc xoay. `sauLung` = lấy tâm ở mặt SAU của thân (món đeo lưng nhìn từ chéo trước vẫn phải nằm phía lưng).
+ * `lechVat` = tâm vạt nằm ở bao nhiêu phần bề ngang (0,5 = giữa); `cheo` = hướng thật.
+ */
+export function khungNet(J, sauLung = false) {
+  if (!laGocCheo(J.dir)) return J;
+  const truoc = J.dir === "down_right";
+  const doi = (c, day) => ({
+    ...c,
+    x: c.x + (truoc && !sauLung ? 1 : -1) * day * Math.SQRT1_2 * (sauLung ? 1.3 : 0.8),
+  });
+  return {
+    ...J,
+    dir: truoc ? "down" : "up",
+    cheo: J.dir,
+    G: {
+      ...J.G,
+      shHW: J.G.shHW * 0.62 + J.G.chestD * 0.42,
+      hipHW: J.G.hipHW * 0.62 + J.G.hipD * 0.42,
+    },
+    lechVat: truoc ? 0.62 : 0.38,
+    shC: doi(J.shC, J.G.chestD),
+    waistC: doi(J.waistC, J.G.waistD),
+    hipC: doi(J.hipC, J.G.hipD),
+  };
+}
+export const laGocCheo = (d) => d === "down_right" || d === "up_right";
 export const lerp = (a, b, t) => a + (b - a) * t;
 const mix = (p, q, t) => ({ x: lerp(p.x, q.x, t), y: lerp(p.y, q.y, t), d: lerp(p.d, q.d, t) });
 /** Nội suy từng khúc qua các mốc `[t, giá trị]`. */
@@ -451,7 +479,8 @@ export function outfitLayer(S, J, def) {
           n++;
         } else if (n) break;
     }
-  hoaTietVat(L, S, J, def, rows, top, bottom);
+  const N = khungNet(J);
+  hoaTietVat(L, S, N, def, rows, top, bottom);
   // ống tay
   for (const side of [1, -1]) {
     const A = side > 0 ? J.armR : J.armL;
@@ -460,6 +489,12 @@ export function outfitLayer(S, J, def) {
     const r = J.G.rArm + 0.9 * k;
     const fl = g.sleeve.flare * k;
     const end = mix(A.elbow, A.hand, g.sleeve.len);
+    // góc chéo, tay vươn hết cỡ: miệng tay áo rộng co vào trong khung chứ không bị cắt phẳng
+    if (laGocCheo(J.dir)) {
+      const le = r + fl + 1.6;
+      end.x = Math.max(le, Math.min(S.W - le, end.x));
+      end.y = Math.max(le, end.y);
+    }
     L.capsule(A.sh, A.elbow, r + 0.3, r + fl * 0.4, RAMP.MAIN, part, 0.6, far);
     L.capsule(A.elbow, end, r + fl * 0.4, r + fl, RAMP.MAIN, part, 0.6, far);
     if (def.cuff)
@@ -526,10 +561,10 @@ export function outfitLayer(S, J, def) {
       L.decal(x, yW + beltH + i, RAMP.SUB, PART.SKIRT);
       L.decal(x, yW + beltH + i, RAMP.SUB, PART.TORSO);
     }
-  if (def.boi) khoaDai(L, S, J, yW, beltH);
+  if (def.boi) khoaDai(L, S, N, yW, beltH);
   if (def.vai) khoacVai(L, S, J, def);
   // nét riêng của áo theo trang bị (`ao-trang-bi.mjs`)
-  def.ve?.(L, S, J, { rows, yW, top, bottom });
+  def.ve?.(L, S, N, { rows, yW, top, bottom });
   occluders(L, S, J);
   return L.finish();
 }
@@ -576,7 +611,7 @@ function hoaTietVat(L, S, J, def, rows, top, bottom) {
   for (const [y, lo, hi] of rows) {
     const v = (y - top) / Math.max(1, bottom - top);
     // nhìn ngang thì đường giữa áo nằm ở mép trước
-    const giua = ngang ? hi - 2 : Math.round((lo + hi) / 2);
+    const giua = ngang ? hi - 2 : Math.round(lerp(lo, hi, J.lechVat ?? 0.5));
     if (def.xe && J.dir !== "up" && v > 0.22) {
       const nua = Math.min((hi - lo) * 0.24, 0.6 + v * 2.6);
       for (let x = Math.ceil(giua - nua); x <= giua + nua; x++)
@@ -672,10 +707,13 @@ function khoacVai(L, S, J, def) {
   const R = S.headR;
   const y0 = Math.round(J.shC.y) - 1;
   const cx = J.shC.x;
-  const hw = (J.dir === "right" ? J.G.chestD : J.G.shHW) + (def.vai === "nhon" ? 2.6 : 1.9);
+  const cheo = laGocCheo(J.dir);
+  const hw =
+    (J.dir === "right" ? J.G.chestD : cheo ? J.G.shHW * 0.6 + J.G.chestD * 0.42 - 0.4 : J.G.shHW) +
+    (def.vai === "nhon" ? 2.6 : 1.9);
   const cao = R * (def.vai === "tron" ? 0.62 : 0.86);
   // nhìn ngang: vai tay GẦN nhô trước thân, khoác vai phải phủ lên nó (cẳng tay đưa ra trước vẫn thấy vì nằm ngoài bề ngang khoác)
-  const sau = (J.dir === "right" ? Math.max(J.armR.sh.d, J.shC.d) : J.shC.d) + 1.05;
+  const sau = (J.dir === "right" || cheo ? Math.max(J.armR.sh.d, J.shC.d) : J.shC.d) + 1.05;
   const day = (au) => {
     if (def.vai === "mui") return cao * (0.72 + 0.28 * Math.cos(au * Math.PI * 3));
     if (def.vai === "long") return cao * (au > 0.86 ? 0.5 : 0.62);
