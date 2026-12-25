@@ -11,9 +11,12 @@ import {
   validatePackFilePath,
   checkWorstCaseTextureMemoryByTier,
   checkAvatarMemory,
+  checkTrFxMemory,
+  DEFAULT_TR_FX_LIMITS,
   checkHuFxMemory,
   DEFAULT_HU_FX_LIMITS,
   decodedSheetBytes,
+  avatarSheetCell,
   checkBundleGzip,
   checkTotalJsGzip,
   MAP_FILES_CHUNK_RE,
@@ -39,6 +42,7 @@ import {
   markBytesByTier,
   portalBytesByTier,
 } from "./check-perf-budget.mjs";
+import { MAP_CARDS } from "../src/map-card";
 import { GATE_LOW_FRAMES, GATE_MAP, GATE_SHEET } from "../src/gfx/dungeon-gate/gate-art";
 import { MARK_FRAMES, marksToLoad, type MarkArt } from "../src/gfx/mark/mark-art";
 import { speciesOf } from "../src/gfx/critters/critter-plan";
@@ -606,6 +610,72 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
   });
 
   const ASSETS = path.join(import.meta.dirname, "../public/assets");
+  it("ảnh chỉ DOM (`ai/login_bg`, `ai/the_*`, #3030): bỏ nền đăng nhập, chỉ cộng MỘT thẻ lớn nhất; tệp khác trong ai/ vẫn tính", () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tg-dom-"));
+    try {
+      const png = (rel: string, w: number, h: number) => {
+        const b = Buffer.alloc(24);
+        b.write("\x89PNG\r\n\x1a\n", "latin1");
+        b.writeUInt32BE(13, 8);
+        b.write("IHDR", 12, "latin1");
+        b.writeUInt32BE(w, 16);
+        b.writeUInt32BE(h, 20);
+        fs.mkdirSync(path.dirname(path.join(tmp, rel)), { recursive: true });
+        fs.writeFileSync(path.join(tmp, rel), b);
+      };
+      const base = calculateStaticTextureMemory(tmp).totalBytes;
+      // đuôi .webp nhưng đầu PNG không đọc được: dùng đúng tên thật qua ảnh WebP của repo
+      fs.mkdirSync(path.join(tmp, "ai"));
+      const real = path.join(ASSETS, "ai");
+      for (const f of ["login_bg.webp", "the_lac_ha.webp", "the_han_van.webp"])
+        fs.copyFileSync(path.join(real, f), path.join(tmp, "ai", f));
+      const size = (f: string) => {
+        const d = readImageDimensions(fs.readFileSync(path.join(real, f)), ".webp")!;
+        return d.width * d.height * 4;
+      };
+      expect(calculateStaticTextureMemory(tmp).totalBytes - base).toBe(
+        Math.max(size("the_lac_ha.webp"), size("the_han_van.webp")),
+      );
+      png("ai/khac.png", 16, 16);
+      expect(calculateStaticTextureMemory(tmp).totalBytes - base).toBe(
+        Math.max(size("the_lac_ha.webp"), size("the_han_van.webp")) + 16 * 16 * 4,
+      );
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it("ảnh trong danh sách loại trừ KHÔNG được nạp làm texture Phaser (#3030)", () => {
+    const root = path.join(import.meta.dirname, "..");
+    const walk = (d: string): string[] =>
+      fs
+        .readdirSync(d, { withFileTypes: true })
+        .flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
+    const src = walk(path.join(root, "src")).filter(
+      (f) => f.endsWith(".ts") && !f.endsWith(".test.ts"),
+    );
+    const cards = Object.values(MAP_CARDS).map((f) => f.replace(/\./g, "\\."));
+    expect(cards.length).toBeGreaterThan(0);
+    const ref = new RegExp(
+      `assets/ai\\b|login_bg|\\bMAP_CARD(_DIR|S)\\b|\\bmapCardUrl\\b|${cards.join("|")}`,
+    );
+    // chỉ hai tệp DOM được nhắc tới: `map-card.ts` (bảng ảnh) và `ui.ts` (gắn vào <img>); không tệp nào trong scenes/ hay gfx/
+    const users = src
+      .filter((f) => ref.test(fs.readFileSync(f, "utf8").replace(/^\s*(\*|\/\/|\/\*).*$/gm, "")))
+      .map((f) => path.relative(path.join(root, "src"), f))
+      .sort();
+    expect(users.filter((f) => !["map-card.ts", "ui.ts"].includes(f))).toEqual([]);
+    for (const f of ["map-card.ts", "ui.ts"])
+      expect(fs.readFileSync(path.join(root, "src", f), "utf8")).not.toMatch(
+        /load\.(image|spritesheet|atlas)|textures\.add/,
+      );
+    // gói tải (nạp làm texture theo manifest) không chứa ảnh `ai/`
+    const manifest = fs.readFileSync(path.join(root, "public/packs/manifest.json"), "utf8");
+    expect(manifest).not.toMatch(
+      /login_bg|"ai\/|\/ai\/|the_(lac_ha|hac_phong|linh_hu|am_suong|han_van)\.webp/,
+    );
+  });
+
   it("kỳ cảnh (`ky-canh/`) và cửa bí cảnh (`cua/`) không phải texture tĩnh; tính vào đúng bản đồ của nó, cùng bản đồ thì cộng", () => {
     const names = calculateStaticTextureMemory(ASSETS).items.map((i) => i.name);
     for (const d of ["cua", "ky-canh"])
@@ -1949,5 +2019,165 @@ describe("decodedSheetBytes: byte RAM thực giữ của một tờ lớp (dạn
     });
     expect(decodedSheetBytes(ok255.buf, ok255.dim)).toBe(32 * 32 + 256 * 4);
     expect(decodedSheetBytes(Buffer.from("không phải PNG"), { width: 8, height: 8 })).toBe(256);
+  });
+});
+
+describe("decodedSheetBytes với ô khung: kho cắt lề trống từng ô (#3007)", () => {
+  const sheet = (w: number, h: number, fill: (s: any) => void) => {
+    const surf = new Surface(w, h);
+    fill(surf);
+    return { buf: surf.toPNG(), dim: { width: w, height: h } };
+  };
+  const put = (s: any, x: number, y: number, r = 1, g = 2, b = 3, a = 255) => {
+    const o = (y * s.w + x) * 4;
+    s.data[o] = r;
+    s.data[o + 1] = g;
+    s.data[o + 2] = b;
+    s.data[o + 3] = a;
+  };
+  const CELL = { w: 40, h: 52 };
+
+  it("mỗi ô chỉ tốn hộp bao phần đặc + 12 byte thư mục; ô trống chỉ tốn thư mục; cộng bảng màu (kể cả mục 0)", () => {
+    // lưới 3 x 2 ô (120 x 104): ô (0,0) hai điểm (3,4) và (10,9) -> hộp 8 x 6; ô (2,1) một điểm; còn lại trống
+    const { buf, dim } = sheet(120, 104, (s) => {
+      put(s, 3, 4);
+      put(s, 10, 9, 7, 8, 9);
+      put(s, 80 + 5, 52 + 6);
+    });
+    expect(decodedSheetBytes(buf, dim, CELL)).toBe(8 * 6 + 1 * 1 + 3 * 4 + 6 * 12);
+    // không truyền ô: cách đếm nguyên tờ như cũ
+    expect(decodedSheetBytes(buf, dim)).toBe(120 * 104 + 3 * 4);
+    expect(decodedSheetBytes(buf, dim, null)).toBe(120 * 104 + 3 * 4);
+  });
+
+  it("ô không chia hết tờ: ô cuối bị cụt, vẫn đúng; tờ rỗng chỉ tốn thư mục + bảng màu; tờ đặc kín: cả ô", () => {
+    const edge = sheet(50, 60, (s) => put(s, 49, 59));
+    expect(decodedSheetBytes(edge.buf, edge.dim, CELL)).toBe(1 + 2 * 4 + 4 * 12);
+    const empty = sheet(80, 52, () => {});
+    expect(decodedSheetBytes(empty.buf, empty.dim, CELL)).toBe(0 + 4 + 2 * 12);
+    const full = sheet(80, 52, (s) => {
+      for (let y = 0; y < 52; y++) for (let x = 0; x < 80; x++) put(s, x, y);
+    });
+    expect(decodedSheetBytes(full.buf, full.dim, CELL)).toBe(80 * 52 + 2 * 4 + 2 * 12);
+  });
+
+  it("điểm bán trong suốt / hơn 255 màu: vẫn RGBA nguyên (không cắt lề); ô không hợp lệ: chỉ số nguyên tờ", () => {
+    const semi = sheet(80, 52, (s) => put(s, 1, 1, 1, 2, 3, 128));
+    expect(decodedSheetBytes(semi.buf, semi.dim, CELL)).toBe(80 * 52 * 4);
+    const one = sheet(80, 52, (s) => put(s, 1, 1));
+    for (const bad of [
+      { w: 0, h: 52 },
+      { w: 40, h: -1 },
+      { w: 4.5, h: 5 },
+      { w: 70000, h: 5 },
+    ])
+      expect(decodedSheetBytes(one.buf, one.dim, bad), JSON.stringify(bad)).toBe(80 * 52 + 2 * 4);
+  });
+
+  it("avatarSheetCell: chỉ tờ LƯỚI KHUNG (thân, hài, y phục, áo choàng, phụ kiện) trong thư mục `<rộng>x<cao>` có ô; tóc / mũ / mặt / kiếm và thư mục lạ thì null", () => {
+    const at = (d: string, f: string) => path.join("x", "assets", "avatar", d, f);
+    expect(avatarSheetCell(at("40x52", "body-nam.png"))).toEqual({ w: 40, h: 52 });
+    expect(avatarSheetCell(at("48x64", "outfit-dao_bao-nu.png"))).toEqual({ w: 48, h: 64 });
+    for (const f of ["boots-3-nam.png", "cloak-2-nu.png", "accessory-5-nam.png"])
+      expect(avatarSheetCell(at("40x52", f)), f).toEqual({ w: 40, h: 52 });
+    for (const f of [
+      "hair-1-back.png",
+      "hair-1-front.png",
+      "face-2.png",
+      "hat-3.png",
+      "weapon-1.png",
+    ])
+      expect(avatarSheetCell(at("40x52", f)), f).toBeNull();
+    expect(avatarSheetCell(at("goc", "body-nam.png"))).toBeNull();
+    expect(avatarSheetCell(at("0x52", "body-nam.png"))).toBeNull();
+  });
+
+  it("checkAvatarMemory đếm tờ lưới khung theo hộp bao (cắt lề), tờ đầu theo nguyên tờ", () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-avatar-crop-"));
+    try {
+      const dir = path.join(tmpDir, "avatar", "40x52");
+      fs.mkdirSync(dir, { recursive: true });
+      const body = sheet(2080, 156, (s) => put(s, 3, 4)); // 52 x 3 ô: nguyên tờ ~0,31 MiB
+      const hair = sheet(48, 114, (s) => put(s, 3, 4));
+      fs.writeFileSync(path.join(dir, "body-nam.png"), body.buf);
+      fs.writeFileSync(path.join(dir, "hair-1-back.png"), hair.buf);
+      const limits = {
+        decodedMaxMb: 8,
+        storeCapMb: 6,
+        pageW: 512,
+        pageH: 512,
+        pagesByTier: { low: 2 },
+      };
+      const r = checkAvatarMemory(tmpDir, limits);
+      const MB = 1024 * 1024;
+      const want = 1 * 1 + 2 * 4 + 156 * 12 + (48 * 114 + 2 * 4);
+      expect(want).toBeLessThan(0.01 * MB); // cắt lề: ~7 KB; nguyên tờ thì ~0,32 MiB
+      expect(r.decodedMb).toBe(Number((want / MB).toFixed(2)));
+      expect(r.maxSheetMb).toBe(Number(((48 * 114 + 8) / MB).toFixed(2)));
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("checkTrFxMemory: kho dấu hiệu trạng thái TR (#2987)", () => {
+  const mk = () => fs.mkdtempSync(path.join(os.tmpdir(), "tg-trfx-"));
+  const png = (dir: string, rel: string, w: number, h: number) => {
+    const b = Buffer.alloc(24);
+    b.write("\x89PNG\r\n\x1a\n", "latin1");
+    b.writeUInt32BE(13, 8);
+    b.write("IHDR", 12, "latin1");
+    b.writeUInt32BE(w, 16);
+    b.writeUInt32BE(h, 20);
+    fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
+    fs.writeFileSync(path.join(dir, rel), b);
+  };
+
+  it("ca xấu nhất = `capByTier[bậc]` tờ LỚN NHẤT cộng lại, không hạ độ phân giải; bậc Thấp 0 tờ = 0 byte", () => {
+    const dir = mk();
+    try {
+      // sáu tờ 8 khung + một tờ 4 khung (56 x 44): 77 KB x 6 + 38 KB
+      const sheets: Record<string, unknown> = {};
+      for (const [i, id] of ["a", "b", "c", "d", "e", "f", "g"].entries())
+        sheets[id] = { w: 56, h: 44, frames: i === 6 ? 4 : 8 };
+      fs.mkdirSync(path.join(dir, "fx-tr"), { recursive: true });
+      fs.writeFileSync(
+        path.join(dir, "fx-tr", "manifest.json"),
+        JSON.stringify({ version: 1, sheets }),
+      );
+      const r = checkTrFxMemory(dir);
+      const full = 56 * 8 * 44 * 4;
+      expect(r.sheetCount).toBe(7);
+      expect(r.bytesByTier).toEqual({
+        low: 0,
+        mid: 4 * full,
+        high: 6 * full + 56 * 4 * 44 * 4,
+        ultra: 6 * full + 56 * 4 * 44 * 4,
+      });
+      expect(r.totalMb).toBeCloseTo((6 * full + 56 * 4 * 44 * 4) / 1048576, 2);
+      expect(checkTrFxMemory(dir, { capByTier: { low: 2, mid: 1 } }).bytesByTier).toEqual({
+        low: 2 * full,
+        mid: full,
+      });
+      expect(DEFAULT_TR_FX_LIMITS.capByTier.low).toBe(0);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("thiếu manifest: 0 tờ, 0 byte mọi bậc; tờ trong `fx-tr/` KHÔNG tính vào texture tĩnh (tính ở ca xấu nhất theo bậc)", () => {
+    const dir = mk();
+    try {
+      const none = checkTrFxMemory(dir);
+      expect(none.sheetCount).toBe(0);
+      expect(Object.values(none.bytesByTier).every((b) => b === 0)).toBe(true);
+      png(dir, "fx-tr/burn.png", 448, 44);
+      png(dir, "icons/x.png", 16, 16);
+      const names = calculateStaticTextureMemory(dir).items.map((i) => i.name);
+      expect(names.some((n) => n.startsWith("fx-tr"))).toBe(false);
+      expect(names).toContain(path.join("icons", "x.png"));
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

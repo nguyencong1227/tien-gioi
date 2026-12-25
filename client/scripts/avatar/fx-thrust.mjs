@@ -41,9 +41,10 @@ export function thrustBlade(S, dir, f) {
 
 /**
  * Lớp vệt của khung `f`: cùng dạng trả về với `slashFx` (`{ tone, w, h, le, ly, cat }`), tô bằng `paintFx`.
+ * `B` = kiếm mà vệt bám (góc chéo truyền kiếm riêng, `fx-cheo.mjs`).
  * Mọi khung dùng CHUNG trục của khung đâm (khí đã rời kiếm thì bay thẳng, không lệch theo tay đang thu về).
  */
-export function thrustFx(S, dir, f) {
+export function thrustFx(S, dir, f, B = thrustBlade(S, dir, TH_DAM)) {
   const le = fxLe(S);
   const ly = fxLeY(S);
   const W = S.W + 2 * le;
@@ -51,7 +52,6 @@ export function thrustFx(S, dir, f) {
   const tone = new Int8Array(W * H).fill(-1);
   const N = TH_NHIP[f];
   if (!N) return { tone, w: W, h: H, le, ly, cat: 0 };
-  const B = thrustBlade(S, dir, TH_DAM);
   const R = reach(S);
   const ux = Math.cos(B.th);
   const uy = Math.sin(B.th);

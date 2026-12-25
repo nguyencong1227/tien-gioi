@@ -1,4 +1,4 @@
-// Trang phục đợt hai (QUYET_DINH_M3 mục 100.3, #2831): y phục 13-18, mũ 5-8, áo choàng 5-6, hài 10-11. CHỜ DUYỆT, CHƯA vào gói game.
+// Trang phục đợt hai (QUYET_DINH_M3 mục 100.3, #2831): y phục 13-18, mũ 5-8, áo choàng 5-6, hài 10-11. Đã duyệt 25/12 và nằm trong gói game, TRỪ hài (đang vẽ lại, mục 106).
 // Để RIÊNG khỏi `OUTFITS_NT` / `MU` / `CHOANG` / `HAI` như `do-khoi-dau.mjs`: món nào vào `shared/` thì mới nối vào gói.
 // Cùng dạng bảng với các tệp đó; nét riêng vẽ bằng `ve` trên dải màu quy ước nên nhuộm được. `cho` = giới nên khai ở `for`.
 import { qua, quan } from "./do-khoi-dau.mjs";
@@ -21,7 +21,9 @@ export const dau = (L, x, y, hang, bang, parts = THAN) =>
   );
 /** Tâm vạt ở hàng `y` (nhìn ngang thì lệch về mép trước). */
 export const tamVat = (rows, J) => {
-  const m = new Map(rows.map(([y, lo, hi]) => [y, lerp(lo, hi, J.dir === "right" ? 0.62 : 0.5)]));
+  const m = new Map(
+    rows.map(([y, lo, hi]) => [y, lerp(lo, hi, J.dir === "right" ? 0.62 : (J.lechVat ?? 0.5))]),
+  );
   return (y) => Math.round(m.get(y) ?? J.hipC.x);
 };
 /** Vạt dài: càng xoè thì `len` càng ngắn để gấu dừng ở mu bàn chân. */

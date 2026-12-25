@@ -215,7 +215,7 @@ function honBang(k) {
   return xenTron(m, [n, n], 54.5);
 }
 
-/** CT-93 Yêu Hoàng Tụ Hồn: vương miện vàng treo trên đỉnh, năm dải hồn từ vành đất uốn bay lên nạp vào miện, ngọc giữa miện bừng theo nhịp. */
+/** CT-93 Yêu Hoàng Tụ Hồn: mũ miện lưu (ván phẳng, chuỗi ngọc rủ hai đầu) treo trên đỉnh, năm dải hồn từ vành đất uốn bay lên nạp vào miện, ngọc giữa miện bừng theo nhịp. */
 function tuHon(k) {
   const m = new Man(118, 120);
   const [nx, ny] = [59, 66];
@@ -236,13 +236,26 @@ function tuHon(k) {
       hon(m, ...D[c], g, 13, 4.2 - t * 1.6, i % 2 ? L : { trang: 0xffffff, sang: B.sang, vua: B.vua, toi: B.toi }, mo * min(1, t * 6 + 0.2)); // prettier-ignore
     }
   }
-  // miện: năm chạc, đai ngọc
-  const M = (P, c) => mang(m, P, c, V.vien, 255 * mo, 1.2);
-  M([[nx - 20, y0 + 8, 1], [nx - 23, y0 - 8, 1], [nx - 13, y0 - 1, 1], [nx - 9, y0 - 14, 1], [nx - 4, y0 - 3, 1], [nx, y0 - 19, 1], [nx + 4, y0 - 3, 1], [nx + 9, y0 - 14, 1], [nx + 13, y0 - 1, 1], [nx + 23, y0 - 8, 1], [nx + 20, y0 + 8, 1]], (x, y) => (y > y0 + 3 ? S.vua : x < nx ? V.sang : V.vua)); // prettier-ignore
-  for (const u of [-14, -7, 7, 14]) m.to((x, y) => (hypot(x - nx - u, y - y0 - 5.4) < 1.7 ? [N.sang, 255 * mo] : null)); // prettier-ignore
-  const r = 3.4 + 1.1 * cos(p);
+  // miện lưu nhìn chếch: ván miện phẳng, hai đầu rủ chuỗi ngọc đung đưa, chỏm mũ vàng đai son, trâm ngang
+  const M = (P, c, day = 1.2) => mang(m, P, c, V.vien, 255 * mo, day);
+  const lac = k >= 2 && k <= 5 ? sin(p) : 0;
+  for (const s of [-1, 1])
+    for (let i = 0; i < 3; i++) {
+      const x = nx + s * (16.5 + i * 5.5);
+      for (let h = 0; h < 4; h++) {
+        const [u, v] = [x + lac * h * 0.5, y0 - 5.5 + h * 4];
+        m.to((a, b) => {
+          const d = hypot(a - u, b - v);
+          return d < 1.5 ? [[N.sang, 0xffffff, S.sang][(h + i) % 3], 255 * mo] : d < 2.4 ? [V.vien, 230 * mo] : null; // prettier-ignore
+        });
+      }
+    }
+  M([[nx - 11, y0 + 8, 1], [nx - 12, y0 - 2], [nx - 9, y0 - 9, 1], [nx + 9, y0 - 9, 1], [nx + 12, y0 - 2], [nx + 11, y0 + 8, 1]], (x, y) => (y > y0 + 3 ? S.vua : x < nx - 2 ? V.sang : V.vua)); // prettier-ignore
+  net(m, [[nx - 17, y0 - 0.5], [nx + 17, y0 - 0.5]], () => 1.6, [[0.6, V.trang, 255], [0, V.toi, 255]], mo); // prettier-ignore
+  M([[nx - 27, y0 - 14, 1], [nx + 27, y0 - 14, 1], [nx + 31, y0 - 8, 1], [nx - 31, y0 - 8, 1]], (_x, y) => (y > y0 - 10.4 ? V.sang : S.vua)); // prettier-ignore
+  const r = 3.2 + 1.1 * cos(p);
   m.to((x, y) => {
-    const d = hypot(x - nx, y - y0 - 3);
+    const d = hypot(x - nx, y - y0 + 0.5);
     return d < r ? [d < r * 0.5 ? 0xffffff : N.vua, 255 * mo] : null;
   });
   if (k >= 6)
@@ -257,5 +270,5 @@ export const CT_YEU_HOANG = {
   "CT-90": the(YH, "thien_mon_ap_dinh", 290, 290, 4, [145, 145], thienMon, `${TEN}: Thiên Môn Áp Đỉnh (ring)`, "bốn cổng trời từ trên cao ập xuống bốn phía, chạm đất thì dải sáng khoá bốn cổng (vẽ nửa cỡ)", { ti_le: 2 }), // prettier-ignore
   "CT-91": the(YH, "hon_ho_hoang", 216, 102, 8, [160, 51], honHo, `${TEN}: Hồn Hổ Hoàng (charge)`, "hai vuốt hồn hổ chồm tới trước, hai sườn lửa vằn đen hai bên trùm, đuôi vằn quất phía sau", { bam: true, pha: { lap: [2, 5] } }), // prettier-ignore
   "CT-92": the(YH, "hon_bang_lao_to", 114, 114, 8, [57, 57], honBang, `${TEN}: Hồn Bằng Lão Tổ (rain)`, "hồn chim bằng băng bổ xuống to dần, mỏ chạm tâm thì vỡ thành vành lông băng (hình của một vòng)"), // prettier-ignore
-  "CT-93": the(YH, "yeu_hoang_tu_hon", 118, 120, 8, [59, 66], tuHon, `${TEN}: Yêu Hoàng Tụ Hồn (heal)`, "vương miện vàng treo trên đỉnh, các dải hồn từ vành đất uốn bay lên nạp vào miện", { pha: { lap: [2, 5] } }), // prettier-ignore
+  "CT-93": the(YH, "yeu_hoang_tu_hon", 118, 120, 8, [59, 66], tuHon, `${TEN}: Yêu Hoàng Tụ Hồn (heal)`, "mũ miện lưu ván phẳng rủ chuỗi ngọc treo trên đỉnh, các dải hồn từ vành đất uốn bay lên nạp vào miện", { pha: { lap: [2, 5] } }), // prettier-ignore
 };

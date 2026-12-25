@@ -1,4 +1,4 @@
-// Lô ngoại hình sáu (QUYET_DINH_M3 mục 100.4 + 102.4, #2830): kiểu tóc 39-44, mặt 37-42, phụ kiện 23-26, ngoại hình vũ khí 26-31. CHỜ DUYỆT, CHƯA vào gói game.
+// Lô ngoại hình sáu (QUYET_DINH_M3 mục 100.4 + 102.4, #2830): kiểu tóc 39-44, mặt 37-42, phụ kiện 23-26, ngoại hình vũ khí 26-31. Đã duyệt 25/12, nằm trong gói game.
 // Cùng dạng bảng và bút vẽ với `lo-5.mjs`; món nào người dùng tick thì mới nối vào gói.
 import { hai } from "./dau-moi.mjs";
 import { HOLE, lerp, RAMP } from "./layers.mjs";
@@ -360,7 +360,7 @@ export const PHU_KIEN_6 = {
   23: {
     ten: "Điệp dực",
     id: "acc_diep_duc",
-    ve({ L, S, k, G, vai, ngang, sau, phat, khoetThan, khoetTay }) {
+    ve({ L, S, k, G, vai, ngang, sau, be, phat, khoetThan, khoetTay }) {
       const d = sau ? 80 : 40;
       const manh = (s, cx, cy, rx, ry, nghieng, part) => {
         for (let y = Math.floor(cy - ry - 3); y <= cy + ry + 3; y++)
@@ -378,7 +378,7 @@ export const PHU_KIEN_6 = {
       };
       for (const s of ngang ? [-1] : [-1, 1]) {
         const x0 = vai.x + s * (ngang ? G.chestD : 2 * k);
-        const mo = (ngang ? 0.8 : 1) + phat * 0.05;
+        const mo = (ngang ? 0.8 : be(s)) + phat * 0.05;
         manh(s, x0 + s * 9.5 * k * mo, vai.y - 1 * k - phat, 10 * k * mo, 7 * k, -0.62, 71);
         manh(s, x0 + s * 7.5 * k * mo, vai.y + 11 * k, 7.6 * k * mo, 5.4 * k, 0.62, 72);
       }
@@ -425,7 +425,7 @@ export const PHU_KIEN_6 = {
   25: {
     ten: "Song lệnh kỳ",
     id: "acc_lenh_ky",
-    ve({ L, S, k, G, vai, ngang, sau, phat, khoetThan, khoetTay }) {
+    ve({ L, S, k, G, vai, ngang, sau, be, phat, khoetThan, khoetTay }) {
       const d = sau ? 80 : 40;
       for (const s of ngang ? [-1] : [-1, 1]) {
         // cán dựng thẳng sau vai, chót vàng nhô cao hơn đầu
@@ -433,7 +433,7 @@ export const PHU_KIEN_6 = {
         const y0 = Math.max(3, Math.round(vai.y - 17 * k));
         for (let y = y0 - 1; y < vai.y + 12 * k; y++) for (const a of [0, 1]) L.put(x0 + a, y, y < y0 + 1 ? GOLD : GRIP, y < y0 + 1 ? a : a + 1, 73, d + 1); // prettier-ignore
         // lá cờ tam giác chìa ra ngoài, viền màu phụ, chấm trắng gần cán; chót cờ phất lên xuống
-        const [rong, nua] = [Math.round(10.5 * k), 5.6 * k];
+        const [rong, nua] = [Math.round(10.5 * k * be(s)), 5.6 * k];
         const yc = y0 + 2 + nua;
         for (let a = 1; a <= rong; a++) {
           const h = nua * (1 - (a - 1) / rong) + 0.6;

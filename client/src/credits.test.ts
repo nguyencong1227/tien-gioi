@@ -180,13 +180,16 @@ describe("Tài liệu rà soát khớp số tệp thật (M6, #411)", () => {
     expect(ai).toHaveLength(6); // login_bg.webp + 5 thẻ bản đồ (#513)
     // `assets/avatar/` = gói hình ngoại hình theo lớp (L0, cỡ U 40x52; #2365 PR 1b), sao byte-giống `docs/art/ngoai-hinh/{l0,y-phuc,hai,ngoai-trang,mu,phu-kien}/<cỡ>/` (`goi-avatar-game.test.ts` canh); tính trong "assets" nhưng đếm riêng
     const avatar = under("assets/avatar");
-    expect(avatar).toHaveLength(118 + robeItems.length * 2); // anchors.json + 2 thân + 2 kiểu hài x 2 + 12 mặt + 14 kiểu tóc x 2 + (6 + 10) bộ y phục x 2 + 3 áo choàng x 2 + 4 mũ + 6 phụ kiện x 2 + 17 kiếm; mỗi áo theo tên món đã tick thêm 2
+    expect(avatar).toHaveLength(352 + robeItems.length * 2); // anchors.json + 2 thân + 2 kiểu hài x 2 + 42 mặt + 44 kiểu tóc x 2 + (6 + 34) bộ y phục x 2 + 11 áo choàng x 2 + 20 mũ + 26 phụ kiện x 2 + 41 kiếm; mỗi áo theo tên món đã tick thêm 2
     // `assets/avatar-fx/` = sáu tờ vệt chiêu bám neo (cỡ U; #2365 PR 3), sao byte-giống `docs/art/ngoai-hinh/fx/<cỡ>/` (`goi-vet-game.test.ts` canh): mỗi tờ một `.json` + một `.png`
     const vet = under("assets/avatar-fx");
     expect(vet).toHaveLength(12);
-    // `assets/fx-hu/` = 93 tờ hình chiêu HU (#2869 L1) + `manifest.json`, `npm run hu:dong-goi -w server` sinh, test `hu-goi-game.test.ts` canh từng byte
+    // `assets/fx-hu/` = 122 tờ hình chiêu HU (HU-01..128 trừ sáu mã đầu rồng / rắn rút lại; #2869) + `manifest.json`, `npm run hu:dong-goi -w server` sinh, test `hu-goi-game.test.ts` canh từng byte
     const hu = under("assets/fx-hu");
-    expect(hu).toHaveLength(94);
+    expect(hu).toHaveLength(123);
+    // `assets/fx-tr/` = bảy tờ dấu hiệu trạng thái TR-01..07 (#2987) + `manifest.json`, `npm run tr:dong-goi -w client` sinh, test `tr-goi-game.test.ts` canh từng byte
+    const tr = under("assets/fx-tr");
+    expect(tr).toHaveLength(8);
     // `assets/cursor/` = ba con trỏ chuột kiếm ngọc (UI-05, #2840), `gen-assets.mjs` sinh, test `con-tro-tu-lam.test.ts` canh từng điểm
     const cursor = under("assets/cursor");
     expect(cursor).toHaveLength(3);
@@ -215,6 +218,7 @@ describe("Tài liệu rà soát khớp số tệp thật (M6, #411)", () => {
         avatar.length +
         vet.length +
         hu.length +
+        tr.length +
         cursor.length +
         bossMoment.length +
         cong.length +

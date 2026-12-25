@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { MAPS, MONSTER_BY_ID, PLAYER_RADIUS, RARITY_COLORS, RARITY_NAMES } from "@tien-gioi/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { castTint } from "./gfx/fx/cast-fx";
+import { planWarn, warnCovers, type WarnMsg } from "./gfx/fx/telegraph";
 
 interface Khung {
   w: number;
@@ -220,7 +221,9 @@ describe("cửa bí cảnh, dấu nhiệm vụ, quầng đồ rơi", () => {
   });
 
   it("vật nhỏ: khung lặp khép vòng, không chạm mép", () => {
+    // hình báo trước đòn (BD) chạy một lượt rồi tắt nên không nối vòng: có test riêng ở cuối tệp
     for (const ma of Object.keys(VAT_THE).slice(6)) {
+      if (ma.startsWith("BD-")) continue;
       const F = Array.from({ length: 8 }, (_, k) => VAT_THE[ma]!.ve(k));
       const buoc = F.map((f, k) => khac(f, F[(k + 1) % 8]!));
       expect(Math.min(...buoc), ma).toBeGreaterThan(0);
@@ -483,6 +486,110 @@ describe("vệt đòn gần quái thường (#2942)", () => {
       expect(v.w * v.h * 4 * NV).toBe(72_000);
       expect(v.dong_tac).toHaveLength(HE_DON[ma]!.length);
       expect(fs.statSync(path.join(REPO, ma, "T.png")).size).toBeLessThan(20_000);
+    }
+  });
+});
+
+interface Vung {
+  hinh: "tron" | "quat" | "duong";
+  r: number;
+  r0?: number;
+  arc?: number;
+  w?: number;
+}
+const { VUNG_MAU, NB_GONG, NB_DAP, NGOC, khungVung, veVung } = (await import(
+  /* @vite-ignore */ url("../scripts/vat-the/bao-truoc.mjs").href
+)) as {
+  VUNG_MAU: Record<string, Vung>;
+  NB_GONG: number;
+  NB_DAP: number;
+  NGOC: number;
+  khungVung: (v: Vung) => { w: number; h: number; o: [number, number] };
+  veVung: (v: Vung, p: number, k: number, dap?: number) => Khung;
+};
+
+describe("hình báo trước đòn (#2942)", () => {
+  const BD = Object.keys(VUNG_MAU);
+  const plan = (v: Vung) =>
+    planWarn({
+      kind: "warn",
+      shape: { tron: "circle", quat: "cone", duong: "line" }[v.hinh],
+      x: 0,
+      y: 0,
+      r: v.r,
+      r0: v.r0,
+      arc: v.arc,
+      w: v.w,
+      angle: 0,
+      ms: 1000,
+    } as WarnMsg)!;
+  const F = new Map(
+    BD.map(
+      (ma) => [ma, Array.from({ length: NB_GONG + NB_DAP }, (_, k) => VAT_THE[ma]!.ve(k))] as const,
+    ),
+  );
+  const a = (f: Khung, x: number, y: number) => f.data[(y * f.w + x) * 4 + 3]!;
+
+  // cỡ mẫu trên thẻ và các cỡ khác có thật trong bảng quái / trùm
+  const CO: [string, Vung][] = [
+    ...BD.map((ma) => [ma, VUNG_MAU[ma]!] as [string, Vung]),
+    ["tròn 150", { ...VUNG_MAU["BD-01"]!, r: 150 }],
+    ["vành 230 / 70", { ...VUNG_MAU["BD-02"]!, r: 230, r0: 70 }],
+    ["quạt 160 / 2,4 rad", { ...VUNG_MAU["BD-03"]!, r: 160, arc: 2.4 }],
+    ["đường 440 x 90", { ...VUNG_MAU["BD-04"]!, r: 440, w: 90 }],
+  ];
+  it.each(CO)("%s: phủ ĐÚNG vùng trúng của máy chủ, không thiếu không thừa", (_ten, v) => {
+    const { o } = khungVung(v);
+    const p = plan(v);
+    for (const f of [veVung(v, 0.1, 0), veVung(v, 1, 7), veVung(v, 1, 0, 1)]) {
+      let lech = 0;
+      let co = 0;
+      for (let y = 0; y < f.h; y++)
+        for (let x = 0; x < f.w; x++) {
+          const trung = warnCovers(p, x + 0.5 - o[0], y + 0.5 - o[1]);
+          if (trung) co++;
+          if (trung !== a(f, x, y) > 0) lech++;
+        }
+      expect(co).toBeGreaterThan(1000);
+      expect(lech).toBe(0);
+    }
+  });
+
+  it.each(BD)("%s: phần tô lớn dần đều tới đầy ở khung cuối, đáp xong thì tắt dần", (ma) => {
+    const f = F.get(ma)!;
+    // độ đục riêng của phần đã tô ở từng khung (nét mờ của phần chưa tô không tính)
+    const day = f
+      .slice(0, NB_GONG)
+      .map((k, i) => dem(k, (_r, _g, _b, al) => al === Math.round(92 + (58 * (i + 1)) / NB_GONG)));
+    for (let k = 1; k < NB_GONG; k++) expect(day[k]!, `khung ${k}`).toBeGreaterThan(day[k - 1]!);
+    const tong = f
+      .slice(NB_GONG)
+      .map((k) => k.data.reduce((t, c, i) => t + (i % 4 === 3 ? c : 0), 0));
+    for (let k = 1; k < NB_DAP; k++) expect(tong[k]!).toBeLessThan(tong[k - 1]! * 0.75);
+    // nét viền đậm hẳn từ khung đầu: người chơi thấy ngay ranh giới
+    const { h, o } = khungVung(VUNG_MAU[ma]!);
+    const cot = Array.from({ length: h }, (_, y) => a(f[0]!, o[0] + 40, y));
+    expect(cot.find((v) => v > 0)).toBeGreaterThanOrEqual(250);
+  });
+
+  it("chỉ vành khuyên có mép màu ngọc, và mép đó nằm sát chỗ an toàn", () => {
+    const ngoc = (r: number, g: number, b: number) => ((r << 16) | (g << 8) | b) === NGOC;
+    for (const ma of BD) {
+      const f = F.get(ma)![3]!;
+      const n = dem(f, ngoc);
+      if (ma !== "BD-02") {
+        expect(n, ma).toBe(0);
+        continue;
+      }
+      expect(n).toBeGreaterThan(300);
+      const { o } = khungVung(VUNG_MAU[ma]!);
+      for (let y = 0; y < f.h; y++)
+        for (let x = 0; x < f.w; x++) {
+          const i = (y * f.w + x) * 4;
+          if (!ngoc(f.data[i]!, f.data[i + 1]!, f.data[i + 2]!)) continue;
+          const d = Math.hypot(x + 0.5 - o[0], y + 0.5 - o[1]);
+          expect(d).toBeLessThan(VUNG_MAU[ma]!.r0! + 3);
+        }
     }
   });
 });

@@ -1,5 +1,5 @@
-// NPC-37..46 (#2902 lô 2: Bến Vong Xuyên ở Triều Khư, Bến Cuối ở Thiên Môn Hạ), CHỜ DUYỆT, chưa vào game: được trải vào `NPC_CHO_DUYET` (`an-gia.mjs`),
-// KHÔNG trải vào `NPC_TU_LAM`. Khuôn vẽ, ý nghĩa `ve` / `K` / `P` như `an-gia.mjs`; động tác ở `dong-tac-ben-do.mjs`. Khung 36x42, nét đặc trong x 2..33, y 2..39.
+// NPC-37..46 (#2902 lô 2: Bến Vong Xuyên ở Triều Khư, Bến Cuối ở Thiên Môn Hạ), ĐÃ DUYỆT và ĐÃ VÀO GAME (mục 106.1): được trải vào `NPC_CHO_DUYET` (`an-gia.mjs`),
+// bảng mà `gen-assets.mjs` dùng dựng khung atlas. Khuôn vẽ, ý nghĩa `ve` / `K` / `P` như `an-gia.mjs`; động tác ở `dong-tac-ben-do.mjs`. Khung 36x42, nét đặc trong x 2..33, y 2..39.
 import { canhTay, diem, lech } from "./dong-tac-npc.mjs";
 import { tayPhai, theo } from "./uy-van.mjs";
 

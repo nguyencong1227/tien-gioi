@@ -1,4 +1,4 @@
-// PHỤ KIỆN 11-14 (ô `accessory`, QUYET_DINH_M3 mục 100.3, #2830): lô ba, CHỜ DUYỆT, CHƯA vào gói game. Bút vẽ (`uon`, `kep`, `khoetThan`...) do `phuKienLayer2` đưa vào.
+// PHỤ KIỆN 11-14 (ô `accessory`, QUYET_DINH_M3 mục 100.3, #2830): lô ba, Đã duyệt 25/12, nằm trong gói game. Bút vẽ (`uon`, `kep`, `khoetThan`...) do `phuKienLayer2` đưa vào.
 // `ve(c)` trả về độ sâu cộng thêm cho lỗ khoét đầu (món nằm sau đầu thì phải lớn hơn độ sâu của món).
 import { lerp, RAMP } from "./layers.mjs";
 
@@ -41,13 +41,13 @@ export const PHU_KIEN_3 = {
   12: {
     ten: "Pháp luân hào quang",
     id: "acc_phap_luan",
-    ve({ L, S, J, k, ngang, cham }) {
+    ve({ L, S, J, k, ngang, cheo, cham }) {
       const { x: ax, y: ay } = J.headAnchor;
       const R = S.headR;
       // rướn cao thì vòng thu lại chứ không cắt phẳng ở mép khung
       const r = Math.min(R + 5.4 * k, ay - 2, S.W - 3 - ax, ax - 2);
-      const cx = ax - (ngang ? R * 0.95 : 0);
-      const det = ngang ? 0.5 : 1;
+      const cx = ax - (ngang ? R * 0.95 : cheo ? R * 0.4 : 0);
+      const det = ngang ? 0.5 : cheo ? 0.82 : 1;
       for (let y = Math.floor(ay - r); y <= ay + r; y++)
         for (let x = Math.floor(cx - r); x <= cx + r; x++) {
           const [p, q] = [(x + 0.5 - cx) / det, y + 0.5 - ay];
@@ -67,8 +67,25 @@ export const PHU_KIEN_3 = {
   13: {
     ten: "Long giác long vĩ",
     id: "acc_long_giac",
-    ve({ L, S, J, k, G, hong, ngang, sau, truoc, phat, buoc, uon, khoetThan, khoetTay, cham }) {
-      const s = truoc ? 1 : -1;
+    ve({
+      L,
+      S,
+      J,
+      k,
+      G,
+      hong,
+      ngang,
+      sau,
+      truoc,
+      cheo,
+      phat,
+      buoc,
+      uon,
+      khoetThan,
+      khoetTay,
+      cham,
+    }) {
+      const s = truoc && !cheo ? 1 : -1;
       const [x, y] = [hong.x + s * (ngang ? 2 : truoc ? 3 : 1) * k, hong.y];
       const b = ngang ? buoc : 0;
       uon(
@@ -97,7 +114,7 @@ export const PHU_KIEN_3 = {
       // [cột ra ngoài, hàng lên]: thân sừng cong và một nhánh
       const SUNG = [[0, 0], [1, 0], [0, 1], [1, 1], [1, 2], [2, 2], [2, 3], [3, 3], [2, 4], [3, 4], [3, 5], [3, 2], [4, 2], [5, 3]]; // prettier-ignore
       for (const t of ngang ? [-1] : [-1, 1]) {
-        const cx = Math.round(ax + t * R * (ngang ? 0.15 : 0.55)) - (t < 0 ? 1 : 0);
+        const cx = Math.round(ax + t * R * (ngang ? 0.15 : cheo ? 0.4 : 0.55)) - (t < 0 ? 1 : 0);
         for (const [i, j] of SUNG) cham(cx + t * i, y0 - j, GOLD, j > 3 ? 0 : i > 3 ? 2 : 1, 160);
       }
       return 160;
@@ -107,7 +124,7 @@ export const PHU_KIEN_3 = {
   14: {
     ten: "Cổ cầm đeo lưng",
     id: "acc_co_cam",
-    ve({ L, S, J, k, vai, hong, G, ngang, sau, truoc, kep, khoetThan, khoetTay, cham }) {
+    ve({ L, S, J, k, vai, hong, G, ngang, sau, truoc, nguc, kep, khoetThan, khoetTay, cham }) {
       // đầu đàn chìa trên vai không cầm kiếm
       const s = truoc ? 1 : -1;
       const x0 = vai.x - (ngang ? G.chestD + 1.6 * k : 0);
@@ -133,7 +150,7 @@ export const PHU_KIEN_3 = {
         const n = Math.round(hong.y - vai.y);
         const { x: ax, y: ay } = J.headAnchor;
         for (let i = 1; i < n; i++) {
-          const x = Math.round(lerp(vai.x + G.shHW * 0.55, vai.x - G.shHW * 0.6, i / n) - 0.5);
+          const x = Math.round(lerp(nguc.x + G.shHW * 0.55, nguc.x - G.shHW * 0.6, i / n) - 0.5);
           if (Math.hypot(x + 0.5 - ax, vai.y + i - ay) > S.headR + 0.5)
             cham(x, vai.y + i, SUB, i % 3 ? 1 : 2, 300);
         }

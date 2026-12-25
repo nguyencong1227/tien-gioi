@@ -16,6 +16,7 @@ import { TOC_LO_3 } from "./lo-3.mjs";
 import { TOC_LO_4 } from "./lo-4.mjs";
 import { TOC_LO_5 } from "./lo-5.mjs";
 import { TOC_LO_6 } from "./lo-6.mjs";
+import { TOC_LO_7 } from "./lo-7.mjs";
 
 /**
  * `dai`: đuôi tóc sau dài mấy lần bán kính đầu (tính từ tâm đầu); `rong`: nửa bề rộng ở cuối đuôi (theo bán kính); `mai`: kiểu mái trước trán;
@@ -86,7 +87,8 @@ export function tocSau(S, dir, sway = 0, ma = 1) {
     TOC_LO_3[ma] ??
     TOC_LO_4[ma] ??
     TOC_LO_5[ma] ??
-    TOC_LO_6[ma];
+    TOC_LO_6[ma] ??
+    TOC_LO_7[ma];
   const R = S.headR;
   const T = headTileSize(S);
   const L = new Layer(T.w, T.h);
@@ -225,11 +227,19 @@ export const phatTheoToc = (nac) => (nac < 2 ? nac : TOC_LECH[nac] * 0.7);
  */
 export function tocLay(S, dir, nac = 0, ma = 1) {
   if (nac < 2) return tocSau(S, dir, nac, ma);
-  const goc = tocSau(S, dir, 0, ma);
+  // nhìn thẳng / sau lưng: tóc rộng gần kín ô nên đuôi chỉ lay tới 2 px, quá nữa thì bị cắt
+  return duaNgang(
+    S,
+    tocSau(S, dir, 0, ma),
+    dir === "right" ? -TOC_LECH[nac] : Math.min(2, TOC_LECH[nac]),
+  );
+}
+/** Tóc góc chéo ở nấc `nac`: đuôi bay ra SAU lưng (trái màn hình), như nhìn ngang. */
+export const duaTocCheo = (S, goc, nac) => duaNgang(S, goc, -(nac < 2 ? nac : TOC_LECH[nac]));
+/** Đưa ngang từng hàng của ô tóc `goc`: đuôi lệch `px`, gốc tóc đứng yên. */
+function duaNgang(S, goc, px) {
   const T = headTileSize(S);
   const L = new Layer(T.w, T.h);
-  // nhìn thẳng / sau lưng: tóc rộng gần kín ô nên đuôi chỉ lay tới 2 px, quá nữa thì bị cắt
-  const px = dir === "right" ? -TOC_LECH[nac] : Math.min(2, TOC_LECH[nac]);
   const y0 = T.oy + S.headR * 0.35;
   let duoi = 0;
   for (let i = 0; i < goc.ramp.length; i++) if (goc.ramp[i] >= 0) duoi = Math.floor(i / T.w);
@@ -318,7 +328,8 @@ export function tocTruoc(S, dir, ma = 1) {
     TOC_LO_3[ma] ??
     TOC_LO_4[ma] ??
     TOC_LO_5[ma] ??
-    TOC_LO_6[ma];
+    TOC_LO_6[ma] ??
+    TOC_LO_7[ma];
   const R = S.headR;
   const T = headTileSize(S);
   const L = new Layer(T.w, T.h);
