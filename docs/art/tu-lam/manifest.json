@@ -2020,6 +2020,15 @@
           "co_goc": [196, 176],
           "so_khung": 8,
           "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "bản cho game: mỗi viên đạn một kiếm",
+          "anh": "HU-09/U.png",
+          "chu_thich": "Trong game chiêu bắn ba viên đạn rời, nên mỗi viên một phi kiếm vàng quấn hai sợi khí bạc, đốm lửa đồng rơi sau (4 khung bay lặp) + hoa kiếm khi trúng (5 khung)",
+          "co_goc": [124, 64],
+          "so_khung": 9,
+          "ngay": "2026-12-25"
         }
       ]
     },
@@ -2761,6 +2770,15 @@
           "co_goc": [140, 136],
           "so_khung": 8,
           "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "bản cho game: bỏ người mẫu",
+          "anh": "HU-66/U.png",
+          "chu_thich": "Như bản T nhưng KHÔNG vẽ sẵn người bị trói (trong game quái thật đứng ở đó): xích và cọc băng quấn quanh, gai băng mọc ôm chân, rồi vỡ",
+          "co_goc": [140, 136],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
         }
       ]
     },
@@ -3086,6 +3104,15 @@
           "co_goc": [164, 156],
           "so_khung": 8,
           "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "bản cho game: bỏ người mẫu",
+          "anh": "HU-91/U.png",
+          "chu_thich": "Như bản T nhưng KHÔNG vẽ sẵn ba người trong lồng (trong game quái thật đứng ở đó): lồng máu chụp xuống, thắt lại, rồi nhũn thành vũng",
+          "co_goc": [164, 156],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
         }
       ]
     },

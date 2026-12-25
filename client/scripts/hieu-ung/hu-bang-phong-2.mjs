@@ -235,7 +235,7 @@ function hanGiaoTien(k) {
 }
 
 /** HU-66 Hàn Sương Phong Mạch: bốn CỌC BĂNG kéo xích mảnh quấn người, sương trắng BÒ dần từ chân lên; hai nhịp thở sau băng vỡ. */
-function hanSuongPhongMach(k) {
+function hanSuongPhongMach(k, coNguoi = true) {
   const m = new Man(140, 136);
   const [cx, dat] = [70, 102];
   const mo = [1, 1, 1, 1, 1, 1, 0.8, 0.36][k];
@@ -342,7 +342,14 @@ function hanSuongPhongMach(k) {
       () => 0.8,
       [[0, 0x1c1018, 255]],
     );
-  dan(m, n, () => mo);
+  if (coNguoi) dan(m, n, () => mo);
+  else
+    // bản cho game: không vẽ nạn nhân (quái thật đứng đó); vành gai băng mọc cao dần ôm quanh chân
+    for (let i = 0; i < 12; i++) {
+      const g = -PI + (i + 0.5) * (PI / 6);
+      const cao = (8 + suong * 20 + bam(i, 7) * 6) * (vo ? 0.6 : 1);
+      gaiBang(m, cx + cos(g) * 27, dat + 3 + sin(g) * 10, -PI / 2 + cos(g) * 0.3, cao, 4, 255 * mo); // prettier-ignore
+    }
   // xích: hạt mắt xích xen kẽ dẹt / tròn
   const xich = (ds, a) => {
     let d = 0;
@@ -403,7 +410,7 @@ function hanSuongPhongMach(k) {
     if (k < 7) gaiBang(m, x, y + 4, -PI / 2 + (x < cx ? -0.16 : 0.16), L, 5, 255 * mo);
   }
   // hai nhịp thở: hơi trắng phả ra trước mặt
-  if (k === 3 || k === 5)
+  if (coNguoi && (k === 3 || k === 5))
     for (let i = 0; i < 3; i++)
       m.do(new Truong(m.w, m.h).cham(x0 + 11 + i * 6, dat - 46 - i * 2.6, 3.4 + i * 1.3, 1), [
         [0.4, 0xffffff, 215],
@@ -911,7 +918,14 @@ export const HU_BANG_PHONG_2 = {
     h: 136,
     so_khung: 8,
     neo: [70, 102],
+    pha: { lap: [0, 0] },
     ve: hanSuongPhongMach,
+    u: {
+      ten: "bản cho game: bỏ người mẫu",
+      ve: (k) => hanSuongPhongMach(k, false),
+      chu_thich:
+        "Như bản T nhưng KHÔNG vẽ sẵn người bị trói (trong game quái thật đứng ở đó): xích và cọc băng quấn quanh, gai băng mọc ôm chân, rồi vỡ",
+    },
     chu_thich:
       "Hàn Sương Phong Mạch (Băng, trap): VẼ RIÊNG: bốn cọc băng kéo xích mảnh quấn người, sương trắng bò từ chân lên, hai nhịp thở sau băng vỡ",
   },
