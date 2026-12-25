@@ -1672,7 +1672,8 @@ export class WorldScene extends Phaser.Scene {
       );
     }
     const groundPal = groundPaletteFor(window.location.search, mapArtId(id));
-    if (groundPal) this.ground = new GroundLayer(this, this.map, groundPal);
+    if (groundPal)
+      this.ground = new GroundLayer(this, this.map, groundPal, getQuality().tier === "low");
     this.buildOccluders();
     this.startScenery();
     return true;

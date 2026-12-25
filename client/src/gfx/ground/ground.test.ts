@@ -6,6 +6,8 @@ import {
   GROUND_APPROVED_MAPS,
   GROUND_DEPTH,
   GroundLayer,
+  groundChunkBytes,
+  halve,
   groundPaletteFor,
   wantedChunks,
 } from "./ground-layer";
@@ -113,6 +115,31 @@ describe("GroundLayer", () => {
     ).toBe(true);
   });
 
+  it("bậc Thấp: nửa độ phân giải, tổng bộ nhớ các mảnh ở khung nhìn lớn nhất vừa phần còn dư của ngân sách 48 MB", () => {
+    const out = new Uint8ClampedArray(4);
+    halve(
+      new Uint8ClampedArray([0, 10, 20, 255, 40, 10, 20, 255, 80, 10, 20, 255, 120, 10, 60, 255]),
+      2,
+      out,
+    );
+    expect([...out]).toEqual([60, 10, 30, 255]);
+    const n = wantedChunks({ x: 700, y: 700, width: 1366, height: 768 }, 4096, 3584).length + 6;
+    // ca xấu nhất của bậc Thấp đo bằng `check:budget` 25/12: 40,2 / 48 MB => còn 7,8 MB
+    expect((n * groundChunkBytes(true)) / 1048576).toBeLessThan(7);
+    expect(groundChunkBytes(false)).toBe(groundChunkBytes(true) * 4);
+  });
+
+  it("bảng màu mọi vùng: id có thật, nước khác hẳn cát để người chơi thấy chỗ bị chặn", () => {
+    const far = (a: number, b: number) =>
+      Math.hypot((a >> 16) - (b >> 16), ((a >> 8) & 255) - ((b >> 8) & 255), (a & 255) - (b & 255));
+    for (const [id, p] of Object.entries(GROUND_PALETTES)) {
+      expect(getMap(id), id).toBeDefined();
+      for (const land of [p.sand.base, p.dirt.base, p.grass.base])
+        expect(far(p.water.base, land), id).toBeGreaterThan(30);
+      expect(far(p.dirt.base, p.grass.base), id).toBeGreaterThan(30);
+    }
+  });
+
   it("đi khắp bản đồ thì số texture có trần, khung nhìn luôn được phủ, huỷ thì gỡ hết", () => {
     vi.stubGlobal(
       "ImageData",
@@ -142,6 +169,7 @@ describe("GroundLayer", () => {
             setOrigin: () => im,
             setDepth: (d: number) => (expect(d).toBe(GROUND_DEPTH), im),
             setPosition: (x: number, y: number) => (at.set(im, `${x},${y}`), im),
+            setScale: () => im,
             destroy: () => at.delete(im),
           };
           return im;
