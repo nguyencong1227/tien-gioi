@@ -34,12 +34,14 @@ beforeAll(async () => {
 
 function fakeScene() {
   const pages = new Map<string, number>(); // khoá trang -> số lần refresh
+  const sizes = new Map<string, [number, number]>(); // khoá trang -> cỡ canvas (px)
   const anims = new Map<string, unknown>();
   const texs = new Map<string, PageTexture>();
   const scene: AvatarControllerScene = {
     textures: {
-      createCanvas: (k) => {
+      createCanvas: (k, w, h) => {
         pages.set(k, 0);
+        sizes.set(k, [w, h]);
         const t: PageTexture = {
           getContext: () => ({
             createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }),
@@ -62,7 +64,7 @@ function fakeScene() {
       remove: (k) => void anims.delete(k),
     },
   };
-  return { scene, pages, anims };
+  return { scene, pages, anims, sizes };
 }
 
 const view = (gender: Gender = "nam", robe = "", weapon = ""): AvatarPlayerView => ({
@@ -728,6 +730,15 @@ describe("gói v2 cạnh gói bản 1 (#2987)", () => {
     expect(sys.v2Stats()).toBeNull();
     await flush();
     expect(sys.v2Stats()?.capBytes).toBe((AVATAR_STORE_CAP_MB * 1024 * 1024) / 2);
+  });
+
+  it("cỡ ô theo cờ: bật v2 thì trang có ô 62x68 (lề kiếm, 16 cột x 8 dòng = 992x544), không bật thì ô 40x52 (25 x 8 = 1000x416) như cũ (#2987)", () => {
+    const on = makeV2();
+    expect([...on.sizes.values()]).toEqual(expect.arrayContaining([[992, 544]]));
+    expect([...on.sizes.values()].every(([w, h]) => w === 992 && h === 544)).toBe(true);
+    const off = make("mid");
+    expect([...off.sizes.values()].length).toBeGreaterThan(0);
+    expect([...off.sizes.values()].every(([w, h]) => w === 1000 && h === 416)).toBe(true);
   });
 
   it("không bật v2 (không truyền `v2`): không tải `manifest.json`, khoá y như trước", async () => {
