@@ -223,6 +223,13 @@ describe("mũ 34-36", () => {
       expect(vang.filter((y) => y < giua - 1).length, d).toBeGreaterThanOrEqual(3);
       expect(vang.filter((y) => y > giua + 1).length, d).toBeGreaterThanOrEqual(3);
     }
+    // mặt lân nhìn thẳng: hai con ngươi cân hai bên, miệng sẫm rộng nằm dưới mắt
+    const net = cua(mu(S, "34", "down"), "GRIP");
+    const ngang = (y: number) => net.filter((q) => q[1] === y).map(X);
+    const [mat, mieng] = [ngang(Math.min(...net.map((q) => q[1]))), ngang(day(net))];
+    expect(mat).toHaveLength(2);
+    expect(mat[0]! + mat[1]!).toBeCloseTo(0, 5);
+    expect(mieng.length).toBeGreaterThanOrEqual(6);
     // mắt lân chỉ thấy từ phía trước
     for (const d of ["down", "right", "down_right"]) expect(cua(mu(S, "34", d), "GRIP").length, d).toBeGreaterThanOrEqual(1); // prettier-ignore
     for (const d of ["up", "up_right"]) expect(cua(mu(S, "34", d), "GRIP").length, d).toBe(0);
@@ -266,14 +273,17 @@ describe("áo choàng 21-22", () => {
     for (const g of GIOI) {
       const J = skeleton(S, g, "up", "idle", 0) as any;
       const ch = (m: number) => lop(S, { choang: m }, g, "up", "idle", 0, "cloak");
-      // 21: ngang tầm lưỡi có ba vệt trắng tách nhau: trái, giữa, phải; chắn vàng dưới lưỡi
+      // 21: ngang tầm lưỡi có ba vệt trắng tách nhau: trái, giữa, phải; mũi chúc xuống nên chắn vàng ở TRÊN lưỡi
       const kiem = cua(ch(21), "WHITE");
       const ba = [...new Set(kiem.map((q) => q[1]))].some((y) => {
         const x = kiem.filter((q) => q[1] === y).map((q) => q[0]).sort((a, b) => a - b); // prettier-ignore
         return x.filter((v, i) => !i || v > x[i - 1]! + 1).length === 3;
       });
       expect(ba, g).toBe(true);
-      expect(day(cua(ch(21), "GOLD")), g).toBeGreaterThan(day(kiem));
+      expect(day(cua(ch(21), "GOLD")), g).toBeLessThan(day(kiem) - 4);
+      // tóc dài che nửa lưng trên: cả ba lưỡi phải nằm ở nửa dưới áo choàng
+      const giua = (J.shC.y + day(ch(21))) / 2;
+      expect(kiem.filter((q) => q[1] < giua).length, g).toBeLessThan(kiem.length * 0.2);
       // 22: bốn màu kính đều có mặt, nẹp chì sẫm chạy khắp nhưng không lấn quá nửa
       const kinh = ch(22).filter((q) => q[1] > J.shC.y + 3);
       for (const r of ["MAIN", "SUB", "GOLD", "WHITE"])

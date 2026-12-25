@@ -189,32 +189,34 @@ const dongNho = (nho, hang, B, x0, y0) =>
     }),
   );
 export const MU_TP10 = {
-  // đầu lân múa hội: mắt lồi, mày và viền lông trắng, sừng vàng, hai tai cụp màu phụ
+  // đầu lân múa hội: mắt lồi mày vàng, miệng rộng, râu trắng, sừng vàng, hai tai cụp màu phụ
   34: {
     ten: "Mũ đầu lân",
     id: "hat_dau_lan",
     cho: "chung",
     ve({ L, R, cx, ngang, sau, Y, khoi, nho }) {
-      khoi(-1.86, -0.72, (t) => R * 1.16 * Math.sqrt(Math.min(1, 0.4 + t * 1.3)), MAIN, 50, 5);
+      khoi(-2.12, -0.72, (t) => R * 1.16 * Math.sqrt(Math.min(1, 0.45 + t * 1.4)), MAIN, 50, 5);
       // sừng giữa đỉnh, tai hai bên
-      khoi(-2.28, -1.78, (t) => lerp(1.1, R * 0.36, t), GOLD, 53, 5.5);
+      khoi(-2.5, -2.05, (t) => lerp(1.1, R * 0.36, t), GOLD, 53, 5.5);
       for (const s of ngang ? [-0.45] : [-1, 1])
         for (let j = 0; j < R * 0.62; j++)
           for (let i = 0; i < R * 0.42; i++)
-            L.put(Math.round(cx + s * (R * 1.02 + i) - (s < 0 ? 1 : 0)), Y(-1.42) + j + Math.round(i * 0.7), SUB, j < 2 ? 0 : 1, 51, 5.8); // prettier-ignore
-      // viền lông trắng răng cưa quanh trán
+            L.put(Math.round(cx + s * (R * 1.02 + i) - (s < 0 ? 1 : 0)), Y(-1.72) + j + Math.round(i * 0.7), SUB, j < 2 ? 0 : 1, 51, 5.8); // prettier-ignore
+      // râu trắng răng cưa quanh trán, hai bên má buông dài
       const n = Math.round(R * 1.18);
-      for (let i = -n; i < n; i++)
-        for (let j = 0; j < (du(i, 3) === 1 ? 3 : 2); j++)
-          L.put(Math.round(cx) + i, Y(-0.8) + j - 1, WHITE, j ? 1 : 0, 52, 6);
-      const B = { w: [WHITE, 0], k: [GRIP, 3], g: [GOLD, 0], s: [SUB, 0], h: [GOLD, 1] };
+      for (let i = -n; i < n; i++) {
+        const ria = i < -n + 3 || i >= n - 3;
+        const cao = (du(i, 3) === 1 ? 3 : 2) + (ria && !(ngang && i > 0) ? 2 : 0);
+        for (let j = 0; j < cao; j++) L.put(Math.round(cx) + i, Y(-0.8) + j - 1, WHITE, j > 1 ? 1 : 0, 52, 6); // prettier-ignore
+      }
+      const B = { w: [WHITE, 0], k: [GRIP, 3], g: [GOLD, 0], s: [SUB, 0], S: [SUB, 1] };
       const c = Math.round(cx);
       if (sau) {
         // sống bờm chạy dọc gáy
-        for (let y = Y(-1.7); y < Y(-0.95); y++) for (const i of [-1, 0]) nho.push([c + i, y, du(y, 3) ? SUB : GOLD, i ? 0 : 1]); // prettier-ignore
+        for (let y = Y(-1.95); y < Y(-0.95); y++) for (const i of [-1, 0]) nho.push([c + i, y, du(y, 3) ? SUB : GOLD, i ? 0 : 1]); // prettier-ignore
       } else if (ngang)
-        dongNho(nho, [".gg.", "wwg.", "wks.", "..ss"], B, c + Math.round(R * 0.25), Y(-1.5)); // prettier-ignore
-      else dongNho(nho, ["gg....gg", "wwg..gww", "wkgssgkw", "...ss..."], B, c - 4, Y(-1.5));
+        dongNho(nho, ["g.....", "ggg...", "wwg...", "wks.ss", "...sss", "kkkkSS"], B, c + 1, Y(-1.95));
+      else dongNho(nho, ["gg......gg", ".ggg..ggg.", ".wwg..gww.", ".wks..skw.", "...ssss...", "kkkSSSSkkk"], B, c - 5, Y(-1.95)); // prettier-ignore
     },
   },
   // vỏ ốc xoắn úp trên đầu, đỉnh nghiêng, rãnh xoắn chéo, chuỗi ngọc trai quanh miệng ốc
@@ -275,7 +277,7 @@ export const MU_TP10_MAU = {
 };
 
 export const CHOANG_TP10 = {
-  // kiếm trận: ba phi kiếm lớn toả quạt từ một tâm vàng, sao điểm giữa các kiếm
+  // kiếm trận: ba phi kiếm lớn xoè quạt chúc mũi xuống (lưỡi nằm nửa dưới để tóc dài không che), sao điểm giữa các kiếm
   21: {
     ten: "Kiếm trận phi phong",
     id: "cloak_kiem_tran",
@@ -288,25 +290,27 @@ export const CHOANG_TP10 = {
       const cx = Math.round(vai.x) - (J.dir === "right" ? 5 : 0);
       const y0 = Math.round(vai.y) + 3;
       const cao = day - y0;
-      const ty = y0 + cao * 0.84;
-      const G = 0.62;
+      const ty = y0 + cao * 0.06;
+      const G = 0.44;
       for (const [y, lo, hi] of rows)
         for (let x = lo; x <= hi; x++) {
           if (y < y0) continue;
-          const [a, b] = [x + 0.5 - cx, ty - y - 0.5];
+          const [a, b] = [x + 0.5 - cx, y + 0.5 - ty];
           const e = Math.hypot(a, b);
           const n = Math.max(-1, Math.min(1, Math.round(Math.atan2(a, b) / G)));
           const [ux, uy] = [Math.sin(n * G), Math.cos(n * G)];
           const t = a * ux + b * uy;
           const s = a * uy - b * ux;
-          const dai = cao * (n ? 0.72 : 0.86);
+          const dai = cao * (n ? 0.9 : 0.82);
+          const chan = cao * 0.4;
           let [m, tone] = [MAIN, 1];
           if (e > 9 && e < cao * 0.7 && Math.abs(s) > 3.4 && du(x * 3 + y * 5, 17) === 0) [m, tone] = [SUB, 0]; // prettier-ignore
           // lưỡi hai mặt sáng tối, chắn vàng, chuôi màu phụ chụm về tâm; hai kiếm kề nhau luôn hở nền
-          if (t > 6.6 && t < dai && Math.abs(s) < Math.min(1.7, (dai - t) * 0.6))
+          if (t > chan + 1.4 && t < dai && Math.abs(s) < Math.min(1.7, (dai - t) * 0.6))
             [m, tone] = [WHITE, s < 0 ? 0 : 1]; // prettier-ignore
-          else if (t > 5.2 && t <= 6.6 && Math.abs(s) < 2.7) [m, tone] = [GOLD, s < 0 ? 0 : 1];
-          else if (t > 1.6 && t <= 5.2 && Math.abs(s) < 0.9) [m, tone] = [SUB, 1];
+          else if (t > chan && t <= chan + 1.4 && Math.abs(s) < 2.3)
+            [m, tone] = [GOLD, s < 0 ? 0 : 1];
+          else if (t > 1.6 && t <= chan && Math.abs(s) < 0.9) [m, tone] = [SUB, 1];
           if (e < 1.6) [m, tone] = [GOLD, 0];
           if (day - y < 3) [m, tone] = [SUB, day - y < 2 ? 1 : 0];
           L.decal(x, y, m, PART.CHOANG, tone);

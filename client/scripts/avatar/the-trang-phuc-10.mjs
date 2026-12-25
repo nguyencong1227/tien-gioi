@@ -28,12 +28,12 @@ const TA = {
     58: "rừng đêm, cỏ lau ở gấu, đom đóm sáng bay lên",
   },
   MU: {
-    34: "đầu lân múa hội: mắt lồi, sừng vàng, viền lông trắng, tai cụp",
+    34: "đầu lân múa hội: mắt lồi mày vàng, mũi cam, miệng rộng, râu trắng, sừng vàng, tai cụp",
     35: "vỏ ốc xoắn úp trên đầu, đỉnh nghiêng, chuỗi ngọc trai quanh miệng ốc",
     36: "lồng đèn đỏ nan vàng úp đầu, móc treo, hai chùm tua bên tai",
   },
   AC: {
-    21: "ba phi kiếm trắng toả quạt từ một tâm vàng, nền đêm, gấu lam",
+    21: "ba phi kiếm trắng xoè quạt chúc mũi xuống gấu, chắn vàng, nền đêm, gấu lam",
     22: "mảnh kính màu ghép so le, nẹp chì sẫm giữa các mảnh",
   },
 };
