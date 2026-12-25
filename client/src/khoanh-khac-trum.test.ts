@@ -5,6 +5,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { BOSSES } from "@tien-gioi/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 interface Khung {
@@ -42,6 +43,19 @@ function phu(f: Khung, x0 = 0, y0 = 0, x1 = f.w, y1 = f.h) {
   for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) s += f.data[(y * f.w + x) * 4 + 3]!;
   return s / 255;
 }
+
+interface HoTrum {
+  ten: string;
+  the: [string, string, string];
+  lo_dien: number;
+  trum: Record<string, { than: [number, number]; phong: number }>;
+}
+const { HO_TRUM, TRUM_CHUA_CO } = (await import(
+  /* @vite-ignore */ url("../scripts/hieu-ung/khoanh-khac-ho.mjs").href
+)) as { HO_TRUM: Record<string, HoTrum>; TRUM_CHUA_CO: string[] };
+const { LOAI_TRUM } = (await import(
+  /* @vite-ignore */ url("../scripts/quai-khung/loai-trum.mjs").href
+)) as { LOAI_TRUM: Record<string, { ve: (dong: string, k: number) => Khung }> };
 
 describe("khoảnh khắc của trùm", () => {
   let out: string;
@@ -102,7 +116,7 @@ describe("khoảnh khắc của trùm", () => {
             if (p[i]! > 60 && q[i]! > 60) giao++;
             if (p[i]! > 60 || q[i]! > 60) hop++;
           }
-          return t + giao / hop / 8;
+          return t + giao / hop / khung.get(a)!.length;
         }, 0);
         expect(tb, `${a} / ${b}`).toBeLessThan(0.6);
       }
@@ -111,7 +125,11 @@ describe("khoảnh khắc của trùm", () => {
   it("xuất hiện: dựng cao từ đất, cuối lượt chỗ thân trùm trống để thấy trùm", () => {
     for (const ma of ["KT-01", "KT-04", "KT-07", "KT-10", "KT-13", "KT-16", "KT-19", "KT-22"]) {
       const F = khung.get(ma)!;
-      if (ma !== "KT-07" && ma !== "KT-16") expect(phu(F[0]!, 0, 0, 152, 75), ma).toBe(0); // khung đầu chưa dựng cao (họ Sói mở bằng trăng, họ Viên bằng đá rơi)
+      // họ Sói mở bằng trăng, họ Viên bằng đá rơi: hai tờ này không dựng từ đất
+      if (ma !== "KT-07" && ma !== "KT-16") {
+        expect(phu(F[0]!, 0, 0, 152, ma === "KT-13" ? 75 : 90), ma).toBe(0); // khung đầu chưa dựng cao (hồ hoả của KT-13 bay lơ lửng)
+        expect(phu(F[3]!, 0, 0, 152, 60), ma).toBeGreaterThan(100); // giữa lượt vẫn còn dựng
+      }
       expect(Math.max(...F.slice(1, 5).map((f) => phu(f, 0, 0, 152, 60))), ma).toBeGreaterThan(300);
       expect(phu(F[7]!, 46, 50, 106, 112) / (60 * 62), ma).toBeLessThan(0.05);
     }
@@ -326,5 +344,45 @@ describe("khoảnh khắc của trùm", () => {
     };
     expect(xa(2)).toBeGreaterThan(10);
     expect(xa(5)).toBeGreaterThan(xa(2) + 15);
+  });
+
+  it("bảng loại quái -> họ: mọi trùm trong BOSSES có đúng một chỗ, mã tờ đúng họ đúng thứ tự", () => {
+    const co = Object.values(HO_TRUM).flatMap((h) => Object.keys(h.trum));
+    expect([...co, ...TRUM_CHUA_CO].sort()).toEqual(BOSSES.map((b) => b.kind).sort());
+    expect(Object.values(HO_TRUM).flatMap((h) => h.the)).toEqual(MA);
+    for (const h of Object.values(HO_TRUM))
+      expect(h.the.map((ma) => KHOANH_KHAC[ma]!.ten)).toEqual(
+        ["xuất hiện", "chuyển pha", "gục"].map((k) => `${h.ten}: ${k}`),
+      );
+  });
+
+  it("bảng loại quái -> họ: cỡ thân khớp hình trùm, khung lộ diện là lúc màn che dày rồi mở ra", () => {
+    for (const h of Object.values(HO_TRUM))
+      for (const [loai, { than, phong }] of Object.entries(h.trum)) {
+        const b = LOAI_TRUM[loai]!.ve("tho", 0);
+        const diem: [number, number][] = [];
+        for (let y = 0; y < b.h; y++)
+          for (let x = 0; x < b.w; x++) if (b.data[(y * b.w + x) * 4 + 3]! > 200) diem.push([x, y]);
+        const [X, Y] = [diem.map((d) => d[0]), diem.map((d) => d[1])];
+        const day = Math.max(...Y);
+        expect([Math.max(...X) - Math.min(...X) + 1, day - Math.min(...Y) + 1], loai).toEqual(than);
+        expect(phong, loai).toBe(than[0] > 110 || than[1] > 100 ? 1.5 : 1);
+        // phần thân bị che ở từng khung của tờ xuất hiện, chân trùm đặt đúng neo
+        const v = KHOANH_KHAC[h.the[0]]!;
+        const che = khung.get(h.the[0])!.map((f) => {
+          let n = 0;
+          for (const [x, y] of diem) {
+            const u = Math.floor(v.neo[0] + (x - b.w / 2) / phong);
+            const w = Math.floor(v.neo[1] + (y - day) / phong);
+            if (u >= 0 && w >= 0 && u < f.w && f.data[(w * f.w + u) * 4 + 3]! > 140) n++;
+          }
+          return n / diem.length;
+        });
+        const lo = h.lo_dien;
+        const nhan = `${loai}: ${che.map((c) => c.toFixed(2)).join(" ")}`;
+        expect(che[lo]!, nhan).toBeGreaterThan(0.5);
+        expect(che[lo]!, nhan).toBeGreaterThan(Math.max(...che) - 0.2);
+        expect(che[lo + 1]!, nhan).toBeLessThan(che[lo]!);
+      }
   });
 });
