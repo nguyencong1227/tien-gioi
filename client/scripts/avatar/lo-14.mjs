@@ -6,7 +6,7 @@ import { canhDau, dong, dungTrenDau } from "./lo-13.mjs";
 const { LIP, MAIN, SUB, GOLD, WHITE, GRIP } = RAMP;
 
 /** Kiểu tóc có hình dựng trên đỉnh; `lung` = hình riêng khi nhìn sau lưng. */
-const kieu = (hinh, v, lung = hinh) => ({
+export const kieu = (hinh, v, lung = hinh) => ({
   bui: null,
   sau(k, dir) {
     if (dir === "up") dungTrenDau(k, dir, lung, v, 2);
@@ -127,7 +127,7 @@ export const MAT_LO_14 = {
       for (let x = a - 2; x <= b + 2; x++)
         for (let j = -1; j <= 1; j++) {
           const e = Math.min(x - a + 2, b + 2 - x);
-          if (e === 0 && j > 0) continue;
+          if (j > 0 && e !== 1) continue; // hàng dưới chỉ còn hai khoé, chừa da ở cằm (B: mảng trắng kín cằm giống râu bạc)
           c.cham(x, c.my + j, ...(j === 0 && e > 0 ? [LIP, 3] : [WHITE, j > 0 ? 1 : 0]));
         }
       // nhìn ngang mũi sát mắt nên chỉ tô chót mũi
