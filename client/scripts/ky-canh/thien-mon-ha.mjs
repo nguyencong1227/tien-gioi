@@ -1,31 +1,13 @@
 // Kỳ cảnh Thiên Môn Hạ (QUYET_DINH_M3 mục 104.3, 105; #2964): các vật đặt trên đảo bay, vẽ ở nửa cỡ (1 điểm = 2 px trong game) như cây và đá của cảnh quan.
 // Mặt đảo, vách và bóng do `client/src/gfx/ground/sky-island.ts` vẽ. Bố cục ở `client/src/gfx/ky-canh/thien-mon-ha.ts`.
 import { Tranh, bam, tron } from "../canh-quan/net.mjs";
+import { hop, may, vien } from "./net-chung.mjs";
 
 const DA = [0x3d4759, 0x5f6a7a, 0x7f8b9c, 0x9fabbb, 0xc3cedb, 0xe9eff6]; // đá lam nhạt, tối -> sáng
 const VANG = [0x6e4a1c, 0xa9752b, 0xd9a441, 0xf5cf6e, 0xfff1b8];
 const NGOI = [0x1c2f4a, 0x2a4a6d, 0x3a688f, 0x5a92b5, 0x9bcfe3]; // ngói lam ngọc
 const CUA = [0x16203a, 0x223256, 0x314a78, 0x4a6da0];
 const TUYET = [0xc9d6e4, 0xeef4fa, 0xffffff];
-const MUC = 0x141a2c;
-
-/** Viền sẫm quanh hình (chỗ trống kề điểm đặc). */
-function vien(t, c = MUC) {
-  const cho = [];
-  for (let y = 0; y < t.h; y++)
-    for (let x = 0; x < t.w; x++)
-      if (
-        !t.dac(x, y) &&
-        (t.dac(x - 1, y) || t.dac(x + 1, y) || t.dac(x, y - 1) || t.dac(x, y + 1))
-      )
-        cho.push([x, y]);
-  for (const [x, y] of cho) t.px(x, y, c);
-  return t;
-}
-function hop(t, x0, y0, x1, y1, to) {
-  for (let y = y0; y <= y1; y++)
-    for (let x = x0; x <= x1; x++) t.px(x, y, typeof to === "function" ? to(x, y) : to);
-}
 
 /** Mái cong: diềm mái ở `yMai`, nóc ở `yNoc`, đầu đao vểnh `venh` điểm, nóc rộng `noc` mỗi bên. */
 function mai(t, cx, nua, yMai, yNoc, venh, noc) {
@@ -216,19 +198,6 @@ function thac(w, h, pha, seed) {
   return t;
 }
 
-/** Mây: `cum` là các múi; đáy phẳng, tan mép dưới. */
-function may(w, h, cum, a) {
-  const t = new Tranh(w, h);
-  const R = [0xb7c9dc, 0xd3e0ec, 0xe9f1f8, 0xffffff];
-  t.khoi(cum, (x, y, s) => R[Math.min(3, Math.floor(s * 4.4))], { dinh: 1.6, day: 7 });
-  for (let y = 0; y < h; y++)
-    for (let x = 0; x < w; x++)
-      if (t.dac(x, y)) {
-        const d = Math.min(1, (h - 1 - y) / (h * 0.35));
-        t.px(x, y, t.mau(x, y), Math.round(255 * a * (0.35 + 0.65 * d)));
-      }
-  return t;
-}
 const mayNho = () =>
   may(
     48,
@@ -256,68 +225,115 @@ const mayLon = () =>
     0.85,
   );
 
-/** Một bậc mây: mặt trên phẳng và sáng để đứng được, viền vàng báo chỗ đặt chân. */
-function bacMay() {
-  const t = new Tranh(34, 18);
-  t.khoi(
+/** Cầu mây 2 x 2 ô: mọi điểm của 32 x 32 ở giữa đều đặc (chỗ đi được): mây cuộn nhiều lớp, ba bậc tròn viền vàng nổi trên mặt. Neo ở tâm. */
+function cauMay() {
+  const t = new Tranh(58, 60);
+  const R = [0x9fb4cb, 0xb4c6da, 0xcddcea, 0xe6eff7];
+  const to = (x, y, s) => R[Math.min(3, Math.floor(s * 4.4))];
+  for (let y = 14; y <= 45; y++) for (let x = 13; x <= 44; x++) t.px(x, y, R[2]);
+  // từ xa tới gần, mỗi hàng vài múi lệch nhau: mép ngoài lồi lõm, không thành hộp
+  const hang = [
     [
-      [8, 9, 5, 26, 9, 5],
-      [12, 12, 4.5],
-      [22, 12.5, 4],
+      13,
+      [
+        [17, 7],
+        [28, 9],
+        [40, 7.5],
+      ],
     ],
-    (x, y, s) => [0x9fb4cb, 0xb7c9dc, 0xd3e0ec, 0xf4f8fc][Math.min(3, Math.floor(s * 4.4))],
-  );
-  for (let y = 4; y <= 9; y++)
-    for (let x = 0; x < 34; x++) {
-      const r = ((x + 0.5 - 17) / 13) ** 2 + ((y + 0.5 - 7) / 3.4) ** 2;
-      if (r < 1) t.px(x, y, r > 0.62 ? VANG[3] : 0xffffff);
-    }
+    [
+      22,
+      [
+        [11, 7.5],
+        [24, 9],
+        [37, 9],
+        [47, 6.5],
+      ],
+    ],
+    [
+      31,
+      [
+        [13, 8.5],
+        [28, 9.5],
+        [44, 8.5],
+      ],
+    ],
+    [
+      40,
+      [
+        [10, 6.5],
+        [22, 9],
+        [36, 9.5],
+        [48, 6],
+      ],
+    ],
+    [
+      47,
+      [
+        [18, 6.5],
+        [30, 8],
+        [41, 6],
+      ],
+    ],
+  ];
+  for (const [y, mui] of hang) for (const [x, r] of mui) t.khoi([[x, y, r]], to, { day: 6 });
+  for (const [cx, cy] of [
+    [28, 17],
+    [30, 30],
+    [28, 43],
+  ])
+    for (let y = cy - 6; y <= cy + 6; y++)
+      for (let x = cx - 16; x <= cx + 16; x++) {
+        const r = Math.hypot((x + 0.5 - cx) / 15, (y + 0.5 - cy) / 5);
+        if (r < 1) t.px(x, y, r > 0.8 ? VANG[3] : r > 0.7 ? VANG[4] : 0xffffff);
+        else if (r < 1.16 && y > cy) t.px(x, y, R[0]);
+      }
   return vien(t, 0x6f86a3);
 }
 
-/** Cầu xích: ván gỗ treo giữa hai dây xích, võng ở giữa. `w` điểm. */
-function cauXich(w) {
-  const h = 34;
-  const t = new Tranh(w, h);
-  const vong = (x) => Math.sin((x / (w - 1)) * Math.PI) * 5;
-  const G = [0x3a2a20, 0x5d4431, 0x7c5d42, 0xa07c58];
-  const xich = (y0, sang) => {
-    for (let x = 0; x < w; x++) {
-      const y = Math.round(y0 + vong(x));
-      const m = x % 5;
-      if (m < 3) {
-        t.px(x, y - 1, DA[sang ? 4 : 3]);
-        t.px(x, y + 1, DA[1]);
-        if (m !== 1) t.px(x, y, DA[2]);
-      } else t.px(x, y, DA[sang ? 5 : 3]);
-    }
-  };
-  xich(4, false);
-  for (let x = 0; x < w; x++) {
-    const v = Math.round(vong(x));
-    const o = x % 6;
-    if (o === 5) continue;
-    const tam = Math.floor(x / 6);
-    const lech = bam(tam, 3) > 0.7 ? 1 : 0;
-    for (let y = 10 + lech; y <= 22 + lech; y++) {
-      let c = G[o === 0 ? 3 : o === 4 ? 1 : 2];
-      if ((y + tam * 3) % 7 === 0) c = G[1];
-      if (y === 22 + lech) c = G[0];
-      if (y === 10 + lech && bam(x, 7) > 0.4) c = TUYET[1];
-      t.px(x, y + v, c);
-    }
-    if (x % 18 === 2) {
-      for (let y = 5; y < 11; y++) t.px(x, y + v, DA[2]);
-      for (let y = 20; y < 27; y++) t.px(x, y + v, DA[3]);
-    }
+const GO = [0x3a2a20, 0x5d4431, 0x7c5d42, 0xa07c58];
+function xichNgang(t, y0, sang) {
+  for (let x = 0; x < t.w; x++) {
+    const y = Math.round(y0 + Math.sin((x / (t.w - 1)) * Math.PI) * 3);
+    const m = x % 5;
+    if (m < 3) {
+      t.px(x, y - 1, DA[sang ? 4 : 3]);
+      t.px(x, y + 1, DA[1]);
+      if (m !== 1) t.px(x, y, DA[2]);
+    } else t.px(x, y, DA[sang ? 5 : 3]);
   }
-  xich(27, true);
-  // cọc neo hai đầu
-  for (const x0 of [0, w - 5])
-    for (const y0 of [0, 21])
-      hop(t, x0, y0, x0 + 4, y0 + 12, (x, y) =>
-        y < y0 + 2 ? VANG[3] : y > y0 + 10 ? DA[1] : DA[4 - Math.min(3, x - x0)],
-      );
+}
+const coc = (t, x0, y0, h) =>
+  hop(t, x0, y0, x0 + 4, y0 + h, (x, y) =>
+    y < y0 + 2 ? VANG[3] : y > y0 + h - 2 ? DA[1] : DA[4 - Math.min(3, x - x0)],
+  );
+
+/** Cầu xích đi được: ván phủ kín 2 hàng ô (32 điểm), gối lên hai bờ; dây xích phía xa. Neo ở tâm mặt ván. */
+function cauXich(w) {
+  const t = new Tranh(w, 52);
+  const Y = 14; // mép trên mặt ván
+  xichNgang(t, 5, false);
+  for (let x = 0; x < w; x++) {
+    const o = x % 7;
+    const tam = Math.floor(x / 7);
+    for (let y = Y; y < Y + 32; y++) {
+      let c = GO[o === 0 ? 3 : o === 5 ? 1 : o === 6 ? 0 : 2];
+      if (o < 6 && (y + tam * 5) % 13 === 0) c = GO[1];
+      if (o < 6 && y < Y + 2 && bam(x, 7) > 0.35) c = TUYET[1];
+      if (o > 0 && o < 6 && (y === Y + 4 || y === Y + 27)) c = DA[o === 3 ? 4 : 1]; // xích luồn qua ván
+      t.px(x, y, c);
+    }
+    for (let y = Y + 32; y < Y + 35; y++) if (o < 6) t.px(x, y, GO[0]);
+  }
+  for (const x0 of [0, w - 5]) coc(t, x0, 0, 15);
+  return vien(t);
+}
+/** Lan can xích phía gần: vẽ TRƯỚC người đi trên cầu. Neo ở giữa mép dưới mặt ván. */
+function lanCau(w) {
+  const t = new Tranh(w, 22);
+  xichNgang(t, 7, true);
+  for (let x = 12; x < w - 8; x += 14) for (let y = 11; y < 16; y++) t.px(x, y, DA[3]);
+  for (const x0 of [0, w - 5]) coc(t, x0, 1, 18);
   return vien(t);
 }
 
@@ -352,34 +368,6 @@ function xichTreo(w, y0, y1, v) {
   return vien(t);
 }
 
-/** Trận truyền tống trên mặt đảo: `pha` 0..3, các vạch chạy quanh vòng. */
-function tran(pha) {
-  const W = 52;
-  const H = 36;
-  const t = new Tranh(W, H);
-  const L = [0x2a6f8f, 0x4fb3cf, 0x9be8f2, 0xffffff];
-  for (let y = 0; y < H; y++)
-    for (let x = 0; x < W; x++) {
-      const dx = (x + 0.5 - W / 2) / (W / 2 - 1);
-      const dy = (y + 0.5 - H / 2) / (H / 2 - 1);
-      const r = Math.hypot(dx, dy);
-      if (r > 1) continue;
-      const g = (Math.atan2(dy, dx) / (Math.PI * 2) + 1) % 1;
-      let c = r > 0.93 ? DA[1] : r > 0.8 ? DA[4] : r > 0.76 ? DA[1] : DA[2];
-      if (r > 0.8 && r <= 0.93 && Math.floor(g * 24) % 6 === 5) c = VANG[3];
-      const o = Math.floor(g * 16);
-      if (r > 0.56 && r <= 0.7)
-        c = (o - pha + 16) % 4 === 0 ? L[3] : (o - pha + 16) % 4 === 1 ? L[2] : L[0];
-      // hình vuông xoay lồng nhau
-      const q = Math.abs(dx) + Math.abs(dy);
-      const v = Math.max(Math.abs(dx), Math.abs(dy));
-      if (r <= 0.56) c = Math.abs(q - 0.5) < 0.06 || Math.abs(v - 0.36) < 0.05 ? L[2] : DA[1];
-      if (r < 0.16) c = pha % 2 ? L[3] : L[2];
-      t.px(x, y, c);
-    }
-  return t;
-}
-
 /** Vầng sáng sau cổng: đĩa mờ dần theo nấc (hoà trộn cộng sáng trong game). */
 function vangSang() {
   const t = new Tranh(168, 168);
@@ -400,12 +388,13 @@ function vangSang() {
 export const VAT = {
   cong: { khung: [0, 0.5, 1].map(congTroi), neo: [62, 109] },
   vang: { khung: [vangSang()], neo: [84, 84] },
-  thac_lon: { khung: [0, 1, 2, 3, 4, 5].map((p) => thac(26, 86, p, 1)), neo: [13, 0] },
+  thac_lon: { khung: [0, 1, 2, 3, 4, 5].map((p) => thac(26, 46, p, 1)), neo: [13, 0] },
   thac_nho: { khung: [0, 1, 2, 3, 4, 5].map((p) => thac(12, 60, p, 7)), neo: [6, 0] },
   may_lon: { khung: [mayLon()], neo: [52, 20] },
   may_nho: { khung: [mayNho()], neo: [24, 12] },
-  bac_may: { khung: [bacMay()], neo: [17, 7] },
-  cau: { khung: [cauXich(66)], neo: [0, 16] },
+  cau: { khung: [cauXich(44)], neo: [22, 30] },
+  cau_lan: { khung: [lanCau(44)], neo: [22, 14] },
+  cau_may: { khung: [cauMay()], neo: [29, 30] },
+  thac_vua: { khung: [0, 1, 2, 3, 4, 5].map((p) => thac(12, 42, p, 4)), neo: [6, 0] },
   xich: { khung: [xichTreo(54, 0, 72, 4)], neo: [3, 3] },
-  tran: { khung: [0, 1, 2, 3].map(tran), neo: [26, 18] },
 };

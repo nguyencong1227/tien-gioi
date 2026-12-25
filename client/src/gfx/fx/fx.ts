@@ -44,6 +44,8 @@ export interface FxStats {
   floatsActive: number;
   floatsDropped: number;
   floatsCreated: number;
+  /** Số emitter đã tạo và còn giữ (tạo ở lần phát đầu, trần `FX_MAX_EMITTERS`); `leak-test` dùng */
+  emitters: number;
 }
 
 /** Hình thay thế của một công thức (vd hạt thời tiết tự làm): texture riêng, vẫn qua đúng ngân sách như mọi công thức. */
@@ -290,6 +292,7 @@ export function createFxSystem(scene: Phaser.Scene, deps: FxDeps): FxSystem {
         floatsActive: floats.activeCount,
         floatsDropped: floats.dropped,
         floatsCreated: floats.createdCount,
+        emitters: emitters.size,
       };
     },
 
