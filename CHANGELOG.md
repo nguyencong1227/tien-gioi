@@ -17,6 +17,9 @@
 - **Chín kinh quyển mới có hình tự làm (B, #2840 phần VP; người dùng duyệt 25/12, mục 102.2):** Thi Hống Công, Tử Trúc Kiếm Kinh, Khô Vinh Vạn Mộc Kinh, Thiên Lôi Chính Pháp, Vạn Hồn Chú, Khai Thiên Quyền, Huyền Hồn Kinh, Hư Mộ Kinh, Minh Không Quyết (VP-265..273) hiện bằng bìa sách khâu chỉ theo hệ, cùng khung với các kinh quyển trước, thay hình nền cũ trong túi đồ, cửa hàng và rơi đồ.
 - **Con trỏ chuột kiếm ngọc (B, #2840 phần UI-05; người dùng duyệt 25/12, mục 102.2):** trên máy tính có chuột, con trỏ là thanh kiếm 32x32, mũi kiếm là điểm bấm: thép lam khi thường, rực vàng khi rê lên nút / mục bấm được, xỉn kèm vòng cấm đỏ khi không bấm được; ô nhập chữ vẫn là con trỏ chữ I. Máy cảm ứng giữ nguyên. Ba hình do `gen-assets.mjs` sinh vào `assets/cursor/`, mọi `cursor:` trong CSS đi qua ba biến `--con-tro-*` (đổi hình chỉ sửa một chỗ).
 
+### Máy chủ
+- **Gửi tầng chiêu khi dùng chiêu (K, #2887; người chơi chưa thấy đổi):** tin `fx` `cast` thêm `lv` (1..6, trường tuỳ chọn, không tăng `PROTOCOL_VERSION`), chỉ tới người trong vùng nhìn, để client vẽ chiêu tầng cao hào nhoáng hơn (`docs/THANG_HAO_NHOANG.md`).
+
 ### Client
 - **Hiệu ứng riêng cho chiêu trùm, lô 1, chờ duyệt (N, `Refs #2894`, mục 100.4; người chơi CHƯA thấy đổi):** thẻ CT-01..06, bốn chiêu của Xích Mãng (quất đuôi, phun độc, cuộn mình, gọi rắn con) và hai chiêu của Thanh Xà (quật đuôi, xà xung); vẽ đúng tầm đòn thật. Ảnh: `docs/screenshots/tu-lam/CT-01-06-trum-ran.webp`.
 - **Hình cho thang hào nhoáng của chiêu, chờ duyệt (I, #2842; người chơi CHƯA thấy đổi):** thẻ BC-01..10 chiếu cùng một chiêu ở năm bậc cho từng hệ; bậc cao thêm quầng, vành, dư ảnh, trận dưới chân, chớp và đáp đòn thứ hai, tầm đánh không đổi. Ảnh: `docs/screenshots/tu-lam/BC-thang-bac.webp`.
