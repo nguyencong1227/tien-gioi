@@ -20,8 +20,8 @@ function dan(f, R, x, y, mau) {
     }),
   );
 }
-/** Một khung: dán các lớp `[bản đồ, x, y]` rồi viền ngoài 1 px màu `vien`. */
-function khung(lop, mau, vien) {
+/** Một khung: dán các lớp `[bản đồ, x, y]` rồi viền ngoài 1 px màu `vien`; `lung`: màu viền phía trên (thân tối cần tách khỏi đất tối). */
+function khung(lop, mau, vien, lung = vien) {
   const f = new Array(RONG * CAO).fill(null);
   for (const [R, x, y] of lop) dan(f, R, x, y, mau);
   const s = new Surface(RONG, CAO);
@@ -35,7 +35,7 @@ function khung(lop, mau, vien) {
       (f[i - RONG] ?? null) !== null ||
       (f[i + RONG] ?? null) !== null
     )
-      dat(i, vien);
+      dat(i, (f[i + RONG] ?? null) !== null && (f[i - RONG] ?? null) === null ? lung : vien);
   });
   return s;
 }
@@ -293,7 +293,7 @@ const thanLan = (k) => {
 };
 
 const NGAY = "2026-12-25";
-const loai = (ten, vung, ve, mau, vien, ms, di, chu_thich) => ({
+const loai = (ten, vung, ve, mau, vien, ms, di, chu_thich, lung) => ({
   ten,
   vung,
   w: RONG,
@@ -306,7 +306,7 @@ const loai = (ten, vung, ve, mau, vien, ms, di, chu_thich) => ({
     { ten: "nghỉ", khung: 4, ms: ms[0], lap: true },
     { ten: di, khung: 4, ms: ms[1], lap: true },
   ],
-  ve: (k) => khung(ve(k), mau, vien),
+  ve: (k) => khung(ve(k), mau, vien, lung),
 });
 
 /** Mã -> loài. `vung`: id bản đồ dự kiến có loài này. */
@@ -340,6 +340,7 @@ export const SINH_VAT = {
     [340, 100],
     "bay",
     "Quạ đen đứng, kêu, cúi mổ; giật mình thì vỗ cánh bay. Dự kiến ở Hắc Phong, Kiếm Trạch, Uy Vân.",
+    0x8c9cc4,
   ),
   "SV-04": loai(
     "Sinh vật nền: thỏ tuyết",

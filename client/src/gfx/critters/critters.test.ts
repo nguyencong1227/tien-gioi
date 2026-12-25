@@ -91,6 +91,11 @@ describe("chỗ ở", () => {
     },
   );
 
+  it("thỏ tuyết không ở bản đồ có quái Linh Thố (khỏi nhầm cảnh với quái)", () => {
+    for (const id of CRITTER_ROWS[rowOf("SV-04")]!.maps)
+      expect(getMap(id)!.monsterCapOf("tho")).toBe(0);
+  });
+
   it("cua chỉ ở gần nước", () => {
     const map = getMap("trieu_khu")!;
     for (const h of homes("trieu_khu")) {
