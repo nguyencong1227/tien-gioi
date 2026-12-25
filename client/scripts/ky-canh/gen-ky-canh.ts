@@ -20,6 +20,11 @@ import { O_CHU, type Cau, type Dao, type Vat } from "./bo-cuc";
 import * as amSuong from "./bo-cuc-am-suong";
 import * as hacPhong from "./bo-cuc-hac-phong";
 import * as hanVan from "./bo-cuc-han-van";
+import * as hoLamHai from "./bo-cuc-ho-lam-hai";
+import * as maXaHoang from "./bo-cuc-ma-xa-hoang";
+import * as uHungLinh from "./bo-cuc-u-hung-linh";
+import * as lietHoHoang from "./bo-cuc-liet-ho-hoang";
+import * as linhVienSon from "./bo-cuc-linh-vien-son";
 import * as kiemTrach from "./bo-cuc-kiem-trach";
 import * as lacHa from "./bo-cuc-lac-ha";
 import * as langHoang from "./bo-cuc-lang-hoang";
@@ -30,6 +35,11 @@ import * as uyVan from "./bo-cuc-uy-van";
 import { VAT as VAT_AM_SUONG } from "./am-suong.mjs";
 import { VAT as VAT_HAC_PHONG } from "./hac-phong.mjs";
 import { VAT as VAT_HAN_VAN } from "./han-van.mjs";
+import { VAT as VAT_HO_LAM_HAI } from "./ho-lam-hai.mjs";
+import { VAT as VAT_MA_XA_HOANG } from "./ma-xa-hoang.mjs";
+import { VAT as VAT_U_HUNG_LINH } from "./u-hung-linh.mjs";
+import { VAT as VAT_LIET_HO_HOANG } from "./liet-ho-hoang.mjs";
+import { VAT as VAT_LINH_VIEN_SON } from "./linh-vien-son.mjs";
 import { VAT as VAT_KIEM_TRACH } from "./kiem-trach.mjs";
 import { VAT as VAT_LAC_HA } from "./lac-ha.mjs";
 import { VAT as VAT_LANG_HOANG } from "./lang-hoang.mjs";
@@ -61,6 +71,11 @@ export const BAN_DO: Readonly<Record<string, BanDo>> = {
   hac_phong: { ...hacPhong, VAT: VAT_HAC_PHONG },
   am_suong: { ...amSuong, VAT: VAT_AM_SUONG },
   han_van: { ...hanVan, VAT: VAT_HAN_VAN },
+  ho_lam_hai: { ...hoLamHai, VAT: VAT_HO_LAM_HAI },
+  ma_xa_hoang: { ...maXaHoang, VAT: VAT_MA_XA_HOANG },
+  u_hung_linh: { ...uHungLinh, VAT: VAT_U_HUNG_LINH },
+  liet_ho_hoang: { ...lietHoHoang, VAT: VAT_LIET_HO_HOANG },
+  linh_vien_son: { ...linhVienSon, VAT: VAT_LINH_VIEN_SON },
   lang_hoang: { ...langHoang, VAT: VAT_LANG_HOANG },
 };
 const RONG = 512;

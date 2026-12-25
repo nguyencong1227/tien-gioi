@@ -2,6 +2,7 @@
 import { bam } from "../canh-quan/net.mjs";
 import { hop, vien } from "./net-chung.mjs";
 import {
+  chuong,
   coPhuon,
   DA,
   denLong,
@@ -10,7 +11,6 @@ import {
   GO,
   hoaDan,
   khung,
-  LAM,
   loRen,
   MUC,
   N,
@@ -32,40 +32,6 @@ const hoaTuyet = (x, y) =>
     const a = Math.abs(((((Math.atan2(dy, dx) / TAU) * 6 + 6.5) % 1) - 0.5) * r);
     return r < 4.8 && a < 0.55;
   });
-
-/** Chuông đồng treo khung gỗ, lắc nhẹ. */
-function chuong(k) {
-  const t = to(48, 66);
-  for (const x of [5, 39]) {
-    hop(t, x, 12, x + 3, 60, (a) => GO[a === x ? 3 : a < x + 2 ? 2 : 1]);
-    hop(t, x - 2, 59, x + 5, 62, (a, y) => DA[y === 59 ? 4 : a < x + 1 ? 3 : 1]);
-  }
-  hop(t, 2, 14, 45, 17, (x, y) => GO[y === 14 ? 4 : y === 17 ? 1 : 2]);
-  for (let i = 0; i < 5; i++)
-    hop(t, 5 - i, 6 + i, 42 + i, 6 + i, (x) => LAM[i === 4 ? 0 : x % 4 === 0 ? 0 : i < 2 ? 2 : 1]);
-  const g = Math.sin((k / N) * TAU) * 0.11;
-  for (let y = 0; y < 34; y += 0.5)
-    for (let x = -13; x <= 13; x += 0.5) {
-      let c = null;
-      const w = y < 5 ? 0 : y < 9 ? 5 + (y - 5) * 0.9 : 8.6 + ((y - 9) / 20) ** 3 * 3.4;
-      if (y < 5) c = Math.abs(x) < 1.6 && (y < 2 || Math.abs(x) > 0.6) ? DA[2] : null;
-      else if (y < 29 && Math.abs(x) <= w) {
-        const u = x / w;
-        const dai = (y > 13 && y < 14.6) || (y > 21 && y < 22.6) || y > 27;
-        const num = y > 16 && y < 20 && Math.abs(Math.abs(x) - 5) < 1.5; // hai núm tròn
-        c =
-          DONG[
-            Math.max(
-              0,
-              Math.min(4, Math.round((u < -0.3 ? 2.6 : u < 0.35 ? 2 : 1) + (dai || num ? 1 : 0))),
-            )
-          ];
-      } else if (y >= 29 && y < 32 && Math.abs(x) < 1.6) c = DONG[1];
-      if (c !== null)
-        t.px(23.5 + x * Math.cos(g) - y * Math.sin(g), 17 + y * Math.cos(g) + x * Math.sin(g), c);
-    }
-  return vien(phu(t), MUC);
-}
 
 /** Dây cờ gió: hai cột, dây võng treo bảy lá cờ tam giác phấp phới. */
 function dayCo(k) {
@@ -115,7 +81,7 @@ export const VAT = {
   den_long: { khung: khung((k) => denLong(k, { MAI: BANG, phu })), neo: [10, 59] },
   co_phuon: { khung: khung((k) => coPhuon(k, { R: BANG, van: hoaTuyet, phu })), neo: [6, 71] },
   day_co: { khung: khung(dayCo), neo: [38, 56] },
-  chuong: { khung: khung(chuong), neo: [23, 62] },
+  chuong: { khung: khung((k) => chuong(k, { phu })), neo: [23, 62] },
   hoa_dan: { khung: khung((k) => hoaDan(k, { gio: 0.25, phu })), neo: [17, 55] },
   lo_ren: { khung: khung((k) => loRen(k, { phu })), neo: [30, 67] },
   sap_long: { khung: khung((k) => sap(k, BANG, daThu, { phu })), neo: [29, 54] },
