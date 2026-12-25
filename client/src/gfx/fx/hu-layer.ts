@@ -105,6 +105,11 @@ export class HuLayer {
   /** Phát hình của một lần dùng chiêu. `true` = đã phát sprite (hạt hiện có vẫn do mã gọi quyết định). */
   play(a: HuPlayArgs): boolean {
     if (!isHuImmediate(a.shape)) return false;
+    // giảm chuyển động: KHÔNG phát và KHÔNG xin tải tờ (tải một tờ không bao giờ được phát chỉ tốn băng thông và chỗ trong kho), như `prefetch` (A góp ý ở #2918)
+    if (this.d.reduced()) {
+      this.limited++;
+      return false;
+    }
     const tex = this.d.textures.get(a.skill);
     if (!tex) {
       // chưa nạp (hoặc chưa biết có hình không): xin, của mình ưu tiên hơn; lần dùng SAU mới có hình. `request` tự bỏ qua chiêu không có tờ và tự tải manifest lười
@@ -167,6 +172,10 @@ export class HuLayer {
    * `true` = đã phát: mã gọi KHÔNG vẽ đạn bằng Graphics nữa. `false` (tờ chưa sẵn, thiếu pha bay / trúng, giảm chuyển động, đủ hình của người khác) thì mã gọi giữ đạn hiện có.
    */
   playBolt(a: HuBoltArgs): boolean {
+    if (this.d.reduced()) {
+      this.limited++;
+      return false;
+    }
     const tex = this.d.textures.get(a.skill);
     if (!tex) {
       this.d.textures.request(a.skill, a.mine ? HU_PRIO_OWN : HU_PRIO_OTHER);
