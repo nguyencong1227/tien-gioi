@@ -1,5 +1,6 @@
 // Hiệu ứng CHIÊU TRÙM lô 8 (#2894, mục 100.4): bốn chiêu của Trầm Uyên Lão Giao (đá cổ, rêu, dấu khắc sáng) và bốn chiêu của Long Huyết Giao Vương (long huyết, vảy vàng, san hô máu).
 // Hai trùm trùng tên ba chiêu nên cố ý khác hẳn dáng. Không vẽ thân trùm, không ra ngoài tầm thật ở `BOSSES`.
+import { LONG_TUC_MOI, SONG_GIAO_MOI } from "./ct-rong-ran-2.mjs";
 import { Man, bam, cong, cung, doi, giot, mang, net, nhieu } from "./but.mjs";
 import { DO, bui, manh, the, thanRan, xenLan, xenNon, xenTron } from "./ct-but.mjs";
 
@@ -418,7 +419,8 @@ const NUOC = {
 };
 
 /** CT-49 Hàn Triều Phúc Hải (Giao Vương): hai con giao, một nước một máu, bện nhau như thừng lao thẳng; cuối đường nổ thành hoa nước đỏ. */
-function songGiaoBen(k) {
+/** `giaoMoi(m, k, {X, duoi, mo})`: bản U thay hai con giao (`ct-rong-ran-2.mjs`); bỏ trống là bản T. */
+function songGiaoBen(k, giaoMoi = null) {
   const m = new Man(254, 60);
   const [nx, ny] = [2, 30];
   const X = [30, 78, 122, 186, 236, 236, 236, 236][k];
@@ -434,7 +436,8 @@ function songGiaoBen(k) {
     });
     net(m, L, (t) => 0.6 + 1.7 * sin(PI * t), [[0, s < 0 ? NUOC.vua : H.vua, 190]], mo);
   }
-  if (k <= 5) {
+  if (giaoMoi) giaoMoi(m, k, { X, duoi, mo });
+  else if (k <= 5) {
     const N = 90;
     const than = (s) =>
       Array.from({ length: N + 1 }, (_, i) => {
@@ -521,8 +524,19 @@ function songGiaoBen(k) {
   return m;
 }
 
+/** Xén mọi điểm ra ngoài vành trúng của CT-50. */
+function xenVanh(m, n) {
+  for (let y = 0; y < 244; y++)
+    for (let x = 0; x < 244; x++) {
+      const d = hypot(x + 0.5 - n, y + 0.5 - n);
+      if (d < 35.5 || d > 119.5) m.data[(y * 244 + x) * 4 + 3] = 0;
+    }
+  return m;
+}
+
 /** CT-50 Long Tức Phúc Hải: con giao máu khổng lồ bơi quấn quanh vành vùng, xoáy từ trong ra ngoài, kéo theo sóng bọt; lòng vòng để trống. */
-function longTuc(k) {
+/** `longMoi(m, k, {quay, sai, mo})`: bản U thay con giao (`ct-rong-ran-2.mjs`); bỏ trống là bản T. */
+function longTuc(k, longMoi = null) {
   const m = new Man(244, 244);
   const n = 122;
   const mo = [1, 1, 1, 0.72, 0.3][k];
@@ -554,6 +568,7 @@ function longTuc(k) {
       mo,
     );
   }
+  if (longMoi) return xenVanh(longMoi(m, k, { quay, sai, mo }), n);
   const N = 84;
   const than = Array.from({ length: N + 1 }, (_, i) => {
     const t = i / N; // 0 đuôi .. 1 đầu
@@ -593,12 +608,7 @@ function longTuc(k) {
   const [p, q] = [than[N], than[N - 3]];
   const g = atan2(p[1] - q[1], p[0] - q[0]);
   dauGiao(m, ...doi(...p, g, 17), g, 1.25, MAU, 255 * mo);
-  for (let y = 0; y < 244; y++)
-    for (let x = 0; x < 244; x++) {
-      const d = hypot(x + 0.5 - n, y + 0.5 - n);
-      if (d < 35.5 || d > 119.5) m.data[(y * 244 + x) * 4 + 3] = 0;
-    }
-  return m;
+  return xenVanh(m, n);
 }
 
 /** CT-51 Giao Long Ngâm (Giao Vương): tiếng ngâm rung thành ba vòng sóng, mỗi vòng hai sợi máu và vàng bện ngược pha, hạt ngọc ở chỗ giao. */
@@ -816,7 +826,7 @@ export const CT_GIAO_LONG = {
     songGiaoBen,
     "Long Huyết Giao Vương: Hàn Triều Phúc Hải (line)",
     "hai con giao, một nước một máu, bện nhau như thừng lao thẳng, cuối đường nổ tung (vẽ nửa cỡ)",
-    { ti_le: 2 },
+    { ti_le: 2, u: SONG_GIAO_MOI((k, giao) => songGiaoBen(k, giao)) },
   ),
   "CT-50": the(
     GV,
@@ -828,7 +838,7 @@ export const CT_GIAO_LONG = {
     longTuc,
     "Long Huyết Giao Vương: Long Tức Phúc Hải (ring)",
     "con giao máu khổng lồ bơi quấn quanh vành vùng kéo theo sóng bọt, lòng vòng để trống",
-    { ti_le: 2 },
+    { ti_le: 2, u: LONG_TUC_MOI((k, long) => longTuc(k, long)) },
   ),
   "CT-51": the(
     GV,

@@ -1,12 +1,23 @@
 // Áo choàng ngoại trang (ô `cloak`, #2001 L3): lớp RIÊNG cùng lưới khung với y phục. Mỗi mã một dòng số; bảng màu riêng `CHOANG_MAU` (không theo màu áo).
 // Lớp nằm ngay TRÊN y phục và dưới mặt + tóc ở cả ba hướng: nhìn trước là choàng khoác vai mở giữa, nhìn ngang phủ vai + lưng, nhìn sau phủ kín lưng.
-import { drawHand, drawHead, HOLE, Layer, lerp, PART, RAMP } from "./layers.mjs";
+import {
+  drawHand,
+  drawHead,
+  HOLE,
+  khungNet,
+  laGocCheo,
+  Layer,
+  lerp,
+  PART,
+  RAMP,
+} from "./layers.mjs";
 import { CHOANG_SHOP } from "./shop.mjs";
 import { CHOANG_TP2 } from "./trang-phuc-2.mjs";
 import { CHOANG_TP3 } from "./trang-phuc-3.mjs";
 import { CHOANG_TP4 } from "./trang-phuc-4.mjs";
 import { CHOANG_TP5 } from "./trang-phuc-5.mjs";
 import { CHOANG_TP6 } from "./trang-phuc-6.mjs";
+import { CHOANG_TP7 } from "./trang-phuc-7.mjs";
 
 /**
  * - `dai`: gấu cách mặt đất bao nhiêu phần chiều dài chân (0 = chấm đất)
@@ -33,7 +44,8 @@ export function choangLayer(S, J, ma) {
     CHOANG_TP3[ma] ??
     CHOANG_TP4[ma] ??
     CHOANG_TP5[ma] ??
-    CHOANG_TP6[ma];
+    CHOANG_TP6[ma] ??
+    CHOANG_TP7[ma];
   const L = new Layer(S.W, S.H);
   const k = S.W / 48;
   const ngang = J.dir === "right";
@@ -43,17 +55,27 @@ export function choangLayer(S, J, ma) {
   const buoc = Math.abs(J.legR.ankle.x - J.legL.ankle.x);
   const nhip = Math.sign(Math.round(J.legR.ankle.y - J.legL.ankle.y));
   const chan = S.thigh + S.shin;
-  const truoc = J.dir === "down";
+  const truoc = J.dir === "down" || J.dir === "down_right";
+  // hai góc chéo: bề ngang giữa vai và ngực, khe mở lệch về phía mặt quay, gấu bay về sau (bên trái) một nửa so với nhìn ngang
+  const cheo = laGocCheo(J.dir);
+  const nuaVai = cheo ? J.G.shHW * 0.62 + J.G.chestD * 0.42 : J.G.shHW;
   // ngồi xếp bằng nhìn từ trước: choàng rơi ra SAU gối, chỉ còn phần khoác vai
-  const xep = truoc && Math.abs(J.legL.knee.x - hong.x) > S.thigh * 0.7;
+  const xep =
+    truoc &&
+    (cheo
+      ? [J.legR, J.legL].every((c) => c.knee.y - hong.y < S.thigh * 0.5) // nhìn chéo: chạy cũng dang gối, nên xét gối có ngang hông không
+      : Math.abs(J.legL.knee.x - hong.x) > S.thigh * 0.7);
   const day = xep
     ? Math.round(hong.y)
     : Math.round(Math.min(S.ground - 1 - chan * C.dai, hong.y + chan * (1 - C.dai)));
   const cao = Math.max(1, day - vai.y);
   // `vat`: gấu áo của bộ động tác mới bay trễ, choàng phủ ngoài nên phải bay ít nhất bằng áo
   const vatSau = J.pose.vat?.sau ?? 0;
-  const vatLac = (J.pose.vat?.lac ?? 0) * (truoc ? -1 : 1);
-  const bay = ngang ? Math.min(9 * k + vatSau, 1.5 * k + buoc * 0.32 + vatSau) : 0;
+  const vatLac = cheo ? 0 : (J.pose.vat?.lac ?? 0) * (truoc ? -1 : 1);
+  const bay =
+    ngang || cheo
+      ? Math.min(9 * k + vatSau, 1.5 * k + buoc * 0.32 + vatSau) * (cheo ? 0.55 : 1)
+      : 0;
   // nhìn ngang: gấu choàng luôn trùm qua vạt áo của chân SAU
   const sau = Math.min(J.legR.ankle.x, J.legL.ankle.x) - 4.2 * k - vatSau - (J.pose.phu ? 1 : 0);
   const rows = [];
@@ -70,18 +92,23 @@ export function choangLayer(S, J, ma) {
       const lung = xg - J.G.chestD - lerp(0.8, 2.6 * k, Math.sqrt(t));
       lo = lerp(lung, Math.min(lung - bay, sau), td ** (J.pose.phu ? 0.55 : 0.9));
     } else {
-      const hw = J.G.shHW + lerp(0.8, C.xoe * k + Math.min(2.5, buoc * 0.1), t ** 0.8);
+      const hw = nuaVai + lerp(0.8, C.xoe * k + Math.min(2.5, buoc * 0.1), t ** 0.8);
       const lac = J.pose.vat ? vatLac * td : nhip * td * 1.2;
-      lo = xg - hw + lac;
-      hi = xg + hw + lac;
+      lo = xg - hw + lac - bay * td;
+      hi = xg + hw + lac - (cheo ? 1.2 * k * td : 0);
     }
     rows.push([y, Math.max(1, Math.round(lo)), Math.min(S.W - 2, Math.round(hi)), t]);
   }
+  // giữa khe mở khi nhìn chéo: đi theo mặt trước của thân
+  const N = khungNet(J);
+  const khe = (y) =>
+    lerp(N.shC.x, N.hipC.x, Math.max(0, Math.min(1, (y - vai.y) / Math.max(1, hong.y - vai.y))));
   for (const [y, lo, hi, t] of rows)
     for (let x = lo; x <= hi; x++) {
       // nhìn trước: hai vạt mở ở giữa, khe hẹp ở cổ rồi rộng dần
-      const giua = Math.abs(x + 0.5 - (lo + hi + 1) / 2);
-      if (truoc && giua < lerp(1.5, J.G.shHW + 0.6, Math.min(1, t * 1.7) ** 0.7)) continue;
+      const giua = Math.abs(x + 0.5 - (cheo ? khe(y) : (lo + hi + 1) / 2));
+      if (truoc && giua < lerp(1.5, nuaVai + (cheo ? -0.6 : 0.6), Math.min(1, t * 1.7) ** 0.7))
+        continue;
       const u = (x - lo) / Math.max(1, hi - lo);
       if (C.rach) {
         // gấu rách: răng cưa cao thấp xen nhau, tính theo bề ngang nên không trượt khi đi
@@ -97,8 +124,8 @@ export function choangLayer(S, J, ma) {
   const co = (x, y) => L.at(x, y) >= 0;
   if (C.vien) {
     // nhìn trước: viền chạy theo mép TRONG của hai vạt; nhìn ngang / sau: theo mép ngoài
-    const giua = Math.round(vai.x);
     const hoMep = (x, y) => {
+      const giua = Math.round(cheo ? khe(y) : vai.x);
       if (truoc) return !co(x + (x < giua ? 2 : -2), y);
       return !co(x - 2, y) || (!ngang && !co(x + 2, y));
     };
@@ -118,7 +145,7 @@ export function choangLayer(S, J, ma) {
           L.decal(x, y, dy % 2 ? RAMP.WHITE : RAMP.SUB, PART.CHOANG, 0);
       }
   // nét riêng của choàng đợt hai (`trang-phuc-2.mjs`)
-  C.ve?.(L, S, J, { rows, vai, hong, day });
+  C.ve?.(L, S, N, { rows, vai: cheo ? { ...vai, x: N.shC.x } : vai, hong: N.hipC, day });
   coAo(L, S, J, C, vai, ngang, truoc);
   // đầu, cẳng tay và bàn tay luôn ở NGOÀI choàng
   drawHead(L, S, J, HOLE);
@@ -126,7 +153,7 @@ export function choangLayer(S, J, ma) {
     [1, J.armR],
     [-1, J.armL],
   ]) {
-    if (ngang && side < 0) continue;
+    if ((ngang || J.dir === "up_right") && side < 0) continue; // tay phía xa khuất sau choàng
     if (J.dir !== "up")
       L.capsule(lech(A), A.hand, J.G.rArm + 1.4 * k, J.G.rArm + 2 * k, HOLE, 0, 60);
     drawHand(L, S, J, side, HOLE, 60);
@@ -143,7 +170,9 @@ const lech = (A) => ({
 
 /** Cổ áo choàng: vành lông trắng ôm vai, hoặc cổ dựng hai đầu nhọn. */
 function coAo(L, S, J, C, vai, ngang, truoc) {
-  const hw = ngang ? J.G.chestD + 1.6 : J.G.shHW + 1.4;
+  const hw = ngang
+    ? J.G.chestD + 1.6
+    : (laGocCheo(J.dir) ? J.G.shHW * 0.62 + J.G.chestD * 0.42 : J.G.shHW) + 1.4;
   const y0 = Math.round(vai.y);
   for (let x = Math.floor(vai.x - hw); x <= Math.ceil(vai.x + hw); x++) {
     const u = (x + 0.5 - vai.x) / hw;
@@ -156,7 +185,7 @@ function coAo(L, S, J, C, vai, ngang, truoc) {
     } else {
       // cao nhất ở khoảng 0,7 bề ngang (hai bên cổ)
       const c = Math.max(0, 1 - Math.abs(au - 0.68) / 0.34) * S.headR * 0.75;
-      if ((ngang && u > 0) || (truoc && au < 0.5)) continue;
+      if ((ngang && u > 0) || (truoc && Math.abs(u - (laGocCheo(J.dir) ? 0.3 : 0)) < 0.5)) continue;
       for (let y = Math.round(y0 - c); y <= y0 + 1; y++)
         L.put(x, y, y === Math.round(y0 - c) ? RAMP.SUB : RAMP.MAIN, 1, PART.VAI, -50);
     }

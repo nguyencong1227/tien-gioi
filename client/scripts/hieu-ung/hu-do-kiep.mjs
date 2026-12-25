@@ -1,6 +1,7 @@
 // HIỆU ỨNG RIÊNG TỪNG CHIÊU, 35 chiêu còn thiếu, LÔ 6 = lô cuối (#2870): một chiêu Đại Thừa + bốn chiêu Độ Kiếp, HU-124 .. HU-128.
 // Quy ước như `hu-luyen-hu.mjs`: không vẽ thân người trúng đòn, nền phủ rộng để trong, mỗi tờ <= 64 KiB. Tất định.
 // HU-125 tầm thật 140 px vẽ ở 0,85 tầm cho vừa trần 0,8 MB, game phóng lên.
+import { LOI_KIEP_MOI } from "./hu-rong-ran-2.mjs";
 import {
   bac3,
   bam,
@@ -529,7 +530,8 @@ function haoQuangChieuThe(k) {
 }
 
 /** HU-127 Lôi Kiếp Giáng Thế: đất hiện dấu tròn; một LÔI LONG tím trắng uốn mình lao từ trời xuống đúng dấu; đất nứt thành MẠNG NHỆN phát sáng, thân rồng tan thành sét vụn. */
-function loiKiepGiangThe(k) {
+/** `rongMoi(m, k)`: bản U thay con rồng (`hu-rong-ran-2.mjs`); bỏ trống là bản T. */
+function loiKiepGiangThe(k, rongMoi = null) {
   const m = new Man(146, 168);
   const [cx, cy, RX, RY] = [73, 130, 64, 31];
   const mo = [1, 1, 1, 1, 1, 0.95, 0.7, 0.32][k];
@@ -607,7 +609,8 @@ function loiKiepGiangThe(k) {
   // LÔI LONG: thân sin co dần từ trời xuống; đầu ở cuối đường
   const toi = [0, 0.36, 0.7, 1, 0, 0, 0, 0][k];
   const duoi = [0, 0, 0.02, 0.2, 1, 1, 1, 1][k];
-  if (toi) {
+  if (rongMoi) rongMoi(m, k);
+  else if (toi) {
     const T = Array.from({ length: 141 }, (_, i) => {
       const t = i / 140;
       return [
@@ -1011,6 +1014,7 @@ export const HU_DO_KIEP = {
     loiKiepGiangThe,
     "Lôi Kiếp Giáng Thế (Lôi, ground)",
     ": lôi long tím trắng uốn mình lao từ trời xuống đúng dấu, đất nứt thành mạng nhện phát sáng",
+    { u: LOI_KIEP_MOI((k, rong) => loiKiepGiangThe(k, rong)) },
   ),
   "HU-128": muc(
     150,

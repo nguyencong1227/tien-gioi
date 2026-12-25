@@ -2,6 +2,7 @@
 // Vẽ đúng 1:1 với tầm thật của `shape` ở `shared/src/bosses.ts`: không điểm nào ra ngoài vùng trúng (test canh), vùng rộng để trong
 // cho người chơi còn thấy đất, chỉ đặc ở chỗ đòn đang quét qua.
 // `neo` = chỗ trùm đứng (nón, lao) hoặc tâm vùng (vũng, chỗ quái con chui ra); hình quay mặt sang phải, game xoay theo hướng đòn.
+import { XA_XUNG_MOI } from "./ct-rong-ran.mjs";
 import { Man, bam, cong, cung, doi, em, gay, kep, mang, net, nhieu } from "./but.mjs";
 import { DAT, DO, bui, manh, thanRan, the, xenLan, xenNon } from "./ct-but.mjs";
 
@@ -591,7 +592,8 @@ function quatDuoiThanh(k) {
 }
 
 /** CT-06 Xà xung lao tới (Thanh Xà): đầu rắn lục bằng khí há nanh phóng thẳng, thân khí uốn sóng phía sau; cuối đường hai nanh khép lại cắn phập. */
-function xaXungLaoToi(k) {
+/** `ranMoi(m, k, song)`: bản U thay con rắn (`ct-rong-ran.mjs`); bỏ trống là bản T. */
+function xaXungLaoToi(k, ranMoi = null) {
   const m = new Man(156, 84);
   const [nx, ny] = [114, 42];
   const mo = [0.8, 1, 1, 1, 1, 1, 0.7, 0.34][k];
@@ -615,7 +617,7 @@ function xaXungLaoToi(k) {
       mo * lui,
     );
   // thân khí: vảy hiện rõ gần đầu rồi tan
-  if (k <= 5)
+  if (k <= 5 && !ranMoi)
     thanRan(m, L, (t) => 7 * (1 - t * 0.8), THANH, {
       vay: 6,
       troi: k * 3,
@@ -623,7 +625,8 @@ function xaXungLaoToi(k) {
     });
   // đầu rắn nhìn từ trên: tam giác hổ mang, mắt vàng hai bên, lưỡi chẻ, nanh
   const ha = [0.25, 0.7, 1, 1, 1, 0, 0, 0][k];
-  if (k <= 5) {
+  if (ranMoi) ranMoi(m, k, song);
+  else if (k <= 5) {
     const q = [0.7, 0.95, 1, 1, 1, 1][k];
     const X = (u) => nx + u * q;
     const Y = (v) => ny + v * q;
@@ -812,6 +815,6 @@ export const CT_RAN = {
     xaXungLaoToi,
     "Thanh Xà: Xà xung lao tới (charge)",
     "đầu rắn lục bằng khí há nanh phóng thẳng, thân uốn sóng phía sau, cuối đường hai nanh cắn phập",
-    { bam: true },
+    { bam: true, u: XA_XUNG_MOI((k, ran) => xaXungLaoToi(k, ran)) },
   ),
 };
