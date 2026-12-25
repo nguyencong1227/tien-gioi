@@ -441,6 +441,21 @@ describe("áo theo tên món tải lỗi thì lùi về hình cũ (#2378)", () =
     expect(calls).not.toContain(CU);
   });
 
+  it("tờ áo cũng cắt lề (#3007): tờ của món LẪN tờ theo bậc đang vẽ thay thế khi tờ của món lỗi (không thì áo thay thế tốn gấp bốn RAM)", async () => {
+    const a = kho();
+    const k1 = a.store.register(mac());
+    await flush();
+    expect(isCropped(a.store.assets(k1)!.images.outfit!)).toBe(true);
+    const b = kho();
+    b.loi.mon = true;
+    const k2 = b.store.register(mac());
+    await flush();
+    b.store.assets(k2); // tờ của món lỗi: bắt đầu nạp tờ theo bậc
+    await flush();
+    expect(b.calls).toContain(CU);
+    expect(isCropped(b.store.assets(k2)!.images.outfit!)).toBe(true);
+  });
+
   it.each(["mon", "nem"] as const)(
     "tờ của món hỏng (%s): nạp tờ theo bậc rồi vẽ ĐÚNG như người không có hình theo món, không ném, không hỏi lại dồn dập",
     async (kieu) => {

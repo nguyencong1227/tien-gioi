@@ -749,6 +749,47 @@ describe("composeFrameInto / composeFrame: hành vi", () => {
     }
   });
 
+  it("tờ CẮT LỀ (#3007) tràn khung cũng bị cắt ở mép khung y như RGBA: đích 3 x 3 khung giống từng byte, ô kề không dính điểm nào", () => {
+    const a = A();
+    const { w, h } = a.frame;
+    const T = a.headTile;
+    const side = a.weaponTile.side;
+    const rgba = {
+      hairBack: solid(2 * T.w, 3 * T.h, 0xff0000),
+      hairFront: solid(T.w, 3 * T.h, 0xff0000),
+      face: solid(T.w, 3 * T.h, 0xff0000),
+      weapon: solid(8 * side, side, 0xff0000),
+    };
+    const crop = {
+      hairBack: toStored(rgba.hairBack, { w: T.w, h: T.h }),
+      hairFront: toStored(rgba.hairFront, { w: T.w, h: T.h }),
+      face: toStored(rgba.face, { w: T.w, h: T.h }),
+      weapon: toStored(rgba.weapon, { w: side, h: side }),
+    };
+    for (const im of Object.values(crop)) expect(isCropped(im)).toBe(true);
+    for (const [dir, anim, f] of [
+      ["right", "slash", 2],
+      ["left", "slash", 2],
+      ["down", "walk", 0],
+      ["up", "idle", 1],
+      ["down", "die", 4],
+    ] as const) {
+      const want = solid(w * 3, h * 3, 0x123456);
+      const got = solid(w * 3, h * 3, 0x123456);
+      composeFrameInto(want, w, h, a, rgba, {}, dir, anim, f);
+      composeFrameInto(got, w, h, a, crop, {}, dir, anim, f);
+      expect(
+        Buffer.from(got.data.buffer).equals(Buffer.from(want.data.buffer)),
+        `${dir} ${anim} ${f}`,
+      ).toBe(true);
+      const bg = [0x12, 0x34, 0x56, 255].join();
+      for (let y = 0; y < got.h; y++)
+        for (let x = 0; x < got.w; x++)
+          if (x < w || x >= 2 * w || y < h || y >= 2 * h)
+            expect(px(got, x, y).join(), `${dir} ${anim} ${f}: (${x},${y}) ngoài khung`).toBe(bg);
+    }
+  });
+
   it("kiếm / đầu đặt sát MỌI mép khung (trên, dưới, trái, phải): vẫn cắt đúng ở khung, không tràn sang ô kề", () => {
     const raw = rawAnchors("48x64");
     const spots: [number, number][] = [
