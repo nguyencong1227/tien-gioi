@@ -35,6 +35,7 @@ import {
   checkPerfBudget,
   LOW_TIER_MARKS,
   mapOnlyBytes,
+  MON_FX_MAPS_FILE,
   markBytesByTier,
   portalBytesByTier,
 } from "./check-perf-budget.mjs";
@@ -676,12 +677,13 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
     const frame = GATE_SHEET.w * GATE_SHEET.h * 4;
     const cua = { low: frame * GATE_LOW_FRAMES.length, full: frame * GATE_SHEET.count };
     const b = mapOnlyBytes(ASSETS);
-    // Lạc Hà có cả cửa bí cảnh lẫn tờ đồ trong trấn (#2943): cộng cả hai, bậc Thấp chỉ có cửa
+    const monFx = JSON.parse(fs.readFileSync(MON_FX_MAPS_FILE, "utf8")) as Record<string, number>; // đòn quái (#2942) cộng vào cùng bảng
+    // đồ trong trấn Lạc Hà (#2943), bậc Thấp không nạp
     const tran = JSON.parse(
       fs.readFileSync(path.join(ASSETS, `ky-canh/${GATE_MAP}.json`), "utf8"),
     ) as { w: number; h: number };
-    const ca = cua.full + tran.w * tran.h * 4;
-    expect(b[GATE_MAP]).toEqual({ low: cua.low, mid: ca, high: ca, ultra: ca });
+    const full = cua.full + monFx[GATE_MAP]! + tran.w * tran.h * 4;
+    expect(b[GATE_MAP]).toEqual({ low: cua.low, mid: full, high: full, ultra: full });
     expect(b.thien_mon_ha!.low).toBe(0);
     expect(b.thien_mon_ha!.mid).toBeGreaterThan(500_000);
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tg-cua-"));
@@ -694,7 +696,10 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
         path.join(tmp, `ky-canh/${GATE_MAP}.png`),
       );
       const c = mapOnlyBytes(tmp);
-      expect(c[GATE_MAP]).toMatchObject({ low: cua.low, mid: cua.full + b.thien_mon_ha!.mid! });
+      expect(c[GATE_MAP]).toMatchObject({
+        low: cua.low,
+        mid: cua.full + b.thien_mon_ha!.mid! - monFx.thien_mon_ha!,
+      });
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
