@@ -421,7 +421,14 @@ function* placeAllGen(
     }
   }
 
-  const daDung: { k: SceneryKind; x: number; y: number }[] = [];
+  /** Đã có công trình `free` cùng loại (rộng từ 2 ô) trong vòng FREE_SPACING chưa (kể cả do cụm đặt). */
+  const quaGan = (k: SceneryKind, x: number, y: number): boolean =>
+    k.free === true &&
+    k.w >= 2 &&
+    out.some(
+      (p) => p.kind === k && Math.abs(p.x - x) < FREE_SPACING && Math.abs(p.y - y) < FREE_SPACING,
+    );
+
   /** Rải cảnh không chặn trong `kinds` lên các ô còn trống. */
   const raiCanh = function* (kinds: readonly SceneryKind[]): Generator<void> {
     if (kinds.length === 0) return;
@@ -432,14 +439,7 @@ function* placeAllGen(
           if (claimed[y * w + x]) break;
           if (hash01(s, x, y, SALT_SCENE + kid(k)) >= SCENE_P[k.density]) continue;
           if (!fitsFree(k, x, y)) continue;
-          if (k.free && k.w >= 2) {
-            const gan = daDung.some(
-              (p) =>
-                p.k === k && Math.abs(p.x - x) < FREE_SPACING && Math.abs(p.y - y) < FREE_SPACING,
-            );
-            if (gan) continue;
-            daDung.push({ k, x, y });
-          }
+          if (quaGan(k, x, y)) continue;
           emit(k, x, y, variantOf(k, x, y));
           break;
         }
@@ -503,7 +503,7 @@ function* placeAllGen(
         if (hash01(s, cx, cy, SALT_CLM + sd.ci) >= 0.55) continue;
         const k =
           sd.floorMembers[Math.floor(hash01(s, cx, cy, SALT_CLK) * sd.floorMembers.length)]!;
-        if (!fitsFree(k, cx, cy)) continue;
+        if (!fitsFree(k, cx, cy) || quaGan(k, cx, cy)) continue;
         emit(k, cx, cy, variantOf(k, cx, cy));
       }
   }

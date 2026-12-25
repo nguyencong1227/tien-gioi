@@ -24,11 +24,16 @@ describe.each([["ho_lam_hai", "ho_lam_hai.canh.cong_da_hoi_coc"]])(
       s.floor.filter((p) => p.kind.free).map((p) => `${p.kind.id}@${p.x},${p.y}`);
 
     it("thảm dày tới đâu cũng không lấy chỗ của cổng / đình / tượng", () => {
-      const day = JSON.parse(JSON.stringify(doc(id)));
-      for (const k of day.kinds) if (k.id.includes(".tham.")) k.density = "day";
-      const co = nhan(set(doc(id), id));
-      expect(co.some((t) => t.startsWith(cong))).toBe(true);
-      expect(nhan(set(day, id))).toEqual(co);
+      expect(nhan(set(doc(id), id)).some((t) => t.startsWith(cong))).toBe(true);
+      // bỏ cụm: cụm rải SAU thảm nên chỗ của nó được phép đổi theo thảm
+      const rai = (matDo?: string) => {
+        const r = doc(id);
+        r.clusters = [];
+        for (const k of r.kinds) if (matDo && k.id.includes(".tham.")) k.density = matDo;
+        return nhan(set(r, id));
+      };
+      expect(rai().length).toBeGreaterThan(20);
+      expect(rai("day")).toEqual(rai());
     });
 
     it("hai công trình cùng loại rộng từ 2 ô cách nhau ít nhất FREE_SPACING", () => {
