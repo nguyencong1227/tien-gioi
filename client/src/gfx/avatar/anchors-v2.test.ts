@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { ANCHORS_VERSION, frameShift, parseAnchors, type AvatarAnchors } from "./anchors";
 import { composeFrame, type RawImage } from "./compose";
+import { composeRowInto, rowFrameCount } from "./row-compose";
 
 const rawOf = () =>
   JSON.parse(
@@ -347,5 +348,52 @@ describe("bộ ghép theo `huong` của khung", () => {
     const dr = composeFrame(v2, images, {}, "down_right", "idle", 0)!;
     for (const y of [3, 20, 40])
       for (let x = 0; x < w; x++) expect(px(dl, x, y)).toBe(px(dr, w - 1 - x, y));
+  });
+});
+
+describe("hàng ghép với hướng chéo (gói v2)", () => {
+  it("`rowFrameCount` đếm theo hàng chéo, `down_left` / `up_left` đếm theo hàng chéo phải; gói bản 1 (không có hàng chéo) trả 0, không ném", () => {
+    const v2 = ok(toV2(rawOf()));
+    const n = v2.anims.get("walk")!.count;
+    for (const d of ["down_right", "down_left", "up_right", "up_left", "left", "down"] as const)
+      expect(rowFrameCount(v2, d, "walk"), d).toBe(n);
+    expect(rowFrameCount(v2, "down_right", "khong_co")).toBe(0);
+    const v1 = ok(rawOf());
+    for (const d of ["down_right", "down_left", "up_right", "up_left"] as const)
+      expect(rowFrameCount(v1, d, "walk"), d).toBe(0);
+  });
+
+  it("`composeRowInto` ghép đủ khung của hàng chéo; hướng chéo trái = gương từng khung của hàng chéo phải; hướng lạ ghi 0 khung", () => {
+    const v2 = ok(toV2(rawOf()));
+    const n = v2.anims.get("walk")!.count;
+    const fw = v2.frame.w;
+    const body = {
+      w: v2.frame.w * 60,
+      h: v2.frame.h * 5,
+      data: new Uint8ClampedArray(v2.frame.w * 60 * v2.frame.h * 5 * 4),
+    } as RawImage;
+    for (let y = 0; y < body.h; y++)
+      for (let x = 0; x < body.w; x++) {
+        const o = (y * body.w + x) * 4;
+        body.data[o] = (x % fw) + 1;
+        body.data[o + 3] = 255;
+      }
+    const mk = (): RawImage => ({
+      w: fw * n,
+      h: v2.frame.h,
+      data: new Uint8ClampedArray(fw * n * v2.frame.h * 4),
+    });
+    const r = mk();
+    const l = mk();
+    expect(composeRowInto(r, 0, 0, v2, { body }, {}, "down_right", "walk")).toBe(n);
+    expect(composeRowInto(l, 0, 0, v2, { body }, {}, "down_left", "walk")).toBe(n);
+    for (let f = 0; f < n; f++)
+      for (const y of [5, 30])
+        for (let x = 0; x < fw; x++) {
+          const o = (y * r.w + f * fw + x) * 4;
+          const m = (y * l.w + f * fw + (fw - 1 - x)) * 4;
+          expect(l.data[m], `${f},${x},${y}`).toBe(r.data[o]);
+        }
+    expect(composeRowInto(mk(), 0, 0, v2, { body }, {}, "constructor" as never, "walk")).toBe(0);
   });
 });
