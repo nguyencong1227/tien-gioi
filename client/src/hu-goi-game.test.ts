@@ -1,4 +1,4 @@
-// Hình chiêu HU-01..93 TRONG GAME, hạ tầng (#2869 L1): `npm run hu:dong-goi -w server` sao BYTE-GIỐNG tờ đã duyệt (`docs/art/tu-lam/HU-xx/T.png`) sang `client/public/assets/fx-hu/<idChiêu>.png`
+// Hình chiêu HU TRONG GAME (HU-01..128 trừ sáu mã đầu rồng / rắn rút lại), hạ tầng (#2869 L1): `npm run hu:dong-goi -w server` sao BYTE-GIỐNG tờ đã duyệt (`docs/art/tu-lam/HU-xx/T.png`) sang `client/public/assets/fx-hu/<idChiêu>.png`
 // + `manifest.json`. Test này canh: từng byte khớp bản đã duyệt, manifest khớp công cụ, ánh xạ theo TÊN khớp `LEARNABLE_SKILLS` (hệ + hình cùng khớp), cỡ ảnh = cỡ khung x số khung,
 // mọi chiêu có tờ, CREDITS liệt kê đủ; và bộ lập kế hoạch từ chối từng kiểu ánh xạ sai (tên không có / trùng, hệ hoặc hình lệch, hai tờ một chiêu, chú thích hỏng).
 import fs from "node:fs";
@@ -11,6 +11,7 @@ import {
   CREDITS_BAT_DAU,
   CREDITS_KET_THUC,
   HU_DA_DUYET_DEN,
+  HU_RUT_LAI,
   docNguon,
   khoiCredits,
   lapKeHoach,
@@ -23,6 +24,8 @@ const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const DICH = path.join(ROOT, "client/public/assets/fx-hu");
 const NGUON = path.join(ROOT, "docs/art/tu-lam");
 
+/** Số tờ đóng gói: mọi mã tới `HU_DA_DUYET_DEN` trừ mã rút lại. */
+const SO_TO = HU_DA_DUYET_DEN - HU_RUT_LAI.size;
 const kh = lapKeHoach(docNguon());
 const manifest = JSON.parse(
   fs.readFileSync(path.join(DICH, "manifest.json"), "utf8"),
@@ -34,16 +37,23 @@ const kichCo = (f: string) => {
 };
 
 describe("hình chiêu HU vào game: chỉ tờ ĐÃ TICK", () => {
-  it("`docNguon` bỏ thẻ HU sau `HU_DA_DUYET_DEN` (còn chờ người dùng tick ở trang duyệt), giữ đủ các thẻ tới đó", () => {
-    expect(HU_DA_DUYET_DEN).toBe(93);
+  it("`docNguon` bỏ thẻ HU sau `HU_DA_DUYET_DEN` (còn chờ người dùng tick) và mọi mã RÚT LẠI (đầu rồng / rắn, mục 106.1), giữ đủ các thẻ còn lại", () => {
+    expect(HU_DA_DUYET_DEN).toBe(128);
+    expect([...HU_RUT_LAI].sort((a, b) => a - b)).toEqual([11, 59, 62, 65, 109, 127]);
     const that = JSON.parse(fs.readFileSync(path.join(NGUON, "manifest.json"), "utf8")) as {
       ma: Record<string, unknown>;
     };
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "hu-duyet-"));
     try {
       const cuoi = `HU-${String(HU_DA_DUYET_DEN).padStart(2, "0")}`;
-      // thẻ "chưa tick": bản sao của thẻ cuối nhưng mã vượt `HU_DA_DUYET_DEN` (không có trong mã vẽ nên không bị kiểm cỡ)
-      const gia = { [cuoi]: that.ma[cuoi], "HU-94": that.ma[cuoi], "HU-128": that.ma[cuoi] };
+      // thẻ "chưa tick" / "rút lại": bản sao của thẻ cuối nhưng mã vượt `HU_DA_DUYET_DEN` hoặc thuộc `HU_RUT_LAI` (không bị kiểm cỡ vì bị lọc trước)
+      const gia = {
+        [cuoi]: that.ma[cuoi],
+        "HU-129": that.ma[cuoi],
+        "HU-200": that.ma[cuoi],
+        "HU-11": that.ma[cuoi],
+        "HU-127": that.ma[cuoi],
+      };
       fs.writeFileSync(path.join(dir, "manifest.json"), JSON.stringify({ phien_ban: 1, ma: gia }));
       expect(docNguon(dir).map((n) => n.ma)).toEqual([cuoi]);
     } finally {
@@ -51,17 +61,26 @@ describe("hình chiêu HU vào game: chỉ tờ ĐÃ TICK", () => {
       fs.rmdirSync(dir);
     }
   });
-  it("trang duyệt thật: mọi thẻ HU được đóng gói đều <= HU_DA_DUYET_DEN và đủ HU-01..HU_DA_DUYET_DEN", () => {
-    const ma = docNguon().map((n) => Number(n.ma.slice(3)));
-    expect(ma).toEqual(Array.from({ length: HU_DA_DUYET_DEN }, (_, i) => i + 1));
+  it("trang duyệt thật: mọi thẻ HU được đóng gói là mã đã duyệt, đủ HU-01..HU_DA_DUYET_DEN trừ mã rút lại", () => {
+    const ma = docNguon()
+      .map((n) => Number(n.ma.slice(3)))
+      .sort((a, b) => a - b);
+    expect(ma).toEqual(
+      Array.from({ length: HU_DA_DUYET_DEN }, (_, i) => i + 1).filter((n) => !HU_RUT_LAI.has(n)),
+    );
+  });
+  it("mã rút lại KHÔNG có tờ trong game (chiêu về hạt cho tới khi I vẽ lại và người dùng tick)", () => {
+    const co = new Set(kh.sheets.map((s) => s.ma));
+    for (const n of HU_RUT_LAI)
+      expect(co.has(`HU-${String(n).padStart(2, "0")}`), `HU-${n}`).toBe(false);
   });
 });
 
 describe("hình chiêu HU vào game: gói thật", () => {
-  it("ánh xạ theo tên KHÔNG có lỗi: 93 tờ, mỗi tờ một chiêu học được, hệ + hình khớp `SkillDef`", () => {
+  it(`ánh xạ theo tên KHÔNG có lỗi: ${SO_TO} tờ, mỗi tờ một chiêu học được, hệ + hình khớp \`SkillDef\``, () => {
     expect(kh.loi).toEqual([]);
-    expect(kh.sheets).toHaveLength(93);
-    expect(new Set(kh.sheets.map((s) => s.skillId)).size).toBe(93);
+    expect(kh.sheets).toHaveLength(SO_TO);
+    expect(new Set(kh.sheets.map((s) => s.skillId)).size).toBe(SO_TO);
     const byId = new Map(LEARNABLE_SKILLS.map((s) => [s.id, s]));
     for (const s of kh.sheets) {
       const sk = byId.get(s.skillId)!;
@@ -71,7 +90,7 @@ describe("hình chiêu HU vào game: gói thật", () => {
     }
   });
 
-  it("thư mục game có ĐÚNG 93 tờ + manifest, mỗi tờ KHỚP TỪNG BYTE với bản đã duyệt", () => {
+  it(`thư mục game có ĐÚNG ${SO_TO} tờ + manifest, mỗi tờ KHỚP TỪNG BYTE với bản đã duyệt`, () => {
     expect(fs.readdirSync(DICH).sort()).toEqual(
       [...kh.sheets.map((s) => `${s.skillId}.png`), "manifest.json"].sort(),
     );
@@ -129,13 +148,13 @@ describe("hình chiêu HU vào game: gói thật", () => {
     expect(ngoai.loi.join(" | ")).toContain("nằm ngoài khung");
   });
 
-  it("chiêu chưa có hình KHÔNG có tờ (giữ hạt hiện có): số còn lại = học được - 93", () => {
+  it(`chiêu chưa có hình KHÔNG có tờ (giữ hạt hiện có): số còn lại = học được - ${SO_TO}`, () => {
     const co = new Set(Object.keys(manifest.sheets));
     const thieu = LEARNABLE_SKILLS.filter((s) => !co.has(s.id));
-    expect(thieu).toHaveLength(LEARNABLE_SKILLS.length - 93);
+    expect(thieu).toHaveLength(LEARNABLE_SKILLS.length - SO_TO);
   });
 
-  it("CREDITS.md liệt kê đủ 93 tờ + manifest trong khối tự động và khối khớp công cụ", () => {
+  it(`CREDITS.md liệt kê đủ ${SO_TO} tờ + manifest trong khối tự động và khối khớp công cụ`, () => {
     const c = fs.readFileSync(path.join(ROOT, "CREDITS.md"), "utf8");
     const i = c.indexOf(CREDITS_BAT_DAU);
     const j = c.indexOf(CREDITS_KET_THUC);

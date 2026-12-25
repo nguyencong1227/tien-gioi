@@ -127,13 +127,17 @@ Mã 1-8 = ô `hair` của `shared/src/cosmetics.ts`. Kiểu 1 là mẫu L0 (`lay
 
 **Hệ quả cho người làm hình: tờ mới PHẢI đổi được sang chỉ số màu**: alpha chỉ 0 hoặc 255 (không bán trong suốt, không khử răng cưa mờ), và <= 255 màu đặc. `goi-avatar-game.test.ts` đỏ nếu một tờ trong gói không đổi được (tờ như vậy tốn gấp bốn RAM). Tờ nằm ngoài quy tắc thì báo B / A trước khi chép vào gói.
 
+**Cắt lề trống từng ô (#3007).** Trong tờ lưới khung (thân, hài, y phục, áo choàng, phụ kiện: 52 cột x 3 hàng ô 40 x 52) nhân vật chỉ chiếm giữa ô, lề trống chiếm phần lớn. Kho giữ cho mỗi ô một **hộp bao phần đặc** (`CroppedImage` ở `indexed.ts`: lề trái, lề trên, rộng, cao + chỉ số màu của hộp; ô trống không tốn điểm nào) cùng thư mục 12 byte mỗi ô (156 ô = ~1,8 KiB một tờ). Cỡ ô lấy từ tên thư mục cỡ (`40x52`, `cellOfSize`); chỉ năm lớp lưới khung bị cắt (`FRAME_GRID_LAYERS`), tờ tóc / mũ / mặt / kiếm vài trăm điểm nên giữ nguyên. Bộ ghép (`blitCropped` ở `compose.ts`) chỉ duyệt hộp bao nên ghép cũng nhanh hơn; hình ghép GIỐNG TỪNG BYTE dạng RGBA (`compose.test.ts`, kể cả ô lệch khung). Gói hiện tại (141 tờ) giải mã 25,13 -> **6,37 MiB** (ví dụ một tờ `body` 0,31 -> 0,10 MiB; y phục 17,33 -> 4,97 MiB cho cả 56 tờ). `check:budget` (`decodedSheetBytes(buf, dim, ô)`) đếm đúng cách đó, `goi-avatar-game.test.ts` canh hai số khớp từng tờ và đòi CẢ gói (kể cả món chưa bán) vừa trọn `AVATAR_STORE_CAP_MB`.
+
+**Hệ quả cho người làm hình (cắt lề):** hộp bao càng chật càng rẻ, nên đừng vẽ điểm lẻ xa thân (một điểm đặc ở góc ô làm hộp phình ra cả ô); tờ đặc kín ô thì không co được (`goi-avatar-game.test.ts` đòi cả gói nhỏ hơn một phần ba dạng nguyên tờ). Cỡ khung đổi thì `anchors.json` `khung` phải khớp tên thư mục cỡ (test canh), không thì ô cắt lệch và tờ không co.
+
 Trần RAM của cả hệ là `static.avatar.decodedMaxMb` = **32 MB** (A chốt, KHÔNG nâng). Kho giữ tối đa `AVATAR_STORE_CAP_MB` = **24 MiB** (`static.avatar.storeCapMb` ở `client/perf-budget.json` phải bằng số này, `scripts/avatar-budget.test.ts` canh); số byte kho đếm là `imageBytes` (chỉ số + bảng màu, hoặc `w x h x 4` cho RGBA) và `npm run check:budget -w client` mục 3b đếm đúng cách đó (`decodedSheetBytes`, `goi-avatar-game.test.ts` canh hai số khớp). Vượt trần thì bỏ tờ dùng lâu nhất (cùng các bản dựng tham chiếu nó), ngoại hình cần lại thì nạp lại từ bộ nhớ đệm của trình duyệt. Hệ quả:
 
 - `check:budget` mục 3b in "RAM thực giữ tối đa" = `min(cả gói, 24 MB)` + một tờ đang giải mã, phải <= 32 MB. Với dạng chỉ số, gói còn dư chỗ gấp ba lần trước khi chạm trần 24 MB.
 - **Một ngoại hình phải vừa trong kho**: tờ lớn nhất của mỗi ô (thân, hài, áo, áo choàng, tóc trước / sau, mặt, vũ khí) cộng lại <= 24 MB.
 - Nếu gói lớn lên quá trần, cảnh đông làm kho bỏ rồi nạp lại: hàng ghép chờ như lúc chưa tải xong, không lỗi; số tờ đã bỏ ở `store.stats().evicted`.
 
-**Lô 2-6 vào gói (25/12, #2986): cả gói vượt xa trần kho.** 376 tệp, giải mã **58,0 MiB** (trước 25,1). Trong đó y phục 32,2, phụ kiện 16,1, áo choàng 6,8; tóc, mặt, mũ, vũ khí cộng lại chỉ khoảng 1,1. Hình chưa có món trong `COSMETICS` thì không ai mặc được nên game chưa tốn thêm; `goi-avatar-game.test.ts` chặn ở 28 MiB cho các tờ MẶC ĐƯỢC, nên PR thêm món (#2999) sẽ đỏ nếu kho chưa thu nhỏ tờ.
+**Lô 2-6 vào gói (25/12, #2986): cả gói vượt xa trần kho.** 376 tệp, giải mã **58,0 MiB** (trước 25,1). Trong đó y phục 32,2, phụ kiện 16,1, áo choàng 6,8; tóc, mặt, mũ, vũ khí cộng lại chỉ khoảng 1,1. Hình chưa có món trong `COSMETICS` thì không ai mặc được nên game chưa tốn thêm. **Đã xử lý ở #3007 (kho cắt lề từng ô, mục trên):** cả gói giải mã còn **14,99 MiB** nên `goi-avatar-game.test.ts` nay đòi CẢ gói (kể cả món chưa bán) vừa trọn `AVATAR_STORE_CAP_MB`, không còn lọc theo `COSMETICS`.
 
 Tổng MiB các tờ KHÁC NHAU mà một nhóm người mặc ngẫu nhiên cần cùng lúc (60 lượt, có hạt cố định; mỗi người 70 % có áo choàng, 70 % có phụ kiện). Cột "cắt lề" là ƯỚC TÍNH từ hộp bao phần đặc của từng ô 40 x 52, chưa tính bảng vị trí ô (khoảng 1 KB mỗi tờ), chưa có mã:
 
@@ -144,7 +148,7 @@ Tổng MiB các tờ KHÁC NHAU mà một nhóm người mặc ngẫu nhiên c�
 | 50 | 18,0 / 19,2 | 28,5 / 31,7 | 7,2 / 8,0 |
 | 100 | 22,3 / 23,9 | 41,2 / 45,2 | 10,4 / 11,4 |
 
-**Đề xuất cho client (B):** ở `indexed.ts`, tờ lưới khung giữ mỗi ô một hộp bao (x, y, rộng, cao, vị trí trong mảng) thay vì cả ô 40 x 52. Cả gói còn khoảng **14,6 MiB**, vừa trọn kho 24 MiB nên không phải bỏ tờ nào. Không đổi tệp hình, không đổi trần. Làm trước khi thêm món lô 2-6 và trước khi thêm góc chéo (mục 106).
+**Đề xuất cho client (B): ĐÃ LÀM (#3007, #3021).** `indexed.ts` giữ mỗi ô một hộp bao; đo thật trên gói 376 tệp: 58,02 -> **14,99 MiB** (ước tính 14,6 + thư mục ô). Cắt theo từng dòng của ô chỉ còn 12,62 nhưng hơn có 16 % nên không làm. Không đổi tệp hình, không đổi trần.
 
 **Trang ghép hàng được tạo TRƯỚC (#2594).** Hàng ghép của mọi người ghép lên các trang canvas 1000 x 416 (1,66 MB mỗi trang, trần theo bậc máy: Thấp 2 / Vừa 4 / Cao 8 / Rất cao 16, ghi ở `perf-budget.json` `pagesByTier`). Tạo một canvas mới tốn ~2,5 ms thật (~15 ms khi CPU chậm 6 lần) và không chia nhỏ được, nên nếu để lúc ghép thì khung đó vượt ngân sách "ghép CPU khung lâu nhất" (<= 4 ms quy về CPU 4x). Vì vậy:
 
