@@ -61,6 +61,7 @@ describe.each([
   ["trieu_khu", 3, 10],
   ["u_hon_dien", 3, 10],
   ["uy_van", 3, 10],
+  ["ma_xa_hoang", 3, 10],
 ] as const)("rải nhiều dáng (%s thật)", (id, loaiDong, canhItNhat) => {
   const raw = doc(id);
   const s = set(raw, id);
@@ -124,6 +125,7 @@ it.each([
   "trieu_khu",
   "u_hon_dien",
   "uy_van",
+  "ma_xa_hoang",
 ])("%s: không cây nào phủ tán lên cổng", (id) => {
   const m = getMap(id)!;
   expect(m.portals.length).toBeGreaterThan(0);

@@ -23,6 +23,7 @@ import * as kiemTrach from "./vung/kiem-trach.mjs";
 import * as trieuKhu from "./vung/trieu-khu.mjs";
 import * as uHonDien from "./vung/u-hon-dien.mjs";
 import * as uyVan from "./vung/uy-van.mjs";
+import * as maXaHoang from "./vung/ma-xa-hoang.mjs";
 
 /**
  * Bản đồ đã VẼ RIÊNG (QUYET_DINH_M3 mục 96 điểm 5): `HINH[slug] = { dang, ve(màu, dáng) }` thay bộ vẽ chung; mỗi màu của md có `dang` khung liền nhau
@@ -38,6 +39,7 @@ export const VUNG = {
   trieu_khu: trieuKhu,
   u_hon_dien: uHonDien,
   uy_van: uyVan,
+  ma_xa_hoang: maXaHoang,
   ho_lam_hai: hoLamHai,
   u_hung_linh: uHungLinh,
   liet_ho_hoang: lietHoHoang,

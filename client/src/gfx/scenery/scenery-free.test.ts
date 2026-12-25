@@ -32,6 +32,7 @@ describe.each([
   ["trieu_khu", "trieu_khu.canh.cong_phao_chuong", 10],
   ["u_hon_dien", "u_hon_dien.canh.cong_dia_sao", 10],
   ["uy_van", "uy_van.canh.cong_uy_van", 10],
+  ["ma_xa_hoang", "ma_xa_hoang.canh.cong_da_hoang", 10],
 ])("cảnh điểm nhấn (%s thật)", (id, cong, itNhat) => {
   const nhan = (s: ScenerySet) =>
     s.floor.filter((p) => p.kind.free).map((p) => `${p.kind.id}@${p.x},${p.y}`);
