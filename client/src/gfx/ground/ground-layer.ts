@@ -1,18 +1,30 @@
 /**
  * Lớp nền tự nhiên của cảnh (mục 100): các mảnh `GROUND_CHUNK` px quanh camera, mỗi mảnh một canvas texture vẽ bằng `GroundPainter`. Nằm NGAY TRÊN lớp ô nền cũ (chỗ mảnh chưa vẽ xong vẫn thấy nền cũ),
- * dưới lớp cỏ cao / đá / cây. Vẽ rải theo khung (ngân sách ms) và thu hồi mảnh xa nhất nên bộ nhớ có trần, không tăng gói tải.
+ * dưới lớp cỏ cao / đá / cây. Thu hồi mảnh xa nhất nên bộ nhớ có trần, không tăng gói tải.
+ * Mảnh được vẽ ở LUỒNG NỀN (`ground-worker.ts`), luồng chính chỉ dán hình; trình duyệt không có / luồng nền lỗi thì tự vẽ rải theo khung (ngân sách ms) trên luồng chính như trước.
  */
 import type Phaser from "phaser";
 import type { GameMap } from "@tien-gioi/shared";
-import { GROUND_CHUNK, GROUND_PAD, GroundPainter, type GroundJob } from "./ground-paint";
+import {
+  BLEED,
+  TEX,
+  beginChunk,
+  type ChunkJob,
+  type ChunkPixels,
+  type GroundAsk,
+  type GroundReply,
+} from "./ground-chunk";
+import { GROUND_CHUNK, GroundPainter } from "./ground-paint";
 import type { GroundPalette } from "./ground-palette";
-import { GroundWaves, waterMarks, type WaterMarks } from "./ground-waves";
+import { GroundWaves, type WaterMarks } from "./ground-waves";
 
 /** Độ sâu: trên lớp ô nền (-10), dưới lớp trang trí (-9). */
 export const GROUND_DEPTH = -9.95;
 /** Ngân sách mỗi khung khi mọi mảnh trong khung nhìn đã có (chỉ vẽ trước vành ngoài) / khi còn thiếu mảnh đang nhìn thấy. */
 export const GROUND_BUDGET_MS = 2;
 export const GROUND_BUDGET_URGENT_MS = 8;
+/** Số mảnh nhờ luồng nền cùng lúc: một đang vẽ, một chờ sẵn. Nhiều hơn thì đổi hướng đi phải chờ hết các mảnh cũ. */
+export const GROUND_ASK_MAX = 2;
 
 export interface ChunkRef {
   cx: number;
@@ -45,43 +57,50 @@ export function wantedChunks(
   return out.sort((a, b) => Number(b.seen) - Number(a.seen) || far(a) - far(b));
 }
 
-/** Mỗi mảnh vẽ dư 1 px mọi phía để mép chồng nhau: camera phóng lẻ thì không lộ đường chỉ giữa hai mảnh. */
-const BLEED = 1;
-const TEX = GROUND_CHUNK + BLEED * 2;
-
 /** Bộ nhớ đồ hoạ của một mảnh (byte RGBA): bậc Thấp và Vừa giữ nửa độ phân giải nên chỉ còn một phần tư. */
 export const groundChunkBytes = (half: boolean): number => (half ? TEX / 2 : TEX) ** 2 * 4;
 
-/** Thu nhỏ một nửa mỗi chiều (trung bình 2 x 2). `size` chẵn. */
-export function halve(src: Uint8ClampedArray, size: number, out: Uint8ClampedArray): void {
-  const n = size / 2;
-  for (let y = 0; y < n; y++)
-    for (let x = 0; x < n; x++)
-      for (let c = 0; c < 4; c++) {
-        const i = (y * 2 * size + x * 2) * 4 + c;
-        out[(y * n + x) * 4 + c] =
-          (src[i]! + src[i + 4]! + src[i + size * 4]! + src[i + size * 4 + 4]!) / 4;
-      }
-}
+/** Mảnh cách khung nhìn quá chừng này (px) thì ẩn: Phaser không tự loại hình ngoài màn, mỗi mảnh một texture nên mỗi mảnh thừa là một lần gọi vẽ. Phải lớn hơn quãng camera đi trong một khung. */
+export const GROUND_SHOW_PAD = 64;
 
 /** Số mảnh dư giữ lại ngoài khung nhìn + vành: trần số texture = số mảnh cần + chừng này (`recycle`). */
 export const GROUND_SPARE = 6;
+
+/** Phần của `Worker` mà lớp nền dùng (test thay bằng luồng giả). */
+export interface GroundThread {
+  postMessage(msg: GroundAsk): void;
+  terminate(): void;
+  onmessage: ((e: MessageEvent<GroundReply>) => void) | null;
+  onerror: ((e: ErrorEvent) => void) | null;
+  onmessageerror: ((e: MessageEvent) => void) | null;
+}
 
 interface Chunk {
   tex: Phaser.Textures.CanvasTexture;
   im: Phaser.GameObjects.Image;
   marks: WaterMarks;
+  cx: number;
+  cy: number;
 }
 
 let serial = 0;
 
 export class GroundLayer {
-  private readonly painter: GroundPainter;
+  /** Bộ vẽ trên luồng chính, chỉ dựng khi không dùng được luồng nền. */
+  private painter?: GroundPainter;
+  private thread?: GroundThread;
+  /** Mảnh đã nhờ luồng nền (khoá -> số thứ tự); trả lời không có trong đây là của lượt đã bỏ. */
+  private readonly asked = new Map<string, number>();
+  private readonly ready = new Map<string, ChunkPixels>();
+  private askId = 0;
   private readonly chunks = new Map<string, Chunk>();
-  private job?: { key: string; cx: number; cy: number; data: ImageData; run: GroundJob };
+  private job?: { key: string; run: ChunkJob };
   private readonly id = ++serial;
   private made = 0;
   private waves?: GroundWaves;
+  /** Cửa sổ mảnh của lần `step` gần nhất đã đủ mảnh: còn nguyên thì không có gì để làm. */
+  private settled = "";
+  private idle = false;
   /** Số mảnh trong khung nhìn còn thiếu ở lần `step` gần nhất (script chụp / kiểm chờ về 0). */
   missing = -1;
 
@@ -91,15 +110,46 @@ export class GroundLayer {
     private readonly pal: GroundPalette,
     /** Bậc Thấp và Vừa: texture nửa độ phân giải (hình mềm hơn, bộ nhớ còn 1/4). */
     private half = false,
+    spawn: (() => GroundThread) | null = null,
   ) {
-    const { w, h, seed } = map.def;
-    this.painter = new GroundPainter(map.tiles, w, h, seed, pal);
+    if (spawn) this.start(spawn);
+  }
+
+  private start(spawn: () => GroundThread): void {
+    const { w, h, seed } = this.map.def;
+    try {
+      const t = spawn();
+      t.onmessage = ({ data }) => {
+        for (const [key, id] of this.asked)
+          if (id === data.id) {
+            this.asked.delete(key);
+            this.ready.set(key, data);
+          }
+      };
+      t.onerror = t.onmessageerror = () => this.stopThread();
+      t.postMessage({ init: { tiles: this.map.tiles, w, h, seed, pal: this.pal } });
+      this.thread = t;
+    } catch {
+      this.thread = undefined; // trình duyệt chặn luồng nền: vẽ trên luồng chính
+    }
+  }
+
+  private stopThread(): void {
+    this.thread?.terminate();
+    this.thread = undefined;
+    this.asked.clear();
+    this.ready.clear();
+  }
+
+  /** Đang vẽ ở luồng nền hay trên luồng chính (script đo). */
+  get threaded(): boolean {
+    return this.thread !== undefined;
   }
 
   /** Người chơi đổi bậc đồ hoạ giữa chừng: khác độ phân giải thì bỏ hết mảnh, `step` vẽ lại dần (trong lúc đó thấy lớp ô nền cũ). */
   setHalf(half: boolean): void {
     if (half === this.half) return;
-    this.destroy();
+    this.clear();
     this.half = half;
   }
 
@@ -109,10 +159,33 @@ export class GroundLayer {
 
   step(now: () => number = () => performance.now()): void {
     const cam = this.scene.cameras.main;
+    const v = cam.worldView;
+    const C = GROUND_CHUNK;
+    const P = GROUND_SHOW_PAD;
+    const x1 = v.x + v.width;
+    const y1 = v.y + v.height;
+    const edge = (n: number) => Math.floor(n / C);
+    const at = `${edge(v.x)},${edge(v.y)},${Math.ceil(x1 / C)},${Math.ceil(y1 / C)},${edge(v.x - P)},${edge(v.y - P)},${edge(x1 + P)},${edge(y1 + P)}`;
+    if (at === this.settled) return;
+    this.fill(now);
+    this.show(edge(v.x - P), edge(v.y - P), edge(x1 + P), edge(y1 + P));
+    if (this.idle) this.settled = at;
+  }
+
+  /** Chỉ vẽ mảnh ở trong hoặc sát khung nhìn. */
+  private show(x0: number, y0: number, x1: number, y1: number): void {
+    for (const c of this.chunks.values())
+      c.im.setVisible(c.cx >= x0 && c.cx <= x1 && c.cy >= y0 && c.cy <= y1);
+  }
+
+  private fill(now: () => number): void {
+    const cam = this.scene.cameras.main;
     const want = wantedChunks(cam.worldView, this.map.worldW, this.map.worldH);
     const todo = want.filter((c) => !this.chunks.has(`${c.cx},${c.cy}`));
     this.missing = todo.reduce((n, c) => n + Number(c.seen), 0);
-    if (todo.length === 0) return;
+    this.idle = todo.length === 0;
+    if (this.idle) return;
+    if (this.thread) return this.stepThread(this.thread, want, todo);
     const end = now() + (this.missing > 0 ? GROUND_BUDGET_URGENT_MS : GROUND_BUDGET_MS);
     const over = () => now() >= end;
     for (const c of todo) {
@@ -124,20 +197,35 @@ export class GroundLayer {
         !this.job ||
         (this.job.key !== key && (c.seen || !todo.some((t) => `${t.cx},${t.cy}` === this.job!.key)))
       ) {
-        const data = new ImageData(TEX, TEX);
-        const run = this.painter.begin(
-          c.cx * GROUND_CHUNK - BLEED,
-          c.cy * GROUND_CHUNK - BLEED,
-          TEX,
-          data.data,
-        );
-        this.job = { key, cx: c.cx, cy: c.cy, data, run };
+        const { w, h, seed } = this.map.def;
+        this.painter ??= new GroundPainter(this.map.tiles, w, h, seed, this.pal);
+        this.job = { key, run: beginChunk(this.painter, c.cx, c.cy, this.half) };
       }
       const job = this.job;
-      if (!job.run.step(over)) return;
+      const done = job.run.step(over);
+      if (!done) return;
       this.job = undefined;
-      this.place(job, want);
+      this.place(job.key, done, want);
       if (over()) return;
+    }
+  }
+
+  /** Mỗi khung dán tối đa MỘT mảnh đã xong (mảnh đang nhìn thấy trước) rồi nhờ tiếp mảnh cần nhất. */
+  private stepThread(thread: GroundThread, want: ChunkRef[], todo: ChunkRef[]): void {
+    const keys = todo.map((c) => `${c.cx},${c.cy}`);
+    for (const key of this.ready.keys()) if (!keys.includes(key)) this.ready.delete(key);
+    const next = keys.find((k) => this.ready.has(k));
+    if (next !== undefined) {
+      const px = this.ready.get(next)!;
+      this.ready.delete(next);
+      this.place(next, px, want);
+    }
+    for (const [i, key] of keys.entries()) {
+      if (this.asked.size >= GROUND_ASK_MAX) return;
+      if (key === next || this.asked.has(key) || this.ready.has(key)) continue;
+      const id = ++this.askId;
+      this.asked.set(key, id);
+      thread.postMessage({ id, cx: todo[i]!.cx, cy: todo[i]!.cy, half: this.half });
     }
   }
 
@@ -165,36 +253,21 @@ export class GroundLayer {
     }
   }
 
-  private place(
-    job: { key: string; cx: number; cy: number; data: ImageData; run: GroundJob },
-    want: ChunkRef[],
-  ): void {
+  private place(key: string, { data, marks }: ChunkPixels, want: ChunkRef[]): void {
     const old = this.recycle(want);
     const px = this.half ? TEX / 2 : TEX;
     const tex =
       old?.tex ?? this.scene.textures.createCanvas(`ground:${this.id}:${this.made++}`, px, px);
     if (!tex) return;
-    let data = job.data;
-    if (this.half) {
-      data = new ImageData(px, px);
-      halve(job.data.data, TEX, data.data);
-    }
-    tex.context.putImageData(data, 0, 0);
+    tex.context.putImageData(new ImageData(data, px, px), 0, 0);
     tex.refresh();
-    const x = job.cx * GROUND_CHUNK - BLEED;
-    const y = job.cy * GROUND_CHUNK - BLEED;
+    const [cx, cy] = key.split(",").map(Number) as [number, number];
+    const x = cx * GROUND_CHUNK - BLEED;
+    const y = cy * GROUND_CHUNK - BLEED;
     const im =
       old?.im ?? this.scene.add.image(x, y, tex.key).setOrigin(0, 0).setDepth(GROUND_DEPTH);
     im.setPosition(x, y).setScale(TEX / px);
-    const marks = waterMarks(
-      job.run.mats,
-      TEX + GROUND_PAD * 2,
-      GROUND_PAD + BLEED,
-      job.cx * GROUND_CHUNK,
-      job.cy * GROUND_CHUNK,
-      GROUND_CHUNK,
-    );
-    this.chunks.set(job.key, { tex, im, marks });
+    this.chunks.set(key, { tex, im, marks, cx, cy });
   }
 
   /** Lấy lại một mảnh không còn cần khi đã đủ dùng (khung nhìn + vành + một hàng dư), để số texture có trần. */
@@ -210,6 +283,11 @@ export class GroundLayer {
   }
 
   destroy(): void {
+    this.stopThread();
+    this.clear();
+  }
+
+  private clear(): void {
     this.waves?.destroy();
     this.waves = undefined;
     for (const c of this.chunks.values()) {
@@ -217,6 +295,9 @@ export class GroundLayer {
       this.scene.textures.remove(c.tex.key);
     }
     this.chunks.clear();
+    this.settled = "";
+    this.asked.clear();
+    this.ready.clear();
     this.job = undefined;
   }
 }

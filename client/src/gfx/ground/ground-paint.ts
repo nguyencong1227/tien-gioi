@@ -8,7 +8,7 @@
  *
  * Cảnh vẽ theo MẢNH (`GroundPainter.paint`), mỗi mảnh `GROUND_CHUNK` điểm ảnh; hai mảnh kề nhau khớp tuyệt đối vì mọi thứ chỉ phụ thuộc toạ độ bản đồ.
  */
-import { T, TILE } from "@tien-gioi/shared";
+import { TILE, TILE_CODE as T } from "./ground-tile";
 import type { GroundPalette } from "./ground-palette";
 
 /** Cạnh một mảnh nền (px thế giới, 1 điểm ảnh = 1 px thế giới). */
