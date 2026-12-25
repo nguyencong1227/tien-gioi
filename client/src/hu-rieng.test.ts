@@ -2313,7 +2313,16 @@ describe("LÔ 124 (#2870), một chiêu Đại Thừa + bốn chiêu Độ Kiế
 });
 
 describe("bản cho game (phương án U) và pha của bẫy / trụ", () => {
-  const u = (ma: string) => (HU_RIENG[ma] as any).u as any;
+  /** Phương án U, mỗi khung chỉ vẽ MỘT lần cho mọi ca (vẽ lại từng ca làm quá hạn 5 s ở máy bận). */
+  const u = (ma: string) => {
+    const g = (HU_RIENG[ma] as any).u as any;
+    const ve = (k: number) => {
+      const key = `${ma} U/${k}`;
+      if (!nho.has(key)) nho.set(key, g.ve(k));
+      return nho.get(key)!;
+    };
+    return { ...g, ve };
+  };
   const mau = (f: Khung, ds: number[]) => dem(f, (c, a) => a > 150 && ds.includes(c));
   it("bẫy: khung 0 là bẫy chờ; trụ: lặp 2-6, khung 7 đã mờ nên thuộc pha ra", () => {
     for (const ma of ["HU-18", "HU-66", "HU-91"])
@@ -2351,8 +2360,9 @@ describe("bản cho game (phương án U) và pha của bẫy / trụ", () => {
     const ben = (s: number) => dem(f, (_c, a, px) => a > 100 && (px - x) * s > 3);
     expect(Math.min(ben(1), ben(-1))).toBeGreaterThan(30);
   });
-  it("rồng / rắn vẽ lại (#2986): đủ khung, không cụt mép, tan ở cuối, neo và pha như bản T", () => {
-    for (const ma of ["HU-11", "HU-59", "HU-62", "HU-65", "HU-109", "HU-127"]) {
+  it.each(["HU-11", "HU-59", "HU-62", "HU-65", "HU-109", "HU-127"])(
+    "%s U: rồng / rắn vẽ lại (#2986): đủ khung, không cụt mép, tan ở cuối, neo như bản T",
+    (ma) => {
       const t = HU_RIENG[ma]!;
       const g = { ...t, ...u(ma) };
       if (ma !== "HU-59") expect(g.neo, ma).toEqual(t.neo);
@@ -2369,8 +2379,8 @@ describe("bản cho game (phương án U) và pha của bẫy / trụ", () => {
       }
       const dam = ds.map((f) => dem(f, (_c, a) => a > 200));
       expect(dam.at(-1)!, ma).toBeLessThan(Math.max(...dam) * 0.1);
-    }
-  });
+    },
+  );
   it("HU-109 U: rắn biển KHOANH tối, đầu ló khỏi vai mai từ khung 3; HU-127 U: rồng chỉ có ở khung 1-3, đầu xuống THẤP dần tới dấu", () => {
     const toi = [0x2c6088, 0x1c3c68, 0x142848];
     expect(mau(u("HU-109").ve(4), toi)).toBeGreaterThan(200);

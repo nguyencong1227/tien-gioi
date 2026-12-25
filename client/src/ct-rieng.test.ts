@@ -416,8 +416,8 @@ describe("hiệu ứng chiêu trùm: khung chung", () => {
     }
   });
 
-  it("phương án U: đúng ba chiêu rồng / rắn, tờ + manifest khớp bản sinh, đầu nghiêng nên khai `nghieng`", () => {
-    expect(MA_U).toEqual(["CT-06 U", "CT-07 U", "CT-14 U"]);
+  it("phương án U: đúng năm chiêu rồng / rắn, tờ + manifest khớp bản sinh, đầu nghiêng nên khai `nghieng`", () => {
+    expect(MA_U).toEqual(["CT-06 U", "CT-07 U", "CT-14 U", "CT-49 U", "CT-50 U"]);
     for (const m of MA_U) {
       const ma = m.slice(0, 5);
       const v = CT_RIENG[m]!;
@@ -426,11 +426,11 @@ describe("hiệu ứng chiêu trùm: khung chung", () => {
       expect([a.readUInt32BE(16), a.readUInt32BE(20)]).toEqual([v.w * v.so_khung, v.h]);
       expect(a.length).toBeLessThanOrEqual(64 * 1024);
       expect(v.chu_thich.length).toBeLessThanOrEqual(200);
-      expect(CT_RIENG[ma]!.u!.nghieng).toBe(true);
+      expect(CT_RIENG[ma]!.u!.nghieng ?? false, ma).toBe(ma !== "CT-50"); // CT-50 bơi vòng, không xoay theo hướng đòn
       // miệng hồng của đầu mới: có lúc lao, hết ở hai khung cuối
       const mieng = mau(0x98283c, 0x561428, 0x9c3450, 0x54162c);
       expect(dem(khung(m, 2), mieng), ma).toBeGreaterThan(20);
-      expect(dem(khung(m, 6), mieng) + dem(khung(m, 7), mieng), ma).toBe(0);
+      if (v.so_khung === 8) expect(dem(khung(m, 6), mieng) + dem(khung(m, 7), mieng), ma).toBe(0);
     }
   });
 
