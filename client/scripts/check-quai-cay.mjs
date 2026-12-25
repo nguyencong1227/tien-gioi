@@ -114,15 +114,17 @@ async function main() {
       await evalJs(`(() => {
         const sc = window.__scene, t = sc.visualTrees.find((t) => t.x > 320 && t.y > 320 && t.displayHeight >= 48);
         sc.state.monsters.clear();
-        sc.predX = t.x; sc.predY = t.y + 60;
-        const p = sc.state.players.get(sc.sid); p.x = p.px = t.x; p.y = p.py = t.y + 60;
-        sc.cameras.main.centerOn(t.x, t.y);
+        sc.predX = t.x - 40; sc.predY = t.y - 110;
+        const p = sc.state.players.get(sc.sid); p.x = p.px = sc.predX; p.y = p.py = sc.predY;
+        sc.cameras.main.centerOn(sc.predX, sc.predY);
         const m = (kind) => ({ kind, x: t.x, y: t.y - 12, hp: 30, maxHp: 40, angle: 0 });
         sc.state.monsters.set("m-cay", m("lang"));
         return JSON.stringify({ x: t.x, y: t.y });
       })()`),
     );
     await until("Boolean(window.__scene.monsters.get('m-cay'))", "quái hiện");
+    // chờ camera tới nơi và lớp hình hiện dần xong (chỉ cho ảnh)
+    if (shots) await evalJs("new Promise((r) => setTimeout(() => r(1), 1500))");
 
     /** Chạy đúng vòng cập nhật của cảnh ở giờ ảo `sau` ms (0 = bây giờ) rồi đọc độ sâu quái `id`. */
     const depthAt = (id, after = 0) =>
@@ -134,7 +136,15 @@ async function main() {
       await evalJs(
         "new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(1))))",
       );
-      const r = await send("Page.captureScreenshot", { format: "png" });
+      // ẩn HUD DOM, cắt vùng 180x180 CSS quanh con quái
+      const clip = JSON.parse(
+        await evalJs(`(() => { const sc = window.__scene, cam = sc.cameras.main, cv = sc.game.canvas, r = cv.getBoundingClientRect();
+          const st = document.createElement("style"); st.textContent = "body *{visibility:hidden!important} canvas{visibility:visible!important}"; document.head.appendChild(st);
+          const e = sc.monsters.get("m-cay"), v = cam.worldView;
+          const x = r.left + ((e.root.x - v.x) / v.width) * r.width, y = r.top + ((e.root.y - v.y) / v.height) * r.height;
+          return JSON.stringify({ x: x - 90, y: y - 110, width: 180, height: 180, scale: 1 }); })()`),
+      );
+      const r = await send("Page.captureScreenshot", { format: "png", clip });
       fs.mkdirSync(shots, { recursive: true });
       fs.writeFileSync(path.join(shots, `${name}.png`), Buffer.from(r.result.data, "base64"));
     };
