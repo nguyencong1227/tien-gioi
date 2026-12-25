@@ -1,6 +1,7 @@
 /**
  * Sinh vật nền: chỗ ở (tất định theo hạt giống bản đồ) và cách cư xử. Thuần, không đụng Phaser.
- * Loài chạy: đi quanh chỗ ở, người chơi tới gần thì chạy ra xa. Loài bay (`fly`): giật mình thì bay vút đi, lát sau bay về. Bướm: bay chập chờn suốt, nghỉ ngắn.
+ * Loài chạy: đi quanh chỗ ở, người chơi tới gần thì chạy ra xa. Loài bay (`fly`): giật mình thì bay vút đi, lát sau bay về. Bướm, chuồn chuồn (`flit`): bay chập chờn suốt, nghỉ ngắn.
+ * Cá (`swim`): bóng lượn dưới nước, thỉnh thoảng quẫy lên; người chơi tới sát bờ thì lượn ra xa.
  */
 import { T, TILE } from "@tien-gioi/shared";
 import type { GameMap } from "@tien-gioi/shared";
@@ -19,12 +20,12 @@ export const AWAY_MS = 14_000;
 export const RETURN_DIST = 200;
 
 export interface Habit {
-  /** `run` chạy trên đất, `fly` đứng dưới đất rồi vụt bay, `flit` bay chập chờn. */
-  mode: "run" | "fly" | "flit";
+  /** `run` chạy trên đất, `fly` đứng dưới đất rồi vụt bay, `flit` bay chập chờn, `swim` ở dưới nước. */
+  mode: "run" | "fly" | "flit" | "swim";
   /** Tốc độ đi dạo / lúc giật mình (px/s). */
   walk: number;
   flee: number;
-  /** Chỉ ở gần nước (cua). */
+  /** Chỉ ở trên cạn gần nước. */
   shore?: boolean;
 }
 
@@ -36,6 +37,10 @@ export const HABITS: Readonly<Record<string, Habit>> = {
   "SV-04": { mode: "run", walk: 70, flee: 210 },
   "SV-05": { mode: "run", walk: 34, flee: 120, shore: true },
   "SV-06": { mode: "run", walk: 60, flee: 220 },
+  "SV-07": { mode: "flit", walk: 55, flee: 130, shore: true },
+  "SV-08": { mode: "swim", walk: 16, flee: 80 },
+  "SV-09": { mode: "fly", walk: 0, flee: 130, shore: true },
+  "SV-10": { mode: "run", walk: 75, flee: 230 },
 };
 
 /** Hàng (trong tờ hình) của các loài sống ở bản đồ `mapId`; đấu trường, bí cảnh, id lạ thì rỗng. */
@@ -64,6 +69,14 @@ export function canLive(map: GameMap, x: number, y: number): boolean {
   return !l || Math.hypot(x - l.x, y - l.y) > l.r;
 }
 
+/** Bơi được: cả thân nằm trong ô nước, cách bờ một chút. */
+export function canSwim(map: GameMap, x: number, y: number): boolean {
+  const R = CRITTER_R + 6;
+  const wet = (i: number, j: number) =>
+    map.tileAt(Math.floor((x + i) / TILE), Math.floor((y + j) / TILE)) === T.Water;
+  return wet(0, 0) && wet(-R, 0) && wet(R, 0) && wet(0, -R) && wet(0, R);
+}
+
 const nearWater = (map: GameMap, x: number, y: number) => {
   const [tx, ty] = [Math.floor(x / TILE), Math.floor(y / TILE)];
   for (let j = -3; j <= 3; j++)
@@ -79,11 +92,18 @@ const nearWater = (map: GameMap, x: number, y: number) => {
   return false;
 };
 
-/** Đường thẳng từ (x, y) tới (tx, ty) không vướng gì. */
-export function clearPath(map: GameMap, x: number, y: number, tx: number, ty: number): boolean {
+/** Đường thẳng từ (x, y) tới (tx, ty) không vướng gì (`ok`: chỗ đi được, mặc định là đất trống). */
+export function clearPath(
+  map: GameMap,
+  x: number,
+  y: number,
+  tx: number,
+  ty: number,
+  ok: (map: GameMap, x: number, y: number) => boolean = free,
+): boolean {
   const n = Math.max(1, Math.ceil(Math.hypot(tx - x, ty - y) / CRITTER_R));
   for (let i = 1; i <= n; i++)
-    if (!free(map, x + ((tx - x) * i) / n, y + ((ty - y) * i) / n)) return false;
+    if (!ok(map, x + ((tx - x) * i) / n, y + ((ty - y) * i) / n)) return false;
   return true;
 }
 
@@ -97,17 +117,21 @@ export interface Home {
   y: number;
 }
 
-/** Con vật ở ô (cx, cy), hoặc `null`. */
+/** Con vật ở ô (cx, cy), hoặc `null`. Loài bốc trúng không có chỗ hợp (cua, cá ở ô không nước) thì nhường loài kế tiếp. */
 export function homeAt(map: GameMap, rows: readonly number[], cx: number, cy: number): Home | null {
   const seed = map.def.seed;
   if (!rows.length || rnd(cx, cy, seed) >= CRITTER_CHANCE) return null;
-  const row = rows[Math.floor(rnd(cx, cy, seed + 1) * rows.length)]!;
-  const shore = HABITS[CRITTER_ROWS[row]!.code]!.shore;
-  for (let i = 0; i < 8; i++) {
-    const x = Math.round((cx + rnd(cx, cy, seed + 2 + i * 2)) * CRITTER_CELL);
-    const y = Math.round((cy + rnd(cx, cy, seed + 3 + i * 2)) * CRITTER_CELL);
-    if (canLive(map, x, y) && !hidden(map, x, y) && (!shore || nearWater(map, x, y)))
-      return { row, x, y };
+  const first = Math.floor(rnd(cx, cy, seed + 1) * rows.length);
+  for (let r = 0; r < rows.length; r++) {
+    const row = rows[(first + r) % rows.length]!;
+    const { shore, mode } = HABITS[CRITTER_ROWS[row]!.code]!;
+    const ok = mode === "swim" ? canSwim : canLive;
+    for (let i = 0; i < 8; i++) {
+      const x = Math.round((cx + rnd(cx, cy, seed + 2 + i * 2)) * CRITTER_CELL);
+      const y = Math.round((cy + rnd(cx, cy, seed + 3 + i * 2)) * CRITTER_CELL);
+      if (ok(map, x, y) && !hidden(map, x, y) && (!shore || nearWater(map, x, y)))
+        return { row, x, y };
+    }
   }
   return null;
 }
@@ -125,8 +149,8 @@ export class Critter {
   alpha = 0;
   frame = 0;
   left: boolean;
-  /** `rest` nghỉ, `walk` đi dạo, `flee` chạy trốn, `up` bay đi, `away` vắng, `down` bay về. */
-  state: "rest" | "walk" | "flee" | "up" | "away" | "down" = "rest";
+  /** `rest` nghỉ, `walk` đi dạo, `flee` chạy trốn, `glide` cá lượn dưới nước, `up` bay đi, `away` vắng, `down` bay về. */
+  state: "rest" | "walk" | "flee" | "glide" | "up" | "away" | "down" = "rest";
   private since: number;
   private until: number;
   private fx = 0;
@@ -157,7 +181,7 @@ export class Critter {
   }
 
   private go(
-    state: "walk" | "flee" | "up" | "down",
+    state: "walk" | "flee" | "glide" | "up" | "down",
     tx: number,
     ty: number,
     now: number,
@@ -195,7 +219,10 @@ export class Critter {
       for (const t of [0, 0.5, -0.5, 1, -1, 1.5, -1.5]) {
         const x = this.x + Math.cos(a0 + t) * d;
         const y = this.y + Math.sin(a0 + t) * d;
-        if (
+        if (mode === "swim") {
+          if (clearPath(this.map, this.x, this.y, x, y, canSwim))
+            return this.go("glide", x, y, now, (d / flee) * 1000);
+        } else if (
           canLive(this.map, x, y) &&
           (mode === "flit" || clearPath(this.map, this.x, this.y, x, y))
         )
@@ -206,6 +233,7 @@ export class Critter {
   /** Đi dạo quanh chỗ ở, không về phía người chơi. */
   private stroll(now: number, px: number, py: number): void {
     const { mode, walk } = this.habit;
+    if (mode === "swim") return this.swim(now, walk);
     if (walk > 0)
       for (let i = 0; i < 4; i++) {
         const a = this.roll() * Math.PI * 2;
@@ -217,6 +245,21 @@ export class Critter {
         return this.go("walk", x, y, now, (Math.hypot(x - this.x, y - this.y) / walk) * 1000);
       }
     this.left = this.roll() < 0.5;
+    this.rest(now);
+  }
+
+  /** Cá: lượn một quãng ngắn, hoặc quẫy lên một lần (bốn khung `đi` chiếu đúng một lượt). */
+  private swim(now: number, walk: number): void {
+    const leap = this.roll() < 0.4;
+    for (let i = 0; i < 6; i++) {
+      const a = this.roll() * Math.PI * 2;
+      const d = leap ? 26 : 20 + this.roll() * 30;
+      const x = (leap ? this.x : this.home.x) + Math.cos(a) * d;
+      const y = (leap ? this.y : this.home.y) + Math.sin(a) * d * (leap ? 0.3 : 0.7);
+      if (!clearPath(this.map, this.x, this.y, x, y, canSwim)) continue;
+      if (leap) return this.go("walk", x, y, now, CRITTER_ROWS[this.home.row]!.goMs * 4);
+      return this.go("glide", x, y, now, (Math.hypot(x - this.x, y - this.y) / walk) * 1000);
+    }
     this.rest(now);
   }
 
@@ -260,8 +303,9 @@ export class Critter {
     const want =
       this.state === "away" ? 0 : this.state === "up" || this.state === "down" ? 1 - lift / SKY : 1;
     this.alpha += (want - this.alpha) * Math.min(1, dt / 180);
-    this.frame = moving
-      ? 4 + (Math.floor((now - this.since) / row.goMs) % 4)
-      : Math.floor((now + this.id) / row.idleMs) % 4;
+    this.frame =
+      moving && this.state !== "glide"
+        ? 4 + (Math.floor((now - this.since) / row.goMs) % 4)
+        : Math.floor((now + this.id) / row.idleMs) % 4;
   }
 }

@@ -5069,6 +5069,118 @@
         }
       ]
     },
+    "SV-07": {
+      "doi_tuong": "Sinh vật nền: chuồn chuồn",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "SV-07/T.png",
+          "chu_thich": "Chuồn chuồn ớt cánh trong, đậu rồi bay là là ven nước. Dự kiến ở Triều Khư, Kiếm Trạch, Hồ Lâm Hải.",
+          "co_goc": [28, 24],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "nghỉ",
+              "khung": 4,
+              "ms": 300,
+              "lap": true
+            },
+            {
+              "ten": "bay",
+              "khung": 4,
+              "ms": 60,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "SV-08": {
+      "doi_tuong": "Sinh vật nền: cá quẫy",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "SV-08/T.png",
+          "chu_thich": "Bóng cá lượn dưới mặt nước, thỉnh thoảng vọt lên rồi lặn, để lại vòng bọt. Dự kiến ở hồ của Lạc Hà, Triều Khư, Kiếm Trạch.",
+          "co_goc": [28, 24],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "nghỉ",
+              "khung": 4,
+              "ms": 240,
+              "lap": true
+            },
+            {
+              "ten": "quẫy",
+              "khung": 4,
+              "ms": 120,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "SV-09": {
+      "doi_tuong": "Sinh vật nền: hạc",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "SV-09/T.png",
+          "chu_thich": "Hạc trắng đầu đỏ đứng ven nước, ngoảnh đầu, cúi mò; giật mình thì dang cánh bay. Dự kiến ở Linh Viên Sơn, Hồ Lâm Hải, Uy Vân.",
+          "co_goc": [28, 24],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "nghỉ",
+              "khung": 4,
+              "ms": 420,
+              "lap": true
+            },
+            {
+              "ten": "bay",
+              "khung": 4,
+              "ms": 130,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "SV-10": {
+      "doi_tuong": "Sinh vật nền: sóc",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "SV-10/T.png",
+          "chu_thich": "Sóc đuôi xù ngồi ôm hạt dẻ, gặm, nghe ngóng; giật mình thì phóng đi. Dự kiến ở Linh Viên Sơn, Lang Hoang, Hồ Lâm Hải.",
+          "co_goc": [28, 24],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "nghỉ",
+              "khung": 4,
+              "ms": 300,
+              "lap": true
+            },
+            {
+              "ten": "chạy",
+              "khung": 4,
+              "ms": 80,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "NV-01": {
       "phuong_an": [
         {

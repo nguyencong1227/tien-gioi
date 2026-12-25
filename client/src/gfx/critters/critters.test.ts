@@ -7,6 +7,7 @@ import { CritterHost, CRITTERS_APPROVED, crittersSwitch } from "./critter-gate";
 import { CRITTER_MAX, CRITTER_TEX, CritterLayer } from "./critter-layer";
 import {
   AWAY_MS,
+  canSwim,
   Critter,
   CRITTER_CELL,
   CRITTER_R,
@@ -72,6 +73,13 @@ describe("tệp nhúng", () => {
 });
 
 describe("chỗ ở", () => {
+  it("loài nào cũng thật sự có mặt ở mọi bản đồ đã khai", () => {
+    const thieu = CRITTER_ROWS.flatMap((r, i) =>
+      r.maps.filter((id) => !homes(id).some((h) => h.row === i)).map((id) => `${r.code} ${id}`),
+    );
+    expect(thieu).toEqual([]);
+  });
+
   it.each(MAPS)(
     "%s: có con vật, tất định, ở chỗ trống không khuất sau cây, ngoài trấn / cổng / hang trùm",
     (id) => {
@@ -80,6 +88,10 @@ describe("chỗ ở", () => {
       expect(all.length).toBeGreaterThan(3);
       expect(homes(id)).toEqual(all);
       for (const h of all) {
+        if (h.row === rowOf("SV-08")) {
+          expect(canSwim(map, h.x, h.y)).toBe(true);
+          continue;
+        }
         expect(map.circleBlocked(h.x, h.y, CRITTER_R)).toBe(false);
         expect(map.inSafe(h.x, h.y)).toBe(false);
         for (const j of [1, 2])
@@ -96,9 +108,9 @@ describe("chỗ ở", () => {
       expect(getMap(id)!.monsterCapOf("tho")).toBe(0);
   });
 
-  it("cua chỉ ở gần nước", () => {
-    const map = getMap("trieu_khu")!;
-    for (const h of homes("trieu_khu")) {
+  it.each(["SV-05", "SV-07", "SV-09"])("%s chỉ ở gần nước", (code) => {
+    for (const { map, c } of every(code)) {
+      const h = c.home;
       let wet = false;
       for (let j = -4; j <= 4; j++)
         for (let i = -4; i <= 4; i++)
@@ -109,7 +121,7 @@ describe("chỗ ở", () => {
 });
 
 describe("cách cư xử", () => {
-  it.each(["SV-04", "SV-05", "SV-06"])(
+  it.each(["SV-04", "SV-05", "SV-06", "SV-10"])(
     "%s: đi dạo không vào vật cản, không rời chỗ ở quá xa (mọi con)",
     (code) => {
       let moved = 0;
@@ -125,7 +137,7 @@ describe("cách cư xử", () => {
     },
   );
 
-  it.each(["SV-04", "SV-05", "SV-06"])(
+  it.each(["SV-04", "SV-05", "SV-06", "SV-10"])(
     "%s: người chơi tới gần thì chạy ra xa, không xuyên vật cản (mọi con)",
     (code) => {
       let [fled, all] = [0, 0];
@@ -144,7 +156,7 @@ describe("cách cư xử", () => {
     },
   );
 
-  it.each(["SV-02", "SV-03"])(
+  it.each(["SV-02", "SV-03", "SV-09"])(
     "%s: bay vút lên rồi khuất, chờ người chơi đi xa mới về đúng chỗ cũ",
     (code) => {
       const { c } = one(code);
@@ -170,8 +182,37 @@ describe("cách cư xử", () => {
     },
   );
 
-  it("bướm bay là là trên đất rồi lại đáp", () => {
-    const { c } = one("SV-01");
+  it("cá không bao giờ lên bờ, có quẫy đủ bốn khung, có lượn; người chơi tới gần thì lượn ra xa", () => {
+    let [leaps, glides, fled] = [0, 0, 0];
+    const all = every("SV-08");
+    for (const { map, c } of all) {
+      const seen = new Set<number>();
+      let t = 0;
+      for (; t < 90_000; t += 40) {
+        c.step(t, 40, FAR, FAR);
+        if (!canSwim(map, c.x, c.y)) throw new Error(`lên bờ ${c.x}, ${c.y}`);
+        if (c.z !== 0) throw new Error("cá không bay");
+        if (c.state === "walk") seen.add(c.frame);
+        else if (c.frame > 3) throw new Error("lượn mà chiếu khung quẫy");
+        if (c.state === "glide") glides++;
+      }
+      if ([4, 5, 6, 7].every((k) => seen.has(k))) leaps++;
+      while (c.state !== "rest") c.step((t += 40), 40, FAR, FAR);
+      const [px, py] = [c.x - 30, c.y];
+      for (const end = t + 4000; t < end; t += 40) {
+        c.step(t, 40, px, py);
+        if (!canSwim(map, c.x, c.y)) throw new Error("lên bờ khi trốn");
+      }
+      if (Math.hypot(c.x - px, c.y - py) > 45) fled++;
+    }
+    expect(all.length).toBeGreaterThan(5);
+    expect(leaps / all.length).toBeGreaterThan(0.8);
+    expect(glides).toBeGreaterThan(100);
+    expect(fled / all.length).toBeGreaterThan(0.7);
+  });
+
+  it.each(["SV-01", "SV-07"])("%s bay là là trên đất rồi lại đáp", (code) => {
+    const { c } = one(code);
     let [air, down] = [0, 0];
     for (let t = 0; t < 60_000; t += 16) {
       c.step(t, 16, FAR, FAR);

@@ -95,20 +95,40 @@ describe("sinh vật nền", () => {
     }
   });
 
-  it("bướm, chim, quạ BAY và thỏ NHẢY rời mặt đất; cua, thằn lằn bám đất", () => {
+  it("bướm, chuồn chuồn, chim, quạ, hạc BAY, thỏ và sóc NHẢY rời mặt đất; cua, thằn lằn bám đất", () => {
     const roi = (ma: string) =>
       Math.min(
         ...bo(ma)
           .slice(4)
           .map((f) => SINH_VAT[ma]!.neo[1] - hop(f).y1),
       );
-    for (const ma of ["SV-01", "SV-02", "SV-03"]) expect(roi(ma), ma).toBeGreaterThanOrEqual(3);
-    const tho = bo("SV-04")
-      .slice(4)
-      .map((f) => hop(f).y1);
-    expect(Math.max(...tho) - Math.min(...tho)).toBeGreaterThanOrEqual(5);
+    for (const ma of ["SV-01", "SV-02", "SV-03", "SV-07", "SV-09"])
+      expect(roi(ma), ma).toBeGreaterThanOrEqual(3);
+    for (const [ma, cao] of [
+      ["SV-04", 5],
+      ["SV-10", 4],
+    ] as const) {
+      const day = bo(ma)
+        .slice(4)
+        .map((f) => hop(f).y1);
+      expect(Math.max(...day) - Math.min(...day), ma).toBeGreaterThanOrEqual(cao);
+    }
     for (const ma of ["SV-05", "SV-06"])
       for (const f of bo(ma).slice(4))
         expect(Math.abs(SINH_VAT[ma]!.neo[1] - hop(f).y1), ma).toBeLessThanOrEqual(1);
+  });
+
+  it("cá: nghỉ là bóng mờ dưới nước, quẫy thì có thân đặc vọt lên giữa chừng rồi chỉ còn bọt", () => {
+    const F = bo("SV-08");
+    const dac = (f: Khung) => {
+      let n = 0;
+      for (let i = 3; i < f.data.length; i += 4) if (f.data[i] === 255) n++;
+      return n;
+    };
+    for (const f of F.slice(0, 4)) expect(dac(f)).toBe(0);
+    for (const f of F.slice(4, 7)) expect(dac(f)).toBeGreaterThan(30);
+    expect(dac(F[7]!)).toBe(0);
+    expect(hop(F[5]!).y1).toBeLessThan(hop(F[4]!).y1 - 4);
+    expect(hop(F[5]!).y1).toBeLessThan(hop(F[6]!).y1 - 4);
   });
 });
