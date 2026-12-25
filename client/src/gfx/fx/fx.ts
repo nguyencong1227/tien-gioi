@@ -18,6 +18,7 @@ import { fxTuLam } from "./fx-variant";
 import { registerPerfStat } from "../perf-overlay";
 import { REDUCED_MOTION_PARTICLE_FACTOR, type QualityProfile } from "../quality";
 import { fxLayerDepth } from "./fx-depth";
+import { FX_MAX_EMITTERS, fxEmitterKey, fxScaleOf } from "./fx-scale";
 import { makeZoneSource, type ZoneSource } from "./zone";
 
 export interface FxOpts {
@@ -73,6 +74,7 @@ const DEG = 180 / Math.PI;
 function buildEmitterConfig(
   r: FxRecipe,
   zone?: ZoneSource,
+  k = 1,
 ): Phaser.Types.GameObjects.Particles.ParticleEmitterConfig {
   const p = r.particles!;
   const cfg: Phaser.Types.GameObjects.Particles.ParticleEmitterConfig = {
@@ -80,7 +82,7 @@ function buildEmitterConfig(
     emitting: false,
     lifespan: { min: p.lifespan.min, max: p.lifespan.max },
     speed: { min: p.speed.min, max: p.speed.max },
-    scale: { start: p.scale.start, end: p.scale.end },
+    scale: { start: p.scale.start * k, end: p.scale.end * k },
     alpha: { start: p.alpha.start, end: p.alpha.end },
     blendMode: p.blend === "normal" ? Phaser.BlendModes.NORMAL : Phaser.BlendModes.ADD,
     gravityY: p.gravityY ?? 0,
@@ -105,18 +107,27 @@ export function createFxSystem(scene: Phaser.Scene, deps: FxDeps): FxSystem {
 
   const emitters = new Map<string, Phaser.GameObjects.Particles.ParticleEmitter>();
   const zones = new Map<string, ZoneSource>();
-  const emitterFor = (r: FxRecipe): Phaser.GameObjects.Particles.ParticleEmitter => {
-    let e = emitters.get(r.id);
+  const emitterFor = (
+    r: FxRecipe,
+    k = 1,
+  ): { e: Phaser.GameObjects.Particles.ParticleEmitter; key: string } => {
+    let q = fxScaleOf(k);
+    let key = fxEmitterKey(r.id, q);
+    if (!emitters.has(key) && emitters.size >= FX_MAX_EMITTERS) {
+      q = 1; // đủ emitter rồi: phát ở cỡ 1 (emitter của công thức gốc), không tạo thêm
+      key = r.id;
+    }
+    let e = emitters.get(key);
     if (!e) {
       let zone: ZoneSource | undefined;
       if (r.particles?.zone) {
         zone = makeZoneSource(r.particles.zone.w, r.particles.zone.h);
-        zones.set(r.id, zone);
+        zones.set(key, zone);
       }
-      e = scene.add.particles(0, 0, FX_ATLAS_KEY, buildEmitterConfig(r, zone));
-      emitters.set(r.id, e);
+      e = scene.add.particles(0, 0, FX_ATLAS_KEY, buildEmitterConfig(r, zone, q));
+      emitters.set(key, e);
     }
-    return e;
+    return { e, key };
   };
 
   const floats = new FloatSet<Phaser.GameObjects.BitmapText>(
@@ -171,7 +182,7 @@ export function createFxSystem(scene: Phaser.Scene, deps: FxDeps): FxSystem {
         const scale = prof.reducedMotion ? REDUCED_MOTION_PARTICLE_FACTOR : 1;
         const cost = recipeCost(r, scale);
         if (budget.tryAcquire(cost, priority)) {
-          const e = emitterFor(r);
+          const { e, key } = emitterFor(r, opts?.scale);
           e.setDepth(fxLayerDepth(deps.depth(), r.particles.blend));
           if (opts?.angle !== undefined) {
             const deg = opts.angle * DEG;
@@ -179,14 +190,12 @@ export function createFxSystem(scene: Phaser.Scene, deps: FxDeps): FxSystem {
           } else if (!r.particles.angle) {
             e.setEmitterAngle({ min: 0, max: 360 });
           }
-          const zone = zones.get(r.id);
+          const zone = zones.get(key);
           if (zone) {
             zone.w = opts?.area?.w ?? r.particles.zone!.w;
             zone.h = opts?.area?.h ?? r.particles.zone!.h;
           }
           e.setParticleTint(opts?.tint ?? r.particles.tint ?? 0xffffff);
-          const k = opts?.scale ?? 1;
-          e.setParticleScale(r.particles.scale.start * k, r.particles.scale.end * k);
           e.explode(cost.particles, x, y);
           played = true;
         }
