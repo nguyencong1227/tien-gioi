@@ -62,7 +62,7 @@ export const OUTFITS_TP12 = {
     belt: true,
     chua_mep: true,
     hem: false,
-    cuff: true,
+    cuff: false,
     nam: { sleeve: { len: 0.9, flare: 2 }, skirt: vat(2.2) },
     nu: { sleeve: { len: 0.92, flare: 2.6 }, skirt: vatNu(3) },
     ve(L, S, J, { yW, bottom }) {
@@ -85,8 +85,8 @@ export const OUTFITS_TP12 = {
         "..ssSSS..",
         "....S....",
       ];
-      dong(L, [PART.SKIRT], DAO, B, cx - 8, Math.round(yW + cao * 0.5));
-      dong(L, [PART.SKIRT], DAO, B, cx + 1, Math.round(yW + cao * 0.2));
+      dong(L, [PART.SKIRT], DAO, B, cx - 8, Math.round(yW + cao * 0.54));
+      dong(L, [PART.SKIRT], DAO, B, cx + 1, Math.round(yW + cao * 0.34));
     },
   },
   // chiếc ô giấy giữa màn mưa, gợn nước ở gấu
@@ -327,6 +327,12 @@ export const CHOANG_TP12 = {
           for (const [u, v, r] of MAY) {
             const e = Math.hypot(a - u, b - v);
             if (e < r) [m, tone] = [WHITE, b - v < 0.6 ? 0 : 1];
+          }
+          // nhìn từ trước chỉ lộ hai mảnh vạt hẹp: các dải màu chạy dọc theo mép ngoài, đỏ ở ngoài cùng, chân tì lên mây
+          if (J.dir === "down") {
+            const mep = Math.min(x - lo, hi - x);
+            const t = (y - y0) / cao;
+            [m, tone] = t < 0.42 ? [MAIN, 1] : day - y < 3 ? [WHITE, 0] : DAI[Math.min(4, mep)];
           }
           L.decal(x, y, m, PART.CHOANG, tone);
         }
