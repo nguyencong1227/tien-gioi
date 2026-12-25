@@ -2488,6 +2488,96 @@
         }
       ]
     },
+    "HU-112": {
+      "doi_tuong": "Huyết Sơn Bất Động (Thổ, self)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-112/T.png",
+          "chu_thich": "Huyết Sơn Bất Động (Thổ, self): VẼ RIÊNG: máu quanh chân chảy ngược dồn lên thành núi máu ba đỉnh, lòng núi trong; đòn đánh vào chỉ gợn vòng rồi lặng, cuối cùng núi rã xuống",
+          "co_goc": [148, 150],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HU-113": {
+      "doi_tuong": "Thi Hống Chấn Hồn (Kim, cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-113/T.png",
+          "chu_thich": "Thi Hống Chấn Hồn (Kim, cone): VẼ RIÊNG: sọ thi vương đội mũ đồng há hàm gào, sóng âm răng cưa xé tới, đất nứt, bia mộ trồi lên rồi vỡ",
+          "co_goc": [122, 172],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HU-114": {
+      "doi_tuong": "Khô Vinh Nhất Niệm (Mộc, line)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-114/T.png",
+          "chu_thich": "Khô Vinh Nhất Niệm (Mộc, line): VẼ RIÊNG: cành cây mọc thẳng tới địch, nửa gần xanh tươi trổ hoa, nửa xa khô héo rụng lá, sinh khí chảy ngược về",
+          "co_goc": [236, 84],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HU-115": {
+      "doi_tuong": "Thiên Lôi Cửu Giáng (Lôi, bolt)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-115/T.png",
+          "chu_thich": "Thiên Lôi Cửu Giáng (Lôi, bolt): VẼ RIÊNG, 4 khung bay + 5 khung trúng: dấu sét hình thoi bay tới in xuống đất, chín đạo lôi nối nhau qua từng dấu giữa trời mà xuống",
+          "co_goc": [120, 180],
+          "so_khung": 9,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HU-116": {
+      "doi_tuong": "Khai Thiên Nhất Quyền (Vô sắc, cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-116/T.png",
+          "chu_thich": "Khai Thiên Nhất Quyền (Vô sắc, cone): VẼ RIÊNG: nắm đấm cổ đồng khổng lồ đấm thủng vách mây kiếp, trời quang rọi qua lỗ, sét trong mây gãy vụn",
+          "co_goc": [128, 160],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HU-117": {
+      "doi_tuong": "Độc Hoa Khai Nở (Mộc, zone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-117/T.png",
+          "chu_thich": "Độc Hoa Khai Nở (Mộc, zone): VẼ RIÊNG, khung 2-5 lặp: giọt độc rơi, cát nở tám đoá hoa tím nhuỵ đuôi bọ cạp, phấn độc bốc lên",
+          "co_goc": [160, 148],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "KK-01": {
       "doi_tuong": "Kiếm khí (đòn Ngự Kiếm cơ bản)",
       "hien_tai": {

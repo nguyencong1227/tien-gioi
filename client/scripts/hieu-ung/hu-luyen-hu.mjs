@@ -22,7 +22,7 @@ import {
 const { PI, cos, sin, hypot, max, min, floor, abs, atan2 } = Math;
 const TAU = PI * 2;
 /** Độ mờ theo nấc: chuyển tiếp có bậc như nét pixel, và ảnh nén nhỏ hơn nhiều so với dải mịn. */
-const nac = (a, n = 32) => Math.round(a / n) * n;
+export const nac = (a, n = 32) => Math.round(a / n) * n;
 
 /** HU-106 Cương Phong Liệt Không: một sợi gió cứng như đao xé KHÔNG TRUNG thành ba nhát chéo, trong vết rách thấy trời sao; mép vỡ như gương, nắm lông chim bay lả tả. */
 function cuongPhongLietKhong(k) {
@@ -815,7 +815,7 @@ function phanThienLietDiem(k) {
 }
 
 const NGAY = "2026-12-25";
-const muc = (w, h, neo, ve, ten, y, them = {}) => ({
+export const muc = (w, h, neo, ve, ten, y, them = {}) => ({
   w,
   h,
   so_khung: 8,
