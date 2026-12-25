@@ -370,6 +370,15 @@ export function parseAnchors(raw: unknown): AnchorsResult {
   }
 }
 
+/** Độ dời vẽ của một khung (`frameShift` / `frameShiftInto`), px. */
+export interface FrameShift {
+  x: number;
+  y: number;
+  lift: number;
+  bongX: number;
+  bongY: number;
+}
+
 /**
  * Độ dời vẽ của một khung (`doi` của bảng neo) cho hướng `dir` (bốn phía hoặc tám phía): lật dấu khi hình bị lật (hướng trái, hoặc khung `lat`, hoặc cả hai thì không lật);
  * `x`, `y = dy - cao` là độ dời của HÌNH; `bongX = dx + can` (đã đổi dấu theo lật), `bongY = dy` là độ dời của BÓNG (không theo `cao`). Thiếu `doi` (gói bản 1 / khung thường), hoạt ảnh /
@@ -380,17 +389,34 @@ export function frameShift(
   dir: AvatarDir | Dir8,
   anim: string,
   frame: number,
-): { x: number; y: number; lift: number; bongX: number; bongY: number } {
+): FrameShift {
+  const out: FrameShift = { x: 0, y: 0, lift: 0, bongX: 0, bongY: 0 };
+  frameShiftInto(out, a, dir, anim, frame);
+  return out;
+}
+
+/**
+ * Như `frameShift` nhưng GHI vào `out` (cảnh gọi mỗi khung cho mọi người chơi: không cấp object mới). Trả `true` khi khung CÓ `doi`; không có thì `out` về 0 hết và trả `false`.
+ */
+export function frameShiftInto(
+  out: FrameShift,
+  a: AvatarAnchors,
+  dir: AvatarDir | Dir8,
+  anim: string,
+  frame: number,
+): boolean {
   const { row, flip } = bakedRowOf8(dir);
   const fr = a.frames.get(row)?.get(anim)?.[frame];
   const s = fr?.shift;
-  if (!s) return { x: 0, y: 0, lift: 0, bongX: 0, bongY: 0 };
+  if (!s) {
+    out.x = out.y = out.lift = out.bongX = out.bongY = 0;
+    return false;
+  }
   const sign = flip !== (fr?.mirror === true) ? -1 : 1;
-  return {
-    x: sign * s.x,
-    y: s.y - s.lift,
-    lift: s.lift,
-    bongX: sign * (s.x + s.can),
-    bongY: s.y,
-  };
+  out.x = sign * s.x;
+  out.y = s.y - s.lift;
+  out.lift = s.lift;
+  out.bongX = sign * (s.x + s.can);
+  out.bongY = s.y;
+  return true;
 }

@@ -6,6 +6,7 @@
 
 ### Người chơi
 - **Gói nhân vật tám hướng: đòn đánh và niệm chiêu cũng quay chéo, vệt chém đi đúng khung (B, #2987 mục 4):** khi bật `?avatar8=1`, nhân vật ra đòn theo cả tám hướng thay vì ép về bốn; vệt chém / đâm / bổ / giơ tay lấy theo từng khung của gói mới, gồm tờ vệt chéo và vệt chém lên. Mặc định vẫn tắt, gói hiện tại không đổi.
+- **Gói nhân vật tám hướng: người lao tới / nhảy lên theo từng khung của đòn (B, #2987 mục 4):** khi bật `?avatar8=1`, chém lao tới trước vài điểm, đâm phóng người, chiêu bậc cao nhảy lên (bóng ở lại mặt đất), vệt chiêu bám theo thân. Mặc định vẫn tắt, gói hiện tại không đổi.
 - **Chiêu cao bậc có hoa văn trận dưới chân (A, #2842):** chiêu học từ Hóa Thần trở lên hiện trận pháp theo hệ quanh người dùng; chỉ ở mức đồ hoạ Cao trở lên.
 - **Chiêu bậc cao nhất có vòng đáp đòn thứ hai (A, #2842):** chiêu học từ Hợp Thể trở lên bung thêm vòng hoạ tiết theo hệ ở chỗ trúng; chỉ ở mức đồ hoạ Cao trở lên.
 - **Chiêu cảnh giới cao có quầng sáng và vành dưới chân (A, #2842):** chiêu học từ Trúc Cơ trở lên toả quầng theo màu của hệ, từ Kim Đan thêm vành nở ra, chiêu luyện từ tầng 4 thêm một vành ngoài. Bậc Thấp giữ quầng. Chiêu của mình từ Hóa Thần còn chớp sáng ở chỗ trúng. Hình chiêu từ Kim Đan trở lên kéo theo dư ảnh mờ.
