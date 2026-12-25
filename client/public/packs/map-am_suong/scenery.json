@@ -1790,7 +1790,7 @@
         "am_suong_canh_da_tang_ngap_nua_1",
         "am_suong_canh_da_tang_ngap_nua_2"
       ],
-      "density": "hiem",
+      "density": "day",
       "grows": [
         "co"
       ],
@@ -1808,7 +1808,7 @@
         "am_suong_canh_da_dai_bo_dam_1",
         "am_suong_canh_da_dai_bo_dam_2"
       ],
-      "density": "day",
+      "density": "hiem",
       "grows": [
         "co"
       ],
