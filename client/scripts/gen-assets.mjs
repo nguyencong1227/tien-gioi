@@ -9842,6 +9842,13 @@ const BOOKS = {
   kinh_tu_truc_phi_diep: [0x3a5a3a, 0xb8e0a0], // Tử Trúc Mộc: lục trúc tím đậm, viền lục sáng lá non
   kinh_kho_vinh_nhat_niem: [0x6a5a3a, 0xd8c8a0], // Khô Vinh Mộc: nâu héo rễ khô, viền be giấy già
   kinh_thien_loi_cuu_giang: [0x4a2a6a, 0xc8a0ff], // Thiên Lôi: tím sấm trời cao, viền tím sáng điện
+  // Băng + Phong CT9 lát 2 (#1054, G): bìa theo hệ, KHÔNG dấu (dấu ấn sinh tự động từ id #1303); mỗi quyển một sắc riêng để không trùng pixel
+  kinh_han_thi_chuong: [0x5aa8d8, 0xdff0ff], // Hàn Thi Tỏa Mạch: băng lam trung, viền trắng buốt (Băng Nguyên Anh, vùng hàn làm chậm)
+  kinh_bang_tien_vu: [0x7ec8ee, 0xeaf6ff], // Băng Tiễn Vũ: băng lam sáng, viền trắng (Băng Kim Đan, đạn bay băng)
+  kinh_han_tiem_phuc: [0x4a90c0, 0xd0e8f8], // Hàn Tiêm Phục: băng lam sẫm, viền băng buốt (Băng Trúc Cơ, bẫy băng)
+  kinh_phong_lam_phuc: [0x68b898, 0xe0f8ec], // Phong Lâm Phục: phong lục, viền trắng gió (Phong Trúc Cơ, bẫy gió)
+  kinh_cuong_phong_vu: [0x80c8a8, 0xe8fff4], // Cuồng Phong Vũ: phong lục sáng, viền mint (Phong Kim Đan, đạn bay gió)
+  kinh_phong_huyen_hao: [0x58a888, 0xd8f0e4], // Phong Huyền Hào: phong lục sẫm, viền lá non (Phong Nguyên Anh, chiêu vận aura gió)
   // Đợt 9 (#2039, D): hai chiêu vô sắc (none) tồn kho r5/r6, bìa xám theo hệ none mỗi quyển một sắc riêng để không trùng pixel (oán khí lam chì / quyền phong xám nâu), dấu ấn sinh tự động từ id (#1303)
   kinh_van_hon_chu: [0x6e7678, 0xd8e0dc], // Vạn Hồn Chú: xám lam chì lạnh (oán khí ăn mòn), viền xám nhạt
   kinh_khai_thien_quyen: [0x96908a, 0xf2ece0], // Khai Thiên Quyền: xám nâu hoang cổ (quyền phong choáng), viền be nhạt

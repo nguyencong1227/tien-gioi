@@ -1,0 +1,315 @@
+/**
+ * Lớp phát hình chiêu HU (#2869 L2a): MỖI lần dùng chiêu tức thời (cone / line / fan / self / ground / dash) có tờ SẴN thì một Sprite lấy từ POOL phát hết các khung rồi trả lại pool.
+ * Việc tính (vị trí, góc, tỉ lệ, nhịp khung, cổng số lượng) ở `hu-fx.ts` (thuần, có test); texture ở `hu-textures.ts`; ở đây chỉ có Sprite và vòng cập nhật mỗi khung (như `PersistLayer`).
+ * KHÔNG tốn ngân sách emitter (không hạt), nhưng chịu `HuPlayLimiter` (số hình của người khác đồng thời theo bậc) và giảm chuyển động (không phát: hạt hiện có lo).
+ *
+ * Độ sâu: `ground` là hình MẶT ĐẤT nên nằm dưới mọi thực thể và dưới vùng báo trước đòn của quái (`HU_GROUND_DEPTH` < `WARN_DEPTH`): hình của người chơi không được che tín hiệu nguy hiểm.
+ * Các hình còn lại sắp theo hàng y của chân người dùng (`y + 1`, như vệt chém `fxSlash`).
+ *
+ * Tờ chưa sẵn (chưa nạp xong / chiêu chưa có hình / lỗi) thì `play` trả `false` và xin nạp; mã gọi giữ hạt hiện có. Texture bị gỡ giữa chừng (đổi bậc) thì sprite dùng nó được thả TRƯỚC (`dropKey`).
+ */
+import type Phaser from "phaser";
+import { HuPlayLimiter, isHuImmediate, planHuCast } from "./hu-fx";
+import { huBoltAt, planHuBolt, type HuBoltPlan, type HuBoltState } from "./hu-bolt";
+import { PBOLT_Y_OFFSET, type PBoltMsgClean } from "./pbolt-fx";
+import { HU_PRIO_OTHER, HU_PRIO_OWN, HU_STORE_CAP_BY_TIER, type HuTier } from "./hu-store";
+import type { HuTextures } from "./hu-textures";
+
+/** Dưới vùng báo trước đòn của quái (`WARN_DEPTH` = -4 ở telegraph-layer, test canh). */
+export const HU_GROUND_DEPTH = -4.5;
+/** Ghim tờ lâu hơn thời gian phát một chút (ms) để sprite không bao giờ chạm texture đã gỡ. */
+export const HU_PIN_MARGIN_MS = 250;
+/** Đạn HU vẽ trên thực thể cùng hàng, như đạn Graphics (`PBOLT_DEPTH_OFFSET` ở pbolt-layer). */
+export const HU_BOLT_DEPTH_OFFSET = 3;
+/** Trần số sprite giữ trong pool (dư thì huỷ): đủ cho mười người cùng tung chiêu. */
+export const HU_POOL_MAX = 24;
+
+/** Số khung hiện lúc `elapsed` ms kể từ đầu (kẹp khung cuối); `-1` khi đã hết giờ. */
+export function huFrameAt(elapsed: number, frames: number, frameMs: number): number {
+  if (!(frames > 0) || !(frameMs > 0) || !Number.isFinite(elapsed)) return -1;
+  if (elapsed < 0) return 0;
+  const f = Math.floor(elapsed / frameMs);
+  return f >= frames ? -1 : f;
+}
+
+export interface HuLayerDeps {
+  textures: HuTextures;
+  tier: () => HuTier;
+  reduced: () => boolean;
+  /** Texture còn trong bộ nhớ không (đề phòng gỡ ngoài ý muốn) */
+  alive: (key: string) => boolean;
+}
+
+export interface HuPlayArgs {
+  /** `SkillDef.id` / `shape` / `reach` */
+  skill: string;
+  shape: string;
+  reach?: number;
+  x: number;
+  y: number;
+  angle: number;
+  /** Tầm THẬT máy chủ gửi */
+  range: number;
+  mine: boolean;
+  now: number;
+}
+
+interface Item {
+  s: Phaser.GameObjects.Sprite;
+  key: string;
+  start: number;
+  frames: number;
+  frameMs: number;
+  frame: number;
+  /** Có = sprite của ĐẠN BAY (đường bay + khung bay / trúng theo `hu-bolt.ts`) thay vì hình tức thời */
+  bolt?: HuBoltPlan;
+}
+
+export interface HuBoltArgs {
+  skill: string;
+  /** Đoạn đạn đã làm sạch (`parsePBolt`) */
+  seg: Pick<PBoltMsgClean, "x" | "y" | "angle" | "speed" | "ms">;
+  mine: boolean;
+  now: number;
+}
+
+export interface HuLayerStats {
+  active: number;
+  pooled: number;
+  played: number;
+  /** Bị cổng từ chối (đủ hình của người khác / giảm chuyển động) */
+  limited: number;
+  /** Tờ chưa sẵn nên chỉ có hạt */
+  notReady: number;
+  created: number;
+}
+
+export class HuLayer {
+  private readonly limiter = new HuPlayLimiter();
+  private readonly active: Item[] = [];
+  private readonly pool: Phaser.GameObjects.Sprite[] = [];
+  private played = 0;
+  private limited = 0;
+  private notReady = 0;
+  private created = 0;
+  /** Chiêu đã xin tải sẵn ở bậc `prefetchTier` (đổi bậc thì xin lại: kho đã bị dọn) */
+  private readonly prefetched = new Set<string>();
+  private prefetchTier: HuTier | null = null;
+  private readonly boltState: HuBoltState = { phase: "fly", x: 0, y: 0, frame: 0 };
+
+  constructor(
+    private readonly scene: Phaser.Scene,
+    private readonly d: HuLayerDeps,
+  ) {}
+
+  /** Phát hình của một lần dùng chiêu. `true` = đã phát sprite (hạt hiện có vẫn do mã gọi quyết định). */
+  play(a: HuPlayArgs): boolean {
+    if (!isHuImmediate(a.shape)) return false;
+    const tex = this.d.textures.get(a.skill);
+    if (!tex) {
+      // chưa nạp (hoặc chưa biết có hình không): xin, của mình ưu tiên hơn; lần dùng SAU mới có hình. `request` tự bỏ qua chiêu không có tờ và tự tải manifest lười
+      this.d.textures.request(a.skill, a.mine ? HU_PRIO_OWN : HU_PRIO_OTHER);
+      this.notReady++;
+      return false;
+    }
+    if (!this.d.alive(tex.key)) {
+      this.notReady++;
+      return false;
+    }
+    const plan = planHuCast({
+      info: tex.info,
+      shape: a.shape,
+      x: a.x,
+      y: a.y,
+      angle: a.angle,
+      range: a.range,
+      reach: a.reach,
+      half: tex.half,
+    });
+    if (!plan) return false;
+    if (
+      !this.limiter.tryStart({
+        mine: a.mine,
+        tier: this.d.tier(),
+        reducedMotion: this.d.reduced(),
+        now: a.now,
+        durationMs: plan.durationMs,
+      })
+    ) {
+      this.limited++;
+      return false;
+    }
+    this.d.textures.pin(a.skill, plan.durationMs + HU_PIN_MARGIN_MS);
+    const s = this.take(tex.key);
+    s.setPosition(plan.x, plan.y)
+      .setOrigin(plan.originX, plan.originY)
+      .setRotation(plan.rotation)
+      .setScale(plan.scale)
+      .setDepth(a.shape === "ground" ? HU_GROUND_DEPTH : a.y + 1)
+      .setAlpha(1)
+      .setVisible(true)
+      .setActive(true);
+    s.setFrame(0);
+    this.active.push({
+      s,
+      key: tex.key,
+      start: a.now,
+      frames: plan.frames,
+      frameMs: plan.frameMs,
+      frame: 0,
+    });
+    this.played++;
+    return true;
+  }
+
+  /**
+   * Phát hình cho MỘT đoạn đạn bay của người chơi (`pbolt`): sprite bay theo đường máy chủ tính (khung `bay` lặp), tới cuối đoạn thì phát khung `trung` một lần tại điểm cuối (`hu-bolt.ts`).
+   * `true` = đã phát: mã gọi KHÔNG vẽ đạn bằng Graphics nữa. `false` (tờ chưa sẵn, thiếu pha bay / trúng, giảm chuyển động, đủ hình của người khác) thì mã gọi giữ đạn hiện có.
+   */
+  playBolt(a: HuBoltArgs): boolean {
+    const tex = this.d.textures.get(a.skill);
+    if (!tex) {
+      this.d.textures.request(a.skill, a.mine ? HU_PRIO_OWN : HU_PRIO_OTHER);
+      this.notReady++;
+      return false;
+    }
+    if (!this.d.alive(tex.key)) {
+      this.notReady++;
+      return false;
+    }
+    const plan = planHuBolt(tex.info, a.seg, tex.half);
+    if (!plan) return false;
+    if (
+      !this.limiter.tryStart({
+        mine: a.mine,
+        tier: this.d.tier(),
+        reducedMotion: this.d.reduced(),
+        now: a.now,
+        durationMs: plan.totalMs,
+      })
+    ) {
+      this.limited++;
+      return false;
+    }
+    this.d.textures.pin(a.skill, plan.totalMs + HU_PIN_MARGIN_MS);
+    const s = this.take(tex.key);
+    const st = huBoltAt(plan, 0, this.boltState);
+    s.setPosition(st.x, st.y)
+      .setOrigin(plan.originX, plan.originY)
+      .setRotation(plan.rotation)
+      .setScale(plan.scale)
+      .setDepth(st.y - PBOLT_Y_OFFSET + HU_BOLT_DEPTH_OFFSET)
+      .setAlpha(1)
+      .setVisible(true)
+      .setActive(true);
+    s.setFrame(st.frame);
+    this.active.push({
+      s,
+      key: tex.key,
+      start: a.now,
+      frames: 0,
+      frameMs: plan.frameMs,
+      frame: st.frame,
+      bolt: plan,
+    });
+    this.played++;
+    return true;
+  }
+
+  /**
+   * Tải sẵn tờ của chiêu trên thanh kỹ năng của MÌNH (ưu tiên cao nhất, mỗi chiêu một lần mỗi bậc) để lần dùng ĐẦU TIÊN đã có hình. Hình không thuộc L2a và giảm chuyển động (không bao giờ phát)
+   * thì bỏ qua, khỏi tốn băng thông. Gọi mỗi khung cũng được: chỉ lần đầu mới đụng tới kho.
+   */
+  prefetch(skill: string, shape: string): void {
+    if (!isHuImmediate(shape) || this.d.reduced()) return;
+    const tier = this.d.tier();
+    if (tier !== this.prefetchTier) {
+      this.prefetchTier = tier;
+      this.prefetched.clear();
+    }
+    if (this.prefetched.has(skill)) return;
+    // chỉ tải sẵn tối đa bằng sức chứa của kho ở bậc này (Thấp 2 tờ): tải thừa chỉ làm kho gỡ tờ vừa nạp (ưu tiên theo thứ tự ô chiêu trên thanh)
+    if (this.prefetched.size >= HU_STORE_CAP_BY_TIER[tier]) return;
+    this.prefetched.add(skill);
+    this.d.textures.request(skill, HU_PRIO_OWN);
+  }
+
+  /** Mỗi khung: đổi khung theo giờ, thả sprite hết giờ hoặc mất texture. */
+  update(now: number): void {
+    for (let i = this.active.length - 1; i >= 0; i--) {
+      const it = this.active[i]!;
+      if (it.bolt) {
+        const st = huBoltAt(it.bolt, now - it.start, this.boltState);
+        if (st.phase === "end" || !this.d.alive(it.key)) {
+          this.release(i);
+          continue;
+        }
+        it.s.setPosition(st.x, st.y).setDepth(st.y - PBOLT_Y_OFFSET + HU_BOLT_DEPTH_OFFSET);
+        if (st.frame !== it.frame) {
+          it.frame = st.frame;
+          it.s.setFrame(st.frame);
+        }
+        continue;
+      }
+      const f = huFrameAt(now - it.start, it.frames, it.frameMs);
+      if (f < 0 || !this.d.alive(it.key)) {
+        this.release(i);
+        continue;
+      }
+      if (f !== it.frame) {
+        it.frame = f;
+        it.s.setFrame(f);
+      }
+    }
+  }
+
+  /** Texture `key` sắp bị gỡ: thả mọi sprite đang dùng nó. */
+  dropKey(key: string): void {
+    for (let i = this.active.length - 1; i >= 0; i--)
+      if (this.active[i]!.key === key) this.release(i);
+    for (const s of this.pool) if (s.texture?.key === key) s.setTexture("__DEFAULT");
+  }
+
+  /** Đổi bản đồ / đóng cảnh: thả hết (pool giữ lại). */
+  clear(): void {
+    for (let i = this.active.length - 1; i >= 0; i--) this.release(i);
+    this.limiter.clear();
+  }
+
+  destroy(): void {
+    this.clear();
+    for (const s of this.pool) s.destroy();
+    this.pool.length = 0;
+  }
+
+  stats(): HuLayerStats {
+    return {
+      active: this.active.length,
+      pooled: this.pool.length,
+      played: this.played,
+      limited: this.limited,
+      notReady: this.notReady,
+      created: this.created,
+    };
+  }
+
+  /** Số hình của người khác đang phát (để test / đo). */
+  othersActive(now: number): number {
+    return this.limiter.active(now);
+  }
+
+  private take(key: string): Phaser.GameObjects.Sprite {
+    const s = this.pool.pop();
+    if (s) return s.setTexture(key, 0);
+    this.created++;
+    return this.scene.add.sprite(0, 0, key, 0);
+  }
+
+  private release(i: number): void {
+    const it = this.active[i]!;
+    this.active.splice(i, 1);
+    it.s.setVisible(false).setActive(false);
+    if (this.pool.length < HU_POOL_MAX) this.pool.push(it.s);
+    else it.s.destroy();
+  }
+}

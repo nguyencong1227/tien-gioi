@@ -121,6 +121,11 @@ export class PBoltLayer {
   /** Vẽ một viên tại vị trí theo thời gian; `false` (và ẩn) khi ngoài khung nhìn. */
   private draw(it: Item, now: number): boolean {
     const { g, plan } = it;
+    if (plan.hu) {
+      // hình HU đã vẽ viên này bằng sprite: chỉ giữ chỗ trong trần số đạn
+      g.setVisible(false);
+      return false;
+    }
     const elapsed = now - it.start;
     const at = pboltPosition(this.pos, plan, elapsed);
     if (!this.deps.inView(at.x, at.y, VIEW_PAD)) {
