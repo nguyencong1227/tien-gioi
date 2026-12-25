@@ -92,6 +92,7 @@
 - **Trang phục đợt mười một, chờ duyệt (I, #2831; người chơi CHƯA thấy đổi):** bốn y phục (đáy biển san hô, mặt trống đồng, rừng tùng phủ tuyết, nấm đỏ), ba mũ (gà trống, ấm trà sứ, cá mập), hai áo choàng (rồng vàng, đầm sen); có sẵn góc chéo. Thẻ `YP-59..62`, `MU-37..39`, `AC-23..24`.
 - **Sửa bốn món chờ duyệt theo góp ý (I, #2830, #2831; người chơi CHƯA thấy đổi):** mặt vằn hổ thêm phấn vàng kẹp vằn sẫm, mắt sao đậm hơn, mũ ấm trà thon lại và lộ rõ vòi, rồng trên áo choàng có đầu, sừng, miệng há (`MAT-59`, `MAT-60`, `MU-38`, `AC-23`).
 - **Ngoại hình lô mười hai, chờ duyệt (I, #2830; người chơi CHƯA thấy đổi):** bốn kiểu tóc (ngọn lửa, búi trong vòng vàng, vòng hoa, nơ tóc), bốn khuôn mặt (râu quai nón, lè lưỡi, ngậm bông hồng, tia sét qua mắt), bốn phụ kiện (chuông vàng, chín đuôi cáo, cành đào, hồ lô lớn), bốn ngoại hình vũ khí (đuốc, xẻng nguyệt nha, chiến kỳ, gậy sao); có sẵn góc chéo. Thẻ `TOC-65..68`, `MAT-63..66`, `PK-47..50`, `VK-52..55`.
+- **Trang phục đợt mười hai, chờ duyệt (I, #2831; người chơi CHƯA thấy đổi):** bốn y phục (thuyền buồm, đào tiên, ô giấy trong mưa, mèo đen dưới trăng), ba mũ (bánh bao, bạch tuộc, người tuyết), hai áo choàng (đại bàng vàng, cầu vồng); có sẵn góc chéo. Thẻ `YP-63..66`, `MU-40..42`, `AC-25..26`.
 
 ## [0.7.3] — 25/12/2026: cảnh quan và địa hình tự nhiên cho mọi bản đồ, hình chiêu vẽ riêng, Tiệm Phục Sức
 
