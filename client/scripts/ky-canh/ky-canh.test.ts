@@ -15,6 +15,7 @@ import {
 } from "../../src/gfx/ky-canh/ky-canh-layer";
 import { oDung } from "./bo-cuc";
 import { DA_THAY, TIA_CAY } from "./bo-cuc-kiem-trach";
+import { TRAN_DAT } from "./bo-cuc-tran";
 import { BAN_DO, run, sinh } from "./gen-ky-canh";
 
 adoptTiledMapFiles();
@@ -97,13 +98,16 @@ const TRAN = [
   "u_hung_linh",
   "liet_ho_hoang",
   "linh_vien_son",
+  ...Object.keys(TRAN_DAT).map((id) => `${id}-tran`),
 ];
+/** Bản đồ của một tờ. */
+const banDo = (to: string) => to.replace(/-tran$/, "");
 
 describe("đồ trong trấn (#2943)", () => {
   it.each(TRAN)("%s: chừa đường ra vào, không đứng trước NPC nào, nằm quanh sân trấn", (id) => {
-    const map = getMap(id)!;
+    const map = getMap(banDo(id))!;
     const { town, w } = map.def;
-    const npc = NPCS.filter((n) => (n.mapId ?? "lac_ha") === id);
+    const npc = NPCS.filter((n) => (n.mapId ?? "lac_ha") === banDo(id));
     expect(npc.length).toBeGreaterThan(1);
     const { data, sheet } = SINH.get(id)!;
     for (const m of data.vat) {
@@ -315,6 +319,24 @@ describe("công tắc", () => {
     }
     for (const id of ["han_mai_lu", "constructor", ""])
       expect(kyCanhWanted("?kycanh=1", id, "high")).toBe(false);
+  });
+
+  it("đồ trấn của vùng đã bật kỳ cảnh là tờ riêng: chưa duyệt thì người chơi thấy kỳ cảnh mà không thấy đồ trấn", () => {
+    for (const id of Object.keys(TRAN_DAT)) {
+      expect(MAPS, id).toContain(id);
+      expect(KY_CANH_APPROVED, id).not.toContain(`${id}-tran`);
+      expect(kyCanhWanted("", `${id}-tran`, "ultra"), id).toBe(false);
+    }
+    expect(kyCanhWanted("", "kiem_trach", "ultra")).toBe(true);
+    // cảnh: dựng cùng kỳ cảnh, theo đổi bậc, chạy mỗi khung, gỡ khi đổi bản đồ
+    const s = fs.readFileSync(new URL("../../src/scenes/WorldScene.ts", import.meta.url), "utf8");
+    expect(s).toMatch(/this\.startKyCanh\(id\);\s+this\.syncDoTran\(\);/);
+    expect(s.slice(s.indexOf("onQualityChange(() => {"))).toMatch(/^[^}]*this\.syncDoTran\(\);/);
+    expect(s).toContain("this.doTran?.step(this.time.now, getQuality().reducedMotion);");
+    const go = s.slice(s.indexOf("private destroyTiledVisual()"));
+    expect(go.slice(0, go.indexOf("\n  }\n"))).toMatch(
+      /this\.doTran\?\.destroy\(\);\s+this\.doTran = undefined;/,
+    );
   });
 
   it("WorldScene: dựng cùng lớp hình, chạy mỗi khung, gỡ khi đổi bản đồ", () => {

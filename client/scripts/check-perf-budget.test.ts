@@ -701,6 +701,11 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
         path.join(tmp, "ky-canh/thien_mon_ha.png"),
         path.join(tmp, `ky-canh/${GATE_MAP}.png`),
       );
+      // đồ trong trấn của Thiên Môn Hạ ở tờ riêng `-tran`, cũng tính vào bản đồ đó
+      fs.renameSync(
+        path.join(tmp, "ky-canh/thien_mon_ha-tran.png"),
+        path.join(tmp, `ky-canh/${GATE_MAP}-tran.png`),
+      );
       const c = mapOnlyBytes(tmp);
       expect(c[GATE_MAP]).toMatchObject({
         low: cua.low,

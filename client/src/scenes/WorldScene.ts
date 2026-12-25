@@ -875,6 +875,8 @@ export class WorldScene extends Phaser.Scene {
   private groundSeq = 0;
   /** Kỳ cảnh (đảo bay... mục 104.3; `?kycanh=1` tới khi được duyệt); công khai cho script chụp. */
   kyCanh?: KyCanhLayer;
+  /** Đồ trấn (#2943) của vùng đã có kỳ cảnh: tờ riêng `<vùng>-tran`. */
+  doTran?: KyCanhLayer;
   /** Sinh vật nền (#2901, `?sinhvat=0` để tắt): tự tải, tự dựng lại khi đổi bản đồ. */
   critters = new CritterHost(window.location.search);
   /** Hạt thời tiết tự làm + mưa (#2901, `?thoitiet=0` về hình cũ, `mua` xem mưa). */
@@ -1156,6 +1158,7 @@ export class WorldScene extends Phaser.Scene {
       this.syncMonFxTier();
       this.ground?.setHalf(groundHalf(getQuality().tier));
       this.syncKyCanh();
+      this.syncDoTran();
       // Đổi bậc lúc đang chơi: gỡ tờ TR dư theo trần mới (về Thấp thì gỡ hết, chấm cũ quay lại). `TrLayer.sync` ở bậc Thấp trả về sớm nên không tới `get()` để tự gỡ (A, review #3066)
       this.trTex?.syncTier();
     });
@@ -1609,6 +1612,8 @@ export class WorldScene extends Phaser.Scene {
     this.ground = undefined;
     this.kyCanh?.destroy();
     this.kyCanh = undefined;
+    this.doTran?.destroy();
+    this.doTran = undefined;
     for (const l of this.visualLayers) l.destroy();
     for (const t of this.visualTilemaps) t.destroy();
     for (const tr of this.visualTrees) tr.destroy();
@@ -1807,6 +1812,7 @@ export class WorldScene extends Phaser.Scene {
     this.paintSkyIsland(false);
     this.startGround(mapArtId(id), id);
     this.startKyCanh(id);
+    this.syncDoTran();
     this.buildOccluders();
     this.startScenery();
     return true;
@@ -1870,6 +1876,28 @@ export class WorldScene extends Phaser.Scene {
         if (!l) return;
         this.redrawSkyIsland(); // ảnh đảo đã hiện: ô đảo dưới nó vẽ thành nước (đảo bay #2989)
         this.tiaCayKyCanh();
+      })
+      .catch(() => {});
+  }
+
+  /** Dựng / gỡ đồ trấn theo công tắc và bậc đồ hoạ; chỉ là hình, không dính tới đảo bay hay tỉa cây. */
+  private syncDoTran() {
+    const to = `${this.map.def.id}-tran`;
+    const muon = () =>
+      this.visualLayers.length > 0 && kyCanhWanted(window.location.search, to, getQuality().tier);
+    if (!muon()) {
+      this.doTran?.destroy();
+      this.doTran = undefined;
+      return;
+    }
+    if (this.doTran) return;
+    const seq = this.groundSeq;
+    const con = () => seq === this.groundSeq && this.sys.isActive() && !this.doTran && muon();
+    void import("../gfx/ky-canh/ky-canh-layer")
+      .then(({ taiKyCanh }) => taiKyCanh(this, to, con))
+      .then((l) => {
+        if (con()) this.doTran = l ?? undefined;
+        else l?.destroy();
       })
       .catch(() => {});
   }
@@ -4385,6 +4413,7 @@ export class WorldScene extends Phaser.Scene {
     this.ground?.stepWaves(this.time.now, wavesWanted(window.location.search, getQuality()));
     this.dungeonGate?.step(this.predX, this.predY, this.time.now, getQuality().reducedMotion);
     this.kyCanh?.step(this.time.now, getQuality().reducedMotion);
+    this.doTran?.step(this.time.now, getQuality().reducedMotion);
     this.critters.step(
       this,
       this.map,
