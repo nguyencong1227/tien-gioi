@@ -292,34 +292,26 @@ export const CHOANG_TP13 = {
       const cx = Math.round(vai.x) - (J.dir === "right" ? 5 : 0);
       const y0 = Math.round(vai.y) + 3;
       const cao = day - y0;
-      const yd = Math.round(day - cao * 0.36); // miệng núi
+      const yd = Math.round(day - cao * 0.5); // miệng núi
       for (const [y, lo, hi] of rows)
         for (let x = lo; x <= hi; x++) {
           if (y < y0) continue;
           const [a, b] = [x + 0.5 - cx, y - yd];
-          const e = Math.abs(a);
-          let [m, tone] = [MAIN, b < -cao * 0.26 ? 2 : b < 0 ? 1 : 0];
-          // cụm khói xám cuộn hai bên cột lửa, tàn lửa rải ngoài
+          let [m, tone] = [MAIN, b < -cao * 0.2 ? 1 : 0];
+          // khói xám bốc từ miệng núi, lên cao thì dạt sang một bên và phình to
           for (const [u, v, k] of [
-            [-5, -3, 2.6],
-            [5, -4, 2.8],
-            [-8, -5, 2.2],
-            [8.5, -6.5, 2.2],
-          ]) {
-            const d = Math.hypot(a - u, b - v);
-            if (d < k) [m, tone] = [WHITE, b - v < -0.4 ? 2 : 3];
-          }
-          if (b > -4 && b < 6 && e > 7 && du((x - cx) * 5 + y * 3, 17) === 0) [m, tone] = [GOLD, 1];
-          // cột lửa hẹp ở chân, toè ở ngọn
-          if (b < 0 && b >= -5 && e < 2.2 - b * 0.35) [m, tone] = e < 1.6 ? [GOLD, 0] : [SUB, 0];
-          // thân núi đá sẫm, sườn dốc rồi choãi ở chân
-          if (b >= 0 && e < 2.6 + b * 0.85) {
-            [m, tone] = [GRIP, a < -1 - b * 0.3 ? 2 : 3];
-            const suoi = Math.abs(a - Math.round(Math.sin(b * 0.9)) - 0.5) < 1.1;
-            if (b < 1) [m, tone] = [GOLD, 0];
-            else if (suoi) [m, tone] = b < 4 ? [GOLD, 1] : [SUB, b < 7 ? 0 : 1];
-            // hai vệt nham ngắn tràn khỏi miệng
-            else if (b < 4 && e > 1.5 + b * 0.3 && e < 3 + b * 0.3) [m, tone] = [SUB, 0];
+            [0.5, -2, 2],
+            [3, -4, 2.8],
+            [7.6, -5.4, 3.2],
+          ])
+            if (Math.hypot(a - u, b - v) < k) [m, tone] = [WHITE, b - v < 0.6 ? 0 : 2];
+          // MỘT khối núi liền, đỉnh ở giữa lưng, sườn trái hứng sáng
+          if (b >= 0 && Math.abs(a) < 2.4 + b * 0.9) {
+            [m, tone] = [GRIP, a < -0.6 - b * 0.35 ? 1 : a < 1 + b * 0.3 ? 2 : 3];
+            // miệng núi đỏ rực và một vệt nham gãy khúc chảy xuống sườn
+            const khuc = [0, 1, 2, 1, 0, -1, -2, -1][Math.floor(b / 1.5) % 8];
+            if (b < 2 && Math.abs(a) < 1.6) [m, tone] = [b < 1 ? GOLD : SUB, 0];
+            else if (Math.abs(a - khuc) < 1.05) [m, tone] = [SUB, b < cao * 0.25 ? 0 : 1];
           }
           L.decal(x, y, m, PART.CHOANG, tone);
         }

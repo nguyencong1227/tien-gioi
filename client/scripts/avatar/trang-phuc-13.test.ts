@@ -296,25 +296,35 @@ describe("áo choàng 27-28", () => {
       const ch = (m: number) => lop(S, { choang: m }, g, "up", "idle", 0, "cloak");
       const giua = (m: number) => (J.shC.y + day(ch(m))) / 2;
       const cao = (p: Diem[]) => Math.min(...p.map((q) => q[1]));
-      // 27: cột lửa phun trên núi: vàng ở giữa, núi sẫm toè rộng dần xuống gấu, tàn lửa ở nửa dưới
+      // 27: MỘT khối núi liền toè dần xuống gấu, miệng núi sáng nhỏ ở đỉnh giữa lưng, không có cột lửa cao hơn đá (B: giống đống lửa)
       const nui = ch(27).filter((q) => q[1] > J.shC.y + 6); // bỏ cổ áo choàng
       const [da, lua] = [cua(nui, "GRIP"), cua(nui, "GOLD")];
-      expect(cao(lua), g).toBeLessThan(cao(da) - 2);
-      const cot = nui.filter((q) => q[1] < cao(da) - 1 && Math.abs(q[0] + 0.5 - gx) < 4);
-      for (const r of ["GOLD", "SUB"]) expect(cua(cot, r).length, `${g} cột lửa ${r}`).toBeGreaterThanOrEqual(6); // prettier-ignore
-      expect(cao(cua(nui, "SUB")), g).toBeGreaterThan(giua(27) - 5);
-      const rong = (y: number) => da.filter((q) => q[1] === y).length;
-      expect(rong(day(da) - 1), g).toBeGreaterThan(rong(cao(da) + 1) + 6);
-      const loi = cua(nui, "GOLD", "SUB").filter(
-        (q) => q[1] >= cao(da) && Math.abs(q[0] + 0.5 - gx) < 4,
-      );
-      expect(new Set(loi.map((q) => q[1])).size, `${g}: dòng nham chảy suốt sườn`).toBeGreaterThanOrEqual(day(da) - cao(da) - 1); // prettier-ignore
-      // hai cụm khói xám hai bên cột lửa; chân núi không lấp hết nền trời (không thì thành đống lửa)
-      for (const s of [-1, 1]) {
-        const ngoai = nui.filter((q) => (q[0] + 0.5 - gx) * s > 3);
-        expect(cua(ngoai, "WHITE").filter((q) => q[1] < cao(da) + 1).length, `${g} khói ${s}`).toBeGreaterThanOrEqual(4); // prettier-ignore
-        expect(cua(ngoai, "MAIN").filter((q) => q[1] > cao(da)).length, `${g} trời ${s}`).toBeGreaterThanOrEqual(10); // prettier-ignore
+      const khoi = cua(nui, "GRIP", "GOLD", "SUB");
+      const dinh = cao(khoi);
+      expect(cao(da) - dinh, `${g} lửa không vượt đá`).toBeLessThanOrEqual(1);
+      expect(lua.length, `${g} miệng núi`).toBeGreaterThanOrEqual(2);
+      expect(lua.length, `${g} miệng núi`).toBeLessThanOrEqual(6);
+      expect(Math.abs(tb(lua, 0) - gx), g).toBeLessThan(2);
+      const hang = (y: number) => khoi.filter((q) => q[1] === y).map((q) => q[0]);
+      for (let y = dinh; y < day(khoi); y++) {
+        const r = hang(y);
+        expect(Math.max(...r) - Math.min(...r) + 1, `${g} hàng ${y} liền khối`).toBe(r.length);
       }
+      expect(hang(day(da) - 1).length, g).toBeGreaterThan(hang(dinh + 1).length + 8);
+      // vệt nham chảy suốt sườn và gãy khúc
+      const nham = cua(nui, "SUB");
+      expect(new Set(nham.map((q) => q[1])).size, `${g} nham`).toBeGreaterThanOrEqual(day(da) - dinh - 2); // prettier-ignore
+      const suon = nham.filter((q) => q[1] > dinh + 2); // dưới miệng núi
+      expect(new Set(suon.map((q) => q[0])).size, `${g} nham gãy khúc`).toBeGreaterThanOrEqual(4);
+      for (const y of new Set(suon.map((q) => q[1])))
+        expect(suon.filter((q) => q[1] === y).length, `${g} nham mảnh, hàng ${y}`).toBeLessThanOrEqual(3); // prettier-ignore
+      // khói bốc từ miệng, dạt sang một bên; hai bên núi còn nền trời
+      const khoi2 = cua(nui, "WHITE");
+      expect(khoi2.length, `${g} khói`).toBeGreaterThanOrEqual(8);
+      expect(day(khoi2), `${g} khói trên miệng núi`).toBeLessThanOrEqual(dinh + 1);
+      expect(tb(khoi2, 0), `${g} khói dạt phải`).toBeGreaterThan(gx + 1);
+      for (const s of [-1, 1])
+        expect(cua(nui, "MAIN").filter((q) => (q[0] + 0.5 - gx) * s > 3 && q[1] > dinh).length, `${g} trời ${s}`).toBeGreaterThanOrEqual(10); // prettier-ignore
       // 28: mình thiên nga trắng nằm trên mặt nước màu phụ, mỏ vàng bên trái, đầu cao hơn lưng
       const ho = ch(28).filter((q) => q[1] > J.shC.y + 6);
       const nuoc = cao(cua(ho, "SUB"));
