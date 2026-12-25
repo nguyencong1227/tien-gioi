@@ -11,6 +11,7 @@ import type { AvatarState } from "@tien-gioi/shared";
 import type { AvatarAnchors, BakedDir } from "./anchors";
 import type { LayerImages, LayerPalettes, RawImage } from "./compose";
 import type { RowAtlas, RowSlot } from "./row-atlas";
+import { NO_PAD, type CellPad } from "./compose";
 import { composeRowInto, rowFrameCount } from "./row-compose";
 
 /** Mọi thứ cần để ghép các hàng của MỘT ngoại hình: bảng neo, ảnh các lớp (đã giải mã), bảng nhuộm từng lớp. */
@@ -107,8 +108,10 @@ export class AvatarRowCache {
   constructor(
     private readonly atlas: RowAtlas,
     private readonly hooks: RowCacheHooks,
-    /** Cỡ MỘT khung (px), phải trùng cỡ ô của `atlas`. */
+    /** Cỡ MỘT ô (px, đã gồm lề `pad`), phải trùng cỡ ô của `atlas`. */
     private readonly cell: { w: number; h: number },
+    /** Lề quanh khung nguồn trong ô (kiếm vươn ra ngoài khung): xem `CellPad`; mặc định không lề. */
+    private readonly pad: CellPad = NO_PAD,
   ) {}
 
   /**
@@ -276,6 +279,7 @@ export class AvatarRowCache {
       assets.palettes,
       j.dir ?? "down",
       j.state,
+      this.pad,
     );
     this.heavyWrite = this.hooks.write(j.key, got.slot, frames, px) === true;
     this.setStatus(j, "ready");

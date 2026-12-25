@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { beforeAll, describe, expect, it } from "vitest";
 import type { AvatarState } from "@tien-gioi/shared";
 import { parseAnchors, type BakedDir } from "./anchors";
-import type { LayerImages, LayerPalettes, RawImage } from "./compose";
+import type { CellPad, LayerImages, LayerPalettes, RawImage } from "./compose";
 import { dyePaletteOf } from "./palettes";
 import { RowAtlas, type RowSlot } from "./row-atlas";
 import {
@@ -131,6 +131,69 @@ const want = (look: string, state: AvatarState = "walk", dir: BakedDir | null = 
   lookKey: look,
   state,
   dir,
+});
+
+describe("AvatarRowCache: ô có lề (gói v2, kiếm vươn khỏi khung, #2987)", () => {
+  it("cache có `pad`: hàng ghi ra rộng đúng `frames x ô lớn`, điểm ảnh == ghép trực tiếp với CÙNG lề (không phải ghép không lề rồi cắt)", () => {
+    const pad: CellPad = { x: 5, y: 3 };
+    const cell = { w: 48 + 2 * pad.x, h: 64 + 2 * pad.y };
+    const atlas = new RowAtlas({
+      cellW: cell.w,
+      cellH: cell.h,
+      pageW: 1024,
+      pageH: 1024,
+      maxPages: 1,
+    });
+    const got: RawImage[] = [];
+    const cache = new AvatarRowCache(
+      atlas,
+      {
+        assets: (k) => ({ ...base, palettes: palettesFor(k.charCodeAt(0)) }),
+        write: (_key, _slot, _frames, px) => {
+          got.push({ w: px.w, h: px.h, data: new Uint8ClampedArray(px.data) });
+        },
+        evict: () => undefined,
+      },
+      cell,
+      pad,
+    );
+    cache.want(want("A", "walk", "right"), 0);
+    cache.tick(0, { budgetMs: 1000, maxRows: 10, clock: () => 0 });
+    expect(got).toHaveLength(1);
+    expect([got[0]!.w, got[0]!.h]).toEqual([6 * cell.w, cell.h]);
+    const direct = {
+      w: 6 * cell.w,
+      h: cell.h,
+      data: new Uint8ClampedArray(6 * cell.w * cell.h * 4),
+    };
+    composeRowInto(
+      direct,
+      0,
+      0,
+      base.anchors,
+      base.images,
+      palettesFor("A".charCodeAt(0)),
+      "right",
+      "walk",
+      pad,
+    );
+    expect(
+      Buffer.from(got[0]!.data.subarray(0, direct.data.length)).equals(Buffer.from(direct.data)),
+    ).toBe(true);
+    // và khác bản không lề (thân bị dời vào trong ô): chứng minh `pad` thật sự được truyền xuống
+    const flat = { w: direct.w, h: direct.h, data: new Uint8ClampedArray(direct.data.length) };
+    composeRowInto(
+      flat,
+      0,
+      0,
+      base.anchors,
+      base.images,
+      palettesFor("A".charCodeAt(0)),
+      "right",
+      "walk",
+    );
+    expect(Buffer.from(flat.data).equals(Buffer.from(direct.data))).toBe(false);
+  });
 });
 
 describe("AvatarRowCache: luồng cơ bản", () => {
