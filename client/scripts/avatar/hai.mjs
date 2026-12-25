@@ -1,6 +1,7 @@
 // Hài theo ngoại trang ô `boots` (#2001 L3): mỗi mã một dòng số, cùng khung xương và cùng cách đặt với hài mẫu L0 (mã 1). Hài 4-19 là khuôn điểm ảnh ở `hai-gon.mjs`.
 // Bảng màu RIÊNG như hài mẫu: chính = da hài, phụ = viền cổ + mũi bọc (`HAI_MAU`), không đi theo màu áo.
 import { MA_HAI_GON, haiGonLayer } from "./hai-gon.mjs";
+import { haiMauLayer } from "./hai-mau.mjs";
 import { Layer, PART, RAMP, bootsLayer, drawFoot, drawLeg } from "./layers.mjs";
 
 /**
@@ -48,6 +49,7 @@ function vienCo(L, S, G, part, H) {
 /** Lớp hài mã `ma` của một khung. */
 export function haiLayer(S, J, ma = "1") {
   if (String(ma) === "1") return bootsLayer(S, J);
+  if (ma === "mau") return haiMauLayer(S, J);
   if (MA_HAI_GON.includes(String(ma))) return haiGonLayer(S, J, ma);
   const H = HAI[ma];
   const L = new Layer(S.W, S.H);

@@ -208,7 +208,7 @@ export function warnArcSteps(emitterBudget: number): number {
  * Ghi đa giác của vùng `cone` / `line` vào `out` (toạ độ TƯƠNG ĐỐI với (x, y) của vùng), `scale` 0..1 co chiều dài / bán kính (vùng tô đặc lớn dần). Trả số đỉnh đã ghi
  * (0 với `circle`: vẽ bằng hình tròn). Không cấp phát mảng mới: `out` phải có sẵn >= WARN_MAX_ARC_STEPS + 2 phần tử.
  *  - `cone`: tâm rồi các điểm trên cung (steps + 1 điểm) từ angle - arc/2 tới angle + arc/2;
- *  - `line`: hình chữ nhật dài `r * scale`, rộng `w`, bắt đầu từ tâm, dọc theo `angle` (như vùng máy chủ kiểm trúng).
+ *  - `line`: hình viên thuốc quanh đoạn dài `r * scale` từ tâm theo `angle`, nửa bề rộng `w / 2`, hai đầu TRÒN (như vùng máy chủ kiểm trúng, `segDist`; #3035).
  */
 export function warnPolygon(out: Pt[], plan: WarnPlan, scale: number, steps: number): number {
   const s = clamp(scale, 0, 1);
@@ -226,20 +226,21 @@ export function warnPolygon(out: Pt[], plan: WarnPlan, scale: number, steps: num
     return n + 2;
   }
   if (plan.shape === "line") {
-    const c = Math.cos(plan.angle);
-    const sn = Math.sin(plan.angle);
+    // hai nửa cung (>= 4 đoạn: bậc thấp cũng không hụt quá vài px): đầu xa trước, rồi đầu gần; hai cạnh thẳng là đoạn nối giữa chúng
+    const n = clamp(Math.floor(steps / 2), 4, WARN_MAX_ARC_STEPS / 2);
     const len = plan.r * s;
     const hw = plan.w / 2;
-    // (0, ±hw) quay theo góc rồi cộng (len, 0) quay theo góc
-    out[0].x = -sn * hw;
-    out[0].y = c * hw;
-    out[1].x = c * len - sn * hw;
-    out[1].y = sn * len + c * hw;
-    out[2].x = c * len + sn * hw;
-    out[2].y = sn * len - c * hw;
-    out[3].x = sn * hw;
-    out[3].y = -c * hw;
-    return 4;
+    const ex = Math.cos(plan.angle) * len;
+    const ey = Math.sin(plan.angle) * len;
+    for (let i = 0; i <= n; i++) {
+      const a = plan.angle + Math.PI / 2 - (Math.PI * i) / n;
+      out[i].x = ex + Math.cos(a) * hw;
+      out[i].y = ey + Math.sin(a) * hw;
+      // đầu gần đối xứng tâm với đầu xa
+      out[n + 1 + i].x = -Math.cos(a) * hw;
+      out[n + 1 + i].y = -Math.sin(a) * hw;
+    }
+    return 2 * n + 2;
   }
   return 0;
 }

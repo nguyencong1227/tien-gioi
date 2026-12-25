@@ -18,12 +18,20 @@ import type { KyCanhData, KyCanhVat } from "../../src/gfx/ky-canh/ky-canh-layer"
 import { decodePNG, Surface } from "../avatar/surface.mjs";
 import { O_CHU, type Cau, type Dao, type Vat } from "./bo-cuc";
 import * as kiemTrach from "./bo-cuc-kiem-trach";
+import * as lacHa from "./bo-cuc-lac-ha";
+import * as langHoang from "./bo-cuc-lang-hoang";
 import * as thienMonHa from "./bo-cuc-thien-mon-ha";
+import * as trieuKhu from "./bo-cuc-trieu-khu";
 import * as uHonDien from "./bo-cuc-u-hon-dien";
+import * as uyVan from "./bo-cuc-uy-van";
 import { VAT as VAT_KIEM_TRACH } from "./kiem-trach.mjs";
+import { VAT as VAT_LAC_HA } from "./lac-ha.mjs";
+import { VAT as VAT_LANG_HOANG } from "./lang-hoang.mjs";
 import type { Tranh } from "../canh-quan/net.mjs";
 import { VAT as VAT_THIEN_MON_HA } from "./thien-mon-ha.mjs";
+import { VAT as VAT_TRIEU_KHU } from "./trieu-khu.mjs";
 import { VAT as VAT_U_HON_DIEN } from "./u-hon-dien.mjs";
+import { VAT as VAT_UY_VAN } from "./uy-van.mjs";
 
 export const KY_CANH_DIR = fileURLToPath(new URL("../../public/assets/ky-canh/", import.meta.url));
 
@@ -31,6 +39,8 @@ interface BanDo {
   readonly DAO: readonly Dao[];
   readonly VAT_DAT: readonly Vat[];
   readonly CAU?: readonly Cau[];
+  /** Vùng ô ẩn cây cảnh quan khi kỳ cảnh hiện: [x0, y0, x1, y1). */
+  readonly TIA_CAY?: readonly [number, number, number, number];
   /** Hình cảnh quan của chính vùng dùng lại trên đảo: tên -> khung ở `scenery.json`. */
   readonly CANH: Readonly<Record<string, string>>;
   readonly VAT: Readonly<Record<string, { khung: Tranh[]; neo: number[] }>>;
@@ -38,10 +48,16 @@ interface BanDo {
 export const BAN_DO: Readonly<Record<string, BanDo>> = {
   thien_mon_ha: { ...thienMonHa, VAT: VAT_THIEN_MON_HA },
   kiem_trach: { ...kiemTrach, VAT: VAT_KIEM_TRACH },
+  trieu_khu: { ...trieuKhu, VAT: VAT_TRIEU_KHU },
   u_hon_dien: { ...uHonDien, VAT: VAT_U_HON_DIEN },
+  uy_van: { ...uyVan, VAT: VAT_UY_VAN },
+  lac_ha: { ...lacHa, VAT: VAT_LAC_HA },
+  lang_hoang: { ...langHoang, VAT: VAT_LANG_HOANG },
 };
 const RONG = 512;
 const KHE = 2;
+/** Trần số điểm của một tờ (1,2 MB bộ nhớ hình). */
+export const TRAN_DIEM = Math.floor((1.2 * 1024 * 1024) / 4);
 
 /** Độ sâu của mặt đảo, vách, thác, cầu đi được: trên bóng đảo (-7), dưới hiệu ứng chiêu dưới đất (-4,5) và cảnh báo đòn (-4). */
 export const doSauMat = (mat: number): number => Number((-6.9 + mat / 100).toFixed(2));
@@ -91,7 +107,7 @@ export function sinh(map: string): {
   sheet: InstanceType<typeof Surface>;
   data: KyCanhData;
 } {
-  const { DAO, VAT_DAT, CANH, VAT } = BAN_DO[map]!;
+  const { DAO, VAT_DAT, CANH, VAT, TIA_CAY } = BAN_DO[map]!;
   const pal = GROUND_PALETTES[map]!;
   const hinh: Hinh[] = [];
   for (const [ten, v] of Object.entries(VAT))
@@ -122,29 +138,39 @@ export function sinh(map: string): {
   // xếp khít: cao trước, mỗi khung vào chỗ cao nhất còn vừa
   const o = hinh.flatMap((h) => h.khung.map((s, i) => ({ h, i, s })));
   o.sort((a, b) => b.s.h - a.s.h || b.s.w - a.s.w);
-  const day = new Array<number>(RONG).fill(KHE);
+  const xep = (rong: number) => {
+    const day = new Array<number>(rong).fill(KHE);
+    let cao = 0;
+    const cho = o.map(({ h, i, s }) => {
+      let x = KHE;
+      let y = Infinity;
+      for (let a = KHE; a + s.w + KHE <= rong; a++) {
+        let b = KHE;
+        for (let k = a; k < a + s.w; k++) b = Math.max(b, day[k]!);
+        if (b < y) [x, y] = [a, b];
+      }
+      for (let k = x - KHE; k < x + s.w + KHE; k++) day[k] = Math.max(day[k]!, y + s.h + KHE);
+      cao = Math.max(cao, y + s.h + KHE);
+      return { h, i, s, x, y };
+    });
+    return { rong, cao, cho };
+  };
+  // bề rộng mặc định; tờ quá trần thì thử các bề rộng khác, lấy tờ ít điểm nhất
+  let tot = xep(RONG);
+  if (tot.rong * tot.cao > TRAN_DIEM)
+    for (let r = RONG + 32; r <= 1024; r += 32) {
+      const x = xep(r);
+      if (x.rong * x.cao < tot.rong * tot.cao) tot = x;
+    }
+  const { rong, cao, cho } = tot;
   const rect: KyCanhData["khung"] = {};
   for (const h of hinh) rect[h.ten] = { neo: h.neo, o: [] };
-  const cho: { s: InstanceType<typeof Surface>; x: number; y: number }[] = [];
-  let cao = 0;
-  for (const { h, i, s } of o) {
-    let tot: { x: number; y: number } | null = null;
-    for (let x = KHE; x + s.w + KHE <= RONG; x++) {
-      let y = KHE;
-      for (let k = x; k < x + s.w; k++) y = Math.max(y, day[k]!);
-      if (!tot || y < tot.y) tot = { x, y };
-    }
-    const { x, y } = tot!;
-    for (let k = x - KHE; k < x + s.w + KHE; k++) day[k] = Math.max(day[k]!, y + s.h + KHE);
-    cao = Math.max(cao, y + s.h + KHE);
-    rect[h.ten]!.o[i] = [x, y, s.w, s.h];
-    cho.push({ s, x, y });
-  }
-  const sheet = new Surface(RONG, cao);
+  for (const { h, i, s, x, y } of cho) rect[h.ten]!.o[i] = [x, y, s.w, s.h];
+  const sheet = new Surface(rong, cao);
   // chép nguyên điểm (kể cả độ mờ): `blit` hoà với nền trống nên làm mây xám đi
   for (const { s, x: x0, y: y0 } of cho)
     for (let y = 0; y < s.h; y++)
-      sheet.data.set(s.data.subarray(y * s.w * 4, (y + 1) * s.w * 4), ((y0 + y) * RONG + x0) * 4);
+      sheet.data.set(s.data.subarray(y * s.w * 4, (y + 1) * s.w * 4), ((y0 + y) * rong + x0) * 4);
 
   const vat: KyCanhVat[] = [];
   const px = (v: number) => Math.round(v * TILE);
@@ -177,6 +203,7 @@ export function sinh(map: string): {
       z: m.dat ? "dat" : m.mat !== undefined ? doSauMat(m.mat) : px(m.y) + Math.round(m.z ?? 0),
       ...(nhun ? { nhun } : {}),
       ...(m.cap ? { cap: m.cap } : {}),
+      ...(m.pha ? { pha: m.pha } : {}),
       ...(m.lat ? { lat: true } : {}),
       ...(m.mo ? { mo: m.mo } : {}),
       ...(m.cong ? { cong: true } : {}),
@@ -184,7 +211,14 @@ export function sinh(map: string): {
       ...(m.vong ? { vong: [px(m.vong[0]), px(m.vong[1]), m.vong[2], m.vong[3]] as const } : {}),
     });
   }
-  const data: KyCanhData = { map, w: RONG, h: cao, khung: rect, vat };
+  const data: KyCanhData = {
+    map,
+    w: rong,
+    h: cao,
+    khung: rect,
+    vat,
+    ...(TIA_CAY ? { tia: TIA_CAY } : {}),
+  };
   return { png: sheet.toPNG(), json: `${JSON.stringify(data)}\n`, sheet, data };
 }
 

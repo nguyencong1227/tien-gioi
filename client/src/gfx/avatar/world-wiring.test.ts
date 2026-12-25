@@ -20,9 +20,12 @@ describe("WorldScene nối ngoại hình theo lớp (cờ ?avatar=lop)", () => {
     expect(scene).toMatch(/this\.avatar\?\.destroy\(\);\s*this\.avatar = undefined;/);
   });
 
-  it("chỉ MỘT chỗ truy cập thẳng `this.avatar.` (không `?.`) và nó nằm trong khối đã kiểm `this.avatar && e.avatarLook`: cờ tắt thì đường cũ nguyên vẹn", () => {
-    expect((scene.match(/this\.avatar\.[a-z]/g) ?? []).length).toBe(1);
-    expect(idx("if (this.avatar && e.avatarLook) {")).toBeLessThan(idx("this.avatar.frame("));
+  it("chỉ HAI chỗ truy cập thẳng `this.avatar.` (không `?.`: `diagonals()` rồi `frame(`) và cả hai nằm trong khối đã kiểm `this.avatar && e.avatarLook`: cờ tắt thì đường cũ nguyên vẹn", () => {
+    expect((scene.match(/this\.avatar\.[a-z]/g) ?? []).length).toBe(2);
+    const guard = idx("if (this.avatar && e.avatarLook) {");
+    expect(guard).toBeLessThan(idx("this.avatar.diagonals("));
+    expect(idx("this.avatar.diagonals(")).toBeLessThan(idx("this.avatar.frame("));
+    expect(guard).toBeLessThan(idx("this.avatar.frame("));
   });
 
   it("mỗi khung ghép hàng đang chờ (tick) ở cuối syncPlayers, và người rời thì thả hàng", () => {

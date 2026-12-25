@@ -310,7 +310,7 @@ export const MU_TP6 = {
           const n = t < 0.25 ? 1 : 2;
           const x = Math.round(x0) + (s > 0 ? i : -1 - i);
           if (x < 1 || x > T.w - 2) continue;
-          for (let j = -n; j <= n; j++) L.put(x, y + j, j ? MAIN : SUB, j < 0 ? 0 : j ? 1 : 0, 53, 7); // prettier-ignore
+          for (let j = -n; j <= n; j++) L.put(x, y + j, j ? MAIN : SUB, j < 0 ? 0 : j ? 1 : 0, 55, 7); // prettier-ignore
         }
       };
       if (ngang) canh(-1, cx - R * 0.55, Math.round(R * 0.75));
@@ -323,10 +323,10 @@ export const MU_TP6 = {
     ten: "Mũ linh cô",
     id: "hat_linh_co",
     cho: "chung",
-    ve({ L, R, T, cx, ngang, sau, Y }) {
+    ve({ L, R, T, cx, ngang, sau, cheo, Y }) {
       const vanh = R + 3.4;
       const [y0, y1] = [Y(-2.2), Y(-0.74)];
-      const DOM = ngang ? [[-0.45, 0.62, 1.9], [0.35, 0.36, 1.7], [0.78, 0.8, 1.2], [-0.1, 0.12, 1.1]] : sau ? [[0, 0.42, 2], [-0.6, 0.72, 1.6], [0.62, 0.66, 1.7], [0.3, 0.1, 1.1]] : [[-0.42, 0.5, 2], [0.36, 0.3, 1.6], [0.62, 0.78, 1.7], [-0.85, 0.86, 1.1], [0.06, 0.84, 1.1]]; // prettier-ignore
+      const DOM = cheo ? (sau ? [[-0.35, 0.45, 2], [0.45, 0.32, 1.6], [0.72, 0.8, 1.3], [-0.82, 0.84, 1.1], [0.18, 0.84, 1.1]] : [[-0.1, 0.4, 2], [0.55, 0.62, 1.7], [-0.62, 0.7, 1.6], [0.3, 0.1, 1.1], [0.16, 0.88, 1]]) : ngang ? [[-0.45, 0.62, 1.9], [0.35, 0.36, 1.7], [0.78, 0.8, 1.2], [-0.1, 0.12, 1.1]] : sau ? [[0, 0.42, 2], [-0.6, 0.72, 1.6], [0.62, 0.66, 1.7], [0.3, 0.1, 1.1]] : [[-0.42, 0.5, 2], [0.36, 0.3, 1.6], [0.62, 0.78, 1.7], [-0.85, 0.86, 1.1], [0.06, 0.84, 1.1]]; // prettier-ignore
       for (let y = y0; y <= y1; y++) {
         const t = (y - y0) / (y1 - y0);
         const hw = vanh * Math.sqrt(1 - (1 - t) ** 2 * 0.93) * (t > 0.94 ? 0.94 : 1);
@@ -349,7 +349,7 @@ export const MU_TP6 = {
     ten: "Nhật luân bảo quang",
     id: "hat_nhat_luan",
     cho: "chung",
-    ve({ L, R, T, cx, ngang, sau, Y, nho }) {
+    ve({ L, R, T, cx, ngang, sau, cheo, Y, nho }) {
       const oy = T.oy - R * 0.25;
       const [r0, r1] = [R + 0.7, R + 3.9];
       if (ngang) {
@@ -364,7 +364,9 @@ export const MU_TP6 = {
       } else
         for (let y = 1; y < T.h - 1; y++)
           for (let x = 1; x < T.w - 1; x++) {
-            const [a, b] = [x + 0.5 - cx, y + 0.5 - oy];
+            // góc chéo: vầng sáng dựng sau gáy nên thành bầu dục lệch trái, nhìn từ trước thì đầu che phần trong
+            const [a, b] = [cheo ? (x + 0.5 - cx + R * 0.42) / 0.72 : x + 0.5 - cx, y + 0.5 - oy];
+            if (cheo && !sau && Math.hypot(x + 0.5 - T.ox, y + 0.5 - T.oy) < R + 0.4) continue;
             const e = Math.hypot(a, b);
             // vành hở ở đỉnh: cột giữa đầu có điểm đặc thì bộ ghép coi là mũ phủ và giấu búi tóc
             if (b > R * 0.75 || (b < 0 && Math.abs(x + 0.5 - T.ox) < 1.2)) continue;
@@ -379,7 +381,7 @@ export const MU_TP6 = {
           }
       // xích trán ngọc giữ vầng sáng
       const c = Math.round(cx);
-      if (!sau && !ngang) for (const [i, j, r, t] of [[-4, 0, MAIN, 1], [-3, 0, MAIN, 0], [-2, 1, MAIN, 0], [2, 0, MAIN, 1], [3, 0, MAIN, 1], [1, 1, MAIN, 1], [-1, 1, SUB, 0], [0, 1, SUB, 1], [-1, 2, SUB, 1], [0, 2, SUB, 2]]) nho.push([c + i, Y(-0.72) + j, r, t]); // prettier-ignore
+      if (!sau && !ngang) for (const [i, j, r, t] of [[-4, 0, MAIN, 1], [-3, 0, MAIN, 0], [-2, 1, MAIN, 0], [2, 0, MAIN, 1], [3, 0, MAIN, 1], [1, 1, MAIN, 1], [-1, 1, SUB, 0], [0, 1, SUB, 1], [-1, 2, SUB, 1], [0, 2, SUB, 2]]) nho.push([c + i + (cheo ? Math.round(R * 0.3) : 0), Y(-0.72) + j, r, t]); // prettier-ignore
       if (ngang) for (const [i, j, r] of [[0, 0, MAIN], [1, 0, MAIN], [2, 1, MAIN], [3, 1, SUB], [3, 2, SUB]]) nho.push([c + Math.round(R * 0.25) + i, Y(-0.72) + j, r, 0]); // prettier-ignore
     },
   },
@@ -388,7 +390,7 @@ export const MU_TP6 = {
     ten: "Tai thỏ ngọc",
     id: "hat_tai_tho",
     cho: "nu",
-    ve({ L, R, T, cx, ngang, sau, Y, vach, nho }) {
+    ve({ L, R, T, cx, ngang, sau, cheo, Y, vach, nho }) {
       const [y0, y1] = [Y(-2.25), Y(-0.95)];
       const tai = (x0, s, gap, d) => {
         // trục tai đi từ gốc lên; tai gập thì nửa trên đổ ra ngoài
@@ -414,13 +416,16 @@ export const MU_TP6 = {
         tai(cx + R * 0.66, 0.4, false, 6);
         tai(cx - R * 0.5, -1, true, 7);
       } else {
-        const s = sau ? -1 : 1;
+        // góc chéo: tai gập và nơ ở bên gần, như hướng nhìn ngang
+        const s = (sau ? -1 : 1) * (cheo ? -1 : 1);
         tai(cx - s * R * 0.5, -s, false, 6);
         tai(cx + s * R * 0.5, s, true, 6);
       }
       vach(-0.92, R * 0.98, SUB, 8);
       // nơ ở chân tai gập
-      const c = Math.round(cx + (ngang ? -R * 0.35 : sau ? -R * 0.6 : R * 0.6));
+      const c = Math.round(
+        cx + (ngang ? -R * 0.35 : cheo ? (sau ? R * 0.5 : -R * 0.5) : sau ? -R * 0.6 : R * 0.6),
+      );
       ["s...s", "ssdss", "s.d.s"].forEach((h, j) => [...h].forEach((k, i) => k !== "." && nho.push([c - 2 + i, Y(-0.98) + j, SUB, k === "d" ? 2 : 0]))); // prettier-ignore
     },
   },

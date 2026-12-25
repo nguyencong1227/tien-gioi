@@ -4930,6 +4930,54 @@
         }
       ]
     },
+    "KC-04": {
+      "doi_tuong": "Kỳ cảnh Triều Khư: xương rồng và phố cổ dưới triều",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "phố chìm, xương rồng",
+          "anh": "KC-04/U.webp",
+          "chu_thich": "quay trong game ở vùng nước hai bên đường lên phía bắc: bộ xương rồng mắt còn cháy, phố cổ chìm dưới triều, thuyền đắm. Đông bắc có cột nước treo ngược (ảnh ở PR). Bậc Thấp không có",
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KC-05": {
+      "doi_tuong": "Kỳ cảnh Uy Vân Kinh: trận đồ và tháp trấn",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "trận đồ song tháp",
+          "anh": "KC-05/U.webp",
+          "chu_thich": "quay trong game trên đường chính phía bắc trấn: trận đồ lớn trải trên đất, phù văn sáng lần lượt, hai tháp trấn kẹp đường, tháp đông gãy, đỉnh còn lơ lửng. Bậc Thấp không có",
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KC-06": {
+      "doi_tuong": "Kỳ cảnh Lang Hoang: trăng lớn, sói đá, cột đá treo",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "sói hú trăng",
+          "anh": "KC-06/U.webp",
+          "chu_thich": "quay trong game cạnh hồ đông bắc trấn: trăng lớn nhô khỏi mặt hồ, vệt trăng lay trên nước, tượng sói đá ngồi hú trăng cạnh đường bắc, cột đá treo. Bậc Thấp không có",
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KC-07": {
+      "doi_tuong": "Trấn Lạc Hà sống động: sạp hàng, lò rèn, lò đan, đèn lồng, cờ",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "trấn có người ở",
+          "anh": "KC-07/U.webp",
+          "chu_thich": "quay trong game ở sân trấn: đèn lồng đung đưa, cờ phướn bay, đỉnh hương và lò đan bốc khói, lò rèn đỏ lửa, hai sạp hàng. Không đổi va chạm, không che NPC. Bậc Thấp không có",
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
     "KK-01": {
       "doi_tuong": "Kiếm khí (đòn Ngự Kiếm cơ bản)",
       "hien_tai": {
@@ -8968,6 +9016,142 @@
               "ten": "âm",
               "khung": 5,
               "ms": 45,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "BD-01": {
+      "doi_tuong": "Báo trước đòn: tròn (đập đất)",
+      "hien_tai": {
+        "anh": "BD-01/H.png",
+        "chu_thich": "Vùng đỏ mờ lớn dần, một nét viền.",
+        "co_goc": [188, 188],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "BD-01/T.png",
+          "chu_thich": "Đất nứt toả từ chân quái, khe rực dần tới viền. Viền sáng là ranh giới thật. Vùng trúng không đổi; trong game co giãn theo đúng cỡ của từng đòn.",
+          "co_goc": [188, 188],
+          "so_khung": 11,
+          "dong_tac": [
+            {
+              "ten": "gồng",
+              "khung": 8,
+              "ms": 140,
+              "lap": false
+            },
+            {
+              "ten": "đòn đáp",
+              "khung": 3,
+              "ms": 60,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "BD-02": {
+      "doi_tuong": "Báo trước đòn: vành khuyên",
+      "hien_tai": {
+        "anh": "BD-02/H.png",
+        "chu_thich": "Vùng đỏ mờ lớn dần, một nét viền.",
+        "co_goc": [208, 208],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "BD-02/T.png",
+          "chu_thich": "Lửa cuốn quanh vành. Mép trong màu ngọc: đứng trong đó là an toàn. Vùng trúng không đổi; trong game co giãn theo đúng cỡ của từng đòn.",
+          "co_goc": [208, 208],
+          "so_khung": 11,
+          "dong_tac": [
+            {
+              "ten": "gồng",
+              "khung": 8,
+              "ms": 140,
+              "lap": false
+            },
+            {
+              "ten": "đòn đáp",
+              "khung": 3,
+              "ms": 60,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "BD-03": {
+      "doi_tuong": "Báo trước đòn: quạt",
+      "hien_tai": {
+        "anh": "BD-03/H.png",
+        "chu_thich": "Vùng đỏ mờ lớn dần, một nét viền.",
+        "co_goc": [108, 146],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "BD-03/T.png",
+          "chu_thich": "Năm vết cào quét ra từ con quái, sáng dần theo phần tô. Vùng trúng không đổi; trong game co giãn theo đúng cỡ của từng đòn.",
+          "co_goc": [108, 146],
+          "so_khung": 11,
+          "dong_tac": [
+            {
+              "ten": "gồng",
+              "khung": 8,
+              "ms": 140,
+              "lap": false
+            },
+            {
+              "ten": "đòn đáp",
+              "khung": 3,
+              "ms": 60,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "BD-04": {
+      "doi_tuong": "Báo trước đòn: đường lao",
+      "hien_tai": {
+        "anh": "BD-04/H.png",
+        "chu_thich": "Vùng đỏ mờ lớn dần, một nét viền.",
+        "co_goc": [268, 68],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "BD-04/T.png",
+          "chu_thich": "Mũi tên chạy theo hướng quái sắp lao tới. Hai đầu tròn vì máy chủ tính trúng cả phần đó. Vùng trúng không đổi; trong game co giãn theo đúng cỡ của từng đòn.",
+          "co_goc": [268, 68],
+          "so_khung": 11,
+          "dong_tac": [
+            {
+              "ten": "gồng",
+              "khung": 8,
+              "ms": 140,
+              "lap": false
+            },
+            {
+              "ten": "đòn đáp",
+              "khung": 3,
+              "ms": 60,
               "lap": false
             }
           ],
@@ -31944,6 +32128,156 @@
           "chu_thich": "bông tuyết trắng giữa trán, hạt sương dưới đuôi mắt. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
           "co_goc": [24, 26],
           "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HM-01": {
+      "doi_tuong": "MẪU hài làm lại (nam, da nâu cổ vải ngà)",
+      "nhom": "NV",
+      "hien_tai": {
+        "anh": "HM-01/hien-tai.png",
+        "chu_thich": "bản HAI-04 bị trả về, cùng áo, cùng động tác, cùng màu"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "mẫu mới",
+          "anh": "HM-01/T.png",
+          "chu_thich": "MẪU xem trước: hai bàn chân cạnh nhau, gấu áo che cổ chân (cả áo ngắn), bước thì chân trước rõ, chân sau khuất một phần. Ưng mẫu mới nhân ra 16 đôi HAI-04..19",
+          "co_goc": [40, 52],
+          "so_khung": 58,
+          "dong_tac": [
+            {
+              "ten": "Đứng (áo ngắn)",
+              "khung": 1,
+              "ms": 400,
+              "lap": true
+            },
+            {
+              "ten": "Đi xuống (áo ngắn)",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi ngang (áo ngắn)",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi lên (áo ngắn)",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi chéo (áo ngắn)",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đứng (áo dài)",
+              "khung": 1,
+              "ms": 400,
+              "lap": true
+            },
+            {
+              "ten": "Đi xuống (áo dài)",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi ngang (áo dài)",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi chéo (áo dài)",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HM-02": {
+      "doi_tuong": "MẪU hài làm lại (nữ, lụa đỏ mận mũi thêu)",
+      "nhom": "NV",
+      "hien_tai": {
+        "anh": "HM-02/hien-tai.png",
+        "chu_thich": "bản HAI-04 bị trả về, cùng áo, cùng động tác, cùng màu"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "mẫu mới",
+          "anh": "HM-02/T.png",
+          "chu_thich": "MẪU xem trước: hai bàn chân cạnh nhau, gấu áo che cổ chân (cả áo ngắn), bước thì chân trước rõ, chân sau khuất một phần. Ưng mẫu mới nhân ra 16 đôi HAI-04..19",
+          "co_goc": [40, 52],
+          "so_khung": 58,
+          "dong_tac": [
+            {
+              "ten": "Đứng (áo ngắn)",
+              "khung": 1,
+              "ms": 400,
+              "lap": true
+            },
+            {
+              "ten": "Đi xuống (áo ngắn)",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi ngang (áo ngắn)",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi lên (áo ngắn)",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi chéo (áo ngắn)",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đứng (áo dài)",
+              "khung": 1,
+              "ms": 400,
+              "lap": true
+            },
+            {
+              "ten": "Đi xuống (áo dài)",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi ngang (áo dài)",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi chéo (áo dài)",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            }
+          ],
           "ngay": "2026-12-25"
         }
       ]

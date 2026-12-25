@@ -105,7 +105,7 @@ describe("M7.15: stamp-sw (Đóng dấu Service Worker và chỉ precache gói c
     }
   });
 
-  it("tờ ngoại hình theo lớp (`/assets/avatar/`, `/assets/avatar-fx/`; tải lười theo người đang thấy) KHÔNG vào PRECACHE_URLS, tệp lân cận có tên gần giống thì vẫn vào", () => {
+  it("tờ ngoại hình theo lớp (`/assets/avatar/`, `/assets/avatar-fx/`, `/assets/avatar-v2/`; tải lười theo người đang thấy) KHÔNG vào PRECACHE_URLS, tệp lân cận có tên gần giống thì vẫn vào", () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-stamp-avt-"));
     try {
       const all = [
@@ -116,14 +116,17 @@ describe("M7.15: stamp-sw (Đóng dấu Service Worker và chỉ precache gói c
         "/assets/avatar/40x52/anchors.json",
         "/assets/avatar-fx/40x52/slash.png",
         "/assets/avatar-fx/40x52/slash.json",
+        "/assets/avatar-v2/40x52/body-nam-chieu.png",
+        "/assets/avatar-v2-fx/40x52/slash-len.png",
+        "/assets/avatar-v2x.png",
         "/assets/avatars.json", // tên gần giống (không phải thư mục avatar/)
         "/assets/avatar-fake.png",
         "/assets/atlas-avatar/x.png",
       ];
       const precache = buildPrecacheUrls(tmpDir, all);
-      for (const gone of all.filter((f) => /^\/assets\/avatar(-fx)?\//.test(f)))
+      for (const gone of all.filter((f) => /^\/assets\/avatar(-fx|-v2|-v2-fx)?\//.test(f)))
         expect(precache, gone).not.toContain(gone);
-      for (const keep of all.filter((f) => !/^\/assets\/avatar(-fx)?\//.test(f)))
+      for (const keep of all.filter((f) => !/^\/assets\/avatar(-fx|-v2|-v2-fx)?\//.test(f)))
         expect(precache, keep).toContain(keep);
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
@@ -137,10 +140,14 @@ describe("M7.15: stamp-sw (Đóng dấu Service Worker và chỉ precache gói c
         "/assets/cong/vt-01.png",
         "/assets/dau/vt-08.png",
         "/assets/cua/vt-07.png",
+        "/assets/mon-fx/dq-01.png",
+        "/assets/boss-moment/kt-04.png",
         "/assets/cong.png",
       ]);
       expect(p).not.toContain("/assets/dau/vt-08.png");
       expect(p).not.toContain("/assets/cua/vt-07.png");
+      expect(p).not.toContain("/assets/mon-fx/dq-01.png");
+      expect(p).not.toContain("/assets/boss-moment/kt-04.png");
       expect(p).not.toContain("/assets/cong/vt-01.png");
       expect(p).toContain("/assets/cong.png");
     } finally {
