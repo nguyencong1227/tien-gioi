@@ -32072,6 +32072,201 @@
         }
       ]
     },
+    "NV-27": {
+      "doi_tuong": "Động tác đột phá cảnh giới: nam, ba hướng thẳng (mẫu một bộ)",
+      "nhom": "NV",
+      "hien_tai": {
+        "anh": "NV-27/hien-tai.png",
+        "chu_thich": "đang có: nhân vật đứng yên, chỉ có vòng sáng và cột sáng quanh người",
+        "co_goc": [56, 90],
+        "so_khung": 12,
+        "dong_tac": [
+          {
+            "ten": "Nam, xuống",
+            "khung": 4,
+            "ms": 167,
+            "lap": true
+          },
+          {
+            "ten": "Nam, phải",
+            "khung": 4,
+            "ms": 167,
+            "lap": true
+          },
+          {
+            "ten": "Nam, lên",
+            "khung": 4,
+            "ms": 167,
+            "lap": true
+          }
+        ]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "động tác đột phá",
+          "anh": "NV-27/T.png",
+          "chu_thich": "16 khung mỗi hướng: ngồi xuống vận khí, nhấc khỏi mặt đất, khí bung hất tay và áo tóc, đáp xuống đứng dậy; mẫu đạo bào + tóc 1, vòng sáng và cột sáng giữ như đang có",
+          "co_goc": [56, 90],
+          "so_khung": 48,
+          "dong_tac": [
+            {
+              "ten": "Nam, xuống",
+              "khung": 16,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Nam, phải",
+              "khung": 16,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Nam, lên",
+              "khung": 16,
+              "ms": 110,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "NV-28": {
+      "doi_tuong": "Động tác đột phá cảnh giới: nữ, ba hướng thẳng (mẫu một bộ)",
+      "nhom": "NV",
+      "hien_tai": {
+        "anh": "NV-28/hien-tai.png",
+        "chu_thich": "đang có: nhân vật đứng yên, chỉ có vòng sáng và cột sáng quanh người",
+        "co_goc": [56, 90],
+        "so_khung": 12,
+        "dong_tac": [
+          {
+            "ten": "Nữ, xuống",
+            "khung": 4,
+            "ms": 167,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, phải",
+            "khung": 4,
+            "ms": 167,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, lên",
+            "khung": 4,
+            "ms": 167,
+            "lap": true
+          }
+        ]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "động tác đột phá",
+          "anh": "NV-28/T.png",
+          "chu_thich": "16 khung mỗi hướng: ngồi xuống vận khí, nhấc khỏi mặt đất, khí bung hất tay và áo tóc, đáp xuống đứng dậy; mẫu đạo bào + tóc 1, vòng sáng và cột sáng giữ như đang có",
+          "co_goc": [56, 90],
+          "so_khung": 48,
+          "dong_tac": [
+            {
+              "ten": "Nữ, xuống",
+              "khung": 16,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Nữ, phải",
+              "khung": 16,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Nữ, lên",
+              "khung": 16,
+              "ms": 110,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "NV-29": {
+      "doi_tuong": "Động tác đột phá cảnh giới: nam và nữ, hai góc chéo (mẫu một bộ)",
+      "nhom": "NV",
+      "hien_tai": {
+        "anh": "NV-29/hien-tai.png",
+        "chu_thich": "đang có: nhân vật đứng yên, chỉ có vòng sáng và cột sáng quanh người",
+        "co_goc": [56, 90],
+        "so_khung": 16,
+        "dong_tac": [
+          {
+            "ten": "Nam, chéo xuống phải",
+            "khung": 4,
+            "ms": 167,
+            "lap": true
+          },
+          {
+            "ten": "Nam, chéo lên phải",
+            "khung": 4,
+            "ms": 167,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, chéo xuống phải",
+            "khung": 4,
+            "ms": 167,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, chéo lên phải",
+            "khung": 4,
+            "ms": 167,
+            "lap": true
+          }
+        ]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "động tác đột phá",
+          "anh": "NV-29/T.png",
+          "chu_thich": "16 khung mỗi hướng: ngồi xuống vận khí, nhấc khỏi mặt đất, khí bung hất tay và áo tóc, đáp xuống đứng dậy; mẫu đạo bào + tóc 1, vòng sáng và cột sáng giữ như đang có",
+          "co_goc": [56, 90],
+          "so_khung": 64,
+          "dong_tac": [
+            {
+              "ten": "Nam, chéo xuống phải",
+              "khung": 16,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Nam, chéo lên phải",
+              "khung": 16,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Nữ, chéo xuống phải",
+              "khung": 16,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Nữ, chéo lên phải",
+              "khung": 16,
+              "ms": 110,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
     "TOC-48": {
       "doi_tuong": "Kiểu tóc nguyệt sa phủ phát (nữ)",
       "nhom": "NV",
@@ -33716,6 +33911,381 @@
           "ten": "tự làm v1",
           "anh": "AC-22/T.png",
           "chu_thich": "mảnh kính màu ghép so le, nẹp chì sẫm giữa các mảnh. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "TOC-61": {
+      "doi_tuong": "Kiểu tóc trĩ linh quan (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TOC-61/T.png",
+          "chu_thich": "búi nhỏ đội quan vàng, hai lông trĩ dài vút lên rồi rủ cong hai bên. Khung 40x52: đứng 4, đi phải 6, đi lên 6; màu tóc và dây đổi theo người chơi",
+          "co_goc": [40, 52],
+          "so_khung": 16,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "TOC-62": {
+      "doi_tuong": "Kiểu tóc hồ lô kế (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TOC-62/T.png",
+          "chu_thich": "búi hai bầu chồng nhau như quả hồ lô, dây màu thắt eo, cuống vàng. Khung 40x52: đứng 4, đi phải 6, đi lên 6; màu tóc và dây đổi theo người chơi",
+          "co_goc": [40, 52],
+          "so_khung": 16,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "TOC-63": {
+      "doi_tuong": "Kiểu tóc miêu nhĩ kế (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TOC-63/T.png",
+          "chu_thich": "tóc vấn thành hai tai mèo, lòng tai màu dây, chuông vàng ở chân tai. Khung 40x52: đứng 4, đi phải 6, đi lên 6; màu tóc và dây đổi theo người chơi",
+          "co_goc": [40, 52],
+          "so_khung": 16,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "TOC-64": {
+      "doi_tuong": "Kiểu tóc chiết phiến trâm (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TOC-64/T.png",
+          "chu_thich": "quạt xếp xoè cài sau đầu, nan vàng viền sáng, tóc dài thả lưng. Khung 40x52: đứng 4, đi phải 6, đi lên 6; màu tóc và dây đổi theo người chơi",
+          "co_goc": [40, 52],
+          "so_khung": 16,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MAT-59": {
+      "doi_tuong": "Khuôn mặt hổ văn (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MAT-59/T.png",
+          "chu_thich": "vằn hổ giữa trán và hai bên má, chóp mũi hồng. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
+          "co_goc": [24, 26],
+          "so_khung": 6,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MAT-60": {
+      "doi_tuong": "Khuôn mặt tinh mâu (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MAT-60/T.png",
+          "chu_thich": "con ngươi có sao vàng, một ngôi sao nhỏ dưới đuôi mắt. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
+          "co_goc": [24, 26],
+          "so_khung": 6,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MAT-61": {
+      "doi_tuong": "Khuôn mặt phồng má hờn dỗi (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MAT-61/T.png",
+          "chu_thich": "mày cau, hai má phồng đỏ, dấu giận bên trán. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
+          "co_goc": [24, 26],
+          "so_khung": 6,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MAT-62": {
+      "doi_tuong": "Khuôn mặt băng mũi nghịch ngợm (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MAT-62/T.png",
+          "chu_thich": "miếng băng dán ngang mũi, vết xước trên má, miệng cười. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
+          "co_goc": [24, 26],
+          "so_khung": 6,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "PK-43": {
+      "doi_tuong": "Phụ kiện Lôi cổ hoàn (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "PK-43/T.png",
+          "chu_thich": "sáu trống sấm nối vòng vàng sau lưng, mặt trống sáng lần lượt. Khung 40x52, nam rồi nữ: đứng 4, đi phải 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 32,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "PK-44": {
+      "doi_tuong": "Phụ kiện Song ngư hộ thể (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "PK-44/T.png",
+          "chu_thich": "hai cá chép cam trắng bơi vòng quanh người trên dải nước. Khung 40x52, nam rồi nữ: đứng 4, đi phải 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 32,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "PK-45": {
+      "doi_tuong": "Phụ kiện Thiên thư triển quyển (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "PK-45/T.png",
+          "chu_thich": "cuộn thư mở ngang sau lưng, hai trục cuốn chìa hai bên. Khung 40x52, nam rồi nữ: đứng 4, đi phải 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 32,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "PK-46": {
+      "doi_tuong": "Phụ kiện Thiên thủ pháp tướng (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "PK-46/T.png",
+          "chu_thich": "sáu cánh tay vàng xoè sau lưng, cổ tay đeo vòng đỏ. Khung 40x52, nam rồi nữ: đứng 4, đi phải 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 32,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "VK-48": {
+      "doi_tuong": "Ngoại hình vũ khí: Tảo trần trửu (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VK-48/T.png",
+          "chu_thich": "chổi tre, đai buộc đỏ, chùm nan xoè. Khung 40x52: đứng 4, chém phải 5, quét ngang 4, giơ tay niệm 4",
+          "co_goc": [40, 52],
+          "so_khung": 17,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "VK-49": {
+      "doi_tuong": "Ngoại hình vũ khí: Phong xa luân (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VK-49/T.png",
+          "chu_thich": "chong chóng giấy bốn cánh hai màu, trục vàng. Khung 40x52: đứng 4, chém phải 5, quét ngang 4, giơ tay niệm 4",
+          "co_goc": [40, 52],
+          "so_khung": 17,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "VK-50": {
+      "doi_tuong": "Ngoại hình vũ khí: Độ giang tương (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VK-50/T.png",
+          "chu_thich": "mái chèo gỗ, chót bản sơn màu, vạch trắng. Khung 40x52: đứng 4, chém phải 5, quét ngang 4, giơ tay niệm 4",
+          "co_goc": [40, 52],
+          "so_khung": 17,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "VK-51": {
+      "doi_tuong": "Ngoại hình vũ khí: Kim thược khai quan (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VK-51/T.png",
+          "chu_thich": "chìa khoá vàng lớn, vòng cầm nạm ngọc, hai răng ở mũi. Khung 40x52: đứng 4, chém phải 5, quét ngang 4, giơ tay niệm 4",
+          "co_goc": [40, 52],
+          "so_khung": 17,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-59": {
+      "doi_tuong": "Y phục: San hô hải y (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-59/T.png",
+          "chu_thich": "đáy biển: san hô hồng mọc từ gấu, cá vàng nhỏ, bọt khí. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-60": {
+      "doi_tuong": "Y phục: Đồng cổ chiến bào (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-60/T.png",
+          "chu_thich": "mặt trống đồng trên vạt: sao tám cánh, vành răng cưa; gấu và tay đai vàng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-61": {
+      "doi_tuong": "Y phục: Tuyết tùng trường sam (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-61/T.png",
+          "chu_thich": "đêm tuyết: ba cây tùng phủ tuyết, bông tuyết rơi, nền tuyết ở gấu. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-62": {
+      "doi_tuong": "Y phục: Linh cô lâm y (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-62/T.png",
+          "chu_thich": "rừng nấm đỏ chấm trắng mọc từ thảm cỏ, bào tử vàng bay. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-37": {
+      "doi_tuong": "Mũ: Mũ gà trống (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-37/T.png",
+          "chu_thich": "đầu gà trống: mào đỏ, mắt tròn, mỏ vàng chìa trước trán, tích đỏ. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-38": {
+      "doi_tuong": "Mũ: Mũ ấm trà (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-38/T.png",
+          "chu_thich": "ấm trà sứ hoa lam úp đầu: vòi, quai, nắp có núm vàng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-39": {
+      "doi_tuong": "Mũ: Mũ cá mập (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-39/T.png",
+          "chu_thich": "cá mập ngoạm đầu: vây lưng, mắt nhỏ, lợi đỏ, răng trắng quanh trán. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "AC-23": {
+      "doi_tuong": "Áo choàng: Kim long phi phong (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-23/T.png",
+          "chu_thich": "rồng vàng uốn khúc ở nửa dưới lưng, mây lửa ở gấu. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "AC-24": {
+      "doi_tuong": "Áo choàng: Hà đường phi phong (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-24/T.png",
+          "chu_thich": "ao sen: hai bông sen nở, một nụ, lá sen tròn, gợn nước. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
           "co_goc": [40, 52],
           "so_khung": 22,
           "ngay": "2026-12-26"

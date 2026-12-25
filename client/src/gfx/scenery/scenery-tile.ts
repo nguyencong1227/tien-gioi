@@ -40,6 +40,10 @@ export interface GridTile {
  * Dưới một ô: bộ vẽ lớp ô chỉ loại ô cách màn hình quá một ô.
  */
 export const NUDGE_MAX = CELL / 2;
+/** Hai khóm liền kề cách nhau ít nhất chừng này px ảnh nguồn thì mới không dính thành một cục (góp ý của B ở #3110). Đo trên bãi kín: 8 thì hết dính mà nhịp lưới chỉ ~0,09; từ 10 trở lên nhịp lưới lại lộ. */
+export const NUDGE_GAP = 8;
+/** Số lần rút lại chỗ đứng khi quá sát khóm đã đặt; hết lượt thì lấy chỗ thoáng nhất. */
+const NUDGE_TRIES = 6;
 
 /**
  * Dịch từng thảm / khóm cỏ khỏi tâm ô cho khỏi mọc thẳng hàng (mục 104 điểm 2). Tất định theo `roll`. `same(x, y, nx, ny)`: hai ô cùng loại đất; phía nào khác loại đất (nước, đường, ngoài bản đồ)
@@ -52,10 +56,17 @@ export function nudgeTiles(
 ): GridTile[] {
   // -8..7: đúng 16 chỗ cách đều nhau, không chỗ nào trùng chỗ của ô bên
   const pick = (r: number) => Math.min(CELL - 1, Math.floor(r * CELL)) - NUDGE_MAX;
+  /** Chỗ khóm đã đặt theo ô, viền một ô quanh vùng: 0 = trống, còn lại `(dx + 16) * 64 + dy + 16`. Mảng phẳng: chạy một lần lúc vào bản đồ, vài nghìn khóm. */
+  let rong = 0;
+  let cao = 0;
+  for (const t of tiles) {
+    rong = Math.max(rong, t.x);
+    cao = Math.max(cao, t.y);
+  }
+  const W = rong + 3;
+  const dat = new Uint16Array(W * (cao + 3));
   return tiles.map((t) => {
     const { x, y } = t;
-    const dx = pick(roll(x, y, 1));
-    const dy = pick(roll(x, y, 2));
     // hình dịch dưới một ô chỉ chạm ô bên ngang, bên dọc và ô chéo cùng phía
     const fits = (i: number, j: number) => {
       const sx = Math.sign(i);
@@ -66,17 +77,44 @@ export function nudgeTiles(
         (sx === 0 || sy === 0 || same(x, y, x + sx, y + sy))
       );
     };
-    const tries = [
-      [dx, dy],
-      [-dx, dy],
-      [dx, -dy],
-      [-dx, -dy],
-      [dx, 0],
-      [-dx, 0],
-      [0, dy],
-      [0, -dy],
-    ] as const;
-    const [i, j] = tries.find(([a, b]) => fits(a, b)) ?? [0, 0];
+    const cho = (lan: number): readonly [number, number] => {
+      const dx = pick(roll(x, y, 1 + lan * 2));
+      const dy = pick(roll(x, y, 2 + lan * 2));
+      if (fits(dx, dy)) return [dx, dy];
+      const tries = [
+        [-dx, dy],
+        [dx, -dy],
+        [-dx, -dy],
+        [dx, 0],
+        [-dx, 0],
+        [0, dy],
+        [0, -dy],
+      ] as const;
+      return tries.find(([a, b]) => fits(a, b)) ?? [0, 0];
+    };
+    const o = (y + 1) * W + x + 1;
+    /** Bình phương khoảng cách tới khóm gần nhất đã đặt ở tám ô quanh. */
+    const thoang = (c: readonly [number, number]) => {
+      let d = Infinity;
+      for (let v = -1; v <= 1; v++)
+        for (let u = -1; u <= 1; u++) {
+          const k = dat[o + v * W + u]!;
+          if (k === 0) continue;
+          const a = u * CELL + (k >> 6) - 16 - c[0];
+          const b = v * CELL + (k & 63) - 16 - c[1];
+          d = Math.min(d, a * a + b * b);
+        }
+      return d;
+    };
+    let tot = cho(0);
+    let xa = thoang(tot);
+    for (let lan = 1; lan < NUDGE_TRIES && xa < NUDGE_GAP * NUDGE_GAP; lan++) {
+      const c = cho(lan);
+      const d = thoang(c);
+      if (d > xa) [tot, xa] = [c, d];
+    }
+    const [i, j] = tot;
+    dat[o] = (i + 16) * 64 + j + 16;
     return { ...t, dx: i || 0, dy: j || 0 }; // `|| 0`: bỏ -0
   });
 }

@@ -12947,6 +12947,15 @@ function drawNpcSprite(id) {
       beard: true,
       prop: "gourd",
     },
+    // Tịch Yên (ẩn giả kỳ ngộ Hồ Lâm Hải, #2106 lát 4): lão từng đáp tiếng gọi trong rừng mị mà mất cả đời, nay ngồi bên hồ lặng dạy nhìn xuyên mị ảnh;
+    // áo tro xanh mờ (sương rừng), râu bạc, tay đặt lên tấm gương nước im (prop mirror — phản chiếu/sáng tỏ, khác 6 ẩn giả cũ). ẢNH TẠM (E KHÔNG làm đồ hoạ; Dev I vẽ riêng sau).
+    an_gia_tich_yen: {
+      robe: 0x6a7a8a,
+      trim: 0xd9e7ec,
+      hair: 0xe8e4da,
+      beard: true,
+      prop: "mirror",
+    },
     // Hai NPC Mị Ảnh Trạm (Hồ Lâm Hải, #2106 lát 1; A làm thay E): dáng cơ bản bằng mã (KHÔNG hình ngoài, Dev I vẽ riêng sau nếu được duyệt). Màu áo khớp `color` trong shared.
     // Cung Vọng Nguyệt (trạm trưởng): áo tím sẫm, viền ngà, cầm đèn gác đêm (prop lantern), mũ quan hai cánh.
     tram_truong_mi_anh: {
@@ -13833,6 +13842,8 @@ function buildAtlas() {
     // Hai ẩn giả kỳ ngộ (#2037 lát 3, mục 83): ẩn giả Thành Xa (thành ảo giữa trưa) + ẩn giả Tầm Thủy (ốc đảo biết đi), Vọng Quan
     "an_gia_thanh_xa",
     "an_gia_tam_thuy",
+    // Ẩn giả kỳ ngộ Hồ Lâm Hải (#2106 lát 4): Tịch Yên bên hồ lặng Mị Ảnh Trạm, dạy nhìn xuyên mị ảnh (tiếng gọi trong rừng mị)
+    "an_gia_tich_yen",
     // Hai NPC Mị Ảnh Trạm (#2106 lát 1): Cung Vọng Nguyệt (trạm trưởng) + Bà Diệp (chủ quán trà), Hồ Lâm Hải
     "tram_truong_mi_anh",
     "ba_tra_mi_anh",
