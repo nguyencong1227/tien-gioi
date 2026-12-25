@@ -12,6 +12,7 @@
 // - `--lo-8` (mặc định `docs/art/ngoai-hinh/lo-8`): kiểu tóc 49-52 + mặt 47-50 + phụ kiện 31-34 + ngoại hình vũ khí 36-39 (`lo-8.mjs`, #2830), CHỜ DUYỆT, chưa vào gói game.
 // - `--lo-9` (mặc định `docs/art/ngoai-hinh/lo-9`): kiểu tóc 53-56 + mặt 51-54 + phụ kiện 35-38 + ngoại hình vũ khí 40-43 (`lo-9.mjs`, #2830), CHỜ DUYỆT, chưa vào gói game.
 // - `--lo-10` (mặc định `docs/art/ngoai-hinh/lo-10`): kiểu tóc 57-60 + mặt 55-58 + phụ kiện 39-42 + ngoại hình vũ khí 44-47 (`lo-10.mjs`, #2830), CHỜ DUYỆT, chưa vào gói game.
+// - `--lo-11` (mặc định `docs/art/ngoai-hinh/lo-11`): kiểu tóc 61-64 + mặt 59-62 + phụ kiện 43-46 + ngoại hình vũ khí 48-51 (`lo-11.mjs`, #2830), CHỜ DUYỆT, chưa vào gói game.
 // - `--trang-phuc-2` (mặc định `docs/art/ngoai-hinh/trang-phuc-2`): y phục 13-18 + mũ 5-8 + áo choàng 5-6 + hài 10-11 (`trang-phuc-2.mjs`, #2831), đã vào gói game trừ hài.
 // - `--trang-phuc-3` (mặc định `docs/art/ngoai-hinh/trang-phuc-3`): y phục 19-24 + mũ 9-12 + áo choàng 7-8 + hài 12-13 (`trang-phuc-3.mjs`, #2831), đã vào gói game trừ hài.
 // - `--trang-phuc-4` (mặc định `docs/art/ngoai-hinh/trang-phuc-4`): y phục 25-30 + mũ 13-16 + áo choàng 9-10 + hài 14-15 (`trang-phuc-4.mjs`, #2831), đã vào gói game trừ hài.
@@ -20,6 +21,8 @@
 // - `--trang-phuc-7` (mặc định `docs/art/ngoai-hinh/trang-phuc-7`): y phục 43-46 + mũ 25-27 + áo choàng 15-16 (`trang-phuc-7.mjs`, #2831), chưa vào gói game.
 // - `--trang-phuc-8` (mặc định `docs/art/ngoai-hinh/trang-phuc-8`): y phục 47-50 + mũ 28-30 + áo choàng 17-18 (`trang-phuc-8.mjs`, #2831), chưa vào gói game.
 // - `--trang-phuc-9` (mặc định `docs/art/ngoai-hinh/trang-phuc-9`): y phục 51-54 + mũ 31-33 + áo choàng 19-20 (`trang-phuc-9.mjs`, #2831), chưa vào gói game.
+// - `--trang-phuc-10` (mặc định `docs/art/ngoai-hinh/trang-phuc-10`): y phục 55-58 + mũ 34-36 + áo choàng 21-22 (`trang-phuc-10.mjs`, #2831), chưa vào gói game.
+// - `--trang-phuc-11` (mặc định `docs/art/ngoai-hinh/trang-phuc-11`): y phục 59-62 + mũ 37-39 + áo choàng 23-24 (`trang-phuc-11.mjs`, #2831), chưa vào gói game.
 // - `--tu-lam` (mặc định `docs/art/tu-lam`): thẻ `NV-05` ở trang duyệt: T = 48x64, U = 40x52 (người dùng chọn CỠ KHUNG), giữ mọi mã khác của manifest; kèm thẻ `FX-01` (vệt chém bám mũi kiếm, `fx-slash.mjs`).
 // - `--anh` (mặc định `docs/screenshots/tu-lam`): ảnh mẫu trên nền 360x640 và 1366x768 (x1 + x4).
 // - `--fx` (mặc định `docs/art/ngoai-hinh/fx`): lớp HIỆU ỨNG bám neo (#1829 M6: vệt chém bám mũi kiếm, `fx-slash.mjs`; vệt đâm `cast_thrust`, `fx-thrust.mjs`; vệt bổ xuống `cast_slam`, `fx-slam.mjs`; vệt quét ngang `cast_sweep`, `fx-sweep.mjs`; quầng ở tay `cast_raise` + `cast_channel`, `fx-glow.mjs`); thư mục RIÊNG, không thêm tệp vào `l0/<cỡ>/` (hợp đồng lớp của bộ ghép).
@@ -58,6 +61,7 @@ import { MA_KIEM_LO_5, MA_MAT_LO_5, MA_PHU_KIEN_5, MA_TOC_LO_5 } from "./lo-5.mj
 import { MA_KIEM_LO_6, MA_MAT_LO_6, MA_PHU_KIEN_6, MA_TOC_LO_6 } from "./lo-6.mjs";
 import { MA_KIEM_LO_7, MA_MAT_LO_7, MA_PHU_KIEN_7, MA_TOC_LO_7 } from "./lo-7.mjs";
 import { MA_KIEM_LO_8, MA_MAT_LO_8, MA_PHU_KIEN_8, MA_TOC_LO_8 } from "./lo-8.mjs";
+import { MA_KIEM_LO_11, MA_MAT_LO_11, MA_PHU_KIEN_11, MA_TOC_LO_11 } from "./lo-11.mjs";
 import { MA_KIEM_LO_10, MA_MAT_LO_10, MA_PHU_KIEN_10, MA_TOC_LO_10 } from "./lo-10.mjs";
 import { MA_KIEM_LO_9, MA_MAT_LO_9, MA_PHU_KIEN_9, MA_TOC_LO_9 } from "./lo-9.mjs";
 import { COT_MAT, MA_MAT, matTile } from "./mat.mjs";
@@ -72,6 +76,8 @@ import { MA_CHOANG_TP5, MA_HAI_TP5, MA_MU_TP5, MA_OUTFIT_TP5 } from "./trang-phu
 import { MA_CHOANG_TP6, MA_HAI_TP6, MA_MU_TP6, MA_OUTFIT_TP6 } from "./trang-phuc-6.mjs";
 import { MA_CHOANG_TP7, MA_MU_TP7, MA_OUTFIT_TP7 } from "./trang-phuc-7.mjs";
 import { MA_CHOANG_TP8, MA_MU_TP8, MA_OUTFIT_TP8 } from "./trang-phuc-8.mjs";
+import { MA_CHOANG_TP10, MA_MU_TP10, MA_OUTFIT_TP10 } from "./trang-phuc-10.mjs";
+import { MA_CHOANG_TP11, MA_MU_TP11, MA_OUTFIT_TP11 } from "./trang-phuc-11.mjs";
 import { MA_CHOANG_TP9, MA_MU_TP9, MA_OUTFIT_TP9 } from "./trang-phuc-9.mjs";
 
 /** Mã ở trang duyệt + ngày vẽ. */
@@ -388,6 +394,22 @@ export function writeLo10(dir) {
     for (const m of MA_KIEM_LO_10) write(path.join(d, `weapon-${m}.png`), kiemSheet(S, m).toPNG());
   }
 }
+
+/** Lô ngoại hình mười một (#2830, `lo-11.mjs`): kiểu tóc 61-64, mặt 59-62, phụ kiện 43-46, ngoại hình vũ khí 48-51; thư mục RIÊNG `lo-11/<cỡ>/`, CHƯA vào gói game. */
+export function writeLo11(dir) {
+  for (const S of Object.values(SIZES)) {
+    const d = path.join(dir, S.id);
+    for (const m of MA_TOC_LO_11) ghiToc(d, S, m);
+    for (const m of MA_MAT_LO_11) ghiMat(d, S, m);
+    for (const g of GENDERS)
+      for (const m of MA_PHU_KIEN_11)
+        write(
+          path.join(d, `accessory-${m}-${g}.png`),
+          bodySheet(S, g, "accessory", { ...LOOKS[g], phuKien: m }).toPNG(),
+        );
+    for (const m of MA_KIEM_LO_11) write(path.join(d, `weapon-${m}.png`), kiemSheet(S, m).toPNG());
+  }
+}
 /** Y phục 9-12, hài 7-9 (`do-khoi-dau.mjs`): cùng dạng tờ với y phục / hài đang có; thư mục RIÊNG `khoi-dau/<cỡ>/`, đã chép y phục vào gói game (#2845); hài chờ duyệt (HAI-07..09). */
 export function writeKhoiDau(dir) {
   for (const S of Object.values(SIZES))
@@ -541,6 +563,41 @@ export function writeTrangPhuc9(dir) {
         );
       for (const m of MA_OUTFIT_TP9) ghi(`outfit-${m}`, "outfit", { outfit: m });
       for (const m of MA_CHOANG_TP9) ghi(`cloak-${m}`, "cloak", { choang: m });
+    }
+  }
+}
+
+/** Trang phục đợt mười (#2831, `trang-phuc-10.mjs`): cùng dạng tờ với các ô đang có; thư mục RIÊNG `trang-phuc-10/<cỡ>/`, CHƯA vào gói game. */
+export function writeTrangPhuc10(dir) {
+  for (const S of Object.values(SIZES)) {
+    const d = path.join(dir, S.id);
+    for (const m of MA_MU_TP10)
+      write(path.join(d, `hat-${m}.png`), tileSheet(S, 1, (dr) => muTile(S, dr, m)).toPNG());
+    for (const g of GENDERS) {
+      const ghi = (ten, lop, look) =>
+        write(
+          path.join(d, `${ten}-${g}.png`),
+          bodySheet(S, g, lop, { ...LOOKS[g], ...look }).toPNG(),
+        );
+      for (const m of MA_OUTFIT_TP10) ghi(`outfit-${m}`, "outfit", { outfit: m });
+      for (const m of MA_CHOANG_TP10) ghi(`cloak-${m}`, "cloak", { choang: m });
+    }
+  }
+}
+/** Trang phục đợt mười một (#2831, `trang-phuc-11.mjs`): cùng dạng tờ với các ô đang có; thư mục RIÊNG `trang-phuc-11/<cỡ>/`, CHƯA vào gói game. */
+export function writeTrangPhuc11(dir) {
+  for (const S of Object.values(SIZES)) {
+    const d = path.join(dir, S.id);
+    for (const m of MA_MU_TP11)
+      write(path.join(d, `hat-${m}.png`), tileSheet(S, 1, (dr) => muTile(S, dr, m)).toPNG());
+    for (const g of GENDERS) {
+      const ghi = (ten, lop, look) =>
+        write(
+          path.join(d, `${ten}-${g}.png`),
+          bodySheet(S, g, lop, { ...LOOKS[g], ...look }).toPNG(),
+        );
+      for (const m of MA_OUTFIT_TP11) ghi(`outfit-${m}`, "outfit", { outfit: m });
+      for (const m of MA_CHOANG_TP11) ghi(`cloak-${m}`, "cloak", { choang: m });
     }
   }
 }
@@ -743,6 +800,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   writeLo8(arg("--lo-8", "docs/art/ngoai-hinh/lo-8"));
   writeLo9(arg("--lo-9", "docs/art/ngoai-hinh/lo-9"));
   writeLo10(arg("--lo-10", "docs/art/ngoai-hinh/lo-10"));
+  writeLo11(arg("--lo-11", "docs/art/ngoai-hinh/lo-11"));
   writeKhoiDau(arg("--khoi-dau", "docs/art/ngoai-hinh/khoi-dau"));
   writeTrangPhuc2(arg("--trang-phuc-2", "docs/art/ngoai-hinh/trang-phuc-2"));
   writeTrangPhuc3(arg("--trang-phuc-3", "docs/art/ngoai-hinh/trang-phuc-3"));
@@ -752,6 +810,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   writeTrangPhuc7(arg("--trang-phuc-7", "docs/art/ngoai-hinh/trang-phuc-7"));
   writeTrangPhuc8(arg("--trang-phuc-8", "docs/art/ngoai-hinh/trang-phuc-8"));
   writeTrangPhuc9(arg("--trang-phuc-9", "docs/art/ngoai-hinh/trang-phuc-9"));
+  writeTrangPhuc10(arg("--trang-phuc-10", "docs/art/ngoai-hinh/trang-phuc-10"));
+  writeTrangPhuc11(arg("--trang-phuc-11", "docs/art/ngoai-hinh/trang-phuc-11"));
   writePhuKien(arg("--phu-kien", "docs/art/ngoai-hinh/phu-kien"));
   writeTuLam(arg("--tu-lam", "docs/art/tu-lam"));
   writeFxTuLam(arg("--tu-lam", "docs/art/tu-lam"));

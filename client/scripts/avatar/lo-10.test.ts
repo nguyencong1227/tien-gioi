@@ -185,6 +185,9 @@ describe("kiểu tóc 57-60", () => {
       const w = tim.map(rong);
       expect(Math.max(...w)).toBeGreaterThan(R * 1.4);
       expect(w.at(-1)!).toBeLessThan(Math.max(...w) - 2);
+      // thân đặc và rộng gần bằng đầu mới đọc ra hình tim ở cỡ nhỏ
+      expect(Math.max(...w)).toBeGreaterThanOrEqual(R * 1.6);
+      expect(cum(tim[1]!)).toBe(1);
     }
   });
 });

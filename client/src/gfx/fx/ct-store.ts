@@ -1,0 +1,81 @@
+/**
+ * Dữ liệu và luật của kho tờ HÌNH CHIÊU TRÙM CT-xx (#2987, hạ tầng CT; `docs/THIET_KE_DO_HOA_TU_LAM.md` mục "Hiệu ứng riêng cho chiêu TRÙM"): logic THUẦN (không Phaser, không DOM). Mỗi tờ là hình của MỘT chiêu
+ * của MỘT trùm lúc đòn NỔ (vẽ 1:1 với tầm thật của `shape` ở `shared/src/bosses.ts`), nạp LƯỜI theo trùm đang đánh vào kho LRU của `HuStore` (`ct-textures.ts`), KHÔNG precache, bậc Thấp không nạp.
+ *
+ *  - Khoá tra của client là cặp (`boss`, `chieu`) = (`BossDef.kind`, `BossAbility.id`): `fx` `bossCast` mang `ability`, trùm thì tra `kind` qua `monKind`. Mỗi cặp có DUY NHẤT một tờ (`ct-dong-goi.mjs` ném lỗi nếu trùng).
+ *  - Trần số tờ theo bậc (`CT_STORE_CAP_BY_TIER`) khớp `static.ctFx.capByTier` của `client/perf-budget.json` (`check:budget` cộng ca xấu nhất vào VRAM; `ct-store.test.ts` canh hai nơi khớp nhau).
+ *  - `manifest.json` KHÔNG tin (tệp tĩnh nhưng có thể hỏng / cũ): mục sai bị bỏ, client giữ hình báo trước cũ cho chiêu đó (CT chỉ là phần hình lúc đòn nổ, vùng báo `warn` của máy chủ giữ nguyên).
+ */
+import { HU_ID_RE, parseHuManifest, type HuSheetInfo } from "./hu-store";
+
+/** Số tờ giữ tối đa theo bậc đồ hoạ. Tờ ~1,0-1,3 MB RGBA (lớn nhất 1,27 MB, bốn tờ lớn nhất 5,0 MB): Thấp 0 (giữ vẽ cũ, VRAM Thấp sát trần 48 MB), Vừa 4 (dư VRAM Vừa chỉ ~6 MB), Cao / Rất cao 12 (đủ trùm nhiều chiêu nhất: 7). */
+export const CT_STORE_CAP_BY_TIER = { low: 0, mid: 4, high: 12, ultra: 12 } as const;
+export type CtTier = keyof typeof CT_STORE_CAP_BY_TIER;
+
+export const CT_MANIFEST_URL = "/assets/fx-ct/manifest.json";
+/** id tờ (`CT-01` -> `ct_01`): vừa là tên tệp vừa là khoá kho; `HU_ID_RE` không nhận gạch ngang. */
+export const CT_ID_RE = /^ct_\d{2,3}$/;
+const KEY_RE = /^[a-z][a-z0-9_]{0,63}$/;
+
+/** Đường dẫn tờ `id`: chỉ id đúng dạng `ct_xx` (không bao giờ ghép đường dẫn từ chuỗi tuỳ ý). */
+export function ctSheetUrl(id: string): string | undefined {
+  return typeof id === "string" && CT_ID_RE.test(id) && HU_ID_RE.test(id)
+    ? `/assets/fx-ct/${id}.png`
+    : undefined;
+}
+
+/** Khoá tra (trùm, chiêu). */
+export const ctKey = (boss: string, chieu: string): string => `${boss}/${chieu}`;
+
+/** Tờ trong manifest: dữ liệu `HuSheetInfo` + định danh chiêu + cách đặt hình. */
+export interface CtSheetInfo extends HuSheetInfo {
+  /** `BossDef.kind` */
+  boss: string;
+  /** `BossAbility.id` */
+  chieu: string;
+  /** Hình ĐI THEO thân trùm (chiêu lao, giáp, hồi máu...): vị trí lấy từ thân trùm mỗi khung; không có thì đặt tại chỗ lúc nổ. */
+  bam: boolean;
+  /** Hệ số phóng khi vẽ (1 = nguyên cỡ; 2 = tờ vẽ NỬA cỡ cho chiêu tầm lớn, game phóng gấp đôi). */
+  tiLe: number;
+}
+export interface CtManifest {
+  sheets: Record<string, CtSheetInfo>;
+  /** `ctKey(boss, chieu)` -> id tờ */
+  byKey: ReadonlyMap<string, string>;
+  /** `boss` -> các id tờ của trùm (theo thứ tự trong manifest) */
+  byBoss: ReadonlyMap<string, readonly string[]>;
+}
+
+/**
+ * Đọc `manifest.json`. Sai dạng -> `undefined`; mục sai (id không phải `ct_xx`, thiếu `boss` / `chieu`, `ti_le` ngoài 1..4, `bam` không phải `true`, khoảng khung sai...) bị BỎ. Hai tờ trùng cặp (trùm, chiêu): giữ tờ đầu
+ * (mã nhỏ hơn theo thứ tự manifest), bỏ tờ sau, vì mỗi cặp chỉ có một hình.
+ */
+export function parseCtManifest(raw: unknown): CtManifest | undefined {
+  const base = parseHuManifest(raw);
+  if (!base) return undefined;
+  const rs = (raw as { sheets: Record<string, unknown> }).sheets;
+  const sheets: Record<string, CtSheetInfo> = Object.create(null) as Record<string, CtSheetInfo>;
+  const byKey = new Map<string, string>();
+  const byBoss = new Map<string, string[]>();
+  for (const [id, info] of Object.entries(base.sheets)) {
+    if (!CT_ID_RE.test(id)) continue;
+    const e = rs[id] as { boss?: unknown; chieu?: unknown; bam?: unknown; ti_le?: unknown };
+    if (typeof e.boss !== "string" || !KEY_RE.test(e.boss)) continue;
+    if (typeof e.chieu !== "string" || !KEY_RE.test(e.chieu)) continue;
+    if (e.bam !== undefined && e.bam !== true) continue;
+    const tiLe = e.ti_le === undefined ? 1 : e.ti_le;
+    if (typeof tiLe !== "number" || !Number.isInteger(tiLe) || tiLe < 1 || tiLe > 4) continue;
+    const key = ctKey(e.boss, e.chieu);
+    if (byKey.has(key)) continue;
+    byKey.set(key, id);
+    const ds = byBoss.get(e.boss) ?? [];
+    ds.push(id);
+    byBoss.set(e.boss, ds);
+    sheets[id] = { ...info, boss: e.boss, chieu: e.chieu, bam: e.bam === true, tiLe };
+  }
+  return { sheets, byKey, byBoss };
+}
+
+/** Số byte RGBA của một tờ đã nạp (đối chiếu ngân sách VRAM). */
+export const ctLoadedBytes = (info: Pick<CtSheetInfo, "w" | "h" | "frames">): number =>
+  info.w * info.frames * info.h * 4;
