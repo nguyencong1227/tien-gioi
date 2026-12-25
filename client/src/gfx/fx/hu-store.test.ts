@@ -181,6 +181,127 @@ function dung(over: { cap?: number; maxConcurrent?: number; retryMs?: number } =
   };
 }
 
+describe("hu-store: ưu tiên BẢO VỆ tờ của mình khi kho đầy (bậc Thấp 2 tờ; A góp ý ở #2918)", () => {
+  /** Nạp một tờ rồi chờ xong, qua `dung`. */
+  async function nap(t: ReturnType<typeof dung>, id: string, prio: number) {
+    t.store.request(id, prio);
+    await t.xong(id);
+    t.tick(10);
+  }
+
+  it("kho đầy toàn tờ của MÌNH: xin tờ của người khác bị TỪ CHỐI (không nạp, tờ của mình còn nguyên)", async () => {
+    const t = dung({ cap: 2 });
+    await nap(t, "a", HU_PRIO_OWN);
+    await nap(t, "b", HU_PRIO_OWN);
+    expect(t.store.request("x", HU_PRIO_OTHER)).toBe(false);
+    expect(t.store.request("y", HU_PRIO_PREFETCH)).toBe(false);
+    expect(t.goi).toEqual(["a", "b"]); // không nạp x, y: khỏi tốn băng thông rồi bỏ ngay
+    expect(t.bo).toEqual([]);
+    expect(t.store.has("a") && t.store.has("b")).toBe(true);
+    expect(t.store.stats()).toMatchObject({ resident: 2, loading: 0, queued: 0 });
+  });
+
+  it("tờ của mình mới vào gỡ tờ của NGƯỜI KHÁC trước, kể cả khi tờ của mình cũ hơn (không theo LRU thuần)", async () => {
+    const t = dung({ cap: 2 });
+    await nap(t, "a", HU_PRIO_OWN); // cũ nhất
+    await nap(t, "b", HU_PRIO_OTHER); // mới hơn
+    await nap(t, "c", HU_PRIO_OWN);
+    expect(t.bo).toEqual(["b"]);
+    expect(t.store.has("a") && t.store.has("c") && !t.store.has("b")).toBe(true);
+  });
+
+  it("cùng ưu tiên thì vẫn là LRU (tờ của người khác vào gỡ tờ của người khác dùng lâu nhất)", async () => {
+    const t = dung({ cap: 2 });
+    await nap(t, "a", HU_PRIO_OTHER);
+    await nap(t, "b", HU_PRIO_OTHER);
+    t.store.get("a"); // a mới dùng
+    await nap(t, "c", HU_PRIO_OTHER);
+    expect(t.bo).toEqual(["b"]);
+  });
+
+  it("nâng ưu tiên tờ ĐÃ NẠP: xin lại với ưu tiên cao thì được bảo vệ khỏi tờ của người khác", async () => {
+    const t = dung({ cap: 2 });
+    await nap(t, "a", HU_PRIO_OTHER);
+    await nap(t, "b", HU_PRIO_OTHER);
+    expect(t.store.request("a", HU_PRIO_OWN)).toBe(true); // sẵn: nâng thành của mình
+    t.tick(10);
+    await nap(t, "c", HU_PRIO_OTHER);
+    expect(t.bo).toEqual(["b"]);
+    expect(t.store.has("a")).toBe(true);
+    // ca phân biệt với LRU thuần: `c` vừa dùng gần nhất còn `a` cũ nhất; LRU thuần sẽ bỏ a, có ưu tiên thì bỏ c (người khác) và giữ a (của mình)
+    t.store.get("c");
+    t.tick(10);
+    await nap(t, "d", HU_PRIO_OTHER);
+    expect(t.store.has("a")).toBe(true);
+    expect(t.bo).toEqual(["b", "c"]);
+  });
+
+  it("nâng ưu tiên tờ ĐANG NẠP: về xong mang ưu tiên cao nhất đã xin", async () => {
+    const t = dung({ cap: 1 });
+    t.store.request("a", HU_PRIO_OTHER); // đang nạp
+    t.store.request("a", HU_PRIO_OWN); // nâng khi đang nạp
+    await t.xong("a");
+    expect(t.store.request("b", HU_PRIO_OTHER)).toBe(false);
+    expect(t.goi).toEqual(["a"]); // b bị từ chối vì a nay là của mình
+  });
+
+  it("tờ của người khác đang nạp nhường chỗ cho tờ của mình xin sau; nếu của mình về trước thì của người khác về sau bị bỏ NGAY", async () => {
+    // thứ tự về A: người khác về trước, của mình về sau -> gỡ tờ người khác
+    {
+      const t = dung({ cap: 1 });
+      t.store.request("x", HU_PRIO_OTHER);
+      t.store.request("y", HU_PRIO_OWN);
+      expect(t.goi).toEqual(["x", "y"]);
+      await t.xong("x");
+      await t.xong("y");
+      expect(t.bo).toEqual(["x"]);
+      expect(t.store.has("y")).toBe(true);
+    }
+    // thứ tự về B: của mình về trước, người khác về sau -> tờ người khác bị bỏ ngay, tờ của mình còn
+    {
+      const t = dung({ cap: 1 });
+      t.store.request("x", HU_PRIO_OTHER);
+      t.store.request("y", HU_PRIO_OWN);
+      await t.xong("y");
+      await t.xong("x");
+      expect(t.bo).toEqual(["x"]);
+      expect(t.store.has("y") && !t.store.has("x")).toBe(true);
+    }
+  });
+
+  it("tờ của mình đang GHIM: tờ của người khác vẫn bị từ chối, và tờ ghim không bao giờ bị bỏ", async () => {
+    const t = dung({ cap: 1 });
+    await nap(t, "a", HU_PRIO_OWN);
+    t.store.pin("a", 500);
+    expect(t.store.request("x", HU_PRIO_OTHER)).toBe(false);
+    expect(t.goi).toEqual(["a"]);
+    t.tick(600);
+    t.store.tick();
+    expect(t.store.has("a")).toBe(true);
+  });
+
+  it("BẤT BIẾN: 30 tờ của người khác xin / nạp liên tục KHÔNG gỡ được tờ nào của mình ở bậc Thấp, và không nạp thừa", async () => {
+    const t = dung({ cap: 2 });
+    await nap(t, "a", HU_PRIO_OWN);
+    await nap(t, "b", HU_PRIO_OWN);
+    for (let i = 0; i < 30; i++) {
+      t.store.request(`khac${i}`, HU_PRIO_OTHER);
+      t.tick(5);
+    }
+    expect(t.goi).toEqual(["a", "b"]);
+    expect(t.bo).toEqual([]);
+    expect(t.store.stats()).toMatchObject({ resident: 2, loading: 0, queued: 0, loads: 2 });
+  });
+
+  it("tờ của mình mới xin khi kho đầy toàn tờ của mình: vẫn được (gỡ tờ của mình dùng lâu nhất, như LRU)", async () => {
+    const t = dung({ cap: 2 });
+    await nap(t, "a", HU_PRIO_OWN);
+    await nap(t, "b", HU_PRIO_OWN);
+    await nap(t, "c", HU_PRIO_OWN);
+    expect(t.bo).toEqual(["a"]);
+  });
+});
+
 describe("hu-store: kho LRU", () => {
   it("nạp lười: chưa xin thì không nạp; xin xong thì `get` có tờ; xin lại tờ đã có trả sẵn", async () => {
     const t = dung();

@@ -171,6 +171,16 @@ function huyetPha(k) {
   const o = [0.12, 0.55, 1, 1.05, 0.94, 0.98, 0.96, 0.92][k];
   const vo = [0, 0, -4, -9, 25, 14, 6, 8][k]; // nhịp vỗ: đầu cánh hạ xuống
   const tron = (a, b) => a + (b - a) * o;
+  // màng ngay sau thân tối và bớt đỏ hơn, nhạt dần ra ngoài theo ba nấc: thân trùm cũng đỏ, không tối đi thì chìm vào cánh
+  const khuat = (mau, x, y) => {
+    const d = hypot((x - CX) / 50, (y - CY + 40) / 48) + (nhieu(x / 4, y / 4, 94) - 0.5) * 0.1;
+    const t = d < 0.62 ? 1 : d < 0.82 ? 0.62 : d < 1 ? 0.3 : 0;
+    if (!t) return mau;
+    const [r, g, b] = [mau >> 16, (mau >> 8) & 255, mau & 255];
+    const xam = r * 0.3 + g * 0.59 + b * 0.11;
+    const kenh = (c) => floor((c + (xam - c) * 0.22 * t) * (1 - 0.42 * t));
+    return (kenh(r) << 16) | (kenh(g) << 8) | kenh(b);
+  };
   for (const s of [-1, 1]) {
     const p = ([u, v], n) => {
       const r = [CX + s * u, CY + v];
@@ -201,7 +211,7 @@ function huyetPha(k) {
       vong,
       (x, y, e) => {
         const c = nhieu(x / 5, y / 9, 92 + s);
-        return e < 1.6 ? MAU[1] : c > 0.66 ? MAU[1] : c > 0.36 ? MAU[2] : MAU[3];
+        return khuat(e < 1.6 ? MAU[1] : c > 0.66 ? MAU[1] : c > 0.36 ? MAU[2] : MAU[3], x, y);
       },
       MAU[4],
       240 * mo,

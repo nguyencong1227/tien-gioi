@@ -395,6 +395,23 @@ describe("khoảnh khắc của trùm", () => {
     expect(d[4]! - d[3]!).toBeGreaterThan(10);
     expect(phu(F[3]!, 0, 124, 152, 156)).toBeLessThan(40);
     expect(phu(F[5]!, 0, 124, 152, 156)).toBeGreaterThan(200);
+    // thân trùm cũng đỏ: màng ngay sau thân phải tối hơn màng phía ngoài thì mới tách được thân
+    const sang = (trong: boolean) => {
+      const f = F[2]!;
+      let [tong, so] = [0, 0];
+      for (let y = 60; y < 100; y++)
+        for (let x = 0; x < 152; x++) {
+          const i = (y * f.w + x) * 4;
+          const [r, g, a] = [f.data[i]!, f.data[i + 1]!, f.data[i + 3]!];
+          // chỉ đếm màng đỏ, bỏ xương trắng ngà
+          if (a < 200 || g > r * 0.6 || Math.abs(x - 76) < 28 !== trong) continue;
+          tong += r;
+          so++;
+        }
+      expect(so).toBeGreaterThan(200);
+      return tong / so;
+    };
+    expect(sang(true) / sang(false)).toBeLessThan(0.8);
   });
 
   it("gục họ Huyết Ma: oan hồn bay lên dần, ao máu loang ra rồi co lại hết", () => {
@@ -481,6 +498,21 @@ describe("khoảnh khắc của trùm", () => {
       a > 150 && r > 180 && g > 110 && b < 90;
     expect(dem(F[7]!, vang, 90, 100, 152, 140)).toBeGreaterThan(60);
     expect(dem(F[7]!, vang, 0, 0, 152, 100)).toBe(0);
+    // ngọc hồng chỉ có ở vương miện: chưa hiện lúc hố mới mở, ra từ tâm hố, rồi thấp dần tới đất
+    const ngoc = F.map((f) => {
+      let [cx, cy, n] = [0, 0, 0];
+      for (let y = 0; y < f.h; y++)
+        for (let x = 0; x < f.w; x++) {
+          const i = (y * f.w + x) * 4;
+          if (f.data[i + 3]! < 150 || f.data[i]! < 230 || f.data[i + 1]! > 140) continue;
+          if (f.data[i + 2]! < 120) continue;
+          [cx, cy, n] = [cx + x, cy + y, n + 1];
+        }
+      return n ? [cx / n, cy / n] : null;
+    });
+    expect(ngoc.slice(0, 2)).toEqual([null, null]);
+    expect(Math.hypot(ngoc[2]![0]! - 76, ngoc[2]![1]! - 56)).toBeLessThan(11);
+    for (const k of [3, 4, 5]) expect(ngoc[k]![1]!).toBeGreaterThan(ngoc[k - 1]![1]! + 3);
   });
 
   it("bảng loại quái -> họ: mọi trùm trong BOSSES có đúng một chỗ, mã tờ đúng họ đúng thứ tự", () => {
