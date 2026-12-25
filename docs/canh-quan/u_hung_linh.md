@@ -41,7 +41,7 @@
 | `u_hung_linh.tham.hoa_tuyet_nhat` | Hoa tuyết nhạt | hoa | 2: trắng tuyết, xám lạnh | vua | co, co_cao | 1 | Đốm hoa tuyết nhỏ nở nơi khuất gió, nhìn rõ ở cỡ 40 px: điểm màu riêng của sơn mạch, khác hoa đầm. |
 | `u_hung_linh.tham.duong_xi_tuyet` | Dương xỉ tuyết | duong_xi | 2: lục ngọc, lục xám | vua | co_cao | 2 | Tán lá xoè như quạt nhỏ mọc lẫn trong cỏ cao, lá viền giá: tạo chiều sâu cho đám cỏ rậm sát nước băng. |
 | `u_hung_linh.tham.nam_xam_xanh` | Nấm xám xanh | nam | 2: lục nhạt, xám xanh | vua | co_cao | 2 | Cụm nấm mũ xám xanh mọc dày ở chỗ cỏ cao ẩm, nhìn rõ trong sương lạnh: nấm của sơn mạch lạnh hơn mọi vùng. |
-| `u_hung_linh.tham.reu_gia_da` | Rêu giá đá | reu | 2: xanh rêu, vàng giá | vua | can_da | 2 | Mảng rêu nhung phủ chân đá và gốc cây, viền giá trắng: chỉ ở ô kề đá, nối đá với thảm cỏ phủ giá cho khỏi trơ. |
+| `u_hung_linh.tham.reu_gia_da` | Rêu giá đá | reu | 2: xanh rêu, vàng giá | vua | can_da | 3 | Mảng rêu nhung phủ chân đá và gốc cây, viền giá trắng: chỉ ở ô kề đá, nối đá với thảm cỏ phủ giá cho khỏi trơ. |
 | `u_hung_linh.tham.bui_tuyet_thap` | Bụi tuyết thấp | bui | 2: xanh đen, lục giá | vua | co | 2 | Bụi thấp tròn màu gần như đen trong gió tuyết, chỉ cao tới gối: không che người đi, rải ven đường đất. |
 | `u_hung_linh.tham.lau_so_bo_bang` | Lau sậy bờ băng | lau_so | 2: nâu xám, xám bạc | day | ven_nuoc | 2 | Khóm lau cao quá thắt lưng, bông xám rũ theo gió, đầu bông phủ giá: mọc sát mép nước băng, dày thành bờ lau dọc suối. |
 | `u_hung_linh.tham.thao_suong_lanh` | Thảo sương lạnh | linh_thao | 2: lục nhạt, lam nhạt | hiem | ngoai_tran, co_cao | 3 | Bụi thảo lá mỏng đẫm sương lạnh, đầu lá điểm sáng nhạt: loại dân hái thuốc tìm thấy nơi khuất gió, hiếm và chỉ ngoài trạm. |
@@ -49,6 +49,8 @@
 | `u_hung_linh.tham.dong_tuyet_dong` | Đống tuyết đọng | khac | 2: trắng tuyết, xám lạnh | vua | co | 1 | Mảng tuyết dẹt có gợn gió, ngọn cỏ xuyên lên: cho nền sơn mạch chỗ dày chỗ mỏng. |
 | `u_hung_linh.tham.dau_chan_gau` | Dấu chân gấu | khac | 2: xám lạnh, xám đen | hiem | dat | 3 | Hai dấu bàn chân to có vết vuốt in trên đất giá: báo lối này của Hùng tộc. |
 | `u_hung_linh.tham.canh_gay_qua_thong` | Cành gãy quả thông | khac | 2: nâu, xám | hiem | co | 3 | Cành gãy vì tuyết nặng, quả thông rụng lẫn tuyết: dấu gió bão trên nền rừng. |
+| `u_hung_linh.tham.cuc_tuyet` | Cúc tuyết chuông băng | hoa | 4: cúc trắng, cúc lam nhạt, cúc hồng lạnh, chuông lam | vua | co | 2 | Bông cúc nhỏ chịu lạnh mọc từng đám chỗ tuyết mỏng, xen cành chuông lam rủ: bãi trống không chỉ có một loại hoa trắng. |
+| `u_hung_linh.tham.co_bong_gia` | Cỏ bông hoa li ti | co | 3: cỏ rơm lạnh, li ti trắng, li ti lam | day | co | 3 | Cỏ khô bông trắng vì giá chen thảm hoa li ti bám sát đất: mọc thành vạt, phá mặt tuyết bằng phẳng. |
 
 ## Cảnh
 | id | Tên | Loại | Chân | Cao | Chặn | Mật độ | Mọc ở | Ưu tiên | Ghi chú |
@@ -81,12 +83,14 @@
 ## Cụm
 | id | Tên | Gồm | Ở đâu | Cỡ cụm | Ghi chú |
 |---|---|---|---|---|---|
-| `u_hung_linh.cum.dinh_tram` | Đình trạm Thệ Ấn | u_hung_linh.canh.dinh_tram; u_hung_linh.canh.den_da_lanh; u_hung_linh.cay.tung_tuyet_cao; u_hung_linh.tham.co_phu_gia | quanh_tran | 4-8 | Đình nhỏ cạnh đèn đá, một cây tùng che sau và cỏ phủ giá dưới gốc: chỗ thờ của trạm, rõ nhất khi gió tuyết phủ. |
+| `u_hung_linh.cum.dinh_tram` | Đình trạm Thệ Ấn | u_hung_linh.canh.dinh_tram; u_hung_linh.canh.den_da_lanh; u_hung_linh.cay.tung_tuyet_cao; u_hung_linh.tham.co_phu_gia; u_hung_linh.tham.cuc_tuyet; u_hung_linh.tham.co_bong_gia | quanh_tran | 4-8 | Đình nhỏ cạnh đèn đá, một cây tùng che sau và cỏ phủ giá dưới gốc: chỗ thờ của trạm, rõ nhất khi gió tuyết phủ. |
 | `u_hung_linh.cum.tuong_gau` | Tượng gấu ven đường | u_hung_linh.canh.tuong_gau_da; u_hung_linh.cay.cay_non_gia; u_hung_linh.tham.bui_tuyet_thap | doc_duong | 3-5 | Tượng gấu cạnh một cây non giá và bụi tuyết: miếu thoáng qua trên đường đất, gợi chuyện người giữ lời thề. |
 | `u_hung_linh.cum.cong_hoi_linh` | Cổng Hồi Lĩnh | u_hung_linh.canh.cong_hoi_linh; u_hung_linh.cay.cay_kho_tuyet; u_hung_linh.tham.lau_so_bo_bang | gan_cong | 4-8 | Cổng đá phủ giá giữa cây khô tuyết và lau sậy: nhận ra lối sang Hàn Vân Lĩnh ngay từ xa dù gió tuyết dày. |
 | `u_hung_linh.cum.da_reu_lanh` | Đá rêu lạnh | u_hung_linh.canh.da_phu_gia; u_hung_linh.tham.reu_gia_da; u_hung_linh.tham.duong_xi_tuyet | rai_rac | 3-6 | Vài tảng đá phủ giá, quanh chân là dương xỉ và rêu giá: nối cụm đá với thảm cỏ phủ giá, rải rác ngoài trạm. |
 | `u_hung_linh.cum.linh_lanh` | Rừng linh lạnh | u_hung_linh.cay.linh_moc_lanh; u_hung_linh.tham.thao_suong_lanh; u_hung_linh.cay.cay_hoa_tuyet | bo_ven | 5-10 | Linh mộc sáng giữa thảo sương lạnh và cây hoa tuyết: nơi sâu và lạ nhất sơn mạch, ánh xanh nhạt lẫn trắng tuyết. |
 | `u_hung_linh.cum.tan_tich` | Tàn tích miếu | u_hung_linh.canh.tan_tich_mieu; u_hung_linh.cay.tung_lun_da; u_hung_linh.tham.nam_xam_xanh | bo_ven | 4-8 | Tàn tích miếu cũ đứng giữa tùng lùn đá và nấm xám xanh: điểm dừng mắt ở rìa sơn mạch, gợi Hùng tộc đã khuất. |
+| `u_hung_linh.cum.bai_hoa` | Bãi hoa chịu lạnh | u_hung_linh.tham.cuc_tuyet; u_hung_linh.tham.co_bong_gia; u_hung_linh.tham.co_phu_gia | rai_rac | 8-14 | Bãi cúc tuyết, chuông băng và cỏ bông ở chỗ khuất gió: khoảng thở có màu giữa hai trận tuyết. |
+| `u_hung_linh.cum.vat_co_cao` | Vạt cỏ cao | u_hung_linh.tham.co_bong_gia; u_hung_linh.tham.co_phu_gia; u_hung_linh.tham.bui_tuyet_thap | rai_rac | 6-12 | Cỏ cao và bụi thấp mọc dày một vạt chen giữa các bãi hoa: chỗ thú nhỏ nấp. |
 
 ## Cảm hứng
 Mô-típ chung của thể loại tu tiên: sơn mạch tuyết chìm trong gió tuyết xéo, tùng sẫm và cây khô đứng lì giữa đá xám lạnh, miếu thờ tàn tích ven đường đất cùng bia thề khắc chữ mờ và cổng đá phủ giá. Đây là chặng của người đã lên cao vượt bão, cảnh phải lạnh, lì lợm và trầm nặng, nhưng vẫn thoảng linh khí lạt nơi bia thề cũ để gợi chuyện Hùng tộc trọng lời thề và những kẻ sống nhờ hương hỏa trên sơn mạch khắc nghiệt.
