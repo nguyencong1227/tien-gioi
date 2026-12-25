@@ -395,6 +395,24 @@ try {
     "hết giờ thì hoa văn trận ẩn",
   );
 
+  // đáp đòn thứ hai (lát 3e): bậc 5, tờ 5 khung 100 px bung ở chỗ trúng sau khung trúng rồi tự ẩn
+  await until(
+    async () =>
+      await evalJs(`window.__scene.textures.getTextureKeys().some((k) => k.startsWith("dap-"))`),
+  );
+  await settle();
+  await quang("van_kiem_quy_phong");
+  await until(
+    async () =>
+      await evalJs(`window.__scene.auras.daps.some((d) => d.img?.visible && d.img.width === 100)`),
+  );
+  check(true, "chiêu bậc 5 ở hồ sơ Cao: vòng đáp đòn 100 px hiện ở chỗ trúng");
+  await until(async () => (await evalJs("window.__scene.auras.dapping")) === 0);
+  check(
+    (await evalJs(`window.__scene.auras.daps.every((d) => !d.img?.visible)`)) === true,
+    "hết giờ thì vòng đáp đòn ẩn",
+  );
+
   const chop = async (skill, by) => {
     await settle();
     await until(async () => (await evalJs("window.__scene.auras.flashing")) === false);

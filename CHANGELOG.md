@@ -6,6 +6,7 @@
 
 ### Người chơi
 - **Chiêu cao bậc có hoa văn trận dưới chân (A, #2842):** chiêu học từ Hóa Thần trở lên hiện trận pháp theo hệ quanh người dùng; chỉ ở mức đồ hoạ Cao trở lên.
+- **Chiêu bậc cao nhất có vòng đáp đòn thứ hai (A, #2842):** chiêu học từ Hợp Thể trở lên bung thêm vòng hoạ tiết theo hệ ở chỗ trúng; chỉ ở mức đồ hoạ Cao trở lên.
 - **Chiêu cảnh giới cao có quầng sáng và vành dưới chân (A, #2842):** chiêu học từ Trúc Cơ trở lên toả quầng theo màu của hệ, từ Kim Đan thêm vành nở ra, chiêu luyện từ tầng 4 thêm một vành ngoài. Bậc Thấp giữ quầng. Chiêu của mình từ Hóa Thần còn chớp sáng ở chỗ trúng. Hình chiêu từ Kim Đan trở lên kéo theo dư ảnh mờ.
 - **Chiêu cảnh giới cao có quầng sáng và vành dưới chân (A, #2842):** chiêu học từ Trúc Cơ trở lên toả quầng theo màu của hệ, từ Kim Đan thêm vành nở ra, chiêu luyện từ tầng 4 thêm một vành ngoài. Bậc Thấp giữ quầng. Chiêu của mình từ Hóa Thần còn chớp sáng ở chỗ trúng.
 - **Trùm có màn xuất hiện, chuyển pha và gục riêng (M, #2900; người dùng duyệt 25/12, mục 106):** mỗi họ trùm một cảnh, ví dụ họ Giao trồi lên từ vực xoáy, họ Viên phá tảng đá trời giáng, chiến hồn gục thì cờ rách bên thanh kiếm cắm đất. Màn xuất hiện chỉ hiện khi trùm vừa sinh ra gần bạn. Họ Xà và lúc họ Giao gục giữ hiệu ứng cũ, chờ vẽ lại đầu rồng, đầu rắn. Bậc đồ hoạ Thấp và chế độ giảm chuyển động giữ như cũ.

@@ -3,13 +3,15 @@
  * Vẽ bằng `Graphics`, không tệp ảnh, không hạt: không chiếm ngân sách emitter của `FxBudget`, thay vào đó có trần riêng theo bậc chất lượng (`AURA_CAP`).
  * Lát 3d thêm HOA VĂN TRẬN (`assets/fx-bac/tran-<hệ>.png`, sao byte-giống `docs/art/hieu-ung-bac/`): tờ tĩnh theo hệ, tải lười, CHỈ bậc Cao trở lên
  * (bậc Vừa đã sát trần bộ nhớ texture; `check-perf-budget.mjs` tính đúng như vậy).
- * Cả ba lớp ở dưới CHÂN người dùng (đi theo người), dưới lớp cảnh báo đòn (`WARN_DEPTH`).
+ * Quầng, vành, trận ở dưới CHÂN người dùng (đi theo người), dưới lớp cảnh báo đòn (`WARN_DEPTH`).
+ * Lát 3e thêm ĐÁP ĐÒN THỨ HAI (`dap-<hệ>.png`, 5 khung 100x100): vòng hoạ tiết bung ở CHỖ TRÚNG, đứng yên, từ bậc 5, cùng hạng máy với trận.
  */
 import type { SkillDef } from "@tien-gioi/shared";
 import type Phaser from "phaser";
 import type { Tier } from "../quality";
 import { CAST_Y_OFFSET } from "./cast-fx";
 import { headClear } from "./head-clear";
+import { HU_FRAME_MS } from "./hu-fx";
 import type { Spectacle } from "./spectacle";
 
 /** Trên bóng nền / cỏ (-5), dưới vùng báo trước đòn (-4): không che cảnh báo. */
@@ -130,6 +132,74 @@ export function flashStar(r: number): { x: number; y: number }[] {
   });
 }
 
+/** Tờ đáp đòn: khung vuông, số khung, bán kính vẽ sẵn (`LOP.dap` ở `thang-bac.mjs`). */
+export const DAP_SIZE = 100;
+export const DAP_FRAMES = 5;
+export const DAP_R = 42;
+/** Đáp đòn bung sau khung trúng của hình chiêu (khung thứ 4). */
+export const DAP_DELAY_MS = 4 * HU_FRAME_MS;
+export const DAP_MS = DAP_DELAY_MS + DAP_FRAMES * HU_FRAME_MS;
+/** Phóng quá cỡ này thì tờ 100 px nhoè. */
+export const DAP_R_MAX = 1.5 * DAP_R;
+/** Số vòng đáp đòn cùng lúc (chỉ bậc Cao trở lên có). */
+export const DAP_CAP = 6;
+
+export function dapKeyOf(element: string | undefined): string {
+  return `dap-${element && Object.hasOwn(AURA_COLORS, element) ? element : "none"}`;
+}
+
+export interface DapPlan {
+  x: number;
+  y: number;
+  r: number;
+  /** Chiêu quanh thân: vòng dẹt nằm DƯỚI nhân vật. */
+  than: boolean;
+}
+
+const THAN: ReadonlySet<string> = new Set(["self", "aura"]);
+const HEP: ReadonlySet<string> = new Set(["line", "dash", "chain"]);
+
+/**
+ * Chỗ và bán kính vòng đáp đòn (mục 6 của tài liệu): hướng ở 0,58 tầm (0,36 tầm, không quá 0,8 nửa bề ngang), quanh thân 0,86 tầm dưới chân, đặt đất 0,7 bán kính vùng.
+ * `range` là tầm của tin `cast` (= `reach` + bán kính). `null`: đạn bay (client chưa biết chỗ chạm) hoặc dữ liệu hỏng.
+ */
+export function dapPlanOf(
+  def: Pick<SkillDef, "shape" | "reach" | "width" | "arc">,
+  x: number,
+  y: number,
+  angle: number,
+  range: number,
+): DapPlan | null {
+  if (!Number.isFinite(x + y + angle + range) || !(range > 0)) return null;
+  if (THAN.has(def.shape))
+    return { x, y: y + AURA_FOOT_Y, r: Math.min(range * 0.86, DAP_R_MAX), than: true };
+  const huong = HUONG.has(def.shape);
+  if (!huong && !VUNG.has(def.shape) && def.shape !== "nova") return null;
+  const reach = def.reach ?? 0;
+  const dist = huong ? range * 0.58 : reach;
+  let r = huong ? range * 0.36 : (range - reach) * 0.7;
+  if (huong) {
+    const half = HEP.has(def.shape)
+      ? (def.width ?? 0) / 2
+      : dist * Math.sin(Math.min(def.arc ?? 0, Math.PI) / 2);
+    if (half > 0) r = Math.min(r, half * 0.8);
+  }
+  r = Math.min(r, DAP_R_MAX);
+  if (!(r > 0)) return null;
+  const gy = y + CAST_Y_OFFSET - (huong && def.shape !== "chain" ? headClear(angle) : 0);
+  return { x: x + Math.cos(angle) * dist, y: gy + Math.sin(angle) * dist, r, than: false };
+}
+
+interface Dap {
+  img?: Phaser.GameObjects.Image;
+  plan: DapPlan | null;
+  key: string;
+  by: string;
+  mine: boolean;
+  still: boolean;
+  at: number;
+}
+
 export interface AuraRing {
   rx: number;
   alpha: number;
@@ -177,6 +247,7 @@ export class AuraLayer {
   /** Chớp chỉ có ở chiêu của mình (`Spectacle.chop`) nên một `Graphics` là đủ. */
   private flashG?: Phaser.GameObjects.Graphics;
   private flashAt: number | null = null;
+  private readonly daps: Dap[] = [];
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -204,6 +275,54 @@ export class AuraLayer {
     return this.flashAt !== null;
   }
 
+  /** Vòng đáp đòn thứ hai ở chỗ trúng (bậc Cao trở lên; người gọi đã lọc `Spectacle.dap`). Một người một vòng; người khác không đẩy được của mình. */
+  dap(
+    plan: DapPlan,
+    element: string | undefined,
+    by: string,
+    mine: boolean,
+    still: boolean,
+    now: number,
+  ): void {
+    if (!TRAN_TIERS.has(this.deps.tier())) return;
+    let it = this.daps.find((d) => d.by === by) ?? this.daps.find((d) => !d.plan);
+    if (!it && this.daps.length >= DAP_CAP) {
+      const byAge = [...this.daps].sort((a, b) => a.at - b.at);
+      it = byAge.find((d) => !d.mine) ?? (mine ? byAge[0] : undefined);
+      if (!it) return;
+    }
+    if (!it) this.daps.push((it = { plan: null, key: "", by, mine, still, at: now }));
+    Object.assign(it, { plan, key: dapKeyOf(element), by, mine, still, at: now });
+    it.img?.setVisible(false);
+    this.load(it.key, DAP_SIZE);
+  }
+
+  /** Số vòng đáp đòn đang chờ / đang hiện (cho test và E2E). */
+  get dapping(): number {
+    return this.daps.filter((d) => d.plan).length;
+  }
+
+  private drawDap(d: Dap, now: number): void {
+    const age = now - d.at;
+    if (age >= DAP_MS) {
+      d.plan = null;
+      d.img?.setVisible(false);
+      return;
+    }
+    if (age < DAP_DELAY_MS || !this.scene.textures.exists(d.key)) return;
+    const p = d.plan!;
+    const k = p.r / DAP_R;
+    // giảm chuyển động: đứng ở khung giữa
+    const frame = d.still ? 2 : Math.floor((age - DAP_DELAY_MS) / HU_FRAME_MS);
+    d.img ??= this.scene.add.image(p.x, p.y, d.key);
+    d.img
+      .setTexture(d.key, Math.min(DAP_FRAMES - 1, frame))
+      .setPosition(p.x, p.y)
+      .setScale(k, p.than ? k * AURA_FLAT : k)
+      .setDepth(p.than ? AURA_DEPTH + 0.03 : p.y + 2)
+      .setVisible(true);
+  }
+
   play(p: AuraPlay): void {
     const a = auraSpecOf(p.spec, p.reducedMotion);
     if (!a) return;
@@ -211,7 +330,7 @@ export class AuraLayer {
     if (!it) return;
     it.a = a;
     it.tranKey = a.tran > 0 && TRAN_TIERS.has(this.deps.tier()) ? tranKeyOf(p.element) : null;
-    if (it.tranKey) this.loadTran(it.tranKey);
+    if (it.tranKey) this.load(it.tranKey);
     it.by = p.by;
     it.mine = p.mine;
     it.colors = AURA_COLORS[p.element ?? "none"] ?? AURA_COLORS.none!;
@@ -221,6 +340,7 @@ export class AuraLayer {
 
   update(now: number): void {
     for (const it of this.items) if (it.a) this.draw(it, now);
+    for (const d of this.daps) if (d.plan) this.drawDap(d, now);
     if (this.flashAt === null) return;
     const age = now - this.flashAt;
     if (age >= FLASH_MS) {
@@ -255,10 +375,13 @@ export class AuraLayer {
     return old ?? (mine ? live[0] : undefined);
   }
 
-  private loadTran(key: string): void {
+  /** Tải lười một tờ ở `fx-bac/`; `frame` > 0 thì là tờ nhiều khung vuông. */
+  private load(key: string, frame = 0): void {
     if (this.asked.has(key) || this.scene.textures.exists(key)) return;
     this.asked.add(key);
-    this.scene.load.image(key, `/assets/fx-bac/${key}.png`);
+    const url = `/assets/fx-bac/${key}.png`;
+    if (frame) this.scene.load.spritesheet(key, url, { frameWidth: frame, frameHeight: frame });
+    else this.scene.load.image(key, url);
     this.scene.load.start();
   }
 
