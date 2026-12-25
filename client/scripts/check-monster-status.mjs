@@ -4,6 +4,8 @@
 //  - fx = 0: không chấm, không Graphics hiện; fx bật bit nào thì có đúng chấm đó (số chấm + tên) và đúng MÀU ở đúng VỊ TRÍ (cân giữa, cách đều, trên thanh máu);
 //  - sáu bit cùng lúc: sáu màu khác nhau, đều thấy; tắt về 0 thì hết sạch điểm ảnh chấm; trùm có hàng chấm cao hơn quái thường (tránh đè tên trùm);
 //  - bật / tắt 30 lần không tạo thêm Graphics (không rò); `fx` rác (NaN, chuỗi, bit lạ, âm) không chấm, không lỗi JS.
+// GIAI ĐOẠN 2 (bậc CAO, tải lại trang): hình TR nhiều khung thay chấm của trạng thái đã nạp xong: bỏng -> đúng 1 hình, chấm cũ biến mất, ẩn riêng hình thì điểm ảnh đổi thật (cảnh dừng nên đối chứng ~0); đủ 7 bit -> 7 hình, 0 chấm; fx về 0 / quái rời state -> hình huỷ sạch (`trLayer.alive` = 0); nhân vật MÌNH dính bỏng + độc -> 2 hình, hết thì huỷ.
+// BẬC ĐỒ HOẠ THẤP (`tg_quality=low`): từ TR lát 2 (#2987) các bậc Vừa trở lên thay chấm bằng HÌNH nhiều khung của trạng thái đã nạp xong (`check-tr-fx.mjs` kiểm đường hình); bậc Thấp giữ chấm cũ nên đây là bậc duy nhất kiểm được CHẤM ổn định (không đua với việc nạp tờ).
 // Có thể chụp ảnh: `--shots <thư mục>`. Phục vụ `client/dist` bằng máy chủ tĩnh của script (nightly #1458, lô 21: không còn dựng Vite): chạy `npm run build -w client` trước.
 //   node client/scripts/check-monster-status.mjs [--shots /tmp/tg-b-shots] [--slow-frame <ms>]
 // Chờ THEO ĐIỀU KIỆN (không `sleep` cố định): chờ cảnh / quái sẵn sàng bằng `waitUntilTrue`, chờ N KHUNG HÌNH của trang (`frames(n)`) thay đoán giờ; `--slow-frame <ms>` (hoặc `TG_SLOW_FRAME_MS`) giả lập runner khung chậm.
@@ -110,7 +112,7 @@ try {
   await send("Runtime.enable");
   await send("Page.enable");
   await send("Page.addScriptToEvaluateOnNewDocument", {
-    source: `try{localStorage.setItem('tg_newbie_guide_dismissed','1');localStorage.setItem('tg_quality','high');localStorage.removeItem('tg_reduced_motion')}catch(e){}${slowFrameSource(slowFrameMs())}`,
+    source: `try{localStorage.setItem('tg_newbie_guide_dismissed','1');localStorage.setItem('tg_quality',localStorage.getItem('tg_e2e_tier')||'low');localStorage.removeItem('tg_reduced_motion')}catch(e){}${slowFrameSource(slowFrameMs())}`,
   });
   await send("Emulation.setDeviceMetricsOverride", {
     width: 1280,
@@ -363,6 +365,115 @@ try {
     (await evalJs("window.__scene.monsterPips('m1')")) === null,
     "quái rời state: entity dọn, không lỗi",
   );
+
+  // ===== GIAI ĐOẠN 2 (TR lát 2, #2987): bậc CAO, hình nhiều khung thay chấm của trạng thái đã nạp xong =====
+  await evalJs("localStorage.setItem('tg_e2e_tier', 'high'); 0");
+  await send("Page.navigate", { url: `${BASE_URL}/?skills=mock&n=2&debug=1` });
+  check(
+    await waitUntilTrue(
+      async () =>
+        Boolean(
+          await evalJs(
+            "Boolean(window.__scene && window.__scene.me && window.__scene.me() && window.__scene.state?.monsters && window.__scene.trLayer)",
+          ),
+        ),
+      60000,
+      100,
+    ),
+    "bậc Cao: cảnh mock sẵn sàng, có lớp TR",
+  );
+  check(
+    (await evalJs("window.__scene.trLayer.alive")) === 0,
+    "bậc Cao, chưa trạng thái nào: chưa có hình TR nào",
+  );
+  await frames(10);
+  await evalJs(`(() => { const sc = window.__scene, me = sc.me(), t = sc.map.townPx;
+    me.x = t.x; me.y = t.y; sc.predX = me.x; sc.predY = me.y; sc.pending.length = 0;
+    sc.cameras.main.stopFollow(); sc.cameras.main.centerOn(me.x, me.y); return 1; })()`);
+  await frames(8);
+  const trAlive = () => evalJs("window.__scene.trLayer.alive");
+  const waitAlive = (n) => waitUntilTrue(async () => (await trAlive()) === n, 30000, 50);
+  /** Số điểm ảnh khác nhau (tổng chênh ba kênh > 60) giữa hai ảnh chụp trong hình vuông tâm (cx, cy) cạnh 2 * rad */
+  const diff = (a, b, w, cx, cy, rad) =>
+    evalJs(`(() => { const A = window[${JSON.stringify(a)}], B = window[${JSON.stringify(b)}]; let n = 0;
+      for (let y = ${Math.max(0, Math.floor(cy - rad))}; y < ${Math.floor(cy + rad)}; y++) for (let x = ${Math.max(0, Math.floor(cx - rad))}; x < ${Math.floor(cx + rad)}; x++) {
+        const i = (y * ${w} + x) * 4;
+        if (Math.abs(A[i] - B[i]) + Math.abs(A[i + 1] - B[i + 1]) + Math.abs(A[i + 2] - B[i + 2]) > 60) n++;
+      }
+      return n; })()`);
+  await act(addMon("m1", "lang", 140, -40), "t0");
+  await waitUntilTrue(
+    async () => Boolean(await evalJs("window.__scene.monsters.has('m1')")),
+    30000,
+    50,
+  );
+  await frames(6);
+  const t0 = await act("0", "t0b");
+  const kk = t0.w / t0.wvw;
+  const c0 = px(t0, t0.mx, t0.my);
+  // bỏng (bit 1): chờ tờ nạp xong thì có ĐÚNG một hình, chấm của nó biến mất, điểm ảnh quanh quái đổi rõ
+  await act(setFx("m1", 1), "t1");
+  check(await waitAlive(1), "bậc Cao, bỏng: tờ TR nạp xong, có đúng 1 hình");
+  await frames(6);
+  const t1 = await act("0", "t1b");
+  check(
+    t1.pips && t1.pips.n === 0 && !t1.pips.visible,
+    `bậc Cao, bỏng: chấm cũ của trạng thái đã có hình biến mất (${JSON.stringify(t1.pips)})`,
+  );
+  // Chênh điểm ảnh do CHÍNH hình TR vẽ: DỪNG cảnh (Phaser vẫn vẽ cảnh đang pause nhưng không cập nhật hoạt ảnh / hạt / ánh sáng) rồi chụp ba ảnh: hình hiện, hình ẩn riêng, hình hiện lại.
+  // Hai ảnh "hiện" giống nhau (đối chứng ~0 ở mọi tốc độ khung), ảnh "ẩn" khác đúng phần hình TR vẽ: không còn nhiễu của quái / ánh sáng như khi so hai khung liền của cảnh chạy.
+  await evalJs("window.__scene.scene.pause(); 0");
+  await frames(3);
+  await act("0", "p1");
+  await act("for (const r of sc.trLayer.recs) r.img.setVisible(false)", "p2");
+  await act("for (const r of sc.trLayer.recs) r.img.setVisible(true)", "p3");
+  await evalJs("window.__scene.scene.resume(); 0");
+  const withFx = await diff("p1", "p2", t1.w, c0.x, c0.y, 30 * kk);
+  const control = await diff("p1", "p3", t1.w, c0.x, c0.y, 30 * kk);
+  console.log(`    (ẩn riêng hình TR đổi ${withFx} điểm ảnh; hai ảnh cùng hiện lệch ${control})`);
+  check(
+    withFx >= 60 && control <= withFx / 4,
+    `bậc Cao, bỏng: hình TR vẽ thật quanh quái (ẩn riêng đổi ${withFx} điểm ảnh, đối chứng ${control})`,
+  );
+  // đủ 7 bit (127): bậc Cao đủ chỗ cho cả bảy tờ, mọi chấm đều được thay
+  await act(setFx("m1", 127), "t2");
+  check(await waitAlive(7), "bậc Cao, đủ 7 trạng thái: 7 hình, không dư không thiếu");
+  await frames(6);
+  const t2 = await act("0", "t2b");
+  check(
+    t2.pips && t2.pips.n === 0 && !t2.pips.visible,
+    `bậc Cao, đủ 7 trạng thái: không còn chấm nào (${JSON.stringify(t2.pips)})`,
+  );
+  if (SHOTS) {
+    const c = px(t2, t2.mx, t2.my);
+    const png = await send("Page.captureScreenshot", {
+      format: "png",
+      clip: {
+        x: Math.max(0, c.x - 60),
+        y: Math.max(0, c.y - 50),
+        width: 120,
+        height: 100,
+        scale: 4,
+      },
+    });
+    fs.mkdirSync(SHOTS, { recursive: true });
+    fs.writeFileSync(path.join(SHOTS, "tr-quai-7.png"), Buffer.from(png.result.data, "base64"));
+  }
+  // tắt hết: hình huỷ sạch
+  await act(setFx("m1", 0), "t3");
+  check(await waitAlive(0), "fx về 0: mọi hình TR huỷ sạch");
+  // nhân vật của MÌNH: dính bỏng + độc thì có hai hình; hết thì huỷ
+  await evalJs(
+    "(() => { const sc = window.__scene; sc.status.set([['burn', 600000], ['poison', 600000]], performance.now()); return 1; })()",
+  );
+  check(await waitAlive(2), "nhân vật mình dính bỏng + độc: 2 hình TR bám thân");
+  await evalJs("(() => { window.__scene.status.clear(); return 1; })()");
+  check(await waitAlive(0), "nhân vật mình hết trạng thái: hình TR huỷ sạch");
+  // quái đang mang đủ trạng thái rồi biến khỏi state: không sót hình
+  await act(setFx("m1", 127), "t4");
+  check(await waitAlive(7), "quái đủ 7 trạng thái (lần hai): 7 hình");
+  await evalJs("window.__scene.state.monsters.delete('m1'); 0");
+  check(await waitAlive(0), "quái rời state đang mang 7 hình: không sót hình nào");
 
   check(pageErrors === 0, `không có lỗi JS trên trang (${pageErrors})`);
   ws.close();
