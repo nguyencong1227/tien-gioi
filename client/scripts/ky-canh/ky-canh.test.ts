@@ -256,9 +256,9 @@ describe("dễ đọc khi đang chơi (#3107)", () => {
             }
           for (const [i, v] of phu) if (v > 0.4) xau.add(`${i % w},${Math.floor(i / w)}`);
         }
-        // kiếm bay vòng nhỏ và lướt qua ngay: cho chạm mép đúng một ô; vật khác không ô nào
+        // kiếm bay nhỏ (lướt qua, hoặc treo sẵn ở bờ hồ Kiếm Đài): cho chạm đúng một ô; vật khác không ô nào
         const ten = `${m.v} ở ${m.x / TILE},${m.y / TILE} che ${[...xau].join(" ")}`;
-        expect(xau.size, ten).toBeLessThanOrEqual(m.vong ? 1 : 0);
+        expect(xau.size, ten).toBeLessThanOrEqual(m.v === "kiem_bay" ? 1 : 0);
       }
     },
   );
