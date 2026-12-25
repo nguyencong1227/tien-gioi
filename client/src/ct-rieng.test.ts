@@ -270,6 +270,15 @@ describe("hiệu ứng chiêu trùm: khung chung", () => {
       "tan_bang_lao_to/bang_phong_nhan",
       "tan_bang_lao_to/han_vu_tien",
       "tan_bang_lao_to/yeu_huyet_tai_sinh",
+      "ho_hoang_tan_hon/bach_ho_liet_sat",
+      "ho_hoang_tan_hon/minh_hoa_phan_hon",
+      "ho_hoang_tan_hon/ho_uy_ap",
+      "ho_hoang_tan_hon/thon_hon_bo_than",
+      "tan_hon_yeu_hoang/yeu_hoang_lam_the",
+      "tan_hon_yeu_hoang/thien_mon_ap_dinh",
+      "tan_hon_yeu_hoang/hon_ho_hoang",
+      "tan_hon_yeu_hoang/hon_bang_lao_to",
+      "tan_hon_yeu_hoang/yeu_hoang_tu_hon",
     ]);
   });
 
@@ -2476,5 +2485,197 @@ describe("Ngũ Tổ Tàn Trận và Tàn Bằng Lão Tổ: nét nhận dạng t�
     expect(rong[1]!).toBeGreaterThan(rong[0]! + 3);
     expect(rong[2]!).toBeGreaterThan(rong[1]! + 3);
     lapKin("CT-84");
+  });
+});
+
+describe("Hổ Hoàng Tàn Hồn và Tàn hồn Yêu Hoàng: nét nhận dạng từng chiêu", () => {
+  /** Gần đúng màu gốc (mỗi kênh lệch tối đa 14 do chồng lớp), alpha trên `n`. */
+  const sac =
+    (c: number, n = 0): Loc =>
+    ([r, g, b], a) =>
+      a > n && Math.max(Math.abs(r - (c >> 16)), Math.abs(g - ((c >> 8) & 255)), Math.abs(b - (c & 255))) <= 14; // prettier-ignore
+
+  it("CT-85 Bạch Hổ: vằn xé ra thành CẶP đối xứng qua trục, cặp nóng chạy từ gần ra xa rồi nguội thành vằn đen", () => {
+    const [nx, ny] = CT_RIENG["CT-85"]!.neo;
+    const nong = sac(0xfffaf0, 200);
+    const xa = [0, 1, 2, 3].map((k) => {
+      const P = loc(khung("CT-85", k), nong);
+      const co = new Set(P.map((p) => p.join()));
+      const doiXung = P.filter(([x, y]) => co.has([x, 2 * ny - 1 - y].join())).length;
+      expect(doiXung / P.length, `khung ${k}`).toBeGreaterThan(0.95);
+      return tb(P.map(([x, y]) => Math.hypot(x - nx, y - ny)));
+    });
+    for (let i = 1; i < 4; i++) expect(xa[i]!).toBeGreaterThan(xa[i - 1]! + 15);
+    const den = [0, 1, 2, 3].map((k) => dem(khung("CT-85", k), sac(0x1c1420, 200)));
+    for (let i = 1; i < 4; i++) expect(den[i]!).toBeGreaterThan(den[i - 1]! + 100);
+    expect(dem(khung("CT-85", 4), nong)).toBe(0);
+  });
+
+  it("CT-86 Minh Hỏa: SÁU ngọn lửa quanh vũng, mỗi ngọn một hồn hai hốc mắt, cao thấp theo nhịp khép kín", () => {
+    const mat = sac(0xe8fff4, 230);
+    for (const k of [2, 3, 4, 5]) {
+      const C = cum(loc(khung("CT-86", k), mat), 40);
+      expect(C, `khung ${k}`).toHaveLength(6);
+      const g = C.map(([x, y]) => (Math.atan2(y - 76, x - 71) * 3) / Math.PI).sort((a, b) => a - b);
+      for (let i = 1; i < 6; i++) expect(Math.abs(g[i]! - g[i - 1]! - 1)).toBeLessThan(0.2);
+    }
+    // ngọn trên cùng cao nhất ở khung 2, thấp nhất ở khung 4
+    const dinh = [2, 3, 4, 5].map(
+      (k) =>
+      Math.min(...loc(khung("CT-86", k), ([r, g, b], a, x) => a > 225 && Math.abs(x - 71) < 8 && r < 0x92 && g > 0x40 && b > 0x40 && b < 0xd4).filter((p) => p[1] < 40).map((p) => p[1])), // prettier-ignore
+    );
+    expect(dinh[2]! - dinh[0]!).toBeGreaterThan(5);
+    expect(Math.abs(dinh[0]! + dinh[2]! - dinh[1]! - dinh[3]!)).toBeLessThan(3);
+    lapKin("CT-86");
+  });
+
+  it("CT-87 Hổ Uy Áp: HAI mắt đối xứng mở to dần, con ngươi dọc, vành uy áp lan tới mép, giữa chừa cho trùm", () => {
+    const ho = sac(0xffc060, 220);
+    const mo = [0, 1, 2].map((k) => {
+      const P = loc(khung("CT-87", k), (c, a, x, y) => ho(c, a, x, y) && Math.abs(y - 95) < 16 && Math.abs(Math.hypot(x - 101, y - 101) - 52) < 24); // prettier-ignore
+      return P.length;
+    });
+    expect(mo[1]!).toBeGreaterThan(mo[0]! + 100);
+    expect(mo[2]!).toBeGreaterThan(mo[1]! + 50);
+    const f = khung("CT-87", 2);
+    for (const s of [-1, 1]) {
+      const ng = loc(f, (c, a, x, y) => sac(0x1c1420, 250)(c, a, x, y) && Math.abs(x + 0.5 - 101 - s * 52) < 3.5 && Math.abs(y + 0.5 - 95) < 9); // prettier-ignore
+      const [X, Y] = [ng.map((p) => p[0]), ng.map((p) => p[1])];
+      expect(ng.length).toBeGreaterThan(25);
+      expect(Math.max(...Y) - Math.min(...Y)).toBeGreaterThan(
+        2 * (Math.max(...X) - Math.min(...X)),
+      );
+    }
+    expect(dem(f, (_c, a, x, y) => a > 160 && Math.hypot(x - 101, y - 101) < 26)).toBe(0);
+    const vanh = [0, 1, 2, 3].map((k) =>
+      Math.max(
+        ...loc(khung("CT-87", k), (_c, a, x) => a > 180 && Math.abs(x - 101) < 5).map((p) => p[1]),
+      ),
+    );
+    for (let i = 1; i < 4; i++) expect(vanh[i]!).toBeGreaterThan(vanh[i - 1]! + 8);
+  });
+
+  it("CT-88 Thôn Hồn: TÁM nanh chĩa vào trong, sáu hồn chia hai tốp thay nhau bị hút vào, vòng lặp khép kín", () => {
+    const xa = [2, 3, 4, 5].map((k) => {
+      const f = khung("CT-88", k);
+      const tam = (r: number) => day(720, (i): [number, number] => [60 + Math.cos(i / 114.6) * r, 60 + Math.sin(i / 114.6) * r]); // prettier-ignore
+      expect(
+        quang(f, tam(20), (_c, a) => a > 235),
+        `nanh khung ${k}`,
+      ).toBe(8);
+      const P = loc(f, sac(0xfff4c8)).map(([x, y]) => Math.hypot(x + 0.5 - 60, y + 0.5 - 60));
+      expect(P.length).toBeGreaterThan(80);
+      return tb(P.filter((r) => r > 29));
+    });
+    // khung 2 và 4 (cũng như 3 và 5) hai tốp đổi chỗ cho nhau nên khoảng cách trung bình tới tâm bằng nhau
+    expect(xa[1]! - xa[0]!).toBeGreaterThan(4);
+    expect(Math.abs(xa[0]! - xa[2]!)).toBeLessThan(0.8);
+    expect(Math.abs(xa[1]! - xa[3]!)).toBeLessThan(0.8);
+    lapKin("CT-88");
+  });
+
+  it("CT-89 Lâm Thế: thanh miện vàng quét ra xa dần, phía sau rủ đúng MƯỜI MỘT chuỗi ngọc", () => {
+    const [nx, ny] = CT_RIENG["CT-89"]!.neo;
+    const R = [0, 1, 2].map(
+      (k) =>
+      Math.max(...loc(khung("CT-89", k), ([r, g], a) => a > 250 && r > 200 && g > 150).map(([x, y]) => Math.hypot(x - nx, y - ny))), // prettier-ignore
+    );
+    for (let i = 1; i < 3; i++) expect(R[i]!).toBeGreaterThan(R[i - 1]! + 30);
+    for (const [k, r] of [[1, 105]] as const) {
+      const cungR = day(900, (i): [number, number] => {
+        const g = ((i / 899 - 0.5) * 116 * Math.PI) / 180;
+        return [nx + Math.cos(g) * r, ny + Math.sin(g) * r];
+      });
+      expect(
+        quang(khung("CT-89", k), cungR, (_c, a) => a > 235),
+        `khung ${k}`,
+      ).toBe(11);
+    }
+  });
+
+  it("CT-90 Thiên Môn: BỐN cổng son rơi thấp dần xuống bốn phía, chạm đất mới có dải sáng khoá bốn cổng", () => {
+    const son = sac(0xc02c28);
+    const cao = [0, 1, 2].map((k) => {
+      const C = cum(loc(khung("CT-90", k), son), 60);
+      // mỗi cổng hai cánh cửa son
+      expect(C, `khung ${k}`).toHaveLength(8);
+      for (const s of [-1, 1]) expect(C.filter((c) => (c[0] - 145) * s > 50)).toHaveLength(4);
+      return tb(C.map((c) => c[1]));
+    });
+    for (let i = 1; i < 3; i++) expect(cao[i]!).toBeGreaterThan(cao[i - 1]! + 6);
+    const khoa = (k: number) => nam4(97).filter((c) => gan4(khung("CT-90", k), c)).length;
+    const nam4 = (r: number) => day(4, (i): [number, number] => [145 + Math.cos((i * Math.PI) / 2) * r, 145 + Math.sin((i * Math.PI) / 2) * r]); // prettier-ignore
+    const gan4 = (f: Khung, [cx, cy]: [number, number]) =>
+      dem(f, (_c, a, x, y) => a > 240 && Math.hypot(x + 0.5 - cx, y + 0.5 - cy) < 5) > 15;
+    expect([0, 1, 2].map(khoa)).toEqual([0, 0, 4]);
+  });
+
+  it("CT-91 Hồn Hổ: HAI vuốt chồm so le ở đầu, sườn vằn đen hai bên, giữa chừa cho trùm, vòng lặp khép kín", () => {
+    const [nx, ny] = CT_RIENG["CT-91"]!.neo;
+    const vuot = (k: number, s: number) =>
+      tb(loc(khung("CT-91", k), (c, a, x, y) => sac(0xfff4c8, 240)(c, a, x, y) && (y + 0.5 - ny) * s > 8).map((p) => p[0])); // prettier-ignore
+    const T = [2, 3, 4, 5].map((k) => [vuot(k, -1), vuot(k, 1)] as const);
+    expect(Math.abs(T[0]![0] - T[2]![0])).toBeLessThan(1);
+    expect(Math.abs(T[0]![0] - T[0]![1])).toBeLessThan(1);
+    expect(T[1]![0] - T[1]![1]).toBeGreaterThan(11);
+    expect(T[3]![1] - T[3]![0]).toBeGreaterThan(11);
+    for (const k of [2, 3, 4, 5]) {
+      const f = khung("CT-91", k);
+      for (const s of [-1, 1])
+        expect(quang(f, day(120, (x) => [nx - 105 + x, ny + s * 30]), sac(0x1c1420, 225)), `vằn khung ${k}`).toBeGreaterThanOrEqual(5); // prettier-ignore
+      expect(
+        dem(f, (_c, a, x, y) => a > 0 && Math.abs(x - nx) < 18 && Math.abs(y + 0.5 - ny) < 14),
+      ).toBe(0);
+    }
+    lapKin("CT-91");
+  });
+
+  it("CT-92 Hồn Bằng: MỘT chim bằng hai cánh cân nhau bổ xuống to dần, vỡ xong còn vành MƯỜI HAI lông băng", () => {
+    const vien = sac(0x0c1c38);
+    const P = [0, 1, 2, 3].map((k) => loc(khung("CT-92", k), vien));
+    const sai = P.map((q) => Math.max(...q.map((p) => p[0])) - Math.min(...q.map((p) => p[0])));
+    const mo = P.map((q) => Math.max(...q.map((p) => p[1])));
+    for (let i = 1; i < 3; i++) {
+      expect(sai[i]!).toBeGreaterThan(sai[i - 1]! + 15);
+      expect(mo[i]!).toBeGreaterThan(mo[i - 1]! + 8);
+    }
+    expect(sai[2]!).toBeGreaterThan(75);
+    for (const q of P.slice(0, 3)) {
+      const [t, p] = [q.filter((o) => o[0] < 57).length, q.filter((o) => o[0] >= 57).length];
+      expect(Math.min(t, p) / Math.max(t, p)).toBeGreaterThan(0.8);
+    }
+    expect(dem(khung("CT-92", 4), vien)).toBe(0);
+    const vanh = day(720, (i): [number, number] => [57 + Math.cos(i / 114.6) * 35, 57 + Math.sin(i / 114.6) * 35]); // prettier-ignore
+    expect(quang(khung("CT-92", 5), vanh, (_c, a) => a > 160)).toBe(12);
+    expect(quang(khung("CT-92", 2), vanh, (_c, a, _x, y) => a > 160 && y > 57)).toBe(0);
+  });
+
+  it("CT-93 Tụ Hồn: vương miện NĂM chạc treo trên đỉnh nhấp nhô một nhịp, tám hồn bay lên nạp vào, vòng lặp khép kín", () => {
+    const vang: Loc = (c, _a, x, y) =>
+      (sac(0xffe088)(c, 255, x, y) || sac(0xd8a030)(c, 255, x, y)) && y < 34;
+    const day5 = [2, 3, 4, 5].map((k) => {
+      const P = loc(khung("CT-93", k), vang);
+      return { P, y: tb(P.map((p) => p[1])) };
+    });
+    expect(Math.abs(day5[0]!.y - day5[2]!.y)).toBeLessThan(0.3);
+    expect(day5[1]!.y - day5[3]!.y).toBeGreaterThan(2);
+    // năm đỉnh chạc cao hơn hẳn bốn khe xen giữa
+    const f = khung("CT-93", 2);
+    const cao = (dx: number) =>
+      Math.min(
+        ...loc(f, (_c, a, x) => a > 200 && Math.abs(x + 0.5 - 59 - dx) < 1).map((q) => q[1]),
+      );
+    const [dinh, khe] = [[-22, -9, 0, 9, 22].map(cao), [-14, -4.5, 4.5, 14].map(cao)];
+    for (const [q, y] of khe.entries())
+      expect(y - Math.max(dinh[q]!, dinh[q + 1]!), `khe ${q}`).toBeGreaterThan(3);
+    for (const k of [2, 3, 4, 5]) {
+      const H = loc(
+        khung("CT-93", k),
+        (c, a, x, y) =>
+          y > 34 && y < 100 && (sac(0xfff4c8)(c, a, x, y) || sac(0xffffff)(c, a, x, y)),
+      );
+      expect(cum(H, 4).length, `hồn khung ${k}`).toBeGreaterThanOrEqual(5);
+    }
+    lapKin("CT-93");
   });
 });

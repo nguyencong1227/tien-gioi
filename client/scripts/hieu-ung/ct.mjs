@@ -16,6 +16,8 @@ import { CT_NGU_TO } from "./ct-ngu-to.mjs";
 import { CT_RAN } from "./ct-ran.mjs";
 import { CT_TAN_BANG } from "./ct-tan-bang.mjs";
 import { CT_VAN_KIEM } from "./ct-van-kiem.mjs";
+import { CT_HO_HOANG } from "./ct-ho-hoang.mjs";
+import { CT_YEU_HOANG } from "./ct-yeu-hoang.mjs";
 
 export const CT_RIENG = {
   ...CT_RAN,
@@ -34,4 +36,6 @@ export const CT_RIENG = {
   ...CT_VAN_KIEM,
   ...CT_NGU_TO,
   ...CT_TAN_BANG,
+  ...CT_HO_HOANG,
+  ...CT_YEU_HOANG,
 };
