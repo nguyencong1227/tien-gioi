@@ -97,9 +97,7 @@ async function main() {
         `typeof window.__switchAuthView === 'function' && !!document.getElementById('login-form')`,
         "form đăng nhập",
       );
-      await tab.ev(
-        `document.getElementById('login-form').requestSubmit(); 1`,
-      );
+      await tab.ev(`document.getElementById('login-form').requestSubmit(); 1`);
       await tab.waitFor(
         `typeof window.__scene !== 'undefined' && !!window.__scene.room && !!window.__scene.avatar`,
         "vào game + hệ ngoại hình theo lớp dựng",
@@ -118,16 +116,17 @@ async function main() {
     await login(ta, NAME_1, "127.0.0.1", L1_STR);
     // Chờ server tạo hồ sơ NV1 với look = L1 (state công khai)
     let p1: { sid: string; look: string } | null = null;
-    for (const end = Date.now() + 15000; Date.now() < end && !p1; ) {
+    for (const end = Date.now() + 15000; Date.now() < end && !p1;) {
       p1 = (await ta.ev(findPlayer(ta, NAME_1))) as { sid: string; look: string } | null;
       if (p1 && p1.look !== L1_STR) p1 = null;
       if (!p1) await sleep(100);
     }
-    if (!p1) throw new Error(`NV1 không có look = ${L1_STR} trên server (thực tế ${JSON.stringify(p1)})`);
+    if (!p1)
+      throw new Error(`NV1 không có look = ${L1_STR} trên server (thực tế ${JSON.stringify(p1)})`);
     ok(`NV1 hồ sơ có look = ${L1_STR} (khác mặc định ${DEF_STR})`);
     // NV1 tự thấy mình bằng hệ lớp (chờ texture avatar-page-* tải; avatarShown)
     let self1: { shown: boolean; look: string } | null = null;
-    for (const end = Date.now() + 15000; Date.now() < end && !(self1?.shown); ) {
+    for (const end = Date.now() + 15000; Date.now() < end && !self1?.shown;) {
       self1 = (await ta.ev(findEntity(ta, NAME_1))) as { shown: boolean; look: string } | null;
       await sleep(100);
     }
@@ -138,7 +137,7 @@ async function main() {
     await login(tb, NAME_2, "localhost");
     // Chờ NV2 thấy NV1 trong state + entity
     let seen: { look: string } | null = null;
-    for (const end = Date.now() + 15000; Date.now() < end; ) {
+    for (const end = Date.now() + 15000; Date.now() < end;) {
       const ent = (await tb.ev(findEntity(tb, NAME_1))) as { shown: boolean; look: string } | null;
       const st = (await tb.ev(findPlayer(tb, NAME_1))) as { look: string } | null;
       if (st?.look === L1_STR && ent?.shown) {
@@ -157,17 +156,18 @@ async function main() {
     out("[3/3] NV1 tải lại trang; NV2 vẫn thấy đúng (không về mặc định)");
     await login(ta, NAME_1, "127.0.0.1"); // localStorage còn name/secret; pendingLook đã clear sau lần join đầu
     let p1b: { look: string } | null = null;
-    for (const end = Date.now() + 15000; Date.now() < end && !p1b; ) {
+    for (const end = Date.now() + 15000; Date.now() < end && !p1b;) {
       p1b = (await ta.ev(findPlayer(ta, NAME_1))) as { look: string } | null;
       if (p1b && p1b.look === L1_STR) break;
       p1b = null;
       await sleep(100);
     }
-    if (!p1b) throw new Error("NV1 sau tải lại KHÔNG giữ ngoại hình (thực tế " + JSON.stringify(p1b) + ")");
+    if (!p1b)
+      throw new Error("NV1 sau tải lại KHÔNG giữ ngoại hình (thực tế " + JSON.stringify(p1b) + ")");
     ok("NV1 sau tải lại vẫn có look = " + L1_STR + " (từ hồ sơ, KHÔNG gửi look)");
     // NV2 KHÔNG reload: vẫn thấy đúng
     let seenB: { look: string } | null = null;
-    for (const end = Date.now() + 12000; Date.now() < end; ) {
+    for (const end = Date.now() + 12000; Date.now() < end;) {
       const st = (await tb.ev(findPlayer(tb, NAME_1))) as { look: string } | null;
       if (st?.look === L1_STR) {
         seenB = st;
@@ -190,7 +190,8 @@ async function main() {
     out("\n🎉 E2E NGOẠI HÌNH PASS!\n");
   } catch (e: any) {
     console.error(`\n❌ E2E NGOẠI HÌNH THẤT BẠI: ${e?.message || e}\n`);
-    for (const t of [ta, tb]) if (t) for (const err of t.errors) console.error(`   [${t.label}] ${err}`);
+    for (const t of [ta, tb])
+      if (t) for (const err of t.errors) console.error(`   [${t.label}] ${err}`);
     process.exitCode = 1;
   } finally {
     for (const t of [ta, tb]) t?.close();
