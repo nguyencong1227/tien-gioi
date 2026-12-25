@@ -107,10 +107,10 @@ export function mockLookOf(i: number): {
   const value = defaultLook(gioi);
   const hairLen = M.hair.length;
   const faceLen = M.face.length;
-  value.hair = M.hair[(n + Math.floor(n / hairLen)) % hairLen]!;
-  value.face = M.face[(n + Math.floor(n / faceLen)) % faceLen]!;
+  value.hair = M.hair[k % hairLen]!;
+  value.face = M.face[(k + Math.floor(k / faceLen)) % faceLen]!;
   value.boots = MOCK_BOOTS_CODES[k % MOCK_BOOTS_CODES.length]!;
-  // Phủ trọn 6 bậc pháp bào (`outfit = 0`) + 3 y phục ngoại trang (`outfit = 3..5`) trong 9 lượt đầu mỗi giới
+  // Phủ trọn 6 bậc pháp bào (`outfit = 0`) + mọi y phục ngoại trang trong một vòng mỗi giới
   const outfitSlot = k % (MOCK_ROBE_IDS.length + M.outfit.length - 1);
   let robe = "";
   if (outfitSlot < MOCK_ROBE_IDS.length) {
@@ -119,11 +119,11 @@ export function mockLookOf(i: number): {
   } else {
     value.outfit = M.outfit[outfitSlot - MOCK_ROBE_IDS.length + 1]!;
   }
-  // Lệch pha để áo choàng (chu kỳ 3) không bị khoá cố định theo chu kỳ 9 của y phục
-  value.cloak = M.cloak[(k + Math.floor(k / 3)) % M.cloak.length]!;
+  // Lệch pha để áo choàng không bị khoá cố định theo chu kỳ của y phục
+  value.cloak = M.cloak[(k + Math.floor(k / M.cloak.length)) % M.cloak.length]!;
   value.hat = M.hat[k % M.hat.length]!;
   value.accessory = M.accessory[k % M.accessory.length]!;
-  // Phủ trọn 13 kiếm trang bị (rỗng + 12 `weaponItems`) + 1 kiếm ngoại trang (`weaponSkin = 4`) trong 14 lượt đầu mỗi giới
+  // Phủ trọn 13 kiếm trang bị (rỗng + 12 `weaponItems`) + mọi kiếm ngoại trang trong một vòng mỗi giới
   const weaponSlot = k % (MOCK_WEAPON_IDS.length + M.weaponSkin.length - 1);
   let weapon = "";
   if (weaponSlot < MOCK_WEAPON_IDS.length) {
