@@ -139,15 +139,22 @@ Trần RAM của cả hệ là `static.avatar.decodedMaxMb` = **32 MB** (A chố
 
 Người đổi bậc máy hay kích thước trang: nâng trần trang thì nâng cả số trang tạo trước tương ứng, rồi đo lại bằng `node client/scripts/measure-mobile-perf.mjs --avatar --tier <bậc> --cpu 6` và đọc dòng "Ghép CPU khung lâu nhất".
 
-## 9. Bộ động tác mới (#2832, #2833, CHỜ DUYỆT: thẻ NV-06 đứng, NV-07 đi, NV-08 chạy, NV-09 đánh, NV-10 trúng đòn, NV-11 ngã, NV-12 đả tọa)
+## 9. Bộ động tác mới (#2832, #2833, CHỜ DUYỆT: thẻ NV-06 đứng, NV-07 đi, NV-08 chạy, NV-09 đánh, NV-10 trúng đòn, NV-11 ngã, NV-12 đả tọa, NV-13 .. NV-17 niệm chú)
 
 Mã ở `client/scripts/avatar/dong-tac.mjs`, thẻ ở `the-dong-tac.mjs`. `pose()` của `rig.mjs`, tờ lớp và gói game KHÔNG đổi: bộ mới truyền tư thế vào `composeFrame(S, look, dir, anim, f, P)`.
 
 - **Khung:** đứng 8 x 170 ms, đi 8 x 65 ms, chạy 8 x 52 ms, đánh 7 x 40 ms, trúng đòn 4 x 85 ms, ngã 8 x 100 ms, đả tọa 8 x 220 ms, ba hướng vẽ. Khung 40x52, neo chân, `Z_ORDER` và bảng neo chung hai giới giữ nguyên.
 - **Trường tuỳ chọn của tư thế** (thiếu thì ra đúng hình cũ từng byte): `tru` + `sai` (hông cao cố định, chân tính bằng động học ngược `chanToi`), `lac` (dồn người sang chân trụ), `vat` (gấu áo bay trễ), `nep` (nếp vạt chạy), `kiem` (giữ một góc và một phía kiếm suốt vòng lặp).
+- **Niệm chú** (`NIEM`, năm tư thế `cast_*`, 7 khung): nhập thế, lấy đà, chuyển, RA ĐÒN, giữ, ghì lại, thu về. Khung 3 và 4 giữ đúng tư thế cũ 1 và 2 (`VET_NIEM`) để vệt FX-02 .. FX-06 vẫn bám tay / mũi kiếm; tổng thời gian bằng bộ cũ.
 - **Áo dài phủ tự nhiên** (`phu`, QUYET_DINH_M3 mục 102.3): vạt dài hơn 1,25 rủ thẳng xuống, chân nhấc không kéo gấu lên. Đứng yên thì phủ kín hài; bước, chạy, xoạc chân thì cả gấu nhấc 2-3 px (`gau`) để ló mũi hài. Độ dài áo là của bảng y phục (#2838), động tác không tự kéo dài hay cắt ngắn; bảng đổi thì chạy lại `the-dong-tac.mjs`.
 - **Tóc lay nhiều nấc:** `hair` từ 2 trở lên là cột thêm của tờ tóc sau (`TOC_LECH` ở `toc.mjs`). `anchors.ts` của client đã nhận `hairPose` tới 63.
-- **Đánh:** khung 3 và 4 giữ đúng tay + kiếm của khung 2 và 3 bộ cũ nên vệt FX-01 dùng lại được (`VET_CHEM`: khung mới -> cột vệt cũ). Năm tư thế `cast_*` chưa làm lại.
+- **Đánh:** khung 3 và 4 giữ đúng tay + kiếm của khung 2 và 3 bộ cũ nên vệt FX-01 dùng lại được (`VET_CHEM`: khung mới -> cột vệt cũ).
 - **Đồ đi theo chuyển động (Dev I nhắc):** áo choàng cộng thêm `vat`; đồ đeo phất theo `phatTheoToc(hair)` thay cho cờ 0 / 1; hiệu ứng lặp quanh áo (`hieuUngAo`) không theo tư thế nên khi ngã phải tắt.
 - **Áo / tóc / choàng mới không phải làm gì thêm:** `dong-tac.test.ts` dựng mọi món đang có trên mọi khung mới.
+- **Đo trước khi đưa vào game (25/12, sinh thử đủ 40 tờ thân / áo / hài / choàng / phụ kiện của gói ở lưới 86 cột; cùng cách sinh, lưới cũ ra trùng từng byte 40/40 tờ đang có):**
+  - Kho lớp: 12,64 -> 20,73 MiB (thêm ~0,13 khi tờ tóc sau đủ tám nấc), còn VỪA trần 24. Mỗi tờ 0,31 -> 0,51 MiB, một ngoại hình 1,57 -> 2,59 MiB. PNG của 40 tờ: khoảng 560 -> 894 KB.
+  - Chỗ còn lại chỉ đủ khoảng sáu tờ, trong khi có 56 tờ đồ vẽ xong đang chờ duyệt. Ngay với lưới cũ, đủ 56 tờ cũng vượt 24 MiB (~30). Kho vượt trần thì bỏ rồi nạp lại, không lỗi, nhưng ca "cả gói vừa trần kho" ở `goi-avatar-game.test.ts` sẽ đỏ.
+  - Ngã và đả tọa không có hướng mà tờ lớp vẫn chứa ba hàng: bỏ hai hàng thừa thì mỗi tờ còn 0,45 MiB (chưa làm, đụng cách đọc của bộ ghép).
+  - **Trang ghép là chỗ KHÔNG đủ:** dòng 25 cột chứa 6 hàng đứng yên cũ, chỉ 3 hàng mới (đi: 4 -> 3). Mô phỏng 50 người vừa đi vừa đứng, 20 giây, hai trang của bậc Thấp: 12 chỗ ngồi thì số hàng bị gỡ 0 -> 79; bộ mới chỉ còn 0 khi hạ xuống 8 chỗ (9 chỗ: 16). Chỉ đi, không đứng thì 12 chỗ vẫn là 0.
+  - Cách xử lý đã thử (số hàng gỡ ở 8 / 9 / 10 / 12 chỗ): giữ nguyên 0 / 16 / 44 / 79; đứng thở 6 khung 0 / 13 / 36 / 82 (không giúp); đứng 6 + đi 6 khung 0 / 0 / 0 / 16; trang 11 dòng (VRAM trang +37 %) 0 / 0 / 0 / 9. Đề xuất: giữ số khung và cỡ trang, hạ chỗ ngồi từ sáu xuống bốn người mỗi trang (bậc Thấp 12 -> 8); người ngoài số chỗ vẽ bản dựng sẵn. A chọn. Mới là mô phỏng ở hai trang, chưa đo trên Chrome thật.
 - **Khi có tick (có logic, A review):** đổi số khung các trạng thái này ở `shared/src/avatar-anim.ts` (PR riêng), sinh lại mọi tờ lớp và tờ tóc sau, đo lại kho 24 MiB, trang ghép và số chỗ ngồi theo bậc.
