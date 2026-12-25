@@ -105,6 +105,7 @@ describe("parseAnchors: bảng neo thật của I", () => {
       h: raw.o_dau.cao,
       cx: raw.o_dau.tam[0],
       cy: raw.o_dau.tam[1],
+      hairCut: raw.o_dau.cat_toc,
     });
     expect(a.weaponTile).toEqual({
       side: raw.o_vu_khi.canh,
@@ -221,6 +222,8 @@ describe("parseAnchors: bảng neo thật của I", () => {
   });
   bad("thu_tu_lop có lớp trùng", (a) => a.thu_tu_lop.up.push("body"));
   bad("o_dau.tam ngoài ô", (a) => (a.o_dau.tam = [26, 15]));
+  bad("o_dau.cat_toc âm", (a) => (a.o_dau.cat_toc = -1), /cat_toc/);
+  bad("o_dau.cat_toc quá tâm đầu", (a) => (a.o_dau.cat_toc = a.o_dau.tam[1] + 1), /cat_toc/);
   bad("o_vu_khi.so_goc = 0", (a) => (a.o_vu_khi.so_goc = 0));
 
   it.each([
@@ -1210,6 +1213,93 @@ describe("mũ (lớp `hat`) == khung của bản tham chiếu (từng byte), t�
       const thieu = composeFrame(a, layersOf(size, "nam"), pals, dir, "idle", 0)!;
       expect(thieu.data.some((v) => v !== 0)).toBe(true);
     }
+  });
+});
+
+describe("tóc dưới mũ (#2830): mũ phủ đỉnh đầu giấu búi / quai / trâm, từng byte như bản tham chiếu", () => {
+  const size = "40x52";
+  const TOC = [5, 9, 11, 14]; // búi cao, song kế, phi tiên (quai), búi cài: những kiểu từng lòi ra ngoài mũ
+  const tocCua = (ma: number) => {
+    const d = ma <= 8 ? dirOf(size) : repo(`docs/art/ngoai-hinh/dau/${size}`);
+    return {
+      hairBack: loadPng(`${d}/hair-${ma}-back.png`),
+      hairFront: loadPng(`${d}/hair-${ma}-front.png`),
+    };
+  };
+  const muCua = (ma: number) => loadPng(repo(`docs/art/ngoai-hinh/mu/${size}/hat-${ma}.png`));
+  const idx = (images: LayerImages) =>
+    Object.fromEntries(
+      Object.entries(images).map(([k, v]) => [k, toIndexed(v as RawImage)!]),
+    ) as LayerImages;
+
+  it.each([1, 2, 3, 4])(
+    "mũ %i x bốn kiểu tóc x 4 hướng: RGBA và dạng chỉ số cùng kết quả với `composeFrame` tham chiếu",
+    async (ma) => {
+      const { MU_MAU } = await import(script("mu.mjs"));
+      const a = anchorsOf(size);
+      const S = (Object.values(rig.SIZES) as any[]).find((x) => x.id === size);
+      const mau = MU_MAU[ma].map((c: number) => ref.rampOf(c));
+      for (const toc of TOC) {
+        const images = { ...layersOf(size, "nu"), ...tocCua(toc), hat: muCua(ma) };
+        const look = { ...ref.LOOKS.nu, toc, mu: String(ma), muMau: MU_MAU[ma] };
+        const base = palettesOf(look);
+        const pals = { ...base, hat: { ...base.hat!, main: mau[0], sub: mau[1] } };
+        for (const dir of DIRS)
+          for (const [anim, f] of [
+            ["idle", 0],
+            ["walk", 2],
+            ["die", 3],
+          ] as const) {
+            const want = Buffer.from(ref.composeFrame(S, look, dir, anim, f).data);
+            for (const im of [images, idx(images)]) {
+              const got = composeFrame(a, im, pals, dir, anim, f)!;
+              if (!Buffer.from(got.data.buffer).equals(want))
+                expect.fail(`khác byte: tóc ${toc} ${dir} ${anim} ${f}`);
+            }
+          }
+      }
+    },
+  );
+
+  it("dải buộc trán (hở đỉnh đầu), mũ chưa tải, hướng không có lớp `hat` và gói cũ thiếu `cat_toc`: tóc vẽ đủ", () => {
+    const a = anchorsOf(size);
+    const T = a.headTile;
+    const toc = { ...layersOf(size, "nu"), ...tocCua(11) };
+    const pals = palettesOf(ref.LOOKS.nu);
+    const ve = (an: AvatarAnchors, im: LayerImages) =>
+      Buffer.from(composeFrame(an, im, pals, "down", "idle", 0)!.data.buffer);
+    /** Số điểm đặc phía trên hàng cắt, không tính điểm của mũ. */
+    const tren = (b: Buffer, mu?: RawImage) => {
+      const [hx, hy] = a.frames.get("down")!.get("idle")![0]!.head;
+      let n = 0;
+      for (let y = 0; y < T.hairCut; y++)
+        for (let x = 0; x < T.w; x++) {
+          if (mu && mu.data[(y * T.w + x) * 4 + 3]) continue;
+          const fy = hy - T.cy + y;
+          const fx = hx - T.cx + x;
+          if (fy >= 0 && fx >= 0 && fx < a.frame.w && b[(fy * a.frame.w + fx) * 4 + 3]) n++;
+        }
+      return n;
+    };
+    const khong = ve(a, toc);
+    expect(tren(khong)).toBeGreaterThan(20); // kiểu 11 có hai quai cao: phép đo có răng
+    expect(tren(ve(a, { ...toc, hat: muCua(2) }), muCua(2))).toBe(0);
+    // dải buộc trán giả: một hàng ngay dưới hàng cắt
+    const dai: RawImage = { w: T.w, h: T.h * 3, data: new Uint8ClampedArray(T.w * T.h * 12) };
+    for (let x = 0; x < T.w; x++) dai.data[((T.hairCut + 1) * T.w + x) * 4 + 3] = 255;
+    expect(tren(ve(a, { ...toc, hat: dai }))).toBe(tren(khong));
+    expect(tren(ve(a, idx({ ...toc, hat: dai })))).toBe(tren(khong));
+    const raw = rawAnchors(size);
+    delete raw.o_dau.cat_toc;
+    const cu = parseAnchors(raw);
+    if (!cu.ok) throw new Error(cu.error);
+    expect(cu.anchors.headTile.hairCut).toBe(0);
+    expect(tren(ve(cu.anchors, { ...toc, hat: muCua(2) }), muCua(2))).toBeGreaterThan(0);
+    const kh = rawAnchors(size);
+    kh.thu_tu_lop.down = kh.thu_tu_lop.down.filter((n: string) => n !== "hat");
+    const k = parseAnchors(kh);
+    if (!k.ok) throw new Error(k.error);
+    expect(ve(k.anchors, { ...toc, hat: muCua(2) }).equals(khong)).toBe(true);
   });
 });
 
