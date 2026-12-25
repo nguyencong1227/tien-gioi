@@ -1351,6 +1351,126 @@
         }
       ]
     },
+    "CT-67": {
+      "doi_tuong": "Đoạn Thiên Chiến Hồn: Âm Sát Trảm (cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-67/T.png",
+          "chu_thich": "Đoạn Thiên Chiến Hồn: Âm Sát Trảm (cone): VẼ RIÊNG: ba lưỡi trăng khuyết đen viền tím phóng nối nhau, càng xa càng rộng, hồn hoả cháy ngược sau lưỡi",
+          "co_goc": [154, 262],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-68": {
+      "doi_tuong": "Đoạn Thiên Chiến Hồn: Chiến Kỳ Quyển Vân (ring)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-68/T.png",
+          "chu_thich": "Đoạn Thiên Chiến Hồn: Chiến Kỳ Quyển Vân (ring): VẼ RIÊNG: sáu cờ trận rách cắm thành vòng, sét chạy từ ngọn cờ này sang ngọn kia, mây giông cuộn (vẽ nửa cỡ)",
+          "co_goc": [232, 232],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-69": {
+      "doi_tuong": "Đoạn Thiên Chiến Hồn: Đoạn Thiên Nhất Kích (charge)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-69/T.png",
+          "chu_thich": "Đoạn Thiên Chiến Hồn: Đoạn Thiên Nhất Kích (charge): VẼ RIÊNG: cự kiếm gãy nằm ngang ủi thẳng tới trước, sau lưng là năm rãnh đất và hồn hoả",
+          "co_goc": [206, 92],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-70": {
+      "doi_tuong": "Đoạn Thiên Chiến Hồn: U Minh Trấn Hồn (circleAt)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-70/T.png",
+          "chu_thich": "Đoạn Thiên Chiến Hồn: U Minh Trấn Hồn (circleAt): VẼ RIÊNG: chuông âm mờ bóng úp xuống quanh trùm rồi ngân, mỗi tiếng một vành sóng nhấc hồn hoả lên",
+          "co_goc": [204, 204],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-71": {
+      "doi_tuong": "Vạn Kiếm Oán Hồn: Kiếm Khí Tung Hoành (line)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-71/T.png",
+          "chu_thich": "Vạn Kiếm Oán Hồn: Kiếm Khí Tung Hoành (line): VẼ RIÊNG: hai vệt kiếm khí dọc chạy hết đường, rồi các nhát ngang chém nối tiếp cắt đường thành bàn cờ (vẽ nửa cỡ)",
+          "co_goc": [250, 56],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-72": {
+      "doi_tuong": "Vạn Kiếm Oán Hồn: Vạn Kiếm Quy Tông (ring)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-72/T.png",
+          "chu_thich": "Vạn Kiếm Oán Hồn: Vạn Kiếm Quy Tông (ring): VẼ RIÊNG: hai vòng kiếm cổ chĩa mũi vào trong cùng lao về cắm sát nhau, kiếm khí dội ngược ra (vẽ nửa cỡ)",
+          "co_goc": [232, 232],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-73": {
+      "doi_tuong": "Vạn Kiếm Oán Hồn: Oán Niệm Triền Thân (pool)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-73/T.png",
+          "chu_thich": "Vạn Kiếm Oán Hồn: Oán Niệm Triền Thân (pool): VẼ RIÊNG: vũng sương lạnh, gương mặt oán hờn há miệng giữa vũng, tóc oán niệm toả ra quấn lượn",
+          "co_goc": [140, 140],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-74": {
+      "doi_tuong": "Vạn Kiếm Oán Hồn: Vạn Kiếm Tàng Hồn (buff)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-74/T.png",
+          "chu_thich": "Vạn Kiếm Oán Hồn: Vạn Kiếm Tàng Hồn (buff): VẼ RIÊNG: bảy kiếm cổ dựng mũi xuống đất vây thân, nhấp nhô so le, tơ hồn nối chuôi kiếm thành vòng",
+          "co_goc": [116, 116],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "DA-01": {
       "doi_tuong": "Tảng đá — Lạc Hà Trấn",
       "hien_tai": {
