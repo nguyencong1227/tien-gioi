@@ -139,6 +139,12 @@ describe("hiệu ứng chiêu trùm: khung chung", () => {
       "u_hung_vuong/thiet_bi_ho_the",
       "u_hung_vuong/yeu_huyet_tai_sinh",
       "u_hung_vuong/goi_hung",
+      "lang_vuong/xe_nat",
+      "lang_vuong/lao_toi",
+      "lang_vuong/tieng_hu",
+      "thien_lang_vuong/xe_nat",
+      "thien_lang_vuong/phe_nguyet",
+      "thien_lang_vuong/lang_khieu",
     ]);
   });
 
@@ -881,5 +887,131 @@ describe("Phân thân huyễn ảnh và U Hùng Vương: nét nhận dạng từ
       dem(khung("CT-24", k), (c, a, x, y) => nga(c, a, x, y) && y < ny - 10);
     expect(tren(2)).toBeGreaterThan(300);
     expect(tren(6)).toBe(0);
+  });
+});
+
+describe("hai trùm sói: nét nhận dạng từng chiêu", () => {
+  const mau =
+    (hex: number, nguong = 200): Loc =>
+    ([r, g, b], a) =>
+      a > nguong && r === hex >> 16 && g === ((hex >> 8) & 255) && b === (hex & 255);
+  const banKinh = (ma: string, k: number, f: Loc) => {
+    const [nx, ny] = CT_RIENG[ma]!.neo;
+    return loc(khung(ma, k), f).map(([x, y]) => Math.hypot(x + 0.5 - nx, y + 0.5 - ny));
+  };
+
+  it("CT-25 Xé nát lửa: bốn vệt vuốt trước, ba vệt ngược sau; cháy trắng rồi thành rãnh than", () => {
+    const f = khung("CT-25", 0);
+    const doan = (y: number) => {
+      const xs = loc(f, (_c, a, _x, h) => a > 200 && h === y).map((p) => p[0]);
+      return xs.filter((x, i) => !i || x - xs[i - 1]! > 3).length;
+    };
+    expect(Math.max(...Array.from({ length: 262 }, (_, y) => doan(y)))).toBe(4);
+    const nong = [0, 1, 2, 3].map((k) => dem(khung("CT-25", k), mau(0xfff6cc)));
+    expect(nong[1]!).toBeGreaterThan(nong[0]! * 1.3);
+    expect(nong[3]).toBe(0);
+    const than = [0, 1, 2, 3].map((k) => dem(khung("CT-25", k), mau(0x24100c)));
+    expect(than.slice(0, 2)).toEqual([0, 0]);
+    expect(than[3]!).toBeGreaterThan(than[2]! * 1.2);
+    // lượt sau hất từ DƯỚI lên: phần cháy trắng mới ở khung 1 nằm thấp hơn hẳn lượt đầu
+    const y = (k: number) => tb(loc(khung("CT-25", k), mau(0xfff6cc)).map((p) => p[1]));
+    expect(y(2)).toBeGreaterThan(y(0) + 25);
+  });
+
+  it("CT-26 Lang Vương lao tới: dấu chân sói kéo dài dần sau lưng, dấu mới rực trắng, dấu cũ nguội đỏ; giữa thân rỗng", () => {
+    const [nx, ny] = CT_RIENG["CT-26"]!.neo;
+    const sau: Loc = (_c, a, x, y) =>
+      a > 200 && x < nx - 32 && Math.abs(y - ny) > 12 && Math.abs(y - ny) < 26;
+    const trai = [1, 2, 4].map((k) => Math.min(...loc(khung("CT-26", k), sau).map((p) => p[0])));
+    expect(trai[1]!).toBeLessThan(trai[0]! - 10);
+    const cot = (c: number) =>
+      tb(
+        loc(khung("CT-26", 4), (m, a, x, y) => sau(m, a, x, y) && mau(c)(m, a, x, y)).map(
+          (p) => p[0],
+        ),
+      );
+    expect(cot(0xfff6cc)).toBeGreaterThan(cot(0x24100c) + 25);
+    for (const k of [0, 1, 2, 3, 4])
+      expect(
+        dem(khung("CT-26", k), (_c, a, x, y) => a > 100 && Math.hypot(x - nx, y - ny) < 16),
+      ).toBe(0);
+  });
+
+  it("CT-27 Tiếng hú: sóng âm toả đúng SÁU hướng, vành cung lan ra ngoài dần", () => {
+    const trang: Loc = ([r, g], a) => a > 180 && r > 225 && g > 240;
+    const R = [0, 1, 2, 3].map((k) => Math.max(...banKinh("CT-27", k, trang)));
+    for (let i = 1; i < 4; i++) expect(R[i]!).toBeGreaterThan(R[i - 1]! + 6);
+    const f = khung("CT-27", 2);
+    const goc = Array.from({ length: 360 }, (_, g) => g).filter((g) =>
+      [88, 90, 92, 94].some((r) => {
+        const [x, y] = [
+          112 + Math.cos((g * Math.PI) / 180) * r,
+          112 + Math.sin((g * Math.PI) / 180) * r,
+        ];
+        const i = (Math.floor(y) * f.w + Math.floor(x)) * 4;
+        return trang([f.data[i]!, f.data[i + 1]!, f.data[i + 2]!], f.data[i + 3]!, x, y);
+      }),
+    );
+    const huong = goc.filter((g, i) => g - (i ? goc[i - 1]! : goc.at(-1)! - 360) > 7).length;
+    expect(huong).toBe(6);
+  });
+
+  it("CT-28 Xé nát gió: hai hàm nanh khép dần vào trục giữa, cắn xong thì vỡ (hết nanh)", () => {
+    const [nx, ny] = CT_RIENG["CT-28"]!.neo;
+    const nanh = mau(0x4c68ac, 180);
+    const ho = (k: number, s: number) =>
+      tb(
+        loc(
+          khung("CT-28", k),
+          (c, a, x, y) => nanh(c, a, x, y) && x > nx + 40 && (y - ny) * s > 0,
+        ).map((p) => Math.abs(p[1] - ny)),
+      );
+    for (const s of [-1, 1])
+      for (const k of [2, 3])
+        expect(ho(k, s), `hàm ${s} khung ${k}`).toBeLessThan(ho(k - 1, s) - 8);
+    const vien = (k: number) =>
+      dem(khung("CT-28", k), ([r, g, b], a) => a > 200 && r < 40 && g < 50 && b < 90);
+    expect(vien(3)).toBeGreaterThan(400);
+    expect(vien(4)).toBeLessThan(vien(3) / 4);
+  });
+
+  it("CT-29 Phệ nguyệt: trăng bị cắn thêm từng miếng nhỏ máu, bóng trăng kéo dài sau lưng, cuối cùng rạn vỡ", () => {
+    const nx = CT_RIENG["CT-29"]!.neo[0];
+    const mieng = [0, 1, 2, 3].map((k) => dem(khung("CT-29", k), mau(0xb01c38)));
+    expect(mieng[0]).toBe(0);
+    for (let i = 1; i < 4; i++) expect(mieng[i]!).toBeGreaterThan(mieng[i - 1]! + 8);
+    // khung 2 và 3 cùng cỡ trăng: thêm miếng cắn thì thân trăng (trắng + xanh nhạt) phải hụt đi
+    const dac = (k: number) =>
+      dem(
+        khung("CT-29", k),
+        ([r, g, b], a, x) => a > 240 && x > nx && r > 130 && g > 170 && b > 220,
+      );
+    expect(dac(3)).toBeLessThan(dac(2) - 50);
+    expect(dac(6)).toBeLessThan(dac(3) / 4);
+    const duoi = [0, 1, 2].map((k) =>
+      Math.min(...loc(khung("CT-29", k), (_c, a) => a > 120).map((p) => p[0])),
+    );
+    expect(duoi[1]!).toBeLessThan(duoi[0]! - 15);
+    expect(duoi[2]!).toBeLessThan(duoi[1]! - 15);
+  });
+
+  it("CT-30 Thiên Lang Khiếu: TÁM mặt trăng đủ pha từ tối tới tròn rồi khuyết lại, vòng nở ra dần", () => {
+    const toi = mau(0x2a3670);
+    const R = [0, 1, 2].map((k) => tb(banKinh("CT-30", k, toi)));
+    expect(R[1]!).toBeGreaterThan(R[0]! + 20);
+    expect(R[2]!).toBeGreaterThan(R[1]! + 15);
+    const f = khung("CT-30", 2);
+    const pha = Array.from({ length: 8 }, (_, i) => {
+      const g = -Math.PI / 2 + 0.32 + (i / 8) * Math.PI * 2;
+      const [cx, cy] = [127 + Math.cos(g) * 104, 127 + Math.sin(g) * 104];
+      const trong: Loc = (_c, a, x, y) => a > 200 && Math.hypot(x + 0.5 - cx, y + 0.5 - cy) < 9;
+      const n = dem(f, trong);
+      expect(n, `trăng ${i}`).toBeGreaterThan(230);
+      return dem(f, (c, a, x, y) => trong(c, a, x, y) && c[0] > 130) / n;
+    });
+    expect(pha[0]!).toBeLessThan(0.15);
+    expect(Math.max(...pha)).toBeGreaterThan(0.95);
+    for (const i of [1, 2, 3]) expect(pha[i]!).toBeGreaterThan(pha[i - 1]! + 0.1);
+    for (const i of [5, 6, 7]) expect(pha[i]!).toBeLessThan(pha[i - 1]!);
   });
 });
