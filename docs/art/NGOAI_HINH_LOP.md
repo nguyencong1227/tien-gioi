@@ -270,4 +270,6 @@ Bộ sinh `client/scripts/avatar/goi-v2.mjs`; gói thử `docs/art/ngoai-hinh/th
 
 - Lô 3 vượt mức 3-4 MB mỗi PR của B nên khi sinh phải chia tiếp theo thứ tự bán ở cửa hàng.
 - **Hình chưa duyệt không vào gói:** bộ sinh so mã vẽ với tờ đang trong game và không ghi món bị lệch. Hiện mọi món đều khớp: bản vẽ lại chờ duyệt của tóc 42, mũ 18, kiếm 30 nằm ở mã riêng `42u`, `18u`, `30u` (#3070).
-- Chưa đo: trang ghép trên GPU (bậc Thấp sát trần 48 MB), phải đo trên Chrome khi nối.
+- Chưa đo: trang ghép trên GPU, phải đo trên Chrome khi nối.
+- **Đã sinh vào game (26/12, client CHƯA đọc):** lô 1 + 2, nhóm `co_ban` + `chieu`: `client/public/assets/avatar-v2/40x52/`, 95 tờ, 1,3 MB kèm bảng neo. Sinh lại: `node client/scripts/avatar/goi-v2-du.mjs client/public/assets/avatar-v2/40x52 --lo 2 --nhom co_ban,chieu --vet` (tự cập nhật danh sách tệp ở `CREDITS.md`).
+- **Tờ vệt mới** (sáu tờ `-len` / `-cheo`) ở `client/public/assets/avatar-v2-fx/40x52/`: texture GPU, 1,38 MB nếu nạp hết, `check:budget` đã tính vào phần tĩnh. Bậc Thấp sau khi thêm: 41,2 / 48 MB.

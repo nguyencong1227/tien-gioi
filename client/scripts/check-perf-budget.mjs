@@ -469,7 +469,9 @@ export function calculateStaticTextureMemory(assetsDir) {
         // Cổng theo vùng (`cong/`, #2941): mỗi lúc chỉ một tờ, bậc Thấp nửa số khung: tính ở `portalBytesByTier`.
         // Kỳ cảnh (`ky-canh/`, #2964) chỉ nạp ở bản đồ của nó, bậc Thấp không nạp: tính theo bản đồ ở `mapOnlyBytes`.
         // Dấu nhiệm vụ + quầng đồ rơi (`dau/`, #2941): bậc Thấp chỉ nạp dấu, nửa số khung: tính ở `markBytesByTier`.
-        if (!["avatar", "fx-hu", "fx-tr", "cong", "cua", "dau", "ky-canh"].includes(rel))
+        if (
+          !["avatar", "avatar-v2", "fx-hu", "fx-tr", "cong", "cua", "dau", "ky-canh"].includes(rel)
+        )
           scanTextures(fullPath);
       } else if (entry.isFile()) {
         const ext = path.extname(entry.name).toLowerCase();
@@ -768,7 +770,11 @@ export function avatarSheetCell(file) {
   return cell.w >= 1 && cell.h >= 1 ? cell : null;
 }
 
-export function checkAvatarMemory(assetsDir, limits = DEFAULT_AVATAR_LIMITS) {
+export function checkAvatarMemory(
+  assetsDir,
+  limits = DEFAULT_AVATAR_LIMITS,
+  goi = ["avatar", "avatar-v2"], // các gói cùng nằm trong game; gói phiên bản 2 (#2985) chỉ được chứa tờ lớp (`goi-avatar-v2-game.test.ts` canh)
+) {
   let bytes = 0;
   let maxSheetBytes = 0;
   const maxBySlot = new Map();
@@ -802,7 +808,7 @@ export function checkAvatarMemory(assetsDir, limits = DEFAULT_AVATAR_LIMITS) {
       }
     }
   };
-  walk(path.join(assetsDir, "avatar"));
+  for (const g of goi) walk(path.join(assetsDir, g));
   for (const { slot, bytes } of byVariant.values())
     maxBySlot.set(slot, Math.max(maxBySlot.get(slot) ?? 0, bytes));
   const MB = 1024 * 1024;

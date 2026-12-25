@@ -159,7 +159,7 @@ describe("gói L0 trong game (client/public/assets/avatar)", () => {
         d: { width: number; height: number },
         cell?: { w: number; h: number } | null,
       ) => number;
-      checkAvatarMemory: (dir: string) => { decodedMb: number };
+      checkAvatarMemory: (dir: string, limits?: undefined, goi?: string[]) => { decodedMb: number };
       avatarSheetCell: (file: string) => { w: number; h: number } | null;
     };
     const cell = cellOfSize(AVATAR_ART_L0.size)!;
@@ -200,7 +200,7 @@ describe("gói L0 trong game (client/public/assets/avatar)", () => {
     expect(total).toBeLessThan(wholeSheets / 3);
     // CẢ gói vừa trọn kho: không tờ nào bị bỏ rồi nạp lại dù quanh mình mọi món đều có người mặc (G thêm món vào COSMETICS không làm kho đầy)
     expect(total).toBeLessThan(AVATAR_STORE_CAP_MB * 1024 * 1024);
-    expect(checkAvatarMemory(repo("client/public/assets")).decodedMb).toBe(
+    expect(checkAvatarMemory(repo("client/public/assets"), undefined, ["avatar"]).decodedMb).toBe(
       Number((total / (1024 * 1024)).toFixed(2)),
     );
   }, 60_000);

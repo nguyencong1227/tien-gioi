@@ -1,6 +1,7 @@
 // Gói hình phiên bản 2 cho ĐỦ MỌI MÓN đang có trong game (mục 108, #2985): mỗi tệp của gói phiên bản 1 (`client/public/assets/avatar/40x52`) ra tờ v2 cùng tên, tờ lưới khung thêm tờ theo nhóm.
 //   node client/scripts/avatar/goi-v2-du.mjs            chỉ ĐO (KB tải, MiB giải mã nguyên ô / cắt lề), không ghi gì
 //   node client/scripts/avatar/goi-v2-du.mjs <thư mục>  đo và ghi gói
+//   thêm `--vet`: ghi cả sáu tờ vệt mới (texture GPU, 1,4 MB nếu nạp hết): vào `fx/`, riêng gói trong game thì vào `assets/avatar-v2-fx/`
 //   thêm `--lo 1` (1-4: chỉ các món tới hết lô đó, `LO`) và `--nhom co_ban,chieu` (chỉ các nhóm tờ đó)
 // Gói ghi ra có `anchors.json` (bảng neo chung) và `manifest.json` (món nào CÓ ĐỦ tờ v2: client chọn gói theo ngoại hình, B ở #2987).
 // Món mà mã vẽ đã KHÁC tờ đang trong game (vẽ lại, phương án mới chưa duyệt) thì báo tên và KHÔNG ghi: hình chưa duyệt không được lọt vào gói.
@@ -10,6 +11,7 @@ import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath, URL } from "node:url";
+import { replaceMarker } from "../sync-asset-docs.mjs";
 import { frameLayers, LOOKS, OUTFIT_BAC } from "./compose.mjs";
 import { DON_CHEO } from "./fx-cheo.mjs";
 import {
@@ -32,6 +34,14 @@ import { decodePNG } from "./surface.mjs";
 
 const S = SIZES.S;
 export const GOI_GAME = fileURLToPath(new URL("../../public/assets/avatar/40x52", import.meta.url));
+/** Gói phiên bản 2 trong game: thư mục RIÊNG, gói phiên bản 1 giữ nguyên. */
+export const GOI_V2 = fileURLToPath(
+  new URL("../../public/assets/avatar-v2/40x52", import.meta.url),
+);
+/** Tờ vệt mới của gói đó: thư mục riêng vì là texture GPU (`check:budget` quét), không phải tờ lớp giải mã ra RAM. */
+export const GOI_V2_VET = fileURLToPath(
+  new URL("../../public/assets/avatar-v2-fx/40x52", import.meta.url),
+);
 /** Tên lớp trong tên tệp -> [lớp của `frameLayers`, trường của look] (thân không có trường). */
 const LUOI = {
   body: ["body", null],
@@ -226,13 +236,17 @@ function chayPhan(phan, ra, lo, cacNhom) {
   process.stdout.write(JSON.stringify({ so, ghi, lech: [...lech] }));
 }
 
-async function chinh(ra, lo, cacNhom) {
+async function chinh(ra, lo, cacNhom, vet) {
   const ds = dsGame().filter((f) => loCua(f) <= lo);
   const la = ds.filter((f) => !cachVe(f));
   if (la.length) throw new Error(`Tệp chưa biết cách vẽ v2: ${la.join(", ")}`);
   if (ra) {
-    fs.mkdirSync(path.join(ra, "fx"), { recursive: true });
-    for (const [ten, to] of Object.entries(toVet())) fs.writeFileSync(path.join(ra, "fx", ten), to.toPNGBang()); // prettier-ignore
+    fs.mkdirSync(ra, { recursive: true });
+    if (vet) {
+      const dir = ra === GOI_V2 ? GOI_V2_VET : path.join(ra, "fx");
+      fs.mkdirSync(dir, { recursive: true });
+      for (const [ten, to] of Object.entries(toVet())) fs.writeFileSync(path.join(dir, ten), to.toPNGBang()); // prettier-ignore
+    }
     fs.writeFileSync(path.join(ra, "anchors.json"), `${JSON.stringify(neoV2())}\n`);
   }
   const con = PHAN.map(
@@ -256,6 +270,12 @@ async function chinh(ra, lo, cacNhom) {
   const lech = kq.flatMap((k) => k.lech);
   if (ra)
     fs.writeFileSync(path.join(ra, "manifest.json"), `${JSON.stringify(keMon(kq.flatMap((k) => k.ghi), cacNhom), null, 1)}\n`); // prettier-ignore
+  if (ra === GOI_V2) {
+    // tên từng tệp phải có trong CREDITS.md (`check:credits`): sinh cùng gói để khỏi lệch
+    const f = fileURLToPath(new URL("../../../CREDITS.md", import.meta.url));
+    const ten = [ra, GOI_V2_VET].flatMap((d) => (fs.existsSync(d) ? fs.readdirSync(d).sort() : [])).map((t) => `\`${t}\``).join(", "); // prettier-ignore
+    fs.writeFileSync(f, replaceMarker(fs.readFileSync(f, "utf8"), "AUTO-AVATAR-V2-LIST", ten));
+  }
   const kb = (n) => (n / 1024).toFixed(0).padStart(7);
   const mib = (n) => (n / 1048576).toFixed(3).padStart(7);
   const cong = (l, k) => l.reduce((a, x) => a + x[k], 0);
@@ -295,10 +315,12 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       const i = doi.indexOf(ten);
       return i < 0 ? mac : doi.splice(i, 2)[1];
     };
+    const i = doi.indexOf("--vet");
+    const vet = i >= 0 && doi.splice(i, 1).length > 0;
     const lo = +co("--lo", 4);
     const nhom = co("--nhom", Object.keys(NHOM).join(",")).split(",");
     if (![1, 2, 3, 4].includes(lo) || !nhom.includes("co_ban") || nhom.some((n) => !NHOM[n]))
       throw new Error(`--lo nhận 1-4; --nhom phải có co_ban, chọn trong ${Object.keys(NHOM)}`);
-    await chinh(doi[0] ? path.resolve(doi[0]) : null, lo, nhom);
+    await chinh(doi[0] ? path.resolve(doi[0]) : null, lo, nhom, vet);
   }
 }
