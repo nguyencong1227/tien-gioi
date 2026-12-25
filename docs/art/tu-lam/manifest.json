@@ -1621,6 +1621,141 @@
         }
       ]
     },
+    "CT-85": {
+      "doi_tuong": "Hổ Hoàng Tàn Hồn: Bạch Hổ Liệt Sát (cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-85/T.png",
+          "chu_thich": "Hổ Hoàng Tàn Hồn: Bạch Hổ Liệt Sát (cone): VẼ RIÊNG: vằn hổ trắng viền đen xé ra từng cặp đối xứng hai bên trục, lan từ gần tới xa, tàn lửa hồn bật theo",
+          "co_goc": [154, 262],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-86": {
+      "doi_tuong": "Hổ Hoàng Tàn Hồn: Minh Hỏa Phần Hồn (pool)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-86/T.png",
+          "chu_thich": "Hổ Hoàng Tàn Hồn: Minh Hỏa Phần Hồn (pool): VẼ RIÊNG: đất cháy đen nứt than hồng, sáu ngọn minh hoả xanh, trong mỗi ngọn một hồn hai hốc mắt",
+          "co_goc": [142, 142],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-87": {
+      "doi_tuong": "Hổ Hoàng Tàn Hồn: Hổ Uy Áp (circleAt)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-87/T.png",
+          "chu_thich": "Hổ Hoàng Tàn Hồn: Hổ Uy Áp (circleAt): VẼ RIÊNG: hai mắt hổ phách mở bừng hai bên trùm, vân mày vân má hiện ra, vành uy áp lan tới mép",
+          "co_goc": [202, 202],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-88": {
+      "doi_tuong": "Hổ Hoàng Tàn Hồn: Thôn Hồn Bổ Thân (heal)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-88/T.png",
+          "chu_thich": "Hổ Hoàng Tàn Hồn: Thôn Hồn Bổ Thân (heal): VẼ RIÊNG: sáu hồn hoả bị hút xoáy vào thân qua vành tám nanh, đuôi lửa kéo sau",
+          "co_goc": [120, 120],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-89": {
+      "doi_tuong": "Tàn hồn Yêu Hoàng: Yêu Hoàng Lâm Thế (cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-89/T.png",
+          "chu_thich": "Tàn hồn Yêu Hoàng: Yêu Hoàng Lâm Thế (cone): VẼ RIÊNG: thanh miện vàng cong quét ra xa, sau nó mười một chuỗi ngọc rủ lắc về phía trùm",
+          "co_goc": [170, 294],
+          "so_khung": 5,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-90": {
+      "doi_tuong": "Tàn hồn Yêu Hoàng: Thiên Môn Áp Đỉnh (ring)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-90/T.png",
+          "chu_thich": "Tàn hồn Yêu Hoàng: Thiên Môn Áp Đỉnh (ring): VẼ RIÊNG: bốn cổng trời từ trên cao ập xuống bốn phía, chạm đất thì dải sáng khoá bốn cổng (vẽ nửa cỡ)",
+          "co_goc": [290, 290],
+          "so_khung": 4,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-91": {
+      "doi_tuong": "Tàn hồn Yêu Hoàng: Hồn Hổ Hoàng (charge)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-91/T.png",
+          "chu_thich": "Tàn hồn Yêu Hoàng: Hồn Hổ Hoàng (charge): VẼ RIÊNG: hai vuốt hồn hổ chồm tới trước, hai sườn lửa vằn đen hai bên trùm, đuôi vằn quất phía sau",
+          "co_goc": [216, 102],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-92": {
+      "doi_tuong": "Tàn hồn Yêu Hoàng: Hồn Bằng Lão Tổ (rain)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-92/T.png",
+          "chu_thich": "Tàn hồn Yêu Hoàng: Hồn Bằng Lão Tổ (rain): VẼ RIÊNG: hồn chim bằng băng bổ xuống to dần, mỏ chạm tâm thì vỡ thành vành lông băng (hình của một vòng)",
+          "co_goc": [114, 114],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-93": {
+      "doi_tuong": "Tàn hồn Yêu Hoàng: Yêu Hoàng Tụ Hồn (heal)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-93/T.png",
+          "chu_thich": "Tàn hồn Yêu Hoàng: Yêu Hoàng Tụ Hồn (heal): VẼ RIÊNG: vương miện vàng treo trên đỉnh, các dải hồn từ vành đất uốn bay lên nạp vào miện",
+          "co_goc": [118, 120],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "DA-01": {
       "doi_tuong": "Tảng đá — Lạc Hà Trấn",
       "hien_tai": {
