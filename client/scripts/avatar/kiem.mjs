@@ -2,6 +2,7 @@
 // Khoá = id vũ khí trong `shared/src/items.ts` (hình theo trang bị) hoặc MÃ ô `weaponSkin` của `cosmetics.ts` (ngoại trang). Chiều dài lưỡi giữ như mẫu L0 để vệt chiêu vẫn bám mũi kiếm.
 import { Layer, lerp, RAMP, weaponTile } from "./layers.mjs";
 import { KIEM_LO_3 } from "./lo-3.mjs";
+import { KIEM_LO_4 } from "./lo-4.mjs";
 import { KIEM_SHOP } from "./shop.mjs";
 
 const { MAIN, SUB, STEEL, WHITE, GOLD, GRIP } = RAMP;
@@ -164,7 +165,7 @@ const CHAN = {
 /** Ô kiếm `ma` ở góc `ang` (0..7, mỗi bước 45 độ theo chiều kim đồng hồ), cùng cỡ ô và cùng tâm chuôi với mẫu L0. */
 export function kiemTile(S, ang, ma = "1") {
   if (String(ma) === "1") return weaponTile(S, ang);
-  const K = KIEM[ma] ?? KIEM_SHOP[ma] ?? KIEM_LO_3[ma];
+  const K = KIEM[ma] ?? KIEM_SHOP[ma] ?? KIEM_LO_3[ma] ?? KIEM_LO_4[ma];
   const n = weaponTile(S, 0).w;
   const L = new Layer(n, n);
   const o = n / 2;

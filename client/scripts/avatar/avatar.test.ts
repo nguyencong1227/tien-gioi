@@ -38,7 +38,6 @@ import {
 } from "./gen-avatar.mjs";
 import { CHOANG_MAU, choangLayer, MA_CHOANG } from "./ao-choang.mjs";
 import { MA_MAT_MOI, MA_TOC_MOI } from "./dau-moi.mjs";
-import { MA_OUTFIT_KD } from "./do-khoi-dau.mjs";
 import { MA_AO_TB } from "./ao-trang-bi.mjs";
 import { MA_AO_TB2 } from "./ao-trang-bi-2.mjs";
 import { MA_HAI_KD, MA_OUTFIT_KD } from "./do-khoi-dau.mjs";

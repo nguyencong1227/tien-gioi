@@ -159,23 +159,34 @@ export function veChop(m, he, cx, cy, r, mo = 1) {
   m.do(T, [[0.5, loi, 255], [0.22, sang, 235], [0, giua, 170]], mo); // prettier-ignore
 }
 /** ĐÁP ĐÒN THỨ HAI: vòng hoạ tiết lớn của hệ bung ra từ chỗ trúng; `t` 0..1. */
-export function veDap(m, he, cx, cy, r, t) {
+export function veDap(m, he, cx, cy, r, t, det = 1) {
   const mo = 1 - em(0.55, 1, t);
   const { canh } = NET_HE[he];
-  veVanhDung(m, he, cx, cy, r * (0.35 + 0.65 * em(0, 0.8, t)), mo * 0.9);
+  veVanhDung(m, he, cx, cy, r * (0.35 + 0.65 * em(0, 0.8, t)), mo * 0.9, det);
   for (let i = 0; i < canh; i++) {
     const g = (i / canh) * Math.PI * 2 + 0.3;
     const d = r * (0.3 + 0.62 * em(0, 0.8, t));
     // không to hơn khe giữa hai cánh, để vòng không dính thành đĩa che hình chiêu
-    hoaTiet(m, he, ...doi(cx, cy, g, d), g, Math.min(r * (0.24 - 0.08 * t), (d * 2.6) / canh), mo);
+    hoaTiet(
+      m,
+      he,
+      cx + Math.cos(g) * d,
+      cy + Math.sin(g) * d * det,
+      g,
+      Math.min(r * (0.24 - 0.08 * t), (d * 2.6) / canh),
+      mo,
+    );
   }
 }
-/** Vành đứng (không dẹt) quanh chỗ trúng, đứt quãng. */
-function veVanhDung(m, he, cx, cy, r, mo) {
+/** Vành đứt quãng quanh chỗ trúng; `det` = độ dẹt (1 = đứng). */
+function veVanhDung(m, he, cx, cy, r, mo, det) {
   const [, sang, giua] = NET_HE[he].mau;
   for (let i = 0; i < 6; i++) {
     const g0 = (i / 6) * Math.PI * 2;
-    const ds = Array.from({ length: 13 }, (_, j) => doi(cx, cy, g0 + (j / 12) * 0.75, r));
+    const ds = Array.from({ length: 13 }, (_, j) => {
+      const g = g0 + (j / 12) * 0.75;
+      return [cx + Math.cos(g) * r, cy + Math.sin(g) * r * det];
+    });
     net(m, ds, (t) => 1.4 * Math.sin(t * Math.PI) + 0.4, [[0.4, sang, 240], [0, giua, 190]], mo); // prettier-ignore
   }
 }
@@ -186,6 +197,64 @@ export const KHUNG = { w: 192, h: 176, so: 10, neo: [54, 88], chan: 22 };
 let nguoi;
 const nhanVat = () => (nguoi ??= composeFrame(SIZES.U ?? Object.values(SIZES)[0], { ...LOOKS.nam, kiem: null }, "right", "idle", 0)); // prettier-ignore
 
+/**
+ * LUẬT ĐẶT LỚP theo hình chiêu (#2842). Quầng, vành, trận luôn ở CHÂN NGƯỜI DÙNG; chớp, đáp đòn, hạt ở CHỖ TRÚNG:
+ *   huong (cone, fan, line, dash, chain): 0,58 tầm, về phía đang nhìn, không rộng hơn bề ngang của hình;
+ *   than (self, aura): vòng dẹt trên đất quanh chân, vẽ DƯỚI người (không nổ đè lên mặt), hạt bay quanh người;
+ *   vung (ground, zone, trap, totem, nova): tâm vùng, không ra khỏi vùng;
+ *   bay (bolt): nơi đạn trúng, chỉ bắt đầu sau khi đạn tới.
+ */
+export const NHOM_HINH = {
+  cone: "huong", fan: "huong", line: "huong", dash: "huong", chain: "huong",
+  self: "than", aura: "than",
+  ground: "vung", zone: "vung", trap: "vung", totem: "vung", nova: "vung",
+  bolt: "bay",
+}; // prettier-ignore
+/** Chiêu thử của từng hình khác hình quạt: hệ, mã HU. */
+export const THU_HINH = {
+  self: { ten: "lên bản thân", he: "none", chieu: "HU-59" },
+  line: { ten: "đường thẳng", he: "moc", chieu: "HU-10" },
+  bolt: { ten: "đạn bay", he: "bang", chieu: "HU-67" },
+  ground: { ten: "nện xuống đất", he: "tho", chieu: "HU-33" },
+  zone: { ten: "vùng lưu lại", he: "hoa", chieu: "HU-93" },
+  trap: { ten: "bẫy", he: "bang", chieu: "HU-66" },
+};
+/** Quãng đạn bay trong ảnh thử (px). */
+const BAY = 130;
+
+/** Bố cục ảnh thử: cỡ khung, chỗ đứng `nguoi` (giữa thân), chỗ trúng `trung`, bán kính `tam` được phép trang trí quanh đó, khung bắt đầu trúng `tu`, chỗ đặt neo của tờ HU ở khung `k`. */
+export function boCuc(hinh, hu) {
+  const nhom = NHOM_HINH[hinh];
+  const [ax, ay] = hu.neo;
+  if (nhom === "huong") {
+    const tam = hu.w - ax;
+    const [nx, ny] = KHUNG.neo;
+    const w = Math.max(KHUNG.w, nx + tam + 4);
+    return { nhom, w, h: KHUNG.h, nguoi: [nx, ny], trung: [nx + tam * 0.58, ny], tam, r: Math.min(tam * 0.36, ay * 0.8), chop: Math.min(tam * 0.27, ay * 0.6), tu: 3, dat: () => [nx, ny] }; // prettier-ignore
+  }
+  const le = 60; // chỗ cho quầng chân lớn nhất
+  if (nhom === "than") {
+    const [w, h] = [Math.max(hu.w + 8, le * 2), hu.h + 34];
+    const nx = Math.max(ax + 4, le);
+    const ny = ay + 6 - KHUNG.chan;
+    const r = Math.min(ax, hu.w - ax);
+    return { nhom, w, h, nguoi: [nx, ny], trung: [nx, ny + KHUNG.chan], tam: r, r: r * 0.86, chop: 0, tu: 3, dat: () => [nx, ny + KHUNG.chan] }; // prettier-ignore
+  }
+  if (nhom === "vung") {
+    const r = Math.min(ax, hu.w - ax, ay, hu.h - ay);
+    const nx = le;
+    const cx = nx + 22 + ax;
+    const h = Math.max(hu.h + 8, KHUNG.h - 20);
+    const cy = Math.round((h - hu.h) / 2) + ay;
+    return { nhom, w: cx + hu.w - ax + 4, h, nguoi: [nx, Math.min(cy, h - 60)], trung: [cx, cy], tam: r, r: r * 0.7, chop: r * 0.45, tu: 3, dat: () => [cx, cy] }; // prettier-ignore
+  }
+  const [b0, b1] = hu.pha.bay;
+  const [nx, cy] = [ax + 4, Math.max(ay + 4, 66)]; // đuôi đạn lúc rời tay không cụt ở mép thẻ
+  const r = Math.min(hu.w - ax, ay, hu.h - ay);
+  const tx = nx + BAY;
+  return { nhom, w: tx + hu.w - ax + 4, h: Math.max(cy + hu.h - ay + 4, cy + 64), nguoi: [nx, cy], trung: [tx, cy], tam: r, r: r * 0.7, chop: r * 0.6, tu: hu.pha.trung[0], dat: (k) => [nx + BAY * Math.min(1, Math.max(0, k - b0 + 0.6) / (b1 - b0 + 1)), cy] }; // prettier-ignore
+}
+
 /** Khung của một tờ HU, vẽ một lần rồi nhớ (dư ảnh dùng lại khung trước; người gọi chỉ đọc). */
 const NHO_KHUNG = new Map();
 export function khungHu(hu, j) {
@@ -193,12 +262,13 @@ export function khungHu(hu, j) {
   return (NHO_KHUNG.get(hu)[j] ??= hu.khung(j));
 }
 
-/** Khung thứ `k` (0..9) của hệ `he` ở bậc `bac`, tầng `tang`, hồ sơ `hoSo` (0 Thấp, 1 Vừa, 2 Cao). `coNguoi` = vẽ cả nhân vật. */
-export function dungThu(he, bac, k, { tang = 1, hoSo = 2, coNguoi = true } = {}) {
-  const m = new Man(KHUNG.w, KHUNG.h);
+/** Khung thứ `k` (0..9) của hệ `he` ở bậc `bac`, tầng `tang`, hồ sơ `hoSo` (0 Thấp, 1 Vừa, 2 Cao). `hinh` = hình chiêu thử (mặc định hình quạt của hệ). `coNguoi` = vẽ cả nhân vật. */
+export function dungThu(he, bac, k, { tang = 1, hoSo = 2, coNguoi = true, hinh = "cone" } = {}) {
+  const hu = HU_TAT_CA[(hinh === "cone" ? NET_HE[he] : THU_HINH[hinh]).chieu];
+  const B = boCuc(hinh, hu);
+  const m = new Man(B.w, B.h);
   const L = lopCua(bac, hoSo, tang);
-  const hu = HU_TAT_CA[NET_HE[he].chieu];
-  const [nx, ny] = KHUNG.neo;
+  const [nx, ny] = B.nguoi;
   const cy = ny + KHUNG.chan;
   const t = k / (KHUNG.so - 1);
   const mo = em(-0.12, 0.15, t) * (1 - em(0.72, 1, t));
@@ -208,6 +278,9 @@ export function dungThu(he, bac, k, { tang = 1, hoSo = 2, coNguoi = true } = {})
   if (L.tran) veTran(m, he, nx, cy, r, t * 0.9, mo, em(-0.1, 0.35, t));
   if (L.vanh) veVanh(m, he, nx, cy, r * (0.7 + 0.42 * em(0, 0.6, t)), mo * (1 - em(0.35, 0.8, t) * 0.7)); // prettier-ignore
   if (L.vanhTang) veVanh(m, he, nx, cy, r * 1.16, mo * 0.9, 1);
+  const [tx, ty] = B.trung;
+  const dap = (det) => veDap(m, he, tx, ty, B.r, (k - B.tu - 1) / (KHUNG.so - B.tu - 1), det);
+  if (L.dap && k > B.tu && B.nhom === "than") dap(DET);
   if (coNguoi) {
     const p = nhanVat();
     dan(m, { w: m.w, h: m.h, data: datVao(p, m, nx - p.w / 2, ny - p.h / 2) });
@@ -215,24 +288,32 @@ export function dungThu(he, bac, k, { tang = 1, hoSo = 2, coNguoi = true } = {})
   // hình của chiêu (giữ nguyên cỡ: đây là tầm đánh thật) + dư ảnh là chính các khung trước đó
   const ve = (j, q) => {
     if (j < 0 || j >= hu.so_khung) return;
+    const [X, Y] = B.dat(j);
     const f = khungHu(hu, j);
-    dan(m, { w: m.w, h: m.h, data: datVao(f, m, nx - hu.neo[0], ny - hu.neo[1]) }, () => q);
+    dan(m, { w: m.w, h: m.h, data: datVao(f, m, X - hu.neo[0], Y - hu.neo[1]) }, () => q);
   };
   for (let i = L.duAnh; i >= 1; i--) ve(k - i, 0.42 - i * 0.09);
   ve(k, 1);
-  // chỗ trúng: giữa tầm của hình; mọi thứ bay ra dừng trong tầm đó
-  const tam = hu.w - hu.neo[0];
-  const [tx, ty] = [nx + tam * 0.58, ny];
-  if (L.chop && k >= 3 && k <= 4) veChop(m, he, tx, ty, Math.min((bac === 5 ? 17 : 12) * L.co, tam * 0.27), k === 3 ? 1 : 0.55); // prettier-ignore
-  if (L.dap && k >= 4) veDap(m, he, tx, ty, tam * 0.36, (k - 4) / (KHUNG.so - 4));
+  // chỗ trúng: mọi thứ bay ra dừng trong tầm của hình
+  if (L.chop && B.chop > 0 && k >= B.tu && k <= B.tu + 1) veChop(m, he, tx, ty, Math.min((bac === 5 ? 17 : 12) * L.co, B.chop), k === B.tu ? 1 : 0.55); // prettier-ignore
+  if (L.dap && k > B.tu && B.nhom !== "than") dap(1);
   for (let i = 0; i < L.hat; i++) {
-    const sinh = 1 + bam(i, 3) * 4;
+    const sinh = B.tu - 2 + bam(i, 3) * 4;
     const doiHat = (k - sinh) / 4.5;
     if (doiHat < 0 || doiHat >= 1) continue;
-    const g = (bam(i, 11) - 0.5) * 1.9;
-    const d = tam * (0.25 + 0.62 * (bam(i, 17) * 0.5 + 0.5 * em(-0.2, 1, doiHat)));
     const c = (1.3 + bam(i, 23) * 1.9) * L.co * (1 - doiHat * 0.5);
-    hoaTiet(m, he, nx + Math.cos(g) * d, ny + Math.sin(g) * d, g, c, 1 - em(0.5, 1, doiHat));
+    const ra = bam(i, 17) * 0.5 + 0.5 * em(-0.2, 1, doiHat);
+    const mh = 1 - em(0.5, 1, doiHat);
+    if (B.nhom === "huong") {
+      const g = (bam(i, 11) - 0.5) * (hinh === "line" ? 0.16 : 1.9);
+      const d = B.tam * (0.25 + 0.62 * ra);
+      hoaTiet(m, he, nx + Math.cos(g) * d, ny + Math.sin(g) * d, g, c, mh);
+    } else {
+      if (k < B.tu && B.nhom === "bay") continue; // đạn chưa tới thì chưa có mảnh văng
+      const g = bam(i, 11) * Math.PI * 2;
+      const o = B.nhom === "than" ? [tx, B.nguoi[1]] : [tx, ty];
+      hoaTiet(m, he, ...doi(...o, g, B.tam * (0.3 + 0.52 * ra)), g, c, mh);
+    }
   }
   return m;
 }
@@ -274,10 +355,16 @@ export function toLop(he, ten) {
 
 export const NGAY = "2026-12-25";
 export const MA_BC = Object.keys(NET_HE).map((he, i) => [`BC-${String(i + 1).padStart(2, "0")}`, he]); // prettier-ignore
-export function theBac(he) {
-  const s = new Surface(KHUNG.w * KHUNG.so * BAC.length, KHUNG.h);
+/** Thẻ của từng hình chiêu: BC-11 trở đi. */
+export const MA_HINH = Object.keys(THU_HINH).map((hinh, i) => [`BC-${11 + i}`, hinh]);
+export function theBac(he, hinh = "cone") {
+  let s;
   BAC.forEach(({ bac }, b) => {
-    for (let k = 0; k < KHUNG.so; k++) cheo(s, dungThu(he, bac, k), (b * KHUNG.so + k) * KHUNG.w);
+    for (let k = 0; k < KHUNG.so; k++) {
+      const f = dungThu(he, bac, k, { hinh });
+      s ??= new Surface(f.w * KHUNG.so * BAC.length, f.h);
+      cheo(s, f, (b * KHUNG.so + k) * f.w);
+    }
   });
   return s;
 }
@@ -286,11 +373,16 @@ const TEN_BAC = ["Luyện Khí", "Trúc Cơ", "Kim Đan, Nguyên Anh", "Hóa Th�
 export function ghiThe(dir) {
   const file = path.join(dir, "manifest.json");
   const manifest = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf-8")) : { phien_ban: 1, ma: {} }; // prettier-ignore
-  for (const [ma, he] of MA_BC) {
+  const the = [
+    ...MA_BC.map(([ma, he]) => [ma, he, "cone", `Thang hào nhoáng của chiêu hệ ${NET_HE[he].ten}: bậc 1 đến 5`]), // prettier-ignore
+    ...MA_HINH.map(([ma, h]) => [ma, THU_HINH[h].he, h, `Thang hào nhoáng của chiêu ${THU_HINH[h].ten}: bậc 1 đến 5`]), // prettier-ignore
+  ];
+  for (const [ma, he, hinh, doi_tuong] of the) {
+    const s = theBac(he, hinh);
     fs.mkdirSync(path.join(dir, ma), { recursive: true });
-    fs.writeFileSync(path.join(dir, ma, "T.png"), theBac(he).toPNG());
+    fs.writeFileSync(path.join(dir, ma, "T.png"), s.toPNG());
     manifest.ma[ma] = {
-      doi_tuong: `Thang hào nhoáng của chiêu hệ ${NET_HE[he].ten}: bậc 1 đến 5`,
+      doi_tuong,
       nhom: "HU",
       phuong_an: [
         {
@@ -299,7 +391,7 @@ export function ghiThe(dir) {
           anh: `${ma}/T.png`,
           chu_thich:
             "CÙNG một chiêu ở năm bậc, để so độ hào nhoáng: bậc cao thêm quầng, vành, dư ảnh, trận dưới chân, chớp, đáp đòn thứ hai. Tầm đánh không đổi",
-          co_goc: [KHUNG.w, KHUNG.h],
+          co_goc: [s.w / KHUNG.so / BAC.length, s.h],
           so_khung: KHUNG.so * BAC.length,
           dong_tac: BAC.map(({ bac }, i) => ({ ten: `Bậc ${bac} (${TEN_BAC[i]})`, khung: KHUNG.so, ms: 70, lap: true })), // prettier-ignore
           ngay: NGAY,
