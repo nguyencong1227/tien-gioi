@@ -1,4 +1,4 @@
-// Kiểu tóc 9-14 và khuôn mặt 7-12 (QUYET_DINH_M3 mục 96.4, #2003): lô tuỳ biến nhân vật CHỜ DUYỆT, CHƯA vào gói game.
+// Kiểu tóc 9-14 và khuôn mặt 7-12 (QUYET_DINH_M3 mục 96.4, #2003): lô tuỳ biến nhân vật, đã duyệt 25/12/2026 và vào gói game (#2845).
 // Để RIÊNG khỏi `TOC` / `MAT` vì hai bảng đó phải khớp từng mã với `COSMETICS`; khi món vào `shared/` thì dời dòng sang bảng kia.
 // Trường bảng như `TOC` / `MAT`; nét riêng vẽ bằng `sau` / `truoc` (tóc) và `them` (mặt), bút vẽ do bên gọi đưa vào.
 // `cho` = giới nên khai ở `for` của `COSMETICS`.
@@ -7,7 +7,7 @@ import { lerp, RAMP } from "./layers.mjs";
 const { HAIR, SUB, GOLD, LIP, WHITE } = RAMP;
 
 /** Hai bên trái / phải khi nhìn thẳng hoặc sau lưng. */
-const hai = (fn) => [-1, 1].forEach(fn);
+export const hai = (fn) => [-1, 1].forEach(fn);
 
 /** Vòng tóc rỗng (vân kế): bầu dục khoét lòng, sáng ở trên-trái. */
 function vong(k, u, v, rx, ry, d) {
@@ -23,7 +23,7 @@ function vong(k, u, v, rx, ry, d) {
     }
 }
 /** Hoa cài tóc năm điểm, nhuỵ vàng. */
-function hoa({ L, T, R }, u, v, d) {
+export function hoa({ L, T, R }, u, v, d) {
   const [x, y] = [Math.round(T.ox + u * R), Math.round(T.oy + v * R)];
   for (const [i, j] of [
     [-1, 0],
@@ -53,7 +53,7 @@ function bim(k, us, d, sway) {
   }
 }
 /** Lọn tóc tua lên từ đỉnh đầu: [góc gốc, độ dài] theo độ, 0 = thẳng lên. */
-function tua(k, ds, d) {
+export function tua(k, ds, d) {
   for (const [g, dai] of ds) {
     const a = (g * Math.PI) / 180;
     const p = (r, lech = 0) => [Math.sin(a) * r + lech, -Math.cos(a) * r];

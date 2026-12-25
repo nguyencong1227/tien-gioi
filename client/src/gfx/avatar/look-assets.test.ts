@@ -54,7 +54,7 @@ describe("artCode / layerFilesOf", () => {
     expect(artCode(7, [])).toBe(1);
   });
 
-  it("mẫu L0: đủ bảy lớp, tên tệp đúng quy ước của I (thân / hài / y phục riêng giới; tóc, mặt, kiếm dùng chung); tóc 1..8 và mặt 1..6 CÓ hình (#2001), mã ngoài danh sách về mục đầu", () => {
+  it("mẫu L0: đủ bảy lớp, tên tệp đúng quy ước của I (thân / hài / y phục riêng giới; tóc, mặt, kiếm dùng chung); tóc 1..14 và mặt 1..12 CÓ hình (#2001, #2845), mã ngoài danh sách về mục đầu", () => {
     const m = AVATAR_ART_L0;
     expect(layerFilesOf(spec({ hair: 5, face: 4 }, "nu"), m)).toEqual({
       body: "body-nu.png",
@@ -65,9 +65,9 @@ describe("artCode / layerFilesOf", () => {
       face: "face-4.png",
       weapon: "weapon-1.png",
     });
-    expect(m.hair).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
-    expect(m.face).toEqual([1, 2, 3, 4, 5, 6]);
-    const out = layerFilesOf(spec({ hair: 9, face: 7 }, "nam"), m);
+    expect(m.hair).toEqual(Array.from({ length: 14 }, (_, i) => i + 1));
+    expect(m.face).toEqual(Array.from({ length: 12 }, (_, i) => i + 1));
+    const out = layerFilesOf(spec({ hair: 15, face: 13 }, "nam"), m);
     expect([out.hairBack, out.hairFront, out.face]).toEqual([
       "hair-1-back.png",
       "hair-1-front.png",
@@ -100,10 +100,10 @@ describe("artCode / layerFilesOf", () => {
 describe("avatarLookKey", () => {
   it("cùng hình + cùng màu -> CÙNG khoá, kể cả khi mã tóc / mặt khác nhau nhưng đều chưa có hình; mã CÓ hình khác nhau -> khoá KHÁC", () => {
     expect(avatarLookKey(spec({ hair: 1, face: 1 }), AVATAR_ART_L0)).toBe(
-      avatarLookKey(spec({ hair: 9, face: 7 }), AVATAR_ART_L0),
+      avatarLookKey(spec({ hair: 15, face: 13 }), AVATAR_ART_L0),
     );
     expect(avatarLookKey(spec({ hair: 1, face: 1 }), AVATAR_ART_L0)).toBe(
-      avatarLookKey(spec({ hair: 99, face: 12 }), AVATAR_ART_L0),
+      avatarLookKey(spec({ hair: 99, face: 99 }), AVATAR_ART_L0),
     );
     expect(avatarLookKey(spec({ hair: 2, face: 1 }), AVATAR_ART_L0)).not.toBe(
       avatarLookKey(spec({ hair: 3, face: 1 }), AVATAR_ART_L0),
@@ -175,7 +175,7 @@ describe("hài theo mã ngoại trang `boots` (#2001: mã 3 = hài Xích Mãng, 
 
 describe("áo choàng (lớp `cloak`, ô ngoại trang `cloak`; B, 23/12)", () => {
   const withCloak: AvatarArtManifest = { ...AVATAR_ART_L0, cloak: [2, 3] };
-  /** Gói CHƯA có áo choàng nào (gói L0 thật khai `cloak: [2, 3]` từ khi I chép bốn tờ vào game). */
+  /** Gói CHƯA có áo choàng nào (gói L0 thật khai `cloak: [2, 3, 4]` từ khi I chép bốn tờ vào game). */
   const noCloak: AvatarArtManifest = { ...AVATAR_ART_L0, cloak: undefined };
 
   it("mặc áo choàng CÓ hình: thêm lớp `cloak` = `cloak-<mã>-<giới>.png` (riêng giới); mọi lớp khác giữ nguyên", () => {
@@ -230,8 +230,9 @@ describe("áo choàng (lớp `cloak`, ô ngoại trang `cloak`; B, 23/12)", () =
     );
   });
 
-  it("gói L0 thật khai `cloak: [2, 3]` (đủ tờ ở game: `goi-avatar-game.test.ts`): mặc áo choàng 2 / 3 thì có lớp `cloak` + bảng nhuộm riêng", () => {
-    expect([...(AVATAR_ART_L0.cloak ?? [])]).toEqual([2, 3]);
+  it("gói L0 thật khai `cloak: [2, 3, 4]` (đủ tờ ở game: `goi-avatar-game.test.ts`): mặc áo choàng 2 / 3 / 4 thì có lớp `cloak` + bảng nhuộm riêng", () => {
+    expect([...(AVATAR_ART_L0.cloak ?? [])]).toEqual([2, 3, 4]);
+    expect(layerFilesOf(spec({ cloak: 4 }), AVATAR_ART_L0).cloak).toBe("cloak-4-nam.png");
     expect(layerFilesOf(spec({ cloak: 3 }, "nu"), AVATAR_ART_L0).cloak).toBe("cloak-3-nu.png");
     expect(layerPalettesOf(spec({ cloak: 2 }), AVATAR_ART_L0).cloak!.main).toEqual(
       rampOf(CLOAK_COLORS[2]![0]),
@@ -285,6 +286,16 @@ describe("layerPalettesOf / robeDefaults", () => {
   });
 });
 
+/** Hình đã duyệt vào gói TRƯỚC bảng `COSMETICS` (#2845; K thêm món ở #2003): mã chưa có món thì `displayLook` bỏ, không ai mặc được. Thêm món rồi thì xoá mã khỏi đây cũng được, không bắt buộc. */
+const CHO_MON: Record<string, readonly number[]> = {
+  outfit: [6, 7, 8, 9, 10, 11, 12],
+  cloak: [4],
+  weaponSkin: [5, 6, 7],
+};
+const coMon = (slot: string, code: string) =>
+  COSMETICS.some((c) => c.slot === slot && c.code === Number(code)) ||
+  CHO_MON[slot]!.includes(Number(code));
+
 // ---- Y phục: theo BẬC áo bào và theo MÃ ngoại trang `outfit` (#2542 PR 2, B 24/12) ----
 const BO_DU: AvatarArtManifest = { ...AVATAR_ART_L0, outfitCodes: [3, 4, 5] };
 const outfitOf = (s: AvatarLookSpec, m: AvatarArtManifest = BO_DU) => layerFilesOf(s, m).outfit;
@@ -295,6 +306,8 @@ const withBac = (bac: number | undefined, over: Partial<Look> = {}, g: "nam" | "
 
 describe("bảng y phục khớp công cụ sinh hình của I", () => {
   let compose: { OUTFIT_BAC: string[]; Y_PHUC_MAU: Record<number, number[]> };
+  let shop: { SHOP_MAU: Record<"outfit" | "cloak" | "weaponSkin", Record<number, number[]>> };
+  let khoiDau: { OUTFITS_KD_MAU: Record<number, number[]> };
   let aoChoang: { CHOANG_MAU: Record<number, number[]> };
   let kiem: { KIEM: Record<string, unknown>; KIEM_MAU: Record<number, number[]> };
   let mu: { MU: Record<string, { id: string }>; MU_MAU: Record<number, number[]> };
@@ -309,6 +322,12 @@ describe("bảng y phục khớp công cụ sinh hình của I", () => {
     aoChoang = (await import(
       fileURLToPath(new URL("../../../scripts/avatar/ao-choang.mjs", import.meta.url))
     )) as typeof aoChoang;
+    shop = (await import(
+      fileURLToPath(new URL("../../../scripts/avatar/shop.mjs", import.meta.url))
+    )) as typeof shop;
+    khoiDau = (await import(
+      fileURLToPath(new URL("../../../scripts/avatar/do-khoi-dau.mjs", import.meta.url))
+    )) as typeof khoiDau;
     kiem = (await import(
       fileURLToPath(new URL("../../../scripts/avatar/kiem.mjs", import.meta.url))
     )) as typeof kiem;
@@ -334,13 +353,18 @@ describe("bảng y phục khớp công cụ sinh hình của I", () => {
       expect([...HAT_COLORS[Number(code)]!], code).toEqual(pair);
   });
 
-  it("`WEAPON_SKIN_COLORS` giống `KIEM_MAU` của kiem.mjs; `weapon` (mã) = kiếm mẫu + mã ngoại trang; `weaponItems` = mọi vũ khí có hình của I", () => {
-    expect(Object.keys(WEAPON_SKIN_COLORS).sort()).toEqual(Object.keys(kiem.KIEM_MAU).sort());
-    for (const [code, pair] of Object.entries(kiem.KIEM_MAU))
+  it("`WEAPON_SKIN_COLORS` giống `KIEM_MAU` của kiem.mjs + `SHOP_MAU` của shop.mjs; `weapon` (mã) = kiếm mẫu + mã ngoại trang; `weaponItems` = mọi vũ khí có hình của I", () => {
+    const mau = { ...kiem.KIEM_MAU, ...shop.SHOP_MAU.weaponSkin };
+    expect(Object.keys(WEAPON_SKIN_COLORS).sort()).toEqual(Object.keys(mau).sort());
+    for (const [code, pair] of Object.entries(mau))
       expect([...WEAPON_SKIN_COLORS[Number(code)]!], code).toEqual(pair);
     const khoa = Object.keys(kiem.KIEM);
     expect([...AVATAR_ART_L0.weapon].map(String).sort()).toEqual(
-      ["1", ...khoa.filter((k) => /^\d+$/.test(k))].sort(),
+      [
+        "1",
+        ...khoa.filter((k) => /^\d+$/.test(k)),
+        ...Object.keys(shop.SHOP_MAU.weaponSkin),
+      ].sort(),
     );
     expect([...(AVATAR_ART_L0.weaponItems ?? [])].sort()).toEqual(
       khoa.filter((k) => !/^\d+$/.test(k)).sort(),
@@ -349,33 +373,28 @@ describe("bảng y phục khớp công cụ sinh hình của I", () => {
 
   it("MỌI mã trong `WEAPON_SKIN_COLORS` là mã ngoại trang `weaponSkin` thật của `COSMETICS`", () => {
     for (const code of Object.keys(WEAPON_SKIN_COLORS))
-      expect(
-        COSMETICS.some((c) => c.slot === "weaponSkin" && c.code === Number(code)),
-        code,
-      ).toBe(true);
+      expect(coMon("weaponSkin", code), code).toBe(true);
   });
 
-  it("`CLOAK_COLORS` giống `CHOANG_MAU` của ao-choang.mjs (màu áo choàng ngoại trang)", () => {
-    expect(Object.keys(CLOAK_COLORS).sort()).toEqual(Object.keys(aoChoang.CHOANG_MAU).sort());
-    for (const [code, pair] of Object.entries(aoChoang.CHOANG_MAU))
+  it("`CLOAK_COLORS` giống `CHOANG_MAU` của ao-choang.mjs + `SHOP_MAU` của shop.mjs (màu áo choàng ngoại trang)", () => {
+    const mau = { ...aoChoang.CHOANG_MAU, ...shop.SHOP_MAU.cloak };
+    expect(Object.keys(CLOAK_COLORS).sort()).toEqual(Object.keys(mau).sort());
+    for (const [code, pair] of Object.entries(mau))
       expect([...CLOAK_COLORS[Number(code)]!], code).toEqual(pair);
   });
 
   it("MỌI mã trong `CLOAK_COLORS` là mã áo choàng thật của `COSMETICS` (ô cloak)", () => {
-    for (const code of Object.keys(CLOAK_COLORS))
-      expect(
-        COSMETICS.some((c) => c.slot === "cloak" && c.code === Number(code)),
-        code,
-      ).toBe(true);
+    for (const code of Object.keys(CLOAK_COLORS)) expect(coMon("cloak", code), code).toBe(true);
   });
 
   it("`OUTFIT_BAC` giống `OUTFIT_BAC` của compose.mjs (cùng id, cùng thứ tự bậc)", () => {
     expect([...OUTFIT_BAC]).toEqual(compose.OUTFIT_BAC);
   });
 
-  it("`OUTFIT_COLORS` giống `Y_PHUC_MAU` của compose.mjs (màu gốc áo ngoại trang)", () => {
-    expect(Object.keys(OUTFIT_COLORS).sort()).toEqual(Object.keys(compose.Y_PHUC_MAU).sort());
-    for (const [code, pair] of Object.entries(compose.Y_PHUC_MAU))
+  it("`OUTFIT_COLORS` giống `Y_PHUC_MAU` của compose.mjs + `SHOP_MAU` + `OUTFITS_KD_MAU` (màu gốc áo ngoại trang)", () => {
+    const mau = { ...compose.Y_PHUC_MAU, ...shop.SHOP_MAU.outfit, ...khoiDau.OUTFITS_KD_MAU };
+    expect(Object.keys(OUTFIT_COLORS).sort()).toEqual(Object.keys(mau).sort());
+    for (const [code, pair] of Object.entries(mau))
       expect([...OUTFIT_COLORS[Number(code)]!], code).toEqual(pair);
   });
 });
@@ -458,10 +477,11 @@ describe("layerFilesOf: ô y phục theo bậc áo bào và theo mã ngoại tra
           );
   });
 
-  it("mã ngoại trang CHƯA có hình (0, 1, 2, 6, rác) hoặc bộ hình không khai `outfitCodes` -> bộ theo bậc; gói L0 khai đủ ba mã có tờ", () => {
+  it("mã ngoại trang CHƯA có hình (0, 1, 2, 6, rác) hoặc bộ hình không khai `outfitCodes` -> bộ theo bậc; gói L0 khai đủ mười mã có tờ", () => {
     for (const v of [0, 1, 2, 6, 99, -3, 2.5, NaN])
       expect(outfitOf(withBac(2, { outfit: v })), String(v)).toBe("outfit-phap_y-nam.png");
-    expect(AVATAR_ART_L0.outfitCodes).toEqual([3, 4, 5]);
+    expect(AVATAR_ART_L0.outfitCodes).toEqual([3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    expect(outfitOf(withBac(2, { outfit: 12 }, "nu"), AVATAR_ART_L0)).toBe("outfit-12-nu.png");
     expect(outfitOf(withBac(2, { outfit: 3 }), AVATAR_ART_L0)).toBe("outfit-3-nam.png");
     expect(outfitOf(withBac(2, { outfit: 3 }), { ...AVATAR_ART_L0, outfitCodes: undefined })).toBe(
       "outfit-phap_y-nam.png",
@@ -518,11 +538,7 @@ describe("avatarLookKey / layerPalettesOf theo y phục", () => {
   });
 
   it("MỌI mã trong `OUTFIT_COLORS` là mã áo ngoại trang thật của `COSMETICS` (ô outfit)", () => {
-    for (const code of Object.keys(OUTFIT_COLORS))
-      expect(
-        COSMETICS.some((c) => c.slot === "outfit" && c.code === Number(code)),
-        code,
-      ).toBe(true);
+    for (const code of Object.keys(OUTFIT_COLORS)) expect(coMon("outfit", code), code).toBe(true);
   });
 });
 
@@ -585,14 +601,18 @@ describe("weaponArtOf / layerFilesOf / layerPalettesOf: kiếm", () => {
       expect(weaponArtOf(withW(id), m), id).toEqual({ key: "1" });
   });
 
-  it("ngoại trang `weaponSkin` CÓ hình (mã 4) THẮNG vũ khí trang bị, màu theo `WEAPON_SKIN_COLORS`; mã chưa có hình / rác thì theo vũ khí", () => {
+  it("ngoại trang `weaponSkin` CÓ hình (mã 4..7) THẮNG vũ khí trang bị, màu theo `WEAPON_SKIN_COLORS`; mã chưa có hình / rác thì theo vũ khí", () => {
     const a = weaponArtOf(withW("han_vu_kiem", { weaponSkin: 4 }), AVATAR_ART_L0);
     expect(a.key).toBe("4");
     expect([...a.colors!]).toEqual([...WEAPON_SKIN_COLORS[4]!]);
     expect(layerFilesOf(withW(undefined, { weaponSkin: 4 }), AVATAR_ART_L0).weapon).toBe(
       "weapon-4.png",
     );
-    for (const v of [0, 1, 2, 5, 99, -4, 4.5, NaN])
+    for (const ma of [5, 6, 7]) {
+      const b = weaponArtOf(withW("han_vu_kiem", { weaponSkin: ma }), AVATAR_ART_L0);
+      expect([b.key, ...b.colors!]).toEqual([String(ma), ...WEAPON_SKIN_COLORS[ma]!]);
+    }
+    for (const v of [0, 1, 2, 8, 99, -4, 4.5, NaN])
       expect(
         weaponArtOf(withW("han_vu_kiem", { weaponSkin: v }), AVATAR_ART_L0).key,
         String(v),

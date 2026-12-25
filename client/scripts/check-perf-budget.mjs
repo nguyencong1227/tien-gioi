@@ -1084,6 +1084,19 @@ export function checkWorstCaseTextureMemoryByTier({
 }
 
 /**
+ * Byte texture phát sinh lúc chạy theo bậc: trang ghép ngoại hình + các mảnh nền bản đồ tự nhiên (`static.ground.maxMbByTier`, mục 100).
+ * @param {Record<string, number>} pageBytesByTier
+ * @param {Record<string, number>} [groundMbByTier]
+ * @returns {Record<string, number>}
+ */
+export function runtimeTextureBytesByTier(pageBytesByTier, groundMbByTier = {}) {
+  const out = {};
+  for (const tier of ["low", "mid", "high", "ultra"])
+    out[tier] = (pageBytesByTier[tier] ?? 0) + (groundMbByTier[tier] ?? 0) * 1024 * 1024;
+  return out;
+}
+
+/**
  * Kiểm tra toàn bộ ngân sách tĩnh so với perf-budget.json
  * @param {{ budgetPath?: string, distDir?: string, assetsDir?: string, packsDir?: string, manifestPath?: string, motionListPath?: string }} [opts]
  * @returns {{ ok: boolean, bundle: any, totalJs: any, atlas: any, texture: any, packs: any, worstCaseTexture: any, errors: string[], warnings: string[] }}
@@ -1210,11 +1223,12 @@ export function checkPerfBudget(opts = {}) {
     high: staticLimits.high ?? runtimeTiers.high?.maxTextureMemoryMb ?? 256,
     ultra: staticLimits.ultra ?? runtimeTiers.ultra?.maxTextureMemoryMb ?? 512,
   };
+  const groundMbByTier = budget.static.ground?.maxMbByTier ?? {};
   const worstCaseTexture = checkWorstCaseTextureMemoryByTier({
     staticTextureBytes: texture.totalBytes,
     packs: packs.packs,
     tierLimits,
-    tierExtraBytes: avatar.pageBytesByTier,
+    tierExtraBytes: runtimeTextureBytesByTier(avatar.pageBytesByTier, groundMbByTier),
     motionPacks: readMotionPackList(motionListPath),
   });
   if (!worstCaseTexture.ok) {
@@ -1230,6 +1244,7 @@ export function checkPerfBudget(opts = {}) {
     texture: { ...texture, limitMb: textureLimitMb, ok: textureOk },
     avatar,
     packs,
+    groundMbByTier,
     worstCaseTexture,
     errors,
     warnings,
@@ -1337,7 +1352,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.log(`\n5. Bộ nhớ Texture ca xấu nhất theo bậc đồ hoạ (Worst-case VRAM):`);
     for (const [tier, r] of Object.entries(res.worstCaseTexture.tiers)) {
       console.log(
-        `   ${r.ok ? "✓" : "✗"} Bậc ${tier}: ${r.totalMb} MB (Tĩnh: ${r.staticMb} MB + Gói: ${r.packMb} MB + Trang ghép ngoại hình: ${((res.avatar.pageBytesByTier[tier] ?? 0) / 1048576).toFixed(2)} MB) / Ngân sách: <= ${r.limitMb} MB`,
+        `   ${r.ok ? "✓" : "✗"} Bậc ${tier}: ${r.totalMb} MB (Tĩnh: ${r.staticMb} MB + Gói: ${r.packMb} MB + Trang ghép ngoại hình: ${((res.avatar.pageBytesByTier[tier] ?? 0) / 1048576).toFixed(2)} MB + Nền tự nhiên: ${res.groundMbByTier[tier] ?? 0} MB) / Ngân sách: <= ${r.limitMb} MB`,
       );
     }
 

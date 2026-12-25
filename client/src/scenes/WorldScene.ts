@@ -1041,6 +1041,7 @@ export class WorldScene extends Phaser.Scene {
       this.applyLight();
       this.applyFog();
       this.syncMotionTier();
+      this.ground?.setHalf(getQuality().tier === "low");
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off("resize", this.applyCameraFrame, this);
@@ -1688,7 +1689,7 @@ export class WorldScene extends Phaser.Scene {
     void import("../gfx/ground/ground-pack")
       .then(({ createGround }) => {
         if (seq !== this.groundSeq || !this.sys.isActive()) return;
-        this.ground = createGround(this, this.map, artId) ?? undefined;
+        this.ground = createGround(this, this.map, artId, getQuality().tier === "low") ?? undefined;
       })
       .catch(() => {});
   }

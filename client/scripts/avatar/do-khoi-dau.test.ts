@@ -47,7 +47,7 @@ const moiKhung = (fn: (g: string, d: string, a: string, f: number) => void) => {
 };
 
 describe("bộ khởi đầu: y phục 9-12, hài 7-9", () => {
-  it("mã nối tiếp mười món shop, chưa có trong `COSMETICS`, mỗi món một cặp màu", () => {
+  it("mã nối tiếp mười món shop, mỗi món một cặp màu; `COSMETICS` có đủ y phục đúng id + giới, CHƯA có hài (chờ duyệt)", () => {
     expect(MA_OUTFIT_KD).toEqual(["9", "10", "11", "12"].sort((a, b) => +a - +b));
     expect(MA_HAI_KD).toEqual(["7", "8", "9"]);
     expect(Object.keys(OUTFITS_KD_MAU)).toEqual(MA_OUTFIT_KD);
@@ -58,10 +58,14 @@ describe("bộ khởi đầu: y phục 9-12, hài 7-9", () => {
     ] as const)
       for (const m of ma) {
         expect(cu).not.toContain(m);
-        expect(COSMETICS.some((c) => c.slot === o && String(c.code) === m)).toBe(false);
+        const c = COSMETICS.find((k) => k.slot === o && String(k.code) === m);
+        const d = (OUTFITS_KD as any)[m];
+        expect(c && [c.id, c.for], `${o} ${m}`).toEqual(o === "outfit" ? [d.id, d.cho] : undefined);
       }
-    const id = [...Object.values(OUTFITS_KD), ...Object.values(HAI_KD)].map((d: any) => d.id);
-    expect(new Set([...id, ...COSMETICS.map((c) => c.id)]).size).toBe(id.length + COSMETICS.length);
+    const hai = Object.values(HAI_KD).map((d: any) => d.id);
+    expect(new Set([...hai, ...COSMETICS.map((c) => c.id)]).size).toBe(
+      hai.length + COSMETICS.length,
+    );
   });
 
   it.each(CO)(
@@ -221,7 +225,7 @@ describe("thẻ duyệt và tệp sinh", () => {
     }
   });
 
-  it("tờ lớp và thẻ đã commit đúng bằng đầu ra của mã; gói game chưa có tệp nào của lô", () => {
+  it("tờ lớp và thẻ đã commit đúng bằng đầu ra của mã; gói game có đúng y phục đã duyệt, chưa có hài (#2845)", () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "khoi-dau-"));
     try {
       writeKhoiDau(path.join(dir, "lop"));
@@ -235,7 +239,9 @@ describe("thẻ duyệt và tệp sinh", () => {
             fs.readFileSync(path.join(b, f)).equals(fs.readFileSync(path.join(a, f))),
             `${S.id}/${f} lệch: chạy node client/scripts/avatar/gen-avatar.mjs`,
           ).toBe(true);
-          expect(fs.existsSync(repo(`client/public/assets/avatar/${S.id}/${f}`)), f).toBe(false);
+          expect(fs.existsSync(repo(`client/public/assets/avatar/${S.id}/${f}`)), f).toBe(
+            S.id === "40x52" && !f.startsWith("boots-"),
+          );
         }
       }
       writeDoTuLam(dir);
