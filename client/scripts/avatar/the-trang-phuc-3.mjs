@@ -43,7 +43,7 @@ const TA = {
   },
   HAI: {
     12: "guốc gỗ quai đỏ, tất trắng",
-    13: "ống sắt ba đốt, gờ và mũi bọc vàng",
+    13: "ống sắt từng đốt, cổ và mũi bọc đồng",
   },
 };
 

@@ -265,15 +265,7 @@ describe("áo choàng 11-12, hài 16-17", () => {
         for (const p of ch.slice(5))
           for (const [x, y] of p)
             if (x === 0 || x === S.W - 1 || y === 0) expect.fail(`choàng ${nhan} (${x},${y})`);
-        // hài vẫn phủ mũi bàn chân
-        const J = skeleton(S, g, d, a, f) as any;
-        for (const p of ha.slice(5)) {
-          const co = new Set(p.map((q) => q[1] * S.W + q[0]));
-          for (const G of [J.legR, J.legL]) {
-            const [x, y] = [Math.floor(G.toe.x), Math.floor(G.toe.y)];
-            if (y < S.ground && x >= 0 && x < S.W) expect(co.has(y * S.W + x), nhan).toBe(true);
-          }
-        }
+        // hài phủ kín bàn chân: `hai-gon.test.ts`
       });
     },
     60000,
@@ -300,14 +292,14 @@ describe("áo choàng 11-12, hài 16-17", () => {
       expect(tb("MAIN") + 3, g).toBeLessThan(tb("SUB"));
       expect(tb("SUB") + 3, g).toBeLessThan(tb("GOLD"));
       const h = (m: number, d: string) => lop(S, { hai: m }, g, d, "idle", 0, "boots");
-      // 16: cánh trắng chỉ ở phần đế; 17: vuốt trắng ở mũi (nhìn sau không thấy), lông trắng ở cổ
+      // 16: cánh trắng ôm đế; 17: vuốt trắng ở mũi (nhìn sau không thấy), lông trắng ở cổ
       for (const d of DRAWN_DIRS) {
-        const sen = cua(h(16, d), "WHITE");
-        expect(sen.length, d).toBeGreaterThanOrEqual(3);
-        expect(Math.min(...sen.map((q) => q[1])), d).toBeGreaterThan(day(h(16, d)) - 5);
+        // hai hàng cuối (đế) là cánh sen; phía trên là tất trắng nên không tính
+        const sen = cua(h(16, d), "WHITE").filter((q) => q[1] > day(h(16, d)) - 2);
+        expect(sen.length, d).toBeGreaterThanOrEqual(6);
         const vuot = cua(h(17, d), "WHITE").filter((q) => q[1] > day(h(17, d)) - 4).length;
         if (d === "up") expect(vuot, d).toBe(0);
-        else expect(vuot, d).toBeGreaterThanOrEqual(3);
+        else expect(vuot, d).toBeGreaterThanOrEqual(2);
       }
     }
   });

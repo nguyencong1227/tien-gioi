@@ -249,15 +249,7 @@ describe("áo choàng 9-10, hài 14-15", () => {
         for (const p of ch.slice(3))
           for (const [x, y] of p)
             if (x === 0 || x === S.W - 1 || y === 0) expect.fail(`choàng ${nhan} (${x},${y})`);
-        // hài vẫn phủ mũi bàn chân
-        const J = skeleton(S, g, d, a, f) as any;
-        for (const p of ha.slice(3)) {
-          const co = new Set(p.map((q) => q[1] * S.W + q[0]));
-          for (const G of [J.legR, J.legL]) {
-            const [x, y] = [Math.floor(G.toe.x), Math.floor(G.toe.y)];
-            if (y < S.ground && x >= 0 && x < S.W) expect(co.has(y * S.W + x), nhan).toBe(true);
-          }
-        }
+        // hài phủ kín bàn chân: `hai-gon.test.ts`
       });
     },
     60000,

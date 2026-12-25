@@ -502,45 +502,12 @@ export const CHOANG_TP4 = {
 };
 export const CHOANG_TP4_MAU = { 9: [0x1f7a78, 0x3458b0], 10: [0xd4dae2, 0x343a4c] };
 
+// Hình ở `hai-gon.mjs` (khuôn điểm ảnh, mục 106 điểm 6); bảng này chỉ giữ tên, mã và giới.
 export const HAI_TP4 = {
-  // hài lụa mũi cong đính bông tua tròn
-  14: {
-    ten: "Hài tua cầu",
-    id: "boots_tua_cau",
-    cho: "nu",
-    co: 1.7,
-    no: 0.25,
-    vien: 1,
-    mui: true,
-    venh: 1.4,
-    ve(L, S, J, { G, part }) {
-      const [x, y] = [Math.round(G.toe.x), Math.round(G.toe.y - 1)];
-      for (const [i, j, t] of [[-1, -1, 0], [0, -1, 0], [-1, 0, 1], [0, 0, 1], [1, 0, 2], [0, 1, 2]]) L.decal(x + i, y + j, WHITE, part, t); // prettier-ignore
-      L.decal(x, y, GOLD, part, 0);
-    },
-  },
-  // ủng sẫm, lửa liếm từ đế lên cổ ủng
-  15: {
-    ten: "Liệt diễm ngoa",
-    id: "boots_liet_diem",
-    cho: "chung",
-    co: 1.3,
-    no: 0.6,
-    vien: 1.3,
-    ve(L, S, J, { G, part }) {
-      const day = S.ground - 1;
-      const c = Math.round(G.ankle.x);
-      qua(L, [part], (x, y, p) => {
-        const cao = [4, 1, 3, 5, 2, 3][du(x - c, 6)];
-        const h = day - y;
-        if (h > cao) return;
-        if (h < cao * 0.35) L.decal(x, y, GOLD, p, 0);
-        else L.decal(x, y, SUB, p, h > cao - 1 ? 1 : 0);
-      });
-    },
-  },
+  14: { ten: "Hài tua cầu", id: "boots_tua_cau", cho: "nu" },
+  15: { ten: "Liệt diễm ngoa", id: "boots_liet_diem", cho: "chung" },
 };
-export const HAI_TP4_MAU = { 14: [0xc94a68, 0xe6b4c0], 15: [0x3a3038, 0xe0582c] };
+export const HAI_TP4_MAU = { 14: [0x8c4a5c, 0xb8949c], 15: [0x40363c, 0xb0502e] };
 
 export const MA_OUTFIT_TP4 = Object.keys(OUTFITS_TP4);
 export const MA_MU_TP4 = Object.keys(MU_TP4);
