@@ -33,6 +33,7 @@ const TEP = { default: "thuong", pointer: "bam", "not-allowed": "cam" } as const
 
 describe("con trỏ kiếm ngọc trong game (UI-05, #2840)", () => {
   it("ba tệp assets/cursor/*.png: 32x32 và KHỚP TỪNG ĐIỂM với hình đã duyệt do `veConTro` vẽ", async () => {
+    // @ts-expect-error mô-đun .mjs của kịch bản không có tệp khai báo kiểu
     const ui = (await import("../scripts/giao-dien/ui.mjs")) as unknown as {
       CON_TRO: { w: number; h: number; diem: [number, number] };
       KHUNG_CON_TRO: (keyof typeof TEP)[];
@@ -48,6 +49,7 @@ describe("con trỏ kiếm ngọc trong game (UI-05, #2840)", () => {
   });
 
   it("điểm bấm trong CSS (`1 1`) = `CON_TRO.diem` ở CẢ ba biến, và biến chỉ được định nghĩa trong khối `@media (hover: hover) and (pointer: fine)`", async () => {
+    // @ts-expect-error mô-đun .mjs của kịch bản không có tệp khai báo kiểu
     const ui = (await import("../scripts/giao-dien/ui.mjs")) as unknown as {
       CON_TRO: { diem: [number, number] };
     };
