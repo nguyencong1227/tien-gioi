@@ -36,6 +36,8 @@ import {
   Y_PHUC_NT,
 } from "./gen-avatar.mjs";
 import { CHOANG_MAU, choangLayer, MA_CHOANG } from "./ao-choang.mjs";
+import { MA_MAT_MOI, MA_TOC_MOI } from "./dau-moi.mjs";
+import { MA_OUTFIT_KD } from "./do-khoi-dau.mjs";
 import { MA_AO_TB } from "./ao-trang-bi.mjs";
 import { MA_AO_TB2 } from "./ao-trang-bi-2.mjs";
 import { MA_HAI_KD, MA_OUTFIT_KD } from "./do-khoi-dau.mjs";
@@ -600,7 +602,7 @@ describe("kiểu tóc (L3, #2001)", () => {
 
   it("có hình cho ĐÚNG mọi mã ô `hair` của shared", () => {
     const ma = COSMETICS.filter((c) => c.slot === "hair").map((c) => c.code);
-    expect(MA_TOC).toEqual([...ma].sort((a, b) => a - b));
+    expect([...MA_TOC, ...MA_TOC_MOI]).toEqual([...ma].sort((a, b) => a - b));
   });
 
   it.each(SZ.map((s) => [s.id, s]))(
@@ -701,7 +703,7 @@ describe("khuôn mặt (L3, #2001) + cột nhắm mắt (#2002)", () => {
 
   it("có hình cho ĐÚNG mọi mã ô `face` của shared; mặt 1 mở mắt giữ nguyên mẫu L0", () => {
     const ma = COSMETICS.filter((c) => c.slot === "face").map((c) => c.code);
-    expect(MA_MAT).toEqual([...ma].sort((a, b) => a - b));
+    expect([...MA_MAT, ...MA_MAT_MOI]).toEqual([...ma].sort((a, b) => a - b));
     for (const S of SZ)
       for (const d of DRAWN_DIRS)
         expect(key(matTile(S, d, 0, 1).paint() as Img)).toBe(key(faceTile(S, d).paint() as Img));
@@ -874,8 +876,10 @@ describe("kiếm theo vũ khí đang cầm + ngoại trang (L3, #2001)", () => {
     const vk = Object.values(ITEM_BY_ID).filter((i) => i.equip?.slot === "weapon");
     const nt = COSMETICS.filter((c) => c.slot === "weaponSkin").map((c) => String(c.code));
     expect(vk.length).toBeGreaterThan(0);
-    expect([...MA_KIEM].sort()).toEqual(["1", ...nt, ...vk.map((i) => i.id)].sort());
-    expect(Object.keys(KIEM_MAU).sort()).toEqual([...nt].sort());
+    expect([...MA_KIEM, ...MA_SHOP.weaponSkin!].sort()).toEqual(
+      ["1", ...nt, ...vk.map((i) => i.id)].sort(),
+    );
+    expect([...Object.keys(KIEM_MAU), ...MA_SHOP.weaponSkin!].sort()).toEqual([...nt].sort());
     for (const S of SZ)
       for (let a = 0; a < 8; a++)
         expect(key(kiemTile(S, a, "1").paint() as Img)).toBe(key(weaponTile(S, a).paint() as Img));
@@ -1143,7 +1147,7 @@ describe("y phục ngoại trang (L3, #2001)", () => {
 
   it("đủ mọi mã ô `outfit` của shared, mỗi mã một bảng số + một cặp màu; không trùng khoá với y phục theo bậc", () => {
     const ma = COSMETICS.filter((c) => c.slot === "outfit").map((c) => String(c.code));
-    expect(ma.sort()).toEqual([...Y_PHUC_NT].sort());
+    expect(ma.sort()).toEqual([...Y_PHUC_NT, ...MA_SHOP.outfit!, ...MA_OUTFIT_KD].sort());
     expect(Object.keys(Y_PHUC_MAU)).toEqual(Y_PHUC_NT);
     for (const m of Y_PHUC_NT) expect(Object.keys(OUTFITS)).not.toContain(m);
   });
@@ -1237,7 +1241,7 @@ describe("áo choàng ngoại trang (L3, #2001)", () => {
 
   it("đủ mọi mã ô `cloak` của shared, mỗi mã một cặp màu; lớp nằm ngay trên áo, dưới mặt và tóc ở cả ba hướng", () => {
     const ma = COSMETICS.filter((c) => c.slot === "cloak").map((c) => String(c.code));
-    expect(ma.sort()).toEqual([...MA_CHOANG].sort());
+    expect(ma.sort()).toEqual([...MA_CHOANG, ...MA_SHOP.cloak!].sort());
     expect(Object.keys(CHOANG_MAU)).toEqual(MA_CHOANG);
     const S = SZ[1];
     for (const d of DRAWN_DIRS) {
