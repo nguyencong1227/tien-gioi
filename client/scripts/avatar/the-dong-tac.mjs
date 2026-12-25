@@ -1,11 +1,12 @@
-// Thẻ NV-06 .. NV-17 ở trang duyệt: ĐỘNG TÁC mới của nhân vật lớp khung 40x52 (`dong-tac.mjs`, #2832), trang chạy riêng từng động tác.
+// Thẻ NV-06 .. NV-22 ở trang duyệt: ĐỘNG TÁC mới của nhân vật lớp khung 40x52 (`dong-tac.mjs`, #2832), trang chạy riêng từng động tác.
 // `node client/scripts/avatar/the-dong-tac.mjs [thư mục tu-lam] [thư mục ảnh xem]`.
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath, URL } from "node:url";
 import { composeFrame, LOOKS, rampOf } from "./compose.mjs";
-import { DONG_TAC, NIEM, tuThe, VET_CHEM, VET_NIEM } from "./dong-tac.mjs";
+import { DONG_TAC, lechVet, NIEM, NIEM_CAO, tuThe, VET_CHEM, VET_NIEM } from "./dong-tac.mjs";
+import { gocCua } from "./ra-chieu.mjs";
 import { glowFx } from "./fx-glow.mjs";
 import { slamFx } from "./fx-slam.mjs";
 import { FX_KHUNG, fxLe, fxLeY, paintFx, slashFx } from "./fx-slash.mjs";
@@ -70,41 +71,77 @@ export const THE = {
   },
   cast_thrust: {
     ma: "NV-13",
-    ten: "niệm chú: đâm",
+    ten: "ra chiêu: đâm",
     cu: [4, 83],
-    chu_thich: "rút kiếm về hông, xoay người đâm thẳng, giữ rồi thu; vệt là FX-02 đã có",
-    chu_thich_cu: "nhảy thẳng từ rút kiếm sang đâm, vạt áo đứng yên",
+    chu_thich:
+      "ngồi thụt về chân sau rút kiếm, lao tới xoạc chân đâm thẳng, tay trái vung ra sau, dừng ở đỉnh đòn rồi thu",
+    chu_thich_cu: "chỉ tay nhúc nhích, thân đứng thẳng",
   },
   cast_slam: {
     ma: "NV-14",
-    ten: "niệm chú: bổ xuống đất",
+    ten: "ra chiêu: bổ xuống đất",
     cu: [4, 83],
     chu_thich:
-      "nhón người giơ kiếm quá đầu, bổ cắm xuống đất, khuỵu gối ghì rồi đứng dậy; vệt là FX-03 đã có",
-    chu_thich_cu: "nhảy thẳng từ giơ kiếm sang cắm đất, vạt áo đứng yên",
+      "nhún, bật khỏi đất vươn kiếm quá đầu, sụp một gối cắm kiếm xuống đất, ghì rồi đứng dậy",
+    chu_thich_cu: "chỉ tay nhúc nhích, thân đứng thẳng",
   },
   cast_sweep: {
     ma: "NV-15",
-    ten: "niệm chú: quét ngang",
+    ten: "ra chiêu: quét ngang",
     cu: [4, 83],
     chu_thich:
-      "vặn người lấy đà, quét ngang, tóc và vạt áo văng theo vòng xoay; vệt là FX-04 đã có",
-    chu_thich_cu: "không có nhịp chuyển, vạt áo đứng yên",
+      "xuống tấn rộng, vặn hẳn người về bên kiếm rồi dồn trọng tâm quét sang bên kia, vạt áo xoè theo",
+    chu_thich_cu: "chỉ tay nhúc nhích, thân đứng thẳng",
   },
   cast_raise: {
     ma: "NV-16",
-    ten: "niệm chú: giơ tay phóng",
+    ten: "ra chiêu: giơ tay phóng",
     cu: [4, 83],
-    chu_thich: "gom khí trước ngực, giơ tay, đẩy ra trước rồi thu; quầng sáng là FX-05 đã có",
-    chu_thich_cu: "tay nhảy từ ngực lên cao, vạt áo đứng yên",
+    chu_thich: "hạ người gom khí, bật dậy giơ tay lên trời, xoạc tấn dài đẩy chưởng ra trước",
+    chu_thich_cu: "chỉ tay nhúc nhích, thân đứng thẳng",
   },
   cast_channel: {
     ma: "NV-17",
-    ten: "niệm chú: kết ấn",
+    ten: "ra chiêu: kết ấn",
     cu: [4, 125],
     chu_thich:
-      "hai tay đưa lên chụm ấn, vận khí, tóc và vạt áo phất nhẹ rồi xả ấn; quầng sáng là FX-06 đã có",
-    chu_thich_cu: "hai tay nhảy vào thế ấn, tóc và vạt áo đứng yên",
+      "bước rộng, hai tay dang hết rồi vòng quá đầu, chụm ấn trong thế trung bình tấn, nhún hai nhịp dồn khí",
+    chu_thich_cu: "chỉ tay nhúc nhích, thân đứng thẳng",
+  },
+  cast_thrust_cao: {
+    ma: "NV-18",
+    ten: "chiêu bậc cao: phi thân đâm",
+    cu: [4, 83],
+    chu_thich: "bật khỏi đất, lao người giữa không trung đâm tới, đáp xoạc chân",
+    chu_thich_cu: "chiêu bậc cao dùng chung động tác với chiêu thường",
+  },
+  cast_slam_cao: {
+    ma: "NV-19",
+    ten: "chiêu bậc cao: tung mình giáng xuống",
+    cu: [4, 83],
+    chu_thich: "tung người lên cao ưỡn lưng, giáng thẳng xuống bằng hai gối, cắm kiếm",
+    chu_thich_cu: "chiêu bậc cao dùng chung động tác với chiêu thường",
+  },
+  cast_sweep_cao: {
+    ma: "NV-20",
+    ten: "chiêu bậc cao: quét xoay vòng",
+    cu: [4, 83],
+    chu_thich: "quét xong xoay trọn một vòng rời đất, thấy đủ bốn phía người",
+    chu_thich_cu: "chiêu bậc cao dùng chung động tác với chiêu thường",
+  },
+  cast_raise_cao: {
+    ma: "NV-21",
+    ten: "chiêu bậc cao: lơ lửng phóng",
+    cu: [4, 83],
+    chu_thich: "bay lên dang tay, dồn khí quá đầu rồi phóng từ trên không",
+    chu_thich_cu: "chiêu bậc cao dùng chung động tác với chiêu thường",
+  },
+  cast_channel_cao: {
+    ma: "NV-22",
+    ten: "chiêu bậc cao: toạ thiền giữa không trung",
+    cu: [4, 125],
+    chu_thich: "bay lên vòng tay, xếp bằng lơ lửng kết ấn, tóc và vạt áo bay",
+    chu_thich_cu: "chiêu bậc cao dùng chung động tác với chiêu thường",
   },
 };
 /** Vệt của từng đòn: `ve(hướng, khung cũ)`, `moi` = khung mới -> khung cũ, `cu` = các khung cũ có vệt. */
@@ -117,8 +154,15 @@ const VET = {
   cast_channel: { ve: (d, f) => glowFx(S, "cast_channel", d, f) },
 };
 for (const a of NIEM) Object.assign(VET[a], { moi: VET_NIEM, cu: Object.values(VET_NIEM) });
+for (const a of NIEM_CAO) VET[a] = VET[gocCua(a)];
+/** Lề [ngang, trên, dưới] của ô dải ra chiêu quanh khung thân: đủ chỗ cho bước lao, nhảy và vệt. */
+export const LE_CHIEU = Object.fromEntries([
+  ...NIEM.map((a) => [a, [36, 24, 26]]),
+  ...NIEM_CAO.map((a) => [a, [46, 40, 36]]),
+]);
 export const DT_NGAY = "2026-12-25";
 const NEN = 0x6f8f5a;
+const BONG = 0x55703f;
 const S = SIZES.S;
 const HUONG = { down: "xuống", right: "phải", up: "lên" };
 /** Các đoạn của mỗi dải: nam rồi nữ, đủ ba hướng vẽ (trái = lật phải). */
@@ -129,15 +173,41 @@ export function khungDongTac(gioi, anim, f, dir, look = {}) {
   return composeFrame(S, { ...LOOKS[gioi], ...look }, dir, anim, f, tuThe(anim, f, dir));
 }
 /** Cỡ ô của dải: đòn đánh dùng ô của VỆT kiếm (rộng hơn khung thân). */
-const oCua = (a) => (VET[a] ? [S.W + 2 * fxLe(S), S.H + 2 * fxLeY(S)] : [S.W, S.H]);
+const oCua = (a) => {
+  const le = LE_CHIEU[a];
+  if (le) return [S.W + 2 * le[0], S.H + le[1] + le[2]];
+  return oVet(a);
+};
+const oVet = (a) => (VET[a] ? [S.W + 2 * fxLe(S), S.H + 2 * fxLeY(S)] : [S.W, S.H]);
 const MAU_VET = rampOf(0x9fdcff);
 /** Đặt thân vào ô rộng rồi vẽ vệt của khung CŨ `fv` lên trên (`undefined` = khung không vệt). */
 function kemVet(a, than, dir, fv) {
-  const o = new Surface(...oCua(a)).blit(than, fxLe(S), fxLeY(S));
+  const o = new Surface(...oVet(a)).blit(than, fxLe(S), fxLeY(S));
   return fv === undefined ? o : o.blit(paintFx(VET[a].ve(dir, fv), MAU_VET), 0, 0);
+}
+/** Khung ra chiêu trong ô rộng: bóng dưới chân, người dời theo `doi`, vệt bám theo tư thế mới (`cu` = vẽ bộ cũ để so). */
+function oChieu(gioi, a, f, dir, cu = false) {
+  const [le, tren] = LE_CHIEU[a];
+  const o = new Surface(...oCua(a));
+  const goc = gocCua(a);
+  const P = cu ? pose(goc, f) : tuThe(a, f, dir);
+  const d = P.doi ?? { x: 0, y: 0, cao: 0 };
+  const huong = P.huong ?? dir;
+  const tam = le + S.cx + d.x + (huong === "left" ? -1 : 1) * (P.can ?? 0);
+  for (let y = -2; y <= 2; y++)
+    for (let x = -9; x < 9; x++)
+      if (((x + 0.5) / 9) ** 2 + (y / 2.6) ** 2 < 1)
+        o.set(tam + x, tren + S.ground - 1 + d.y + y, BONG);
+  const [x, y] = [le + d.x, tren + d.y - d.cao];
+  o.blit(composeFrame(S, LOOKS[gioi], huong, goc, f, P), x, y);
+  const v = cu ? { cu: VET[a].cu.includes(f) ? f : undefined, x: 0, y: 0 } : lechVet(a, f, dir);
+  if (v?.cu !== undefined)
+    o.blit(paintFx(VET[a].ve(dir, v.cu), MAU_VET), x + v.x - fxLe(S), y + v.y - fxLeY(S));
+  return o;
 }
 /** Một khung ở cỡ ô của dải, đòn đánh và niệm chú kèm vệt. */
 export function khungThe(gioi, a, f, dir) {
+  if (LE_CHIEU[a]) return oChieu(gioi, a, f, dir);
   const than = khungDongTac(gioi, a, f, dir);
   return VET[a] ? kemVet(a, than, dir, VET[a].moi[f]) : than;
 }
@@ -152,6 +222,7 @@ const dai = (a, n, khung) => {
 export const daiMoi = (a) => dai(a, DONG_TAC[a].khung, (g, d, f) => khungThe(g, a, f, d));
 export const daiCu = (a) =>
   dai(a, THE[a].cu[0], (g, d, f) => {
+    if (LE_CHIEU[a]) return oChieu(g, a, f, d, true);
     const than = composeFrame(S, LOOKS[g], d, a, f, pose(a, f));
     return VET[a] ? kemVet(a, than, d, VET[a].cu.includes(f) ? f : undefined) : than;
   });
@@ -205,18 +276,19 @@ export function writeDongTac(dir) {
   );
 }
 
-/** Ba tờ xem cho người review: mỗi hàng một động tác x hướng, nam rồi nữ, x3. */
+/** Bốn tờ xem cho người review: mỗi hàng một động tác x hướng, nam rồi nữ, x3. */
 export const TO_XEM = {
   "NV-06-08-dong-tac.png": ["idle", "walk", "run"],
   "NV-09-12-dong-tac.png": ["slash", "hurt", "die", "meditate"],
-  "NV-13-17-niem-chu.png": NIEM,
+  "NV-13-17-ra-chieu.png": NIEM,
+  "NV-18-22-chieu-cao.png": NIEM_CAO,
 };
 export function writeAnhDongTac(dir) {
   fs.mkdirSync(dir, { recursive: true });
   for (const [ten, ds] of Object.entries(TO_XEM)) {
     const [w] = oCua(ds[0]);
     const cao = ds.reduce((n, a) => n + 3 * oCua(a)[1], 0);
-    const n = 8;
+    const n = Math.max(8, ...ds.map((a) => DONG_TAC[a].khung));
     const to = new Surface(2 * n * w, cao).fill(NEN);
     let y = 0;
     for (const a of ds)
