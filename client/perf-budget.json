@@ -25,6 +25,10 @@
       "pageH": 416,
       "pagesByTier": { "low": 2, "mid": 4, "high": 8, "ultra": 16 }
     },
+    "ground": {
+      "_ghiChu": "Nền bản đồ tự nhiên (mục 100): các mảnh vẽ lúc chạy quanh camera, cộng vào ca xấu nhất. Số đo = mọi mảnh của khung nhìn lớn nhất (VIEW_MAX_W x VIEW_MAX_H, gfx/scale.ts) + vành + mảnh dư; bậc Thấp và Vừa nửa độ phân giải. `ground.test.ts` đỏ nếu lớp nền dùng nhiều hơn mức khai ở đây.",
+      "maxMbByTier": { "low": 6.5, "mid": 6.5, "high": 25, "ultra": 25 }
+    },
     "textureMemoryMb": {
       "low": 48,
       "mid": 80,

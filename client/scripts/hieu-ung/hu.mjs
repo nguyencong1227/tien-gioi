@@ -13,11 +13,13 @@ import { mix, Ve } from "../so-sanh-opus/ve.mjs";
 import { HU_BANG_PHONG } from "./hu-bang-phong.mjs";
 import { HU_BANG_PHONG_2 } from "./hu-bang-phong-2.mjs";
 import { HU_THUY_2 } from "./hu-thuy-2.mjs";
+import { HU_DO_KIEP } from "./hu-do-kiep.mjs";
 import { HU_HOA_2 } from "./hu-hoa-2.mjs";
 import { HU_CUOI } from "./hu-cuoi.mjs";
 import { HU_LOI_AM } from "./hu-loi-am.mjs";
 import { HU_LOI_AM_2 } from "./hu-loi-am-2.mjs";
 import { HU_HOA_THAN } from "./hu-hoa-than.mjs";
+import { HU_HOP_THE } from "./hu-hop-the.mjs";
 import { HU_KIM } from "./hu-kim.mjs";
 import { HU_LUYEN_HU } from "./hu-luyen-hu.mjs";
 import { HU_LUYEN_HU_2 } from "./hu-luyen-hu-2.mjs";
@@ -471,6 +473,8 @@ export const HU_RIENG = {
   ...HU_HOA_THAN,
   ...HU_LUYEN_HU,
   ...HU_LUYEN_HU_2,
+  ...HU_HOP_THE,
+  ...HU_DO_KIEP,
 };
 export const HU_RIENG_NGAY = "2026-12-24";
 

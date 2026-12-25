@@ -2093,3 +2093,210 @@ describe("LÔ 112 (#2870), năm chiêu Luyện Hư còn lại + chiêu Hợp Th�
     }
   });
 });
+
+describe("LÔ 118 (#2870), ba chiêu Hợp Thể + ba chiêu Đại Thừa: nét nhận dạng từng chiêu", () => {
+  const mau =
+    (...m: number[]): Loc =>
+    (c, a) =>
+      a > 200 && m.includes(c);
+  /** Tỉ lệ điểm đặc trong ô [x0, x1) x [y0, y1): chỗ mục tiêu / người đứng phải còn nhìn xuyên được. */
+  const che = (ma: string, k: number, x0: number, x1: number, y0: number, y1: number) =>
+    do1(ma, k, (_c, a, x, y) => a > 160 && x >= x0 && x < x1 && y >= y0 && y < y1).n /
+    ((x1 - x0) * (y1 - y0));
+  /** Vòng lặp khung 2..5: bước nối 5 -> 2 không giật hơn các bước giữa vòng. */
+  const lapKin = (ma: string) => {
+    expect(HU_RIENG[ma]!.pha).toEqual({ lap: [2, 5] });
+    const khac = (i: number, j: number) => {
+      const [a, b] = [khung(ma, i).data, khung(ma, j).data];
+      let n = 0;
+      for (let q = 0; q < a.length; q += 4)
+        if ([0, 1, 2, 3].some((t) => Math.abs(a[q + t]! - b[q + t]!) > 24)) n++;
+      return n;
+    };
+    expect(khac(5, 2)).toBeLessThan(Math.max(khac(2, 3), khac(3, 4), khac(4, 5)) * 1.15);
+  };
+  it("HU-118 Bão Cát Phong Tỏa: vòng bão dựng cao, miệng LOE hơn chân, lặp khép kín; giữa lòng bão còn thấy mục tiêu", () => {
+    lapKin("HU-118");
+    const tang = (k: number, y0: number, y1: number) => {
+      const d = do1("HU-118", k, (_c, a, _x, y) => a > 160 && y >= y0 && y < y1);
+      return d.n ? d.x1 - d.x0 : 0;
+    };
+    expect(tang(0, 0, 90)).toBe(0);
+    for (const k of [2, 3, 4, 5]) {
+      expect(tang(k, 10, 40), `khung ${k}`).toBeGreaterThan(tang(k, 72, 78) + 20);
+      expect(che("HU-118", k, 62, 98, 70, 108), `khung ${k}`).toBeLessThan(0.55);
+    }
+  });
+  it("HU-119 Giáp Cát Hộ Thể: giáp mọc từ tà lên vai, vai rộng hơn eo; đao chém thì mép LÚN vào rồi liền lại; ngực trong", () => {
+    const vien = (k: number, y0 = 0, y1 = 144) =>
+      do1("HU-119", k, (c, a, _x, y) => a > 200 && c === 0x6c4820 && y >= y0 && y < y1);
+    expect(vien(0).n).toBe(0);
+    for (const k of [2, 3]) expect(vien(k).y0, `khung ${k}`).toBeLessThan(vien(k - 1).y0 - 15);
+    const rong = (y0: number, y1: number) => vien(3, y0, y1).x1 - vien(3, y0, y1).x0;
+    expect(rong(50, 60)).toBeGreaterThan(rong(82, 88) + 30);
+    const mepTrai = (k: number) => vien(k, 75, 78).x0;
+    expect(mepTrai(4)).toBeGreaterThan(mepTrai(3) + 4);
+    expect(mepTrai(5)).toBe(mepTrai(3));
+    for (let k = 0; k < 8; k++)
+      expect(che("HU-119", k, 58, 82, 50, 120), `khung ${k}`).toBeLessThan(0.3);
+  });
+  it("HU-120 Huyền Hồn Trú Mộ: hồn ma lao khỏi cổng, HÁ miệng rồi khung 4 ngậm lại đúng lúc hai tay CHỤP vào, đuôi rút khỏi cổng", () => {
+    const toi = (k: number) => do1("HU-120", k, (_c, a) => a > 200).x1;
+    for (const k of [1, 2, 3]) expect(toi(k), `khung ${k}`).toBeGreaterThan(toi(k - 1) + 10);
+    const toiMau = (c: number) => rgb(c)[0] < 50 && rgb(c)[1] < 50 && rgb(c)[2] < 90;
+    const mieng = (k: number) =>
+      do1(
+        "HU-120",
+        k,
+        (c, a, x, y) => a > 200 && toiMau(c) && y > 88 && y < 112 && x > 60 && x < 100,
+      ).n;
+    expect(mieng(3)).toBeGreaterThan(mieng(4) * 2);
+    const tay = (k: number) => {
+      const d = do1("HU-120", k, (_c, a, x) => a > 200 && x > 106);
+      return d.y1 - d.y0;
+    };
+    expect(tay(4)).toBeLessThan(tay(3) - 20);
+    const duoi = (k: number) => do1("HU-120", k, (_c, a, x) => a > 40 && x > 34 && x < 50).n;
+    expect(duoi(6)).toBeLessThan(duoi(4) * 0.5);
+    // người dùng ở cổng và mục tiêu bị chụp đều còn hiện qua
+    for (let k = 0; k < 8; k++) {
+      expect(che("HU-120", k, 0, 20, 60, 108), `khung ${k}`).toBeLessThan(0.15);
+      expect(che("HU-120", k, 62, 102, 62, 106), `khung ${k}`).toBeLessThan(0.45);
+    }
+  });
+  it("HU-121 Vạn Kiếm Quy Phong: BẢY kiếm xoè rộng rồi KHÉP về đúng một điểm, vết chém mảnh", () => {
+    const luoi = (k: number) => do1("HU-121", k, mau(0x7c9cb8));
+    const xoe = (k: number) => luoi(k).y1 - luoi(k).y0;
+    expect(xoe(1)).toBeGreaterThan(xoe(0) + 30);
+    expect(xoe(3)).toBeLessThan(xoe(2) - 30);
+    expect(luoi(4).n).toBe(0);
+    // bảy vệt tách nhau trên một cột giữa đường bay
+    expect(doan(khung("HU-121", 2), "cot", 50, (_c, a) => a > 150)).toBe(7);
+    const [x, y] = [98, 100];
+    for (const k of [4, 5, 6]) {
+      const d = do1("HU-121", k, (c, a) => a > 150 && c === 0xffffff);
+      expect(Math.abs(d.y - y), `khung ${k}`).toBeLessThan(4);
+    }
+    const quanh = (k: number) =>
+      do1("HU-121", k, (_c, a, u, v) => a > 60 && Math.hypot(u - x, v - y) > 24).n;
+    expect(quanh(7)).toBe(0);
+  });
+  it("HU-122 Khôi Lỗi Hộ Pháp: khối đá ráp dần rồi đứng YÊN ba khung, mắt chỉ sáng khi đã ráp khít; giữa hai tay trống", () => {
+    const da = (k: number) => do1("HU-122", k, mau(0xd4c8a8, 0xa09478, 0x6c6450)).n;
+    expect(da(1)).toBeLessThan(da(3) * 0.4);
+    expect([da(4) > da(3) * 0.95, da(5) > da(3) * 0.95]).toEqual([true, true]);
+    const mat = (k: number) =>
+      do1("HU-122", k, (c, a, x, y) => mau(0xffd860)(c, a, x, y) && y < 40).n;
+    for (const k of [0, 1, 2, 6, 7]) expect(mat(k), `khung ${k}`).toBe(0);
+    for (const k of [3, 4, 5]) expect(mat(k), `khung ${k}`).toBeGreaterThan(20);
+    for (let k = 0; k < 8; k++)
+      expect(che("HU-122", k, 50, 100, 62, 130), `khung ${k}`).toBeLessThan(0.2);
+  });
+  it("HU-123 Âm Binh Khóa Trận: trận máu vẽ trước, SÁU âm binh trồi lên sau, xiềng khoá vòng khi đã đứng đủ; giữa trận trống", () => {
+    lapKin("HU-123");
+    const binh = (k: number) => do1("HU-123", k, mau(0x4c4474, 0x7c74a8, 0x5c5488)).n;
+    const nenMau = (k: number) => do1("HU-123", k, (c, a) => a > 200 && do_(c)).n;
+    expect(binh(0)).toBe(0);
+    expect(nenMau(0)).toBeGreaterThan(100);
+    expect(binh(2)).toBeGreaterThan(binh(1) * 3);
+    const xieng = (k: number) => do1("HU-123", k, mau(0xc4c0dc)).n;
+    expect(xieng(1)).toBe(0);
+    for (const k of [2, 3, 4, 5]) {
+      expect(xieng(k), `khung ${k}`).toBeGreaterThan(200);
+      expect(che("HU-123", k, 60, 100, 92, 122), `khung ${k}`).toBeLessThan(0.2);
+    }
+  });
+});
+
+describe("LÔ 124 (#2870), một chiêu Đại Thừa + bốn chiêu Độ Kiếp: nét nhận dạng từng chiêu", () => {
+  const mau =
+    (...m: number[]): Loc =>
+    (c, a) =>
+      a > 200 && m.includes(c);
+  /** Tỉ lệ điểm đặc trong ô [x0, x1) x [y0, y1): chỗ mục tiêu / người đứng phải còn nhìn xuyên được. */
+  const che = (ma: string, k: number, x0: number, x1: number, y0: number, y1: number) =>
+    do1(ma, k, (_c, a, x, y) => a > 160 && x >= x0 && x < x1 && y >= y0 && y < y1).n /
+    ((x1 - x0) * (y1 - y0));
+  /** Vòng lặp khung 2..5: bước nối 5 -> 2 không giật hơn các bước giữa vòng. */
+  const lapKin = (ma: string) => {
+    expect(HU_RIENG[ma]!.pha).toEqual({ lap: [2, 5] });
+    const khac = (i: number, j: number) => {
+      const [a, b] = [khung(ma, i).data, khung(ma, j).data];
+      let n = 0;
+      for (let q = 0; q < a.length; q += 4)
+        if ([0, 1, 2, 3].some((t) => Math.abs(a[q + t]! - b[q + t]!) > 24)) n++;
+      return n;
+    };
+    expect(khac(5, 2)).toBeLessThan(Math.max(khac(2, 3), khac(3, 4), khac(4, 5)) * 1.15);
+  };
+  it("HU-124 Vọng Xuyên Hư Mộ: gò mộ TÁCH sang hai bên chừa chỗ địch đứng, hoa đăng trôi theo dòng, lặp khép kín", () => {
+    lapKin("HU-124");
+    const nua = (k: number, trai: boolean) =>
+      do1("HU-124", k, (c, a, x) => a > 200 && c === 0xb8b4e4 && x < 80 === trai);
+    const ke = (k: number) => nua(k, false).x0 - nua(k, true).x1;
+    expect(ke(2)).toBeGreaterThan(ke(0) + 20);
+    const den = (k: number) => do1("HU-124", k, mau(0xfffbd8));
+    for (const k of [2, 3, 4, 5]) {
+      expect(ke(k), `khung ${k}`).toBeGreaterThan(28);
+      expect(den(k).y1 - den(k).y0, `khung ${k}`).toBeGreaterThan(28);
+      expect(che("HU-124", k, 66, 94, 66, 114), `khung ${k}`).toBeLessThan(0.45);
+    }
+  });
+  it("HU-125 Xích Phong Ấn Tỏa: xích quất TỚI địch rồi GIẬT về gần, in ấn thoi lòng rỗng; chỗ người dùng trống", () => {
+    const xich = (k: number) => do1("HU-125", k, mau(0x5c0c10)).x1;
+    expect(xich(1)).toBeGreaterThan(xich(0) + 25);
+    expect(xich(3)).toBeGreaterThan(xich(1) + 20);
+    expect(xich(4)).toBeLessThan(xich(3) - 12);
+    // ấn thoi: cao hẳn hơn người, giữa rỗng
+    const an = do1("HU-125", 6, (_c, a, x) => a > 150 && x > 77 && x < 87);
+    expect(an.y1 - an.y0).toBeGreaterThan(80);
+    expect(che("HU-125", 6, 68, 96, 50, 98)).toBeLessThan(0.4);
+    for (let k = 0; k < 8; k++)
+      expect(che("HU-125", k, 0, 20, 50, 98), `khung ${k}`).toBeLessThan(0.02);
+  });
+  it("HU-126 Hào Quang Chiếu Thế: cổng trời trên mây, vầng cánh phủ rộng dưới đất, xoay lặp khép kín; cột sáng TRONG", () => {
+    lapKin("HU-126");
+    for (const k of [2, 3, 4, 5]) {
+      const mai = do1(
+        "HU-126",
+        k,
+        (c, a, _x, y) => a > 200 && [0xffe078, 0xe8b040].includes(c) && y < 50,
+      );
+      expect(mai.n, `khung ${k}`).toBeGreaterThan(200);
+      const canh = do1("HU-126", k, (_c, a, _x, y) => a > 200 && y > 70);
+      expect(canh.x1 - canh.x0, `khung ${k}`).toBeGreaterThan(130);
+      expect(che("HU-126", k, 68, 96, 64, 112), `khung ${k}`).toBeLessThan(0.25);
+    }
+  });
+  it("HU-127 Lôi Kiếp Giáng Thế: lôi long lao XUỐNG, chạm đất thì khe mới nứt ra; rồng tan thành cột sét hai bên, giữa trống", () => {
+    const than = (k: number) => do1("HU-127", k, mau(0x8c54ec));
+    for (const k of [2, 3]) expect(than(k).y1, `khung ${k}`).toBeGreaterThan(than(k - 1).y1 + 25);
+    expect(than(4).n).toBe(0);
+    // lòng khe tím trong ở tâm: chưa chạm đất thì chưa có
+    const khe = (k: number) =>
+      do1("HU-127", k, (_c, a, x, y) => a > 60 && Math.hypot((x - 73) / 24, (y - 130) / 11) < 1).n;
+    for (const k of [0, 1]) expect(khe(k), `khung ${k}`).toBeLessThan(60);
+    expect(khe(4)).toBeGreaterThan(600);
+    const cot = (k: number, x0: number, x1: number) =>
+      do1("HU-127", k, (_c, a, x, y) => a > 200 && y > 45 && y < 80 && x >= x0 && x < x1).n;
+    expect(cot(4, 0, 59)).toBeGreaterThan(100);
+    expect(cot(4, 87, 146)).toBeGreaterThan(100);
+    expect(cot(4, 59, 87)).toBe(0);
+    for (const k of [4, 5, 6, 7])
+      expect(che("HU-127", k, 59, 87, 82, 130), `khung ${k}`).toBeLessThan(0.5);
+  });
+  it("HU-128 Minh Không Diệt Hồn: mắt hố MỞ ra rồi răng đá SẬP lại thành vạch; cột diệt hồn rộng hơn thân, lòng trong", () => {
+    const rang = (k: number) => do1("HU-128", k, mau(0xb8bccc, 0x7c8098, 0x545870));
+    const mo = (k: number) => rang(k).y1 - rang(k).y0;
+    expect(mo(2)).toBeGreaterThan(mo(0) + 45);
+    expect(mo(6)).toBeLessThan(mo(4) - 35);
+    const cot = (k: number, dac: number) =>
+      do1("HU-128", k, (_c, a, _x, y) => a > dac && y > 40 && y < 56);
+    for (const k of [2, 3, 4]) {
+      expect(cot(k, 30).x1 - cot(k, 30).x0, `khung ${k}`).toBeGreaterThan(28);
+      expect(cot(k, 160).n, `khung ${k}`).toBeLessThan(cot(k, 30).n * 0.3);
+      expect(che("HU-128", k, 61, 89, 76, 124), `khung ${k}`).toBeLessThan(0.5);
+    }
+    expect(cot(6, 30).n).toBeLessThan(60);
+  });
+});
