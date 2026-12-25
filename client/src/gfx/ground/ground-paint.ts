@@ -14,7 +14,8 @@ import type { GroundPalette } from "./ground-palette";
 /** Cạnh một mảnh nền (px thế giới, 1 điểm ảnh = 1 px thế giới). */
 export const GROUND_CHUNK = 256;
 /** Lề vẽ dư quanh mảnh: khóm cỏ / sỏi có gốc ngoài mảnh vẫn thò được vào trong. */
-const PAD = 12;
+export const GROUND_PAD = 12;
+const PAD = GROUND_PAD;
 /** Bước lưới của các nhiễu tần số thấp (px), nội suy tuyến tính ở giữa. */
 const STEP = 4;
 
@@ -104,6 +105,8 @@ interface LowFields {
 /** Việc vẽ một mảnh nền, chia lát. */
 export interface GroundJob {
   step(over: () => boolean): boolean;
+  /** Loại nền từng điểm ảnh, vùng (`size` + 2 x `GROUND_PAD`)²; chỉ đủ sau khi `step` trả `true`. */
+  readonly mats: Uint8Array;
 }
 
 export class GroundPainter {
@@ -233,7 +236,7 @@ export class GroundPainter {
       }
       return true;
     };
-    return { step };
+    return { step, mats };
   }
 
   /** Loại nền ĐƯỢC VẼ ở từng điểm ảnh của vùng (test đo độ lệch giữa hình và ô logic). */
