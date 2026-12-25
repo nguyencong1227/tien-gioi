@@ -427,7 +427,8 @@ describe("Hắc Giao và Linh Hư Yêu Vương: nét nhận dạng từng chiêu
 
   it("CT-08 Vực xoáy: dòng nước SIẾT vào tâm quanh mắt tối lớn dần, rồi vành nước nổ trong bán kính nổ", () => {
     const s = chieuCua("CT-08").shape as { r: number; blastR: number };
-    const toi: Loc = ([r, g, b], a) => a > 200 && r < 14 && g < 30 && b < 40;
+    // mắt vực để trong (alpha <= 155) cho còn thấy người bị kéo vào
+    const toi: Loc = ([r, g, b], a) => a > 90 && a <= 155 && r < 14 && g < 30 && b < 40;
     const mat = [0, 1, 2, 3].map((k) => quanh("CT-08", k, toi).filter((d) => d < 20).length);
     for (let i = 1; i < 4; i++) expect(mat[i]!).toBeGreaterThan(mat[i - 1]!);
     const xa = [1, 2, 3, 4].map((k) => Math.max(...quanh("CT-08", k, (_c, a) => a > 170)));

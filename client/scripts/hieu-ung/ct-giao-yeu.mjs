@@ -257,7 +257,7 @@ function vucXoayNuotNguoi(k) {
     m.to((x, y) => {
       const d = hypot(x - nx, y - ny) + sin(atan2(y - ny, x - nx) * 7 - quay * 3) * 0.45;
       return d < mat
-        ? [d < mat - 3 ? 0x04101c : NUOC[3], 225 * mo]
+        ? [d < mat - 3 ? 0x04101c : NUOC[3], (d < mat - 3 ? 150 : 225) * mo]
         : d < mat + 2
           ? [NUOC[0], 230 * mo]
           : null;
