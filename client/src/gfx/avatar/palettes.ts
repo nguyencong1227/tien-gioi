@@ -4,7 +4,7 @@
 import type { Look } from "@tien-gioi/shared";
 import { type DyePalette, type Ramp, type Rgb, rampOf } from "./dye";
 
-/** Tông da (`Look.skin` 0..7): 0 là tông khởi đầu, sau đó sáng dần rồi đậm dần. Đủ sáng để dải sáng vẫn sáng hơn dải gốc (test canh). */
+/** Tông da (`Look.skin`): 0 là tông khởi đầu, sau đó sáng dần rồi đậm dần, cuối bảng là tông thêm sau. Đủ sáng để dải sáng vẫn sáng hơn dải gốc (test canh). */
 export const SKIN_TONES: readonly Rgb[] = [
   0xf0c39c, // 0 ngà ấm (khởi đầu)
   0xf6d2b4, // 1 hồng nhạt
@@ -14,6 +14,11 @@ export const SKIN_TONES: readonly Rgb[] = [
   0xa06c48, // 5 đồng đậm
   0x7a4e34, // 6 nâu trầm
   0x5a3a28, // 7 mun
+  // 8..11 CHỜ DUYỆT (thẻ MDA-01..04, #2830): ngoài `SKIN_TONE_COUNT` nên chưa ai chọn / thấy được; duyệt rồi thì tăng hằng đó ở `shared/`
+  0xf2a4a2, // 8 hồng đào
+  0xc2b07c, // 9 ô liu
+  0xcfdde8, // 10 hàn ngọc
+  0xb49cc6, // 11 tử yên
 ];
 
 /** Màu mắt (`Look.eyeColor` 0..7). */
