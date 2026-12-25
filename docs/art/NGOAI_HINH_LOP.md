@@ -172,13 +172,14 @@ Mã ở `client/scripts/avatar/dong-tac.mjs`, thẻ ở `the-dong-tac.mjs`. `pos
   - Cách xử lý đã thử (số hàng gỡ ở 8 / 9 / 10 / 12 chỗ): giữ nguyên 0 / 16 / 44 / 79; đứng thở 6 khung 0 / 13 / 36 / 82 (không giúp); đứng 6 + đi 6 khung 0 / 0 / 0 / 16; trang 11 dòng (VRAM trang +37 %) 0 / 0 / 0 / 9. Đề xuất: giữ số khung và cỡ trang, hạ chỗ ngồi từ sáu xuống bốn người mỗi trang (bậc Thấp 12 -> 8); người ngoài số chỗ vẽ bản dựng sẵn. A chọn. Mới là mô phỏng ở hai trang, chưa đo trên Chrome thật.
 - **Khi có tick (có logic, A review):** đổi số khung các trạng thái này ở `shared/src/avatar-anim.ts` (PR riêng), sinh lại mọi tờ lớp và tờ tóc sau, đo lại kho 24 MiB, trang ghép và số chỗ ngồi theo bậc.
 
-## 10. Di chuyển 8 hướng (mục 106 điểm 2, #2985): MẪU, chờ người dùng xem thẻ NV-23 .. NV-26
+## 10. Di chuyển 8 hướng (mục 106 điểm 2, #2985): mẫu NV-23 .. NV-26 ĐÃ DUYỆT (mục 108)
 
 Mẫu một bộ: đạo bào, tóc 1, mặt 1, nam và nữ. Chưa có gì vào gói game.
 
 - **Vẽ thêm hai góc, không phải bốn:** `down_right` và `up_right` (`goc-cheo.mjs`); hai góc trái là gương, như `left` hiện nay. Hình dựng từ khung xương chiếu ở 45 độ, đầu, tóc, mặt có nét riêng; không xoay hay bóp hình cũ. Mọi động tác ở mục 9 (kể cả ra chiêu bậc cao) đã dựng được ở hai góc này.
 - **Vệt chém chéo:** `vetLen(..., headAnchor, 'up_right' | 'down_right')`; chéo lên vòng ngoài đầu, không chạm tóc.
-- **Nhân ra mọi món (Dev I, sau khi mẫu được duyệt):** thân, tay, chân, vạt áo tự có góc chéo; phải vẽ tay phần đầu (tóc, mặt, mũ) và các nét riêng của áo, choàng, phụ kiện đang rẽ nhánh theo `J.dir`. Tóc / mặt chưa có góc chéo thì `composeFrame` báo lỗi.
+- **Nhân ra mọi món (mục 108 điểm 4):** y phục, áo choàng, phụ kiện: XONG (N, `goc-cheo-mon.test.ts`). Còn lại: tóc, mặt, mũ, hài (I). Tóc / mặt chưa có góc chéo thì `composeFrame` báo lỗi.
+- **Cách làm cho y phục / choàng / phụ kiện mới:** không phải viết nhánh riêng cho góc chéo. Nét trang trí nhận khung xương đã đổi qua `khungNet(J)` (`layers.mjs`): `J.dir` là `down` / `up`, tâm ngực, eo, hông dời theo mặt trước (sau) của thân, bề ngang vai thu lại; `J.cheo` là hướng thật nếu cần. Phụ kiện mọc từ lưng thì thêm mã vào `SAU_LUNG` (`phu-kien-2.mjs`); cánh, cờ hai bên nhân bề ngang với `be(s)` cho bên xa ngắn lại.
 
 **Đo bộ nhớ (25/12, sinh thử tờ thân, áo, hài của nam; một byte mỗi điểm như kho đang giữ):**
 
@@ -191,5 +192,5 @@ Mẫu một bộ: đạo bào, tóc 1, mặt 1, nam và nữ. Chưa có gì vào
 | Động tác mới + bậc cao, 5 hướng | 151 | 755 | 1,50 | 709 | 258 |
 
 - Trần kho 24 MiB chứa khoảng 77 tờ như hiện nay, còn 24 tờ (động tác mới, 5 hướng) hoặc 16 tờ (thêm bậc cao). Một người mặc đủ dùng năm tờ (thân, áo, hài, choàng, phụ kiện), nên chỉ còn 4-5 hoặc 3 ngoại hình khác nhau cùng lúc: **không nhân ra theo cách một tờ chứa tất cả.**
-- **Đề xuất:** cắt tờ lớp theo NHÓM động tác (di chuyển; đánh và trúng đòn; ra chiêu thường; ra chiêu cao), mỗi nhóm nạp khi cần. Nhóm di chuyển (đứng, đi, chạy; 24 cột x 5 hướng) chỉ 0,24 MiB mỗi tờ, nhỏ hơn tờ hiện nay. Bỏ ô trùng chỉ bớt khoảng 6 %, không đủ. B và A chọn.
+- **Cắt tờ theo nhóm động tác: đã rút.** Kho cắt lề trống từng ô (#3021) thì tờ 5 hướng còn khoảng 0,23 MiB, nhẹ hơn tờ nguyên ô đang dùng (số đo ở #2985). Chỉ nên để riêng nhóm ra chiêu bậc cao, nạp khi cần.
 - Chưa đo: trang ghép trên GPU (bậc Thấp sát trần 48 MB) và số hàng bị gỡ khi người chơi đổi hướng liên tục. Mỗi người vẫn chỉ cần một hàng tại một lúc, nhưng số hàng khác nhau phải giữ tăng từ 3 lên 5 mỗi động tác. Phải đo trên Chrome thật khi nối.

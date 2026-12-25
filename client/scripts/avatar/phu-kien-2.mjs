@@ -1,6 +1,6 @@
 // PHỤ KIỆN 7-10 (ô `accessory`, QUYET_DINH_M3 mục 100.3, #2830): lô hai, CHỜ DUYỆT, CHƯA vào gói game. Cùng lưới khung và cùng vị trí lớp với `phu-kien.mjs`
 // (ngay DƯỚI `hairFront`), nên món nằm SAU lưng (cánh, đuôi) tự khoét chỗ thân, tay áo và đầu thay vì cần thêm một lớp phía sau.
-import { drawHead, HOLE, Layer, lerp, RAMP } from "./layers.mjs";
+import { khungNet, drawHead, HOLE, Layer, lerp, RAMP } from "./layers.mjs";
 import { PHU_KIEN_3 } from "./phu-kien-3.mjs";
 import { PHU_KIEN_4 } from "./lo-4.mjs";
 import { PHU_KIEN_5 } from "./lo-5.mjs";
@@ -25,7 +25,15 @@ export const MA_PHU_KIEN_2 = Object.keys(PHU_KIEN_2);
 /** Độ phất theo nhịp tóc: 0 / 1 là hai tư thế cũ, từ 2 là nấc lay của bộ động tác mới (`TOC_LECH`). */
 const lay = (J) => [0, 1, -1, -0.5, 0.5, 1, 1.5, 2][J.pose.hair] ?? 0;
 
-export function phuKienLayer2(S, J, ma) {
+/** Món đeo SAU lưng (mọc từ lưng, hông sau): nhìn chéo thì tâm nằm phía lưng. */
+const SAU_LUNG = new Set([7, 8, 11, 13, 14, 17, 21, 22, 23, 25]);
+
+export function phuKienLayer2(S, J0, ma) {
+  const J = khungNet(J0, SAU_LUNG.has(+ma));
+  const cheo = !!J.cheo;
+  // bên phải màn hình là cánh / cờ ở phía XA khi nhìn chéo: ngắn lại; bên trái chĩa về sau nên giữ nguyên
+  const be = (s) => (cheo && s > 0 ? 0.62 : 1);
+  const nguc = khungNet(J0).shC;
   if (!PHU_KIEN_2[ma] && !PHU_KIEN_3[ma] && !PHU_KIEN_4[ma] && !PHU_KIEN_5[ma] && !PHU_KIEN_6[ma])
     throw new Error(`phuKienLayer2: không có phụ kiện '${ma}'`);
   const L = new Layer(S.W, S.H);
@@ -57,15 +65,9 @@ export function phuKienLayer2(S, J, ma) {
   /** Khoét thân + tay áo: món ở SAU lưng chỉ còn phần chìa ra ngoài. `rong` = nới thêm mỗi bên. */
   const khoetThan = (rong) => {
     const w = (ngang ? G.chestD : G.shHW) + rong;
-    L.capsule({ ...vai, d: 200 }, { ...hong, d: 200 }, w, w, HOLE, 90);
-    L.capsule(
-      { ...hong, d: 200 },
-      { x: hong.x, y: S.ground - 4, d: 200 },
-      w,
-      w + 1.5 * k,
-      HOLE,
-      90,
-    );
+    const [v0, h0] = [J0.shC, J0.hipC];
+    L.capsule({ ...v0, d: 200 }, { ...h0, d: 200 }, w, w, HOLE, 90);
+    L.capsule({ ...h0, d: 200 }, { x: h0.x, y: S.ground - 4, d: 200 }, w, w + 1.5 * k, HOLE, 90);
     khoetTay(2 * k);
   };
   const khoetTay = (noi) => {
@@ -79,11 +81,11 @@ export function phuKienLayer2(S, J, ma) {
   let dauCao = 0;
   const moi = PHU_KIEN_3[ma] ?? PHU_KIEN_4[ma] ?? PHU_KIEN_5[ma] ?? PHU_KIEN_6[ma];
   if (moi)
-    dauCao = moi.ve({ L, S, J, k, G, vai, hong, ngang, sau, truoc, phat, buoc, kep, uon, khoetThan, khoetTay, cham }); // prettier-ignore
+    dauCao = moi.ve({ cheo, be, nguc, L, S, J, k, G, vai, hong, ngang, sau, truoc, phat, buoc, kep, uon, khoetThan, khoetTay, cham }); // prettier-ignore
 
   if (ma === "7") {
     // đuôi xù cong lên phía sau, chót trắng; hai tai nhọn lòng hồng nhô khỏi tóc
-    const s = truoc ? 1 : -1; // bên không cầm kiếm
+    const s = truoc && !cheo ? 1 : -1; // bên không cầm kiếm; nhìn chéo thì đuôi luôn chĩa về sau
     const [x, y] = [hong.x + s * (ngang ? 2 : truoc ? 4 : 1) * k, hong.y];
     const b = ngang ? buoc : 0;
     uon(
@@ -101,7 +103,7 @@ export function phuKienLayer2(S, J, ma) {
     else khoetTay(1.4 * k);
     const { x: ax, y: ay } = J.headAnchor;
     const R = S.headR;
-    for (const t of ngang ? [-0.35] : [-0.72, 0.72]) {
+    for (const t of ngang ? [-0.35] : cheo ? [-0.6, 0.5] : [-0.72, 0.72]) {
       const cx = ax + t * R;
       for (let j = 0; j < R; j++) {
         // tai tam giác chân rộng ngả ra ngoài; lòng hồng chỉ một vạch để không thành sừng đỏ
@@ -143,7 +145,7 @@ export function phuKienLayer2(S, J, ma) {
         L.capsule({ ...xuong(i / 8), d: d0 + 6 }, { ...xuong((i + 1) / 8), d: d0 + 6 }, 1.5 * k, 1.5 * k, WHITE, 79); // prettier-ignore
     };
     if (ngang) canh(-1, vai.x - G.chestD * 0.4, 14 * k + buoc * 0.5, 40);
-    else for (const s of [-1, 1]) canh(s, vai.x + s * 2.5 * k, 14.5 * k, 40);
+    else for (const s of [-1, 1]) canh(s, vai.x + s * 2.5 * k, 14.5 * k * be(s), 40);
     if (ngang) khoetTay(1 * k);
     else if (truoc) khoetThan(0.8 * k);
     else khoetTay(1.6 * k);

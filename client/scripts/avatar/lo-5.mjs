@@ -363,10 +363,10 @@ export const PHU_KIEN_5 = {
   21: {
     ten: "Quy giáp hộ thân",
     id: "acc_quy_giap",
-    ve({ L, S, J, k, vai, hong, G, ngang, sau, truoc, cham, khoetThan, khoetTay }) {
+    ve({ L, S, J, k, vai, hong, G, ngang, sau, truoc, cheo, nguc, cham, khoetThan, khoetTay }) {
       const cy = (vai.y + hong.y) / 2 + 1.5 * k;
       const [rx, ry] = [ngang ? 5.4 * k : G.shHW + 6.4 * k, 11.5 * k];
-      const cx = vai.x - (ngang ? G.chestD + 3 * k : 0);
+      const cx = vai.x - (ngang ? G.chestD + 3 * k : cheo ? 2.5 * k : 0);
       for (let y = Math.floor(cy - ry); y <= cy + ry; y++)
         for (let x = Math.floor(cx - rx); x <= cx + rx; x++) {
           const [p, q] = [(x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry];
@@ -387,7 +387,7 @@ export const PHU_KIEN_5 = {
         const { x: ax, y: ay } = J.headAnchor;
         for (const s of [-1, 1])
           for (let i = 1; i < 8 * k; i++) {
-            const [x, y] = [Math.round(vai.x + s * G.shHW * 0.62 - 0.5), Math.round(vai.y + i)];
+            const [x, y] = [Math.round(nguc.x + s * G.shHW * 0.62 - 0.5), Math.round(vai.y + i)];
             if (Math.hypot(x + 0.5 - ax, y - ay) > S.headR + 0.5) for (const w of [0, 1]) cham(x + w, y, GRIP, w * 2, 300); // prettier-ignore
           }
       } else khoetTay(1 * k);
@@ -398,12 +398,12 @@ export const PHU_KIEN_5 = {
   22: {
     ten: "Gùi linh thảo",
     id: "acc_gui_thao",
-    ve({ L, S, J, k, vai, hong, G, ngang, sau, truoc, cham, khoetThan, khoetTay }) {
+    ve({ L, S, J, k, vai, hong, G, ngang, sau, truoc, cheo, nguc, cham, khoetThan, khoetTay }) {
       const y0 = vai.y + 1 * k;
       const y1 = hong.y + 2 * k;
-      const cx = vai.x - (ngang ? G.chestD + 4 * k : 0);
+      const cx = vai.x - (ngang ? G.chestD + 4 * k : cheo ? 3.5 * k : 0);
       const d = sau ? 80 : 40;
-      const nua = (t) => (ngang ? lerp(5, 3.6, t) : lerp(8.4, 6, t)) * k;
+      const nua = (t) => (ngang ? lerp(5, 3.6, t) : cheo ? lerp(7, 5, t) : lerp(8.4, 6, t)) * k;
       for (let y = Math.round(y0); y <= y1; y++) {
         const w = nua((y - y0) / (y1 - y0));
         for (let x = Math.ceil(cx - w - 0.5); x + 0.5 <= cx + w; x++) {
@@ -431,7 +431,7 @@ export const PHU_KIEN_5 = {
         const { x: ax, y: ay } = J.headAnchor;
         for (const s of [-1, 1])
           for (let i = 1; i < 9 * k; i++) {
-            const [x, y] = [Math.round(vai.x + s * G.shHW * 0.62 - 0.5), Math.round(vai.y + i)];
+            const [x, y] = [Math.round(nguc.x + s * G.shHW * 0.62 - 0.5), Math.round(vai.y + i)];
             if (Math.hypot(x + 0.5 - ax, y - ay) > S.headR + 0.5) for (const w of [0, 1]) cham(x + w, y, GRIP, w ? 2 : 1, 300); // prettier-ignore
           }
       } else khoetTay(1 * k);

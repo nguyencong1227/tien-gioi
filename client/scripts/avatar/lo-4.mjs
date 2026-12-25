@@ -312,7 +312,7 @@ export const PHU_KIEN_4 = {
   17: {
     ten: "Kiếm hạp",
     id: "acc_kiem_hap",
-    ve({ L, S, J, k, vai, hong, G, ngang, sau, truoc, kep, khoetThan, khoetTay, cham }) {
+    ve({ L, S, J, k, vai, hong, G, ngang, sau, truoc, nguc, kep, khoetThan, khoetTay, cham }) {
       const s = truoc ? 1 : -1;
       const d = sau ? 80 : 40;
       const x0 = vai.x - (ngang ? G.chestD + 2.4 * k : 0);
@@ -333,7 +333,7 @@ export const PHU_KIEN_4 = {
         const n = Math.round(hong.y - vai.y);
         const { x: ax, y: ay } = J.headAnchor;
         for (let i = 1; i < n; i++) {
-          const x = Math.round(lerp(vai.x + G.shHW * 0.55, vai.x - G.shHW * 0.6, i / n) - 0.5);
+          const x = Math.round(lerp(nguc.x + G.shHW * 0.55, nguc.x - G.shHW * 0.6, i / n) - 0.5);
           if (Math.hypot(x + 0.5 - ax, vai.y + i - ay) > S.headR + 0.5) cham(x, vai.y + i, i === n >> 1 ? GOLD : GRIP, i % 3 ? 1 : 2, 300); // prettier-ignore
         }
       } else khoetTay(1 * k);
