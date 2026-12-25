@@ -21,6 +21,7 @@ import { TelegraphLayer } from "../gfx/fx/telegraph-layer";
 import { WARN_MAX_MS } from "../gfx/fx/telegraph";
 import { PBoltLayer } from "../gfx/fx/pbolt-layer";
 import { WindupLayer, type WindupWatchResult } from "../gfx/fx/windup-layer";
+import { headClear } from "../gfx/fx/head-clear";
 import { PersistLayer, type PersistAnchor } from "../gfx/fx/persist-layer";
 import { browserHuIoDeps, createHuTextureIo } from "../gfx/fx/hu-io";
 import { HuLayer } from "../gfx/fx/hu-layer";
@@ -6255,7 +6256,9 @@ export class WorldScene extends Phaser.Scene {
   private fxSlash(x: number, y: number, angle: number, color: number, scale = 1, mine = false) {
     const g = this.slashPool.pop() ?? this.add.graphics();
     g.clear();
-    g.setPosition(x, y - 8)
+    // nhìn LÊN thì vệt nâng thêm `headClear` để nằm trước mặt, trên đầu (mục 106.4)
+    const nang = headClear(angle);
+    g.setPosition(x, y - 8 - nang)
       .setDepth(y + 1)
       .setAlpha(1)
       .setScale(1)
@@ -6275,7 +6278,7 @@ export class WorldScene extends Phaser.Scene {
       this.playFxPoints(
         planSlashEdges(
           x,
-          y,
+          y - nang,
           angle,
           SKILLS.slash.range,
           SKILLS.slash.arc,
