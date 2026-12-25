@@ -5271,6 +5271,174 @@
         }
       ]
     },
+    "VT-01": {
+      "doi_tuong": "Cổng dịch chuyển: nguyệt môn đá rêu",
+      "hien_tai": {
+        "anh": "VT-01/H.png",
+        "chu_thich": "Một hình tròn dùng chung cho mọi vùng, game xoay cả hình.",
+        "co_goc": [48, 48],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VT-01/T.png",
+          "chu_thich": "Vòng đá ghép phủ rêu, xoáy ngọc lục, ngọc trên vành sáng đuổi nhau. Dự kiến: Lạc Hà Trấn, Triều Khư, Hồ Lâm Hải, Linh Viên Sơn.",
+          "co_goc": [104, 112],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "xoáy",
+              "khung": 8,
+              "ms": 110,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VT-02": {
+      "doi_tuong": "Cổng dịch chuyển: cổ thụ quấn vòm",
+      "hien_tai": {
+        "anh": "VT-02/H.png",
+        "chu_thich": "Một hình tròn dùng chung cho mọi vùng, game xoay cả hình.",
+        "co_goc": [48, 48],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VT-02/T.png",
+          "chu_thich": "Hai thân cổ thụ quấn thành vòm, nấm phát sáng, xoáy tím. Dự kiến: Hắc Phong Cốc, Âm Sương Trạch, Ma Xà Hoang.",
+          "co_goc": [104, 112],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "xoáy",
+              "khung": 8,
+              "ms": 110,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VT-03": {
+      "doi_tuong": "Cổng dịch chuyển: vòm băng tinh",
+      "hien_tai": {
+        "anh": "VT-03/H.png",
+        "chu_thich": "Một hình tròn dùng chung cho mọi vùng, game xoay cả hình.",
+        "co_goc": [48, 48],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VT-03/T.png",
+          "chu_thich": "Vòm tinh thể băng, ánh chạy dọc vòm, hơi lạnh bò sát đất. Dự kiến: Hàn Vân Lĩnh, Thiên Môn Hạ, U Hùng Lĩnh.",
+          "co_goc": [104, 112],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "xoáy",
+              "khung": 8,
+              "ms": 110,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VT-04": {
+      "doi_tuong": "Cổng dịch chuyển: trụ sa thạch vỡ",
+      "hien_tai": {
+        "anh": "VT-04/H.png",
+        "chu_thich": "Một hình tròn dùng chung cho mọi vùng, game xoay cả hình.",
+        "co_goc": [48, 48],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VT-04/T.png",
+          "chu_thich": "Hai trụ sa thạch, xà vỡ lơ lửng bập bềnh, cát vàng chảy. Dự kiến: Lang Hoang, Uy Vân Kinh, Liệt Hổ Hoang.",
+          "co_goc": [104, 112],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "xoáy",
+              "khung": 8,
+              "ms": 110,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VT-05": {
+      "doi_tuong": "Cổng dịch chuyển: ngà xương u minh",
+      "hien_tai": {
+        "anh": "VT-05/H.png",
+        "chu_thich": "Một hình tròn dùng chung cho mọi vùng, game xoay cả hình.",
+        "co_goc": [48, 48],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VT-05/T.png",
+          "chu_thich": "Hai ngà xương chụm đầu, xích sắt, lửa ma xanh. Dự kiến: U Hồn Điện.",
+          "co_goc": [104, 112],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "xoáy",
+              "khung": 8,
+              "ms": 110,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VT-06": {
+      "doi_tuong": "Cổng dịch chuyển: song kiếm môn",
+      "hien_tai": {
+        "anh": "VT-06/H.png",
+        "chu_thich": "Một hình tròn dùng chung cho mọi vùng, game xoay cả hình.",
+        "co_goc": [48, 48],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VT-06/T.png",
+          "chu_thich": "Hai cự kiếm bắt chéo, kiếm quang chạy dọc lưỡi, tua đỏ bay. Dự kiến: Kiếm Trạch.",
+          "co_goc": [104, 112],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "xoáy",
+              "khung": 8,
+              "ms": 110,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "NV-01": {
       "phuong_an": [
         {
