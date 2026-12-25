@@ -4,7 +4,15 @@ import { getMap, T, TILE } from "@tien-gioi/shared";
 import { GROUND_CHUNK, GroundPainter, Mat } from "./ground-paint";
 import fs from "node:fs";
 import { GROUND_APPROVED_MAPS, groundWanted } from "./ground-gate";
-import { GROUND_DEPTH, GroundLayer, groundChunkBytes, halve, wantedChunks } from "./ground-layer";
+import {
+  GROUND_DEPTH,
+  GROUND_SPARE,
+  GroundLayer,
+  groundChunkBytes,
+  halve,
+  wantedChunks,
+} from "./ground-layer";
+import { VIEW_MAX_H, VIEW_MAX_W } from "../scale";
 import { createGround } from "./ground-pack";
 import { GROUND_PALETTES } from "./ground-palette";
 
@@ -29,12 +37,14 @@ function fakeScene() {
     },
   );
   const live = new Set<string>();
+  const sizes = new Set<number>();
   const at = new Map<object, string>();
   const view = { x: 0, y: 0, width: 200, height: 200 };
   const scene = {
     cameras: { main: { worldView: view } },
     textures: {
-      createCanvas: (key: string) => {
+      createCanvas: (key: string, w: number) => {
+        sizes.add(w);
         expect(live.has(key)).toBe(false);
         live.add(key);
         return { key, context: { putImageData: () => {} }, refresh: () => {} };
@@ -54,7 +64,7 @@ function fakeScene() {
       },
     },
   };
-  return { scene: scene as never, view, live, at };
+  return { scene: scene as never, view, live, at, sizes };
 }
 
 describe("GroundPainter", () => {
@@ -162,7 +172,7 @@ describe("GroundLayer", () => {
     ).toBe(true);
   });
 
-  it("bậc Thấp: nửa độ phân giải, tổng bộ nhớ các mảnh ở khung nhìn lớn nhất vừa phần còn dư của ngân sách 48 MB", () => {
+  it("bậc Thấp: nửa độ phân giải, một phần tư bộ nhớ", () => {
     const out = new Uint8ClampedArray(4);
     halve(
       new Uint8ClampedArray([0, 10, 20, 255, 40, 10, 20, 255, 80, 10, 20, 255, 120, 10, 60, 255]),
@@ -170,10 +180,46 @@ describe("GroundLayer", () => {
       out,
     );
     expect([...out]).toEqual([60, 10, 30, 255]);
-    const n = wantedChunks({ x: 700, y: 700, width: 1366, height: 768 }, 4096, 3584).length + 6;
-    // ca xấu nhất của bậc Thấp đo bằng `check:budget` 25/12: 40,2 / 48 MB => còn 7,8 MB
-    expect((n * groundChunkBytes(true)) / 1048576).toBeLessThan(7);
     expect(groundChunkBytes(false)).toBe(groundChunkBytes(true) * 4);
+  });
+
+  it("bộ nhớ ở khung nhìn lớn nhất không vượt mức khai trong perf-budget.json (`static.ground`), mức khai không thừa quá 10 %", () => {
+    const budget = JSON.parse(
+      fs.readFileSync(new URL("../../../perf-budget.json", import.meta.url), "utf8"),
+    ) as { static: { ground: { maxMbByTier: Record<string, number> } } };
+    let n = 0;
+    for (let d = 0; d < GROUND_CHUNK; d += 8) {
+      const view = { x: 2048 + d, y: 2048 + d, width: VIEW_MAX_W, height: VIEW_MAX_H };
+      n = Math.max(n, wantedChunks(view, 16384, 16384).length + GROUND_SPARE);
+    }
+    for (const tier of ["low", "mid", "high", "ultra"]) {
+      const mb = (n * groundChunkBytes(tier === "low")) / 1048576;
+      const max = budget.static.ground.maxMbByTier[tier]!;
+      expect(mb, tier).toBeLessThanOrEqual(max);
+      expect(max, tier).toBeLessThan(mb * 1.1);
+    }
+  });
+
+  it("đổi bậc đồ hoạ giữa chừng: bỏ hết mảnh cũ rồi vẽ lại đúng độ phân giải; cùng độ phân giải thì giữ nguyên", () => {
+    const { scene, live, at, sizes } = fakeScene();
+    const g = new GroundLayer(scene, map, GROUND_PALETTES.trieu_khu!);
+    g.step(() => 0);
+    const n = g.count;
+    expect(n).toBeGreaterThan(0);
+    g.setHalf(false);
+    expect(g.count).toBe(n);
+    g.setHalf(true);
+    expect([g.count, live.size, at.size]).toEqual([0, 0, 0]);
+    sizes.clear();
+    g.step(() => 0);
+    expect(g.count).toBe(n);
+    expect([...sizes]).toEqual([(GROUND_CHUNK + 2) / 2]);
+    g.destroy();
+    vi.unstubAllGlobals();
+    const src = fs.readFileSync(new URL("../../scenes/WorldScene.ts", import.meta.url), "utf8");
+    expect(src).toMatch(
+      /onQualityChange\(\(\) => \{[^}]*this\.ground\?\.setHalf\(getQuality\(\)\.tier === "low"\);/,
+    );
   });
 
   it("bảng màu mọi vùng: id có thật, nước khác hẳn cát để người chơi thấy chỗ bị chặn", () => {

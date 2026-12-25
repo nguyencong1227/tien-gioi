@@ -11,6 +11,7 @@ import { matTile } from "./mat.mjs";
 import { MU, muTile } from "./mu.mjs";
 import { PHU_KIEN, phuKienLayer } from "./phu-kien.mjs";
 import { PHU_KIEN_2, phuKienLayer2 } from "./phu-kien-2.mjs";
+import { PHU_KIEN_3 } from "./phu-kien-3.mjs";
 import { skeleton } from "./rig.mjs";
 import { CHOANG_SHOP, OUTFITS_SHOP } from "./shop.mjs";
 import { Surface } from "./surface.mjs";
@@ -249,7 +250,7 @@ export function frameLayers(S, look, dir, anim, f, P) {
   }
   if (PHU_KIEN[look.phuKien])
     parts.accessory = { layer: phuKienLayer(S, J, look.phuKien), x: 0, y: 0 };
-  if (PHU_KIEN_2[look.phuKien])
+  if (PHU_KIEN_2[look.phuKien] ?? PHU_KIEN_3[look.phuKien])
     parts.accessory = { layer: phuKienLayer2(S, J, look.phuKien), x: 0, y: 0 };
   // không mặc áo choàng / không đeo phụ kiện / không đội mũ thì không có lớp đó (client: thiếu tờ thì bỏ qua)
   const order = Z_ORDER[dir].filter((n) => parts[n]);
