@@ -1,5 +1,5 @@
 // Gói hình nhân vật PHIÊN BẢN 2 trong game (#2985, mục 108): `client/public/assets/avatar-v2/40x52/`, đứng CẠNH gói phiên bản 1. Client chỉ dùng gói này cho ngoại hình có ĐỦ MỌI LỚP trong
-// `manifest.json`, nên bảng kê phải đúng với tệp thật, và mỗi tờ phải đúng là hình mã vẽ hiện nay sinh ra.
+// `manifest.json`, nên bảng kê phải đúng với tệp thật. Ca "mỗi tờ đúng là hình mã vẽ sinh ra" vẽ lại cả gói nên ở ba tệp riêng `goi-avatar-v2-sinh-*.test.ts` (chạy song song).
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -65,21 +65,6 @@ describe("gói nhân vật phiên bản 2 trong game", () => {
       weapon: expect.arrayContaining(["1"]),
     });
   });
-
-  it("mỗi tờ đúng là hình mã vẽ sinh ra, không thiếu không thừa tờ nào", () => {
-    const thay: string[] = [];
-    for (const phan of ["nam", "nu", "chung"])
-      D.sinhPhan(
-        goc,
-        phan,
-        (ten: string, _goc: string, _nhom: string, to: Hinh) => {
-          thay.push(ten);
-          expect(giong(decodePNG(fs.readFileSync(path.join(GOI, ten))), to), ten).toBe(true);
-        },
-        ke.nhom,
-      );
-    expect(thay.sort()).toEqual(png);
-  }, 60_000);
 
   it("không tờ nào vẽ từ món mà mã vẽ khác hình đang duyệt trong game", () => {
     const doc = (t: string) => decodePNG(fs.readFileSync(path.join(D.GOI_GAME, t)));
