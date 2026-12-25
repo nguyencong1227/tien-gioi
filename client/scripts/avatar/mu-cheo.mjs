@@ -32,6 +32,8 @@ export const CHEO_MU = {
   31: { p: { 53: "co" } },
   32: { p: { 51: "co" } },
   33: { p: { 54: 0.3 }, nho: 0.3 },
+  34: { p: { 51: "co", 53: 0.12 }, nho: (x, y, r, { sau }) => (sau ? -0.35 : 0.36) },
+  36: { p: { 54: "co" } },
 };
 
 /** Lớp ghi riêng từng bộ phận, để phần bị che vẫn còn nguyên khi dời. */
