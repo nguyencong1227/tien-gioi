@@ -57,6 +57,18 @@ describe("canh nối mã: hình chiêu HU ở WorldScene.ts", () => {
       expect(call, k).toContain(k);
   });
 
+  it("đạn bay (`pbolt`): xin sprite HU TRƯỚC khi giao cho PBoltLayer, kết quả ghi vào `plan.hu` (có sprite thì không vẽ Graphics)", () => {
+    const fn = body('case "pbolt"', 'case "zone"');
+    expect(fn).not.toBe("");
+    const iHu = fn.indexOf("plan.hu = this.hu.playBolt({");
+    const iAdd = fn.indexOf("this.pbolts.add(plan, this.time.now)");
+    expect(iHu).toBeGreaterThan(0);
+    expect(iAdd).toBeGreaterThan(iHu);
+    const call = fn.slice(iHu, iAdd);
+    for (const k of ["skill: def.id,", "seg: p,", "mine: plan.mine,", "now: this.time.now,"])
+      expect(call, k).toContain(k);
+  });
+
   it("thanh kỹ năng: tải sẵn tờ của chiêu đang gắn (chỉ ô có chiêu)", () => {
     const fn = body("private updateSkillBar(", "private syncSlotKeys(");
     expect(fn).toMatch(

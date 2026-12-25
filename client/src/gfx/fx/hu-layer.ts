@@ -10,6 +10,8 @@
  */
 import type Phaser from "phaser";
 import { HuPlayLimiter, isHuImmediate, planHuCast } from "./hu-fx";
+import { huBoltAt, planHuBolt, type HuBoltPlan, type HuBoltState } from "./hu-bolt";
+import { PBOLT_Y_OFFSET, type PBoltMsgClean } from "./pbolt-fx";
 import { HU_PRIO_OTHER, HU_PRIO_OWN, type HuTier } from "./hu-store";
 import type { HuTextures } from "./hu-textures";
 
@@ -17,6 +19,8 @@ import type { HuTextures } from "./hu-textures";
 export const HU_GROUND_DEPTH = -4.5;
 /** Ghim tờ lâu hơn thời gian phát một chút (ms) để sprite không bao giờ chạm texture đã gỡ. */
 export const HU_PIN_MARGIN_MS = 250;
+/** Đạn HU vẽ trên thực thể cùng hàng, như đạn Graphics (`PBOLT_DEPTH_OFFSET` ở pbolt-layer). */
+export const HU_BOLT_DEPTH_OFFSET = 3;
 /** Trần số sprite giữ trong pool (dư thì huỷ): đủ cho mười người cùng tung chiêu. */
 export const HU_POOL_MAX = 24;
 
@@ -57,6 +61,16 @@ interface Item {
   frames: number;
   frameMs: number;
   frame: number;
+  /** Có = sprite của ĐẠN BAY (đường bay + khung bay / trúng theo `hu-bolt.ts`) thay vì hình tức thời */
+  bolt?: HuBoltPlan;
+}
+
+export interface HuBoltArgs {
+  skill: string;
+  /** Đoạn đạn đã làm sạch (`parsePBolt`) */
+  seg: Pick<PBoltMsgClean, "x" | "y" | "angle" | "speed" | "ms">;
+  mine: boolean;
+  now: number;
 }
 
 export interface HuLayerStats {
@@ -81,6 +95,7 @@ export class HuLayer {
   /** Chiêu đã xin tải sẵn ở bậc `prefetchTier` (đổi bậc thì xin lại: kho đã bị dọn) */
   private readonly prefetched = new Set<string>();
   private prefetchTier: HuTier | null = null;
+  private readonly boltState: HuBoltState = { phase: "fly", x: 0, y: 0, frame: 0 };
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -148,6 +163,60 @@ export class HuLayer {
   }
 
   /**
+   * Phát hình cho MỘT đoạn đạn bay của người chơi (`pbolt`): sprite bay theo đường máy chủ tính (khung `bay` lặp), tới cuối đoạn thì phát khung `trung` một lần tại điểm cuối (`hu-bolt.ts`).
+   * `true` = đã phát: mã gọi KHÔNG vẽ đạn bằng Graphics nữa. `false` (tờ chưa sẵn, thiếu pha bay / trúng, giảm chuyển động, đủ hình của người khác) thì mã gọi giữ đạn hiện có.
+   */
+  playBolt(a: HuBoltArgs): boolean {
+    const tex = this.d.textures.get(a.skill);
+    if (!tex) {
+      this.d.textures.request(a.skill, a.mine ? HU_PRIO_OWN : HU_PRIO_OTHER);
+      this.notReady++;
+      return false;
+    }
+    if (!this.d.alive(tex.key)) {
+      this.notReady++;
+      return false;
+    }
+    const plan = planHuBolt(tex.info, a.seg, tex.half);
+    if (!plan) return false;
+    if (
+      !this.limiter.tryStart({
+        mine: a.mine,
+        tier: this.d.tier(),
+        reducedMotion: this.d.reduced(),
+        now: a.now,
+        durationMs: plan.totalMs,
+      })
+    ) {
+      this.limited++;
+      return false;
+    }
+    this.d.textures.pin(a.skill, plan.totalMs + HU_PIN_MARGIN_MS);
+    const s = this.take(tex.key);
+    const st = huBoltAt(plan, 0, this.boltState);
+    s.setPosition(st.x, st.y)
+      .setOrigin(plan.originX, plan.originY)
+      .setRotation(plan.rotation)
+      .setScale(plan.scale)
+      .setDepth(st.y - PBOLT_Y_OFFSET + HU_BOLT_DEPTH_OFFSET)
+      .setAlpha(1)
+      .setVisible(true)
+      .setActive(true);
+    s.setFrame(st.frame);
+    this.active.push({
+      s,
+      key: tex.key,
+      start: a.now,
+      frames: 0,
+      frameMs: plan.frameMs,
+      frame: st.frame,
+      bolt: plan,
+    });
+    this.played++;
+    return true;
+  }
+
+  /**
    * Tải sẵn tờ của chiêu trên thanh kỹ năng của MÌNH (ưu tiên cao nhất, mỗi chiêu một lần mỗi bậc) để lần dùng ĐẦU TIÊN đã có hình. Hình không thuộc L2a và giảm chuyển động (không bao giờ phát)
    * thì bỏ qua, khỏi tốn băng thông. Gọi mỗi khung cũng được: chỉ lần đầu mới đụng tới kho.
    */
@@ -167,6 +236,19 @@ export class HuLayer {
   update(now: number): void {
     for (let i = this.active.length - 1; i >= 0; i--) {
       const it = this.active[i]!;
+      if (it.bolt) {
+        const st = huBoltAt(it.bolt, now - it.start, this.boltState);
+        if (st.phase === "end" || !this.d.alive(it.key)) {
+          this.release(i);
+          continue;
+        }
+        it.s.setPosition(st.x, st.y).setDepth(st.y - PBOLT_Y_OFFSET + HU_BOLT_DEPTH_OFFSET);
+        if (st.frame !== it.frame) {
+          it.frame = st.frame;
+          it.s.setFrame(st.frame);
+        }
+        continue;
+      }
       const f = huFrameAt(now - it.start, it.frames, it.frameMs);
       if (f < 0 || !this.d.alive(it.key)) {
         this.release(i);

@@ -5939,6 +5939,13 @@ export class WorldScene extends Phaser.Scene {
         // nhìn thấy khi điểm đầu HOẶC điểm cuối trong tầm (đạn bay ngang màn hình)
         if (!this.inView(p.x, p.y, 480) && !this.inView(end.x, end.y, 480)) return;
         const plan = pboltPlan(p, def.element, p.by === this.sid);
+        // Hình chiêu vẽ riêng (HU): tờ sẵn + có pha bay / trúng thì sprite thay Graphics của viên này (hạt cuối đoạn bên dưới vẫn phát)
+        plan.hu = this.hu.playBolt({
+          skill: def.id,
+          seg: p,
+          mine: plan.mine,
+          now: this.time.now,
+        });
         this.pbolts.add(plan, this.time.now);
         return this.playFxPoints(planPBoltEnd(plan));
       }

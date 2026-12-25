@@ -1,9 +1,17 @@
 // Lớp phát hình chiêu HU (#2869 L2a): đặt sprite đúng theo kế hoạch, đổi khung theo giờ, pool, cổng số lượng, độ sâu, thả khi mất texture. Cảnh / sprite / kho texture là đối tượng giả.
 import { describe, expect, it } from "vitest";
 import { HU_FRAME_MS, HU_OTHERS_MAX, planHuCast } from "./hu-fx";
+import { huBoltAt, planHuBolt } from "./hu-bolt";
+import { PBOLT_Y_OFFSET } from "./pbolt-fx";
 import { HU_PRIO_OTHER, HU_PRIO_OWN, type HuSheetInfo } from "./hu-store";
 import type { HuTex } from "./hu-textures";
-import { HU_GROUND_DEPTH, HU_PIN_MARGIN_MS, HuLayer, huFrameAt } from "./hu-layer";
+import {
+  HU_BOLT_DEPTH_OFFSET,
+  HU_GROUND_DEPTH,
+  HU_PIN_MARGIN_MS,
+  HuLayer,
+  huFrameAt,
+} from "./hu-layer";
 import { WARN_DEPTH } from "./telegraph-layer";
 
 const INFO: HuSheetInfo = {
@@ -59,6 +67,7 @@ function dung(
     reduced?: boolean;
     ready?: boolean;
     half?: boolean;
+    info?: HuSheetInfo;
   } = {},
 ) {
   const sprites: FakeSprite[] = [];
@@ -70,7 +79,7 @@ function dung(
   const alive = new Set<string>(["hu-a", "hu-a-h", "hu-b"]);
   const ready = over.ready ?? true;
   let tier = over.tier ?? "mid";
-  const tex = (id: string): HuTex => ({ id, key: over.half ? `hu-${id}-h` : `hu-${id}`, info: INFO, half: !!over.half, frameW: INFO.w, frameH: INFO.h }); // prettier-ignore
+  const tex = (id: string): HuTex => ({ id, key: over.half ? `hu-${id}-h` : `hu-${id}`, info: over.info ?? INFO, half: !!over.half, frameW: INFO.w, frameH: INFO.h }); // prettier-ignore
   const textures = {
     get: (id: string) => (ready && id !== "khong" ? tex(id) : undefined),
     request: (id: string, prio: number) => { asked.push([id, prio]); }, // prettier-ignore
@@ -208,6 +217,100 @@ describe("HuLayer.play", () => {
     expect(layer.play(cast({ mine: true }))).toBe(true);
     expect(layer.stats().limited).toBe(1);
     expect(layer.play(cast({ mine: false, now: 1000 + DUR }))).toBe(true);
+  });
+});
+
+const BOLT_INFO: HuSheetInfo = {
+  ...INFO,
+  w: 120,
+  h: 92,
+  frames: 9,
+  shape: "bolt",
+  neo: [78, 42],
+  pha: { bay: [0, 3], trung: [4, 8] },
+};
+const seg = { x: 100, y: 200, angle: 0, speed: 400, ms: 500 };
+const bolt = (over: Record<string, unknown> = {}) => ({
+  skill: "a",
+  seg,
+  mine: true,
+  now: 1000,
+  ...over,
+});
+
+describe("HuLayer.playBolt", () => {
+  it("đặt sprite ở đầu đạn: gốc theo neo, xoay theo hướng bay, cỡ thật, độ sâu như đạn Graphics, ghim tờ suốt bay + trúng", () => {
+    const { layer, sprites, pinned } = dung({ info: BOLT_INFO });
+    expect(layer.playBolt(bolt({ seg: { ...seg, angle: 0.7 } }))).toBe(true);
+    const plan = planHuBolt(BOLT_INFO, { ...seg, angle: 0.7 }, false)!;
+    const st = huBoltAt(plan, 0, { phase: "fly", x: 0, y: 0, frame: 0 });
+    const s = sprites[0]!;
+    expect(s.last("pos")).toEqual([st.x, st.y]);
+    expect(s.last("origin")).toEqual([plan.originX, plan.originY]);
+    expect(s.last("rot")).toEqual([0.7]);
+    expect(s.last("scale")).toEqual([1]);
+    expect(s.last("frame")).toEqual([0]);
+    expect(s.depth).toBe(st.y - PBOLT_Y_OFFSET + HU_BOLT_DEPTH_OFFSET);
+    expect(pinned).toEqual([["a", plan.totalMs + HU_PIN_MARGIN_MS]]);
+  });
+
+  it("bay rồi trúng: vị trí theo đường bay, khung bay lặp, tới cuối đoạn thì đứng ở điểm cuối phát khung trúng, hết thì thả sprite", () => {
+    const { layer, sprites } = dung({ info: BOLT_INFO });
+    layer.playBolt(bolt());
+    const s = sprites[0]!;
+    layer.update(1000 + 250);
+    expect(s.last("pos")).toEqual([200, 190]);
+    expect(s.last("frame")).toEqual([3]);
+    layer.update(1000 + 320);
+    expect(s.last("frame")).toEqual([0]); // lặp
+    layer.update(1000 + 500 + HU_FRAME_MS * 2);
+    expect(s.last("pos")).toEqual([300, 190]); // đứng ở điểm cuối
+    expect(s.last("frame")).toEqual([6]);
+    expect(layer.stats().active).toBe(1);
+    layer.update(1000 + 500 + 5 * HU_FRAME_MS);
+    expect(layer.stats()).toMatchObject({ active: 0, pooled: 1 });
+  });
+
+  it("tờ không có pha bay / trúng, hoặc đoạn hỏng: không phát (mã gọi giữ đạn Graphics), không tốn chỗ của cổng", () => {
+    const g = dung(); // INFO không có pha
+    expect(g.layer.playBolt(bolt())).toBe(false);
+    expect(g.sprites).toHaveLength(0);
+    const h = dung({ info: BOLT_INFO });
+    expect(h.layer.playBolt(bolt({ seg: { ...seg, ms: 0 } }))).toBe(false);
+    expect(h.layer.othersActive(1000)).toBe(0);
+  });
+
+  it("tờ chưa sẵn: không phát, xin nạp (của mình ưu tiên hơn); texture đã gỡ: không phát", () => {
+    const g = dung({ ready: false, info: BOLT_INFO });
+    expect(g.layer.playBolt(bolt())).toBe(false);
+    expect(g.layer.playBolt(bolt({ mine: false, skill: "b" }))).toBe(false);
+    expect(g.asked).toEqual([["a", HU_PRIO_OWN], ["b", HU_PRIO_OTHER]]); // prettier-ignore
+    const h = dung({ info: BOLT_INFO });
+    h.alive.delete("hu-a");
+    expect(h.layer.playBolt(bolt())).toBe(false);
+  });
+
+  it("giảm chuyển động: không phát; bậc Thấp: của mình luôn phát, người khác tối đa HU_OTHERS_MAX.low", () => {
+    expect(dung({ info: BOLT_INFO, reduced: true }).layer.playBolt(bolt())).toBe(false);
+    const { layer } = dung({ info: BOLT_INFO, tier: "low" });
+    for (let i = 0; i < HU_OTHERS_MAX.low; i++)
+      expect(layer.playBolt(bolt({ mine: false })), `người ${i}`).toBe(true);
+    expect(layer.playBolt(bolt({ mine: false }))).toBe(false);
+    expect(layer.playBolt(bolt({ mine: true }))).toBe(true);
+  });
+
+  it("bậc Thấp (tờ nửa độ phân giải): phóng gấp đôi", () => {
+    const { layer, sprites } = dung({ info: BOLT_INFO, half: true });
+    layer.playBolt(bolt());
+    expect(sprites[0]!.last("scale")).toEqual([2]);
+  });
+
+  it("mất texture giữa chừng: thả sprite đạn ở lần cập nhật kế", () => {
+    const { layer, alive } = dung({ info: BOLT_INFO });
+    layer.playBolt(bolt());
+    alive.delete("hu-a");
+    layer.update(1010);
+    expect(layer.stats()).toMatchObject({ active: 0, pooled: 1 });
   });
 });
 
