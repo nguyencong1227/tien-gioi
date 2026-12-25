@@ -1,7 +1,7 @@
 // Mười món SHOP của `docs/NGOAI_TRANG_DE_XUAT.md` (phần của E, #2001 L3): ba y phục, ba hài, một áo choàng, ba ngoại hình vũ khí.
 // `COSMETICS` CHƯA có mục nào trong số này nên mã dưới đây là ĐỀ XUẤT (mã kế tiếp của từng ô). Để RIÊNG khỏi `OUTFITS_NT` / `HAI` / `CHOANG` / `KIEM`
 // vì các bảng đó phải khớp từng mã với `COSMETICS` và bảng nhuộm của client; khi món vào `shared/` thì dời dòng tương ứng sang bảng kia.
-import { RAMP } from "./layers.mjs";
+import { PART, RAMP } from "./layers.mjs";
 
 const { MAIN, SUB, WHITE, GOLD } = RAMP;
 
@@ -36,7 +36,7 @@ export const MA_SHOP = Object.fromEntries(
   Object.entries(SHOP).map(([o, m]) => [o, Object.keys(m)]),
 );
 
-/** Y phục: cùng dạng bảng với `OUTFITS_NT`, gấu dừng trên cổ chân để còn thấy hài. */
+/** Y phục: cùng dạng bảng với `OUTFITS_NT`, gấu phủ như `OUTFITS`. */
 export const OUTFITS_SHOP = {
   // áo vải gọn gàng của đệ tử mới: tay hẹp, vạt tới giữa ống chân, chỉ viền tay
   6: {
@@ -45,8 +45,18 @@ export const OUTFITS_SHOP = {
     chua_mep: true,
     hem: false,
     cuff: true,
-    nam: { sleeve: { len: 0.66, flare: 0.7 }, skirt: { len: 1.28, flare: 1.1 } },
-    nu: { sleeve: { len: 0.7, flare: 0.9 }, skirt: { len: 1.32, flare: 1.7 } },
+    nam: { sleeve: { len: 0.66, flare: 0.7 }, skirt: { len: 1.76, flare: 1.1 } },
+    nu: { sleeve: { len: 0.7, flare: 0.9 }, skirt: { len: 1.68, flare: 1.7 } },
+    // túi vải nhỏ buộc ở đai
+    ve(L, S, J, { yW }) {
+      if (J.dir === "up") return;
+      const x = Math.round(J.waistC.x) + 1;
+      ["##.", "###", "###", "##."].forEach((h, j) =>
+        [...h].forEach((c, i) => {
+          if (c === "#") L.decal(x + i, yW + 2 + j, SUB, PART.SKIRT, i ? 1 : 0);
+        }),
+      );
+    },
   },
   // áo màu trầm: khoác vai tròn, một dải dọc giữa vạt, gấu viền trơn
   7: {
@@ -57,8 +67,29 @@ export const OUTFITS_SHOP = {
     cuff: true,
     vai: "tron",
     giua: true,
-    nam: { sleeve: { len: 0.8, flare: 1.7 }, skirt: { len: 1.42, flare: 1.6 } },
-    nu: { sleeve: { len: 0.84, flare: 2 }, skirt: { len: 1.38, flare: 2.2 } },
+    nam: { sleeve: { len: 0.8, flare: 1.7 }, skirt: { len: 1.69, flare: 1.6 } },
+    nu: { sleeve: { len: 0.84, flare: 2 }, skirt: { len: 1.62, flare: 2.2 } },
+    // chuỗi hạt dài buông từ đai; sau lưng thêu vòng tròn khuyết
+    ve(L, S, J, { yW, top, bottom }) {
+      const cx = Math.round(J.shC.x);
+      if (J.dir !== "up")
+        for (let i = 0; i < 8; i++)
+          L.decal(
+            cx - (J.dir === "right" ? 1 : 4),
+            yW + 2 + i,
+            i < 6 ? (i & 1 ? WHITE : GOLD) : SUB,
+            PART.SKIRT,
+            0,
+          );
+      if (J.dir !== "up") return;
+      const cy = Math.round((top + bottom) / 2) + 1;
+      for (let y = -4; y <= 4; y++)
+        for (let x = -4; x <= 3; x++) {
+          const d = Math.hypot(x + 0.5, y);
+          if (d > 2.6 && d < 4 && !(x > 0 && y < -1))
+            L.decal(cx + x, cy + y, SUB, PART.SKIRT, x < 0 ? 0 : 1);
+        }
+    },
   },
   // áo trắng viền băng: vân kiên bốn múi, gấu là hàng tinh thể băng nhọn
   8: {
@@ -70,19 +101,29 @@ export const OUTFITS_SHOP = {
     vai: "mui",
     bang: true,
     boi: true,
-    nam: { sleeve: { len: 0.86, flare: 2.2 }, skirt: { len: 1.45, flare: 1.9 } },
-    nu: { sleeve: { len: 0.9, flare: 2.5 }, skirt: { len: 1.4, flare: 2.5 } },
+    nam: { sleeve: { len: 0.86, flare: 2.2 }, skirt: { len: 1.66, flare: 1.9 } },
+    nu: { sleeve: { len: 0.9, flare: 2.5 }, skirt: { len: 1.58, flare: 2.5 } },
+    // một bông tuyết lớn sau lưng
+    ve(L, S, J, { top, bottom }) {
+      if (J.dir !== "up") return;
+      const [cx, cy] = [Math.round(J.hipC.x), top + Math.round((bottom - top) * 0.36)];
+      ["#.#.#", ".###.", "##.##", ".###.", "#.#.#"].forEach((h, j) =>
+        [...h].forEach((c, i) => {
+          if (c === "#") L.decal(cx - 3 + i, cy - 2 + j, SUB, PART.SKIRT, 1);
+        }),
+      );
+    },
   },
 };
 
 /** Hài: cùng dạng bảng với `HAI` (thêm `van`: vân mây bên ống, `long`: cổ lông trắng). */
 export const HAI_SHOP = {
   // da mềm, ống thấp, cổ gập
-  4: { co: 1.5, no: 0.4, vien: 1.6 },
-  // thêu vân mây, mũi vểnh cao
-  5: { co: 1.25, no: 0.5, vien: 1.4, van: true, mui: true, venh: 2 },
-  // cổ lông tuyết dày
-  6: { co: 1.42, no: 0.9, vien: 2.2, long: true },
+  4: { co: 1.56, no: 0.4, vien: 1 },
+  // vân mây thêu trên mu, mũi hơi vểnh
+  5: { co: 1.42, no: 0.35, vien: 1, van: true, mui: true, venh: 1.6 },
+  // cổ lông tuyết
+  6: { co: 1.42, no: 0.6, vien: 1.5, long: true },
 };
 
 /** Áo choàng: cùng dạng bảng với `CHOANG`. */
@@ -104,14 +145,14 @@ export const KIEM_SHOP = {
     mau_chan: SUB,
     tua: WHITE,
   },
-  // lưỡi lửa: lượn, tia lửa hai bên, lõi vàng
+  // lưỡi lửa: gốc bầu, ngọn vuốt nhọn, tia lửa hai bên, lõi vàng
   6: {
-    ban: [2, 1.8],
-    nhon: 0.4,
+    ban: [2.8, 2.1],
+    nhon: 0.7,
     luoi: MAIN,
     song: SUB,
-    gon: [0.9, 1.5],
-    rang: [1.3, 4, 2],
+    gon: [0.8, 1],
+    rang: [1.4, 3, 2],
     chan: "trang",
     mau_chan: GOLD,
     tua: SUB,

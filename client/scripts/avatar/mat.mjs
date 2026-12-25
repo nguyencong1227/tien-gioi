@@ -1,5 +1,6 @@
 // KHUÔN MẶT của nhân vật theo lớp (L3, #2001) + cột NHẮM MẮT (`facePose` 1, #2002): mặt 1 mở mắt là mẫu L0 (`faceTile`, giữ nguyên từng byte), mặt 2-6 dựng từ bảng `MAT`.
 // Mã + tên theo ô `face` của `shared/src/cosmetics.ts`. Hướng `left` là gương của `right` nên vết sẹo của mặt 6 đổi bên khi quay trái, cũng như kiếm đổi tay.
+import { MAT_MOI } from "./dau-moi.mjs";
 import { faceTile, headTileSize, Layer, RAMP } from "./layers.mjs";
 
 /** Cột của tờ mặt: 0 = mở mắt, 1 = nhắm mắt. */
@@ -75,7 +76,7 @@ export const MA_MAT = Object.keys(MAT).map(Number);
 /** Ô mặt của kiểu `ma`; `nham` = cột nhắm mắt. Hướng `up` không có mặt. */
 export function matTile(S, dir, nham = 0, ma = 1) {
   if (ma === 1 && !nham) return faceTile(S, dir);
-  const D = MAT[ma];
+  const D = MAT[ma] ?? MAT_MOI[ma];
   const R = S.headR;
   const T = headTileSize(S);
   const L = new Layer(T.w, T.h);
@@ -93,6 +94,14 @@ export function matTile(S, dir, nham = 0, ma = 1) {
       cham(x + s * 2, y0, RAMP.HAIR, 3);
       return;
     }
+    if (D.mo === "cuoi") {
+      // mắt cong cười: vòng mi khum LÊN, dưới vòm còn thấy sắc mắt
+      cham(x, y0 + 1, RAMP.HAIR, 3);
+      cham(x + s, y0, RAMP.HAIR, 3);
+      cham(x + s * 2, y0 + 1, RAMP.HAIR, 3);
+      cham(x + s, y0 + 1, RAMP.EYE, 1);
+      return;
+    }
     // mặt nhìn thẳng: hai mắt cùng liếc một phía như mặt 1; con ngươi ở cột phải
     for (let i = 0; i < 2; i++) {
       const cx = x + s * i;
@@ -101,6 +110,12 @@ export function matTile(S, dir, nham = 0, ma = 1) {
         cham(cx, y0, RAMP.HAIR, 3);
         cham(cx, y0 + 1, phai ? RAMP.EYE : RAMP.WHITE, phai ? 1 : 0);
         if (cao) cham(cx, y0 + 2, RAMP.EYE, phai ? 2 : 1);
+        if (D.mo === 2) {
+          // mắt to: mi trên nhấc một hàng, thêm hàng mắt có đốm sáng
+          cham(cx, y0 - 1, RAMP.HAIR, 3);
+          cham(cx, y0, phai ? RAMP.EYE : RAMP.WHITE, 0);
+          cham(cx, y0 + 1, RAMP.EYE, phai ? 2 : 1);
+        }
       } else {
         // lim dim: mi hạ một hàng, chỉ hé một vạch mắt
         cham(cx, y0, RAMP.HAIR, 2);
@@ -115,6 +130,17 @@ export function matTile(S, dir, nham = 0, ma = 1) {
   const seo = (x) => {
     for (const v of [-2, -1, cao ? 3 : 2, cao ? 4 : 3]) cham(x, y0 + v, RAMP.SKIN, 2);
   };
+  /** Bút cho nét riêng `them`: hàng tính từ mi trên; các cột giữa / đầu trong mắt / đuôi mắt / ria. */
+  const them = (giua, trong, ngoai, ria) =>
+    D.them?.({
+      cham: (x, v, ramp, tone) => cham(x, y0 + v, ramp, tone),
+      my: my - y0,
+      day: cao ? 2 : 1,
+      giua,
+      trong,
+      ngoai,
+      ria,
+    });
   if (dir === "down") {
     const ex = Math.round(R * 0.46);
     mat(T.ox - ex, -1);
@@ -128,6 +154,23 @@ export function matTile(S, dir, nham = 0, ma = 1) {
         cham(T.ox + s * (ex + 1) - (s < 0 ? 0 : 1), y0 + (cao ? 3 : 2), RAMP.LIP, 0);
     if (D.an) for (const x of [-1, 0]) cham(T.ox + x, y0 - 2, RAMP.GOLD, x ? 0 : 1);
     if (D.seo) seo(T.ox + ex);
+    const [a, b] = [T.ox - 1, T.ox];
+    them(
+      [a, b],
+      [
+        [T.ox - ex, -1],
+        [T.ox + ex - 1, 1],
+      ],
+      [T.ox - ex - 1, T.ox + ex],
+      [
+        [a, -1],
+        [b, -1],
+        [a - 1, -1],
+        [b + 1, -1],
+        [a - 2, 0],
+        [b + 2, 0],
+      ],
+    );
   } else {
     const x = T.ox + Math.round(R * 0.3);
     mat(x + 1, -1);
@@ -136,6 +179,16 @@ export function matTile(S, dir, nham = 0, ma = 1) {
     if (D.ma_hong) cham(x - 1, y0 + (cao ? 3 : 2), RAMP.LIP, 0);
     if (D.an) cham(x + 2, y0 - 1, RAMP.GOLD, 0); // dưới mái: hàng trên bị vài kiểu tóc che
     if (D.seo) seo(x);
+    them(
+      [mx],
+      [[x + 1, -1]],
+      [x],
+      [
+        [mx, -1],
+        [mx - 1, -1],
+        [mx - 2, 0],
+      ],
+    );
   }
   return L;
 }

@@ -11,6 +11,8 @@ import { fileURLToPath } from "node:url";
 import WebSocket from "ws";
 import { launchChrome } from "./chrome-launch.mjs";
 import { resolveClientUrl } from "./client-url.mjs";
+import { resolveDistUrl } from "./dist-url.mjs";
+import { slowFrameMs, slowFrameSource } from "./slow-frame.mjs";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -19,7 +21,10 @@ const arg = (name, def) => {
   const i = process.argv.indexOf(`--${name}`);
   return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : def;
 };
-const BASE_URL = await resolveClientUrl(arg("url", ""));
+// `--dist` (nightly, #2740): phục vụ gói đã build `client/dist` thay vì dựng Vite; `--slow-frame <ms>`: giả runner chậm (`slow-frame.mjs`)
+const resolveUrl = process.argv.includes("--dist") ? resolveDistUrl : resolveClientUrl;
+const BASE_URL = await resolveUrl(arg("url", ""));
+const SLOW_FRAME = slowFrameMs();
 const OUT_DIR = path.resolve(REPO, arg("out", "docs/screenshots"));
 const NO_SHOT = process.argv.includes("--no-shot");
 // Mật độ điểm ảnh giả lập (1 / 2 / 3): kiểm điều khiển cảm ứng vẫn đúng khi canvas lớn gấp renderScale lần (#324)
@@ -75,6 +80,8 @@ try {
 
   await send("Runtime.enable");
   await send("Page.enable");
+  if (SLOW_FRAME)
+    await send("Page.addScriptToEvaluateOnNewDocument", { source: slowFrameSource(SLOW_FRAME) });
   await send("Page.addScriptToEvaluateOnNewDocument", {
     source: "try{localStorage.setItem('tg_newbie_guide_dismissed','1')}catch(e){}",
   });
@@ -359,6 +366,53 @@ try {
       Object.values(btnHit).length > 0 && Object.values(btnHit).every(Boolean),
       `nút menu HUD đang hiện vẫn bắt chạm giữa các thân bảng trong suốt (${JSON.stringify(btnHit)})`,
     );
+
+    // --- 2c) Hộp menu THẢ XUỐNG ở màn hẹp bắt chạm TRỌN hộp (#2811, nit của L ở #2739; đo ở Chrome thật trước khi sửa: viền / khe lọt xuống canvas) ---
+    // Chỉ khi có nút ☰ (<= 669 px): mở bằng chạm thật, mọi điểm trong hộp (viền, lề, khe giữa hai nút) phải thuộc #hud-menu, và một cú chạm THẬT vào viền phải đáp xuống hộp, KHÔNG xuống canvas.
+    // Hàng nút NGANG (>= 670 px, không có ☰) cố ý xuyên chạm (#2715): ca 2b ở trên giữ.
+    if (await evalJs(`getComputedStyle(document.getElementById("btn-menu")).display !== "none"`)) {
+      const tg = await center("#btn-menu");
+      await touchDown(8, tg.x, tg.y);
+      await touchUp(8);
+      let opened = false;
+      for (let i = 0; i < 160 && !opened; i++) {
+        opened = await evalJs(`document.getElementById("hud-menu").classList.contains("open")`);
+        if (!opened) await sleep(50);
+      }
+      check(opened, "chạm ☰ mở hộp menu");
+      const probe = await J(`(() => {
+        const it = document.getElementById("hud-menu-items"), r = it.getBoundingClientRect();
+        const btns = [...it.querySelectorAll("button")].filter((b) => b.offsetParent).map((b) => b.getBoundingClientRect());
+        const pts = [{ n: "lề trên-trái", x: r.left + 2, y: r.top + 2 }, { n: "lề dưới-giữa", x: r.left + r.width / 2, y: r.bottom - 2 }];
+        for (let i = 0; i + 1 < btns.length; i++) {
+          const a = btns[i], b = btns[i + 1];
+          if (Math.abs(a.top - b.top) < 4 && b.left - a.right > 1) { pts.push({ n: "khe giữa hai nút", x: (a.right + b.left) / 2, y: a.top + a.height / 2 }); break; }
+        }
+        return pts.map((p) => ({ ...p, inside: Boolean(document.elementFromPoint(p.x, p.y)?.closest("#hud-menu")) }));
+      })()`);
+      check(
+        probe.length >= 3 && probe.every((p) => p.inside),
+        `hộp menu mở: viền, lề và khe giữa nút đều bắt chạm, không lọt xuống lớp dưới (${probe.map((p) => `${p.n}: ${p.inside ? "trong menu" : "LỌT"}`).join("; ")})`,
+      );
+      // chạm THẬT vào lề: pointerdown phải rơi vào menu (không phải canvas); ghi đồng bộ trong bộ nghe, chờ theo điều kiện
+      await evalJs(
+        `window.__menuPd = []; document.addEventListener("pointerdown", (e) => window.__menuPd.push(e.target.closest("#hud-menu") ? "menu" : (e.target.id || e.target.tagName)), true); 0`,
+      );
+      await touchDown(8, probe[0].x, probe[0].y);
+      let pd = [];
+      for (let i = 0; i < 160 && pd.length === 0; i++) {
+        pd = await J("window.__menuPd");
+        if (pd.length === 0) await sleep(50);
+      }
+      await touchUp(8);
+      check(
+        pd.length === 1 && pd[0] === "menu",
+        `chạm thật vào lề hộp menu: pointerdown rơi vào menu, không xuống thế giới (${JSON.stringify(pd)})`,
+      );
+      await evalJs(`document.getElementById("hud-menu").classList.remove("open"); 0`);
+    } else {
+      console.log("  (khung >= 670 px: hàng nút nằm ngang, không có hộp thả xuống)");
+    }
 
     // --- 3) Đa chạm: joystick (ngón 1) + Chém (ngón 2) + Kiếm khí (ngón 3) cùng lúc ---
     await evalJs(

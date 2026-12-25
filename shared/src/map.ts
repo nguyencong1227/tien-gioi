@@ -1,6 +1,8 @@
 // Bản đồ sinh tất định từ seed: client và server sinh ra cùng một bản đồ,
 // nên không phải gửi dữ liệu bản đồ qua mạng.
 import { MONSTER_BY_ID, MONSTER_CAP, PLAYER_RADIUS } from "./game";
+import { HAN_VAN_DA_KHE, hanMaiLuDef } from "./han-mai-lu";
+import { propBlocks, propErrors, type PropDef, type PropRect } from "./props";
 import { mapDefFromTiled } from "./tiled";
 
 export const TILE = 32;
@@ -234,6 +236,8 @@ export interface MapDef {
    * (đã gồm trấn, đường, hang: tệp là nguồn duy nhất) và KHÔNG sinh theo `seed`; không có thì sinh theo `seed` như trước.
    */
   readonly tiles?: Uint8Array;
+  /** Vật đặt tay cố định (lư, cửa thất, trận đồ...: `props.ts`); vùng chặn của chúng cộng thêm vào va chạm ô, không đổi `tiles`. */
+  readonly props?: readonly PropDef[];
 }
 
 /**
@@ -261,6 +265,11 @@ export class GameMap {
   private readonly zonesByMonster = new Map<string, SpawnZoneDef[]>();
   /** Hang trùm tính bằng px (tâm và bán kính); `undefined` nếu bản đồ không có (xem `MapDef.lair`) */
   readonly lairPx: Readonly<{ x: number; y: number; r: number }> | undefined;
+
+  /** Vật đặt tay (rỗng nếu không có): máy khách vẽ theo danh sách này */
+  readonly props: readonly PropDef[];
+  /** Vùng chặn của mọi vật (px thế giới), tính một lần */
+  private readonly solids: readonly PropRect[];
 
   constructor(readonly def: MapDef) {
     // Con đường đất đi từ ô (cx, cy) theo từng ô: số lẻ làm chỉ số mảng lệch và ghi hụt mà không báo lỗi
@@ -303,6 +312,9 @@ export class GameMap {
     this.lairPx = def.lair
       ? { x: def.lair.cx * TILE, y: def.lair.cy * TILE, r: def.lair.r * TILE }
       : undefined;
+    this.props = def.props ?? [];
+    this.solids = this.props.flatMap(propBlocks);
+    this.checkProps();
     this.checkLair();
     this.checkPortals();
     this.checkMonsterCap();
@@ -312,6 +324,24 @@ export class GameMap {
       if (list) list.push(z);
       else this.zonesByMonster.set(z.monster, [z]);
     }
+  }
+
+  /** Vật sai (loại lạ, ra ngoài bản đồ) hoặc chặn chỗ đứng ở trấn / tâm hang: báo ngay khi dựng bản đồ. Cổng do `checkPortals` kiểm. */
+  private checkProps() {
+    const errs = propErrors(this.props, this.worldW, this.worldH, TILE);
+    for (const [name, c] of [
+      ["tâm trấn", this.townPx],
+      ["tâm hang", this.lairPx],
+    ] as const)
+      if (c && this.propBlocked(c.x, c.y, PLAYER_RADIUS)) errs.push(`vật chặn ${name}`);
+    if (errs.length) throw new Error(`MapDef ${this.def.id}: ${errs.join("; ")}`);
+  }
+
+  /** Hình vuông cạnh 2r quanh (x, y) có đè lên vùng chặn của vật nào không (cạnh trên / trái kín, dưới / phải hở, như ô). */
+  propBlocked(x: number, y: number, r: number): boolean {
+    for (const s of this.solids)
+      if (x + r >= s.x && x - r < s.x + s.w && y + r >= s.y && y - r < s.y + s.h) return true;
+    return false;
   }
 
   /**
@@ -449,17 +479,23 @@ export class GameMap {
   }
 
   isBlockedPx(x: number, y: number): boolean {
+    return this.isBlockedTile(x, y) || this.propBlocked(x, y, 0);
+  }
+
+  private isBlockedTile(x: number, y: number): boolean {
     return BLOCKING.has(this.tileAt(Math.floor(x / TILE), Math.floor(y / TILE)));
   }
 
-  /** Kiểm tra hình tròn bán kính r có chạm ô chặn không. */
+  /** Kiểm tra hình tròn bán kính r có chạm ô chặn hay vật chặn không. */
   circleBlocked(x: number, y: number, r: number): boolean {
     return (
-      this.isBlockedPx(x - r, y - r) ||
-      this.isBlockedPx(x + r, y - r) ||
-      this.isBlockedPx(x - r, y + r) ||
-      this.isBlockedPx(x + r, y + r) ||
-      this.isBlockedPx(x, y)
+      this.isBlockedTile(x - r, y - r) ||
+      this.isBlockedTile(x + r, y - r) ||
+      this.isBlockedTile(x - r, y + r) ||
+      this.isBlockedTile(x + r, y + r) ||
+      this.isBlockedTile(x, y) ||
+      // vật có thể hẹp hơn 2r nên so cả hình, không chỉ 5 điểm
+      this.propBlocked(x, y, r)
     );
   }
 
@@ -680,6 +716,8 @@ export const PROCEDURAL_MAPS: readonly MapDef[] = [
     // Seed chọn bằng cách quét 300 seed (20262000-20262299; công cụ quét tạm, đã bỏ): đường nam tới sát rìa (hai ô đường ở hàng 124), liên thông 97,8 % từ trạm,
     // nước + cát chỉ ~7,6 % (băng nguyên thoáng, nhiều cỏ và cây), sức chứa quái theo dải nguy hiểm >= 500 lần số quái dự kiến (62 con ở cổng M7.5b)
     seed: 20262122,
+    // khe đá của lối vào vùng ẩn: tệp Tiled không chứa vật, `adoptTiledMaps` giữ danh sách này
+    props: HAN_VAN_DA_KHE,
     w: 128,
     h: 128,
     // Trạm an toàn ở phía nam, cách cổng ~10 ô: người mới tới thấy trạm trước, càng đi lên bắc càng nguy hiểm (như Âm Sương Trạch)
@@ -1306,15 +1344,15 @@ export const ARENA_MAPS: readonly MapDef[] = PROCEDURAL_MAPS.map((m) => ({
   monsterCap: {},
 }));
 
-const hiddenDefs: MapDef[] = [];
+const hiddenDefs: MapDef[] = [hanMaiLuDef(T)];
 /**
  * Vùng ẩn truyền thừa (docs/THIET_KE_VUNG_AN.md): KHÔNG nằm trong `MAPS` (không hiện trong danh sách bản đồ, không cổng nào dẫn vào; máy chủ tự chuyển người tới) nhưng `getMap` tra được.
- * Toạ độ LỐI VÀO không nằm ở đây (repo công khai). Hiện CHƯA có vùng nào: thêm vùng bằng `registerHiddenMap`.
+ * Chỗ lối vào ĐANG MỞ không nằm ở đây (repo công khai). Vùng thật khai sẵn trong mảng (gói `sideEffects: false` nên không đăng ký bằng hiệu ứng phụ); `registerHiddenMap` dùng cho test.
  */
 export const HIDDEN_MAPS: readonly MapDef[] = hiddenDefs;
 
 const mapById: Record<string, MapDef> = Object.fromEntries(
-  [...MAPS, ...DUNGEON_MAPS, ...ARENA_MAPS].map((m) => [m.id, m]),
+  [...MAPS, ...DUNGEON_MAPS, ...ARENA_MAPS, ...HIDDEN_MAPS].map((m) => [m.id, m]),
 );
 export const MAP_BY_ID: Readonly<Record<string, MapDef>> = mapById;
 
@@ -1375,8 +1413,11 @@ export function adoptTiledMaps(sources: Readonly<Record<string, unknown>>): stri
   for (const [id, src] of Object.entries(sources)) {
     const idx = worldDefs.findIndex((d) => d.id === id);
     if (idx < 0) throw new Error(`adoptTiledMaps: '${id}' không phải bản đồ thường`);
-    const def = mapDefFromTiled(src, TILE);
-    if (def.id !== id) throw new Error(`adoptTiledMaps: tệp của '${id}' khai id '${def.id}'`);
+    const file = mapDefFromTiled(src, TILE);
+    if (file.id !== id) throw new Error(`adoptTiledMaps: tệp của '${id}' khai id '${file.id}'`);
+    // vật đặt tay khai ở sổ đăng ký, tệp Tiled không có
+    const { props } = worldDefs[idx]!;
+    const def = props ? { ...file, props } : file;
     worldDefs[idx] = def;
     mapById[id] = def;
     mapCache.delete(id);
