@@ -73,6 +73,7 @@ describe("kiểu tóc 15-20", () => {
             if (!ok.has(c) || !trong) loi.push(`kiểu ${m} ${d} (${x},${y})`);
           }
     }
+    expect(loi).toEqual([]);
   });
 
   it.each(CO)("%s: không kiểu tóc nào che mắt của mặt nào (cả ba lô)", (_i, S) => {
