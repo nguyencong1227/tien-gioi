@@ -12,14 +12,14 @@ const VANG = 0xc9a24a;
 const GO = 0x5c3d24;
 
 /** Bàn tay phải nắm vật ở (x, y), có cổ tay áo. */
-const tayPhai = (s, K, x = 29.6, y = 27.4) => {
+export const tayPhai = (s, K, x = 29.6, y = 27.4) => {
   s.ellipse(x - 2.2, y, 2.6, 1.4, K.trimD);
   s.circle(x, y, 1.7, K.SKIN);
   s.set(Math.round(x), Math.round(y) + 1, K.SKIN_D);
 };
 
 /** Bề mặt dịch theo phần `ten` của tư thế (đầu, tay trái, tay phải). */
-const theo = (s, P, ten) => lech(s, ...(P[ten] ?? [0, 0]));
+export const theo = (s, P, ten) => lech(s, ...(P[ten] ?? [0, 0]));
 
 /** Bó củi dựng đứng: các thanh gỗ có đầu cắt sáng, hai dây buộc. */
 const boCui = (s, x, y, h) => {

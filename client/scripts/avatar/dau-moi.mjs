@@ -10,7 +10,7 @@ const { HAIR, SUB, GOLD, LIP, WHITE } = RAMP;
 export const hai = (fn) => [-1, 1].forEach(fn);
 
 /** Vòng tóc rỗng (vân kế): bầu dục khoét lòng, sáng ở trên-trái. */
-function vong(k, u, v, rx, ry, d) {
+export function vong(k, u, v, rx, ry, d) {
   const { L, T, R } = k;
   const [cx, cy] = [T.ox + u * R, T.oy + v * R];
   for (let y = Math.floor(cy - ry * R); y <= Math.ceil(cy + ry * R); y++)
