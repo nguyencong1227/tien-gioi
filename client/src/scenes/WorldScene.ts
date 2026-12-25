@@ -26,6 +26,7 @@ import { headClear } from "../gfx/fx/head-clear";
 import { PersistLayer, type PersistAnchor } from "../gfx/fx/persist-layer";
 import { browserHuIoDeps, createHuTextureIo } from "../gfx/fx/hu-io";
 import { HuLayer } from "../gfx/fx/hu-layer";
+import { NpcDtLayer } from "../gfx/npc/npc-dt-layer";
 import { HuTextures } from "../gfx/fx/hu-textures";
 import { TrLayer, type TrSceneLike } from "../gfx/fx/tr-layer";
 import { TrTextures } from "../gfx/fx/tr-textures";
@@ -822,6 +823,8 @@ export class WorldScene extends Phaser.Scene {
   private auras!: AuraLayer;
   /** Dấu hiệu trạng thái TR-01..07 bám thân quái (#2987 lát 2): kho tờ + lớp vẽ; bậc Thấp / tờ chưa nạp giữ chấm cũ */
   private trTex!: TrTextures;
+  /** NPC nhiều khung (#3114): đổi texture sprite NPC sang dải đứng thở / động tác theo nghề, nạp lười theo bản đồ */
+  private npcDt!: NpcDtLayer;
   private trLayer!: TrLayer;
   /** Số tiếng báo "đang trong vùng nguy hiểm" đã phát (script kiểm `?debug`) */
   dangerCues = 0;
@@ -1128,6 +1131,13 @@ export class WorldScene extends Phaser.Scene {
       tier: () => getQuality().tier,
       now: () => this.time.now,
     });
+    this.npcDt = new NpcDtLayer({
+      io: createHuTextureIo(browserHuIoDeps(this.textures, () => undefined)),
+      tier: () => getQuality().tier,
+      reduced: () => getQuality().reducedMotion,
+      now: () => this.time.now,
+      inView: (x, y, pad) => this.inView(x, y, pad),
+    });
     this.trLayer = new TrLayer(this as unknown as TrSceneLike, {
       textures: this.trTex,
       tier: () => getQuality().tier,
@@ -1161,6 +1171,7 @@ export class WorldScene extends Phaser.Scene {
       this.syncDoTran();
       // Đổi bậc lúc đang chơi: gỡ tờ TR dư theo trần mới (về Thấp thì gỡ hết, chấm cũ quay lại). `TrLayer.sync` ở bậc Thấp trả về sớm nên không tới `get()` để tự gỡ (A, review #3066)
       this.trTex?.syncTier();
+      this.npcDt?.syncTier(); // NPC nhiều khung (#3114): về Thấp thì trả hình đứng + gỡ dải
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off("resize", this.applyCameraFrame, this);
@@ -1181,6 +1192,7 @@ export class WorldScene extends Phaser.Scene {
       this.hu.destroy();
       this.huTex.clear();
       this.trTex.clear();
+      this.npcDt.destroy();
     });
 
     // Mũi tên chỉ hướng nhiệm vụ xoay quanh người chơi
@@ -2702,6 +2714,15 @@ export class WorldScene extends Phaser.Scene {
         y: npc.y,
       });
     }
+    // NPC nhiều khung (#3114): chỉ NPC đang dùng hình đứng `npc-<id>` của atlas chính (thân riêng / chấm màu thì giữ nguyên)
+    this.npcDt.bind(
+      mapNpcs.flatMap((n) => {
+        const ne = this.npcs.get(n.id);
+        return ne && ne.sprite.texture.key === `npc-${n.id}` && !hasPrivateNpcArt(n.id)
+          ? [{ id: n.id, sprite: ne.sprite, staticKey: `npc-${n.id}`, x: n.x, y: n.y }]
+          : [];
+      }),
+    );
   }
 
   private createNavArrow() {
@@ -4430,6 +4451,7 @@ export class WorldScene extends Phaser.Scene {
     this.syncTargetBtnIdle();
     this.syncLoot();
     this.stepTransientFx(this.time.now);
+    this.npcDt.update(); // NPC nhiều khung (#3114): đổi khung theo giờ (mỗi khung: nhịp 95-190 ms, không để theo `lastAuxSync` 150 ms)
     if (this.time.now - this.lastAuxSync >= 150) {
       this.lastAuxSync = this.time.now;
       this.syncNpcs();
