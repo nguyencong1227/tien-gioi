@@ -146,16 +146,21 @@ Trần RAM của cả hệ là `static.avatar.decodedMaxMb` = **32 MB** (A chố
 
 Người đổi bậc máy hay kích thước trang: nâng trần trang thì nâng cả số trang tạo trước tương ứng, rồi đo lại bằng `node client/scripts/measure-mobile-perf.mjs --avatar --tier <bậc> --cpu 6` và đọc dòng "Ghép CPU khung lâu nhất".
 
-## 9. Bộ động tác mới (#2832, #2833, CHỜ DUYỆT: thẻ NV-06 đứng, NV-07 đi, NV-08 chạy, NV-09 đánh, NV-10 trúng đòn, NV-11 ngã, NV-12 đả tọa, NV-13 .. NV-17 niệm chú)
+## 9. Bộ động tác mới (#2832, #2833, CHỜ DUYỆT: thẻ NV-06 đứng, NV-07 đi, NV-08 chạy, NV-09 đánh, NV-10 trúng đòn, NV-11 ngã, NV-12 đả tọa, NV-13 .. NV-22 ra chiêu)
 
 Mã ở `client/scripts/avatar/dong-tac.mjs`, thẻ ở `the-dong-tac.mjs`. `pose()` của `rig.mjs`, tờ lớp và gói game KHÔNG đổi: bộ mới truyền tư thế vào `composeFrame(S, look, dir, anim, f, P)`.
 
 - **Khung:** đứng 8 x 170 ms, đi 8 x 65 ms, chạy 8 x 52 ms, đánh 7 x 40 ms, trúng đòn 4 x 85 ms, ngã 8 x 100 ms, đả tọa 8 x 220 ms, ba hướng vẽ. Khung 40x52, neo chân, `Z_ORDER` và bảng neo chung hai giới giữ nguyên.
 - **Trường tuỳ chọn của tư thế** (thiếu thì ra đúng hình cũ từng byte): `tru` + `sai` (hông cao cố định, chân tính bằng động học ngược `chanToi`), `lac` (dồn người sang chân trụ), `vat` (gấu áo bay trễ), `nep` (nếp vạt chạy), `kiem` (giữ một góc và một phía kiếm suốt vòng lặp).
-- **Niệm chú** (`NIEM`, năm tư thế `cast_*`, 7 khung): nhập thế, lấy đà, chuyển, RA ĐÒN, giữ, ghì lại, thu về. Khung 3 và 4 giữ đúng tư thế cũ 1 và 2 (`VET_NIEM`) để vệt FX-02 .. FX-06 vẫn bám tay / mũi kiếm; tổng thời gian bằng bộ cũ.
+- **Ra chiêu cử động cả người** (mục 106 điểm 3; `ra-chieu.mjs`; thẻ NV-13 .. 17 bậc thường `cast_*`, NV-18 .. 22 bậc cao `cast_*_cao`): 10 khung, mỗi động tác là vài khung chốt rồi nội suy. Đòn chạm ở khung 3, đỉnh ở khung 4, giữ tới khung 6, thu về. Ngoài tư thế, `tuThe` trả thêm ba thứ client phải dùng khi nối:
+  - `doi` {x, y, cao}: dời cả hình so với chỗ đứng (điểm ảnh, hướng trái thì lật dấu x); `cao` là phần rời đất, bóng chỉ dời theo x, y. Chỉ là hình, vị trí thật của nhân vật không đổi. `can` là phần dời trong khung đã trừ sẵn vào `doi`: tâm bóng = giữa khung + `doi.x` + `can`.
+  - `huong`: hướng nhìn của RIÊNG khung đó (quét bậc cao xoay một vòng), thứ tự lớp lấy theo hướng này.
+  - `lechVet(anim, f, dir)`: khung 3, 4 dùng lại cột vệt cũ 1, 2 của FX-02 .. FX-06, cộng độ lệch này để vệt bám mũi kiếm / bàn tay mới.
+  - **Bộ nhớ, phải tính trước khi nối:** bộ cũ 20 cột ra chiêu; bộ này 50 cột bậc thường, 100 cột cả hai bậc (đếm số cột, chưa sinh thử tờ lớp). Kho 24 MiB ở mục "Đo" bên dưới gần chắc không chứa nổi cả hai bậc: cần bỏ khung giữ trùng, nạp riêng tờ ra chiêu, hoặc nâng trần. B và A chọn khi có tick.
+- **Chém lên, quét lên** (mục 106 điểm 4; `fx-len.mjs`, xem ở NV-09, NV-15, NV-20): khi quay lưng, vệt là cung trăng khuyết trùm phía trên và hai bên đầu, tính từ TÂM ĐẦU của khung (`vetLen(S, 'slash' | 'cast_sweep', cột cũ, headAnchor)`), không chạm tóc hay mũ nào. Thay riêng hàng `up` của FX-01 và FX-04; ô vệt có lề 20 x 26 thay cho 10 x 10. Đánh thường cũng có `doi` như ra chiêu. Hiệu ứng chiêu hình quạt / đường hướng lên (lớp HU, `fxSlash`) là phần client: gốc vẽ phải dời lên trên đầu khi nhìn lên.
 - **Áo dài phủ tự nhiên** (`phu`, QUYET_DINH_M3 mục 102.3): vạt dài hơn 1,25 rủ thẳng xuống, chân nhấc không kéo gấu lên. Đứng yên thì phủ kín hài; bước, chạy, xoạc chân thì cả gấu nhấc 2-3 px (`gau`) để ló mũi hài. Độ dài áo là của bảng y phục (#2838), động tác không tự kéo dài hay cắt ngắn; bảng đổi thì chạy lại `the-dong-tac.mjs`.
 - **Tóc lay nhiều nấc:** `hair` từ 2 trở lên là cột thêm của tờ tóc sau (`TOC_LECH` ở `toc.mjs`). `anchors.ts` của client đã nhận `hairPose` tới 63.
-- **Đánh:** khung 3 và 4 giữ đúng tay + kiếm của khung 2 và 3 bộ cũ nên vệt FX-01 dùng lại được (`VET_CHEM`: khung mới -> cột vệt cũ).
+- **Đánh (xuống, ngang):** khung 3 và 4 giữ đúng tay + kiếm của khung 2 và 3 bộ cũ nên vệt FX-01 dùng lại được (`VET_CHEM`: khung mới -> cột vệt cũ).
 - **Đồ đi theo chuyển động (Dev I nhắc):** áo choàng cộng thêm `vat`; đồ đeo phất theo `phatTheoToc(hair)` thay cho cờ 0 / 1; hiệu ứng lặp quanh áo (`hieuUngAo`) không theo tư thế nên khi ngã phải tắt.
 - **Áo / tóc / choàng mới không phải làm gì thêm:** `dong-tac.test.ts` dựng mọi món đang có trên mọi khung mới.
 - **Đo trước khi đưa vào game (25/12, sinh thử đủ 40 tờ thân / áo / hài / choàng / phụ kiện của gói ở lưới 86 cột; cùng cách sinh, lưới cũ ra trùng từng byte 40/40 tờ đang có):**
