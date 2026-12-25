@@ -24,24 +24,24 @@ export function rampOf(hex) {
   return [to(hex, 0xfff8e8, 0.42), hex, to(hex, 0x1a1830, 0.34), to(hex, 0x0c0a1c, 0.72)];
 }
 
-/** Y phục là dữ liệu thuần (áo mới = thêm một bảng như thế này; áo dài kết thúc trên cổ chân, nam 1,45 / nữ 1,4, để còn thấy hài): `dao_bao` là mẫu L0, năm bộ sau dựng cho các bậc áo bào còn lại (`OUTFIT_BAC`). */
+/** Y phục là dữ liệu thuần (áo mới = thêm một bảng như thế này; áo dài phủ tự nhiên: đứng yên che hài, bước đi mới ló mũi (QUYET_DINH_M3 mục 102.3); vạt càng xoè thì nét gấu càng dày nên `len` ngắn dần: 1,72 - 0,13 x (`flare` - 1,4)): `dao_bao` là mẫu L0, năm bộ sau dựng cho các bậc áo bào còn lại (`OUTFIT_BAC`). */
 export const OUTFITS = {
   dao_bao: {
     collar: "cheo",
     belt: true,
     hem: true,
     cuff: true,
-    nam: { sleeve: { len: 0.72, flare: 1.5 }, skirt: { len: 1.45, flare: 1.4 } },
-    nu: { sleeve: { len: 0.8, flare: 2 }, skirt: { len: 1.4, flare: 2.2 } },
+    nam: { sleeve: { len: 0.72, flare: 1.5 }, skirt: { len: 1.72, flare: 1.4 } },
+    nu: { sleeve: { len: 0.8, flare: 2 }, skirt: { len: 1.62, flare: 2.2 } },
   },
-  // Phàm Nhân: áo vải ngắn tới gối, tay hẹp xắn cao, không viền
+  // Phàm Nhân: áo vải lửng dưới gối, tay hẹp xắn cao, không viền
   vai_tho: {
     collar: "cheo",
     belt: true,
     chua_mep: true,
     hem: false,
     cuff: false,
-    nam: { sleeve: { len: 0.45, flare: 0.5 }, skirt: { len: 0.95, flare: 0.9 } },
+    nam: { sleeve: { len: 0.45, flare: 0.5 }, skirt: { len: 1.22, flare: 1 } },
     nu: { sleeve: { len: 0.5, flare: 0.6 }, skirt: { len: 1.2, flare: 1.4 } },
   },
   // Trúc Cơ: thêm khoác vai tròn + gấu gợn sóng
@@ -53,8 +53,8 @@ export const OUTFITS = {
     cuff: true,
     vai: "tron",
     song: true,
-    nam: { sleeve: { len: 0.78, flare: 1.9 }, skirt: { len: 1.45, flare: 1.7 } },
-    nu: { sleeve: { len: 0.84, flare: 2.2 }, skirt: { len: 1.4, flare: 2.4 } },
+    nam: { sleeve: { len: 0.78, flare: 1.9 }, skirt: { len: 1.68, flare: 1.7 } },
+    nu: { sleeve: { len: 0.84, flare: 2.2 }, skirt: { len: 1.59, flare: 2.4 } },
   },
   // Kim Đan: dải giữa vạt điểm vàng, khoá đai vàng, gấu chỉ vàng
   kim_van: {
@@ -66,8 +66,8 @@ export const OUTFITS = {
     giua: true,
     boi: true,
     kim_gau: true,
-    nam: { sleeve: { len: 0.82, flare: 2 }, skirt: { len: 1.45, flare: 1.8 } },
-    nu: { sleeve: { len: 0.86, flare: 2.3 }, skirt: { len: 1.4, flare: 2.5 } },
+    nam: { sleeve: { len: 0.82, flare: 2 }, skirt: { len: 1.67, flare: 1.8 } },
+    nu: { sleeve: { len: 0.86, flare: 2.3 }, skirt: { len: 1.58, flare: 2.5 } },
   },
   // Nguyên Anh: vạt xẻ lộ lụa trắng, vân kiên bốn múi viền vàng
   vu_y: {
@@ -80,8 +80,8 @@ export const OUTFITS = {
     vai: "mui",
     kim_vai: true,
     boi: true,
-    nam: { sleeve: { len: 0.88, flare: 2.3 }, skirt: { len: 1.45, flare: 2.1 } },
-    nu: { sleeve: { len: 0.9, flare: 2.6 }, skirt: { len: 1.4, flare: 2.7 } },
+    nam: { sleeve: { len: 0.88, flare: 2.3 }, skirt: { len: 1.63, flare: 2.1 } },
+    nu: { sleeve: { len: 0.9, flare: 2.6 }, skirt: { len: 1.55, flare: 2.7 } },
   },
   // Hóa Thần trở lên: vai vểnh viền vàng, dải giữa, gấu vàng + sóng
   tien_bao: {
@@ -96,15 +96,15 @@ export const OUTFITS = {
     boi: true,
     kim_gau: true,
     song: true,
-    nam: { sleeve: { len: 0.9, flare: 2.5 }, skirt: { len: 1.45, flare: 2.3 } },
-    nu: { sleeve: { len: 0.92, flare: 2.7 }, skirt: { len: 1.4, flare: 2.8 } },
+    nam: { sleeve: { len: 0.9, flare: 2.5 }, skirt: { len: 1.6, flare: 2.3 } },
+    nu: { sleeve: { len: 0.92, flare: 2.7 }, skirt: { len: 1.54, flare: 2.8 } },
   },
 };
 /** Y phục của từng bậc áo bào, chỉ số = `reqRealm` (0 Phàm Nhân ... 5 Hóa Thần); bậc cao hơn dùng bộ cuối. */
 export const OUTFIT_BAC = ["vai_tho", "dao_bao", "phap_y", "kim_van", "vu_y", "tien_bao"];
 
 /**
- * Y phục NGOẠI TRANG (ô `outfit` của `shared/src/cosmetics.ts`), khoá = mã ô. Cùng dạng bảng với `OUTFITS`; gấu dừng trên cổ chân để còn thấy hài.
+ * Y phục NGOẠI TRANG (ô `outfit` của `shared/src/cosmetics.ts`), khoá = mã ô. Cùng dạng bảng với `OUTFITS`; gấu phủ như `OUTFITS`.
  */
 export const OUTFITS_NT = {
   // Hắc Phong: tay bó, khoác vai nhọn, gấu áo là dãy núi đen
@@ -116,8 +116,8 @@ export const OUTFITS_NT = {
     cuff: true,
     vai: "nhon",
     nui: true,
-    nam: { sleeve: { len: 0.7, flare: 0.8 }, skirt: { len: 1.4, flare: 1.5 } },
-    nu: { sleeve: { len: 0.74, flare: 1 }, skirt: { len: 1.36, flare: 2.1 } },
+    nam: { sleeve: { len: 0.7, flare: 0.8 }, skirt: { len: 1.71, flare: 1.5 } },
+    nu: { sleeve: { len: 0.74, flare: 1 }, skirt: { len: 1.63, flare: 2.1 } },
   },
   // Âm Sương: tay rộng, vạt tan dần thành sương trắng, không viền gấu
   4: {
@@ -128,8 +128,8 @@ export const OUTFITS_NT = {
     cuff: true,
     vai: "tron",
     suong: true,
-    nam: { sleeve: { len: 0.88, flare: 2.3 }, skirt: { len: 1.45, flare: 1.9 } },
-    nu: { sleeve: { len: 0.9, flare: 2.6 }, skirt: { len: 1.4, flare: 2.5 } },
+    nam: { sleeve: { len: 0.88, flare: 2.3 }, skirt: { len: 1.66, flare: 1.9 } },
+    nu: { sleeve: { len: 0.9, flare: 2.6 }, skirt: { len: 1.58, flare: 2.5 } },
   },
   // Hàn Vân: cổ + gấu viền lông trắng, vạt điểm mây
   5: {
@@ -142,8 +142,8 @@ export const OUTFITS_NT = {
     long_gau: true,
     may: true,
     boi: true,
-    nam: { sleeve: { len: 0.82, flare: 2 }, skirt: { len: 1.45, flare: 1.8 } },
-    nu: { sleeve: { len: 0.86, flare: 2.3 }, skirt: { len: 1.4, flare: 2.4 } },
+    nam: { sleeve: { len: 0.82, flare: 2 }, skirt: { len: 1.67, flare: 1.8 } },
+    nu: { sleeve: { len: 0.86, flare: 2.3 }, skirt: { len: 1.59, flare: 2.4 } },
   },
 };
 /** Màu gốc (chính, phụ) của y phục ngoại trang khi người chơi chưa nhuộm. */
