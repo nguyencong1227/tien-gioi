@@ -87,6 +87,14 @@ Từ mục 82 (Dev I tắt) quái mới do D / E / G thêm KHÔNG có hình riê
 - Lô 4: CT-19 (phân thân của Yêu Vương) và CT-20..24 U Hùng Vương. CT-20 đi theo thân trùm (`bam`), nên bàn tay gấu che chính con trùm trong lúc lao; CT-22 cũng bám trùm.
 - Khi nối vào game: `neo`, `ti_le`, `bam`, `pha` hiện chỉ có ở `CT_RIENG` (manifest chỉ có `co_goc`, `so_khung`); phải xuất ra tệp dữ liệu cho client đọc, không suy từ chú thích. B đã đồng ý phóng x2 ở bậc Cao cho chiêu tầm lớn.
 
+### Dấu hiệu trạng thái (#2944, mục 100.4): mã `TT-xx`
+
+- Hình ở `client/scripts/hieu-ung/tt-*.mjs`, gom ở `tt.mjs`, sinh thẻ bằng `node client/scripts/hieu-ung/gen-tt.mjs --tu-lam`; test `client/src/tt-tu-lam.test.ts`. Chỉ lên trang duyệt, game vẫn vẽ chấm (`client/src/monster-status.ts`).
+- Lô 1, bảy trạng thái có hại của quái (`STATUS_BIT`): TT-01 Bỏng, 02 Độc, 03 Chảy máu, 04 Tê cóng, 05 Vỡ giáp, 06 Choáng, 07 Suy yếu. Khung 56x44, neo (28, 22) = giữa thân; 8 khung (TT-07: 4). Cả lô 0,49 MiB RGBA.
+- Mỗi trạng thái có một chỗ riêng quanh thân (`cho`) nên bốn cái cùng lúc (`MAX_STATUSES`) vẫn tách nhau: test giữ mỗi cái còn thấy từ 60 % nét. Ba hàng trên cùng của khung bỏ trống cho thanh máu.
+- Khi nối vào game: thêm vào `root` TRƯỚC thanh máu, không lật theo hướng quái, quái `radius` từ 28 phóng x2, giảm chuyển động thì đứng ở khung 0; `neo` và `cho` hiện chỉ có trong mã, phải xuất ra tệp dữ liệu. Hàng chấm có giữ lại hay không do người dùng chọn.
+- Còn lại (lô 2): Hộ thể, Tăng tốc, Hồi phục, Hộ đạo, Cường Lực, Vận Khí, Phù Tốc Chiêu, phù chín hệ và dấu chín hệ. "Chậm" không phải trạng thái riêng: đó là Tê cóng (và Vận Khí ở người chơi).
+
 **NPC chưa có hình tự làm (#2902, bốn lô, NPC-29..67):** mỗi người hai thẻ, `NPC-xx` (một khung, cạnh hình game đang dùng) và `NPC-xx-DT` (nhiều khung, khung gốc là thẻ kia). Hình ở `NPC_CHO_DUYET` (`client/scripts/npc-tu-lam/an-gia.mjs`), tư thế ở `NPC_DONG_TAC_CHO_DUYET` (`dong-tac-an-gia.mjs`). Lô 2 (NPC-37..46) ở `ben-do.mjs` + `dong-tac-ben-do.mjs`, trải vào hai bảng đó; Lão Đò Bến Cuối (NPC-43) là cùng người với NPC-37 nên có `muon: "lao_do"`. KHÔNG trải bảng này vào `NPC_TU_LAM` khi chưa duyệt: atlas lấy hình từ bảng đó nên game sẽ đổi ngay. Khi duyệt: chuyển người đó sang `NPC_TU_LAM`; ai có `muon` (Úy Trì Hàn, Diêu Không, Lão Đò Bến Cuối) thì bỏ thêm dòng `pushAlias` và thêm id vào danh sách `push` của atlas. Mã giữ ở `docs/art/huong-moi/ma-co-dinh.json`.
 
 ## 6. Gợi ý cách vẽ bằng mã (I tự chọn, đây không phải bắt buộc)
