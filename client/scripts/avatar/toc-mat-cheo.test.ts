@@ -184,6 +184,17 @@ describe("mặt góc chéo", () => {
         return;
       }
       const [gan, xa] = [N(0).filter((p) => p[0] < R * 0.2), N(0).filter((p) => p[0] > R * 0.2)];
+      if (ma === 57) {
+        // nháy mắt GẦN: bên gần chỉ còn vòng mi, mắt xa vẫn mở
+        const mi = diem(
+          mat("down_right", ma),
+          (r, u, v) => r === RAMP.HAIR && u < R * 0.2 && v > 0,
+        );
+        expect([gan.length, N(1).length]).toEqual([0, 0]);
+        expect(xa.length).toBeGreaterThan(0);
+        expect(mi.length).toBeGreaterThanOrEqual(3);
+        return;
+      }
       expect(gan.length + xa.length).toBeGreaterThan(0);
       if (ma !== 16 && ma !== 21) expect(gan.length).toBeGreaterThan(0); // 16: bịt mắt gần, 21: mắt gần vàng
       expect(xa.length).toBeGreaterThan(0);

@@ -17,6 +17,7 @@ const info = (over: Partial<HuSheetInfo> = {}): HuSheetInfo => ({
 interface Rec {
   added: { kind: "image" | "canvas"; key: string; w: number; h: number }[];
   frames: { key: string; name: string | number; x: number; y: number; w: number; h: number }[];
+  trims: number[][];
   removed: string[];
   order: string[];
   draws: number[][];
@@ -28,11 +29,21 @@ interface Rec {
 }
 
 function dung(over: { imgW?: number; imgH?: number; noCtx?: boolean; noAdd?: boolean } = {}) {
-  const rec: Rec = { added: [], frames: [], removed: [], order: [], draws: [], canvases: [] };
+  const rec: Rec = {
+    added: [],
+    frames: [],
+    trims: [],
+    removed: [],
+    order: [],
+    draws: [],
+    canvases: [],
+  };
   const have = new Set<string>();
   const tex = (key: string) => ({
-    add: (name: string | number, _i: number, x: number, y: number, w: number, h: number) =>
-      rec.frames.push({ key, name, x, y, w, h }),
+    add: (name: string | number, _i: number, x: number, y: number, w: number, h: number) => {
+      rec.frames.push({ key, name, x, y, w, h });
+      return { setTrim: (...r: number[]) => rec.trims.push([Number(name), ...r]) };
+    },
   });
   const deps: HuIoDeps = {
     textures: {
@@ -88,6 +99,49 @@ describe("HuTextureIo thật", () => {
     expect(rec.canvases).toHaveLength(0);
     expect(rec.added).toEqual([{ kind: "image", key: "hu-a", w: 252, h: 112 }]);
     expect(rec.frames).toEqual([0, 1, 2].map((k) => ({ key: "hu-a", name: k, x: k * 84, y: 0, w: 84, h: 112 }))); // prettier-ignore
+  });
+
+  const CAT = {
+    w: 60,
+    h: 41,
+    o: [
+      [0, 0, 20, 30, 5, 6],
+      [21, 0, 39, 41, 45, 71],
+      [0, 31, 1, 1, 0, 0],
+    ] as [number, number, number, number, number, number][],
+  };
+  it("tờ có bảng cắt (#3112): chỉ chép hộp có hình 1:1, không làm mượt; khung khai `setTrim` cỡ nguyên + chỗ đặt", async () => {
+    const { io, rec } = dung();
+    await io.addSheet(args(false, info({ cat: CAT })));
+    expect(rec.canvases.map((c) => [c.w, c.h, c.ctx.imageSmoothingEnabled])).toEqual([[60, 41, false]]); // prettier-ignore
+    expect(rec.draws).toEqual([
+      [5, 6, 20, 30, 0, 0, 20, 30],
+      [84 + 45, 71, 39, 41, 21, 0, 39, 41],
+      [168, 0, 1, 1, 0, 31, 1, 1],
+    ]);
+    expect(rec.added).toEqual([{ kind: "canvas", key: "hu-a", w: 60, h: 41 }]);
+    expect(rec.frames.map((f) => [f.name, f.x, f.y, f.w, f.h])).toEqual([
+      [0, 0, 0, 20, 30],
+      [1, 21, 0, 39, 41],
+      [2, 0, 31, 1, 1],
+    ]);
+    expect(rec.trims).toEqual([
+      [0, 84, 112, 5, 6, 20, 30],
+      [1, 84, 112, 45, 71, 39, 41],
+      [2, 84, 112, 0, 0, 1, 1],
+    ]);
+    await expect(
+      dung({ noCtx: true }).io.addSheet(args(false, info({ cat: CAT }))),
+    ).rejects.toThrow(/canvas/);
+  });
+
+  it("nửa độ phân giải KHÔNG dùng bảng cắt (hình bậc Thấp y như cũ)", async () => {
+    const a = dung();
+    const b = dung();
+    await a.io.addSheet(args(true));
+    await b.io.addSheet(args(true, info({ cat: CAT })));
+    for (const k of ["added", "frames", "draws"] as const) expect(b.rec[k]).toEqual(a.rec[k]);
+    expect(b.rec.trims).toEqual([]);
   });
 
   it("nửa độ phân giải: canvas = số khung x ô nửa, vẽ TỪNG Ô từ ô gốc sang ô nửa, làm mượt chất lượng cao, khung theo ô nửa", async () => {

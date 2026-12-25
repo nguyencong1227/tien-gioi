@@ -790,6 +790,18 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
       expect(r.totalMb).toBe(7);
       // mid: tờ lớn nhất (4 MiB); high: cả ba (7 MiB, cap > số tờ); low: hai tờ lớn nhất (6 MiB) x 0,25
       expect(r.bytesByTier).toEqual({ low: 1.5 * MB, mid: 4 * MB, high: 7 * MB });
+      // tờ có bảng cắt `cat` (#3112): bậc nguyên độ phân giải tính cỡ đã cắt, bậc Thấp vẫn cả khung
+      const mf = path.join(tmpDir, "fx-hu", "manifest.json");
+      const m = JSON.parse(fs.readFileSync(mf, "utf8"));
+      for (const e of Object.values(m.sheets) as Record<string, unknown>[])
+        e.cat = { w: 256, h: 256, o: [] };
+      const cu = fs.readFileSync(mf);
+      fs.writeFileSync(mf, JSON.stringify(m));
+      expect(
+        checkHuFxMemory(tmpDir, { capByTier: { low: 2, mid: 1, high: 5 }, lowScale: 0.25 })
+          .bytesByTier,
+      ).toEqual({ low: 1.5 * MB, mid: 0.25 * MB, high: 0.75 * MB });
+      fs.writeFileSync(mf, cu);
       // thiếu manifest -> 0, không lỗi
       expect(
         checkHuFxMemory(path.join(tmpDir, "khong-co"), DEFAULT_HU_FX_LIMITS).bytesByTier.mid,
