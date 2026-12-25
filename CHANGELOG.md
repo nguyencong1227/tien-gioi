@@ -5,6 +5,8 @@
 ## [Chưa phát hành] — sau v0.7.2
 
 ### Người chơi
+
+- **Thiên Môn Hạ có đảo bay đi lên được** (#2989): từ bờ đông hồ tây bắc qua cầu xích, bậc mây và cầu mây tới ba đảo. Hiện mới có nền phẳng; hình đảo đi kèm ở bản sau. Giao thức 8.
 - **Cỏ và hoa không còn mọc thẳng hàng theo ô (M, mục 104 điểm 2, `Refs #2965`):** mỗi khóm cỏ, bụi, hoa đứng lệch vài px ngẫu nhiên, không trôi xuống nước hay ra đường. Chỉ đổi hình; đá chặn đường và chỗ đi được giữ nguyên.
 - **Quái đang gồng đòn và trùm không còn khuất sau cây (K, #2938):** khi quái báo đòn (vùng đỏ trên đất), nó được vẽ nổi trên tán cây che trước mặt cho tới lúc đòn đáp xuống; trùm thì luôn như vậy.
 - **Nền bản đồ tự nhiên cho đủ 15 bản đồ (M, #2827, mục 100; chờ người dùng duyệt, game chưa đổi):** thêm 14 vùng sau Triều Khư, mỗi vùng một chất nền riêng (cỏ, tuyết và hồ băng, cồn cát, đất nứt, tro). Xem bằng `?diahinh=1`; đồ hoạ bậc Thấp và Vừa dùng nền nửa độ phân giải, đổi bậc giữa chừng thì nền tự vẽ lại.
