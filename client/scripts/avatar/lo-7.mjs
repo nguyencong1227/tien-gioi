@@ -240,12 +240,15 @@ export const PHU_KIEN_7 = {
   27: {
     ten: "Phượng vĩ",
     id: "acc_phuong_vi",
-    ve({ be, L, S, k, hong, ngang, sau, phat, khoetThan }) {
+    ve({ be, khep, L, S, k, hong, ngang, sau, phat, khoetThan }) {
       const d = sau ? 80 : 40;
       const [x0, y0] = [hong.x - (ngang ? 2 * k : 0), hong.y - 2 * k];
       /** Một lông: phiến lá thon ở gốc, nở ở chót, theo góc `g` so với phương thẳng đứng. */
-      const long = (g, dai, p, dd) => {
-        const [dx, dy] = [Math.sin(g), Math.cos(g)];
+      const long = (g, daiGoc, p, dd) => {
+        const s = Math.sign(g) || 1;
+        const xa = Math.sin(g) * daiGoc * khep(x0, s, 21 * k * (ngang ? 1 : be(s)), 1.5 * k);
+        const dai = Math.hypot(xa, Math.cos(g) * daiGoc);
+        const [dx, dy] = [xa / dai, (Math.cos(g) * daiGoc) / dai];
         for (let y = 2; y < S.ground - 1; y++)
           for (let x = 2; x < S.W - 2; x++) {
             const [a, b] = [x + 0.5 - x0, y + 0.5 - y0];
@@ -336,7 +339,9 @@ export const PHU_KIEN_7 = {
     ve({ L, S, k, vai, ngang, sau, phat, khoetThan }) {
       const d = sau ? 80 : 40;
       const r = 14.5 * k;
-      const [cx, cy] = [vai.x - (ngang ? 6 * k : 0), Math.max(r + 1, vai.y - 2 * k - phat * 0.3)];
+      // sát mép ô thì cả vầng trăng dịch vào, giữ đủ hai mũi nhọn
+      const cx = Math.max(r + 2, Math.min(S.W - r - 2, vai.x - (ngang ? 6 * k : 0)));
+      const cy = Math.max(r + 1, vai.y - 2 * k - phat * 0.3);
       // trăng ngửa: khuyết phía trên, bụng ôm sau lưng
       for (let y = 2; y < S.H - 2; y++)
         for (let x = 2; x < S.W - 2; x++) {

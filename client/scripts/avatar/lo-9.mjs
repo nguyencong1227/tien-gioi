@@ -266,12 +266,14 @@ export const PHU_KIEN_9 = {
   37: {
     ten: "Phi thiên lụa",
     id: "acc_phi_thien_lua",
-    ve({ be, S, J, k, vai, hong, ngang, sau, phat, uon, khoetThan }) {
+    ve({ be, khep, S, J, k, vai, hong, ngang, sau, phat, uon, khoetThan }) {
       const d = sau ? 80 : 40;
       const { x: hx, y: hy } = J.headAnchor;
       const dinh = hy - S.headR * 1.75;
       for (const s of ngang ? [-1] : [-1, 1]) {
-        const w = k * be(s);
+        // mốc gần mép nhất quyết định độ khép, để dải vẫn uốn chứ không áp thành vạch thẳng
+        const goc = s < 0 ? Math.min(hx, hong.x) : Math.max(hx, hong.x);
+        const w = k * be(s) * khep(goc, s, 17 * k * be(s), 1.9 * k);
         uon(
           [
             [ngang ? hx + 4 * k : hx, dinh, 1.7 * k, MAIN],

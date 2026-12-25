@@ -239,13 +239,14 @@ export const PHU_KIEN_12 = {
   48: {
     ten: "Cửu vĩ",
     id: "acc_cuu_vi",
-    ve({ be, L, k, hong, ngang, sau, phat, kep, khoetThan }) {
+    ve({ be, khep, L, k, hong, ngang, sau, phat, kep, khoetThan }) {
       const [x0, y0] = [hong.x - (ngang ? 2 * k : 0), hong.y - 1 * k];
       const d = sau ? 80 : 40;
       const goc = ngang ? [-0.15, -0.6, -1.05, -1.5, -1.95] : [0, -0.5, 0.5, -0.98, 0.98, -1.46, 1.46, -1.95, 1.95]; // prettier-ignore
       goc.forEach((g0, i) => {
         const g = g0 + phat * 0.03 * (i % 2 ? 1 : -1);
-        const dai = k * (g > 0 ? be(1) : 1);
+        const s = g > 0 ? 1 : -1;
+        const dai = k * be(s) * khep(x0, s, 21 * k * be(s), 1.6 * k);
         const toi = (r, l) => kep({ x: x0 + Math.sin(g + l) * r * dai, y: y0 - Math.cos(g + l) * r * k, d: d + i * 0.3 }, 2.6 * k); // prettier-ignore
         const cong = Math.sign(g0 || 1) * 0.16;
         const [a, b, c] = [toi(9, cong), toi(16, cong * 0.4), toi(21, -cong)];
@@ -294,11 +295,12 @@ export const PHU_KIEN_12 = {
   50: {
     ten: "Đại hồ lô",
     id: "acc_dai_ho_lo",
-    ve({ L, k, vai, ngang, sau, phat, kep, khoetThan }) {
+    ve({ L, S, k, vai, ngang, sau, phat, kep, khoetThan }) {
       const d = sau ? 80 : 40;
-      const [x0, y0] = [vai.x - (ngang ? 6 * k : 0), vai.y + 7 * k];
       const s = ngang ? 0.35 : 1;
       const lac = phat * 0.4;
+      // sát mép phải thì cả quả dịch vào lưng, giữ dáng thắt eo và cái nút
+      const [x0, y0] = [Math.min(vai.x - (ngang ? 6 * k : 0), S.W - 3 - (14.5 * s + lac + 1.8) * k), vai.y + 7 * k]; // prettier-ignore
       const c = (x, y, r) => kep({ x: x0 + (x * s + lac) * k, y: y0 + y * k, d }, r * k);
       const [duoi, tren, mieng, nut] = [c(-7, 8, 8.2), c(8, -8, 5.6), c(12.5, -13.5, 2), c(14.5, -16, 1.8)]; // prettier-ignore
       L.capsule(duoi, tren, 3.4 * k, 3 * k, MAIN, 71);
