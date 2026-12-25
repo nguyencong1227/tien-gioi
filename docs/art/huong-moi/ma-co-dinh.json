@@ -575,6 +575,17 @@
     "lao_do_ben_cuoi": 43,
     "ninh_tam_sinh": 44,
     "phong_chu_tam_thien": 45,
-    "nguoi_dem_nam": 46
+    "nguoi_dem_nam": 46,
+    "tho_ren_vong_quan": 47,
+    "tho_ren_tieu_phong_quan": 48,
+    "quan_thu_tieu_phong": 49,
+    "kiem_nhan_gia": 50,
+    "sa_di_giu_bia": 51,
+    "doi_truong_tuan_tieu_phong": 52,
+    "quan_uy_vong_quan": 53,
+    "bang_that": 54,
+    "tho_mo_ho_tam_chi": 55,
+    "lai_buon_vong_quan": 56,
+    "thu_bia_hat": 57
   }
 }
