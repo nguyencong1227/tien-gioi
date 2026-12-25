@@ -1,7 +1,7 @@
 // Kỳ cảnh Thiên Môn Hạ (#2964): tệp khớp mã sinh, đảo không phủ lên chỗ người chơi tới được, lối lên nối liền, công tắc và lớp vẽ.
 import fs from "node:fs";
 import { describe, expect, it, vi } from "vitest";
-import { getMap, T, TILE } from "@tien-gioi/shared";
+import { getMap, onSkyIsland, SKY_ISLAND_TILES, T, TILE } from "@tien-gioi/shared";
 import { adoptTiledMapFiles } from "@tien-gioi/shared/src/map-files";
 import { HU_GROUND_DEPTH } from "../../src/gfx/fx/hu-layer";
 import { WARN_DEPTH } from "../../src/gfx/fx/telegraph-layer";
@@ -26,7 +26,10 @@ const { DAO, VAT_DAT } = BAN_DO.thien_mon_ha!;
 function loang(id: string): (x: number, y: number) => boolean {
   const map = getMap(id)!;
   const { w, h, town } = map.def;
-  const chan = (i: number) => [T.Water, T.Tree, T.Rock].includes(map.tiles[i] as never);
+  // ô đảo / cầu (#2989) đi được NHỜ đảo: coi như chặn khi loang, để canh hình đảo không che đất liền người chơi vốn đi tới
+  const chan = (i: number) =>
+    onSkyIsland(id, i % w, Math.floor(i / w)) ||
+    [T.Water, T.Tree, T.Rock].includes(map.tiles[i] as never);
   const seen = new Uint8Array(w * h);
   const q = [town.cy * w + town.cx];
   seen[q[0]!] = 1;
@@ -139,6 +142,14 @@ describe("đảo đi lên được (mục 105, docs/THIET_KE_DAO_BAY.md)", () =>
     for (const c of CAU!) expect(Math.min(c.w, c.h)).toBeGreaterThanOrEqual(2);
   });
 
+  it("bố cục hình khớp từng ô (cả loại ô) với danh sách của máy chủ ở `shared/`, và với bản đồ thật", () => {
+    const xep = (o: readonly { x: number; y: number; t: number }[]) =>
+      o.map((c) => `${c.y},${c.x}:${c.t}`).sort();
+    expect(xep(O)).toEqual(xep(SKY_ISLAND_TILES.thien_mon_ha!));
+    const map = getMap("thien_mon_ha")!;
+    for (const c of O) expect(map.tiles[c.y * map.def.w + c.x], `${c.x},${c.y}`).toBe(c.t);
+  });
+
   it("đi được từ bờ đông tới MỌI ô của ba đảo, và chỉ nối với bờ qua đầu cầu xích", () => {
     const bo = O.filter((o) =>
       [
@@ -213,13 +224,16 @@ describe("đảo đi lên được (mục 105, docs/THIET_KE_DAO_BAY.md)", () =>
 });
 
 describe("công tắc", () => {
-  it("chưa duyệt thì chỉ `?kycanh=1` mới vẽ; bậc Thấp và bản đồ khác không bao giờ", () => {
-    expect(KY_CANH_APPROVED).toEqual([]);
-    expect(kyCanhWanted("", "thien_mon_ha", "high")).toBe(false);
-    expect(kyCanhWanted("?kycanh=1", "thien_mon_ha", "high")).toBe(true);
-    expect(kyCanhWanted("?kycanh=1", "thien_mon_ha", "mid")).toBe(true);
+  it("Thiên Môn Hạ đã duyệt thì vẽ mặc định, `?kycanh=0` tắt; bản đồ chưa duyệt chỉ `?kycanh=1` mới vẽ; bậc Thấp và bản đồ khác không bao giờ", () => {
+    expect(KY_CANH_APPROVED).toEqual(["thien_mon_ha"]); // QUYET_DINH_M3 mục 107
+    expect(kyCanhWanted("", "thien_mon_ha", "high")).toBe(true);
+    expect(kyCanhWanted("", "thien_mon_ha", "mid")).toBe(true);
     expect(kyCanhWanted("?kycanh=0", "thien_mon_ha", "high")).toBe(false);
-    expect(kyCanhWanted("?kycanh=1", "thien_mon_ha", "low")).toBe(false);
+    for (const id of MAPS) {
+      expect(kyCanhWanted("", id, "high"), id).toBe(KY_CANH_APPROVED.includes(id));
+      expect(kyCanhWanted("?kycanh=1", id, "mid"), id).toBe(true);
+      expect(kyCanhWanted("?kycanh=1", id, "low"), id).toBe(false);
+    }
     for (const id of ["lac_ha", "constructor", ""])
       expect(kyCanhWanted("?kycanh=1", id, "high")).toBe(false);
   });
@@ -231,7 +245,7 @@ describe("công tắc", () => {
     expect(s.slice(s.indexOf("onQualityChange(() => {"))).toMatch(/^[^}]*this\.syncKyCanh\(\);/);
     const doi = s.slice(s.indexOf("private syncKyCanh()"));
     expect(doi.slice(0, doi.indexOf("\n  }\n"))).toMatch(
-      /if \(!muon\) \{\s*this\.kyCanh\?\.destroy\(\)/,
+      /this\.kyCanh\.destroy\(\);\s*this\.kyCanh = undefined;\s*this\.repaintSky\(false\);/,
     );
     expect(s).toContain("this.kyCanh?.step(this.time.now, getQuality().reducedMotion);");
     const go = s.slice(s.indexOf("private destroyTiledVisual()"));
