@@ -31,6 +31,7 @@ import {
   calculateEffectiveFileSize,
   checkPacksBudget,
   checkPerfBudget,
+  portalBytesByTier,
 } from "./check-perf-budget.mjs";
 import { writePacksManifest } from "./build-packs.mjs";
 import { Surface } from "./avatar/surface.mjs";
@@ -580,6 +581,17 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
+  });
+
+  it("cổng theo vùng (`cong/`, #2941) KHÔNG tính là texture tĩnh; ca xấu nhất = MỘT tờ, bậc Thấp một nửa", () => {
+    const assets = path.join(import.meta.dirname, "../public/assets");
+    const names = calculateStaticTextureMemory(assets).items.map((i) => i.name);
+    expect(names.some((n) => n.startsWith(`cong${path.sep}`))).toBe(false);
+    const b = portalBytesByTier(assets);
+    expect(b.mid).toBe(832 * 112 * 4);
+    expect(b.low).toBe(b.mid! / 2);
+    expect(b.ultra).toBe(b.mid);
+    expect(portalBytesByTier(path.join(assets, "khong-co")).mid).toBe(0);
   });
 
   const ASSETS = path.join(import.meta.dirname, "../public/assets");
