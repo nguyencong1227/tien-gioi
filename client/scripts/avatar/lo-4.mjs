@@ -1,4 +1,4 @@
-// Lô ngoại hình bốn (QUYET_DINH_M3 mục 100.3, #2830): kiểu tóc 27-32, mặt 25-30, phụ kiện 15-18, ngoại hình vũ khí 14-19. CHỜ DUYỆT, CHƯA vào gói game.
+// Lô ngoại hình bốn (QUYET_DINH_M3 mục 100.3, #2830): kiểu tóc 27-32, mặt 25-30, phụ kiện 15-18, ngoại hình vũ khí 14-19. Đã duyệt 25/12, nằm trong gói game.
 // Cùng dạng bảng và bút vẽ với `lo-3.mjs` / `phu-kien-3.mjs`; món nào người dùng tick thì mới nối vào gói.
 import { hai, hoa, tua, vong } from "./dau-moi.mjs";
 import { lerp, RAMP } from "./layers.mjs";

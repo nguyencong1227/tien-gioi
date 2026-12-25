@@ -616,7 +616,7 @@ function toaLongCamNa(k) {
 }
 
 /** HU-63 Huyết Ti Phược Thân: giọt máu bay lên KÉO TƠ, tơ đỏ căng khắp quạt đòn rồi cuốn kẻ địch thành KÉN treo lơ lửng, chỉ thò bàn tay; kén siết, tơ đứt. */
-function huyetTiPhuocThan(k) {
+function huyetTiPhuocThan(k, nguoi = true) {
   const m = new Man(112, 164);
   const [cx, cy] = [66, 84];
   const mo = [1, 1, 1, 1, 1, 1, 0.75, 0.3][k];
@@ -658,9 +658,9 @@ function huyetTiPhuocThan(k) {
       }
       if (k < 7) giot(m, p[0], p[1], k === 0 ? 4 : 2.8, PI / 2, mo);
     });
-  // kẻ địch: áo lam, vẫy vùng; nửa bị cuốn hiện thành kén
+  // kẻ địch: áo lam, vẫy vùng; nửa bị cuốn hiện thành kén (bản cho game bỏ: tơ cuốn quanh quái thật)
   const n = new Man(m.w, m.h);
-  if (k < 6) {
+  if (nguoi && k < 6) {
     const r = k === 3 || k === 5 ? 1.2 : 0;
     const x = cx + r;
     mang(
@@ -1222,6 +1222,12 @@ export const HU_THUY_2 = {
     so_khung: 8,
     neo: [6, 82],
     ve: huyetTiPhuocThan,
+    u: {
+      ten: "bản cho game: bỏ người mẫu",
+      ve: (k) => huyetTiPhuocThan(k, false),
+      chu_thich:
+        "Như bản T nhưng KHÔNG vẽ sẵn người bị trói (trong game quái thật đứng ở đó): tơ máu căng khắp quạt rồi cuốn thành kén, kén siết, tơ đứt",
+    },
     chu_thich:
       "Huyết Ti Phược Thân (Thủy, cone): VẼ RIÊNG: giọt máu kéo tơ căng khắp quạt đòn, cuốn kẻ địch thành kén đỏ chỉ thò một bàn tay; kén siết rồi tơ đứt",
   },

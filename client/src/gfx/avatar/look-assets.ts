@@ -62,13 +62,16 @@ export interface AvatarArtManifest {
   readonly states: readonly AvatarState[];
 }
 
-/** Mẫu L0 của Dev I (#1996/#2009): mười bốn kiểu tóc, mười hai mặt, hai hài, mười ba kiếm (mẫu + mười hai vũ khí theo trang bị) + bốn kiếm ngoại trang, sáu y phục theo bậc áo bào, mười y phục và ba áo choàng ngoại trang. Hình được đi TRƯỚC bảng `COSMETICS`: mã chưa có món thì `displayLook` bỏ, không ai mặc được. Thay bằng bảng của gói thật khi có (cỡ khung đã chốt 40x52, #2365). */
+/** Dãy mã liền nhau từ `a` tới `b` (gồm cả hai đầu). */
+const day = (a: number, b: number): number[] => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+
+/** Gói hình đang có trong game (thư mục `client/public/assets/avatar/40x52/`; `goi-avatar-game.test.ts` canh đủ tệp). Hình được đi TRƯỚC bảng `COSMETICS`: mã chưa có món thì `displayLook` bỏ, không ai mặc được. Hài 4 trở lên chưa vào (chờ người dùng duyệt lại). */
 export const AVATAR_ART_L0: AvatarArtManifest = {
   size: "40x52",
-  hair: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14],
-  face: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+  hair: day(1, 44),
+  face: day(1, 42),
   boots: [1, 3],
-  weapon: [1, 4, 5, 6, 7],
+  weapon: [1, ...day(4, 31)],
   weaponItems: [
     "lang_nha_kiem",
     "hac_ho_kiem",
@@ -84,11 +87,11 @@ export const AVATAR_ART_L0: AvatarArtManifest = {
     "kiem_pha_an",
   ],
   outfits: ["dao_bao", "vai_tho", "phap_y", "kim_van", "vu_y", "tien_bao"],
-  outfitCodes: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+  outfitCodes: day(3, 36),
   outfitItems: robeItems, // tệp SINH theo tick của người dùng (`npm run ao-mon:dong-goi -w server`), đừng sửa tay; rỗng = chưa món nào được duyệt
-  hat: [1, 2, 3, 4],
-  accessory: [1, 2, 3, 4, 5, 6],
-  cloak: [2, 3, 4],
+  hat: day(1, 20),
+  accessory: day(1, 26),
+  cloak: day(2, 12),
   states: [
     "idle",
     "walk",
@@ -172,6 +175,30 @@ export const OUTFIT_COLORS: Readonly<Record<number, readonly [Rgb, Rgb]>> = {
   10: [0x8fb8a4, 0x2f5d56],
   11: [0xf0a8b4, 0x7a4a8c],
   12: [0xe8e6de, 0x3a3f56],
+  13: [0x4c6a8c, 0x5a3a28],
+  14: [0x2f5488, 0x1d2440],
+  15: [0xeab4da, 0x7f58c4],
+  16: [0xd2452f, 0x7c1f3c],
+  17: [0xf0eee4, 0x3e4a4c],
+  18: [0x2c2f62, 0x7a62c4],
+  19: [0xd9b36a, 0xa8302c],
+  20: [0xb98a52, 0x4e3524],
+  21: [0xdff0e4, 0xe58aa8],
+  22: [0x2f8f8a, 0xa83a5c],
+  23: [0xe6ecf2, 0x2f6ea6],
+  24: [0xc3d0dc, 0xb82f3e],
+  25: [0x7c8798, 0x9a2f34],
+  26: [0x7fae8e, 0x3d6b4a],
+  27: [0xd8486a, 0x4f9a94],
+  28: [0x3c3560, 0x6f78c0],
+  29: [0xf0a8b8, 0x9a7ad0],
+  30: [0x4a5666, 0x2c3440],
+  31: [0x4a4356, 0x6e2f42],
+  32: [0xc42a34, 0x7c1622],
+  33: [0xbfe2f2, 0x5b9ad6],
+  34: [0xc2a35e, 0x7a6236],
+  35: [0xefe0bc, 0xcc5a2a],
+  36: [0x34406e, 0xc43a54],
 };
 
 /**
@@ -237,6 +264,14 @@ export const CLOAK_COLORS: Readonly<Record<number, readonly [Rgb, Rgb]>> = {
   2: [0x2f3f70, 0xa9c4e6],
   3: [0x33262f, 0xa81f30],
   4: [0xf1f5fb, 0x9cc3ea],
+  5: [0xf2f3f0, 0x2c303c],
+  6: [0x35262c, 0xe2562c],
+  7: [0x2f7466, 0xe0c070],
+  8: [0xe9ece6, 0x4f7484],
+  9: [0x1f7a78, 0x3458b0],
+  10: [0xd4dae2, 0x343a4c],
+  11: [0x3a3052, 0x9a4a78],
+  12: [0x9c2434, 0xe8743a],
 };
 
 /**
@@ -248,6 +283,30 @@ export const WEAPON_SKIN_COLORS: Readonly<Record<number, readonly [Rgb, Rgb]>> =
   5: [0x7cc0d2, 0x2f6f9c],
   6: [0xe2562c, 0xffc84e],
   7: [0x9adcf6, 0x3f80d4],
+  8: [0x7fb85a, 0x3f7a3c],
+  9: [0xece4cc, 0xd0402e],
+  10: [0xf1ead6, 0x3c5a96],
+  11: [0xf29ab4, 0xb84a6c],
+  12: [0xffd24a, 0x5a4ac8],
+  13: [0x66c9a4, 0x1f6650],
+  14: [0x9c2f2f, 0x2a2a38],
+  15: [0xf0c65a, 0x4a6ac0],
+  16: [0xd2566e, 0x6a2440],
+  17: [0x58b06a, 0x2a5a3c],
+  18: [0x6c7486, 0x9a3030],
+  19: [0x8fa3c8, 0x3a2c4a],
+  20: [0x9fb4c6, 0x2f7a68],
+  21: [0x6fc0d8, 0x2c4f7a],
+  22: [0x5fae94, 0xc6d4e6],
+  23: [0x7a8290, 0x8a2a2a],
+  24: [0xd99a5c, 0x6a3426],
+  25: [0xf0d27a, 0x58b8f0],
+  26: [0x8f9bb0, 0x4a5268],
+  27: [0xe6dcc4, 0x7a4a34],
+  28: [0xd86a34, 0x5a2c24],
+  29: [0x4a5a80, 0x9a2f3a],
+  30: [0x6aa84f, 0x7a3f8c],
+  31: [0x2c3458, 0x8fb4e0],
 };
 
 /** Hình kiếm của một người: `key` = phần giữa của tên tệp (`weapon-<key>.png`), `colors` = bảng nhuộm riêng (kiếm mẫu `1` không có: chỉ dùng dải thép / vàng / chuôi cố định). */
@@ -300,6 +359,22 @@ export const HAT_COLORS: Readonly<Record<number, readonly [Rgb, Rgb]>> = {
   2: [0xd2a95e, 0x8c4a2c],
   3: [0x2a2f52, 0x58c79a],
   4: [0xdfe8f4, 0xb83244],
+  5: [0xc9b07a, 0x7fb4cc],
+  6: [0xb8303c, 0x3fae9c],
+  7: [0xe9edf5, 0x3f8fd0],
+  8: [0x343a4e, 0x8c2f3c],
+  9: [0x23263a, 0x7fc8b4],
+  10: [0xe08a4c, 0xf2b4b8],
+  11: [0x5f9a58, 0xe0607c],
+  12: [0x8d97a8, 0xc2303a],
+  13: [0x3f5a86, 0x24324e],
+  14: [0x8a5a38, 0x5a3826],
+  15: [0xc4cedc, 0x4a9ac0],
+  16: [0x5a4038, 0xc8323c],
+  17: [0x4f9a58, 0x8cc46a],
+  18: [0xe39a3c, 0x4a2c22],
+  19: [0xe2b652, 0xb8343e],
+  20: [0xe0567a, 0x5ac0b4],
 };
 
 /** Mã phụ kiện ngoại trang CÓ hình mà người này đang đeo (ô `accessory` của `look`, `AvatarArtManifest.accessory`); 0 = không đeo / mã chưa có hình. */
@@ -319,6 +394,26 @@ export const ACCESSORY_COLORS: Readonly<Record<number, readonly [Rgb, Rgb]>> = {
   4: [0xb02c38, 0xf0d080],
   5: [0x2f8f8a, 0x3a4a9c],
   6: [0xe0303c, 0xff9a8a],
+  7: [0xf0a050, 0xfff0dc],
+  8: [0xdce8ff, 0x7fa8f0],
+  9: [0xc23a3a, 0xf0d9a0],
+  10: [0xd9963c, 0xc03a34],
+  11: [0xcfe4f6, 0x4f8fd8],
+  12: [0xffd873, 0xf08a3c],
+  13: [0x3fa58c, 0xf2c45a],
+  14: [0x8a4a2c, 0xe0b050],
+  15: [0xe86a5c, 0xf6d9a0],
+  16: [0x7fd6f2, 0xf2a6dc],
+  17: [0x5a2f2a, 0xc23a3a],
+  18: [0x4f9fd8, 0xf0c04c],
+  19: [0xf4d6e4, 0x8fb8f0],
+  20: [0xe0463c, 0xf0b040],
+  21: [0x5f8a4c, 0xb8924e],
+  22: [0xb98d52, 0x4f9a4c],
+  23: [0x5fb8e8, 0x3a3f8c],
+  24: [0x5fb878, 0xe8dc9a],
+  25: [0xc8343a, 0xf0c050],
+  26: [0xf0a860, 0xb86a34],
 };
 
 /** Màu hài (không có ô nhuộm riêng): sẫm trung tính + viền xám nhạt, như bản tham chiếu của I. */
