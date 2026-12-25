@@ -6,9 +6,10 @@
 // lưới Ô ĐẦU (tóc sau 2 cột theo `hairPose`, tóc trước, mặt 1 cột + các cột nét mặt theo `facePose`, thiếu = 0) hàng theo hướng; lưới Ô VŨ KHÍ 1 hàng `so_goc` ô. Hướng `left` = lật ngang CẢ khung đã ghép
 // của `right`. Đối chiếu từng byte với `composeFrame` của I (`client/scripts/avatar/compose.mjs`) ở `compose.test.ts`.
 import type { AvatarDir } from "@tien-gioi/shared";
+import { bakedRowOf8, type Dir8 } from "./dir8";
 import { dyeLookup, type DyePalette } from "./dye";
 import { isIndexed, type IndexedImage, type LayerImage } from "./indexed";
-import type { AvatarAnchors, BakedDir, LayerName } from "./anchors";
+import type { AvatarAnchors, LayerName } from "./anchors";
 
 /** Ảnh RGBA 8 bit (`ImageData` hoặc tương đương): `data.length >= w * h * 4`. */
 export interface RawImage {
@@ -231,14 +232,15 @@ export function composeFrameInto(
   anchors: AvatarAnchors,
   images: LayerImages,
   palettes: LayerPalettes,
-  dir: AvatarDir,
+  dir: AvatarDir | Dir8,
   anim: string,
   frame: number,
 ): boolean {
-  const flip = dir === "left";
-  const baked: BakedDir = flip ? "right" : (dir as BakedDir);
+  const { row: baked, flip: dirFlip } = bakedRowOf8(dir);
   const info = anchors.anims.get(anim);
   const anchor = anchors.frames.get(baked)?.get(anim)?.[frame];
+  // khung `lat` (v2) quay sang trái trong chính bộ vẽ: lật thêm một lần; hướng trái cũng lật, hai lần lật triệt tiêu nhau
+  const flip = dirFlip !== (anchor?.mirror === true);
   const row = anchors.dirs.indexOf(baked);
   // hướng nhìn RIÊNG của khung (`huong`, anchors v2: vd quét bậc cao xoay một vòng): thứ tự lớp và hàng ô đầu (tóc, mặt, mũ) theo hướng này; thân / y phục vẫn đọc hàng của động tác (`row`)
   const facing = anchor?.facing ?? baked;
@@ -298,7 +300,7 @@ export function composeFrame(
   anchors: AvatarAnchors,
   images: LayerImages,
   palettes: LayerPalettes,
-  dir: AvatarDir,
+  dir: AvatarDir | Dir8,
   anim: string,
   frame: number,
 ): RawImage | null {

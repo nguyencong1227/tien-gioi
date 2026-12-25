@@ -7,7 +7,7 @@
 //
 // Khoá hàng = `<lookKey>|<trạng thái>[-<hướng>]`: ai trùng `lookKey` (ngoại hình + đồ theo trang bị) dùng CHUNG hàng. Chỉ ba hướng thật (`down` / `up` / `right`); hướng trái là
 // lật ngang ở sprite (không có hàng riêng, đỡ một phần ba bộ nhớ).
-import { avatarRowKey, type AvatarState } from "@tien-gioi/shared";
+import type { AvatarState } from "@tien-gioi/shared";
 import type { AvatarAnchors, BakedDir } from "./anchors";
 import type { LayerImages, LayerPalettes, RawImage } from "./compose";
 import type { RowAtlas, RowSlot } from "./row-atlas";
@@ -86,7 +86,8 @@ const BAKED = new Set<string>(["down", "up", "right"]);
 export const ROW_RETRY_MS = 250;
 
 export function rowCacheKey(lookKey: string, state: AvatarState, dir: BakedDir | null): string {
-  return `${lookKey}|${avatarRowKey(state, dir)}`;
+  // cùng dạng khoá với `avatarRowKey` của shared (`<trạng thái>` hoặc `<trạng thái>-<hướng>`), nhưng nhận cả hai hàng chéo của gói tám hướng
+  return `${lookKey}|${dir === null ? state : `${state}-${dir}`}`;
 }
 
 /** Khoá hàng này là hàng NIỆM CHIÊU (`cast_<tư thế>[-<hướng>]`)? `lookKey` không chứa `|` nên lấy sau dấu `|` CUỐI. */
