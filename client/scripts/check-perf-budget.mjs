@@ -459,12 +459,13 @@ export function calculateStaticTextureMemory(assetsDir) {
       const fullPath = path.join(dir, entry.name);
       if (entry.isDirectory()) {
         // Tờ lớp ngoại hình (`avatar/`) được giải mã ra RAM (`layer-store.ts`), KHÔNG phải texture GPU: tính riêng ở `checkAvatarMemory`.
+        // Dấu hiệu trạng thái TR (`fx-tr/`, #2987) tải LƯỜI vào kho theo bậc (Thấp không nạp): tính riêng ở `checkTrFxMemory`.
         // Tờ hình chiêu HU (`fx-hu/`, #2869) tải LƯỜI vào kho LRU theo bậc (không nằm sẵn trong VRAM cả 93 tờ): tính riêng ở `checkHuFxMemory`, ca xấu nhất theo bậc.
         const rel = path.relative(assetsDir, fullPath);
         // Cổng theo vùng (`cong/`, #2941): mỗi lúc chỉ một tờ, bậc Thấp nửa số khung: tính ở `portalBytesByTier`.
         // Kỳ cảnh (`ky-canh/`, #2964) chỉ nạp ở bản đồ của nó, bậc Thấp không nạp: tính theo bản đồ ở `mapOnlyBytes`.
         // Dấu nhiệm vụ + quầng đồ rơi (`dau/`, #2941): bậc Thấp chỉ nạp dấu, nửa số khung: tính ở `markBytesByTier`.
-        if (!["avatar", "fx-hu", "cong", "cua", "dau", "ky-canh"].includes(rel))
+        if (!["avatar", "fx-hu", "fx-tr", "cong", "cua", "dau", "ky-canh"].includes(rel))
           scanTextures(fullPath);
       } else if (entry.isFile()) {
         const ext = path.extname(entry.name).toLowerCase();
@@ -550,6 +551,39 @@ export function checkHuFxMemory(assetsDir, limits = DEFAULT_HU_FX_LIMITS) {
       const raw = sizes.slice(0, cap).reduce((a, b) => a + b, 0);
       return [tier, Math.round(tier === "low" ? raw * limits.lowScale : raw)];
     }),
+  );
+  return {
+    sheetCount: sizes.length,
+    totalMb: Number((sizes.reduce((a, b) => a + b, 0) / MB).toFixed(2)),
+    bytesByTier,
+  };
+}
+
+/**
+ * Mặc định khi `perf-budget.json` không khai `static.trFx` (A / B, #2987): kho tờ dấu hiệu trạng thái TR-01..07 theo bậc. Khớp `TR_STORE_CAP_BY_TIER` ở `client/src/gfx/fx/tr-store.ts`
+ * (`tr-store.test.ts` canh). Bậc Thấp 0 tờ (giữ chấm cũ): VRAM Thấp sát trần 48 MB.
+ */
+export const DEFAULT_TR_FX_LIMITS = { capByTier: { low: 0, mid: 4, high: 7, ultra: 7 } };
+
+/**
+ * Bộ nhớ texture CA XẤU NHẤT của kho tờ dấu hiệu trạng thái (`assets/fx-tr/`) theo bậc: kho giữ tối đa `capByTier[bậc]` tờ, ca xấu nhất là các tờ LỚN NHẤT nằm cùng lúc (không hạ độ
+ * phân giải). Cộng vào VRAM ca xấu nhất qua `tierExtraBytes`. Thiếu manifest thì 0.
+ * @returns {{ sheetCount: number, totalMb: number, bytesByTier: Record<string, number> }}
+ */
+export function checkTrFxMemory(assetsDir, limits = DEFAULT_TR_FX_LIMITS) {
+  const file = path.join(assetsDir, "fx-tr", "manifest.json");
+  const sizes = [];
+  if (fs.existsSync(file)) {
+    const m = JSON.parse(fs.readFileSync(file, "utf8"));
+    for (const e of Object.values(m.sheets ?? {})) sizes.push(e.w * e.frames * e.h * 4);
+  }
+  const MB = 1024 * 1024;
+  sizes.sort((a, b) => b - a);
+  const bytesByTier = Object.fromEntries(
+    Object.entries(limits.capByTier).map(([tier, cap]) => [
+      tier,
+      sizes.slice(0, cap).reduce((a, b) => a + b, 0),
+    ]),
   );
   return {
     sheetCount: sizes.length,
@@ -1353,6 +1387,7 @@ export function checkPerfBudget(opts = {}) {
   // 3b. Ngoại hình theo lớp: trần RAM cho tờ đã giải mã; trang ghép (VRAM) cộng vào ca xấu nhất ở mục 5
   const avatar = checkAvatarMemory(assetsDir, budget.static.avatar ?? DEFAULT_AVATAR_LIMITS);
   const huFx = checkHuFxMemory(assetsDir, budget.static.huFx ?? DEFAULT_HU_FX_LIMITS);
+  const trFx = checkTrFxMemory(assetsDir, budget.static.trFx ?? DEFAULT_TR_FX_LIMITS);
   if (!avatar.retainedOk) {
     errors.push(
       avatar.storeCapMb === null
@@ -1397,12 +1432,14 @@ export function checkPerfBudget(opts = {}) {
         Object.keys({
           ...avatar.pageBytesByTier,
           ...huFx.bytesByTier,
+          ...trFx.bytesByTier,
           ...portal,
           ...mark,
         }).map((t) => [
           t,
           (avatar.pageBytesByTier[t] ?? 0) +
             (huFx.bytesByTier[t] ?? 0) +
+            (trFx.bytesByTier[t] ?? 0) +
             (portal[t] ?? 0) +
             (mark[t] ?? 0),
         ]),
@@ -1425,6 +1462,7 @@ export function checkPerfBudget(opts = {}) {
     texture: { ...texture, limitMb: textureLimitMb, ok: textureOk },
     avatar,
     huFx,
+    trFx,
     portal,
     mark,
     packs,
@@ -1531,6 +1569,17 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         .join(", ")}`,
     );
 
+    console.log(
+      `\n3d. Dấu hiệu trạng thái TR (tải lười, kho theo bậc, Thấp không nạp; ca xấu nhất cộng vào mục 5):`,
+    );
+    console.log(
+      `   • ${res.trFx.sheetCount} tờ, nếu nạp hết ${res.trFx.totalMb} MB RGBA. Ca xấu nhất theo bậc: ${Object.entries(
+        res.trFx.bytesByTier,
+      )
+        .map(([t, b]) => `${t} ${(b / 1048576).toFixed(2)} MB`)
+        .join(", ")}`,
+    );
+
     console.log(`\n4. Các gói tài nguyên tải theo nhu cầu (Packs):`);
     if (res.packs.packs.length === 0) {
       console.log(`   ✓ Chưa có gói tải nào trong client/public/packs/ (manifest rỗng là hợp lệ).`);
@@ -1545,7 +1594,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.log(`\n5. Bộ nhớ Texture ca xấu nhất theo bậc đồ hoạ (Worst-case VRAM):`);
     for (const [tier, r] of Object.entries(res.worstCaseTexture.tiers)) {
       console.log(
-        `   ${r.ok ? "✓" : "✗"} Bậc ${tier}: ${r.totalMb} MB ở ${r.mapId} (Tĩnh: ${r.staticMb} MB + Gói: ${r.packMb} MB + Trang ghép ngoại hình: ${((res.avatar.pageBytesByTier[tier] ?? 0) / 1048576).toFixed(2)} MB + Kho tờ chiêu HU: ${((res.huFx.bytesByTier[tier] ?? 0) / 1048576).toFixed(2)} MB + Cổng: ${((res.portal[tier] ?? 0) / 1048576).toFixed(2)} MB + Dấu, quầng: ${((res.mark[tier] ?? 0) / 1048576).toFixed(2)} MB + Kỳ cảnh hoặc cửa bí cảnh: ${r.mapOnlyMb} MB + Nền tự nhiên: ${res.groundMbByTier[tier] ?? 0} MB) / Ngân sách: <= ${r.limitMb} MB`,
+        `   ${r.ok ? "✓" : "✗"} Bậc ${tier}: ${r.totalMb} MB ở ${r.mapId} (Tĩnh: ${r.staticMb} MB + Gói: ${r.packMb} MB + Trang ghép ngoại hình: ${((res.avatar.pageBytesByTier[tier] ?? 0) / 1048576).toFixed(2)} MB + Kho tờ chiêu HU: ${((res.huFx.bytesByTier[tier] ?? 0) / 1048576).toFixed(2)} MB + Dấu trạng thái TR: ${((res.trFx.bytesByTier[tier] ?? 0) / 1048576).toFixed(2)} MB + Cổng: ${((res.portal[tier] ?? 0) / 1048576).toFixed(2)} MB + Dấu, quầng: ${((res.mark[tier] ?? 0) / 1048576).toFixed(2)} MB + Kỳ cảnh hoặc cửa bí cảnh: ${r.mapOnlyMb} MB + Nền tự nhiên: ${res.groundMbByTier[tier] ?? 0} MB) / Ngân sách: <= ${r.limitMb} MB`,
       );
     }
 
