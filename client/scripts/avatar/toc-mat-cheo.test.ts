@@ -108,6 +108,27 @@ describe("tóc góc chéo", () => {
     expect(x(21, RAMP.GOLD, "down_right")).toBeLessThan(-0.3);
   });
 
+  it.each([15, 37, 42, 46])(
+    "tóc %i: món rộng ngang ngắn lại ở nửa bên XA, nửa bên gần giữ nguyên",
+    (ma) => {
+      for (const [d, thang, gan] of [
+        ["down_right", "down", -1],
+        ["up_right", "up", 1],
+      ] as const) {
+        const X = (h: string) => {
+          const P = [...diem(sau(h, ma), (r, _u, v) => r !== RAMP.HAIR && v < -R * (ma === 46 ? 1.2 : 0.6)), ...diem(truoc(h, ma), (r, _u, v) => r !== RAMP.HAIR && v < -R * (ma === 46 ? 1.2 : 0.6))]; // prettier-ignore
+          return P.map((p) => p[0] * gan);
+        };
+        const [a, b] = [X(d), X(thang)];
+        const rong = (x: number[]) => Math.max(...x) - Math.min(...x) + 1;
+        expect(rong(a) / rong(b), d).toBeLessThan(0.89);
+        expect(rong(a) / rong(b), d).toBeGreaterThan(0.6);
+        // chéo trước: phần nhô ra bên gần không ngắn hơn phần nhô ra bên xa (chéo sau cả món dời về bên xa)
+        if (d === "down_right") expect(Math.max(...a)).toBeGreaterThanOrEqual(-Math.min(...a));
+      }
+    },
+  );
+
   it("băng và vòng quanh đầu ôm hết bề ngang đầu, không phình ra ngoài", () => {
     for (const [ma, v0, v1] of [
       [14, -0.6, -0.1],
