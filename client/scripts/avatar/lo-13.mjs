@@ -117,7 +117,8 @@ export const MAT_LO_13 = {
         const w = c.nua(v);
         for (let x = Math.floor(c.ox - w); x <= c.ox + w; x++) {
           const a = Math.abs(x + 0.5 - c.ox);
-          const mep = v - c.day - Math.floor(a / 2.2);
+          // chỉ gờ mũi lên tới hàng dưới của mắt; hai má bắt đầu dưới mắt để góc chéo không che mắt xa
+          const mep = v - c.day - (a < 1 ? 0 : 1 + Math.floor(a / 3.4));
           if (mep < 0) continue;
           const khe = a > 1 && a < 3.2 && v === c.my + 1;
           if (mep === 0) c.cham(x, v, GOLD, a < 1 ? 0 : 1);
