@@ -89,6 +89,16 @@ describe("hai góc chéo vẽ riêng", () => {
       expect(da("down_right")).toBeGreaterThan(da("up_right") + 8);
     }
   });
+  it("vai xoay đúng góc 3/4: hai vai tách nhau trên màn hình, vai phải luôn ở gần, nằm đúng bên", () => {
+    for (const d of CHEO) {
+      const { armR, armL } = skeleton(S, "nam", d, "idle", 0, tuThe("idle", 0, d));
+      const ngang = (armR.sh.x - armL.sh.x) * (d === "up_right" ? 1 : -1);
+      // giữa nhìn ngang (khoảng 1 px) và nhìn thẳng (2 lần nửa vai)
+      expect(ngang, d).toBeGreaterThan(S.shJX);
+      expect(ngang, d).toBeLessThan(S.shJX * 1.7);
+      expect(armR.sh.d - armL.sh.d, d).toBeGreaterThan(3);
+    }
+  });
   it("hai giới chung bảng neo; thân, áo, hài không chạm mép khung ở MỌI động tác, kể cả ra chiêu", () => {
     moi((a, d, f, P) => {
       const v = nhin(P, d);
