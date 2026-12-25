@@ -41,15 +41,16 @@
 | `linh_vien_son.tham.co_ngoc_reu` | Cỏ ngọc rêu | co | 3: lục ngọc, xanh rêu, xám ngọc | day | co | 1 | Chùm cỏ thấp rạp phủ rêu ngọc, ba sắc lục xen nhau: nền chính, mát và sáng hơn cỏ vùng khác. |
 | `linh_vien_son.tham.hoa_chua` | Hoa chùa | hoa | 2: hồng nhạt, hồng xám | vua | co, co_cao | 1 | Đốm hoa hồng nhạt nhỏ rải trong cỏ ngọc, nhìn rõ ở cỡ 40 px: điểm màu riêng của sơn mạch, nở trước chùa. |
 | `linh_vien_son.tham.duong_xi_reu` | Dương xỉ rêu | duong_xi | 2: lục ngọc, lục xám | vua | co_cao | 3 | Tán lá xoè như quạt nhỏ mọc lẫn trong cỏ cao, lá phủ rêu: tạo chiều sâu cho đám cỏ rậm sát hồ. |
-| `linh_vien_son.tham.nam_luc_reu` | Nấm lục rêu | nam | 2: lục rêu, lục sẫm | vua | co_cao | 2 | Cụm nấm mũ lục rêu mọc dày ở chỗ cỏ cao ẩm, nhìn rõ trong khói hương: nấm như rêu đá chùa của sơn mạch. |
+| `linh_vien_son.tham.nam_luc_reu` | Nấm lục rêu | nam | 2: lục rêu, lục sẫm | vua | co_cao | 3 | Cụm nấm mũ lục rêu mọc dày ở chỗ cỏ cao ẩm, nhìn rõ trong khói hương: nấm như rêu đá chùa của sơn mạch. |
 | `linh_vien_son.tham.reu_da` | Rêu đá | reu | 2: xanh rêu, ngọc rêu | vua | can_da | 3 | Mảng rêu nhung phủ chân đá và gốc cây: chỉ ở ô kề đá, nối đá với thảm cỏ ngọc cho khỏi trơ. |
 | `linh_vien_son.tham.bui_tra` | Bụi trà | bui | 2: xanh trà, lục tối | vua | co | 2 | Bụi trà thấp tròn màu sẫm, chỉ cao tới gối: không che người đi, rải ven đường đá. |
 | `linh_vien_son.tham.lau_so_bo_ho` | Lau sậy bờ hồ | lau_so | 2: nâu xám, xám bạc | day | ven_nuoc | 2 | Khóm lau cao quá thắt lưng, bông xám rũ theo gió: mọc sát mép hồ, dày thành bờ lau dọc hồ. |
 | `linh_vien_son.tham.thao_suong` | Thảo sương | linh_thao | 2: lục nhạt, lam nhạt | hiem | ngoai_tran, co_cao | 3 | Bụi thảo lá mỏng đẫm sương, đầu lá điểm sáng nhạt: loại dân hái thuốc tìm thấy nơi khuất gió, hiếm và chỉ ngoài trạm. |
-| `linh_vien_son.tham.beo_ho` | Bèo hồ | khac | 2: ngọc nhạt, nâu xanh | vua | ven_nuoc, cat | 3 | Mảng bèo tấm ngọc nhạt phủ bãi bùn sát hồ: điểm màu duy nhất trong sơn mạch, chỉ ở ô cát kề nước. |
 | `linh_vien_son.tham.canh_hoa_rung` | Cánh hoa rụng | khac | 2: hồng nhạt, hồng xám | vua | co | 1 | Thảm cánh hoa hồng rụng thưa trên cỏ ngọc: nền chỗ dày chỗ mỏng, gợi mùa hoa chùa. |
 | `linh_vien_son.tham.dau_chan_vuon` | Dấu chân vượn | khac | 2: nâu lục, nâu sẫm | hiem | dat | 3 | Hai dấu bàn chân ngón cái choãi ra: báo lối này của Viên tộc. |
 | `linh_vien_son.tham.qua_rung_rung` | Quả rừng rụng | khac | 2: đào hồng, vàng chín | hiem | co | 3 | Quả rụng dưới tán, có quả bị vượn cắn dở: dấu vết sinh hoạt của Viên tộc. |
+| `linh_vien_son.tham.cuc_san_chua` | Cúc sân chùa chuông lam | hoa | 4: cúc trắng, cúc vàng, cúc tím nhạt, chuông lam | vua | co | 2 | Bông cúc tròn mọc từng đám ở bãi cỏ trước chùa, xen cành hoa như chuông chùa thu nhỏ: khác hẳn hoa hồng nhạt. |
+| `linh_vien_son.tham.co_phat_tran` | Cỏ phất trần li ti | co | 3: cỏ lục ngọc, li ti trắng, li ti vàng | day | co | 3 | Cỏ cao bông trắng như cây phất trần chen thảm hoa li ti trên rêu: mọc thành vạt ven sân. |
 
 ## Cảnh
 | id | Tên | Loại | Chân | Cao | Chặn | Mật độ | Mọc ở | Ưu tiên | Ghi chú |
@@ -83,12 +84,14 @@
 ## Cụm
 | id | Tên | Gồm | Ở đâu | Cỡ cụm | Ghi chú |
 |---|---|---|---|---|---|
-| `linh_vien_son.cum.dinh_tram` | Đình trạm Thính Kinh | linh_vien_son.canh.chua_mai_ngoc; linh_vien_son.canh.den_da; linh_vien_son.cay.tung_reu_cao; linh_vien_son.tham.co_ngoc_reu | quanh_tran | 4-8 | Đình nhỏ cạnh đèn đá, một cây tùng rêu che sau và cỏ ngọc dưới gốc: chỗ thờ của trạm, rõ nhất khi khói hương bốc lên. |
+| `linh_vien_son.cum.dinh_tram` | Đình trạm Thính Kinh | linh_vien_son.canh.chua_mai_ngoc; linh_vien_son.canh.den_da; linh_vien_son.cay.tung_reu_cao; linh_vien_son.tham.co_ngoc_reu; linh_vien_son.tham.cuc_san_chua; linh_vien_son.tham.co_phat_tran | quanh_tran | 4-8 | Đình nhỏ cạnh đèn đá, một cây tùng rêu che sau và cỏ ngọc dưới gốc: chỗ thờ của trạm, rõ nhất khi khói hương bốc lên. |
 | `linh_vien_son.cum.tuong_vien` | Tượng vượn ven đường | linh_vien_son.canh.tuong_vien_da; linh_vien_son.cay.cay_non_reu; linh_vien_son.tham.bui_tra | doc_duong | 3-5 | Tượng vượn cạnh một cây non rêu và bụi trà: đình thoáng qua trên đường đá, gợi chuyện vượn hiếu học. |
 | `linh_vien_son.cum.cong_chua` | Cổng Hồi Vân | linh_vien_son.canh.cong_chua; linh_vien_son.cay.cay_hoa_chua; linh_vien_son.tham.lau_so_bo_ho | gan_cong | 4-8 | Cổng đá phủ rêu giữa cây hoa chùa và lau sậy: nhận ra lối sang Uy Vân Kinh ngay từ xa dù sương nhạt dày. |
 | `linh_vien_son.cum.da_reu` | Đá rêu hồ | linh_vien_son.canh.da_reu; linh_vien_son.tham.reu_da; linh_vien_son.tham.duong_xi_reu | rai_rac | 3-6 | Vài tảng đá phủ rêu, quanh chân là dương xỉ và rêu đá: nối cụm đá với thảm cỏ ngọc, rải rác ngoài trạm. |
 | `linh_vien_son.cum.linh_ngoc` | Rừng linh ngọc | linh_vien_son.cay.linh_moc_reu; linh_vien_son.tham.thao_suong; linh_vien_son.cay.lieu_ho | bo_ven | 5-10 | Linh mộc sáng giữa thảo sương và liễu hồ: nơi sâu và lạ nhất sơn mạch, ánh xanh nhạt lẫn hồng nhạt. |
 | `linh_vien_son.cum.tan_tich` | Tàn tích miếu | linh_vien_son.canh.tan_tich_mieu; linh_vien_son.cay.cay_kho; linh_vien_son.tham.nam_luc_reu | bo_ven | 4-8 | Tàn tích miếu cũ đứng giữa cây khô và nấm lục rêu: điểm dừng mắt ở rìa sơn mạch, gợi Viên tộc hiếu học đã khuất. |
+| `linh_vien_son.cum.bai_hoa` | Bãi hoa trước chùa | linh_vien_son.tham.cuc_san_chua; linh_vien_son.tham.co_phat_tran; linh_vien_son.tham.co_ngoc_reu | rai_rac | 8-14 | Cúc sân chùa, chuông lam và cỏ phất trần trên thảm hoa li ti: bãi trống thành vườn chùa bỏ hoang. |
+| `linh_vien_son.cum.vat_co_cao` | Vạt cỏ cao | linh_vien_son.tham.co_phat_tran; linh_vien_son.tham.co_ngoc_reu; linh_vien_son.tham.bui_tra | rai_rac | 6-12 | Cỏ cao và bụi thấp mọc dày một vạt chen giữa các bãi hoa: chỗ thú nhỏ nấp. |
 
 ## Cảm hứng
 Mô-típ chung của thể loại tu tiên: sơn mạch chùa chìm trong khói hương mảnh, cây rêu và bụi trà mọc dày trên đá phủ rêu ngọc, đình thờ tàn tích ven đường đá cùng bia kinh khắc chữ mờ và cổng đá phủ rêu. Đây là chặng của người đã vào núi thanh tịnh, cảnh phải mát, sáng và lặng như sương hồ, nhưng vẫn thoảng linh khí lạt nơi bia kinh cũ để gợi chuyện Viên tộc hiếu học nghe kinh dưới chùa và những kẻ sống nhờ hương hỏa trên sơn mạch chùa.

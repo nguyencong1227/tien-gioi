@@ -1,0 +1,51 @@
+// Cảnh điểm nhấn (`free`: cổng, đình, đèn, tượng) của bản đồ VẼ RIÊNG: thảm hoa dày không được chiếm chỗ (QUYET_DINH_M3 mục 100, bãi cỏ trống).
+import fs from "node:fs";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+import { getMap } from "@tien-gioi/shared";
+import { sceneryFromPackJson } from "./scenery-pack";
+import { FREE_SPACING, npcSpotsOf, placeScenery } from "./scenery-place";
+import type { ScenerySet } from "./scenery-types";
+
+const doc = (id: string) =>
+  JSON.parse(
+    fs.readFileSync(
+      fileURLToPath(new URL(`../../../public/packs/map-${id}/scenery.json`, import.meta.url)),
+      "utf8",
+    ),
+  );
+const set = (r: unknown, id: string): ScenerySet =>
+  placeScenery(getMap(id)!, sceneryFromPackJson(r, id)!.catalog, "high", npcSpotsOf(id));
+
+describe.each([
+  ["ho_lam_hai", "ho_lam_hai.canh.cong_da_hoi_coc"],
+  ["u_hung_linh", "u_hung_linh.canh.cong_hoi_linh"],
+  ["liet_ho_hoang", "liet_ho_hoang.canh.cong_xa_go"],
+  ["linh_vien_son", "linh_vien_son.canh.cong_chua"],
+])("cảnh điểm nhấn (%s thật)", (id, cong) => {
+  const nhan = (s: ScenerySet) =>
+    s.floor.filter((p) => p.kind.free).map((p) => `${p.kind.id}@${p.x},${p.y}`);
+
+  it("thảm dày tới đâu cũng không lấy chỗ của cổng / đình / tượng", () => {
+    expect(nhan(set(doc(id), id)).some((t) => t.startsWith(cong))).toBe(true);
+    // bỏ cụm: cụm rải SAU thảm nên chỗ của nó được phép đổi theo thảm
+    const rai = (matDo?: string) => {
+      const r = doc(id);
+      r.clusters = [];
+      for (const k of r.kinds) if (matDo && k.id.includes(".tham.")) k.density = matDo;
+      return nhan(set(r, id));
+    };
+    expect(rai().length).toBeGreaterThan(20);
+    expect(rai("day")).toEqual(rai());
+  });
+
+  it("hai công trình cùng loại rộng từ 2 ô cách nhau ít nhất FREE_SPACING", () => {
+    const f = set(doc(id), id).floor.filter((p) => p.kind.free && p.kind.w >= 2);
+    for (const [i, a] of f.entries())
+      for (const b of f.slice(i + 1))
+        if (a.kind.id === b.kind.id)
+          expect(Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y))).toBeGreaterThanOrEqual(
+            FREE_SPACING,
+          );
+  });
+});
