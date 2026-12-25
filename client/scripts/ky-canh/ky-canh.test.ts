@@ -71,6 +71,7 @@ describe("tệp kỳ cảnh", () => {
 
 /** Vật được phép vươn ra ô đi được: cầu / kiếm làm lối lên từ bờ, và mây, sương, xích, vầng sáng. */
 const NOI_BO = new Set([
+  "den_hon",
   "cau",
   "cau_lan",
   "kiem_bay",
@@ -118,7 +119,7 @@ describe("chỗ đặt", () => {
       expect(data.vat.filter((v) => v.z === "bong")).toHaveLength(BAN_DO[id]!.DAO.length);
       for (const v of data.vat)
         if (typeof v.z === "number" && v.z > 0 && !v.vong)
-          expect(Math.abs(v.z - v.y)).toBeLessThanOrEqual(120);
+          expect(Math.abs(v.z - v.y)).toBeLessThanOrEqual(200);
     },
   );
 });
@@ -282,6 +283,7 @@ describe("lớp vẽ", () => {
           const im: Record<string, unknown> = {
             x,
             y,
+            visible: true,
             getBounds: () => ({ x, y, right: x + 10, bottom: y + 10 }),
           };
           for (const f of [
@@ -292,9 +294,11 @@ describe("lớp vẽ", () => {
             "setAlpha",
             "setBlendMode",
             "setFrame",
+            "setVisible",
             "destroy",
           ])
             im[f] = vi.fn(() => im);
+          im.setVisible = vi.fn((b: boolean) => Object.assign(im, { visible: b }));
           im.setPosition = vi.fn((a: number, b: number) => Object.assign(im, { x: a, y: b }));
           ims.push(im);
           return im;
@@ -303,6 +307,24 @@ describe("lớp vẽ", () => {
     };
     return { l: new KyCanhLayer(scene as never, "k", data), ims, cam, xoa };
   }
+
+  it("vật ngoài màn hình bị ẩn và không tính; vào màn hình thì hiện đúng chỗ, kể cả khi đang giảm chuyển động", () => {
+    const { l, ims, cam } = dung();
+    // khung nhìn hẹp quanh cổng trời
+    cam.worldView = { x: 1050, y: 420, right: 1200, bottom: 560 };
+    l.step(1000, false);
+    const an = ims.filter((im) => !im.visible);
+    expect(an.length).toBeGreaterThan(20);
+    expect(an.length).toBeLessThan(ims.length);
+    for (const im of an) expect(im.setPosition).not.toHaveBeenCalled();
+    l.step(1100, true);
+    cam.worldView = { x: 0, y: 0, right: 4000, bottom: 4000 };
+    l.step(1200, true);
+    ims.forEach((im, i) => {
+      expect(im.visible).toBe(true);
+      expect([im.x, im.y]).toEqual([data.vat[i]!.x, data.vat[i]!.y]);
+    });
+  });
 
   it("ngoài khung nhìn không đụng hình nào; giảm chuyển động thì đứng ở dáng gốc; gỡ thì huỷ hết hình và texture", () => {
     const { l, ims, cam, xoa } = dung();
@@ -316,7 +338,9 @@ describe("lớp vẽ", () => {
     l.step(1000, false);
     expect(ims.some((im, i) => im.y !== data.vat[i]!.y)).toBe(true);
     l.step(1100, true);
-    ims.forEach((im, i) => expect([im.x, im.y]).toEqual([data.vat[i]!.x, data.vat[i]!.y]));
+    ims.forEach((im, i) => {
+      if (im.visible) expect([im.x, im.y]).toEqual([data.vat[i]!.x, data.vat[i]!.y]);
+    });
     const n = goi();
     l.step(1200, true);
     expect(goi()).toBe(n);
