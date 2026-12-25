@@ -56,6 +56,7 @@ describe.each([
   ["hac_phong", 3, 10],
   ["am_suong", 3, 10],
   ["han_van", 3, 10],
+  ["lang_hoang", 3, 10],
 ] as const)("rải nhiều dáng (%s thật)", (id, loaiDong, canhItNhat) => {
   const raw = doc(id);
   const s = set(raw, id);
@@ -107,22 +108,27 @@ describe("noFlip: vùng gió vẽ mọi thứ ngả một hướng", () => {
   });
 });
 
-it.each(["u_hung_linh", "liet_ho_hoang", "linh_vien_son", "hac_phong", "am_suong", "han_van"])(
-  "%s: không cây nào phủ tán lên cổng",
-  (id) => {
-    const m = getMap(id)!;
-    expect(m.portals.length).toBeGreaterThan(0);
-    for (const c of m.portals) {
-      // tâm cổng nằm đúng mép hai ô: cả hai cột đều là chỗ cổng hiện
-      const [x0, x1, cy] = [Math.floor((c.x - 1) / 32), Math.floor(c.x / 32), Math.floor(c.y / 32)];
-      const che = set(doc(m.def.id), m.def.id).objects.filter(
-        ({ kind: k, x, y }) =>
-          x1 >= x && x0 < x + k.w && y + k.d - 1 > cy && y + k.d - k.height <= cy,
-      );
-      expect(che.map((p) => `${p.kind.id}@${p.x},${p.y}`)).toEqual([]);
-    }
-  },
-);
+it.each([
+  "u_hung_linh",
+  "liet_ho_hoang",
+  "linh_vien_son",
+  "hac_phong",
+  "am_suong",
+  "han_van",
+  "lang_hoang",
+])("%s: không cây nào phủ tán lên cổng", (id) => {
+  const m = getMap(id)!;
+  expect(m.portals.length).toBeGreaterThan(0);
+  for (const c of m.portals) {
+    // tâm cổng nằm đúng mép hai ô: cả hai cột đều là chỗ cổng hiện
+    const [x0, x1, cy] = [Math.floor((c.x - 1) / 32), Math.floor(c.x / 32), Math.floor(c.y / 32)];
+    const che = set(doc(m.def.id), m.def.id).objects.filter(
+      ({ kind: k, x, y }) =>
+        x1 >= x && x0 < x + k.w && y + k.d - 1 > cy && y + k.d - k.height <= cy,
+    );
+    expect(che.map((p) => `${p.kind.id}@${p.x},${p.y}`)).toEqual([]);
+  }
+});
 
 describe("sanitizeScenery: khoá của bản đồ vẽ riêng", () => {
   const M = "kiem_trach";
