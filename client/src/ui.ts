@@ -439,6 +439,8 @@ let aimModeSetting: AimMode = DEFAULT_AIM_MODE;
 let minimapVisible = true;
 /** Đang ở vùng ẩn: không vẽ bản đồ nhỏ, không mở bản đồ lớn (#2663). */
 let mapHidden = false;
+/** Bản đồ đang xem ở bảng Sơn Hà Đồ: ảnh thẻ chỉ gắn vào `<img>` khi bảng MỞ (đóng thì gỡ `src`, không giữ ảnh giải mã trong trận; #3030). */
+let panelCardMapId: string | null = null;
 let questTab: "active" | "done" = "active";
 let trackingQuestId: string | null = null;
 let currentName = "";
@@ -4211,6 +4213,9 @@ export const ui = {
     mapModalOpen = force ?? !mapModalOpen;
     $("map-modal").hidden = !mapModalOpen;
     $("minimap-wrap").setAttribute("aria-expanded", String(mapModalOpen));
+    const card = document.getElementById("map-card");
+    if (card instanceof HTMLImageElement)
+      applyMapCard(card, mapModalOpen ? mapCardUrl(panelCardMapId) : null);
     if (mapModalOpen) {
       modalStack.push("map-modal", $("minimap-wrap"));
       focusModal($("map-modal"));
@@ -4906,8 +4911,9 @@ export const ui = {
    * đầu bảng giữ nguyên như cũ (map-card.ts `applyMapCard`).
    */
   setMapPanelCard(mapId: string) {
+    panelCardMapId = mapId;
     const cardEl = document.getElementById("map-card");
-    if (cardEl instanceof HTMLImageElement) applyMapCard(cardEl, mapCardUrl(mapId));
+    if (cardEl instanceof HTMLImageElement && mapModalOpen) applyMapCard(cardEl, mapCardUrl(mapId));
   },
 
   showTransition(mapName: string, mapId?: string) {
@@ -4930,7 +4936,10 @@ export const ui = {
     // Chờ mống mắt mở ra / mờ xong (cùng số với CSS, gfx/scene-transition.ts) rồi mới ẩn hẳn
     setTimeout(
       () => {
-        if (!overlay.classList.contains("active")) overlay.hidden = true;
+        if (overlay.classList.contains("active")) return;
+        overlay.hidden = true;
+        const card = document.getElementById("transition-card");
+        if (card instanceof HTMLImageElement) applyMapCard(card, null); // gỡ ảnh: không giữ trong trận (#3030)
       },
       transitionMs(getQuality().fadeOnly) + 50,
     );

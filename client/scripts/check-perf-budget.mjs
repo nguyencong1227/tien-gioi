@@ -441,6 +441,10 @@ export function checkAiAssets(aiDir, limits) {
   return { files, totalBytes, totalKb, limits, ok: errors.length === 0, errors };
 }
 
+/** Ảnh chỉ DOM trong `assets/` (đường dẫn kiểu `/`): không tính từng tệp vào VRAM trong trận, xem `calculateStaticTextureMemory`. */
+export const DOM_ONLY_LOGIN_BG = "ai/login_bg.webp";
+export const DOM_ONLY_MAP_CARD = /^ai\/the_[a-z0-9_]+\.webp$/;
+
 /**
  * Tính toán bộ nhớ texture tĩnh (ảnh PNG tải từ assets + texture sinh bằng mã)
  * Mỗi điểm ảnh RGBA chiếm 4 bytes trong bộ nhớ VRAM.
@@ -489,6 +493,22 @@ export function calculateStaticTextureMemory(assetsDir) {
   }
 
   scanTextures(assetsDir);
+
+  // Ảnh chỉ DOM (#3030, A đồng ý): đổi PHÉP ĐO, không phải giảm tải. Nền đăng nhập là CSS `body:has(#login:not([hidden]))` nên trong trận không vẽ; thẻ bản đồ là `<img>` chỉ gắn `src` khi
+  // bảng bản đồ mở / đang chuyển cảnh (`ui.ts`), mỗi lúc một ảnh. Không ảnh nào thành texture Phaser (`check-perf-budget.test.ts` canh). Tệp khác trong `ai/` vẫn tính như cũ.
+  let largestCard = null;
+  for (let i = items.length - 1; i >= 0; i--) {
+    const rel = items[i].name.split(path.sep).join("/");
+    const isCard = DOM_ONLY_MAP_CARD.test(rel);
+    if (!isCard && rel !== DOM_ONLY_LOGIN_BG) continue;
+    const [item] = items.splice(i, 1);
+    totalBytes -= item.bytes;
+    if (isCard && (!largestCard || item.bytes > largestCard.bytes)) largestCard = item;
+  }
+  if (largestCard) {
+    totalBytes += largestCard.bytes;
+    items.push({ ...largestCard, name: `${largestCard.name} (một thẻ lớn nhất, DOM)` });
+  }
 
   // 2. Texture sinh bằng mã lúc chạy (từ gfx/fx và gfx/decor-tileset)
   const codeGenerated = [
