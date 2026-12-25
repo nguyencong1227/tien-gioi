@@ -642,74 +642,75 @@ function hanPhachToaAm(k) {
   return m;
 }
 
-/** HU-99 Hàn Tỏa Câu Hồn: XÍCH BĂNG có móc phóng ra, quấn ba vòng quanh người trúng rồi siết; kẻ trúng xanh cứng, HỒN bị móc kéo lìa về phía mình; xích giòn vỡ. */
+/** HU-99 Hàn Tỏa Câu Hồn: XÍCH BĂNG có móc phóng ra, quấn ba vòng quanh người trúng rồi siết; màng sương trong bò từ chân lên, HỒN bị móc kéo lìa về phía mình; xích giòn vỡ. */
 function hanToaCauHon(k) {
   const m = new Man(116, 124);
   const [nx, ny] = [6, 66];
   const mo = [1, 1, 1, 1, 1, 1, 0.8, 0.4][k];
   const [hx, hy] = [80, 66];
-  // người trúng: bóng áo dài, càng về sau càng xanh cứng, đóng băng từ dưới lên
-  const nguoi = (x, y, hon, a) => {
+  // KHÔNG vẽ thân kẻ trúng: mục tiêu thật (quái hay người) phải hiện qua. Chỉ phủ màng sương trong, bò từ chân lên, mép đóng tinh thể.
+  const rxQuan = [0, 0, 19, 19, 16, 16, 16, 16][k];
+  const vongs = [0, 0, 1, 3, 3, 3, 0, 0][k];
+  const Y = [12, -2, 24];
+  const mangSuong = (x, a) => {
+    const lanh = [0, 0, 0.2, 0.48, 0.8, 1, 1, 1][k];
+    const [rx, ry, cy] = [17, 37, hy + 1];
+    const dinh = cy + ry - lanh * ry * 2;
+    m.to((u, v) => {
+      const d = hypot((u - x) / rx, (v - cy) / ry);
+      const bo = dinh + (nhieu(u / 3.5, 3, 2) - 0.5) * 10;
+      if (d > 0.86 + nhieu(u / 3, v / 3, 6) * 0.3 || v < bo) return null;
+      const hoa = nhieu(u / 3.2, v / 4.5, 5) * 0.65 + nhieu(u / 1.6, v / 1.6, 9) * 0.35;
+      if (v < bo + 2.5 && lanh < 1) return [0xe8fbff, 150 * a];
+      return hoa > 0.6 ? [0xe8fbff, 135 * a] : [0x90d0f8, 58 * a];
+    });
+    // nhũ băng rủ từ các vòng xích
+    if (vongs === 3)
+      for (let i = 0; i < 12; i++) {
+        const g = ((i % 4) + 0.6) * (PI / 4.4);
+        const p = [x + cos(g) * rxQuan, hy + Y[i % 3] + sin(g) * 5 + 2];
+        net(
+          m,
+          [p, [p[0], p[1] + (3 + bam(i, 14) * 5) * lanh]],
+          (t) => 1.5 * (1 - t) + 0.3,
+          [
+            [0.4, 0xffffff, 250],
+            [0, 0x7cc8f4, 235],
+          ],
+          a,
+        );
+      }
+  };
+  /** Hồn mờ trong suốt: đầu tròn, thân khói thuôn dần xuống. */
+  const hon = (x, y, a) => {
     const n = new Man(m.w, m.h);
-    const lanh = hon ? 0 : [0, 0, 0.1, 0.4, 0.8, 1, 1, 1][k];
-    mang(
-      n,
-      [
-        [x - 6, y - 13],
-        [x + 6, y - 13],
-        [x + 13, y - 3],
-        [x + 15, y + 12],
-        [x + 11, y + 14],
-        [x + 14, y + 34, 1],
-        [x - 14, y + 34, 1],
-        [x - 11, y + 14],
-        [x - 15, y + 12],
-        [x - 13, y - 3],
-      ],
-      (u, v, e) => {
-        if (hon) return [e < 3 ? 0xf0fcff : 0xb0dcff, e < 3 ? 235 : 130];
-        const bang = v > y + 36 - lanh * 56 + (nhieu(u / 4, 3, 2) - 0.5) * 9;
-        return bang
-          ? u < x - 2
-            ? 0xd0f2ff
-            : u < x + 6
-              ? 0x90d0f4
-              : 0x5ca4dc
-          : u < x + 3
-            ? 0x6c5c84
-            : 0x4c4064;
-      },
-      hon ? 0x7cb8f0 : 0x1c2448,
-    );
-    mang(
-      n,
-      [
-        [x, y - 32],
-        [x + 9, y - 27],
-        [x + 9, y - 17],
-        [x, y - 11],
-        [x - 9, y - 17],
-        [x - 9, y - 27],
-      ],
-      (u, v) =>
-        hon
-          ? [0xe4f6ff, 190]
-          : v < y - 24 || abs(u - x) > 7
-            ? lanh > 0.7
-              ? 0x8cb8e0
-              : 0x2c2438
-            : lanh > 0.7
-              ? 0xc0e0f8
-              : 0xf0cca8,
-      hon ? 0x7cb8f0 : 0x1c2448,
-    );
-    for (const s of [-1, 1])
-      for (const d of [0, 1]) n.phu(x + s * 3.5, y - 21 + d, hon ? 0x2c5c9c : 0x1c1c30);
-    // môi tím như vừa vớt khỏi sông mùa đông
-    n.do(new Truong(m.w, m.h).cham(x, y - 15.5, k >= 4 ? 2 : 1.3, 1), [
-      [0, hon ? 0x2c5c9c : k >= 4 ? 0x6c3ca0 : 0x9c4c4c, 255],
-    ]);
-    dan(m, n, (_u, v) => a * (hon ? kep((y + 30 - v) / 26) : 1));
+    const mau = (_u, _v, e) => (e < 2.6 ? [0xe4f6ff, 200] : [0xb0dcff, 95]);
+    const vien = 0x7cb8f0;
+    const than = [
+      [x - 6, y - 13],
+      [x + 6, y - 13],
+      [x + 13, y - 3],
+      [x + 15, y + 12],
+      [x + 9, y + 14],
+      [x + 8, y + 32, 1],
+      [x - 8, y + 32, 1],
+      [x - 9, y + 14],
+      [x - 15, y + 12],
+      [x - 13, y - 3],
+    ];
+    const dau = [
+      [x, y - 32],
+      [x + 9, y - 27],
+      [x + 9, y - 17],
+      [x, y - 11],
+      [x - 9, y - 17],
+      [x - 9, y - 27],
+    ];
+    mang(n, than, mau, vien);
+    mang(n, dau, mau, vien);
+    for (const q of [-1, 1]) for (const e of [0, 1]) n.phu(x + q * 3.5, y - 22 + e, 0x2c5c9c);
+    n.do(new Truong(m.w, m.h).cham(x, y - 15.5, 2, 1), [[0, 0x2c5c9c, 255]]);
+    dan(m, n, (_u, v) => a * kep((y + 30 - v) / 26));
   };
   // xích: mắt xích xen kẽ (vòng nằm / vòng nghiêng) rải đều theo độ dài
   const xich = (ds, a, b0 = 0) => {
@@ -753,14 +754,11 @@ function hanToaCauHon(k) {
     ]);
   };
   const keo = [0, 0, 0, 0, 0, 1, 0, 0][k] * 3;
-  const rx = [0, 0, 19, 19, 16, 16, 16, 16][k];
-  const vongs = [0, 0, 1, 3, 3, 3, 0, 0][k];
-  const Y = [12, -2, 24];
-  if (k >= 1) {
-    const a = k === 1 ? 0.75 : 1;
-    // nửa vòng sau lưng, rồi người, rồi nửa vòng trước
-    for (let i = 0; i < vongs; i++) xich(cung(hx - keo, hy + Y[i], rx, 5, PI, TAU), 0.7 * mo);
-    nguoi(hx - keo, hy, false, a * mo * (k >= 6 ? 0.8 : 1));
+  const rx = rxQuan;
+  if (k >= 2) {
+    // nửa vòng sau (mờ), màng sương, rồi nửa vòng trước: lòng vòng quấn để trống
+    for (let i = 0; i < vongs; i++) xich(cung(hx - keo, hy + Y[i], rx, 5, PI, TAU), 0.55 * mo);
+    mangSuong(hx - keo, mo * (k >= 6 ? 0.8 : 1));
     for (let i = 0; i < vongs; i++) xich(cung(hx - keo, hy + Y[i], rx, 5, 0, PI), mo, 3);
   }
   if (k <= 5) {
@@ -779,7 +777,7 @@ function hanToaCauHon(k) {
   if (k >= 4 && k <= 6) {
     const x = hx - [0, 0, 0, 0, 13, 36, 45][k];
     const y = hy - [0, 0, 0, 0, 11, 24, 28][k]; // hồn nhẹ, vừa bị kéo vừa bốc lên
-    nguoi(x, y, true, [0, 0, 0, 0, 0.75, 0.95, 0.5][k]);
+    hon(x, y, [0, 0, 0, 0, 0.75, 0.95, 0.5][k]);
     if (k < 6) {
       xich(cong([x - 16, ny + 8], [x - 19, y + 12], [x - 5, y + 2]), 1); // nhánh xích nối từ dây chính lên móc
       moc(x - 3, y + 3, 0.25);
@@ -889,6 +887,6 @@ export const HU_NHAP_MON = {
     ve: hanToaCauHon,
     ten: "Hàn Tỏa Câu Hồn (Băng, cone)",
     chu_thich:
-      "Hàn Tỏa Câu Hồn (Băng, cone): VẼ RIÊNG: xích băng có móc phóng ra quấn ba vòng rồi siết, kẻ trúng xanh cứng môi tím, hồn bị móc lìa khỏi xác",
+      "Hàn Tỏa Câu Hồn (Băng, cone): VẼ RIÊNG: xích băng có móc phóng ra quấn ba vòng rồi siết, màng sương trong suốt bò từ chân lên, hồn mờ bị móc lìa ra",
   },
 };
