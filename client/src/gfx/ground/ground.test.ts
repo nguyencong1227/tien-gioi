@@ -1,17 +1,10 @@
 // Nền tự nhiên (QUYET_DINH_M3 mục 100): mảnh khớp mép, biên không theo lưới ô, hình không lệch quá xa va chạm, vẽ chia lát, chỉ hiện khi được duyệt / có cờ.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getMap, MAPS, T, TILE } from "@tien-gioi/shared";
+import { getMap, T, TILE } from "@tien-gioi/shared";
 import { GROUND_CHUNK, GroundPainter, Mat } from "./ground-paint";
 import fs from "node:fs";
 import { mapArtId, mapPackId } from "../packs";
-import { sceneryAwaitingApproval } from "../scenery/scenery-approval";
-import {
-  GROUND_APPROVED_MAPS,
-  dungeonMapArt,
-  groundHalf,
-  groundIdOf,
-  groundWanted,
-} from "./ground-gate";
+import { GROUND_APPROVED_MAPS, groundHalf, groundWanted } from "./ground-gate";
 import {
   GROUND_DEPTH,
   GROUND_SPARE,
@@ -314,30 +307,31 @@ describe("GroundLayer", () => {
   });
 });
 
-describe("nền bí cảnh Linh Hư (#2885)", () => {
+describe("mục 104: nền tự nhiên bật mặc định", () => {
   const LH = "bi_canh_linh_hu";
-  const at = (search: string) => vi.stubGlobal("location", { search });
   afterEach(() => vi.unstubAllGlobals());
 
-  it("chưa duyệt thì không mượn gói nào (giữ lớp ô cũ); bật nền thì mượn hình của một vùng đã duyệt cảnh quan", () => {
-    at("");
-    expect(mapArtId(LH)).toBe(GROUND_APPROVED_MAPS.includes(LH) ? dungeonMapArt(LH) : LH);
-    at("?diahinh=0");
-    expect(mapPackId(LH)).toBe(`map:${LH}`);
-    at("?diahinh=1");
-    const art = mapArtId(LH);
-    expect(MAPS.map((m) => m.id)).toContain(art);
-    expect(sceneryAwaitingApproval(art)).toBe(false);
-    expect(mapPackId(LH)).toBe(`map:${art}`);
-    for (const id of ["lac_ha", "constructor", ""]) expect(mapArtId(id)).toBe(id);
+  it("mọi vùng có bảng màu đều đã duyệt và ngược lại: không cờ thì vẽ, `diahinh=0` tắt", () => {
+    expect([...GROUND_APPROVED_MAPS].sort()).toEqual(Object.keys(GROUND_PALETTES).sort());
+    for (const id of GROUND_APPROVED_MAPS) {
+      expect(groundWanted("", id), id).toBe(true);
+      expect(groundWanted("?diahinh=0", id), id).toBe(false);
+    }
   });
 
-  it("bảng màu là của bí cảnh, không phải của vùng cho mượn; đấu trường vẫn dùng bảng vùng gốc", () => {
-    expect(groundIdOf(LH, "trieu_khu")).toBe(LH);
-    expect(GROUND_PALETTES[LH]).toBeDefined();
-    expect(groundIdOf("arena_lac_ha", "lac_ha")).toBe("lac_ha");
-    expect(groundIdOf("constructor", "lac_ha")).toBe("lac_ha");
+  it("vùng ẩn mượn hình chưa được duyệt: chỉ cờ tường minh mới vẽ", () => {
+    expect(mapArtId("han_mai_lu")).toBe("han_van");
+    expect(groundWanted("", "han_van", "han_mai_lu")).toBe(false);
+    expect(groundWanted("?diahinh=1", "han_van", "han_mai_lu")).toBe(true);
     const scene = fs.readFileSync(new URL("../../scenes/WorldScene.ts", import.meta.url), "utf-8");
-    expect(scene).toContain("this.startGround(groundIdOf(id, mapArtId(id)));");
+    expect(scene).toContain("this.startGround(mapArtId(id), id);");
+    expect(scene).toContain("groundWanted(window.location.search, groundId, mapId)");
+  });
+
+  it("bí cảnh Linh Hư dùng gói hình RIÊNG (#2933), không mượn vùng khác dù bật hay tắt nền", () => {
+    for (const search of ["", "?diahinh=0", "?diahinh=1"]) {
+      vi.stubGlobal("location", { search });
+      expect(mapPackId(LH), search).toBe(`map:${LH}`);
+    }
   });
 });

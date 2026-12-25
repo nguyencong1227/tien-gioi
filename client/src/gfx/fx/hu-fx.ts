@@ -11,6 +11,7 @@
  *    Bậc Thấp nạp nửa độ phân giải nên phóng thêm gấp đôi để cỡ trên màn không đổi.
  * Cao độ chiều dọc: ngoài `self`, neo đặt lệch lên `HU_ANCHOR_LIFT` so với chân (như điểm xuất phát hạt `CAST_Y_OFFSET`: giữa thân).
  */
+import { headClear } from "./head-clear";
 import type { HuSheetInfo } from "./hu-store";
 
 /** Hình do L2a phát (tức thời). */
@@ -97,7 +98,12 @@ export function planHuCast(input: HuCastInput): HuPlacement | undefined {
   // gốc (origin) theo cỡ khung ĐÃ nạp: neo / cỡ nguyên (tỉ lệ này không đổi khi nửa độ phân giải)
   const originX = info.neo[0] / info.w;
   const originY = info.neo[1] / info.h;
-  const gy = shape === "self" ? y : y - HU_ANCHOR_LIFT;
+  // nhìn LÊN thì gốc hình có hướng nâng thêm `headClear` để hình nằm trước mặt, trên đầu, không bị đầu / tóc che (mục 106.4); vùng đặt đất và quanh người không nâng
+  const nang =
+    shape === "cone" || shape === "line" || shape === "fan" || shape === "dash"
+      ? headClear(angle)
+      : 0;
+  const gy = shape === "self" ? y : y - HU_ANCHOR_LIFT - nang;
   const cx = shape === "ground" ? x + Math.cos(angle) * reach : x;
   const cy = shape === "ground" ? gy + Math.sin(angle) * reach : gy;
   return {

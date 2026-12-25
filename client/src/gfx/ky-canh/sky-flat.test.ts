@@ -19,12 +19,20 @@ describe("ô đảo để vẽ", () => {
     expect(skyCells("constructor")).toEqual([]);
   });
 
-  it("chưa có ảnh: mọi ô đảo vẽ đất (kể cả ô bị vật chiếm), ô đứng được đúng loại", () => {
+  it("chưa có ảnh: ô đứng được đúng loại; ô bị vật chiếm vẽ đá tảng (nhìn ra là bị chặn, không phải lỗ nước)", () => {
     const phang = skyTiles(map.tiles, "thien_mon_ha", w, false);
-    for (const c of skyCells("thien_mon_ha")) expect(BLOCKING.has(at(phang, c) as T)).toBe(false);
-    for (const s of SKY_ISLAND_TILES.thien_mon_ha!) expect(at(phang, s)).toBe(s.t);
-    // dữ liệu va chạm không bị đụng
-    for (const c of SKY_ISLAND_BLOCKED.thien_mon_ha!) expect(at(map.tiles, c)).toBe(T.Water);
+    for (const s of SKY_ISLAND_TILES.thien_mon_ha!) {
+      expect(at(phang, s)).toBe(s.t);
+      expect(BLOCKING.has(at(phang, s) as T)).toBe(false);
+    }
+    for (const c of SKY_ISLAND_BLOCKED.thien_mon_ha!) {
+      expect(at(phang, c)).toBe(T.Rock);
+      expect(at(map.tiles, c)).toBe(T.Water); // dữ liệu va chạm không bị đụng
+    }
+    // cả đường lớp Tiled: ô bị chặn có hình trang trí (đá), ô đứng được thì không
+    const vm = visualFromTiles(phang, w, h);
+    for (const c of SKY_ISLAND_BLOCKED.thien_mon_ha!) expect(at(vm.decor, c)).toBeGreaterThan(0);
+    for (const s of SKY_ISLAND_TILES.thien_mon_ha!) expect(at(vm.decor, s) || 0).toBe(0);
   });
 
   it("ảnh đảo đã hiện: mọi ô đảo vẽ nước; ô ngoài đảo giữ nguyên", () => {
@@ -59,8 +67,13 @@ describe("nối vào cảnh", () => {
   it("dựng lớp hình thì vẽ phẳng trước; ảnh đảo về mới vẽ nước; đường lớp ô cũ cũng dùng lưới phẳng", () => {
     expect(src).toContain("this.paintSkyIsland(false);");
     expect(src).toMatch(
-      /this\.kyCanh = l \?\? undefined;\s+if \(!l\) return;[^}]*?this\.paintSkyIsland\(true\);/,
+      /this\.kyCanh = l \?\? undefined;\s+if \(!l\) return;\s+this\.redrawSkyIsland\(\);/,
     );
+    // gỡ ảnh đảo (hạ bậc Thấp giữa chừng) cũng phải vẽ lại, kẻo ô đứng được thành vô hình
+    expect(src).toMatch(
+      /if \(!this\.kyCanh\) return;\s+this\.kyCanh = undefined;\s+this\.redrawSkyIsland\(\);/,
+    );
+    expect(src).toContain("this.paintSkyIsland(this.kyCanh !== undefined);");
     expect(src).toContain("skyTiles(this.map.tiles, this.map.def.id, mw, false)");
     expect(src).toContain("createGround(this, this.skyGroundMap(), groundId");
   });

@@ -1,6 +1,6 @@
 /**
  * Đảo bay đi lên được, phần HÌNH NỀN (#2989, `docs/THIET_KE_DAO_BAY.md` mục 3): KHÔNG bao giờ có ô đứng được mà vô hình.
- *  - Chưa có ảnh đảo (bậc Thấp, `?kycanh=0`, tải lỗi, chưa duyệt): vẽ phẳng đúng loại ô; ô bị vật chiếm (`x` / `X`, là NƯỚC trong dữ liệu) cũng vẽ là mặt đảo, kẻo giữa đảo có lỗ nước.
+ *  - Chưa có ảnh đảo (bậc Thấp, `?kycanh=0`, tải lỗi, chưa duyệt): vẽ phẳng đúng loại ô; ô bị vật chiếm (`x` / `X`, là NƯỚC trong dữ liệu) vẽ là ĐÁ TẢNG: giữa đảo không có lỗ nước, mà cũng không là "tường vô hình".
  *  - Ảnh đảo đã hiện: mọi ô đảo / cầu vẽ là NƯỚC, để khe cầu và quanh mép đảo thấy hồ.
  * Chỉ đổi HÌNH: va chạm và đoán trước di chuyển vẫn đọc `map.tiles`.
  */
@@ -16,9 +16,9 @@ export interface SkyCell {
 
 const PHANG: Readonly<Record<string, T>> = {
   ".": T.Grass,
-  x: T.Grass,
+  x: T.Rock,
   o: T.Stone,
-  X: T.Stone,
+  X: T.Rock,
   "=": T.Dirt,
 };
 
