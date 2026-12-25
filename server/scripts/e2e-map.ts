@@ -96,6 +96,16 @@ async function main() {
     };
     const url = `http://127.0.0.1:${PORT}/?debug=1`;
     const ev = (expr: string) => T.ev(expr) as Promise<any>;
+    // So SAU lần dựng thứ 1 với SAU lần thứ 20, trong MỘT lượt đồng bộ trong trang. Đếm bằng các lệnh rời thì đỏ oan
+    // (E2E 51800895030: 82 -> 81, 90 -> 89): cửa bí cảnh bị gỡ rồi nạp lại bất đồng bộ, và hiệu ứng tạm đến / đi ở giữa.
+    // Hai mốc cùng là "vừa dựng xong" nên rò mỗi lần dựng vẫn lộ ra.
+    const rebuild20 = () =>
+      ev(`(() => { const s = window.__scene;
+        const dem = () => ({ kids: s.children.list.length, tex: s.textures.getTextureKeys().length, layer: !!s.decorLayer });
+        s.buildMapVisuals();
+        const before = dem();
+        for (let i = 1; i < 20; i++) s.buildMapVisuals();
+        return { before, after: dem() }; })()`);
 
     // ---------------- Ca 1: lớp trang trí có thật, đúng chỗ ----------------
     out("\n--- Ca 1: lớp trang trí tất định (Lạc Hà Trấn) ---");
@@ -214,15 +224,7 @@ async function main() {
 
     // ---------------- Ca 4: dựng lại cảnh không rò ----------------
     out("\n--- Ca 4: dựng lại bản đồ 20 lần không rò đối tượng / texture ---");
-    const before = await ev(
-      `({ kids: window.__scene.children.list.length, tex: window.__scene.textures.getTextureKeys().length })`,
-    );
-    await ev(
-      `(() => { for (let i = 0; i < 20; i++) window.__scene.buildMapVisuals(); return 1; })()`,
-    );
-    const after = await ev(
-      `({ kids: window.__scene.children.list.length, tex: window.__scene.textures.getTextureKeys().length, layer: !!window.__scene.decorLayer })`,
-    );
+    const { before, after } = await rebuild20();
     must(after.layer, "decorLayer còn sau khi dựng lại");
     must(
       after.kids === before.kids,
@@ -525,11 +527,9 @@ async function main() {
     await ev(`window.__scene.fogPaused = true; 1`);
     ok("giảm chuyển động: sương hiện nhưng đứng yên");
     // Đổi bản đồ (dựng lại): số mảng không đổi, không rò đối tượng
-    const kidsBefore = Number(await ev(`window.__scene.children.list.length`));
-    await ev(
-      `(() => { for (let i = 0; i < 20; i++) window.__scene.buildMapVisuals(); return 1; })()`,
-    );
-    const kidsAfter = Number(await ev(`window.__scene.children.list.length`));
+    const fog = await rebuild20();
+    const kidsBefore = fog.before.kids;
+    const kidsAfter = fog.after.kids;
     must(
       kidsAfter === kidsBefore,
       `dựng lại 20 lần: số đối tượng không đổi (${kidsBefore} -> ${kidsAfter})`,
