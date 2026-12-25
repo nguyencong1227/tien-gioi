@@ -43,7 +43,7 @@ export function choangLayer(S, J, ma) {
   const vatLac = (J.pose.vat?.lac ?? 0) * (truoc ? -1 : 1);
   const bay = ngang ? Math.min(9 * k + vatSau, 1.5 * k + buoc * 0.32 + vatSau) : 0;
   // nhìn ngang: gấu choàng luôn trùm qua vạt áo của chân SAU
-  const sau = Math.min(J.legR.ankle.x, J.legL.ankle.x) - 4.2 * k - vatSau;
+  const sau = Math.min(J.legR.ankle.x, J.legL.ankle.x) - 4.2 * k - vatSau - (J.pose.phu ? 1 : 0);
   const rows = [];
   for (let y = Math.round(vai.y); y <= Math.min(day, S.H - 2); y++) {
     const t = (y - vai.y) / cao;
@@ -56,7 +56,7 @@ export function choangLayer(S, J, ma) {
       // phủ vai gần rồi thu dần ra sau lưng; mép sau phồng dần và bay theo bước
       hi = xg + lerp(J.G.chestD * 0.7, -0.6 - bay * 0.35, Math.min(1, t * 1.5));
       const lung = xg - J.G.chestD - lerp(0.8, 2.6 * k, Math.sqrt(t));
-      lo = lerp(lung, Math.min(lung - bay, sau), td ** 0.9);
+      lo = lerp(lung, Math.min(lung - bay, sau), td ** (J.pose.phu ? 0.55 : 0.9));
     } else {
       const hw = J.G.shHW + lerp(0.8, C.xoe * k + Math.min(2.5, buoc * 0.1), t ** 0.8);
       const lac = J.pose.vat ? vatLac * td : nhip * td * 1.2;

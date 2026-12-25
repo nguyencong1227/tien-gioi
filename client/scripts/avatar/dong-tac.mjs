@@ -247,6 +247,13 @@ const KIEM = {
   run: { down: [3, "front"], right: [3, "front"], up: [1, "front"] },
   meditate: { down: [0, "front"], right: [4, "back"], up: [4, "back"] },
 };
+/** Gấu áo dài nhấc lên (px) từng khung: bước, chạy, xoạc chân ra đòn thì ló mũi hài; đứng yên thì phủ kín (mục 102.3). */
+const GAU = {
+  walk: Array(8).fill(2),
+  run: Array(8).fill(3),
+  slash: [0, 0, 0, 2, 2, 2, 0],
+  hurt: [2, 2, 2, 0],
+};
 /** Kiếm lúc ngã: hạ dần rồi nằm ngang dưới đất, không cắm xuyên đường chân. */
 const KIEM_NGA = {
   down: [2, 2, 1, 1, 0, 0, 0, 0],
@@ -269,6 +276,7 @@ export function tuThe(anim, f, dir) {
   const h = dir === "left" ? "right" : dir;
   // đứng, đi, chạy, đánh, trúng đòn: áo dài rủ phủ hài; quỳ và ngồi thì vạt trải trên đất
   p.phu = anim !== "die" && anim !== "meditate";
+  p.gau = GAU[anim]?.[f] ?? 0;
   p.hair = p.hair[h];
   // đánh, trúng đòn: kiếm đi theo tay, tự chọn ô gần nhất
   if (KIEM[anim]) p.kiem = { ang: KIEM[anim][h][0], z: KIEM[anim][h][1] };

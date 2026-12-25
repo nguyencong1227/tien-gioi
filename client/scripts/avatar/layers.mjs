@@ -372,7 +372,13 @@ export function outfitLayer(S, J, def) {
     rows.push([y, Math.max(m, lo), Math.min(S.W - 1 - m, hi)]);
     bottom = y;
   }
-  if (J.pose.phu && hemT > 1.25) ruVat(S, J, rows);
+  if (J.pose.phu && hemT > 1.25) {
+    ruVat(S, J, rows);
+    // gấu không xuống dưới đường chân, và nhấc nhẹ khi bước (`pose.gau`) để ló mũi hài
+    const day = Math.min(bottom, S.ground - 1 - (J.pose.gau ?? 0));
+    while (rows.at(-1)[0] > day) rows.pop();
+    bottom = day;
+  }
   bayVat(S, J, rows, top, bottom);
   const nep = J.pose.nep ?? 0;
   for (const [y, lo, hi] of rows) {
