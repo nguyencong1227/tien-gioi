@@ -5,7 +5,6 @@ import { OUTFITS_TB } from "./ao-trang-bi.mjs";
 import { OUTFITS_TB2 } from "./ao-trang-bi-2.mjs";
 import { CHOANG, choangLayer } from "./ao-choang.mjs";
 import { OUTFITS_KD } from "./do-khoi-dau.mjs";
-import { laCheo, matCheo, tocSauCheo, tocTruocCheo } from "./goc-cheo.mjs";
 import { haiLayer } from "./hai.mjs";
 import { kiemTile } from "./kiem.mjs";
 import { matTile } from "./mat.mjs";
@@ -19,7 +18,7 @@ import { PHU_KIEN_6 } from "./lo-6.mjs";
 import { skeleton } from "./rig.mjs";
 import { CHOANG_SHOP, OUTFITS_SHOP } from "./shop.mjs";
 import { Surface } from "./surface.mjs";
-import { duaTocCheo as dua, tocLay, tocTruoc } from "./toc.mjs";
+import { tocLay, tocTruoc } from "./toc.mjs";
 import { CHOANG_TP2, MU_TP2, OUTFITS_TP2 } from "./trang-phuc-2.mjs";
 import { CHOANG_TP3, MU_TP3, OUTFITS_TP3 } from "./trang-phuc-3.mjs";
 import { CHOANG_TP4, MU_TP4, OUTFITS_TP4 } from "./trang-phuc-4.mjs";
@@ -247,19 +246,11 @@ export function frameLayers(S, look, dir, anim, f, P) {
       x: 0,
       y: 0,
     },
-    hairBack: { layer: laCheo(dir) ? null : tocLay(S, dir, J.pose.hair, look.toc), x: hx, y: hy },
-    hairFront: { layer: laCheo(dir) ? null : tocTruoc(S, dir, look.toc), x: hx, y: hy },
-    face: { layer: laCheo(dir) ? null : matTile(S, dir, J.pose.mat, look.mat), x: hx, y: hy },
+    hairBack: { layer: tocLay(S, dir, J.pose.hair, look.toc), x: hx, y: hy },
+    hairFront: { layer: tocTruoc(S, dir, look.toc), x: hx, y: hy },
+    face: { layer: matTile(S, dir, J.pose.mat, look.mat), x: hx, y: hy },
     weapon: { layer: wt, x: J.weapon.x - wt.w / 2, y: J.weapon.y - wt.h / 2 },
   };
-  if (laCheo(dir)) {
-    // mẫu góc chéo mới có tóc 1 và mặt 1
-    if ((look.toc ?? 1) !== 1 || (look.mat ?? 1) !== 1)
-      throw new Error("góc chéo mới có tóc 1 và mặt 1");
-    parts.hairBack.layer = dua(S, tocSauCheo(S, dir, 0), J.pose.hair);
-    parts.hairFront.layer = tocTruocCheo(S, dir);
-    parts.face.layer = matCheo(S, dir, J.pose.mat);
-  }
   if (
     CHOANG[look.choang] ??
     CHOANG_SHOP[look.choang] ??
