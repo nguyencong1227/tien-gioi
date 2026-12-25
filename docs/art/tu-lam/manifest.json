@@ -4966,6 +4966,18 @@
         }
       ]
     },
+    "KC-07": {
+      "doi_tuong": "Trấn Lạc Hà sống động: sạp hàng, lò rèn, lò đan, đèn lồng, cờ",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "trấn có người ở",
+          "anh": "KC-07/U.webp",
+          "chu_thich": "quay trong game ở sân trấn: đèn lồng đung đưa, cờ phướn bay, đỉnh hương và lò đan bốc khói, lò rèn đỏ lửa, hai sạp hàng. Không đổi va chạm, không che NPC. Bậc Thấp không có",
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
     "KK-01": {
       "doi_tuong": "Kiếm khí (đòn Ngự Kiếm cơ bản)",
       "hien_tai": {

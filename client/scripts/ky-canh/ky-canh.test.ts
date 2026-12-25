@@ -1,7 +1,7 @@
 // Kỳ cảnh Thiên Môn Hạ (#2964): tệp khớp mã sinh, đảo không phủ lên chỗ người chơi tới được, lối lên nối liền, công tắc và lớp vẽ.
 import fs from "node:fs";
 import { describe, expect, it, vi } from "vitest";
-import { getMap, onSkyIsland, SKY_ISLAND_TILES, T, TILE } from "@tien-gioi/shared";
+import { getMap, NPCS, onSkyIsland, SKY_ISLAND_TILES, T, TILE } from "@tien-gioi/shared";
 import { adoptTiledMapFiles } from "@tien-gioi/shared/src/map-files";
 import { HU_GROUND_DEPTH } from "../../src/gfx/fx/hu-layer";
 import { WARN_DEPTH } from "../../src/gfx/fx/telegraph-layer";
@@ -86,8 +86,48 @@ const NOI_BO = new Set([
   "xich",
 ]);
 
+/** Trấn (#2943): đồ nhỏ đặt trong khu đi được, có luật chỗ đặt riêng. */
+const TRAN = ["lac_ha"];
+
+describe("đồ trong trấn (#2943)", () => {
+  it.each(TRAN)("%s: chừa đường ra vào, không đứng trước NPC nào, nằm quanh sân trấn", (id) => {
+    const map = getMap(id)!;
+    const { town, w } = map.def;
+    const npc = NPCS.filter((n) => (n.mapId ?? "lac_ha") === id);
+    expect(npc.length).toBeGreaterThan(5);
+    const { data, sheet } = SINH.get(id)!;
+    for (const m of data.vat) {
+      const ten = `${m.v} ở ${m.x / TILE},${m.y / TILE}`;
+      expect(Math.hypot(m.x / TILE - town.cx, m.y / TILE - town.cy), ten).toBeLessThan(town.r + 3);
+      const { neo, o } = data.khung[m.v]!;
+      const [fx, fy, fw, fh] = o[0]!;
+      // chân vật (12 px dưới cùng) không nằm trên đường đất
+      for (let j = Math.max(0, neo[1] - 6); j < fh; j++)
+        for (let i = 0; i < fw; i++) {
+          if (sheet.alpha(fx + (m.lat ? fw - 1 - i : i), fy + j) < 255) continue;
+          const tx = Math.floor((m.x + (i - (m.lat ? fw - neo[0] : neo[0])) * 2) / TILE);
+          const ty = Math.floor((m.y + (j - neo[1]) * 2) / TILE);
+          expect(map.tiles[ty * w + tx], `${ten}: chân trên đường ${tx},${ty}`).not.toBe(T.Dirt);
+        }
+      // NPC đứng phía sau (hàng nhỏ hơn): không điểm đặc nào của vật phủ lên thân (32 x 72 px) hay tên NPC (88 x 40 px phía trên)
+      for (const n of npc) {
+        if (n.y > m.y) continue;
+        let phu = 0;
+        for (let j = 0; j < fh; j++)
+          for (let i = 0; i < fw; i++) {
+            const x = m.x + (i - (m.lat ? fw - neo[0] : neo[0])) * 2 - n.x;
+            const y = m.y + (j - neo[1]) * 2 - n.y;
+            if (y < 0 && y > -112 && Math.abs(x) < (y < -72 ? 44 : 16))
+              if (sheet.alpha(fx + (m.lat ? fw - 1 - i : i), fy + j) === 255) phu++;
+          }
+        expect(phu, `${ten} che ${n.id}`).toBe(0);
+      }
+    }
+  });
+});
+
 describe("chỗ đặt", () => {
-  it.each(MAPS)(
+  it.each(MAPS.filter((id) => !TRAN.includes(id)))(
     "%s: không điểm đặc nào của vật đứng (đảo, cổng, kiếm...) nằm trên ô người chơi tới được",
     (id) => {
       const den = loang(id);
@@ -263,7 +303,7 @@ describe("công tắc", () => {
       expect(kyCanhWanted("?kycanh=1", id, "high"), id).toBe(true);
       expect(kyCanhWanted("?kycanh=1", id, "low"), id).toBe(false);
     }
-    for (const id of ["lac_ha", "constructor", ""])
+    for (const id of ["ho_lam_hai", "constructor", ""])
       expect(kyCanhWanted("?kycanh=1", id, "high")).toBe(false);
   });
 
