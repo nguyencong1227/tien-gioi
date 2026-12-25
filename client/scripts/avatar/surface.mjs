@@ -110,25 +110,30 @@ export class Surface {
   }
 }
 
-/** Giải mã PNG RGBA hoặc RGB 8 bit không xen kẽ (atlas của repo là RGBA, ảnh chụp của Chrome là RGB: alpha 255). */
+/** Giải mã PNG RGBA, RGB hoặc BẢNG MÀU 8 bit không xen kẽ (atlas của repo là RGBA, ảnh chụp của Chrome là RGB: alpha 255, ảnh ô của bản đồ vẽ riêng là bảng màu). */
 export function decodePNG(buf) {
   let o = 8;
   const idat = [];
   let w = 0;
   let h = 0;
   let n = 4; // số kênh
+  let bang = null; // PLTE (kiểu 3)
+  let trong = Buffer.alloc(0); // tRNS của bảng màu: thiếu mục thì đặc
   while (o < buf.length) {
     const len = buf.readUInt32BE(o);
     const type = buf.toString("ascii", o + 4, o + 8);
     if (type === "IHDR") {
       w = buf.readUInt32BE(o + 8);
       h = buf.readUInt32BE(o + 12);
-      if (buf[o + 16] !== 8 || ![2, 6].includes(buf[o + 17]) || buf[o + 20] !== 0)
-        throw new Error("decodePNG: chỉ nhận RGBA / RGB 8 bit không xen kẽ");
-      n = buf[o + 17] === 6 ? 4 : 3;
-    } else if (type === "IDAT") idat.push(buf.subarray(o + 8, o + 8 + len));
+      if (buf[o + 16] !== 8 || ![2, 3, 6].includes(buf[o + 17]) || buf[o + 20] !== 0)
+        throw new Error("decodePNG: chỉ nhận RGBA / RGB / bảng màu 8 bit không xen kẽ");
+      n = { 2: 3, 3: 1, 6: 4 }[buf[o + 17]];
+    } else if (type === "PLTE") bang = buf.subarray(o + 8, o + 8 + len);
+    else if (type === "tRNS") trong = buf.subarray(o + 8, o + 8 + len);
+    else if (type === "IDAT") idat.push(buf.subarray(o + 8, o + 8 + len));
     o += 12 + len;
   }
+  if (n === 1 && !bang) throw new Error("decodePNG: ảnh bảng màu thiếu PLTE");
   const raw = zlib.inflateSync(Buffer.concat(idat));
   const out = new Surface(w, h);
   const bpl = w * n;
@@ -164,6 +169,11 @@ export function decodePNG(buf) {
     for (let i = 0; i < w * h; i++) {
       out.data.set(px.subarray(i * 3, i * 3 + 3), i * 4);
       out.data[i * 4 + 3] = 255;
+    }
+  if (n === 1)
+    for (let i = 0; i < w * h; i++) {
+      out.data.set(bang.subarray(px[i] * 3, px[i] * 3 + 3), i * 4);
+      out.data[i * 4 + 3] = trong[px[i]] ?? 255;
     }
   return out;
 }
