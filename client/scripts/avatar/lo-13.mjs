@@ -309,7 +309,7 @@ export const KIEM_LO_13 = {
     can: 4,
     hinh({ t, s, dai }) {
       // cá: thân bầu dục dọc theo dây, đuôi xoè
-      const [a, b] = [t - (dai - 3.4), s - 6];
+      const [a, b] = [t - (dai - 3.9), s - 6];
       if (Math.hypot(a / 2.9, b / 2.5) < 1) return b < -1 && Math.abs(a) < 0.8 ? [WHITE, 0] : [MAIN, a < 0 ? 0 : 1]; // prettier-ignore
       if (b > 1.6 && b < 4.6 && Math.abs(a) < (b - 0.8) * 0.85) return [SUB, a < 0 ? 0 : 1];
       if (s > 0 && s < 4 && Math.abs(t - (dai - 1.4)) < 0.7) return [WHITE, 1];
