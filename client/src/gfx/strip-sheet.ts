@@ -7,6 +7,9 @@ export interface StripSpec {
   url: string;
   w: number;
   h: number;
+  /** Chỉ giữ `rows` hàng kể từ hàng `top` của mỗi khung (bỏ hàng trống, tiết kiệm bộ nhớ hình). Bỏ trống = giữ cả khung. */
+  top?: number;
+  rows?: number;
   /** Số khung trong TỆP. */
   count: number;
   /** Giữ một khung trong mỗi `step` khung (tiết kiệm bộ nhớ hình); mỗi khung giữ lâu gấp `step` lần nên tốc độ không đổi. */
@@ -37,11 +40,12 @@ export async function loadStrip(
   const step = s.step ?? 1;
   const pick = s.pick ?? Array.from({ length: Math.floor(s.count / step) }, (_, i) => i * step);
   const n = pick.length;
-  const tex = scene.textures.createCanvas(s.key, s.w * n, s.h);
+  const { top = 0, rows = s.h } = s;
+  const tex = scene.textures.createCanvas(s.key, s.w * n, rows);
   if (!tex) return false;
   for (let i = 0; i < n; i++) {
-    tex.context.drawImage(img, pick[i]! * s.w, 0, s.w, s.h, i * s.w, 0, s.w, s.h);
-    tex.add(i, 0, i * s.w, 0, s.w, s.h);
+    tex.context.drawImage(img, pick[i]! * s.w, top, s.w, rows, i * s.w, 0, s.w, rows);
+    tex.add(i, 0, i * s.w, 0, s.w, rows);
   }
   tex.refresh();
   if (s.ms === undefined) return true;

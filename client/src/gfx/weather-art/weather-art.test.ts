@@ -181,16 +181,16 @@ describe("cổng", () => {
     return { pack, load, step };
   };
 
-  it("chưa duyệt: mặc định tắt, chưa bản đồ nào có mưa", () => {
-    expect(WEATHER_ART_APPROVED).toBe(false);
+  it("đã duyệt (mục 106): mặc định dùng hình mới; mưa chưa có bản đồ nào vì người dùng chưa chọn vùng", () => {
+    expect(WEATHER_ART_APPROVED).toBe(true);
     expect(RAIN_MAPS).toEqual([]);
     expect(["", "?thoitiet=0", "?thoitiet=1", "?thoitiet=mua"].map(weatherArtMode)).toEqual([
-      "off",
+      "art",
       "off",
       "art",
       "rain",
     ]);
-    const { step, load } = setup("");
+    const { step, load } = setup("?thoitiet=0");
     expect(step()).toBe(false);
     expect(load).not.toHaveBeenCalled();
   });

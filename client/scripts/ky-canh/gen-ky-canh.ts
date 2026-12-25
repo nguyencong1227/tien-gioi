@@ -18,14 +18,20 @@ import type { KyCanhData, KyCanhVat } from "../../src/gfx/ky-canh/ky-canh-layer"
 import { decodePNG, Surface } from "../avatar/surface.mjs";
 import { O_CHU, type Cau, type Dao, type Vat } from "./bo-cuc";
 import * as kiemTrach from "./bo-cuc-kiem-trach";
+import * as lacHa from "./bo-cuc-lac-ha";
+import * as langHoang from "./bo-cuc-lang-hoang";
 import * as thienMonHa from "./bo-cuc-thien-mon-ha";
 import * as trieuKhu from "./bo-cuc-trieu-khu";
 import * as uHonDien from "./bo-cuc-u-hon-dien";
+import * as uyVan from "./bo-cuc-uy-van";
 import { VAT as VAT_KIEM_TRACH } from "./kiem-trach.mjs";
+import { VAT as VAT_LAC_HA } from "./lac-ha.mjs";
+import { VAT as VAT_LANG_HOANG } from "./lang-hoang.mjs";
 import type { Tranh } from "../canh-quan/net.mjs";
 import { VAT as VAT_THIEN_MON_HA } from "./thien-mon-ha.mjs";
 import { VAT as VAT_TRIEU_KHU } from "./trieu-khu.mjs";
 import { VAT as VAT_U_HON_DIEN } from "./u-hon-dien.mjs";
+import { VAT as VAT_UY_VAN } from "./uy-van.mjs";
 
 export const KY_CANH_DIR = fileURLToPath(new URL("../../public/assets/ky-canh/", import.meta.url));
 
@@ -44,6 +50,9 @@ export const BAN_DO: Readonly<Record<string, BanDo>> = {
   kiem_trach: { ...kiemTrach, VAT: VAT_KIEM_TRACH },
   trieu_khu: { ...trieuKhu, VAT: VAT_TRIEU_KHU },
   u_hon_dien: { ...uHonDien, VAT: VAT_U_HON_DIEN },
+  uy_van: { ...uyVan, VAT: VAT_UY_VAN },
+  lac_ha: { ...lacHa, VAT: VAT_LAC_HA },
+  lang_hoang: { ...langHoang, VAT: VAT_LANG_HOANG },
 };
 const RONG = 512;
 const KHE = 2;
@@ -194,6 +203,7 @@ export function sinh(map: string): {
       z: m.dat ? "dat" : m.mat !== undefined ? doSauMat(m.mat) : px(m.y) + Math.round(m.z ?? 0),
       ...(nhun ? { nhun } : {}),
       ...(m.cap ? { cap: m.cap } : {}),
+      ...(m.pha ? { pha: m.pha } : {}),
       ...(m.lat ? { lat: true } : {}),
       ...(m.mo ? { mo: m.mo } : {}),
       ...(m.cong ? { cong: true } : {}),

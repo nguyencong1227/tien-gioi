@@ -113,14 +113,15 @@ it("checkPerfBudget đọc danh sách gói: cùng gói, cùng bản đồ thì c
       fs.writeFileSync(
         motionListPath,
         JSON.stringify([
-          { name: "mot_a", maps: ["m1"], kinds: [] },
+          { name: "mot_a", maps: ["lac_ha"], kinds: [] },
           { name: "mot_b", maps: b, kinds: [] },
         ]),
       );
       return checkPerfBudget({ packsDir, manifestPath, motionListPath, distDir: tam })
         .worstCaseTexture.tiers;
     };
-    const cung = mid(["m1"]);
+    // gói A đặt ở Lạc Hà (có thứ riêng của bản đồ: cửa, đòn quái, đồ trấn) để hai ca cùng cộng phần đó
+    const cung = mid(["lac_ha"]);
     const khac = mid(["m2"]);
     const motGoi = (640 * 688 * 4) / MB;
     expect(cung.mid.totalMb - khac.mid.totalMb).toBeCloseTo(motGoi, 1);

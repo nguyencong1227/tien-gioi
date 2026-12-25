@@ -33,6 +33,8 @@ export async function loadMarkSheets(
             url: `/assets/dau/${a.id}.png`,
             w: a.w,
             h: a.h,
+            top: a.top,
+            rows: a.rows,
             count: MARK_FRAMES,
             step,
             ms: a.ms,
@@ -50,7 +52,7 @@ export function wearMark(
   key: string,
   still: boolean,
 ): void {
-  spr.setTexture(key, 0).setOrigin(a.ax / a.w, a.ay / a.h);
+  spr.setTexture(key, 0).setOrigin(a.ax / a.w, (a.ay - a.top) / a.rows);
   if (still) spr.stop();
   else spr.play(key);
 }
