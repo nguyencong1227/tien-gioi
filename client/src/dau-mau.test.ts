@@ -88,7 +88,7 @@ describe("mẫu đầu rồng, đầu rắn", () => {
         [180, m.MAU_W],
       ] as const)
         expect(dem(ha!, P.mieng!, x0, x1), `${ma} ${x0}`).toBeGreaterThan(
-          dem(khep!, P.mieng!, x0, x1) * 1.35,
+          dem(khep!, P.mieng!, x0, x1) * 2.4,
         );
     }
   });
@@ -98,7 +98,7 @@ describe("mẫu đầu rồng, đầu rắn", () => {
     const ran = khung.get("DM-02")![1]!;
     const nho = (f: Khung, ds: number[]) => dem(f, ds, 180, m.MAU_W);
     expect(nho(rong, m.RONG_BANG.mat!.slice(1)), "mắt rồng").toBeGreaterThanOrEqual(5);
-    expect(nho(rong, m.RONG_BANG.sung!.slice(1)), "sừng").toBeGreaterThanOrEqual(60);
+    expect(nho(rong, m.RONG_BANG.sung!), "sừng (đủ hai chiếc)").toBeGreaterThanOrEqual(130);
     expect(nho(rong, m.RONG_BANG.rang!.slice(1)), "răng rồng").toBeGreaterThanOrEqual(3);
     expect(nho(ran, m.RAN_LUA.mat!.slice(1)), "mắt rắn").toBeGreaterThanOrEqual(5);
     expect(nho(ran, m.RAN_LUA.hoa!), "hoa văn").toBeGreaterThanOrEqual(120);
