@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { getMap, T, TILE } from "@tien-gioi/shared";
 import { GROUND_CHUNK, GroundPainter, Mat } from "./ground-paint";
 import fs from "node:fs";
-import { GROUND_APPROVED_MAPS, groundWanted } from "./ground-gate";
+import { GROUND_APPROVED_MAPS, groundHalf, groundWanted } from "./ground-gate";
 import {
   GROUND_DEPTH,
   GROUND_SPARE,
@@ -192,8 +192,8 @@ describe("GroundLayer", () => {
       const view = { x: 2048 + d, y: 2048 + d, width: VIEW_MAX_W, height: VIEW_MAX_H };
       n = Math.max(n, wantedChunks(view, 16384, 16384).length + GROUND_SPARE);
     }
-    for (const tier of ["low", "mid", "high", "ultra"]) {
-      const mb = (n * groundChunkBytes(tier === "low")) / 1048576;
+    for (const tier of ["low", "mid", "high", "ultra"] as const) {
+      const mb = (n * groundChunkBytes(groundHalf(tier))) / 1048576;
       const max = budget.static.ground.maxMbByTier[tier]!;
       expect(mb, tier).toBeLessThanOrEqual(max);
       expect(max, tier).toBeLessThan(mb * 1.1);
@@ -218,8 +218,15 @@ describe("GroundLayer", () => {
     vi.unstubAllGlobals();
     const src = fs.readFileSync(new URL("../../scenes/WorldScene.ts", import.meta.url), "utf8");
     expect(src).toMatch(
-      /onQualityChange\(\(\) => \{[^}]*this\.ground\?\.setHalf\(getQuality\(\)\.tier === "low"\);/,
+      /onQualityChange\(\(\) => \{[^}]*this\.ground\?\.setHalf\(groundHalf\(getQuality\(\)\.tier\)\);/,
     );
+    expect(src).toContain("createGround(this, this.map, artId, groundHalf(getQuality().tier))");
+    expect((["low", "mid", "high", "ultra"] as const).map(groundHalf)).toEqual([
+      true,
+      true,
+      false,
+      false,
+    ]);
   });
 
   it("bảng màu mọi vùng: id có thật, nước khác hẳn cát để người chơi thấy chỗ bị chặn", () => {
