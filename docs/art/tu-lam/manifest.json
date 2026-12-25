@@ -1021,6 +1021,126 @@
         }
       ]
     },
+    "CT-45": {
+      "doi_tuong": "Trầm Uyên Lão Giao: Mãnh Phác (charge)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-45/T.png",
+          "chu_thich": "Trầm Uyên Lão Giao: Mãnh Phác (charge): VẼ RIÊNG: ba phiến đá cổ khắc dấu ghép thành mũi húc, đá lát hai bên bật dựng dọc đường, hết đà mũi đá vỡ",
+          "co_goc": [170, 92],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-46": {
+      "doi_tuong": "Trầm Uyên Lão Giao: Hàn Giao Thổ Tức (cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-46/T.png",
+          "chu_thich": "Trầm Uyên Lão Giao: Hàn Giao Thổ Tức (cone): VẼ RIÊNG: bảy dải râu sương phun ra, đầu dải cuộn xoắn như mây chạm, sương muối rơi lại",
+          "co_goc": [154, 262],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-47": {
+      "doi_tuong": "Trầm Uyên Lão Giao: Hàn Triều Phúc Hải (line)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-47/T.png",
+          "chu_thich": "Trầm Uyên Lão Giao: Hàn Triều Phúc Hải (line): VẼ RIÊNG: một con sóng bạc đầu chồm vuốt bọt, cuốn phiến đá và rong, để lại vệt nước (vẽ nửa cỡ)",
+          "co_goc": [250, 60],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-48": {
+      "doi_tuong": "Trầm Uyên Lão Giao: Giao Long Ngâm (circleAt)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-48/T.png",
+          "chu_thich": "Trầm Uyên Lão Giao: Giao Long Ngâm (circleAt): VẼ RIÊNG: ba vòng phiến đá khắc dấu hiện quanh thân, tiếng ngâm đẩy từng vòng nảy lên từ trong ra ngoài",
+          "co_goc": [204, 204],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-49": {
+      "doi_tuong": "Long Huyết Giao Vương: Hàn Triều Phúc Hải (line)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-49/T.png",
+          "chu_thich": "Long Huyết Giao Vương: Hàn Triều Phúc Hải (line): VẼ RIÊNG: hai con giao, một nước một máu, bện nhau như thừng lao thẳng, cuối đường nổ tung (vẽ nửa cỡ)",
+          "co_goc": [254, 60],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-50": {
+      "doi_tuong": "Long Huyết Giao Vương: Long Tức Phúc Hải (ring)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-50/T.png",
+          "chu_thich": "Long Huyết Giao Vương: Long Tức Phúc Hải (ring): VẼ RIÊNG: con giao máu khổng lồ bơi quấn quanh vành vùng kéo theo sóng bọt, lòng vòng để trống",
+          "co_goc": [244, 244],
+          "so_khung": 5,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-51": {
+      "doi_tuong": "Long Huyết Giao Vương: Giao Long Ngâm (circleAt)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-51/T.png",
+          "chu_thich": "Long Huyết Giao Vương: Giao Long Ngâm (circleAt): VẼ RIÊNG: tiếng ngâm rung thành ba vòng sóng, mỗi vòng hai sợi máu và vàng bện ngược pha, hạt ngọc ở chỗ giao",
+          "co_goc": [204, 204],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-52": {
+      "doi_tuong": "Long Huyết Giao Vương: Yêu Huyết Tái Sinh (heal)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-52/T.png",
+          "chu_thich": "Long Huyết Giao Vương: Yêu Huyết Tái Sinh (heal): VẼ RIÊNG: san hô máu mọc hai bên thân, máu sáng chạy lên nhánh kết nụ vàng, đầy thì vỡ thành bụi vàng",
+          "co_goc": [120, 120],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "DA-01": {
       "doi_tuong": "Tảng đá — Lạc Hà Trấn",
       "hien_tai": {
