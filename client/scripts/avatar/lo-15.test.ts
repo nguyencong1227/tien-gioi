@@ -30,7 +30,7 @@ import { MA_PHU_KIEN_3 } from "./phu-kien-3.mjs";
 import { SIZES, skeleton } from "./rig.mjs";
 import { MA_SHOP } from "./shop.mjs";
 import { theLo15, writeLo15TuLam } from "./the-lo-15.mjs";
-import { MA_TOC, tocSau, tocTruoc } from "./toc.mjs";
+import { MA_TOC, tocLay, tocSau, tocTruoc } from "./toc.mjs";
 
 const { KIEM_LO_15, KIEM_LO_15_MAU, MA_KIEM_LO_15, MA_MAT_LO_15, MA_PHU_KIEN_15, MA_TOC_LO_15, PHU_KIEN_15, PHU_KIEN_15_MAU, TOC_LO_15 } = LO15 as any; // prettier-ignore
 const repo = (rel: string) => fileURLToPath(new URL(`../../../${rel}`, import.meta.url));
@@ -149,6 +149,23 @@ describe("kiểu tóc 77-80", () => {
     expect(loi).toEqual([]);
   });
 
+  it.each(CO)(
+    "%s: góc chéo: ba kiếm và năm mũi băng còn đủ lõi trắng, không thanh nào chỉ còn viền",
+    (_i, S) => {
+      for (const [m, n] of [
+        [78, 3],
+        [79, 5],
+      ] as const)
+        // prettier-ignore
+        for (const p of [truoc(S, m, "down_right"), dau(S, tocLay(S, "up_right", 0, m))]) {
+        const trang = cua(p, "WHITE");
+        const y = Math.min(...trang.map((q) => q[1])) + 4;
+        const o = new Set(trang.filter((q) => q[1] === y).map((q) => q[0]));
+        expect([...o].filter((x) => !o.has(x - 1)).length, `${m} hàng ${y}`).toBe(n);
+      }
+    },
+  );
+
   it.each(CO)("%s: không kiểu nào che mắt của mặt nào", (_i, S) => {
     for (const d of ["down", "right"])
       for (const t of MA_TOC_LO_15) {
@@ -186,6 +203,9 @@ describe("kiểu tóc 77-80", () => {
       expect(doan(luoi, cao(luoi))).toBe(1);
       expect(doan(luoi, cao(luoi) + 3)).toBe(3);
       expect(tb(cua(lay(78), "GOLD"), 1)).toBeGreaterThan(tb(luoi, 1) + 2);
+      expect(luoi.filter((q) => q[1] === cao(luoi)).length, "ngọn nhọn").toBe(1);
+      const chan = cua(lay(78), "GOLD").filter((q) => q[1] < Math.max(...cua(lay(78), "GOLD").map((v) => v[1])) - 1); // prettier-ignore
+      expect(new Set(chan.map((q) => Math.sign(Math.trunc((q[0] + 0.5) / 4)))).size, "mỗi thanh một chắn tay").toBe(3); // prettier-ignore
       // 79: năm mũi băng tách rời, đai vàng ở chân
       const bang = cua(lay(79), "WHITE");
       expect(doan(bang, cao(bang) + 3)).toBe(5);

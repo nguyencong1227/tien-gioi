@@ -19,15 +19,14 @@ const SUNG = [
   "..hhhhhhhhhhhhh..",
 ];
 const KIEM = [
-  "......wwwS.......",
-  "......wwwS.......",
-  "..www.wwwS..www..",
-  "..wwS.wwwS..wwS..",
-  "..wwS.wwwS..wwS..",
-  "..wwS.wwwS..wwS..",
-  "..wwSgggggg.wwS..",
-  ".gggggsssSggggg..",
-  "..sSs.sssS.sSs...",
+  "........w........",
+  ".......www.......",
+  "..w....wwS....w..",
+  ".www...wwS...www.",
+  ".wwS...wwS...wwS.",
+  ".wwS..ggggg..wwS.",
+  "ggggg..sSs..ggggg",
+  ".sSs...sSs...sSs.",
   "..ggggggggggggG..",
   "...hhhhhhhhhhh...",
 ];
@@ -57,9 +56,9 @@ export const TOC_LO_15 = {
   // cặp sừng trâu trắng cong ra hai bên rồi vút lên, chót vàng
   77: { ten: "ngưu giác kế", cho: "nam", dai: 1.8, rong: 1.0, mai: "lech", mai_ben: 1.1, ...kieu(SUNG, -0.62) }, // prettier-ignore
   // ba thanh kiếm nhỏ dựng trên đai vàng
-  78: { ten: "tam kiếm quan", cho: "nam", dai: 1.3, rong: 0.9, mai: "vuot", mai_ben: 0.9, ...kieu(KIEM, -0.66) }, // prettier-ignore
+  78: { ten: "tam kiếm quan", bop_xa: 0.86, cho: "nam", dai: 1.3, rong: 0.9, mai: "vuot", mai_ben: 0.9, ...kieu(KIEM, -0.66) }, // prettier-ignore
   // vương miện năm mũi băng
-  79: { ten: "băng tinh miện", cho: "nu", dai: 2.6, rong: 1.0, mai: "ngoi", mai_ben: 1.6, ...kieu(BANG, -0.6) }, // prettier-ignore
+  79: { ten: "băng tinh miện", bop_xa: 0.86, cho: "nu", dai: 2.6, rong: 1.0, mai: "ngoi", mai_ben: 1.6, ...kieu(BANG, -0.6) }, // prettier-ignore
   // xiên bánh trôi ba viên cài chéo
   80: { ten: "đoàn tử kế", cho: "nu", dai: 1.4, rong: 1.0, mai: "thua", mai_ben: 1.3, ...kieu(BANH, -0.7) }, // prettier-ignore
 };
