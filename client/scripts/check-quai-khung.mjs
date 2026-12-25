@@ -1,5 +1,5 @@
 /* global console, process */
-// Kiểm QUÁI NHIỀU KHUNG (#2659 lát 2) trong Chrome THẬT (`?skills=mock&debug=1`, không cần máy chủ): gói chuyển động THẬT chưa có (hình chờ người dùng tick), nên kịch bản dựng một atlas TỔNG HỢP trong trang
+// Kiểm QUÁI NHIỀU KHUNG (#2659 lát 2) trong Chrome THẬT (`?skills=mock&debug=1`, không cần máy chủ): các phần 1-9 máy chủ tĩnh trả 404 cho gói THẬT (`atlas-mot_*`) để không giẫm lên gói giả, rồi kịch bản dựng một atlas TỔNG HỢP trong trang
 // (canvas nhiều ô màu, mỗi ô một khung tên `mon-tho-<động tác>-<số>`) rồi cài cho loài `tho` bằng `window.__scene.installMotion(...)`: đúng đường mà `applyMotionPack` dùng sau khi nạp gói.
 //  1. Quái `tho` có `motion`, sprite dùng texture của gói, khung đứng `idle`; quái loài khác (`lang`, không cài) KHÔNG đổi: không `motion`, hoạt ảnh Phaser cũ vẫn chạy.
 //  2. Đứng yên: thở (>= 3 khung `idle` khác nhau). Đi 40 px/s: khung `walk`; chạy 160 px/s (ngưỡng `runFrom` 100): khung `run`; dừng lại: về `idle`.
@@ -7,6 +7,7 @@
 //  4. Tin `mslash` của quái -> khung `attack` rồi về; tin `dmg` trúng quái -> khung `hurt`; quái biến khỏi state (gục) -> chuỗi `die` đủ tới khung cuối rồi xác bị dọn.
 //  5. Giảm chuyển động (`tg_reduced_motion`): quái đứng khung `idle-0`, không thở / đi / đánh; đánh (mslash) không đổi khung.
 //  6. 0 lỗi JS trên trang.
+//  10. Gói THẬT (#2824): mở lại trang, cho tải gói; mọi loài của bản đồ mặc định gắn chuyển động, vẽ bằng texture gói thật, tin `mslash` ra khung `attack`; bậc Thấp không xin gói nào.
 // Ca THEO TỐC ĐỘ (đi / chạy / chân không trượt) phụ thuộc số khung hình: khung quá thấp (< 4 khung/s, vd một lõi ép chậm) thì mỗi khung quái nhảy quá xa nên bộ đo coi là dịch chuyển tức thời; kịch bản ĐO số khung/s trước và
 // nói rõ khi bỏ các ca đó (không tính đỏ). Ca trạng thái ngắn (đánh / trúng / gục) đọc nhật ký ghi MỖI khung trong trang chứ không hỏi qua từng lệnh CDP.
 //   node client/scripts/check-quai-khung.mjs [--slow-frame <ms>]     (chạy `npm run build -w client` trước; phục vụ `client/dist` bằng máy chủ tĩnh của chính script)
@@ -23,6 +24,7 @@ import { slowFrameMs, slowFrameSource } from "./slow-frame.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const DIST = path.join(path.resolve(path.dirname(__filename), "../.."), "client/dist");
+const PACK_LIST = path.join(path.dirname(__filename), "../src/gfx/anim/mon-motion-packs.json");
 if (!fs.existsSync(path.join(DIST, "index.html")))
   throw new Error("Chưa có client/dist: chạy `npm run build -w client` trước.");
 const MIMES = {
@@ -34,8 +36,21 @@ const MIMES = {
   ".webp": "image/webp",
   ".svg": "image/svg+xml",
 };
+/** Bật ở phần 10: cho tải gói chuyển động thật. Tắt thì trả 404 (loài rơi về đường cũ, chỉ còn gói giả của kịch bản). */
+let goiThat = false;
+/** Số lần trang xin tệp của gói thật. */
+let xinGoiThat = 0;
 const server = http.createServer((req, res) => {
   const urlPath = req.url.split("?")[0];
+  if (urlPath.startsWith("/packs/atlas-mot_")) {
+    xinGoiThat++;
+    if (!goiThat) {
+      // no-store: `packs.ts` tải bằng `force-cache`, 404 bị nhớ lại thì phần 10 không tải được gói thật
+      res.writeHead(404, { "Cache-Control": "no-store" });
+      res.end();
+      return;
+    }
+  }
   let filePath = path.join(DIST, urlPath === "/" ? "index.html" : urlPath);
   if (!fs.existsSync(filePath)) filePath = path.join(DIST, "index.html");
   try {
@@ -131,7 +146,7 @@ try {
       async () =>
         Boolean(
           await evalJs(
-            "Boolean(window.__scene && window.__scene.me && window.__scene.me() && window.__scene.state?.monsters)",
+            "Boolean(window.__scene && window.__scene.sys && window.__scene.sys.isActive() && window.__scene.me && window.__scene.me() && window.__scene.state?.monsters)",
           ),
         ),
       60000,
@@ -413,9 +428,9 @@ try {
   console.log("\n--- 7. đổi bậc lúc chạy: xuống Thấp về đường cũ, lên lại thì gắn lại ---");
   await setup("");
   /** Đổi ô Chất lượng; trả về khung đang vẽ của quái `m-mot` NGAY sau khi đổi (chưa có khung hình nào chạy) hoặc null nếu không có ô. */
-  const setTier = (t) =>
+  const setTier = (t, id = "m-mot") =>
     J(
-      `(() => { const s = document.getElementById('set-quality'); if (!s) return null; s.value = ${JSON.stringify(t)}; s.dispatchEvent(new Event('change')); const sp = window.__scene.monsters.get('m-mot').sprite; return { tex: sp.texture.key, fr: sp.frame.name }; })()`,
+      `(() => { const s = document.getElementById('set-quality'); if (!s) return null; s.value = ${JSON.stringify(t)}; s.dispatchEvent(new Event('change')); const sp = window.__scene.monsters.get(${JSON.stringify(id)}).sprite; return { tex: sp.texture.key, fr: sp.frame.name }; })()`,
     );
   const hi0 = await info();
   check(hi0?.motion === true, `bậc Cao: quái có gói đi đường nhiều khung (motion ${hi0?.motion})`);
@@ -460,7 +475,7 @@ try {
   // ---------------- Phase 6: đổi bản đồ GỠ gói chuyển động của bản đồ cũ (A chốt #2744: bộ nhớ ca xấu nhất THEO BẢN ĐỒ) ----------------
   console.log("\n--- 9. đổi bản đồ: gỡ gói bản đồ cũ, giữ gói còn cần ---");
   await setup("");
-  /** Gói giả cho `tho` khai các bản đồ `maps` (kịch bản kiểm: `MOTION_PACKS` thật còn rỗng). */
+  /** Gói giả cho `tho` khai các bản đồ `maps` (kịch bản kiểm; gói thật bị máy chủ tĩnh chặn). */
   const FAKE = (maps) =>
     `({ name: 'thu', packId: 'atlas:thu', key: 'atlas-mot-thu', image: 'a.png', json: 'a.json', motionJson: 'm.json', maps: ${JSON.stringify(maps)}, kinds: ['tho'] })`;
   const state = () =>
@@ -619,6 +634,102 @@ try {
   check(h2.tex, "(h) gói bản đồ hiện tại vẫn được giữ");
   await frames(90); // quá thời gian chuỗi chết: bộ đếm cũ (nếu còn chạy) sẽ vẽ khung trên sprite đã huỷ
   check(pageErrors === 0, `(h) 0 lỗi trang sau thời gian chuỗi chết (${pageErrors})`);
+  // ---------------- Phase 7: gói THẬT (#2824) ----------------
+  console.log("\n--- 10. gói thật của bản đồ mặc định ---");
+  goiThat = true;
+  const openReal = async (query) => {
+    await send("Page.navigate", { url: `${BASE_URL}/?skills=mock&n=2&debug=1${query}` });
+    const ok = await waitUntilTrue(
+      // `__scene.me()` đúng cả lúc cảnh còn `preload()` (phòng giả có sẵn state), TRƯỚC `create()`: `create` chạy sau gọi `startFollow(me)` kéo camera đi nơi khác, quái đặt quanh `me` rơi ngoài vùng nhìn nên
+      // không bao giờ đổi khung (ca mslash phần 10 đỏ ngẫu nhiên). Chờ cảnh ĐANG CHẠY (`sys.isActive()`: sau `create`) như `check-salon.mjs`.
+      async () =>
+        Boolean(await evalJs("Boolean(window.__scene?.sys?.isActive() && window.__scene?.me?.())")),
+      60000,
+      100,
+    );
+    if (!ok) throw new Error("cảnh mock chưa sẵn sàng sau 60 s (gói thật)");
+    await frames(10);
+    // như `setup`: đứng giữa trấn, camera ở đó (quái ngoài khung nhìn không đổi khung hình)
+    await evalJs(`(() => { const sc = window.__scene, me = sc.me(), t = sc.map.townPx;
+      me.x = t.x; me.y = t.y; sc.predX = me.x; sc.predY = me.y; sc.pending.length = 0;
+      sc.cameras.main.stopFollow(); sc.cameras.main.centerOn(me.x, me.y); return 1; })()`);
+  };
+  await openReal("");
+  const mapId = await evalJs("window.__scene.map.def.id");
+  const packs = JSON.parse(fs.readFileSync(PACK_LIST, "utf8")).filter((p) =>
+    p.maps.includes(mapId),
+  );
+  const packOf = Object.fromEntries(packs.flatMap((p) => p.kinds.map((k) => [k, p.name])));
+  const kinds = Object.keys(packOf);
+  check(
+    kinds.length > 0,
+    `bản đồ ${mapId} có gói thật (${packs.length} gói, ${kinds.length} loài)`,
+  );
+  await evalJs(`(() => { const sc = window.__scene, me = sc.me();
+    sc.state.monsters.clear();
+    ${JSON.stringify(kinds)}.forEach((kind, i) => sc.state.monsters.set('r-' + kind, { kind, x: me.x - 120 + i * 80, y: me.y + 60, hp: 40, maxHp: 40, angle: 0 }));
+    return 1; })()`);
+  const real = () =>
+    J(
+      `${JSON.stringify(kinds)}.map((k) => { const e = window.__scene.monsters.get('r-' + k); return { k, hien: Boolean(e?.root.visible), motion: Boolean(e?.motion), tex: e?.sprite.texture.key ?? null, fr: e?.sprite.frame.name ?? null }; })`,
+    );
+  const dung = (r) =>
+    r.hien && r.motion && r.tex === `atlas-mot-${packOf[r.k]}` && r.fr.startsWith(`mon-${r.k}-`);
+  await waitUntilTrue(async () => (await real()).every(dung), 30000, 100);
+  for (const r of await real()) check(dung(r), `${r.k}: vẽ bằng gói thật (${r.tex} / ${r.fr})`);
+  // đòn thật chỉ 450 ms, ngắn hơn một khung hình khi máy chậm: gửi tin rồi chạy `update` thật của cảnh với giờ ảo (4 bước 100 ms) ngay trong cùng lượt
+  const danh = await J(
+    `(() => { const sc = window.__scene, e = sc.monsters.get('r-${kinds[0]}'), that = sc.time.now, out = []; sc.onFx({ kind: 'mslash', by: 'r-${kinds[0]}', x: e.root.x, y: e.root.y, angle: 0 }); for (let k = 1; k <= 4; k++) { sc.time.now = that + k * 100; sc.update(sc.time.now, 16); out.push(e.sprite.frame.name); } sc.time.now = that; return out; })()`,
+  );
+  check(
+    danh.some((f) => f.startsWith(`mon-${kinds[0]}-attack-`)),
+    `${kinds[0]}: tin mslash ra khung attack của gói thật (${danh.join(", ")})`,
+  );
+  check(pageErrors === 0, `0 lỗi trang với gói thật (${pageErrors})`);
+  // quái MƯỢN HÌNH (`art.tint`): đường cũ thì nhuộm màu, lên hình riêng của gói thật thì phải bỏ nhuộm (không thì hình mới bị tối / lệch màu)
+  await evalJs(`(() => { const sc = window.__scene; sc.state.monsters.clear(); sc.changeMap(sc.room, window.__getMap("u_hung_linh"));
+    const me = sc.me(), t = sc.map.townPx; me.x = t.x; me.y = t.y; sc.predX = t.x; sc.predY = t.y;
+    sc.state.monsters.set('r-mau', { kind: 'hung_non', x: t.x + 60, y: t.y, hp: 40, maxHp: 40, angle: 0 }); return 1; })()`);
+  const mau = () =>
+    J(
+      `(() => { const e = window.__scene.monsters.get('r-mau'); return { motion: Boolean(e?.motion), tint: e ? e.sprite.tintTopLeft : null }; })()`,
+    );
+  await waitUntilTrue(async () => (await mau()).motion, 30000, 100);
+  let m = await mau();
+  check(
+    m.motion && m.tint === 0xffffff,
+    `quái mượn hình lên hình riêng: không nhuộm màu (motion ${m.motion}, tint ${m.tint?.toString(16)})`,
+  );
+  await setTier("low", "r-mau");
+  m = await mau();
+  check(
+    !m.motion && m.tint === 0x2a2a2a,
+    `hạ bậc Thấp: về hình mượn, nhuộm lại (motion ${m.motion}, tint ${m.tint?.toString(16)})`,
+  );
+  await setTier("high", "r-mau");
+  m = await mau();
+  check(
+    m.motion && m.tint === 0xffffff,
+    `lên lại Cao: lại bỏ nhuộm (motion ${m.motion}, tint ${m.tint?.toString(16)})`,
+  );
+  check(pageErrors === 0, `0 lỗi trang khi đổi màu theo đường vẽ (${pageErrors})`);
+  await send("Page.navigate", { url: "about:blank" });
+  xinGoiThat = 0;
+  await openReal("&q=low");
+  await evalJs(`(() => { const sc = window.__scene, me = sc.me();
+    sc.state.monsters.set('r-low', { kind: ${JSON.stringify(kinds[0])}, x: me.x + 80, y: me.y, hp: 40, maxHp: 40, angle: 0 }); return 1; })()`);
+  await waitUntilTrue(
+    async () => Boolean(await evalJs("window.__scene.monsters.has('r-low')")),
+    20000,
+    100,
+  );
+  await frames(20);
+  const lowReal = await info("r-low");
+  check(
+    lowReal?.motion === false && xinGoiThat === 0,
+    `bậc Thấp: không xin gói thật nào (${xinGoiThat} lần xin, motion ${lowReal?.motion})`,
+  );
+  check(pageErrors === 0, `0 lỗi trang ở bậc Thấp với gói thật (${pageErrors})`);
   console.log(failures === 0 ? "\nXANH" : `\nĐỎ: ${failures} ca`);
 } catch (err) {
   console.error("LỖI:", err?.message ?? err);

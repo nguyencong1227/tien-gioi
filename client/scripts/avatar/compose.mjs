@@ -10,10 +10,14 @@ import { kiemTile } from "./kiem.mjs";
 import { matTile } from "./mat.mjs";
 import { MU, muTile } from "./mu.mjs";
 import { PHU_KIEN, phuKienLayer } from "./phu-kien.mjs";
+import { PHU_KIEN_2, phuKienLayer2 } from "./phu-kien-2.mjs";
+import { PHU_KIEN_3 } from "./phu-kien-3.mjs";
 import { skeleton } from "./rig.mjs";
 import { CHOANG_SHOP, OUTFITS_SHOP } from "./shop.mjs";
 import { Surface } from "./surface.mjs";
-import { tocSau, tocTruoc } from "./toc.mjs";
+import { tocLay, tocTruoc } from "./toc.mjs";
+import { CHOANG_TP2, MU_TP2, OUTFITS_TP2 } from "./trang-phuc-2.mjs";
+import { CHOANG_TP3, MU_TP3, OUTFITS_TP3 } from "./trang-phuc-3.mjs";
 
 /** Dải bốn sắc [sáng, gốc, tối, mực] sinh từ MỘT màu gốc (quy ước nhuộm: `docs/art/NGOAI_HINH_LOP.md`). */
 export function rampOf(hex) {
@@ -24,24 +28,24 @@ export function rampOf(hex) {
   return [to(hex, 0xfff8e8, 0.42), hex, to(hex, 0x1a1830, 0.34), to(hex, 0x0c0a1c, 0.72)];
 }
 
-/** Y phục là dữ liệu thuần (áo mới = thêm một bảng như thế này; áo dài kết thúc trên cổ chân, nam 1,45 / nữ 1,4, để còn thấy hài): `dao_bao` là mẫu L0, năm bộ sau dựng cho các bậc áo bào còn lại (`OUTFIT_BAC`). */
+/** Y phục là dữ liệu thuần (áo mới = thêm một bảng như thế này; áo dài phủ tự nhiên: đứng yên che hài, bước đi mới ló mũi (QUYET_DINH_M3 mục 102.3); vạt càng xoè thì nét gấu càng dày nên `len` ngắn dần: 1,72 - 0,13 x (`flare` - 1,4)): `dao_bao` là mẫu L0, năm bộ sau dựng cho các bậc áo bào còn lại (`OUTFIT_BAC`). */
 export const OUTFITS = {
   dao_bao: {
     collar: "cheo",
     belt: true,
     hem: true,
     cuff: true,
-    nam: { sleeve: { len: 0.72, flare: 1.5 }, skirt: { len: 1.45, flare: 1.4 } },
-    nu: { sleeve: { len: 0.8, flare: 2 }, skirt: { len: 1.4, flare: 2.2 } },
+    nam: { sleeve: { len: 0.72, flare: 1.5 }, skirt: { len: 1.72, flare: 1.4 } },
+    nu: { sleeve: { len: 0.8, flare: 2 }, skirt: { len: 1.62, flare: 2.2 } },
   },
-  // Phàm Nhân: áo vải ngắn tới gối, tay hẹp xắn cao, không viền
+  // Phàm Nhân: áo vải lửng dưới gối, tay hẹp xắn cao, không viền
   vai_tho: {
     collar: "cheo",
     belt: true,
     chua_mep: true,
     hem: false,
     cuff: false,
-    nam: { sleeve: { len: 0.45, flare: 0.5 }, skirt: { len: 0.95, flare: 0.9 } },
+    nam: { sleeve: { len: 0.45, flare: 0.5 }, skirt: { len: 1.22, flare: 1 } },
     nu: { sleeve: { len: 0.5, flare: 0.6 }, skirt: { len: 1.2, flare: 1.4 } },
   },
   // Trúc Cơ: thêm khoác vai tròn + gấu gợn sóng
@@ -53,8 +57,8 @@ export const OUTFITS = {
     cuff: true,
     vai: "tron",
     song: true,
-    nam: { sleeve: { len: 0.78, flare: 1.9 }, skirt: { len: 1.45, flare: 1.7 } },
-    nu: { sleeve: { len: 0.84, flare: 2.2 }, skirt: { len: 1.4, flare: 2.4 } },
+    nam: { sleeve: { len: 0.78, flare: 1.9 }, skirt: { len: 1.68, flare: 1.7 } },
+    nu: { sleeve: { len: 0.84, flare: 2.2 }, skirt: { len: 1.59, flare: 2.4 } },
   },
   // Kim Đan: dải giữa vạt điểm vàng, khoá đai vàng, gấu chỉ vàng
   kim_van: {
@@ -66,8 +70,8 @@ export const OUTFITS = {
     giua: true,
     boi: true,
     kim_gau: true,
-    nam: { sleeve: { len: 0.82, flare: 2 }, skirt: { len: 1.45, flare: 1.8 } },
-    nu: { sleeve: { len: 0.86, flare: 2.3 }, skirt: { len: 1.4, flare: 2.5 } },
+    nam: { sleeve: { len: 0.82, flare: 2 }, skirt: { len: 1.67, flare: 1.8 } },
+    nu: { sleeve: { len: 0.86, flare: 2.3 }, skirt: { len: 1.58, flare: 2.5 } },
   },
   // Nguyên Anh: vạt xẻ lộ lụa trắng, vân kiên bốn múi viền vàng
   vu_y: {
@@ -80,8 +84,8 @@ export const OUTFITS = {
     vai: "mui",
     kim_vai: true,
     boi: true,
-    nam: { sleeve: { len: 0.88, flare: 2.3 }, skirt: { len: 1.45, flare: 2.1 } },
-    nu: { sleeve: { len: 0.9, flare: 2.6 }, skirt: { len: 1.4, flare: 2.7 } },
+    nam: { sleeve: { len: 0.88, flare: 2.3 }, skirt: { len: 1.63, flare: 2.1 } },
+    nu: { sleeve: { len: 0.9, flare: 2.6 }, skirt: { len: 1.55, flare: 2.7 } },
   },
   // Hóa Thần trở lên: vai vểnh viền vàng, dải giữa, gấu vàng + sóng
   tien_bao: {
@@ -96,15 +100,15 @@ export const OUTFITS = {
     boi: true,
     kim_gau: true,
     song: true,
-    nam: { sleeve: { len: 0.9, flare: 2.5 }, skirt: { len: 1.45, flare: 2.3 } },
-    nu: { sleeve: { len: 0.92, flare: 2.7 }, skirt: { len: 1.4, flare: 2.8 } },
+    nam: { sleeve: { len: 0.9, flare: 2.5 }, skirt: { len: 1.6, flare: 2.3 } },
+    nu: { sleeve: { len: 0.92, flare: 2.7 }, skirt: { len: 1.54, flare: 2.8 } },
   },
 };
 /** Y phục của từng bậc áo bào, chỉ số = `reqRealm` (0 Phàm Nhân ... 5 Hóa Thần); bậc cao hơn dùng bộ cuối. */
 export const OUTFIT_BAC = ["vai_tho", "dao_bao", "phap_y", "kim_van", "vu_y", "tien_bao"];
 
 /**
- * Y phục NGOẠI TRANG (ô `outfit` của `shared/src/cosmetics.ts`), khoá = mã ô. Cùng dạng bảng với `OUTFITS`; gấu dừng trên cổ chân để còn thấy hài.
+ * Y phục NGOẠI TRANG (ô `outfit` của `shared/src/cosmetics.ts`), khoá = mã ô. Cùng dạng bảng với `OUTFITS`; gấu phủ như `OUTFITS`.
  */
 export const OUTFITS_NT = {
   // Hắc Phong: tay bó, khoác vai nhọn, gấu áo là dãy núi đen
@@ -116,8 +120,8 @@ export const OUTFITS_NT = {
     cuff: true,
     vai: "nhon",
     nui: true,
-    nam: { sleeve: { len: 0.7, flare: 0.8 }, skirt: { len: 1.4, flare: 1.5 } },
-    nu: { sleeve: { len: 0.74, flare: 1 }, skirt: { len: 1.36, flare: 2.1 } },
+    nam: { sleeve: { len: 0.7, flare: 0.8 }, skirt: { len: 1.71, flare: 1.5 } },
+    nu: { sleeve: { len: 0.74, flare: 1 }, skirt: { len: 1.63, flare: 2.1 } },
   },
   // Âm Sương: tay rộng, vạt tan dần thành sương trắng, không viền gấu
   4: {
@@ -128,8 +132,8 @@ export const OUTFITS_NT = {
     cuff: true,
     vai: "tron",
     suong: true,
-    nam: { sleeve: { len: 0.88, flare: 2.3 }, skirt: { len: 1.45, flare: 1.9 } },
-    nu: { sleeve: { len: 0.9, flare: 2.6 }, skirt: { len: 1.4, flare: 2.5 } },
+    nam: { sleeve: { len: 0.88, flare: 2.3 }, skirt: { len: 1.66, flare: 1.9 } },
+    nu: { sleeve: { len: 0.9, flare: 2.6 }, skirt: { len: 1.58, flare: 2.5 } },
   },
   // Hàn Vân: cổ + gấu viền lông trắng, vạt điểm mây
   5: {
@@ -142,8 +146,8 @@ export const OUTFITS_NT = {
     long_gau: true,
     may: true,
     boi: true,
-    nam: { sleeve: { len: 0.82, flare: 2 }, skirt: { len: 1.45, flare: 1.8 } },
-    nu: { sleeve: { len: 0.86, flare: 2.3 }, skirt: { len: 1.4, flare: 2.4 } },
+    nam: { sleeve: { len: 0.82, flare: 2 }, skirt: { len: 1.67, flare: 1.8 } },
+    nu: { sleeve: { len: 0.86, flare: 2.3 }, skirt: { len: 1.59, flare: 2.4 } },
   },
 };
 /** Màu gốc (chính, phụ) của y phục ngoại trang khi người chơi chưa nhuộm. */
@@ -194,9 +198,21 @@ function palette(look, layer) {
   return p;
 }
 
-/** Các lớp của một khung (hướng `down` / `up` / `right`), mỗi lớp `{ layer, x, y }` (toạ độ đặt trong khung). */
-export function frameLayers(S, look, dir, anim, f) {
-  const J = skeleton(S, look.gender, dir, anim, f);
+/** Hàng của ô đầu mà từ đó trở LÊN tóc bị giấu khi đội mũ phủ đỉnh đầu (`o_dau.cat_toc` của `anchors.json`): ngay trên chân tóc, chỗ mọi mũ đều che. */
+export const hangCatToc = (S) => headTileSize(S).oy - Math.round(S.headR * 0.95);
+
+/** Mũ có phủ đỉnh đầu không: cột giữa đầu có điểm đặc phía trên hàng cắt. Dải buộc trán để hở đỉnh đầu nên tóc giữ nguyên. */
+export function phuDinh(mu, T, cat) {
+  for (let y = 0; y < cat; y++) if (mu.alpha(T.ox, y)) return true;
+  return false;
+}
+
+/**
+ * Các lớp của một khung (hướng `down` / `up` / `right`), mỗi lớp `{ layer, x, y, tu? }` (toạ độ đặt trong khung; `tu` = bỏ các hàng trên hàng này: tóc dưới mũ).
+ * `P` (tuỳ chọn): tư thế thay cho `pose(anim, f)` (bộ động tác mới, `dong-tac.mjs`).
+ */
+export function frameLayers(S, look, dir, anim, f, P) {
+  const J = skeleton(S, look.gender, dir, anim, f, P);
   const T = headTileSize(S);
   const hx = J.headAnchor.x - T.ox;
   const hy = J.headAnchor.y - T.oy;
@@ -213,22 +229,36 @@ export function frameLayers(S, look, dir, anim, f) {
           OUTFITS_NT[look.outfit] ??
           OUTFITS_SHOP[look.outfit] ??
           OUTFITS_KD[look.outfit] ??
+          OUTFITS_TP2[look.outfit] ??
+          OUTFITS_TP3[look.outfit] ??
           OUTFITS_TB[look.outfit] ??
           OUTFITS_TB2[look.outfit],
       ),
       x: 0,
       y: 0,
     },
-    hairBack: { layer: tocSau(S, dir, J.pose.hair, look.toc), x: hx, y: hy },
+    hairBack: { layer: tocLay(S, dir, J.pose.hair, look.toc), x: hx, y: hy },
     hairFront: { layer: tocTruoc(S, dir, look.toc), x: hx, y: hy },
     face: { layer: matTile(S, dir, J.pose.mat, look.mat), x: hx, y: hy },
     weapon: { layer: wt, x: J.weapon.x - wt.w / 2, y: J.weapon.y - wt.h / 2 },
   };
-  if (CHOANG[look.choang] ?? CHOANG_SHOP[look.choang])
+  if (
+    CHOANG[look.choang] ??
+    CHOANG_SHOP[look.choang] ??
+    CHOANG_TP2[look.choang] ??
+    CHOANG_TP3[look.choang]
+  )
     parts.cloak = { layer: choangLayer(S, J, look.choang), x: 0, y: 0 };
-  if (MU[look.mu]) parts.hat = { layer: muTile(S, dir, look.mu), x: hx, y: hy };
+  if (MU[look.mu] ?? MU_TP2[look.mu] ?? MU_TP3[look.mu]) {
+    parts.hat = { layer: muTile(S, dir, look.mu), x: hx, y: hy };
+    const cat = hangCatToc(S);
+    if (phuDinh(parts.hat.layer.paint(), T, cat))
+      for (const k of ["hairBack", "hairFront"]) parts[k].tu = cat;
+  }
   if (PHU_KIEN[look.phuKien])
     parts.accessory = { layer: phuKienLayer(S, J, look.phuKien), x: 0, y: 0 };
+  if (PHU_KIEN_2[look.phuKien] ?? PHU_KIEN_3[look.phuKien])
+    parts.accessory = { layer: phuKienLayer2(S, J, look.phuKien), x: 0, y: 0 };
   // không mặc áo choàng / không đeo phụ kiện / không đội mũ thì không có lớp đó (client: thiếu tờ thì bỏ qua)
   const order = Z_ORDER[dir].filter((n) => parts[n]);
   if (look.kiem === null) return { J, parts, order };
@@ -238,13 +268,15 @@ export function frameLayers(S, look, dir, anim, f) {
 }
 
 /** Một khung đã ghép, tô màu thật. Hướng `left` = gương của `right`. */
-export function composeFrame(S, look, dir, anim, f) {
+export function composeFrame(S, look, dir, anim, f, P) {
   const src = dir === "left" ? "right" : dir;
-  const { parts, order } = frameLayers(S, look, src, anim, f);
+  const { parts, order } = frameLayers(S, look, src, anim, f, P);
   const out = new Surface(S.W, S.H);
   for (const name of order) {
     const p = parts[name];
-    out.blit(p.layer.paint(palette(look, name)), p.x, p.y);
+    const im = p.layer.paint(palette(look, name));
+    if (p.tu) im.data.fill(0, 0, p.tu * im.w * 4);
+    out.blit(im, p.x, p.y);
   }
   return dir === "left" ? out.flipX() : out;
 }

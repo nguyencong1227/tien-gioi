@@ -992,6 +992,17 @@ async function start(room: Room, mapId: string) {
       },
       useTable: (t: unknown) => loadUiPanels().then((p) => p.salon.setTable(t as never)),
     };
+    // Hộp thoại cửa hàng phục sức (#2658 d): phòng giả mở hộp ở người bán giả `tiem_y_phuc` (không cần NPC thật ở `COSMETIC_NPCS`). `open` gửi tin `wardrobe` mẫu (kho) + ví đúng đường tin của cảnh
+    // rồi mở hộp; `useTable` đặt bảng ngoại trang mẫu (bảng thật có thể chưa có mục `shop`). Máy chủ giả KHÔNG đáp `lookBuy` (script kiểm ghi lại tin và tự gửi `wardrobe` / ví mới như máy chủ thật).
+    (window as any).__mockCosShop = {
+      open: (o: { owned?: string[]; coin?: number } = {}) => {
+        const r = room as unknown as { emit?: (type: string, m: unknown) => void };
+        r.emit?.(LOOK_MSG.wardrobe, { owned: o.owned ?? [], salonFree: true, salonFee: 200 });
+        if (o.coin !== undefined) ui.onWallet({ coin: o.coin });
+        ui.openCosShop("tiem_y_phuc");
+      },
+      useTable: (t: unknown) => loadUiPanels().then((p) => p.cosShop.setTable(t as never)),
+    };
     (window as any).__mockDuel = {
       showInvite: (from = "Ngô Tử Khiêm") => ui.onDuelInvited(MOCK_DUEL_SAMPLES.invited(from)),
       showCountdown: (opponent = "Ngô Tử Khiêm") =>

@@ -1,4 +1,4 @@
-// Y phục 9-12 và hài 7-9 cho màn tạo nhân vật (QUYET_DINH_M3 mục 96.4, #2003 lát 2): bộ KHỞI ĐẦU để người mới có cái chọn, CHỜ DUYỆT, CHƯA vào gói game.
+// Y phục 9-12 và hài 7-9 cho màn tạo nhân vật (QUYET_DINH_M3 mục 96.4, #2003 lát 2): bộ KHỞI ĐẦU để người mới có cái chọn, y phục đã duyệt 25/12/2026 và vào gói game (#2845), hài CHỜ DUYỆT.
 // Để RIÊNG khỏi `OUTFITS_NT` / `HAI` vì hai bảng đó phải khớp từng mã với `COSMETICS`; khi món vào `shared/` thì dời dòng sang bảng kia.
 // Cùng dạng bảng với `OUTFITS` / `HAI`; nét riêng vẽ bằng `ve` trên chính lớp đó (dải màu quy ước, nhuộm được). `cho` = giới nên khai ở `for`.
 import { drawLeg, Layer, lerp, PART, RAMP } from "./layers.mjs";
@@ -9,7 +9,7 @@ const TAY = [PART.ARM_R, PART.ARM_L];
 const du = (n, m) => ((n % m) + m) % m;
 
 /** Duyệt mọi điểm đã có của các phần `parts`: `fn(x, y, phần, dải, sắc)`. */
-function qua(L, parts, fn) {
+export function qua(L, parts, fn) {
   for (let y = 0; y < L.h; y++)
     for (let x = 0; x < L.w; x++) {
       const i = y * L.w + x;
@@ -17,7 +17,7 @@ function qua(L, parts, fn) {
     }
 }
 /** Quần dài dưới vạt ngắn: ống quần màu phụ, cẳng chân quấn xà cạp trắng. Chỉ lấp chỗ vạt áo để trống, dừng ở miệng hài. */
-function quan(L, S, J) {
+export function quan(L, S, J) {
   const nen = J.hipC.d - 0.6;
   for (const [side, part, G, K] of [
     [1, PART.LEG_R, J.legR, J.legL],
@@ -97,8 +97,8 @@ export const OUTFITS_KD = {
     chua_mep: true,
     hem: true,
     cuff: true,
-    nam: { sleeve: { len: 0.94, flare: 2.9 }, skirt: { len: 1.45, flare: 1.5 } },
-    nu: { sleeve: { len: 0.94, flare: 3 }, skirt: { len: 1.4, flare: 2.1 } },
+    nam: { sleeve: { len: 0.94, flare: 2.9 }, skirt: { len: 1.71, flare: 1.5 } },
+    nu: { sleeve: { len: 0.94, flare: 3 }, skirt: { len: 1.63, flare: 2.1 } },
     ve(L, S, J, { rows, yW, bottom }) {
       const yS = Math.round(J.shC.y) - 1;
       if (J.dir === "up") {
@@ -143,8 +143,8 @@ export const OUTFITS_KD = {
     chua_mep: true,
     hem: false,
     cuff: false,
-    nam: { sleeve: { len: 0.86, flare: 1.8 }, skirt: { len: 1.45, flare: 1.9 } },
-    nu: { sleeve: { len: 0.86, flare: 2 }, skirt: { len: 1.4, flare: 2.9 } },
+    nam: { sleeve: { len: 0.86, flare: 1.8 }, skirt: { len: 1.66, flare: 1.9 } },
+    nu: { sleeve: { len: 0.86, flare: 2 }, skirt: { len: 1.6, flare: 2.9 } },
     ve(L, S, J, { rows, yW, top, bottom }) {
       const yS = Math.round(J.shC.y) - 1;
       const cap = Math.round(lerp(yS, yW, 0.52));
@@ -201,8 +201,8 @@ export const OUTFITS_KD = {
     chua_mep: true,
     hem: false,
     cuff: false,
-    nam: { sleeve: { len: 0.84, flare: 2.1 }, skirt: { len: 1.45, flare: 1.8 } },
-    nu: { sleeve: { len: 0.88, flare: 2.4 }, skirt: { len: 1.4, flare: 2.4 } },
+    nam: { sleeve: { len: 0.84, flare: 2.1 }, skirt: { len: 1.67, flare: 1.8 } },
+    nu: { sleeve: { len: 0.88, flare: 2.4 }, skirt: { len: 1.59, flare: 2.4 } },
     ve(L, S, J, { rows, yW, bottom }) {
       const giua = new Map(rows.map(([y, lo, hi]) => [y, Math.round((lo + hi) / 2)]));
       const c0 = Math.round(J.shC.x);
@@ -261,9 +261,9 @@ export const HAI_KD = {
     ten: "Hài vải đế bằng",
     id: "boots_vai",
     cho: "chung",
-    co: 1.42,
+    co: 1.46,
     no: 0.4,
-    vien: 1.2,
+    vien: 1,
     ve: (L, S, J, { G, part }) => de(L, S, G, part, WHITE),
   },
   // bện cỏ: tất trắng, quai bắt chéo, sợi bện ở mũi
@@ -271,8 +271,8 @@ export const HAI_KD = {
     ten: "Giày cỏ bện",
     id: "boots_co",
     cho: "chung",
-    co: 1.35,
-    no: 0.35,
+    co: 1.44,
+    no: 0.3,
     vien: 1,
     ve(L, S, J, { G, part }) {
       const ay = Math.round(G.ankle.y);
@@ -284,17 +284,17 @@ export const HAI_KD = {
       });
     },
   },
-  // ống cao, hai đai khoá ngang
+  // ống lửng trên cổ chân, hai đai khoá ngang
   9: {
     ten: "Ủng da hai đai",
     id: "boots_ung_da",
     cho: "chung",
-    co: 1.22,
-    no: 0.75,
-    vien: 1.2,
+    co: 1.36,
+    no: 0.5,
+    vien: 1,
     ve(L, S, J, { G, part }) {
       const ay = Math.round(G.ankle.y);
-      for (const v of [-3, 0])
+      for (const v of [-2, 0])
         qua(L, [part], (x, y, p) => {
           if (y === ay + v) L.decal(x, y, SUB, p, x < G.ankle.x ? 0 : 1);
         });

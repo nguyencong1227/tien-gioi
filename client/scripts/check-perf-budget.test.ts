@@ -3,12 +3,15 @@ import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
 import {
+  runtimeTextureBytesByTier,
   readPngDimensions,
   readWebpDimensions,
   readImageDimensions,
   validatePackFilePath,
   checkWorstCaseTextureMemoryByTier,
   checkAvatarMemory,
+  checkHuFxMemory,
+  DEFAULT_HU_FX_LIMITS,
   decodedSheetBytes,
   checkBundleGzip,
   checkTotalJsGzip,
@@ -578,6 +581,54 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
     }
   });
 
+  it("tờ hình chiêu HU (`fx-hu/`, #2869) KHÔNG tính là texture tĩnh; ca xấu nhất = các tờ LỚN NHẤT nằm cùng lúc theo trần kho của từng bậc, bậc Thấp nhân 1/4", () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-hu-mem-"));
+    try {
+      const png = (rel: string, w: number, h: number) => {
+        const b = Buffer.alloc(24);
+        b.write("\x89PNG\r\n\x1a\n", "latin1");
+        b.writeUInt32BE(13, 8);
+        b.write("IHDR", 12, "latin1");
+        b.writeUInt32BE(w, 16);
+        b.writeUInt32BE(h, 20);
+        fs.mkdirSync(path.dirname(path.join(tmpDir, rel)), { recursive: true });
+        fs.writeFileSync(path.join(tmpDir, rel), b);
+      };
+      // ba tờ: 1 MiB, 2 MiB, 4 MiB RGBA (w x frames x h x 4)
+      const sheets = {
+        a: { w: 256, h: 256, frames: 4 },
+        b: { w: 256, h: 256, frames: 8 },
+        c: { w: 256, h: 256, frames: 16 },
+      };
+      for (const [id, e] of Object.entries(sheets)) png(`fx-hu/${id}.png`, e.w * e.frames, e.h);
+      fs.writeFileSync(
+        path.join(tmpDir, "fx-hu", "manifest.json"),
+        JSON.stringify({ version: 1, sheets }),
+      );
+      // không vào texture tĩnh
+      const names = calculateStaticTextureMemory(tmpDir).items.map((i) => i.name);
+      expect(names.some((n) => n.startsWith(`fx-hu${path.sep}`))).toBe(false);
+      const MB = 1024 * 1024;
+      const r = checkHuFxMemory(tmpDir, { capByTier: { low: 2, mid: 1, high: 5 }, lowScale: 0.25 });
+      expect(r.sheetCount).toBe(3);
+      expect(r.totalMb).toBe(7);
+      // mid: tờ lớn nhất (4 MiB); high: cả ba (7 MiB, cap > số tờ); low: hai tờ lớn nhất (6 MiB) x 0,25
+      expect(r.bytesByTier).toEqual({ low: 1.5 * MB, mid: 4 * MB, high: 7 * MB });
+      // thiếu manifest -> 0, không lỗi
+      expect(
+        checkHuFxMemory(path.join(tmpDir, "khong-co"), DEFAULT_HU_FX_LIMITS).bytesByTier.mid,
+      ).toBe(0);
+      // cộng đúng vào ca xấu nhất
+      const worst = checkWorstCaseTextureMemoryByTier({
+        staticTextureBytes: 40 * MB,
+        tierExtraBytes: r.bytesByTier,
+      });
+      expect(worst.tiers.mid.totalMb).toBe(44);
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
   it("tờ lớp avatar/ không tính là texture, tính vào trần RAM riêng; avatar-fx vẫn là texture", () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-avatar-mem-"));
     try {
@@ -747,6 +798,21 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
     });
     expect(over.ok).toBe(false);
     expect(over.errors[0]).toMatch(/ở bậc low.*vượt ngân sách 46 MB/);
+  });
+
+  it("nền bản đồ tự nhiên (mục 100) cộng vào ca xấu nhất cùng trang ghép ngoại hình", () => {
+    const MB = 1024 * 1024;
+    const extra = runtimeTextureBytesByTier({ low: 3 * MB, mid: 6 * MB }, { low: 6.5, high: 25 });
+    expect(extra).toEqual({ low: 9.5 * MB, mid: 6 * MB, high: 25 * MB, ultra: 0 });
+    const src = fs.readFileSync(new URL("./check-perf-budget.mjs", import.meta.url), "utf8");
+    expect(src).toMatch(/tierExtraBytes: runtimeTextureBytesByTier\(/);
+    const over = checkWorstCaseTextureMemoryByTier({
+      staticTextureBytes: 40 * MB,
+      packs: [],
+      tierExtraBytes: extra,
+    });
+    expect(over.errors).toHaveLength(1);
+    expect(over.errors[0]).toMatch(/ở bậc low \(49.5 MB\)/);
   });
 
   it("checkPacksBudget: kiểm tra ngân sách gói, hdMaxFactor và tính toàn vẹn 2 chiều", () => {

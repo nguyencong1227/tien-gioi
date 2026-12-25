@@ -1195,6 +1195,37 @@ export const NPCS: NpcDef[] = [
     ],
     color: 0x4a4a5a,
   },
+  // Hai NPC ngoại trang (#2003, mục 81 L6): người bán phục sức và Thợ Tóc, phía nam trấn; vai khai ở `COSMETIC_NPCS`.
+  {
+    id: "tong_cam_nhi",
+    name: "Tống Cẩm Nhi",
+    title: "Người bán phục sức",
+    x: TOWN_PX.x - 140,
+    y: TOWN_PX.y + 160,
+    dialog: [
+      "Phục sức ở đây đều do tay ta may, đạo hữu thích mẫu nào cứ nói.",
+      "Linh thạch đổi mũ đẹp, phụ kiện xinh, nhưng đồ đẹp chỉ xứng với người dám vào sâu.",
+      "Áo viền đen là thưởng cho kẻ đặt chân lên đỉnh Hắc Phong, hiếm mà quý.",
+      "Mũ cánh chim chỉ dành cho người góp công nhiều nhất trong trận trùm, đạo hữu có dám thi?",
+      "Muốn đổi kiểu tóc hay khuôn mặt thì ghé gương đồng của Cầm Tú.",
+    ],
+    color: 0xb07a4a,
+  },
+  {
+    id: "cam_tu_guong",
+    name: "Cầm Tú",
+    title: "Thợ tóc",
+    x: TOWN_PX.x + 45,
+    y: TOWN_PX.y + 175,
+    dialog: [
+      "Gương đồng này soi đủ mọi kiểu tóc, khuôn mặt. Đạo hữu muốn đổi dáng vẻ nào?",
+      "Lần đầu đổi hình là miễn phí, sau đó thu một chút Linh thạch.",
+      "Màu da cũng đổi được ở đây, chỉ giới tính là định sẵn từ khi nhập thế.",
+      "Muốn thêm mũ hay phụ kiện thì ghé sạp của Tống Cẩm Nhi bên kia.",
+      "Trộm vía tay ta cắt tóc trăm người vẫn vững, đạo hữu yên tâm mà đổi.",
+    ],
+    color: 0x6b8e9c,
+  },
 ];
 
 export const NPC_BY_ID: Record<string, NpcDef> = Object.fromEntries(NPCS.map((n) => [n.id, n]));

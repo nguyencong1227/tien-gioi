@@ -141,6 +141,8 @@ import {
   privateTilesetUrl,
   tilesetKeyFor,
 } from "../gfx/private-tileset";
+import { groundHalf, groundIdOf, groundWanted, wavesWanted } from "../gfx/ground/ground-gate";
+import type { GroundLayer } from "../gfx/ground/ground-layer";
 import { arenaSceneryCatalog, buildsVisualInPlace, visualFromTiles } from "../gfx/arena-visual";
 import { planTileTint, styleIdFor, styleKeyOf, styleOf } from "../gfx/map-style";
 import { lairLabel, townSubLabel } from "../gfx/map-labels";
@@ -265,6 +267,7 @@ import { ui } from "../ui";
 import { playerLabelText } from "../player-label";
 import { genderOfPlayer, playerLook } from "../gender-pick";
 import { avatarLayersOn } from "../gfx/avatar/avatar-flag";
+import { isCosShopNpc } from "../cosshop-npc";
 import { isSalonNpc } from "../salon-npc";
 import { AvatarSystem } from "../gfx/avatar/avatar-system";
 import { sharedLayerStore } from "../gfx/avatar/shared-store";
@@ -805,6 +808,10 @@ export class WorldScene extends Phaser.Scene {
   private visualMapId = "";
   visualLayers: Phaser.Tilemaps.TilemapLayer[] = [];
   private visualTilemaps: Phaser.Tilemaps.Tilemap[] = [];
+  /** Nền tự nhiên (mục 100, `?diahinh=1` tới khi được duyệt): các mảnh vẽ bằng mã phủ trên lớp ô nền; công khai cho script chụp. */
+  ground?: GroundLayer;
+  /** Chống đua: chunk nền về sau khi đã gỡ / đổi bản đồ thì bị bỏ. */
+  private groundSeq = 0;
   /** Cây nguyên khối của lớp hình Tiled (mục 73): mỗi ô thân cây là một sprite neo ở gốc, xếp lớp theo y */
   private visualTrees: Phaser.GameObjects.Image[] = [];
   /** Hình vật đặt tay (`MapDef.props`, #2663): sống tới khi đổi bản đồ, không dựng lại cùng nền. */
@@ -1035,6 +1042,7 @@ export class WorldScene extends Phaser.Scene {
       this.applyLight();
       this.applyFog();
       this.syncMotionTier();
+      this.ground?.setHalf(groundHalf(getQuality().tier));
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off("resize", this.applyCameraFrame, this);
@@ -1146,6 +1154,8 @@ export class WorldScene extends Phaser.Scene {
       onLookSet: (msg) => !this.isReconnecting && this.room.send(LOOK_MSG.set, msg),
       // Hộp thoại Thợ Tóc (#2000 L5 phần 3): máy chủ kiểm tầm NPC + vai `salon` + phí, làm sạch `look` theo luật `salon`, rồi gửi lại `wardrobe` (kể cả khi từ chối)
       onLookSalon: (msg) => !this.isReconnecting && this.room.send(LOOK_MSG.salon, msg),
+      // Hộp thoại cửa hàng phục sức (#2658 d): máy chủ kiểm tầm NPC + vai `shop` + mục bán + ví (trừ ví -> lưu -> cấp kho), rồi gửi toast + `wardrobe` + ví mới
+      onLookBuy: (msg) => !this.isReconnecting && this.room.send(LOOK_MSG.buy, msg),
       getMyAppearance: () => {
         const me = this.me();
         return me
@@ -1471,6 +1481,9 @@ export class WorldScene extends Phaser.Scene {
 
   /** Huỷ ba lớp hình Tiled (nếu có). */
   private destroyTiledVisual() {
+    this.groundSeq++;
+    this.ground?.destroy();
+    this.ground = undefined;
     for (const l of this.visualLayers) l.destroy();
     for (const t of this.visualTilemaps) t.destroy();
     for (const tr of this.visualTrees) tr.destroy();
@@ -1666,9 +1679,23 @@ export class WorldScene extends Phaser.Scene {
           .setDepth(s.y),
       );
     }
+    this.startGround(groundIdOf(id, mapArtId(id)));
     this.buildOccluders();
     this.startScenery();
     return true;
+  }
+
+  /** Nền tự nhiên (mục 100): tải chunk vẽ nền khi vùng này dùng, rồi dựng lớp mảnh. Tải lỗi / vùng chưa có bảng màu thì giữ lớp ô nền như cũ. */
+  private startGround(groundId: string) {
+    if (!groundWanted(window.location.search, groundId)) return;
+    const seq = ++this.groundSeq;
+    void import("../gfx/ground/ground-pack")
+      .then(({ createGround }) => {
+        if (seq !== this.groundSeq || !this.sys.isActive()) return;
+        this.ground =
+          createGround(this, this.map, groundId, groundHalf(getQuality().tier)) ?? undefined;
+      })
+      .catch(() => {});
   }
 
   /**
@@ -2522,6 +2549,7 @@ export class WorldScene extends Phaser.Scene {
         ui.isSocialModalOpen() ||
         ui.isTowerGateOpen() ||
         ui.isSalonOpen() ||
+        ui.isCosShopOpen() ||
         ui.isDialogOpen()
       )
         return;
@@ -3231,6 +3259,11 @@ export class WorldScene extends Phaser.Scene {
       ui.openSalon(this.closestNpcId);
       return;
     }
+    // Người bán phục sức (`COSMETIC_NPCS` vai `shop`): hộp mặc thử + mua thay hộp thoại thường (#2658 d); cùng điều kiện `?avatar=lop` với Thợ Tóc (cờ tắt thì không có lớp để mặc thử)
+    if (avatarLayersOn() && isCosShopNpc(this.closestNpcId)) {
+      ui.openCosShop(this.closestNpcId);
+      return;
+    }
     this.room.send("talk", { npcId: this.closestNpcId });
   }
 
@@ -3441,6 +3474,7 @@ export class WorldScene extends Phaser.Scene {
     if (!m) return;
     e.motion = new MonMotionTracker(m.def, 1, motionSeedOf(id), this.time.now);
     e.sprite.anims.stop();
+    this.resetMonTint(e); // hình riêng thay hình mượn: bỏ màu nhuộm
     this.setMotionFrame(e, monFrameName(kind, "idle", 0));
   }
 
@@ -3450,6 +3484,7 @@ export class WorldScene extends Phaser.Scene {
     e.motion = undefined;
     e.motionFrame = undefined;
     e.monAnimState = undefined; // `updateMonsterAnim` phát lại hoạt ảnh cũ ở lần cập nhật kế
+    this.resetMonTint(e); // về hình mượn: nhuộm lại
     const kind = e.monKind;
     if (kind) {
       const frame = `mon-${kind}`;
@@ -4062,6 +4097,8 @@ export class WorldScene extends Phaser.Scene {
     this.syncMonsters(k);
     this.stepOcclusion(deltaMs);
     this.stepScenery();
+    this.ground?.step();
+    this.ground?.stepWaves(this.time.now, wavesWanted(window.location.search, getQuality()));
     this.syncBossBar(this.time.now);
     this.tickAutoTarget();
     this.syncShield();
@@ -4287,6 +4324,13 @@ export class WorldScene extends Phaser.Scene {
     // như Thủ Môn: rời tầm Thợ Tóc mà hộp đang mở cho (hoặc sang NPC khác) thì hộp tự đóng; hộp thử `window.__mockSalon` mở cho NPC không thuộc `COSMETIC_NPCS` không bị đóng ở khung kế
     if (ui.isSalonOpen() && isSalonNpc(ui.getSalonNpc()) && bestNpc?.id !== ui.getSalonNpc())
       ui.toggleSalon(false);
+    // như Thợ Tóc: rời tầm người bán phục sức mà hộp đang mở cho (hoặc sang NPC khác) thì hộp tự đóng; hộp thử `window.__mockCosShop` mở cho NPC không thuộc `COSMETIC_NPCS` không bị đóng ở đây
+    if (
+      ui.isCosShopOpen() &&
+      isCosShopNpc(ui.getCosShopNpc()) &&
+      bestNpc?.id !== ui.getCosShopNpc()
+    )
+      ui.toggleCosShop(false);
     if (bestNpc) {
       const npcDef = NPC_BY_ID[bestNpc.id];
       ui.talkPrompt(npcDef?.name ?? "");
@@ -5485,9 +5529,9 @@ export class WorldScene extends Phaser.Scene {
       .setAlpha(Math.min(1, 0.35 + 0.65 * Math.min(1, a.frac * 3)) * (0.75 + 0.25 * pulse));
   }
 
-  /** Trả màu của sprite quái về MÀU GỐC của nó: quái mượn hình có `art.tint` thì nhuộm lại màu đó, còn lại bỏ nhuộm. */
+  /** Trả màu của sprite quái về MÀU GỐC của nó: quái mượn hình có `art.tint` thì nhuộm lại màu đó, còn lại bỏ nhuộm. Quái đang vẽ bằng gói nhiều khung có hình RIÊNG đúng màu nên không nhuộm. */
   private resetMonTint(e: Entity): void {
-    const tint = e.monKind ? MONSTER_BY_ID[e.monKind]?.art?.tint : undefined;
+    const tint = e.monKind && !e.motion ? MONSTER_BY_ID[e.monKind]?.art?.tint : undefined;
     if (tint === undefined) e.sprite.clearTint();
     else e.sprite.setTint(tint);
   }

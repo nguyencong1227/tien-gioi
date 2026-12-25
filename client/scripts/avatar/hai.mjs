@@ -3,17 +3,19 @@
 import { HAI_KD } from "./do-khoi-dau.mjs";
 import { Layer, PART, RAMP, bootsLayer, drawFoot, drawLeg } from "./layers.mjs";
 import { HAI_SHOP } from "./shop.mjs";
+import { HAI_TP2 } from "./trang-phuc-2.mjs";
+import { HAI_TP3 } from "./trang-phuc-3.mjs";
 
 /**
- * - `co`: ống hài bắt đầu ở đâu trên chân (1 = gối, 2 = cổ chân; hài mẫu 1,45)
+ * - `co`: ống hài bắt đầu ở đâu trên chân (1 = gối, 2 = cổ chân; hài mẫu 1,45; hài không cao quá khoảng 1,35 để không thành ủng kéo lên gối: QUYET_DINH_M3 mục 102.3)
  * - `no`: ống nở thêm bao nhiêu px so với chân
  * - `vien`: bề cao viền cổ (px, đo từ miệng ống xuống)
  * - `vay`: phủ vảy so le
  * - `mui`: mũi hài bọc màu phụ; `venh` px vểnh lên ở hướng ngang
  */
 export const HAI = {
-  // Hài xích mãng: da vảy đỏ tới gần gối, cổ viền vàng, mũi bọc nanh
-  3: { co: 1.2, no: 0.6, vien: 2, vay: true, mui: true, venh: 1.4 },
+  // Hài xích mãng: da vảy đỏ ngang cổ chân, cổ viền vàng mảnh, mũi bọc nanh
+  3: { co: 1.42, no: 0.4, vien: 1, vay: true, mui: true, venh: 1.4 },
 };
 /** Màu thật (chính, phụ) của hài ngoại trang; client nhuộm lớp `boots` bằng đúng cặp này. */
 export const HAI_MAU = { 3: [0xa83a30, 0xe6bc62] };
@@ -32,13 +34,10 @@ function vay(L, S, G, part) {
     }
 }
 
-/** Vân mây thêu bên ống: hai cuộn nhỏ màu phụ, tính từ cổ chân như vảy nên đi theo chân. */
+/** Vân mây thêu ở cổ chân: MỘT cuộn nhỏ màu phụ, tính từ cổ chân như vảy nên đi theo chân. */
 const VAN = [
-  [-1, -4],
-  [0, -4],
-  [1, -3],
   [-1, -2],
-  [0, -1],
+  [0, -2],
   [1, -1],
 ];
 function vanMay(L, G, part) {
@@ -65,7 +64,7 @@ function vienCo(L, S, G, part, H) {
 /** Lớp hài mã `ma` của một khung. */
 export function haiLayer(S, J, ma = "1") {
   if (String(ma) === "1") return bootsLayer(S, J);
-  const H = HAI[ma] ?? HAI_SHOP[ma] ?? HAI_KD[ma];
+  const H = HAI[ma] ?? HAI_SHOP[ma] ?? HAI_KD[ma] ?? HAI_TP2[ma] ?? HAI_TP3[ma];
   const L = new Layer(S.W, S.H);
   for (const side of [1, -1]) {
     const G = side > 0 ? J.legR : J.legL;
