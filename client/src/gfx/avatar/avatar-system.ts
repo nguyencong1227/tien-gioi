@@ -26,6 +26,7 @@ import {
 } from "./layer-store";
 import { AVATAR_ART_L0, robeBacOf, robeDefaults, type AvatarArtManifest } from "./look-assets";
 import { AVATAR_PACK_BASE_URL } from "./shared-store";
+import { dir4Of8, isDiagonal8, type Dir8 } from "./dir8";
 
 /**
  * Trang atlas: 25 cột x 8 dòng ô 40x52 = 1000x416 px (~1,66 MB; cỡ U người dùng chốt 21/12, mục 86 + 89; trước đó 21 x 8 ô 48x64 = 1008x512 = 2,06 MB). Phaser 3.90 tải lại CẢ trang mỗi lần `refresh`,
@@ -169,11 +170,13 @@ export class AvatarSystem {
     user: AvatarUser,
     lookKey: string,
     state: AvatarState,
-    dir: AvatarDir,
+    dir: AvatarDir | Dir8,
     shown: boolean,
     now: number,
     priority = 0,
   ): AvatarFrame {
+    // Hàng chéo CHỈ có khi bảng neo đã tải khai `diagonals`: hướng chéo mà gói chưa có (gói bản 1, bảng neo chưa tải xong) lùi về bốn phía cũ, không bao giờ xin hàng không tồn tại
+    if (isDiagonal8(dir) && !this.diagonals()) dir = dir4Of8(dir);
     lookKey = this.store.latest(lookKey); // tờ áo theo tên món từng lỗi nay tải được: đổi khoá như đổi đồ (giữ hình cũ tới khi hàng mới ghép xong)
     let want = avatarStateFor(state, this.states);
     if (want === null || !want.startsWith("cast_")) user.castDecision = undefined; // hết niệm chiêu: lần niệm sau quyết định lại
@@ -192,6 +195,11 @@ export class AvatarSystem {
     const anim = this.controller.bind(user, lookKey, want, dir, now, priority);
     // `keep` (cảnh giữ hoạt ảnh cũ) CHỈ khi controller còn giữ hàng đang hiện: đã thả (chờ quá hạn / đã unbind) thì hoạt ảnh cũ có thể đã bị gỡ khỏi trang, phải về bản dựng sẵn (#2134)
     return { step: avatarStep(shown && user.shown !== undefined, true, anim), anim, state: want };
+  }
+
+  /** Gói ngoại hình đang dùng có ĐỦ hàng chéo (bảng neo bản 2 đã tải, `diagonals`)? Chưa tải xong / gói bản 1 thì `false`: cảnh chọn hướng bốn phía như cũ. */
+  diagonals(): boolean {
+    return this.store.loadedAnchors()?.diagonals === true;
   }
 
   /** Độ lệch sprite / thanh máu / nhãn của hình ghép, tính từ bảng neo ĐÃ TẢI (null khi chưa tải xong). Tính một lần. */
