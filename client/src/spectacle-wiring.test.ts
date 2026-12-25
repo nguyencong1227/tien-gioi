@@ -38,7 +38,9 @@ describe("canh nối mã: thang hào nhoáng ở WorldScene.ts", () => {
       "mine,",
     ])
       expect(fn, f).toContain(f);
-    expect(fn).toContain("if (spec.rung) this.cameras.main.shake(spec.rung.ms, spec.rung.bien);");
+    expect(fn).toContain(
+      "if (spec.rung) shakeCamera(this.cameras.main, spec.rung.ms, spec.rung.bien);",
+    );
     expect(fn).toContain("scale: spec.co,");
     expect(fn).toContain("emitterBudget: q.emitterBudget,");
   });
@@ -48,6 +50,27 @@ describe("canh nối mã: thang hào nhoáng ở WorldScene.ts", () => {
     const hu = body("this.hu.play({", "});");
     expect(hu).not.toMatch(/spec|scale/);
     expect(fn.indexOf("this.hu.play({")).toBeLessThan(fn.indexOf("spectacleOf("));
+  });
+
+  it("MỌI rung màn hình đi qua `shakeCamera` (không ai gọi `cameras.main.shake(` trực tiếp): rung nhẹ không nuốt rung mạnh hơn", () => {
+    const dir = path.join(root, "client/src");
+    const loi: string[] = [];
+    const duyet = (d: string) => {
+      for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+        const p = path.join(d, e.name);
+        if (e.isDirectory()) duyet(p);
+        else if (/\.ts$/.test(e.name) && !/\.test\.ts$/.test(e.name) && e.name !== "shake.ts") {
+          if (/cameras\.main\.shake\(/.test(fs.readFileSync(p, "utf8")))
+            loi.push(path.relative(root, p));
+        }
+      }
+    };
+    duyet(dir);
+    expect(loi).toEqual([]);
+    expect(scene).toContain("shakeCamera(this.cameras.main, 320, 0.004);"); // trùm chuyển pha
+    expect(fs.readFileSync(path.join(dir, "gfx/fx/fx.ts"), "utf8")).toContain(
+      "shakeCamera(scene.cameras.main, r.shake.durationMs, r.shake.intensity);",
+    );
   });
 
   it("playFxPoints chuyển `scale` của điểm sang FxOpts", () => {

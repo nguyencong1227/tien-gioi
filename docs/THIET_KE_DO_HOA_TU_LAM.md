@@ -88,6 +88,7 @@ Từ mục 82 (Dev I tắt) quái mới do D / E / G thêm KHÔNG có hình riê
 - Lô 5: CT-25..27 Lang Vương (lửa) và CT-28..30 Thiên Lang Vương (gió, trăng), cùng là sói nên cố ý khác hẳn dáng: vết vuốt / hàm nanh, dấu chân cháy / lưỡi liềm trăng, sóng âm sáu hướng / tám pha trăng. CT-26, CT-29 bám trùm.
 - Lô 6: CT-31..34 (bốn chiêu còn lại của Thiên Lang Vương: vũng, mưa, gọi sói, hồi máu) và CT-35..38 (cả bốn chiêu của Huyết Hải Lão Ma). CT-35 bám trùm. Ba hình hồi máu (CT-23, CT-34, CT-38) khác hẳn nhau: mạch máu bò vào / dải máu xoắn lên trăng / nến tế quanh thân.
 - Lô 7: CT-39..44, đủ sáu chiêu của Huyết Ma Hộ Pháp. Trùm này cũng dùng máu như Huyết Hải Lão Ma nên cố ý khác bộ: sắt, ngà, vàng thay cho máu tím; cùng tên "Huyết ảnh đoạt mệnh" nhưng CT-35 là đầu lâu lao thẳng, CT-41 là sáu bóng xoáy ra vành khuyên. CT-40 bám trùm; CT-41 vẽ nửa cỡ; CT-43 là hình của MỘT vòng mưa.
+- Lô 8: CT-45..48 Trầm Uyên Lão Giao (đá cổ, rêu, dấu khắc sáng) và CT-49..52 Long Huyết Giao Vương (long huyết, vàng, san hô máu). Hai trùm trùng tên "Hàn Triều Phúc Hải" và "Giao Long Ngâm" nên mỗi trùm một hình: sóng bạc cuốn đá / hai giao bện nhau, nền phiến đá nảy / vòng sóng bện. CT-45 bám trùm; CT-47, CT-49, CT-50 vẽ nửa cỡ.
 - Khi nối vào game: `neo`, `ti_le`, `bam`, `pha` hiện chỉ có ở `CT_RIENG` (manifest chỉ có `co_goc`, `so_khung`); phải xuất ra tệp dữ liệu cho client đọc, không suy từ chú thích. B đã đồng ý phóng x2 ở bậc Cao cho chiêu tầm lớn.
 
 ### Dấu hiệu trạng thái (#2944, mục 100.4): mã `TR-xx`
