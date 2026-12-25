@@ -2670,6 +2670,15 @@
           "co_goc": [112, 144],
           "so_khung": 8,
           "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "rắn vẽ lại theo mẫu DM-02",
+          "anh": "HU-11/U.png",
+          "chu_thich": "Rắn lục phóng từ tay, quấn ba vòng quanh chỗ quái đứng, siết hẹp rồi há hàm bổ xuống cắn; nanh cong nhỏ nọc, hoa văn thoi, tróc vảy tan",
+          "co_goc": [112, 144],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
         }
       ]
     },
@@ -3303,6 +3312,15 @@
           "co_goc": [148, 148],
           "so_khung": 8,
           "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "rồng vẽ lại theo mẫu DM-01",
+          "anh": "HU-59/U.png",
+          "chu_thich": "Rồng vàng bờm đỏ, sừng nhánh, thân có vảy và gai lưng xoắn quanh voi trắng rồi vươn đầu gầm; voi, tường thành và đòn phép dội vỡ giữ như bản T",
+          "co_goc": [188, 176],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
         }
       ]
     },
@@ -3342,6 +3360,15 @@
           "co_goc": [116, 140],
           "so_khung": 8,
           "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "giao long nước, không nạn nhân",
+          "anh": "HU-62/U.png",
+          "chu_thich": "Giao long bằng nước phóng từ tay, lượn quanh chỗ quái đứng, thân đông thành mắt xích, hàm ngoạm giữ rồi giật về phía người ra đòn; vỡ thành nước. Không vẽ sẵn con vật bị trói",
+          "co_goc": [144, 140],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
         }
       ]
     },
@@ -3390,6 +3417,15 @@
           "co_goc": [176, 108],
           "so_khung": 9,
           "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "giao long băng vẽ lại theo mẫu DM-01",
+          "anh": "HU-65/U.png",
+          "chu_thich": "Giao long băng sừng và bờm là gai băng, ngậm mũi tên, thân quấn quanh thân tên; trúng thì há hàm lao lên ngoạm, gai băng bật tua tủa rồi vỡ sương",
+          "co_goc": [176, 108],
+          "so_khung": 9,
+          "ngay": "2026-12-25"
         }
       ]
     },

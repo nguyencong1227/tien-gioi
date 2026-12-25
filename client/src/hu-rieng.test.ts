@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { ELEMENTS, LEARNABLE_SKILLS } from "@tien-gioi/shared";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 interface Khung {
   w: number;
@@ -36,6 +36,9 @@ const DUYET = fs.readFileSync(fileURLToPath(url("../../docs/art/huong-moi/duyet.
 const TEN_CHIEU = LEARNABLE_SKILLS.map(
   (c) => `${c.name} (${ELEMENTS.find((h) => h.id === c.element)!.name}, ${c.shape})`,
 );
+
+// Mọi ca đều đồng bộ, cả tệp hơn 60 s: nhường vòng sự kiện giữa các ca, không thì vitest hết hạn gọi "onTaskUpdate" và báo đỏ oan.
+beforeEach(() => new Promise<void>((xong) => setImmediate(xong)));
 
 const nho = new Map<string, Khung>();
 const khung = (ma: string, k: number) => {
@@ -2311,14 +2314,14 @@ describe("bản cho game (phương án U) và pha của bẫy / trụ", () => {
     const dam = (k: number) => dem(khung("HU-54", k), (_c, a) => a > 240);
     for (let k = 2; k <= 6; k++) expect(dam(k), `${k}`).toBeGreaterThan(dam(7) * 2);
   });
-  it("trang duyệt có đúng mười phương án U, tệp khớp bản sinh", () => {
+  it("trang duyệt có đúng mười bốn phương án U, tệp khớp bản sinh", () => {
     const out = fs.mkdtempSync(path.join(os.tmpdir(), "tg-huu-"));
     try {
       const gen = fileURLToPath(url("../scripts/hieu-ung/gen-hu.mjs"));
       execFileSync(process.execPath, [gen, "--tu-lam", out], { stdio: "pipe" });
       const m = JSON.parse(fs.readFileSync(path.join(REPO, "manifest.json"), "utf-8")).ma;
       const co = MA.filter((ma) => m[ma].phuong_an.some((p: any) => p.chu === "U"));
-      expect(co.sort()).toEqual(["HU-09", "HU-57", "HU-63", "HU-66", "HU-68", "HU-75", "HU-78", "HU-84", "HU-85", "HU-91"]); // prettier-ignore
+      expect(co.sort()).toEqual(["HU-09", "HU-11", "HU-57", "HU-59", "HU-62", "HU-63", "HU-65", "HU-66", "HU-68", "HU-75", "HU-78", "HU-84", "HU-85", "HU-91"]); // prettier-ignore
       for (const ma of co) {
         const a = fs.readFileSync(path.join(REPO, ma, "U.png"));
         expect(a.equals(fs.readFileSync(path.join(out, ma, "U.png"))), ma).toBe(true);
@@ -2345,6 +2348,66 @@ describe("bản cho game (phương án U) và pha của bẫy / trụ", () => {
     const f = ve(pha.trung[0] + 2) as Khung;
     const ben = (s: number) => dem(f, (_c, a, px) => a > 100 && (px - x) * s > 3);
     expect(Math.min(ben(1), ben(-1))).toBeGreaterThan(30);
+  });
+  it("rồng / rắn vẽ lại (#2986): đủ khung, không cụt mép, tan ở cuối, neo và pha như bản T", () => {
+    for (const ma of ["HU-11", "HU-59", "HU-62", "HU-65"]) {
+      const t = HU_RIENG[ma]!;
+      const g = { ...t, ...u(ma) };
+      if (ma !== "HU-59") expect(g.neo, ma).toEqual(t.neo);
+      const ds = Array.from({ length: t.so_khung }, (_, k) => g.ve(k) as Khung);
+      for (const [k, f] of ds.entries()) {
+        expect([f.w, f.h], `${ma}/${k}`).toEqual([g.w, g.h]);
+        const mep = (_c: number, a: number, x: number, y: number) =>
+          a > 60 && (x > f.w - 2 || y < 1 || y > f.h - 2);
+        expect(dem(f, mep), `${ma}/${k} chạm mép`).toBe(0);
+        expect(
+          dem(f, (_c, a) => a > 60),
+          `${ma}/${k} trống`,
+        ).toBeGreaterThan(20);
+      }
+      const dam = ds.map((f) => dem(f, (_c, a) => a > 200));
+      expect(dam.at(-1)!, ma).toBeLessThan(Math.max(...dam) * 0.1);
+    }
+  });
+  it("HU-11 U: vòng quấn SIẾT hẹp lại; HU-62 U: xích chỉ có sau khi quấn xong, đầu giao bị giật về phía người ra đòn", () => {
+    const hop = (f: Khung, ds: number[], y0 = 0) => {
+      let [x0, x1] = [999, -1];
+      dem(f, (c, a, x, y) => {
+        if (a > 200 && y >= y0 && ds.includes(c)) [x0, x1] = [Math.min(x0, x), Math.max(x1, x)];
+        return false;
+      });
+      return [x0, x1] as const;
+    };
+    const ran = (k: number) => hop(u("HU-11").ve(k), [0x226438, 0x46983e, 0xc4c070], 78)[1];
+    expect(ran(3) - ran(5)).toBeGreaterThanOrEqual(6);
+    const vong = (k: number) => mau(u("HU-62").ve(k), [0xf4ffff]);
+    expect(vong(2)).toBe(0);
+    expect(vong(3)).toBeGreaterThan(60);
+    const hong = (k: number) => hop(u("HU-62").ve(k), [0x84ecd0, 0x38b4a8])[1]; // mép phải vây
+    expect(hong(3) - hong(5)).toBeGreaterThan(18);
+    // không còn con giao long lục bị trói của bản T
+    for (let k = 0; k < 8; k++)
+      expect(mau(u("HU-62").ve(k), [0xc4f09c, 0x5cac64, 0xe8a43c]), `${k}`).toBe(0);
+  });
+  it("HU-59 U: đầu rồng chỉ hiện từ khung 3, cao hơn đầu voi, hai mắt voi không bị che; HU-65 U: mũi tên tới đúng neo, trúng thì HÁ to hơn", () => {
+    const mieng = (ma: string, k: number) => mau(u(ma).ve(k), [0xd8505a, 0x98283c, 0x561428, 0x360c1c]); // prettier-ignore
+    expect(mieng("HU-59", 2)).toBe(0);
+    expect(mieng("HU-59", 4)).toBeGreaterThan(60);
+    const [x, y] = u("HU-59").neo;
+    for (let k = 3; k <= 5; k++) {
+      const f = u("HU-59").ve(k) as Khung;
+      for (const d of [-1, 1]) {
+        const mat = dem(f, (c, a, px, py) => a > 200 && c === 0xffd850 && Math.abs(px - x - d * 13) < 6 && Math.abs(py - y + 63) < 6); // prettier-ignore
+        expect(mat, `${k}/${d}`).toBeGreaterThan(8);
+      }
+    }
+    const [nx, ny] = HU_RIENG["HU-65"]!.neo;
+    for (let k = 0; k < 4; k++) {
+      const f = u("HU-65").ve(k) as Khung;
+      expect(dem(f, (_c, a, px, py) => a > 200 && Math.abs(px - nx) < 3 && Math.abs(py - ny) < 3), `${k}`).toBeGreaterThan(3); // prettier-ignore
+      expect(mieng("HU-65", 4)).toBeGreaterThan(mieng("HU-65", k) * 1.5);
+    }
+    expect(mieng("HU-65", 5)).toBeLessThan(mieng("HU-65", 4));
   });
   it("bản U cho game của chín chiêu: không còn nạn nhân vẽ sẵn, nét hiệu ứng vẫn đủ (#3028)", () => {
     // màu CHỈ người mẫu dùng (da, áo, mũ, thân tà vật) + khung đầu tiên người mẫu hiện

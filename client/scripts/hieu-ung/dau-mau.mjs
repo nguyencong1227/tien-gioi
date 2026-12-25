@@ -257,8 +257,9 @@ const asinMem = (e) => Math.asin(kep(e, -1, 1)) * 0.8;
 /**
  * ĐẦU RỒNG phương Đông nhìn nghiêng. `s` điểm thật mỗi đơn vị (đầu dài 100 đơn vị), `goc` góc ngẩng, `lat` 1 nhìn phải / -1 nhìn trái,
  * `ha` 0..1 độ há, `t` 0..1 nhịp bay của bờm và râu. `P` bảng màu (xem `RONG_VANG`).
+ * `kieu`: "long" sừng nhánh + bờm lọn (mẫu DM-01); "giao" một sừng trơn vuốt sau + vây màng; "bang" sừng và bờm là gai băng thẳng.
  */
-export function dauRong(n, x, y, s, P, { goc = 0, lat = 1, ha = 0.6, t = 0 } = {}) {
+export function dauRong(n, x, y, s, P, { goc = 0, lat = 1, ha = 0.6, t = 0, kieu = "long" } = {}) {
   const b = new But(n, x, y, s, goc, lat);
   const to = s >= 0.55; // đủ lớn mới vẽ vảy, nếp mũi
   const V = P.vien;
@@ -268,6 +269,18 @@ export function dauRong(n, x, y, s, P, { goc = 0, lat = 1, ha = 0.6, t = 0 } = {
   // Sừng bên kia (tối hơn), rồi bờm gáy: từng lọn thuôn tạt ra sau.
   const sung = (dx, dy, B) => {
     const goc_ = (q) => ngua([q[0] + dx, q[1] + dy]);
+    if (kieu === "giao") {
+      b.ong(cong([14, -24], [-2, -46], [-34, -46], [-66, -62]).map(goc_), (q) => 6 * (1 - q) + 0.7, B, { vien: V }); // prettier-ignore
+      return;
+    }
+    if (kieu === "bang") {
+      for (const [u, v, a, c, r] of [
+        [-6, -20, -58, -62, 6],
+        [12, -25, -16, -78, 6.5],
+      ])
+        b.khoi([[u - r, v + 2, 1], [a, c, 1], [u + r, v - 1, 1]].map(goc_), B, { bo: 5, sang: 0.7, vien: V }); // prettier-ignore
+      return;
+    }
     const than = cong([14, -24], [6, -44], [-14, -50], [-34, -86]).map(goc_);
     b.ong(cong([-2, -46], [2, -60], [12, -68], [8, -84]).map(goc_), (q) => 3.1 * (1 - q) + 0.5, B, { vien: V }); // prettier-ignore
     b.ong(cong([-15, -58], [-28, -62], [-40, -58], [-52, -66]).map(goc_), (q) => 2.7 * (1 - q) + 0.5, B, { vien: V }); // prettier-ignore
@@ -289,6 +302,17 @@ export function dauRong(n, x, y, s, P, { goc = 0, lat = 1, ha = 0.6, t = 0 } = {
     const L = hypot(du, dv);
     const [nx, ny] = [-dv / L, du / L];
     const uon = (q, g) => [u + du * q + nx * g, v + dv * q + ny * g];
+    if (kieu === "bang") {
+      const z = 0.86 + 0.14 * sin(t * TAU + i * 2.1);
+      b.khoi([[...uon(0, -r * 0.9), 1], [...uon(z, 0), 1], [...uon(0, r * 0.9), 1]].map(ngua), P.bom, { bo: 5, sang: 0.66, vien: V }); // prettier-ignore
+      continue;
+    }
+    if (kieu === "giao") {
+      // Vây màng: ba tia xoè, mép lõm giữa hai tia.
+      if (i % 3 === 1)
+        b.khoi([[...uon(0, -9), 1], [...uon(0.95, -24 + k), 1], uon(0.62, -9 + k), [...uon(1.05, 2 + k), 1], uon(0.6, 12 + k), [...uon(0.85, 26 + k), 1], [...uon(0, 10), 1]].map(ngua), P.bom, { bo: 9, sang: 0.6, vien: V }); // prettier-ignore
+      continue;
+    }
     const ds = cong([u, v], uon(0.4, 13 + k * 0.4), uon(0.7, -12 + k), uon(1, 9 + k));
     b.ong(ds.map(ngua), (q) => r * (1 - q) ** 0.75 * (0.7 + 0.55 * sin(min(1, q * 1.5) * PI)) + 0.3, P.bom, { vien: V, sang: 0.62 }); // prettier-ignore
   }
