@@ -668,7 +668,11 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
       expect(b[m.id] ?? 0, m.id).toBe(speciesOf(m.id).length * w * CRITTER_SHEET.h * 4);
     expect(b.kiem_trach).toBeGreaterThan(0);
     // và thật sự nằm trong tổng của ca xấu nhất
-    const { mapId, mapOnlyMb } = checkPerfBudget().worstCaseTexture.tiers.mid!;
+    const distDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-sv-")); // CI chạy test khi chưa build
+    fs.mkdirSync(path.join(distDir, "assets"));
+    fs.writeFileSync(path.join(distDir, "assets/index-a.js"), "1");
+    const { mapId, mapOnlyMb } = checkPerfBudget({ distDir }).worstCaseTexture.tiers.mid!;
+    fs.rmSync(distDir, { recursive: true, force: true });
     expect(b[mapId!]).toBeGreaterThan(0);
     const rieng = mapOnlyBytes(ASSETS)[mapId!]!.mid! + b[mapId!]!;
     expect(mapOnlyMb).toBeCloseTo(rieng / 1048576, 2);
