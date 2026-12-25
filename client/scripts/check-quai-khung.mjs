@@ -146,7 +146,7 @@ try {
       async () =>
         Boolean(
           await evalJs(
-            "Boolean(window.__scene && window.__scene.me && window.__scene.me() && window.__scene.state?.monsters)",
+            "Boolean(window.__scene && window.__scene.sys && window.__scene.sys.isActive() && window.__scene.me && window.__scene.me() && window.__scene.state?.monsters)",
           ),
         ),
       60000,
@@ -640,7 +640,10 @@ try {
   const openReal = async (query) => {
     await send("Page.navigate", { url: `${BASE_URL}/?skills=mock&n=2&debug=1${query}` });
     const ok = await waitUntilTrue(
-      async () => Boolean(await evalJs("Boolean(window.__scene?.me?.())")),
+      // `__scene.me()` đúng cả lúc cảnh còn `preload()` (phòng giả có sẵn state), TRƯỚC `create()`: `create` chạy sau gọi `startFollow(me)` kéo camera đi nơi khác, quái đặt quanh `me` rơi ngoài vùng nhìn nên
+      // không bao giờ đổi khung (ca mslash phần 10 đỏ ngẫu nhiên). Chờ cảnh ĐANG CHẠY (`sys.isActive()`: sau `create`) như `check-salon.mjs`.
+      async () =>
+        Boolean(await evalJs("Boolean(window.__scene?.sys?.isActive() && window.__scene?.me?.())")),
       60000,
       100,
     );
@@ -671,13 +674,18 @@ try {
   await waitUntilTrue(async () => (await real()).every(dung), 30000, 100);
   for (const r of await real()) check(dung(r), `${r.k}: vẽ bằng gói thật (${r.tex} / ${r.fr})`);
   await startLog(`r-${kinds[0]}`);
-  await evalJs(
-    `(() => { const sc = window.__scene, e = sc.monsters.get('r-${kinds[0]}'); sc.onFx({ kind: 'mslash', by: 'r-${kinds[0]}', x: e.root.x, y: e.root.y, angle: 0 }); return 1; })()`,
+  // Đòn đánh dài `số khung x ms` THEO GIỜ GAME (~0,5 s), mà giờ game của Phaser chạy theo delta ĐÃ KẸP của khung: khung chậm thì 10 s TƯỜNG chưa chắc đủ. Nên chờ THEO GIỜ GAME: đã thấy khung attack,
+  // hoặc giờ game đã trôi quá 2 s (gấp ~4 lần đòn) mà vẫn không thấy thì mới kết luận hỏng; hạn tường 120 s chỉ để không treo. (Nguyên nhân gốc của lần đỏ ngẫu nhiên 25/12 là điều kiện sẵn sàng của
+  // `openReal`, xem chú thích ở đó, không phải thời gian.)
+  const t0 = await evalJs(
+    `(() => { const sc = window.__scene, e = sc.monsters.get('r-${kinds[0]}'); const t = sc.time.now; sc.onFx({ kind: 'mslash', by: 'r-${kinds[0]}', x: e.root.x, y: e.root.y, angle: 0 }); return t; })()`,
   );
-  check(
-    await waitUntilTrue(() => seen("attack"), 10000, 20),
-    `${kinds[0]}: tin mslash ra khung attack của gói thật`,
+  await waitUntilTrue(
+    async () => (await seen("attack")) || (await evalJs("window.__scene.time.now")) - t0 >= 2000,
+    120000,
+    50,
   );
+  check(await seen("attack"), `${kinds[0]}: tin mslash ra khung attack của gói thật`);
   check(pageErrors === 0, `0 lỗi trang với gói thật (${pageErrors})`);
   await send("Page.navigate", { url: "about:blank" });
   xinGoiThat = 0;
