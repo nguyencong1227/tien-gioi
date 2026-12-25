@@ -1,4 +1,4 @@
-// PHỤ KIỆN 11-14 (ô `accessory`, QUYET_DINH_M3 mục 100.3, #2830): lô ba, CHỜ DUYỆT, CHƯA vào gói game. Bút vẽ (`uon`, `kep`, `khoetThan`...) do `phuKienLayer2` đưa vào.
+// PHỤ KIỆN 11-14 (ô `accessory`, QUYET_DINH_M3 mục 100.3, #2830): lô ba, Đã duyệt 25/12, nằm trong gói game. Bút vẽ (`uon`, `kep`, `khoetThan`...) do `phuKienLayer2` đưa vào.
 // `ve(c)` trả về độ sâu cộng thêm cho lỗ khoét đầu (món nằm sau đầu thì phải lớn hơn độ sâu của món).
 import { lerp, RAMP } from "./layers.mjs";
 

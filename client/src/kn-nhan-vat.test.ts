@@ -1,4 +1,4 @@
-// KHOẢNH KHẮC CỦA NHÂN VẬT (#2895): lên tầng, đột phá, hồn lìa xác, hồi sinh, đầu thai; vẽ ở `client/scripts/hieu-ung/kn.mjs`, CHỈ lên trang duyệt.
+// KHOẢNH KHẮC CỦA NHÂN VẬT (#2895): lên tầng, đột phá, hồn lìa xác, hồi sinh, đầu thai, qua cổng, nhặt đồ hiếm, nhiệm vụ; vẽ ở `client/scripts/hieu-ung/kn.mjs` và `kn-2.mjs`, CHỈ lên trang duyệt.
 // Kiểm: repo khớp bản sinh, khung đổi và tan hết, không cụt mép, không che người, còn đọc được khi thu nửa cỡ (bậc Thấp), và nét nhận dạng từng hình.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -80,6 +80,12 @@ describe("khoảnh khắc của nhân vật: khung chung", () => {
       "hồn lìa xác",
       "hồi sinh",
       "đầu thai",
+      "đi vào cổng",
+      "bước ra khỏi cổng",
+      "nhặt đồ hiếm (tím)",
+      "nhặt đồ hiếm (cam)",
+      "nhận nhiệm vụ",
+      "trả nhiệm vụ",
     ]);
   });
 
@@ -136,7 +142,7 @@ describe("khoảnh khắc của nhân vật: khung chung", () => {
     expect(nua / dem(f, (_c, a) => a > 100)).toBeGreaterThan(0.6);
   });
 
-  it("sáu hình khác dáng nhau", () => {
+  it("các hình khác dáng nhau", () => {
     const N = 32;
     const bong = (ma: string) => {
       const F = moi(ma);
@@ -292,5 +298,120 @@ describe("khoảnh khắc của nhân vật: nét nhận dạng", () => {
     expect(coVanh(6, 0.5, 10)).toBe(6);
     expect(coVanh(6, 0, 10)).toBe(0);
     expect(coVanh(2, 0, 10)).toBeGreaterThanOrEqual(5); // một chỗ nối nằm sau thân người
+  });
+
+  it("KN-07 Đi vào cổng: kén tơ KHÉP dần quanh người, thành khe đứng rồi chụm một điểm", () => {
+    const [nx, ny] = KN["KN-07"]!.neo;
+    const ro: Loc = (_c, a) => a > 150;
+    // bề rộng ở ngang ngực
+    const rong = [1, 2, 3, 4, 5].map((k) => {
+      const X = loc(khung("KN-07", k), (_c, a, _x, y) => a > 200 && Math.abs(y - ny + 44) < 3).map((p) => p[0]); // prettier-ignore
+      return Math.max(...X) - Math.min(...X);
+    });
+    expect(rong[0]!).toBeGreaterThan(44);
+    for (let i = 1; i < 5; i++) expect(rong[i]!).toBeLessThan(rong[i - 1]! - 4);
+    // khe sáng: chiều cao cột giữa ngắn lại
+    const cot = [5, 6].map((k) => dem(khung("KN-07", k), (c, a, x, y) => ro(c, a, x, y) && Math.floor(nx) === x)); // prettier-ignore
+    expect(cot[0]!).toBeGreaterThan(55);
+    expect(cot[1]!).toBeLessThan(cot[0]! / 2);
+    expect(cot[1]!).toBeGreaterThan(8);
+  });
+
+  it("KN-08 Bước ra: từ một khe, hai vạt màn VÉN sang hai bên, lòng cửa trống cho người, gợn lan trước chân", () => {
+    const [nx, ny] = KN["KN-08"]!.neo;
+    // mép trong của màn ở gần gấu, từng bên
+    const mep = (k: number, s: number) =>
+      Math.min(...loc(khung("KN-08", k), ([r, g, b], a, x, y) => a > 180 && r > 240 && g > 240 && b > 240 && y > ny - 24 && y < ny - 14 && (x + 0.5 - nx) * s > 0).map(([x]) => Math.abs(x + 0.5 - nx))); // prettier-ignore
+    expect(mep(0, 1)).toBeLessThan(3);
+    for (const s of [-1, 1]) {
+      const M = [1, 2, 3, 4].map((k) => mep(k, s));
+      for (let i = 1; i < 4; i++) expect(M[i]!).toBeGreaterThan(M[i - 1]! + 3);
+      expect(M[3]!).toBeGreaterThan(24);
+    }
+    expect(dem(khung("KN-08", 4), (_c, a, x, y) => a > 60 && Math.abs(x + 0.5 - nx) < 15 && y > ny - 48 && y < ny - 6)).toBe(0); // prettier-ignore
+    const gon = [2, 3, 4].map((k) => Math.max(...loc(khung("KN-08", k), (_c, a, x) => a > 60 && Math.abs(x - nx) < 3).map((p) => p[1]))); // prettier-ignore
+    for (let i = 1; i < 3; i++) expect(gon[i]!).toBeGreaterThan(gon[i - 1]!);
+    expect(gon[2]!).toBeGreaterThan(ny + 6);
+  });
+
+  it("KN-09 Đồ tím: tinh thạch đi từ mặt đất LÊN trên đầu, loé BỐN cánh rồi rã", () => {
+    const [nx, ny] = KN["KN-09"]!.neo;
+    const tim: Loc = ([r, g, b], a) => a > 200 && b > 180 && r > 120 && g < 90;
+    const y = [0, 1, 2, 3, 4].map((k) => {
+      const P = loc(khung("KN-09", k), tim).map((p) => p[1]);
+      return P.reduce((a, b) => a + b, 0) / P.length;
+    });
+    expect(y[0]!).toBeGreaterThan(ny - 10);
+    for (let i = 1; i < 5; i++) expect(y[i]!).toBeLessThan(y[i - 1]! - 5);
+    expect(y[4]!).toBeLessThan(ny - 54);
+    expect(quangVong(khung("KN-09", 5), nx + 0.5, ny - 61.5, 12, (_c, a) => a > 150)).toBe(4);
+    expect(
+      [5, 6, 7].map(
+        (k) => dem(khung("KN-09", k), ([r, g, b], a) => a > 200 && r < 60 && g < 40 && b < 90) > 20,
+      ),
+    ).toEqual([true, false, false]);
+  });
+
+  it("KN-10 Đồ cam: bảo châu lên đỉnh đầu, quạt hào quang nở ở nửa trên, hai dải lụa hai bên; rộng gấp rưỡi bậc tím", () => {
+    const [nx, ny] = KN["KN-10"]!.neo;
+    const vien: Loc = ([r, g, b], a) => a > 240 && r < 80 && g < 40 && b < 20; // viền châu
+    const y = [0, 1, 2, 3, 4].map((k) => cao(khung("KN-10", k), vien));
+    for (let i = 1; i < 5; i++) expect(y[i]!).toBeLessThan(y[i - 1]! - 3);
+    expect(y[4]!).toBeLessThan(ny - 70);
+    // tia: mười một, trừ tia giữa nằm sau bảo châu
+    const cam: Loc = ([r, , b], a, _x, v) => a > 150 && r > 140 && b < 130 && v < ny - 27;
+    expect(quangVong(khung("KN-10", 5), nx, ny - 30, 30, cam)).toBe(11);
+    expect(dem(khung("KN-10", 2), (c, a, x, v) => cam(c, a, x, v) && x < nx - 12)).toBe(0);
+    const lua: Loc = ([r, g], a, _x, v) => a > 200 && r > 245 && g > 225 && v > ny - 27 && v < ny - 4; // prettier-ignore
+    for (const s of [-1, 1]) {
+      const xa = (k: number) => Math.max(0, ...loc(khung("KN-10", k), (c, a, x, v) => lua(c, a, x, v) && (x - nx) * s > 12).map(([x]) => Math.abs(x - nx))); // prettier-ignore
+      expect(xa(6)).toBeGreaterThan(40);
+      expect(xa(4)).toBeLessThan(xa(6) - 10);
+    }
+    const rong = (ma: string) => {
+      const X = moi(ma).flatMap((f) => loc(f, (_c, a) => a > 150).map((p) => p[0] - KN[ma]!.neo[0])); // prettier-ignore
+      return Math.max(...X) - Math.min(...X);
+    };
+    expect(rong("KN-10")).toBeGreaterThan(rong("KN-09") * 1.5);
+  });
+
+  it("KN-11 Nhận nhiệm vụ: cuộn trục MỞ NGANG trên đầu, nét mực hiện dần, cuộn lại rồi bay vào ngực", () => {
+    const [nx, ny] = KN["KN-11"]!.neo;
+    const giay: Loc = ([r, g, b], a) => a > 240 && r === 0xff && g === 0xf4 && b === 0xd8;
+    const rong = [1, 2, 3, 5].map((k) => {
+      const X = loc(khung("KN-11", k), giay).map((p) => p[0]);
+      return Math.max(...X) - Math.min(...X);
+    });
+    expect(rong[1]!).toBeGreaterThan(rong[0]! + 12);
+    expect(rong[2]!).toBeGreaterThan(rong[1]! + 3);
+    expect(rong[3]!).toBeLessThan(rong[2]! / 2);
+    const muc = [1, 2, 3, 4].map((k) => dem(khung("KN-11", k), ([r, g, b], a) => a > 200 && r === 0x58 && g === 0x48 && b === 0x38)); // prettier-ignore
+    expect(muc[0]).toBe(0);
+    for (let i = 1; i < 4; i++) expect(muc[i]!).toBeGreaterThan(muc[i - 1]! + 8);
+    // tờ giấy ở hẳn trên đầu; hai khung cuối đốm sáng xuống ngực
+    expect(Math.max(...loc(khung("KN-11", 3), (_c, a) => a > 150).map((p) => p[1]))).toBeLessThan(ny - 46); // prettier-ignore
+    const day = [5, 6, 7].map((k) => Math.max(...loc(khung("KN-11", k), (_c, a, x) => a > 60 && Math.abs(x - nx) < 3).map((p) => p[1]))); // prettier-ignore
+    expect(day[1]!).toBeGreaterThan(day[0]! + 4);
+    expect(day[2]!).toBeGreaterThan(day[1]! + 10);
+  });
+
+  it("KN-12 Trả nhiệm vụ: ấn son ĐÓNG xuống rồi nhấc, để lại dấu đỏ có nét đánh dấu trắng; tờ trục tan thành sao", () => {
+    const [nx, ny] = KN["KN-12"]!.neo;
+    const y0 = ny - 66;
+    const num: Loc = ([r, g, b], a) => a > 200 && r === 0xff && g === 0x88 && b === 0x68; // mặt trên đế ấn
+    const n = [0, 1, 2, 3].map((k) => cao(khung("KN-12", k), num));
+    expect(n[1]!).toBeGreaterThan(n[0]! + 5);
+    expect(n[2]!).toBeGreaterThan(n[1]! + 12);
+    expect(n[3]!).toBeLessThan(n[2]! - 12);
+    const trongO = (g: Loc) => (k: number) => dem(khung("KN-12", k), (c, a, x, y) => g(c, a, x, y) && Math.abs(x + 0.5 - nx) < 6 && Math.abs(y + 0.5 - y0 - 4) < 6); // prettier-ignore
+    const son = trongO(([r, g, b], a) => a > 200 && r > 200 && g < 80 && b < 70);
+    const trang = trongO(([r, g, b], a) => a > 200 && r > 250 && g > 240 && b > 225);
+    expect([son(1), trang(1)]).toEqual([0, 0]); // chưa đóng thì tờ còn trơn
+    for (const k of [3, 4, 5]) {
+      expect(son(k)).toBeGreaterThan(70);
+      expect(trang(k)).toBeGreaterThan(12);
+    }
+    expect(son(6)).toBe(0);
+    expect(dem(khung("KN-12", 6), ([r, g], a) => a > 150 && r > 240 && g > 190)).toBeGreaterThan(30); // prettier-ignore
   });
 });

@@ -1,4 +1,4 @@
-// PHỤ KIỆN 7-10 (ô `accessory`, QUYET_DINH_M3 mục 100.3, #2830): lô hai, CHỜ DUYỆT, CHƯA vào gói game. Cùng lưới khung và cùng vị trí lớp với `phu-kien.mjs`
+// PHỤ KIỆN 7-10 (ô `accessory`, QUYET_DINH_M3 mục 100.3, #2830): lô hai, Đã duyệt 25/12, nằm trong gói game. Cùng lưới khung và cùng vị trí lớp với `phu-kien.mjs`
 // (ngay DƯỚI `hairFront`), nên món nằm SAU lưng (cánh, đuôi) tự khoét chỗ thân, tay áo và đầu thay vì cần thêm một lớp phía sau.
 import { khungNet, drawHead, HOLE, Layer, lerp, RAMP } from "./layers.mjs";
 import { PHU_KIEN_3 } from "./phu-kien-3.mjs";
