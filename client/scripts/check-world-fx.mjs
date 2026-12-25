@@ -15,7 +15,8 @@
  * - Mình nhặt đồ: nổ hạt nhặt đồ (loot-pickup 8);
  * - Đồ biến mất mà mình không nhặt: không nổ hạt nhặt đồ;
  * - Món khác id biến mất khi đang nhặt món C: không nổ hạt cho món khác; món C biến mất: có hạt;
- * - Cổng xoáy: đốm sáng liên tục và điểm ảnh thật trên canvas khác ảnh nền chặn phát;
+ * - Cổng khi KHÔNG tải được tờ cổng của vùng: đốm sáng xoáy liên tục và điểm ảnh thật trên canvas khác ảnh nền chặn phát;
+ * - Cổng khi có tờ cổng (#2990): hình cổng hiện trên canvas, đổi khung, và không phát đốm xoáy cũ nữa (#3010);
  * - Hạt sống không vượt trần ngân sách hiệu ứng;
  * - 0 lỗi JS trên trang ở cả hai khung nhìn (1280x720 và 844x390).
  *
@@ -75,8 +76,16 @@ const MIMES = {
   ".woff2": "font/woff2",
 };
 
+/** Đang giả lỗi tải tờ cổng (`/assets/cong/`): game phải giữ hình tròn + đốm xoáy. */
+let blockPortalArt = true;
+
 const server = http.createServer((req, res) => {
   const p = (req.url || "/").split("?")[0];
+  if (blockPortalArt && p.startsWith("/assets/cong/")) {
+    res.writeHead(404);
+    res.end();
+    return;
+  }
   let rel = p === "/" ? "index.html" : p.replace(/^\//, "");
   let f = path.join(DIST, rel);
   if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) {
@@ -190,6 +199,9 @@ try {
 
   await send("Runtime.enable");
   await send("Page.enable");
+  await send("Network.enable");
+  await send("Network.setCacheDisabled", { cacheDisabled: true });
+  await send("Network.setBypassServiceWorker", { bypass: true });
 
   if (slowMs > 0) {
     await send("Page.addScriptToEvaluateOnNewDocument", {
@@ -218,6 +230,7 @@ try {
     // ở khung nhìn thứ hai (cùng URL trên cùng tab), `Page.navigate` trả về trước khi tài liệu cũ
     // bị huỷ, nên `until(window.__scene ...)` có thể thoát sớm trên trang cũ rồi chết ở `window.__fx.clear()`
     // khi trang mới vừa đổi ngữ cảnh (FLAKY nightly 51205866547, Shard 4).
+    blockPortalArt = true;
     await evalJs("window.__navMark = 1; 1");
     const loaded = waitEvent("Page.loadEventFired", 30000);
     await send("Page.navigate", { url: `${BASE_URL}/?duel=mock&debug=1` });
@@ -484,6 +497,8 @@ try {
       await frames(10);
     }
 
+    // Dấu nhiệm vụ, quầng đồ rơi (#2941) là hoạt ảnh chạy mãi: dừng hết để nền chỉ còn hạt thay đổi (không dừng thì nhiễu ~300 điểm ảnh, che mất hạt)
+    await evalJs("window.__scene.anims.pauseAll(); 1");
     // Chờ nền đứng yên: lấy cặp ảnh cách nhau 20 khung hình (~0.3-0.4 s), lặp tối đa 4 lần cho tới khi nhiễu = 0
     let noise = Infinity;
     for (let k = 0; k < 4 && noise !== 0; k++) {
@@ -564,6 +579,50 @@ try {
       console.log(`    (đã chụp ${SHOT_PATH})`);
       await delLoot("l-shot");
     }
+
+    // 4b) Có tờ cổng của vùng: dựng lại bản đồ để game tải tờ thật, cổng thay hình tròn và tự quay, đốm xoáy cũ tắt
+    check(
+      (await evalJs("window.__scene.portalArt")) === "",
+      `[${vp.name}] tờ cổng không tải được: giữ hình tròn (điều kiện của ca trên)`,
+    );
+    blockPortalArt = false;
+    await clearFx();
+    await evalJs(`(() => {
+      window.__scene.anims.resumeAll();
+      const sc = window.__scene, f = window.__fx, o = f.play.bind(f);
+      window.__swirls = 0;
+      f.play = (id, x, y, op) => {
+        if (id === "portal-swirl") window.__swirls++;
+        return o(id, x, y, op);
+      };
+      sc.buildMapVisuals();
+      sc.portalFxAt.clear();
+      return 1;
+    })()`);
+    const gate = "window.__scene.portalVisuals.find((o) => o.texture?.key.startsWith('cong:'))";
+    await until(`Boolean(${gate})`, 15000);
+    await evalJs("window.__swirls = 0; 1");
+    const first = await evalJs(`String(${gate}.frame.name)`);
+    await until(`String(${gate}.frame.name) !== ${JSON.stringify(first)}`, 10000);
+    check(true, `[${vp.name}] có tờ cổng: hình cổng đổi khung`);
+    await frames(60);
+    const swirls = await evalJs("window.__swirls");
+    check(swirls === 0, `[${vp.name}] có tờ cổng: không phát đốm xoáy cũ (${swirls} lần)`);
+    await evalJs("window.__scene.anims.pauseAll(); 1");
+    await frames(2);
+    await snap("g1");
+    await evalJs(`${gate}.setVisible(false); 1`);
+    await frames(2);
+    await snap("g2");
+    await frames(4);
+    await snap("g3");
+    const [drawn, gateNoise] = [await diff("g1", "g2"), await diff("g2", "g3")];
+    check(
+      drawn - gateNoise > 400,
+      `[${vp.name}] có tờ cổng: hình cổng chiếm ${drawn} điểm ảnh trên canvas (nhiễu ${gateNoise})`,
+    );
+
+    await evalJs("window.__scene.anims.resumeAll(); 1");
 
     // 5) Chặn tiết kiệm: hạt sống không vượt trần ngân sách
     check(

@@ -21,6 +21,7 @@ import { TelegraphLayer } from "../gfx/fx/telegraph-layer";
 import { WARN_MAX_MS } from "../gfx/fx/telegraph";
 import { PBoltLayer } from "../gfx/fx/pbolt-layer";
 import { WindupLayer, type WindupWatchResult } from "../gfx/fx/windup-layer";
+import { headClear } from "../gfx/fx/head-clear";
 import { PersistLayer, type PersistAnchor } from "../gfx/fx/persist-layer";
 import { browserHuIoDeps, createHuTextureIo } from "../gfx/fx/hu-io";
 import { HuLayer } from "../gfx/fx/hu-layer";
@@ -157,7 +158,7 @@ import {
   privateTilesetUrl,
   tilesetKeyFor,
 } from "../gfx/private-tileset";
-import { groundHalf, groundIdOf, groundWanted, wavesWanted } from "../gfx/ground/ground-gate";
+import { groundHalf, groundWanted, wavesWanted } from "../gfx/ground/ground-gate";
 import type { GroundLayer } from "../gfx/ground/ground-layer";
 import { kyCanhWanted } from "../gfx/ky-canh/ky-canh-gate";
 import type { KyCanhLayer } from "../gfx/ky-canh/ky-canh-layer";
@@ -1752,7 +1753,7 @@ export class WorldScene extends Phaser.Scene {
           .setDepth(s.y),
       );
     }
-    this.startGround(groundIdOf(id, mapArtId(id)));
+    this.startGround(mapArtId(id), id);
     this.startKyCanh(id);
     this.buildOccluders();
     this.startScenery();
@@ -1760,8 +1761,8 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /** Nền tự nhiên (mục 100): tải chunk vẽ nền khi vùng này dùng, rồi dựng lớp mảnh. Tải lỗi / vùng chưa có bảng màu thì giữ lớp ô nền như cũ. */
-  private startGround(groundId: string) {
-    if (!groundWanted(window.location.search, groundId)) return;
+  private startGround(groundId: string, mapId: string) {
+    if (!groundWanted(window.location.search, groundId, mapId)) return;
     const seq = ++this.groundSeq;
     void import("../gfx/ground/ground-pack")
       .then(({ createGround }) => {
@@ -6327,7 +6328,9 @@ export class WorldScene extends Phaser.Scene {
   private fxSlash(x: number, y: number, angle: number, color: number, scale = 1, mine = false) {
     const g = this.slashPool.pop() ?? this.add.graphics();
     g.clear();
-    g.setPosition(x, y - 8)
+    // nhìn LÊN thì vệt nâng thêm `headClear` để nằm trước mặt, trên đầu (mục 106.4)
+    const nang = headClear(angle);
+    g.setPosition(x, y - 8 - nang)
       .setDepth(y + 1)
       .setAlpha(1)
       .setScale(1)
@@ -6347,7 +6350,7 @@ export class WorldScene extends Phaser.Scene {
       this.playFxPoints(
         planSlashEdges(
           x,
-          y,
+          y - nang,
           angle,
           SKILLS.slash.range,
           SKILLS.slash.arc,

@@ -4,6 +4,7 @@ import { MAPS, getMap, isDungeonMap } from "@tien-gioi/shared";
 import {
   LEAK_CHURN_PLAN,
   LEAK_LAZY_TEXTURES,
+  LEAK_POOL_LIMITS,
   LEAK_TEXTURE_SETTLE,
   NAMED_TEXTURES_JS,
   missingTexturesJs,
@@ -15,6 +16,8 @@ import {
   readAvatarDefault,
   rebuildMapExpr,
 } from "./leak-test.mjs";
+import { FX_MAX_EMITTERS } from "../src/gfx/fx/fx-scale";
+import { HU_POOL_MAX } from "../src/gfx/fx/hu-layer";
 import { AVATAR_LAYERS_DEFAULT, parseAvatarLayers } from "../src/gfx/avatar/avatar-flag";
 
 describe("evaluateLeakResults (kiểm tra rò rỉ tài nguyên client)", () => {
@@ -112,6 +115,19 @@ describe("evaluateLeakResults (kiểm tra rò rỉ tài nguyên client)", () => 
 
     expect(result.ok).toBe(false);
     expect(result.errors.some((e) => e.includes("Rò rỉ Pool chữ bay"))).toBe(true);
+  });
+
+  it("kho sprite chiêu và emitter lớn dần tới đỉnh rồi đứng: không phải rò rỉ (#3010); rơi khỏi kho hoặc vượt trần thì đỏ", () => {
+    expect(LEAK_POOL_LIMITS).toEqual({ huSprites: HU_POOL_MAX, fxEmitters: FX_MAX_EMITTERS });
+    const m = { textures: 9, gameObjects: 183, bitmapTexts: 7, heapBytes: 1048576 };
+    const initial = { ...m, huSprites: 3, fxEmitters: 71 };
+    const danh = (o: object) =>
+      evaluateLeakResults({ initial, final: { ...initial, ...o } }).errors.join();
+    expect(danh({ gameObjects: 186, huSprites: 5, fxEmitters: 72 })).toBe("");
+    // cảnh có thêm ba đối tượng mà kho không giữ
+    expect(danh({ gameObjects: 186 })).toMatch(/GameObjects cơ sở.*\+3/);
+    expect(danh({ gameObjects: 205, huSprites: 25 })).toContain("kho huSprites");
+    expect(danh({ gameObjects: 209, fxEmitters: 97 })).toContain("kho fxEmitters");
   });
 
   it("ĐỘT BIẾN: phát hiện rò rỉ bộ nhớ JS Heap khi tăng trưởng > maxHeapGrowthPercent", () => {
