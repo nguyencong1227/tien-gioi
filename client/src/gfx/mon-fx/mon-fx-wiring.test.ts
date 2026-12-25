@@ -31,7 +31,7 @@ describe("canh nối mã: hình đòn quái thường ở WorldScene.ts (#2942)"
 
   it("chạy mỗi khung, dọn khi đổi bản đồ, và chỉ gỡ texture SAU khi đã dọn hình đang dùng", () => {
     expect(body("stepTransientFx")).toContain("\n    this.melee.update(now);");
-    expect(src).toMatch(/\n {4}this\.pbolts\.clear\(\);\n {4}this\.melee\.clear\(\);/);
+    expect(src).toMatch(/\n {4}this\.melee\.clear\(\);\n {4}this\.telegraphs\.clear\(\);/);
     expect(src).toMatch(/\n {4}this\.attachRoom\(room\);\n {4}this\.monFx\.release\(\);/);
   });
 });

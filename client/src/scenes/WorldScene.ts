@@ -3845,9 +3845,9 @@ export class WorldScene extends Phaser.Scene {
       this.slashPool.push(it.g);
     }
     this.activeSlashes.length = 0;
+    this.melee.clear();
     this.telegraphs.clear();
     this.pbolts.clear();
-    this.melee.clear();
     this.windups.clear();
     this.persists.clear();
     this.hu.clear();
@@ -6048,9 +6048,9 @@ export class WorldScene extends Phaser.Scene {
 
   private stepTransientFx(now: number) {
     // 0. Báo trước đòn + đạn của quái: vẽ lại theo đồng hồ cảnh (vị trí đạn tính từ lúc bắn, không từ khung)
+    this.melee.update(now);
     this.telegraphs.update(now);
     this.pbolts.update(now);
-    this.melee.update(now);
     this.windups.update(now);
     this.persists.update(now);
     this.hu.update(now);
