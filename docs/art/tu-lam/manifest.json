@@ -4336,6 +4336,144 @@
         }
       ]
     },
+    "KN-01": {
+      "doi_tuong": "Khoảnh khắc: lên tầng",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KN-01/T.png",
+          "chu_thich": "Khoảnh khắc: lên tầng: hai dải chân khí xoắn ốc từ chân lên đỉnh đầu, vòng sáng đi lên cùng rồi nở thành bảy tia",
+          "co_goc": [72, 108],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 80,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KN-02": {
+      "doi_tuong": "Khoảnh khắc: đột phá thành công",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KN-02/T.png",
+          "chu_thich": "Khoảnh khắc: đột phá thành công: linh khí tụ về đan điền rồi bừng nổ, đài sen vàng nở dưới chân, vầng đạo sau đầu, hai cột sáng kẹp hai bên",
+          "co_goc": [120, 148],
+          "so_khung": 9,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 9,
+              "ms": 110,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KN-03": {
+      "doi_tuong": "Khoảnh khắc: đột phá thất bại",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KN-03/T.png",
+          "chu_thich": "Khoảnh khắc: đột phá thất bại: vầng đạo và đài sen vừa chớm thì ngả tím, nghịch khí đánh vào, vầng đạo vỡ sáu mảnh rơi, cánh sen rụng",
+          "co_goc": [104, 120],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 100,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KN-04": {
+      "doi_tuong": "Khoảnh khắc: hồn lìa xác",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KN-04/T.png",
+          "chu_thich": "Khoảnh khắc: hồn lìa xác: từ người nằm, bóng hồn áo dài tách ra bay lên, sợi hồn nối với xác căng ra rồi đứt",
+          "co_goc": [80, 116],
+          "so_khung": 9,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 9,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KN-05": {
+      "doi_tuong": "Khoảnh khắc: hồi sinh",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KN-05/T.png",
+          "chu_thich": "Khoảnh khắc: hồi sinh: giọt sinh khí ngọc bích rơi xuống chân, gợn ba vòng nước, tám chồi non mọc hai bên rồi hoá đốm sáng",
+          "co_goc": [92, 116],
+          "so_khung": 9,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 9,
+              "ms": 100,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KN-06": {
+      "doi_tuong": "Khoảnh khắc: đầu thai",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KN-06/T.png",
+          "chu_thich": "Khoảnh khắc: đầu thai: bánh xe luân hồi sáu nan sáu màu quay sau lưng rồi vỡ thành cánh hoa, người bước ra từ giữa",
+          "co_goc": [116, 124],
+          "so_khung": 9,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 9,
+              "ms": 110,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "KT-01": {
       "doi_tuong": "Họ Xà: xuất hiện",
       "nhom": "T",
