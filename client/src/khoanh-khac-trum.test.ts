@@ -123,7 +123,18 @@ describe("khoảnh khắc của trùm", () => {
   });
 
   it("xuất hiện: dựng cao từ đất, cuối lượt chỗ thân trùm trống để thấy trùm", () => {
-    for (const ma of ["KT-01", "KT-04", "KT-07", "KT-10", "KT-13", "KT-16", "KT-19", "KT-22"]) {
+    for (const ma of [
+      "KT-01",
+      "KT-04",
+      "KT-07",
+      "KT-10",
+      "KT-13",
+      "KT-16",
+      "KT-19",
+      "KT-22",
+      "KT-25",
+      "KT-28",
+    ]) {
       const F = khung.get(ma)!;
       // họ Sói mở bằng trăng, họ Viên bằng đá rơi: hai tờ này không dựng từ đất
       if (ma !== "KT-07" && ma !== "KT-16") {
@@ -136,7 +147,7 @@ describe("khoảnh khắc của trùm", () => {
   });
 
   it("chuyển pha: trùm còn sống nên thân không bị che kín ở khung nào", () => {
-    for (const ma of ["KT-02", "KT-05", "KT-08", "KT-11", "KT-17", "KT-20", "KT-23"])
+    for (const ma of ["KT-02", "KT-05", "KT-08", "KT-11", "KT-17", "KT-20", "KT-23", "KT-29"])
       khung.get(ma)!.forEach((f, k) => {
         expect(phu(f, 50, 60, 102, 118) / (52 * 58), `${ma} khung ${k}`).toBeLessThan(0.7);
       });
@@ -191,8 +202,8 @@ describe("khoảnh khắc của trùm", () => {
   });
 
   it("họ Hồ chuyển pha: vẽ SAU LƯNG (che kín thân nếu vẽ trước), đủ chín chót đuôi bạc tách nhau", () => {
-    expect(MA.filter((ma) => KHOANH_KHAC[ma]!.lop === "sau")).toEqual(["KT-14"]);
-    expect(KHOANH_KHAC["KT-14"]!.chu_thich).toContain("SAU LƯNG");
+    expect(MA.filter((ma) => KHOANH_KHAC[ma]!.lop === "sau")).toEqual(["KT-14", "KT-26"]);
+    for (const ma of ["KT-14", "KT-26"]) expect(KHOANH_KHAC[ma]!.chu_thich).toContain("SAU LƯNG");
     const f = khung.get("KT-14")![3]!;
     // đi theo cung quanh gốc đuôi, đếm đoạn trắng bạc
     let [so, truoc] = [0, false];
@@ -344,6 +355,68 @@ describe("khoảnh khắc của trùm", () => {
     };
     expect(xa(2)).toBeGreaterThan(10);
     expect(xa(5)).toBeGreaterThan(xa(2) + 15);
+  });
+
+  /** Số điểm thoả `loc(r, g, b, a)` trong ô [x0, x1) x [y0, y1). */
+  const dem = (
+    f: Khung,
+    loc: (r: number, g: number, b: number, a: number) => boolean,
+    x0 = 0,
+    y0 = 0,
+    x1 = 152,
+    y1 = 156,
+  ) => {
+    let n = 0;
+    for (let y = y0; y < y1; y++)
+      for (let x = x0; x < x1; x++) {
+        const i = (y * f.w + x) * 4;
+        if (loc(f.data[i]!, f.data[i + 1]!, f.data[i + 2]!, f.data[i + 3]!)) n++;
+      }
+    return n;
+  };
+
+  it("họ Huyết Ma chuyển pha: cánh bung rộng rồi VỖ xuống, vòng gai chỉ có sau nhịp vỗ", () => {
+    const F = khung.get("KT-26")!;
+    const d = dinh("KT-26");
+    expect(d[0]! - d[2]!).toBeGreaterThan(5);
+    expect(d[4]! - d[3]!).toBeGreaterThan(10);
+    expect(phu(F[3]!, 0, 124, 152, 156)).toBeLessThan(40);
+    expect(phu(F[5]!, 0, 124, 152, 156)).toBeGreaterThan(200);
+  });
+
+  it("gục họ Huyết Ma: oan hồn bay lên dần, ao máu loang ra rồi co lại hết", () => {
+    const F = khung.get("KT-27")!;
+    const hon = (r: number, g: number, b: number, a: number) => a > 200 && g > r + 15 && b > r + 5;
+    const mau = (r: number, g: number, _b: number, a: number) => a > 150 && r > g + 60;
+    const cao = [1, 3, 5].map((k) => {
+      for (let y = 0; y < 156; y++) if (dem(F[k]!, hon, 0, y, 152, y + 1) >= 3) return y;
+      return 156;
+    });
+    expect(cao[0]! - cao[1]!).toBeGreaterThan(20);
+    expect(cao[1]! - cao[2]!).toBeGreaterThan(15);
+    expect(dem(F[2]!, mau)).toBeGreaterThan(dem(F[0]!, mau) * 2);
+    expect(dem(F[6]!, mau)).toBeLessThan(dem(F[2]!, mau) * 0.15);
+  });
+
+  it("họ Chiến Hồn chuyển pha: đủ TÁM âm binh, thương dựng rồi đâm ngang", () => {
+    const F = khung.get("KT-29")!;
+    const matNa = (r: number, g: number, b: number, a: number) =>
+      a > 200 && r < 45 && g < 60 && b > 80 && b < 105;
+    expect(cum(F[2]!, 12, matNa)).toBe(8);
+    expect(phu(F[3]!, 0, 50, 30, 78)).toBeGreaterThan(40);
+    expect(phu(F[4]!, 0, 50, 30, 78)).toBeLessThan(phu(F[3]!, 0, 50, 30, 78) * 0.3);
+  });
+
+  it("gục họ Chiến Hồn: cờ cháy ngược từ đuôi về cán tới hết, kiếm mộ còn cắm lại", () => {
+    const F = khung.get("KT-30")!;
+    const vai = (r: number, g: number, b: number, a: number) =>
+      a > 200 && r > 95 && g < 66 && b < 75;
+    const co = [2, 3, 4, 5, 6].map((k) => dem(F[k]!, vai, 45, 14, 140, 74));
+    for (let i = 1; i < 4; i++) expect(co[i]!).toBeLessThan(co[i - 1]!);
+    expect(co[4]).toBe(0);
+    expect(dem(F[4]!, vai, 45, 14, 76, 74)).toBeGreaterThan(300); // nửa gần cán còn khi nửa đuôi đã cháy
+    expect(dem(F[4]!, vai, 105, 14, 140, 74)).toBe(0);
+    expect(phu(F[6]!, 100, 80, 120, 130)).toBeGreaterThan(250);
   });
 
   it("bảng loại quái -> họ: mọi trùm trong BOSSES có đúng một chỗ, mã tờ đúng họ đúng thứ tự", () => {

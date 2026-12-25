@@ -3,6 +3,7 @@
 // Khung 152x156, NEO chân trùm tại (76, 122), vẽ cho trùm cao ~64-80 px; trùm to hơn thì game phóng theo cỡ thân. Tất định.
 import { bam, cong, cung, dan, doi, em, gay, giot, kep, khuc, mang, net } from "./but.mjs";
 import { CAO, daVun, moi, muc, NEO, nut, RONG, than, vay } from "./kk-but.mjs";
+import { KHOANH_KHAC_NGUOI } from "./khoanh-khac-nguoi.mjs";
 import { KHOANH_KHAC_THU } from "./khoanh-khac-thu.mjs";
 import { KHOANH_KHAC_THU_2 } from "./khoanh-khac-thu-2.mjs";
 import { KHOANH_KHAC_THU_3 } from "./khoanh-khac-thu-3.mjs";
@@ -791,4 +792,5 @@ export const KHOANH_KHAC = {
   ...KHOANH_KHAC_THU,
   ...KHOANH_KHAC_THU_2,
   ...KHOANH_KHAC_THU_3,
+  ...KHOANH_KHAC_NGUOI,
 };

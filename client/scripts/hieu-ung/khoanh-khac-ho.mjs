@@ -77,18 +77,32 @@ export const HO_TRUM = {
       hat_hoang_thu_lang: { than: [120, 97], phong: 1.5 },
     },
   },
+  huyet_ma: {
+    ten: "Họ Huyết Ma",
+    the: ["KT-25", "KT-26", "KT-27"],
+    lo_dien: 4,
+    trum: {
+      huyet_hai_lao_ma: { than: [64, 49], phong: 1 },
+      huyet_ma_ho_phap: { than: [58, 68], phong: 1 },
+    },
+  },
+  chien_hon: {
+    ten: "Họ Chiến Hồn",
+    the: ["KT-28", "KT-29", "KT-30"],
+    lo_dien: 4,
+    trum: {
+      co_chien_khoi_tuong: { than: [62, 94], phong: 1 },
+      doan_thien_chien_hon: { than: [46, 94], phong: 1 },
+      van_kiem_oan_hon: { than: [90, 107], phong: 1.5 },
+      ngu_to_tan_tran: { than: [130, 100], phong: 1.5 },
+    },
+  },
 };
 
-/** Trùm chưa có tờ khoảnh khắc (lô 5 và lô 6): game giữ cách hiện nay. */
+/** Trùm chưa có tờ khoảnh khắc (lô 6): game giữ cách hiện nay. */
 export const TRUM_CHUA_CO = [
   "thien_han_vuong",
   "yeu_vuong",
-  "huyet_hai_lao_ma",
-  "huyet_ma_ho_phap",
-  "co_chien_khoi_tuong",
-  "doan_thien_chien_hon",
-  "van_kiem_oan_hon",
-  "ngu_to_tan_tran",
   "tan_bang_lao_to",
   "tan_hon_yeu_hoang",
 ];
