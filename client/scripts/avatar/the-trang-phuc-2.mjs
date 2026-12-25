@@ -42,8 +42,8 @@ const TA = {
     6: "nền đen, lửa bốc từ gấu, tàn lửa bay trên lưng, cổ dựng",
   },
   HAI: {
-    10: "hài lụa mũi cong, hoa thêu ở mu",
-    11: "ống bó, đôi cánh trắng nhỏ ở cổ chân",
+    10: "lụa hồng trầm, một bông thêu ở mu, mũi cong",
+    11: "ống bó xanh, đôi cánh nhỏ ép sát cổ chân",
   },
 };
 

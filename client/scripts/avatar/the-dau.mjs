@@ -103,6 +103,9 @@ export function theDau() {
   ];
 }
 
+/** Hài vẽ lại theo mục 106 điểm 6: thẻ kèm bản v1 (`hien-tai.png`, ảnh tĩnh, không sinh lại) để so trước | sau. */
+const HAI_TRUOC = "bản v1 bị chê: bàn chân to, mũi sáng chìa hai bên";
+const HAI_CU = /^HAI-(0[4-9]|1[0-7])$/;
 /** Ghi các thẻ `{ ma, doi_tuong, khung, chu_thich }` vào thư mục trang duyệt, giữ nguyên mọi mã khác của manifest. */
 export function ghiThe(dir, ds, ngay) {
   const file = path.join(dir, "manifest.json");
@@ -115,10 +118,13 @@ export function ghiThe(dir, ds, ngay) {
     manifest.ma[t.ma] = {
       doi_tuong: t.doi_tuong,
       nhom: "NV",
+      ...(HAI_CU.test(t.ma) && {
+        hien_tai: { anh: `${t.ma}/hien-tai.png`, chu_thich: HAI_TRUOC },
+      }),
       phuong_an: [
         {
           chu: "T",
-          ten: "tự làm v1",
+          ten: HAI_CU.test(t.ma) ? "vẽ lại, gọn" : "tự làm v1",
           anh: `${t.ma}/T.png`,
           chu_thich: t.chu_thich,
           co_goc: [t.khung[0].w, t.khung[0].h],
