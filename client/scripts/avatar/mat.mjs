@@ -192,6 +192,7 @@ export function matTile(S, dir, nham = 0, ma = 1) {
       day: cao ? 2 : 1,
       nham: !!nham,
       ngang: dir === "right",
+      cheo,
       ox: T.ox + truc,
       /** Nửa bề rộng mặt (px) ở hàng `v`: nét phủ rộng dựa vào đây để không lọt ra ngoài mặt. */
       nua: (v) => (headHalf(R, v + 0.5) < 0 ? -1 : headHalf(R, v + 0.5) + truc),

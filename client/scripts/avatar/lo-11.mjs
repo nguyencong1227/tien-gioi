@@ -167,7 +167,10 @@ export const MAT_LO_11 = {
     moi: [[0, 0, 1]],
     // con ngươi có sao vàng, một ngôi sao nhỏ dưới đuôi mắt
     them(c) {
-      if (!c.nham) for (const [x] of c.trong) for (const y of [0, 1]) c.cham(x, y, GOLD, y ? 0 : 1);
+      // góc chéo: mắt xa chỉ có một cột, sao một điểm để còn thấy con ngươi
+      if (!c.nham)
+        for (const [x, s] of c.trong)
+          for (const y of c.cheo && s > 0 ? [1] : [0, 1]) c.cham(x, y, GOLD, y ? 0 : 1);
       const [x, s] = c.trong.at(-1);
       for (const [i, j, t] of [[1, 1, 1], [0, 2, 1], [1, 2, 0], [2, 2, 1], [1, 3, 2]]) c.cham(x + s * i, c.day + j, GOLD, t); // prettier-ignore
     },
