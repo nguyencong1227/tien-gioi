@@ -85,8 +85,9 @@ export const ARENA_MAX_HEIGHT = 2;
 /**
  * Catalog cảnh quan cho đấu trường, để sân thoáng và thấy rõ cảnh báo đòn: bỏ vật cảnh KHÔNG chặn (đình, tượng, cổng... chỉ hợp ở trấn / cổng của vùng gốc) và mọi thứ cao hơn
  * `ARENA_MAX_HEIGHT` (vùng mà loài cây nền nào cũng cao hơn thì lấy mức của loài nền thấp nhất, để mọi ô cây vẫn có hình). Cây, đá thấp (nằm trên ô chặn sẵn) và thảm sát đất giữ nguyên.
+ * Bí cảnh cũng lọc theo chiều cao, nhưng vật cảnh `free` trong gói là của CHÍNH nó (cổng, bia, đèn, trụ ở sân vào và ven đường) nên giữ lại cái nào thấp (`keepFree`).
  */
-export function arenaSceneryCatalog(catalog: SceneryCatalog): SceneryCatalog {
+export function arenaSceneryCatalog(catalog: SceneryCatalog, keepFree = false): SceneryCatalog {
   // loài NỀN: phủ được mọi ô cây ở mọi bậc đồ hoạ (bậc Thấp chỉ dùng ưu tiên 1; loài ven nước / ven đường không mọc khắp nơi)
   const base = catalog.kinds.filter(
     (k) =>
@@ -98,7 +99,7 @@ export function arenaSceneryCatalog(catalog: SceneryCatalog): SceneryCatalog {
     kinds: catalog.kinds.filter(
       (k) =>
         k.height <= (k.group === "cay" ? max : ARENA_MAX_HEIGHT) &&
-        (k.group !== "canh" || k.blocks),
+        (k.group !== "canh" || k.blocks || (keepFree && k.free === true)),
     ),
   };
 }
