@@ -721,6 +721,216 @@
         }
       ]
     },
+    "CT-25": {
+      "doi_tuong": "Lang Vương: Xé nát (cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-25/T.png",
+          "chu_thich": "Lang Vương: Xé nát (cone): VẼ RIÊNG: bốn vệt vuốt cháy trắng quật xuống, ba vệt hất ngược lên, lửa phừng dọc mép, sau cùng còn rãnh than",
+          "co_goc": [154, 262],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-26": {
+      "doi_tuong": "Lang Vương: Lang Vương lao tới (charge)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-26/T.png",
+          "chu_thich": "Lang Vương: Lang Vương lao tới (charge): VẼ RIÊNG: bờm lửa rẽ thành mũi nhọn quanh thân, sau lưng dấu chân sói cháy rực rồi nguội dần",
+          "co_goc": [170, 92],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-27": {
+      "doi_tuong": "Lang Vương: Tiếng hú Lang Lĩnh (ring)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-27/T.png",
+          "chu_thich": "Lang Vương: Tiếng hú Lang Lĩnh (ring): VẼ RIÊNG: sóng âm toả sáu hướng, mỗi hướng ba cung lồng nhau run theo tiếng hú, cuốn lông và lá (vẽ nửa cỡ)",
+          "co_goc": [224, 224],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-28": {
+      "doi_tuong": "Thiên Lang Vương: Xé nát (cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-28/T.png",
+          "chu_thich": "Thiên Lang Vương: Xé nát (cone): VẼ RIÊNG: hai hàm nanh bằng gió từ hai mép nón khép lại, cắn phập ở giữa rồi vỡ thành lưỡi gió",
+          "co_goc": [154, 262],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-29": {
+      "doi_tuong": "Thiên Lang Vương: Phệ nguyệt (charge)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-29/T.png",
+          "chu_thich": "Thiên Lang Vương: Phệ nguyệt (charge): VẼ RIÊNG: lưỡi liềm trăng lao đầu, mép trong bị cắn nham nhở nhỏ máu, kéo theo bóng trăng gầy dần",
+          "co_goc": [170, 94],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-30": {
+      "doi_tuong": "Thiên Lang Vương: Thiên Lang Khiếu (ring)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-30/T.png",
+          "chu_thich": "Thiên Lang Vương: Thiên Lang Khiếu (ring): VẼ RIÊNG: tám pha trăng bật ra thành vòng lớn, nối bằng vành gió, rồi vỡ thành bụi trăng (vẽ nửa cỡ)",
+          "co_goc": [254, 254],
+          "so_khung": 5,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-31": {
+      "doi_tuong": "Thiên Lang Vương: Vũng huyết nguyệt (pool)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-31/T.png",
+          "chu_thich": "Thiên Lang Vương: Vũng huyết nguyệt (pool): VẼ RIÊNG: giọt máu rơi loang thành vũng, đáy vũng soi vầng trăng khuyết đỏ bị sóng cắt lát, gợn tròn lan mãi",
+          "co_goc": [144, 144],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-32": {
+      "doi_tuong": "Thiên Lang Vương: Mưa vuốt trăng (rain)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-32/T.png",
+          "chu_thich": "Thiên Lang Vương: Mưa vuốt trăng (rain): VẼ RIÊNG: ba vuốt trăng rơi chéo rạch ba khe sáng, khe toác tối, mảnh trăng văng (hình của MỘT vòng mưa)",
+          "co_goc": [114, 114],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-33": {
+      "doi_tuong": "Thiên Lang Vương: Triệu Ngân Nguyệt Lang (summon)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-33/T.png",
+          "chu_thich": "Thiên Lang Vương: Triệu Ngân Nguyệt Lang (summon): VẼ RIÊNG: trăng bạc mọc khỏi sương, ba vết vuốt xé trăng thành bốn lát, hai vệt bạc phóng ra",
+          "co_goc": [104, 96],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-34": {
+      "doi_tuong": "Thiên Lang Vương: Yêu huyết tái sinh (heal)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-34/T.png",
+          "chu_thich": "Thiên Lang Vương: Yêu huyết tái sinh (heal): VẼ RIÊNG: hai dải máu xoắn quanh thân dâng lên, rót đầy vầng trăng trên đầu, trăng đầy thì loé",
+          "co_goc": [116, 120],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-35": {
+      "doi_tuong": "Huyết Hải Lão Ma: Huyết ảnh đoạt mệnh (charge)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-35/T.png",
+          "chu_thich": "Huyết Hải Lão Ma: Huyết ảnh đoạt mệnh (charge): VẼ RIÊNG: đầu lâu vấy máu há hàm lao tới, sáu dải máu kéo dài sau gáy, hết đà sọ vỡ thành giọt",
+          "co_goc": [170, 88],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-36": {
+      "doi_tuong": "Huyết Hải Lão Ma: Thần thức trấn áp (ring)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-36/T.png",
+          "chu_thich": "Huyết Hải Lão Ma: Thần thức trấn áp (ring): VẼ RIÊNG: con mắt khổng lồ mở ra quanh trùm (khoảng trống giữa là con ngươi), gai uy áp toả tới mép vùng",
+          "co_goc": [234, 234],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-37": {
+      "doi_tuong": "Huyết Hải Lão Ma: Vũng huyết tế (pool)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-37/T.png",
+          "chu_thich": "Huyết Hải Lão Ma: Vũng huyết tế (pool): VẼ RIÊNG: vũng máu đen xoáy hai cánh, bảy bàn tay máu trồi lên cào cấu rồi chìm xuống",
+          "co_goc": [144, 144],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-38": {
+      "doi_tuong": "Huyết Hải Lão Ma: Huyết tế (heal)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-38/T.png",
+          "chu_thich": "Huyết Hải Lão Ma: Huyết tế (heal): VẼ RIÊNG: năm ngọn nến máu quanh thân, rãnh máu chảy dồn vào giữa, xong lễ lửa phụt cao rồi tắt",
+          "co_goc": [120, 116],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "DA-01": {
       "doi_tuong": "Tảng đá — Lạc Hà Trấn",
       "hien_tai": {
