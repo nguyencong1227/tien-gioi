@@ -13848,18 +13848,20 @@ function buildAtlas() {
     // Hai NPC Tranh Cường Trạm (#2496), Liệt Hổ Hoang
     "tram_truong_tranh_cuong",
     "tho_san_tranh_cuong",
+    // Ba NPC từng MƯỢN khung của NPC khác (NPC-43 Lão Đò Bến Cuối, NPC-36 Diêu Không, NPC-33 Úy Trì Hàn): có hình tự làm riêng đã duyệt nên có khung riêng, không còn alias
+    "lao_do_ben_cuoi",
+    "vo_nhai",
+    "uy_tri_han",
   ]) {
-    // 28 NPC có bản TỰ LÀM đã được người dùng duyệt (`DUYET_DO_HOA.json`: NPC-01..15 = T ngày 14/12/2026, NPC-16..28 = T ngày 25/12/2026) dùng bản tự làm; NPC còn lại giữ nét cũ
-    push(`npc-${npcId}`, NPC_TU_LAM[npcId] ? drawNpcSpriteTuLam(npcId) : drawNpcSprite(npcId));
+    // 28 NPC có bản TỰ LÀM đã được người dùng duyệt (`DUYET_DO_HOA.json`: NPC-01..15 = T ngày 14/12/2026, NPC-16..28 = T ngày 25/12/2026) dùng bản tự làm; từ 25/12 19:12 (mục 106.1) người dùng tick TẤT CẢ NPC-29..67 (`NPC_CHO_DUYET`, tên bảng giữ nguyên cho test / thẻ duyệt) nên 39 NPC mới cũng dùng bản tự làm; NPC còn lại giữ nét cũ
+    push(
+      `npc-${npcId}`,
+      NPC_TU_LAM[npcId] || NPC_CHO_DUYET[npcId] ? drawNpcSpriteTuLam(npcId) : drawNpcSprite(npcId),
+    );
   }
   // Hai NPC ngoại trang (NT-01, NT-02 = T, 25/12/2026): tranh vào trước, dữ liệu NPC nối sau (#2003)
   for (const npcId of Object.keys(NPC_NGOAI_TRANG)) push(`npc-${npcId}`, drawNpcSpriteTuLam(npcId));
-  // Lão Đò đứng ở hai bản đồ (id khác nhau, cùng một người): dùng lại khung `lao_do`, không tốn điểm ảnh
-  pushAlias("npc-lao_do_ben_cuoi", "npc-lao_do");
-  // Thủ Môn Vô Nhai (Diêu Không, #2055 lát T4): NPC thủ môn tháp, KHÔNG vẽ mới (issue: dùng hình sẵn) — mượn khung thủ môn bí cảnh `thu_mon` (cùng vai mở cổng); NPC này hiển thị y hệt Thu Môn Bí Cảnh (màu `0x5a7a6a` chỉ dùng cho khung "dot" dự phòng khi chưa có khung, WorldScene.ts)
-  pushAlias("npc-vo_nhai", "npc-thu_mon");
-  // Sứ giả Huyền Vũ Úy Trì Hàn (#2036 điểm đến tông môn nguồn): trưởng lão tuần biên, KHÔNG vẽ mới (E không làm đồ hoạ; Dev I vẽ riêng sau) — mượn khung quan uy `quan_uy_vong_quan` (quan quân, hợp vai "trưởng lão tuần biên"; khác khung thu_mon của vo_nhai để trực quan phân biệt)
-  pushAlias("npc-uy_tri_han", "npc-quan_uy_vong_quan");
+  // Lão Đò Bến Cuối, Thủ Môn Vô Nhai (Diêu Không), Úy Trì Hàn: từng mượn khung của NPC khác; từ mục 106.1 có hình tự làm riêng (NPC-43 / 36 / 33) nên có khung riêng ở danh sách trên.
   // Sứ giả Kim Cương Tự Huệ Nghiêm (#2036 lô ii): trưởng lão tuần biên hộ Ma Xà Hoang, KHÔNG vẽ mới (E không làm đồ hoạ; Dev I vẽ riêng sau) — mượn khung quan uy `quan_uy_vong_quan` (cùng vai "trưởng lão tuần biên" như uy_tri_han; Dev I có thể tách khung riêng sau)
   pushAlias("npc-hue_nghiem", "npc-quan_uy_vong_quan");
 
