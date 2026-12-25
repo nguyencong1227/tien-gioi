@@ -879,13 +879,13 @@
       "files": [
         {
           "path": "map-thien_mon_ha/scenery.json",
-          "bytes": 20121,
-          "sha256": "cea61712989f871bafdd5a7ff388fd5d07b3e0420253b8feb5c8bf29d2fd6d13"
+          "bytes": 41790,
+          "sha256": "7002dbf37ec8babb125d335fc385ad704c2484522c20a5cb4b3a4f79ea808907"
         },
         {
           "path": "map-thien_mon_ha/tileset_world.png",
-          "bytes": 36157,
-          "sha256": "a50aff701a240eed54cb3f8af470adcdcd221c2cea3b1e906825a231bb2f7404"
+          "bytes": 42384,
+          "sha256": "ab2d522e76c61746a6276180a19fd3dca22bbe65e135196bcfb968106abe952f"
         },
         {
           "path": "map-thien_mon_ha/visual.json",
@@ -893,7 +893,7 @@
           "sha256": "b1966996e8a3b8fd14c1851ddc69728e759a3702bae49b89efffa9c345d9ac20"
         }
       ],
-      "bytes": 181603
+      "bytes": 209499
     },
     {
       "id": "map:trieu_khu",
