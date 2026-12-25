@@ -2,12 +2,21 @@
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { gridGidOfFrame, planFloorTiles, planRocks, type TileGrid } from "./scenery-tile";
+import {
+  NUDGE_MAX,
+  gridGidOfFrame,
+  nudgeTiles,
+  planFloorTiles,
+  planRocks,
+  type GridTile,
+  type TileGrid,
+} from "./scenery-tile";
 import { sceneryFromPackJson } from "./scenery-pack";
 import { blockingScenes } from "./scenery-sprite";
 import type { PlacedScenery, SceneryFrame, SceneryKind } from "./scenery-types";
 import { getMap, T } from "@tien-gioi/shared";
 import { adoptTiledMapFiles } from "@tien-gioi/shared/src/map-files";
+import { hash01 } from "../map-decor";
 import { npcSpotsOf, placeScenery } from "./scenery-place";
 
 /** Tileset thật của gói: firstgid 10, 22 cột, lề 1, khe 2, ảnh đã nối 396 x 676. */
@@ -542,5 +551,62 @@ describe.each(REAL_MAPS)("gói thật `%s`", (mapId) => {
         expect(t.gid).toBeGreaterThanOrEqual(grid.firstgid + grid.baseRows * grid.columns);
       }
     }
+  });
+});
+
+describe("nudgeTiles: thảm / khóm cỏ không mọc thẳng hàng theo ô (mục 104 điểm 2)", () => {
+  const roll = (x: number, y: number, k: number) => hash01(7, x, y, 0x74 + k);
+  const field: GridTile[] = [];
+  for (let y = 0; y < 30; y++)
+    for (let x = 0; x < 30; x++) field.push({ x, y, gid: 700 + (x % 3), flip: x % 2 === 0 });
+
+  it("giữa bãi cùng loại đất: lệch đủ kiểu, trong giới hạn, trung bình quanh 0; ô, gid, lật giữ nguyên", () => {
+    const out = nudgeTiles(field, () => true, roll);
+    expect(out.map(({ x, y, gid, flip }) => ({ x, y, gid, flip }))).toEqual(field);
+    for (const axis of ["dx", "dy"] as const) {
+      const v = out.map((t) => t[axis]!);
+      expect(new Set(v).size).toBe(NUDGE_MAX * 2 + 1);
+      expect(Math.max(...v.map(Math.abs))).toBe(NUDGE_MAX);
+      expect(Math.abs(v.reduce((a, b) => a + b, 0) / v.length)).toBeLessThan(0.5);
+    }
+    // dưới một ô (16 px): bộ vẽ lớp ô chỉ loại ô cách màn hình quá một ô, lệch xa hơn là hình biến mất ở mép
+    expect(NUDGE_MAX).toBeLessThan(16);
+    // không còn hàng nào thẳng: trong mỗi hàng 30 khóm có ít nhất năm độ cao khác nhau
+    for (let y = 0; y < 30; y++)
+      expect(new Set(out.filter((t) => t.y === y).map((t) => t.dy)).size).toBeGreaterThanOrEqual(5);
+  });
+
+  it("không dịch về phía khác loại đất, kể cả chéo góc", () => {
+    // vũng nước một ô rải đều: nhiều ca chỉ chạm nước ở góc chéo
+    const water = (x: number, y: number) => x % 4 === 1 && y % 4 === 1;
+    const land = field.filter((t) => !water(t.x, t.y));
+    const same = (x: number, y: number, nx: number, ny: number) => water(x, y) === water(nx, ny);
+    let corner = 0;
+    for (const t of nudgeTiles(land, same, roll)) {
+      const sx = Math.sign(t.dx!);
+      const sy = Math.sign(t.dy!);
+      for (const [i, j] of [
+        [sx, 0],
+        [0, sy],
+        [sx, sy],
+      ] as const)
+        expect(water(t.x + i, t.y + j), `${t.x},${t.y}`).toBe(false);
+      if (t.dx !== 0 && t.dy !== 0 && [-1, 1].some((j) => water(t.x - sx, t.y + j))) corner++;
+    }
+    expect(corner).toBeGreaterThan(20); // ô sát góc vũng vẫn lệch cả hai trục ở phía an toàn
+  });
+
+  it("tất định; Phaser đang ghim vẫn lấy chỗ vẽ của ô từ `pixelX` / `pixelY`", () => {
+    const always = () => true;
+    expect(nudgeTiles(field, always, roll)).toEqual(nudgeTiles(field, always, roll));
+    const src = fs.readFileSync(
+      new URL(
+        "../../../../node_modules/phaser/src/tilemaps/TilemapLayerWebGLRenderer.js",
+        import.meta.url,
+      ),
+      "utf8",
+    );
+    expect(src).toMatch(/x \+ tile\.pixelX \* sx/);
+    expect(src).toMatch(/y \+ tile\.pixelY \* sy/);
   });
 });
