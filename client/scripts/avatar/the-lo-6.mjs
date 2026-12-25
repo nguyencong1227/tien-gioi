@@ -27,7 +27,7 @@ const TA = {
     39: "hai bím to cuộn thành sừng cừu ôm thái dương, khoen vàng ở gốc",
     40: "tóc dài, một mảng bạc lớn rủ một bên mặt",
     41: "tóc gom về một vai, buộc lụa, đuôi rủ trước ngực",
-    42: "tóc búi xoè như quạt sau đỉnh đầu, nan vàng, mép ngọc",
+    42: "tóc búi xoè như đuôi công sau đỉnh đầu, nan vàng, năm mắt công",
     43: "tóc dài phủ lưới ngọc trai, giọt ngọc giữa trán",
     44: "tóc vắt hết sang một vai, bông mẫu đơn lớn cài bên tai kia",
   },
@@ -50,7 +50,7 @@ const TA = {
     27: "chuỳ xương thú, đầu hai u, thân nứt",
     28: "cung cong hai cánh, dây trắng căng",
     29: "cuốn thư mở, hai trục màu, giấy ngà có vạch mực (không có chữ)",
-    30: "mâu lưỡi lượn ba khúc như rắn trườn, sống trắng",
+    30: "mâu thân rắn uốn hai nhịp, đầu rắn mắt vàng nanh trắng ở mũi",
     31: "kiếm sẫm khảm chuỗi sao vàng",
   },
 };
