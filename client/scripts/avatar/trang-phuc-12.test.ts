@@ -138,6 +138,11 @@ describe("y phục 63-66", () => {
         const than = go.filter((q) => q[1] > day(buom));
         expect(buom.length, nhan).toBeGreaterThanOrEqual(hep ? 12 : 22);
         expect(than.length, nhan).toBeGreaterThanOrEqual(hep ? 6 : 12);
+        // cột buồm chỉ góp một, hai điểm mỗi hàng nên không tính là thân
+        const hangThan = [...new Set(than.map((q) => q[1]))].filter(
+          (y) => than.filter((q) => q[1] === y).length >= 3,
+        );
+        expect(hangThan.length, `${nhan}: thân thuyền dày ba hàng`).toBeGreaterThanOrEqual(3);
         const song = cua(tau, "WHITE").filter((q) => q[1] >= day(than));
         expect(song.length, nhan).toBeGreaterThanOrEqual(3);
         // 64: hai quả đào màu phụ lệch cao thấp, bóng sáng trắng; cuống lá quả thấp nằm trên bóng của nó (quả cao có thể bị tay áo che cuống)
