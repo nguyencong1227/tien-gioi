@@ -1,4 +1,4 @@
-// Y phục 9-12 và hài 7-9 cho màn tạo nhân vật (QUYET_DINH_M3 mục 96.4, #2003 lát 2): bộ KHỞI ĐẦU để người mới có cái chọn, CHỜ DUYỆT, CHƯA vào gói game.
+// Y phục 9-12 và hài 7-9 cho màn tạo nhân vật (QUYET_DINH_M3 mục 96.4, #2003 lát 2): bộ KHỞI ĐẦU để người mới có cái chọn, y phục đã duyệt 25/12/2026 và vào gói game (#2845), hài CHỜ DUYỆT.
 // Để RIÊNG khỏi `OUTFITS_NT` / `HAI` vì hai bảng đó phải khớp từng mã với `COSMETICS`; khi món vào `shared/` thì dời dòng sang bảng kia.
 // Cùng dạng bảng với `OUTFITS` / `HAI`; nét riêng vẽ bằng `ve` trên chính lớp đó (dải màu quy ước, nhuộm được). `cho` = giới nên khai ở `for`.
 import { drawLeg, Layer, lerp, PART, RAMP } from "./layers.mjs";

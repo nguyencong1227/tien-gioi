@@ -24,7 +24,7 @@
 
 ---
 
-<!-- AUTO-RA-SOAT-HEADER:START -->## 2. Bảng thống kê chi tiết tài sản (403 tệp tĩnh; các mô-đun vẽ bằng mã ở mục 2c)<!-- AUTO-RA-SOAT-HEADER:END -->
+<!-- AUTO-RA-SOAT-HEADER:START -->## 2. Bảng thống kê chi tiết tài sản (464 tệp tĩnh; các mô-đun vẽ bằng mã ở mục 2c)<!-- AUTO-RA-SOAT-HEADER:END -->
 
 | STT | Đường dẫn tệp | Loại tài nguyên | Nguồn gốc / Tác giả | Giấy phép | Tình trạng |
 |:---:|---|---|---|:---:|:---:|
@@ -335,13 +335,13 @@
 
 > Hàng 2-3 (atlas) chứa toàn bộ khung nhân vật, quái, NPC, vật phẩm (xem 2b). Hàng 4-19 và các hàng từ 28 trở đi chứa biểu tượng vật phẩm và kinh quyển trong thế giới: 69 khớp 69 mặt hàng trong `ITEMS` của `shared/` (gồm 3 đan hộ đạo hàng 87-89, #763, vẽ SAU dữ liệu của Dev D, và 9 phù hàng 90-98, #817, vẽ SAU dữ liệu của Dev G) (mọi vật phẩm đều có icon riêng, không món nào dùng ảnh thay thế) + 12 icon Hàn Vân Lĩnh (hàng 69-80, M7.5 #506) + 6 icon kinh quyển đợt 2 (hàng 81-86, #654, A) vẽ TRƯỚC vật phẩm trong `shared/` + 6 icon kinh quyển Kim / Thổ (hàng 99-104, CT6 lát 1 #1051, A) + 6 icon chiêu dạng mới (hàng 105-110, CT9 lát 1 #1054, A) + 7 icon kinh quyển hệ Mộc/Thủy (hàng 111-117, CT7 #1052, E) + 6 icon kinh quyển Hỏa / Băng / Âm / Lôi / Phong (hàng 118-123, CT8 lát 1, A) và 5 icon kinh quyển Nguyên Anh (hàng 124-128, CT8 lát 2, A) và 5 icon kinh quyển vô sắc (hàng 129-133, CT8 lát 3, A) và 4 icon kinh quyển Kim / Thổ (hàng 134-137, CT17 lát 1, G) và 2 icon kinh quyển Mộc (hàng 138-139, CT17 lát 2, G) và 2 icon kinh quyển Lôi (hàng 140-141, CT15 đợt 2, #1185, D; B vẽ SAU dữ liệu) vẽ TRƯỚC dữ liệu (id chưa có trong `ITEMS` thì vô hại; A / Dev D / Dev E thêm dữ liệu sau).
 
-> **Quái nhiều khung (25/12/2026, Dev J đóng gói, #2824; gói tải theo bản đồ, NGOÀI phạm vi quét `assets/`, `icons/`, `fonts/` ở trên):** 17 gói `client/public/packs/atlas-mot_*/` (73 loài đã duyệt), mỗi gói `atlas.png` + `atlas.json` + `mon-motion.json`, trần 256 KB mỗi gói (`npm run check:budget`). Sinh bằng `npm run quai-khung:dong-goi -w server`, tự vẽ bằng mã, CC0 1.0, dòng ghi công ở `CREDITS.md`.
+> **Quái nhiều khung (25/12/2026, Dev J đóng gói 73 loài đầu, Dev B thêm 8 quái + 29 trùm, #2824; gói tải theo bản đồ, NGOÀI phạm vi quét `assets/`, `icons/`, `fonts/` ở trên):** 28 gói `client/public/packs/atlas-mot_*/` (110 loài đã duyệt: 81 quái thường + 29 trùm), mỗi gói `atlas.png` + `atlas.json` + `mon-motion.json`, trần 256 KB mỗi gói (`npm run check:budget`). Sinh bằng `npm run quai-khung:dong-goi -w server`, tự vẽ bằng mã, CC0 1.0, dòng ghi công ở `CREDITS.md`.
 
 > **Atlas Hóa Thần (29/11/2026, Dev B; gói tải theo nhu cầu, NGOÀI phạm vi quét `assets/`, `icons/`, `fonts/` ở trên):** `client/public/packs/atlas-hoa_than/atlas.png` + `atlas.json` (gói `atlas:hoa_than` trong `client/public/packs/manifest.json`, kiểm bằng `npm run check:budget`: trần 256 KB mỗi gói, KHÔNG precache). Sinh bằng `gen-assets.mjs` (`drawWolfLord`, `buildHoaThanAtlas`) như atlas chính, CC0 1.0, dòng ghi công ở `CREDITS.md`. Atlas chính GIỮ <= 2048 px cao và không thêm khung quái; khung nào chưa vẽ riêng thì mượn BÍ DANH (không tốn điểm ảnh). Hiện có 10 loài (Lang Vương, Thiên Lang Vương, sáu quái + hai trùm Uy Vân Kinh; mỗi loài 10 khung). **Mỗi chương một gói** (30/11/2026): sáu quái thường + ba trùm Giao Triều Khư (ba loài Giao + ba hồn nước + Giao Hoàng, Long Huyết Giao Vương, Trầm Uyên Lão Giao) nằm ở gói RIÊNG `atlas:luyen_hu` (`client/public/packs/atlas-luyen_hu/`, ~80 KB; bảng `MONSTER_ATLAS_PACKS` ở `client/src/gfx/atlas-overlay.ts`), để người chơi Lang Hoang / Uy Vân không tải hình của bản đồ chưa tới; U Hồn Điện (Hạt tộc: sáu quái thường + hai trùm Hạt, hàm `drawHat`) có gói thứ ba RIÊNG `atlas:hop_the` (`client/public/packs/atlas-hop_the/`, ~81 KB, `maps = ['u_hon_dien']`, 30/11/2026); khung BÍ DANH của các loài này ở atlas chính GIỮ làm hình mượn khi chưa có gói; test `client/src/atlas-hoa-than.test.ts` canh và `client/scripts/check-atlas-hoa-than.mjs` (Chrome thật, ca 2 / 2b / 2c) kiểm đường tải thật.
 >
 > **Ấn kinh quyển (#1303, B):** quyển KHÔNG có dấu vẽ tay trong bảng `BOOKS` (`gen-assets.mjs`) tự có "ấn" 7 x 7 đối xứng sinh tất định từ id (`client/scripts/book-marks.mjs`; luật chống chữ Hán: không nét liền dài từ 4 điểm trở lên), nên quyển mới của G / D / E không phải vẽ tay. `client/scripts/book-marks.test.ts` giữ bất biến cho mọi quyển học được: không hai icon giống hệt, không cùng (bìa, viền, dấu), và hai quyển bìa + viền gần nhau phải khác nhau từ 10 điểm ảnh ở vùng dấu (trùng thì thêm `salt` ở phần tử thứ tư của mục `BOOKS`). Số khung atlas không đổi (mỗi quyển đã có khung).
 
-<!-- AUTO-RA-SOAT-ATLAS-HEADER:START -->### 2b. Khung atlas (tệp 2-3) sau NPC `tran_uy` (D7 #755, E): 1235 khung, toàn bộ sinh bằng `gen-assets.mjs`<!-- AUTO-RA-SOAT-ATLAS-HEADER:END -->
+<!-- AUTO-RA-SOAT-ATLAS-HEADER:START -->### 2b. Khung atlas (tệp 2-3) sau NPC `tran_uy` (D7 #755, E): 1237 khung, toàn bộ sinh bằng `gen-assets.mjs`<!-- AUTO-RA-SOAT-ATLAS-HEADER:END -->
 
 | Nhóm khung | Số khung | Nội dung |
 |---|:---:|---|
@@ -425,7 +425,7 @@ Danh sách HIỆN HÀNH, lấy từ dữ liệu của `shared/` (bản M4 ghi id
 
 | Hạng mục | Kết quả |
 |---|---|
-<!-- AUTO-RA-SOAT-SUMMARY-ROW:START -->| Tệp tĩnh quét (`client/public/assets`, `icons`, `fonts`) | **403 tệp** (3 trong `assets/` + 6 ảnh AI `assets/ai/` (`login_bg.webp` + 5 thẻ bản đồ) + 291 icon + 5 icon PWA + 5 phông), **0 tệp thiếu nguồn / tác giả / giấy phép** |<!-- AUTO-RA-SOAT-SUMMARY-ROW:END -->
+<!-- AUTO-RA-SOAT-SUMMARY-ROW:START -->| Tệp tĩnh quét (`client/public/assets`, `icons`, `fonts`) | **464 tệp** (3 trong `assets/` + 6 ảnh AI `assets/ai/` (`login_bg.webp` + 5 thẻ bản đồ) + 291 icon + 5 icon PWA + 5 phông), **0 tệp thiếu nguồn / tác giả / giấy phép** |<!-- AUTO-RA-SOAT-SUMMARY-ROW:END -->
 | Tài sản bên thứ ba có SHA-256 khớp `CREDITS.md` mục 6 | 5 / 5 (4 tệp `woff2` + `OFL.txt`) |
 | Giấy phép | CC0 1.0 (Tiên Giới tự tạo) cho 39 tệp; SIL OFL 1.1 cho 5 tệp phông (Noto Serif); không có CC-BY mới |
 | Mô-đun đồ hoạ / âm thanh vẽ bằng mã | 7 dòng (mô-đun hoặc nhóm mô-đun) ở 2c, không có tài sản ngoài |

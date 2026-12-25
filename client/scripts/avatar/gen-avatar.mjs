@@ -23,7 +23,14 @@ import { MA_PHU_KIEN_3 } from "./phu-kien-3.mjs";
 import { MA_MU, muTile } from "./mu.mjs";
 import { MA_PHU_KIEN } from "./phu-kien.mjs";
 import { fileURLToPath, URL } from "node:url";
-import { composeFrame, frameLayers, LOOKS, OUTFIT_BAC, OUTFITS_NT } from "./compose.mjs";
+import {
+  composeFrame,
+  frameLayers,
+  hangCatToc,
+  LOOKS,
+  OUTFIT_BAC,
+  OUTFITS_NT,
+} from "./compose.mjs";
 import { writeGlow, writeGlowShots, writeGlowTuLam } from "./fx-glow.mjs";
 import { writeFx, writeFxShots, writeFxTuLam } from "./fx-slash.mjs";
 import { writeSlam, writeSlamShots, writeSlamTuLam } from "./fx-slam.mjs";
@@ -106,7 +113,7 @@ export function anchorsOf(S, gender = "nam") {
     ),
     huong_ve: DRAWN_DIRS,
     huong_left: "gương của right (lật ngang cả khung đã ghép; lớp asym mới vẽ riêng)",
-    o_dau: { rong: T.w, cao: T.h, tam: [T.ox, T.oy] },
+    o_dau: { rong: T.w, cao: T.h, tam: [T.ox, T.oy], cat_toc: hangCatToc(S) },
     o_vu_khi: {
       canh: weaponTile(S, 0).w,
       tam: [weaponTile(S, 0).w / 2, weaponTile(S, 0).w / 2],
@@ -192,7 +199,7 @@ export function writePhuKien(dir) {
         );
 }
 
-/** Mười món SHOP (`shop.mjs`): cùng dạng tờ với y phục / hài / áo choàng / kiếm đang có; thư mục RIÊNG `shop/<cỡ>/`, CHƯA vào gói game (`COSMETICS` chưa có món). */
+/** Mười món SHOP (`shop.mjs`): cùng dạng tờ với y phục / hài / áo choàng / kiếm đang có; thư mục RIÊNG `shop/<cỡ>/`, đã chép vào gói game TRỪ hài (chờ duyệt lại HAI-04..06). */
 export function writeShop(dir) {
   for (const S of Object.values(SIZES)) {
     for (const g of GENDERS) {
@@ -210,7 +217,7 @@ export function writeShop(dir) {
   }
 }
 
-/** Kiểu tóc 9-14, mặt 7-12 (`dau-moi.mjs`): cùng dạng tờ với tóc / mặt ở `l0/`; thư mục RIÊNG `dau/<cỡ>/`, CHƯA vào gói game (chờ duyệt + `COSMETICS`). */
+/** Kiểu tóc 9-14, mặt 7-12 (`dau-moi.mjs`): cùng dạng tờ với tóc / mặt ở `l0/`; thư mục RIÊNG `dau/<cỡ>/`, đã chép vào gói game (#2845). */
 export function writeDau(dir) {
   for (const S of Object.values(SIZES)) {
     const d = path.join(dir, S.id);
@@ -247,7 +254,7 @@ export function writeLo3(dir) {
     for (const m of MA_KIEM_LO_3) write(path.join(d, `weapon-${m}.png`), kiemSheet(S, m).toPNG());
   }
 }
-/** Y phục 9-12, hài 7-9 (`do-khoi-dau.mjs`): cùng dạng tờ với y phục / hài đang có; thư mục RIÊNG `khoi-dau/<cỡ>/`, CHƯA vào gói game (chờ duyệt + `COSMETICS`). */
+/** Y phục 9-12, hài 7-9 (`do-khoi-dau.mjs`): cùng dạng tờ với y phục / hài đang có; thư mục RIÊNG `khoi-dau/<cỡ>/`, đã chép y phục vào gói game (#2845); hài chờ duyệt (HAI-07..09). */
 export function writeKhoiDau(dir) {
   for (const S of Object.values(SIZES))
     for (const g of GENDERS) {

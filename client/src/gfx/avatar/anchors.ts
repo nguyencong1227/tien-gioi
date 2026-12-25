@@ -57,8 +57,8 @@ export interface AvatarAnchors {
   anims: ReadonlyMap<string, { count: number; col: number }>;
   /** Thứ tự HÀNG trong mọi lưới (`huong_ve`). */
   dirs: readonly BakedDir[];
-  /** Ô đầu: cỡ và vị trí tâm đầu trong ô. */
-  headTile: { w: number; h: number; cx: number; cy: number };
+  /** Ô đầu: cỡ, vị trí tâm đầu trong ô, và hàng cắt tóc `hairCut` (đội mũ phủ đỉnh đầu thì các hàng tóc phía trên hàng này không vẽ; TÙY CHỌN trong tệp: thiếu = 0 = không cắt). */
+  headTile: { w: number; h: number; cx: number; cy: number; hairCut: number };
   /** Ô vũ khí vuông: cạnh, tâm (chuôi), số góc. */
   weaponTile: { side: number; cx: number; cy: number; angles: number };
   /** Thứ tự vẽ dưới -> trên theo hướng (không gồm `weapon`). */
@@ -141,10 +141,13 @@ function parse(raw: unknown): AvatarAnchors {
     h: int(own(head, "cao"), "o_dau.cao", 1),
     cx: 0,
     cy: 0,
+    hairCut: 0,
   };
   [headTile.cx, headTile.cy] = pt(own(head, "tam"), "o_dau.tam");
   if (headTile.cx < 0 || headTile.cx >= headTile.w || headTile.cy < 0 || headTile.cy >= headTile.h)
     fail("o_dau.tam: ngoài ô");
+  const cut = own(head, "cat_toc");
+  if (cut !== undefined) headTile.hairCut = int(cut, "o_dau.cat_toc", 0, headTile.cy);
 
   const wp = obj(own(a, "o_vu_khi"), "o_vu_khi");
   const weaponTile = {

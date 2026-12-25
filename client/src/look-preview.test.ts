@@ -150,7 +150,7 @@ function fakeAnchors(): AvatarAnchors {
       ["walk", { count: 3, col: 2 }],
     ]),
     dirs: ["down", "up", "right"],
-    headTile: { w: 4, h: 4, cx: 2, cy: 2 },
+    headTile: { w: 4, h: 4, cx: 2, cy: 2, hairCut: 0 },
     weaponTile: { side: 4, cx: 2, cy: 2, angles: 1 },
     order: new Map([
       ["down", ["body"]],
