@@ -24,27 +24,27 @@ const repo = (rel) => fileURLToPath(new URL(`../../../${rel}`, import.meta.url))
 const CHO = { nam: "nam", nu: "nữ", chung: "nam và nữ" };
 const TA = {
   toc: {
-    49: "quan hoa sen năm cánh trắng chót màu xoè trên đỉnh, đế vàng, tóc xoã",
+    49: "quan hoa sen ba cánh trắng chót màu nhọn trên đỉnh, đế vàng, tóc xoã",
     50: "một bím tết dài quấn quanh cổ rồi buông trước ngực",
-    51: "búi cao tròn, hai trâm vàng chìa ngang rủ chuỗi ngọc tới vai",
+    51: "búi cao tròn, hai trâm vàng chếch hai bên, bông ngọc rủ tua ngang má",
     52: "tóc xoã dài rắc sao trắng vàng thành dải, sao vàng cài thái dương",
   },
   mat: {
-    47: "ngậm nhành hoa đỏ nhuỵ vàng ở khoé miệng, mắt lim dim",
-    48: "vệt mực quẹt trên một má, giọt mực trên trán",
-    49: "dây vàng vắt ngang sống mũi, rủ giọt ngọc trắng",
+    47: "ngậm cọng cỏ vàng chéo khoé miệng, mắt lim dim",
+    48: "lá bùa vàng dán giữa trán, vạch chu sa (không có chữ)",
+    49: "dây vàng vắt ngang sống mũi, rủ hai giọt vàng ở má",
     50: "nửa mặt nạ cáo trắng úp một bên, nét viền đỏ",
   },
   pk: {
-    31: "trận đồ sáng dưới chân, tám nút trắng xoay theo nhịp",
+    31: "trận đồ sáng vòng quanh gấu áo, tám nút vàng xoay theo nhịp",
     32: "rùa nhỏ đi bên chân, mai có vân vàng, lưng cõng mầm cây",
     33: "bút lớn đeo chéo sau lưng, ngòi thấm mực, đuôi có tua",
     34: "đôi cánh băng, mỗi bên bốn mảnh tinh thể rời, vỗ theo nhịp",
   },
   vk: {
-    36: "chày kim cương, hai gọng vàng cong khép quanh lõi trắng",
-    37: "ma kiếm bản sẫm, mép gai đỏ, gốc lưỡi có con mắt",
-    38: "như ý ngọc bích thân uốn, đầu mây ba thuỳ viền vàng",
+    36: "chày kim cương, hai gọng vàng cong khép quanh lõi trắng, khe tối",
+    37: "ma kiếm bản sẫm, mép gai đỏ, một mạch đỏ gấp khúc dọc lưỡi",
+    38: "như ý ngọc bích thân uốn, đầu mây ba thuỳ đính ngọc đỏ",
     39: "lưỡi chia dọc nửa trắng nửa đen uốn chữ S",
   },
 };
