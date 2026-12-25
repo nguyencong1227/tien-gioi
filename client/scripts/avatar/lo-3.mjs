@@ -7,10 +7,10 @@ const { SKIN, LIP, MAIN, SUB, GOLD, WHITE, GRIP } = RAMP;
 const du = (n, m) => ((n % m) + m) % m;
 
 /** Một điểm ảnh ở toạ độ theo bán kính đầu, lệch thêm (i, j) điểm. */
-const cham = ({ L, T, R }, u, v, ramp, tone, d, i = 0, j = 0) =>
+export const cham = ({ L, T, R }, u, v, ramp, tone, d, i = 0, j = 0) =>
   L.put(Math.round(T.ox + u * R) + i, Math.round(T.oy + v * R) + j, ramp, tone, 26, d);
 /** Khoen buộc bím: `r` hàng dày, rộng 2 x `n` điểm. */
-const khoen = (k, u, v, ramp, d, n = 2, r = 1) => {
+export const khoen = (k, u, v, ramp, d, n = 2, r = 1) => {
   for (let j = 0; j < r; j++)
     for (let i = -n; i < n; i++) cham(k, u, v, ramp, i < 0 ? 0 : j + 1, d, i, j);
 };
