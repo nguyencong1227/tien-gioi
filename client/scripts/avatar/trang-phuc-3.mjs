@@ -336,7 +336,7 @@ export const MU_TP3 = {
     ten: "Hoa quan bách sắc",
     id: "hat_hoa_quan",
     cho: "nu",
-    ve({ L, R, T, cx, ngang, sau, Y, nho }) {
+    ve({ L, R, T, cx, ngang, sau, cheo, Y, nho }) {
       const c = Math.round(cx);
       const y = Y(-0.82);
       const cong = (u) => Math.round((sau ? -1 : 1) * (u * u - 0.5) * -1.6);
@@ -356,11 +356,17 @@ export const MU_TP3 = {
       const b = Math.round(R);
       hoa(-b + 1, WHITE, false);
       hoa(b - 2, WHITE, false);
-      hoa(ngang ? 1 : -Math.round(b * 0.45), SUB, true);
-      if (!ngang) hoa(Math.round(b * 0.4), sau ? SUB : WHITE, sau);
-      if (sau || ngang)
+      // góc chéo: hoa to trước trán (sau gáy) dời theo đầu, giữa vòng có thêm hoa trắng của bên gần
+      if (cheo) {
+        hoa(Math.round(b * (sau ? -0.42 : 0.42)), SUB, true);
+        hoa(Math.round(b * (sau ? 0.3 : -0.35)), sau ? SUB : WHITE, sau);
+      } else {
+        hoa(ngang ? 1 : -Math.round(b * 0.45), SUB, true);
+        if (!ngang) hoa(Math.round(b * 0.4), sau ? SUB : WHITE, sau);
+      }
+      if (sau || ngang || cheo)
         for (const k of sau ? [-1, 1] : [-1]) {
-          const x0 = sau ? c + k * 2 : c - b;
+          const x0 = sau ? c + k * 2 - (cheo ? Math.round(R * 0.45) : 0) : c - b;
           for (let i = 0; i < Math.round(R * 1.7); i++) {
             const x = Math.round(x0 + k * (i * 0.25 + Math.sin(i * 0.8) * 0.8));
             if (x > 1 && x < T.w - 3) for (const w of [0, 1]) nho.push([x + w, y + 3 + i, SUB, w + 1]); // prettier-ignore
@@ -373,7 +379,7 @@ export const MU_TP3 = {
     ten: "Chiến khôi hồng anh",
     id: "hat_chien_khoi",
     cho: "nam",
-    ve({ L, R, T, cx, ngang, sau, Y, khoi, vach, nho }) {
+    ve({ L, R, T, cx, ngang, sau, cheo, Y, khoi, vach, nho }) {
       khoi(-1.95, -0.7, (t) => R * 1.12 * Math.sqrt(Math.min(1, 0.08 + t * 1.15)), MAIN, 50, 5, {
         sac: (u, t) => (Math.abs(u) < 0.1 ? 0 : t > 0.3 && Math.abs(Math.abs(u) - 0.55) < 0.09 ? 2 : null), // prettier-ignore
       });
@@ -385,22 +391,25 @@ export const MU_TP3 = {
       for (let y = y0; y <= y1; y++)
         for (let x = 1; x < T.w - 1; x++) {
           const u = (x + 0.5 - cx) / R;
-          const co = sau ? Math.abs(u) < 1.14 : ngang ? u > -1.1 && u < -0.12 : Math.abs(u) < 1.2 && Math.abs(u) > 0.84; // prettier-ignore
+          const co = cheo ? (sau ? u > -1.14 && u < 0.72 : (u > -1.14 && u < -0.5) || (u > 1 && u < 1.14)) : sau ? Math.abs(u) < 1.14 : ngang ? u > -1.1 && u < -0.12 : Math.abs(u) < 1.2 && Math.abs(u) > 0.84; // prettier-ignore
           if (co) L.put(x, y, y === y1 ? GOLD : MAIN, du(y - y0, 3) === 2 ? 2 : 1, 52, 4);
         }
       const c = Math.round(cx);
       // ngọc trước trán
-      if (!sau) for (const [i, j, t] of [[0, 0, 0], [-1, 0, 0], [0, 1, 1], [-1, 1, 1]]) nho.push([c + (ngang ? Math.round(R * 0.7) : 0) + i, Y(-0.95) + j, SUB, t]); // prettier-ignore
+      if (!sau) for (const [i, j, t] of [[0, 0, 0], [-1, 0, 0], [0, 1, 1], [-1, 1, 1]]) nho.push([c + (ngang ? Math.round(R * 0.7) : cheo ? Math.round(R * 0.55) : 0) + i, Y(-0.95) + j, SUB, t]); // prettier-ignore
       // chùm lông
       const n = Math.round(R * (sau ? 1.9 : 1.5));
       for (let i = 0; i < n; i++) {
         const t = i / n;
-        const x = ngang ? c - Math.round(t * R * 1.5) - 1 : c - 1 + (sau ? 0 : Math.round((0.5 - Math.abs(t - 0.5)) * 2 * R * 0.6)); // prettier-ignore
-        const y = Y(-2) + Math.round(ngang ? t * t * R * 1.5 : sau ? i : 0);
+        // chéo: chùm lông hất chếch về phía gáy (bên trái)
+        const x = cheo ? c - 1 - Math.round(t * R * (sau ? 0.8 : 1.15)) : ngang ? c - Math.round(t * R * 1.5) - 1 : c - 1 + (sau ? 0 : Math.round((0.5 - Math.abs(t - 0.5)) * 2 * R * 0.6)); // prettier-ignore
+        const y = Y(-2) + Math.round(cheo && !sau ? t * t * R * 1.3 : ngang ? t * t * R * 1.5 : sau ? i : 0); // prettier-ignore
         const day = ngang ? 3 : 3 - (t > 0.8 ? 1 : 0);
-        if (ngang || sau) for (let w = 0; w < day; w++) if (x > 1) nho.push([ngang ? x : x + w, ngang ? y + w : y, SUB, w]); // prettier-ignore
+        const ngua = ngang || (cheo && !sau);
+        if (ngua || sau) for (let w = 0; w < day; w++) if (x > 1) nho.push([ngua ? x : x + w, ngua ? y + w : y, SUB, w]); // prettier-ignore
       }
-      if (!ngang && !sau) dauNho(nho, c - 3, Y(-2) - 1, ["..##..", ".#oo#.", "#o##ko", ".o..k."]);
+      if (!ngang && !sau && !cheo)
+        dauNho(nho, c - 3, Y(-2) - 1, ["..##..", ".#oo#.", "#o##ko", ".o..k."]);
     },
   },
 };

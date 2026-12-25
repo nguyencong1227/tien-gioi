@@ -7,14 +7,14 @@ import type { FxSystem } from "../fx/fx";
 import type { QualityProfile } from "../quality";
 import type { WeatherView } from "../map-weather";
 
-/** Người dùng đã duyệt hình hạt thời tiết chưa: duyệt thì đổi thành `true`. */
-export const WEATHER_ART_APPROVED: boolean = false;
-/** Bản đồ người dùng chọn cho mưa (thay thời tiết gốc của bản đồ đó). */
+/** Người dùng duyệt hình hạt thời tiết TT-01..06 ngày 25/12 (mục 106 điểm 1): bật mặc định. */
+export const WEATHER_ART_APPROVED: boolean = true;
+/** Bản đồ có mưa (thay thời tiết gốc của bản đồ đó). Hình mưa đã duyệt nhưng người dùng CHƯA chọn vùng nào: để trống. */
 export const RAIN_MAPS: readonly string[] = [];
 
 export type WeatherArtMode = "off" | "art" | "rain";
 
-/** `?thoitiet=1` xem hình hạt mới, `?thoitiet=mua` thêm mưa ở mọi bản đồ, `?thoitiet=0` tắt, còn lại theo việc duyệt. */
+/** `?thoitiet=0` về hình hạt cũ, `?thoitiet=mua` thêm mưa ở mọi bản đồ. */
 export function weatherArtMode(search: string): WeatherArtMode {
   const v = new URLSearchParams(search).get("thoitiet");
   if (v === "mua") return "rain";
