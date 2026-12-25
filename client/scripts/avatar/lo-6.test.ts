@@ -18,11 +18,13 @@ import * as LO6 from "./lo-6.mjs";
 import { MA_MAT, matTile } from "./mat.mjs";
 import { MA_PHU_KIEN_2, phuKienLayer2 } from "./phu-kien-2.mjs";
 import { MA_PHU_KIEN_3 } from "./phu-kien-3.mjs";
+import { muTile } from "./mu.mjs";
 import { SIZES, skeleton } from "./rig.mjs";
 import { MA_SHOP } from "./shop.mjs";
-import { anhSinh } from "./the-dau.mjs";
+import { anhSinh, maVe } from "./the-dau.mjs";
 import { theLo6, writeLo6TuLam } from "./the-lo-6.mjs";
-import { MA_TOC, tocSau, tocTruoc } from "./toc.mjs";
+import { MA_MU_TP5 } from "./trang-phuc-5.mjs";
+import { MA_TOC, tocLay, tocSau, tocTruoc } from "./toc.mjs";
 
 const { KIEM_LO_6, KIEM_LO_6_MAU, MA_KIEM_LO_6, MA_MAT_LO_6, MA_PHU_KIEN_6, MA_TOC_LO_6, PHU_KIEN_6, PHU_KIEN_6_MAU, TOC_LO_6 } = LO6 as any; // prettier-ignore
 const repo = (rel: string) => fileURLToPath(new URL(`../../../${rel}`, import.meta.url));
@@ -42,7 +44,7 @@ const dau = (S: any, L: any) => {
   const T = headTileSize(S);
   return diem(L.paint(), T.ox, T.oy);
 };
-const sau = (S: any, m: number, d = "up", lay = 0) => dau(S, tocSau(S, d, lay, m));
+const sau = (S: any, m: number | string, d = "up", lay = 0) => dau(S, tocSau(S, d, lay, m));
 const truoc = (S: any, m: number, d = "down") => dau(S, tocTruoc(S, d, m));
 const TOC_HET = [
   ...MA_TOC,
@@ -151,8 +153,8 @@ describe("kiểu tóc 39-44", () => {
       expect(Math.max(...q.map((x) => x[0])) - Math.min(...q.map((x) => x[0]))).toBeGreaterThan(R * 2 + 1); // prettier-ignore
       expect(Math.min(...ben(cua(q, "GOLD")))).toBeGreaterThanOrEqual(2);
     }
-    // 42: năm mắt công (nhân màu phụ) tách nhau trên quạt
-    const nhan = cua(sau(S, 42), "SUB").filter((x) => x[1] < -R * 0.7);
+    // 42u (phương án U): năm mắt công (nhân màu phụ) tách nhau trên quạt
+    const nhan = cua(sau(S, "42u"), "SUB").filter((x) => x[1] < -R * 0.7);
     const cot = [...new Set(nhan.map((x) => x[0]))].sort((a, b) => a - b);
     expect(cot.filter((x, i) => i === 0 || x > cot[i - 1]! + 1).length).toBeGreaterThanOrEqual(4);
     // 43: lưới ngọc trắng phủ sau đầu, nhiều hàng nhiều cột; đuôi tóc để trơn
@@ -388,8 +390,10 @@ describe("ngoại hình vũ khí 26-31", () => {
       expect(Math.max(...tam) - Math.min(...tam)).toBeGreaterThanOrEqual(1.5);
       const doi = tam.slice(1).map((v, i) => Math.sign(v - tam[i]!)).filter(Boolean); // prettier-ignore
       expect(doi.filter((v, i) => i > 0 && v !== doi[i - 1]).length).toBeGreaterThanOrEqual(1);
-      // đầu rắn ở mũi: hai mắt vàng hai bên, hai nanh trắng chìa ra trước mắt
-      const dauRan = luoi("30").filter((q) => q[0] > Math.max(...luoi("30").map((r) => r[0])) - 8);
+      // 30u (phương án U): đầu rắn ở mũi: hai mắt vàng hai bên, hai nanh trắng chìa ra trước mắt
+      const dauRan = luoi("30u").filter(
+        (q) => q[0] > Math.max(...luoi("30u").map((r) => r[0])) - 8,
+      );
       const mat = cua(dauRan, "GOLD");
       expect(new Set(mat.map((q) => q[1])).size).toBeGreaterThanOrEqual(2);
       expect(cua(dauRan, "WHITE").some((q) => q[0] > Math.max(...mat.map((r) => r[0])))).toBe(true);
@@ -399,6 +403,30 @@ describe("ngoại hình vũ khí 26-31", () => {
       expect([...sao].some((x) => sao.has(x + 1) && sao.has(x + 2))).toBe(false);
     },
   );
+});
+
+it("món chờ tick lại: mã trần và mã U ra hai hình khác nhau ở mọi góc có nét riêng; mã U không nằm trong danh sách món", () => {
+  const S = SIZES.S;
+  const anh = (t: any) => Buffer.from(t.paint().data);
+  for (const d of ["down", "right", "up", "down_right", "up_right"])
+    expect(
+      anh(tocLay(S, d, 1, 42)).equals(anh(tocLay(S, d, 1, "42u"))) &&
+        anh(tocTruoc(S, d, 42)).equals(anh(tocTruoc(S, d, "42u"))),
+      `tóc ${d}`,
+    ).toBe(false);
+  for (let a = 0; a < 8; a++)
+    expect(anh(kiemTile(S, a, "30")).equals(anh(kiemTile(S, a, "30u"))), `mâu ${a}`).toBe(false);
+  for (const d of ["up", "up_right"])
+    expect(anh(muTile(S, d, "18")).equals(anh(muTile(S, d, "18u"))), `mũ ${d}`).toBe(false);
+  for (const [ds, m] of [
+    [MA_TOC_LO_6, "42u"],
+    [MA_KIEM_LO_6, "30u"],
+    [MA_MU_TP5, "18u"],
+  ] as const)
+    // prettier-ignore
+    expect((ds as unknown[]).map(String)).not.toContain(m);
+  expect(["TOC-42", "VK-30", "MU-18"].map((t) => maVe(t, t.slice(-2)))).toEqual(["42u", "30u", "18u"]); // prettier-ignore
+  expect(maVe("TOC-43", "43")).toBe("43");
 });
 
 it("tờ lớp và thẻ đã commit đúng bằng đầu ra của mã; gói game có đủ tờ 40x52, không có cỡ 48x64", () => {

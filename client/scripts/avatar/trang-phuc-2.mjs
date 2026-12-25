@@ -2,7 +2,7 @@
 // Để RIÊNG khỏi `OUTFITS_NT` / `MU` / `CHOANG` / `HAI` như `do-khoi-dau.mjs`: món nào vào `shared/` thì mới nối vào gói.
 // Cùng dạng bảng với các tệp đó; nét riêng vẽ bằng `ve` trên dải màu quy ước nên nhuộm được. `cho` = giới nên khai ở `for`.
 import { qua, quan } from "./do-khoi-dau.mjs";
-import { lerp, PART, RAMP } from "./layers.mjs";
+import { headHalf, lerp, PART, RAMP } from "./layers.mjs";
 
 const { MAIN, SUB, WHITE, GOLD, LIP } = RAMP;
 const THAN = [PART.TORSO, PART.SKIRT];
@@ -330,7 +330,7 @@ export const MU_TP2 = {
     ten: "Nón rủ màn lụa",
     id: "hat_man_lua",
     cho: "chung",
-    ve({ L, R, T, cx, ngang, sau, Y, khoi }) {
+    ve({ L, R, T, cx, ngang, sau, cheo, Y, khoi }) {
       const vanh = R + 3.6;
       khoi(-2.1, -0.72, (t) => lerp(1.4, vanh, t ** 0.8), MAIN, 50, 5, {
         sac: (u, t) => (t > 0.15 && Math.abs((((u + 1) * 3) % 1) - 0.5) < 0.13 ? 2 : null),
@@ -345,7 +345,10 @@ export const MU_TP2 = {
           const u = x + 0.5 - cx;
           if (Math.abs(u) > hw) continue;
           // khe vén trước mặt, rộng dần xuống dưới
-          if (!sau && (ngang ? u > -R * 0.35 : Math.abs(u) < R * 0.98 + t * 1.2)) continue;
+          // chéo trước: khe quay theo mặt sang phải, mép rèm xa chỉ còn một dải mảnh
+          if (cheo && !sau) {
+            if (u > -R * 0.42 - t && u < hw - 2) continue;
+          } else if (!sau && (ngang ? u > -R * 0.35 : Math.abs(u) < R * 0.98 + t * 1.2)) continue;
           const nep = du(Math.round(u - t * 2 * Math.sign(u)), 4);
           const duoi = y >= y1 - 1;
           L.put(x, y, duoi ? SUB : WHITE, duoi ? 1 : nep === 0 ? 2 : nep === 1 ? 0 : 1, 55, 1);
@@ -396,13 +399,14 @@ export const MU_TP2 = {
     ten: "Mạt ngạch ngọc",
     id: "hat_mat_ngach",
     cho: "chung",
-    ve({ R, T, cx, ngang, sau, Y, nho }) {
+    ve({ R, T, cx, ngang, sau, cheo, Y, nho }) {
       // dải chỉ dày hai điểm: đặt sau khi viền mực, nếu không mực nuốt hết màu
       const y = Y(-0.6);
       const hw = R + 0.6;
       for (let x = Math.floor(cx - hw); x < Math.ceil(cx + hw); x++) {
         const u = (x + 0.5 - cx) / hw;
-        if (Math.abs(u) > 1) continue;
+        // góc chéo: má xa hẹp hơn, bớt một cột cho dải khỏi chìa ra ngoài mặt
+        if (Math.abs(u) > 1 || (cheo && x + 0.5 - cx > R)) continue;
         const cong = Math.round((ngang ? 0 : u * u) * -1);
         for (const i of [0, 1])
           nho.push([x, y + i + cong, MAIN, u > 0.5 ? 2 : i || (u < -0.3 ? 0 : 1)]);
@@ -415,7 +419,12 @@ export const MU_TP2 = {
               nho.push([x + w, y + 1 + i, i > dai - 3 ? SUB : MAIN, w ? 2 : 0]);
         }
       };
-      const c = Math.round(cx);
+      const c = Math.round(cx) + (cheo ? Math.round(R * (sau ? -0.45 : 0.62)) : 0);
+      // chéo trước: hai đuôi dải ló ra phía gáy
+      if (cheo && !sau) {
+        duoi(cx - R - 1, -0.7, Math.round(R * 1.7));
+        duoi(cx - R, -0.3, Math.round(R * 1.3));
+      }
       if (sau) {
         for (const s of [-1, 1]) duoi(c - 1 + s * 1.5, s, Math.round(R * 1.9));
         for (const [i, j] of [
@@ -453,7 +462,7 @@ export const MU_TP2 = {
     ten: "Mũ trùm dạ hành",
     id: "hat_mu_trum",
     cho: "chung",
-    ve({ L, R, T, cx, ngang, sau, Y, nho }) {
+    ve({ L, R, T, cx, ngang, sau, cheo, Y, nho }) {
       const y0 = Y(-2);
       const y1 = T.oy + Math.round(R * 1.5);
       for (let y = y0; y <= y1; y++) {
@@ -464,17 +473,22 @@ export const MU_TP2 = {
           v < 0
             ? (R + 2.6) * Math.min(1, t ** 0.45) + 0.6
             : R + 3.2 - (v > 0.7 ? (v - 0.7) * R * 0.5 : 0);
-        const lech = ngang ? -(1 - Math.min(1, t)) * R * 0.35 - R * 0.08 : 0;
+        const lech = ngang || cheo ? -(1 - Math.min(1, t)) * R * (cheo ? 0.25 : 0.35) - (cheo ? 0 : R * 0.08) : 0; // prettier-ignore
         for (let x = Math.floor(cx + lech - hw); x < Math.ceil(cx + lech + hw); x++) {
           const u = x + 0.5 - cx - lech;
           if (Math.abs(u) > hw) continue;
           // nhìn ngang: dưới cằm vải ôm cổ, không chìa ra trước
           if (ngang && v > 0.75 && x > cx + R * 0.35) continue;
           // ô mặt: bầu dục, nhìn ngang lệch ra trước
-          const mx = ngang ? (x + 0.5 - cx - R * 0.95) / (R * 1.25) : (x + 0.5 - cx) / (R * 0.98);
+          const mx = ngang ? (x + 0.5 - cx - R * 0.95) / (R * 1.25) : (x + 0.5 - cx - (cheo ? R * 0.27 : 0)) / (R * (cheo ? 0.86 : 0.98)); // prettier-ignore
           const my = (v - 0.22) / 0.98;
           const o = Math.hypot(mx, my);
-          if (!sau && o < 1) continue;
+          if (!sau && o < 1) {
+            // góc chéo: lòng mũ tối lấp khe giữa má xa và viền, kẻo tóc ngắn thì nhìn xuyên ra nền
+            const ngoaiMat = Math.abs(x + 0.5 - T.ox) >= headHalf(R, y + 0.5 - T.oy);
+            if (cheo && v > -0.6 && ngoaiMat) L.put(x, y, MAIN, 3, 50, 3);
+            continue;
+          }
           const vien = !sau && o < 1.26;
           const k = u / hw;
           const nep = sau ? Math.abs(k + 0.12) < 0.1 || Math.abs(k - 0.4) < 0.08 : false;
@@ -490,7 +504,8 @@ export const MU_TP2 = {
       }
       // khuy cài dưới cằm
       if (!sau && !ngang)
-        for (const i of [-1, 0]) nho.push([Math.round(cx) + i, y1 - 1, GOLD, i + 1]);
+        for (const i of [-1, 0])
+          nho.push([Math.round(cx + (cheo ? R * 0.27 : 0)) + i, y1 - 1, GOLD, i + 1]);
     },
   },
 };

@@ -391,7 +391,7 @@ export const MU_TP4 = {
     ten: "Hồ diện cài tóc",
     id: "hat_ho_dien",
     cho: "chung",
-    ve({ R, T, cx, ngang, sau, Y, nho }) {
+    ve({ R, T, cx, ngang, sau, cheo, Y, nho }) {
       const c = Math.round(cx);
       // dây buộc
       for (let x = Math.floor(cx - R); x < Math.ceil(cx + R); x++) {
@@ -408,11 +408,15 @@ export const MU_TP4 = {
         })); // prettier-ignore
       const y = Y(-1.75);
       // nhìn thẳng: mặt nạ ở bên phải ảnh; nhìn sau: chỉ thấy mép ló ra bên trái
-      if (sau) ve(NGHIENG, c - Math.round(R) - 1, y);
+      // góc chéo: mặt nạ ở bên GẦN như hướng nhìn ngang; chéo sau thấy mép nghiêng ló ra trước thái dương
+      if (cheo && sau)
+        ve(NGHIENG.map((h) => [...h].reverse().join("")), c + Math.round(R * 0.4), y); // prettier-ignore
+      else if (cheo) ve(MAT, c - 8, Y(-1.3));
+      else if (sau) ve(NGHIENG, c - Math.round(R) - 1, y);
       else if (ngang)
         ve(MAT, c - Math.round(R * 1.15), Y(-0.98)); // thấp hơn đỉnh đầu: không giấu búi tóc
       else ve(MAT, c + 1, y);
-      if (sau) for (const [i, j] of [[-1, 0], [0, 0], [-1, 1], [0, 1], [-2, 2], [1, 2], [-2, 3], [1, 3], [-2, 4], [2, 4], [-3, 5], [2, 5]]) nho.push([c + i, Y(-0.86) + j, SUB, j ? 1 : 0]); // prettier-ignore
+      if (sau) for (const [i, j] of [[-1, 0], [0, 0], [-1, 1], [0, 1], [-2, 2], [1, 2], [-2, 3], [1, 3], [-2, 4], [2, 4], [-3, 5], [2, 5]]) nho.push([c + i - (cheo ? Math.round(R * 0.45) : 0), Y(-0.86) + j, SUB, j ? 1 : 0]); // prettier-ignore
     },
   },
 };

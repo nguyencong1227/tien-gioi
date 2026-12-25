@@ -472,6 +472,7 @@ export function calculateStaticTextureMemory(assetsDir) {
         if (
           ![
             "avatar",
+            "avatar-v2",
             "fx-hu",
             "fx-tr",
             "cong",
@@ -832,6 +833,15 @@ export function decodedSheetBytes(buf, dim, cell = null) {
   }
 }
 
+/** Nhớ kết quả theo NỘI DUNG tệp + ô khung: một tiến trình (test) gọi `checkAvatarMemory` nhiều lần trên cùng gói hàng trăm tờ, giải mã lại mỗi lần là quá hạn ở máy CI. */
+const nhoByte = new Map();
+function decodedSheetBytesNho(buf, dim, cell) {
+  const k = `${crypto.createHash("sha1").update(buf).digest("hex")}|${cell ? `${cell.w}x${cell.h}` : ""}`;
+  let n = nhoByte.get(k);
+  if (n === undefined) nhoByte.set(k, (n = decodedSheetBytes(buf, dim, cell)));
+  return n;
+}
+
 /** Ô khung của tờ lớp ở `file` (trong `.../avatar/<rộng>x<cao>/<tên>.png`) nếu là tờ LƯỚI KHUNG, không thì `null`: khớp `FRAME_GRID_LAYERS` + `cellOfSize` ở `indexed.ts` (`goi-avatar-game.test.ts` canh). */
 export function avatarSheetCell(file) {
   const slot = avatarSheetSlot(file);
@@ -842,7 +852,11 @@ export function avatarSheetCell(file) {
   return cell.w >= 1 && cell.h >= 1 ? cell : null;
 }
 
-export function checkAvatarMemory(assetsDir, limits = DEFAULT_AVATAR_LIMITS) {
+export function checkAvatarMemory(
+  assetsDir,
+  limits = DEFAULT_AVATAR_LIMITS,
+  goi = ["avatar", "avatar-v2"], // các gói cùng nằm trong game; gói phiên bản 2 (#2985) chỉ được chứa tờ lớp (`goi-avatar-v2-game.test.ts` canh)
+) {
   let bytes = 0;
   let maxSheetBytes = 0;
   const maxBySlot = new Map();
@@ -860,7 +874,7 @@ export function checkAvatarMemory(assetsDir, limits = DEFAULT_AVATAR_LIMITS) {
         if (!dim) continue;
         const n =
           ext === ".png"
-            ? decodedSheetBytes(buf, dim, avatarSheetCell(full))
+            ? decodedSheetBytesNho(buf, dim, avatarSheetCell(full))
             : dim.width * dim.height * 4;
         bytes += n;
         maxSheetBytes = Math.max(maxSheetBytes, n);
@@ -876,7 +890,7 @@ export function checkAvatarMemory(assetsDir, limits = DEFAULT_AVATAR_LIMITS) {
       }
     }
   };
-  walk(path.join(assetsDir, "avatar"));
+  for (const g of goi) walk(path.join(assetsDir, g));
   for (const { slot, bytes } of byVariant.values())
     maxBySlot.set(slot, Math.max(maxBySlot.get(slot) ?? 0, bytes));
   const MB = 1024 * 1024;
