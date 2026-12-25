@@ -7,6 +7,7 @@ import { CHOANG_TP3 } from "./trang-phuc-3.mjs";
 import { CHOANG_TP4 } from "./trang-phuc-4.mjs";
 import { CHOANG_TP5 } from "./trang-phuc-5.mjs";
 import { CHOANG_TP6 } from "./trang-phuc-6.mjs";
+import { CHOANG_TP7 } from "./trang-phuc-7.mjs";
 
 /**
  * - `dai`: gấu cách mặt đất bao nhiêu phần chiều dài chân (0 = chấm đất)
@@ -33,7 +34,8 @@ export function choangLayer(S, J, ma) {
     CHOANG_TP3[ma] ??
     CHOANG_TP4[ma] ??
     CHOANG_TP5[ma] ??
-    CHOANG_TP6[ma];
+    CHOANG_TP6[ma] ??
+    CHOANG_TP7[ma];
   const L = new Layer(S.W, S.H);
   const k = S.W / 48;
   const ngang = J.dir === "right";
