@@ -31,8 +31,11 @@ import {
   calculateEffectiveFileSize,
   checkPacksBudget,
   checkPerfBudget,
+  LOW_TIER_MARKS,
+  markBytesByTier,
   portalBytesByTier,
 } from "./check-perf-budget.mjs";
+import { MARK_FRAMES, marksToLoad, type MarkArt } from "../src/gfx/mark/mark-art";
 import { writePacksManifest } from "./build-packs.mjs";
 import { Surface } from "./avatar/surface.mjs";
 
@@ -595,6 +598,20 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
   });
 
   const ASSETS = path.join(import.meta.dirname, "../public/assets");
+  it("dấu nhiệm vụ + quầng (`dau/`, #2941) tính riêng: bậc Thấp chỉ hai dấu, nửa số khung", () => {
+    const names = calculateStaticTextureMemory(ASSETS).items.map((i) => i.name);
+    expect(names.some((n) => n.startsWith(`dau${path.sep}`))).toBe(false);
+    const { arts, step } = marksToLoad(true);
+    expect(arts.map((a) => `${a.id}.png`)).toEqual(LOW_TIER_MARKS);
+    const bytes = (xs: readonly MarkArt[], n: number) =>
+      xs.reduce((t, a) => t + a.w * a.h * n * 4, 0);
+    const b = markBytesByTier(ASSETS);
+    expect(b.low).toBe(bytes(arts, MARK_FRAMES / step));
+    expect(b.mid).toBe(bytes(marksToLoad(false).arts, MARK_FRAMES));
+    expect(b.ultra).toBe(b.mid);
+    expect(markBytesByTier(path.join(ASSETS, "khong-co")).mid).toBe(0);
+  });
+
   it("kỳ cảnh (`ky-canh/`, #2964) không tính là texture tĩnh; ca xấu nhất = tờ LỚN NHẤT, bậc Thấp 0", () => {
     const names = calculateStaticTextureMemory(ASSETS).items.map((i) => i.name);
     expect(names.some((n) => n.startsWith(`ky-canh${path.sep}`))).toBe(false);

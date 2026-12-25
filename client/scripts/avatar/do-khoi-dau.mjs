@@ -6,7 +6,6 @@ import { drawLeg, Layer, lerp, PART, RAMP } from "./layers.mjs";
 const { MAIN, SUB, WHITE, GOLD } = RAMP;
 const THAN = [PART.TORSO, PART.SKIRT];
 const TAY = [PART.ARM_R, PART.ARM_L];
-const du = (n, m) => ((n % m) + m) % m;
 
 /** Duyệt mọi điểm đã có của các phần `parts`: `fn(x, y, phần, dải, sắc)`. */
 export function qua(L, parts, fn) {
@@ -245,66 +244,16 @@ export const OUTFITS_KD_MAU = {
   12: [0xe8e6de, 0x3a3f56],
 };
 
-/** Hàng đế: điểm áp chót mỗi cột của bàn chân (điểm chót là nét viền). */
-function de(L, S, G, part, ramp) {
-  const y0 = Math.round(G.ankle.y);
-  for (let x = 0; x < S.W; x++)
-    for (let y = S.H - 1; y >= y0; y--)
-      if (L.at(x, y) >= 0 && L.part[y * S.W + x] === part) {
-        L.decal(x, y - 1, ramp, part, 0);
-        break;
-      }
-}
+// Hình ở `hai-gon.mjs` (khuôn điểm ảnh, mục 106 điểm 6); bảng này chỉ giữ tên, mã và giới.
 export const HAI_KD = {
-  // thân vải, đế trắng dày, cổ thấp
-  7: {
-    ten: "Hài vải đế bằng",
-    id: "boots_vai",
-    cho: "chung",
-    co: 1.46,
-    no: 0.4,
-    vien: 1,
-    ve: (L, S, J, { G, part }) => de(L, S, G, part, WHITE),
-  },
-  // bện cỏ: tất trắng, quai bắt chéo, sợi bện ở mũi
-  8: {
-    ten: "Giày cỏ bện",
-    id: "boots_co",
-    cho: "chung",
-    co: 1.44,
-    no: 0.3,
-    vien: 1,
-    ve(L, S, J, { G, part }) {
-      const ay = Math.round(G.ankle.y);
-      const ax = Math.round(G.ankle.x);
-      qua(L, [part], (x, y, p, r) => {
-        if (r !== MAIN) return;
-        if (y < ay) L.decal(x, y, du(x - ax + y - ay, 3) === 0 ? MAIN : WHITE, p);
-        else if (du(x - ax + y - ay, 2) === 0) L.decal(x, y, SUB, p, 0);
-      });
-    },
-  },
-  // ống lửng trên cổ chân, hai đai khoá ngang
-  9: {
-    ten: "Ủng da hai đai",
-    id: "boots_ung_da",
-    cho: "chung",
-    co: 1.36,
-    no: 0.5,
-    vien: 1,
-    ve(L, S, J, { G, part }) {
-      const ay = Math.round(G.ankle.y);
-      for (const v of [-2, 0])
-        qua(L, [part], (x, y, p) => {
-          if (y === ay + v) L.decal(x, y, SUB, p, x < G.ankle.x ? 0 : 1);
-        });
-    },
-  },
+  7: { ten: "Hài vải đế bằng", id: "boots_vai", cho: "chung" },
+  8: { ten: "Giày cỏ bện", id: "boots_co", cho: "chung" },
+  9: { ten: "Ủng da hai đai", id: "boots_ung_da", cho: "chung" },
 };
 export const HAI_KD_MAU = {
-  7: [0x3d5a80, 0xe8dcc0],
-  8: [0xc9a45c, 0x8a6a30],
-  9: [0x4a3428, 0xc89048],
+  7: [0x44566e, 0xb8ae98],
+  8: [0x94804e, 0x6c5634],
+  9: [0x4a382e, 0x94744a],
 };
 
 export const MA_OUTFIT_KD = Object.keys(OUTFITS_KD);
