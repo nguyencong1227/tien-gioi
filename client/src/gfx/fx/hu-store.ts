@@ -163,11 +163,15 @@ interface Entry<T> {
   value: T;
   lastUse: number;
   pinUntil: number;
+  /** Ưu tiên CAO NHẤT từng được xin cho tờ này (của mình > người khác > tải sẵn): quyết định ai bị bỏ trước khi kho đầy. */
+  prio: number;
 }
 
 export class HuStore<T> {
   private readonly resident = new Map<string, Entry<T>>();
   private readonly loading = new Set<string>();
+  /** Ưu tiên cao nhất đã xin cho tờ ĐANG nạp (để ghi vào `Entry.prio` lúc về). */
+  private readonly loadingPrio = new Map<string, number>();
   private readonly queue: { id: string; prio: number; seq: number }[] = [];
   private readonly failedUntil = new Map<string, number>();
   private seq = 0;
@@ -209,11 +213,16 @@ export class HuStore<T> {
    */
   request(id: string, prio: number = HU_PRIO_OTHER): boolean {
     if (!HU_ID_RE.test(id)) return false;
-    if (this.resident.has(id)) {
+    const r = this.resident.get(id);
+    if (r) {
       this.get(id);
+      if (prio > r.prio) r.prio = prio; // tờ của người khác nay thành của mình: được bảo vệ khỏi tờ của người khác
       return true;
     }
-    if (this.loading.has(id)) return false;
+    if (this.loading.has(id)) {
+      if (prio > (this.loadingPrio.get(id) ?? -Infinity)) this.loadingPrio.set(id, prio);
+      return false;
+    }
     const q = this.queue.find((x) => x.id === id);
     if (q) {
       if (prio > q.prio) q.prio = prio;
@@ -224,8 +233,19 @@ export class HuStore<T> {
       if (this.o.now() < until) return false;
       this.failedUntil.delete(id);
     }
+    // kho đầy toàn tờ CÓ ƯU TIÊN CAO HƠN (vd bậc Thấp 2 tờ của thanh chiêu của mình): nạp xong cũng bị bỏ ngay, chỉ tốn băng thông và gỡ nhầm; từ chối, lần dùng sau sẽ xin lại
+    if (!this.admits(prio)) return false;
     this.queue.push({ id, prio, seq: this.seq++ });
     this.pump();
+    return false;
+  }
+
+  /** Có chỗ cho một tờ ưu tiên `prio` không: còn ô trống, hoặc có tờ (đã nạp hay đang nạp) ưu tiên không cao hơn (sẽ bị bỏ thay). */
+  private admits(prio: number): boolean {
+    const cap = Math.max(0, Math.floor(this.o.capacity()));
+    if (this.resident.size + this.loading.size < cap) return true;
+    for (const e of this.resident.values()) if (e.prio <= prio) return true;
+    for (const p of this.loadingPrio.values()) if (p <= prio) return true; // tờ đang nạp ưu tiên thấp hơn sẽ nhường chỗ
     return false;
   }
 
@@ -253,6 +273,7 @@ export class HuStore<T> {
     this.queue.length = 0;
     this.epoch++;
     this.loading.clear();
+    this.loadingPrio.clear();
   }
   private epoch = 0;
 
@@ -265,14 +286,15 @@ export class HuStore<T> {
         const b = this.queue[best]!;
         if (a.prio > b.prio || (a.prio === b.prio && a.seq < b.seq)) best = i;
       }
-      const { id } = this.queue.splice(best, 1)[0]!;
-      this.start(id);
+      const { id, prio } = this.queue.splice(best, 1)[0]!;
+      this.start(id, prio);
     }
   }
 
-  private start(id: string): void {
+  private start(id: string, prio: number): void {
     const epoch = this.epoch;
     this.loading.add(id);
+    this.loadingPrio.set(id, prio);
     this.o.load(id).then(
       (value) => {
         if (epoch !== this.epoch) {
@@ -280,8 +302,10 @@ export class HuStore<T> {
           return;
         }
         this.loading.delete(id);
+        const got = this.loadingPrio.get(id) ?? prio;
+        this.loadingPrio.delete(id);
         this.loads++;
-        this.resident.set(id, { value, lastUse: this.o.now(), pinUntil: 0 });
+        this.resident.set(id, { value, lastUse: this.o.now(), pinUntil: 0, prio: got });
         this.evictOver(id);
         // đỉnh tính SAU khi gỡ phần dư (số tờ thật sự còn giữ), không tính lúc vừa thêm
         this.peak = Math.max(this.peak, this.resident.size);
@@ -290,26 +314,35 @@ export class HuStore<T> {
       () => {
         if (epoch !== this.epoch) return;
         this.loading.delete(id);
+        this.loadingPrio.delete(id);
         this.failedUntil.set(id, this.o.now() + this.retryMs);
         this.pump();
       },
     );
   }
 
-  /** Bỏ tờ dùng lâu nhất (không ghim, không phải tờ vừa về `keep`) cho tới khi vừa trần. Mọi tờ đều ghim thì để tạm vượt, `tick` sau sẽ gỡ. */
+  /**
+   * Bỏ tờ cho tới khi vừa trần: ưu tiên THẤP bị bỏ trước (tờ của người khác trước tờ của mình), cùng ưu tiên thì tờ dùng lâu nhất. Không bỏ tờ đang ghim.
+   * Tờ vừa về (`keep`) chỉ bị bỏ nếu ưu tiên THẤP HƠN mọi tờ khác bỏ được (cùng ưu tiên thì nó là tờ mới nhất nên được giữ). Mọi tờ khác đều ghim thì để tạm vượt, `tick` sau sẽ gỡ.
+   */
   private evictOver(keep?: string): void {
     const cap = Math.max(0, Math.floor(this.o.capacity()));
     const now = this.o.now();
     while (this.resident.size > cap) {
       let victim: string | undefined;
+      let vPrio = Infinity;
       let oldest = Infinity;
       for (const [id, e] of this.resident) {
         if (id === keep || e.pinUntil > now) continue;
-        if (e.lastUse < oldest) {
+        if (e.prio < vPrio || (e.prio === vPrio && e.lastUse < oldest)) {
+          vPrio = e.prio;
           oldest = e.lastUse;
           victim = id;
         }
       }
+      // tờ vừa về chỉ bị bỏ khi có tờ khác bỏ được và MỌI tờ đó đều ưu tiên cao hơn nó (nạp xong cũng không chỗ: không gỡ tờ của mình để giữ tờ của người khác)
+      const nk = keep === undefined ? undefined : this.resident.get(keep);
+      if (victim !== undefined && nk && nk.pinUntil <= now && nk.prio < vPrio) victim = keep;
       if (victim === undefined) return;
       const e = this.resident.get(victim)!;
       this.resident.delete(victim);
