@@ -17,6 +17,45 @@ const paint = (p: GroundPainter, x: number, y: number, s: number) => {
   return o;
 };
 
+/** Cảnh giả: đếm texture / hình còn sống (`live`, `at`), khung nhìn `view` dời được. */
+function fakeScene() {
+  vi.stubGlobal(
+    "ImageData",
+    class {
+      data: Uint8ClampedArray;
+      constructor(w: number, h: number) {
+        this.data = new Uint8ClampedArray(w * h * 4);
+      }
+    },
+  );
+  const live = new Set<string>();
+  const at = new Map<object, string>();
+  const view = { x: 0, y: 0, width: 200, height: 200 };
+  const scene = {
+    cameras: { main: { worldView: view } },
+    textures: {
+      createCanvas: (key: string) => {
+        expect(live.has(key)).toBe(false);
+        live.add(key);
+        return { key, context: { putImageData: () => {} }, refresh: () => {} };
+      },
+      remove: (key: string) => live.delete(key),
+    },
+    add: {
+      image: () => {
+        const im = {
+          setOrigin: () => im,
+          setDepth: (d: number) => (expect(d).toBe(GROUND_DEPTH), im),
+          setPosition: (x: number, y: number) => (at.set(im, `${x},${y}`), im),
+          destroy: () => at.delete(im),
+        };
+        return im;
+      },
+    },
+  };
+  return { scene: scene as never, view, live, at };
+}
+
 describe("GroundPainter", () => {
   it("hai mảnh kề nhau khớp TUYỆT ĐỐI ở vùng chung (không lộ đường ghép), kể cả khóm cỏ / sỏi nằm vắt mép", () => {
     const p = make();
@@ -122,42 +161,28 @@ describe("GroundLayer", () => {
     ).toBe(true);
   });
 
+  it("camera đổi hướng khi mảnh ở vành đang vẽ dở: không vẽ hai lần một mảnh, không bỏ rơi hình / texture", () => {
+    const { scene, view, live, at } = fakeScene();
+    const g = new GroundLayer(scene, map, GROUND_PALETTES.trieu_khu!);
+    // giữa mảnh (2, 2), lệch phải: xong mảnh nhìn thấy thì vẽ dở mảnh (3, 2)
+    Object.assign(view, { x: 562, y: 540 });
+    let t = 0;
+    for (let i = 0; i < 5000 && g.count === 0; i++) g.step(() => t++);
+    g.step(() => t++);
+    expect([g.count, g.missing]).toEqual([1, 0]);
+    // lệch trái: mảnh (1, 2) nay đứng trước mảnh đang dở, cả hai đều ngoài khung nhìn
+    view.x = 517;
+    for (let i = 0; i < 2; i++) g.step(() => 0);
+    expect(g.count).toBe(9);
+    expect([live.size, at.size]).toEqual([9, 9]);
+    g.destroy();
+    expect(live.size + at.size).toBe(0);
+    vi.unstubAllGlobals();
+  });
+
   it("đi khắp bản đồ thì số texture có trần, khung nhìn luôn được phủ, huỷ thì gỡ hết", () => {
-    vi.stubGlobal(
-      "ImageData",
-      class {
-        data: Uint8ClampedArray;
-        constructor(w: number, h: number) {
-          this.data = new Uint8ClampedArray(w * h * 4);
-        }
-      },
-    );
-    const live = new Set<string>();
-    const at = new Map<object, string>();
-    const view = { x: 0, y: 0, width: 200, height: 200 };
-    const scene = {
-      cameras: { main: { worldView: view } },
-      textures: {
-        createCanvas: (key: string) => {
-          expect(live.has(key)).toBe(false);
-          live.add(key);
-          return { key, context: { putImageData: () => {} }, refresh: () => {} };
-        },
-        remove: (key: string) => live.delete(key),
-      },
-      add: {
-        image: () => {
-          const im = {
-            setOrigin: () => im,
-            setDepth: (d: number) => (expect(d).toBe(GROUND_DEPTH), im),
-            setPosition: (x: number, y: number) => (at.set(im, `${x},${y}`), im),
-            destroy: () => at.delete(im),
-          };
-          return im;
-        },
-      },
-    };
-    const g = new GroundLayer(scene as never, map, GROUND_PALETTES.trieu_khu!);
+    const { scene, view, live, at } = fakeScene();
+    const g = new GroundLayer(scene, map, GROUND_PALETTES.trieu_khu!);
     for (const x of [0, 1024, 2048, 3072]) {
       view.x = x;
       for (let i = 0; i < 3; i++) g.step(() => 0); // đồng hồ đứng: không bao giờ hết giờ
