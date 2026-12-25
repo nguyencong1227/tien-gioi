@@ -17,6 +17,7 @@ import { PHU_KIEN_4 } from "./lo-4.mjs";
 import { PHU_KIEN_5 } from "./lo-5.mjs";
 import { PHU_KIEN_6 } from "./lo-6.mjs";
 import { PHU_KIEN_7 } from "./lo-7.mjs";
+import { PHU_KIEN_8 } from "./lo-8.mjs";
 import { skeleton } from "./rig.mjs";
 import { CHOANG_SHOP, OUTFITS_SHOP } from "./shop.mjs";
 import { Surface } from "./surface.mjs";
@@ -27,6 +28,7 @@ import { CHOANG_TP4, MU_TP4, OUTFITS_TP4 } from "./trang-phuc-4.mjs";
 import { CHOANG_TP5, MU_TP5, MU_TP5_U, OUTFITS_TP5 } from "./trang-phuc-5.mjs";
 import { CHOANG_TP6, MU_TP6, OUTFITS_TP6 } from "./trang-phuc-6.mjs";
 import { CHOANG_TP7, MU_TP7, OUTFITS_TP7 } from "./trang-phuc-7.mjs";
+import { CHOANG_TP8, MU_TP8, OUTFITS_TP8 } from "./trang-phuc-8.mjs";
 
 /** Dải bốn sắc [sáng, gốc, tối, mực] sinh từ MỘT màu gốc (quy ước nhuộm: `docs/art/NGOAI_HINH_LOP.md`). */
 export function rampOf(hex) {
@@ -250,6 +252,7 @@ export function frameLayers(S, look, dir, anim, f, P) {
           OUTFITS_TP5[look.outfit] ??
           OUTFITS_TP6[look.outfit] ??
           OUTFITS_TP7[look.outfit] ??
+          OUTFITS_TP8[look.outfit] ??
           OUTFITS_TB[look.outfit] ??
           OUTFITS_TB2[look.outfit],
       ),
@@ -269,7 +272,8 @@ export function frameLayers(S, look, dir, anim, f, P) {
     CHOANG_TP4[look.choang] ??
     CHOANG_TP5[look.choang] ??
     CHOANG_TP6[look.choang] ??
-    CHOANG_TP7[look.choang]
+    CHOANG_TP7[look.choang] ??
+    CHOANG_TP8[look.choang]
   )
     parts.cloak = { layer: choangLayer(S, J, look.choang), x: 0, y: 0 };
   if (
@@ -280,6 +284,7 @@ export function frameLayers(S, look, dir, anim, f, P) {
     MU_TP5[look.mu] ??
     MU_TP6[look.mu] ??
     MU_TP7[look.mu] ??
+    MU_TP8[look.mu] ??
     MU_TP5_U[look.mu]
   ) {
     parts.hat = { layer: muTile(S, dir, look.mu), x: hx, y: hy };
@@ -295,7 +300,8 @@ export function frameLayers(S, look, dir, anim, f, P) {
     PHU_KIEN_4[look.phuKien] ??
     PHU_KIEN_5[look.phuKien] ??
     PHU_KIEN_6[look.phuKien] ??
-    PHU_KIEN_7[look.phuKien]
+    PHU_KIEN_7[look.phuKien] ??
+    PHU_KIEN_8[look.phuKien]
   )
     parts.accessory = { layer: phuKienLayer2(S, J, look.phuKien), x: 0, y: 0 };
   // không mặc áo choàng / không đeo phụ kiện / không đội mũ thì không có lớp đó (client: thiếu tờ thì bỏ qua)

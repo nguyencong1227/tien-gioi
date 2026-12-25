@@ -1,6 +1,12 @@
 // Cầu nối trạng thái người chơi <-> hoạt ảnh lớp: chọn trạng thái xin hàng và bước cảnh nên làm.
 import { describe, expect, it } from "vitest";
-import { AVATAR_STATES, CAST_POSES, castStateOf, type AvatarState } from "@tien-gioi/shared";
+import {
+  AVATAR_STATES,
+  CAST_POSES,
+  castHighStateOf,
+  castStateOf,
+  type AvatarState,
+} from "@tien-gioi/shared";
 import type { PlayerAnimState } from "../anim/player-anim";
 import { AVATAR_ART_L0 } from "./look-assets";
 import {
@@ -43,6 +49,20 @@ describe("avatarStateFor", () => {
   it("không có idle thì hurt cũng không có chỗ lùi: null; gói rỗng thì mọi trạng thái null", () => {
     expect(avatarStateFor("hurt", new Set<AvatarState>(["walk"]))).toBeNull();
     for (const s of PLAYER_STATES) expect(avatarStateFor(s, new Set())).toBeNull();
+  });
+
+  it("chiêu BẬC CAO (`cast_<tư thế>_cao`, mục 108.3): gói có hàng riêng thì dùng; gói bản 1 (không có) lùi về bậc thường cùng tư thế; thiếu cả hai thì lùi về `slash`, rồi null", () => {
+    for (const p of CAST_POSES) {
+      const cao = castHighStateOf(p);
+      const thuong = castStateOf(p);
+      expect(avatarStateFor(cao, new Set<AvatarState>([cao, thuong, "slash"])), p).toBe(cao);
+      expect(avatarStateFor(cao, L0), `${p} gói L0 bản 1`).toBe(thuong);
+      expect(avatarStateFor(cao, new Set<AvatarState>(["idle", "slash"])), p).toBe("slash");
+      expect(avatarStateFor(cao, new Set<AvatarState>(["idle"])), p).toBeNull();
+      // bậc cao KHÔNG lùi sang tư thế khác
+      const khac = CAST_POSES.find((q) => q !== p)!;
+      expect(avatarStateFor(cao, new Set<AvatarState>([castStateOf(khac)])), p).toBeNull();
+    }
   });
 
   it("mọi trạng thái người chơi cũ đều là trạng thái hợp lệ của bảng hoạt ảnh (không lệch tên)", () => {
