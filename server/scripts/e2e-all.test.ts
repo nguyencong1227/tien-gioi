@@ -914,6 +914,40 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
       }
     });
 
+    it("mọi client/scripts/check-*.mjs và snap-*.mjs chạy trong NIGHTLY (lệnh e2e:* ở server) trừ ngoại lệ có lý do: nối vào lệnh chạy tay thì không ai chạy (#2953)", () => {
+      // Thêm ngoại lệ phải kèm lý do; kịch bản `check-*` kiểm được hành vi thì nối `e2e:<tên>` (docs/VAN_HANH.md mục 10.3), đừng thêm vào đây.
+      const NOT_NIGHTLY: Record<string, string> = {
+        "check-credits.mjs":
+          "kiểm tĩnh, không Chrome: chạy bằng `check:credits` (test client credits)",
+        "check-perf-budget.mjs": "kiểm tĩnh, không Chrome: CI chạy `check:budget`",
+        "check-npc-wuxia.mjs": "cần gói tài nguyên riêng (không có trong repo / CI)",
+        "snap-ban-do-cay.mjs": "chỉ chụp ảnh ghép trước / sau cho PR, không khẳng định gì",
+        "snap-duel.mjs": "chỉ chụp ảnh nghiệm thu, ghi đè docs/screenshots",
+        "snap-dungeon.mjs": "chỉ chụp ảnh nghiệm thu, ghi đè docs/screenshots",
+        "snap-outdated.mjs": "chỉ chụp ảnh nghiệm thu, ghi đè docs/screenshots",
+        "snap-sect.mjs": "chỉ chụp ảnh nghiệm thu, ghi đè docs/screenshots",
+      };
+      const pkg = JSON.parse(readFileSync(path.resolve(__dirname, "../package.json"), "utf-8"));
+      const nightly = Object.entries(pkg.scripts as Record<string, string>)
+        .filter(([k]) => k.startsWith("e2e:"))
+        .map(([, v]) => v);
+      const files = readdirSync(path.resolve(__dirname, "../../client/scripts")).filter((f) =>
+        /^(check|snap)-[a-z0-9-]+\.mjs$/.test(f),
+      );
+      expect(files.length, "phải thấy các check-*.mjs / snap-*.mjs").toBeGreaterThan(60);
+      const inNightly = (f: string) =>
+        nightly.some((cmd) => cmd.split(/\s+/).includes(`../client/scripts/${f}`));
+      const missing = files.filter((f) => !Object.hasOwn(NOT_NIGHTLY, f) && !inNightly(f));
+      expect(
+        missing,
+        `kịch bản không chạy hằng đêm (thêm "e2e:<tên>" ở server/package.json hoặc ghi ngoại lệ có lý do): ${missing.join(", ")}`,
+      ).toEqual([]);
+      for (const f of Object.keys(NOT_NIGHTLY)) {
+        expect(files, `ngoại lệ lạ (đã xoá tệp?): ${f}`).toContain(f);
+        expect(inNightly(f), `${f} nay đã chạy hằng đêm: bỏ khỏi NOT_NIGHTLY`).toBe(false);
+      }
+    });
+
     it("snap-touch / snap-sheet / leak-test nối nightly trên gói đã build, không ghi đè ảnh đã commit (#2740: đỏ sẵn ở main mà không ai biết vì không chạy hằng đêm)", () => {
       const pkg = JSON.parse(readFileSync(path.resolve(__dirname, "../package.json"), "utf-8"));
       const scripts = pkg.scripts as Record<string, string>;
