@@ -322,4 +322,23 @@ export const GROUND_PALETTES: Readonly<Record<string, GroundPalette>> = {
     water: { base: 0x5fafae, shallow: 0x9dd3c5, deep: 0x3d8791, foam: 0xe6f6f0 },
     pebble: { base: 0x87908a, dark: 0x59625c, light: 0xb7bfb8 },
   },
+  // Bí cảnh lam ngọc: rêu ngọc phát sáng nhạt, đá xanh thẫm, hồ linh khí trong và sâu (#2885)
+  bi_canh_linh_hu: {
+    grass: {
+      base: 0x5b9a90,
+      dark: 0x427b78,
+      light: 0x82bdac,
+      alt: 0x7d9bb0,
+      blade: 0x356a68,
+      tip: 0xa6dccb,
+      density: 0.44,
+      lean: 0.03,
+      specks: [0x9ff2ee, 0xc8b6ff],
+    },
+    dirt: { base: 0x66787c, dark: 0x4a5b61, light: 0x879a9b },
+    sand: { base: 0xb4cbc6, dark: 0x90aba9, light: 0xd6e6df },
+    stone: { base: 0x6f8f96, dark: 0x3b565f, light: 0xa3c3c4 },
+    water: { base: 0x3f93a8, shallow: 0x86d3cd, deep: 0x23627f, foam: 0xd9fbf4 },
+    pebble: { base: 0x7d979b, dark: 0x506a70, light: 0xb3cbca },
+  },
 };
