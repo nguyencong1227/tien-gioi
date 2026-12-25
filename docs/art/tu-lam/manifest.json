@@ -1246,6 +1246,111 @@
         }
       ]
     },
+    "CT-60": {
+      "doi_tuong": "Hạt Hoàng Thủ Lăng: Độc Vĩ Châm (cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-60/T.png",
+          "chu_thich": "Hạt Hoàng Thủ Lăng: Độc Vĩ Châm (cone): VẼ RIÊNG: chín kim hắc diệu thạch bắn xoè như nan quạt, cắm thành vành cung, chỉ nọc giăng nối rồi cùng vỡ",
+          "co_goc": [154, 262],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-61": {
+      "doi_tuong": "Hạt Hoàng Thủ Lăng: Phong Lăng Độc Vực (ring)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-61/T.png",
+          "chu_thich": "Hạt Hoàng Thủ Lăng: Phong Lăng Độc Vực (ring): VẼ RIÊNG: mười tám bia mộ trồi thành hai vòng, gió cát trộn nọc xoáy len giữa hai hàng bia (vẽ nửa cỡ)",
+          "co_goc": [258, 258],
+          "so_khung": 5,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-62": {
+      "doi_tuong": "Hạt Hoàng Thủ Lăng: Hoàng Sa Phong Bạo (pull)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-62/T.png",
+          "chu_thich": "Hạt Hoàng Thủ Lăng: Hoàng Sa Phong Bạo (pull): VẼ RIÊNG: áo quan vàng bật nắp, năm cánh bão cát cuốn vàng tuỳ táng vào lòng rồi nọc phụt lên (vẽ nửa cỡ)",
+          "co_goc": [222, 222],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-63": {
+      "doi_tuong": "Hạt Hoàng Thủ Lăng: Sa Giáp Hộ Thân (buff)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-63/T.png",
+          "chu_thich": "Hạt Hoàng Thủ Lăng: Sa Giáp Hộ Thân (buff): VẼ RIÊNG: hai dải đốt giáp cát mọc từ đất hai bên thân, chụm ngọn trên đầu thành vòm nhọn, đốt trôi dần lên, mép đốt viền vàng",
+          "co_goc": [116, 116],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-64": {
+      "doi_tuong": "Cổ Chiến Khôi Tướng: Cổ Chiến Trảm (cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-64/T.png",
+          "chu_thich": "Cổ Chiến Khôi Tướng: Cổ Chiến Trảm (cone): VẼ RIÊNG: một thanh đại đao đồng cán dài quét từ trên xuống, vệt lửa rèn theo lưỡi, đất bị xẻ rãnh cong",
+          "co_goc": [154, 262],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-65": {
+      "doi_tuong": "Cổ Chiến Khôi Tướng: Phá Quân Kích (charge)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-65/T.png",
+          "chu_thich": "Cổ Chiến Khôi Tướng: Phá Quân Kích (charge): VẼ RIÊNG: phương thiên kích đồng khổng lồ lao trước, hai dải lửa rèn kéo sau hai lưỡi nguyệt, sóng xung kích gấp thành mũi tên",
+          "co_goc": [212, 92],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-66": {
+      "doi_tuong": "Cổ Chiến Khôi Tướng: Liên Quân Trận (line)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-66/T.png",
+          "chu_thich": "Cổ Chiến Khôi Tướng: Liên Quân Trận (line): VẼ RIÊNG: hai hàng khiên đồng dựng dọc hai mép đường, từng đợt giáo từ khe khiên đâm chéo rồi rút, chạy dần tới cuối (vẽ nửa cỡ)",
+          "co_goc": [232, 60],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "DA-01": {
       "doi_tuong": "Tảng đá — Lạc Hà Trấn",
       "hien_tai": {
