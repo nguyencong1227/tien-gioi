@@ -19,6 +19,7 @@
   - **Kiếm Trạch:** thanh kiếm khổng lồ bị xích trấn giữa khối đá phía đông, kiếm bay lượn vòng quanh, kiếm gãy trên các bãi đá, ba vết chém xé đất còn phát sáng, Kiếm Đài lơ lửng trên hồ đông bắc.
   - **U Hồn Điện:** ngay phía bắc trấn có tháp hồn vỡ thành từng tầng lơ lửng và chính điện đổ nát trôi trên hồ, sông hồn chảy qua đường nối hai hồ, đèn hồn trôi theo.
   - **Triều Khư:** hai bên đường lên phía bắc có bộ xương rồng mắt còn cháy và phố cổ chìm dưới triều; đông bắc có cột nước treo ngược với đàn cá bơi trên cao.
+- **Thêm bốn màu da (I, `Refs #2830`; người dùng duyệt 25/12):** hồng đào, ô liu, hàn ngọc, tử yên; chọn được lúc tạo nhân vật và ở Thợ Tóc. Tám màu cũ giữ nguyên.
 
 ### Client
 - **Hình ghép nhân vật nhận hướng TÁM PHÍA, nằm im tới khi gói có hàng chéo (B, `Refs #2987`, mục 108.4; người chơi CHƯA thấy đổi vì gói game vẫn là bản 1):** `row-cache` nhận hai hàng `down_right` / `up_right`; `AvatarController.bind` / `castAllowed` nhận cả hướng chéo (`down_left` / `up_left` là LẬT NGANG hàng phải chéo); `AvatarSystem.diagonals()` đọc từ bảng neo đã tải, thiếu hàng chéo thì hướng chéo lùi về bốn phía (không bao giờ xin hàng không có); cảnh dùng `avatarDirFor`: tám phía có trễ cho đi / đứng / bị đánh / gục / đả tọa khi gói có hàng chéo, còn đòn (chém, niệm chiêu) giữ bốn phía tới khi vệt chéo (`vet`) nối. Sửa kèm: `makeAnim` cắt hậu tố hướng chỉ biết `down|up|right` nên hàng `walk-down_right` tra sai trạng thái (mất fps / kiểu lặp). Test dùng bảng neo + tờ lớp THẬT của gói thử v2.
@@ -60,6 +61,7 @@
 - **Trấn Lạc Hà sống động, chờ duyệt (J, `Refs #2943`, mục 100.4; người chơi CHƯA thấy đổi):** cột đèn lồng đung đưa, cờ phướn bay, đỉnh hương, lò rèn đỏ lửa, lò đan bốc hơi, hai sạp hàng quanh sân trấn. Chỉ là hình, không đổi va chạm. Xem bằng `?kycanh=1`.
 - **Kỳ cảnh Lang Hoang, chờ duyệt (J, `Refs #2964`, mục 104.3; người chơi CHƯA thấy đổi):** vầng trăng lớn nhô khỏi hồ đông bắc trấn, vệt trăng lay trên nước; tượng sói đá ngồi hú trăng cạnh đường bắc; cột đá treo trên các khối đá. Chỉ là hình. Xem bằng `?kycanh=1`.
 - **Kỳ cảnh Uy Vân Kinh, chờ duyệt (J, `Refs #2964`, mục 104.3; người chơi CHƯA thấy đổi):** trận đồ lớn trải trên đất giữa đường chính phía bắc trấn, phù văn sáng lần lượt; hai tháp trấn kẹp đường, tháp đông gãy, đỉnh còn lơ lửng. Chỉ là hình. Xem bằng `?kycanh=1`.
+- **Ngoại hình lô tám, chờ duyệt (I, `Refs #2830`, mục 102.4; người chơi CHƯA thấy đổi):** bốn kiểu tóc (quan sen, bím quấn cổ, trâm rủ tua, tóc rắc sao), bốn khuôn mặt (ngậm cỏ, lá bùa trán, dây vàng che mặt, nửa mặt nạ cáo), bốn phụ kiện (trận đồ dưới chân, rùa theo chân, bút lớn đeo lưng, cánh băng), bốn vũ khí (kim cương xử, ma kiếm gai đỏ, như ý ngọc, kiếm nửa trắng nửa đen); thẻ `TOC-49..52`, `MAT-47..50`, `PK-31..34`, `VK-36..39`.
 
 ## [0.7.3] — 25/12/2026: cảnh quan và địa hình tự nhiên cho mọi bản đồ, hình chiêu vẽ riêng, Tiệm Phục Sức
 
