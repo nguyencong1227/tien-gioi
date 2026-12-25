@@ -7,6 +7,7 @@
 ### Người chơi
 - **Hai người mới ở Lạc Hà Trấn (K, #2003):** Thợ Tóc Cầm Tú đổi màu da, mặt, mắt, tóc, màu tóc (lần đầu miễn phí); Tống Cẩm Nhi bán mũ toả la, mũ ngọc nghi, dải lụa, mặt nạ (máy chủ đã sẵn, giao diện cửa hàng phục sức làm sau).
 - **Huy hiệu trạng thái có hình (B, UI-09, #2840):** mỗi ô trạng thái ở HUD (bỏng, độc, choáng, khiên, tăng tốc, phù, dấu...) có thêm hình 20x20 đứng trước chữ; có hại: đế vát màu son, mũi nhọn chỉ xuống; có lợi: đế tròn màu ngọc, mũi nhọn chỉ lên (nhận ra được cả khi không phân biệt màu). 32 hình: 14 trạng thái + chín phù hệ + chín dấu hệ (tám hệ ngoài Hỏa mỗi hệ một hình riêng: kiếm, lá, giọt, núi, tuyết, gió, sét, trăng). Tên, số giây và câu cho trình đọc màn hình giữ nguyên.
+- **Con trỏ chuột kiếm ngọc (B, #2840 phần UI-05; người dùng duyệt 25/12, mục 102.2):** trên máy tính có chuột, con trỏ là thanh kiếm 32x32, mũi kiếm là điểm bấm: thép lam khi thường, rực vàng khi rê lên nút / mục bấm được, xỉn kèm vòng cấm đỏ khi không bấm được; ô nhập chữ vẫn là con trỏ chữ I. Máy cảm ứng giữ nguyên. Ba hình do `gen-assets.mjs` sinh vào `assets/cursor/`, mọi `cursor:` trong CSS đi qua ba biến `--con-tro-*` (đổi hình chỉ sửa một chỗ).
 
 ## [0.7.2] — 25/12/2026: quái và trùm có bộ chuyển động mới, nhân vật theo lớp đẹp hơn, NPC Tuyết Đao Quan hình mới
 
