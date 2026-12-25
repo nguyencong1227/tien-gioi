@@ -1,0 +1,1 @@
+{"ran_con":{"v":1,"w":32,"h":32,"idle":{"n":4,"ms":220},"walk":{"n":8,"ms":90,"stride":8.4},"run":{"n":6,"ms":70,"stride":8.4},"attack":{"n":6,"ms":75,"hit":3},"hurt":{"n":3,"ms":90},"die":{"n":6,"ms":110},"special":{"n":6,"ms":130,"name":"Cuộn mình","everyMs":9000}}}

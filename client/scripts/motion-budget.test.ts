@@ -15,6 +15,7 @@ import {
   summonedBy,
   speciesBytes,
 } from "./motion-budget";
+import { MOTION_PACKS } from "../src/gfx/anim/mon-motion-pack";
 
 const BASE = { mid: 40, high: 50, ultra: 60 };
 const LIM = { mid: 80, high: 256, ultra: 512 };
@@ -129,9 +130,11 @@ describe("motion-budget: dữ liệu thật của repo", () => {
     }
   });
 
-  it("drawnSpecies: mỗi loài TONG_KHUNG khung; mapKinds phủ bản đồ thường + bí cảnh", () => {
+  it("drawnSpecies: mỗi loài TONG_KHUNG khung, không đếm lại loài đã có gói thật; mapKinds phủ bản đồ thường + bí cảnh", () => {
     const d = drawnSpecies();
-    expect(d.length).toBeGreaterThan(50);
+    const packed = MOTION_PACKS.flatMap((p) => p.kinds);
+    expect(d.length + packed.length).toBeGreaterThan(50);
+    expect(d.filter((s) => packed.includes(s.id))).toEqual([]);
     for (const s of d) expect(s.frames).toBe(TONG_KHUNG);
     const maps = mapKinds().map((m) => m.id);
     expect(maps).toContain("lac_ha");

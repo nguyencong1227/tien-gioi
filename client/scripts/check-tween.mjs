@@ -51,6 +51,12 @@ async function main() {
   };
   const server = http.createServer((req, res) => {
     const urlPath = (req.url || "/").split("?")[0];
+    // Kịch bản này đo co giãn thủ tục của ĐƯỜNG CŨ; quái có gói nhiều khung thì không co giãn (docs/QUAI_NHIEU_KHUNG.md mục 5, kiểm ở check-quai-khung.mjs) nên chặn gói thật
+    if (urlPath.startsWith("/packs/atlas-mot_")) {
+      res.writeHead(404, { "Cache-Control": "no-store" });
+      res.end();
+      return;
+    }
     let f = path.join(DIST, urlPath === "/" ? "index.html" : urlPath.slice(1));
     if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) f = path.join(DIST, "index.html");
     const ext = path.extname(f);
