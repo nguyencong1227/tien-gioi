@@ -22,6 +22,7 @@ describe.each([
   ["u_hung_linh", "u_hung_linh.canh.cong_hoi_linh"],
   ["liet_ho_hoang", "liet_ho_hoang.canh.cong_xa_go"],
   ["linh_vien_son", "linh_vien_son.canh.cong_chua"],
+  ["lac_ha", "lac_ha.canh.cong_go_bac_mon"],
 ])("cảnh điểm nhấn (%s thật)", (id, cong) => {
   const nhan = (s: ScenerySet) =>
     s.floor.filter((p) => p.kind.free).map((p) => `${p.kind.id}@${p.x},${p.y}`);
@@ -35,7 +36,7 @@ describe.each([
       for (const k of r.kinds) if (matDo && k.id.includes(".tham.")) k.density = matDo;
       return nhan(set(r, id));
     };
-    expect(rai().length).toBeGreaterThan(20);
+    expect(rai().length).toBeGreaterThan(10); // Lạc Hà nhỏ, ít đường: 12 cảnh
     expect(rai("day")).toEqual(rai());
   });
 
