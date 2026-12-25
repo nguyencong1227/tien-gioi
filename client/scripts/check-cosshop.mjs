@@ -3,7 +3,7 @@
 // (gửi tin `wardrobe` mẫu + ví đúng đường tin của cảnh rồi `ui.openCosShop("tiem_y_phuc")`), bảng ngoại trang MẪU đặt bằng `__mockCosShop.useTable` (không phụ thuộc dữ liệu thật của E).
 // Máy chủ giả: đoạn bọc `room.send` ghi lại mọi tin (`window.__sent`); KHÔNG tự đáp: kịch bản tự gửi `wardrobe` + ví mới đúng như máy chủ thật sau khi mua.
 //   Máy tính (chuột + bàn phím): hộp mở, tiêu điểm trong hộp, nhóm theo ô, nút Mua đúng trạng thái (đủ tiền bật / thiếu tiền khoá kèm "Thiếu N" / đã có khoá "Đã có"); bấm tên món chỉ MẶC THỬ (đánh dấu,
-//   không gửi gì, bấm lại thì bỏ); bấm Mua gửi ĐÚNG một `lookBuy { npcId, id }` (bấm đúp nhanh vẫn một tin) và GIỮ hộp mở; sau tin `wardrobe` + ví mới dòng chuyển "Đã có", các nút khác khoá theo ví còn lại;
+//   không gửi gì, bấm lại thì bỏ); bấm Mua gửi ĐÚNG một `lookBuy { npcId, id }` (bấm đúp ĐỒNG BỘ trong trang vẫn một tin) và GIỮ hộp mở; sau tin `wardrobe` + ví mới dòng chuyển "Đã có", các nút khác khoá theo ví còn lại;
 //   bấm nút khoá (kể cả gỡ `disabled` bằng tay) KHÔNG gửi gì; Esc / ✕ đóng, focus về canvas game; rời tầm / mở lại không nhớ món mặc thử dở.
 //   Điện thoại (390x844, 320x568, chạm thật): hộp gọn trong màn, mọi nút >= 40 px, chạm tên mặc thử, chạm Mua gửi tin.
 //   npm run e2e:phuc-suc -w server   (hoặc: node client/scripts/check-cosshop.mjs [--url <client đang chạy sẵn>] [--shots <thư mục ảnh>] [--slow-frame <ms>] [--slow-network <ms>])
@@ -416,7 +416,7 @@ try {
   await frames(3);
   p = await probe();
   check(
-    p.sent.length === 1 && p.open,
+    p.sent.length === 2 && p.open,
     `bấm nút khoá (kể cả gỡ \`disabled\` bằng tay: thiếu tiền, đã có): KHÔNG gửi thêm gì (${p.sent.length})`,
   );
 
