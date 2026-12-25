@@ -3,6 +3,7 @@ import { welcomeText } from "../welcome";
 import { createFxSystem, type FxSystem } from "../gfx/fx/fx";
 import { fxLayerDepth } from "../gfx/fx/fx-depth";
 import { planCastFx } from "../gfx/fx/cast-fx";
+import { spectacleOf } from "../gfx/fx/spectacle";
 import { fxTuLam } from "../gfx/fx/fx-variant";
 import { veVetChemGoc, veVetChemTuLam } from "../gfx/fx/vet-chem";
 import {
@@ -16,6 +17,7 @@ import {
 } from "../monster-status";
 import { parseChainPts, planChainFx, planComboBurst } from "../gfx/fx/ct2-fx";
 import { TelegraphLayer } from "../gfx/fx/telegraph-layer";
+import { WARN_MAX_MS } from "../gfx/fx/telegraph";
 import { PBoltLayer } from "../gfx/fx/pbolt-layer";
 import { WindupLayer, type WindupWatchResult } from "../gfx/fx/windup-layer";
 import { PersistLayer, type PersistAnchor } from "../gfx/fx/persist-layer";
@@ -81,7 +83,7 @@ import {
   type OccSubject,
   type Occluder,
 } from "../gfx/scenery/occlusion";
-import { LootDepth } from "../gfx/scenery/loot-depth";
+import { LootDepth, laNguonBaoDon } from "../gfx/scenery/loot-depth";
 import { SceneryJob } from "../gfx/scenery/scenery-job";
 import { sceneryFromPackJson, sceneryPackPath } from "../gfx/scenery/scenery-pack";
 import { npcSpotsOf } from "../gfx/scenery/scenery-place";
@@ -543,6 +545,8 @@ interface Entity {
   tweenActive?: boolean;
   /** Bậc ánh đỏ cam đang áp lên sprite trùm khi vận chiêu (0 = không; `boss-cast-anim.ts`), để chỉ gọi `setTint` khi đổi bậc */
   bossGlow?: number;
+  /** Quái đang gồng đòn tới lúc này (`time.now`, #2938): không để cây che. */
+  warnUntil?: number;
   /** Khoảng cách tới nhân vật của mình (px) do `animDue` tính ở khung này; `stepTween` dùng lại (không tính `Math.hypot` lần nữa). */
   distMe?: number;
 }
@@ -5232,6 +5236,26 @@ export class WorldScene extends Phaser.Scene {
     this.avatar?.tick(this.time.now); // ghép các hàng đang chờ trong ngân sách + tải trang lên GPU (tối đa N trang mỗi khung)
   }
 
+  /** Quái nằm ngay gốc vùng báo vừa nhận là con đang gồng: trong `ms` đó nó không được khuất sau cây (#2938). */
+  private markWarning(m: { x: number; y: number; ms: number }) {
+    const until = this.time.now + Math.min(m.ms, WARN_MAX_MS);
+    for (const e of this.monsters.values())
+      if (laNguonBaoDon(e.tx, e.ty, m.x, m.y)) e.warnUntil = Math.max(e.warnUntil ?? 0, until);
+  }
+
+  /** Xếp lớp theo `y`; trùm và quái đang gồng đòn thì nâng lên trên cây che nó (#2938, `LootDepth.unit`). */
+  private monsterDepth(e: Entity, boss: boolean): number {
+    const seeThrough = boss || (e.warnUntil !== undefined && this.time.now < e.warnUntil);
+    if (!seeThrough || !this.lootDepth) return e.root.y;
+    // hình quái phủ phía trên chân như ở `stepOcclusion`: sprite đặt ở y = -12 so với gốc
+    return this.lootDepth.unit(
+      e.root.x,
+      e.root.y,
+      e.sprite.displayWidth / 2,
+      12 + e.sprite.displayHeight / 2,
+    );
+  }
+
   private syncMonsters(k: number) {
     const seen = this.seenIds;
     seen.clear();
@@ -5296,7 +5320,7 @@ export class WorldScene extends Phaser.Scene {
         pose,
       );
       this.syncShadow(e);
-      e.root.setDepth(e.root.y);
+      e.root.setDepth(this.monsterDepth(e, !!def.boss));
       e.sprite.setFlipX(Math.cos(m.angle) < 0);
       if (e.eliteAura) {
         // Nhịp chung của cảnh (không tween riêng từng con); giảm chuyển động thì đứng yên
@@ -5949,7 +5973,7 @@ export class WorldScene extends Phaser.Scene {
           this.windups.begin(wind, this.time.now);
           return;
         }
-        return this.castVisuals(def, m.by, m.x, m.y, m.angle, m.range);
+        return this.castVisuals(def, m.by, m.x, m.y, m.angle, m.range, m.lv);
       }
       case "chain": {
         // Sét lan (mục 51, CT11b): tia nối tiếp từng đoạn giữa các mục tiêu máy chủ đã chọn, màu theo hệ; client chỉ vẽ, sát thương đã có `dmg`. Tin hỏng: bỏ cả tin
@@ -6012,7 +6036,7 @@ export class WorldScene extends Phaser.Scene {
       case "warn":
         // Báo trước đòn của quái (M7.7, #508): vùng tô đặc lớn dần tới lúc đòn đáp xuống; client chỉ vẽ, máy chủ quyết định trúng / trượt
         // Đếm tới "đầy" rút ngắn theo RTT (`net-latency.ts`, #873): cùng một nguồn RTT với thanh gồng của trùm bên dưới
-        this.telegraphs.warn(m, this.time.now, this.rttMs());
+        if (this.telegraphs.warn(m, this.time.now, this.rttMs())) this.markWarning(m);
         return;
       case "bossCast":
         // Trùm bắt đầu vận chiêu (mục 42): tên chiêu lên thanh máu trùm; vùng cảnh báo trên đất do `fx` `warn` đi kèm lo.
@@ -6145,6 +6169,7 @@ export class WorldScene extends Phaser.Scene {
     y: number,
     angle: number,
     range: number,
+    lv?: unknown,
   ) {
     const mine = by === this.sid;
     if (mine) {
@@ -6172,6 +6197,17 @@ export class WorldScene extends Phaser.Scene {
       mine,
       now: this.time.now,
     });
+    // Thang hào nhoáng (#2842 lát 2): cỡ hạt theo cảnh giới học của chiêu + tầng `lv` của tin (thiếu / hỏng = 1), rung màn (chỉ của mình, bậc 4 trở lên). Chưa áp trần hạt
+    // (`hat`) và các lớp hình: lát sau (hạt hiện có nhiều hơn bảng gốc nên cần A chốt cách áp)
+    const q = getQuality();
+    const spec = spectacleOf(def, lv, {
+      tier: q.tier,
+      shake: q.shake,
+      flashes: q.flashes,
+      reducedMotion: q.reducedMotion,
+      mine,
+    });
+    if (spec.rung) this.cameras.main.shake(spec.rung.ms, spec.rung.bien);
     return this.playFxPoints(
       planCastFx({
         skill: def,
@@ -6180,7 +6216,8 @@ export class WorldScene extends Phaser.Scene {
         angle,
         range,
         mine,
-        emitterBudget: getQuality().emitterBudget,
+        emitterBudget: q.emitterBudget,
+        scale: spec.co,
       }),
     );
   }
@@ -6211,7 +6248,7 @@ export class WorldScene extends Phaser.Scene {
   /** Vận xong không bị huỷ: hiệu ứng + tiếng đáp tại chỗ người vận đứng LÚC NÀY (như máy chủ). Chiêu đã bị gỡ khỏi bảng giữa chừng thì bỏ. */
   private onWindupRelease(plan: WindupPlan, x: number, y: number) {
     const def = skillOf(plan.skill);
-    if (def) this.castVisuals(def, plan.by, x, y, plan.angle, plan.range);
+    if (def) this.castVisuals(def, plan.by, x, y, plan.angle, plan.range, plan.lv);
   }
 
   private playFxPoints(points: FxPoint[]) {
@@ -6221,6 +6258,7 @@ export class WorldScene extends Phaser.Scene {
           priority: p.priority,
           tint: p.tint,
           angle: p.angle,
+          scale: p.scale,
         });
       if (p.delayMs <= 0) play();
       else this.time.delayedCall(p.delayMs, play);

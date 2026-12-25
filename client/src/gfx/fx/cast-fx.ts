@@ -49,6 +49,8 @@ export interface CastFxInput {
   /** Của chính mình (ưu tiên 2, không bị bỏ khi đông) hay của người khác (ưu tiên 1) */
   mine: boolean;
   emitterBudget: number;
+  /** Hệ số cỡ hạt của thang hào nhoáng (`spectacleOf(...).co`): áp lên MỌI điểm; thiếu / không hợp lệ / 1 thì không ghi (điểm giữ nguyên hình dạng cũ). */
+  scale?: number;
 }
 
 /**
@@ -66,6 +68,8 @@ export function planCastFx(input: CastFxInput): FxPoint[] {
   const recipe = castRecipeId(def.fx);
   const tint = castTint(def.element);
   const cap = castPointsFor(input.emitterBudget);
+  const k = input.scale;
+  const scaled = typeof k === "number" && Number.isFinite(k) && k > 0 && k !== 1;
   const pt = (px: number, py: number, delayMs = 0, a?: number): FxPoint => ({
     recipe,
     x: px,
@@ -74,6 +78,7 @@ export function planCastFx(input: CastFxInput): FxPoint[] {
     priority,
     delayMs: Math.round(delayMs),
     ...(a === undefined ? {} : { angle: a }),
+    ...(scaled ? { scale: k } : {}),
   });
   const gy = y + CAST_Y_OFFSET;
   const out: FxPoint[] = [];

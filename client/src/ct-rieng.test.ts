@@ -153,6 +153,12 @@ describe("hiệu ứng chiêu trùm: khung chung", () => {
       "huyet_hai_lao_ma/than_thuc",
       "huyet_hai_lao_ma/huyet_te",
       "huyet_hai_lao_ma/huyet_te_hoi",
+      "huyet_ma_ho_phap/phe_huyet_trao",
+      "huyet_ma_ho_phap/lao_toi",
+      "huyet_ma_ho_phap/doat_menh",
+      "huyet_ma_ho_phap/huyet_tri",
+      "huyet_ma_ho_phap/huyet_vu",
+      "huyet_ma_ho_phap/goi_nga_quy",
     ]);
   });
 
@@ -1227,5 +1233,157 @@ describe("Thiên Lang Vương (máu, trăng) và Huyết Hải Lão Ma: nét nh�
     const tong = (k: number) => lua(k).reduce((a, b) => a + b, 0);
     expect(tong(6)).toBeGreaterThan(tong(4) * 1.5);
     expect(lua(7)).toEqual([0, 0, 0, 0, 0]);
+  });
+});
+
+describe("Huyết Ma Hộ Pháp (sắt, ngà, vàng, máu): nét nhận dạng từng chiêu", () => {
+  const nga: Loc = ([r, g, b], a) => a > 200 && r > 215 && g > 200 && b > 165;
+  /** Số cụm liền nhau (8 hướng) có ít nhất `it` điểm, kèm tâm từng cụm. */
+  const cum = (P: [number, number][], it: number) => {
+    const con = new Set(P.map(([x, y]) => y * 1000 + x));
+    const ra: [number, number][] = [];
+    for (const dau of [...con]) {
+      if (!con.delete(dau)) continue;
+      const q = [dau];
+      for (const o of q)
+        for (const d of [1, -1, 1000, -1000, 1001, 999, -1001, -999])
+          if (con.delete(o + d)) q.push(o + d);
+      if (q.length >= it)
+        ra.push([tb(q.map((o) => o % 1000)), tb(q.map((o) => Math.floor(o / 1000)))]);
+    }
+    return ra;
+  };
+
+  it("CT-39 Phế huyết trảo: NĂM móng ngà vươn ra rồi co về, để lại năm rãnh máu ở chỗ móng đã bấm", () => {
+    const [nx, ny] = CT_RIENG["CT-39"]!.neo;
+    const mong = [0, 1, 2, 3].map((k) => cum(loc(khung("CT-39", k), nga), 8));
+    for (const [k, c] of mong.entries()) expect(c.length, `khung ${k}`).toBe(5);
+    const xa = mong.map((c) => tb(c.map(([x, y]) => Math.hypot(x - nx, y - ny))));
+    expect(xa[1]!).toBeGreaterThan(xa[0]! + 30);
+    expect(xa[2]!).toBeGreaterThan(xa[1]! + 10);
+    expect(xa[3]!).toBeLessThan(xa[2]! - 20);
+    const ranh: Loc = ([r, g, b], a, x, y) =>
+      a > 200 && r < 110 && g < 25 && b < 40 && Math.hypot(x - nx, y - ny) > 112;
+    expect(cum(loc(khung("CT-39", 3), ranh), 40).length).toBe(5);
+    expect(cum(loc(khung("CT-39", 1), ranh), 40).length).toBe(0);
+  });
+
+  it("CT-40 Hộ Pháp lao tới: HAI sừng ngà chụm mũi về trước, giữa để trống; bốn dây xích dài dần; hết đà sừng gãy", () => {
+    const [nx, ny] = CT_RIENG["CT-40"]!.neo;
+    for (const k of [2, 3, 4, 5]) {
+      const P = loc(khung("CT-40", k), nga);
+      for (const s of [-1, 1])
+        expect(P.filter((p) => (p[1] - ny) * s > 18).length).toBeGreaterThan(80);
+      // lòng giữa hai sừng không bị ngà che
+      expect(P.filter(([x, y]) => x > nx && x < nx + 28 && Math.abs(y - ny) < 12).length).toBe(0);
+    }
+    const sat: Loc = ([r, g, b], a, x) => a > 200 && b > r + 15 && b > g && x < nx - 14;
+    const trai = [0, 1, 2].map((k) => Math.min(...loc(khung("CT-40", k), sat).map((p) => p[0])));
+    expect(trai[1]!).toBeLessThan(trai[0]! - 20);
+    expect(trai[2]!).toBeLessThan(trai[1]! - 20);
+    const hang = loc(khung("CT-40", 3), (c, a, x, y) => sat(c, a, x, y) && x > 88 && x < 100).map(
+      (p) => p[1],
+    );
+    const day = [...new Set(hang)].sort((a, b) => a - b);
+    expect(day.filter((y, i) => !i || y - day[i - 1]! > 3).length).toBe(4);
+    // phần trước vành sắt: hai sừng liền = hai mảnh, sừng gãy = bốn mảnh
+    const manhSung = (k: number) =>
+      cum(
+        loc(khung("CT-40", k), (_c, a, x) => a > 100 && x > nx + 10),
+        12,
+      ).length;
+    expect([manhSung(1), manhSung(6)]).toEqual([2, 4]);
+  });
+
+  it("CT-41 Huyết ảnh đoạt mệnh: SÁU bóng, mỗi bóng ôm một đốm hồn xanh trắng, bay xa dần khỏi trùm và xoay một chiều", () => {
+    const hon: Loc = ([r, g, b], a) => a > 170 && b > 190 && b > r + 15 && g > r;
+    const cua = [0, 1, 2].map((k) => cum(loc(khung("CT-41", k), hon), 5));
+    for (const [k, c] of cua.entries()) expect(c.length, `khung ${k}`).toBe(6);
+    const xa = cua.map((c) => tb(c.map(([x, y]) => Math.hypot(x - 127, y - 127))));
+    expect(xa[1]!).toBeGreaterThan(xa[0]! + 15);
+    expect(xa[2]!).toBeGreaterThan(xa[1]! + 12);
+    const goc = cua.map((c) => {
+      const g = c.map(([x, y]) => 6 * Math.atan2(y - 127, x - 127));
+      return Math.atan2(tb(g.map(Math.sin)), tb(g.map(Math.cos)));
+    });
+    for (let i = 1; i < 3; i++) expect(Math.sin(goc[i]! - goc[i - 1]!)).toBeGreaterThan(0.3);
+    // mặt nạ ngà dưới mũ trùm
+    expect(cum(loc(khung("CT-41", 2), nga), 25).length).toBe(6);
+  });
+
+  it("CT-42 Huyết trì: sen TÁM cánh nở giữa ao viền vàng, nhuỵ vàng; vòng lặp 2-5", () => {
+    expect(CT_RIENG["CT-42"]!.pha).toEqual({ lap: [2, 5] });
+    /** Số nét viền cánh sẫm cắt qua vòng tròn bán kính `r`: mỗi cánh hai nét. */
+    const vien = (k: number, r: number) => {
+      const f = khung("CT-42", k);
+      const co = Array.from({ length: 720 }, (_, g) => {
+        const q = (g * Math.PI) / 360;
+        const i = Math.floor(72 + Math.sin(q) * r) * f.w + Math.floor(72 + Math.cos(q) * r);
+        return f.data[i * 4 + 3]! > 245 && f.data[i * 4]! < 90;
+      });
+      return co.filter((c, g) => c && !co[(g + 719) % 720] && !co[(g + 718) % 720]).length;
+    };
+    for (const k of [2, 3, 4, 5]) {
+      expect(vien(k, 38), `khung ${k}`).toBe(16);
+      expect(
+        dem(
+          khung("CT-42", k),
+          ([r, g, b], a, x, y) =>
+            a > 230 && r > 150 && g > 100 && b < 170 && Math.hypot(x - 72, y - 72) < 8,
+        ),
+      ).toBeGreaterThan(120);
+    }
+    expect(vien(1, 38)).toBe(0);
+  });
+
+  it("CT-43 Huyết vũ: giọt lớn rơi xuống, vương miện nhiều gai bật cao rồi sụp, gợn lan ra tới mép", () => {
+    const do_: Loc = ([r, g, b], a, x) =>
+      a > 220 && r > 120 && g < 130 && b < 110 && Math.abs(x - 57) < 9;
+    const giotY = [0, 1].map((k) => tb(loc(khung("CT-43", k), do_).map((p) => p[1])));
+    expect(giotY[1]!).toBeGreaterThan(giotY[0]! + 12);
+    /** Số lõi đỏ của các gai cắt qua hàng `y` (gai sát nhau chỉ cách nhau bằng viền sẫm). */
+    const gai = (k: number, y: number) => {
+      const xs = loc(
+        khung("CT-43", k),
+        ([r], a, x, v) => v === y && a > 220 && r > 130 && Math.abs(x - 57) < 33,
+      ).map((p) => p[0]);
+      return xs.filter((x, i) => !i || x - xs[i - 1]! > 1).length;
+    };
+    const hang = Array.from({ length: 15 }, (_, i) => gai(3, 32 + i));
+    expect(Math.max(...hang), hang.join()).toBeGreaterThanOrEqual(7);
+    const dinh = (k: number) =>
+      Math.min(
+        ...loc(khung("CT-43", k), (_c, a, x) => a > 200 && Math.abs(x - 57) < 14)
+          .map((p) => p[1])
+          .filter((y) => y > 16),
+      );
+    expect(dinh(3)).toBeLessThan(dinh(5) - 8);
+    const mep = [2, 3, 5].map((k) =>
+      Math.max(
+        ...loc(khung("CT-43", k), (_c, a) => a > 100).map(([x, y]) => Math.hypot(x - 57, y - 57)),
+      ),
+    );
+    expect(mep[1]!).toBeGreaterThan(mep[0]!);
+    expect(mep[2]!).toBeGreaterThan(48);
+  });
+
+  it("CT-44 Triệu Ngạ Quỷ: bát cơm vơi dần rồi nứt đôi, HAI đốm ma trơi xanh bay xa nhau; không vẽ quỷ", () => {
+    const com = [2, 3, 4, 5].map((k) =>
+      dem(khung("CT-44", k), (c, a, x, y) => nga(c, a, x, y) && y < 52),
+    );
+    expect(com[1]!).toBeLessThan(com[0]! * 0.75);
+    expect(com[2]!).toBeLessThan(com[1]! * 0.6);
+    expect(com[3]!).toBeLessThan(com[2]!);
+    const giua = (k: number) =>
+      dem(khung("CT-44", k), (_c, a, x, y) => a > 120 && Math.abs(x - 52) < 3 && y > 54 && y < 76);
+    expect(giua(3)).toBeGreaterThan(80);
+    expect(giua(6)).toBeLessThan(12);
+    const lua: Loc = ([r, g, b], a) => a > 120 && g > r + 30 && g > b;
+    const cach = [5, 6].map((k) => {
+      const c = cum(loc(khung("CT-44", k), lua), 30);
+      expect(c.length, `khung ${k}`).toBe(2);
+      return Math.abs(c[0]![0] - c[1]![0]);
+    });
+    expect(cach[1]!).toBeGreaterThan(cach[0]! + 20);
   });
 });

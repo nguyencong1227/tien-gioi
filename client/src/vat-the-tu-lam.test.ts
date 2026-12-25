@@ -1,0 +1,355 @@
+// VẬT THỂ TƯƠNG TÁC (#2941): hình ở `client/scripts/vat-the/`, CHỈ lên trang duyệt. Kiểm: repo khớp bản sinh, mỗi vùng đúng một cổng, xoáy quay khép vòng còn khung cổng đứng yên.
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { MAPS, MONSTER_BY_ID, RARITY_COLORS, RARITY_NAMES } from "@tien-gioi/shared";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { castTint } from "./gfx/fx/cast-fx";
+
+interface Khung {
+  w: number;
+  h: number;
+  data: Uint8ClampedArray;
+}
+interface Cong {
+  ten: string;
+  ta: string;
+  vung: string[];
+  ve: (k: number) => Khung;
+}
+const url = (p: string) => new URL(p, import.meta.url);
+const { CONG, TEN_VUNG, NEO } = (await import(
+  /* @vite-ignore */ url("../scripts/vat-the/cong.mjs").href
+)) as { CONG: Record<string, Cong>; TEN_VUNG: Record<string, string>; NEO: [number, number] };
+interface Vat {
+  ten: string;
+  chu_thich: string;
+  w: number;
+  h: number;
+  neo: [number, number];
+  ve: (k: number) => Khung;
+  dong_tac: { ten: string; khung: number; ms: number; lap: boolean }[];
+  hien_tai?: { ve?: () => Khung };
+}
+const { VAT_THE } = (await import(
+  /* @vite-ignore */ url("../scripts/vat-the/gen-vat-the.mjs").href
+)) as { VAT_THE: Record<string, Vat> };
+const MA = Object.keys(CONG);
+const REPO = fileURLToPath(url("../../docs/art/tu-lam/"));
+const khung = new Map(
+  MA.map((ma) => [ma, Array.from({ length: 9 }, (_, k) => CONG[ma]!.ve(k % 8))] as const),
+);
+/** Số điểm có màu khác nhau giữa hai khung trong ô [x0, x1) x [y0, y1). */
+function khac(a: Khung, b: Khung, x0 = 0, y0 = 0, x1 = a.w, y1 = a.h) {
+  let n = 0;
+  for (let y = y0; y < y1; y++)
+    for (let x = x0; x < x1; x++) {
+      const i = (y * a.w + x) * 4;
+      let d = 0;
+      for (let c = 0; c < 4; c++) d += Math.abs(a.data[i + c]! - b.data[i + c]!);
+      if (d > 30) n++;
+    }
+  return n;
+}
+
+describe("cổng dịch chuyển tự làm", () => {
+  let out: string;
+  beforeAll(() => {
+    out = fs.mkdtempSync(path.join(os.tmpdir(), "tg-vt-"));
+    execFileSync(
+      process.execPath,
+      [fileURLToPath(url("../scripts/vat-the/gen-vat-the.mjs")), "--tu-lam", out],
+      { stdio: "pipe" },
+    );
+  }, 60_000);
+  afterAll(() => fs.rmSync(out, { recursive: true, force: true }));
+
+  it.each(Object.keys(VAT_THE))("%s: ảnh + thẻ trong repo khớp bản sinh, tệp nhẹ", (ma) => {
+    const v = VAT_THE[ma]!;
+    for (const tep of v.hien_tai?.ve ? ["T.png", "H.png"] : ["T.png"])
+      expect(
+        fs.readFileSync(path.join(out, ma, tep)).equals(fs.readFileSync(path.join(REPO, ma, tep))),
+      ).toBe(true);
+    const doc = (d: string) =>
+      JSON.parse(fs.readFileSync(path.join(d, "manifest.json"), "utf-8")).ma[ma];
+    expect(doc(REPO)).toEqual(doc(out));
+    // vật đã có trong game thì thẻ phải có hình hiện tại để so
+    expect(Boolean(v.hien_tai)).toBe(ma !== "VT-07");
+    if (v.hien_tai) expect(fs.existsSync(path.join(REPO, doc(REPO).hien_tai.anh))).toBe(true);
+    expect(v.chu_thich.length).toBeLessThanOrEqual(200);
+    expect(fs.statSync(path.join(REPO, ma, "T.png")).size).toBeLessThanOrEqual(64 * 1024);
+  });
+
+  it("mỗi bản đồ có cổng thuộc ĐÚNG MỘT dáng, tên vùng khớp dữ liệu", () => {
+    const dung = MA.flatMap((ma) => CONG[ma]!.vung).sort();
+    const co = MAPS.filter((m) => m.portals?.length).map((m) => m.id);
+    expect(dung).toEqual([...co].sort());
+    for (const m of MAPS) if (co.includes(m.id)) expect(TEN_VUNG[m.id]).toBe(m.name);
+  });
+
+  it.each(MA)("%s: xoáy quay đều và khép vòng, khung cổng không rung, không chạm mép", (ma) => {
+    const F = khung.get(ma)!;
+    const buoc = Array.from({ length: 8 }, (_, k) => khac(F[k]!, F[k + 1]!, 42, 50, 62, 80));
+    // khung 7 -> 0 đổi cỡ như mọi bước khác: không giật ở chỗ nối
+    const giua = buoc.slice(0, 7).reduce((a, b) => a + b, 0) / 7;
+    expect(giua).toBeGreaterThan(60);
+    expect(buoc[7]! / giua).toBeGreaterThan(0.6);
+    expect(buoc[7]! / giua).toBeLessThan(1.5);
+    for (let k = 0; k < 8; k++) {
+      const [f, g] = [F[k]!, F[k + 1]!];
+      expect(khac(f, g) / (f.w * f.h), `khung ${k}`).toBeLessThan(0.3);
+      let mep = 0;
+      for (let y = 0; y < f.h; y++)
+        for (const x of [0, f.w - 1]) mep += f.data[(y * f.w + x) * 4 + 3]!;
+      for (let x = 0; x < f.w; x++) mep += f.data[x * 4 + 3]!;
+      expect(mep).toBe(0);
+    }
+  });
+
+  it("chân cổng chạm đất ở neo, chừa lối giữa cho người chơi đứng thấy xoáy", () => {
+    for (const ma of MA) {
+      const f = khung.get(ma)![0]!;
+      let day = 0;
+      for (let y = 0; y < f.h; y++)
+        for (let x = 0; x < f.w; x++) if (f.data[(y * f.w + x) * 4 + 3]! > 200) day = y;
+      expect(Math.abs(day - NEO[1]), ma).toBeLessThanOrEqual(6);
+      // cột giữa, ngang ngực: là xoáy (đổi theo khung), không phải trụ đứng yên
+      expect(khac(f, khung.get(ma)![4]!, 46, 55, 58, 75), ma).toBeGreaterThan(40);
+    }
+  });
+
+  // hai dáng cùng có xoáy tròn đặc ở giữa nên phần chung vốn đã cao; dùng lại một dáng cho hai mã thì ra 1
+  it("sáu dáng khác nhau về bóng", () => {
+    for (const a of MA)
+      for (const b of MA) {
+        if (a >= b) continue;
+        const [p, q] = [khung.get(a)![0]!.data, khung.get(b)![0]!.data];
+        let [giao, hop] = [0, 0];
+        for (let i = 3; i < p.length; i += 4) {
+          if (p[i]! > 200 && q[i]! > 200) giao++;
+          if (p[i]! > 200 || q[i]! > 200) hop++;
+        }
+        expect(giao / hop, `${a} / ${b}`).toBeLessThan(0.88);
+      }
+  });
+});
+
+/** Số điểm thoả `f(r, g, b, a)` trong ô. */
+function dem(
+  k: Khung,
+  f: (r: number, g: number, b: number, a: number) => boolean,
+  x0 = 0,
+  y0 = 0,
+  x1 = k.w,
+  y1 = k.h,
+) {
+  let n = 0;
+  for (let y = y0; y < y1; y++)
+    for (let x = x0; x < x1; x++) {
+      const i = (y * k.w + x) * 4;
+      if (f(k.data[i]!, k.data[i + 1]!, k.data[i + 2]!, k.data[i + 3]!)) n++;
+    }
+  return n;
+}
+
+describe("cửa bí cảnh, dấu nhiệm vụ, quầng đồ rơi", () => {
+  it("cửa bí cảnh: đóng thì không lộ khoảng không, mở thì lộ rộng dần tới hết và vách đứng yên", () => {
+    const v = VAT_THE["VT-07"]!;
+    expect(v.dong_tac.map((d) => [d.khung, d.lap])).toEqual([
+      [8, true],
+      [8, false],
+    ]);
+    // nền trời đêm 0x141c3c chỉ có ở khoảng không
+    const troi = Array.from({ length: 16 }, (_, k) =>
+      dem(v.ve(k), (r, g, b) => r === 0x14 && g === 0x1c && b === 0x3c),
+    );
+    for (const n of troi.slice(0, 8)) expect(n).toBe(0);
+    expect(troi[10]!).toBeGreaterThan(20);
+    expect(troi[12]!).toBeGreaterThan(troi[10]! * 1.5);
+    expect(troi[15]!).toBeGreaterThan(600);
+    // mở hết thì không sót mép cánh đá trong lòng cửa (chừa vài điểm bụi đá đang rơi)
+    expect(
+      dem(
+        v.ve(15),
+        (r, g, b) => r > 0x50 && Math.abs(r - g) < 8 && Math.abs(g - b) < 14,
+        38,
+        56,
+        82,
+        90,
+      ),
+    ).toBeLessThan(6);
+    expect(khac(v.ve(0), v.ve(15), 8, 0, 120, 22)).toBeLessThan(4);
+  });
+
+  it("dấu nhiệm vụ: `?` to và sáng hơn `!`, cả hai có viền tối để thấy trên nền sáng", () => {
+    const vang = (r: number, g: number, b: number, a: number) =>
+      a > 200 && r > 230 && g > 150 && b < 235;
+    const [nhan, tra] = ["VT-08", "VT-09"].map((ma) => VAT_THE[ma]!.ve(0));
+    expect(dem(tra!, vang)).toBeGreaterThan(dem(nhan!, vang) * 1.3);
+    for (const f of [nhan!, tra!])
+      expect(dem(f, (r, g, b, a) => a === 255 && r < 60 && g < 40 && b < 30)).toBeGreaterThan(40);
+  });
+
+  it("quầng đồ rơi: đủ năm bậc đúng tên, đúng màu; càng hiếm càng cao và nhiều nét hơn", () => {
+    const Q = RARITY_NAMES.map((ten, b) => {
+      const v = VAT_THE[`VT-${10 + b}`]!;
+      expect(v.ten).toBe(`Quầng đồ rơi: ${ten}`);
+      const c = RARITY_COLORS[b]!;
+      const f = v.ve(0);
+      expect(
+        dem(
+          f,
+          (r, g, bl, a) =>
+            a > 20 &&
+            Math.abs(r - (c >> 16)) + Math.abs(g - ((c >> 8) & 255)) + Math.abs(bl - (c & 255)) <
+              12,
+        ),
+        ten,
+      ).toBeGreaterThan(60);
+      let dinh = f.h;
+      for (let y = f.h - 1; y >= 0; y--)
+        if (dem(f, (_r, _g, _b, a) => a > 20, 0, y, f.w, y + 1) > 2) dinh = y;
+      return { cao: v.neo[1] - dinh, net: dem(f, (_r, _g, _b, a) => a > 200) };
+    });
+    for (let b = 1; b < 5; b++) {
+      expect(Q[b]!.net, `bậc ${b}`).toBeGreaterThan(Q[b - 1]!.net);
+      if (b > 1) expect(Q[b]!.cao, `bậc ${b}`).toBeGreaterThan(Q[b - 1]!.cao);
+    }
+  });
+
+  it("vật nhỏ: khung lặp khép vòng, không chạm mép", () => {
+    for (const ma of Object.keys(VAT_THE).slice(6)) {
+      const F = Array.from({ length: 8 }, (_, k) => VAT_THE[ma]!.ve(k));
+      const buoc = F.map((f, k) => khac(f, F[(k + 1) % 8]!));
+      expect(Math.min(...buoc), ma).toBeGreaterThan(0);
+      expect(buoc[7]!, ma).toBeLessThanOrEqual(Math.max(...buoc.slice(0, 7)) * 1.5);
+      for (const f of F) {
+        const hien = (_r: number, _g: number, _b: number, a: number) => a > 0;
+        expect(
+          dem(f, hien, 0, 0, f.w, 1) +
+            dem(f, hien, 0, 0, 1, f.h) +
+            dem(f, hien, f.w - 1, 0, f.w, f.h),
+          ma,
+        ).toBe(0);
+      }
+    }
+  });
+});
+
+const { DAN, DAN_NEO, BAN_KINH } = (await import(
+  /* @vite-ignore */ url("../scripts/vat-the/dan-quai.mjs").href
+)) as {
+  DAN: Record<
+    string,
+    { he: string; tint: number; dung: string[]; bay: (m: Khung, k: number) => void }
+  >;
+  DAN_NEO: [number, number];
+  BAN_KINH: number;
+};
+const { moi } = (await import(/* @vite-ignore */ url("../scripts/vat-the/vt-but.mjs").href)) as {
+  moi: (w: number, h: number) => Khung;
+};
+const DQ = Object.keys(DAN);
+
+describe("đạn quái thường theo hệ (#2942)", () => {
+  const [X, Y] = DAN_NEO;
+  const F = new Map(
+    DQ.map((ma) => [ma, Array.from({ length: 14 }, (_, k) => VAT_THE[ma]!.ve(k))] as const),
+  );
+  const alpha = (k: Khung, x: number, y: number) => k.data[(y * k.w + x) * 4 + 3]!;
+
+  it("mọi quái thường bắn đạn đều có đúng một hình, thẻ ghi đủ tên và màu cũ khớp game", () => {
+    const can = new Map<string, string[]>();
+    for (const m of Object.values(MONSTER_BY_ID)) {
+      if (m.boss || m.boltSpeed === undefined) continue;
+      const he = m.boltElement ?? m.element!;
+      can.set(he, [...(can.get(he) ?? []), m.name]);
+    }
+    const co = new Map(Object.values(DAN).map((d) => [d.he, [...d.dung].sort()]));
+    expect([...co].sort()).toEqual([...can].map(([h, t]) => [h, t.sort()]).sort());
+    for (const d of Object.values(DAN)) expect(d.tint).toBe(castTint(d.he));
+  });
+
+  it("bán kính vẽ = bán kính máy chủ tính trúng", () => {
+    const src = fs.readFileSync(fileURLToPath(url("../../server/src/systems/bolt.ts")), "utf-8");
+    expect(Number(/export const BOLT_RADIUS = (\d+)/.exec(src)![1])).toBe(BAN_KINH);
+  });
+
+  it.each(DQ)(
+    "%s: thân đạn không to hơn cũng không nhỏ hơn vùng trúng, đuôi chỉ ở phía sau",
+    (ma) => {
+      for (const k of F.get(ma)!.slice(0, 8)) {
+        let [tren, duoi, truoc, dac] = [0, 0, 0, 0];
+        for (let y = 0; y < k.h; y++)
+          for (let x = X - 1; x < k.w; x++) {
+            const a = alpha(k, x, y);
+            if (!a) continue;
+            truoc = Math.max(truoc, x + 1 - X);
+            tren = Math.max(tren, Y - y);
+            duoi = Math.max(duoi, y + 1 - Y);
+            if (a > 140 && Math.hypot(x + 0.5 - X, y + 0.5 - Y) < BAN_KINH) dac++;
+          }
+        // tối đa: bán kính + viền 1 px + làm tròn 1 px
+        for (const v of [tren, duoi, truoc]) {
+          expect(v).toBeLessThanOrEqual(BAN_KINH + 2);
+          expect(v).toBeGreaterThanOrEqual(BAN_KINH - 1);
+        }
+        expect(dac).toBeGreaterThan(45); // nửa trước của đĩa trúng ~ 63 điểm
+      }
+    },
+  );
+
+  it.each(DQ)(
+    "%s: bay khép vòng và có chuyển động, chớp trúng nở ra rồi tan, không chạm mép ô",
+    (ma) => {
+      const f = F.get(ma)!;
+      for (let k = 0; k < 8; k++) expect(khac(f[k]!, f[(k + 1) % 8]!)).toBeGreaterThan(20);
+      // pha 8 / 8 của chu kỳ phải trùng khung 0 (chừa sai số làm tròn ở mép)
+      const cuoi = moi(f[0]!.w, f[0]!.h);
+      DAN[ma]!.bay(cuoi, 8);
+      expect(khac(cuoi, f[0]!)).toBeLessThan(6);
+      const tam = f.slice(8).map((k) => {
+        let [r, tong] = [0, 0];
+        for (let y = 0; y < k.h; y++)
+          for (let x = 0; x < k.w; x++) {
+            const a = alpha(k, x, y);
+            tong += a;
+            if (a > 40) r = Math.max(r, Math.hypot(x + 0.5 - X, y + 0.5 - Y));
+          }
+        return { r, tong };
+      });
+      expect(tam[3]!.r).toBeGreaterThan(tam[0]!.r * 1.4);
+      for (const t of tam) expect(t.r).toBeLessThanOrEqual(21);
+      expect(tam[5]!.tong).toBeLessThan(Math.max(...tam.map((t) => t.tong)) * 0.6);
+      for (const k of f)
+        for (let i = 0; i < k.w; i++) {
+          expect(alpha(k, i, 0) + alpha(k, i, k.h - 1)).toBe(0);
+          if (i < k.h) expect(alpha(k, 0, i) + alpha(k, k.w - 1, i)).toBe(0);
+        }
+    },
+  );
+
+  it("khác nhau về HÌNH, không chỉ màu: bóng của hai hệ bất kỳ lệch rõ", () => {
+    const bongDan = (ma: string) => {
+      const k = F.get(ma)![2]!;
+      return Array.from({ length: k.w * k.h }, (_, i) => k.data[i * 4 + 3]! > 127);
+    };
+    for (let i = 0; i < DQ.length; i++)
+      for (let j = 0; j < i; j++) {
+        const [a, b] = [bongDan(DQ[i]!), bongDan(DQ[j]!)];
+        const lech = a.filter((v, n) => v !== b[n]).length;
+        expect(lech, `${DQ[i]} / ${DQ[j]}`).toBeGreaterThan(40);
+      }
+  });
+
+  it("bộ nhớ ảnh mỗi hệ: 14 khung 64x40 = 140 KB, tệp tải dưới 12 KB", () => {
+    for (const ma of DQ) {
+      const v = VAT_THE[ma]!;
+      const khungSo = v.dong_tac.reduce((t, d) => t + d.khung, 0);
+      expect(v.w * v.h * 4 * khungSo).toBe(143_360);
+      expect(fs.statSync(path.join(REPO, ma, "T.png")).size).toBeLessThan(12_000);
+    }
+  });
+});
