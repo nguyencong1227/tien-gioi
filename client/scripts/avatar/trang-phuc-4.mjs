@@ -315,10 +315,14 @@ export const MU_TP4 = {
       });
       // vành lông: mép trên dưới lởm chởm
       const [a, b] = [Y(-1.2), Y(-0.6)];
-      for (let x = Math.floor(cx - R * 1.24); x < Math.ceil(cx + R * 1.24); x++) {
-        const u = (x + 0.5 - cx) / (R * 1.24);
+      const hw = R * (ngang ? 1.12 : 1.24);
+      for (let x = Math.floor(cx - hw); x < Math.ceil(cx + hw); x++) {
+        const u = (x + 0.5 - cx) / hw;
         if (Math.abs(u) > 1) continue;
-        const [l, d] = [du(x, 3) === 0 ? 1 : 0, du(x, 4) === 1 ? 1 : 0];
+        // nhìn ngang: mép trơn, hai đầu bo, không để răng lông lổm nhổm
+        const bo = Math.abs(u) > 0.86 ? 1 : 0;
+        const l = ngang ? -bo : du(x, 3) === 0 ? 1 : 0;
+        const d = ngang ? bo : du(x, 4) === 1 ? 1 : 0;
         for (let y = a - l; y <= b - d; y++) L.put(x, y, WHITE, y >= b - d - 1 ? 2 : du(x + y, 3) === 0 ? 1 : 0, 51, 6); // prettier-ignore
       }
       // vạt tai
@@ -467,7 +471,17 @@ export const CHOANG_TP4 = {
           const lien = (o * 3 + h / 2) % 2 === 0;
           if (lien || i < 1 || i > 2) L.decal(x, y, SUB, PART.CHOANG, 1);
         }
-      if (J.dir !== "up") return;
+      // nhìn trước / ngang: khoá cài thái cực nhỏ ở cổ, hai dây nối sang vai
+      if (J.dir !== "up") {
+        const [x0, y0] = [cx + (J.dir === "right" ? 1 : 0) - 3, Math.round(vai.y) + 3];
+        const K = { w: [WHITE, 0], k: [SUB, 3], g: [GOLD, 1], G: [GOLD, 0] };
+        [".GGgg.", "Gwwwkg", "Gwwkkg", "gwwkkg", "gwkkkg", ".gggg."].forEach((h, j) =>
+          [...h].forEach((c, i) => {
+            if (K[c]) L.put(x0 + i, y0 + j, K[c][0], K[c][1], PART.VAI, 70);
+          }),
+        );
+        return;
+      }
       const r = Math.min(6.4, J.G.shHW * 0.95);
       const oy = Math.round(lerp(vai.y, day, 0.42));
       qua(L, [PART.CHOANG], (x, y, p) => {

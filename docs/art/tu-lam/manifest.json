@@ -24883,6 +24883,216 @@
           "ngay": "2026-12-25"
         }
       ]
+    },
+    "YP-31": {
+      "doi_tuong": "Y phục: Bạch cốt chiến giáp (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-31/T.png",
+          "chu_thich": "xương sườn trắng ôm ngực, sọ thú trên vai, vạt da xé dải, chót xương. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "YP-32": {
+      "doi_tuong": "Y phục: Hỷ phục uyên ương (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-32/T.png",
+          "chu_thich": "áo cưới đỏ: vân kiên viền vàng, hoa tròn uyên ương giữa vạt, gấu sóng vàng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "YP-33": {
+      "doi_tuong": "Y phục: Băng tinh vũ y (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-33/T.png",
+          "chu_thich": "tinh thể băng mọc từ gấu, mỗi mũi hai mặt sáng tối, hoa tuyết sau lưng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "YP-34": {
+      "doi_tuong": "Y phục: Thoa y ngư ẩn (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-34/T.png",
+          "chu_thich": "áo tơi rơm ba tầng, dây thừng thắt eo, xâu cá bên hông, quần xắn. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "YP-35": {
+      "doi_tuong": "Y phục: Thu phong lạc diệp (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-35/T.png",
+          "chu_thich": "gấu nhuộm loang màu lá, lá phong lớn nhỏ bay chéo, một lá lớn sau lưng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "YP-36": {
+      "doi_tuong": "Y phục: Sơn tộc ngân sức (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-36/T.png",
+          "chu_thich": "chàm sẫm, vòng cổ bạc, dải thêu hình thoi, tua bạc quanh gấu, địu thêu sau lưng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MU-17": {
+      "doi_tuong": "Mũ: Nón lá sen (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-17/T.png",
+          "chu_thich": "lá sen úp ngược, mép lượn, cuống cong, giọt sương. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MU-18": {
+      "doi_tuong": "Mũ: Mũ đầu hổ (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-18/T.png",
+          "chu_thich": "đầu hổ tai tròn, vằn trán, răng nanh trên trán, vạt vằn che gáy. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MU-19": {
+      "doi_tuong": "Mũ: Ngũ Liên bảo quan (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-19/T.png",
+          "chu_thich": "năm cánh sen vàng dựng quanh trán, mỗi cánh một viên ngọc, dải lụa sau gáy. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MU-20": {
+      "doi_tuong": "Mũ: Bộ dao song trâm (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-20/T.png",
+          "chu_thich": "cặp trâm quạt hai bên, chuỗi hạt rủ, giọt ngọc giữa trán; giữ nguyên kiểu tóc. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "AC-11": {
+      "doi_tuong": "Áo choàng: Dạ dực phi phong (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-11/T.png",
+          "chu_thich": "cánh dơi: gân toả từ cổ, gấu khoét vòm giữa các gân. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "AC-12": {
+      "doi_tuong": "Áo choàng: Phượng vĩ phi phong (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-12/T.png",
+          "chu_thich": "lông đuôi phượng xếp chữ V, từ đỏ sẫm ở vai sang lửa vàng ở gấu. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HAI-16": {
+      "doi_tuong": "Hài: Hài liên đài (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HAI-16/T.png",
+          "chu_thich": "đế toà sen, cánh trắng ôm quanh bàn chân. Cắt phần chân 28x24: đi xuống 6, đi phải 6, chạy phải 6, mặc áo vải ngắn",
+          "co_goc": [28, 24],
+          "so_khung": 18,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HAI-17": {
+      "doi_tuong": "Hài: Thú trảo ngoa (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HAI-17/T.png",
+          "chu_thich": "ủng chân thú, cổ lông trắng, ba vuốt ngà ở mũi. Cắt phần chân 28x24: đi xuống 6, đi phải 6, chạy phải 6, mặc áo vải ngắn",
+          "co_goc": [28, 24],
+          "so_khung": 18,
+          "ngay": "2026-12-25"
+        }
+      ]
     }
   }
 }
