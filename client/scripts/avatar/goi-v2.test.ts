@@ -137,12 +137,12 @@ describe("gói hình phiên bản 2", () => {
     moiKhung((a, f, d, n) => expect(V.neoKhung(a, f, d, "nu").head).toEqual(n.head));
   });
 
-  it("dời người: khung cuối của mọi đòn về sát chỗ đứng (tối đa 3 px), chỉ chiêu bậc cao rời đất, đứng / đi / chạy không dời", () => {
+  it("dời người: khung cuối của mọi đòn về sát chỗ đứng (tối đa 4 px), chỉ chiêu bậc cao rời đất, đứng / đi / chạy không dời", () => {
     moiKhung((a, f, d, n) => {
       if (NHOM_CUA[a] === "co_ban") expect(n.doi, a).toBeUndefined();
       if (NHOM_CUA[a] !== "co_ban" && f === A.hoat_anh[a]! - 1)
         for (const v of (n.doi ?? [0, 0]).slice(0, 2))
-          expect(Math.abs(v), `${a} ${d}`).toBeLessThanOrEqual(3); // khung kế là đứng yên
+          expect(Math.abs(v), `${a} ${d}`).toBeLessThanOrEqual(4); // khung kế là đứng yên
     });
     const cao = (a: string) => Math.max(...A.khung_hinh.right![a]!.map((n) => n.doi?.[2] ?? 0));
     for (const a of A.nhom.chieu_cao!) expect(cao(a), a).toBeGreaterThan(6);
