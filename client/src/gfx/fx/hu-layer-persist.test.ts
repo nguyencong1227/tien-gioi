@@ -1,0 +1,289 @@
+// Lớp phát hình HU cho VÙNG (#2869 L2b-3a): `playPersist` / `endPersist` / `dropPersist` / `persistActive` + vòng cập nhật (khung theo `pha.lap`, độ đục, hết đời thả sprite), cổng số lượng, giảm chuyển động,
+// tải sẵn tờ vùng. Cảnh / sprite / kho texture là đối tượng giả (như `hu-layer.test.ts`).
+import { describe, expect, it } from "vitest";
+import { HU_FRAME_MS, HU_OTHERS_MAX } from "./hu-fx";
+import { HU_PIN_MARGIN_MS, HU_PERSIST_DEPTH, HuLayer } from "./hu-layer";
+import { planHuPersist } from "./hu-persist";
+import { HU_PRIO_OTHER, HU_PRIO_OWN, type HuSheetInfo } from "./hu-store";
+import type { HuTex } from "./hu-textures";
+import { PERSIST_FADE_IN_MS, PERSIST_FADE_OUT_MS } from "./persist-fx";
+import { PERSIST_GROUND_DEPTH } from "./persist-layer";
+import { WARN_DEPTH } from "./telegraph-layer";
+
+const ZONE: HuSheetInfo = {
+  ma: "HU-93",
+  w: 232,
+  h: 156,
+  frames: 8,
+  shape: "zone",
+  element: "hoa",
+  neo: [116, 98],
+  pha: { lap: [2, 5] },
+};
+
+class FakeSprite {
+  calls: [string, ...unknown[]][] = [];
+  texture = { key: "" };
+  visible = true;
+  active = true;
+  depth = NaN;
+  alpha = NaN;
+  frame = NaN;
+  destroyed = false;
+  constructor(key: string) {
+    this.texture.key = key;
+  }
+  private rec(n: string, ...a: unknown[]) {
+    this.calls.push([n, ...a]);
+    return this;
+  }
+  setPosition(x: number, y: number) { return this.rec("pos", x, y); } // prettier-ignore
+  setOrigin(x: number, y: number) { return this.rec("origin", x, y); } // prettier-ignore
+  setRotation(r: number) { return this.rec("rot", r); } // prettier-ignore
+  setScale(s: number) { return this.rec("scale", s); } // prettier-ignore
+  setDepth(d: number) { this.depth = d; return this.rec("depth", d); } // prettier-ignore
+  setAlpha(a: number) { this.alpha = a; return this.rec("alpha", a); } // prettier-ignore
+  setVisible(v: boolean) { this.visible = v; return this.rec("visible", v); } // prettier-ignore
+  setActive(v: boolean) { this.active = v; return this.rec("active", v); } // prettier-ignore
+  setFrame(f: number) { this.frame = f; return this.rec("frame", f); } // prettier-ignore
+  setTexture(k: string, f: number) { this.texture.key = k; return this.rec("tex", k, f); } // prettier-ignore
+  destroy() { this.destroyed = true; } // prettier-ignore
+  last(n: string) {
+    return [...this.calls]
+      .reverse()
+      .find((c) => c[0] === n)
+      ?.slice(1);
+  }
+}
+
+function dung(
+  over: {
+    tier?: "low" | "mid" | "high" | "ultra";
+    reduced?: boolean;
+    ready?: boolean;
+    half?: boolean;
+  } = {},
+) {
+  const sprites: FakeSprite[] = [];
+  const scene = {
+    add: { sprite: (_x: number, _y: number, key: string) => { const s = new FakeSprite(key); sprites.push(s); return s; } }, // prettier-ignore
+  };
+  const asked: [string, number][] = [];
+  const pinned: [string, number][] = [];
+  const alive = new Set<string>(["hu-a", "hu-a-h"]);
+  const ready = over.ready ?? true;
+  const tex = (id: string): HuTex => ({ id, key: over.half ? `hu-${id}-h` : `hu-${id}`, info: ZONE, half: !!over.half, frameW: ZONE.w, frameH: ZONE.h }); // prettier-ignore
+  const textures = {
+    get: (id: string) => (ready && id !== "khong" ? tex(id) : undefined),
+    request: (id: string, prio: number) => { asked.push([id, prio]); }, // prettier-ignore
+    pin: (id: string, ms: number) => { pinned.push([id, ms]); }, // prettier-ignore
+  };
+  const layer = new HuLayer(scene as never, {
+    textures: textures as never,
+    tier: () => over.tier ?? "mid",
+    reduced: () => over.reduced ?? false,
+    alive: (k) => alive.has(k),
+  });
+  return { layer, sprites, asked, pinned, alive };
+}
+
+const zone = (over: Record<string, unknown> = {}) => ({
+  skill: "a",
+  kind: "zone",
+  id: 7,
+  x: 300,
+  y: 200,
+  r: 110,
+  ms: 5000,
+  mine: true,
+  now: 1000,
+  ...over,
+});
+
+describe("HuLayer.playPersist", () => {
+  it("tờ sẵn: MỘT sprite ở tâm vùng, gốc = neo, không xoay, tỉ lệ theo bán kính, ghim tờ suốt đời vùng; `persistActive` thật", () => {
+    const { layer, sprites, pinned } = dung();
+    expect(layer.persistActive(7)).toBe(false);
+    expect(layer.playPersist(zone())).toBe(true);
+    expect(sprites).toHaveLength(1);
+    const s = sprites[0]!;
+    const plan = planHuPersist({ info: ZONE, kind: "zone", r: 110, half: false })!;
+    expect(s.last("pos")).toEqual([300, 200]);
+    expect(s.last("origin")).toEqual([plan.originX, plan.originY]);
+    expect(s.last("rot")).toEqual([0]);
+    expect(s.last("scale")).toEqual([plan.scale]);
+    expect(s.frame).toBe(0);
+    expect(pinned).toEqual([["a", 5000 + HU_PIN_MARGIN_MS]]);
+    expect(layer.persistActive(7)).toBe(true);
+    expect(layer.persistActive(8)).toBe(false);
+    expect(layer.stats().played).toBe(1);
+  });
+
+  it("độ sâu = độ sâu mặt đất của PersistLayer, DƯỚI mọi thực thể và TRÊN vùng báo trước đòn một bậc", () => {
+    expect(HU_PERSIST_DEPTH).toBe(PERSIST_GROUND_DEPTH);
+    expect(HU_PERSIST_DEPTH).toBeGreaterThan(WARN_DEPTH);
+    expect(HU_PERSIST_DEPTH).toBeLessThan(0);
+    const { layer, sprites } = dung();
+    layer.playPersist(zone());
+    expect(sprites[0]!.depth).toBe(HU_PERSIST_DEPTH);
+  });
+
+  it("bậc Thấp (nửa độ phân giải): phóng gấp đôi", () => {
+    const full = dung();
+    full.layer.playPersist(zone());
+    const half = dung({ half: true });
+    half.layer.playPersist(zone());
+    expect((half.sprites[0]!.last("scale") as number[])[0]).toBeCloseTo(
+      (full.sprites[0]!.last("scale") as number[])[0]! * 2,
+      10,
+    );
+  });
+
+  it("không phát (và trả false): loại chưa có hình, tờ chưa sẵn (xin nạp theo ưu tiên), tờ có mà texture đã gỡ, giảm chuyển động (không xin tải)", () => {
+    const a = dung();
+    expect(a.layer.playPersist(zone({ kind: "trap" }))).toBe(false);
+    expect(a.layer.playPersist(zone({ kind: "totem" }))).toBe(false);
+    expect(a.sprites).toHaveLength(0);
+    expect(a.asked).toEqual([]);
+
+    const b = dung({ ready: false });
+    expect(b.layer.playPersist(zone())).toBe(false);
+    expect(b.layer.playPersist(zone({ mine: false }))).toBe(false);
+    expect(b.asked).toEqual([
+      ["a", HU_PRIO_OWN],
+      ["a", HU_PRIO_OTHER],
+    ]);
+    expect(b.layer.stats().notReady).toBe(2);
+
+    const c = dung();
+    c.alive.delete("hu-a");
+    expect(c.layer.playPersist(zone())).toBe(false);
+    expect(c.layer.stats().notReady).toBe(1);
+
+    const d = dung({ reduced: true });
+    expect(d.layer.playPersist(zone())).toBe(false);
+    expect(d.asked).toEqual([]);
+    expect(d.layer.stats().limited).toBe(1);
+  });
+
+  it("cổng số lượng: vùng của người khác chỉ tới `HU_OTHERS_MAX[bậc]`, của MÌNH luôn được", () => {
+    const { layer } = dung({ tier: "low" });
+    const max = HU_OTHERS_MAX.low;
+    for (let i = 0; i < max; i++)
+      expect(layer.playPersist(zone({ id: 10 + i, mine: false })), `cái ${i}`).toBe(true);
+    expect(layer.playPersist(zone({ id: 99, mine: false }))).toBe(false);
+    expect(layer.stats().limited).toBe(1);
+    expect(layer.playPersist(zone({ id: 100, mine: true }))).toBe(true);
+  });
+
+  it("cùng `id` phát lại (tin gửi lại): thay sprite cũ, không nhân đôi", () => {
+    const { layer } = dung();
+    layer.playPersist(zone());
+    layer.playPersist(zone({ now: 1500 }));
+    expect(layer.stats().active).toBe(1);
+    expect(layer.persistActive(7)).toBe(true);
+  });
+});
+
+describe("HuLayer.update với vùng", () => {
+  it("khung theo `pha.lap` (vào 0-1, vòng 2-5), độ đục hiện dần như Graphics, giữ nguyên chỗ", () => {
+    const { layer, sprites } = dung();
+    layer.playPersist(zone());
+    const s = sprites[0]!;
+    expect(s.alpha).toBe(0);
+    layer.update(1000 + HU_FRAME_MS);
+    expect(s.frame).toBe(1);
+    layer.update(1000 + 3 * HU_FRAME_MS);
+    expect(s.frame).toBe(3);
+    expect(s.alpha).toBe(1);
+    layer.update(1000 + PERSIST_FADE_IN_MS / 2);
+    expect(s.alpha).toBeCloseTo(0.5, 5);
+    expect(s.last("pos")).toEqual([300, 200]);
+  });
+
+  it("hết `ms`: khung RA rồi thả sprite về pool (không phát lại); độ đục mờ dần trong `PERSIST_FADE_OUT_MS` cuối", () => {
+    const { layer, sprites } = dung();
+    layer.playPersist(zone());
+    const s = sprites[0]!;
+    layer.update(1000 + 5000 - 2 * HU_FRAME_MS);
+    expect(s.frame).toBe(6);
+    layer.update(1000 + 5000 - PERSIST_FADE_OUT_MS / 2);
+    expect(s.alpha).toBeCloseTo(0.5, 5);
+    layer.update(1000 + 5000 - 1);
+    expect(s.visible).toBe(true);
+    layer.update(1000 + 5000);
+    expect(s.visible).toBe(false);
+    expect(layer.stats().active).toBe(0);
+    expect(layer.stats().pooled).toBe(1);
+    expect(layer.persistActive(7)).toBe(false);
+  });
+
+  it("`endPersist` gone: sang khung RA ngay, mờ tắt trong `PERSIST_FADE_OUT_MS`, rồi thả (sớm hơn `ms`)", () => {
+    const { layer, sprites } = dung();
+    layer.playPersist(zone());
+    const s = sprites[0]!;
+    layer.update(2000);
+    layer.endPersist(7, "gone", 2000);
+    layer.update(2000);
+    expect(s.frame).toBe(6);
+    layer.update(2000 + HU_FRAME_MS);
+    expect(s.frame).toBe(7);
+    layer.update(2000 + PERSIST_FADE_OUT_MS - 1);
+    expect(s.visible).toBe(true);
+    layer.update(2000 + PERSIST_FADE_OUT_MS);
+    expect(s.visible).toBe(false);
+    expect(layer.persistActive(7)).toBe(false);
+  });
+
+  it("`endPersist` của `id` không có sprite, hoặc gọi lần hai: bỏ qua, không ném", () => {
+    const { layer, sprites } = dung();
+    expect(() => layer.endPersist(1234, "gone", 1000)).not.toThrow();
+    layer.playPersist(zone());
+    layer.endPersist(7, "gone", 1500);
+    layer.endPersist(7, "gone", 4000); // lần hai không dời mốc
+    layer.update(1500 + PERSIST_FADE_OUT_MS);
+    expect(sprites[0]!.visible).toBe(false);
+  });
+
+  it("texture bị gỡ giữa chừng: sprite được thả, `persistActive` về false (PersistLayer quay lại hình Graphics đầy đủ)", () => {
+    const { layer, sprites, alive } = dung();
+    layer.playPersist(zone());
+    alive.delete("hu-a");
+    layer.update(1100);
+    expect(sprites[0]!.visible).toBe(false);
+    expect(layer.persistActive(7)).toBe(false);
+  });
+});
+
+describe("HuLayer.dropPersist / dropKey / clear với vùng", () => {
+  it("`dropPersist` thả đúng sprite của `id`, vùng khác giữ nguyên", () => {
+    const { layer } = dung();
+    layer.playPersist(zone({ id: 1 }));
+    layer.playPersist(zone({ id: 2 }));
+    layer.dropPersist(1);
+    expect(layer.persistActive(1)).toBe(false);
+    expect(layer.persistActive(2)).toBe(true);
+    layer.dropPersist(1); // đã thả: không ném
+  });
+
+  it("`dropKey` (gỡ texture) và `clear` (đổi bản đồ) thả cả sprite vùng", () => {
+    const a = dung();
+    a.layer.playPersist(zone());
+    a.layer.dropKey("hu-a");
+    expect(a.layer.persistActive(7)).toBe(false);
+    const b = dung();
+    b.layer.playPersist(zone());
+    b.layer.clear();
+    expect(b.layer.persistActive(7)).toBe(false);
+  });
+});
+
+describe("HuLayer.prefetch với vùng", () => {
+  it("chiêu hình `zone` trên thanh được tải sẵn (ưu tiên của mình); hình chưa có hình HU (trap) thì không", () => {
+    const { layer, asked } = dung();
+    layer.prefetch("a", "zone");
+    layer.prefetch("b", "trap");
+    layer.prefetch("c", "totem");
+    expect(asked).toEqual([["a", HU_PRIO_OWN]]);
+  });
+});
