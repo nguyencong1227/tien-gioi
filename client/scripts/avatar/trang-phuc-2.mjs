@@ -7,26 +7,26 @@ import { lerp, PART, RAMP } from "./layers.mjs";
 const { MAIN, SUB, WHITE, GOLD, LIP } = RAMP;
 const THAN = [PART.TORSO, PART.SKIRT];
 const TAY = [PART.ARM_R, PART.ARM_L];
-const du = (n, m) => ((n % m) + m) % m;
+export const du = (n, m) => ((n % m) + m) % m;
 /** Ma trận rải điểm 4x4 (0..15): chuyển màu dần mà không cần nửa trong suốt. */
 const RAI = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-const rai = (x, y) => RAI[du(y, 4) * 4 + du(x, 4)];
+export const rai = (x, y) => RAI[du(y, 4) * 4 + du(x, 4)];
 
 /** Đóng dấu hình nhỏ lên `parts`: `bang` = ký tự -> [dải, sắc]; (x, y) là góc trên-trái. */
-const dau = (L, x, y, hang, bang, parts = THAN) =>
+export const dau = (L, x, y, hang, bang, parts = THAN) =>
   hang.forEach((h, j) =>
     [...h].forEach((c, i) => {
       if (bang[c]) for (const p of parts) L.decal(x + i, y + j, bang[c][0], p, bang[c][1]);
     }),
   );
 /** Tâm vạt ở hàng `y` (nhìn ngang thì lệch về mép trước). */
-const tamVat = (rows, J) => {
+export const tamVat = (rows, J) => {
   const m = new Map(rows.map(([y, lo, hi]) => [y, lerp(lo, hi, J.dir === "right" ? 0.62 : 0.5)]));
   return (y) => Math.round(m.get(y) ?? J.hipC.x);
 };
 /** Vạt dài: càng xoè thì `len` càng ngắn để gấu dừng ở mu bàn chân. */
-const vat = (flare) => ({ len: 1.72 - 0.13 * (flare - 1.4), flare });
-const vatNu = (flare) => ({ len: 1.63 - 0.13 * (flare - 2.1), flare });
+export const vat = (flare) => ({ len: 1.72 - 0.13 * (flare - 1.4), flare });
+export const vatNu = (flare) => ({ len: 1.63 - 0.13 * (flare - 2.1), flare });
 
 export const OUTFITS_TP2 = {
   // áo ngắn gọn, đai da chéo ngực, một bên vai giáp, bao tay da: kiếm khách

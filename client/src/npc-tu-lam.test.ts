@@ -994,13 +994,10 @@ describe("NPC nhiều khung (#2864)", () => {
     return { w: t.w, h: t.h, data };
   };
 
-  /** NPC đã vào game (#2839) nhưng CHƯA có bộ động tác (#2864): vẽ xong thì bỏ mã khỏi đây, ca dưới đỏ nếu quên. */
-  const CHO_DONG_TAC = [21, 22, 23, 24, 25, 26, 27, 28].map((n) => `NPC-${n}`);
-
-  it("đủ mọi NPC đang dùng (trừ bảng cáo thị là đồ vật và NPC đang chờ vẽ động tác), thẻ khớp bản sinh trong repo", () => {
-    expect(CASES.map(([, ma]) => ma)).toEqual(expect.arrayContaining(CHO_DONG_TAC));
+  it("đủ mọi NPC đang dùng (trừ bảng cáo thị là đồ vật), thẻ khớp bản sinh trong repo", () => {
     expect(MA.map(([id, v]) => `${id} ${v.ma}`).sort()).toEqual(
-      CASES.filter(([id, ma]) => id !== "cao_thi" && !CHO_DONG_TAC.includes(ma))
+      [...CASES, ...NGOAI_TRANG_CASES]
+        .filter(([id]) => id !== "cao_thi")
         .map(([id, ma]) => `${id} ${ma}-DT`)
         .sort(),
     );
@@ -1041,8 +1038,16 @@ describe("NPC nhiều khung (#2864)", () => {
   it.each(MA)("%s: khung nào cũng đứng đúng đường chân, đủ khung khác nhau", (id, v) => {
     const t = the(v.ma);
     const ks = Array.from({ length: 16 }, (_, i) => khung(t, i));
-    const chan = bottomRow(ks[0]!);
-    for (const [i, k] of ks.entries()) expect(bottomRow(k), `${id} khung ${i}`).toBe(chan);
+    // điểm thấp nhất của hai người này là ĐỒ CẦM nhấc lên được (mũi đao chống đất, tua đèn xách tay): che cột của món đó, chỉ đo bàn chân
+    const che = { do_uy_uy_van: [15, 22], dam_ba: [0, 12] }[id];
+    const day = (k: Img): number => {
+      if (!che) return bottomRow(k);
+      const data = k.data.slice();
+      for (let y = 0; y < k.h; y++) data.fill(0, (y * k.w + che[0]!) * 4, (y * k.w + che[1]!) * 4);
+      return bottomRow({ ...k, data });
+    };
+    const chan = day(ks[0]!);
+    for (const [i, k] of ks.entries()) expect(day(k), `${id} khung ${i}`).toBe(chan);
     // đứng thở lặp lại vài khung (nhịp chậm); động tác theo nghề thì mỗi khung một tư thế
     expect(new Set(ks.slice(0, 8).map(shaHien)).size).toBeGreaterThanOrEqual(4);
     expect(new Set(ks.slice(8).map(shaHien)).size).toBe(8);
@@ -1080,6 +1085,123 @@ describe("NPC nhiều khung (#2864)", () => {
       return n;
     };
     for (let i = 9; i < 16; i++) expect(da(i), `khung ${i}`).toBeGreaterThanOrEqual(da(8) - 2);
+  });
+
+  /** Ô bao + số điểm mang một trong các `mau` ở khung `i`, giới hạn cột [x0, x1]. */
+  const vung = (ma: string, i: number, mau: number[], x0 = 0, x1 = 99) => {
+    const k = khung(the(ma), i);
+    const v = { n: 0, x0: 99, x1: -1, y0: 99, y1: -1 };
+    for (let y = 0; y < k.h; y++)
+      for (let x = Math.max(0, x0); x <= Math.min(k.w - 1, x1); x++)
+        if (solid(k, x, y) && mau.includes(hexAt(k, x, y))) {
+          v.n++;
+          v.x0 = Math.min(v.x0, x);
+          v.x1 = Math.max(v.x1, x);
+          v.y0 = Math.min(v.y0, y);
+          v.y1 = Math.max(v.y1, y);
+        }
+    return v;
+  };
+  const NGHE0 = 8; // khung đầu của động tác theo nghề
+
+  it("NPC-21 xốc gánh: hai bó củi NẢY lên cùng nhau, bó và đòn không rời nhau", () => {
+    const day = (f: number, trai: boolean) =>
+      vung("NPC-21-DT", NGHE0 + f, [0x3d2a18], ...((trai ? [0, 7] : [28, 35]) as [number, number]));
+    for (const trai of [true, false]) {
+      expect(day(4, trai).y0).toBe(day(0, trai).y0 - 4);
+      expect(day(1, trai).y0).toBe(day(0, trai).y0 + 1);
+    }
+  });
+
+  it("NPC-22 dằn đao: đao nhấc khỏi đất rồi dằn xuống đúng chỗ cũ, bụi chỉ tung SAU khi chạm", () => {
+    const luoi = (f: number) => vung("NPC-22-DT", NGHE0 + f, [0xffffff], 16, 16).y1;
+    expect(luoi(3)).toBe(luoi(0) - 5);
+    expect(luoi(5)).toBe(luoi(0));
+    const bui = (f: number) => vung("NPC-22-DT", NGHE0 + f, [0xd8ccb0]).n;
+    for (const f of [0, 1, 2, 3, 4]) expect(bui(f), `khung ${f}`).toBe(0);
+    expect(bui(5)).toBeGreaterThanOrEqual(3);
+  });
+
+  it("NPC-23 giơ đèn: đèn tay trái đưa từ gối lên ngang ngực, hai đèn trên sào ở nguyên độ cao", () => {
+    const den = (f: number, a: number, b: number) =>
+      vung("NPC-23-DT", NGHE0 + f, [0xd42c24], a, b).y0;
+    expect(den(4, 0, 11)).toBeLessThanOrEqual(den(0, 0, 11) - 9);
+    for (let f = 0; f < 8; f++) expect(den(f, 26, 35), `khung ${f}`).toBe(den(0, 26, 35));
+  });
+
+  it("NPC-24 mài đao: đá mài trượt dọc lưỡi, tia lửa mạnh nhất ở cuối cú miết", () => {
+    const da = (f: number) => vung("NPC-24-DT", NGHE0 + f, [0x4e5660]);
+    expect(da(4).x1).toBeGreaterThanOrEqual(da(1).x1 + 6);
+    expect(da(4).y0).toBeLessThan(da(1).y0);
+    const tia = (f: number) => vung("NPC-24-DT", NGHE0 + f, [0xffe08a, 0xff9a3a, 0xfff6d0], 26).n;
+    expect(tia(1)).toBe(0);
+    expect(tia(4)).toBeGreaterThan(tia(2));
+  });
+
+  it("NPC-25 vung phất trần: chùm lông hất LÊN cao rồi quét sang phải trước người, về lại bên trái", () => {
+    const long = (f: number) => vung("NPC-25-DT", NGHE0 + f, [0xf4f2fa]);
+    expect(long(0).x1).toBeLessThan(12);
+    expect(long(3).y0).toBeLessThan(long(0).y0 - 12);
+    expect(long(4).x1).toBeGreaterThan(24);
+    expect(long(7).x1).toBeLessThan(14);
+    for (let f = 0; f < 8; f++) expect(long(f).n, `khung ${f}`).toBeGreaterThanOrEqual(12);
+  });
+
+  it("NPC-26 ghi sổ: nét mực trên trang phải hiện DẦN, viết xong mới nhỏ giọt mực", () => {
+    const net = (f: number) => vung("NPC-26-DT", NGHE0 + f, [0x7c1420], 14, 18).n;
+    expect(net(1)).toBe(0);
+    expect(net(3)).toBeGreaterThan(net(1));
+    expect(net(6)).toBeGreaterThan(net(3));
+    const giot = (f: number) => vung("NPC-26-DT", NGHE0 + f, [0x7c1420], 22, 22);
+    expect(giot(6).n).toBe(2);
+    expect(giot(7).y0).toBeGreaterThan(giot(6).y0);
+  });
+
+  it("NPC-27 gõ búa: đầu búa giơ cao rồi chạm mặt đe đúng khung 4, lúc đó mới có tia lửa và ngọc bội sáng", () => {
+    const bua = (f: number) => vung("NPC-27-DT", NGHE0 + f, [0x6e767f], 22);
+    expect(bua(0).y1).toBeLessThan(20);
+    expect(bua(4).y1).toBeGreaterThanOrEqual(26);
+    const tia = (f: number) => vung("NPC-27-DT", NGHE0 + f, [0xff9a3a], 26).n;
+    for (const f of [0, 1, 2, 3, 6, 7]) expect(tia(f), `khung ${f}`).toBe(0);
+    expect(tia(4)).toBeGreaterThanOrEqual(1);
+    const ngoc = (f: number) => vung("NPC-27-DT", NGHE0 + f, [0xff5648], 0, 9).n;
+    expect(ngoc(3)).toBe(0);
+    expect(ngoc(4)).toBeGreaterThan(8);
+  });
+
+  it("NPC-28 vận lửa ma: quầng trắng chạy từ chắn tay LÊN mũi kiếm, kiếm giơ cao dần", () => {
+    const quang = (f: number) => {
+      const k = khung(the("NPC-28-DT"), NGHE0 + f);
+      // hàng có từ bốn điểm trắng liền trên lưỡi kiếm (cột 28..32)
+      for (let y = 0; y < k.h; y++)
+        if ([28, 29, 30, 31, 32].every((x) => solid(k, x, y) && hexAt(k, x, y) === 0xffffff))
+          return y;
+      return -1;
+    };
+    for (const f of [0, 1, 6, 7]) expect(quang(f), `khung ${f}`).toBe(-1);
+    for (const f of [3, 4, 5]) expect(quang(f), `khung ${f}`).toBeLessThan(quang(f - 1) - 3);
+    const chan = (f: number) => vung("NPC-28-DT", NGHE0 + f, [0x8a6a34], 26).y0;
+    expect(chan(4)).toBe(chan(0) - 5);
+  });
+
+  it("NT-01 rũ lụa: tấm lụa kéo LÊN khỏi chồng vải tới ngang mặt rồi hạ về, chồng vải vẫn ở nguyên chỗ", () => {
+    const lua = (f: number) => vung("NT-01-DT", NGHE0 + f, [0xe06a5a], 19).y0;
+    expect(lua(4)).toBeLessThan(16);
+    for (const f of [2, 3, 4]) expect(lua(f), `khung ${f}`).toBeLessThan(lua(f - 1) - 2);
+    expect(lua(7)).toBeGreaterThan(22);
+    const chong = (f: number) => vung("NT-01-DT", NGHE0 + f, [0x4a6fb0], 11, 18).y0;
+    for (let f = 0; f < 8; f++) expect(chong(f), `khung ${f}`).toBe(chong(0));
+  });
+
+  it("NT-02 chải tóc: lược đưa lên mái tóc, hai nhát vuốt XUỐNG, gương loé sáng giữa chừng", () => {
+    const luoc = (f: number) => vung("NT-02-DT", NGHE0 + f, [0xd09a58], 0, 12).y0;
+    expect(luoc(2)).toBeLessThan(luoc(0) - 12);
+    expect(luoc(4)).toBeGreaterThan(luoc(2) + 4);
+    expect(luoc(5)).toBeLessThan(luoc(4));
+    expect(luoc(6)).toBeGreaterThan(luoc(5) + 2);
+    const loe = (f: number) => vung("NT-02-DT", NGHE0 + f, [0xffffff], 26).n;
+    expect(loe(2)).toBe(0);
+    expect(loe(4)).toBeGreaterThan(loe(3));
   });
 
   it("chưa vào game: atlas không có khung NPC động", () => {
