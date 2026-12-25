@@ -12,6 +12,9 @@
 - **Thêm kiểu ngoại hình và đồ mặc (K, #2003):** sáu kiểu tóc, sáu kiểu mặt, bảy y phục, một áo choàng và ba kiểu kiếm mới. Kiểu tóc và mặt chọn được từ đầu; một số y phục, áo choàng và kiểu kiếm mua bằng Linh thạch.
 - **Hai người mới ở Lạc Hà Trấn (K, #2003):** Thợ Tóc Cầm Tú đổi màu da, mặt, mắt, tóc, màu tóc (lần đầu miễn phí); Tống Cẩm Nhi bán mũ toả la, mũ ngọc nghi, dải lụa, mặt nạ (máy chủ đã sẵn, giao diện cửa hàng phục sức làm sau).
 
+### Máy chủ
+- **Gửi tầng chiêu khi dùng chiêu (K, #2887; người chơi chưa thấy đổi):** tin `fx` `cast` thêm `lv` (1..6, trường tuỳ chọn, không tăng `PROTOCOL_VERSION`), chỉ tới người trong vùng nhìn, để client vẽ chiêu tầng cao hào nhoáng hơn (`docs/THANG_HAO_NHOANG.md`).
+
 ### Client
 - **Lô tuỳ biến ngoại hình hai: sáu kiểu tóc, sáu khuôn mặt, bốn phụ kiện mới, chờ duyệt (I, đồ hoạ thuần; `Refs #2830`; QUYET_DINH_M3 mục 100.3; CHƯA vào game):** tóc phi tiên kế, song đuôi nơ lụa, gợn sóng vòng hoa (nữ), cuồng phát, kim quan ngọc, đuôi ngựa phiêu dật (nam); mặt lôi văn, độc nhãn, râu quai nón (nam), điệp trang, hồ mị (nữ), bán diện ma văn (hai giới); phụ kiện linh hồ tai đuôi, linh vũ dực (đôi cánh), khăn quàng lữ khách, hồ lô tửu. Thẻ TOC-15..20, MAT-13..18, PK-07..10. Tờ xem: `docs/screenshots/tu-lam/{TOC-kieu-toc-2,MAT-khuon-mat-2,PK-phu-kien-2}.png`.
 - **Bốn tông da mới, chờ duyệt (I, #2830; người chơi CHƯA thấy đổi):** hồng đào, ô liu, hàn ngọc, tử yên (thẻ MDA-01..04; ảnh so mười hai tông: `docs/screenshots/tu-lam/MDA-tong-da.png`). Màu đã nằm cuối bảng của client; duyệt rồi thì tăng `SKIN_TONE_COUNT` ở `shared/`.
