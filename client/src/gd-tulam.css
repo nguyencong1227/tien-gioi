@@ -771,7 +771,7 @@ html.gd-tulam .shop-act-btn:active:not(:disabled) {
   html.gd-tulam .sk-filter-check input[type="checkbox"] {
     -webkit-appearance: none;
     appearance: none;
-    cursor: pointer;
+    cursor: var(--con-tro-bam, pointer);
     border-radius: 3px;
     background-color: #0b0a08;
     box-shadow:

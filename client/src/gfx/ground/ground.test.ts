@@ -1,9 +1,17 @@
 // Nền tự nhiên (QUYET_DINH_M3 mục 100): mảnh khớp mép, biên không theo lưới ô, hình không lệch quá xa va chạm, vẽ chia lát, chỉ hiện khi được duyệt / có cờ.
-import { describe, expect, it, vi } from "vitest";
-import { getMap, T, TILE } from "@tien-gioi/shared";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { getMap, MAPS, T, TILE } from "@tien-gioi/shared";
 import { GROUND_CHUNK, GroundPainter, Mat } from "./ground-paint";
 import fs from "node:fs";
-import { GROUND_APPROVED_MAPS, groundWanted } from "./ground-gate";
+import { mapArtId, mapPackId } from "../packs";
+import { sceneryAwaitingApproval } from "../scenery/scenery-approval";
+import {
+  GROUND_APPROVED_MAPS,
+  dungeonMapArt,
+  groundHalf,
+  groundIdOf,
+  groundWanted,
+} from "./ground-gate";
 import {
   GROUND_DEPTH,
   GROUND_SPARE,
@@ -52,6 +60,13 @@ function fakeScene() {
       remove: (key: string) => live.delete(key),
     },
     add: {
+      graphics: () => {
+        const g = new Proxy({} as Record<string, () => unknown>, {
+          get: (_, k) => (k === "destroy" ? () => at.delete(g) : () => g),
+        });
+        at.set(g, "nước");
+        return g;
+      },
       image: () => {
         const im = {
           setOrigin: () => im,
@@ -192,8 +207,8 @@ describe("GroundLayer", () => {
       const view = { x: 2048 + d, y: 2048 + d, width: VIEW_MAX_W, height: VIEW_MAX_H };
       n = Math.max(n, wantedChunks(view, 16384, 16384).length + GROUND_SPARE);
     }
-    for (const tier of ["low", "mid", "high", "ultra"]) {
-      const mb = (n * groundChunkBytes(tier === "low")) / 1048576;
+    for (const tier of ["low", "mid", "high", "ultra"] as const) {
+      const mb = (n * groundChunkBytes(groundHalf(tier))) / 1048576;
       const max = budget.static.ground.maxMbByTier[tier]!;
       expect(mb, tier).toBeLessThanOrEqual(max);
       expect(max, tier).toBeLessThan(mb * 1.1);
@@ -218,8 +233,34 @@ describe("GroundLayer", () => {
     vi.unstubAllGlobals();
     const src = fs.readFileSync(new URL("../../scenes/WorldScene.ts", import.meta.url), "utf8");
     expect(src).toMatch(
-      /onQualityChange\(\(\) => \{[^}]*this\.ground\?\.setHalf\(getQuality\(\)\.tier === "low"\);/,
+      /onQualityChange\(\(\) => \{[^}]*this\.ground\?\.setHalf\(groundHalf\(getQuality\(\)\.tier\)\);/,
     );
+    expect(src).toContain("createGround(this, this.map, groundId, groundHalf(getQuality().tier))");
+    expect((["low", "mid", "high", "ultra"] as const).map(groundHalf)).toEqual([
+      true,
+      true,
+      false,
+      false,
+    ]);
+  });
+
+  it("nước động: bật thì có đúng một lớp nét, tắt / huỷ nền thì gỡ; nước đóng băng không có", () => {
+    const { scene, at } = fakeScene();
+    const water = () => [...at.values()].filter((v) => v === "nước").length;
+    const g = new GroundLayer(scene, map, GROUND_PALETTES.trieu_khu!);
+    g.stepWaves(0, true);
+    g.stepWaves(500, true);
+    expect(water()).toBe(1);
+    g.stepWaves(600, false);
+    expect(water()).toBe(0);
+    g.stepWaves(700, true);
+    g.destroy();
+    expect(water()).toBe(0);
+    const ice = new GroundLayer(scene, map, GROUND_PALETTES.han_van!);
+    expect(GROUND_PALETTES.han_van!.ice).toBe(true);
+    ice.stepWaves(0, true);
+    expect(water()).toBe(0);
+    vi.unstubAllGlobals();
   });
 
   it("bảng màu mọi vùng: id có thật, nước khác hẳn cát để người chơi thấy chỗ bị chặn", () => {
@@ -267,5 +308,33 @@ describe("GroundLayer", () => {
     expect(live.size + at.size).toBe(0);
     expect(GROUND_CHUNK % TILE).toBe(0);
     vi.unstubAllGlobals();
+  });
+});
+
+describe("nền bí cảnh Linh Hư (#2885)", () => {
+  const LH = "bi_canh_linh_hu";
+  const at = (search: string) => vi.stubGlobal("location", { search });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("chưa duyệt thì không mượn gói nào (giữ lớp ô cũ); bật nền thì mượn hình của một vùng đã duyệt cảnh quan", () => {
+    at("");
+    expect(mapArtId(LH)).toBe(GROUND_APPROVED_MAPS.includes(LH) ? dungeonMapArt(LH) : LH);
+    at("?diahinh=0");
+    expect(mapPackId(LH)).toBe(`map:${LH}`);
+    at("?diahinh=1");
+    const art = mapArtId(LH);
+    expect(MAPS.map((m) => m.id)).toContain(art);
+    expect(sceneryAwaitingApproval(art)).toBe(false);
+    expect(mapPackId(LH)).toBe(`map:${art}`);
+    for (const id of ["lac_ha", "constructor", ""]) expect(mapArtId(id)).toBe(id);
+  });
+
+  it("bảng màu là của bí cảnh, không phải của vùng cho mượn; đấu trường vẫn dùng bảng vùng gốc", () => {
+    expect(groundIdOf(LH, "trieu_khu")).toBe(LH);
+    expect(GROUND_PALETTES[LH]).toBeDefined();
+    expect(groundIdOf("arena_lac_ha", "lac_ha")).toBe("lac_ha");
+    expect(groundIdOf("constructor", "lac_ha")).toBe("lac_ha");
+    const scene = fs.readFileSync(new URL("../../scenes/WorldScene.ts", import.meta.url), "utf-8");
+    expect(scene).toContain("this.startGround(groundIdOf(id, mapArtId(id)));");
   });
 });

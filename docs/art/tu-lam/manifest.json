@@ -916,6 +916,18 @@
         }
       ]
     },
+    "DH-16": {
+      "doi_tuong": "Địa hình và cây đá — bí cảnh Linh Hư",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "nền tự nhiên",
+          "anh": "DH-16/U.webp",
+          "chu_thich": "chụp thật trong game, cùng một chỗ: TRÊN là đang dùng, DƯỚI là bản mới (mục 100). Bí cảnh chưa có cây riêng nên mượn cây và đá của Triều Khư; sắc nền lam ngọc là của bí cảnh",
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "FX-01": {
       "doi_tuong": "Vệt chém (đòn đánh thường)",
       "nhom": "HU",
@@ -3426,6 +3438,18 @@
           "co_goc": [36, 42],
           "so_khung": 1,
           "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "NUOC-01": {
+      "doi_tuong": "Nước động trên nền tự nhiên (mọi vùng có nước lỏng)",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "bọt vỗ bờ và lăn tăn",
+          "anh": "NUOC-01/U.webp",
+          "chu_thich": "chụp trong game ở Triều Khư, cùng một chỗ: TRÊN nền đứng yên, DƯỚI có nước động (bọt trôi chậm vào bờ rồi tan, vệt lăn tăn ngoài xa). Bậc Thấp và chế độ giảm chuyển động không có",
+          "ngay": "2026-12-25"
         }
       ]
     },

@@ -16,7 +16,7 @@ describe("nút Đầu thai ở Hoàng Tuyền trông khoá khi chờ máy chủ"
   it("luật [aria-disabled] có opacity < 1, con trỏ cấm, viền đứt, không quầng sáng", () => {
     const b = bodyOf('.limbo-btn-rebirth[aria-disabled="true"]');
     expect(Number(/opacity:\s*([\d.]+)/.exec(b)?.[1])).toBeLessThan(1);
-    expect(b).toMatch(/cursor:\s*not-allowed/);
+    expect(b).toMatch(/cursor:\s*var\(--con-tro-cam,\s*not-allowed\)/); // con trỏ cấm đi qua biến (UI-05, #2840); dự phòng vẫn not-allowed
     expect(b).toMatch(/border-style:\s*dashed/);
     expect(b).toMatch(/box-shadow:\s*none/);
   });
