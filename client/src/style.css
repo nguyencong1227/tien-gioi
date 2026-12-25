@@ -6579,7 +6579,7 @@ body.low-fx.in-limbo .stone-item {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  cursor: pointer;
+  cursor: var(--con-tro-bam, pointer);
 }
 .cs-name {
   font-weight: 700;
@@ -6606,7 +6606,7 @@ body.low-fx.in-limbo .stone-item {
 }
 /* Nút khoá phải KHÁC nút bật (trước đây vẫn đỏ như nút Mua): xám chìm; "Đã có" xanh ngọc như ô trạng thái có lợi. Chữ >= 4,5:1. */
 .cs-buy:disabled {
-  cursor: not-allowed;
+  cursor: var(--con-tro-cam, not-allowed);
   background: #2f2c28;
   color: #cfc6b4;
   border: 1px solid #4a453d;
