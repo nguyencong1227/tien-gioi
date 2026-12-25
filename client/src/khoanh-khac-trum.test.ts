@@ -143,7 +143,7 @@ describe("khoảnh khắc của trùm", () => {
 
   it("gục họ Hổ: mặt hổ CHÌM xuống đất rồi hổ phách mọc lên, vỡ thì hết khối", () => {
     const d = dinh("KT-12");
-    expect(d[3]! - d[1]!).toBeGreaterThan(25);
+    expect(d[2]! - d[1]!).toBeGreaterThan(12); // hai khung mặt hổ còn đặc: khung 3 đã mờ, so với nó là đo độ mờ
     const khoi = khung.get("KT-12")!.map((f) => phu(f, 50, 60, 102, 112));
     expect(khoi[4]!).toBeGreaterThan(1000);
     expect(khoi[7]!).toBeLessThan(khoi[4]! * 0.15);
