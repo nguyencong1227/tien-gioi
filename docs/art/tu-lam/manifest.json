@@ -4901,6 +4901,174 @@
         }
       ]
     },
+    "SV-01": {
+      "doi_tuong": "Sinh vật nền: bướm",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "SV-01/T.png",
+          "chu_thich": "Bướm hồng đậu khép mở cánh, bay chập chờn. Dự kiến ở Lạc Hà và Hồ Lâm Hải. Hiện nay game chưa có sinh vật nền.",
+          "co_goc": [28, 24],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "nghỉ",
+              "khung": 4,
+              "ms": 260,
+              "lap": true
+            },
+            {
+              "ten": "bay",
+              "khung": 4,
+              "ms": 90,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "SV-02": {
+      "doi_tuong": "Sinh vật nền: chim sẻ",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "SV-02/T.png",
+          "chu_thich": "Chim sẻ đứng, cúi mổ, ngoảnh đầu; giật mình thì bay lên. Dự kiến ở Lạc Hà, Lang Hoang, Linh Viên Sơn.",
+          "co_goc": [28, 24],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "nghỉ",
+              "khung": 4,
+              "ms": 320,
+              "lap": true
+            },
+            {
+              "ten": "bay",
+              "khung": 4,
+              "ms": 80,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "SV-03": {
+      "doi_tuong": "Sinh vật nền: quạ",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "SV-03/T.png",
+          "chu_thich": "Quạ đen đứng, kêu, cúi mổ; giật mình thì vỗ cánh bay. Dự kiến ở Hắc Phong, Kiếm Trạch, Uy Vân.",
+          "co_goc": [28, 24],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "nghỉ",
+              "khung": 4,
+              "ms": 340,
+              "lap": true
+            },
+            {
+              "ten": "bay",
+              "khung": 4,
+              "ms": 100,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "SV-04": {
+      "doi_tuong": "Sinh vật nền: thỏ tuyết",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "SV-04/T.png",
+          "chu_thich": "Thỏ tuyết ngồi vểnh tai, cúi gặm; giật mình thì nhảy đi. Dự kiến ở Hàn Vân, U Hùng Lĩnh, Thiên Môn Hạ.",
+          "co_goc": [28, 24],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "nghỉ",
+              "khung": 4,
+              "ms": 360,
+              "lap": true
+            },
+            {
+              "ten": "nhảy",
+              "khung": 4,
+              "ms": 90,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "SV-05": {
+      "doi_tuong": "Sinh vật nền: cua",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "SV-05/T.png",
+          "chu_thich": "Cua nhỏ giơ càng thay phiên, bò ngang. Dự kiến ở bãi Triều Khư và Âm Sương.",
+          "co_goc": [28, 24],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "nghỉ",
+              "khung": 4,
+              "ms": 300,
+              "lap": true
+            },
+            {
+              "ten": "bò ngang",
+              "khung": 4,
+              "ms": 90,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "SV-06": {
+      "doi_tuong": "Sinh vật nền: thằn lằn cát",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "SV-06/T.png",
+          "chu_thich": "Thằn lằn cát ngóc đầu, thè lưỡi; giật mình thì chạy vụt. Dự kiến ở U Hồn Điện, Ma Xà Hoang, Liệt Hổ Hoang.",
+          "co_goc": [28, 24],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "nghỉ",
+              "khung": 4,
+              "ms": 320,
+              "lap": true
+            },
+            {
+              "ten": "chạy",
+              "khung": 4,
+              "ms": 70,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "NV-01": {
       "phuong_an": [
         {
