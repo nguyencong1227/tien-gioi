@@ -1188,10 +1188,11 @@ function coCao(d) {
   const v = o16();
   const R = CO[d % 2];
   for (let i = 0; i < 16; i++) {
-    const x = 0.5 + ((i * 7) % 16);
-    const h = 7 + bam(i, d, 131) * 7;
-    const g = 15 - ((x - 7.5) / 7.5) ** 2 * 1.6;
-    const x1 = Math.max(0, Math.min(15, x + (bam(i, d, 133) - 0.5) * 6));
+    const x = 1.4 + ((i * 7) % 16) * 0.82;
+    const lech = (x - 7.5) / 7.5;
+    const h = (7 + bam(i, d, 131) * 7) * (1 - lech * lech * 0.55);
+    const g = 15 - lech * lech * 2.2;
+    const x1 = Math.max(0, Math.min(15, x + lech * 2 + (bam(i, d, 133) - 0.5) * 3.6));
     kho(v, [[x, g, x1, g - h, x1 > x ? 1 : -1, 1 + (i % 3)]], R);
     if (i % 4 === 0) {
       v.px(x1, g - h, R[4]);

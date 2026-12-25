@@ -861,8 +861,8 @@
         },
         {
           "path": "map-ma_xa_hoang/tileset_world.png",
-          "bytes": 39522,
-          "sha256": "c9d1b7f0bdc76263017e964980bc4e6f3f32712e1f3f9fe4bed71169912f1b37"
+          "bytes": 39454,
+          "sha256": "733dea993467a6fc78d9fb09cce2da43473efda7a904ae4997e344e529659944"
         },
         {
           "path": "map-ma_xa_hoang/visual.json",
@@ -870,7 +870,7 @@
           "sha256": "2c043a5cfdde59cb6790738700df544c08854edd29c3ae8dcd352e9b3ea254e7"
         }
       ],
-      "bytes": 206194
+      "bytes": 206126
     },
     {
       "id": "map:thien_mon_ha",
