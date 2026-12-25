@@ -48,7 +48,11 @@ describe("client sau khi tải chunk game: bản đồ = bản dựng từ tệp
       const fromFile = new GameMap(mapDefFromTiled(TILED_MAP_FILES[id], TILE));
       expect(client.def.w, id).toBe(fromFile.def.w);
       expect(cells(client), `${id}: ô`).toEqual(cells(fromFile));
-      expect(sansTiles(client), `${id}: trường ngoài ô`).toBe(sansTiles(fromFile));
+      // vật đặt tay không nằm trong tệp: lấy từ sổ đăng ký (#2663)
+      const { props } = PROCEDURAL_MAPS.find((d) => d.id === id)!;
+      expect(sansTiles(client), `${id}: trường ngoài ô`).toBe(
+        JSON.stringify({ ...fromFile.def, tiles: undefined, props }),
+      );
       expect(client.townPx, id).toEqual(fromFile.townPx);
       expect(client.portals, id).toEqual(fromFile.portals);
     }

@@ -24,6 +24,7 @@ import { fileURLToPath, URLSearchParams } from "node:url";
 import WebSocket from "ws";
 import { freePort } from "./free-port.mjs";
 import { launchChrome } from "./chrome-launch.mjs";
+import { slowFrameMs, slowFrameSource } from "./slow-frame.mjs";
 import {
   AVATAR_PACK_URL,
   avatarPackFile,
@@ -303,6 +304,13 @@ async function runLeakTest() {
     await cdpSend("Runtime.enable");
     await cdpSend("HeapProfiler.enable");
 
+    // `--slow-frame <ms>`: giả runner chậm (#2740)
+    const slowFrame = slowFrameMs();
+    if (slowFrame)
+      await cdpSend("Page.addScriptToEvaluateOnNewDocument", {
+        source: slowFrameSource(slowFrame),
+      });
+
     // Đánh dấu bỏ qua bảng chỉ dẫn người mới và đặt chất lượng cao
     await cdpSend("Page.addScriptToEvaluateOnNewDocument", {
       source: `
@@ -366,7 +374,8 @@ async function runLeakTest() {
         expression: `
           (() => {
             const sc = window.__scene;
-            const textures = sc ? Object.keys(sc.textures.list || {}).length : 0;
+            // Texture lười khoá CỐ ĐỊNH (LEAK_LAZY_TEXTURES) không tính: nó tạo đúng một lần nên không thể rò dần, mà máy một lõi có khi tới pha đo mới tạo (#2740)
+            const textures = sc ? Object.keys(sc.textures.list || {}).filter((k) => !${JSON.stringify(LEAK_LAZY_TEXTURES)}.includes(k)).length : 0;
             let vramBytes = 0;
             if (sc && sc.textures?.list) {
               for (const tex of Object.values(sc.textures.list)) {

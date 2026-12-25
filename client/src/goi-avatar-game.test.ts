@@ -28,7 +28,13 @@ describe("gói L0 trong game (client/public/assets/avatar)", () => {
 
   it("danh sách tệp ở game = danh sách tệp ở docs/art (không thiếu, không thừa), không rỗng", () => {
     for (const d of NGUON) expect(list(d).length, d).toBeGreaterThan(0);
-    const nguon = NGUON.flatMap(list);
+    const nguon = [
+      ...NGUON.flatMap(list),
+      // áo theo tên món (#2378): sinh thẳng vào game theo tick, `dong-goi-ao.test.ts` so từng byte với mã sinh
+      ...(AVATAR_ART_L0.outfitItems ?? []).flatMap((id) =>
+        ["nam", "nu"].map((g) => `outfit-${id}-${g}.png`),
+      ),
+    ];
     expect(new Set(nguon).size, "tên tệp trùng giữa các nguồn").toBe(nguon.length);
     expect(list(GAME)).toEqual(nguon.sort());
   });

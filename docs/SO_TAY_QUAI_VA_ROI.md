@@ -2,7 +2,7 @@
 
 > File này **SINH TỰ ĐỘNG** từ `server/src/balance/so-tay-quai.ts`, đọc dữ liệu thật ở `shared/` (`MONSTERS`, `DROP_TABLES`, `COIN_DROPS`, `ITEMS`, `MONSTER_REALM`, bản đồ).
 > Sau khi sửa số liệu quái / rơi đồ / bản đồ, chạy `npm run so-tay-quai -w server` để cập nhật; test `server/src/balance/so-tay-quai-sync.test.ts` bắt tài liệu lệch bản sinh.
-> Trạng thái: **110 quái**, **533 dòng rơi đồ**.
+> Trạng thái: **110 quái**, **536 dòng rơi đồ**.
 
 ---
 
@@ -304,6 +304,9 @@
 | **Thiên Lôi Chính Pháp** | `kinh_thien_loi_cuu_giang` | Kinh quyển | Tiên phẩm | Huyền Băng Giao 0,8% |
 | **Vạn Hồn Chú** | `kinh_van_hon_chu` | Kinh quyển | Tiên phẩm | Bạch Văn Thiếu Hổ 0,8% |
 | **Khai Thiên Quyền** | `kinh_khai_thien_quyen` | Kinh quyển | Tiên phẩm | Hàn Giao Hộ Vệ 0,8% |
+| **Huyền Hồn Kinh** | `kinh_huyen_hon_tru_mo` | Kinh quyển | Tiên phẩm | Mê Hạt Vệ 0,8% |
+| **Hư Mộ Kinh** | `kinh_vong_xuyen_hu_mo` | Kinh quyển | Tiên phẩm | Kiếm Linh 0,8% |
+| **Minh Không Quyết** | `kinh_minh_khong_miet_hon` | Kinh quyển | Tiên phẩm | Hào Quang Linh 0,8% |
 
 ## Mục 3 — Sách chiêu rơi từ đâu, và soát luật bậc quái
 
@@ -409,11 +412,14 @@
 | **Sa Phong Quyết** | Bão Cát Phong Tỏa (`bao_cat_phong_toa`) | Hợp Thể | Tiên phẩm | Cửu Tiết Hạt [Hợp Thể] 1%; Hạt Hoàng Thủ Lăng [Hợp Thể] 20% |
 | **Hạt Độc Phổ** | Độc Hoa Khai Nở (`doc_hoa_khai_no`) | Hợp Thể | Tiên phẩm | Thiên Độc Hạt [Hợp Thể] 0,8%; Tử Sa Hạt Vương [Hợp Thể] 20%; Hạt Hoàng Thủ Lăng [Hợp Thể] 25% |
 | **Cát Giáp Quyết** | Giáp Cát Hộ Thể (`giap_cat_ho_the`) | Hợp Thể | Tiên phẩm | Cửu Tiết Hạt [Hợp Thể] 0,6%; Tử Sa Hạt Vương [Hợp Thể] 20% |
+| **Huyền Hồn Kinh** | Huyền Hồn Trú Mộ (`huyen_hon_tru_mo`) | Hợp Thể | Tiên phẩm | Mê Hạt Vệ [Hợp Thể] 0,8% |
 | **Âm Khóa Trận Đồ** | Âm Binh Khóa Trận (`am_binh_khoa_tran`) | Đại Thừa | Tiên phẩm | Thiết Giáp Âm Binh [Đại Thừa] 0,6%; Âm Tướng [Đại Thừa] 0,8%; Đoạn Thiên Chiến Hồn [Đại Thừa] 20%; Vạn Kiếm Oán Hồn [Đại Thừa] 20%; Ngũ Tổ Tàn Trận [Đại Thừa] 20% |
 | **Khôi Giáp Quyết** | Khôi Lỗi Hộ Pháp (`khoi_loi_ho_phap`) | Đại Thừa | Tiên phẩm | Cổ Chiến Khôi Binh [Đại Thừa] 0,6%; Cổ Chiến Khôi Lỗi [Đại Thừa] 0,8%; Cổ Chiến Khôi Tướng [Đại Thừa] 20%; Đoạn Thiên Chiến Hồn [Đại Thừa] 20% |
 | **Quy Phong Kiếm Phổ** | Vạn Kiếm Quy Phong (`van_kiem_quy_phong`) | Đại Thừa | Tiên phẩm | Kiếm Linh [Đại Thừa] 1%; Cổ Chiến Khôi Tướng [Đại Thừa] 20%; Vạn Kiếm Oán Hồn [Đại Thừa] 20%; Ngũ Tổ Tàn Trận [Đại Thừa] 25% |
+| **Hư Mộ Kinh** | Vọng Xuyên Hư Mộ (`vong_xuyen_hu_mo`) | Đại Thừa | Tiên phẩm | Kiếm Linh [Đại Thừa] 0,8% |
 | **Quang Chiếu Quyết** | Hào Quang Chiếu Thế (`hao_quang_chieu_the`) | Độ Kiếp | Tiên phẩm | Hào Quang Linh [Độ Kiếp] 1%; Tàn Bằng Lão Tổ [Độ Kiếp] 20%; Tàn hồn Yêu Hoàng [Độ Kiếp] 20% |
 | **Kiếp Lôi Chân Kinh** | Lôi Kiếp Giáng Thế (`loi_kiep_giang_the`) | Độ Kiếp | Tiên phẩm | Tàn Ảnh Lang [Độ Kiếp] 0,6%; Tàn Ảnh Hạt [Độ Kiếp] 0,8%; Tàn Bằng Lão Tổ [Độ Kiếp] 20%; Hổ Hoàng Tàn Hồn [Độ Kiếp] 20% |
+| **Minh Không Quyết** | Minh Không Diệt Hồn (`minh_khong_miet_hon`) | Độ Kiếp | Tiên phẩm | Hào Quang Linh [Độ Kiếp] 0,8% |
 | **Xích Ấn Chú Thư** | Xích Phong Ấn Tỏa (`xich_phong_an_toa`) | Độ Kiếp | Tiên phẩm | Tàn Ảnh Giao [Độ Kiếp] 0,6%; Xích Ảnh Thủ [Độ Kiếp] 1%; Hổ Hoàng Tàn Hồn [Độ Kiếp] 20%; Tàn hồn Yêu Hoàng [Độ Kiếp] 25% |
 
 ### Vi phạm luật bậc quái

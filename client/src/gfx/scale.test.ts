@@ -1,3 +1,7 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { ARENA_MAPS, MAPS, getMap } from "@tien-gioi/shared";
 import { describe, expect, it, vi } from "vitest";
 import {
   FPS_LIMIT_FOR_30,
@@ -5,6 +9,7 @@ import {
   VIEW_MAX_H,
   VIEW_MAX_W,
   attachScale,
+  cameraBoundsFor,
   canvasSizeFor,
   computeRenderScale,
   fitZoom,
@@ -282,5 +287,113 @@ describe("gfx/scale: attachScale", () => {
     const spy = vi.spyOn(t.deps, "setRenderScale");
     attachScale(game, t.deps, t.schedule);
     expect(spy).toHaveBeenLastCalledWith(1.5);
+  });
+});
+
+/**
+ * Bản sao công thức kẹp cuộn của Phaser 3.90 (`BaseCamera.clampX`, `node_modules/phaser/src/cameras/2d/BaseCamera.js`):
+ * trả về khoảng cuộn hợp lệ [lo, hi] và mép trái của vùng nhìn khi cuộn ở `lo`. `width` là cỡ canvas, `dw` = width / zoom.
+ */
+function phaserScrollRange(
+  bounds: { x: number; width: number },
+  width: number,
+  zoom: number,
+): { lo: number; hi: number; leftEdgeAtLo: number } {
+  const dw = width / zoom;
+  const lo = bounds.x + (dw - width) / 2;
+  const hi = Math.max(lo, lo + bounds.width - dw);
+  return { lo, hi, leftEdgeAtLo: lo + (width - dw) / 2 };
+}
+
+describe("gfx/scale: cameraBoundsFor (bản đồ hẹp hơn vùng nhìn nằm GIỮA màn hình)", () => {
+  it("bản đồ đủ rộng ở cả hai chiều: giữ nguyên (0, 0, worldW, worldH) như cũ", () => {
+    expect(cameraBoundsFor(3000, 2000, 1280, 720)).toEqual({
+      x: 0,
+      y: 0,
+      width: 3000,
+      height: 2000,
+    });
+    // đúng bằng vùng nhìn cũng không đổi
+    expect(cameraBoundsFor(1280, 720, 1280, 720)).toEqual({ x: 0, y: 0, width: 1280, height: 720 });
+  });
+
+  it("hẹp hơn theo chiều ngang: nới ra bằng vùng nhìn, đối xứng quanh bản đồ; chiều dọc giữ nguyên", () => {
+    // đấu trường 1152 px trên vùng nhìn 1477 px (màn 1920 px, zoom 1,3)
+    const b = cameraBoundsFor(1152, 2000, 1477, 720);
+    expect(b.width).toBe(1477);
+    expect(b.x).toBeCloseTo(-(1477 - 1152) / 2, 9);
+    expect(b.x + b.width / 2).toBeCloseTo(1152 / 2, 9); // tâm khung giới hạn = tâm bản đồ
+    expect(b.y).toBe(0);
+    expect(b.height).toBe(2000);
+  });
+
+  it("hẹp hơn theo chiều dọc (màn hình dọc): chiều ngang giữ nguyên", () => {
+    const b = cameraBoundsFor(3000, 900, 844, 1100);
+    expect(b.x).toBe(0);
+    expect(b.width).toBe(3000);
+    expect(b.height).toBe(1100);
+    expect(b.y + b.height / 2).toBeCloseTo(450, 9);
+  });
+
+  it("MỌI bản đồ (kể cả đấu trường, vùng ẩn) ở mọi kích thước cửa sổ: bản đồ ra GIỮA, hai dải nền bằng nhau, không bao giờ lệch về một phía", () => {
+    const sizes: [number, number][] = [
+      [390, 844],
+      [844, 390],
+      [1024, 768],
+      [1280, 720],
+      [1366, 768],
+      [1920, 1080],
+      [2560, 1440],
+      [3840, 2160],
+    ];
+    for (const def of [...MAPS, ...ARENA_MAPS]) {
+      const m = getMap(def.id)!;
+      for (const [cssW, cssH] of sizes) {
+        for (const rs of [1, 2]) {
+          const zoom = fitZoom(cssW, cssH) * rs;
+          const vw = (cssW * rs) / zoom;
+          const vh = (cssH * rs) / zoom;
+          const b = cameraBoundsFor(m.worldW, m.worldH, vw, vh);
+          const label = `${def.id} @ ${cssW}x${cssH} x${rs}`;
+          // chiều ngang
+          const rx = phaserScrollRange(b, cssW * rs, zoom);
+          if (m.worldW < vw - 1e-6) {
+            expect(rx.hi, `${label}: chỉ còn MỘT vị trí cuộn`).toBeCloseTo(rx.lo, 6);
+            const left = rx.leftEdgeAtLo; // mép trái vùng nhìn (px thế giới)
+            const right = left + vw;
+            expect(-left, `${label}: dải nền trái = phải`).toBeCloseTo(right - m.worldW, 6);
+            expect(-left, label).toBeGreaterThan(0);
+          } else {
+            expect(b.x, label).toBe(0);
+            expect(b.width, label).toBe(m.worldW);
+          }
+          // chiều dọc: cùng luật
+          if (m.worldH < vh - 1e-6) expect(b.y + b.height / 2, label).toBeCloseTo(m.worldH / 2, 6);
+          else expect([b.y, b.height], label).toEqual([0, m.worldH]);
+        }
+      }
+    }
+  });
+
+  it("có bản đồ thật hẹp hơn vùng nhìn ở cửa sổ 1920x1080 (đấu trường): bất biến trên KHÔNG rỗng", () => {
+    const z = fitZoom(1920, 1080);
+    const narrow = [...MAPS, ...ARENA_MAPS].filter((d) => getMap(d.id)!.worldW < 1920 / z);
+    expect(narrow.length).toBeGreaterThan(0);
+  });
+
+  it("nối dây: WorldScene đặt giới hạn camera qua cameraBoundsFor (lúc tạo, lúc đổi cỡ, lúc đổi bản đồ), không còn setBounds cứng theo bản đồ", () => {
+    const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "../../..");
+    const src = fs.readFileSync(path.join(root, "client/src/scenes/WorldScene.ts"), "utf8");
+    expect(src).not.toMatch(/setBounds\(\s*0\s*,\s*0\s*,\s*this\.map\.worldW/);
+    const body = /private applyCameraFrame\(\): void \{([\s\S]*?)\n {2}\}\n/.exec(src)?.[1] ?? "";
+    expect(body).toContain("cameraBoundsFor(");
+    expect(body).toMatch(/cam\.setBounds\(b\.x, b\.y, b\.width, b\.height\)/);
+    // zoom đặt TRƯỚC khi tính vùng nhìn (displayWidth phụ thuộc zoom)
+    expect(body.indexOf("setZoom")).toBeGreaterThanOrEqual(0);
+    expect(body.indexOf("setZoom")).toBeLessThan(body.indexOf("cameraBoundsFor("));
+    // gọi ở ba chỗ: tạo cảnh, đổi cỡ cửa sổ, đổi bản đồ; gỡ listener khi tắt cảnh
+    expect(src.match(/this\.applyCameraFrame\(\)/g)?.length).toBe(2);
+    expect(src).toContain('this.scale.on("resize", this.applyCameraFrame, this)');
+    expect(src).toContain('this.scale.off("resize", this.applyCameraFrame, this)');
   });
 });
