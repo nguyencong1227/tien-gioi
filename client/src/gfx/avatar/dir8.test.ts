@@ -177,6 +177,8 @@ describe("hàng hình", () => {
     expect(bakedRowOf8("left")).toEqual({ row: "right", flip: true });
     expect(bakedRowOf8("down_left")).toEqual({ row: "down_right", flip: true });
     expect(bakedRowOf8("up_left")).toEqual({ row: "up_right", flip: true });
+    // giá trị lạ không ném, không lật (người gọi thấy "không có hàng này")
+    expect(bakedRowOf8("constructor" as never)).toEqual({ row: "constructor", flip: false });
     // mọi hướng: hàng + lật là gương đúng: trái <-> phải đối xứng
     for (const d of DIR8) {
       const mirror = DIR8[(8 - DIR8.indexOf(d)) % 8]!; // đối xứng qua trục dọc không phải qua 0°: kiểm bằng góc

@@ -441,6 +441,10 @@ export function checkAiAssets(aiDir, limits) {
   return { files, totalBytes, totalKb, limits, ok: errors.length === 0, errors };
 }
 
+/** Ảnh chỉ DOM trong `assets/` (đường dẫn kiểu `/`): không tính từng tệp vào VRAM trong trận, xem `calculateStaticTextureMemory`. */
+export const DOM_ONLY_LOGIN_BG = "ai/login_bg.webp";
+export const DOM_ONLY_MAP_CARD = /^ai\/the_[a-z0-9_]+\.webp$/;
+
 /**
  * Tính toán bộ nhớ texture tĩnh (ảnh PNG tải từ assets + texture sinh bằng mã)
  * Mỗi điểm ảnh RGBA chiếm 4 bytes trong bộ nhớ VRAM.
@@ -490,6 +494,22 @@ export function calculateStaticTextureMemory(assetsDir) {
   }
 
   scanTextures(assetsDir);
+
+  // Ảnh chỉ DOM (#3030, A đồng ý): đổi PHÉP ĐO, không phải giảm tải. Nền đăng nhập là CSS `body:has(#login:not([hidden]))` nên trong trận không vẽ; thẻ bản đồ là `<img>` chỉ gắn `src` khi
+  // bảng bản đồ mở / đang chuyển cảnh (`ui.ts`), mỗi lúc một ảnh. Không ảnh nào thành texture Phaser (`check-perf-budget.test.ts` canh). Tệp khác trong `ai/` vẫn tính như cũ.
+  let largestCard = null;
+  for (let i = items.length - 1; i >= 0; i--) {
+    const rel = items[i].name.split(path.sep).join("/");
+    const isCard = DOM_ONLY_MAP_CARD.test(rel);
+    if (!isCard && rel !== DOM_ONLY_LOGIN_BG) continue;
+    const [item] = items.splice(i, 1);
+    totalBytes -= item.bytes;
+    if (isCard && (!largestCard || item.bytes > largestCard.bytes)) largestCard = item;
+  }
+  if (largestCard) {
+    totalBytes += largestCard.bytes;
+    items.push({ ...largestCard, name: `${largestCard.name} (một thẻ lớn nhất, DOM)` });
+  }
 
   // 2. Texture sinh bằng mã lúc chạy (từ gfx/fx và gfx/decor-tileset)
   const codeGenerated = [
@@ -668,6 +688,9 @@ export const DEFAULT_AVATAR_LIMITS = {
   pagesByTier: { low: 2, mid: 4, high: 8, ultra: 16 },
 };
 
+/** Tên nhóm tờ của gói bản 2 (`nhom` ở `anchors.json`; đuôi `-<nhóm>` của tên tệp tờ lưới khung): khớp `look-assets.ts` (`groupFileSuffix`), `goi-avatar-game.test.ts` canh khi gói có anchors bản 2. */
+export const AVATAR_SHEET_GROUPS = ["chieu", "chieu_cao"];
+
 /** "Ô" của một tờ lớp: mọi biến thể của cùng một lớp (body-nam / body-nu, outfit-<bộ>-<giới>, hair-<mã>-back...) chung một ô; một ngoại hình dùng MỖI ô đúng một tờ. */
 function avatarSheetSlot(fileName) {
   const parts = path.basename(fileName, path.extname(fileName)).split("-");
@@ -749,6 +772,7 @@ export function checkAvatarMemory(assetsDir, limits = DEFAULT_AVATAR_LIMITS) {
   let bytes = 0;
   let maxSheetBytes = 0;
   const maxBySlot = new Map();
+  const byVariant = new Map();
   const walk = (dir) => {
     if (!fs.existsSync(dir)) return;
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -766,12 +790,21 @@ export function checkAvatarMemory(assetsDir, limits = DEFAULT_AVATAR_LIMITS) {
             : dim.width * dim.height * 4;
         bytes += n;
         maxSheetBytes = Math.max(maxSheetBytes, n);
+        // Gói bản 2 tách tờ lưới khung theo nhóm động tác (`<tờ>-chieu.png`, `<tờ>-chieu_cao.png`): một ngoại hình có thể nạp CẢ ba nhóm của cùng một tờ, nên bộ nhớ một biến thể = TỔNG các nhóm.
+        const variant = path
+          .basename(e.name, ext)
+          .replace(new RegExp(`-(${AVATAR_SHEET_GROUPS.join("|")})$`), "");
         const slot = avatarSheetSlot(e.name);
-        maxBySlot.set(slot, Math.max(maxBySlot.get(slot) ?? 0, n));
+        const k = `${path.dirname(full)}|${variant}`;
+        const cur = byVariant.get(k) ?? { slot, bytes: 0 };
+        cur.bytes += n;
+        byVariant.set(k, cur);
       }
     }
   };
   walk(path.join(assetsDir, "avatar"));
+  for (const { slot, bytes } of byVariant.values())
+    maxBySlot.set(slot, Math.max(maxBySlot.get(slot) ?? 0, bytes));
   const MB = 1024 * 1024;
   const round2 = (n) => Number((n / MB).toFixed(2));
   const decodedMb = round2(bytes);
