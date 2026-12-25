@@ -18958,6 +18958,476 @@
           "ngay": "2026-12-25"
         }
       ]
+    },
+    "BC-01": {
+      "doi_tuong": "Thang hào nhoáng của chiêu hệ Hỏa: bậc 1 đến 5",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "thang bậc v1",
+          "anh": "BC-01/T.png",
+          "chu_thich": "CÙNG một chiêu ở năm bậc, để so độ hào nhoáng: bậc cao thêm quầng, vành, dư ảnh, trận dưới chân, chớp, đáp đòn thứ hai. Tầm đánh không đổi",
+          "co_goc": [192, 176],
+          "so_khung": 50,
+          "dong_tac": [
+            {
+              "ten": "Bậc 1 (Luyện Khí)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 2 (Trúc Cơ)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 3 (Kim Đan, Nguyên Anh)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 4 (Hóa Thần, Luyện Hư)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 5 (Hợp Thể trở lên)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "BC-02": {
+      "doi_tuong": "Thang hào nhoáng của chiêu hệ Kim: bậc 1 đến 5",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "thang bậc v1",
+          "anh": "BC-02/T.png",
+          "chu_thich": "CÙNG một chiêu ở năm bậc, để so độ hào nhoáng: bậc cao thêm quầng, vành, dư ảnh, trận dưới chân, chớp, đáp đòn thứ hai. Tầm đánh không đổi",
+          "co_goc": [192, 176],
+          "so_khung": 50,
+          "dong_tac": [
+            {
+              "ten": "Bậc 1 (Luyện Khí)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 2 (Trúc Cơ)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 3 (Kim Đan, Nguyên Anh)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 4 (Hóa Thần, Luyện Hư)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 5 (Hợp Thể trở lên)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "BC-03": {
+      "doi_tuong": "Thang hào nhoáng của chiêu hệ Mộc: bậc 1 đến 5",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "thang bậc v1",
+          "anh": "BC-03/T.png",
+          "chu_thich": "CÙNG một chiêu ở năm bậc, để so độ hào nhoáng: bậc cao thêm quầng, vành, dư ảnh, trận dưới chân, chớp, đáp đòn thứ hai. Tầm đánh không đổi",
+          "co_goc": [192, 176],
+          "so_khung": 50,
+          "dong_tac": [
+            {
+              "ten": "Bậc 1 (Luyện Khí)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 2 (Trúc Cơ)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 3 (Kim Đan, Nguyên Anh)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 4 (Hóa Thần, Luyện Hư)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 5 (Hợp Thể trở lên)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "BC-04": {
+      "doi_tuong": "Thang hào nhoáng của chiêu hệ Thủy: bậc 1 đến 5",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "thang bậc v1",
+          "anh": "BC-04/T.png",
+          "chu_thich": "CÙNG một chiêu ở năm bậc, để so độ hào nhoáng: bậc cao thêm quầng, vành, dư ảnh, trận dưới chân, chớp, đáp đòn thứ hai. Tầm đánh không đổi",
+          "co_goc": [192, 176],
+          "so_khung": 50,
+          "dong_tac": [
+            {
+              "ten": "Bậc 1 (Luyện Khí)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 2 (Trúc Cơ)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 3 (Kim Đan, Nguyên Anh)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 4 (Hóa Thần, Luyện Hư)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 5 (Hợp Thể trở lên)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "BC-05": {
+      "doi_tuong": "Thang hào nhoáng của chiêu hệ Thổ: bậc 1 đến 5",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "thang bậc v1",
+          "anh": "BC-05/T.png",
+          "chu_thich": "CÙNG một chiêu ở năm bậc, để so độ hào nhoáng: bậc cao thêm quầng, vành, dư ảnh, trận dưới chân, chớp, đáp đòn thứ hai. Tầm đánh không đổi",
+          "co_goc": [192, 176],
+          "so_khung": 50,
+          "dong_tac": [
+            {
+              "ten": "Bậc 1 (Luyện Khí)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 2 (Trúc Cơ)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 3 (Kim Đan, Nguyên Anh)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 4 (Hóa Thần, Luyện Hư)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 5 (Hợp Thể trở lên)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "BC-06": {
+      "doi_tuong": "Thang hào nhoáng của chiêu hệ Băng: bậc 1 đến 5",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "thang bậc v1",
+          "anh": "BC-06/T.png",
+          "chu_thich": "CÙNG một chiêu ở năm bậc, để so độ hào nhoáng: bậc cao thêm quầng, vành, dư ảnh, trận dưới chân, chớp, đáp đòn thứ hai. Tầm đánh không đổi",
+          "co_goc": [192, 176],
+          "so_khung": 50,
+          "dong_tac": [
+            {
+              "ten": "Bậc 1 (Luyện Khí)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 2 (Trúc Cơ)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 3 (Kim Đan, Nguyên Anh)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 4 (Hóa Thần, Luyện Hư)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 5 (Hợp Thể trở lên)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "BC-07": {
+      "doi_tuong": "Thang hào nhoáng của chiêu hệ Phong: bậc 1 đến 5",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "thang bậc v1",
+          "anh": "BC-07/T.png",
+          "chu_thich": "CÙNG một chiêu ở năm bậc, để so độ hào nhoáng: bậc cao thêm quầng, vành, dư ảnh, trận dưới chân, chớp, đáp đòn thứ hai. Tầm đánh không đổi",
+          "co_goc": [192, 176],
+          "so_khung": 50,
+          "dong_tac": [
+            {
+              "ten": "Bậc 1 (Luyện Khí)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 2 (Trúc Cơ)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 3 (Kim Đan, Nguyên Anh)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 4 (Hóa Thần, Luyện Hư)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 5 (Hợp Thể trở lên)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "BC-08": {
+      "doi_tuong": "Thang hào nhoáng của chiêu hệ Lôi: bậc 1 đến 5",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "thang bậc v1",
+          "anh": "BC-08/T.png",
+          "chu_thich": "CÙNG một chiêu ở năm bậc, để so độ hào nhoáng: bậc cao thêm quầng, vành, dư ảnh, trận dưới chân, chớp, đáp đòn thứ hai. Tầm đánh không đổi",
+          "co_goc": [192, 176],
+          "so_khung": 50,
+          "dong_tac": [
+            {
+              "ten": "Bậc 1 (Luyện Khí)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 2 (Trúc Cơ)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 3 (Kim Đan, Nguyên Anh)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 4 (Hóa Thần, Luyện Hư)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 5 (Hợp Thể trở lên)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "BC-09": {
+      "doi_tuong": "Thang hào nhoáng của chiêu hệ Âm: bậc 1 đến 5",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "thang bậc v1",
+          "anh": "BC-09/T.png",
+          "chu_thich": "CÙNG một chiêu ở năm bậc, để so độ hào nhoáng: bậc cao thêm quầng, vành, dư ảnh, trận dưới chân, chớp, đáp đòn thứ hai. Tầm đánh không đổi",
+          "co_goc": [192, 176],
+          "so_khung": 50,
+          "dong_tac": [
+            {
+              "ten": "Bậc 1 (Luyện Khí)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 2 (Trúc Cơ)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 3 (Kim Đan, Nguyên Anh)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 4 (Hóa Thần, Luyện Hư)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 5 (Hợp Thể trở lên)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "BC-10": {
+      "doi_tuong": "Thang hào nhoáng của chiêu hệ Vô sắc: bậc 1 đến 5",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "thang bậc v1",
+          "anh": "BC-10/T.png",
+          "chu_thich": "CÙNG một chiêu ở năm bậc, để so độ hào nhoáng: bậc cao thêm quầng, vành, dư ảnh, trận dưới chân, chớp, đáp đòn thứ hai. Tầm đánh không đổi",
+          "co_goc": [192, 176],
+          "so_khung": 50,
+          "dong_tac": [
+            {
+              "ten": "Bậc 1 (Luyện Khí)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 2 (Trúc Cơ)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 3 (Kim Đan, Nguyên Anh)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 4 (Hóa Thần, Luyện Hư)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Bậc 5 (Hợp Thể trở lên)",
+              "khung": 10,
+              "ms": 70,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
     }
   }
 }
