@@ -244,3 +244,19 @@ Bộ sinh `client/scripts/avatar/goi-v2.mjs`; gói thử `docs/art/ngoai-hinh/th
 | Đạo bào | 0,309 | 0,085 | 0,108 | 0,177 | 0,154 |
 
 "Cắt lề" tính theo khung bao điểm đặc của từng ô, một byte mỗi điểm; chưa cộng bảng màu và chỉ mục của kho. Cả gói thử nặng 396 KB, riêng `anchors.json` 125 KB (nén gzip 14 KB).
+
+### 11.1 Gói đủ mọi món (đo 25/12, chưa vào game)
+
+`node client/scripts/avatar/goi-v2-du.mjs` vẽ bản v2 của mọi tờ đang có trong gói game và in số đo; thêm một thư mục làm tham số thì ghi gói ra đó. Khoảng 30 giây. Tờ ghi bằng PNG bảng màu 8 bit (`toPNGBang`), không mất nét, nhẹ hơn RGBA 28 %.
+
+| Nhóm tờ | Tải cả gói | Một ngoại hình nặng nhất trong kho (cắt lề) |
+| --- | --- | --- |
+| Gói đang chạy (3 hướng, 375 tờ) | 3,1 MB | không đo lại |
+| `co_ban` (kèm tóc, mặt, mũ, kiếm) | 3,1 MB | 0,68 MiB |
+| `chieu` | 5,0 MB | 0,91 MiB |
+| `chieu_cao` | 4,6 MB | 0,79 MiB |
+| **Cả ba nhóm (743 tờ)** | **12,7 MB** | **2,38 MiB** |
+
+- Tệp tải lười theo món và theo nhóm, nên người chơi không tải cả gói. Kho 24 MiB chứa khoảng 10 ngoại hình khác nhau hoàn toàn nếu ai cũng nạp đủ ba nhóm, khoảng 35 nếu chỉ nạp `co_ban`.
+- **Hình chưa duyệt không vào gói:** bộ sinh so mã vẽ với tờ đang trong game và không ghi món bị lệch. Hiện lệch ba món đã vẽ lại sau khi được duyệt (phương án U còn chờ): tóc 42, mũ 18, kiếm 30.
+- Chưa đo: trang ghép trên GPU (bậc Thấp sát trần 48 MB), phải đo trên Chrome khi nối.
