@@ -294,7 +294,7 @@ export class AuraLayer {
     if (!it) this.daps.push((it = { plan: null, key: "", by, mine, still, at: now }));
     Object.assign(it, { plan, key: dapKeyOf(element), by, mine, still, at: now });
     it.img?.setVisible(false);
-    this.load(it.key, DAP_SIZE);
+    this.load(it.key);
   }
 
   /** Số vòng đáp đòn đang chờ / đang hiện (cho test và E2E). */
@@ -311,6 +311,10 @@ export class AuraLayer {
     }
     if (age < DAP_DELAY_MS || !this.scene.textures.exists(d.key)) return;
     const p = d.plan!;
+    // bản Phaser của game không có bộ nạp `spritesheet`: tải như ảnh rồi tự cắt khung
+    const tex = this.scene.textures.get(d.key);
+    if (!tex.has("0"))
+      for (let i = 0; i < DAP_FRAMES; i++) tex.add(i, 0, i * DAP_SIZE, 0, DAP_SIZE, DAP_SIZE);
     const k = p.r / DAP_R;
     // giảm chuyển động: đứng ở khung giữa
     const frame = d.still ? 2 : Math.floor((age - DAP_DELAY_MS) / HU_FRAME_MS);
@@ -375,13 +379,10 @@ export class AuraLayer {
     return old ?? (mine ? live[0] : undefined);
   }
 
-  /** Tải lười một tờ ở `fx-bac/`; `frame` > 0 thì là tờ nhiều khung vuông. */
-  private load(key: string, frame = 0): void {
+  private load(key: string): void {
     if (this.asked.has(key) || this.scene.textures.exists(key)) return;
     this.asked.add(key);
-    const url = `/assets/fx-bac/${key}.png`;
-    if (frame) this.scene.load.spritesheet(key, url, { frameWidth: frame, frameHeight: frame });
-    else this.scene.load.image(key, url);
+    this.scene.load.image(key, `/assets/fx-bac/${key}.png`);
     this.scene.load.start();
   }
 

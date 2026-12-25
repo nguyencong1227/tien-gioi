@@ -27,14 +27,20 @@ const sha = (f: string) => createHash("sha256").update(fs.readFileSync(f)).diges
 function setup(tier: Tier) {
   const loaded: string[] = [];
   const ready = new Set<string>();
+  const cut = new Set<string>();
   const images: { key: string; visible: boolean; scale: number }[] = [];
   const chain = <T extends object>(o: T) =>
     new Proxy(o, { get: (t, k, p) => (k in t ? Reflect.get(t, k) : () => p) });
   const scene = {
-    textures: { exists: (k: string) => ready.has(k) },
+    textures: {
+      exists: (k: string) => ready.has(k),
+      get: (k: string) => ({
+        has: (n: string) => cut.has(`${k}:${n}`),
+        add: (n: number) => cut.add(`${k}:${n}`),
+      }),
+    },
     load: {
       image: (k: string) => loaded.push(k),
-      spritesheet: (k: string) => loaded.push(k),
       start: () => {},
     },
     add: {
@@ -76,6 +82,7 @@ function setup(tier: Tier) {
     layer,
     loaded,
     ready,
+    cut,
     images,
     play,
     leave: () => (gone = true),
@@ -155,6 +162,7 @@ describe("đáp đòn thứ hai (#2842 lát 3e)", () => {
     expect(t.images).toHaveLength(0);
     t.layer.update(DAP_DELAY_MS);
     expect(t.images).toEqual([{ key: "dap-hoa", visible: true, scale: (40 * 0.86) / DAP_R }]);
+    expect(t.cut.size).toBe(5);
     expect(t.scaleY).toBeCloseTo(((40 * 0.86) / DAP_R) * AURA_FLAT);
     t.layer.update(DAP_MS);
     expect(t.images[0]!.visible).toBe(false);
