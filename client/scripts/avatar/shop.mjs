@@ -1,6 +1,6 @@
 // Mười món SHOP của `docs/NGOAI_TRANG_DE_XUAT.md` (phần của E, #2001 L3): ba y phục, ba hài, một áo choàng, ba ngoại hình vũ khí.
-// `COSMETICS` CHƯA có mục nào trong số này nên mã dưới đây là ĐỀ XUẤT (mã kế tiếp của từng ô). Để RIÊNG khỏi `OUTFITS_NT` / `HAI` / `CHOANG` / `KIEM`
-// vì các bảng đó phải khớp từng mã với `COSMETICS` và bảng nhuộm của client; khi món vào `shared/` thì dời dòng tương ứng sang bảng kia.
+// Bảy món đã duyệt có trong `COSMETICS` (#2845); ba hài còn chờ duyệt nên mã hài vẫn là ĐỀ XUẤT. Bảng để riêng khỏi `OUTFITS_NT` / `CHOANG` / `KIEM`;
+// test đếm gộp cả hai phía với `COSMETICS`, nên món mới vào `shared/` không phải dời dòng.
 import { PART, RAMP } from "./layers.mjs";
 
 const { MAIN, SUB, WHITE, GOLD } = RAMP;

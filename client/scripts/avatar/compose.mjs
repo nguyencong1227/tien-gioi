@@ -11,6 +11,7 @@ import { matTile } from "./mat.mjs";
 import { MU, muTile } from "./mu.mjs";
 import { PHU_KIEN, phuKienLayer } from "./phu-kien.mjs";
 import { PHU_KIEN_2, phuKienLayer2 } from "./phu-kien-2.mjs";
+import { PHU_KIEN_3 } from "./phu-kien-3.mjs";
 import { skeleton } from "./rig.mjs";
 import { CHOANG_SHOP, OUTFITS_SHOP } from "./shop.mjs";
 import { Surface } from "./surface.mjs";
@@ -196,8 +197,17 @@ function palette(look, layer) {
   return p;
 }
 
+/** Hàng của ô đầu mà từ đó trở LÊN tóc bị giấu khi đội mũ phủ đỉnh đầu (`o_dau.cat_toc` của `anchors.json`): ngay trên chân tóc, chỗ mọi mũ đều che. */
+export const hangCatToc = (S) => headTileSize(S).oy - Math.round(S.headR * 0.95);
+
+/** Mũ có phủ đỉnh đầu không: cột giữa đầu có điểm đặc phía trên hàng cắt. Dải buộc trán để hở đỉnh đầu nên tóc giữ nguyên. */
+export function phuDinh(mu, T, cat) {
+  for (let y = 0; y < cat; y++) if (mu.alpha(T.ox, y)) return true;
+  return false;
+}
+
 /**
- * Các lớp của một khung (hướng `down` / `up` / `right`), mỗi lớp `{ layer, x, y }` (toạ độ đặt trong khung).
+ * Các lớp của một khung (hướng `down` / `up` / `right`), mỗi lớp `{ layer, x, y, tu? }` (toạ độ đặt trong khung; `tu` = bỏ các hàng trên hàng này: tóc dưới mũ).
  * `P` (tuỳ chọn): tư thế thay cho `pose(anim, f)` (bộ động tác mới, `dong-tac.mjs`).
  */
 export function frameLayers(S, look, dir, anim, f, P) {
@@ -232,10 +242,15 @@ export function frameLayers(S, look, dir, anim, f, P) {
   };
   if (CHOANG[look.choang] ?? CHOANG_SHOP[look.choang] ?? CHOANG_TP2[look.choang])
     parts.cloak = { layer: choangLayer(S, J, look.choang), x: 0, y: 0 };
-  if (MU[look.mu] ?? MU_TP2[look.mu]) parts.hat = { layer: muTile(S, dir, look.mu), x: hx, y: hy };
+  if (MU[look.mu] ?? MU_TP2[look.mu]) {
+    parts.hat = { layer: muTile(S, dir, look.mu), x: hx, y: hy };
+    const cat = hangCatToc(S);
+    if (phuDinh(parts.hat.layer.paint(), T, cat))
+      for (const k of ["hairBack", "hairFront"]) parts[k].tu = cat;
+  }
   if (PHU_KIEN[look.phuKien])
     parts.accessory = { layer: phuKienLayer(S, J, look.phuKien), x: 0, y: 0 };
-  if (PHU_KIEN_2[look.phuKien])
+  if (PHU_KIEN_2[look.phuKien] ?? PHU_KIEN_3[look.phuKien])
     parts.accessory = { layer: phuKienLayer2(S, J, look.phuKien), x: 0, y: 0 };
   // không mặc áo choàng / không đeo phụ kiện / không đội mũ thì không có lớp đó (client: thiếu tờ thì bỏ qua)
   const order = Z_ORDER[dir].filter((n) => parts[n]);
@@ -252,7 +267,9 @@ export function composeFrame(S, look, dir, anim, f, P) {
   const out = new Surface(S.W, S.H);
   for (const name of order) {
     const p = parts[name];
-    out.blit(p.layer.paint(palette(look, name)), p.x, p.y);
+    const im = p.layer.paint(palette(look, name));
+    if (p.tu) im.data.fill(0, 0, p.tu * im.w * 4);
+    out.blit(im, p.x, p.y);
   }
   return dir === "left" ? out.flipX() : out;
 }

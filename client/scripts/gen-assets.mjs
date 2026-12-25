@@ -18,6 +18,7 @@ import { veXa, XA_NGAY, XA_TU_LAM } from "./quai-tu-lam/xa.mjs";
 import { HUNG_NGAY, HUNG_TU_LAM, veHung } from "./quai-tu-lam/hung.mjs";
 import { TRUM_NGAY, TRUM_TU_LAM, veTrum } from "./quai-tu-lam/trum.mjs";
 import { VIEN_NGAY, VIEN_TU_LAM, veVien } from "./quai-tu-lam/vien.mjs";
+import { KHUNG_CON_TRO, veConTro } from "./giao-dien/ui.mjs";
 import { syncAssetDocs } from "./sync-asset-docs.mjs";
 
 const OUT_DIR = fileURLToPath(new URL("../public/assets", import.meta.url));
@@ -7405,19 +7406,9 @@ for (const [id, [ma, , ten]] of Object.entries(DAN_PHU_3_TU_LAM))
 /**
  * Mã CHƯA được người dùng tick ở trang duyệt (`DUYET_DO_HOA.json`): bản tự làm CHỈ vào trang duyệt (`docs/art/tu-lam/<mã>/T.png`),
  * `buildAtlas` vẫn dùng hình nền `drawItemIcon` cho các id này (`docs/THIET_KE_DO_HOA_TU_LAM.md` mục 2). Người dùng tick xong thì XOÁ id khỏi đây ở MỘT PR riêng (atlas + `items/` đổi theo).
- * Hiện CHỜ tick: VP-265..273 (9 kinh quyển đợt 8 + đợt 9 + đợt 10). VP-001..236 duyệt 14/12 (mục 81), VP-237..264 duyệt 21/12 (mục 86, #2366; tiền lệ #2006) đều đã vào game. Đợt icon mới chưa tick thì thêm id vào đây (test `vat-pham-tu-lam.test.ts` canh bảng khớp danh sách CHỜ tick).
+ * Hiện KHÔNG còn mã nào chờ tick: VP-265..273 (9 kinh quyển đợt 8 + đợt 9 + đợt 10) được người dùng duyệt 25/12 (mục 102.2, #2840) và đã vào game. VP-001..236 duyệt 14/12 (mục 81), VP-237..264 duyệt 21/12 (mục 86, #2366; tiền lệ #2006) đều đã vào game. Đợt icon mới chưa tick thì thêm id vào đây (test `vat-pham-tu-lam.test.ts` canh bảng khớp danh sách CHỜ tick).
  */
-const VAT_PHAM_CHO_TICK = new Set([
-  "kinh_thi_hong_chan_hon",
-  "kinh_tu_truc_phi_diep",
-  "kinh_kho_vinh_nhat_niem",
-  "kinh_thien_loi_cuu_giang",
-  "kinh_van_hon_chu",
-  "kinh_khai_thien_quyen",
-  "kinh_huyen_hon_tru_mo",
-  "kinh_vong_xuyen_hu_mo",
-  "kinh_minh_khong_miet_hon",
-]);
+const VAT_PHAM_CHO_TICK = new Set([]);
 
 /** Sách khâu chỉ: thân lấy từ hình đang dùng (bìa + dấu), thêm đường chỉ dọc sát gáy, bốn mũi chỉ ngắn nhú về phía gáy, và một hàng ruột giấy ló dưới đáy bìa. */
 function sachTuLam(id) {
@@ -15107,11 +15098,24 @@ if (xemThu >= 0) {
   process.exit(0);
 }
 
+/**
+ * Con trỏ chuột kiếm ngọc (UI-05; người dùng duyệt 25/12/2026, mục 102.2, #2840): ba tệp 32x32 trong `assets/cursor/`, điểm bấm (1, 1) ở mũi kiếm. `style.css` dùng qua biến
+ * `--con-tro-*` CHỈ ở máy có chuột (`@media (hover: hover) and (pointer: fine)`); máy cảm ứng giữ con trỏ hệ thống. Hình do `giao-dien/ui.mjs` vẽ (cùng mã với bản ở trang duyệt).
+ */
+const CON_TRO_TEP = { default: "thuong", pointer: "bam", "not-allowed": "cam" };
+function buildCursors() {
+  const dir = path.join(OUT_DIR, "cursor");
+  fs.mkdirSync(dir, { recursive: true });
+  for (const kieu of KHUNG_CON_TRO)
+    fs.writeFileSync(path.join(dir, `${CON_TRO_TEP[kieu]}.png`), veConTro(kieu).toPNG());
+}
+
 buildTileset();
 buildAtlas();
 buildMonsterPacks();
+buildCursors();
 process.stdout.write(
-  "Generated tileset.png, atlas.png, atlas.json, item icons and packs/atlas-{hoa_than,luyen_hu}/atlas.{png,json}.\n",
+  "Generated tileset.png, atlas.png, atlas.json, item icons, cursor/*.png and packs/atlas-{hoa_than,luyen_hu}/atlas.{png,json}.\n",
 );
 try {
   const { stats } = syncAssetDocs();
