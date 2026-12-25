@@ -159,12 +159,14 @@ describe("HuLayer.play", () => {
     expect(b.sprites[0]!.last("scale")![0]).toBeCloseTo(2 * (a.sprites[0]!.last("scale")![0] as number), 10); // prettier-ignore
   });
 
-  it("hình không thuộc L2a (bolt, zone, trap, totem, chain) không phát và không xin tờ", () => {
-    const { layer, sprites, asked } = dung();
-    for (const shape of ["bolt", "zone", "trap", "totem", "chain", "aura", "lạ"])
-      expect(layer.play(cast({ shape })), shape).toBe(false);
-    expect(sprites).toHaveLength(0);
-    expect(asked).toEqual([]);
+  it("hình không thuộc L2a (bolt, zone, trap, totem, chain) không phát và không xin tờ, dù tờ sẵn hay chưa", () => {
+    for (const ready of [true, false]) {
+      const { layer, sprites, asked } = dung({ ready });
+      for (const shape of ["bolt", "zone", "trap", "totem", "chain", "aura", "lạ"])
+        expect(layer.play(cast({ shape })), shape).toBe(false);
+      expect(sprites).toHaveLength(0);
+      expect(asked, `ready=${ready}`).toEqual([]);
+    }
   });
 
   it("tờ chưa sẵn: không phát, xin nạp (của mình ưu tiên hơn người khác), tính vào notReady", () => {
