@@ -198,33 +198,40 @@ describe("telegraph: hình học vùng báo", () => {
     expect(warnPolygon(scratch(), plan, 1, 999)).toBe(WARN_MAX_ARC_STEPS + 2);
   });
 
-  it("line: hình chữ nhật dài r, rộng w, xuất phát từ tâm theo hướng angle", () => {
-    const out = scratch();
-    // hướng phải
-    let plan = planWarn(warn({ shape: "line", r: 200, w: 40, angle: 0 }))!;
-    expect(warnPolygon(out, plan, 1, 8)).toBe(4);
-    const pts = out.slice(0, 4).map((p) => [Math.round(p.x) || 0, Math.round(p.y) || 0]);
-    expect(pts).toEqual([
-      [0, 20],
-      [200, 20],
-      [200, -20],
-      [0, -20],
-    ]);
-    // hướng xuống (angle = pi/2): chiều dài chạy theo +y
-    plan = planWarn(warn({ shape: "line", r: 200, w: 40, angle: Math.PI / 2 }))!;
-    warnPolygon(out, plan, 1, 8);
-    const down = out.slice(0, 4).map((p) => [Math.round(p.x) || 0, Math.round(p.y) || 0]);
-    expect(down).toEqual([
-      [-20, 0],
-      [-20, 200],
-      [20, 200],
-      [20, 0],
-    ]);
-    // scale co chiều dài, KHÔNG co bề rộng
-    plan = planWarn(warn({ shape: "line", r: 200, w: 40, angle: 0 }))!;
-    warnPolygon(out, plan, 0.25, 8);
-    expect(out[1].x).toBeCloseTo(50);
-    expect(Math.abs(out[1].y - out[2].y)).toBeCloseTo(40);
+  // #3035: máy chủ tính trúng theo khoảng cách tới đoạn thẳng nên hình vẽ phải là viên thuốc, không phải chữ nhật
+  it("line: viên thuốc quanh đoạn dài r; đa giác khớp warnCovers ở mọi điểm (mọi bậc, mọi góc)", () => {
+    const inside = (pts: Pt[], x: number, y: number) => {
+      let odd = false;
+      for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+        const a = pts[i];
+        const b = pts[j];
+        if (a.y > y !== b.y > y && x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x) odd = !odd;
+      }
+      return odd;
+    };
+    for (const angle of [0, Math.PI / 2, 2.2, -0.7])
+      for (const steps of [5, 8, 12])
+        for (const scale of [0.25, 1]) {
+          const plan = planWarn(warn({ shape: "line", r: 200, w: 90, angle }))!;
+          const out = scratch();
+          const pts = out.slice(0, warnPolygon(out, plan, scale, steps));
+          const zone = { ...plan, x: 0, y: 0, r: plan.r * scale };
+          let bad = 0;
+          for (let x = -260; x <= 260; x += 3)
+            for (let y = -260; y <= 260; y += 3) {
+              const drawn = inside(pts, x, y);
+              // cung xấp xỉ bằng dây: cho lệch tối đa 4 px phía trong ranh giới, KHÔNG được thừa ra ngoài
+              if (drawn && !warnCovers(zone, x, y, 0.01)) bad++;
+              if (!drawn && warnCovers({ ...zone, w: zone.w - 8 }, x, y)) bad++;
+            }
+          expect(bad, `angle ${angle} steps ${steps} scale ${scale}`).toBe(0);
+        }
+  });
+
+  it("line: số đỉnh theo bậc, không ghi quá mảng", () => {
+    const plan = planWarn(warn({ shape: "line" }))!;
+    expect(warnPolygon(scratch(), plan, 1, 5)).toBe(10);
+    expect(warnPolygon(scratch(), plan, 1, 999)).toBe(WARN_MAX_ARC_STEPS + 2);
   });
 
   it("warnArcSteps: bậc thấp thô hơn bậc cao, có chặn trên và dưới", () => {

@@ -18,22 +18,22 @@ const MAU_KHUON = {
 /** Khuôn một bàn chân (khung 40x52), hàng cuối là đế. Nhìn thẳng / chéo vẽ cho chân bên PHẢI màn hình, chân kia là gương (chéo thì không). */
 const KHUON = {
   nam: {
-    down: ["kssk.", "kAaak", "kaabk", "kkkkk"],
-    up: ["kzzk.", "kaabk", "kabbk", ".kkk."],
-    right: ["kssk...", "kAaakk.", "kaaaabk", "kkkkkkk"],
-    down_right: ["kssk..", "kAaak.", "kaaabk", ".kkkkk"],
-    up_right: ["kzzk..", "kaabk.", "kabbbk", ".kkkk."],
+    down: ["kssk.", "kAaak", "kAaak", "kaabk", "kkkkk"],
+    up: ["kzzk.", "kaabk", "kaabk", "kabbk", ".kkk."],
+    right: ["kssk...", "kAaak..", "kAaaakk", "kaaaabk", "kkkkkkk"],
+    down_right: ["kssk..", "kAaak.", "kAaaak", "kaaabk", ".kkkkk"],
+    up_right: ["kzzk..", "kaabk.", "kaabbk", "kabbbk", ".kkkk."],
   },
   nu: {
-    down: ["kssk", "kAak", "kask", ".kk."],
-    up: ["kzzk", "kabk", "kbbk", ".kk."],
-    right: ["kssk..", "kAakk.", "kaaask", ".kkkk."],
-    down_right: ["kssk.", "kAak.", "kaask", ".kkk."],
-    up_right: ["kzzk.", "kabk.", "kabbk", ".kkk."],
+    down: ["kssk", "kAak", "kAak", "kask", ".kk."],
+    up: ["kzzk", "kabk", "kabk", "kbbk", ".kk."],
+    right: ["kssk..", "kAak..", "kAaakk", "kaaask", ".kkkk."],
+    down_right: ["kssk.", "kAak.", "kAaak", "kaask", ".kkk."],
+    up_right: ["kzzk.", "kabk.", "kaabk", "kabbk", ".kkk."],
   },
 };
-/** Gấu áo cách đường chân bao nhiêu điểm: chừa ba hàng dưới của khuôn (hàng cổ hài nằm dưới gấu). */
-export const GAU_MAU = 3;
+/** Gấu áo cách đường chân bao nhiêu điểm: chừa bốn hàng dưới của khuôn (hàng cổ hài nằm dưới gấu). */
+export const GAU_MAU = 4;
 /** Áo ngắn tới đâu thì mẫu cũng kéo vạt xuống che cổ chân. */
 export const VAT_MAU = 1.6;
 
