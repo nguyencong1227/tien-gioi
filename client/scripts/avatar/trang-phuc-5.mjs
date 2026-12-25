@@ -348,7 +348,7 @@ export const MU_TP5 = {
     cho: "nam",
     ve({ L, R, cx, ngang, sau, Y, vach, nho }) {
       const y1 = Y(-0.66);
-      const canh = (x0, rong, cao, d, t0) => {
+      const canh = (x0, rong, cao, d) => {
         const y0 = Y(cao);
         for (let y = y0; y <= y1; y++) {
           const t = (y - y0) / (y1 - y0);
@@ -361,8 +361,8 @@ export const MU_TP5 = {
         nho.push([Math.round(x0 - 0.5), Math.round(lerp(y0, y1, 0.55)), SUB, 0], [Math.round(x0 - 0.5), Math.round(lerp(y0, y1, 0.55)) + 1, SUB, 1]); // prettier-ignore
       };
       const w = R * 0.36;
-      const DS = ngang ? [[-0.85, -1.7, 5, 1], [0.75, -1.9, 5, 0], [-0.05, -2.05, 6, 0]] : [[-0.98, -1.65, 4, 0], [0.98, -1.65, 4, 1], [-0.52, -1.9, 5, 0], [0.52, -1.9, 5, 1], [0, -2.15, 6, 0]]; // prettier-ignore
-      for (const [k, v, d, t] of DS) canh(cx + k * R, w, v, d, t);
+      const DS = ngang ? [[-0.85, -1.7, 5], [0.75, -1.9, 5], [-0.05, -2.05, 6]] : [[-0.98, -1.65, 4], [0.98, -1.65, 4], [-0.52, -1.9, 5], [0.52, -1.9, 5], [0, -2.15, 6]]; // prettier-ignore
+      for (const [k, v, d] of DS) canh(cx + k * R, w, v, d);
       vach(-0.68, R * 1.08, SUB, 8);
       // dải lụa sau gáy
       if (sau || ngang)
