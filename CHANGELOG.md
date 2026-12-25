@@ -78,6 +78,7 @@
 - **Ngoại hình lô chín, chờ duyệt (I, #2830; người chơi CHƯA thấy đổi):** bốn kiểu tóc (kiếm nhỏ cài búi, chuỗi châu, trâm san hô, búi thỏi vàng), bốn khuôn mặt (một mắt kính, vết nứt hàn vàng, lem than lò đan, cánh hoa rơi), bốn phụ kiện (thỏ ngọc, thái cực đồ sau lưng, lụa phi thiên, đan lô bay), bốn ngoại hình vũ khí (bàn tính sắt, hồng anh thương, cá chép, khoan xoáy); có sẵn góc chéo. Thẻ `TOC-53..56`, `MAT-51..54`, `PK-35..38`, `VK-40..43`.
 - **Trang phục đợt chín, chờ duyệt (I, #2831; người chơi CHƯA thấy đổi):** bốn y phục (giáp tiền đồng, đêm hoa đăng, hạc trắng, tơ nhện), ba mũ (nón quai thao, thuyền giấy, tổ chim non), hai áo choàng (trăng máu và sói, cực quang); thẻ `YP-51..54`, `MU-31..33`, `AC-19..20`. Mũ nấm `MU-28` đổi thành mũ bí vàng vì trùng ý mũ `MU-22`.
 - **Tâm trận Uy Vân Kinh hết giống cổng dịch chuyển (J, `Refs #3107`, thẻ KC-05, chờ duyệt; người chơi CHƯA thấy đổi):** xoáy vàng nằm giữa đường trùng với hình cổng thật của vùng, nay là ấn khắc tám cánh sáng dịu tại chỗ. Thêm test canh vật trôi / nhún / bay vòng của mọi kỳ cảnh ngoài trấn không che ô đi được.
+- **Công cụ: đo khi bật hết kỳ cảnh và đồ trấn (J, #3117; người chơi KHÔNG thấy đổi):** `client/scripts/do-ky-canh-het.mjs` đo tắt | bật từng bản đồ trên màn điện thoại, CPU chậm 4 lần; test `bat-het.test.ts` canh ngân sách từng bản đồ khi mọi tờ đều bật.
 
 ## [0.7.3] — 25/12/2026: cảnh quan và địa hình tự nhiên cho mọi bản đồ, hình chiêu vẽ riêng, Tiệm Phục Sức
 
