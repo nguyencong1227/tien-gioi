@@ -213,13 +213,32 @@ async function main() {
     );
 
     // ---------------- Ca 4: dựng lại cảnh không rò ----------------
+    /**
+     * Số đối tượng của cảnh khi đã LẮNG: cổng và cửa bí cảnh thay hình bất đồng bộ nên đếm ngay sau khi dựng lại sẽ hụt. Chờ về `muon` (bỏ trống = chỉ chờ lắng), rồi
+     * đứng yên thêm 1 s mới đọc: hình thừa về muộn vẫn bị bắt. Hết hạn thì trả số thật để `must` báo đỏ.
+     */
+    const kidsWhenSettled = async (muon?: number): Promise<number> => {
+      const doc = async () => Number(await ev(`window.__scene.children.list.length`));
+      const han = Date.now() + 10_000;
+      let n = await doc();
+      let tu = Date.now();
+      while (Date.now() < han) {
+        if (Date.now() - tu >= 1000 && (muon === undefined || n === muon)) break;
+        await sleep(100);
+        const moi = await doc();
+        if (moi !== n) [n, tu] = [moi, Date.now()];
+      }
+      return n;
+    };
     out("\n--- Ca 4: dựng lại bản đồ 20 lần không rò đối tượng / texture ---");
+    await kidsWhenSettled();
     const before = await ev(
       `({ kids: window.__scene.children.list.length, tex: window.__scene.textures.getTextureKeys().length })`,
     );
     await ev(
       `(() => { for (let i = 0; i < 20; i++) window.__scene.buildMapVisuals(); return 1; })()`,
     );
+    await kidsWhenSettled(before.kids);
     const after = await ev(
       `({ kids: window.__scene.children.list.length, tex: window.__scene.textures.getTextureKeys().length, layer: !!window.__scene.decorLayer })`,
     );
@@ -525,11 +544,11 @@ async function main() {
     await ev(`window.__scene.fogPaused = true; 1`);
     ok("giảm chuyển động: sương hiện nhưng đứng yên");
     // Đổi bản đồ (dựng lại): số mảng không đổi, không rò đối tượng
-    const kidsBefore = Number(await ev(`window.__scene.children.list.length`));
+    const kidsBefore = await kidsWhenSettled();
     await ev(
       `(() => { for (let i = 0; i < 20; i++) window.__scene.buildMapVisuals(); return 1; })()`,
     );
-    const kidsAfter = Number(await ev(`window.__scene.children.list.length`));
+    const kidsAfter = await kidsWhenSettled(kidsBefore);
     must(
       kidsAfter === kidsBefore,
       `dựng lại 20 lần: số đối tượng không đổi (${kidsBefore} -> ${kidsAfter})`,
