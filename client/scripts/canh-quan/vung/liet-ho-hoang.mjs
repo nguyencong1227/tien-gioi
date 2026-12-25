@@ -1,6 +1,7 @@
 // Cảnh quan Liệt Hổ Hoang vẽ RIÊNG từng loài (QUYET_DINH_M3 mục 96 điểm 5, #2714): trảng cỏ sắc khô nắng của Hổ tộc. Cách làm như `ho-lam-hai.mjs`:
 // `HINH[slug] = { dang, ve(màu, dáng) -> Tranh }`, `màu` theo cột `Biến thể` của docs/canh-quan/liet_ho_hoang.md; mọi điểm ảnh đặc hẳn.
 // Hai dấu riêng của vùng: tán cây DẸT xếp tầng như lọng, và đá phiến XẾP LỚP có vằn sẫm như vằn cọp (`phien`, `van`).
+import { coBong, cucDai, hoaChuong, hoaLiTi } from "../bai-hoa.mjs";
 import { bam, tong, Tranh, tron } from "../net.mjs";
 import { kho, khoiDa } from "./ho-lam-hai.mjs";
 
@@ -1177,29 +1178,6 @@ function thao(m, d) {
   }
   return v;
 }
-function beo(m, d) {
-  const v = o16();
-  const R =
-    m === 0 ? [0x5c6024, 0x8a8c34, 0xbcb84c, 0xe8e08a] : [0x3e4a30, 0x5c6c44, 0x849460, 0xb4bc8a];
-  const n = d === 0 ? 9 : 7;
-  for (let i = 0; i < n; i++) {
-    const g = i * 2.4 + d;
-    const r = Math.sqrt((i + 0.5) / n);
-    const x = Math.round(8 + Math.cos(g) * 6 * r);
-    const y = Math.round(9 + Math.sin(g) * 4.6 * r);
-    for (const [a, b, c] of [
-      [0, 0, 2],
-      [1, 0, 1],
-      [-1, 0, 3],
-      [0, -1, 3],
-      [1, -1, 2],
-      [0, 1, 0],
-      [1, 1, 0],
-    ])
-      v.px(x + a, y + b, R[c]);
-  }
-  return v;
-}
 function datNut(m, d) {
   // mảng đất nứt chân chim, mép vểnh bắt nắng
   const v = o16();
@@ -2095,7 +2073,30 @@ function xuongThu(_m, d) {
 }
 
 /** slug -> { dang, ve(màu, dáng) }. */
+// Bãi cỏ trống: màu riêng của vùng cho bốn loài dùng chung ở `bai-hoa.mjs`; `LA_BAI` = ba bậc màu lá.
+const LA_BAI = [0x4c4a1c, 0x7c7830, 0xaca44c];
+const BAI_CUC = [
+  [0xa87418, 0xf0c03c, 0xfff0a0, 0x7c3c18],
+  [0x7c2018, 0xc84428, 0xf08858, 0xffdc74],
+  [0xa89c7c, 0xece0c0, 0xfcf8e4, 0xe89c2c],
+];
+const BAI_CHUONG = [0x50387c, 0x8060b4, 0xb498dc, 0xe4d4f8];
+const BAI_CO = [0x6c5820, 0x94782c, 0xbc9c40, 0xdcc060, 0xf4e494];
+const BAI_BONG = [0xa87c40, 0xf4dca0];
+const BAI_LI_TI = [
+  [0xc8bc98, 0xfcf8e4],
+  [0xc88c24, 0xffe070],
+];
+
 export const HINH = {
+  cuc_nang: {
+    dang: 3,
+    ve: (m, d) => (m < 3 ? cucDai(BAI_CUC[m], d, LA_BAI) : hoaChuong(BAI_CHUONG, d, LA_BAI)),
+  },
+  co_duoi_ho: {
+    dang: 3,
+    ve: (m, d) => (m === 0 ? coBong(BAI_CO, BAI_BONG, d) : hoaLiTi(BAI_LI_TI[m - 1], d, LA_BAI)),
+  },
   xoan_kho: { dang: 4, ve: xoan },
   keo_tan_long: { dang: 2, ve: keoLong },
   goi_vang_cam: { dang: 2, ve: goi },
@@ -2115,7 +2116,6 @@ export const HINH = {
   bui_gai_thap: { dang: 3, ve: bui },
   lau_so_bo_nuoc: { dang: 3, ve: lau },
   thao_suong_kho: { dang: 2, ve: thao },
-  beo_bo_nuoc: { dang: 2, ve: beo },
   dat_nut_chan_chim: { dang: 3, ve: datNut },
   dau_chan_ho: { dang: 1, ve: dauHo },
   canh_gay_la_kho: { dang: 3, ve: canhGay },

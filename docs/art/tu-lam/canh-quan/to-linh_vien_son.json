@@ -1,7 +1,7 @@
 {
   "mapId": "linh_vien_son",
   "w": 396,
-  "h": 464,
+  "h": 482,
   "offsetY": 504,
   "frames": {
     "linh_vien_son.tham.co_ngoc_reu#0": {
@@ -434,7 +434,7 @@
       "col": 20,
       "row": 29
     },
-    "linh_vien_son.tham.beo_ho#0": {
+    "linh_vien_son.tham.canh_hoa_rung#0": {
       "x": 379,
       "y": 19,
       "w": 16,
@@ -444,7 +444,7 @@
       "col": 21,
       "row": 29
     },
-    "linh_vien_son.tham.beo_ho#1": {
+    "linh_vien_son.tham.canh_hoa_rung#1": {
       "x": 1,
       "y": 37,
       "w": 16,
@@ -454,7 +454,7 @@
       "col": 0,
       "row": 30
     },
-    "linh_vien_son.tham.beo_ho#2": {
+    "linh_vien_son.tham.canh_hoa_rung#2": {
       "x": 19,
       "y": 37,
       "w": 16,
@@ -464,7 +464,7 @@
       "col": 1,
       "row": 30
     },
-    "linh_vien_son.tham.beo_ho#3": {
+    "linh_vien_son.tham.canh_hoa_rung#3": {
       "x": 37,
       "y": 37,
       "w": 16,
@@ -474,7 +474,7 @@
       "col": 2,
       "row": 30
     },
-    "linh_vien_son.tham.canh_hoa_rung#0": {
+    "linh_vien_son.tham.canh_hoa_rung#4": {
       "x": 55,
       "y": 37,
       "w": 16,
@@ -484,7 +484,7 @@
       "col": 3,
       "row": 30
     },
-    "linh_vien_son.tham.canh_hoa_rung#1": {
+    "linh_vien_son.tham.canh_hoa_rung#5": {
       "x": 73,
       "y": 37,
       "w": 16,
@@ -494,7 +494,7 @@
       "col": 4,
       "row": 30
     },
-    "linh_vien_son.tham.canh_hoa_rung#2": {
+    "linh_vien_son.tham.dau_chan_vuon#0": {
       "x": 91,
       "y": 37,
       "w": 16,
@@ -504,7 +504,7 @@
       "col": 5,
       "row": 30
     },
-    "linh_vien_son.tham.canh_hoa_rung#3": {
+    "linh_vien_son.tham.dau_chan_vuon#1": {
       "x": 109,
       "y": 37,
       "w": 16,
@@ -514,7 +514,7 @@
       "col": 6,
       "row": 30
     },
-    "linh_vien_son.tham.canh_hoa_rung#4": {
+    "linh_vien_son.tham.qua_rung_rung#0": {
       "x": 127,
       "y": 37,
       "w": 16,
@@ -524,7 +524,7 @@
       "col": 7,
       "row": 30
     },
-    "linh_vien_son.tham.canh_hoa_rung#5": {
+    "linh_vien_son.tham.qua_rung_rung#1": {
       "x": 145,
       "y": 37,
       "w": 16,
@@ -534,7 +534,7 @@
       "col": 8,
       "row": 30
     },
-    "linh_vien_son.tham.dau_chan_vuon#0": {
+    "linh_vien_son.tham.qua_rung_rung#2": {
       "x": 163,
       "y": 37,
       "w": 16,
@@ -544,7 +544,7 @@
       "col": 9,
       "row": 30
     },
-    "linh_vien_son.tham.dau_chan_vuon#1": {
+    "linh_vien_son.tham.qua_rung_rung#3": {
       "x": 181,
       "y": 37,
       "w": 16,
@@ -554,7 +554,7 @@
       "col": 10,
       "row": 30
     },
-    "linh_vien_son.tham.qua_rung_rung#0": {
+    "linh_vien_son.tham.cuc_san_chua#0": {
       "x": 199,
       "y": 37,
       "w": 16,
@@ -564,7 +564,7 @@
       "col": 11,
       "row": 30
     },
-    "linh_vien_son.tham.qua_rung_rung#1": {
+    "linh_vien_son.tham.cuc_san_chua#1": {
       "x": 217,
       "y": 37,
       "w": 16,
@@ -574,7 +574,7 @@
       "col": 12,
       "row": 30
     },
-    "linh_vien_son.tham.qua_rung_rung#2": {
+    "linh_vien_son.tham.cuc_san_chua#2": {
       "x": 235,
       "y": 37,
       "w": 16,
@@ -584,7 +584,7 @@
       "col": 13,
       "row": 30
     },
-    "linh_vien_son.tham.qua_rung_rung#3": {
+    "linh_vien_son.tham.cuc_san_chua#3": {
       "x": 253,
       "y": 37,
       "w": 16,
@@ -594,7 +594,7 @@
       "col": 14,
       "row": 30
     },
-    "linh_vien_son.tham.o_co_cao#0": {
+    "linh_vien_son.tham.cuc_san_chua#4": {
       "x": 271,
       "y": 37,
       "w": 16,
@@ -604,7 +604,7 @@
       "col": 15,
       "row": 30
     },
-    "linh_vien_son.tham.o_co_cao#1": {
+    "linh_vien_son.tham.cuc_san_chua#5": {
       "x": 289,
       "y": 37,
       "w": 16,
@@ -614,7 +614,7 @@
       "col": 16,
       "row": 30
     },
-    "linh_vien_son.tham.o_co_cao#2": {
+    "linh_vien_son.tham.cuc_san_chua#6": {
       "x": 307,
       "y": 37,
       "w": 16,
@@ -624,7 +624,7 @@
       "col": 17,
       "row": 30
     },
-    "linh_vien_son.tham.o_co_cao#3": {
+    "linh_vien_son.tham.cuc_san_chua#7": {
       "x": 325,
       "y": 37,
       "w": 16,
@@ -634,7 +634,7 @@
       "col": 18,
       "row": 30
     },
-    "linh_vien_son.tham.o_co_cao#4": {
+    "linh_vien_son.tham.cuc_san_chua#8": {
       "x": 343,
       "y": 37,
       "w": 16,
@@ -644,7 +644,7 @@
       "col": 19,
       "row": 30
     },
-    "linh_vien_son.tham.o_co_cao#5": {
+    "linh_vien_son.tham.cuc_san_chua#9": {
       "x": 361,
       "y": 37,
       "w": 16,
@@ -654,7 +654,7 @@
       "col": 20,
       "row": 30
     },
-    "linh_vien_son.canh.da_phu_reu#0": {
+    "linh_vien_son.tham.cuc_san_chua#10": {
       "x": 379,
       "y": 37,
       "w": 16,
@@ -664,7 +664,7 @@
       "col": 21,
       "row": 30
     },
-    "linh_vien_son.canh.da_phu_reu#1": {
+    "linh_vien_son.tham.cuc_san_chua#11": {
       "x": 1,
       "y": 55,
       "w": 16,
@@ -674,7 +674,7 @@
       "col": 0,
       "row": 31
     },
-    "linh_vien_son.canh.da_phu_reu#2": {
+    "linh_vien_son.tham.co_phat_tran#0": {
       "x": 19,
       "y": 55,
       "w": 16,
@@ -684,7 +684,7 @@
       "col": 1,
       "row": 31
     },
-    "linh_vien_son.canh.da_phu_reu#3": {
+    "linh_vien_son.tham.co_phat_tran#1": {
       "x": 37,
       "y": 55,
       "w": 16,
@@ -694,7 +694,7 @@
       "col": 2,
       "row": 31
     },
-    "linh_vien_son.canh.da_reu#0": {
+    "linh_vien_son.tham.co_phat_tran#2": {
       "x": 55,
       "y": 55,
       "w": 16,
@@ -704,7 +704,7 @@
       "col": 3,
       "row": 31
     },
-    "linh_vien_son.canh.da_reu#1": {
+    "linh_vien_son.tham.co_phat_tran#3": {
       "x": 73,
       "y": 55,
       "w": 16,
@@ -714,7 +714,7 @@
       "col": 4,
       "row": 31
     },
-    "linh_vien_son.canh.da_reu#2": {
+    "linh_vien_son.tham.co_phat_tran#4": {
       "x": 91,
       "y": 55,
       "w": 16,
@@ -724,7 +724,7 @@
       "col": 5,
       "row": 31
     },
-    "linh_vien_son.canh.da_reu#3": {
+    "linh_vien_son.tham.co_phat_tran#5": {
       "x": 109,
       "y": 55,
       "w": 16,
@@ -734,7 +734,7 @@
       "col": 6,
       "row": 31
     },
-    "linh_vien_son.canh.da_soi_reu#0": {
+    "linh_vien_son.tham.co_phat_tran#6": {
       "x": 127,
       "y": 55,
       "w": 16,
@@ -744,7 +744,7 @@
       "col": 7,
       "row": 31
     },
-    "linh_vien_son.canh.da_soi_reu#1": {
+    "linh_vien_son.tham.co_phat_tran#7": {
       "x": 145,
       "y": 55,
       "w": 16,
@@ -754,7 +754,7 @@
       "col": 8,
       "row": 31
     },
-    "linh_vien_son.canh.da_soi_reu#2": {
+    "linh_vien_son.tham.co_phat_tran#8": {
       "x": 163,
       "y": 55,
       "w": 16,
@@ -764,7 +764,7 @@
       "col": 9,
       "row": 31
     },
-    "linh_vien_son.canh.da_soi_reu#3": {
+    "linh_vien_son.tham.o_co_cao#0": {
       "x": 181,
       "y": 55,
       "w": 16,
@@ -774,9 +774,179 @@
       "col": 10,
       "row": 31
     },
+    "linh_vien_son.tham.o_co_cao#1": {
+      "x": 199,
+      "y": 55,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16,
+      "col": 11,
+      "row": 31
+    },
+    "linh_vien_son.tham.o_co_cao#2": {
+      "x": 217,
+      "y": 55,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16,
+      "col": 12,
+      "row": 31
+    },
+    "linh_vien_son.tham.o_co_cao#3": {
+      "x": 235,
+      "y": 55,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16,
+      "col": 13,
+      "row": 31
+    },
+    "linh_vien_son.tham.o_co_cao#4": {
+      "x": 253,
+      "y": 55,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16,
+      "col": 14,
+      "row": 31
+    },
+    "linh_vien_son.tham.o_co_cao#5": {
+      "x": 271,
+      "y": 55,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16,
+      "col": 15,
+      "row": 31
+    },
+    "linh_vien_son.canh.da_phu_reu#0": {
+      "x": 289,
+      "y": 55,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16,
+      "col": 16,
+      "row": 31
+    },
+    "linh_vien_son.canh.da_phu_reu#1": {
+      "x": 307,
+      "y": 55,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16,
+      "col": 17,
+      "row": 31
+    },
+    "linh_vien_son.canh.da_phu_reu#2": {
+      "x": 325,
+      "y": 55,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16,
+      "col": 18,
+      "row": 31
+    },
+    "linh_vien_son.canh.da_phu_reu#3": {
+      "x": 343,
+      "y": 55,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16,
+      "col": 19,
+      "row": 31
+    },
+    "linh_vien_son.canh.da_reu#0": {
+      "x": 361,
+      "y": 55,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16,
+      "col": 20,
+      "row": 31
+    },
+    "linh_vien_son.canh.da_reu#1": {
+      "x": 379,
+      "y": 55,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16,
+      "col": 21,
+      "row": 31
+    },
+    "linh_vien_son.canh.da_reu#2": {
+      "x": 1,
+      "y": 73,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16,
+      "col": 0,
+      "row": 32
+    },
+    "linh_vien_son.canh.da_reu#3": {
+      "x": 19,
+      "y": 73,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16,
+      "col": 1,
+      "row": 32
+    },
+    "linh_vien_son.canh.da_soi_reu#0": {
+      "x": 37,
+      "y": 73,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16,
+      "col": 2,
+      "row": 32
+    },
+    "linh_vien_son.canh.da_soi_reu#1": {
+      "x": 55,
+      "y": 73,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16,
+      "col": 3,
+      "row": 32
+    },
+    "linh_vien_son.canh.da_soi_reu#2": {
+      "x": 73,
+      "y": 73,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16,
+      "col": 4,
+      "row": 32
+    },
+    "linh_vien_son.canh.da_soi_reu#3": {
+      "x": 91,
+      "y": 73,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16,
+      "col": 5,
+      "row": 32
+    },
     "linh_vien_son.cay.cay_ngoc_co_thu#0": {
       "x": 2,
-      "y": 128,
+      "y": 146,
       "w": 64,
       "h": 64,
       "ax": 32,
@@ -784,7 +954,7 @@
     },
     "linh_vien_son.cay.cay_ngoc_co_thu#1": {
       "x": 68,
-      "y": 128,
+      "y": 146,
       "w": 64,
       "h": 64,
       "ax": 32,
@@ -792,7 +962,7 @@
     },
     "linh_vien_son.cay.cay_ngoc_co_thu#2": {
       "x": 134,
-      "y": 128,
+      "y": 146,
       "w": 64,
       "h": 64,
       "ax": 32,
@@ -800,7 +970,7 @@
     },
     "linh_vien_son.cay.cay_ngoc_co_thu#3": {
       "x": 200,
-      "y": 128,
+      "y": 146,
       "w": 64,
       "h": 64,
       "ax": 32,
@@ -808,7 +978,7 @@
     },
     "linh_vien_son.cay.co_quat_vuot_tan#0": {
       "x": 266,
-      "y": 128,
+      "y": 146,
       "w": 32,
       "h": 64,
       "ax": 16,
@@ -816,7 +986,7 @@
     },
     "linh_vien_son.cay.co_quat_vuot_tan#1": {
       "x": 300,
-      "y": 128,
+      "y": 146,
       "w": 32,
       "h": 64,
       "ax": 16,
@@ -824,7 +994,7 @@
     },
     "linh_vien_son.cay.co_quat_vuot_tan#2": {
       "x": 334,
-      "y": 128,
+      "y": 146,
       "w": 32,
       "h": 64,
       "ax": 16,
@@ -832,7 +1002,7 @@
     },
     "linh_vien_son.cay.co_quat_vuot_tan#3": {
       "x": 2,
-      "y": 194,
+      "y": 212,
       "w": 32,
       "h": 64,
       "ax": 16,
@@ -840,75 +1010,75 @@
     },
     "linh_vien_son.canh.vach_thac_hoc_tho#0": {
       "x": 36,
-      "y": 194,
+      "y": 212,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48,
       "cells": [
         {
+          "col": 14,
+          "row": 34
+        },
+        {
+          "col": 15,
+          "row": 34
+        },
+        {
+          "col": 16,
+          "row": 34
+        },
+        {
+          "col": 17,
+          "row": 34
+        },
+        {
+          "col": 18,
+          "row": 34
+        },
+        {
           "col": 19,
-          "row": 33
-        },
-        {
-          "col": 20,
-          "row": 33
-        },
-        {
-          "col": 21,
-          "row": 33
-        },
-        {
-          "col": 0,
-          "row": 34
-        },
-        {
-          "col": 1,
-          "row": 34
-        },
-        {
-          "col": 2,
           "row": 34
         }
       ]
     },
     "linh_vien_son.canh.vach_thac_hoc_tho#1": {
       "x": 70,
-      "y": 194,
+      "y": 212,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48,
       "cells": [
         {
+          "col": 20,
+          "row": 34
+        },
+        {
+          "col": 21,
+          "row": 34
+        },
+        {
+          "col": 0,
+          "row": 35
+        },
+        {
+          "col": 1,
+          "row": 35
+        },
+        {
+          "col": 2,
+          "row": 35
+        },
+        {
           "col": 3,
-          "row": 34
-        },
-        {
-          "col": 4,
-          "row": 34
-        },
-        {
-          "col": 5,
-          "row": 34
-        },
-        {
-          "col": 6,
-          "row": 34
-        },
-        {
-          "col": 7,
-          "row": 34
-        },
-        {
-          "col": 8,
-          "row": 34
+          "row": 35
         }
       ]
     },
     "linh_vien_son.cay.linh_moc_reu#0": {
       "x": 104,
-      "y": 194,
+      "y": 212,
       "w": 32,
       "h": 48,
       "ax": 16,
@@ -916,7 +1086,7 @@
     },
     "linh_vien_son.cay.linh_moc_reu#1": {
       "x": 138,
-      "y": 194,
+      "y": 212,
       "w": 32,
       "h": 48,
       "ax": 16,
@@ -924,7 +1094,7 @@
     },
     "linh_vien_son.cay.linh_moc_reu#2": {
       "x": 172,
-      "y": 194,
+      "y": 212,
       "w": 32,
       "h": 48,
       "ax": 16,
@@ -932,7 +1102,7 @@
     },
     "linh_vien_son.cay.linh_moc_reu#3": {
       "x": 206,
-      "y": 194,
+      "y": 212,
       "w": 32,
       "h": 48,
       "ax": 16,
@@ -940,7 +1110,7 @@
     },
     "linh_vien_son.cay.tung_reu_cao#0": {
       "x": 240,
-      "y": 194,
+      "y": 212,
       "w": 32,
       "h": 48,
       "ax": 16,
@@ -948,7 +1118,7 @@
     },
     "linh_vien_son.cay.tung_reu_cao#1": {
       "x": 274,
-      "y": 194,
+      "y": 212,
       "w": 32,
       "h": 48,
       "ax": 16,
@@ -956,7 +1126,7 @@
     },
     "linh_vien_son.cay.tung_reu_cao#2": {
       "x": 308,
-      "y": 194,
+      "y": 212,
       "w": 32,
       "h": 48,
       "ax": 16,
@@ -964,7 +1134,7 @@
     },
     "linh_vien_son.cay.tung_reu_cao#3": {
       "x": 342,
-      "y": 194,
+      "y": 212,
       "w": 32,
       "h": 48,
       "ax": 16,
@@ -972,7 +1142,7 @@
     },
     "linh_vien_son.cay.tung_reu_cao#4": {
       "x": 2,
-      "y": 260,
+      "y": 278,
       "w": 32,
       "h": 48,
       "ax": 16,
@@ -980,7 +1150,7 @@
     },
     "linh_vien_son.cay.tung_reu_cao#5": {
       "x": 36,
-      "y": 260,
+      "y": 278,
       "w": 32,
       "h": 48,
       "ax": 16,
@@ -988,7 +1158,7 @@
     },
     "linh_vien_son.cay.tung_reu_cao#6": {
       "x": 70,
-      "y": 260,
+      "y": 278,
       "w": 32,
       "h": 48,
       "ax": 16,
@@ -996,7 +1166,7 @@
     },
     "linh_vien_son.cay.tung_reu_cao#7": {
       "x": 104,
-      "y": 260,
+      "y": 278,
       "w": 32,
       "h": 48,
       "ax": 16,
@@ -1004,7 +1174,7 @@
     },
     "linh_vien_son.cay.xi_than_go#0": {
       "x": 138,
-      "y": 260,
+      "y": 278,
       "w": 32,
       "h": 48,
       "ax": 16,
@@ -1012,7 +1182,7 @@
     },
     "linh_vien_son.cay.xi_than_go#1": {
       "x": 172,
-      "y": 260,
+      "y": 278,
       "w": 32,
       "h": 48,
       "ax": 16,
@@ -1020,7 +1190,7 @@
     },
     "linh_vien_son.cay.xi_than_go#2": {
       "x": 206,
-      "y": 260,
+      "y": 278,
       "w": 32,
       "h": 48,
       "ax": 16,
@@ -1028,7 +1198,7 @@
     },
     "linh_vien_son.cay.xi_than_go#3": {
       "x": 240,
-      "y": 260,
+      "y": 278,
       "w": 32,
       "h": 48,
       "ax": 16,
@@ -1036,7 +1206,7 @@
     },
     "linh_vien_son.cay.xi_than_go#4": {
       "x": 274,
-      "y": 260,
+      "y": 278,
       "w": 32,
       "h": 48,
       "ax": 16,
@@ -1044,7 +1214,7 @@
     },
     "linh_vien_son.cay.xi_than_go#5": {
       "x": 308,
-      "y": 260,
+      "y": 278,
       "w": 32,
       "h": 48,
       "ax": 16,
@@ -1052,189 +1222,189 @@
     },
     "linh_vien_son.canh.chua_mai_ngoc#0": {
       "x": 342,
-      "y": 260,
+      "y": 278,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32,
       "cells": [
         {
-          "col": 11,
-          "row": 32
+          "col": 6,
+          "row": 33
         },
         {
-          "col": 12,
-          "row": 32
+          "col": 7,
+          "row": 33
         },
         {
-          "col": 13,
-          "row": 32
+          "col": 8,
+          "row": 33
         },
         {
-          "col": 14,
-          "row": 32
+          "col": 9,
+          "row": 33
         }
       ]
     },
     "linh_vien_son.canh.chuong_chua#0": {
       "x": 2,
-      "y": 310,
+      "y": 328,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32,
       "cells": [
         {
-          "col": 17,
-          "row": 34
+          "col": 12,
+          "row": 35
         },
         {
-          "col": 18,
-          "row": 34
+          "col": 13,
+          "row": 35
         },
         {
-          "col": 19,
-          "row": 34
+          "col": 14,
+          "row": 35
         },
         {
-          "col": 20,
-          "row": 34
+          "col": 15,
+          "row": 35
         }
       ]
     },
     "linh_vien_son.canh.cong_chua#0": {
       "x": 36,
-      "y": 310,
+      "y": 328,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32,
       "cells": [
         {
-          "col": 19,
-          "row": 32
+          "col": 14,
+          "row": 33
         },
         {
-          "col": 20,
-          "row": 32
+          "col": 15,
+          "row": 33
         },
         {
-          "col": 21,
-          "row": 32
+          "col": 16,
+          "row": 33
         },
         {
-          "col": 0,
+          "col": 17,
           "row": 33
         }
       ]
     },
     "linh_vien_son.canh.da_tang_lon#0": {
       "x": 70,
-      "y": 310,
+      "y": 328,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32,
       "cells": [
         {
-          "col": 11,
-          "row": 31
+          "col": 6,
+          "row": 32
         },
         {
-          "col": 12,
-          "row": 31
+          "col": 7,
+          "row": 32
         },
         {
-          "col": 13,
-          "row": 31
+          "col": 8,
+          "row": 32
         },
         {
-          "col": 14,
-          "row": 31
+          "col": 9,
+          "row": 32
         }
       ]
     },
     "linh_vien_son.canh.da_tang_lon#1": {
       "x": 104,
-      "y": 310,
+      "y": 328,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32,
       "cells": [
         {
-          "col": 15,
-          "row": 31
+          "col": 10,
+          "row": 32
         },
         {
-          "col": 16,
-          "row": 31
+          "col": 11,
+          "row": 32
         },
         {
-          "col": 17,
-          "row": 31
+          "col": 12,
+          "row": 32
         },
         {
-          "col": 18,
-          "row": 31
+          "col": 13,
+          "row": 32
         }
       ]
     },
     "linh_vien_son.canh.da_tang_lon#2": {
       "x": 138,
-      "y": 310,
+      "y": 328,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32,
       "cells": [
         {
-          "col": 19,
-          "row": 31
+          "col": 14,
+          "row": 32
         },
         {
-          "col": 20,
-          "row": 31
+          "col": 15,
+          "row": 32
         },
         {
-          "col": 21,
-          "row": 31
+          "col": 16,
+          "row": 32
         },
         {
-          "col": 0,
+          "col": 17,
           "row": 32
         }
       ]
     },
     "linh_vien_son.canh.da_tang_lon#3": {
       "x": 172,
-      "y": 310,
+      "y": 328,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32,
       "cells": [
         {
-          "col": 1,
+          "col": 18,
           "row": 32
         },
         {
-          "col": 2,
+          "col": 19,
           "row": 32
         },
         {
-          "col": 3,
+          "col": 20,
           "row": 32
         },
         {
-          "col": 4,
+          "col": 21,
           "row": 32
         }
       ]
     },
     "linh_vien_son.cay.cay_hoa_chua#0": {
       "x": 206,
-      "y": 310,
+      "y": 328,
       "w": 32,
       "h": 32,
       "ax": 16,
@@ -1242,7 +1412,7 @@
     },
     "linh_vien_son.cay.cay_hoa_chua#1": {
       "x": 240,
-      "y": 310,
+      "y": 328,
       "w": 32,
       "h": 32,
       "ax": 16,
@@ -1250,7 +1420,7 @@
     },
     "linh_vien_son.cay.cay_hoa_chua#2": {
       "x": 274,
-      "y": 310,
+      "y": 328,
       "w": 32,
       "h": 32,
       "ax": 16,
@@ -1258,7 +1428,7 @@
     },
     "linh_vien_son.cay.cay_hoa_chua#3": {
       "x": 308,
-      "y": 310,
+      "y": 328,
       "w": 32,
       "h": 32,
       "ax": 16,
@@ -1266,7 +1436,7 @@
     },
     "linh_vien_son.cay.cay_hoa_chua#4": {
       "x": 342,
-      "y": 310,
+      "y": 328,
       "w": 32,
       "h": 32,
       "ax": 16,
@@ -1274,7 +1444,7 @@
     },
     "linh_vien_son.cay.cay_hoa_chua#5": {
       "x": 2,
-      "y": 344,
+      "y": 362,
       "w": 32,
       "h": 32,
       "ax": 16,
@@ -1282,7 +1452,7 @@
     },
     "linh_vien_son.cay.cay_kho#0": {
       "x": 36,
-      "y": 344,
+      "y": 362,
       "w": 32,
       "h": 32,
       "ax": 16,
@@ -1290,7 +1460,7 @@
     },
     "linh_vien_son.cay.cay_kho#1": {
       "x": 70,
-      "y": 344,
+      "y": 362,
       "w": 32,
       "h": 32,
       "ax": 16,
@@ -1298,7 +1468,7 @@
     },
     "linh_vien_son.cay.cay_kho#2": {
       "x": 104,
-      "y": 344,
+      "y": 362,
       "w": 32,
       "h": 32,
       "ax": 16,
@@ -1306,7 +1476,7 @@
     },
     "linh_vien_son.cay.cay_kho#3": {
       "x": 138,
-      "y": 344,
+      "y": 362,
       "w": 32,
       "h": 32,
       "ax": 16,
@@ -1314,7 +1484,7 @@
     },
     "linh_vien_son.cay.cay_non_reu#0": {
       "x": 172,
-      "y": 344,
+      "y": 362,
       "w": 32,
       "h": 32,
       "ax": 16,
@@ -1322,7 +1492,7 @@
     },
     "linh_vien_son.cay.cay_non_reu#1": {
       "x": 206,
-      "y": 344,
+      "y": 362,
       "w": 32,
       "h": 32,
       "ax": 16,
@@ -1330,7 +1500,7 @@
     },
     "linh_vien_son.cay.cay_non_reu#2": {
       "x": 240,
-      "y": 344,
+      "y": 362,
       "w": 32,
       "h": 32,
       "ax": 16,
@@ -1338,7 +1508,7 @@
     },
     "linh_vien_son.cay.cay_non_reu#3": {
       "x": 274,
-      "y": 344,
+      "y": 362,
       "w": 32,
       "h": 32,
       "ax": 16,
@@ -1346,7 +1516,7 @@
     },
     "linh_vien_son.cay.cay_non_reu#4": {
       "x": 308,
-      "y": 344,
+      "y": 362,
       "w": 32,
       "h": 32,
       "ax": 16,
@@ -1354,7 +1524,7 @@
     },
     "linh_vien_son.cay.cay_non_reu#5": {
       "x": 342,
-      "y": 344,
+      "y": 362,
       "w": 32,
       "h": 32,
       "ax": 16,
@@ -1362,7 +1532,7 @@
     },
     "linh_vien_son.cay.chuoi_rung#0": {
       "x": 2,
-      "y": 378,
+      "y": 396,
       "w": 32,
       "h": 32,
       "ax": 16,
@@ -1370,7 +1540,7 @@
     },
     "linh_vien_son.cay.chuoi_rung#1": {
       "x": 36,
-      "y": 378,
+      "y": 396,
       "w": 32,
       "h": 32,
       "ax": 16,
@@ -1378,7 +1548,7 @@
     },
     "linh_vien_son.cay.chuoi_rung#2": {
       "x": 70,
-      "y": 378,
+      "y": 396,
       "w": 32,
       "h": 32,
       "ax": 16,
@@ -1386,7 +1556,7 @@
     },
     "linh_vien_son.cay.chuoi_rung#3": {
       "x": 104,
-      "y": 378,
+      "y": 396,
       "w": 32,
       "h": 32,
       "ax": 16,
@@ -1394,7 +1564,7 @@
     },
     "linh_vien_son.cay.chuoi_rung#4": {
       "x": 138,
-      "y": 378,
+      "y": 396,
       "w": 32,
       "h": 32,
       "ax": 16,
@@ -1402,7 +1572,7 @@
     },
     "linh_vien_son.cay.chuoi_rung#5": {
       "x": 172,
-      "y": 378,
+      "y": 396,
       "w": 32,
       "h": 32,
       "ax": 16,
@@ -1410,7 +1580,7 @@
     },
     "linh_vien_son.cay.lieu_ho#0": {
       "x": 206,
-      "y": 378,
+      "y": 396,
       "w": 32,
       "h": 32,
       "ax": 16,
@@ -1418,7 +1588,7 @@
     },
     "linh_vien_son.cay.lieu_ho#1": {
       "x": 240,
-      "y": 378,
+      "y": 396,
       "w": 32,
       "h": 32,
       "ax": 16,
@@ -1426,7 +1596,7 @@
     },
     "linh_vien_son.cay.lieu_ho#2": {
       "x": 274,
-      "y": 378,
+      "y": 396,
       "w": 32,
       "h": 32,
       "ax": 16,
@@ -1434,7 +1604,7 @@
     },
     "linh_vien_son.cay.lieu_ho#3": {
       "x": 308,
-      "y": 378,
+      "y": 396,
       "w": 32,
       "h": 32,
       "ax": 16,
@@ -1442,7 +1612,7 @@
     },
     "linh_vien_son.cay.truc_reu#0": {
       "x": 342,
-      "y": 378,
+      "y": 396,
       "w": 32,
       "h": 32,
       "ax": 16,
@@ -1450,7 +1620,7 @@
     },
     "linh_vien_son.cay.truc_reu#1": {
       "x": 2,
-      "y": 412,
+      "y": 430,
       "w": 32,
       "h": 32,
       "ax": 16,
@@ -1458,7 +1628,7 @@
     },
     "linh_vien_son.cay.truc_reu#2": {
       "x": 36,
-      "y": 412,
+      "y": 430,
       "w": 32,
       "h": 32,
       "ax": 16,
@@ -1466,7 +1636,7 @@
     },
     "linh_vien_son.cay.truc_reu#3": {
       "x": 70,
-      "y": 412,
+      "y": 430,
       "w": 32,
       "h": 32,
       "ax": 16,
@@ -1474,7 +1644,7 @@
     },
     "linh_vien_son.cay.truc_reu#4": {
       "x": 104,
-      "y": 412,
+      "y": 430,
       "w": 32,
       "h": 32,
       "ax": 16,
@@ -1482,7 +1652,7 @@
     },
     "linh_vien_son.cay.truc_reu#5": {
       "x": 138,
-      "y": 412,
+      "y": 430,
       "w": 32,
       "h": 32,
       "ax": 16,
@@ -1490,325 +1660,325 @@
     },
     "linh_vien_son.canh.bia_kinh#0": {
       "x": 172,
-      "y": 412,
+      "y": 430,
       "w": 16,
       "h": 32,
       "ax": 8,
       "ay": 32,
       "cells": [
         {
-          "col": 7,
-          "row": 32
+          "col": 2,
+          "row": 33
         },
         {
-          "col": 8,
-          "row": 32
+          "col": 3,
+          "row": 33
         }
       ]
     },
     "linh_vien_son.canh.bia_kinh#1": {
       "x": 190,
-      "y": 412,
+      "y": 430,
       "w": 16,
       "h": 32,
       "ax": 8,
       "ay": 32,
       "cells": [
         {
-          "col": 9,
-          "row": 32
+          "col": 4,
+          "row": 33
         },
         {
-          "col": 10,
-          "row": 32
+          "col": 5,
+          "row": 33
         }
       ]
     },
     "linh_vien_son.canh.da_dung_mang_da#0": {
       "x": 208,
-      "y": 412,
+      "y": 430,
       "w": 16,
       "h": 32,
       "ax": 8,
       "ay": 32,
       "cells": [
         {
-          "col": 15,
-          "row": 33
+          "col": 10,
+          "row": 34
         },
         {
-          "col": 16,
-          "row": 33
+          "col": 11,
+          "row": 34
         }
       ]
     },
     "linh_vien_son.canh.da_dung_mang_da#1": {
       "x": 226,
-      "y": 412,
+      "y": 430,
       "w": 16,
       "h": 32,
       "ax": 8,
       "ay": 32,
       "cells": [
         {
-          "col": 17,
-          "row": 33
+          "col": 12,
+          "row": 34
         },
         {
-          "col": 18,
-          "row": 33
+          "col": 13,
+          "row": 34
         }
       ]
     },
     "linh_vien_son.canh.den_da#0": {
       "x": 244,
-      "y": 412,
+      "y": 430,
       "w": 16,
       "h": 32,
       "ax": 8,
       "ay": 32,
       "cells": [
         {
-          "col": 15,
-          "row": 32
+          "col": 10,
+          "row": 33
         },
         {
-          "col": 16,
-          "row": 32
+          "col": 11,
+          "row": 33
         }
       ]
     },
     "linh_vien_son.canh.den_da#1": {
       "x": 262,
-      "y": 412,
+      "y": 430,
       "w": 16,
       "h": 32,
       "ax": 8,
       "ay": 32,
       "cells": [
         {
-          "col": 17,
-          "row": 32
+          "col": 12,
+          "row": 33
         },
         {
-          "col": 18,
-          "row": 32
+          "col": 13,
+          "row": 33
         }
       ]
     },
     "linh_vien_son.canh.lu_huong_dong#0": {
       "x": 280,
-      "y": 412,
+      "y": 430,
       "w": 16,
       "h": 32,
       "ax": 8,
       "ay": 32,
       "cells": [
         {
-          "col": 13,
-          "row": 34
+          "col": 8,
+          "row": 35
         },
         {
-          "col": 14,
-          "row": 34
+          "col": 9,
+          "row": 35
         }
       ]
     },
     "linh_vien_son.canh.lu_huong_dong#1": {
       "x": 298,
-      "y": 412,
+      "y": 430,
       "w": 16,
       "h": 32,
       "ax": 8,
       "ay": 32,
       "cells": [
         {
-          "col": 15,
-          "row": 34
+          "col": 10,
+          "row": 35
         },
         {
-          "col": 16,
-          "row": 34
+          "col": 11,
+          "row": 35
         }
       ]
     },
     "linh_vien_son.canh.tan_tich_mieu#0": {
       "x": 316,
-      "y": 412,
+      "y": 430,
       "w": 16,
       "h": 32,
       "ax": 8,
       "ay": 32,
       "cells": [
         {
-          "col": 1,
+          "col": 18,
           "row": 33
         },
         {
-          "col": 2,
+          "col": 19,
           "row": 33
         }
       ]
     },
     "linh_vien_son.canh.tan_tich_mieu#1": {
       "x": 334,
-      "y": 412,
+      "y": 430,
       "w": 16,
       "h": 32,
       "ax": 8,
       "ay": 32,
       "cells": [
         {
-          "col": 3,
+          "col": 20,
           "row": 33
         },
         {
-          "col": 4,
+          "col": 21,
           "row": 33
         }
       ]
     },
     "linh_vien_son.canh.tan_tich_mieu#2": {
       "x": 352,
-      "y": 412,
+      "y": 430,
       "w": 16,
       "h": 32,
       "ax": 8,
       "ay": 32,
       "cells": [
         {
-          "col": 5,
-          "row": 33
+          "col": 0,
+          "row": 34
         },
         {
-          "col": 6,
-          "row": 33
+          "col": 1,
+          "row": 34
         }
       ]
     },
     "linh_vien_son.canh.tuong_vien_da#0": {
       "x": 370,
-      "y": 412,
+      "y": 430,
       "w": 16,
       "h": 32,
       "ax": 8,
       "ay": 32,
       "cells": [
         {
-          "col": 5,
-          "row": 32
+          "col": 0,
+          "row": 33
         },
         {
-          "col": 6,
-          "row": 32
+          "col": 1,
+          "row": 33
         }
       ]
     },
     "linh_vien_son.canh.cay_do_reu#0": {
       "x": 2,
-      "y": 446,
+      "y": 464,
       "w": 32,
       "h": 16,
       "ax": 16,
       "ay": 16,
       "cells": [
         {
-          "col": 9,
-          "row": 34
+          "col": 4,
+          "row": 35
         },
         {
-          "col": 10,
-          "row": 34
+          "col": 5,
+          "row": 35
         }
       ]
     },
     "linh_vien_son.canh.cay_do_reu#1": {
       "x": 36,
-      "y": 446,
+      "y": 464,
       "w": 32,
       "h": 16,
       "ax": 16,
       "ay": 16,
       "cells": [
         {
-          "col": 11,
-          "row": 34
+          "col": 6,
+          "row": 35
         },
         {
-          "col": 12,
-          "row": 34
+          "col": 7,
+          "row": 35
         }
       ]
     },
     "linh_vien_son.canh.da_dai_reu#0": {
       "x": 70,
-      "y": 446,
+      "y": 464,
       "w": 32,
       "h": 16,
       "ax": 16,
       "ay": 16,
       "cells": [
         {
-          "col": 7,
-          "row": 33
+          "col": 2,
+          "row": 34
         },
         {
-          "col": 8,
-          "row": 33
+          "col": 3,
+          "row": 34
         }
       ]
     },
     "linh_vien_son.canh.da_dai_reu#1": {
       "x": 104,
-      "y": 446,
+      "y": 464,
       "w": 32,
       "h": 16,
       "ax": 16,
       "ay": 16,
       "cells": [
         {
-          "col": 9,
-          "row": 33
+          "col": 4,
+          "row": 34
         },
         {
-          "col": 10,
-          "row": 33
+          "col": 5,
+          "row": 34
         }
       ]
     },
     "linh_vien_son.canh.da_dai_reu#2": {
       "x": 138,
-      "y": 446,
+      "y": 464,
       "w": 32,
       "h": 16,
       "ax": 16,
       "ay": 16,
       "cells": [
         {
-          "col": 11,
-          "row": 33
+          "col": 6,
+          "row": 34
         },
         {
-          "col": 12,
-          "row": 33
+          "col": 7,
+          "row": 34
         }
       ]
     },
     "linh_vien_son.canh.da_dai_reu#3": {
       "x": 172,
-      "y": 446,
+      "y": 464,
       "w": 32,
       "h": 16,
       "ax": 16,
       "ay": 16,
       "cells": [
         {
-          "col": 13,
-          "row": 33
+          "col": 8,
+          "row": 34
         },
         {
-          "col": 14,
-          "row": 33
+          "col": 9,
+          "row": 34
         }
       ]
     }
@@ -1953,12 +2123,6 @@
       "linh_vien_son.tham.thao_suong#2",
       "linh_vien_son.tham.thao_suong#3"
     ],
-    "linh_vien_son.tham.beo_ho": [
-      "linh_vien_son.tham.beo_ho#0",
-      "linh_vien_son.tham.beo_ho#1",
-      "linh_vien_son.tham.beo_ho#2",
-      "linh_vien_son.tham.beo_ho#3"
-    ],
     "linh_vien_son.tham.canh_hoa_rung": [
       "linh_vien_son.tham.canh_hoa_rung#0",
       "linh_vien_son.tham.canh_hoa_rung#1",
@@ -1976,6 +2140,31 @@
       "linh_vien_son.tham.qua_rung_rung#1",
       "linh_vien_son.tham.qua_rung_rung#2",
       "linh_vien_son.tham.qua_rung_rung#3"
+    ],
+    "linh_vien_son.tham.cuc_san_chua": [
+      "linh_vien_son.tham.cuc_san_chua#0",
+      "linh_vien_son.tham.cuc_san_chua#1",
+      "linh_vien_son.tham.cuc_san_chua#2",
+      "linh_vien_son.tham.cuc_san_chua#3",
+      "linh_vien_son.tham.cuc_san_chua#4",
+      "linh_vien_son.tham.cuc_san_chua#5",
+      "linh_vien_son.tham.cuc_san_chua#6",
+      "linh_vien_son.tham.cuc_san_chua#7",
+      "linh_vien_son.tham.cuc_san_chua#8",
+      "linh_vien_son.tham.cuc_san_chua#9",
+      "linh_vien_son.tham.cuc_san_chua#10",
+      "linh_vien_son.tham.cuc_san_chua#11"
+    ],
+    "linh_vien_son.tham.co_phat_tran": [
+      "linh_vien_son.tham.co_phat_tran#0",
+      "linh_vien_son.tham.co_phat_tran#1",
+      "linh_vien_son.tham.co_phat_tran#2",
+      "linh_vien_son.tham.co_phat_tran#3",
+      "linh_vien_son.tham.co_phat_tran#4",
+      "linh_vien_son.tham.co_phat_tran#5",
+      "linh_vien_son.tham.co_phat_tran#6",
+      "linh_vien_son.tham.co_phat_tran#7",
+      "linh_vien_son.tham.co_phat_tran#8"
     ],
     "linh_vien_son.tham.o_co_cao": [
       "linh_vien_son.tham.o_co_cao#0",
@@ -2077,10 +2266,11 @@
     "linh_vien_son.tham.bui_tra": 3,
     "linh_vien_son.tham.lau_so_bo_ho": 3,
     "linh_vien_son.tham.thao_suong": 2,
-    "linh_vien_son.tham.beo_ho": 2,
     "linh_vien_son.tham.canh_hoa_rung": 3,
     "linh_vien_son.tham.dau_chan_vuon": 1,
     "linh_vien_son.tham.qua_rung_rung": 2,
+    "linh_vien_son.tham.cuc_san_chua": 3,
+    "linh_vien_son.tham.co_phat_tran": 3,
     "linh_vien_son.canh.da_phu_reu": 4,
     "linh_vien_son.canh.da_reu": 4,
     "linh_vien_son.canh.da_soi_reu": 4,
@@ -2099,5 +2289,5 @@
     "linh_vien_son.canh.chuong_chua": 1
   },
   "tall": "linh_vien_son.tham.o_co_cao",
-  "colors": 215
+  "colors": 221
 }

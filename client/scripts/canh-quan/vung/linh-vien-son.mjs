@@ -1,6 +1,7 @@
 // Cảnh quan Linh Viên Sơn vẽ RIÊNG từng loài (QUYET_DINH_M3 mục 96 điểm 5, #2714): núi chùa ẩm của Viên tộc. Cách làm như `ho-lam-hai.mjs`:
 // `HINH[slug] = { dang, ve(màu, dáng) -> Tranh }`, `màu` theo cột `Biến thể` của docs/canh-quan/linh_vien_son.md; mọi điểm ảnh đặc hẳn.
 // Dấu riêng của vùng: rêu rủ từ mọi mép ngang (`reuRu`), đá vôi dựng có khía dọc (`cotDa`), lá to kiểu rừng ẩm (cọ, chuối, dương xỉ thân gỗ), đồ chùa son vàng.
+import { coBong, cucDai, hoaChuong, hoaLiTi } from "../bai-hoa.mjs";
 import { bam, tong, Tranh } from "../net.mjs";
 import { kho, khoiDa } from "./ho-lam-hai.mjs";
 import { phan as phanChung, vo } from "./liet-ho-hoang.mjs";
@@ -1172,44 +1173,6 @@ function thao(m, d) {
   }
   return v;
 }
-function beo(m, d) {
-  // lá súng tròn khuyết, một nụ
-  const v = o16();
-  const R =
-    m === 0 ? [0x3c8464, 0x68b488, 0xa0dcac, 0xdcf8d4] : [0x3e5442, 0x62785a, 0x8ca07c, 0xbccaa4];
-  for (const [cx, cy, r] of d === 0
-    ? [
-        [5, 6, 3.6],
-        [11.4, 10, 3.8],
-        [4, 12.6, 2.2],
-      ]
-    : [
-        [9, 5.4, 3.8],
-        [4, 10.6, 3],
-        [12, 12, 2.6],
-      ])
-    for (let y = Math.floor(cy - r); y <= cy + r; y++)
-      for (let x = Math.floor(cx - r); x <= cx + r; x++) {
-        const [a, b] = [x + 0.5 - cx, (y + 0.5 - cy) * 1.5];
-        const q = Math.hypot(a, b) / r;
-        if (q > 1 || (a > 0.2 && Math.abs(b) < a * 0.4)) continue;
-        v.px(
-          x,
-          y,
-          q > 0.8 ? (b > 0 ? R[0] : R[3]) : Math.abs(a) < 0.6 || Math.abs(b) < 0.6 ? R[1] : R[2],
-        );
-      }
-  if (d === 1)
-    for (const [a, b, c] of [
-      [9, 3, 4],
-      [8, 4, 3],
-      [9, 4, 3],
-      [10, 4, 2],
-      [9, 5, 1],
-    ])
-      v.px(a, b, HONG[0][c]);
-  return v;
-}
 function canhHoa(m, d) {
   // thảm cánh hoa rụng
   const v = o16();
@@ -2240,7 +2203,30 @@ function chuong() {
 }
 
 /** slug -> { dang, ve(màu, dáng) }. */
+// Bãi cỏ trống: màu riêng của vùng cho bốn loài dùng chung ở `bai-hoa.mjs`; `LA_BAI` = ba bậc màu lá.
+const LA_BAI = [CO[1][0], CO[1][2], CO[1][3]]; // dùng lại màu cỏ của vùng: ảnh ô chỉ được 256 màu
+const BAI_CUC = [
+  [0x92b6aa, 0xbcd8c8, 0xfafcf4, 0xf0c03c],
+  [0xa85c1c, 0xf0c03c, 0xffec94, 0xa85c1c],
+  [0x4c3884, 0x7c60bc, 0xb498e4, 0xf0c03c],
+];
+const BAI_CHUONG = [0x4c3884, 0x4484c4, 0x88c0ec, 0xfafcf4];
+const BAI_CO = CO[0];
+const BAI_BONG = [0xbcd8c8, 0xfafcf4];
+const BAI_LI_TI = [
+  [0xbcd8c8, 0xfafcf4],
+  [0xf0c03c, 0xffec94],
+];
+
 export const HINH = {
+  cuc_san_chua: {
+    dang: 3,
+    ve: (m, d) => (m < 3 ? cucDai(BAI_CUC[m], d, LA_BAI) : hoaChuong(BAI_CHUONG, d, LA_BAI)),
+  },
+  co_phat_tran: {
+    dang: 3,
+    ve: (m, d) => (m === 0 ? coBong(BAI_CO, BAI_BONG, d) : hoaLiTi(BAI_LI_TI[m - 1], d, LA_BAI)),
+  },
   tung_reu_cao: { dang: 4, ve: tungReu },
   co_quat_vuot_tan: { dang: 2, ve: coQuat },
   cay_ngoc_co_thu: { dang: 2, ve: daCoThu },
@@ -2260,7 +2246,6 @@ export const HINH = {
   bui_tra: { dang: 3, ve: buiTra },
   lau_so_bo_ho: { dang: 3, ve: lau },
   thao_suong: { dang: 2, ve: thao },
-  beo_ho: { dang: 2, ve: beo },
   canh_hoa_rung: { dang: 3, ve: canhHoa },
   dau_chan_vuon: { dang: 1, ve: dauVuon },
   qua_rung_rung: { dang: 2, ve: quaRung },
