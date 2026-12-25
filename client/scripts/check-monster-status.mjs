@@ -472,8 +472,25 @@ try {
   // quái đang mang đủ trạng thái rồi biến khỏi state: không sót hình
   await act(setFx("m1", 127), "t4");
   check(await waitAlive(7), "quái đủ 7 trạng thái (lần hai): 7 hình");
+  // đổi sang bậc THẤP lúc đang chơi (hộp chọn chất lượng trong cài đặt): hình huỷ hết VÀ kho nhả hết texture (Thấp sát trần 48 MB; A, review #3066), chấm cũ quay lại
+  const resident = () => evalJs("window.__scene.trTex.stats().resident");
+  check((await resident()) === 7, `trước khi đổi bậc: kho giữ 7 tờ TR (${await resident()})`);
+  await evalJs(
+    `(() => { const c = document.getElementById("set-quality"); c.value = "low"; c.dispatchEvent(new Event("change")); return 1; })()`,
+  );
+  check(await waitAlive(0), "đổi sang bậc Thấp lúc đang chơi: mọi hình TR huỷ");
+  check(
+    await waitUntilTrue(async () => (await resident()) === 0, 30000, 50),
+    `đổi sang bậc Thấp: kho nhả hết texture TR (còn ${await resident()} tờ)`,
+  );
+  await frames(4);
+  const lowPips = await J("window.__scene.monsterPips('m1')");
+  check(
+    lowPips.n === 7 && lowPips.visible,
+    `đổi sang bậc Thấp: chấm cũ của 7 trạng thái quay lại (${JSON.stringify(lowPips)})`,
+  );
   await evalJs("window.__scene.state.monsters.delete('m1'); 0");
-  check(await waitAlive(0), "quái rời state đang mang 7 hình: không sót hình nào");
+  check(await waitAlive(0), "quái rời state: không sót hình nào");
 
   check(pageErrors === 0, `không có lỗi JS trên trang (${pageErrors})`);
   ws.close();

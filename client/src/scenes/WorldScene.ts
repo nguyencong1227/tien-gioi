@@ -1127,6 +1127,8 @@ export class WorldScene extends Phaser.Scene {
       this.syncMotionTier();
       this.ground?.setHalf(groundHalf(getQuality().tier));
       this.syncKyCanh();
+      // Đổi bậc lúc đang chơi: gỡ tờ TR dư theo trần mới (về Thấp thì gỡ hết, chấm cũ quay lại). `TrLayer.sync` ở bậc Thấp trả về sớm nên không tới `get()` để tự gỡ (A, review #3066)
+      this.trTex?.syncTier();
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off("resize", this.applyCameraFrame, this);

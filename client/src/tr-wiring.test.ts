@@ -78,4 +78,9 @@ describe("canh nối mã: dấu hiệu trạng thái TR ở WorldScene.ts", () =
     );
     expect(clear).toContain("this.trLayer.release(e.root);");
   });
+
+  it("đổi bậc đồ hoạ lúc đang chơi: `onQualityChange` gọi `trTex.syncTier()` (bậc Thấp không tới `get()` nên không tự gỡ tờ đã nạp; Thấp đang sát trần 48 MB)", () => {
+    const cb = body("const offQuality = onQualityChange(() => {", "this.events.once(");
+    expect(cb).toContain("this.trTex?.syncTier();");
+  });
 });
