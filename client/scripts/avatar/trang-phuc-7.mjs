@@ -278,7 +278,7 @@ export const MU_TP7_MAU = {
 };
 
 export const CHOANG_TP7 = {
-  // trời đêm: dải ngân hà vắt chéo, chòm sao nối nét, gấu tím
+  // trời đêm chàm sẫm, bốn ngôi sao sáng tám cánh, sao bụi, trăng khuyết vàng, gấu tím
   15: {
     ten: "Tinh không phi phong",
     id: "cloak_tinh_khong",
@@ -297,33 +297,29 @@ export const CHOANG_TP7 = {
           if (y < y0) continue;
           const v = (y - y0) / cao;
           const a = x - cx;
-          // ngân hà: dải tím vắt chéo, giữa sáng, rắc sao dày
-          const e = a - (ngang ? -3 : 0) - (0.5 - v) * 15 - Math.sin(v * 9) * 1.2;
-          const k = bam(x, y, 17);
+          // nền chàm sẫm đều, ánh tím mờ thưa, sao bụi trắng
+          const k = bam(x, y, 23);
           if (day - y < 2) L.decal(x, y, SUB, PART.CHOANG, day - y ? 0 : 2);
-          else if (Math.abs(e) < 3.4) {
-            if (k < 3) L.decal(x, y, WHITE, PART.CHOANG, k ? 1 : 0);
-            else L.decal(x, y, SUB, PART.CHOANG, Math.abs(e) < 1.4 ? 0 : k & 1 ? 1 : 2);
-          } else if (k === 5) L.decal(x, y, WHITE, PART.CHOANG, 1);
-          else L.decal(x, y, MAIN, PART.CHOANG, v < 0.35 ? 2 : a < 0 ? 0 : 1);
+          else if (k === 5) L.decal(x, y, WHITE, PART.CHOANG, 1);
+          else if (k === 11 && v > 0.3) L.decal(x, y, SUB, PART.CHOANG, 2);
+          else L.decal(x, y, MAIN, PART.CHOANG, a < -4 && v > 0.4 ? 1 : 2);
         }
-      // chòm sao: nút vàng to nối nét bạc
-      if (ngang) return;
-      const SAO = [[-6, 0.2], [-4, 0.36], [-7, 0.5]]; // prettier-ignore
-      const M = [[5, 0.5], [7, 0.64], [4, 0.76], [7, 0.88]]; // prettier-ignore
+      // sao lớn: lòng trắng, bốn tia dài; trăng khuyết vàng gần vai
       const trong = (x, y) => rows.some(([b, lo, hi]) => b === y && x > lo && x < hi);
-      const cham = (x, y, r, t) => trong(x, y) && L.decal(x, y, r, PART.CHOANG, t);
-      for (const ds of [SAO, M]) {
-        const q = ds.map(([a, v]) => [cx + a, Math.round(y0 + v * cao)]);
-        for (let i = 1; i < q.length; i++) {
-          const n = Math.max(Math.abs(q[i][0] - q[i - 1][0]), Math.abs(q[i][1] - q[i - 1][1]));
-          for (let j = 1; j < n; j++) cham(Math.round(lerp(q[i - 1][0], q[i][0], j / n)), Math.round(lerp(q[i - 1][1], q[i][1], j / n)), WHITE, 2); // prettier-ignore
-        }
-        for (const [x, y] of q) for (const [i, j, t] of [[0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 1]]) cham(x + i, y + j, GOLD, t); // prettier-ignore
-      }
+      const cham = (x, y, r, t) => trong(x, y) && y < day - 2 && L.decal(x, y, r, PART.CHOANG, t);
+      const sao = (u, v, n) => {
+        const [x, y] = [cx + u, Math.round(y0 + v * cao)];
+        for (let i = -n; i <= n; i++) for (const [p, q] of [[i, 0], [0, i]]) cham(x + p, y + q, Math.abs(i) === n && n > 1 ? GOLD : WHITE, 0); // prettier-ignore
+      };
+      for (const [u, v, n] of ngang ? [[-5, 0.36, 2], [-3, 0.7, 2], [-7, 0.86, 1]] : [[4, 0.22, 1], [5, 0.52, 2], [-5, 0.6, 2], [0, 0.8, 2], [-7, 0.86, 1], [7, 0.8, 1]]) sao(u, v, n); // prettier-ignore
+      if (ngang) return;
+      const [mx, my] = [cx - 3, Math.round(y0 + 0.27 * cao)];
+      for (let j = -3; j <= 3; j++)
+        for (let i = -3; i <= 3; i++)
+          if (Math.hypot(i, j) <= 3.2 && Math.hypot(i - 1.6, j + 0.8) > 2.7) cham(mx + i, my + j, GOLD, i < -1 ? 0 : 1); // prettier-ignore
     },
   },
-  // mặt nước xanh, một con cá chép lớn bơi ngược, gấu bọt sóng
+  // mặt nước xanh, một con cá chép lớn uốn mình bơi ngược, đuôi xoè, gấu bọt sóng
   16: {
     ten: "Cẩm lý phi phong",
     id: "cloak_cam_ly",
@@ -345,22 +341,24 @@ export const CHOANG_TP7 = {
           const gon = Math.abs(i) < 3.6 && du(y - y0, 7) === Math.round((i * i) / 6);
           let [r, t] = gon ? [WHITE, 2] : [MAIN, x < cx - 5 ? 0 : 1];
           if (day - y < 3) [r, t] = [WHITE, day - y === 2 ? 1 : 0];
-          // cá chép lớn bơi ngược lên: đầu tròn, thân uốn, vây ngực, đuôi xoè hai thuỳ
-          const b = (y - y0) / cao;
-          const v = (b - 0.16) / 0.72;
+          // cá chép lớn uốn cong bơi ngược lên: đầu trắng mắt đen, lưng cam vảy ngói, vây ngực xoè, đuôi xoè hai thuỳ gần gấu
+          const v = ((y - y0) / cao - 0.12) / 0.78;
           if (v >= 0 && v <= 1) {
-            const a = x + 0.5 - cx + (ngang ? 4 : 0) - Math.sin(v * 5.2) * 2.4;
-            const w = v < 0.68 ? 4 * Math.sin(Math.PI * (0.16 + v * 1.1)) ** 0.7 : 0.9 + (v - 0.68) * 12; // prettier-ignore
+            const a = x + 0.5 - cx + (ngang ? 4 : 0) - Math.sin(v * 5.6 - 0.5) * 2.4 + 0.8;
             const e = Math.abs(a);
-            const vay = v > 0.24 && v < 0.38 && e < w + 2.6 - (v - 0.24) * 8;
-            const thuy = v > 0.86 && e < (v - 0.86) * 16;
+            const than = v < 0.68;
+            const w = than
+              ? 4.2 * Math.sin(Math.PI * (0.05 + v * 1.25)) ** 0.7
+              : 1 + (v - 0.68) * 19;
+            const vay = v > 0.26 && v < 0.42 && e < w + 3.4 - (v - 0.26) * 16;
+            const thuy = v > 0.82 && e < (v - 0.82) * 20;
             if ((e <= w || vay) && !thuy) {
-              if (e > w) [r, t] = [SUB, 0];
-              else if (e > w - 1 && v < 0.68) [r, t] = [SUB, 2];
-              else if (v > 0.68) [r, t] = [SUB, e < 0.8 ? 1 : 0];
-              else if ((v > 0.16 && v < 0.27) || (v > 0.44 && v < 0.54)) [r, t] = [WHITE, 0];
-              else [r, t] = [SUB, a < 0 ? 0 : 1];
-            } else if (e <= w + 1 && v < 0.68) [r, t] = [MAIN, 3];
+              if (e > w) [r, t] = [WHITE, 0];
+              else if (!than) [r, t] = [SUB, du(Math.floor(e), 2)];
+              else if (v < 0.22) [r, t] = e > 1.6 && e < 2.7 && v > 0.1 && v < 0.17 ? [MAIN, 3] : [WHITE, e < 1 ? 1 : 0]; // prettier-ignore
+              else if (e > w - 1) [r, t] = [SUB, 2];
+              else [r, t] = du(y, 2) === 0 && du(x + (Math.floor(y / 2) & 1) * 2, 4) < 1 ? [WHITE, 0] : [SUB, a < 0 ? 0 : 1]; // prettier-ignore
+            } else if (e <= w + 1 && !thuy) [r, t] = [MAIN, 3];
           }
           L.decal(x, y, r, PART.CHOANG, t);
         }

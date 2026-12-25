@@ -33,8 +33,8 @@ const TA = {
     27: "bảo tháp hai tầng mái cong, chóp và đầu mái vàng, cửa tháp sáng đèn",
   },
   AC: {
-    15: "trời đêm: dải ngân hà tím vắt chéo, hai chòm sao vàng nối nét bạc",
-    16: "mặt nước xanh, cá chép lớn đỏ trắng bơi ngược lên, gấu bọt sóng",
+    15: "trời đêm chàm sẫm, trăng khuyết vàng, sao sáng bốn tia, gấu tím",
+    16: "mặt nước xanh, cá chép lớn đầu trắng thân cam uốn mình, đuôi xoè, gấu bọt sóng",
   },
 };
 

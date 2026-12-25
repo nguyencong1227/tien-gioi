@@ -241,18 +241,22 @@ describe("áo choàng 15-16", () => {
     60000,
   );
 
-  it.each(CO)("%s: nét riêng: ngân hà + chòm sao / cá chép + bọt sóng", (_i, S) => {
+  it.each(CO)("%s: nét riêng: trăng khuyết + sao / cá chép + bọt sóng", (_i, S) => {
     for (const g of GIOI) {
       const J = skeleton(S, g, "up", "idle", 0) as any;
       const ch = (m: number) => lop(S, { choang: m }, g, "up", "idle", 0, "cloak");
-      const giua = (p: Diem[]) => p.reduce((t, q) => t + q[0], 0) / p.length;
-      // 15: dải tím vắt chéo từ phải trên xuống trái dưới; sao vàng ở cả hai bên dải
-      const dai15 = cua(ch(15), "SUB").filter((q) => q[1] < day(ch(15)) - 3);
+      // 15: nền chàm sẫm chiếm phần lớn lưng; sao trắng ở cả hai bên; trăng vàng ở một bên phía trên
       const cao = day(ch(15)) - J.shC.y;
-      const nua = (a: number, b: number) => dai15.filter((q) => q[1] >= J.shC.y + a * cao && q[1] < J.shC.y + b * cao); // prettier-ignore
-      expect(giua(nua(0.15, 0.45)) - giua(nua(0.6, 0.9)), g).toBeGreaterThan(3);
-      const sao = cua(ch(15), "GOLD");
-      for (const s of [-1, 1]) expect(sao.filter((q) => (q[0] + 0.5 - J.shC.x) * s > 0).length, `${g} ${s}`).toBeGreaterThanOrEqual(4); // prettier-ignore
+      const lung = ch(15).filter((q) => q[1] > J.shC.y + 3);
+      expect(cua(lung, "MAIN").length, g).toBeGreaterThan(lung.length * 0.55);
+      const sao = cua(lung, "WHITE");
+      for (const s of [-1, 1]) expect(sao.filter((q) => (q[0] + 0.5 - J.shC.x) * s > 0).length, `${g} ${s}`).toBeGreaterThanOrEqual(8); // prettier-ignore
+      const trang = cua(ch(15), "GOLD").filter((q) => q[1] < J.shC.y + cao * 0.42);
+      expect(trang.length, g).toBeGreaterThanOrEqual(8);
+      expect(
+        trang.every((q) => q[0] < J.shC.x),
+        g,
+      ).toBe(true);
       // 16: cá cam liền một khối dài quá nửa lưng, có khoang trắng; gấu là bọt trắng
       const ca = cua(ch(16), "SUB");
       const hang = new Set(ca.map((q) => q[1]));
