@@ -8,6 +8,7 @@ import process from "node:process";
 import { fileURLToPath, URL } from "node:url";
 import zlib from "node:zlib";
 import { sigilRows } from "./book-marks.mjs";
+import { lech, NPC_DT_NGAY, theNpcDongTac, THO_MS } from "./npc-tu-lam/dong-tac-npc.mjs";
 import { NPC_UY_VAN_CHO } from "./npc-tu-lam/uy-van.mjs";
 import { GIAO_NGAY, GIAO_TU_LAM, veGiao } from "./quai-tu-lam/giao.mjs";
 import { HAT_NGAY, HAT_TU_LAM, veHat } from "./quai-tu-lam/hat.mjs";
@@ -5398,11 +5399,23 @@ function drawCaoThiTuLam() {
   return s;
 }
 
-function drawNpcSpriteTuLam(id) {
+/** Đồ nghề mà nhánh vẽ tay phải còn vẽ cả vật ở phía kia (lò, bàn cờ, chồng vải): bỏ tay phải thì vẫn phải vào nhánh. */
+const HAI_TAY = new Set(["cauldron", "cloth", "board"]);
+
+function drawNpcSpriteTuLam(id, P = {}) {
   const cfg = NPC_TU_LAM[id] ?? NPC_TU_LAM_CHO[id] ?? NPC_NGOAI_TRANG[id];
   if (!cfg) throw new Error(`drawNpcSpriteTuLam: chưa có bản tự làm cho '${id}'`);
   if (cfg.vat) return drawCaoThiTuLam();
-  const s = new Surface(36, 42);
+  const mat = new Surface(...(P.co ?? [36, 42]));
+  // `P` (tuỳ chọn, `npc-tu-lam/dong-tac-npc.mjs`): tư thế của một khung hoạt ảnh; thiếu thì ra đúng hình một khung
+  const [gx, gy] = P.goc ?? [0, 0];
+  let s = lech(mat, gx, gy);
+  /** Từ đây vẽ phần `ten`: dịch theo tư thế. */
+  const phan = (ten) => {
+    const [dx, dy] = P[ten] ?? [0, 0];
+    s = lech(mat, gx + dx, gy + dy);
+  };
+  const bo = (ten) => P.bo?.includes(ten) ?? false;
   const OUT = 0x241c18;
   const SKIN = cfg.skin ?? 0xedcfae;
   const SKIN_D = cfg.skin ? shadeHex(cfg.skin, 0.84) : 0xcfa684;
@@ -5416,14 +5429,17 @@ function drawNpcSpriteTuLam(id) {
   const WOOD = 0x5c3d24;
   const prop = cfg.prop ?? "staff";
   /** Nét riêng của NPC (`npc-tu-lam/*.mjs`): màu + phép vẽ chung đưa kèm. */
-  const K = { SKIN, SKIN_D, robe, trim, trimD, quad };
+  const K = { SKIN, SKIN_D, robe, robeD, robeDD, trim, trimD, WOOD, quad };
 
   s.ellipse(18, 38, 11, 4, 0x000000, 75);
 
   if (prop === "lantern") {
     // quầng sáng mờ của đèn lồng (vẽ trước mọi thứ, nằm sau người và gậy)
-    s.ellipse(27.4, 13.6, 6.4, 6.4, 0xffe9a0, 46);
-    s.ellipse(27.4, 13.6, 4.2, 4.2, 0xffe9a0, 60);
+    const q = P.quang ?? 1;
+    phan("den");
+    s.ellipse(27.4, 13.6, 6.4 * q, 6.4 * q, 0xffe9a0, 46);
+    s.ellipse(27.4, 13.6, 4.2 * q, 4.2 * q, 0xffe9a0, 60);
+    phan("than");
   }
   if (prop === "pack") {
     // Khung gùi gỗ SAU lưng (vẽ trước thân): hai cọc gỗ, cuộn vải đỏ sọc vàng vắt ngang sau đầu, hòm hàng bên trái, bầu nước treo bên phải
@@ -5444,6 +5460,7 @@ function drawNpcSpriteTuLam(id) {
   }
 
   cfg.ve?.sau?.(s, K);
+  P.sau?.(s, K);
 
   // Giày vải
   for (const x of [13, 19]) {
@@ -5467,15 +5484,20 @@ function drawNpcSpriteTuLam(id) {
     s.set(x, Math.round(36.4 - t * t * 2.6), robeDD);
   }
   // nếp vạt
+  phan("nep");
   s.line(11, 28, 10, 34, robeD, 1);
   s.line(25.4, 27, 26.4, 34, robeDD, 1);
+  phan("than");
   // Cổ áo + đai lưng có khoá ngọc và dây ngọc bội
   s.tri(15, 19, 21, 19, 18, 22.6, SKIN_D);
   s.rect(11, 26, 15, 2, GOLD);
   s.rect(11, 27, 15, 1, shadeHex(GOLD, 0.78));
   // khoá đai vàng nhỏ; ngọc bội (nit của A: không còn là một cục): dây mảnh + VÒNG ngọc rỗng giữa + tua đỏ
   s.rect(17, 26, 2, 2, shadeHex(GOLD, 1.35));
-  if (prop === "staff") {
+  phan("vat");
+  if (bo("vat")) {
+    // tư thế tự vẽ đồ cầm tay
+  } else if (prop === "staff") {
     s.rect(21, 28, 1, 2, trimD);
     s.rect(20, 30, 3, 3, 0x8fd6b4);
     s.set(21, 31, robe);
@@ -5534,6 +5556,7 @@ function drawNpcSpriteTuLam(id) {
     s.set(29, 30, 0xf2cf6a);
   }
 
+  phan("than");
   if (cfg.armor !== undefined) {
     // Giáp da ngực: tấm da ôm ngực có mép sáng và ba đinh tán, đai da chéo vai
     const armorL = shadeHex(cfg.armor, 1.3);
@@ -5558,16 +5581,24 @@ function drawNpcSpriteTuLam(id) {
   }
 
   // Tay áo rộng: tay trái buông, tay phải nắm trượng
-  s.ellipse(10.2, 24.6, 3.2, 5.6, robe);
-  s.ellipse(9.2, 24.6, 1.4, 4.4, robeD);
+  phan("tayT");
+  if (!bo("tayT")) {
+    s.ellipse(10.2, 24.6, 3.2, 5.6, robe);
+    s.ellipse(9.2, 24.6, 1.4, 4.4, robeD);
+  }
   // `giauTay`: tay trái đang giơ / chống ở chỗ khác (nét riêng tự vẽ), không vẽ bàn tay buông
-  if (!cfg.giauTay) {
+  if (!cfg.giauTay && !bo("tayT")) {
     s.ellipse(10.2, 29.4, 2.8, 1.4, trim);
     s.circle(10.2, 31, 1.4, SKIN);
   }
-  s.ellipse(26.2, 23.4, 3.2, 5, robeD);
-  s.ellipse(27.2, 23.6, 1.4, 4, robeDD);
-  if (prop === "staff") {
+  phan("tayP");
+  if (!bo("tayP")) {
+    s.ellipse(26.2, 23.4, 3.2, 5, robeD);
+    s.ellipse(27.2, 23.6, 1.4, 4, robeDD);
+  }
+  if (bo("tayP") && !HAI_TAY.has(prop)) {
+    // tư thế tự vẽ tay phải
+  } else if (prop === "staff") {
     s.ellipse(27.6, 27.4, 2.6, 1.4, trimD);
     s.circle(29.6, 27.6, 1.7, SKIN);
     s.set(30, 28, SKIN_D);
@@ -5597,8 +5628,10 @@ function drawNpcSpriteTuLam(id) {
     }
   } else if (prop === "hammer" || prop === "hammerTongs") {
     // tay áo xắn: cẳng tay trần rám nắng, tay phải nắm cán búa
+    phan("tayT");
     s.ellipse(10.2, 28.8, 1.9, 2.6, SKIN);
     s.set(9, 29, SKIN_D);
+    phan("tayP");
     s.ellipse(28.2, 26.2, 2.4, 1.7, SKIN);
     s.circle(30, 26.4, 1.8, SKIN);
     s.set(31, 27, SKIN_D);
@@ -5620,8 +5653,10 @@ function drawNpcSpriteTuLam(id) {
     // tay phải buông; lò đan ba chân đặt dưới đất bên phải: thân gang có mặt sáng, vành miệng, hai quai, đai vàng, lửa hai lớp bốc lên
     s.ellipse(25.8, 28.2, 2.6, 1.4, trimD);
     s.circle(25.6, 29.8, 1.4, SKIN_D);
-    s.tri(27.4, 27, 32.6, 27, 30, 20.4, 0xff8a2a);
-    s.tri(28.6, 27, 31.4, 27, 30, 23, 0xffd65a);
+    phan("than");
+    const [cao, nghieng] = P.lua ?? [1, 0];
+    s.tri(27.4, 27, 32.6, 27, 30 + nghieng, 27 - 6.6 * cao, 0xff8a2a);
+    s.tri(28.6, 27, 31.4, 27, 30 + nghieng * 0.6, 27 - 4 * cao, 0xffd65a);
     s.set(32, 22, 0xffd65a);
     s.rect(27, 34, 2, 3, 0x2f2a26);
     s.rect(31, 34, 2, 3, 0x2f2a26);
@@ -5631,11 +5666,14 @@ function drawNpcSpriteTuLam(id) {
     s.rect(26, 27, 8, 1, 0x5a524a);
     s.rect(27, 32, 6, 1, GOLD);
     // tay trái cầm quạt lá phe phẩy lò: cán gỗ, mặt quạt ngà có gân
-    s.line(9.6, 31.4, 7.8, 27.6, WOOD, 1);
-    s.ellipse(6.6, 24.4, 3, 3.6, 0xd9c79a);
-    s.line(7.6, 27.4, 5, 21.8, 0xa8925e, 0.8);
-    s.line(7.6, 27.4, 7.4, 21, 0xa8925e, 0.8);
-    s.line(7.6, 27.4, 9, 22.4, 0xa8925e, 0.8);
+    phan("tayT");
+    if (!bo("tayT")) {
+      s.line(9.6, 31.4, 7.8, 27.6, WOOD, 1);
+      s.ellipse(6.6, 24.4, 3, 3.6, 0xd9c79a);
+      s.line(7.6, 27.4, 5, 21.8, 0xa8925e, 0.8);
+      s.line(7.6, 27.4, 7.4, 21, 0xa8925e, 0.8);
+      s.line(7.6, 27.4, 9, 22.4, 0xa8925e, 0.8);
+    }
   } else if (prop === "talisman") {
     // tay phải giơ dải phù vàng (đầu đỏ, nét chu sa gấp khúc); tay trái cầm bút lông chấm chu sa
     s.rect(27, 10, 6, 14, 0xb8923f);
@@ -5647,10 +5685,13 @@ function drawNpcSpriteTuLam(id) {
     s.set(31, 22, 0xb8372b);
     s.ellipse(28.2, 25.4, 2.4, 1.5, trimD);
     s.circle(30, 25.2, 1.7, SKIN);
-    s.line(9.8, 31.2, 7.4, 22, WOOD, 1.2);
-    s.tri(6, 22, 8.6, 21.6, 6.4, 17.6, 0x2b2623);
-    s.set(6, 18, 0xb8372b);
-    s.set(7, 19, 0xb8372b);
+    phan("tayT");
+    if (!bo("tayT")) {
+      s.line(9.8, 31.2, 7.4, 22, WOOD, 1.2);
+      s.tri(6, 22, 8.6, 21.6, 6.4, 17.6, 0x2b2623);
+      s.set(6, 18, 0xb8372b);
+      s.set(7, 19, 0xb8372b);
+    }
   } else if (prop === "bow") {
     // Cung gỗ CAO HƠN NGƯỜI chống đất bên phải: thân cung cong phình sang phải (mặt sáng / tối), dây cung thẳng, chuôi quấn đỏ ở tầm tay;
     // tay phải nắm thân cung; bầu rượu nhỏ đeo hông trái (dây đỏ, nút gỗ)
@@ -5732,6 +5773,7 @@ function drawNpcSpriteTuLam(id) {
     // tay phải nắm dây hồ lô; tay trái cầm nhánh linh thảo ba lá
     s.ellipse(28, 24.6, 2.4, 1.4, trimD);
     s.circle(30, 24.4, 1.6, SKIN);
+    phan("tayT");
     s.line(9.6, 31.6, 7.6, 25, 0x3d7a3a, 1);
     s.ellipse(6.4, 25.4, 1.6, 1, 0x7fd06a);
     s.ellipse(9, 23.8, 1.6, 1, 0x7fd06a);
@@ -5739,7 +5781,9 @@ function drawNpcSpriteTuLam(id) {
     s.set(7, 28, 0x7fd06a);
   }
 
+  phan("than");
   cfg.ve?.than?.(s, K);
+  P.truoc?.(s, K);
 
   if (cfg.pelt !== undefined) {
     // tấm da sói choàng vai: dải lông xám phủ hai vai và ngực trên, mép dưới tua lông răng cưa, nửa phải trong bóng, vệt lông sáng trên vai trái
@@ -5755,6 +5799,7 @@ function drawNpcSpriteTuLam(id) {
   }
 
   // Đầu: mặt, bóng cằm, tai
+  phan("dau");
   s.circle(18, 13, 6.4, SKIN);
   s.rect(11, 13, 1, 3, SKIN_D);
   s.rect(24, 13, 1, 3, SKIN_D);
@@ -6000,6 +6045,11 @@ function drawNpcSpriteTuLam(id) {
       s.set(ex, 13, 0xffffff);
     }
   }
+  if (P.nham)
+    for (const ex of [15, 20]) {
+      s.rect(ex, 13, 2, 1, SKIN);
+      s.rect(ex, 14, 2, 1, 0x241c18);
+    }
   if (!cfg.nu || cfg.gia) {
     s.set(14, 16, SKIN_D);
     s.set(22, 16, SKIN_D);
@@ -6048,6 +6098,7 @@ function drawNpcSpriteTuLam(id) {
     s.line(20, 18, 19, 23, hairD, 0.8);
   }
   s.rect(17, 17, 2, 1, cfg.nu ? 0xd06a6a : 0xb9725f);
+  phan("den");
   if (prop === "lantern") {
     // Đèn lồng treo ở đầu gậy, giữa đầu và gậy (vẽ sau mũ áo và tay áo): dây treo, nắp + đáy sẫm, thân vàng có lõi sáng, tua đỏ
     s.rect(28, 8, 1, 1, 0x3d2e28);
@@ -6059,10 +6110,12 @@ function drawNpcSpriteTuLam(id) {
     s.rect(28, 17, 1, 3, 0xc03030);
     s.rect(27, 17, 1, 2, 0xc03030);
   }
+  phan("than");
   cfg.ve?.cuoi?.(s, K);
+  P.cuoi?.(s, K);
 
-  outlineBody(s, OUT);
-  return s;
+  outlineBody(mat, OUT);
+  return mat;
 }
 
 /** Tờ so sánh TRƯỚC / SAU của một NPC (đứng yên, một khung): trái là hình đang dùng, phải là bản tự làm, mỗi bản trên nền cỏ và nền đất lát của trấn. Phóng `k` lần. */
@@ -14446,6 +14499,41 @@ if (tuLam >= 0) {
           co_goc: [f.w, f.h],
           so_khung: 1,
           ngay: "2026-12-24",
+        },
+      ],
+    };
+  }
+  // NPC nhiều khung CHỜ DUYỆT (#2864): đứng thở + động tác theo nghề, cạnh hình một khung đang dùng
+  for (const { id, v, dai, w, h, so } of theNpcDongTac(
+    drawNpcSpriteTuLam,
+    (rong, cao) => new Surface(rong, cao),
+  )) {
+    const goc = drawNpcSpriteTuLam(id);
+    fs.mkdirSync(path.join(dir, v.ma), { recursive: true });
+    fs.writeFileSync(path.join(dir, v.ma, "T.png"), dai.toPNG());
+    fs.writeFileSync(path.join(dir, v.ma, "hien-tai.png"), goc.toPNG());
+    manifest.ma[v.ma] = {
+      doi_tuong: `${v.ten}: đứng thở + ${v.nghe.ten.toLowerCase()}`,
+      nhom: "NPC",
+      hien_tai: {
+        anh: `${v.ma}/hien-tai.png`,
+        chu_thich: "hình đã duyệt đang dùng trong game, một khung đứng yên",
+        co_goc: [goc.w, goc.h],
+        so_khung: 1,
+      },
+      phuong_an: [
+        {
+          chu: "T",
+          ten: "nhiều khung",
+          anh: `${v.ma}/T.png`,
+          chu_thich: `khung gốc là hình đã duyệt; ${so / 2} khung đứng thở (chớp mắt) + ${so / 2} khung ${v.nghe.ten.toLowerCase()}`,
+          co_goc: [w, h],
+          so_khung: so,
+          dong_tac: [
+            { ten: "Đứng thở", khung: so / 2, ms: THO_MS, lap: true },
+            { ten: v.nghe.ten, khung: so / 2, ms: v.nghe.ms, lap: true },
+          ],
+          ngay: NPC_DT_NGAY,
         },
       ],
     };
