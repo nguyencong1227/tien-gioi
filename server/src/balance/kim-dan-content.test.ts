@@ -99,7 +99,7 @@ describe("nhịp tu luyện (mô hình simulate, có nội dung mới)", () => {
     const before = simulate(2);
     const after = withKimDan(() => simulate(2));
     expect(after.map((r) => r.minutes)).toEqual(before.map((r) => r.minutes));
-    expect(Math.round(after.at(-1)!.total)).toBe(166); // 167 -> 166 sau việc phụ Hồ Lâm Hải Trúc Cơ +100 exp (#2106 lát 1)
+    expect(Math.round(after.at(-1)!.total)).toBe(165); // 167 -> 166 (#2106 lát 1 việc phụ Hồ Lâm Hải Trúc Cơ +100 exp) -> 165 (#2106 lát 4 kỳ ngộ 'Tiếng gọi' exp 100)
     // Luyện Khí: 51 phút cộng dồn (bao gồm 3 việc phụ Lạc Hà #754 thưởng exp 25/30/35 = 90, trong trần 2,5 %)
     expect(Math.round(after.filter((r) => r.realm <= 1).at(-1)!.total)).toBe(51);
   });
