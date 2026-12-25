@@ -206,14 +206,18 @@ async function main() {
         "lớp CT rảnh",
         20000,
       );
-    /** Chờ sprite thứ `n` HIỆN (qua giờ trễ). */
-    const visibleSprites = (n: number) =>
-      T.waitFor(
-        `window.__scene.ctLayer.active.filter((it) => it.s.visible).length >= ${n}`,
-        `có ${n} sprite CT đang hiện`,
-        15000,
-      );
-
+    /**
+     * Chờ đủ `n` sprite HIỆN (qua giờ trễ) rồi NGỪNG vòng lặp Phaser ngay trong khung đó: hình chiêu chỉ sống vài trăm ms, máy chậm (một lõi) thì phát xong trước khi lệnh CDP kế
+     * (đọc trạng thái, chụp ảnh) tới. Đọc xong gọi `wake()`.
+     */
+    const visibleSprites = async (n: number) => {
+      const got = await ev(`new Promise((res) => { const t0 = performance.now(); const f = () => {
+        if (window.__scene.ctLayer.active.filter((it) => it.s.visible).length >= ${n}) { window.__scene.game.loop.sleep(); res(true); }
+        else if (performance.now() - t0 > 15000) res(false); else requestAnimationFrame(f);
+      }; requestAnimationFrame(f); })`);
+      must(got === true, `chờ có ${n} sprite CT đang hiện`);
+    };
+    const wake = () => ev(`window.__scene.game.loop.wake(); 1`);
     // ghi lại mọi lệnh gọi vào lớp CT (chẩn đoán khi đỏ)
     await ev(`(() => { const l = window.__scene.ctLayer; window.__ctlog = [];
       for (const n of ['onCast', 'onWarn']) { const o = l[n].bind(l); l[n] = (a) => { window.__ctlog.push([n, JSON.stringify(a)]); return o(a); }; }
@@ -256,6 +260,7 @@ async function main() {
       `độ sâu theo hàng y của trùm: ${s1.depth}`,
     );
     must(s1.key.startsWith("ct-ct_01"), `đúng tờ ct_01: ${s1.key}`);
+    await wake();
     ok(
       `hiện sau ${waited} ms, ở thân trùm, xoay ${s1.rot.toFixed(2)} rad, khung ${s1.frame}, độ sâu ${s1.depth.toFixed(1)}`,
     );
@@ -303,6 +308,7 @@ async function main() {
       s2.depth === -3.5,
       `nằm trên mặt đất (độ sâu ${s2.depth} = -3,5, trên vùng báo -4, dưới mọi thực thể)`,
     );
+    await wake();
     ok(`vẽ ở tâm warn (${Math.round(s2.x)}, ${Math.round(s2.y)}), độ sâu mặt đất`);
     await idle();
     // 2b. KHÔNG có warn (người ở mép tầm chỉ nhận bossCast)
@@ -366,6 +372,7 @@ async function main() {
     must(Math.abs(s3.x - p3.x) < 1.5 && Math.abs(s3.y - p3.y) < 1.5, "tâm vành = thân trùm");
     must(s3.scale === 2, `tờ vẽ nửa cỡ phóng x2: ${s3.scale}`);
     must(s3.depth === -3.5, "vành nằm trên mặt đất");
+    await wake();
     ok(`vành ở thân trùm, phóng x${s3.scale}`);
     await idle();
 
@@ -400,6 +407,7 @@ async function main() {
     );
     must(Math.abs(s4.rot - 0.3) < 1e-6, `lao: xoay theo hướng đòn ${s4.rot}`);
     must(s4.id === "ct_03", `lao: đúng tờ ct_03 (${s4.id})`);
+    await wake();
     ok("lao: hiện ở thân trùm, xoay theo hướng đòn");
     await idle();
 
@@ -419,6 +427,7 @@ async function main() {
     await visibleSprites(1);
     const a4 = (await snap())!;
     must(!!a4, "có sprite giáp đang phát");
+    await wake();
     // dời trùm ở MÁY CHỦ (cảnh nội suy theo máy chủ; sửa root phía cảnh sẽ bị đồng bộ ghi đè) giữa lúc phát: sprite phải theo
     mon.x = home.x + 90;
     mon.y = home.y - 20;
@@ -449,7 +458,7 @@ async function main() {
     await T.waitFor(
       `Math.abs(window.__scene.monsters.get(${ID}).root.x - ${home.x}) < 4`,
       "trùm về chỗ cũ trong cảnh",
-      8000,
+      30000,
     );
 
     // ---------------- Ca 5: mưa ----------------
@@ -493,6 +502,7 @@ async function main() {
         s5.some((s) => Math.abs(s.x - r.x) < 1.5 && Math.abs(s.y - r.y) < 1.5),
         `có vòng ở (${r.x},${r.y})`,
       );
+    await wake();
     ok("ba vòng mưa ở đúng ba tâm; warn sai bán kính bị bỏ");
     await idle();
 
