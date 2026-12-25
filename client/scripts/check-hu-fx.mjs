@@ -6,7 +6,7 @@
 //   - hình `ground` nằm DƯỚI hình khác và dưới 0 (dưới lớp báo trước đòn);
 //   - chiêu hình tức thời KHÔNG có tờ (`thanh_minh_phong_kinh`): không sprite nào, hạt vẫn phát;
 //   - đông người: 14 người khác cùng tung chiêu chỉ phát tối đa `HU_OTHERS_MAX[bậc]` hình (Thấp 2, Cao 10), phần còn lại tính `limited` và vẫn có hạt; chiêu của MÌNH sau đó vẫn phát;
-//   - bậc Thấp: kho giữ tối đa 2 tờ dù xin 3 tờ khác nhau;
+//   - bậc Thấp: kho giữ tối đa 2 tờ dù xin 3 tờ khác nhau, và tờ của người khác KHÔNG gỡ / không đòi nạp khi kho đã đầy tờ ưu tiên của mình;
 //   - giảm chuyển động (`tg_reduced_motion=1`): không sprite, `limited` tăng, hạt vẫn phát;
 //   - không lỗi JS trên trang. Có thể chụp ảnh: `--shots <thư mục>`.
 // Phục vụ `client/dist` bằng máy chủ tĩnh của script: chạy `npm run build -w client` trước.
@@ -65,6 +65,19 @@ const SHOTS = argOf("--shots", "");
 const CONE = ["hoa_van_kiem", "cone"];
 const GROUND = ["cuu_cung_khon_sat", "ground"];
 const THREE = ["hoa_van_kiem", "ung_trao", "bon_thach_quyen"];
+/** Ứng viên cho ca "người khác dùng chiêu CHƯA nạp" (có tờ HU; lọc động những chiêu thanh chiêu mock đã tải sẵn). */
+const CHUA_NAP = [
+  "huyen_bang_chi",
+  "kim_chung_trao",
+  "bich_thuy_hoi_xuan",
+  "phieu_phong_bo",
+  "thanh_tung_phi_cham",
+  "lac_tuyet_phan_phi",
+  "me_tung_bo",
+  "ung_trao",
+  "bon_thach_quyen",
+  "trong_nhac_tram",
+];
 /** Chiêu hình tức thời KHÔNG có tờ HU (đối chứng: chỉ hạt). */
 const NO_SHEET = "thanh_minh_phong_kinh";
 /** Khớp `HU_OTHERS_MAX` (hu-fx.ts) và `HU_STORE_CAP_BY_TIER` (hu-store.ts); test đơn vị của hai tệp đó canh số gốc. */
@@ -303,6 +316,50 @@ try {
     );
     await shot(`${q}-dong-nguoi`);
     await settle();
+
+    {
+      // người khác dùng ba chiêu CHƯA nạp: bậc Thấp (kho 2 tờ, đang đầy tờ ưu tiên của mình) TỪ CHỐI nạp, hai tờ của mình còn nguyên; bậc Cao còn chỗ nên nạp đủ (A góp ý ở #2918)
+      const truoc = JSON.parse(
+        await evalJs(`JSON.stringify({ loads: window.__scene.huTex.stats().loads,
+          cone: Boolean(window.__scene.huTex.get("hoa_van_kiem")), ground: Boolean(window.__scene.huTex.get("cuu_cung_khon_sat")) })`),
+      );
+      // ba chiêu có tờ mà CHƯA nạp (thanh chiêu của người chơi mock đã tải sẵn một số chiêu nên chọn động)
+      const chuaNap = JSON.parse(
+        await evalJs(`JSON.stringify(${JSON.stringify(CHUA_NAP)}.filter((id) =>
+          window.__scene.huTex.hasSheet(id) && !window.__scene.huTex.get(id)).slice(0, 3))`),
+      );
+      check(chuaNap.length === 3, `có đủ 3 chiêu có tờ mà chưa nạp để thử (${chuaNap.join(", ")})`);
+      const la = await burst(
+        chuaNap.map((skill, i) => ({
+          skill,
+          by: `mock-bot-${i + 1}`,
+        })),
+      );
+      check(
+        la.played === 0 && la.notReady === 3 && la.admitted >= 1,
+        `người khác dùng 3 chiêu chưa nạp: lần đầu chỉ hạt (played ${la.played}, notReady ${la.notReady}, hạt ${la.admitted})`,
+      );
+      if (q === "low") {
+        await frames(40);
+        const sau = JSON.parse(
+          await evalJs(`JSON.stringify({ loads: window.__scene.huTex.stats().loads,
+            cone: Boolean(window.__scene.huTex.get("hoa_van_kiem")), ground: Boolean(window.__scene.huTex.get("cuu_cung_khon_sat")) })`),
+        );
+        check(
+          sau.loads === truoc.loads && truoc.cone && truoc.ground && sau.cone && sau.ground,
+          `bậc Thấp: kho đầy tờ của mình nên KHÔNG nạp tờ của người khác (nạp ${truoc.loads} -> ${sau.loads}), hai tờ của mình còn nguyên`,
+        );
+      } else {
+        check(
+          await until(
+            () => evalJs(`window.__scene.huTex.stats().loads >= ${truoc.loads + 3}`),
+            30000,
+          ),
+          "bậc Cao: còn chỗ nên tờ của người khác vẫn được nạp (3 tờ mới)",
+        );
+      }
+      await settle();
+    }
 
     if (q === "high") {
       // như đổi bản đồ: kho bị dọn, lần dùng ĐẦU chỉ có hạt (tờ chưa nạp), nạp xong thì lần SAU có hình với khoá texture MỚI
