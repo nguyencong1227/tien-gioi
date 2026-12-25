@@ -103,6 +103,15 @@ describe("dấu nhiệm vụ và quầng: nạp tờ", () => {
     expect(markKey(g.scene, haloArt(0))).toBeNull();
   });
 
+  it("đổi từ bậc Thấp lên bậc cao: chỉ nạp thêm năm quầng, hai dấu dùng tiếp tờ đang có", async () => {
+    const g = gia();
+    await loadMarkSheets(g.scene, true, () => true);
+    await loadMarkSheets(g.scene, false, () => true);
+    expect(g.tex.size).toBe(7);
+    expect(markKey(g.scene, QUEST_ART["?"])).toBe("dau:vt-09:thap");
+    expect(markKey(g.scene, haloArt(4))).toBe("dau:vt-14");
+  });
+
   it("một tờ lỗi mạng không chặn các tờ khác; cảnh đã đóng thì không dựng gì", async () => {
     const g = gia("vt-12");
     await loadMarkSheets(g.scene, false, () => true);
