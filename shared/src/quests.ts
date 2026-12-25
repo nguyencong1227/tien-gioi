@@ -1882,6 +1882,37 @@ export const QUESTS: QuestDef[] = [
       ],
     },
   },
+  // Việc phụ sứ giả Kim Cương Tự (Huệ Nghiêm, mục 83 #2036 lô ii): điểm đến tông môn nguồn ở Hương Hỏa Trạm (Ma Xà Hoang).
+  // Sứ giả dạy đồ đệ trừ ma hộ biên, nên việc phụ là tẩy uế xà miếu — thưởng exp sàn + đan có sẵn, KHÔNG thưởng kinh quyển / trang bị mới (ràng buộc #2036).
+  // Monster / vật phẩm sinh ở Ma Xà Hoang; exp ở SÀN 2 % Kim Đan (960 = ceil(2 % thanh bậc nhận)), dưới trần side 8 % (#2641) và tổng 1-lần 16,5 %; đo thật kim-dan-world.test.ts / quest-reward.test.ts.
+  // LƯU (#2820, A 25/12): mốc Kim Đan >= 3,8 giờ (mục 30) bị việc phụ đẩy XUỐNG — hai việc phụ (tổng 2064) ở SÀN 2 % vẫn cho mô hình 3,7899 giờ (< 3,8). A chốt KHÔNG hạ mốc / KHÔNG nới sàn: LÔ NÀY CHỈ giữ MỘT việc phụ (trừ `hx_tru_huyen_lan`, để lô sau), còn `hx_tay_ue_xa_mieu` (exp 960) → mô hình ~3,815h (>= 3,8). Sàn 2 % / mốc 3,8 / mô hình giữ nguyên.
+  // LƯU (#2820, A 15:22): bước collect từng là `vay_mang` — KHÔNG loài Ma Xà Hoang rơi nó (chỉ `mang`/`yeu_vuong`), việc KHÔNG làm được tại chỗ. Đổi sang `xa_thue` (Xà Thuế, xác rắn lột): rơi 0,4 từ `thanh_lan_mang`/`xa_tram` (đều có `monsterCapOf > 0` ở Ma Xà Hoang). Kim-cuong-sidequests.test.ts canh: mọi collect rơi từ ít nhất một loài sinh ở bản đồ người giao.
+  // Sứ giả + việc phụ là MỘT đơn vị (npcs.ts `hue_nghiem` thoại dòng 3 hứa thưởng) — dựng cùng lúc.
+  {
+    id: "hx_tay_ue_xa_mieu",
+    title: "Tẩy uế xà miếu",
+    giver: "hue_nghiem",
+    desc: "Việc phụ (không bắt buộc): Xà miếu trước trạm nhiễm ma khí, hương tàn lạnh. Thu sáu xác rắn lột ngươi kiếm được, ta tẩy uế miếu cho làng yên.",
+    steps: [{ kind: "collect", itemId: "xa_thue", count: 6 }],
+    rewards: {
+      exp: 960,
+      items: [{ itemId: "hoi_huyet_dan", qty: 3 }],
+    },
+    minRealm: { realm: 3, tier: 0 },
+    talk: {
+      offer: [
+        "Xà miếu trước trạm xưa là nơi làng cúng tế, nay ma khí đọng lại, hương tàn lạnh. Dẹp ma trước, rồi mới tế được.",
+        "Xác rắn lột là vật tẩy uế tốt. Giết sáu con Xà ở bãi, nhặt sáu xác lột về, ta làm lễ sạch miếu cho làng yên.",
+      ],
+      progress: [
+        "Xác lột tươi nhất là xác vừa rụng, còn nguyên hình. Thu đủ sáu, đừng lấy xác khô nát.",
+      ],
+      complete: [
+        "Ma khí tan, hương lại thơm. Làng sẽ ngủ yên đêm nay — ngươi làm việc thật cẩn thận, thí chủ.",
+        "Bãi vẫn còn một con rắn lớn hơn cả đàn, Huyền Lân Xà Quân, đầu đàn. Nó làm tổ gần miếu. Muốn làng thật yên thì hãy tìm trừ nó.",
+      ],
+    },
+  },
 
   // ---------- Việc phụ Lạc Hà (Luyện Khí, D6 #754): mỗi NPC một việc, một tầng, KHÔNG thuộc chuỗi chính ----------
   // Việc phụ KHÔNG bắt buộc: thưởng cho công sức săn quái thêm. exp nhỏ (đã trên sàn 2 %; trần việc phụ 4 % tổng thanh Luyện Khí, xem kim-dan-world.test.ts),

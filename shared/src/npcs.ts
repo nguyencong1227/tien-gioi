@@ -888,10 +888,10 @@ export const NPCS: NpcDef[] = [
     ],
     color: 0x8a5a3a,
   },
-  // Hương Hỏa Trạm (Ma Xà Hoang, #2036 lô 2; A chốt (b) Kim Cương Tự ở Ma Xà Hoang, 23/12): hai NPC trạm — CHỈ lời thoại + móc truyện, KHÔNG việc phụ / exp (chờ trần Kim Đan nới).
-  // Tâm trấn (2048, 3136, r 160) là điểm HỒI SINH: không đặt đè, đứng ô đi được trong trấn (`circleBlocked` bán kính 14), cách tâm 128 / 91 px (> 48), cách nhau 90 px (> 64) — toạ độ quét lưới quanh townPx.
-  // Lời thoại viết lại từ sổ lore Kim Cương Tự `docs/SO_LORE_DOT_4.md` mục 6 (Huệ Nghiêm / Thích Không Thiền Sư / bia tổ sư / trừ tà) + lore Xà tộc, KHÔNG chữ Hán. Sứ giả Huệ Nghiêm + việc phụ để lát sau (soạn sẵn ở nhánh, chưa mở PR).
-  // CHỈ lời thoại: KHÔNG hứa thưởng / đổi đồ / việc phụ (NPC này chưa có shop / quest — A review #2462). Huệ Nghiêm CHƯA đặt trong game → thoại nhắc ngài viết "chưa tới / đi vắng"; KHI lô ii thêm `hue_nghiem` PHẢI sửa lại 2 dòng đó (trạm trưởng dòng 4 + giữ miếu dòng 5) thành "đã tới".
+  // Hương Hỏa Trạm (Ma Xà Hoang, #2036 lô 2; A chốt (b) Kim Cương Tự ở Ma Xà Hoang, 23/12): hai NPC trạm + sứ giả Huệ Nghiêm (lô ii).
+  // Tâm trấn (2048, 3136, r 160) là điểm HỒI SINH: không đặt đè, đứng ô đi được trong trấn (`circleBlocked` bán kính 14), cách tâm > 48, cách NPC khác > 64 — toạ độ quét lưới quanh townPx.
+  // Lời thoại viết lại từ sổ lore Kim Cương Tự `docs/SO_LORE_DOT_4.md` mục 6 (Huệ Nghiêm / Thích Không Thiền Sư / bia tổ sư / trừ tà) + lore Xà tộc, KHÔNG chữ Hán.
+  // CHỈ lời thoại + móc truyện: KHÔNG hứa thưởng / đổi đồ (NPC trạm KHÔNG có shop / quest — A review #2462). Khi lô ii thêm sứ giả `hue_nghiem` (dưới), thoại nhắc ngài ở đây đã "tới đóng trạm" (trước là "chưa thấy bóng / chờ tới").
   {
     id: "huong_hoa_tram_truong",
     mapId: MA_XA_HOANG_ID,
@@ -904,7 +904,7 @@ export const NPCS: NpcDef[] = [
       "Hương Hỏa Trạm là chốt cuối trước khi vào bãi Ma Xà. Vào rồi thì bám theo đường đất; lạc khỏi vòng đèn là gặp rắn.",
       "Xà tộc thờ rắn làm thần, đốt miếu thì chúng kéo cả bầy tới. Ta đóng ở đây là để chúng nhớ: còn người không sợ mùi hương khói của chúng.",
       "Thanh Lân Mãng gồng rồi lao — thấy nó ngẩng đầu thì lùi. Ma Xà Thủ vảy đen, đòn nặng, đừng để nó quấn tới.",
-      "Kim Cương Tự đồn tin sẽ sai sư phụ tới trấn thủ biên này — đến nay vẫn chưa thấy bóng. Thí chủ muốn quy y trừ tà, cứ đợi; ta chỉ giữ trạm, không dạy quyền.",
+      "May thay Kim Cương Tự đã sai Huệ Nghiêm sư phụ tới trấn thủ biên này. Thí chủ muốn quy y trừ tà, cứ tìm ngài ở trạm; ta chỉ giữ trạm, không dạy quyền.",
       "Kẻ vào bãi rồi sống sót nguyên vẹn trở ra đã là chuyện hiếm. Qua được một đêm ở đây mà còn đứng thẳng, đó đã đủ với kẻ thường.",
     ],
     color: 0x8a6a3a,
@@ -922,9 +922,28 @@ export const NPCS: NpcDef[] = [
       "Sau miếu có bia tổ sư. Dòng cuối bia đã bị đục đi — người ta nói khắc lại hai lần. Ta chỉ quét bụi, không dám đọc.",
       "Phật pháp không phải để nói, là để trừ. Các sư phụ ở đây ít nói, chỉ xách thiền trượng ra bãi rắn khi mùi hương hoá đen.",
       "Kẻ ăn hương hỏa là kẻ cướp. Thí chủ đến miếu vì Phật hay vì chùa, tự biết trong lòng; ta giữ bia, chẳng hỏi.",
-      "Chờ sư phụ Kim Cương Tự nào đó tới thì miếu này mới đông. Có chuyện gì nặng, thí chủ tự liệu — ta một người giữ miếu, chỉ biết thắp hương.",
+      "Sư phụ Huệ Nghiêm Kim Cương Tự đã tới đóng ở trạm, miếu này mới đông. Có chuyện gì nặng, thí chủ tự liệu — ta một người giữ miếu, chỉ biết thắp hương.",
     ],
     color: 0x6a6a5a,
+  },
+  // Sứ giả Kim Cương Tự (Viêm Quốc, điểm đến phía nam, mục 83 #2036 lô ii): phương trượng Huệ Nghiêm đóng ở Hương Hỏa Trạm — Ma Xà Hoang là biên ải Viêm Quốc hợp địa lý + cảnh giới Kim Đan.
+  // Nguồn: `content/npc/su_mon.yaml` `npc.hue_nghiem` (loi_gap: "Kẻ ăn hương hỏa là kẻ cướp. Thí chủ đến đây vì Phật hay vì chùa?") + `npc.hue_chan` (giọng trừ ma "Phật pháp không phải để nói, là để trừ"); tên + giọng viết lại Tiên Giới, KHÔNG chữ Hán.
+  // Đứng nam-đông tâm trấn (2144, 3232) ~136 px (trong bán kính trấn 160, KHÔNG đè điểm hồi sinh), cách Trầm Thạch 244 / Chu Bảo 226 px (> 64), ô đi được (`data-integrity.test.ts` / `ma-xa-hoang.test.ts` giữ).
+  // Sứ giả + việc phụ (`hx_tay_ue_xa_mieu` trong quests.ts; `hx_tru_huyen_lan` để lô sau theo #2820 A chốt) là MỘT đơn vị: thoại dòng 3 hứa thưởng → dựng cùng lúc, đừng đặt sứ giả không việc phụ.
+  {
+    id: "hue_nghiem",
+    mapId: MA_XA_HOANG_ID,
+    name: "Huệ Nghiêm",
+    title: "Sứ giả Kim Cương",
+    x: 2144,
+    y: 3232,
+    dialog: [
+      "Ta Huệ Nghiêm, sứ giả Kim Cương Tự. Đại tự sai ta đóng ở đây quan sát biên sự — thí chủ đến vì Phật hay vì chùa, cứ nói thật.",
+      "Kim Cương Tự đứng đầu Viêm Quốc, hệ kim và thổ, trừ ma hộ nước bao đời. Ngươi muốn quy y? Được, nhưng đi đâu làm gì, ta phải biết.",
+      "Biên ải ngoài kia ma khí nặng. Hạ yêu thú, mang nguyên liệu về, ta nhìn được năng lực thật. Làm tròn thì ta có phần thưởng cho ngươi.",
+      "Phật pháp không phải để nói, là để trừ. Ngươi lập uy ở đây, ta dẫn ngươi gặp bậc cao hơn tự môn.",
+    ],
+    color: 0xc9a227,
   },
   // Thính Kinh Trạm (Linh Viên Sơn, #2499): hai NPC trạm, CHỈ lời thoại + móc truyện, KHÔNG việc phụ / cửa hàng / rèn (trần việc phụ Hóa Thần hết chỗ, #2496) nên thoại không hứa thưởng hay dịch vụ.
   // Tên tự đặt; lời thoại viết lại từ sổ lore Viên tộc `docs/SO_LORE_YEU_TOC.md` mục 5. Đứng trong trấn, không đè điểm hồi sinh (kiểm ở `thinh-kinh-tram.test.ts`).

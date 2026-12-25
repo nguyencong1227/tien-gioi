@@ -18880,6 +18880,26 @@
         "h": 42
       }
     },
+    "npc-hue_nghiem": {
+      "frame": {
+        "x": 686,
+        "y": 1032,
+        "w": 36,
+        "h": 42
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 36,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 36,
+        "h": 42
+      }
+    },
     "item-hoi_huyet_dan": {
       "frame": {
         "x": 686,
