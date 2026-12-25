@@ -10,7 +10,7 @@
 
 ## Đã vào mã (#2003, mục 98.2)
 
-`hat_phat_quan`, `acc_ngoc_boi` (nguồn `start`, để màn tạo nhân vật có cái chọn; hai mục sau trước đây đề xuất bán 1200) và `hat_thien_phong`, `acc_quan_uy`, `acc_giao_hoan`, `acc_chi_hong` (thành tựu). Các bảng dưới giữ làm tham chiếu. **Còn chờ:** mọi mục `shop` cần NPC bán (`cosmeticViolations`), mà hai NPC (thẻ `NT-01`, `NT-02`) chưa được tick; y phục / áo choàng / ngoại hình vũ khí shop và `boots_*` chưa có hình lớp. Hài mã 1 có hình nhưng trùng hài mặc định nên không đưa làm mục khởi đầu.
+`hat_phat_quan`, `acc_ngoc_boi` (nguồn `start`, để màn tạo nhân vật có cái chọn; hai mục sau trước đây đề xuất bán 1200) và `hat_thien_phong`, `acc_quan_uy`, `acc_giao_hoan`, `acc_chi_hong` (thành tựu). Các bảng dưới giữ làm tham chiếu. Hai NPC (thẻ `NT-01`, `NT-02`, tick 25/12) đã vào `NPCS` + `COSMETIC_NPCS`, cùng bốn mục shop `hat_toa_la`, `hat_ngoc_nghi`, `acc_dai_lua`, `acc_mat_nac` (lời thoại đã sửa cho khớp hàng bán; Cầm Tú đứng ở `TOWN_PX` +45, +175 để không sát Dạ Giang). **Còn chờ:** y phục / áo choàng / ngoại hình vũ khí shop và `boots_*` (hình chưa được tick / chưa vào gói). Hài mã 1 có hình nhưng trùng hài mặc định nên không đưa làm mục khởi đầu.
 
 ## Quy ước dữ liệu
 
