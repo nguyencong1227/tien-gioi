@@ -5,16 +5,26 @@ import { RAMP } from "./layers.mjs";
 const { HAIR, LIP, MAIN, SUB, GOLD, WHITE, GRIP } = RAMP;
 const du = (n, m) => ((n % m) + m) % m;
 
-/** Hình ký tự 17 cột dựng trên đỉnh đầu (h tóc, s màu dây, S màu dây tối, g vàng, G vàng tối, w trắng); hàng cuối nằm ở `v` bán kính đầu, nhìn sau lưng thì lật gương. */
-function dungTrenDau(k, dir, hinh, v, d) {
+/** Hình ký tự 17 cột dựng trên đỉnh đầu (h tóc, s màu dây, S màu dây tối, g vàng, G vàng tối, w trắng, k mắt sẫm); hàng cuối nằm ở `v` bán kính đầu, nhìn sau lưng thì lật gương. */
+function dungTrenDau(k, dir, hinh, v, d, giu) {
   const cao = hinh.length;
-  const B = { h: [HAIR, 1], s: [SUB, 0], S: [SUB, 1], g: [GOLD, 0], G: [GOLD, 1], w: [WHITE, 0] };
+  const B = {
+    h: [HAIR, 1],
+    s: [SUB, 0],
+    S: [SUB, 1],
+    g: [GOLD, 0],
+    G: [GOLD, 1],
+    w: [WHITE, 0],
+    k: [GRIP, 3],
+  };
   const y0 = Math.max(1, Math.round(k.T.oy + v * k.R) - cao + 1);
+  // `giu`: hình có đầu đuôi (con chim) thì hướng nào cũng quay về bên phải, cùng phía với mặt người ở góc nghiêng
+  const lat = dir === "up" && !giu;
   const lui = dir === "right" ? -1 : 0;
   hinh.forEach((h, j) =>
     [...h].forEach((c, i) => {
       if (!B[c]) return;
-      const x = Math.round(k.T.ox) + (dir === "up" ? 8 - i : i - 8) + lui;
+      const x = Math.round(k.T.ox) + (lat ? 8 - i : i - 8) + lui;
       // tóc mọc thêm dùng cùng mã phần với mái tóc để không có nét mực ngăn đôi
       if (c === "h" && k.L.at(x, y0 + j) === HAIR) return;
       k.L.put(x, y0 + j, ...B[c], c === "h" ? (dir === "up" ? 23 : 24) : 26, d + (c === "h" ? 0 : 0.2)); // prettier-ignore
@@ -22,13 +32,13 @@ function dungTrenDau(k, dir, hinh, v, d) {
   );
 }
 /** Kiểu tóc có hình dựng trên đỉnh: `tua` = chấm buông hai bên má. */
-const kieu = (hinh, v) => ({
+const kieu = (hinh, v, giu) => ({
   bui: null,
   sau(k, dir) {
-    if (dir === "up") dungTrenDau(k, dir, hinh, v, 2);
+    if (dir === "up") dungTrenDau(k, dir, hinh, v, 2, giu);
   },
   truoc(k, dir) {
-    if (dir !== "up") dungTrenDau(k, dir, hinh, v, 3);
+    if (dir !== "up") dungTrenDau(k, dir, hinh, v, 3, giu);
   },
 });
 
@@ -44,15 +54,15 @@ const GAC = [
   "..hhhhhhhhhhhhh..",
 ];
 const PHUONG = [
-  "........s........",
-  "gg.....sSs.....gg",
-  "ggg....ggg....ggg",
-  "gGgg...gwg...ggGg",
-  "ggGgg..ggg..ggGgg",
-  ".ggGggggggggggGg.",
-  "..gsGggSSSggGsg..",
-  "...gggsSwSsggg...",
-  ".....gggggggg....",
+  "..sss.......s.s..",
+  "sssSSs.....gggs..",
+  "sSsSgSs....ggkgg.",
+  "sgSSsSSs...ggggGG",
+  "..ssSSsSs..ggg...",
+  "sss.sSSsgggggg...",
+  "gSSssggggsssGg...",
+  ".ssSgggSSSSGg....",
+  "....gggggggg.....",
 ];
 const TRUC = [
   "............sss..",
@@ -85,7 +95,7 @@ export const TOC_LO_13 = {
   // búi thắt vòng vàng, cài một cành trúc lá màu dây xoè lệch
   70: { ten: "trúc diệp kế", cho: "nam", dai: 1.1, rong: 0.85, mai: "vuot", mai_ben: 0.8, ...kieu(TRUC, -0.6) }, // prettier-ignore
   // mũ phượng vàng dang cánh ngang trán, mào và ngực nạm màu dây; tóc dài
-  71: { ten: "phượng quan", cho: "nu", dai: 2.6, rong: 1.0, mai: "ngoi", mai_ben: 1.6, ...kieu(PHUONG, -0.68) }, // prettier-ignore
+  71: { ten: "phượng quan", cho: "nu", dai: 2.6, rong: 1.0, mai: "ngoi", mai_ben: 1.6, ...kieu(PHUONG, -0.68, true) }, // prettier-ignore
   // tóc vấn thành đôi tai thỏ dài, một tai gập, lòng tai màu dây
   72: { ten: "thỏ nhĩ kế", cho: "nu", dai: 1.4, rong: 1.0, mai: "thua", mai_ben: 1.3, ...kieu(THO, -0.6) }, // prettier-ignore
 };
@@ -100,19 +110,19 @@ export const MAT_LO_13 = {
     duoi: 0,
     mo: 1,
     moi: [],
-    // mặt nạ thép che từ mũi xuống cằm: mép trên sáng, khe thở dọc sẫm
+    // mặt nạ thép nửa dưới: mép trên viền vàng vạt chéo từ sống mũi xuống má, gờ mũi sáng, hai khe thở ngang, dừng ở cằm
     them(c) {
-      const tren = c.day + 1;
-      for (let v = tren; v < c.my + 5; v++) {
+      const day = c.my + 3;
+      for (let v = c.day; v < day; v++) {
         const w = c.nua(v);
         for (let x = Math.floor(c.ox - w); x <= c.ox + w; x++) {
-          const khe = v > tren && v < c.my + 2 && du(Math.round(x - c.ox), 3) === 0;
-          c.cham(
-            x,
-            v,
-            khe ? HAIR : WHITE,
-            khe || Math.abs(x + 0.5 - c.ox) > 1 ? (v === tren ? 2 : 3) : 2,
-          );
+          const a = Math.abs(x + 0.5 - c.ox);
+          // chỉ gờ mũi lên tới hàng dưới của mắt; hai má bắt đầu dưới mắt để góc chéo không che mắt xa
+          const mep = v - c.day - (a < 1 ? 0 : 1 + Math.floor(a / 3.4));
+          if (mep < 0) continue;
+          const khe = a > 1 && a < 3.2 && v === c.my + 1;
+          if (mep === 0) c.cham(x, v, GOLD, a < 1 ? 0 : 1);
+          else c.cham(x, v, WHITE, khe ? 3 : a < 1 && mep < 3 ? 1 : v === day - 1 ? 3 : 2);
         }
       }
     },
@@ -352,12 +362,13 @@ export const KIEM_LO_13 = {
     chan: "ngan",
     mau_chan: SUB,
     tua: SUB,
-    hinh({ t, s, v, dai }) {
-      const a = Math.abs(s);
-      const w = v > 0.82 ? 2.6 * Math.sqrt(Math.max(0, (1 - v) / 0.18)) : 2.6;
-      if (a < w) return a < 0.8 && v < 0.75 ? [SUB, 1] : [MAIN, s < 0 ? 0 : 1];
-      const p = du(t, dai / 3) / (dai / 3);
-      return v > 0.06 && v < 0.84 && a < 2.6 + 3.6 * (1 - p) ? [WHITE, 0] : null;
+    hinh({ s, v }) {
+      // sống lưỡi liền, ba răng to vát một chiều ở MỘT mép (răng dưới ba điểm bị viền mực nuốt mất màu)
+      const thu = v > 0.86 ? Math.sqrt(Math.max(0, (1 - v) / 0.14)) : 1;
+      if (s < 0.6 && s > -3.4 * thu) return s < -1.4 || v > 0.8 ? [MAIN, 0] : [SUB, 1];
+      if (s < 0 || v < 0 || v > 0.99) return null;
+      const p = (v * 3) % 1;
+      return s < 0.6 + 5 * (1 - p) ? [WHITE, 0] : null;
     },
   },
 };

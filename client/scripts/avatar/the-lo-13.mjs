@@ -26,11 +26,11 @@ const TA = {
   toc: {
     69: "hai nhánh gạc hươu vàng dựng hai bên đỉnh đầu, dây màu buộc ngang chân gạc",
     70: "búi thắt vòng vàng, cài cành trúc lá màu dây xoè lệch",
-    71: "mũ phượng vàng dang cánh ngang trán, mào và ngực màu dây, tóc dài",
+    71: "chim phượng vàng đậu trên búi tóc: đầu có mào, đuôi lông dài màu dây vểnh cao, tóc dài",
     72: "tóc vấn thành đôi tai thỏ dài, một tai gập, lòng tai màu dây",
   },
   mat: {
-    67: "mặt nạ thép che từ mũi xuống cằm, khe thở dọc",
+    67: "mặt nạ thép nửa dưới viền vàng vạt chéo từ sống mũi, khe thở ngang",
     68: "mắt lim dim, bong bóng ngủ phồng ở cánh mũi",
     69: "nửa mặt đánh phấn trắng có vệt sẫm dưới mắt, nửa kia để trần",
     70: "ấn kiếm son nhỏ giữa trán, chắn vàng, đuôi mắt kẻ son",
@@ -45,7 +45,7 @@ const TA = {
     56: "cần trúc có đốt, đầu cần treo một con cá",
     57: "chảo sắt cán gỗ, trong lòng có quả trứng ốp la",
     58: "củ nhân sâm có rễ tay rễ chân, lá xanh ở gốc",
-    59: "lưỡi cưa cá mập, răng trắng nhọn hai mép",
+    59: "lưỡi cưa cá mập, sống liền, ba răng trắng to ở một mép",
   },
 };
 export function theLo13() {
