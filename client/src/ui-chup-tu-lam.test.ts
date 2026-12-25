@@ -207,6 +207,20 @@ describe("ảnh chụp giao diện tự làm trên trang duyệt", () => {
         ...goc.subarray(i * 3, i * 3 + 3),
         255,
       ]);
-    expect(() => decodePNG(png(3))).toThrow(/RGBA/);
+    expect(() => decodePNG(png(0))).toThrow(/RGBA/); // xám: chưa hỗ trợ
+    expect(() => decodePNG(png(3))).toThrow(/PLTE/); // bảng màu mà thiếu bảng
+    // bảng màu 2 x 1: mục 0 trong suốt (tRNS), mục 1 không có trong tRNS nên đặc
+    const ihdr = Buffer.from([0, 0, 0, 2, 0, 0, 0, 1, 8, 3, 0, 0, 0]);
+    const bang = decodePNG(
+      Buffer.concat([
+        Buffer.alloc(8),
+        chunk("IHDR", ihdr),
+        chunk("PLTE", Buffer.from([0, 0, 0, 17, 34, 51])),
+        chunk("tRNS", Buffer.from([0])),
+        chunk("IDAT", zlib.deflateSync(Buffer.from([0, 1, 0]))),
+        chunk("IEND", Buffer.alloc(0)),
+      ]),
+    );
+    expect([...bang.data]).toEqual([17, 34, 51, 255, 0, 0, 0, 0]);
   });
 });

@@ -2,7 +2,7 @@
 
 Quy tắc của người dùng: chiêu ở cấp càng cao, hoặc học được ở tu vi càng cao, thì càng hào nhoáng. Tài liệu này là hợp đồng giữa A (dữ liệu, tin nhắn), B (lớp hiệu ứng, #2840) và I (hình). Số dưới đây là **số khởi điểm**: đo rồi chỉnh, giữ nguyên thứ tự tăng dần.
 
-Làm SAU khi 93 hình HU đã vào game (#2840).
+Làm SAU khi 93 hình HU đã vào game (#2840). **Tiến độ (25/12):** lát 1 `spectacleOf` (#2928) và lát 2 nối vào đường dùng chiêu (#2945: cỡ hạt theo bậc + tầng, rung màn bậc 4 trở lên, chỉ chiêu của mình) ĐÃ vào `main`. Còn lát 3: các lớp hình (quầng, vành, dư ảnh, trận, chớp, đáp đòn), chờ người dùng duyệt thẻ `BC-01..10`.
 
 ## 1. Bậc theo cảnh giới học
 
@@ -18,7 +18,7 @@ Bậc chỉ suy từ `SkillDef.reqRealm`, không thêm trường dữ liệu. S�
 
 ## 2. Thông số mỗi bậc
 
-| Bậc | Cỡ hạt / hình | Lớp | Hạt tối đa: Thấp / Vừa / Cao trở lên | Ánh sáng | Dư ảnh | Rung màn (chỉ chiêu của mình) |
+| Bậc | Cỡ hạt / hình | Lớp | Hạt tối đa của các LỚP MỚI: Thấp / Vừa / Cao trở lên | Ánh sáng | Dư ảnh | Rung màn (chỉ chiêu của mình) |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 1,00 | hạt | 6 / 10 / 12 | không | không | không |
 | 2 | 1,10 | hạt + quầng | 8 / 14 / 18 | quầng nhỏ | không | không |
@@ -26,11 +26,13 @@ Bậc chỉ suy từ `SkillDef.reqRealm`, không thêm trường dữ liệu. S�
 | 4 | 1,40 | hạt + quầng + vành + hoa văn trận | 14 / 28 / 36 | chớp tại chỗ | 2 | 120 ms, 0,002 |
 | 5 | 1,60 | như bậc 4 + lớp đáp đòn thứ hai | 18 / 38 / 48 | chớp tại chỗ lớn | 3 | 200 ms, 0,004 |
 
+**Nghĩa của cột "Hạt tối đa" (A chốt ở #2945, 25/12):** là TRẦN số hạt do các LỚP MỚI của thang sinh ra (quầng, vành, dư ảnh, hoa văn trận, chớp, đáp đòn), không phải số hạt của cả lần dùng chiêu. Hạt của công thức hiện có (mỗi điểm phát một emitter, một lần dùng chiêu phát tới ~60 hạt ở bậc Cao và 10 ở bậc Thấp) GIỮ NGUYÊN và KHÔNG nhân thêm hệ số bậc; chỉ cỡ hạt (cột "Cỡ hạt / hình") và rung màn đã áp lên hạt hiện có. Mọi lớp mới vẫn đi qua `FxBudget` và bỏ lớp phụ trước khi thiếu ngân sách (mục 4).
+
 ## 3. Cấp chiêu (tầng 1-6)
 
 Cấp cộng thêm TRONG bậc, không nhảy bậc: cỡ x (1 + 0,04 x (tầng - 1)), số hạt x (1 + 0,08 x (tầng - 1)), làm tròn xuống. Từ tầng 4 thêm một vành quanh người dùng.
 
-Tin `fx` `cast` hiện không mang tầng, nên người khác không thấy được cấp. Cần thêm trường TUỲ CHỌN `lv?: number` (1..`SKILL_TIER_MAX`) vào `FxMsg` `cast`: PR riêng chỉ sửa `shared/`, tương thích ngược (không tăng `PROTOCOL_VERSION`), sau đó server điền ở `systems/cast.ts`. Client coi thiếu / hỏng là 1 và kẹp vào khoảng.
+Tin `fx` `cast` mang tầng ở trường TUỲ CHỌN `lv?: number` (1..`SKILL_TIER_MAX`; ĐÃ CÓ từ #2887 / #2898 / #2899, tương thích ngược, không tăng `PROTOCOL_VERSION`, server điền ở `systems/cast.ts`). Client (`spectacleLevelOf`, `client/src/gfx/fx/spectacle.ts`) coi thiếu / hỏng (không phải số nguyên hữu hạn) là 1 và kẹp vào khoảng; chiêu vận giữ `lv` thô qua lúc vận (`WindupPlan.lv`) để lúc đáp vẫn đúng tầng.
 
 ## 4. Ràng buộc bắt buộc
 

@@ -4,7 +4,7 @@
  * Quét CỐ ĐỊNH hàng trước cột sau (D3, A chốt): một vài luật (chống lặp, giãn cách) đọc ô ĐÃ quyết ở phía trước nên thứ tự quét là một phần đặc tả. Bốn lượt, mỗi lượt chỉ ghi vào `claimed[]`:
  *   1. vật CHẶN (cây / đá lớn) trên ô `T.Tree` / `T.Rock` có sẵn: khuôn lớn trước (nhiều ô chỉ khi MỌI ô chân đều cùng loại ô chặn, chưa bị chiếm), rồi 1x1; mỗi ô chặn thuộc đúng một khuôn;
  *   2. thảm thực vật (ô trong lớp `decor`, tối đa một mỗi ô);
- *   3. cảnh không chặn (<= 2 ô cao, vẽ DƯỚI thực thể);
+ *   3. cảnh không chặn (<= 2 ô cao, vẽ DƯỚI thực thể); loại có `free` (bản đồ vẽ riêng) rải TRƯỚC lượt 2 để thảm dày không chiếm chỗ của cổng / đèn / tượng;
  *   4. cụm (dập khuôn các thành viên không chặn quanh điểm gieo; thành viên chặn chỉ tăng trọng số loài ở lượt 1).
  * Vị trí khuôn chặn KHÔNG đổi theo bậc (V8): khuôn nhiều ô chọn bằng catalog đầy đủ rồi thay khung ưu tiên 1 cùng khuôn nếu cần; loài 1x1 chọn trong tập ưu tiên của bậc (chống lặp đúng ở mọi bậc).
  * Vật không chặn tính bằng catalog đầy đủ rồi LỌC theo ưu tiên và làm THƯA bằng cùng giá trị băm (không gieo lại: vị trí vật còn lại không đổi).
@@ -60,6 +60,7 @@ const SALT_CLM = 0x6d;
 const SALT_CLK = 0x6e;
 const SALT_THIN = 0x6f;
 const SALT_FALL = 0x70;
+const SALT_SHAPE = 0x71;
 
 /** Trọng số TƯƠNG ĐỐI giữa các loài 1x1 cùng ô chặn (cột `Mật độ`). */
 const SPECIES_WEIGHT: Readonly<Record<Density, number>> = { hiem: 0.06, vua: 0.15, day: 0.35 };
@@ -72,6 +73,8 @@ export const MAX_FLOOR_DENSITY = 0.5;
 const SCENE_P: Readonly<Record<Density, number>> = { hiem: 0.004, vua: 0.012, day: 0.03 };
 /** Giãn cách tối thiểu (ô, Chebyshev) giữa hai khuôn nổi bật (`hiem`, diện tích >= 4). */
 export const BIG_SPACING = 3;
+/** Giãn cách tối thiểu (ô, Chebyshev) giữa hai công trình `free` CÙNG loại rộng từ 2 ô (cổng, đình): hai cái y hệt sát nhau trông như lỗi. */
+export const FREE_SPACING = 10;
 /** Cỡ ô thô gieo cụm. */
 const CLUSTER_CELL = 8;
 /** Tăng trọng số loài là thành viên cụm trong bán kính cụm (lượt 1). */
@@ -230,18 +233,27 @@ function* placeAllGen(
   const bigRects: { x0: number; y0: number; x1: number; y1: number }[] = [];
 
   const flipOf = (x: number, y: number): boolean =>
-    ((Math.imul(x, 73856093) ^ Math.imul(y, 19349663)) & 1) === 1;
+    !catalog.noFlip && ((Math.imul(x, 73856093) ^ Math.imul(y, 19349663)) & 1) === 1;
   const variantOf = (k: SceneryKind, x: number, y: number): number => {
     const n = k.frames.length;
     if (n === 1) return 0;
     const region = smoothNoise(SALT_REGION, s, x, y, REGION_CELL);
+    if (k.shapes !== undefined && k.shapes > 1) {
+      // bản đồ vẽ riêng: MÀU theo vùng (mép vùng pha lẫn), DÁNG băm theo từng ô nên hai cây cạnh nhau hiếm khi cùng hình
+      const colors = n / k.shapes;
+      const mix = (hash01(s, x, y, SALT_VJ + kid(k)) - 0.5) * 0.4;
+      const shape = Math.floor(hash01(s, x, y, SALT_SHAPE + kid(k)) * k.shapes);
+      return Math.floor(clamp01(region + mix) * colors) * k.shapes + shape;
+    }
     const jitter = (hash01(s, x, y, SALT_VJ + kid(k)) - 0.5) * 0.08;
     return Math.min(n - 1, Math.floor(clamp01(region + jitter) * n));
   };
-  const sigOf = (k: SceneryKind, v: number): number => kindIndex.get(k.id)! * 8 + v + 1;
+  const sigOf = (k: SceneryKind, v: number): number => kindIndex.get(k.id)! * 32 + v + 1;
   const sigAt = (x: number, y: number): number =>
     x < 0 || y < 0 || x >= w || y >= h ? 0 : sig[y * w + x]!;
+  // không lật thì mất một nửa số hình: hai ô KỀ nhau cùng khung đã thấy lặp, không đợi tới ba ô liền
   const repeats = (x: number, y: number, sg: number): boolean =>
+    (catalog.noFlip === true && (sigAt(x - 1, y) === sg || sigAt(x, y - 1) === sg)) ||
     (sigAt(x - 1, y) === sg && sigAt(x - 2, y) === sg) ||
     (sigAt(x, y - 1) === sg && sigAt(x, y - 2) === sg);
 
@@ -411,6 +423,34 @@ function* placeAllGen(
     }
   }
 
+  /** Đã có công trình `free` cùng loại (rộng từ 2 ô) trong vòng FREE_SPACING chưa (kể cả do cụm đặt). */
+  const quaGan = (k: SceneryKind, x: number, y: number): boolean =>
+    k.free === true &&
+    k.w >= 2 &&
+    out.some(
+      (p) => p.kind === k && Math.abs(p.x - x) < FREE_SPACING && Math.abs(p.y - y) < FREE_SPACING,
+    );
+
+  /** Rải cảnh không chặn trong `kinds` lên các ô còn trống. */
+  const raiCanh = function* (kinds: readonly SceneryKind[]): Generator<void> {
+    if (kinds.length === 0) return;
+    for (let y = 0; y < h; y++) {
+      yield;
+      for (let x = 0; x < w; x++)
+        for (const k of kinds) {
+          if (claimed[y * w + x]) break;
+          if (hash01(s, x, y, SALT_SCENE + kid(k)) >= SCENE_P[k.density]) continue;
+          if (!fitsFree(k, x, y)) continue;
+          if (quaGan(k, x, y)) continue;
+          emit(k, x, y, variantOf(k, x, y));
+          break;
+        }
+    }
+  };
+
+  // ------------------------------------------------------------------ 2a. cảnh điểm nhấn có hình thật (`free`): giành chỗ TRƯỚC thảm, nếu không bãi hoa dày sẽ chiếm hết chỗ của cổng / đèn / tượng
+  yield* raiCanh(sceneKinds.filter((k) => k.free));
+
   // ------------------------------------------------------------------ 2. thảm thực vật
   if (thamKinds.length > 0)
     for (let y = 0; y < h; y++) {
@@ -449,19 +489,8 @@ function* placeAllGen(
       }
     }
 
-  // ------------------------------------------------------------------ 3. cảnh không chặn
-  if (sceneKinds.length > 0)
-    for (let y = 0; y < h; y++) {
-      yield;
-      for (let x = 0; x < w; x++)
-        for (const k of sceneKinds) {
-          if (claimed[y * w + x]) break;
-          if (hash01(s, x, y, SALT_SCENE + kid(k)) >= SCENE_P[k.density]) continue;
-          if (!fitsFree(k, x, y)) continue;
-          emit(k, x, y, variantOf(k, x, y));
-          break;
-        }
-    }
+  // ------------------------------------------------------------------ 3. cảnh không chặn còn lại
+  yield* raiCanh(sceneKinds.filter((k) => !k.free));
 
   // ------------------------------------------------------------------ 4. cụm
   for (const sd of seeds) {
@@ -476,7 +505,7 @@ function* placeAllGen(
         if (hash01(s, cx, cy, SALT_CLM + sd.ci) >= 0.55) continue;
         const k =
           sd.floorMembers[Math.floor(hash01(s, cx, cy, SALT_CLK) * sd.floorMembers.length)]!;
-        if (!fitsFree(k, cx, cy)) continue;
+        if (!fitsFree(k, cx, cy) || quaGan(k, cx, cy)) continue;
         emit(k, cx, cy, variantOf(k, cx, cy));
       }
   }
