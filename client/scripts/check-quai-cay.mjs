@@ -1,4 +1,4 @@
-/* global console */
+/* global console, Buffer */
 /**
  * Kiểm #2938 trong Chrome thật: quái đang gồng đòn và trùm không bị cây che khuất. Mock `?duel=mock&debug=1&map=<id>` trên dist tĩnh, KHÔNG cần server:
  *
