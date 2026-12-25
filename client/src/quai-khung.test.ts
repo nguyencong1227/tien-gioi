@@ -252,7 +252,7 @@ describe("quái nhiều khung", () => {
         }
         expect(giao / hop, `${a.ten} và ${b.ten}`).toBeLessThan(0.85);
       }
-  });
+  }, 60_000);
 
   it("tư thế động tác riêng thiếu dữ liệu thì báo lỗi, không vẽ lặng lẽ tư thế đứng", () => {
     expect(() => tuThe("rieng", 0, { saiDi: 1, saiChay: 1, nhac: 1 })).toThrow(/riêng/);

@@ -2,7 +2,7 @@
   "name": "@tien-gioi/shared",
   "private": true,
   "license": "UNLICENSED",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "type": "module",
   "sideEffects": false,
   "main": "src/index.ts",
