@@ -5,96 +5,112 @@ import { getMap, T, TILE } from "@tien-gioi/shared";
 import { adoptTiledMapFiles } from "@tien-gioi/shared/src/map-files";
 import { WARN_DEPTH } from "../../src/gfx/fx/telegraph-layer";
 import { ISLAND_SHADOW_DEPTH, LIP_MAX } from "../../src/gfx/ground/sky-island";
-import { KY_CANH_APPROVED, kyCanhWanted } from "../../src/gfx/ky-canh/ky-canh-gate";
-import { dangCua, KyCanhLayer, type KyCanhVat } from "../../src/gfx/ky-canh/ky-canh-layer";
-import { DAO, O_CHU, VAT_DAT } from "./bo-cuc-thien-mon-ha";
-import { run, sinh } from "./gen-ky-canh";
+import { KY_CANH_APPROVED, KY_CANH_MAPS, kyCanhWanted } from "../../src/gfx/ky-canh/ky-canh-gate";
+import {
+  DAT_DEPTH,
+  dangCua,
+  KyCanhLayer,
+  type KyCanhVat,
+} from "../../src/gfx/ky-canh/ky-canh-layer";
+import { O_CHU } from "./bo-cuc";
+import { BAN_DO, run, sinh } from "./gen-ky-canh";
 
 adoptTiledMapFiles();
-const map = getMap("thien_mon_ha")!;
-const { data, sheet } = sinh();
-const { w: MW, h: MH } = map.def;
+const MAPS = Object.keys(BAN_DO);
+const SINH = new Map(MAPS.map((id) => [id, sinh(id)]));
+const { data } = SINH.get("thien_mon_ha")!;
+const { DAO, VAT_DAT } = BAN_DO.thien_mon_ha!;
 
 /** Ô người chơi tới được: loang từ trấn qua mọi ô đi được. */
-const toi = (() => {
+function loang(id: string): (x: number, y: number) => boolean {
+  const map = getMap(id)!;
+  const { w, h, town } = map.def;
   const chan = (i: number) => [T.Water, T.Tree, T.Rock].includes(map.tiles[i] as never);
-  const seen = new Uint8Array(MW * MH);
-  const q = [map.def.town.cy * MW + map.def.town.cx];
+  const seen = new Uint8Array(w * h);
+  const q = [town.cy * w + town.cx];
   seen[q[0]!] = 1;
   while (q.length) {
     const i = q.pop()!;
-    for (const k of [i - 1, i + 1, i - MW, i + MW])
+    for (const k of [i - 1, i + 1, i - w, i + w])
       if (k >= 0 && k < seen.length && !seen[k] && !chan(k)) {
         seen[k] = 1;
         q.push(k);
       }
   }
-  return (x: number, y: number) => seen[y * MW + x] === 1;
-})();
+  return (x, y) => seen[y * w + x] === 1;
+}
+const toi = loang("thien_mon_ha");
 
 describe("tệp kỳ cảnh", () => {
-  it("client/public/assets/ky-canh == bản sinh lại", () => {
+  it("client/public/assets/ky-canh == bản sinh lại; công tắc biết đúng các bản đồ đã làm", () => {
     expect(run(true)).toEqual([]);
+    expect([...KY_CANH_MAPS].sort()).toEqual([...MAPS].sort());
   });
 
-  it("mọi vật có khung nằm trong tờ, khung không rỗng; tờ <= 1,2 MB bộ nhớ hình", () => {
-    expect(data.w * data.h * 4).toBeLessThan(1.2 * 1024 * 1024);
-    for (const m of data.vat) {
-      const k = data.khung[m.v]!;
-      expect(k, m.v).toBeDefined();
-      for (const [x, y, w, h] of k.o) {
-        expect(x >= 0 && y >= 0 && x + w <= data.w && y + h <= data.h, m.v).toBe(true);
-        let dac = 0;
-        for (let j = y; j < y + h; j++)
-          for (let i = x; i < x + w; i++) if (sheet.alpha(i, j)) dac++;
-        expect(dac, m.v).toBeGreaterThan(20);
+  it.each(MAPS)(
+    "%s: mọi vật có khung nằm trong tờ, khung không rỗng; tờ <= 1,2 MB bộ nhớ hình",
+    (id) => {
+      const { data, sheet } = SINH.get(id)!;
+      expect(data.w * data.h * 4).toBeLessThan(1.2 * 1024 * 1024);
+      for (const m of data.vat) {
+        const k = data.khung[m.v]!;
+        expect(k, m.v).toBeDefined();
+        if (m.vong) expect(k.o, "vật bay vòng cần 16 hướng").toHaveLength(16);
+        for (const [x, y, w, h] of k.o) {
+          expect(x >= 0 && y >= 0 && x + w <= data.w && y + h <= data.h, m.v).toBe(true);
+          let dac = 0;
+          for (let j = y; j < y + h; j++)
+            for (let i = x; i < x + w; i++) if (sheet.alpha(i, j)) dac++;
+          expect(dac, m.v).toBeGreaterThan(20);
+        }
       }
-    }
-  });
+    },
+  );
 });
 
+/** Vật được phép vươn ra ô đi được: cầu / kiếm làm lối lên từ bờ, và mây, sương, xích, vầng sáng. */
+const NOI_BO = new Set(["cau", "kiem_bay", "may_lon", "may_nho", "suong", "vang", "xich"]);
+
 describe("chỗ đặt", () => {
-  it("không điểm nào của đảo (mặt, gờ, vách) nằm trên ô người chơi tới được", () => {
-    expect(toi(72, 40)).toBe(true); // đường lớn: phép loang không rỗng
-    let nDao = 0;
-    for (const m of data.vat.filter((v) => v.v.startsWith("dao_"))) {
-      nDao++;
-      const { neo, o } = data.khung[m.v]!;
-      const [fx, fy, w, h] = o[0]!;
-      const sai = new Set<string>();
-      for (let j = 0; j < h; j++)
-        for (let i = 0; i < w; i++) {
-          if (!sheet.alpha(fx + i, fy + j)) continue;
-          const tx = Math.floor((m.x + (i - neo[0]) * 2) / TILE);
-          const ty = Math.floor((m.y + (j - neo[1]) * 2) / TILE);
-          if (toi(tx, ty)) sai.add(`${tx},${ty}`);
-        }
-      expect([...sai], m.v).toEqual([]);
-    }
-    expect(nDao).toBe(DAO.length);
-  });
+  it.each(MAPS)(
+    "%s: không điểm đặc nào của vật đứng (đảo, cổng, kiếm...) nằm trên ô người chơi tới được",
+    (id) => {
+      const den = loang(id);
+      const { town } = getMap(id)!.def;
+      expect(den(town.cx, town.cy - town.r - 2), "phép loang không rỗng").toBe(true);
+      const { data, sheet } = SINH.get(id)!;
+      let n = 0;
+      for (const m of data.vat) {
+        if (typeof m.z !== "number" || NOI_BO.has(m.v)) continue;
+        n++;
+        const { neo, o } = data.khung[m.v]!;
+        const [fx, fy, w, h] = o[0]!;
+        const sai = new Set<string>();
+        for (let j = 0; j < h; j++)
+          for (let i = 0; i < w; i++) {
+            if (sheet.alpha(fx + (m.lat ? w - 1 - i : i), fy + j) < 255) continue;
+            const tx = Math.floor((m.x + (i - (m.lat ? w - neo[0] : neo[0])) * 2) / TILE);
+            const ty = Math.floor((m.y + (j - neo[1]) * 2) / TILE);
+            if (den(tx, ty)) sai.add(`${tx},${ty}`);
+          }
+        expect([...sai], `${m.v} ở ${m.x / TILE},${m.y / TILE}`).toEqual([]);
+      }
+      expect(n).toBeGreaterThan(10);
+    },
+  );
 
-  it("cổng trời không che ô nào người chơi tới được", () => {
-    const m = data.vat.find((v) => v.v === "cong")!;
-    const { neo, o } = data.khung.cong!;
-    const [fx, fy, w, h] = o[0]!;
-    for (let j = 0; j < h; j++)
-      for (let i = 0; i < w; i++)
-        if (sheet.alpha(fx + i, fy + j) === 255)
-          expect(
-            toi(
-              Math.floor((m.x + (i - neo[0]) * 2) / TILE),
-              Math.floor((m.y + (j - neo[1]) * 2) / TILE),
-            ),
-          ).toBe(false);
-  });
-
-  it("bóng nằm dưới mọi cảnh báo đòn; mọi thứ khác xếp theo hàng như thực thể", () => {
-    expect(ISLAND_SHADOW_DEPTH).toBeLessThan(WARN_DEPTH);
-    expect(data.vat.filter((v) => v.z === "bong")).toHaveLength(DAO.length);
-    for (const v of data.vat)
-      if (v.z !== "bong") expect(Math.abs(v.z - v.y)).toBeLessThanOrEqual(120);
-  });
+  it.each(MAPS)(
+    "%s: bóng và hình sát đất nằm dưới mọi cảnh báo đòn; mọi thứ khác xếp theo hàng như thực thể",
+    (id) => {
+      const { data } = SINH.get(id)!;
+      expect(ISLAND_SHADOW_DEPTH).toBeLessThan(WARN_DEPTH);
+      expect(DAT_DEPTH).toBeLessThan(ISLAND_SHADOW_DEPTH);
+      expect(data.vat.filter((v) => v.z === "bong")).toHaveLength(BAN_DO[id]!.DAO.length);
+      for (const v of data.vat)
+        if (typeof v.z === "number" && !v.vong)
+          expect(Math.abs(v.z - v.y)).toBeLessThanOrEqual(120);
+    },
+  );
 });
 
 describe("đảo đi lên được (mục 105)", () => {
@@ -191,6 +207,19 @@ describe("lớp vẽ", () => {
       expect(b.mo).toBeLessThanOrEqual(1);
     }
     expect(dangCua(vat({ nhun: [2, 8, 0] }), 1, 2).dy).toBeCloseTo(2);
+  });
+
+  it("kiếm bay vòng: mũi hướng theo chiều bay, nửa gần nằm trước tâm, nửa xa nằm sau", () => {
+    const m = vat({ vong: [100, 40, 16, 0] });
+    for (let t = 0; t < 16; t += 0.7) {
+      const d = dangCua(m, 16, t);
+      const e = dangCua(m, 16, t + 0.01);
+      const bay = Math.atan2(e.dy - d.dy, e.dx - d.dx);
+      const mui = (d.khung * Math.PI) / 8;
+      const lech = Math.abs(Math.atan2(Math.sin(bay - mui), Math.cos(bay - mui)));
+      expect(lech, `t=${t}`).toBeLessThan(Math.PI / 16 + 0.02);
+      expect(d.dz! > 0).toBe(d.dy > 0);
+    }
   });
 
   function dung() {

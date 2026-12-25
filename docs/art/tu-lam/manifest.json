@@ -3652,6 +3652,18 @@
         }
       ]
     },
+    "KC-02": {
+      "doi_tuong": "Kỳ cảnh Kiếm Trạch: kiếm khổng lồ và Kiếm Đài",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "kiếm trủng",
+          "anh": "KC-02/U.webp",
+          "chu_thich": "quay trong game ở khối đá phía đông: kiếm khổng lồ bị xích trấn, kiếm gãy quanh chân, kiếm bay lượn vòng, vết chém xé đất còn sáng. Trên hồ đông bắc có Kiếm Đài lơ lửng với trận đồ kiếm (xem ảnh trong PR). Bậc Thấp không có",
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "KK-01": {
       "doi_tuong": "Kiếm khí (đòn Ngự Kiếm cơ bản)",
       "hien_tai": {

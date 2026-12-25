@@ -25,6 +25,7 @@
 - **Gửi tầng chiêu khi dùng chiêu (K, #2887; người chơi chưa thấy đổi):** tin `fx` `cast` thêm `lv` (1..6, trường tuỳ chọn, không tăng `PROTOCOL_VERSION`), chỉ tới người trong vùng nhìn, để client vẽ chiêu tầng cao hào nhoáng hơn (`docs/THANG_HAO_NHOANG.md`).
 
 ### Client
+- **Kỳ cảnh Kiếm Trạch, chờ duyệt (J, `Refs #2964`, mục 104.3; người chơi CHƯA thấy đổi):** kiếm khổng lồ bị xích trấn giữa khối đá phía đông, kiếm bay lượn vòng quanh, kiếm gãy trên các bãi đá, ba vết chém xé đất còn phát sáng, Kiếm Đài lơ lửng trên hồ đông bắc. Chỉ là hình. Xem bằng `?kycanh=1`.
 - **Kỳ cảnh Thiên Môn Hạ: đảo bay và cổng trời, chờ duyệt (J, `Refs #2964`, mục 104.3, 105; người chơi CHƯA thấy đổi):** trên hồ tây bắc có ba đảo nối nhau bằng cầu xích, bậc mây và xích neo, thác đổ xuống mây, trận truyền tống, ba đảo nhỏ trôi quanh. Chỉ là hình, không đổi va chạm. Xem bằng `?kycanh=1`; đồ hoạ bậc Thấp không có.
 - **Dấu hiệu trạng thái có lợi, phù và dấu chín hệ, chờ duyệt (J, `Refs #2944`, mục 100.4; người chơi CHƯA thấy đổi):** thẻ TR-08..16: Hộ thể, Tăng tốc, Hồi phục, Hộ đạo, Cường Lực, Vận Khí, Phù Tốc Chiêu trên thân nhân vật; phù và dấu mỗi hệ một hình riêng, không chỉ khác màu.
 - **Chỉnh hai NPC chờ duyệt theo góp ý của B (N, `Refs #2902`; người chơi CHƯA thấy đổi):** đuôi cáo của NPC-58 mọc từ vạt áo, có tua lông và chóp trắng, đủ đục ở cả khung mờ; NPC-59 rót trà có dòng trà sáng và làn hơi bốc cao dần.

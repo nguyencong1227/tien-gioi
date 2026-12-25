@@ -2,30 +2,7 @@
  * Bố cục kỳ cảnh Thiên Môn Hạ (#2964): đảo bay trên hồ tây bắc (cột 25-46, hàng 9-29), chỗ không ai đi vào được nên không che người, quái hay cảnh báo đòn.
  * Toạ độ tính bằng Ô của bản đồ. Ba đảo A, B, C có `luoi` là ô ĐỨNG ĐƯỢC cho giai đoạn đi lên (mục 105); `len` là chỗ lên xuống. Đảo nhỏ chỉ để trang trí.
  */
-import { T } from "@tien-gioi/shared";
-
-export interface Dao {
-  readonly ten: string;
-  /** Góc trên-trái (ô bản đồ). */
-  readonly x: number;
-  readonly y: number;
-  /** Hàng chữ: `.` nền tuyết, `o` đá lát, `=` đường, dấu cách = trống. */
-  readonly luoi: readonly string[];
-  readonly len: readonly { x: number; y: number; dx: number; dy: number; cach: string }[];
-  /** Vách dày nhất (px) và khoảng cách từ đáy mặt đảo xuống bóng (px). */
-  readonly vach: number;
-  readonly bong: number;
-  /** Nhấp nhô: biên độ (px), chu kỳ (giây), pha 0..1. Đảo đứng được nhấp nhô rất nhẹ. */
-  readonly nhun: readonly [number, number, number];
-  readonly hat: number;
-}
-
-export const O_CHU: Readonly<Record<string, number | null>> = {
-  ".": T.Grass,
-  o: T.Stone,
-  "=": T.Dirt,
-  " ": null,
-};
+import type { Dao, Vat } from "./bo-cuc";
 
 export const DAO: readonly Dao[] = [
   {
@@ -92,20 +69,6 @@ export const DAO: readonly Dao[] = [
   },
 ];
 
-/** Vật đặt lên: `x, y` (ô) là chỗ của neo; `dao` = nhún theo đảo; `z` = cộng vào độ sâu (px); `cap` = nhịp khung (khung/giây); `troi` = trôi ngang ±px, chu kỳ giây. */
-export interface Vat {
-  readonly v: string;
-  readonly x: number;
-  readonly y: number;
-  readonly dao?: string;
-  readonly z?: number;
-  readonly cap?: number;
-  readonly lat?: boolean;
-  readonly mo?: number;
-  readonly cong?: boolean;
-  readonly troi?: readonly [number, number, number];
-}
-
 /** Cây, đèn, trụ lấy đúng hình cảnh quan đã duyệt của vùng (tên khung ở `scenery.json`). */
 export const CANH = {
   tung: "thien_mon_ha_cay_tung_quan_xich_0",
@@ -124,7 +87,7 @@ export const VAT_DAT: readonly Vat[] = [
   { v: "tung", x: 31.7, y: 17.9, dao: "A" },
   { v: "tung2", x: 39.3, y: 17.6, dao: "A" },
   // thác từ mép trước đảo A và từ đảo nhỏ
-  { v: "thac_lon", x: 33.6, y: 19.05, dao: "A", cap: 8, z: 40 },
+  { v: "thac_lon", x: 33.1, y: 19.05, dao: "A", cap: 8, z: 40 },
   { v: "thac_nho", x: 36.6, y: 19.05, dao: "A", cap: 8, z: 40 },
   { v: "thac_nho", x: 28, y: 13.05, dao: "d1", cap: 8, z: 20 },
   { v: "thac_nho", x: 29.2, y: 24.05, dao: "C", cap: 8, z: 20 },

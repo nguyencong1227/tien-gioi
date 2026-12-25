@@ -1,31 +1,13 @@
 // Kỳ cảnh Thiên Môn Hạ (QUYET_DINH_M3 mục 104.3, 105; #2964): các vật đặt trên đảo bay, vẽ ở nửa cỡ (1 điểm = 2 px trong game) như cây và đá của cảnh quan.
 // Mặt đảo, vách và bóng do `client/src/gfx/ground/sky-island.ts` vẽ. Bố cục ở `client/src/gfx/ky-canh/thien-mon-ha.ts`.
 import { Tranh, bam, tron } from "../canh-quan/net.mjs";
+import { hop, may, vien } from "./net-chung.mjs";
 
 const DA = [0x3d4759, 0x5f6a7a, 0x7f8b9c, 0x9fabbb, 0xc3cedb, 0xe9eff6]; // đá lam nhạt, tối -> sáng
 const VANG = [0x6e4a1c, 0xa9752b, 0xd9a441, 0xf5cf6e, 0xfff1b8];
 const NGOI = [0x1c2f4a, 0x2a4a6d, 0x3a688f, 0x5a92b5, 0x9bcfe3]; // ngói lam ngọc
 const CUA = [0x16203a, 0x223256, 0x314a78, 0x4a6da0];
 const TUYET = [0xc9d6e4, 0xeef4fa, 0xffffff];
-const MUC = 0x141a2c;
-
-/** Viền sẫm quanh hình (chỗ trống kề điểm đặc). */
-function vien(t, c = MUC) {
-  const cho = [];
-  for (let y = 0; y < t.h; y++)
-    for (let x = 0; x < t.w; x++)
-      if (
-        !t.dac(x, y) &&
-        (t.dac(x - 1, y) || t.dac(x + 1, y) || t.dac(x, y - 1) || t.dac(x, y + 1))
-      )
-        cho.push([x, y]);
-  for (const [x, y] of cho) t.px(x, y, c);
-  return t;
-}
-function hop(t, x0, y0, x1, y1, to) {
-  for (let y = y0; y <= y1; y++)
-    for (let x = x0; x <= x1; x++) t.px(x, y, typeof to === "function" ? to(x, y) : to);
-}
 
 /** Mái cong: diềm mái ở `yMai`, nóc ở `yNoc`, đầu đao vểnh `venh` điểm, nóc rộng `noc` mỗi bên. */
 function mai(t, cx, nua, yMai, yNoc, venh, noc) {
@@ -216,19 +198,6 @@ function thac(w, h, pha, seed) {
   return t;
 }
 
-/** Mây: `cum` là các múi; đáy phẳng, tan mép dưới. */
-function may(w, h, cum, a) {
-  const t = new Tranh(w, h);
-  const R = [0xb7c9dc, 0xd3e0ec, 0xe9f1f8, 0xffffff];
-  t.khoi(cum, (x, y, s) => R[Math.min(3, Math.floor(s * 4.4))], { dinh: 1.6, day: 7 });
-  for (let y = 0; y < h; y++)
-    for (let x = 0; x < w; x++)
-      if (t.dac(x, y)) {
-        const d = Math.min(1, (h - 1 - y) / (h * 0.35));
-        t.px(x, y, t.mau(x, y), Math.round(255 * a * (0.35 + 0.65 * d)));
-      }
-  return t;
-}
 const mayNho = () =>
   may(
     48,

@@ -16,11 +16,26 @@ import {
 } from "../../src/gfx/ground/sky-island";
 import type { KyCanhData, KyCanhVat } from "../../src/gfx/ky-canh/ky-canh-layer";
 import { decodePNG, Surface } from "../avatar/surface.mjs";
-import { CANH, DAO, O_CHU, VAT_DAT, type Dao } from "./bo-cuc-thien-mon-ha";
-import { VAT } from "./thien-mon-ha.mjs";
+import { O_CHU, type Dao, type Vat } from "./bo-cuc";
+import * as kiemTrach from "./bo-cuc-kiem-trach";
+import * as thienMonHa from "./bo-cuc-thien-mon-ha";
+import { VAT as VAT_KIEM_TRACH } from "./kiem-trach.mjs";
+import type { Tranh } from "../canh-quan/net.mjs";
+import { VAT as VAT_THIEN_MON_HA } from "./thien-mon-ha.mjs";
 
 export const KY_CANH_DIR = fileURLToPath(new URL("../../public/assets/ky-canh/", import.meta.url));
-const MAP = "thien_mon_ha";
+
+interface BanDo {
+  readonly DAO: readonly Dao[];
+  readonly VAT_DAT: readonly Vat[];
+  /** Hình cảnh quan của chính vùng dùng lại trên đảo: tên -> khung ở `scenery.json`. */
+  readonly CANH: Readonly<Record<string, string>>;
+  readonly VAT: Readonly<Record<string, { khung: Tranh[]; neo: number[] }>>;
+}
+export const BAN_DO: Readonly<Record<string, BanDo>> = {
+  thien_mon_ha: { ...thienMonHa, VAT: VAT_THIEN_MON_HA },
+  kiem_trach: { ...kiemTrach, VAT: VAT_KIEM_TRACH },
+};
 const RONG = 512;
 const KHE = 2;
 
@@ -63,13 +78,14 @@ function nua(a: IslandArt) {
 
 type Hinh = { ten: string; khung: InstanceType<typeof Surface>[]; neo: readonly [number, number] };
 
-export function sinh(): {
+export function sinh(map: string): {
   png: Buffer;
   json: string;
   sheet: InstanceType<typeof Surface>;
   data: KyCanhData;
 } {
-  const pal = GROUND_PALETTES[MAP]!;
+  const { DAO, VAT_DAT, CANH, VAT } = BAN_DO[map]!;
+  const pal = GROUND_PALETTES[map]!;
   const hinh: Hinh[] = [];
   for (const [ten, v] of Object.entries(VAT))
     hinh.push({ ten, khung: v.khung.map((t) => t.s), neo: v.neo as [number, number] });
@@ -80,7 +96,7 @@ export function sinh(): {
     hinh.push({ ten: `bong_${d.ten}`, khung: [nua(b)], neo: [b.ox / 2, b.oy / 2] });
   }
   // cây, đèn, trụ: cắt đúng khung cảnh quan của vùng
-  const goi = new URL(`../../public/packs/map-${MAP}/`, import.meta.url);
+  const goi = new URL(`../../public/packs/map-${map}/`, import.meta.url);
   const to = decodePNG(fs.readFileSync(new URL("tileset_world.png", goi)));
   const khung = JSON.parse(fs.readFileSync(new URL("scenery.json", goi), "utf8")).frames;
   for (const [ten, k] of Object.entries(CANH)) {
@@ -145,33 +161,36 @@ export function sinh(): {
       v: m.v,
       x: px(m.x),
       y: px(m.y),
-      z: px(m.y) + (m.z ?? 0),
+      z: m.dat ? "dat" : px(m.y) + Math.round(m.z ?? 0),
       ...(nhun ? { nhun } : {}),
       ...(m.cap ? { cap: m.cap } : {}),
       ...(m.lat ? { lat: true } : {}),
       ...(m.mo ? { mo: m.mo } : {}),
       ...(m.cong ? { cong: true } : {}),
       ...(m.troi ? { troi: m.troi } : {}),
+      ...(m.vong ? { vong: [px(m.vong[0]), px(m.vong[1]), m.vong[2], m.vong[3]] as const } : {}),
     });
   }
-  const data: KyCanhData = { map: MAP, w: RONG, h: cao, khung: rect, vat };
+  const data: KyCanhData = { map, w: RONG, h: cao, khung: rect, vat };
   return { png: sheet.toPNG(), json: `${JSON.stringify(data)}\n`, sheet, data };
 }
 
 export function run(check: boolean): string[] {
-  const r = sinh();
   const lech: string[] = [];
-  for (const [ten, noi] of [
-    [`${MAP}.png`, r.png],
-    [`${MAP}.json`, Buffer.from(r.json)],
-  ] as const) {
-    const f = KY_CANH_DIR + ten;
-    if (fs.existsSync(f) && fs.readFileSync(f).equals(noi)) continue;
-    if (check) lech.push(ten);
-    else {
-      fs.mkdirSync(KY_CANH_DIR, { recursive: true });
-      fs.writeFileSync(f, noi);
-      console.log(`ghi ${ten} (${noi.length} byte)`);
+  for (const map of Object.keys(BAN_DO)) {
+    const r = sinh(map);
+    for (const [ten, noi] of [
+      [`${map}.png`, r.png],
+      [`${map}.json`, Buffer.from(r.json)],
+    ] as const) {
+      const f = KY_CANH_DIR + ten;
+      if (fs.existsSync(f) && fs.readFileSync(f).equals(noi)) continue;
+      if (check) lech.push(ten);
+      else {
+        fs.mkdirSync(KY_CANH_DIR, { recursive: true });
+        fs.writeFileSync(f, noi);
+        console.log(`ghi ${ten} (${noi.length} byte, tờ ${r.data.w} x ${r.data.h})`);
+      }
     }
   }
   return lech;
