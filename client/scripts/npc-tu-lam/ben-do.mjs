@@ -7,7 +7,7 @@ const VANG = 0xc9a24a;
 const GO = 0x5c3d24;
 const GO_S = 0x94683e;
 
-const cham = (s, ds) => {
+export const cham = (s, ds) => {
   for (const [x, y, c] of ds) s.set(Math.round(x), Math.round(y), c);
 };
 /** Vành elip mờ: mỗi điểm chỉ tô MỘT lần (tô chồng thì cộng độ đục thành 255 và bị viền mực). */
@@ -74,7 +74,7 @@ const LAO_DO = {
 };
 
 /** Đỉnh đầu cạo trọc: xoá tóc búi và tóc mai mà thân chung đã vẽ. */
-const dauTroc = (s, K, sang) => {
+export const dauTroc = (s, K, sang) => {
   s.erase(11, 0, 14, 10);
   s.rect(12, 10, 12, 6, K.SKIN);
   s.ellipse(18, 11.4, 6.6, 6.2, K.SKIN);
@@ -184,7 +184,8 @@ export const NPC_BEN_DO = {
         s.line(17, 24, 13.6, 29.4, 0xc8604a, 0.8);
         s.line(21.6, 28, 18, 33, 0xc8604a, 0.8);
         s.ring(13, 20.6, 1.9, 0.8, 0xf0d890);
-        const { hat = 0, rung = 0, nhac = 0 } = P.rieng ?? {};
+        const { hat = 0, rung = 0, nhac = 0, ngan = [] } = P.rieng ?? {};
+        for (const [r, a] of ngan) vanh(s, 30, 37, r, r * 0.3, 0xffe890, a);
         // tích trượng: vòng đầu hình lá đề, khoen rung hai bên
         const g = lech(s, 0, nhac);
         g.line(30, 12, 30, 37 - nhac, 0x7a4a2a, 2);
@@ -407,6 +408,17 @@ export const NPC_BEN_DO = {
         d.rect(25, 20, 9, 1, 0x3e444c);
         d.set(25, 19, 0x9298a2);
         d.rect(29, 15, 2, 2, 0xc9a24a);
+        // dầu mới bén: lưỡi lửa liếm ra khỏi mái và hai bên buồng đèn
+        if (lua > 1.3) {
+          const b = (lua - 1.3) * 10;
+          for (const [x, w, c] of [
+            [28, 3, 0x2aa8e0],
+            [32, 3, 0x2aa8e0],
+            [30, 2.4, 0x8cf0ff],
+          ])
+            d.tri(x - w / 2, 18, x + w / 2, 18, x + lay, 16 - b * (x === 30 ? 1.3 : 0.8), c);
+          d.rect(29, 17, 2, 1, 0xf4ffff);
+        }
         if (tay) return;
         const t = theo(s, P, "tayT");
         t.ellipse(10.2, 29, 2.6, 1.4, K.trim);
@@ -419,7 +431,7 @@ export const NPC_BEN_DO = {
         canhTay(s, K, [11, 21.8], khuyu, tay);
         binhDau(s, tay[0] + 0.6, tay[1] + 1.6, goc);
         s.circle(...tay, 1.6, K.SKIN);
-        for (let y = 0; y < dong; y++) s.set(26, 18 + y, 0xffd87a);
+        for (let y = 0; y < dong; y++) s.rect(25, 18 + y, 2, 1, y % 3 ? 0xffd87a : 0xfff4c0);
       },
     },
   },
