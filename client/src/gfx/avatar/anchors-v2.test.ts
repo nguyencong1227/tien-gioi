@@ -2,7 +2,14 @@
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { ANCHORS_VERSION, frameShift, parseAnchors, type AvatarAnchors } from "./anchors";
+import {
+  ANCHORS_VERSION,
+  frameShift,
+  frameShiftInto,
+  parseAnchors,
+  type AvatarAnchors,
+  type FrameShift,
+} from "./anchors";
 import { toV2 } from "./anchors-v2-fixture";
 import { composeFrame, type RawImage } from "./compose";
 import { composeRowInto, rowFrameCount } from "./row-compose";
@@ -229,6 +236,48 @@ describe("frameShift", () => {
     expect(frameShift(an, "right", "slash", -1)).toEqual(zero);
     // gói bản 1 không có hàng chéo: hướng chéo -> không dời, không ném
     expect(frameShift(ok(rawOf()), "down_right", "slash", 1)).toEqual(zero);
+  });
+
+  it("frameShiftInto: ghi vào đối tượng đưa vào (không cấp object), trả true khi khung có `doi` và false + về 0 khi không; khớp `frameShift` ở MỌI khung, MỌI hướng tám phía của gói THẬT", () => {
+    const an = a();
+    const out: FrameShift = { x: 9, y: 9, lift: 9, bongX: 9, bongY: 9 };
+    expect(frameShiftInto(out, an, "left", "slash", 1)).toBe(true);
+    expect(out).toEqual(frameShift(an, "left", "slash", 1));
+    // khung không có `doi`: về 0 hết (không giữ giá trị của lần trước), trả false
+    expect(frameShiftInto(out, an, "up", "slash", 1)).toBe(false);
+    expect(out).toEqual({ x: 0, y: 0, lift: 0, bongX: 0, bongY: 0 });
+    expect(frameShiftInto(out, an, "right", "khong_co", 1)).toBe(false);
+    expect(frameShiftInto(out, an, "right", "constructor", 0)).toBe(false);
+    // gói thật của game: mọi hướng x mọi hoạt ảnh x mọi khung
+    const real = ok(
+      JSON.parse(
+        fs.readFileSync(
+          fileURLToPath(
+            new URL("../../../public/assets/avatar-v2/40x52/anchors.json", import.meta.url),
+          ),
+          "utf8",
+        ),
+      ),
+    );
+    let withShift = 0;
+    for (const dir of [
+      "down",
+      "up",
+      "left",
+      "right",
+      "down_right",
+      "down_left",
+      "up_right",
+      "up_left",
+    ] as const)
+      for (const [anim, v] of real.anims)
+        for (let f = 0; f < v.count; f++) {
+          const want = frameShift(real, dir, anim, f);
+          const got = frameShiftInto(out, real, dir, anim, f);
+          expect(out, `${dir}/${anim}[${f}]`).toEqual(want);
+          if (got) withShift++;
+        }
+    expect(withShift).toBeGreaterThan(400); // 465 khung có `doi` x 2 phía (phải + trái) trở lên
   });
 });
 

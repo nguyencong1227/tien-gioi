@@ -1,4 +1,4 @@
-// Canh nối mã: vệt chiêu của gói v2 ở `WorldScene.syncFxTrail` (#2987 mục 4). Phần thuần (`vet-v2.ts`, `AvatarSystem.trailAnchors`) đã có test riêng; đây canh các dòng NỐI vào cảnh:
+// Canh nối mã: vệt chiêu của gói v2 ở `WorldScene.syncFxTrail` (#2987 mục 4). Phần thuần (`vet-v2.ts`, `AvatarSystem.v2Anchors`) đã có test riêng; đây canh các dòng NỐI vào cảnh:
 // kho tờ mới chỉ dựng khi `?avatar8=1`; gói v2 tra vệt theo `vet` của MỖI khung (hướng tám phía) còn gói bản 1 vẫn tra theo chỉ số khung (`fxFrameOf`, hướng bốn phía); ô vệt dời theo
 // `dx`, `dy` của bảng neo; `slash-len` giữ sắc gốc như `slash`; huỷ cảnh thì bỏ kho.
 import { describe, expect, it } from "vitest";
@@ -41,8 +41,8 @@ describe("canh nối mã: vệt gói v2 ở WorldScene.ts", () => {
     );
   });
 
-  it("gói v2 (`avatar.trailAnchors`) tra vệt bằng `vetFrameV2` theo hướng tám phía; gói bản 1 vẫn `fxFrameOf(store, state, dir, idx)` bốn phía", () => {
-    expect(trailFn).toContain("this.avatar?.trailAnchors(e.avatarLook)");
+  it("gói v2 (`avatar.v2Anchors`) tra vệt bằng `vetFrameV2` theo hướng tám phía; gói bản 1 vẫn `fxFrameOf(store, state, dir, idx)` bốn phía", () => {
+    expect(trailFn).toContain("this.avatar?.v2Anchors(e.avatarLook)");
     expect(trailFn).toContain(
       "vetFrameV2({ old: store, plain: this.vetStore }, va, dirAv, state, idx)",
     );
