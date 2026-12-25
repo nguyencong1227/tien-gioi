@@ -2,6 +2,7 @@
 // Tên món theo `docs/NGOAI_TRANG_DE_XUAT.md` (phần của D). `COSMETICS` CHƯA có mục nào của ô này nên mã 1-4 là ĐỀ XUẤT; client cũng chưa có lớp `hat`.
 // Mũ vẽ TRÊN CÙNG các lớp đầu và tự phủ búi tóc của mọi kiểu tóc (ở khung 40x52 chỉ lộ tối đa 2 điểm: đầu trâm, dây buộc; test canh) nên bộ ghép không cần cắt tóc theo mũ.
 import { headTileSize, Layer, lerp, RAMP } from "./layers.mjs";
+import { MU_TP2 } from "./trang-phuc-2.mjs";
 
 export const MU = {
   1: { ten: "Phát quan", id: "hat_phat_quan" },
@@ -20,7 +21,7 @@ export const MA_MU = Object.keys(MU);
 
 /** Ô mũ của kiểu `ma`, nhìn theo `dir`. */
 export function muTile(S, dir, ma) {
-  if (!MU[ma]) throw new Error(`muTile: không có mũ '${ma}'`);
+  if (!MU[ma] && !MU_TP2[ma]) throw new Error(`muTile: không có mũ '${ma}'`);
   const R = S.headR;
   const T = headTileSize(S);
   const L = new Layer(T.w, T.h);
@@ -164,6 +165,7 @@ export function muTile(S, dir, ma) {
     if (ngang) canh(-1, cx + R * 0.1, 7);
     else for (const s of [-1, 1]) canh(s, cx + s * R * 0.6, 5.2);
   }
+  MU_TP2[ma]?.ve({ L, R, T, cx, ngang, sau, Y, khoi, vach, ngoc, nho });
   L.finish();
   for (const [x, y, ramp, tone] of nho) L.put(x, y, ramp, tone, 60, 99);
   return L;

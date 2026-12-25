@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 // @ts-expect-error mô-đun .js của trình duyệt không có kiểu
-import { banDangHien, banMoi, daDuyetThe, khoaBan } from "./public/trang-thai.js";
+import { banDangHien, banMoi, daDuyetThe, khoaBan, trangDen } from "./public/trang-thai.js";
 
 const ban = (chu: string, ngay: string, them: object = {}) => ({
   chu,
@@ -60,5 +60,63 @@ describe("trang-thai: tick cũ không tính cho bản mới (#2801)", () => {
   it("quyết định chọn phương án không còn trên trang hay không có quyết định: chưa duyệt", () => {
     expect(daDuyetThe(qd("B"), [ban("T", "2026-12-01")])).toBe(false);
     expect(daDuyetThe(undefined, [])).toBe(false);
+  });
+});
+
+describe("trangDen: ô nhập số trang của thanh phân trang (#2841, mục 101)", () => {
+  // trangDen(chuỗi gõ, chỉ số trang đang xem (từ 0), tổng số trang) -> chỉ số trang đích (từ 0)
+  const den = (gt: unknown, hienTai: number, tong: number) => trangDen(gt, hienTai, tong) as number;
+
+  it("số trong 1…tổng: đi đúng trang đó (hiển thị từ 1, chỉ số từ 0)", () => {
+    expect(den("1", 5, 10)).toBe(0);
+    expect(den("7", 0, 10)).toBe(6);
+    expect(den("10", 0, 10)).toBe(9);
+    expect(den(" 4 ", 0, 10)).toBe(3); // bỏ khoảng trắng hai đầu
+    expect(den("+3", 0, 10)).toBe(2);
+    expect(den("007", 0, 10)).toBe(6);
+  });
+
+  it("số ngoài khoảng thì KẸP vào 1…tổng", () => {
+    expect(den("0", 4, 10)).toBe(0);
+    expect(den("-5", 4, 10)).toBe(0);
+    expect(den("11", 4, 10)).toBe(9);
+    expect(den("999999", 4, 10)).toBe(9);
+    expect(den("9".repeat(400), 4, 10)).toBe(9); // dài tới mức thành Infinity vẫn kẹp được
+    expect(den("-" + "9".repeat(400), 4, 10)).toBe(0);
+  });
+
+  it("ô trống hoặc không phải số thì GIỮ trang đang xem", () => {
+    for (const gt of [
+      "",
+      "   ",
+      "abc",
+      "1a",
+      "a1",
+      "1 2",
+      "--3",
+      "3-",
+      "1e2",
+      "0x10",
+      ".",
+      "٣",
+      "１",
+    ])
+      expect(den(gt, 4, 10), JSON.stringify(gt)).toBe(4);
+    for (const gt of [undefined, null, 5, {}, []]) expect(den(gt, 4, 10)).toBe(4);
+  });
+
+  it("số thập phân bị cắt phần lẻ rồi kẹp", () => {
+    expect(den("3.7", 0, 10)).toBe(2);
+    expect(den("0.9", 4, 10)).toBe(0);
+    expect(den("10.5", 0, 10)).toBe(9);
+  });
+
+  it("một trang duy nhất / tổng hoặc trang hiện tại hỏng: luôn ra trang 0", () => {
+    expect(den("5", 0, 1)).toBe(0);
+    expect(den("", 0, 1)).toBe(0);
+    expect(den("3", 0, 0)).toBe(0); // tổng 0 (danh sách rỗng) coi là 1 trang
+    expect(den("abc", Number.NaN, 10)).toBe(0);
+    expect(den("abc", 99, 10)).toBe(9); // trang hiện tại ngoài khoảng cũng được kẹp
+    expect(den("abc", -3, 10)).toBe(0);
   });
 });

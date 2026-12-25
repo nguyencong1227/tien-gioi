@@ -197,7 +197,9 @@ describe("ghép từng lớp bằng recolor == khung đã ghép của bản tham
 
 describe("palettes: bảng màu gốc", () => {
   it("số mục khớp hằng của shared (chỉ số hợp lệ nào cũng có màu)", () => {
-    expect(SKIN_TONES).toHaveLength(SKIN_TONE_COUNT);
+    // tông da: bảng client được đi TRƯỚC `shared/` (bốn tông 8..11 chờ duyệt, #2830), không được thiếu
+    expect(SKIN_TONES.length).toBeGreaterThanOrEqual(SKIN_TONE_COUNT);
+    expect(SKIN_TONES).toHaveLength(12);
     expect(EYE_COLORS).toHaveLength(EYE_COLOR_COUNT);
     expect(HAIR_COLORS).toHaveLength(HAIR_COLOR_COUNT);
     expect(DYE_PALETTE).toHaveLength(DYE_COLOR_COUNT);
