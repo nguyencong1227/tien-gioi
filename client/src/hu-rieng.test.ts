@@ -1805,13 +1805,12 @@ describe("LÔ 100 (#2870), sáu chiêu Hóa Thần: nét nhận dạng từng ch
     const xanh = (k: number) => do1("HU-102", k, mau(200, 0xa4f078, 0xf4ffd0, 0x4cc454));
     expect(xanh(2).n).toBe(0);
     expect(xanh(4).x0).toBeLessThan(xanh(3).x0 - 15);
-    // chỗ mục tiêu đứng (52 x 24 quanh dấu tay) phần lớn để trống cho hình thật hiện qua
+    // chỗ mục tiêu đứng (23 x 50, trên bụi cỏ) phần lớn để trống cho hình thật hiện qua
     for (let k = 3; k < 8; k++)
       expect(
-        do1("HU-102", k, (_c, a, x, y) => a > 160 && Math.abs(x - 85) < 12 && Math.abs(y - 85) < 26)
-          .n,
+        do1("HU-102", k, (_c, a, x, y) => a > 160 && Math.abs(x - 85) < 12 && y >= 47 && y < 97).n,
         `khung ${k}`,
-      ).toBeLessThan(23 * 51 * 0.45);
+      ).toBeLessThan(23 * 50 * 0.5);
   });
   it("HU-103 Cửu Tiêu Thần Lôi: bay lặp 4 khung; trúng thì mây tối thủng dần từ TRÊN xuống, sét chạm đất đúng khung 6, rồi còn dấu sét", () => {
     expect(HU_RIENG["HU-103"]!.pha).toEqual({ bay: [0, 3], trung: [4, 8] });

@@ -410,7 +410,7 @@ function khoHonAnThan(k) {
       const g = (i / 9) * TAU + 0.3;
       const b = [ax + cos(g) * 19 * dai, ay + sin(g) * 40 * dai];
       const ds = gay(doi(ax, ay, g, 9), b, 6, 3, i + 90);
-      net(m, ds, (t) => 1.5 * (1 - t) + 0.45, [[0, tro[0], 235]], mo);
+      net(m, ds, (t) => 1.1 * (1 - t) + 0.4, [[0, tro[0], 235]], mo);
       const c = ds[3];
       net(
         m,
@@ -471,11 +471,13 @@ function khoHonAnThan(k) {
         );
       }
   } else {
-    // dấu tay còn hằn trên ngực, chưa phai
+    // dấu tay còn hằn, chưa phai: viền sáng, lòng sẫm TRONG (mục tiêu vẫn hiện qua)
     const T = banTay(new Truong(m.w, m.h), ix, iy, 0.56);
-    m.do(banTay(new Truong(m.w, m.h), ix, iy, 0.56, 1.3), [[0, 0xe8e4d8, 230]], mo);
-    m.do(T, [[0, 0x1c1a24, 255]], mo);
-    m.do(T, [[0.72, 0x44404c, 255]], mo);
+    const V = banTay(new Truong(m.w, m.h), ix, iy, 0.56, 1.3);
+    m.to((x, y) => {
+      const q = floor(y) * m.w + floor(x);
+      return T.f[q] > 0 ? [0x1c1a24, 92 * mo] : V.f[q] > 0 ? [0xe8e4d8, 235 * mo] : null;
+    });
   }
   // sinh cơ: sợi xanh lá từ dấu tay chảy về tay người đánh
   if (k >= 3 && k <= 6) {
