@@ -907,8 +907,8 @@
         },
         {
           "path": "map-trieu_khu/tileset_world.png",
-          "bytes": 51520,
-          "sha256": "93320c7e1eddb2c1ffa0a4bc112727775630a2a4d9e8426c9f2eb576d3c3d5ba"
+          "bytes": 51284,
+          "sha256": "1856dc49f779261e61813ce8757009d83db174206c2c0580ba2b32560245fa72"
         },
         {
           "path": "map-trieu_khu/visual.json",
@@ -916,7 +916,7 @@
           "sha256": "3507825499d6ee14ac7ca4e0fbf8d0213971560818df7391b744ca04c427c10c"
         }
       ],
-      "bytes": 222570
+      "bytes": 222334
     },
     {
       "id": "map:u_hon_dien",
