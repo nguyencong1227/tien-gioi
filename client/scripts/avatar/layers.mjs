@@ -372,6 +372,7 @@ export function outfitLayer(S, J, def) {
     rows.push([y, Math.max(m, lo), Math.min(S.W - 1 - m, hi)]);
     bottom = y;
   }
+  if (J.pose.phu && hemT > 1.25) ruVat(S, J, rows);
   bayVat(S, J, rows, top, bottom);
   const nep = J.pose.nep ?? 0;
   for (const [y, lo, hi] of rows) {
@@ -459,6 +460,22 @@ export function outfitLayer(S, J, def) {
   def.ve?.(L, S, J, { rows, yW, top, bottom });
   occluders(L, S, J);
   return L.finish();
+}
+
+/**
+ * Áo DÀI rủ tự nhiên (`pose.phu`): chân nhấc lên thì gấu áo không co theo chân, mỗi hàng chỉ được hẹp hơn hàng trên một chút.
+ * Nhờ vậy khi bước chỉ lộ mũi hài, không hở cổ chân (QUYET_DINH_M3 mục 102.3). Áo ngắn và lúc quỳ / ngồi thì không áp.
+ */
+function ruVat(S, J, rows) {
+  const thu = J.dir === "right" ? 0.9 : 0.35;
+  for (let i = 1; i < rows.length; i++) {
+    rows[i][1] = Math.min(rows[i][1], rows[i - 1][1] + thu);
+    rows[i][2] = Math.max(rows[i][2], rows[i - 1][2] - thu);
+  }
+  for (const r of rows) {
+    r[1] = Math.round(r[1]);
+    r[2] = Math.round(r[2]);
+  }
 }
 
 /**

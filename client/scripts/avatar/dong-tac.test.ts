@@ -191,6 +191,42 @@ describe("đánh, trúng đòn, ngã, đả tọa (#2833)", () => {
   });
 });
 
+describe("áo dài phủ tự nhiên (QUYET_DINH_M3 mục 102.3)", () => {
+  it("đi, chạy nhìn thẳng / sau lưng: chân nhấc không kéo gấu áo lên, gấu vẫn rộng gần bằng thân vạt", () => {
+    for (const id of ["dao_bao", "phap_y", "kim_van", "tien_bao"])
+      for (const g of ["nam", "nu"])
+        for (const a of ["walk", "run"])
+          for (const d of ["down", "up"])
+            for (let f = 0; f < 8; f++) {
+              const look = { ...LOOKS[g], outfit: id };
+              const L = frameLayers(S, look, d, a, f, tuThe(a, f, d)).parts.outfit.layer;
+              const rong = (y: number) => {
+                let lo = S.W;
+                let hi = -1;
+                for (let x = 0; x < S.W; x++)
+                  if (L.at(x, y) >= 0) {
+                    lo = Math.min(lo, x);
+                    hi = x;
+                  }
+                return hi < 0 ? 0 : hi - lo + 1;
+              };
+              let day = S.H - 1;
+              while (rong(day) === 0) day--;
+              // gấu co theo MỘT chân thì hàng cuối chỉ còn bề ngang một chân (đo được 0,07-0,6)
+              expect(rong(day) / rong(day - 4), `${id} ${g} ${a} ${d} ${f}`).toBeGreaterThan(0.7);
+            }
+  });
+  it("áo ngắn (vải thô nam, võ phục) giữ dáng cũ, không bị kéo dài", () => {
+    for (const id of ["vai_tho", "9"]) {
+      const look = { ...LOOKS.nam, outfit: id };
+      const P = tuThe("walk", 2, "down");
+      const hinh = (phu: boolean) =>
+        frameLayers(S, look, "down", "walk", 2, { ...P, phu }).parts.outfit.layer.ramp;
+      expect(hinh(true)).toEqual(hinh(false));
+    }
+  });
+});
+
 describe("mọi lớp đang có đều mặc được", () => {
   const CO_DINH = new Set<number>(Object.values(MARKER as Record<string, number[]>).flat());
   const kiem = (look: object, lop: string) => {

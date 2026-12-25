@@ -267,6 +267,8 @@ const HAM = {
 export function tuThe(anim, f, dir) {
   const p = HAM[anim](f, DONG_TAC[anim].khung);
   const h = dir === "left" ? "right" : dir;
+  // đứng, đi, chạy, đánh, trúng đòn: áo dài rủ phủ hài; quỳ và ngồi thì vạt trải trên đất
+  p.phu = anim !== "die" && anim !== "meditate";
   p.hair = p.hair[h];
   // đánh, trúng đòn: kiếm đi theo tay, tự chọn ô gần nhất
   if (KIEM[anim]) p.kiem = { ang: KIEM[anim][h][0], z: KIEM[anim][h][1] };
