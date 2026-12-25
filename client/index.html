@@ -1518,6 +1518,55 @@
         </div>
       </section>
 
+      <!-- Hộp thoại cửa hàng phục sức (#2658 d): nạp lười (`panels/cosshop-modal.ts`), danh sách dựng ở `cosshop-view.ts` / `cosshop-ui.ts` (HTML đã thoát chuỗi); dùng lại lớp CSS `.wd-body` / `.look-preview*` của bảng Ngoại trang. Tiền tố `cs-` / `cosshop-` (khác `shop-modal` là cửa hàng vật phẩm) -->
+      <section
+        id="cosshop-modal"
+        class="panel modal-box sheet"
+        hidden
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="cs-title"
+        tabindex="-1"
+      >
+        <header class="inv-head">
+          <div>
+            <h2 id="cs-title">Tiệm Phục Sức</h2>
+            <small id="cs-greeting"></small>
+          </div>
+          <button
+            type="button"
+            id="cs-close"
+            class="modal-close"
+            title="Đóng (Esc)"
+            aria-label="Đóng hộp thoại Tiệm Phục Sức (Phím Esc)"
+          >
+            ✕
+          </button>
+        </header>
+        <p id="cs-status" class="wd-status" aria-live="polite"></p>
+        <div class="wd-body">
+          <div class="look-preview-wrap">
+            <canvas
+              id="cs-canvas"
+              class="look-preview"
+              width="144"
+              height="192"
+              aria-label="Xem trước món đang mặc thử"
+            ></canvas>
+            <p id="cs-preview-note" class="look-preview-note is-off">
+              Chưa có hình lớp: hiện dáng mặc định.
+            </p>
+            <div class="look-preview-btns">
+              <button type="button" id="cs-rot-l" aria-label="Xoay sang trái">⟲</button>
+              <button type="button" id="cs-rot-r" aria-label="Xoay sang phải">⟳</button>
+            </div>
+          </div>
+          <div class="wd-main">
+            <div id="cs-rows" class="cs-rows"></div>
+          </div>
+        </div>
+      </section>
+
       <section
         id="shop-modal"
         class="panel modal-box sheet"

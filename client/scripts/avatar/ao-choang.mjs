@@ -2,6 +2,8 @@
 // Lớp nằm ngay TRÊN y phục và dưới mặt + tóc ở cả ba hướng: nhìn trước là choàng khoác vai mở giữa, nhìn ngang phủ vai + lưng, nhìn sau phủ kín lưng.
 import { drawHand, drawHead, HOLE, Layer, lerp, PART, RAMP } from "./layers.mjs";
 import { CHOANG_SHOP } from "./shop.mjs";
+import { CHOANG_TP2 } from "./trang-phuc-2.mjs";
+import { CHOANG_TP3 } from "./trang-phuc-3.mjs";
 
 /**
  * - `dai`: gấu cách mặt đất bao nhiêu phần chiều dài chân (0 = chấm đất)
@@ -21,7 +23,7 @@ export const MA_CHOANG = Object.keys(CHOANG);
 
 /** Lớp áo choàng mã `ma` của một khung. */
 export function choangLayer(S, J, ma) {
-  const C = CHOANG[ma] ?? CHOANG_SHOP[ma];
+  const C = CHOANG[ma] ?? CHOANG_SHOP[ma] ?? CHOANG_TP2[ma] ?? CHOANG_TP3[ma];
   const L = new Layer(S.W, S.H);
   const k = S.W / 48;
   const ngang = J.dir === "right";
@@ -104,6 +106,8 @@ export function choangLayer(S, J, ma) {
         if (t > 0.2 && (((dx * 5 + dy * 3) % 23) + 23) % 23 === 0)
           L.decal(x, y, dy % 2 ? RAMP.WHITE : RAMP.SUB, PART.CHOANG, 0);
       }
+  // nét riêng của choàng đợt hai (`trang-phuc-2.mjs`)
+  C.ve?.(L, S, J, { rows, vai, hong, day });
   coAo(L, S, J, C, vai, ngang, truoc);
   // đầu, cẳng tay và bàn tay luôn ở NGOÀI choàng
   drawHead(L, S, J, HOLE);

@@ -1,6 +1,8 @@
 // KIẾM của nhân vật theo lớp (L3, #2001): `1` là mẫu L0 (`weaponTile`, giữ nguyên từng byte); mỗi thanh khác là một bảng số trong `KIEM`, dựng đủ 8 góc.
 // Khoá = id vũ khí trong `shared/src/items.ts` (hình theo trang bị) hoặc MÃ ô `weaponSkin` của `cosmetics.ts` (ngoại trang). Chiều dài lưỡi giữ như mẫu L0 để vệt chiêu vẫn bám mũi kiếm.
 import { Layer, lerp, RAMP, weaponTile } from "./layers.mjs";
+import { KIEM_LO_3 } from "./lo-3.mjs";
+import { KIEM_LO_4 } from "./lo-4.mjs";
 import { KIEM_SHOP } from "./shop.mjs";
 
 const { MAIN, SUB, STEEL, WHITE, GOLD, GRIP } = RAMP;
@@ -138,6 +140,7 @@ export const MA_KIEM = ["1", ...Object.keys(KIEM).sort()];
 
 /** Tay chắn: danh sách đoạn [t0, s0, t1, s1, bán kính] theo trục kiếm. */
 const CHAN = {
+  khong: [],
   ngan: [[2.4, -1.8, 2.4, 1.8, 1.2]],
   ngang: [[2.4, -3, 2.4, 3, 1.3]],
   // hai đầu vểnh về phía mũi như vuốt
@@ -162,7 +165,7 @@ const CHAN = {
 /** Ô kiếm `ma` ở góc `ang` (0..7, mỗi bước 45 độ theo chiều kim đồng hồ), cùng cỡ ô và cùng tâm chuôi với mẫu L0. */
 export function kiemTile(S, ang, ma = "1") {
   if (String(ma) === "1") return weaponTile(S, ang);
-  const K = KIEM[ma] ?? KIEM_SHOP[ma];
+  const K = KIEM[ma] ?? KIEM_SHOP[ma] ?? KIEM_LO_3[ma] ?? KIEM_LO_4[ma];
   const n = weaponTile(S, 0).w;
   const L = new Layer(n, n);
   const o = n / 2;
@@ -180,6 +183,14 @@ export function kiemTile(S, ang, ma = "1") {
       const t = px * dx + py * dy;
       const v = (t - goc) / (S.blade + 0.9);
       if (v < 0 || v > 1) continue;
+      if (K.hinh) {
+        // lưỡi tự định hình trong hệ trục (`lo-3.mjs`: trượng, quạt, cành hoa, tia sét, tiêu)
+        const s = -px * dy + py * dx;
+        const q = K.hinh({ t: t - goc, s, v, dai: S.blade + 0.9 });
+        const m = s < 0 ? -1 : 1;
+        if (q) L.put(x, y, q[0], q[1] ?? Layer.lit(-dy * m, dx * m), 42, 0);
+        continue;
+      }
       const giua =
         (K.cong ?? 0) * k * v * v + (K.gon ? K.gon[0] * Math.sin(v * K.gon[1] * 2 * Math.PI) : 0);
       const s = -px * dy + py * dx - giua;

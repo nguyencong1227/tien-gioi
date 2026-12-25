@@ -19,6 +19,9 @@ import { TelegraphLayer } from "../gfx/fx/telegraph-layer";
 import { PBoltLayer } from "../gfx/fx/pbolt-layer";
 import { WindupLayer, type WindupWatchResult } from "../gfx/fx/windup-layer";
 import { PersistLayer, type PersistAnchor } from "../gfx/fx/persist-layer";
+import { browserHuIoDeps, createHuTextureIo } from "../gfx/fx/hu-io";
+import { HuLayer } from "../gfx/fx/hu-layer";
+import { HuTextures } from "../gfx/fx/hu-textures";
 import { parsePersist, parsePersistEnd, persistPlan, planPersistPop } from "../gfx/fx/persist-fx";
 import { planWindup, type WindupPlan } from "../gfx/fx/windup-fx";
 import { parsePBolt, pboltEnd, pboltPlan, planPBoltEnd } from "../gfx/fx/pbolt-fx";
@@ -141,7 +144,7 @@ import {
   privateTilesetUrl,
   tilesetKeyFor,
 } from "../gfx/private-tileset";
-import { groundWanted } from "../gfx/ground/ground-gate";
+import { groundHalf, groundIdOf, groundWanted, wavesWanted } from "../gfx/ground/ground-gate";
 import type { GroundLayer } from "../gfx/ground/ground-layer";
 import { arenaSceneryCatalog, buildsVisualInPlace, visualFromTiles } from "../gfx/arena-visual";
 import { planTileTint, styleIdFor, styleKeyOf, styleOf } from "../gfx/map-style";
@@ -267,6 +270,7 @@ import { ui } from "../ui";
 import { playerLabelText } from "../player-label";
 import { genderOfPlayer, playerLook } from "../gender-pick";
 import { avatarLayersOn } from "../gfx/avatar/avatar-flag";
+import { isCosShopNpc } from "../cosshop-npc";
 import { isSalonNpc } from "../salon-npc";
 import { AvatarSystem } from "../gfx/avatar/avatar-system";
 import { sharedLayerStore } from "../gfx/avatar/shared-store";
@@ -761,6 +765,9 @@ export class WorldScene extends Phaser.Scene {
   windups!: WindupLayer;
   /** Vật thể bền `zone` / `trap` / `totem` / `aura` (`fx` + `fxEnd`, CT11b bước 3b): vẽ theo tin máy chủ, tự tắt khi hết `ms` hoặc khi có `fxEnd` */
   persists!: PersistLayer;
+  /** Hình chiêu vẽ riêng (HU, #2869 L2a): kho tờ + lớp phát sprite; chiêu chưa có tờ vẫn chỉ phát hạt */
+  private huTex!: HuTextures;
+  private hu!: HuLayer;
   /** Số tiếng báo "đang trong vùng nguy hiểm" đã phát (script kiểm `?debug`) */
   dangerCues = 0;
   /**
@@ -1030,6 +1037,17 @@ export class WorldScene extends Phaser.Scene {
       inView: (x, y, pad) => this.inView(x, y, pad),
       anchor: (by, mine) => this.persistAnchor(by, mine),
     });
+    this.huTex = new HuTextures({
+      io: createHuTextureIo(browserHuIoDeps(this.textures, (key) => this.hu?.dropKey(key))),
+      tier: () => getQuality().tier,
+      now: () => this.time.now,
+    });
+    this.hu = new HuLayer(this, {
+      textures: this.huTex,
+      tier: () => getQuality().tier,
+      reduced: () => getQuality().reducedMotion,
+      alive: (key) => this.textures.exists(key),
+    });
     ensureShadowTexture(this);
     this.weatherPaused =
       typeof window !== "undefined" && !weatherEnabledByUrl(window.location.search);
@@ -1041,6 +1059,7 @@ export class WorldScene extends Phaser.Scene {
       this.applyLight();
       this.applyFog();
       this.syncMotionTier();
+      this.ground?.setHalf(groundHalf(getQuality().tier));
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off("resize", this.applyCameraFrame, this);
@@ -1055,6 +1074,8 @@ export class WorldScene extends Phaser.Scene {
       this.pbolts.destroy();
       this.windups.destroy();
       this.persists.destroy();
+      this.hu.destroy();
+      this.huTex.clear();
     });
 
     // Mũi tên chỉ hướng nhiệm vụ xoay quanh người chơi
@@ -1152,6 +1173,8 @@ export class WorldScene extends Phaser.Scene {
       onLookSet: (msg) => !this.isReconnecting && this.room.send(LOOK_MSG.set, msg),
       // Hộp thoại Thợ Tóc (#2000 L5 phần 3): máy chủ kiểm tầm NPC + vai `salon` + phí, làm sạch `look` theo luật `salon`, rồi gửi lại `wardrobe` (kể cả khi từ chối)
       onLookSalon: (msg) => !this.isReconnecting && this.room.send(LOOK_MSG.salon, msg),
+      // Hộp thoại cửa hàng phục sức (#2658 d): máy chủ kiểm tầm NPC + vai `shop` + mục bán + ví (trừ ví -> lưu -> cấp kho), rồi gửi toast + `wardrobe` + ví mới
+      onLookBuy: (msg) => !this.isReconnecting && this.room.send(LOOK_MSG.buy, msg),
       getMyAppearance: () => {
         const me = this.me();
         return me
@@ -1675,20 +1698,21 @@ export class WorldScene extends Phaser.Scene {
           .setDepth(s.y),
       );
     }
-    this.startGround(mapArtId(id));
+    this.startGround(groundIdOf(id, mapArtId(id)));
     this.buildOccluders();
     this.startScenery();
     return true;
   }
 
   /** Nền tự nhiên (mục 100): tải chunk vẽ nền khi vùng này dùng, rồi dựng lớp mảnh. Tải lỗi / vùng chưa có bảng màu thì giữ lớp ô nền như cũ. */
-  private startGround(artId: string) {
-    if (!groundWanted(window.location.search, artId)) return;
+  private startGround(groundId: string) {
+    if (!groundWanted(window.location.search, groundId)) return;
     const seq = ++this.groundSeq;
     void import("../gfx/ground/ground-pack")
       .then(({ createGround }) => {
         if (seq !== this.groundSeq || !this.sys.isActive()) return;
-        this.ground = createGround(this, this.map, artId) ?? undefined;
+        this.ground =
+          createGround(this, this.map, groundId, groundHalf(getQuality().tier)) ?? undefined;
       })
       .catch(() => {});
   }
@@ -2544,6 +2568,7 @@ export class WorldScene extends Phaser.Scene {
         ui.isSocialModalOpen() ||
         ui.isTowerGateOpen() ||
         ui.isSalonOpen() ||
+        ui.isCosShopOpen() ||
         ui.isDialogOpen()
       )
         return;
@@ -3253,6 +3278,11 @@ export class WorldScene extends Phaser.Scene {
       ui.openSalon(this.closestNpcId);
       return;
     }
+    // Người bán phục sức (`COSMETIC_NPCS` vai `shop`): hộp mặc thử + mua thay hộp thoại thường (#2658 d); cùng điều kiện `?avatar=lop` với Thợ Tóc (cờ tắt thì không có lớp để mặc thử)
+    if (avatarLayersOn() && isCosShopNpc(this.closestNpcId)) {
+      ui.openCosShop(this.closestNpcId);
+      return;
+    }
     this.room.send("talk", { npcId: this.closestNpcId });
   }
 
@@ -3681,6 +3711,7 @@ export class WorldScene extends Phaser.Scene {
     this.pbolts.clear();
     this.windups.clear();
     this.persists.clear();
+    this.hu.clear();
 
     for (const it of this.activeSwords) {
       it.img.setVisible(false);
@@ -3755,7 +3786,10 @@ export class WorldScene extends Phaser.Scene {
     let filled = 0;
     for (const slot of BAR_SLOTS) {
       const v = slotView(slot, this.skills, me, stunned, now);
-      if (v.def) filled++;
+      if (v.def) {
+        filled++;
+        this.hu.prefetch(v.def.id, v.def.shape); // tải sẵn tờ HU của chiêu trên thanh (mỗi chiêu một lần)
+      }
       this.skillBar.render(v, this.slotKeys[slot]);
     }
     this.skillBar.renderGroup(filled);
@@ -4087,6 +4121,7 @@ export class WorldScene extends Phaser.Scene {
     this.stepOcclusion(deltaMs);
     this.stepScenery();
     this.ground?.step();
+    this.ground?.stepWaves(this.time.now, wavesWanted(window.location.search, getQuality()));
     this.syncBossBar(this.time.now);
     this.tickAutoTarget();
     this.syncShield();
@@ -4312,6 +4347,13 @@ export class WorldScene extends Phaser.Scene {
     // như Thủ Môn: rời tầm Thợ Tóc mà hộp đang mở cho (hoặc sang NPC khác) thì hộp tự đóng; hộp thử `window.__mockSalon` mở cho NPC không thuộc `COSMETIC_NPCS` không bị đóng ở khung kế
     if (ui.isSalonOpen() && isSalonNpc(ui.getSalonNpc()) && bestNpc?.id !== ui.getSalonNpc())
       ui.toggleSalon(false);
+    // như Thợ Tóc: rời tầm người bán phục sức mà hộp đang mở cho (hoặc sang NPC khác) thì hộp tự đóng; hộp thử `window.__mockCosShop` mở cho NPC không thuộc `COSMETIC_NPCS` không bị đóng ở đây
+    if (
+      ui.isCosShopOpen() &&
+      isCosShopNpc(ui.getCosShopNpc()) &&
+      bestNpc?.id !== ui.getCosShopNpc()
+    )
+      ui.toggleCosShop(false);
     if (bestNpc) {
       const npcDef = NPC_BY_ID[bestNpc.id];
       ui.talkPrompt(npcDef?.name ?? "");
@@ -5773,6 +5815,7 @@ export class WorldScene extends Phaser.Scene {
     this.pbolts.update(now);
     this.windups.update(now);
     this.persists.update(now);
+    this.hu.update(now);
 
     // 1. Vệt chém (180ms)
     for (let i = this.activeSlashes.length - 1; i >= 0; i--) {
@@ -5915,6 +5958,13 @@ export class WorldScene extends Phaser.Scene {
         // nhìn thấy khi điểm đầu HOẶC điểm cuối trong tầm (đạn bay ngang màn hình)
         if (!this.inView(p.x, p.y, 480) && !this.inView(end.x, end.y, 480)) return;
         const plan = pboltPlan(p, def.element, p.by === this.sid);
+        // Hình chiêu vẽ riêng (HU): tờ sẵn + có pha bay / trúng thì sprite thay Graphics của viên này (hạt cuối đoạn bên dưới vẫn phát)
+        plan.hu = this.hu.playBolt({
+          skill: def.id,
+          seg: p,
+          mine: plan.mine,
+          now: this.time.now,
+        });
         this.pbolts.add(plan, this.time.now);
         return this.playFxPoints(planPBoltEnd(plan));
       }
@@ -6092,6 +6142,18 @@ export class WorldScene extends Phaser.Scene {
     // Tiếng chiêu (#508 (a), tổng hợp bằng mã): của mình luôn nghe; của người khác chỉ khi trong tầm nhìn (nhỏ hơn)
     if (mine || this.inView(x, y, range + 96)) sound.cast(def.element, def.shape, mine);
     if (!this.inView(x, y, range + 96)) return;
+    // Hình chiêu vẽ riêng (HU) nếu tờ đã sẵn; hạt bên dưới VẪN phát (chưa có tờ / chưa nạp xong / giảm chuyển động thì chỉ có hạt)
+    this.hu.play({
+      skill: def.id,
+      shape: def.shape,
+      reach: def.reach,
+      x,
+      y,
+      angle,
+      range,
+      mine,
+      now: this.time.now,
+    });
     return this.playFxPoints(
       planCastFx({
         skill: def,

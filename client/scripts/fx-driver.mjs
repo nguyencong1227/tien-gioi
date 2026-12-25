@@ -181,6 +181,13 @@ export const FX_CAST_SKILLS = [
   "tu_truc_phi_diep",
   "kho_vinh_nhat_niem",
   "thien_loi_cuu_giang",
+  // Băng + Phong CT9 lát 2 (#1054, G): zone / bolt / trap / aura (dạng mới)
+  "han_thi_chuong",
+  "bang_tien_vu",
+  "han_tiem_phuc",
+  "phong_lam_phuc",
+  "cuong_phong_vu",
+  "phong_huyen_hao",
   // Vô sắc tồn kho đợt 9 (#2039, D): nón oán khí độc (claw_metal) / nón quyền phong choáng (punch_earth)
   "van_hon_chu",
   "khai_thien_quyen",

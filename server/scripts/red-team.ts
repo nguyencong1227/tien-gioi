@@ -44,6 +44,7 @@ process.env.DATA_DIR = dataDir;
 import { Server } from "colyseus";
 import { WebSocketTransport } from "@colyseus/ws-transport";
 import { Client, type Room } from "colyseus.js";
+import { listenWithRetry } from "../src/test-port";
 import {
   AMBUSH_MSG,
   DEFAULT_MAP_ID,
@@ -425,13 +426,13 @@ export async function runRedTeam(options: {
   // Khởi tạo Server Colyseus
   const { WorldRoom, defineRooms } = await import("../src/rooms/WorldRoom");
   const { matchMaker } = await import("colyseus");
-  const port = 49600 + Math.floor(Math.random() * 1500);
   const server = new Server({
     transport: new WebSocketTransport(),
     gracefullyShutdown: false,
   });
   defineRooms(server);
-  await server.listen(port);
+  // cổng do hệ điều hành cấp, trùng thì thử lại (#376): cổng ngẫu nhiên từng làm CI đỏ EADDRINUSE
+  const port = await listenWithRetry(server);
 
   const client = new Client(`ws://127.0.0.1:${port}`);
   const roomName = roomNameOf(DEFAULT_MAP_ID);

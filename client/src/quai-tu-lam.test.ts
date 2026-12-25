@@ -766,7 +766,7 @@ describe("lệnh xem thử", () => {
     expect(img["Q-03-ho-truoc-sau"]!.w).toBe((48 + 2) * 4 * 8 + 16);
   });
 
-  it("tờ CỠ THẬT (#1842): 20 NPC (kể cả bảng cáo thị) + mọi quái tự làm trên ô cỏ / ô đá, khối x1 rồi khối x2; hàng dưới mỗi nền là bản TỰ LÀM đúng từng điểm thân", () => {
+  it("tờ CỠ THẬT (#1842): 28 NPC (kể cả bảng cáo thị) + mọi quái tự làm trên ô cỏ / ô đá, khối x1 rồi khối x2; hàng dưới mỗi nền là bản TỰ LÀM đúng từng điểm thân", () => {
     const p = img["co-that-npc-quai"]!;
     const CELL = 56;
     const ids = [
@@ -787,7 +787,7 @@ describe("lệnh xem thử", () => {
       "thuong_nguyet_lang",
       "ngan_nguyet_lang",
     ];
-    const cols = 20 + ids.length;
+    const cols = 28 + ids.length;
     expect([p.w, p.h]).toEqual([cols * CELL * 2, CELL * 4 + CELL * 8]);
     ids.forEach((id, k) => {
       for (const [ten, row] of [
@@ -796,7 +796,7 @@ describe("lệnh xem thử", () => {
       ] as const) {
         const f = img[`${id}-${ten}-0`]!;
         for (const band of [0, 1]) {
-          const ox = (20 + k) * CELL + Math.floor((CELL - f.w) / 2);
+          const ox = (28 + k) * CELL + Math.floor((CELL - f.w) / 2);
           const oy = band * CELL * 2 + row * CELL + (CELL - f.h);
           let n = 0;
           for (let y = 0; y < f.h; y++)
@@ -990,15 +990,61 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
       "NPC-20",
       "NPC-20-DT",
       "NPC-21",
+      "NPC-21-DT",
       "NPC-22",
+      "NPC-22-DT",
       "NPC-23",
+      "NPC-23-DT",
       "NPC-24",
+      "NPC-24-DT",
       "NPC-25",
+      "NPC-25-DT",
       "NPC-26",
+      "NPC-26-DT",
       "NPC-27",
+      "NPC-27-DT",
       "NPC-28",
+      "NPC-28-DT",
+      "NPC-29",
+      "NPC-29-DT",
+      "NPC-30",
+      "NPC-30-DT",
+      "NPC-31",
+      "NPC-31-DT",
+      "NPC-32",
+      "NPC-32-DT",
+      "NPC-33",
+      "NPC-33-DT",
+      "NPC-34",
+      "NPC-34-DT",
+      "NPC-35",
+      "NPC-35-DT",
+      "NPC-36",
+      "NPC-36-DT",
+      "NPC-37",
+      "NPC-37-DT",
+      "NPC-38",
+      "NPC-38-DT",
+      "NPC-39",
+      "NPC-39-DT",
+      "NPC-40",
+      "NPC-40-DT",
+      "NPC-41",
+      "NPC-41-DT",
+      "NPC-42",
+      "NPC-42-DT",
+      "NPC-43",
+      "NPC-43-DT",
+      "NPC-44",
+      "NPC-44-DT",
+      "NPC-45",
+      "NPC-45-DT",
+      "NPC-46",
+      "NPC-46-DT",
       "NT-01",
+      "NT-01-DT",
       "NT-02",
+      "NT-02-DT",
       "NV-01",
       "NV-02",
       "Q-01",

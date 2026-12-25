@@ -53,6 +53,8 @@ export function buildPrecacheUrls(distDir, allFiles) {
       // (67 tệp ~ 375 KB và còn tăng khi I thêm áo / kiếm). Vẫn chạy được: tệp không precache đi qua đường fetch của `sw.js` (lấy mạng, lưu cache lúc dùng).
       !rel.startsWith("/assets/avatar/") &&
       !rel.startsWith("/assets/avatar-fx/") &&
+      // Hình chiêu HU-01..93 (#2869 L1): 93 tờ ~2 MB, tải LƯỜI theo chiêu đang dùng / đang thấy (kho LRU theo bậc đồ hoạ), không bao giờ precache cả bộ
+      !rel.startsWith("/assets/fx-hu/") &&
       !/^\/assets\/ui-debug-mock-[\w-]+\.js$/.test(rel),
   );
   const precacheUrls = ["/", ...normalFiles];
