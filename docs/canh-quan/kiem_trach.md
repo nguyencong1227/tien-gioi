@@ -24,8 +24,8 @@
 | id | Tên | Dáng | Chân | Cao | Chặn | Biến thể | Mật độ | Mọc ở | Ưu tiên | Ghi chú |
 |---|---|---|---|---|---|---|---|---|---|---|
 | `kiem_trach.cay.cay_chay_xam_tro` | Cây cháy xám tro | kho | 1x1 | 3 | co | 3: xám tro, đen than, nâu xám | day | co | 1 | Thân than nứt vảy vuông, ngọn gãy rỗng, chỉ còn mẩu cành cụt: cây nền của vùng, đứng chen dày như hàng cột khói hoá đá. |
-| `kiem_trach.cay.tung_tro_thep` | Tùng tro thép | tung_bach | 1x1 | 3 | co | 2: xám thép, xanh đen | vua | co | 1 | Dáng nón hẹp, kim tùng xám như phủ bột thép: sống sót qua mưa tro, tối và lạnh hơn mọi loại tùng ở các vùng trước. |
-| `kiem_trach.cay.bui_kiem_cam_nghieng` | Bụi kiếm cắm nghiêng | khac | 1x1 | 2 | co | 3: sắt gỉ, bạc xám, đen gãy mũi | day | co | 1 | Ba bốn thanh kiếm cắm chụm đầu nghiêng về một phía, chuôi mục, thân gỉ: thứ chặn đường đặc trưng của vùng, thay chỗ của bụi cây. |
+| `kiem_trach.cay.tung_tro_thep` | Tùng tro thép | tung_bach | 1x1 | 3 | co | 2: xám thép, xanh đen | day | co | 1 | Dáng nón hẹp, kim tùng xám như phủ bột thép: sống sót qua mưa tro, tối và lạnh hơn mọi loại tùng ở các vùng trước. |
+| `kiem_trach.cay.bui_kiem_cam_nghieng` | Bụi kiếm cắm nghiêng | khac | 1x1 | 2 | co | 3: sắt gỉ, bạc xám, đen gãy mũi | vua | co | 1 | Ba bốn thanh kiếm cắm chụm đầu nghiêng về một phía, chuôi mục, thân gỉ: thứ chặn đường đặc trưng của vùng, thay chỗ của bụi cây. |
 | `kiem_trach.cay.co_thu_xuyen_kiem` | Cổ thụ xuyên kiếm | co_thu | 2x2 | 4 | co | 2: cháy đen, trắng bạc | hiem | co | 1 | Thân khổng lồ nửa cháy đen nửa còn sống, kiếm ghim từ mọi hướng, vài chùm lá phủ tro: nhận ra từ xa như bia của trận Đoạn Thiên. |
 | `kiem_trach.cay.cay_non_song_sot` | Cây non sống sót | non | 1x1 | 2 | co | 2: xanh xám, nâu | vua | bo_duong | 2 | Cây non gầy mọc kề đường đất, lá xanh xám duy nhất của vùng: hai bên đường như hàng cọc mảnh dẫn người đi về phía ải. |
 | `kiem_trach.cay.lieu_tro_ben_ho` | Liễu tro bên hồ | lieu | 1x1 | 3 | co | 2: xám bạc, xanh xám | vua | ven_nuoc | 2 | Cành rủ xám bạc phủ tro, đầu cành chạm mặt nước đục: chỉ mọc sát hồ, bóng đổ xuống nước thành vệt xám dài. |
