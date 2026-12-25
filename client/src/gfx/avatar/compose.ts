@@ -7,7 +7,14 @@
 // của `right`. Đối chiếu từng byte với `composeFrame` của I (`client/scripts/avatar/compose.mjs`) ở `compose.test.ts`.
 import type { AvatarDir } from "@tien-gioi/shared";
 import { dyeLookup, type DyePalette } from "./dye";
-import { isIndexed, type IndexedImage, type LayerImage } from "./indexed";
+import {
+  isCropped,
+  isIndexed,
+  solidAt,
+  type CroppedImage,
+  type IndexedImage,
+  type LayerImage,
+} from "./indexed";
 import type { AvatarAnchors, BakedDir, LayerName } from "./anchors";
 
 /** Ảnh RGBA 8 bit (`ImageData` hoặc tương đương): `data.length >= w * h * 4`. */
@@ -186,6 +193,66 @@ function blitIndexed(
   }
 }
 
+/**
+ * Như `blitIndexed` cho tờ CẮT LỀ theo ô (#3007): chỉ duyệt các ô mà vùng nguồn chạm tới (khung thường trùng đúng một ô) và trong mỗi ô chỉ duyệt HỘP BAO phần đặc, nên cả ô trống lẫn lề
+ * trống đều khỏi tốn công. Điểm ngoài hộp là trong suốt (chỉ số 0) nên bỏ qua đúng như điểm 0 của dạng nguyên tờ; cùng quy tắc cắt biên và lật, kết quả GIỐNG TỪNG BYTE.
+ */
+function blitCropped(
+  dst: RawImage,
+  ox: number,
+  oy: number,
+  fw: number,
+  fh: number,
+  flip: boolean,
+  img: CroppedImage,
+  p: Placement,
+  lookup: ReadonlyMap<number, number>,
+): void {
+  const pal = img.pal;
+  for (let i = 1; i < pal.length; i++) MAPPED[i] = lookup.get(pal[i]!) ?? pal[i]!;
+  const out = dst.data;
+  const px = img.px;
+  const { cw, ch, cols, box, off } = img;
+  const left = Math.max(p.sx, 0);
+  const top = Math.max(p.sy, 0);
+  const right = Math.min(p.sx + p.w, img.w);
+  const bottom = Math.min(p.sy + p.h, img.h);
+  if (right <= left || bottom <= top) return;
+  for (let r = Math.floor(top / ch), r1 = Math.floor((bottom - 1) / ch); r <= r1; r++) {
+    for (let c = Math.floor(left / cw), c1 = Math.floor((right - 1) / cw); c <= c1; c++) {
+      const cell = r * cols + c;
+      const bw = box[cell * 4 + 2]!;
+      if (bw === 0) continue;
+      const bx = c * cw + box[cell * 4]!;
+      const by = r * ch + box[cell * 4 + 1]!;
+      const xs = Math.max(bx, left);
+      const xe = Math.min(bx + bw, right);
+      const ye = Math.min(by + box[cell * 4 + 3]!, bottom);
+      for (let sy = Math.max(by, top); sy < ye; sy++) {
+        const fy = p.dy + (sy - p.sy);
+        if (fy < 0 || fy >= fh) continue;
+        const ty = oy + fy;
+        if (ty < 0 || ty >= dst.h) continue;
+        const row = off[cell]! + (sy - by) * bw - bx;
+        for (let sx = xs; sx < xe; sx++) {
+          const k = px[row + sx]!;
+          if (k === 0) continue;
+          const fx = p.dx + (sx - p.sx);
+          if (fx < 0 || fx >= fw) continue;
+          const tx = ox + (flip ? fw - 1 - fx : fx);
+          if (tx < 0 || tx >= dst.w) continue;
+          const d = (ty * dst.w + tx) * 4;
+          const col = MAPPED[k]!;
+          out[d] = col >> 16;
+          out[d + 1] = (col >> 8) & 255;
+          out[d + 2] = col & 255;
+          out[d + 3] = 255;
+        }
+      }
+    }
+  }
+}
+
 function blit(
   dst: RawImage,
   ox: number,
@@ -197,7 +264,8 @@ function blit(
   p: Placement,
   lookup: ReadonlyMap<number, number>,
 ): void {
-  if (isIndexed(img)) blitIndexed(dst, ox, oy, fw, fh, flip, img, p, lookup);
+  if (isCropped(img)) blitCropped(dst, ox, oy, fw, fh, flip, img, p, lookup);
+  else if (isIndexed(img)) blitIndexed(dst, ox, oy, fw, fh, flip, img, p, lookup);
   else blitRaw(dst, ox, oy, fw, fh, flip, img, p, lookup);
 }
 
@@ -214,8 +282,7 @@ function hatCovers(
   for (let y = 0; y < T.hairCut; y++) {
     const sy = row * T.h + y;
     if (sy >= hat.h) return false;
-    const i = sy * hat.w + T.cx;
-    if (isIndexed(hat) ? hat.idx[i] : hat.data[i * 4 + 3]) return true;
+    if (solidAt(hat, T.cx, sy)) return true;
   }
   return false;
 }
