@@ -180,8 +180,15 @@ async function main() {
     await hold(["a", "w"], 900);
     await T.shot("av8-2-di-cheo-nguoc");
     const rows0 = (await ev(`window.__scene.avatar.controller.stats().composed`)) as number;
+    // Tư thế đòn đánh chỉ giữ SLASH_MS = 220 ms: máy chậm (một khung > 220 ms) thì hết hạn trước lần cập nhật kế và không hàng đòn nào được ghép. Chờ tới khi phím J THẬT đã ra đòn
+    // (`lastAttack` đổi), rồi giữ tư thế trong CÙNG lượt đó.
+    const atk0 = (await ev(`window.__scene.lastAttack?.at ?? -1`)) as number;
     await key("j", "keyDown");
-    await sleep(60);
+    await T.waitFor(
+      `(() => { const sc = window.__scene; if (!((sc.lastAttack?.at ?? -1) > ${atk0})) return false; sc.players.get(sc.sid).slashUntil = sc.time.now + 5000; return true; })()`,
+      "phím J ra đòn",
+      15000,
+    );
     await key("j", "keyUp");
     await sleep(120);
     await T.shot("av8-3-ra-don");
@@ -210,17 +217,29 @@ async function main() {
     );
     // Gọi `slash(góc)` ĐỒNG BỘ rồi lấy mẫu từng khung hình trong CÙNG lượt chạy trong trang (máy tải cao làm trang đứng hình giữa hai lệnh CDP). Hàng ghép của đòn ở hướng mới có thể chưa
     // xong lúc đầu (khi đó thân là bản dựng sẵn, chưa có vệt): lặp lại đòn cho tới khi thấy >= 3 mẫu có vệt hoặc hết hạn.
-    type Sample = { dir8: string | null; vis: boolean; key: string | null; flip: boolean | null };
+    type Sample = {
+      dir8: string | null;
+      vis: boolean;
+      key: string | null;
+      flip: boolean | null;
+      st: string | null;
+      d: number;
+    };
     const strike = async (angle: number, freeze = false): Promise<Sample[]> =>
       (await ev(`(async () => {
         const sc = window.__scene; const out = [];
         const t00 = performance.now();
+        // vệt của hướng TRƯỚC còn đứng trên màn hình (tư thế đang được giữ): bỏ tư thế rồi chờ vệt tắt, để mẫu đầu không phải của ca cũ
+        const hero = sc.players.get(sc.sid); hero.slashUntil = 0;
+        while (hero.fxTrail && hero.fxTrail.visible && performance.now() - t00 < 12000) await new Promise((res) => requestAnimationFrame(res));
         while (performance.now() - t00 < 12000) {
           sc.slash(${angle});
+          // giữ tư thế đòn (xem ca 3): hoạt ảnh đánh chạy một lượt rồi đứng ở khung cuối (khung cuối có vệt), nên không phụ thuộc tốc độ khung. \`slash()\` còn hồi chiêu thì không đổi gì.
+          const me = sc.players.get(sc.sid); if (me && sc.facing === ${angle}) me.slashUntil = sc.time.now + 5000;
           const t0 = performance.now();
           await new Promise((res) => { const f = () => {
             const e = sc.players.get(sc.sid); const tr = e && e.fxTrail;
-            out.push({ dir8: (e && e.dir8) || null, vis: !!(tr && tr.visible), key: tr && tr.texture ? tr.texture.key : null, flip: tr ? tr.flipX : null });
+            out.push({ dir8: (e && e.dir8) || null, vis: !!(tr && tr.visible), key: tr && tr.texture ? tr.texture.key : null, flip: tr ? tr.flipX : null, st: (e && e.playerAnimState) || null, d: Math.round(sc.game.loop.delta) });
             // freeze: ngừng vòng lặp Phaser ngay khi đã thấy vệt để chụp ảnh đọc bằng mắt (khung vẽ cuối giữ nguyên trên canvas); người gọi bật lại bằng wake()
             if (${freeze} && out.filter((x) => x.vis).length >= 3) { sc.game.loop.sleep(); res(); }
             else if (performance.now() - t0 > 700) res(); else requestAnimationFrame(f);
@@ -264,6 +283,7 @@ async function main() {
             : null;
       const seen = await strike(c.angle, shotName !== null);
       const vis = seen.filter((x) => x.vis);
+      if (vis.length < 3) out(`  [chẩn đoán] ${JSON.stringify(seen.slice(0, 16))}`);
       must(
         vis.length >= 3,
         `đòn ${c.name}: chỉ ${vis.length} mẫu có vệt / ${seen.length} mẫu (hàng ghép của đòn chưa lên?)`,
