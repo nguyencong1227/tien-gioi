@@ -155,13 +155,19 @@ describe("kiểu tóc 65-68", () => {
     const rong = (p: Diem[]) =>
       Math.max(...p.map((q) => q[0])) - Math.min(...p.map((q) => q[0])) + 1;
     const tren = (p: Diem[]) => Math.min(...p.map((q) => q[1]));
-    // 65: ngọn lửa màu dây vút quá đỉnh đầu, chỉ MỘT chóp cao nhất (ba chóp thành vương miện), lõi vàng nằm thấp
+    // 65: ba lưỡi lửa cao thấp lệch nhau (đều nhau thành vương miện), lưỡi cao nhất ngả lệch tâm, chân lửa là màu TÓC, lõi vàng ít
     for (const p of [truoc(S, 65), sau(S, 65)]) {
-      const lua = cua(p, "SUB");
-      expect(tren(lua)).toBeLessThan(-R * 1.8);
-      expect(cum(p.filter((q) => q[1] < -R * 1.6))).toBe(1);
-      expect(rong(p.filter((q) => q[1] === tren(p)))).toBeLessThan(R * 0.5);
-      expect(tren(cua(p, "GOLD"))).toBeGreaterThan(tren(lua) + 3);
+      const dinh = p.filter((q) => q[1] < -R);
+      const cao = tren(dinh);
+      expect(cao).toBeLessThan(-R * 1.8);
+      const x0 = dinh.find((q) => q[1] === cao)![0];
+      expect(Math.abs(x0 + 0.5)).toBeGreaterThan(R * 0.3);
+      const phia = (k: number) => dinh.filter((q) => (q[0] - x0) * Math.sign(-x0) >= k);
+      expect(tren(phia(Math.round(R)))).toBeGreaterThan(cao + 1);
+      expect(cua(p, "HAIR").filter((q) => q[1] < -R * 0.8).length).toBeGreaterThanOrEqual(R * 1.2);
+      expect(cua(dinh, "SUB").length).toBeGreaterThanOrEqual(R * 2);
+      expect(cua(dinh, "GOLD").length).toBeLessThan(cua(dinh, "SUB").length / 3);
+      expect(cua(p, "SUB").filter((q) => q[1] > 0).length, "lửa bén ngọn tóc").toBeGreaterThanOrEqual(2); // prettier-ignore
     }
     // 66: vòng vàng kín, búi tóc nằm lọt giữa hai vành trái phải, ngọc ở đỉnh
     for (const p of [truoc(S, 66), sau(S, 66)]) {
@@ -197,7 +203,7 @@ describe("khuôn mặt 63-66", () => {
   it.each(CO)(
     "%s: khác nhau, nhắm mắt hết sắc mắt, chỉ màu quy ước, không lọt ra ngoài mặt",
     (_i, S) => {
-      const ok = new Set(["HAIR", "EYE", "WHITE", "LIP", "GOLD", "SKIN"].flatMap(dai));
+      const ok = new Set(["HAIR", "EYE", "WHITE", "LIP", "GOLD", "SKIN", "GRIP"].flatMap(dai));
       for (const d of ["down", "right"]) {
         const h = MAT_HET.map((m) => JSON.stringify(mat(S, m, d)));
         expect(new Set(h).size, d).toBe(MAT_HET.length);
@@ -232,11 +238,16 @@ describe("khuôn mặt 63-66", () => {
     const hang = (y: number) => moi.filter((q) => q[1] === y).length;
     expect(hang(my + 1)).toBeGreaterThanOrEqual(2);
     expect(hang(my)).toBeGreaterThan(hang(my + 1));
-    // 65: bông hồng dày chỉ ở một bên, cuống sẫm vắt qua miệng
-    const hong = cua(mat(S, 65), "LIP");
-    expect(ben(hong)[1]).toBeGreaterThanOrEqual(5);
-    expect(ben(hong)[1]).toBeGreaterThan(ben(hong)[0] + 3);
-    expect(cua(mat(S, 65), "HAIR").filter((q) => q[1] === my).length).toBeGreaterThanOrEqual(2);
+    // 65: bông hồng ở giữa miệng: một nhuỵ vàng, cánh đỏ đủ bốn phía; cuống chỉ chìa MỘT bên (vắt ngang thành ria)
+    const hoa = mat(S, 65);
+    const nhuy = cua(hoa, "GOLD");
+    expect(nhuy).toHaveLength(1);
+    const [nx, ny] = nhuy[0]!;
+    expect(Math.abs(nx + 0.5)).toBeLessThan(1.5);
+    const canh = new Set(cua(hoa, "LIP").map((q) => `${q[0]},${q[1]}`));
+    for (const [i, j] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) expect(canh.has(`${nx + i!},${ny + j!}`), `${i},${j}`).toBe(true); // prettier-ignore
+    expect(cua(hoa, "GRIP").length).toBeGreaterThanOrEqual(1);
+    expect(ben(cua(hoa, "GRIP"))[1]).toBe(0);
     // 66: tia sét vàng một bên, có cả trên lẫn dưới mắt; mở mắt thì mắt ấy loé vàng
     const set = cua(mat(S, 66), "GOLD");
     expect(ben(set)[0]).toBe(0);
