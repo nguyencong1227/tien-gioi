@@ -760,6 +760,11 @@ describe("gói v2 cạnh gói bản 1 (#2987)", () => {
     expect([...off.sizes.values()].every(([w, h]) => w === 1000 && h === 416)).toBe(true);
   });
 
+  it("`cellPad()`: bật v2 thì là lề của gói v2 (11 x 8), không bật thì không lề (để cảnh bù lề khi xét che khuất)", () => {
+    expect(makeV2().sys.cellPad()).toEqual({ x: 11, y: 8 });
+    expect(make("mid").sys.cellPad()).toEqual({ x: 0, y: 0 });
+  });
+
   it("không bật v2 (không truyền `v2`): không tải `manifest.json`, khoá y như trước", async () => {
     const { sys, urls } = make();
     const k = sys.lookKeyFor(eligible());
