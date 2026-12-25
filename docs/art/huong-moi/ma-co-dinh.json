@@ -586,6 +586,16 @@
     "bang_that": 54,
     "tho_mo_ho_tam_chi": 55,
     "lai_buon_vong_quan": 56,
-    "thu_bia_hat": 57
+    "thu_bia_hat": 57,
+    "tram_truong_mi_anh": 58,
+    "ba_tra_mi_anh": 59,
+    "huong_hoa_tram_truong": 60,
+    "huong_hoa_mi_dien": 61,
+    "thinh_kinh_tram_truong": 62,
+    "thinh_kinh_chep_kinh": 63,
+    "the_an_tram_truong": 64,
+    "the_an_giu_so": 65,
+    "tram_truong_tranh_cuong": 66,
+    "tho_san_tranh_cuong": 67
   }
 }
