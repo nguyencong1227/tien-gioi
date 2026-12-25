@@ -5,6 +5,7 @@
 // kèm đồ cầm ở tay đó), `vat` (đồ dựng bên phải), `den` (đèn lồng + quầng), `nep` (nếp vạt); `bo` = các phần KHÔNG vẽ (tư thế tự vẽ thay); `nham` = nhắm mắt;
 // `lua` = [cao, nghiêng] của lửa lò; `quang` = độ lớn quầng đèn; `sau` / `truoc` / `cuoi` = nét riêng vẽ sau lưng, trước thân (dưới râu), trên cùng.
 
+import { NPC_DONG_TAC_CHO_DUYET } from "./dong-tac-an-gia.mjs";
 import { NPC_DONG_TAC_UY_VAN } from "./dong-tac-uy-van.mjs";
 
 const TAU = Math.PI * 2;
@@ -19,6 +20,7 @@ export function lech(s, dx, dy) {
     erase: (x, y, ...r) => s.erase(x + dx, y + dy, ...r),
     ellipse: (x, y, ...r) => s.ellipse(x + dx, y + dy, ...r),
     circle: (x, y, ...r) => s.circle(x + dx, y + dy, ...r),
+    ring: (x, y, ...r) => s.ring(x + dx, y + dy, ...r),
     line: (a, b, c, d, ...r) => s.line(a + dx, b + dy, c + dx, d + dy, ...r),
     tri: (a, b, c, d, e, f, ...r) => s.tri(a + dx, b + dy, c + dx, d + dy, e + dx, f + dy, ...r),
   };
@@ -666,20 +668,21 @@ export const NPC_DONG_TAC = {
     nghe: { ten: "Chải tóc soi gương", ms: 150, khung: chaiToc },
   },
 };
+export { NPC_DONG_TAC_CHO_DUYET };
 export const SO_KHUNG = 8;
 export const THO_MS = 190;
 export const NPC_DT_NGAY = "2026-12-25";
 
 /** Tư thế của một khung: `kieu` = `tho` (đứng thở) hoặc `nghe` (động tác theo nghề). */
 export function tuTheNpc(id, kieu, f) {
-  const v = NPC_DONG_TAC[id];
+  const v = NPC_DONG_TAC[id] ?? NPC_DONG_TAC_CHO_DUYET[id];
   const P = kieu === "tho" ? { ...tho(f), ...v.tho?.(f) } : v.nghe.khung(f);
   return { co: v.co, goc: v.goc, ...P };
 }
 
-/** Thẻ trang duyệt: dải 8 khung đứng thở + 8 khung theo nghề. `ve(id, P)` = `drawNpcSpriteTuLam`, `moi(w, h)` tạo bề mặt. */
-export function theNpcDongTac(ve, moi) {
-  return Object.entries(NPC_DONG_TAC).map(([id, v]) => {
+/** Thẻ trang duyệt (`bang` = bảng động tác, mặc định là người đang dùng trong game): dải 8 khung đứng thở + 8 khung theo nghề. `ve(id, P)` = `drawNpcSpriteTuLam`, `moi(w, h)` tạo bề mặt. */
+export function theNpcDongTac(ve, moi, bang = NPC_DONG_TAC) {
+  return Object.entries(bang).map(([id, v]) => {
     const khung = ["tho", "nghe"].flatMap((k) =>
       Array.from({ length: SO_KHUNG }, (_, f) => ve(id, tuTheNpc(id, k, f))),
     );

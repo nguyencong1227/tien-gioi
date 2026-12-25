@@ -8,7 +8,14 @@ import process from "node:process";
 import { fileURLToPath, URL } from "node:url";
 import zlib from "node:zlib";
 import { sigilRows } from "./book-marks.mjs";
-import { lech, NPC_DT_NGAY, theNpcDongTac, THO_MS } from "./npc-tu-lam/dong-tac-npc.mjs";
+import { NPC_CHO_DUYET } from "./npc-tu-lam/an-gia.mjs";
+import {
+  lech,
+  NPC_DONG_TAC_CHO_DUYET,
+  NPC_DT_NGAY,
+  theNpcDongTac,
+  THO_MS,
+} from "./npc-tu-lam/dong-tac-npc.mjs";
 import { NPC_UY_VAN } from "./npc-tu-lam/uy-van.mjs";
 import { GIAO_NGAY, GIAO_TU_LAM, veGiao } from "./quai-tu-lam/giao.mjs";
 import { HAT_NGAY, HAT_TU_LAM, veHat } from "./quai-tu-lam/hat.mjs";
@@ -5396,7 +5403,7 @@ function drawCaoThiTuLam() {
 const HAI_TAY = new Set(["cauldron", "cloth", "board", "hammer", "hammerTongs", "pack", "bow"]);
 
 function drawNpcSpriteTuLam(id, P = {}) {
-  const cfg = NPC_TU_LAM[id] ?? NPC_NGOAI_TRANG[id];
+  const cfg = NPC_TU_LAM[id] ?? NPC_NGOAI_TRANG[id] ?? NPC_CHO_DUYET[id];
   if (!cfg) throw new Error(`drawNpcSpriteTuLam: chưa có bản tự làm cho '${id}'`);
   if (cfg.vat) return drawCaoThiTuLam();
   const mat = new Surface(...(P.co ?? [36, 42]));
@@ -6128,6 +6135,9 @@ function drawNpcSpriteTuLam(id, P = {}) {
   outlineBody(mat, OUT);
   return mat;
 }
+
+/** Hình `npc-<id>` ĐANG DÙNG trong game: bản tự làm đã duyệt nếu có, không thì nét cũ. */
+const hinhNpcDangDung = (id) => (NPC_TU_LAM[id] ? drawNpcSpriteTuLam(id) : drawNpcSprite(id));
 
 /** Tờ so sánh TRƯỚC / SAU của một NPC (đứng yên, một khung): trái là hình đang dùng, phải là bản tự làm, mỗi bản trên nền cỏ và nền đất lát của trấn. Phóng `k` lần. */
 function npcTuLamSheet(id, k = 8) {
@@ -14504,6 +14514,70 @@ if (tuLam >= 0) {
       ],
     };
   }
+  // NPC MỚI chờ duyệt (#2902): mỗi người hai thẻ, hình một khung (cạnh hình đang dùng trong game) + nhiều khung (cạnh hình một khung)
+  for (const { id, v, dai, w, h, so } of theNpcDongTac(
+    drawNpcSpriteTuLam,
+    (rong, cao) => new Surface(rong, cao),
+    NPC_DONG_TAC_CHO_DUYET,
+  )) {
+    const c = NPC_CHO_DUYET[id];
+    const tinh = drawNpcSpriteTuLam(id);
+    const cu = hinhNpcDangDung(c.muon ?? id);
+    const ghi = (ma, ten, s) => {
+      fs.mkdirSync(path.join(dir, ma), { recursive: true });
+      fs.writeFileSync(path.join(dir, ma, ten), s.toPNG());
+    };
+    ghi(c.ma, "T.png", tinh);
+    ghi(c.ma, "hien-tai.png", cu);
+    ghi(v.ma, "T.png", dai);
+    ghi(v.ma, "hien-tai.png", tinh);
+    const oHienTai = (ma, s, chu_thich) => ({
+      anh: `${ma}/hien-tai.png`,
+      chu_thich,
+      co_goc: [s.w, s.h],
+      so_khung: 1,
+    });
+    manifest.ma[c.ma] = {
+      doi_tuong: c.ten,
+      nhom: "NPC",
+      hien_tai: oHienTai(
+        c.ma,
+        cu,
+        c.muon ? "hình đang dùng trong game (mượn của NPC khác)" : "hình đang dùng trong game",
+      ),
+      phuong_an: [
+        {
+          chu: "T",
+          ten: "tự làm v1",
+          anh: `${c.ma}/T.png`,
+          chu_thich: c.chu_thich,
+          co_goc: [tinh.w, tinh.h],
+          so_khung: 1,
+          ngay: NPC_DT_NGAY,
+        },
+      ],
+    };
+    manifest.ma[v.ma] = {
+      doi_tuong: `${v.ten}: đứng thở + ${v.nghe.ten.toLowerCase()}`,
+      nhom: "NPC",
+      hien_tai: oHienTai(v.ma, tinh, `bản một khung ở thẻ ${c.ma} (cũng đang chờ duyệt)`),
+      phuong_an: [
+        {
+          chu: "T",
+          ten: "nhiều khung",
+          anh: `${v.ma}/T.png`,
+          chu_thich: `khung gốc là thẻ ${c.ma}; ${so / 2} khung đứng thở (chớp mắt) + ${so / 2} khung ${v.nghe.ten.toLowerCase()}`,
+          co_goc: [w, h],
+          so_khung: so,
+          dong_tac: [
+            { ten: "Đứng thở", khung: so / 2, ms: THO_MS, lap: true },
+            { ten: v.nghe.ten, khung: so / 2, ms: v.nghe.ms, lap: true },
+          ],
+          ngay: NPC_DT_NGAY,
+        },
+      ],
+    };
+  }
   // NPC nhiều khung CHỜ DUYỆT (#2864): đứng thở + động tác theo nghề, cạnh hình một khung đang dùng
   for (const { id, v, dai, w, h, so } of theNpcDongTac(
     drawNpcSpriteTuLam,
@@ -14995,6 +15069,8 @@ if (xemThu >= 0) {
     );
   }
   for (const id of Object.keys(NPC_NGOAI_TRANG))
+    fs.writeFileSync(path.join(dir, `npc-moi-${id}.png`), drawNpcSpriteTuLam(id).toPNG());
+  for (const id of Object.keys(NPC_CHO_DUYET))
     fs.writeFileSync(path.join(dir, `npc-moi-${id}.png`), drawNpcSpriteTuLam(id).toPNG());
   // Hạt tộc tự làm chờ duyệt: khung thô 1x (`cu` = đang dùng trong gói, `moi` = tự làm), hai nhịp: `client/src/hat-toc-tu-lam.test.ts` giải mã
   for (const id of Object.keys(HAT_TU_LAM))

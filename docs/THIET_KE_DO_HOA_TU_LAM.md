@@ -83,6 +83,8 @@ Từ mục 82 (Dev I tắt) quái mới do D / E / G thêm KHÔNG có hình riê
 - `neo`: chỗ trùm đứng (nón, lao), tâm vùng (vũng) hoặc chỗ quái con chui ra (gọi quái). `bam: true` = hình đi theo trùm lúc lao. `pha.lap` = đoạn khung lặp suốt thời gian vũng tồn tại.
 - Lô 1: CT-01..04 Xích Mãng, CT-05..06 Thanh Xà.
 
+**NPC chưa có hình tự làm (#2902, bốn lô, NPC-29..67):** mỗi người hai thẻ, `NPC-xx` (một khung, cạnh hình game đang dùng) và `NPC-xx-DT` (nhiều khung, khung gốc là thẻ kia). Hình ở `NPC_CHO_DUYET` (`client/scripts/npc-tu-lam/an-gia.mjs`), tư thế ở `NPC_DONG_TAC_CHO_DUYET` (`dong-tac-an-gia.mjs`). KHÔNG trải bảng này vào `NPC_TU_LAM` khi chưa duyệt: atlas lấy hình từ bảng đó nên game sẽ đổi ngay. Khi duyệt: chuyển người đó sang `NPC_TU_LAM`; ai có `muon` (Úy Trì Hàn, Diêu Không) thì bỏ thêm dòng `pushAlias` và thêm id vào danh sách `push` của atlas. Mã giữ ở `docs/art/huong-moi/ma-co-dinh.json`.
+
 ## 6. Gợi ý cách vẽ bằng mã (I tự chọn, đây không phải bắt buộc)
 
 - Pixel art định nghĩa bằng **lưới ký tự + bảng màu** (một ký tự = một màu trong bảng) rồi script dựng thành PNG / khung atlas: dễ sửa, tất định, diff đọc được.
