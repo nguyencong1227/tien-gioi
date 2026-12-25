@@ -53,6 +53,7 @@
     "e2e:bang-nap-luoi": "tsx scripts/e2e-bang-nap-luoi.ts",
     "e2e:chieu": "tsx scripts/e2e-chieu.ts",
     "e2e:salon": "node ../client/scripts/check-salon.mjs",
+    "e2e:phuc-suc": "node ../client/scripts/check-cosshop.mjs",
     "quai-khung:check": "node ../client/scripts/check-quai-khung.mjs",
     "quai-khung:dong-goi": "tsx ../client/scripts/quai-khung/dong-goi.ts",
     "hu:dong-goi": "tsx ../client/scripts/hieu-ung/dong-goi-hu.ts",

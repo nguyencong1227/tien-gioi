@@ -451,6 +451,96 @@
         }
       ]
     },
+    "CT-07": {
+      "doi_tuong": "Hắc Giao: Sóng nước xé đường (line)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-07/T.png",
+          "chu_thich": "Hắc Giao: Sóng nước xé đường (line): VẼ RIÊNG: giao nước sừng bạc lao rẽ đất thành khe, hai vách sóng dựng hai bên rồi đổ sập (vẽ nửa cỡ)",
+          "co_goc": [250, 60],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-08": {
+      "doi_tuong": "Hắc Giao: Vực xoáy nuốt người (pull)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-08/T.png",
+          "chu_thich": "Hắc Giao: Vực xoáy nuốt người (pull): VẼ RIÊNG: ba dòng xoáy siết vào mắt vực, thân giao cuộn theo, rồi tâm vực phụt vành cột nước (vẽ nửa cỡ)",
+          "co_goc": [204, 204],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-09": {
+      "doi_tuong": "Hắc Giao: Vảy giáp hộ thân (buff)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-09/T.png",
+          "chu_thich": "Hắc Giao: Vảy giáp hộ thân (buff): VẼ RIÊNG: vảy đen biếc dựng lên lợp thành mai quanh thân, ánh nước chạy vòng mép vảy, hết thì vảy rụng",
+          "co_goc": [116, 114],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-10": {
+      "doi_tuong": "Linh Hư Yêu Vương: Vòng nổ yêu khí (ring)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-10/T.png",
+          "chu_thich": "Linh Hư Yêu Vương: Vòng nổ yêu khí (ring): VẼ RIÊNG: tường lửa tím hình vuốt toả ra, để lại vằn hổ cháy âm ỉ, trong lòng vòng yên (vẽ nửa cỡ)",
+          "co_goc": [234, 234],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-11": {
+      "doi_tuong": "Linh Hư Yêu Vương: Truy kích kẻ đứng xa (circleAt)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-11/T.png",
+          "chu_thich": "Linh Hư Yêu Vương: Truy kích kẻ đứng xa (circleAt): VẼ RIÊNG: bàn chân thú yêu khí giáng từ trời, bốn vuốt ngà bập đất, để lại dấu chân cháy tím",
+          "co_goc": [144, 144],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-12": {
+      "doi_tuong": "Linh Hư Yêu Vương: Dịch chuyển chớp (blink)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-12/T.png",
+          "chu_thich": "Linh Hư Yêu Vương: Dịch chuyển chớp (blink): VẼ RIÊNG: không gian rách khe dọc loé mắt vàng sừng ngà, sét đen tím phóng tám hướng, sóng xung toả tới mép",
+          "co_goc": [194, 194],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "DA-01": {
       "doi_tuong": "Tảng đá — Lạc Hà Trấn",
       "hien_tai": {
@@ -3230,6 +3320,282 @@
           "ten": "tự làm v1",
           "anh": "KT-12/T.png",
           "chu_thich": "Hồn mặt hổ chìm xuống đất hoá khối hổ phách bọc xác, rồi nứt vỡ thành bụi vàng. Hiện nay là 20 hạt tròn đổi màu theo loài.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-13": {
+      "doi_tuong": "Họ Hồ: xuất hiện",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-13/T.png",
+          "chu_thich": "Chín đốm hồ hoả thắp thành vòng, hai dải lụa hồng xoắn quanh chỗ trùm rồi bung ra, hoa rơi. Hiện nay lúc này không có hiệu ứng nào.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-14": {
+      "doi_tuong": "Họ Hồ: chuyển pha",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-14/T.png",
+          "chu_thich": "Cửu vĩ: chín đuôi lớn xoè như quạt sau lưng, chót đuôi bén lửa, rồi quật xuống. Vẽ SAU LƯNG trùm. Hiện nay chỉ có rung khung hình và thanh máu chớp.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-15": {
+      "doi_tuong": "Họ Hồ: gục",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-15/T.png",
+          "chu_thich": "Mặt nạ hồ trắng bay lên, nứt đôi rồi rơi, thân trùm tan thành luồng hoa đào. Hiện nay là 20 hạt tròn đổi màu theo loài.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-16": {
+      "doi_tuong": "Họ Viên: xuất hiện",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-16/T.png",
+          "chu_thich": "Tảng đá rêu từ trời giáng xuống lún đất, vết nứt vàng lan khắp rồi nổ tung để lộ trùm. Hiện nay lúc này không có hiệu ứng nào.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-17": {
+      "doi_tuong": "Họ Viên: chuyển pha",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-17/T.png",
+          "chu_thich": "Hai cánh tay vượn vàng khổng lồ dựng hai bên, giáng nắm đấm xuống đất, măng đá trồi vòng quanh. Hiện nay chỉ có rung khung hình và thanh máu chớp.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-18": {
+      "doi_tuong": "Họ Viên: gục",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-18/T.png",
+          "chu_thich": "Chuỗi hạt đứt lăn ra, từ xác trùm mọc lên cây bồ đề, tán xanh hoá vàng rồi rụng lá. Hiện nay là 20 hạt tròn đổi màu theo loài.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-19": {
+      "doi_tuong": "Họ Hùng: xuất hiện",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-19/T.png",
+          "chu_thich": "Tuyết dồn thành gò lớn, trong hang tối mở đôi mắt, hai bàn chân vuốt xé gò rồi tuyết nổ tung để lộ trùm. Hiện nay lúc này không có hiệu ứng nào.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-20": {
+      "doi_tuong": "Họ Hùng: chuyển pha",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-20/T.png",
+          "chu_thich": "Bảy sao Bắc Đẩu (chòm Đại Hùng) thắp trên đầu, rơi xuống thành trận thất tinh, tinh thể thép mọc lên. Hiện nay chỉ có rung khung hình và thanh máu chớp.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-21": {
+      "doi_tuong": "Họ Hùng: gục",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-21/T.png",
+          "chu_thich": "Tuyết phủ kín xác, dấu chân gấu sáng bước từng bước lên trời rồi hoá thành bảy sao Bắc Đẩu. Hiện nay là 20 hạt tròn đổi màu theo loài.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-22": {
+      "doi_tuong": "Họ Hạt: xuất hiện",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-22/T.png",
+          "chu_thich": "Cát lún thành phễu xoáy, hai càng khổng lồ và đuôi độc trồi lên khép lại, đuôi đâm xuống, cát tung để lộ trùm. Hiện nay lúc này không có hiệu ứng nào.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-23": {
+      "doi_tuong": "Họ Hạt: chuyển pha",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-23/T.png",
+          "chu_thich": "Sáu đuôi bọ cạp trồi khỏi cát quanh trùm, nang độc sáng lên rồi cùng đâm ra ngoài, độc bắn thành vũng. Hiện nay chỉ có rung khung hình và thanh máu chớp.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-24": {
+      "doi_tuong": "Họ Hạt: gục",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-24/T.png",
+          "chu_thich": "Hồn đuôi sáng dựng đứng lần cuối, nang độc nổ, các đốt đuôi rụng, đàn bọ cạp con chạy tứ tán rồi lặn xuống cát. Hiện nay là 20 hạt tròn đổi màu theo loài.",
           "co_goc": [152, 156],
           "so_khung": 8,
           "dong_tac": [
