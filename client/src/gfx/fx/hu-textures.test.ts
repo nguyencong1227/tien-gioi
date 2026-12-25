@@ -174,11 +174,19 @@ describe("hu-textures", () => {
     let full = 0;
     let half = 0;
     for (const e of Object.values(m.sheets)) {
-      full += huSheetBytes(e);
+      full += huSheetBytes({ ...e, cat: undefined });
       half += huLoadedBytes({ frameW: halfSize(e.w), frameH: halfSize(e.h), info: e });
     }
     expect(half / full).toBeGreaterThan(HU_LOW_SCALE * 0.97);
     expect(half / full).toBeLessThan(HU_LOW_SCALE * 1.06);
+  });
+
+  it("byte đã nạp: nguyên độ phân giải theo bảng cắt `cat`, nửa độ phân giải theo cả khung (#3112)", () => {
+    const e = { ...parseHuManifest(MANIFEST)!.sheets.b!, cat: { w: 50, h: 40, o: [] } };
+    expect(huLoadedBytes({ half: false, frameW: e.w, frameH: e.h, info: e })).toBe(50 * 40 * 4);
+    expect(huLoadedBytes({ half: true, frameW: 43, frameH: 57, info: e })).toBe(
+      43 * e.frames * 57 * 4,
+    );
   });
 
   it("kho bỏ tờ (quá trần) thì GỠ texture của nó; không bao giờ giữ quá trần của bậc", async () => {

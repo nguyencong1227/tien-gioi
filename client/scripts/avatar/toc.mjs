@@ -20,6 +20,7 @@ import { laCheo } from "./goc-cheo.mjs";
 import { tocSauCheoMa, tocTruocCheoMa } from "./toc-cheo.mjs";
 import { TOC_LO_7 } from "./lo-7.mjs";
 import { TOC_LO_8 } from "./lo-8.mjs";
+import { nhuomDuoi, TOC_LO_10 } from "./lo-10.mjs";
 import { TOC_LO_9 } from "./lo-9.mjs";
 
 /**
@@ -50,6 +51,7 @@ export const traToc = (ma) =>
   TOC_LO_7[ma] ??
   TOC_LO_8[ma] ??
   TOC_LO_9[ma] ??
+  TOC_LO_10[ma] ??
   TOC_LO_6_U[ma];
 
 /** Khối bầu dục có sáng từ trên-trái (búi tóc). */
@@ -148,6 +150,7 @@ export function tocSau(S, dir, sway = 0, ma = 1) {
           1.3,
         );
     D.sau?.(butToc(L, T, R, { bau, lon, lua }), dir, sway);
+    if (D.nhuom) nhuomDuoi(L, T, R, D.nhuom);
     return L.finish();
   }
   const up = dir === "up";
@@ -179,6 +182,7 @@ export function tocSau(S, dir, sway = 0, ma = 1) {
       bac(L, T.ox + R * k, T.oy + (up ? -R * 0.4 : R * 0.7), T.oy + cuoi - 2, 0.1);
   phuSau(L, T, R, dir, D, sway);
   D.sau?.(butToc(L, T, R, { bau, lon, lua }), dir, sway);
+  if (D.nhuom) nhuomDuoi(L, T, R, D.nhuom);
   return L.finish();
 }
 
@@ -383,5 +387,6 @@ export function tocTruoc(S, dir, ma = 1) {
   }
   dinh(L, T, R, dir, D);
   D.truoc?.(butToc(L, T, R, { bau, lon, lua }), dir);
+  if (D.nhuom) nhuomDuoi(L, T, R, D.nhuom);
   return L.finish();
 }
