@@ -220,23 +220,21 @@ describe("tám hướng cho hình ghép (#2987): isDiagonal8, dir4Of8, avatarDir
     for (let deg = 0; deg < 360; deg += 15) {
       const a = (deg * Math.PI) / 180;
       const d4 = dir4FromAngle(a);
-      expect(avatarDirFor(a, d4, false, false, "down_right")).toEqual({ dir: d4, dir8: undefined });
-      expect(avatarDirFor(a, d4, true, false)).toEqual({ dir: d4, dir8: undefined });
+      expect(avatarDirFor(a, d4, false, "down_right")).toEqual({ dir: d4, dir8: undefined });
+      expect(avatarDirFor(a, d4, false)).toEqual({ dir: d4, dir8: undefined });
     }
   });
 
-  it("avatarDirFor: có hàng chéo -> tám phía có trễ cho trạng thái KHÔNG phải đòn; đòn giữ bốn phía nhưng vẫn cập nhật hướng tám phía (độ trễ không mất)", () => {
+  it("avatarDirFor: có hàng chéo -> tám phía có trễ cho MỌI trạng thái (đòn cũng chéo: vệt theo `vet`, `vet-v2.ts`)", () => {
     const toRad = (deg: number) => (deg * Math.PI) / 180;
     // 40° = xuống-phải (tám phía), còn bốn phía cũ cho 'ngang' (<= 45°)
-    const idle = avatarDirFor(toRad(40), dir4FromAngle(toRad(40)), false, true);
-    expect(idle).toEqual({ dir: "down_right", dir8: "down_right" });
-    const hit = avatarDirFor(toRad(40), dir4FromAngle(toRad(40)), true, true);
-    expect(hit).toEqual({ dir: "right", dir8: "down_right" }); // đòn: bốn phía như cũ, vẫn ghi nhớ hướng tám phía
+    const hit = avatarDirFor(toRad(40), dir4FromAngle(toRad(40)), true);
+    expect(hit).toEqual({ dir: "down_right", dir8: "down_right" });
     // trễ: tâm `down_right` là 45°, đang nhìn nó thì góc 18° (lệch 27° <= 22,5 + 6) vẫn giữ; không có `prev` thì 18° (< 22,5) là `right`
-    expect(avatarDirFor(toRad(18), "right", false, true, "down_right").dir).toBe("down_right");
-    expect(avatarDirFor(toRad(18), "right", false, true).dir).toBe("right");
-    expect(avatarDirFor(toRad(10), "right", false, true, "down_right").dir).toBe("right"); // lệch 35° > 28,5: sang hướng mới
-    // trễ tiếp tục qua một khung đánh: hướng tám phía được trả về để cảnh lưu
-    expect(avatarDirFor(toRad(20), "right", true, true, "down_right").dir8).toBe("down_right");
+    expect(avatarDirFor(toRad(18), "right", true, "down_right").dir).toBe("down_right");
+    expect(avatarDirFor(toRad(18), "right", true).dir).toBe("right");
+    expect(avatarDirFor(toRad(10), "right", true, "down_right").dir).toBe("right"); // lệch 35° > 28,5: sang hướng mới
+    // hướng trái chéo cũng ra (lật hàng phải ở `bakedRowOf8`), không lùi về `left`
+    expect(avatarDirFor(toRad(225), "left", true).dir).toBe("up_left");
   });
 });

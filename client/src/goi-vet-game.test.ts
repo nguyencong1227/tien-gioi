@@ -68,7 +68,7 @@ describe("vệt trong WorldScene: vòng nóng không cấp mảng, gỡ người
 
   it("KHÔNG dựng mảng mỗi lượt (`[...this.fxShown]`) và thoát TRƯỚC khi đếm khi không có ô vệt", () => {
     expect(body).not.toMatch(/\[\s*\.\.\.\s*this\.fxShown\s*\]/);
-    const early = body.indexOf("if (!f) {");
+    const early = body.indexOf("if (!draw || !ready) {");
     const count = body.indexOf("for (const o of this.fxShown)");
     expect(early).toBeGreaterThan(-1);
     expect(count).toBeGreaterThan(early);

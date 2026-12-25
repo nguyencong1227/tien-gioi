@@ -361,6 +361,15 @@ export class AvatarSystem {
     return this.anchorsOf(this.keyOf(lookKey))?.diagonals === true;
   }
 
+  /**
+   * Bảng neo để lấy VỆT theo từng khung (`vet` của gói v2, `vetFrameV2`): chỉ khi ngoại hình `lookKey` đang ở gói v2 VÀ bảng neo đã tải. Gói bản 1 / chưa tải xong thì `null`: cảnh giữ cách tra vệt
+   * cũ (theo chỉ số khung thân) y nguyên. Gói v2 đã tải mà khung không khai `vet` nghĩa là khung đó KHÔNG có vệt (không lùi về cách cũ: chỉ số khung v2 không ứng với cột tờ vệt cũ).
+   */
+  trailAnchors(lookKey: string): AvatarAnchors | null {
+    const key = this.keyOf(lookKey);
+    return isV2Key(key) ? this.anchorsOf(key) : null;
+  }
+
   /** Độ lệch sprite / thanh máu / nhãn của hình ghép, tính từ bảng neo ĐÃ TẢI (null khi chưa tải xong). Tính một lần. */
   offsets(): AvatarOffsets | null {
     if (this.cachedOffsets) return this.cachedOffsets;
