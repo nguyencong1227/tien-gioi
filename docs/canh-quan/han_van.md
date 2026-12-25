@@ -54,7 +54,7 @@
 | `han_van.canh.da_xam_lanh` | Đá xám lạnh | da_tang | 1x1 | 1 | co | day | co | 1 | Tảng đá thấp xám lạnh, tuyết đọng trên đỉnh: loại đá nền của băng nguyên, khác đá đất ấm ở Lạc Hà. |
 | `han_van.canh.da_phu_bang` | Đá phủ băng | da_tang | 1x1 | 1 | co | vua | co | 1 | Tảng đá bóng loáng vì lớp băng mỏng bao quanh, ánh lam nhẹ: khác đá xám lạnh ở độ bóng và sắc lam. |
 | `han_van.canh.da_cuoi_vui_tuyet` | Đá cuội vùi tuyết | da_tang | 1x1 | 1 | co | vua | co | 1 | Cụm cuội tròn nhỏ ló khỏi tuyết, xếp sát nhau: chữ ký thứ ba để đá không lặp quá hai tảng liền. |
-| `han_van.canh.da_tang_bang_lon` | Tảng đá lớn đóng băng | da_tang | 2x2 | 2 | co | day | co | 1 | Khối đá lớn gồm hai tảng, nửa dưới đóng băng trắng, mặt trên đọng tuyết: điểm nhấn hiếm ở chỗ có đám đá bốn ô liền nhau. |
+| `han_van.canh.da_tang_bang_lon` | Tảng đá lớn đóng băng | da_tang | 2x2 | 2 | co | day | co | 1 | Khối đá lớn gồm hai tảng, nửa dưới đóng băng trắng, mặt trên đọng tuyết: đặt dày để bãi đá có khối to nhỏ. |
 | `han_van.canh.da_dai_vui_tuyet` | Đá dài vùi tuyết | da_tang | 2x1 | 1 | co | hiem | co | 1 | Mấy tảng đá đội tuyết nằm nối nhau, có tảng bọc băng: xen thưa giữa các tảng tròn, nhiều quá thì bãi đá thành bậc thang. |
 | `han_van.canh.da_dung_dong_bang` | Đá dựng đóng băng | da_tang | 1x2 | 2 | co | vua | co | 1 | Phiến đá dựng đội mũ tuyết, nhũ băng treo ở gờ: điểm cao giữa bãi đá thấp. |
 | `han_van.canh.vach_bang_nui` | Vách băng ven núi | vach | 2x2 | 3 | co | hiem | can_da | 2 | Vách đá dựng đứng, nhũ băng treo thành rèm sáng từ mép trên xuống: chỉ ở chỗ đá liền khối, cao hơn mọi đá khác. |
