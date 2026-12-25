@@ -11,64 +11,192 @@
       "ay": 32
     },
     "kiem_trach_cay_cay_chay_xam_tro_0": {
-      "x": 168,
-      "y": 560,
+      "x": 334,
+      "y": 632,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "kiem_trach_cay_cay_chay_xam_tro_1": {
-      "x": 202,
-      "y": 560,
+      "x": 2,
+      "y": 698,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "kiem_trach_cay_cay_chay_xam_tro_2": {
-      "x": 236,
-      "y": 560,
+      "x": 36,
+      "y": 698,
+      "w": 32,
+      "h": 48,
+      "ax": 16,
+      "ay": 48
+    },
+    "kiem_trach_cay_cay_chay_xam_tro_3": {
+      "x": 70,
+      "y": 698,
+      "w": 32,
+      "h": 48,
+      "ax": 16,
+      "ay": 48
+    },
+    "kiem_trach_cay_cay_chay_xam_tro_4": {
+      "x": 104,
+      "y": 698,
+      "w": 32,
+      "h": 48,
+      "ax": 16,
+      "ay": 48
+    },
+    "kiem_trach_cay_cay_chay_xam_tro_5": {
+      "x": 138,
+      "y": 698,
+      "w": 32,
+      "h": 48,
+      "ax": 16,
+      "ay": 48
+    },
+    "kiem_trach_cay_cay_chay_xam_tro_6": {
+      "x": 172,
+      "y": 698,
+      "w": 32,
+      "h": 48,
+      "ax": 16,
+      "ay": 48
+    },
+    "kiem_trach_cay_cay_chay_xam_tro_7": {
+      "x": 206,
+      "y": 698,
+      "w": 32,
+      "h": 48,
+      "ax": 16,
+      "ay": 48
+    },
+    "kiem_trach_cay_cay_chay_xam_tro_8": {
+      "x": 240,
+      "y": 698,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "kiem_trach_cay_tung_tro_thep_0": {
-      "x": 104,
-      "y": 626,
+      "x": 308,
+      "y": 748,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "kiem_trach_cay_tung_tro_thep_1": {
-      "x": 138,
-      "y": 626,
+      "x": 342,
+      "y": 748,
+      "w": 32,
+      "h": 48,
+      "ax": 16,
+      "ay": 48
+    },
+    "kiem_trach_cay_tung_tro_thep_2": {
+      "x": 2,
+      "y": 798,
+      "w": 32,
+      "h": 48,
+      "ax": 16,
+      "ay": 48
+    },
+    "kiem_trach_cay_tung_tro_thep_3": {
+      "x": 36,
+      "y": 798,
+      "w": 32,
+      "h": 48,
+      "ax": 16,
+      "ay": 48
+    },
+    "kiem_trach_cay_tung_tro_thep_4": {
+      "x": 70,
+      "y": 798,
+      "w": 32,
+      "h": 48,
+      "ax": 16,
+      "ay": 48
+    },
+    "kiem_trach_cay_tung_tro_thep_5": {
+      "x": 104,
+      "y": 798,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "kiem_trach_cay_bui_kiem_cam_nghieng_0": {
-      "x": 308,
-      "y": 626,
+      "x": 342,
+      "y": 798,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "kiem_trach_cay_bui_kiem_cam_nghieng_1": {
-      "x": 342,
-      "y": 626,
+      "x": 2,
+      "y": 848,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "kiem_trach_cay_bui_kiem_cam_nghieng_2": {
-      "x": 2,
-      "y": 676,
+      "x": 36,
+      "y": 848,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    },
+    "kiem_trach_cay_bui_kiem_cam_nghieng_3": {
+      "x": 70,
+      "y": 848,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    },
+    "kiem_trach_cay_bui_kiem_cam_nghieng_4": {
+      "x": 104,
+      "y": 848,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    },
+    "kiem_trach_cay_bui_kiem_cam_nghieng_5": {
+      "x": 138,
+      "y": 848,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    },
+    "kiem_trach_cay_bui_kiem_cam_nghieng_6": {
+      "x": 172,
+      "y": 848,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    },
+    "kiem_trach_cay_bui_kiem_cam_nghieng_7": {
+      "x": 206,
+      "y": 848,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    },
+    "kiem_trach_cay_bui_kiem_cam_nghieng_8": {
+      "x": 240,
+      "y": 848,
       "w": 32,
       "h": 32,
       "ax": 16,
@@ -76,7 +204,7 @@
     },
     "kiem_trach_cay_co_thu_xuyen_kiem_0": {
       "x": 2,
-      "y": 560,
+      "y": 632,
       "w": 64,
       "h": 64,
       "ax": 32,
@@ -84,55 +212,135 @@
     },
     "kiem_trach_cay_co_thu_xuyen_kiem_1": {
       "x": 68,
-      "y": 560,
+      "y": 632,
+      "w": 64,
+      "h": 64,
+      "ax": 32,
+      "ay": 64
+    },
+    "kiem_trach_cay_co_thu_xuyen_kiem_2": {
+      "x": 134,
+      "y": 632,
+      "w": 64,
+      "h": 64,
+      "ax": 32,
+      "ay": 64
+    },
+    "kiem_trach_cay_co_thu_xuyen_kiem_3": {
+      "x": 200,
+      "y": 632,
       "w": 64,
       "h": 64,
       "ax": 32,
       "ay": 64
     },
     "kiem_trach_cay_cay_non_song_sot_0": {
-      "x": 36,
-      "y": 676,
+      "x": 274,
+      "y": 848,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "kiem_trach_cay_cay_non_song_sot_1": {
+      "x": 308,
+      "y": 848,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    },
+    "kiem_trach_cay_cay_non_song_sot_2": {
+      "x": 342,
+      "y": 848,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    },
+    "kiem_trach_cay_cay_non_song_sot_3": {
+      "x": 2,
+      "y": 882,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    },
+    "kiem_trach_cay_cay_non_song_sot_4": {
+      "x": 36,
+      "y": 882,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    },
+    "kiem_trach_cay_cay_non_song_sot_5": {
       "x": 70,
-      "y": 676,
+      "y": 882,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "kiem_trach_cay_lieu_tro_ben_ho_0": {
-      "x": 270,
-      "y": 560,
+      "x": 274,
+      "y": 698,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "kiem_trach_cay_lieu_tro_ben_ho_1": {
-      "x": 304,
-      "y": 560,
+      "x": 308,
+      "y": 698,
+      "w": 32,
+      "h": 48,
+      "ax": 16,
+      "ay": 48
+    },
+    "kiem_trach_cay_lieu_tro_ben_ho_2": {
+      "x": 342,
+      "y": 698,
+      "w": 32,
+      "h": 48,
+      "ax": 16,
+      "ay": 48
+    },
+    "kiem_trach_cay_lieu_tro_ben_ho_3": {
+      "x": 2,
+      "y": 748,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "kiem_trach_cay_truc_than_gi_0": {
-      "x": 36,
-      "y": 626,
+      "x": 172,
+      "y": 748,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "kiem_trach_cay_truc_than_gi_1": {
-      "x": 70,
-      "y": 626,
+      "x": 206,
+      "y": 748,
+      "w": 32,
+      "h": 48,
+      "ax": 16,
+      "ay": 48
+    },
+    "kiem_trach_cay_truc_than_gi_2": {
+      "x": 240,
+      "y": 748,
+      "w": 32,
+      "h": 48,
+      "ax": 16,
+      "ay": 48
+    },
+    "kiem_trach_cay_truc_than_gi_3": {
+      "x": 274,
+      "y": 748,
       "w": 32,
       "h": 48,
       "ax": 16,
@@ -140,7 +348,7 @@
     },
     "kiem_trach_cay_mai_tro_le_loi_0": {
       "x": 104,
-      "y": 676,
+      "y": 882,
       "w": 32,
       "h": 32,
       "ax": 16,
@@ -148,23 +356,71 @@
     },
     "kiem_trach_cay_mai_tro_le_loi_1": {
       "x": 138,
-      "y": 676,
+      "y": 882,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    },
+    "kiem_trach_cay_mai_tro_le_loi_2": {
+      "x": 172,
+      "y": 882,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    },
+    "kiem_trach_cay_mai_tro_le_loi_3": {
+      "x": 206,
+      "y": 882,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    },
+    "kiem_trach_cay_mai_tro_le_loi_4": {
+      "x": 240,
+      "y": 882,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    },
+    "kiem_trach_cay_mai_tro_le_loi_5": {
+      "x": 274,
+      "y": 882,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "kiem_trach_cay_linh_moc_kiem_khi_0": {
-      "x": 338,
-      "y": 560,
+      "x": 36,
+      "y": 748,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "kiem_trach_cay_linh_moc_kiem_khi_1": {
-      "x": 2,
-      "y": 626,
+      "x": 70,
+      "y": 748,
+      "w": 32,
+      "h": 48,
+      "ax": 16,
+      "ay": 48
+    },
+    "kiem_trach_cay_linh_moc_kiem_khi_2": {
+      "x": 104,
+      "y": 748,
+      "w": 32,
+      "h": 48,
+      "ax": 16,
+      "ay": 48
+    },
+    "kiem_trach_cay_linh_moc_kiem_khi_3": {
+      "x": 138,
+      "y": 748,
       "w": 32,
       "h": 48,
       "ax": 16,
@@ -194,7 +450,7 @@
       "ax": 8,
       "ay": 16
     },
-    "kiem_trach_tham_hoa_trang_bai_kiem_0": {
+    "kiem_trach_tham_co_kho_phu_tro_3": {
       "x": 55,
       "y": 505,
       "w": 16,
@@ -202,7 +458,7 @@
       "ax": 8,
       "ay": 16
     },
-    "kiem_trach_tham_hoa_trang_bai_kiem_1": {
+    "kiem_trach_tham_co_kho_phu_tro_4": {
       "x": 73,
       "y": 505,
       "w": 16,
@@ -210,7 +466,7 @@
       "ax": 8,
       "ay": 16
     },
-    "kiem_trach_tham_bui_tro_thep_sam_0": {
+    "kiem_trach_tham_co_kho_phu_tro_5": {
       "x": 91,
       "y": 505,
       "w": 16,
@@ -218,7 +474,7 @@
       "ax": 8,
       "ay": 16
     },
-    "kiem_trach_tham_bui_tro_thep_sam_1": {
+    "kiem_trach_tham_co_kho_phu_tro_6": {
       "x": 109,
       "y": 505,
       "w": 16,
@@ -226,7 +482,7 @@
       "ax": 8,
       "ay": 16
     },
-    "kiem_trach_tham_nam_tro_xam_0": {
+    "kiem_trach_tham_co_kho_phu_tro_7": {
       "x": 127,
       "y": 505,
       "w": 16,
@@ -234,7 +490,7 @@
       "ax": 8,
       "ay": 16
     },
-    "kiem_trach_tham_nam_tro_xam_1": {
+    "kiem_trach_tham_co_kho_phu_tro_8": {
       "x": 145,
       "y": 505,
       "w": 16,
@@ -242,7 +498,7 @@
       "ax": 8,
       "ay": 16
     },
-    "kiem_trach_tham_reu_gi_bam_da_0": {
+    "kiem_trach_tham_hoa_trang_bai_kiem_0": {
       "x": 163,
       "y": 505,
       "w": 16,
@@ -250,7 +506,7 @@
       "ax": 8,
       "ay": 16
     },
-    "kiem_trach_tham_reu_gi_bam_da_1": {
+    "kiem_trach_tham_hoa_trang_bai_kiem_1": {
       "x": 181,
       "y": 505,
       "w": 16,
@@ -258,7 +514,7 @@
       "ax": 8,
       "ay": 16
     },
-    "kiem_trach_tham_say_thep_bo_ho_0": {
+    "kiem_trach_tham_hoa_trang_bai_kiem_2": {
       "x": 199,
       "y": 505,
       "w": 16,
@@ -266,7 +522,7 @@
       "ax": 8,
       "ay": 16
     },
-    "kiem_trach_tham_say_thep_bo_ho_1": {
+    "kiem_trach_tham_hoa_trang_bai_kiem_3": {
       "x": 217,
       "y": 505,
       "w": 16,
@@ -274,7 +530,7 @@
       "ax": 8,
       "ay": 16
     },
-    "kiem_trach_tham_manh_kiem_vun_0": {
+    "kiem_trach_tham_hoa_trang_bai_kiem_4": {
       "x": 235,
       "y": 505,
       "w": 16,
@@ -282,7 +538,7 @@
       "ax": 8,
       "ay": 16
     },
-    "kiem_trach_tham_manh_kiem_vun_1": {
+    "kiem_trach_tham_hoa_trang_bai_kiem_5": {
       "x": 253,
       "y": 505,
       "w": 16,
@@ -290,7 +546,7 @@
       "ax": 8,
       "ay": 16
     },
-    "kiem_trach_tham_manh_kiem_vun_2": {
+    "kiem_trach_tham_bui_tro_thep_sam_0": {
       "x": 271,
       "y": 505,
       "w": 16,
@@ -298,7 +554,7 @@
       "ax": 8,
       "ay": 16
     },
-    "kiem_trach_tham_mang_dat_chay_xam_0": {
+    "kiem_trach_tham_bui_tro_thep_sam_1": {
       "x": 289,
       "y": 505,
       "w": 16,
@@ -306,7 +562,7 @@
       "ax": 8,
       "ay": 16
     },
-    "kiem_trach_tham_mang_dat_chay_xam_1": {
+    "kiem_trach_tham_bui_tro_thep_sam_2": {
       "x": 307,
       "y": 505,
       "w": 16,
@@ -314,7 +570,7 @@
       "ax": 8,
       "ay": 16
     },
-    "kiem_trach_tham_xi_phu_tro_0": {
+    "kiem_trach_tham_bui_tro_thep_sam_3": {
       "x": 325,
       "y": 505,
       "w": 16,
@@ -322,7 +578,7 @@
       "ax": 8,
       "ay": 16
     },
-    "kiem_trach_tham_xi_phu_tro_1": {
+    "kiem_trach_tham_bui_tro_thep_sam_4": {
       "x": 343,
       "y": 505,
       "w": 16,
@@ -330,7 +586,7 @@
       "ax": 8,
       "ay": 16
     },
-    "kiem_trach_tham_linh_thao_anh_thep_0": {
+    "kiem_trach_tham_bui_tro_thep_sam_5": {
       "x": 361,
       "y": 505,
       "w": 16,
@@ -338,7 +594,7 @@
       "ax": 8,
       "ay": 16
     },
-    "kiem_trach_tham_linh_thao_anh_thep_1": {
+    "kiem_trach_tham_nam_tro_xam_0": {
       "x": 379,
       "y": 505,
       "w": 16,
@@ -346,7 +602,7 @@
       "ax": 8,
       "ay": 16
     },
-    "kiem_trach_canh_da_xam_thep_0": {
+    "kiem_trach_tham_nam_tro_xam_1": {
       "x": 1,
       "y": 523,
       "w": 16,
@@ -354,7 +610,7 @@
       "ax": 8,
       "ay": 16
     },
-    "kiem_trach_canh_da_nut_vet_kiem_0": {
+    "kiem_trach_tham_nam_tro_xam_2": {
       "x": 19,
       "y": 523,
       "w": 16,
@@ -362,7 +618,7 @@
       "ax": 8,
       "ay": 16
     },
-    "kiem_trach_canh_cuoi_xam_tro_0": {
+    "kiem_trach_tham_nam_tro_xam_3": {
       "x": 37,
       "y": 523,
       "w": 16,
@@ -370,98 +626,762 @@
       "ax": 8,
       "ay": 16
     },
+    "kiem_trach_tham_reu_gi_bam_da_0": {
+      "x": 55,
+      "y": 523,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_reu_gi_bam_da_1": {
+      "x": 73,
+      "y": 523,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_reu_gi_bam_da_2": {
+      "x": 91,
+      "y": 523,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_reu_gi_bam_da_3": {
+      "x": 109,
+      "y": 523,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_say_thep_bo_ho_0": {
+      "x": 127,
+      "y": 523,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_say_thep_bo_ho_1": {
+      "x": 145,
+      "y": 523,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_say_thep_bo_ho_2": {
+      "x": 163,
+      "y": 523,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_say_thep_bo_ho_3": {
+      "x": 181,
+      "y": 523,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_manh_kiem_vun_0": {
+      "x": 199,
+      "y": 523,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_manh_kiem_vun_1": {
+      "x": 217,
+      "y": 523,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_manh_kiem_vun_2": {
+      "x": 235,
+      "y": 523,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_manh_kiem_vun_3": {
+      "x": 253,
+      "y": 523,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_manh_kiem_vun_4": {
+      "x": 271,
+      "y": 523,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_manh_kiem_vun_5": {
+      "x": 289,
+      "y": 523,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_manh_kiem_vun_6": {
+      "x": 307,
+      "y": 523,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_manh_kiem_vun_7": {
+      "x": 325,
+      "y": 523,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_manh_kiem_vun_8": {
+      "x": 343,
+      "y": 523,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_mang_dat_chay_xam_0": {
+      "x": 361,
+      "y": 523,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_mang_dat_chay_xam_1": {
+      "x": 379,
+      "y": 523,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_mang_dat_chay_xam_2": {
+      "x": 1,
+      "y": 541,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_mang_dat_chay_xam_3": {
+      "x": 19,
+      "y": 541,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_xi_phu_tro_0": {
+      "x": 37,
+      "y": 541,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_xi_phu_tro_1": {
+      "x": 55,
+      "y": 541,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_xi_phu_tro_2": {
+      "x": 73,
+      "y": 541,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_xi_phu_tro_3": {
+      "x": 91,
+      "y": 541,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_linh_thao_anh_thep_0": {
+      "x": 109,
+      "y": 541,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_linh_thao_anh_thep_1": {
+      "x": 127,
+      "y": 541,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_linh_thao_anh_thep_2": {
+      "x": 145,
+      "y": 541,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_linh_thao_anh_thep_3": {
+      "x": 163,
+      "y": 541,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_cuc_chuong_tro_0": {
+      "x": 181,
+      "y": 541,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_cuc_chuong_tro_1": {
+      "x": 199,
+      "y": 541,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_cuc_chuong_tro_2": {
+      "x": 217,
+      "y": 541,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_cuc_chuong_tro_3": {
+      "x": 235,
+      "y": 541,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_cuc_chuong_tro_4": {
+      "x": 253,
+      "y": 541,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_cuc_chuong_tro_5": {
+      "x": 271,
+      "y": 541,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_cuc_chuong_tro_6": {
+      "x": 289,
+      "y": 541,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_cuc_chuong_tro_7": {
+      "x": 307,
+      "y": 541,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_cuc_chuong_tro_8": {
+      "x": 325,
+      "y": 541,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_cuc_chuong_tro_9": {
+      "x": 343,
+      "y": 541,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_cuc_chuong_tro_10": {
+      "x": 361,
+      "y": 541,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_cuc_chuong_tro_11": {
+      "x": 379,
+      "y": 541,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_co_bong_thep_0": {
+      "x": 1,
+      "y": 559,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_co_bong_thep_1": {
+      "x": 19,
+      "y": 559,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_co_bong_thep_2": {
+      "x": 37,
+      "y": 559,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_co_bong_thep_3": {
+      "x": 55,
+      "y": 559,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_co_bong_thep_4": {
+      "x": 73,
+      "y": 559,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_co_bong_thep_5": {
+      "x": 91,
+      "y": 559,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_co_bong_thep_6": {
+      "x": 109,
+      "y": 559,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_co_bong_thep_7": {
+      "x": 127,
+      "y": 559,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_co_bong_thep_8": {
+      "x": 145,
+      "y": 559,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_canh_da_xam_thep_0": {
+      "x": 271,
+      "y": 559,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_canh_da_xam_thep_1": {
+      "x": 289,
+      "y": 559,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_canh_da_xam_thep_2": {
+      "x": 307,
+      "y": 559,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_canh_da_xam_thep_3": {
+      "x": 325,
+      "y": 559,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_canh_da_nut_vet_kiem_0": {
+      "x": 343,
+      "y": 559,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_canh_da_nut_vet_kiem_1": {
+      "x": 361,
+      "y": 559,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_canh_da_nut_vet_kiem_2": {
+      "x": 379,
+      "y": 559,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_canh_da_nut_vet_kiem_3": {
+      "x": 1,
+      "y": 577,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_canh_cuoi_xam_tro_0": {
+      "x": 19,
+      "y": 577,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_canh_cuoi_xam_tro_1": {
+      "x": 37,
+      "y": 577,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_canh_cuoi_xam_tro_2": {
+      "x": 55,
+      "y": 577,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_canh_cuoi_xam_tro_3": {
+      "x": 73,
+      "y": 577,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
     "kiem_trach_canh_da_tang_chem_doi_0": {
-      "x": 206,
-      "y": 626,
+      "x": 172,
+      "y": 798,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32,
       "cells": [
-        641,
-        642,
-        643,
-        644
+        709,
+        710,
+        711,
+        712
+      ]
+    },
+    "kiem_trach_canh_da_tang_chem_doi_1": {
+      "x": 206,
+      "y": 798,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32,
+      "cells": [
+        713,
+        714,
+        715,
+        716
+      ]
+    },
+    "kiem_trach_canh_da_tang_chem_doi_2": {
+      "x": 240,
+      "y": 798,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32,
+      "cells": [
+        717,
+        718,
+        719,
+        720
+      ]
+    },
+    "kiem_trach_canh_da_dai_vet_chem_0": {
+      "x": 108,
+      "y": 916,
+      "w": 32,
+      "h": 16,
+      "ax": 16,
+      "ay": 16,
+      "cells": [
+        721,
+        722
+      ]
+    },
+    "kiem_trach_canh_da_dai_vet_chem_1": {
+      "x": 142,
+      "y": 916,
+      "w": 32,
+      "h": 16,
+      "ax": 16,
+      "ay": 16,
+      "cells": [
+        723,
+        724
+      ]
+    },
+    "kiem_trach_canh_da_dai_vet_chem_2": {
+      "x": 176,
+      "y": 916,
+      "w": 32,
+      "h": 16,
+      "ax": 16,
+      "ay": 16,
+      "cells": [
+        725,
+        726
+      ]
+    },
+    "kiem_trach_canh_da_dung_vat_cheo_0": {
+      "x": 326,
+      "y": 882,
+      "w": 16,
+      "h": 32,
+      "ax": 8,
+      "ay": 32,
+      "cells": [
+        727,
+        728
+      ]
+    },
+    "kiem_trach_canh_da_dung_vat_cheo_1": {
+      "x": 344,
+      "y": 882,
+      "w": 16,
+      "h": 32,
+      "ax": 8,
+      "ay": 32,
+      "cells": [
+        729,
+        730
       ]
     },
     "kiem_trach_canh_vach_da_xam_0": {
-      "x": 134,
-      "y": 560,
+      "x": 266,
+      "y": 632,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48,
       "cells": [
-        645,
-        646,
-        647,
-        648,
-        649,
-        650
+        731,
+        732,
+        733,
+        734,
+        735,
+        736
+      ]
+    },
+    "kiem_trach_canh_vach_da_xam_1": {
+      "x": 300,
+      "y": 632,
+      "w": 32,
+      "h": 48,
+      "ax": 16,
+      "ay": 48,
+      "cells": [
+        737,
+        738,
+        739,
+        740,
+        741,
+        742
       ]
     },
     "kiem_trach_canh_kiem_cam_le_loi_0": {
-      "x": 208,
-      "y": 676,
+      "x": 2,
+      "y": 916,
+      "w": 16,
+      "h": 32,
+      "ax": 8,
+      "ay": 32
+    },
+    "kiem_trach_canh_kiem_cam_le_loi_1": {
+      "x": 20,
+      "y": 916,
+      "w": 16,
+      "h": 32,
+      "ax": 8,
+      "ay": 32
+    },
+    "kiem_trach_canh_kiem_cam_le_loi_2": {
+      "x": 38,
+      "y": 916,
       "w": 16,
       "h": 32,
       "ax": 8,
       "ay": 32
     },
     "kiem_trach_canh_bia_kiem_vo_0": {
-      "x": 172,
-      "y": 676,
+      "x": 308,
+      "y": 882,
       "w": 16,
       "h": 32,
       "ax": 8,
       "ay": 32
     },
     "kiem_trach_canh_tuong_ai_sup_0": {
-      "x": 274,
-      "y": 626,
+      "x": 308,
+      "y": 798,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "kiem_trach_canh_cong_ai_kiem_gay_0": {
-      "x": 172,
-      "y": 626,
+      "x": 138,
+      "y": 798,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "kiem_trach_canh_lan_canh_ai_0": {
-      "x": 240,
-      "y": 626,
+      "x": 274,
+      "y": 798,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "kiem_trach_canh_den_da_tieu_phong_0": {
-      "x": 190,
-      "y": 676,
+      "x": 362,
+      "y": 882,
       "w": 16,
       "h": 32,
       "ax": 8,
       "ay": 32
     },
     "kiem_trach_canh_tuong_khoi_binh_cut_0": {
-      "x": 226,
-      "y": 676,
+      "x": 56,
+      "y": 916,
       "w": 16,
       "h": 32,
       "ax": 8,
       "ay": 32
     },
     "kiem_trach_canh_cau_go_muc_0": {
-      "x": 244,
-      "y": 676,
+      "x": 74,
+      "y": 916,
       "w": 32,
       "h": 16,
       "ax": 16,
+      "ay": 16
+    },
+    "kiem_trach_tham_o_co_cao_0": {
+      "x": 163,
+      "y": 559,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_o_co_cao_1": {
+      "x": 181,
+      "y": 559,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_o_co_cao_2": {
+      "x": 199,
+      "y": 559,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_o_co_cao_3": {
+      "x": 217,
+      "y": 559,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_o_co_cao_4": {
+      "x": 235,
+      "y": 559,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
+      "ay": 16
+    },
+    "kiem_trach_tham_o_co_cao_5": {
+      "x": 253,
+      "y": 559,
+      "w": 16,
+      "h": 16,
+      "ax": 8,
       "ay": 16
     }
   },
@@ -475,13 +1395,20 @@
       "frames": [
         "kiem_trach_cay_cay_chay_xam_tro_0",
         "kiem_trach_cay_cay_chay_xam_tro_1",
-        "kiem_trach_cay_cay_chay_xam_tro_2"
+        "kiem_trach_cay_cay_chay_xam_tro_2",
+        "kiem_trach_cay_cay_chay_xam_tro_3",
+        "kiem_trach_cay_cay_chay_xam_tro_4",
+        "kiem_trach_cay_cay_chay_xam_tro_5",
+        "kiem_trach_cay_cay_chay_xam_tro_6",
+        "kiem_trach_cay_cay_chay_xam_tro_7",
+        "kiem_trach_cay_cay_chay_xam_tro_8"
       ],
       "density": "day",
       "grows": [
         "co"
       ],
-      "priority": 1
+      "priority": 1,
+      "shapes": 3
     },
     {
       "id": "kiem_trach.cay.tung_tro_thep",
@@ -491,13 +1418,18 @@
       "height": 3,
       "frames": [
         "kiem_trach_cay_tung_tro_thep_0",
-        "kiem_trach_cay_tung_tro_thep_1"
+        "kiem_trach_cay_tung_tro_thep_1",
+        "kiem_trach_cay_tung_tro_thep_2",
+        "kiem_trach_cay_tung_tro_thep_3",
+        "kiem_trach_cay_tung_tro_thep_4",
+        "kiem_trach_cay_tung_tro_thep_5"
       ],
       "density": "vua",
       "grows": [
         "co"
       ],
-      "priority": 1
+      "priority": 1,
+      "shapes": 3
     },
     {
       "id": "kiem_trach.cay.bui_kiem_cam_nghieng",
@@ -508,13 +1440,20 @@
       "frames": [
         "kiem_trach_cay_bui_kiem_cam_nghieng_0",
         "kiem_trach_cay_bui_kiem_cam_nghieng_1",
-        "kiem_trach_cay_bui_kiem_cam_nghieng_2"
+        "kiem_trach_cay_bui_kiem_cam_nghieng_2",
+        "kiem_trach_cay_bui_kiem_cam_nghieng_3",
+        "kiem_trach_cay_bui_kiem_cam_nghieng_4",
+        "kiem_trach_cay_bui_kiem_cam_nghieng_5",
+        "kiem_trach_cay_bui_kiem_cam_nghieng_6",
+        "kiem_trach_cay_bui_kiem_cam_nghieng_7",
+        "kiem_trach_cay_bui_kiem_cam_nghieng_8"
       ],
       "density": "day",
       "grows": [
         "co"
       ],
-      "priority": 1
+      "priority": 1,
+      "shapes": 3
     },
     {
       "id": "kiem_trach.cay.co_thu_xuyen_kiem",
@@ -524,13 +1463,16 @@
       "height": 4,
       "frames": [
         "kiem_trach_cay_co_thu_xuyen_kiem_0",
-        "kiem_trach_cay_co_thu_xuyen_kiem_1"
+        "kiem_trach_cay_co_thu_xuyen_kiem_1",
+        "kiem_trach_cay_co_thu_xuyen_kiem_2",
+        "kiem_trach_cay_co_thu_xuyen_kiem_3"
       ],
       "density": "hiem",
       "grows": [
         "co"
       ],
-      "priority": 1
+      "priority": 1,
+      "shapes": 2
     },
     {
       "id": "kiem_trach.cay.cay_non_song_sot",
@@ -540,13 +1482,18 @@
       "height": 2,
       "frames": [
         "kiem_trach_cay_cay_non_song_sot_0",
-        "kiem_trach_cay_cay_non_song_sot_1"
+        "kiem_trach_cay_cay_non_song_sot_1",
+        "kiem_trach_cay_cay_non_song_sot_2",
+        "kiem_trach_cay_cay_non_song_sot_3",
+        "kiem_trach_cay_cay_non_song_sot_4",
+        "kiem_trach_cay_cay_non_song_sot_5"
       ],
       "density": "vua",
       "grows": [
         "bo_duong"
       ],
-      "priority": 2
+      "priority": 2,
+      "shapes": 3
     },
     {
       "id": "kiem_trach.cay.lieu_tro_ben_ho",
@@ -556,13 +1503,16 @@
       "height": 3,
       "frames": [
         "kiem_trach_cay_lieu_tro_ben_ho_0",
-        "kiem_trach_cay_lieu_tro_ben_ho_1"
+        "kiem_trach_cay_lieu_tro_ben_ho_1",
+        "kiem_trach_cay_lieu_tro_ben_ho_2",
+        "kiem_trach_cay_lieu_tro_ben_ho_3"
       ],
       "density": "vua",
       "grows": [
         "ven_nuoc"
       ],
-      "priority": 2
+      "priority": 2,
+      "shapes": 2
     },
     {
       "id": "kiem_trach.cay.truc_than_gi",
@@ -572,14 +1522,17 @@
       "height": 3,
       "frames": [
         "kiem_trach_cay_truc_than_gi_0",
-        "kiem_trach_cay_truc_than_gi_1"
+        "kiem_trach_cay_truc_than_gi_1",
+        "kiem_trach_cay_truc_than_gi_2",
+        "kiem_trach_cay_truc_than_gi_3"
       ],
       "density": "hiem",
       "grows": [
         "ven_nuoc",
         "can_da"
       ],
-      "priority": 2
+      "priority": 3,
+      "shapes": 2
     },
     {
       "id": "kiem_trach.cay.mai_tro_le_loi",
@@ -589,13 +1542,18 @@
       "height": 2,
       "frames": [
         "kiem_trach_cay_mai_tro_le_loi_0",
-        "kiem_trach_cay_mai_tro_le_loi_1"
+        "kiem_trach_cay_mai_tro_le_loi_1",
+        "kiem_trach_cay_mai_tro_le_loi_2",
+        "kiem_trach_cay_mai_tro_le_loi_3",
+        "kiem_trach_cay_mai_tro_le_loi_4",
+        "kiem_trach_cay_mai_tro_le_loi_5"
       ],
       "density": "hiem",
       "grows": [
         "ngoai_tran"
       ],
-      "priority": 2
+      "priority": 2,
+      "shapes": 3
     },
     {
       "id": "kiem_trach.cay.linh_moc_kiem_khi",
@@ -605,13 +1563,16 @@
       "height": 3,
       "frames": [
         "kiem_trach_cay_linh_moc_kiem_khi_0",
-        "kiem_trach_cay_linh_moc_kiem_khi_1"
+        "kiem_trach_cay_linh_moc_kiem_khi_1",
+        "kiem_trach_cay_linh_moc_kiem_khi_2",
+        "kiem_trach_cay_linh_moc_kiem_khi_3"
       ],
-      "density": "hiem",
+      "density": "vua",
       "grows": [
-        "ngoai_tran"
+        "can_da"
       ],
-      "priority": 3
+      "priority": 3,
+      "shapes": 2
     },
     {
       "id": "kiem_trach.tham.co_kho_phu_tro",
@@ -622,13 +1583,20 @@
       "frames": [
         "kiem_trach_tham_co_kho_phu_tro_0",
         "kiem_trach_tham_co_kho_phu_tro_1",
-        "kiem_trach_tham_co_kho_phu_tro_2"
+        "kiem_trach_tham_co_kho_phu_tro_2",
+        "kiem_trach_tham_co_kho_phu_tro_3",
+        "kiem_trach_tham_co_kho_phu_tro_4",
+        "kiem_trach_tham_co_kho_phu_tro_5",
+        "kiem_trach_tham_co_kho_phu_tro_6",
+        "kiem_trach_tham_co_kho_phu_tro_7",
+        "kiem_trach_tham_co_kho_phu_tro_8"
       ],
       "density": "day",
       "grows": [
         "co"
       ],
-      "priority": 1
+      "priority": 1,
+      "shapes": 3
     },
     {
       "id": "kiem_trach.tham.hoa_trang_bai_kiem",
@@ -638,14 +1606,19 @@
       "height": 1,
       "frames": [
         "kiem_trach_tham_hoa_trang_bai_kiem_0",
-        "kiem_trach_tham_hoa_trang_bai_kiem_1"
+        "kiem_trach_tham_hoa_trang_bai_kiem_1",
+        "kiem_trach_tham_hoa_trang_bai_kiem_2",
+        "kiem_trach_tham_hoa_trang_bai_kiem_3",
+        "kiem_trach_tham_hoa_trang_bai_kiem_4",
+        "kiem_trach_tham_hoa_trang_bai_kiem_5"
       ],
-      "density": "vua",
+      "density": "hiem",
       "grows": [
         "co",
         "co_cao"
       ],
-      "priority": 1
+      "priority": 1,
+      "shapes": 3
     },
     {
       "id": "kiem_trach.tham.bui_tro_thep_sam",
@@ -655,13 +1628,18 @@
       "height": 1,
       "frames": [
         "kiem_trach_tham_bui_tro_thep_sam_0",
-        "kiem_trach_tham_bui_tro_thep_sam_1"
+        "kiem_trach_tham_bui_tro_thep_sam_1",
+        "kiem_trach_tham_bui_tro_thep_sam_2",
+        "kiem_trach_tham_bui_tro_thep_sam_3",
+        "kiem_trach_tham_bui_tro_thep_sam_4",
+        "kiem_trach_tham_bui_tro_thep_sam_5"
       ],
       "density": "vua",
       "grows": [
         "co"
       ],
-      "priority": 1
+      "priority": 1,
+      "shapes": 3
     },
     {
       "id": "kiem_trach.tham.nam_tro_xam",
@@ -671,14 +1649,17 @@
       "height": 1,
       "frames": [
         "kiem_trach_tham_nam_tro_xam_0",
-        "kiem_trach_tham_nam_tro_xam_1"
+        "kiem_trach_tham_nam_tro_xam_1",
+        "kiem_trach_tham_nam_tro_xam_2",
+        "kiem_trach_tham_nam_tro_xam_3"
       ],
       "density": "hiem",
       "grows": [
         "co_cao",
         "can_da"
       ],
-      "priority": 2
+      "priority": 3,
+      "shapes": 2
     },
     {
       "id": "kiem_trach.tham.reu_gi_bam_da",
@@ -688,13 +1669,16 @@
       "height": 1,
       "frames": [
         "kiem_trach_tham_reu_gi_bam_da_0",
-        "kiem_trach_tham_reu_gi_bam_da_1"
+        "kiem_trach_tham_reu_gi_bam_da_1",
+        "kiem_trach_tham_reu_gi_bam_da_2",
+        "kiem_trach_tham_reu_gi_bam_da_3"
       ],
       "density": "vua",
       "grows": [
         "can_da"
       ],
-      "priority": 2
+      "priority": 2,
+      "shapes": 2
     },
     {
       "id": "kiem_trach.tham.say_thep_bo_ho",
@@ -704,13 +1688,16 @@
       "height": 1,
       "frames": [
         "kiem_trach_tham_say_thep_bo_ho_0",
-        "kiem_trach_tham_say_thep_bo_ho_1"
+        "kiem_trach_tham_say_thep_bo_ho_1",
+        "kiem_trach_tham_say_thep_bo_ho_2",
+        "kiem_trach_tham_say_thep_bo_ho_3"
       ],
       "density": "vua",
       "grows": [
         "ven_nuoc"
       ],
-      "priority": 2
+      "priority": 2,
+      "shapes": 2
     },
     {
       "id": "kiem_trach.tham.manh_kiem_vun",
@@ -721,14 +1708,21 @@
       "frames": [
         "kiem_trach_tham_manh_kiem_vun_0",
         "kiem_trach_tham_manh_kiem_vun_1",
-        "kiem_trach_tham_manh_kiem_vun_2"
+        "kiem_trach_tham_manh_kiem_vun_2",
+        "kiem_trach_tham_manh_kiem_vun_3",
+        "kiem_trach_tham_manh_kiem_vun_4",
+        "kiem_trach_tham_manh_kiem_vun_5",
+        "kiem_trach_tham_manh_kiem_vun_6",
+        "kiem_trach_tham_manh_kiem_vun_7",
+        "kiem_trach_tham_manh_kiem_vun_8"
       ],
-      "density": "vua",
+      "density": "hiem",
       "grows": [
         "co",
         "dat"
       ],
-      "priority": 2
+      "priority": 2,
+      "shapes": 3
     },
     {
       "id": "kiem_trach.tham.mang_dat_chay_xam",
@@ -738,13 +1732,16 @@
       "height": 1,
       "frames": [
         "kiem_trach_tham_mang_dat_chay_xam_0",
-        "kiem_trach_tham_mang_dat_chay_xam_1"
+        "kiem_trach_tham_mang_dat_chay_xam_1",
+        "kiem_trach_tham_mang_dat_chay_xam_2",
+        "kiem_trach_tham_mang_dat_chay_xam_3"
       ],
       "density": "vua",
       "grows": [
         "dat"
       ],
-      "priority": 2
+      "priority": 2,
+      "shapes": 2
     },
     {
       "id": "kiem_trach.tham.xi_phu_tro",
@@ -754,13 +1751,16 @@
       "height": 1,
       "frames": [
         "kiem_trach_tham_xi_phu_tro_0",
-        "kiem_trach_tham_xi_phu_tro_1"
+        "kiem_trach_tham_xi_phu_tro_1",
+        "kiem_trach_tham_xi_phu_tro_2",
+        "kiem_trach_tham_xi_phu_tro_3"
       ],
       "density": "hiem",
       "grows": [
         "co_cao"
       ],
-      "priority": 3
+      "priority": 3,
+      "shapes": 2
     },
     {
       "id": "kiem_trach.tham.linh_thao_anh_thep",
@@ -770,14 +1770,68 @@
       "height": 1,
       "frames": [
         "kiem_trach_tham_linh_thao_anh_thep_0",
-        "kiem_trach_tham_linh_thao_anh_thep_1"
+        "kiem_trach_tham_linh_thao_anh_thep_1",
+        "kiem_trach_tham_linh_thao_anh_thep_2",
+        "kiem_trach_tham_linh_thao_anh_thep_3"
       ],
       "density": "hiem",
       "grows": [
         "ngoai_tran",
         "can_da"
       ],
-      "priority": 3
+      "priority": 3,
+      "shapes": 2
+    },
+    {
+      "id": "kiem_trach.tham.cuc_chuong_tro",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "kiem_trach_tham_cuc_chuong_tro_0",
+        "kiem_trach_tham_cuc_chuong_tro_1",
+        "kiem_trach_tham_cuc_chuong_tro_2",
+        "kiem_trach_tham_cuc_chuong_tro_3",
+        "kiem_trach_tham_cuc_chuong_tro_4",
+        "kiem_trach_tham_cuc_chuong_tro_5",
+        "kiem_trach_tham_cuc_chuong_tro_6",
+        "kiem_trach_tham_cuc_chuong_tro_7",
+        "kiem_trach_tham_cuc_chuong_tro_8",
+        "kiem_trach_tham_cuc_chuong_tro_9",
+        "kiem_trach_tham_cuc_chuong_tro_10",
+        "kiem_trach_tham_cuc_chuong_tro_11"
+      ],
+      "density": "vua",
+      "grows": [
+        "co"
+      ],
+      "priority": 2,
+      "shapes": 3
+    },
+    {
+      "id": "kiem_trach.tham.co_bong_thep",
+      "blocks": false,
+      "w": 1,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "kiem_trach_tham_co_bong_thep_0",
+        "kiem_trach_tham_co_bong_thep_1",
+        "kiem_trach_tham_co_bong_thep_2",
+        "kiem_trach_tham_co_bong_thep_3",
+        "kiem_trach_tham_co_bong_thep_4",
+        "kiem_trach_tham_co_bong_thep_5",
+        "kiem_trach_tham_co_bong_thep_6",
+        "kiem_trach_tham_co_bong_thep_7",
+        "kiem_trach_tham_co_bong_thep_8"
+      ],
+      "density": "hiem",
+      "grows": [
+        "co"
+      ],
+      "priority": 2,
+      "shapes": 3
     },
     {
       "id": "kiem_trach.canh.da_xam_thep",
@@ -786,13 +1840,17 @@
       "d": 1,
       "height": 1,
       "frames": [
-        "kiem_trach_canh_da_xam_thep_0"
+        "kiem_trach_canh_da_xam_thep_0",
+        "kiem_trach_canh_da_xam_thep_1",
+        "kiem_trach_canh_da_xam_thep_2",
+        "kiem_trach_canh_da_xam_thep_3"
       ],
       "density": "day",
       "grows": [
         "co"
       ],
-      "priority": 1
+      "priority": 1,
+      "shapes": 4
     },
     {
       "id": "kiem_trach.canh.da_nut_vet_kiem",
@@ -801,13 +1859,17 @@
       "d": 1,
       "height": 1,
       "frames": [
-        "kiem_trach_canh_da_nut_vet_kiem_0"
+        "kiem_trach_canh_da_nut_vet_kiem_0",
+        "kiem_trach_canh_da_nut_vet_kiem_1",
+        "kiem_trach_canh_da_nut_vet_kiem_2",
+        "kiem_trach_canh_da_nut_vet_kiem_3"
       ],
       "density": "vua",
       "grows": [
         "co"
       ],
-      "priority": 1
+      "priority": 1,
+      "shapes": 4
     },
     {
       "id": "kiem_trach.canh.cuoi_xam_tro",
@@ -816,13 +1878,17 @@
       "d": 1,
       "height": 1,
       "frames": [
-        "kiem_trach_canh_cuoi_xam_tro_0"
+        "kiem_trach_canh_cuoi_xam_tro_0",
+        "kiem_trach_canh_cuoi_xam_tro_1",
+        "kiem_trach_canh_cuoi_xam_tro_2",
+        "kiem_trach_canh_cuoi_xam_tro_3"
       ],
       "density": "vua",
       "grows": [
         "co"
       ],
-      "priority": 1
+      "priority": 1,
+      "shapes": 4
     },
     {
       "id": "kiem_trach.canh.da_tang_chem_doi",
@@ -831,13 +1897,51 @@
       "d": 2,
       "height": 2,
       "frames": [
-        "kiem_trach_canh_da_tang_chem_doi_0"
+        "kiem_trach_canh_da_tang_chem_doi_0",
+        "kiem_trach_canh_da_tang_chem_doi_1",
+        "kiem_trach_canh_da_tang_chem_doi_2"
+      ],
+      "density": "day",
+      "grows": [
+        "co"
+      ],
+      "priority": 1,
+      "shapes": 3
+    },
+    {
+      "id": "kiem_trach.canh.da_dai_vet_chem",
+      "blocks": true,
+      "w": 2,
+      "d": 1,
+      "height": 1,
+      "frames": [
+        "kiem_trach_canh_da_dai_vet_chem_0",
+        "kiem_trach_canh_da_dai_vet_chem_1",
+        "kiem_trach_canh_da_dai_vet_chem_2"
+      ],
+      "density": "hiem",
+      "grows": [
+        "co"
+      ],
+      "priority": 1,
+      "shapes": 3
+    },
+    {
+      "id": "kiem_trach.canh.da_dung_vat_cheo",
+      "blocks": true,
+      "w": 1,
+      "d": 2,
+      "height": 2,
+      "frames": [
+        "kiem_trach_canh_da_dung_vat_cheo_0",
+        "kiem_trach_canh_da_dung_vat_cheo_1"
       ],
       "density": "vua",
       "grows": [
         "co"
       ],
-      "priority": 1
+      "priority": 1,
+      "shapes": 2
     },
     {
       "id": "kiem_trach.canh.vach_da_xam",
@@ -846,13 +1950,15 @@
       "d": 2,
       "height": 3,
       "frames": [
-        "kiem_trach_canh_vach_da_xam_0"
+        "kiem_trach_canh_vach_da_xam_0",
+        "kiem_trach_canh_vach_da_xam_1"
       ],
       "density": "hiem",
       "grows": [
         "can_da"
       ],
-      "priority": 2
+      "priority": 2,
+      "shapes": 2
     },
     {
       "id": "kiem_trach.canh.kiem_cam_le_loi",
@@ -861,14 +1967,18 @@
       "d": 1,
       "height": 2,
       "frames": [
-        "kiem_trach_canh_kiem_cam_le_loi_0"
+        "kiem_trach_canh_kiem_cam_le_loi_0",
+        "kiem_trach_canh_kiem_cam_le_loi_1",
+        "kiem_trach_canh_kiem_cam_le_loi_2"
       ],
       "density": "vua",
       "grows": [
         "co",
         "dat"
       ],
-      "priority": 1
+      "priority": 1,
+      "shapes": 3,
+      "free": true
     },
     {
       "id": "kiem_trach.canh.bia_kiem_vo",
@@ -881,9 +1991,10 @@
       ],
       "density": "hiem",
       "grows": [
-        "ngoai_tran"
+        "can_da"
       ],
-      "priority": 2
+      "priority": 2,
+      "free": true
     },
     {
       "id": "kiem_trach.canh.tuong_ai_sup",
@@ -896,9 +2007,10 @@
       ],
       "density": "hiem",
       "grows": [
-        "ngoai_tran"
+        "can_da"
       ],
-      "priority": 2
+      "priority": 3,
+      "free": true
     },
     {
       "id": "kiem_trach.canh.cong_ai_kiem_gay",
@@ -913,7 +2025,8 @@
       "grows": [
         "gan_cong"
       ],
-      "priority": 2
+      "priority": 1,
+      "free": true
     },
     {
       "id": "kiem_trach.canh.lan_canh_ai",
@@ -924,11 +2037,12 @@
       "frames": [
         "kiem_trach_canh_lan_canh_ai_0"
       ],
-      "density": "day",
+      "density": "vua",
       "grows": [
-        "trong_tran"
+        "bo_duong"
       ],
-      "priority": 2
+      "priority": 2,
+      "free": true
     },
     {
       "id": "kiem_trach.canh.den_da_tieu_phong",
@@ -941,10 +2055,10 @@
       ],
       "density": "day",
       "grows": [
-        "trong_tran",
         "bo_duong"
       ],
-      "priority": 2
+      "priority": 2,
+      "free": true
     },
     {
       "id": "kiem_trach.canh.tuong_khoi_binh_cut",
@@ -957,9 +2071,10 @@
       ],
       "density": "hiem",
       "grows": [
-        "ngoai_tran"
+        "can_da"
       ],
-      "priority": 3
+      "priority": 3,
+      "free": true
     },
     {
       "id": "kiem_trach.canh.cau_go_muc",
@@ -974,7 +2089,8 @@
       "grows": [
         "ven_nuoc"
       ],
-      "priority": 3
+      "priority": 3,
+      "free": true
     }
   ],
   "clusters": [
@@ -1060,6 +2176,28 @@
       "where": "bo_ven",
       "minSize": 5,
       "maxSize": 10
+    },
+    {
+      "id": "kiem_trach.cum.bai_hoa_tro",
+      "members": [
+        "kiem_trach.tham.cuc_chuong_tro",
+        "kiem_trach.tham.co_bong_thep",
+        "kiem_trach.tham.hoa_trang_bai_kiem"
+      ],
+      "where": "rai_rac",
+      "minSize": 6,
+      "maxSize": 10
+    },
+    {
+      "id": "kiem_trach.cum.vat_co_tro",
+      "members": [
+        "kiem_trach.tham.co_kho_phu_tro",
+        "kiem_trach.tham.co_bong_thep",
+        "kiem_trach.tham.bui_tro_thep_sam"
+      ],
+      "where": "rai_rac",
+      "minSize": 5,
+      "maxSize": 10
     }
   ],
   "far": [
@@ -1096,5 +2234,14 @@
       "priority": 3
     }
   ],
-  "looks": {}
+  "looks": {},
+  "jitter": true,
+  "tall": [
+    "kiem_trach_tham_o_co_cao_0",
+    "kiem_trach_tham_o_co_cao_1",
+    "kiem_trach_tham_o_co_cao_2",
+    "kiem_trach_tham_o_co_cao_3",
+    "kiem_trach_tham_o_co_cao_4",
+    "kiem_trach_tham_o_co_cao_5"
+  ]
 }
