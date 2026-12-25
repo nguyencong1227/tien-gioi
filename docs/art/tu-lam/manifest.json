@@ -22921,6 +22921,336 @@
           "ngay": "2026-12-25"
         }
       ]
+    },
+    "TOC-33": {
+      "doi_tuong": "Kiểu tóc thiền sư (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TOC-33/T.png",
+          "chu_thich": "đầu cạo nhẵn, chấm giới trên trán, chân tóc mờ sau gáy. Khung 40x52: đứng 4, đi phải 6, đi lên 6; màu tóc và dây đổi theo người chơi",
+          "co_goc": [40, 52],
+          "so_khung": 16,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TOC-34": {
+      "doi_tuong": "Kiểu tóc man hoang lông vũ (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TOC-34/T.png",
+          "chu_thich": "tóc hoang dài, dải buộc trán, ba lông chim giắt bên đầu. Khung 40x52: đứng 4, đi phải 6, đi lên 6; màu tóc và dây đổi theo người chơi",
+          "co_goc": [40, 52],
+          "so_khung": 16,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TOC-35": {
+      "doi_tuong": "Kiểu tóc khăn trùm hải khách (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TOC-35/T.png",
+          "chu_thich": "khăn trùm đỉnh đầu viền trắng, nút thắt và hai đuôi khăn sau gáy. Khung 40x52: đứng 4, đi phải 6, đi lên 6; màu tóc và dây đổi theo người chơi",
+          "co_goc": [40, 52],
+          "so_khung": 16,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TOC-36": {
+      "doi_tuong": "Kiểu tóc linh xà kế (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TOC-36/T.png",
+          "chu_thich": "lọn tóc cuộn hình rắn vươn cao, trâm vàng xuyên ngang, cài hoa. Khung 40x52: đứng 4, đi phải 6, đi lên 6; màu tóc và dây đổi theo người chơi",
+          "co_goc": [40, 52],
+          "so_khung": 16,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TOC-37": {
+      "doi_tuong": "Kiểu tóc đoản phát nơ bướm (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TOC-37/T.png",
+          "chu_thich": "tóc ngắn ngang cằm, nơ bướm lớn sau đầu. Khung 40x52: đứng 4, đi phải 6, đi lên 6; màu tóc và dây đổi theo người chơi",
+          "co_goc": [40, 52],
+          "so_khung": 16,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TOC-38": {
+      "doi_tuong": "Kiểu tóc bách biện tây vực (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TOC-38/T.png",
+          "chu_thich": "nhiều bím nhỏ đeo hạt vàng, chuỗi trán có viên đỏ. Khung 40x52: đứng 4, đi phải 6, đi lên 6; màu tóc và dây đổi theo người chơi",
+          "co_goc": [40, 52],
+          "so_khung": 16,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MAT-31": {
+      "doi_tuong": "Khuôn mặt thần mục (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MAT-31/T.png",
+          "chu_thich": "con mắt thứ ba dựng giữa trán, viền vàng. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
+          "co_goc": [24, 26],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MAT-32": {
+      "doi_tuong": "Khuôn mặt tuyết liên trang (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MAT-32/T.png",
+          "chu_thich": "hoa trắng nhuỵ vàng dưới đuôi mắt, giọt trắng giữa mày, mắt to. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
+          "co_goc": [24, 26],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MAT-33": {
+      "doi_tuong": "Khuôn mặt kim giáp diện (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MAT-33/T.png",
+          "chu_thich": "mặt nạ kim loại vàng che nửa dưới, có khe thở. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
+          "co_goc": [24, 26],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MAT-34": {
+      "doi_tuong": "Khuôn mặt chiến văn (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MAT-34/T.png",
+          "chu_thich": "hai vạch sơn đỏ chéo mỗi má, một vạch ở cằm. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
+          "co_goc": [24, 26],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MAT-35": {
+      "doi_tuong": "Khuôn mặt lệ chí hồng thần (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MAT-35/T.png",
+          "chu_thich": "nốt ruồi dưới đuôi mắt, phấn đỏ khoé mắt, môi đỏ. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
+          "co_goc": [24, 26],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MAT-36": {
+      "doi_tuong": "Khuôn mặt băng vải chiến thương (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MAT-36/T.png",
+          "chu_thich": "băng vải ngang sống mũi, miếng dán trên trán. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
+          "co_goc": [24, 26],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "PK-19": {
+      "doi_tuong": "Phụ kiện Tường vân hộ túc (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "PK-19/T.png",
+          "chu_thich": "mây cuộn quanh bàn chân, nhấp nhô theo nhịp. Khung 40x52, nam rồi nữ: đứng 4, đi phải 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 32,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "PK-20": {
+      "doi_tuong": "Phụ kiện Phù đăng dẫn lộ (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "PK-20/T.png",
+          "chu_thich": "hai lồng đèn đỏ lơ lửng, tua vàng. Khung 40x52, nam rồi nữ: đứng 4, đi phải 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 32,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "PK-21": {
+      "doi_tuong": "Phụ kiện Quy giáp hộ thân (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "PK-21/T.png",
+          "chu_thich": "mai rùa lớn sau lưng, vân lục giác, hai quai vai. Khung 40x52, nam rồi nữ: đứng 4, đi phải 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 32,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "PK-22": {
+      "doi_tuong": "Phụ kiện Gùi linh thảo (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "PK-22/T.png",
+          "chu_thich": "gùi tre đan đầy cỏ thuốc và hoa sau lưng. Khung 40x52, nam rồi nữ: đứng 4, đi phải 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 32,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VK-20": {
+      "doi_tuong": "Ngoại hình vũ khí: Bán nguyệt đao (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VK-20/T.png",
+          "chu_thich": "đao cán dài, lưỡi bản lớn bụng cong, khoen vàng. Khung 40x52: đứng 4, chém phải 5, quét ngang 4, giơ tay niệm 4",
+          "co_goc": [40, 52],
+          "so_khung": 17,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VK-21": {
+      "doi_tuong": "Ngoại hình vũ khí: Tam xoa kích (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VK-21/T.png",
+          "chu_thich": "ba mũi nhọn lam, thanh ngang vàng. Khung 40x52: đứng 4, chém phải 5, quét ngang 4, giơ tay niệm 4",
+          "co_goc": [40, 52],
+          "so_khung": 17,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VK-22": {
+      "doi_tuong": "Ngoại hình vũ khí: Vân tiêu phất trần (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VK-22/T.png",
+          "chu_thich": "phất trần cán ngọc, chùm lông trắng buông cong. Khung 40x52: đứng 4, chém phải 5, quét ngang 4, giơ tay niệm 4",
+          "co_goc": [40, 52],
+          "so_khung": 17,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VK-23": {
+      "doi_tuong": "Ngoại hình vũ khí: Song diện chiến phủ (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VK-23/T.png",
+          "chu_thich": "rìu hai lưỡi bán nguyệt, mép sáng. Khung 40x52: đứng 4, chém phải 5, quét ngang 4, giơ tay niệm 4",
+          "co_goc": [40, 52],
+          "so_khung": 17,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VK-24": {
+      "doi_tuong": "Ngoại hình vũ khí: Ngọc diện tỳ bà (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VK-24/T.png",
+          "chu_thich": "đàn tỳ bà bầu quả lê, dây vàng. Khung 40x52: đứng 4, chém phải 5, quét ngang 4, giơ tay niệm 4",
+          "co_goc": [40, 52],
+          "so_khung": 17,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VK-25": {
+      "doi_tuong": "Ngoại hình vũ khí: Nguyệt linh trượng (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VK-25/T.png",
+          "chu_thich": "trượng trăng khuyết ôm viên ngọc lam. Khung 40x52: đứng 4, chém phải 5, quét ngang 4, giơ tay niệm 4",
+          "co_goc": [40, 52],
+          "so_khung": 17,
+          "ngay": "2026-12-25"
+        }
+      ]
     }
   }
 }
