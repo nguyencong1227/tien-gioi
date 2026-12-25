@@ -209,7 +209,7 @@ Bộ sinh `client/scripts/avatar/goi-v2.mjs`; gói thử `docs/art/ngoai-hinh/th
   - `huong`: hướng nhìn của riêng khung (quét bậc cao xoay vòng). Ô THÂN vẫn đọc ở hàng của động tác; thứ tự lớp VÀ hàng của ô đầu (tóc, mặt, mũ) lấy theo `huong`.
   - `lat: true`: ghép xong thì lật ngang cả khung (khung đang quay sang trái). Lật thêm lần nữa nếu người chơi nhìn trái.
   - `vet: [tờ, cột, dx, dy]`: khung có vệt, đọc cột `cột` của tờ FX, dời ô vệt thêm `(dx, dy)`. Tờ `slash`, `cast_*` là tờ đang có trong game (lề 10 x 10). Tờ `slash-len`, `cast_sweep-len` là vệt vòng quanh đầu ở `fx/`: hàng `up, up_right, down_right`, ô 80 x 104, lề 20 x 26, dùng cho hướng lên và hai góc chéo.
-- **Chưa có vệt góc chéo** cho đâm, bổ, giơ tay, kết ấn: khung đó không có `vet`, client không vẽ vệt.
+- **Vệt góc chéo của đâm, bổ, giơ tay, kết ấn** (`fx-cheo.mjs`): tờ `<đòn>-cheo` ở `fx/`, hàng `down_right, up_right`, ô và lề như tờ vệt đang có (60 x 72, lề 10 x 10), dùng cùng luật `vet`. Giơ tay nhìn chéo sau lưng thì bàn tay khuất sau đầu, nên quầng đã đẩy sẵn ra ngoài bóng người (`DAY_QUANG`): client đặt theo `vet`, đừng tính lại từ `handL`.
 - Phiên bản 1 của `parseAnchors` từ chối gọn gói này nên không thể vẽ sai.
 
 **Đo gói thử (MiB mỗi tờ):**
@@ -220,4 +220,4 @@ Bộ sinh `client/scripts/avatar/goi-v2.mjs`; gói thử `docs/art/ngoai-hinh/th
 | Hài 1 | 0,309 | 0,016 | 0,022 | 0,035 | 0,029 |
 | Đạo bào | 0,309 | 0,085 | 0,108 | 0,177 | 0,154 |
 
-"Cắt lề" tính theo khung bao điểm đặc của từng ô, một byte mỗi điểm; chưa cộng bảng màu và chỉ mục của kho. Cả gói thử nặng 393 KB, riêng `anchors.json` 125 KB (nén gzip 14 KB).
+"Cắt lề" tính theo khung bao điểm đặc của từng ô, một byte mỗi điểm; chưa cộng bảng màu và chỉ mục của kho. Cả gói thử nặng 396 KB, riêng `anchors.json` 125 KB (nén gzip 14 KB).

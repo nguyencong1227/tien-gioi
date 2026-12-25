@@ -6,8 +6,9 @@ import process from "node:process";
 import { fileURLToPath, URL } from "node:url";
 import { frameLayers, hangCatToc, LOOKS } from "./compose.mjs";
 import { DONG_TAC, lechVet, tuThe } from "./dong-tac.mjs";
+import { DON_CHEO, lechCheo, vetCheo } from "./fx-cheo.mjs";
 import { LEN_LE, vetLen } from "./fx-len.mjs";
-import { FX_KHUNG, paintFx } from "./fx-slash.mjs";
+import { FX_KHUNG, fxLe, fxLeY, paintFx } from "./fx-slash.mjs";
 import { CHEO, laCheo, matCheo, tocSauCheo, tocTruocCheo } from "./goc-cheo.mjs";
 import { kiemTile } from "./kiem.mjs";
 import { headTileSize, weaponTile, Z_CHEO, Z_ORDER } from "./layers.mjs";
@@ -49,14 +50,15 @@ const pt = (p) => [Math.round(p.x), Math.round(p.y)];
 const DAU_VET = { x: S.cx, y: 14 };
 const DON_LEN = ["slash", "cast_sweep"];
 /** Vệt của một khung: `[tờ, cột, dx, dy]` (lề ô tính theo tờ), `null` = không vệt. */
-function vetCua(anim, f, dir, dau) {
+function vetCua(anim, f, dir, J) {
+  const dau = J.headAnchor;
   const goc = gocCua(anim);
   const v = goc === "slash" || NIEM.includes(goc) ? lechVet(anim, f, dir) : null;
   if (!v) return null;
   if (DON_LEN.includes(goc) && (dir === "up" || laCheo(dir)))
     return [`${goc}-len`, v.cu, dau.x - DAU_VET.x, dau.y - DAU_VET.y];
-  // bốn đòn còn lại chưa có hình vệt góc chéo
-  return laCheo(dir) ? null : [goc, v.cu, v.x, v.y];
+  if (laCheo(dir)) return [`${goc}-cheo`, v.cu, ...lechCheo(S, goc, v.cu, dir, J)];
+  return [goc, v.cu, v.x, v.y];
 }
 
 /** Một khung của bảng neo. Trường tuỳ chọn chỉ ghi khi khác mặc định. */
@@ -78,7 +80,7 @@ export function neoKhung(anim, f, dir, gioi = "nam") {
   if (x || y || cao || can) n.doi = [x, y, cao, can].map((v) => v || 0);
   if (ve !== dir) n.huong = ve;
   if (lat) n.lat = true;
-  const vet = vetCua(anim, f, dir, J.headAnchor);
+  const vet = vetCua(anim, f, dir, J);
   if (vet) n.vet = vet;
   return n;
 }
@@ -166,6 +168,16 @@ export function toVetLen(don) {
   return to;
 }
 
+/** Tờ vệt góc chéo của đâm, bổ, giơ tay, kết ấn: hàng `down_right`, `up_right`, ô và lề như tờ vệt đang có. */
+export function toVetCheo(don) {
+  const [w, h] = [S.W + 2 * fxLe(S), S.H + 2 * fxLeY(S)];
+  const to = new Surface(4 * w, CHEO.length * h);
+  CHEO.forEach((d, r) => {
+    for (const c of cotVet(don)) to.blit(paintFx(vetCheo(S, don, c, d)), c * w, r * h);
+  });
+  return to;
+}
+
 export const LOOK_THU = { ...LOOKS.nam };
 /** Lớp lưới khung của gói thử: tên tệp -> lớp. */
 export const TO_THAN = {
@@ -183,6 +195,7 @@ export function goiThu() {
   for (const [ten, ve] of Object.entries(TO_DAU)) ra[`${ten}.png`] = ve().toPNG();
   ra["weapon-1.png"] = toKiem("1").toPNG();
   for (const don of DON_LEN) ra[`fx/${don}-len.png`] = toVetLen(don).toPNG();
+  for (const don of DON_CHEO) ra[`fx/${don}-cheo.png`] = toVetCheo(don).toPNG();
   return ra;
 }
 

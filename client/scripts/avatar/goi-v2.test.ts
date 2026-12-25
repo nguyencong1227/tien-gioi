@@ -161,13 +161,17 @@ describe("gói hình phiên bản 2", () => {
 
   it("vệt: chỉ ở khung ra đòn, không ở khung đang xoay; tờ vòng đầu + độ lệch ra đúng cung vẽ theo tâm đầu của khung", () => {
     const [w, h] = [S.W + 2 * LEN_LE[0], S.H + 2 * LEN_LE[1]];
-    let len = 0;
+    let [len, cheo] = [0, 0];
     moiKhung((a, f, d, n) => {
       if (!n.vet) return;
       expect(NHOM_CUA[a]).not.toBe("co_ban");
       expect([n.huong, n.lat], `${a} ${f} ${d}`).toEqual([undefined, undefined]);
       const [t, c, x, y] = n.vet;
       expect(c).toBe(lechVet(a, f, d).cu);
+      if (t.endsWith("-cheo")) {
+        cheo++;
+        return void expect(d.includes("_")).toBe(true);
+      }
       if (!t.endsWith("-len")) return void expect(d.includes("_")).toBe(false);
       len++;
       const nen = () => new Surface(w + 40, h + 40);
@@ -186,6 +190,8 @@ describe("gói hình phiên bản 2", () => {
     });
     // chém 3 khung vệt, quét thường + cao mỗi bậc 2 khung, ba hướng
     expect(len).toBe((3 + 2 + 2) * 3);
+    // bốn đòn còn lại: hai bậc, hai khung, hai góc chéo
+    expect(cheo).toBe(4 * 2 * 2 * 2);
   });
 
   it("client bản 1 TỪ CHỐI gọn bảng phiên bản 2 (không ném lỗi, không vẽ sai)", () => {
