@@ -20,7 +20,9 @@ export const TOC_LO_4 = {
     sau(k, dir, sway) {
       const l = sway / k.R;
       if (dir === "up") {
-        for (const v of [-1.35, -1, -0.6, -0.2]) k.bau(0, v, 0.34, 0.36, 2);
+        tua(k, [[-26, 0.5], [-13, 0.72], [0, 0.85], [13, 0.72], [26, 0.5]], 1.8); // prettier-ignore
+        // sống tóc: dải sáng giữa hai khe tối chạy dọc sau đầu
+        for (let v = -Math.round(k.R * 0.95); v < k.R * 0.3; v++) for (const [i, t] of [[-3, 3], [-2, 0], [-1, du(v, 3) ? 0 : 1], [0, 1], [1, 2], [2, 3]]) cham(k, 0, 0, HAIR, t, 2.2, i, v); // prettier-ignore
         k.lon([[0, 0.1, 0.28], [l * 0.5, 0.9, 0.26], [l, 1.8, 0.1]], 2.4, { tet: true }); // prettier-ignore
         khoen(k, l * 0.6, 1.1, SUB, 3, 1, 2);
       } else if (dir === "right") {
@@ -29,7 +31,7 @@ export const TOC_LO_4 = {
       }
     },
     truoc(k, dir) {
-      if (dir === "down") tua(k, [[-9, 0.62], [9, 0.62], [0, 0.85]], 3); // prettier-ignore
+      if (dir === "down") tua(k, [[-30, 0.5], [30, 0.5], [-15, 0.7], [15, 0.7], [0, 0.88]], 3); // prettier-ignore
       else tua(k, [[-58, 0.7], [-34, 0.8], [-10, 0.78], [14, 0.62]], 3); // prettier-ignore
     },
   },
@@ -295,10 +297,10 @@ export const PHU_KIEN_4 = {
       const mo = phat > 0.3 ? 1 : 0;
       const s = sau ? -1 : 1;
       const cho = [[-13, vai.y - 1 * k, 0], [14, hong.y - 3 * k, 1], [ngang ? -14 : 12, J.headAnchor.y - 4 * k, 1]]; // prettier-ignore
-      const HINH = [["#.k.#", "##k##", ".oko.", ".#.#."], [".#k#.", ".#k#.", ".oko.", "..k.."]]; // prettier-ignore
+      const HINH = [["##...##", "#o#k#o#", "##oko##", ".##k##.", "#o#k#o#", ".#...#."], ["..##...", ".#o#k..", ".##ok..", "..##k..", ".#o#k..", "..#...."]]; // prettier-ignore
       cho.forEach(([dx, y, c], n) => {
-        const x0 = Math.round(Math.max(3, Math.min(S.W - 8, vai.x + s * dx * k - 2)));
-        const y0 = Math.round(Math.max(2, Math.min(S.ground - 6, y + (n & 1 ? phat : -phat))));
+        const x0 = Math.round(Math.max(3, Math.min(S.W - 9, vai.x + s * dx * k - 3)));
+        const y0 = Math.round(Math.max(2, Math.min(S.ground - 8, y - 1 + (n & 1 ? phat : -phat))));
         HINH[mo ^ (n & 1)].forEach((h, j) => [...h].forEach((q, i) => {
           if (q !== ".") cham(x0 + i, y0 + j, q === "k" ? GRIP : c ? SUB : MAIN, q === "#" ? 0 : q === "o" ? 1 : 2, 300); // prettier-ignore
         })); // prettier-ignore
