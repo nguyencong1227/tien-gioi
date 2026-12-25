@@ -37,6 +37,10 @@ import {
   Y_PHUC_NT,
 } from "./gen-avatar.mjs";
 import { CHOANG_MAU, choangLayer, MA_CHOANG } from "./ao-choang.mjs";
+import { MA_CHOANG_TP2 } from "./trang-phuc-2.mjs";
+import { MA_CHOANG_TP3 } from "./trang-phuc-3.mjs";
+import { MA_CHOANG_TP4 } from "./trang-phuc-4.mjs";
+import { MA_CHOANG_TP5 } from "./trang-phuc-5.mjs";
 import { MA_MAT_MOI, MA_TOC_MOI } from "./dau-moi.mjs";
 import { MA_AO_TB } from "./ao-trang-bi.mjs";
 import { MA_AO_TB2 } from "./ao-trang-bi-2.mjs";
@@ -1237,7 +1241,16 @@ describe("áo choàng ngoại trang (L3, #2001)", () => {
 
   it("đủ mọi mã ô `cloak` của shared, mỗi mã một cặp màu; lớp nằm ngay trên áo, dưới mặt và tóc ở cả ba hướng", () => {
     const ma = COSMETICS.filter((c) => c.slot === "cloak").map((c) => String(c.code));
-    expect(ma.sort()).toEqual([...MA_CHOANG, ...MA_SHOP.cloak!].sort());
+    // Đủ mọi mã ô `cloak`: cốt (MA_CHOANG) + shop + áo choàng lô 2-6 (lấy từ CHOANG_TP2..5, KHÔNG gõ tay).
+    const maHyVong = [
+      ...MA_CHOANG,
+      ...MA_SHOP.cloak!,
+      ...MA_CHOANG_TP2,
+      ...MA_CHOANG_TP3,
+      ...MA_CHOANG_TP4,
+      ...MA_CHOANG_TP5,
+    ];
+    expect(ma.sort()).toEqual([...maHyVong].sort());
     expect(Object.keys(CHOANG_MAU)).toEqual(MA_CHOANG);
     const S = SZ[1];
     for (const d of DRAWN_DIRS) {

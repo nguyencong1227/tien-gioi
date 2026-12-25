@@ -56,18 +56,32 @@ const O = [
 ] as const; // prettier-ignore
 
 describe("mã", () => {
-  it("nối tiếp các lô trước, chưa có trong `COSMETICS`, mỗi món một cặp màu và một id riêng", () => {
+  it("nối tiếp các lô trước; áo choàng đã nối `COSMETICS` thì id + tên khớp bảng hình, ô khác chưa nối; mỗi món một cặp màu và một id riêng", () => {
     const id: string[] = [];
     for (const [o, bang, mau, ma, cu] of O) {
       expect(Object.keys(bang).map(Number), o).toEqual(ma);
       expect(Object.keys(mau), o).toEqual(Object.keys(bang));
       for (const m of ma) {
         expect(cu, o).not.toContain(String(m));
-        expect(COSMETICS.some((c) => c.slot === o && c.code === m)).toBe(false);
+        const hit = COSMETICS.find((c) => c.slot === o && c.code === m);
+        if (o === "cloak") {
+          // Áo choàng lô 2-6 đã nối `COSMETICS`: đã có thì id + tên phải khớp `id` + `ten` của bảng hình (canh lỗi đặt tên, mục 1).
+          if (hit) {
+            const art = (bang as Record<string, { id: string; ten: string }>)[String(m)];
+            expect(hit.id, `${o} ${m} id`).toBe(art.id);
+            expect(hit.name, `${o} ${m} tên`).toBe(art.ten);
+          }
+        } else {
+          expect(hit, `${o} ${m} chưa nối COSMETICS`).toBeUndefined();
+        }
       }
       id.push(...Object.values(bang).map((d: any) => d.id));
     }
-    expect(new Set([...id, ...COSMETICS.map((c) => c.id)]).size).toBe(id.length + COSMETICS.length);
+    // Các id art CHƯA nối `COSMETICS` (y phục / mũ / hài) phải rời `COSMETICS` và không trùng nhau; id đã nối (áo choàng) đã khớp ở trên.
+    const chuaNoi = id.filter((x) => !COSMETICS.some((c) => c.id === x));
+    expect(new Set([...chuaNoi, ...COSMETICS.map((c) => c.id)]).size).toBe(
+      chuaNoi.length + COSMETICS.length,
+    );
   });
 });
 
