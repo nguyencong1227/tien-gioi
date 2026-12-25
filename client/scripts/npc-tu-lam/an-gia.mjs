@@ -2,6 +2,7 @@
 // (làm vậy là đổi ngay khung `npc-<id>` trong atlas). Khuôn vẽ như `uy-van.mjs`: thân, tay áo, mặt, râu do `drawNpcSpriteTuLam` lo,
 // ở đây là cấu hình + nét riêng; `P.rieng` là động tác (`dong-tac-an-gia.mjs`), thiếu thì ra hình một khung.
 // `muon` = id của NPC mà game đang mượn hình. Khung 36x42, mọi nét đặc nằm trong x 2..33, y 2..39.
+import { NPC_BEN_DO } from "./ben-do.mjs";
 import { canhTay, diem, lech } from "./dong-tac-npc.mjs";
 import { tayPhai, theo } from "./uy-van.mjs";
 
@@ -662,4 +663,6 @@ export const NPC_CHO_DUYET = {
       },
     },
   },
+  // NPC-37..46: `ben-do.mjs`
+  ...NPC_BEN_DO,
 };
