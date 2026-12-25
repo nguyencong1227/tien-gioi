@@ -4,6 +4,7 @@
 import { bam, cong, cung, dan, doi, em, gay, giot, kep, khuc, mang, net } from "./but.mjs";
 import { CAO, daVun, moi, muc, NEO, nut, RONG, than, vay } from "./kk-but.mjs";
 import { KHOANH_KHAC_THU } from "./khoanh-khac-thu.mjs";
+import { KHOANH_KHAC_THU_2 } from "./khoanh-khac-thu-2.mjs";
 
 const { PI, sin, cos, min, floor, hypot, abs, atan2 } = Math;
 const TAU = PI * 2;
@@ -787,4 +788,5 @@ export const KHOANH_KHAC = {
     "Thân vỡ thành vũng nước, long hồn uốn khúc bay lên trời, mưa rơi gợn vũng. Hiện nay là 20 hạt tròn đổi màu theo loài.",
   ),
   ...KHOANH_KHAC_THU,
+  ...KHOANH_KHAC_THU_2,
 };
