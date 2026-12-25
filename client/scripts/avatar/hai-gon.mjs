@@ -1,4 +1,4 @@
-// HÀI GỌN 4-17 (QUYET_DINH_M3 mục 106 điểm 6, #2986): vẽ bằng KHUÔN ĐIỂM ẢNH đặt vào cổ chân (`datBanChan`), thay cho khối bàn chân bo tròn cũ.
+// HÀI GỌN 4-19 (QUYET_DINH_M3 mục 106 điểm 6, #2986): vẽ bằng KHUÔN ĐIỂM ẢNH đặt vào cổ chân (`datBanChan`), thay cho khối bàn chân bo tròn cũ.
 // Mỗi món = khuôn nhìn ngang (`ngang`), nhìn thẳng (`thang`), sau lưng (`sau`), hàng cuối là đế; `truc` = cột nào của khuôn nằm giữa cổ chân.
 // Nhìn ngang mũi về bên PHẢI; nhìn thẳng / sau lưng cột tăng dần vào phía TRONG hai chân. Hài thấp thì trên cổ chân là tất trắng chìm trong bóng gấu áo.
 import { Layer, PART, RAMP, datBanChan, drawLeg } from "./layers.mjs";
@@ -42,6 +42,10 @@ const KHUON = {
   16: { co: 1.6, ngang: ["nvn..", "wavaw", "vwvwv"], thang: ["nvn.", "vaav", "wvwv"], sau: ["nvn", "vav", "vwv"] },
   // thú trảo: cổ lông, vuốt ngà
   17: { co: 1.4, ong: (i) => (i ? "w" : "b"), ngang: ["kbk..", "kabak", "kkvkv"], thang: ["kbk.", "kabk", "vkvk"], sau: ["kbk", "kbk", "kkk"] },
+  // phong hoả luân: vành đồng dưới đế, đuôi lửa sau gót
+  18: { co: 1.5, ong: () => "b", truc: 3, ngang: ["S.....", ".sksk..", "z.kaabk", "..gkgkg"], thang: ["..ksk.", "..kask", "..gkkg"], sau: ["..ksk", "..ksk", "..gkg"] },
+  // thảo hài hành cước: chân quấn vải lên quá cổ chân, dây cỏ buộc từng vòng, đế rơm
+  19: { co: 1.34, ong: (i) => (i % 3 === 1 ? "z" : "w"), ngang: ["nsn..", "swzwn", "babab"], thang: ["nsn.", "swzn", "baba"], sau: ["nsn", "wzw", "bab"] },
 }; // prettier-ignore
 export const MA_HAI_GON = Object.keys(KHUON);
 

@@ -1,4 +1,4 @@
-// Hài gọn 4-17 (QUYET_DINH_M3 mục 106 điểm 6, #2986): ăn với chân, đúng phối cảnh, bàn chân không to, bám đất, màu trầm.
+// Hài gọn 4-19 (QUYET_DINH_M3 mục 106 điểm 6, #2986): ăn với chân, đúng phối cảnh, bàn chân không to, bám đất, màu trầm.
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -12,6 +12,7 @@ import { HAI_TP2_MAU } from "./trang-phuc-2.mjs";
 import { HAI_TP3_MAU } from "./trang-phuc-3.mjs";
 import { HAI_TP4_MAU } from "./trang-phuc-4.mjs";
 import { HAI_TP5_MAU } from "./trang-phuc-5.mjs";
+import { HAI_TP6_MAU } from "./trang-phuc-6.mjs";
 
 const repo = (rel: string) => fileURLToPath(new URL(`../../../${rel}`, import.meta.url));
 const CO = Object.values(SIZES as Record<string, any>).map((s) => [s.id, s] as const);
@@ -24,9 +25,9 @@ const o = (L: any, S: any, part: number) =>
   );
 const day = (p: number[], S: any) => Math.max(...p.map((i) => Math.floor(i / S.W)));
 
-describe("hài gọn 4-17", () => {
-  it("đủ mười bốn mã", () => {
-    expect(MA_HAI_GON).toEqual(Array.from({ length: 14 }, (_, i) => String(i + 4)));
+describe("hài gọn 4-19", () => {
+  it("đủ mười sáu mã", () => {
+    expect(MA_HAI_GON).toEqual(Array.from({ length: 16 }, (_, i) => String(i + 4)));
   });
 
   it.each(CO)(
@@ -75,8 +76,8 @@ describe("hài gọn 4-17", () => {
               const nhan = `${m} ${g} ${d} ${c}`;
               expect(day(p, S), nhan).toBe(S.ground - 1);
               const G = c === PART.LEG_R ? J.legR : J.legL;
-              // hài 11 có cánh ở hàng trên đế nên chỉ đo đế
-              const x = p.filter((i) => Math.floor(i / S.W) >= S.ground - (m === "11" ? 1 : 2)).map((i) => i % S.W); // prettier-ignore
+              // hài 11 có cánh, hài 18 có đuôi lửa ở hàng trên đế nên chỉ đo đế
+              const x = p.filter((i) => Math.floor(i / S.W) >= S.ground - (m === "11" || m === "18" ? 1 : 2)).map((i) => i % S.W); // prettier-ignore
               expect(Math.max(...x) - Math.min(...x) + 1, nhan).toBeLessThanOrEqual(
                 (d === "right" ? 5 : 4) + lon,
               );
@@ -119,10 +120,10 @@ describe("hài gọn 4-17", () => {
 
   it("màu trầm: không chói (bão hoà, độ sáng dưới ngưỡng), mỗi món một cặp", () => {
     const mau = Object.entries({
-      ...(SHOP_MAU as any).boots, ...HAI_KD_MAU, ...HAI_TP2_MAU, ...HAI_TP3_MAU, ...HAI_TP4_MAU, ...HAI_TP5_MAU,
+      ...(SHOP_MAU as any).boots, ...HAI_KD_MAU, ...HAI_TP2_MAU, ...HAI_TP3_MAU, ...HAI_TP4_MAU, ...HAI_TP5_MAU, ...HAI_TP6_MAU,
     } as Record<string, number[]>); // prettier-ignore
     expect(mau.map(([m]) => m).sort((a, b) => +a - +b)).toEqual(MA_HAI_GON);
-    expect(new Set(mau.map(([, c]) => JSON.stringify(c))).size).toBe(14);
+    expect(new Set(mau.map(([, c]) => JSON.stringify(c))).size).toBe(16);
     for (const [m, cap] of mau)
       for (const c of cap) {
         const k = [c >> 16, (c >> 8) & 255, c & 255];
@@ -134,7 +135,7 @@ describe("hài gọn 4-17", () => {
 
   it("thẻ duyệt HAI-04..17 có ảnh bản cũ để so trước | sau", () => {
     const the = JSON.parse(fs.readFileSync(repo("docs/art/tu-lam/manifest.json"), "utf8")).ma;
-    for (const m of MA_HAI_GON) {
+    for (const m of MA_HAI_GON.filter((k) => +k <= 17)) {
       const ma = `HAI-${m.padStart(2, "0")}`;
       expect(the[ma]?.hien_tai?.anh, ma).toBe(`${ma}/hien-tai.png`);
       const [cu, moi] = ["hien-tai.png", "T.png"].map((f) =>

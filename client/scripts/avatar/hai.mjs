@@ -1,4 +1,4 @@
-// Hài theo ngoại trang ô `boots` (#2001 L3): mỗi mã một dòng số, cùng khung xương và cùng cách đặt với hài mẫu L0 (mã 1). Hài 4-17 là khuôn điểm ảnh ở `hai-gon.mjs`.
+// Hài theo ngoại trang ô `boots` (#2001 L3): mỗi mã một dòng số, cùng khung xương và cùng cách đặt với hài mẫu L0 (mã 1). Hài 4-19 là khuôn điểm ảnh ở `hai-gon.mjs`.
 // Bảng màu RIÊNG như hài mẫu: chính = da hài, phụ = viền cổ + mũi bọc (`HAI_MAU`), không đi theo màu áo.
 import { MA_HAI_GON, haiGonLayer } from "./hai-gon.mjs";
 import { Layer, PART, RAMP, bootsLayer, drawFoot, drawLeg } from "./layers.mjs";
