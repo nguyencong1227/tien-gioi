@@ -3,8 +3,9 @@ import fs from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { getMap, T, TILE } from "@tien-gioi/shared";
 import { adoptTiledMapFiles } from "@tien-gioi/shared/src/map-files";
+import { HU_GROUND_DEPTH } from "../../src/gfx/fx/hu-layer";
 import { WARN_DEPTH } from "../../src/gfx/fx/telegraph-layer";
-import { ISLAND_SHADOW_DEPTH, LIP_MAX } from "../../src/gfx/ground/sky-island";
+import { ISLAND_SHADOW_DEPTH } from "../../src/gfx/ground/sky-island";
 import { KY_CANH_APPROVED, KY_CANH_MAPS, kyCanhWanted } from "../../src/gfx/ky-canh/ky-canh-gate";
 import {
   DAT_DEPTH,
@@ -12,7 +13,7 @@ import {
   KyCanhLayer,
   type KyCanhVat,
 } from "../../src/gfx/ky-canh/ky-canh-layer";
-import { O_CHU } from "./bo-cuc";
+import { oDung } from "./bo-cuc";
 import { BAN_DO, run, sinh } from "./gen-ky-canh";
 
 adoptTiledMapFiles();
@@ -69,7 +70,16 @@ describe("tệp kỳ cảnh", () => {
 });
 
 /** Vật được phép vươn ra ô đi được: cầu / kiếm làm lối lên từ bờ, và mây, sương, xích, vầng sáng. */
-const NOI_BO = new Set(["cau", "kiem_bay", "may_lon", "may_nho", "suong", "vang", "xich"]);
+const NOI_BO = new Set([
+  "cau",
+  "cau_lan",
+  "kiem_bay",
+  "may_lon",
+  "may_nho",
+  "suong",
+  "vang",
+  "xich",
+]);
 
 describe("chỗ đặt", () => {
   it.each(MAPS)(
@@ -107,66 +117,97 @@ describe("chỗ đặt", () => {
       expect(DAT_DEPTH).toBeLessThan(ISLAND_SHADOW_DEPTH);
       expect(data.vat.filter((v) => v.z === "bong")).toHaveLength(BAN_DO[id]!.DAO.length);
       for (const v of data.vat)
-        if (typeof v.z === "number" && !v.vong)
+        if (typeof v.z === "number" && v.z > 0 && !v.vong)
           expect(Math.abs(v.z - v.y)).toBeLessThanOrEqual(120);
     },
   );
 });
 
-describe("đảo đi lên được (mục 105)", () => {
-  const dung = DAO.filter((d) => d.len.length > 0);
-  it("ba đảo có mặt đứng được liền một khối, chỗ lên xuống nằm trên ô đứng được và hướng ra ngoài đảo", () => {
-    expect(dung.map((d) => d.ten)).toEqual(["A", "B", "C"]);
-    for (const d of dung) {
-      const o = (x: number, y: number) => (O_CHU[d.luoi[y]?.[x] ?? " "] ?? null) !== null;
-      const all = d.luoi
-        .flatMap((h, y) => [...h].map((_, x) => [x, y] as const))
-        .filter(([x, y]) => o(x, y));
-      for (const h of d.luoi) expect(h).toHaveLength(d.luoi[0]!.length);
-      const seen = new Set<string>([all[0]!.join()]);
-      const q = [all[0]!];
-      while (q.length) {
-        const [x, y] = q.pop()!;
-        for (const [a, b] of [
-          [x - 1, y],
-          [x + 1, y],
-          [x, y - 1],
-          [x, y + 1],
-        ] as const)
-          if (o(a, b) && !seen.has(`${a},${b}`)) {
-            seen.add(`${a},${b}`);
-            q.push([a, b]);
-          }
-      }
-      expect(seen.size, d.ten).toBe(all.length);
-      for (const g of d.len) {
-        expect(o(g.x, g.y), `${d.ten} ${g.cach}`).toBe(true);
-        if (g.dx || g.dy) expect(o(g.x + g.dx, g.y + g.dy), `${d.ten} ${g.cach}`).toBe(false);
-      }
-      expect(d.nhun[0], "đảo đứng được chỉ nhún rất nhẹ").toBeLessThanOrEqual(2);
+describe("đảo đi lên được (mục 105, docs/THIET_KE_DAO_BAY.md)", () => {
+  const { CAU } = BAN_DO.thien_mon_ha!;
+  const O = oDung(DAO, CAU!);
+  const la = new Set(O.map((o) => `${o.x},${o.y}`));
+
+  it("mọi ô đi được nằm ở chỗ nay CHƯA ai tới được, không trùng nhau; cầu rộng ít nhất 2 ô", () => {
+    expect(la.size).toBe(O.length);
+    expect(O.length).toBeGreaterThan(50);
+    for (const o of O) {
+      expect(toi(o.x, o.y), `${o.x},${o.y}`).toBe(false);
+      expect([T.Grass, T.Stone, T.Dirt]).toContain(o.t);
+    }
+    for (const c of CAU!) expect(Math.min(c.w, c.h)).toBeGreaterThanOrEqual(2);
+  });
+
+  it("đi được từ bờ đông tới MỌI ô của ba đảo, và chỉ nối với bờ qua đầu cầu xích", () => {
+    const bo = O.filter((o) =>
+      [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ].some(([a, b]) => toi(o.x + a!, o.y + b!)),
+    );
+    const xich = CAU!.find((c) => c.v === "cau")!;
+    expect(bo.map((o) => `${o.x},${o.y}`)).toEqual(
+      [0, 1].map((k) => `${xich.x + xich.w - 1},${xich.y + k}`),
+    );
+    const q = [`${bo[0]!.x},${bo[0]!.y}`];
+    const seen = new Set(q);
+    while (q.length) {
+      const [x, y] = q.pop()!.split(",").map(Number) as [number, number];
+      for (const k of [`${x - 1},${y}`, `${x + 1},${y}`, `${x},${y - 1}`, `${x},${y + 1}`])
+        if (la.has(k) && !seen.has(k)) {
+          seen.add(k);
+          q.push(k);
+        }
+    }
+    expect(la.size - seen.size, "ô không tới được").toBe(0);
+  });
+
+  it("hình không nói dối: mọi điểm của mọi ô đi được đều nằm trên mặt đảo hoặc mặt cầu đặc", () => {
+    const { sheet } = SINH.get("thien_mon_ha")!;
+    const mat = data.vat.filter((v) => /^(dao_[ABC]|cau|cau_may)$/.test(v.v));
+    expect(mat).toHaveLength(6);
+    for (const o of O)
+      for (let py = 1; py < TILE; py += 2)
+        for (let px = 1; px < TILE; px += 2) {
+          const X = o.x * TILE + px;
+          const Y = o.y * TILE + py;
+          const dac = mat.some((m) => {
+            const { neo, o: k } = data.khung[m.v]!;
+            const [fx, fy, w, h] = k[0]!;
+            const i = Math.floor((X - m.x) / 2 + neo[0]);
+            const j = Math.floor((Y - m.y) / 2 + neo[1]);
+            return i >= 0 && j >= 0 && i < w && j < h && sheet.alpha(fx + i, fy + j) === 255;
+          });
+          if (!dac) throw new Error(`ô ${o.x},${o.y} điểm ${px},${py}: không có mặt đứng`);
+        }
+  });
+
+  it("mặt đảo, vách, thác, cầu nằm trên bóng và dưới mọi hiệu ứng / cảnh báo đòn / thực thể; đảo đứng yên", () => {
+    const phang = data.vat.filter((v) => typeof v.z === "number" && v.z < 0);
+    expect(phang.length).toBeGreaterThan(10);
+    for (const v of phang) {
+      expect(v.z as number, v.v).toBeGreaterThan(ISLAND_SHADOW_DEPTH);
+      expect(v.z as number, v.v).toBeLessThan(HU_GROUND_DEPTH);
+    }
+    for (const d of DAO.filter((d) => d.mat !== undefined)) {
+      expect(d.nhun[0], d.ten).toBe(0);
+      expect(data.vat.find((v) => v.v === `dao_${d.ten}`)!.nhun).toBeUndefined();
     }
   });
 
-  it("cầu xích bắt đầu ở mép đảo B và tới ô đất người chơi tới được", () => {
-    const B = DAO.find((d) => d.ten === "B")!;
-    const g = B.len.find((l) => l.cach === "cau")!;
-    const m = data.vat.find((v) => v.v === "cau")!;
-    const [, , w] = data.khung.cau!.o[0]!;
-    const mep = (B.x + g.x + 1) * TILE;
-    expect(m.x).toBeGreaterThan(mep - TILE);
-    expect(m.x).toBeLessThanOrEqual(mep + LIP_MAX);
-    expect(Math.floor(m.y / TILE)).toBe(B.y + g.y);
-    expect(toi(Math.floor((m.x + w * 2) / TILE), Math.floor(m.y / TILE))).toBe(true);
-  });
-
-  it("bậc mây đi liền từ đảo B lên đảo A, mỗi bước chưa tới một ô", () => {
-    const b = VAT_DAT.filter((v) => v.v === "bac_may");
-    const A = DAO[0]!;
-    const B = DAO[1]!;
-    expect(B.y - b[0]!.y).toBeLessThan(1);
-    expect(b.at(-1)!.y - (A.y + A.luoi.length)).toBeLessThan(1);
-    for (let i = 1; i < b.length; i++)
-      expect(Math.hypot(b[i]!.x - b[i - 1]!.x, b[i]!.y - b[i - 1]!.y)).toBeLessThan(1);
+  it("vật đứng trên đảo (cổng, cây, đèn, bia) đặt chân ở ô KHÔNG đi được", () => {
+    const dung = VAT_DAT.filter(
+      (v) => v.mat === undefined && !v.dao && !v.dat && v.v !== "cau_lan",
+    );
+    expect(dung.length).toBeGreaterThanOrEqual(10);
+    for (const v of dung) {
+      const [, , w] = data.khung[v.v]!.o[0]!;
+      const nua = v.v === "cong" ? w / 16 / 2 - 0.4 : 0;
+      for (let x = Math.floor(v.x - nua); x <= Math.floor(v.x + nua); x++)
+        expect(la.has(`${x},${Math.floor(v.y - 0.02)}`), `${v.v} ở ô ${x}`).toBe(false);
+    }
   });
 });
 

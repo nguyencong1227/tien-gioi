@@ -16,7 +16,7 @@ import {
 } from "../../src/gfx/ground/sky-island";
 import type { KyCanhData, KyCanhVat } from "../../src/gfx/ky-canh/ky-canh-layer";
 import { decodePNG, Surface } from "../avatar/surface.mjs";
-import { O_CHU, type Dao, type Vat } from "./bo-cuc";
+import { O_CHU, type Cau, type Dao, type Vat } from "./bo-cuc";
 import * as kiemTrach from "./bo-cuc-kiem-trach";
 import * as thienMonHa from "./bo-cuc-thien-mon-ha";
 import { VAT as VAT_KIEM_TRACH } from "./kiem-trach.mjs";
@@ -28,6 +28,7 @@ export const KY_CANH_DIR = fileURLToPath(new URL("../../public/assets/ky-canh/",
 interface BanDo {
   readonly DAO: readonly Dao[];
   readonly VAT_DAT: readonly Vat[];
+  readonly CAU?: readonly Cau[];
   /** Hình cảnh quan của chính vùng dùng lại trên đảo: tên -> khung ở `scenery.json`. */
   readonly CANH: Readonly<Record<string, string>>;
   readonly VAT: Readonly<Record<string, { khung: Tranh[]; neo: number[] }>>;
@@ -38,6 +39,9 @@ export const BAN_DO: Readonly<Record<string, BanDo>> = {
 };
 const RONG = 512;
 const KHE = 2;
+
+/** Độ sâu của mặt đảo, vách, thác, cầu đi được: trên bóng đảo (-7), dưới hiệu ứng chiêu dưới đất (-4,5) và cảnh báo đòn (-4). */
+export const doSauMat = (mat: number): number => Number((-6.9 + mat / 100).toFixed(2));
 
 export function defCua(d: Dao): IslandDef {
   const w = d.luoi[0]!.length;
@@ -144,13 +148,19 @@ export function sinh(map: string): {
   const nhunCua = new Map(DAO.map((d) => [d.ten, d.nhun]));
   for (const d of DAO) {
     const cuoi = d.y + d.luoi.length;
-    vat.push({ v: `bong_${d.ten}`, x: px(d.x), y: px(d.y) + d.bong, z: "bong", nhun: d.nhun });
+    vat.push({
+      v: `bong_${d.ten}`,
+      x: px(d.x),
+      y: px(d.y) + d.bong,
+      z: "bong",
+      ...(d.nhun[0] ? { nhun: d.nhun } : {}),
+    });
     vat.push({
       v: `dao_${d.ten}`,
       x: px(d.x),
       y: px(d.y),
-      z: px(d.y),
-      nhun: d.nhun,
+      z: d.mat === undefined ? px(d.y) : doSauMat(d.mat),
+      ...(d.nhun[0] ? { nhun: d.nhun } : {}),
       day: px(cuoi) + d.vach,
     });
   }
@@ -161,7 +171,7 @@ export function sinh(map: string): {
       v: m.v,
       x: px(m.x),
       y: px(m.y),
-      z: m.dat ? "dat" : px(m.y) + Math.round(m.z ?? 0),
+      z: m.dat ? "dat" : m.mat !== undefined ? doSauMat(m.mat) : px(m.y) + Math.round(m.z ?? 0),
       ...(nhun ? { nhun } : {}),
       ...(m.cap ? { cap: m.cap } : {}),
       ...(m.lat ? { lat: true } : {}),
