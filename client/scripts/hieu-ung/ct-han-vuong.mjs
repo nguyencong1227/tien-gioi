@@ -1,5 +1,6 @@
 // HIỆU ỨNG CHIÊU TRÙM, lô 3 (#2894, mục 100.4): Thiên Hàn Vương, sư tử băng lam thẫm bờm tinh thể (thủy + băng).
 // Tinh thể băng ở đây có MẶT CẮT phẳng (sáng / vừa / tối), khác nước mềm của Hắc Giao. Chiêu vòng rộng vẽ nửa cỡ (`ti_le: 2`).
+import { HAN_LONG_MOI } from "./ct-rong-ran.mjs";
 import { Man, bam, cung, doi, gay, mang, net, nhieu } from "./but.mjs";
 import { bui, manh, the, xenLan, xenTron } from "./ct-but.mjs";
 
@@ -141,7 +142,8 @@ function dapDatBangGia(k) {
 }
 
 /** CT-14 Hàn long lao tới: rồng băng ghép bằng tinh thể, đầu nhiều mặt cắt bờm gai, thân là chuỗi đốt nhọn; mặt đất phía sau đóng thành đường băng, cuối đường rồng vỡ tung. */
-function hanLongLaoToi(k) {
+/** `longMoi(m, k)`: bản U thay con rồng (`ct-rong-ran.mjs`); bỏ trống là bản T. */
+function hanLongLaoToi(k, longMoi = null) {
   const m = new Man(164, 100);
   const [nx, ny] = [116, 50];
   const chay = [0.12, 0.45, 0.8, 1, 1, 0.94, 0.75, 0.5][k];
@@ -171,7 +173,8 @@ function hanLongLaoToi(k) {
       gai(m, x, ny + s * 23, s * (PI / 2 - 0.5), h, 2.8, 240 * mo);
     }
   }
-  if (k <= 5) {
+  if (longMoi) longMoi(m, k);
+  else if (k <= 5) {
     const a = [0.75, 1, 1, 1, 1, 0.55][k];
     // thân: các đốt hình mũi giáo nối đuôi, uốn nhẹ
     for (let i = 9; i >= 1; i--) {
@@ -634,7 +637,7 @@ export const CT_HAN_VUONG = {
     hanLongLaoToi,
     "Thiên Hàn Vương: Hàn long lao tới (charge)",
     "rồng ghép bằng tinh thể băng bờm gai, đất phía sau đóng thành đường băng, cuối đường vỡ tung",
-    { bam: true },
+    { bam: true, u: HAN_LONG_MOI((k, long) => hanLongLaoToi(k, long)) },
   ),
   "CT-15": the(
     "thien_han_vuong",
