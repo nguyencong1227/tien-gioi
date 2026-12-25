@@ -1,9 +1,10 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import path from "node:path";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
 import viteConfig from "../vite.config";
-import { PHASER_ENTRY, replacePhaserFlags } from "./phaser-slim";
+import { NARROW_FILE, narrowGeom, PHASER_ENTRY, replacePhaserFlags } from "./phaser-slim";
 
 const entry = readFileSync(PHASER_ENTRY, "utf8");
 const srcDir = fileURLToPath(new URL("../src/", import.meta.url));
@@ -33,7 +34,7 @@ const FACTORY_MODULES: Record<string, string> = {
 const LOADER_METHODS = new Set(["load.off", "load.once", "load.on", "load.start"]);
 
 /** Namespace `phaser-entry.js` chỉ xuất MỘT PHẦN: cấp hai phải có tên trong đó (các namespace khác nạp nguyên thư mục) */
-const PARTIAL = new Set(["Cameras", "GameObjects", "Geom", "Loader"]);
+const PARTIAL = new Set(["Cameras", "GameObjects", "Geom", "Input", "Loader"]);
 
 /** Chuỗi `Phaser.a.b` được đọc LÚC CHẠY (truy cập thuộc tính); tên KIỂU là `QualifiedName` nên không tính */
 function runtimeChains(code: string): Set<string> {
@@ -111,6 +112,27 @@ describe("Phaser chọn lọc (#2807)", () => {
       expect(existsSync(`${f}.js`) || existsSync(`${f}/index.js`), p).toBe(true);
     }
     expect(paths.filter((p) => p.includes("physics"))).toEqual([]);
+  });
+
+  it("bàn phím / tay cầm của Phaser bị bỏ khỏi bản build (#3096): không mã nào dùng `input.keyboard` / `input.gamepad`", () => {
+    // thiếu plugin thì `scene.input.keyboard` là undefined ở bản build mà dev vẫn chạy
+    for (const s of sources) expect(s).not.toMatch(/\binput\??\.(keyboard|gamepad)\b/);
+    expect(entry).not.toMatch(/phaser\/src\/input(\/keyboard|\/gamepad)?"/);
+  });
+
+  it("GetTilesWithinShape chỉ nạp đúng tệp hình / phép giao cần (#3096); Phaser đổi cách viết thì ném lỗi", () => {
+    const file = fileURLToPath(new URL(`../..${NARROW_FILE}`, import.meta.url));
+    const out = narrowGeom(readFileSync(file, "utf8"));
+    expect(out).not.toMatch(/require\('\.\.\/\.\.\/geom\/(intersects\/)?'\)/);
+    const paths = [...out.matchAll(/require\('(\.\.\/\.\.\/geom\/[^']+)'\)/g)].map((m) => m[1]);
+    expect(paths.length).toBe(8);
+    for (const p of paths)
+      expect(existsSync(path.resolve(path.dirname(file), `${p}.js`)), p).toBe(true);
+    // mọi `Geom.X` / `Intersects.X` mà phần mã (bỏ chú thích) đọc đều có trong phần thay
+    const body = out.replace(/\/\*[\s\S]*?\*\//g, "");
+    for (const m of body.matchAll(/(?<![.\w])(?:Geom|Intersects)\.([A-Z]\w+)/g))
+      expect(body).toContain(`${m[1]}: require(`);
+    expect(() => narrowGeom("var Geom = 1;")).toThrow(/phaser-slim/);
   });
 
   it("cờ typeof của Phaser được thay, typeof thường giữ nguyên", () => {
