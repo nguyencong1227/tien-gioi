@@ -5849,6 +5849,7 @@ export class WorldScene extends Phaser.Scene {
       }
       this.monsters.delete(id);
       this.bossFx.forget(id);
+      this.ctLayer.cancel(id, true); // trùm chết / bị gỡ: hình chiêu của nó (kể cả giáp đang lặp) không còn đáng vẽ
     }
   }
 
@@ -6551,6 +6552,8 @@ export class WorldScene extends Phaser.Scene {
       case "bossPhase":
         // Trùm chuyển giai đoạn: thanh chớp + rung nhẹ khung hình (bỏ rung khi giảm chuyển động)
         this.bossFx.onPhase(m.by, this.time.now);
+        // máy chủ bỏ chiêu đang vận khi sang giai đoạn mới (`enterPhase`): hình chiêu chưa nổ không được nổ
+        this.ctLayer.cancel(m.by);
         if (!getQuality().reducedMotion && this.inView(m.x, m.y, 240))
           shakeCamera(this.cameras.main, 320, 0.004);
         if (this.inView(m.x, m.y, 240)) {
@@ -6574,6 +6577,8 @@ export class WorldScene extends Phaser.Scene {
       case "bossHeal":
         // Kết quả chiêu hồi máu của trùm (#1606): dòng "Trùm hồi +N" / "Đã CẮT hồi máu" trên thanh trùm vài giây; vận công đã hiện qua `bossCast` (tên chiêu + thanh gồng + chữ nhắc cắt)
         this.bossFx.onHeal(m.by, m.state, m.amount, this.time.now);
+        // chiêu hồi máu bị CẮT: dừng hình vận công
+        if (m.state === "cut") this.ctLayer.cancel(m.by);
         return;
       case "bossSummon":
         // Trùm gọi quái con: chữ "Gọi N quái con" trên thanh trùm + hồn bốc lên ở chỗ trùm đứng + tiếng; quái con tự hiện qua state như quái thường

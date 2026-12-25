@@ -65,6 +65,17 @@ describe("canh nối mã: hình chiêu trùm CT ở WorldScene.ts", () => {
       expect(call, f).toContain(f);
   });
 
+  it("huỷ hình chiêu chưa nổ: `bossPhase` (máy chủ bỏ chiêu đang vận), `bossHeal` bị cắt, và lúc gỡ quái trùm (huỷ hết)", () => {
+    const phase = caseBody("bossPhase");
+    expect(phase).not.toBe("");
+    expect(phase).toMatch(/\n\s*this\.ctLayer\.cancel\(m\.by\);/);
+    const heal = caseBody("bossHeal");
+    expect(heal).toMatch(/if \(m\.state === "cut"\) this\.ctLayer\.cancel\(m\.by\);/);
+    const del = scene.indexOf("this.monsters.delete(id);\n      this.bossFx.forget(id);");
+    expect(del, "không thấy chỗ gỡ quái").toBeGreaterThan(0);
+    expect(scene.slice(del, del + 300)).toMatch(/\n\s*this\.ctLayer\.cancel\(id, true\);/);
+  });
+
   it("thanh máu trùm chọn trùm gần người chơi thì tải sẵn tờ CT của trùm đó (lần vận chiêu đầu tiên đã có hình)", () => {
     const i = scene.indexOf("private syncBossBar(");
     expect(i).toBeGreaterThan(0);

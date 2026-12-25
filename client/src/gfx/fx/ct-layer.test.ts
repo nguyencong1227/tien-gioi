@@ -147,6 +147,82 @@ describe("CtLayer: không phụ thuộc dữ liệu trùm của shared", () => {
   });
 });
 
+describe("CtLayer.cancel: máy chủ bỏ chiêu đang vận (đổi giai đoạn, hồi máu bị cắt, trùm chết)", () => {
+  it("chiêu đang CHỜ (chưa dựng sprite, kể cả chờ `warn`) bị bỏ: tới giờ nổ cũng không hiện", () => {
+    const h = dung();
+    h.layer.onCast(cast("yeu_vuong", "truy_kich")); // đang chờ tâm của `warn`
+    h.layer.onCast(cast("mang", "quat_duoi", { by: "b1" }));
+    h.layer.cancel("b1");
+    h.layer.onWarn(warn("yeu_vuong", "truy_kich"));
+    h.layer.update(1000);
+    h.layer.update(3000);
+    expect(h.sprites).toHaveLength(0);
+    expect(h.layer.stats()).toMatchObject({ pending: 0, active: 0, played: 0 });
+  });
+
+  it("sprite đã dựng nhưng CHƯA tới giờ nổ bị thả; hình ĐÃ nổ (đang phát nốt khung) chạy tiếp", () => {
+    const h = dung();
+    h.layer.onCast(cast("mang", "quat_duoi")); // nổ sau 900 ms
+    h.layer.update(1000);
+    expect(h.layer.stats().active).toBe(1);
+    h.layer.cancel("b1");
+    expect(h.layer.stats()).toMatchObject({ active: 0, pooled: 1 });
+    // nổ rồi mới cancel: không đụng
+    const k = dung();
+    k.layer.onCast(cast("mang", "quat_duoi"));
+    k.layer.update(1000);
+    k.layer.update(1000 + 900 + CT_FRAME_MS);
+    expect(k.sprites[0]!.visible).toBe(true);
+    k.layer.cancel("b1");
+    expect(k.layer.stats().active).toBe(1);
+    expect(k.sprites[0]!.visible).toBe(true);
+  });
+
+  it("các vòng mưa: cửa sổ mưa và vòng đã báo đều bị bỏ", () => {
+    const h = dung();
+    h.layer.onCast(cast("thien_han_vuong", "mua_bang"));
+    h.layer.onWarn(warn("thien_han_vuong", "mua_bang", { x: 510, y: 610 }));
+    h.layer.cancel("b1");
+    h.layer.onWarn(warn("thien_han_vuong", "mua_bang", { x: 560, y: 640, now: 1100 })); // vòng sau của chiêu đã bị huỷ
+    h.layer.update(1100);
+    h.layer.update(3000);
+    expect(h.sprites).toHaveLength(0);
+  });
+
+  it("hình hồi máu (chạy suốt lúc vận) dừng khi chiêu bị cắt; giáp đã dựng thì GIỮ khi đổi giai đoạn nhưng bỏ khi trùm chết (`tatCa`)", () => {
+    const heal = dung();
+    heal.layer.onCast(cast("u_hung_vuong", "yeu_huyet_tai_sinh"));
+    heal.layer.update(1000);
+    heal.layer.update(1500);
+    expect(heal.layer.stats().active).toBe(1); // chạy ngay lúc vận
+    heal.layer.cancel("b1");
+    expect(heal.layer.stats().active).toBe(0);
+
+    const armor = dung();
+    armor.layer.onCast(cast("hac_giao", "vay_giap"));
+    armor.layer.update(1000);
+    armor.layer.update(1000 + 800 + 200); // giáp đã dựng (qua giờ trễ)
+    expect(armor.layer.stats().active).toBe(1);
+    armor.layer.cancel("b1"); // chỉ đổi giai đoạn: máy chủ không huỷ giáp
+    expect(armor.layer.stats().active).toBe(1);
+    armor.layer.cancel("b1", true); // trùm chết / bị gỡ
+    expect(armor.layer.stats().active).toBe(0);
+  });
+
+  it("chỉ huỷ của trùm đó: trùm khác vẫn vẽ; huỷ khi chẳng có gì thì không ném", () => {
+    const h = dung();
+    h.anchors.set("b2", { x: 900, y: 900 });
+    h.layer.cancel("khong_ai");
+    h.layer.onCast(cast("mang", "quat_duoi", { by: "b1" }));
+    h.layer.onCast(cast("mang", "quat_duoi", { by: "b2", x: 900, y: 900 }));
+    h.layer.update(1000);
+    h.layer.cancel("b1");
+    expect(h.layer.stats().active).toBe(1);
+    h.layer.update(1000 + 900);
+    expect(h.sprites.filter((s) => s.visible).map((s) => [s.x, s.y])).toEqual([[900, 900]]);
+  });
+});
+
 describe("CtLayer: tải sẵn tờ của trùm", () => {
   it("`prefetch`: xin tải sẵn MỘT lần mỗi trùm; đổi bậc thì xin lại (kho đã bị dọn); tên trùm rỗng / không phải chuỗi thì bỏ qua (kho tự bỏ trùm không có tờ)", () => {
     const h = dung();

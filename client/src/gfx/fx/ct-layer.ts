@@ -110,6 +110,8 @@ interface Item {
   frame: number;
   /** Hình rải trên mặt đất: độ sâu cố định `CT_GROUND_DEPTH`; còn lại theo hàng y */
   ground: boolean;
+  /** Hồi máu: hình chạy SUỐT lúc vận công (không có "đòn nổ"), nên bị cắt / bỏ chiêu thì phải dừng theo */
+  channel: boolean;
   /** `bam`: độ lệch so với chỗ neo của trùm lúc bắt đầu */
   dx: number;
   dy: number;
@@ -136,6 +138,8 @@ export class CtLayer {
   private readonly pool: Phaser.GameObjects.Sprite[] = [];
   private played = 0;
   private dropped = 0;
+  /** Giờ cảnh ở lần `update` gần nhất (cho `cancel` biết sprite đã tới giờ nổ chưa) */
+  private lastNow = 0;
   private readonly droppedBy = { hetHan: 0, thieuWarn: 0, khongKeHoach: 0, veMuon: 0 };
   /** Trùm đã xin tải sẵn ở bậc `prefetchTier` (đổi bậc thì xin lại: kho đã bị dọn) */
   private readonly prefetched = new Set<string>();
@@ -241,6 +245,7 @@ export class CtLayer {
 
   /** Mỗi khung: dựng sprite cho chiêu đã đủ điều kiện, đổi khung theo giờ, thả sprite hết giờ / mất texture / mất trùm. */
   update(now: number): void {
+    this.lastNow = now;
     if (this.pending.length > 0) this.resolve(now);
     for (let i = this.active.length - 1; i >= 0; i--) {
       const it = this.active[i]!;
@@ -340,10 +345,27 @@ export class CtLayer {
       start: p.castAt,
       frame: -1,
       ground,
+      channel: p.hinh.t === "heal",
       dx: a ? plan.x - a.x : 0,
       dy: a ? plan.y - a.y : 0,
     });
     this.played++;
+  }
+
+  /**
+   * HUỶ hình chiêu chưa nổ của trùm `by` (máy chủ bỏ chiêu đang vận khi trùm sang giai đoạn mới `enterPhase`, khi chiêu hồi máu bị CẮT, khi trùm chết / bị gỡ): bỏ mục đang chờ (kể cả các vòng mưa đã báo), sprite chưa tới giờ nổ
+   * và hình hồi máu đang vận. Hình ĐÃ nổ (đang phát nốt khung) và giáp đang bám thân (máy chủ không huỷ giáp khi đổi giai đoạn) chạy tiếp, trừ khi `tatCa` (trùm chết / bị gỡ: bỏ hết, kể cả giáp đang lặp).
+   */
+  cancel(by: string, tatCa = false): void {
+    this.pending = this.pending.filter((p) => p.by !== by);
+    this.rains = this.rains.filter((r) => r.by !== by);
+    const now = this.lastNow;
+    for (let i = this.active.length - 1; i >= 0; i--) {
+      const it = this.active[i]!;
+      if (it.by !== by) continue;
+      const chuaNo = now - it.start < it.plan.delayMs;
+      if (tatCa || chuaNo || it.channel) this.release(i);
+    }
   }
 
   /** Texture `key` sắp bị gỡ: thả mọi sprite đang dùng nó. */
