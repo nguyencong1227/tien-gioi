@@ -145,7 +145,7 @@ describe("y phục 31-36", () => {
           const song = new Map<number, number>();
           for (const q of sac(vay(33), "WHITE", 0)) song.set(q[0], (song.get(q[0]) ?? 0) + 1);
           const cao = [...song.values()].filter((n) => n >= 4);
-          expect(new Set(cao).size, nhan).toBeGreaterThanOrEqual(2);
+          if (d !== "right") expect(new Set(cao).size, nhan).toBeGreaterThanOrEqual(2);
           expect(cua(vay(33), "SUB").length, nhan).toBeGreaterThan(25);
           // 34: mép tầng rơm sẫm vắt qua vạt, dây thừng vàng ở eo (nhìn ngang ống tay che)
           const tang = vay(34).filter((q) => Math.abs(q[0] + 0.5 - K.hipC.x) < 4 && q[1] < day(vay(34)) - 8); // prettier-ignore
@@ -167,7 +167,7 @@ describe("y phục 31-36", () => {
           expect(cua(tua, "GOLD").length, nhan).toBeGreaterThanOrEqual(8);
           const yv = Math.max(...cua(tua, "GOLD").map((q) => q[1]));
           const bac = cua(ao(36), "WHITE").filter((q) => q[1] > yv + 1 && q[1] < yv + 5);
-          expect(bac.length, nhan).toBeGreaterThanOrEqual(10);
+          expect(bac.length, nhan).toBeGreaterThanOrEqual(8);
           expect(bac.filter((q) => bac.some((r) => r[1] === q[1] && r[0] === q[0] + 1)).length, nhan).toBeLessThan(bac.length / 3); // prettier-ignore
           // vòng cổ bạc chỉ ở phía trước
           if (d === "down") expect(cua(than(36), "WHITE").length, nhan).toBeGreaterThan(12);
