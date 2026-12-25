@@ -4051,7 +4051,7 @@
           "chu": "T",
           "ten": "tự làm v1",
           "anh": "KT-36/T.png",
-          "chu_thich": "Hố đen mở trên xác, hút thân thành những dải tím xoáy vào rồi chớp tắt, chỉ còn vương miện rơi lại. Hiện nay là 20 hạt tròn đổi màu theo loài.",
+          "chu_thich": "Hố đen mở trên xác, hút thân thành những dải tím xoáy vào rồi chớp tắt, chỉ nhả lại vương miện từ tâm hố rơi xuống đất. Hiện nay là 20 hạt tròn đổi màu theo loài.",
           "co_goc": [152, 156],
           "so_khung": 8,
           "dong_tac": [
@@ -5152,6 +5152,250 @@
               "ten": "chạy",
               "khung": 4,
               "ms": 70,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "SV-07": {
+      "doi_tuong": "Sinh vật nền: chuồn chuồn",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "SV-07/T.png",
+          "chu_thich": "Chuồn chuồn ớt cánh trong, đậu rồi bay là là ven nước. Dự kiến ở Triều Khư, Kiếm Trạch, Hồ Lâm Hải.",
+          "co_goc": [28, 24],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "nghỉ",
+              "khung": 4,
+              "ms": 300,
+              "lap": true
+            },
+            {
+              "ten": "bay",
+              "khung": 4,
+              "ms": 60,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "SV-08": {
+      "doi_tuong": "Sinh vật nền: cá quẫy",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "SV-08/T.png",
+          "chu_thich": "Bóng cá lượn dưới mặt nước, thỉnh thoảng vọt lên rồi lặn, để lại vòng bọt. Dự kiến ở hồ của Lạc Hà, Triều Khư, Kiếm Trạch.",
+          "co_goc": [28, 24],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "nghỉ",
+              "khung": 4,
+              "ms": 240,
+              "lap": true
+            },
+            {
+              "ten": "quẫy",
+              "khung": 4,
+              "ms": 120,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "SV-09": {
+      "doi_tuong": "Sinh vật nền: hạc",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "SV-09/T.png",
+          "chu_thich": "Hạc trắng đầu đỏ đứng ven nước, ngoảnh đầu, cúi mò; giật mình thì dang cánh bay. Dự kiến ở Linh Viên Sơn, Hồ Lâm Hải, Uy Vân.",
+          "co_goc": [28, 24],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "nghỉ",
+              "khung": 4,
+              "ms": 420,
+              "lap": true
+            },
+            {
+              "ten": "bay",
+              "khung": 4,
+              "ms": 130,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "SV-10": {
+      "doi_tuong": "Sinh vật nền: sóc",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "SV-10/T.png",
+          "chu_thich": "Sóc đuôi xù ngồi ôm hạt dẻ, gặm, nghe ngóng; giật mình thì phóng đi. Dự kiến ở Linh Viên Sơn, Lang Hoang, Hồ Lâm Hải.",
+          "co_goc": [28, 24],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "nghỉ",
+              "khung": 4,
+              "ms": 300,
+              "lap": true
+            },
+            {
+              "ten": "chạy",
+              "khung": 4,
+              "ms": 80,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TT-01": {
+      "doi_tuong": "Thời tiết: tuyết",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TT-01/T.png",
+          "chu_thich": "Bông tuyết có hình (chấm, sao, sáu cánh) và viền lam nhạt để thấy được trên nền tuyết. Dùng ở Hàn Vân Lĩnh. Hiện nay là chấm tròn trắng.",
+          "co_goc": [120, 84],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "rơi",
+              "khung": 16,
+              "ms": 90,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TT-02": {
+      "doi_tuong": "Thời tiết: gió tuyết",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TT-02/T.png",
+          "chu_thich": "Tuyết bay xéo có vệt kéo sau. Dùng ở U Hùng Lĩnh. Hiện nay là chấm tròn trắng.",
+          "co_goc": [120, 84],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "rơi",
+              "khung": 16,
+              "ms": 90,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TT-03": {
+      "doi_tuong": "Thời tiết: lá cỏ sắc",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TT-03/T.png",
+          "chu_thich": "Lá cỏ vàng cam cong lưỡi liềm bay ngang. Dùng ở Liệt Hổ Hoang. Hiện nay là chấm tròn.",
+          "co_goc": [120, 84],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "rơi",
+              "khung": 16,
+              "ms": 90,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TT-04": {
+      "doi_tuong": "Thời tiết: cỏ khô",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TT-04/T.png",
+          "chu_thich": "Cọng cỏ gãy và búi cỏ nhỏ cuốn theo gió. Dùng ở Lang Hoang. Hiện nay là chấm tròn và khói.",
+          "co_goc": [120, 84],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "rơi",
+              "khung": 16,
+              "ms": 90,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TT-05": {
+      "doi_tuong": "Thời tiết: cánh hoa đào",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TT-05/T.png",
+          "chu_thich": "Cánh hoa hai tông hồng, ba dáng. Dùng ở Lạc Hà. Hiện nay là hình bầu dục một màu.",
+          "co_goc": [120, 84],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "rơi",
+              "khung": 16,
+              "ms": 90,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TT-06": {
+      "doi_tuong": "Thời tiết: mưa",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TT-06/T.png",
+          "chu_thich": "MỚI, chưa vùng nào có mưa: vệt mưa chếch và vòng gợn trên đất. Muốn vùng nào có mưa thì ghi vào ô nhận xét (đề xuất: Âm Sương Trạch).",
+          "co_goc": [120, 84],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "rơi",
+              "khung": 16,
+              "ms": 90,
               "lap": true
             }
           ],

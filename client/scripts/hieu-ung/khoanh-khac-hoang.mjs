@@ -560,7 +560,7 @@ function vuongMien(m, x, y, g, z, a) {
     });
 }
 
-/** KT-36 Họ Yêu Hoàng gục: HƯ KHÔNG THÔN. Hố đen mở trên xác, hút thân thành những dải tím xoáy vào, co lại một điểm rồi chớp vành sáng, chỉ còn vương miện rơi lại. */
+/** KT-36 Họ Yêu Hoàng gục: HƯ KHÔNG THÔN. Hố đen mở trên xác, hút thân thành những dải tím xoáy vào, co lại một điểm rồi chớp vành sáng, chỉ nhả lại vương miện rơi từ tâm hố xuống đất. */
 function hoangGuc(k) {
   const m = moi();
   const mo = [1, 1, 1, 1, 1, 1, 1, 0.5][k];
@@ -637,19 +637,19 @@ function hoangGuc(k) {
   if (k === 7)
     for (let i = 0; i < 16; i++)
       m.sao(...doi(...O, (i / 16) * TAU, 48 + bam(i, 152) * 8), 1, HU[1], 0xffffff, 235 * mo);
-  // vương miện: rơi, nảy, nằm lại
-  const [x, y, g] = [
-    [CX + 6, CY - 62, 0.1],
-    [CX + 14, CY - 44, 0.5],
-    [CX + 23, CY - 14, 1.1],
-    [CX + 30, CY + 8, 0.5],
-    [CX + 37, CY - 3, 0.05],
-    [CX + 42, CY + 10, -0.3],
-    [CX + 42, CY + 11, -0.24],
-    [CX + 42, CY + 11, -0.24],
-  ][k];
-  if (k >= 1) vuongMien(m, x, y, g, 0.86, k === 7 ? 0.7 : 1);
-  if (k === 3 || k === 5)
+  // vương miện: hố đen không nuốt nổi, nhả ra từ tâm hố, lớn dần theo đường rơi, chạm đất toé sáng, nảy rồi nằm lại
+  const [x, y, g, co] = [
+    null,
+    null,
+    [...O, -0.5, 0.42],
+    [CX + 8, CY - 55, 0.1, 0.62],
+    [CX + 22, CY - 24, 0.8, 0.8],
+    [CX + 33, CY + 8, 0.45, 0.86],
+    [CX + 39, CY - 2, 0, 0.86],
+    [CX + 42, CY + 11, -0.24, 0.86],
+  ][k] ?? [0, 0, 0, 0];
+  if (co) vuongMien(m, x, y, g, co, k === 7 ? 0.7 : 1);
+  if (k === 5)
     for (const s of [-1, 1])
       for (let i = 0; i < 3; i++)
         net(
@@ -694,6 +694,6 @@ export const KHOANH_KHAC_HOANG = {
   "KT-36": muc(
     "Họ Yêu Hoàng: gục",
     hoangGuc,
-    "Hố đen mở trên xác, hút thân thành những dải tím xoáy vào rồi chớp tắt, chỉ còn vương miện rơi lại. Hiện nay là 20 hạt tròn đổi màu theo loài.",
+    "Hố đen mở trên xác, hút thân thành những dải tím xoáy vào rồi chớp tắt, chỉ nhả lại vương miện từ tâm hố rơi xuống đất. Hiện nay là 20 hạt tròn đổi màu theo loài.",
   ),
 };
