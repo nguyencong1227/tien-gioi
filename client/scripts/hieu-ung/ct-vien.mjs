@@ -278,7 +278,7 @@ function banTay(k) {
     vien(a, mau);
     goc.data = cu;
   };
-  ve(1.6, V.vien);
+  ve(2.6, V.vien); // viền nâu dày để bàn tay còn rõ trên nền sáng (cát, tuyết)
   ve(0, V.sang);
   m.to((x, y) => {
     const i = (floor(y) * m.w + floor(x)) * 4;
