@@ -3,12 +3,13 @@
  * gỡ texture khi kho bỏ tờ, và `clear` khi đổi bậc (tờ nạp ở độ phân giải khác không dùng lại được).
  * Mọi việc chạm trình duyệt / Phaser đi qua `HuTextureIo` nên test được bằng đối tượng giả; `WorldScene` chỉ dựng `HuTextureIo` thật từ `scene.textures` + `Image`.
  *
- * Khung của tờ đã nạp: nguyên độ phân giải = ô `w x h` xếp ngang; nửa độ phân giải = ô `halfSize(w) x halfSize(h)` (làm tròn, tối thiểu 1 px), vẽ lại từng ô một để các ô không lem sang nhau.
+ * Khung của tờ đã nạp: nguyên độ phân giải = ô `w x h` (tờ có `cat` thì texture chỉ giữ phần có hình, khung khai `setTrim` nên cỡ và gốc vẫn là `w x h`, #3112); nửa độ phân giải = ô `halfSize(w) x halfSize(h)` (làm tròn, tối thiểu 1 px), vẽ lại từng ô một để các ô không lem sang nhau.
  */
 import {
   HU_PRIO_OTHER,
   HU_STORE_CAP_BY_TIER,
   HuStore,
+  huSheetBytes,
   huSheetUrl,
   parseHuManifest,
   type HuManifest,
@@ -175,6 +176,9 @@ export class HuTextures {
 }
 
 /** Số byte RGBA của tờ đã nạp (để đối chiếu ngân sách VRAM): nguyên = `huSheetBytes`, nửa = ô nửa x số khung. */
-export function huLoadedBytes(tex: Pick<HuTex, "frameW" | "frameH" | "info">): number {
+export function huLoadedBytes(
+  tex: Pick<HuTex, "frameW" | "frameH" | "info"> & { half?: boolean },
+): number {
+  if (tex.half === false) return huSheetBytes(tex.info);
   return tex.frameW * tex.info.frames * tex.frameH * 4;
 }
