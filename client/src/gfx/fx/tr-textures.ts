@@ -6,6 +6,7 @@
 import { HuStore, HU_PRIO_OTHER } from "./hu-store";
 import type { HuTextureIo } from "./hu-textures";
 import {
+  TR_DRAW_ORDER,
   TR_MANIFEST_URL,
   TR_STORE_CAP_BY_TIER,
   isTrId,
@@ -23,6 +24,9 @@ export interface TrTex {
   key: string;
   info: TrSheetInfo;
 }
+
+/** Tờ không được vẽ (`get`) trong chừng này ms mới được nhường chỗ cho tờ khác khi kho đầy (không đuổi tờ ĐANG vẽ: tránh nạp xoay vòng khi màn hình có nhiều trạng thái hơn trần của bậc). */
+export const TR_IDLE_MS = 10_000;
 
 export interface TrTexturesOptions {
   io: HuTextureIo;
@@ -45,6 +49,8 @@ export class TrTextures {
   private manifestFailedAt = -Infinity;
   private readonly store: HuStore<TrTex>;
   private readonly waiting = new Set<TrId>();
+  /** Lần `get` gần nhất của từng tờ đã nạp (= lần vẽ gần nhất). */
+  private readonly lastDrawn = new Map<TrId, number>();
 
   constructor(private readonly o: TrTexturesOptions) {
     this.store = new HuStore<TrTex>({
@@ -63,7 +69,19 @@ export class TrTextures {
   /** Tờ đã nạp (tính là vừa dùng) hoặc `undefined` (chưa có / bậc Thấp / lỗi: gọi `request`, tạm giữ chấm cũ). */
   get(id: string): TrTex | undefined {
     this.store.tick();
-    return isTrId(id) ? this.store.get(id) : undefined;
+    if (!isTrId(id)) return undefined;
+    const t = this.store.get(id);
+    if (t) this.lastDrawn.set(id, this.o.now());
+    return t;
+  }
+
+  /** Số tờ đã nạp mà KHÔNG được vẽ từ `TR_IDLE_MS` (đủ lý do nhường chỗ cho tờ khác). */
+  private idleCount(): number {
+    const now = this.o.now();
+    let n = 0;
+    for (const id of TR_DRAW_ORDER)
+      if (this.store.has(id) && now - (this.lastDrawn.get(id) ?? -Infinity) >= TR_IDLE_MS) n++;
+    return n;
   }
 
   /** Xin nạp tờ của trạng thái `id`. Bậc Thấp (trần 0) và id không có hình thì bỏ qua. Manifest chưa về thì nhớ lời xin và nạp khi về. */
@@ -74,7 +92,23 @@ export class TrTextures {
       this.loadManifest();
       return;
     }
-    if (this.manifest.sheets[id]) this.store.request(id, prio);
+    this.admit(id, prio);
+  }
+
+  /**
+   * Cho phép xin nạp tờ `id` (đã biết manifest có tờ này). Đã có / đang nạp: `request` chỉ nâng ưu tiên. Chưa có mà kho ĐẦY toàn tờ đang được vẽ (màn hình có nhiều trạng thái hơn trần của
+   * bậc): KHÔNG xin, trạng thái đó giữ chấm cũ, không đuổi tờ khác rồi nạp lại mỗi khung (nạp xoay vòng, A yêu cầu ở #3033). Có tờ vắng mặt quá `TR_IDLE_MS` thì nhường chỗ (tờ dùng lâu nhất
+   * bị bỏ khi tờ mới về).
+   */
+  private admit(id: TrId, prio: number): void {
+    if (!this.manifest?.sheets[id]) return;
+    if (!this.store.has(id)) {
+      const st = this.store.stats();
+      const used = st.resident + st.loading + st.queued;
+      // chỗ trống = trần - đang dùng; mỗi tờ vắng mặt lâu cho thêm MỘT chỗ (nạp tờ mới thì tờ cũ nhất bị bỏ), không hơn: hai lời xin cùng lúc không đuổi tờ đang vẽ
+      if (used >= TR_STORE_CAP_BY_TIER[this.o.tier()] + this.idleCount()) return;
+    }
+    this.store.request(id, prio);
   }
 
   /** Đổi bậc: gỡ phần dư theo trần mới (về Thấp thì gỡ hết, chấm cũ quay lại). */
@@ -100,7 +134,7 @@ export class TrTextures {
         const m = parseTrManifest(raw);
         if (!m) throw new Error("manifest TR hỏng");
         this.manifest = m;
-        for (const id of this.waiting) if (m.sheets[id]) this.store.request(id, HU_PRIO_OTHER);
+        for (const id of this.waiting) this.admit(id, HU_PRIO_OTHER);
         this.waiting.clear();
       })
       .catch(() => {

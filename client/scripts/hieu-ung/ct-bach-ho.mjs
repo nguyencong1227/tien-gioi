@@ -208,35 +208,40 @@ function trangMau(k) {
 
 /** Bạch Ngạch Hổ rình bước sang phải: w lông, k vằn, b bụng, m mắt. */
 const HO = [
-  "......................k...k...",
-  "kk...................wwwwwww..",
-  "kwk..................wkwwkww..",
-  ".kw.................wwwwwwmwk.",
-  "..w......wwwwwwww..wwwwwwwwwwk",
-  "..kw..wwwkwwwkwwwkwwwwkwwwbbb.",
-  "...wwwwwwkwwwkwwwkwwwwwkkbb...",
-  "...wwwkwwkwwwkwwwkwwwwwww.....",
-  "...wwwkwwwwwwwwwwwwwwwww......",
-  "...wwwwwbbbbbbbbwwwwwwww......",
-  "..wwwww..bbbbb...wwwwwww......",
-  "..wwkw...........wwk.www......",
-  ".wwkw............wwk..www.....",
-  ".www.............www...www....",
-  "..www.............www...wwb...",
+  "............................kk....kk....",
+  "kkk........................kwwk..kwwk...",
+  "kwwk.......................wwwwwwwwww...",
+  ".kwwk.....................wwkwwkkwwkwww.",
+  "..kkw.....................wwwwwkkwwwwww.",
+  "...wwk...................wwwwwwwwwmmwwww",
+  "...wwk..wwkkwwwkkwwwkkw..kkwwwwwwkkwwwkk",
+  "...kkwwwwwkkwwwkkwwwkkwwwwkkwwwwwwwwwwkk",
+  "....wwwwwwkkwwwkkwwwkkwwwwwwwkkwwwbbbbb.",
+  "....wwkkwwkkwwwkkwwwkkwwkkwwwwkkwbkkkb..",
+  "....wwkkwwwkwwwwkwwwwkwwkkwwwwwwwbbbb...",
+  "....wwwwwwwwwwwwwwwwwwwwwwwwwwwww.......",
+  "....wwwkkwwbbbbbbbbbbbwwkkwwwwww........",
+  "...wwwwkkw..bbbbbbbb...wkkwwwwww........",
+  "...wwwwww..............wwwwwwwwww.......",
+  "..wwkkww...............wwkk..wwww.......",
+  "..wwkkw................wwkk...wwww......",
+  ".wwwww.................wwww....wwww.....",
+  ".wwww..................wwww.....wwww....",
+  "..wwwww.................wwwww....wwwbw..",
 ];
 /** CT-123 Gọi bầy Bạch Ngạch: hai bụi CỎ LAU rung, đuôi vằn ve vẩy trên ngọn cỏ, rồi HAI bạch hổ rẽ cỏ bước ra hai phía. */
 function bayHo(k) {
   const m = new Man(120, 74);
   const [nx, ny] = [60, 50];
   const mo = [0.8, 1, 1, 1, 1, 1, 0.65, 0.26][k];
-  const ra = [0, 0, 0, 4, 11, 18, 21, 23][k];
+  const ra = [0, 0, 0, 5, 9, 12, 13, 13][k];
   for (const s of [-1, 1]) {
     // hổ: phần còn trong cỏ thì bị cỏ che
     if (k >= 3) {
       const [w, h] = [HO[0].length, HO.length];
       const C = { w: N.trang, k: N.vien, b: N.sang, m: 0xffc030 };
       const x0 = nx + s * (5 + ra) - (s < 0 ? w : 0);
-      const y0 = ny - 6;
+      const y0 = ny - 11;
       const co = (u, v) => (HO[v]?.[u] ?? ".") !== ".";
       for (let v = -1; v <= h; v++)
         for (let u = -1; u <= w; u++) {
@@ -257,7 +262,7 @@ function bayHo(k) {
   // cỏ lau: hai bụi, ngả theo chiều hổ rẽ ra
   for (let i = 0; i < 34; i++) {
     const u = (i / 33) * 2 - 1;
-    const x = nx + u * 21;
+    const x = nx + u * 16;
     const cao = 15 + bam(i, 4) * 15;
     const nga = u * 5 + sin(k * 1.9 + i) * 2.4 + (k >= 3 && k < 6 ? Math.sign(u) * 6 : 0);
     const y = ny + 8 + bam(i, 6) * 5;
