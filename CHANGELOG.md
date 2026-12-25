@@ -5,6 +5,7 @@
 ## [Chưa phát hành] — sau v0.7.2
 
 ### Người chơi
+- **Cảnh quan vẽ lại và địa hình tự nhiên bật cho mọi bản đồ (K, #2965, mục 104):** không cần thêm gì vào địa chỉ. Muốn về như cũ: `?diahinh=0` (nền) và `?scenery=0` (cây, đá). Nước động và vùng ẩn chưa gồm trong đợt này.
 - **Quái đang gồng đòn và trùm không còn khuất sau cây (K, #2938):** khi quái báo đòn (vùng đỏ trên đất), nó được vẽ nổi trên tán cây che trước mặt cho tới lúc đòn đáp xuống; trùm thì luôn như vậy.
 - **Nền bản đồ tự nhiên cho đủ 15 bản đồ (M, #2827, mục 100; chờ người dùng duyệt, game chưa đổi):** thêm 14 vùng sau Triều Khư, mỗi vùng một chất nền riêng (cỏ, tuyết và hồ băng, cồn cát, đất nứt, tro). Xem bằng `?diahinh=1`; đồ hoạ bậc Thấp và Vừa dùng nền nửa độ phân giải, đổi bậc giữa chừng thì nền tự vẽ lại.
 - **Bí cảnh Linh Hư có nền tự nhiên và cây đá mới (M, #2885; chờ người dùng duyệt, game chưa đổi):** sắc lam ngọc riêng, hồ linh khí trong và sâu, cây và đá mượn của Triều Khư. Xem bằng `?diahinh=1`.

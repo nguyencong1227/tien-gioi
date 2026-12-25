@@ -149,7 +149,7 @@ import {
   privateTilesetUrl,
   tilesetKeyFor,
 } from "../gfx/private-tileset";
-import { groundHalf, groundIdOf, groundWanted, wavesWanted } from "../gfx/ground/ground-gate";
+import { groundHalf, groundWanted, wavesWanted } from "../gfx/ground/ground-gate";
 import type { GroundLayer } from "../gfx/ground/ground-layer";
 import { CritterHost } from "../gfx/critters/critter-gate";
 import { WeatherArt } from "../gfx/weather-art/weather-gate";
@@ -1719,15 +1719,15 @@ export class WorldScene extends Phaser.Scene {
           .setDepth(s.y),
       );
     }
-    this.startGround(groundIdOf(id, mapArtId(id)));
+    this.startGround(mapArtId(id), id);
     this.buildOccluders();
     this.startScenery();
     return true;
   }
 
   /** Nền tự nhiên (mục 100): tải chunk vẽ nền khi vùng này dùng, rồi dựng lớp mảnh. Tải lỗi / vùng chưa có bảng màu thì giữ lớp ô nền như cũ. */
-  private startGround(groundId: string) {
-    if (!groundWanted(window.location.search, groundId)) return;
+  private startGround(groundId: string, mapId: string) {
+    if (!groundWanted(window.location.search, groundId, mapId)) return;
     const seq = ++this.groundSeq;
     void import("../gfx/ground/ground-pack")
       .then(({ createGround }) => {
