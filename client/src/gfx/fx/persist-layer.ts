@@ -37,6 +37,13 @@ export const PERSIST_TOTEM_DEPTH_OFFSET = 1;
 const VIEW_PAD = 120;
 const TAU = Math.PI * 2;
 
+/**
+ * Vòng biên khi hình vùng do sprite HU vẽ: chỉ để người chơi biết BÁN KÍNH THẬT (tờ vẽ bầu dục / nhỏ hơn tầm nên không khớp tròn đúng bán kính). Nét 2 / độ đậm 0,5 như vòng tầm của tượng
+ * (`PERSIST_TOTEM_RING_*`): vòng mảnh hơn gần như vô hình trên nền sáng (rà giao diện điện thoại 25/11).
+ */
+export const PERSIST_HU_RING_WIDTH = 2;
+export const PERSIST_HU_RING_ALPHA = 0.5;
+
 /** Vị trí người dùng hào quang và cờ chết; `null` = không còn trong state. */
 export interface PersistAnchor {
   x: number;
@@ -52,6 +59,10 @@ export interface PersistDeps {
   anchor: (by: string, mine: boolean) => PersistAnchor | null;
   /** Bản hiệu ứng tự làm (`?fx=tulam`)? Thiếu = đọc công tắc của phiên (`fxTuLam`, mặc định TẮT). Chỉ test truyền vào. */
   tuLam?: () => boolean;
+  /** Vật `id` đang có sprite HU (`HuLayer.persistActive`)? Có thì Graphics chỉ vẽ vòng biên đúng bán kính thật (hình do sprite lo); hỏi mỗi khung nên sprite bị thả giữa chừng thì hình đầy đủ trở lại. */
+  huOn?: (id: number) => boolean;
+  /** Vật `id` bị thay chỗ (vượt trần): thả sprite HU của nó (`HuLayer.dropPersist`). Hết hạn tự nhiên thì sprite tự hết cùng giờ. */
+  huDrop?: (id: number) => void;
 }
 
 interface Item {
@@ -127,6 +138,7 @@ export class PersistLayer {
     );
     let item: Item;
     if (k >= 0) {
+      this.deps.huDrop?.(this.items[k]!.plan.id);
       item = { g: this.items[k]!.g, plan, start: now, end: null, x: plan.x, y: plan.y };
       this.items[k] = item;
       this.recycled++;
@@ -178,6 +190,7 @@ export class PersistLayer {
       }
       if (!persistAlive(it.plan, elapsed, it.end)) {
         this.release(it.g);
+        this.deps.huDrop?.(it.plan.id);
         const last = this.items.pop()!;
         if (i < this.items.length) this.items[i] = last;
         continue;
@@ -203,6 +216,7 @@ export class PersistLayer {
     const spin = calm ? 0 : elapsed * 0.0009;
     const mineBoost = plan.mine ? 1.25 : 1;
     const r = plan.r;
+    const hu = plan.kind === "zone" && (this.deps.huOn?.(plan.id) ?? false);
     g.setVisible(true)
       .setPosition(it.x, it.y)
       .setDepth(plan.kind === "totem" ? it.y + PERSIST_TOTEM_DEPTH_OFFSET : PERSIST_GROUND_DEPTH)
@@ -211,7 +225,8 @@ export class PersistLayer {
     if (a > 0) {
       switch (plan.kind) {
         case "zone":
-          this.drawZone(g, plan, r, a, mineBoost, pulse, spin, lim.detail);
+          if (hu) this.drawHuRing(g, plan, r, a);
+          else this.drawZone(g, plan, r, a, mineBoost, pulse, spin, lim.detail);
           break;
         case "trap":
           this.drawTrap(g, plan, r, a, mineBoost, elapsed, calm);
@@ -226,6 +241,7 @@ export class PersistLayer {
       // Hoa văn trận (bản tự làm, #1829 M5): vẽ THÊM sau hình đang dùng, chỉ cho vùng và bẫy ĐÃ kích hoạt (bẫy chưa kích hoạt phải giữ mờ), ở bậc có chi tiết
       if (
         lim.detail &&
+        !hu &&
         (plan.kind === "zone" || (plan.kind === "trap" && persistArmed(plan, elapsed))) &&
         (this.deps.tuLam ?? fxTuLam)()
       )
@@ -269,6 +285,17 @@ export class PersistLayer {
       g.arc(0, 0, r, s, s + 0.5);
       g.strokePath();
     }
+  }
+
+  /** Vùng có sprite HU: chỉ vòng biên mảnh đúng bán kính thật (nền / sóng / cung quay do sprite lo). */
+  private drawHuRing(
+    g: Phaser.GameObjects.Graphics,
+    plan: PersistPlan,
+    r: number,
+    a: number,
+  ): void {
+    g.lineStyle(PERSIST_HU_RING_WIDTH, plan.tint, PERSIST_HU_RING_ALPHA * a);
+    g.strokeCircle(0, 0, r);
   }
 
   /** Bẫy: chưa kích hoạt thì vòng nét đứt mờ; kích hoạt rồi thì ký hiệu thoi sáng + vòng, chớp một lần lúc kích hoạt. */
