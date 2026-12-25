@@ -27,7 +27,7 @@
     "assets:merge-fix": "node scripts/merge-fix.mjs",
     "tr:dong-goi": "node scripts/tr-dong-goi.mjs",
     "npc:dong-goi": "node scripts/npc-dong-goi.mjs",
-    "ct:dong-goi": "node scripts/ct-dong-goi.mjs"
+    "ct:dong-goi": "tsx scripts/ct-dong-goi.mjs"
   },
   "dependencies": {
     "@capacitor/app": "8.1.2",

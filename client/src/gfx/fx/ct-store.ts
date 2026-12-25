@@ -6,7 +6,7 @@
  *  - Trần số tờ theo bậc (`CT_STORE_CAP_BY_TIER`) khớp `static.ctFx.capByTier` của `client/perf-budget.json` (`check:budget` cộng ca xấu nhất vào VRAM; `ct-store.test.ts` canh hai nơi khớp nhau).
  *  - `manifest.json` KHÔNG tin (tệp tĩnh nhưng có thể hỏng / cũ): mục sai bị bỏ, client giữ hình báo trước cũ cho chiêu đó (CT chỉ là phần hình lúc đòn nổ, vùng báo `warn` của máy chủ giữ nguyên).
  */
-import { HU_ID_RE, parseHuManifest, type HuSheetInfo } from "./hu-store";
+import { HU_ID_RE, parseHuManifest, type HuCat, type HuSheetInfo } from "./hu-store";
 
 /** Số tờ giữ tối đa theo bậc đồ hoạ. Tờ ~1,0-1,3 MB RGBA (lớn nhất 1,27 MB, bốn tờ lớn nhất 5,0 MB): Thấp 0 (giữ vẽ cũ, VRAM Thấp sát trần 48 MB), Vừa 4 (dư VRAM Vừa chỉ ~6 MB), Cao / Rất cao 12 (đủ trùm nhiều chiêu nhất: 7). */
 export const CT_STORE_CAP_BY_TIER = { low: 0, mid: 4, high: 12, ultra: 12 } as const;
@@ -27,6 +27,54 @@ export function ctSheetUrl(id: string): string | undefined {
 /** Khoá tra (trùm, chiêu). */
 export const ctKey = (boss: string, chieu: string): string => `${boss}/${chieu}`;
 
+/**
+ * Hình chiêu THẬT của máy chủ mà client cần để vẽ, ghi vào manifest lúc đóng gói (`ct-dong-goi.mjs` `hinhCua`): gói client CẮT trường chỉ-máy-chủ của `BOSSES` lúc dựng nên `BOSS_BY_KIND` ở client không còn
+ * `telegraphMs` và các số theo hình (`r`, `ttlMs`, `ms`, `gapMs`...) của chiêu (E2E Chrome thật bắt được: bán kính của hình chiêu là `undefined`). `t` = loại hình (`BossShape["t"]`), `tele` = báo trước (ms); `r` bán kính vùng (rơi tại chỗ, vũng, mưa;
+ * dịch chuyển: bán kính nổ); `ttlMs` vũng tồn tại; `ms` giáp kéo dài; `count`, `gapMs` số vòng và nhịp của mưa.
+ */
+export interface CtHinh {
+  t: string;
+  tele: number;
+  r?: number;
+  ttlMs?: number;
+  ms?: number;
+  count?: number;
+  gapMs?: number;
+}
+const HINH_T = new Set([
+  "circleAt",
+  "ring",
+  "cone",
+  "line",
+  "charge",
+  "rain",
+  "pull",
+  "pool",
+  "blink",
+  "summon",
+  "buff",
+  "heal",
+]);
+/** Số dương hữu hạn <= 1e6 hoặc `undefined`. */
+const posNum = (v: unknown): number | undefined =>
+  typeof v === "number" && Number.isFinite(v) && v > 0 && v <= 1_000_000 ? v : undefined;
+/** `undefined` khi thiếu / sai (tờ vẫn dùng được cho phần kho, nhưng lớp vẽ bỏ qua vì không biết hình chiêu). */
+export function parseCtHinh(raw: unknown): CtHinh | undefined {
+  if (raw === null || typeof raw !== "object" || Array.isArray(raw)) return undefined;
+  const r = raw as Record<string, unknown>;
+  if (typeof r.t !== "string" || !HINH_T.has(r.t)) return undefined;
+  const tele = posNum(r.tele);
+  if (tele === undefined) return undefined;
+  const h: CtHinh = { t: r.t, tele };
+  for (const k of ["r", "ttlMs", "ms", "count", "gapMs"] as const) {
+    if (r[k] === undefined) continue;
+    const v = posNum(r[k]);
+    if (v === undefined) return undefined; // có mà sai: bỏ cả `hinh`
+    h[k] = v;
+  }
+  return h;
+}
+
 /** Tờ trong manifest: dữ liệu `HuSheetInfo` + định danh chiêu + cách đặt hình. */
 export interface CtSheetInfo extends HuSheetInfo {
   /** `BossDef.kind` */
@@ -37,6 +85,8 @@ export interface CtSheetInfo extends HuSheetInfo {
   bam: boolean;
   /** Hệ số phóng khi vẽ (1 = nguyên cỡ; 2 = tờ vẽ NỬA cỡ cho chiêu tầm lớn, game phóng gấp đôi). */
   tiLe: number;
+  /** Hình chiêu thật của máy chủ (`CtHinh`); thiếu / sai thì `CtLayer` không vẽ chiêu này. */
+  hinh?: CtHinh;
 }
 export interface CtManifest {
   sheets: Record<string, CtSheetInfo>;
@@ -71,11 +121,20 @@ export function parseCtManifest(raw: unknown): CtManifest | undefined {
     const ds = byBoss.get(e.boss) ?? [];
     ds.push(id);
     byBoss.set(e.boss, ds);
-    sheets[id] = { ...info, boss: e.boss, chieu: e.chieu, bam: e.bam === true, tiLe };
+    const hinh = parseCtHinh((e as { hinh?: unknown }).hinh);
+    sheets[id] = {
+      ...info,
+      boss: e.boss,
+      chieu: e.chieu,
+      bam: e.bam === true,
+      tiLe,
+      ...(hinh ? { hinh } : {}),
+    };
   }
   return { sheets, byKey, byBoss };
 }
 
 /** Số byte RGBA của một tờ đã nạp (đối chiếu ngân sách VRAM). */
-export const ctLoadedBytes = (info: Pick<CtSheetInfo, "w" | "h" | "frames">): number =>
-  info.w * info.frames * info.h * 4;
+export const ctLoadedBytes = (
+  info: Pick<CtSheetInfo, "w" | "h" | "frames"> & { cat?: HuCat },
+): number => (info.cat ? info.cat.w * info.cat.h * 4 : info.w * info.frames * info.h * 4);
