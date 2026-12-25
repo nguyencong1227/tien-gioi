@@ -34,6 +34,21 @@ export type LayerImages = Readonly<Partial<Record<LayerName, LayerImage>>>;
 /** Bảng nhuộm của từng lớp (lớp vắng bảng = giữ màu quy ước). Hài cần bảng riêng (màu chính là màu hài), nên không dùng chung một bảng cho mọi lớp. */
 export type LayerPalettes = Readonly<Partial<Record<LayerName, DyePalette>>>;
 
+/**
+ * LỀ quanh khung nguồn khi ghép vào ô lớn hơn (px, ĐỐI XỨNG hai bên): lớp KIẾM vươn khỏi khung 40x52 ở động tác mới của gói v2 (tới trái 11, phải 9, trên 3, dưới 8 px) nên bị cắt thẳng ở mép ô.
+ * Đối xứng để lật hướng trái quanh tâm ô vẫn đúng, và tâm ô trùng tâm khung nguồn nên độ lệch sprite (`avatarOffsets`) không đổi. Ô đích rộng `w + 2x`, cao `h + 2y`.
+ */
+export interface CellPad {
+  x: number;
+  y: number;
+}
+export const NO_PAD: CellPad = { x: 0, y: 0 };
+/** Cỡ ô đích của khung nguồn `w x h` có lề `pad`. */
+export const paddedCell = (frame: { w: number; h: number }, pad: CellPad = NO_PAD) => ({
+  w: frame.w + 2 * pad.x,
+  h: frame.h + 2 * pad.y,
+});
+
 /** Bảy ô vị trí DÙNG LẠI mỗi khung (ghép chạy đồng bộ, không tái nhập nên an toàn): không cấp phát đối tượng mới trong vòng nóng. */
 const mkPlace = (): Placement => ({ sx: 0, sy: 0, w: 0, h: 0, dx: 0, dy: 0 });
 const PLACES: Record<LayerName, Placement> = {
@@ -291,6 +306,7 @@ function hatCovers(
 /**
  * Ghép MỘT khung nhân vật vào `dst` tại `(ox, oy)` (góc trên-trái của khung trong đích; vùng đích nên được xoá trước: ghép là chồng lớp, không xoá).
  * `dir` có thể là `left` (lật `right`). Trả `false` (không ghi gì) nếu hoạt ảnh / số khung / hướng không có trong bảng neo: người gọi giữ bản dựng sẵn.
+ * `pad` (mặc định không lề): khung nguồn đặt GIỮA một ô `w + 2x` x `h + 2y`, các lớp vươn ra ngoài khung (kiếm) vẫn được vẽ trong lề thay vì bị cắt; `(ox, oy)` là góc ô LỚN.
  */
 export function composeFrameInto(
   dst: RawImage,
@@ -302,6 +318,7 @@ export function composeFrameInto(
   dir: AvatarDir | Dir8,
   anim: string,
   frame: number,
+  pad: CellPad = NO_PAD,
 ): boolean {
   const { row: baked, flip: dirFlip } = bakedRowOf8(dir);
   const info = anchors.anims.get(anim);
@@ -354,10 +371,18 @@ export function composeFrameInto(
   const layers: LayerName[] = [...order];
   if (anchor.weapon.z === "front") layers.push("weapon");
   else layers.unshift("weapon");
+  // Có lề: dời chỗ đặt của MỌI lớp vào trong ô lớn (nguồn vẫn đọc theo lưới khung `fw x fh`), cửa sổ cắt là cả ô lớn
+  const cw = fw + 2 * pad.x;
+  const ch = fh + 2 * pad.y;
   for (const name of layers) {
     const img = images[name];
     if (!img) continue;
-    blit(dst, ox, oy, fw, fh, flip, img, places[name], lookupFor(palettes[name]));
+    const pl = places[name];
+    if (pad.x !== 0 || pad.y !== 0) {
+      pl.dx += pad.x;
+      pl.dy += pad.y;
+    }
+    blit(dst, ox, oy, cw, ch, flip, img, pl, lookupFor(palettes[name]));
   }
   return true;
 }
