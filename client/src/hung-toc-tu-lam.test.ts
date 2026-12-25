@@ -185,11 +185,15 @@ describe("Hùng tộc tự làm: khung chung (Q-61..67)", () => {
         ).toBe(true);
     },
   );
-  it("CHƯA vào game: không atlas nào có khung riêng của bảy loài", () => {
+  // gói `atlas-mot_*` là bản NHIỀU KHUNG đã duyệt (#2824), canh ở `dong-goi.test.ts`; bản hai nhịp (T) thì chưa
+  it("bản hai nhịp CHƯA vào game: ngoài gói nhiều khung, không atlas nào có khung riêng của bảy loài", () => {
     const packs = url("../public/packs/");
     const tep = [
       url("../public/assets/atlas.json"),
-      ...fs.readdirSync(packs).map((d) => path.join(packs, d, "atlas.json")),
+      ...fs
+        .readdirSync(packs)
+        .filter((d) => !d.startsWith("atlas-mot_"))
+        .map((d) => path.join(packs, d, "atlas.json")),
     ].filter((f) => fs.existsSync(f));
     for (const f of tep) {
       const a = JSON.parse(fs.readFileSync(f, "utf-8")) as { frames: Record<string, unknown> };
