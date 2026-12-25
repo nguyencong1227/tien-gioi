@@ -462,53 +462,12 @@ export const CHOANG_TP5 = {
 };
 export const CHOANG_TP5_MAU = { 11: [0x3a3052, 0x9a4a78], 12: [0x9c2434, 0xe8743a] };
 
+// Hình ở `hai-gon.mjs` (khuôn điểm ảnh, mục 106 điểm 6); bảng này chỉ giữ tên, mã và giới.
 export const HAI_TP5 = {
-  // đế toà sen: hàng cánh trắng ôm quanh bàn chân, mũi ngọc
-  16: {
-    ten: "Hài liên đài",
-    id: "boots_lien_dai",
-    cho: "nu",
-    co: 1.66,
-    no: 0.25,
-    vien: 1,
-    ve(L, S, J, { G, part }) {
-      const day = S.ground - 1;
-      const c = Math.round(G.ankle.x);
-      qua(L, [part], (x, y, p) => {
-        const h = day - y;
-        const i = du(x - c, 4);
-        if (h > (i === 0 ? 1 : i === 2 ? 3 : 2) || h < 0) return;
-        L.decal(x, y, i === 0 ? SUB : WHITE, p, i === 0 ? 1 : h === 0 ? 1 : 0);
-      });
-    },
-  },
-  // bàn chân thú: lông trắng ở cổ, ba vuốt ngà ở mũi
-  17: {
-    ten: "Thú trảo ngoa",
-    id: "boots_thu_trao",
-    cho: "chung",
-    co: 1.36,
-    no: 0.7,
-    vien: 1.6,
-    long: true,
-    ve(L, S, J, { G, part }) {
-      const day = S.ground - 1;
-      const [tx, ax] = [Math.round(G.toe.x), Math.round(G.ankle.x)];
-      const D = J.dir;
-      // vằn lông trên mu bàn chân
-      qua(L, [part], (x, y, p, r) => {
-        if (r === MAIN && du(x - ax + (day - y) * 2, 5) === 0 && day - y > 2)
-          L.decal(x, y, SUB, p, 2);
-      });
-      const y0 = Math.min(day - 1, Math.round(G.toe.y));
-      // vuốt đặt trong lòng hình: điểm ngoài cùng sẽ thành mực viền
-      const W = { w: [WHITE, 0] };
-      if (D === "right") dau(L, Math.floor(G.toe.x) - 4, y0 - 1, ["....w", "w.w.w"], W, [part]);
-      else if (D === "down") dau(L, tx - 2, y0 - 1, ["wwwww"], W, [part]);
-    },
-  },
+  16: { ten: "Hài liên đài", id: "boots_lien_dai", cho: "nu" },
+  17: { ten: "Thú trảo ngoa", id: "boots_thu_trao", cho: "chung" },
 };
-export const HAI_TP5_MAU = { 16: [0xe8a0b8, 0xc4527a], 17: [0x7a5638, 0x3e2a20] };
+export const HAI_TP5_MAU = { 16: [0xa8788a, 0x8a4c66], 17: [0x6c5038, 0x40302a] };
 
 export const MA_OUTFIT_TP5 = Object.keys(OUTFITS_TP5);
 export const MA_MU_TP5 = Object.keys(MU_TP5);

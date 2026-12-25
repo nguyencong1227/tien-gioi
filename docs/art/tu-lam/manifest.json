@@ -21200,12 +21200,16 @@
     "HAI-04": {
       "doi_tuong": "Hài: Hài da nhẹ (nam và nữ)",
       "nhom": "NV",
+      "hien_tai": {
+        "anh": "HAI-04/hien-tai.png",
+        "chu_thich": "bản v1 bị chê: bàn chân to, mũi sáng chìa hai bên"
+      },
       "phuong_an": [
         {
           "chu": "T",
-          "ten": "tự làm v1",
+          "ten": "vẽ lại, gọn",
           "anh": "HAI-04/T.png",
-          "chu_thich": "da mềm, ống thấp, cổ gập. Cắt phần chân 28x24: đi xuống 6, đi phải 6, chạy phải 6 (nữ), mặc áo vải ngắn",
+          "chu_thich": "da nâu trầm, cổ gập sáng, tất trắng dưới gấu áo. Cắt phần chân 28x24: đi xuống 6, đi phải 6, chạy phải 6 (nữ), mặc áo vải ngắn",
           "co_goc": [28, 24],
           "so_khung": 18,
           "ngay": "2026-12-25"
@@ -21215,12 +21219,16 @@
     "HAI-05": {
       "doi_tuong": "Hài: Hài phi vân (nam và nữ)",
       "nhom": "NV",
+      "hien_tai": {
+        "anh": "HAI-05/hien-tai.png",
+        "chu_thich": "bản v1 bị chê: bàn chân to, mũi sáng chìa hai bên"
+      },
       "phuong_an": [
         {
           "chu": "T",
-          "ten": "tự làm v1",
+          "ten": "vẽ lại, gọn",
           "anh": "HAI-05/T.png",
-          "chu_thich": "thêu vân mây, mũi vểnh. Cắt phần chân 28x24: đi xuống 6, đi phải 6, chạy phải 6 (nữ), mặc áo vải ngắn",
+          "chu_thich": "xanh than, vân mây ở mu, mũi hơi vểnh. Cắt phần chân 28x24: đi xuống 6, đi phải 6, chạy phải 6 (nữ), mặc áo vải ngắn",
           "co_goc": [28, 24],
           "so_khung": 18,
           "ngay": "2026-12-25"
@@ -21230,12 +21238,16 @@
     "HAI-06": {
       "doi_tuong": "Hài: Hài tuyết lí (nam và nữ)",
       "nhom": "NV",
+      "hien_tai": {
+        "anh": "HAI-06/hien-tai.png",
+        "chu_thich": "bản v1 bị chê: bàn chân to, mũi sáng chìa hai bên"
+      },
       "phuong_an": [
         {
           "chu": "T",
-          "ten": "tự làm v1",
+          "ten": "vẽ lại, gọn",
           "anh": "HAI-06/T.png",
-          "chu_thich": "cổ lông trắng dày. Cắt phần chân 28x24: đi xuống 6, đi phải 6, chạy phải 6 (nữ), mặc áo vải ngắn",
+          "chu_thich": "xanh xám, cổ lông trắng. Cắt phần chân 28x24: đi xuống 6, đi phải 6, chạy phải 6 (nữ), mặc áo vải ngắn",
           "co_goc": [28, 24],
           "so_khung": 18,
           "ngay": "2026-12-25"
@@ -21245,12 +21257,16 @@
     "HAI-07": {
       "doi_tuong": "Hài: Hài vải đế bằng (nam và nữ)",
       "nhom": "NV",
+      "hien_tai": {
+        "anh": "HAI-07/hien-tai.png",
+        "chu_thich": "bản v1 bị chê: bàn chân to, mũi sáng chìa hai bên"
+      },
       "phuong_an": [
         {
           "chu": "T",
-          "ten": "tự làm v1",
+          "ten": "vẽ lại, gọn",
           "anh": "HAI-07/T.png",
-          "chu_thich": "thân vải, đế trắng, cổ thấp. Cắt phần chân 28x24: đi xuống 6, đi phải 6, chạy phải 6 (nữ), mặc áo vải ngắn",
+          "chu_thich": "thân vải, đế trắng ngà. Cắt phần chân 28x24: đi xuống 6, đi phải 6, chạy phải 6 (nữ), mặc áo vải ngắn",
           "co_goc": [28, 24],
           "so_khung": 18,
           "ngay": "2026-12-25"
@@ -21260,10 +21276,14 @@
     "HAI-08": {
       "doi_tuong": "Hài: Giày cỏ bện (nam và nữ)",
       "nhom": "NV",
+      "hien_tai": {
+        "anh": "HAI-08/hien-tai.png",
+        "chu_thich": "bản v1 bị chê: bàn chân to, mũi sáng chìa hai bên"
+      },
       "phuong_an": [
         {
           "chu": "T",
-          "ten": "tự làm v1",
+          "ten": "vẽ lại, gọn",
           "anh": "HAI-08/T.png",
           "chu_thich": "sợi cỏ bện, quai chéo trên tất trắng. Cắt phần chân 28x24: đi xuống 6, đi phải 6, chạy phải 6 (nữ), mặc áo vải ngắn",
           "co_goc": [28, 24],
@@ -21275,10 +21295,14 @@
     "HAI-09": {
       "doi_tuong": "Hài: Ủng da hai đai (nam và nữ)",
       "nhom": "NV",
+      "hien_tai": {
+        "anh": "HAI-09/hien-tai.png",
+        "chu_thich": "bản v1 bị chê: bàn chân to, mũi sáng chìa hai bên"
+      },
       "phuong_an": [
         {
           "chu": "T",
-          "ten": "tự làm v1",
+          "ten": "vẽ lại, gọn",
           "anh": "HAI-09/T.png",
           "chu_thich": "ống cao, hai đai khoá ngang. Cắt phần chân 28x24: đi xuống 6, đi phải 6, chạy phải 6 (nữ), mặc áo vải ngắn",
           "co_goc": [28, 24],
@@ -22052,12 +22076,16 @@
     "HAI-10": {
       "doi_tuong": "Hài: Hài thêu hoa (nữ)",
       "nhom": "NV",
+      "hien_tai": {
+        "anh": "HAI-10/hien-tai.png",
+        "chu_thich": "bản v1 bị chê: bàn chân to, mũi sáng chìa hai bên"
+      },
       "phuong_an": [
         {
           "chu": "T",
-          "ten": "tự làm v1",
+          "ten": "vẽ lại, gọn",
           "anh": "HAI-10/T.png",
-          "chu_thich": "hài lụa mũi cong, hoa thêu ở mu. Cắt phần chân 28x24: đi xuống 6, đi phải 6, chạy phải 6, mặc áo vải ngắn",
+          "chu_thich": "lụa hồng trầm, một bông thêu ở mu, mũi cong. Cắt phần chân 28x24: đi xuống 6, đi phải 6, chạy phải 6, mặc áo vải ngắn",
           "co_goc": [28, 24],
           "so_khung": 18,
           "ngay": "2026-12-25"
@@ -22067,12 +22095,16 @@
     "HAI-11": {
       "doi_tuong": "Hài: Hài phi vũ (nam và nữ)",
       "nhom": "NV",
+      "hien_tai": {
+        "anh": "HAI-11/hien-tai.png",
+        "chu_thich": "bản v1 bị chê: bàn chân to, mũi sáng chìa hai bên"
+      },
       "phuong_an": [
         {
           "chu": "T",
-          "ten": "tự làm v1",
+          "ten": "vẽ lại, gọn",
           "anh": "HAI-11/T.png",
-          "chu_thich": "ống bó, đôi cánh trắng nhỏ ở cổ chân. Cắt phần chân 28x24: đi xuống 6, đi phải 6, chạy phải 6, mặc áo vải ngắn",
+          "chu_thich": "ống bó xanh, đôi cánh nhỏ ép sát cổ chân. Cắt phần chân 28x24: đi xuống 6, đi phải 6, chạy phải 6, mặc áo vải ngắn",
           "co_goc": [28, 24],
           "so_khung": 18,
           "ngay": "2026-12-25"
@@ -24891,10 +24923,14 @@
     "HAI-12": {
       "doi_tuong": "Hài: Guốc mộc (nam và nữ)",
       "nhom": "NV",
+      "hien_tai": {
+        "anh": "HAI-12/hien-tai.png",
+        "chu_thich": "bản v1 bị chê: bàn chân to, mũi sáng chìa hai bên"
+      },
       "phuong_an": [
         {
           "chu": "T",
-          "ten": "tự làm v1",
+          "ten": "vẽ lại, gọn",
           "anh": "HAI-12/T.png",
           "chu_thich": "guốc gỗ quai đỏ, tất trắng. Cắt phần chân 28x24: đi xuống 6, đi phải 6, chạy phải 6, mặc áo vải ngắn",
           "co_goc": [28, 24],
@@ -24906,12 +24942,16 @@
     "HAI-13": {
       "doi_tuong": "Hài: Thiết giáp chiến ngoa (nam và nữ)",
       "nhom": "NV",
+      "hien_tai": {
+        "anh": "HAI-13/hien-tai.png",
+        "chu_thich": "bản v1 bị chê: bàn chân to, mũi sáng chìa hai bên"
+      },
       "phuong_an": [
         {
           "chu": "T",
-          "ten": "tự làm v1",
+          "ten": "vẽ lại, gọn",
           "anh": "HAI-13/T.png",
-          "chu_thich": "ống sắt ba đốt, gờ và mũi bọc vàng. Cắt phần chân 28x24: đi xuống 6, đi phải 6, chạy phải 6, mặc áo vải ngắn",
+          "chu_thich": "ống sắt từng đốt, cổ và mũi bọc đồng. Cắt phần chân 28x24: đi xuống 6, đi phải 6, chạy phải 6, mặc áo vải ngắn",
           "co_goc": [28, 24],
           "so_khung": 18,
           "ngay": "2026-12-25"
@@ -27897,12 +27937,16 @@
     "HAI-14": {
       "doi_tuong": "Hài: Hài tua cầu (nữ)",
       "nhom": "NV",
+      "hien_tai": {
+        "anh": "HAI-14/hien-tai.png",
+        "chu_thich": "bản v1 bị chê: bàn chân to, mũi sáng chìa hai bên"
+      },
       "phuong_an": [
         {
           "chu": "T",
-          "ten": "tự làm v1",
+          "ten": "vẽ lại, gọn",
           "anh": "HAI-14/T.png",
-          "chu_thich": "hài lụa mũi cong đính bông tua trắng. Cắt phần chân 28x24: đi xuống 6, đi phải 6, chạy phải 6, mặc áo vải ngắn",
+          "chu_thich": "lụa mận, bông tua nhỏ ở mũi. Cắt phần chân 28x24: đi xuống 6, đi phải 6, chạy phải 6, mặc áo vải ngắn",
           "co_goc": [28, 24],
           "so_khung": 18,
           "ngay": "2026-12-25"
@@ -27912,12 +27956,16 @@
     "HAI-15": {
       "doi_tuong": "Hài: Liệt diễm ngoa (nam và nữ)",
       "nhom": "NV",
+      "hien_tai": {
+        "anh": "HAI-15/hien-tai.png",
+        "chu_thich": "bản v1 bị chê: bàn chân to, mũi sáng chìa hai bên"
+      },
       "phuong_an": [
         {
           "chu": "T",
-          "ten": "tự làm v1",
+          "ten": "vẽ lại, gọn",
           "anh": "HAI-15/T.png",
-          "chu_thich": "ủng sẫm, lửa liếm từ đế lên. Cắt phần chân 28x24: đi xuống 6, đi phải 6, chạy phải 6, mặc áo vải ngắn",
+          "chu_thich": "ủng sẫm, than hồng ở đế. Cắt phần chân 28x24: đi xuống 6, đi phải 6, chạy phải 6, mặc áo vải ngắn",
           "co_goc": [28, 24],
           "so_khung": 18,
           "ngay": "2026-12-25"
@@ -28437,10 +28485,14 @@
     "HAI-16": {
       "doi_tuong": "Hài: Hài liên đài (nữ)",
       "nhom": "NV",
+      "hien_tai": {
+        "anh": "HAI-16/hien-tai.png",
+        "chu_thich": "bản v1 bị chê: bàn chân to, mũi sáng chìa hai bên"
+      },
       "phuong_an": [
         {
           "chu": "T",
-          "ten": "tự làm v1",
+          "ten": "vẽ lại, gọn",
           "anh": "HAI-16/T.png",
           "chu_thich": "đế toà sen, cánh trắng ôm quanh bàn chân. Cắt phần chân 28x24: đi xuống 6, đi phải 6, chạy phải 6, mặc áo vải ngắn",
           "co_goc": [28, 24],
@@ -28452,10 +28504,14 @@
     "HAI-17": {
       "doi_tuong": "Hài: Thú trảo ngoa (nam và nữ)",
       "nhom": "NV",
+      "hien_tai": {
+        "anh": "HAI-17/hien-tai.png",
+        "chu_thich": "bản v1 bị chê: bàn chân to, mũi sáng chìa hai bên"
+      },
       "phuong_an": [
         {
           "chu": "T",
-          "ten": "tự làm v1",
+          "ten": "vẽ lại, gọn",
           "anh": "HAI-17/T.png",
           "chu_thich": "ủng chân thú, cổ lông trắng, ba vuốt ngà ở mũi. Cắt phần chân 28x24: đi xuống 6, đi phải 6, chạy phải 6, mặc áo vải ngắn",
           "co_goc": [28, 24],
