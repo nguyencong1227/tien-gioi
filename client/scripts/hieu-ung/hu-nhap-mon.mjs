@@ -137,7 +137,7 @@ function amHanQuyet(k) {
 }
 
 /** Một chiếc lá: tâm (x, y), hướng `g` (đầu nhọn), dài `L`, nửa rộng `W`, cong `b`. */
-function chiecLa(m, x, y, g, L, W, b, C, mo = 1) {
+export function chiecLa(m, x, y, g, L, W, b, C, mo = 1) {
   const [c, s] = [cos(g), sin(g)];
   m.to((px, py) => {
     const u = ((px - x) * c + (py - y) * s) / L + 0.5;

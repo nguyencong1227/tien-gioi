@@ -39,7 +39,9 @@ export function ghiTuLam(dir) {
     const { w, h, so_khung } = v;
     // mã mới đứng ngay sau mã liền trước nó, mã đã có giữ nguyên chỗ (không xếp lại cả tệp)
     if (!thuTu.includes(ma)) {
-      const truoc = thuTu.findLastIndex((m) => m.startsWith("HU-") && m < ma);
+      // so theo SỐ: so theo chữ thì HU-100 đứng trước HU-94
+      const so = (m) => Number(m.slice(3));
+      const truoc = thuTu.findLastIndex((m) => m.startsWith("HU-") && so(m) < so(ma));
       const sau = thuTu.findIndex((m) => m > ma);
       thuTu.splice(truoc >= 0 ? truoc + 1 : sau >= 0 ? sau : thuTu.length, 0, ma);
     }

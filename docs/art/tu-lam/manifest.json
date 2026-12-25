@@ -2308,6 +2308,96 @@
         }
       ]
     },
+    "HU-100": {
+      "doi_tuong": "Thanh Minh Phong Vũ (Phong, fan)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-100/T.png",
+          "chu_thich": "Thanh Minh Phong Vũ (Phong, fan): VẼ RIÊNG: ba luồng gió hoá ba chiếc lông hạc khổng lồ xoè như quạt múa, rồi khép lại thành cột xoáy cuốn vào giữa",
+          "co_goc": [134, 186],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HU-101": {
+      "doi_tuong": "Cửu U Hàn Ma Vực (Băng, zone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-101/T.png",
+          "chu_thich": "Cửu U Hàn Ma Vực (Băng, zone): VẼ RIÊNG, khung 2-5 lặp: vực băng đen trải ra, chín sừng băng quanh miệng, dưới mặt băng một gương mặt ma mở mắt nhìn lên",
+          "co_goc": [160, 152],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HU-102": {
+      "doi_tuong": "Khô Hồn Ấn Thân (Âm, cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-102/T.png",
+          "chu_thich": "Khô Hồn Ấn Thân (Âm, cone): VẼ RIÊNG: chưởng tro in lên ngực, màu sắc rút đi quanh dấu tay, sinh cơ xanh chảy về người đánh, thân còng tóc bạc rã tro",
+          "co_goc": [122, 146],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HU-103": {
+      "doi_tuong": "Cửu Tiêu Thần Lôi (Lôi, bolt)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-103/T.png",
+          "chu_thich": "Cửu Tiêu Thần Lôi (Lôi, bolt): VẼ RIÊNG, 4 khung bay + 5 khung trúng: lôi châu cuốn mây; trúng thì chín tầng mây lần lượt thủng, thần lôi vàng giáng, để lại dấu sét",
+          "co_goc": [120, 184],
+          "so_khung": 9,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HU-104": {
+      "doi_tuong": "Tử Trúc Phi Diệp (Mộc, fan)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-104/T.png",
+          "chu_thich": "Tử Trúc Phi Diệp (Mộc, fan): VẼ RIÊNG: bụi trúc tím uốn như cung rồi bật, năm lá trúc dài như kiếm bay xoè, để lại năm vết rạch rỉ nhựa tím không khép",
+          "co_goc": [134, 186],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HU-105": {
+      "doi_tuong": "Oán Hồn Xuy Phong (Vô sắc, cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-105/T.png",
+          "chu_thich": "Oán Hồn Xuy Phong (Vô sắc, cone): VẼ RIÊNG: bùa cháy trong tay, bảy oán hồn há miệng khóc lệ đen tuôn ra theo gió, cắn rồi để lại dấu răng rỉ oán khí",
+          "co_goc": [124, 172],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "KK-01": {
       "doi_tuong": "Kiếm khí (đòn Ngự Kiếm cơ bản)",
       "hien_tai": {
