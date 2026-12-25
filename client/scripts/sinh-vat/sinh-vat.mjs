@@ -1,6 +1,7 @@
 // SINH VẬT NỀN (#2901, QUYET_DINH_M3 mục 100.4): con vật nhỏ làm cảnh sống hơn, thuần hình (không va chạm, không phải quái). CHỜ DUYỆT: chỉ ra trang duyệt.
 // Mỗi loài một dải 8 khung 28x24 nhìn sang PHẢI: 4 khung NGHỈ + 4 khung ĐI (chạy, nhảy hoặc bay). Neo chân (14, 21); khung bay thì neo là bóng trên đất.
 // Vẽ bằng bản đồ điểm: mỗi chữ một màu của loài, `viền` tự thêm quanh hình. Tất định.
+// Màu ghi `[rgb, độ đục]` là phần trong suốt (cánh chuồn chuồn, bóng cá, bọt nước): không có viền.
 import { Surface } from "../avatar/surface.mjs";
 
 export const RONG = 28;
@@ -20,22 +21,18 @@ function dan(f, R, x, y, mau) {
     }),
   );
 }
-/** Một khung: dán các lớp `[bản đồ, x, y]` rồi viền ngoài 1 px màu `vien`. */
-function khung(lop, mau, vien) {
+/** Một khung: dán các lớp `[bản đồ, x, y]` rồi viền ngoài 1 px màu `vien`; `lung`: màu viền phía trên (thân tối cần tách khỏi đất tối). */
+function khung(lop, mau, vien, lung = vien) {
   const f = new Array(RONG * CAO).fill(null);
   for (const [R, x, y] of lop) dan(f, R, x, y, mau);
   const s = new Surface(RONG, CAO);
-  const dat = (i, c) => s.data.set([(c >> 16) & 255, (c >> 8) & 255, c & 255, 255], i * 4);
+  const dat = (i, c, a = 255) => s.data.set([(c >> 16) & 255, (c >> 8) & 255, c & 255, a], i * 4);
+  const dac = (i) => typeof f[i] === "number"; // điểm đặc: có viền
   f.forEach((c, i) => {
-    if (c !== null) return dat(i, c);
+    if (c !== null) return Array.isArray(c) ? dat(i, ...c) : dat(i, c);
     const x = i % RONG;
-    if (
-      (x > 0 && f[i - 1] !== null) ||
-      (x < RONG - 1 && f[i + 1] !== null) ||
-      (f[i - RONG] ?? null) !== null ||
-      (f[i + RONG] ?? null) !== null
-    )
-      dat(i, vien);
+    if ((x > 0 && dac(i - 1)) || (x < RONG - 1 && dac(i + 1)) || dac(i - RONG) || dac(i + RONG))
+      dat(i, dac(i + RONG) && !dac(i - RONG) ? lung : vien);
   });
   return s;
 }
@@ -292,8 +289,188 @@ const thanLan = (k) => {
   return lop;
 };
 
+// ── Chuồn chuồn ──
+const CC_THAN = ["..........hh.", "rrrrrrrrbbhkh", "........bb.h."];
+const CC_CHAN = [".l.l"];
+const CC_CANH = [
+  ["www.....", ".wwww.ww", "..wwwwww", "....wwww"],
+  ["wwwwww..", ".wwwwwww", "....wwww"],
+  ["wwwwwwww", "..wwwwww"],
+];
+const chuonChuon = (k) => {
+  const y = k < 4 ? 17 : [11, 10, 9, 10][k - 4];
+  const c = k < 4 ? [0, 1, 0, 2][k] : [0, 1, 2, 1][k - 4];
+  const lop = [
+    [CC_THAN, 7, y],
+    [CC_CANH[c], 9, y + 1 - CC_CANH[c].length],
+  ];
+  if (k < 4) lop.unshift([CC_CHAN, 14, 20]);
+  return lop;
+};
+
+// ── Cá quẫy ──
+const CA_BONG = [
+  ["....SSSSS...", "SS.SSSSSSSS.", ".SSSSSSSSSSS", "SS.SSSSSSSS.", "....SSSSS..."],
+  ["S...SSSSS...", "SSSSSSSSSSS.", ".SSSSSSSSSSS", "...SSSSSSSS.", "....SSSSS..."],
+  ["....SSSSS...", "...SSSSSSSS.", ".SSSSSSSSSSS", "SSSSSSSSSSS.", "S...SSSSS..."],
+];
+const CA_VOT = [
+  ".......bb..",
+  ".....bbbkb.",
+  "....bBBww..",
+  "...bBBww...",
+  "..s.bw.s...",
+  ".s.s..s.s..",
+  "sssssssss..",
+];
+const CA_CONG = ["....bbbbb...", "..bbBBBBbbb.", "bbBBwwwwwbkb", "bb.ww...wwb.", "b..........."];
+const CA_LAO = [
+  "bb.........",
+  "bbb........",
+  ".bBBb......",
+  "..bBBbb....",
+  "...wwBbb...",
+  "....wwbkb..",
+  "......wwb..",
+];
+const CA_BOT = ["..s..s..s..", "s..s.s.s..s", ".s.......s.", "sss.....sss", "..sssssss.."];
+const ca = (k) =>
+  [
+    [[CA_BONG[0], 8, 17]],
+    [[CA_BONG[1], 8, 17]],
+    [[CA_BONG[0], 8, 17]],
+    [[CA_BONG[2], 8, 17]],
+    [[CA_VOT, 7, 14]],
+    [[CA_CONG, 8, 6]],
+    [[CA_LAO, 10, 11]],
+    [[CA_BOT, 9, 16]],
+  ][k];
+
+// ── Hạc ──
+const HAC_THAN = [
+  "...........kk....",
+  "...........kk....",
+  "..........kk.....",
+  "....wwwwwwkk.....",
+  "..wwwwwwwwwk.....",
+  ".wwwwsswwwww.....",
+  "kkwwwssswwww.....",
+  "kkkkwwwwwww......",
+  ".kkk..www........",
+  "......l.l........",
+  "......l.l........",
+  "......l.l........",
+  ".....ll.ll.......",
+];
+const HAC_DAU = ["...........rr....", "..........wwKyyy.", "...........ww...."];
+const HAC_NGOANH = ["...........rr....", ".......yyyKww....", "...........ww...."];
+const HAC_CUI = [
+  "....wwwwww.......",
+  "..wwwwwwwwwk.....",
+  ".wwwwsswwwwkk....",
+  "kkwwwssswww.kk...",
+  "kkkkwwwwwww..kk..",
+  ".kkk..www....wwr.",
+  "......l.l....wKr.",
+  "......l.l.....yy.",
+  "......l.l......y.",
+  ".....ll.ll.......",
+];
+const HAC_BAY = [
+  "................rr...",
+  "...wwwwwwwwkkkkkwKyyy",
+  "llkkwwwwwwwww..kww...",
+  "....wwwwwww..........",
+];
+const HC_LEN = ["kk......", "kwk.....", "wwwk....", ".wwww...", "..wwwww."];
+const HC_NGANG = ["kkssssss", ".kkwwwww"];
+const HC_XUONG = ["...sssss", "..wwwww.", ".wwww...", "kkw.....", "k......."];
+const hac = (k) => {
+  if (k === 3) return [[HAC_CUI, 5, 11]];
+  if (k < 4)
+    return [
+      [HAC_THAN, 5, 8],
+      [k === 1 ? HAC_NGOANH : HAC_DAU, 5, 5],
+    ].map(([R, x, y], i) => [R, x, k === 2 && i === 1 ? y + 1 : y]);
+  const y = [11, 10, 9, 10][k - 4];
+  const c = [HC_LEN, HC_NGANG, HC_XUONG, HC_NGANG][k - 4];
+  return [
+    [HAC_BAY, 3, y],
+    [c, 7, y + [-4, 0, 2, 0][k - 4]],
+  ];
+};
+
+// ── Sóc ──
+const SOC_NGOI = [
+  ".ttt....e.e.",
+  "tTTTt...bbb.",
+  "tTTTt..bbkbb",
+  "tTTt...bbbbn",
+  "tTTt..bbwwb.",
+  "ttTt.bbbwo..",
+  ".tTtbbbwwo..",
+  ".ttTbbbbww..",
+  "..ttbbbbww..",
+  "...tbbbbbb..",
+  "....bb..bb..",
+];
+const SOC_GAM = [
+  "..ttt...e.e.",
+  ".tTTTt..bbb.",
+  "tTTTTt.bbkbb",
+  "tTTtt..bbbbo",
+  "tTTt..bbwboo",
+  "ttTt.bbbwbb.",
+  ".tTtbbbwww..",
+  ".ttTbbbbww..",
+  "..ttbbbbww..",
+  "...tbbbbbb..",
+  "....bb..bb..",
+];
+const SOC_NGHE = [
+  "ttt....e.e..",
+  "tTTt...bbb..",
+  "tTTTt.bbkbb.",
+  "tTTTt.bbbbn.",
+  ".tTt..bwwb..",
+  ".tTt.bbwwb..",
+  ".tTtbbbwwo..",
+  ".ttTbbbbww..",
+  "..ttbbbbww..",
+  "...tbbbbbb..",
+  "....bb..bb..",
+];
+const SOC_CO = [
+  ".tttt......",
+  "tTTTTt.e.e.",
+  "tTTtTtbbbb.",
+  ".tt.bbbbkbn",
+  "...bbbbbbb.",
+  "...bbwwbb..",
+  "....bb.bb..",
+];
+const SOC_DUOI = [
+  "tttt.......e.e.",
+  "tTTTtt....bbbb.",
+  ".tTTTTtbbbbbkbn",
+  "..ttttbbbbbbbb.",
+  ".....bbbwwwbb..",
+  "....bb......bb.",
+];
+const soc = (k) =>
+  [
+    [[SOC_NGOI, 8, 10]],
+    [[SOC_GAM, 8, 10]],
+    [[SOC_NGOI, 8, 10]],
+    [[SOC_NGHE, 8, 10]],
+    [[SOC_CO, 8, 14]],
+    [[SOC_DUOI, 6, 11]],
+    [[SOC_DUOI, 6, 9]],
+    [[SOC_CO, 8, 12]],
+  ][k];
+
 const NGAY = "2026-12-25";
-const loai = (ten, vung, ve, mau, vien, ms, di, chu_thich) => ({
+const loai = (ten, vung, ve, mau, vien, ms, di, chu_thich, lung) => ({
   ten,
   vung,
   w: RONG,
@@ -306,7 +483,7 @@ const loai = (ten, vung, ve, mau, vien, ms, di, chu_thich) => ({
     { ten: "nghỉ", khung: 4, ms: ms[0], lap: true },
     { ten: di, khung: 4, ms: ms[1], lap: true },
   ],
-  ve: (k) => khung(ve(k), mau, vien),
+  ve: (k) => khung(ve(k), mau, vien, lung),
 });
 
 /** Mã -> loài. `vung`: id bản đồ dự kiến có loài này. */
@@ -340,6 +517,7 @@ export const SINH_VAT = {
     [340, 100],
     "bay",
     "Quạ đen đứng, kêu, cúi mổ; giật mình thì vỗ cánh bay. Dự kiến ở Hắc Phong, Kiếm Trạch, Uy Vân.",
+    0x8c9cc4,
   ),
   "SV-04": loai(
     "Sinh vật nền: thỏ tuyết",
@@ -370,5 +548,69 @@ export const SINH_VAT = {
     [320, 70],
     "chạy",
     "Thằn lằn cát ngóc đầu, thè lưỡi; giật mình thì chạy vụt. Dự kiến ở U Hồn Điện, Ma Xà Hoang, Liệt Hổ Hoang.",
+  ),
+  "SV-07": loai(
+    "Sinh vật nền: chuồn chuồn",
+    ["trieu_khu", "kiem_trach", "ho_lam_hai"],
+    chuonChuon,
+    { r: 0xe04838, b: 0xa82c28, h: 0x6c2020, k: 0xf8e070, l: 0x3c1818, w: [0xe4f6ff, 190] },
+    0x481414,
+    [300, 60],
+    "bay",
+    "Chuồn chuồn ớt cánh trong, đậu rồi bay là là ven nước. Dự kiến ở Triều Khư, Kiếm Trạch, Hồ Lâm Hải.",
+  ),
+  "SV-08": loai(
+    "Sinh vật nền: cá quẫy",
+    ["lac_ha", "trieu_khu", "kiem_trach"],
+    ca,
+    {
+      b: 0x6c98b0,
+      B: 0x40687c,
+      w: 0xe8f4f4,
+      k: 0x101820,
+      s: [0xf0fcff, 225],
+      S: [0x0c2434, 105],
+    },
+    0x1c3444,
+    [240, 120],
+    "quẫy",
+    "Bóng cá lượn dưới mặt nước, thỉnh thoảng vọt lên rồi lặn, để lại vòng bọt. Dự kiến ở hồ của Lạc Hà, Triều Khư, Kiếm Trạch.",
+  ),
+  "SV-09": loai(
+    "Sinh vật nền: hạc",
+    ["linh_vien_son", "ho_lam_hai", "uy_van"],
+    hac,
+    {
+      w: 0xf4f6f8,
+      s: 0xccd6e4,
+      k: 0x343848,
+      K: 0x14161c,
+      r: 0xe04040,
+      y: 0xc8b478,
+      l: 0x5c5458,
+    },
+    0x3c4458,
+    [420, 130],
+    "bay",
+    "Hạc trắng đầu đỏ đứng ven nước, ngoảnh đầu, cúi mò; giật mình thì dang cánh bay. Dự kiến ở Linh Viên Sơn, Hồ Lâm Hải, Uy Vân.",
+  ),
+  "SV-10": loai(
+    "Sinh vật nền: sóc",
+    ["linh_vien_son", "lang_hoang", "ho_lam_hai"],
+    soc,
+    {
+      b: 0xc07038,
+      t: 0xa85428,
+      T: 0xe09850,
+      w: 0xfce8c8,
+      e: 0x8c4420,
+      k: 0x1c1008,
+      n: 0x3c1c10,
+      o: 0x7c5028,
+    },
+    0x4c2410,
+    [300, 80],
+    "chạy",
+    "Sóc đuôi xù ngồi ôm hạt dẻ, gặm, nghe ngóng; giật mình thì phóng đi. Dự kiến ở Linh Viên Sơn, Lang Hoang, Hồ Lâm Hải.",
   ),
 };

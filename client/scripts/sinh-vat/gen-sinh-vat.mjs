@@ -1,4 +1,4 @@
-/* global console, process */
+/* global Buffer, console, process */
 // Sinh vật nền (#2901) ra TRANG DUYỆT: `node client/scripts/sinh-vat/gen-sinh-vat.mjs --tu-lam [thư mục]` ghi `<mã>/T.png` + dòng manifest
 // (giữ nguyên mã khác, đúng thứ tự khoá). Không ghi vào thư mục tài sản của game.
 import fs from "node:fs";
@@ -55,15 +55,59 @@ export function ghiTuLam(dir) {
   fs.writeFileSync(file, `${text}\n`);
 }
 
+/** Tờ hình cho game: mỗi loài một hàng (thứ tự `SINH_VAT`), 8 khung + khung thứ 9 là bóng đất (loài bay dùng). */
+export function toGame() {
+  const ds = Object.values(SINH_VAT);
+  const { w, h, so_khung, neo } = ds[0];
+  const s = new Surface(w * (so_khung + 1), h * ds.length);
+  ds.forEach((v, j) => {
+    const d = dai(v);
+    for (let y = 0; y < h; y++)
+      s.data.set(d.data.subarray(y * d.w * 4, (y + 1) * d.w * 4), (j * h + y) * s.w * 4);
+    for (let y = -2; y <= 2; y++)
+      for (let x = -6; x <= 6; x++)
+        if ((x / 6.4) ** 2 + (y / 2.3) ** 2 <= 1)
+          s.data[((j * h + neo[1] - 1 + y) * s.w + w * so_khung + neo[0] + x) * 4 + 3] = 90;
+  });
+  return s;
+}
+
+/** Tệp TS nhúng tờ hình + bảng loài: chunk nạp lười của `client/src/gfx/critters/`, chỉ tải khi công tắc bật nên hình chưa duyệt không vào `client/public/`. */
+export function tepGame() {
+  const { w, h, so_khung, neo } = Object.values(SINH_VAT)[0];
+  const rows = Object.entries(SINH_VAT).map(
+    ([ma, v]) =>
+      `  { code: ${JSON.stringify(ma)}, maps: ${JSON.stringify(v.vung).replaceAll(",", ", ")}, idleMs: ${v.dong_tac[0].ms}, goMs: ${v.dong_tac[1].ms} },`,
+  );
+  return `// TỆP SINH TỰ ĐỘNG: node client/scripts/sinh-vat/gen-sinh-vat.mjs --game (đừng sửa tay; \`critters.test.ts\` canh khớp nguồn).
+// prettier-ignore
+export const CRITTER_ROWS = [
+${rows.join("\n")}
+] as const;
+
+export const CRITTER_SHEET = { w: ${w}, h: ${h}, cols: ${so_khung + 1}, shadow: ${so_khung}, ax: ${neo[0]}, ay: ${neo[1]} } as const;
+
+// prettier-ignore
+export const CRITTER_PNG = "data:image/png;base64,${Buffer.from(toGame().toPNG()).toString("base64")}";
+`;
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   const i = process.argv.indexOf("--tu-lam");
-  if (i < 0) {
-    console.error("Dùng: gen-sinh-vat.mjs --tu-lam [thư mục]");
+  const game = process.argv.includes("--game");
+  if (i < 0 && !game) {
+    console.error("Dùng: gen-sinh-vat.mjs --tu-lam [thư mục] | --game");
     process.exit(2);
   }
-  ghiTuLam(
-    path.resolve(
-      process.argv[i + 1] ?? fileURLToPath(new URL("../../../docs/art/tu-lam", import.meta.url)),
-    ),
-  );
+  if (game)
+    fs.writeFileSync(
+      fileURLToPath(new URL("../../src/gfx/critters/critter-sheet.ts", import.meta.url)),
+      tepGame(),
+    );
+  else
+    ghiTuLam(
+      path.resolve(
+        process.argv[i + 1] ?? fileURLToPath(new URL("../../../docs/art/tu-lam", import.meta.url)),
+      ),
+    );
 }
