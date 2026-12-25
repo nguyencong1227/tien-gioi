@@ -1679,6 +1679,21 @@ describe("NPC nhiều khung (#2864)", () => {
     expect([0, 1, 2, 7].map(dam)).toEqual([0, 0, 0, 0]);
     for (const f of [3, 4, 5]) expect(dam(f), `khung ${f}`).toBeGreaterThan(dam(f - 1));
     expect(dam(6)).toBeLessThan(dam(5));
+    // khung đuôi mờ nhất (3 và 6) vẫn đủ đục để ra đuôi có lông, và luôn có chóp trắng
+    for (const f of [3, 4, 5, 6]) {
+      const k = khung(the("NPC-58-DT"), NGHE0 + f);
+      const A: number[] = [];
+      let chop = 0;
+      for (let y = 18; y < 42; y++)
+        for (let x = 38; x < 53; x++) {
+          const i = (y * k.w + x) * 4;
+          if (k.data[i + 3]! > 90) A.push(k.data[i + 3]!);
+          if (k.data[i + 3]! > 150 && Math.min(k.data[i]!, k.data[i + 1]!, k.data[i + 2]!) > 240)
+            chop++;
+        }
+      expect(A.reduce((p, q) => p + q, 0) / A.length, `độ đục khung ${f}`).toBeGreaterThan(170);
+      expect(chop, `chóp trắng khung ${f}`).toBeGreaterThan(12);
+    }
   });
 
   it("NPC-59 rót trà: ấm đưa từ bên hông vào trước ngực, có dòng trà khi nghiêng, sau đó chén mới có trà", () => {
@@ -1688,6 +1703,27 @@ describe("NPC nhiều khung (#2864)", () => {
     expect(tam.map((f) => trao(f) > 0)).toEqual(tam.map((f) => f >= 3 && f <= 5));
     const tra = (f: number) => vung("NPC-59-DT", NGHE0 + f, [0xb87a2c], 5, 14).n;
     expect(tam.map((f) => tra(f) > 0)).toEqual(tam.map((f) => f >= 4));
+    // hơi trà bốc bên trái mặt: chỉ có từ lúc chén có trà, cao dần tới khung 6
+    const hoi = (f: number) => {
+      const k = khung(the("NPC-59-DT"), NGHE0 + f);
+      let n = 0;
+      for (let y = 4; y < 27; y++)
+        for (let x = 0; x < 8; x++) {
+          const i = (y * k.w + x) * 4;
+          if (k.data[i + 3]! > 130 && Math.min(k.data[i]!, k.data[i + 1]!, k.data[i + 2]!) > 235)
+            n++;
+        }
+      return n;
+    };
+    expect(tam.map((f) => hoi(f) > 5)).toEqual(tam.map((f) => f >= 4));
+    expect(hoi(5)).toBeGreaterThan(hoi(4) + 5);
+    expect(hoi(6)).toBeGreaterThan(hoi(5) + 5);
+    // dòng trà đủ to để thấy ở cỡ thật
+    for (const f of [3, 4, 5])
+      expect(
+        vung("NPC-59-DT", NGHE0 + f, [0xd89a3c, 0xffe8a0]).n,
+        `dòng trà khung ${f}`,
+      ).toBeGreaterThan(8);
   });
 
   it("NPC-60 đè rắn: rắn bò tới, chạc hạ từ trên cao xuống đúng con rắn, nhấc nó khỏi đất rồi hất đi", () => {
