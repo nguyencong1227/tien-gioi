@@ -18,6 +18,10 @@ import { CT_TAN_BANG } from "./ct-tan-bang.mjs";
 import { CT_VAN_KIEM } from "./ct-van-kiem.mjs";
 import { CT_HO_HOANG } from "./ct-ho-hoang.mjs";
 import { CT_YEU_HOANG } from "./ct-yeu-hoang.mjs";
+import { CT_HO_LY } from "./ct-ho-ly.mjs";
+import { CT_XA_MIEU } from "./ct-xa-mieu.mjs";
+import { CT_VIEN } from "./ct-vien.mjs";
+import { CT_BACH_HO } from "./ct-bach-ho.mjs";
 
 export const CT_RIENG = {
   ...CT_RAN,
@@ -38,4 +42,8 @@ export const CT_RIENG = {
   ...CT_TAN_BANG,
   ...CT_HO_HOANG,
   ...CT_YEU_HOANG,
+  ...CT_HO_LY,
+  ...CT_XA_MIEU,
+  ...CT_VIEN,
+  ...CT_BACH_HO,
 };
