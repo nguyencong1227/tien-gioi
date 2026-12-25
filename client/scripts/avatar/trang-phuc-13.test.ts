@@ -314,7 +314,10 @@ describe("áo choàng 27-28", () => {
       // vệt nham chảy suốt sườn và gãy khúc
       const nham = cua(nui, "SUB");
       expect(new Set(nham.map((q) => q[1])).size, `${g} nham`).toBeGreaterThanOrEqual(day(da) - dinh - 2); // prettier-ignore
-      expect(new Set(nham.map((q) => q[0])).size, `${g} nham gãy khúc`).toBeGreaterThanOrEqual(4);
+      const suon = nham.filter((q) => q[1] > dinh + 2); // dưới miệng núi
+      expect(new Set(suon.map((q) => q[0])).size, `${g} nham gãy khúc`).toBeGreaterThanOrEqual(4);
+      for (const y of new Set(suon.map((q) => q[1])))
+        expect(suon.filter((q) => q[1] === y).length, `${g} nham mảnh, hàng ${y}`).toBeLessThanOrEqual(3); // prettier-ignore
       // khói bốc từ miệng, dạt sang một bên; hai bên núi còn nền trời
       const khoi2 = cua(nui, "WHITE");
       expect(khoi2.length, `${g} khói`).toBeGreaterThanOrEqual(8);
