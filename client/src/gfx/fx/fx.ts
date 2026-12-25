@@ -44,9 +44,25 @@ export interface FxStats {
   floatsCreated: number;
 }
 
+/** Hình thay thế của một công thức (vd hạt thời tiết tự làm): texture riêng, vẫn qua đúng ngân sách như mọi công thức. */
+export interface FxSkin {
+  texture: string;
+  /** Tên khung trong `texture` (thay cho `particles.frames`). */
+  frames: readonly string[];
+  /** Công thức phát thay (id phải KHÁC công thức gốc: mỗi id một emitter). */
+  recipe: FxRecipe;
+  /** Góc xoay trong đời hạt (độ), mỗi hạt một chiều và một góc đầu. */
+  spin?: number;
+  /** Độ sâu vẽ cố định; thiếu = như mọi hiệu ứng. */
+  depth?: number;
+}
+
 export interface FxSystem {
   /** Phát công thức tại toạ độ THẾ GIỚI; trả về false nếu bị bỏ (hết ngân sách / không biết công thức). */
   play(id: string, x: number, y: number, opts?: FxOpts): boolean;
+  /** Gắn hình thay thế cho công thức `id`; `id` chưa đăng ký thì thành công thức mới chỉ của hệ này. */
+  skin(id: string, skin: FxSkin): void;
+  hasSkin(id: string): boolean;
   /** Chữ bay (số sát thương...). `color` 0xRRGGBB, `size` px thế giới. */
   floatNumber(
     text: string,
@@ -73,10 +89,11 @@ const DEG = 180 / Math.PI;
 function buildEmitterConfig(
   r: FxRecipe,
   zone?: ZoneSource,
+  skin?: FxSkin,
 ): Phaser.Types.GameObjects.Particles.ParticleEmitterConfig {
   const p = r.particles!;
   const cfg: Phaser.Types.GameObjects.Particles.ParticleEmitterConfig = {
-    frame: [...p.frames],
+    frame: [...(skin?.frames ?? p.frames)],
     emitting: false,
     lifespan: { min: p.lifespan.min, max: p.lifespan.max },
     speed: { min: p.speed.min, max: p.speed.max },
@@ -86,6 +103,12 @@ function buildEmitterConfig(
     gravityY: p.gravityY ?? 0,
     tint: p.tint ?? 0xffffff,
   };
+  if (skin?.spin) {
+    const { spin } = skin;
+    // góc đầu và chiều xoay lấy từ tuổi thọ ngẫu nhiên của chính hạt: không phụ thuộc tốc độ khung hình
+    const at = (life: number, t: number) => ((life * 97) % 360) + (life % 2 < 1 ? spin : -spin) * t;
+    cfg.rotate = { onEmit: () => 0, onUpdate: (q, _k, t) => at(q.life, t) };
+  }
   if (p.angle) cfg.angle = { min: p.angle.min, max: p.angle.max };
   if (zone) cfg.emitZone = { type: "random", source: zone, quantity: 1 };
   return cfg;
@@ -105,7 +128,8 @@ export function createFxSystem(scene: Phaser.Scene, deps: FxDeps): FxSystem {
 
   const emitters = new Map<string, Phaser.GameObjects.Particles.ParticleEmitter>();
   const zones = new Map<string, ZoneSource>();
-  const emitterFor = (r: FxRecipe): Phaser.GameObjects.Particles.ParticleEmitter => {
+  const skins = new Map<string, FxSkin>();
+  const emitterFor = (r: FxRecipe, skin?: FxSkin): Phaser.GameObjects.Particles.ParticleEmitter => {
     let e = emitters.get(r.id);
     if (!e) {
       let zone: ZoneSource | undefined;
@@ -113,7 +137,12 @@ export function createFxSystem(scene: Phaser.Scene, deps: FxDeps): FxSystem {
         zone = makeZoneSource(r.particles.zone.w, r.particles.zone.h);
         zones.set(r.id, zone);
       }
-      e = scene.add.particles(0, 0, FX_ATLAS_KEY, buildEmitterConfig(r, zone));
+      e = scene.add.particles(
+        0,
+        0,
+        skin?.texture ?? FX_ATLAS_KEY,
+        buildEmitterConfig(r, zone, skin),
+      );
       emitters.set(r.id, e);
     }
     return e;
@@ -161,7 +190,8 @@ export function createFxSystem(scene: Phaser.Scene, deps: FxDeps): FxSystem {
     play(id, x, y, opts) {
       if (destroyed) return false;
       // bản tự làm của vài công thức sau công tắc `?fx=tulam` (mặc định TẮT: đúng `getRecipe`), #1829 M4
-      const r = recipeFor(id, fxTuLam());
+      const skin = skins.get(id);
+      const r = skin?.recipe ?? recipeFor(id, fxTuLam());
       if (!r) return false;
       const prof = deps.getProfile();
       const priority = opts?.priority ?? r.priority;
@@ -171,8 +201,8 @@ export function createFxSystem(scene: Phaser.Scene, deps: FxDeps): FxSystem {
         const scale = prof.reducedMotion ? REDUCED_MOTION_PARTICLE_FACTOR : 1;
         const cost = recipeCost(r, scale);
         if (budget.tryAcquire(cost, priority)) {
-          const e = emitterFor(r);
-          e.setDepth(fxLayerDepth(deps.depth(), r.particles.blend));
+          const e = emitterFor(r, skin);
+          e.setDepth(skin?.depth ?? fxLayerDepth(deps.depth(), r.particles.blend));
           if (opts?.angle !== undefined) {
             const deg = opts.angle * DEG;
             e.setEmitterAngle({ min: deg - 20, max: deg + 20 });
@@ -203,6 +233,12 @@ export function createFxSystem(scene: Phaser.Scene, deps: FxDeps): FxSystem {
       }
       return played;
     },
+
+    skin(id, skin) {
+      if (!destroyed) skins.set(id, skin);
+    },
+
+    hasSkin: (id) => skins.has(id),
 
     floatNumber(text, x, y, o) {
       if (destroyed) return false;

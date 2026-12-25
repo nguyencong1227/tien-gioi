@@ -65,7 +65,8 @@ export class CritterLayer {
       c.step(now, dt, px, py);
       const vis = c.alpha > 0.02;
       im.setVisible(vis);
-      shadow.setVisible(vis && c.z > 1);
+      const shade = c.z > 1 || c.shade;
+      shadow.setVisible(vis && shade);
       if (!vis) continue;
       const row = c.home.row * CRITTER_SHEET.cols;
       im.setPosition(Math.round(c.x), Math.round(c.y - c.z))
@@ -73,7 +74,7 @@ export class CritterLayer {
         .setFlipX(c.left)
         .setAlpha(c.alpha)
         .setDepth(c.y + c.z);
-      if (c.z > 1)
+      if (shade)
         shadow
           .setPosition(Math.round(c.x), Math.round(c.y))
           .setAlpha(c.alpha)
