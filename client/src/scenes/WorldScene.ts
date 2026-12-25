@@ -303,6 +303,7 @@ import { avatar8On, avatarLayersOn } from "../gfx/avatar/avatar-flag";
 import { isCosShopNpc } from "../cosshop-npc";
 import { isSalonNpc } from "../salon-npc";
 import { AvatarSystem } from "../gfx/avatar/avatar-system";
+import { frameShiftInto, type FrameShift } from "../gfx/avatar/anchors";
 import { sharedLayerStore } from "../gfx/avatar/shared-store";
 import { decodePngUrl, fetchJsonUrl } from "../gfx/avatar/layer-store";
 import { AVATAR_ART_L0 } from "../gfx/avatar/look-assets";
@@ -584,6 +585,11 @@ interface Entity {
   spriteBaseY?: number;
   tweenPhase?: number;
   tweenActive?: boolean;
+  /** Độ dời hình theo khung của gói v2 (`doi`, `frameShiftInto`) ĐANG áp lên sprite (x, y) và bóng (x, y), px: mỗi khung chỉ áp phần chênh; hết động tác thì về 0 đúng một lần. */
+  doiX?: number;
+  doiY?: number;
+  doiBX?: number;
+  doiBY?: number;
   /** Bậc ánh đỏ cam đang áp lên sprite trùm khi vận chiêu (0 = không; `boss-cast-anim.ts`), để chỉ gọi `setTint` khi đổi bậc */
   bossGlow?: number;
   /** Quái đang gồng đòn tới lúc này (`time.now`, #2938): không để cây che. */
@@ -5306,6 +5312,8 @@ export class WorldScene extends Phaser.Scene {
         if (e.sprite.anims.currentAnim?.key !== f.anim.key) e.sprite.play(f.anim.key, true);
         e.sprite.setFlipX(f.anim.flip);
         // vệt theo ĐÚNG hoạt ảnh thân đang phát (gói thiếu thân niệm chiêu thì thân lùi về `slash`, vệt cũng vậy)
+        // dời hình theo khung (`doi`: lao tới, nhảy) TRƯỚC vệt: vệt đặt theo vị trí sprite đã dời nên bám theo thân
+        this.syncFrameShift(e, f.state ?? avState, av.dir);
         this.syncFxTrail(e, who === "me", f.state ?? avState, dir, av.dir);
         return;
       }
@@ -5359,7 +5367,7 @@ export class WorldScene extends Phaser.Scene {
     let ready: VetReady | null = null;
     let dx = 0;
     let dy = 0;
-    const va = idx >= 0 && e.avatarLook ? this.avatar?.trailAnchors(e.avatarLook) : null;
+    const va = idx >= 0 && e.avatarLook ? this.avatar?.v2Anchors(e.avatarLook) : null;
     if (va) {
       const v = vetFrameV2({ old: store, plain: this.vetStore }, va, dirAv, state, idx);
       if (v) {
@@ -5428,6 +5436,45 @@ export class WorldScene extends Phaser.Scene {
     this.fxShown.add(e);
   }
 
+  /** Chỗ nhận độ dời khung đang tính (một đối tượng dùng lại: vòng nóng không cấp object). */
+  private readonly shiftScratch: FrameShift = { x: 0, y: 0, lift: 0, bongX: 0, bongY: 0 };
+
+  /**
+   * Dời HÌNH theo khung của gói v2 (`doi` của bảng neo: chém lao tới, đâm phóng người, bậc cao nhảy lên): sprite lệch `(x, y - cao)`, bóng lệch `(dx + can, dy)` và KHÔNG theo `cao` nên người
+   * rời đất còn bóng ở lại mặt đất. Chỉ là hình: vị trí thật, ô trúng đòn, nhãn / thanh máu không đổi. Giảm chuyển động hoặc gói bản 1 / khung không có `doi` thì về 0.
+   */
+  private syncFrameShift(e: Entity, state: string, dirAv: AvatarDir | Dir8) {
+    const idx = (e.sprite.anims.currentFrame?.index ?? 0) - 1; // chỉ số khung Phaser tính từ 1
+    const a = idx >= 0 && e.avatarLook ? this.avatar?.v2Anchors(e.avatarLook) : null;
+    const s = this.shiftScratch;
+    if (a && !getQuality().reducedMotion) frameShiftInto(s, a, dirAv, state, idx);
+    else s.x = s.y = s.bongX = s.bongY = 0;
+    this.applyFrameShift(e, s.x, s.y, s.bongX, s.bongY);
+  }
+
+  /** Áp độ dời mới lên sprite và bóng bằng PHẦN CHÊNH so với lần trước (đường khác như `stepTween` ghi `y` tuyệt đối đã cộng `doiY`). */
+  private applyFrameShift(e: Entity, x: number, y: number, bx: number, by: number) {
+    const px = e.doiX ?? 0;
+    const py = e.doiY ?? 0;
+    const pbx = e.doiBX ?? 0;
+    const pby = e.doiBY ?? 0;
+    if (x === px && y === py && bx === pbx && by === pby) return;
+    e.sprite.x += x - px;
+    e.sprite.y += y - py;
+    if (e.shadow) {
+      e.shadow.x += bx - pbx;
+      e.shadow.y += by - pby;
+    }
+    e.doiX = x;
+    e.doiY = y;
+    e.doiBX = bx;
+    e.doiBY = by;
+  }
+
+  private resetFrameShift(e: Entity) {
+    if (e.doiX || e.doiY || e.doiBX || e.doiBY) this.applyFrameShift(e, 0, 0, 0, 0);
+  }
+
   private hideFxTrail(e: Entity) {
     if (e.fxTrail?.visible) e.fxTrail.setVisible(false);
     this.fxShown.delete(e);
@@ -5437,6 +5484,7 @@ export class WorldScene extends Phaser.Scene {
   private setAvatarShown(e: Entity, on: boolean) {
     if ((e.avatarShown === true) === on) return;
     e.avatarShown = on;
+    if (!on) this.resetFrameShift(e); // bản dựng sẵn không có `doi`: trả sprite / bóng về chỗ cũ
     const p = e.pid === undefined ? undefined : this.state.players.get(e.pid);
     if (!p) return;
     e.lastEquipKey = undefined;
@@ -6169,7 +6217,7 @@ export class WorldScene extends Phaser.Scene {
       e.tweenActive = false;
     } else e.tweenActive = true;
     e.sprite.setScale(t.sx, t.sy);
-    e.sprite.y = (e.spriteBaseY ?? 0) + t.dy + footPlant(e.sprite.height, t.sy);
+    e.sprite.y = (e.spriteBaseY ?? 0) + t.dy + footPlant(e.sprite.height, t.sy) + (e.doiY ?? 0);
   }
 
   /** Đã bao lâu kể từ lúc người chơi bắt đầu bị đánh (tween), -1 nếu không (mốc 0 = chưa từng, không tính từ đầu cảnh). */

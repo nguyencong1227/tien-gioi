@@ -186,7 +186,7 @@ describe("y phục 71-74", () => {
         expect(mat74.length, nhan).toBeGreaterThanOrEqual(1);
         const taiVoi = rong.get(mat74[0]![1])!;
         expect(taiVoi, nhan).toBeGreaterThanOrEqual(hep ? 6 : 9);
-        const voiDuoi = rong.get(day(than) - 1)!;
+        const voiDuoi = rong.get(day(than) - 2)!; /* trên khúc vòi cuộn */
         expect(voiDuoi, `${nhan}: vòi`).toBeLessThanOrEqual(hep ? taiVoi - 2 : taiVoi / 2);
         expect(day(than) - mat74[0]![1], nhan).toBeGreaterThanOrEqual(8);
         const nga = cua(voi, "GOLD").filter((q) => q[1] > mat74[0]![1]);

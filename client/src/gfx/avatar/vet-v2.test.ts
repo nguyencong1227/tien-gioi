@@ -340,6 +340,32 @@ describe("vet-v2: vetFrameV2 chọn ô vệt theo `vet` của khung", () => {
     expect([thrust.dx, thrust.dy]).toEqual([-2, 8]);
   });
 
+  it("cùng khung + cùng tờ đã nạp + cùng chiều lật trả ĐÚNG một đối tượng (vòng nóng không cấp object); khác chiều lật hoặc khác khung thì khác; kết quả vẫn đúng giá trị", async () => {
+    const a = parsed(rawAnchors());
+    const stores = { plain: await loadedPlain(), old: await loadedOld() };
+    // tờ mới
+    const r1 = vetFrameV2(stores, a, "down_right", "slash", 3)!;
+    expect(vetFrameV2(stores, a, "down_right", "slash", 3)).toBe(r1);
+    const l1 = vetFrameV2(stores, a, "down_left", "slash", 3)!;
+    expect(l1).not.toBe(r1);
+    expect(vetFrameV2(stores, a, "down_left", "slash", 3)).toBe(l1);
+    expect([r1.dx, l1.dx]).toEqual([-2, 2]);
+    expect(vetFrameV2(stores, a, "down_right", "slash", 4)).not.toBe(r1);
+    // tờ cũ
+    const o1 = vetFrameV2(stores, a, "right", "slash", 3)!;
+    expect(vetFrameV2(stores, a, "right", "slash", 3)).toBe(o1);
+    const ol = vetFrameV2(stores, a, "left", "slash", 3)!;
+    expect(ol).not.toBe(o1);
+    expect(ol.draw.flipX).toBe(true);
+    expect(o1.draw.flipX).toBe(false);
+    // kho nạp lại (tờ mới là đối tượng khác): dựng lại, không trả bản cũ của kho trước
+    const stores2 = { plain: await loadedPlain() };
+    const r2 = vetFrameV2(stores2, a, "down_right", "slash", 3)!;
+    expect(r2).not.toBe(r1);
+    expect(r2.draw).toEqual(r1.draw);
+    expect(r2.ready).not.toBe(r1.ready);
+  });
+
   it("khung không khai vệt, tờ chưa nạp, thiếu kho, cột ngoài tờ, tờ cũ ở hướng chéo, tờ lạ: đều null (không ném)", async () => {
     const a = parsed(rawAnchors());
     const stores = { plain: await loadedPlain(), old: await loadedOld() };

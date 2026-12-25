@@ -6,6 +6,7 @@
 
 ### Người chơi
 - **Gói nhân vật tám hướng: đòn đánh và niệm chiêu cũng quay chéo, vệt chém đi đúng khung (B, #2987 mục 4):** khi bật `?avatar8=1`, nhân vật ra đòn theo cả tám hướng thay vì ép về bốn; vệt chém / đâm / bổ / giơ tay lấy theo từng khung của gói mới, gồm tờ vệt chéo và vệt chém lên. Mặc định vẫn tắt, gói hiện tại không đổi.
+- **Gói nhân vật tám hướng: người lao tới / nhảy lên theo từng khung của đòn (B, #2987 mục 4):** khi bật `?avatar8=1`, chém lao tới trước vài điểm, đâm phóng người, chiêu bậc cao nhảy lên (bóng ở lại mặt đất), vệt chiêu bám theo thân. Mặc định vẫn tắt, gói hiện tại không đổi.
 - **Chiêu cao bậc có hoa văn trận dưới chân (A, #2842):** chiêu học từ Hóa Thần trở lên hiện trận pháp theo hệ quanh người dùng; chỉ ở mức đồ hoạ Cao trở lên.
 - **Chiêu bậc cao nhất có vòng đáp đòn thứ hai (A, #2842):** chiêu học từ Hợp Thể trở lên bung thêm vòng hoạ tiết theo hệ ở chỗ trúng; chỉ ở mức đồ hoạ Cao trở lên.
 - **Chiêu cảnh giới cao có quầng sáng và vành dưới chân (A, #2842):** chiêu học từ Trúc Cơ trở lên toả quầng theo màu của hệ, từ Kim Đan thêm vành nở ra, chiêu luyện từ tầng 4 thêm một vành ngoài. Bậc Thấp giữ quầng. Chiêu của mình từ Hóa Thần còn chớp sáng ở chỗ trúng. Hình chiêu từ Kim Đan trở lên kéo theo dư ảnh mờ.
@@ -106,6 +107,7 @@
 - **Ngoại hình lô mười ba, chờ duyệt (I, #2830; người chơi CHƯA thấy đổi):** bốn kiểu tóc (gạc hươu, trúc diệp, phượng quan, tai thỏ), bốn mặt (mặt nạ thép, ngủ gật, âm dương, kiếm ấn), bốn phụ kiện (tiền bay, chó con, diều én, mây mưa), bốn vũ khí (cần câu, chảo sắt, nhân sâm, cưa cá mập). Thẻ `TOC-69..72`, `MAT-67..70`, `PK-51..54`, `VK-56..59`.
 - Trang phục đợt mười ba **chờ duyệt**, chưa vào gói game (#2831): y phục YP-67..70 (lò đan, liễu én, sứa, sóc), mũ MU-43..45 (rùa con, dâu tây, chim cánh cụt), áo choàng AC-27..28 (núi lửa, thiên nga); tất cả vẽ bằng mã, đủ góc chéo.
 - Trang phục đợt mười bốn **chờ duyệt**, chưa vào gói game (#2831): y phục YP-71..74 (lầu các, thỏ trăng, cua, voi trắng), mũ MU-46..48 (ong mật, bánh kem, cú mèo), áo choàng AC-29..30 (mặt quỷ, quạt xếp); vẽ lại kính đen MAT-71 cho ra kính.
+- **Ngoại hình lô mười lăm, chờ duyệt (I, #2830; người chơi CHƯA thấy đổi):** bốn kiểu tóc (sừng trâu, ba kiếm, băng tinh, xiên bánh trôi), bốn mặt (kinh ngạc, râu bạc, khóc ròng, mặt nạ dưỡng da), bốn phụ kiện (rồng con, vòng lửa, rương báu, bong bóng), bốn vũ khí (búa gỗ, cà rốt, trống bỏi, kẹo bông). Thẻ `TOC-77..80`, `MAT-75..78`, `PK-59..62`, `VK-64..67`.
 - **Sáu thẻ đợt mười ba vẽ lại cho rõ hơn, chờ duyệt (I, #2830; người chơi CHƯA thấy đổi):** `TOC-71` thành chim phượng có đầu, mào và đuôi lông dài; `MAT-67` mặt nạ thép viền vàng, không còn giống râu; `VK-59` cưa cá mập ba răng to ở một mép. Cùng lượt: `AC-27` núi lửa nổi rõ trên trời chiều (trước giống đống lửa trại), `YP-68` nâng con én lên cao, `MU-43` thêm mõm rùa.
 
 ## [0.7.3] — 25/12/2026: cảnh quan và địa hình tự nhiên cho mọi bản đồ, hình chiêu vẽ riêng, Tiệm Phục Sức

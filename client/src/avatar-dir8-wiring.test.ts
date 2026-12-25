@@ -32,11 +32,11 @@ describe("canh nối mã: hướng tám phía của hình ghép ở WorldScene.t
     expect(frame).not.toMatch(/^\s*dir,$/m);
   });
 
-  it("`avatar.frame` và vệt gói v2 dùng hướng tám phía (`av.dir`); vệt gói bản 1 và bản dựng sẵn vẫn đọc `dir` bốn phía (gói bản 1 không đổi)", () => {
+  it("`avatar.frame`, độ dời khung và vệt gói v2 dùng hướng tám phía (`av.dir`); vệt gói bản 1 và bản dựng sẵn vẫn đọc `dir` bốn phía (gói bản 1 không đổi)", () => {
     const fn = body("private updatePlayerAnim(", "private setAvatarShown(");
     expect(fn).toContain('this.syncFxTrail(e, who === "me", f.state ?? avState, dir, av.dir);');
     expect(fn).toContain("playerAnimKey(prefix, state, dir)");
-    expect(fn.match(/\bav\.dir\b(?!8)/g)?.length).toBe(2); // `avatar.frame` và `syncFxTrail`; `av.dir8` là hướng lưu, không tính
+    expect(fn.match(/\bav\.dir\b(?!8)/g)?.length).toBe(3); // `avatar.frame`, `syncFrameShift` và `syncFxTrail`; `av.dir8` là hướng lưu, không tính
   });
   it("gói tám hướng chỉ bật bằng cờ `?avatar8=1` (mặc định tắt): cảnh truyền `v2` cho `AvatarSystem` theo `avatar8On()`", () => {
     expect(scene).toContain(
