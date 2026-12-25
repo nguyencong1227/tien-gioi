@@ -201,3 +201,15 @@ Dữ liệu `shared/` đi vào gói khởi động nên mỗi bản đồ / bả
 **Đã đo mà KHÔNG dùng:** bỏ riêng Arcade Physics nhưng giữ mọi phân hệ, dựng từ `src` = 290,6 kB (to hơn bản `.min.js` 285,2 vì lớp bọc CommonJS), nên phải chọn lọc. Cắt thêm dữ liệu chỉ máy chủ (mục 6.2) còn dưới 1 KiB.
 
 **Rủi ro và cái canh:** thiếu một phân hệ thì dev vẫn chạy mà bản build hỏng. `client/build/phaser-slim.test.ts` đỏ khi `client/src` dùng `add.X` / `make.X` / `load.X` / `Phaser.X` chưa có trong tệp vào; kịch bản E2E phục vụ `client/dist` nên chạy chính bản rút gọn. Phương thức gọi trên đối tượng (không qua các dạng trên) thì test không thấy: thêm kiểu đối tượng mới phải kiểm bản build.
+
+## 10. 26/12/2026 (L, #3096): bỏ thêm phần thừa của Phaser, tổng MÃ 579,63 -> 564,13 KiB
+
+Đo bằng `npm run build -w client && npm run check:budget -w client`, cùng `main` `4f1c57c85`:
+
+| Bước | Tổng mã (trần 584) |
+| --- | ---: |
+| Trước | 579,63 |
+| Bỏ `input/keyboard` và `input/gamepad` (phím đi qua DOM ở `move-keys.ts`, không dùng tay cầm) | 575,02 |
+| `GetTilesWithinShape` chỉ nạp bốn hình / bốn phép giao thay vì cả `src/geom` | **564,13** |
+
+Canh: `client/build/phaser-slim.test.ts` đỏ khi `client/src` dùng `input.keyboard` / `input.gamepad`, hoặc khi Phaser đổi cách viết `require` (build cũng dừng). Cần bàn phím / tay cầm của Phaser thì thêm lại vào `phaser-entry.js`.
