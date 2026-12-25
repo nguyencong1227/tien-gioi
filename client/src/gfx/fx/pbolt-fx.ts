@@ -72,6 +72,8 @@ export function parsePBolt(raw: unknown): PBoltMsgClean | null {
 export interface PBoltPlan extends PBoltMsgClean {
   tint: number;
   mine: boolean;
+  /** Đã có hình HU (sprite `hu-layer.ts`) vẽ viên này: `PBoltLayer` vẫn giữ chỗ trong trần số đạn nhưng KHÔNG vẽ Graphics */
+  hu?: boolean;
 }
 
 export function pboltPlan(m: PBoltMsgClean, element: unknown, mine: boolean): PBoltPlan {
