@@ -56,9 +56,15 @@ export function nudgeTiles(
 ): GridTile[] {
   // -8..7: đúng 16 chỗ cách đều nhau, không chỗ nào trùng chỗ của ô bên
   const pick = (r: number) => Math.min(CELL - 1, Math.floor(r * CELL)) - NUDGE_MAX;
-  /** Tâm khóm đã đặt (px ảnh nguồn) theo ô. */
-  const dat = new Map<number, readonly [number, number]>();
-  const khoa = (x: number, y: number) => y * 65536 + x; // bản đồ <= 4096 ô mỗi cạnh
+  /** Chỗ khóm đã đặt theo ô, viền một ô quanh vùng: 0 = trống, còn lại `(dx + 16) * 64 + dy + 16`. Mảng phẳng: chạy một lần lúc vào bản đồ, vài nghìn khóm. */
+  let rong = 0;
+  let cao = 0;
+  for (const t of tiles) {
+    rong = Math.max(rong, t.x);
+    cao = Math.max(cao, t.y);
+  }
+  const W = rong + 3;
+  const dat = new Uint16Array(W * (cao + 3));
   return tiles.map((t) => {
     const { x, y } = t;
     // hình dịch dưới một ô chỉ chạm ô bên ngang, bên dọc và ô chéo cùng phía
@@ -74,8 +80,8 @@ export function nudgeTiles(
     const cho = (lan: number): readonly [number, number] => {
       const dx = pick(roll(x, y, 1 + lan * 2));
       const dy = pick(roll(x, y, 2 + lan * 2));
+      if (fits(dx, dy)) return [dx, dy];
       const tries = [
-        [dx, dy],
         [-dx, dy],
         [dx, -dy],
         [-dx, -dy],
@@ -86,15 +92,16 @@ export function nudgeTiles(
       ] as const;
       return tries.find(([a, b]) => fits(a, b)) ?? [0, 0];
     };
+    const o = (y + 1) * W + x + 1;
     /** Bình phương khoảng cách tới khóm gần nhất đã đặt ở tám ô quanh. */
-    const thoang = ([i, j]: readonly [number, number]) => {
+    const thoang = (c: readonly [number, number]) => {
       let d = Infinity;
       for (let v = -1; v <= 1; v++)
         for (let u = -1; u <= 1; u++) {
-          const k = dat.get(khoa(x + u, y + v));
-          if (!k) continue;
-          const a = k[0] - x * CELL - i;
-          const b = k[1] - y * CELL - j;
+          const k = dat[o + v * W + u]!;
+          if (k === 0) continue;
+          const a = u * CELL + (k >> 6) - 16 - c[0];
+          const b = v * CELL + (k & 63) - 16 - c[1];
           d = Math.min(d, a * a + b * b);
         }
       return d;
@@ -107,7 +114,7 @@ export function nudgeTiles(
       if (d > xa) [tot, xa] = [c, d];
     }
     const [i, j] = tot;
-    dat.set(khoa(x, y), [x * CELL + i, y * CELL + j]);
+    dat[o] = (i + 16) * 64 + j + 16;
     return { ...t, dx: i || 0, dy: j || 0 }; // `|| 0`: bỏ -0
   });
 }
