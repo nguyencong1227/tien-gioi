@@ -3,7 +3,7 @@
 //  2. Không bước ra khỏi mép đảo: giữ phím ở mép thì đứng yên trên ô của đảo.
 //  3. Hạ xuống bậc Thấp giữa chừng (đang đứng trên đảo): ảnh gỡ hết, mặt đảo vẽ phẳng, vẫn đi tiếp được; lên lại thì ảnh trở lại.
 //  4. Khung điện thoại 390x844: ảnh hiện, nhân vật nằm trong màn hình.
-// Chạy: `npm run build -w client && npm run e2e:dao-bay -w server` (cần google-chrome). `E2E_SHOTS=<thư mục>` để lấy ảnh.
+// Chạy: `npm run build -w client && npm run e2e:dao-bay -w server [-- --slow-frame <ms>]` (cần google-chrome). `E2E_SHOTS=<thư mục>` để lấy ảnh.
 import { execSync, type ChildProcess } from "node:child_process";
 import { existsSync, mkdtempSync } from "node:fs";
 import http from "node:http";
@@ -16,6 +16,7 @@ import { WebSocketTransport } from "@colyseus/ws-transport";
 import { onSkyIsland, THIEN_MON_HA_ID, TILE } from "@tien-gioi/shared";
 import { Tab, sleep, listenWithRetry, removeTmpDirs, killChrome } from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
+import { slowFrameMs, slowFrameSource } from "./chrome-slow-frame";
 import { freePort } from "../src/test-port.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -97,7 +98,8 @@ async function main() {
     await T.send("Page.addScriptToEvaluateOnNewDocument", {
       source:
         `try { localStorage.setItem("tg_newbie_guide_dismissed", "1"); localStorage.setItem("tg_quality", "high"); localStorage.setItem("tien-gioi:name", ${JSON.stringify(NAME)});` +
-        ` localStorage.setItem("tien-gioi:secret", ${JSON.stringify(SECRET)}); } catch {}`,
+        ` localStorage.setItem("tien-gioi:secret", ${JSON.stringify(SECRET)}); } catch {}` +
+        slowFrameSource(slowFrameMs()),
     });
     await T.send("Page.navigate", { url: `http://127.0.0.1:${PORT}/?debug=1&visual=1` }); // `debug` mặc định tắt lớp hình
     await T.waitFor(
@@ -149,17 +151,28 @@ async function main() {
         else giuPhim.delete(k);
       }
     };
-    /** Đi bằng phím tới gần (x, y) ô, lái theo vị trí MÁY CHỦ. */
+    /**
+     * Đi bằng phím tới gần (x, y) ô, lái theo vị trí MÁY CHỦ. Tính cả ĐOẠN đường giữa hai lần đọc: runner chậm nhả phím trễ vài trăm ms (~200 px/giây)
+     * nên nhân vật vượt quá mốc; chỉ xét điểm dừng thì nó lắc qua lại quanh mốc tới hết giờ dù đường đi thông (đỏ oan 1 / 3 lượt CI).
+     */
     const di = async (ten: string, x: number, y: number) => {
       const het = Date.now() + 20000;
+      const vet: string[] = [];
+      let [tx, ty] = [me.x, me.y];
       for (;;) {
+        const o = `${(me.x / TILE).toFixed(2)},${(me.y / TILE).toFixed(2)}`;
+        if (vet.at(-1) !== o) vet.push(o);
         const dx = x * TILE - me.x;
         const dy = y * TILE - me.y;
-        if (Math.hypot(dx, dy) < 14) break;
+        // điểm gần mốc nhất trên đoạn vừa đi (cầu rộng 2 ô: 24 px vẫn nằm gọn trong lối)
+        const [ax, ay] = [me.x - tx, me.y - ty];
+        const k = Math.max(0, Math.min(1, 1 + (dx * ax + dy * ay) / (ax * ax + ay * ay || 1)));
+        if (Math.hypot(dx + ax * (1 - k), dy + ay * (1 - k)) < 24) break;
+        [tx, ty] = [me.x, me.y];
         if (Date.now() > het) {
           await bam(new Set());
           throw new Error(
-            `không tới được ${ten} (${x}, ${y}): kẹt ở ô ${(me.x / TILE).toFixed(2)}, ${(me.y / TILE).toFixed(2)}`,
+            `không tới được ${ten} (${x}, ${y}): kẹt ở ô ${(me.x / TILE).toFixed(2)}, ${(me.y / TILE).toFixed(2)}; vết đi cuối: ${vet.slice(-14).join(" ")}`,
           );
         }
         const can = new Set<Phim>();
