@@ -159,7 +159,7 @@ export const BI_CANH = {
   "VT-07": {
     ten: "Cửa bí cảnh: vách núi song môn",
     chu_thich:
-      "Đóng: khe cửa và đài sen thở sáng. Mở: hai cánh trượt vào vách, lộ khoảng không. Đặt cạnh Thủ môn ở Lạc Hà; hiện nay chỉ có người, không có cửa.",
+      "LƯU Ý: game CHƯA có vật này. Tick là THÊM VẬT MỚI ở cửa vào bí cảnh (cạnh Thủ môn, Lạc Hà), cần thêm việc client. Đóng: đài sen thở sáng. Mở: hai cánh trượt vào vách.",
     w: W,
     h: H,
     neo: [X, Y],
