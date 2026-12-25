@@ -38,21 +38,23 @@ export const SKY_PIECES: Readonly<Record<string, readonly SkyPiece[]>> = {
   ],
 };
 
+function tilesOf(pieces: readonly SkyPiece[]): SkyTile[] {
+  const seen = new Map<string, SkyTile>();
+  for (const p of pieces)
+    p.luoi.forEach((row, dy) =>
+      [...row].forEach((c, dx) => {
+        const t = SKY_CHU[c];
+        const x = p.x + dx;
+        const y = p.y + dy;
+        if (t !== undefined && !seen.has(`${x},${y}`)) seen.set(`${x},${y}`, { x, y, t });
+      }),
+    );
+  return [...seen.values()];
+}
+
 /** Mọi ô đứng được của đảo + cầu theo bản đồ (ô chồng nhau: mảnh khai TRƯỚC thắng). */
 export const SKY_ISLAND_TILES: Readonly<Record<string, readonly SkyTile[]>> = Object.fromEntries(
-  Object.entries(SKY_PIECES).map(([mapId, pieces]) => {
-    const seen = new Map<string, SkyTile>();
-    for (const p of pieces)
-      p.luoi.forEach((row, dy) =>
-        [...row].forEach((c, dx) => {
-          const t = SKY_CHU[c];
-          const x = p.x + dx;
-          const y = p.y + dy;
-          if (t !== undefined && !seen.has(`${x},${y}`)) seen.set(`${x},${y}`, { x, y, t });
-        }),
-      );
-    return [mapId, [...seen.values()]];
-  }),
+  Object.entries(SKY_PIECES).map(([mapId, pieces]) => [mapId, tilesOf(pieces)]),
 );
 
 const SKY_KEYS: ReadonlyMap<string, ReadonlySet<string>> = new Map(
