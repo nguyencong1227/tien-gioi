@@ -2,13 +2,10 @@
 import { describe, expect, it, vi } from "vitest";
 import { getMap, T, TILE } from "@tien-gioi/shared";
 import { GROUND_CHUNK, GroundPainter, Mat } from "./ground-paint";
-import {
-  GROUND_APPROVED_MAPS,
-  GROUND_DEPTH,
-  GroundLayer,
-  groundPaletteFor,
-  wantedChunks,
-} from "./ground-layer";
+import fs from "node:fs";
+import { GROUND_APPROVED_MAPS, groundWanted } from "./ground-gate";
+import { GROUND_DEPTH, GroundLayer, wantedChunks } from "./ground-layer";
+import { createGround } from "./ground-pack";
 import { GROUND_PALETTES } from "./ground-palette";
 
 const map = getMap("trieu_khu")!;
@@ -90,14 +87,26 @@ describe("GroundPainter", () => {
 });
 
 describe("GroundLayer", () => {
-  it("chỉ vẽ khi có bảng màu VÀ (có cờ hoặc đã duyệt); `diahinh=0` luôn tắt", () => {
-    expect(groundPaletteFor("?diahinh=1", "trieu_khu")).toBe(GROUND_PALETTES.trieu_khu);
-    expect(groundPaletteFor("?diahinh=0", "trieu_khu")).toBeNull();
-    expect(groundPaletteFor("?diahinh=1", "constructor")).toBeNull();
-    expect(groundPaletteFor("", "trieu_khu") !== null).toBe(
-      GROUND_APPROVED_MAPS.includes("trieu_khu"),
-    );
-    for (const id of GROUND_APPROVED_MAPS) expect(GROUND_PALETTES[id], id).toBeDefined();
+  it("chỉ xin khi có cờ hoặc vùng đã duyệt; `diahinh=0` luôn tắt; vùng chưa có bảng màu thì không dựng", () => {
+    expect(groundWanted("?diahinh=1", "trieu_khu")).toBe(true);
+    expect(groundWanted("", "trieu_khu")).toBe(GROUND_APPROVED_MAPS.includes("trieu_khu"));
+    expect(groundWanted("", "constructor")).toBe(false);
+    for (const id of GROUND_APPROVED_MAPS) {
+      expect(GROUND_PALETTES[id], id).toBeDefined();
+      expect(groundWanted("", id)).toBe(true);
+      expect(groundWanted("?diahinh=0", id)).toBe(false);
+    }
+    expect(createGround({} as never, map, "constructor")).toBeNull();
+    expect(createGround({} as never, map, "trieu_khu")).toBeInstanceOf(GroundLayer);
+  });
+
+  it("nạp lười: cảnh chỉ `import()` chunk nền, không import tĩnh bộ vẽ; chunk về muộn thì kiểm `groundSeq`", () => {
+    const src = fs.readFileSync(new URL("../../scenes/WorldScene.ts", import.meta.url), "utf8");
+    const tinh = [...src.matchAll(/^import (?!type )[^;]*?from "([^"]*gfx\/ground\/[^"]*)";/gm)];
+    expect(tinh.map((m) => m[1])).toEqual(["../gfx/ground/ground-gate"]);
+    expect(src).toMatch(/import\("\.\.\/gfx\/ground\/ground-pack"\)/);
+    expect(src).toMatch(/if \(seq !== this\.groundSeq \|\| !this\.sys\.isActive\(\)\) return;/);
+    expect(src).toMatch(/this\.groundSeq\+\+;\s*this\.ground\?\.destroy\(\);/);
   });
 
   it("chọn mảnh: phủ kín khung nhìn, mảnh đang thấy đứng trước, không ra ngoài bản đồ", () => {

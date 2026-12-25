@@ -88,6 +88,7 @@ try {
       `window.__scene.scenery?.state !== "running" && !(window.__scene.scenery?.thamPending > 0)`,
       "cảnh quan rải xong",
     );
+    if (half === "moi") await until(`window.__scene.ground`, "chunk nền tự nhiên");
     await new Promise((r) => setTimeout(r, 2000));
     await ev(
       `(() => { for (const sel of ["#ui", "#dungeon-mock-badge", "#duel-mock-badge", "#chat", "#toast"]) { const e = document.querySelector(sel); if (e) e.style.visibility = "hidden"; } const sc = window.__scene; sc.room.send = () => {}; sc.cameras.main.stopFollow(); return 1; })()`,
