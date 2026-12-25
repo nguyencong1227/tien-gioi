@@ -34336,6 +34336,141 @@
           "ngay": "2026-12-26"
         }
       ]
+    },
+    "YP-63": {
+      "doi_tuong": "Y phục: Viễn dương hàng bào (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-63/T.png",
+          "chu_thich": "thuyền buồm đỏ rẽ sóng trên vạt, sóng bạc đầu ở gấu. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-64": {
+      "doi_tuong": "Y phục: Bàn đào tiên y (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-64/T.png",
+          "chu_thich": "cành đào tiên trĩu hai quả lớn má hồng, lá xanh sẫm. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-65": {
+      "doi_tuong": "Y phục: Yên vũ trường sam (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-65/T.png",
+          "chu_thich": "chiếc ô giấy đỏ giữa màn mưa, gợn nước ở gấu. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-66": {
+      "doi_tuong": "Y phục: Dạ miêu thường phục (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-66/T.png",
+          "chu_thich": "mèo đen ngồi trên mái ngói trước vầng trăng tròn. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-40": {
+      "doi_tuong": "Mũ: Mũ bánh bao (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-40/T.png",
+          "chu_thich": "bánh bao trắng nằm trong xửng tre, chóp chấm son. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-41": {
+      "doi_tuong": "Mũ: Mũ bạch tuộc (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-41/T.png",
+          "chu_thich": "bạch tuộc đỏ ôm đầu: mắt to, xúc tu cuộn hai bên, giác hút trắng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-42": {
+      "doi_tuong": "Mũ: Mũ người tuyết (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-42/T.png",
+          "chu_thich": "đầu người tuyết: mũ đen con, mũi cà rốt, khăn quàng đỏ. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "AC-25": {
+      "doi_tuong": "Áo choàng: Kim bằng phi phong (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-25/T.png",
+          "chu_thich": "đại bàng vàng đầu trắng dang cánh ở nửa dưới lưng, dãy núi ở gấu. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "AC-26": {
+      "doi_tuong": "Áo choàng: Hồng kiều phi phong (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-26/T.png",
+          "chu_thich": "cầu vồng bắc qua nền trời, hai chân cầu tì lên mây trắng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
     }
   }
 }
