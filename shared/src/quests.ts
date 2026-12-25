@@ -1884,7 +1884,8 @@ export const QUESTS: QuestDef[] = [
   },
   // Việc phụ sứ giả Kim Cương Tự (Huệ Nghiêm, mục 83 #2036 lô ii): điểm đến tông môn nguồn ở Hương Hỏa Trạm (Ma Xà Hoang).
   // Sứ giả dạy đồ đệ trừ ma hộ biên, nên việc phụ là tẩy uế xà miếu + trừ đầu đàn Xà — thưởng exp sàn + đan có sẵn, KHÔNG thưởng kinh quyển / trang bị mới (ràng buộc #2036).
-  // Monster / vật phẩm sinh ở Ma Xà Hoang; exp sàn Kim Đan (1000 / 1120 >= ceil(2 % thanh bậc nhận), trên sàn, dưới trần side 8 % (#2641) và tổng 1-lần 16,5 %; đo thật kim-dan-world.test.ts / quest-reward.test.ts).
+  // Monster / vật phẩm sinh ở Ma Xà Hoang; exp ở SÀN 2 % Kim Đan (960 / 1104 = ceil(2 % thanh bậc nhận)), dưới trần side 8 % (#2641) và tổng 1-lần 16,5 %; đo thật kim-dan-world.test.ts / quest-reward.test.ts.
+  // LƯU (#2820, A 25/12): mốc Kim Đan >= 3,8 giờ (mục 30) bị hai việc phụ này đẩy XUỐNG — ngay cả ở SÀN 2 % (tổng 2064) mô hình chỉ 3,7899 giờ (< 3,8). Muốn >= 3,8 phải tổng exp ≈ 1661 < sàn → MÂU THUẪN sàn thưởng vs mốc nhịp, CHỜ A quyết (hạ mốc / nới sàn / miễn hai việc này khỏi mô hình simulate).
   // Sứ giả + 2 việc phụ là MỘT đơn vị (npcs.ts `hue_nghiem` thoại dòng 3 hứa thưởng) — dựng cùng lúc.
   {
     id: "hx_tay_ue_xa_mieu",
@@ -1893,7 +1894,7 @@ export const QUESTS: QuestDef[] = [
     desc: "Việc phụ (không bắt buộc): Xà miếu trước trạm nhiễm ma khí, hương tàn lạnh. Thu sáu vảy mãng ngươi giết được, ta tẩy uế miếu cho làng yên.",
     steps: [{ kind: "collect", itemId: "vay_mang", count: 6 }],
     rewards: {
-      exp: 1000,
+      exp: 960,
       items: [{ itemId: "hoi_huyet_dan", qty: 3 }],
     },
     minRealm: { realm: 3, tier: 0 },
@@ -1916,7 +1917,7 @@ export const QUESTS: QuestDef[] = [
     desc: "Việc phụ (không bắt buộc): Rắn lớn nhất bãi, Huyền Lân Xà Quân, đang làm tổ gần miếu. Trừ nó, làng mới dám ra đồng.",
     steps: [{ kind: "kill", monster: "huyen_lan_xa_quan", count: 1 }],
     rewards: {
-      exp: 1120,
+      exp: 1104,
       items: [{ itemId: "hoi_linh_dan", qty: 3 }],
     },
     minRealm: { realm: 3, tier: 1 },
