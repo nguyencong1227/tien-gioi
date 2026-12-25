@@ -38,6 +38,7 @@ import {
   markBytesByTier,
   portalBytesByTier,
 } from "./check-perf-budget.mjs";
+import { MAP_CARDS } from "../src/map-card";
 import { GATE_LOW_FRAMES, GATE_MAP, GATE_SHEET } from "../src/gfx/dungeon-gate/gate-art";
 import { MARK_FRAMES, marksToLoad, type MarkArt } from "../src/gfx/mark/mark-art";
 import { writePacksManifest } from "./build-packs.mjs";
@@ -602,6 +603,72 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
   });
 
   const ASSETS = path.join(import.meta.dirname, "../public/assets");
+  it("ảnh chỉ DOM (`ai/login_bg`, `ai/the_*`, #3030): bỏ nền đăng nhập, chỉ cộng MỘT thẻ lớn nhất; tệp khác trong ai/ vẫn tính", () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tg-dom-"));
+    try {
+      const png = (rel: string, w: number, h: number) => {
+        const b = Buffer.alloc(24);
+        b.write("\x89PNG\r\n\x1a\n", "latin1");
+        b.writeUInt32BE(13, 8);
+        b.write("IHDR", 12, "latin1");
+        b.writeUInt32BE(w, 16);
+        b.writeUInt32BE(h, 20);
+        fs.mkdirSync(path.dirname(path.join(tmp, rel)), { recursive: true });
+        fs.writeFileSync(path.join(tmp, rel), b);
+      };
+      const base = calculateStaticTextureMemory(tmp).totalBytes;
+      // đuôi .webp nhưng đầu PNG không đọc được: dùng đúng tên thật qua ảnh WebP của repo
+      fs.mkdirSync(path.join(tmp, "ai"));
+      const real = path.join(ASSETS, "ai");
+      for (const f of ["login_bg.webp", "the_lac_ha.webp", "the_han_van.webp"])
+        fs.copyFileSync(path.join(real, f), path.join(tmp, "ai", f));
+      const size = (f: string) => {
+        const d = readImageDimensions(fs.readFileSync(path.join(real, f)), ".webp")!;
+        return d.width * d.height * 4;
+      };
+      expect(calculateStaticTextureMemory(tmp).totalBytes - base).toBe(
+        Math.max(size("the_lac_ha.webp"), size("the_han_van.webp")),
+      );
+      png("ai/khac.png", 16, 16);
+      expect(calculateStaticTextureMemory(tmp).totalBytes - base).toBe(
+        Math.max(size("the_lac_ha.webp"), size("the_han_van.webp")) + 16 * 16 * 4,
+      );
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it("ảnh trong danh sách loại trừ KHÔNG được nạp làm texture Phaser (#3030)", () => {
+    const root = path.join(import.meta.dirname, "..");
+    const walk = (d: string): string[] =>
+      fs
+        .readdirSync(d, { withFileTypes: true })
+        .flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
+    const src = walk(path.join(root, "src")).filter(
+      (f) => f.endsWith(".ts") && !f.endsWith(".test.ts"),
+    );
+    const cards = Object.values(MAP_CARDS).map((f) => f.replace(/\./g, "\\."));
+    expect(cards.length).toBeGreaterThan(0);
+    const ref = new RegExp(
+      `assets/ai\\b|login_bg|\\bMAP_CARD(_DIR|S)\\b|\\bmapCardUrl\\b|${cards.join("|")}`,
+    );
+    // chỉ hai tệp DOM được nhắc tới: `map-card.ts` (bảng ảnh) và `ui.ts` (gắn vào <img>); không tệp nào trong scenes/ hay gfx/
+    const users = src
+      .filter((f) => ref.test(fs.readFileSync(f, "utf8").replace(/^\s*(\*|\/\/|\/\*).*$/gm, "")))
+      .map((f) => path.relative(path.join(root, "src"), f))
+      .sort();
+    expect(users.filter((f) => !["map-card.ts", "ui.ts"].includes(f))).toEqual([]);
+    for (const f of ["map-card.ts", "ui.ts"])
+      expect(fs.readFileSync(path.join(root, "src", f), "utf8")).not.toMatch(
+        /load\.(image|spritesheet|atlas)|textures\.add/,
+      );
+    // gói tải (nạp làm texture theo manifest) không chứa ảnh `ai/`
+    const manifest = fs.readFileSync(path.join(root, "public/packs/manifest.json"), "utf8");
+    expect(manifest).not.toMatch(
+      /login_bg|"ai\/|\/ai\/|the_(lac_ha|hac_phong|linh_hu|am_suong|han_van)\.webp/,
+    );
+  });
+
   it("kỳ cảnh (`ky-canh/`) và cửa bí cảnh (`cua/`) không phải texture tĩnh; tính vào đúng bản đồ của nó, cùng bản đồ thì cộng", () => {
     const names = calculateStaticTextureMemory(ASSETS).items.map((i) => i.name);
     for (const d of ["cua", "ky-canh"])
