@@ -40,11 +40,11 @@ function hatSau(m, k, n, L, rong, hat, ve) {
     ve(X - 5 - t * L, Y + (bam(i, hat, 1) - 0.5) * 2 * rong * (0.5 + t * 0.7), t, i);
   }
 }
-/** Dán phần đầu đạn (vẽ riêng) kèm viền tối. */
-function dau(m, ve) {
+/** Dán một phần đạn (vẽ riêng) kèm viền: đầu đạn viền tối; đuôi hệ nhạt (phong, băng) viền sẫm cùng hệ để thấy được trên tuyết. */
+function dau(m, ve, c = VIEN) {
   const n = moi(DW, DH);
   ve(n);
-  vien(m, n, VIEN);
+  vien(m, n, c);
 }
 /** Khối cầu có hướng sáng trên trái. */
 const cau = (n, r, C, fn = () => 0) =>
@@ -299,32 +299,38 @@ function trungTho(m, q) {
 export const PHONG = [0xffffff, 0xc4f8e0, 0x78cca8, 0x2c7460];
 function danPhong(m, k) {
   const nhip = sin((k / N) * TAU);
-  for (const s of [-1, 1])
-    net(
-      m,
-      cong(
-        [X - 1, Y + s * 6],
-        [X - 10, Y + s * (5 + nhip * s * 1.5)],
-        [X - 25 - nhip * s * 3, Y + s * 1.5],
-      ),
-      (t) => 1.7 * (1 - t),
-      [
-        [0.5, PHONG[1], 235],
-        [0, PHONG[2], 170],
-      ],
-      1,
-      (t) => 1 - t * 0.8,
-    );
-  hatSau(m, k, 3, 22, 3, 53, (x, y, t) =>
-    net(
-      m,
-      [
-        [x, y],
-        [x - 6, y],
-      ],
-      () => 0.8,
-      [[0, PHONG[1], 210 * min(1, (1 - t) * 2)]],
-    ),
+  dau(
+    m,
+    (n) => {
+      for (const s of [-1, 1])
+        net(
+          n,
+          cong(
+            [X - 4, Y + s * 4.6],
+            [X - 10, Y + s * (5 + nhip * s * 1.5)],
+            [X - 25 - nhip * s * 3, Y + s * 1.5],
+          ),
+          (t) => 1.7 * (1 - t),
+          [
+            [0.45, PHONG[0], 245],
+            [0, PHONG[1], 225],
+          ],
+          1,
+          (t) => 1 - t * 0.8,
+        );
+      hatSau(n, k, 3, 22, 3, 53, (x, y, t) =>
+        net(
+          n,
+          [
+            [x, y],
+            [x - 6, y],
+          ],
+          () => 0.8,
+          [[0, PHONG[1], 210 * min(1, (1 - t) * 2)]],
+        ),
+      );
+    },
+    PHONG[3],
   );
   dau(m, (n) =>
     n.to((x, y) => {
@@ -332,7 +338,10 @@ function danPhong(m, k) {
       if (hypot(u, v) > 6.2 || hypot(u + 5.2, v) < 6) return null;
       const e = 6.2 - hypot(u, v);
       const vet = abs(((v + (k / N) * 6 + 24) % 6) - 3) < 0.8;
-      return [e < 1.5 ? PHONG[0] : vet ? PHONG[0] : e < 3.4 ? PHONG[1] : PHONG[2], 255];
+      return [
+        e < 0.9 ? PHONG[3] : e < 2.3 ? PHONG[0] : vet ? PHONG[0] : e < 3.4 ? PHONG[1] : PHONG[2],
+        255,
+      ];
     }),
   );
   // hạt nhân mờ giữa lưỡi: vùng trúng là hình tròn, không phải chỉ lưỡi
@@ -385,11 +394,17 @@ export const thoi = (m, x, y, g, L, r, a = 255, v0 = null) =>
     a,
   );
 function danBang(m, k) {
-  duoi(m, k, 25, 3, 0.8, 0, [BANG[1], BANG[2], BANG[3]], 0.8);
-  hatSau(m, k, 6, 27, 6, 61, (x, y, t, i) => {
-    thoi(m, x, y, t * 3 + i, 2.9 - t, 1.5, 255 * min(1, (1 - t) * 2.2));
-    if ((k + i) % 4 === 0) m.sao(x, y, 1, BANG[1], BANG[0], 255 * (1 - t));
-  });
+  dau(
+    m,
+    (n) => {
+      duoi(n, k, 25, 3, 0.8, 0, [BANG[1], BANG[2], BANG[2]]);
+      hatSau(n, k, 6, 27, 6, 61, (x, y, t, i) => {
+        thoi(n, x, y, t * 3 + i, 2.9 - t, 1.5, 255 * min(1, (1 - t) * 2.2));
+        if ((k + i) % 4 === 0) n.sao(x, y, 1, BANG[1], BANG[0], 255 * (1 - t));
+      });
+    },
+    BANG[3],
+  );
   dau(m, (n) => {
     mang(
       n,
@@ -413,6 +428,7 @@ function danBang(m, k) {
               ? BANG[2]
               : BANG[3];
       },
+      BANG[3],
     );
   });
 }
