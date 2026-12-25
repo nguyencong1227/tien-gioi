@@ -18,6 +18,7 @@ import { TOC_LO_5 } from "./lo-5.mjs";
 import { TOC_LO_6 } from "./lo-6.mjs";
 import { laCheo } from "./goc-cheo.mjs";
 import { tocSauCheoMa, tocTruocCheoMa } from "./toc-cheo.mjs";
+import { TOC_LO_7 } from "./lo-7.mjs";
 
 /**
  * `dai`: đuôi tóc sau dài mấy lần bán kính đầu (tính từ tâm đầu); `rong`: nửa bề rộng ở cuối đuôi (theo bán kính); `mai`: kiểu mái trước trán;
@@ -43,7 +44,8 @@ export const traToc = (ma) =>
   TOC_LO_3[ma] ??
   TOC_LO_4[ma] ??
   TOC_LO_5[ma] ??
-  TOC_LO_6[ma];
+  TOC_LO_6[ma] ??
+  TOC_LO_7[ma];
 
 /** Khối bầu dục có sáng từ trên-trái (búi tóc). */
 export function bau(L, cx, cy, rx, ry, d, ramp = RAMP.HAIR) {

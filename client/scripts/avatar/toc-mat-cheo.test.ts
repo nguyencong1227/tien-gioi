@@ -154,6 +154,14 @@ describe("mặt góc chéo", () => {
     "mặt %i: hai mắt, mắt gần rộng hơn mắt xa; cột nhắm mắt không còn con ngươi",
     (ma) => {
       const N = (n: number) => diem(mat("down_right", ma, n), (r) => r === RAMP.EYE);
+      if (ma === 46) {
+        // dải lụa bịt kín hai mắt: không lộ con ngươi, lụa phủ cả bên gần lẫn bên xa
+        const lua = diem(mat("down_right", ma), (r) => r === RAMP.WHITE).map((p) => p[0]);
+        expect([N(0).length, N(1).length]).toEqual([0, 0]);
+        expect(Math.min(...lua)).toBeLessThan(-R * 0.6);
+        expect(Math.max(...lua)).toBeGreaterThan(R * 0.6);
+        return;
+      }
       const [gan, xa] = [N(0).filter((p) => p[0] < R * 0.2), N(0).filter((p) => p[0] > R * 0.2)];
       expect(gan.length + xa.length).toBeGreaterThan(0);
       if (ma !== 16 && ma !== 21) expect(gan.length).toBeGreaterThan(0); // 16: bịt mắt gần, 21: mắt gần vàng
