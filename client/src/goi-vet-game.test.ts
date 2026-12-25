@@ -76,7 +76,7 @@ describe("vệt trong WorldScene: vòng nóng không cấp mảng, gỡ người
 
   it("`syncPlayers` rút thực thể khỏi `fxShown` TRƯỚC khi huỷ `root`; `clearEntities` xoá cả tập", () => {
     expect(src).toMatch(
-      /this\.avatar\?\.unbind\(e\.avatarUser\);\s*this\.fxShown\.delete\(e\);[^\n]*\n\s*e\.root\.destroy\(\);\s*this\.players\.delete\(id\);/,
+      /this\.avatar\?\.unbind\(e\.avatarUser\);\s*this\.fxShown\.delete\(e\);[^\n]*\n(?:\s*this\.trLayer\.release\(e\.root\);[^\n]*\n)?\s*e\.root\.destroy\(\);\s*this\.players\.delete\(id\);/,
     );
     expect(src).toMatch(/this\.players\.clear\(\);\s*this\.fxShown\.clear\(\);/);
   });
