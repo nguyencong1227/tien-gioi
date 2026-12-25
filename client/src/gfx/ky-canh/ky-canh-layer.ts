@@ -9,11 +9,13 @@ export interface KyCanhVat {
   readonly v: string;
   readonly x: number;
   readonly y: number;
-  /** Độ sâu vẽ (theo `y` như mọi thực thể); `bong` = bóng trên mặt đất, dưới mọi cảnh báo đòn. */
-  readonly z: number | "bong";
+  /** Độ sâu vẽ (theo `y` như mọi thực thể); `bong` = bóng, `dat` = hình sát đất (vết chém, gợn nước): cả hai dưới mọi cảnh báo đòn. */
+  readonly z: number | "bong" | "dat";
   /** [biên độ px, chu kỳ giây, pha 0..1]. */
   readonly nhun?: readonly [number, number, number];
   readonly troi?: readonly [number, number, number];
+  /** Bay vòng quanh (x, y): [rx, ry px, chu kỳ giây, pha]; khung thứ i = bay về hướng i / 16 vòng. */
+  readonly vong?: readonly [number, number, number, number];
   readonly cap?: number;
   readonly lat?: boolean;
   readonly mo?: number;
@@ -36,6 +38,10 @@ export interface KyCanhData {
 /** Hình vẽ nửa cỡ. */
 export const KY_CANH_SCALE = 2;
 const DEM = 64;
+/** Hình sát đất: trên nền và vật phẳng, dưới bóng đảo, hiệu ứng chiêu dưới đất và cảnh báo đòn. */
+export const DAT_DEPTH = -7.5;
+/** Vật bay vòng ở nửa trước / nửa sau của vòng cách tâm chừng này về độ sâu. */
+const TRUOC_SAU = 8;
 
 const song = (s: readonly [number, number, number], t: number) =>
   s[0] * Math.sin((t / s[1] + s[2]) * Math.PI * 2);
@@ -45,10 +51,22 @@ export function dangCua(
   m: KyCanhVat,
   soKhung: number,
   t: number,
-): { dx: number; dy: number; khung: number; mo: number } {
+): { dx: number; dy: number; khung: number; mo: number; dz?: number } {
   const nhun = m.nhun ? song(m.nhun, t) : 0;
   const mo = m.mo ?? 1;
   const khung = m.cap && soKhung > 1 ? Math.floor(t * m.cap) % soKhung : 0;
+  if (m.vong) {
+    const [rx, ry, giay, pha] = m.vong;
+    const a = (t / giay + pha) * Math.PI * 2;
+    const huong = Math.atan2(ry * Math.cos(a), -rx * Math.sin(a)) / (Math.PI * 2);
+    return {
+      dx: rx * Math.cos(a),
+      dy: ry * Math.sin(a) + nhun,
+      khung: ((Math.round(huong * soKhung) % soKhung) + soKhung) % soKhung,
+      mo,
+      dz: ry * Math.sin(a) > 0 ? TRUOC_SAU : -TRUOC_SAU,
+    };
+  }
   // bóng đứng yên trên đất, đảo lên cao thì nhạt đi một chút
   if (m.z === "bong")
     return { dx: 0, dy: 0, khung, mo: m.nhun ? 0.92 + (0.08 * nhun) / m.nhun[0] : mo };
@@ -80,15 +98,16 @@ export class KyCanhLayer {
         .setOrigin((m.lat ? w - k.neo[0] : k.neo[0]) / w, k.neo[1] / h)
         .setScale(KY_CANH_SCALE)
         .setFlipX(m.lat === true)
-        .setDepth(m.z === "bong" ? ISLAND_SHADOW_DEPTH : m.z)
+        .setDepth(m.z === "bong" ? ISLAND_SHADOW_DEPTH : m.z === "dat" ? DAT_DEPTH : m.z)
         .setAlpha(m.mo ?? 1);
       if (m.cong) im.setBlendMode("ADD");
       this.ims.push({ im, m, n: k.o.length, khung: 0 });
       const b = im.getBounds();
-      this.hop.x0 = Math.min(this.hop.x0, b.x - DEM);
-      this.hop.y0 = Math.min(this.hop.y0, b.y - DEM);
-      this.hop.x1 = Math.max(this.hop.x1, b.right + DEM);
-      this.hop.y1 = Math.max(this.hop.y1, b.bottom + DEM);
+      const [vx, vy] = m.vong ? [Math.abs(m.vong[0]), Math.abs(m.vong[1])] : [0, 0];
+      this.hop.x0 = Math.min(this.hop.x0, b.x - vx - DEM);
+      this.hop.y0 = Math.min(this.hop.y0, b.y - vy - DEM);
+      this.hop.x1 = Math.max(this.hop.x1, b.right + vx + DEM);
+      this.hop.y1 = Math.max(this.hop.y1, b.bottom + vy + DEM);
     }
   }
 
@@ -105,9 +124,11 @@ export class KyCanhLayer {
     this.dung = reduced;
     for (const o of this.ims) {
       const d = dangCua(o.m, o.n, reduced ? 0 : now / 1000);
-      if (reduced) o.im.setPosition(o.m.x, o.m.y);
+      // đứng yên: vật bay vòng vẫn nằm rải trên vòng, vật khác về dáng gốc
+      if (reduced && !o.m.vong) o.im.setPosition(o.m.x, o.m.y);
       else o.im.setPosition(o.m.x + Math.round(d.dx), o.m.y + Math.round(d.dy));
       if (o.m.z === "bong") o.im.setAlpha(d.mo);
+      if (d.dz !== undefined && typeof o.m.z === "number") o.im.setDepth(o.m.z + d.dz);
       if (d.khung !== o.khung) {
         o.khung = d.khung;
         o.im.setFrame(`${o.m.v}:${d.khung}`, false, false);
