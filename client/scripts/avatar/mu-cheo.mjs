@@ -27,8 +27,11 @@ export const CHEO_MU = {
   21: { p: { 53: "doi", 55: "co" } },
   26: { p: { 51: "co" }, nho: 0.3 },
   27: { nho: (x, y, r, { u }) => (Math.abs(u) < 0.4 ? 0.45 : "giu") },
-  28: { nho: "doi" },
+  28: { nho: 0.3 },
   29: { nho: (x, y, r, { v }) => (v < -1.2 ? "giu" : 0.4) },
+  31: { p: { 53: "co" } },
+  32: { p: { 51: "co" } },
+  33: { p: { 54: 0.3 }, nho: 0.3 },
 };
 
 /** Lớp ghi riêng từng bộ phận, để phần bị che vẫn còn nguyên khi dời. */

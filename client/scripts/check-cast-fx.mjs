@@ -377,6 +377,42 @@ try {
   await until(async () => (await evalJs("window.__scene.auras.alive")) === 0);
   check(true, "vòng cập nhật của cảnh tự tắt quầng khi hết giờ");
 
+  // hoa văn trận (lát 3d): tờ tải thật qua bộ nạp của cảnh; lần dùng sau khi tờ đã về phải hiện ảnh ngay trong cùng lượt chạy
+  await until(
+    async () =>
+      await evalJs(`window.__scene.textures.getTextureKeys().some((k) => k.startsWith("tran-"))`),
+  );
+  await settle();
+  await until(async () => (await evalJs("window.__scene.auras.alive")) === 0);
+  // phát và đọc trong CÙNG lượt chạy: quầng chỉ sống 420 ms
+  const tran = await evalJs(`(() => { const sc = window.__scene;
+    sc.room.emit("fx", { kind: "cast", by: sc.sid, skill: "van_kiem_quy_phong", x: sc.predX, y: sc.predY, angle: 0, range: 150, lv: 1 });
+    return sc.auras.items.filter((i) => i.tran?.visible && i.tran.texture.key.startsWith("tran-") && i.tran.width === 96).length; })()`);
+  check(tran === 1, `chiêu bậc 5 ở hồ sơ Cao: hoa văn trận 96 px hiện dưới chân (${tran})`);
+  await until(async () => (await evalJs("window.__scene.auras.alive")) === 0);
+  check(
+    (await evalJs(`window.__scene.auras.items.every((i) => !i.tran?.visible)`)) === true,
+    "hết giờ thì hoa văn trận ẩn",
+  );
+
+  // đáp đòn thứ hai (lát 3e): bậc 5, tờ 5 khung 100 px bung ở chỗ trúng sau khung trúng rồi tự ẩn
+  await until(
+    async () =>
+      await evalJs(`window.__scene.textures.getTextureKeys().some((k) => k.startsWith("dap-"))`),
+  );
+  await settle();
+  await quang("van_kiem_quy_phong");
+  await until(
+    async () =>
+      await evalJs(`window.__scene.auras.daps.some((d) => d.img?.visible && d.img.width === 100)`),
+  );
+  check(true, "chiêu bậc 5 ở hồ sơ Cao: vòng đáp đòn 100 px hiện ở chỗ trúng");
+  await until(async () => (await evalJs("window.__scene.auras.dapping")) === 0);
+  check(
+    (await evalJs(`window.__scene.auras.daps.every((d) => !d.img?.visible)`)) === true,
+    "hết giờ thì vòng đáp đòn ẩn",
+  );
+
   const chop = async (skill, by) => {
     await settle();
     await until(async () => (await evalJs("window.__scene.auras.flashing")) === false);
