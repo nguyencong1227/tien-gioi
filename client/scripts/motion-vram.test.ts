@@ -8,7 +8,7 @@ import { MOTION_PACKS } from "../src/gfx/anim/mon-motion-pack";
 import {
   checkPerfBudget,
   checkWorstCaseTextureMemoryByTier,
-  motionVramWorstMap,
+  motionVramByMap,
   readMotionPackList,
 } from "./check-perf-budget.mjs";
 import { mapKinds } from "./motion-budget";
@@ -26,11 +26,46 @@ const MOTION = [
   { name: "mot_c", maps: ["m3"], kinds: [] },
 ];
 
-it("bản đồ nặng nhất cộng NGUYÊN các gói của nó; gói không khai bản đồ luôn cộng", () => {
-  expect(motionVramWorstMap(PACKS, MOTION)).toMatchObject({ bytes: 30 * MB, mapId: "m2" });
-  const r = motionVramWorstMap(PACKS, [...MOTION.slice(0, 2), { ...MOTION[2]!, maps: [] }]);
-  expect(r.bytes).toBe(34 * MB);
-  expect(motionVramWorstMap(PACKS, [])).toMatchObject({ bytes: 0, mapId: null });
+it("mỗi bản đồ cộng NGUYÊN các gói của nó; gói không khai bản đồ luôn cộng", () => {
+  const r = motionVramByMap(PACKS, MOTION);
+  expect(Object.fromEntries(r.byMap)).toEqual({ m1: 10 * MB, m2: 30 * MB, m3: 4 * MB });
+  expect(r.always).toBe(0);
+  const k = motionVramByMap(PACKS, [...MOTION.slice(0, 2), { ...MOTION[2]!, maps: [] }]);
+  expect(k.always).toBe(4 * MB);
+  expect(motionVramByMap(PACKS, []).byMap.size).toBe(0);
+});
+
+it("cộng mọi thứ ở TỪNG bản đồ rồi mới lấy bản đồ nặng nhất, không ghép cái nặng nhất của các bản đồ khác nhau", () => {
+  const map = (id: string, mb: number) => ({
+    id: `map:${id}`,
+    kind: "map",
+    mapId: id,
+    vramBytes: mb * MB,
+  });
+  const packs = [...PACKS, map("m1", 9), map("m2", 1), map("m3", 2)];
+  const tren = (low: number, mid: number) => ({ low: low * MB, mid: mid * MB });
+  const tinh = (extra: Record<string, Record<string, number>>, limit = 80) =>
+    checkWorstCaseTextureMemoryByTier({
+      packs,
+      motionPacks: MOTION,
+      tierLimits: { low: 48, mid: limit, high: 256, ultra: 512 },
+      mapExtraBytes: extra,
+    });
+  // mid, cộng 5 của gói atlas thường: m1 = 9 + 10; m2 = 1 + 30; m3 = 2 + 4
+  expect(tinh({}).tiers.mid).toMatchObject({ mapId: "m2", totalMb: 36 });
+  // m1 thêm 3 vẫn nhẹ hơn m2; m1 thêm 15 thì nặng nhất
+  expect(tinh({ m1: tren(0, 3) }).tiers.mid).toMatchObject({ mapId: "m2", totalMb: 36 });
+  expect(tinh({ m1: tren(0, 15) }).tiers.mid).toMatchObject({
+    mapId: "m1",
+    totalMb: 39,
+    mapOnlyMb: 15,
+  });
+  // bậc Thấp không có gói quái: bản đồ nặng nhất khác bậc Vừa
+  expect(tinh({ m3: tren(8, 0) }).tiers.low).toMatchObject({ mapId: "m3", totalMb: 15 });
+  // bản đồ không có gói cảnh riêng: tính gói cảnh lớn nhất
+  expect(tinh({ la: tren(0, 40) }).tiers.mid).toMatchObject({ mapId: "la", totalMb: 54 });
+  const over = tinh({ m1: tren(0, 15) }, 38);
+  expect(over.errors).toEqual([expect.stringMatching(/bậc mid \(39 MB, bản đồ m1\)/)]);
 });
 
 it("theo bậc: Thấp 0 byte chuyển động, bậc khác + bản đồ nặng nhất; gói atlas khác vẫn cộng dồn; thiếu danh sách thì cộng dồn hết", () => {

@@ -11,7 +11,6 @@ import {
   checkWorstCaseTextureMemoryByTier,
   checkAvatarMemory,
   checkHuFxMemory,
-  kyCanhBytesByTier,
   DEFAULT_HU_FX_LIMITS,
   decodedSheetBytes,
   checkBundleGzip,
@@ -32,12 +31,11 @@ import {
   checkPacksBudget,
   checkPerfBudget,
   LOW_TIER_MARKS,
-  mapOnlyBytesByTier,
+  mapOnlyBytes,
   markBytesByTier,
   portalBytesByTier,
 } from "./check-perf-budget.mjs";
 import { GATE_LOW_FRAMES, GATE_MAP, GATE_SHEET } from "../src/gfx/dungeon-gate/gate-art";
-import { KY_CANH_MAPS } from "../src/gfx/ky-canh/ky-canh-gate";
 import { MARK_FRAMES, marksToLoad, type MarkArt } from "../src/gfx/mark/mark-art";
 import { writePacksManifest } from "./build-packs.mjs";
 import { Surface } from "./avatar/surface.mjs";
@@ -601,18 +599,27 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
   });
 
   const ASSETS = path.join(import.meta.dirname, "../public/assets");
-  it("cửa bí cảnh (`cua/`, #2941) và kỳ cảnh không bao giờ cùng bản đồ: ca xấu nhất lấy cái lớn hơn", () => {
-    expect(KY_CANH_MAPS).not.toContain(GATE_MAP);
+  it("kỳ cảnh (`ky-canh/`) và cửa bí cảnh (`cua/`) không phải texture tĩnh; tính vào đúng bản đồ của nó, cùng bản đồ thì cộng", () => {
     const names = calculateStaticTextureMemory(ASSETS).items.map((i) => i.name);
-    expect(names.some((n) => n.startsWith(`cua${path.sep}`))).toBe(false);
+    for (const d of ["cua", "ky-canh"])
+      expect(names.some((n) => n.startsWith(`${d}${path.sep}`))).toBe(false);
     const frame = GATE_SHEET.w * GATE_SHEET.h * 4;
-    const b = mapOnlyBytesByTier(ASSETS);
-    expect(b.low).toBe(frame * GATE_LOW_FRAMES.length);
-    expect(b.mid).toBe(Math.max(frame * GATE_SHEET.count, kyCanhBytesByTier(ASSETS).mid!));
+    const cua = { low: frame * GATE_LOW_FRAMES.length, full: frame * GATE_SHEET.count };
+    const b = mapOnlyBytes(ASSETS);
+    expect(b[GATE_MAP]).toEqual({ low: cua.low, mid: cua.full, high: cua.full, ultra: cua.full });
+    expect(b.thien_mon_ha!.low).toBe(0);
+    expect(b.thien_mon_ha!.mid).toBeGreaterThan(500_000);
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tg-cua-"));
     try {
-      fs.cpSync(path.join(ASSETS, "cua"), path.join(tmp, "cua"), { recursive: true });
-      expect(mapOnlyBytesByTier(tmp).ultra).toBe(frame * GATE_SHEET.count);
+      expect(mapOnlyBytes(tmp)).toEqual({});
+      for (const d of ["cua", "ky-canh"])
+        fs.cpSync(path.join(ASSETS, d), path.join(tmp, d), { recursive: true });
+      fs.renameSync(
+        path.join(tmp, "ky-canh/thien_mon_ha.png"),
+        path.join(tmp, `ky-canh/${GATE_MAP}.png`),
+      );
+      const c = mapOnlyBytes(tmp);
+      expect(c[GATE_MAP]).toMatchObject({ low: cua.low, mid: cua.full + b.thien_mon_ha!.mid! });
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
@@ -630,16 +637,6 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
     expect(b.mid).toBe(bytes(marksToLoad(false).arts, MARK_FRAMES));
     expect(b.ultra).toBe(b.mid);
     expect(markBytesByTier(path.join(ASSETS, "khong-co")).mid).toBe(0);
-  });
-
-  it("kỳ cảnh (`ky-canh/`, #2964) không tính là texture tĩnh; ca xấu nhất = tờ LỚN NHẤT, bậc Thấp 0", () => {
-    const names = calculateStaticTextureMemory(ASSETS).items.map((i) => i.name);
-    expect(names.some((n) => n.startsWith(`ky-canh${path.sep}`))).toBe(false);
-    const b = kyCanhBytesByTier(ASSETS);
-    expect(b.low).toBe(0);
-    expect(b.mid).toBeGreaterThan(500_000);
-    expect(b.high).toBe(b.mid);
-    expect(kyCanhBytesByTier(path.join(ASSETS, "khong-co")).mid).toBe(0);
   });
 
   it("tờ hình chiêu HU (`fx-hu/`, #2869) KHÔNG tính là texture tĩnh; ca xấu nhất = các tờ LỚN NHẤT nằm cùng lúc theo trần kho của từng bậc, bậc Thấp nhân 1/4", () => {
