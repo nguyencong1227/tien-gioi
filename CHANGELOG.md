@@ -7,6 +7,7 @@
 ### Người chơi
 - **Nền bản đồ tự nhiên cho đủ 15 bản đồ (M, #2827, mục 100; chờ người dùng duyệt, game chưa đổi):** thêm 14 vùng sau Triều Khư, mỗi vùng một chất nền riêng (cỏ, tuyết và hồ băng, cồn cát, đất nứt, tro). Xem bằng `?diahinh=1`; đồ hoạ bậc Thấp và Vừa dùng nền nửa độ phân giải, đổi bậc giữa chừng thì nền tự vẽ lại.
 - **Bí cảnh Linh Hư có nền tự nhiên và cây đá mới (M, #2885; chờ người dùng duyệt, game chưa đổi):** sắc lam ngọc riêng, hồ linh khí trong và sâu, cây và đá mượn của Triều Khư. Xem bằng `?diahinh=1`.
+- **Nước động trên nền tự nhiên (M, #2886; chờ người dùng duyệt, game chưa đổi):** bọt trắng trôi vào đúng bờ rồi tan, vệt lăn tăn ngoài xa. Không có ở đồ hoạ bậc Thấp, khi giảm chuyển động và ở hồ đóng băng. Xem bằng `?diahinh=1&songbo=1`.
 - **Mười hai áo bào có hình riêng khi mặc (I, #2839, người dùng duyệt 25/12):** Thố Nhung Bào, Hắc Hổ Bào, Quy Giáp Bào, Xích Lân Bào, Giao Lân Bào, Bào Huyết Nguyệt... hiện đúng hoạ tiết của món đồ trên nhân vật, thay cho bộ chung theo bậc. Màu nhuộm và ngoại trang vẫn được ưu tiên.
 - **Tám NPC ở Uy Vân Kinh và Bến Vong Xuyên có hình mới (I, #2839, người dùng duyệt 25/12):** Lạc Thanh Sơn, Lỗ Trọng, Đàm bà, Cố Tẫn, Thanh Tố, Tạ Hoài Chu, Mặc Lão Thiết và Hải Lão Thiết.
 - **Tủ đồ không còn ghi nhầm "Chưa có hình riêng" (I, #2845):** y phục, mũ, áo choàng, phụ kiện ngoại trang đã có hình nên lời nhắc này chỉ còn hiện ở món thật sự chưa có hình.
@@ -14,6 +15,7 @@
 - **Thêm kiểu ngoại hình và đồ mặc (K, #2003):** sáu kiểu tóc, sáu kiểu mặt, bảy y phục, một áo choàng và ba kiểu kiếm mới. Kiểu tóc và mặt chọn được từ đầu; một số y phục, áo choàng và kiểu kiếm mua bằng Linh thạch.
 - **Hai người mới ở Lạc Hà Trấn (K, #2003):** Thợ Tóc Cầm Tú đổi màu da, mặt, mắt, tóc, màu tóc (lần đầu miễn phí); Tống Cẩm Nhi bán mũ toả la, mũ ngọc nghi, dải lụa, mặt nạ (máy chủ đã sẵn, giao diện cửa hàng phục sức làm sau).
 - **Chín kinh quyển mới có hình tự làm (B, #2840 phần VP; người dùng duyệt 25/12, mục 102.2):** Thi Hống Công, Tử Trúc Kiếm Kinh, Khô Vinh Vạn Mộc Kinh, Thiên Lôi Chính Pháp, Vạn Hồn Chú, Khai Thiên Quyền, Huyền Hồn Kinh, Hư Mộ Kinh, Minh Không Quyết (VP-265..273) hiện bằng bìa sách khâu chỉ theo hệ, cùng khung với các kinh quyển trước, thay hình nền cũ trong túi đồ, cửa hàng và rơi đồ.
+- **Con trỏ chuột kiếm ngọc (B, #2840 phần UI-05; người dùng duyệt 25/12, mục 102.2):** trên máy tính có chuột, con trỏ là thanh kiếm 32x32, mũi kiếm là điểm bấm: thép lam khi thường, rực vàng khi rê lên nút / mục bấm được, xỉn kèm vòng cấm đỏ khi không bấm được; ô nhập chữ vẫn là con trỏ chữ I. Máy cảm ứng giữ nguyên. Ba hình do `gen-assets.mjs` sinh vào `assets/cursor/`, mọi `cursor:` trong CSS đi qua ba biến `--con-tro-*` (đổi hình chỉ sửa một chỗ).
 
 ### Client
 - **Hình cho thang hào nhoáng của chiêu, chờ duyệt (I, #2842; người chơi CHƯA thấy đổi):** thẻ BC-01..10 chiếu cùng một chiêu ở năm bậc cho từng hệ; bậc cao thêm quầng, vành, dư ảnh, trận dưới chân, chớp và đáp đòn thứ hai, tầm đánh không đổi. Ảnh: `docs/screenshots/tu-lam/BC-thang-bac.webp`.
