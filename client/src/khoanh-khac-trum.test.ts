@@ -115,6 +115,18 @@ describe("khoảnh khắc của trùm", () => {
     expect(phu(lot[1]!, 70, 36, 82, 58)).toBeGreaterThan(80);
     const mom = (k: number) => phu(lot[k]!, 114, 36, 152, 58);
     expect(mom(4)).toBeGreaterThan(mom(1) + 60);
+    // vỏ lột trong mờ nhưng mép ngoài phải sẫm và đặc, không thì chìm trên cát, tuyết (góp ý của B ở #3060)
+    const vo = lot[1]!;
+    const A = (x: number, y: number) => vo.data[(y * vo.w + x) * 4 + 3]!;
+    let [mepVo, mepRo] = [0, 0];
+    for (let y = 36; y < 100; y++) {
+      const x = Array.from({ length: vo.w }, (_, i) => i).find((i) => A(i, y) > 0);
+      if (x === undefined) continue;
+      mepVo++;
+      if (A(x, y) > 220 && vo.data[(y * vo.w + x) * 4]! < 120) mepRo++;
+    }
+    expect(mepVo).toBeGreaterThan(50);
+    expect(mepRo / mepVo).toBeGreaterThan(0.9);
     // hồn: trọng tâm màu miệng / thân (điểm đặc, trên vũng) đi lên
     const tam = (ma: string, k: number) => {
       const f = khungU.get(ma)![k]!;

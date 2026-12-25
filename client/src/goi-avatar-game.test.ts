@@ -1,7 +1,6 @@
 // Gói hình ngoại hình theo lớp (L0) CỠ U 40x52 nằm TRONG GAME (#2365 PR 1b; QUYET_DINH_M3 mục 86 + 89): `client/public/assets/avatar/<cỡ>/` là bản SAO BYTE-GIỐNG của
 // `docs/art/ngoai-hinh/{l0,y-phuc,hai,ngoai-trang,mu,phu-kien,shop,dau,khoi-dau,lo-*,trang-phuc-*}/<cỡ>/` (nguồn sinh: `client/scripts/avatar/gen-avatar.mjs`, Dev I). Gói được tải lười (không precache; `?avatar=cu` thì không tải); test này canh để hai bản
 // không lệch nhau và để mọi tệp mà bộ nạp (`AvatarLayerStore`) sẽ hỏi đều CÓ ở thư mục phục vụ.
-import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -45,13 +44,6 @@ const NGUON = [
 ].map((d) => repo(`docs/art/ngoai-hinh/${d}/${AVATAR_ART_L0.size}`));
 /** Tờ đã vẽ nhưng người dùng CHƯA duyệt: mọi hài từ mã 4 (HAI-04 trở đi, đang vẽ lại theo mục 106). Duyệt rồi thì chép vào game và bỏ khỏi đây. */
 const CHO_DUYET = /^boots-([4-9]|\d{2})-(nam|nu)\.png$/;
-/** Tờ người dùng ĐÃ duyệt (25/12) rồi mới vẽ lại theo góp ý của B: thẻ mới CHƯA ai tick nên game giữ đúng bản đã duyệt, ghim bằng SHA-256. Thẻ mới được tick thì chép tờ mới vào game và bỏ dòng ở đây. */
-const CHO_DUYET_LAI: Readonly<Record<string, string>> = {
-  "hair-42-back.png": "3632b7cddeb8b3d34c9e629bde0a179706297f9bcef0af5bb65e685b82e54310", // TOC-42
-  "hair-42-front.png": "50a2ddf31195e8f4484deb5bbfcc3e5cbf47f50835e4e460c1546b650f8ccaaa", // TOC-42
-  "weapon-30.png": "a99bd9197d4253deeb20a39fa8e97daa743fe12a842130492f3029a3c3a11bbf", // VK-30
-  "hat-18.png": "a1fe658d62d4039c2b01b1d98039201d8636e6794e3eb61148015948cf3d84f0", // MU-18
-};
 const GAME = repo(`client/public${AVATAR_PACK_BASE_URL}${AVATAR_ART_L0.size}`);
 const list = (d: string) => (fs.existsSync(d) ? fs.readdirSync(d).sort() : []);
 const daDuyet = (d: string) => list(d).filter((f) => !CHO_DUYET.test(f));
@@ -76,16 +68,12 @@ describe("gói L0 trong game (client/public/assets/avatar)", () => {
     expect(list(GAME)).toEqual(nguon.sort());
   });
 
-  it("từng tệp ở game GIỐNG BYTE bản ở docs/art; tờ vẽ lại chờ duyệt thì đúng băm của bản đã duyệt", () => {
+  it("từng tệp ở game GIỐNG BYTE bản ở docs/art", () => {
     for (const d of NGUON)
       for (const f of daDuyet(d)) {
         const a = fs.readFileSync(path.join(d, f));
         const b = fs.readFileSync(path.join(GAME, f));
-        const ghim = CHO_DUYET_LAI[f];
-        if (ghim) {
-          expect(createHash("sha256").update(b).digest("hex"), f).toBe(ghim);
-          expect(b.equals(a), `${f} đã giống docs/art: bỏ khỏi CHO_DUYET_LAI`).toBe(false);
-        } else expect(b.equals(a), f).toBe(true);
+        expect(b.equals(a), f).toBe(true);
       }
   });
 
@@ -171,7 +159,7 @@ describe("gói L0 trong game (client/public/assets/avatar)", () => {
         d: { width: number; height: number },
         cell?: { w: number; h: number } | null,
       ) => number;
-      checkAvatarMemory: (dir: string) => { decodedMb: number };
+      checkAvatarMemory: (dir: string, limits?: undefined, goi?: string[]) => { decodedMb: number };
       avatarSheetCell: (file: string) => { w: number; h: number } | null;
     };
     const cell = cellOfSize(AVATAR_ART_L0.size)!;
@@ -212,7 +200,7 @@ describe("gói L0 trong game (client/public/assets/avatar)", () => {
     expect(total).toBeLessThan(wholeSheets / 3);
     // CẢ gói vừa trọn kho: không tờ nào bị bỏ rồi nạp lại dù quanh mình mọi món đều có người mặc (G thêm món vào COSMETICS không làm kho đầy)
     expect(total).toBeLessThan(AVATAR_STORE_CAP_MB * 1024 * 1024);
-    expect(checkAvatarMemory(repo("client/public/assets")).decodedMb).toBe(
+    expect(checkAvatarMemory(repo("client/public/assets"), undefined, ["avatar"]).decodedMb).toBe(
       Number((total / (1024 * 1024)).toFixed(2)),
     );
   }, 60_000);

@@ -71,7 +71,7 @@ const VO = {
   luoi: [0xf4c0a8, 0xd89880, 0xb07468],
   noc: [0xfff4dc, 0xf0d8b0, 0xd0b088],
   mat: [0xffffff, 0xfff4d8, 0xf0dcb8, 0xd0b090],
-  vien: 0x7c4a44,
+  vien: 0x5a3028,
 };
 function voRan(n, k) {
   const a = taoManMin(n.w, n.h);
@@ -89,7 +89,12 @@ function voRan(n, k) {
   dauRan(a, ...d(-24, -67), 0.56 * phong, VO, { goc: 0.04, ha: 0.55, t: 0.2 });
   const lop = new Man(n.w, n.h);
   a.gop(lop, VO.vien);
-  dan(n, lop, () => 0.68);
+  // thân vỏ trong mờ nhưng nét viền gần đặc: trên nền cát, tuyết vẫn đọc ra con rắn
+  const laVien = (x, y) => {
+    const i = (Math.floor(y) * lop.w + Math.floor(x)) * 4;
+    return ((lop.data[i] << 16) | (lop.data[i + 1] << 8) | lop.data[i + 2]) === VO.vien;
+  };
+  dan(n, lop, (x, y) => (laVien(x, y) ? 0.94 : 0.68));
 }
 export const XA_LOT_MOI = (ve) => ({
   ten: "vỏ rắn lột vẽ lại theo mẫu DM-02",
