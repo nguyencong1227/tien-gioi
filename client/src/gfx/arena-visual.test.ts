@@ -29,7 +29,7 @@ describe("visualFromTiles", () => {
 });
 
 /** Vùng mà mọi loài cây nền đều cao 3 ô (chưa có loài thấp hơn phủ được mọi ô cây). */
-const CAO_3 = new Set(["u_hon_dien", "thien_mon_ha", "ho_lam_hai", "lac_ha"]);
+const CAO_3 = new Set(["u_hon_dien", "thien_mon_ha", "ho_lam_hai"]);
 
 describe("đấu trường dùng hình vùng gốc", () => {
   it("mapArtId / mapPackId: đấu trường trỏ về vùng gốc, bản đồ khác và id lạ giữ nguyên", () => {
