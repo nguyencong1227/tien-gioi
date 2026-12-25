@@ -32656,6 +32656,141 @@
           "ngay": "2026-12-26"
         }
       ]
+    },
+    "YP-47": {
+      "doi_tuong": "Y phục: Xích nhật chiến bào (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-47/T.png",
+          "chu_thich": "mặt trời vàng ở giữa vạt, tia sáng đỏ cam toả khắp áo. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-48": {
+      "doi_tuong": "Y phục: Vân hải tiên y (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-48/T.png",
+          "chu_thich": "nền hồng chuyển lam như trời chiều, dải mây trắng cuộn ở vạt và cửa tay. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-49": {
+      "doi_tuong": "Y phục: Bạch hổ chiến y (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-49/T.png",
+          "chu_thich": "da hổ trắng vằn đen, vằn vát nhọn vào giữa, gấu tua lông. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-50": {
+      "doi_tuong": "Y phục: Linh phù đạo bào (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-50/T.png",
+          "chu_thich": "lá bùa vàng treo dọc vạt và tay, vạch chu sa (không có chữ). Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-28": {
+      "doi_tuong": "Mũ: Mũ nấm linh chi (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-28/T.png",
+          "chu_thich": "mũ nấm đỏ đốm trắng, vành phiến nấm sáng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-29": {
+      "doi_tuong": "Mũ: Mũ ếch xanh (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-29/T.png",
+          "chu_thich": "mũ ếch xanh hai mắt lồi trên đỉnh, miệng cười. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-30": {
+      "doi_tuong": "Mũ: Liệt diễm quan (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-30/T.png",
+          "chu_thich": "ba ngọn lửa liếm lên từ vòng vàng, lõi sáng, ngọc giữa trán. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "AC-17": {
+      "doi_tuong": "Áo choàng: Anh đào phi phong (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-17/T.png",
+          "chu_thich": "cành anh đào vắt chéo, bông hồng nhuỵ vàng, cánh rơi gần gấu. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "AC-18": {
+      "doi_tuong": "Áo choàng: Thổ cẩm phi phong (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-18/T.png",
+          "chu_thich": "thổ cẩm băng hình thoi và gấp khúc, viền vàng, gấu tua chỉ. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
     }
   }
 }
