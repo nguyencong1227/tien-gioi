@@ -1,10 +1,11 @@
-// PHỤ KIỆN 7-10 (ô `accessory`, QUYET_DINH_M3 mục 100.3, #2830): lô hai, CHỜ DUYỆT, CHƯA vào gói game. Cùng lưới khung và cùng vị trí lớp với `phu-kien.mjs`
+// PHỤ KIỆN 7-10 (ô `accessory`, QUYET_DINH_M3 mục 100.3, #2830): lô hai, Đã duyệt 25/12, nằm trong gói game. Cùng lưới khung và cùng vị trí lớp với `phu-kien.mjs`
 // (ngay DƯỚI `hairFront`), nên món nằm SAU lưng (cánh, đuôi) tự khoét chỗ thân, tay áo và đầu thay vì cần thêm một lớp phía sau.
 import { drawHead, HOLE, Layer, lerp, RAMP } from "./layers.mjs";
 import { PHU_KIEN_3 } from "./phu-kien-3.mjs";
 import { PHU_KIEN_4 } from "./lo-4.mjs";
 import { PHU_KIEN_5 } from "./lo-5.mjs";
 import { PHU_KIEN_6 } from "./lo-6.mjs";
+import { PHU_KIEN_7 } from "./lo-7.mjs";
 
 const { MAIN, SUB, WHITE, GOLD, LIP } = RAMP;
 export const PHU_KIEN_2 = {
@@ -26,7 +27,14 @@ export const MA_PHU_KIEN_2 = Object.keys(PHU_KIEN_2);
 const lay = (J) => [0, 1, -1, -0.5, 0.5, 1, 1.5, 2][J.pose.hair] ?? 0;
 
 export function phuKienLayer2(S, J, ma) {
-  if (!PHU_KIEN_2[ma] && !PHU_KIEN_3[ma] && !PHU_KIEN_4[ma] && !PHU_KIEN_5[ma] && !PHU_KIEN_6[ma])
+  if (
+    !PHU_KIEN_2[ma] &&
+    !PHU_KIEN_3[ma] &&
+    !PHU_KIEN_4[ma] &&
+    !PHU_KIEN_5[ma] &&
+    !PHU_KIEN_6[ma] &&
+    !PHU_KIEN_7[ma]
+  )
     throw new Error(`phuKienLayer2: không có phụ kiện '${ma}'`);
   const L = new Layer(S.W, S.H);
   const k = S.W / 48;
@@ -77,7 +85,8 @@ export function phuKienLayer2(S, J, ma) {
   const nho = [];
   const cham = (x, y, ramp, tone, d) => nho.push([Math.round(x), Math.round(y), ramp, tone, d]);
   let dauCao = 0;
-  const moi = PHU_KIEN_3[ma] ?? PHU_KIEN_4[ma] ?? PHU_KIEN_5[ma] ?? PHU_KIEN_6[ma];
+  const moi =
+    PHU_KIEN_3[ma] ?? PHU_KIEN_4[ma] ?? PHU_KIEN_5[ma] ?? PHU_KIEN_6[ma] ?? PHU_KIEN_7[ma];
   if (moi)
     dauCao = moi.ve({ L, S, J, k, G, vai, hong, ngang, sau, truoc, phat, buoc, kep, uon, khoetThan, khoetTay, cham }); // prettier-ignore
 

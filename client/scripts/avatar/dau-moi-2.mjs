@@ -1,4 +1,4 @@
-// Kiểu tóc 15-20 và khuôn mặt 13-18 (QUYET_DINH_M3 mục 100.3, #2830): lô tuỳ biến HAI, CHỜ DUYỆT, CHƯA vào gói game.
+// Kiểu tóc 15-20 và khuôn mặt 13-18 (QUYET_DINH_M3 mục 100.3, #2830): lô tuỳ biến HAI, Đã duyệt 25/12, nằm trong gói game.
 // Cùng dạng bảng và cùng bút vẽ với `dau-moi.mjs`; khi món vào `COSMETICS` thì dời dòng sang `TOC` / `MAT`.
 import { hai, hoa, tua } from "./dau-moi.mjs";
 import { RAMP } from "./layers.mjs";
