@@ -23,13 +23,13 @@ import {
 const { PI, cos, sin, hypot, max, min, floor, abs, atan2 } = Math;
 
 /** HU-68 Lôi Hỏa Chưởng: chưởng đẩy ra, SẤM dẫn đường đánh vào cương thi, LỬA chạy theo đúng đường sấm; cương thi hoá than rồi tan tro. */
-function loiHoaChuong(k) {
+function loiHoaChuong(k, nguoi = true) {
   const m = new Man(112, 172);
   const [ox, oy] = [4, 86];
   const [zx, zd] = [82, 122]; // cương thi: tâm, chân
   const chay = [0, 0, 0, 0.35, 0.8, 1, 1, 1][k];
-  // cương thi: mũ quan tròn, áo dài, hai tay duỗi thẳng về người dùng
-  if (k < 7) {
+  // cương thi: mũ quan tròn, áo dài, hai tay duỗi thẳng về người dùng (bản cho game bỏ, cả đống tro ở khung cuối)
+  if (nguoi && k < 7) {
     const n = new Man(m.w, m.h);
     const than = (goc, sam) => (x, y, e) => {
       const t = (zd - y) / 78;
@@ -265,7 +265,7 @@ function loiHoaChuong(k) {
         k === 7 ? 0.8 : 1,
       );
     }
-  if (k === 7)
+  if (nguoi && k === 7)
     mang(
       m,
       [
@@ -1186,7 +1186,7 @@ function thucPhachAmTrao(k) {
 }
 
 /** HU-75 Khô Mạch Đoạn Lưu: hình người trong suốt lộ KINH MẠCH sáng; một chỉ điểm trúng ngực, mạch ĐEN dần từng đoạn từ đó ra tới tay chân. */
-function khoMachDoanLuu(k) {
+function khoMachDoanLuu(k, nguoi = true) {
   const m = new Man(112, 152);
   const [cx, y0] = [70, 20];
   const mo = [0.6, 1, 1, 1, 1, 1, 0.75, 0.32][k];
@@ -1230,8 +1230,11 @@ function khoMachDoanLuu(k) {
       .reverse()
       .map(([x, y]) => [-x, y]),
   ].map(([x, y]) => [cx + x, y0 + y]);
-  mang(n, P, DA, 0x7cc0e8, 255, 1.2);
-  dan(m, n, (x, y) => (kho(x, y) ? 0.95 : 0.85) * mo);
+  // bản cho game bỏ thân: chỉ còn mạng kinh mạch hiện lên trên quái thật
+  if (nguoi) {
+    mang(n, P, DA, 0x7cc0e8, 255, 1.2);
+    dan(m, n, (x, y) => (kho(x, y) ? 0.95 : 0.85) * mo);
+  }
   // kinh mạch: mỗi đường đi từ ngực ra, có huyệt là chấm tròn
   const ng = [0, 40];
   const M = [
@@ -1252,7 +1255,11 @@ function khoMachDoanLuu(k) {
         [0, 58],
       ],
     );
-  for (const duong of M) {
+  // bản cho game cắt mạch ở mặt và đôi chân: để nguyên thì vẫn ra một hình người que
+  const MACH = nguoi
+    ? M
+    : M.map((d) => d.filter(([, y]) => y >= 20 && y <= 66)).filter((d) => d.length > 1);
+  for (const duong of MACH) {
     const p = duong.map(([x, y]) => [cx + x, y0 + y]);
     for (let i = 1; i < p.length; i++) {
       const [a, b] = [p[i - 1], p[i]];
@@ -1360,7 +1367,7 @@ function khoMachDoanLuu(k) {
   }
   // khô: da nứt, vụn rơi dưới tay chân
   if (k >= 5)
-    for (let i = 0; i < 16; i++) {
+    for (let i = 0; i < (nguoi ? 16 : 8); i++) {
       const s = i % 2 ? 1 : -1;
       const [u, v] =
         i < 8
@@ -1388,6 +1395,12 @@ export const HU_LOI_AM_2 = {
     so_khung: 8,
     neo: [4, 86],
     ve: loiHoaChuong,
+    u: {
+      ten: "bản cho game: bỏ người mẫu",
+      ve: (k) => loiHoaChuong(k, false),
+      chu_thich:
+        "Như bản T nhưng KHÔNG vẽ sẵn cương thi và đống tro: chưởng đẩy ra, ba đường sấm mở quạt, lửa chạy theo đúng đường sấm, tàn tro bay",
+    },
     chu_thich:
       "Lôi Hỏa Chưởng (Lôi, cone): VẼ RIÊNG: chưởng đẩy ra, ba đường sấm dẫn trước, lửa chạy theo đúng đường sấm; cương thi trúng phải hoá than rồi tan tro",
   },
@@ -1452,6 +1465,12 @@ export const HU_LOI_AM_2 = {
     so_khung: 8,
     neo: [4, 60],
     ve: khoMachDoanLuu,
+    u: {
+      ten: "bản cho game: bỏ người mẫu",
+      ve: (k) => khoMachDoanLuu(k, false),
+      chu_thich:
+        "Như bản T nhưng KHÔNG vẽ sẵn thân người: chỉ còn mạng kinh mạch hiện lên trên quái thật, một chỉ điểm trúng, mạch đen dần từ ngực ra",
+    },
     chu_thich:
       "Khô Mạch Đoạn Lưu (Âm, cone): VẼ RIÊNG: hình người lộ kinh mạch sáng, một chỉ điểm trúng ngực, mạch thâm đen dần từng đoạn ra tới tay chân, thân khô nứt",
   },
