@@ -5866,6 +5866,8 @@ export class WorldScene extends Phaser.Scene {
     const me = this.hasMe ? { x: this.predX, y: this.predY } : null;
     const pick = pickBossForBar(cands, me, { always: isDungeonMap(this.map.def.id) });
     this.bossBar.update(pick ? this.bossFx.modelOf(pick, now) : null);
+    // Hình chiêu trùm CT (#2987): trùm gần người chơi thì tải sẵn tờ của nó, để lần vận chiêu đầu tiên đã có hình
+    if (pick) this.ctLayer.prefetch(pick.kind);
   }
 
   /** Phát hoạt ảnh theo máy trạng thái (gfx/anim/mon-anim.ts); chỉ đổi khi trạng thái đổi. */

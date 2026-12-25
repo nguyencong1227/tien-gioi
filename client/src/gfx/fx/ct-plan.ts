@@ -12,11 +12,17 @@
  *  - Khung: không `pha.lap` = phát một lần `HU_FRAME_MS` mỗi khung. Có `pha.lap` = đoạn đầu một lần, đoạn lặp cho tới khi hết giờ rồi đoạn cuối một lần; giờ của vũng là `ttlMs`, của giáp là `ms`, của hồi máu là `castMs`.
  *  - Mưa (`rain`): MỖI vòng có `warn` riêng, tờ là hình của MỘT vòng: dùng `ctRainPlan` cho từng `warn` (lớp vẽ lát sau gọi khi đang có chiêu mưa của trùm đó).
  */
-import type { BossShape } from "@tien-gioi/shared";
 import type { CtSheetInfo } from "./ct-store";
 
 /** Mỗi khung hiện bấy nhiêu ms (cùng nhịp hình chiêu người chơi `HU_FRAME_MS` = 80; ở đây khai lại để tệp thuần không kéo `hu-fx`). */
 export const CT_FRAME_MS = 80;
+
+/** Phần của hình chiêu mà kế hoạch đọc (`BossShape` ở shared đầy đủ, hoặc `CtHinh` trong manifest ở client): loại hình, và `ttlMs` / `ms` cho hình có giờ lặp. */
+export interface CtShapeLike {
+  t: string;
+  ttlMs?: number;
+  ms?: number;
+}
 
 export interface CtCast {
   /** Chỗ trùm đứng lúc bắt đầu vận (`bossCast.x / y`) */
@@ -62,12 +68,12 @@ const XOAY = new Set<string>(["cone", "line", "charge"]);
 const CAN_TAM = new Set<string>(["circleAt", "pool", "blink"]);
 
 /** Thời gian hiện của hình có đoạn lặp, theo hình chiêu; `null` khi không tính được (khai báo sai). */
-function lapSpanMs(shape: BossShape, castMs: number): number | null {
+function lapSpanMs(shape: CtShapeLike, castMs: number): number | null {
   switch (shape.t) {
     case "pool":
-      return shape.ttlMs;
+      return shape.ttlMs ?? null;
     case "buff":
-      return shape.ms;
+      return shape.ms ?? null;
     case "heal":
       return castMs;
     default:
@@ -82,7 +88,7 @@ function lapSpanMs(shape: BossShape, castMs: number): number | null {
 export function ctPlanOf(
   id: string,
   info: CtSheetInfo,
-  shape: BossShape,
+  shape: CtShapeLike,
   cast: CtCast,
   centre?: CtCentre,
 ): CtPlan | null {

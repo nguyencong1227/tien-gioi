@@ -65,6 +65,14 @@ describe("canh nối mã: hình chiêu trùm CT ở WorldScene.ts", () => {
       expect(call, f).toContain(f);
   });
 
+  it("thanh máu trùm chọn trùm gần người chơi thì tải sẵn tờ CT của trùm đó (lần vận chiêu đầu tiên đã có hình)", () => {
+    const i = scene.indexOf("private syncBossBar(");
+    expect(i).toBeGreaterThan(0);
+    const fn = scene.slice(i, i + 1200);
+    expect(fn).toMatch(/\n\s*if \(pick\) this\.ctLayer\.prefetch\(pick\.kind\);/);
+    expect(fn.indexOf("this.bossBar.update(")).toBeLessThan(fn.indexOf("this.ctLayer.prefetch("));
+  });
+
   it("mỗi khung `ctLayer.update(now)` cạnh `hu.update`; đổi bản đồ `ctLayer.clear()`; đóng cảnh `ctLayer.destroy()` + `ctTex.clear()`; đổi bậc `ctTex.syncTier()`", () => {
     expect(scene).toMatch(/this\.hu\.update\(now\);\s*this\.ctLayer\.update\(now\);/);
     expect(scene).toMatch(/this\.hu\.clear\(\);\s*this\.ctLayer\.clear\(\);/);

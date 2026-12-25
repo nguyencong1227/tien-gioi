@@ -99,7 +99,9 @@ describe("ctPlanOf: chỗ đặt, xoay, phóng", () => {
       x: 300,
       y: 400,
     });
-    expect(ctPlanOf("ct_x", info(), { t: "blink", landR: 9 }, cast, { x: NaN, y: 1 })).toBeNull();
+    expect(
+      ctPlanOf("ct_x", info(), { t: "blink", landR: 9 } as BossShape, cast, { x: NaN, y: 1 }),
+    ).toBeNull();
   });
 
   it("chiêu mưa không đi đường này (mỗi vòng một `warn`): `ctPlanOf` trả null", () => {
@@ -126,19 +128,17 @@ describe("ctPlanOf: hình có đoạn lặp (vũng, giáp, hồi máu)", () => {
     const p = ctPlanOf(
       "ct_09",
       { ...lapInfo, bam: true },
-      { t: "buff", dmgTakenMult: 0.6, ms: 4000 },
+      { t: "buff", dmgTakenMult: 0.6, ms: 4000 } as BossShape,
       cast,
     )!;
     expect([p.delayMs, p.durationMs, p.bam]).toEqual([1000, 4000, true]);
   });
 
   it("hồi máu: chạy NGAY lúc vận công (không chờ), suốt thời gian vận", () => {
-    const p = ctPlanOf(
-      "ct_23",
-      lapInfo,
-      { t: "heal", pct: 10, interruptPct: 5 },
-      { ...cast, ms: 3000 },
-    )!;
+    const p = ctPlanOf("ct_23", lapInfo, { t: "heal", pct: 10, interruptPct: 5 } as BossShape, {
+      ...cast,
+      ms: 3000,
+    })!;
     expect([p.delayMs, p.durationMs]).toEqual([0, 3000]);
   });
 

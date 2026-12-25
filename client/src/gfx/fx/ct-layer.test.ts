@@ -64,6 +64,7 @@ function dung(
   };
   const asked: string[] = [];
   const pinned: [string, number][] = [];
+  const prefetched: string[] = [];
   const st = {
     manifest: true,
     ready: over.ready ?? true,
@@ -82,6 +83,7 @@ function dung(
     },
     pin: (id, ms) => void pinned.push([id, ms]),
     requestAbility: (b, c) => void asked.push(`${b}/${c}`),
+    prefetchBoss: (b) => void prefetched.push(b),
   };
   const layer = new CtLayer(scene as never, {
     textures,
@@ -90,7 +92,7 @@ function dung(
     alive: (k) => alive.has(k),
     anchor: (by) => anchors.get(by),
   });
-  return { layer, sprites, asked, pinned, st, alive, anchors };
+  return { layer, sprites, asked, pinned, prefetched, st, alive, anchors };
 }
 
 const abil = (boss: string, id: string) => BOSS_BY_KIND[boss]!.abilities.find((a) => a.id === id)!;
@@ -118,6 +120,67 @@ const warn = (boss: string, id: string, over: Record<string, unknown> = {}) => {
     ...over,
   };
 };
+
+describe("CtLayer: không phụ thuộc dữ liệu trùm của shared", () => {
+  it("`ct-layer.ts` không import `@tien-gioi/shared`: gói client CẮT `telegraphMs` / `shape.r` / `ttlMs` / `ms` / `gapMs` của BOSSES lúc dựng (E2E Chrome thật bắt được `shape.r` = undefined); hình chiêu đọc từ manifest", () => {
+    const src = fs.readFileSync(path.join(ROOT, "client/src/gfx/fx/ct-layer.ts"), "utf8");
+    expect(src).not.toMatch(/from "@tien-gioi\/shared"/);
+    expect(src).not.toMatch(/BOSS_BY_KIND\s*[[.]/); // không tra bảng trùm (chú thích nhắc tên thì được)
+  });
+
+  it("mọi chiêu CT trong manifest THẬT có `hinh` (đủ số cho loại hình của nó) khớp dữ liệu shared", () => {
+    for (const [id, s] of Object.entries(MAN.sheets)) {
+      const ab = BOSS_BY_KIND[s.boss]!.abilities.find((a) => a.id === s.chieu)!;
+      const sh = ab.shape as Record<string, number | string>;
+      expect(s.hinh, id).toBeDefined();
+      expect(s.hinh!.t, id).toBe(sh.t);
+      expect(s.hinh!.tele, id).toBe(ab.telegraphMs);
+      if (["circleAt", "pool", "rain"].includes(sh.t as string)) expect(s.hinh!.r, id).toBe(sh.r);
+      if (sh.t === "blink") expect(s.hinh!.r, id).toBe(sh.landR);
+      if (sh.t === "pool") expect(s.hinh!.ttlMs, id).toBe(sh.ttlMs);
+      if (sh.t === "buff") expect(s.hinh!.ms, id).toBe(sh.ms);
+      if (sh.t === "rain") {
+        expect(s.hinh!.count, id).toBe(sh.count);
+        expect(s.hinh!.gapMs, id).toBe(sh.gapMs);
+      }
+    }
+  });
+});
+
+describe("CtLayer: tải sẵn tờ của trùm", () => {
+  it("`prefetch`: xin tải sẵn MỘT lần mỗi trùm; đổi bậc thì xin lại (kho đã bị dọn); tên trùm rỗng / không phải chuỗi thì bỏ qua (kho tự bỏ trùm không có tờ)", () => {
+    const h = dung();
+    h.layer.prefetch("mang");
+    h.layer.prefetch("mang");
+    h.layer.prefetch("yeu_vuong");
+    h.layer.prefetch("");
+    h.layer.prefetch(undefined as unknown as string);
+    expect(h.prefetched).toEqual(["mang", "yeu_vuong"]);
+    h.st.tier = "mid";
+    h.layer.prefetch("mang");
+    expect(h.prefetched).toEqual(["mang", "yeu_vuong", "mang"]);
+    h.layer.clear();
+    h.layer.prefetch("mang");
+    expect(h.prefetched).toHaveLength(4);
+  });
+
+  it("bậc Thấp / giảm chuyển động: không tải sẵn", () => {
+    for (const over of [{ tier: "low" as const }, { reduced: true }]) {
+      const h = dung(over);
+      h.layer.prefetch("mang");
+      expect(h.prefetched).toEqual([]);
+    }
+  });
+
+  it("bossCast đầu tiên của một trùm cũng tải sẵn các chiêu còn lại của trùm đó (lần vận sau đã có hình)", () => {
+    const h = dung();
+    h.layer.onCast(cast("mang", "quat_duoi"));
+    expect(h.asked).toEqual(["mang/quat_duoi"]);
+    expect(h.prefetched).toEqual(["mang"]);
+    h.layer.onCast(cast("mang", "cuon_minh", { by: "b2" }));
+    expect(h.prefetched).toEqual(["mang"]); // đã xin rồi
+  });
+});
 
 describe("CtLayer: nón / đường / lao (không cần `warn`)", () => {
   it("bossCast nón: xin tải tờ, sprite dựng ẩn, hiện đúng lúc đòn nổ ở thân trùm, XOAY theo hướng, đổi khung theo giờ, hết giờ thì vào pool", () => {
@@ -198,14 +261,15 @@ describe("CtLayer: rơi tại chỗ / vũng / dịch chuyển cần tâm của `
     expect(h.layer.stats()).toMatchObject({ pending: 0, dropped: 1 });
   });
 
-  it("manifest chưa về mà chiêu cần tâm đã quá cửa sổ `warn`: bỏ ngay, không giữ chờ mãi", () => {
+  it("manifest chưa về (lần đầu thấy trùm trên máy rất chậm): chiêu này không có hình CT, KHÔNG giữ chờ, vẫn xin tải để các lần sau có hình; không ném", () => {
     const h = dung();
     h.st.manifest = false;
     h.layer.onCast(cast(B, C));
-    h.layer.update(1000);
-    expect(h.layer.stats().pending).toBe(1); // còn trong cửa sổ: chờ manifest
+    h.layer.onWarn(warn(B, C));
     h.layer.update(1000 + CT_WARN_WINDOW_MS + 1);
-    expect(h.layer.stats()).toMatchObject({ pending: 0, dropped: 1 });
+    expect(h.asked).toEqual([`${B}/${C}`]);
+    expect(h.sprites).toHaveLength(0);
+    expect(h.layer.stats()).toMatchObject({ pending: 0, active: 0 });
   });
 
   it("`warn` KHÔNG khớp thì bị bỏ qua: sai bán kính, sai ms, tới muộn, quá xa trùm, đến TRƯỚC bossCast", () => {
@@ -333,7 +397,7 @@ describe("CtLayer: bám thân (lao), tờ về muộn, mất texture, hạn ch�
     h.layer.onCast({ ...cast("mang", "quat_duoi"), ability: "khong_co_chieu" });
     h.layer.onCast(cast("mang", "quat_duoi", { x: NaN }));
     h.layer.update(1000);
-    expect(h.asked).toEqual([]);
+    expect(h.asked).not.toContain("mang/quat_duoi"); // toạ độ hỏng: không xin, không dựng
     expect(h.layer.stats()).toMatchObject({ pending: 0, active: 0 });
   });
 

@@ -2,6 +2,7 @@
  * Lớp vẽ hình chiêu TRÙM CT-xx (#2987, CT lát 2): nối tin `bossCast` (+ `warn` đi kèm) với kho tờ CT (`ct-textures.ts`) và kế hoạch vẽ THUẦN (`ct-plan.ts`). Mỗi lần trùm vận chiêu có hình CT thì MỘT sprite (lấy từ pool)
  * hiện đúng lúc đòn nổ, đúng chỗ, đúng hướng, phát hết khung rồi trả pool. Hình CT chỉ THÊM phần trang trí lúc nổ: vùng báo `warn` của máy chủ không bị thay (CT bậc Thấp / giảm chuyển động / chưa nạp xong = vẫn chỉ có hình cũ).
  *
+ * Hình chiêu thật (loại, bán kính, giờ) lấy từ `info.hinh` của MANIFEST CT, KHÔNG từ `BOSS_BY_KIND`: gói client cắt trường chỉ-máy-chủ của `BOSSES` lúc dựng (xem `CtHinh`); `ct-layer.test.ts` canh tệp này không import `shared`.
  * Ghép `warn` với `bossCast` (K báo ở #2987: hai tin lọc người nhận RIÊNG, người ở mép tầm có thể nhận cái này mà không có cái kia) nên KHÔNG giả định tin kế tiếp là `warn` của chiêu: chỉ nhận một `warn` tròn cho chiêu
  * đang chờ tâm khi (a) tới trong `CT_WARN_WINDOW_MS` kể từ `bossCast`, (b) bán kính khớp hình chiêu thật (`BOSS_BY_KIND`), (c) `ms` khớp `telegraphMs`, (d) tâm không quá xa trùm; thiếu một điều thì bỏ qua và chiêu đó
  * không có hình CT (không vẽ sai chỗ). Chiêu mưa: mỗi `warn` tròn khớp trong cửa sổ cast của trùm là một vòng.
@@ -9,10 +10,9 @@
  * Độ sâu: hình rải trên MẶT ĐẤT (vành, vũng, rơi tại chỗ, dịch chuyển, kéo) nằm trên vùng báo trước đòn nhưng dưới mọi thực thể (`CT_GROUND_DEPTH`); hình quanh thân (nón, đường, lao, triệu hồi, giáp, hồi máu)
  * sắp theo hàng y của trùm như hình chiêu HU (`y + 1`). Chiêu `bam` đi theo thân trùm: giữ nguyên độ lệch lúc bắt đầu so với chỗ neo của trùm.
  */
-import { BOSS_BY_KIND, type BossShape } from "@tien-gioi/shared";
 import type Phaser from "phaser";
 import { ctFrameAt, ctPlanOf, ctRainPlan, type CtPlan } from "./ct-plan";
-import { CT_STORE_CAP_BY_TIER, type CtSheetInfo, type CtTier } from "./ct-store";
+import { CT_STORE_CAP_BY_TIER, type CtHinh, type CtSheetInfo, type CtTier } from "./ct-store";
 import type { CtTex } from "./ct-textures";
 import { HU_PRIO_OWN } from "./hu-store";
 
@@ -42,6 +42,7 @@ export interface CtTexApi {
   get(id: string): CtTex | undefined;
   pin(id: string, ms: number): void;
   requestAbility(boss: string, chieu: string, prio?: number): void;
+  prefetchBoss(boss: string): void;
 }
 
 export interface CtLayerDeps {
@@ -80,7 +81,7 @@ interface Pending {
   by: string;
   boss: string;
   ability: string;
-  shape: BossShape;
+  shape: CtHinh;
   castAt: number;
   /** Hạn bỏ (ms đồng hồ cảnh): quá thì không còn đáng vẽ */
   until: number;
@@ -94,7 +95,7 @@ interface RainWindow {
   by: string;
   boss: string;
   ability: string;
-  shape: Extract<BossShape, { t: "rain" }>;
+  shape: CtHinh & { r: number; count: number; gapMs: number };
   tele: number;
   from: number;
   until: number;
@@ -121,10 +122,12 @@ export interface CtLayerStats {
   played: number;
   /** Bỏ vì không ghép được `warn` / tờ không có / dữ liệu hỏng */
   dropped: number;
+  /** `dropped` chia theo lý do (chẩn đoán): hết hạn chờ tờ, thiếu `warn`, không lập được kế hoạch, tờ về muộn */
+  droppedBy: Readonly<Record<"hetHan" | "thieuWarn" | "khongKeHoach" | "veMuon", number>>;
 }
 
-const expectedR = (s: BossShape): number | undefined =>
-  s.t === "circleAt" || s.t === "pool" ? s.r : s.t === "blink" ? s.landR : undefined;
+const expectedR = (s: CtHinh): number | undefined =>
+  s.t === "circleAt" || s.t === "pool" || s.t === "blink" ? s.r : undefined;
 
 export class CtLayer {
   private pending: Pending[] = [];
@@ -133,6 +136,10 @@ export class CtLayer {
   private readonly pool: Phaser.GameObjects.Sprite[] = [];
   private played = 0;
   private dropped = 0;
+  private readonly droppedBy = { hetHan: 0, thieuWarn: 0, khongKeHoach: 0, veMuon: 0 };
+  /** Trùm đã xin tải sẵn ở bậc `prefetchTier` (đổi bậc thì xin lại: kho đã bị dọn) */
+  private readonly prefetched = new Set<string>();
+  private prefetchTier: CtTier | null = null;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -143,20 +150,40 @@ export class CtLayer {
     return !this.d.reduced() && CT_STORE_CAP_BY_TIER[this.d.tier()] > 0;
   }
 
+  /**
+   * Trùm `boss` (`BossDef.kind`) đang ở gần người chơi: xin tải SẴN các tờ CT của trùm đó (một lần mỗi trùm mỗi bậc; chỉ tới hết chỗ trống của kho) để lần vận chiêu ĐẦU TIÊN đã có hình: tờ nạp mất vài trăm ms
+   * trở lên trên máy chậm, trong khi báo trước chỉ ~1 s (tờ về sau lúc đòn nổ thì chiêu đó không có hình CT).
+   */
+  prefetch(boss: string): void {
+    if (!this.enabled() || typeof boss !== "string" || boss === "") return;
+    const tier = this.d.tier();
+    if (this.prefetchTier !== tier) {
+      this.prefetched.clear();
+      this.prefetchTier = tier;
+    }
+    if (this.prefetched.has(boss)) return;
+    this.prefetched.add(boss);
+    this.d.textures.prefetchBoss(boss);
+  }
+
   /** Trùm bắt đầu vận chiêu. Chiêu không có hình CT (hoặc bậc Thấp / giảm chuyển động) thì không làm gì. */
   onCast(a: CtCastArgs): void {
     if (!this.enabled()) return;
-    const def = BOSS_BY_KIND[a.boss]?.abilities.find((x) => x.id === a.ability);
-    if (!def || !Number.isFinite(a.x + a.y + a.ms + a.shownMs)) return;
+    if (!Number.isFinite(a.x + a.y + a.ms + a.shownMs)) return;
     this.d.textures.requestAbility(a.boss, a.ability, HU_PRIO_OWN);
-    const shape = def.shape;
+    this.prefetch(a.boss); // các chiêu còn lại của trùm này: lần vận sau đã có hình
+    // hình chiêu thật nằm ở manifest: chưa về (lần đầu thấy trùm trên máy rất chậm) thì chiêu này không có hình CT, các lần sau có
+    const id = this.d.textures.idOf(a.boss, a.ability);
+    const shape = id ? this.d.textures.info(id)?.hinh : undefined;
+    if (!shape) return;
     if (shape.t === "rain") {
+      if (shape.r === undefined || shape.count === undefined || shape.gapMs === undefined) return;
       this.rains.push({
         by: a.by,
         boss: a.boss,
         ability: a.ability,
-        shape,
-        tele: def.telegraphMs,
+        shape: { ...shape, r: shape.r, count: shape.count, gapMs: shape.gapMs },
+        tele: shape.tele,
         from: a.now,
         until: a.now + a.shownMs + CT_RAIN_TAIL_MS + shape.gapMs * Math.max(0, shape.count - 1),
       });
@@ -248,12 +275,12 @@ export class CtLayer {
     const keep: Pending[] = [];
     for (const p of this.pending) {
       if (now > p.until) {
-        this.dropped++;
+        this.drop("hetHan");
         continue;
       }
       // chiêu rơi tại chỗ / vũng / dịch chuyển mà quá hạn ghép `warn` vẫn chưa có tâm: bỏ (không vẽ sai chỗ)
       if (CAN_TAM.has(p.shape.t) && !p.centre && now - p.castAt > CT_WARN_WINDOW_MS) {
-        this.dropped++;
+        this.drop("thieuWarn");
         continue;
       }
       const id = this.d.textures.idOf(p.boss, p.ability);
@@ -266,7 +293,7 @@ export class CtLayer {
         ? ctRainPlan(id, info, p.rain.x, p.rain.y, p.rain.ms)
         : ctPlanOf(id, info, p.shape, p.cast, p.centre);
       if (!plan) {
-        this.dropped++;
+        this.drop("khongKeHoach");
         continue;
       }
       const tex = this.d.textures.get(id);
@@ -276,13 +303,18 @@ export class CtLayer {
         continue;
       }
       if (now - p.castAt >= plan.delayMs + plan.durationMs) {
-        this.dropped++; // tờ về quá muộn: đòn đã nổ xong
+        this.drop("veMuon"); // tờ về quá muộn: đòn đã nổ xong
         continue;
       }
       this.spawn(p, plan, tex);
     }
     this.pending = keep;
     this.rains = this.rains.filter((r) => now <= r.until);
+  }
+
+  private drop(why: keyof CtLayer["droppedBy"]): void {
+    this.dropped++;
+    this.droppedBy[why]++;
   }
 
   private spawn(p: Pending, plan: CtPlan, tex: CtTex): void {
@@ -326,6 +358,7 @@ export class CtLayer {
     for (let i = this.active.length - 1; i >= 0; i--) this.release(i);
     this.pending = [];
     this.rains = [];
+    this.prefetched.clear();
   }
 
   destroy(): void {
@@ -341,6 +374,7 @@ export class CtLayer {
       pending: this.pending.length,
       played: this.played,
       dropped: this.dropped,
+      droppedBy: { ...this.droppedBy },
     };
   }
 
