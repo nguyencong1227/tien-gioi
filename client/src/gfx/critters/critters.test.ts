@@ -224,6 +224,23 @@ describe("cách cư xử", () => {
     expect(fled / all.length).toBeGreaterThan(0.7);
   });
 
+  it("cá đang lượn dạo cũng giật mình ngay khi người chơi tới gần", () => {
+    let [seen, ok] = [0, 0];
+    for (const { c } of every("SV-08")) {
+      let t = 0;
+      while (c.state !== "glide" && t < 60_000) c.step((t += 40), 40, FAR, FAR);
+      c.step((t += 40), 40, FAR, FAR);
+      if (c.state !== "glide") continue;
+      seen++;
+      const [px, py, x, y] = [c.x - 30, c.y, c.x, c.y];
+      for (let i = 0; i < 10; i++) c.step((t += 40), 40, px, py);
+      // lượn dạo 16 px/s chỉ đi được ~6 px trong 0,4 s; trốn 80 px/s thì ~30 px
+      if (Math.hypot(c.x - x, c.y - y) > 20) ok++;
+    }
+    expect(seen).toBeGreaterThan(5);
+    expect(ok / seen).toBeGreaterThan(0.6);
+  });
+
   it.each(["SV-01", "SV-07"])("%s bay là là trên đất rồi lại đáp", (code) => {
     const { c } = one(code);
     let [air, down] = [0, 0];
@@ -241,6 +258,7 @@ describe("cách cư xử", () => {
 /** Cảnh giả: đếm hình còn sống. */
 function fakeScene(view: { x: number; y: number; width: number; height: number }, ready = true) {
   let alive = 0;
+  const shown = new Set<object>();
   const image = () => {
     alive++;
     const im: Record<string, unknown> = {};
@@ -254,6 +272,7 @@ function fakeScene(view: { x: number; y: number; width: number; height: number }
       "setDepth",
     ])
       im[k] = () => im;
+    im.setVisible = (v: boolean) => (v ? shown.add(im) : shown.delete(im), im);
     im.destroy = () => alive--;
     return im;
   };
@@ -262,7 +281,7 @@ function fakeScene(view: { x: number; y: number; width: number; height: number }
     cameras: { main: { worldView: view } },
     add: { image },
   } as never;
-  return { scene, view, alive: () => alive };
+  return { scene, view, alive: () => alive, visible: () => shown.size };
 }
 
 describe("lớp vẽ", () => {
@@ -287,6 +306,20 @@ describe("lớp vẽ", () => {
     layer.step(1e5, 16, FAR, FAR);
     layer.destroy();
     expect([s.alive(), layer.count]).toEqual([0, 0]);
+  });
+
+  it("thỏ tuyết có bóng cả khi đứng yên, chim đứng thì không", () => {
+    const shades = (id: string, code: string) => {
+      const s = fakeScene({ x: 0, y: 0, width: 1e5, height: 1e5 });
+      const layer = new CritterLayer(s.scene, getMap(id)!, [rowOf(code)]);
+      for (let t = 0; t < 400; t += 16) layer.step(t, 16, FAR, FAR);
+      expect(layer.critters.every((c) => c.z === 0)).toBe(true);
+      return [s.visible(), layer.count];
+    };
+    const [tho, nTho] = shades("han_van", "SV-04");
+    expect(tho).toBe(nTho! * 2);
+    const [se, nSe] = shades("lang_hoang", "SV-02");
+    expect(se).toBe(nSe);
   });
 
   it("ảnh chưa giải mã xong thì chưa tạo hình", () => {
