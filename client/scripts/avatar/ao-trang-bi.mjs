@@ -40,8 +40,8 @@ export const OUTFITS_TB = {
     cuff: true,
     vai: "long",
     long_gau: true,
-    nam: { sleeve: { len: 0.78, flare: 1.9 }, skirt: { len: 1.42, flare: 1.8 } },
-    nu: { sleeve: { len: 0.82, flare: 2.2 }, skirt: { len: 1.38, flare: 2.4 } },
+    nam: { sleeve: { len: 0.78, flare: 1.9 }, skirt: { len: 1.67, flare: 1.8 } },
+    nu: { sleeve: { len: 0.82, flare: 2.2 }, skirt: { len: 1.59, flare: 2.4 } },
     ve(L, S, J, { yW, bottom }) {
       const cx = Math.round(J.hipC.x);
       // sợi nhung: vạch ngắn so le, sáng một bên tối một bên
@@ -82,8 +82,8 @@ export const OUTFITS_TB = {
     hem: true,
     cuff: true,
     vai: "nhon",
-    nam: { sleeve: { len: 0.74, flare: 1.3 }, skirt: { len: 1.42, flare: 1.7 } },
-    nu: { sleeve: { len: 0.78, flare: 1.6 }, skirt: { len: 1.38, flare: 2.2 } },
+    nam: { sleeve: { len: 0.74, flare: 1.3 }, skirt: { len: 1.68, flare: 1.7 } },
+    nu: { sleeve: { len: 0.78, flare: 1.6 }, skirt: { len: 1.62, flare: 2.2 } },
     ve(L, S, J, { rows, yW, top, bottom }) {
       // mỗi vằn là một nét liềm: gốc dày ở mép vạt, đầu nhọn chúc xuống giữa thân (bảy hàng một vằn, hai hàng nền chen giữa)
       for (const [y, lo, hi] of rows) {
@@ -138,8 +138,8 @@ export const OUTFITS_TB = {
     kim_vai: true,
     kim_gau: true,
     boi: true,
-    nam: { sleeve: { len: 0.82, flare: 1.9 }, skirt: { len: 1.45, flare: 1.9 } },
-    nu: { sleeve: { len: 0.86, flare: 2.2 }, skirt: { len: 1.4, flare: 2.5 } },
+    nam: { sleeve: { len: 0.82, flare: 1.9 }, skirt: { len: 1.66, flare: 1.9 } },
+    nu: { sleeve: { len: 0.86, flare: 2.2 }, skirt: { len: 1.58, flare: 2.5 } },
     ve(L, S, J, { yW }) {
       const cx = Math.round(J.hipC.x);
       // vảy ngói 4x3 so le: hai vách + đáy cong tối, đốm sáng ở giữa mặt vảy

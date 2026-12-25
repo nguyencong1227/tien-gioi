@@ -82,7 +82,7 @@ dao_bao: {
 }
 ```
 
-`sleeve.len` 0..1 = phần cẳng tay được che, `flare` = độ loe cổ tay (px ở khung 48); `skirt.len` 0..2 = vạt dài tới đâu (1 = gối, 2 = cổ chân), `flare` = độ xoè. Hoạ tiết theo tên áo (`ROBE_PATTERN`, thiết kế mục 4.3) là việc của L3.
+`sleeve.len` 0..1 = phần cẳng tay được che, `flare` = độ loe cổ tay (px ở khung 48); `skirt.len` 0..2 = vạt dài tới đâu (1 = gối, 2 = cổ chân), `flare` = độ xoè. **Áo dài phủ tự nhiên (QUYET_DINH_M3 mục 102.3):** đứng yên che hài, bước đi mới ló mũi; `len` = 1,72 - 0,13 x (`flare` - 1,4) vì vạt càng xoè thì nét gấu càng dày (chỉnh thêm vài phần trăm khi `flare` lớn); hài không cao hơn hài mẫu quá 2 px. Hai điều này có test ở `avatar.test.ts`. Hoạ tiết theo tên áo (`ROBE_PATTERN`, thiết kế mục 4.3) là việc của L3.
 
 ### 5.1. Áo bào theo tên món (#2378)
 
