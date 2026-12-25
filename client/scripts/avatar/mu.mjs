@@ -1,6 +1,6 @@
 // MŨ / PHÁT QUAN của nhân vật theo lớp (ô `hat`, #2001 L3): lớp ĐẦU dùng chung hai giới, ba hướng, đặt theo điểm neo `head` như tóc và mặt.
 // Tên món theo `docs/NGOAI_TRANG_DE_XUAT.md` (phần của D). `COSMETICS` CHƯA có mục nào của ô này nên mã 1-4 là ĐỀ XUẤT; client cũng chưa có lớp `hat`.
-// Mũ vẽ TRÊN CÙNG các lớp đầu và tự phủ búi tóc của mọi kiểu tóc (ở khung 40x52 chỉ lộ tối đa 2 điểm: đầu trâm, dây buộc; test canh) nên bộ ghép không cần cắt tóc theo mũ.
+// Mũ vẽ TRÊN CÙNG các lớp đầu và tự phủ búi của kiểu tóc 1-8. Búi đôi, quai tóc, trâm dài của các kiểu sau rộng hơn mũ nên bộ ghép giấu phần tóc trên hàng `o_dau.cat_toc` khi mũ phủ đỉnh đầu (`phuDinh` ở `compose.mjs`); mũ mới phải có điểm đặc ở cột giữa đầu phía trên hàng đó, dải buộc trán thì không.
 import { headTileSize, Layer, lerp, RAMP } from "./layers.mjs";
 import { MU_TP2 } from "./trang-phuc-2.mjs";
 
