@@ -191,6 +191,6 @@ Mẫu một bộ: đạo bào, tóc 1, mặt 1, nam và nữ. Chưa có gì vào
 | Động tác mới, 5 hướng | 101 | 505 | 1,00 | 474 | 167 |
 | Động tác mới + bậc cao, 5 hướng | 151 | 755 | 1,50 | 709 | 258 |
 
-- Trần kho 24 MiB chứa khoảng 77 tờ như hiện nay, còn 24 tờ (động tác mới, 5 hướng) hoặc 16 tờ (thêm bậc cao). Một người mặc đủ dùng năm tờ (thân, áo, hài, choàng, phụ kiện), nên chỉ còn 4-5 hoặc 3 ngoại hình khác nhau cùng lúc: **không nhân ra theo cách một tờ chứa tất cả.**
+- Bảng trên tính NGUYÊN Ô: trần kho 24 MiB chỉ chứa 24 tờ (5 hướng) hoặc 16 tờ (thêm bậc cao). Vì vậy tờ 5 hướng chỉ dùng cùng kho đã cắt lề (#3021).
 - **Cắt tờ theo nhóm động tác: đã rút.** Kho cắt lề trống từng ô (#3021) thì tờ 5 hướng còn khoảng 0,23 MiB, nhẹ hơn tờ nguyên ô đang dùng (số đo ở #2985). Chỉ nên để riêng nhóm ra chiêu bậc cao, nạp khi cần.
 - Chưa đo: trang ghép trên GPU (bậc Thấp sát trần 48 MB) và số hàng bị gỡ khi người chơi đổi hướng liên tục. Mỗi người vẫn chỉ cần một hàng tại một lúc, nhưng số hàng khác nhau phải giữ tăng từ 3 lên 5 mỗi động tác. Phải đo trên Chrome thật khi nối.
