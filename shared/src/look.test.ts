@@ -401,6 +401,17 @@ describe("sanitizeLook: chế độ tủ đồ (wear)", () => {
     expect(sanitizeLook({ face: 0, hair: 0 }, ctx("create")).hair).toBe(1);
   });
 
+  it("màu da: đủ 12 tông (8..11 người dùng duyệt 25/12), tạo nhân vật và người khác nhìn đều giữ; tông 12 trở đi thì không", () => {
+    expect(SKIN_TONE_COUNT).toBe(12);
+    for (let skin = 0; skin < 12; skin++) {
+      expect(sanitizeLook({ skin }, ctx("create")).skin, `${skin}`).toBe(skin);
+      const l = { ...defaultLook("nu", TABLE), skin };
+      expect(displayLook(encodeLook(l), "nu", TABLE).skin, `${skin}`).toBe(skin);
+    }
+    expect(sanitizeLook({ skin: 12 }, ctx("create")).skin).toBe(defaultLook("nam", TABLE).skin);
+    expect(displayLook(encodeLook({ ...defaultLook("nam", TABLE), skin: 12 }), "nam", TABLE).skin).toBe(0); // prettier-ignore
+  });
+
   it("tủ đồ đổi được da / mặt / mắt / tóc / màu tóc (ô gốc, #2658): bảng màu theo khoảng, ô mã theo sở hữu + hợp giới", () => {
     const out = sanitizeLook(
       { skin: 5, face: 3, eyeColor: 4, hair: 1, hairColor: 6, outfit: 1 },
