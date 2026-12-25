@@ -8,7 +8,7 @@ const { PI, sin, cos, max, min, abs, hypot, atan2, floor } = Math;
 const TAU = PI * 2;
 
 /** Phần thân khuất phía sau: cùng bảng màu, tối đi một bậc. */
-const khuat = (P) => ({ ...P, da: [...P.da.slice(1), P.da.at(-1)], bung: [...P.bung.slice(1), P.bung.at(-1)] }); // prettier-ignore
+export const khuat = (P) => ({ ...P, da: [...P.da.slice(1), P.da.at(-1)], bung: [...P.bung.slice(1), P.bung.at(-1)] }); // prettier-ignore
 
 /** Cắt đường `ds` ([x, y, lớp]) thành các đoạn cùng lớp, chồng nhau hai điểm cho liền; `t0`, `t1` là chỗ của đoạn trên cả thân. */
 function catLop(ds) {
@@ -24,7 +24,7 @@ function catLop(ds) {
 }
 
 /** Vẽ các đoạn thân theo thứ tự lớp; lưng luôn ở phía trên màn hình của đoạn đó. */
-function veThan(n, ds, rong, P, { gai, hoa, vay = 4, lop = [0, 1, 2], lung = 0 } = {}) {
+export function veThan(n, ds, rong, P, { gai, hoa, vay = 4, lop = [0, 1, 2], lung = 0 } = {}) {
   const doan = catLop(ds);
   for (const l of lop)
     for (const d of doan.filter((q) => q.lop === l))

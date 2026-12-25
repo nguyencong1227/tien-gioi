@@ -1,10 +1,11 @@
 // HIỆU ỨNG VẼ RIÊNG TỪNG CHIÊU (QUYET_DINH_M3 mục 96.2, #2380): mỗi mã một hàm vẽ ở `client/scripts/hieu-ung/hu-<hệ>.mjs`.
 // Kiểm khung chung (tất định, repo khớp bản sinh, tan hết, không cụt mép, nhẹ), KHÔNG dùng chung hình, và nét nhận dạng TỪNG chiêu.
-import { execFileSync } from "node:child_process";
+import { execFile } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
 import { ELEMENTS, LEARNABLE_SKILLS } from "@tien-gioi/shared";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
@@ -36,6 +37,19 @@ const DUYET = fs.readFileSync(fileURLToPath(url("../../docs/art/huong-moi/duyet.
 const TEN_CHIEU = LEARNABLE_SKILLS.map(
   (c) => `${c.name} (${ELEMENTS.find((h) => h.id === c.element)!.name}, ${c.shape})`,
 );
+
+let dangSinh: Promise<string> | undefined;
+/** Thư mục tờ sinh lại từ mã nguồn: sinh MỘT lần cho cả tệp, không chặn luồng chính. */
+const banSinh = () =>
+  (dangSinh ??= (async () => {
+    const out = fs.mkdtempSync(path.join(os.tmpdir(), "tg-hur-"));
+    const gen = fileURLToPath(url("../scripts/hieu-ung/gen-hu.mjs"));
+    await promisify(execFile)(process.execPath, [gen, "--tu-lam", out]);
+    return out;
+  })());
+afterAll(async () => {
+  if (dangSinh) fs.rmSync(await dangSinh, { recursive: true, force: true });
+});
 
 // Mọi ca đều đồng bộ, cả tệp hơn 60 s: nhường vòng sự kiện giữa các ca, không thì vitest hết hạn gọi "onTaskUpdate" và báo đỏ oan.
 beforeEach(() => new Promise<void>((xong) => setImmediate(xong)));
@@ -80,15 +94,9 @@ function doan(p: Khung, truc: "hang" | "cot", vi: number, f: (c: number, a: numb
 
 describe("hiệu ứng vẽ riêng: khung chung", () => {
   let out: string;
-  beforeAll(() => {
-    out = fs.mkdtempSync(path.join(os.tmpdir(), "tg-hur-"));
-    execFileSync(
-      process.execPath,
-      [fileURLToPath(url("../scripts/hieu-ung/gen-hu.mjs")), "--tu-lam", out],
-      { stdio: "pipe" },
-    );
+  beforeAll(async () => {
+    out = await banSinh();
   }, 180_000);
-  afterAll(() => fs.rmSync(out, { recursive: true, force: true }));
 
   it.each(MA)("%s: T.png + manifest trong repo khớp bản sinh, mã đúng tên / hệ / hình", (ma) => {
     const v = HU_RIENG[ma]!;
@@ -2314,26 +2322,20 @@ describe("bản cho game (phương án U) và pha của bẫy / trụ", () => {
     const dam = (k: number) => dem(khung("HU-54", k), (_c, a) => a > 240);
     for (let k = 2; k <= 6; k++) expect(dam(k), `${k}`).toBeGreaterThan(dam(7) * 2);
   });
-  it("trang duyệt có đúng mười bốn phương án U, tệp khớp bản sinh", () => {
-    const out = fs.mkdtempSync(path.join(os.tmpdir(), "tg-huu-"));
-    try {
-      const gen = fileURLToPath(url("../scripts/hieu-ung/gen-hu.mjs"));
-      execFileSync(process.execPath, [gen, "--tu-lam", out], { stdio: "pipe" });
-      const m = JSON.parse(fs.readFileSync(path.join(REPO, "manifest.json"), "utf-8")).ma;
-      const co = MA.filter((ma) => m[ma].phuong_an.some((p: any) => p.chu === "U"));
-      expect(co.sort()).toEqual(["HU-09", "HU-11", "HU-57", "HU-59", "HU-62", "HU-63", "HU-65", "HU-66", "HU-68", "HU-75", "HU-78", "HU-84", "HU-85", "HU-91"]); // prettier-ignore
-      for (const ma of co) {
-        const a = fs.readFileSync(path.join(REPO, ma, "U.png"));
-        expect(a.equals(fs.readFileSync(path.join(out, ma, "U.png"))), ma).toBe(true);
-        const p = m[ma].phuong_an[1];
-        expect([a.readUInt32BE(16), a.readUInt32BE(20)]).toEqual([
-          p.co_goc[0] * p.so_khung,
-          p.co_goc[1],
-        ]);
-        expect(p.chu_thich.length).toBeLessThanOrEqual(200);
-      }
-    } finally {
-      fs.rmSync(out, { recursive: true, force: true });
+  it("trang duyệt có đúng mười sáu phương án U, tệp khớp bản sinh", async () => {
+    const out = await banSinh();
+    const m = JSON.parse(fs.readFileSync(path.join(REPO, "manifest.json"), "utf-8")).ma;
+    const co = MA.filter((ma) => m[ma].phuong_an.some((p: any) => p.chu === "U"));
+    expect(co.sort()).toEqual(["HU-09", "HU-11", "HU-57", "HU-59", "HU-62", "HU-63", "HU-65", "HU-66", "HU-68", "HU-75", "HU-78", "HU-84", "HU-85", "HU-91", "HU-109", "HU-127"].sort()); // prettier-ignore
+    for (const ma of co) {
+      const a = fs.readFileSync(path.join(REPO, ma, "U.png"));
+      expect(a.equals(fs.readFileSync(path.join(out, ma, "U.png"))), ma).toBe(true);
+      const p = m[ma].phuong_an[1];
+      expect([a.readUInt32BE(16), a.readUInt32BE(20)]).toEqual([
+        p.co_goc[0] * p.so_khung,
+        p.co_goc[1],
+      ]);
+      expect(p.chu_thich.length).toBeLessThanOrEqual(200);
     }
   }, 180_000);
   it("HU-09 U: một kiếm, mũi đứng yên ở neo suốt pha bay; trúng thì nở quanh neo", () => {
@@ -2350,7 +2352,7 @@ describe("bản cho game (phương án U) và pha của bẫy / trụ", () => {
     expect(Math.min(ben(1), ben(-1))).toBeGreaterThan(30);
   });
   it("rồng / rắn vẽ lại (#2986): đủ khung, không cụt mép, tan ở cuối, neo và pha như bản T", () => {
-    for (const ma of ["HU-11", "HU-59", "HU-62", "HU-65"]) {
+    for (const ma of ["HU-11", "HU-59", "HU-62", "HU-65", "HU-109", "HU-127"]) {
       const t = HU_RIENG[ma]!;
       const g = { ...t, ...u(ma) };
       if (ma !== "HU-59") expect(g.neo, ma).toEqual(t.neo);
@@ -2368,6 +2370,27 @@ describe("bản cho game (phương án U) và pha của bẫy / trụ", () => {
       const dam = ds.map((f) => dem(f, (_c, a) => a > 200));
       expect(dam.at(-1)!, ma).toBeLessThan(Math.max(...dam) * 0.1);
     }
+  });
+  it("HU-109 U: rắn biển KHOANH tối, đầu ló khỏi vai mai từ khung 3; HU-127 U: rồng chỉ có ở khung 1-3, đầu xuống THẤP dần tới dấu", () => {
+    const toi = [0x2c6088, 0x1c3c68, 0x142848];
+    expect(mau(u("HU-109").ve(4), toi)).toBeGreaterThan(200);
+    const mieng = [0xe06c80, 0x9c3450, 0x54162c];
+    const dau = (k: number) =>
+      dem(u("HU-109").ve(k), (c, a, x) => a > 150 && x > 120 && mieng.includes(c));
+    expect(dau(2)).toBe(0);
+    expect(dau(4)).toBeGreaterThan(40);
+    const hong = (k: number) => {
+      let [n, t] = [0, 0];
+      dem(u("HU-127").ve(k), (c, a, _x, y) => {
+        if (a > 200 && [0x98283c, 0x561428, 0x360c1c].includes(c)) [n, t] = [n + 1, t + y];
+        return false;
+      });
+      return n > 15 ? t / n : 0;
+    };
+    expect([0, 4, 5, 6, 7].map(hong)).toEqual([0, 0, 0, 0, 0]);
+    expect(hong(1)).toBeGreaterThan(0);
+    expect(hong(2)).toBeGreaterThan(hong(1) + 8);
+    expect(hong(3)).toBeGreaterThan(hong(2) + 15);
   });
   it("HU-11 U: vòng quấn SIẾT hẹp lại; HU-62 U: xích chỉ có sau khi quấn xong, đầu giao bị giật về phía người ra đòn", () => {
     const hop = (f: Khung, ds: number[], y0 = 0) => {

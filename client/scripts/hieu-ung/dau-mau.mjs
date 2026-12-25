@@ -257,7 +257,8 @@ const asinMem = (e) => Math.asin(kep(e, -1, 1)) * 0.8;
 /**
  * ĐẦU RỒNG phương Đông nhìn nghiêng. `s` điểm thật mỗi đơn vị (đầu dài 100 đơn vị), `goc` góc ngẩng, `lat` 1 nhìn phải / -1 nhìn trái,
  * `ha` 0..1 độ há, `t` 0..1 nhịp bay của bờm và râu. `P` bảng màu (xem `RONG_VANG`).
- * `kieu`: "long" sừng nhánh + bờm lọn (mẫu DM-01); "giao" một sừng trơn vuốt sau + vây màng; "bang" sừng và bờm là gai băng thẳng.
+ * `kieu`: "long" sừng nhánh + bờm lọn (mẫu DM-01); "giao" một sừng trơn vuốt sau + vây màng; "bang" sừng và bờm là gai băng thẳng;
+ * "tuyet" sừng tinh thể, bờm lọn mềm; "loi" sừng và bờm là tia sét gãy khúc.
  */
 export function dauRong(n, x, y, s, P, { goc = 0, lat = 1, ha = 0.6, t = 0, kieu = "long" } = {}) {
   const b = new But(n, x, y, s, goc, lat);
@@ -273,7 +274,11 @@ export function dauRong(n, x, y, s, P, { goc = 0, lat = 1, ha = 0.6, t = 0, kieu
       b.ong(cong([14, -24], [-2, -46], [-34, -46], [-66, -62]).map(goc_), (q) => 6 * (1 - q) + 0.7, B, { vien: V }); // prettier-ignore
       return;
     }
-    if (kieu === "bang") {
+    if (kieu === "loi") {
+      b.ong([[12, -24], [4, -46], [-10, -44], [-20, -70], [-32, -66], [-46, -96]].map(goc_), (q) => 5 * (1 - q) + 0.7, B, { vien: V }); // prettier-ignore
+      return;
+    }
+    if (kieu === "bang" || kieu === "tuyet") {
       for (const [u, v, a, c, r] of [
         [-6, -20, -58, -62, 6],
         [12, -25, -16, -78, 6.5],
@@ -302,6 +307,13 @@ export function dauRong(n, x, y, s, P, { goc = 0, lat = 1, ha = 0.6, t = 0, kieu
     const L = hypot(du, dv);
     const [nx, ny] = [-dv / L, du / L];
     const uon = (q, g) => [u + du * q + nx * g, v + dv * q + ny * g];
+    if (kieu === "loi") {
+      if (i % 2) continue; // thưa để từng tia đọc được
+      const g = 15 + song(i + 2, 5);
+      const D = [[...uon(0, 0)], uon(0.34, g), uon(0.42, -g * 0.7), uon(0.76, g * 0.7), uon(0.82, -g * 0.5), uon(1.12, 4)]; // prettier-ignore
+      b.ong(D.map(ngua), (q) => r * (1 - q) + 0.6, P.bom, { vien: V, sang: 0.7 });
+      continue;
+    }
     if (kieu === "bang") {
       const z = 0.86 + 0.14 * sin(t * TAU + i * 2.1);
       b.khoi([[...uon(0, -r * 0.9), 1], [...uon(z, 0), 1], [...uon(0, r * 0.9), 1]].map(ngua), P.bom, { bo: 5, sang: 0.66, vien: V }); // prettier-ignore
