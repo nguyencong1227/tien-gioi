@@ -1424,7 +1424,7 @@
         "kiem_trach_cay_tung_tro_thep_4",
         "kiem_trach_cay_tung_tro_thep_5"
       ],
-      "density": "vua",
+      "density": "day",
       "grows": [
         "co"
       ],
@@ -1448,7 +1448,7 @@
         "kiem_trach_cay_bui_kiem_cam_nghieng_7",
         "kiem_trach_cay_bui_kiem_cam_nghieng_8"
       ],
-      "density": "day",
+      "density": "vua",
       "grows": [
         "co"
       ],
