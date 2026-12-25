@@ -67,7 +67,7 @@ describe("arenaSceneryCatalog", () => {
       json("client/public/packs/map-hac_phong/scenery.json"),
       "hac_phong",
     )!.catalog;
-    const low = c.kinds.filter((k) => k.height <= 2);
+    const low = c.kinds.filter((k) => k.height <= 2 && (k.group !== "canh" || k.blocks));
     expect(low.length).toBeLessThan(c.kinds.length); // Hắc Phong có cây cao lẫn cây nền thấp, ca này không rỗng
     const rock = low.find((k) => k.group === "canh" && k.blocks)!;
     const kinds = [...c.kinds, { ...rock, id: "hac_phong.canh.dinh_thu", blocks: false }];
