@@ -5,6 +5,7 @@
 ## [Chưa phát hành] — sau v0.7.3
 
 ### Người chơi
+- **Chiêu cảnh giới cao có quầng sáng và vành dưới chân (A, #2842):** chiêu học từ Trúc Cơ trở lên toả quầng theo màu của hệ, từ Kim Đan thêm vành nở ra, chiêu luyện từ tầng 4 thêm một vành ngoài. Bậc Thấp giữ quầng. Chiêu của mình từ Hóa Thần còn chớp sáng ở chỗ trúng.
 - **Vùng báo dạng đường vẽ đúng chỗ trúng đòn (A, #3035):** đòn lao của quái và chiêu đường của trùm nay vẽ hai đầu TRÒN như máy chủ tính; trước đó đứng ngoài hình đỏ chữ nhật ở hai đầu mút vẫn dính đòn. Chỉ đổi hình, sát thương và vùng trúng giữ nguyên.
 - **Sinh vật nền và hạt thời tiết mới bật mặc định (M, #2901; người dùng duyệt 25/12, mục 106):** bướm, chim sẻ, quạ, thỏ tuyết, cua, thằn lằn, chuồn chuồn, cá, hạc, sóc sống theo vùng, tới gần thì giật mình. Tuyết, gió tuyết, lá sắc, cỏ khô, cánh đào có hình riêng. Chỉ là cảnh, không đánh được. Bậc Thấp và giảm chuyển động không có. Tắt: `?sinhvat=0`, `?thoitiet=0`. Mưa chưa bật ở vùng nào.
 - **Trùm có màn xuất hiện, chuyển pha và gục riêng (M, #2900; người dùng duyệt 25/12, mục 106):** mỗi họ trùm một cảnh, ví dụ họ Giao trồi lên từ vực xoáy, họ Viên phá tảng đá trời giáng, chiến hồn gục thì cờ rách bên thanh kiếm cắm đất. Màn xuất hiện chỉ hiện khi trùm vừa sinh ra gần bạn. Họ Xà và lúc họ Giao gục giữ hiệu ứng cũ, chờ vẽ lại đầu rồng, đầu rắn. Bậc đồ hoạ Thấp và chế độ giảm chuyển động giữ như cũ.
