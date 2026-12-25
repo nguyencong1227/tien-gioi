@@ -45,7 +45,7 @@ const { DONG_TAC, TONG_KHUNG, tuThe } = (await nap("dong-tac.mjs")) as unknown a
 const { xuong } = (await nap("bon-chan.mjs")) as unknown as {
   xuong(id: string, k: number, sd: unknown): { chan: Chan[] };
 };
-const { QUAI_KHUNG, ghiTuLam, manifestGame } = (await nap("gen-quai.mjs")) as unknown as {
+const { QUAI_KHUNG, dai, ghiTuLam, manifestGame } = (await nap("gen-quai.mjs")) as unknown as {
   QUAI_KHUNG: Record<string, Loai>;
   ghiTuLam(dir: string): void;
   manifestGame(v: Loai): {
@@ -77,29 +77,35 @@ describe("quái nhiều khung", () => {
     expect(TONG_KHUNG).toBeLessThanOrEqual(64); // trần `so_khung` của trang duyệt
   });
 
-  it("ảnh + manifest trong repo đúng là bản bộ sinh ra, và phương án khác của mã được giữ", () => {
+  // ảnh `U.png` của từng loài so ở ca riêng bên dưới (dùng lại khung đã vẽ)
+  it("manifest trong repo đúng là bản bộ sinh ra, và phương án khác của mã được giữ", () => {
     fs.copyFileSync(path.join(REPO, "manifest.json"), path.join(tam, "manifest.json"));
-    ghiTuLam(tam);
+    ghiTuLam(tam, { anh: false });
     const doc = (d: string) => JSON.parse(fs.readFileSync(path.join(d, "manifest.json"), "utf-8"));
-    expect(doc(tam)).toEqual(doc(REPO));
+    const sinh = doc(tam);
+    expect(sinh).toEqual(doc(REPO));
     for (const v of Object.values(QUAI_KHUNG)) {
-      const p = `${v.ma}/U.png`;
-      expect(
-        fs.readFileSync(path.join(tam, p)).equals(fs.readFileSync(path.join(REPO, p))),
-        p,
-      ).toBe(true);
-      const chu = (doc(tam).ma[v.ma].phuong_an as { chu: string }[]).map((x) => x.chu);
+      const chu = (sinh.ma[v.ma].phuong_an as { chu: string }[]).map((x) => x.chu);
       // mã chưa từng có bản tự làm (tự khai `the`) chỉ có U; mã khác phải giữ nguyên T
       expect(chu).toEqual("the" in v ? ["U"] : ["T", "U"]);
       expect(v.chu_thich.length).toBeLessThanOrEqual(200);
     }
-    // vẽ lại MỌI loài trong một ca: máy CI chậm và số loài còn tăng, 15 s mặc định không đủ
-  }, 60_000);
+  });
 
   describe.each(Object.entries(QUAI_KHUNG))("%s", (_id, v) => {
     const khung = DONG_TAC.flatMap((d) =>
       Array.from({ length: d.khung }, (_, k) => ({ ten: `${d.id}-${k}`, d, k, f: v.ve(d.id, k) })),
     );
+
+    it("ảnh trong repo đúng từng byte bản bộ sinh ra", () => {
+      const anh = dai(
+        v,
+        khung.map((x) => x.f),
+      ).toPNG();
+      expect(anh.equals(fs.readFileSync(path.join(REPO, v.ma, "U.png"))), `${v.ma}/U.png`).toBe(
+        true,
+      );
+    });
 
     it("đúng cỡ khung, không cụt hình ở mép, không chân nào lún dưới mặt đất", () => {
       for (const { ten, d, k, f } of khung) {
