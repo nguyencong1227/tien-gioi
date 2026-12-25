@@ -1,11 +1,12 @@
-// Thẻ NV-06 .. NV-08 ở trang duyệt: ĐỘNG TÁC mới của nhân vật lớp khung 40x52 (`dong-tac.mjs`, #2832), trang chạy riêng từng động tác.
+// Thẻ NV-06 .. NV-12 ở trang duyệt: ĐỘNG TÁC mới của nhân vật lớp khung 40x52 (`dong-tac.mjs`, #2832), trang chạy riêng từng động tác.
 // `node client/scripts/avatar/the-dong-tac.mjs [thư mục tu-lam] [thư mục ảnh xem]`.
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath, URL } from "node:url";
-import { composeFrame, LOOKS } from "./compose.mjs";
-import { DONG_TAC, tuThe } from "./dong-tac.mjs";
+import { composeFrame, LOOKS, rampOf } from "./compose.mjs";
+import { DONG_TAC, tuThe, VET_CHEM } from "./dong-tac.mjs";
+import { composeSlash, fxLe, fxLeY, paintFx, slashFx } from "./fx-slash.mjs";
 import { pose, SIZES } from "./rig.mjs";
 import { Surface } from "./surface.mjs";
 
@@ -33,6 +34,36 @@ export const THE = {
     chu_thich: "người đổ trước, có nhịp bay, tóc và vạt áo bay ra sau, tay gập đánh mạnh",
     chu_thich_cu: "ba dáng mỗi chân, vạt áo không bay",
   },
+  slash: {
+    ma: "NV-09",
+    ten: "đánh thường",
+    cu: [5, 50],
+    chu_thich:
+      "nhún lấy đà, vung kiếm, bổ, quá đà, ghì lại rồi thu; tóc và vạt áo văng theo đòn; vệt kiếm là FX-01 đã duyệt",
+    chu_thich_cu: "không có nhịp lấy đà và ghì lại, vạt áo đứng yên",
+  },
+  hurt: {
+    ma: "NV-10",
+    ten: "trúng đòn",
+    cu: [2, 167],
+    chu_thich: "bật ngửa, khuỵu gối che ngực rồi gượng dậy, nhắm mắt chịu đau, tóc văng theo",
+    chu_thich_cu: "chỉ có hai dáng",
+  },
+  die: {
+    ma: "NV-11",
+    ten: "ngã",
+    cu: [5, 100],
+    chu_thich:
+      "lảo đảo, khuỵu, quỳ sụp, đổ người tới trước rồi nằm yên; kiếm hạ dần và nằm trên đất",
+    chu_thich_cu: "nhảy thẳng từ dáng này sang dáng kia",
+  },
+  meditate: {
+    ma: "NV-12",
+    ten: "đả tọa",
+    cu: [4, 250],
+    chu_thich: "thở sâu và chậm, tay áo và tóc lay nhẹ theo hơi thở",
+    chu_thich_cu: "bốn khung nhưng gần như đứng yên",
+  },
 };
 export const DT_NGAY = "2026-12-25";
 const NEN = 0x6f8f5a;
@@ -45,23 +76,40 @@ const repo = (rel) => fileURLToPath(new URL(`../../../${rel}`, import.meta.url))
 export function khungDongTac(gioi, anim, f, dir, look = {}) {
   return composeFrame(S, { ...LOOKS[gioi], ...look }, dir, anim, f, tuThe(anim, f, dir));
 }
-const dai = (n, khung) => {
-  const out = new Surface(DOAN.length * n * S.W, S.H).fill(NEN);
+/** Cỡ ô của dải: đòn đánh dùng ô của VỆT kiếm (rộng hơn khung thân). */
+const oCua = (a) => (a === "slash" ? [S.W + 2 * fxLe(S), S.H + 2 * fxLeY(S)] : [S.W, S.H]);
+const MAU_VET = rampOf(0x9fdcff);
+/** Một khung ở cỡ ô của dải, đòn đánh kèm vệt bám mũi kiếm. */
+export function khungThe(gioi, a, f, dir) {
+  const than = khungDongTac(gioi, a, f, dir);
+  if (a !== "slash") return than;
+  const o = new Surface(...oCua(a)).blit(than, fxLe(S), fxLeY(S));
+  return VET_CHEM[f] === undefined
+    ? o
+    : o.blit(paintFx(slashFx(S, dir, VET_CHEM[f]), MAU_VET), 0, 0);
+}
+const dai = (a, n, khung) => {
+  const [w, h] = oCua(a);
+  const out = new Surface(DOAN.length * n * w, h).fill(NEN);
   DOAN.forEach(([g, d], i) => {
-    for (let f = 0; f < n; f++) out.blit(khung(g, d, f), (i * n + f) * S.W, 0);
+    for (let f = 0; f < n; f++) out.blit(khung(g, d, f), (i * n + f) * w, 0);
   });
   return out;
 };
-export const daiMoi = (a) => dai(DONG_TAC[a].khung, (g, d, f) => khungDongTac(g, a, f, d));
+export const daiMoi = (a) => dai(a, DONG_TAC[a].khung, (g, d, f) => khungThe(g, a, f, d));
 export const daiCu = (a) =>
-  dai(THE[a].cu[0], (g, d, f) => composeFrame(S, LOOKS[g], d, a, f, pose(a, f)));
+  dai(a, THE[a].cu[0], (g, d, f) =>
+    a === "slash"
+      ? composeSlash(S, LOOKS[g], d, f, MAU_VET)
+      : composeFrame(S, LOOKS[g], d, a, f, pose(a, f)),
+  );
 
-const dongTac = (khung, ms) =>
+const dongTac = (khung, ms, lap) =>
   DOAN.map(([g, d]) => ({
     ten: `${g === "nam" ? "Nam" : "Nữ"}, ${HUONG[d]}`,
     khung,
     ms,
-    lap: true,
+    lap,
   }));
 
 export function writeDongTac(dir) {
@@ -80,9 +128,9 @@ export function writeDongTac(dir) {
       hien_tai: {
         anh: `${t.ma}/hien-tai.png`,
         chu_thich: `nhân vật lớp đang có, ${t.cu[0]} khung mỗi hướng: ${t.chu_thich_cu}`,
-        co_goc: [S.W, S.H],
+        co_goc: oCua(a),
         so_khung: DOAN.length * t.cu[0],
-        dong_tac: dongTac(...t.cu),
+        dong_tac: dongTac(...t.cu, DONG_TAC[a].lap),
       },
       phuong_an: [
         {
@@ -90,9 +138,9 @@ export function writeDongTac(dir) {
           ten: "động tác mới",
           anh: `${t.ma}/T.png`,
           chu_thich: `khung 40x52, ${khung} khung mỗi hướng (trái = lật phải): ${t.chu_thich}`,
-          co_goc: [S.W, S.H],
+          co_goc: oCua(a),
           so_khung: DOAN.length * khung,
-          dong_tac: dongTac(khung, ms),
+          dong_tac: dongTac(khung, ms, DONG_TAC[a].lap),
           ngay: DT_NGAY,
         },
       ],
@@ -105,21 +153,29 @@ export function writeDongTac(dir) {
   );
 }
 
-/** Tờ xem cho người review: mỗi hàng một động tác x hướng, nam rồi nữ, x3. */
+/** Hai tờ xem cho người review: mỗi hàng một động tác x hướng, nam rồi nữ, x3. */
+export const TO_XEM = {
+  "NV-06-08-dong-tac.png": ["idle", "walk", "run"],
+  "NV-09-12-dong-tac.png": ["slash", "hurt", "die", "meditate"],
+};
 export function writeAnhDongTac(dir) {
-  const n = 8;
-  const to = new Surface(2 * n * S.W, 9 * S.H).fill(NEN);
-  let r = 0;
-  for (const a of Object.keys(DONG_TAC))
-    for (const d of Object.keys(HUONG)) {
-      ["nam", "nu"].forEach((g, i) => {
-        for (let f = 0; f < DONG_TAC[a].khung; f++)
-          to.blit(khungDongTac(g, a, f, d), (i * n + f) * S.W, r * S.H);
-      });
-      r++;
-    }
   fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(dir, "NV-06-08-dong-tac.png"), to.scale(3).toPNG());
+  for (const [ten, ds] of Object.entries(TO_XEM)) {
+    const [w] = oCua(ds[0]);
+    const cao = ds.reduce((n, a) => n + 3 * oCua(a)[1], 0);
+    const n = 8;
+    const to = new Surface(2 * n * w, cao).fill(NEN);
+    let y = 0;
+    for (const a of ds)
+      for (const d of Object.keys(HUONG)) {
+        ["nam", "nu"].forEach((g, i) => {
+          for (let f = 0; f < DONG_TAC[a].khung; f++)
+            to.blit(khungThe(g, a, f, d), (i * n + f) * w, y);
+        });
+        y += oCua(a)[1];
+      }
+    fs.writeFileSync(path.join(dir, ten), to.scale(3).toPNG());
+  }
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

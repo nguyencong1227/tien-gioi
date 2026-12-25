@@ -201,6 +201,8 @@ export function tocSau(S, dir, sway = 0, ma = 1) {
 
 /** Số nấc lay của tóc sau: 0, 1 là hai tư thế cũ; từ 2 trở đi là độ lệch của ĐUÔI tóc `TOC_LECH[nấc]` (px). */
 export const TOC_LECH = [null, null, -2, -1, 1, 2, 3, 4];
+/** Độ phất (-2 .. 2,8) của đồ đeo đi theo tóc: 0 / 1 như hai tư thế cũ, nấc >= 2 tỉ lệ với độ lệch đuôi tóc nên dải lụa không giật giữa hai nấc. */
+export const phatTheoToc = (nac) => (nac < 2 ? nac : TOC_LECH[nac] * 0.7);
 /**
  * Tóc sau ở nấc lay `nac`. Nấc >= 2: lấy hình đứng yên rồi đưa ngang từng hàng, càng xuống đuôi càng lệch (gốc tóc dính đầu).
  * Nhìn ngang: dương = đuôi bay ra SAU lưng; nhìn thẳng / sau lưng: dương = sang phải màn hình.
