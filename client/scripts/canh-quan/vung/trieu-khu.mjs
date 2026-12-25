@@ -1609,7 +1609,7 @@ function xuongThuyen() {
           [x + 3, day(x) - 9, 0.9, x + 1.6, day(x) - 14 + (k % 3) * 2, 0.7],
         ],
         vo(GO, 191),
-        { dinh: 0, day: 0 },
+        { dinh: 0.3, day: 1 },
       ),
     );
   }
