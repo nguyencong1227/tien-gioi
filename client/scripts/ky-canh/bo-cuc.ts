@@ -70,6 +70,8 @@ export interface Vat {
   /** Thuộc mặt đảo / vách / cầu: vẽ ở độ sâu `-6,9 + mat / 100` (trên bóng, dưới hiệu ứng chiêu, cảnh báo đòn và mọi thực thể). */
   readonly mat?: number;
   readonly cap?: number;
+  /** Lệch nhịp khung so với vật cùng loại: 0..1 vòng. */
+  readonly pha?: number;
   readonly lat?: boolean;
   readonly mo?: number;
   readonly cong?: boolean;

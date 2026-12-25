@@ -17,6 +17,8 @@ export interface KyCanhVat {
   /** Bay vòng quanh (x, y): [rx, ry px, chu kỳ giây, pha]; khung thứ i = bay về hướng i / 16 vòng. */
   readonly vong?: readonly [number, number, number, number];
   readonly cap?: number;
+  /** Lệch nhịp khung: 0..1 vòng (phù văn sáng lần lượt). */
+  readonly pha?: number;
   readonly lat?: boolean;
   readonly mo?: number;
   readonly cong?: boolean;
@@ -56,7 +58,10 @@ export function dangCua(
 ): { dx: number; dy: number; khung: number; mo: number; dz?: number } {
   const nhun = m.nhun ? song(m.nhun, t) : 0;
   const mo = m.mo ?? 1;
-  const khung = m.cap && soKhung > 1 ? Math.floor(t * m.cap) % soKhung : 0;
+  const khung =
+    m.cap && soKhung > 1
+      ? (Math.floor(t * m.cap) + Math.round((m.pha ?? 0) * soKhung)) % soKhung
+      : 0;
   if (m.vong) {
     const [rx, ry, giay, pha] = m.vong;
     const a = (t / giay + pha) * Math.PI * 2;

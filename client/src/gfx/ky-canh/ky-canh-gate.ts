@@ -4,9 +4,12 @@ import type { Tier } from "../quality";
 /** Bản đồ đã có kỳ cảnh. */
 export const KY_CANH_MAPS: readonly string[] = [
   "kiem_trach",
+  "lac_ha",
+  "lang_hoang",
   "thien_mon_ha",
   "trieu_khu",
   "u_hon_dien",
+  "uy_van",
 ];
 /** Bản đồ người dùng ĐÃ DUYỆT kỳ cảnh: vẽ cho mọi người chơi. */
 export const KY_CANH_APPROVED: readonly string[] = [
