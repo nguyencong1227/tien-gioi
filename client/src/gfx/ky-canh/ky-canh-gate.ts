@@ -6,12 +6,17 @@ export const KY_CANH_MAPS: readonly string[] = [
   "am_suong",
   "hac_phong",
   "han_van",
+  "ho_lam_hai",
   "kiem_trach",
   "lac_ha",
   "lang_hoang",
+  "liet_ho_hoang",
+  "linh_vien_son",
+  "ma_xa_hoang",
   "thien_mon_ha",
   "trieu_khu",
   "u_hon_dien",
+  "u_hung_linh",
   "uy_van",
 ];
 /** Bản đồ người dùng ĐÃ DUYỆT kỳ cảnh: vẽ cho mọi người chơi. */

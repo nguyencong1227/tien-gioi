@@ -1,12 +1,11 @@
 // Thanh Lộ Trạm ở Hắc Phong Cốc (#2943): trạm dừng trong thung lũng gió. Chong chóng quay, cờ và lửa cùng ngả theo một hướng gió. Bộ vẽ chung ở `do-tran.mjs`.
-import { bam } from "../canh-quan/net.mjs";
 import { hop, vien } from "./net-chung.mjs";
 import {
   coPhuon,
   DA,
   denLong,
-  DO,
   DONG,
+  giaKhi,
   GO,
   hoaDan,
   khung,
@@ -53,45 +52,6 @@ function chongGio(k) {
       t.px(x, y, u * r < 1.2 ? GO[4] : r > 17.4 ? R[3] : R[u < 0.3 ? 2 : 1]);
     }
   t.khoi([[22.5, 21.5, 2.6]], (x, y, s) => DONG[Math.min(4, Math.floor(1 + s * 4))], { day: 2 });
-  return vien(t, MUC);
-}
-
-/** Giá binh khí: hai thương, đao, trường côn; tua đỏ phất theo gió. */
-function giaKhi(k) {
-  const t = to(50, 62);
-  for (const [x, dai, loai] of [
-    [10, 6, 0],
-    [19, 12, 1],
-    [28, 4, 0],
-    [37, 14, 2],
-  ]) {
-    hop(t, x, dai + 8, x + 1, 55, (a) => GO[a === x ? 4 : 2]);
-    if (loai === 0) {
-      for (let y = 0; y < 10; y++) {
-        const n = y < 6 ? y * 0.45 : (9 - y) * 0.7;
-        for (let a = -Math.round(n); a <= Math.round(n) + 1; a++)
-          t.px(x + a, dai + y, DA[a < 0 ? 4 : a < 1 ? 3 : 2]);
-      }
-      for (let i = 0; i < 8; i++)
-        for (let b = 0; b < 3; b++)
-          t.px(
-            x + 1 + i,
-            dai + 10 + b + i * 0.35 + Math.sin((k / N) * TAU - i * 0.7) * i * 0.22,
-            DO[b === 0 ? 3 : 2 - (i % 2)],
-          );
-    } else if (loai === 1) {
-      for (let y = 0; y < 18; y++) {
-        const w = 2 + Math.sin((y / 18) * Math.PI) * 3;
-        for (let a = 0; a < w; a++)
-          t.px(x + a - 1, dai - 4 + y, DA[a < 1 ? 2 : a > w - 1.6 ? 4 : 3]);
-      }
-      hop(t, x - 2, dai + 14, x + 3, dai + 15, DONG[3]);
-    } else for (const y of [dai + 8, 50]) hop(t, x - 1, y, x + 2, y + 2, DONG[y > 30 ? 2 : 3]);
-  }
-  for (const y of [30, 48])
-    hop(t, 3, y, 46, y + 2, (x, b) => GO[b === y ? 4 : bam(x >> 2, y) > 0.7 ? 1 : 2]);
-  for (const x of [3, 44]) hop(t, x, 26, x + 2, 58, (a) => GO[a === x ? 3 : 1]);
-  for (const x of [0, 41]) hop(t, x, 57, x + 8, 59, (a, y) => GO[y === 57 ? 3 : 1]);
   return vien(t, MUC);
 }
 

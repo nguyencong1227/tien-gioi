@@ -373,3 +373,147 @@ export function hoaDan(k, { gio = 0, KIM = DA, phu = nguyen } = {}) {
   }
   return t;
 }
+
+/** Chuông đồng treo khung gỗ, lắc nhẹ. */
+export function chuong(k, { phu = nguyen } = {}) {
+  const t = to(48, 66);
+  for (const x of [5, 39]) {
+    hop(t, x, 12, x + 3, 60, (a) => GO[a === x ? 3 : a < x + 2 ? 2 : 1]);
+    hop(t, x - 2, 59, x + 5, 62, (a, y) => DA[y === 59 ? 4 : a < x + 1 ? 3 : 1]);
+  }
+  hop(t, 2, 14, 45, 17, (x, y) => GO[y === 14 ? 4 : y === 17 ? 1 : 2]);
+  for (let i = 0; i < 5; i++)
+    hop(t, 5 - i, 6 + i, 42 + i, 6 + i, (x) => LAM[i === 4 ? 0 : x % 4 === 0 ? 0 : i < 2 ? 2 : 1]);
+  const g = Math.sin((k / N) * TAU) * 0.11;
+  for (let y = 0; y < 34; y += 0.5)
+    for (let x = -13; x <= 13; x += 0.5) {
+      let c = null;
+      const w = y < 5 ? 0 : y < 9 ? 5 + (y - 5) * 0.9 : 8.6 + ((y - 9) / 20) ** 3 * 3.4;
+      if (y < 5) c = Math.abs(x) < 1.6 && (y < 2 || Math.abs(x) > 0.6) ? DA[2] : null;
+      else if (y < 29 && Math.abs(x) <= w) {
+        const u = x / w;
+        const dai = (y > 13 && y < 14.6) || (y > 21 && y < 22.6) || y > 27;
+        const num = y > 16 && y < 20 && Math.abs(Math.abs(x) - 5) < 1.5; // hai núm tròn
+        c =
+          DONG[
+            Math.max(
+              0,
+              Math.min(4, Math.round((u < -0.3 ? 2.6 : u < 0.35 ? 2 : 1) + (dai || num ? 1 : 0))),
+            )
+          ];
+      } else if (y >= 29 && y < 32 && Math.abs(x) < 1.6) c = DONG[1];
+      if (c !== null)
+        t.px(23.5 + x * Math.cos(g) - y * Math.sin(g), 17 + y * Math.cos(g) + x * Math.sin(g), c);
+    }
+  return vien(phu(t), MUC);
+}
+
+/** Giá binh khí: hai thương, đao, trường côn; tua đỏ phất theo gió. */
+export function giaKhi(k) {
+  const t = to(50, 62);
+  for (const [x, dai, loai] of [
+    [10, 6, 0],
+    [19, 12, 1],
+    [28, 4, 0],
+    [37, 14, 2],
+  ]) {
+    hop(t, x, dai + 8, x + 1, 55, (a) => GO[a === x ? 4 : 2]);
+    if (loai === 0) {
+      for (let y = 0; y < 10; y++) {
+        const n = y < 6 ? y * 0.45 : (9 - y) * 0.7;
+        for (let a = -Math.round(n); a <= Math.round(n) + 1; a++)
+          t.px(x + a, dai + y, DA[a < 0 ? 4 : a < 1 ? 3 : 2]);
+      }
+      for (let i = 0; i < 8; i++)
+        for (let b = 0; b < 3; b++)
+          t.px(
+            x + 1 + i,
+            dai + 10 + b + i * 0.35 + Math.sin((k / N) * TAU - i * 0.7) * i * 0.22,
+            DO[b === 0 ? 3 : 2 - (i % 2)],
+          );
+    } else if (loai === 1) {
+      for (let y = 0; y < 18; y++) {
+        const w = 2 + Math.sin((y / 18) * Math.PI) * 3;
+        for (let a = 0; a < w; a++)
+          t.px(x + a - 1, dai - 4 + y, DA[a < 1 ? 2 : a > w - 1.6 ? 4 : 3]);
+      }
+      hop(t, x - 2, dai + 14, x + 3, dai + 15, DONG[3]);
+    } else for (const y of [dai + 8, 50]) hop(t, x - 1, y, x + 2, y + 2, DONG[y > 30 ? 2 : 3]);
+  }
+  for (const y of [30, 48])
+    hop(t, 3, y, 46, y + 2, (x, b) => GO[b === y ? 4 : bam(x >> 2, y) > 0.7 ? 1 : 2]);
+  for (const x of [3, 44]) hop(t, x, 26, x + 2, 58, (a) => GO[a === x ? 3 : 1]);
+  for (const x of [0, 41]) hop(t, x, 57, x + 8, 59, (a, y) => GO[y === 57 ? 3 : 1]);
+  return vien(t, MUC);
+}
+
+/** Dây đèn: hai cột, dây võng treo bốn lồng đèn tròn, sáng lần lượt. */
+export function dayDen(k, { VO = DO, SANG = LUA } = {}) {
+  const t = to(82, 62);
+  for (const x of [4, 75]) {
+    hop(t, x, 5, x + 2, 56, (a) => GO[a === x ? 3 : a === x + 1 ? 2 : 1]);
+    hop(t, x - 2, 55, x + 4, 58, (a, y) => DA[y === 55 ? 4 : a < x + 1 ? 3 : 1]);
+    t.khoi([[x + 1.5, 4.5, 2.4]], (a, b, s) => DONG[kep(1 + s * 3, 4)], { day: 2 });
+  }
+  const day = (x) => 9 + (1 - ((x - 40) / 35) ** 2) * 7;
+  for (let x = 6; x < 76; x++) t.px(x, day(x), GO[4]);
+  for (let i = 0; i < 4; i++) {
+    const g = Math.sin((k / N) * TAU + i * 1.3) * 1.3;
+    const cx = 16 + i * 16;
+    const y0 = day(cx);
+    const sang = 0.5 + 0.5 * Math.sin((k / N) * TAU - i * 1.6);
+    for (let y = 1; y < 5; y++) t.px(cx + (g * y) / 14, y0 + y, GO[3]);
+    for (let y = 0; y < 13; y++)
+      for (let x = -6; x <= 6; x++) {
+        const r = Math.hypot(x / 6, (y - 6) / 6.4);
+        if (r > 1) continue;
+        const c =
+          y < 1 || y > 11
+            ? DONG[3]
+            : r < 0.34 + sang * 0.16
+              ? SANG[3]
+              : r < 0.62
+                ? SANG[2]
+                : VO[x < 1 ? 3 : 2];
+        t.px(cx + x + (g * (y + 5)) / 14, y0 + 5 + y, c);
+      }
+    for (let y = 0; y < 5; y++) t.px(cx + (g * (y + 18)) / 14, y0 + 18 + y, VO[y % 2 ? 1 : 2]);
+  }
+  return vien(t, MUC);
+}
+
+/** Bàn viết: sổ mở có trang lật theo gió, nến, ống bút. Trang giấy chỉ có vệt mực nhoè, không có chữ. */
+export function banViet(k, { R = DO, phu = nguyen } = {}) {
+  const t = to(52, 48);
+  for (const x of [5, 43]) hop(t, x, 26, x + 3, 44, (a) => GO[a === x ? 3 : 1]);
+  hop(t, 8, 27, 43, 38, (x, y) => (y > 36 ? DONG[2] : R[x % 8 === 0 ? 0 : x % 8 < 4 ? 2 : 1])); // khăn trải
+  hop(t, 2, 22, 49, 25, (x, y) => GO[y === 22 ? 4 : y === 25 ? 1 : 3]);
+  // sổ mở
+  for (let x = 14; x < 34; x++) {
+    const v = Math.abs(x - 23.5) / 10;
+    const y0 = Math.round(18 - Math.sin(v * Math.PI) * 1.8);
+    for (let y = y0; y < 22; y++)
+      t.px(x, y, y > 20 ? 0x9c8458 : v < 0.08 ? 0xb8a47c : y === y0 ? 0xfffaf0 : 0xeadfc4);
+  }
+  const g = (k / N) * Math.PI; // một trang lật từ phải sang trái
+  for (let r = 0; r < 9; r += 0.5)
+    for (const d of [0, 1])
+      t.px(23.5 + Math.cos(g) * r, 17 - Math.sin(g) * r * 0.8 + d, d ? 0xd8caa8 : 0xfffaf0);
+  // nến
+  hop(t, 41, 15, 43, 21, (x) => (x === 41 ? 0xfff6e0 : 0xe0cfa8));
+  hop(t, 39, 21, 45, 21, DONG[3]);
+  const h = 4 + Math.sin((k / N) * TAU) * 1;
+  for (let y = 0; y < h; y++)
+    for (let x = -1; x <= 1; x++)
+      if (y < h - 2 || x === 0)
+        t.px(42 + x + (y > 2 && k % 4 > 1 ? 1 : 0), 14 - y, LUA[y < 2 && x === 0 ? 3 : 2]);
+  // ống bút
+  hop(t, 6, 15, 10, 21, (x) => LAM[x < 8 ? 2 : 1]);
+  for (const [x, y] of [
+    [6, 9],
+    [8, 7],
+    [10, 10],
+  ])
+    hop(t, x, y, x, 14, GO[y % 2 ? 4 : 3]);
+  return vien(phu(t), MUC);
+}

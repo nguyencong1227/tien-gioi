@@ -87,7 +87,17 @@ const NOI_BO = new Set([
 ]);
 
 /** Trấn (#2943): đồ nhỏ đặt trong khu đi được, có luật chỗ đặt riêng. */
-const TRAN = ["lac_ha", "hac_phong", "am_suong", "han_van"];
+const TRAN = [
+  "lac_ha",
+  "hac_phong",
+  "am_suong",
+  "han_van",
+  "ho_lam_hai",
+  "ma_xa_hoang",
+  "u_hung_linh",
+  "liet_ho_hoang",
+  "linh_vien_son",
+];
 
 describe("đồ trong trấn (#2943)", () => {
   it.each(TRAN)("%s: chừa đường ra vào, không đứng trước NPC nào, nằm quanh sân trấn", (id) => {
@@ -303,7 +313,7 @@ describe("công tắc", () => {
       expect(kyCanhWanted("?kycanh=1", id, "high"), id).toBe(true);
       expect(kyCanhWanted("?kycanh=1", id, "low"), id).toBe(false);
     }
-    for (const id of ["ho_lam_hai", "constructor", ""])
+    for (const id of ["han_mai_lu", "constructor", ""])
       expect(kyCanhWanted("?kycanh=1", id, "high")).toBe(false);
   });
 
