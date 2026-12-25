@@ -4203,8 +4203,8 @@ export class WorldScene extends Phaser.Scene {
     this.stepOcclusion(deltaMs);
     this.stepScenery();
     this.ground?.step();
-    this.kyCanh?.step(this.time.now, getQuality().reducedMotion);
     this.ground?.stepWaves(this.time.now, wavesWanted(window.location.search, getQuality()));
+    this.kyCanh?.step(this.time.now, getQuality().reducedMotion);
     this.critters.step(
       this,
       this.map,
