@@ -89,24 +89,24 @@ describe("NPC chương 5-6 có tranh RIÊNG (không còn ảnh tạm theo tông 
 
   it("dấu hiệu nhận biết từng người có mặt: bàn cờ, nón rơm + rìu, mũ sắt + chỏm lông, búi trâm, búa lớn, khăn trùm, băng trán + kiếm, mũ trùm, mũ quan + sổ", () => {
     const f = (id: string) => pixelsOf(`npc-${id}`);
-    // Đoan Mộc Thu: bàn cờ gỗ vàng + quân trắng + khăn nho sinh xanh
-    expect(count(f("doan_moc_thu"), 0xd8b868), "mặt bàn cờ").toBeGreaterThanOrEqual(20);
-    expect(count(f("doan_moc_thu"), 0xf4f0e8), "quân cờ trắng").toBeGreaterThanOrEqual(5);
-    expect(count(f("doan_moc_thu"), 0x6a8ab0), "dải khăn nho sinh").toBeGreaterThanOrEqual(25);
+    // Năm NPC Tuyết Đao Quan (Đồng Lão Thiết, Ngô Cự, Chu Bách Lượng, Đỗ Thập Tam Nương, Đoan Mộc Thu) dùng bản TỰ LÀM từ 25/12/2026 (NPC-16..20):
+    // chi tiết từng người canh ở `npc-tu-lam.test.ts`; ở đây chỉ giữ dấu hiệu lớn nhất trong atlas thật
+    expect(count(f("doan_moc_thu"), 0xd6ac68), "mặt bàn cờ").toBeGreaterThanOrEqual(20);
     // Lạc Thanh Sơn: nón rơm rộng vành ở nửa trên + lưỡi rìu
     expect(count(f("lac_thanh_son"), 0xd8b868, [0, 11]), "nón rơm").toBeGreaterThanOrEqual(90);
     expect(count(f("lac_thanh_son"), 0xb8c0c8), "lưỡi rìu").toBeGreaterThanOrEqual(10);
     // Hai quan võ KHÁC HẲN nhau (#1806 lô 1): Ngô Cự mũ sắt chỏm lông xanh + giáo thẳng; Lỗ Trọng mũ giáp sơn đỏ thẫm có tấm che tai + dải tua đỏ + kích lưỡi liềm (không còn mũ sắt)
-    expect(count(f("quan_uy_tuyet_dao"), 0x8a94a0), "mũ sắt Ngô Cự").toBeGreaterThanOrEqual(50);
-    expect(count(f("quan_uy_tuyet_dao"), 0x3a6ab0), "chỏm xanh").toBeGreaterThanOrEqual(6);
+    expect(
+      count(f("quan_uy_tuyet_dao"), 0x6e7884, [2, 10]),
+      "mũ sắt Ngô Cự",
+    ).toBeGreaterThanOrEqual(30);
+    expect(count(f("quan_uy_tuyet_dao"), 0x3a6ab0, [1, 6]), "chỏm xanh").toBeGreaterThanOrEqual(5);
     expect(count(f("do_uy_uy_van"), 0x6a2a2a, [0, 16]), "mũ giáp đỏ thẫm").toBeGreaterThanOrEqual(
       60,
     );
     expect(count(f("do_uy_uy_van"), 0xc03030), "tua đỏ").toBeGreaterThanOrEqual(10);
     expect(count(f("do_uy_uy_van"), 0xaab4bc), "lưỡi liềm của kích").toBeGreaterThanOrEqual(8);
     expect(count(f("do_uy_uy_van"), 0x8a94a0), "Lỗ Trọng không còn mũ sắt").toBe(0);
-    // Đỗ Thập Tam Nương: búi tóc nhô lên hàng trên cùng
-    expect(count(f("do_thap_tam_nuong"), 0x2b2623, [0, 1]), "búi tóc").toBeGreaterThanOrEqual(4);
     // Mặc Lão Thiết: búa lớn đầu sắt đen + khăn buộc trán sẫm
     expect(count(f("tho_ren_uy_van"), 0x4a4f58), "đầu búa lớn").toBeGreaterThanOrEqual(40);
     expect(count(f("tho_ren_uy_van"), 0x2a2024), "băng trán").toBeGreaterThanOrEqual(25);
@@ -151,12 +151,10 @@ describe("NPC chương 5-6 có tranh RIÊNG (không còn ảnh tạm theo tông 
     expect(count(f("co_tan"), 0xc8d0d8), "lưỡi kiếm").toBeGreaterThanOrEqual(20);
     // Thanh Tố: mũ trùm màu áo bao nửa trên
     expect(count(f("dao_co_do_tin"), 0x5a4a8a, [0, 10]), "mũ trùm").toBeGreaterThanOrEqual(60);
-    // Chu Bách Lượng: mũ nỉ rộng vành + lông chim đỏ
-    expect(count(f("lai_buon_tuyet_dao"), 0x5a4024), "vành mũ nỉ").toBeGreaterThanOrEqual(30);
-    expect(count(f("lai_buon_tuyet_dao"), 0xc03030), "lông chim đỏ").toBeGreaterThanOrEqual(6);
-    // Đồng Lão Thiết: mũ lông trắng + thanh sắt nung đỏ trong kìm
-    expect(count(f("tho_ren_tuyet_dao"), 0xf4f6f8), "mũ lông trắng").toBeGreaterThanOrEqual(40);
-    expect(count(f("tho_ren_tuyet_dao"), 0xff6a2a), "sắt nung đỏ").toBeGreaterThanOrEqual(6);
+    expect(
+      count(f("tho_ren_tuyet_dao"), 0xf4f6f8, [9, 11]),
+      "vành mũ lông trắng",
+    ).toBeGreaterThanOrEqual(18);
     // Tạ Hoài Chu: mũ quan hai cánh (hàng ngang rộng) + sổ sách
     expect(count(f("phong_chu"), 0x241c18, [5, 6]), "cánh mũ quan").toBeGreaterThanOrEqual(36);
     expect(count(f("phong_chu"), 0xe8dcc0), "trang sổ").toBeGreaterThanOrEqual(35);

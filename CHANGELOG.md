@@ -5,8 +5,10 @@
 ## [Chưa phát hành] — sau v0.7.1
 
 ### Người chơi
+- **Năm NPC ở Tuyết Đao Quan có hình mới (I, #2378, người dùng duyệt 25/12):** Đồng Lão Thiết, Ngô Cự, Chu Bách Lượng, Đỗ Thập Tam Nương và Đoan Mộc Thu vẽ lại cùng phong cách với NPC Lạc Hà. Hình của Tống Cẩm Nhi và Cầm Tú cũng đã nằm sẵn trong gói, hai người này xuất hiện khi có dữ liệu NPC (#2003).
 - **Nền bản đồ tự nhiên, bản thử ở Triều Khư (M, mục 100; chờ người dùng duyệt, game chưa đổi):** bờ nước và đường đi uốn lượn, nước nông sâu, cỏ thưa dần sang đất, đá lát mòn vỡ; không còn thấy lưới ô. Xem bằng `?diahinh=1`.
 - **110 loài quái và trùm có bộ chuyển động mới (J + I + M, B, #2824; người dùng duyệt 25/12, mục 100 và 102.2):** 81 quái thường và 29 trùm đứng thở, đi, chạy, đánh, trúng đòn, gục bằng 39 khung hình riêng, chân không trượt đất; mỗi loài còn một động tác riêng (sói tru, hổ rình rồi vồ...). 28 gói tải theo bản đồ, bậc Vừa tối đa 51,4 / 80 MB (không nâng trần nào). Đồ hoạ bậc Thấp giữ hình cũ.
+- **Quái họ Hồ, Xà, Hùng, Hổ, Viên hiện đúng màu của hình mới (J, #2824):** hình riêng không còn bị phủ màu nhuộm của hình mượn cũ.
 - **Chạm lệch vào viền / khe của hộp menu không còn xuyên xuống thế giới ở màn hẹp (B, #2811, nit của L ở #2739):** ở màn điện thoại (<= 669 px, dùng nút ☰) hộp menu mở ra có nền đặc nhưng chạm vào lề 3 px hay khe 4 px giữa hai nút lại lọt xuống cảnh bên dưới (chọn mục tiêu / đi tới đó) rồi menu tự đóng; nay hộp bắt chạm trọn. Hàng nút nằm ngang (màn rộng) vẫn xuyên chạm để không chặn vùng joystick (#2715).
 - **Bản đồ nhỏ nằm giữa màn hình, không còn hở dải nền bên phải (B, báo của J):** đấu trường chặn đường và các bản đồ hẹp hơn vùng nhìn (màn 1280 px hở ~114 px, màn Full HD hở ~450 px) trước đây dính mép trái; nay camera căn giữa, hai dải nền chia đều, đổi cỡ cửa sổ giữa chừng cũng tự căn lại. Bản đồ thường không đổi.
 - **Nước ở Uy Vân Kinh nhìn ra ngay (J, #2777):** hồ và sông đổi sang đỏ rượu sẫm, không còn lẫn với màu đất; chỗ nào có nước vẫn chặn đường như cũ.
