@@ -393,27 +393,27 @@ describe("ngoại hình vũ khí 52-55", () => {
     // 54: cờ chỉ bay một bên cán, đuôi nheo: giữa cờ khuyết vào so với hai góc
     const co = [...cua(luoi("54"), "MAIN"), ...cua(luoi("54"), "SUB")];
     expect(min(co, 1)).toBeGreaterThanOrEqual(1);
-    expect(cum(co.filter((q) => q[1] >= max(co, 1) - 1))).toBe(2);
+    const nheo = [...new Set(co.map((q) => q[1]))].some((y) => {
+      const x = co.filter((q) => q[1] === y).map((q) => q[0]).sort((u, v) => u - v); // prettier-ignore
+      return x.some((v, i) => i > 1 && i < x.length - 1 && v > x[i - 1]! + 1);
+    });
+    expect(nheo).toBe(true);
     // cán 53 và 54 kéo ra sau tay
     const sauTay = (m: string) => min(o(S, m), 0);
     for (const m of ["53", "54"]) expect(sauTay(m), m).toBeLessThan(sauTay("55") - 1);
     // 55: đi quanh tâm sao đếm được đúng năm cánh
     const sao = luoi("55");
-    const [tx, ty] = [cua(sao, "SUB").filter((q) => q[0] > S.blade * 0.55), 0];
-    const cx = tx.reduce((s, q) => s + q[0] + 0.5, 0) / tx.length;
+    const ngoc = cua(sao, "SUB").filter((q) => q[0] > S.blade * 0.55);
+    const cx = ngoc.reduce((t, q) => t + q[0] + 0.5, 0) / ngoc.length;
     const co5 = new Set(sao.map((q) => `${q[0]},${q[1]}`));
+    // bỏ phần cán ở phía tay, chỉ đếm cánh
+    const o5 = (g: number) => {
+      const [x, y] = [cx + 4.8 * Math.cos(g), 4.8 * Math.sin(g)];
+      return !(x < cx && Math.abs(y) < 1.6) && co5.has(`${Math.floor(x)},${Math.floor(y)}`);
+    };
     let canh = 0;
-    let truocDo = co5.has(
-      `${Math.floor(cx + 4.6 * Math.cos(-0.01))},${Math.floor(ty + 4.6 * Math.sin(-0.01))}`,
-    );
-    for (let g = 0; g < 6.283; g += 0.02) {
-      const co_ = co5.has(
-        `${Math.floor(cx + 4.6 * Math.cos(g))},${Math.floor(ty + 4.6 * Math.sin(g))}`,
-      );
-      if (co_ && !truocDo) canh++;
-      truocDo = co_;
-    }
-    expect(canh).toBeGreaterThanOrEqual(5);
+    for (let i = 0; i < 360; i++) if (o5((i * Math.PI) / 180) && !o5(((i - 1) * Math.PI) / 180)) canh++; // prettier-ignore
+    expect(canh).toBe(5);
   });
 });
 
