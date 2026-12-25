@@ -17,10 +17,10 @@ export const TOC_LO_12 = {
     mai_ben: 0.9,
     bui: null,
     sau(k, dir) {
-      if (dir === "up") luaToc(k, 0, 2);
+      if (dir === "up") luaToc(k, dir, 2);
     },
     truoc(k, dir) {
-      if (dir !== "up") luaToc(k, dir === "down" ? 0 : -0.3, 3);
+      if (dir !== "up") luaToc(k, dir, 3);
     },
   },
   // búi tròn nằm giữa vòng vàng dựng đứng, đỉnh vòng nạm ngọc màu dây
@@ -72,27 +72,36 @@ export const TOC_LO_12 = {
     },
   },
 };
-/** Ngọn lửa tóc uốn chữ S quanh cột `u0`, lưỡi phụ tách ra một bên: chân màu tóc, thân màu dây, lõi vàng thấp. */
-function luaToc(k, u0, d) {
-  const { R } = k;
-  const luoi = (u, h, w, uon, nga, loi, dd) => {
-    const H = Math.round(R * h);
-    for (let j = -1; j < H; j++) {
-      const t = Math.max(0, j / H);
-      const nua = R * w * (t < 0.25 ? 0.8 + t * 0.8 : ((1 - t) / 0.75) ** 0.9);
-      if (nua < 0.7) break;
-      const lech = R * (Math.sin(t * 5) * uon + t * t * nga);
-      for (let i = -2 * R; i <= 2 * R; i++) {
-        const e = i + 0.5 - lech;
-        if (Math.abs(e) > nua) continue;
-        const vang = loi && Math.abs(e) < nua * 0.4 && t > 0.1 && t < 0.45;
-        const m = t < 0.08 ? HAIR : vang ? GOLD : SUB;
-        cham(k, u0 + u, -0.84, m, e < 0 ? 0 : 1, d + dd, i, -j);
-      }
-    }
-  };
-  luoi(0.08, R >= 7 ? 1.24 : 1.36, 0.62, 0.2, 0.42, true, 0.4);
-  luoi(-0.62, 0.72, 0.32, 0, -0.42, false, 0);
+/** Ngọn lửa tóc (h tóc, s màu dây, g lõi vàng): ba lưỡi cao thấp lệch nhau cùng ngả về sau, chân răng cưa liền vào mái tóc. */
+const LUA = [
+  "...ss............",
+  "...sss...........",
+  "...ssss.....ss...",
+  "....ssss....sss..",
+  "ss..ssgss..ssss..",
+  "sss.shggss.sshss.",
+  ".sssshsgsssshhss.",
+  ".sshshssghsshhsss",
+  "..shhhhshhshhhhss",
+  ".hshhhhhhhhhhhhsh",
+  "..hhhhhhhhhhhhhh.",
+];
+/** Tóc dựng thành lửa; nhìn sau lưng thì lật gương. */
+function luaToc(k, dir, d) {
+  const cao = LUA.length;
+  LUA.forEach((h, j) =>
+    [...h].forEach((c, i) => {
+      if (c === ".") return;
+      const x = Math.round(k.T.ox) + (dir === "up" ? 8 - i : i - 9);
+      const y = Math.max(1, Math.round(k.T.oy - 0.6 * k.R) - cao + 1) + j; // chừa mép ô
+      // cùng mã phần với mái tóc để không có nét mực ngăn đôi (có nét ấy thì thành vành mũ); chỗ đã là tóc thì giữ nguyên
+      if (c === "h" && k.L.at(x, y) === HAIR) return;
+      k.L.put(x, y, { h: HAIR, s: SUB, g: GOLD }[c], c === "h" ? 1 : i % 6 < 3 ? 0 : 1, dir === "up" ? 23 : 24, d); // prettier-ignore
+    }),
+  );
+  // lửa bén xuống ngọn tóc hai bên
+  if (dir === "up") for (const u of [-0.7, -0.3, 0.1, 0.5]) for (const y of [0, 1, 2]) cham(k, u, 0.62, y === 2 ? GOLD : SUB, u < 0 ? 0 : 1, d, 0, y - (u === -0.3 ? 1 : 0)); // prettier-ignore
+  else for (const u of dir === "down" ? [-0.98, 0.9] : [-0.9, -0.55]) for (const y of [0, 1, 2]) cham(k, u, 0.42, y === 2 ? GOLD : SUB, u < 0 ? 0 : 1, d, 0, y); // prettier-ignore
 }
 /** Búi tròn nằm giữa vòng vàng dựng đứng, đỉnh vòng nạm ngọc màu dây; `co` = bề ngang thu lại khi nhìn nghiêng. */
 function kimLuan(k, u, co, d) {
@@ -173,13 +182,18 @@ export const MAT_LO_12 = {
     duoi: -1,
     mo: 1,
     moi: [[0, 0, 2]],
-    // miệng ngậm cành hồng: bông đỏ một bên, cuống sẫm vắt ngang, một lá nhọn bên kia
+    // miệng ngậm cành hồng: bông bốn cánh nhuỵ vàng ở giữa, cuống chìa một bên
     them(c) {
-      const [x, s] = c.trong.at(-1);
-      const [a, b] = [Math.min(...c.giua), Math.max(...c.giua)];
-      const len = c.day === 1 ? 1 : 0; // cỡ nhỏ cằm ngắn: bông nhích lên cho khỏi mất nửa
-      for (let i = a - 1; i <= b + 1; i++) c.cham(i, c.my, HAIR, 1);
-      for (const [i, j, t] of [[0, -1, 0], [1, -1, 1], [2, -1, 1], [0, 0, 1], [1, 0, 2], [2, 0, 1], [0, 1, 1], [1, 1, 1], [2, 1, 2]]) c.cham(x + s * i, c.my + j - len, LIP, t); // prettier-ignore
+      // ở khoé miệng thì tóc mai và mép mặt nuốt mất cánh, nên bông nằm ngay GIỮA miệng, xa hẳn hai mắt
+      const a = Math.min(...c.giua) - (c.ngang ? 1 : 0);
+      const len = c.day === 1 ? 1 : 0; // cỡ nhỏ cằm ngắn: bông nhích lên
+      for (const [i, j, m, t] of [[0, -1, LIP, 0], [1, -1, LIP, 1], [-1, 0, LIP, 1], [0, 0, GOLD, 0], [1, 0, LIP, 0], [2, 0, LIP, 2], [0, 1, LIP, 2], [1, 1, LIP, 2]]) c.cham(a + i, c.my + j - len, m, t); // prettier-ignore
+      // cuống chìa chếch xuống một bên; vắt ngang cả miệng thì thành ria
+      for (const [i, j] of [
+        [-2, 0],
+        [-3, 1],
+      ])
+        c.cham(a + i, c.my + j + 1 - len, GRIP, 2);
     },
   },
   66: {
@@ -239,13 +253,14 @@ export const PHU_KIEN_12 = {
   48: {
     ten: "Cửu vĩ",
     id: "acc_cuu_vi",
-    ve({ be, L, k, hong, ngang, sau, phat, kep, khoetThan }) {
+    ve({ be, khep, L, k, hong, ngang, sau, phat, kep, khoetThan }) {
       const [x0, y0] = [hong.x - (ngang ? 2 * k : 0), hong.y - 1 * k];
       const d = sau ? 80 : 40;
       const goc = ngang ? [-0.15, -0.6, -1.05, -1.5, -1.95] : [0, -0.5, 0.5, -0.98, 0.98, -1.46, 1.46, -1.95, 1.95]; // prettier-ignore
       goc.forEach((g0, i) => {
         const g = g0 + phat * 0.03 * (i % 2 ? 1 : -1);
-        const dai = k * (g > 0 ? be(1) : 1);
+        const s = g > 0 ? 1 : -1;
+        const dai = k * be(s) * khep(x0, s, 21 * k * be(s), 1.6 * k);
         const toi = (r, l) => kep({ x: x0 + Math.sin(g + l) * r * dai, y: y0 - Math.cos(g + l) * r * k, d: d + i * 0.3 }, 2.6 * k); // prettier-ignore
         const cong = Math.sign(g0 || 1) * 0.16;
         const [a, b, c] = [toi(9, cong), toi(16, cong * 0.4), toi(21, -cong)];
@@ -294,11 +309,12 @@ export const PHU_KIEN_12 = {
   50: {
     ten: "Đại hồ lô",
     id: "acc_dai_ho_lo",
-    ve({ L, k, vai, ngang, sau, phat, kep, khoetThan }) {
+    ve({ L, S, k, vai, ngang, sau, phat, kep, khoetThan }) {
       const d = sau ? 80 : 40;
-      const [x0, y0] = [vai.x - (ngang ? 6 * k : 0), vai.y + 7 * k];
       const s = ngang ? 0.35 : 1;
       const lac = phat * 0.4;
+      // sát mép phải thì cả quả dịch vào lưng, giữ dáng thắt eo và cái nút
+      const [x0, y0] = [Math.min(vai.x - (ngang ? 6 * k : 0), S.W - 3 - (14.5 * s + lac + 1.8) * k), vai.y + 7 * k]; // prettier-ignore
       const c = (x, y, r) => kep({ x: x0 + (x * s + lac) * k, y: y0 + y * k, d }, r * k);
       const [duoi, tren, mieng, nut] = [c(-7, 8, 8.2), c(8, -8, 5.6), c(12.5, -13.5, 2), c(14.5, -16, 1.8)]; // prettier-ignore
       L.capsule(duoi, tren, 3.4 * k, 3 * k, MAIN, 71);

@@ -10,6 +10,7 @@ import { PHU_KIEN_8 } from "./lo-8.mjs";
 import { PHU_KIEN_10 } from "./lo-10.mjs";
 import { PHU_KIEN_11 } from "./lo-11.mjs";
 import { PHU_KIEN_12 } from "./lo-12.mjs";
+import { PHU_KIEN_13 } from "./lo-13.mjs";
 import { PHU_KIEN_9 } from "./lo-9.mjs";
 
 const { MAIN, SUB, WHITE, GOLD, LIP } = RAMP;
@@ -33,7 +34,7 @@ const lay = (J) => [0, 1, -1, -0.5, 0.5, 1, 1.5, 2][J.pose.hair] ?? 0;
 
 /** Món đeo SAU lưng (mọc từ lưng, hông sau): nhìn chéo thì tâm nằm phía lưng. */
 const SAU_LUNG = new Set([
-  7, 8, 11, 13, 14, 17, 21, 22, 23, 25, 27, 30, 33, 34, 36, 37, 40, 43, 46,
+  7, 8, 11, 13, 14, 17, 21, 22, 23, 25, 27, 30, 33, 34, 36, 37, 40, 43, 46, 48, 50,
 ]);
 
 export function phuKienLayer2(S, J0, ma) {
@@ -53,7 +54,8 @@ export function phuKienLayer2(S, J0, ma) {
     !PHU_KIEN_9[ma] &&
     !PHU_KIEN_10[ma] &&
     !PHU_KIEN_11[ma] &&
-    !PHU_KIEN_12[ma]
+    !PHU_KIEN_12[ma] &&
+    !PHU_KIEN_13[ma]
   )
     throw new Error(`phuKienLayer2: không có phụ kiện '${ma}'`);
   const L = new Layer(S.W, S.H);
@@ -69,6 +71,8 @@ export function phuKienLayer2(S, J0, ma) {
     x: Math.max(r + 1.6, Math.min(S.W - r - 1.6, p.x)),
     y: Math.max(r + 1.6, Math.min(S.ground - Math.max(3, r), p.y)),
   });
+  /** Hệ số ép ngang (0..1) của món xoè từ `x0` sang bên `s` (-1 trái, 1 phải) một khoảng `can` cộng nửa bề dày `r`: người dạt sát mép ô thì món KHÉP lại chứ không bị xén phẳng. */
+  const khep = (x0, s, can, r) => Math.max(0.15, Math.min(1, ((s < 0 ? x0 : S.W - x0) - 2.6 - r) / can)); // prettier-ignore
   /** Dải dày theo các mốc `[x, y, bán kính, dải màu]`, uốn mềm. */
   const uon = (m, d, part) => {
     let tr = null;
@@ -109,9 +113,10 @@ export function phuKienLayer2(S, J0, ma) {
     PHU_KIEN_9[ma] ??
     PHU_KIEN_10[ma] ??
     PHU_KIEN_11[ma] ??
-    PHU_KIEN_12[ma];
+    PHU_KIEN_12[ma] ??
+    PHU_KIEN_13[ma];
   if (moi)
-    dauCao = moi.ve({ cheo, be, nguc, L, S, J, k, G, vai, hong, ngang, sau, truoc, phat, buoc, kep, uon, khoetThan, khoetTay, cham }); // prettier-ignore
+    dauCao = moi.ve({ cheo, be, nguc, L, S, J, k, G, vai, hong, ngang, sau, truoc, phat, buoc, kep, khep, uon, khoetThan, khoetTay, cham }); // prettier-ignore
 
   if (ma === "7") {
     // đuôi xù cong lên phía sau, chót trắng; hai tai nhọn lòng hồng nhô khỏi tóc
