@@ -5,6 +5,7 @@
 ## [Chưa phát hành] — sau v0.7.1
 
 ### Người chơi
+- **Tiệm Phục Sức: mặc thử và mua mũ, phụ kiện ở Tống Cẩm Nhi (B, #2658 d, mục 98.2):** nói chuyện với Tống Cẩm Nhi ở Lạc Hà Trấn mở hộp bán ngoại trang: các món xếp theo ô (mũ, phụ kiện...), mỗi món ghi giá, bấm tên để MẶC THỬ lên nhân vật (xem trước, xoay được, chưa mất gì), vừa ý bấm Mua (trừ Linh thạch, món vào tủ đồ ngay; hộp vẫn mở để mua tiếp). Món đã có ghi "Đã có", thiếu tiền ghi rõ thiếu bao nhiêu; nút khoá xám còn nút mua đỏ nên không nhầm. Dùng được bằng chuột, bàn phím (Esc đóng) và chạm trên điện thoại; rời khỏi tầm người bán thì hộp tự đóng.
 - **Hai người mới ở Lạc Hà Trấn (K, #2003):** Thợ Tóc Cầm Tú đổi màu da, mặt, mắt, tóc, màu tóc (lần đầu miễn phí); Tống Cẩm Nhi bán mũ toả la, mũ ngọc nghi, dải lụa, mặt nạ (máy chủ đã sẵn, giao diện cửa hàng phục sức làm sau).
 - **Năm NPC ở Tuyết Đao Quan có hình mới (I, #2378, người dùng duyệt 25/12):** Đồng Lão Thiết, Ngô Cự, Chu Bách Lượng, Đỗ Thập Tam Nương và Đoan Mộc Thu vẽ lại cùng phong cách với NPC Lạc Hà. Hình của Tống Cẩm Nhi và Cầm Tú cũng đã nằm sẵn trong gói, hai người này xuất hiện khi có dữ liệu NPC (#2003).
 - **Nền bản đồ tự nhiên, bản thử ở Triều Khư (M, mục 100; chờ người dùng duyệt, game chưa đổi):** bờ nước và đường đi uốn lượn, nước nông sâu, cỏ thưa dần sang đất, đá lát mòn vỡ; không còn thấy lưới ô. Xem bằng `?diahinh=1`.
