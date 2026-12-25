@@ -102,7 +102,12 @@ function dauSuong(v, [x, y], c, mo, mat) {
       if (a < 2 || a > W - 3 || b < 2 || !trong(a, b)) continue;
       const mep = !trong(a - 1, b) || !trong(a, b - 1);
       const h = Math.max(0, (b - y) / (10 * c));
-      v.phu(a, b, SUONG[mep ? 2 : b < y ? 1 : 0], mo * (mep ? 1.25 : 0.85) * (1 - h));
+      v.phu(
+        a,
+        b,
+        SUONG[mep ? 2 : b < y ? 1 : 0],
+        Math.min(0.94, mo * (mep ? 1.25 : 0.85) * (1 - h * 0.8)),
+      );
     }
   if (!mat) return;
   for (const [p, q] of [
@@ -243,12 +248,12 @@ const loai = {
   },
   nen(v, x, k, id) {
     // hai bóng đầu hồ bằng sương trôi sau lưng; đánh thì dồn tới trước, chết thì tan
-    const mo = id === "chet" ? [0.45, 0.36, 0.24, 0.12, 0, 0][k] : 0.62;
+    const mo = id === "chet" ? [0.6, 0.46, 0.3, 0.14, 0, 0][k] : 0.86;
     if (!mo || id === "rieng") return;
     const t = x.pha * 2 * PI;
     const lui = id === "chay" ? -3 : 0;
     dauSuong(v, [40 + lui + Math.sin(t) * 0.9, 13 - Math.cos(t) * 0.9], 0.95, mo, true);
-    dauSuong(v, [25 + lui - Math.sin(t) * 0.9, 13 + Math.cos(t) * 0.8], 0.8, mo * 0.7, true);
+    dauSuong(v, [25 + lui - Math.sin(t) * 0.9, 13 + Math.cos(t) * 0.8], 0.86, mo * 0.8, true);
   },
   truocThan(v, x, k, id) {
     const giu = giuKhung(v, DAT - 3.6);

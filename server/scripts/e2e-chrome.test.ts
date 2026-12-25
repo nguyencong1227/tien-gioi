@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { launchChrome, cdpWaitMs, DEFAULT_CDP_TIMEOUT_MS } from "./e2e-chrome";
 import { writeExecutable } from "../../tools/test/write-executable";
+import { orphanGuard } from "../../tools/test/orphan-guard";
 
 /** Tìm một cổng TCP rảnh cục bộ. */
 async function freePort(): Promise<number> {
@@ -52,7 +53,7 @@ describe("e2e-chrome: helper dựng Chrome với chẩn đoán và tự thử l�
     // Script Node giả lập Chrome: sau 200 ms mở HTTP server tại cổng chỉ định và trả /json
     writeFileSync(
       fakeScript,
-      `
+      orphanGuard(`
       const http = require("node:http");
       const port = Number(process.argv[2]);
       setTimeout(() => {
@@ -68,7 +69,7 @@ describe("e2e-chrome: helper dựng Chrome với chẩn đoán và tự thử l�
         server.listen(port, "127.0.0.1");
       }, 200);
       setInterval(() => {}, 1000);
-      `,
+      `),
     );
 
     const logs: string[] = [];
@@ -96,7 +97,7 @@ describe("e2e-chrome: helper dựng Chrome với chẩn đoán và tự thử l�
     // Chrome giả (thực thi được): ghi các cờ nhận được rồi mở /json ở đúng cổng --remote-debugging-port
     writeExecutable(
       fakeExe,
-      `#!/usr/bin/env node
+      orphanGuard(`#!/usr/bin/env node
 const fs = require("node:fs");
 const http = require("node:http");
 fs.writeFileSync(${JSON.stringify(argsFile)}, JSON.stringify(process.argv.slice(2)));
@@ -107,7 +108,7 @@ http.createServer((req, res) => {
   res.end(JSON.stringify([{ type: "page", webSocketDebuggerUrl: "ws://127.0.0.1:" + port + "/devtools/page/1" }]));
 }).listen(port, "127.0.0.1");
 setInterval(() => {}, 1000);
-`,
+`),
     );
 
     const launched = await launchChrome({
@@ -136,7 +137,7 @@ setInterval(() => {}, 1000);
     // Lần 2: thấy đã có markerFile -> mở HTTP server lắng nghe /json.
     writeFileSync(
       fakeScript,
-      `
+      orphanGuard(`
       const fs = require("node:fs");
       const http = require("node:http");
       const port = Number(process.argv[2]);
@@ -159,7 +160,7 @@ setInterval(() => {}, 1000);
       });
       server.listen(port, "127.0.0.1");
       setInterval(() => {}, 1000);
-      `,
+      `),
     );
 
     const logs: string[] = [];
@@ -188,7 +189,7 @@ setInterval(() => {}, 1000);
     // Script Node giả lập: in stderr với marker riêng biệt cho từng lần thử
     writeFileSync(
       fakeScript,
-      `
+      orphanGuard(`
       const fs = require("node:fs");
       const marker = ${JSON.stringify(markerFile)};
       if (!fs.existsSync(marker)) {
@@ -205,7 +206,7 @@ setInterval(() => {}, 1000);
         process.stderr.write("marker-lan-2\\n");
         process.exit(3);
       }
-      `,
+      `),
     );
 
     const logs: string[] = [];
@@ -253,7 +254,7 @@ setInterval(() => {}, 1000);
 
     writeFileSync(
       fakeScript,
-      `
+      orphanGuard(`
       const fs = require("node:fs");
       const http = require("node:http");
       const port = Number(process.argv[2]);
@@ -275,7 +276,7 @@ setInterval(() => {}, 1000);
       });
       server.listen(port, "127.0.0.1");
       setInterval(() => {}, 1000);
-      `,
+      `),
     );
 
     let allocCalled = false;
@@ -309,7 +310,7 @@ setInterval(() => {}, 1000);
     // Lần 2: mở cổng ngay sau 50ms (< timeoutMs 1000ms, có biên an toàn khi vitest chạy song song / CPU tải nặng).
     writeFileSync(
       fakeScript,
-      `
+      orphanGuard(`
       const fs = require("node:fs");
       const http = require("node:http");
       const port = Number(process.argv[2]);
@@ -341,7 +342,7 @@ setInterval(() => {}, 1000);
         }, 50);
         setInterval(() => {}, 1000);
       }
-      `,
+      `),
     );
 
     const logs: string[] = [];
@@ -397,9 +398,9 @@ setInterval(() => {}, 1000);
     const fakeScript = path.join(tmpDir, "fake-chrome-idle.js");
     writeFileSync(
       fakeScript,
-      `
+      orphanGuard(`
       setInterval(() => {}, 1000);
-      `,
+      `),
     );
 
     const start = Date.now();
@@ -478,7 +479,7 @@ setInterval(() => {}, 1000);
     // Fake Chrome: 300 ms đầu trả target không phải 'page' (ví dụ service_worker / browser), sau 300 ms trả page target
     writeFileSync(
       fakeScript,
-      `
+      orphanGuard(`
       const http = require("node:http");
       const port = Number(process.argv[2]);
       const start = Date.now();
@@ -502,7 +503,7 @@ setInterval(() => {}, 1000);
       });
       server.listen(port, "127.0.0.1");
       setInterval(() => {}, 1000);
-      `,
+      `),
     );
 
     const logs: string[] = [];
@@ -559,20 +560,20 @@ setInterval(() => {}, 1000);
       // Chrome giả sinh 1 tiến trình con cùng nhóm để kiểm SIGKILL dọn cả nhóm, không chỉ tiến trình gốc
       writeExecutable(
         fakeExe,
-        `#!/usr/bin/env node
+        orphanGuard(`#!/usr/bin/env node
 const fs = require("node:fs");
 const http = require("node:http");
 const { spawn } = require("node:child_process");
 const arg = process.argv.find((a) => a.startsWith("--remote-debugging-port="));
 const port = Number(arg.split("=")[1]);
-const cp = spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)"], { stdio: "ignore" });
+const cp = spawn(process.execPath, ["-e", "setTimeout(() => {}, 60000)"], { stdio: "ignore" });
 fs.writeFileSync(${JSON.stringify(childPidFile)}, String(cp.pid));
 http.createServer((req, res) => {
   res.writeHead(200, { "Content-Type": "application/json" });
   res.end(JSON.stringify([{ type: "page", webSocketDebuggerUrl: "ws://127.0.0.1:" + port + "/devtools/page/1" }]));
 }).listen(port, "127.0.0.1");
 setInterval(() => {}, 1000);
-`,
+`),
       );
 
       writeFileSync(
@@ -683,7 +684,7 @@ main();
       const fakeScript = path.join(tmpDir, "fake-chrome-multi.js");
       writeFileSync(
         fakeScript,
-        `
+        orphanGuard(`
         const http = require("node:http");
         const port = Number(process.argv[2]);
         http.createServer((req, res) => {
@@ -691,7 +692,7 @@ main();
           res.end(JSON.stringify([{ type: "page", webSocketDebuggerUrl: "ws://127.0.0.1:" + port + "/devtools/page/1" }]));
         }).listen(port, "127.0.0.1");
         setInterval(() => {}, 1000);
-        `,
+        `),
       );
 
       const h1 = await launchChrome({

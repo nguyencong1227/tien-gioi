@@ -116,7 +116,10 @@ describe("previewSpec", () => {
     const s = previewSpec("nu", defaultLook("nu"), "suong_ho_bao");
     expect(s.bac).toBe(3);
     expect(s.defaults).toEqual(robeDefaults("suong_ho_bao"));
-    expect(layerFilesOf(s, AVATAR_ART_L0).outfit).toBe("outfit-kim_van-nu.png");
+    const m = (outfitItems: string[]) => ({ ...AVATAR_ART_L0, outfitItems });
+    expect(layerFilesOf(s, m([])).outfit).toBe("outfit-kim_van-nu.png");
+    expect(layerFilesOf(s, m(["suong_ho_bao"])).outfit).toBe("outfit-suong_ho_bao-nu.png"); // áo theo tên món (#2378) khi đã bật
+    expect(previewSpec("nu", defaultLook("nu"), 7).robe).toBe("");
   });
 });
 
@@ -182,11 +185,18 @@ class FakeSource implements PreviewAssetSource {
   registered: AvatarLookSpec[] = [];
   ready = false;
   noRows = false;
+  /** Khoá mới của mọi ngoại hình (giả tờ áo từng lỗi nay tải được); `null` = chưa có gì đổi. */
+  moi: string | null = null;
+  hoi: string[] = [];
+  latest(key: string): string {
+    return this.moi ?? key;
+  }
   register(spec: AvatarLookSpec): string {
     this.registered.push(spec);
     return `k${this.registered.length - 1}|${spec.gender}|${spec.look.skin}`;
   }
-  assets(_key: string): LookAssets | null {
+  assets(key: string): LookAssets | null {
+    this.hoi.push(key);
     if (!this.ready) return null;
     return {
       anchors: this.noRows
@@ -222,6 +232,23 @@ function harness(opts: { reduced?: boolean } = {}) {
 const LOOK: Look = defaultLook("nam");
 
 describe("LookPreviewCore", () => {
+  it("tờ áo từng lỗi nay tải được (kho đổi khoá, #2378): vẽ lại bằng khoá mới dù ngoại hình và khung không đổi; đúng một lần", () => {
+    const h = harness({ reduced: true });
+    h.src.ready = true;
+    h.core.setLook("nam", LOOK, "suong_ho_bao");
+    h.core.tick();
+    h.core.tick();
+    expect(h.draws).toHaveLength(1);
+    h.src.moi = "moi";
+    h.src.hoi = [];
+    h.core.tick();
+    h.core.tick();
+    expect(h.src.hoi).toEqual(["moi", "moi"]);
+    expect(h.draws).toHaveLength(2);
+    expect(h.draws[1]).not.toBeNull();
+    expect(h.src.registered).toHaveLength(1);
+  });
+
   it("setLook theo pháp bào (#2542): đăng ký ĐÚNG bậc áo bào + màu gốc; đổi pháp bào (cùng ngoại hình) thì đăng ký lại, cùng pháp bào thì không", () => {
     const h = harness();
     h.core.setLook("nam", LOOK); // không truyền = chưa có pháp bào

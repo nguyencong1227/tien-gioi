@@ -24,6 +24,8 @@ import {
   hatCodeOf,
   OUTFIT_BAC,
   OUTFIT_COLORS,
+  OUTFIT_ITEM_COLORS,
+  outfitFallbackOf,
   WEAPON_SKIN_COLORS,
   weaponArtOf,
   outfitByBac,
@@ -748,5 +750,80 @@ describe("phụ kiện (lớp `accessory`)", () => {
     }
     const none = layerPalettesOf(spec({ accessory: 2 }), noAcc);
     expect(none.accessory).toBe(none.outfit);
+  });
+});
+
+// ---- Áo bào theo TÊN MÓN (#2378): tắt tới khi người dùng tick ----
+describe("y phục theo tên món đang mặc (`outfitItems`)", () => {
+  const AO = ITEMS.filter((i) => i.equip?.slot === "robe").map((i) => i.id);
+  const BAT: AvatarArtManifest = { ...AVATAR_ART_L0, outfitItems: AO };
+  const TAT: AvatarArtManifest = { ...AVATAR_ART_L0, outfitItems: [] };
+  const mac = (
+    robe: string,
+    over: Partial<Look> = {},
+    g: "nam" | "nu" = "nam",
+  ): AvatarLookSpec => ({
+    ...spec(over, g),
+    defaults: robeDefaults(robe),
+    bac: robeBacOf(robe),
+    robe,
+  });
+
+  it("`OUTFIT_ITEM_COLORS` giống bảng màu trên trang duyệt (`AO_TB_MAU` + `AO_TB2_MAU`), đủ mọi áo bào của game", async () => {
+    const [a, b] = await Promise.all(
+      ["ao-trang-bi.mjs", "ao-trang-bi-2.mjs"].map(
+        (f) =>
+          import(
+            fileURLToPath(new URL(`../../../scripts/avatar/${f}`, import.meta.url))
+          ) as Promise<Record<string, Record<string, number[]>>>,
+      ),
+    );
+    expect(OUTFIT_ITEM_COLORS).toEqual({ ...a!.AO_TB_MAU, ...b!.AO_TB2_MAU });
+    expect(Object.keys(OUTFIT_ITEM_COLORS).sort()).toEqual([...AO].sort());
+  });
+
+  it("CHƯA bật món nào: tệp, khoá và bảng nhuộm của MỌI áo bào y như khi không biết tên món (game không đổi)", () => {
+    for (const m of [TAT, { ...AVATAR_ART_L0, outfitItems: undefined }])
+      for (const g of ["nam", "nu"] as const)
+        for (const id of AO) {
+          const { robe: _, ...cu } = mac(id, {}, g);
+          expect(layerFilesOf(mac(id, {}, g), m), id).toEqual(layerFilesOf(cu, m));
+          expect(avatarLookKey(mac(id, {}, g), m), id).toBe(avatarLookKey(cu, m));
+          expect(layerPalettesOf(mac(id, {}, g), m).outfit, id).toEqual(
+            layerPalettesOf(cu, m).outfit,
+          );
+          expect(outfitFallbackOf(mac(id, {}, g), m)).toBeNull();
+        }
+  });
+
+  it("bật rồi: mỗi áo một tờ + màu của món; chỉ đúng món đã bật đổi; nhuộm vẫn thắng màu món", () => {
+    for (const id of AO) {
+      expect(layerFilesOf(mac(id, {}, "nu"), BAT).outfit).toBe(`outfit-${id}-nu.png`);
+      const [main, sub] = OUTFIT_ITEM_COLORS[id]!;
+      const p = layerPalettesOf(mac(id), BAT).outfit!;
+      expect([p.main, p.sub], id).toEqual([rampOf(main), rampOf(sub)]);
+    }
+    expect(new Set(AO.map((id) => avatarLookKey(mac(id), BAT))).size).toBe(AO.length);
+    const mot = { ...AVATAR_ART_L0, outfitItems: ["xich_lan_bao"] };
+    expect(layerFilesOf(mac("xich_lan_bao"), mot).outfit).toBe("outfit-xich_lan_bao-nam.png");
+    expect(layerFilesOf(mac("tho_nhung_bao"), mot).outfit).toBe("outfit-dao_bao-nam.png");
+    const nhuom = layerPalettesOf(mac("xich_lan_bao", { dyeA: 1 }), mot).outfit!;
+    expect(nhuom.main).not.toEqual(rampOf(OUTFIT_ITEM_COLORS.xich_lan_bao![0]));
+  });
+
+  it("y phục ngoại trang thắng áo theo tên món (cả tờ lẫn màu)", () => {
+    const s = mac("xich_lan_bao", { outfit: 4 });
+    expect(layerFilesOf(s, BAT).outfit).toBe("outfit-4-nam.png");
+    expect(layerPalettesOf(s, BAT).outfit!.main).toEqual(rampOf(OUTFIT_COLORS[4]![0]));
+    expect(outfitFallbackOf(s, BAT)).toBeNull();
+  });
+
+  it("id rác, khoá prototype, món không phải áo bào: không ném, về bộ theo bậc kể cả khi danh sách khai bậy", () => {
+    const bay = ["constructor", "__proto__", "lang_nha_kiem", "khong_co", ""];
+    const m = { ...AVATAR_ART_L0, outfitItems: bay };
+    for (const id of [...bay, 7 as unknown as string, null as unknown as string])
+      expect(layerFilesOf({ ...spec(), bac: 0, robe: id }, m).outfit, String(id)).toBe(
+        "outfit-vai_tho-nam.png",
+      );
   });
 });

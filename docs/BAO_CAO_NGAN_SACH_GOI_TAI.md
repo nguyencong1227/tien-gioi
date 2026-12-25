@@ -184,3 +184,20 @@ Dữ liệu `shared/` đi vào gói khởi động nên mỗi bản đồ / bả
 **Vì sao nâng chứ không cắt:** hai hướng cắt rẻ của mục 6 đã nằm TRONG số đo: `strip-server-fields` cho `MONSTERS` / `BOSSES` (-2,42 KiB, #1702 lát 2/4) và terser `passes: 3` (-0,5). Phần còn lại (`DROP_TABLES` `min` / `max` -0,16, `SECT_QUESTS` / `SECT_SHOP` <= 0,5) chỉ ~0,7 KiB, nên "-2,5 đến -3,5 KiB" ở mục 6.2 là con số TRƯỚC khi làm lát 2/4 và nay lỗi thời (đừng hứa nó nữa). `pure_getters` / `unsafe_*` vẫn bị cấm (rủi ro với Phaser). Lazy-load không giúp: trần TỔNG đếm mọi chunk trừ `ui-panels` (mục 6.1). Mã bộ rải (~5,9 KiB gzip) là mã thật của tính năng sắp bật cho mọi người chơi (L5), không phải mã ít dùng.
 
 **Điều kiện đi kèm (đã ghi ở `_ghiChuJs`):** (1) L1b (đọc `scenery.json` thật từ gói bản đồ) KHÔNG kéo `sanitizeScenery` (~2 KiB) vào gói client: dữ liệu là tệp của repo, kiểm bằng test + `check:content` trên MỌI tệp thật, client chỉ có bộ chuyển đổi mỏng; đầu ra đã có kiểm phủ ĐÚNG số ô `T.Tree` lúc thay cây (`applyScenery`: sai thì giữ cây mặc định) và nên bọc `try / catch` quanh dựng catalog; (2) mã UI ít dùng VẪN phải nạp lười (mục 7); (3) mốc xem lại 576: tổng > 576 thì cắt phần còn lại của mục 6.2 TRƯỚC khi tính nâng tiếp.
+
+## 9. 25/12/2026 (K, #2807): Phaser chọn lọc, tổng MÃ 582,1 -> 535,9 KiB
+
+Đo bằng `npm run build && npm run check:budget` (KiB gzip):
+
+| Chunk | Trước (`c5e481b3`) | Sau |
+| --- | ---: | ---: |
+| Phaser | 285,2 (Vite, kB) | 237,1 (Vite, kB) |
+| Khởi động `index-*.js` (trần 220) | 165,54 | 165,51 |
+| Tổng mã (trần 584, mốc 576) | 582,10 | **535,93** |
+| Chunk UI lười / dữ liệu bản đồ | 36,3 / 46,54 | 36,3 / 46,54 |
+
+**Cách làm:** `client/build/phaser-entry.js` `require` đúng phân hệ game dùng từ `phaser/src` (thay cho `dist/phaser-arcade-physics.min.js`), `client/build/phaser-slim.ts` thay cờ `typeof WEBGL_RENDERER`... như webpack của Phaser (build đỏ nếu sót). Chỉ `vite build` chế độ production; dev, test và `build:native` không đổi.
+
+**Đã đo mà KHÔNG dùng:** bỏ riêng Arcade Physics nhưng giữ mọi phân hệ, dựng từ `src` = 290,6 kB (to hơn bản `.min.js` 285,2 vì lớp bọc CommonJS), nên phải chọn lọc. Cắt thêm dữ liệu chỉ máy chủ (mục 6.2) còn dưới 1 KiB.
+
+**Rủi ro và cái canh:** thiếu một phân hệ thì dev vẫn chạy mà bản build hỏng. `client/build/phaser-slim.test.ts` đỏ khi `client/src` dùng `add.X` / `make.X` / `load.X` / `Phaser.X` chưa có trong tệp vào; kịch bản E2E phục vụ `client/dist` nên chạy chính bản rút gọn. Phương thức gọi trên đối tượng (không qua các dạng trên) thì test không thấy: thêm kiểu đối tượng mới phải kiểm bản build.

@@ -78,6 +78,7 @@ import {
   type OccSubject,
   type Occluder,
 } from "../gfx/scenery/occlusion";
+import { LootDepth } from "../gfx/scenery/loot-depth";
 import { SceneryJob } from "../gfx/scenery/scenery-job";
 import { sceneryFromPackJson, sceneryPackPath } from "../gfx/scenery/scenery-pack";
 import { npcSpotsOf } from "../gfx/scenery/scenery-place";
@@ -107,6 +108,7 @@ import type {
   ScenerySet,
 } from "../gfx/scenery/scenery-types";
 import { buildDecorGrid } from "../gfx/map-decor";
+import { planMapProps, propPackPaths, propSheetFromJson, propTextureKey } from "../gfx/map-props";
 import {
   VISUAL_TILE,
   fetchVisualJson,
@@ -142,7 +144,9 @@ import {
   privateTilesetUrl,
   tilesetKeyFor,
 } from "../gfx/private-tileset";
-import { arenaSceneryCatalog, visualFromTiles } from "../gfx/arena-visual";
+import { groundWanted } from "../gfx/ground/ground-gate";
+import type { GroundLayer } from "../gfx/ground/ground-layer";
+import { arenaSceneryCatalog, buildsVisualInPlace, visualFromTiles } from "../gfx/arena-visual";
 import { planTileTint, styleIdFor, styleKeyOf, styleOf } from "../gfx/map-style";
 import { lairLabel, townSubLabel } from "../gfx/map-labels";
 import { decorTilesetKey, ensureDecorTileset } from "../gfx/decor-tileset";
@@ -172,7 +176,7 @@ import {
   lightRect,
   planLight,
 } from "../gfx/map-light";
-import { fitZoom, toCssPoint } from "../gfx/scale";
+import { cameraBoundsFor, fitZoom, toCssPoint } from "../gfx/scale";
 import Phaser from "phaser";
 import type { Room } from "colyseus.js";
 import {
@@ -574,6 +578,11 @@ interface LootEntity {
   qty: number;
   /** Mốc lấp lánh kế tiếp (ms, đồng hồ cảnh) cho đồ từ lam trở lên (M5.2 #329). */
   nextGlintAt?: number;
+  /** Độ sâu đã tính cho chỗ (`zx`, `zy`) với bộ vật che `zOf` (`LootDepth`): cây đứng yên nên không tính lại mỗi khung. */
+  z?: number;
+  zx?: number;
+  zy?: number;
+  zOf?: LootDepth;
 }
 
 interface NpcEntity {
@@ -801,10 +810,19 @@ export class WorldScene extends Phaser.Scene {
   private visualMapId = "";
   visualLayers: Phaser.Tilemaps.TilemapLayer[] = [];
   private visualTilemaps: Phaser.Tilemaps.Tilemap[] = [];
+  /** Nền tự nhiên (mục 100, `?diahinh=1` tới khi được duyệt): các mảnh vẽ bằng mã phủ trên lớp ô nền; công khai cho script chụp. */
+  ground?: GroundLayer;
+  /** Chống đua: chunk nền về sau khi đã gỡ / đổi bản đồ thì bị bỏ. */
+  private groundSeq = 0;
   /** Cây nguyên khối của lớp hình Tiled (mục 73): mỗi ô thân cây là một sprite neo ở gốc, xếp lớp theo y */
   private visualTrees: Phaser.GameObjects.Image[] = [];
+  /** Hình vật đặt tay (`MapDef.props`, #2663): sống tới khi đổi bản đồ, không dựng lại cùng nền. */
+  private propImages: { im: Phaser.GameObjects.Image; standing: boolean }[] = [];
+  private propsSeq = 0;
   /** Mờ khi che người (L3 của #2146, `gfx/scenery/occlusion.ts`): chỉ có khi có sprite cao >= ngưỡng (mặc định 3 ô; hiện chưa có vật nào, nên không tốn gì). */
   private occ?: { fader: OcclusionFader };
+  /** Độ sâu đồ rơi: món nằm sau cây / đá được vẽ trên vật che (#2777). */
+  private lootDepth?: LootDepth;
   private readonly occSubjects: OccSubject[] = [];
   /** Sprite cây mặc định đã bị thay (ẩn), chờ huỷ dần mỗi khung. */
   private retiringTrees: Phaser.GameObjects.Image[] = [];
@@ -944,6 +962,7 @@ export class WorldScene extends Phaser.Scene {
     this.detectRenderer(); // TRƯỚC mọi lớp phủ: Canvas2D không có `setTint` (#2149)
     makeTextures(this);
 
+    this.dropMapProps(true); // cảnh khởi động lại: hình của lượt trước đã huỷ cùng cảnh
     this.buildMapVisuals();
     ui.setCurrentMapId(this.map.def.id);
     this.prefetchPacks();
@@ -957,13 +976,16 @@ export class WorldScene extends Phaser.Scene {
     this.refreshPrivateNpcs(); // thân NPC từ gói riêng (Wuxia): xin gói + nạp ảnh; không có gói thì NPC giữ chibi
     // Lớp hình Tiled (S3b): gói `map:<id>` có `visual.json` + ảnh tileset thì vẽ thay lớp ô cũ; về muộn thì dựng lại MỘT lần
     this.refreshMapVisual();
+    this.refreshMapProps();
     // Người chơi bật / tắt "Cảnh bản đồ kiểu mới" ở Cài đặt: dựng lại nền ngay
     const offVisualPref = onMapVisualPref(() => this.applyMapVisualPref());
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, offVisualPref);
     const offPrivateReady = packs().onReady((id) => {
       if (isPrivatePackDefId(id)) this.refreshPrivateTileset();
       if (isPrivatePackDefId(id)) this.refreshPrivateNpcs(); // gói riêng về muộn: thân NPC (Wuxia) đổi ngay
-      if (id === mapPackId(this.map.def.id)) this.refreshMapVisual();
+      if (id !== mapPackId(this.map.def.id)) return;
+      this.refreshMapVisual();
+      this.refreshMapProps();
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, offPrivateReady);
 
@@ -989,6 +1011,8 @@ export class WorldScene extends Phaser.Scene {
       reduced: () => getQuality().reducedMotion,
       inView: (x, y, pad) => this.inView(x, y, pad),
       isBlocked: (x, y) => this.map.isBlockedPx(x, y), // đạn cắt tầm ở ô chặn như máy chủ
+      canopyDepth: (x, y, r) =>
+        this.lootDepth?.phu(x, y, r) ? visualOverDepth(this.map.worldH) + 0.005 : null,
       // Mình đứng trong vùng báo trước đòn: viền trắng dày + một tiếng báo cho vùng đó (nhìn vị trí đoán trước, đúng chỗ thân mình đang hiện)
       player: () => (this.hasMe ? { x: this.predX, y: this.predY, r: PLAYER_RADIUS } : null),
       onDanger: () => {
@@ -1027,6 +1051,7 @@ export class WorldScene extends Phaser.Scene {
       this.syncMotionTier();
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.scale.off("resize", this.applyCameraFrame, this);
       offQuality();
       this.unregisterRendererStat?.();
       this.unregisterRendererStat = undefined;
@@ -1043,16 +1068,8 @@ export class WorldScene extends Phaser.Scene {
     // Mũi tên chỉ hướng nhiệm vụ xoay quanh người chơi
     this.createNavArrow();
 
-    const cam = this.cameras.main;
-    cam.setBounds(0, 0, this.map.worldW, this.map.worldH);
-    // Luật zoom theo ĐƠN VỊ CSS (gfx/scale.fitZoom: giữ vùng nhìn trong bán kính StateView 1100 px) nhân renderScale:
-    // canvas lớn gấp renderScale lần nên camera zoom cũng nhân lên, vùng nhìn trong thế giới KHÔNG đổi (#324)
-    const applyZoom = () => {
-      const d = getDisplay();
-      cam.setZoom(fitZoom(d.cssW, d.cssH) * d.renderScale);
-    };
-    applyZoom();
-    this.scale.on("resize", applyZoom);
+    this.applyCameraFrame();
+    this.scale.on("resize", this.applyCameraFrame, this);
 
     ui.init({
       onUse: (slot) => {
@@ -1468,10 +1485,14 @@ export class WorldScene extends Phaser.Scene {
 
   /** Huỷ ba lớp hình Tiled (nếu có). */
   private destroyTiledVisual() {
+    this.groundSeq++;
+    this.ground?.destroy();
+    this.ground = undefined;
     for (const l of this.visualLayers) l.destroy();
     for (const t of this.visualTilemaps) t.destroy();
     for (const tr of this.visualTrees) tr.destroy();
     this.occ = undefined; // sprite vật che đã bị huỷ cùng `visualTrees`
+    this.lootDepth = undefined;
     for (const tr of this.retiringTrees) tr.destroy(); // cây mặc định đã thay mà chưa kịp huỷ
     this.retiringTrees = [];
     this.pendingGridTiles = []; // thảm chờ ghi thuộc lớp ô vừa huỷ
@@ -1491,6 +1512,7 @@ export class WorldScene extends Phaser.Scene {
   private dropMapVisual(keepTexture: boolean) {
     this.visualSeq++;
     this.destroyTiledVisual();
+    this.dropMapProps(keepTexture);
     const key = visualTextureKey(mapArtId(this.map.def.id));
     if (!keepTexture && this.textures.exists(key)) this.textures.remove(key);
     this.visualMap = undefined;
@@ -1522,12 +1544,11 @@ export class WorldScene extends Phaser.Scene {
     const stale = () => seq !== this.visualSeq || !this.sys.isActive() || this.map.def.id !== id;
     // Đấu trường không có `visual.json` riêng: dựng tại chỗ từ lưới ô, cùng luật với `map:build` (#1136)
     const { w, h, kind } = this.map.def;
-    const loaded =
-      kind === "arena"
-        ? Promise.resolve(visualFromTiles(this.map.tiles, w, h))
-        : fetchVisualJson(jsonUrl, fetch.bind(globalThis)).then((raw) =>
-            sanitizeVisualMap(raw, w, h),
-          );
+    const loaded = buildsVisualInPlace(kind)
+      ? Promise.resolve(visualFromTiles(this.map.tiles, w, h))
+      : fetchVisualJson(jsonUrl, fetch.bind(globalThis)).then((raw) =>
+          sanitizeVisualMap(raw, w, h),
+        );
     void loaded.then((vm) => {
       if (stale() || !vm) return;
       const paths = visualPackPaths(artId, vm.tileset.image);
@@ -1546,6 +1567,61 @@ export class WorldScene extends Phaser.Scene {
         },
       );
     });
+  }
+
+  /**
+   * Vẽ vật đặt tay của bản đồ (`MapDef.props`, #2663) khi gói `map:<vùng>` có tờ hình. Không phụ thuộc cờ cảnh kiểu mới: vật chặn đường thì phải thấy được. Thiếu tờ thì không vẽ gì.
+   */
+  private refreshMapProps() {
+    const { id, props } = this.map.def;
+    if (!props?.length || this.propImages.length > 0) return;
+    const p = packs();
+    const pid = mapPackId(id);
+    const st = p.state(pid);
+    if (st === "idle" || st === "failed") void p.ensure(pid);
+    if (st !== "ready") return;
+    const artId = mapArtId(id);
+    const paths = propPackPaths(artId);
+    const jsonUrl = paths && p.fileUrl(pid, paths.json);
+    const imageUrl = paths && p.fileUrl(pid, paths.image);
+    if (!jsonUrl || !imageUrl) return;
+    const seq = ++this.propsSeq;
+    const stale = () => seq !== this.propsSeq || !this.sys.isActive();
+    const key = propTextureKey(artId);
+    void fetchVisualJson(jsonUrl, fetch.bind(globalThis)).then((raw) => {
+      const sheet = propSheetFromJson(raw);
+      if (stale() || sheet.size === 0) return;
+      loadVisualTexture(
+        this,
+        key,
+        imageUrl,
+        () => true,
+        (ok) => {
+          if (!ok || stale()) return;
+          const tex = this.textures.get(key);
+          const src = tex.source[0]!;
+          for (const s of planMapProps(props, sheet, src)) {
+            if (!tex.has(s.name)) tex.add(s.name, 0, s.rect.x, s.rect.y, s.rect.w, s.rect.h);
+            const im = this.add
+              .image(s.x, s.y, key, s.name)
+              .setOrigin(0.5, s.originY)
+              .setScale(s.scale)
+              .setDepth(s.depth);
+            this.propImages.push({ im, standing: s.standing });
+          }
+          this.buildOccluders();
+        },
+      );
+    });
+  }
+
+  /** Bỏ hình vật đặt tay của bản đồ vừa rời, kể cả lần tải đang dở. */
+  private dropMapProps(keepTexture: boolean) {
+    this.propsSeq++;
+    for (const p of this.propImages) p.im.destroy();
+    this.propImages = [];
+    const key = propTextureKey(mapArtId(this.map.def.id));
+    if (!keepTexture && this.textures.exists(key)) this.textures.remove(key);
   }
 
   /**
@@ -1607,9 +1683,22 @@ export class WorldScene extends Phaser.Scene {
           .setDepth(s.y),
       );
     }
+    this.startGround(mapArtId(id));
     this.buildOccluders();
     this.startScenery();
     return true;
+  }
+
+  /** Nền tự nhiên (mục 100): tải chunk vẽ nền khi vùng này dùng, rồi dựng lớp mảnh. Tải lỗi / vùng chưa có bảng màu thì giữ lớp ô nền như cũ. */
+  private startGround(artId: string) {
+    if (!groundWanted(window.location.search, artId)) return;
+    const seq = ++this.groundSeq;
+    void import("../gfx/ground/ground-pack")
+      .then(({ createGround }) => {
+        if (seq !== this.groundSeq || !this.sys.isActive()) return;
+        this.ground = createGround(this, this.map, artId) ?? undefined;
+      })
+      .catch(() => {});
   }
 
   /**
@@ -1679,7 +1768,9 @@ export class WorldScene extends Phaser.Scene {
     source: "temp" | "pack" | "temp-fallback",
   ) {
     if (this.scenery) this.scenery.source = source;
-    const catalog = this.map.def.kind === "arena" ? arenaSceneryCatalog(tc.catalog) : tc.catalog;
+    const catalog = buildsVisualInPlace(this.map.def.kind)
+      ? arenaSceneryCatalog(tc.catalog)
+      : tc.catalog;
     this.sceneryRun = {
       job: new SceneryJob(this.map, catalog, getQuality().tier, npcSpotsOf(id), () =>
         performance.now(),
@@ -1983,12 +2074,15 @@ export class WorldScene extends Phaser.Scene {
    * KHÔNG có vật che nào (không lập lưới, không tốn mỗi khung); vật cao >= 3 ô (cổ thụ, lát L2) tự vào đây.
    */
   private buildOccluders() {
+    const standing = [...this.visualTrees];
+    for (const p of this.propImages) if (p.standing) standing.push(p.im);
+    this.lootDepth = new LootDepth(standing.map(occluderOfImage), this.map.worldW);
     this.occ = undefined;
     const minTiles = occluderMinTiles(typeof window === "undefined" ? "" : window.location.search);
     if (minTiles === null) return;
     const images: Phaser.GameObjects.Image[] = [];
     const occluders: Occluder[] = [];
-    for (const im of this.visualTrees) {
+    for (const im of standing) {
       if (im.displayHeight < minTiles * TILE) continue;
       images.push(im);
       // (x, y) là điểm neo = gốc thân (hình tạm: giữa đáy; khung thật có thể neo lệch giữa); độ sâu = y
@@ -2246,10 +2340,27 @@ export class WorldScene extends Phaser.Scene {
     // 5. Khởi tạo / cập nhật lại các NPC của bản đồ hiện tại
     this.spawnNpcs();
 
-    // 6. Camera bounds
-    if (this.cameras?.main) {
-      this.cameras.main.setBounds(0, 0, this.map.worldW, this.map.worldH);
-    }
+    // 6. Camera bounds (bản đồ mới có thể hẹp / rộng khác bản đồ cũ)
+    if (this.cameras?.main) this.applyCameraFrame();
+  }
+
+  /**
+   * Zoom + giới hạn cuộn của camera chính. Luật zoom theo ĐƠN VỊ CSS (gfx/scale.fitZoom: giữ vùng nhìn trong bán kính
+   * StateView 1100 px) nhân renderScale: canvas lớn gấp renderScale lần nên camera zoom cũng nhân lên, vùng nhìn trong
+   * thế giới KHÔNG đổi (#324). Giới hạn cuộn theo `cameraBoundsFor`: bản đồ hẹp hơn vùng nhìn (đấu trường chặn đường...)
+   * nằm GIỮA màn hình thay vì dính mép trái và hở dải nền bên phải. Gọi lại khi đổi cỡ cửa sổ và khi đổi bản đồ.
+   */
+  private applyCameraFrame(): void {
+    const cam = this.cameras.main;
+    const d = getDisplay();
+    cam.setZoom(fitZoom(d.cssW, d.cssH) * d.renderScale);
+    const b = cameraBoundsFor(
+      this.map.worldW,
+      this.map.worldH,
+      cam.displayWidth,
+      cam.displayHeight,
+    );
+    cam.setBounds(b.x, b.y, b.width, b.height);
   }
 
   private spawnNpcs() {
@@ -3525,6 +3636,7 @@ export class WorldScene extends Phaser.Scene {
     this.refreshPrivateTileset();
     this.refreshPrivateNpcs();
     this.refreshMapVisual();
+    this.refreshMapProps();
     this.attachRoom(room);
     this.releaseMotionPacks(); // sau `clearEntities` (trong `attachRoom`): gỡ gói chuyển động của bản đồ cũ, giữ gói bản đồ mới cần
     this.syncAudioZone();
@@ -4017,6 +4129,7 @@ export class WorldScene extends Phaser.Scene {
     this.syncMonsters(k);
     this.stepOcclusion(deltaMs);
     this.stepScenery();
+    this.ground?.step();
     this.syncBossBar(this.time.now);
     this.tickAutoTarget();
     this.syncShield();
@@ -5307,7 +5420,7 @@ export class WorldScene extends Phaser.Scene {
       const rarityColor = def ? RARITY_COLORS[def.rarity] : 0xc9c4b8;
       let le = this.loots.get(id);
       if (!le) {
-        const root = this.add.container(l.x, l.y).setDepth(l.y - 2);
+        const root = this.add.container(l.x, l.y);
         const ring = this.add
           .circle(0, 2, 11, rarityColor, 0.18)
           .setStrokeStyle(1.8, rarityColor, 0.9);
@@ -5353,7 +5466,13 @@ export class WorldScene extends Phaser.Scene {
       if (!le.root.visible) le.root.setVisible(true);
 
       le.root.setPosition(l.x, l.y);
-      le.root.setDepth(l.y - 2);
+      if (le.z === undefined || le.zx !== l.x || le.zy !== l.y || le.zOf !== this.lootDepth) {
+        le.zx = l.x;
+        le.zy = l.y;
+        le.zOf = this.lootDepth;
+        le.z = this.lootDepth?.at(l.x, l.y) ?? l.y - 2;
+      }
+      le.root.setDepth(le.z);
       le.ring.setVisible(!lowFx);
       if (!lowFx) {
         const s = 1 + 0.3 * this.lootWave;

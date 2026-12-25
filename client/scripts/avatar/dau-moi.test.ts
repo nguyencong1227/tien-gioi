@@ -191,10 +191,12 @@ describe("khuôn mặt 7-12", () => {
       const giua = [...mi].sort((a, b) => a[0] - b[0])[1]!;
       for (const q of mi) if (q !== giua) expect(q[1]).toBeGreaterThan(giua[1]);
       expect(cua(mat(S, 7), "WHITE")).toEqual([]);
-      // 8: mỗi bên một cột đỏ ba điểm liền dưới mắt
+      // 8: mỗi bên một cột đỏ ba điểm dưới đuôi mắt, sắc gốc / tối (không phải má hồng nhạt), thêm một điểm móc dưới con ngươi
       const vet = cua(mat(S, 8), "LIP").filter((q) => Math.abs(q[0] + 0.5) > 2);
-      expect(vet).toHaveLength(6);
-      expect(new Set(vet.map((q) => q[0])).size).toBe(2);
+      const cotVet = new Map<number, number>();
+      for (const q of vet) cotVet.set(q[0], (cotVet.get(q[0]) ?? 0) + 1);
+      expect([...cotVet.values()].sort()).toEqual([1, 1, 3, 3]);
+      expect(vet.map((q) => q[2])).not.toContain(dai("LIP")[0]);
       expect(Math.min(...vet.map((q) => q[1]))).toBe(cao + 1);
       // 9: mắt cao hơn mặt 1 đúng một hàng
       const caoMat = (m: number) => {
