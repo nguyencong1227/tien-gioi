@@ -18,6 +18,7 @@ import { DICH, ghiGoi, kiemGoi, NGUON } from "./npc-dong-goi.mjs";
 type Anh = { w: number; h: number; data: Uint8Array };
 type To = {
   ma: string;
+  tep: string;
   w: number;
   h: number;
   frames: number;
@@ -56,7 +57,7 @@ describe("gói NPC nhiều khung", () => {
     for (const id of IDS) {
       const s = sheets[id]!;
       const goc = png(path.join(NGUON, s.ma, "T.png"));
-      const to = png(path.join(DICH, `${id}.png`));
+      const to = png(path.join(DICH, s.tep));
       expect([to.w, to.h], id).toEqual([s.w * s.frames, s.h]);
       const khung = Array.from({ length: s.frames }, (_, i) => cat(to, i * s.w, 0, s.w, s.h));
       expect(new Set(khung).size, id).toBe(s.frames);
@@ -80,7 +81,7 @@ describe("gói NPC nhiều khung", () => {
       const f = frames[`npc-${id}`].frame;
       const [gx, gy] = [s.neo[0] - f.w / 2, s.neo[1] - f.h / 2];
       const dung = cat(atlas, f.x, f.y, f.w, f.h).split(",");
-      const to = png(path.join(DICH, `${id}.png`));
+      const to = png(path.join(DICH, s.tep));
       for (const k of [s.tho.khung[0]!, s.nghe.khung[0]!])
         cat(to, k * s.w + gx, gy, f.w, f.h)
           .split(",")
@@ -135,10 +136,10 @@ describe("kiemGoi", () => {
   it("báo tệp thừa, thiếu, lệch", () => {
     expect(kiemGoi(tam)).toEqual([]);
     fs.writeFileSync(path.join(tam, "la.png"), "x");
-    fs.rmSync(path.join(tam, "lao_dan.png"));
-    fs.appendFileSync(path.join(tam, "tho_ren.png"), "x");
+    fs.rmSync(path.join(tam, "npc-14.png"));
+    fs.appendFileSync(path.join(tam, "npc-03.png"), "x");
     expect(kiemGoi(tam).sort()).toEqual(
-      ["lệch tho_ren.png", "thiếu lao_dan.png", "thừa la.png"].sort(),
+      ["lệch npc-03.png", "thiếu npc-14.png", "thừa la.png"].sort(),
     );
   });
 });

@@ -68,7 +68,7 @@ Từ mục 82 (Dev I tắt) quái mới do D / E / G thêm KHÔNG có hình riê
 
 ## 5c. NPC nhiều khung (mục 100.3, #2864; ĐÃ DUYỆT 25/12, đã đóng gói, chờ nối vào cảnh #3114)
 
-- **Gói trong game:** `client/public/assets/npc-dt/` (68 người, 139 KB), sinh bằng `npm run npc:dong-goi -w client` từ dải đã duyệt, bỏ khung trùng. Mỗi NPC một tệp, tên = id NPC.
+- **Gói trong game:** `client/public/assets/npc-dt/` (68 người, 139 KB), sinh bằng `npm run npc:dong-goi -w client` từ dải đã duyệt, bỏ khung trùng. Mỗi NPC một tệp, tên theo mã thẻ (`npc-02.png`), tra bằng trường `tep`; không đặt theo id vì `duoc_su.png`, `lai_buon.png` là tên của gói riêng đã gỡ.
 - **`manifest.json`:** mỗi NPC có `w`, `h`, `frames`; `neo` = điểm trùng tâm hình đứng `npc-<id>` (đặt `setOrigin(neo[0] / w, neo[1] / h)` ở đúng chỗ hình cũ); `tho` và `nghe` = thứ tự 8 khung + `ms`. Khung 0 của cả hai là hình đứng, nên chuyển qua lại không giật. Gợi ý: phát `tho` vài vòng rồi xen một vòng `nghe`, mỗi người lệch pha.
 - **Bộ nhớ (nạp theo bản đồ, từ bậc Vừa; bậc Thấp giữ hình đứng):** nặng nhất Lạc Hà 0,86 MB, U Hồn Điện 0,77, Lang Hoang 0,58, Triều Khư 0,56; các bản đồ khác từ 0,44 trở xuống. `check:budget` đã cộng (`client/scripts/npc-dt-maps.json`): ca xấu nhất bậc Vừa 74,2 -> 74,6 / 80 MB. Đổi NPC hay hình thì chạy `GHI_NPC_DT=1 npx vitest run client/scripts/npc-dong-goi.test.ts`.
 - NPC mới vẽ thêm mà chưa tick: ghi mã vào `CHUA_TICK` ở `client/scripts/npc-dong-goi.mjs`.

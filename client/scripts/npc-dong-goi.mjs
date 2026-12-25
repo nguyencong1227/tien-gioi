@@ -1,6 +1,7 @@
-// Đóng gói NPC NHIỀU KHUNG đã duyệt vào game (#3114): đọc dải `docs/art/tu-lam/<mã>/T.png` mà người dùng đã tick, bỏ khung trùng, ghi `client/public/assets/npc-dt/<id NPC>.png`
+// Đóng gói NPC NHIỀU KHUNG đã duyệt vào game (#3114): đọc dải `docs/art/tu-lam/<mã>/T.png` mà người dùng đã tick, bỏ khung trùng, ghi `client/public/assets/npc-dt/<mã>.png`
 // (PNG bảng màu, không mất điểm nào) và `manifest.json` (cỡ ô, neo, thứ tự khung, ms). Chạy: `npm run npc:dong-goi -w client` (ghi), `... -- --kiem` (chỉ kiểm).
 // Đọc từ THẺ chứ không vẽ lại: gói luôn là đúng hình người dùng đã xem. Mỗi NPC một tệp để client nạp lười theo bản đồ.
+import { Buffer } from "node:buffer";
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
@@ -59,8 +60,11 @@ export function dungGoi() {
     if (CHUA_TICK.includes(v.ma)) continue;
     const { to, w, h, so, thuTu } = tachKhung(id, v);
     const [gx, gy] = v.goc ?? [0, 0];
+    // tên theo mã thẻ, KHÔNG theo id: `duoc_su.png`... là tên thân NPC của gói riêng đã gỡ, chốt chặn ở `private-npc.test.ts` cấm
+    const ten = `${v.ma.replace(/-DT$/, "").toLowerCase()}.png`;
     sheets[id] = {
       ma: v.ma,
+      tep: ten,
       w,
       h,
       frames: so,
@@ -69,7 +73,7 @@ export function dungGoi() {
       tho: { khung: thuTu.slice(0, SO_KHUNG), ms: THO_MS },
       nghe: { ten: v.nghe.ten, khung: thuTu.slice(SO_KHUNG), ms: v.nghe.ms },
     };
-    tep.set(`${id}.png`, to.toPNGBang());
+    tep.set(ten, to.toPNGBang());
   }
   tep.set("manifest.json", Buffer.from(json({ version: 1, sheets })));
   return { manifest: { version: 1, sheets }, tep };

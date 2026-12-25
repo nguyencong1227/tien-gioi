@@ -3,6 +3,7 @@
   "sheets": {
     "truong_tran": {
       "ma": "NPC-01-DT",
+      "tep": "npc-01.png",
       "w": 36,
       "h": 42,
       "frames": 12,
@@ -19,6 +20,7 @@
     },
     "duoc_su": {
       "ma": "NPC-02-DT",
+      "tep": "npc-02.png",
       "w": 36,
       "h": 42,
       "frames": 12,
@@ -35,6 +37,7 @@
     },
     "tho_ren": {
       "ma": "NPC-03-DT",
+      "tep": "npc-03.png",
       "w": 54,
       "h": 48,
       "frames": 12,
@@ -51,6 +54,7 @@
     },
     "thu_mon": {
       "ma": "NPC-13-DT",
+      "tep": "npc-13.png",
       "w": 36,
       "h": 42,
       "frames": 15,
@@ -67,6 +71,7 @@
     },
     "lao_dan": {
       "ma": "NPC-14-DT",
+      "tep": "npc-14.png",
       "w": 36,
       "h": 42,
       "frames": 15,
@@ -83,6 +88,7 @@
     },
     "lao_phu": {
       "ma": "NPC-15-DT",
+      "tep": "npc-15.png",
       "w": 36,
       "h": 42,
       "frames": 12,
@@ -99,6 +105,7 @@
     },
     "lai_buon": {
       "ma": "NPC-05-DT",
+      "tep": "npc-05.png",
       "w": 36,
       "h": 42,
       "frames": 12,
@@ -115,6 +122,7 @@
     },
     "tran_uy": {
       "ma": "NPC-06-DT",
+      "tep": "npc-06.png",
       "w": 36,
       "h": 48,
       "frames": 12,
@@ -131,6 +139,7 @@
     },
     "tram_truong": {
       "ma": "NPC-07-DT",
+      "tep": "npc-07.png",
       "w": 36,
       "h": 42,
       "frames": 15,
@@ -147,6 +156,7 @@
     },
     "lai_buon_suong": {
       "ma": "NPC-08-DT",
+      "tep": "npc-08.png",
       "w": 36,
       "h": 42,
       "frames": 12,
@@ -163,6 +173,7 @@
     },
     "tho_ren_suong": {
       "ma": "NPC-09-DT",
+      "tep": "npc-09.png",
       "w": 54,
       "h": 48,
       "frames": 12,
@@ -179,6 +190,7 @@
     },
     "tram_truong_han": {
       "ma": "NPC-10-DT",
+      "tep": "npc-10.png",
       "w": 36,
       "h": 42,
       "frames": 15,
@@ -195,6 +207,7 @@
     },
     "lai_buon_han": {
       "ma": "NPC-11-DT",
+      "tep": "npc-11.png",
       "w": 36,
       "h": 42,
       "frames": 12,
@@ -211,6 +224,7 @@
     },
     "tho_ren_han": {
       "ma": "NPC-12-DT",
+      "tep": "npc-12.png",
       "w": 54,
       "h": 48,
       "frames": 12,
@@ -227,6 +241,7 @@
     },
     "tho_ren_tuyet_dao": {
       "ma": "NPC-16-DT",
+      "tep": "npc-16.png",
       "w": 54,
       "h": 48,
       "frames": 12,
@@ -243,6 +258,7 @@
     },
     "quan_uy_tuyet_dao": {
       "ma": "NPC-17-DT",
+      "tep": "npc-17.png",
       "w": 36,
       "h": 48,
       "frames": 12,
@@ -259,6 +275,7 @@
     },
     "lai_buon_tuyet_dao": {
       "ma": "NPC-18-DT",
+      "tep": "npc-18.png",
       "w": 36,
       "h": 42,
       "frames": 12,
@@ -275,6 +292,7 @@
     },
     "do_thap_tam_nuong": {
       "ma": "NPC-19-DT",
+      "tep": "npc-19.png",
       "w": 36,
       "h": 42,
       "frames": 12,
@@ -291,6 +309,7 @@
     },
     "doan_moc_thu": {
       "ma": "NPC-20-DT",
+      "tep": "npc-20.png",
       "w": 36,
       "h": 42,
       "frames": 12,
@@ -307,6 +326,7 @@
     },
     "lac_thanh_son": {
       "ma": "NPC-21-DT",
+      "tep": "npc-21.png",
       "w": 36,
       "h": 42,
       "frames": 13,
@@ -323,6 +343,7 @@
     },
     "do_uy_uy_van": {
       "ma": "NPC-22-DT",
+      "tep": "npc-22.png",
       "w": 36,
       "h": 42,
       "frames": 13,
@@ -339,6 +360,7 @@
     },
     "dam_ba": {
       "ma": "NPC-23-DT",
+      "tep": "npc-23.png",
       "w": 36,
       "h": 42,
       "frames": 13,
@@ -355,6 +377,7 @@
     },
     "co_tan": {
       "ma": "NPC-24-DT",
+      "tep": "npc-24.png",
       "w": 36,
       "h": 42,
       "frames": 14,
@@ -371,6 +394,7 @@
     },
     "dao_co_do_tin": {
       "ma": "NPC-25-DT",
+      "tep": "npc-25.png",
       "w": 36,
       "h": 42,
       "frames": 12,
@@ -387,6 +411,7 @@
     },
     "phong_chu": {
       "ma": "NPC-26-DT",
+      "tep": "npc-26.png",
       "w": 36,
       "h": 42,
       "frames": 12,
@@ -403,6 +428,7 @@
     },
     "tho_ren_uy_van": {
       "ma": "NPC-27-DT",
+      "tep": "npc-27.png",
       "w": 36,
       "h": 42,
       "frames": 13,
@@ -419,6 +445,7 @@
     },
     "tho_ren_ben_vong_xuyen": {
       "ma": "NPC-28-DT",
+      "tep": "npc-28.png",
       "w": 36,
       "h": 48,
       "frames": 15,
@@ -435,6 +462,7 @@
     },
     "tong_cam_nhi": {
       "ma": "NT-01-DT",
+      "tep": "nt-01.png",
       "w": 36,
       "h": 42,
       "frames": 12,
@@ -451,6 +479,7 @@
     },
     "cam_tu_guong": {
       "ma": "NT-02-DT",
+      "tep": "nt-02.png",
       "w": 36,
       "h": 42,
       "frames": 12,
@@ -467,6 +496,7 @@
     },
     "an_gia_van_mong": {
       "ma": "NPC-29-DT",
+      "tep": "npc-29.png",
       "w": 36,
       "h": 42,
       "frames": 12,
@@ -483,6 +513,7 @@
     },
     "an_gia_ho_dan": {
       "ma": "NPC-30-DT",
+      "tep": "npc-30.png",
       "w": 36,
       "h": 42,
       "frames": 15,
@@ -499,6 +530,7 @@
     },
     "an_gia_suong_canh": {
       "ma": "NPC-31-DT",
+      "tep": "npc-31.png",
       "w": 36,
       "h": 48,
       "frames": 15,
@@ -515,6 +547,7 @@
     },
     "an_gia_binh_tro": {
       "ma": "NPC-32-DT",
+      "tep": "npc-32.png",
       "w": 36,
       "h": 42,
       "frames": 12,
@@ -531,6 +564,7 @@
     },
     "uy_tri_han": {
       "ma": "NPC-33-DT",
+      "tep": "npc-33.png",
       "w": 36,
       "h": 42,
       "frames": 12,
@@ -547,6 +581,7 @@
     },
     "an_gia_thanh_xa": {
       "ma": "NPC-34-DT",
+      "tep": "npc-34.png",
       "w": 49,
       "h": 42,
       "frames": 12,
@@ -563,6 +598,7 @@
     },
     "an_gia_tam_thuy": {
       "ma": "NPC-35-DT",
+      "tep": "npc-35.png",
       "w": 36,
       "h": 42,
       "frames": 14,
@@ -579,6 +615,7 @@
     },
     "vo_nhai": {
       "ma": "NPC-36-DT",
+      "tep": "npc-36.png",
       "w": 36,
       "h": 42,
       "frames": 12,
@@ -595,6 +632,7 @@
     },
     "lao_do": {
       "ma": "NPC-37-DT",
+      "tep": "npc-37.png",
       "w": 46,
       "h": 42,
       "frames": 12,
@@ -611,6 +649,7 @@
     },
     "minh_do": {
       "ma": "NPC-38-DT",
+      "tep": "npc-38.png",
       "w": 36,
       "h": 46,
       "frames": 12,
@@ -627,6 +666,7 @@
     },
     "ong_chai_trieu_khu": {
       "ma": "NPC-39-DT",
+      "tep": "npc-39.png",
       "w": 36,
       "h": 42,
       "frames": 12,
@@ -643,6 +683,7 @@
     },
     "quy_tram": {
       "ma": "NPC-40-DT",
+      "tep": "npc-40.png",
       "w": 36,
       "h": 42,
       "frames": 12,
@@ -659,6 +700,7 @@
     },
     "nguoi_giu_den_ben": {
       "ma": "NPC-41-DT",
+      "tep": "npc-41.png",
       "w": 36,
       "h": 42,
       "frames": 15,
@@ -675,6 +717,7 @@
     },
     "tho_ren_ben_cuoi": {
       "ma": "NPC-42-DT",
+      "tep": "npc-42.png",
       "w": 54,
       "h": 48,
       "frames": 14,
@@ -691,6 +734,7 @@
     },
     "lao_do_ben_cuoi": {
       "ma": "NPC-43-DT",
+      "tep": "npc-43.png",
       "w": 36,
       "h": 42,
       "frames": 12,
@@ -707,6 +751,7 @@
     },
     "ninh_tam_sinh": {
       "ma": "NPC-44-DT",
+      "tep": "npc-44.png",
       "w": 36,
       "h": 42,
       "frames": 13,
@@ -723,6 +768,7 @@
     },
     "phong_chu_tam_thien": {
       "ma": "NPC-45-DT",
+      "tep": "npc-45.png",
       "w": 36,
       "h": 42,
       "frames": 12,
@@ -739,6 +785,7 @@
     },
     "nguoi_dem_nam": {
       "ma": "NPC-46-DT",
+      "tep": "npc-46.png",
       "w": 36,
       "h": 42,
       "frames": 12,
@@ -755,6 +802,7 @@
     },
     "tho_ren_vong_quan": {
       "ma": "NPC-47-DT",
+      "tep": "npc-47.png",
       "w": 36,
       "h": 42,
       "frames": 15,
@@ -771,6 +819,7 @@
     },
     "tho_ren_tieu_phong_quan": {
       "ma": "NPC-48-DT",
+      "tep": "npc-48.png",
       "w": 36,
       "h": 42,
       "frames": 12,
@@ -787,6 +836,7 @@
     },
     "quan_thu_tieu_phong": {
       "ma": "NPC-49-DT",
+      "tep": "npc-49.png",
       "w": 48,
       "h": 46,
       "frames": 12,
@@ -803,6 +853,7 @@
     },
     "kiem_nhan_gia": {
       "ma": "NPC-50-DT",
+      "tep": "npc-50.png",
       "w": 36,
       "h": 42,
       "frames": 12,
@@ -819,6 +870,7 @@
     },
     "sa_di_giu_bia": {
       "ma": "NPC-51-DT",
+      "tep": "npc-51.png",
       "w": 36,
       "h": 42,
       "frames": 12,
@@ -835,6 +887,7 @@
     },
     "doi_truong_tuan_tieu_phong": {
       "ma": "NPC-52-DT",
+      "tep": "npc-52.png",
       "w": 36,
       "h": 42,
       "frames": 12,
@@ -851,6 +904,7 @@
     },
     "quan_uy_vong_quan": {
       "ma": "NPC-53-DT",
+      "tep": "npc-53.png",
       "w": 50,
       "h": 50,
       "frames": 12,
@@ -867,6 +921,7 @@
     },
     "bang_that": {
       "ma": "NPC-54-DT",
+      "tep": "npc-54.png",
       "w": 64,
       "h": 48,
       "frames": 12,
@@ -883,6 +938,7 @@
     },
     "tho_mo_ho_tam_chi": {
       "ma": "NPC-55-DT",
+      "tep": "npc-55.png",
       "w": 46,
       "h": 42,
       "frames": 12,
@@ -899,6 +955,7 @@
     },
     "lai_buon_vong_quan": {
       "ma": "NPC-56-DT",
+      "tep": "npc-56.png",
       "w": 36,
       "h": 42,
       "frames": 12,
@@ -915,6 +972,7 @@
     },
     "thu_bia_hat": {
       "ma": "NPC-57-DT",
+      "tep": "npc-57.png",
       "w": 48,
       "h": 44,
       "frames": 12,
@@ -931,6 +989,7 @@
     },
     "tram_truong_mi_anh": {
       "ma": "NPC-58-DT",
+      "tep": "npc-58.png",
       "w": 54,
       "h": 48,
       "frames": 12,
@@ -947,6 +1006,7 @@
     },
     "ba_tra_mi_anh": {
       "ma": "NPC-59-DT",
+      "tep": "npc-59.png",
       "w": 36,
       "h": 42,
       "frames": 12,
@@ -963,6 +1023,7 @@
     },
     "huong_hoa_tram_truong": {
       "ma": "NPC-60-DT",
+      "tep": "npc-60.png",
       "w": 52,
       "h": 46,
       "frames": 12,
@@ -979,6 +1040,7 @@
     },
     "huong_hoa_mi_dien": {
       "ma": "NPC-61-DT",
+      "tep": "npc-61.png",
       "w": 36,
       "h": 42,
       "frames": 15,
@@ -995,6 +1057,7 @@
     },
     "thinh_kinh_tram_truong": {
       "ma": "NPC-62-DT",
+      "tep": "npc-62.png",
       "w": 52,
       "h": 46,
       "frames": 12,
@@ -1011,6 +1074,7 @@
     },
     "thinh_kinh_chep_kinh": {
       "ma": "NPC-63-DT",
+      "tep": "npc-63.png",
       "w": 42,
       "h": 42,
       "frames": 12,
@@ -1027,6 +1091,7 @@
     },
     "the_an_tram_truong": {
       "ma": "NPC-64-DT",
+      "tep": "npc-64.png",
       "w": 36,
       "h": 42,
       "frames": 12,
@@ -1043,6 +1108,7 @@
     },
     "the_an_giu_so": {
       "ma": "NPC-65-DT",
+      "tep": "npc-65.png",
       "w": 36,
       "h": 42,
       "frames": 12,
@@ -1059,6 +1125,7 @@
     },
     "tram_truong_tranh_cuong": {
       "ma": "NPC-66-DT",
+      "tep": "npc-66.png",
       "w": 64,
       "h": 50,
       "frames": 12,
@@ -1075,6 +1142,7 @@
     },
     "tho_san_tranh_cuong": {
       "ma": "NPC-67-DT",
+      "tep": "npc-67.png",
       "w": 36,
       "h": 42,
       "frames": 12,
