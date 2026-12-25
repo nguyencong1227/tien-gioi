@@ -107,6 +107,7 @@ export function toCua(mapId, docsDir) {
         .map((id) => [id, VUNG[mapId].HINH[id.split(".").pop()].dang]),
     );
     rieng.tall = idCoCao(mapId);
+    if (VUNG[mapId].KHONG_LAT) rieng.noFlip = true; // cây, cỏ ngả cùng một hướng gió: bộ rải không lật ngang
     rieng.colors = gomMau(sheet); // có khoá này thì `dung-tileset-world.py` lưu ảnh ô bằng bảng màu
   }
   const json = `${JSON.stringify({ mapId, w: TO_RONG, h: sheet.h, offsetY: TILESET_CAO, frames: ghi, kinds, ...rieng }, null, 2)}\n`;

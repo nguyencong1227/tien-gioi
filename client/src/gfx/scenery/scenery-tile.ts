@@ -197,6 +197,7 @@ export function planTallTiles(
   h: number,
   isTall: (x: number, y: number) => boolean,
   roll: (x: number, y: number) => number,
+  noFlip = false,
 ): GridTile[] {
   if (!names || names.length === 0 || !grid) return [];
   const gids: number[] = [];
@@ -220,7 +221,7 @@ export function planTallTiles(
       for (let i = 0; i < 2 && gids.length > 2 && (k === left || k === up[x]); i++)
         k = (k + 1) % gids.length;
       left = up[x] = k;
-      out.push({ x, y, gid: gids[k]!, flip: Math.floor(r * 1000) % 2 === 1 });
+      out.push({ x, y, gid: gids[k]!, flip: !noFlip && Math.floor(r * 1000) % 2 === 1 });
     }
   }
   return out;

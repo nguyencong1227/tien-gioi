@@ -233,7 +233,7 @@ function* placeAllGen(
   const bigRects: { x0: number; y0: number; x1: number; y1: number }[] = [];
 
   const flipOf = (x: number, y: number): boolean =>
-    ((Math.imul(x, 73856093) ^ Math.imul(y, 19349663)) & 1) === 1;
+    !catalog.noFlip && ((Math.imul(x, 73856093) ^ Math.imul(y, 19349663)) & 1) === 1;
   const variantOf = (k: SceneryKind, x: number, y: number): number => {
     const n = k.frames.length;
     if (n === 1) return 0;
@@ -251,7 +251,9 @@ function* placeAllGen(
   const sigOf = (k: SceneryKind, v: number): number => kindIndex.get(k.id)! * 32 + v + 1;
   const sigAt = (x: number, y: number): number =>
     x < 0 || y < 0 || x >= w || y >= h ? 0 : sig[y * w + x]!;
+  // không lật thì mất một nửa số hình: hai ô KỀ nhau cùng khung đã thấy lặp, không đợi tới ba ô liền
   const repeats = (x: number, y: number, sg: number): boolean =>
+    (catalog.noFlip === true && (sigAt(x - 1, y) === sg || sigAt(x, y - 1) === sg)) ||
     (sigAt(x - 1, y) === sg && sigAt(x - 2, y) === sg) ||
     (sigAt(x, y - 1) === sg && sigAt(x, y - 2) === sg);
 

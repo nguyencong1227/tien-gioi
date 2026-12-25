@@ -594,6 +594,10 @@ async function main() {
         (st2.thamUndrawable ?? 0) === 0 && thamOcc <= Math.ceil(0.1 * (thamTiles + thamOcc)),
         `${mapId}: thảm bỏ vì ngoài lưới ${st2.thamUndrawable} hoặc vì ô nguồn không trống ${thamOcc}/${thamTiles + thamOcc} (> 10 %)`,
       );
+      // vùng gió (`noFlip`): cây, cỏ, đá ngả cùng một hướng nên KHÔNG ô nào được lật
+      const noFlip =
+        JSON.parse(readFileSync(path.join(clientDist, `packs/map-${mapId}/scenery.json`), "utf8"))
+          .noFlip === true;
       for (const [name, list] of [
         ["đá", rockCh],
         ["thảm", thamCh],
@@ -602,8 +606,8 @@ async function main() {
         if (list.length >= 40) {
           const flipped = list.filter((c) => c[5] === 1).length;
           must(
-            flipped > 0 && flipped < list.length,
-            `${mapId}: ô ${name} không lật xen kẽ (${flipped}/${list.length})`,
+            noFlip ? flipped === 0 : flipped > 0 && flipped < list.length,
+            `${mapId}: ô ${name} ${noFlip ? "bị lật dù gói đặt noFlip" : "không lật xen kẽ"} (${flipped}/${list.length})`,
           );
         }
       ok(

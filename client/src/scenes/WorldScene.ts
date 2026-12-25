@@ -837,7 +837,7 @@ export class WorldScene extends Phaser.Scene {
     /** Khung của catalog (khung thật của tờ cảnh quan nếu gói có, L4). */
     frames: ReadonlyMap<string, SceneryFrame>;
     /** Phần thêm của bản đồ vẽ riêng (mục 96): khóm cỏ cao và xê dịch cây. */
-    extra: { tall?: readonly string[]; jitter: boolean };
+    extra: { tall?: readonly string[]; jitter: boolean; noFlip?: boolean };
     mapId: string;
     startedAt: number;
   };
@@ -1777,7 +1777,11 @@ export class WorldScene extends Phaser.Scene {
       ),
       looks: tc.looks,
       frames: tc.catalog.frames,
-      extra: { tall: tc.catalog.tall, jitter: tc.catalog.jitter === true },
+      extra: {
+        tall: tc.catalog.tall,
+        jitter: tc.catalog.jitter === true,
+        noFlip: tc.catalog.noFlip,
+      },
       mapId: id,
       startedAt: this.time.now,
     };
@@ -1840,7 +1844,7 @@ export class WorldScene extends Phaser.Scene {
     looks: ReadonlyMap<string, TempLook>,
     frames: ReadonlyMap<string, SceneryFrame>,
     job: SceneryJob,
-    extra: { tall?: readonly string[]; jitter: boolean },
+    extra: { tall?: readonly string[]; jitter: boolean; noFlip?: boolean },
   ) {
     const t0 = performance.now();
     const key = visualTextureKey(mapArtId(this.map.def.id));
@@ -1959,6 +1963,7 @@ export class WorldScene extends Phaser.Scene {
         return this.map.tiles[i] === T.TallGrass && vm.decor[i] !== 0;
       },
       (x, y) => hash01(seed, x, y, 0x72),
+      extra.noFlip,
     );
     st.tallTiles = tall.length;
     this.pendingGridTiles = [...tham.tiles, ...tall];

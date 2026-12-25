@@ -296,7 +296,7 @@ export function readSheet(mapId, sheet, errors) {
       return null;
     }
   const tall = sheet.tall === undefined ? null : (kinds.get(sheet.tall) ?? null);
-  return err.length > 0 ? null : { frames, kinds, shapes, tall };
+  return err.length > 0 ? null : { frames, kinds, shapes, tall, noFlip: sheet.noFlip === true };
 }
 
 /**
@@ -504,6 +504,7 @@ export function buildSceneryJson(mapId, parsed, sheet = null) {
     fx,
     looks,
     ...(drawnOwn ? { jitter: true } : {}),
+    ...(drawnOwn && real.noFlip ? { noFlip: true } : {}),
     ...(real?.tall ? { tall: real.tall } : {}),
   };
 }

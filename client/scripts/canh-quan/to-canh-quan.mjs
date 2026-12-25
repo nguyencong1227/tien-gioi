@@ -15,6 +15,7 @@ import * as uHungLinh from "./vung/u-hung-linh.mjs";
 import * as lietHoHoang from "./vung/liet-ho-hoang.mjs";
 import * as linhVienSon from "./vung/linh-vien-son.mjs";
 import * as lacHa from "./vung/lac-ha.mjs";
+import * as hacPhong from "./vung/hac-phong.mjs";
 
 /**
  * Bản đồ đã VẼ RIÊNG (QUYET_DINH_M3 mục 96 điểm 5): `HINH[slug] = { dang, ve(màu, dáng) }` thay bộ vẽ chung; mỗi màu của md có `dang` khung liền nhau
@@ -22,6 +23,7 @@ import * as lacHa from "./vung/lac-ha.mjs";
  */
 export const VUNG = {
   lac_ha: lacHa,
+  hac_phong: hacPhong,
   ho_lam_hai: hoLamHai,
   u_hung_linh: uHungLinh,
   liet_ho_hoang: lietHoHoang,
