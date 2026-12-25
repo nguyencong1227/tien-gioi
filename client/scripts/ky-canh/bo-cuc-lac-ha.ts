@@ -20,6 +20,6 @@ export const VAT_DAT: readonly Vat[] = [
   { v: "lo_ren", x: 54.9, y: 50.6, cap: 6 },
   { v: "lo_dan", x: 40.9, y: 51.2, cap: 6 },
   // hai sạp hàng phía nam, sau lưng người bán
-  { v: "sap_vai", x: 44.6, y: 52.4, cap: 3 },
-  { v: "sap_qua", x: 51.3, y: 52.4, cap: 3, pha: 0.5 },
+  { v: "sap_vai", x: 44.6, y: 52.05, cap: 3 },
+  { v: "sap_qua", x: 51.3, y: 52.05, cap: 3, pha: 0.5 },
 ];
