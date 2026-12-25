@@ -24959,6 +24959,566 @@
           "ngay": "2026-12-25"
         }
       ]
+    },
+    "NPC-58": {
+      "doi_tuong": "Cung Vọng Nguyệt — Trạm trưởng Mị Ảnh",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-58/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-58/T.png",
+          "chu_thich": "trạm trưởng 36x42: mũ đen cao cài trăng bạc, dải mũ dài bên trái, áo choàng tím xẻ vai, râu dê; tay phải giơ đèn hình trăng khuyết ôm lửa vàng; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NPC-58-DT": {
+      "doi_tuong": "Trạm trưởng Mị Ảnh Cung Vọng Nguyệt: đứng thở + soi đèn thấy đuôi cáo",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-58-DT/hien-tai.png",
+        "chu_thich": "bản một khung ở thẻ NPC-58 (cũng đang chờ duyệt)",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-58-DT/T.png",
+          "chu_thich": "khung gốc là thẻ NPC-58; 8 khung đứng thở (chớp mắt) + 8 khung soi đèn thấy đuôi cáo",
+          "co_goc": [54, 48],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Soi đèn thấy đuôi cáo",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NPC-59": {
+      "doi_tuong": "Bà Diệp — Chủ quán trà Mị Ảnh",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-59/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-59/T.png",
+          "chu_thich": "bà chủ quán trà 36x42: búi tóc bạc lệch cài trâm lá đỏ, tạp dề lục, khăn trắng vắt vai; tay phải xách ấm men lam, tay trái bưng khay gỗ có chén trà bốc hơi; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NPC-59-DT": {
+      "doi_tuong": "Chủ quán trà Mị Ảnh Bà Diệp: đứng thở + rót trà",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-59-DT/hien-tai.png",
+        "chu_thich": "bản một khung ở thẻ NPC-59 (cũng đang chờ duyệt)",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-59-DT/T.png",
+          "chu_thich": "khung gốc là thẻ NPC-59; 8 khung đứng thở (chớp mắt) + 8 khung rót trà",
+          "co_goc": [36, 42],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Rót trà",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NPC-60": {
+      "doi_tuong": "Trầm Thạch — Trạm trưởng Hương Hỏa",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-60/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-60/T.png",
+          "chu_thich": "trạm trưởng 36x42: mũ da có tấm che tai cài nanh rắn, râu ngắn, giáp da, khăn da rắn lục quấn chéo; tay phải chống chạc sắt bắt rắn, tay trái xách lò hương bốc khói; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NPC-60-DT": {
+      "doi_tuong": "Trạm trưởng Hương Hỏa Trầm Thạch: đứng thở + đè rắn bằng chạc",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-60-DT/hien-tai.png",
+        "chu_thich": "bản một khung ở thẻ NPC-60 (cũng đang chờ duyệt)",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-60-DT/T.png",
+          "chu_thich": "khung gốc là thẻ NPC-60; 8 khung đứng thở (chớp mắt) + 8 khung đè rắn bằng chạc",
+          "co_goc": [52, 46],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Đè rắn bằng chạc",
+              "khung": 8,
+              "ms": 150,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NPC-61": {
+      "doi_tuong": "Chu Bảo — Người giữ miếu Hương Hỏa",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-61/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-61/T.png",
+          "chu_thich": "người giữ miếu 36x42: khăn đóng nâu nhiều vành, tóc râu muối tiêu, tràng hạt gỗ to, áo xám; hai tay dâng ba nén hương cháy đỏ bên phải, lư đồng ba chân dưới đất bên trái; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NPC-61-DT": {
+      "doi_tuong": "Người giữ miếu Hương Hỏa Chu Bảo: đứng thở + vái rồi cắm hương",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-61-DT/hien-tai.png",
+        "chu_thich": "bản một khung ở thẻ NPC-61 (cũng đang chờ duyệt)",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-61-DT/T.png",
+          "chu_thich": "khung gốc là thẻ NPC-61; 8 khung đứng thở (chớp mắt) + 8 khung vái rồi cắm hương",
+          "co_goc": [36, 42],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Vái rồi cắm hương",
+              "khung": 8,
+              "ms": 220,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NPC-62": {
+      "doi_tuong": "Tạ Thanh Lam — Trạm trưởng Thính Kinh",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-62/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-62/T.png",
+          "chu_thich": "trạm trưởng 36x42: nón lá rộng cài cành lá xanh, ria mép, áo tơi cỏ khoác vai, ống tre đựng nước bên hông trái; tay phải cầm khiên mây tròn đan vòng; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NPC-62-DT": {
+      "doi_tuong": "Trạm trưởng Thính Kinh Tạ Thanh Lam: đứng thở + đỡ đá vượn ném",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-62-DT/hien-tai.png",
+        "chu_thich": "bản một khung ở thẻ NPC-62 (cũng đang chờ duyệt)",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-62-DT/T.png",
+          "chu_thich": "khung gốc là thẻ NPC-62; 8 khung đứng thở (chớp mắt) + 8 khung đỡ đá vượn ném",
+          "co_goc": [52, 46],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Đỡ đá vượn ném",
+              "khung": 8,
+              "ms": 130,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NPC-63": {
+      "doi_tuong": "Tô Mặc — Người chép kinh",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-63/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-63/T.png",
+          "chu_thich": "người chép kinh 36x42: tóc bạc búi cài bút, mai tóc dài, vệt mực trên má, râu dài; tay trái giơ cuộn giấy buông chấm gối đầy nét mực (không phải chữ), tay phải cầm bút lông; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NPC-63-DT": {
+      "doi_tuong": "Người chép kinh Tô Mặc: đứng thở + chép kinh, vượn nhắc chỗ sai",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-63-DT/hien-tai.png",
+        "chu_thich": "bản một khung ở thẻ NPC-63 (cũng đang chờ duyệt)",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-63-DT/T.png",
+          "chu_thich": "khung gốc là thẻ NPC-63; 8 khung đứng thở (chớp mắt) + 8 khung chép kinh, vượn nhắc chỗ sai",
+          "co_goc": [42, 42],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Chép kinh, vượn nhắc chỗ sai",
+              "khung": 8,
+              "ms": 220,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NPC-64": {
+      "doi_tuong": "Phùng Trọng Thạch — Trạm trưởng Thệ Ấn",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-64/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-64/T.png",
+          "chu_thich": "trạm trưởng núi gấu 36x42: mũ đầu gấu nâu có tai và nanh, choàng lông dày, râu xám chẻ đôi; nắm tay đặt trên ngực, bên phải là tảng đá thề khắc dấu chân gấu phủ tuyết; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NPC-64-DT": {
+      "doi_tuong": "Trạm trưởng Thệ Ấn Phùng Trọng Thạch: đứng thở + đóng tay lên đá thề",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-64-DT/hien-tai.png",
+        "chu_thich": "bản một khung ở thẻ NPC-64 (cũng đang chờ duyệt)",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-64-DT/T.png",
+          "chu_thich": "khung gốc là thẻ NPC-64; 8 khung đứng thở (chớp mắt) + 8 khung đóng tay lên đá thề",
+          "co_goc": [36, 42],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Đóng tay lên đá thề",
+              "khung": 8,
+              "ms": 180,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NPC-65": {
+      "doi_tuong": "Sầm Tam Cô — Người giữ sổ thề",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-65/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-65/T.png",
+          "chu_thich": "bà giữ sổ 36x42: khăn trùm màu mận viền lông trắng, tóc xám rẽ ngôi, áo mận nhạt; hai tay đỡ quyển sổ to bìa đỏ mở trước ngực, bút chấm son kẹp ở tay phải; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NPC-65-DT": {
+      "doi_tuong": "Người giữ sổ thề Sầm Tam Cô: đứng thở + lật sổ gạch lời thất hứa",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-65-DT/hien-tai.png",
+        "chu_thich": "bản một khung ở thẻ NPC-65 (cũng đang chờ duyệt)",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-65-DT/T.png",
+          "chu_thich": "khung gốc là thẻ NPC-65; 8 khung đứng thở (chớp mắt) + 8 khung lật sổ gạch lời thất hứa",
+          "co_goc": [36, 42],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Lật sổ gạch lời thất hứa",
+              "khung": 8,
+              "ms": 200,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NPC-66": {
+      "doi_tuong": "Hoắc Thiết Sơn — Trạm trưởng Tranh Cường",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-66/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-66/T.png",
+          "chu_thich": "trạm trưởng đất hổ 36x42: tóc bờm nâu đỏ buộc băng trán, sẹo dọc mắt, râu quai ngắn; tấm da hổ vằn vắt chéo vai trái, đuôi hổ buông; tay phải dựng đại đao cán đỏ; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NPC-66-DT": {
+      "doi_tuong": "Trạm trưởng Tranh Cường Hoắc Thiết Sơn: đứng thở + bổ đại đao",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-66-DT/hien-tai.png",
+        "chu_thich": "bản một khung ở thẻ NPC-66 (cũng đang chờ duyệt)",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-66-DT/T.png",
+          "chu_thich": "khung gốc là thẻ NPC-66; 8 khung đứng thở (chớp mắt) + 8 khung bổ đại đao",
+          "co_goc": [64, 50],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Bổ đại đao",
+              "khung": 8,
+              "ms": 140,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NPC-67": {
+      "doi_tuong": "Vệ Lão Què — Thợ săn già",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-67/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-67/T.png",
+          "chu_thich": "thợ săn già 36x42: mũ lông sờn cắm lông chim, râu bạc dài, một chân gỗ; nách trái chống nạng, tay phải cầm dao cạo tấm da hổ vằn căng trên giàn gỗ bên phải; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NPC-67-DT": {
+      "doi_tuong": "Thợ săn già Vệ Lão Què: đứng thở + cạo da hổ",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-67-DT/hien-tai.png",
+        "chu_thich": "bản một khung ở thẻ NPC-67 (cũng đang chờ duyệt)",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-67-DT/T.png",
+          "chu_thich": "khung gốc là thẻ NPC-67; 8 khung đứng thở (chớp mắt) + 8 khung cạo da hổ",
+          "co_goc": [36, 42],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Cạo da hổ",
+              "khung": 8,
+              "ms": 170,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
     }
   }
 }
