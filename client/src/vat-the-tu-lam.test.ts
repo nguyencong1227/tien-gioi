@@ -432,6 +432,29 @@ describe("vệt đòn gần quái thường (#2942)", () => {
     },
   );
 
+  it("hệ màu nhạt (kim, phong, băng) có viền sẫm bao quanh, không chìm trên nền tuyết", () => {
+    const TUYET = [226, 234, 240];
+    for (const [ten, f] of F) {
+      if (!/ (kim|phong|bang)$/.test(ten)) continue;
+      for (const k of f.slice(1, 4)) {
+        const a = (x: number, y: number) =>
+          x < 0 || y < 0 || x >= k.w || y >= k.h ? 0 : k.data[(y * k.w + x) * 4 + 3]!;
+        let [mep, ro] = [0, 0];
+        for (let y = 0; y < k.h; y++)
+          for (let x = 0; x < k.w; x++) {
+            if (a(x, y) <= 127) continue;
+            if (Math.min(a(x - 1, y), a(x + 1, y), a(x, y - 1), a(x, y + 1)) >= 40) continue;
+            mep++;
+            const i = (y * k.w + x) * 4;
+            const lechMau = TUYET.map((c, j) => ((c - k.data[i + j]!) * a(x, y)) / 255);
+            if (Math.hypot(...lechMau) > 150) ro++;
+          }
+        // đo: chưa có viền 0,15 - 0,73; có viền từ 0,99
+        expect(ro / mep, ten).toBeGreaterThan(0.9);
+      }
+    }
+  });
+
   it("bảy dáng khác nhau về HÌNH; cùng dáng thì hệ khác nhau ở hạt chứ không chỉ đổi màu", () => {
     for (let i = 0; i < VQ.length; i++)
       for (let j = 0; j < i; j++)

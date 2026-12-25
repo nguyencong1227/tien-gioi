@@ -21,6 +21,8 @@ const EDGE = 0.2;
 /** Trường dưới mức này (và ngoài ô đứng được) là gờ đá: đủ dày để đọc được ở cỡ điện thoại, chưa chạm lưới ô nên vẫn uốn theo đảo. */
 const LIP = 0.44;
 
+const SHADOW_PAD = 12;
+
 export interface IslandDef {
   /** Cỡ đảo (ô). */
   readonly w: number;
@@ -108,7 +110,7 @@ export function paintIsland(d: IslandDef, pal: GroundPalette): IslandArt {
   const on = solid(d);
   const gates = d.gates ?? [];
   const open = (tx: number, ty: number) =>
-    gates.some((g) => g.x + g.dx === tx && g.y + g.dy === ty);
+    gates.some((g) => (g.x + g.dx === tx && g.y + g.dy === ty) || (g.x === tx && g.y === ty));
   const put = (x: number, y: number, c: Rgb) => {
     if (x < 0 || y < 0 || x >= W || y >= H) return;
     const i = (y * W + x) * 4;
@@ -144,7 +146,8 @@ export function paintIsland(d: IslandDef, pal: GroundPalette): IslandArt {
       const n = f > 0 ? noise((x >> 1) / 9, (y >> 1) / 9, d.seed + 5) * 0.11 : 0;
       if (f + n < EDGE || f <= 0.06) continue;
       const i = y * W + x;
-      top[i] = f + n < LIP && !on(Math.floor(u), Math.floor(v)) ? 2 : 1;
+      // gờ bo vài px vào góc ô (vẫn là đá đặc, đứng được): cấm lấn thì mặt đảo gãy bậc thang theo lưới
+      top[i] = f + n < LIP ? 2 : 1;
       if (top[i] === 1) {
         const q = (y * size + x) * 4;
         put(x, y, [ground[q]!, ground[q + 1]!, ground[q + 2]!]);
@@ -213,26 +216,32 @@ export function paintIsland(d: IslandDef, pal: GroundPalette): IslandArt {
 
 /** Bóng đổ trên mặt đất: hai nấc, mép răng cưa 2 px, màu đá sẫm của vùng (không đen, để nền tuyết không thành lỗ). */
 export function paintIslandShadow(d: IslandDef, pal: GroundPalette): IslandArt {
-  const W = d.w * TILE;
-  const H = d.h * TILE;
+  // chừa lề: trường của đảo hẹp tràn ra ngoài ô, sát khung thì bóng bị cắt vuông
+  const W = d.w * TILE + SHADOW_PAD * 2;
+  const H = d.h * TILE + SHADOW_PAD * 2;
   const data = new Uint8ClampedArray(W * H * 4);
   const on = solid(d);
+  // sẫm hơn đá của vùng: để nguyên màu đá thì trên nước sáng và tuyết gần như không thấy bóng
   const c = rgb(pal.stone.dark);
+  // đảo hẹp (rộng một ô) thì trường không lên tới 1: chia cho đỉnh của chính đảo để bóng không teo mất
+  let top = 0;
+  for (let y = 1; y < d.h * 2; y++)
+    for (let x = 1; x < d.w * 2; x++) top = Math.max(top, spline(on, x / 2, y / 2));
   for (let y = 0; y < H; y += 2)
     for (let x = 0; x < W; x += 2) {
       const f =
-        spline(on, (x + 1) / TILE, (y + 1) / TILE) +
-        (noise(x / 18, y / 18, d.seed + 61) - 0.5) * 0.24;
-      const a = f > 0.84 ? 72 : f > 0.6 ? 40 : 0;
+        spline(on, (x + 1 - SHADOW_PAD) / TILE, (y + 1 - SHADOW_PAD) / TILE) / top +
+        (noise((x - SHADOW_PAD) / 18, (y - SHADOW_PAD) / 18, d.seed + 61) - 0.5) * 0.24;
+      const a = f > 0.84 ? 112 : f > 0.6 ? 60 : 0;
       if (!a) continue;
       for (let j = 0; j < 2; j++)
         for (let i = 0; i < 2; i++) {
           const q = ((y + j) * W + x + i) * 4;
-          data[q] = c[0];
-          data[q + 1] = c[1];
-          data[q + 2] = c[2];
+          data[q] = c[0] >> 1;
+          data[q + 1] = c[1] >> 1;
+          data[q + 2] = c[2] >> 1;
           data[q + 3] = a;
         }
     }
-  return { w: W, h: H, data, ox: 0, oy: 0 };
+  return { w: W, h: H, data, ox: SHADOW_PAD, oy: SHADOW_PAD };
 }
