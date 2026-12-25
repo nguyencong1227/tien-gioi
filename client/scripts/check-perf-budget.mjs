@@ -629,6 +629,44 @@ export function mapOnlyBytes(assetsDir) {
   return out;
 }
 
+/** Tờ hạt thời tiết (`gfx/weather-art/weather-sheet.ts`, #2901) nằm trong gói JS dạng nhúng, bậc Thấp không nạp; test canh bằng cỡ ảnh thật. */
+export const WEATHER_ART_BYTES = 380 * 19 * 4;
+
+/**
+ * Sinh vật nền (#2901): bản đồ -> byte ở bậc Vừa trở lên. Hình nhúng trong gói JS nên đọc danh sách loài từ mã nguồn; lớp vẽ chỉ giữ hàng của loài có ở bản đồ đang đứng.
+ * @returns {Record<string, number>}
+ */
+export function critterBytesByMap() {
+  const src = fs.readFileSync(
+    path.join(path.dirname(fileURLToPath(import.meta.url)), "../src/gfx/critters/critter-sheet.ts"),
+    "utf8",
+  );
+  const [, w, h, cols] = /CRITTER_SHEET = \{ w: (\d+), h: (\d+), cols: (\d+)/.exec(src).map(Number);
+  const out = {};
+  for (const [, list] of src.matchAll(/maps: \[([^\]]*)\]/g))
+    for (const [, id] of list.matchAll(/"([^"]+)"/g)) out[id] = (out[id] ?? 0) + w * h * cols * 4;
+  return out;
+}
+
+/** Cộng byte của sinh vật nền vào bảng theo bản đồ (bậc Thấp không có). */
+function withCritters(byMap) {
+  const out = { ...byMap };
+  for (const [id, b] of Object.entries(critterBytesByMap())) {
+    const o = out[id] ?? { low: 0, mid: 0, high: 0, ultra: 0 };
+    out[id] = { low: o.low, mid: o.mid + b, high: o.high + b, ultra: o.ultra + b };
+  }
+  return out;
+}
+
+/** Số hàng giữ trong bộ nhớ của từng quầng (`HALO_ART[].rows` ở `gfx/mark/mark-art.ts`; test canh); tờ không có ở đây giữ cả khung. */
+export const MARK_ROWS = {
+  "vt-10.png": 14,
+  "vt-11.png": 18,
+  "vt-12.png": 38,
+  "vt-13.png": 49,
+  "vt-14.png": 61,
+};
+
 /** Tờ nạp ở bậc Thấp (`marksToLoad` ở `gfx/mark/mark-art.ts`; test canh). */
 export const LOW_TIER_MARKS = ["vt-08.png", "vt-09.png"];
 
@@ -644,7 +682,7 @@ export function markBytesByTier(assetsDir) {
   for (const f of fs.existsSync(dir) ? fs.readdirSync(dir) : []) {
     const d = f.endsWith(".png") ? readPngDimensions(fs.readFileSync(path.join(dir, f))) : null;
     if (!d) continue;
-    all += d.width * d.height * 4;
+    all += d.width * (MARK_ROWS[f] ?? d.height) * 4;
     if (LOW_TIER_MARKS.includes(f)) low += d.width * d.height * 2;
   }
   return { low, mid: all, high: all, ultra: all };
@@ -1391,12 +1429,13 @@ export function checkPerfBudget(opts = {}) {
             (huFx.bytesByTier[t] ?? 0) +
             (portal[t] ?? 0) +
             (mark[t] ?? 0) +
-            (moment[t] ?? 0),
+            (moment[t] ?? 0) +
+            (t === "low" ? 0 : WEATHER_ART_BYTES),
         ]),
       ),
       groundMbByTier,
     ),
-    mapExtraBytes: mapOnlyBytes(assetsDir),
+    mapExtraBytes: withCritters(mapOnlyBytes(assetsDir)),
     motionPacks: readMotionPackList(motionListPath),
   });
   if (!worstCaseTexture.ok) {
@@ -1532,7 +1571,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.log(`\n5. Bộ nhớ Texture ca xấu nhất theo bậc đồ hoạ (Worst-case VRAM):`);
     for (const [tier, r] of Object.entries(res.worstCaseTexture.tiers)) {
       console.log(
-        `   ${r.ok ? "✓" : "✗"} Bậc ${tier}: ${r.totalMb} MB ở ${r.mapId} (Tĩnh: ${r.staticMb} MB + Gói: ${r.packMb} MB + Trang ghép ngoại hình: ${((res.avatar.pageBytesByTier[tier] ?? 0) / 1048576).toFixed(2)} MB + Kho tờ chiêu HU: ${((res.huFx.bytesByTier[tier] ?? 0) / 1048576).toFixed(2)} MB + Cổng: ${((res.portal[tier] ?? 0) / 1048576).toFixed(2)} MB + Dấu, quầng: ${((res.mark[tier] ?? 0) / 1048576).toFixed(2)} MB + Kỳ cảnh, cửa bí cảnh, đòn quái: ${r.mapOnlyMb} MB + Nền tự nhiên: ${res.groundMbByTier[tier] ?? 0} MB) / Ngân sách: <= ${r.limitMb} MB`,
+        `   ${r.ok ? "✓" : "✗"} Bậc ${tier}: ${r.totalMb} MB ở ${r.mapId} (Tĩnh: ${r.staticMb} MB + Gói: ${r.packMb} MB + Trang ghép ngoại hình: ${((res.avatar.pageBytesByTier[tier] ?? 0) / 1048576).toFixed(2)} MB + Kho tờ chiêu HU: ${((res.huFx.bytesByTier[tier] ?? 0) / 1048576).toFixed(2)} MB + Cổng: ${((res.portal[tier] ?? 0) / 1048576).toFixed(2)} MB + Dấu, quầng: ${((res.mark[tier] ?? 0) / 1048576).toFixed(2)} MB + Kỳ cảnh, cửa bí cảnh, đòn quái, sinh vật: ${r.mapOnlyMb} MB + Nền tự nhiên: ${res.groundMbByTier[tier] ?? 0} MB) / Ngân sách: <= ${r.limitMb} MB`,
       );
     }
 

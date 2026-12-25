@@ -7,10 +7,10 @@ import type { GameMap } from "@tien-gioi/shared";
 import type { Tier } from "../quality";
 import type { CritterLayer } from "./critter-layer";
 
-/** Người dùng đã duyệt sinh vật nền chưa: duyệt thì đổi thành `true`. */
-export const CRITTERS_APPROVED: boolean = false;
+/** Người dùng duyệt sinh vật nền SV-01..10 ngày 25/12 (mục 106 điểm 1): bật mặc định. */
+export const CRITTERS_APPROVED: boolean = true;
 
-/** `?sinhvat=1` xem trước, `?sinhvat=0` tắt, còn lại theo việc duyệt. */
+/** `?sinhvat=0` tắt. */
 export function crittersSwitch(search: string): boolean {
   const v = new URLSearchParams(search).get("sinhvat");
   return v === "1" || (v !== "0" && CRITTERS_APPROVED);

@@ -862,9 +862,9 @@ export class WorldScene extends Phaser.Scene {
   private groundSeq = 0;
   /** Kỳ cảnh (đảo bay... mục 104.3; `?kycanh=1` tới khi được duyệt); công khai cho script chụp. */
   kyCanh?: KyCanhLayer;
-  /** Sinh vật nền (#2901, công tắc `?sinhvat=1`): tự tải, tự dựng lại khi đổi bản đồ. */
+  /** Sinh vật nền (#2901, `?sinhvat=0` để tắt): tự tải, tự dựng lại khi đổi bản đồ. */
   critters = new CritterHost(window.location.search);
-  /** Hạt thời tiết tự làm + mưa (#2901, công tắc `?thoitiet=1` / `mua`). */
+  /** Hạt thời tiết tự làm + mưa (#2901, `?thoitiet=0` về hình cũ, `mua` xem mưa). */
   private weatherArt = new WeatherArt(window.location.search);
   /** Cây nguyên khối của lớp hình Tiled (mục 73): mỗi ô thân cây là một sprite neo ở gốc, xếp lớp theo y */
   private visualTrees: Phaser.GameObjects.Image[] = [];

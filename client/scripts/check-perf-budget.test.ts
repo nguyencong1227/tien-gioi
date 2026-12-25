@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
+import { MAPS } from "@tien-gioi/shared";
 import os from "node:os";
 import {
   runtimeTextureBytesByTier,
@@ -30,7 +31,9 @@ import {
   calculateEffectiveFileSize,
   checkPacksBudget,
   checkPerfBudget,
+  critterBytesByMap,
   LOW_TIER_MARKS,
+  WEATHER_ART_BYTES,
   mapOnlyBytes,
   MON_FX_MAPS_FILE,
   markBytesByTier,
@@ -38,6 +41,9 @@ import {
 } from "./check-perf-budget.mjs";
 import { GATE_LOW_FRAMES, GATE_MAP, GATE_SHEET } from "../src/gfx/dungeon-gate/gate-art";
 import { MARK_FRAMES, marksToLoad, type MarkArt } from "../src/gfx/mark/mark-art";
+import { speciesOf } from "../src/gfx/critters/critter-plan";
+import { CRITTER_PNG, CRITTER_ROWS, CRITTER_SHEET } from "../src/gfx/critters/critter-sheet";
+import { WEATHER_PNG } from "../src/gfx/weather-art/weather-sheet";
 import { writePacksManifest } from "./build-packs.mjs";
 import { Surface } from "./avatar/surface.mjs";
 
@@ -637,12 +643,30 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
     const { arts, step } = marksToLoad(true);
     expect(arts.map((a) => `${a.id}.png`)).toEqual(LOW_TIER_MARKS);
     const bytes = (xs: readonly MarkArt[], n: number) =>
-      xs.reduce((t, a) => t + a.w * a.h * n * 4, 0);
+      xs.reduce((t, a) => t + a.w * a.rows * n * 4, 0);
     const b = markBytesByTier(ASSETS);
     expect(b.low).toBe(bytes(arts, MARK_FRAMES / step));
     expect(b.mid).toBe(bytes(marksToLoad(false).arts, MARK_FRAMES));
     expect(b.ultra).toBe(b.mid);
     expect(markBytesByTier(path.join(ASSETS, "khong-co")).mid).toBe(0);
+  });
+
+  it("sinh vật nền và hạt thời tiết (#2901) được tính: theo loài của từng bản đồ, theo cỡ ảnh nhúng thật", () => {
+    const co = (uri: string) => {
+      const b = Buffer.from(uri.split(",")[1]!, "base64");
+      return [b.readUInt32BE(16), b.readUInt32BE(20)] as const;
+    };
+    const [tw, th] = co(WEATHER_PNG);
+    expect(WEATHER_ART_BYTES).toBe(tw * th * 4);
+    const [w, h] = co(CRITTER_PNG);
+    expect([w, h]).toEqual([
+      CRITTER_SHEET.w * CRITTER_SHEET.cols,
+      CRITTER_SHEET.h * CRITTER_ROWS.length,
+    ]);
+    const b = critterBytesByMap();
+    for (const m of MAPS)
+      expect(b[m.id] ?? 0, m.id).toBe(speciesOf(m.id).length * w * CRITTER_SHEET.h * 4);
+    expect(b.kiem_trach).toBeGreaterThan(0);
   });
 
   it("tờ hình chiêu HU (`fx-hu/`, #2869) KHÔNG tính là texture tĩnh; ca xấu nhất = các tờ LỚN NHẤT nằm cùng lúc theo trần kho của từng bậc, bậc Thấp nhân 1/4", () => {

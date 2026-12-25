@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 // @ts-expect-error mô-đun vẽ .mjs không có khai báo kiểu
 import { VAT_NHO } from "../../../scripts/vat-the/vat-nho.mjs";
 import { HALO_ART, haloArt, MARK_FRAMES, marksToLoad, QUEST_ART } from "./mark-art";
-import { loadMarkSheets, markKey } from "./mark-sheet";
+import { loadMarkSheets, markKey, wearMark } from "./mark-sheet";
 
 const ROOT = path.resolve(import.meta.dirname, "../../../..");
 const all = marksToLoad(false).arts;
@@ -37,6 +37,30 @@ describe("dấu nhiệm vụ và quầng đồ rơi: dữ liệu (#2941)", () =>
       const t = path.join(ROOT, "docs/art/tu-lam", a.id.toUpperCase(), "T.png");
       expect(f.equals(fs.readFileSync(t)), a.id).toBe(true);
       expect([f.readUInt32BE(16), f.readUInt32BE(20)]).toEqual([a.w * MARK_FRAMES, a.h]);
+    }
+  });
+
+  it("phần khung giữ trong bộ nhớ không cắt mất điểm nào của hình, và quầng thật sự gọn hơn tờ", () => {
+    const ve = VAT_NHO as Record<string, { ve: (k: number) => { data: Uint8ClampedArray } }>;
+    for (const a of all)
+      for (let k = 0; k < MARK_FRAMES; k++) {
+        const { data } = ve[a.id.toUpperCase()]!.ve(k);
+        for (let y = 0; y < a.h; y++)
+          for (let x = 0; x < a.w; x++)
+            if (data[(y * a.w + x) * 4 + 3]! > 0)
+              expect(y >= a.top && y < a.top + a.rows, `${a.id} khung ${k} hàng ${y}`).toBe(true);
+      }
+    const giu = HALO_ART.reduce((t, a) => t + a.rows, 0);
+    expect(giu / HALO_ART.reduce((t, a) => t + a.h, 0)).toBeLessThan(0.6);
+  });
+
+  it("đặt vào sprite: điểm neo đúng chỗ dù khung đã cắt hàng trống", () => {
+    for (const a of all) {
+      const spr = { setTexture: () => spr, setOrigin: vi.fn(() => spr), play() {}, stop() {} };
+      wearMark(spr as never, a, "k", true);
+      const [ox, oy] = spr.setOrigin.mock.calls[0]! as unknown as [number, number];
+      expect(ox * a.w).toBeCloseTo(a.ax);
+      expect(oy * a.rows + a.top).toBeCloseTo(a.ay);
     }
   });
 

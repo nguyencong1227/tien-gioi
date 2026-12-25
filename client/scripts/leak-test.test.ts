@@ -17,6 +17,7 @@ import {
   rebuildMapExpr,
 } from "./leak-test.mjs";
 import { FX_MAX_EMITTERS } from "../src/gfx/fx/fx-scale";
+import { CRITTER_MAX } from "../src/gfx/critters/critter-layer";
 import { HU_POOL_MAX } from "../src/gfx/fx/hu-layer";
 import { AVATAR_LAYERS_DEFAULT, parseAvatarLayers } from "../src/gfx/avatar/avatar-flag";
 
@@ -118,7 +119,11 @@ describe("evaluateLeakResults (kiểm tra rò rỉ tài nguyên client)", () => 
   });
 
   it("kho sprite chiêu và emitter lớn dần tới đỉnh rồi đứng: không phải rò rỉ (#3010); rơi khỏi kho hoặc vượt trần thì đỏ", () => {
-    expect(LEAK_POOL_LIMITS).toEqual({ huSprites: HU_POOL_MAX, fxEmitters: FX_MAX_EMITTERS });
+    expect(LEAK_POOL_LIMITS).toEqual({
+      huSprites: HU_POOL_MAX,
+      fxEmitters: FX_MAX_EMITTERS,
+      critterSprites: CRITTER_MAX * 2,
+    });
     const m = { textures: 9, gameObjects: 183, bitmapTexts: 7, heapBytes: 1048576 };
     const initial = { ...m, huSprites: 3, fxEmitters: 71 };
     const danh = (o: object) =>
