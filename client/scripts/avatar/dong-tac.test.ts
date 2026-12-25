@@ -263,6 +263,14 @@ describe("ra chiêu cử động cả người (QUYET_DINH_M3 mục 106 điểm 
         ).toBeGreaterThan(70);
     }
   });
+  it("bước tới theo ĐÚNG hướng nhìn: đỉnh đòn đâm, bổ, phóng cả người dời ít nhất 8 px về phía trước", () => {
+    for (const a of ["cast_thrust", "cast_slam", "cast_raise", "cast_thrust_cao", "cast_slam_cao"])
+      for (const d of DIRS) {
+        const { doi, can } = tuThe(a, 4, d);
+        const toi = { down: doi.y, up: -doi.y, right: doi.x + can }[d];
+        expect(toi, `${a} ${d}`).toBeGreaterThanOrEqual(8);
+      }
+  });
   it("bậc cao rời đất thật rồi đáp xuống; quét bậc cao xoay đủ bốn phía và về đúng hướng cũ", () => {
     for (const a of NIEM_CAO) {
       const cao = KHUNG.map((f) => tuThe(a, f, "down").doi.cao);
