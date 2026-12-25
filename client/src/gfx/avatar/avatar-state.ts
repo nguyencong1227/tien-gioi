@@ -1,7 +1,7 @@
 // Cầu nối giữa máy trạng thái người chơi cũ (`gfx/anim/player-anim.ts`: idle / walk / slash / hurt / die) và hoạt ảnh theo lớp (mục 81, L2 / #1999). Thuần, không Phaser.
 // Hai quyết định tách ra để test: (1) trạng thái nào xin hàng ghép (gói hình L0 chỉ có idle / walk / slash); (2) khi `bind` chưa trả hàng thì cảnh dùng hàng ghép, GIỮ hàng
 // đang phát, hay lùi về bản dựng sẵn (thiết kế mục 7: người đã hiện bằng hình ghép không được nhảy về bản dựng sẵn giữa đòn chỉ vì hàng mới chưa ghép xong).
-import { castStateOf, type AvatarState, type CastPose } from "@tien-gioi/shared";
+import { castBaseStateOf, castStateOf, type AvatarState, type CastPose } from "@tien-gioi/shared";
 import type { PlayerAnimState } from "../anim/player-anim";
 import type { AvatarAnim } from "./avatar-controller";
 
@@ -100,6 +100,9 @@ export function avatarStateFor(
   have: ReadonlySet<AvatarState>,
 ): AvatarState | null {
   if (have.has(state)) return state;
+  // chiêu BẬC CAO (`cast_<tư thế>_cao`, mục 108.3) mà gói không có hàng riêng (gói bản 1): lùi về bậc thường cùng tư thế, không mất hình niệm chiêu
+  const thuong = castBaseStateOf(state);
+  if (thuong !== state && have.has(thuong)) return thuong;
   if (state === "hurt" && have.has("idle")) return "idle";
   // gói cũ chưa có thân niệm chiêu (trước #2430): niệm chiêu lùi về đòn đánh, như trước khi có tư thế riêng
   if (state.startsWith("cast_") && have.has("slash")) return "slash";

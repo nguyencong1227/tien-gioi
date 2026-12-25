@@ -30,3 +30,29 @@ export function avatarLayersOn(): boolean {
 export function resetAvatarLayersForTest(): void {
   cached = null;
 }
+
+/**
+ * Cờ `?avatar8=1` (#2987, mục 108): dùng gói hình TÁM HƯỚNG (v2, `v2-pack.ts`) cho ngoại hình có đủ tờ ở v2. MẶC ĐỊNH TẮT: gói v2 còn thiếu món và chưa được người dùng duyệt đưa vào chơi thật; bật bằng URL để thử.
+ * Chỉ có tác dụng khi ngoại hình theo lớp đang bật (`avatarLayersOn`). Thiếu / lạ / hỏng -> tắt.
+ */
+export function parseAvatar8(search: unknown): boolean {
+  if (typeof search !== "string") return false;
+  try {
+    return new URLSearchParams(search).get("avatar8") === "1";
+  } catch {
+    return false;
+  }
+}
+
+let cached8: boolean | null = null;
+
+/** Tám hướng có bật trong phiên này không (đọc `location.search` một lần rồi nhớ; ngoài trình duyệt -> tắt). */
+export function avatar8On(): boolean {
+  cached8 ??= parseAvatar8(typeof location === "undefined" ? "" : location.search);
+  return cached8;
+}
+
+/** CHỈ cho test: quên giá trị đã nhớ. */
+export function resetAvatar8ForTest(): void {
+  cached8 = null;
+}

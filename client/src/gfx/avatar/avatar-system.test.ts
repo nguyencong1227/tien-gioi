@@ -2,7 +2,7 @@
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { beforeAll, describe, expect, it } from "vitest";
-import { AVATAR_FRAME, defaultLook, type Gender } from "@tien-gioi/shared";
+import { AVATAR_FRAME, defaultLook, encodeLook, type Gender } from "@tien-gioi/shared";
 import type { RawImage } from "./compose";
 import type { AvatarControllerScene, AvatarUser } from "./avatar-controller";
 import {
@@ -13,7 +13,7 @@ import {
   type AvatarPlayerView,
 } from "./avatar-system";
 import { readPerfExtras } from "../perf-overlay";
-import { AvatarLayerStore } from "./layer-store";
+import { AVATAR_STORE_CAP_MB, AvatarLayerStore } from "./layer-store";
 import { RowAtlas } from "./row-atlas";
 import { AVATAR_ART_L0 } from "./look-assets";
 import type { PageTexture } from "./row-surface";
@@ -552,12 +552,12 @@ describe("AvatarSystem.frame: hàng niệm chiêu của người ở xa có phi�
   function sys0(m: ReturnType<typeof make>): string {
     return m.sys.lookKeyFor(view());
   }
-  it("tám hướng (#2987): gói bản 1 (không hàng chéo) `diagonals()` = false, và hướng chéo bị LÙI về bốn phía cũ (đường chéo thuộc hướng ngang) nên không bao giờ xin hàng không tồn tại", async () => {
+  it("tám hướng (#2987): gói bản 1 (không hàng chéo) `diagonals(khoá)` = false, và hướng chéo bị LÙI về bốn phía cũ (đường chéo thuộc hướng ngang) nên không bao giờ xin hàng không tồn tại", async () => {
     const { sys } = make();
-    expect(sys.diagonals()).toBe(false); // bảng neo chưa tải
     const key = sys.lookKeyFor(view());
+    expect(sys.diagonals(key)).toBe(false); // bảng neo chưa tải
     await flush();
-    expect(sys.diagonals()).toBe(false); // gói L0 bản 1
+    expect(sys.diagonals(key)).toBe(false); // gói L0 bản 1
     const a: AvatarUser = {};
     sys.frame(a, key, "walk", "down_left", true, 0);
     expect(a.want?.dir).toBe("right"); // down_left -> left -> hàng `right` (lật ở sprite)
@@ -569,19 +569,172 @@ describe("AvatarSystem.frame: hàng niệm chiêu của người ở xa có phi�
     expect([r.step, r.anim?.flip]).toEqual(["use", true]);
   });
 
-  it("tám hướng (#2987): gói có `diagonals` (gói thử v2 của N) thì `diagonals()` = true và hướng chéo xin ĐÚNG hàng chéo (`down_left` = hàng `down_right`, lật ở sprite)", async () => {
+  it("tám hướng (#2987): gói có `diagonals` (gói thử v2 của N) thì `diagonals(khoá)` = true và hướng chéo xin ĐÚNG hàng chéo (`down_left` = hàng `down_right`, lật ở sprite)", async () => {
     const v2 = fileURLToPath(
       new URL("../../../../docs/art/ngoai-hinh/thu-v2/40x52/anchors.json", import.meta.url),
     );
     const { sys } = make("mid", v2);
     const key = sys.lookKeyFor(view());
     await flush();
-    expect(sys.diagonals()).toBe(true);
+    expect(sys.diagonals(key)).toBe(true);
     const a: AvatarUser = {};
     sys.frame(a, key, "walk", "down_left", true, 0);
     expect(a.want?.dir).toBe("down_right");
     const b: AvatarUser = {};
     sys.frame(b, key, "idle", "up_right", true, 0);
     expect(b.want?.dir).toBe("up_right");
+  });
+});
+
+describe("gói v2 cạnh gói bản 1 (#2987)", () => {
+  const v2Dir = fileURLToPath(
+    new URL("../../../../docs/art/ngoai-hinh/thu-v2/40x52/", import.meta.url),
+  );
+  /** Bảng kê giống `manifest.json` thật của gói v2 nhưng chỉ các món có trong gói thử `thu-v2` (một y phục, tóc 1, mặt 1, kiếm 1, hài 1). Thiếu `chieu_cao` như gói thật. */
+  const RAW_V2 = {
+    phien_ban: 2,
+    nhom: ["co_ban", "chieu"],
+    mon: {
+      body: ["nam", "nu"],
+      boots: ["1"],
+      face: ["1"],
+      hair: ["1"],
+      outfit: ["dao_bao"],
+      weapon: ["1"],
+    },
+  };
+  function makeV2(opts: { manifest?: unknown; manifestFails?: boolean } = {}) {
+    const f = fakeScene();
+    const urls: string[] = [];
+    const sys = new AvatarSystem({
+      scene: f.scene,
+      tier: "mid",
+      manifest: { ...AVATAR_ART_L0, outfitItems: [] },
+      baseUrl: "/assets/avatar/",
+      v2: {},
+      fetchJson: async (url) => {
+        urls.push(url);
+        if (url.startsWith("/assets/avatar-v2/")) {
+          if (url.endsWith("/manifest.json")) {
+            if (opts.manifestFails) throw new Error("mạng đứt");
+            return opts.manifest ?? RAW_V2;
+          }
+          return JSON.parse(fs.readFileSync(v2Dir + "anchors.json", "utf-8"));
+        }
+        return JSON.parse(fs.readFileSync(dir + "anchors.json", "utf-8"));
+      },
+      decode: async (url) => {
+        urls.push(url);
+        const name = url.slice(url.lastIndexOf("/") + 1);
+        return decodePNG(
+          fs.readFileSync(url.startsWith("/assets/avatar-v2/") ? v2Dir + name : pathOf(name)),
+        );
+      },
+    });
+    return { sys, urls, ...f };
+  }
+  /** Người mặc pháp bào bậc 1 (y phục `dao_bao`), tóc 1, mặt 1: đủ tờ ở gói thử. */
+  const eligible = () => view("nam", "tho_nhung_bao");
+  /** Tóc 12: chưa có ở v2 -> ở lại bản 1. */
+  const ineligible = (): AvatarPlayerView => ({
+    ...eligible(),
+    look: encodeLook({ ...defaultLook("nam"), hair: 12 }),
+  });
+
+  it("v2 về thì người ĐỦ tờ chỉ chuyển sang v2 khi tờ v2 đã nạp xong (trong lúc chờ vẫn vẽ bản 1, không tụt về hình dựng sẵn); người thiếu tờ ở lại bản 1; người đăng ký sau cũng vậy", async () => {
+    const { sys, urls } = makeV2();
+    const k1 = sys.lookKeyFor(eligible());
+    const k2 = sys.lookKeyFor(ineligible());
+    expect(k1.startsWith("v2:"), "chưa có bảng kê v2").toBe(false);
+    expect(sys.diagonals(k1)).toBe(false);
+    await flush();
+    expect(urls).toContain("/assets/avatar-v2/40x52/manifest.json");
+    // v2 vừa về: lần `frame` đầu chỉ ĐĂNG KÝ tờ v2 (bắt đầu tải), người vẫn dùng bản 1
+    const a: AvatarUser = {};
+    sys.frame(a, k1, "walk", "down", true, 0);
+    expect(a.want?.lookKey.startsWith("v2:"), "tờ v2 chưa nạp xong -> còn bản 1").toBe(false);
+    expect(a.want).toBeDefined(); // không tụt về hình dựng sẵn
+    await flush(); // tờ v2 nạp xong
+    sys.frame(a, k1, "walk", "down", true, 100);
+    expect(a.want?.lookKey.startsWith("v2:"), "đủ tờ + đã nạp -> v2").toBe(true);
+    const b: AvatarUser = {};
+    sys.frame(b, k2, "walk", "down", true, 0);
+    await flush();
+    sys.frame(b, k2, "walk", "down", true, 100);
+    expect(b.want?.lookKey.startsWith("v2:"), "tóc 12 -> ở lại bản 1").toBe(false);
+    expect(urls.some((u) => /\/avatar-v2\/.*hair-12/.test(u))).toBe(false);
+    // người đăng ký SAU khi v2 đã về: cùng đường (bản 1 trước, nâng khi tờ v2 nạp xong)
+    const k3 = sys.lookKeyFor(eligible());
+    expect(k3).not.toBe("");
+    expect(sys.diagonals(k3)).toBe(true); // tờ v2 của ngoại hình này đã nạp (cùng tờ với `k1`)
+  });
+
+  it("hàng chéo: sau khi bảng neo v2 về, `diagonals(khoá)` = true cho người v2 và false cho người bản 1; `down_left` xin hàng `down_right` của v2, người bản 1 lùi về bốn phía", async () => {
+    const { sys } = makeV2();
+    await flush(); // bảng kê v2 về
+    const k1 = sys.lookKeyFor(eligible());
+    const k2 = sys.lookKeyFor(ineligible());
+    expect(sys.diagonals(k1)).toBe(false); // lần hỏi đầu chỉ đăng ký tờ v2
+    await flush(); // bảng neo v2 + tờ lớp tải xong
+    expect(sys.diagonals(k1)).toBe(true);
+    expect(sys.diagonals(k2)).toBe(false);
+    const a: AvatarUser = {};
+    sys.frame(a, k1, "walk", "down_left", true, 0);
+    expect([a.want?.dir, a.want?.lookKey.startsWith("v2:")]).toEqual(["down_right", true]);
+    const b: AvatarUser = {};
+    sys.frame(b, k2, "walk", "down_left", true, 0);
+    expect(b.want?.dir).toBe("right"); // bản 1: chéo trái -> trái -> hàng `right` lật
+    ticks(sys, 0, 6);
+    const r = sys.frame(a, k1, "walk", "down_left", true, 500);
+    expect([r.step, r.anim?.flip]).toEqual(["use", true]);
+  });
+
+  it("trạng thái có hình của v2 suy từ bảng neo + nhóm CÓ trong gói: `chieu_cao` khai trong bảng neo mà gói không có -> chiêu bậc cao lùi về bậc thường (không hỏi tờ `-chieu_cao`)", async () => {
+    const { sys, urls } = makeV2();
+    await flush();
+    const k = sys.lookKeyFor(eligible());
+    sys.diagonals(k); // đăng ký tờ v2
+    await flush();
+    const u: AvatarUser = {};
+    const f = sys.frame(u, k, "cast_thrust_cao", "down", true, 0);
+    expect(u.want?.lookKey.startsWith("v2:"), "đã nâng lên v2").toBe(true);
+    expect(f.state).toBe("cast_thrust");
+    const g = sys.frame({}, k, "cast_slam", "down", true, 0);
+    expect(g.state).toBe("cast_slam"); // nhóm `chieu` CÓ trong gói
+    ticks(sys, 0, 6);
+    await flush();
+    expect(urls.some((x) => /-chieu_cao\.png$/.test(x))).toBe(false);
+  });
+
+  it("bảng kê v2 hỏng / mạng đứt: ở lại bản 1, không ném, không bao giờ có khoá v2", async () => {
+    for (const o of [
+      { manifestFails: true },
+      { manifest: { phien_ban: 9 } },
+      { manifest: "rac" },
+    ]) {
+      const { sys } = makeV2(o);
+      const k = sys.lookKeyFor(eligible());
+      await flush();
+      const u: AvatarUser = {};
+      expect(() => sys.frame(u, k, "walk", "down", true, 0)).not.toThrow();
+      expect(u.want?.lookKey.startsWith("v2:"), JSON.stringify(o)).toBe(false);
+      expect(sys.lookKeyFor(eligible()).startsWith("v2:")).toBe(false);
+      expect(sys.diagonals(k)).toBe(false);
+    }
+  });
+
+  it("kho ảnh v2 giữ NỬA trần RAM của kho bản 1 (mỗi ngoại hình dùng một trong hai kho: xấu nhất 24 + 12 MiB), và chưa có số liệu khi bảng kê chưa về", async () => {
+    const { sys } = makeV2();
+    expect(sys.v2Stats()).toBeNull();
+    await flush();
+    expect(sys.v2Stats()?.capBytes).toBe((AVATAR_STORE_CAP_MB * 1024 * 1024) / 2);
+  });
+
+  it("không bật v2 (không truyền `v2`): không tải `manifest.json`, khoá y như trước", async () => {
+    const { sys, urls } = make();
+    const k = sys.lookKeyFor(eligible());
+    await flush();
+    expect(k.startsWith("v2:")).toBe(false);
+    expect(urls.some((x) => x.includes("avatar-v2"))).toBe(false);
   });
 });
