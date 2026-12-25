@@ -89,7 +89,7 @@ export const OUTFITS_TP13 = {
         "....k.k....",
         "...k...k...",
       ];
-      dong(L, [PART.SKIRT], EN, B, cx - 6, Math.round(yW + cao * 0.56));
+      dong(L, [PART.SKIRT], EN, B, cx - 6, Math.round(yW + cao * 0.46));
     },
   },
   // sứa phát sáng trôi trong nước sâu: dù tròn viền trắng, tua uốn lượn, bọt khí
@@ -217,7 +217,7 @@ export const MU_TP13 = {
       }
       const B = { m: [MAIN, 0], M: [MAIN, 1], d: [MAIN, 3], k: [GRIP, 3], w: [WHITE, 0] };
       if (ngang) dongNho(nho, [".dddd.", "dmmmmd", "dmmkMd", "dmmmMd", ".dddd."], B, c + v - 4, Y(-1.36)); // prettier-ignore
-      else dongNho(nho, [".dddddd.", "dmmmmmmd", "dmkmmkMd", "dmmmmMMd", ".dddddd."], B, c - 4, Y(-1.3)); // prettier-ignore
+      else dongNho(nho, [".dddddd.", "dmmmmmmd", "dmkmmkMd", "dmmddMMd", ".dddddd."], B, c - 4, Y(-1.3)); // prettier-ignore
     },
   },
   // dâu tây: thân đỏ tròn chấm hạt vàng, đài lá xanh ở chóp
@@ -279,7 +279,7 @@ export const MU_TP13_MAU = {
 };
 
 export const CHOANG_TP13 = {
-  // núi lửa phun ở nửa dưới lưng: miệng rực, dòng nham chảy hai sườn, tàn lửa bay
+  // núi lửa phun ở nửa dưới lưng: thân núi đá sẫm nổi trên trời chiều, miệng rực, dòng nham uốn giữa sườn, khói xám hai bên
   27: {
     ten: "Hoả sơn phi phong",
     id: "cloak_hoa_son",
@@ -292,27 +292,34 @@ export const CHOANG_TP13 = {
       const cx = Math.round(vai.x) - (J.dir === "right" ? 5 : 0);
       const y0 = Math.round(vai.y) + 3;
       const cao = day - y0;
-      const yd = Math.round(day - cao * 0.38); // miệng núi
+      const yd = Math.round(day - cao * 0.36); // miệng núi
       for (const [y, lo, hi] of rows)
         for (let x = lo; x <= hi; x++) {
           if (y < y0) continue;
           const [a, b] = [x + 0.5 - cx, y - yd];
-          let [m, tone] = [MAIN, b < -cao * 0.3 ? 2 : 1];
           const e = Math.abs(a);
-          // cột lửa toè dần lên trên
-          const phun = -b;
-          if (phun > 0 && phun <= 7) {
-            const rong = 1.6 + phun * 0.55;
-            if (e < rong && !(phun > 4 && du(x - cx + y, 3) === 0))
-              [m, tone] = e < rong * 0.45 && phun < 6 ? [GOLD, 0] : [SUB, 0];
+          let [m, tone] = [MAIN, b < -cao * 0.26 ? 2 : b < 0 ? 1 : 0];
+          // cụm khói xám cuộn hai bên cột lửa, tàn lửa rải ngoài
+          for (const [u, v, k] of [
+            [-5, -3, 2.6],
+            [5, -4, 2.8],
+            [-8, -5, 2.2],
+            [8.5, -6.5, 2.2],
+          ]) {
+            const d = Math.hypot(a - u, b - v);
+            if (d < k) [m, tone] = [WHITE, b - v < -0.4 ? 2 : 3];
           }
-          if (phun > 1 && phun < 12 && e > 4 && du((x - cx) * 5 + y * 3, 17) === 0) [m, tone] = [GOLD, 1]; // prettier-ignore
-          if (b >= 0 && e < 3 + b * 1.25) {
-            [m, tone] = [GRIP, a < 0 ? 2 : 3];
-            const dong1 = Math.abs(a - Math.round(Math.sin(b * 0.9)) - 0.5) < 1.1;
-            const dong2 = b > 2 && Math.abs(e - 1.5 - b * 0.75) < 0.8;
-            if (b < 1.5 || dong1) [m, tone] = [GOLD, b < 1.5 ? 0 : 1];
-            else if (dong2) [m, tone] = [SUB, 0];
+          if (b > -4 && b < 6 && e > 7 && du((x - cx) * 5 + y * 3, 17) === 0) [m, tone] = [GOLD, 1];
+          // cột lửa hẹp ở chân, toè ở ngọn
+          if (b < 0 && b >= -5 && e < 2.2 - b * 0.35) [m, tone] = e < 1.6 ? [GOLD, 0] : [SUB, 0];
+          // thân núi đá sẫm, sườn dốc rồi choãi ở chân
+          if (b >= 0 && e < 2.6 + b * 0.85) {
+            [m, tone] = [GRIP, a < -1 - b * 0.3 ? 2 : 3];
+            const suoi = Math.abs(a - Math.round(Math.sin(b * 0.9)) - 0.5) < 1.1;
+            if (b < 1) [m, tone] = [GOLD, 0];
+            else if (suoi) [m, tone] = b < 4 ? [GOLD, 1] : [SUB, b < 7 ? 0 : 1];
+            // hai vệt nham ngắn tràn khỏi miệng
+            else if (b < 4 && e > 1.5 + b * 0.3 && e < 3 + b * 0.3) [m, tone] = [SUB, 0];
           }
           L.decal(x, y, m, PART.CHOANG, tone);
         }
@@ -362,7 +369,7 @@ export const CHOANG_TP13 = {
     },
   },
 };
-export const CHOANG_TP13_MAU = { 27: [0x3c3450, 0xe8542c], 28: [0xb8a8e0, 0x4c84b8] };
+export const CHOANG_TP13_MAU = { 27: [0x7c5c90, 0xe8542c], 28: [0xb8a8e0, 0x4c84b8] };
 
 export const MA_OUTFIT_TP13 = Object.keys(OUTFITS_TP13);
 export const MA_MU_TP13 = Object.keys(MU_TP13);

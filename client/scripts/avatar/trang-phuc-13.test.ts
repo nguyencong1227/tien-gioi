@@ -305,10 +305,16 @@ describe("áo choàng 27-28", () => {
       expect(cao(cua(nui, "SUB")), g).toBeGreaterThan(giua(27) - 5);
       const rong = (y: number) => da.filter((q) => q[1] === y).length;
       expect(rong(day(da) - 1), g).toBeGreaterThan(rong(cao(da) + 1) + 6);
-      const loi = lua.filter((q) => q[1] >= cao(da) && Math.abs(q[0] + 0.5 - gx) < 4);
+      const loi = cua(nui, "GOLD", "SUB").filter(
+        (q) => q[1] >= cao(da) && Math.abs(q[0] + 0.5 - gx) < 4,
+      );
       expect(new Set(loi.map((q) => q[1])).size, `${g}: dòng nham chảy suốt sườn`).toBeGreaterThanOrEqual(day(da) - cao(da) - 1); // prettier-ignore
-      for (const s of [-1, 1])
-        expect(cua(nui, "SUB").filter((q) => q[1] > cao(da) + 2 && (q[0] + 0.5 - gx) * s > 3).length, `${g} ${s}`).toBeGreaterThanOrEqual(3); // prettier-ignore
+      // hai cụm khói xám hai bên cột lửa; chân núi không lấp hết nền trời (không thì thành đống lửa)
+      for (const s of [-1, 1]) {
+        const ngoai = nui.filter((q) => (q[0] + 0.5 - gx) * s > 3);
+        expect(cua(ngoai, "WHITE").filter((q) => q[1] < cao(da) + 1).length, `${g} khói ${s}`).toBeGreaterThanOrEqual(4); // prettier-ignore
+        expect(cua(ngoai, "MAIN").filter((q) => q[1] > cao(da)).length, `${g} trời ${s}`).toBeGreaterThanOrEqual(10); // prettier-ignore
+      }
       // 28: mình thiên nga trắng nằm trên mặt nước màu phụ, mỏ vàng bên trái, đầu cao hơn lưng
       const ho = ch(28).filter((q) => q[1] > J.shC.y + 6);
       const nuoc = cao(cua(ho, "SUB"));
