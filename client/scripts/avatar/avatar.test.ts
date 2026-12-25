@@ -1906,7 +1906,7 @@ describe("hài ngoại trang (L3, #2001)", () => {
           expect(Math.max(...buoc), `${g} ${id}: bước`).toBeGreaterThanOrEqual(2);
           expect(Math.max(...buoc), `${g} ${id}: bước`).toBeLessThanOrEqual(11);
         }
-        // áo vải: hài thấy rõ, và giữa gấu áo với miệng hài không còn khoảng ống chân trần
+        // áo vải: hài thấy rõ, gấu áo trùm qua miệng hài nên lúc bước không hở ống chân
         expect(lo(g, "vai_tho", "right", "idle", 0)).toBeGreaterThan(12);
         const day = Math.max(
           ...diemAnh(
@@ -1920,7 +1920,7 @@ describe("hài ngoại trang (L3, #2001)", () => {
           ).map((q) => q[1]),
         );
         const mieng = Math.min(...ve(S, "1", g, "down", "idle", 0).map((q) => q[1]));
-        expect(mieng - day, `${g}: ống chân trần`).toBeLessThanOrEqual(2);
+        expect(day - mieng, `${g}: gấu áo vải trùm miệng hài`).toBeGreaterThanOrEqual(3);
       }
     },
   );
