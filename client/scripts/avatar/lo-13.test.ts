@@ -178,8 +178,9 @@ describe("kiểu tóc 69-72", () => {
       // 72: hai tai có lòng màu dây, một tai dựng cao hơn hẳn tai kia
       const long = cua(lay(72), "SUB").filter((q) => q[1] < -R * 0.7);
       expect(cum(long)).toBe(2);
-      const [a, b] = [tren(long.filter((q) => q[0] < 0)), tren(long.filter((q) => q[0] > 0))];
-      expect(Math.abs(a - b)).toBeGreaterThanOrEqual(1);
+      // đo chót TAI chứ không chỉ lòng tai
+      const [a, b] = [-1, 1].map((d) => tren(lay(72).filter((q) => q[0] * d > 1))) as [number, number]; // prettier-ignore
+      expect(Math.abs(a - b)).toBeGreaterThanOrEqual(2);
     }
   });
 });
