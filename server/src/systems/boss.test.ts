@@ -150,6 +150,22 @@ describe("báo trước và đáp đòn", () => {
     expect(warns().filter((x) => x.at <= startedAt + 900)).toHaveLength(1);
   });
 
+  it("`bossCast` mang `angle` = hướng quay mặt của trùm lúc bắt đầu vận (mục tiêu ở phía dưới, #2987)", () => {
+    const { p, mon, log, untilCast } = scene(
+      def([ab("roi", { t: "circleAt", at: "target", r: 60 })]),
+    );
+    const gap = p.x - mon.m.x;
+    p.x = mon.m.x;
+    p.y = mon.m.y + gap;
+    untilCast();
+    const cast = log.find((l) => l.fx.kind === "bossCast")!.fx as Extract<
+      FxMsg,
+      { kind: "bossCast" }
+    >;
+    expect(cast.angle).toBe(mon.m.angle);
+    expect(Math.abs(cast.angle! - Math.PI / 2)).toBeLessThan(0.2); // đã lượng tử
+  });
+
   it("KHÔNG có sát thương trước hạn báo trước; trúng đúng lúc đáp (sát thương = round(atk x dmgMult))", () => {
     const { w, p, tick, untilCast } = scene(
       def([ab("roi", { t: "circleAt", at: "target", r: 60 }, { dmgMult: 1.5 })]),
