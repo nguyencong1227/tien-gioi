@@ -15,6 +15,8 @@ import {
 
 /** Đáy / đầu vách: đo bản đúng và bản bỏ chuyển tối rồi đặt giữa. */
 const RATIO = 0.9;
+/** Bóng làm nền tối đi ít nhất bấy nhiêu: đo bản nhạt cũ và bản nay rồi đặt giữa. */
+const SHADOW_MIN = 0.25;
 const ROWS = ["..ggg...", ".ggggggg", "gggddggg", ".ggddgg.", "...dd..."];
 const def = (over: Partial<IslandDef> = {}): IslandDef => ({
   w: 8,
@@ -182,12 +184,30 @@ describe("đảo bay: vách và bóng", () => {
       );
       const seen = new Set<number>();
       for (let i = 3; i < s.data.length; i += 4) seen.add(s.data[i]!);
-      expect([...seen].every((v) => v === 0 || v === 40 || v === 72)).toBe(true);
-      expect(seen.has(40)).toBe(true);
+      expect([...seen].every((v) => v === 0 || v === 60 || v === 112)).toBe(true);
+      expect(seen.has(60)).toBe(true);
       let hole = 0;
       for (let y = TILE; y < 5 * TILE; y++)
-        for (let x = TILE; x < 7 * TILE; x++) if (alpha(s, x, y) !== 72) hole++;
+        for (let x = TILE; x < 7 * TILE; x++) if (alpha(s, x, y) !== 112) hole++;
       expect(hole).toBe(0);
+    }
+  });
+
+  it("bóng đọc được trên nước, cỏ của mọi vùng nhưng không thành mảng đen", () => {
+    const lum = (r: number, g: number, b: number) => 0.299 * r + 0.587 * g + 0.114 * b;
+    const of = (c: number) => lum(c >> 16, (c >> 8) & 255, c & 255);
+    for (const [id, p] of Object.entries(GROUND_PALETTES)) {
+      const s = paintIslandShadow(
+        def({ w: 5, h: 5, tiles: new Array<number>(25).fill(T.Grass) }),
+        p,
+      );
+      const [r, g, b] = px(s, 80, 80) as [number, number, number];
+      const a = alpha(s, 80, 80) / 255;
+      for (const nen of [of(p.water.base), of(p.grass.base)]) {
+        const giam = (a * (nen - lum(r, g, b))) / nen;
+        expect(giam, id).toBeGreaterThan(SHADOW_MIN);
+        expect(giam, id).toBeLessThan(0.45);
+      }
     }
   });
 
