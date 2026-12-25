@@ -676,7 +676,12 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
     const frame = GATE_SHEET.w * GATE_SHEET.h * 4;
     const cua = { low: frame * GATE_LOW_FRAMES.length, full: frame * GATE_SHEET.count };
     const b = mapOnlyBytes(ASSETS);
-    expect(b[GATE_MAP]).toEqual({ low: cua.low, mid: cua.full, high: cua.full, ultra: cua.full });
+    // Lạc Hà có cả cửa bí cảnh lẫn tờ đồ trong trấn (#2943): cộng cả hai, bậc Thấp chỉ có cửa
+    const tran = JSON.parse(
+      fs.readFileSync(path.join(ASSETS, `ky-canh/${GATE_MAP}.json`), "utf8"),
+    ) as { w: number; h: number };
+    const ca = cua.full + tran.w * tran.h * 4;
+    expect(b[GATE_MAP]).toEqual({ low: cua.low, mid: ca, high: ca, ultra: ca });
     expect(b.thien_mon_ha!.low).toBe(0);
     expect(b.thien_mon_ha!.mid).toBeGreaterThan(500_000);
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tg-cua-"));
