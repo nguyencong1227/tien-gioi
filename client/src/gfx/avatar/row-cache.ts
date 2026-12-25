@@ -21,8 +21,10 @@ export interface LookAssets {
 }
 
 export interface RowCacheHooks {
-  /** Tài nguyên của ngoại hình `lookKey`; `null` = chưa tải xong (hàng chờ, thử lại lượt sau). */
-  assets(lookKey: string): LookAssets | null;
+  /**
+   * Tài nguyên của ngoại hình `lookKey` cho hoạt ảnh `state` (gói bản 2 chia tờ theo nhóm động tác: chỉ nạp nhóm của `state`); `null` = chưa tải xong (hàng chờ, thử lại lượt sau).
+   */
+  assets(lookKey: string, state?: AvatarState): LookAssets | null;
   /**
    * Ghi hàng đã ghép (`pixels`: ảnh đúng cỡ `frames` x khung, hàng cao một khung) vào trang `slot.page` tại `(slot.x, slot.y)`; bên gọi lo `refresh` (<= một trang mỗi khung). Trả `true` nếu lần ghi
    * này vừa TẠO TRANG mới (đắt, #2136): `tick` dừng ghép thêm hàng trong khung đó và không lấy chi phí hàng này làm mẫu ước lượng.
@@ -245,7 +247,7 @@ export class AvatarRowCache {
   // ---------------------------------------------------------------- nội bộ
 
   private compose(j: Job, now: number, out: TickResult): void {
-    const assets = this.hooks.assets(j.lookKey);
+    const assets = this.hooks.assets(j.lookKey, j.state);
     if (!assets) return; // lớp chưa tải xong: để chờ, KHÔNG đặt `retryAt` (kiểm lại rẻ mỗi lượt)
     const frames = rowFrameCount(assets.anchors, j.dir ?? "down", j.state);
     if (frames < 1 || frames > this.atlas.cols) {

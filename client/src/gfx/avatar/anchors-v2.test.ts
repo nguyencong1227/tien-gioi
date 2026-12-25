@@ -3,6 +3,7 @@ import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { ANCHORS_VERSION, frameShift, parseAnchors, type AvatarAnchors } from "./anchors";
+import { toV2 } from "./anchors-v2-fixture";
 import { composeFrame, type RawImage } from "./compose";
 import { composeRowInto, rowFrameCount } from "./row-compose";
 
@@ -19,31 +20,6 @@ const ok = (raw: unknown): AvatarAnchors => {
   return r.anchors;
 };
 const frame0 = (raw: any, d = "down", anim = "idle", i = 0) => raw.khung_hinh[d][anim][i];
-
-/** Dựng một gói v2 GIẢ từ bảng neo bản 1 thật: hai hàng chéo (sao chép hàng `right`), chia hai nhóm tờ với `cot` đếm lại từ 0 mỗi nhóm, `ms`, `tam_huong`. */
-function toV2(raw: any): any {
-  const a = structuredClone(raw);
-  a.phien_ban = 2;
-  a.tam_huong = true;
-  a.huong_ve = [...a.huong_ve, "down_right", "up_right"];
-  a.khung_hinh.down_right = structuredClone(a.khung_hinh.right);
-  a.khung_hinh.up_right = structuredClone(a.khung_hinh.right);
-  a.thu_tu_lop.down_right = [...a.thu_tu_lop.down];
-  a.thu_tu_lop.up_right = [...a.thu_tu_lop.up];
-  const co_ban = ["idle", "walk", "run", "hurt", "die", "meditate"];
-  const chieu = Object.keys(a.hoat_anh).filter((n) => !co_ban.includes(n));
-  a.nhom = { co_ban, chieu };
-  a.cot = {};
-  for (const g of [co_ban, chieu]) {
-    let c = 0;
-    for (const n of g) {
-      a.cot[n] = c;
-      c += a.hoat_anh[n];
-    }
-  }
-  a.ms = Object.fromEntries(Object.keys(a.hoat_anh).map((n) => [n, 50]));
-  return a;
-}
 
 describe("anchors v2: trường tuỳ chọn", () => {
   it("bộ ghép hiểu phiên bản 2; gói bản 1 hiện tại (không có trường mới) đọc ra KHÔNG nhóm, KHÔNG chéo, KHÔNG shift / facing / mirror / trail", () => {
