@@ -464,7 +464,8 @@ export function calculateStaticTextureMemory(assetsDir) {
         // Cổng theo vùng (`cong/`, #2941): mỗi lúc chỉ một tờ, bậc Thấp nửa số khung: tính ở `portalBytesByTier`.
         // Kỳ cảnh (`ky-canh/`, #2964) chỉ nạp ở bản đồ của nó, bậc Thấp không nạp: tính theo bản đồ ở `mapOnlyBytes`.
         // Dấu nhiệm vụ + quầng đồ rơi (`dau/`, #2941): bậc Thấp chỉ nạp dấu, nửa số khung: tính ở `markBytesByTier`.
-        if (!["avatar", "fx-hu", "cong", "cua", "dau", "ky-canh"].includes(rel))
+        // Hoa văn trận của thang hào nhoáng (`fx-bac/`, #2842) tải lười, chỉ bậc Cao trở lên: tính ở `tranBytesByTier`.
+        if (!["avatar", "fx-hu", "fx-bac", "cong", "cua", "dau", "ky-canh"].includes(rel))
           scanTextures(fullPath);
       } else if (entry.isFile()) {
         const ext = path.extname(entry.name).toLowerCase();
@@ -603,6 +604,21 @@ export function mapOnlyBytes(assetsDir) {
 
 /** Tờ nạp ở bậc Thấp (`marksToLoad` ở `gfx/mark/mark-art.ts`; test canh). */
 export const LOW_TIER_MARKS = ["vt-08.png", "vt-09.png"];
+
+/**
+ * Bộ nhớ texture của hoa văn trận (`assets/fx-bac/`, #2842): ca xấu nhất là đủ mười hệ cùng nằm; CHỈ bậc Cao trở lên nạp (`TRAN_TIERS` ở `gfx/fx/aura.ts`).
+ * @param {string} assetsDir
+ * @returns {Record<string, number>}
+ */
+export function tranBytesByTier(assetsDir) {
+  const dir = path.join(assetsDir, "fx-bac");
+  let sum = 0;
+  for (const f of fs.existsSync(dir) ? fs.readdirSync(dir) : []) {
+    const d = f.endsWith(".png") ? readPngDimensions(fs.readFileSync(path.join(dir, f))) : null;
+    if (d) sum += d.width * d.height * 4;
+  }
+  return { low: 0, mid: 0, high: sum, ultra: sum };
+}
 
 /**
  * Bộ nhớ texture của dấu nhiệm vụ + quầng đồ rơi (`assets/dau/`, #2941): nạp cả bộ; bậc Thấp chỉ hai dấu, nửa số khung.
@@ -1388,6 +1404,7 @@ export function checkPerfBudget(opts = {}) {
   const groundMbByTier = budget.static.ground?.maxMbByTier ?? {};
   const portal = portalBytesByTier(assetsDir);
   const mark = markBytesByTier(assetsDir);
+  const tran = tranBytesByTier(assetsDir);
   const worstCaseTexture = checkWorstCaseTextureMemoryByTier({
     staticTextureBytes: texture.totalBytes,
     packs: packs.packs,
@@ -1399,12 +1416,14 @@ export function checkPerfBudget(opts = {}) {
           ...huFx.bytesByTier,
           ...portal,
           ...mark,
+          ...tran,
         }).map((t) => [
           t,
           (avatar.pageBytesByTier[t] ?? 0) +
             (huFx.bytesByTier[t] ?? 0) +
             (portal[t] ?? 0) +
-            (mark[t] ?? 0),
+            (mark[t] ?? 0) +
+            (tran[t] ?? 0),
         ]),
       ),
       groundMbByTier,

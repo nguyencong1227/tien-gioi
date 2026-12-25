@@ -1,7 +1,9 @@
 /**
  * Lớp QUẦNG CHÂN và VÀNH của thang hào nhoáng (#2842 lát 3a, `docs/THANG_HAO_NHOANG.md` mục 6, hình mẫu `veQuang` / `veVanh` ở `client/scripts/hieu-ung/thang-bac.mjs`).
  * Vẽ bằng `Graphics`, không tệp ảnh, không hạt: không chiếm ngân sách emitter của `FxBudget`, thay vào đó có trần riêng theo bậc chất lượng (`AURA_CAP`).
- * Cả hai lớp ở dưới CHÂN người dùng (đi theo người), dưới lớp cảnh báo đòn (`WARN_DEPTH`).
+ * Lát 3d thêm HOA VĂN TRẬN (`assets/fx-bac/tran-<hệ>.png`, sao byte-giống `docs/art/hieu-ung-bac/`): tờ tĩnh theo hệ, tải lười, CHỈ bậc Cao trở lên
+ * (bậc Vừa đã sát trần bộ nhớ texture; `check-perf-budget.mjs` tính đúng như vậy).
+ * Cả ba lớp ở dưới CHÂN người dùng (đi theo người), dưới lớp cảnh báo đòn (`WARN_DEPTH`).
  */
 import type { SkillDef } from "@tien-gioi/shared";
 import type Phaser from "phaser";
@@ -45,6 +47,18 @@ export const AURA_STEPS: readonly (readonly [number, 0 | 1, number])[] = [
   [0.46, 0, 0.18],
 ];
 
+/** Tờ trận vẽ cho bậc 5 (`LOP.tran` ở `thang-bac.mjs`): ở cỡ nhỏ hơn thì thu theo `co`. */
+export const TRAN_CO_GOC = 1.6;
+export const TRAN_DEPTH = AURA_DEPTH + 0.02;
+/** Tỉ lệ thời gian sống dùng để hiện dần trận. */
+export const TRAN_HIEN = 0.35;
+export const TRAN_TIERS: ReadonlySet<Tier> = new Set<Tier>(["high", "ultra"]);
+
+/** Khoá texture (cũng là tên tệp) của trận theo hệ; hệ lạ dùng vô sắc. */
+export function tranKeyOf(element: string | undefined): string {
+  return `tran-${element && Object.hasOwn(AURA_COLORS, element) ? element : "none"}`;
+}
+
 export interface AuraSpec {
   /** Bán kính quầng (px). */
   r: number;
@@ -52,17 +66,20 @@ export interface AuraSpec {
   vanh: boolean;
   vanhTang: boolean;
   still: boolean;
+  /** Hệ số phóng tờ trận; 0 = không có trận. */
+  tran: number;
 }
 
-/** Thông số hai lớp của một lần dùng chiêu; `null` khi không lớp nào bật. */
+/** Thông số các lớp dưới chân của một lần dùng chiêu; `null` khi không lớp nào bật. */
 export function auraSpecOf(s: Spectacle, reducedMotion: boolean): AuraSpec | null {
-  if (!s.quang && !s.vanh && !s.vanhTang) return null;
+  if (!s.quang && !s.vanh && !s.vanhTang && !s.tran) return null;
   return {
     r: AURA_R * s.co,
     quang: s.quang,
     vanh: s.vanh,
     vanhTang: s.vanhTang,
     still: reducedMotion,
+    tran: s.tran ? s.co / TRAN_CO_GOC : 0,
   };
 }
 
@@ -138,6 +155,8 @@ export interface AuraPlay {
 
 interface Item {
   g: Phaser.GameObjects.Graphics;
+  tran?: Phaser.GameObjects.Image;
+  tranKey: string | null;
   a: AuraSpec | null;
   by: string;
   mine: boolean;
@@ -153,6 +172,8 @@ export interface AuraDeps {
 
 export class AuraLayer {
   private readonly items: Item[] = [];
+  /** Tờ trận đã xin tải: tải hỏng thì không xin lại mỗi lần dùng chiêu. */
+  private readonly asked = new Set<string>();
   /** Chớp chỉ có ở chiêu của mình (`Spectacle.chop`) nên một `Graphics` là đủ. */
   private flashG?: Phaser.GameObjects.Graphics;
   private flashAt: number | null = null;
@@ -189,6 +210,8 @@ export class AuraLayer {
     const it = this.slot(p.by, p.mine);
     if (!it) return;
     it.a = a;
+    it.tranKey = a.tran > 0 && TRAN_TIERS.has(this.deps.tier()) ? tranKeyOf(p.element) : null;
+    if (it.tranKey) this.loadTran(it.tranKey);
     it.by = p.by;
     it.mine = p.mine;
     it.colors = AURA_COLORS[p.element ?? "none"] ?? AURA_COLORS.none!;
@@ -216,12 +239,44 @@ export class AuraLayer {
       const free = this.items.find((i) => !i.a);
       if (free) return free;
       const g = this.scene.add.graphics().setDepth(AURA_DEPTH);
-      const it: Item = { g, a: null, by, mine, colors: AURA_COLORS.none!, at: 0 };
+      const it: Item = {
+        g,
+        tranKey: null,
+        a: null,
+        by,
+        mine,
+        colors: AURA_COLORS.none!,
+        at: 0,
+      };
       this.items.push(it);
       return it;
     }
     const old = live.filter((i) => !i.mine).sort((x, y) => x.at - y.at)[0];
     return old ?? (mine ? live[0] : undefined);
+  }
+
+  private loadTran(key: string): void {
+    if (this.asked.has(key) || this.scene.textures.exists(key)) return;
+    this.asked.add(key);
+    this.scene.load.image(key, `/assets/fx-bac/${key}.png`);
+    this.scene.load.start();
+  }
+
+  /** Trận đi theo người, hiện dần rồi nhạt cùng quầng. Tờ chưa về thì bỏ qua khung này. */
+  private drawTran(it: Item, x: number, y: number, age: number, fade: number): void {
+    const key = it.tranKey;
+    if (!key || !this.scene.textures.exists(key)) {
+      it.tran?.setVisible(false);
+      return;
+    }
+    it.tran ??= this.scene.add.image(x, y, key).setDepth(TRAN_DEPTH);
+    const rise = it.a!.still ? 1 : Math.min(1, 0.3 + (0.7 * age) / (AURA_MS * TRAN_HIEN));
+    it.tran
+      .setTexture(key)
+      .setPosition(x, y)
+      .setScale(it.a!.tran)
+      .setAlpha(rise * fade)
+      .setVisible(true);
   }
 
   private draw(it: Item, now: number): void {
@@ -231,11 +286,13 @@ export class AuraLayer {
     it.g.clear();
     if (!at || at.dead) {
       it.a = null;
+      it.tran?.setVisible(false);
       return;
     }
     it.g.setPosition(at.x, at.y + AURA_FOOT_Y);
     // quầng giữ nguyên nửa đầu rồi nhạt dần
     const fade = Math.min(1, 2 * (1 - age / AURA_MS));
+    this.drawTran(it, at.x, at.y + AURA_FOOT_Y, age, fade);
     if (a.quang) {
       for (const [k, c, alpha] of AURA_STEPS) {
         it.g.fillStyle(it.colors[c], alpha * fade);

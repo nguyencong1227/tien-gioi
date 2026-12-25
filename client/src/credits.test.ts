@@ -187,6 +187,9 @@ describe("Tài liệu rà soát khớp số tệp thật (M6, #411)", () => {
     // `assets/fx-hu/` = 122 tờ hình chiêu HU (HU-01..128 trừ sáu mã đầu rồng / rắn rút lại; #2869) + `manifest.json`, `npm run hu:dong-goi -w server` sinh, test `hu-goi-game.test.ts` canh từng byte
     const hu = under("assets/fx-hu");
     expect(hu).toHaveLength(123);
+    // `assets/fx-bac/` = mười hoa văn trận theo hệ của thang hào nhoáng (#2842), test `gfx/fx/aura-tran.test.ts` canh từng byte
+    const bac = under("assets/fx-bac");
+    expect(bac).toHaveLength(10);
     // `assets/cursor/` = ba con trỏ chuột kiếm ngọc (UI-05, #2840), `gen-assets.mjs` sinh, test `con-tro-tu-lam.test.ts` canh từng điểm
     const cursor = under("assets/cursor");
     expect(cursor).toHaveLength(3);
@@ -209,6 +212,7 @@ describe("Tài liệu rà soát khớp số tệp thật (M6, #411)", () => {
         avatar.length +
         vet.length +
         hu.length +
+        bac.length +
         cursor.length +
         cong.length +
         cua.length +
