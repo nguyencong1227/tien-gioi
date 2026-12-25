@@ -1,5 +1,5 @@
 // Đóng gói HÌNH CHIÊU HU-01..93 vào game (#2869 L1, mục 102.2; người dùng đã tick T cả 93 ngày 25/12/2026): sao BYTE-GIỐNG tờ `docs/art/tu-lam/HU-xx/T.png` sang
-// `client/public/assets/fx-hu/<idChiêu>.png` + `manifest.json` (chiêu -> mã HU, cỡ một khung, số khung, hình, hệ). Client tải LƯỜI từng tờ theo chiêu (kho LRU theo bậc đồ hoạ), KHÔNG precache.
+// `client/public/assets/fx-hu/<idChiêu>.png` + `manifest.json` (chiêu -> mã HU, cỡ một khung, số khung, hình, hệ, NEO = chỗ người dùng đứng trong khung, `pha` của chiêu bay / lặp). Client tải LƯỜI từng tờ theo chiêu (kho LRU theo bậc đồ hoạ), KHÔNG precache.
 //
 // Ánh xạ HU -> chiêu theo TÊN trong chú thích ("Ưng Trảo (Kim, cone): ..." -> chiêu tên "Ưng Trảo"), rồi KIỂM CHÉO hệ và hình với `SkillDef` (tên trùng nhưng hệ / hình khác là lỗi, không đoán).
 // Tên chiêu phải DUY NHẤT trong `LEARNABLE_SKILLS` và mỗi chiêu chỉ có một tờ. 35 chiêu chưa có hình KHÔNG có tờ (client giữ hạt hiện có).
@@ -10,6 +10,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { ELEMENT_BY_ID, LEARNABLE_SKILLS, type SkillDef } from "@tien-gioi/shared";
+// @ts-expect-error mô-đun .mjs của kịch bản vẽ không có tệp khai báo kiểu
+import { HU_TAT_CA } from "./hu.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(here, "../../..");
@@ -19,6 +21,14 @@ const CREDITS = path.join(ROOT, "CREDITS.md");
 export const CREDITS_BAT_DAU = "<!-- AUTO-HU-FX-LIST:START -->";
 export const CREDITS_KET_THUC = "<!-- AUTO-HU-FX-LIST:END -->";
 
+/** Khoảng khung [từ, đến] (gồm hai đầu). */
+export type HuKhoang = [number, number];
+/** Pha của tờ: chiêu BAY (`bay` lặp trên đường bay, `trung` khi trúng) hoặc hình LẶP (`lap`). Không có = phát một lần từ đầu tới cuối. */
+export interface HuPha {
+  bay?: HuKhoang;
+  trung?: HuKhoang;
+  lap?: HuKhoang;
+}
 export interface HuNguon {
   /** Mã trang duyệt, `HU-01`... */
   ma: string;
@@ -26,6 +36,9 @@ export interface HuNguon {
   h: number;
   frames: number;
   chuThich: string;
+  /** Neo người dùng trong khung (mã vẽ `hieu-ung/hu*.mjs` khai); thiếu thì `lapKeHoach` báo lỗi. */
+  neo?: [number, number];
+  pha?: HuPha;
 }
 export interface HuTo {
   skillId: string;
@@ -36,6 +49,9 @@ export interface HuTo {
   frames: number;
   shape: string;
   element: string;
+  /** Chỗ người dùng đứng trong khung (px, gốc góc trên-trái khung); hình hướng PHẢI. */
+  neo: [number, number];
+  pha?: HuPha;
 }
 export interface HuKeHoach {
   sheets: HuTo[];
@@ -97,6 +113,12 @@ export function lapKeHoach(
     daDung.set(sk.id, n.ma);
     if (!/^[a-z][a-z0-9_]*$/.test(sk.id))
       loi.push(`${n.ma}: id chiêu "${sk.id}" không dùng làm tên tệp được`);
+    if (!n.neo) {
+      loi.push(`${n.ma}: mã vẽ không khai neo (neo người dùng trong khung)`);
+      continue;
+    }
+    if (!(n.neo[0] >= 0 && n.neo[0] <= n.w && n.neo[1] >= 0 && n.neo[1] <= n.h))
+      loi.push(`${n.ma}: neo (${n.neo.join(", ")}) nằm ngoài khung ${n.w}x${n.h}`);
     sheets.push({
       skillId: sk.id,
       ma: n.ma,
@@ -105,6 +127,8 @@ export function lapKeHoach(
       frames: n.frames,
       shape: sk.shape,
       element: sk.element,
+      neo: n.neo,
+      ...(n.pha ? { pha: n.pha } : {}),
     });
   }
   sheets.sort((a, b) => (a.skillId < b.skillId ? -1 : 1));
@@ -118,7 +142,16 @@ export function manifestHu(sheets: readonly HuTo[]) {
     sheets: Object.fromEntries(
       sheets.map((s) => [
         s.skillId,
-        { ma: s.ma, w: s.w, h: s.h, frames: s.frames, shape: s.shape, element: s.element },
+        {
+          ma: s.ma,
+          w: s.w,
+          h: s.h,
+          frames: s.frames,
+          shape: s.shape,
+          element: s.element,
+          neo: s.neo,
+          ...(s.pha ? { pha: s.pha } : {}),
+        },
       ]),
     ),
   };
@@ -138,7 +171,26 @@ export function docNguon(dir: string = NGUON): HuNguon[] {
     .sort()) {
     const t = m.ma[ma]!.phuong_an.find((p) => p.chu === "T");
     if (!t) continue;
-    out.push({ ma, w: t.co_goc[0]!, h: t.co_goc[1]!, frames: t.so_khung, chuThich: t.chu_thich });
+    const code = (
+      HU_TAT_CA as Record<
+        string,
+        { w: number; h: number; so_khung: number; neo?: [number, number]; pha?: HuPha }
+      >
+    )[ma];
+    // cỡ + số khung của mã vẽ PHẢI khớp tờ đã duyệt (lệch = tờ đã duyệt không còn là sản phẩm của mã này)
+    if (code && (code.w !== t.co_goc[0] || code.h !== t.co_goc[1] || code.so_khung !== t.so_khung))
+      throw new Error(
+        `${ma}: mã vẽ khai ${code.w}x${code.h} x${code.so_khung} nhưng tờ đã duyệt là ${t.co_goc.join("x")} x${t.so_khung}`,
+      );
+    out.push({
+      ma,
+      w: t.co_goc[0]!,
+      h: t.co_goc[1]!,
+      frames: t.so_khung,
+      chuThich: t.chu_thich,
+      ...(code?.neo ? { neo: code.neo } : {}),
+      ...(code?.pha ? { pha: code.pha } : {}),
+    });
   }
   return out;
 }
@@ -146,6 +198,11 @@ export function docNguon(dir: string = NGUON): HuNguon[] {
 /** Khối CREDITS: danh sách tên tệp (mỗi tệp một token để `check:credits` nhận) + manifest. */
 export function khoiCredits(sheets: readonly HuTo[]): string {
   return `${CREDITS_BAT_DAU}${sheets.map((s) => `\`${s.skillId}.png\``).join(", ")}, \`manifest.json\`${CREDITS_KET_THUC}`;
+}
+
+/** JSON thụt 2 ô nhưng mảng hai số (`neo`, khoảng khung) viết trên MỘT dòng cho gọn. */
+export function jsonGon(v: unknown): string {
+  return JSON.stringify(v, null, 2).replace(/\[\n\s+(-?\d+),\n\s+(-?\d+)\n\s+\]/g, "[$1, $2]");
 }
 
 export function ghi(
@@ -163,10 +220,7 @@ export function ghi(
     fs.copyFileSync(path.join(nguonDir, s.ma, "T.png"), path.join(dich, ten));
   }
   for (const f of fs.readdirSync(dich)) if (!giu.has(f)) fs.rmSync(path.join(dich, f));
-  fs.writeFileSync(
-    path.join(dich, "manifest.json"),
-    `${JSON.stringify(manifestHu(kh.sheets), null, 2)}\n`,
-  );
+  fs.writeFileSync(path.join(dich, "manifest.json"), `${jsonGon(manifestHu(kh.sheets))}\n`);
   if (capNhatCredits && fs.existsSync(CREDITS)) {
     const c = fs.readFileSync(CREDITS, "utf8");
     const i = c.indexOf(CREDITS_BAT_DAU);

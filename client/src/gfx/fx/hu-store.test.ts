@@ -40,6 +40,7 @@ describe("hu-store: manifest không tin", () => {
     frames: 7,
     shape: "cone",
     element: "kim",
+    neo: [4, 56],
   };
 
   it("manifest thật đọc đủ 93 tờ và không đổi giá trị", () => {
@@ -86,6 +87,33 @@ describe("hu-store: manifest không tin", () => {
     expect(m.sheets.constructor).toBeUndefined();
   });
 
+  it("`neo` bắt buộc và nằm trong khung; `pha` tuỳ chọn nhưng nếu có phải đúng (khoảng trong 0..frames-1, chiêu bay đủ `bay` + `trung`, không vừa bay vừa lặp)", () => {
+    const m = parseHuManifest({
+      version: 1,
+      sheets: {
+        tot: one,
+        bay: { ...one, frames: 9, pha: { bay: [0, 3], trung: [4, 8] } },
+        lap: { ...one, pha: { lap: [2, 5] } },
+        khong_neo: { ma: "HU-01", w: 84, h: 112, frames: 7, shape: "cone", element: "kim" },
+        neo_ngoai: { ...one, neo: [85, 56] },
+        neo_am: { ...one, neo: [-1, 56] },
+        neo_le: { ...one, neo: [4.5, 56] },
+        neo_dai: { ...one, neo: [4, 56, 9] },
+        pha_ngoai: { ...one, pha: { lap: [2, 7] } },
+        pha_dao: { ...one, pha: { lap: [5, 2] } },
+        bay_thieu: { ...one, pha: { bay: [0, 3] } },
+        bay_va_lap: { ...one, frames: 9, pha: { bay: [0, 3], trung: [4, 8], lap: [1, 2] } },
+        pha_rong: { ...one, pha: {} },
+        pha_chuoi: { ...one, pha: "lap" },
+      },
+    })!;
+    expect(Object.keys(m.sheets).sort()).toEqual(["bay", "lap", "tot"]);
+    expect(m.sheets.tot!.neo).toEqual([4, 56]);
+    expect(m.sheets.tot!.pha).toBeUndefined();
+    expect(m.sheets.bay!.pha).toEqual({ bay: [0, 3], trung: [4, 8] });
+    expect(m.sheets.lap!.pha).toEqual({ lap: [2, 5] });
+  });
+
   it("đường dẫn chỉ dựng từ id hợp lệ; id lạ -> undefined (không ghép chuỗi tuỳ ý)", () => {
     expect(huSheetUrl("bach_kim_trao")).toBe("/assets/fx-hu/bach_kim_trao.png");
     for (const id of ["", "../x", "a/b", "A", "1a", "a.png", "a b", "x".repeat(70)])
@@ -93,7 +121,15 @@ describe("hu-store: manifest không tin", () => {
   });
 
   it("byte RGBA: nguyên cỡ = w x frames x h x 4; bậc Thấp = 1/4; tổng 93 tờ khớp số của check:budget", () => {
-    const e: HuSheetInfo = { ma: "HU-x", w: 100, h: 50, frames: 8, shape: "cone", element: "kim" };
+    const e: HuSheetInfo = {
+      ma: "HU-x",
+      w: 100,
+      h: 50,
+      frames: 8,
+      shape: "cone",
+      element: "kim",
+      neo: [2, 25],
+    };
     expect(huSheetBytes(e)).toBe(100 * 8 * 50 * 4);
     expect(huSheetBytes(e, HU_LOW_SCALE)).toBe(100 * 8 * 50);
     const m = parseHuManifest(real)!;

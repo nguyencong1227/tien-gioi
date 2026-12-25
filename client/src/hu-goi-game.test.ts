@@ -76,6 +76,33 @@ describe("hình chiêu HU vào game: gói thật", () => {
     }
   });
 
+  it("mỗi tờ có `neo` trong khung (từ mã vẽ) và `pha` hợp lệ; hình bay có đủ bay + trúng, hình lặp có khoảng lặp", () => {
+    for (const [id, e] of Object.entries(manifest.sheets)) {
+      expect(e.neo[0], id).toBeGreaterThanOrEqual(0);
+      expect(e.neo[0], id).toBeLessThanOrEqual(e.w);
+      expect(e.neo[1], id).toBeGreaterThanOrEqual(0);
+      expect(e.neo[1], id).toBeLessThanOrEqual(e.h);
+      for (const k of [e.pha?.bay, e.pha?.trung, e.pha?.lap])
+        if (k) expect(k[1], id).toBeLessThan(e.frames);
+      expect(Boolean(e.pha?.bay), id).toBe(Boolean(e.pha?.trung));
+    }
+    // năm tờ có `pha` ở bản đồ hiện có: bốn chiêu bay (bolt) + một hình lặp
+    expect(Object.values(manifest.sheets).filter((e) => e.pha).length).toBeGreaterThanOrEqual(5);
+  });
+
+  it("từ chối tờ KHÔNG có neo hoặc neo ngoài khung (L2 không đoán chỗ người dùng đứng)", () => {
+    const thieu = lapKeHoach(
+      [{ ...nguon("HU-01", "Ưng Trảo (Kim, cone): x"), neo: undefined }],
+      SKILLS,
+    );
+    expect(thieu.loi.join(" | ")).toContain("không khai neo");
+    const ngoai = lapKeHoach(
+      [{ ...nguon("HU-01", "Ưng Trảo (Kim, cone): x"), neo: [41, 20] }],
+      SKILLS,
+    );
+    expect(ngoai.loi.join(" | ")).toContain("nằm ngoài khung");
+  });
+
   it("chiêu chưa có hình KHÔNG có tờ (giữ hạt hiện có): số còn lại = học được - 93", () => {
     const co = new Set(Object.keys(manifest.sheets));
     const thieu = LEARNABLE_SKILLS.filter((s) => !co.has(s.id));
@@ -100,6 +127,7 @@ const nguon = (ma: string, chuThich: string): HuNguon => ({
   h: 40,
   frames: 8,
   chuThich,
+  neo: [2, 20],
 });
 const SKILLS = [
   sk({ id: "ung_trao", name: "Ưng Trảo" }),

@@ -23,6 +23,17 @@ export const HU_PRIO_PREFETCH = 0;
 
 export const HU_ID_RE = /^[a-z][a-z0-9_]{0,63}$/;
 
+/** Khoảng khung [từ, đến] (gồm hai đầu), chỉ số từ 0. */
+export type HuKhoang = [number, number];
+/**
+ * Pha của tờ: chiêu BAY có `bay` (lặp trên đường bay) và `trung` (phát một lần khi trúng); hình LẶP có `lap`. Không có `pha` = phát một lần từ khung đầu tới khung cuối.
+ * Trường nào có thì khoảng của nó phải nằm trong `0..frames-1` (bộ đọc bỏ tờ sai).
+ */
+export interface HuPha {
+  bay?: HuKhoang;
+  trung?: HuKhoang;
+  lap?: HuKhoang;
+}
 export interface HuSheetInfo {
   /** Mã trang duyệt `HU-xx` */
   ma: string;
@@ -32,6 +43,9 @@ export interface HuSheetInfo {
   frames: number;
   shape: string;
   element: string;
+  /** Chỗ người dùng đứng trong khung (px, gốc góc trên-trái khung, trong 0..w x 0..h); hình vẽ hướng PHẢI, 1 px = 1 px thế giới. */
+  neo: [number, number];
+  pha?: HuPha;
 }
 export interface HuManifest {
   version: 1;
@@ -40,6 +54,29 @@ export interface HuManifest {
 
 const isInt = (v: unknown, lo: number, hi: number): v is number =>
   typeof v === "number" && Number.isInteger(v) && v >= lo && v <= hi;
+
+function parseKhoang(v: unknown, frames: number): HuKhoang | null {
+  if (!Array.isArray(v) || v.length !== 2) return null;
+  const [a, b] = v as unknown[];
+  return isInt(a, 0, frames - 1) && isInt(b, 0, frames - 1) && a <= b ? [a, b] : null;
+}
+
+/** `undefined` = tờ không có `pha`; `null` = có nhưng sai (loại tờ); chiêu bay phải có CẢ `bay` và `trung`. */
+function parsePha(raw: unknown, frames: number): HuPha | undefined | null {
+  if (raw === undefined) return undefined;
+  if (raw === null || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const r = raw as Record<string, unknown>;
+  const out: HuPha = {};
+  for (const k of ["bay", "trung", "lap"] as const) {
+    if (r[k] === undefined) continue;
+    const kh = parseKhoang(r[k], frames);
+    if (!kh) return null;
+    out[k] = kh;
+  }
+  if ((out.bay === undefined) !== (out.trung === undefined)) return null;
+  if (out.lap && out.bay) return null;
+  return Object.keys(out).length > 0 ? out : null;
+}
 
 /**
  * Đọc `manifest.json` (KHÔNG tin: tệp tĩnh nhưng có thể hỏng / cũ): bản không đúng dạng -> `undefined` (client giữ hạt hiện có); từng mục sai thì BỎ mục đó, mục đúng vẫn dùng.
@@ -68,7 +105,21 @@ export function parseHuManifest(raw: unknown): HuManifest | undefined {
       !isInt(e.frames, 1, 16)
     )
       continue;
-    sheets[id] = { ma: e.ma, w: e.w, h: e.h, frames: e.frames, shape: e.shape, element: e.element };
+    const neo = e.neo;
+    if (!Array.isArray(neo) || neo.length !== 2 || !isInt(neo[0], 0, e.w) || !isInt(neo[1], 0, e.h))
+      continue;
+    const pha = parsePha(e.pha, e.frames);
+    if (pha === null) continue; // `pha` có nhưng sai
+    sheets[id] = {
+      ma: e.ma,
+      w: e.w,
+      h: e.h,
+      frames: e.frames,
+      shape: e.shape,
+      element: e.element,
+      neo: [neo[0], neo[1]],
+      ...(pha ? { pha } : {}),
+    };
   }
   return { version: 1, sheets };
 }
