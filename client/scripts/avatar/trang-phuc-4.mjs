@@ -1,4 +1,4 @@
-// Trang phục đợt bốn (QUYET_DINH_M3 mục 100.4 + 102.4, #2831): y phục 25-30, mũ 13-16, áo choàng 9-10, hài 14-15. CHỜ DUYỆT, CHƯA vào gói game.
+// Trang phục đợt bốn (QUYET_DINH_M3 mục 100.4 + 102.4, #2831): y phục 25-30, mũ 13-16, áo choàng 9-10, hài 14-15. Đã duyệt 25/12 và nằm trong gói game, TRỪ hài (đang vẽ lại, mục 106).
 // Cùng dạng bảng và cùng dải màu quy ước với `trang-phuc-3.mjs`; món nào người dùng tick thì mới nối vào gói.
 import { qua, quan } from "./do-khoi-dau.mjs";
 import { lerp, PART, RAMP } from "./layers.mjs";

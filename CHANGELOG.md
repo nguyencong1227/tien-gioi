@@ -16,6 +16,7 @@
 - **Mười hai áo bào có hình riêng khi mặc (I, #2839, người dùng duyệt 25/12):** Thố Nhung Bào, Hắc Hổ Bào, Quy Giáp Bào, Xích Lân Bào, Giao Lân Bào, Bào Huyết Nguyệt... hiện đúng hoạ tiết của món đồ trên nhân vật, thay cho bộ chung theo bậc. Màu nhuộm và ngoại trang vẫn được ưu tiên.
 - **Tám NPC ở Uy Vân Kinh và Bến Vong Xuyên có hình mới (I, #2839, người dùng duyệt 25/12):** Lạc Thanh Sơn, Lỗ Trọng, Đàm bà, Cố Tẫn, Thanh Tố, Tạ Hoài Chu, Mặc Lão Thiết và Hải Lão Thiết.
 - **Tủ đồ không còn ghi nhầm "Chưa có hình riêng" (I, #2845):** y phục, mũ, áo choàng, phụ kiện ngoại trang đã có hình nên lời nhắc này chỉ còn hiện ở món thật sự chưa có hình.
+- **Hình của 152 món ngoại hình đã nằm trong gói game (I, #2986; người dùng duyệt 25/12, mục 106; chưa mặc được):** 30 kiểu tóc, 30 khuôn mặt, 16 mũ, 24 y phục, 8 áo choàng, 20 phụ kiện, 24 kiểu vũ khí. Món chỉ hiện trong Tủ đồ khi có dữ liệu bán / tặng (#2999). Hài đang vẽ lại nên chưa vào.
 - **Đội mũ không còn lòi búi tóc (I, #2830):** búi đôi, quai tóc và trâm dài được giấu gọn trong nón, mũ; dải buộc trán vẫn để hở búi như cũ.
 - **Thêm kiểu ngoại hình và đồ mặc (K, #2003):** sáu kiểu tóc, sáu kiểu mặt, bảy y phục, một áo choàng và ba kiểu kiếm mới. Kiểu tóc và mặt chọn được từ đầu; một số y phục, áo choàng và kiểu kiếm mua bằng Linh thạch.
 - **Hai người mới ở Lạc Hà Trấn (K, #2003):** Thợ Tóc Cầm Tú đổi màu da, mặt, mắt, tóc, màu tóc (lần đầu miễn phí); Tống Cẩm Nhi bán mũ toả la, mũ ngọc nghi, dải lụa, mặt nạ (máy chủ đã sẵn, giao diện cửa hàng phục sức làm sau).
