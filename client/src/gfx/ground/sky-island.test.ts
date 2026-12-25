@@ -236,6 +236,14 @@ describe("đảo bay: vách và bóng", () => {
         }
         expect(phu / (n * TILE * TILE), `${w}x${h} #${seed}`).toBeGreaterThan(PHU_MIN);
         expect(loi / (n * TILE * TILE), `${w}x${h} #${seed}`).toBeGreaterThan(LOI_MIN);
+        // góc đảo vẫn trống: bóng tròn chứ không phình thành khối vuông
+        for (const [x, y] of [
+          [0, 0],
+          [w * TILE - 1, 0],
+          [0, h * TILE - 1],
+          [w * TILE - 1, h * TILE - 1],
+        ] as const)
+          expect(alpha(s, x, y), `${w}x${h} #${seed} góc`).toBe(0);
       }
   });
 
