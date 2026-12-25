@@ -2,7 +2,7 @@
 import type { Tier } from "../quality";
 
 /** Bản đồ đã có kỳ cảnh. */
-export const KY_CANH_MAPS: readonly string[] = ["kiem_trach", "thien_mon_ha"];
+export const KY_CANH_MAPS: readonly string[] = ["kiem_trach", "thien_mon_ha", "u_hon_dien"];
 /** Bản đồ người dùng ĐÃ DUYỆT kỳ cảnh: vẽ cho mọi người chơi. */
 export const KY_CANH_APPROVED: readonly string[] = [];
 
