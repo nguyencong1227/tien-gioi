@@ -3,7 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { ELEMENTS } from "@tien-gioi/shared";
+import { ELEMENTS, SHAPE_DEFAULT_STYLE } from "@tien-gioi/shared";
 import { describe, expect, it } from "vitest";
 
 const url = (p: string) => new URL(p, import.meta.url);
@@ -15,13 +15,14 @@ const HE = Object.keys(M.NET_HE);
 const HO_SO = [0, 1, 2];
 
 type Khung = { w: number; h: number; data: Uint8ClampedArray };
-/** Điểm mà bậc `bac` vẽ thêm / đổi so với hình chiêu trần (không người). */
-function them(he: string, bac: number, k: number, hoSo = 2) {
-  const f: Khung = M.dungThu(he, bac, k, { hoSo, coNguoi: false });
-  const hu = HU_TAT_CA[M.NET_HE[he].chieu];
-  const g: Khung | null = k < hu.so_khung ? hu.khung(k) : null;
-  const ox = M.KHUNG.neo[0] - hu.neo[0];
-  const oy = M.KHUNG.neo[1] - hu.neo[1];
+/** Điểm mà bậc `bac` vẽ thêm / đổi so với hình chiêu trần (không người); `hinh` = hình chiêu thử. */
+function them(he: string, bac: number, k: number, hoSo: number, hinh: string) {
+  const f: Khung = M.dungThu(he, bac, k, { hoSo, coNguoi: false, hinh });
+  const hu = huCua(he, hinh);
+  const g: Khung | null = k < hu.so_khung ? M.khungHu(hu, k) : null;
+  const [X, Y] = M.boCuc(hinh, hu).dat(k);
+  const ox = Math.round(X - hu.neo[0]);
+  const oy = Math.round(Y - hu.neo[1]);
   const o: [number, number][] = [];
   for (let y = 0; y < f.h; y++)
     for (let x = 0; x < f.w; x++) {
@@ -33,13 +34,26 @@ function them(he: string, bac: number, k: number, hoSo = 2) {
     }
   return o;
 }
+const huCua = (he: string, hinh: string) =>
+  HU_TAT_CA[hinh === "cone" ? M.NET_HE[he].chieu : M.THU_HINH[hinh].chieu];
 const KS = [...Array(M.KHUNG.so).keys()];
 const nho = new Map<string, [number, number][][]>();
-const moiKhung = (he: string, bac: number, hoSo = 2) => {
-  const khoa = `${he}/${bac}/${hoSo}`;
-  if (!nho.has(khoa)) nho.set(khoa, KS.map((k) => them(he, bac, k, hoSo))); // prettier-ignore
+const moiKhung = (he: string, bac: number, hoSo = 2, hinh = "cone") => {
+  const khoa = `${he}/${bac}/${hoSo}/${hinh}`;
+  if (!nho.has(khoa))
+    nho.set(
+      khoa,
+      KS.map((k) => them(he, bac, k, hoSo, hinh)),
+    );
   return nho.get(khoa)!;
 };
+/** Mười hệ với chiêu hình quạt + sáu hình chiêu khác. */
+const CA: [string, string, string][] = [
+  ...HE.map((he) => [`hệ ${he}`, he, "cone"] as [string, string, string]),
+  ...Object.entries(M.THU_HINH).map(
+    ([hinh, v]: any) => [`hình ${hinh}`, v.he, hinh] as [string, string, string],
+  ),
+];
 
 describe("số của thang", () => {
   it("khớp bảng mục 2 của hợp đồng", () => {
@@ -77,37 +91,74 @@ describe("số của thang", () => {
   });
 });
 
-describe.each(HE)("hệ %s", (he) => {
+describe.each(CA)("%s", (_ten, he, hinh) => {
   it("nhìn thấy hơn kém: bậc cao hơn vẽ thêm nhiều điểm hơn hẳn, cả ở hồ sơ Thấp", () => {
     for (const [hoSo, hon] of [
-      [2, 1.15],
+      [2, hinh === "cone" ? 1.15 : 1.1], // hình to che bớt lớp dưới nên hơn kém đo được nhỏ hơn
       [0, 1.04],
     ] as const) {
       const tong = [1, 2, 3, 4, 5].map((b) =>
-        moiKhung(he, b, hoSo).reduce((s, d) => s + d.length, 0),
+        moiKhung(he, b, hoSo, hinh).reduce((s, d) => s + d.length, 0),
       );
       for (let b = 1; b < 5; b++)
         expect(tong[b]! / tong[b - 1]!, `hồ sơ ${hoSo}: ${tong}`).toBeGreaterThan(hon);
     }
   });
 
-  it("không nói dối về tầm: trang trí ở trong tầm của hình chiêu, phần sau lưng chỉ quanh chân; không cụt ở mép khung", () => {
-    const hu = HU_TAT_CA[M.NET_HE[he].chieu];
-    const [nx, ny] = M.KHUNG.neo;
-    const xa = nx + hu.w - hu.neo[0];
-    const cham = moiKhung(he, 5).flat();
-    const sai = {
-      quaTam: cham.filter(([x]) => x > xa),
-      mep: cham.filter(([x, y]) => x < 1 || y < 1 || x > M.KHUNG.w - 2 || y > M.KHUNG.h - 2),
-      sauLung: cham.filter(
-        ([x, y]) =>
-          x < nx - 8 &&
-          Math.hypot(x - nx, (y - ny - M.KHUNG.chan) / M.DET) >= M.R_CHAN * 1.6 * 1.25,
-      ),
+  it("không nói dối về tầm: trang trí ở trong tầm của chiêu hoặc quanh chân người dùng; không cụt ở mép", () => {
+    const hu = huCua(he, hinh);
+    const { nhom, nguoi, dat, tam, w, h } = M.boCuc(hinh, hu);
+    const [nx, ny] = nguoi;
+    const [cx, cy] = dat(M.KHUNG.so);
+    const x0 = cx - hu.neo[0];
+    const y0 = cy - hu.neo[1];
+    const quanhChan = (x: number, y: number, r: number) =>
+      Math.hypot(x - nx, (y - ny - M.KHUNG.chan) / M.DET) < r;
+    const trongTo = (x: number, y: number) => x >= x0 - 1 && x <= x0 + hu.w && y >= y0 - 1 && y <= y0 + hu.h; // prettier-ignore
+    const trongTam: Record<string, (x: number, y: number) => boolean> = {
+      // tờ hình của chiêu, hoặc trong bán kính tầm ở phía trước mặt (chiêu tia hẹp thì chỉ trong tờ)
+      huong: (x, y) =>
+        trongTo(x, y) || (hinh !== "line" && x >= nx - 8 && Math.hypot(x - nx, y - ny) <= tam + 1),
+      than: (x, y) => trongTo(x, y) || quanhChan(x, y, tam),
+      vung: trongTo,
+      bay: (x, y) => trongTo(Math.max(x, x0), y), // dư ảnh nằm trên đường bay, phía sau đạn
     };
-    expect(sai).toEqual({ quaTam: [], mep: [], sauLung: [] });
+    const cham = moiKhung(he, 5, 2, hinh).flat();
+    expect({
+      ngoaiTam: cham.filter(
+        ([x, y]) => !quanhChan(x, y, M.R_CHAN * 1.6 * 1.25) && !trongTam[nhom]!(x, y),
+      ).length,
+      mep: cham.filter(([x, y]) => x < 1 || y < 1 || x > w - 2 || y > h - 2).length,
+    }).toEqual({ ngoaiTam: 0, mep: 0 });
   });
+});
 
+it("luật đặt lớp có đủ mọi hình chiêu của `shared`, mỗi nhóm có ít nhất một thẻ thử", () => {
+  for (const h of Object.keys(SHAPE_DEFAULT_STYLE)) expect(M.NHOM_HINH[h], h).toBeTruthy();
+  expect(new Set(["cone", ...Object.keys(M.THU_HINH)].map((h) => M.NHOM_HINH[h]))).toEqual(
+    new Set(Object.values(M.NHOM_HINH)),
+  );
+});
+
+it("chiêu lên bản thân: đáp đòn và chớp không đè lên người (bậc 5 vẫn thấy đủ người như bậc 4)", () => {
+  expect(M.boCuc("self", huCua("none", "self")).chop).toBe(0);
+  // số điểm của nhân vật còn nhìn thấy = điểm khác nhau giữa bản có người và bản không người
+  const thay = (bac: number, k: number) => {
+    const [co, khong] = [true, false].map((coNguoi) =>
+      M.dungThu("none", bac, k, { hinh: "self", coNguoi }),
+    );
+    let n = 0;
+    for (let i = 0; i < co.data.length; i += 4)
+      if ([0, 1, 2, 3].some((c) => co.data[i + c] !== khong.data[i + c])) n++;
+    return n;
+  };
+  for (const k of [4, 5, 6, 7]) {
+    expect(thay(4, k), `khung ${k}`).toBeGreaterThan(100);
+    expect(thay(5, k), `khung ${k}`).toBe(thay(4, k));
+  }
+});
+
+describe.each(HE)("hệ %s: từng lớp", (he) => {
   it("quầng không đục quá trần của hợp đồng", () => {
     const m = new Man(120, 90);
     M.veQuang(m, he, 60, 45, 43);
@@ -158,7 +209,7 @@ it("tệp trong repo đúng bản sinh; thẻ giữ các mã khác của manifes
       fs.readFileSync(that, "utf-8"),
     );
     const giong = (a: string, b: string) => expect(fs.readFileSync(a).equals(fs.readFileSync(b)), b).toBe(true); // prettier-ignore
-    for (const [ma] of M.MA_BC) giong(path.join(dir, ma, "T.png"), tep(`docs/art/tu-lam/${ma}/T.png`)); // prettier-ignore
+    for (const [ma] of [...M.MA_BC, ...M.MA_HINH]) giong(path.join(dir, ma, "T.png"), tep(`docs/art/tu-lam/${ma}/T.png`)); // prettier-ignore
     const lop = fs.readdirSync(path.join(dir, "lop")).sort();
     expect(lop).toHaveLength(20);
     expect(fs.readdirSync(tep("docs/art/hieu-ung-bac")).sort()).toEqual(lop);
@@ -166,4 +217,4 @@ it("tệp trong repo đúng bản sinh; thẻ giữ các mã khác của manifes
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
-});
+}, 60_000);
