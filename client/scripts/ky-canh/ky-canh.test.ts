@@ -1,7 +1,7 @@
 // Kỳ cảnh Thiên Môn Hạ (#2964): tệp khớp mã sinh, đảo không phủ lên chỗ người chơi tới được, lối lên nối liền, công tắc và lớp vẽ.
 import fs from "node:fs";
 import { describe, expect, it, vi } from "vitest";
-import { getMap, T, TILE } from "@tien-gioi/shared";
+import { getMap, onSkyIsland, SKY_ISLAND_TILES, T, TILE } from "@tien-gioi/shared";
 import { adoptTiledMapFiles } from "@tien-gioi/shared/src/map-files";
 import { HU_GROUND_DEPTH } from "../../src/gfx/fx/hu-layer";
 import { WARN_DEPTH } from "../../src/gfx/fx/telegraph-layer";
@@ -14,6 +14,7 @@ import {
   type KyCanhVat,
 } from "../../src/gfx/ky-canh/ky-canh-layer";
 import { oDung } from "./bo-cuc";
+import { DA_THAY, TIA_CAY } from "./bo-cuc-kiem-trach";
 import { BAN_DO, run, sinh } from "./gen-ky-canh";
 
 adoptTiledMapFiles();
@@ -26,7 +27,10 @@ const { DAO, VAT_DAT } = BAN_DO.thien_mon_ha!;
 function loang(id: string): (x: number, y: number) => boolean {
   const map = getMap(id)!;
   const { w, h, town } = map.def;
-  const chan = (i: number) => [T.Water, T.Tree, T.Rock].includes(map.tiles[i] as never);
+  // ô đảo / cầu (#2989) đi được NHỜ đảo: coi như chặn khi loang, để canh hình đảo không che đất liền người chơi vốn đi tới
+  const chan = (i: number) =>
+    onSkyIsland(id, i % w, Math.floor(i / w)) ||
+    [T.Water, T.Tree, T.Rock].includes(map.tiles[i] as never);
   const seen = new Uint8Array(w * h);
   const q = [town.cy * w + town.cx];
   seen[q[0]!] = 1;
@@ -139,6 +143,12 @@ describe("đảo đi lên được (mục 105, docs/THIET_KE_DAO_BAY.md)", () =>
     for (const c of CAU!) expect(Math.min(c.w, c.h)).toBeGreaterThanOrEqual(2);
   });
 
+  it("danh sách ô ở `shared` (máy chủ dùng) bằng đúng danh sách của hình, cả loại ô (#2989)", () => {
+    const xep = (a: readonly { x: number; y: number; t: number }[]) =>
+      a.map((o) => `${o.y},${o.x},${o.t}`).sort();
+    expect(xep(SKY_ISLAND_TILES.thien_mon_ha!)).toEqual(xep(O));
+  });
+
   it("đi được từ bờ đông tới MỌI ô của ba đảo, và chỉ nối với bờ qua đầu cầu xích", () => {
     const bo = O.filter((o) =>
       [
@@ -212,14 +222,47 @@ describe("đảo đi lên được (mục 105, docs/THIET_KE_DAO_BAY.md)", () =>
   });
 });
 
+describe("tỉa cây quanh kiếm khổng lồ (mục 108.1)", () => {
+  const map = getMap("kiem_trach")!;
+  const cay = (x: number, y: number) => map.tiles[y * map.def.w + x] === T.Tree;
+
+  it("mỗi ô cây bị ẩn có đá thay: không để ô chặn đường mà vô hình", () => {
+    const da = new Set(
+      DA_THAY.flatMap(([, x, y, w, d]) =>
+        Array.from({ length: w * d }, (_, i) => `${x + (i % w)},${y + Math.floor(i / w)}`),
+      ),
+    );
+    const an: string[] = [];
+    for (let y = TIA_CAY[1]; y < TIA_CAY[3]; y++)
+      for (let x = TIA_CAY[0]; x < TIA_CAY[2]; x++) if (cay(x, y)) an.push(`${x},${y}`);
+    expect(an.length).toBeGreaterThan(5);
+    expect([...da].sort()).toEqual(an.sort());
+    expect(SINH.get("kiem_trach")!.data.tia).toEqual(TIA_CAY);
+  });
+
+  it("chỉ Kiếm Trạch xin tỉa; cảnh ẩn / hiện cây khi kỳ cảnh hiện, khi gỡ và khi cảnh quan rải xong", () => {
+    for (const id of MAPS)
+      expect(SINH.get(id)!.data.tia !== undefined, id).toBe(id === "kiem_trach");
+    const s = fs.readFileSync(new URL("../../src/scenes/WorldScene.ts", import.meta.url), "utf8");
+    expect(s.match(/this\.tiaCayKyCanh\(\);/g)).toHaveLength(3);
+  });
+});
+
 describe("công tắc", () => {
-  it("chưa duyệt thì chỉ `?kycanh=1` mới vẽ; bậc Thấp và bản đồ khác không bao giờ", () => {
-    expect(KY_CANH_APPROVED).toEqual([]);
-    expect(kyCanhWanted("", "thien_mon_ha", "high")).toBe(false);
-    expect(kyCanhWanted("?kycanh=1", "thien_mon_ha", "high")).toBe(true);
-    expect(kyCanhWanted("?kycanh=1", "thien_mon_ha", "mid")).toBe(true);
-    expect(kyCanhWanted("?kycanh=0", "thien_mon_ha", "high")).toBe(false);
-    expect(kyCanhWanted("?kycanh=1", "thien_mon_ha", "low")).toBe(false);
+  it("bản đồ đã duyệt vẽ mặc định, `?kycanh=0` tắt; chưa duyệt chỉ `?kycanh=1` mới vẽ; bậc Thấp và bản đồ khác không bao giờ", () => {
+    // mục 107 (Thiên Môn Hạ, bật cùng phần đi lên đảo #2989), mục 108.1 (ba bản đồ kia)
+    expect([...KY_CANH_APPROVED].sort()).toEqual([
+      "kiem_trach",
+      "thien_mon_ha",
+      "trieu_khu",
+      "u_hon_dien",
+    ]);
+    for (const id of MAPS) {
+      expect(kyCanhWanted("", id, "mid"), id).toBe(KY_CANH_APPROVED.includes(id));
+      expect(kyCanhWanted("?kycanh=0", id, "high"), id).toBe(false);
+      expect(kyCanhWanted("?kycanh=1", id, "high"), id).toBe(true);
+      expect(kyCanhWanted("?kycanh=1", id, "low"), id).toBe(false);
+    }
     for (const id of ["lac_ha", "constructor", ""])
       expect(kyCanhWanted("?kycanh=1", id, "high")).toBe(false);
   });
