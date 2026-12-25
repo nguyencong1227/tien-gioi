@@ -20,6 +20,7 @@
 
 ### Máy chủ
 - **Gửi tầng chiêu khi dùng chiêu (K, #2887; người chơi chưa thấy đổi):** tin `fx` `cast` thêm `lv` (1..6, trường tuỳ chọn, không tăng `PROTOCOL_VERSION`), chỉ tới người trong vùng nhìn, để client vẽ chiêu tầng cao hào nhoáng hơn (`docs/THANG_HAO_NHOANG.md`).
+- **Việc phụ "Tẩy uế xà miếu" của sứ giả Huệ Nghiêm giờ làm được ở Ma Xà Hoang (E, #2820, #2036 lô ii):** bước thu thập từng đòi `vay_mang` — không loài Ma Xà Hoang rơi nó nên người chơi giết mãi không đủ, phải quay về Hắc Phong. Đổi sang `xa_thue` (Xà Thuế, xác rắn lột rơi từ Thanh Lân Mãng / Xà Trầm ở bãi) và sửa lời thoại "vảy" thành "xác rắn lột"; thưởng exp / đan giữ nguyên. Thêm ca kiểm: mọi vật phẩm thu thập của việc phụ phải rơi từ ít nhất một loài sinh ở bản đồ người giao (đổi lại `vay_mang` sẽ đỏ).
 
 ### Client
 - **Tám NPC nữa có hình mới kèm động tác, chờ duyệt (N, `Refs #2902`, mục 100.3; người chơi CHƯA thấy đổi):** thẻ NPC-29..36 (sáu ẩn giả, Úy Trì Hàn, Diêu Không) và NPC-29-DT..36-DT; mỗi người đứng thở và một động tác theo chuyện của họ (khắc vạch đếm ngày, nghe đàn, giơ lửa hiệu, vuốt bình tro, dựng thuẫn mai rùa, ngắm thành ảo, dò mạch nước, thắp đèn tháp con).

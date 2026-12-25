@@ -113,7 +113,7 @@ describe("Ma Xà Hoang: đăng ký bản đồ yêu tộc thứ hai (mục 83 A5
 });
 
 describe("Hương Hỏa Trạm (Ma Xà Hoang, #2036 lô 2; A chốt (b) Kim Cương Tự, 23/12)", () => {
-  // Hai NPC trạm (CHỈ lời thoại + móc truyện) + sứ giả Huệ Nghiêm (#2036 lô ii) — sứ giả có 2 việc phụ (kim-cuong-sidequests.test.ts).
+  // Hai NPC trạm (CHỈ lời thoại + móc truyện) + sứ giả Huệ Nghiêm (#2036 lô ii) — sứ giả có 1 việc phụ (lô ii, #2820; việc phụ thứ hai để sau) (kim-cuong-sidequests.test.ts).
   // Đứng trong trấn, ô đi được, KHÔNG đè điểm hồi sinh (`townPx`), cách nhau > 64 px (bài học nit B ở #2357).
   const npcs = () => NPC_IDS.map((id) => NPCS.find((n) => n.id === id)!);
 

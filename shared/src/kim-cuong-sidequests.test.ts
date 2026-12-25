@@ -15,6 +15,7 @@ import {
   NPC_BY_ID,
   MONSTER_BY_ID,
   ITEM_BY_ID,
+  DROP_TABLES,
   getMap,
   MA_XA_HOANG_ID,
   questExpCapSide,
@@ -65,8 +66,19 @@ describe("việc phụ sứ giả Kim Cương Tự (#2036 điểm đến tông m
           ).toBeGreaterThan(0);
           expect(st.count > 0, `${q.id}: count dương`).toBe(true);
         }
-        if (st.kind === "collect")
+        if (st.kind === "collect") {
           expect(ITEM_BY_ID[st.itemId], `${q.id}: ${st.itemId}`).toBeDefined();
+          // Collect PHẢI nhặt được TẠI CHỖ: vật phẩm rơi từ ít nhất một loài SINH ở bản đồ người giao (Ma Xà Hoang).
+          // Đột biến ĐỎ: đổi `xa_thue` -> `vay_mang` (chỉ rơi từ `mang`/`yeu_vuong`, KHÔNG loài nào ở Ma Xà Hoang rơi) -> droppers rỗng -> ĐỎ (#2820 A 15:22).
+          const droppers = Object.entries(DROP_TABLES)
+            .filter(([, table]) => table.some((e) => e.itemId === st.itemId))
+            .map(([m]) => m)
+            .filter((m) => mxh.monsterCapOf(m) > 0);
+          expect(
+            droppers.length > 0,
+            `${q.id}: ${st.itemId} phải rơi từ ít nhất một loài sinh ở Ma Xà Hoang`,
+          ).toBe(true);
+        }
       }
       // Thưởng: KHÔNG kinh quyển, KHÔNG trang bị — chỉ đan / vật phẩm tiêu hao có sẵn
       for (const it of q.rewards.items ?? []) {
