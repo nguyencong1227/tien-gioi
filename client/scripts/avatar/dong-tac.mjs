@@ -269,6 +269,14 @@ const GAU = {
   slash: [0, 0, 0, 2, 2, 2, 0],
   hurt: [2, 2, 2, 0],
 };
+/** Đánh: cả người chồm tới trước mấy điểm từng khung (`doi`, như `ra-chieu.mjs`). */
+const DANH_TOI = [0, -2, 1, 6, 7, 6, 2];
+/** Đánh khi quay lưng: tay kiếm và kiếm của ba khung ra đòn. */
+const DANH_LEN = {
+  3: { armR: { a: 128, s: 30, e: 6 }, wp: { a: 178, s: 6 } },
+  4: { armR: { a: 100, s: 40, e: 4 }, wp: { a: 178, s: 0 } },
+  5: { armR: { a: 60, s: 34, e: 10 }, wp: { a: 100, s: 40 } },
+};
 /** Kiếm lúc ngã: hạ dần rồi nằm ngang dưới đất, không cắm xuyên đường chân. */
 const KIEM_NGA = {
   down: [2, 2, 1, 1, 0, 0, 0, 0],
@@ -296,9 +304,20 @@ export function tuThe(anim, f, dir) {
   p.hair = p.hair[h];
   // đánh, trúng đòn: kiếm đi theo tay, tự chọn ô gần nhất
   if (KIEM[anim]) p.kiem = { ang: KIEM[anim][h][0], z: KIEM[anim][h][1] };
+  if (anim === "slash") {
+    const toi = DANH_TOI[f];
+    p.doi = { x: h === "right" ? toi : 0, y: h === "down" ? toi : h === "up" ? -toi : 0, cao: 0 };
+    // quay lưng: kiếm vung CAO bên đầu rồi mới hạ, không khuất sau thân (mục 106 điểm 4)
+    if (h === "up" && DANH_LEN[f]) Object.assign(p, DANH_LEN[f]);
+  }
   if (anim === "die") p.kiem = { ang: KIEM_NGA[h][f], z: "front" };
   return p;
 }
 
-/** Vệt của khung ra chiêu `f`: cột vệt cũ và độ lệch (xem `lechVet` của `ra-chieu.mjs`), khung không vệt thì `null`. */
-export const lechVet = (anim, f, dir) => lech(anim, f, dir, nacToc);
+/** Vệt của khung đánh / ra chiêu `f`: cột vệt cũ và độ lệch (xem `lechVet` của `ra-chieu.mjs`), khung không vệt thì `null`. */
+export const lechVet = (anim, f, dir) =>
+  anim === "slash"
+    ? VET_CHEM[f] === undefined
+      ? null
+      : { cu: VET_CHEM[f], x: 0, y: 0, khop: dir !== "up" }
+    : lech(anim, f, dir, nacToc);

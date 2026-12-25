@@ -35,6 +35,10 @@ import {
   VET_NIEM,
 } from "./dong-tac.mjs";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
+import { LEN_LE, vetLen } from "./fx-len.mjs";
+// @ts-expect-error mô-đun .mjs không có khai báo kiểu
+import { MU } from "./mu.mjs";
+// @ts-expect-error mô-đun .mjs không có khai báo kiểu
 import { MA_TOC_MOI } from "./dau-moi.mjs";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
 import { MA_HAI_KD, MA_OUTFIT_KD } from "./do-khoi-dau.mjs";
@@ -187,9 +191,9 @@ describe("chuyển động", () => {
 });
 
 describe("đánh, trúng đòn, ngã, đả tọa (#2833)", () => {
-  it("đánh: khung có vệt giữ ĐÚNG tay và kiếm của bộ cũ nên vệt FX-01 vẫn bám mũi kiếm", () => {
+  it("đánh xuống / ngang: khung có vệt giữ ĐÚNG tay và kiếm của bộ cũ nên vệt FX-01 vẫn bám mũi kiếm (hướng lên dùng cung mới)", () => {
     expect(Object.keys(VET_CHEM)).toHaveLength(3);
-    for (const d of DIRS)
+    for (const d of ["down", "right"])
       for (const [moi, cu] of [
         [3, 2],
         [4, 3],
@@ -363,6 +367,60 @@ describe("ra chiêu cử động cả người (QUYET_DINH_M3 mục 106 điểm 
           for (let y = 0; y < o.h; y++)
             expect(o.alpha(0, y) + o.alpha(o.w - 1, y), `${a} ${d} ${f}`).toBe(0);
         }
+    }
+  });
+});
+
+describe("chém lên, quét lên: vệt nằm trọn trước mặt, phía trên đầu (QUYET_DINH_M3 mục 106 điểm 4)", () => {
+  const DON = [
+    ["slash", "slash", VET_CHEM],
+    ["cast_sweep", "cast_sweep", VET_NIEM],
+    ["cast_sweep_cao", "cast_sweep", VET_NIEM],
+  ] as [string, string, Record<string, number>][];
+  /** Điểm vệt theo toạ độ khung thân. */
+  const diem = (a: string, goc: string, f: number, cu: number) => {
+    const fx = vetLen(S, goc, cu, khop(a, "up", f).headAnchor);
+    expect(fx.cat, `${a} ${f} bị ô cắt`).toBe(0);
+    const ra: [number, number][] = [];
+    for (let y = 0; y < fx.h; y++)
+      for (let x = 0; x < fx.w; x++)
+        if (fx.tone[y * fx.w + x] >= 0) ra.push([x - LEN_LE[0], y - LEN_LE[1]]);
+    return ra;
+  };
+  it("không điểm vệt nào chạm đầu, tóc, mũ: mọi kiểu tóc, mọi mũ, hai giới", () => {
+    const looks = [
+      ...[...MA_TOC, ...MA_TOC_MOI].map((toc) => ({ toc: Number(toc) })),
+      ...Object.keys(MU).map((mu) => ({ mu })),
+    ];
+    for (const [a, goc, vet] of DON)
+      for (const [f, cu] of Object.entries(vet)) {
+        const vetDiem = diem(a, goc, Number(f), cu);
+        for (const g of ["nam", "nu"])
+          for (const l of looks) {
+            const look = { ...LOOKS[g], ...l, kiem: null };
+            const than = composeFrame(S, look, "up", a, Number(f), tuThe(a, Number(f), "up"));
+            const cham = vetDiem.filter(([x, y]) => than.inside(x, y) && than.alpha(x, y));
+            expect(cham.length, `${a} ${f} ${g} ${JSON.stringify(l)}`).toBe(0);
+          }
+      }
+  });
+  it("đủ rộng để thấy trọn: khung đỉnh đòn trùm quá hai bên đầu, phần lớn cao hơn đỉnh búi tóc, có chỗ sáng nhất", () => {
+    for (const [a, goc, vet] of DON) {
+      const v = diem(a, goc, 4, vet[4]!);
+      const { x, y } = khop(a, "up", 4).headAnchor;
+      expect(Math.min(...v.map((p) => p[0])), a).toBeLessThan(x - 14);
+      expect(Math.max(...v.map((p) => p[0])), a).toBeGreaterThan(x + 12);
+      expect(v.filter((p) => p[1] < y - 11).length / v.length, a).toBeGreaterThan(0.45);
+      expect(v.length, a).toBeGreaterThan(130);
+      expect(Array.from(vetLen(S, goc, vet[4], { x, y }).tone)).toContain(0);
+    }
+  });
+  it("kiếm giơ bên đầu khi chém lên: lưỡi vẽ trên thân, mũi cao hơn vai, không nằm sau tóc", () => {
+    for (const f of [3, 4]) {
+      const J = khop("slash", "up", f);
+      expect(J.weapon.ang, `khung ${f}`).toBe(6);
+      expect(J.weapon.x - J.headAnchor.x, `khung ${f}`).toBeGreaterThanOrEqual(8);
+      expect(J.weapon.y, `khung ${f}`).toBeLessThan(J.shC.y);
     }
   });
 });

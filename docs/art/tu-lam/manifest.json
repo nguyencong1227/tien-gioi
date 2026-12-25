@@ -23029,7 +23029,7 @@
       "hien_tai": {
         "anh": "NV-09/hien-tai.png",
         "chu_thich": "nhân vật lớp đang có, 5 khung mỗi hướng: không có nhịp lấy đà và ghì lại, vạt áo đứng yên",
-        "co_goc": [60, 72],
+        "co_goc": [92, 104],
         "so_khung": 30,
         "dong_tac": [
           {
@@ -23075,8 +23075,8 @@
           "chu": "T",
           "ten": "động tác mới",
           "anh": "NV-09/T.png",
-          "chu_thich": "khung 40x52, 7 khung mỗi hướng (trái = lật phải): nhún lấy đà, vung kiếm, bổ, quá đà, ghì lại rồi thu; tóc và vạt áo văng theo đòn; vệt kiếm là FX-01 đã duyệt",
-          "co_goc": [60, 72],
+          "chu_thich": "khung 40x52, 7 khung mỗi hướng (trái = lật phải): nhún lấy đà, vung kiếm, bổ, quá đà, ghì lại rồi thu, cả người chồm theo; chém lên: vệt nằm trọn phía trên đầu",
+          "co_goc": [92, 104],
           "so_khung": 42,
           "dong_tac": [
             {
@@ -23657,7 +23657,7 @@
           "chu": "T",
           "ten": "động tác mới",
           "anh": "NV-15/T.png",
-          "chu_thich": "khung 40x52, 10 khung mỗi hướng (trái = lật phải): xuống tấn rộng, vặn hẳn người về bên kiếm rồi dồn trọng tâm quét sang bên kia, vạt áo xoè theo",
+          "chu_thich": "khung 40x52, 10 khung mỗi hướng (trái = lật phải): xuống tấn rộng, vặn hẳn người về bên kiếm rồi dồn trọng tâm quét sang bên kia, vạt áo xoè theo; quét lên: vệt nằm trọn phía trên đầu",
           "co_goc": [112, 102],
           "so_khung": 60,
           "dong_tac": [

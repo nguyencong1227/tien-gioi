@@ -10,9 +10,10 @@ import { gocCua } from "./ra-chieu.mjs";
 import { glowFx } from "./fx-glow.mjs";
 import { slamFx } from "./fx-slam.mjs";
 import { FX_KHUNG, fxLe, fxLeY, paintFx, slashFx } from "./fx-slash.mjs";
+import { LEN_LE, vetLen } from "./fx-len.mjs";
 import { sweepFx } from "./fx-sweep.mjs";
 import { thrustFx } from "./fx-thrust.mjs";
-import { pose, SIZES } from "./rig.mjs";
+import { pose, SIZES, skeleton } from "./rig.mjs";
 import { Surface } from "./surface.mjs";
 
 /** Mỗi động tác một thẻ (trang duyệt nhận tối đa 64 khung mỗi dải). `cu` = [số khung, ms] của bộ đang có (`pose()` của `rig.mjs`). */
@@ -44,7 +45,7 @@ export const THE = {
     ten: "đánh thường",
     cu: [5, 50],
     chu_thich:
-      "nhún lấy đà, vung kiếm, bổ, quá đà, ghì lại rồi thu; tóc và vạt áo văng theo đòn; vệt kiếm là FX-01 đã duyệt",
+      "nhún lấy đà, vung kiếm, bổ, quá đà, ghì lại rồi thu, cả người chồm theo; chém lên: vệt nằm trọn phía trên đầu",
     chu_thich_cu: "không có nhịp lấy đà và ghì lại, vạt áo đứng yên",
   },
   hurt: {
@@ -90,7 +91,7 @@ export const THE = {
     ten: "ra chiêu: quét ngang",
     cu: [4, 83],
     chu_thich:
-      "xuống tấn rộng, vặn hẳn người về bên kiếm rồi dồn trọng tâm quét sang bên kia, vạt áo xoè theo",
+      "xuống tấn rộng, vặn hẳn người về bên kiếm rồi dồn trọng tâm quét sang bên kia, vạt áo xoè theo; quét lên: vệt nằm trọn phía trên đầu",
     chu_thich_cu: "chỉ tay nhúc nhích, thân đứng thẳng",
   },
   cast_raise: {
@@ -157,6 +158,7 @@ for (const a of NIEM) Object.assign(VET[a], { moi: VET_NIEM, cu: Object.values(V
 for (const a of NIEM_CAO) VET[a] = VET[gocCua(a)];
 /** Lề [ngang, trên, dưới] của ô dải ra chiêu quanh khung thân: đủ chỗ cho bước lao, nhảy và vệt. */
 export const LE_CHIEU = Object.fromEntries([
+  ["slash", [26, 30, 22]],
   ...NIEM.map((a) => [a, [36, 24, 26]]),
   ...NIEM_CAO.map((a) => [a, [46, 40, 36]]),
 ]);
@@ -201,6 +203,12 @@ function oChieu(gioi, a, f, dir, cu = false) {
   const [x, y] = [le + d.x, tren + d.y - d.cao];
   o.blit(composeFrame(S, LOOKS[gioi], huong, goc, f, P), x, y);
   const v = cu ? { cu: VET[a].cu.includes(f) ? f : undefined, x: 0, y: 0 } : lechVet(a, f, dir);
+  // chém và quét khi quay lưng: cung mới nằm trọn phía trên đầu
+  if (!cu && dir === "up" && v && (goc === "slash" || goc === "cast_sweep")) {
+    const { headAnchor } = skeleton(S, gioi, dir, goc, f, P);
+    const fx = vetLen(S, goc, v.cu, headAnchor);
+    return o.blit(paintFx(fx, MAU_VET), x - LEN_LE[0], y - LEN_LE[1]);
+  }
   if (v?.cu !== undefined)
     o.blit(paintFx(VET[a].ve(dir, v.cu), MAU_VET), x + v.x - fxLe(S), y + v.y - fxLeY(S));
   return o;
