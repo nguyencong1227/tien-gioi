@@ -75,6 +75,11 @@ const CASES = [
   ["lai_buon_han", "NPC-11"],
   ["tho_ren_han", "NPC-12"],
   ["cao_thi", "NPC-04"],
+  ["tho_ren_tuyet_dao", "NPC-16"],
+  ["quan_uy_tuyet_dao", "NPC-17"],
+  ["lai_buon_tuyet_dao", "NPC-18"],
+  ["do_thap_tam_nuong", "NPC-19"],
+  ["doan_moc_thu", "NPC-20"],
 ] as const;
 
 let img: Record<string, Img>;
@@ -98,6 +103,26 @@ beforeAll(async () => {
 
 const cu = (id: string) => img[`npc-cu-${id}`]!;
 const moi = (id: string) => img[`npc-moi-${id}`]!;
+/** Băm phần NHÌN THẤY: điểm alpha 0 bỏ RGB (atlas xoá RGB của điểm trong suốt, vd lòng vòng tóc của Cầm Tú). */
+const shaHien = (p: Img) => {
+  const data = p.data.slice();
+  for (let i = 0; i < data.length; i += 4) if (data[i + 3] === 0) data.fill(0, i, i + 3);
+  return sha({ ...p, data });
+};
+/** Khung `npc-<id>` cắt từ chính `atlas.png` của game. */
+function khungAtlas(id: string): Img {
+  const atlas = JSON.parse(fs.readFileSync(path.join(ASSETS, "atlas.json"), "utf-8")) as {
+    frames: Record<string, { frame: { x: number; y: number; w: number; h: number } }>;
+  };
+  const sheet = decode(fs.readFileSync(path.join(ASSETS, "atlas.png")));
+  const f = atlas.frames[`npc-${id}`]!.frame;
+  const data = new Uint8Array(f.w * f.h * 4);
+  for (let y = 0; y < f.h; y++) {
+    const src = ((f.y + y) * sheet.w + f.x) * 4;
+    data.set(sheet.data.subarray(src, src + f.w * 4), y * f.w * 4);
+  }
+  return { w: f.w, h: f.h, data };
+}
 function tones(p: Img): number {
   const s = new Set<number>();
   for (let y = 0; y < p.h; y++)
@@ -140,19 +165,9 @@ describe("NPC tự làm: khung chung", () => {
   });
 
   it.each(CASES)(
-    "%s: ĐÃ thay hình thật (người dùng duyệt, QUYET_DINH_M3 mục 81): khung `npc-<id>` trong atlas.png là bản TỰ LÀM",
+    "%s: ĐÃ thay hình thật (người dùng duyệt ở `DUYET_DO_HOA.json`): khung `npc-<id>` trong atlas.png là bản TỰ LÀM",
     (id) => {
-      const atlas = JSON.parse(fs.readFileSync(path.join(ASSETS, "atlas.json"), "utf-8")) as {
-        frames: Record<string, { frame: { x: number; y: number; w: number; h: number } }>;
-      };
-      const sheet = decode(fs.readFileSync(path.join(ASSETS, "atlas.png")));
-      const f = atlas.frames[`npc-${id}`]!.frame;
-      const data = new Uint8Array(f.w * f.h * 4);
-      for (let y = 0; y < f.h; y++) {
-        const src = ((f.y + y) * sheet.w + f.x) * 4;
-        data.set(sheet.data.subarray(src, src + f.w * 4), y * f.w * 4);
-      }
-      const cut = { w: f.w, h: f.h, data };
+      const cut = khungAtlas(id);
       expect(sha(cut)).toBe(sha(moi(id)));
       expect(sha(cut)).not.toBe(sha(cu(id)));
       const build = /function buildAtlas\(\) \{[\s\S]*?\n\}\n/.exec(SCRIPT_TEXT);
@@ -623,11 +638,6 @@ describe("NPC ở trang duyệt (docs/art/tu-lam)", () => {
 
 /** NPC tự làm CHỜ DUYỆT (`NPC_TU_LAM_CHO`, lô 1 của 137 mã GIU, mục 89, #2378): chỉ ở trang duyệt, atlas game vẫn là hình cũ. */
 const CHO_CASES = [
-  ["tho_ren_tuyet_dao", "NPC-16"],
-  ["quan_uy_tuyet_dao", "NPC-17"],
-  ["lai_buon_tuyet_dao", "NPC-18"],
-  ["do_thap_tam_nuong", "NPC-19"],
-  ["doan_moc_thu", "NPC-20"],
   ["lac_thanh_son", "NPC-21"],
   ["do_uy_uy_van", "NPC-22"],
   ["dam_ba", "NPC-23"],
@@ -687,17 +697,7 @@ describe("NPC tự làm CHỜ DUYỆT (NPC_TU_LAM_CHO): trang duyệt có, game 
   it.each(CHO_CASES)(
     "%s: CHƯA vào game: khung `npc-<id>` trong atlas.png vẫn là hình đang dùng (người dùng chưa tick T)",
     (id) => {
-      const atlas = JSON.parse(fs.readFileSync(path.join(ASSETS, "atlas.json"), "utf-8")) as {
-        frames: Record<string, { frame: { x: number; y: number; w: number; h: number } }>;
-      };
-      const sheet = decode(fs.readFileSync(path.join(ASSETS, "atlas.png")));
-      const f = atlas.frames[`npc-${id}`]!.frame;
-      const data = new Uint8Array(f.w * f.h * 4);
-      for (let y = 0; y < f.h; y++) {
-        const src = ((f.y + y) * sheet.w + f.x) * 4;
-        data.set(sheet.data.subarray(src, src + f.w * 4), y * f.w * 4);
-      }
-      const cut = { w: f.w, h: f.h, data };
+      const cut = khungAtlas(id);
       expect(sha(cut)).toBe(sha(cu(id)));
       expect(sha(cut)).not.toBe(sha(moi(id)));
     },
@@ -896,7 +896,7 @@ const NGOAI_TRANG_CASES = [
   ["cam_tu_guong", "NT-02"],
 ] as const;
 
-describe("NPC ngoại trang tự làm (NPC_NGOAI_TRANG_CHO): thẻ MỚI ở trang duyệt, game chưa có", () => {
+describe("NPC ngoại trang tự làm (NPC_NGOAI_TRANG): thẻ ở trang duyệt + khung trong atlas (dữ liệu NPC nối sau, #2003)", () => {
   const dem = (id: string, hex: number, x0: number, x1: number, y0: number, y1: number) => {
     const p = moi(id);
     let n = 0;
@@ -905,9 +905,9 @@ describe("NPC ngoại trang tự làm (NPC_NGOAI_TRANG_CHO): thẻ MỚI ở tra
     return n;
   };
 
-  it("bảng NGOAI_TRANG_CASES khớp NPC_NGOAI_TRANG_CHO, không trùng id với hai bảng NPC tự làm khác", () => {
-    const block = /const NPC_NGOAI_TRANG_CHO = \{([\s\S]*?)\n\};/.exec(SCRIPT_TEXT);
-    expect(block, "không thấy NPC_NGOAI_TRANG_CHO").not.toBeNull();
+  it("bảng NGOAI_TRANG_CASES khớp NPC_NGOAI_TRANG, không trùng id với hai bảng NPC tự làm khác", () => {
+    const block = /const NPC_NGOAI_TRANG = \{([\s\S]*?)\n\};/.exec(SCRIPT_TEXT);
+    expect(block, "không thấy NPC_NGOAI_TRANG").not.toBeNull();
     const ids = [...block![1]!.matchAll(/^ {2}([a-z_]+): \{/gm)].map((m) => m[1]);
     const mas = [...block![1]!.matchAll(/ma: "([A-Z]+-\d+)"/g)].map((m) => m[1]);
     expect(ids.map((id, i) => [id, mas[i]])).toEqual(NGOAI_TRANG_CASES.map((c) => [...c]));
@@ -942,12 +942,9 @@ describe("NPC ngoại trang tự làm (NPC_NGOAI_TRANG_CHO): thẻ MỚI ở tra
   });
 
   it.each(NGOAI_TRANG_CASES)(
-    "%s: CHƯA vào game (atlas không có khung), thẻ mới khai đủ `doi_tuong` + `nhom`, tệp trong repo khớp bản sinh",
+    "%s: ĐÃ vào atlas (người dùng duyệt 25/12/2026) đúng từng điểm bản tự làm, thẻ mới khai đủ `doi_tuong` + `nhom`, tệp trong repo khớp bản sinh",
     (id, ma) => {
-      const atlas = JSON.parse(fs.readFileSync(path.join(ASSETS, "atlas.json"), "utf-8")) as {
-        frames: Record<string, unknown>;
-      };
-      expect(atlas.frames[`npc-${id}`]).toBeUndefined();
+      expect(shaHien(khungAtlas(id))).toBe(shaHien(moi(id)));
       const t = fs.readFileSync(path.join(outDir, ma, "T.png"));
       expect(sha(decode(t))).toBe(sha(moi(id)));
       expect(fs.readFileSync(path.join(REPO_TU_LAM, ma, "T.png")).equals(t)).toBe(true);
