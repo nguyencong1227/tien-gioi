@@ -322,7 +322,7 @@ function chau(k) {
   return t;
 }
 
-/** Vòng Kính Trăng 116 x 124: vành bạch ngọc khảm vàng, sứt góc trên phải, đứng trên bệ bậc; ngoài nước. */
+/** Vòng Kính Trăng 116 x 124: vành bạch ngọc khảm vàng, sứt góc trên phải, đứng trên gộp đá giữa nước. */
 const VR = 52;
 const VT = 39;
 const VY = 56;
@@ -354,33 +354,28 @@ function vong() {
       if (e < 1) c = e < 0.55 ? LAM[3] : LAM[1];
       t.px(x, y, c);
     }
-  // hai cánh mây đá ôm chân vòng
-  for (const h of [-1, 1])
-    t.khoi(
-      [
-        [cx + h * 30, 103, 9],
-        [cx + h * 41, 98, 8],
-        [cx + h * 48, 105, 7],
-        [cx + h * 20, 108, 7],
-      ],
-      (x, y, s) => NGOC[Math.min(5, 1 + Math.floor(s * 4.6))],
-      { day: 5 },
-    );
-  // bệ ba bậc
-  for (let i = 0; i < 3; i++)
-    hop(t, 14 - i * 5, 107 + i * 5, 101 + i * 5, 111 + i * 5, (x, y) => {
-      const m = y - 107 - i * 5;
-      return m === 0
-        ? NGOC[5]
-        : m === 4
-          ? NGOC[1]
-          : (x + i * 7) % 15 === 0
-            ? NGOC[1]
-            : NGOC[x < cx ? 4 : 3];
-    });
-  hop(t, cx - 13, 106, cx + 12, 121, (x, y) =>
-    (y - 106) % 3 === 0 ? 0xffffff : NGOC[(y - 106) % 3 === 1 ? 4 : 2],
-  );
+  // gộp đá nổi trên mặt nước ôm chân vòng; KHÔNG có bậc hay lối bước lên, để không ai tưởng là cửa đi được
+  for (const [x, dinh, nua, day, seed] of [
+    [cx - 40, 88, 13, 117, 61],
+    [cx + 42, 85, 12, 117, 62],
+    [cx - 24, 99, 15, 119, 63],
+    [cx + 27, 97, 15, 119, 64],
+    [cx + 2, 106, 17, 120, 65],
+    [cx - 47, 104, 9, 121, 66],
+    [cx + 48, 103, 8, 121, 67],
+    [cx - 12, 111, 13, 122, 68],
+    [cx + 17, 110, 13, 122, 69],
+  ])
+    ngon(t, x, dinh, nua, day, seed);
+  // rêu bám đỉnh đá, chân đá chìm vào nước
+  for (let x = 0; x < t.w; x++)
+    for (let y = 84; y < 124; y++) {
+      if (!t.dac(x, y)) continue;
+      const d = Math.hypot(x + 0.5 - cx, y + 0.5 - VY);
+      if (d > VR && !t.dac(x, y - 1) && bam(x >> 2, 6) > 0.35)
+        for (let j = 0; j < 2 + bam(x, 8) * 2; j++) t.px(x, y + j, REU[j ? 2 : 4]);
+      if (y > 117) t.px(x, y, tron(t.mau(x, y), LAM[1], 0.55));
+    }
   return vien(t, MUC);
 }
 /** Mặt gương trong vòng: trời đêm, trăng và biển mây; KHÔNG xoáy, để không ai tưởng là cổng đi được. 4 khung: sao nhấp nháy, mây trôi khép kín. */
