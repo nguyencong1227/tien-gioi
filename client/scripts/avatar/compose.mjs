@@ -7,6 +7,7 @@ import { CHOANG, choangLayer } from "./ao-choang.mjs";
 import { OUTFITS_KD } from "./do-khoi-dau.mjs";
 import { laCheo, matCheo, tocSauCheo, tocTruocCheo } from "./goc-cheo.mjs";
 import { haiLayer } from "./hai.mjs";
+import { giauBanChan } from "./hai-mau.mjs";
 import { kiemTile } from "./kiem.mjs";
 import { matTile } from "./mat.mjs";
 import { MU, muTile } from "./mu.mjs";
@@ -225,14 +226,20 @@ export function frameLayers(S, look, dir, anim, f, P) {
   const hy = J.headAnchor.y - T.oy;
   // `kiem: null` = tay không (thẻ duyệt y phục / hài: kiếm che mất áo)
   const wt = kiemTile(S, J.weapon.ang, look.kiem ?? undefined);
+  // `ao` (tuỳ chọn): bảng áo đưa thẳng thay cho mã `outfit` (mẫu hài kéo dài vạt)
   const parts = {
-    body: { layer: bodyLayer(S, J), x: 0, y: 0 },
+    body: {
+      layer: look.hai === "mau" ? giauBanChan(S, bodyLayer(S, J)) : bodyLayer(S, J),
+      x: 0,
+      y: 0,
+    },
     boots: { layer: haiLayer(S, J, look.hai), x: 0, y: 0 },
     outfit: {
       layer: outfitLayer(
         S,
         J,
-        OUTFITS[look.outfit] ??
+        look.ao ??
+          OUTFITS[look.outfit] ??
           OUTFITS_NT[look.outfit] ??
           OUTFITS_SHOP[look.outfit] ??
           OUTFITS_KD[look.outfit] ??
