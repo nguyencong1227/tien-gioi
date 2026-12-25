@@ -11,6 +11,18 @@
 import type Phaser from "phaser";
 import { HuPlayLimiter, isHuImmediate, planHuCast } from "./hu-fx";
 import { huBoltAt, planHuBolt, type HuBoltPlan, type HuBoltState } from "./hu-bolt";
+import { isHuChain, planHuChain } from "./hu-chain";
+import type { ChainPt } from "./ct2-fx";
+import {
+  HU_TOTEM_DEPTH_OFFSET,
+  huPersistAlpha,
+  huPersistFrame,
+  huPersistLifeEnd,
+  isHuPersist,
+  planHuPersist,
+  type HuPersistPlan,
+} from "./hu-persist";
+import type { PersistEnd, PersistWhy } from "./persist-fx";
 import { PBOLT_Y_OFFSET, type PBoltMsgClean } from "./pbolt-fx";
 import { HU_PRIO_OTHER, HU_PRIO_OWN, HU_STORE_CAP_BY_TIER, type HuTier } from "./hu-store";
 import type { HuTextures } from "./hu-textures";
@@ -21,6 +33,8 @@ export const HU_GROUND_DEPTH = -4.5;
 export const HU_PIN_MARGIN_MS = 250;
 /** Đạn HU vẽ trên thực thể cùng hàng, như đạn Graphics (`PBOLT_DEPTH_OFFSET` ở pbolt-layer). */
 export const HU_BOLT_DEPTH_OFFSET = 3;
+/** Vùng (vật bền) vẽ trên nền, dưới mọi thực thể, trên vùng báo trước đòn một bậc: BẰNG `PERSIST_GROUND_DEPTH` của `persist-layer.ts` (test canh). */
+export const HU_PERSIST_DEPTH = -3;
 /** Trần số sprite giữ trong pool (dư thì huỷ): đủ cho mười người cùng tung chiêu. */
 export const HU_POOL_MAX = 24;
 
@@ -63,6 +77,33 @@ interface Item {
   frame: number;
   /** Có = sprite của ĐẠN BAY (đường bay + khung bay / trúng theo `hu-bolt.ts`) thay vì hình tức thời */
   bolt?: HuBoltPlan;
+  /** Đoạn của CHUỖI trễ: ẩn tới `start` (`playChain`), tới giờ thì hiện và phát khung 0 */
+  pending?: boolean;
+  /** Có = sprite của VẬT BỀN (vùng / bẫy / tượng): khung theo `pha.lap`, sống tới hết `ms` hoặc `fxEnd` (`hu-persist.ts`) */
+  persist?: { id: number; plan: HuPersistPlan; ms: number; end: PersistEnd | null };
+}
+
+export interface HuChainArgs {
+  skill: string;
+  /** Các điểm đã làm sạch (`parseChainPts`): điểm 0 là người dùng, các điểm sau là mục tiêu theo thứ tự nảy */
+  pts: readonly ChainPt[];
+  mine: boolean;
+  now: number;
+}
+
+export interface HuPersistArgs {
+  skill: string;
+  /** `PersistKind` của tin (`zone` / `trap` / `totem`) */
+  kind: string;
+  /** `id` máy chủ cấp: khoá để `endPersist` / `dropPersist` tìm đúng sprite */
+  id: number;
+  x: number;
+  y: number;
+  /** Bán kính thật và tồn tại tối đa (đã kẹp ở `parsePersist`) */
+  r: number;
+  ms: number;
+  mine: boolean;
+  now: number;
 }
 
 export interface HuBoltArgs {
@@ -226,11 +267,154 @@ export class HuLayer {
   }
 
   /**
+   * Phát hình cho MỘT chuỗi sét (`fx chain`): mỗi đoạn nối hai điểm liền kề là một sprite (xoay theo đoạn, dài đúng đoạn), phát MỘT lần, đoạn `i` trễ `i * CHAIN_SEG_MS` (`hu-chain.ts`).
+   * Cả chuỗi tính MỘT hình trong cổng số lượng của người khác. `true` = đã phát (hạt hiện có VẪN phát, như hình tức thời); `false` (tờ chưa sẵn / không có hình / giảm chuyển động / đủ hình của
+   * người khác / không đoạn nào đủ dài) thì chỉ có hạt.
+   */
+  playChain(a: HuChainArgs): boolean {
+    if (this.d.reduced()) {
+      this.limited++;
+      return false;
+    }
+    const tex = this.d.textures.get(a.skill);
+    if (!tex) {
+      this.d.textures.request(a.skill, a.mine ? HU_PRIO_OWN : HU_PRIO_OTHER);
+      this.notReady++;
+      return false;
+    }
+    if (!this.d.alive(tex.key)) {
+      this.notReady++;
+      return false;
+    }
+    const plan = planHuChain({ info: tex.info, pts: a.pts, half: tex.half });
+    if (!plan) return false;
+    if (
+      !this.limiter.tryStart({
+        mine: a.mine,
+        tier: this.d.tier(),
+        reducedMotion: this.d.reduced(),
+        now: a.now,
+        durationMs: plan.totalMs,
+      })
+    ) {
+      this.limited++;
+      return false;
+    }
+    this.d.textures.pin(a.skill, plan.totalMs + HU_PIN_MARGIN_MS);
+    for (const g of plan.segs) {
+      const s = this.take(tex.key);
+      s.setPosition(g.x, g.y)
+        .setOrigin(plan.originX, plan.originY)
+        .setRotation(g.rotation)
+        .setScale(g.scaleX, g.scaleY)
+        .setDepth(g.depth)
+        .setAlpha(1)
+        .setVisible(g.delayMs <= 0)
+        .setActive(true);
+      s.setFrame(0);
+      this.active.push({
+        s,
+        key: tex.key,
+        start: a.now + g.delayMs,
+        frames: plan.frames,
+        frameMs: plan.frameMs,
+        frame: 0,
+        pending: g.delayMs > 0,
+      });
+    }
+    this.played++;
+    return true;
+  }
+
+  /**
+   * Phát hình cho MỘT vật bền (`zone` / `trap` / `totem`) vừa dựng: sprite đứng yên ở tâm / chân vật, khung theo `pha.lap` (vào, lặp, ra; bẫy: chờ rồi cảnh nổ lúc `endPersist` `pop`), tồn tại như vật (`ms`, hoặc sớm hơn nếu `endPersist`).
+   * Cùng `id` đã có sprite (tin gửi lại) thì thay. `true` = đã phát: `PersistLayer` chỉ còn vẽ vòng biên đúng bán kính thật (hỏi `persistActive`). `false` (tờ chưa sẵn / không phải hình có tờ /
+   * giảm chuyển động / đủ hình của người khác) thì mã gọi giữ hình Graphics đầy đủ hiện có. Tờ chưa nạp được xin nạp (lần dựng SAU mới có hình).
+   */
+  playPersist(a: HuPersistArgs): boolean {
+    if (!isHuPersist(a.kind)) return false;
+    if (this.d.reduced()) {
+      this.limited++;
+      return false;
+    }
+    const tex = this.d.textures.get(a.skill);
+    if (!tex) {
+      this.d.textures.request(a.skill, a.mine ? HU_PRIO_OWN : HU_PRIO_OTHER);
+      this.notReady++;
+      return false;
+    }
+    if (!this.d.alive(tex.key)) {
+      this.notReady++;
+      return false;
+    }
+    const plan = planHuPersist({ info: tex.info, kind: a.kind, r: a.r, half: tex.half });
+    if (!plan) return false;
+    this.dropPersist(a.id);
+    if (
+      !this.limiter.tryStart({
+        mine: a.mine,
+        tier: this.d.tier(),
+        reducedMotion: this.d.reduced(),
+        now: a.now,
+        durationMs: a.ms,
+      })
+    ) {
+      this.limited++;
+      return false;
+    }
+    this.d.textures.pin(a.skill, a.ms + HU_PIN_MARGIN_MS);
+    const s = this.take(tex.key);
+    s.setPosition(a.x, a.y)
+      .setOrigin(plan.originX, plan.originY)
+      .setRotation(0)
+      .setScale(plan.scale)
+      .setDepth(a.kind === "totem" ? a.y + HU_TOTEM_DEPTH_OFFSET : HU_PERSIST_DEPTH)
+      .setAlpha(0)
+      .setVisible(true)
+      .setActive(true);
+    s.setFrame(huPersistFrame(plan, 0, a.ms, null));
+    this.active.push({
+      s,
+      key: tex.key,
+      start: a.now,
+      frames: plan.frames,
+      frameMs: plan.frameMs,
+      frame: 0,
+      persist: { id: a.id, plan, ms: a.ms, end: null },
+    });
+    this.played++;
+    return true;
+  }
+
+  /** `fxEnd`: vật `id` kết thúc SỚM: `gone` thì sprite sang khung RA rồi mờ tắt như `persistAlpha`; `pop` (bẫy nổ) thì phát cảnh nổ. Không có sprite mang `id` (không có hình HU) thì bỏ qua. */
+  endPersist(id: number, why: PersistWhy, now: number): void {
+    for (const it of this.active) {
+      const p = it.persist;
+      if (!p || p.id !== id || p.end !== null) continue;
+      p.end = { at: now - it.start, why };
+      return;
+    }
+  }
+
+  /** Thả NGAY sprite của vùng `id` (vùng bị thay / tái dùng chỗ): `PersistLayer` quay về hình Graphics đầy đủ cho tới khi vùng mới được phát hình. */
+  dropPersist(id: number): void {
+    for (let i = this.active.length - 1; i >= 0; i--)
+      if (this.active[i]!.persist?.id === id) this.release(i);
+  }
+
+  /** Vùng `id` đang có sprite HU không (`PersistLayer` hỏi mỗi khung để biết chỉ cần vẽ vòng biên). */
+  persistActive(id: number): boolean {
+    for (const it of this.active) if (it.persist?.id === id) return true;
+    return false;
+  }
+
+  /**
    * Tải sẵn tờ của chiêu trên thanh kỹ năng của MÌNH (ưu tiên cao nhất, mỗi chiêu một lần mỗi bậc) để lần dùng ĐẦU TIÊN đã có hình. Hình không thuộc L2a và giảm chuyển động (không bao giờ phát)
    * thì bỏ qua, khỏi tốn băng thông. Gọi mỗi khung cũng được: chỉ lần đầu mới đụng tới kho.
    */
   prefetch(skill: string, shape: string): void {
-    if (!isHuImmediate(shape) || this.d.reduced()) return;
+    if (!(isHuImmediate(shape) || isHuPersist(shape) || isHuChain(shape)) || this.d.reduced())
+      return;
     const tier = this.d.tier();
     if (tier !== this.prefetchTier) {
       this.prefetchTier = tier;
@@ -247,6 +431,22 @@ export class HuLayer {
   update(now: number): void {
     for (let i = this.active.length - 1; i >= 0; i--) {
       const it = this.active[i]!;
+      if (it.persist) {
+        // vùng: sống tới hết `ms` / mốc kết thúc sớm (cùng công thức với `PersistLayer`), khung theo `pha.lap`, độ đục hiện dần / mờ dần như Graphics
+        const p = it.persist;
+        const elapsed = now - it.start;
+        if (elapsed >= huPersistLifeEnd(p.plan, p.ms, p.end) || !this.d.alive(it.key)) {
+          this.release(i);
+          continue;
+        }
+        it.s.setAlpha(huPersistAlpha(p.plan, p.ms, elapsed, p.end));
+        const f = huPersistFrame(p.plan, elapsed, p.ms, p.end);
+        if (f !== it.frame) {
+          it.frame = f;
+          it.s.setFrame(f);
+        }
+        continue;
+      }
       if (it.bolt) {
         const st = huBoltAt(it.bolt, now - it.start, this.boltState);
         if (st.phase === "end" || !this.d.alive(it.key)) {
@@ -259,6 +459,12 @@ export class HuLayer {
           it.s.setFrame(st.frame);
         }
         continue;
+      }
+      if (it.pending) {
+        // đoạn chuỗi nảy sau: ẩn tới giờ của nó (mất texture thì vẫn thả ở nhánh dưới)
+        if (now < it.start && this.d.alive(it.key)) continue;
+        it.pending = false;
+        it.s.setVisible(true);
       }
       const f = huFrameAt(now - it.start, it.frames, it.frameMs);
       if (f < 0 || !this.d.alive(it.key)) {

@@ -11,6 +11,7 @@ import {
   checkWorstCaseTextureMemoryByTier,
   checkAvatarMemory,
   checkHuFxMemory,
+  kyCanhBytesByTier,
   DEFAULT_HU_FX_LIMITS,
   decodedSheetBytes,
   checkBundleGzip,
@@ -30,6 +31,7 @@ import {
   calculateEffectiveFileSize,
   checkPacksBudget,
   checkPerfBudget,
+  portalBytesByTier,
 } from "./check-perf-budget.mjs";
 import { writePacksManifest } from "./build-packs.mjs";
 import { Surface } from "./avatar/surface.mjs";
@@ -579,6 +581,28 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
+  });
+
+  it("cổng theo vùng (`cong/`, #2941) KHÔNG tính là texture tĩnh; ca xấu nhất = MỘT tờ, bậc Thấp một nửa", () => {
+    const assets = path.join(import.meta.dirname, "../public/assets");
+    const names = calculateStaticTextureMemory(assets).items.map((i) => i.name);
+    expect(names.some((n) => n.startsWith(`cong${path.sep}`))).toBe(false);
+    const b = portalBytesByTier(assets);
+    expect(b.mid).toBe(832 * 112 * 4);
+    expect(b.low).toBe(b.mid! / 2);
+    expect(b.ultra).toBe(b.mid);
+    expect(portalBytesByTier(path.join(assets, "khong-co")).mid).toBe(0);
+  });
+
+  const ASSETS = path.join(import.meta.dirname, "../public/assets");
+  it("kỳ cảnh (`ky-canh/`, #2964) không tính là texture tĩnh; ca xấu nhất = tờ LỚN NHẤT, bậc Thấp 0", () => {
+    const names = calculateStaticTextureMemory(ASSETS).items.map((i) => i.name);
+    expect(names.some((n) => n.startsWith(`ky-canh${path.sep}`))).toBe(false);
+    const b = kyCanhBytesByTier(ASSETS);
+    expect(b.low).toBe(0);
+    expect(b.mid).toBeGreaterThan(500_000);
+    expect(b.high).toBe(b.mid);
+    expect(kyCanhBytesByTier(path.join(ASSETS, "khong-co")).mid).toBe(0);
   });
 
   it("tờ hình chiêu HU (`fx-hu/`, #2869) KHÔNG tính là texture tĩnh; ca xấu nhất = các tờ LỚN NHẤT nằm cùng lúc theo trần kho của từng bậc, bậc Thấp nhân 1/4", () => {
