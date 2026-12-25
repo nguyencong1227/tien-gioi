@@ -2968,6 +2968,144 @@
         }
       ]
     },
+    "KT-01": {
+      "doi_tuong": "Họ Xà: xuất hiện",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-01/T.png",
+          "chu_thich": "Đất nứt đỏ mở miệng hang, hai con mãng lửa quấn xoắn quanh chỗ trùm trồi lên rồi há miệng toẽ ra. Hiện nay lúc này không có hiệu ứng nào.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-02": {
+      "doi_tuong": "Họ Xà: chuyển pha",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-02/T.png",
+          "chu_thich": "Lột xác: vỏ cũ trong mờ rách dọc, đổ sang hai bên, lửa mới bùng từ khe, vảy bắn vòng. Hiện nay chỉ có rung khung hình và thanh máu chớp.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-03": {
+      "doi_tuong": "Họ Xà: gục",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-03/T.png",
+          "chu_thich": "Vảy rã bay lên, hồn mãng quấn nội đan đang nổi, đan nứt rồi vỡ, vảy nguội rơi. Hiện nay là 20 hạt tròn đổi màu theo loài.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-04": {
+      "doi_tuong": "Họ Giao: xuất hiện",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-04/T.png",
+          "chu_thich": "Đất hoá vực xoáy, vòng cột nước dựng thành giếng che chỗ trùm rồi đổ thành vành sóng để lộ trùm. Hiện nay lúc này không có hiệu ứng nào.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-05": {
+      "doi_tuong": "Họ Giao: chuyển pha",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-05/T.png",
+          "chu_thich": "Nghịch lân: chín vảy lớn kết vòm, lật dựng sáng gắt rồi bung ra, mây giông giáng sét. Hiện nay chỉ có rung khung hình và thanh máu chớp.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-06": {
+      "doi_tuong": "Họ Giao: gục",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-06/T.png",
+          "chu_thich": "Thân vỡ thành vũng nước, long hồn uốn khúc bay lên trời, mưa rơi gợn vũng. Hiện nay là 20 hạt tròn đổi màu theo loài.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "NEN-01": {
       "phuong_an": [
         {
