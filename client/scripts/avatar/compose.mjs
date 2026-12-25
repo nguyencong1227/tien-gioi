@@ -17,6 +17,7 @@ import { CHOANG_SHOP, OUTFITS_SHOP } from "./shop.mjs";
 import { Surface } from "./surface.mjs";
 import { tocLay, tocTruoc } from "./toc.mjs";
 import { CHOANG_TP2, MU_TP2, OUTFITS_TP2 } from "./trang-phuc-2.mjs";
+import { CHOANG_TP3, MU_TP3, OUTFITS_TP3 } from "./trang-phuc-3.mjs";
 
 /** Dải bốn sắc [sáng, gốc, tối, mực] sinh từ MỘT màu gốc (quy ước nhuộm: `docs/art/NGOAI_HINH_LOP.md`). */
 export function rampOf(hex) {
@@ -229,6 +230,7 @@ export function frameLayers(S, look, dir, anim, f, P) {
           OUTFITS_SHOP[look.outfit] ??
           OUTFITS_KD[look.outfit] ??
           OUTFITS_TP2[look.outfit] ??
+          OUTFITS_TP3[look.outfit] ??
           OUTFITS_TB[look.outfit] ??
           OUTFITS_TB2[look.outfit],
       ),
@@ -240,9 +242,14 @@ export function frameLayers(S, look, dir, anim, f, P) {
     face: { layer: matTile(S, dir, J.pose.mat, look.mat), x: hx, y: hy },
     weapon: { layer: wt, x: J.weapon.x - wt.w / 2, y: J.weapon.y - wt.h / 2 },
   };
-  if (CHOANG[look.choang] ?? CHOANG_SHOP[look.choang] ?? CHOANG_TP2[look.choang])
+  if (
+    CHOANG[look.choang] ??
+    CHOANG_SHOP[look.choang] ??
+    CHOANG_TP2[look.choang] ??
+    CHOANG_TP3[look.choang]
+  )
     parts.cloak = { layer: choangLayer(S, J, look.choang), x: 0, y: 0 };
-  if (MU[look.mu] ?? MU_TP2[look.mu]) {
+  if (MU[look.mu] ?? MU_TP2[look.mu] ?? MU_TP3[look.mu]) {
     parts.hat = { layer: muTile(S, dir, look.mu), x: hx, y: hy };
     const cat = hangCatToc(S);
     if (phuDinh(parts.hat.layer.paint(), T, cat))

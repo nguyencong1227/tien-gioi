@@ -107,8 +107,8 @@ export function daVun(m, n, t, R, cao, C, mo) {
 }
 
 const NGAY = "2026-12-25";
-/** Khai một khoảnh khắc: tên thẻ, hàm vẽ, chú thích (<= 200 ký tự). */
-export const muc = (ten, ve, chu_thich) => ({
+/** Khai một khoảnh khắc: tên thẻ, hàm vẽ, chú thích (<= 200 ký tự), lớp vẽ so với thân trùm (`truoc` | `sau` lưng). */
+export const muc = (ten, ve, chu_thich, lop = "truoc") => ({
   w: RONG,
   h: CAO,
   so_khung: 8,
@@ -117,5 +117,6 @@ export const muc = (ten, ve, chu_thich) => ({
   ngay: NGAY,
   ten,
   chu_thich,
+  lop,
   ve,
 });
