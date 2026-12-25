@@ -45,11 +45,12 @@ describe("canh nối mã: thang hào nhoáng ở WorldScene.ts", () => {
     expect(fn).toContain("emitterBudget: q.emitterBudget,");
   });
 
-  it("hình HU KHÔNG nhân cỡ thang hào nhoáng (hình chiêu giữ cỡ vì là tầm đánh thật), chỉ hạt", () => {
+  it("hình HU KHÔNG nhân cỡ thang hào nhoáng (hình chiêu giữ cỡ vì là tầm đánh thật), chỉ thêm dư ảnh", () => {
     const fn = body("private castVisuals(", "private windupWatch(");
     const hu = body("this.hu.play({", "});");
-    expect(hu).not.toMatch(/spec|scale/);
-    expect(fn.indexOf("this.hu.play({")).toBeLessThan(fn.indexOf("spectacleOf("));
+    expect(hu).not.toMatch(/spec\.co|scale/);
+    expect(hu).toContain("ghosts: spec.duAnh,");
+    expect(fn.indexOf("spectacleOf(")).toBeLessThan(fn.indexOf("this.hu.play({"));
   });
 
   it("MỌI rung màn hình đi qua `shakeCamera` (không ai gọi `cameras.main.shake(` trực tiếp): rung nhẹ không nuốt rung mạnh hơn", () => {
