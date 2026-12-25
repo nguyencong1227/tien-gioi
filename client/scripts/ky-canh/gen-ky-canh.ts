@@ -33,6 +33,8 @@ interface BanDo {
   readonly DAO: readonly Dao[];
   readonly VAT_DAT: readonly Vat[];
   readonly CAU?: readonly Cau[];
+  /** Vùng ô ẩn cây cảnh quan khi kỳ cảnh hiện: [x0, y0, x1, y1). */
+  readonly TIA_CAY?: readonly [number, number, number, number];
   /** Hình cảnh quan của chính vùng dùng lại trên đảo: tên -> khung ở `scenery.json`. */
   readonly CANH: Readonly<Record<string, string>>;
   readonly VAT: Readonly<Record<string, { khung: Tranh[]; neo: number[] }>>;
@@ -96,7 +98,7 @@ export function sinh(map: string): {
   sheet: InstanceType<typeof Surface>;
   data: KyCanhData;
 } {
-  const { DAO, VAT_DAT, CANH, VAT } = BAN_DO[map]!;
+  const { DAO, VAT_DAT, CANH, VAT, TIA_CAY } = BAN_DO[map]!;
   const pal = GROUND_PALETTES[map]!;
   const hinh: Hinh[] = [];
   for (const [ten, v] of Object.entries(VAT))
@@ -199,7 +201,14 @@ export function sinh(map: string): {
       ...(m.vong ? { vong: [px(m.vong[0]), px(m.vong[1]), m.vong[2], m.vong[3]] as const } : {}),
     });
   }
-  const data: KyCanhData = { map, w: rong, h: cao, khung: rect, vat };
+  const data: KyCanhData = {
+    map,
+    w: rong,
+    h: cao,
+    khung: rect,
+    vat,
+    ...(TIA_CAY ? { tia: TIA_CAY } : {}),
+  };
   return { png: sheet.toPNG(), json: `${JSON.stringify(data)}\n`, sheet, data };
 }
 

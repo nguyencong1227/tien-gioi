@@ -9,7 +9,7 @@ export const KY_CANH_MAPS: readonly string[] = [
   "u_hon_dien",
 ];
 /** Bản đồ người dùng ĐÃ DUYỆT kỳ cảnh: vẽ cho mọi người chơi. */
-export const KY_CANH_APPROVED: readonly string[] = [];
+export const KY_CANH_APPROVED: readonly string[] = ["kiem_trach", "trieu_khu", "u_hon_dien"];
 
 /** Có vẽ kỳ cảnh không: `?kycanh=1` xem trước, `?kycanh=0` tắt. Bậc Thấp không bao giờ (bộ nhớ hình đã sát trần). */
 export function kyCanhWanted(search: string, mapId: string, tier: Tier): boolean {
