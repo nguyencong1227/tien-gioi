@@ -60,6 +60,13 @@ function fakeScene() {
       remove: (key: string) => live.delete(key),
     },
     add: {
+      graphics: () => {
+        const g = new Proxy({} as Record<string, () => unknown>, {
+          get: (_, k) => (k === "destroy" ? () => at.delete(g) : () => g),
+        });
+        at.set(g, "nước");
+        return g;
+      },
       image: () => {
         const im = {
           setOrigin: () => im,
@@ -235,6 +242,25 @@ describe("GroundLayer", () => {
       false,
       false,
     ]);
+  });
+
+  it("nước động: bật thì có đúng một lớp nét, tắt / huỷ nền thì gỡ; nước đóng băng không có", () => {
+    const { scene, at } = fakeScene();
+    const water = () => [...at.values()].filter((v) => v === "nước").length;
+    const g = new GroundLayer(scene, map, GROUND_PALETTES.trieu_khu!);
+    g.stepWaves(0, true);
+    g.stepWaves(500, true);
+    expect(water()).toBe(1);
+    g.stepWaves(600, false);
+    expect(water()).toBe(0);
+    g.stepWaves(700, true);
+    g.destroy();
+    expect(water()).toBe(0);
+    const ice = new GroundLayer(scene, map, GROUND_PALETTES.han_van!);
+    expect(GROUND_PALETTES.han_van!.ice).toBe(true);
+    ice.stepWaves(0, true);
+    expect(water()).toBe(0);
+    vi.unstubAllGlobals();
   });
 
   it("bảng màu mọi vùng: id có thật, nước khác hẳn cát để người chơi thấy chỗ bị chặn", () => {

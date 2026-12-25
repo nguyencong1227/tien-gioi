@@ -144,7 +144,7 @@ import {
   privateTilesetUrl,
   tilesetKeyFor,
 } from "../gfx/private-tileset";
-import { groundHalf, groundIdOf, groundWanted } from "../gfx/ground/ground-gate";
+import { groundHalf, groundIdOf, groundWanted, wavesWanted } from "../gfx/ground/ground-gate";
 import type { GroundLayer } from "../gfx/ground/ground-layer";
 import { arenaSceneryCatalog, buildsVisualInPlace, visualFromTiles } from "../gfx/arena-visual";
 import { planTileTint, styleIdFor, styleKeyOf, styleOf } from "../gfx/map-style";
@@ -4112,6 +4112,7 @@ export class WorldScene extends Phaser.Scene {
     this.stepOcclusion(deltaMs);
     this.stepScenery();
     this.ground?.step();
+    this.ground?.stepWaves(this.time.now, wavesWanted(window.location.search, getQuality()));
     this.syncBossBar(this.time.now);
     this.tickAutoTarget();
     this.syncShield();

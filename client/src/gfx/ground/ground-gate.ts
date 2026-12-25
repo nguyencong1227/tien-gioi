@@ -18,6 +18,16 @@ export function groundWanted(search: string, artId: string): boolean {
   return v === "1" || (v !== "0" && GROUND_APPROVED_MAPS.includes(artId));
 }
 
+/** Người dùng đã duyệt nước động (#2886) chưa: duyệt thì đổi thành `true`. */
+export const GROUND_WAVES_APPROVED: boolean = false;
+
+/** Có vẽ nước động không: `?songbo=1` xem trước, `?songbo=0` tắt; bậc Thấp và tuỳ chọn giảm chuyển động thì không bao giờ. */
+export function wavesWanted(search: string, q: { tier: Tier; reducedMotion: boolean }): boolean {
+  if (q.tier === "low" || q.reducedMotion) return false;
+  const v = new URLSearchParams(search).get("songbo");
+  return v === "1" || (v !== "0" && GROUND_WAVES_APPROVED);
+}
+
 /**
  * Bí cảnh (`kind: "dungeon"`) không có gói hình riêng (#2885): khi vẽ nền tự nhiên thì mượn cây / đá / ô nền của vùng này, bảng màu nền vẫn là của bí cảnh.
  * Chưa duyệt thì KHÔNG mượn gì: bí cảnh giữ nguyên lớp ô cũ.
