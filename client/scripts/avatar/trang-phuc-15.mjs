@@ -37,8 +37,8 @@ export const OUTFITS_TP15 = {
     ve: hinhVat(
       [
         "..b..b.b..b..",
-        ".bbb.bbb.bbb.",
-        "..bbbbbbbbb..",
+        ".bggbb.bbggb.",
+        ".bbgbbbbbgbb.",
         "bbbkkkkkkkbbb",
         ".bkgggggggkb.",
         "bbkgkgggkgkbb",

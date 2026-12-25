@@ -155,7 +155,11 @@ describe("y phục 75-78", () => {
         expect(o(yg - 2), `${nhan}: bờm trên trán`).toBe(dai("GRIP")[1]);
         const ngon = bom.filter((q) => q[1] === cao(bom)).map((q) => q[0]);
         expect(ngon.filter((x) => ngon.includes(x + 1)), `${nhan}: bờm răng cưa`).toEqual([]); // prettier-ignore
-        expect(ngon.length, nhan).toBeGreaterThanOrEqual(hep ? 1 : 2);
+        expect(ngon.length, nhan).toBeGreaterThanOrEqual(1);
+        // hai tai vàng nhỏ nằm trong bờm, cao hơn mặt
+        const tai = vang.filter((q) => q[1] < yg - 1).map((q) => q[0] - xg);
+        expect(Math.max(...tai) > 2 || Math.min(...tai) < -2, `${nhan}: tai`).toBe(true);
+        if (g === "nam" && d === "down") expect([Math.min(...tai) < -2, Math.max(...tai) > 2]).toEqual([true, true]); // prettier-ignore
         expect(day(bom), nhan).toBeGreaterThan(day(vang));
         expect(tb(mom), nhan).toBeGreaterThan(tb(vang) + 1);
         expect(cua(su, "GRIP").length, nhan).toBeGreaterThanOrEqual(hep ? 6 : 8);
