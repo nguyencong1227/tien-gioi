@@ -161,9 +161,11 @@ describe("kiểu tóc 77-80", () => {
         [truoc(S, m, "down_right"), truoc(S, m)],
         [dau(S, tocLay(S, "up_right", 0, m)), sau(S, m)],
       ] as const) {
-        const trang = cua(p, "WHITE");
+        // chỉ đếm sắc trắng nhất: sắc xám của viền cũng thuộc dải WHITE
+        const loi = (q: Diem[]) => q.filter((v) => v[2] === dai("WHITE")[0]);
+        const trang = loi(p);
         const ngon = (q: Diem[]) => Math.min(...q.map((v) => v[1]));
-        expect(ngon(trang), `${m}: thanh giữa còn lõi tới ngọn`).toBe(ngon(cua(thang, "WHITE")));
+        expect(ngon(trang), `${m}: thanh giữa còn lõi tới ngọn`).toBe(ngon(loi(thang)));
         const y = Math.min(...trang.map((q) => q[1])) + 4;
         const o = new Set(trang.filter((q) => q[1] === y).map((q) => q[0]));
         expect([...o].filter((x) => !o.has(x - 1)).length, `${m} hàng ${y}`).toBe(n);

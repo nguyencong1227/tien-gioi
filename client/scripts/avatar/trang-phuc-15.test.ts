@@ -144,7 +144,12 @@ describe("y phục 75-78", () => {
         const su = vay(75);
         const [vang, bom, mom] = [cua(su, "GOLD"), cua(su, "SUB"), cua(su, "WHITE")];
         expect(vang.length, nhan).toBeGreaterThanOrEqual(hep ? 24 : 32);
-        expect(cao(bom), nhan).toBeLessThanOrEqual(cao(vang.filter((q) => Math.abs(q[0] + 0.5 - K.hipC.x) < 2.5)) - 2); // prettier-ignore
+        const giuaTran = vang.filter((q) => q[0] === Math.floor(K.hipC.x));
+        for (const j of [1, 2])
+          expect(
+            bom.some((q) => q[0] === Math.floor(K.hipC.x) && q[1] === cao(giuaTran) - j),
+            `${nhan}: bờm dày trên trán`,
+          ).toBe(true); // prettier-ignore // prettier-ignore
         expect(day(bom), nhan).toBeGreaterThan(day(vang));
         expect(tb(mom), nhan).toBeGreaterThan(tb(vang) + 1);
         expect(cua(su, "GRIP").length, nhan).toBeGreaterThanOrEqual(hep ? 6 : 8);
