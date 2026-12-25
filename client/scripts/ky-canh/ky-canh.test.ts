@@ -185,6 +185,12 @@ describe("công tắc", () => {
   it("WorldScene: dựng cùng lớp hình, chạy mỗi khung, gỡ khi đổi bản đồ", () => {
     const s = fs.readFileSync(new URL("../../src/scenes/WorldScene.ts", import.meta.url), "utf8");
     expect(s).toContain("this.startKyCanh(id);");
+    // đổi bậc giữa chừng: xuống bậc Thấp thì gỡ
+    expect(s.slice(s.indexOf("onQualityChange(() => {"))).toMatch(/^[^}]*this\.syncKyCanh\(\);/);
+    const doi = s.slice(s.indexOf("private syncKyCanh()"));
+    expect(doi.slice(0, doi.indexOf("\n  }\n"))).toMatch(
+      /if \(!muon\) \{\s*this\.kyCanh\?\.destroy\(\)/,
+    );
     expect(s).toContain("this.kyCanh?.step(this.time.now, getQuality().reducedMotion);");
     const go = s.slice(s.indexOf("private destroyTiledVisual()"));
     expect(go.slice(0, go.indexOf("\n  }\n"))).toMatch(
