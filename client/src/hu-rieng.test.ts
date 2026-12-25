@@ -1708,12 +1708,24 @@ describe("LÔ 94 (#2870), sáu chiêu Luyện Khí + Trúc Cơ: nét nhận dạ
     expect(mui(2)).toBe(0);
     expect(mui(4)).toBeGreaterThan(mui(3) * 1.2);
   });
-  it("HU-99 Hàn Tỏa Câu Hồn: xích quấn thêm vòng, người trúng XANH dần từ chân lên, hồn bị kéo về phía người dùng", () => {
+  it("HU-99 Hàn Tỏa Câu Hồn: xích quấn thêm vòng, sương TRONG bò từ chân lên, hồn bị kéo về phía người dùng; không vẽ thân giả đè mục tiêu", () => {
     const xich = (k: number) => do1("HU-99", k, (c, a, x) => a > 200 && c === 0x1c4884 && x > 56).n;
     expect(xich(3)).toBeGreaterThan(xich(2) * 1.6);
-    const ao = (k: number) => do1("HU-99", k, mau(0x6c5c84, 0x4c4064)).n;
-    for (const k of [3, 4]) expect(ao(k), `khung ${k}`).toBeLessThan(ao(k - 1) * 0.8);
-    expect(ao(5)).toBe(0);
+    // màng sương trong: cao dần theo khung
+    const suong = (k: number) =>
+      do1("HU-99", k, (_c, a, x) => a > 30 && a < 160 && Math.abs(x - 80) < 8).y0;
+    expect(suong(3)).toBeLessThan(suong(2) - 8);
+    expect(suong(5)).toBeLessThan(suong(3) - 15);
+    // chỗ mục tiêu đứng (trên và giữa các vòng xích): gần như không có điểm đặc
+    for (let k = 0; k < 8; k++) {
+      const dac = do1(
+        "HU-99",
+        k,
+        (_c, a, x, y) =>
+          a > 160 && Math.abs(x - 80) < 11 && ((y > 38 && y < 56) || (y > 78 && y < 84)),
+      ).n;
+      expect(dac, `khung ${k}`).toBeLessThan(22 * 24 * 0.3);
+    }
     const hon = (k: number) => do1("HU-99", k, (c, a, _x, y) => a > 60 && c === 0xe4f6ff && y < 50);
     expect(hon(3).n).toBe(0);
     for (const k of [5, 6]) expect(hon(k).x, `khung ${k}`).toBeLessThan(hon(k - 1).x - 6);
