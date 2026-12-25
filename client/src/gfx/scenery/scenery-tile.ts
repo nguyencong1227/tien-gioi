@@ -30,6 +30,33 @@ export interface GridTile {
   y: number;
   gid: number;
   flip: boolean;
+  /** Dịch hình khỏi lưới (px của ảnh nguồn; ô vẫn thuộc đúng chỗ cũ). Không có = đứng đúng ô. */
+  dx?: number;
+  dy?: number;
+}
+
+/** Thảm / khóm cỏ dịch xa nhất chừng này px ảnh nguồn mỗi trục (nhân 2 trong thế giới). Dưới một ô: bộ vẽ lớp ô chỉ loại ô cách màn hình quá một ô. */
+export const NUDGE_MAX = 5;
+
+/**
+ * Dịch từng thảm / khóm cỏ khỏi tâm ô cho khỏi mọc thẳng hàng (mục 104 điểm 2). Tất định theo `roll`. `same(x, y, nx, ny)`: hai ô cùng loại đất; phía nào khác loại đất (nước, đường, ngoài bản đồ)
+ * thì không dịch về phía đó nên cỏ không trôi xuống nước hay ra đường. CHỈ hình: ô logic không đổi, đá KHÔNG được đưa vào đây (hình phải khớp chỗ chặn).
+ */
+export function nudgeTiles(
+  tiles: readonly GridTile[],
+  same: (x: number, y: number, nx: number, ny: number) => boolean,
+  roll: (x: number, y: number, salt: number) => number,
+): GridTile[] {
+  const pick = (r: number) => Math.floor(r * (NUDGE_MAX * 2 + 1)) - NUDGE_MAX;
+  return tiles.map((t) => {
+    const { x, y } = t;
+    let dx = pick(roll(x, y, 1));
+    let dy = pick(roll(x, y, 2));
+    if (dx !== 0 && !same(x, y, x + Math.sign(dx), y)) dx = 0;
+    if (dy !== 0 && !same(x, y, x, y + Math.sign(dy))) dy = 0;
+    if (dx !== 0 && dy !== 0 && !same(x, y, x + Math.sign(dx), y + Math.sign(dy))) dy = 0;
+    return { ...t, dx, dy };
+  });
 }
 
 export interface RockPlan {
