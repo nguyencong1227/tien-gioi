@@ -77,6 +77,21 @@ function tachBang(G, T, R, m) {
   if (rong < R * 1.7 || cao > R * 0.6) return [m];
   return [B, m.filter((p) => !la(p))];
 }
+/** Nửa phía `s` (tính từ cột giữa `c`) của mảng `m` ngắn còn `BOP_XA`: lấy mẫu ngược từng cột nên không thủng lỗ. */
+export const BOP_XA = 0.6;
+function bopXa(m, c, s) {
+  const o = new Map(m.map((p) => [p[1] * 1000 + p[0], p[2]]));
+  const ra = m.filter(([x]) => (x + 0.5 - c) * s <= 0);
+  const xa = Math.max(...m.map(([x]) => (x + 0.5 - c) * s));
+  for (const y of new Set(m.map((p) => p[1])))
+    for (let e = 0; e <= xa * BOP_XA; e++) {
+      const x = s > 0 ? Math.ceil(c - 0.5 + 1e-6) + e : Math.floor(c - 0.5 - 1e-6) - e;
+      const e0 = (x + 0.5 - c) * s;
+      const i = o.get(y * 1000 + Math.floor(c + (s * e0) / BOP_XA));
+      if (i !== undefined) ra.push([x, y, i]);
+    }
+  return ra;
+}
 /** Lưới, khăn phủ cả chỏm đầu: vân lặp lại nên giữ nguyên, chỉ đặt lên chỗ có tóc. */
 function phu(L, G, m, d0) {
   for (const [x, y, i] of m)
@@ -133,7 +148,9 @@ function chieu(L, G, T, R, lop, d0 = 0) {
     else if (truoc) x = w * C45 + Math.sqrt(Math.max(0, 1 - w * w - v * v)) * C45;
     else x = w * 0.62 - 0.35;
     const dx = Math.round((x - w) * R);
-    for (const [px, y, i] of m) {
+    // mảng rộng nằm giữa (quạt, nơ, ván miện; trừ khăn, tóc rủ dưới gáy): nửa bên XA ngắn lại, nửa gần giữ nguyên, để đầu không phẳng như nhìn thẳng
+    const bop = Math.abs(u) < 0.3 && o.rong > 1.9 && v < 0.6 ? bopXa(m, T.ox + u * R, -gan) : m;
+    for (const [px, y, i] of bop) {
       const nx = (lat ? 2 * T.ox - 1 - px : px) + dx;
       const h = headHalf(R, y + 0.5 - T.oy);
       // bên xa: phần trùng với đầu nằm khuất sau đầu
