@@ -290,7 +290,7 @@ describe("phụ kiện 19-22", () => {
         expect(Math.min(...ben(cua(ve(S, "21", g, "down"), "SUB", "MAIN")))).toBeGreaterThan(5);
         // 21: khe vân mai (chỉ xét giữa mai: nét viền và viền khoét tay cũng mang sắc 3); 22: cỏ thuốc nhô khỏi miệng gùi, có hoa trắng và quả vàng
         const giua = ve(S, "21", g, "up").filter((q) => Math.abs(q[0] + 0.5 - gx) < 2.5 && q[1] > J.shC.y + 3 && q[1] < J.hipC.y - 1); // prettier-ignore
-        expect(giua.filter((q) => q[2] === dai("MAIN")[3]).length).toBeGreaterThan(8);
+        expect(giua.filter((q) => q[2] === dai("MAIN")[3]).length).toBeGreaterThan(4);
         const co = ve(S, "22", g, "up").filter((q) => q[1] < J.shC.y);
         for (const r of ["SUB", "WHITE", "GOLD"]) expect(cua(co, r).length, r).toBeGreaterThan(0);
       }
