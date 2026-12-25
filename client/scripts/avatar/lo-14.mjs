@@ -6,7 +6,7 @@ import { canhDau, dong, dungTrenDau } from "./lo-13.mjs";
 const { LIP, MAIN, SUB, GOLD, WHITE, GRIP } = RAMP;
 
 /** Kiểu tóc có hình dựng trên đỉnh; `lung` = hình riêng khi nhìn sau lưng. */
-const kieu = (hinh, v, lung = hinh) => ({
+export const kieu = (hinh, v, lung = hinh) => ({
   bui: null,
   sau(k, dir) {
     if (dir === "up") dungTrenDau(k, dir, lung, v, 2);
