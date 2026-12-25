@@ -14,6 +14,7 @@
 // - `--trang-phuc-4` (mặc định `docs/art/ngoai-hinh/trang-phuc-4`): y phục 25-30 + mũ 13-16 + áo choàng 9-10 + hài 14-15 (`trang-phuc-4.mjs`, #2831), đã vào gói game trừ hài.
 // - `--trang-phuc-5` (mặc định `docs/art/ngoai-hinh/trang-phuc-5`): y phục 31-36 + mũ 17-20 + áo choàng 11-12 + hài 16-17 (`trang-phuc-5.mjs`, #2831), đã vào gói game trừ hài.
 // - `--trang-phuc-6` (mặc định `docs/art/ngoai-hinh/trang-phuc-6`): y phục 37-42 + mũ 21-24 + áo choàng 13-14 + hài 18-19 (`trang-phuc-6.mjs`, #2831), chưa vào gói game.
+// - `--trang-phuc-7` (mặc định `docs/art/ngoai-hinh/trang-phuc-7`): y phục 43-46 + mũ 25-27 + áo choàng 15-16 (`trang-phuc-7.mjs`, #2831), chưa vào gói game.
 // - `--tu-lam` (mặc định `docs/art/tu-lam`): thẻ `NV-05` ở trang duyệt: T = 48x64, U = 40x52 (người dùng chọn CỠ KHUNG), giữ mọi mã khác của manifest; kèm thẻ `FX-01` (vệt chém bám mũi kiếm, `fx-slash.mjs`).
 // - `--anh` (mặc định `docs/screenshots/tu-lam`): ảnh mẫu trên nền 360x640 và 1366x768 (x1 + x4).
 // - `--fx` (mặc định `docs/art/ngoai-hinh/fx`): lớp HIỆU ỨNG bám neo (#1829 M6: vệt chém bám mũi kiếm, `fx-slash.mjs`; vệt đâm `cast_thrust`, `fx-thrust.mjs`; vệt bổ xuống `cast_slam`, `fx-slam.mjs`; vệt quét ngang `cast_sweep`, `fx-sweep.mjs`; quầng ở tay `cast_raise` + `cast_channel`, `fx-glow.mjs`); thư mục RIÊNG, không thêm tệp vào `l0/<cỡ>/` (hợp đồng lớp của bộ ghép).
@@ -61,6 +62,7 @@ import { MA_CHOANG_TP3, MA_HAI_TP3, MA_MU_TP3, MA_OUTFIT_TP3 } from "./trang-phu
 import { MA_CHOANG_TP4, MA_HAI_TP4, MA_MU_TP4, MA_OUTFIT_TP4 } from "./trang-phuc-4.mjs";
 import { MA_CHOANG_TP5, MA_HAI_TP5, MA_MU_TP5, MA_OUTFIT_TP5 } from "./trang-phuc-5.mjs";
 import { MA_CHOANG_TP6, MA_HAI_TP6, MA_MU_TP6, MA_OUTFIT_TP6 } from "./trang-phuc-6.mjs";
+import { MA_CHOANG_TP7, MA_MU_TP7, MA_OUTFIT_TP7 } from "./trang-phuc-7.mjs";
 
 /** Mã ở trang duyệt + ngày vẽ. */
 export const MA = "NV-05";
@@ -435,6 +437,23 @@ export function writeTrangPhuc6(dir) {
     }
   }
 }
+/** Trang phục đợt bảy (#2831, `trang-phuc-7.mjs`): cùng dạng tờ với các ô đang có; thư mục RIÊNG `trang-phuc-7/<cỡ>/`, CHƯA vào gói game. */
+export function writeTrangPhuc7(dir) {
+  for (const S of Object.values(SIZES)) {
+    const d = path.join(dir, S.id);
+    for (const m of MA_MU_TP7)
+      write(path.join(d, `hat-${m}.png`), tileSheet(S, 1, (dr) => muTile(S, dr, m)).toPNG());
+    for (const g of GENDERS) {
+      const ghi = (ten, lop, look) =>
+        write(
+          path.join(d, `${ten}-${g}.png`),
+          bodySheet(S, g, lop, { ...LOOKS[g], ...look }).toPNG(),
+        );
+      for (const m of MA_OUTFIT_TP7) ghi(`outfit-${m}`, "outfit", { outfit: m });
+      for (const m of MA_CHOANG_TP7) ghi(`cloak-${m}`, "cloak", { choang: m });
+    }
+  }
+}
 function ghiToc(d, S, m) {
   write(
     path.join(d, `hair-${m}-back.png`),
@@ -637,6 +656,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   writeTrangPhuc4(arg("--trang-phuc-4", "docs/art/ngoai-hinh/trang-phuc-4"));
   writeTrangPhuc5(arg("--trang-phuc-5", "docs/art/ngoai-hinh/trang-phuc-5"));
   writeTrangPhuc6(arg("--trang-phuc-6", "docs/art/ngoai-hinh/trang-phuc-6"));
+  writeTrangPhuc7(arg("--trang-phuc-7", "docs/art/ngoai-hinh/trang-phuc-7"));
   writePhuKien(arg("--phu-kien", "docs/art/ngoai-hinh/phu-kien"));
   writeTuLam(arg("--tu-lam", "docs/art/tu-lam"));
   writeFxTuLam(arg("--tu-lam", "docs/art/tu-lam"));

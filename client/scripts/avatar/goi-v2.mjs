@@ -9,14 +9,14 @@ import { DONG_TAC, lechVet, tuThe } from "./dong-tac.mjs";
 import { DON_CHEO, lechCheo, vetCheo } from "./fx-cheo.mjs";
 import { LEN_LE, vetLen } from "./fx-len.mjs";
 import { FX_KHUNG, fxLe, fxLeY, paintFx } from "./fx-slash.mjs";
-import { CHEO, laCheo, matCheo, tocSauCheo, tocTruocCheo } from "./goc-cheo.mjs";
+import { CHEO, laCheo } from "./goc-cheo.mjs";
 import { kiemTile } from "./kiem.mjs";
 import { headTileSize, weaponTile, Z_CHEO, Z_ORDER } from "./layers.mjs";
 import { COT_MAT, matTile } from "./mat.mjs";
 import { gocCua, NIEM, NIEM_CAO, VET_NIEM } from "./ra-chieu.mjs";
 import { SIZES, skeleton } from "./rig.mjs";
 import { Surface } from "./surface.mjs";
-import { duaTocCheo, TOC_LECH, tocLay, tocTruoc } from "./toc.mjs";
+import { TOC_LECH, tocLay, tocTruoc } from "./toc.mjs";
 
 const S = SIZES.S;
 /** Hướng vẽ = thứ tự HÀNG của mọi tờ; ba hàng đầu trùng gói phiên bản 1. */
@@ -139,14 +139,14 @@ function toDau(cot, ve) {
   });
   return to;
 }
-/** Tóc 1 và mặt 1: món duy nhất đã có góc chéo (tóc, mặt, mũ khác: Dev I). */
+/** Tờ đầu của tóc `ma` / mặt `ma`, đủ năm hướng vẽ: mã nào có trong bảng tóc, bảng mặt cũng sinh được. */
+export const toTocSau = (ma) => toDau(TOC_LECH.length, (d, c) => tocLay(S, d, c, ma));
+export const toTocTruoc = (ma) => toDau(1, (d) => tocTruoc(S, d, ma));
+export const toMat = (ma) => toDau(COT_MAT, (d, c) => matTile(S, d, c, ma));
 export const TO_DAU = {
-  "hair-1-back": () =>
-    toDau(TOC_LECH.length, (d, c) =>
-      laCheo(d) ? duaTocCheo(S, tocSauCheo(S, d, 0), c) : tocLay(S, d, c, 1),
-    ),
-  "hair-1-front": () => toDau(1, (d) => (laCheo(d) ? tocTruocCheo(S, d) : tocTruoc(S, d, 1))),
-  "face-1": () => toDau(COT_MAT, (d, c) => (laCheo(d) ? matCheo(S, d, c) : matTile(S, d, c, 1))),
+  "hair-1-back": () => toTocSau(1),
+  "hair-1-front": () => toTocTruoc(1),
+  "face-1": () => toMat(1),
 };
 function toKiem(ma) {
   const n = weaponTile(S, 0).w;
