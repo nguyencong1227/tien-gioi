@@ -69,6 +69,7 @@ function dung(
   const pinned: [string, number][] = [];
   const alive = new Set<string>(["hu-a", "hu-a-h", "hu-b"]);
   const ready = over.ready ?? true;
+  let tier = over.tier ?? "mid";
   const tex = (id: string): HuTex => ({ id, key: over.half ? `hu-${id}-h` : `hu-${id}`, info: INFO, half: !!over.half, frameW: INFO.w, frameH: INFO.h }); // prettier-ignore
   const textures = {
     get: (id: string) => (ready && id !== "khong" ? tex(id) : undefined),
@@ -78,11 +79,11 @@ function dung(
   alive.add("hu-a").add("hu-b").add("hu-a-h");
   const layer = new HuLayer(scene as never, {
     textures: textures as never,
-    tier: () => over.tier ?? "mid",
+    tier: () => tier,
     reduced: () => over.reduced ?? false,
     alive: (k) => alive.has(k),
   });
-  return { layer, sprites, asked, pinned, alive };
+  return { layer, sprites, asked, pinned, alive, setTier: (t: typeof tier) => { tier = t; } }; // prettier-ignore
 }
 
 const cast = (over: Record<string, unknown> = {}) => ({
@@ -207,6 +208,35 @@ describe("HuLayer.play", () => {
     expect(layer.play(cast({ mine: true }))).toBe(true);
     expect(layer.stats().limited).toBe(1);
     expect(layer.play(cast({ mine: false, now: 1000 + DUR }))).toBe(true);
+  });
+});
+
+describe("HuLayer.prefetch", () => {
+  it("xin tải sẵn MỘT lần mỗi chiêu (ưu tiên của mình); gọi lại không xin thêm", () => {
+    const { layer, asked } = dung({ ready: false });
+    layer.prefetch("a", "cone");
+    layer.prefetch("a", "cone");
+    layer.prefetch("b", "self");
+    expect(asked).toEqual([["a", HU_PRIO_OWN], ["b", HU_PRIO_OWN]]); // prettier-ignore
+  });
+
+  it("hình ngoài L2a và giảm chuyển động thì không tải sẵn", () => {
+    const g = dung({ ready: false });
+    for (const shape of ["bolt", "zone", "trap", "totem", "chain", "lạ"])
+      g.layer.prefetch("a", shape);
+    expect(g.asked).toEqual([]);
+    const r = dung({ ready: false, reduced: true });
+    r.layer.prefetch("a", "cone");
+    expect(r.asked).toEqual([]);
+  });
+
+  it("đổi bậc đồ hoạ thì xin lại (kho đã dọn)", () => {
+    const { layer, asked, setTier } = dung({ ready: false });
+    layer.prefetch("a", "cone");
+    setTier("high");
+    layer.prefetch("a", "cone");
+    layer.prefetch("a", "cone");
+    expect(asked).toHaveLength(2);
   });
 });
 

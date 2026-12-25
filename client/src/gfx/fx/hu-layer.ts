@@ -78,6 +78,9 @@ export class HuLayer {
   private limited = 0;
   private notReady = 0;
   private created = 0;
+  /** Chiêu đã xin tải sẵn ở bậc `prefetchTier` (đổi bậc thì xin lại: kho đã bị dọn) */
+  private readonly prefetched = new Set<string>();
+  private prefetchTier: HuTier | null = null;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -142,6 +145,22 @@ export class HuLayer {
     });
     this.played++;
     return true;
+  }
+
+  /**
+   * Tải sẵn tờ của chiêu trên thanh kỹ năng của MÌNH (ưu tiên cao nhất, mỗi chiêu một lần mỗi bậc) để lần dùng ĐẦU TIÊN đã có hình. Hình không thuộc L2a và giảm chuyển động (không bao giờ phát)
+   * thì bỏ qua, khỏi tốn băng thông. Gọi mỗi khung cũng được: chỉ lần đầu mới đụng tới kho.
+   */
+  prefetch(skill: string, shape: string): void {
+    if (!isHuImmediate(shape) || this.d.reduced()) return;
+    const tier = this.d.tier();
+    if (tier !== this.prefetchTier) {
+      this.prefetchTier = tier;
+      this.prefetched.clear();
+    }
+    if (this.prefetched.has(skill)) return;
+    this.prefetched.add(skill);
+    this.d.textures.request(skill, HU_PRIO_OWN);
   }
 
   /** Mỗi khung: đổi khung theo giờ, thả sprite hết giờ hoặc mất texture. */

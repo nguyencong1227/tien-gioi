@@ -19,6 +19,9 @@ import { TelegraphLayer } from "../gfx/fx/telegraph-layer";
 import { PBoltLayer } from "../gfx/fx/pbolt-layer";
 import { WindupLayer, type WindupWatchResult } from "../gfx/fx/windup-layer";
 import { PersistLayer, type PersistAnchor } from "../gfx/fx/persist-layer";
+import { browserHuIoDeps, createHuTextureIo } from "../gfx/fx/hu-io";
+import { HuLayer } from "../gfx/fx/hu-layer";
+import { HuTextures } from "../gfx/fx/hu-textures";
 import { parsePersist, parsePersistEnd, persistPlan, planPersistPop } from "../gfx/fx/persist-fx";
 import { planWindup, type WindupPlan } from "../gfx/fx/windup-fx";
 import { parsePBolt, pboltEnd, pboltPlan, planPBoltEnd } from "../gfx/fx/pbolt-fx";
@@ -761,6 +764,9 @@ export class WorldScene extends Phaser.Scene {
   windups!: WindupLayer;
   /** Vật thể bền `zone` / `trap` / `totem` / `aura` (`fx` + `fxEnd`, CT11b bước 3b): vẽ theo tin máy chủ, tự tắt khi hết `ms` hoặc khi có `fxEnd` */
   persists!: PersistLayer;
+  /** Hình chiêu vẽ riêng (HU, #2869 L2a): kho tờ + lớp phát sprite; chiêu chưa có tờ vẫn chỉ phát hạt */
+  private huTex!: HuTextures;
+  private hu!: HuLayer;
   /** Số tiếng báo "đang trong vùng nguy hiểm" đã phát (script kiểm `?debug`) */
   dangerCues = 0;
   /**
@@ -1030,6 +1036,17 @@ export class WorldScene extends Phaser.Scene {
       inView: (x, y, pad) => this.inView(x, y, pad),
       anchor: (by, mine) => this.persistAnchor(by, mine),
     });
+    this.huTex = new HuTextures({
+      io: createHuTextureIo(browserHuIoDeps(this.textures, (key) => this.hu?.dropKey(key))),
+      tier: () => getQuality().tier,
+      now: () => this.time.now,
+    });
+    this.hu = new HuLayer(this, {
+      textures: this.huTex,
+      tier: () => getQuality().tier,
+      reduced: () => getQuality().reducedMotion,
+      alive: (key) => this.textures.exists(key),
+    });
     ensureShadowTexture(this);
     this.weatherPaused =
       typeof window !== "undefined" && !weatherEnabledByUrl(window.location.search);
@@ -1055,6 +1072,8 @@ export class WorldScene extends Phaser.Scene {
       this.pbolts.destroy();
       this.windups.destroy();
       this.persists.destroy();
+      this.hu.destroy();
+      this.huTex.clear();
     });
 
     // Mũi tên chỉ hướng nhiệm vụ xoay quanh người chơi
@@ -3681,6 +3700,7 @@ export class WorldScene extends Phaser.Scene {
     this.pbolts.clear();
     this.windups.clear();
     this.persists.clear();
+    this.hu.clear();
 
     for (const it of this.activeSwords) {
       it.img.setVisible(false);
@@ -3755,7 +3775,10 @@ export class WorldScene extends Phaser.Scene {
     let filled = 0;
     for (const slot of BAR_SLOTS) {
       const v = slotView(slot, this.skills, me, stunned, now);
-      if (v.def) filled++;
+      if (v.def) {
+        filled++;
+        this.hu.prefetch(v.def.id, v.def.shape); // tải sẵn tờ HU của chiêu trên thanh (mỗi chiêu một lần)
+      }
       this.skillBar.render(v, this.slotKeys[slot]);
     }
     this.skillBar.renderGroup(filled);
@@ -5773,6 +5796,7 @@ export class WorldScene extends Phaser.Scene {
     this.pbolts.update(now);
     this.windups.update(now);
     this.persists.update(now);
+    this.hu.update(now);
 
     // 1. Vệt chém (180ms)
     for (let i = this.activeSlashes.length - 1; i >= 0; i--) {
@@ -6092,6 +6116,18 @@ export class WorldScene extends Phaser.Scene {
     // Tiếng chiêu (#508 (a), tổng hợp bằng mã): của mình luôn nghe; của người khác chỉ khi trong tầm nhìn (nhỏ hơn)
     if (mine || this.inView(x, y, range + 96)) sound.cast(def.element, def.shape, mine);
     if (!this.inView(x, y, range + 96)) return;
+    // Hình chiêu vẽ riêng (HU) nếu tờ đã sẵn; hạt bên dưới VẪN phát (chưa có tờ / chưa nạp xong / giảm chuyển động thì chỉ có hạt)
+    this.hu.play({
+      skill: def.id,
+      shape: def.shape,
+      reach: def.reach,
+      x,
+      y,
+      angle,
+      range,
+      mine,
+      now: this.time.now,
+    });
     return this.playFxPoints(
       planCastFx({
         skill: def,
