@@ -59,6 +59,8 @@ import {
   type HitInput,
   type MyAttack,
 } from "../gfx/fx/combat-fx";
+import { PORTAL_ANCHOR, PORTAL_FRAME, portalPlace } from "../gfx/portal/portal-art";
+import { loadPortalSheet } from "../gfx/portal/portal-sheet";
 import { getQuality, onQualityChange } from "../gfx/quality";
 import { MonMotionTracker, monFrameName, type MonMotionDef } from "../gfx/anim/mon-motion";
 import {
@@ -627,6 +629,12 @@ function motionSeedOf(id: string): number {
   return h;
 }
 
+interface PortalView {
+  readonly p: PortalDef;
+  readonly spr: Phaser.GameObjects.Sprite;
+  readonly label: Phaser.GameObjects.Text;
+}
+
 export class WorldScene extends Phaser.Scene {
   private players = new Map<string, Entity>();
   private monsters = new Map<string, Entity>();
@@ -954,6 +962,9 @@ export class WorldScene extends Phaser.Scene {
   private weatherNextAt: number | undefined;
   private townVisuals: Phaser.GameObjects.GameObject[] = [];
   private portalVisuals: Phaser.GameObjects.GameObject[] = [];
+  /** Khoá tờ cổng đang vẽ (`gfx/portal`); rỗng = hình tròn cũ. Công khai cho kịch bản kiểm. */
+  portalArt = "";
+  private portalSeq = 0;
   private nearPortal: PortalDef | null = null;
   /** Lúc (ms, performance.now) bấm Dùng vật phẩm gần nhất: chip chế phẩm mới hiện ngay sau đó thì báo thành công (`useSuccessText`, #514) */
   private lastUseAt: number | null = null;
@@ -2366,6 +2377,7 @@ export class WorldScene extends Phaser.Scene {
     // 4. Dựng các cổng truyền tống của bản đồ
     for (const obj of this.portalVisuals) obj.destroy();
     this.portalVisuals = [];
+    const gates: PortalView[] = [];
     for (const p of this.map.portals) {
       const safeCircle = this.add
         .circle(p.x, p.y, p.safeR, 0, 0)
@@ -2395,7 +2407,9 @@ export class WorldScene extends Phaser.Scene {
         .setDepth(this.map.worldH + 1); // trên mọi cây / vật cảnh (sâu theo y): cây đứng trước cổng không che tên cổng
 
       this.portalVisuals.push(safeCircle, spr, label);
+      gates.push({ p, spr, label });
     }
+    this.startPortalArt(gates);
 
     // 5. Khởi tạo / cập nhật lại các NPC của bản đồ hiện tại
     this.spawnNpcs();
@@ -4377,9 +4391,34 @@ export class WorldScene extends Phaser.Scene {
     }
   }
 
+  /** Thay hình tròn bằng cổng của vùng khi tờ hình về tới; không có hình hay nạp lỗi thì hình tròn ở lại. */
+  private startPortalArt(gates: readonly PortalView[]) {
+    const seq = ++this.portalSeq;
+    this.portalArt = "";
+    const alive = () => seq === this.portalSeq && this.sys.isActive();
+    void loadPortalSheet(this, this.map.def.id, getQuality().tier === "low", alive)
+      .then((key) => {
+        if (!key || !alive()) return;
+        this.portalArt = key;
+        for (const { p, spr, label } of gates) {
+          const at = portalPlace(p);
+          this.tweens.killTweensOf(spr);
+          spr
+            .setAngle(0)
+            .setTexture(key, 0)
+            .setOrigin(PORTAL_ANCHOR.x / PORTAL_FRAME.w, PORTAL_ANCHOR.y / PORTAL_FRAME.h)
+            .setPosition(at.x, at.y)
+            .setDepth(at.depth);
+          if (!isReducedMotion()) spr.play(key);
+          label.setY(at.labelY);
+        }
+      })
+      .catch(() => {}); // mất mạng: giữ hình tròn
+  }
+
   /** Cổng truyền tống xoáy: đốm sáng tím trôi lên từ hai điểm quay quanh cổng (ngân sách hiệu ứng, ưu tiên 0). */
   private emitPortalSwirls() {
-    if (ui.isLowFx()) return;
+    if (ui.isLowFx() || this.portalArt) return; // tờ cổng đã có xoáy riêng, đúng màu của vùng
     const now = this.time.now;
     for (const p of this.map.portals) {
       if (!this.inView(p.x, p.y, 48)) continue;
