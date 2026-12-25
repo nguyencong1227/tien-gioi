@@ -161,6 +161,24 @@ export function readSheet(mapId, sheet, errors) {
   if (sheet.mapId !== mapId) e(`mapId ${String(sheet.mapId)} khác bản đồ ${mapId}`);
   if (!isInt(sheet.w, 1, 4096) || !isInt(sheet.h, 1, 4096)) e("w / h phải nguyên dương");
   if (!isInt(sheet.offsetY, 0, 4096)) e("offsetY phải nguyên >= 0 (cao ảnh tileset gốc)");
+  // `dai` (tuỳ chọn): `h` hàng cuối tờ (từ `tu`) nằm ở `den` của ảnh ô gốc, không nối dưới
+  const dai = sheet.dai;
+  if (
+    dai !== undefined &&
+    !(
+      isObj(dai) &&
+      isInt(dai.tu, 0, 4096) &&
+      isInt(dai.h, 1, 4096) &&
+      dai.tu + dai.h === sheet.h &&
+      isInt(dai.den, 0, 4096) &&
+      dai.den + dai.h <= sheet.offsetY
+    )
+  ) {
+    e("dai phải là { tu, den, h } với tu + h = cao tờ, den + h <= offsetY");
+    errors.push(...err);
+    return null;
+  }
+  const caoNoi = dai ? dai.tu : sheet.h; // phần tờ nối dưới ảnh ô
   if (!isObj(sheet.frames) || !isObj(sheet.kinds)) {
     e("thiếu frames / kinds");
     errors.push(...err);
@@ -193,6 +211,10 @@ export function readSheet(mapId, sheet, errors) {
       e(`khung "${name}" tràn ra ngoài tờ ${sheet.w}x${sheet.h}`);
       continue;
     }
+    if (f.y < caoNoi && f.y + f.h > caoNoi) {
+      e(`khung "${name}" vắt qua ranh giới dải (hàng ${caoNoi})`);
+      continue;
+    }
     if (
       (f.ax !== undefined && !isInt(f.ax, 0, f.w)) ||
       (f.ay !== undefined && !isInt(f.ay, 0, f.h))
@@ -210,6 +232,7 @@ export function readSheet(mapId, sheet, errors) {
         f.w === GRID_TILE &&
         f.h === GRID_TILE &&
         f.x === 1 + GRID_STEP * f.col &&
+        f.y + f.h <= caoNoi &&
         f.y + sheet.offsetY === 1 + GRID_STEP * f.row;
       if (!onGrid) {
         e(
@@ -234,7 +257,7 @@ export function readSheet(mapId, sheet, errors) {
             isInt(c.col, 0, GRID_COLS - 1) &&
             isInt(c.row, 0, 4096) &&
             1 + GRID_STEP * c.row >= sheet.offsetY &&
-            1 + GRID_STEP * c.row - sheet.offsetY + GRID_TILE <= sheet.h &&
+            1 + GRID_STEP * c.row - sheet.offsetY + GRID_TILE <= caoNoi &&
             1 + GRID_STEP * c.col + GRID_TILE <= sheet.w, // biên phải: tờ hẹp hơn 22 cột (nit của C ở #2260)
         );
       if (!ok) {
@@ -265,7 +288,12 @@ export function readSheet(mapId, sheet, errors) {
     }
     if (clash) continue;
     for (const c of taken) gridUsed.set(`${c.col},${c.row}`, name);
-    const fr = { x: f.x, y: f.y + sheet.offsetY, w: f.w, h: f.h };
+    const fr = {
+      x: f.x,
+      y: f.y < caoNoi ? f.y + sheet.offsetY : f.y - caoNoi + dai.den,
+      w: f.w,
+      h: f.h,
+    };
     if (f.ax !== undefined) fr.ax = f.ax;
     if (f.ay !== undefined) fr.ay = f.ay;
     // `cells` của #2259 đổi thành `hàng * 22 + cột` (một số mỗi ô: gói nhẹ); `buildSceneryJson` chỉ giữ cho khung của cảnh CHẶN (client chỉ vẽ ô khi mọi ô che là ô chặn)
