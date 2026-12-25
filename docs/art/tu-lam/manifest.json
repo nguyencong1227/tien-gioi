@@ -1141,6 +1141,111 @@
         }
       ]
     },
+    "CT-53": {
+      "doi_tuong": "Giao Hoàng: Hàn Triều Phúc Hải (line)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-53/T.png",
+          "chu_thich": "Giao Hoàng: Hàn Triều Phúc Hải (line): VẼ RIÊNG: chín vây lưng khổng lồ gân vàng lần lượt xé nước dựng lên rồi lặn dọc đường, hai mép rẽ sóng (vẽ nửa cỡ)",
+          "co_goc": [250, 60],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-54": {
+      "doi_tuong": "Giao Hoàng: Long Tức Phúc Hải (ring)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-54/T.png",
+          "chu_thich": "Giao Hoàng: Long Tức Phúc Hải (ring): VẼ RIÊNG: vành biển chàm dâng quanh trùm, mười bốn xoáy nước hai hàng quay ngược nhau, mắt xoáy kết hoa băng sáu cánh, sát thân trùm để trống",
+          "co_goc": [258, 258],
+          "so_khung": 5,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-55": {
+      "doi_tuong": "Giao Hoàng: Giao Long Ngâm (circleAt)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-55/T.png",
+          "chu_thich": "Giao Hoàng: Giao Long Ngâm (circleAt): VẼ RIÊNG: long châu rung, mặt nước bắn thành một vương miện mười sáu chóp nở rộng, đầu chóp đậu hạt vàng",
+          "co_goc": [204, 204],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-56": {
+      "doi_tuong": "Giao Hoàng: Cổ Lân Hộ Thể (buff)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-56/T.png",
+          "chu_thich": "Giao Hoàng: Cổ Lân Hộ Thể (buff): VẼ RIÊNG: sáu phiến cổ lân lớn viền vàng xoay quanh thân như bình phong, ánh sáng lướt qua từng phiến",
+          "co_goc": [116, 116],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-57": {
+      "doi_tuong": "Tử Sa Hạt Vương: Độc Vĩ Châm (cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-57/T.png",
+          "chu_thich": "Tử Sa Hạt Vương: Độc Vĩ Châm (cone): VẼ RIÊNG: đuôi giáp tím quật ba nhát liền (trên, dưới, giữa), kim cắm tới đâu nọc toé gai tới đó",
+          "co_goc": [154, 262],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-58": {
+      "doi_tuong": "Tử Sa Hạt Vương: Vạn Độc Phệ Tâm (rain)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-58/T.png",
+          "chu_thich": "Tử Sa Hạt Vương: Vạn Độc Phệ Tâm (rain): VẼ RIÊNG: vũng nọc loang, sáu nanh độc từ vành cong chụm vào tâm cắn lại rồi nọc vọt ra (hình của một giọt mưa)",
+          "co_goc": [114, 114],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-59": {
+      "doi_tuong": "Tử Sa Hạt Vương: Hoàng Sa Phong Bạo (pull)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-59/T.png",
+          "chu_thich": "Tử Sa Hạt Vương: Hoàng Sa Phong Bạo (pull): VẼ RIÊNG: hố cát lún, gợn cát trôi vào tâm, đôi càng bọ cạp bằng cát khép lại rồi cát nổ tung (vẽ nửa cỡ)",
+          "co_goc": [204, 204],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "DA-01": {
       "doi_tuong": "Tảng đá — Lạc Hà Trấn",
       "hien_tai": {

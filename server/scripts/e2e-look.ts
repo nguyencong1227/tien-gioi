@@ -7,8 +7,11 @@
 //       ĐỂ CÓ RĂNG: gỡ script `addScriptToEvaluateOnNewDocument` đã ghi `tg.pendingLook` ở ca [1] TRƯỚC khi tải lại, nên client KHÔNG gửi lại look
 //       (nếu để cộng dồn, client gửi lại look -> ca này chỉ kiểm cái client tự gửi, hỏng tính bền từ hồ sơ). Đọc look theo sessionId MỚI của NV1,
 //       tránh đọc nhầm thực thể cũ đang chờ nối lại. Đột biến răng: bỏ `look` khi nạp hồ sơ (`player-store.load`) -> ca [2] phải ĐỎ (đã xác nhận).
-//   [3] (lượt sau) Đổi tủ đồ lookSet -> NV2 thấy LIVE: inject server-side `soul.wardrobe.owned` một mục ngoại trang, NV1 mở bảng Ngoại trang (`?avatar=lop` + `btn-wardrobe`)
-//       áp mục -> lookSet -> NV2 thấy `Player.look` NV1 đổi KHÔNG cần reload.
+//   [3] Đổi tủ đồ lookSet -> NV2 thấy LIVE (có RĂNG): inject server-side `soul.wardrobe.owned` một mục ngoại trang (outfit_hac_phong) cho NV1, NV1 mở bảng Ngoại trang
+//       (`?avatar=lop` + `#btn-wardrobe`) chọn ô y phục áp mục code 3 -> lookSet -> server `applyLook` ghi `p.look` -> NV2 (KHÔNG reload) thấy `Player.look` NV1 đổi LIVE.
+//       ĐỘT BIẾN răng: làm `applyLook` KHÔNG ghi `p.look` (server KHÔNG áp lookSet) -> NV2 KHÔNG thấy đổi -> ca [3] ĐỎ; ca [1]/[2] KHÔNG phụ thuộc lookSet nên vẫn XANH.
+//       (Ca [3] RĂNG vào server áp lookSet: assertion `look === L3_STR` chỉ đạt nếu applyLook ghi `p.look`. ĐỘT BIẾN HÌNH THỨC ĐÃ CHẠY (l233, qua hàng đợi kiểm tra): bỏ ghi `r.p.look` -> ca [3] ĐỎ
+//       ("NV2 KHÔNG thấy Player.look đổi LIVE, thực tế null"), ca [1]/[2] vẫn XANH (biệt lập: chỉ lookSet->applyLook dùng dòng ghi p.look, ca [1]/[2] tạo/reload KHÔNG qua). nightly 5x xác nhận ca XANH với mã thật.)
 // Thoát 0 khi đạt, 1 khi sai. Không lỗi console. Không đụng `server/data/players` thật.
 //
 // Chạy: `npm run build -w client && npm run e2e:look -w server` (cần google-chrome; client/dist phải là bản build mới). MUST import launchChrome (e2e-cdp-wait.test.ts canh).
@@ -19,9 +22,15 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import express from "express";
-import { Server } from "colyseus";
+import { Server, matchMaker } from "colyseus";
 import { WebSocketTransport } from "@colyseus/ws-transport";
-import { DEFAULT_GENDER, encodeLook, defaultLook } from "@tien-gioi/shared";
+import {
+  DEFAULT_GENDER,
+  DEFAULT_MAP_ID,
+  roomNameOf,
+  encodeLook,
+  defaultLook,
+} from "@tien-gioi/shared";
 import { Tab, sleep, listenWithRetry, removeTmpDirs, killChrome } from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
 
@@ -40,6 +49,9 @@ const secretOf = (n: string) => `e2e_secret_${n.replace(/ /g, "_")}_1111111`;
 const L1 = { ...defaultLook(DEFAULT_GENDER), skin: 3 };
 const L1_STR = encodeLook(L1);
 const DEF_STR = encodeLook(defaultLook(DEFAULT_GENDER));
+/** Ngoại hình ca 3: L1 + mặc y phục `outfit_hac_phong` (code 3, ô outfit = index 5 trong LOOK_KEYS). Tính bằng hàm, KHÔNG hardcode chuỗi. */
+const L3 = { ...L1, outfit: 3 };
+const L3_STR = encodeLook(L3);
 
 async function main() {
   out("=== E2E THẬT ngoại hình: 2 tab Chrome + server Colyseus thật (?avatar=lop) ===");
@@ -124,8 +136,8 @@ async function main() {
     const findEntity = (tab: Tab, name: string) =>
       `(() => { for (const [sid, e] of window.__scene.players) if (window.__scene.state.players.get(sid)?.name === ${JSON.stringify(name)}) return { shown: e.avatarShown === true, look: e.avatarLook ?? null, anim: (e.sprite.anims.currentAnim?.key ?? "") }; return null; })()`;
 
-    // ============ [1] Tạo NV chọn ngoại hình -> NV2 thấy đúng ============
-    out("[1/2] Tạo NV1 chọn ngoại hình khác mặc định; NV2 vào cùng phòng");
+    // ============ [1/3] Tạo NV1 chọn ngoại hình -> NV2 thấy đúng ============
+    out("[1/3] Tạo NV1 chọn ngoại hình khác mặc định; NV2 vào cùng phòng");
     // Ghi lại identifier script pendingLook: ca [3] phải gỡ nó TRƯỚC khi tải lại, kẻo script cộng dồn gửi lại look
     const nv1LookScript = await login(ta, NAME_1, "127.0.0.1", L1_STR);
     // Chờ server tạo hồ sơ NV1 với look = L1 (state công khai)
@@ -166,8 +178,8 @@ async function main() {
     if (!ent2?.shown) throw new Error("NV2 KHÔNG vẽ lại entity NV1 bằng hệ ngoại hình theo lớp");
     ok("NV2 vẽ NV1 bằng hàng ghép ngoại hình theo lớp (avatarShown)");
 
-    // ============ [2] Giữ ngoại hình qua lần vào lại (NV1 reload, KHÔNG reload NV2) ============
-    out("[2/2] NV1 tải lại trang; NV2 vẫn thấy đúng (không về mặc định)");
+    // ============ [2/3] Giữ ngoại hình qua lần vào lại (NV1 reload, KHÔNG reload NV2) ============
+    out("[2/3] NV1 tải lại trang; NV2 vẫn thấy đúng (không về mặc định)");
     // Gỡ script pendingLook đã đăng ký ở ca [1]: nếu KHÔNG gỡ, `addScriptToEvaluateOnNewDocument` cộng dồn sẽ chạy LẠI
     // script cũ lúc tải lại -> client gửi lại `look: L1` (main.ts `pendingLook()`) -> ca này kiểm lại cái client tự gửi,
     // KHÔNG có răng với tính bền từ hồ sơ máy chủ. Gỡ rồi client KHÔNG gửi look -> look phải đến từ hồ sơ (resume -> loadLook).
@@ -213,6 +225,47 @@ async function main() {
     }
     if (!seenB) throw new Error("NV2 KHÔNG còn thấy ngoại hình đã chọn của NV1 sau lần vào lại");
     ok("NV2 vẫn thấy ngoại hình đã chọn của NV1 (đọc đúng sid mới, không reload NV2)");
+
+    // ============ [3/3] Đổi tủ đồ lookSet -> NV2 thấy LIVE (không reload) ============
+    out("[3/3] NV1 mặc y phục từ tủ đồ; NV2 thấy Player.look đổi LIVE (không reload)");
+    // Lấy server world THẬT (pattern e2e-pk): matchMaker tìm phòng Lạc Hà -> room.world là instance World trên server.
+    const roomId3 = (await matchMaker.query({ name: roomNameOf(DEFAULT_MAP_ID) }))[0].roomId;
+    const world3 = (matchMaker.getLocalRoomById(roomId3) as any).world;
+    // NV1 (sau reload ở ca [2]) có sessionId hiện tại; inject sở hữu `outfit_hac_phong` vào kho chân linh server-side.
+    const nv1Sid3 = (await ta.ev(`window.__scene.room.sessionId`)) as string;
+    const c3 = world3.ctrl.get(nv1Sid3);
+    if (!c3) throw new Error("Không lấy được điều khiển NV1 trên server cho ca tủ đồ");
+    c3.soul.wardrobe ??= { owned: [] };
+    if (!c3.soul.wardrobe.owned.includes("outfit_hac_phong"))
+      c3.soul.wardrobe.owned.push("outfit_hac_phong");
+    // Đẩy tủ đồ mới về client NV1 để bảng Ngoại trang hiện mục đã sở hữu (lookSet chỉ chấp nhận mục ĐÃ sở hữu).
+    const { sendWardrobe } = await import("../src/systems/look.js");
+    sendWardrobe(world3, nv1Sid3);
+    await sleep(250); // cho tin `wardrobe` tới client NV1 rồi mới mở bảng
+    // NV1 mở tủ đồ (nút hiện khi `?avatar=lop`), chọn ô y phục, mặc mục code 3 (outfit_hac_phong) -> gửi lookSet.
+    await ta.ev(`document.getElementById('btn-wardrobe').click(); 1`);
+    await ta.waitFor(`!document.getElementById('wardrobe-modal').hidden`, "tủ đồ mở");
+    await ta.waitFor(`document.querySelector('#wd-tabs [data-slot="outfit"]')`, "tab y phục");
+    await ta.ev(`document.querySelector('#wd-tabs [data-slot="outfit"]').click(); 1`);
+    await ta.waitFor(`document.querySelector('#wd-items [data-code="3"]')`, "mục y phục code 3");
+    await ta.ev(`document.querySelector('#wd-items [data-code="3"]').click(); 1`);
+    // NV2 (KHÔNG reload) chờ thấy Player.look NV1 đổi sang L3_STR (có outfit) — bằng chứng lookSet server áp LIVE.
+    let seen3: { look: string } | null = null;
+    for (const end = Date.now() + 15000; Date.now() < end;) {
+      const st = (await tb.ev(
+        `(() => { const p = window.__scene.state.players.get(${JSON.stringify(nv1Sid3)}); return p ? { look: p.look } : null; })()`,
+      )) as { look: string } | null;
+      if (st?.look === L3_STR) {
+        seen3 = st;
+        break;
+      }
+      await sleep(100);
+    }
+    if (!seen3)
+      throw new Error(
+        `NV2 KHÔNG thấy Player.look NV1 đổi LIVE sau tủ đồ (cần ${L3_STR}, thực tế ${JSON.stringify(seen3)})`,
+      );
+    ok(`NV2 thấy Player.look NV1 đổi LIVE = ${L3_STR} (lookSet server áp, KHÔNG reload NV2)`);
 
     const errors = [ta, tb]
       .filter((t): t is Tab => !!t)
