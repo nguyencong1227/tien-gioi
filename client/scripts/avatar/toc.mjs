@@ -12,6 +12,7 @@ import {
 } from "./layers.mjs";
 import { butToc, TOC_MOI } from "./dau-moi.mjs";
 import { TOC_MOI_2 } from "./dau-moi-2.mjs";
+import { TOC_LO_3 } from "./lo-3.mjs";
 
 /**
  * `dai`: đuôi tóc sau dài mấy lần bán kính đầu (tính từ tâm đầu); `rong`: nửa bề rộng ở cuối đuôi (theo bán kính); `mai`: kiểu mái trước trán;
@@ -75,7 +76,7 @@ function bac(L, x, y0, y1, d) {
 /** Phần SAU của kiểu `ma`. */
 export function tocSau(S, dir, sway = 0, ma = 1) {
   if (ma === 1) return hairBackTile(S, dir, sway);
-  const D = TOC[ma] ?? TOC_MOI[ma] ?? TOC_MOI_2[ma];
+  const D = TOC[ma] ?? TOC_MOI[ma] ?? TOC_MOI_2[ma] ?? TOC_LO_3[ma];
   const R = S.headR;
   const T = headTileSize(S);
   const L = new Layer(T.w, T.h);
@@ -296,7 +297,7 @@ function duongMai(kieu, R, u) {
 /** Phần TRƯỚC của kiểu `ma`. */
 export function tocTruoc(S, dir, ma = 1) {
   if (ma === 1) return hairFrontTile(S, dir);
-  const D = TOC[ma] ?? TOC_MOI[ma] ?? TOC_MOI_2[ma];
+  const D = TOC[ma] ?? TOC_MOI[ma] ?? TOC_MOI_2[ma] ?? TOC_LO_3[ma];
   const R = S.headR;
   const T = headTileSize(S);
   const L = new Layer(T.w, T.h);
