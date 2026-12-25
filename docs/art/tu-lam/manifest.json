@@ -31960,6 +31960,156 @@
         }
       ]
     },
+    "HM-01": {
+      "doi_tuong": "MẪU hài làm lại (nam, da nâu cổ vải ngà)",
+      "nhom": "NV",
+      "hien_tai": {
+        "anh": "HM-01/hien-tai.png",
+        "chu_thich": "bản HAI-04 bị trả về, cùng áo, cùng động tác, cùng màu"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "mẫu mới",
+          "anh": "HM-01/T.png",
+          "chu_thich": "MẪU xem trước: hai bàn chân cạnh nhau, gấu áo che cổ chân (cả áo ngắn), bước thì chân trước rõ, chân sau khuất một phần. Ưng mẫu mới nhân ra 16 đôi HAI-04..19",
+          "co_goc": [40, 52],
+          "so_khung": 58,
+          "dong_tac": [
+            {
+              "ten": "Đứng (áo ngắn)",
+              "khung": 1,
+              "ms": 400,
+              "lap": true
+            },
+            {
+              "ten": "Đi xuống (áo ngắn)",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi ngang (áo ngắn)",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi lên (áo ngắn)",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi chéo (áo ngắn)",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đứng (áo dài)",
+              "khung": 1,
+              "ms": 400,
+              "lap": true
+            },
+            {
+              "ten": "Đi xuống (áo dài)",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi ngang (áo dài)",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi chéo (áo dài)",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HM-02": {
+      "doi_tuong": "MẪU hài làm lại (nữ, lụa đỏ mận mũi thêu)",
+      "nhom": "NV",
+      "hien_tai": {
+        "anh": "HM-02/hien-tai.png",
+        "chu_thich": "bản HAI-04 bị trả về, cùng áo, cùng động tác, cùng màu"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "mẫu mới",
+          "anh": "HM-02/T.png",
+          "chu_thich": "MẪU xem trước: hai bàn chân cạnh nhau, gấu áo che cổ chân (cả áo ngắn), bước thì chân trước rõ, chân sau khuất một phần. Ưng mẫu mới nhân ra 16 đôi HAI-04..19",
+          "co_goc": [40, 52],
+          "so_khung": 58,
+          "dong_tac": [
+            {
+              "ten": "Đứng (áo ngắn)",
+              "khung": 1,
+              "ms": 400,
+              "lap": true
+            },
+            {
+              "ten": "Đi xuống (áo ngắn)",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi ngang (áo ngắn)",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi lên (áo ngắn)",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi chéo (áo ngắn)",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đứng (áo dài)",
+              "khung": 1,
+              "ms": 400,
+              "lap": true
+            },
+            {
+              "ten": "Đi xuống (áo dài)",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi ngang (áo dài)",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi chéo (áo dài)",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "YP-43": {
       "doi_tuong": "Y phục: Dung nham chiến giáp (nam)",
       "nhom": "NV",
