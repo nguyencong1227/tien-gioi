@@ -130,6 +130,19 @@ Trần RAM của cả hệ là `static.avatar.decodedMaxMb` = **32 MB** (A chố
 - **Một ngoại hình phải vừa trong kho**: tờ lớn nhất của mỗi ô (thân, hài, áo, áo choàng, tóc trước / sau, mặt, vũ khí) cộng lại <= 24 MB.
 - Nếu gói lớn lên quá trần, cảnh đông làm kho bỏ rồi nạp lại: hàng ghép chờ như lúc chưa tải xong, không lỗi; số tờ đã bỏ ở `store.stats().evicted`.
 
+**Lô 2-6 vào gói (25/12, #2986): cả gói vượt xa trần kho.** 376 tệp, giải mã **58,0 MiB** (trước 25,1). Trong đó y phục 32,2, phụ kiện 16,1, áo choàng 6,8; tóc, mặt, mũ, vũ khí cộng lại chỉ khoảng 1,1. Hình chưa có món trong `COSMETICS` thì không ai mặc được nên game chưa tốn thêm; `goi-avatar-game.test.ts` chặn ở 28 MiB cho các tờ MẶC ĐƯỢC, nên PR thêm món (#2999) sẽ đỏ nếu kho chưa thu nhỏ tờ.
+
+Tổng MiB các tờ KHÁC NHAU mà một nhóm người mặc ngẫu nhiên cần cùng lúc (60 lượt, có hạt cố định; mỗi người 70 % có áo choàng, 70 % có phụ kiện). Cột "cắt lề" là ƯỚC TÍNH từ hộp bao phần đặc của từng ô 40 x 52, chưa tính bảng vị trí ô (khoảng 1 KB mỗi tờ), chưa có mã:
+
+| Số người | Gói cũ (TB / cao nhất) | Đủ lô 2-6 (TB / cao nhất) | Đủ lô 2-6, cắt lề từng ô (TB / cao nhất) |
+| --- | --- | --- | --- |
+| 20 | 11,7 / 13,3 | 14,8 / 17,1 | 3,6 / 4,2 |
+| 30 | 14,5 / 15,8 | 20,2 / 22,9 | 5,0 / 5,7 |
+| 50 | 18,0 / 19,2 | 28,5 / 31,7 | 7,2 / 8,0 |
+| 100 | 22,3 / 23,9 | 41,2 / 45,2 | 10,4 / 11,4 |
+
+**Đề xuất cho client (B):** ở `indexed.ts`, tờ lưới khung giữ mỗi ô một hộp bao (x, y, rộng, cao, vị trí trong mảng) thay vì cả ô 40 x 52. Cả gói còn khoảng **14,6 MiB**, vừa trọn kho 24 MiB nên không phải bỏ tờ nào. Không đổi tệp hình, không đổi trần. Làm trước khi thêm món lô 2-6 và trước khi thêm góc chéo (mục 106).
+
 **Trang ghép hàng được tạo TRƯỚC (#2594).** Hàng ghép của mọi người ghép lên các trang canvas 1000 x 416 (1,66 MB mỗi trang, trần theo bậc máy: Thấp 2 / Vừa 4 / Cao 8 / Rất cao 16, ghi ở `perf-budget.json` `pagesByTier`). Tạo một canvas mới tốn ~2,5 ms thật (~15 ms khi CPU chậm 6 lần) và không chia nhỏ được, nên nếu để lúc ghép thì khung đó vượt ngân sách "ghép CPU khung lâu nhất" (<= 4 ms quy về CPU 4x). Vì vậy:
 
 - **Lúc dựng hệ (màn tải):** `AvatarController.prewarmInitialPages()` tạo sẵn `AVATAR_PREWARM_PAGES` = 4 trang đầu, kẹp bởi trần trang của bậc (Thấp 2, các bậc còn lại 4; các trang sau 4 vẫn tạo ở khung rảnh). Đông người vào cùng một lượt thì hàng chờ ghép không rỗng trong ~2 s đầu, không có khung rảnh nào để tạo trước từng trang, nên phải làm ở đây.
