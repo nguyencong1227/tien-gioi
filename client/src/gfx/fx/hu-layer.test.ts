@@ -202,6 +202,14 @@ describe("HuLayer.play", () => {
     expect(layer.stats().limited).toBe(1);
   });
 
+  it("giảm chuyển động: KHÔNG xin tải tờ chưa nạp (tải một tờ không bao giờ phát chỉ tốn băng thông), không tính notReady, tính limited (A góp ý ở #2918)", () => {
+    const g = dung({ reduced: true, ready: false });
+    expect(g.layer.play(cast())).toBe(false);
+    expect(g.layer.play(cast({ mine: false }))).toBe(false);
+    expect(g.asked).toEqual([]);
+    expect(g.layer.stats()).toMatchObject({ limited: 2, notReady: 0, played: 0 });
+  });
+
   it("dữ liệu hỏng (tầm không dương, toạ độ NaN): không phát", () => {
     const { layer, sprites } = dung();
     expect(layer.play(cast({ range: 0 }))).toBe(false);
@@ -288,6 +296,13 @@ describe("HuLayer.playBolt", () => {
     const h = dung({ info: BOLT_INFO });
     h.alive.delete("hu-a");
     expect(h.layer.playBolt(bolt())).toBe(false);
+  });
+
+  it("giảm chuyển động: playBolt KHÔNG xin tải tờ chưa nạp, tính limited", () => {
+    const g = dung({ info: BOLT_INFO, reduced: true, ready: false });
+    expect(g.layer.playBolt(bolt())).toBe(false);
+    expect(g.asked).toEqual([]);
+    expect(g.layer.stats()).toMatchObject({ limited: 1, notReady: 0, played: 0 });
   });
 
   it("giảm chuyển động: không phát; bậc Thấp: của mình luôn phát, người khác tối đa HU_OTHERS_MAX.low", () => {

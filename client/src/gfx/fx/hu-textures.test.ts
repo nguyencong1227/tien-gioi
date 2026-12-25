@@ -1,7 +1,7 @@
 // Lớp nối kho HU với bộ nhớ ảnh (#2869 L2a): manifest nạp lười, nạp tờ thành texture (nguyên / nửa độ phân giải), gỡ texture khi kho bỏ tờ, đổi bậc, lỗi mạng.
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import {
   HU_LOW_SCALE,
   HU_PRIO_OWN,
@@ -16,6 +16,7 @@ import {
   halfSize,
   huLoadedBytes,
   huTextureKey,
+  resetHuLoadSeqForTest,
   type HuTextureIo,
 } from "./hu-textures";
 
@@ -92,6 +93,9 @@ function dung(over: { tier?: HuTier; manifest?: unknown; manifestFail?: boolean 
 }
 
 describe("hu-textures", () => {
+  // bộ đếm lượt nạp ở mức mô-đun (dùng chung mọi thể hiện): đưa về 0 để các ca bên dưới đoán được khoá `hu-<id>-<n>`
+  beforeEach(() => resetHuLoadSeqForTest());
+
   it("manifest nạp LƯỜI: tạo đối tượng chưa gọi mạng; xin tờ lần đầu mới tải manifest, MỘT lần, rồi nạp tờ đã xin", async () => {
     const t = dung();
     expect(t.fetched).toEqual([]);
@@ -242,5 +246,42 @@ describe("hu-textures", () => {
       expect(t.removed, `cuTruoc=${cuTruoc}`).toEqual([cu]);
       expect(t.hu.get("a")).toMatchObject({ key: moi });
     }
+  });
+
+  it("hai thể hiện (cảnh dựng lại khi còn lượt nạp dở) KHÔNG sinh khoá trùng nhau; lượt về muộn của thể hiện cũ chỉ gỡ khoá của chính nó (A góp ý ở #2918)", async () => {
+    for (const cuTruoc of [true, false]) {
+      const cu = dung();
+      cu.hu.request("a");
+      await cu.tick();
+      const khoaCu = cu.khoaCua("a"); // thể hiện cũ: lượt nạp dở
+      // cảnh dựng lại: thể hiện MỚI cùng id, texture dùng chung một bộ nhớ ảnh (ở đây: hai cuộc đếm gỡ riêng nhưng cùng không gian khoá)
+      const moi = dung();
+      moi.hu.request("a");
+      await moi.tick();
+      const khoaMoi = moi.khoaCua("a");
+      expect(khoaMoi, `cuTruoc=${cuTruoc}`).not.toBe(khoaCu);
+      expect(khoaMoi).toMatch(/^hu-a-\d+$/);
+      if (cuTruoc) {
+        await cu.xong(khoaCu);
+        await moi.xong(khoaMoi);
+      } else {
+        await moi.xong(khoaMoi);
+        await cu.xong(khoaCu);
+      }
+      expect(moi.hu.get("a")).toMatchObject({ key: khoaMoi });
+      expect(cu.removed).not.toContain(khoaMoi);
+      expect(moi.removed).not.toContain(khoaCu);
+    }
+  });
+
+  it("bộ đếm lượt nạp tăng liên tục qua các thể hiện (không đếm lại từ 1 ở mỗi thể hiện)", async () => {
+    const x = dung();
+    x.hu.request("a");
+    await x.tick();
+    const y = dung();
+    y.hu.request("a");
+    await y.tick();
+    expect(x.khoaCua("a")).toBe("hu-a-1");
+    expect(y.khoaCua("a")).toBe("hu-a-2");
   });
 });

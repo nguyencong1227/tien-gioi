@@ -7,7 +7,7 @@
 //   - chiêu hình tức thời KHÔNG có tờ (`thanh_minh_phong_kinh`): không sprite nào, hạt vẫn phát;
 //   - đông người: 14 người khác cùng tung chiêu chỉ phát tối đa `HU_OTHERS_MAX[bậc]` hình (Thấp 2, Cao 10), phần còn lại tính `limited` và vẫn có hạt; chiêu của MÌNH sau đó vẫn phát;
 //   - bậc Thấp: kho giữ tối đa 2 tờ dù xin 3 tờ khác nhau;
-//   - giảm chuyển động (`tg_reduced_motion=1`): không sprite, `limited` tăng, hạt vẫn phát;
+//   - giảm chuyển động (`tg_reduced_motion=1`): không sprite, KHÔNG tải tờ, `limited` tăng, hạt vẫn phát;
 //   - không lỗi JS trên trang. Có thể chụp ảnh: `--shots <thư mục>`.
 // Phục vụ `client/dist` bằng máy chủ tĩnh của script: chạy `npm run build -w client` trước.
 //   node client/scripts/check-hu-fx.mjs [--shots /tmp/tg-b-shots] [--slow-frame <ms>]
@@ -350,15 +350,16 @@ try {
     `giảm chuyển động: KHÔNG sprite (played ${rm.played}, ${rm.sprites.length} sprite)`,
   );
   check(rm.admitted >= 1, `giảm chuyển động: hạt vẫn phát (nhận ${rm.admitted})`);
-  // hiện tại `play` vẫn xin tải tờ cả khi giảm chuyển động (A góp ý ở #2918, sẽ sửa ở lát 2b): chờ tải xong rồi dùng lần nữa vẫn KHÔNG phát hình, tính `limited`
-  await until(() => evalJs("Boolean(window.__scene.huTex.get('hoa_van_kiem'))"), 15000);
-  await settle();
-  const rm2 = await burst([{ skill: CONE[0], by: "me" }]);
-  check(
-    rm2.played === 0 && rm2.limited === 1 && rm2.sprites.length === 0 && rm2.admitted >= 1,
-    `giảm chuyển động, tờ đã nạp: vẫn KHÔNG sprite, tính limited, hạt vẫn phát (played ${rm2.played}, limited ${rm2.limited}, hạt ${rm2.admitted})`,
+  // giảm chuyển động KHÔNG xin tải tờ (tải một tờ không bao giờ phát chỉ tốn băng thông; A góp ý ở #2918, sửa ở L2b): kho không nạp gì, notReady không tăng, limited tính đủ
+  const rmSt = JSON.parse(
+    await evalJs(
+      "JSON.stringify({ hu: window.__scene.hu.stats(), kho: window.__scene.huTex.stats() })",
+    ),
   );
-
+  check(
+    rmSt.kho.loads === 0 && rmSt.hu.notReady === 0 && rm.limited === 1,
+    `giảm chuyển động: KHÔNG tải tờ (nạp ${rmSt.kho.loads}), notReady ${rmSt.hu.notReady}, limited ${rm.limited}`,
+  );
   check(pageErrors === 0, `không có lỗi JS trên trang (${pageErrors})`);
   ws.close();
 } catch (err) {
