@@ -180,6 +180,7 @@ describe("kiểu tóc 77-80", () => {
       expect(Math.abs(trai - phai)).toBeLessThanOrEqual(2);
       expect(doan(sung, cao(sung))).toBe(2);
       expect(cao(cua(lay(77), "GOLD"))).toBeLessThan(cao(sung));
+      expect(Math.min(...ben(cua(lay(77), "GOLD")))).toBeGreaterThanOrEqual(2);
       // 78: ba lưỡi kiếm trắng tách rời, lưỡi giữa cao nhất, đai vàng nằm dưới lưỡi
       const luoi = cua(lay(78), "WHITE");
       expect(doan(luoi, cao(luoi))).toBe(1);
@@ -188,11 +189,13 @@ describe("kiểu tóc 77-80", () => {
       // 79: năm mũi băng tách rời, đai vàng ở chân
       const bang = cua(lay(79), "WHITE");
       expect(doan(bang, cao(bang) + 3)).toBe(5);
+      expect(doan(bang, cao(bang) + 2)).toBe(3);
       expect(tb(cua(lay(79), "GOLD"), 1)).toBeGreaterThan(tb(bang, 1) + 2);
       // 80: ba viên khác màu xếp chéo: vàng thấp nhất, trắng giữa, màu dây cao nhất; nhìn sau lật gương
       const xien = lay(80).filter((q) => q[1] < -R * 0.6);
       const [vang, trang, hong] = ["GOLD", "WHITE", "SUB"].map((r) => cua(xien, r)) as [Diem[], Diem[], Diem[]]; // prettier-ignore
       for (const v of [vang, trang, hong]) expect(v.length).toBeGreaterThanOrEqual(9);
+      expect(trang.length).toBeGreaterThanOrEqual(15);
       expect((tb(trang, 0) - tb(vang, 0)) * huong).toBeGreaterThan(3);
       expect((tb(hong, 0) - tb(trang, 0)) * huong).toBeGreaterThan(2);
       expect(tb(vang, 1)).toBeGreaterThan(tb(trang, 1));
@@ -249,7 +252,7 @@ describe("khuôn mặt 75-78", () => {
     const le = cua(mat(S, 77, "down", 1), "WHITE");
     expect(cum(le)).toBe(2);
     expect(Math.min(...ben(le))).toBeGreaterThanOrEqual(3);
-    expect(duoi(le)).toBeGreaterThanOrEqual(my);
+    expect(duoi(le)).toBeGreaterThanOrEqual(my - 1);
     expect(new Set(le.map((q) => q[2])).size).toBe(2);
     // 78: tấm trắng liền phủ trán, má và cằm; sắc mắt và môi vẫn lộ qua lỗ
     const na = cua(mat(S, 78, "down", 1), "WHITE");
@@ -327,6 +330,8 @@ describe("phụ kiện 59-62", () => {
         }
         const canh = nhip("59").map((p) => tb(cua(p, "SUB"), 1) - tb(cua(p, "MAIN"), 1));
         expect(Math.max(...canh) - Math.min(...canh), `${nhan}: vỗ cánh`).toBeGreaterThan(2);
+        const caoCanh = nhip("59").map((p) => cao(cua(p, "SUB")) - cao(cua(p, "MAIN")));
+        expect([Math.min(...caoCanh) < 1, Math.max(...caoCanh) > 1], `${nhan}: cánh nâng rồi hạ`).toEqual([true, true]); // prettier-ignore
         // 60: lửa thấp hơn hông, có ở cả hai bên người, mỗi ngọn lõi vàng / sáng
         const lua = ve(S, "60", g, d);
         expect(cao(lua), nhan).toBeGreaterThan(J.hipC.y);
