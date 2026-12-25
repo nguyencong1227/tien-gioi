@@ -6521,8 +6521,102 @@ body.low-fx.in-limbo .stone-item {
 }
 
 .sheet#wardrobe-modal,
-.sheet#salon-modal {
+.sheet#salon-modal,
+.sheet#cosshop-modal {
   --sheet-w: 560px;
+}
+
+/* Hộp Tiệm Phục Sức (#2658 d): các nhóm hàng theo ô, mỗi món một dòng "tên + mô tả (bấm để mặc thử) | giá | nút Mua". Nút >= 40 px (cảm ứng); dòng đã có viền xanh bên trái (không chỉ dựa vào màu: nút ghi "Đã có"). */
+.cs-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.cs-group-title {
+  margin: 0 0 4px;
+  font-size: var(--fs-13, 13px);
+  font-weight: 700;
+  color: #e8c872;
+}
+.cs-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cs-row {
+  /* Hai tầng ở MỌI cỡ màn: tên + mô tả chiếm trọn hàng trên, giá (kèm "Thiếu N" nếu thiếu tiền) bên trái và nút bên phải ở hàng dưới; cột tên không bị nút dài bóp hẹp */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 8px;
+  padding: 2px 6px 6px 2px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  border-left: 3px solid transparent;
+}
+.cs-row.is-owned {
+  border-left-color: #3fa563;
+}
+.cs-row.is-selected {
+  outline: 2px solid #e8c872;
+  outline-offset: -2px;
+}
+.cs-pick {
+  grid-column: 1 / -1;
+  min-height: 44px;
+  min-width: 0;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  cursor: var(--con-tro-bam, pointer);
+}
+.cs-name {
+  font-weight: 700;
+}
+.cs-desc {
+  font-size: var(--fs-12);
+  opacity: 0.85;
+}
+.cs-price {
+  grid-column: 1;
+  padding-left: 8px;
+  display: flex;
+  flex-direction: column;
+  font-size: var(--fs-12);
+}
+.cs-miss {
+  color: #ffb8aa; /* chữ >= 4,5:1 trên nền hàng (cùng màu chữ ô trạng thái có hại) */
+}
+.cs-buy {
+  grid-column: 2;
+  min-width: 96px;
+  min-height: 40px;
+  padding: 0 10px;
+}
+/* Nút khoá phải KHÁC nút bật (trước đây vẫn đỏ như nút Mua): xám chìm; "Đã có" xanh ngọc như ô trạng thái có lợi. Chữ >= 4,5:1. */
+.cs-buy:disabled {
+  cursor: var(--con-tro-cam, not-allowed);
+  background: #2f2c28;
+  color: #cfc6b4;
+  border: 1px solid #4a453d;
+  box-shadow: none;
+  opacity: 1;
+}
+.cs-row.is-owned .cs-buy:disabled {
+  background: #16301f;
+  color: #aef2bf;
+  border-color: #3fa563;
 }
 
 /* Dòng "Chưa có hình lớp" của bảng Ngoại trang: KHÔNG dùng thuộc tính `hidden` (quy tắc `[hidden] { display: none !important }` ở đầu tệp làm nó không chiếm chỗ) mà lớp `is-off`.
