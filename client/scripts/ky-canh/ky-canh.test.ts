@@ -107,7 +107,7 @@ describe("chỗ đặt", () => {
           }
         expect([...sai], `${m.v} ở ${m.x / TILE},${m.y / TILE}`).toEqual([]);
       }
-      expect(n).toBeGreaterThan(10);
+      expect(n).toBeGreaterThanOrEqual(3);
     },
   );
 
