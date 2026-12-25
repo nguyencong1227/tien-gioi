@@ -2,13 +2,27 @@
 
 Định dạng theo từng bản phát hành (thẻ `vX.Y.Z`). Số `#` là PR / issue trên GitHub.
 
-## [Chưa phát hành] — sau v0.7.1
+## [Chưa phát hành] — sau v0.7.2
+
+### Người chơi
+- **Hai người mới ở Lạc Hà Trấn (K, #2003):** Thợ Tóc Cầm Tú đổi màu da, mặt, mắt, tóc, màu tóc (lần đầu miễn phí); Tống Cẩm Nhi bán mũ toả la, mũ ngọc nghi, dải lụa, mặt nạ (máy chủ đã sẵn, giao diện cửa hàng phục sức làm sau).
+- **Huy hiệu trạng thái có hình (B, UI-09, #2840):** mỗi ô trạng thái ở HUD (bỏng, độc, choáng, khiên, tăng tốc, phù, dấu...) có thêm hình 20x20 đứng trước chữ; có hại: đế vát màu son, mũi nhọn chỉ xuống; có lợi: đế tròn màu ngọc, mũi nhọn chỉ lên (nhận ra được cả khi không phân biệt màu). 32 hình: 14 trạng thái + chín phù hệ + chín dấu hệ (tám hệ ngoài Hỏa mỗi hệ một hình riêng: kiếm, lá, giọt, núi, tuyết, gió, sét, trăng). Tên, số giây và câu cho trình đọc màn hình giữ nguyên.
+
+## [0.7.2] — 25/12/2026: quái và trùm có bộ chuyển động mới, nhân vật theo lớp đẹp hơn, NPC Tuyết Đao Quan hình mới
+
+Bản phát hành theo QUYET_DINH_M3 mục 102.1 (người dùng đồng ý; giữ nguyên cờ, lỗi thì vá tiến; quy trình mục 65 / 80). Giao thức tăng 6 -> 7, tương thích ngược (`MIN_PROTOCOL_VERSION` vẫn 0: client cũ vẫn vào được); không đổi `Dockerfile` / `docker-compose.yml`. Vùng ẩn (#2663) có biến tuỳ chọn `HIDDEN_ZONE_SECRET`: bản thật KHÔNG đặt nên tính năng TẮT.
+
+- **Người chơi THẤY:** 110 loài quái và trùm có bộ chuyển động nhiều khung (bậc đồ hoạ Vừa trở lên); áo dài phủ tự nhiên, hài gọn; năm NPC ở Tuyết Đao Quan hình mới; các sửa lỗi giao diện bên dưới.
+- **Người chơi KHÔNG thấy (mặc định TẮT / chờ duyệt):** nền bản đồ tự nhiên (`?diahinh=1`), trùm thế giới theo giờ.
+- **Bản chạy thật GIỮ NGUYÊN mọi cờ** `.env.production`; chỉ đổi `TIEN_GIOI_TAG`.
+- **Bằng chứng (đo ở đầu `9df45912`; PR phát hành chỉ đổi số bản + CHANGELOG):** CI `main` trên `9df45912` xanh; Bench hằng đêm (dispatch, run `51712261713`) XANH; E2E đầy đủ (dispatch, run `51712257676`) XANH 8/8 shard; soak 100 bot 10 phút (`--m7 --boss --sect`) ĐẠT: rớt 0, 0 lỗi / 0 cảnh báo, tick p95 phòng tệ nhất TB 1,66 / max 2,05 ms, 161 B/tick (p95 211), độ trễ vòng lặp p99 44,4 ms, kiem-save 0, bảo toàn tiền tệ đạt (lượt đầu chạy lúc máy chung tải ~65 nên không đạt tick p95 13,44 ms và p99 101,8 ms; đo lại lúc tải thấp); `check:content` 15/15; `check:budget` trong ngân sách (bậc Vừa 51,4 / 80 MB).
+- **Triển khai:** `prod.sh backup` (kiểm `gzip -t`) TRƯỚC `prod.sh up 0.7.2`; kiểm `/health`, tên miền, log 5 phút.
+- **Quay lui:** ưu tiên VÁ TIẾN; lùi ảnh về `0.7.1` không trả lại dữ liệu đã bị làm sạch, chỉ `prod.sh restore` khi mất dữ liệu nặng, và báo người dùng.
 
 ### Người chơi
 - **Năm NPC ở Tuyết Đao Quan có hình mới (I, #2378, người dùng duyệt 25/12):** Đồng Lão Thiết, Ngô Cự, Chu Bách Lượng, Đỗ Thập Tam Nương và Đoan Mộc Thu vẽ lại cùng phong cách với NPC Lạc Hà. Hình của Tống Cẩm Nhi và Cầm Tú cũng đã nằm sẵn trong gói, hai người này xuất hiện khi có dữ liệu NPC (#2003).
 - **Nền bản đồ tự nhiên, bản thử ở Triều Khư (M, mục 100; chờ người dùng duyệt, game chưa đổi):** bờ nước và đường đi uốn lượn, nước nông sâu, cỏ thưa dần sang đất, đá lát mòn vỡ; không còn thấy lưới ô. Xem bằng `?diahinh=1`.
-- **Huy hiệu trạng thái có hình (B, UI-09, #2840):** mỗi ô trạng thái ở HUD (bỏng, độc, choáng, khiên, tăng tốc, phù, dấu...) có thêm hình 20x20 đứng trước chữ; có hại: đế vát màu son, mũi nhọn chỉ xuống; có lợi: đế tròn màu ngọc, mũi nhọn chỉ lên (nhận ra được cả khi không phân biệt màu). 32 hình: 14 trạng thái + chín phù hệ + chín dấu hệ (tám hệ ngoài Hỏa mỗi hệ một hình riêng: kiếm, lá, giọt, núi, tuyết, gió, sét, trăng). Tên, số giây và câu cho trình đọc màn hình giữ nguyên.
-- **73 loài quái có bộ chuyển động mới (J + I, #2824):** quái đứng thở, đi, chạy, đánh, trúng đòn, gục bằng 39 khung hình riêng, chân không trượt đất; mỗi loài còn một động tác riêng (sói tru, hổ rình rồi vồ...). Đồ hoạ bậc Thấp giữ hình cũ; trùm chưa đổi.
+- **110 loài quái và trùm có bộ chuyển động mới (J + I + M, B, #2824; người dùng duyệt 25/12, mục 100 và 102.2):** 81 quái thường và 29 trùm đứng thở, đi, chạy, đánh, trúng đòn, gục bằng 39 khung hình riêng, chân không trượt đất; mỗi loài còn một động tác riêng (sói tru, hổ rình rồi vồ...). 28 gói tải theo bản đồ, bậc Vừa tối đa 51,4 / 80 MB (không nâng trần nào). Đồ hoạ bậc Thấp giữ hình cũ.
 - **Quái họ Hồ, Xà, Hùng, Hổ, Viên hiện đúng màu của hình mới (J, #2824):** hình riêng không còn bị phủ màu nhuộm của hình mượn cũ.
 - **Chạm lệch vào viền / khe của hộp menu không còn xuyên xuống thế giới ở màn hẹp (B, #2811, nit của L ở #2739):** ở màn điện thoại (<= 669 px, dùng nút ☰) hộp menu mở ra có nền đặc nhưng chạm vào lề 3 px hay khe 4 px giữa hai nút lại lọt xuống cảnh bên dưới (chọn mục tiêu / đi tới đó) rồi menu tự đóng; nay hộp bắt chạm trọn. Hàng nút nằm ngang (màn rộng) vẫn xuyên chạm để không chặn vùng joystick (#2715).
 - **Bản đồ nhỏ nằm giữa màn hình, không còn hở dải nền bên phải (B, báo của J):** đấu trường chặn đường và các bản đồ hẹp hơn vùng nhìn (màn 1280 px hở ~114 px, màn Full HD hở ~450 px) trước đây dính mép trái; nay camera căn giữa, hai dải nền chia đều, đổi cỡ cửa sổ giữa chừng cũng tự căn lại. Bản đồ thường không đổi.
