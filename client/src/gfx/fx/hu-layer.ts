@@ -12,7 +12,7 @@ import type Phaser from "phaser";
 import { HuPlayLimiter, isHuImmediate, planHuCast } from "./hu-fx";
 import { huBoltAt, planHuBolt, type HuBoltPlan, type HuBoltState } from "./hu-bolt";
 import { PBOLT_Y_OFFSET, type PBoltMsgClean } from "./pbolt-fx";
-import { HU_PRIO_OTHER, HU_PRIO_OWN, type HuTier } from "./hu-store";
+import { HU_PRIO_OTHER, HU_PRIO_OWN, HU_STORE_CAP_BY_TIER, type HuTier } from "./hu-store";
 import type { HuTextures } from "./hu-textures";
 
 /** Dưới vùng báo trước đòn của quái (`WARN_DEPTH` = -4 ở telegraph-layer, test canh). */
@@ -228,6 +228,8 @@ export class HuLayer {
       this.prefetched.clear();
     }
     if (this.prefetched.has(skill)) return;
+    // chỉ tải sẵn tối đa bằng sức chứa của kho ở bậc này (Thấp 2 tờ): tải thừa chỉ làm kho gỡ tờ vừa nạp (ưu tiên theo thứ tự ô chiêu trên thanh)
+    if (this.prefetched.size >= HU_STORE_CAP_BY_TIER[tier]) return;
     this.prefetched.add(skill);
     this.d.textures.request(skill, HU_PRIO_OWN);
   }

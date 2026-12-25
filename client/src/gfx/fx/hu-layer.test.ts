@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { HU_FRAME_MS, HU_OTHERS_MAX, planHuCast } from "./hu-fx";
 import { huBoltAt, planHuBolt } from "./hu-bolt";
 import { PBOLT_Y_OFFSET } from "./pbolt-fx";
-import { HU_PRIO_OTHER, HU_PRIO_OWN, type HuSheetInfo } from "./hu-store";
+import { HU_PRIO_OTHER, HU_PRIO_OWN, HU_STORE_CAP_BY_TIER, type HuSheetInfo } from "./hu-store";
 import type { HuTex } from "./hu-textures";
 import {
   HU_BOLT_DEPTH_OFFSET,
@@ -321,6 +321,16 @@ describe("HuLayer.prefetch", () => {
     layer.prefetch("a", "cone");
     layer.prefetch("b", "self");
     expect(asked).toEqual([["a", HU_PRIO_OWN], ["b", HU_PRIO_OWN]]); // prettier-ignore
+  });
+
+  it("chỉ tải sẵn tối đa bằng sức chứa của kho ở bậc đó (Thấp: HU_STORE_CAP_BY_TIER.low tờ đầu tiên theo thứ tự gọi)", () => {
+    const { layer, asked } = dung({ ready: false, tier: "low" });
+    const n = HU_STORE_CAP_BY_TIER.low;
+    for (const id of ["a", "b", "c", "d", "e"]) layer.prefetch(id, "cone");
+    expect(asked.map((x) => x[0])).toEqual(["a", "b", "c", "d", "e"].slice(0, n));
+    const mid = dung({ ready: false, tier: "mid" });
+    for (const id of ["a", "b", "c", "d"]) mid.layer.prefetch(id, "cone");
+    expect(mid.asked).toHaveLength(4);
   });
 
   it("hình ngoài L2a và giảm chuyển động thì không tải sẵn", () => {
