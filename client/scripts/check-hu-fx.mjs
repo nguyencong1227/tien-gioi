@@ -82,7 +82,14 @@ const CHUA_NAP = [
   "trong_nhac_tram",
 ];
 /** Chiêu hình tức thời KHÔNG có tờ HU (đối chứng: chỉ hạt). */
-const NO_SHEET = "thanh_minh_phong_kinh";
+// Chiêu tức thời CHƯA có tờ: chọn lúc chạy (đừng ghim một id: đóng gói thêm tờ thì ca "không tờ" nạp tờ mới và ở bậc Thấp đẩy tờ đang thử khỏi kho)
+const NO_SHEET_CANDIDATES = [
+  "trien_xa_thu",
+  "toa_long_cam_na",
+  "long_tuong_ho_the",
+  "quy_xa_ho_the",
+  "loi_kiep_giang_the",
+];
 /** Vùng (vật bền `zone`) có tờ HU: 8 khung, vào 0-1, vòng 2-5, ra 6-7 (L2b-3a). Bẫy (L2b-3b): khung 0 chờ, khung sau là cảnh nổ lúc `fxEnd pop`. */
 const ZONE = ["am_hoa_thieu_cot", "zone"];
 const TRAP_SKILL = "doc_dang_phuc";
@@ -340,6 +347,10 @@ try {
     await shot(`${q}-non-dat`);
 
     await settle();
+    const NO_SHEET = await evalJs(
+      `${JSON.stringify(NO_SHEET_CANDIDATES)}.find((id) => !window.__scene.huTex.hasSheet(id)) ?? ""`,
+    );
+    check(NO_SHEET !== "", `còn một chiêu tức thời chưa có tờ để thử (${NO_SHEET})`);
     const ns0 = await burst([{ skill: NO_SHEET, by: "me" }]);
     check(
       ns0.played === 0 && ns0.sprites.length === 0 && ns0.admitted >= 1,

@@ -2,11 +2,13 @@
 // Mã + tên theo ô `face` của `shared/src/cosmetics.ts`. Hướng `left` là gương của `right` nên vết sẹo của mặt 6 đổi bên khi quay trái, cũng như kiếm đổi tay.
 import { MAT_MOI } from "./dau-moi.mjs";
 import { MAT_MOI_2 } from "./dau-moi-2.mjs";
+import { laCheo, matCheo } from "./goc-cheo.mjs";
 import { faceTile, headHalf, headTileSize, Layer, RAMP } from "./layers.mjs";
 import { MAT_LO_3 } from "./lo-3.mjs";
 import { MAT_LO_4 } from "./lo-4.mjs";
 import { MAT_LO_5 } from "./lo-5.mjs";
 import { MAT_LO_6 } from "./lo-6.mjs";
+import { MAT_LO_7 } from "./lo-7.mjs";
 
 /** Cột của tờ mặt: 0 = mở mắt, 1 = nhắm mắt. */
 export const COT_MAT = 2;
@@ -80,6 +82,7 @@ export const MA_MAT = Object.keys(MAT).map(Number);
 
 /** Ô mặt của kiểu `ma`; `nham` = cột nhắm mắt. Hướng `up` không có mặt. */
 export function matTile(S, dir, nham = 0, ma = 1) {
+  if (ma === 1 && laCheo(dir)) return matCheo(S, dir, nham);
   if (ma === 1 && !nham) return faceTile(S, dir);
   const D =
     MAT[ma] ??
@@ -88,26 +91,38 @@ export function matTile(S, dir, nham = 0, ma = 1) {
     MAT_LO_3[ma] ??
     MAT_LO_4[ma] ??
     MAT_LO_5[ma] ??
-    MAT_LO_6[ma];
+    MAT_LO_6[ma] ??
+    MAT_LO_7[ma];
   const R = S.headR;
   const T = headTileSize(S);
   const L = new Layer(T.w, T.h);
-  if (dir === "up") return L;
+  if (dir === "up" || dir === "up_right") return L;
   const cao = R >= 7;
-  const cham = (x, y, ramp, tone) => L.put(x, y, ramp, tone, 30, 0);
+  const cheo = dir === "down_right";
+  // nhìn chéo: má bên xa hẹp, nét nào lọt ra ngoài mặt thì bỏ
+  const cham = (x, y, ramp, tone) =>
+    (!cheo || Math.abs(x + 0.5 - T.ox) <= headHalf(R, y + 0.5 - T.oy)) &&
+    L.put(x, y, ramp, tone, 30, 0);
   const y0 = T.oy;
   const my = T.oy + Math.round(R * 0.62);
-  /** Một mắt: `x` = cột TRONG (gần mũi), `s` = chiều ra ngoài. */
-  const mat = (x, s) => {
-    D.may.forEach((m, i) => m && cham(x + s * (i - 1), y0 + m[0], RAMP.HAIR, m[1]));
+  /** Một mắt: `x` = cột TRONG (gần mũi), `s` = chiều ra ngoài; `hep` = mắt bên xa khi nhìn chéo, chỉ thấy cột trong. */
+  const mat = (x, s, hep = false) => {
+    D.may.forEach(
+      (m, i) => m && !(hep && i !== 1) && cham(x + s * (i - 1), y0 + m[0], RAMP.HAIR, m[1]),
+    );
     if (nham) {
       // mi khép: vòng cung võng xuống, đuôi mi nhấc lên một hàng
-      for (let i = 0; i < 2; i++) cham(x + s * i, y0 + 1, RAMP.HAIR, 3);
-      cham(x + s * 2, y0, RAMP.HAIR, 3);
+      for (let i = 0; i < (hep ? 1 : 2); i++) cham(x + s * i, y0 + 1, RAMP.HAIR, 3);
+      if (!hep) cham(x + s * 2, y0, RAMP.HAIR, 3);
       return;
     }
     if (D.mo === "cuoi") {
       // mắt cong cười: vòng mi khum LÊN, dưới vòm còn thấy sắc mắt
+      if (hep) {
+        cham(x, y0, RAMP.HAIR, 3);
+        cham(x, y0 + 1, RAMP.EYE, 1);
+        return;
+      }
       cham(x, y0 + 1, RAMP.HAIR, 3);
       cham(x + s, y0, RAMP.HAIR, 3);
       cham(x + s * 2, y0 + 1, RAMP.HAIR, 3);
@@ -115,9 +130,9 @@ export function matTile(S, dir, nham = 0, ma = 1) {
       return;
     }
     // mặt nhìn thẳng: hai mắt cùng liếc một phía như mặt 1; con ngươi ở cột phải
-    for (let i = 0; i < 2; i++) {
+    for (let i = 0; i < (hep ? 1 : 2); i++) {
       const cx = x + s * i;
-      const phai = s > 0 ? i === 1 : i === 0;
+      const phai = hep || (s > 0 ? i === 1 : i === 0);
       if (D.mo) {
         cham(cx, y0, RAMP.HAIR, 3);
         cham(cx, y0 + 1, phai ? RAMP.EYE : RAMP.WHITE, phai ? 1 : 0);
@@ -136,20 +151,21 @@ export function matTile(S, dir, nham = 0, ma = 1) {
       }
       if (D.mi_day && i === 1) cham(cx + s, y0 + 1, RAMP.HAIR, 2);
     }
-    if (D.duoi !== null) cham(x + s * 2, y0 + D.duoi, RAMP.HAIR, 3);
+    if (D.duoi !== null && !hep) cham(x + s * 2, y0 + D.duoi, RAMP.HAIR, 3);
   };
   /** Vết sẹo dọc cắt qua mày và mắt ở cột `x`: hở mày, vệt da sẫm trên mi và dưới mắt. */
   const seo = (x) => {
     for (const v of [-2, -1, cao ? 3 : 2, cao ? 4 : 3]) cham(x, y0 + v, RAMP.SKIN, 2);
   };
   /** Bút cho nét riêng `them`: hàng tính từ mi trên; các cột giữa / đầu trong mắt / đuôi mắt / ria. */
+  const truc = cheo ? Math.round(R * 0.2) : 0; // trục mặt lệch về phía quay
   const them = (giua, trong, ngoai, ria) =>
     D.them?.({
       cham: (x, v, ramp, tone) => {
-        // lô ba tới sáu: nét nào lọt ra ngoài mặt thì bỏ (mặt là lớp riêng, thân không cắt giúp)
+        // lô ba tới bảy: nét nào lọt ra ngoài mặt thì bỏ (mặt là lớp riêng, thân không cắt giúp)
         const u = (x + 0.5 - T.ox) * (dir === "right" && x >= T.ox ? 1.12 : 1);
         if (
-          !(MAT_LO_3[ma] ?? MAT_LO_4[ma] ?? MAT_LO_5[ma] ?? MAT_LO_6[ma]) ||
+          !(MAT_LO_3[ma] ?? MAT_LO_4[ma] ?? MAT_LO_5[ma] ?? MAT_LO_6[ma] ?? MAT_LO_7[ma]) ||
           Math.abs(u) <= headHalf(R, v + 0.5)
         )
           cham(x, y0 + v, ramp, tone);
@@ -158,9 +174,9 @@ export function matTile(S, dir, nham = 0, ma = 1) {
       day: cao ? 2 : 1,
       nham: !!nham,
       ngang: dir === "right",
-      ox: T.ox,
+      ox: T.ox + truc,
       /** Nửa bề rộng mặt (px) ở hàng `v`: nét phủ rộng dựa vào đây để không lọt ra ngoài mặt. */
-      nua: (v) => headHalf(R, v + 0.5),
+      nua: (v) => (headHalf(R, v + 0.5) < 0 ? -1 : headHalf(R, v + 0.5) + truc),
       giua,
       trong,
       ngoai,
@@ -187,6 +203,37 @@ export function matTile(S, dir, nham = 0, ma = 1) {
         [T.ox + ex - 1, 1],
       ],
       [T.ox - ex - 1, T.ox + ex],
+      [
+        [a, -1],
+        [b, -1],
+        [a - 1, -1],
+        [b + 1, -1],
+        [a - 2, 0],
+        [b + 2, 0],
+      ],
+    );
+  } else if (cheo) {
+    // nhìn chéo: mắt gần đủ hai cột, mắt xa một cột; nét chỉ có một bên (`trong.at(-1)`) nằm ở bên gần, như nhìn ngang
+    const gan = T.ox - Math.round(R * 0.3) + 1;
+    const xa = T.ox + Math.round(R * 0.5);
+    mat(gan, -1);
+    mat(xa, 1, true);
+    const [a, b] = [T.ox + truc, T.ox + truc + 1];
+    for (const [u, v, sac] of D.moi) {
+      cham(b + u, my + v, RAMP.LIP, Math.min(3, sac + (u ? 0 : 1)));
+      cham(a - u, my + v, RAMP.LIP, sac);
+    }
+    const ma_ = y0 + (cao ? 3 : 2);
+    if (D.ma_hong) for (const x of [gan - 2, xa + 1]) cham(x, ma_, RAMP.LIP, 0);
+    if (D.an) for (const x of [a, b]) cham(x, y0 - 2, RAMP.GOLD, x === a ? 0 : 1);
+    if (D.seo) seo(gan - 1);
+    them(
+      [a, b],
+      [
+        [xa, 1],
+        [gan, -1],
+      ],
+      [xa + 1, gan - 1],
       [
         [a, -1],
         [b, -1],

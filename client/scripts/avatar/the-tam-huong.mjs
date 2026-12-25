@@ -6,9 +6,11 @@ import process from "node:process";
 import { fileURLToPath, URL } from "node:url";
 import { composeFrame, LOOKS, rampOf } from "./compose.mjs";
 import { DONG_TAC, lechVet, tuThe } from "./dong-tac.mjs";
+import { DON_CHEO, lechCheo, vetCheo } from "./fx-cheo.mjs";
 import { LEN_LE, vetLen } from "./fx-len.mjs";
-import { paintFx } from "./fx-slash.mjs";
-import { TAM_HUONG } from "./goc-cheo.mjs";
+import { fxLe, fxLeY, paintFx } from "./fx-slash.mjs";
+import { laCheo, TAM_HUONG } from "./goc-cheo.mjs";
+import { gocCua } from "./ra-chieu.mjs";
 import { pose, SIZES, skeleton } from "./rig.mjs";
 import { Surface } from "./surface.mjs";
 
@@ -78,9 +80,17 @@ export function khung8([g, a, d], f, [le, tren, duoi], cu = false) {
         o.set(tam + x, tren + S.ground - 1 + doi.y + y, BONG);
   const [x, y] = [le + doi.x, tren + doi.y - doi.cao];
   o.blit(composeFrame(S, LOOKS[g], P.huong ?? ve, a, f, P), x, y);
-  const v = cu || (a !== "slash" && !a.startsWith("cast_sweep")) ? null : lechVet(a, f, ve);
+  const goc = gocCua(a);
+  if (!cu && DON_CHEO.includes(goc) && laCheo(ve)) {
+    const v = lechVet(a, f, ve);
+    if (v) {
+      const [dx, dy] = lechCheo(S, goc, v.cu, ve, skeleton(S, g, ve, a, f, P));
+      o.blit(paintFx(vetCheo(S, goc, v.cu, ve), MAU_VET), x + dx - fxLe(S), y + dy - fxLeY(S));
+    }
+  }
+  const v = cu || (goc !== "slash" && goc !== "cast_sweep") ? null : lechVet(a, f, ve);
   if (v) {
-    const fx = vetLen(S, a, v.cu, skeleton(S, g, ve, a, f, P).headAnchor, ve);
+    const fx = vetLen(S, goc, v.cu, skeleton(S, g, ve, a, f, P).headAnchor, ve);
     o.blit(paintFx(fx, MAU_VET), x - LEN_LE[0], y - LEN_LE[1]);
   }
   return lat ? o.flipX() : o;
