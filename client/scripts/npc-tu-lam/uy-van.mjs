@@ -1,4 +1,4 @@
-// NPC tự làm NPC-21..28 (lão tiều phu, sáu người Uy Vân Kinh, thợ rèn Bến Vong Xuyên), CHỜ DUYỆT (#2378). Thân, tay áo, mặt và râu vẫn do
+// NPC tự làm NPC-21..28 (lão tiều phu, sáu người Uy Vân Kinh, thợ rèn Bến Vong Xuyên), người dùng duyệt 25/12/2026 (#2378), đang dùng trong game. Thân, tay áo, mặt và râu vẫn do
 // `drawNpcSpriteTuLam` (gen-assets.mjs) vẽ nên cùng phong cách với NPC-01..20; mỗi người ở đây chỉ khai cấu hình + ba nét riêng:
 // `sau` (sau lưng, trước khi vẽ thân), `than` (đồ cầm tay, sau tay áo), `dau` (mũ / tóc), `cuoi` (trên cùng). `K` mang màu da và vài phép vẽ chung.
 // Khung 36x42; viền tối cộng thêm 1 px nên mọi nét nằm trong x 2..33, y 2..39.
@@ -24,7 +24,7 @@ const boCui = (s, x, y, h) => {
   for (const d of [3, h - 4]) s.rect(x, y + d, 5, 1, 0x3d2a18);
 };
 
-export const NPC_UY_VAN_CHO = {
+export const NPC_UY_VAN = {
   // Lạc Thanh Sơn, lão tiều phu tu bằng gánh củi: nón lá, râu bạc, ĐÒN GÁNH ngang vai, hai bó củi treo hai đầu; rìu giắt đai
   lac_thanh_son: {
     ma: "NPC-21",

@@ -165,7 +165,9 @@ describe("hiệu ứng chiêu tự làm: khung chung (gen-hu.mjs)", () => {
       execFileSync(process.execPath, [SCRIPT, "--tu-lam", d], { stdio: "pipe" });
       const m = manifest(d);
       expect(m.ma["X-99"]).toEqual({ phuong_an: [] });
-      expect(Object.keys(m.ma)).toEqual([...Object.keys(m.ma)].sort());
+      // xếp theo SỐ mã: HU-99 rồi mới HU-100
+      const so = new Intl.Collator("en", { numeric: true }).compare;
+      expect(Object.keys(m.ma)).toEqual([...Object.keys(m.ma)].sort(so));
     } finally {
       fs.rmSync(d, { recursive: true, force: true });
     }
