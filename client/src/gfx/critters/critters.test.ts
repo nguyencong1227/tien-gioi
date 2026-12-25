@@ -418,6 +418,9 @@ describe("cổng", () => {
     expect(crittersSwitch("")).toBe(true);
     expect(crittersSwitch("?sinhvat=0")).toBe(false);
     expect(crittersSwitch("?a=2&sinhvat=1")).toBe(true);
+    // script kiểm (`?debug`) cần cảnh tĩnh: phải tự xin mới có
+    expect(crittersSwitch("?debug=1")).toBe(false);
+    expect(crittersSwitch("?debug=1&sinhvat=1")).toBe(true);
     const { step, load } = setup("?sinhvat=0");
     step();
     expect(load).not.toHaveBeenCalled();

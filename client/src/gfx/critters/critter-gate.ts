@@ -10,10 +10,13 @@ import type { CritterLayer } from "./critter-layer";
 /** Người dùng duyệt sinh vật nền SV-01..10 ngày 25/12 (mục 106 điểm 1): bật mặc định. */
 export const CRITTERS_APPROVED: boolean = true;
 
-/** `?sinhvat=0` tắt. */
+/**
+ * `?sinhvat=0` tắt, `?sinhvat=1` bật. Không ghi gì thì bật, trừ khi đang `?debug`: các script so điểm ảnh cần cảnh tĩnh (cùng quy ước với `ambientEnabledByUrl`).
+ */
 export function crittersSwitch(search: string): boolean {
-  const v = new URLSearchParams(search).get("sinhvat");
-  return v === "1" || (v !== "0" && CRITTERS_APPROVED);
+  const q = new URLSearchParams(search);
+  const v = q.get("sinhvat");
+  return v === "1" || (v !== "0" && CRITTERS_APPROVED && !q.has("debug"));
 }
 
 type Quality = { tier: Tier; reducedMotion: boolean };

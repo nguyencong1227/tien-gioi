@@ -152,18 +152,14 @@ export function rebuildMapExpr(id) {
 }
 
 /**
- * Trần của các kho tạo LƯỜI rồi giữ lại (test canh bằng hằng thật `HU_POOL_MAX`, `FX_MAX_EMITTERS`, `CRITTER_MAX` x 2): sprite hình chiêu trong `HuLayer`, emitter của `FxSystem`. Số lượng lớn dần tới
+ * Trần của hai kho tạo LƯỜI rồi giữ lại (test canh bằng hằng thật `HU_POOL_MAX`, `FX_MAX_EMITTERS`): sprite hình chiêu trong `HuLayer`, emitter của `FxSystem`. Số lượng lớn dần tới
  * đỉnh phát cùng lúc rồi đứng (25/12: +3 ở cả 20 lẫn 40 chu kỳ, #3010), nên cái kho CÒN GIỮ không tính vào đối tượng cơ sở; cái đã rơi khỏi kho mà chưa huỷ thì vẫn tính.
  */
-export const LEAK_POOL_LIMITS = { huSprites: 24, fxEmitters: 96, critterSprites: 24 };
+export const LEAK_POOL_LIMITS = { huSprites: 24, fxEmitters: 96 };
 
 /** Số đối tượng của cảnh, không kể những gì các kho tái dùng còn giữ. */
 export const baseObjects = (m) =>
-  m.gameObjects -
-  (m.bitmapTexts || 0) -
-  (m.huSprites || 0) -
-  (m.fxEmitters || 0) -
-  (m.critterSprites || 0);
+  m.gameObjects - (m.bitmapTexts || 0) - (m.huSprites || 0) - (m.fxEmitters || 0);
 
 /**
  * Đánh giá kết quả rò rỉ (hàm thuần logic, dễ test)
@@ -411,8 +407,7 @@ async function runLeakTest() {
             const hu = sc.hu.stats();
             const huSprites = hu.active + hu.pooled;
             const fxEmitters = sc.fx.stats().emitters;
-            const critterSprites = (sc.critters.layer?.count ?? 0) * 2; // mỗi con: hình + bóng; số con đổi theo khung nhìn
-            return { textures, vramBytes, gameObjects, tweens, heapBytes, bitmapTexts, huSprites, fxEmitters, critterSprites };
+            return { textures, vramBytes, gameObjects, tweens, heapBytes, bitmapTexts, huSprites, fxEmitters };
           })()
         `,
         returnByValue: true,
