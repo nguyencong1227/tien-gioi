@@ -240,8 +240,11 @@ export function composeFrameInto(
   const info = anchors.anims.get(anim);
   const anchor = anchors.frames.get(baked)?.get(anim)?.[frame];
   const row = anchors.dirs.indexOf(baked);
-  const order = anchors.order.get(baked);
-  if (!info || !anchor || row < 0 || !order) return false;
+  // hướng nhìn RIÊNG của khung (`huong`, anchors v2: vd quét bậc cao xoay một vòng): thứ tự lớp và hàng ô đầu (tóc, mặt, mũ) theo hướng này; thân / y phục vẫn đọc hàng của động tác (`row`)
+  const facing = anchor?.facing ?? baked;
+  const headRow = facing === baked ? row : anchors.dirs.indexOf(facing);
+  const order = anchors.order.get(facing);
+  if (!info || !anchor || row < 0 || headRow < 0 || !order) return false;
 
   const { w: fw, h: fh } = anchors.frame;
   const T = anchors.headTile;
@@ -256,11 +259,19 @@ export function composeFrameInto(
   setPlace(places.cloak, colX, rowY, fw, fh, 0, 0); // lưới khung cùng y phục; chỉ vẽ khi `thu_tu_lop` của hướng có `cloak` và có tờ
   const hx = anchor.head[0] - T.cx;
   const hy = anchor.head[1] - T.cy;
-  const cut = order.includes("hat") && hatCovers(images.hat, T, row) ? T.hairCut : 0; // tóc trên hàng cắt nằm trong mũ: búi, quai, trâm không lòi ra ngoài
-  setPlace(places.hairBack, anchor.hairPose * T.w, row * T.h + cut, T.w, T.h - cut, hx, hy + cut);
-  setPlace(places.hairFront, 0, row * T.h + cut, T.w, T.h - cut, hx, hy + cut);
-  setPlace(places.hat, 0, row * T.h, T.w, T.h, hx, hy); // mũ (#2581): ô đầu 1 cột x 3 hàng như tờ tóc trước; chỉ vẽ khi `thu_tu_lop` của hướng có `hat` và có tờ
-  setPlace(places.face, anchor.facePose * T.w, row * T.h, T.w, T.h, hx, hy);
+  const cut = order.includes("hat") && hatCovers(images.hat, T, headRow) ? T.hairCut : 0; // tóc trên hàng cắt nằm trong mũ: búi, quai, trâm không lòi ra ngoài
+  setPlace(
+    places.hairBack,
+    anchor.hairPose * T.w,
+    headRow * T.h + cut,
+    T.w,
+    T.h - cut,
+    hx,
+    hy + cut,
+  );
+  setPlace(places.hairFront, 0, headRow * T.h + cut, T.w, T.h - cut, hx, hy + cut);
+  setPlace(places.hat, 0, headRow * T.h, T.w, T.h, hx, hy); // mũ (#2581): ô đầu 1 cột x 3 hàng như tờ tóc trước; chỉ vẽ khi `thu_tu_lop` của hướng có `hat` và có tờ
+  setPlace(places.face, anchor.facePose * T.w, headRow * T.h, T.w, T.h, hx, hy);
   setPlace(
     places.weapon,
     anchor.weapon.ang * Wp.side,

@@ -5,8 +5,11 @@
 // Khoá lấy từ JSON (tên hoạt ảnh, hướng) đi vào `Map`, không vào đối tượng thường: `"constructor"` / `"__proto__"` không thành lỗ hổng.
 import type { AvatarDir } from "@tien-gioi/shared";
 
-/** Phiên bản `anchors.json` bộ ghép này hiểu. Tệp có `phien_ban` LỚN hơn (bảng màu quy ước / `rampOf` / nghĩa trường neo đã đổi) bị từ chối. */
-export const ANCHORS_VERSION = 1;
+/**
+ * Phiên bản `anchors.json` bộ ghép này hiểu. Tệp có `phien_ban` LỚN hơn (bảng màu quy ước / `rampOf` / nghĩa trường neo đã đổi) bị từ chối.
+ * 2 (QUYET_DINH_M3 mục 108.3): thêm ba trường TÙY CHỌN mỗi khung (`doi`, `huong`, `lech_vet`) cho động tác ra chiêu cử động cả người; bản 1 (không có ba trường) chạy y như cũ.
+ */
+export const ANCHORS_VERSION = 2;
 
 /** Tên lớp có thể ghép. `weapon` không nằm trong `thu_tu_lop` của tệp (vị trí theo `weapon.z` của từng khung). `accessory` (phụ kiện, ô ngoại trang `accessory`, #2582; cùng lưới khung với y phục), `hat` (mũ, ô ngoại trang `hat`, #2581; ô ĐẦU như tóc, chung hai giới) và `cloak` (áo choàng, ô ngoại trang `cloak`) là lớp TÙY CHỌN: chỉ vẽ khi `thu_tu_lop` của hướng đó có nó VÀ người chơi có tờ cloak. */
 export const LAYER_NAMES = [
@@ -45,6 +48,15 @@ export interface AnchorFrame {
   footL: Pt;
   /** Điểm đặt TÂM ô vũ khí, góc (chỉ số ô, 0..`weaponAngles - 1`), vẽ TRÊN (`front`) hay DƯỚI (`back`) mọi lớp. */
   weapon: { x: number; y: number; ang: number; z: "front" | "back" };
+  /**
+   * `doi` (TÙY CHỌN, `anchors.json` v2): dời CẢ HÌNH so với chỗ đứng khi vẽ (px, hướng nhìn sang phải; hướng trái lật dấu `x`); `lift` là phần rời đất (bóng chỉ dời theo `x`, `y`, không theo `lift`).
+   * Chỉ là hình: vị trí thật của nhân vật không đổi, và KHÔNG ghi vào ô khung (ô cố định cỡ khung): sprite dời lúc vẽ (`frameShift`).
+   */
+  shift?: { x: number; y: number; lift: number };
+  /** `huong` (TÙY CHỌN, v2): hướng nhìn của RIÊNG khung này (vd quét bậc cao xoay một vòng). Thứ tự lớp và hàng ô đầu (tóc, mặt, mũ) lấy theo hướng này; hàng của thân / y phục vẫn theo hướng của động tác. */
+  facing?: BakedDir;
+  /** `lech_vet` (TÙY CHỌN, v2): độ lệch (px) của vệt hiệu ứng bám mũi kiếm / bàn tay so với cột vệt cũ. */
+  trailOffset?: Pt;
 }
 
 export interface AvatarAnchors {
@@ -91,6 +103,17 @@ const pt = (v: unknown, what: string): Pt => {
   if (!Array.isArray(v) || v.length !== 2) return fail(`${what}: cần [x, y]`);
   const [x, y] = v as unknown[];
   return [int(x, `${what}.x`, -MAX_SIDE), int(y, `${what}.y`, -MAX_SIDE)];
+};
+/** `doi`: [dx, dy, cao]; dx, dy trong ±MAX_SHIFT, cao 0..MAX_SHIFT (phần rời đất không âm). */
+const MAX_SHIFT = 128;
+const triple = (v: unknown, what: string): readonly [number, number, number] => {
+  if (!Array.isArray(v) || v.length !== 3) return fail(`${what}: cần [dx, dy, cao]`);
+  const [x, y, l] = v as unknown[];
+  return [
+    int(x, `${what}.dx`, -MAX_SHIFT, MAX_SHIFT),
+    int(y, `${what}.dy`, -MAX_SHIFT, MAX_SHIFT),
+    int(l, `${what}.cao`, 0, MAX_SHIFT),
+  ];
 };
 const obj = (v: unknown, what: string): Record<string, unknown> =>
   isObj(v) ? v : (fail(`${what}: cần đối tượng`) as never);
@@ -197,7 +220,19 @@ function parse(raw: unknown): AvatarAnchors {
           const wo = obj(own(f, "weapon"), `${w}.weapon`);
           const z = own(wo, "z");
           if (z !== "front" && z !== "back") fail(`${w}.weapon.z: cần front hoặc back`);
+          const doiRaw = own(f, "doi");
+          const huongRaw = own(f, "huong");
+          const lechRaw = own(f, "lech_vet");
+          const doi = doiRaw === undefined ? undefined : triple(doiRaw, `${w}.doi`);
+          if (
+            huongRaw !== undefined &&
+            (typeof huongRaw !== "string" || !dirs.includes(huongRaw as BakedDir))
+          )
+            fail(`${w}.huong: cần một hướng của huong_ve`);
           return {
+            ...(doi ? { shift: { x: doi[0], y: doi[1], lift: doi[2] } } : {}),
+            ...(huongRaw !== undefined ? { facing: huongRaw as BakedDir } : {}),
+            ...(lechRaw !== undefined ? { trailOffset: pt(lechRaw, `${w}.lech_vet`) } : {}),
             head: pt(own(f, "head"), `${w}.head`),
             hairPose: int(own(f, "hairPose"), `${w}.hairPose`, 0, 63),
             facePose:
@@ -242,4 +277,21 @@ export function parseAnchors(raw: unknown): AnchorsResult {
     if (e instanceof Bad) return { ok: false, error: e.message };
     throw e; // lỗi lập trình thật, không nuốt
   }
+}
+
+/**
+ * Độ dời vẽ của một khung (`doi` của bảng neo) cho hướng `dir`: `x` lật dấu khi nhìn sang trái; `bongX` / `bongY` là phần dời của BÓNG (theo `x`, `y`, không theo `lift`);
+ * thiếu `doi` (gói v1 / khung thường) thì không dời gì. Hoạt ảnh / khung không có trong bảng -> không dời, không ném.
+ */
+export function frameShift(
+  a: AvatarAnchors,
+  dir: AvatarDir,
+  anim: string,
+  frame: number,
+): { x: number; y: number; lift: number; bongX: number; bongY: number } {
+  const baked: BakedDir = dir === "left" ? "right" : dir;
+  const s = a.frames.get(baked)?.get(anim)?.[frame]?.shift;
+  if (!s) return { x: 0, y: 0, lift: 0, bongX: 0, bongY: 0 };
+  const x = dir === "left" ? -s.x : s.x;
+  return { x, y: s.y - s.lift, lift: s.lift, bongX: x, bongY: s.y };
 }
