@@ -144,94 +144,61 @@ function laTruc(v, [x, y, h, l], L) {
     { sang: 0.7, khuat: 0.86 },
   );
 }
+/** Thân trúc: hai màu ngọc của vùng và lam thẫm (không dùng trắng: sói xám và trùm tím đứng sau sẽ lẫn). */
+const THAN_TRUC = [NGOC[0], NGOC[1], [0x12304c, 0x1f4f74, 0x347a9c, 0x64acc8, 0xa4dcec, 0xf0ffff]];
 const LA_TRUC = [
   [0x0c3a3c, 0x14585a, 0x1f7c78, 0x3cb09c, 0x90ecc8],
   [0x103c24, 0x1c5c34, 0x2f8448, 0x5cb868, 0xb4f09c],
   [0x1c3c54, 0x2c5c78, 0x44849c, 0x74b8c4, 0xc4f0f0],
 ];
-/** Ngọc trúc (cây nền, cao 2): bụi ba bốn thân, thân thấp trước thân cao, lá chỉ ở nửa trên. */
+/**
+ * Ngọc trúc (cây nền): khóm hai ba thân mảnh, cao hơn một ô chút ít, chỉ ngọn mới có lá. Cố ý thưa: mỗi ô chặn trong rừng đều có một khóm và khóm rộng hai ô nên
+ * các khóm chồng lên nhau; vẽ đầy khung là che kín trùm và vùng báo đòn ở phía sau.
+ */
 function truc(m, d) {
   const v = new Tranh(32, 32);
-  const R = NGOC[m];
-  const S = [
-    {
-      than: [
-        [13, 28, 11, 1, 3, -1],
-        [19, 29, 23, 5, 2, 1],
-        [8, 30, 5, 14, 2, -1],
-      ],
-    },
-    {
-      than: [
-        [17, 28, 18, 2, 3, 2],
-        [11, 29, 6, 7, 2, 0],
-        [22, 30, 27, 13, 2, 1],
-        [15, 30, 13, 19, 2, 0],
-      ],
-    },
-    {
-      // một thân gãy ngang, mầm măng cạnh gốc
-      than: [
-        [20, 28, 15, 1, 3, 3],
-        [12, 29, 9, 15, 4, 0],
-        [16, 30, 7, 8, 2, 1],
-        [25, 30, 26, 20, 2, 0],
-      ],
-    },
-    {
-      // bụi ngả một bên
-      than: [
-        [9, 28, 17, 3, 3, -1],
-        [14, 29, 25, 9, 2, -1],
-        [7, 30, 5, 11, 2, 0],
-        [19, 30, 28, 20, 2, 0],
-      ],
-    },
+  const than = [
+    [
+      [14, 29, 12, 13, 3, -1],
+      [20, 30, 23, 18, 2, 1],
+    ],
+    [
+      [18, 29, 20, 12, 2, 1],
+      [12, 30, 9, 17, 2, 0],
+      [15, 31, 15, 24, 2, 0],
+    ],
+    [
+      [17, 29, 15, 14, 3, 1],
+      [11, 30, 10, 23, 3, 0], // gãy ngang, còn ống rỗng
+      [22, 30, 25, 20, 2, 0],
+    ],
+    [
+      [12, 29, 18, 13, 2, -1],
+      [17, 30, 24, 20, 2, -1],
+    ],
   ][d];
-  S.than.forEach((t, i) => dot(v, t, R, i * 3 + d));
+  than.forEach((t, i) => dot(v, t, THAN_TRUC[m], i * 3 + d));
   if (d === 2)
-    for (const x of [9, 10, 11, 12]) {
-      v.px(x, 15 - (x % 2), R[5]); // miệng ống gãy
-      if (x === 10 || x === 11) v.px(x, 15, R[0]);
-    }
-  // lá mọc so le hai bên ở nửa trên mỗi thân, chừa vài đốt trơn cho thấy lóng ngọc
-  S.than.forEach(([x0, y0, x1, y1, , u], i) => {
-    const n = y0 - y1 > 20 ? 3 : y0 - y1 > 14 ? 1 : 0;
+    for (const x of [10, 11, 12]) v.px(x, 23, x === 11 ? THAN_TRUC[m][0] : THAN_TRUC[m][5]);
+  // mỗi thân cao hai chùm lá so le ở ngọn, thân thấp một chùm; thân rất thấp để trơn
+  than.forEach(([x0, y0, x1, y1, , u], i) => {
+    const n = y0 - y1 > 15 ? 2 : y0 - y1 > 9 ? 1 : 0;
     for (let k = 0; k < n; k++) {
-      const t = 0.97 - k * 0.2;
+      const t = 0.97 - k * 0.26;
       const h = (k + i + d) % 2 ? 1 : -1;
-      laTruc(
-        v,
-        [
-          x0 + (x1 - x0) * t + u * 4 * t * (1 - t) + (h > 0 ? 2 : 0),
-          y0 + (y1 - y0) * t,
-          h,
-          5.6 - k * 0.4,
-        ],
-        LA_TRUC[m],
-      );
+      const x = x0 + (x1 - x0) * t + u * 4 * t * (1 - t) + (h > 0 ? 2 : 0);
+      laTruc(v, [x, y0 + (y1 - y0) * t, h, 4.6 - k * 0.6], LA_TRUC[m]);
     }
   });
-  dom(
-    v,
-    ...[
-      [27, 25],
-      [3, 22],
-      [4, 7],
-      [23, 26],
-    ][d],
-    SANG,
-  );
   kho(
     v,
     [
-      [10, 31, 6, 28, -0.4, 1],
-      [21, 31, 25, 28, 0.4, 1],
-      [15, 31, 16, 27, 0, 2],
+      [11, 31, 8, 28, -0.4, 1],
+      [21, 31, 24, 28, 0.4, 1],
     ],
     CO[0],
   );
-  bong(v, 16, 30.2, 13, 1.6);
+  bong(v, 16, 30.4, 10, 1.4);
   return v;
 }
 /** Linh mộc lưu ly: thân đen bóng uốn lượn, tán chia múi như đèn chùm, mảnh lưu ly rủ dưới gầm. */
@@ -317,7 +284,7 @@ function coThu(m, d) {
   const L =
     m === 0
       ? [0x14505c, 0x227c80, 0x3caca0, 0x7cdcc4, 0xd4fff0]
-      : [0x5c8c8c, 0x8cb8b4, 0xb8dcd4, 0xdcf4ec, 0xffffff];
+      : [0x1c5444, 0x2f7c60, 0x52a880, 0x94dca8, 0xe4ffe0];
   const ong = [
     [
       [32, 58, 9, 31, 41, 5.6],

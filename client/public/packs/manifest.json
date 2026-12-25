@@ -672,13 +672,13 @@
       "files": [
         {
           "path": "map-bi_canh_linh_hu/scenery.json",
-          "bytes": 35815,
-          "sha256": "81c87ae86b4bf51266a6506e918e9dd2dd97dc7c33469056cc0bdf3b754255f7"
+          "bytes": 35768,
+          "sha256": "c2f530abc293570e07c696771d70962edd00771d1ed47610b5b411c5badf1a5a"
         },
         {
           "path": "map-bi_canh_linh_hu/tileset_world.png",
-          "bytes": 38417,
-          "sha256": "184c1baa65bc95ffdac45c46887485011141a1b05c646a962a3df495a416d40d"
+          "bytes": 36292,
+          "sha256": "e9ac235f1f54f3e81e80b7c33b07aeda94a25fba8eb4d33867350d9efb874f52"
         },
         {
           "path": "map-bi_canh_linh_hu/visual.json",
@@ -686,7 +686,7 @@
           "sha256": "644428413baf264c9d6f81145cd19aef6da0b22e79bd4c022f6626a5d8483e7e"
         }
       ],
-      "bytes": 110135
+      "bytes": 107963
     },
     {
       "id": "map:hac_phong",
