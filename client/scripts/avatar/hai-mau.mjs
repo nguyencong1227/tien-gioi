@@ -121,14 +121,18 @@ const XEM = [
   ["Đi lên", "up", "walk", 8],
   ["Đi chéo", "down_right", "walk", 8],
 ];
+/** Trang duyệt nhận tối đa 64 khung một dải nên áo dài bỏ hàng đi lên (giống áo ngắn). */
+const BO = [
+  ["vai_tho", "áo ngắn", XEM],
+  ["dao_bao", "áo dài", XEM.filter((x) => x[1] !== "up")],
+];
 /** Mọi khung của một thẻ: áo vải ngắn rồi áo dài. `cu` = hài và áo như trước (để so). */
-export function khungMau(g, ve, cu = false) {
-  return ["vai_tho", "dao_bao"].flatMap((ao) =>
-    XEM.flatMap(([, d, a, n]) => Array.from({ length: n }, (_, f) => ve(S, g, ao, d, a, f, cu))),
+export const khungMau = (g, ve, cu = false) =>
+  BO.flatMap(([ao, , ds]) =>
+    ds.flatMap(([, d, a, n]) => Array.from({ length: n }, (_, f) => ve(S, g, ao, d, a, f, cu))),
   );
-}
-export const DONG_TAC_MAU = ["áo ngắn", "áo dài"].flatMap((ao) =>
-  XEM.map(([ten, , , khung]) => ({
+export const DONG_TAC_MAU = BO.flatMap(([, ao, ds]) =>
+  ds.map(([ten, , , khung]) => ({
     ten: `${ten} (${ao})`,
     khung,
     ms: khung > 1 ? 65 : 400,

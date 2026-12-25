@@ -31105,7 +31105,7 @@
           "anh": "HM-01/T.png",
           "chu_thich": "MẪU xem trước: hai bàn chân cạnh nhau, gấu áo che cổ chân (cả áo ngắn), bước thì chân trước rõ, chân sau khuất một phần. Ưng mẫu mới nhân ra 16 đôi HAI-04..19",
           "co_goc": [40, 52],
-          "so_khung": 66,
+          "so_khung": 58,
           "dong_tac": [
             {
               "ten": "Đứng (áo ngắn)",
@@ -31151,12 +31151,6 @@
             },
             {
               "ten": "Đi ngang (áo dài)",
-              "khung": 8,
-              "ms": 65,
-              "lap": true
-            },
-            {
-              "ten": "Đi lên (áo dài)",
               "khung": 8,
               "ms": 65,
               "lap": true
@@ -31186,7 +31180,7 @@
           "anh": "HM-02/T.png",
           "chu_thich": "MẪU xem trước: hai bàn chân cạnh nhau, gấu áo che cổ chân (cả áo ngắn), bước thì chân trước rõ, chân sau khuất một phần. Ưng mẫu mới nhân ra 16 đôi HAI-04..19",
           "co_goc": [40, 52],
-          "so_khung": 66,
+          "so_khung": 58,
           "dong_tac": [
             {
               "ten": "Đứng (áo ngắn)",
@@ -31232,12 +31226,6 @@
             },
             {
               "ten": "Đi ngang (áo dài)",
-              "khung": 8,
-              "ms": 65,
-              "lap": true
-            },
-            {
-              "ten": "Đi lên (áo dài)",
               "khung": 8,
               "ms": 65,
               "lap": true

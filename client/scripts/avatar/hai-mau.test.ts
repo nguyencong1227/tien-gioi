@@ -92,7 +92,7 @@ describe("mẫu hài làm lại", () => {
         for (const f of ["T.png", "hien-tai.png"])
           expect(fs.readFileSync(repo(`docs/art/tu-lam/${ma}/${f}`)).equals(fs.readFileSync(path.join(dir, ma, f))), `${ma} ${f}`).toBe(true); // prettier-ignore
       }
-      expect(M.DONG_TAC_MAU).toHaveLength(10);
+      expect(M.DONG_TAC_MAU).toHaveLength(9);
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }
