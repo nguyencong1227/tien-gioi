@@ -2158,6 +2158,11 @@ describe("LÔ 118 (#2870), ba chiêu Hợp Thể + ba chiêu Đại Thừa: nét
     expect(tay(4)).toBeLessThan(tay(3) - 20);
     const duoi = (k: number) => do1("HU-120", k, (_c, a, x) => a > 40 && x > 34 && x < 50).n;
     expect(duoi(6)).toBeLessThan(duoi(4) * 0.5);
+    // người dùng ở cổng và mục tiêu bị chụp đều còn hiện qua
+    for (let k = 0; k < 8; k++) {
+      expect(che("HU-120", k, 0, 20, 60, 108), `khung ${k}`).toBeLessThan(0.15);
+      expect(che("HU-120", k, 62, 102, 62, 106), `khung ${k}`).toBeLessThan(0.45);
+    }
   });
   it("HU-121 Vạn Kiếm Quy Phong: BẢY kiếm xoè rộng rồi KHÉP về đúng một điểm, vết chém mảnh", () => {
     const luoi = (k: number) => do1("HU-121", k, mau(0x7c9cb8));

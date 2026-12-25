@@ -231,9 +231,14 @@ function huyenHonTruMo(k) {
     m.to((x, y) => {
       const t = (x - nx - 8) / (X - nx - 8);
       const u = y - ny;
-      if (t < tu + (tu ? (nhieu(y / 5, 3, 6) - 0.5) * 0.45 : 0) || t > 1) return null;
+      if (
+        t < tu + (tu ? (nhieu(y / 5, 3, 6) - 0.5) * 0.45 : 0) ||
+        t > 1 - (R * 0.55) / (X - nx - 8)
+      )
+        return null; // không lót sau đầu: đầu hồn phải trong
       const w = (6 + (R + 9) * t ** 0.8) * (1 + 0.22 * sin(x * 0.21 - k * 1.5 + (u > 0 ? 2 : 0)));
-      const e = w - abs(u);
+      const cuoi = 1 - (R * 0.55) / (X - nx - 8) - t; // bo tròn vào cổ
+      const e = w * min(1, cuoi * 5) ** 0.5 - abs(u);
       if (e < 0) return null;
       if (e < 1.6) return [T, 235 * mo];
       const van = sin((u / w) * 9 + sin(x * 0.12 - k * 1.3) * 1.6);
@@ -286,11 +291,12 @@ function huyenHonTruMo(k) {
         [X - 8 * co, ny + R * 0.9],
         [X - 20 * co, ny + 4 * co],
       ],
-      (x, y) => {
+      (x, y, e) => {
+        if (e < 1.2) return V;
         const u = x - X + (ny - y) * 0.5;
-        return u > 4 * co ? T : nhieu(x / 7, y / 5, 3) > 0.5 ? S : 0xa4a8cc;
+        return [u > 4 * co ? T : nhieu(x / 7, y / 5, 3) > 0.5 ? S : 0xa4a8cc, 142]; // hồn trong: mục tiêu bị chụp vẫn hiện qua
       },
-      V,
+      null,
       a,
     );
     // hai hốc mắt chảy dài + miệng tru, có răng
@@ -358,7 +364,7 @@ function huyenHonTruMo(k) {
   const c = 255 * mo;
   m.to((x, y) => {
     if (x < 6 || x > 6 + 15 * mo2 || abs(y - ny) > 30) return null;
-    return [abs(y - ny) < 9 ? 0xdcd0ff : 0x5c4c8c, 215 * mo];
+    return [abs(y - ny) < 9 ? 0xdcd0ff : 0x5c4c8c, 96 * mo];
   });
   for (const s of [-1, 1]) {
     const y = ny + s * 34;
