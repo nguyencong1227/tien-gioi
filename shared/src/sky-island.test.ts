@@ -1,6 +1,7 @@
 // Đảo bay đi lên được (#2989): ô trong `SKY_PIECES` khớp bản đồ, đi tới được từ trạm, chỉ lên bằng cầu ở bờ đông, không có ô đứng được nào lẻ loi trên hồ.
 import { describe, expect, it } from "vitest";
 import { adoptTiledMapFiles } from "./map-files";
+import { PLAYER_RADIUS } from "./game";
 import { BLOCKING, getMap, TILE } from "./map";
 import { onSkyIsland, SKY_ISLAND_BLOCKED, SKY_ISLAND_TILES, SKY_PIECES } from "./sky-island";
 
@@ -89,5 +90,41 @@ describe("đảo bay Thiên Môn Hạ (#2989)", () => {
       const w = p.luoi[0]!.length;
       expect(Math.min(w, p.luoi.length), p.ten).toBeGreaterThanOrEqual(2);
     }
+  });
+});
+
+describe("thân người đi lên đảo bằng đúng hàm va chạm của game (#2989)", () => {
+  /** Đi thẳng từng chặng qua tâm các ô mốc, mỗi bước 8 px; trả chỗ đứng cuối. */
+  const walkVia = (from: [number, number], ...marks: [number, number][]) => {
+    const px = (c: number) => (c + 0.5) * TILE;
+    let p = { x: px(from[0]), y: px(from[1]) };
+    for (const [tx, ty] of marks)
+      for (let i = 0; i < 400; i++) {
+        const dx = px(tx) - p.x;
+        const dy = px(ty) - p.y;
+        const d = Math.hypot(dx, dy);
+        if (d < 2) break;
+        const k = Math.min(8, d) / d;
+        p = map.moveWithCollision(p.x, p.y, dx * k, dy * k, PLAYER_RADIUS);
+      }
+    return [Math.floor(p.x / TILE), Math.floor(p.y / TILE)];
+  };
+  const ngaBa: [number, number][] = [
+    [43, 24],
+    [39, 24],
+    [38, 23],
+    [38, 19],
+  ];
+
+  it("bờ đông -> cầu xích -> B -> cầu mây -> A", () => {
+    expect(walkVia([46, 24], ...ngaBa, [35, 18])).toEqual([35, 18]);
+  });
+
+  it("A -> cầu mây -> C", () => {
+    expect(walkVia([46, 24], ...ngaBa, [33, 20], [32, 22], [29, 22])).toEqual([29, 22]);
+  });
+
+  it("không bước được xuống hồ từ mép đảo", () => {
+    expect(walkVia([35, 18], [35, 30])[1]).toBeLessThanOrEqual(20);
   });
 });
