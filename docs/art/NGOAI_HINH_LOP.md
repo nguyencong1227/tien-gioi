@@ -137,12 +137,13 @@ Trần RAM của cả hệ là `static.avatar.decodedMaxMb` = **32 MB** (A chố
 
 Người đổi bậc máy hay kích thước trang: nâng trần trang thì nâng cả số trang tạo trước tương ứng, rồi đo lại bằng `node client/scripts/measure-mobile-perf.mjs --avatar --tier <bậc> --cpu 6` và đọc dòng "Ghép CPU khung lâu nhất".
 
-## 9. Bộ động tác mới (#2832, #2833, CHỜ DUYỆT: thẻ NV-06 đứng, NV-07 đi, NV-08 chạy, NV-09 đánh, NV-10 trúng đòn, NV-11 ngã, NV-12 đả tọa)
+## 9. Bộ động tác mới (#2832, #2833, CHỜ DUYỆT: thẻ NV-06 đứng, NV-07 đi, NV-08 chạy, NV-09 đánh, NV-10 trúng đòn, NV-11 ngã, NV-12 đả tọa, NV-13 .. NV-17 niệm chú)
 
 Mã ở `client/scripts/avatar/dong-tac.mjs`, thẻ ở `the-dong-tac.mjs`. `pose()` của `rig.mjs`, tờ lớp và gói game KHÔNG đổi: bộ mới truyền tư thế vào `composeFrame(S, look, dir, anim, f, P)`.
 
 - **Khung:** đứng 8 x 170 ms, đi 8 x 65 ms, chạy 8 x 52 ms, đánh 7 x 40 ms, trúng đòn 4 x 85 ms, ngã 8 x 100 ms, đả tọa 8 x 220 ms, ba hướng vẽ. Khung 40x52, neo chân, `Z_ORDER` và bảng neo chung hai giới giữ nguyên.
 - **Trường tuỳ chọn của tư thế** (thiếu thì ra đúng hình cũ từng byte): `tru` + `sai` (hông cao cố định, chân tính bằng động học ngược `chanToi`), `lac` (dồn người sang chân trụ), `vat` (gấu áo bay trễ), `nep` (nếp vạt chạy), `kiem` (giữ một góc và một phía kiếm suốt vòng lặp).
+- **Niệm chú** (`NIEM`, năm tư thế `cast_*`, 7 khung): nhập thế, lấy đà, chuyển, RA ĐÒN, giữ, ghì lại, thu về. Khung 3 và 4 giữ đúng tư thế cũ 1 và 2 (`VET_NIEM`) để vệt FX-02 .. FX-06 vẫn bám tay / mũi kiếm; tổng thời gian bằng bộ cũ.
 - **Áo dài phủ tự nhiên** (`phu`, QUYET_DINH_M3 mục 102.3): vạt dài hơn 1,25 rủ thẳng xuống, chân nhấc không kéo gấu lên nên chỉ lộ mũi hài khi bước. Độ dài áo là của bảng y phục (#2838), động tác không tự kéo dài hay cắt ngắn; bảng đổi thì chạy lại `the-dong-tac.mjs`.
 - **Tóc lay nhiều nấc:** `hair` từ 2 trở lên là cột thêm của tờ tóc sau (`TOC_LECH` ở `toc.mjs`). `anchors.ts` của client đã nhận `hairPose` tới 63.
 - **Đánh:** khung 3 và 4 giữ đúng tay + kiếm của khung 2 và 3 bộ cũ nên vệt FX-01 dùng lại được (`VET_CHEM`: khung mới -> cột vệt cũ). Năm tư thế `cast_*` chưa làm lại.

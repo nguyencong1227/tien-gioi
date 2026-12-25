@@ -17693,6 +17693,491 @@
           "ngay": "2026-12-25"
         }
       ]
+    },
+    "NV-13": {
+      "doi_tuong": "Động tác nhân vật: niệm chú: đâm (nam + nữ)",
+      "nhom": "NV",
+      "hien_tai": {
+        "anh": "NV-13/hien-tai.png",
+        "chu_thich": "nhân vật lớp đang có, 4 khung mỗi hướng: nhảy thẳng từ rút kiếm sang đâm, vạt áo đứng yên",
+        "co_goc": [60, 72],
+        "so_khung": 24,
+        "dong_tac": [
+          {
+            "ten": "Nam, xuống",
+            "khung": 4,
+            "ms": 83,
+            "lap": false
+          },
+          {
+            "ten": "Nam, phải",
+            "khung": 4,
+            "ms": 83,
+            "lap": false
+          },
+          {
+            "ten": "Nam, lên",
+            "khung": 4,
+            "ms": 83,
+            "lap": false
+          },
+          {
+            "ten": "Nữ, xuống",
+            "khung": 4,
+            "ms": 83,
+            "lap": false
+          },
+          {
+            "ten": "Nữ, phải",
+            "khung": 4,
+            "ms": 83,
+            "lap": false
+          },
+          {
+            "ten": "Nữ, lên",
+            "khung": 4,
+            "ms": 83,
+            "lap": false
+          }
+        ]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "động tác mới",
+          "anh": "NV-13/T.png",
+          "chu_thich": "khung 40x52, 7 khung mỗi hướng (trái = lật phải): rút kiếm về hông, xoay người đâm thẳng, giữ rồi thu; vệt là FX-02 đã có",
+          "co_goc": [60, 72],
+          "so_khung": 42,
+          "dong_tac": [
+            {
+              "ten": "Nam, xuống",
+              "khung": 7,
+              "ms": 48,
+              "lap": false
+            },
+            {
+              "ten": "Nam, phải",
+              "khung": 7,
+              "ms": 48,
+              "lap": false
+            },
+            {
+              "ten": "Nam, lên",
+              "khung": 7,
+              "ms": 48,
+              "lap": false
+            },
+            {
+              "ten": "Nữ, xuống",
+              "khung": 7,
+              "ms": 48,
+              "lap": false
+            },
+            {
+              "ten": "Nữ, phải",
+              "khung": 7,
+              "ms": 48,
+              "lap": false
+            },
+            {
+              "ten": "Nữ, lên",
+              "khung": 7,
+              "ms": 48,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NV-14": {
+      "doi_tuong": "Động tác nhân vật: niệm chú: bổ xuống đất (nam + nữ)",
+      "nhom": "NV",
+      "hien_tai": {
+        "anh": "NV-14/hien-tai.png",
+        "chu_thich": "nhân vật lớp đang có, 4 khung mỗi hướng: nhảy thẳng từ giơ kiếm sang cắm đất, vạt áo đứng yên",
+        "co_goc": [60, 72],
+        "so_khung": 24,
+        "dong_tac": [
+          {
+            "ten": "Nam, xuống",
+            "khung": 4,
+            "ms": 83,
+            "lap": false
+          },
+          {
+            "ten": "Nam, phải",
+            "khung": 4,
+            "ms": 83,
+            "lap": false
+          },
+          {
+            "ten": "Nam, lên",
+            "khung": 4,
+            "ms": 83,
+            "lap": false
+          },
+          {
+            "ten": "Nữ, xuống",
+            "khung": 4,
+            "ms": 83,
+            "lap": false
+          },
+          {
+            "ten": "Nữ, phải",
+            "khung": 4,
+            "ms": 83,
+            "lap": false
+          },
+          {
+            "ten": "Nữ, lên",
+            "khung": 4,
+            "ms": 83,
+            "lap": false
+          }
+        ]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "động tác mới",
+          "anh": "NV-14/T.png",
+          "chu_thich": "khung 40x52, 7 khung mỗi hướng (trái = lật phải): nhón người giơ kiếm quá đầu, bổ cắm xuống đất, khuỵu gối ghì rồi đứng dậy; vệt là FX-03 đã có",
+          "co_goc": [60, 72],
+          "so_khung": 42,
+          "dong_tac": [
+            {
+              "ten": "Nam, xuống",
+              "khung": 7,
+              "ms": 48,
+              "lap": false
+            },
+            {
+              "ten": "Nam, phải",
+              "khung": 7,
+              "ms": 48,
+              "lap": false
+            },
+            {
+              "ten": "Nam, lên",
+              "khung": 7,
+              "ms": 48,
+              "lap": false
+            },
+            {
+              "ten": "Nữ, xuống",
+              "khung": 7,
+              "ms": 48,
+              "lap": false
+            },
+            {
+              "ten": "Nữ, phải",
+              "khung": 7,
+              "ms": 48,
+              "lap": false
+            },
+            {
+              "ten": "Nữ, lên",
+              "khung": 7,
+              "ms": 48,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NV-15": {
+      "doi_tuong": "Động tác nhân vật: niệm chú: quét ngang (nam + nữ)",
+      "nhom": "NV",
+      "hien_tai": {
+        "anh": "NV-15/hien-tai.png",
+        "chu_thich": "nhân vật lớp đang có, 4 khung mỗi hướng: không có nhịp chuyển, vạt áo đứng yên",
+        "co_goc": [60, 72],
+        "so_khung": 24,
+        "dong_tac": [
+          {
+            "ten": "Nam, xuống",
+            "khung": 4,
+            "ms": 83,
+            "lap": false
+          },
+          {
+            "ten": "Nam, phải",
+            "khung": 4,
+            "ms": 83,
+            "lap": false
+          },
+          {
+            "ten": "Nam, lên",
+            "khung": 4,
+            "ms": 83,
+            "lap": false
+          },
+          {
+            "ten": "Nữ, xuống",
+            "khung": 4,
+            "ms": 83,
+            "lap": false
+          },
+          {
+            "ten": "Nữ, phải",
+            "khung": 4,
+            "ms": 83,
+            "lap": false
+          },
+          {
+            "ten": "Nữ, lên",
+            "khung": 4,
+            "ms": 83,
+            "lap": false
+          }
+        ]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "động tác mới",
+          "anh": "NV-15/T.png",
+          "chu_thich": "khung 40x52, 7 khung mỗi hướng (trái = lật phải): vặn người lấy đà, quét ngang, tóc và vạt áo văng theo vòng xoay; vệt là FX-04 đã có",
+          "co_goc": [60, 72],
+          "so_khung": 42,
+          "dong_tac": [
+            {
+              "ten": "Nam, xuống",
+              "khung": 7,
+              "ms": 48,
+              "lap": false
+            },
+            {
+              "ten": "Nam, phải",
+              "khung": 7,
+              "ms": 48,
+              "lap": false
+            },
+            {
+              "ten": "Nam, lên",
+              "khung": 7,
+              "ms": 48,
+              "lap": false
+            },
+            {
+              "ten": "Nữ, xuống",
+              "khung": 7,
+              "ms": 48,
+              "lap": false
+            },
+            {
+              "ten": "Nữ, phải",
+              "khung": 7,
+              "ms": 48,
+              "lap": false
+            },
+            {
+              "ten": "Nữ, lên",
+              "khung": 7,
+              "ms": 48,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NV-16": {
+      "doi_tuong": "Động tác nhân vật: niệm chú: giơ tay phóng (nam + nữ)",
+      "nhom": "NV",
+      "hien_tai": {
+        "anh": "NV-16/hien-tai.png",
+        "chu_thich": "nhân vật lớp đang có, 4 khung mỗi hướng: tay nhảy từ ngực lên cao, vạt áo đứng yên",
+        "co_goc": [60, 72],
+        "so_khung": 24,
+        "dong_tac": [
+          {
+            "ten": "Nam, xuống",
+            "khung": 4,
+            "ms": 83,
+            "lap": false
+          },
+          {
+            "ten": "Nam, phải",
+            "khung": 4,
+            "ms": 83,
+            "lap": false
+          },
+          {
+            "ten": "Nam, lên",
+            "khung": 4,
+            "ms": 83,
+            "lap": false
+          },
+          {
+            "ten": "Nữ, xuống",
+            "khung": 4,
+            "ms": 83,
+            "lap": false
+          },
+          {
+            "ten": "Nữ, phải",
+            "khung": 4,
+            "ms": 83,
+            "lap": false
+          },
+          {
+            "ten": "Nữ, lên",
+            "khung": 4,
+            "ms": 83,
+            "lap": false
+          }
+        ]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "động tác mới",
+          "anh": "NV-16/T.png",
+          "chu_thich": "khung 40x52, 7 khung mỗi hướng (trái = lật phải): gom khí trước ngực, giơ tay, đẩy ra trước rồi thu; quầng sáng là FX-05 đã có",
+          "co_goc": [60, 72],
+          "so_khung": 42,
+          "dong_tac": [
+            {
+              "ten": "Nam, xuống",
+              "khung": 7,
+              "ms": 48,
+              "lap": false
+            },
+            {
+              "ten": "Nam, phải",
+              "khung": 7,
+              "ms": 48,
+              "lap": false
+            },
+            {
+              "ten": "Nam, lên",
+              "khung": 7,
+              "ms": 48,
+              "lap": false
+            },
+            {
+              "ten": "Nữ, xuống",
+              "khung": 7,
+              "ms": 48,
+              "lap": false
+            },
+            {
+              "ten": "Nữ, phải",
+              "khung": 7,
+              "ms": 48,
+              "lap": false
+            },
+            {
+              "ten": "Nữ, lên",
+              "khung": 7,
+              "ms": 48,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NV-17": {
+      "doi_tuong": "Động tác nhân vật: niệm chú: kết ấn (nam + nữ)",
+      "nhom": "NV",
+      "hien_tai": {
+        "anh": "NV-17/hien-tai.png",
+        "chu_thich": "nhân vật lớp đang có, 4 khung mỗi hướng: hai tay nhảy vào thế ấn, tóc và vạt áo đứng yên",
+        "co_goc": [60, 72],
+        "so_khung": 24,
+        "dong_tac": [
+          {
+            "ten": "Nam, xuống",
+            "khung": 4,
+            "ms": 125,
+            "lap": false
+          },
+          {
+            "ten": "Nam, phải",
+            "khung": 4,
+            "ms": 125,
+            "lap": false
+          },
+          {
+            "ten": "Nam, lên",
+            "khung": 4,
+            "ms": 125,
+            "lap": false
+          },
+          {
+            "ten": "Nữ, xuống",
+            "khung": 4,
+            "ms": 125,
+            "lap": false
+          },
+          {
+            "ten": "Nữ, phải",
+            "khung": 4,
+            "ms": 125,
+            "lap": false
+          },
+          {
+            "ten": "Nữ, lên",
+            "khung": 4,
+            "ms": 125,
+            "lap": false
+          }
+        ]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "động tác mới",
+          "anh": "NV-17/T.png",
+          "chu_thich": "khung 40x52, 7 khung mỗi hướng (trái = lật phải): hai tay đưa lên chụm ấn, vận khí, tóc và vạt áo phất nhẹ rồi xả ấn; quầng sáng là FX-06 đã có",
+          "co_goc": [60, 72],
+          "so_khung": 42,
+          "dong_tac": [
+            {
+              "ten": "Nam, xuống",
+              "khung": 7,
+              "ms": 71,
+              "lap": false
+            },
+            {
+              "ten": "Nam, phải",
+              "khung": 7,
+              "ms": 71,
+              "lap": false
+            },
+            {
+              "ten": "Nam, lên",
+              "khung": 7,
+              "ms": 71,
+              "lap": false
+            },
+            {
+              "ten": "Nữ, xuống",
+              "khung": 7,
+              "ms": 71,
+              "lap": false
+            },
+            {
+              "ten": "Nữ, phải",
+              "khung": 7,
+              "ms": 71,
+              "lap": false
+            },
+            {
+              "ten": "Nữ, lên",
+              "khung": 7,
+              "ms": 71,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
     }
   }
 }
