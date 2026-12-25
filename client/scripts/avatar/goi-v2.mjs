@@ -151,7 +151,7 @@ export const TO_DAU = {
   "hair-1-front": () => toTocTruoc(1),
   "face-1": () => toMat(1),
 };
-function toKiem(ma) {
+export function toKiem(ma) {
   const n = weaponTile(S, 0).w;
   const to = new Surface(8 * n, n);
   for (let a = 0; a < 8; a++) to.blit(kiemTile(S, a, ma).paint(), a * n, 0);
