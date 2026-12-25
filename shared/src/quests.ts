@@ -2291,6 +2291,31 @@ export const QUESTS: QuestDef[] = [
       ],
     },
   },
+  // Kỳ ngộ Hồ Lâm Hải (#2106, mục 83; A chốt 25/12): MỘT kỳ ngộ Trúc Cơ talk-only, minRealm realm 2 tier 0, exp 100 (sàn 88, trần 176 — khớp dải ky-ngo test).
+  // A KHÔNG cho phương án exp 0 / Linh thạch (test sàn kim-dan-world.test.ts mục 66.4 đòi mọi quest KHÔNG daily có exp >= 2% thanh bậc); KHÔNG thêm kỳ ngộ Kim Đan
+  // (dư exp việc phụ Kim Đan đã dành cho việc phụ #2820 theo mốc 3,8h). Mượn flavor VKTT Hồ tộc dụ người bằng tiếng gọi (docs/SO_LORE_YEU_TOC.md mục 1: Mị Hồ
+  // "gọi tên ngươi từ sau bụi cây"), viết lại Tiên Giới, KHÔNG chữ Hán. Giver an_gia_tich_yen đứng chỗ vắng Mị Ảnh Trạm (Hồ Lâm Hải). Đột biến canh ở ky-ngo-lat1.test.ts.
+  {
+    id: "ky_ngu_tieng_goi",
+    title: "Kỳ ngộ: Tiếng gọi",
+    giver: "an_gia_tich_yen",
+    desc: "Việc phụ (không bắt buộc): nghe ẩn giả Tịch Yên kể về tiếng gọi trong rừng mị — và vì sao kẻ thoát mị là kẻ dám không đáp.",
+    steps: [{ kind: "talk", npcId: "an_gia_tich_yen" }],
+    rewards: { exp: 100 },
+    minRealm: { realm: 2, tier: 0 },
+    talk: {
+      offer: [
+        "Rừng này gọi ngươi bằng chính tiếng người ngươi nhớ. Ta từng đáp, và đánh mất cả một đời đi theo một tiếng gọi không thật.",
+        "Hồ Lâm Hải nguy hiểm không vì quái, mà vì nó biết ngươi thiếu gì rồi hóa thành thứ đó đứng trước mặt. Tiếng gọi sau bụi là mị thuật, không phải người.",
+        "Ta ngồi bên hồ lặng vì nước không nói, không gọi, không hóa. Nhìn lâu vào đó rồi hiểu: mị thuật mạnh nhất là thứ nghe như thật.",
+      ],
+      progress: ["Tịch Yên vẫn ngồi bên hồ lặng. Ngồi xuống bên lão mà nghe hết chuyện."],
+      complete: [
+        "Lão chỉ mặt hồ: 'Về mà nhớ — tiếng nào gọi tên ngươi trên đường về, đừng đáp. Đáp là rơi vào rừng mị.'",
+        "Ngươi rời hồ lặng. Lần đầu, tiếng gọi từ sau bụi cây nghe chỉ là gió — vì ngươi đã nhớ mình là ai.",
+      ],
+    },
+  },
   // Móc truyện chương 1 còn lại (#1464, A chốt 24/12): việc phụ "Bia không chữ" — Đỗ Tang (an_gia_van_mong) THUẬT lại chuyện bia không chữ
   // đếm năm (lão tự kể, người chơi CHỈ nghe); KHÔNG bắt người chơi đi tìm / áp tay lên bia (bản đồ Lạc Hà KHÔNG có bia — A review #2664).
   // talk-only (nhận là xong bước, như ky_ngu_*), exp nhỏ trong chỗ còn lại của việc phụ Luyện Khí (room 80 @5%, sàn 6; tổng việc phụ Luyện

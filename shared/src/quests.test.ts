@@ -229,6 +229,7 @@ describe("nội dung nhiệm vụ (#19)", () => {
         "ky_ngu_binh_tro", // Kỳ ngộ #2037 lát 2: ẩn giả Tro Viễn (bến Vong Xuyên)
         "ky_ngu_thanh_xa", // Kỳ ngộ #2037 lát 3: ẩn giả Thành Xa (thành ảo giữa trưa, Vọng Quan)
         "ky_ngu_tam_thuy", // Kỳ ngộ #2037 lát 3: ẩn giả Tầm Thủy (ốc đảo biết đi, Vọng Quan)
+        "ky_ngu_tieng_goi", // Kỳ ngộ Hồ Lâm Hải #2106 lát 4: ẩn giả Tịch Yên (bên hồ lặng Mị Ảnh Trạm, Trúc Cơ)
         "mi_anh_tieng_cuoi", // Việc phụ Hồ Lâm Hải #2106 lát 1: Cung Vọng Nguyệt (Trúc Cơ)
         "mi_anh_mat_ho", // Việc phụ Hồ Lâm Hải #2106 lát 1: Cung Vọng Nguyệt (Kim Đan sơ kỳ)
         "mi_anh_nguoi_deo_mat", // Việc phụ Hồ Lâm Hải #2106 lát 1: Bà Diệp (Kim Đan trung kỳ)
@@ -312,6 +313,7 @@ describe("nội dung nhiệm vụ (#19)", () => {
       "ky_ngu_suong_canh",
       "ky_ngu_tam_thuy",
       "ky_ngu_thanh_xa",
+      "ky_ngu_tieng_goi",
       "ky_ngu_vach_da",
       "lac_ha_bia_khong_chu",
       "lac_ha_bong_bang",

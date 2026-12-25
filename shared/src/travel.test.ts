@@ -156,10 +156,11 @@ describe("chuyển bản đồ: hợp đồng (M3 bước 1)", () => {
       "tram_truong_tranh_cuong",
       "tho_san_tranh_cuong",
     ]);
-    // Hồ Lâm Hải (#2106 lát 1): hai NPC Mị Ảnh Trạm (trạm trưởng giao hai việc, chủ quán trà giao một việc)
+    // Hồ Lâm Hải (#2106): hai NPC Mị Ảnh Trạm (trạm trưởng giao hai việc, chủ quán trà giao một việc) + ẩn giả kỳ ngộ Tịch Yên (lát 4)
     expect(npcsOfMap(HO_LAM_HAI_ID).map((n) => n.id)).toEqual([
       "tram_truong_mi_anh",
       "ba_tra_mi_anh",
+      "an_gia_tich_yen",
     ]);
     // Ma Xà Hoang (#2036 lô 2): hai NPC trạm Hương Hỏa — CHỈ lời thoại + móc truyện, KHÔNG việc phụ
     expect(npcsOfMap(MA_XA_HOANG_ID).map((n) => n.id)).toEqual([

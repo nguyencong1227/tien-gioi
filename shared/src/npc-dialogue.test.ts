@@ -142,6 +142,9 @@ const ORIG_INTROS: Record<string, string> = {
     "Giữa trưa, chân trời sa mạc dựng lên một tòa thành. Cửa mở, chợ họp đông, mà không một bóng người thật — chỉ có tiếng ồn của kẻ không tồn tại.",
   an_gia_tam_thuy:
     "Chiều qua ta nghỉ bên một ao sen giữa cát. Sáng nay ao đã dời đi ba dặm. Chỗ nó từng nằm chỉ còn một vệt cỏ ướt, kéo dài về phía tây.",
+  // Ẩn giả kỳ ngộ Hồ Lâm Hải (#2106 lát 4, mục 83): chốt chặn giữ dòng giới thiệu của NPC mới không đổi khi mở rộng lời thoại
+  an_gia_tich_yen:
+    "Rừng này gọi ngươi bằng chính tiếng người ngươi nhớ. Ta từng đáp — và đánh mất cả một đời đi theo một tiếng gọi không bao giờ có thật.",
   // Hai NPC Mị Ảnh Trạm (#2106 lát 1): chốt chặn giữ dòng giới thiệu không đổi khi mở rộng lời thoại
   tram_truong_mi_anh:
     "Mị Ảnh Trạm dựng ở đầu rừng, đèn thắp suốt đêm để người lạc biết đường về. Ra ngoài vòng đèn thì đừng tin tiếng ai gọi tên mình.",
