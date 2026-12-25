@@ -298,6 +298,7 @@ async function main() {
         lunge: { x: -6, y: 0 },
       },
     ];
+    const isDiag = (d: string) => d.includes("_");
     for (const c of cases) {
       const shotName =
         c.dir8 === "down_right"
@@ -369,8 +370,13 @@ async function main() {
         `đòn ${c.name}: bóng dời theo x cùng hình (can = 0 ở đòn chém)`,
       );
       must(
-        vis.every((x) => x.tx !== null && x.sx !== null && Math.abs(x.tx - x.sx) <= 6),
-        `đòn ${c.name}: vệt bám sprite đã dời (lệch x so với sprite <= 6 điểm): ${JSON.stringify(vis.map((x) => [x.tx, x.sx]).slice(0, 4))}`,
+        vis.every(
+          (x) =>
+            x.tx !== null &&
+            x.sx !== null &&
+            Math.abs(x.tx - x.sx) <= (isDiag(c.dir8) ? 2.5 : 0.01),
+        ),
+        `đòn ${c.name}: vệt bám ĐÚNG sprite đã dời (vệt dời thêm dx của bảng neo: <= 2 ở hướng chéo, 0 ở hướng thẳng; lệch hơn là đặt vệt TRƯỚC khi dời hình): ${JSON.stringify(vis.map((x) => [x.tx, x.sx]).slice(0, 6))}`,
       );
       ok(
         `đòn ${c.name}: hình lao tới đỉnh x=${peak((x) => x.dx, Math.sign(c.lunge.x) || 1)}, y=${peak((x) => x.dy, Math.sign(c.lunge.y) || 1)}; vệt bám theo`,
