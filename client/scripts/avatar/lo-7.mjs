@@ -240,7 +240,7 @@ export const PHU_KIEN_7 = {
   27: {
     ten: "Phượng vĩ",
     id: "acc_phuong_vi",
-    ve({ L, S, k, hong, ngang, sau, phat, khoetThan }) {
+    ve({ be, L, S, k, hong, ngang, sau, phat, khoetThan }) {
       const d = sau ? 80 : 40;
       const [x0, y0] = [hong.x - (ngang ? 2 * k : 0), hong.y - 2 * k];
       /** Một lông: phiến lá thon ở gốc, nở ở chót, theo góc `g` so với phương thẳng đứng. */
@@ -263,8 +263,8 @@ export const PHU_KIEN_7 = {
         for (const [i, g] of [-1.25, -0.86, -0.5].entries()) long(g, (21 - i) * k, 71 + i, i); // prettier-ignore
       else {
         for (const s of [-1, 1]) {
-          long(s * 1.3, 21 * k, 71, 0);
-          long(s * 0.86, 23 * k, 72, 1);
+          long(s * 1.3, 21 * k * be(s), 71, 0);
+          long(s * 0.86, 23 * k * be(s), 72, 1);
         }
         if (sau) for (const [i, g] of [-0.4, 0.4, 0].entries()) long(g, 24 * k, 73 + i, 2 + i);
       }
