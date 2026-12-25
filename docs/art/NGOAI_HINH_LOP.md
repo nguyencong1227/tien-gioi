@@ -268,5 +268,5 @@ Bộ sinh `client/scripts/avatar/goi-v2.mjs`; gói thử `docs/art/ngoai-hinh/th
 | 4 | mọi món còn lại | 8,1 MB |
 
 - Lô 3 vượt mức 3-4 MB mỗi PR của B nên khi sinh phải chia tiếp theo thứ tự bán ở cửa hàng.
-- **Hình chưa duyệt không vào gói:** bộ sinh so mã vẽ với tờ đang trong game và không ghi món bị lệch. Hiện lệch ba món đã vẽ lại sau khi được duyệt (phương án U còn chờ): tóc 42, mũ 18, kiếm 30.
+- **Hình chưa duyệt không vào gói:** bộ sinh so mã vẽ với tờ đang trong game và không ghi món bị lệch. Hiện mọi món đều khớp: bản vẽ lại chờ duyệt của tóc 42, mũ 18, kiếm 30 nằm ở mã riêng `42u`, `18u`, `30u` (#3070).
 - Chưa đo: trang ghép trên GPU (bậc Thấp sát trần 48 MB), phải đo trên Chrome khi nối.
