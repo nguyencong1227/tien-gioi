@@ -150,33 +150,30 @@ export const OUTFITS_TP8_MAU = {
 };
 
 export const MU_TP8 = {
-  // mũ nấm: vòm tròn đỏ đốm trắng, vành phiến nấm sáng
+  // mũ bí: quả bí nhiều múi úp đầu, cuống cong, một lá và tua cuốn
   28: {
-    ten: "Mũ nấm linh chi",
-    id: "hat_nam",
+    ten: "Mũ bí vàng",
+    id: "hat_bi_vang",
     cho: "chung",
-    ve({ L, R, T, cx, ngang, Y, nho }) {
-      const [y0, y1] = [Y(-2.05), Y(-0.78)];
-      const vanh = Math.min(R * 1.55, T.ox - 2);
+    ve({ L, R, T, cx, ngang, cheo, Y, nho }) {
+      const [y0, y1] = [Y(-1.78), Y(-0.66)];
+      const vanh = R * 1.36;
       for (let y = y0; y <= y1; y++) {
         const t = (y - y0) / (y1 - y0);
-        const hw = vanh * Math.sqrt(1 - (1 - t) ** 2 * 0.92);
+        const hw = vanh * Math.sqrt(1 - Math.abs(t * 1.5 - 0.85) ** 2.4 * 0.55);
         for (let x = Math.floor(cx - hw); x < Math.ceil(cx + hw); x++) {
-          const e = x + 0.5 - cx;
-          if (Math.abs(e) <= hw && x > 0 && x < T.w - 1) L.put(x, y, MAIN, e < -hw * 0.35 && t < 0.7 ? 0 : e > hw * 0.45 || t > 0.85 ? 2 : 1, 50, 6); // prettier-ignore
+          const e = (x + 0.5 - cx) / hw;
+          if (Math.abs(e) > 1 || x < 1 || x > T.w - 2) continue;
+          // năm múi: khe sẫm hẹp dần về hai bên như quả tròn
+          const m = (Math.asin(e) / Math.PI) * 5 + (cheo ? 0.85 : 0.5);
+          const f = m - Math.floor(m);
+          L.put(x, y, MAIN, f < 0.16 || f > 0.9 ? 3 : f < 0.5 && e < 0.4 ? 0 : e > 0.5 ? 2 : 1, 50, 6); // prettier-ignore
         }
       }
-      // phiến nấm dưới vành
-      for (let j = 1; j <= 2; j++)
-        for (let x = Math.floor(cx - R * 1.1); x < Math.ceil(cx + R * 1.1); x++)
-          if (x > 0 && x < T.w - 1) L.put(x, y1 + j, SUB, du(x, 3) === 0 ? 2 : j - 1, 52, 5);
-      const c = Math.round(cx);
-      const dom = ngang
-        ? [[-6, -1.28, 2], [-1, -1.72, 2], [3, -1.2, 3]] // prettier-ignore
-        : [[-7, -1.2, 2], [-3, -1.72, 2], [-1, -1.2, 3], [3, -1.62, 2], [5, -1.12, 2]]; // prettier-ignore
-      for (const [u, v, n] of dom)
-        for (let j = 0; j < 2; j++)
-          for (let i = 0; i < n; i++) nho.push([c + u + i, Y(v) + j, WHITE, j]);
+      // cuống dày ba điểm cong sang một bên, lá màu phụ
+      const c = Math.round(cx) - (ngang ? 1 : 0);
+      for (let j = 0; j < 4; j++) for (let i = -1; i <= 1; i++) if (y0 - 1 - j > 0) L.put(c + i + (j > 1 ? 1 : 0), y0 - j, SUB, i < 0 ? 0 : i > 0 ? 2 : 1, 51, 7); // prettier-ignore
+      for (const [i, j, t] of [[2, 0, 0], [3, 0, 0], [4, 0, 1], [2, 1, 1], [3, 1, 1], [4, 1, 1], [5, 1, 2], [3, 2, 2], [4, 2, 2]]) nho.push([c + i, y0 + j, SUB, t]); // prettier-ignore
     },
   },
   // mũ ếch: vòm xanh ôm đầu, hai mắt lồi trên đỉnh, miệng cười rộng
@@ -244,7 +241,7 @@ export const MU_TP8 = {
   },
 };
 export const MU_TP8_MAU = {
-  28: [0xd8443a, 0xf2e2c4],
+  28: [0xe88a30, 0x5c9440],
   29: [0x6cb84a, 0xe6eeb0],
   30: [0xe8502c, 0xf8a83c],
 };
