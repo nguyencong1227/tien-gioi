@@ -9,7 +9,7 @@ const TAY = [PART.ARM_R, PART.ARM_L];
 const du = (n, m) => ((n % m) + m) % m;
 
 /** Duyệt mọi điểm đã có của các phần `parts`: `fn(x, y, phần, dải, sắc)`. */
-function qua(L, parts, fn) {
+export function qua(L, parts, fn) {
   for (let y = 0; y < L.h; y++)
     for (let x = 0; x < L.w; x++) {
       const i = y * L.w + x;
@@ -17,7 +17,7 @@ function qua(L, parts, fn) {
     }
 }
 /** Quần dài dưới vạt ngắn: ống quần màu phụ, cẳng chân quấn xà cạp trắng. Chỉ lấp chỗ vạt áo để trống, dừng ở miệng hài. */
-function quan(L, S, J) {
+export function quan(L, S, J) {
   const nen = J.hipC.d - 0.6;
   for (const [side, part, G, K] of [
     [1, PART.LEG_R, J.legR, J.legL],
