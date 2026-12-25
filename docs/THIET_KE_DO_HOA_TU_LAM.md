@@ -66,7 +66,12 @@ Từ mục 82 (Dev I tắt) quái mới do D / E / G thêm KHÔNG có hình riê
 
 **Kích cỡ khi mượn hình (nit của B ở #2046):** `radius` / `shadow` / `bodyExtra` của quái mượn lấy theo `MonsterKind` của CHÍNH nó, còn hình lấy theo `like`: D / E / G giữ `radius` gần `like` (cùng cỡ thân) kẻo bóng và vùng bấm lệch khỏi hình; mượn loài to cho quái nhỏ (hoặc ngược lại) thì chỉnh `radius` cho khớp hình, đừng chỉnh bằng `tint`.
 
-## 5c. NPC nhiều khung (mục 100.3, #2864, CHỜ DUYỆT, chưa vào game)
+## 5c. NPC nhiều khung (mục 100.3, #2864; ĐÃ DUYỆT 25/12, đã đóng gói, chờ nối vào cảnh #3114)
+
+- **Gói trong game:** `client/public/assets/npc-dt/` (68 người, 139 KB), sinh bằng `npm run npc:dong-goi -w client` từ dải đã duyệt, bỏ khung trùng. Mỗi NPC một tệp, tên = id NPC.
+- **`manifest.json`:** mỗi NPC có `w`, `h`, `frames`; `neo` = điểm trùng tâm hình đứng `npc-<id>` (đặt `setOrigin(neo[0] / w, neo[1] / h)` ở đúng chỗ hình cũ); `tho` và `nghe` = thứ tự 8 khung + `ms`. Khung 0 của cả hai là hình đứng, nên chuyển qua lại không giật. Gợi ý: phát `tho` vài vòng rồi xen một vòng `nghe`, mỗi người lệch pha.
+- **Bộ nhớ (nạp theo bản đồ, từ bậc Vừa; bậc Thấp giữ hình đứng):** nặng nhất Lạc Hà 0,86 MB, U Hồn Điện 0,77, Lang Hoang 0,58, Triều Khư 0,56; các bản đồ khác từ 0,44 trở xuống. `check:budget` đã cộng (`client/scripts/npc-dt-maps.json`): ca xấu nhất bậc Vừa 74,2 -> 74,6 / 80 MB. Đổi NPC hay hình thì chạy `GHI_NPC_DT=1 npx vitest run client/scripts/npc-dong-goi.test.ts`.
+- NPC mới vẽ thêm mà chưa tick: ghi mã vào `CHUA_TICK` ở `client/scripts/npc-dong-goi.mjs`.
 
 - Tư thế ở `client/scripts/npc-tu-lam/dong-tac-npc.mjs` (bảng `NPC_DONG_TAC`): mỗi NPC 8 khung đứng thở (190 ms) + 8 khung theo nghề (95-150 ms). `drawNpcSpriteTuLam(id, P)` vẽ theo tư thế `P`; thiếu `P` thì ra đúng hình một khung đang dùng.
 - Khung 0 của cả hai động tác là hình đã duyệt, nên nối động tác không giật. Thêm NPC: thêm một dòng vào bảng, chạy `--tu-lam`, thêm id vào ca canh ở `client/src/npc-tu-lam.test.ts`.
@@ -74,7 +79,6 @@ Từ mục 82 (Dev I tắt) quái mới do D / E / G thêm KHÔNG có hình riê
 - Đợt một (Lạc Hà): NPC-01, 02, 03, 13, 14, 15. Đợt hai (Thanh Lộ, Vọng Sương, Hàn Vân, Tuyết Đao Quan): NPC-05 .. 12, 16 .. 20. Người cùng nghề dùng chung động tác (bảng `NGHE`: rèn, soi đèn, tung đồng tiền, dậm giáo). Đợt ba (Lang Hoang, Uy Vân Kinh, Bến Vong Xuyên): NPC-21 .. 28, mỗi người một động tác riêng (xốc gánh, dằn đao, giơ đèn, mài đao, vung phất trần, ghi sổ, gõ búa nhỏ, vận lửa ma vào kiếm); dữ liệu tư thế ở `dong-tac-uy-van.mjs`, nét vẽ ở `uy-van.mjs`. Hai NPC ngoại trang NT-01 (rũ lụa), NT-02 (chải tóc soi gương) ở cuối bảng `NPC_DONG_TAC`.
 - Lính giữ ải và thợ rèn Bến Vong Xuyên (NPC-28) dùng ô 36x48 (hình gốc ở (0, 6)) để mũi giáo nhấc lên không bị cắt; đường chân vẫn sát đáy ô như cũ nên neo giữa-đáy không đổi, neo giữa ô thì phải bù.
 - Chưa làm: bảng cáo thị (đồ vật). NPC chưa có hình tự làm: đang làm theo lô ở #2902 (đoạn cuối mục này).
-- Dự kiến nếu đưa vào game (bỏ khung lặp): đợt một 78 khung = 0,50 MiB RGBA; cả hai đợt 240 khung = 1,60 MiB, khoảng 410 hàng ở atlas rộng 1024 (đang cao 1328, trần 2048). Bậc Vừa 51,4 -> khoảng 53,0 / 80 MB. Tổng mười chín dải PNG khoảng 42 KB. Đây là số tính từ dải, chưa đóng gói thử.
 
 ### Hiệu ứng riêng cho chiêu TRÙM (#2894, mục 100.4): mã `CT-xx`
 

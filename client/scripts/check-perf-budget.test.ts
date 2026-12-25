@@ -38,6 +38,7 @@ import {
   LOW_TIER_MARKS,
   WEATHER_ART_BYTES,
   mapOnlyBytes,
+  NPC_DT_MAPS_FILE,
   MON_FX_MAPS_FILE,
   markBytesByTier,
   portalBytesByTier,
@@ -684,11 +685,12 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
     const cua = { low: frame * GATE_LOW_FRAMES.length, full: frame * GATE_SHEET.count };
     const b = mapOnlyBytes(ASSETS);
     const monFx = JSON.parse(fs.readFileSync(MON_FX_MAPS_FILE, "utf8")) as Record<string, number>; // đòn quái (#2942) cộng vào cùng bảng
+    const npcDt = JSON.parse(fs.readFileSync(NPC_DT_MAPS_FILE, "utf8")) as Record<string, number>; // NPC nhiều khung (#3114) cũng vậy
     // đồ trong trấn Lạc Hà (#2943), bậc Thấp không nạp
     const tran = JSON.parse(
       fs.readFileSync(path.join(ASSETS, `ky-canh/${GATE_MAP}.json`), "utf8"),
     ) as { w: number; h: number };
-    const full = cua.full + monFx[GATE_MAP]! + tran.w * tran.h * 4;
+    const full = cua.full + monFx[GATE_MAP]! + npcDt[GATE_MAP]! + tran.w * tran.h * 4;
     expect(b[GATE_MAP]).toEqual({ low: cua.low, mid: full, high: full, ultra: full });
     expect(b.thien_mon_ha!.low).toBe(0);
     expect(b.thien_mon_ha!.mid).toBeGreaterThan(500_000);
@@ -709,7 +711,7 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
       const c = mapOnlyBytes(tmp);
       expect(c[GATE_MAP]).toMatchObject({
         low: cua.low,
-        mid: cua.full + b.thien_mon_ha!.mid! - monFx.thien_mon_ha!,
+        mid: cua.full + b.thien_mon_ha!.mid! - monFx.thien_mon_ha! - npcDt.thien_mon_ha!,
       });
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });

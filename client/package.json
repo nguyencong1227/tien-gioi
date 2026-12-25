@@ -25,7 +25,8 @@
     "ky-canh": "tsx scripts/ky-canh/gen-ky-canh.ts",
     "assets:sync": "node scripts/sync-asset-docs.mjs",
     "assets:merge-fix": "node scripts/merge-fix.mjs",
-    "tr:dong-goi": "node scripts/tr-dong-goi.mjs"
+    "tr:dong-goi": "node scripts/tr-dong-goi.mjs",
+    "npc:dong-goi": "node scripts/npc-dong-goi.mjs"
   },
   "dependencies": {
     "@capacitor/app": "8.1.2",

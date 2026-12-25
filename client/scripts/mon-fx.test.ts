@@ -7,6 +7,7 @@ import {
   calculateStaticTextureMemory,
   MON_FX_MAPS_FILE,
   mapOnlyBytes,
+  NPC_DT_MAPS_FILE,
 } from "./check-perf-budget.mjs";
 import { mapKinds } from "./motion-budget";
 import { DAN_NEO, DAN_QUAI, DH, DW } from "./vat-the/dan-quai.mjs";
@@ -103,7 +104,8 @@ describe("đòn quái thường: dữ liệu (#2942)", () => {
       };
       return a + o.w * o.h * 4;
     }, 0);
-    const b = want.uy_van! + ky;
+    const npc = JSON.parse(fs.readFileSync(NPC_DT_MAPS_FILE, "utf8")).uy_van as number; // NPC nhiều khung (#3114)
+    const b = want.uy_van! + ky + npc;
     expect(mapOnlyBytes(assets).uy_van).toEqual({ low: 0, mid: b, high: b, ultra: b });
     const names = calculateStaticTextureMemory(assets).items.map((i) => i.name);
     expect(names.some((n) => n.startsWith(`mon-fx${path.sep}`))).toBe(false);
