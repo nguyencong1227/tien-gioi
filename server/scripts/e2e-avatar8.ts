@@ -4,7 +4,8 @@
 //   3. Đi chéo (giữ hai phím): tờ nhóm `co_ban` của v2 được xin; ra đòn (J): tờ nhóm `chieu` được xin, hàng ghép của đòn lên được trang (số hàng đã ghép tăng).
 //   4. Đòn đánh theo TÁM hướng (#2987 mục 4): ra đòn chéo / lên / ngang / sang trái; hình ghép nhận hướng tám phía (`e.dir8`) và vệt lấy ĐÚNG tờ theo `vet` của khung (`slash-len` cho
 //      hướng chéo và lên, `slash` cho hướng ngang; lật khi quay trái), đo trong MỘT lượt chạy trong trang (gọi `slash(góc)` rồi lấy mẫu từng khung hình).
-//   5. Không có lỗi console / exception; ảnh chụp lúc đi chéo và lúc ra đòn (E2E_SHOTS) để đọc bằng mắt.
+//   5. Dời hình theo khung (`doi`: chém lao tới, bóng ở lại, vệt bám sprite, về chỗ cũ sau đòn) và giảm chuyển động tắt độ dời + vệt kể cả giữa đòn.
+//   6. Không có lỗi console / exception; ảnh chụp lúc đi chéo và lúc ra đòn (E2E_SHOTS) để đọc bằng mắt.
 // Thoát 0 khi đạt, 1 khi sai.
 // Chạy: `npm run build -w client && cd server && npx tsx scripts/e2e-avatar8.ts` (cần google-chrome). CHƯA có lệnh `e2e:avatar8` trong package.json vì `e2e-all.test.ts` đòi dòng chi phí đo từ >= 5 lượt CI.
 import { execSync, type ChildProcess } from "node:child_process";
@@ -411,6 +412,51 @@ async function main() {
     )) as string[];
     must(badFx.length === 0, `không tờ vệt mới nào lỗi tải: ${JSON.stringify(badFx)}`);
     ok("đòn tám hướng: hình ghép đúng hướng, vệt đúng tờ, không lỗi tải tờ vệt mới");
+
+    // ---------------- Ca 5: giảm chuyển động tắt độ dời + vệt, kể cả GIỮA đòn ----------------
+    out(
+      "\n--- Ca 5: bật giảm chuyển động giữa lúc hình đang lao tới: độ dời về 0 và vệt tắt; đòn sau không dời ---",
+    );
+    const r5 = (await ev(`(async () => {
+      const sc = window.__scene; const me = () => sc.players.get(sc.sid);
+      const setRm = (on) => { const c = document.getElementById('set-reduced-motion'); c.checked = on; c.dispatchEvent(new Event('change')); };
+      const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
+      const nap = (ms) => new Promise((r) => setTimeout(r, ms));
+      const read = () => { const e = me(); const tr = e.fxTrail; return { dx: e.doiX || 0, dy: e.doiY || 0, sx: e.sprite.x, shx: e.shadow ? e.shadow.x : 0, vis: !!(tr && tr.visible) }; };
+      const t00 = performance.now(); let peaked = false;
+      while (performance.now() - t00 < 12000 && !peaked) {
+        sc.slash(0);
+        const t0 = performance.now();
+        while (performance.now() - t0 < 700) { await frame(); if (read().dx >= 6) { peaked = true; break; } }
+        if (!peaked) await nap(400);
+      }
+      if (!peaked) { return { peaked: false }; }
+      setRm(true); // ĐỒNG BỘ ngay lúc đang lao tới
+      const mid = [];
+      for (let i = 0; i < 12; i++) { await frame(); mid.push(read()); }
+      await nap(900); // hết hồi chiêu
+      sc.slash(0);
+      const fresh = []; const t1 = performance.now();
+      while (performance.now() - t1 < 700) { await frame(); fresh.push(read()); }
+      setRm(false);
+      return { peaked: true, mid, fresh };
+    })()`)) as {
+      peaked: boolean;
+      mid?: { dx: number; dy: number; sx: number; shx: number; vis: boolean }[];
+      fresh?: { dx: number; dy: number; sx: number; shx: number; vis: boolean }[];
+    };
+    must(r5.peaked, "Ca 5: không thấy hình lao tới (dx >= 6) để thử bật giảm chuyển động giữa đòn");
+    const zero = (x: { dx: number; dy: number; sx: number; shx: number; vis: boolean }) =>
+      x.dx === 0 && x.dy === 0 && x.sx === 0 && x.shx === 0 && !x.vis;
+    must(
+      r5.mid!.slice(1).every(zero),
+      `Ca 5: bật giảm chuyển động giữa đòn: từ khung thứ 2 độ dời phải về 0, sprite / bóng về chỗ cũ, vệt tắt: ${JSON.stringify(r5.mid!.slice(0, 5))}`,
+    );
+    must(
+      r5.fresh!.length > 10 && r5.fresh!.every(zero),
+      `Ca 5: đòn mới khi đang giảm chuyển động KHÔNG dời hình / không vệt: ${JSON.stringify(r5.fresh!.filter((x) => !zero(x)).slice(0, 3))}`,
+    );
+    ok("giảm chuyển động: độ dời và vệt tắt ngay giữa đòn, đòn sau đứng yên tại chỗ");
 
     must(T.errors.length === 0, `lỗi console: ${JSON.stringify(T.errors)}`);
     ok("0 lỗi console / exception");
