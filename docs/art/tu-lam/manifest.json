@@ -2398,6 +2398,96 @@
         }
       ]
     },
+    "HU-106": {
+      "doi_tuong": "Cương Phong Liệt Không (Phong, fan)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-106/T.png",
+          "chu_thich": "Cương Phong Liệt Không (Phong, fan): VẼ RIÊNG: gió cứng như đao xé không trung thành ba nhát chéo, trong vết rách thấy trời sao, mép vỡ như gương, lông chim lả tả",
+          "co_goc": [126, 190],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HU-107": {
+      "doi_tuong": "Thái Âm Hàn Vực (Băng, zone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-107/T.png",
+          "chu_thich": "Thái Âm Hàn Vực (Băng, zone): VẼ RIÊNG, khung 2-5 lặp: mặt băng trong soi vầng trăng tròn, màn cực quang phất phơ phía sau, pha lê băng mọc quanh mép",
+          "co_goc": [160, 152],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HU-108": {
+      "doi_tuong": "Cửu Minh Truy Hồn (Âm, bolt)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-108/T.png",
+          "chu_thich": "Cửu Minh Truy Hồn (Âm, bolt): VẼ RIÊNG, 4 khung bay + 5 khung trúng: đạo u quang kéo chín vòng u minh; trúng thì xuyên qua, chín vòng lần lượt nở rồi tắt",
+          "co_goc": [176, 112],
+          "so_khung": 9,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HU-109": {
+      "doi_tuong": "Quy Xà Hộ Thể (Thủy, self)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-109/T.png",
+          "chu_thich": "Quy Xà Hộ Thể (Thủy, self): VẼ RIÊNG: nước biển dâng kết thành mai rùa trong suốt úp quanh người, rắn biển quấn dưới chân ngóc đầu bên vai",
+          "co_goc": [144, 144],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HU-110": {
+      "doi_tuong": "Ám Nguyệt Phược Hồn (Âm, trap)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-110/T.png",
+          "chu_thich": "Ám Nguyệt Phược Hồn (Âm, trap): VẼ RIÊNG: vầng trăng đen rải ánh tối xuống, quầng bóng dưới chân mọc sáu dải bóng vươn lên khép hai bên, đai bóng thắt lại",
+          "co_goc": [148, 168],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HU-111": {
+      "doi_tuong": "Phần Thiên Liệt Diễm (Hỏa, zone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-111/T.png",
+          "chu_thich": "Phần Thiên Liệt Diễm (Hỏa, zone): VẼ RIÊNG, khung 2-5 lặp: lò đan nghiêng trút đá chảy, mặt đất hoá ao dung nham trong đỏ, vành lửa cao sau thấp trước",
+          "co_goc": [160, 156],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "KK-01": {
       "doi_tuong": "Kiếm khí (đòn Ngự Kiếm cơ bản)",
       "hien_tai": {
