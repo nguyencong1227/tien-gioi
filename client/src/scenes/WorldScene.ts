@@ -26,6 +26,8 @@ import { PersistLayer, type PersistAnchor } from "../gfx/fx/persist-layer";
 import { browserHuIoDeps, createHuTextureIo } from "../gfx/fx/hu-io";
 import { HuLayer } from "../gfx/fx/hu-layer";
 import { HuTextures } from "../gfx/fx/hu-textures";
+import { TrLayer, type TrSceneLike } from "../gfx/fx/tr-layer";
+import { TrTextures } from "../gfx/fx/tr-textures";
 import { parsePersist, parsePersistEnd, persistPlan, planPersistPop } from "../gfx/fx/persist-fx";
 import { planWindup, type WindupPlan } from "../gfx/fx/windup-fx";
 import { parsePBolt, pboltEnd, pboltPlan, planPBoltEnd } from "../gfx/fx/pbolt-fx";
@@ -799,6 +801,9 @@ export class WorldScene extends Phaser.Scene {
   /** Hình chiêu vẽ riêng (HU, #2869 L2a): kho tờ + lớp phát sprite; chiêu chưa có tờ vẫn chỉ phát hạt */
   private huTex!: HuTextures;
   private hu!: HuLayer;
+  /** Dấu hiệu trạng thái TR-01..07 bám thân quái (#2987 lát 2): kho tờ + lớp vẽ; bậc Thấp / tờ chưa nạp giữ chấm cũ */
+  private trTex!: TrTextures;
+  private trLayer!: TrLayer;
   /** Số tiếng báo "đang trong vùng nguy hiểm" đã phát (script kiểm `?debug`) */
   dangerCues = 0;
   /**
@@ -1091,6 +1096,17 @@ export class WorldScene extends Phaser.Scene {
       tier: () => getQuality().tier,
       now: () => this.time.now,
     });
+    this.trTex = new TrTextures({
+      io: createHuTextureIo(browserHuIoDeps(this.textures, (key) => this.trLayer?.dropKey(key))),
+      tier: () => getQuality().tier,
+      now: () => this.time.now,
+    });
+    this.trLayer = new TrLayer(this as unknown as TrSceneLike, {
+      textures: this.trTex,
+      tier: () => getQuality().tier,
+      reduced: () => getQuality().reducedMotion,
+      now: () => this.time.now,
+    });
     this.hu = new HuLayer(this, {
       textures: this.huTex,
       tier: () => getQuality().tier,
@@ -1127,6 +1143,7 @@ export class WorldScene extends Phaser.Scene {
       this.persists.destroy();
       this.hu.destroy();
       this.huTex.clear();
+      this.trTex.clear();
     });
 
     // Mũi tên chỉ hướng nhiệm vụ xoay quanh người chơi
@@ -3835,6 +3852,7 @@ export class WorldScene extends Phaser.Scene {
     this.fxShown.clear(); // cùng lý do với đường gỡ người chơi ở `syncPlayers`
 
     for (const [, e] of this.monsters) {
+      this.trLayer.release(e.root);
       e.root.destroy();
     }
     this.monsters.clear();
@@ -5537,11 +5555,14 @@ export class WorldScene extends Phaser.Scene {
         elite || m.hp < m.maxHp,
         elite,
       );
-      this.syncMonsterStatus(e, m.fx, m.mark, def.radius, !!def.boss || elite);
+      // hình trạng thái (TR) thay chấm của trạng thái ĐÃ có hình; phần còn lại giữ chấm
+      const trReady = this.trLayer.sync(e.root, typeof m.fx === "number" ? m.fx : 0, def.radius);
+      this.syncMonsterStatus(e, m.fx, m.mark, def.radius, !!def.boss || elite, trReady);
       if (def.boss) this.syncBossArmor(e, id, def.radius);
     });
     for (const [id, e] of this.monsters) {
       if (seen.has(id)) continue;
+      this.trLayer.release(e.root); // hình trạng thái của quái này: huỷ + trả sổ (không để sót bản ghi khi `root` bị huỷ)
       this.stepTween(e, false, false, true, -1, -1); // gục: trả sprite về tỉ lệ gốc (nhát chí mạng đang nén dở thì không kẹt tỉ lệ lệch)
       if (e.bossGlow) {
         e.bossGlow = 0;
@@ -5924,7 +5945,15 @@ export class WorldScene extends Phaser.Scene {
    * Huy hiệu trạng thái có hại trên đầu quái từ `Monster.fx` (mặt nạ bit công khai, #559): chỉ vẽ lại khi mặt nạ ĐỔI (hiếm), Graphics dựng lười ở lần đầu cần.
    * Máy chủ cũ chưa có `fx` (undefined) hoặc giá trị rác thì coi như 0. Trùm có tên ở -radius-22 nên hàng chấm nằm cao hơn một nấc.
    */
-  private syncMonsterStatus(e: Entity, fx: unknown, mark: unknown, radius: number, boss: boolean) {
+  private syncMonsterStatus(
+    e: Entity,
+    fx: unknown,
+    mark: unknown,
+    radius: number,
+    boss: boolean,
+    /** mặt nạ bit các trạng thái ĐANG vẽ bằng hình TR (không vẽ chấm cho các bit này) */
+    trReady = 0,
+  ) {
     const mask = typeof fx === "number" && Number.isInteger(fx) && fx > 0 ? fx : 0;
     // DẤU hệ (`Monster.mark`, mục 51 CT2): chỉ số 1-9; máy chủ cũ chưa có trường (undefined) hoặc giá trị rác thì coi như 0. Nhớ dấu cuối còn thấy để vụ nổ combo biết màu
     // (máy chủ gỡ dấu cùng lúc đánh nên lúc `dmg.combo` tới state có thể đã về 0).
@@ -5934,10 +5963,11 @@ export class WorldScene extends Phaser.Scene {
       e.lastMark = mk;
       e.lastMarkAt = this.time.now;
     }
-    const key = mask * 16 + mk;
+    const ready = trReady & mask;
+    const key = (mask * 16 + mk) * 128 + ready;
     if (key === (e.lastFx ?? 0)) return;
     e.lastFx = key;
-    const pips = pipsOf(mask, mk);
+    const pips = pipsOf(mask & ~ready, mk);
     e.pipCount = pips.length;
     e.pipText = pipsLabel(pips);
     if (pips.length === 0) {
