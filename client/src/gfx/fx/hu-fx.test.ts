@@ -8,6 +8,8 @@ import {
   HU_FRAME_MS,
   HU_IMMEDIATE_SHAPES,
   HU_LOW_LINEAR,
+  HU_OTHERS_MAX,
+  HuPlayLimiter,
   HU_SCALE_MAX,
   HU_SCALE_MIN,
   isHuImmediate,
@@ -190,5 +192,54 @@ describe("hu-fx: 93 tờ thật", () => {
       }
     }
     expect(dem).toBe(81); // cone 46 + self 11 + line 9 + fan 7 + ground 7 + dash 1
+  });
+});
+
+describe("hu-fx: cổng phát (HuPlayLimiter)", () => {
+  const go = (l: HuPlayLimiter, o: Partial<Parameters<HuPlayLimiter["tryStart"]>[0]> = {}) =>
+    l.tryStart({ mine: false, tier: "low", reducedMotion: false, now: 0, durationMs: 640, ...o });
+
+  it("bậc Thấp: người khác tối đa 2 hình cùng lúc (A chốt), của mình luôn phát và không chiếm chỗ của người khác", () => {
+    expect(HU_OTHERS_MAX.low).toBe(2);
+    const l = new HuPlayLimiter();
+    expect(go(l)).toBe(true);
+    expect(go(l)).toBe(true);
+    expect(go(l)).toBe(false); // người thứ ba bị từ chối
+    for (let i = 0; i < 10; i++) expect(go(l, { mine: true }), `mình lần ${i}`).toBe(true);
+    expect(l.active(0)).toBe(2); // của mình không chiếm chỗ
+  });
+
+  it("hết thời gian phát thì chỗ được trả lại", () => {
+    const l = new HuPlayLimiter();
+    expect(go(l, { now: 0, durationMs: 500 })).toBe(true);
+    expect(go(l, { now: 100, durationMs: 500 })).toBe(true);
+    expect(go(l, { now: 200 })).toBe(false);
+    expect(go(l, { now: 501 })).toBe(true); // hình đầu đã xong
+    expect(l.active(501)).toBe(2);
+    expect(l.active(700)).toBe(1);
+    expect(l.active(2000)).toBe(0);
+  });
+
+  it("trần tăng theo bậc; giảm chuyển động thì KHÔNG phát (kể cả của mình)", () => {
+    expect(HU_OTHERS_MAX.low).toBeLessThan(HU_OTHERS_MAX.mid);
+    expect(HU_OTHERS_MAX.mid).toBeLessThan(HU_OTHERS_MAX.high);
+    expect(HU_OTHERS_MAX.high).toBeLessThanOrEqual(HU_OTHERS_MAX.ultra);
+    const l = new HuPlayLimiter();
+    for (let i = 0; i < HU_OTHERS_MAX.high; i++) expect(go(l, { tier: "high" })).toBe(true);
+    expect(go(l, { tier: "high" })).toBe(false);
+    const r = new HuPlayLimiter();
+    expect(go(r, { reducedMotion: true })).toBe(false);
+    expect(go(r, { mine: true, reducedMotion: true })).toBe(false);
+    expect(r.active(0)).toBe(0);
+  });
+
+  it("`clear` trả hết chỗ; thời lượng âm / không hữu hạn không làm hỏng sổ", () => {
+    const l = new HuPlayLimiter();
+    go(l);
+    go(l);
+    l.clear();
+    expect(l.active(0)).toBe(0);
+    expect(go(l, { durationMs: -5 })).toBe(true);
+    expect(l.active(0)).toBe(0); // kết thúc ngay
   });
 });

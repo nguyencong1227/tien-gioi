@@ -112,3 +112,47 @@ export function planHuCast(input: HuCastInput): HuPlacement | undefined {
     durationMs: info.frames * HU_FRAME_MS,
   };
 }
+
+/**
+ * Số hình HU của NGƯỜI KHÁC được phát cùng lúc theo bậc (chiêu của MÌNH luôn phát). Bậc Thấp = 2 theo A chốt ở #2869; các bậc trên là con số khởi đầu, đo lại ở L3 (mười người cùng tung chiêu).
+ */
+export const HU_OTHERS_MAX = { low: 2, mid: 6, high: 10, ultra: 14 } as const;
+
+/**
+ * Cổng cho phép phát hình HU của một lần dùng chiêu (THUẦN, nhớ thời điểm kết thúc của các hình đang phát của người khác): của mình luôn được (trừ giảm chuyển động), của người khác
+ * chỉ khi chưa đủ `HU_OTHERS_MAX[bậc]` hình đang chạy. Giảm chuyển động -> không phát (rơi về hạt hiện có, theo `THANG_HAO_NHOANG.md` mục 4).
+ */
+export class HuPlayLimiter {
+  private readonly ends: number[] = [];
+
+  /** `true` = được phát (đã ghi nhận nếu của người khác). */
+  tryStart(args: {
+    mine: boolean;
+    tier: keyof typeof HU_OTHERS_MAX;
+    reducedMotion: boolean;
+    now: number;
+    durationMs: number;
+  }): boolean {
+    if (args.reducedMotion) return false;
+    this.prune(args.now);
+    if (args.mine) return true;
+    if (this.ends.length >= HU_OTHERS_MAX[args.tier]) return false;
+    this.ends.push(args.now + Math.max(0, args.durationMs));
+    return true;
+  }
+
+  /** Số hình của người khác đang phát tại `now`. */
+  active(now: number): number {
+    this.prune(now);
+    return this.ends.length;
+  }
+
+  clear(): void {
+    this.ends.length = 0;
+  }
+
+  private prune(now: number): void {
+    for (let i = this.ends.length - 1; i >= 0; i--)
+      if (this.ends[i]! <= now) this.ends.splice(i, 1);
+  }
+}
