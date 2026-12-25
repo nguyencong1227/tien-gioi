@@ -996,7 +996,8 @@ describe("NPC nhiều khung (#2864)", () => {
 
   it("đủ mọi NPC đang dùng (trừ bảng cáo thị là đồ vật), thẻ khớp bản sinh trong repo", () => {
     expect(MA.map(([id, v]) => `${id} ${v.ma}`).sort()).toEqual(
-      CASES.filter(([id]) => id !== "cao_thi")
+      [...CASES, ...NGOAI_TRANG_CASES]
+        .filter(([id]) => id !== "cao_thi")
         .map(([id, ma]) => `${id} ${ma}-DT`)
         .sort(),
     );
@@ -1181,6 +1182,26 @@ describe("NPC nhiều khung (#2864)", () => {
     for (const f of [3, 4, 5]) expect(quang(f), `khung ${f}`).toBeLessThan(quang(f - 1) - 3);
     const chan = (f: number) => vung("NPC-28-DT", NGHE0 + f, [0x8a6a34], 26).y0;
     expect(chan(4)).toBe(chan(0) - 5);
+  });
+
+  it("NT-01 rũ lụa: tấm lụa kéo LÊN khỏi chồng vải tới ngang mặt rồi hạ về, chồng vải vẫn ở nguyên chỗ", () => {
+    const lua = (f: number) => vung("NT-01-DT", NGHE0 + f, [0xe06a5a], 19).y0;
+    expect(lua(4)).toBeLessThan(16);
+    for (const f of [2, 3, 4]) expect(lua(f), `khung ${f}`).toBeLessThan(lua(f - 1) - 2);
+    expect(lua(7)).toBeGreaterThan(22);
+    const chong = (f: number) => vung("NT-01-DT", NGHE0 + f, [0x4a6fb0], 11, 18).y0;
+    for (let f = 0; f < 8; f++) expect(chong(f), `khung ${f}`).toBe(chong(0));
+  });
+
+  it("NT-02 chải tóc: lược đưa lên mái tóc, hai nhát vuốt XUỐNG, gương loé sáng giữa chừng", () => {
+    const luoc = (f: number) => vung("NT-02-DT", NGHE0 + f, [0xd09a58], 0, 12).y0;
+    expect(luoc(2)).toBeLessThan(luoc(0) - 12);
+    expect(luoc(4)).toBeGreaterThan(luoc(2) + 4);
+    expect(luoc(5)).toBeLessThan(luoc(4));
+    expect(luoc(6)).toBeGreaterThan(luoc(5) + 2);
+    const loe = (f: number) => vung("NT-02-DT", NGHE0 + f, [0xffffff], 26).n;
+    expect(loe(2)).toBe(0);
+    expect(loe(4)).toBeGreaterThan(loe(3));
   });
 
   it("chưa vào game: atlas không có khung NPC động", () => {

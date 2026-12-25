@@ -503,6 +503,88 @@ const datCo = (f) => {
   };
 };
 
+// ---------- người bán phục sức ----------
+/** Tay phải rút dải lụa khỏi chồng vải rồi giơ lên cho khách xem: [bàn tay, khuỷu, độ lượn của lụa] */
+const RU_LUA = [
+  null,
+  [[25, 26.4], [28.6, 26], 0],
+  [[27.4, 21.6], [30, 25], 1],
+  [[29, 16.4], [30.4, 22.6], 2],
+  [[29.4, 12.6], [30.6, 20.4], -2],
+  [[29.2, 14.6], [30.6, 21.4], 1.6],
+  [[28, 20.6], [30.2, 24.6], -1],
+  [[25.8, 25.4], [28.8, 26], 0.6],
+];
+const ruLua = (f) => {
+  if (!RU_LUA[f]) return {};
+  const [tay, khuyu, luon] = RU_LUA[f];
+  return {
+    dau: [f >= 3 && f <= 5 ? 1 : 0, f === 4 ? -1 : 0],
+    nham: f === 5,
+    bo: ["tayP"],
+    cuoi(s, K) {
+      canhTay(s, K, [25.4, 21.6], khuyu, tay, { toi: true });
+      // dải lụa đỏ sọc vàng căng từ bàn tay xuống chồng vải, giữa dải lượn theo gió
+      const y0 = Math.round(tay[1]);
+      for (let y = y0; y <= 29; y++) {
+        const t = (y - y0) / Math.max(1, 29 - y0);
+        const x = Math.round(tay[0] - 2 + (20 - tay[0]) * t + luon * Math.sin(Math.PI * 2 * t));
+        s.rect(x, y, 5, 1, 0xc2443c);
+        s.set(x, y, 0xe06a5a);
+        s.set(x + 4, y, 0x8c2c28);
+        if ((y - y0) % 5 === 3) s.rect(x + 1, y, 3, 1, 0xe6c365);
+      }
+      s.circle(...tay, 1.6, K.SKIN);
+    },
+  };
+};
+
+// ---------- người trang điểm ----------
+/** Chải tóc soi gương: [sống lược x, đầu lược y, khuỷu, gương nhấc lên, vệt sáng trên gương 0..2] */
+const CHAI = [
+  null,
+  [6, 19, [7.4, 26.4], 0, 0],
+  [7, 9, [6.4, 22], -1, 0],
+  [8, 11, [6.6, 23], -1, 1],
+  [8, 15, [6.8, 25], -1, 2],
+  [6, 12, [6.2, 23.4], -1, 1],
+  [8, 16, [6.8, 25.4], -1, 0],
+  [6, 22, [7.4, 27], 0, 0],
+];
+const chaiToc = (f) => {
+  if (!CHAI[f]) return {};
+  const [x, y, khuyu, guong, vet] = CHAI[f];
+  return {
+    dau: [f >= 2 && f <= 6 ? 1 : 0, 0],
+    tayP: [0, guong],
+    nham: f === 4,
+    bo: ["tayT"],
+    cuoi(s, K) {
+      const tay = [x - 0.4, y + 6];
+      canhTay(s, K, [11, 21.6], khuyu, tay);
+      // lược quay răng về phía tóc
+      s.rect(x - 1, y, 2, 8, 0xd09a58);
+      s.rect(x - 1, y, 1, 8, 0xa8743c);
+      for (let i = 0; i < 8; i += 2) s.rect(x + 1, y + i, 3, 1, 0xe0b070);
+      s.circle(...tay, 1.5, K.SKIN);
+      if (vet) {
+        // ánh gương loé
+        s.set(27, 14, 0xffffff);
+        s.set(28, 13, 0xffffff);
+        if (vet > 1)
+          for (const [a, b] of [
+            [32, 11],
+            [33, 12],
+            [32, 13],
+            [31, 12],
+            [32, 12],
+          ])
+            s.set(a, b, 0xffffff);
+      }
+    },
+  };
+};
+
 /** Động tác theo nghề, dùng chung cho mọi NPC cùng nghề. */
 const NGHE = {
   ren: {
@@ -572,6 +654,17 @@ export const NPC_DONG_TAC = {
   },
   // đợt ba: tiều phu, sáu người Uy Vân Kinh, thợ rèn Bến Vong Xuyên
   ...NPC_DONG_TAC_UY_VAN,
+  // hai NPC ngoại trang
+  tong_cam_nhi: {
+    ma: "NT-01-DT",
+    ten: "Người bán phục sức Tống Cẩm Nhi",
+    nghe: { ten: "Rũ lụa cho khách xem", ms: 140, khung: ruLua },
+  },
+  cam_tu_guong: {
+    ma: "NT-02-DT",
+    ten: "Người trang điểm Cầm Tú",
+    nghe: { ten: "Chải tóc soi gương", ms: 150, khung: chaiToc },
+  },
 };
 export const SO_KHUNG = 8;
 export const THO_MS = 190;

@@ -3694,6 +3694,41 @@
         }
       ]
     },
+    "NT-01-DT": {
+      "doi_tuong": "Người bán phục sức Tống Cẩm Nhi: đứng thở + rũ lụa cho khách xem",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NT-01-DT/hien-tai.png",
+        "chu_thich": "hình đã duyệt đang dùng trong game, một khung đứng yên",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NT-01-DT/T.png",
+          "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung rũ lụa cho khách xem",
+          "co_goc": [36, 42],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Rũ lụa cho khách xem",
+              "khung": 8,
+              "ms": 140,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "NT-02": {
       "doi_tuong": "Cầm Tú — Thợ tóc (NPC mới)",
       "nhom": "NPC",
@@ -3706,6 +3741,41 @@
           "co_goc": [36, 42],
           "so_khung": 1,
           "ngay": "2026-12-24"
+        }
+      ]
+    },
+    "NT-02-DT": {
+      "doi_tuong": "Người trang điểm Cầm Tú: đứng thở + chải tóc soi gương",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NT-02-DT/hien-tai.png",
+        "chu_thich": "hình đã duyệt đang dùng trong game, một khung đứng yên",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NT-02-DT/T.png",
+          "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung chải tóc soi gương",
+          "co_goc": [36, 42],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Chải tóc soi gương",
+              "khung": 8,
+              "ms": 150,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
         }
       ]
     },
