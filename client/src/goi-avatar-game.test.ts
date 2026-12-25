@@ -192,7 +192,7 @@ describe("gói L0 trong game (client/public/assets/avatar)", () => {
     expect(checkAvatarMemory(repo("client/public/assets")).decodedMb).toBe(
       Number((total / (1024 * 1024)).toFixed(2)),
     );
-  });
+  }, 30_000); // giải mã cả gói (376 tờ, ~2,5 s lúc máy rảnh): hạn mặc định 5 s đỏ oan khi máy tải nặng
 
   it("cỡ 48x64 KHÔNG đi vào game (chỉ ở docs/art làm bản đối chiếu)", () => {
     expect(fs.existsSync(repo("client/public/assets/avatar/48x64"))).toBe(false);
