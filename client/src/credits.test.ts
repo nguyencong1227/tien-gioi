@@ -187,9 +187,12 @@ describe("Tài liệu rà soát khớp số tệp thật (M6, #411)", () => {
     // `assets/fx-hu/` = 93 tờ hình chiêu HU (#2869 L1) + `manifest.json`, `npm run hu:dong-goi -w server` sinh, test `hu-goi-game.test.ts` canh từng byte
     const hu = under("assets/fx-hu");
     expect(hu).toHaveLength(94);
+    // `assets/cursor/` = ba con trỏ chuột kiếm ngọc (UI-05, #2840), `gen-assets.mjs` sinh, test `con-tro-tu-lam.test.ts` canh từng điểm
+    const cursor = under("assets/cursor");
+    expect(cursor).toHaveLength(3);
     // 3 tệp tĩnh: tileset.png, atlas.png, atlas.json
     expect(under("assets")).toHaveLength(
-      items.length + ai.length + avatar.length + vet.length + hu.length + 3,
+      items.length + ai.length + avatar.length + vet.length + hu.length + cursor.length + 3,
     );
     expect(under("icons")).toHaveLength(5);
     expect(under("fonts")).toHaveLength(5);
