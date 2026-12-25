@@ -8,6 +8,9 @@
 - **Tiệm Phục Sức: mặc thử và mua mũ, phụ kiện ở Tống Cẩm Nhi (B, #2658 d, mục 98.2):** nói chuyện với Tống Cẩm Nhi ở Lạc Hà Trấn mở hộp bán ngoại trang: các món xếp theo ô (mũ, phụ kiện...), mỗi món ghi giá, bấm tên để MẶC THỬ lên nhân vật (xem trước, xoay được, chưa mất gì), vừa ý bấm Mua (trừ Linh thạch, món vào tủ đồ ngay; hộp vẫn mở để mua tiếp). Món đã có ghi "Đã có", thiếu tiền ghi rõ thiếu bao nhiêu; nút khoá xám còn nút mua đỏ nên không nhầm. Dùng được bằng chuột, bàn phím (Esc đóng) và chạm trên điện thoại; rời khỏi tầm người bán thì hộp tự đóng.
 - **Hai người mới ở Lạc Hà Trấn (K, #2003):** Thợ Tóc Cầm Tú đổi màu da, mặt, mắt, tóc, màu tóc (lần đầu miễn phí); Tống Cẩm Nhi bán mũ toả la, mũ ngọc nghi, dải lụa, mặt nạ (máy chủ đã sẵn, giao diện cửa hàng phục sức làm sau).
 
+### Client
+- **Trang duyệt đồ hoạ có ô nhập số trang (B, #2841, QUYET_DINH_M3 mục 101; công cụ duyệt, game KHÔNG đổi):** thanh phân trang thêm ô số (1…tổng) và nút "Đến", Enter cũng chuyển; số ngoài khoảng thì kẹp, ô trống / không phải số thì giữ trang; bàn phím số trên điện thoại. Hàm thuần `trangDen` có test, giao diện chỉ dùng `textContent` / thuộc tính (giữ CSP).
+
 ## [0.7.2] — 25/12/2026: quái và trùm có bộ chuyển động mới, nhân vật theo lớp đẹp hơn, NPC Tuyết Đao Quan hình mới
 
 Bản phát hành theo QUYET_DINH_M3 mục 102.1 (người dùng đồng ý; giữ nguyên cờ, lỗi thì vá tiến; quy trình mục 65 / 80). Giao thức tăng 6 -> 7, tương thích ngược (`MIN_PROTOCOL_VERSION` vẫn 0: client cũ vẫn vào được); không đổi `Dockerfile` / `docker-compose.yml`. Vùng ẩn (#2663) có biến tuỳ chọn `HIDDEN_ZONE_SECRET`: bản thật KHÔNG đặt nên tính năng TẮT.
