@@ -144,6 +144,7 @@ describe.each(LEARNABLE_SKILLS.map((d) => [d.id, d] as const))(
         y: y0,
         angle: 0,
         range: fxRangeOf(def),
+        lv: 1,
       });
       const msg = t.skillMsgs.at(-1)!.msg;
       expect(msg.cd[0], def.id).toBe(skillCooldownMs(def, 1, 0)); // cd còn lại = đầy

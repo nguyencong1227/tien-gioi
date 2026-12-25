@@ -5452,7 +5452,7 @@ function drawNpcSpriteTuLam(id, P = {}) {
     s.set(29, 21, 0xf2cf6a);
   }
 
-  cfg.ve?.sau?.(s, K);
+  cfg.ve?.sau?.(s, K, P);
   P.sau?.(s, K);
 
   // Giày vải
@@ -5730,8 +5730,10 @@ function drawNpcSpriteTuLam(id, P = {}) {
     s.rect(15, 28, 1, 7, 0xe06a5a);
     s.rect(15, 33, 3, 1, 0xe6c365);
     s.circle(10.8, 28, 1.6, SKIN);
-    s.circle(25.6, 28, 1.6, SKIN);
-    s.set(26, 29, SKIN_D);
+    if (!bo("tayP")) {
+      s.circle(25.6, 28, 1.6, SKIN);
+      s.set(26, 29, SKIN_D);
+    }
   } else if (prop === "mirror") {
     // tay phải giơ gương đồng tròn: vành đồng có mặt sáng / tối, mặt gương xanh nhạt có vệt phản chiếu chéo, cán + tua đỏ
     s.rect(29, 22, 2, 5, 0x8a5f24);
@@ -5746,11 +5748,13 @@ function drawNpcSpriteTuLam(id, P = {}) {
     s.set(30, 26, SKIN_D);
     s.rect(29, 28, 1, 3, 0xc2443c);
     // tay trái cầm lược gỗ: sống lược sáng, răng lược thưa
-    s.rect(7, 25, 2, 9, 0xd09a58);
-    s.rect(8, 25, 1, 9, 0xa8743c);
-    for (let y = 25; y <= 33; y += 2) s.rect(3, y, 4, 1, 0xe0b070);
-    s.circle(9.6, 30, 1.6, SKIN);
-    s.set(10, 31, SKIN_D);
+    if (!bo("tayT")) {
+      s.rect(7, 25, 2, 9, 0xd09a58);
+      s.rect(8, 25, 1, 9, 0xa8743c);
+      for (let y = 25; y <= 33; y += 2) s.rect(3, y, 4, 1, 0xe0b070);
+      s.circle(9.6, 30, 1.6, SKIN);
+      s.set(10, 31, SKIN_D);
+    }
   } else if (prop === "board") {
     // Hai tay ôm bàn cờ vây nhỏ trước bụng: mặt gỗ vàng có lưới, viền sẫm, vài quân đen / trắng; hai bàn tay ở hai mép
     s.rect(11, 25, 14, 8, 0x8a6236);
@@ -5787,7 +5791,7 @@ function drawNpcSpriteTuLam(id, P = {}) {
   }
 
   phan("than");
-  cfg.ve?.than?.(s, K);
+  cfg.ve?.than?.(s, K, P);
   P.truoc?.(s, K);
 
   if (cfg.pelt !== undefined) {
@@ -5817,7 +5821,7 @@ function drawNpcSpriteTuLam(id, P = {}) {
   s.line(18, 6.6, 18, 9.6, hairD, 1);
   s.circle(18, 5.4, 2.8, hair);
   s.set(19, 6, hairD);
-  if (cfg.ve?.dau) cfg.ve.dau(s, K);
+  if (cfg.ve?.dau) cfg.ve.dau(s, K, P);
   else if (cfg.head === "cap") {
     // mũ thầy thuốc: mũ vải vuông sẫm màu áo che búi tóc, đai mũ màu viền, một viên ngọc nhỏ giữa trán
     s.erase(14, 0, 9, 4);
@@ -6118,7 +6122,7 @@ function drawNpcSpriteTuLam(id, P = {}) {
     s.rect(27, 17, 1, 2, 0xc03030);
   }
   phan("than");
-  cfg.ve?.cuoi?.(s, K);
+  cfg.ve?.cuoi?.(s, K, P);
   P.cuoi?.(s, K);
 
   outlineBody(mat, OUT);
