@@ -35,27 +35,49 @@ export interface GridTile {
   dy?: number;
 }
 
-/** Thảm / khóm cỏ dịch xa nhất chừng này px ảnh nguồn mỗi trục (nhân 2 trong thế giới). Dưới một ô: bộ vẽ lớp ô chỉ loại ô cách màn hình quá một ô. */
-export const NUDGE_MAX = 5;
+/**
+ * Thảm / khóm cỏ dịch xa nhất chừng này px ảnh nguồn mỗi trục (nhân 2 trong thế giới) = nửa ô: chỗ đứng trải ĐỀU khắp một ô nên nhịp lưới mất hẳn (dịch ít hơn thì hàng / cột vẫn lộ, #3106).
+ * Dưới một ô: bộ vẽ lớp ô chỉ loại ô cách màn hình quá một ô.
+ */
+export const NUDGE_MAX = CELL / 2;
 
 /**
  * Dịch từng thảm / khóm cỏ khỏi tâm ô cho khỏi mọc thẳng hàng (mục 104 điểm 2). Tất định theo `roll`. `same(x, y, nx, ny)`: hai ô cùng loại đất; phía nào khác loại đất (nước, đường, ngoài bản đồ)
- * thì không dịch về phía đó nên cỏ không trôi xuống nước hay ra đường. CHỈ hình: ô logic không đổi, đá KHÔNG được đưa vào đây (hình phải khớp chỗ chặn).
+ * thì lật sang phía đối diện, cả hai phía đều không được mới đứng yên ở trục đó, nên cỏ không trôi xuống nước hay ra đường. CHỈ hình: ô logic không đổi, đá KHÔNG được đưa vào đây (hình phải khớp chỗ chặn).
  */
 export function nudgeTiles(
   tiles: readonly GridTile[],
   same: (x: number, y: number, nx: number, ny: number) => boolean,
   roll: (x: number, y: number, salt: number) => number,
 ): GridTile[] {
-  const pick = (r: number) => Math.floor(r * (NUDGE_MAX * 2 + 1)) - NUDGE_MAX;
+  // -8..7: đúng 16 chỗ cách đều nhau, không chỗ nào trùng chỗ của ô bên
+  const pick = (r: number) => Math.min(CELL - 1, Math.floor(r * CELL)) - NUDGE_MAX;
   return tiles.map((t) => {
     const { x, y } = t;
-    let dx = pick(roll(x, y, 1));
-    let dy = pick(roll(x, y, 2));
-    if (dx !== 0 && !same(x, y, x + Math.sign(dx), y)) dx = 0;
-    if (dy !== 0 && !same(x, y, x, y + Math.sign(dy))) dy = 0;
-    if (dx !== 0 && dy !== 0 && !same(x, y, x + Math.sign(dx), y + Math.sign(dy))) dy = 0;
-    return { ...t, dx, dy };
+    const dx = pick(roll(x, y, 1));
+    const dy = pick(roll(x, y, 2));
+    // hình dịch dưới một ô chỉ chạm ô bên ngang, bên dọc và ô chéo cùng phía
+    const fits = (i: number, j: number) => {
+      const sx = Math.sign(i);
+      const sy = Math.sign(j);
+      return (
+        (sx === 0 || same(x, y, x + sx, y)) &&
+        (sy === 0 || same(x, y, x, y + sy)) &&
+        (sx === 0 || sy === 0 || same(x, y, x + sx, y + sy))
+      );
+    };
+    const tries = [
+      [dx, dy],
+      [-dx, dy],
+      [dx, -dy],
+      [-dx, -dy],
+      [dx, 0],
+      [-dx, 0],
+      [0, dy],
+      [0, -dy],
+    ] as const;
+    const [i, j] = tries.find(([a, b]) => fits(a, b)) ?? [0, 0];
+    return { ...t, dx: i || 0, dy: j || 0 }; // `|| 0`: bỏ -0
   });
 }
 
