@@ -560,14 +560,22 @@ describe("nudgeTiles: thảm / khóm cỏ không mọc thẳng hàng theo ô (m�
   for (let y = 0; y < 30; y++)
     for (let x = 0; x < 30; x++) field.push({ x, y, gid: 700 + (x % 3), flip: x % 2 === 0 });
 
+  /** Độ thẳng hàng: 1 = mọi khóm cùng một chỗ trong ô (thẳng tắp), 0 = trải đều khắp ô (không còn nhịp lưới). Dịch -5..5 như trước #3106 là ~0,39. */
+  const gridBeat = (v: readonly number[]) => {
+    const a = v.map((d) => (d / 16) * Math.PI * 2);
+    const sum = (f: (r: number) => number) => a.reduce((n, r) => n + f(r), 0) / a.length;
+    return Math.hypot(sum(Math.cos), sum(Math.sin));
+  };
+
   it("giữa bãi cùng loại đất: lệch đủ kiểu, trong giới hạn, trung bình quanh 0; ô, gid, lật giữ nguyên", () => {
     const out = nudgeTiles(field, () => true, roll);
     expect(out.map(({ x, y, gid, flip }) => ({ x, y, gid, flip }))).toEqual(field);
     for (const axis of ["dx", "dy"] as const) {
       const v = out.map((t) => t[axis]!);
-      expect(new Set(v).size).toBe(NUDGE_MAX * 2 + 1);
+      expect(new Set(v).size).toBe(NUDGE_MAX * 2); // -8..7
       expect(Math.max(...v.map(Math.abs))).toBe(NUDGE_MAX);
-      expect(Math.abs(v.reduce((a, b) => a + b, 0) / v.length)).toBeLessThan(0.5);
+      expect(Math.abs(v.reduce((a, b) => a + b, 0) / v.length)).toBeLessThan(0.8);
+      expect(gridBeat(v), axis).toBeLessThan(0.08);
     }
     // dưới một ô (16 px): bộ vẽ lớp ô chỉ loại ô cách màn hình quá một ô, lệch xa hơn là hình biến mất ở mép
     expect(NUDGE_MAX).toBeLessThan(16);
@@ -594,6 +602,17 @@ describe("nudgeTiles: thảm / khóm cỏ không mọc thẳng hàng theo ô (m�
       if (t.dx !== 0 && t.dy !== 0 && [-1, 1].some((j) => water(t.x - sx, t.y + j))) corner++;
     }
     expect(corner).toBeGreaterThan(20); // ô sát góc vũng vẫn lệch cả hai trục ở phía an toàn
+  });
+
+  it("bãi hẹp, một phía là đường: lật sang phía còn lại chứ không đứng thẳng cột", () => {
+    // cột 0 giáp đường ở bên trái, dải cỏ rộng hai ô
+    const strip = field.filter((t) => t.x < 2);
+    const inside = (x: number) => x >= 0 && x < 2;
+    const out = nudgeTiles(strip, (x, _y, nx) => inside(x) === inside(nx), roll);
+    const left = out.filter((t) => t.x === 0).map((t) => t.dx!);
+    expect(Math.min(...left)).toBeGreaterThanOrEqual(0);
+    expect(left.filter((d) => d === 0).length).toBeLessThan(6);
+    expect(new Set(left).size).toBeGreaterThanOrEqual(6);
   });
 
   it("tất định; Phaser đang ghim vẫn lấy chỗ vẽ của ô từ `pixelX` / `pixelY`", () => {
