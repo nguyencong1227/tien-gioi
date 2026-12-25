@@ -3846,8 +3846,8 @@ export class WorldScene extends Phaser.Scene {
     }
     this.activeSlashes.length = 0;
     this.telegraphs.clear();
-    this.melee.clear();
     this.pbolts.clear();
+    this.melee.clear();
     this.windups.clear();
     this.persists.clear();
     this.hu.clear();
@@ -5458,8 +5458,8 @@ export class WorldScene extends Phaser.Scene {
       if (!e) {
         e = this.makeEntity(`mon-${m.kind}`, m.x, m.y, false, monsterShadow(def.radius), m.kind);
         e.monKind = m.kind;
-        this.monFx.want(m.kind);
         this.resetMonTint(e); // quái mượn hình (`MonsterKind.art.tint`): nhuộm màu riêng ngay từ lúc sinh
+        this.monFx.want(m.kind);
         const monPack = packOfKind(m.kind);
         if (monPack) this.wantMonsterPack(monPack); // quái thuộc gói xuất hiện ở bản đồ khác (vd trùm thế giới): xin gói
         e.monAnim = newMonAnimClock();
@@ -6049,8 +6049,8 @@ export class WorldScene extends Phaser.Scene {
   private stepTransientFx(now: number) {
     // 0. Báo trước đòn + đạn của quái: vẽ lại theo đồng hồ cảnh (vị trí đạn tính từ lúc bắn, không từ khung)
     this.telegraphs.update(now);
-    this.melee.update(now);
     this.pbolts.update(now);
+    this.melee.update(now);
     this.windups.update(now);
     this.persists.update(now);
     this.hu.update(now);
