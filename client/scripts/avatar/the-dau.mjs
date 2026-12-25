@@ -107,7 +107,7 @@ export function theDau() {
 const HAI_TRUOC = "bản v1 bị chê: bàn chân to, mũi sáng chìa hai bên";
 const HAI_CU = /^HAI-(0[4-9]|1[0-7])$/;
 /**
- * Món đã được tick T rồi mới vẽ lại theo góp ý: `T.png` là ảnh TĨNH của bản đã duyệt (không sinh lại), hình của mã hiện tại vào phương án U.
+ * Món đã được tick T rồi mới vẽ lại theo góp ý: `T.png` là ảnh TĨNH của bản đã duyệt (không sinh lại), bản mới (mã vẽ `<mã>u` ở bảng `*_U`) vào phương án U; mã trần vẫn vẽ bản đã duyệt nên gói game và gói 8 hướng sinh lại được.
  * Trang duyệt so theo NGÀY nên sửa đè T trong cùng ngày thì vẫn hiện "đã duyệt", người dùng không được hỏi lại. Giá trị: chú thích của bản T.
  */
 export const VE_LAI_SAU_DUYET = {
@@ -118,6 +118,8 @@ export const VE_LAI_SAU_DUYET = {
   "VK-30":
     "mâu lưỡi lượn ba khúc như rắn trườn, sống trắng. Khung 40x52: đứng 4, chém phải 5, quét ngang 4, giơ tay niệm 4",
 };
+/** Mã vẽ mà thẻ `ma` dùng: món đang chờ tick lại thì vẽ bản U (`42u`...), mã trần luôn là bản đã duyệt. */
+export const maVe = (the, m) => (the in VE_LAI_SAU_DUYET ? `${m}u` : m);
 /** Tên ảnh của thẻ mà mã sinh ra. */
 export const anhSinh = (ma) => (ma in VE_LAI_SAU_DUYET ? "U.png" : "T.png");
 /** Ghi các thẻ `{ ma, doi_tuong, khung, chu_thich }` vào thư mục trang duyệt, giữ nguyên mọi mã khác của manifest. */

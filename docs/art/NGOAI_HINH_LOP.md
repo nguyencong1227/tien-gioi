@@ -126,7 +126,7 @@ Mã 1-8 = ô `hair` của `shared/src/cosmetics.ts`. Kiểu 1 là mẫu L0 (`lay
 
 **Dạng chỉ số màu (#2580).** Tờ thân / hài / y phục / áo choàng là lưới 2080 x 156 nhưng chỉ 3-20 % điểm đặc, alpha chỉ 0 hoặc 255 và mỗi tờ dùng <= 16 màu quy ước. Kho (`layer-store.ts`) đổi mỗi tờ đã giải mã sang **chỉ số màu** (`client/src/gfx/avatar/indexed.ts`: một byte mỗi điểm + bảng màu nhỏ) khi tờ đó thoả hai điều kiện: MỌI điểm alpha 0 hoặc 255, và <= 255 màu đặc. Không thoả thì giữ RGBA `w x h x 4` như cũ (bộ ghép nhận cả hai dạng, cùng kết quả từng byte: `compose.test.ts`). Một tờ lớn **0,31 MiB** thay vì 1,24 MiB; cả gói 64 tệp **8,92 MB** thay vì 35,65 MB; một ngoại hình 1,26 MB thay vì 5,05 MB. Trước đó đông người mặc đồ khác nhau (phủ đủ 64 tệp) làm kho bỏ rồi nạp lại 124-353 lần (C đo ở #2004; MID 6x còn 55 FPS).
 
-**Vẽ lại món ĐÃ được tick:** đừng ghi đè thẻ `T` và tờ trong gói. Thêm mã vào `VE_LAI_SAU_DUYET` (`the-dau.mjs`): `T.png` giữ ảnh đã duyệt, bản mới thành phương án `U` để trang duyệt hỏi lại (trang so theo ngày, sửa đè trong ngày thì vẫn hiện "đã duyệt"). Gói giữ tờ cũ, ghim băm ở `CHO_DUYET_LAI` (`goi-avatar-game.test.ts`). Đang chờ: `TOC-42`, `VK-30`, `MU-18`.
+**Vẽ lại món ĐÃ được tick:** đừng ghi đè thẻ `T` và tờ trong gói. Thêm mã vào `VE_LAI_SAU_DUYET` (`the-dau.mjs`): `T.png` giữ ảnh đã duyệt, bản mới thành phương án `U` để trang duyệt hỏi lại (trang so theo ngày, sửa đè trong ngày thì vẫn hiện "đã duyệt"). Mã vẽ giữ CẢ HAI bản: mã trần (`42`) vẫn vẽ bản đã duyệt nên gói game và gói 8 hướng sinh lại được, bản mới ở mã `42u` trong bảng `*_U` (không thuộc danh sách món nào). Được tick U thì đưa nét mới lên mã trần, sinh lại tờ, rồi bỏ mục `u`. Đang chờ: `TOC-42`, `VK-30`, `MU-18`.
 
 **Hệ quả cho người làm hình: tờ mới PHẢI đổi được sang chỉ số màu**: alpha chỉ 0 hoặc 255 (không bán trong suốt, không khử răng cưa mờ), và <= 255 màu đặc. `goi-avatar-game.test.ts` đỏ nếu một tờ trong gói không đổi được (tờ như vậy tốn gấp bốn RAM). Tờ nằm ngoài quy tắc thì báo B / A trước khi chép vào gói.
 
@@ -200,8 +200,9 @@ Mẫu một bộ: đạo bào, tóc 1, mặt 1, nam và nữ. Chưa có gì vào
 
 - **Vẽ thêm hai góc, không phải bốn:** `down_right` và `up_right` (`goc-cheo.mjs`); hai góc trái là gương, như `left` hiện nay. Hình dựng từ khung xương chiếu ở 45 độ, đầu, tóc, mặt có nét riêng; không xoay hay bóp hình cũ. Mọi động tác ở mục 9 (kể cả ra chiêu bậc cao) đã dựng được ở hai góc này.
 - **Vệt chém chéo:** `vetLen(..., headAnchor, 'up_right' | 'down_right')`; chéo lên vòng ngoài đầu, không chạm tóc.
-- **Nhân ra mọi món (mục 108 điểm 4):** y phục, áo choàng, phụ kiện: XONG (N, `goc-cheo-mon.test.ts`). Tóc, mặt: XONG cho mọi mã trong bảng (N, `toc-mat-cheo.test.ts`). Còn lại: mũ, hài (I).
+- **Nhân ra mọi món (mục 108 điểm 4):** y phục, áo choàng, phụ kiện: XONG (N, `goc-cheo-mon.test.ts`). Tóc, mặt: XONG cho mọi mã trong bảng (N, `toc-mat-cheo.test.ts`). Mũ: XONG cho mọi mã (I, `mu-cheo.test.ts`). Còn lại: hài (I, chờ duyệt mẫu HM).
 - **Tóc, mặt mới:** thêm dòng vào bảng là có góc chéo, không viết nhánh riêng. Tóc (`toc-cheo.mjs`): nền dựng từ `dai`, `rong`, `mai`, `mai_ben`; `sau` / `truoc` được gọi với `dir` là `down` / `up`, nét vẽ ra tách thành từng mảng liền rồi dời theo khối cầu đầu; đồ chỉ có một bên nằm bên gần. Mặt (`mat.mjs`): `them` nhận `trong` theo thứ tự mắt xa, mắt gần nên nét một bên dùng `trong.at(-1)` rơi vào mắt gần; nét lọt ra ngoài má bị bỏ. Sinh tờ: `toTocSau`, `toTocTruoc`, `toMat` ở `goi-v2.mjs`.
+- **Mũ mới:** `ve` được gọi với nét thẳng (`sau` = false) hoặc sau lưng (`sau` = true) kèm `cheo`; thân mũ tròn giữ nguyên, đồ gắn trên mũ khai cách dời ở `CHEO_MU` (`mu-cheo.mjs`): `doi` (ngọc, chuỗi), `co` (cánh, sừng chìa hai bên), số (dời cả cụm bấy nhiêu bán kính đầu), `duoi` (thấy dải buông sau gáy). Mỗi loại đồ dùng một số bộ phận riêng thì mới dời riêng được. Khe mặt, vạt má, hình chỉ có một bên thì tự vẽ theo `cheo`. Sinh tờ: `toMu` ở `goi-v2.mjs`.
 - **Cách làm cho y phục / choàng / phụ kiện mới:** không phải viết nhánh riêng cho góc chéo. Nét trang trí nhận khung xương đã đổi qua `khungNet(J)` (`layers.mjs`): `J.dir` là `down` / `up`, tâm ngực, eo, hông dời theo mặt trước (sau) của thân, bề ngang vai thu lại; `J.cheo` là hướng thật nếu cần. Phụ kiện mọc từ lưng thì thêm mã vào `SAU_LUNG` (`phu-kien-2.mjs`); cánh, cờ hai bên nhân bề ngang với `be(s)` cho bên xa ngắn lại.
 
 **Đo bộ nhớ (25/12, sinh thử tờ thân, áo, hài của nam; một byte mỗi điểm như kho đang giữ):**
@@ -244,3 +245,31 @@ Bộ sinh `client/scripts/avatar/goi-v2.mjs`; gói thử `docs/art/ngoai-hinh/th
 | Đạo bào | 0,309 | 0,085 | 0,108 | 0,177 | 0,154 |
 
 "Cắt lề" tính theo khung bao điểm đặc của từng ô, một byte mỗi điểm; chưa cộng bảng màu và chỉ mục của kho. Cả gói thử nặng 396 KB, riêng `anchors.json` 125 KB (nén gzip 14 KB).
+
+### 11.1 Gói đủ mọi món (đo 25/12, chưa vào game)
+
+`node client/scripts/avatar/goi-v2-du.mjs` vẽ bản v2 của mọi tờ đang có trong gói game và in số đo; thêm một thư mục làm tham số thì ghi gói ra đó. Khoảng 30 giây. Tờ ghi bằng PNG bảng màu 8 bit (`toPNGBang`), không mất nét, nhẹ hơn RGBA 28 %.
+
+| Nhóm tờ | Tải cả gói | Một ngoại hình nặng nhất trong kho (cắt lề) |
+| --- | --- | --- |
+| Gói đang chạy (3 hướng, 375 tờ) | 3,1 MB | không đo lại |
+| `co_ban` (kèm tóc, mặt, mũ, kiếm) | 3,1 MB | 0,68 MiB |
+| `chieu` | 5,0 MB | 0,91 MiB |
+| `chieu_cao` | 4,6 MB | 0,79 MiB |
+| **Cả ba nhóm (743 tờ)** | **12,7 MB** | **2,38 MiB** |
+
+- Tệp tải lười theo món và theo nhóm, nên người chơi không tải cả gói. Kho 24 MiB chứa khoảng 10 ngoại hình khác nhau hoàn toàn nếu ai cũng nạp đủ ba nhóm, khoảng 35 nếu chỉ nạp `co_ban`.
+- **Đưa vào game theo lô (B chốt ở #2987, #3067):** gói v2 ở thư mục riêng, gói cũ giữ nguyên; client chỉ dùng v2 khi MỌI lớp của ngoại hình có trong `manifest.json` (`mon[lớp]` = các mã đủ hai giới và đủ nhóm tờ). Lệnh: `goi-v2-du.mjs <thư mục> --lo 2 --nhom co_ban,chieu`.
+
+| Tới hết lô (`--lo`) | Món thêm vào | `co_ban` + `chieu` |
+| --- | --- | --- |
+| 1 | thân, hài 1, sáu y phục theo bậc, tóc 1, mặt 1, kiếm 1 | 0,8 MB |
+| 2 | tóc 2-8, mặt 2-6, mũ 1-4, phụ kiện 1-6, áo choàng 2-4 | 1,1 MB |
+| 3 | y phục và hài còn lại | 6,6 MB |
+| 4 | mọi món còn lại | 8,1 MB |
+
+- Lô 3 vượt mức 3-4 MB mỗi PR của B nên khi sinh phải chia tiếp theo thứ tự bán ở cửa hàng.
+- **Hình chưa duyệt không vào gói:** bộ sinh so mã vẽ với tờ đang trong game và không ghi món bị lệch. Hiện mọi món đều khớp: bản vẽ lại chờ duyệt của tóc 42, mũ 18, kiếm 30 nằm ở mã riêng `42u`, `18u`, `30u` (#3070).
+- Chưa đo: trang ghép trên GPU, phải đo trên Chrome khi nối.
+- **Đã sinh vào game (26/12, client CHƯA đọc):** lô 1 + 2, nhóm `co_ban` + `chieu`: `client/public/assets/avatar-v2/40x52/`, 95 tờ, 1,3 MB kèm bảng neo. Sinh lại: `node client/scripts/avatar/goi-v2-du.mjs client/public/assets/avatar-v2/40x52 --lo 2 --nhom co_ban,chieu --vet` (tự cập nhật danh sách tệp ở `CREDITS.md`).
+- **Tờ vệt mới** (sáu tờ `-len` / `-cheo`) ở `client/public/assets/avatar-v2-fx/40x52/`: texture GPU, 1,38 MB nếu nạp hết, `check:budget` đã tính vào phần tĩnh. Bậc Thấp sau khi thêm: 41,2 / 48 MB.

@@ -5,7 +5,7 @@ import path from "node:path";
 import process from "node:process";
 import { fileURLToPath, URL } from "node:url";
 import { Surface } from "./surface.mjs";
-import { ghiThe } from "./the-dau.mjs";
+import { ghiThe, maVe } from "./the-dau.mjs";
 import { KICH_AO, mau, O_CHAN, quay } from "./the-do.mjs";
 import {
   CHOANG_TP5,
@@ -64,7 +64,7 @@ export function theTrangPhuc5() {
     (m, d) => quay({ outfit: m, kiem: null, ...mau(OUTFITS_TP5_MAU[m]) }, d.cho === "nam" ? KICH_AO().map(([, ...k]) => ["nam", ...k]) : KICH_AO(d.cho)),
     `${DU}; nhuộm được hai màu`); // prettier-ignore
   them("MU", "Mũ", MU_TP5,
-    (m, d) => quay({ mu: m, muMau: MU_TP5_MAU[m], toc: d.cho === "nu" ? 3 : 1, kiem: null }, KICH_AO(d.cho)),
+    (m, d) => quay({ mu: maVe(`MU-${m}`, m), muMau: MU_TP5_MAU[m], toc: d.cho === "nu" ? 3 : 1, kiem: null }, KICH_AO(d.cho)),
     DU); // prettier-ignore
   them("AC", "Áo choàng", CHOANG_TP5,
     (m) => quay({ choang: m, choangMau: CHOANG_TP5_MAU[m], kiem: null, ...nen }, KICH_AO()),

@@ -6,6 +6,7 @@ import { OUTFITS_TB2 } from "./ao-trang-bi-2.mjs";
 import { CHOANG, choangLayer } from "./ao-choang.mjs";
 import { OUTFITS_KD } from "./do-khoi-dau.mjs";
 import { haiLayer } from "./hai.mjs";
+import { giauBanChan } from "./hai-mau.mjs";
 import { kiemTile } from "./kiem.mjs";
 import { matTile } from "./mat.mjs";
 import { MU, muTile } from "./mu.mjs";
@@ -23,7 +24,7 @@ import { tocLay, tocTruoc } from "./toc.mjs";
 import { CHOANG_TP2, MU_TP2, OUTFITS_TP2 } from "./trang-phuc-2.mjs";
 import { CHOANG_TP3, MU_TP3, OUTFITS_TP3 } from "./trang-phuc-3.mjs";
 import { CHOANG_TP4, MU_TP4, OUTFITS_TP4 } from "./trang-phuc-4.mjs";
-import { CHOANG_TP5, MU_TP5, OUTFITS_TP5 } from "./trang-phuc-5.mjs";
+import { CHOANG_TP5, MU_TP5, MU_TP5_U, OUTFITS_TP5 } from "./trang-phuc-5.mjs";
 import { CHOANG_TP6, MU_TP6, OUTFITS_TP6 } from "./trang-phuc-6.mjs";
 import { CHOANG_TP7, MU_TP7, OUTFITS_TP7 } from "./trang-phuc-7.mjs";
 
@@ -226,14 +227,20 @@ export function frameLayers(S, look, dir, anim, f, P) {
   const hy = J.headAnchor.y - T.oy;
   // `kiem: null` = tay không (thẻ duyệt y phục / hài: kiếm che mất áo)
   const wt = kiemTile(S, J.weapon.ang, look.kiem ?? undefined);
+  // `ao` (tuỳ chọn): bảng áo đưa thẳng thay cho mã `outfit` (mẫu hài kéo dài vạt)
   const parts = {
-    body: { layer: bodyLayer(S, J), x: 0, y: 0 },
+    body: {
+      layer: look.hai === "mau" ? giauBanChan(S, bodyLayer(S, J)) : bodyLayer(S, J),
+      x: 0,
+      y: 0,
+    },
     boots: { layer: haiLayer(S, J, look.hai), x: 0, y: 0 },
     outfit: {
       layer: outfitLayer(
         S,
         J,
-        OUTFITS[look.outfit] ??
+        look.ao ??
+          OUTFITS[look.outfit] ??
           OUTFITS_NT[look.outfit] ??
           OUTFITS_SHOP[look.outfit] ??
           OUTFITS_KD[look.outfit] ??
@@ -272,7 +279,8 @@ export function frameLayers(S, look, dir, anim, f, P) {
     MU_TP4[look.mu] ??
     MU_TP5[look.mu] ??
     MU_TP6[look.mu] ??
-    MU_TP7[look.mu]
+    MU_TP7[look.mu] ??
+    MU_TP5_U[look.mu]
   ) {
     parts.hat = { layer: muTile(S, dir, look.mu), x: hx, y: hy };
     const cat = hangCatToc(S);
