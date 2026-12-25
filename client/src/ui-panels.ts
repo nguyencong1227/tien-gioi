@@ -13,3 +13,5 @@ export * as shopForge from "./panels/shop-forge-modal";
 export * as social from "./panels/social-modal";
 export * as ambush from "./panels/ambush-modal";
 export * as lookPick from "./panels/look-pick-panel";
+export * as skills from "./panels/skills-modal";
+export * as char from "./panels/char-modal";
