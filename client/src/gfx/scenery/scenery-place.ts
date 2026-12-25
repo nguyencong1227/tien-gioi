@@ -4,7 +4,7 @@
  * Quét CỐ ĐỊNH hàng trước cột sau (D3, A chốt): một vài luật (chống lặp, giãn cách) đọc ô ĐÃ quyết ở phía trước nên thứ tự quét là một phần đặc tả. Bốn lượt, mỗi lượt chỉ ghi vào `claimed[]`:
  *   1. vật CHẶN (cây / đá lớn) trên ô `T.Tree` / `T.Rock` có sẵn: khuôn lớn trước (nhiều ô chỉ khi MỌI ô chân đều cùng loại ô chặn, chưa bị chiếm), rồi 1x1; mỗi ô chặn thuộc đúng một khuôn;
  *   2. thảm thực vật (ô trong lớp `decor`, tối đa một mỗi ô);
- *   3. cảnh không chặn (<= 2 ô cao, vẽ DƯỚI thực thể);
+ *   3. cảnh không chặn (<= 2 ô cao, vẽ DƯỚI thực thể); loại có `free` (bản đồ vẽ riêng) rải TRƯỚC lượt 2 để thảm dày không chiếm chỗ của cổng / đèn / tượng;
  *   4. cụm (dập khuôn các thành viên không chặn quanh điểm gieo; thành viên chặn chỉ tăng trọng số loài ở lượt 1).
  * Vị trí khuôn chặn KHÔNG đổi theo bậc (V8): khuôn nhiều ô chọn bằng catalog đầy đủ rồi thay khung ưu tiên 1 cùng khuôn nếu cần; loài 1x1 chọn trong tập ưu tiên của bậc (chống lặp đúng ở mọi bậc).
  * Vật không chặn tính bằng catalog đầy đủ rồi LỌC theo ưu tiên và làm THƯA bằng cùng giá trị băm (không gieo lại: vị trí vật còn lại không đổi).
@@ -73,6 +73,8 @@ export const MAX_FLOOR_DENSITY = 0.5;
 const SCENE_P: Readonly<Record<Density, number>> = { hiem: 0.004, vua: 0.012, day: 0.03 };
 /** Giãn cách tối thiểu (ô, Chebyshev) giữa hai khuôn nổi bật (`hiem`, diện tích >= 4). */
 export const BIG_SPACING = 3;
+/** Giãn cách tối thiểu (ô, Chebyshev) giữa hai công trình `free` CÙNG loại rộng từ 2 ô (cổng, đình): hai cái y hệt sát nhau trông như lỗi. */
+export const FREE_SPACING = 10;
 /** Cỡ ô thô gieo cụm. */
 const CLUSTER_CELL = 8;
 /** Tăng trọng số loài là thành viên cụm trong bán kính cụm (lượt 1). */
@@ -419,6 +421,34 @@ function* placeAllGen(
     }
   }
 
+  const daDung: { k: SceneryKind; x: number; y: number }[] = [];
+  /** Rải cảnh không chặn trong `kinds` lên các ô còn trống. */
+  const raiCanh = function* (kinds: readonly SceneryKind[]): Generator<void> {
+    if (kinds.length === 0) return;
+    for (let y = 0; y < h; y++) {
+      yield;
+      for (let x = 0; x < w; x++)
+        for (const k of kinds) {
+          if (claimed[y * w + x]) break;
+          if (hash01(s, x, y, SALT_SCENE + kid(k)) >= SCENE_P[k.density]) continue;
+          if (!fitsFree(k, x, y)) continue;
+          if (k.free && k.w >= 2) {
+            const gan = daDung.some(
+              (p) =>
+                p.k === k && Math.abs(p.x - x) < FREE_SPACING && Math.abs(p.y - y) < FREE_SPACING,
+            );
+            if (gan) continue;
+            daDung.push({ k, x, y });
+          }
+          emit(k, x, y, variantOf(k, x, y));
+          break;
+        }
+    }
+  };
+
+  // ------------------------------------------------------------------ 2a. cảnh điểm nhấn có hình thật (`free`): giành chỗ TRƯỚC thảm, nếu không bãi hoa dày sẽ chiếm hết chỗ của cổng / đèn / tượng
+  yield* raiCanh(sceneKinds.filter((k) => k.free));
+
   // ------------------------------------------------------------------ 2. thảm thực vật
   if (thamKinds.length > 0)
     for (let y = 0; y < h; y++) {
@@ -457,19 +487,8 @@ function* placeAllGen(
       }
     }
 
-  // ------------------------------------------------------------------ 3. cảnh không chặn
-  if (sceneKinds.length > 0)
-    for (let y = 0; y < h; y++) {
-      yield;
-      for (let x = 0; x < w; x++)
-        for (const k of sceneKinds) {
-          if (claimed[y * w + x]) break;
-          if (hash01(s, x, y, SALT_SCENE + kid(k)) >= SCENE_P[k.density]) continue;
-          if (!fitsFree(k, x, y)) continue;
-          emit(k, x, y, variantOf(k, x, y));
-          break;
-        }
-    }
+  // ------------------------------------------------------------------ 3. cảnh không chặn còn lại
+  yield* raiCanh(sceneKinds.filter((k) => !k.free));
 
   // ------------------------------------------------------------------ 4. cụm
   for (const sd of seeds) {
