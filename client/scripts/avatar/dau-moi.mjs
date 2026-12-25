@@ -1,4 +1,4 @@
-// Kiểu tóc 9-14 và khuôn mặt 7-12 (QUYET_DINH_M3 mục 96.4, #2003): lô tuỳ biến nhân vật CHỜ DUYỆT, CHƯA vào gói game.
+// Kiểu tóc 9-14 và khuôn mặt 7-12 (QUYET_DINH_M3 mục 96.4, #2003): lô tuỳ biến nhân vật, đã duyệt 25/12/2026 và vào gói game (#2845).
 // Để RIÊNG khỏi `TOC` / `MAT` vì hai bảng đó phải khớp từng mã với `COSMETICS`; khi món vào `shared/` thì dời dòng sang bảng kia.
 // Trường bảng như `TOC` / `MAT`; nét riêng vẽ bằng `sau` / `truoc` (tóc) và `them` (mặt), bút vẽ do bên gọi đưa vào.
 // `cho` = giới nên khai ở `for` của `COSMETICS`.

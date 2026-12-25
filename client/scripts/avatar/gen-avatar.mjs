@@ -184,7 +184,7 @@ export function writePhuKien(dir) {
         );
 }
 
-/** Mười món SHOP (`shop.mjs`): cùng dạng tờ với y phục / hài / áo choàng / kiếm đang có; thư mục RIÊNG `shop/<cỡ>/`, CHƯA vào gói game (`COSMETICS` chưa có món). */
+/** Mười món SHOP (`shop.mjs`): cùng dạng tờ với y phục / hài / áo choàng / kiếm đang có; thư mục RIÊNG `shop/<cỡ>/`, đã chép vào gói game TRỪ hài (chờ duyệt lại HAI-04..06). */
 export function writeShop(dir) {
   for (const S of Object.values(SIZES)) {
     for (const g of GENDERS) {
@@ -202,7 +202,7 @@ export function writeShop(dir) {
   }
 }
 
-/** Kiểu tóc 9-14, mặt 7-12 (`dau-moi.mjs`): cùng dạng tờ với tóc / mặt ở `l0/`; thư mục RIÊNG `dau/<cỡ>/`, CHƯA vào gói game (chờ duyệt + `COSMETICS`). */
+/** Kiểu tóc 9-14, mặt 7-12 (`dau-moi.mjs`): cùng dạng tờ với tóc / mặt ở `l0/`; thư mục RIÊNG `dau/<cỡ>/`, đã chép vào gói game (#2845). */
 export function writeDau(dir) {
   for (const S of Object.values(SIZES)) {
     const d = path.join(dir, S.id);
@@ -210,7 +210,7 @@ export function writeDau(dir) {
     for (const m of MA_MAT_MOI) ghiMat(d, S, m);
   }
 }
-/** Y phục 9-12, hài 7-9 (`do-khoi-dau.mjs`): cùng dạng tờ với y phục / hài đang có; thư mục RIÊNG `khoi-dau/<cỡ>/`, CHƯA vào gói game (chờ duyệt + `COSMETICS`). */
+/** Y phục 9-12, hài 7-9 (`do-khoi-dau.mjs`): cùng dạng tờ với y phục / hài đang có; thư mục RIÊNG `khoi-dau/<cỡ>/`, đã chép y phục vào gói game (#2845); hài chờ duyệt (HAI-07..09). */
 export function writeKhoiDau(dir) {
   for (const S of Object.values(SIZES))
     for (const g of GENDERS) {

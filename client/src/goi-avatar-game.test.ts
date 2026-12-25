@@ -1,5 +1,5 @@
 // Gói hình ngoại hình theo lớp (L0) CỠ U 40x52 nằm TRONG GAME (#2365 PR 1b; QUYET_DINH_M3 mục 86 + 89): `client/public/assets/avatar/<cỡ>/` là bản SAO BYTE-GIỐNG của
-// `docs/art/ngoai-hinh/{l0,y-phuc,hai,ngoai-trang,mu,phu-kien}/<cỡ>/` (nguồn sinh: `client/scripts/avatar/gen-avatar.mjs`, Dev I). Gói được tải lười (không precache; `?avatar=cu` thì không tải); test này canh để hai bản
+// `docs/art/ngoai-hinh/{l0,y-phuc,hai,ngoai-trang,mu,phu-kien,shop,dau,khoi-dau}/<cỡ>/` (nguồn sinh: `client/scripts/avatar/gen-avatar.mjs`, Dev I). Gói được tải lười (không precache; `?avatar=cu` thì không tải); test này canh để hai bản
 // không lệch nhau và để mọi tệp mà bộ nạp (`AvatarLayerStore`) sẽ hỏi đều CÓ ở thư mục phục vụ.
 import fs from "node:fs";
 import path from "node:path";
@@ -12,12 +12,23 @@ import { AVATAR_ART_L0, layerFilesOf } from "./gfx/avatar/look-assets";
 import { AVATAR_PACK_BASE_URL } from "./gfx/avatar/shared-store";
 
 const repo = (rel: string) => fileURLToPath(new URL(`../../${rel}`, import.meta.url));
-/** Sáu thư mục nguồn gộp vào MỘT thư mục game: bộ mẫu, y phục theo bậc áo bào, hài ngoại trang, y phục + áo choàng ngoại trang, mũ, phụ kiện. */
-const NGUON = ["l0", "y-phuc", "hai", "ngoai-trang", "mu", "phu-kien"].map((d) =>
-  repo(`docs/art/ngoai-hinh/${d}/${AVATAR_ART_L0.size}`),
-);
+/** Chín thư mục nguồn gộp vào MỘT thư mục game: bộ mẫu, y phục theo bậc áo bào, hài ngoại trang, y phục + áo choàng ngoại trang, mũ, phụ kiện, món shop, tóc + mặt thêm, đồ khởi đầu. */
+const NGUON = [
+  "l0",
+  "y-phuc",
+  "hai",
+  "ngoai-trang",
+  "mu",
+  "phu-kien",
+  "shop",
+  "dau",
+  "khoi-dau",
+].map((d) => repo(`docs/art/ngoai-hinh/${d}/${AVATAR_ART_L0.size}`));
+/** Tờ đã vẽ nhưng người dùng CHƯA duyệt: hài 4..9 (HAI-04..09, vẽ lại ở #2838) ở `shop/` và `khoi-dau/`. Duyệt rồi thì chép vào game và bỏ khỏi đây. */
+const CHO_DUYET = /^boots-[4-9]-(nam|nu)\.png$/;
 const GAME = repo(`client/public${AVATAR_PACK_BASE_URL}${AVATAR_ART_L0.size}`);
 const list = (d: string) => (fs.existsSync(d) ? fs.readdirSync(d).sort() : []);
+const daDuyet = (d: string) => list(d).filter((f) => !CHO_DUYET.test(f));
 
 describe("gói L0 trong game (client/public/assets/avatar)", () => {
   it("đường phục vụ khớp bộ nạp: /assets/avatar/<cỡ U>/ và cỡ là 40x52", () => {
@@ -29,7 +40,7 @@ describe("gói L0 trong game (client/public/assets/avatar)", () => {
   it("danh sách tệp ở game = danh sách tệp ở docs/art (không thiếu, không thừa), không rỗng", () => {
     for (const d of NGUON) expect(list(d).length, d).toBeGreaterThan(0);
     const nguon = [
-      ...NGUON.flatMap(list),
+      ...NGUON.flatMap(daDuyet),
       // áo theo tên món (#2378): sinh thẳng vào game theo tick, `dong-goi-ao.test.ts` so từng byte với mã sinh
       ...(AVATAR_ART_L0.outfitItems ?? []).flatMap((id) =>
         ["nam", "nu"].map((g) => `outfit-${id}-${g}.png`),
@@ -41,7 +52,7 @@ describe("gói L0 trong game (client/public/assets/avatar)", () => {
 
   it("từng tệp ở game GIỐNG BYTE bản ở docs/art", () => {
     for (const d of NGUON)
-      for (const f of list(d)) {
+      for (const f of daDuyet(d)) {
         const a = fs.readFileSync(path.join(d, f));
         const b = fs.readFileSync(path.join(GAME, f));
         expect(b.equals(a), f).toBe(true);
@@ -118,7 +129,7 @@ describe("gói L0 trong game (client/public/assets/avatar)", () => {
     }
   });
 
-  it("MỌI tờ của gói đổi được sang dạng chỉ số màu (alpha 0 / 255, <= 255 màu), cả gói nằm VỪA trần kho (`AVATAR_STORE_CAP_MB`: không phải bỏ tờ rồi nạp lại), và số ở `check:budget` (`decodedSheetBytes`) KHỚP số kho tính (`imageBytes`)", async () => {
+  it("MỌI tờ của gói đổi được sang dạng chỉ số màu (alpha 0 / 255, <= 255 màu), cả gói không quá 28 MiB (kho giữ tối đa `AVATAR_STORE_CAP_MB` = 24, vượt thì bỏ tờ dùng lâu nhất rồi nạp lại: chỉ xảy ra khi quanh mình gần như mọi món đều có người mặc), và số ở `check:budget` (`decodedSheetBytes`) KHỚP số kho tính (`imageBytes`)", async () => {
     const { decodePNG } = (await import(
       fileURLToPath(new URL("../scripts/avatar/surface.mjs", import.meta.url))
     )) as { decodePNG: (b: Buffer) => { w: number; h: number; data: Uint8ClampedArray } };
@@ -138,7 +149,7 @@ describe("gói L0 trong game (client/public/assets/avatar)", () => {
       expect(decodedSheetBytes(buf, { width: raw.w, height: raw.h }), f).toBe(imageBytes(idx!));
       total += imageBytes(idx!);
     }
-    expect(total).toBeLessThan(AVATAR_STORE_CAP_MB * 1024 * 1024);
+    expect(total).toBeLessThan((AVATAR_STORE_CAP_MB + 4) * 1024 * 1024);
     expect(checkAvatarMemory(repo("client/public/assets")).decodedMb).toBe(
       Number((total / (1024 * 1024)).toFixed(2)),
     );

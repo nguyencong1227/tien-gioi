@@ -112,16 +112,37 @@ describe("mockLookOf", () => {
   });
 
   it("xoay đủ tóc, mặt, hài, 6 bậc pháp bào + 3 y phục ngoại trang, 2 áo choàng, kiếm mẫu + 12 kiếm trang bị + kiếm ngoại trang (phủ trọn 100% PNG trong gói) ngay trong 50 bot đầu", () => {
-    expect([...MOCK_HAIR_CODES]).toEqual([...AVATAR_ART_L0.hair]);
-    expect([...MOCK_FACE_CODES]).toEqual([...AVATAR_ART_L0.face]);
     expect(MOCK_BOOTS_CODES.map((c) => artCode(c, AVATAR_ART_L0.boots))).toEqual([
       ...AVATAR_ART_L0.boots,
     ]);
-    expect(MOCK_OUTFIT_CODES.filter((c) => c > 0)).toEqual([...(AVATAR_ART_L0.outfitCodes ?? [])]);
-    expect(MOCK_CLOAK_CODES.filter((c) => c > 0)).toEqual([...(AVATAR_ART_L0.cloak ?? [])]);
-    // mũ, phụ kiện: gói có thể đi TRƯỚC bảng ngoại trang; tờ của mã chưa có món thì không ai mặc được nên không đòi phủ
+    // mọi ô: gói có thể đi TRƯỚC bảng ngoại trang; tờ của mã chưa có món thì không ai mặc được nên không đòi phủ
     const noItem = new Set<string>();
     for (const [slot, mock, art, files] of [
+      [
+        "hair",
+        MOCK_HAIR_CODES,
+        AVATAR_ART_L0.hair,
+        (c: number) => [`hair-${c}-back.png`, `hair-${c}-front.png`],
+      ],
+      ["face", MOCK_FACE_CODES, AVATAR_ART_L0.face, (c: number) => [`face-${c}.png`]],
+      [
+        "outfit",
+        MOCK_OUTFIT_CODES,
+        AVATAR_ART_L0.outfitCodes,
+        (c: number) => [`outfit-${c}-nam.png`, `outfit-${c}-nu.png`],
+      ],
+      [
+        "cloak",
+        MOCK_CLOAK_CODES,
+        AVATAR_ART_L0.cloak,
+        (c: number) => [`cloak-${c}-nam.png`, `cloak-${c}-nu.png`],
+      ],
+      [
+        "weaponSkin",
+        MOCK_WEAPON_SKIN_CODES,
+        AVATAR_ART_L0.weapon.filter((c) => c > 1), // 1 = kiếm mẫu
+        (c: number) => [`weapon-${c}.png`],
+      ],
       ["hat", MOCK_HAT_CODES, AVATAR_ART_L0.hat, (c: number) => [`hat-${c}.png`]],
       [
         "accessory",
@@ -130,15 +151,14 @@ describe("mockLookOf", () => {
         (c: number) => [`accessory-${c}-nam.png`, `accessory-${c}-nu.png`],
       ],
     ] as const) {
-      const items = COSMETICS.filter((c) => c.slot === slot).map((c) => c.code);
-      expect(mock, slot).toEqual([0, ...items]);
+      const items = COSMETICS.filter((c) => c.slot === slot)
+        .map((c) => c.code)
+        .sort((a, b) => a - b);
+      expect(mock, slot).toEqual(slot === "hair" || slot === "face" ? items : [0, ...items]);
       for (const c of items) expect(art ?? [], `${slot} ${c} có hình`).toContain(c);
       for (const c of (art ?? []).filter((x) => !items.includes(x)))
         for (const f of files(c)) noItem.add(f);
     }
-    expect(MOCK_WEAPON_SKIN_CODES.filter((c) => c > 0)).toEqual(
-      AVATAR_ART_L0.weapon.filter((c) => c > 1),
-    );
     expect(MOCK_WEAPON_IDS.filter((id) => id !== "")).toEqual([
       ...(AVATAR_ART_L0.weaponItems ?? []),
     ]);
@@ -186,16 +206,16 @@ describe("mockLookOf", () => {
     }
     const wantOutfits = [
       ...AVATAR_ART_L0.outfits,
-      ...(AVATAR_ART_L0.outfitCodes ?? []).map(String),
+      ...MOCK_OUTFIT_CODES.filter((c) => c > 0).map(String),
     ].sort();
     for (const g of [0, 1] as const) {
-      expect([...hairsByGender[g]!].sort((a, b) => a - b)).toEqual([...AVATAR_ART_L0.hair]);
-      expect([...facesByGender[g]!].sort((a, b) => a - b)).toEqual([...AVATAR_ART_L0.face]);
+      expect([...hairsByGender[g]!].sort((a, b) => a - b)).toEqual([...MOCK_HAIR_CODES]);
+      expect([...facesByGender[g]!].sort((a, b) => a - b)).toEqual([...MOCK_FACE_CODES]);
       expect([...bootsByGender[g]!].sort((a, b) => a - b)).toEqual([...AVATAR_ART_L0.boots]);
       expect([...outfitsByGender[g]!].sort()).toEqual(wantOutfits);
-      expect([...cloaksByGender[g]!].sort((a, b) => a - b)).toEqual([
-        ...(AVATAR_ART_L0.cloak ?? []),
-      ]);
+      expect([...cloaksByGender[g]!].sort((a, b) => a - b)).toEqual(
+        MOCK_CLOAK_CODES.filter((c) => c > 0),
+      );
     }
     // So thẳng với toàn bộ PNG thật trong gói (`client/public/assets/avatar/40x52/`): 50 bot đầu phải chạm đủ 100% tờ lớp (ép áp lực LRU > 24 MB)
     const packDir = path.resolve(
