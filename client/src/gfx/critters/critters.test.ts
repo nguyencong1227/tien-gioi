@@ -45,6 +45,14 @@ const one = (code: string) => {
   };
 };
 
+/** Mọi con của loài `code` ở mọi bản đồ có loài đó. */
+const every = (code: string) =>
+  (CRITTER_ROWS[rowOf(code)]!.maps as readonly string[]).flatMap((id) =>
+    homes(id)
+      .filter((h) => h.row === rowOf(code))
+      .map((h) => ({ map: getMap(id)!, c: new Critter(getMap(id)!, h, 0) })),
+  );
+
 describe("tệp nhúng", () => {
   it("khớp bản sinh từ hình gốc", async () => {
     const { tepGame } = (await import(
@@ -97,35 +105,37 @@ describe("chỗ ở", () => {
 
 describe("cách cư xử", () => {
   it.each(["SV-04", "SV-05", "SV-06"])(
-    "%s: đi dạo không vào vật cản, không rời chỗ ở quá xa",
+    "%s: đi dạo không vào vật cản, không rời chỗ ở quá xa (mọi con)",
     (code) => {
-      const { map, c } = one(code);
       let moved = 0;
-      for (let t = 0; t < 120_000; t += 50) {
-        c.step(t, 50, FAR, FAR);
-        expect(map.circleBlocked(c.x, c.y, CRITTER_R - 2)).toBe(false);
-        expect(Math.hypot(c.x - c.home.x, c.y - c.home.y)).toBeLessThan(90);
-        if (c.state === "walk") moved++;
-        expect(c.frame >= 4).toBe(c.state === "walk");
-      }
-      expect(moved).toBeGreaterThan(20);
+      for (const { map, c } of every(code))
+        for (let t = 0; t < 60_000; t += 100) {
+          c.step(t, 100, FAR, FAR);
+          if (c.state === "walk") moved++;
+          if (map.circleBlocked(c.x, c.y, CRITTER_R - 2)) throw new Error(`vướng ${c.x}, ${c.y}`);
+          if (Math.hypot(c.x - c.home.x, c.y - c.home.y) > 90) throw new Error("đi quá xa");
+          if (c.frame >= 4 !== (c.state === "walk")) throw new Error(`sai khung ${c.frame}`);
+        }
+      expect(moved).toBeGreaterThan(200);
     },
   );
 
   it.each(["SV-04", "SV-05", "SV-06"])(
-    "%s: người chơi tới gần thì chạy ra xa, không xuyên vật cản",
+    "%s: người chơi tới gần thì chạy ra xa, không xuyên vật cản (mọi con)",
     (code) => {
-      const { map, c } = one(code);
-      c.step(0, 16, FAR, FAR);
-      const [px, py] = [c.x - 30, c.y];
-      let fled = false;
-      for (let t = 16; t < 2500; t += 16) {
-        c.step(t, 16, px, py);
-        fled ||= c.state === "flee";
-        expect(map.circleBlocked(c.x, c.y, CRITTER_R - 2)).toBe(false);
+      let [fled, all] = [0, 0];
+      for (const { map, c } of every(code)) {
+        c.step(0, 16, FAR, FAR);
+        const [px, py] = [c.x - 30, c.y];
+        for (let t = 16; t < 2500; t += 32) {
+          c.step(t, 32, px, py);
+          if (map.circleBlocked(c.x, c.y, CRITTER_R - 2)) throw new Error(`vướng ${c.x}, ${c.y}`);
+          if (Math.hypot(c.x - px, c.y - py) < 28) throw new Error("lao vào người chơi");
+        }
+        all++;
+        if (Math.hypot(c.x - px, c.y - py) > SCARE_DIST) fled++;
       }
-      expect(fled).toBe(true);
-      expect(Math.hypot(c.x - px, c.y - py)).toBeGreaterThan(SCARE_DIST);
+      expect(fled / all).toBeGreaterThan(0.9); // số còn lại kẹt giữa vật cản nên đứng im
     },
   );
 
@@ -145,8 +155,10 @@ describe("cách cư xử", () => {
       expect(top).toBeGreaterThan(100);
       expect(c.state).toBe("away");
       expect(c.alpha).toBeLessThan(0.02);
-      for (; t < 5000 + AWAY_MS * 2; t += 50) c.step(t, 50, px, py);
-      expect(c.state).toBe("away"); // người chơi còn đứng đó
+      for (; t < 5000 + AWAY_MS * 2; t += 50) {
+        c.step(t, 50, px, py);
+        expect(c.state).toBe("away");
+      } // người chơi còn đứng đó
       for (const end = t + 4000; t < end; t += 16) c.step(t, 16, FAR, FAR);
       expect([c.x, c.y, c.z, c.state]).toEqual([c.home.x, c.home.y, 0, "rest"]);
       expect(c.alpha).toBeGreaterThan(0.9);

@@ -22,6 +22,7 @@
 - **Gửi tầng chiêu khi dùng chiêu (K, #2887; người chơi chưa thấy đổi):** tin `fx` `cast` thêm `lv` (1..6, trường tuỳ chọn, không tăng `PROTOCOL_VERSION`), chỉ tới người trong vùng nhìn, để client vẽ chiêu tầng cao hào nhoáng hơn (`docs/THANG_HAO_NHOANG.md`).
 
 ### Client
+- **Sinh vật nền chạy trong game, chờ duyệt (M, #2901, mục 100.4; người chơi CHƯA thấy đổi):** xem trước bằng `?sinhvat=1`. Bướm, chim sẻ, quạ, thỏ tuyết, cua, thằn lằn cát sống ở 15 vùng, đi dạo quanh chỗ ở, người chơi tới gần thì chạy hoặc bay đi. Không có ở bậc Thấp và khi giảm chuyển động.
 - **Hiệu ứng riêng cho chiêu trùm, lô 1, chờ duyệt (N, `Refs #2894`, mục 100.4; người chơi CHƯA thấy đổi):** thẻ CT-01..06, bốn chiêu của Xích Mãng (quất đuôi, phun độc, cuộn mình, gọi rắn con) và hai chiêu của Thanh Xà (quật đuôi, xà xung); vẽ đúng tầm đòn thật. Ảnh: `docs/screenshots/tu-lam/CT-01-06-trum-ran.webp`.
 - **Hiệu ứng riêng cho chiêu trùm, lô 2, chờ duyệt (N, `Refs #2894`, mục 100.4; người chơi CHƯA thấy đổi):** thẻ CT-07..12, ba chiêu của Hắc Giao (sóng nước, vực xoáy, vảy giáp) và ba chiêu của Linh Hư Yêu Vương (vòng nổ yêu khí, truy kích, dịch chuyển chớp). Ảnh: `docs/screenshots/tu-lam/CT-07-12-giao-yeu.webp`.
 - **Hình cho thang hào nhoáng của chiêu, chờ duyệt (I, #2842; người chơi CHƯA thấy đổi):** thẻ BC-01..10 chiếu cùng một chiêu ở năm bậc cho từng hệ; bậc cao thêm quầng, vành, dư ảnh, trận dưới chân, chớp và đáp đòn thứ hai, tầm đánh không đổi. Ảnh: `docs/screenshots/tu-lam/BC-thang-bac.webp`.
