@@ -495,11 +495,20 @@ export const HE_DON = {
   "VQ-07": ["none", "tho", "am"],
 };
 
+/** Hệ có màu nhạt, dễ chìm trên nền tuyết và cát: thêm một nấc viền sẫm quanh cả hình. */
+const NHAT = new Set(["kim", "phong", "bang"]);
+
 /** Một khung: đòn `ma`, hệ `he`, khung `k` 0..NV-1; xén vài điểm lấn quá tầm. */
 export function veDon(ma, he, k) {
-  const m = moi(VW, VH);
   const d = DON[ma];
-  d.ve(m, k, BANG_HE[he][1], he, d.tam);
+  const P = BANG_HE[he][1];
+  let m = moi(VW, VH);
+  d.ve(m, k, P, he, d.tam);
+  if (NHAT.has(he) && k < NV - 1) {
+    const n = m;
+    m = moi(VW, VH);
+    vien(m, n, P[3]);
+  }
   for (let y = 0; y < VH; y++)
     for (let x = 0; x < VW; x++)
       if (hypot(x + 0.5 - X, y + 0.5 - Y) > d.tam) m.data[(y * VW + x) * 4 + 3] = 0;

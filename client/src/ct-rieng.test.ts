@@ -1490,6 +1490,21 @@ describe("hai trùm giao long (đá cổ / long huyết): nét nhận dạng t�
     expect(X[5]!).toBeGreaterThan(205);
     const vet = loc(khung("CT-47", 4), (_c, a, x) => a > 40 && a < 210 && x > 90 && x < 170);
     expect(vet.length).toBeGreaterThan(900);
+    // vệt nước là vùng nguy hiểm: phải nổi trên cỏ sáng (đo: bản nhạt cũ 32 và 18, bản này 63 và 47)
+    for (const [k, nguong] of [
+      [4, 56],
+      [5, 41],
+    ] as const) {
+      const p = khung("CT-47", k);
+      let tong = 0;
+      for (let y = 8; y < 52; y++)
+        for (let x = 100; x < 140; x++) {
+          const i = (y * p.w + x) * 4;
+          const d = [130, 176, 96].map((c, j) => ((c - p.data[i + j]!) * p.data[i + 3]!) / 255);
+          tong += Math.hypot(...d);
+        }
+      expect(tong / (44 * 40), `khung ${k}`).toBeGreaterThan(nguong);
+    }
     // sau đầu sóng không có thứ gì đặc
     expect(dem(khung("CT-47", 4), (_c, a, x) => a > 235 && x > 60 && x < 160)).toBeLessThan(400);
   });
