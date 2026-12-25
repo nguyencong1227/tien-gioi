@@ -631,6 +631,96 @@
         }
       ]
     },
+    "CT-19": {
+      "doi_tuong": "Linh Hư Yêu Vương: Phân thân huyễn ảnh (summon)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-19/T.png",
+          "chu_thich": "Linh Hư Yêu Vương: Phân thân huyễn ảnh (summon): VẼ RIÊNG: mặt nạ yêu có sừng kết từ khói tím, tách ra hai ảnh rỗng, rạn vỡ rồi tan (hiện ở chỗ từng phân thân ra)",
+          "co_goc": [110, 100],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-20": {
+      "doi_tuong": "U Hùng Vương: Hám Sơn Trọng Chưởng (charge)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-20/T.png",
+          "chu_thich": "U Hùng Vương: Hám Sơn Trọng Chưởng (charge): VẼ RIÊNG: bàn tay gấu bằng đá đẩy phía trước, năm rãnh vuốt cày dài, phiến đất bật hai mép đường",
+          "co_goc": [170, 100],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-21": {
+      "doi_tuong": "U Hùng Vương: Đập đất trọng (circleAt)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-21/T.png",
+          "chu_thich": "U Hùng Vương: Đập đất trọng (circleAt): VẼ RIÊNG: mặt đất vỡ thành phiến, sóng nâng từng vành phiến bật lên rồi rơi, khe nứt ánh hổ phách",
+          "co_goc": [204, 204],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-22": {
+      "doi_tuong": "U Hùng Vương: Thiết Bì Hộ Thể (buff)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-22/T.png",
+          "chu_thich": "U Hùng Vương: Thiết Bì Hộ Thể (buff): VẼ RIÊNG: hai nửa giáp sắt đinh tán ập vào khoá quanh thân, toé lửa, vệt bóng thép chạy, rồi gỉ bong",
+          "co_goc": [118, 114],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-23": {
+      "doi_tuong": "U Hùng Vương: Yêu huyết tái sinh (heal)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-23/T.png",
+          "chu_thich": "U Hùng Vương: Yêu huyết tái sinh (heal): VẼ RIÊNG: mạch máu bò từ rìa về thân, nhịp đập dồn vào trong, giọt huyết nổi lên, cuối cùng loé vòng liền da",
+          "co_goc": [120, 116],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-24": {
+      "doi_tuong": "U Hùng Vương: Triệu Hắc Hùng (summon)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-24/T.png",
+          "chu_thich": "U Hùng Vương: Triệu Hắc Hùng (summon): VẼ RIÊNG: ụ đất gồ lên, vuốt gấu thọc ra xé toạc, còn lại miệng hang tối (hiện ở chỗ từng con ra)",
+          "co_goc": [104, 92],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "DA-01": {
       "doi_tuong": "Tảng đá — Lạc Hà Trấn",
       "hien_tai": {
