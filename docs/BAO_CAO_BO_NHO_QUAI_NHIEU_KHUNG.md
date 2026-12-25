@@ -27,6 +27,16 @@ Dự báo TRƯỚC khi người dùng tick hàng loạt tờ nhiều khung (QUYE
 | Cao | 256 MB | 49,68 MB | 110,97 MB, đạt | 56,74 MB, đạt |
 | Rất cao | 512 MB | 62,38 MB | 123,67 MB, đạt | 69,44 MB, đạt |
 
+## Số đo sau khi 73 loài vào game (25/12/2026, #2824)
+17 gói, hệ số đóng gói thật 0,628. Gói thật nặng nhất theo bản đồ: `arena_kiem_trach` 3,59 MB. "Đang dùng" lấy từ `check:budget`; cột cuối cộng thêm các loài đã vẽ mà chưa tick (29 trùm và 8 quái), theo bản đồ nặng nhất.
+
+| Bậc | Ngân sách | Đang dùng | Nếu tick nốt loài đã vẽ |
+|---|---|---|---|
+| Thấp | 48 MB | 40,17 MB | không đổi (không tải gói chuyển động) |
+| Vừa | 80 MB | 46,93 MB | 55,23 MB |
+| Cao | 256 MB | 53,27 MB | 61,57 MB |
+| Rất cao | 512 MB | 65,97 MB | 74,27 MB |
+
 ## Quyết định (A, 24/12, #2744)
 Làm theo đề xuất B: **vào bản đồ khác thì gỡ gói chuyển động bản đồ cũ**; không nâng ngân sách bậc Vừa, không hạ hình. Đã làm ở client (`WorldScene.releaseMotionPacks`, xem `docs/QUAI_NHIEU_KHUNG.md` mục 5). Ba lưu ý của A: (1) texture nạp theo GÓI nên phải cộng nguyên gói theo `pack.maps`, gói nên chia theo bản đồ / họ; (2) `mapKinds` phải gồm quái con trùm triệu hồi (`summon`) và trùm thế giới (đã thêm ở `motion-budget.ts`); (3) khi gỡ phải huỷ sprite / `motion` quái bản đồ cũ trước `textures.remove` và quay lại bản đồ phải nạp lại được (đã làm: gỡ sau `clearEntities`, ca Chrome thật quay lại). Còn lại: chỉnh `checkWorstCaseTextureMemoryByTier` tính riêng gói chuyển động theo bản đồ khi có gói thật (nếu không `check:budget` vẫn cộng dồn mọi gói `atlas` và đỏ ở bậc Vừa).
 
