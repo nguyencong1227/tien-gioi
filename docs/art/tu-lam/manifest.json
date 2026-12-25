@@ -17014,6 +17014,246 @@
           "ngay": "2026-12-25"
         }
       ]
+    },
+    "TOC-15": {
+      "doi_tuong": "Kiểu tóc phi tiên kế (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TOC-15/T.png",
+          "chu_thich": "búi giữa, hai quai tóc uốn như cánh bướm, lược vàng đính ngọc đỏ, chuỗi hạt rủ hai bên. Khung 40x52: đứng 4, đi phải 6, đi lên 6; màu tóc và dây đổi theo người chơi",
+          "co_goc": [40, 52],
+          "so_khung": 16,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TOC-16": {
+      "doi_tuong": "Kiểu tóc song đuôi nơ lụa (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TOC-16/T.png",
+          "chu_thich": "hai đuôi buộc cao hai bên bằng nơ lụa to, mái thưa. Khung 40x52: đứng 4, đi phải 6, đi lên 6; màu tóc và dây đổi theo người chơi",
+          "co_goc": [40, 52],
+          "so_khung": 16,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TOC-17": {
+      "doi_tuong": "Kiểu tóc gợn sóng vòng hoa (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TOC-17/T.png",
+          "chu_thich": "tóc xoã uốn sóng rộng, vòng hoa lá quanh đầu. Khung 40x52: đứng 4, đi phải 6, đi lên 6; màu tóc và dây đổi theo người chơi",
+          "co_goc": [40, 52],
+          "so_khung": 16,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TOC-18": {
+      "doi_tuong": "Kiểu tóc cuồng phát (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TOC-18/T.png",
+          "chu_thich": "bờm dài rối, lọn nhọn chĩa trên đỉnh và đâm ra hai bên. Khung 40x52: đứng 4, đi phải 6, đi lên 6; màu tóc và dây đổi theo người chơi",
+          "co_goc": [40, 52],
+          "so_khung": 16,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TOC-19": {
+      "doi_tuong": "Kiểu tóc kim quan ngọc (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TOC-19/T.png",
+          "chu_thich": "kim quan bo tròn ôm búi, trâm ngang, ngọc đỏ; tóc dài và hai dải tua. Khung 40x52: đứng 4, đi phải 6, đi lên 6; màu tóc và dây đổi theo người chơi",
+          "co_goc": [40, 52],
+          "so_khung": 16,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TOC-20": {
+      "doi_tuong": "Kiểu tóc đuôi ngựa phiêu dật (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TOC-20/T.png",
+          "chu_thich": "đuôi ngựa buộc cao dài quá lưng, hai dây lụa bay theo. Khung 40x52: đứng 4, đi phải 6, đi lên 6; màu tóc và dây đổi theo người chơi",
+          "co_goc": [40, 52],
+          "so_khung": 16,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MAT-13": {
+      "doi_tuong": "Khuôn mặt lôi văn (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MAT-13/T.png",
+          "chu_thich": "tia sét vàng giữa trán, vệt vàng dưới đuôi mắt, mày xếch. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
+          "co_goc": [24, 26],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MAT-14": {
+      "doi_tuong": "Khuôn mặt điệp trang (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MAT-14/T.png",
+          "chu_thich": "phấn mắt hồng toả lên đuôi mày, ấn vàng giữa mày, hạt vàng dưới mắt, má ửng. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
+          "co_goc": [24, 26],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MAT-15": {
+      "doi_tuong": "Khuôn mặt hồ mị (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MAT-15/T.png",
+          "chu_thich": "kẻ mắt đỏ hất lên, ấn lửa giữa trán, môi cười lộ một răng nanh. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
+          "co_goc": [24, 26],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MAT-16": {
+      "doi_tuong": "Khuôn mặt độc nhãn (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MAT-16/T.png",
+          "chu_thich": "bịt mắt da nâu một bên, dây chéo qua trán, mày rậm. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
+          "co_goc": [24, 26],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MAT-17": {
+      "doi_tuong": "Khuôn mặt râu quai nón (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MAT-17/T.png",
+          "chu_thich": "râu ôm kín hàm từ tóc mai xuống cằm, chừa miệng, mày rậm. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
+          "co_goc": [24, 26],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MAT-18": {
+      "doi_tuong": "Khuôn mặt bán diện ma văn (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MAT-18/T.png",
+          "chu_thich": "hoa văn đỏ sẫm bò khắp một bên mặt, từ trán qua mắt xuống hàm. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
+          "co_goc": [24, 26],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "PK-07": {
+      "doi_tuong": "Phụ kiện Linh hồ tai đuôi (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "PK-07/T.png",
+          "chu_thich": "đuôi hồ ly xù chót trắng cong sau lưng, hai tai nhọn nhô khỏi tóc. Khung 40x52, nam rồi nữ: đứng 4, đi phải 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 32,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "PK-08": {
+      "doi_tuong": "Phụ kiện Linh vũ dực (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "PK-08/T.png",
+          "chu_thich": "đôi cánh lông vũ sau lưng, chót lông xanh, vỗ nhẹ theo nhịp. Khung 40x52, nam rồi nữ: đứng 4, đi phải 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 32,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "PK-09": {
+      "doi_tuong": "Phụ kiện Khăn quàng lữ khách (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "PK-09/T.png",
+          "chu_thich": "khăn quấn hai vòng quanh cổ, đuôi khăn có sọc bay sau lưng. Khung 40x52, nam rồi nữ: đứng 4, đi phải 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 32,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "PK-10": {
+      "doi_tuong": "Phụ kiện Hồ lô tửu (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "PK-10/T.png",
+          "chu_thich": "hồ lô rượu hai bầu treo bên hông, dây đỏ thắt eo bầu. Khung 40x52, nam rồi nữ: đứng 4, đi phải 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 32,
+          "ngay": "2026-12-25"
+        }
+      ]
     }
   }
 }
