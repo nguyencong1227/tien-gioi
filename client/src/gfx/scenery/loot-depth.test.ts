@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { LootDepth } from "./loot-depth";
+import { GOC_BAO_DON, laNguonBaoDon, LootDepth } from "./loot-depth";
 
 const cay = (x: number, baseY: number, h = 64, w = 64) => ({ x, baseY, w, h });
 
@@ -56,5 +56,31 @@ describe("LootDepth: đồ rơi sau vật cảnh (#2777)", () => {
     expect(s).toMatch(
       /canopyDepth: \(x, y, r\) =>\s*this\.lootDepth\?\.phu\(x, y, r\) \? visualOverDepth\(this\.map\.worldH\) \+ 0\.005 : null/,
     );
+  });
+});
+
+describe("LootDepth.unit: trùm / quái đang gồng không khuất sau cây (#2938)", () => {
+  it("chỗ trống và cây đứng SAU quái: giữ độ sâu theo y", () => {
+    expect(new LootDepth([]).unit(100, 200, 16, 32)).toBe(200);
+    expect(new LootDepth([cay(100, 199)]).unit(100, 200, 16, 32)).toBe(200);
+  });
+  it("cây đứng trước: lên ngay trên cây đứng trước nhất", () => {
+    const d = new LootDepth([cay(100, 250), cay(100, 220)]);
+    expect(d.unit(100, 200, 16, 32)).toBe(250.5);
+  });
+  it("hộp là hình quái (rộng x cao phía trên chân), không phải hộp đồ rơi", () => {
+    const d = new LootDepth([cay(100, 270)]); // tán: x 68..132, y 206..270
+    expect(d.unit(150, 230, 19, 32)).toBe(270.5);
+    expect(d.unit(150, 230, 18, 32)).toBe(230);
+    expect(d.unit(100, 203, 16, 32)).toBe(270.5);
+    expect(d.unit(100, 202, 16, 32)).toBe(202);
+  });
+});
+
+describe("laNguonBaoDon: tìm con đang gồng theo gốc vùng báo (#2938)", () => {
+  it("đúng trong dung sai mỗi trục, ngoài thì không", () => {
+    expect(laNguonBaoDon(100, 100, 100 + GOC_BAO_DON, 100 - GOC_BAO_DON)).toBe(true);
+    expect(laNguonBaoDon(100, 100, 101 + GOC_BAO_DON, 100)).toBe(false);
+    expect(laNguonBaoDon(100, 100, 100, 101 + GOC_BAO_DON)).toBe(false);
   });
 });
