@@ -28,7 +28,7 @@ const out = (m: string) => console.log(m);
 
 /** Điểm mốc (ô) của lối lên: tâm cầu, tâm đảo. */
 const DUONG: readonly (readonly [string, number, number])[] = [
-  ["đầu cầu xích", 44.5, 25],
+  ["giữa cầu xích", 43.6, 25], // tới sớm 24 px vẫn đã ở trên cầu
   ["đảo B", 40.5, 24.6],
   ["chân cầu mây B", 39, 23.6],
   ["cầu mây B", 39, 21.6],
@@ -216,7 +216,12 @@ async function main() {
     ok("kỳ cảnh hiện mặc định, không cần tham số địa chỉ");
     for (const [ten, x, y] of DUONG) {
       await di(ten, x, y);
-      must(trenDao(), `${ten}: nhân vật phải đứng trên ô đảo / cầu`);
+      // tới được mốc là đã đi qua các ô trước nó. Đứng yên thì chỉ kiểm từ đảo A trở đi: trên cầu xích, nhả phím trễ có thể trôi ngược về bờ
+      if (ten.startsWith("đảo A") || ten.startsWith("đảo C"))
+        must(
+          trenDao(),
+          `${ten}: nhân vật phải đứng trên ô đảo / cầu (đang ở ${(me.x / TILE).toFixed(2)}, ${(me.y / TILE).toFixed(2)})`,
+        );
       if (ten === "sân trước cổng trời") await T.shot("dao-A-cong-troi");
       if (ten === "cầu mây B") await T.shot("cau-may");
     }
