@@ -15,6 +15,11 @@ import {
 
 /** Đáy / đầu vách: đo bản đúng và bản bỏ chuyển tối rồi đặt giữa. */
 const RATIO = 0.9;
+/** Bóng làm nền tối đi ít nhất bấy nhiêu: đo bản nhạt cũ và bản nay rồi đặt giữa. */
+const SHADOW_MIN = 0.25;
+/** Đảo rộng một ô: phần ô có bóng và phần là lõi, đo bản cũ và bản nay rồi đặt giữa. */
+const PHU_MIN = 0.58;
+const LOI_MIN = 0.12;
 const ROWS = ["..ggg...", ".ggggggg", "gggddggg", ".ggddgg.", "...dd..."];
 const def = (over: Partial<IslandDef> = {}): IslandDef => ({
   w: 8,
@@ -123,6 +128,44 @@ describe("đảo bay: hình không nói dối về chỗ đứng (mục 105)", (
   });
 });
 
+describe("đảo bay: mặt đảo không lộ lưới ô", () => {
+  const sum = (a: IslandArt, x: number, y: number) => px(a, x, y).reduce((q, r) => q + r, 0);
+  // tuyết (kể cả cỏ, vệt trên tuyết) sáng hơn thân gờ và chân gờ của vùng
+  const { base } = pal.stone;
+  const GO = (base >> 16) + ((base >> 8) & 255) + (base & 255);
+  const snow = (a: IslandArt, x: number, y: number) => sum(a, x, y) > GO + 6;
+
+  it("góc lồi của ô được gờ bo tròn, chỉ vài px: giữa ô vẫn là mặt đảo", () => {
+    for (let seed = 1; seed <= 12; seed++) {
+      const a = paintIsland(
+        def({ w: 2, h: 2, tiles: new Array<number>(4).fill(T.Grass), seed }),
+        pal,
+      );
+      const e = 2 * TILE - 1;
+      for (const [x, y] of [
+        [0, 0],
+        [e, 0],
+        [0, e],
+        [e, e],
+      ] as const) {
+        expect(snow(a, a.ox + x, a.oy + y), `#${seed} ${x},${y}`).toBe(false);
+        const [ix, iy] = [x ? e - 10 : 10, y ? e - 10 : 10];
+        expect(snow(a, a.ox + ix, a.oy + iy), `#${seed} ${ix},${iy}`).toBe(true);
+      }
+    }
+  });
+
+  it("ô lên xuống không có vệt chân gờ chắn ngang", () => {
+    for (let seed = 1; seed <= 12; seed++) {
+      const base = { w: 2, h: 2, tiles: new Array<number>(4).fill(T.Grass), seed };
+      const a = paintIsland(def({ ...base, gates: [{ x: 1, y: 0, dx: 1, dy: 0 }] }), pal);
+      for (let y = 0; y < TILE; y++)
+        for (let x = TILE; x < 2 * TILE; x++)
+          expect(snow(a, a.ox + x, a.oy + y), `#${seed} ${x},${y}`).toBe(true);
+    }
+  });
+});
+
 describe("đảo bay: vách và bóng", () => {
   const d = def();
   const a = paintIsland(d, pal);
@@ -182,13 +225,64 @@ describe("đảo bay: vách và bóng", () => {
       );
       const seen = new Set<number>();
       for (let i = 3; i < s.data.length; i += 4) seen.add(s.data[i]!);
-      expect([...seen].every((v) => v === 0 || v === 40 || v === 72)).toBe(true);
-      expect(seen.has(40)).toBe(true);
+      expect([...seen].every((v) => v === 0 || v === 60 || v === 112)).toBe(true);
+      expect(seen.has(60)).toBe(true);
       let hole = 0;
       for (let y = TILE; y < 5 * TILE; y++)
-        for (let x = TILE; x < 7 * TILE; x++) if (alpha(s, x, y) !== 72) hole++;
+        for (let x = TILE; x < 7 * TILE; x++) if (alpha(s, s.ox + x, s.oy + y) !== 112) hole++;
       expect(hole).toBe(0);
     }
+  });
+
+  it("bóng đọc được trên nước, cỏ của mọi vùng nhưng không thành mảng đen", () => {
+    const lum = (r: number, g: number, b: number) => 0.299 * r + 0.587 * g + 0.114 * b;
+    const of = (c: number) => lum(c >> 16, (c >> 8) & 255, c & 255);
+    for (const [id, p] of Object.entries(GROUND_PALETTES)) {
+      const s = paintIslandShadow(
+        def({ w: 5, h: 5, tiles: new Array<number>(25).fill(T.Grass) }),
+        p,
+      );
+      const [r, g, b] = px(s, s.ox + 80, s.oy + 80) as [number, number, number];
+      const a = alpha(s, s.ox + 80, s.oy + 80) / 255;
+      for (const nen of [of(p.water.base), of(p.grass.base)]) {
+        const giam = (a * (nen - lum(r, g, b))) / nen;
+        expect(giam, id).toBeGreaterThan(SHADOW_MIN);
+        expect(giam, id).toBeLessThan(0.45);
+      }
+    }
+  });
+
+  it("đảo hẹp vẫn có bóng đủ rộng và có lõi (đảo một ô từng ra bóng trống)", () => {
+    for (const [w, h] of [
+      [1, 1],
+      [2, 1],
+      [1, 2],
+      [3, 1],
+      [1, 4],
+      [2, 2],
+    ] as const)
+      for (let seed = 1; seed <= 12; seed++) {
+        const n = w * h;
+        const s = paintIslandShadow(
+          def({ w, h, tiles: new Array<number>(n).fill(T.Grass), seed }),
+          pal,
+        );
+        // không chạm khung ảnh: chạm là bóng bị cắt thẳng cạnh
+        for (let x = 0; x < s.w; x++) expect(alpha(s, x, 0) + alpha(s, x, s.h - 1)).toBe(0);
+        for (let y = 0; y < s.h; y++) expect(alpha(s, 0, y) + alpha(s, s.w - 1, y)).toBe(0);
+        let phu = 0;
+        let loi = 0;
+        for (let i = 3; i < s.data.length; i += 4) {
+          if (s.data[i]) phu++;
+          if (s.data[i] === 112) loi++;
+        }
+        expect(phu / (n * TILE * TILE), `${w}x${h} #${seed}`).toBeGreaterThan(PHU_MIN);
+        expect(loi / (n * TILE * TILE), `${w}x${h} #${seed}`).toBeGreaterThan(LOI_MIN);
+        // không phình thành khối đặc; đảo 2x2 đã tới đỉnh nên giữ đúng hình cũ
+        expect(loi / (n * TILE * TILE), `${w}x${h} #${seed}`).toBeLessThan(
+          n === 4 && w === 2 ? 0.43 : 0.72,
+        );
+      }
   });
 
   it("bóng nằm trên nền và vật phẳng, DƯỚI hiệu ứng chiêu và cảnh báo đòn", () => {

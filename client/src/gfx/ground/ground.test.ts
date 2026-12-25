@@ -17,9 +17,9 @@ import {
   GROUND_SPARE,
   GroundLayer,
   groundChunkBytes,
-  halve,
   wantedChunks,
 } from "./ground-layer";
+import { halve } from "./ground-chunk";
 import { VIEW_MAX_H, VIEW_MAX_W } from "../scale";
 import { createGround } from "./ground-pack";
 import { GROUND_PALETTES } from "./ground-palette";
@@ -73,6 +73,7 @@ function fakeScene() {
           setDepth: (d: number) => (expect(d).toBe(GROUND_DEPTH), im),
           setPosition: (x: number, y: number) => (at.set(im, `${x},${y}`), im),
           setScale: () => im,
+          setVisible: () => im,
           destroy: () => at.delete(im),
         };
         return im;
