@@ -5271,6 +5271,138 @@
         }
       ]
     },
+    "TT-01": {
+      "doi_tuong": "Thời tiết: tuyết",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TT-01/T.png",
+          "chu_thich": "Bông tuyết có hình (chấm, sao, sáu cánh) và viền lam nhạt để thấy được trên nền tuyết. Dùng ở Hàn Vân Lĩnh. Hiện nay là chấm tròn trắng.",
+          "co_goc": [120, 84],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "rơi",
+              "khung": 16,
+              "ms": 90,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TT-02": {
+      "doi_tuong": "Thời tiết: gió tuyết",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TT-02/T.png",
+          "chu_thich": "Tuyết bay xéo có vệt kéo sau. Dùng ở U Hùng Lĩnh. Hiện nay là chấm tròn trắng.",
+          "co_goc": [120, 84],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "rơi",
+              "khung": 16,
+              "ms": 90,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TT-03": {
+      "doi_tuong": "Thời tiết: lá cỏ sắc",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TT-03/T.png",
+          "chu_thich": "Lá cỏ vàng cam cong lưỡi liềm bay ngang. Dùng ở Liệt Hổ Hoang. Hiện nay là chấm tròn.",
+          "co_goc": [120, 84],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "rơi",
+              "khung": 16,
+              "ms": 90,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TT-04": {
+      "doi_tuong": "Thời tiết: cỏ khô",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TT-04/T.png",
+          "chu_thich": "Cọng cỏ gãy và búi cỏ nhỏ cuốn theo gió. Dùng ở Lang Hoang. Hiện nay là chấm tròn và khói.",
+          "co_goc": [120, 84],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "rơi",
+              "khung": 16,
+              "ms": 90,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TT-05": {
+      "doi_tuong": "Thời tiết: cánh hoa đào",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TT-05/T.png",
+          "chu_thich": "Cánh hoa hai tông hồng, ba dáng. Dùng ở Lạc Hà. Hiện nay là hình bầu dục một màu.",
+          "co_goc": [120, 84],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "rơi",
+              "khung": 16,
+              "ms": 90,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TT-06": {
+      "doi_tuong": "Thời tiết: mưa",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TT-06/T.png",
+          "chu_thich": "MỚI, chưa vùng nào có mưa: vệt mưa chếch và vòng gợn trên đất. Muốn vùng nào có mưa thì ghi vào ô nhận xét (đề xuất: Âm Sương Trạch).",
+          "co_goc": [120, 84],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "rơi",
+              "khung": 16,
+              "ms": 90,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "NV-01": {
       "phuong_an": [
         {
