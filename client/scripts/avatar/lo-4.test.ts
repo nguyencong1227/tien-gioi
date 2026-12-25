@@ -263,11 +263,11 @@ describe("phụ kiện 15-18", () => {
         // 16: ba con rời nhau, hai bên người, hai màu; cánh đổi hình theo nhịp tóc
         for (const d of DRAWN_DIRS) {
           const b = ve(S, "16", g, d);
-          const nhom: Diem[][] = [];
+          // gộp điểm gần nhau (< 4 px) thành từng con; một điểm nối được nhiều cụm thì nhập các cụm đó
+          let nhom: Diem[][] = [];
           for (const q of b) {
-            const n = nhom.find((m) => m.some((p) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 4));
-            if (n) n.push(q);
-            else nhom.push([q]);
+            const gan = (m: Diem[]) => m.some((p) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 4);
+            nhom = [...nhom.filter((m) => !gan(m)), [q, ...nhom.filter(gan).flat()]];
           }
           expect(nhom.length, d).toBe(3);
           expect(Math.min(...ben(b)), d).toBeGreaterThan(5);

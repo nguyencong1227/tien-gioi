@@ -50,6 +50,7 @@ export function ghiTuLam(dir, bang = HU_TAT_CA) {
     manifest.ma[ma] = {
       // mã chưa có thẻ ở `duyet.json` (HU-94 trở đi) phải tự khai tên + nhóm (docs/art/tu-lam/README.md)
       ...(v.ten && { doi_tuong: v.ten, nhom: "HU" }),
+      ...(v.hien_tai && { hien_tai: v.hien_tai }),
       phuong_an: [
         {
           chu: "T",
@@ -58,6 +59,7 @@ export function ghiTuLam(dir, bang = HU_TAT_CA) {
           chu_thich: v.chu_thich,
           co_goc: [w, h],
           so_khung,
+          ...(v.dong_tac && { dong_tac: v.dong_tac }),
           ngay: v.ngay,
         },
       ],

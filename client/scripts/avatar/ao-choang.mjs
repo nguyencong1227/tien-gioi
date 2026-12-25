@@ -4,12 +4,14 @@ import { drawHand, drawHead, HOLE, Layer, lerp, PART, RAMP } from "./layers.mjs"
 import { CHOANG_SHOP } from "./shop.mjs";
 import { CHOANG_TP2 } from "./trang-phuc-2.mjs";
 import { CHOANG_TP3 } from "./trang-phuc-3.mjs";
+import { CHOANG_TP4 } from "./trang-phuc-4.mjs";
+import { CHOANG_TP5 } from "./trang-phuc-5.mjs";
 
 /**
  * - `dai`: gấu cách mặt đất bao nhiêu phần chiều dài chân (0 = chấm đất)
  * - `xoe`: nửa bề rộng gấu cộng thêm so với vai (px ở khung rộng 48)
  * - `co`: cổ `long` (lông trắng) hoặc `dung` (cổ dựng hai đầu nhọn, màu phụ)
- * - `sao`: điểm sao tuyết; `vien`: viền màu phụ quanh mép; `rach`: gấu rách răng cưa
+ * - `sao`: điểm sao tuyết; `vien`: viền màu phụ quanh mép; `rach`: gấu rách răng cưa; `khoet(u, ngang)`: số hàng cắt khỏi gấu theo bề ngang
  */
 export const CHOANG = {
   // Áo choàng hàn địa: màu đêm đông, sao tuyết, cổ lông trắng
@@ -23,7 +25,13 @@ export const MA_CHOANG = Object.keys(CHOANG);
 
 /** Lớp áo choàng mã `ma` của một khung. */
 export function choangLayer(S, J, ma) {
-  const C = CHOANG[ma] ?? CHOANG_SHOP[ma] ?? CHOANG_TP2[ma] ?? CHOANG_TP3[ma];
+  const C =
+    CHOANG[ma] ??
+    CHOANG_SHOP[ma] ??
+    CHOANG_TP2[ma] ??
+    CHOANG_TP3[ma] ??
+    CHOANG_TP4[ma] ??
+    CHOANG_TP5[ma];
   const L = new Layer(S.W, S.H);
   const k = S.W / 48;
   const ngang = J.dir === "right";
@@ -78,6 +86,7 @@ export function choangLayer(S, J, ma) {
         const p = (u * (ngang ? 2.5 : 4.5)) % 1;
         if (y > day - (p < 0.5 ? p : 1 - p) * Math.min(7 * k, (hi - lo) * 0.5)) continue;
       }
+      if (C.khoet && y > day - C.khoet(u, ngang) * k) continue;
       let tone = u < 0.16 ? 0 : u > 0.82 ? 2 : 1;
       for (const g of ngang ? [0.35, 0.68] : [0.28, 0.5, 0.72])
         if (t > 0.25 && Math.abs(u - g) < 0.05) tone = 2;

@@ -14,6 +14,8 @@ import { butToc, TOC_MOI } from "./dau-moi.mjs";
 import { TOC_MOI_2 } from "./dau-moi-2.mjs";
 import { TOC_LO_3 } from "./lo-3.mjs";
 import { TOC_LO_4 } from "./lo-4.mjs";
+import { TOC_LO_5 } from "./lo-5.mjs";
+import { TOC_LO_6 } from "./lo-6.mjs";
 
 /**
  * `dai`: đuôi tóc sau dài mấy lần bán kính đầu (tính từ tâm đầu); `rong`: nửa bề rộng ở cuối đuôi (theo bán kính); `mai`: kiểu mái trước trán;
@@ -77,10 +79,21 @@ function bac(L, x, y0, y1, d) {
 /** Phần SAU của kiểu `ma`. */
 export function tocSau(S, dir, sway = 0, ma = 1) {
   if (ma === 1) return hairBackTile(S, dir, sway);
-  const D = TOC[ma] ?? TOC_MOI[ma] ?? TOC_MOI_2[ma] ?? TOC_LO_3[ma] ?? TOC_LO_4[ma];
+  const D =
+    TOC[ma] ??
+    TOC_MOI[ma] ??
+    TOC_MOI_2[ma] ??
+    TOC_LO_3[ma] ??
+    TOC_LO_4[ma] ??
+    TOC_LO_5[ma] ??
+    TOC_LO_6[ma];
   const R = S.headR;
   const T = headTileSize(S);
   const L = new Layer(T.w, T.h);
+  if (D.troc) {
+    D.sau?.(butToc(L, T, R, { bau, lon, lua }), dir, sway);
+    return L; // đầu cạo: chỉ có nét riêng, không nền tóc, không viền mực
+  }
   const cuoi = Math.round(R * D.dai);
   const lech = (v) => (v > R + 2 ? sway : 0);
   if (dir === "right") {
@@ -298,11 +311,22 @@ function duongMai(kieu, R, u) {
 /** Phần TRƯỚC của kiểu `ma`. */
 export function tocTruoc(S, dir, ma = 1) {
   if (ma === 1) return hairFrontTile(S, dir);
-  const D = TOC[ma] ?? TOC_MOI[ma] ?? TOC_MOI_2[ma] ?? TOC_LO_3[ma] ?? TOC_LO_4[ma];
+  const D =
+    TOC[ma] ??
+    TOC_MOI[ma] ??
+    TOC_MOI_2[ma] ??
+    TOC_LO_3[ma] ??
+    TOC_LO_4[ma] ??
+    TOC_LO_5[ma] ??
+    TOC_LO_6[ma];
   const R = S.headR;
   const T = headTileSize(S);
   const L = new Layer(T.w, T.h);
   if (dir === "up") return L;
+  if (D.troc) {
+    D.truoc?.(butToc(L, T, R, { bau, lon, lua }), dir);
+    return L;
+  }
   const maiDai = R * D.mai_ben;
   for (let v = -R - 1; v < Math.max(R, maiDai); v++) {
     const y = T.oy + v;
