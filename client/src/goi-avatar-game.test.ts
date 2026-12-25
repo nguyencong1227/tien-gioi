@@ -6,7 +6,16 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { defaultLook, type Gender } from "@tien-gioi/shared";
-import { imageBytes, isIndexed, toIndexed } from "./gfx/avatar/indexed";
+import {
+  cellOfSize,
+  FRAME_GRID_LAYERS,
+  imageBytes,
+  isCropped,
+  isIndexed,
+  toIndexed,
+  toStored,
+  uncrop,
+} from "./gfx/avatar/indexed";
 import { AVATAR_STORE_CAP_MB } from "./gfx/avatar/layer-store";
 import { AVATAR_ART_L0, layerFilesOf } from "./gfx/avatar/look-assets";
 import { AVATAR_PACK_BASE_URL } from "./gfx/avatar/shared-store";
@@ -129,30 +138,95 @@ describe("gói L0 trong game (client/public/assets/avatar)", () => {
     }
   });
 
-  it("MỌI tờ của gói đổi được sang dạng chỉ số màu (alpha 0 / 255, <= 255 màu), cả gói không quá 28 MiB (kho giữ tối đa `AVATAR_STORE_CAP_MB` = 24, vượt thì bỏ tờ dùng lâu nhất rồi nạp lại: chỉ xảy ra khi quanh mình gần như mọi món đều có người mặc), và số ở `check:budget` (`decodedSheetBytes`) KHỚP số kho tính (`imageBytes`)", async () => {
+  it("MỌI tờ của gói đổi được sang dạng chỉ số màu (alpha 0 / 255, <= 255 màu); tờ lưới khung cắt lề trống từng ô (#3007) mà KHÔNG mất điểm nào; CẢ gói (kể cả món chưa bán) vừa trọn kho `AVATAR_STORE_CAP_MB`; và số ở `check:budget` (`decodedSheetBytes`) KHỚP số kho tính (`imageBytes`)", async () => {
     const { decodePNG } = (await import(
       fileURLToPath(new URL("../scripts/avatar/surface.mjs", import.meta.url))
     )) as { decodePNG: (b: Buffer) => { w: number; h: number; data: Uint8ClampedArray } };
-    const { decodedSheetBytes, checkAvatarMemory } = (await import(
+    const { decodedSheetBytes, checkAvatarMemory, avatarSheetCell } = (await import(
       fileURLToPath(new URL("../scripts/check-perf-budget.mjs", import.meta.url))
     )) as {
-      decodedSheetBytes: (b: Buffer, d: { width: number; height: number }) => number;
+      decodedSheetBytes: (
+        b: Buffer,
+        d: { width: number; height: number },
+        cell?: { w: number; h: number } | null,
+      ) => number;
       checkAvatarMemory: (dir: string) => { decodedMb: number };
+      avatarSheetCell: (file: string) => { w: number; h: number } | null;
     };
+    const cell = cellOfSize(AVATAR_ART_L0.size)!;
     let total = 0;
+    let wholeSheets = 0;
+    let frameSheets = 0;
     for (const f of list(GAME).filter((n) => n.endsWith(".png"))) {
       const buf = fs.readFileSync(path.join(GAME, f));
       const raw = decodePNG(buf);
       const idx = toIndexed(raw);
       expect(idx, `${f} đổi được sang chỉ số màu`).not.toBeNull();
-      expect(isIndexed(idx!)).toBe(true);
-      expect(decodedSheetBytes(buf, { width: raw.w, height: raw.h }), f).toBe(imageBytes(idx!));
-      total += imageBytes(idx!);
+      // lớp của tờ theo TÊN tệp (`body-nam`, `outfit-<bộ>-<giới>`, `cloak-...`, `accessory-...`, `boots-...`): cùng quy ước với `avatarSheetCell` của check:budget
+      const grid = FRAME_GRID_LAYERS.has(f.split("-")[0] as never);
+      const stored = toStored(raw, grid ? cell : null);
+      expect(isCropped(stored), f).toBe(grid);
+      expect(isIndexed(stored), f).toBe(!grid);
+      if (isCropped(stored)) {
+        // không mất điểm nào: dựng lại nguyên tờ == chỉ số gốc, từng điểm, từng ô
+        const back = uncrop(stored);
+        expect(back.w * back.h, f).toBe(raw.w * raw.h);
+        expect(Buffer.from(back.idx).equals(Buffer.from(idx!.idx)), `${f}: điểm ảnh`).toBe(true);
+        expect([...back.pal], `${f}: bảng màu`).toEqual([...idx!.pal]);
+        frameSheets++;
+      }
+      expect(
+        decodedSheetBytes(
+          buf,
+          { width: raw.w, height: raw.h },
+          avatarSheetCell(path.join(GAME, f)),
+        ),
+        f,
+      ).toBe(imageBytes(stored));
+      total += imageBytes(stored);
+      wholeSheets += imageBytes(idx!);
     }
-    expect(total).toBeLessThan((AVATAR_STORE_CAP_MB + 4) * 1024 * 1024);
+    expect(frameSheets).toBeGreaterThan(50); // gói có hàng chục tờ lưới khung: ca kiểm không rỗng
+    // cắt lề thật sự co tờ lại (gói hiện tại: ~4 lần): nếu ai làm tờ đặc kín ô thì con số này tăng và cần xem lại
+    expect(total).toBeLessThan(wholeSheets / 3);
+    // CẢ gói vừa trọn kho: không tờ nào bị bỏ rồi nạp lại dù quanh mình mọi món đều có người mặc (G thêm món vào COSMETICS không làm kho đầy)
+    expect(total).toBeLessThan(AVATAR_STORE_CAP_MB * 1024 * 1024);
     expect(checkAvatarMemory(repo("client/public/assets")).decodedMb).toBe(
       Number((total / (1024 * 1024)).toFixed(2)),
     );
+  });
+
+  it("ô khung của kho (suy từ tên thư mục cỡ `40x52`) == khung của bảng neo `anchors.json` (`khung`): lệch thì cắt lề theo ô sai chỗ, tờ không co được", () => {
+    const a = JSON.parse(fs.readFileSync(path.join(GAME, "anchors.json"), "utf-8")) as {
+      khung: [number, number];
+    };
+    expect(cellOfSize(AVATAR_ART_L0.size)).toEqual({ w: a.khung[0], h: a.khung[1] });
+  });
+
+  it("tờ lưới khung của gói đúng là lưới nguyên ô của khung (rộng = số cột x 40, cao = 3 hàng x 52); tên lớp ở `layerFilesOf` của mọi ngoại hình mẫu khớp tên tệp (`body-`, `boots-`, `outfit-`, `cloak-`, `accessory-`)", () => {
+    const cell = cellOfSize(AVATAR_ART_L0.size)!;
+    for (const g of ["nam", "nu"] as const) {
+      const spec = {
+        gender: g,
+        look: { ...defaultLook(g), cloak: 2, accessory: 2 },
+        defaults: { main: 0, sub: 0 },
+        bac: 3,
+      };
+      for (const [layer, f] of Object.entries(layerFilesOf(spec, AVATAR_ART_L0))) {
+        // tiền tố tên tệp (cái `avatarSheetCell` của check:budget dựa vào) và lớp (cái kho dựa vào) phải cùng nói "lưới khung" hay không
+        expect(FRAME_GRID_LAYERS.has(f.split("-")[0] as never), `${layer} -> ${f}`).toBe(
+          FRAME_GRID_LAYERS.has(layer as never),
+        );
+        if (FRAME_GRID_LAYERS.has(layer as never)) expect(f.startsWith(`${layer}-`), f).toBe(true);
+        if (!FRAME_GRID_LAYERS.has(layer as never)) continue;
+        const buf = fs.readFileSync(path.join(GAME, f));
+        const w = buf.readUInt32BE(16);
+        const h = buf.readUInt32BE(20);
+        expect(w % cell.w, f).toBe(0);
+        expect(h % cell.h, f).toBe(0);
+        expect(h / cell.h, f).toBe(3);
+      }
+    }
   });
 
   it("cỡ 48x64 KHÔNG đi vào game (chỉ ở docs/art làm bản đối chiếu)", () => {

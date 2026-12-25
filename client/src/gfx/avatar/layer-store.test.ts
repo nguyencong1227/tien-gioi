@@ -14,7 +14,7 @@ import {
   layerFilesOf,
   type AvatarLookSpec,
 } from "./look-assets";
-import { imageBytes, isIndexed } from "./indexed";
+import { imageBytes, isCropped, isIndexed, FRAME_GRID_LAYERS, toStored } from "./indexed";
 import { AVATAR_STORE_CAP_MB, AvatarLayerStore } from "./layer-store";
 
 const dir = fileURLToPath(
@@ -283,23 +283,39 @@ describe("AvatarLayerStore: trần RAM của tờ đã giải mã (#2542)", () =
     );
   });
 
-  it("tờ THẬT đổi được thì kho giữ dạng CHỈ SỐ MÀU (#2580): một tờ lớn ~0,31 MiB thay vì 1,24 MiB, cả ngoại hình < 1,5 MiB; tờ không đổi được thì giữ RGBA", async () => {
+  it("tờ THẬT đổi được thì kho giữ dạng CHỈ SỐ MÀU (#2580), tờ LƯỚI KHUNG còn cắt lề trống từng ô (#3007): một tờ lớn dưới 0,1 MiB thay vì 1,24 MiB, cả ngoại hình < 0,4 MiB; tờ không đổi được thì giữ RGBA", async () => {
     const { store } = harness();
     const key = store.register(spec());
     await flush();
     const imgs = store.assets(key)!.images;
     expect(Object.keys(imgs)).toHaveLength(7);
-    for (const [layer, im] of Object.entries(imgs)) expect(isIndexed(im!), layer).toBe(true);
+    for (const [layer, im] of Object.entries(imgs)) {
+      // lưới khung (thân / hài / y phục / áo choàng / phụ kiện): cắt lề; tóc / mặt / kiếm: chỉ số nguyên tờ
+      expect(isCropped(im!), layer).toBe(FRAME_GRID_LAYERS.has(layer as never));
+      expect(isIndexed(im!), layer).toBe(!FRAME_GRID_LAYERS.has(layer as never));
+    }
     const outfit = imgs.outfit!;
-    expect(outfit.w * outfit.h).toBe(2080 * 156);
-    expect(imageBytes(outfit)).toBeLessThan(0.35 * 1024 * 1024);
-    expect(store.stats().bytes).toBeLessThan(1.5 * 1024 * 1024);
+    expect(outfit.w * outfit.h).toBe(2080 * 156); // cỡ logic vẫn là cả tờ
+    expect(imageBytes(outfit)).toBeLessThan(0.1 * 1024 * 1024);
+    expect(store.stats().bytes).toBeLessThan(0.4 * 1024 * 1024);
+    // mọi tờ kho giữ == tờ dựng thẳng bằng `toStored` (cùng một chỗ quyết định dạng giữ)
+    const cell = { w: 40, h: 52 };
+    for (const [layer, file] of Object.entries(layerFilesOf(spec(), AVATAR_ART_L0)))
+      expect(imageBytes(imgs[layer as never]!), file).toBe(
+        imageBytes(
+          toStored(
+            decodePNG(fs.readFileSync(dir + file)),
+            FRAME_GRID_LAYERS.has(layer as never) ? cell : null,
+          ),
+        ),
+      );
     // tờ có điểm bán trong suốt: giữ RGBA nguyên vẹn
     const { store: s2 } = capHarness(Infinity);
     const k2 = s2.register(lookA());
     await flush();
     for (const im of Object.values(s2.assets(k2)!.images)) {
       expect(isIndexed(im!)).toBe(false);
+      expect(isCropped(im!)).toBe(false);
       expect(imageBytes(im!)).toBe(SHEET);
     }
   });
@@ -350,25 +366,29 @@ describe("AvatarLayerStore: trần RAM của tờ đã giải mã (#2542)", () =
     expect(store.stats().bytes).toBeLessThanOrEqual(7 * SHEET);
   });
 
-  it("tờ dạng CHỈ SỐ: trần và việc bỏ tờ tính theo `imageBytes` (không phải w*h*4): `bytes` luôn bằng tổng các tờ còn giữ, về đúng 0 khi mọi tờ bị bỏ", async () => {
-    // tờ giả trong suốt hoàn toàn: đổi được sang chỉ số, 100 x 10 = 1000 byte + bảng màu 4 byte
-    const IDX = 100 * 10 + 4;
+  it("tờ dạng CHỈ SỐ / CẮT LỀ: trần và việc bỏ tờ tính theo `imageBytes` (không phải w*h*4): `bytes` luôn bằng tổng các tờ còn giữ, về đúng 0 khi mọi tờ bị bỏ", async () => {
+    // tờ giả một màu đặc kín 100 x 10: chỉ số = 1000 byte + bảng màu 8 byte (mục 0 + một màu); tờ LƯỚI KHUNG (ô 40 x 52 nên 3 ô: hộp 40 / 40 / 20 x 10) = 1000 + 8 + thư mục 3 x 12
+    const OTHER = 100 * 10 + 8;
+    const FRAME = 100 * 10 + 8 + 3 * 12;
     const store = new AvatarLayerStore({
       manifest: AVATAR_ART_L0,
       baseUrl: "/assets/avatar/",
-      capBytes: 10 * IDX,
+      capBytes: 10 * FRAME,
       fetchJson: async () => JSON.parse(fs.readFileSync(dir + "anchors.json", "utf-8")),
-      decode: async () => ({ w: 100, h: 10, data: new Uint8ClampedArray(SHEET) }),
+      decode: async () => ({ w: 100, h: 10, data: new Uint8ClampedArray(SHEET).fill(255) }),
     });
     const a = store.register(lookA());
     await flush();
-    expect(store.stats()).toMatchObject({ sheets: 7, bytes: 7 * IDX, evicted: 0 });
+    // mỗi ngoại hình ở đây: 3 tờ lưới khung (thân, hài, y phục) + 4 tờ khác (tóc sau, tóc trước, mặt, kiếm)
+    expect(store.stats()).toMatchObject({ sheets: 7, bytes: 3 * FRAME + 4 * OTHER, evicted: 0 });
     const b = store.register(lookB());
     await flush();
     const st = store.stats();
-    expect(st.sheets).toBe(10); // 13 tờ > trần 10 tờ chỉ số: bỏ 3 (cùng số với tờ RGBA cỡ SHEET ở ca trên)
+    // thêm 6 tờ mới (3 khung + 3 khác; kiếm dùng chung): 13 tờ > trần 10 x FRAME, bỏ ba tờ cũ nhất của A (thân, hài, y phục: đều là tờ khung)
+    expect(st.sheets).toBe(10);
     expect(st.evicted).toBe(3);
-    expect(st.bytes).toBe(10 * IDX);
+    expect(st.bytes).toBe(3 * FRAME + 4 * OTHER + (3 * FRAME + 3 * OTHER) - 3 * FRAME);
+    expect(st.bytes).toBeLessThanOrEqual(10 * FRAME);
     expect(store.assets(b)).not.toBeNull();
     expect(store.assets(a)).toBeNull();
   });
@@ -496,8 +516,8 @@ describe("áo theo tên món tải lỗi thì lùi về hình cũ (#2378)", () =
   });
 
   it("kho đầy: tờ thay thế được tính là vừa dùng nên không bị bỏ ngay lúc về (không nạp đi nạp lại)", async () => {
-    const IDX = 100 * 10 + 8; // tờ giả một màu: chỉ số + bảng hai mục
-    const { store, calls, loi } = kho(7 * IDX);
+    const FRAME = 100 * 10 + 8 + 3 * 12; // tờ giả một màu: chỉ số + bảng hai mục (+ thư mục 3 ô cho tờ lưới khung, #3007)
+    const { store, calls, loi } = kho(7 * FRAME);
     loi.mon = true;
     const khac = store.register({ ...spec("nu"), bac: 0 });
     await flush();

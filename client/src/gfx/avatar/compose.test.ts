@@ -20,7 +20,7 @@ import {
   type RawImage,
 } from "./compose";
 import { MARKER_RAMPS, rampOf, recolor } from "./dye";
-import { toIndexed } from "./indexed";
+import { FRAME_GRID_LAYERS, isCropped, toIndexed, toStored } from "./indexed";
 import {
   AVATAR_ART_L0,
   layerFilesOf,
@@ -905,7 +905,7 @@ describe("kiếm theo trang bị / ngoại trang == khung của bản tham chi�
   });
 });
 
-describe("tờ dạng CHỈ SỐ MÀU == RGBA (từng byte), #2580", () => {
+describe("tờ dạng CHỈ SỐ MÀU và CẮT LỀ THEO Ô == RGBA (từng byte), #2580 / #3007", () => {
   const size = "40x52";
   const pack = repo(`client/public/assets/avatar/${size}`);
   const toIdx = (raw: Record<string, RawImage>): LayerImages =>
@@ -915,6 +915,14 @@ describe("tờ dạng CHỈ SỐ MÀU == RGBA (từng byte), #2580", () => {
         expect(r, `${k} đổi được sang chỉ số`).not.toBeNull();
         return [k, r!];
       }),
+    );
+  /** Như kho giữ (`toStored`): tờ lưới khung cắt lề theo ô `cell`, tờ khác chỉ số nguyên tờ. */
+  const toCrop = (raw: Record<string, RawImage>, cell: { w: number; h: number }): LayerImages =>
+    Object.fromEntries(
+      Object.entries(raw).map(([k, v]) => [
+        k,
+        toStored(v, FRAME_GRID_LAYERS.has(k as never) ? cell : null),
+      ]),
     );
   // Các ngoại hình phủ đủ loại tờ: nam / nữ, mọi bậc y phục, áo ngoại trang, áo choàng, hài 3, kiếm theo vũ khí / ngoại trang, tóc / mặt khác nhau, nhuộm khác nhau
   const looks = [
@@ -941,6 +949,10 @@ describe("tờ dạng CHỈ SỐ MÀU == RGBA (từng byte), #2580", () => {
       ) as Record<string, RawImage>;
       const rgba = raw as LayerImages;
       const idx = toIdx(raw);
+      const crop = toCrop(raw, { w: 40, h: 52 });
+      // tờ lưới khung THẬT sự ở dạng cắt lề (không thì ca này chỉ kiểm chỉ số nguyên tờ lần nữa)
+      for (const k of Object.keys(crop))
+        expect(isCropped(crop[k as LayerName]!), k).toBe(FRAME_GRID_LAYERS.has(k as never));
       const pals = layerPalettesOf(spec, AVATAR_ART_L0);
       const a = anchorsOf(size);
       let frames = 0;
@@ -951,6 +963,9 @@ describe("tờ dạng CHỈ SỐ MÀU == RGBA (từng byte), #2580", () => {
             const got = composeFrame(a, idx, pals, dir, anim, f)!;
             if (!Buffer.from(got.data.buffer).equals(Buffer.from(want.data.buffer)))
               expect.fail(`khác byte ở ${dir} ${anim} ${f}`);
+            const cut = composeFrame(a, crop, pals, dir, anim, f)!;
+            if (!Buffer.from(cut.data.buffer).equals(Buffer.from(want.data.buffer)))
+              expect.fail(`cắt lề khác byte ở ${dir} ${anim} ${f}`);
             frames++;
           }
       expect(frames).toBe(4 * 52);
@@ -997,6 +1012,16 @@ describe("tờ dạng CHỈ SỐ MÀU == RGBA (từng byte), #2580", () => {
         raw[name] = sheet(dims[0]!, dims[1]!);
       raw.weapon = sheet(300, 40);
       const idx = toIdx(raw);
+      // cỡ ô của kho: ô thật 40 x 52, ô LẸCH khung (không chia hết tờ, ô 1 x 1, ô lớn hơn cả tờ): kết quả ghép vẫn đúng vì chỉ có hiệu quả bộ nhớ phụ thuộc cỡ ô
+      const cells = [
+        { w: 40, h: 52 },
+        { w: 17, h: 23 },
+        { w: 1, h: 1 },
+        { w: 300, h: 300 },
+        { w: 8, h: 9 },
+        { w: 52, h: 40 },
+      ];
+      const crop = toCrop(raw, cells[round]!);
       const pals: Record<string, LayerPalettes[LayerName]> = {};
       for (const n of Object.keys(raw)) pals[n] = randomPalette();
       // MỌI hoạt ảnh (cột tới 48 + khung cuối, nên có vùng nguồn nằm hẳn ngoài tờ nhỏ hơn lưới) x khung đầu và cuối
@@ -1008,6 +1033,11 @@ describe("tờ dạng CHỈ SỐ MÀU == RGBA (từng byte), #2580", () => {
             expect(
               Buffer.from(got.data.buffer).equals(Buffer.from(want.data.buffer)),
               `round ${round} ${dir} ${anim} ${f}`,
+            ).toBe(true);
+            const cut = composeFrame(a, crop, pals as LayerPalettes, dir, anim, f)!;
+            expect(
+              Buffer.from(cut.data.buffer).equals(Buffer.from(want.data.buffer)),
+              `cắt lề ô ${cells[round]!.w}x${cells[round]!.h} round ${round} ${dir} ${anim} ${f}`,
             ).toBe(true);
             if (round === 1 && dir === "down" && anim === "idle")
               expect(want.data.some((v) => v !== 0)).toBe(true); // ca kiểm không rỗng
@@ -1231,9 +1261,20 @@ describe("tóc dưới mũ (#2830): mũ phủ đỉnh đầu giấu búi / quai 
     Object.fromEntries(
       Object.entries(images).map(([k, v]) => [k, toIndexed(v as RawImage)!]),
     ) as LayerImages;
+  /** CẮT LỀ mọi tờ (#3007), cả tờ đầu (mũ, tóc: ô đầu 24 x 38): kho không làm vậy với tờ đầu, nhưng ca này kiểm `solidAt` / `blitCropped` ở cả lớp đầu cho `hatCovers`. */
+  const cut = (images: LayerImages) =>
+    Object.fromEntries(
+      Object.entries(images).map(([k, v]) => [
+        k,
+        toStored(
+          v as RawImage,
+          FRAME_GRID_LAYERS.has(k as never) ? { w: 40, h: 52 } : { w: 24, h: 38 },
+        ),
+      ]),
+    ) as LayerImages;
 
   it.each([1, 2, 3, 4])(
-    "mũ %i x bốn kiểu tóc x 4 hướng: RGBA và dạng chỉ số cùng kết quả với `composeFrame` tham chiếu",
+    "mũ %i x bốn kiểu tóc x 4 hướng: RGBA, dạng chỉ số và dạng cắt lề cùng kết quả với `composeFrame` tham chiếu",
     async (ma) => {
       const { MU_MAU } = await import(script("mu.mjs"));
       const a = anchorsOf(size);
@@ -1251,7 +1292,7 @@ describe("tóc dưới mũ (#2830): mũ phủ đỉnh đầu giấu búi / quai 
             ["die", 3],
           ] as const) {
             const want = Buffer.from(ref.composeFrame(S, look, dir, anim, f).data);
-            for (const im of [images, idx(images)]) {
+            for (const im of [images, idx(images), cut(images)]) {
               const got = composeFrame(a, im, pals, dir, anim, f)!;
               if (!Buffer.from(got.data.buffer).equals(want))
                 expect.fail(`khác byte: tóc ${toc} ${dir} ${anim} ${f}`);
@@ -1289,6 +1330,8 @@ describe("tóc dưới mũ (#2830): mũ phủ đỉnh đầu giấu búi / quai 
     for (let x = 0; x < T.w; x++) dai.data[((T.hairCut + 1) * T.w + x) * 4 + 3] = 255;
     expect(tren(ve(a, { ...toc, hat: dai }))).toBe(tren(khong));
     expect(tren(ve(a, idx({ ...toc, hat: dai })))).toBe(tren(khong));
+    expect(tren(ve(a, cut({ ...toc, hat: dai })))).toBe(tren(khong));
+    expect(tren(ve(a, cut({ ...toc, hat: muCua(2) })), muCua(2))).toBe(0); // mũ cắt lề vẫn phủ đỉnh đầu
     // có điểm phủ đỉnh đầu nhưng ở hàng của hướng KHÁC: hướng này vẫn không cắt
     const len = (im: LayerImages) =>
       Buffer.from(composeFrame(a, im, pals, "up", "idle", 0)!.data.buffer);
