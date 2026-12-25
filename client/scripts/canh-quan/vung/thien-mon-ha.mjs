@@ -15,6 +15,8 @@ const PHA = [
 ];
 const SAT = [0x20222c, 0x3c4250, 0x646c7c, 0x98a0ac, 0xccd2da];
 const VANG = [0x6c4c18, 0xa8802c, 0xdcb850, 0xf8e49c, 0xfffbe0];
+/** Vàng phai cho hoa mọc dày: nhạt hơn vàng của đồ rơi để người chơi không nhầm. */
+const NHAT = [0x988a64, 0xc0b084, 0xd8cba0, 0xeee6c6, 0xfffdf0];
 const DA = [0x232a3c, 0x3e485e, 0x5f6a82, 0x8893aa, 0xb0bacc, 0xdce2ec];
 const NGOC = [0x16385c, 0x285c84, 0x4488ac, 0x74b4cc, 0xacdce4, 0xe4f8f8];
 const NGA = [0x5c5a60, 0x8c8a8c, 0xb8b4b0, 0xdcd8d0, 0xf4f0e6, 0xffffff];
@@ -815,7 +817,7 @@ function co(m, d) {
 /** Hoa hào quang: bốn cánh nhọn như tia sáng, nhuỵ trắng. */
 function hoa(m, d) {
   const v = o16();
-  const H = m === 0 ? VANG : [NGA[1], NGA[2], NGA[4], 0xffffff, VANG[3]];
+  const H = m === 0 ? NHAT : [NGA[1], NGA[2], NGA[4], 0xffffff, VANG[3]];
   for (const [x, y, g, to] of [
     [
       [5, 4, 11, 1],
@@ -901,7 +903,7 @@ function manhXich(m, d) {
   const v = o16();
   const M = [
     SAT,
-    [VANG[0], 0x8c6c2c, VANG[1], 0xc4a050, VANG[2]],
+    [SAT[0], 0x4c4840, 0x7a705a, 0xa4967a, 0xccc0a4],
     [0x14161e, 0x2a2c38, 0x484a58, 0x70707c, 0xa0a0a8],
   ][m];
   const P = m === 1 ? SAT : M;

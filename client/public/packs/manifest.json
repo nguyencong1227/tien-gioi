@@ -884,8 +884,8 @@
         },
         {
           "path": "map-thien_mon_ha/tileset_world.png",
-          "bytes": 42384,
-          "sha256": "ab2d522e76c61746a6276180a19fd3dca22bbe65e135196bcfb968106abe952f"
+          "bytes": 42388,
+          "sha256": "3d414e558444e4ed417eb7fbeda2cb0d25d3ff8c0fff100968918f39f98b3672"
         },
         {
           "path": "map-thien_mon_ha/visual.json",
@@ -893,7 +893,7 @@
           "sha256": "b1966996e8a3b8fd14c1851ddc69728e759a3702bae49b89efffa9c345d9ac20"
         }
       ],
-      "bytes": 209499
+      "bytes": 209503
     },
     {
       "id": "map:trieu_khu",
