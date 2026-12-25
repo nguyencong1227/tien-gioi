@@ -39,13 +39,13 @@ export function groundWanted(search: string, artId: string, mapId: string = artI
   return v === "1" || (v !== "0" && !hiddenMapArt(mapId) && GROUND_APPROVED_MAPS.includes(artId));
 }
 
-/** Người dùng đã duyệt nước động (#2886) chưa: duyệt thì đổi thành `true`. */
-export const GROUND_WAVES_APPROVED: boolean = false;
+/** Người dùng đã duyệt nước động (#2886; thẻ NUOC-01, mục 106 điểm 1): bật mặc định. */
+export const GROUND_WAVES_APPROVED: boolean = true;
 
 let wavesSearch: string | undefined;
 let wavesOn = false;
 
-/** Có vẽ nước động không: `?songbo=1` xem trước, `?songbo=0` tắt; bậc Thấp và tuỳ chọn giảm chuyển động thì không bao giờ. */
+/** Có vẽ nước động không: mặc định có, `?songbo=0` tắt; bậc Thấp và tuỳ chọn giảm chuyển động thì không bao giờ. */
 export function wavesWanted(search: string, q: { tier: Tier; reducedMotion: boolean }): boolean {
   if (q.tier === "low" || q.reducedMotion) return false;
   // gọi mỗi khung hình: chỉ phân tích địa chỉ khi nó đổi

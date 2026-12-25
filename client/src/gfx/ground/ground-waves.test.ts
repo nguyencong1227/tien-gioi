@@ -2,7 +2,7 @@
 import fs from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { getMap } from "@tien-gioi/shared";
-import { wavesWanted, GROUND_WAVES_APPROVED } from "./ground-gate";
+import { wavesWanted } from "./ground-gate";
 import { GROUND_CHUNK, GROUND_PAD, GroundPainter, Mat } from "./ground-paint";
 import { GROUND_PALETTES } from "./ground-palette";
 import { foamAt, GroundWaves, WAVE_MAX_LINES, WAVE_STEP_MS, waterMarks } from "./ground-waves";
@@ -139,9 +139,11 @@ describe("GroundWaves", () => {
 
 describe("wavesWanted", () => {
   const q = (tier: "low" | "mid" | "high", reducedMotion = false) => ({ tier, reducedMotion });
-  it("chưa duyệt thì chỉ hiện khi `?songbo=1`; bậc Thấp và giảm chuyển động không bao giờ", () => {
+  it("đã duyệt nên mặc định hiện, `?songbo=0` tắt; bậc Thấp và giảm chuyển động không bao giờ", () => {
     expect(wavesWanted("?songbo=1", q("mid"))).toBe(true);
-    expect(wavesWanted("", q("mid"))).toBe(GROUND_WAVES_APPROVED);
+    expect(wavesWanted("", q("mid"))).toBe(true);
+    expect(wavesWanted("", q("low"))).toBe(false);
+    expect(wavesWanted("", q("mid", true))).toBe(false);
     expect(wavesWanted("?songbo=0", q("high"))).toBe(false);
     expect(wavesWanted("?songbo=1", q("low"))).toBe(false);
     expect(wavesWanted("?songbo=1", q("high", true))).toBe(false);

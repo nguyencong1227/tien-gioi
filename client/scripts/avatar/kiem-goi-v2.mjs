@@ -1,7 +1,7 @@
 // Kiểm gói v2 trong game đúng là hình mã vẽ sinh ra: dùng chung cho ba tệp test `client/src/goi-avatar-v2-sinh-*.test.ts`, mỗi tệp một phần để vitest chạy song song.
 import fs from "node:fs";
 import path from "node:path";
-import { dsGame, GOI_V2, sinhPhan } from "./goi-v2-du.mjs";
+import { dsGame, GOI_V2, sinhCho, sinhPhan } from "./goi-v2-du.mjs";
 import { decodePNG } from "./surface.mjs";
 
 /** Phần (`nam` | `nu` | `chung`) của một tờ v2. */
@@ -30,15 +30,12 @@ export function kiemPhan(phan, goi = GOI_V2) {
   const co = new Set(fs.readdirSync(goi).filter((f) => f.endsWith(".png") && phanCua(f) === phan));
   const lech = [];
   let so = 0;
-  sinhPhan(
-    ds,
-    phan,
-    (ten, _goc, _nhom, to) => {
-      so++;
-      if (!co.delete(ten) || !giongTo(decodePNG(fs.readFileSync(path.join(goi, ten))), to))
-        lech.push(ten);
-    },
-    nhom,
-  );
+  const nhan = (ten, _goc, _nhom, to) => {
+    so++;
+    if (!co.delete(ten) || !giongTo(decodePNG(fs.readFileSync(path.join(goi, ten))), to))
+      lech.push(ten);
+  };
+  sinhPhan(ds, phan, nhan, nhom);
+  sinhCho(ds, phan, nhan, nhom); // nhóm đang đưa dở: có tệp mà chưa khai trong bảng kê
   return { lech, thieu: [...co], so };
 }
