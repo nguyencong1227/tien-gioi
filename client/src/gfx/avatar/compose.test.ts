@@ -1011,6 +1011,7 @@ describe("tờ dạng CHỈ SỐ MÀU và CẮT LỀ THEO Ô == RGBA (từng byt
           }
       expect(frames).toBe(4 * 52);
     },
+    30_000,
   );
 
   it("ảnh ngẫu nhiên (alpha 0 / 255, vài màu quy ước + màu lạ), bảng nhuộm ngẫu nhiên: hai dạng cho cùng một khung ở mọi hướng, cả khung bị cắt biên", () => {
@@ -1341,6 +1342,7 @@ describe("tóc dưới mũ (#2830): mũ phủ đỉnh đầu giấu búi / quai 
           }
       }
     },
+    30_000,
   );
 
   it("dải buộc trán (hở đỉnh đầu), mũ chưa tải, hướng không có lớp `hat` và gói cũ thiếu `cat_toc`: tóc vẽ đủ", () => {

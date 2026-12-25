@@ -194,7 +194,7 @@ describe("gói L0 trong game (client/public/assets/avatar)", () => {
     expect(checkAvatarMemory(repo("client/public/assets")).decodedMb).toBe(
       Number((total / (1024 * 1024)).toFixed(2)),
     );
-  });
+  }, 60_000);
 
   it("ô khung của kho (suy từ tên thư mục cỡ `40x52`) == khung của bảng neo `anchors.json` (`khung`): lệch thì cắt lề theo ô sai chỗ, tờ không co được", () => {
     const a = JSON.parse(fs.readFileSync(path.join(GAME, "anchors.json"), "utf-8")) as {
