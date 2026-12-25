@@ -221,7 +221,6 @@ describe("mũ 43-45", () => {
   });
 
   it.each(CO)("%s: nét riêng: bánh bao / bạch tuộc / người tuyết", (_i, S) => {
-    const T = headTileSize(S);
     const cao = (p: Diem[]) => Math.min(...p.map((q) => q[1]));
     for (const d of DRAWN_DIRS) {
       for (const m of TP.MA_MU_TP13) {
