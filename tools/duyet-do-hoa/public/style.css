@@ -310,10 +310,19 @@ button.bo {
 }
 .phan-trang {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   align-items: center;
   gap: 12px;
   padding: 0 14px 28px;
+}
+.phan-trang-so {
+  box-sizing: border-box;
+  width: 4.5em;
+  min-height: 40px;
+  padding: 4px 8px;
+  font: inherit;
+  text-align: center;
 }
 .thong-bao {
   position: fixed;

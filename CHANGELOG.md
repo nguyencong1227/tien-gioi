@@ -8,6 +8,7 @@
 - **Hai người mới ở Lạc Hà Trấn (K, #2003):** Thợ Tóc Cầm Tú đổi màu da, mặt, mắt, tóc, màu tóc (lần đầu miễn phí); Tống Cẩm Nhi bán mũ toả la, mũ ngọc nghi, dải lụa, mặt nạ (máy chủ đã sẵn, giao diện cửa hàng phục sức làm sau).
 
 ### Client
+- **Trang duyệt đồ hoạ có ô nhập số trang (B, #2841, QUYET_DINH_M3 mục 101; công cụ duyệt, game KHÔNG đổi):** thanh phân trang thêm ô số (1…tổng) và nút "Đến", Enter cũng chuyển; số ngoài khoảng thì kẹp, ô trống / không phải số thì giữ trang; bàn phím số trên điện thoại. Hàm thuần `trangDen` có test, giao diện chỉ dùng `textContent` / thuộc tính (giữ CSP).
 - **Hạ tầng nạp hình chiêu HU-01..93 vào game, lát 1 (B, #2869; người chơi CHƯA thấy đổi: lát 2 mới phát hình):** `npm run hu:dong-goi -w server` ánh xạ 93 tờ hình đã duyệt sang đúng chiêu theo TÊN rồi kiểm chéo hệ + hình (lệch là từ chối), sao byte-giống vào `assets/fx-hu/` + `manifest.json`; kho LRU `gfx/fx/hu-store.ts` nạp lười từng tờ, giữ tối đa 6 / 16 / 24 / 24 tờ theo bậc (Thấp nạp nửa độ phân giải), tờ đang dùng được ghim, nạp lỗi không gõ cửa liên tục; `check:budget` tính ca xấu nhất của kho vào VRAM theo bậc (Thấp 43,05 / 48, Vừa 75,5 / 80, Cao 89,58 / 256 MB); thư mục `fx-hu` không vào precache của service worker.
 
 ## [0.7.2] — 25/12/2026: quái và trùm có bộ chuyển động mới, nhân vật theo lớp đẹp hơn, NPC Tuyết Đao Quan hình mới
