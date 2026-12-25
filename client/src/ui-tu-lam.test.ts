@@ -1,5 +1,5 @@
 // HÌNH GIAO DIỆN TỰ LÀM CHỜ DUYỆT (lô 4 của 137 mã GIU, mục 89, #2381): `client/scripts/giao-dien/ui.mjs` + `gen-ui.mjs` chỉ ghi ra
-// TRANG DUYỆT. UI-05 con trỏ kiếm, UI-09 huy hiệu trạng thái. Game vẫn dùng con trỏ hệ thống và ô chữ tới khi người dùng tick T.
+// TRANG DUYỆT. UI-05 con trỏ kiếm (ĐÃ vào game ở #2840, người dùng duyệt 25/12), UI-09 huy hiệu trạng thái (game vẫn dùng ô chữ tới khi người dùng tick T).
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -93,11 +93,11 @@ describe("giao diện tự làm: khung chung (UI-05 / UI-09)", () => {
       expect(manifest(REPO_TU_LAM).ma[ma]).toEqual(e);
     },
   );
-  it("CHƯA vào game: CSS / mã client không trỏ tới hình này, script không ghi vào tài sản của game, giữ mã khác của manifest", () => {
+  it("UI-09 CHƯA vào game (UI-05 đã vào game ở #2840, xem `con-tro-tu-lam.test.ts`): CSS / mã client không trỏ tới huy hiệu, script TRANG DUYỆT không ghi vào tài sản của game, giữ mã khác của manifest", () => {
     for (const f of [SCRIPT, UI])
       expect(fs.readFileSync(f, "utf-8")).not.toMatch(/client\/public|public\/assets/);
     for (const f of ["style.css", "gd-tulam.css", "ui.ts", "status-badges.ts"])
-      expect(fs.readFileSync(path.join(SRC, f), "utf-8")).not.toMatch(/UI-0[59]|cursor:\s*url/);
+      expect(fs.readFileSync(path.join(SRC, f), "utf-8")).not.toMatch(/UI-09/);
     const d = fs.mkdtempSync(path.join(os.tmpdir(), "tg-ui-c-"));
     try {
       fs.writeFileSync(

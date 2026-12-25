@@ -184,8 +184,13 @@ describe("Tài liệu rà soát khớp số tệp thật (M6, #411)", () => {
     // `assets/avatar-fx/` = sáu tờ vệt chiêu bám neo (cỡ U; #2365 PR 3), sao byte-giống `docs/art/ngoai-hinh/fx/<cỡ>/` (`goi-vet-game.test.ts` canh): mỗi tờ một `.json` + một `.png`
     const vet = under("assets/avatar-fx");
     expect(vet).toHaveLength(12);
+    // `assets/cursor/` = ba con trỏ chuột kiếm ngọc (UI-05, #2840), `gen-assets.mjs` sinh, test `con-tro-tu-lam.test.ts` canh từng điểm
+    const cursor = under("assets/cursor");
+    expect(cursor).toHaveLength(3);
     // 3 tệp tĩnh: tileset.png, atlas.png, atlas.json
-    expect(under("assets")).toHaveLength(items.length + ai.length + avatar.length + vet.length + 3);
+    expect(under("assets")).toHaveLength(
+      items.length + ai.length + avatar.length + vet.length + cursor.length + 3,
+    );
     expect(under("icons")).toHaveLength(5);
     expect(under("fonts")).toHaveLength(5);
     expect(items.length).toBe(

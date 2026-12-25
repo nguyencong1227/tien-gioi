@@ -5,6 +5,7 @@
 ## [Chưa phát hành] — sau v0.7.1
 
 ### Người chơi
+- **Con trỏ chuột kiếm ngọc (B, #2840 phần UI-05; người dùng duyệt 25/12, mục 102.2):** trên máy tính có chuột, con trỏ là thanh kiếm 32x32, mũi kiếm là điểm bấm: thép lam khi thường, rực vàng khi rê lên nút / mục bấm được, xỉn kèm vòng cấm đỏ khi không bấm được; ô nhập chữ vẫn là con trỏ chữ I. Máy cảm ứng giữ nguyên. Ba hình do `gen-assets.mjs` sinh vào `assets/cursor/`, mọi `cursor:` trong CSS đi qua ba biến `--con-tro-*` (đổi hình chỉ sửa một chỗ).
 - **Nền bản đồ tự nhiên, bản thử ở Triều Khư (M, mục 100; chờ người dùng duyệt, game chưa đổi):** bờ nước và đường đi uốn lượn, nước nông sâu, cỏ thưa dần sang đất, đá lát mòn vỡ; không còn thấy lưới ô. Xem bằng `?diahinh=1`.
 - **73 loài quái có bộ chuyển động mới (J + I, #2824):** quái đứng thở, đi, chạy, đánh, trúng đòn, gục bằng 39 khung hình riêng, chân không trượt đất; mỗi loài còn một động tác riêng (sói tru, hổ rình rồi vồ...). Đồ hoạ bậc Thấp giữ hình cũ; trùm chưa đổi.
 - **Chạm lệch vào viền / khe của hộp menu không còn xuyên xuống thế giới ở màn hẹp (B, #2811, nit của L ở #2739):** ở màn điện thoại (<= 669 px, dùng nút ☰) hộp menu mở ra có nền đặc nhưng chạm vào lề 3 px hay khe 4 px giữa hai nút lại lọt xuống cảnh bên dưới (chọn mục tiêu / đi tới đó) rồi menu tự đóng; nay hộp bắt chạm trọn. Hàng nút nằm ngang (màn rộng) vẫn xuyên chạm để không chặn vùng joystick (#2715).

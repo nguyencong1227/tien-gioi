@@ -17,6 +17,7 @@ import { veXa, XA_NGAY, XA_TU_LAM } from "./quai-tu-lam/xa.mjs";
 import { HUNG_NGAY, HUNG_TU_LAM, veHung } from "./quai-tu-lam/hung.mjs";
 import { TRUM_NGAY, TRUM_TU_LAM, veTrum } from "./quai-tu-lam/trum.mjs";
 import { VIEN_NGAY, VIEN_TU_LAM, veVien } from "./quai-tu-lam/vien.mjs";
+import { KHUNG_CON_TRO, veConTro } from "./giao-dien/ui.mjs";
 import { syncAssetDocs } from "./sync-asset-docs.mjs";
 
 const OUT_DIR = fileURLToPath(new URL("../public/assets", import.meta.url));
@@ -15003,11 +15004,24 @@ if (xemThu >= 0) {
   process.exit(0);
 }
 
+/**
+ * Con trỏ chuột kiếm ngọc (UI-05; người dùng duyệt 25/12/2026, mục 102.2, #2840): ba tệp 32x32 trong `assets/cursor/`, điểm bấm (1, 1) ở mũi kiếm. `style.css` dùng qua biến
+ * `--con-tro-*` CHỈ ở máy có chuột (`@media (hover: hover) and (pointer: fine)`); máy cảm ứng giữ con trỏ hệ thống. Hình do `giao-dien/ui.mjs` vẽ (cùng mã với bản ở trang duyệt).
+ */
+const CON_TRO_TEP = { default: "thuong", pointer: "bam", "not-allowed": "cam" };
+function buildCursors() {
+  const dir = path.join(OUT_DIR, "cursor");
+  fs.mkdirSync(dir, { recursive: true });
+  for (const kieu of KHUNG_CON_TRO)
+    fs.writeFileSync(path.join(dir, `${CON_TRO_TEP[kieu]}.png`), veConTro(kieu).toPNG());
+}
+
 buildTileset();
 buildAtlas();
 buildMonsterPacks();
+buildCursors();
 process.stdout.write(
-  "Generated tileset.png, atlas.png, atlas.json, item icons and packs/atlas-{hoa_than,luyen_hu}/atlas.{png,json}.\n",
+  "Generated tileset.png, atlas.png, atlas.json, item icons, cursor/*.png and packs/atlas-{hoa_than,luyen_hu}/atlas.{png,json}.\n",
 );
 try {
   const { stats } = syncAssetDocs();
