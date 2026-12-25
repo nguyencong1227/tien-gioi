@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 // @ts-expect-error mô-đun vẽ .mjs không có khai báo kiểu
 import { VAT_NHO } from "../../../scripts/vat-the/vat-nho.mjs";
 import { HALO_ART, haloArt, MARK_FRAMES, marksToLoad, QUEST_ART } from "./mark-art";
-import { loadMarkSheets, markKey } from "./mark-sheet";
+import { loadMarkSheets, markKey, wearMark } from "./mark-sheet";
 
 const ROOT = path.resolve(import.meta.dirname, "../../../..");
 const all = marksToLoad(false).arts;
@@ -40,6 +40,30 @@ describe("dấu nhiệm vụ và quầng đồ rơi: dữ liệu (#2941)", () =>
     }
   });
 
+  it("phần khung giữ trong bộ nhớ không cắt mất điểm nào của hình, và quầng thật sự gọn hơn tờ", () => {
+    const ve = VAT_NHO as Record<string, { ve: (k: number) => { data: Uint8ClampedArray } }>;
+    for (const a of all)
+      for (let k = 0; k < MARK_FRAMES; k++) {
+        const { data } = ve[a.id.toUpperCase()]!.ve(k);
+        for (let y = 0; y < a.h; y++)
+          for (let x = 0; x < a.w; x++)
+            if (data[(y * a.w + x) * 4 + 3]! > 0)
+              expect(y >= a.top && y < a.top + a.rows, `${a.id} khung ${k} hàng ${y}`).toBe(true);
+      }
+    const giu = HALO_ART.reduce((t, a) => t + a.rows, 0);
+    expect(giu / HALO_ART.reduce((t, a) => t + a.h, 0)).toBeLessThan(0.6);
+  });
+
+  it("đặt vào sprite: điểm neo đúng chỗ dù khung đã cắt hàng trống", () => {
+    for (const a of all) {
+      const spr = { setTexture: () => spr, setOrigin: vi.fn(() => spr), play() {}, stop() {} };
+      wearMark(spr as never, a, "k", true);
+      const [ox, oy] = spr.setOrigin.mock.calls[0]! as unknown as [number, number];
+      expect(ox * a.w).toBeCloseTo(a.ax);
+      expect(oy * a.rows + a.top).toBeCloseTo(a.ay);
+    }
+  });
+
   it("đồ lạ hoặc độ hiếm hỏng dùng quầng bậc 0", () => {
     expect(haloArt(4).id).toBe("vt-14");
     for (const r of [undefined, -1, 1.5]) expect(haloArt(r).id).toBe("vt-10");
@@ -67,26 +91,32 @@ describe("dấu nhiệm vụ và quầng: nạp tờ", () => {
       },
     );
     const tex = new Map<string, number>();
+    const cat = new Map<string, [number, number]>();
     const anims = new Map<string, { frames: unknown[]; frameRate: number }>();
     const scene = {
       textures: {
         exists: (k: string) => tex.has(k),
         createCanvas: (k: string, w: number) => {
           tex.set(k, w);
-          return { context: { drawImage() {} }, add() {}, refresh() {} };
+          const context = {
+            drawImage: (_i: unknown, _x: number, y: number, _w: number, h: number) =>
+              cat.set(k, [y, h]),
+          };
+          return { context, add() {}, refresh() {} };
         },
       },
       anims: {
         create: (c: { key: string; frames: unknown[]; frameRate: number }) => anims.set(c.key, c),
       },
     };
-    return { scene: scene as never, tex, anims, urls };
+    return { scene: scene as never, tex, cat, anims, urls };
   }
 
   it("bậc thường nạp đủ bảy tờ, gọi lại không tải lại", async () => {
     const g = gia();
     await loadMarkSheets(g.scene, false, () => true);
     expect(g.tex.size).toBe(7);
+    for (const a of all) expect(g.cat.get(`dau:${a.id}`), a.id).toEqual([a.top, a.rows]);
     expect(markKey(g.scene, haloArt(3))).toBe("dau:vt-13");
     await loadMarkSheets(g.scene, false, () => true);
     expect(g.urls).toHaveLength(7);
