@@ -9,7 +9,7 @@ adoptTiledMapFiles();
 const map = getMap("thien_mon_ha")!;
 const def = { ...MONSTERS.find((m) => m.id === "tan_anh_lang")!, minDanger: 0 };
 /** Điểm giữa đảo A và một điểm đất liền gần đó (bờ đông hồ). */
-const ISLAND = { x: 35.5 * TILE, y: 16.5 * TILE };
+const ISLAND = { x: 35.5 * TILE, y: 18.5 * TILE };
 const LAND = { x: 60.5 * TILE, y: 40.5 * TILE };
 const zone = (p: { x: number; y: number }): SpawnZoneDef => ({
   monster: def.id,

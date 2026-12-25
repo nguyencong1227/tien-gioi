@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { adoptTiledMapFiles } from "./map-files";
 import { BLOCKING, getMap, TILE } from "./map";
-import { onSkyIsland, SKY_ISLAND_TILES, SKY_PIECES } from "./sky-island";
+import { onSkyIsland, SKY_ISLAND_BLOCKED, SKY_ISLAND_TILES, SKY_PIECES } from "./sky-island";
 
 adoptTiledMapFiles();
 const map = getMap("thien_mon_ha")!;
@@ -37,12 +37,13 @@ const town: [number, number] = [Math.floor(map.townPx.x / TILE), Math.floor(map.
 
 describe("đảo bay Thiên Môn Hạ (#2989)", () => {
   it("mọi ô đảo / cầu trong bản đồ đúng loại đã khai, không ô nào bị chặn", () => {
-    expect(tiles.length).toBeGreaterThan(80);
+    // 71 ô đúng như bảng của J (#2992): đổi bố cục thì đổi cả hai nơi
+    expect(tiles.length).toBe(71);
     for (const s of tiles) {
       expect(map.tileAt(s.x, s.y), key(s.x, s.y)).toBe(s.t);
       expect(walk(s.x, s.y)).toBe(true);
     }
-    expect(onSkyIsland("thien_mon_ha", 35, 16)).toBe(true);
+    expect(onSkyIsland("thien_mon_ha", 35, 18)).toBe(true);
     expect(onSkyIsland("thien_mon_ha", 60, 60)).toBe(false);
     expect(onSkyIsland("lac_ha", 35, 16)).toBe(false);
   });
@@ -68,10 +69,19 @@ describe("đảo bay Thiên Môn Hạ (#2989)", () => {
         const y = s.y + dy;
         if (onSkyIsland("thien_mon_ha", x, y) || !walk(x, y)) continue;
         const onBridge = s.x >= cau.x && s.y >= cau.y && s.y <= cau.y + 1;
-        // bờ đông bắt đầu ở cột 45-47 tuỳ hàng: chỉ đầu cầu (từ cột 45) được kề đất liền
-        if (!(onBridge && s.x >= 44)) leaks.push(`${key(s.x, s.y)} -> ${key(x, y)}`);
+        // chỉ đầu đông cầu xích (cột 43-44) được kề đất liền
+        if (!(onBridge && s.x >= 43)) leaks.push(`${key(s.x, s.y)} -> ${key(x, y)}`);
       }
     expect(leaks).toEqual([]);
+  });
+
+  it("ô bị vật chiếm trên đảo là nước (chặn đường) và không nằm trong ô đứng được", () => {
+    const x = SKY_ISLAND_BLOCKED.thien_mon_ha!;
+    expect(x.length).toBeGreaterThan(20);
+    for (const c of x) {
+      expect(walk(c.x, c.y), key(c.x, c.y)).toBe(false);
+      expect(onSkyIsland("thien_mon_ha", c.x, c.y)).toBe(false);
+    }
   });
 
   it("thân người (bán kính 11 px) đi lọt giữa mọi mối nối: cầu rộng 2 ô", () => {

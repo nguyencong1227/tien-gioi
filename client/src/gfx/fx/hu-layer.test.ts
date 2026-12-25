@@ -348,9 +348,9 @@ describe("HuLayer.prefetch", () => {
     expect(mid.asked).toHaveLength(4);
   });
 
-  it("hình chưa có hình HU (bolt đi đường riêng, bẫy / tượng / xích để lát sau; vùng đã tải sẵn: xem hu-layer-persist.test.ts) và giảm chuyển động thì không tải sẵn", () => {
+  it("hình chưa có hình HU (bolt đi đường riêng, bẫy / tượng để lát sau; vùng và xích đã tải sẵn: xem hu-layer-persist / hu-layer-chain.test.ts) và giảm chuyển động thì không tải sẵn", () => {
     const g = dung({ ready: false });
-    for (const shape of ["bolt", "trap", "totem", "chain", "lạ"]) g.layer.prefetch("a", shape);
+    for (const shape of ["bolt", "trap", "totem", "lạ"]) g.layer.prefetch("a", shape);
     expect(g.asked).toEqual([]);
     const r = dung({ ready: false, reduced: true });
     r.layer.prefetch("a", "cone");

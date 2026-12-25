@@ -15,26 +15,37 @@ export interface SkyPiece {
   /** Góc trên-trái (ô bản đồ). */
   readonly x: number;
   readonly y: number;
-  /** Hàng chữ: `.` nền tuyết, `o` đá lát, `=` đường, dấu cách = không đứng được. */
+  /** Hàng chữ: `.` nền tuyết, `o` đá lát, `=` đường (đứng được); `x` / `X` là mặt đảo nhưng có vật chiếm chỗ (NƯỚC trong dữ liệu); dấu cách = trống. */
   readonly luoi: readonly string[];
 }
 
 const SKY_CHU: Readonly<Record<string, T>> = { ".": T.Grass, o: T.Stone, "=": T.Dirt };
 
-/** Thiên Môn Hạ, hồ tây bắc. Đường lên: bờ đông -> cầu xích -> B -> bậc mây -> A; C nối B bằng cầu mây. */
+/**
+ * Thiên Môn Hạ, hồ tây bắc (bố cục của J, #2992: `client/scripts/ky-canh/bo-cuc-thien-mon-ha.ts`, phải khớp `oDung`). Đường lên: bờ đông -> cầu xích -> B -> cầu mây -> A -> cầu mây -> C.
+ */
 export const SKY_PIECES: Readonly<Record<string, readonly SkyPiece[]>> = {
   thien_mon_ha: [
     {
       ten: "A",
       x: 31,
       y: 13,
-      luoi: ["  .....  ", " ooooooo ", "ooooooooo", ".ooooooo.", ".ooooooo.", "  ..o..= "],
+      luoi: [
+        "  xxxxx  ",
+        " XXXXXXX ",
+        "XXXXXXXXX",
+        "xXXXXXXXx",
+        "xooooooox",
+        "xooooooox",
+        ".ooooooo.",
+        " oo.oo.==",
+      ],
     },
-    { ten: "B", x: 38, y: 22, luoi: [".=.. ", ".====", ".==..", " ... "] },
-    { ten: "C", x: 27, y: 20, luoi: [" ... ", ".ooo.", ".ooo.", " ... "] },
-    { ten: "cau_xich", x: 43, y: 23, luoi: ["====", "===="] },
-    { ten: "bac_may", x: 38, y: 19, luoi: ["oo", "oo", "oo"] },
-    { ten: "cau_may", x: 32, y: 21, luoi: ["oooooo", "oooooo"] },
+    { ten: "C", x: 27, y: 20, luoi: [" .x. ", ".ooo.", "xooo.", " .ox "] },
+    { ten: "B", x: 38, y: 23, luoi: ["==..x", "=====", "x====", " .x. "] },
+    { ten: "cau_xich", x: 43, y: 24, luoi: ["oo", "oo"] },
+    { ten: "cau_may_b", x: 38, y: 21, luoi: ["oo", "oo"] },
+    { ten: "cau_may_c", x: 32, y: 21, luoi: ["oo", "oo"] },
   ],
 };
 
@@ -56,6 +67,21 @@ function tilesOf(pieces: readonly SkyPiece[]): SkyTile[] {
 export const SKY_ISLAND_TILES: Readonly<Record<string, readonly SkyTile[]>> = Object.fromEntries(
   Object.entries(SKY_PIECES).map(([mapId, pieces]) => [mapId, tilesOf(pieces)]),
 );
+
+/** Ô mặt đảo bị vật chiếm (`x` / `X`): NƯỚC trong dữ liệu nhưng bản vẽ phẳng phải coi là mặt đảo, kẻo giữa đảo có lỗ nước. */
+export const SKY_ISLAND_BLOCKED: Readonly<Record<string, readonly { x: number; y: number }[]>> =
+  Object.fromEntries(
+    Object.entries(SKY_PIECES).map(([mapId, pieces]) => [
+      mapId,
+      pieces.flatMap((p) =>
+        p.luoi.flatMap((row, dy) =>
+          [...row].flatMap((c, dx) =>
+            c === "x" || c === "X" ? [{ x: p.x + dx, y: p.y + dy }] : [],
+          ),
+        ),
+      ),
+    ]),
+  );
 
 const SKY_KEYS: ReadonlyMap<string, ReadonlySet<string>> = new Map(
   Object.entries(SKY_ISLAND_TILES).map(([id, list]) => [

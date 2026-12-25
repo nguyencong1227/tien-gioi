@@ -11,6 +11,8 @@
 import type Phaser from "phaser";
 import { HuPlayLimiter, isHuImmediate, planHuCast } from "./hu-fx";
 import { huBoltAt, planHuBolt, type HuBoltPlan, type HuBoltState } from "./hu-bolt";
+import { isHuChain, planHuChain } from "./hu-chain";
+import type { ChainPt } from "./ct2-fx";
 import { huPersistFrame, isHuPersist, planHuPersist, type HuPersistPlan } from "./hu-persist";
 import { persistAlpha, persistLifeEnd, type PersistEnd, type PersistWhy } from "./persist-fx";
 import { PBOLT_Y_OFFSET, type PBoltMsgClean } from "./pbolt-fx";
@@ -67,8 +69,18 @@ interface Item {
   frame: number;
   /** Có = sprite của ĐẠN BAY (đường bay + khung bay / trúng theo `hu-bolt.ts`) thay vì hình tức thời */
   bolt?: HuBoltPlan;
+  /** Đoạn của CHUỖI trễ: ẩn tới `start` (`playChain`), tới giờ thì hiện và phát khung 0 */
+  pending?: boolean;
   /** Có = sprite của VẬT BỀN (vùng): khung theo `pha.lap`, sống tới hết `ms` hoặc `fxEnd` (`hu-persist.ts`) */
   persist?: { id: number; plan: HuPersistPlan; ms: number; end: PersistEnd | null };
+}
+
+export interface HuChainArgs {
+  skill: string;
+  /** Các điểm đã làm sạch (`parseChainPts`): điểm 0 là người dùng, các điểm sau là mục tiêu theo thứ tự nảy */
+  pts: readonly ChainPt[];
+  mine: boolean;
+  now: number;
 }
 
 export interface HuPersistArgs {
@@ -247,6 +259,66 @@ export class HuLayer {
   }
 
   /**
+   * Phát hình cho MỘT chuỗi sét (`fx chain`): mỗi đoạn nối hai điểm liền kề là một sprite (xoay theo đoạn, dài đúng đoạn), phát MỘT lần, đoạn `i` trễ `i * CHAIN_SEG_MS` (`hu-chain.ts`).
+   * Cả chuỗi tính MỘT hình trong cổng số lượng của người khác. `true` = đã phát (hạt hiện có VẪN phát, như hình tức thời); `false` (tờ chưa sẵn / không có hình / giảm chuyển động / đủ hình của
+   * người khác / không đoạn nào đủ dài) thì chỉ có hạt.
+   */
+  playChain(a: HuChainArgs): boolean {
+    if (this.d.reduced()) {
+      this.limited++;
+      return false;
+    }
+    const tex = this.d.textures.get(a.skill);
+    if (!tex) {
+      this.d.textures.request(a.skill, a.mine ? HU_PRIO_OWN : HU_PRIO_OTHER);
+      this.notReady++;
+      return false;
+    }
+    if (!this.d.alive(tex.key)) {
+      this.notReady++;
+      return false;
+    }
+    const plan = planHuChain({ info: tex.info, pts: a.pts, half: tex.half });
+    if (!plan) return false;
+    if (
+      !this.limiter.tryStart({
+        mine: a.mine,
+        tier: this.d.tier(),
+        reducedMotion: this.d.reduced(),
+        now: a.now,
+        durationMs: plan.totalMs,
+      })
+    ) {
+      this.limited++;
+      return false;
+    }
+    this.d.textures.pin(a.skill, plan.totalMs + HU_PIN_MARGIN_MS);
+    for (const g of plan.segs) {
+      const s = this.take(tex.key);
+      s.setPosition(g.x, g.y)
+        .setOrigin(plan.originX, plan.originY)
+        .setRotation(g.rotation)
+        .setScale(g.scaleX, g.scaleY)
+        .setDepth(g.depth)
+        .setAlpha(1)
+        .setVisible(g.delayMs <= 0)
+        .setActive(true);
+      s.setFrame(0);
+      this.active.push({
+        s,
+        key: tex.key,
+        start: a.now + g.delayMs,
+        frames: plan.frames,
+        frameMs: plan.frameMs,
+        frame: 0,
+        pending: g.delayMs > 0,
+      });
+    }
+    this.played++;
+    return true;
+  }
+
+  /**
    * Phát hình cho MỘT vùng (vật bền `zone`) vừa dựng: sprite đứng yên ở tâm vùng, khung theo `pha.lap` (vào, lặp, ra), tồn tại như vùng (`ms`, hoặc sớm hơn nếu `endPersist`).
    * Cùng `id` đã có sprite (tin gửi lại) thì thay. `true` = đã phát: `PersistLayer` chỉ còn vẽ vòng biên đúng bán kính thật (hỏi `persistActive`). `false` (tờ chưa sẵn / không phải hình có tờ /
    * giảm chuyển động / đủ hình của người khác) thì mã gọi giữ hình Graphics đầy đủ hiện có. Tờ chưa nạp được xin nạp (lần dựng SAU mới có hình).
@@ -333,7 +405,8 @@ export class HuLayer {
    * thì bỏ qua, khỏi tốn băng thông. Gọi mỗi khung cũng được: chỉ lần đầu mới đụng tới kho.
    */
   prefetch(skill: string, shape: string): void {
-    if (!(isHuImmediate(shape) || isHuPersist(shape)) || this.d.reduced()) return;
+    if (!(isHuImmediate(shape) || isHuPersist(shape) || isHuChain(shape)) || this.d.reduced())
+      return;
     const tier = this.d.tier();
     if (tier !== this.prefetchTier) {
       this.prefetchTier = tier;
@@ -378,6 +451,12 @@ export class HuLayer {
           it.s.setFrame(st.frame);
         }
         continue;
+      }
+      if (it.pending) {
+        // đoạn chuỗi nảy sau: ẩn tới giờ của nó (mất texture thì vẫn thả ở nhánh dưới)
+        if (now < it.start && this.d.alive(it.key)) continue;
+        it.pending = false;
+        it.s.setVisible(true);
       }
       const f = huFrameAt(now - it.start, it.frames, it.frameMs);
       if (f < 0 || !this.d.alive(it.key)) {

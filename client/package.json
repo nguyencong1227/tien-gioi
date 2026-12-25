@@ -14,6 +14,7 @@
     "build:native": "vite build --mode native",
     "check:pwa": "node scripts/check-pwa.mjs",
     "check:credits": "node scripts/check-credits.mjs",
+    "cong": "node scripts/vat-the/dong-goi-cong.mjs",
     "check:hu-fx": "node scripts/check-hu-fx.mjs",
     "check:quai-cay": "node scripts/check-quai-cay.mjs",
     "perf:mobile": "node scripts/measure-mobile-perf.mjs",
@@ -21,6 +22,7 @@
     "preview": "vite preview --host",
     "assets": "node scripts/gen-assets.mjs",
     "canh-quan": "node scripts/dung-canh-quan.mjs",
+    "ky-canh": "tsx scripts/ky-canh/gen-ky-canh.ts",
     "assets:sync": "node scripts/sync-asset-docs.mjs",
     "assets:merge-fix": "node scripts/merge-fix.mjs"
   },
