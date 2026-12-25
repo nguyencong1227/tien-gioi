@@ -94,6 +94,27 @@ const CHAIN = "loi_lien_chau";
 const CHAIN_SEG_MS = 70;
 /** Khớp `HU_PERSIST_DEPTH` (hu-layer.ts = `PERSIST_GROUND_DEPTH` của persist-layer.ts; test đơn vị canh). */
 const HU_PERSIST_DEPTH = -3;
+/**
+ * Hàm dùng TRONG trang (cần `sc` đã khai): `until(pred)` chờ THEO ĐIỀU KIỆN bằng đồng hồ tường (tới 30 s), `watch(fn)` ghi `fn()` mỗi khung (sự kiện `postupdate`) để biết đã TỪNG thấy khung / hình nào.
+ * Vật thể dựng với `ms` rất dài (60 000) và kết thúc bằng `fxEnd`: giờ hết hạn tính theo `time.now` thật còn `sc.time.delayedCall` chạy theo delta đã kẹp, nên ở một lõi / khung chậm
+ * ca chờ cố định (`wait(900)`) từng đo sau khi vật hết hạn (L, review #2972; AGENTS: bài học lô nối nightly).
+ */
+const PAGE_HELPERS = `
+        const until = (pred, ms = 30000) => new Promise((res) => {
+          const t0 = performance.now();
+          const tick = () => {
+            let ok = false;
+            try { ok = Boolean(pred()); } catch (e) { ok = false; }
+            if (ok || performance.now() - t0 > ms) res(ok); else setTimeout(tick, 25);
+          };
+          tick();
+        });
+        const watch = (fn) => {
+          const seen = [];
+          const f = () => { const v = fn(); if (v !== undefined) seen.push(v); };
+          sc.events.on("postupdate", f);
+          return { seen, stop: () => sc.events.off("postupdate", f) };
+        };`;
 /** Khớp `HU_OTHERS_MAX` (hu-fx.ts) và `HU_STORE_CAP_BY_TIER` (hu-store.ts); test đơn vị của hai tệp đó canh số gốc. */
 const OTHERS_MAX = { low: 2, high: 10 };
 const STORE_CAP = { low: 2, high: 24 };
@@ -432,17 +453,20 @@ try {
         sc.cameras.main.centerOn(sc.predX, sc.predY);
         window.__fx.clear();
         const id = 900001, tid = 900002, x = sc.predX + 120, y = sc.predY, tx = sc.predX - 120;
-        sc.room.emit("fx", { kind: "zone", by: sc.sid, skill: ZK, id, x, y, r: 110, ms: 4000 });
-        sc.room.emit("fx", { kind: "trap", by: sc.sid, skill: TK, id: tid, x: tx, y, r: 80, ms: 4000 });
+        sc.room.emit("fx", { kind: "zone", by: sc.sid, skill: ZK, id, x, y, r: 110, ms: 60000 });
+        sc.room.emit("fx", { kind: "trap", by: sc.sid, skill: TK, id: tid, x: tx, y, r: 80, ms: 60000 });
+        ${PAGE_HELPERS}
+        const zw = watch(() => sprs(ZK)[0]?.frame), tw = watch(() => sprs(TK)[0]?.frame);
         const t0 = { on: sc.hu.persistActive(id), trapOn: sc.hu.persistActive(tid), sprites: sprs(ZK), trapSprites: sprs(TK), alive: sc.persists.stats().alive };
-        await wait(900);
-        const t1 = { on: sc.hu.persistActive(id), sprites: sprs(ZK), trapSprites: sprs(TK), trapOn: sc.hu.persistActive(tid) };
+        const inLoop = await until(() => zw.seen.some((f) => f >= 2 && f <= 5));
+        const t1 = { on: sc.hu.persistActive(id), sprites: sprs(ZK), trapSprites: sprs(TK), trapOn: sc.hu.persistActive(tid), inLoop, trapBefore: [...new Set(tw.seen)] };
         sc.room.emit("fx", { kind: "fxEnd", id, x, y, why: "gone" });
         sc.room.emit("fx", { kind: "fxEnd", id: tid, x: tx, y, why: "pop" });
-        await wait(200);
-        const t1b = { trapOn: sc.hu.persistActive(tid), trapSprites: sprs(TK) };
-        await wait(900);
-        const t2 = { on: sc.hu.persistActive(id), trapOn: sc.hu.persistActive(tid), sprites: sprs(""), pooled: sc.hu.stats().pooled, active: sc.hu.stats().active };
+        const blast = await until(() => tw.seen.some((f) => f >= 1));
+        const t1b = { trapOn: sc.hu.persistActive(tid), trapSprites: sprs(TK), blast, trapMax: Math.max(...tw.seen) };
+        const ended = await until(() => !sc.hu.persistActive(id) && !sc.hu.persistActive(tid) && sc.hu.stats().active === 0);
+        zw.stop(); tw.stop();
+        const t2 = { on: sc.hu.persistActive(id), trapOn: sc.hu.persistActive(tid), sprites: sprs(""), pooled: sc.hu.stats().pooled, active: sc.hu.stats().active, ended };
         return JSON.stringify({ t0, t1, t1b, t2 });
       })()`),
     );
@@ -467,20 +491,26 @@ try {
       `bẫy dựng: ĐÚNG 1 sprite ở tâm bẫy (lệch ${Math.round(tp0?.dx ?? 0)}, ${Math.round(tp0?.dy ?? 0)}; mong đợi -120, 0), khung CHỜ ${tp0?.frame}`,
     );
     check(
-      z.t1.trapOn && z.t1.trapSprites[0]?.frame === 0,
-      `bẫy chưa kích hoạt: vẫn khung chờ 0 sau 0,9 giây (khung ${z.t1.trapSprites[0]?.frame})`,
+      z.t1.trapOn && z.t1.trapBefore.length === 1 && z.t1.trapBefore[0] === 0,
+      `bẫy chưa kích hoạt: chỉ từng thấy khung CHỜ 0 trong lúc vùng đã chạy tới vòng lặp (khung từng thấy ${JSON.stringify(z.t1.trapBefore)})`,
     );
     check(
-      z.t1b.trapOn && z.t1b.trapSprites.length === 1 && z.t1b.trapSprites[0].frame >= 1,
-      `\`fxEnd pop\`: cảnh nổ phát (khung ${z.t1b.trapSprites[0]?.frame} >= 1, 200 ms sau nổ)`,
+      z.t1b.blast && z.t1b.trapMax >= 1,
+      `\`fxEnd pop\`: cảnh nổ phát (từng thấy khung ${z.t1b.trapMax} >= 1)`,
     );
     const s1 = z.t1.sprites[0];
     check(
-      z.t1.on && z.t1.sprites.length === 1 && s1.frame >= 2 && s1.frame <= 5 && s1.alpha > 0.9,
+      z.t1.inLoop &&
+        z.t1.on &&
+        z.t1.sprites.length === 1 &&
+        s1.frame >= 2 &&
+        s1.frame <= 5 &&
+        s1.alpha > 0.9,
       `đang ở vòng lặp (khung ${s1?.frame} trong 2..5, độ đục ${s1?.alpha?.toFixed(2)})`,
     );
     check(
-      !z.t2.on &&
+      z.t2.ended &&
+        !z.t2.on &&
         !z.t2.trapOn &&
         z.t2.sprites.length === 0 &&
         z.t2.active === 0 &&
@@ -512,13 +542,16 @@ try {
         sc.cameras.main.centerOn(sc.predX, sc.predY);
         window.__fx.clear();
         const id = 900010, x = sc.predX + 60, y = sc.predY;
-        sc.room.emit("fx", { kind: "totem", by: sc.sid, skill: ${JSON.stringify(TOTEM)}, id, x, y, r: 220, ms: 4000 });
+        sc.room.emit("fx", { kind: "totem", by: sc.sid, skill: ${JSON.stringify(TOTEM)}, id, x, y, r: 220, ms: 60000 });
+        ${PAGE_HELPERS}
+        const w = watch(() => sprs()[0]?.frame);
         const t0 = { on: sc.hu.persistActive(id), sprites: sprs() };
-        await wait(900);
-        const t1 = { sprites: sprs() };
+        const inLoop = await until(() => w.seen.some((f) => f >= 2 && f <= 7));
+        const t1 = { sprites: sprs(), inLoop };
         sc.room.emit("fx", { kind: "fxEnd", id, x, y, why: "gone" });
-        await wait(900);
-        const t2 = { on: sc.hu.persistActive(id), sprites: sprs(), active: sc.hu.stats().active };
+        const ended = await until(() => !sc.hu.persistActive(id) && sc.hu.stats().active === 0);
+        w.stop();
+        const t2 = { on: sc.hu.persistActive(id), sprites: sprs(), active: sc.hu.stats().active, ended };
         return JSON.stringify({ t0, t1, t2 });
       })()`),
     );
@@ -537,11 +570,11 @@ try {
     );
     const g1 = tt.t1.sprites[0];
     check(
-      g1 && g1.frame >= 2 && g1.frame <= 7,
+      tt.t1.inLoop && g1 && g1.frame >= 2 && g1.frame <= 7,
       `đang ở vòng lặp oan hồn (khung ${g1?.frame} trong 2..7)`,
     );
     check(
-      !tt.t2.on && tt.t2.sprites.length === 0 && tt.t2.active === 0,
+      tt.t2.ended && !tt.t2.on && tt.t2.sprites.length === 0 && tt.t2.active === 0,
       `sau \`fxEnd gone\`: sprite tượng trả về pool (persistActive ${tt.t2.on}, ${tt.t2.sprites.length} sprite)`,
     );
     if (SHOTS) {
@@ -581,13 +614,19 @@ try {
         window.__fx.clear();
         const h0 = sc.hu.stats(), a0 = window.__fx.stats().admitted;
         const px = sc.predX, py = sc.predY;
+        ${PAGE_HELPERS}
+        const cw = watch(() => sprs());
         sc.room.emit("fx", { kind: "chain", by: sc.sid, skill: ${JSON.stringify(CHAIN)}, x: px, y: py, pts: [px, py, px + 130, py, px + 130, py + 90] });
         const h1 = sc.hu.stats(), a1 = window.__fx.stats().admitted;
         const t0 = { played: h1.played - h0.played, active: h1.active, admitted: a1 - a0, sprites: sprs() };
-        await wait(${CHAIN_SEG_MS} + 40);
-        const t1 = { sprites: sprs(), admitted: window.__fx.stats().admitted - a0 };
-        await wait(1200);
-        const t2 = { active: sc.hu.stats().active, pooled: sc.hu.stats().pooled, sprites: sprs() };
+        // đoạn hai hiện khi tới giờ của nó (trễ ${CHAIN_SEG_MS} ms): chờ THEO ĐIỀU KIỆN tới khi từng thấy sprite xoay xuống, rồi tới khi hạt của đoạn đầu (cũng trễ) đã vào
+        const hop2 = await until(() => cw.seen.some((a) => a.some((g) => Math.abs(g.rot - Math.PI / 2) < 0.01)));
+        const hopSprite = cw.seen.flat().find((g) => Math.abs(g.rot - Math.PI / 2) < 0.01) ?? null;
+        await until(() => window.__fx.stats().admitted - a0 >= 1);
+        const t1 = { hop2, hopSprite, admitted: window.__fx.stats().admitted - a0 };
+        const ended = await until(() => sc.hu.stats().active === 0);
+        cw.stop();
+        const t2 = { active: sc.hu.stats().active, pooled: sc.hu.stats().pooled, sprites: sprs(), ended };
         return JSON.stringify({ t0, t1, t2 });
       })()`),
     );
@@ -609,13 +648,13 @@ try {
       c.t1.admitted >= 1,
       `hạt VẪN phát cùng hình (điểm hạt của đoạn đầu trễ tới ${CHAIN_SEG_MS} ms nên đo sau đó: nhận ${c.t1.admitted})`,
     );
-    const g1 = c.t1.sprites.find((s) => Math.abs(s.rot - Math.PI / 2) < 0.01);
+    const g1 = c.t1.hopSprite;
     check(
-      c.t1.sprites.length === 2 && g1 && Math.abs(g1.x - 130) <= 2,
-      `tới giờ đoạn hai: hiện thêm một sprite ở điểm nối (130, 0), xoay xuống (${c.t1.sprites.length} sprite, đoạn hai ${g1 ? `x ${Math.round(g1.x)}` : "chưa thấy"})`,
+      c.t1.hop2 && g1 && Math.abs(g1.x - 130) <= 2,
+      `tới giờ đoạn hai: từng thấy một sprite ở điểm nối (130, 0), xoay xuống (đoạn hai ${g1 ? `x ${Math.round(g1.x)}` : "chưa thấy"})`,
     );
     check(
-      c.t2.active === 0 && c.t2.sprites.length === 0 && c.t2.pooled >= 2,
+      c.t2.ended && c.t2.active === 0 && c.t2.sprites.length === 0 && c.t2.pooled >= 2,
       `hết khung: cả hai sprite trả về pool (active ${c.t2.active}, pool ${c.t2.pooled})`,
     );
     if (SHOTS) {
