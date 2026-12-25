@@ -31,8 +31,9 @@ describe("canh nối mã: hình chiêu trùm CT ở WorldScene.ts", () => {
   it("`fx bossCast`: gọi `ctLayer.onCast` với KIND của trùm (monKind), hướng đòn `m.angle`, `ms` NGUYÊN và `ms` đã rút theo RTT", () => {
     const b = caseBody("bossCast");
     expect(b).not.toBe("");
+    // lệnh gọi phải đứng MỘT MÌNH thành câu lệnh (không bị bọc điều kiện / `&&` vô hiệu)
+    expect(b, "thiếu nối bossCast -> CT").toMatch(/\n\s*this\.ctLayer\.onCast\(\{/);
     const i = b.indexOf("this.ctLayer.onCast({");
-    expect(i, "thiếu nối bossCast -> CT").toBeGreaterThan(0);
     const call = b.slice(i, b.indexOf("});", i));
     expect(call).toContain("this.monsters.get(m.by)?.monKind");
     expect(call).toContain("angle: m.angle");
@@ -51,7 +52,8 @@ describe("canh nối mã: hình chiêu trùm CT ở WorldScene.ts", () => {
     const ct = b.indexOf("this.ctLayer.onWarn({");
     expect(tele).toBeGreaterThan(0);
     expect(ct, "thiếu nối warn -> CT").toBeGreaterThan(tele);
-    expect(b.slice(b.indexOf("if (", tele + 20), ct)).toContain('m.shape === "circle"');
+    // đúng một điều kiện duy nhất `m.shape === "circle"` ngay trước lệnh gọi (không `&&` vô hiệu, không `true`)
+    expect(b).toMatch(/if \(m\.shape === "circle"\)\s+this\.ctLayer\.onWarn\(\{/);
     const call = b.slice(ct, b.indexOf("});", ct));
     for (const f of [
       "x: m.x",
