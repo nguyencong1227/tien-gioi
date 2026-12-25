@@ -222,15 +222,17 @@ export const MU_TP10 = {
     ten: "Hải loa quan",
     id: "hat_hai_loa",
     cho: "nu",
-    ve({ L, R, T, cx, ngang, sau, Y, nho }) {
+    ve({ L, R, T, cx, ngang, sau, cheo, Y, nho }) {
       const [y0, y1] = [Y(-2.28), Y(-0.72)];
       const s = sau ? -1 : 1;
+      // chóp chĩa về trước-trái: nhìn chéo thấy nghiêng nhiều nhất
+      const nghieng = cheo ? 0.62 : 0.42;
       for (let y = y0; y <= y1; y++) {
         const t = (y - y0) / (y1 - y0);
         // mỗi tầng xoắn phồng ra rồi thắt lại
         const tang = du(t * 3.2, 1);
         const hw = lerp(1, R * 1.1, t ** 0.8) + Math.sin(tang * Math.PI) * 0.9;
-        const c = cx + s * R * 0.42 * (1 - t) ** 1.4;
+        const c = cx + s * R * nghieng * (1 - t) ** 1.4;
         for (let x = Math.floor(c - hw); x < Math.ceil(c + hw); x++) {
           const u = (x + 0.5 - c) / hw;
           if (Math.abs(u) > 1 || x < 1 || x > T.w - 2) continue;
