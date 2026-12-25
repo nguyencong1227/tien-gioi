@@ -523,7 +523,7 @@ export function calculateStaticTextureMemory(assetsDir) {
  * `HU_STORE_CAP_BY_TIER` / `HU_LOW_SCALE` ở `client/src/gfx/fx/hu-store.ts` (`hu-store.test.ts` canh).
  */
 export const DEFAULT_HU_FX_LIMITS = {
-  capByTier: { low: 6, mid: 16, high: 24, ultra: 24 },
+  capByTier: { low: 6, mid: 12, high: 24, ultra: 24 },
   lowScale: 0.25,
 };
 
