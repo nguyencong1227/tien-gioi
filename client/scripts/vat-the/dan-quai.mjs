@@ -40,11 +40,11 @@ function hatSau(m, k, n, L, rong, hat, ve) {
     ve(X - 5 - t * L, Y + (bam(i, hat, 1) - 0.5) * 2 * rong * (0.5 + t * 0.7), t, i);
   }
 }
-/** Dán phần đầu đạn (vẽ riêng) kèm viền tối. */
-function dau(m, ve) {
+/** Dán một phần đạn (vẽ riêng) kèm viền: đầu đạn viền tối; đuôi hệ nhạt (phong, băng) viền sẫm cùng hệ để thấy được trên tuyết. */
+function dau(m, ve, c = VIEN) {
   const n = moi(DW, DH);
   ve(n);
-  vien(m, n, VIEN);
+  vien(m, n, c);
 }
 /** Khối cầu có hướng sáng trên trái. */
 const cau = (n, r, C, fn = () => 0) =>
@@ -55,7 +55,7 @@ const cau = (n, r, C, fn = () => 0) =>
   });
 
 // ---- KIM: phi luân bốn lưỡi, xoay một phần tư vòng mỗi chu kỳ (bốn lưỡi giống nhau nên khép)
-const KIM = [0xfffbe0, 0xf4d874, 0xc89838, 0x6e4a18];
+export const KIM = [0xfffbe0, 0xf4d874, 0xc89838, 0x6e4a18];
 function danKim(m, k) {
   for (const [s, L] of [
     [-3.2, 24],
@@ -115,8 +115,8 @@ function trungKim(m, q) {
 }
 
 // ---- MỘC: hạt gai, hai lá cuốn phía sau
-const MOC = [0xdcffa8, 0x8cd858, 0x4c9038, 0x24501c];
-const la = (m, x, y, g, r, a = 255) =>
+export const MOC = [0xdcffa8, 0x8cd858, 0x4c9038, 0x24501c];
+export const la = (m, x, y, g, r, a = 255) =>
   mang(
     m,
     [
@@ -163,8 +163,8 @@ function trungMoc(m, q) {
 }
 
 // ---- THUỶ: giọt nước đầu tròn, đuôi chẻ hai dòng, bọt khí rơi lại
-const THUY = [0xf0fcff, 0x9cd8ff, 0x4a90e2, 0x1c4490];
-const bot = (m, x, y, r, a) =>
+export const THUY = [0xf0fcff, 0x9cd8ff, 0x4a90e2, 0x1c4490];
+export const bot = (m, x, y, r, a) =>
   m.to((u, v) => {
     const d = hypot(u - x, v - y);
     return d > r ? null : [d > r - 1 ? THUY[1] : THUY[2], d > r - 1 ? a : a * 0.45];
@@ -207,7 +207,7 @@ function trungThuy(m, q) {
 }
 
 // ---- HOẢ: cầu lửa, ba lưỡi lửa liếm ngược, tàn đỏ
-const HOA = [0xfffbd0, 0xffd048, 0xf87828, 0xb42818];
+export const HOA = [0xfffbd0, 0xffd048, 0xf87828, 0xb42818];
 function danHoa(m, k) {
   duoi(m, k, 30, 5, 3.4, 0, [HOA[2], HOA[2], HOA[3]], 0.95);
   duoi(m, k, 20, 2.8, 3.2, 2.1, [HOA[1], HOA[1], HOA[2]], 1, -2.4);
@@ -243,8 +243,8 @@ function trungHoa(m, q) {
 }
 
 // ---- THỔ: tảng đá nhiều mặt lăn tròn, bụi và sỏi
-const THO = [0xf4dcaa, 0xd0a468, 0x966c3c, 0x553a1e];
-const cuc = (m, x, y, r, g, a = 255) =>
+export const THO = [0xf4dcaa, 0xd0a468, 0x966c3c, 0x553a1e];
+export const cuc = (m, x, y, r, g, a = 255) =>
   mang(
     m,
     [0, 1, 2, 3, 4].map((i) => [...doi(x, y, g + (i * TAU) / 5, r * (0.8 + 0.3 * bam(i, 5))), 1]),
@@ -296,35 +296,41 @@ function trungTho(m, q) {
 }
 
 // ---- PHONG: lưỡi gió trăng khuyết, bụng lưỡi phía trước, vệt xé kéo từ hai mũi
-const PHONG = [0xffffff, 0xc4f8e0, 0x78cca8, 0x2c7460];
+export const PHONG = [0xffffff, 0xc4f8e0, 0x78cca8, 0x2c7460];
 function danPhong(m, k) {
   const nhip = sin((k / N) * TAU);
-  for (const s of [-1, 1])
-    net(
-      m,
-      cong(
-        [X - 1, Y + s * 6],
-        [X - 10, Y + s * (5 + nhip * s * 1.5)],
-        [X - 25 - nhip * s * 3, Y + s * 1.5],
-      ),
-      (t) => 1.7 * (1 - t),
-      [
-        [0.5, PHONG[1], 235],
-        [0, PHONG[2], 170],
-      ],
-      1,
-      (t) => 1 - t * 0.8,
-    );
-  hatSau(m, k, 3, 22, 3, 53, (x, y, t) =>
-    net(
-      m,
-      [
-        [x, y],
-        [x - 6, y],
-      ],
-      () => 0.8,
-      [[0, PHONG[1], 210 * min(1, (1 - t) * 2)]],
-    ),
+  dau(
+    m,
+    (n) => {
+      for (const s of [-1, 1])
+        net(
+          n,
+          cong(
+            [X - 4, Y + s * 4.6],
+            [X - 10, Y + s * (5 + nhip * s * 1.5)],
+            [X - 25 - nhip * s * 3, Y + s * 1.5],
+          ),
+          (t) => 1.7 * (1 - t),
+          [
+            [0.45, PHONG[0], 245],
+            [0, PHONG[1], 225],
+          ],
+          1,
+          (t) => 1 - t * 0.8,
+        );
+      hatSau(n, k, 3, 22, 3, 53, (x, y, t) =>
+        net(
+          n,
+          [
+            [x, y],
+            [x - 6, y],
+          ],
+          () => 0.8,
+          [[0, PHONG[1], 210 * min(1, (1 - t) * 2)]],
+        ),
+      );
+    },
+    PHONG[3],
   );
   dau(m, (n) =>
     n.to((x, y) => {
@@ -332,7 +338,10 @@ function danPhong(m, k) {
       if (hypot(u, v) > 6.2 || hypot(u + 5.2, v) < 6) return null;
       const e = 6.2 - hypot(u, v);
       const vet = abs(((v + (k / N) * 6 + 24) % 6) - 3) < 0.8;
-      return [e < 1.5 ? PHONG[0] : vet ? PHONG[0] : e < 3.4 ? PHONG[1] : PHONG[2], 255];
+      return [
+        e < 0.9 ? PHONG[3] : e < 2.3 ? PHONG[0] : vet ? PHONG[0] : e < 3.4 ? PHONG[1] : PHONG[2],
+        255,
+      ];
     }),
   );
   // hạt nhân mờ giữa lưỡi: vùng trúng là hình tròn, không phải chỉ lưỡi
@@ -370,8 +379,8 @@ function trungPhong(m, q) {
 }
 
 // ---- BĂNG: mũi tinh thể hai mảnh, vụn băng hình thoi lấp lánh phía sau
-const BANG = [0xffffff, 0xc8f4ff, 0x68bce8, 0x2a5c9c];
-const thoi = (m, x, y, g, L, r, a = 255, v0 = null) =>
+export const BANG = [0xffffff, 0xc8f4ff, 0x68bce8, 0x2a5c9c];
+export const thoi = (m, x, y, g, L, r, a = 255, v0 = null) =>
   mang(
     m,
     [
@@ -385,11 +394,17 @@ const thoi = (m, x, y, g, L, r, a = 255, v0 = null) =>
     a,
   );
 function danBang(m, k) {
-  duoi(m, k, 25, 3, 0.8, 0, [BANG[1], BANG[2], BANG[3]], 0.8);
-  hatSau(m, k, 6, 27, 6, 61, (x, y, t, i) => {
-    thoi(m, x, y, t * 3 + i, 2.9 - t, 1.5, 255 * min(1, (1 - t) * 2.2));
-    if ((k + i) % 4 === 0) m.sao(x, y, 1, BANG[1], BANG[0], 255 * (1 - t));
-  });
+  dau(
+    m,
+    (n) => {
+      duoi(n, k, 25, 3, 0.8, 0, [BANG[1], BANG[2], BANG[2]]);
+      hatSau(n, k, 6, 27, 6, 61, (x, y, t, i) => {
+        thoi(n, x, y, t * 3 + i, 2.9 - t, 1.5, 255 * min(1, (1 - t) * 2.2));
+        if ((k + i) % 4 === 0) n.sao(x, y, 1, BANG[1], BANG[0], 255 * (1 - t));
+      });
+    },
+    BANG[3],
+  );
   dau(m, (n) => {
     mang(
       n,
@@ -413,6 +428,7 @@ function danBang(m, k) {
               ? BANG[2]
               : BANG[3];
       },
+      BANG[3],
     );
   });
 }
@@ -437,7 +453,7 @@ function trungBang(m, q) {
 }
 
 // ---- ÂM: khối khí tím có hốc mắt, hai dải khí quấn, bong bóng độc vỡ
-const AM = [0xf4d8ff, 0xb884ec, 0x74489c, 0x34184c];
+export const AM = [0xf4d8ff, 0xb884ec, 0x74489c, 0x34184c];
 function danAm(m, k) {
   duoi(m, k, 28, 3.8, 4.4, 0, [AM[1], AM[2], AM[3]]);
   duoi(m, k, 25, 2.6, 4.4, PI, [AM[0], AM[1], AM[2]], 0.9);

@@ -1021,6 +1021,126 @@
         }
       ]
     },
+    "CT-45": {
+      "doi_tuong": "Trầm Uyên Lão Giao: Mãnh Phác (charge)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-45/T.png",
+          "chu_thich": "Trầm Uyên Lão Giao: Mãnh Phác (charge): VẼ RIÊNG: ba phiến đá cổ khắc dấu ghép thành mũi húc, đá lát hai bên bật dựng dọc đường, hết đà mũi đá vỡ",
+          "co_goc": [170, 92],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-46": {
+      "doi_tuong": "Trầm Uyên Lão Giao: Hàn Giao Thổ Tức (cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-46/T.png",
+          "chu_thich": "Trầm Uyên Lão Giao: Hàn Giao Thổ Tức (cone): VẼ RIÊNG: bảy dải râu sương phun ra, đầu dải cuộn xoắn như mây chạm, sương muối rơi lại",
+          "co_goc": [154, 262],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-47": {
+      "doi_tuong": "Trầm Uyên Lão Giao: Hàn Triều Phúc Hải (line)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-47/T.png",
+          "chu_thich": "Trầm Uyên Lão Giao: Hàn Triều Phúc Hải (line): VẼ RIÊNG: một con sóng bạc đầu chồm vuốt bọt, cuốn phiến đá và rong, để lại vệt nước (vẽ nửa cỡ)",
+          "co_goc": [250, 60],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-48": {
+      "doi_tuong": "Trầm Uyên Lão Giao: Giao Long Ngâm (circleAt)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-48/T.png",
+          "chu_thich": "Trầm Uyên Lão Giao: Giao Long Ngâm (circleAt): VẼ RIÊNG: ba vòng phiến đá khắc dấu hiện quanh thân, tiếng ngâm đẩy từng vòng nảy lên từ trong ra ngoài",
+          "co_goc": [204, 204],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-49": {
+      "doi_tuong": "Long Huyết Giao Vương: Hàn Triều Phúc Hải (line)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-49/T.png",
+          "chu_thich": "Long Huyết Giao Vương: Hàn Triều Phúc Hải (line): VẼ RIÊNG: hai con giao, một nước một máu, bện nhau như thừng lao thẳng, cuối đường nổ tung (vẽ nửa cỡ)",
+          "co_goc": [254, 60],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-50": {
+      "doi_tuong": "Long Huyết Giao Vương: Long Tức Phúc Hải (ring)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-50/T.png",
+          "chu_thich": "Long Huyết Giao Vương: Long Tức Phúc Hải (ring): VẼ RIÊNG: con giao máu khổng lồ bơi quấn quanh vành vùng kéo theo sóng bọt, lòng vòng để trống",
+          "co_goc": [244, 244],
+          "so_khung": 5,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-51": {
+      "doi_tuong": "Long Huyết Giao Vương: Giao Long Ngâm (circleAt)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-51/T.png",
+          "chu_thich": "Long Huyết Giao Vương: Giao Long Ngâm (circleAt): VẼ RIÊNG: tiếng ngâm rung thành ba vòng sóng, mỗi vòng hai sợi máu và vàng bện ngược pha, hạt ngọc ở chỗ giao",
+          "co_goc": [204, 204],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-52": {
+      "doi_tuong": "Long Huyết Giao Vương: Yêu Huyết Tái Sinh (heal)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-52/T.png",
+          "chu_thich": "Long Huyết Giao Vương: Yêu Huyết Tái Sinh (heal): VẼ RIÊNG: san hô máu mọc hai bên thân, máu sáng chạy lên nhánh kết nụ vàng, đầy thì vỡ thành bụi vàng",
+          "co_goc": [120, 120],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "DA-01": {
       "doi_tuong": "Tảng đá — Lạc Hà Trấn",
       "hien_tai": {
@@ -5571,6 +5691,209 @@
         }
       ]
     },
+    "TR-01": {
+      "doi_tuong": "Trạng thái: Bỏng",
+      "nhom": "HU",
+      "hien_tai": {
+        "anh": "TR-01/hien-tai.png",
+        "chu_thich": "chấm 8 px trên thanh máu, đang dùng trong game",
+        "co_goc": [14, 14],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TR-01/T.png",
+          "chu_thich": "ba lưỡi lửa bám hông phải, tàn lửa bay lên",
+          "co_goc": [56, 44],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Bỏng",
+              "khung": 8,
+              "ms": 100,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TR-02": {
+      "doi_tuong": "Trạng thái: Độc",
+      "nhom": "HU",
+      "hien_tai": {
+        "anh": "TR-02/hien-tai.png",
+        "chu_thich": "chấm 8 px trên thanh máu, đang dùng trong game",
+        "co_goc": [14, 14],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TR-02/T.png",
+          "chu_thich": "bọt lục sủi từ hông trái lên, to dần rồi vỡ thành vành hở",
+          "co_goc": [56, 44],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Độc",
+              "khung": 8,
+              "ms": 100,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TR-03": {
+      "doi_tuong": "Trạng thái: Chảy máu",
+      "nhom": "HU",
+      "hien_tai": {
+        "anh": "TR-03/hien-tai.png",
+        "chu_thich": "chấm 8 px trên thanh máu, đang dùng trong game",
+        "co_goc": [14, 14],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TR-03/T.png",
+          "chu_thich": "ba vết vuốt trên ngực trái, máu ứa thành giọt rơi xuống",
+          "co_goc": [56, 44],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Chảy máu",
+              "khung": 8,
+              "ms": 100,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TR-04": {
+      "doi_tuong": "Trạng thái: Tê cóng",
+      "nhom": "HU",
+      "hien_tai": {
+        "anh": "TR-04/hien-tai.png",
+        "chu_thich": "chấm 8 px trên thanh máu, đang dùng trong game",
+        "co_goc": [14, 14],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TR-04/T.png",
+          "chu_thich": "tinh thể băng mọc quanh chân, ánh sáng chạy ngang, hơi lạnh sát đất",
+          "co_goc": [56, 44],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Tê cóng",
+              "khung": 8,
+              "ms": 100,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TR-05": {
+      "doi_tuong": "Trạng thái: Vỡ giáp",
+      "nhom": "HU",
+      "hien_tai": {
+        "anh": "TR-05/hien-tai.png",
+        "chu_thich": "chấm 8 px trên thanh máu, đang dùng trong game",
+        "co_goc": [14, 14],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TR-05/T.png",
+          "chu_thich": "khiên vàng nhỏ nứt đôi trên ngực phải, hai nửa giật ra, mảnh vụn rơi",
+          "co_goc": [56, 44],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Vỡ giáp",
+              "khung": 8,
+              "ms": 100,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TR-06": {
+      "doi_tuong": "Trạng thái: Choáng",
+      "nhom": "HU",
+      "hien_tai": {
+        "anh": "TR-06/hien-tai.png",
+        "chu_thich": "chấm 8 px trên thanh máu, đang dùng trong game",
+        "co_goc": [14, 14],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TR-06/T.png",
+          "chu_thich": "bốn ngôi sao vàng quay trên vành nghiêng trước trán",
+          "co_goc": [56, 44],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Choáng",
+              "khung": 8,
+              "ms": 100,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TR-07": {
+      "doi_tuong": "Trạng thái: Suy yếu",
+      "nhom": "HU",
+      "hien_tai": {
+        "anh": "TR-07/hien-tai.png",
+        "chu_thich": "chấm 8 px trên thanh máu, đang dùng trong game",
+        "co_goc": [14, 14],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TR-07/T.png",
+          "chu_thich": "mũi tên tím chúc xuống hai bên hông, tối dần khi rơi",
+          "co_goc": [56, 44],
+          "so_khung": 4,
+          "dong_tac": [
+            {
+              "ten": "Suy yếu",
+              "khung": 4,
+              "ms": 130,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "TT-01": {
       "doi_tuong": "Thời tiết: tuyết",
       "phuong_an": [
@@ -6360,6 +6683,316 @@
               "ten": "trúng",
               "khung": 6,
               "ms": 50,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VQ-01": {
+      "doi_tuong": "Đòn gần quái thường: Vuốt ba đường (hổ, gấu, hồ)",
+      "hien_tai": {
+        "anh": "VQ-01/H.png",
+        "chu_thich": "Hai cung đỏ trơn dùng chung cho mọi quái, mờ dần trong 180 ms.",
+        "co_goc": [60, 60],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VQ-01/T.png",
+          "chu_thich": "Mỗi hàng động tác một hệ. Không vượt tầm đánh ngắn nhất của nhóm (45 px tính từ tâm quái).",
+          "co_goc": [60, 60],
+          "so_khung": 30,
+          "dong_tac": [
+            {
+              "ten": "không hệ",
+              "khung": 5,
+              "ms": 45,
+              "lap": false
+            },
+            {
+              "ten": "kim",
+              "khung": 5,
+              "ms": 45,
+              "lap": false
+            },
+            {
+              "ten": "mộc",
+              "khung": 5,
+              "ms": 45,
+              "lap": false
+            },
+            {
+              "ten": "hoả",
+              "khung": 5,
+              "ms": 45,
+              "lap": false
+            },
+            {
+              "ten": "thổ",
+              "khung": 5,
+              "ms": 45,
+              "lap": false
+            },
+            {
+              "ten": "băng",
+              "khung": 5,
+              "ms": 45,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VQ-02": {
+      "doi_tuong": "Đòn gần quái thường: Hàm răng cắn (sói, giao, thỏ, ngạ quỷ)",
+      "hien_tai": {
+        "anh": "VQ-02/H.png",
+        "chu_thich": "Hai cung đỏ trơn dùng chung cho mọi quái, mờ dần trong 180 ms.",
+        "co_goc": [60, 60],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VQ-02/T.png",
+          "chu_thich": "Mỗi hàng động tác một hệ. Không vượt tầm đánh ngắn nhất của nhóm (37 px tính từ tâm quái).",
+          "co_goc": [60, 60],
+          "so_khung": 25,
+          "dong_tac": [
+            {
+              "ten": "không hệ",
+              "khung": 5,
+              "ms": 45,
+              "lap": false
+            },
+            {
+              "ten": "thuỷ",
+              "khung": 5,
+              "ms": 45,
+              "lap": false
+            },
+            {
+              "ten": "hoả",
+              "khung": 5,
+              "ms": 45,
+              "lap": false
+            },
+            {
+              "ten": "phong",
+              "khung": 5,
+              "ms": 45,
+              "lap": false
+            },
+            {
+              "ten": "băng",
+              "khung": 5,
+              "ms": 45,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VQ-03": {
+      "doi_tuong": "Đòn gần quái thường: Nanh rắn (xà, mãng)",
+      "hien_tai": {
+        "anh": "VQ-03/H.png",
+        "chu_thich": "Hai cung đỏ trơn dùng chung cho mọi quái, mờ dần trong 180 ms.",
+        "co_goc": [60, 60],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VQ-03/T.png",
+          "chu_thich": "Mỗi hàng động tác một hệ. Không vượt tầm đánh ngắn nhất của nhóm (39 px tính từ tâm quái).",
+          "co_goc": [60, 60],
+          "so_khung": 15,
+          "dong_tac": [
+            {
+              "ten": "không hệ",
+              "khung": 5,
+              "ms": 45,
+              "lap": false
+            },
+            {
+              "ten": "mộc",
+              "khung": 5,
+              "ms": 45,
+              "lap": false
+            },
+            {
+              "ten": "thuỷ",
+              "khung": 5,
+              "ms": 45,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VQ-04": {
+      "doi_tuong": "Đòn gần quái thường: Đao khí chém (binh, tướng, đệ tử)",
+      "hien_tai": {
+        "anh": "VQ-04/H.png",
+        "chu_thich": "Hai cung đỏ trơn dùng chung cho mọi quái, mờ dần trong 180 ms.",
+        "co_goc": [60, 60],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VQ-04/T.png",
+          "chu_thich": "Mỗi hàng động tác một hệ. Không vượt tầm đánh ngắn nhất của nhóm (49 px tính từ tâm quái).",
+          "co_goc": [60, 60],
+          "so_khung": 15,
+          "dong_tac": [
+            {
+              "ten": "kim",
+              "khung": 5,
+              "ms": 45,
+              "lap": false
+            },
+            {
+              "ten": "hoả",
+              "khung": 5,
+              "ms": 45,
+              "lap": false
+            },
+            {
+              "ten": "âm",
+              "khung": 5,
+              "ms": 45,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VQ-05": {
+      "doi_tuong": "Đòn gần quái thường: Kim đuôi chích (bọ cạp)",
+      "hien_tai": {
+        "anh": "VQ-05/H.png",
+        "chu_thich": "Hai cung đỏ trơn dùng chung cho mọi quái, mờ dần trong 180 ms.",
+        "co_goc": [60, 60],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VQ-05/T.png",
+          "chu_thich": "Mỗi hàng động tác một hệ. Không vượt tầm đánh ngắn nhất của nhóm (49 px tính từ tâm quái).",
+          "co_goc": [60, 60],
+          "so_khung": 10,
+          "dong_tac": [
+            {
+              "ten": "thổ",
+              "khung": 5,
+              "ms": 45,
+              "lap": false
+            },
+            {
+              "ten": "âm",
+              "khung": 5,
+              "ms": 45,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VQ-06": {
+      "doi_tuong": "Đòn gần quái thường: Giáng nứt đất (vượn, rùa, tượng, khôi lỗi)",
+      "hien_tai": {
+        "anh": "VQ-06/H.png",
+        "chu_thich": "Hai cung đỏ trơn dùng chung cho mọi quái, mờ dần trong 180 ms.",
+        "co_goc": [60, 60],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VQ-06/T.png",
+          "chu_thich": "Mỗi hàng động tác một hệ. Không vượt tầm đánh ngắn nhất của nhóm (45 px tính từ tâm quái).",
+          "co_goc": [60, 60],
+          "so_khung": 20,
+          "dong_tac": [
+            {
+              "ten": "không hệ",
+              "khung": 5,
+              "ms": 45,
+              "lap": false
+            },
+            {
+              "ten": "kim",
+              "khung": 5,
+              "ms": 45,
+              "lap": false
+            },
+            {
+              "ten": "mộc",
+              "khung": 5,
+              "ms": 45,
+              "lap": false
+            },
+            {
+              "ten": "thổ",
+              "khung": 5,
+              "ms": 45,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VQ-07": {
+      "doi_tuong": "Đòn gần quái thường: Trảo quỷ quắp (thi, hồn, ảnh)",
+      "hien_tai": {
+        "anh": "VQ-07/H.png",
+        "chu_thich": "Hai cung đỏ trơn dùng chung cho mọi quái, mờ dần trong 180 ms.",
+        "co_goc": [60, 60],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VQ-07/T.png",
+          "chu_thich": "Mỗi hàng động tác một hệ. Không vượt tầm đánh ngắn nhất của nhóm (45 px tính từ tâm quái).",
+          "co_goc": [60, 60],
+          "so_khung": 15,
+          "dong_tac": [
+            {
+              "ten": "không hệ",
+              "khung": 5,
+              "ms": 45,
+              "lap": false
+            },
+            {
+              "ten": "thổ",
+              "khung": 5,
+              "ms": 45,
+              "lap": false
+            },
+            {
+              "ten": "âm",
+              "khung": 5,
+              "ms": 45,
               "lap": false
             }
           ],
