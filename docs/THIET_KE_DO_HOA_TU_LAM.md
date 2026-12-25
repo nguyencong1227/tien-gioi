@@ -73,7 +73,7 @@ Từ mục 82 (Dev I tắt) quái mới do D / E / G thêm KHÔNG có hình riê
 - Thợ rèn dùng ô 54x48 (hình gốc đặt ở (1, 6)) vì có thêm cái đe bên phải; lúc đưa vào game phải bù neo và kiểm chỗ đặt đe.
 - Đợt một (Lạc Hà): NPC-01, 02, 03, 13, 14, 15. Đợt hai (Thanh Lộ, Vọng Sương, Hàn Vân, Tuyết Đao Quan): NPC-05 .. 12, 16 .. 20. Người cùng nghề dùng chung động tác (bảng `NGHE`: rèn, soi đèn, tung đồng tiền, dậm giáo). Đợt ba (Lang Hoang, Uy Vân Kinh, Bến Vong Xuyên): NPC-21 .. 28, mỗi người một động tác riêng (xốc gánh, dằn đao, giơ đèn, mài đao, vung phất trần, ghi sổ, gõ búa nhỏ, vận lửa ma vào kiếm); dữ liệu tư thế ở `dong-tac-uy-van.mjs`, nét vẽ ở `uy-van.mjs`. Hai NPC ngoại trang NT-01 (rũ lụa), NT-02 (chải tóc soi gương) ở cuối bảng `NPC_DONG_TAC`.
 - Lính giữ ải và thợ rèn Bến Vong Xuyên (NPC-28) dùng ô 36x48 (hình gốc ở (0, 6)) để mũi giáo nhấc lên không bị cắt; đường chân vẫn sát đáy ô như cũ nên neo giữa-đáy không đổi, neo giữa ô thì phải bù.
-- Chưa làm: bảng cáo thị (đồ vật) và các NPC chưa có hình tự làm được duyệt (vd `an_gia_van_mong`, `an_gia_ho_dan`, `vo_nhai`).
+- Chưa làm: bảng cáo thị (đồ vật). NPC chưa có hình tự làm: đang làm theo lô ở #2902 (đoạn cuối mục này).
 - Dự kiến nếu đưa vào game (bỏ khung lặp): đợt một 78 khung = 0,50 MiB RGBA; cả hai đợt 240 khung = 1,60 MiB, khoảng 410 hàng ở atlas rộng 1024 (đang cao 1328, trần 2048). Bậc Vừa 51,4 -> khoảng 53,0 / 80 MB. Tổng mười chín dải PNG khoảng 42 KB. Đây là số tính từ dải, chưa đóng gói thử.
 
 ### Hiệu ứng riêng cho chiêu TRÙM (#2894, mục 100.4): mã `CT-xx`
@@ -85,6 +85,8 @@ Từ mục 82 (Dev I tắt) quái mới do D / E / G thêm KHÔNG có hình riê
 - Lô 2: CT-07..09 Hắc Giao, CT-10..12 Linh Hư Yêu Vương ("Phân thân huyễn ảnh" ở lô sau). Chiêu tầm lớn (bán kính từ 180, đường từ 360) vẽ NỬA CỠ, khai `ti_le: 2`, game phóng x2; trần 1,35 MB.
 - Lô 3: CT-13..18 Thiên Hàn Vương. CT-15 là hình của MỘT vòng mưa, game lặp lại ở từng chỗ rơi.
 - Khi nối vào game: `neo`, `ti_le`, `bam`, `pha` hiện chỉ có ở `CT_RIENG` (manifest chỉ có `co_goc`, `so_khung`); phải xuất ra tệp dữ liệu cho client đọc, không suy từ chú thích. B đã đồng ý phóng x2 ở bậc Cao cho chiêu tầm lớn.
+
+**NPC chưa có hình tự làm (#2902, bốn lô, NPC-29..67):** mỗi người hai thẻ, `NPC-xx` (một khung, cạnh hình game đang dùng) và `NPC-xx-DT` (nhiều khung, khung gốc là thẻ kia). Hình ở `NPC_CHO_DUYET` (`client/scripts/npc-tu-lam/an-gia.mjs`), tư thế ở `NPC_DONG_TAC_CHO_DUYET` (`dong-tac-an-gia.mjs`). KHÔNG trải bảng này vào `NPC_TU_LAM` khi chưa duyệt: atlas lấy hình từ bảng đó nên game sẽ đổi ngay. Khi duyệt: chuyển người đó sang `NPC_TU_LAM`; ai có `muon` (Úy Trì Hàn, Diêu Không) thì bỏ thêm dòng `pushAlias` và thêm id vào danh sách `push` của atlas. Mã giữ ở `docs/art/huong-moi/ma-co-dinh.json`.
 
 ## 6. Gợi ý cách vẽ bằng mã (I tự chọn, đây không phải bắt buộc)
 
