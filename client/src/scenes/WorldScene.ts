@@ -61,6 +61,8 @@ import {
 } from "../gfx/fx/combat-fx";
 import { PORTAL_ANCHOR, PORTAL_FRAME, portalPlace } from "../gfx/portal/portal-art";
 import { loadPortalSheet } from "../gfx/portal/portal-sheet";
+import { DungeonGate } from "../gfx/dungeon-gate/dungeon-gate";
+import { GATE_MAP, GATE_NPC } from "../gfx/dungeon-gate/gate-art";
 import { HALO_Y, haloArt, QUEST_ART, QUEST_MARK_Y, type MarkArt } from "../gfx/mark/mark-art";
 import { loadMarkSheets, markKey, wearMark } from "../gfx/mark/mark-sheet";
 import { getQuality, onQualityChange } from "../gfx/quality";
@@ -976,6 +978,8 @@ export class WorldScene extends Phaser.Scene {
   /** Khoá tờ cổng đang vẽ (`gfx/portal`); rỗng = hình tròn cũ. Công khai cho kịch bản kiểm. */
   portalArt = "";
   private portalSeq = 0;
+  /** Cửa bí cảnh cạnh Thủ môn (VT-07), chỉ ở Lạc Hà. Công khai cho kịch bản kiểm. */
+  dungeonGate?: DungeonGate;
   private nearPortal: PortalDef | null = null;
   /** Lúc (ms, performance.now) bấm Dùng vật phẩm gần nhất: chip chế phẩm mới hiện ngay sau đó thì báo thành công (`useSuccessText`, #514) */
   private lastUseAt: number | null = null;
@@ -2454,6 +2458,7 @@ export class WorldScene extends Phaser.Scene {
       gates.push({ p, spr, label });
     }
     this.startPortalArt(gates);
+    this.startDungeonGate();
     void loadMarkSheets(this, ui.isLowFx(), () => this.sys.isActive());
 
     // 5. Khởi tạo / cập nhật lại các NPC của bản đồ hiện tại
@@ -4262,6 +4267,7 @@ export class WorldScene extends Phaser.Scene {
     this.stepScenery();
     this.ground?.step();
     this.ground?.stepWaves(this.time.now, wavesWanted(window.location.search, getQuality()));
+    this.dungeonGate?.step(this.predX, this.predY, this.time.now, getQuality().reducedMotion);
     this.kyCanh?.step(this.time.now, getQuality().reducedMotion);
     this.critters.step(
       this,
@@ -4435,6 +4441,20 @@ export class WorldScene extends Phaser.Scene {
         ui.closeTravelConfirm(); // đã rời xa cổng: hộp hỏi qua cổng không còn nghĩa
       }
     }
+  }
+
+  /** Dựng cửa bí cảnh ở bản đồ có Thủ môn; nạp lỗi thì không có cửa, vào bí cảnh vẫn như cũ. */
+  private startDungeonGate() {
+    this.dungeonGate?.destroy();
+    this.dungeonGate = undefined;
+    if (this.map.def.id !== GATE_MAP) return;
+    const npc = npcsOfMap(GATE_MAP).find((n) => n.id === GATE_NPC);
+    if (!npc) return;
+    const seq = this.portalSeq;
+    const alive = () => seq === this.portalSeq && this.sys.isActive();
+    void DungeonGate.load(this, npc, ui.isLowFx(), alive)
+      .then((g) => (this.dungeonGate = g ?? undefined))
+      .catch(() => {});
   }
 
   /** Vẽ dấu nhiệm vụ bằng tờ nhiều khung; `false` khi tờ chưa về (chỗ gọi vẽ chữ trên vòng tròn). */

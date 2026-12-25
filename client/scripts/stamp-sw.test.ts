@@ -136,9 +136,11 @@ describe("M7.15: stamp-sw (Đóng dấu Service Worker và chỉ precache gói c
       const p = buildPrecacheUrls(tmpDir, [
         "/assets/cong/vt-01.png",
         "/assets/dau/vt-08.png",
+        "/assets/cua/vt-07.png",
         "/assets/cong.png",
       ]);
       expect(p).not.toContain("/assets/dau/vt-08.png");
+      expect(p).not.toContain("/assets/cua/vt-07.png");
       expect(p).not.toContain("/assets/cong/vt-01.png");
       expect(p).toContain("/assets/cong.png");
     } finally {

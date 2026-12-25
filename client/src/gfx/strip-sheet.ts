@@ -10,9 +10,11 @@ export interface StripSpec {
   /** Số khung trong TỆP. */
   count: number;
   /** Giữ một khung trong mỗi `step` khung (tiết kiệm bộ nhớ hình); mỗi khung giữ lâu gấp `step` lần nên tốc độ không đổi. */
-  step: number;
-  /** Thời gian một khung của tệp (ms). */
-  ms: number;
+  step?: number;
+  /** Hoặc chỉ giữ đúng các khung này. */
+  pick?: readonly number[];
+  /** Thời gian một khung của tệp (ms); bỏ trống thì không dựng hoạt ảnh (chỗ gọi tự chọn khung). */
+  ms?: number;
 }
 
 /**
@@ -32,18 +34,21 @@ export async function loadStrip(
   if (!alive() || img.width !== s.w * s.count || img.height !== s.h) return false;
   if (scene.textures.exists(s.key)) return true; // lượt gọi khác vừa dựng xong trong lúc chờ
   before?.();
-  const n = Math.floor(s.count / s.step);
+  const step = s.step ?? 1;
+  const pick = s.pick ?? Array.from({ length: Math.floor(s.count / step) }, (_, i) => i * step);
+  const n = pick.length;
   const tex = scene.textures.createCanvas(s.key, s.w * n, s.h);
   if (!tex) return false;
   for (let i = 0; i < n; i++) {
-    tex.context.drawImage(img, i * s.step * s.w, 0, s.w, s.h, i * s.w, 0, s.w, s.h);
+    tex.context.drawImage(img, pick[i]! * s.w, 0, s.w, s.h, i * s.w, 0, s.w, s.h);
     tex.add(i, 0, i * s.w, 0, s.w, s.h);
   }
   tex.refresh();
+  if (s.ms === undefined) return true;
   scene.anims.create({
     key: s.key,
     frames: Array.from({ length: n }, (_, frame) => ({ key: s.key, frame })),
-    frameRate: 1000 / (s.ms * s.step),
+    frameRate: 1000 / (s.ms * step),
     repeat: -1,
   });
   return true;
