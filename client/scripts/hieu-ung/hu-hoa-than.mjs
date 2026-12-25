@@ -340,7 +340,7 @@ function banTay(T, x, y, s, vien = 0) {
   return T;
 }
 
-/** HU-102 Khô Hồn Ấn Thân: chưởng TRO in lên ngực; quanh dấu tay màu sắc rút đi, sinh cơ xanh chảy ngược về người đánh, thân còng xuống, tóc bạc, da khô rã thành tro. */
+/** HU-102 Khô Hồn Ấn Thân: chưởng TRO in dấu tay lên kẻ địch; màng tro trong và vết khô nứt lan ra, sinh cơ xanh chảy ngược về người đánh, cỏ hoa quanh chân héo thành tro. */
 function khoHonAnThan(k) {
   const m = new Man(122, 146);
   const [nx, ny] = [6, 73];
@@ -349,106 +349,79 @@ function khoHonAnThan(k) {
   const mo = [1, 1, 1, 1, 1, 1, 0.85, 0.38][k];
   const heo = [0, 0, 0, 0.15, 0.5, 0.85, 1, 1][k];
   const xam = [0, 0, 0, 20, 42, 110, 110, 110][k];
-  // người trúng, vẽ đủ màu rồi mới rút màu
-  const n = new Man(m.w, m.h);
-  const p = (x, y, nh) => [fx + x, dat + y, nh];
-  const [V, DO, DS, DT] = [0x2c1418, 0xc84838, 0xe87850, 0x8c2838];
-  for (const s of [-1, 1])
-    mang(n, [p(s * 3, -3), p(s * 11, -3), p(s * 13, 2), p(s * 3, 2)], 0x3c2c34, V);
-  mang(
-    n,
-    [
-      p(-9, -66),
-      p(9, -66),
-      p(15, -58),
-      p(12, -38),
-      p(16, -16),
-      p(19, -1, 1),
-      p(0, 1),
-      p(-19, -1, 1),
-      p(-16, -16),
-      p(-12, -38),
-      p(-15, -58),
-    ],
-    (x, y) => {
-      const u = x - fx;
-      if (y > dat - 6) return 0xf0c050;
-      if (abs(u + (y - dat + 34) * 0.12) < 1.2 && y > dat - 34) return DT;
-      return u < -6 ? DS : u < 6 ? DO : DT;
-    },
-    V,
-  );
-  for (const s of [-1, 1])
-    mang(
-      n,
-      [
-        p(s * 11, -64),
-        p(s * 18, -56),
-        p(s * 24, -36),
-        p(s * 27, -26, 1),
-        p(s * 15, -24, 1),
-        p(s * 11, -44),
-      ],
-      (_x, y) => (y > dat - 30 ? 0xf0c050 : s < 0 ? DS : DT),
-      V,
-    );
-  for (const s of [-1, 1])
-    mang(n, [p(s * 18, -26), p(s * 23, -26), p(s * 22, -19), p(s * 18, -20)], 0xf4c8a0, V);
-  net(n, [p(-7, -66), p(1, -54)], () => 1.5, [[0, 0xfff4e0, 255]]);
-  net(n, [p(7, -66), p(-1, -52)], () => 1.5, [[0, 0xfff4e0, 255]]);
-  net(n, [p(-12, -37), p(12, -37)], () => 2.2, [
-    [0.35, 0x4c7cc0, 255],
-    [0, 0x243c70, 255],
-  ]);
-  // đầu: tóc búi, mặt nghiêng về trái
-  mang(
-    n,
-    [p(-11, -80), p(-6, -90), p(6, -90), p(12, -80), p(12, -64), p(7, -68), p(-8, -70)],
-    0x342430,
-    V,
-  );
-  n.do(new Truong(n.w, n.h).cham(fx + 1, dat - 94, 5, 1), [
-    [0.25, 0x342430, 255],
-    [0, V, 255],
-  ]);
-  net(n, [p(-6, -93), p(8, -95)], () => 0.9, [[0, 0xf0c050, 255]]);
-  mang(n, [p(-9, -81), p(0, -83), p(8, -81), p(7, -71), p(0, -66), p(-8, -71)], 0xf4c8a0, V);
-  const mat = k >= 3 ? 2 : 1;
-  for (const x of [-5, 1])
-    for (let j = 0; j < 3; j++)
-      n.phu(fx + x + (j > 1 ? 0 : j), dat - 76 + (mat > 1 && j > 1 ? 1 : 0), V);
-  mang(n, [p(-4, -71.5), p(0, -71.5), p(0, -69), p(-4, -69)], k >= 3 ? V : 0xb05848);
-  // rút màu quanh dấu, rồi teo + còng (ánh xạ ngược từng điểm)
+  // KHÔNG vẽ thân kẻ trúng: mục tiêu thật phải hiện qua. Sinh cơ bị rút thấy ở màng tro trong, vết khô nứt lan từ dấu tay, và cỏ hoa héo quanh chân.
   const tro = [0x34343c, 0x5c5c64, 0x84848a, 0xacacac, 0xd4d2cc];
-  const nguoi = new Man(m.w, m.h);
+  // vòng cỏ hoa quanh chân: tươi, rồi héo rũ thành tro theo sóng từ phía dấu tay
+  const CO = Array.from({ length: 15 }, (_, i) => {
+    const g = (i / 15) * TAU + bam(i, 61) * 0.25;
+    return { i, x: fx + cos(g) * 29, y: dat + sin(g) * 9, g };
+  }).sort((a, b) => a.y - b.y);
   if (k >= 1)
-    nguoi.to((x, y) => {
-      const v = (dat - y) / 96; // 0 chân .. 1 đỉnh
-      const cong_ = heo * 20 * max(0, v) ** 2.1; // đầu gục về trước (trái)
-      const teo = 1 - heo * 0.27 * sin(PI * kep(v * 0.9 + 0.1));
-      const sx = fx + (x + cong_ - fx) / teo;
-      const sy = dat - (dat - y) / (1 - heo * 0.1);
-      const i = (floor(sy) * n.w + floor(sx)) * 4;
-      if (sx < 0 || sx >= n.w || sy < 0 || !n.data[i + 3]) return null;
-      let c = (n.data[i] << 16) | (n.data[i + 1] << 8) | n.data[i + 2];
-      const d = hypot(sx - ax, sy - ay) + (nhieu(sx / 5, sy / 5, 3) - 0.5) * 12;
-      if (xam && d < xam) {
-        const s = (n.data[i] * 0.4 + n.data[i + 1] * 0.45 + n.data[i + 2] * 0.15) / 255;
-        const toc = sy < dat - 78 && s < 0.25 && k >= 5; // tóc bạc trắng
-        const nut = nhieu(sx / 2.2, sy / 6, 8) > 0.72 && k >= 5;
-        c = toc ? 0xe4e4e0 : nut ? 0x4c4c54 : tro[min(4, floor(s * 5.4))];
-        if (d > xam - 3) c = 0xe8f0c0;
+    for (const { i, x, y } of CO) {
+      const h = kep(heo * 2 - bam(i, 62) * 0.7);
+      const L = (10 + bam(i, 63) * 6) * (1 - h * 0.3);
+      const a = (k === 1 ? 0.7 : 1) * mo;
+      for (const q of [-1, 0, 1]) {
+        const ng = -PI / 2 + q * 0.42 + (bam(i, 64) - 0.5) * 0.3;
+        const giua = doi(x, y, ng, L * 0.7);
+        const ngon = doi(...giua, ng + (q || 1) * (0.2 + h * 2.1), L * 0.5);
+        net(
+          m,
+          cong([x, y], giua, ngon),
+          (t) => 1.7 * (1 - t) + 0.4,
+          h < 0.45
+            ? [
+                [0.5, 0xb4e468, 255],
+                [0, 0x3c8c3c, 255],
+              ]
+            : [
+                [0.5, tro[3], 250],
+                [0, tro[1], 245],
+              ],
+          a,
+        );
+        if (!q && i % 2)
+          m.do(
+            new Truong(m.w, m.h).cham(ngon[0], ngon[1], 2.8 - h * 0.8, 1),
+            h < 0.45
+              ? [
+                  [0.6, 0xfff0a0, 255],
+                  [0, 0xf07898, 255],
+                ]
+              : [[0, tro[2], 245]],
+            a,
+          );
       }
-      if (k >= 6) {
-        // rã thành tro từ lưng và đỉnh đầu
-        const r = nhieu(x / 4, y / 4, 6) + (v - 0.5) * 0.45 + (x - fx) / 90;
-        if (r > (k === 6 ? 0.72 : 0.5)) return null;
-      }
-      return [c, (k === 1 ? 130 : 255) * mo];
+    }
+  if (xam) {
+    // màng tro trong suốt lan ra từ dấu tay
+    m.to((x, y) => {
+      const d = hypot((x - ax) / 0.62, y - ay) + (nhieu(x / 5, y / 5, 3) - 0.5) * 16;
+      const e = hypot((x - fx) / 21, (y - dat + 46) / 47);
+      if (d > xam || e > 0.86 + nhieu(x / 4, y / 4, 6) * 0.25) return null;
+      if (k >= 6 && nhieu(x / 4, y / 4, 6) > (k === 6 ? 0.6 : 0.4)) return null;
+      if (d > xam - 3 && xam < 100) return [0xe8f0c0, 190 * mo];
+      const v = nhieu(x / 3, y / 5, 8);
+      return v > 0.62 ? [tro[4], 135 * mo] : [tro[2], 88 * mo];
     });
-  dan(m, nguoi);
-  const keo = heo * 20 * 0.5 ** 2.1;
-  const [ix, iy] = [ax - keo, ay + heo * 4];
+    // vết khô nứt toả từ dấu tay như ruộng hạn
+    const dai = min(1, xam / 44);
+    for (let i = 0; i < 9; i++) {
+      const g = (i / 9) * TAU + 0.3;
+      const b = [ax + cos(g) * 19 * dai, ay + sin(g) * 40 * dai];
+      const ds = gay(doi(ax, ay, g, 9), b, 6, 3, i + 90);
+      net(m, ds, (t) => 1.5 * (1 - t) + 0.45, [[0, tro[0], 235]], mo);
+      const c = ds[3];
+      net(
+        m,
+        gay(c, doi(...c, g + (i % 2 ? 0.8 : -0.8), 9 * dai), 3, 1.5, i),
+        () => 0.6,
+        [[0, tro[0], 215]],
+        mo,
+      );
+    }
+  }
+  const [ix, iy] = [ax, ay];
   // chưởng tro bay tới
   if (k <= 2) {
     const [hx, hy, s] = [
@@ -1110,7 +1083,7 @@ export const HU_HOA_THAN = {
     ve: khoHonAnThan,
     ten: "Khô Hồn Ấn Thân (Âm, cone)",
     chu_thich:
-      "Khô Hồn Ấn Thân (Âm, cone): VẼ RIÊNG: chưởng tro in lên ngực, màu sắc rút đi quanh dấu tay, sinh cơ xanh chảy về người đánh, thân còng tóc bạc rã tro",
+      "Khô Hồn Ấn Thân (Âm, cone): VẼ RIÊNG: chưởng tro in dấu tay giữa không trung, vết khô nứt lan ra, sinh cơ xanh chảy về người đánh, cỏ hoa quanh chân héo thành tro",
   },
   "HU-103": {
     w: 120,

@@ -1790,18 +1790,28 @@ describe("LÔ 100 (#2870), sáu chiêu Hóa Thần: nét nhận dạng từng ch
     const buoc = [khac(2, 3), khac(3, 4), khac(4, 5)];
     expect(khac(5, 2)).toBeLessThan(Math.max(...buoc) * 1.15);
   });
-  it("HU-102 Khô Hồn Ấn Thân: áo đỏ MẤT màu dần quanh dấu tay, sinh cơ xanh chảy về người đánh, tóc bạc sau cùng", () => {
-    const ao = (k: number) => do1("HU-102", k, mau(200, 0xc84838, 0xe87850, 0x8c2838)).n;
-    expect(ao(2)).toBeGreaterThan(700);
-    expect(ao(3)).toBeLessThan(ao(2) * 0.85);
-    expect(ao(4)).toBeLessThan(ao(2) * 0.1);
-    expect(ao(5)).toBe(0);
+  it("HU-102 Khô Hồn Ấn Thân: cỏ hoa quanh chân tươi rồi HÉO thành tro, vết nứt lan từ dấu tay, sinh cơ xanh chảy về người đánh; không vẽ thân giả", () => {
+    const co = (k: number) =>
+      do1("HU-102", k, (c, a, x, y) => y > 98 && mau(200, 0xb4e468, 0x3c8c3c)(c, a, x, y)).n;
+    expect(co(2)).toBeGreaterThan(300);
+    expect(co(4)).toBeLessThan(co(3) * 0.4);
+    expect(co(5)).toBe(0);
+    const nut = (k: number) => {
+      const d = do1("HU-102", k, mau(200, 0x34343c));
+      return d.y1 - d.y0;
+    };
+    expect(do1("HU-102", 2, mau(200, 0x34343c)).n).toBe(0);
+    expect(nut(4)).toBeGreaterThan(nut(3) + 25);
     const xanh = (k: number) => do1("HU-102", k, mau(200, 0xa4f078, 0xf4ffd0, 0x4cc454));
     expect(xanh(2).n).toBe(0);
     expect(xanh(4).x0).toBeLessThan(xanh(3).x0 - 15);
-    const toc = (k: number) => do1("HU-102", k, mau(200, 0xe4e4e0)).n;
-    expect(toc(4)).toBe(0);
-    expect(toc(5)).toBeGreaterThan(100);
+    // chỗ mục tiêu đứng (52 x 24 quanh dấu tay) phần lớn để trống cho hình thật hiện qua
+    for (let k = 3; k < 8; k++)
+      expect(
+        do1("HU-102", k, (_c, a, x, y) => a > 160 && Math.abs(x - 85) < 12 && Math.abs(y - 85) < 26)
+          .n,
+        `khung ${k}`,
+      ).toBeLessThan(23 * 51 * 0.45);
   });
   it("HU-103 Cửu Tiêu Thần Lôi: bay lặp 4 khung; trúng thì mây tối thủng dần từ TRÊN xuống, sét chạm đất đúng khung 6, rồi còn dấu sét", () => {
     expect(HU_RIENG["HU-103"]!.pha).toEqual({ bay: [0, 3], trung: [4, 8] });
