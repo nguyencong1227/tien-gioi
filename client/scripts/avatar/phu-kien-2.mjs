@@ -8,6 +8,8 @@ import { PHU_KIEN_6 } from "./lo-6.mjs";
 import { PHU_KIEN_7 } from "./lo-7.mjs";
 import { PHU_KIEN_8 } from "./lo-8.mjs";
 import { PHU_KIEN_10 } from "./lo-10.mjs";
+import { PHU_KIEN_11 } from "./lo-11.mjs";
+import { PHU_KIEN_12 } from "./lo-12.mjs";
 import { PHU_KIEN_9 } from "./lo-9.mjs";
 
 const { MAIN, SUB, WHITE, GOLD, LIP } = RAMP;
@@ -30,7 +32,9 @@ export const MA_PHU_KIEN_2 = Object.keys(PHU_KIEN_2);
 const lay = (J) => [0, 1, -1, -0.5, 0.5, 1, 1.5, 2][J.pose.hair] ?? 0;
 
 /** Món đeo SAU lưng (mọc từ lưng, hông sau): nhìn chéo thì tâm nằm phía lưng. */
-const SAU_LUNG = new Set([7, 8, 11, 13, 14, 17, 21, 22, 23, 25, 27, 30, 33, 34, 36, 37, 40]);
+const SAU_LUNG = new Set([
+  7, 8, 11, 13, 14, 17, 21, 22, 23, 25, 27, 30, 33, 34, 36, 37, 40, 43, 46,
+]);
 
 export function phuKienLayer2(S, J0, ma) {
   const J = khungNet(J0, SAU_LUNG.has(+ma));
@@ -47,7 +51,9 @@ export function phuKienLayer2(S, J0, ma) {
     !PHU_KIEN_7[ma] &&
     !PHU_KIEN_8[ma] &&
     !PHU_KIEN_9[ma] &&
-    !PHU_KIEN_10[ma]
+    !PHU_KIEN_10[ma] &&
+    !PHU_KIEN_11[ma] &&
+    !PHU_KIEN_12[ma]
   )
     throw new Error(`phuKienLayer2: không có phụ kiện '${ma}'`);
   const L = new Layer(S.W, S.H);
@@ -101,7 +107,9 @@ export function phuKienLayer2(S, J0, ma) {
     PHU_KIEN_7[ma] ??
     PHU_KIEN_8[ma] ??
     PHU_KIEN_9[ma] ??
-    PHU_KIEN_10[ma];
+    PHU_KIEN_10[ma] ??
+    PHU_KIEN_11[ma] ??
+    PHU_KIEN_12[ma];
   if (moi)
     dauCao = moi.ve({ cheo, be, nguc, L, S, J, k, G, vai, hong, ngang, sau, truoc, phat, buoc, kep, uon, khoetThan, khoetTay, cham }); // prettier-ignore
 

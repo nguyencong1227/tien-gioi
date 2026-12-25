@@ -888,6 +888,25 @@ export const NPCS: NpcDef[] = [
     ],
     color: 0x8a5a3a,
   },
+  // Kỳ ngộ Hồ Lâm Hải (#2106, mục 83; A chốt 25/12): ẩn giả Tịch Yên ngồi bên hồ lặng ở rìa đông-bắc Mị Ảnh Trạm (chỗ vắng, hướng rừng mị).
+  // Mượn flavor Hồ tộc dụ người bằng tiếng gọi / mị thuật (docs/SO_LORE_YEU_TOC.md mục 1: Mị Hồ "tiếng cười như nữ nhân gọi tên ngươi từ sau bụi cây"),
+  // viết lại Tiên Giới, KHÔNG chữ Hán. Đứng (2128,3216) — trong trấn r 160px, ô đi được, cách 2 NPC trạm > 64px (`ky-ngo` test + `data-integrity` giữ).
+  {
+    id: "an_gia_tich_yen",
+    name: "Tịch Yên",
+    title: "Ẩn giả Hồ Lâm",
+    mapId: HO_LAM_HAI_ID,
+    // (2128, 3216): đông-bắc tâm trấn 113 px, góc vắng hướng rừng mị
+    x: 2128,
+    y: 3216,
+    dialog: [
+      "Rừng này gọi ngươi bằng chính tiếng người ngươi nhớ. Ta từng đáp — và đánh mất cả một đời đi theo một tiếng gọi không bao giờ có thật.",
+      "Hồ Lâm Hải không nguy hiểm vì quái. Nguy hiểm vì nó biết ngươi thiếu gì, rồi hóa thành thứ đó đứng trước mặt ngươi.",
+      "Ta ngồi đây vì hồ trước mặt lặng: nước không nói, không gọi, không hóa. Nhìn lâu vào đó rồi ngươi hiểu — mị thuật mạnh nhất là thứ nghe như thật.",
+      "Ngươi muốn ngồi một lát? Đừng đáp tiếng nào gọi tên ngươi trên đường về. Ở đây an toàn, vì hồ lặng không biết gọi ai.",
+    ],
+    color: 0x6a7a8a,
+  },
   // Hương Hỏa Trạm (Ma Xà Hoang, #2036 lô 2; A chốt (b) Kim Cương Tự ở Ma Xà Hoang, 23/12): hai NPC trạm + sứ giả Huệ Nghiêm (lô ii).
   // Tâm trấn (2048, 3136, r 160) là điểm HỒI SINH: không đặt đè, đứng ô đi được trong trấn (`circleBlocked` bán kính 14), cách tâm > 48, cách NPC khác > 64 — toạ độ quét lưới quanh townPx.
   // Lời thoại viết lại từ sổ lore Kim Cương Tự `docs/SO_LORE_DOT_4.md` mục 6 (Huệ Nghiêm / Thích Không Thiền Sư / bia tổ sư / trừ tà) + lore Xà tộc, KHÔNG chữ Hán.

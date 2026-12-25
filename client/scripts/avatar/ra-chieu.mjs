@@ -33,7 +33,7 @@ function chot({
   tho = 0,
   dau = 0.4,
   toc = [0, 0], // đuôi tóc: [bay ra sau khi nhìn ngang, đưa sang bên phải nhân vật]
-  vat = [0, 0], // vạt áo: như trên
+  vat = [0, 0], // vạt áo: như trên, số thứ ba (nếu có) = gấu phồng đều hai bên
 }) {
   const chan = ([a, g, s]) => ({ a, k: g, s, s2: s * -0.15 });
   const tay = ([a, s, e]) => ({ a, s, e, s2: s * 0.7 });
@@ -55,7 +55,7 @@ function chot({
     legL: chan(cL),
     d: { toi, ngang, cao: cao - nang },
     t: { sau: toc[0], ben: toc[1] },
-    v: { sau: vat[0], ben: vat[1] },
+    v: { sau: vat[0], ben: vat[1], xoe: vat[2] ?? 0 },
   };
 }
 
@@ -1282,9 +1282,9 @@ export const RA_CHIEU = {
 export const SO_KHUNG = 10;
 const KHUNG_CHAN = { cast_channel_cao: [3, 4, 5, 6] }; // ngồi xếp bằng giữa không trung: khoá theo gối, ống chân gập vào trong
 
-/** Tư thế nội suy của khung `f` (chưa tính hướng nhìn). */
-export function dangChieu(anim, f) {
-  const K = RA_CHIEU[anim].chot;
+/** Tư thế nội suy của khung `f` (chưa tính hướng nhìn). `B` = bảng khung chốt (mặc định của chiêu `anim`). */
+export function dangChieu(anim, f, B = RA_CHIEU[anim]) {
+  const K = B.chot;
   const i = K.findIndex(([n]) => n >= f);
   if (K[i][0] === f) return chot(K[i][1]);
   const [n0, a] = K[i - 1];
@@ -1299,10 +1299,10 @@ const VONG_CHEO = ["down_right", "up_right", "up_left", "down_left"];
 const S = SIZES.S;
 const MEP = 2;
 
-/** Tư thế ra chiêu khung `f` nhìn từ `dir` (`down` / `right` / `up`): kèm `doi`, `huong`, `can`, tóc và vạt theo hướng nhìn. `nacToc` = bảng nấc tóc của `dong-tac.mjs`. */
-export function tuTheChieu(anim, f, dir, nacToc) {
-  const p = dangChieu(anim, f);
-  const quay = RA_CHIEU[anim].quay?.[f] ?? 0;
+/** Tư thế ra chiêu khung `f` nhìn từ `dir` (`down` / `right` / `up`): kèm `doi`, `huong`, `can`, tóc và vạt theo hướng nhìn. `nacToc` = bảng nấc tóc của `dong-tac.mjs`; `B` = bảng khung chốt riêng, `B.chan` = các khung ngồi xếp bằng (`dot-pha.mjs`). */
+export function tuTheChieu(anim, f, dir, nacToc, B = RA_CHIEU[anim]) {
+  const p = dangChieu(anim, f, B);
+  const quay = B.quay?.[f] ?? 0;
   const cheo = laCheo(dir);
   const huong = cheo
     ? VONG_CHEO[(VONG_CHEO.indexOf(dir) + quay) % 4]
@@ -1315,9 +1315,9 @@ export function tuTheChieu(anim, f, dir, nacToc) {
   delete p.v;
   p.huong = huong;
   p.hair = nacToc(ve === "right" || laCheo(ve) ? t.sau : t.ben * (ve === "down" ? -1 : 1));
-  p.vat = { sau: v.sau, lac: v.ben };
+  p.vat = { sau: v.sau, lac: v.ben, xoe: v.xoe };
   p.nep = v.ben * 0.04;
-  if (KHUNG_CHAN[anim]?.includes(f)) {
+  if ((B.chan ?? KHUNG_CHAN[anim])?.includes(f)) {
     p.ngoi = 1;
     p.legR.s2 = p.legL.s2 = -74;
     p.mat = 1;

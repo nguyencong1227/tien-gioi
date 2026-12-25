@@ -154,6 +154,9 @@ describe("kiểu tóc 53-56", () => {
       expect(luoi.length).toBeGreaterThanOrEqual(5);
       expect(chuoi.length).toBeGreaterThanOrEqual(3);
       expect(chuoi.every((q) => (q[0] + 0.5) * s > 0)).toBe(true);
+      // chuôi bọc dây màu phụ chìa ra ngoài chắn vàng
+      const boc = cua(p, "SUB").filter((q) => q[1] < -R && (q[0] + 0.5) * s > R * 0.8);
+      expect(boc.length).toBeGreaterThanOrEqual(3);
       // lưỡi xuyên qua búi, mũi chìa ra quá nửa đầu ở phía đối diện chuôi
       expect(Math.min(...luoi.map((q) => (q[0] + 0.5) * s))).toBeLessThan(-R * 1.1);
       expect(Math.min(...chuoi.map((q) => q[1]))).toBeLessThan(Math.min(...luoi.map((q) => q[1])));
@@ -368,6 +371,9 @@ describe("ngoại hình vũ khí 40-43", () => {
     expect(tb(mui)).toBeGreaterThan(tb(tua) + 2);
     expect(tua.length).toBeGreaterThanOrEqual(6);
     expect(new Set(tua.map((q) => q[1])).size).toBeGreaterThan(new Set(can.map((q) => q[1])).size);
+    // cán kéo dài ra sau tay cầm, vũ khí khác cùng lô thì không
+    const sauTay = (m: string) => Math.min(...o(S, m).map((q) => q[0]));
+    expect(sauTay("41")).toBeLessThanOrEqual(sauTay("42") - 3);
     // 42: thân trắng có đốm màu phụ, đuôi chẻ đôi ở mũi
     const ca = luoi("42");
     const xa = Math.max(...ca.map((q) => q[0]));

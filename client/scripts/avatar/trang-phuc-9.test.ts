@@ -205,6 +205,10 @@ describe("mũ 31-33", () => {
       const hang = (y: number) => rong(thuyen.filter((q) => q[1] === y));
       expect(hang(y0 + 1), d).toBeLessThan(R * 0.8);
       expect(Math.max(...[...new Set(thuyen.map((q) => q[1]))].map(hang)), d).toBeGreaterThan(R * 2); // prettier-ignore
+      // hai mút không nhô lên quá mép thân (vểnh nhọn trông như vương miện)
+      const mep = Math.min(...thuyen.map((q) => q[1]).filter((y) => hang(y) > R * 2));
+      const buom = thuyen.filter((q) => q[1] < mep - 1);
+      expect(rong(buom), d).toBeLessThan(R * 1.6);
       // 33: chim màu phụ đứng trên tổ màu chính, hẹp hơn tổ
       const to = mu(S, "33", d);
       const [chim, rom] = [cua(to, "SUB"), cua(to, "MAIN")];
@@ -262,6 +266,9 @@ describe("áo choàng 19-20", () => {
       const den = cua(ch(19), "GRIP");
       const soi = den.filter((q) => q[1] >= Math.min(...y) && q[1] <= Math.max(...y) && Math.abs(q[0] + 0.5 - J.shC.x) < 5); // prettier-ignore
       expect(soi.length, g).toBeGreaterThanOrEqual(20);
+      // đầu sói ngẩng ở bên trái, ngoài phần lưng bị tóc dài che
+      const dinh = Math.min(...soi.map((q) => q[1]));
+      expect(soi.filter((q) => q[1] <= dinh + 1).some((q) => q[0] + 0.5 < J.shC.x - 3), g).toBe(true); // prettier-ignore
       expect(den.filter((q) => q[1] > day(ch(19)) - 3).length, g).toBeGreaterThanOrEqual(16);
       // 20: mép sáng trắng có ở ba tầng cao thấp khác nhau, màn sáng màu phụ, có sao vàng
       const cq = ch(20);
