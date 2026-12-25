@@ -208,25 +208,44 @@ export const NPC_YEU_TOC = {
           0xfff0b0,
           50 + sang * 24,
         );
-        // đuôi cáo hiện trong ánh đèn: chùm lông cong, chóp trắng
+        // đuôi cáo mọc từ dưới vạt áo sau, vểnh lên trong ánh đèn: mép tua lông, sống sáng, bụng sẫm, chóp trắng xù
         if (duoi) {
-          const ds = [];
-          const chop = [];
-          for (let i = 0; i <= 60; i++) {
-            const t = i / 60;
-            const [x, y] = [31 + 13 * Math.sin(t * 2.5) + 2 * t, 35 - 23 * t ** 1.5];
-            const r = 0.6 + 4.4 * Math.sin(Math.PI * t ** 1.5) ** 0.7;
-            for (let u = -r; u <= r; u += 0.5)
-              (t > 0.78 + 0.05 * Math.sin(u * 3) ? chop : ds).push([x + u, y + u * 0.3]);
+          const LONG = [0x4a2a70, 0x8a54b8, 0xc890e8, 0xecd0ff, 0xffffff];
+          const o = new Map();
+          const dai = 0.72 + 0.28 * duoi;
+          for (let i = 0; i <= 90; i++) {
+            const t = (i / 90) * dai;
+            const [x, y] = [27 + 15.8 * Math.sin(t * 2.3) + 1.5 * t, 34.5 - 23 * t ** 1.7];
+            const r = 1.6 + 4.6 * Math.sin(Math.PI * Math.min(1, (t / dai) ** 1.35)) ** 0.75;
+            // tua lông: mép răng cưa hướng về chóp
+            const tua = r + (i % 9 < 5 ? 1.1 : -0.3);
+            for (let u = -tua; u <= tua; u += 0.4) {
+              const q = u / tua;
+              const chop = t / dai > 0.74 + 0.07 * Math.sin(u * 2.4);
+              const c =
+                Math.abs(q) > 0.86
+                  ? 0
+                  : chop
+                    ? q > 0.45
+                      ? 3
+                      : 4
+                    : q > 0.4
+                      ? 1
+                      : q < -0.25 && q > -0.6
+                        ? 3
+                        : 2;
+              const k = `${Math.round(x + u)},${Math.round(y + u * 0.35)}`;
+              if (!o.has(k) || c > 0) o.set(k, c);
+            }
           }
-          const da = new Set(chop.map((p) => p.map(Math.round).join()));
-          motLan(
-            s,
-            ds.filter((p) => !da.has(p.map(Math.round).join())),
-            0xc890e8,
-            90 + 140 * duoi,
+          LONG.forEach((mau, c) =>
+            motLan(
+              s,
+              [...o].filter(([, v]) => v === c).map(([k]) => k.split(",").map(Number)),
+              mau,
+              165 + 90 * duoi,
+            ),
           );
-          motLan(s, chop, 0xffffff, 90 + 140 * duoi);
         }
         // áo choàng xoè
         s.tri(12, 18, 5, 35, 14, 35, 0x33204c);
@@ -289,7 +308,12 @@ export const NPC_YEU_TOC = {
         t.rect(8, 28, 4, 1, 0x5a8ab0);
         t.ellipse(10, 33.2, 2.6, 1.4, K.trim);
         t.circle(8.4, 32.6, 1.6, K.SKIN);
-        for (let i = 0; i < hoi; i++) s.circle(9 + (i % 2) * 2, 22 - i * 3.6, 1.5, 0xf4f8fa, 130);
+        // hơi trà cuộn lên bên trái mặt, đọc được ở cỡ thật
+        for (let i = 0; i < 4 + hoi * 5 && hoi; i++) {
+          const x = Math.max(1, 6.4 - i * 0.34) + Math.sin(i * 0.7 + hoi) * 1.5;
+          s.rect(Math.round(x), 25 - i, 3, 1, 0xffffff, 235 - i * 4);
+          s.set(Math.round(x) + 2, 25 - i, 0xc8dce8, 235 - i * 4);
+        }
         if (!am) {
           const p = theo(s, P, "tayP");
           amTra(p, 28, 30, 180);
@@ -303,8 +327,14 @@ export const NPC_YEU_TOC = {
           });
           if (trao) {
             const [vx, vy] = diem(...am, 6, 2.4);
-            s.line(vx, vy + 1, 10.6, 26, 0xd89a3c, 1.1);
-            s.set(10, 25, 0xf8d890);
+            s.line(vx, vy, 10.4, 26, 0x9a5418, 2.6);
+            s.line(vx, vy, 10.4, 26, 0xd89a3c, 1.8);
+            s.line(vx - 0.4, vy, 10, 25.6, 0xffe8a0, 0.8);
+            for (const [x, y] of [
+              [8, 24],
+              [12, 24.4],
+            ])
+              s.set(x, y, 0xffe8a0);
           }
         }
       },
