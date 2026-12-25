@@ -5,6 +5,7 @@ import {
   bam,
   cong,
   cung,
+  dan,
   doi,
   gay,
   giot,
@@ -226,17 +227,17 @@ function thiHongChanHon(k) {
       );
   });
   // sóng âm răng cưa: ba lớp dồn ra xa, lớp sau thưa hơn
-  const [hx, hy] = [40, ny + 4];
+  const [hx, hy] = [58, ny + 4];
   for (let j = 0; j < 4; j++) {
-    const R = 14 + (k - 1.4 - j) * 17;
-    if (k < 2 || R < 12 || R > 78) continue;
+    const R = 12 + (k - 1.4 - j) * 13;
+    if (k < 2 || R < 12 || R > 57) continue;
     const ds = Array.from({ length: 97 }, (_, i) => {
-      const g = (i / 96 - 0.5) * 1.75;
+      const g = (i / 96 - 0.5) * 2.2;
       const rang = (abs(((i / 12) % 1) - 0.5) - 0.25) * (9 + R * 0.2);
       const [x, y] = doi(hx, hy, g, R + rang);
       return [min(x, 116), y];
     });
-    const a = mo * kep((84 - R) / 26, 0.35, 1);
+    const a = mo * kep((62 - R) / 18, 0.35, 1);
     net(m, ds, (t) => 2.6 * sin(PI * t) ** 0.6 + 0.4, [[0, 0x5c3c18, 215]], a);
     net(
       m,
@@ -249,9 +250,9 @@ function thiHongChanHon(k) {
       a,
     );
   }
-  // sọ thi vương: nhìn nghiêng sang phải
-  const so = mo * [0.8, 1, 1, 1, 1, 1, 0.8, 0.8][k];
-  const [sx, sy] = [24 + (k === 2 || k === 3 ? 2 : 0), ny - 8 - ha * 3];
+  // sọ thi vương: nhìn nghiêng sang phải, đứng TRƯỚC người dùng (x >= 24) để không che thân người dùng
+  const so = mo * [0.8, 0.9, 0.9, 0.9, 0.9, 0.9, 0.8, 0.8][k];
+  const [sx, sy] = [43 + (k === 2 || k === 3 ? 2 : 0), ny - 8 - ha * 3];
   const S = (x, v) => (v < sy - 8 ? 0xfff4d0 : x < sx - 6 ? 0xa88850 : 0xdcc488);
   // hàm dưới xoay quanh khớp
   const gh = 0.12 + ha * 0.62;
@@ -674,14 +675,14 @@ function khaiThienNhatQuyen(k) {
   const mo = [1, 1, 1, 1, 1, 1, 0.78, 0.34][k];
   const mui = [30, 48, 78, 104, 110, 110, 110, 110][k]; // mặt nắm đấm
   const lo = [0, 0, 0.25, 0.75, 1, 1.12, 1.2, 1.25][k]; // lỗ thủng
-  const tay = [0.9, 1, 1, 1, 0.8, 0.45, 0, 0][k];
+  const tay = [0.9, 1, 1, 1, 0.38, 0.18, 0, 0][k];
   // vách mây kiếp: dải cong đứng cuối tầm, thủng ở giữa
   const day = [0.5, 0.9, 1, 1, 1, 1, 1, 1][k];
   const mui2 = [];
   for (let i = 0; i < 60; i++) {
     const g = (i / 59 - 0.5) * 1.44;
     const y0 = ny + g * 94;
-    const x0 = 92 + (i % 3) * 8 + bam(i, 1) * 5 + sin(i * 0.9) * 4 - g * 26;
+    const x0 = 92 + (i % 3) * 8 + bam(i, 1) * 5 + sin(i * 0.9) * 4 + g * 28;
     const ly = y0 - ny;
     const mep = 32 * lo;
     if (lo && abs(ly) < mep) continue;
@@ -689,11 +690,14 @@ function khaiThienNhatQuyen(k) {
     const R = (6 + bam(i, 2) * 5) * day * (k >= 6 ? 0.85 : 1);
     mui2.push([min(x0 + dat, 114), y0 + sin(g) * dat * 2, R]);
   }
-  mayKhoi(m, mui2, [0xe0d0e4, 0x9c8cac, 0x5c5078, 0x2c2440], mo);
+  // ngang tầm thân (chỗ mục tiêu đứng) vách chỉ là sương trong; trên và dưới mới là mây đặc
+  const vach = new Man(m.w, m.h);
+  mayKhoi(vach, mui2, [0xe0d0e4, 0x9c8cac, 0x5c5078, 0x2c2440], mo);
+  dan(m, vach, (_x, y) => (abs(y - ny) < 28 ? 0.52 : abs(y - ny) < 34 ? 0.7 : 1));
   // sét kiếp trong mây: trước còn nguyên, sau khi thủng thì gãy vụn văng ra
   for (let i = 0; i < 6; i++) {
     const g = (i / 5 - 0.5) * 1.4;
-    const p = [98 - g * 26, ny + g * 88];
+    const p = [98 + g * 28, ny + g * 88];
     if (k <= 2 && (i + k) % 2 === 0)
       net(
         m,
