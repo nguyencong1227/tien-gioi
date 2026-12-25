@@ -171,7 +171,10 @@ describe("mặt góc chéo", () => {
     // 65: bông hồng ngậm ở khoé miệng bên GẦN nên tâm màu môi lệch ngược lại
     // 80, 81: ngậm dao và cười nhe răng: chuôi dao / khoé miệng nằm bên gần, nên xét lưỡi dao và hàm răng
     if (ma === 80 || ma === 81) {
-      const rang = diem(L, (r, _u, v) => r === RAMP.WHITE && v > R * 0.5);
+      const rang = diem(
+        L,
+        (r, _u, v) => r === (ma === 80 ? RAMP.STEEL : RAMP.WHITE) && v > R * 0.5,
+      );
       expect(tb(rang, 0)).toBeGreaterThan(0.4);
       return;
     }
