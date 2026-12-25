@@ -5,6 +5,7 @@ import { KIEM_LO_3 } from "./lo-3.mjs";
 import { KIEM_LO_4 } from "./lo-4.mjs";
 import { KIEM_LO_5 } from "./lo-5.mjs";
 import { KIEM_LO_6 } from "./lo-6.mjs";
+import { KIEM_LO_7 } from "./lo-7.mjs";
 import { KIEM_SHOP } from "./shop.mjs";
 
 const { MAIN, SUB, STEEL, WHITE, GOLD, GRIP } = RAMP;
@@ -168,7 +169,13 @@ const CHAN = {
 export function kiemTile(S, ang, ma = "1") {
   if (String(ma) === "1") return weaponTile(S, ang);
   const K =
-    KIEM[ma] ?? KIEM_SHOP[ma] ?? KIEM_LO_3[ma] ?? KIEM_LO_4[ma] ?? KIEM_LO_5[ma] ?? KIEM_LO_6[ma];
+    KIEM[ma] ??
+    KIEM_SHOP[ma] ??
+    KIEM_LO_3[ma] ??
+    KIEM_LO_4[ma] ??
+    KIEM_LO_5[ma] ??
+    KIEM_LO_6[ma] ??
+    KIEM_LO_7[ma];
   const n = weaponTile(S, 0).w;
   const L = new Layer(n, n);
   const o = n / 2;
