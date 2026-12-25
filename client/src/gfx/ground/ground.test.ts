@@ -236,7 +236,9 @@ describe("GroundLayer", () => {
     expect(src).toMatch(
       /onQualityChange\(\(\) => \{[^}]*this\.ground\?\.setHalf\(groundHalf\(getQuality\(\)\.tier\)\);/,
     );
-    expect(src).toContain("createGround(this, this.map, groundId, groundHalf(getQuality().tier))");
+    expect(src).toContain(
+      "createGround(this, this.skyGroundMap(), groundId, groundHalf(getQuality().tier))",
+    );
     expect((["low", "mid", "high", "ultra"] as const).map(groundHalf)).toEqual([
       true,
       true,
