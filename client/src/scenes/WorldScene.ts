@@ -89,6 +89,7 @@ import { SceneryJob } from "../gfx/scenery/scenery-job";
 import { sceneryFromPackJson, sceneryPackPath } from "../gfx/scenery/scenery-pack";
 import { npcSpotsOf } from "../gfx/scenery/scenery-place";
 import {
+  nudgeTiles,
   planFloorTiles,
   planRocks,
   planTallTiles,
@@ -1809,7 +1810,7 @@ export class WorldScene extends Phaser.Scene {
   ) {
     if (this.scenery) this.scenery.source = source;
     const catalog = buildsVisualInPlace(this.map.def.kind)
-      ? arenaSceneryCatalog(tc.catalog)
+      ? arenaSceneryCatalog(tc.catalog, mapArtId(id) === id)
       : tc.catalog;
     this.sceneryRun = {
       job: new SceneryJob(this.map, catalog, getQuality().tier, npcSpotsOf(id), () =>
@@ -2006,7 +2007,19 @@ export class WorldScene extends Phaser.Scene {
       extra.noFlip,
     );
     st.tallTiles = tall.length;
-    this.pendingGridTiles = [...tham.tiles, ...tall];
+    const land = (x: number, y: number) => {
+      const t =
+        x < 0 || y < 0 || x >= vm.width || y >= vm.height ? -1 : this.map.tiles[y * vm.width + x];
+      return t === T.TallGrass ? T.Grass : t;
+    };
+    const soft = [...tham.tiles, ...tall];
+    this.pendingGridTiles = extra.jitter
+      ? nudgeTiles(
+          soft,
+          (x, y, nx, ny) => land(x, y) === land(nx, ny),
+          (x, y, k) => hash01(seed, x, y, 0x74 + k),
+        )
+      : soft;
     st.thamPending = this.pendingGridTiles.length;
     st.thamTiles = tham.tiles.length;
     st.thamOccupied = tham.occupied;
@@ -2043,7 +2056,11 @@ export class WorldScene extends Phaser.Scene {
     if (!decor) return;
     for (const t of tiles) {
       const tile = decor.putTileAt(t.gid, t.x, t.y, false);
-      if (tile && t.flip) tile.setFlip(true, false);
+      if (!tile) continue;
+      if (t.flip) tile.setFlip(true, false);
+      // bộ vẽ lớp ô lấy chỗ vẽ từ `pixelX` / `pixelY`: dịch ở đây thì hình lệch khỏi lưới mà vẫn chung một lô
+      tile.pixelX = tile.x * tile.baseWidth + (t.dx ?? 0);
+      tile.pixelY = tile.y * tile.baseHeight + (t.dy ?? 0);
     }
   }
 
