@@ -79,6 +79,9 @@ it("theo bậc: Thấp 0 byte chuyển động, bậc khác + bản đồ nặng
   const r = tinh(MOTION);
   expect(Object.values(r.tiers).map((t: any) => t.totalMb)).toEqual([6, 36, 36, 36]);
   expect(r.ok).toBe(true);
+  // gói không khai bản đồ: vẫn là gói quái nhiều khung nên bậc Thấp không nạp
+  const le = tinh([...MOTION.slice(0, 2), { ...MOTION[2]!, maps: [] }]);
+  expect([le.tiers.low!.totalMb, le.tiers.mid!.totalMb]).toEqual([6, 40]);
   expect(tinh().tiers.mid!.totalMb).toBe(40);
   expect(tinh().ok).toBe(false);
 });
@@ -122,6 +125,9 @@ it("checkPerfBudget đọc danh sách gói: cùng gói, cùng bản đồ thì c
     const motGoi = (640 * 688 * 4) / MB;
     expect(cung.mid.totalMb - khac.mid.totalMb).toBeCloseTo(motGoi, 1);
     expect(cung.low.totalMb).toBe(khac.low.totalMb);
+    // cửa bí cảnh thật của Lạc Hà có vào phép tính (bậc Thấp không có gói quái nên đây là bản đồ nặng nhất)
+    expect(cung.low).toMatchObject({ mapId: "lac_ha" });
+    expect(cung.low.mapOnlyMb).toBeGreaterThan(0);
   } finally {
     fs.rmSync(tam, { recursive: true, force: true });
   }
