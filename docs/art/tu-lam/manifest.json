@@ -6690,6 +6690,316 @@
         }
       ]
     },
+    "VQ-01": {
+      "doi_tuong": "Đòn gần quái thường: Vuốt ba đường (hổ, gấu, hồ)",
+      "hien_tai": {
+        "anh": "VQ-01/H.png",
+        "chu_thich": "Hai cung đỏ trơn dùng chung cho mọi quái, mờ dần trong 180 ms.",
+        "co_goc": [60, 60],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VQ-01/T.png",
+          "chu_thich": "Mỗi hàng động tác một hệ. Không vượt tầm đánh ngắn nhất của nhóm (45 px tính từ tâm quái).",
+          "co_goc": [60, 60],
+          "so_khung": 30,
+          "dong_tac": [
+            {
+              "ten": "không hệ",
+              "khung": 5,
+              "ms": 45,
+              "lap": false
+            },
+            {
+              "ten": "kim",
+              "khung": 5,
+              "ms": 45,
+              "lap": false
+            },
+            {
+              "ten": "mộc",
+              "khung": 5,
+              "ms": 45,
+              "lap": false
+            },
+            {
+              "ten": "hoả",
+              "khung": 5,
+              "ms": 45,
+              "lap": false
+            },
+            {
+              "ten": "thổ",
+              "khung": 5,
+              "ms": 45,
+              "lap": false
+            },
+            {
+              "ten": "băng",
+              "khung": 5,
+              "ms": 45,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VQ-02": {
+      "doi_tuong": "Đòn gần quái thường: Hàm răng cắn (sói, giao, thỏ, ngạ quỷ)",
+      "hien_tai": {
+        "anh": "VQ-02/H.png",
+        "chu_thich": "Hai cung đỏ trơn dùng chung cho mọi quái, mờ dần trong 180 ms.",
+        "co_goc": [60, 60],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VQ-02/T.png",
+          "chu_thich": "Mỗi hàng động tác một hệ. Không vượt tầm đánh ngắn nhất của nhóm (37 px tính từ tâm quái).",
+          "co_goc": [60, 60],
+          "so_khung": 25,
+          "dong_tac": [
+            {
+              "ten": "không hệ",
+              "khung": 5,
+              "ms": 45,
+              "lap": false
+            },
+            {
+              "ten": "thuỷ",
+              "khung": 5,
+              "ms": 45,
+              "lap": false
+            },
+            {
+              "ten": "hoả",
+              "khung": 5,
+              "ms": 45,
+              "lap": false
+            },
+            {
+              "ten": "phong",
+              "khung": 5,
+              "ms": 45,
+              "lap": false
+            },
+            {
+              "ten": "băng",
+              "khung": 5,
+              "ms": 45,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VQ-03": {
+      "doi_tuong": "Đòn gần quái thường: Nanh rắn (xà, mãng)",
+      "hien_tai": {
+        "anh": "VQ-03/H.png",
+        "chu_thich": "Hai cung đỏ trơn dùng chung cho mọi quái, mờ dần trong 180 ms.",
+        "co_goc": [60, 60],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VQ-03/T.png",
+          "chu_thich": "Mỗi hàng động tác một hệ. Không vượt tầm đánh ngắn nhất của nhóm (39 px tính từ tâm quái).",
+          "co_goc": [60, 60],
+          "so_khung": 15,
+          "dong_tac": [
+            {
+              "ten": "không hệ",
+              "khung": 5,
+              "ms": 45,
+              "lap": false
+            },
+            {
+              "ten": "mộc",
+              "khung": 5,
+              "ms": 45,
+              "lap": false
+            },
+            {
+              "ten": "thuỷ",
+              "khung": 5,
+              "ms": 45,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VQ-04": {
+      "doi_tuong": "Đòn gần quái thường: Đao khí chém (binh, tướng, đệ tử)",
+      "hien_tai": {
+        "anh": "VQ-04/H.png",
+        "chu_thich": "Hai cung đỏ trơn dùng chung cho mọi quái, mờ dần trong 180 ms.",
+        "co_goc": [60, 60],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VQ-04/T.png",
+          "chu_thich": "Mỗi hàng động tác một hệ. Không vượt tầm đánh ngắn nhất của nhóm (49 px tính từ tâm quái).",
+          "co_goc": [60, 60],
+          "so_khung": 15,
+          "dong_tac": [
+            {
+              "ten": "kim",
+              "khung": 5,
+              "ms": 45,
+              "lap": false
+            },
+            {
+              "ten": "hoả",
+              "khung": 5,
+              "ms": 45,
+              "lap": false
+            },
+            {
+              "ten": "âm",
+              "khung": 5,
+              "ms": 45,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VQ-05": {
+      "doi_tuong": "Đòn gần quái thường: Kim đuôi chích (bọ cạp)",
+      "hien_tai": {
+        "anh": "VQ-05/H.png",
+        "chu_thich": "Hai cung đỏ trơn dùng chung cho mọi quái, mờ dần trong 180 ms.",
+        "co_goc": [60, 60],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VQ-05/T.png",
+          "chu_thich": "Mỗi hàng động tác một hệ. Không vượt tầm đánh ngắn nhất của nhóm (49 px tính từ tâm quái).",
+          "co_goc": [60, 60],
+          "so_khung": 10,
+          "dong_tac": [
+            {
+              "ten": "thổ",
+              "khung": 5,
+              "ms": 45,
+              "lap": false
+            },
+            {
+              "ten": "âm",
+              "khung": 5,
+              "ms": 45,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VQ-06": {
+      "doi_tuong": "Đòn gần quái thường: Giáng nứt đất (vượn, rùa, tượng, khôi lỗi)",
+      "hien_tai": {
+        "anh": "VQ-06/H.png",
+        "chu_thich": "Hai cung đỏ trơn dùng chung cho mọi quái, mờ dần trong 180 ms.",
+        "co_goc": [60, 60],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VQ-06/T.png",
+          "chu_thich": "Mỗi hàng động tác một hệ. Không vượt tầm đánh ngắn nhất của nhóm (45 px tính từ tâm quái).",
+          "co_goc": [60, 60],
+          "so_khung": 20,
+          "dong_tac": [
+            {
+              "ten": "không hệ",
+              "khung": 5,
+              "ms": 45,
+              "lap": false
+            },
+            {
+              "ten": "kim",
+              "khung": 5,
+              "ms": 45,
+              "lap": false
+            },
+            {
+              "ten": "mộc",
+              "khung": 5,
+              "ms": 45,
+              "lap": false
+            },
+            {
+              "ten": "thổ",
+              "khung": 5,
+              "ms": 45,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VQ-07": {
+      "doi_tuong": "Đòn gần quái thường: Trảo quỷ quắp (thi, hồn, ảnh)",
+      "hien_tai": {
+        "anh": "VQ-07/H.png",
+        "chu_thich": "Hai cung đỏ trơn dùng chung cho mọi quái, mờ dần trong 180 ms.",
+        "co_goc": [60, 60],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VQ-07/T.png",
+          "chu_thich": "Mỗi hàng động tác một hệ. Không vượt tầm đánh ngắn nhất của nhóm (45 px tính từ tâm quái).",
+          "co_goc": [60, 60],
+          "so_khung": 15,
+          "dong_tac": [
+            {
+              "ten": "không hệ",
+              "khung": 5,
+              "ms": 45,
+              "lap": false
+            },
+            {
+              "ten": "thổ",
+              "khung": 5,
+              "ms": 45,
+              "lap": false
+            },
+            {
+              "ten": "âm",
+              "khung": 5,
+              "ms": 45,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "NV-01": {
       "phuong_an": [
         {
