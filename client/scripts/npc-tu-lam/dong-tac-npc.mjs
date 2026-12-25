@@ -5,6 +5,8 @@
 // kèm đồ cầm ở tay đó), `vat` (đồ dựng bên phải), `den` (đèn lồng + quầng), `nep` (nếp vạt); `bo` = các phần KHÔNG vẽ (tư thế tự vẽ thay); `nham` = nhắm mắt;
 // `lua` = [cao, nghiêng] của lửa lò; `quang` = độ lớn quầng đèn; `sau` / `truoc` / `cuoi` = nét riêng vẽ sau lưng, trước thân (dưới râu), trên cùng.
 
+import { NPC_DONG_TAC_UY_VAN } from "./dong-tac-uy-van.mjs";
+
 const TAU = Math.PI * 2;
 const rad = (d) => (d * Math.PI) / 180;
 
@@ -23,13 +25,13 @@ export function lech(s, dx, dy) {
 }
 
 /** Điểm cách `(x, y)` một đoạn `u` dọc hướng `goc` (độ, 0 = sang phải, 90 = xuống) và `v` sang bên phải hướng đó. */
-const diem = (x, y, goc, u, v = 0) => {
+export const diem = (x, y, goc, u, v = 0) => {
   const [c, n] = [Math.cos(rad(goc)), Math.sin(rad(goc))];
   return [x + c * u - n * v, y + n * u + c * v];
 };
 
 /** Cánh tay hai khúc: tay áo từ vai tới khuỷu (loe), cẳng tay tới bàn tay. `tran` = cẳng tay trần (áo xắn). */
-function canhTay(s, K, [vx, vy], [kx, ky], [tx, ty], { toi = false, tran = false } = {}) {
+export function canhTay(s, K, [vx, vy], [kx, ky], [tx, ty], { toi = false, tran = false } = {}) {
   const ao = toi ? K.robeD : K.robe;
   s.line(vx, vy, kx, ky, ao, 5);
   if (tran) s.line(kx, ky, tx, ty, K.SKIN, 3);
@@ -568,6 +570,8 @@ export const NPC_DONG_TAC = {
     ten: "Người xem cờ Đoan Mộc Thu",
     nghe: { ten: "Đặt quân cờ", ms: 170, khung: datCo },
   },
+  // đợt ba: tiều phu, sáu người Uy Vân Kinh, thợ rèn Bến Vong Xuyên
+  ...NPC_DONG_TAC_UY_VAN,
 };
 export const SO_KHUNG = 8;
 export const THO_MS = 190;

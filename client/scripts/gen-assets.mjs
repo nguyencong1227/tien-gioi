@@ -5451,7 +5451,7 @@ function drawNpcSpriteTuLam(id, P = {}) {
     s.set(29, 21, 0xf2cf6a);
   }
 
-  cfg.ve?.sau?.(s, K);
+  cfg.ve?.sau?.(s, K, P);
   P.sau?.(s, K);
 
   // Giày vải
@@ -5786,7 +5786,7 @@ function drawNpcSpriteTuLam(id, P = {}) {
   }
 
   phan("than");
-  cfg.ve?.than?.(s, K);
+  cfg.ve?.than?.(s, K, P);
   P.truoc?.(s, K);
 
   if (cfg.pelt !== undefined) {
@@ -5816,7 +5816,7 @@ function drawNpcSpriteTuLam(id, P = {}) {
   s.line(18, 6.6, 18, 9.6, hairD, 1);
   s.circle(18, 5.4, 2.8, hair);
   s.set(19, 6, hairD);
-  if (cfg.ve?.dau) cfg.ve.dau(s, K);
+  if (cfg.ve?.dau) cfg.ve.dau(s, K, P);
   else if (cfg.head === "cap") {
     // mũ thầy thuốc: mũ vải vuông sẫm màu áo che búi tóc, đai mũ màu viền, một viên ngọc nhỏ giữa trán
     s.erase(14, 0, 9, 4);
@@ -6117,7 +6117,7 @@ function drawNpcSpriteTuLam(id, P = {}) {
     s.rect(27, 17, 1, 2, 0xc03030);
   }
   phan("than");
-  cfg.ve?.cuoi?.(s, K);
+  cfg.ve?.cuoi?.(s, K, P);
   P.cuoi?.(s, K);
 
   outlineBody(mat, OUT);
