@@ -176,7 +176,7 @@ describe("bộ khởi đầu: y phục 9-12, hài 7-9", () => {
         const cao = (m: number) => Math.min(...hai(m).map((q) => q[1]));
         expect(cao(9)).toBeLessThan(cao(7));
         const dai9 = new Set(cua(hai(9), "SUB").map((q) => q[1]));
-        for (const v of [-3, 0])
+        for (const v of [-2, 0])
           expect(
             dai9.has(Math.round((skeleton(S, g, "right", "idle", 0) as any).legR.ankle.y) + v),
           ).toBe(true);

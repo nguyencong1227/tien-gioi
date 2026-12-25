@@ -3464,6 +3464,7 @@ export class WorldScene extends Phaser.Scene {
     if (!m) return;
     e.motion = new MonMotionTracker(m.def, 1, motionSeedOf(id), this.time.now);
     e.sprite.anims.stop();
+    this.resetMonTint(e); // hình riêng thay hình mượn: bỏ màu nhuộm
     this.setMotionFrame(e, monFrameName(kind, "idle", 0));
   }
 
@@ -3473,6 +3474,7 @@ export class WorldScene extends Phaser.Scene {
     e.motion = undefined;
     e.motionFrame = undefined;
     e.monAnimState = undefined; // `updateMonsterAnim` phát lại hoạt ảnh cũ ở lần cập nhật kế
+    this.resetMonTint(e); // về hình mượn: nhuộm lại
     const kind = e.monKind;
     if (kind) {
       const frame = `mon-${kind}`;
@@ -5509,9 +5511,9 @@ export class WorldScene extends Phaser.Scene {
       .setAlpha(Math.min(1, 0.35 + 0.65 * Math.min(1, a.frac * 3)) * (0.75 + 0.25 * pulse));
   }
 
-  /** Trả màu của sprite quái về MÀU GỐC của nó: quái mượn hình có `art.tint` thì nhuộm lại màu đó, còn lại bỏ nhuộm. */
+  /** Trả màu của sprite quái về MÀU GỐC của nó: quái mượn hình có `art.tint` thì nhuộm lại màu đó, còn lại bỏ nhuộm. Quái đang vẽ bằng gói nhiều khung có hình RIÊNG đúng màu nên không nhuộm. */
   private resetMonTint(e: Entity): void {
-    const tint = e.monKind ? MONSTER_BY_ID[e.monKind]?.art?.tint : undefined;
+    const tint = e.monKind && !e.motion ? MONSTER_BY_ID[e.monKind]?.art?.tint : undefined;
     if (tint === undefined) e.sprite.clearTint();
     else e.sprite.setTint(tint);
   }
