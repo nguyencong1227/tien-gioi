@@ -461,7 +461,8 @@ export function calculateStaticTextureMemory(assetsDir) {
         // Tờ lớp ngoại hình (`avatar/`) được giải mã ra RAM (`layer-store.ts`), KHÔNG phải texture GPU: tính riêng ở `checkAvatarMemory`.
         // Tờ hình chiêu HU (`fx-hu/`, #2869) tải LƯỜI vào kho LRU theo bậc (không nằm sẵn trong VRAM cả 93 tờ): tính riêng ở `checkHuFxMemory`, ca xấu nhất theo bậc.
         const rel = path.relative(assetsDir, fullPath);
-        if (rel !== "avatar" && rel !== "fx-hu") scanTextures(fullPath);
+        // Kỳ cảnh (`ky-canh/`, #2964) chỉ nạp ở bản đồ của nó, bậc Thấp không nạp: tính riêng ở `kyCanhBytesByTier`.
+        if (rel !== "avatar" && rel !== "fx-hu" && rel !== "ky-canh") scanTextures(fullPath);
       } else if (entry.isFile()) {
         const ext = path.extname(entry.name).toLowerCase();
         if (ext === ".png" || ext === ".webp") {
@@ -526,6 +527,22 @@ export const DEFAULT_HU_FX_LIMITS = {
   capByTier: { low: 2, mid: 12, high: 24, ultra: 24 },
   lowScale: 0.25,
 };
+
+/**
+ * Bộ nhớ texture của kỳ cảnh (`assets/ky-canh/<bản đồ>.png`): mỗi lúc chỉ một bản đồ nên lấy tờ LỚN NHẤT; bậc Thấp không nạp (`kyCanhWanted`).
+ * @param {string} assetsDir
+ * @returns {Record<string, number>}
+ */
+export function kyCanhBytesByTier(assetsDir) {
+  const dir = path.join(assetsDir, "ky-canh");
+  let max = 0;
+  for (const f of fs.existsSync(dir) ? fs.readdirSync(dir) : []) {
+    if (!f.endsWith(".png")) continue;
+    const d = readImageDimensions(fs.readFileSync(path.join(dir, f)), ".png");
+    max = Math.max(max, (d?.width ?? 0) * (d?.height ?? 0) * 4);
+  }
+  return { low: 0, mid: max, high: max, ultra: max };
+}
 
 /**
  * Bộ nhớ texture CA XẤU NHẤT của kho tờ hình chiêu HU (`assets/fx-hu/`) theo bậc: kho giữ tối đa `capByTier[bậc]` tờ, ca xấu nhất là các tờ LỚN NHẤT nằm cùng lúc;
@@ -1263,15 +1280,16 @@ export function checkPerfBudget(opts = {}) {
     ultra: staticLimits.ultra ?? runtimeTiers.ultra?.maxTextureMemoryMb ?? 512,
   };
   const groundMbByTier = budget.static.ground?.maxMbByTier ?? {};
+  const kyCanh = kyCanhBytesByTier(assetsDir);
   const worstCaseTexture = checkWorstCaseTextureMemoryByTier({
     staticTextureBytes: texture.totalBytes,
     packs: packs.packs,
     tierLimits,
     tierExtraBytes: runtimeTextureBytesByTier(
       Object.fromEntries(
-        Object.keys({ ...avatar.pageBytesByTier, ...huFx.bytesByTier }).map((t) => [
+        Object.keys({ ...avatar.pageBytesByTier, ...huFx.bytesByTier, ...kyCanh }).map((t) => [
           t,
-          (avatar.pageBytesByTier[t] ?? 0) + (huFx.bytesByTier[t] ?? 0),
+          (avatar.pageBytesByTier[t] ?? 0) + (huFx.bytesByTier[t] ?? 0) + (kyCanh[t] ?? 0),
         ]),
       ),
       groundMbByTier,
@@ -1293,6 +1311,7 @@ export function checkPerfBudget(opts = {}) {
     huFx,
     packs,
     groundMbByTier,
+    kyCanhBytesByTier: kyCanh,
     worstCaseTexture,
     errors,
     warnings,

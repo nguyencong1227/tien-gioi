@@ -3640,6 +3640,18 @@
         }
       ]
     },
+    "KC-01": {
+      "doi_tuong": "Kỳ cảnh Thiên Môn Hạ: đảo bay và cổng trời",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "đảo bay ba tầng",
+          "anh": "KC-01/U.webp",
+          "chu_thich": "quay trong game trên hồ tây bắc: cổng trời, thác đổ xuống mây, xích neo đảo, cầu xích, bậc mây, trận truyền tống. Mặt đảo vẽ sẵn để sau này đi lên được. Bậc Thấp không có",
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "KK-01": {
       "doi_tuong": "Kiếm khí (đòn Ngự Kiếm cơ bản)",
       "hien_tai": {
