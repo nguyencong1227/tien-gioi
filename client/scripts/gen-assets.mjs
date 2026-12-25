@@ -13860,6 +13860,8 @@ function buildAtlas() {
   pushAlias("npc-vo_nhai", "npc-thu_mon");
   // Sứ giả Huyền Vũ Úy Trì Hàn (#2036 điểm đến tông môn nguồn): trưởng lão tuần biên, KHÔNG vẽ mới (E không làm đồ hoạ; Dev I vẽ riêng sau) — mượn khung quan uy `quan_uy_vong_quan` (quan quân, hợp vai "trưởng lão tuần biên"; khác khung thu_mon của vo_nhai để trực quan phân biệt)
   pushAlias("npc-uy_tri_han", "npc-quan_uy_vong_quan");
+  // Sứ giả Kim Cương Tự Huệ Nghiêm (#2036 lô ii): trưởng lão tuần biên hộ Ma Xà Hoang, KHÔNG vẽ mới (E không làm đồ hoạ; Dev I vẽ riêng sau) — mượn khung quan uy `quan_uy_vong_quan` (cùng vai "trưởng lão tuần biên" như uy_tri_han; Dev I có thể tách khung riêng sau)
+  pushAlias("npc-hue_nghiem", "npc-quan_uy_vong_quan");
 
   const itemIds = [
     "hoi_huyet_dan",
