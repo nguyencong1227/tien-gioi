@@ -1,0 +1,389 @@
+// Bộ động tác mới của nhân vật lớp (#2832, #2833): chân trụ bám đất, vòng lặp khép kín, kiếm không chớp, mọi lớp đang có đều mặc được, thẻ NV-06 .. NV-12 khớp bản sinh.
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+// @ts-expect-error mô-đun .mjs không có khai báo kiểu
+import { MA_AO_TB } from "./ao-trang-bi.mjs";
+// @ts-expect-error mô-đun .mjs không có khai báo kiểu
+import { OUTFITS_TB2 } from "./ao-trang-bi-2.mjs";
+// @ts-expect-error mô-đun .mjs không có khai báo kiểu
+import { MA_CHOANG } from "./ao-choang.mjs";
+// @ts-expect-error mô-đun .mjs không có khai báo kiểu
+import { composeFrame, frameLayers, LOOKS, OUTFIT_BAC, OUTFITS_NT, rampOf } from "./compose.mjs";
+// @ts-expect-error mô-đun .mjs không có khai báo kiểu
+import { banChan, CHAY, chanToi, DI, DONG_TAC, nacToc, tuThe, VET_CHEM } from "./dong-tac.mjs";
+// @ts-expect-error mô-đun .mjs không có khai báo kiểu
+import { MA_TOC_MOI } from "./dau-moi.mjs";
+// @ts-expect-error mô-đun .mjs không có khai báo kiểu
+import { MA_HAI_KD, MA_OUTFIT_KD } from "./do-khoi-dau.mjs";
+// @ts-expect-error mô-đun .mjs không có khai báo kiểu
+import { MA_HAI } from "./hai.mjs";
+// @ts-expect-error mô-đun .mjs không có khai báo kiểu
+import { MA_SHOP } from "./shop.mjs";
+// @ts-expect-error mô-đun .mjs không có khai báo kiểu
+import { MARKER } from "./layers.mjs";
+// @ts-expect-error mô-đun .mjs không có khai báo kiểu
+import { MA_PHU_KIEN } from "./phu-kien.mjs";
+// @ts-expect-error mô-đun .mjs không có khai báo kiểu
+import { SIZES, skeleton } from "./rig.mjs";
+// @ts-expect-error mô-đun .mjs không có khai báo kiểu
+import { decodePNG } from "./surface.mjs";
+// @ts-expect-error mô-đun .mjs không có khai báo kiểu
+import { THE, writeDongTac } from "./the-dong-tac.mjs";
+// @ts-expect-error mô-đun .mjs không có khai báo kiểu
+import { MA_TOC, phatTheoToc, TOC_LECH, tocLay } from "./toc.mjs";
+import { parseManifest } from "../../../tools/duyet-do-hoa/tu-lam.mjs";
+
+const S = SIZES.S;
+const DIRS = ["down", "right", "up"] as const;
+const ANIMS = ["idle", "walk", "run", "slash", "hurt", "die", "meditate"] as const;
+/** Động tác lặp mãi. */
+const LAP = ANIMS.filter((a) => DONG_TAC[a].lap);
+const repo = (rel: string) => fileURLToPath(new URL(`../../../${rel}`, import.meta.url));
+const moiKhung = (fn: (a: string, d: string, f: number) => void) => {
+  for (const a of ANIMS)
+    for (const d of DIRS) for (let f = 0; f < DONG_TAC[a].khung; f++) fn(a, d, f);
+};
+const khop = (a: string, d: string, f: number, g = "nam") =>
+  skeleton(S, g, d, a, f, tuThe(a, f, d));
+
+describe("chuyển động", () => {
+  it("động học ngược: hai góc trả về đưa cổ chân tới ĐÚNG chỗ yêu cầu, gối gập ra trước", () => {
+    for (const [z, y] of [
+      [0.7, 1.8],
+      [-0.7, 1.8],
+      [0, 1.4],
+      [0.9, 1.2],
+    ]) {
+      const { a, k } = chanToi(z, y);
+      const r = Math.PI / 180;
+      expect(Math.sin(a * r) + Math.sin((a - k) * r)).toBeCloseTo(z!, 5);
+      expect(Math.cos(a * r) + Math.cos((a - k) * r)).toBeCloseTo(y!, 5);
+      expect(k).toBeGreaterThan(0);
+    }
+  });
+
+  it("bàn chân trụ lướt THẲNG ĐỀU ra sau và nằm trên đất; chân nhấc thì rời đất; vòng lặp khép kín", () => {
+    for (const B of [DI, CHAY]) {
+      const buoc = [0, 0.25, 0.5, 0.75].map((u) => banChan(u * B.tru * 0.999, B));
+      for (const b of buoc) expect(b.y).toBe(0);
+      const d = buoc.slice(1).map((b, i) => b.z - buoc[i]!.z);
+      for (const x of d) expect(x).toBeCloseTo(d[0]!, 6);
+      expect(d[0]).toBeLessThan(0);
+      expect(banChan((1 + B.tru) / 2, B).y).toBeGreaterThan(0.3);
+      expect(banChan(0.99999, B).z).toBeCloseTo(banChan(0, B).z, 2);
+    }
+  });
+
+  it("đi: luôn có ít nhất một bàn chân chạm đất, hai chân thay nhau; chạy: có nhịp bay cả hai chân rời đất", () => {
+    const dat = S.ground - S.footH;
+    const thap = (a: string, f: number) => {
+      const J = khop(a, "right", f);
+      return [J.legR.ankle.y, J.legL.ankle.y].map((y: number) => dat - y);
+    };
+    for (let f = 0; f < DONG_TAC.walk.khung; f++)
+      expect(Math.min(...thap("walk", f))).toBeCloseTo(0, 5);
+    for (const a of ["walk", "run"])
+      for (const chan of [0, 1])
+        expect(Math.max(...Array.from({ length: 8 }, (_, f) => thap(a, f)[chan]!))).toBeGreaterThan(
+          2,
+        );
+    const bay = Array.from({ length: 8 }, (_, f) => Math.min(...thap("run", f)));
+    expect(Math.max(...bay)).toBeGreaterThan(1);
+    expect(Math.min(...bay)).toBeLessThan(0.6);
+  });
+
+  it("không khung nào giật: đầu dời tối đa 2 px mỗi khung, kể cả từ khung cuối về khung đầu", () => {
+    for (const a of LAP)
+      for (const d of DIRS)
+        for (let f = 0; f < DONG_TAC[a].khung; f++) {
+          const p = khop(a, d, f).headAnchor;
+          const q = khop(a, d, (f + 1) % DONG_TAC[a].khung).headAnchor;
+          expect(Math.abs(p.x - q.x), `${a} ${d} ${f}`).toBeLessThanOrEqual(2);
+          expect(Math.abs(p.y - q.y), `${a} ${d} ${f}`).toBeLessThanOrEqual(2);
+        }
+  });
+
+  it("kiếm giữ MỘT góc và MỘT phía suốt vòng lặp (bộ cũ nhảy 45 độ và chớp trước / sau thân)", () => {
+    for (const a of LAP)
+      for (const d of DIRS) {
+        const o = new Set(
+          Array.from({ length: DONG_TAC[a].khung }, (_, f) => {
+            const w = khop(a, d, f).weapon;
+            return `${w.ang} ${w.z}`;
+          }),
+        );
+        expect(o.size, `${a} ${d}`).toBe(1);
+      }
+  });
+
+  it("hai giới chung bảng neo (đầu, tay, kiếm)", () => {
+    moiKhung((a, d, f) => {
+      const [n, u] = [khop(a, d, f), khop(a, d, f, "nu")];
+      expect(u.headAnchor).toEqual(n.headAnchor);
+      expect(u.weapon).toEqual(n.weapon);
+      expect(u.armL.hand).toEqual(n.armL.hand);
+    });
+  });
+
+  it("đủ mượt: mọi hướng có ít nhất sáu hình khác nhau (trúng đòn, đả tọa: bốn); đứng thở chớp mắt đúng một khung", () => {
+    for (const a of ANIMS)
+      for (const d of DIRS) {
+        const n = DONG_TAC[a].khung;
+        const hinh = new Set(
+          Array.from({ length: n }, (_, f) =>
+            composeFrame(S, LOOKS.nam, d, a, f, tuThe(a, f, d))
+              .toPNG()
+              .toString("base64"),
+          ),
+        );
+        expect(hinh.size, `${a} ${d}`).toBeGreaterThanOrEqual(
+          a === "hurt" || a === "meditate" ? 4 : 6,
+        );
+      }
+    const nham = Array.from({ length: 8 }, (_, f) => tuThe("idle", f, "down").mat);
+    expect(nham.filter((m) => m === 1)).toHaveLength(1);
+  });
+});
+
+describe("đánh, trúng đòn, ngã, đả tọa (#2833)", () => {
+  it("đánh: khung có vệt giữ ĐÚNG tay và kiếm của bộ cũ nên vệt FX-01 vẫn bám mũi kiếm", () => {
+    expect(Object.keys(VET_CHEM)).toHaveLength(3);
+    for (const d of DIRS)
+      for (const [moi, cu] of [
+        [3, 2],
+        [4, 3],
+      ]) {
+        expect(VET_CHEM[moi!]).toBe(cu);
+        expect(khop("slash", d, moi!).weapon).toEqual(skeleton(S, "nam", d, "slash", cu).weapon);
+      }
+  });
+
+  it("đánh: lấy đà trước rồi mới bổ (nhìn ngang: tay kiếm lùi ra sau, vọt lên trước, thu về)", () => {
+    const x = Array.from({ length: 7 }, (_, f) => khop("slash", "right", f).armR.hand.x);
+    expect(x[1]!).toBeLessThan(x[0]!);
+    expect(x[3]! - x[1]!).toBeGreaterThan(8);
+    expect(x[6]!).toBeLessThan(x[3]! - 3);
+  });
+
+  it("trúng đòn: đầu bật ra sau rồi trở lại; ngã: thấp dần tới sát đất và nằm yên, mắt nhắm", () => {
+    const x = Array.from({ length: 4 }, (_, f) => khop("hurt", "right", f).headAnchor.x);
+    expect(Math.min(x[0]!, x[1]!)).toBeLessThan(x[3]! - 3);
+    const y = Array.from({ length: 8 }, (_, f) => khop("die", "right", f).headAnchor.y);
+    for (let f = 1; f < 7; f++) expect(y[f]!, `khung ${f}`).toBeGreaterThanOrEqual(y[f - 1]!);
+    expect(y[7]! - y[0]!).toBeGreaterThan(15);
+    expect(tuThe("die", 7, "down").mat).toBe(1);
+  });
+
+  it("kiếm không cắm xuyên đường chân khi ngã, không ra ngoài khung khi ngã và đả tọa", () => {
+    const dai = 3.2 + S.blade;
+    for (const a of ["die", "meditate"])
+      for (const d of DIRS)
+        for (let f = 0; f < DONG_TAC[a].khung; f++) {
+          const w = khop(a, d, f).weapon;
+          const [mx, my] = [Math.cos, Math.sin].map((h) => h((w.ang * Math.PI) / 4) * dai);
+          expect(w.y + my!, `${a} ${d} ${f}`).toBeLessThanOrEqual(S.H);
+          expect(w.x + mx!, `${a} ${d} ${f}`).toBeGreaterThan(0);
+          expect(w.x + mx!, `${a} ${d} ${f}`).toBeLessThan(S.W);
+        }
+  });
+});
+
+describe("áo dài phủ tự nhiên (QUYET_DINH_M3 mục 102.3)", () => {
+  it("đi, chạy nhìn thẳng / sau lưng: chân nhấc không kéo gấu áo lên, gấu vẫn rộng gần bằng thân vạt", () => {
+    for (const id of ["dao_bao", "phap_y", "kim_van", "tien_bao"])
+      for (const g of ["nam", "nu"])
+        for (const a of ["walk", "run"])
+          for (const d of ["down", "up"])
+            for (let f = 0; f < 8; f++) {
+              const look = { ...LOOKS[g], outfit: id };
+              const L = frameLayers(S, look, d, a, f, tuThe(a, f, d)).parts.outfit.layer;
+              const rong = (y: number) => {
+                let lo = S.W;
+                let hi = -1;
+                for (let x = 0; x < S.W; x++)
+                  if (L.at(x, y) >= 0) {
+                    lo = Math.min(lo, x);
+                    hi = x;
+                  }
+                return hi < 0 ? 0 : hi - lo + 1;
+              };
+              let day = S.H - 1;
+              while (rong(day) === 0) day--;
+              // gấu co theo MỘT chân thì hàng cuối chỉ còn bề ngang một chân (đo được 0,07-0,6)
+              expect(rong(day) / rong(day - 4), `${id} ${g} ${a} ${d} ${f}`).toBeGreaterThan(0.7);
+            }
+  });
+  it("đứng yên phủ kín hài (tối đa 3 điểm); đi, chạy ló mũi hài ở MỌI khung nhìn ngang, không quá 24 điểm", () => {
+    // hai màu không lớp nào khác dùng: đếm đúng điểm hài còn thấy sau khi ghép
+    const haiMau = [0x00ff00, 0xff00ff];
+    const mau = new Set(haiMau.flatMap((c) => rampOf(c) as number[]));
+    const lo = (g: string, id: string, d: string, a: string, f: number) => {
+      const look = { ...LOOKS[g], outfit: id, hai: "1", haiMau, kiem: null };
+      const { data } = composeFrame(S, look, d, a, f, tuThe(a, f, d));
+      let n = 0;
+      for (let i = 0; i < data.length; i += 4)
+        if (data[i + 3] && mau.has((data[i] << 16) | (data[i + 1] << 8) | data[i + 2])) n++;
+      return n;
+    };
+    for (const id of ["dao_bao", "phap_y", "kim_van", "vu_y", "tien_bao"])
+      for (const g of ["nam", "nu"])
+        for (const d of DIRS)
+          for (let f = 0; f < 8; f++) {
+            expect(lo(g, id, d, "idle", f), `${id} ${g} đứng ${d} ${f}`).toBeLessThanOrEqual(3);
+            for (const a of ["walk", "run"]) {
+              const n = lo(g, id, d, a, f);
+              expect(n, `${id} ${g} ${a} ${d} ${f}`).toBeLessThanOrEqual(24);
+              if (d === "right") expect(n, `${id} ${g} ${a} ${d} ${f}`).toBeGreaterThanOrEqual(5);
+            }
+          }
+  });
+  it("áo ngắn (vải thô nam, võ phục) giữ dáng cũ, không bị kéo dài", () => {
+    for (const id of ["vai_tho", "9"]) {
+      const look = { ...LOOKS.nam, outfit: id };
+      const P = tuThe("walk", 2, "down");
+      const hinh = (phu: boolean) =>
+        frameLayers(S, look, "down", "walk", 2, { ...P, phu }).parts.outfit.layer.ramp;
+      expect(hinh(true)).toEqual(hinh(false));
+    }
+  });
+});
+
+describe("mọi lớp đang có đều mặc được", () => {
+  const CO_DINH = new Set<number>(Object.values(MARKER as Record<string, number[]>).flat());
+  const kiem = (look: object, lop: string) => {
+    for (const g of ["nam", "nu"])
+      moiKhung((a, d, f) => {
+        const { parts } = frameLayers(S, { ...LOOKS[g], ...look }, d, a, f, tuThe(a, f, d));
+        const p = parts[lop];
+        expect(p, lop).toBeDefined();
+        const im = p.layer.paint();
+        let dem = 0;
+        for (let i = 0; i < im.data.length; i += 4) {
+          if (!im.data[i + 3]) continue;
+          dem++;
+          const c = (im.data[i] << 16) | (im.data[i + 1] << 8) | im.data[i + 2];
+          if (im.data[i + 3] !== 255 || !CO_DINH.has(c))
+            throw new Error(`${lop} ${JSON.stringify(look)} ${g} ${a} ${d} ${f}: màu lẻ`);
+        }
+        if (dem < 6) throw new Error(`${lop} ${JSON.stringify(look)} ${g} ${a} ${d} ${f}: rỗng`);
+      });
+  };
+  it("y phục: theo bậc, ngoại trang, theo trang bị, khởi đầu, shop", () => {
+    for (const id of [
+      ...OUTFIT_BAC,
+      ...Object.keys(OUTFITS_NT),
+      ...MA_AO_TB,
+      ...Object.keys(OUTFITS_TB2),
+      ...MA_OUTFIT_KD,
+      ...MA_SHOP.outfit,
+    ])
+      kiem({ outfit: id }, "outfit");
+  }, 60_000);
+  it("thân, hài, áo choàng, phụ kiện", () => {
+    kiem({}, "body");
+    kiem({}, "boots");
+    for (const m of [...MA_HAI, ...MA_HAI_KD]) kiem({ hai: m }, "boots");
+    for (const m of [...MA_CHOANG, ...MA_SHOP.cloak]) kiem({ choang: m }, "cloak");
+  }, 60_000);
+  it("áo choàng phủ ngoài vạt áo: nhìn ngang, gấu áo không thò ra sau choàng (đi, chạy)", () => {
+    for (const m of [...MA_CHOANG, ...MA_SHOP.cloak])
+      for (const a of ["walk", "run"])
+        for (let f = 0; f < 8; f++) {
+          const look = { ...LOOKS.nam, choang: m };
+          const { parts } = frameLayers(S, look, "right", a, f, tuThe(a, f, "right"));
+          const trai = (lop: string, y: number) => {
+            let x = 0;
+            while (x < S.W && parts[lop].layer.at(x, y) < 0) x++;
+            return x;
+          };
+          for (let y = 34; y < 44; y++)
+            expect(trai("cloak", y), `${m} ${a} ${f} hàng ${y}`).toBeLessThanOrEqual(
+              trai("outfit", y),
+            );
+        }
+  });
+  it("đồ đeo phất theo tóc: đi qua các nấc theo thứ tự độ lệch, không nhảy bậc", () => {
+    const nac = [2, 3, 0, 4, 5, 6, 7].map((n) => phatTheoToc(n));
+    for (let i = 1; i < nac.length; i++) {
+      expect(nac[i]! - nac[i - 1]!).toBeGreaterThan(0);
+      expect(nac[i]! - nac[i - 1]!).toBeLessThan(0.8);
+    }
+    expect(phatTheoToc(1)).toBe(1);
+  });
+  it("phụ kiện: dựng được ở mọi khung", () => {
+    for (const m of MA_PHU_KIEN)
+      moiKhung((a, d, f) => {
+        const look = { ...LOOKS.nam, phuKien: m };
+        expect(() => frameLayers(S, look, d, a, f, tuThe(a, f, d))).not.toThrow();
+      });
+  }, 60_000);
+  it("thân và đạo bào không chạm mép trái / phải / trên của khung (không bị cắt)", () => {
+    for (const g of ["nam", "nu"])
+      moiKhung((a, d, f) => {
+        const { parts } = frameLayers(S, LOOKS[g], d, a, f, tuThe(a, f, d));
+        for (const lop of ["body", "outfit", "boots"]) {
+          const L = parts[lop].layer;
+          for (let y = 0; y < S.H; y++) {
+            expect(L.at(0, y), `${lop} ${a} ${d} ${f}`).toBeLessThan(0);
+            expect(L.at(S.W - 1, y), `${lop} ${a} ${d} ${f}`).toBeLessThan(0);
+          }
+          for (let x = 0; x < S.W; x++) expect(L.at(x, 0)).toBeLessThan(0);
+          // đế giày không thấp hơn đường chân
+          // (quỳ, ngồi: vạt áo trải trên đất dùng nốt hàng cuối của khung, như bộ cũ)
+          if (a !== "die" && a !== "meditate")
+            for (let x = 0; x < S.W; x++) expect(L.at(x, S.ground)).toBeLessThan(0);
+        }
+      });
+  });
+});
+
+describe("tóc lay nhiều nấc", () => {
+  const dem = (L: { ramp: Int8Array }) => L.ramp.reduce((n, r) => n + (r >= 0 ? 1 : 0), 0);
+  it("mọi kiểu tóc: đưa ngang không mất điểm nào ở mép ô, gốc tóc đứng yên, đuôi lệch đúng phía", () => {
+    for (const ma of [...MA_TOC, ...MA_TOC_MOI].map(Number))
+      for (const d of DIRS) {
+        const goc = tocLay(S, d, 0, ma);
+        for (let nac = 2; nac < TOC_LECH.length; nac++) {
+          const L = tocLay(S, d, nac, ma);
+          expect(dem(L), `tóc ${ma} ${d} nấc ${nac}`).toBe(dem(goc));
+          for (let i = 0; i < L.w * 8; i++) expect(L.ramp[i]).toBe(goc.ramp[i]);
+        }
+      }
+  });
+  it("`nacToc` chọn nấc gần nhất, không vượt bảng", () => {
+    expect(nacToc(0.3)).toBe(0);
+    expect(TOC_LECH[nacToc(-1.2)]).toBe(-1);
+    expect(TOC_LECH[nacToc(9)]).toBe(4);
+    expect(TOC_LECH[nacToc(-9)]).toBe(-2);
+  });
+});
+
+describe("thẻ NV-06 .. NV-12", () => {
+  it("dải và mục manifest trong repo khớp bản sinh; bộ đọc của trang duyệt nhận, đủ động tác", () => {
+    const tam = fs.mkdtempSync(path.join(os.tmpdir(), "nv06-"));
+    try {
+      writeDongTac(tam);
+      const doc = (d: string) =>
+        JSON.parse(fs.readFileSync(path.join(d, "manifest.json"), "utf-8"));
+      const that = repo("docs/art/tu-lam");
+      const [m, sinh] = [doc(that), doc(tam)];
+      const trang = parseManifest(sinh) as { ma: Map<string, any>; loi: string[] };
+      expect(trang.loi).toEqual([]);
+      for (const { ma } of Object.values(THE as Record<string, { ma: string }>)) {
+        expect(m.ma[ma]).toEqual(sinh.ma[ma]);
+        const the = trang.ma.get(ma);
+        for (const p of [the.hien_tai, ...the.phuong_an]) {
+          expect(p.dong_tac).toHaveLength(6);
+          const byte = fs.readFileSync(path.join(that, p.anh));
+          expect(byte.equals(fs.readFileSync(path.join(tam, p.anh)))).toBe(true);
+          expect(decodePNG(byte).w).toBe(p.so_khung * p.co_goc[0]);
+        }
+      }
+    } finally {
+      fs.rmSync(tam, { recursive: true, force: true });
+    }
+  });
+});
