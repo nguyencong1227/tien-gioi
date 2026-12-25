@@ -6,6 +6,7 @@ import {
   defaultLook,
   encodeLook,
   type CosmeticSlot,
+  type Gender,
 } from "@tien-gioi/shared";
 
 /** `looks=many` có trong chuỗi truy vấn? (bất kỳ giá trị nào ngoài rỗng / `0` / `off`). */
@@ -15,8 +16,9 @@ export function mockLooksManyOn(search: string): boolean {
 }
 
 /** Mã kiểu tóc / khuôn mặt / hài / ngoại trang và trang bị có hình thật trong gói (`AVATAR_ART_L0` sau #2550 / #2553 / #2568 / #2571 / #2574; `mock-looks.test.ts` canh khớp `AVATAR_ART_L0`, `COSMETICS`, `ITEM_BY_ID` và đủ mọi tệp PNG trong gói). Giữ ở module lá để không kéo `look-assets` vào gói khởi động. */
-const codesOf = (slot: CosmeticSlot): number[] =>
-  COSMETICS.filter((c) => c.slot === slot)
+/** Mã các món của một ô; có `gender` thì bỏ món của giới kia (`for`). */
+export const codesOf = (slot: CosmeticSlot, gender?: Gender): number[] =>
+  COSMETICS.filter((c) => c.slot === slot && (!gender || c.for === "chung" || c.for === gender))
     .map((c) => c.code)
     .sort((a, b) => a - b);
 export const MOCK_HAIR_CODES: readonly number[] = codesOf("hair");
@@ -59,6 +61,21 @@ export const MOCK_WEAPON_IDS = [
   "kiem_pha_an",
 ] as const;
 
+/** Mã mỗi giới được mặc: món riêng một giới không hiện trên người giả giới kia. */
+const theoGioi = (g: Gender) => ({
+  hair: codesOf("hair", g),
+  face: codesOf("face", g),
+  outfit: [0, ...codesOf("outfit", g)],
+  cloak: [0, ...codesOf("cloak", g)],
+  hat: [0, ...codesOf("hat", g)],
+  accessory: [0, ...codesOf("accessory", g)],
+  weaponSkin: [0, ...codesOf("weaponSkin", g)],
+});
+const MOCK_THEO_GIOI: Record<Gender, ReturnType<typeof theoGioi>> = {
+  nam: theoGioi("nam"),
+  nu: theoGioi("nu"),
+};
+
 /** Ba bảng màu thay đổi theo chỉ số (đổi nhanh nhất ở trước): màu tóc, nhuộm A, nhuộm B (nhuộm có giá trị 0 = không nhuộm). */
 const RADIX = [
   LOOK_PALETTE_MAX.hairColor + 1,
@@ -85,33 +102,35 @@ export function mockLookOf(i: number): {
   const gender: 0 | 1 = n % 2 === 0 ? 0 : 1;
   // `n` chẵn / lẻ đã dùng cho giới: lấy phần còn lại để bảng màu, hài, y phục, áo choàng và vũ khí của hai giới cùng chạy hết dải
   const k = Math.floor(n / 2);
-  const value = defaultLook(gender === 0 ? "nam" : "nu");
-  const hairLen = MOCK_HAIR_CODES.length;
-  const faceLen = MOCK_FACE_CODES.length;
-  value.hair = MOCK_HAIR_CODES[(n + Math.floor(n / hairLen)) % hairLen]!;
-  value.face = MOCK_FACE_CODES[(n + Math.floor(n / faceLen)) % faceLen]!;
+  const gioi: Gender = gender === 0 ? "nam" : "nu";
+  const M = MOCK_THEO_GIOI[gioi];
+  const value = defaultLook(gioi);
+  const hairLen = M.hair.length;
+  const faceLen = M.face.length;
+  value.hair = M.hair[(n + Math.floor(n / hairLen)) % hairLen]!;
+  value.face = M.face[(n + Math.floor(n / faceLen)) % faceLen]!;
   value.boots = MOCK_BOOTS_CODES[k % MOCK_BOOTS_CODES.length]!;
   // Phủ trọn 6 bậc pháp bào (`outfit = 0`) + 3 y phục ngoại trang (`outfit = 3..5`) trong 9 lượt đầu mỗi giới
-  const outfitSlot = k % (MOCK_ROBE_IDS.length + MOCK_OUTFIT_CODES.length - 1);
+  const outfitSlot = k % (MOCK_ROBE_IDS.length + M.outfit.length - 1);
   let robe = "";
   if (outfitSlot < MOCK_ROBE_IDS.length) {
     value.outfit = 0;
     robe = MOCK_ROBE_IDS[outfitSlot]!;
   } else {
-    value.outfit = MOCK_OUTFIT_CODES[outfitSlot - MOCK_ROBE_IDS.length + 1]!;
+    value.outfit = M.outfit[outfitSlot - MOCK_ROBE_IDS.length + 1]!;
   }
   // Lệch pha để áo choàng (chu kỳ 3) không bị khoá cố định theo chu kỳ 9 của y phục
-  value.cloak = MOCK_CLOAK_CODES[(k + Math.floor(k / 3)) % MOCK_CLOAK_CODES.length]!;
-  value.hat = MOCK_HAT_CODES[k % MOCK_HAT_CODES.length]!;
-  value.accessory = MOCK_ACCESSORY_CODES[k % MOCK_ACCESSORY_CODES.length]!;
+  value.cloak = M.cloak[(k + Math.floor(k / 3)) % M.cloak.length]!;
+  value.hat = M.hat[k % M.hat.length]!;
+  value.accessory = M.accessory[k % M.accessory.length]!;
   // Phủ trọn 13 kiếm trang bị (rỗng + 12 `weaponItems`) + 1 kiếm ngoại trang (`weaponSkin = 4`) trong 14 lượt đầu mỗi giới
-  const weaponSlot = k % (MOCK_WEAPON_IDS.length + MOCK_WEAPON_SKIN_CODES.length - 1);
+  const weaponSlot = k % (MOCK_WEAPON_IDS.length + M.weaponSkin.length - 1);
   let weapon = "";
   if (weaponSlot < MOCK_WEAPON_IDS.length) {
     value.weaponSkin = 0;
     weapon = MOCK_WEAPON_IDS[weaponSlot]!;
   } else {
-    value.weaponSkin = MOCK_WEAPON_SKIN_CODES[weaponSlot - MOCK_WEAPON_IDS.length + 1]!;
+    value.weaponSkin = M.weaponSkin[weaponSlot - MOCK_WEAPON_IDS.length + 1]!;
   }
   value.hairColor = k % RADIX[0];
   value.dyeA = Math.floor(k / RADIX[0]) % RADIX[1];
