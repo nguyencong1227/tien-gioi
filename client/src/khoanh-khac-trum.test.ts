@@ -118,13 +118,17 @@ describe("khoảnh khắc của trùm", () => {
       });
   });
 
-  it("gục: hồn bay LÊN, trọng tâm phần trên chân cao dần tới lúc tan", () => {
+  it("gục: hồn / nội đan bay LÊN (đoạn đặc liền >= 9 px: mưa và vảy lẻ không tính)", () => {
     for (const ma of ["KT-03", "KT-06"]) {
       const dinh = khung.get(ma)!.map((f) => {
-        for (let y = 0; y < f.h; y++) if (phu(f, 40, y, 112, y + 1) > 3) return y;
+        for (let y = 0; y < f.h; y++)
+          for (let x = 0, lien = 0; x < f.w; x++) {
+            lien = f.data[(y * f.w + x) * 4 + 3]! > 100 ? lien + 1 : 0;
+            if (lien >= 9) return y;
+          }
         return f.h;
       });
-      expect(dinh[0]! - dinh[4]!, ma).toBeGreaterThan(40);
+      expect(dinh[1]! - dinh[4]!, ma).toBeGreaterThan(40);
     }
   });
 });
