@@ -4,7 +4,7 @@ import { createFxSystem, type FxSystem } from "../gfx/fx/fx";
 import { fxLayerDepth } from "../gfx/fx/fx-depth";
 import { planCastFx } from "../gfx/fx/cast-fx";
 import { spectacleOf } from "../gfx/fx/spectacle";
-import { AuraLayer } from "../gfx/fx/aura";
+import { AuraLayer, flashPlanOf } from "../gfx/fx/aura";
 import { shakeCamera } from "../gfx/fx/shake";
 import { fxTuLam } from "../gfx/fx/fx-variant";
 import { veVetChemGoc, veVetChemTuLam } from "../gfx/fx/vet-chem";
@@ -6443,6 +6443,8 @@ export class WorldScene extends Phaser.Scene {
       reducedMotion: q.reducedMotion,
       now: this.time.now,
     });
+    const flash = spec.chop ? flashPlanOf(def, x, y, angle, range, spec.co) : null;
+    if (flash) this.auras.flash(flash, def.element, this.time.now);
     return this.playFxPoints(
       planCastFx({
         skill: def,

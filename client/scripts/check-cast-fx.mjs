@@ -377,6 +377,20 @@ try {
   await until(async () => (await evalJs("window.__scene.auras.alive")) === 0);
   check(true, "vòng cập nhật của cảnh tự tắt quầng khi hết giờ");
 
+  const chop = async (skill, by) => {
+    await settle();
+    await until(async () => (await evalJs("window.__scene.auras.flashing")) === false);
+    return evalJs(`(() => { const sc = window.__scene;
+      sc.room.emit("fx", { kind: "cast", by: ${by === "me" ? "sc.sid" : JSON.stringify(by)}, skill: ${JSON.stringify(skill)}, x: sc.predX, y: sc.predY, angle: 0, range: 150, lv: 1 });
+      return sc.auras.flashing; })()`);
+  };
+  check(
+    (await chop("van_kiem_quy_phong", "me")) === true,
+    "chiêu bậc 5 của mình: chớp tại chỗ trúng",
+  );
+  check((await chop("van_kiem_quy_phong", "mock-bot-1")) === false, "của người khác: không chớp");
+  check((await chop("hoa_van_kiem", "me")) === false, "chiêu bậc 1: không chớp");
+
   check(pageErrors === 0, `không có lỗi JS trên trang (${pageErrors})`);
   ws.close();
 } catch (err) {

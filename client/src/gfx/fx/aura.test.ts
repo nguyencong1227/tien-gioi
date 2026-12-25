@@ -11,6 +11,10 @@ import {
   AURA_MS,
   AURA_STEPS,
   AuraLayer,
+  FLASH_MS,
+  FLASH_R,
+  flashPlanOf,
+  flashStar,
   auraRings,
   auraSpecOf,
 } from "./aura";
@@ -38,7 +42,8 @@ function world(tier: "low" | "high" = "high") {
         g.clear = () => ((g.fills = 0), (g.strokes = 0), g);
         g.setPosition = (x: number, y: number) => ((g.x = x), (g.y = y), g);
         g.fillStyle = g.lineStyle = () => g;
-        g.fillEllipse = () => (g.fills++, g);
+        g.fillEllipse = g.fillPoints = g.fillCircle = () => (g.fills++, g);
+        g.setAlpha = (al: number) => ((g.alpha = al), g);
         g.strokeEllipse = () => (g.strokes++, g);
         gfx.push(g);
         return g;
@@ -141,6 +146,60 @@ describe("quầng chân và vành của thang hào nhoáng (#2842 lát 3a)", () 
     expect(src).toContain("this.auras.update(now);");
     expect(src).toMatch(
       /new AuraLayer\(this, \{[^}]*anchor: \(by, mine\) => this\.persistAnchor\(by, mine\)/,
+    );
+  });
+});
+
+describe("chớp tại chỗ trúng (#2842 lát 3b)", () => {
+  const plan = (shape: any, range = 150, reach?: number, co = 1.4) =>
+    flashPlanOf({ shape, reach }, 100, 200, 0, range, co);
+
+  it("hình có hướng ở 0,58 tầm; hình đặt đất ở tâm vùng; sao không ra khỏi tầm đánh", () => {
+    expect(plan("cone")!.x).toBeCloseTo(100 + 150 * 0.58);
+    expect(plan("zone", 160, 100)!.x).toBeCloseTo(200);
+    for (const shape of ["cone", "fan", "line", "dash", "chain"]) {
+      for (const range of [30, 150, 600]) {
+        const p = plan(shape, range)!;
+        expect(p.r).toBeLessThanOrEqual(FLASH_R * 1.4);
+        expect(p.x - 100 + p.r * 1.5).toBeLessThanOrEqual(range);
+      }
+    }
+    const v = plan("trap", 130, 100)!; // bán kính vùng 30
+    expect(v.r * 1.5).toBeLessThanOrEqual(30);
+  });
+
+  it("quanh thân, đạn bay, dữ liệu hỏng: không chớp", () => {
+    for (const shape of ["self", "aura", "nova", "bolt"]) expect(plan(shape), shape).toBeNull();
+    expect(plan("cone", 0)).toBeNull();
+    expect(plan("cone", NaN)).toBeNull();
+    expect(plan("ground", 100, 100)).toBeNull();
+  });
+
+  it("sao tám tia dài ngắn xen kẽ", () => {
+    const d = flashStar(10).map((p) => Math.round(Math.hypot(p.x, p.y) * 10) / 10);
+    expect(d.slice(0, 4)).toEqual([15, 3, 8.5, 3]);
+    expect(d).toHaveLength(16);
+  });
+
+  it("hai khung rồi tắt; một Graphics dùng lại", () => {
+    const { layer, gfx } = world();
+    layer.flash(plan("cone")!, "hoa", 0);
+    expect([layer.flashing, gfx[0].fills, gfx[0].depth]).toEqual([true, 2, AURA_DEPTH]);
+    layer.update(FLASH_MS / 2);
+    expect(gfx[0].alpha).toBeLessThan(1);
+    layer.update(FLASH_MS);
+    expect([layer.flashing, gfx[0].fills]).toEqual([false, 0]);
+    layer.flash(plan("cone")!, "hoa", 500);
+    expect([gfx.length, gfx[0].alpha]).toEqual([1, 1]);
+  });
+
+  it("nối vào cảnh: chỉ khi `spec.chop`", () => {
+    const src = fs.readFileSync(
+      fileURLToPath(new URL("../../scenes/WorldScene.ts", import.meta.url)),
+      "utf8",
+    );
+    expect(src).toMatch(
+      /spec\.chop \? flashPlanOf\([^)]*\) : null;\s+if \(flash\) this\.auras\.flash\(/,
     );
   });
 });

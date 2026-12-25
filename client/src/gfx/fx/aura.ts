@@ -3,8 +3,11 @@
  * Vẽ bằng `Graphics`, không tệp ảnh, không hạt: không chiếm ngân sách emitter của `FxBudget`, thay vào đó có trần riêng theo bậc chất lượng (`AURA_CAP`).
  * Cả hai lớp ở dưới CHÂN người dùng (đi theo người), dưới lớp cảnh báo đòn (`WARN_DEPTH`).
  */
+import type { SkillDef } from "@tien-gioi/shared";
 import type Phaser from "phaser";
 import type { Tier } from "../quality";
+import { CAST_Y_OFFSET } from "./cast-fx";
+import { headClear } from "./head-clear";
 import type { Spectacle } from "./spectacle";
 
 /** Trên bóng nền / cỏ (-5), dưới vùng báo trước đòn (-4): không che cảnh báo. */
@@ -63,6 +66,53 @@ export function auraSpecOf(s: Spectacle, reducedMotion: boolean): AuraSpec | nul
   };
 }
 
+/** Chớp tại chỗ (lát 3b, `veChop`): hai khung ngắn. */
+export const FLASH_MS = 130;
+export const FLASH_R = 22;
+
+export interface FlashPlan {
+  x: number;
+  y: number;
+  r: number;
+}
+
+const HUONG: ReadonlySet<string> = new Set(["cone", "fan", "line", "dash", "chain"]);
+const VUNG: ReadonlySet<string> = new Set(["ground", "zone", "trap", "totem"]);
+
+/**
+ * Chỗ trúng và cỡ của chớp (mục 6 của tài liệu): hình có hướng ở 0,58 tầm phía trước, hình đặt đất ở tâm vùng; sao (tia dài 1,5 lần bán kính) không ra khỏi tầm đánh.
+ * `null`: hình quanh thân (chớp sẽ che mặt), đạn bay (client chưa biết chỗ chạm thật) hoặc dữ liệu hỏng.
+ */
+export function flashPlanOf(
+  def: Pick<SkillDef, "shape" | "reach">,
+  x: number,
+  y: number,
+  angle: number,
+  range: number,
+  co: number,
+): FlashPlan | null {
+  if (!Number.isFinite(x + y + angle + range + co) || !(range > 0)) return null;
+  const huong = HUONG.has(def.shape);
+  if (!huong && !VUNG.has(def.shape)) return null;
+  const reach = def.reach ?? 0;
+  const dist = huong ? range * 0.58 : reach;
+  const room = huong ? range * 0.27 : (range - reach) * 0.45;
+  const r = Math.min(FLASH_R * co, room);
+  if (!(r > 0)) return null;
+  // cùng gốc nâng với hạt của chiêu (`planCastFx`)
+  const gy = y + CAST_Y_OFFSET - (huong && def.shape !== "chain" ? headClear(angle) : 0);
+  return { x: x + Math.cos(angle) * dist, y: gy + Math.sin(angle) * dist, r };
+}
+
+/** Sao tám tia: tia dài / ngắn xen kẽ (1,5 r và 0,85 r), lõi tròn; trả đỉnh đa giác. */
+export function flashStar(r: number): { x: number; y: number }[] {
+  return Array.from({ length: 16 }, (_, i) => {
+    const d = i % 2 ? r * 0.3 : (i % 4 ? 0.85 : 1.5) * r;
+    const g = (i / 16) * Math.PI * 2;
+    return { x: Math.cos(g) * d, y: Math.sin(g) * d };
+  });
+}
+
 export interface AuraRing {
   rx: number;
   alpha: number;
@@ -103,6 +153,9 @@ export interface AuraDeps {
 
 export class AuraLayer {
   private readonly items: Item[] = [];
+  /** Chớp chỉ có ở chiêu của mình (`Spectacle.chop`) nên một `Graphics` là đủ. */
+  private flashG?: Phaser.GameObjects.Graphics;
+  private flashAt: number | null = null;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -112,6 +165,22 @@ export class AuraLayer {
   /** Số người đang có quầng / vành (cho test và E2E). */
   get alive(): number {
     return this.items.filter((i) => i.a).length;
+  }
+
+  /** Chớp tại chỗ trúng, đứng yên tại chỗ; lần sau thay lần trước. */
+  flash(plan: FlashPlan, element: string | undefined, now: number): void {
+    const [light, mid] = AURA_COLORS[element ?? "none"] ?? AURA_COLORS.none!;
+    const g = (this.flashG ??= this.scene.add.graphics().setDepth(AURA_DEPTH));
+    g.clear().setPosition(plan.x, plan.y).setAlpha(1);
+    g.fillStyle(mid, 0.7);
+    g.fillPoints(flashStar(plan.r), true);
+    g.fillStyle(light, 0.95);
+    g.fillCircle(0, 0, plan.r * 0.42);
+    this.flashAt = now;
+  }
+
+  get flashing(): boolean {
+    return this.flashAt !== null;
   }
 
   play(p: AuraPlay): void {
@@ -129,6 +198,12 @@ export class AuraLayer {
 
   update(now: number): void {
     for (const it of this.items) if (it.a) this.draw(it, now);
+    if (this.flashAt === null) return;
+    const age = now - this.flashAt;
+    if (age >= FLASH_MS) {
+      this.flashG?.clear();
+      this.flashAt = null;
+    } else if (age >= FLASH_MS / 2) this.flashG?.setAlpha(0.55); // khung thứ hai
   }
 
   /** Một người một chỗ; hết chỗ thì lấy của người khác cũ nhất. Người khác không đẩy được của mình. */
