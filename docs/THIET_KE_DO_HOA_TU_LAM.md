@@ -104,7 +104,8 @@ Từ mục 82 (Dev I tắt) quái mới do D / E / G thêm KHÔNG có hình riê
 - Lô 1: KN-01 lên tầng, KN-02 đột phá thành, KN-03 đột phá bại (cùng vầng đạo và đài sen với KN-02 nhưng vỡ), KN-04 hồn lìa xác (người đang NẰM), KN-05 hồi sinh, KN-06 đầu thai.
 - Mỗi tờ không quá 0,65 MB RGBA; bậc Thấp nạp nửa cỡ như kho HU, test giữ hình còn rõ ở nửa cỡ. Cả lượt 0,6-1,2 giây.
 - Khi nối vào game: phát MỘT lượt rồi gỡ, thay hạt của `planLevelUp` / `planBreakFail`; gục và hồi sinh suy từ `p.dead`. Giảm chuyển động thì giữ hạt cũ hoặc chỉ hiện một khung giữa.
-- Bảng "client đang hiện gì" cho từng khoảnh khắc: bình luận đầu của #2895. Lô 2: đi vào cổng, bước ra khỏi cổng, nhặt đồ hiếm, nhận và trả nhiệm vụ.
+- Bảng "client đang hiện gì" cho từng khoảnh khắc: bình luận đầu của #2895.
+- Lô 2 (`kn-2.mjs`): KN-07 đi vào cổng, KN-08 bước ra khỏi cổng, KN-09 nhặt đồ hiếm bậc tím, KN-10 bậc cam (rộng gấp rưỡi bậc tím), KN-11 nhận nhiệm vụ, KN-12 trả nhiệm vụ. Lúc nối: KN-07 giấu người từ khung 5, KN-08 hiện người từ khung 1; KN-11, KN-12 nằm trên đầu nên phải tạm ẩn bảng tên. Nhặt liền nhiều món thì chỉ phát món bậc cao nhất.
 
 ### Dấu hiệu trạng thái (#2944, mục 100.4): mã `TR-xx`
 

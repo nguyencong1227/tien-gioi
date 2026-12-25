@@ -1,4 +1,4 @@
-// Lô ngoại hình sáu (QUYET_DINH_M3 mục 100.4 + 102.4, #2830): kiểu tóc 39-44, mặt 37-42, phụ kiện 23-26, ngoại hình vũ khí 26-31. CHỜ DUYỆT, CHƯA vào gói game.
+// Lô ngoại hình sáu (QUYET_DINH_M3 mục 100.4 + 102.4, #2830): kiểu tóc 39-44, mặt 37-42, phụ kiện 23-26, ngoại hình vũ khí 26-31. Đã duyệt 25/12, nằm trong gói game.
 // Cùng dạng bảng và bút vẽ với `lo-5.mjs`; món nào người dùng tick thì mới nối vào gói.
 import { hai } from "./dau-moi.mjs";
 import { HOLE, lerp, RAMP } from "./layers.mjs";
