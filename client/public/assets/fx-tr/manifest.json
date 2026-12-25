@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "sheets": {
+    "burn": {
+      "ma": "TR-01",
+      "w": 56,
+      "h": 44,
+      "frames": 8,
+      "shape": "dau",
+      "element": "burn",
+      "neo": [28, 22],
+      "pha": {
+        "lap": [0, 7]
+      },
+      "ms": 100
+    },
+    "poison": {
+      "ma": "TR-02",
+      "w": 56,
+      "h": 44,
+      "frames": 8,
+      "shape": "dau",
+      "element": "poison",
+      "neo": [28, 22],
+      "pha": {
+        "lap": [0, 7]
+      },
+      "ms": 100
+    },
+    "bleed": {
+      "ma": "TR-03",
+      "w": 56,
+      "h": 44,
+      "frames": 8,
+      "shape": "dau",
+      "element": "bleed",
+      "neo": [28, 22],
+      "pha": {
+        "lap": [0, 7]
+      },
+      "ms": 100
+    },
+    "chill": {
+      "ma": "TR-04",
+      "w": 56,
+      "h": 44,
+      "frames": 8,
+      "shape": "dau",
+      "element": "chill",
+      "neo": [28, 22],
+      "pha": {
+        "lap": [0, 7]
+      },
+      "ms": 100
+    },
+    "sunder": {
+      "ma": "TR-05",
+      "w": 56,
+      "h": 44,
+      "frames": 8,
+      "shape": "dau",
+      "element": "sunder",
+      "neo": [28, 22],
+      "pha": {
+        "lap": [0, 7]
+      },
+      "ms": 100
+    },
+    "stun": {
+      "ma": "TR-06",
+      "w": 56,
+      "h": 44,
+      "frames": 8,
+      "shape": "dau",
+      "element": "stun",
+      "neo": [28, 22],
+      "pha": {
+        "lap": [0, 7]
+      },
+      "ms": 100
+    },
+    "weaken": {
+      "ma": "TR-07",
+      "w": 56,
+      "h": 44,
+      "frames": 4,
+      "shape": "dau",
+      "element": "weaken",
+      "neo": [28, 22],
+      "pha": {
+        "lap": [0, 3]
+      },
+      "ms": 130
+    }
+  }
+}

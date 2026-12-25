@@ -233,7 +233,10 @@ describe("bảng hoạt ảnh và khung", () => {
 
 describe("điểm neo", () => {
   it("hàng thân cast_* (L4, #2002) khớp bảng hoạt ảnh của shared: đủ năm tư thế, ĐÚNG thứ tự, đúng số khung", () => {
-    const shared = AVATAR_ANIMS.filter((a) => a.state.startsWith("cast_"));
+    // năm hàng bậc thường: `cast_<tư thế>`; năm hàng bậc cao (`cast_<tư thế>_cao`, mục 108.3) CHƯA có trong tờ bản 1 nên không so ở đây
+    const shared = AVATAR_ANIMS.filter(
+      (a) => a.state.startsWith("cast_") && !a.state.endsWith("_cao"),
+    );
     expect(CAST_ROWS).toEqual(shared.map((a) => a.state));
     for (const a of shared) expect(SHEET_ANIMS[a.state], a.state).toBe(a.frames);
   });

@@ -49,6 +49,7 @@ import {
   approachFailMessage,
   approachLoopSummary,
   approachPortal,
+  patrolLeg,
   buildBotKit,
   huntTrailSummary,
   decideFleeState,
@@ -1913,6 +1914,26 @@ describe("quest-walk: hết tiến thì thôi né quái (#2778)", () => {
     });
     expect(r.trace).toContain("lượt 2 (đi thẳng): ");
     expect(r.arrived).toBe(true);
+  }, 20_000);
+
+  it("tuần tra săn: quái chắn đường thì lượt hết giờ tắt né quái, lượt sau tới điểm tuần tra (#2778)", async () => {
+    const room = fakeRoom(8, true);
+    const nav = { avoid: true };
+    const me = () => room.state.players.get("a")!;
+    const left = () => Math.hypot(me().x - portal.x, me().y - portal.y);
+    await patrolLeg(room, portal, DEFAULT_MAP_ID, nav, { waitMs: 2500 });
+    expect(nav.avoid).toBe(false);
+    expect(left()).toBeGreaterThan(200);
+    await patrolLeg(room, portal, DEFAULT_MAP_ID, nav, { waitMs: 8000 });
+    expect(left()).toBeLessThanOrEqual(48);
+  }, 20_000);
+
+  it("tuần tra săn: lượt có tiến, hoặc bị ngắt giữa chừng, thì vẫn né quái (ca âm)", async () => {
+    const nav = { avoid: true };
+    await patrolLeg(fakeRoom(8, false), portal, DEFAULT_MAP_ID, nav, { waitMs: 2500 });
+    expect(nav.avoid).toBe(true);
+    await patrolLeg(fakeRoom(8, true), portal, DEFAULT_MAP_ID, nav, { abortIf: () => true });
+    expect(nav.avoid).toBe(true);
   }, 20_000);
 
   it("lượt chưa tới nhưng CÓ tiến thì vẫn né quái (ca âm)", async () => {

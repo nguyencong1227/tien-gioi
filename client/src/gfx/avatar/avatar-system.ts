@@ -128,7 +128,7 @@ export class AvatarSystem {
     const b = AVATAR_TIER_BUDGET[o.tier];
     this.controller = new AvatarController({
       scene: o.scene,
-      assets: (k) => this.store.assets(k),
+      assets: (k, st) => this.store.assets(k, st),
       cell: { w: AVATAR_FRAME.w, h: AVATAR_FRAME.h },
       pageW: AVATAR_FRAME.w * AVATAR_PAGE_COLS,
       pageH: AVATAR_FRAME.h * AVATAR_PAGE_LINES,

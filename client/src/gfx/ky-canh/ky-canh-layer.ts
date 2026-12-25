@@ -33,6 +33,8 @@ export interface KyCanhData {
     { neo: readonly [number, number]; o: [number, number, number, number][] }
   >;
   readonly vat: readonly KyCanhVat[];
+  /** Vùng ô [x0, y0, x1, y1) mà cây cảnh quan phải ẩn khi lớp này hiện (kỳ cảnh tự đặt vật chặn thay). */
+  readonly tia?: readonly [number, number, number, number];
 }
 
 /** Hình vẽ nửa cỡ. */
@@ -87,11 +89,14 @@ export class KyCanhLayer {
   }[] = [];
   private readonly hop = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
 
+  private readonly tia: KyCanhData["tia"];
+
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly key: string,
     data: KyCanhData,
   ) {
+    this.tia = data.tia;
     const tex = scene.textures.get(key);
     for (const [ten, k] of Object.entries(data.khung))
       k.o.forEach((r, i) => {
@@ -119,6 +124,12 @@ export class KyCanhLayer {
       this.hop.x1 = Math.max(this.hop.x1, o.x1 + DEM);
       this.hop.y1 = Math.max(this.hop.y1, o.y1 + DEM);
     }
+  }
+
+  /** Gốc cây ở ô (x, y) có phải ẩn không. */
+  tiaCay(x: number, y: number): boolean {
+    const t = this.tia;
+    return t !== undefined && x >= t[0] && y >= t[1] && x < t[2] && y < t[3];
   }
 
   get count(): number {
