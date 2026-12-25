@@ -149,7 +149,7 @@ import {
   privateTilesetUrl,
   tilesetKeyFor,
 } from "../gfx/private-tileset";
-import { groundHalf, groundIdOf, groundWanted, wavesWanted } from "../gfx/ground/ground-gate";
+import { groundHalf, groundWanted, wavesWanted } from "../gfx/ground/ground-gate";
 import type { GroundLayer } from "../gfx/ground/ground-layer";
 import { CritterHost } from "../gfx/critters/critter-gate";
 import { WeatherArt } from "../gfx/weather-art/weather-gate";
@@ -1719,7 +1719,7 @@ export class WorldScene extends Phaser.Scene {
           .setDepth(s.y),
       );
     }
-    this.startGround(groundIdOf(id, mapArtId(id)));
+    this.startGround(mapArtId(id));
     this.buildOccluders();
     this.startScenery();
     return true;

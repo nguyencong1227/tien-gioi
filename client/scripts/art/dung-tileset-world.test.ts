@@ -126,7 +126,7 @@ describe.skipIf(!can)("dung-tileset-world.py: dựng thật + tự kiểm", () =
       // tờ cảnh quan tự làm (mục 84, #2141; `with_canh_quan`): bản đồ có `docs/art/tu-lam/canh-quan/to-<id>.json` thì ảnh cao thêm ĐÚNG chiều cao tờ (THIET_KE_CANH_DA_DANG mục 6.2: <= 1008, +~60 KB PNG)
       const to = path.join(here, `../../../docs/art/tu-lam/canh-quan/to-${id}.json`);
       const toH = fs.existsSync(to)
-        ? (JSON.parse(fs.readFileSync(to, "utf8")) as { h: number }).h
+        ? (JSON.parse(fs.readFileSync(to, "utf8")) as { dai: { tu: number } }).dai.tu
         : 0;
       expect(b.readUInt32BE(20), `${id} cao`).toBe(504 + toH); // 2 + 28*16 + 27*2
       expect(504 + toH, `${id} trần ảnh`).toBeLessThanOrEqual(1008);

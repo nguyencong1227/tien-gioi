@@ -35,19 +35,3 @@ export function wavesWanted(search: string, q: { tier: Tier; reducedMotion: bool
   }
   return wavesOn;
 }
-
-/**
- * Bí cảnh (`kind: "dungeon"`) không có gói hình riêng (#2885): khi vẽ nền tự nhiên thì mượn cây / đá / ô nền của vùng này, bảng màu nền vẫn là của bí cảnh.
- * Chưa duyệt thì KHÔNG mượn gì: bí cảnh giữ nguyên lớp ô cũ.
- */
-const DUNGEON_ART: Readonly<Record<string, string>> = { bi_canh_linh_hu: "trieu_khu" };
-
-export const dungeonMapArt = (
-  mapId: string,
-  search: string = typeof location === "undefined" ? "" : location.search,
-): string | undefined =>
-  Object.hasOwn(DUNGEON_ART, mapId) && groundWanted(search, mapId) ? DUNGEON_ART[mapId] : undefined;
-
-/** Khoá bảng màu nền của bản đồ `mapId` đang lấy hình của `artId`: bí cảnh có bảng riêng, đấu trường dùng bảng của vùng gốc. */
-export const groundIdOf = (mapId: string, artId: string): string =>
-  Object.hasOwn(DUNGEON_ART, mapId) ? mapId : artId;
