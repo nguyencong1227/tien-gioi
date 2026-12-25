@@ -2,6 +2,8 @@
  * Độ sâu của ĐỒ RƠI (#2777). Đồ rơi xếp lớp theo `y` nên rơi ngay sau gốc cây / đá là khuất cả hình lẫn tên: 5-13 % số ô đi được ở 15 bản đồ. Bộ mờ (`occlusion.ts`) không lo ca này
  * (chỉ vật cao >= 3 ô, và không theo dõi đồ rơi), nên món bị che được nâng lên NGAY TRÊN vật che nó; món ở chỗ trống giữ độ sâu cũ.
  * Thuần, không Phaser: cây đứng yên nên cảnh chỉ tính một lần cho mỗi món (tính lại khi đồ dời chỗ hoặc bộ cây đổi).
+ *
+ * QUÁI (#2938): trùm và quái đang gồng đòn cũng không được khuất sau cây (`unit`); quái di chuyển nên tính mỗi khung, nhưng chỉ cho các con đó.
  */
 import { OccluderGrid, type Occluder } from "./occlusion";
 
@@ -9,6 +11,15 @@ import { OccluderGrid, type Occluder } from "./occlusion";
 const NUA_RONG = 11;
 const TREN = 14;
 const DUOI = 13;
+/** Phần dưới chân quái (px) còn coi là hình của nó. */
+const DUOI_QUAI = 4;
+/** `warn` không mang id quái: con đứng cách gốc vùng báo trong chừng này (px, mỗi trục) là con đang gồng (nó đứng yên lúc gồng, chỉ lệch tối đa một nhịp đồng bộ). */
+export const GOC_BAO_DON = 16;
+
+/** Quái ở (`qx`, `qy`) có phải nguồn của vùng báo gốc (`x`, `y`) không. */
+export function laNguonBaoDon(qx: number, qy: number, x: number, y: number): boolean {
+  return Math.abs(qx - x) <= GOC_BAO_DON && Math.abs(qy - y) <= GOC_BAO_DON;
+}
 
 export class LootDepth {
   private readonly grid: OccluderGrid;
@@ -24,11 +35,16 @@ export class LootDepth {
 
   /** Độ sâu cho món đồ ở (`x`, `y`): `y - 2` như thường, hoặc trên vật che đứng TRƯỚC nhất của nó. */
   at(x: number, y: number): number {
-    const x0 = x - NUA_RONG;
-    const x1 = x + NUA_RONG;
-    const y0 = y - TREN;
-    const y1 = y + DUOI;
-    let z = y - 2;
+    return this.tren(y - 2, x - NUA_RONG, y - TREN, x + NUA_RONG, y + DUOI);
+  }
+
+  /** Độ sâu cho quái cần thấy, chân ở (`x`, `y`), hình rộng `2 * nuaRong`, cao `cao` phía trên chân: `y` như thường, hoặc trên vật che nó (#2938). */
+  unit(x: number, y: number, nuaRong: number, cao: number): number {
+    return this.tren(y, x - nuaRong, y - cao, x + nuaRong, y + DUOI_QUAI);
+  }
+
+  /** `z`, hoặc ngay trên vật che đứng trước nhất trong số các vật che chạm hộp (`x0`, `y0`)-(`x1`, `y1`). Không cấp phát. */
+  private tren(z: number, x0: number, y0: number, x1: number, y1: number): number {
     const n = this.grid.query(x0, y0, x1, y1, this.cand);
     for (let i = 0; i < n; i++) {
       // Hộp ĐẦY ĐỦ của vật che, không thu hai bên như `occludes`: nâng thừa ở góc trống của tán không hại gì

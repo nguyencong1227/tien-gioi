@@ -15,6 +15,7 @@
     "check:pwa": "node scripts/check-pwa.mjs",
     "check:credits": "node scripts/check-credits.mjs",
     "check:hu-fx": "node scripts/check-hu-fx.mjs",
+    "check:quai-cay": "node scripts/check-quai-cay.mjs",
     "perf:mobile": "node scripts/measure-mobile-perf.mjs",
     "perf:4g": "node scripts/measure-4g.mjs",
     "preview": "vite preview --host",
