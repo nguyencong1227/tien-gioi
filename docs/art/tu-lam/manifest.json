@@ -2218,6 +2218,96 @@
         }
       ]
     },
+    "HU-94": {
+      "doi_tuong": "Âm Hàn Quyết (Băng, self)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-94/T.png",
+          "chu_thich": "Âm Hàn Quyết (Băng, self): VẼ RIÊNG: đôi cá băng một trắng một chàm đuổi nhau bơi vòng quanh người từ chân lên, mặt nước dưới chân kết sương",
+          "co_goc": [108, 128],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HU-95": {
+      "doi_tuong": "Ngự Phong Quyết (Phong, self)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-95/T.png",
+          "chu_thich": "Ngự Phong Quyết (Phong, self): VẼ RIÊNG: chiếc lá lớn theo gió lượn tới đỡ dưới gót rồi nâng lên, gió cuộn vòng đẩy lưng, lá rã thành đàn lá con",
+          "co_goc": [128, 120],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HU-96": {
+      "doi_tuong": "Phong Nguyệt Quyết (Phong, self)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-96/T.png",
+          "chu_thich": "Phong Nguyệt Quyết (Phong, self): VẼ RIÊNG: vầng trăng tròn dần sau lưng, bình rượu men ngọc nghiêng rót ánh trăng xuống chân, hoa mai theo gió",
+          "co_goc": [116, 132],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HU-97": {
+      "doi_tuong": "Băng Cơ Hộ Thể (Băng, self)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-97/T.png",
+          "chu_thich": "Băng Cơ Hộ Thể (Băng, self): VẼ RIÊNG: ngọn lửa giữa ngực lụi thành khói, da băng ghép mảnh phủ từ ngực ra; kiếm chém trượt, lưỡi kiếm đóng sương",
+          "co_goc": [116, 116],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HU-98": {
+      "doi_tuong": "Hàn Phách Tỏa Âm (Băng, cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-98/T.png",
+          "chu_thich": "Hàn Phách Tỏa Âm (Băng, cone): VẼ RIÊNG: ma niệm hai sừng cháy trong tay, nổ thành trận sương âm cuộn đầu toả quạt, mặt sương cắm tua tủa mũi băng",
+          "co_goc": [104, 168],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HU-99": {
+      "doi_tuong": "Hàn Tỏa Câu Hồn (Băng, cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-99/T.png",
+          "chu_thich": "Hàn Tỏa Câu Hồn (Băng, cone): VẼ RIÊNG: xích băng có móc phóng ra quấn ba vòng rồi siết, kẻ trúng xanh cứng môi tím, hồn bị móc lìa khỏi xác",
+          "co_goc": [116, 124],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "KK-01": {
       "doi_tuong": "Kiếm khí (đòn Ngự Kiếm cơ bản)",
       "hien_tai": {
