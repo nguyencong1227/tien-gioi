@@ -108,6 +108,7 @@ export const OUTFITS_TP14 = {
       const CUA = [
         "ss.s.....s.ss",
         "ss.s.....s.ss",
+        "ss.s.....s.ss",
         "sssS.....sssS",
         ".sS..w.w..sS.",
         ".sS..k.k..sS.",
@@ -265,7 +266,7 @@ export const MU_TP14_MAU = {
 };
 
 /** Đóng hình ký tự giữa nền áo choàng: `nen(x, y)` trả [dải màu, sắc] của nền. */
-const tranh = (hinh, dx, tren, nen) =>
+export const tranh = (hinh, dx, tren, nen) =>
   function ve(L, S, J, { rows, vai, day }) {
     const cx = Math.round(vai.x) - (J.dir === "right" ? 5 : 0);
     const y0 = Math.round(vai.y) + 3;

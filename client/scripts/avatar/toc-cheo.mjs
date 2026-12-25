@@ -78,17 +78,17 @@ function tachBang(G, T, R, m) {
   if (rong < R * 1.7 || cao > R * 0.6) return [m];
   return [B, m.filter((p) => !la(p))];
 }
-/** Nửa phía `s` (tính từ cột giữa `c`) của mảng `m` ngắn còn `BOP_XA`: lấy mẫu ngược từng cột nên không thủng lỗ. */
+/** Nửa phía `s` (tính từ cột giữa `c`) của mảng `m` ngắn còn `BOP_XA`: lấy mẫu ngược từng cột nên không thủng lỗ. Kiểu có nhiều thanh mảnh (kiếm, tinh thể) khai `bop_xa` lớn hơn để thanh xa không co mất lõi. */
 export const BOP_XA = 0.6;
-function bopXa(m, c, s) {
+function bopXa(m, c, s, ti = BOP_XA) {
   const o = new Map(m.map((p) => [p[1] * 1000 + p[0], p[2]]));
   const ra = m.filter(([x]) => (x + 0.5 - c) * s <= 0);
   const xa = Math.max(...m.map(([x]) => (x + 0.5 - c) * s));
   for (const y of new Set(m.map((p) => p[1])))
-    for (let e = 0; e <= xa * BOP_XA; e++) {
+    for (let e = 0; e <= xa * ti; e++) {
       const x = s > 0 ? Math.ceil(c - 0.5 + 1e-6) + e : Math.floor(c - 0.5 - 1e-6) - e;
       const e0 = (x + 0.5 - c) * s;
-      const i = o.get(y * 1000 + Math.floor(c + (s * e0) / BOP_XA));
+      const i = o.get(y * 1000 + Math.floor(c + (s * e0) / ti));
       if (i !== undefined) ra.push([x, y, i]);
     }
   return ra;
@@ -100,7 +100,7 @@ function phu(L, G, m, d0) {
 }
 
 /** Chiếu mọi mảng của `G` (vẽ kiểu nhìn thẳng / sau lưng) sang góc chéo, đặt lên `L`. `lop`: "truoc" | "sau" (sau gáy khi nhìn chéo trước) | "lung" (chéo sau). */
-function chieu(L, G, T, R, lop, d0 = 0) {
+function chieu(L, G, T, R, lop, d0 = 0, ti = BOP_XA) {
   const truoc = lop !== "lung";
   const gan = truoc ? -1 : 1;
   let mang = tachMang(G);
@@ -150,7 +150,7 @@ function chieu(L, G, T, R, lop, d0 = 0) {
     else x = w * 0.62 - 0.35;
     const dx = Math.round((x - w) * R);
     // mảng rộng nằm giữa (quạt, nơ, ván miện; trừ khăn, tóc rủ dưới gáy): nửa bên XA ngắn lại, nửa gần giữ nguyên, để đầu không phẳng như nhìn thẳng
-    const bop = Math.abs(u) < 0.3 && o.rong > 1.9 && v < 0.6 ? bopXa(m, T.ox + u * R, -gan) : m;
+    const bop = Math.abs(u) < 0.3 && o.rong > 1.9 && v < 0.6 ? bopXa(m, T.ox + u * R, -gan, ti) : m;
     for (const [px, y, i] of bop) {
       const nx = (lat ? 2 * T.ox - 1 - px : px) + dx;
       const h = headHalf(R, y + 0.5 - T.oy);
@@ -206,7 +206,7 @@ export function tocSauCheoMa(S, dir, ma = 1) {
   const goc = len ? "up" : "down";
   if (!D.troc) phuSau(G, T, R, goc, D, 0);
   D.sau?.(butToc(G, T, R, { bau, lon, lua }), goc, 0);
-  chieu(L, G, T, R, len ? "lung" : "sau", 0.05);
+  chieu(L, G, T, R, len ? "lung" : "sau", 0.05, D.bop_xa);
   if (D.nhuom) nhuomDuoi(L, T, R, D.nhuom);
   return D.troc ? L : L.finish();
 }
@@ -262,7 +262,7 @@ export function tocTruocCheoMa(S, dir, ma = 1) {
   const G = new Layer(T.w, T.h);
   if (!D.troc) dinh(G, T, R, "down", D);
   D.truoc?.(butToc(G, T, R, { bau, lon, lua }), "down");
-  chieu(L, G, T, R, "truoc", 0.05);
+  chieu(L, G, T, R, "truoc", 0.05, D.bop_xa);
   if (D.nhuom) nhuomDuoi(L, T, R, D.nhuom);
   return D.troc ? L : L.finish();
 }

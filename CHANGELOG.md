@@ -108,6 +108,7 @@
 - Trang phục đợt mười ba **chờ duyệt**, chưa vào gói game (#2831): y phục YP-67..70 (lò đan, liễu én, sứa, sóc), mũ MU-43..45 (rùa con, dâu tây, chim cánh cụt), áo choàng AC-27..28 (núi lửa, thiên nga); tất cả vẽ bằng mã, đủ góc chéo.
 - Trang phục đợt mười bốn **chờ duyệt**, chưa vào gói game (#2831): y phục YP-71..74 (lầu các, thỏ trăng, cua, voi trắng), mũ MU-46..48 (ong mật, bánh kem, cú mèo), áo choàng AC-29..30 (mặt quỷ, quạt xếp); vẽ lại kính đen MAT-71 cho ra kính.
 - **Ngoại hình lô mười lăm, chờ duyệt (I, #2830; người chơi CHƯA thấy đổi):** bốn kiểu tóc (sừng trâu, ba kiếm, băng tinh, xiên bánh trôi), bốn mặt (kinh ngạc, râu bạc, khóc ròng, mặt nạ dưỡng da), bốn phụ kiện (rồng con, vòng lửa, rương báu, bong bóng), bốn vũ khí (búa gỗ, cà rốt, trống bỏi, kẹo bông). Thẻ `TOC-77..80`, `MAT-75..78`, `PK-59..62`, `VK-64..67`.
+- Trang phục đợt mười lăm **chờ duyệt**, chưa vào gói game (#2831): y phục YP-75..78 (sư tử, dưa hấu, ếch, cáo), mũ MU-49..51 (vịt vàng, heo hồng, cá sấu), áo choàng AC-31..32 (đầu lâu, mèo trên trăng).
 - **Sáu thẻ đợt mười ba vẽ lại cho rõ hơn, chờ duyệt (I, #2830; người chơi CHƯA thấy đổi):** `TOC-71` thành chim phượng có đầu, mào và đuôi lông dài; `MAT-67` mặt nạ thép viền vàng, không còn giống râu; `VK-59` cưa cá mập ba răng to ở một mép. Cùng lượt: `AC-27` núi lửa nổi rõ trên trời chiều (trước giống đống lửa trại), `YP-68` nâng con én lên cao, `MU-43` thêm mõm rùa.
 
 ## [0.7.3] — 25/12/2026: cảnh quan và địa hình tự nhiên cho mọi bản đồ, hình chiêu vẽ riêng, Tiệm Phục Sức

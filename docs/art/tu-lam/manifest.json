@@ -35656,6 +35656,141 @@
           "ngay": "2026-12-26"
         }
       ]
+    },
+    "YP-75": {
+      "doi_tuong": "Y phục: Kim sư bào (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-75/T.png",
+          "chu_thich": "đầu sư tử vàng bờm nâu đỏ xoè tròn giữa vạt. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-76": {
+      "doi_tuong": "Y phục: Dưa hấu hạ sam (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-76/T.png",
+          "chu_thich": "miếng dưa hấu: ruột đỏ hạt đen, cùi trắng, vỏ xanh sọc ở gấu. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-77": {
+      "doi_tuong": "Y phục: Thanh oa bào (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-77/T.png",
+          "chu_thich": "ếch xanh mắt lồi ngồi trên lá sen. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-78": {
+      "doi_tuong": "Y phục: Linh hồ dạ y (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-78/T.png",
+          "chu_thich": "đầu cáo cam má trắng, tai nhọn, nền rừng đêm. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-49": {
+      "doi_tuong": "Mũ: Mũ vịt vàng (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-49/T.png",
+          "chu_thich": "vịt vàng: đầu tròn, mỏ cam bẹt, chỏm lông vểnh. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-50": {
+      "doi_tuong": "Mũ: Mũ heo hồng (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-50/T.png",
+          "chu_thich": "heo hồng: hai tai cụp, mũi to hai lỗ. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-51": {
+      "doi_tuong": "Mũ: Mũ cá sấu (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-51/T.png",
+          "chu_thich": "cá sấu: mắt lồi trên đỉnh, hàm răng trắng nhọn ngang trán. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "AC-31": {
+      "doi_tuong": "Áo choàng: Khô lâu phi phong (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-31/T.png",
+          "chu_thich": "đầu lâu trắng lớn trên nền đen, gấu viền đỏ. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "AC-32": {
+      "doi_tuong": "Áo choàng: Nguyệt miêu phi phong (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-32/T.png",
+          "chu_thich": "mèo đen ngồi trên trăng khuyết vàng, nền trời đêm có sao. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
     }
   }
 }
