@@ -23,7 +23,7 @@
 ## Cây
 | id | Tên | Dáng | Chân | Cao | Chặn | Biến thể | Mật độ | Mọc ở | Ưu tiên | Ghi chú |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `u_hon_dien.cay.cay_kho_cat_vang` | Cây khô cát vàng | kho | 1x1 | 3 | co | 3: vàng đồng, nâu cháy nắng, xám bạc | day | co | 1 | Thân vặn thừng, cành ngang gấp khuỷu, gốc vùi cát: cây nền của vùng, đứng thưa mà đều giữa đụn cát, vàng ấm hơn mọi cây khô ở vùng trước. |
+| `u_hon_dien.cay.cay_kho_cat_vang` | Cây khô cát vàng | kho | 1x1 | 2 | co | 3: vàng đồng, nâu cháy nắng, xám bạc | day | co | 1 | Thân vặn thừng thấp, một hai cành gấp khuỷu, gốc vùi cát: cây nền của vùng, thấp và hở để rừng dày vẫn thấy mặt cát, vàng ấm hơn mọi cây khô ở vùng trước. |
 | `u_hon_dien.cay.keo_gai_tan_det` | Keo gai tán dẹt | vua | 1x1 | 2 | co | 2: xanh xám, vàng úa | vua | co | 1 | Thân xoè nan quạt đỡ tán mỏng dẹt như mặt bàn, gai nhạt dưới mép: cái bóng tròn đậm giữa cát, nhìn từ xa là nhận ra cây của sa mạc. |
 | `u_hon_dien.cay.co_thu_hoa_da` | Cổ thụ hóa đá | co_thu | 2x2 | 4 | co | 2: vàng đá, nâu đen | hiem | co | 1 | Thân cổ thụ hóa đá gãy cụt lộ vòng tuổi, khe nứt lấp lánh tinh thể chàm: tàn tích của rừng xưa trước khi cát phủ tới. |
 | `u_hon_dien.cay.lieu_muoi_oc_dao` | Liễu muối ốc đảo | lieu | 1x1 | 3 | co | 2: lục sẫm, xám lục | vua | ven_nuoc | 2 | Cành mảnh rủ lá nhỏ như vảy, đầu cành phủ muối trắng chạm mặt nước: chỉ mọc sát ốc đảo, màu lục duy nhất của rừng cây. |
