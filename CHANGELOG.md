@@ -78,6 +78,7 @@
 - **Trang phục đợt chín, chờ duyệt (I, #2831; người chơi CHƯA thấy đổi):** bốn y phục (giáp tiền đồng, đêm hoa đăng, hạc trắng, tơ nhện), ba mũ (nón quai thao, thuyền giấy, tổ chim non), hai áo choàng (trăng máu và sói, cực quang); thẻ `YP-51..54`, `MU-31..33`, `AC-19..20`. Mũ nấm `MU-28` đổi thành mũ bí vàng vì trùng ý mũ `MU-22`.
 - **Ngoại hình lô mười, chờ duyệt (I, #2830; người chơi CHƯA thấy đổi):** bốn kiểu tóc (búi trụ quấn dây, tóc nhuộm đuôi, hai búi bọc túi vải, búi hình trái tim), bốn khuôn mặt (quầng mắt thức đêm, mặt nạ dạ hội, nháy mắt, mày đóng sương), bốn phụ kiện (đài sen dưới chân, đuôi công xoè, gấu trúc con, sứa sáng), bốn ngoại hình vũ khí (kẹo hồ lô, quạt lá chuối, bảo tháp, cuốc hái thuốc); có sẵn góc chéo. Thẻ `TOC-57..60`, `MAT-55..58`, `PK-39..42`, `VK-44..47`.
 - **Trang phục đợt mười, chờ duyệt (I, #2831; người chơi CHƯA thấy đổi):** bốn y phục (tổ ong mật chảy, hướng dương, giáp đồng mặt thú, rừng đêm đom đóm), ba mũ (đầu lân, vỏ ốc biển, lồng đèn), hai áo choàng (ba phi kiếm, kính lưu ly); có sẵn góc chéo. Thẻ `YP-55..58`, `MU-34..36`, `AC-21..22`.
+- **Sửa sáu món chờ duyệt theo góp ý (I, #2830, #2831; người chơi CHƯA thấy đổi):** mũ thuyền giấy hết giống vương miện, sói trên áo choàng trăng máu to và không bị tóc che, búi trái tim rõ hình, quầng mắt đậm hơn, chuôi kiếm cài tóc lộ rõ, thương dài thêm phần cán sau tay (`MU-32`, `AC-19`, `TOC-60`, `MAT-55`, `TOC-53`, `VK-41`).
 
 ## [0.7.3] — 25/12/2026: cảnh quan và địa hình tự nhiên cho mọi bản đồ, hình chiêu vẽ riêng, Tiệm Phục Sức
 
