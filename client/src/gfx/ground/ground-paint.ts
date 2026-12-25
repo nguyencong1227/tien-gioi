@@ -482,8 +482,9 @@ export class GroundPainter {
             else mix(cGd, Math.min(0.7, -t * 0.72));
             mix(cGa, smooth(0.05, 0.75, mid * 0.7 - big * 0.55 + small * 0.2) * 0.55);
             const e = f1 * 0.6 + f2 * 0.6;
-            if (e > 0) mix(cGl, e * 0.2);
-            else mix(cGd, -e * 0.3);
+            const grain = top === "tro" ? 0.5 : 1;
+            if (e > 0) mix(cGl, e * 0.2 * grain);
+            else mix(cGd, -e * 0.3 * grain);
             if (top !== "co") this.topping(top, X, Y, L, f1, f2, mix, cGd, cGl);
             // cỏ thưa dần: lộ đất / cát theo hạt nhiễu khi gần mép
             if (near !== Mat.Grass && m < 0.62) {
@@ -581,7 +582,9 @@ export class GroundPainter {
       const len = top === "tuyet" ? 0.115 : 0.3;
       const w = (Y + X * 0.22 + mid * 34 + L[2]! * 20 + small * 3) * len;
       const s = Math.sin(w);
-      const amp = clamp01(0.35 + L[3]! * 0.9 + mid * 0.3);
+      let amp = clamp01(0.35 + L[3]! * 0.9 + mid * 0.3);
+      // cát: gợn nhỏ hiện thành từng đám giữa mặt cát phẳng, mờ hơn tuyết
+      if (top === "cat") amp *= clamp01(0.25 + L[2]! * 1.1 + small * 0.7) * 0.8;
       if (s > 0.55) mix(light, (s - 0.55) * 1.5 * amp);
       else if (s < -0.35) mix(dark, (-s - 0.35) * 0.55 * amp);
       if (top === "tuyet" && f1 > 0.66 && f2 > 0.62) mix(light, 0.9); // tinh thể lấp lánh
@@ -590,8 +593,12 @@ export class GroundPainter {
       if (q.edge < 0.5 + f2 * 0.4 && mid + small * 0.4 > -0.25) mix(dark, 0.75);
       else if (q.edge < 1.3 && q.lit) mix(light, 0.22);
     } else {
-      if (f1 > 0.5) mix(light, 0.4);
-      else if (f1 < -0.5) mix(dark, 0.45);
+      // tro: vệt tro dạt mềm theo gió, lấm tấm vụn sắt thưa, chỗ cháy sẫm
+      const drift = Math.sin((Y * 0.8 - X * 0.35 + mid * 40 + small * 8) * 0.11);
+      if (drift > 0.3) mix(light, (drift - 0.3) * 0.34 * clamp01(0.5 + L[2]!));
+      mix(dark, smooth(0.15, 0.8, -mid * 0.8 + small * 0.3) * 0.4);
+      if (f1 < -0.72 && f2 < 0) mix(dark, 0.55);
+      else if (f1 > 0.8 && f2 > 0.3) mix(light, 0.7);
     }
   }
 
