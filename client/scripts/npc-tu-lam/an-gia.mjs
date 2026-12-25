@@ -4,7 +4,9 @@
 // `muon` = id của NPC mà game đang mượn hình. Khung 36x42, mọi nét đặc nằm trong x 2..33, y 2..39.
 import { NPC_BEN_DO } from "./ben-do.mjs";
 import { canhTay, diem, lech } from "./dong-tac-npc.mjs";
+import { NPC_KIEM_TRACH } from "./kiem-trach.mjs";
 import { tayPhai, theo } from "./uy-van.mjs";
+import { NPC_YEU_TOC } from "./yeu-toc.mjs";
 
 const VANG = 0xc9a24a;
 const GO = 0x5c3d24;
@@ -665,4 +667,6 @@ export const NPC_CHO_DUYET = {
   },
   // NPC-37..46: `ben-do.mjs`
   ...NPC_BEN_DO,
+  ...NPC_KIEM_TRACH,
+  ...NPC_YEU_TOC,
 };

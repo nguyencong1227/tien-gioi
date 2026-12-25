@@ -14,6 +14,8 @@ export interface FxPoint {
   priority: FxPriority;
   /** Trễ so với lúc ra đòn (ms), để hạt đi cùng ảnh kiếm khí đang bay. */
   delayMs: number;
+  /** Hệ số cỡ hạt (thang hào nhoáng, #2842); thiếu = 1. */
+  scale?: number;
 }
 
 /** Khoảng cách tối đa giữa hai điểm phát dọc đường kiếm khí (px) và số điểm tối đa (giữ chi phí cố định, kể cả khi tầm xa). */
