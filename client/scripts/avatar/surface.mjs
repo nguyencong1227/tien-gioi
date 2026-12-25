@@ -108,6 +108,36 @@ export class Surface {
       chunk("IEND", Buffer.alloc(0)),
     ]);
   }
+  /** PNG bảng màu 8 bit (không mất nét, nhẹ hơn RGBA khoảng 30 %); quá 256 màu thì trả về bản RGBA. Điểm trong suốt gộp về chỉ mục 0. */
+  toPNGBang() {
+    const px = new Uint32Array(this.data.buffer, this.data.byteOffset, this.w * this.h);
+    const so = new Map([[0, 0]]);
+    const raw = Buffer.alloc((this.w + 1) * this.h);
+    for (let y = 0, i = 0; y < this.h; y++)
+      for (let x = 0; x < this.w; x++, i++) {
+        const c = this.data[i * 4 + 3] ? px[i] : 0;
+        let k = so.get(c);
+        if (k === undefined) {
+          if (so.size === 256) return this.toPNG();
+          so.set(c, (k = so.size));
+        }
+        raw[y * (this.w + 1) + 1 + x] = k;
+      }
+    const mau = Buffer.from(Uint32Array.from(so.keys()).buffer);
+    const ihdr = Buffer.alloc(13);
+    ihdr.writeUInt32BE(this.w, 0);
+    ihdr.writeUInt32BE(this.h, 4);
+    ihdr[8] = 8;
+    ihdr[9] = 3;
+    return Buffer.concat([
+      Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+      chunk("IHDR", ihdr),
+      chunk("PLTE", Buffer.from(mau.filter((_, i) => i % 4 !== 3))),
+      chunk("tRNS", Buffer.from(mau.filter((_, i) => i % 4 === 3))),
+      chunk("IDAT", zlib.deflateSync(raw, { level: 9 })),
+      chunk("IEND", Buffer.alloc(0)),
+    ]);
+  }
 }
 
 /** Giải mã PNG RGBA, RGB hoặc BẢNG MÀU 8 bit không xen kẽ (atlas của repo là RGBA, ảnh chụp của Chrome là RGB: alpha 255, ảnh ô của bản đồ vẽ riêng là bảng màu). */

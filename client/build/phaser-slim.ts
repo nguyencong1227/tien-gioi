@@ -11,7 +11,7 @@ export const PHASER_FLAGS: Readonly<Record<string, boolean>> = {
   CANVAS_RENDERER: true,
   WEBGL_RENDERER: true,
   WEBGL_DEBUG: false,
-  FEATURE_SOUND: true,
+  FEATURE_SOUND: false, // game dùng bộ âm thanh riêng (`src/audio.ts`), không dùng của Phaser (#3030)
   PLUGIN_CAMERA3D: false,
   PLUGIN_FBINSTANT: false,
 };

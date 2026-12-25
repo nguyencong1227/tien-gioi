@@ -1073,6 +1073,7 @@ async function start(room: Room, mapId: string) {
     render: { batchSize: 8192 },
     scale: { mode: Phaser.Scale.NONE, width: size0.width, height: size0.height, zoom: 1 / rs0 },
     input: { activePointers: 3 },
+    audio: { noAudio: true }, // âm thanh do `audio.ts` lo; bản build còn bỏ hẳn bộ Sound của Phaser (`build/phaser-slim.ts`)
     // Tiết kiệm pin = ~30 FPS: ngưỡng 31 (ngưỡng 30 ra ~21 FPS ở 60 Hz: đo thật), đổi được lúc chạy bởi attachScale
     fps: { limit: fpsLimitFor(q0.targetFps) },
     scene: [activeScene],
