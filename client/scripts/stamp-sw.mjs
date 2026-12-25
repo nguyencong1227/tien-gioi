@@ -53,6 +53,8 @@ export function buildPrecacheUrls(distDir, allFiles) {
       // (67 tệp ~ 375 KB và còn tăng khi I thêm áo / kiếm). Vẫn chạy được: tệp không precache đi qua đường fetch của `sw.js` (lấy mạng, lưu cache lúc dùng).
       !rel.startsWith("/assets/avatar/") &&
       !rel.startsWith("/assets/avatar-fx/") &&
+      !rel.startsWith("/assets/avatar-v2-fx/") &&
+      !rel.startsWith("/assets/avatar-v2/") && // gói hình phiên bản 2 (#2985): tải lười theo món và nhóm động tác
       // Hình chiêu HU-01..93 (#2869 L1): 93 tờ ~2 MB, tải LƯỜI theo chiêu đang dùng / đang thấy (kho LRU theo bậc đồ hoạ), không bao giờ precache cả bộ
       !rel.startsWith("/assets/fx-hu/") &&
       !rel.startsWith("/assets/fx-bac/") && // hoa văn trận (#2842): chỉ bậc Cao, tải theo hệ

@@ -94,9 +94,13 @@ describe("đòn quái thường: dữ liệu (#2942)", () => {
       fs.writeFileSync(MON_FX_MAPS_FILE, `${JSON.stringify(want, null, 2)}\n`);
     expect(JSON.parse(fs.readFileSync(MON_FX_MAPS_FILE, "utf8"))).toEqual(want);
     expect(Math.max(...Object.values(want))).toBeLessThanOrEqual(MON_FX_CAP);
-    // `check:budget` có cộng chúng (Uy Vân chỉ có đòn quái), và không đếm lần nữa ở phần tĩnh
+    // `check:budget` có cộng chúng (Uy Vân: đòn quái + tờ kỳ cảnh), và không đếm lần nữa ở phần tĩnh
     const assets = path.join(ROOT, "client/public/assets");
-    const b = want.uy_van!;
+    const ky = JSON.parse(fs.readFileSync(path.join(assets, "ky-canh/uy_van.json"), "utf8")) as {
+      w: number;
+      h: number;
+    };
+    const b = want.uy_van! + ky.w * ky.h * 4;
     expect(mapOnlyBytes(assets).uy_van).toEqual({ low: 0, mid: b, high: b, ultra: b });
     const names = calculateStaticTextureMemory(assets).items.map((i) => i.name);
     expect(names.some((n) => n.startsWith(`mon-fx${path.sep}`))).toBe(false);

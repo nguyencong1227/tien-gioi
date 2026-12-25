@@ -107,3 +107,41 @@ export function bakedRowOf8(d: Dir8 | Dir4): { row: BakedRow8; flip: boolean } {
       return { row: d as BakedRow8, flip: false };
   }
 }
+
+/** Hướng chéo (cần hàng `down_right` / `up_right` của gói tám phía)? Bốn hướng cũ và giá trị lạ: không. */
+export const isDiagonal8 = (d: unknown): d is "down_right" | "down_left" | "up_right" | "up_left" =>
+  d === "down_right" || d === "down_left" || d === "up_right" || d === "up_left";
+
+/**
+ * Lùi hướng chéo về bốn phía KHI gói không có hàng chéo (chỉ là chốt chặn phòng thủ của `AvatarSystem.frame`; đường chính của cảnh dùng thẳng `dir4` qua `avatarDirFor`): chéo -> hướng NGANG cùng phía,
+ * hướng khác giữ nguyên. Không đảm bảo trùng `dir4FromAngle` của góc gốc (nửa vùng chéo của nó thuộc hướng dọc).
+ */
+export function dir4Of8(d: Dir8 | Dir4): Dir4 {
+  switch (d) {
+    case "down_right":
+    case "up_right":
+      return "right";
+    case "down_left":
+    case "up_left":
+      return "left";
+    default:
+      return d as Dir4; // down / up / left / right (và giá trị lạ: giữ nguyên, bảng neo không có hàng này thì không có hình)
+  }
+}
+
+/**
+ * Hướng đưa cho hình ghép theo lớp (`AvatarSystem.frame`) ở MỘT khung. Gói có hàng chéo (`diagonals`) thì chọn tám phía có trễ (`dir8FromAngle`, `prev` = hướng tám phía lần trước)
+ * cho mọi trạng thái KHÔNG phải đòn; đòn (`slash` / `cast_*`) giữ bốn phía `dir4` của cảnh vì vệt chiêu chéo (`vet`) chưa nối. Không có hàng chéo thì trả đúng `dir4` như trước
+ * (`dir8` không đổi, `undefined`). Luôn trả `dir8` mới khi có hàng chéo (kể cả lúc đang đánh) để độ trễ không mất.
+ */
+export function avatarDirFor(
+  angle: number,
+  dir4: Dir4,
+  attacking: boolean,
+  diagonals: boolean,
+  prev?: Dir8,
+): { dir: Dir8 | Dir4; dir8: Dir8 | undefined } {
+  if (!diagonals) return { dir: dir4, dir8: undefined };
+  const d8 = dir8FromAngle(angle, prev);
+  return { dir: attacking ? dir4 : d8, dir8: d8 };
+}

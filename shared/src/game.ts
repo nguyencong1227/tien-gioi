@@ -2526,8 +2526,19 @@ export type FxMsg =
       r0?: number;
       ms: number;
     }
-  /** Trùm (mục 42) bắt đầu vận chiêu `ability` (id trong `BossDef.abilities`): thanh máu trùm hiện tên chiêu trong `ms`. (x, y) = chỗ trùm đứng (để `sendNear` chỉ gửi cho người ở gần). Client cũ bỏ qua `fx` lạ. */
-  | { kind: "bossCast"; by: string; x: number; y: number; ability: string; ms: number }
+  /**
+   * Trùm (mục 42) bắt đầu vận chiêu `ability` (id trong `BossDef.abilities`): thanh máu trùm hiện tên chiêu trong `ms`. (x, y) = chỗ trùm đứng (để `sendNear` chỉ gửi cho người ở gần). Client cũ bỏ qua `fx` lạ.
+   * `angle` (rad, đã lượng tử như `Monster.angle`): hướng đòn khoá lúc bắt đầu vận, để xoay hình chiêu (#2987). Máy chủ cũ không gửi: client coi là 0; client cũ bỏ qua trường lạ.
+   */
+  | {
+      kind: "bossCast";
+      by: string;
+      x: number;
+      y: number;
+      ability: string;
+      ms: number;
+      angle?: number;
+    }
   /** Trùm chuyển sang giai đoạn `phase` (chỉ số trong `BossDef.phases`): tiếng gầm, hiệu ứng, cập nhật thanh máu. */
   | { kind: "bossPhase"; by: string; x: number; y: number; phase: number }
   /** Trùm bí cảnh vào cuồng nộ (đánh quá lâu). */

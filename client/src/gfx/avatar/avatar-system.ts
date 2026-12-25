@@ -10,6 +10,7 @@ import {
 } from "@tien-gioi/shared";
 import type { Tier } from "../quality";
 import { registerPerfStat } from "../perf-overlay";
+import type { AvatarAnchors } from "./anchors";
 import { avatarOffsets, type AvatarOffsets } from "./avatar-offsets";
 import { avatarStateFor, avatarStep, type AvatarStep } from "./avatar-state";
 import {
@@ -19,13 +20,32 @@ import {
   type AvatarUser,
 } from "./avatar-controller";
 import {
+  AVATAR_STORE_CAP_MB,
   AvatarLayerStore,
   decodePngUrl,
   fetchJsonUrl,
   type LayerStoreOptions,
+  type LayerStoreStats,
 } from "./layer-store";
-import { AVATAR_ART_L0, robeBacOf, robeDefaults, type AvatarArtManifest } from "./look-assets";
+import {
+  AVATAR_ART_L0,
+  robeBacOf,
+  robeDefaults,
+  type AvatarArtManifest,
+  type AvatarLookSpec,
+} from "./look-assets";
 import { AVATAR_PACK_BASE_URL } from "./shared-store";
+import { dir4Of8, isDiagonal8, type Dir8 } from "./dir8";
+import {
+  AVATAR_V2_BASE_URL,
+  V2_KEY_PREFIX,
+  eligibleForV2,
+  isV2Key,
+  parseV2Manifest,
+  stripV2Key,
+  v2States,
+  type V2Manifest,
+} from "./v2-pack";
 
 /**
  * Trang atlas: 25 cột x 8 dòng ô 40x52 = 1000x416 px (~1,66 MB; cỡ U người dùng chốt 21/12, mục 86 + 89; trước đó 21 x 8 ô 48x64 = 1008x512 = 2,06 MB). Phaser 3.90 tải lại CẢ trang mỗi lần `refresh`,
@@ -87,6 +107,15 @@ export interface AvatarSystemOptions {
   fetchJson?: LayerStoreOptions["fetchJson"];
   decode?: LayerStoreOptions["decode"];
   clock?: () => number;
+  /**
+   * Gói hình TÁM HƯỚNG (v2) sống cạnh gói bản 1 (`v2-pack.ts`): có thì tải `manifest.json` của gói, và ngoại hình nào có ĐỦ tờ ở v2 thì vẽ bằng v2 (hàng chéo, động tác ra chiêu mới), còn lại giữ bản 1.
+   * Không truyền = chỉ bản 1 như trước. `baseUrl` mặc định `/assets/avatar-v2/`; `fetchJson` / `decode` / `clock` mặc định lấy của hệ này.
+   */
+  v2?: {
+    baseUrl?: string;
+    fetchJson?: LayerStoreOptions["fetchJson"];
+    decode?: LayerStoreOptions["decode"];
+  };
 }
 
 /** Phần của trạng thái người chơi (schema) mà hệ này đọc. */
@@ -106,15 +135,35 @@ export interface AvatarFrame {
   state: AvatarState | null;
 }
 
+/** Bộ trạng thái rỗng dùng chung (gói chưa sẵn sàng): người đó tạm vẽ bản dựng sẵn. */
+const NO_STATES: ReadonlySet<AvatarState> = new Set();
+
 export class AvatarSystem {
   readonly store: AvatarLayerStore;
   readonly controller: AvatarController;
   private readonly states: ReadonlySet<AvatarState>;
   private cachedOffsets: AvatarOffsets | null = null;
   private unregisterPerf: (() => void) | null = null;
+  /** Cỡ khung / bảng kê bản 1 (để so với v2). */
+  private readonly manifest: AvatarArtManifest;
+  private readonly v2Enabled: boolean;
+  /** Gói v2 đã sẵn sàng (đã tải + đọc `manifest.json`); `null` = không bật hoặc chưa tải xong (mọi ngoại hình ở bản 1, sẽ tự nâng cấp khi v2 về). */
+  private v2: {
+    store: AvatarLayerStore;
+    pack: V2Manifest;
+    states: ReadonlySet<AvatarState> | null;
+  } | null = null;
+  /** Ngoại hình đã đăng ký ở bản 1 khi bật v2: khoá bản 1 -> thông số, để nâng lên v2 khi v2 về. */
+  private readonly specs = new Map<string, AvatarLookSpec>();
+  /** Khoá bản 1 -> khoá v2 (có `V2_KEY_PREFIX`) hoặc `null` (không đủ tờ ở v2, ở lại bản 1). Chỉ ghi sau khi v2 sẵn sàng. */
+  private readonly upgraded = new Map<string, string | null>();
+  /** Khoá bản 1 đủ tờ ở v2 và đã đăng ký ở kho v2 nhưng tờ nhóm gốc chưa nạp xong -> khoá v2 sẽ chuyển sang. */
+  private readonly pendingV2 = new Map<string, string>();
 
   constructor(o: AvatarSystemOptions) {
     const manifest = o.manifest ?? AVATAR_ART_L0;
+    this.manifest = manifest;
+    this.v2Enabled = o.v2 !== undefined;
     this.states = new Set(manifest.states);
     this.store =
       o.store ??
@@ -128,7 +177,8 @@ export class AvatarSystem {
     const b = AVATAR_TIER_BUDGET[o.tier];
     this.controller = new AvatarController({
       scene: o.scene,
-      assets: (k, st) => this.store.assets(k, st),
+      assets: (k, st) =>
+        isV2Key(k) ? (this.v2?.store.assets(stripV2Key(k), st) ?? null) : this.store.assets(k, st),
       cell: { w: AVATAR_FRAME.w, h: AVATAR_FRAME.h },
       pageW: AVATAR_FRAME.w * AVATAR_PAGE_COLS,
       pageH: AVATAR_FRAME.h * AVATAR_PAGE_LINES,
@@ -140,6 +190,7 @@ export class AvatarSystem {
       seatHysteresis: AVATAR_SEAT_HYSTERESIS_PX,
       castRowsPerSec: b.castRowsPerSec,
     });
+    if (o.v2) this.loadV2(o, o.v2);
     // Tạo trước các trang đầu ngay lúc dựng hệ (màn tải, ngoài khung chơi): ghép hàng không phải dựng canvas giữa trận (#2594). Cờ tắt thì `AvatarSystem` không được dựng nên không có trang nào.
     this.controller.prewarmInitialPages();
     // Lớp phủ `?perf=1` (và `perf:mobile` đọc `controller.stats()`): một dòng "av" cho cả hệ (#2004 L7). Đăng ký theo tên: dựng lại cảnh thì dòng mới đè dòng cũ, `destroy` gỡ.
@@ -149,16 +200,106 @@ export class AvatarSystem {
     });
   }
 
+  /**
+   * Tải `manifest.json` của gói v2 (một lần, nền): về xong thì dựng kho ảnh riêng cho v2 và từ đó mọi ngoại hình đủ tờ được nâng lên v2 (`keyOf`). Lỗi mạng / bảng kê hỏng / sai bản: ở lại bản 1, không
+   * ném (người chơi vẫn hiện bằng gói cũ).
+   */
+  private loadV2(o: AvatarSystemOptions, cfg: NonNullable<AvatarSystemOptions["v2"]>): void {
+    const baseUrl = cfg.baseUrl ?? AVATAR_V2_BASE_URL;
+    const fetchJson = cfg.fetchJson ?? o.fetchJson ?? fetchJsonUrl;
+    const decode = cfg.decode ?? o.decode ?? decodePngUrl;
+    fetchJson(`${baseUrl}${this.manifest.size}/manifest.json`)
+      .then((raw) => {
+        const pack = parseV2Manifest(raw, this.manifest);
+        if (!pack || this.v2) return;
+        this.v2 = {
+          pack,
+          states: null,
+          // kho v2 giữ nửa trần của kho bản 1: mỗi ngoại hình dùng MỘT trong hai kho nên RAM xấu nhất = 24 + 12 MiB (chỉ khi cờ tám hướng bật)
+          store: new AvatarLayerStore({
+            manifest: pack.manifest,
+            baseUrl,
+            fetchJson,
+            decode,
+            clock: o.clock,
+            capBytes: (AVATAR_STORE_CAP_MB * 1024 * 1024) / 2,
+          }),
+        };
+      })
+      .catch(() => undefined);
+  }
+
   /** Khoá ngoại hình (cũng bắt đầu nạp các tệp lớp còn thiếu). Gọi khi trang bị / ngoại hình đổi, KHÔNG mỗi khung. */
   lookKeyFor(p: AvatarPlayerView): string {
-    return this.store.register({
+    const spec: AvatarLookSpec = {
       gender: p.gender,
       look: displayLook(p.look, p.gender),
       defaults: robeDefaults(p.robe),
       bac: robeBacOf(p.robe),
       robe: typeof p.robe === "string" ? p.robe : "",
       weapon: typeof p.weapon === "string" ? p.weapon : "",
-    });
+    };
+    const key = this.store.register(spec);
+    if (!this.v2Enabled) return key; // không bật tám hướng: y như trước
+    this.specs.set(key, spec);
+    return this.keyOf(key);
+  }
+
+  /**
+   * Khoá nên dùng BÂY GIỜ cho khoá `lookKey` của cảnh (gọi mỗi khung cho từng người: chỉ tra bảng). Khoá v2: lấy khoá mới nhất của kho v2. Khoá bản 1: nếu v2 đã sẵn sàng và ngoại hình ĐỦ tờ ở v2
+   * thì đăng ký ở kho v2 (bắt đầu tải tờ) nhưng CHỈ chuyển sang khoá v2 khi tờ nhóm gốc của v2 đã nạp xong; trong lúc chờ vẫn vẽ bằng bản 1 (người chơi không tụt về hình dựng sẵn giữa chừng). Quyết
+   * "đủ tờ hay không" một lần; còn lại giữ bản 1 (`latest` của kho bản 1).
+   */
+  private keyOf(lookKey: string): string {
+    if (isV2Key(lookKey))
+      return this.v2 ? V2_KEY_PREFIX + this.v2.store.latest(stripV2Key(lookKey)) : lookKey;
+    const v2 = this.v2;
+    if (v2) {
+      let up = this.upgraded.get(lookKey);
+      if (up === undefined) {
+        let k = this.pendingV2.get(lookKey);
+        if (k === undefined) {
+          const spec = this.specs.get(lookKey);
+          if (spec && eligibleForV2(spec, this.manifest, v2.pack.manifest)) {
+            k = V2_KEY_PREFIX + v2.store.register(spec);
+            this.pendingV2.set(lookKey, k);
+          } else {
+            this.upgraded.set(lookKey, null);
+            up = null;
+          }
+        }
+        if (k !== undefined && v2.store.assets(stripV2Key(k), "idle")) {
+          this.upgraded.set(lookKey, k);
+          this.pendingV2.delete(lookKey);
+          up = k;
+        }
+      }
+      if (up) return up;
+    }
+    return this.store.latest(lookKey);
+  }
+
+  /** Số liệu kho ảnh của gói v2 (`null` khi không bật hoặc chưa tải xong bảng kê): cho `?perf=1` và test. */
+  v2Stats(): LayerStoreStats | null {
+    return this.v2?.store.stats() ?? null;
+  }
+
+  /** Bảng neo ĐÃ TẢI của gói mà khoá này thuộc về (`null` khi chưa tải xong). */
+  private anchorsOf(lookKey: string): AvatarAnchors | null {
+    return isV2Key(lookKey) ? (this.v2?.store.loadedAnchors() ?? null) : this.store.loadedAnchors();
+  }
+
+  /** Bộ trạng thái có hình của gói mà khoá này thuộc về: bản 1 theo bảng kê; v2 theo bảng neo + nhóm tờ có trong gói (tính một lần khi bảng neo về). */
+  private statesOf(lookKey: string): ReadonlySet<AvatarState> {
+    if (!isV2Key(lookKey)) return this.states;
+    const v2 = this.v2;
+    if (!v2) return NO_STATES;
+    if (!v2.states) {
+      const a = v2.store.loadedAnchors();
+      if (!a) return NO_STATES; // bảng neo chưa về: người đó tạm vẽ bản dựng sẵn
+      v2.states = v2States(a.anims, v2.pack.groups);
+    }
+    return v2.states;
   }
 
   /**
@@ -169,19 +310,22 @@ export class AvatarSystem {
     user: AvatarUser,
     lookKey: string,
     state: AvatarState,
-    dir: AvatarDir,
+    dir: AvatarDir | Dir8,
     shown: boolean,
     now: number,
     priority = 0,
   ): AvatarFrame {
-    lookKey = this.store.latest(lookKey); // tờ áo theo tên món từng lỗi nay tải được: đổi khoá như đổi đồ (giữ hình cũ tới khi hàng mới ghép xong)
-    let want = avatarStateFor(state, this.states);
+    lookKey = this.keyOf(lookKey); // nâng lên gói v2 khi đủ tờ; tờ áo theo tên món từng lỗi nay tải được: đổi khoá như đổi đồ (giữ hình cũ tới khi hàng mới ghép xong)
+    // Hàng chéo CHỈ có khi bảng neo của gói đã tải khai `diagonals`: hướng chéo mà gói chưa có (gói bản 1, bảng neo chưa tải xong) lùi về bốn phía cũ, không bao giờ xin hàng không tồn tại
+    if (isDiagonal8(dir) && !this.anchorsOf(lookKey)?.diagonals) dir = dir4Of8(dir);
+    const have = this.statesOf(lookKey);
+    let want = avatarStateFor(state, have);
     if (want === null || !want.startsWith("cast_")) user.castDecision = undefined; // hết niệm chiêu: lần niệm sau quyết định lại
     // Hàng niệm chiêu của người ở xa chỉ khi còn phiếu + còn chỗ không phải đuổi hàng khác (#2458); không thì thân `slash` (cùng hàng đã có), vệt cũng theo `f.state`
     if (
       want !== null &&
       want.startsWith("cast_") &&
-      this.states.has("slash") &&
+      have.has("slash") &&
       !this.controller.castAllowed(user, lookKey, want, dir, now, priority)
     )
       want = "slash";
@@ -192,6 +336,14 @@ export class AvatarSystem {
     const anim = this.controller.bind(user, lookKey, want, dir, now, priority);
     // `keep` (cảnh giữ hoạt ảnh cũ) CHỈ khi controller còn giữ hàng đang hiện: đã thả (chờ quá hạn / đã unbind) thì hoạt ảnh cũ có thể đã bị gỡ khỏi trang, phải về bản dựng sẵn (#2134)
     return { step: avatarStep(shown && user.shown !== undefined, true, anim), anim, state: want };
+  }
+
+  /**
+   * Ngoại hình `lookKey` (khoá của cảnh, từ `lookKeyFor`) có ĐỦ hàng chéo không (gói của nó đã tải bảng neo bản 2 khai `diagonals`)? Gói bản 1 / bảng neo chưa tải xong thì `false`: cảnh chọn hướng bốn
+   * phía như cũ. Khoá bản 1 được nâng lên v2 ngay ở lần hỏi này nếu v2 đã sẵn sàng và đủ tờ.
+   */
+  diagonals(lookKey: string): boolean {
+    return this.anchorsOf(this.keyOf(lookKey))?.diagonals === true;
   }
 
   /** Độ lệch sprite / thanh máu / nhãn của hình ghép, tính từ bảng neo ĐÃ TẢI (null khi chưa tải xong). Tính một lần. */
