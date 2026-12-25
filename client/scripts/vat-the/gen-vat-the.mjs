@@ -8,6 +8,7 @@ import { Surface } from "../avatar/surface.mjs";
 import { BI_CANH } from "./bi-canh.mjs";
 import { CAO, CONG, congHienTai, NEO, RONG, TEN_VUNG } from "./cong.mjs";
 import { VAT_NHO } from "./vat-nho.mjs";
+import { DAN_QUAI } from "./dan-quai.mjs";
 import { N } from "./vt-but.mjs";
 
 const NGAY = "2026-12-25";
@@ -36,6 +37,7 @@ export const VAT_THE = {
   ),
   ...BI_CANH,
   ...VAT_NHO,
+  ...DAN_QUAI,
 };
 
 /** Dải ngang các khung cùng cỡ. */
@@ -57,7 +59,7 @@ export function ghiTuLam(dir) {
   const thuTu = Object.keys(manifest.ma);
   for (const [ma, v] of Object.entries(VAT_THE)) {
     if (!thuTu.includes(ma)) {
-      const truoc = thuTu.findLastIndex((m) => /^(NUOC|SV|TT|VT)-/.test(m));
+      const truoc = thuTu.findLastIndex((m) => /^(NUOC|SV|TT|VT|DQ)-/.test(m));
       thuTu.splice(truoc >= 0 ? truoc + 1 : thuTu.length, 0, ma);
     }
     fs.mkdirSync(path.join(dir, ma), { recursive: true });

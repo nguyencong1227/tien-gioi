@@ -4,8 +4,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { MAPS, RARITY_COLORS, RARITY_NAMES } from "@tien-gioi/shared";
+import { MAPS, MONSTER_BY_ID, RARITY_COLORS, RARITY_NAMES } from "@tien-gioi/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { castTint } from "./gfx/fx/cast-fx";
 
 interface Khung {
   w: number;
@@ -233,6 +234,122 @@ describe("cửa bí cảnh, dấu nhiệm vụ, quầng đồ rơi", () => {
           ma,
         ).toBe(0);
       }
+    }
+  });
+});
+
+const { DAN, DAN_NEO, BAN_KINH } = (await import(
+  /* @vite-ignore */ url("../scripts/vat-the/dan-quai.mjs").href
+)) as {
+  DAN: Record<
+    string,
+    { he: string; tint: number; dung: string[]; bay: (m: Khung, k: number) => void }
+  >;
+  DAN_NEO: [number, number];
+  BAN_KINH: number;
+};
+const { moi } = (await import(/* @vite-ignore */ url("../scripts/vat-the/vt-but.mjs").href)) as {
+  moi: (w: number, h: number) => Khung;
+};
+const DQ = Object.keys(DAN);
+
+describe("đạn quái thường theo hệ (#2942)", () => {
+  const [X, Y] = DAN_NEO;
+  const F = new Map(
+    DQ.map((ma) => [ma, Array.from({ length: 14 }, (_, k) => VAT_THE[ma]!.ve(k))] as const),
+  );
+  const alpha = (k: Khung, x: number, y: number) => k.data[(y * k.w + x) * 4 + 3]!;
+
+  it("mọi quái thường bắn đạn đều có đúng một hình, thẻ ghi đủ tên và màu cũ khớp game", () => {
+    const can = new Map<string, string[]>();
+    for (const m of Object.values(MONSTER_BY_ID)) {
+      if (m.boss || m.boltSpeed === undefined) continue;
+      const he = m.boltElement ?? m.element!;
+      can.set(he, [...(can.get(he) ?? []), m.name]);
+    }
+    const co = new Map(Object.values(DAN).map((d) => [d.he, [...d.dung].sort()]));
+    expect([...co].sort()).toEqual([...can].map(([h, t]) => [h, t.sort()]).sort());
+    for (const d of Object.values(DAN)) expect(d.tint).toBe(castTint(d.he));
+  });
+
+  it("bán kính vẽ = bán kính máy chủ tính trúng", () => {
+    const src = fs.readFileSync(fileURLToPath(url("../../server/src/systems/bolt.ts")), "utf-8");
+    expect(Number(/export const BOLT_RADIUS = (\d+)/.exec(src)![1])).toBe(BAN_KINH);
+  });
+
+  it.each(DQ)(
+    "%s: thân đạn không to hơn cũng không nhỏ hơn vùng trúng, đuôi chỉ ở phía sau",
+    (ma) => {
+      for (const k of F.get(ma)!.slice(0, 8)) {
+        let [tren, duoi, truoc, dac] = [0, 0, 0, 0];
+        for (let y = 0; y < k.h; y++)
+          for (let x = X - 1; x < k.w; x++) {
+            const a = alpha(k, x, y);
+            if (!a) continue;
+            truoc = Math.max(truoc, x + 1 - X);
+            tren = Math.max(tren, Y - y);
+            duoi = Math.max(duoi, y + 1 - Y);
+            if (a > 140 && Math.hypot(x + 0.5 - X, y + 0.5 - Y) < BAN_KINH) dac++;
+          }
+        // tối đa: bán kính + viền 1 px + làm tròn 1 px
+        for (const v of [tren, duoi, truoc]) {
+          expect(v).toBeLessThanOrEqual(BAN_KINH + 2);
+          expect(v).toBeGreaterThanOrEqual(BAN_KINH - 1);
+        }
+        expect(dac).toBeGreaterThan(45); // nửa trước của đĩa trúng ~ 63 điểm
+      }
+    },
+  );
+
+  it.each(DQ)(
+    "%s: bay khép vòng và có chuyển động, chớp trúng nở ra rồi tan, không chạm mép ô",
+    (ma) => {
+      const f = F.get(ma)!;
+      for (let k = 0; k < 8; k++) expect(khac(f[k]!, f[(k + 1) % 8]!)).toBeGreaterThan(20);
+      // pha 8 / 8 của chu kỳ phải trùng khung 0 (chừa sai số làm tròn ở mép)
+      const cuoi = moi(f[0]!.w, f[0]!.h);
+      DAN[ma]!.bay(cuoi, 8);
+      expect(khac(cuoi, f[0]!)).toBeLessThan(6);
+      const tam = f.slice(8).map((k) => {
+        let [r, tong] = [0, 0];
+        for (let y = 0; y < k.h; y++)
+          for (let x = 0; x < k.w; x++) {
+            const a = alpha(k, x, y);
+            tong += a;
+            if (a > 40) r = Math.max(r, Math.hypot(x + 0.5 - X, y + 0.5 - Y));
+          }
+        return { r, tong };
+      });
+      expect(tam[3]!.r).toBeGreaterThan(tam[0]!.r * 1.4);
+      for (const t of tam) expect(t.r).toBeLessThanOrEqual(21);
+      expect(tam[5]!.tong).toBeLessThan(Math.max(...tam.map((t) => t.tong)) * 0.6);
+      for (const k of f)
+        for (let i = 0; i < k.w; i++) {
+          expect(alpha(k, i, 0) + alpha(k, i, k.h - 1)).toBe(0);
+          if (i < k.h) expect(alpha(k, 0, i) + alpha(k, k.w - 1, i)).toBe(0);
+        }
+    },
+  );
+
+  it("khác nhau về HÌNH, không chỉ màu: bóng của hai hệ bất kỳ lệch rõ", () => {
+    const bongDan = (ma: string) => {
+      const k = F.get(ma)![2]!;
+      return Array.from({ length: k.w * k.h }, (_, i) => k.data[i * 4 + 3]! > 127);
+    };
+    for (let i = 0; i < DQ.length; i++)
+      for (let j = 0; j < i; j++) {
+        const [a, b] = [bongDan(DQ[i]!), bongDan(DQ[j]!)];
+        const lech = a.filter((v, n) => v !== b[n]).length;
+        expect(lech, `${DQ[i]} / ${DQ[j]}`).toBeGreaterThan(40);
+      }
+  });
+
+  it("bộ nhớ ảnh mỗi hệ: 14 khung 64x40 = 140 KB, tệp tải dưới 12 KB", () => {
+    for (const ma of DQ) {
+      const v = VAT_THE[ma]!;
+      const khungSo = v.dong_tac.reduce((t, d) => t + d.khung, 0);
+      expect(v.w * v.h * 4 * khungSo).toBe(143_360);
+      expect(fs.statSync(path.join(REPO, ma, "T.png")).size).toBeLessThan(12_000);
     }
   });
 });
