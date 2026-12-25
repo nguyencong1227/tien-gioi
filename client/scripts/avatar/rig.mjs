@@ -609,7 +609,8 @@ export function skeleton(S, gender, dir, anim, f, P = pose(anim, f)) {
   const G0 = S.g.nam; // khoá đất theo một giới để hai giới chung bảng neo
   const hipY = 0;
   // `back`: lùi gốc người ra sau (đòn với xa vẫn nằm trong khung)
-  const hipC = { x: 0, y: hipY, z: -P.back * (S.W / 48) };
+  const lac = P.lac ?? 0; // người đổ sang chân trụ (px, dương = bên phải nhân vật)
+  const hipC = { x: lac, y: hipY, z: -P.back * (S.W / 48) };
   const up = vec(180 - P.lean, 0); // trục sống lưng (ngả trước khi `lean` > 0)
   const shC = add(hipC, up, S.torso - P.breath);
   const neckTop = add(shC, up, S.neck);
@@ -628,7 +629,7 @@ export function skeleton(S, gender, dir, anim, f, P = pose(anim, f)) {
     return { sh: s0, elbow, hand };
   };
   const leg = (side, A) => {
-    const hip = { x: side * S.hipJX, y: hipY, z: hipC.z };
+    const hip = { x: side * S.hipJX + lac, y: hipY, z: hipC.z };
     const knee = add(hip, vec(A.a, A.s ?? 0), S.thigh, side);
     const ankle = add(knee, vec(A.a - A.k, A.s2 ?? 0), S.shin, side);
     const toe = add(ankle, { x: 0, y: 0.25, z: 1 }, S.footLen);
@@ -674,6 +675,8 @@ export function skeleton(S, gender, dir, anim, f, P = pose(anim, f)) {
       J.armR.hand.y + G0.rArm - S.footH,
       J.armL.hand.y + G0.rArm - S.footH,
     );
+  // `tru`: hông cao cố định trên đường chân thay cho khoá đất (bàn chân đưa ra trước không làm cả người nhún theo khi nhìn thẳng)
+  if (P.tru !== undefined) low = P.tru;
   const dy = S.ground - S.footH - low - P.lift * (S.W / 48);
   const shift = (p) => {
     p.y += dy;

@@ -372,13 +372,16 @@ export function outfitLayer(S, J, def) {
     rows.push([y, Math.max(m, lo), Math.min(S.W - 1 - m, hi)]);
     bottom = y;
   }
+  bayVat(S, J, rows, top, bottom);
+  const nep = J.pose.nep ?? 0;
   for (const [y, lo, hi] of rows) {
     const v = (y - top) / Math.max(1, bottom - top);
     for (let x = lo; x <= hi; x++) {
       const u = (x - lo) / Math.max(1, hi - lo);
       let tone = u < 0.2 ? 0 : u > 0.78 ? 2 : 1;
       // nếp gấp dọc ở nửa dưới vạt
-      if (v > 0.3 && (Math.abs(u - 0.38) < 0.045 || Math.abs(u - 0.64) < 0.045)) tone = 2;
+      if (v > 0.3 && (Math.abs(u - 0.38 - nep * v) < 0.045 || Math.abs(u - 0.64 - nep * v) < 0.045))
+        tone = 2;
       L.put(x, y, RAMP.MAIN, tone, PART.SKIRT, skD);
     }
   }
@@ -456,6 +459,24 @@ export function outfitLayer(S, J, def) {
   def.ve?.(L, S, J, { rows, yW, top, bottom });
   occluders(L, S, J);
   return L.finish();
+}
+
+/**
+ * Vạt áo bay TRỄ theo chuyển động (`pose.vat`, không có thì giữ nguyên): `sau` = gấu kéo dài về phía sau khi nhìn ngang (px), `lac` = gấu đưa sang một bên khi nhìn
+ * thẳng / sau lưng (px, dương = bên phải nhân vật). Chỉ NỚI mép vạt nên không bao giờ hở chân.
+ */
+function bayVat(S, J, rows, top, bottom) {
+  const vat = J.pose.vat;
+  if (!vat) return;
+  for (const r of rows) {
+    const v = ((r[0] - top) / Math.max(1, bottom - top)) ** 1.6;
+    if (J.dir === "right") r[1] = Math.max(1, r[1] - Math.round((vat.sau ?? 0) * v));
+    else {
+      const d = Math.round((vat.lac ?? 0) * v * (J.dir === "down" ? -1 : 1));
+      if (d < 0) r[1] = Math.max(1, r[1] + d);
+      else r[2] = Math.min(S.W - 2, r[2] + d);
+    }
+  }
 }
 
 /** Hoạ tiết trên VẠT áo: `rows` = các hàng `[y, trái, phải]` của vạt từ hông (`top`) tới gấu (`bottom`). */

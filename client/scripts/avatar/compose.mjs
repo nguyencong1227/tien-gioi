@@ -13,7 +13,7 @@ import { PHU_KIEN, phuKienLayer } from "./phu-kien.mjs";
 import { skeleton } from "./rig.mjs";
 import { CHOANG_SHOP, OUTFITS_SHOP } from "./shop.mjs";
 import { Surface } from "./surface.mjs";
-import { tocSau, tocTruoc } from "./toc.mjs";
+import { tocLay, tocTruoc } from "./toc.mjs";
 
 /** Dải bốn sắc [sáng, gốc, tối, mực] sinh từ MỘT màu gốc (quy ước nhuộm: `docs/art/NGOAI_HINH_LOP.md`). */
 export function rampOf(hex) {
@@ -194,9 +194,12 @@ function palette(look, layer) {
   return p;
 }
 
-/** Các lớp của một khung (hướng `down` / `up` / `right`), mỗi lớp `{ layer, x, y }` (toạ độ đặt trong khung). */
-export function frameLayers(S, look, dir, anim, f) {
-  const J = skeleton(S, look.gender, dir, anim, f);
+/**
+ * Các lớp của một khung (hướng `down` / `up` / `right`), mỗi lớp `{ layer, x, y }` (toạ độ đặt trong khung).
+ * `P` (tuỳ chọn): tư thế thay cho `pose(anim, f)` (bộ động tác mới, `dong-tac.mjs`).
+ */
+export function frameLayers(S, look, dir, anim, f, P) {
+  const J = skeleton(S, look.gender, dir, anim, f, P);
   const T = headTileSize(S);
   const hx = J.headAnchor.x - T.ox;
   const hy = J.headAnchor.y - T.oy;
@@ -219,7 +222,7 @@ export function frameLayers(S, look, dir, anim, f) {
       x: 0,
       y: 0,
     },
-    hairBack: { layer: tocSau(S, dir, J.pose.hair, look.toc), x: hx, y: hy },
+    hairBack: { layer: tocLay(S, dir, J.pose.hair, look.toc), x: hx, y: hy },
     hairFront: { layer: tocTruoc(S, dir, look.toc), x: hx, y: hy },
     face: { layer: matTile(S, dir, J.pose.mat, look.mat), x: hx, y: hy },
     weapon: { layer: wt, x: J.weapon.x - wt.w / 2, y: J.weapon.y - wt.h / 2 },
@@ -238,9 +241,9 @@ export function frameLayers(S, look, dir, anim, f) {
 }
 
 /** Một khung đã ghép, tô màu thật. Hướng `left` = gương của `right`. */
-export function composeFrame(S, look, dir, anim, f) {
+export function composeFrame(S, look, dir, anim, f, P) {
   const src = dir === "left" ? "right" : dir;
-  const { parts, order } = frameLayers(S, look, src, anim, f);
+  const { parts, order } = frameLayers(S, look, src, anim, f, P);
   const out = new Surface(S.W, S.H);
   for (const name of order) {
     const p = parts[name];
