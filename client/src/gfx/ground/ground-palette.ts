@@ -80,7 +80,7 @@ export const GROUND_PALETTES: Readonly<Record<string, GroundPalette>> = {
       lean: 0.08,
       specks: [0xa8703f, 0xb98a4a, 0x8a5a38],
     },
-    dirt: { base: 0x85796c, dark: 0x665c51, light: 0xa1958a },
+    dirt: { base: 0x97836b, dark: 0x72614e, light: 0xb29f87 },
     sand: { base: 0xb0a387, dark: 0x918569, light: 0xc7bba2 },
     stone: { base: 0x7b756d, dark: 0x47433e, light: 0xa09a91 },
     water: { base: 0x5a828f, shallow: 0x7f9f9f, deep: 0x3f6372, foam: 0xcadada },
@@ -102,7 +102,7 @@ export const GROUND_PALETTES: Readonly<Record<string, GroundPalette>> = {
     dirt: { base: 0x786c56, dark: 0x5a5040, light: 0x918571 },
     sand: { base: 0xa6a288, dark: 0x88856c, light: 0xbdb9a0 },
     stone: { base: 0x72827a, dark: 0x414e47, light: 0x98a89f },
-    water: { base: 0x638b93, shallow: 0x86a7a4, deep: 0x476d77, foam: 0xd0dfdd },
+    water: { base: 0x52808f, shallow: 0x7ea2a3, deep: 0x3a6272, foam: 0xd0dfdd },
     pebble: { base: 0x7f867d, dark: 0x535a52, light: 0xa8aea4 },
   },
   // Lĩnh tuyết: tuyết phủ, đất lạnh, hồ băng
