@@ -463,8 +463,8 @@ export function calculateStaticTextureMemory(assetsDir) {
         const rel = path.relative(assetsDir, fullPath);
         // Cổng theo vùng (`cong/`, #2941): mỗi lúc chỉ một tờ, bậc Thấp nửa số khung: tính ở `portalBytesByTier`.
         // Kỳ cảnh (`ky-canh/`, #2964) chỉ nạp ở bản đồ của nó, bậc Thấp không nạp: tính riêng ở `kyCanhBytesByTier`.
-        if (rel !== "avatar" && rel !== "fx-hu" && rel !== "cong" && rel !== "ky-canh")
-          scanTextures(fullPath);
+        // Dấu nhiệm vụ + quầng đồ rơi (`dau/`, #2941): bậc Thấp chỉ nạp dấu, nửa số khung: tính ở `markBytesByTier`.
+        if (!["avatar", "fx-hu", "cong", "dau", "ky-canh"].includes(rel)) scanTextures(fullPath);
       } else if (entry.isFile()) {
         const ext = path.extname(entry.name).toLowerCase();
         if (ext === ".png" || ext === ".webp") {
@@ -586,6 +586,27 @@ export function portalBytesByTier(assetsDir) {
     if (d) max = Math.max(max, d.width * d.height * 4);
   }
   return { low: max / 2, mid: max, high: max, ultra: max };
+}
+
+/** Tờ nạp ở bậc Thấp (`marksToLoad` ở `gfx/mark/mark-art.ts`; test canh). */
+export const LOW_TIER_MARKS = ["vt-08.png", "vt-09.png"];
+
+/**
+ * Bộ nhớ texture của dấu nhiệm vụ + quầng đồ rơi (`assets/dau/`, #2941): nạp cả bộ; bậc Thấp chỉ hai dấu, nửa số khung.
+ * @param {string} assetsDir
+ * @returns {Record<string, number>}
+ */
+export function markBytesByTier(assetsDir) {
+  const dir = path.join(assetsDir, "dau");
+  let all = 0;
+  let low = 0;
+  for (const f of fs.existsSync(dir) ? fs.readdirSync(dir) : []) {
+    const d = f.endsWith(".png") ? readPngDimensions(fs.readFileSync(path.join(dir, f))) : null;
+    if (!d) continue;
+    all += d.width * d.height * 4;
+    if (LOW_TIER_MARKS.includes(f)) low += d.width * d.height * 2;
+  }
+  return { low, mid: all, high: all, ultra: all };
 }
 
 /**
@@ -1298,6 +1319,7 @@ export function checkPerfBudget(opts = {}) {
   };
   const groundMbByTier = budget.static.ground?.maxMbByTier ?? {};
   const portal = portalBytesByTier(assetsDir);
+  const mark = markBytesByTier(assetsDir);
   const kyCanh = kyCanhBytesByTier(assetsDir);
   const worstCaseTexture = checkWorstCaseTextureMemoryByTier({
     staticTextureBytes: texture.totalBytes,
@@ -1305,15 +1327,20 @@ export function checkPerfBudget(opts = {}) {
     tierLimits,
     tierExtraBytes: runtimeTextureBytesByTier(
       Object.fromEntries(
-        Object.keys({ ...avatar.pageBytesByTier, ...huFx.bytesByTier, ...portal, ...kyCanh }).map(
-          (t) => [
-            t,
-            (avatar.pageBytesByTier[t] ?? 0) +
-              (huFx.bytesByTier[t] ?? 0) +
-              (portal[t] ?? 0) +
-              (kyCanh[t] ?? 0),
-          ],
-        ),
+        Object.keys({
+          ...avatar.pageBytesByTier,
+          ...huFx.bytesByTier,
+          ...portal,
+          ...mark,
+          ...kyCanh,
+        }).map((t) => [
+          t,
+          (avatar.pageBytesByTier[t] ?? 0) +
+            (huFx.bytesByTier[t] ?? 0) +
+            (portal[t] ?? 0) +
+            (mark[t] ?? 0) +
+            (kyCanh[t] ?? 0),
+        ]),
       ),
       groundMbByTier,
     ),
@@ -1333,6 +1360,7 @@ export function checkPerfBudget(opts = {}) {
     avatar,
     huFx,
     portal,
+    mark,
     packs,
     groundMbByTier,
     kyCanhBytesByTier: kyCanh,
@@ -1452,7 +1480,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.log(`\n5. Bộ nhớ Texture ca xấu nhất theo bậc đồ hoạ (Worst-case VRAM):`);
     for (const [tier, r] of Object.entries(res.worstCaseTexture.tiers)) {
       console.log(
-        `   ${r.ok ? "✓" : "✗"} Bậc ${tier}: ${r.totalMb} MB (Tĩnh: ${r.staticMb} MB + Gói: ${r.packMb} MB + Trang ghép ngoại hình: ${((res.avatar.pageBytesByTier[tier] ?? 0) / 1048576).toFixed(2)} MB + Kho tờ chiêu HU: ${((res.huFx.bytesByTier[tier] ?? 0) / 1048576).toFixed(2)} MB + Cổng: ${((res.portal[tier] ?? 0) / 1048576).toFixed(2)} MB + Nền tự nhiên: ${res.groundMbByTier[tier] ?? 0} MB) / Ngân sách: <= ${r.limitMb} MB`,
+        `   ${r.ok ? "✓" : "✗"} Bậc ${tier}: ${r.totalMb} MB (Tĩnh: ${r.staticMb} MB + Gói: ${r.packMb} MB + Trang ghép ngoại hình: ${((res.avatar.pageBytesByTier[tier] ?? 0) / 1048576).toFixed(2)} MB + Kho tờ chiêu HU: ${((res.huFx.bytesByTier[tier] ?? 0) / 1048576).toFixed(2)} MB + Cổng: ${((res.portal[tier] ?? 0) / 1048576).toFixed(2)} MB + Dấu, quầng: ${((res.mark[tier] ?? 0) / 1048576).toFixed(2)} MB + Nền tự nhiên: ${res.groundMbByTier[tier] ?? 0} MB) / Ngân sách: <= ${r.limitMb} MB`,
       );
     }
 
