@@ -1,5 +1,5 @@
-// NPC-29..36 (#2902 lô 1: sáu ẩn giả, sứ giả Huyền Vũ, thủ môn Vô Nhai), CHỜ DUYỆT, chưa vào game: bảng này KHÔNG được trải vào `NPC_TU_LAM`
-// (làm vậy là đổi ngay khung `npc-<id>` trong atlas). Khuôn vẽ như `uy-van.mjs`: thân, tay áo, mặt, râu do `drawNpcSpriteTuLam` lo,
+// NPC-29..36 (#2902 lô 1: sáu ẩn giả, sứ giả Huyền Vũ, thủ môn Vô Nhai), ĐÃ DUYỆT (người dùng tick 25/12/2026 19:12, mục 106.1) và ĐÃ VÀO GAME: `gen-assets.mjs` dựng khung `npc-<id>` trong atlas từ bảng này (`NPC_TU_LAM[id] || NPC_CHO_DUYET[id]`);
+// tên `NPC_CHO_DUYET` giữ nguyên cho thẻ duyệt / test, KHÔNG trải vào `NPC_TU_LAM` (bảng đó còn dùng cho thẻ "trước | sau"). Khuôn vẽ như `uy-van.mjs`: thân, tay áo, mặt, râu do `drawNpcSpriteTuLam` lo,
 // ở đây là cấu hình + nét riêng; `P.rieng` là động tác (`dong-tac-an-gia.mjs`), thiếu thì ra hình một khung.
 // `muon` = id của NPC mà game đang mượn hình. Khung 36x42, mọi nét đặc nằm trong x 2..33, y 2..39.
 import { NPC_BEN_DO } from "./ben-do.mjs";
