@@ -34,12 +34,14 @@ beforeAll(async () => {
 
 function fakeScene() {
   const pages = new Map<string, number>(); // khoá trang -> số lần refresh
+  const sizes = new Map<string, [number, number]>(); // khoá trang -> cỡ canvas (px)
   const anims = new Map<string, unknown>();
   const texs = new Map<string, PageTexture>();
   const scene: AvatarControllerScene = {
     textures: {
-      createCanvas: (k) => {
+      createCanvas: (k, w, h) => {
         pages.set(k, 0);
+        sizes.set(k, [w, h]);
         const t: PageTexture = {
           getContext: () => ({
             createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }),
@@ -62,7 +64,7 @@ function fakeScene() {
       remove: (k) => void anims.delete(k),
     },
   };
-  return { scene, pages, anims };
+  return { scene, pages, anims, sizes };
 }
 
 const view = (gender: Gender = "nam", robe = "", weapon = ""): AvatarPlayerView => ({
@@ -669,6 +671,25 @@ describe("gói v2 cạnh gói bản 1 (#2987)", () => {
     expect(sys.diagonals(k3)).toBe(true); // tờ v2 của ngoại hình này đã nạp (cùng tờ với `k1`)
   });
 
+  it("người ĐÃ nâng lên v2 mà cảnh vẫn giữ khoá bản 1: mỗi khung hỏi lại `latest` của kho v2, tờ v2 từng lỗi nay tải được thì đổi sang khoá mới (nit của A ở #3078)", async () => {
+    const { sys } = makeV2();
+    await flush();
+    const k = sys.lookKeyFor(eligible());
+    expect(k.startsWith("v2:"), "cảnh còn giữ khoá bản 1").toBe(false);
+    sys.diagonals(k); // đăng ký tờ v2
+    await flush();
+    const a: AvatarUser = {};
+    sys.frame(a, k, "walk", "down", true, 0);
+    const cu = a.want!.lookKey;
+    expect(cu.startsWith("v2:"), "đã nâng").toBe(true);
+    // kho v2 báo tờ của món đã tải lại được: khoá mới thay khoá cũ
+    const store = (sys as unknown as { v2: { store: { latest(k: string): string } } }).v2.store;
+    const goc = store.latest.bind(store);
+    store.latest = (key) => (key === cu.slice(3) ? `${key}~moi` : goc(key));
+    sys.frame(a, k, "walk", "down", true, 100); // cảnh vẫn truyền `k` (khoá bản 1)
+    expect(a.want?.lookKey).toBe(`${cu}~moi`);
+  });
+
   it("hàng chéo: sau khi bảng neo v2 về, `diagonals(khoá)` = true cho người v2 và false cho người bản 1; `down_left` xin hàng `down_right` của v2, người bản 1 lùi về bốn phía", async () => {
     const { sys } = makeV2();
     await flush(); // bảng kê v2 về
@@ -728,6 +749,15 @@ describe("gói v2 cạnh gói bản 1 (#2987)", () => {
     expect(sys.v2Stats()).toBeNull();
     await flush();
     expect(sys.v2Stats()?.capBytes).toBe((AVATAR_STORE_CAP_MB * 1024 * 1024) / 2);
+  });
+
+  it("cỡ ô theo cờ: bật v2 thì trang có ô 62x68 (lề kiếm, 16 cột x 8 dòng = 992x544), không bật thì ô 40x52 (25 x 8 = 1000x416) như cũ (#2987)", () => {
+    const on = makeV2();
+    expect([...on.sizes.values()]).toEqual(expect.arrayContaining([[992, 544]]));
+    expect([...on.sizes.values()].every(([w, h]) => w === 992 && h === 544)).toBe(true);
+    const off = make("mid");
+    expect([...off.sizes.values()].length).toBeGreaterThan(0);
+    expect([...off.sizes.values()].every(([w, h]) => w === 1000 && h === 416)).toBe(true);
   });
 
   it("không bật v2 (không truyền `v2`): không tải `manifest.json`, khoá y như trước", async () => {

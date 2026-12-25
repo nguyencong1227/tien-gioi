@@ -11,7 +11,9 @@ import {
   validatePackFilePath,
   checkWorstCaseTextureMemoryByTier,
   checkAvatarMemory,
+  checkCtFxMemory,
   checkTrFxMemory,
+  DEFAULT_CT_FX_LIMITS,
   DEFAULT_TR_FX_LIMITS,
   checkHuFxMemory,
   DEFAULT_HU_FX_LIMITS,
@@ -38,6 +40,7 @@ import {
   LOW_TIER_MARKS,
   WEATHER_ART_BYTES,
   mapOnlyBytes,
+  NPC_DT_MAPS_FILE,
   MON_FX_MAPS_FILE,
   markBytesByTier,
   portalBytesByTier,
@@ -684,11 +687,12 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
     const cua = { low: frame * GATE_LOW_FRAMES.length, full: frame * GATE_SHEET.count };
     const b = mapOnlyBytes(ASSETS);
     const monFx = JSON.parse(fs.readFileSync(MON_FX_MAPS_FILE, "utf8")) as Record<string, number>; // đòn quái (#2942) cộng vào cùng bảng
+    const npcDt = JSON.parse(fs.readFileSync(NPC_DT_MAPS_FILE, "utf8")) as Record<string, number>; // NPC nhiều khung (#3114) cũng vậy
     // đồ trong trấn Lạc Hà (#2943), bậc Thấp không nạp
     const tran = JSON.parse(
       fs.readFileSync(path.join(ASSETS, `ky-canh/${GATE_MAP}.json`), "utf8"),
     ) as { w: number; h: number };
-    const full = cua.full + monFx[GATE_MAP]! + tran.w * tran.h * 4;
+    const full = cua.full + monFx[GATE_MAP]! + npcDt[GATE_MAP]! + tran.w * tran.h * 4;
     expect(b[GATE_MAP]).toEqual({ low: cua.low, mid: full, high: full, ultra: full });
     expect(b.thien_mon_ha!.low).toBe(0);
     expect(b.thien_mon_ha!.mid).toBeGreaterThan(500_000);
@@ -709,7 +713,7 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
       const c = mapOnlyBytes(tmp);
       expect(c[GATE_MAP]).toMatchObject({
         low: cua.low,
-        mid: cua.full + b.thien_mon_ha!.mid! - monFx.thien_mon_ha!,
+        mid: cua.full + b.thien_mon_ha!.mid! - monFx.thien_mon_ha! - npcDt.thien_mon_ha!,
       });
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
@@ -790,6 +794,18 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
       expect(r.totalMb).toBe(7);
       // mid: tờ lớn nhất (4 MiB); high: cả ba (7 MiB, cap > số tờ); low: hai tờ lớn nhất (6 MiB) x 0,25
       expect(r.bytesByTier).toEqual({ low: 1.5 * MB, mid: 4 * MB, high: 7 * MB });
+      // tờ có bảng cắt `cat` (#3112): bậc nguyên độ phân giải tính cỡ đã cắt, bậc Thấp vẫn cả khung
+      const mf = path.join(tmpDir, "fx-hu", "manifest.json");
+      const m = JSON.parse(fs.readFileSync(mf, "utf8"));
+      for (const e of Object.values(m.sheets) as Record<string, unknown>[])
+        e.cat = { w: 256, h: 256, o: [] };
+      const cu = fs.readFileSync(mf);
+      fs.writeFileSync(mf, JSON.stringify(m));
+      expect(
+        checkHuFxMemory(tmpDir, { capByTier: { low: 2, mid: 1, high: 5 }, lowScale: 0.25 })
+          .bytesByTier,
+      ).toEqual({ low: 1.5 * MB, mid: 0.25 * MB, high: 0.75 * MB });
+      fs.writeFileSync(mf, cu);
       // thiếu manifest -> 0, không lỗi
       expect(
         checkHuFxMemory(path.join(tmpDir, "khong-co"), DEFAULT_HU_FX_LIMITS).bytesByTier.mid,
@@ -2243,6 +2259,101 @@ describe("checkTrFxMemory: kho dấu hiệu trạng thái TR (#2987)", () => {
       png(dir, "icons/x.png", 16, 16);
       const names = calculateStaticTextureMemory(dir).items.map((i) => i.name);
       expect(names.some((n) => n.startsWith("fx-tr"))).toBe(false);
+      expect(names).toContain(path.join("icons", "x.png"));
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("checkCtFxMemory: kho hình chiêu trùm CT (#2987)", () => {
+  const mk = () => fs.mkdtempSync(path.join(os.tmpdir(), "tg-ctfx-"));
+  const png = (dir: string, rel: string, w: number, h: number) => {
+    const b = Buffer.alloc(24);
+    b.write("\x89PNG\r\n\x1a\n", "latin1");
+    b.writeUInt32BE(13, 8);
+    b.write("IHDR", 12, "latin1");
+    b.writeUInt32BE(w, 16);
+    b.writeUInt32BE(h, 20);
+    fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
+    fs.writeFileSync(path.join(dir, rel), b);
+  };
+
+  it("tờ có bảng cắt khoảng trống (`cat`, #3112): tính theo texture ĐÃ CẮT (cat.w x cat.h), tờ không có thì tính nguyên; xếp hạng 'lớn nhất' theo cỡ sau cắt", () => {
+    const dir = mk();
+    try {
+      fs.mkdirSync(path.join(dir, "fx-ct"), { recursive: true });
+      fs.writeFileSync(
+        path.join(dir, "fx-ct", "manifest.json"),
+        JSON.stringify({
+          version: 1,
+          sheets: {
+            // nguyên 200x100x8 = 640000 px nhưng cắt còn 100x300 = 30000 px
+            ct_01: { w: 200, h: 100, frames: 8, cat: { w: 100, h: 300, o: [] } },
+            // nguyên 50x50x4 = 10000 px, không cắt
+            ct_02: { w: 50, h: 50, frames: 4 },
+          },
+        }),
+      );
+      const r = checkCtFxMemory(dir, { capByTier: { low: 1, mid: 2 } });
+      expect(r.bytesByTier).toEqual({ low: 30000 * 4, mid: (30000 + 10000) * 4 });
+      expect(r.totalMb).toBeCloseTo(((30000 + 10000) * 4) / 1048576, 2);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("ca xấu nhất = `capByTier[bậc]` tờ LỚN NHẤT cộng lại (không hạ độ phân giải); bậc Thấp 0 tờ = 0 byte; trần mặc định khớp `static.ctFx` của perf-budget.json", () => {
+    const dir = mk();
+    try {
+      // năm tờ cỡ khác nhau: 100x80x6, 200x100x8, 50x50x4, 120x90x5, 10x10x1
+      const sheets: Record<string, unknown> = {};
+      const dims = [
+        [100, 80, 6],
+        [200, 100, 8],
+        [50, 50, 4],
+        [120, 90, 5],
+        [10, 10, 1],
+      ] as const;
+      dims.forEach(([w, h, f], i) => (sheets[`ct_0${i + 1}`] = { w, h, frames: f }));
+      fs.mkdirSync(path.join(dir, "fx-ct"), { recursive: true });
+      fs.writeFileSync(
+        path.join(dir, "fx-ct", "manifest.json"),
+        JSON.stringify({ version: 1, sheets }),
+      );
+      const bytes = dims.map(([w, h, f]) => w * f * h * 4).sort((a, b) => b - a);
+      const r = checkCtFxMemory(dir);
+      expect(r.sheetCount).toBe(5);
+      expect(r.bytesByTier).toEqual({
+        low: 0,
+        mid: bytes.slice(0, 4).reduce((a, b) => a + b, 0),
+        high: bytes.reduce((a, b) => a + b, 0),
+        ultra: bytes.reduce((a, b) => a + b, 0),
+      });
+      expect(checkCtFxMemory(dir, { capByTier: { low: 1, mid: 2 } }).bytesByTier).toEqual({
+        low: bytes[0],
+        mid: bytes[0]! + bytes[1]!,
+      });
+      expect(DEFAULT_CT_FX_LIMITS.capByTier).toEqual({ low: 0, mid: 4, high: 12, ultra: 12 });
+      const budget = JSON.parse(
+        fs.readFileSync(path.resolve(__dirname, "../perf-budget.json"), "utf8"),
+      );
+      expect(budget.static.ctFx.capByTier).toEqual(DEFAULT_CT_FX_LIMITS.capByTier);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("thiếu manifest: 0 tờ, 0 byte mọi bậc; tờ trong `fx-ct/` KHÔNG tính vào texture tĩnh (tính ở ca xấu nhất theo bậc)", () => {
+    const dir = mk();
+    try {
+      const none = checkCtFxMemory(dir);
+      expect(none.sheetCount).toBe(0);
+      expect(Object.values(none.bytesByTier).every((b) => b === 0)).toBe(true);
+      png(dir, "fx-ct/ct_01.png", 600, 262);
+      png(dir, "icons/x.png", 16, 16);
+      const names = calculateStaticTextureMemory(dir).items.map((i) => i.name);
+      expect(names.some((n) => n.startsWith("fx-ct"))).toBe(false);
       expect(names).toContain(path.join("icons", "x.png"));
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });

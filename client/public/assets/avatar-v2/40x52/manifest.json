@@ -2,7 +2,8 @@
  "phien_ban": 2,
  "nhom": [
   "co_ban",
-  "chieu"
+  "chieu",
+  "chieu_cao"
  ],
  "mon": {
   "accessory": [

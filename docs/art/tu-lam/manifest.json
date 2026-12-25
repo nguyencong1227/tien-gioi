@@ -32072,6 +32072,201 @@
         }
       ]
     },
+    "NV-27": {
+      "doi_tuong": "Động tác đột phá cảnh giới: nam, ba hướng thẳng (mẫu một bộ)",
+      "nhom": "NV",
+      "hien_tai": {
+        "anh": "NV-27/hien-tai.png",
+        "chu_thich": "đang có: nhân vật đứng yên, chỉ có vòng sáng và cột sáng quanh người",
+        "co_goc": [56, 90],
+        "so_khung": 12,
+        "dong_tac": [
+          {
+            "ten": "Nam, xuống",
+            "khung": 4,
+            "ms": 167,
+            "lap": true
+          },
+          {
+            "ten": "Nam, phải",
+            "khung": 4,
+            "ms": 167,
+            "lap": true
+          },
+          {
+            "ten": "Nam, lên",
+            "khung": 4,
+            "ms": 167,
+            "lap": true
+          }
+        ]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "động tác đột phá",
+          "anh": "NV-27/T.png",
+          "chu_thich": "16 khung mỗi hướng: ngồi xuống vận khí, nhấc khỏi mặt đất, khí bung hất tay và áo tóc, đáp xuống đứng dậy; mẫu đạo bào + tóc 1, vòng sáng và cột sáng giữ như đang có",
+          "co_goc": [56, 90],
+          "so_khung": 48,
+          "dong_tac": [
+            {
+              "ten": "Nam, xuống",
+              "khung": 16,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Nam, phải",
+              "khung": 16,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Nam, lên",
+              "khung": 16,
+              "ms": 110,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "NV-28": {
+      "doi_tuong": "Động tác đột phá cảnh giới: nữ, ba hướng thẳng (mẫu một bộ)",
+      "nhom": "NV",
+      "hien_tai": {
+        "anh": "NV-28/hien-tai.png",
+        "chu_thich": "đang có: nhân vật đứng yên, chỉ có vòng sáng và cột sáng quanh người",
+        "co_goc": [56, 90],
+        "so_khung": 12,
+        "dong_tac": [
+          {
+            "ten": "Nữ, xuống",
+            "khung": 4,
+            "ms": 167,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, phải",
+            "khung": 4,
+            "ms": 167,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, lên",
+            "khung": 4,
+            "ms": 167,
+            "lap": true
+          }
+        ]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "động tác đột phá",
+          "anh": "NV-28/T.png",
+          "chu_thich": "16 khung mỗi hướng: ngồi xuống vận khí, nhấc khỏi mặt đất, khí bung hất tay và áo tóc, đáp xuống đứng dậy; mẫu đạo bào + tóc 1, vòng sáng và cột sáng giữ như đang có",
+          "co_goc": [56, 90],
+          "so_khung": 48,
+          "dong_tac": [
+            {
+              "ten": "Nữ, xuống",
+              "khung": 16,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Nữ, phải",
+              "khung": 16,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Nữ, lên",
+              "khung": 16,
+              "ms": 110,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "NV-29": {
+      "doi_tuong": "Động tác đột phá cảnh giới: nam và nữ, hai góc chéo (mẫu một bộ)",
+      "nhom": "NV",
+      "hien_tai": {
+        "anh": "NV-29/hien-tai.png",
+        "chu_thich": "đang có: nhân vật đứng yên, chỉ có vòng sáng và cột sáng quanh người",
+        "co_goc": [56, 90],
+        "so_khung": 16,
+        "dong_tac": [
+          {
+            "ten": "Nam, chéo xuống phải",
+            "khung": 4,
+            "ms": 167,
+            "lap": true
+          },
+          {
+            "ten": "Nam, chéo lên phải",
+            "khung": 4,
+            "ms": 167,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, chéo xuống phải",
+            "khung": 4,
+            "ms": 167,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, chéo lên phải",
+            "khung": 4,
+            "ms": 167,
+            "lap": true
+          }
+        ]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "động tác đột phá",
+          "anh": "NV-29/T.png",
+          "chu_thich": "16 khung mỗi hướng: ngồi xuống vận khí, nhấc khỏi mặt đất, khí bung hất tay và áo tóc, đáp xuống đứng dậy; mẫu đạo bào + tóc 1, vòng sáng và cột sáng giữ như đang có",
+          "co_goc": [56, 90],
+          "so_khung": 64,
+          "dong_tac": [
+            {
+              "ten": "Nam, chéo xuống phải",
+              "khung": 16,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Nam, chéo lên phải",
+              "khung": 16,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Nữ, chéo xuống phải",
+              "khung": 16,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Nữ, chéo lên phải",
+              "khung": 16,
+              "ms": 110,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
     "TOC-48": {
       "doi_tuong": "Kiểu tóc nguyệt sa phủ phát (nữ)",
       "nhom": "NV",

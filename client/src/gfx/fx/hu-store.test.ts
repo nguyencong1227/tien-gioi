@@ -134,7 +134,59 @@ describe("hu-store: manifest không tin", () => {
     expect(huSheetBytes(e, HU_LOW_SCALE)).toBe(100 * 8 * 50);
     const m = parseHuManifest(real)!;
     const tong = Object.values(m.sheets).reduce((n, s) => n + huSheetBytes(s), 0);
-    expect(tong / 1048576).toBeCloseTo(86.28, 1);
+    const nguyen = Object.values(m.sheets).reduce(
+      (n, s) => n + huSheetBytes({ ...s, cat: undefined }),
+      0,
+    );
+    expect(nguyen / 1048576).toBeCloseTo(86.28, 1);
+    // tờ có bảng cắt (#3112): chỉ phần có hình
+    expect(tong).toBeLessThan(nguyen * 0.65);
+    expect(huSheetBytes({ ...e, cat: { w: 30, h: 20, o: [] } })).toBe(30 * 20 * 4);
+    expect(huSheetBytes({ ...e, cat: { w: 30, h: 20, o: [] } }, HU_LOW_SCALE)).toBe(100 * 8 * 50);
+  });
+
+  it("bảng cắt `cat` (#3112): đúng thì giữ; hỏng kiểu nào cũng chỉ BỎ bảng (nạp tờ nguyên), không mất tờ", () => {
+    const o = [
+      [0, 0, 10, 8, 3, 2],
+      [11, 0, 5, 20, 35, 20],
+    ];
+    const doc = (cat: unknown) =>
+      parseHuManifest({
+        version: 1,
+        sheets: {
+          a: {
+            ma: "HU-x",
+            w: 40,
+            h: 40,
+            frames: 2,
+            shape: "cone",
+            element: "kim",
+            neo: [2, 2],
+            cat,
+          },
+        },
+      })!.sheets.a!;
+    expect(doc({ w: 16, h: 20, o }).cat).toEqual({ w: 16, h: 20, o });
+    const doi = (i: number, v: unknown) => [o[0], o[1]!.map((x, j) => (j === i ? v : x))];
+    for (const [ten, cat] of Object.entries({
+      thieu_khung: { w: 16, h: 20, o: [o[0]] },
+      khong_mang: { w: 16, h: 20, o: "x" },
+      rong_0: { w: 0, h: 20, o },
+      qua_lon: { w: 9000, h: 20, o },
+      ngoai_texture_x: { w: 15, h: 20, o },
+      ngoai_texture_y: { w: 16, h: 19, o },
+      ngoai_khung_x: { w: 16, h: 20, o: doi(4, 36) },
+      ngoai_khung_y: { w: 16, h: 20, o: doi(5, 21) },
+      am: { w: 16, h: 20, o: doi(0, -1) },
+      le: { w: 16, h: 20, o: doi(2, 4.5) },
+      thieu_so: { w: 16, h: 20, o: [o[0], o[1]!.slice(0, 5)] },
+      chuoi: "cat",
+      rong: null,
+    })) {
+      const s = doc(cat);
+      expect(s, ten).toBeDefined();
+      expect(s.cat, ten).toBeUndefined();
+    }
   });
 });
 
