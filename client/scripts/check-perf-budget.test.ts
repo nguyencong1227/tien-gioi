@@ -2120,6 +2120,63 @@ describe("decodedSheetBytes với ô khung: kho cắt lề trống từng ô (#3
   });
 });
 
+describe("checkAvatarMemory: tờ lưới khung tách nhóm động tác (anchors v2, #2987)", () => {
+  it("một ngoại hình có thể nạp CẢ các nhóm của cùng một tờ: bộ nhớ một biến thể = TỔNG các nhóm (cơ bản + chiêu + chiêu cao); tờ lớn nhất vẫn tính từng tệp", () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-avatar-nhom-"));
+    try {
+      const png = (rel: string, w: number, h: number) => {
+        const b = Buffer.alloc(24);
+        b.write("\x89PNG\r\n\x1a\n", "latin1");
+        b.writeUInt32BE(13, 8);
+        b.write("IHDR", 12, "latin1");
+        b.writeUInt32BE(w, 16);
+        b.writeUInt32BE(h, 20);
+        fs.mkdirSync(path.dirname(path.join(tmpDir, rel)), { recursive: true });
+        fs.writeFileSync(path.join(tmpDir, rel), b);
+      };
+      // mỗi tệp 512 x 512 x 4 = 1 MB (PNG giả không giải mã được: tính RGBA nguyên)
+      for (const f of ["body-nam", "body-nam-chieu", "body-nam-chieu_cao"])
+        png(`avatar/40x52/${f}.png`, 512, 512);
+      for (const f of ["outfit-a-nam", "outfit-a-nam-chieu"])
+        png(`avatar/40x52/${f}.png`, 512, 512);
+      png("avatar/40x52/outfit-b-nam.png", 512, 512); // biến thể khác: một nhóm
+      png("avatar/40x52/hair-1-front.png", 512, 512);
+      png("avatar/40x52/hair-1-back.png", 512, 512);
+      const limits = {
+        decodedMaxMb: 64,
+        storeCapMb: 32,
+        pageW: 512,
+        pageH: 512,
+        pagesByTier: { low: 2 },
+      };
+      const r = checkAvatarMemory(tmpDir, limits);
+      expect(r.maxSheetMb).toBe(1);
+      expect(r.decodedMb).toBe(8);
+      // thân 3 nhóm = 3; y phục: biến thể `a` hai nhóm = 2 (lớn hơn `b` = 1); tóc trước 1; tóc sau 1
+      expect(r.maxLookMb).toBe(3 + 2 + 1 + 1);
+      // gói bản 1 (không nhóm): đếm như cũ, tờ lớn nhất mỗi ô
+      const v1 = fs.mkdtempSync(path.join(os.tmpdir(), "tg-avatar-v1-"));
+      try {
+        for (const f of ["body-nam", "outfit-a-nam", "hair-1-front"]) {
+          const b = Buffer.alloc(24);
+          b.write("\x89PNG\r\n\x1a\n", "latin1");
+          b.writeUInt32BE(13, 8);
+          b.write("IHDR", 12, "latin1");
+          b.writeUInt32BE(512, 16);
+          b.writeUInt32BE(512, 20);
+          fs.mkdirSync(path.join(v1, "avatar/40x52"), { recursive: true });
+          fs.writeFileSync(path.join(v1, `avatar/40x52/${f}.png`), b);
+        }
+        expect(checkAvatarMemory(v1, limits).maxLookMb).toBe(3);
+      } finally {
+        fs.rmSync(v1, { recursive: true, force: true });
+      }
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+});
+
 describe("checkTrFxMemory: kho dấu hiệu trạng thái TR (#2987)", () => {
   const mk = () => fs.mkdtempSync(path.join(os.tmpdir(), "tg-trfx-"));
   const png = (dir: string, rel: string, w: number, h: number) => {
