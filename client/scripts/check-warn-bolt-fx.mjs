@@ -408,7 +408,7 @@ try {
           angle: 0,
           ms: 1600,
         },
-        [0, -20, 300, 20],
+        [-20, -20, 320, 20], // hai đầu tròn (#3035): dư w/2 ở mỗi đầu
         [0, 0.02, -0.02, 0.04, -0.04],
       ],
     ];
@@ -481,7 +481,9 @@ try {
         ["0,3", pMid, mid3],
         ["0,9", pLate, late9],
       ]) {
-        const wantFront = pr * wantPx[2];
+        // đường (#3035): thân dài r * p, thêm đầu tròn w/2 cố định
+        const cap = msg.shape === "line" ? (msg.w / 2) * (wantPx[2] / want[2]) : 0;
+        const wantFront = pr * (wantPx[2] - cap) + cap;
         check(
           pr > 0 && Math.abs(pb.front - wantFront) <= 4,
           `${name}: mép tô đặc ở tiến độ ${tag} cách gốc ${pb.front} px ≈ r * p * zoom = ${wantFront.toFixed(1)} px (±4; tiến độ thật ${pr.toFixed(2)})`,
