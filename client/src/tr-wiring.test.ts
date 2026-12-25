@@ -54,4 +54,28 @@ describe("canh nối mã: dấu hiệu trạng thái TR ở WorldScene.ts", () =
     expect(k).toBeGreaterThan(0);
     expect(clear.indexOf("e.root.destroy();", k)).toBeGreaterThan(k);
   });
+  it("nhân vật của MÌNH: mặt nạ lấy từ `StatusTracker` (chỉ khi còn trạng thái, qua `statusMask`), đưa cho `trLayer.sync` với `PLAYER_RADIUS`; người khác KHÔNG gọi (không có `fx` công khai)", () => {
+    const me = body("if (isMe) {\n        e.root.setAlpha(p.dead", "const showAura");
+    expect(me).toContain("if (!this.status.empty)");
+    expect(me).toContain("this.status.active(performance.now())");
+    expect(me).toContain("mask = statusMask(ids);");
+    expect(me).toContain("this.trLayer.sync(e.root, mask, PLAYER_RADIUS);");
+    // chỉ MỘT chỗ gọi `trLayer.sync` cho người chơi (trong nhánh isMe), một chỗ cho quái
+    expect(scene.split("this.trLayer.sync(").length - 1).toBe(2);
+  });
+
+  it("người chơi biến mất / đổi cảnh: hình TR của gốc người chơi được huỷ và trả sổ trước khi huỷ `root`", () => {
+    const gone = body(
+      "if (!seen.has(id)) {\n        if (e.avatarUser)",
+      "this.players.delete(id);",
+    );
+    const a = gone.indexOf("this.trLayer.release(e.root);");
+    expect(a).toBeGreaterThan(0);
+    expect(gone.indexOf("e.root.destroy();", a)).toBeGreaterThan(a);
+    const clear = body(
+      "for (const [, e] of this.players) {\n      this.trLayer",
+      "this.players.clear();",
+    );
+    expect(clear).toContain("this.trLayer.release(e.root);");
+  });
 });

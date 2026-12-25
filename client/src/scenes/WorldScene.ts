@@ -226,6 +226,7 @@ import {
   type CastMsg,
   type SkillDef,
   skillOf,
+  statusMask,
   statusOf,
   type SkillSlot,
   type SkillsMsg,
@@ -3846,6 +3847,7 @@ export class WorldScene extends Phaser.Scene {
   private clearEntities() {
     this.reapDying();
     for (const [, e] of this.players) {
+      this.trLayer.release(e.root);
       e.root.destroy();
     }
     this.players.clear();
@@ -5386,6 +5388,15 @@ export class WorldScene extends Phaser.Scene {
       e.root.setDepth(e.root.y);
       if (isMe) {
         e.root.setAlpha(p.dead ? 0.35 : 1);
+        // Dấu hiệu trạng thái CÓ HẠI của chính mình (TR lát 2): máy chủ chỉ gửi danh sách cho chủ (`StatusMsg`), người khác không có `fx` công khai nên chỉ mình thấy hình.
+        // Không dính gì thì `sync(..., 0)` chỉ tra một WeakMap (không cấp phát); huy hiệu DOM của mình vẫn là kênh chính, hình chỉ là dấu thêm trên thân.
+        let mask = 0;
+        if (!this.status.empty) {
+          const ids: string[] = [];
+          for (const st of this.status.active(performance.now())) ids.push(st[0]);
+          mask = statusMask(ids);
+        }
+        this.trLayer.sync(e.root, mask, PLAYER_RADIUS);
       }
       const showAura = Boolean(p.meditating && !lowFx);
       e.aura!.setVisible(showAura);
@@ -5447,6 +5458,7 @@ export class WorldScene extends Phaser.Scene {
       if (!seen.has(id)) {
         if (e.avatarUser) this.avatar?.unbind(e.avatarUser);
         this.fxShown.delete(e); // không giữ thực thể đã huỷ (nit của A ở #2401)
+        this.trLayer.release(e.root); // hình trạng thái của mình (nếu có): huỷ + trả sổ
         e.root.destroy();
         this.players.delete(id);
       }
