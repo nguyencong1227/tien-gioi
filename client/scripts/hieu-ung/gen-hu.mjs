@@ -47,6 +47,9 @@ export function ghiTuLam(dir, bang = HU_TAT_CA) {
     }
     fs.mkdirSync(path.join(dir, ma), { recursive: true });
     fs.writeFileSync(path.join(dir, ma, "T.png"), dai(v).toPNG());
+    // phương án U (tuỳ chọn): bản cho game, thiếu trường nào thì theo T
+    const u = v.u && { w, h, so_khung, ...v.u, khung: v.u.ve };
+    if (u) fs.writeFileSync(path.join(dir, ma, "U.png"), dai(u).toPNG());
     manifest.ma[ma] = {
       // mã chưa có thẻ ở `duyet.json` (HU-94 trở đi) phải tự khai tên + nhóm (docs/art/tu-lam/README.md)
       ...(v.ten && { doi_tuong: v.ten, nhom: "HU" }),
@@ -62,6 +65,9 @@ export function ghiTuLam(dir, bang = HU_TAT_CA) {
           ...(v.dong_tac && { dong_tac: v.dong_tac }),
           ngay: v.ngay,
         },
+        ...(u
+          ? [{ chu: "U", ten: u.ten, anh: `${ma}/U.png`, chu_thich: u.chu_thich, co_goc: [u.w, u.h], so_khung: u.so_khung, ngay: "2026-12-25" }] // prettier-ignore
+          : []),
       ],
     };
   }
