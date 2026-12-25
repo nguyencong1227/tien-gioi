@@ -5,7 +5,7 @@
  * KHÁC gói `atlas-overlay.ts` (`MONSTER_ATLAS_PACKS`: khung THAY THẾ của loài ở chương sau, trùng tên khung bí danh): gói chuyển động chứa khung MỚI `mon-<loài>-<động tác>-<số>` và KHÔNG
  * thay khung cũ; một loài có thể ở cả hai loại gói (vd Tàn Ảnh Hạt), nên đăng ký RIÊNG, khoá texture RIÊNG (`atlas-mot-<tên>`). Tệp của gói (`client/public/packs/atlas-<tên>/`):
  * `atlas.png` + `atlas.json` (khung), `mon-motion.json` (`{ "<loài>": <manifest v1> }`, xem `docs/QUAI_NHIEU_KHUNG.md`). Đóng gói bằng `client/scripts/quai-khung/dong-goi.ts` SAU khi người dùng tick hình;
- * cho tới lúc đó `MOTION_PACKS` rỗng và client y như cũ.
+ * loài chưa tick không có trong `MOTION_PACKS` và đi đường cũ.
  */
 import { atlasPackId } from "../packs";
 import { monFrameName, parseMonMotion, type MonAction, type MonMotionDef } from "./mon-motion";
