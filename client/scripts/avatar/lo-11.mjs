@@ -223,7 +223,7 @@ export const PHU_KIEN_11 = {
   43: {
     ten: "Lôi cổ hoàn",
     id: "acc_loi_co",
-    ve({ be, L, S, k, vai, ngang, sau, phat, kep, khoetThan }) {
+    ve({ be, L, k, vai, ngang, sau, phat, kep, khoetThan }) {
       const [x0, y0] = [vai.x - (ngang ? 5 * k : 0), vai.y + 1 * k];
       const d = sau ? 80 : 40;
       const co = ngang ? 0.55 : 1;
@@ -314,7 +314,7 @@ export const PHU_KIEN_11 = {
   46: {
     ten: "Thiên thủ pháp tướng",
     id: "acc_thien_thu_phap",
-    ve({ be, L, S, k, vai, ngang, sau, phat, kep, khoetThan }) {
+    ve({ be, L, k, vai, ngang, sau, phat, kep, khoetThan }) {
       const [x0, y0] = [vai.x - (ngang ? 3 * k : 0), vai.y + 4 * k];
       const d = sau ? 80 : 40;
       const goc = ngang ? [-0.5, -1.15, -1.8] : [-0.72, -1.3, -1.9, 0.72, 1.3, 1.9];
@@ -360,7 +360,7 @@ export const KIEM_LO_11 = {
       if (v < 0.42) return a < 1.4 ? [MAIN, s < 0 ? 0 : 2] : null;
       if (v < 0.53) return a < 2.4 ? [SUB, s < 0 ? 0 : 1] : null;
       const p = (v - 0.53) / 0.47;
-      if (a > 2.2 + p * 3.4 || (p > 0.78 && du(Math.floor(s), 3) === 1)) return null;
+      if (a > 2.2 + p * 3.4 || (p > 0.78 && a < 3.6 && du(Math.floor(s), 3) === 1)) return null;
       return [GOLD, du(Math.floor(s), 2) ? 2 : s < 0 ? 0 : 1];
     },
   },
