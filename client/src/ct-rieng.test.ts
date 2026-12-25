@@ -3179,12 +3179,15 @@ describe("CT-109..117 (Đại Thánh Viên, Thính Pháp Viên Vương): nét nh
     expect(to[1]!).toBeGreaterThan(to[0]! * 1.5);
     expect(to[2]!).toBeGreaterThan(to[1]! * 1.3);
     // cung cắt ngang các ngón: mỗi ngón hai nét viền
-    const cat = quang(khung("CT-115", 2), day(1200, (i) => [63 + Math.cos(-1.3 + (i / 1200) * 3.1) * 60, 131 + Math.sin(-1.3 + (i / 1200) * 3.1) * 60]), vien); // prettier-ignore
+    const cat = quang(khung("CT-115", 2), day(1200, (i) => [63 + Math.cos(-1.3 + (i / 1200) * 3.1) * 66, 131 + Math.sin(-1.3 + (i / 1200) * 3.1) * 66]), vien); // prettier-ignore
     expect(cat).toBe(10);
     const long = loc(khung("CT-115", 2), (_c, _a, x, y) => Math.hypot(x - 63, y - 131) < 30);
     const trong = long.filter(([x, y]) => khung("CT-115", 2).data[(y * 154 + x) * 4 + 3]! < 170);
     expect(trong.length / long.length).toBeGreaterThan(0.6);
     expect(dem(khung("CT-115", 2), (c, a, x, y) => sac(0xfffce0, 200)(c, a, x, y) && Math.hypot(x - 63, y - 131) < 30)).toBeGreaterThan(200); // prettier-ignore
+    // viền nâu dày quanh bàn tay: còn rõ trên nền cát, tuyết
+    const net_ = loc(khung("CT-115", 2), (c, a, x, y) => vien(c, a, x, y) && x < 63 && Math.abs(y - 131) <= 12); // prettier-ignore
+    for (let y = 119; y <= 143; y++) expect(net_.filter((p) => p[1] === y).length, `hàng ${y}`).toBeGreaterThanOrEqual(2); // prettier-ignore
   });
 
   it("CT-116 Tái Sinh: quả đào có hai lá xanh, gân máu đập một nhịp mỗi vòng, tinh huyết bay VÀO, khung 6 nứt sáng", () => {
@@ -3332,11 +3335,15 @@ describe("CT-118..123 (Bạch Sát Hổ Vương): nét nhận dạng từng chi�
     const ho = (k: number, s: number) => loc(khung("CT-123", k), (c, a, x, y) => trang(c, a, x, y) && s * (x - 59.5) > 8 && y > 41).map((p) => s * (p[0] - 59.5)); // prettier-ignore
     for (const s of [-1, 1]) {
       expect(ho(2, s).length).toBe(0);
-      expect(ho(5, s).length).toBeGreaterThan(70);
-      expect(Math.max(...ho(5, s))).toBeGreaterThan(Math.max(...ho(4, s)) + 4);
+      expect(ho(5, s).length).toBeGreaterThan(200);
+      // đủ to để đọc ra hổ: từ khung 3 phần ngoài cỏ đã rộng hơn 20 px, vằn đen đậm trên lưng
+      expect(Math.max(...ho(3, s)) - 16).toBeGreaterThan(24);
+      const van = dem(khung("CT-123", 5), (c, a, x, y) => a > 245 && Math.max(...c) < 60 && s * (x - 59.5) > 20 && y > 43 && y < 53); // prettier-ignore
+      expect(van).toBeGreaterThan(60);
+      expect(Math.max(...ho(5, s))).toBeGreaterThan(Math.max(...ho(4, s)) + 2);
       // mắt vàng nằm ở nửa ngoài
       const mat = loc(khung("CT-123", 5), sac(0xffc030, 245)).map((p) => s * (p[0] - 59.5)).filter((x) => x > 0); // prettier-ignore
-      expect(mat.length).toBe(1);
+      expect(mat.length).toBe(2);
       expect(mat[0]!).toBeGreaterThan(44);
     }
     expect(dem(khung("CT-123", 0), sac(0x98d060, 150))).toBeGreaterThan(80);
