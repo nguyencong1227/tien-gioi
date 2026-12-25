@@ -10,6 +10,7 @@ import {
   ctKey,
   ctLoadedBytes,
   ctSheetUrl,
+  parseCtHinh,
   parseCtManifest,
 } from "./ct-store";
 
@@ -144,5 +145,46 @@ describe("ct-store: đường dẫn và trần", () => {
 
   it("byte tờ nạp = w x frames x h x 4", () => {
     expect(ctLoadedBytes({ w: 156, h: 262, frames: 6 })).toBe(156 * 6 * 262 * 4);
+    // tờ có bảng cắt khoảng trống: chỉ phần có hình lên GPU
+    expect(ctLoadedBytes({ w: 156, h: 262, frames: 6, cat: { w: 100, h: 200, o: [] } })).toBe(
+      100 * 200 * 4,
+    );
+  });
+});
+
+describe("ct-store: `hinh` (hình chiêu thật ghi trong manifest)", () => {
+  it("đọc đúng loại hình + số theo hình; thiếu `t` / `tele`, loại lạ, số không dương / không hữu hạn / quá lớn, trường có mà sai: bỏ cả `hinh`", () => {
+    expect(parseCtHinh({ t: "cone", tele: 1000 })).toEqual({ t: "cone", tele: 1000 });
+    expect(parseCtHinh({ t: "pool", tele: 1000, r: 68, ttlMs: 5000 })).toEqual({
+      t: "pool",
+      tele: 1000,
+      r: 68,
+      ttlMs: 5000,
+    });
+    expect(parseCtHinh({ t: "rain", tele: 900, r: 55, count: 5, gapMs: 900 })?.count).toBe(5);
+    for (const bad of [
+      null,
+      [],
+      "cone",
+      {},
+      { t: "cone" },
+      { tele: 1000 },
+      { t: "la", tele: 1000 },
+      { t: "cone", tele: 0 },
+      { t: "cone", tele: NaN },
+      { t: "cone", tele: 2_000_000 },
+      { t: "pool", tele: 1000, r: -1 },
+      { t: "pool", tele: 1000, ttlMs: "5000" },
+    ])
+      expect(parseCtHinh(bad), JSON.stringify(bad)).toBeUndefined();
+  });
+
+  it("manifest: `hinh` hợp lệ được giữ vào tờ; hỏng thì tờ VẪN dùng được cho kho nhưng không có `hinh` (lớp vẽ bỏ qua)", () => {
+    const ok = parseCtManifest(man({ ct_01: ent({ hinh: { t: "cone", tele: 1000 } }) }))!;
+    expect(ok.sheets["ct_01"]!.hinh).toEqual({ t: "cone", tele: 1000 });
+    const bad = parseCtManifest(man({ ct_01: ent({ hinh: { t: "cone", tele: -5 } }) }))!;
+    expect(bad.sheets["ct_01"]).toBeDefined();
+    expect(bad.sheets["ct_01"]!.hinh).toBeUndefined();
+    expect(parseCtManifest(man({ ct_01: ent() }))!.sheets["ct_01"]!.hinh).toBeUndefined();
   });
 });

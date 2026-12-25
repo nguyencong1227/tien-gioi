@@ -5,6 +5,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { BOSS_BY_KIND } from "@tien-gioi/shared";
+// @ts-expect-error mô-đun .mjs không có tệp khai báo kiểu
+import { decodePNG } from "../scripts/avatar/surface.mjs";
 
 const repo = (rel: string) => fileURLToPath(new URL(`../../${rel}`, import.meta.url));
 const GAME = repo("client/public/assets/fx-ct");
@@ -77,5 +79,53 @@ describe("gói CT trong game", () => {
     expect(j).toBeGreaterThan(i);
     const ten = [...g.CT_DA_DUYET.map((m) => `${g.idCua(m)}.png`), "manifest.json"];
     expect(c.slice(i, j + g.CREDITS_KET_THUC.length)).toBe(g.khoiCredits(ten));
+  });
+  it("bảng cắt khoảng trống (`cat`, #3112 của M): mọi tờ đều có; dựng lại từng khung từ các hộp ra ĐÚNG tờ gốc từng điểm; hộp không chồng / không dính nhau, mép hộp trong suốt; texture nhỏ hơn tờ nguyên", () => {
+    const m = JSON.parse(fs.readFileSync(path.join(GAME, "manifest.json"), "utf8")) as {
+      sheets: Record<
+        string,
+        { w: number; h: number; frames: number; cat?: { w: number; h: number; o: number[][] } }
+      >;
+    };
+    let co = 0;
+    for (const [id, e] of Object.entries(m.sheets)) {
+      const { cat } = e;
+      expect(cat, `${id}: thiếu bảng cắt`).toBeDefined();
+      if (!cat) continue;
+      co++;
+      expect(cat.w * cat.h, id).toBeLessThan(e.w * e.frames * e.h);
+      expect(cat.o).toHaveLength(e.frames);
+      const a = decodePNG(fs.readFileSync(path.join(GAME, `${id}.png`))) as {
+        w: number;
+        data: Uint8Array;
+      };
+      const goc = new Uint32Array(new Uint8Array(a.data).buffer);
+      const dung = new Uint32Array(goc.length);
+      const o = new Uint8Array(cat.w * cat.h);
+      let de = 0;
+      let mep = 0;
+      cat.o.forEach(([x, y, w, h, dx, dy], k) => {
+        for (let j = 0; j < h!; j++)
+          for (let i = 0; i < w!; i++) {
+            const v = goc[(dy! + j) * a.w + k * e.w + dx! + i]!;
+            dung[(dy! + j) * a.w + k * e.w + dx! + i] = v;
+            const p = (y! + j) * cat.w + x! + i;
+            if (o[p]) de++;
+            o[p] = 1;
+            if (
+              v >>> 24 &&
+              ((i === 0 && dx! > 0) ||
+                (j === 0 && dy! > 0) ||
+                (i === w! - 1 && dx! + w! < e.w) ||
+                (j === h! - 1 && dy! + h! < e.h))
+            )
+              mep++;
+          }
+      });
+      let lech = 0;
+      for (let i = 0; i < goc.length; i++) if (goc[i]! >>> 24 && goc[i] !== dung[i]) lech++;
+      expect({ id, lech, de, mep }).toEqual({ id, lech: 0, de: 0, mep: 0 });
+    }
+    expect(co).toBe(47);
   });
 });
