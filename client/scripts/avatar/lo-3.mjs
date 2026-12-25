@@ -1,4 +1,4 @@
-// Lô ngoại hình ba (QUYET_DINH_M3 mục 100.3, #2830): kiểu tóc 21-26 và ngoại hình vũ khí 8-13. CHỜ DUYỆT, CHƯA vào gói game.
+// Lô ngoại hình ba (QUYET_DINH_M3 mục 100.3, #2830): kiểu tóc 21-26 và ngoại hình vũ khí 8-13. Đã duyệt 25/12, nằm trong gói game.
 // Tóc cùng dạng bảng và bút vẽ với `dau-moi.mjs`. Vũ khí thêm trường `hinh`: tự định hình lưỡi trong hệ TRỤC KIẾM nên quay đủ tám góc mà không vẽ riêng.
 import { hai, hoa, tua } from "./dau-moi.mjs";
 import { RAMP } from "./layers.mjs";

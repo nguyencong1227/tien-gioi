@@ -96,6 +96,16 @@ Từ mục 82 (Dev I tắt) quái mới do D / E / G thêm KHÔNG có hình riê
 - Lô 13: CT-85..88 Hổ Hoàng Tàn Hồn (vằn hổ trắng đen, hồn hoả cam, minh hoả xanh) và CT-89..93 Tàn hồn Yêu Hoàng (vàng đế vương, son, ngọc). CT-91 bám trùm; CT-86, CT-88, CT-91, CT-93 có vòng lặp khung 2-5. CT-90 vẽ nửa cỡ. CT-92 là hình của MỘT vòng mưa. CT-91, CT-92 là hồn của Hổ Hoàng và Bằng Lão Tổ nên cố ý nhắc lại vằn hổ (CT-85) và lông băng (CT-81) nhưng khác dáng.
 - Khi nối vào game: `neo`, `ti_le`, `bam`, `pha` hiện chỉ có ở `CT_RIENG` (manifest chỉ có `co_goc`, `so_khung`); phải xuất ra tệp dữ liệu cho client đọc, không suy từ chú thích. B đã đồng ý phóng x2 ở bậc Cao cho chiêu tầm lớn.
 
+### Khoảnh khắc của nhân vật (#2895, mục 100.4): mã `KN-xx`
+
+- Mỗi khoảnh khắc một hàm vẽ ở `client/scripts/hieu-ung/kn.mjs`, sinh thẻ bằng `node client/scripts/hieu-ung/gen-kn.mjs --tu-lam`; test `client/src/kn-nhan-vat.test.ts`. Chỉ lên trang duyệt, game chưa đọc. Khoảnh khắc của TRÙM là `KT-xx` (#2900).
+- `neo` = chỗ hai chân; thân người cao ~46 px đứng ngay trên neo. Phần nằm sau lưng (cánh sen sau, vầng đạo, bánh xe) được khoét theo bóng người (`sauLung`), nên tờ hình vẽ ĐÈ lên người mà vẫn ra trước / sau. Người đang cưỡi, ngồi hay cao khác thì phải xem lại chỗ khoét.
+- Lô 1: KN-01 lên tầng, KN-02 đột phá thành, KN-03 đột phá bại (cùng vầng đạo và đài sen với KN-02 nhưng vỡ), KN-04 hồn lìa xác (người đang NẰM), KN-05 hồi sinh, KN-06 đầu thai.
+- Mỗi tờ không quá 0,65 MB RGBA; bậc Thấp nạp nửa cỡ như kho HU, test giữ hình còn rõ ở nửa cỡ. Cả lượt 0,6-1,2 giây.
+- Khi nối vào game: phát MỘT lượt rồi gỡ, thay hạt của `planLevelUp` / `planBreakFail`; gục và hồi sinh suy từ `p.dead`. Giảm chuyển động thì giữ hạt cũ hoặc chỉ hiện một khung giữa.
+- Bảng "client đang hiện gì" cho từng khoảnh khắc: bình luận đầu của #2895.
+- Lô 2 (`kn-2.mjs`): KN-07 đi vào cổng, KN-08 bước ra khỏi cổng, KN-09 nhặt đồ hiếm bậc tím, KN-10 bậc cam (rộng gấp rưỡi bậc tím), KN-11 nhận nhiệm vụ, KN-12 trả nhiệm vụ. Lúc nối: KN-07 giấu người từ khung 5, KN-08 hiện người từ khung 1; KN-11, KN-12 nằm trên đầu nên phải tạm ẩn bảng tên. Nhặt liền nhiều món thì chỉ phát món bậc cao nhất.
+
 ### Dấu hiệu trạng thái (#2944, mục 100.4): mã `TR-xx`
 
 - Hình ở `client/scripts/hieu-ung/tr-*.mjs`, gom ở `tr.mjs`, sinh thẻ bằng `node client/scripts/hieu-ung/gen-tr.mjs --tu-lam`; test `client/src/tr-tu-lam.test.ts`. Chỉ lên trang duyệt, game vẫn vẽ chấm (`client/src/monster-status.ts`).

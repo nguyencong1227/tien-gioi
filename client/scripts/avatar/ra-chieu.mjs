@@ -4,6 +4,7 @@
 // - `doi` {x, y, cao}: cả người dời bao nhiêu điểm trên màn hình so với chỗ đứng (x, y = trên mặt đất, `cao` = rời đất): bước tới và nhảy không bị khung 40x52 cắt;
 // - `huong`: hướng NHÌN của khung đó khi xoay vòng (không có = hướng của người chơi);
 // - `can`: dời hình trong khung cho lọt hai tay dang và lưỡi kiếm (đã trừ sẵn vào `doi`).
+import { laCheo } from "./goc-cheo.mjs";
 import { lerpPose, pose, SIZES, skeleton } from "./rig.mjs";
 
 export const NIEM = ["cast_thrust", "cast_slam", "cast_sweep", "cast_raise", "cast_channel"];
@@ -1293,6 +1294,8 @@ export function dangChieu(anim, f) {
 
 /** Quay sang trái nhân vật, mỗi nấc 90 độ. */
 const VONG = ["down", "right", "up", "left"];
+/** Vòng quay của hướng chéo đi qua bốn góc chéo. */
+const VONG_CHEO = ["down_right", "up_right", "up_left", "down_left"];
 const S = SIZES.S;
 const MEP = 2;
 
@@ -1300,14 +1303,18 @@ const MEP = 2;
 export function tuTheChieu(anim, f, dir, nacToc) {
   const p = dangChieu(anim, f);
   const quay = RA_CHIEU[anim].quay?.[f] ?? 0;
-  const huong = VONG[(VONG.indexOf(dir) + quay) % 4];
-  const ve = huong === "left" ? "right" : huong;
+  const cheo = laCheo(dir);
+  const huong = cheo
+    ? VONG_CHEO[(VONG_CHEO.indexOf(dir) + quay) % 4]
+    : VONG[(VONG.indexOf(dir) + quay) % 4];
+  const lat = huong.endsWith("left");
+  const ve = lat ? huong.replace("left", "right") : huong;
   const { d, t, v } = p;
   delete p.d;
   delete p.t;
   delete p.v;
   p.huong = huong;
-  p.hair = nacToc(ve === "right" ? t.sau : t.ben * (ve === "down" ? -1 : 1));
+  p.hair = nacToc(ve === "right" || laCheo(ve) ? t.sau : t.ben * (ve === "down" ? -1 : 1));
   p.vat = { sau: v.sau, lac: v.ben };
   p.nep = v.ben * 0.04;
   if (KHUNG_CHAN[anim]?.includes(f)) {
@@ -1319,6 +1326,15 @@ export function tuTheChieu(anim, f, dir, nacToc) {
   p.goi = 1;
   p.gau = 2;
   p.can = 0;
+  if (cheo && quay === 0) {
+    // đâm / vung ra trước ở góc chéo: kiếm chỉ chéo theo hướng mặt, không nằm ngang
+    const { ang, z } = skeleton(S, "nam", ve, anim, f, p).weapon;
+    // quét chéo lên: đỉnh đòn kiếm dựng bên đầu thay vì khuất sau lưng
+    if (ve === "up_right" && gocCua(anim) === "cast_sweep" && f >= 4 && f <= 6)
+      p.kiem = { ang: 6, z: "back" };
+    if (ang === 0 && gocCua(anim) === "cast_thrust")
+      p.kiem = { ang: ve === "down_right" ? 1 : 7, z };
+  }
   // căn cho mọi khớp (kèm bề dày) lọt khung, rồi mới tới mũi kiếm
   const J = skeleton(S, "nam", ve, anim, f, p);
   const than = [J.head.x - 7, J.head.x + 7];
@@ -1331,10 +1347,18 @@ export function tuTheChieu(anim, f, dir, nacToc) {
   const [a, b] = [MEP - lo, S.W - MEP - hi]; // khoảng dời cho phép của thân
   const muon = Math.min(mui, lo) < 0 ? -Math.min(mui, lo) : Math.min(0, S.W - Math.max(mui, hi));
   p.can = Math.round(a > b ? (a + b) / 2 : Math.max(a, Math.min(b, muon)));
-  const goc =
-    dir === "down" ? [-d.ngang, d.toi] : dir === "up" ? [d.ngang, -d.toi] : [d.toi, d.ngang * 0.6];
+  const [n7, t7] = [d.ngang * 0.71, d.toi * 0.71];
+  const goc = cheo
+    ? dir === "down_right"
+      ? [t7 - n7, t7 + n7 * 0.6]
+      : [t7 + n7, n7 * 0.6 - t7]
+    : dir === "down"
+      ? [-d.ngang, d.toi]
+      : dir === "up"
+        ? [d.ngang, -d.toi]
+        : [d.toi, d.ngang * 0.6];
   p.doi = {
-    x: Math.round(goc[0]) - (huong === "left" ? -p.can : p.can),
+    x: Math.round(goc[0]) - (lat ? -p.can : p.can),
     y: Math.round(goc[1]),
     cao: Math.round(d.cao),
   };
