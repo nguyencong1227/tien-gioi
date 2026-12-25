@@ -69,6 +69,43 @@ describe("canh nối mã: hình chiêu HU ở WorldScene.ts", () => {
       expect(call, k).toContain(k);
   });
 
+  it("vùng / bẫy / tượng / hào quang (`fx zone`...): thêm vào PersistLayer TRƯỚC (vượt trần thì thả sprite cái bị thay), rồi xin sprite HU với đủ id / tâm / bán kính / tồn tại", () => {
+    const fn = body('case "zone"', 'case "fxEnd"');
+    expect(fn).not.toBe("");
+    const iAdd = fn.indexOf("this.persists.add(plan, this.time.now)");
+    const iHu = fn.indexOf("this.hu.playPersist({");
+    expect(iAdd).toBeGreaterThan(0);
+    expect(iHu).toBeGreaterThan(iAdd);
+    const call = fn.slice(iHu, iHu + 400);
+    for (const k of [
+      "skill: def.id,",
+      "kind: p.kind,",
+      "id: p.id,",
+      "x: p.x,",
+      "y: p.y,",
+      "r: p.r,",
+      "ms: p.ms,",
+      "mine: plan.mine,",
+      "now: this.time.now,",
+    ])
+      expect(call, k).toContain(k);
+  });
+
+  it("PersistLayer hỏi lớp HU có sprite cho vật `id` không và báo thả khi vật bị thay / hết hạn", () => {
+    const i = scene.indexOf("this.persists = new PersistLayer(this, {");
+    expect(i, "thiếu PersistLayer").toBeGreaterThan(0);
+    const ctor = scene.slice(i, i + 700);
+    expect(ctor).toContain("huOn: (id) => this.hu.persistActive(id)");
+    expect(ctor).toContain("huDrop: (id) => this.hu.dropPersist(id)");
+  });
+
+  it("`fxEnd`: báo cả PersistLayer lẫn lớp HU (sprite sang khung ra, mờ tắt)", () => {
+    const fn = body('case "fxEnd"', 'case "warn"');
+    expect(fn).not.toBe("");
+    expect(fn).toContain("this.persists.endOne(e.id, e.why, this.time.now)");
+    expect(fn).toContain("this.hu.endPersist(e.id, e.why, this.time.now)");
+  });
+
   it("thanh kỹ năng: tải sẵn tờ của chiêu đang gắn (chỉ ô có chiêu)", () => {
     const fn = body("private updateSkillBar(", "private syncSlotKeys(");
     expect(fn).toMatch(
