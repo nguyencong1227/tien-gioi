@@ -29,7 +29,7 @@ const vanHo = (x, y) => {
 };
 
 /** Trống trận đứng: mặt da rung sau mỗi nhịp, hai dùi treo hai bên. */
-function trongTran(k) {
+export function trongTran(k) {
   const t = to(60, 66);
   for (const s of [-1, 1])
     for (const d of [0, 1, 2])

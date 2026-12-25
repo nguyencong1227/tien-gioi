@@ -159,7 +159,7 @@ export function dinhHuong(k) {
 }
 
 /** Lò rèn: lò đá có ống khói, miệng lò rực theo nhịp, đe và búa phía trước, tàn lửa bay. */
-export function loRen(k, { phu = nguyen } = {}) {
+export function loRen(k, { phu = nguyen, SANG = LUA } = {}) {
   const t = to(58, 72);
   const n = 0.5 + 0.5 * Math.sin((k / N) * TAU);
   const gach = (x, y) => {
@@ -193,19 +193,19 @@ export function loRen(k, { phu = nguyen } = {}) {
         u > 0.95 || y < 52 - Math.sqrt(Math.max(0, 1 - u * u)) * 8
           ? DA[0]
           : s > 0.75
-            ? LUA[3]
+            ? SANG[3]
             : s > 0.5
-              ? LUA[2]
+              ? SANG[2]
               : s > 0.22
-                ? LUA[1]
-                : LUA[0],
+                ? SANG[1]
+                : SANG[0],
       );
     }
   // đe trên khúc gỗ, thanh sắt nung
   hop(t, 5, 59, 14, 67, (x, y) => GO[y === 59 ? 4 : x < 8 ? 3 : x < 12 ? 2 : 1]);
   hop(t, 2, 52, 17, 55, (x, y) => DA[y === 52 ? 4 : 1]);
   hop(t, 6, 56, 13, 58, DA[1]);
-  hop(t, 8, 51, 18, 51, (x) => LUA[x > 14 ? 1 : n > 0.5 ? 3 : 2]);
+  hop(t, 8, 51, 18, 51, (x) => SANG[x > 14 ? 1 : n > 0.5 ? 3 : 2]);
   // chum nước tôi
   tru(t, 51, 57, 67, (y) => 5 + Math.sin(((y - 57) / 10) * 3) * 1.4, GO);
   hop(t, 47, 57, 54, 57, LAM[2]);
@@ -213,7 +213,7 @@ export function loRen(k, { phu = nguyen } = {}) {
   khoi(t, 32, 12, 11, k, 0x9a9490, 1.1);
   for (let i = 0; i < 4; i++) {
     const v = (k / N + bam(i, 5)) % 1;
-    t.px(26 + bam(i, 2) * 12 + Math.sin(v * 6 + i) * 2, 48 - v * 20, LUA[v < 0.5 ? 3 : 1], 255);
+    t.px(26 + bam(i, 2) * 12 + Math.sin(v * 6 + i) * 2, 48 - v * 20, SANG[v < 0.5 ? 3 : 1], 255);
   }
   return t;
 }
@@ -337,7 +337,7 @@ export const qua = (t) => {
 export const khung = (ve) => Array.from({ length: N }, (_, k) => ve(k));
 
 /** Hoả đàn: chậu lửa trên giá ba chân, ngọn lửa ngả theo gió `gio`. */
-export function hoaDan(k, { gio = 0, KIM = DA, phu = nguyen } = {}) {
+export function hoaDan(k, { gio = 0, KIM = DA, phu = nguyen, SANG = LUA } = {}) {
   const t = to(34, 58);
   for (const [a, b] of [
     [9, 5],
@@ -364,12 +364,12 @@ export function hoaDan(k, { gio = 0, KIM = DA, phu = nguyen } = {}) {
       const u = Math.abs(x) / nua;
       if (u > 1) continue;
       const s = (1 - u) * (1.25 - cao);
-      t.px(17 + x + lech, 27 - y, LUA[s > 0.72 ? 3 : s > 0.4 ? 2 : s > 0.16 ? 1 : 0]);
+      t.px(17 + x + lech, 27 - y, SANG[s > 0.72 ? 3 : s > 0.4 ? 2 : s > 0.16 ? 1 : 0]);
     }
   }
   for (let i = 0; i < 3; i++) {
     const v = (k / N + i / 3) % 1;
-    t.px(17 + gio * v * 13 + Math.sin(v * 7 + i * 2) * 3, 14 - v * 12, LUA[v < 0.5 ? 2 : 1]);
+    t.px(17 + gio * v * 13 + Math.sin(v * 7 + i * 2) * 3, 14 - v * 12, SANG[v < 0.5 ? 2 : 1]);
   }
   return t;
 }
@@ -515,5 +515,73 @@ export function banViet(k, { R = DO, phu = nguyen } = {}) {
     [10, 10],
   ])
     hop(t, x, y, x, 14, GO[y % 2 ? 4 : 3]);
+  return vien(phu(t), MUC);
+}
+
+/** Thuyền nhỏ kê trên giá, mũi cong, chèo gác ngang, đèn mũi thuyền đung đưa. */
+export function thuyen(k, { R = GO, SANG = LUA, phu = nguyen } = {}) {
+  const t = to(76, 48);
+  for (const x of [18, 52]) {
+    hop(t, x, 38, x + 5, 44, (a, y) => DA[y === 38 ? 4 : a < x + 2 ? 3 : 1]);
+  }
+  const l = Math.sin((k / N) * TAU) * 0.012;
+  const at = (x, y) => [x, y + (x - 38) * l];
+  for (let x = 3; x < 73; x++) {
+    const u = Math.abs(x - 38) / 35;
+    const tren = 26 - u ** 3 * 13;
+    const day = 39 - u ** 2.4 * 16;
+    for (let y = tren; y <= day; y++) {
+      const v = (y - tren) / Math.max(1, day - tren);
+      const c =
+        y < tren + 1.6
+          ? R[4]
+          : v > 0.82
+            ? R[0]
+            : Math.abs(v - 0.45) < 0.05
+              ? R[1]
+              : R[bam(x >> 3, Math.floor(v * 2), 6) > 0.7 ? 1 : v < 0.45 ? 3 : 2];
+      t.px(...at(x, y), c);
+    }
+  }
+  // mui cói
+  for (let x = 24; x < 48; x++) {
+    const cao = Math.sqrt(1 - ((x - 36) / 12.5) ** 2) * 13;
+    for (let y = 25 - cao; y < 25; y++)
+      t.px(
+        ...at(x, y),
+        (x + Math.floor(y / 2) * 2) % 4 < 2 ? 0xc8a868 : y < 25 - cao + 3 ? 0xe4cc90 : 0x9c7c48,
+      );
+  }
+  // chèo
+  t.net([at(50, 30), at(70, 6)], GO[4]);
+  t.net([at(51, 30), at(71, 6)], GO[2]);
+  hop(t, 69, 2, 72, 9, (x) => GO[x < 71 ? 4 : 2]);
+  // đèn mũi
+  const g = Math.sin((k / N) * TAU + 1) * 1.2;
+  hop(t, 8, 4, 8, 20, GO[2]);
+  hop(t, 8, 4, 13, 4, GO[3]);
+  for (let y = 0; y < 9; y++)
+    for (let x = -3; x <= 3; x++)
+      if (Math.hypot(x / 3.4, (y - 4) / 4.6) <= 1)
+        t.px(13 + x + (g * y) / 9, 6 + y, Math.hypot(x, y - 4) < 2 ? SANG[3] : SANG[2]);
+  return vien(phu(t), MUC);
+}
+
+/** Bia đá cổ trên bệ: mép sứt, rêu; `khac(x, y)` là nét khắc phát sáng theo nhịp (hình, không phải chữ). */
+export function biaDa(k, { R = DA, SANG = LUA, khac, phu = nguyen }) {
+  const t = to(40, 66);
+  hop(t, 3, 53, 36, 61, (x, y) => R[y === 53 ? 4 : y === 57 ? 1 : x < 13 ? 3 : x < 26 ? 2 : 1]);
+  const n = 0.5 + 0.5 * Math.sin((k / N) * TAU);
+  for (let y = 4; y < 53; y++)
+    for (let x = 7; x < 33; x++) {
+      const vai = 8 - Math.sqrt(Math.max(0, 1 - ((x - 19.5) / 14) ** 2)) * 5;
+      if (y < vai + bam(x >> 1, 1, 8) * 2 || (x > 27 && y < 15 && bam(x, y >> 1, 3) > 0.35))
+        continue;
+      const net = khac(x - 19.5, y - 27);
+      const nen =
+        R[kep((x < 10 ? 3.4 : x > 29 ? 0.8 : 2.2) + (bam(x >> 2, y >> 2, 5) - 0.5) * 1.1, 4)];
+      const reu = y > 44 - bam(x >> 1, 7) * 9 && bam(x, y, 2) > 0.45;
+      t.px(x, y, net ? SANG[n > 0.66 ? 3 : n > 0.25 ? 2 : 1] : reu ? 0x5e7a48 : nen);
+    }
   return vien(phu(t), MUC);
 }

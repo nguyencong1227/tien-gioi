@@ -43,6 +43,8 @@ import { VAT as VAT_LINH_VIEN_SON } from "./linh-vien-son.mjs";
 import { VAT as VAT_KIEM_TRACH } from "./kiem-trach.mjs";
 import { VAT as VAT_LAC_HA } from "./lac-ha.mjs";
 import { VAT as VAT_LANG_HOANG } from "./lang-hoang.mjs";
+import { TRAN_DAT } from "./bo-cuc-tran";
+import { VAT_TRAN } from "./tran-co-ky-canh.mjs";
 import type { Tranh } from "../canh-quan/net.mjs";
 import { VAT as VAT_THIEN_MON_HA } from "./thien-mon-ha.mjs";
 import { VAT as VAT_TRIEU_KHU } from "./trieu-khu.mjs";
@@ -61,6 +63,7 @@ interface BanDo {
   readonly CANH: Readonly<Record<string, string>>;
   readonly VAT: Readonly<Record<string, { khung: Tranh[]; neo: number[] }>>;
 }
+/** Tên tờ: id bản đồ, hoặc `<id>-tran` (đồ trấn của vùng đã có kỳ cảnh). */
 export const BAN_DO: Readonly<Record<string, BanDo>> = {
   thien_mon_ha: { ...thienMonHa, VAT: VAT_THIEN_MON_HA },
   kiem_trach: { ...kiemTrach, VAT: VAT_KIEM_TRACH },
@@ -77,6 +80,12 @@ export const BAN_DO: Readonly<Record<string, BanDo>> = {
   liet_ho_hoang: { ...lietHoHoang, VAT: VAT_LIET_HO_HOANG },
   linh_vien_son: { ...linhVienSon, VAT: VAT_LINH_VIEN_SON },
   lang_hoang: { ...langHoang, VAT: VAT_LANG_HOANG },
+  ...Object.fromEntries(
+    Object.entries(TRAN_DAT).map(([id, VAT_DAT]) => [
+      `${id}-tran`,
+      { DAO: [], CANH: {}, VAT_DAT, VAT: VAT_TRAN[id as keyof typeof VAT_TRAN] },
+    ]),
+  ),
 };
 const RONG = 512;
 const KHE = 2;
@@ -143,7 +152,7 @@ export function sinh(map: string): {
     hinh.push({ ten: `bong_${d.ten}`, khung: [nua(b)], neo: [b.ox / 2, b.oy / 2] });
   }
   // cây, đèn, trụ: cắt đúng khung cảnh quan của vùng
-  const goi = new URL(`../../public/packs/map-${map}/`, import.meta.url);
+  const goi = new URL(`../../public/packs/map-${map.replace(/-tran$/, "")}/`, import.meta.url);
   const to = decodePNG(fs.readFileSync(new URL("tileset_world.png", goi)));
   const khung = JSON.parse(fs.readFileSync(new URL("scenery.json", goi), "utf8")).frames;
   for (const [ten, k] of Object.entries(CANH)) {

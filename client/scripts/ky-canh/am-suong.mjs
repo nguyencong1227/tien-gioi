@@ -41,7 +41,7 @@ function ca(t, x, y, dai, g) {
 }
 
 /** Giá phơi cá: hai cột chéo, sào ngang treo năm con cá đung đưa, tấm lưới vắt bên phải. */
-function giaCa(k) {
+export function giaCa(k) {
   const t = to(62, 58);
   for (const x of [6, 54])
     for (const s of [-1, 1])

@@ -5074,6 +5074,78 @@
         }
       ]
     },
+    "KC-16": {
+      "doi_tuong": "Tuyết Đao Quan (Lang Hoang) sống động",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "trấn có người ở",
+          "anh": "KC-16/U.webp",
+          "chu_thich": "quay trong game: bàn cờ có quân nhấc lên hạ xuống, bia bắn cắm tên rung, sạp da, lò rèn, hoả đàn. Không đổi va chạm, không che NPC. Bậc Thấp không có",
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "KC-17": {
+      "doi_tuong": "Uy Vân Kinh (trong trấn) sống động",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "trấn có người ở",
+          "anh": "KC-17/U.webp",
+          "chu_thich": "quay trong game: dây đèn đỏ sáng lần lượt, đá mài quay bắn tàn lửa, bàn sổ, lò rèn. Không đổi va chạm, không che NPC. Bậc Thấp không có",
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "KC-18": {
+      "doi_tuong": "Bến Vong Xuyên (Triều Khư) sống động",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "trấn có người ở",
+          "anh": "KC-18/U.webp",
+          "chu_thich": "quay trong game: đèn cuối bến toả quầng xanh, thuyền đò có mui, giá phơi cá, lò lửa xanh. Không đổi va chạm, không che NPC. Bậc Thấp không có",
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "KC-19": {
+      "doi_tuong": "Vọng Quan (U Hồn Điện) sống động",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "trấn có người ở",
+          "anh": "KC-19/U.webp",
+          "chu_thich": "quay trong game: lều vải phồng theo gió, bia khắc bọ cạp phát sáng, chum nước, lò rèn. Không đổi va chạm, không che NPC. Bậc Thấp không có",
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "KC-20": {
+      "doi_tuong": "Tiểu Phong Quan (Kiếm Trạch) sống động",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "trấn có người ở",
+          "anh": "KC-20/U.webp",
+          "chu_thich": "quay trong game: giá kiếm gãy loé lần lượt, bia vết chém, trống canh, lò lửa trắng. Không đổi va chạm, không che NPC. Bậc Thấp không có",
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "KC-21": {
+      "doi_tuong": "Bến Cuối (Thiên Môn Hạ) sống động",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "trấn có người ở",
+          "anh": "KC-21/U.webp",
+          "chu_thich": "quay trong game: xích băng lắc giữa hai trụ, thuyền phủ tuyết, lò và hoả đàn lửa băng. Không đổi va chạm, không che NPC. Bậc Thấp không có",
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
     "KK-01": {
       "doi_tuong": "Kiếm khí (đòn Ngự Kiếm cơ bản)",
       "hien_tai": {

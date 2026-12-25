@@ -60,7 +60,7 @@ function dayCo(k) {
 }
 
 /** Da thú, áo lông gấp chồng. */
-const daThu = (t) => {
+export const daThu = (t) => {
   [
     LONG,
     [0x8c98a8, 0xb4c0cc, 0xdce4ec, 0xffffff],
