@@ -220,8 +220,7 @@ describe("nội dung nhiệm vụ (#19)", () => {
         "hc_mo_than_giu_nuoc",
         "huyen_vu_tu_luyen_lap_uy",
         "huyen_vu_ve_tram_bang_nguyen",
-        "hx_tay_ue_xa_mieu", // Việc phụ sứ giả Kim Cương Tự #2036 lô ii: Huệ Nghiêm (Ma Xà Hoang)
-        "hx_tru_huyen_lan", // Việc phụ sứ giả Kim Cương Tự #2036 lô ii: Huệ Nghiêm (Ma Xà Hoang)
+        "hx_tay_ue_xa_mieu", // Việc phụ sứ giả Kim Cương Tự #2036 lô ii: Huệ Nghiêm (Ma Xà Hoang); việc phụ thứ hai để lô sau (#2820)
         "kt_kiem_lanh_giua_dam",
         "kt_linh_tuan_khong_nghi",
         "kt_quan_dem_thieu",
@@ -307,7 +306,6 @@ describe("nội dung nhiệm vụ (#19)", () => {
       "huyen_vu_tu_luyen_lap_uy",
       "huyen_vu_ve_tram_bang_nguyen",
       "hx_tay_ue_xa_mieu",
-      "hx_tru_huyen_lan",
       "kt_kiem_lanh_giua_dam",
       "kt_linh_tuan_khong_nghi",
       "kt_quan_dem_thieu",

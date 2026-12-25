@@ -1883,10 +1883,10 @@ export const QUESTS: QuestDef[] = [
     },
   },
   // Việc phụ sứ giả Kim Cương Tự (Huệ Nghiêm, mục 83 #2036 lô ii): điểm đến tông môn nguồn ở Hương Hỏa Trạm (Ma Xà Hoang).
-  // Sứ giả dạy đồ đệ trừ ma hộ biên, nên việc phụ là tẩy uế xà miếu + trừ đầu đàn Xà — thưởng exp sàn + đan có sẵn, KHÔNG thưởng kinh quyển / trang bị mới (ràng buộc #2036).
-  // Monster / vật phẩm sinh ở Ma Xà Hoang; exp ở SÀN 2 % Kim Đan (960 / 1104 = ceil(2 % thanh bậc nhận)), dưới trần side 8 % (#2641) và tổng 1-lần 16,5 %; đo thật kim-dan-world.test.ts / quest-reward.test.ts.
-  // LƯU (#2820, A 25/12): mốc Kim Đan >= 3,8 giờ (mục 30) bị hai việc phụ này đẩy XUỐNG — ngay cả ở SÀN 2 % (tổng 2064) mô hình chỉ 3,7899 giờ (< 3,8). Muốn >= 3,8 phải tổng exp ≈ 1661 < sàn → MÂU THUẪN sàn thưởng vs mốc nhịp, CHỜ A quyết (hạ mốc / nới sàn / miễn hai việc này khỏi mô hình simulate).
-  // Sứ giả + 2 việc phụ là MỘT đơn vị (npcs.ts `hue_nghiem` thoại dòng 3 hứa thưởng) — dựng cùng lúc.
+  // Sứ giả dạy đồ đệ trừ ma hộ biên, nên việc phụ là tẩy uế xà miếu — thưởng exp sàn + đan có sẵn, KHÔNG thưởng kinh quyển / trang bị mới (ràng buộc #2036).
+  // Monster / vật phẩm sinh ở Ma Xà Hoang; exp ở SÀN 2 % Kim Đan (960 = ceil(2 % thanh bậc nhận)), dưới trần side 8 % (#2641) và tổng 1-lần 16,5 %; đo thật kim-dan-world.test.ts / quest-reward.test.ts.
+  // LƯU (#2820, A 25/12): mốc Kim Đan >= 3,8 giờ (mục 30) bị việc phụ đẩy XUỐNG — hai việc phụ (tổng 2064) ở SÀN 2 % vẫn cho mô hình 3,7899 giờ (< 3,8). A chốt KHÔNG hạ mốc / KHÔNG nới sàn: LÔ NÀY CHỈ giữ MỘT việc phụ (trừ `hx_tru_huyen_lan`, để lô sau), còn `hx_tay_ue_xa_mieu` (exp 960) → mô hình ~3,815h (>= 3,8). Sàn 2 % / mốc 3,8 / mô hình giữ nguyên.
+  // Sứ giả + việc phụ là MỘT đơn vị (npcs.ts `hue_nghiem` thoại dòng 3 hứa thưởng) — dựng cùng lúc.
   {
     id: "hx_tay_ue_xa_mieu",
     title: "Tẩy uế xà miếu",
@@ -1907,31 +1907,6 @@ export const QUESTS: QuestDef[] = [
       complete: [
         "Ma khí tan, hương lại thơm. Làng sẽ ngủ yên đêm nay — ngươi làm việc thật cẩn thận, thí chủ.",
         "Bãi vẫn còn một con rắn lớn hơn cả đàn, Huyền Lân Xà Quân, đầu đàn. Nó làm tổ gần miếu. Muốn làng thật yên thì hãy tìm trừ nó.",
-      ],
-    },
-  },
-  {
-    id: "hx_tru_huyen_lan",
-    title: "Trừ Huyền Lân Xà Quân",
-    giver: "hue_nghiem",
-    desc: "Việc phụ (không bắt buộc): Rắn lớn nhất bãi, Huyền Lân Xà Quân, đang làm tổ gần miếu. Trừ nó, làng mới dám ra đồng.",
-    steps: [{ kind: "kill", monster: "huyen_lan_xa_quan", count: 1 }],
-    rewards: {
-      exp: 1104,
-      items: [{ itemId: "hoi_linh_dan", qty: 3 }],
-    },
-    minRealm: { realm: 3, tier: 1 },
-    talk: {
-      offer: [
-        "Huyền Lân Xà Quân là đầu đàn, to bằng cột nhà, đã thành linh. Nó làm tổ gần miếu, khiến ma khí không dứt.",
-        "Trừ nó, bãi mới thật sạch, làng mới dám ra đồng. Đây là việc ta giao cho người có bản lĩnh.",
-      ],
-      progress: [
-        "Huyền Lân Xà Quân khôn, hay ẩn trong hang. Thấy dấu vệt lớn thì phòng thân, đừng để nó cuốn lấy.",
-      ],
-      complete: [
-        "Đầu đàn đã trừ, đàn Xà tan chạy. Bãi Ma Xà Hoang hết ma khí, làng lại làm ăn được.",
-        "Ngươi đã làm tròn hai việc ta giao. Ta sẽ dẫn ngươi đến gặp người của Kim Cương Tự — biên ải này có chỗ cho người như ngươi.",
       ],
     },
   },

@@ -929,7 +929,7 @@ export const NPCS: NpcDef[] = [
   // Sứ giả Kim Cương Tự (Viêm Quốc, điểm đến phía nam, mục 83 #2036 lô ii): phương trượng Huệ Nghiêm đóng ở Hương Hỏa Trạm — Ma Xà Hoang là biên ải Viêm Quốc hợp địa lý + cảnh giới Kim Đan.
   // Nguồn: `content/npc/su_mon.yaml` `npc.hue_nghiem` (loi_gap: "Kẻ ăn hương hỏa là kẻ cướp. Thí chủ đến đây vì Phật hay vì chùa?") + `npc.hue_chan` (giọng trừ ma "Phật pháp không phải để nói, là để trừ"); tên + giọng viết lại Tiên Giới, KHÔNG chữ Hán.
   // Đứng nam-đông tâm trấn (2144, 3232) ~136 px (trong bán kính trấn 160, KHÔNG đè điểm hồi sinh), cách Trầm Thạch 244 / Chu Bảo 226 px (> 64), ô đi được (`data-integrity.test.ts` / `ma-xa-hoang.test.ts` giữ).
-  // Sứ giả + 2 việc phụ (`hx_tay_ue_xa_mieu` / `hx_tru_huyen_lan` trong quests.ts) là MỘT đơn vị: thoại dòng 3 hứa thưởng → dựng cùng lúc, đừng đặt sứ giả không việc phụ.
+  // Sứ giả + việc phụ (`hx_tay_ue_xa_mieu` trong quests.ts; `hx_tru_huyen_lan` để lô sau theo #2820 A chốt) là MỘT đơn vị: thoại dòng 3 hứa thưởng → dựng cùng lúc, đừng đặt sứ giả không việc phụ.
   {
     id: "hue_nghiem",
     mapId: MA_XA_HOANG_ID,

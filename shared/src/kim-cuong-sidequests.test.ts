@@ -1,7 +1,9 @@
 // Việc phụ sứ giả Kim Cương Tự (Huệ Nghiêm, mục 83 #2036 lô ii): điểm đến tông môn nguồn ở Hương Hỏa Trạm (Ma Xà Hoang).
 // Khác việc phụ Ma Xà Hoang gắn kinh quyển: ở đây thưởng CHỈ exp + đan có sẵn, KHÔNG thưởng kinh quyển / trang bị mới
-// (issue: "KHÔNG đồ trang bị / sách chiêu mới làm thưởng"). Steps collect/kill trỏ vật phẩm + quái sinh ở Ma Xà Hoang;
+// (issue: "KHÔNG đồ trang bị / sách chiêu mới làm thưởng"). Steps collect trỏ vật phẩm sinh ở Ma Xà Hoang;
 // exp trên sàn 2 %, dưới trần side Kim Đan 8 % tổng thanh (#2641, questExpCapSide(3)) — tổng Kim Đan vẫn dưới trần 16,5 % (quest-reward.test.ts).
+// LƯU (#2820, A 25/12): LÔ NÀY CHỈ giữ MỘT việc phụ (`hx_tay_ue_xa_mieu`); việc phụ thứ hai `hx_tru_huyen_lan` (kill đầu đàn) để lô sau —
+// vì hai việc phụ ở SÀN 2 % (tổng 2064) vẫn đẩy mô hình Kim Đan xuống 3,7899h < mốc 3,8h (mục 30). A chốt KHÔNG hạ mốc / KHÔNG nới sàn.
 // Test này là chốt chặn: đột biến dữ liệu (đổi monster / exp / thêm sách thưởng / sai giver) phải làm đỏ ít nhất một ca.
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -22,8 +24,8 @@ import {
 /** Chữ Hán (CJK): lời thoại / mô tả Tiên Giới tiếng Việt, KHÔNG được có. */
 const CJK = /[\u4e00-\u9fff\u3400-\u4dbf\uf900-\ufaff]/;
 
-/** Hai việc phụ của sứ giả Kim Cương Tự (đúng id, đổi / thêm / bớt đều đỏ). */
-const IDS = ["hx_tay_ue_xa_mieu", "hx_tru_huyen_lan"] as const;
+/** Việc phụ của sứ giả Kim Cương Tự (đúng id, đổi / thêm / bớt đều đỏ). LÔ NÀY CHỈ MỘT (#2820 A chốt: việc phụ thứ hai để lô sau). */
+const IDS = ["hx_tay_ue_xa_mieu"] as const;
 /** NPC giao: sứ giả Kim Cương, đứng ở Ma Xà Hoang. */
 const GIVER = "hue_nghiem";
 
@@ -35,7 +37,7 @@ const NGUON_DOC = readFileSync(
 describe("việc phụ sứ giả Kim Cương Tự (#2036 điểm đến tông môn nguồn, lô ii)", () => {
   const side = IDS.map((id) => QUEST_BY_ID[id]);
 
-  it("đúng HAI việc phụ, cùng một NPC giao (sứ giả Kim Cương đứng ở Ma Xà Hoang); mô tả mở đầu 'Việc phụ (không bắt buộc)', không lặp, không thuộc chuỗi chính", () => {
+  it("đúng VIỆC PHỤ (lô ii chỉ một; việc phụ thứ hai để lô sau #2820), NPC giao (sứ giả Kim Cương đứng ở Ma Xà Hoang); mô tả mở đầu 'Việc phụ (không bắt buộc)', không lặp, không thuộc chuỗi chính", () => {
     for (const id of IDS) {
       const q = QUEST_BY_ID[id];
       expect(q, id).toBeDefined();
@@ -49,9 +51,6 @@ describe("việc phụ sứ giả Kim Cương Tự (#2036 điểm đến tông m
       ).toBe(false);
       expect(q.next, id).toBeUndefined();
     }
-    // Mỗi việc một tầng cảnh giới khác nhau (Kim Đan sơ / trung kỳ)
-    const tiers = IDS.map((id) => QUEST_BY_ID[id].minRealm!.tier).sort((a, b) => a - b);
-    expect(tiers).toEqual([0, 1]);
   });
 
   it("steps chỉ kill/collect trỏ quái SINH ở Ma Xà Hoang và vật phẩm có thật; KHÔNG dùng sách / trang bị làm thưởng (ràng buộc #2036)", () => {
