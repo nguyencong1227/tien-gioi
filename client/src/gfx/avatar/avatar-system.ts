@@ -288,7 +288,8 @@ export class AvatarSystem {
           up = k;
         }
       }
-      if (up) return up;
+      // Người đã được nâng: khoá cảnh giữ vẫn là khoá bản 1 nên MỖI khung phải hỏi lại `latest` của kho v2, nếu không tờ v2 từng lỗi nay tải được cũng không bao giờ đổi khoá (#3078, nit của A)
+      if (up) return V2_KEY_PREFIX + v2.store.latest(stripV2Key(up));
     }
     return this.store.latest(lookKey);
   }
