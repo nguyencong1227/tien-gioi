@@ -5,7 +5,8 @@
 ## [Chưa phát hành] — sau v0.7.2
 
 ### Người chơi
-- **Nền bản đồ tự nhiên cho đủ 15 bản đồ (M, #2827, mục 100; chờ người dùng duyệt, game chưa đổi):** thêm 14 vùng sau Triều Khư, mỗi vùng một chất nền riêng (cỏ, tuyết và hồ băng, cồn cát, đất nứt, tro). Xem bằng `?diahinh=1`; đồ hoạ bậc Thấp dùng nền nửa độ phân giải, đổi bậc giữa chừng thì nền tự vẽ lại.
+- **Nền bản đồ tự nhiên cho đủ 15 bản đồ (M, #2827, mục 100; chờ người dùng duyệt, game chưa đổi):** thêm 14 vùng sau Triều Khư, mỗi vùng một chất nền riêng (cỏ, tuyết và hồ băng, cồn cát, đất nứt, tro). Xem bằng `?diahinh=1`; đồ hoạ bậc Thấp và Vừa dùng nền nửa độ phân giải, đổi bậc giữa chừng thì nền tự vẽ lại.
+- **Bí cảnh Linh Hư có nền tự nhiên và cây đá mới (M, #2885; chờ người dùng duyệt, game chưa đổi):** sắc lam ngọc riêng, hồ linh khí trong và sâu, cây và đá mượn của Triều Khư. Xem bằng `?diahinh=1`.
 - **Mười hai áo bào có hình riêng khi mặc (I, #2839, người dùng duyệt 25/12):** Thố Nhung Bào, Hắc Hổ Bào, Quy Giáp Bào, Xích Lân Bào, Giao Lân Bào, Bào Huyết Nguyệt... hiện đúng hoạ tiết của món đồ trên nhân vật, thay cho bộ chung theo bậc. Màu nhuộm và ngoại trang vẫn được ưu tiên.
 - **Tám NPC ở Uy Vân Kinh và Bến Vong Xuyên có hình mới (I, #2839, người dùng duyệt 25/12):** Lạc Thanh Sơn, Lỗ Trọng, Đàm bà, Cố Tẫn, Thanh Tố, Tạ Hoài Chu, Mặc Lão Thiết và Hải Lão Thiết.
 - **Tủ đồ không còn ghi nhầm "Chưa có hình riêng" (I, #2845):** y phục, mũ, áo choàng, phụ kiện ngoại trang đã có hình nên lời nhắc này chỉ còn hiện ở món thật sự chưa có hình.
@@ -15,6 +16,7 @@
 - **Chín kinh quyển mới có hình tự làm (B, #2840 phần VP; người dùng duyệt 25/12, mục 102.2):** Thi Hống Công, Tử Trúc Kiếm Kinh, Khô Vinh Vạn Mộc Kinh, Thiên Lôi Chính Pháp, Vạn Hồn Chú, Khai Thiên Quyền, Huyền Hồn Kinh, Hư Mộ Kinh, Minh Không Quyết (VP-265..273) hiện bằng bìa sách khâu chỉ theo hệ, cùng khung với các kinh quyển trước, thay hình nền cũ trong túi đồ, cửa hàng và rơi đồ.
 
 ### Client
+- **Hình cho thang hào nhoáng của chiêu, chờ duyệt (I, #2842; người chơi CHƯA thấy đổi):** thẻ BC-01..10 chiếu cùng một chiêu ở năm bậc cho từng hệ; bậc cao thêm quầng, vành, dư ảnh, trận dưới chân, chớp và đáp đòn thứ hai, tầm đánh không đổi. Ảnh: `docs/screenshots/tu-lam/BC-thang-bac.webp`.
 - **Lô tuỳ biến ngoại hình hai: sáu kiểu tóc, sáu khuôn mặt, bốn phụ kiện mới, chờ duyệt (I, đồ hoạ thuần; `Refs #2830`; QUYET_DINH_M3 mục 100.3; CHƯA vào game):** tóc phi tiên kế, song đuôi nơ lụa, gợn sóng vòng hoa (nữ), cuồng phát, kim quan ngọc, đuôi ngựa phiêu dật (nam); mặt lôi văn, độc nhãn, râu quai nón (nam), điệp trang, hồ mị (nữ), bán diện ma văn (hai giới); phụ kiện linh hồ tai đuôi, linh vũ dực (đôi cánh), khăn quàng lữ khách, hồ lô tửu. Thẻ TOC-15..20, MAT-13..18, PK-07..10. Tờ xem: `docs/screenshots/tu-lam/{TOC-kieu-toc-2,MAT-khuon-mat-2,PK-phu-kien-2}.png`.
 - **Bốn tông da mới, chờ duyệt (I, #2830; người chơi CHƯA thấy đổi):** hồng đào, ô liu, hàn ngọc, tử yên (thẻ MDA-01..04; ảnh so mười hai tông: `docs/screenshots/tu-lam/MDA-tong-da.png`). Màu đã nằm cuối bảng của client; duyệt rồi thì tăng `SKIN_TONE_COUNT` ở `shared/`.
 - **Trang phục đợt hai, chờ duyệt (I, #2831; người chơi CHƯA thấy đổi):** sáu y phục (kiếm khách, rồng vàng, bách điệp, phượng vũ, mặc trúc, tinh hà), bốn mũ (nón màn lụa, phượng quan, dải trán ngọc, mũ trùm), hai áo choàng (hạc vũ, viêm vân), hai đôi hài (thêu hoa, phi vũ); thẻ YP-13..18, MU-05..08, AC-05..06, HAI-10..11. Tờ lớp ở `docs/art/ngoai-hinh/trang-phuc-2/`, chưa vào gói tải.

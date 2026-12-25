@@ -141,7 +141,7 @@ import {
   privateTilesetUrl,
   tilesetKeyFor,
 } from "../gfx/private-tileset";
-import { groundWanted } from "../gfx/ground/ground-gate";
+import { groundHalf, groundIdOf, groundWanted } from "../gfx/ground/ground-gate";
 import type { GroundLayer } from "../gfx/ground/ground-layer";
 import { arenaSceneryCatalog, buildsVisualInPlace, visualFromTiles } from "../gfx/arena-visual";
 import { planTileTint, styleIdFor, styleKeyOf, styleOf } from "../gfx/map-style";
@@ -1041,7 +1041,7 @@ export class WorldScene extends Phaser.Scene {
       this.applyLight();
       this.applyFog();
       this.syncMotionTier();
-      this.ground?.setHalf(getQuality().tier === "low");
+      this.ground?.setHalf(groundHalf(getQuality().tier));
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off("resize", this.applyCameraFrame, this);
@@ -1676,20 +1676,21 @@ export class WorldScene extends Phaser.Scene {
           .setDepth(s.y),
       );
     }
-    this.startGround(mapArtId(id));
+    this.startGround(groundIdOf(id, mapArtId(id)));
     this.buildOccluders();
     this.startScenery();
     return true;
   }
 
   /** Nền tự nhiên (mục 100): tải chunk vẽ nền khi vùng này dùng, rồi dựng lớp mảnh. Tải lỗi / vùng chưa có bảng màu thì giữ lớp ô nền như cũ. */
-  private startGround(artId: string) {
-    if (!groundWanted(window.location.search, artId)) return;
+  private startGround(groundId: string) {
+    if (!groundWanted(window.location.search, groundId)) return;
     const seq = ++this.groundSeq;
     void import("../gfx/ground/ground-pack")
       .then(({ createGround }) => {
         if (seq !== this.groundSeq || !this.sys.isActive()) return;
-        this.ground = createGround(this, this.map, artId, getQuality().tier === "low") ?? undefined;
+        this.ground =
+          createGround(this, this.map, groundId, groundHalf(getQuality().tier)) ?? undefined;
       })
       .catch(() => {});
   }
