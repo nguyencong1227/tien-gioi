@@ -65,6 +65,7 @@ function dung(
   const asked: string[] = [];
   const pinned: [string, number][] = [];
   const st = {
+    manifest: true,
     ready: over.ready ?? true,
     tier: over.tier ?? "high",
     reduced: over.reduced ?? false,
