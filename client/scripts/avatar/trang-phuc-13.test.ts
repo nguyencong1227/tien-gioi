@@ -233,6 +233,9 @@ describe("mũ 43-45", () => {
       const rua = mu(S, "43", d);
       expect(tb(cua(rua, "SUB")), d).toBeLessThan(tb(cua(rua, "MAIN")) - 2);
       expect(cua(rua, "GRIP").length, d).toBe(sau ? 0 : d === "right" ? 1 : 2);
+      // vành mai xanh chạy suốt bề ngang mũ
+      const vanh = cua(rua, "MAIN").map((q) => q[1]);
+      expect(Math.max(...vanh.map((y) => vanh.filter((v) => v === y).length)), d).toBeGreaterThanOrEqual(S.headR * 1.4); // prettier-ignore
       // 44: đài lá ở chóp, thân đỏ nhiều hơn lá, hạt vàng rải ít nhất hai hàng
       const dau = mu(S, "44", d);
       expect(cao(cua(dau, "SUB")), d).toBeLessThan(cao(cua(dau, "MAIN")));
@@ -245,6 +248,7 @@ describe("mũ 43-45", () => {
       expect(matTrang.length, d).toBeGreaterThanOrEqual(sau ? 0 : 6);
       if (sau) expect(matTrang, d).toEqual([]);
       expect(cua(cut, "GOLD").length > 0, d).toBe(!sau);
+      expect(cua(cut, "GRIP").length, d).toBe(sau ? 0 : d === "right" ? 1 : 2);
       expect(tb(cua(cut, "MAIN")), d).toBeLessThan(tb(cua(cut, "SUB")));
     }
   });
@@ -297,6 +301,8 @@ describe("áo choàng 27-28", () => {
       const nui = ch(27).filter((q) => q[1] > J.shC.y + 6); // bỏ cổ áo choàng
       const [da, lua] = [cua(nui, "GRIP"), cua(nui, "GOLD")];
       expect(cao(lua), g).toBeLessThan(cao(da) - 2);
+      const cot = nui.filter((q) => q[1] < cao(da) - 1 && Math.abs(q[0] + 0.5 - gx) < 4);
+      for (const r of ["GOLD", "SUB"]) expect(cua(cot, r).length, `${g} cột lửa ${r}`).toBeGreaterThanOrEqual(6); // prettier-ignore
       expect(cao(cua(nui, "SUB")), g).toBeGreaterThan(giua(27) - 5);
       const rong = (y: number) => da.filter((q) => q[1] === y).length;
       expect(rong(day(da) - 1), g).toBeGreaterThan(rong(cao(da) + 1) + 6);
