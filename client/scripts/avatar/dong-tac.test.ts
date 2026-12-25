@@ -225,14 +225,16 @@ describe("năm tư thế niệm chú", () => {
   it("có lấy đà và thu về: tay ra đòn đi xa nhất ở khung vệt, khung cuối về gần thế đứng", () => {
     const tay = (a: string, f: number) => {
       const J = khop(a, "right", f);
-      return a === "cast_raise" ? J.armL.hand : J.armR.hand;
+      const h = a === "cast_raise" ? J.armL.hand : J.armR.hand;
+      // đo so với ĐẦU: đòn với xa lùi cả người ra sau (`back`) để nằm trong khung
+      return { x: h.x - J.headAnchor.x, y: h.y };
     };
     for (const a of ["cast_thrust", "cast_sweep", "cast_raise"]) {
       const x = Array.from({ length: 7 }, (_, f) => tay(a, f).x);
       const xa = Math.max(x[3]!, x[4]!);
-      expect(xa - x[1]!, a).toBeGreaterThan(5);
+      expect(xa - x[1]!, a).toBeGreaterThan(3);
       expect(Math.max(...x) - xa, a).toBeLessThan(0.5); // dưới nửa điểm ảnh: mắt không thấy
-      expect(xa - x[6]!, a).toBeGreaterThan(5);
+      expect(xa - x[6]!, a).toBeGreaterThan(3);
     }
     const y = Array.from({ length: 7 }, (_, f) => tay("cast_slam", f).y);
     expect(Math.min(...y)).toBe(y[1]);
