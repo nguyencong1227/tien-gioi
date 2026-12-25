@@ -167,26 +167,27 @@ function bienThung(k) {
   return xenLan(m, [nx, ny], 43);
 }
 
-/** Bóng miếu hai tầng mái, `u` ngang từ trục giữa, `v` cao từ nền (0..1): 1 vách, 2 mái và thềm, 3 cửa sáng đèn, 4 diềm mái, 0 ngoài. */
+/** Bóng miếu hai tầng mái, `u` ngang từ trục giữa, `v` cao từ nền (0..1): 1 vách, 2 mái và thềm, 3 cửa sáng đèn, 4 diềm mái, 5 cột son, 0 ngoài. */
 function bongMieu(u, v) {
   const e = abs(u);
   if (v < 0 || v > 1) return 0;
-  if (v < 0.08) return e < (v < 0.04 ? 0.7 : 0.62) ? 2 : 0;
-  if (v < 0.36)
-    return e > 0.52 ? 0 : (e < 0.13 || (e > 0.22 && e < 0.4)) && v > 0.1 && v < 0.3 ? 3 : 1;
-  // mái cong: thân mái lõm, đầu đao hếch lên
+  if (v < 0.08) return e < (v < 0.04 ? 0.74 : 0.64) ? 2 : 0;
+  // mái cong: thân mái lõm, đầu đao vút ngược lên
   const mai = (v0, v1, w0, w1) => {
     const t = (v - v0) / (v1 - v0);
+    const q = e / w0 - 0.72; // từ gốc đầu đao ra ngoài
+    if (q > 0 && q < 0.42 && abs(t - q * q * 4.6) < 0.2 - q * 0.3) return 4;
     if (t < 0 || t > 1) return 0;
-    const w = w1 + (w0 - w1) * (1 - t) ** 2.2;
-    const dao = e > w0 * 0.8 && e < w0 * 1.06 && t < 0.42 && t > (e / w0 - 0.8) * 0.9;
-    return e < w || dao ? (t < 0.16 ? 4 : 2) : 0;
+    return e < w1 + (w0 - w1) * (1 - t) ** 2.2 ? (t < 0.14 ? 4 : 2) : 0;
   };
-  const d = mai(0.36, 0.58, 0.86, 0.36);
+  const d = mai(0.36, 0.58, 0.8, 0.34) || mai(0.68, 0.9, 0.56, 0.08);
   if (d) return d;
-  if (v < 0.67) return e < 0.3 ? (e < 0.2 && v > 0.6 ? 3 : 1) : 0;
-  const t = mai(0.67, 0.9, 0.6, 0.08);
-  return t || (v >= 0.9 && e < 0.05 ? 4 : 0);
+  if (v < 0.36) {
+    if (abs(e - 0.5) < 0.05 || abs(e - 0.19) < 0.045) return 5;
+    return e < 0.5 ? (v > 0.1 && v < 0.31 ? 3 : 1) : 0;
+  }
+  if (v < 0.68) return e < 0.3 ? (abs(e - 0.24) < 0.04 ? 5 : v > 0.6 ? 3 : 1) : 0;
+  return v >= 0.9 && e < 0.05 ? 4 : 0;
 }
 
 /** CT-106 Phun độc (Xà Vương): đầm ngọc bích trong, dưới đáy soi BÓNG NGÔI MIẾU lộn ngược lay theo sóng; vòng sóng lăn ra và mười hai hoa đăng trôi quanh bờ. */
@@ -208,7 +209,7 @@ function damSoiMieu(k) {
     if (r > 8 && s < 0.05) return [J.sang, 118 * mo];
     const lay = sin(y * 0.42 - q * TAU) * 1.7;
     const b = bongMieu((dx + lay) / 66, (dy + 58) / 124);
-    if (b) return [[0, J.toi, J.muc, V.sang, V.vua][b], 153 * mo * hien];
+    if (b) return [[0, J.toi, J.muc, V.sang, V.vua, 0x982c24][b], 153 * mo * hien];
     return [r > mep - 12 ? J.toi : J.vua, (r > mep - 12 ? 116 : 82) * mo];
   });
   // hoa đăng: chén sen nhỏ, lửa vàng
