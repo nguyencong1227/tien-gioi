@@ -186,7 +186,9 @@ describe("mặt góc chéo", () => {
       }
       if (ma === 71) {
         // kính đen: tròng che kín con ngươi ở cả mắt gần lẫn mắt xa, tròng gần rộng hơn
-        const den = diem(mat("down_right", ma), (r) => r === RAMP.GRIP).map((p) => p[0]);
+        const den0 = diem(mat("down_right", ma), (r) => r === RAMP.GRIP);
+        const cau = Math.min(...den0.map((p) => p[1])); // hàng cầu kính vắt ngang cả hai bên
+        const den = den0.filter((p) => p[1] > cau).map((p) => p[0]);
         const xaKinh = den.filter((u) => u > R * 0.2).length;
         expect([N(0).length, N(1).length]).toEqual([0, 0]);
         expect(xaKinh).toBeGreaterThan(0);

@@ -6,7 +6,7 @@ import { du, vat, vatNu } from "./trang-phuc-2.mjs";
 
 const { MAIN, SUB, WHITE, GOLD, GRIP } = RAMP;
 /** Đóng hình ký tự lên các mảng `parts`, góc trên trái (x0, y0). */
-const dong = (L, parts, hang, B, x0, y0) =>
+export const dong = (L, parts, hang, B, x0, y0) =>
   qua(L, parts, (x, y, p) => {
     const m = B[hang[y - y0]?.[x - x0]];
     if (m) L.decal(x, y, m[0], p, m[1]);
@@ -178,7 +178,7 @@ export const OUTFITS_TP13_MAU = {
 };
 
 /** Đóng hình ký tự lên mũ sau khi viền mực. */
-const dongNho = (nho, hang, B, x0, y0) =>
+export const dongNho = (nho, hang, B, x0, y0) =>
   hang.forEach((h, j) =>
     [...h].forEach((c, i) => {
       if (B[c]) nho.push([x0 + i, y0 + j, ...B[c]]);

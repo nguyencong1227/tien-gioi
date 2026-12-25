@@ -208,7 +208,7 @@ describe("khuôn mặt 71-74", () => {
         new Set(diem(composeFrame(S, { ...LOOKS.nam, toc: 12, mat: m, kiem: null }, d, "idle", 0)).map((q) => `${q[0]},${q[1]}`)); // prettier-ignore
         const goc = co(1);
         for (const m of MA_MAT_LO_14) {
-          expect(cua(mat(S, m, d), "EYE").length + cua(mat(S, m, d), "GOLD").length, `${m} ${d}`).toBeGreaterThan(0); // prettier-ignore
+          expect(cua(mat(S, m, d), "EYE").length + cua(mat(S, m, d), "GRIP").length, `${m} ${d}`).toBeGreaterThan(0); // prettier-ignore
           expect(cua(mat(S, m, d, 1), "EYE"), `${m} ${d}`).toEqual([]);
           for (const q of [...mat(S, m, d), ...mat(S, m, d, 1)]) expect(ok.has(q[2])).toBe(true);
           expect(
@@ -224,11 +224,18 @@ describe("khuôn mặt 71-74", () => {
   it.each(CO)("%s: nét riêng: kính đen / thẹn thùng / mặt hề / kẹo bong bóng", (_i, S) => {
     const ben = (p: Diem[]) => [p.filter((q) => q[0] < 0).length, p.filter((q) => q[0] >= 0).length]; // prettier-ignore
     const my = Math.round(S.headR * 0.62);
-    // 71: tròng đen che hết sắc mắt ở hai bên, gọng vàng một hàng liền
+    // 71: tròng đen che hết sắc mắt ở hai bên, cầu kính liền một hàng, đuôi mỗi bên một càng bạc (không dính vào tóc mai)
     const kinh = mat(S, 71);
     expect(cua(kinh, "EYE")).toEqual([]);
-    expect(Math.min(...ben(cua(kinh, "GRIP")))).toBeGreaterThanOrEqual(7);
-    expect(new Set(cua(kinh, "GOLD").map((q) => q[1])).size).toBe(1);
+    expect(Math.min(...ben(cua(kinh, "GRIP")))).toBeGreaterThanOrEqual(4);
+    const cau = cua(kinh, "GRIP").filter(
+      (q) => q[1] === Math.min(...cua(kinh, "GRIP").map((v) => v[1])),
+    );
+    const X = cau.map((q) => q[0]);
+    expect(Math.max(...X) - Math.min(...X) + 1).toBe(cau.length);
+    expect(Math.min(...ben(cua(kinh, "WHITE")))).toBeGreaterThanOrEqual(2);
+    expect(Math.min(...cua(kinh, "WHITE").map((q) => q[0]))).toBeLessThan(Math.min(...X));
+    expect(Math.max(...cua(kinh, "WHITE").map((q) => q[0]))).toBeGreaterThan(Math.max(...X));
     // 72: má đỏ hai sắc xen kẽ hai bên, một giọt mồ hôi trên trán
     const ma = cua(mat(S, 72), "LIP").filter((q) => Math.abs(q[0] + 0.5) > 1.5);
     expect(Math.min(...ben(ma))).toBeGreaterThanOrEqual(5);

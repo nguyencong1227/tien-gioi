@@ -81,21 +81,21 @@ export const MAT_LO_14 = {
   71: {
     ten: "mặc kính",
     cho: "nam",
-    may: [null, [-3, 3], [-3, 3]],
+    may: [[-2, 3], [-3, 3], [-3, 3]], // prettier-ignore
     duoi: null,
     mo: 1,
     moi: [[0, 0, 3], [1, -1, 3]], // prettier-ignore
-    // gọng vàng vắt ngang trên hai tròng đen, một vệt sáng trên mỗi tròng
+    // hai tròng đen đặc nối nhau bằng cầu kính liền qua sống mũi, đuôi mỗi tròng là càng kính bạc tách kính khỏi tóc mai (N: bản đầu giống mắt to đen)
     them(c) {
       for (const [x, s] of c.trong) {
-        for (let i = 0; i < 4; i++) c.cham(x + s * i, -1, GOLD, i < 2 ? 0 : 1);
-        for (let v = 0; v <= c.day + 1; v++)
-          for (let i = 0; i < 4; i++) {
-            if (v === c.day + 1 && (i === 0 || i === 3)) continue;
-            c.cham(x + s * i, v, ...(i === 1 && v === 0 ? [WHITE, 0] : [GRIP, 3]));
-          }
+        const xa = c.cheo && s > 0; // tròng bên xa hẹp hơn một điểm
+        for (let v = 0; v <= c.day; v++)
+          for (let i = 0; i < 3; i++)
+            if (v < c.day ? !(v && xa && i === 2) : i < (xa ? 1 : 2)) c.cham(x + s * i, v, GRIP, 3);
+        for (const i of [2, 3]) c.cham(x + s * i, 0, WHITE, i === 2 ? 0 : 2);
       }
-      for (const x of c.giua) c.cham(x, -1, GOLD, 0);
+      const X = [...c.giua, ...c.trong.map((q) => q[0])];
+      for (let x = Math.min(...X); x <= Math.max(...X); x++) c.cham(x, 0, GRIP, 3);
     },
   },
   72: {
