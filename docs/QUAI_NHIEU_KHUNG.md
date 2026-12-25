@@ -1,7 +1,7 @@
 # Quái nhiều khung: hợp đồng client (mục 97, #2659)
 
 > **Dùng cho ai:** Dev I / J (vẽ, đóng gói khung), Dev B (client chọn động tác), Dev A (duyệt hợp đồng, trạng thái server).
-> **Trạng thái:** 73 loài quái thường đã vào game từ 25/12/2026 (#2824), 17 gói. Hình mới chỉ vào gói khi người dùng tick (QUYET_DINH_M3 mục 97); loài chưa tick (mọi trùm, Q-08, Q-09, Q-10, Q-12, Q-26, Q-27, Q-28, `hao_quang_linh`) vẫn dùng đường cũ `mon-anim.ts` (hai khung đi + bốn hoạt ảnh một lần).
+> **Trạng thái:** mọi quái (81) và trùm (29) đã vào game từ 25/12/2026 (#2824), 28 gói. Hình mới chỉ vào gói khi người dùng tick (QUYET_DINH_M3 mục 97); loài chưa có gói và bậc đồ hoạ Thấp dùng đường cũ `mon-anim.ts` (hai khung đi + bốn hoạt ảnh một lần).
 
 ## 1. Nguyên tắc
 
@@ -63,6 +63,7 @@ Bản U trên trang duyệt (`docs/art/tu-lam/manifest.json`, `dong_tac`) là M�
 - **Nightly (B, #2744 phần 2):** cùng tệp chạy hằng đêm dưới tên `e2e:quai-khung` (`server/package.json`, dòng chi phí ở `shard-costs.ts`). Cửa sổ đo đi / chạy rơi đúng lúc trang đứng hình (máy tải) chỉ có vài mẫu và quái không nhích: kịch bản đo lại tối đa 4 lần (log in `cửa sổ đo ... không kết luận được`), quái đứng yên thật hoặc chân trượt thật vẫn đỏ; lượt CI đầu tiên đỏ oan vì chuyện này (0 khung qua 0 px), tái hiện bằng cú đứng hình 2,6 s đầu cửa sổ rồi sửa. Cần ma trận một lõi + `--slow-frame` trước khi nối kịch bản Chrome mới (`docs/VAN_HANH.md` mục 10.3).
 - **Gỡ gói khi đổi bản đồ (A chốt #2744, B làm):** Phaser giữ texture cả phiên nên client phải TỰ gỡ. `WorldScene.changeMap` gọi `releaseMotionPacks()` SAU `attachRoom` (đã `clearEntities`: không còn sprite dùng texture): gói KHÔNG khai bản đồ mới (`pack.maps`) và không có quái sống thuộc gói (trùm thế giới từ bản đồ khác tới) bị gỡ texture + manifest JSON (`releaseMotionTextures`), xoá `motionOf` của loài trong gói, `packs().release(packId)` (về `idle`: vào lại thì tải lại từ bộ nhớ đệm). Gói về MUỘN sau khi đã sang bản đồ khác thì `installMotionDefs` không cài mà gỡ ngay. Hệ quả: ca xấu nhất tính THEO BẢN ĐỒ, nhưng **cả GÓI cùng nạp** (texture nạp theo gói, không theo loài): người đóng gói (Dev I) nên chia gói theo bản đồ / họ để không kéo loài thừa; `motion-budget.ts` ước theo loài trên cùng bản đồ (lạc quan hơn khi một gói chứa loài của nhiều bản đồ). Kiểm: `quai-khung:check` phần 9 (Chrome thật), `motionPacksToRelease` / `releaseMotionTextures` (đơn vị), nối dây ở `mon-motion-wiring.test.ts`.
 - **Bộ nhớ theo bậc (#2744):** dự báo trước khi có gói thật ở `docs/BAO_CAO_BO_NHO_QUAI_NHIEU_KHUNG.md` (`npm run quai-khung:bo-nho -w server`, test `client/scripts/motion-budget.test.ts`): bậc Cao / Rất cao đủ chỗ; bậc Vừa vượt 80 MB nếu cộng dồn mọi loài (client không gỡ texture), đạt nếu gỡ gói bản đồ cũ khi sang bản đồ khác (A chốt).
+- **Màu nhuộm (#2824):** quái mượn hình (`art.tint`) chỉ nhuộm ở đường cũ; đang vẽ bằng gói nhiều khung thì hình đã đúng màu, `resetMonTint` bỏ nhuộm. Kiểm ở phần 10 của `check-quai-khung.mjs`.
 - **Gói thật trong kịch bản Chrome (#2824):** `check-quai-khung.mjs` chặn gói thật ở phần 1-9 (gói giả của kịch bản dùng loài `tho`) và kiểm gói thật ở phần 10; `check-tween.mjs` chặn gói thật vì đo co giãn của đường cũ. Câu trả lời chặn phải có `Cache-Control: no-store`: `packs.ts` tải bằng `force-cache` nên 404 bị nhớ lại.
 - **Chưa làm:** đo điện thoại giả lập với gói thật.
 
