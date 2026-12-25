@@ -81,7 +81,7 @@ interface Pending {
   by: string;
   boss: string;
   ability: string;
-  shape: CtHinh;
+  hinh: CtHinh;
   castAt: number;
   /** Hạn bỏ (ms đồng hồ cảnh): quá thì không còn đáng vẽ */
   until: number;
@@ -95,7 +95,7 @@ interface RainWindow {
   by: string;
   boss: string;
   ability: string;
-  shape: CtHinh & { r: number; count: number; gapMs: number };
+  hinh: CtHinh & { r: number; count: number; gapMs: number };
   tele: number;
   from: number;
   until: number;
@@ -174,18 +174,18 @@ export class CtLayer {
     this.prefetch(a.boss); // các chiêu còn lại của trùm này: lần vận sau đã có hình
     // hình chiêu thật nằm ở manifest: chưa về (lần đầu thấy trùm trên máy rất chậm) thì chiêu này không có hình CT, các lần sau có
     const id = this.d.textures.idOf(a.boss, a.ability);
-    const shape = id ? this.d.textures.info(id)?.hinh : undefined;
-    if (!shape) return;
-    if (shape.t === "rain") {
-      if (shape.r === undefined || shape.count === undefined || shape.gapMs === undefined) return;
+    const hinh = id ? this.d.textures.info(id)?.hinh : undefined;
+    if (!hinh) return;
+    if (hinh.t === "rain") {
+      if (hinh.r === undefined || hinh.count === undefined || hinh.gapMs === undefined) return;
       this.rains.push({
         by: a.by,
         boss: a.boss,
         ability: a.ability,
-        shape: { ...shape, r: shape.r, count: shape.count, gapMs: shape.gapMs },
-        tele: shape.tele,
+        hinh: { ...hinh, r: hinh.r, count: hinh.count, gapMs: hinh.gapMs },
+        tele: hinh.tele,
         from: a.now,
-        until: a.now + a.shownMs + CT_RAIN_TAIL_MS + shape.gapMs * Math.max(0, shape.count - 1),
+        until: a.now + a.shownMs + CT_RAIN_TAIL_MS + hinh.gapMs * Math.max(0, hinh.count - 1),
       });
       return;
     }
@@ -193,7 +193,7 @@ export class CtLayer {
       by: a.by,
       boss: a.boss,
       ability: a.ability,
-      shape,
+      hinh,
       castAt: a.now,
       until: a.now + a.shownMs + 4000,
       rawMs: a.ms,
@@ -206,14 +206,14 @@ export class CtLayer {
     if (!this.enabled() || !Number.isFinite(w.x + w.y + w.r + w.ms + w.shownMs)) return;
     for (const r of this.rains) {
       if (w.now < r.from || w.now > r.until) continue;
-      if (Math.abs(w.r - r.shape.r) > CT_WARN_R_TOL || Math.abs(w.ms - r.tele) > CT_WARN_MS_TOL)
+      if (Math.abs(w.r - r.hinh.r) > CT_WARN_R_TOL || Math.abs(w.ms - r.tele) > CT_WARN_MS_TOL)
         continue;
       if (!this.near(r.by, w.x, w.y)) continue;
       this.pending.push({
         by: r.by,
         boss: r.boss,
         ability: r.ability,
-        shape: r.shape,
+        hinh: r.hinh,
         castAt: w.now,
         until: w.now + w.shownMs + 4000,
         rawMs: w.ms,
@@ -223,9 +223,9 @@ export class CtLayer {
       return;
     }
     for (const p of this.pending) {
-      if (p.centre || p.rain || !CAN_TAM.has(p.shape.t)) continue;
+      if (p.centre || p.rain || !CAN_TAM.has(p.hinh.t)) continue;
       if (w.now - p.castAt > CT_WARN_WINDOW_MS) continue;
-      const er = expectedR(p.shape);
+      const er = expectedR(p.hinh);
       if (er === undefined || Math.abs(w.r - er) > CT_WARN_R_TOL) continue;
       if (Math.abs(w.ms - p.rawMs) > CT_WARN_MS_TOL) continue;
       if (Math.hypot(w.x - p.cast.x, w.y - p.cast.y) > CT_WARN_MAX_DIST) continue;
@@ -279,7 +279,7 @@ export class CtLayer {
         continue;
       }
       // chiêu rơi tại chỗ / vũng / dịch chuyển mà quá hạn ghép `warn` vẫn chưa có tâm: bỏ (không vẽ sai chỗ)
-      if (CAN_TAM.has(p.shape.t) && !p.centre && now - p.castAt > CT_WARN_WINDOW_MS) {
+      if (CAN_TAM.has(p.hinh.t) && !p.centre && now - p.castAt > CT_WARN_WINDOW_MS) {
         this.drop("thieuWarn");
         continue;
       }
@@ -291,7 +291,7 @@ export class CtLayer {
       }
       const plan = p.rain
         ? ctRainPlan(id, info, p.rain.x, p.rain.y, p.rain.ms)
-        : ctPlanOf(id, info, p.shape, p.cast, p.centre);
+        : ctPlanOf(id, info, p.hinh, p.cast, p.centre);
       if (!plan) {
         this.drop("khongKeHoach");
         continue;
@@ -320,7 +320,7 @@ export class CtLayer {
   private spawn(p: Pending, plan: CtPlan, tex: CtTex): void {
     this.d.textures.pin(plan.id, plan.delayMs + plan.durationMs + CT_PIN_MARGIN_MS);
     const s = this.take(tex.key);
-    const ground = MAT_DAT.has(p.shape.t);
+    const ground = MAT_DAT.has(p.hinh.t);
     s.setPosition(plan.x, plan.y)
       .setOrigin(plan.originX, plan.originY)
       .setRotation(plan.rotation)

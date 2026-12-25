@@ -68,12 +68,12 @@ const XOAY = new Set<string>(["cone", "line", "charge"]);
 const CAN_TAM = new Set<string>(["circleAt", "pool", "blink"]);
 
 /** Thời gian hiện của hình có đoạn lặp, theo hình chiêu; `null` khi không tính được (khai báo sai). */
-function lapSpanMs(shape: CtShapeLike, castMs: number): number | null {
-  switch (shape.t) {
+function lapSpanMs(hinh: CtShapeLike, castMs: number): number | null {
+  switch (hinh.t) {
     case "pool":
-      return shape.ttlMs ?? null;
+      return hinh.ttlMs ?? null;
     case "buff":
-      return shape.ms ?? null;
+      return hinh.ms ?? null;
     case "heal":
       return castMs;
     default:
@@ -88,11 +88,11 @@ function lapSpanMs(shape: CtShapeLike, castMs: number): number | null {
 export function ctPlanOf(
   id: string,
   info: CtSheetInfo,
-  shape: CtShapeLike,
+  hinh: CtShapeLike,
   cast: CtCast,
   centre?: CtCentre,
 ): CtPlan | null {
-  if (shape.t === "rain") return null;
+  if (hinh.t === "rain") return null;
   if (!finite(cast.x) || !finite(cast.y) || !finite(cast.ms) || cast.ms < 0) return null;
   const angle = finite(cast.angle) ? cast.angle : 0;
   let x = cast.x;
@@ -100,9 +100,9 @@ export function ctPlanOf(
   if (centre && finite(centre.x) && finite(centre.y)) {
     x = centre.x;
     y = centre.y;
-  } else if (CAN_TAM.has(shape.t)) return null;
+  } else if (CAN_TAM.has(hinh.t)) return null;
   const lap = info.pha?.lap ?? null;
-  const span = lapSpanMs(shape, cast.ms);
+  const span = lapSpanMs(hinh, cast.ms);
   // Hình có đoạn lặp phải có giờ để lặp; hình KHÔNG có giờ lặp thì không được khai đoạn lặp (kẹt phát mãi)
   if ((lap === null) !== (span === null)) return null;
   const intro = lap ? lap[0] : 0;
@@ -117,10 +117,10 @@ export function ctPlanOf(
     y,
     originX: info.neo[0] / info.w,
     originY: info.neo[1] / info.h,
-    rotation: XOAY.has(shape.t) ? angle : 0,
+    rotation: XOAY.has(hinh.t) ? angle : 0,
     scale: info.tiLe,
     bam: info.bam,
-    delayMs: shape.t === "heal" ? 0 : cast.ms,
+    delayMs: hinh.t === "heal" ? 0 : cast.ms,
     durationMs,
     frames: info.frames,
     lap: lap ? [lap[0], lap[1]] : null,

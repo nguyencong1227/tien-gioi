@@ -29,7 +29,7 @@ export const ctKey = (boss: string, chieu: string): string => `${boss}/${chieu}`
 
 /**
  * Hình chiêu THẬT của máy chủ mà client cần để vẽ, ghi vào manifest lúc đóng gói (`ct-dong-goi.mjs` `hinhCua`): gói client CẮT trường chỉ-máy-chủ của `BOSSES` lúc dựng nên `BOSS_BY_KIND` ở client không còn
- * `telegraphMs` / `shape.r` / `ttlMs` / `ms` / `gapMs`... (E2E Chrome thật bắt được: `shape.r` là `undefined`). `t` = loại hình (`BossShape["t"]`), `tele` = báo trước (ms); `r` bán kính vùng (rơi tại chỗ, vũng, mưa;
+ * `telegraphMs` và các số theo hình (`r`, `ttlMs`, `ms`, `gapMs`...) của chiêu (E2E Chrome thật bắt được: bán kính của hình chiêu là `undefined`). `t` = loại hình (`BossShape["t"]`), `tele` = báo trước (ms); `r` bán kính vùng (rơi tại chỗ, vũng, mưa;
  * dịch chuyển: bán kính nổ); `ttlMs` vũng tồn tại; `ms` giáp kéo dài; `count`, `gapMs` số vòng và nhịp của mưa.
  */
 export interface CtHinh {
