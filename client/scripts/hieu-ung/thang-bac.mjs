@@ -186,6 +186,13 @@ export const KHUNG = { w: 192, h: 176, so: 10, neo: [54, 88], chan: 22 };
 let nguoi;
 const nhanVat = () => (nguoi ??= composeFrame(SIZES.U ?? Object.values(SIZES)[0], { ...LOOKS.nam, kiem: null }, "right", "idle", 0)); // prettier-ignore
 
+/** Khung của một tờ HU, vẽ một lần rồi nhớ (dư ảnh dùng lại khung trước; người gọi chỉ đọc). */
+const NHO_KHUNG = new Map();
+export function khungHu(hu, j) {
+  if (!NHO_KHUNG.has(hu)) NHO_KHUNG.set(hu, []);
+  return (NHO_KHUNG.get(hu)[j] ??= hu.khung(j));
+}
+
 /** Khung thứ `k` (0..9) của hệ `he` ở bậc `bac`, tầng `tang`, hồ sơ `hoSo` (0 Thấp, 1 Vừa, 2 Cao). `coNguoi` = vẽ cả nhân vật. */
 export function dungThu(he, bac, k, { tang = 1, hoSo = 2, coNguoi = true } = {}) {
   const m = new Man(KHUNG.w, KHUNG.h);
@@ -208,7 +215,7 @@ export function dungThu(he, bac, k, { tang = 1, hoSo = 2, coNguoi = true } = {})
   // hình của chiêu (giữ nguyên cỡ: đây là tầm đánh thật) + dư ảnh là chính các khung trước đó
   const ve = (j, q) => {
     if (j < 0 || j >= hu.so_khung) return;
-    const f = hu.khung(j);
+    const f = khungHu(hu, j);
     dan(m, { w: m.w, h: m.h, data: datVao(f, m, nx - hu.neo[0], ny - hu.neo[1]) }, () => q);
   };
   for (let i = L.duAnh; i >= 1; i--) ve(k - i, 0.42 - i * 0.09);

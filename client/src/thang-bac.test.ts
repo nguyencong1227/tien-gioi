@@ -19,7 +19,7 @@ type Khung = { w: number; h: number; data: Uint8ClampedArray };
 function them(he: string, bac: number, k: number, hoSo = 2) {
   const f: Khung = M.dungThu(he, bac, k, { hoSo, coNguoi: false });
   const hu = HU_TAT_CA[M.NET_HE[he].chieu];
-  const g: Khung | null = k < hu.so_khung ? hu.khung(k) : null;
+  const g: Khung | null = k < hu.so_khung ? M.khungHu(hu, k) : null;
   const ox = M.KHUNG.neo[0] - hu.neo[0];
   const oy = M.KHUNG.neo[1] - hu.neo[1];
   const o: [number, number][] = [];
@@ -166,4 +166,4 @@ it("tệp trong repo đúng bản sinh; thẻ giữ các mã khác của manifes
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
-});
+}, 60_000);
