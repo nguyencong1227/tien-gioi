@@ -43,9 +43,9 @@ describe("hu-store: manifest không tin", () => {
     neo: [4, 56],
   };
 
-  it("manifest thật đọc đủ 93 tờ và không đổi giá trị", () => {
+  it("manifest thật đọc đủ 122 tờ (HU-01..128 trừ sáu mã đầu rồng / rắn rút lại) và không đổi giá trị", () => {
     const m = parseHuManifest(real)!;
-    expect(Object.keys(m.sheets)).toHaveLength(93);
+    expect(Object.keys(m.sheets)).toHaveLength(122);
     expect(m.sheets.bach_kim_trao).toEqual(real.sheets.bach_kim_trao);
   });
 
@@ -120,7 +120,7 @@ describe("hu-store: manifest không tin", () => {
       expect(huSheetUrl(id), id).toBeUndefined();
   });
 
-  it("byte RGBA: nguyên cỡ = w x frames x h x 4; bậc Thấp = 1/4; tổng 93 tờ khớp số của check:budget", () => {
+  it("byte RGBA: nguyên cỡ = w x frames x h x 4; bậc Thấp = 1/4; tổng 122 tờ khớp số của check:budget", () => {
     const e: HuSheetInfo = {
       ma: "HU-x",
       w: 100,
@@ -134,7 +134,7 @@ describe("hu-store: manifest không tin", () => {
     expect(huSheetBytes(e, HU_LOW_SCALE)).toBe(100 * 8 * 50);
     const m = parseHuManifest(real)!;
     const tong = Object.values(m.sheets).reduce((n, s) => n + huSheetBytes(s), 0);
-    expect(tong / 1048576).toBeCloseTo(66.83, 1);
+    expect(tong / 1048576).toBeCloseTo(86.28, 1);
   });
 });
 
