@@ -24,7 +24,7 @@ Trả lời người dùng bằng tiếng Việt. Comment trong code viết ti�
 - Chi tiết: `docs/LAM_CHUNG_MAY.md`. Phân công M2: `docs/PHAN_CONG.md` và GitHub issues (nhãn `dev-a` … `dev-i` / `shared`, milestone Sprint 0–3, M8).
 
 ## Lệnh
-Node 22 ở `~/.local/node/bin`. Nếu `npm` không có trong PATH thì thêm `export PATH=~/.local/node/bin:$PATH` vào đầu lệnh.
+Node 22 ở `~/.local/node/bin`. Nếu `npm` không có trong PATH thì thêm `export PATH=~/.local/node/bin:$PATH` vào đầu lệnh. **Chạy trong orchestra thì KHÔNG thêm** (`npm` / `npx` đã có trong PATH qua `~/TT/ops/bin`, hàng đợi kiểm tra của cả máy, mục 105): đặt `~/.local/node/bin` lên đầu PATH là vượt hàng đợi, nhiều dev chạy nặng cùng lúc làm máy nghẽn (26/12: tải ~97, swap đầy).
 
 ```bash
 npm run dev          # server + client, cổng lấy từ .env.local
