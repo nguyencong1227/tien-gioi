@@ -1896,7 +1896,7 @@
         "lac_ha_canh_da_tang_lon_1",
         "lac_ha_canh_da_tang_lon_2"
       ],
-      "density": "hiem",
+      "density": "day",
       "grows": [
         "co"
       ],
@@ -1914,7 +1914,7 @@
         "lac_ha_canh_da_dai_ben_song_1",
         "lac_ha_canh_da_dai_ben_song_2"
       ],
-      "density": "day",
+      "density": "hiem",
       "grows": [
         "co"
       ],
