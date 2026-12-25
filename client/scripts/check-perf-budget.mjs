@@ -586,12 +586,12 @@ export function portalBytesByTier(assetsDir) {
 export const BOSS_MOMENT_LIVE = { low: 0, mid: 1, high: 2, ultra: 2 };
 
 /**
- * Bộ nhớ texture của khoảnh khắc trùm (`assets/boss-moment/`, #2900): texture chỉ sống lúc phát, nên tính tờ LỚN NHẤT nhân số tờ phát cùng lúc; bản đồ nào cũng có thể có trùm.
+ * Bộ nhớ texture của khoảnh khắc trùm (`assets/boss-moment/`, #2900): texture chỉ sống lúc phát và rộng một trong tám khung của tờ (`boss-moments.ts`), nhân số tờ phát cùng lúc; bản đồ nào cũng có thể có trùm.
  * @param {string} assetsDir
  * @returns {Record<string, number>}
  */
 export function bossMomentBytesByTier(assetsDir) {
-  const max = maxSheetBytes(path.join(assetsDir, "boss-moment"));
+  const max = maxSheetBytes(path.join(assetsDir, "boss-moment")) / 8;
   return Object.fromEntries(Object.entries(BOSS_MOMENT_LIVE).map(([t, n]) => [t, max * n]));
 }
 

@@ -9,7 +9,7 @@ export type Moment = "appear" | "phase" | "fall";
 /** Ô 152x156, neo chân trùm ở (76, 122), tám khung 95 ms chạy một lượt. */
 export const MOMENT_FRAME = { w: 152, h: 156, ax: 76, ay: 122, count: 8, ms: 95 };
 
-/** Số tờ phát cùng lúc theo bậc: mỗi tờ ~0,72 MB, bậc Thấp không còn chỗ. */
+/** Số tờ phát cùng lúc theo bậc: bậc Vừa sát trần bộ nhớ hình, bậc Thấp giữ hiệu ứng cũ. */
 export const MOMENT_LIVE = { low: 0, mid: 1, high: 2, ultra: 2 } as const;
 
 interface Family {

@@ -207,7 +207,7 @@ describe("Tài liệu rà soát khớp số tệp thật (M6, #411)", () => {
     expect(dau).toHaveLength(7);
     // `assets/ky-canh/` = tờ hình + bố cục kỳ cảnh (#2964), `gen-ky-canh.ts` sinh, test `ky-canh.test.ts` canh từng byte
     const kyCanh = under("assets/ky-canh");
-    expect(kyCanh).toHaveLength(2);
+    expect(kyCanh).toHaveLength(4); // hai bản đồ x (png + json)
     // 3 tệp tĩnh: tileset.png, atlas.png, atlas.json
     expect(under("assets")).toHaveLength(
       items.length +

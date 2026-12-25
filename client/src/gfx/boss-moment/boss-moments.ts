@@ -1,5 +1,6 @@
 /**
- * Phát ba khoảnh khắc của trùm (#2900). Mỗi tờ ~0,72 MB bộ nhớ hình, nên chỉ giữ TỆP NÉN (~20 KB) của trùm đang có mặt; texture dựng lúc phát và gỡ ngay khi xong.
+ * Phát ba khoảnh khắc của trùm (#2900). Cả tờ là ~0,72 MB bộ nhớ hình mà Kiếm Trạch chỉ còn ~0,16 MB ở bậc Vừa, nên texture chỉ rộng MỘT khung (~0,09 MB), vẽ lại từ tệp đã tải
+ * mỗi 95 ms và gỡ ngay khi xong.
  * Mô-đun nạp lười (`WorldScene` gọi `import()` ở bản đồ có trùm). Chưa tải xong, bậc Thấp, giảm chuyển động: `play` trả `false`, chỗ gọi giữ hiệu ứng cũ.
  */
 import type Phaser from "phaser";
@@ -24,6 +25,9 @@ export interface MomentBody {
 
 interface Item {
   key: string;
+  file: HTMLImageElement;
+  tex: Phaser.Textures.CanvasTexture;
+  frame: number;
   img: Phaser.GameObjects.Image;
   body: MomentBody;
   start: number;
@@ -76,19 +80,18 @@ export class BossMoments {
     if (limit <= 0 || !art || !file?.complete || file.naturalWidth !== w * count) return false;
     while (this.live.length >= limit) this.end(0);
     const key = `kt:${++this.seq}`;
-    const tex = this.scene.textures.createCanvas(key, w * count, h);
+    const tex = this.scene.textures.createCanvas(key, w, h);
     if (!tex) return false;
-    tex.context.drawImage(file, 0, 0);
-    for (let i = 0; i < count; i++) tex.add(i, 0, i * w, 0, w, h);
-    tex.refresh();
     const img = this.scene.add
-      .image(body.x, body.y, key, 0)
+      .image(body.x, body.y, key)
       .setOrigin(ax / w, ay / h)
       .setScale(art.zoom);
     const hiding = moment === "appear";
     if (hiding) body.setAlpha(0);
-    this.live.push({ key, img, body, start: now, back: art.back, hiding });
-    this.place(this.live[this.live.length - 1]!);
+    const it: Item = { key, file, tex, frame: -1, img, body, start: now, back: art.back, hiding };
+    this.live.push(it);
+    this.draw(it, 0);
+    this.place(it);
     return true;
   }
 
@@ -100,7 +103,7 @@ export class BossMoments {
       const f = momentFrame(since);
       if (f === null) this.end(i);
       else {
-        it.img.setFrame(f);
+        this.draw(it, f);
         this.place(it);
       }
     }
@@ -114,6 +117,15 @@ export class BossMoments {
   clear(files = false): void {
     while (this.live.length) this.end(0);
     if (files) this.files.clear();
+  }
+
+  private draw(it: Item, frame: number): void {
+    if (it.frame === frame) return;
+    it.frame = frame;
+    const { w, h } = MOMENT_FRAME;
+    it.tex.context.clearRect(0, 0, w, h);
+    it.tex.context.drawImage(it.file, frame * w, 0, w, h, 0, 0, w, h);
+    it.tex.refresh();
   }
 
   private place(it: Item): void {

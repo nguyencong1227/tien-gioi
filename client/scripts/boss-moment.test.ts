@@ -75,7 +75,7 @@ describe("khoảnh khắc trùm: dữ liệu (#2900)", () => {
 
   it("ngân sách: không phải texture tĩnh, tính theo số tờ phát cùng lúc", () => {
     expect(BOSS_MOMENT_LIVE).toEqual(MOMENT_LIVE);
-    const one = w * count * h * 4;
+    const one = w * h * 4;
     expect(bossMomentBytesByTier(ASSETS)).toEqual({
       low: 0,
       mid: one,
@@ -104,20 +104,26 @@ describe("BossMoments", () => {
       },
     );
     const tex = new Set<string>();
+    const ve: number[] = []; // khung đã vẽ; -1 = xoá khung cũ
     const imgs: Record<string, unknown>[] = [];
     const q = { tier, reducedMotion: false };
     const sc = {
       textures: {
-        createCanvas: (k: string) => {
+        createCanvas: (k: string, cw: number, ch: number) => {
+          expect([cw, ch]).toEqual([w, h]);
           tex.add(k);
-          return { context: { drawImage() {} }, add() {}, refresh() {} };
+          const context = {
+            clearRect: () => ve.push(-1),
+            drawImage: (_: unknown, x: number) => ve.push(x / w),
+          };
+          return { context, refresh() {} };
         },
         remove: (k: string) => tex.delete(k),
       },
       add: {
         image: (x: number, y: number) => {
           const o: Record<string, unknown> = { Position: [x, y] };
-          for (const f of ["Origin", "Scale", "Position", "Depth", "Frame"])
+          for (const f of ["Origin", "Scale", "Position", "Depth"])
             o[`set${f}`] = (...a: unknown[]) => {
               o[f] = a;
               return o;
@@ -132,11 +138,11 @@ describe("BossMoments", () => {
       const b = { x, y, alpha: 1, setAlpha: (a: number) => (b.alpha = a) };
       return b;
     };
-    return { bm: new BossMoments(sc as never, () => q), files, tex, imgs, q, body };
+    return { bm: new BossMoments(sc as never, () => q), files, tex, imgs, q, body, ve };
   }
 
   it("xuất hiện: trùm ẩn tới khung lộ diện, tờ chạy hết thì gỡ texture; chỉ phát khi vừa sinh ra", () => {
-    const { bm, tex, imgs, body } = gia();
+    const { bm, tex, imgs, body, ve } = gia();
     const b = body();
     const m = { dist: 300, hp: 9, maxHp: 9, settledMs: 9999 };
     bm.want("yeu_vuong", ["appear"]);
@@ -145,9 +151,11 @@ describe("BossMoments", () => {
     expect(bm.appear("yeu_vuong", b, m, 0)).toBe(true);
     expect([b.alpha, tex.size]).toEqual([0, 1]);
     bm.update(379);
-    expect([b.alpha, imgs[0]!.Frame]).toEqual([0, [3]]);
+    expect(b.alpha).toBe(0);
     bm.update(380);
-    expect([b.alpha, imgs[0]!.Frame]).toEqual([1, [4]]);
+    bm.update(390);
+    expect(b.alpha).toBe(1);
+    expect(ve).toEqual([-1, 0, -1, 3, -1, 4]); // mỗi khung vẽ đúng một lần, xoá khung cũ trước
     bm.update(760);
     expect([bm.count, tex.size, imgs[0]!.dead]).toEqual([0, 0, true]);
   });
