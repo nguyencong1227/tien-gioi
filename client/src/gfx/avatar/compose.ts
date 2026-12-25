@@ -202,6 +202,25 @@ function blit(
 }
 
 /**
+ * Mũ có PHỦ đỉnh đầu không: cột giữa đầu của ô mũ (hàng hướng `row`) có điểm đặc phía trên hàng cắt tóc. Dải buộc trán để hở đỉnh đầu nên trả `false` (tóc giữ nguyên).
+ * Đọc từ chính hình mũ (vài điểm ảnh) nên mũ mới không cần khai thêm gì.
+ */
+function hatCovers(
+  hat: LayerImage | undefined,
+  T: AvatarAnchors["headTile"],
+  row: number,
+): boolean {
+  if (!hat || T.cx >= hat.w) return false;
+  for (let y = 0; y < T.hairCut; y++) {
+    const sy = row * T.h + y;
+    if (sy >= hat.h) return false;
+    const i = sy * hat.w + T.cx;
+    if (isIndexed(hat) ? hat.idx[i] : hat.data[i * 4 + 3]) return true;
+  }
+  return false;
+}
+
+/**
  * Ghép MỘT khung nhân vật vào `dst` tại `(ox, oy)` (góc trên-trái của khung trong đích; vùng đích nên được xoá trước: ghép là chồng lớp, không xoá).
  * `dir` có thể là `left` (lật `right`). Trả `false` (không ghi gì) nếu hoạt ảnh / số khung / hướng không có trong bảng neo: người gọi giữ bản dựng sẵn.
  */
@@ -237,8 +256,9 @@ export function composeFrameInto(
   setPlace(places.cloak, colX, rowY, fw, fh, 0, 0); // lưới khung cùng y phục; chỉ vẽ khi `thu_tu_lop` của hướng có `cloak` và có tờ
   const hx = anchor.head[0] - T.cx;
   const hy = anchor.head[1] - T.cy;
-  setPlace(places.hairBack, anchor.hairPose * T.w, row * T.h, T.w, T.h, hx, hy);
-  setPlace(places.hairFront, 0, row * T.h, T.w, T.h, hx, hy);
+  const cut = order.includes("hat") && hatCovers(images.hat, T, row) ? T.hairCut : 0; // tóc trên hàng cắt nằm trong mũ: búi, quai, trâm không lòi ra ngoài
+  setPlace(places.hairBack, anchor.hairPose * T.w, row * T.h + cut, T.w, T.h - cut, hx, hy + cut);
+  setPlace(places.hairFront, 0, row * T.h + cut, T.w, T.h - cut, hx, hy + cut);
   setPlace(places.hat, 0, row * T.h, T.w, T.h, hx, hy); // mũ (#2581): ô đầu 1 cột x 3 hàng như tờ tóc trước; chỉ vẽ khi `thu_tu_lop` của hướng có `hat` và có tờ
   setPlace(places.face, anchor.facePose * T.w, row * T.h, T.w, T.h, hx, hy);
   setPlace(

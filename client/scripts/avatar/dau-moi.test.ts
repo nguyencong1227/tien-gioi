@@ -36,14 +36,15 @@ describe("kiểu tóc 9-14", () => {
   const truoc = (S: any, m: number, d = "down") => diem(S, tocTruoc(S, d, m));
   const ca = (S: any, m: number, d: string) => [...sau(S, m, d), ...truoc(S, m, d)];
 
-  it("mã nối tiếp bảng đang dùng, chưa có trong `COSMETICS` (chưa vào game)", () => {
+  it("mã nối tiếp bảng đang dùng; `COSMETICS` có đủ, đúng giới của hình (#2845)", () => {
     expect(MA_TOC_MOI).toEqual([9, 10, 11, 12, 13, 14]);
     expect(MA_MAT_MOI).toEqual([7, 8, 9, 10, 11, 12]);
     for (const [o, ds] of [
-      ["hair", MA_TOC_MOI],
-      ["face", MA_MAT_MOI],
+      ["hair", TOC_MOI],
+      ["face", MAT_MOI],
     ] as const)
-      for (const c of COSMETICS.filter((k) => k.slot === o)) expect(ds).not.toContain(c.code);
+      for (const [m, d] of Object.entries(ds) as [string, any][])
+        expect(COSMETICS.find((c) => c.slot === o && c.code === +m)?.for, `${o} ${m}`).toBe(d.cho);
     const cho = [...Object.values(TOC_MOI), ...Object.values(MAT_MOI)].map((d: any) => d.cho);
     // mỗi giới có kiểu riêng
     for (const g of ["nam", "nu"]) expect(cho.filter((c) => c === g).length).toBeGreaterThan(2);

@@ -18,7 +18,10 @@ import { HU_CUOI } from "./hu-cuoi.mjs";
 import { HU_LOI_AM } from "./hu-loi-am.mjs";
 import { HU_LOI_AM_2 } from "./hu-loi-am-2.mjs";
 import { HU_HOA_THAN } from "./hu-hoa-than.mjs";
+import { HU_HOP_THE } from "./hu-hop-the.mjs";
 import { HU_KIM } from "./hu-kim.mjs";
+import { HU_LUYEN_HU } from "./hu-luyen-hu.mjs";
+import { HU_LUYEN_HU_2 } from "./hu-luyen-hu-2.mjs";
 import { HU_MOC } from "./hu-moc.mjs";
 import { HU_NHAP_MON } from "./hu-nhap-mon.mjs";
 import { HU_THO } from "./hu-tho.mjs";
@@ -467,6 +470,9 @@ export const HU_RIENG = {
   ...HU_VO_SAC,
   ...HU_NHAP_MON,
   ...HU_HOA_THAN,
+  ...HU_LUYEN_HU,
+  ...HU_LUYEN_HU_2,
+  ...HU_HOP_THE,
 };
 export const HU_RIENG_NGAY = "2026-12-24";
 

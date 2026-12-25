@@ -2503,6 +2503,276 @@
         }
       ]
     },
+    "HU-106": {
+      "doi_tuong": "Cương Phong Liệt Không (Phong, fan)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-106/T.png",
+          "chu_thich": "Cương Phong Liệt Không (Phong, fan): VẼ RIÊNG: gió cứng như đao xé không trung thành ba nhát chéo, trong vết rách thấy trời sao, mép vỡ như gương, lông chim lả tả",
+          "co_goc": [126, 190],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HU-107": {
+      "doi_tuong": "Thái Âm Hàn Vực (Băng, zone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-107/T.png",
+          "chu_thich": "Thái Âm Hàn Vực (Băng, zone): VẼ RIÊNG, khung 2-5 lặp: mặt băng trong soi vầng trăng tròn, màn cực quang phất phơ phía sau, pha lê băng mọc quanh mép",
+          "co_goc": [160, 152],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HU-108": {
+      "doi_tuong": "Cửu Minh Truy Hồn (Âm, bolt)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-108/T.png",
+          "chu_thich": "Cửu Minh Truy Hồn (Âm, bolt): VẼ RIÊNG, 4 khung bay + 5 khung trúng: đạo u quang kéo chín vòng u minh; trúng thì xuyên qua, chín vòng lần lượt nở rồi tắt",
+          "co_goc": [176, 112],
+          "so_khung": 9,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HU-109": {
+      "doi_tuong": "Quy Xà Hộ Thể (Thủy, self)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-109/T.png",
+          "chu_thich": "Quy Xà Hộ Thể (Thủy, self): VẼ RIÊNG: nước biển dâng kết thành mai rùa trong suốt úp quanh người, rắn biển quấn dưới chân ngóc đầu bên vai",
+          "co_goc": [144, 144],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HU-110": {
+      "doi_tuong": "Ám Nguyệt Phược Hồn (Âm, trap)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-110/T.png",
+          "chu_thich": "Ám Nguyệt Phược Hồn (Âm, trap): VẼ RIÊNG: vầng trăng đen rải ánh tối xuống, quầng bóng dưới chân mọc sáu dải bóng vươn lên khép hai bên, đai bóng thắt lại",
+          "co_goc": [148, 168],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HU-111": {
+      "doi_tuong": "Phần Thiên Liệt Diễm (Hỏa, zone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-111/T.png",
+          "chu_thich": "Phần Thiên Liệt Diễm (Hỏa, zone): VẼ RIÊNG, khung 2-5 lặp: lò đan nghiêng trút đá chảy, mặt đất hoá ao dung nham trong đỏ, vành lửa cao sau thấp trước",
+          "co_goc": [160, 156],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HU-112": {
+      "doi_tuong": "Huyết Sơn Bất Động (Thổ, self)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-112/T.png",
+          "chu_thich": "Huyết Sơn Bất Động (Thổ, self): VẼ RIÊNG: máu quanh chân chảy ngược dồn lên thành núi máu ba đỉnh, lòng núi trong; đòn đánh vào chỉ gợn vòng rồi lặng, cuối cùng núi rã xuống",
+          "co_goc": [148, 150],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HU-113": {
+      "doi_tuong": "Thi Hống Chấn Hồn (Kim, cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-113/T.png",
+          "chu_thich": "Thi Hống Chấn Hồn (Kim, cone): VẼ RIÊNG: sọ thi vương đội mũ đồng há hàm gào, sóng âm răng cưa xé tới, đất nứt, bia mộ trồi lên rồi vỡ",
+          "co_goc": [122, 172],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HU-114": {
+      "doi_tuong": "Khô Vinh Nhất Niệm (Mộc, line)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-114/T.png",
+          "chu_thich": "Khô Vinh Nhất Niệm (Mộc, line): VẼ RIÊNG: cành cây mọc thẳng tới địch, nửa gần xanh tươi trổ hoa, nửa xa khô héo rụng lá, sinh khí chảy ngược về",
+          "co_goc": [236, 84],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HU-115": {
+      "doi_tuong": "Thiên Lôi Cửu Giáng (Lôi, bolt)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-115/T.png",
+          "chu_thich": "Thiên Lôi Cửu Giáng (Lôi, bolt): VẼ RIÊNG, 4 khung bay + 5 khung trúng: dấu sét hình thoi bay tới in xuống đất, chín đạo lôi nối nhau qua từng dấu giữa trời mà xuống",
+          "co_goc": [120, 180],
+          "so_khung": 9,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HU-116": {
+      "doi_tuong": "Khai Thiên Nhất Quyền (Vô sắc, cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-116/T.png",
+          "chu_thich": "Khai Thiên Nhất Quyền (Vô sắc, cone): VẼ RIÊNG: nắm đấm cổ đồng khổng lồ đấm thủng vách mây kiếp, trời quang rọi qua lỗ, sét trong mây gãy vụn",
+          "co_goc": [128, 160],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HU-117": {
+      "doi_tuong": "Độc Hoa Khai Nở (Mộc, zone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-117/T.png",
+          "chu_thich": "Độc Hoa Khai Nở (Mộc, zone): VẼ RIÊNG, khung 2-5 lặp: giọt độc rơi, cát nở tám đoá hoa tím nhuỵ đuôi bọ cạp, phấn độc bốc lên",
+          "co_goc": [160, 148],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HU-118": {
+      "doi_tuong": "Bão Cát Phong Tỏa (Thổ, zone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-118/T.png",
+          "chu_thich": "Bão Cát Phong Tỏa (Thổ, zone): VẼ RIÊNG, khung 2-5 lặp: vòng bão cát miệng loe cuốn đá vụn, dưới chân cát xoáy lún thành phễu, lòng bão trống",
+          "co_goc": [160, 152],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HU-119": {
+      "doi_tuong": "Giáp Cát Hộ Thể (Thổ, self)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-119/T.png",
+          "chu_thich": "Giáp Cát Hộ Thể (Thổ, self): VẼ RIÊNG: cát bốn phía rút vào xếp thành bộ giáp lá nhám, giữa ngực trong, đao chém vào chỉ lún, rồi giáp chảy thành đụn",
+          "co_goc": [140, 144],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HU-120": {
+      "doi_tuong": "Huyền Hồn Trú Mộ (Vô sắc, cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-120/T.png",
+          "chu_thich": "Huyền Hồn Trú Mộ (Vô sắc, cone): VẼ RIÊNG: cổng mộ đá mở, hồn ma trùm khăn liệm lao ra kéo luồng hồn khí hình nón, há miệng tru rồi chụp hai tay cắn sập",
+          "co_goc": [126, 168],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HU-121": {
+      "doi_tuong": "Vạn Kiếm Quy Phong (Kim, fan)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-121/T.png",
+          "chu_thich": "Vạn Kiếm Quy Phong (Kim, fan): VẼ RIÊNG: bảy đạo kiếm khí xoè như nan quạt rồi cong về khép lại đúng một điểm, để lại bảy vết chém mảnh cắt chéo",
+          "co_goc": [122, 200],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HU-122": {
+      "doi_tuong": "Khôi Lỗi Hộ Pháp (Thổ, self)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-122/T.png",
+          "chu_thich": "Khôi Lỗi Hộ Pháp (Thổ, self): VẼ RIÊNG: khối đá bay về ráp thành nửa thân khôi lỗi sau lưng, hai tay đá chống hai bên che chủ, dây rối treo trên",
+          "co_goc": [150, 160],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HU-123": {
+      "doi_tuong": "Âm Binh Khóa Trận (Âm, zone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-123/T.png",
+          "chu_thich": "Âm Binh Khóa Trận (Âm, zone): VẼ RIÊNG, khung 2-5 lặp: trận bát giác vẽ máu nguội, sáu âm binh trồi lên cầm giáo, xiềng nối nhau khoá kín vòng",
+          "co_goc": [160, 156],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "KK-01": {
       "doi_tuong": "Kiếm khí (đòn Ngự Kiếm cơ bản)",
       "hien_tai": {
