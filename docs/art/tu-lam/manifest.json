@@ -3838,6 +3838,144 @@
         }
       ]
     },
+    "KT-31": {
+      "doi_tuong": "Họ Hàn Băng: xuất hiện",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-31/T.png",
+          "chu_thich": "Mặt đất đóng băng, nụ sen băng khổng lồ mọc lên khép kín, gân sáng rồi các cánh nở bung để lộ trùm. Hiện nay lúc này không có hiệu ứng nào.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-32": {
+      "doi_tuong": "Họ Hàn Băng: chuyển pha",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-32/T.png",
+          "chu_thich": "Ba vòng gió tuyết mang lưỡi băng quay quanh thân, siết lại rồi nổ bung thành vành gai băng. Hiện nay chỉ có rung khung hình và thanh máu chớp.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-33": {
+      "doi_tuong": "Họ Hàn Băng: gục",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-33/T.png",
+          "chu_thich": "Sương giá lan khắp xác, thân vỡ thành đàn bướm băng bay xoáy lên trời, mặt đất đóng băng tan dần. Hiện nay là 20 hạt tròn đổi màu theo loài.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-34": {
+      "doi_tuong": "Họ Yêu Hoàng: xuất hiện",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-34/T.png",
+          "chu_thich": "Không gian nứt một khe tím, mở thành cổng hư không đầy sao viền răng vàng, lòng cổng vỡ ra để lộ trùm. Hiện nay lúc này không có hiệu ứng nào.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-35": {
+      "doi_tuong": "Họ Yêu Hoàng: chuyển pha",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-35/T.png",
+          "chu_thich": "Vầng nhật luân vàng hai lớp quay, chín ngọn yêu hoả thắp quanh vành rồi chói toả tia. Vẽ SAU LƯNG trùm. Hiện nay chỉ có rung khung hình và thanh máu chớp.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-36": {
+      "doi_tuong": "Họ Yêu Hoàng: gục",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-36/T.png",
+          "chu_thich": "Hố đen mở trên xác, hút thân thành những dải tím xoáy vào rồi chớp tắt, chỉ còn vương miện rơi lại. Hiện nay là 20 hạt tròn đổi màu theo loài.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "NEN-01": {
       "phuong_an": [
         {

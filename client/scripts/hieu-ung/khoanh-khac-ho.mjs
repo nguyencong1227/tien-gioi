@@ -97,12 +97,25 @@ export const HO_TRUM = {
       ngu_to_tan_tran: { than: [130, 100], phong: 1.5 },
     },
   },
+  han_bang: {
+    ten: "Họ Hàn Băng",
+    the: ["KT-31", "KT-32", "KT-33"],
+    lo_dien: 4,
+    trum: {
+      thien_han_vuong: { than: [72, 63], phong: 1 },
+      tan_bang_lao_to: { than: [93, 62], phong: 1 },
+    },
+  },
+  yeu_hoang: {
+    ten: "Họ Yêu Hoàng",
+    the: ["KT-34", "KT-35", "KT-36"],
+    lo_dien: 4,
+    trum: {
+      yeu_vuong: { than: [61, 58], phong: 1 },
+      tan_hon_yeu_hoang: { than: [62, 96], phong: 1 },
+    },
+  },
 };
 
-/** Trùm chưa có tờ khoảnh khắc (lô 6): game giữ cách hiện nay. */
-export const TRUM_CHUA_CO = [
-  "thien_han_vuong",
-  "yeu_vuong",
-  "tan_bang_lao_to",
-  "tan_hon_yeu_hoang",
-];
+/** Trùm chưa có tờ khoảnh khắc: hiện không còn con nào; trùm mới chưa vẽ thì ghi vào đây, game giữ cách hiện nay. */
+export const TRUM_CHUA_CO = [];
