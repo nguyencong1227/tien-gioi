@@ -2578,6 +2578,96 @@
         }
       ]
     },
+    "HU-118": {
+      "doi_tuong": "Bão Cát Phong Tỏa (Thổ, zone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-118/T.png",
+          "chu_thich": "Bão Cát Phong Tỏa (Thổ, zone): VẼ RIÊNG, khung 2-5 lặp: vòng bão cát miệng loe cuốn đá vụn, dưới chân cát xoáy lún thành phễu, lòng bão trống",
+          "co_goc": [160, 152],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HU-119": {
+      "doi_tuong": "Giáp Cát Hộ Thể (Thổ, self)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-119/T.png",
+          "chu_thich": "Giáp Cát Hộ Thể (Thổ, self): VẼ RIÊNG: cát bốn phía rút vào xếp thành bộ giáp lá nhám, giữa ngực trong, đao chém vào chỉ lún, rồi giáp chảy thành đụn",
+          "co_goc": [140, 144],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HU-120": {
+      "doi_tuong": "Huyền Hồn Trú Mộ (Vô sắc, cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-120/T.png",
+          "chu_thich": "Huyền Hồn Trú Mộ (Vô sắc, cone): VẼ RIÊNG: cổng mộ đá mở, hồn ma trùm khăn liệm lao ra kéo luồng hồn khí hình nón, há miệng tru rồi chụp hai tay cắn sập",
+          "co_goc": [126, 168],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HU-121": {
+      "doi_tuong": "Vạn Kiếm Quy Phong (Kim, fan)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-121/T.png",
+          "chu_thich": "Vạn Kiếm Quy Phong (Kim, fan): VẼ RIÊNG: bảy đạo kiếm khí xoè như nan quạt rồi cong về khép lại đúng một điểm, để lại bảy vết chém mảnh cắt chéo",
+          "co_goc": [122, 200],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HU-122": {
+      "doi_tuong": "Khôi Lỗi Hộ Pháp (Thổ, self)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-122/T.png",
+          "chu_thich": "Khôi Lỗi Hộ Pháp (Thổ, self): VẼ RIÊNG: khối đá bay về ráp thành nửa thân khôi lỗi sau lưng, hai tay đá chống hai bên che chủ, dây rối treo trên",
+          "co_goc": [150, 160],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "HU-123": {
+      "doi_tuong": "Âm Binh Khóa Trận (Âm, zone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-123/T.png",
+          "chu_thich": "Âm Binh Khóa Trận (Âm, zone): VẼ RIÊNG, khung 2-5 lặp: trận bát giác vẽ máu nguội, sáu âm binh trồi lên cầm giáo, xiềng nối nhau khoá kín vòng",
+          "co_goc": [160, 156],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "KK-01": {
       "doi_tuong": "Kiếm khí (đòn Ngự Kiếm cơ bản)",
       "hien_tai": {

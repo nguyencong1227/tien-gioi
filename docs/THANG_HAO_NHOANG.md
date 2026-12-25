@@ -37,7 +37,7 @@ Tin `fx` `cast` hiện không mang tầng, nên người khác không thấy đ�
 - **Hình không được nói dối về tầm đánh:** vùng tô / vành đánh dấu đòn không vượt `range` / `radius` máy chủ tính. Hệ số cỡ chỉ áp lên hạt, quầng và trang trí.
 - **Không che báo trước đòn** (`warn`): mọi lớp mới vẽ dưới lớp cảnh báo, độ đục của lớp phủ diện rộng <= 0,45.
 - **Ngân sách:** mọi lớp đi qua `FxBudget` (`gfx/fx/budget.ts`), không nâng `particleBudget` / `emitterBudget` / trần gói JS. Khi thiếu ngân sách, bỏ lớp phụ trước (dư ảnh, hoa văn, quầng), giữ hạt chính.
-- **Máy yếu (bậc Thấp):** bớt hạt và lớp, nhưng cỡ vẫn tăng theo bậc và bậc 3 trở lên còn ít nhất một quầng, để vẫn thấy hơn kém.
+- **Máy yếu (bậc Thấp):** bớt hạt và lớp, nhưng cỡ vẫn tăng theo bậc và bậc 2 trở lên còn ít nhất một quầng (A chốt 25/12), để vẫn thấy hơn kém.
 - **Giảm chuyển động / tắt chớp:** theo `getQuality().shake`, `.flashes`, `.reducedMotion`.
 - **Đông người:** chiêu của người khác không rung, không chớp, hạt nhân 0,7.
 
@@ -55,7 +55,7 @@ Hình riêng của chiêu giữ nguyên cỡ vì đó là tầm đánh thật; b
 
 | Lớp | Từ bậc | Cách vẽ trong game | Tệp |
 | --- | --- | --- | --- |
-| Quầng chân | 2 (hồ sơ Thấp: 3) | elip dẹt 0,62 dưới nhân vật, bán kính 27 px x cỡ, độ đục <= 0,45 | vẽ bằng mã, theo `veQuang` |
+| Quầng chân | 2, ở mọi hồ sơ | elip dẹt 0,62 dưới nhân vật, bán kính 27 px x cỡ, độ đục <= 0,45 | vẽ bằng mã, theo `veQuang` |
 | Vành | 3 | nở từ 0,7 tới 1,12 lần bán kính quầng rồi nhạt | vẽ bằng mã, theo `veVanh` |
 | Dư ảnh | 3 | vẽ lại chính các khung trước của tờ HU, độ đục 0,33 / 0,24 / 0,15 | không cần tệp |
 | Hoa văn trận | 4 | dưới nhân vật, trên quầng | `docs/art/hieu-ung-bac/tran-<hệ>.png`, 96x62, bán kính 43 px |
@@ -75,4 +75,3 @@ Hình riêng của chiêu giữ nguyên cỡ vì đó là tầm đánh thật; b
 | bay | bolt | chỗ đạn chạm, chỉ từ lúc chạm; dư ảnh nằm trên đường bay | 0,7 cạnh gần nhất của hình | BC-13 |
 
 - Bộ nhớ ảnh nếu nạp cả hai tệp: khoảng 0,22 MB một hệ, 2,2 MB đủ mười hệ. Nên nạp theo hệ khi có chiêu bậc 4 trở lên, vì hồ sơ Vừa chỉ còn dư khoảng 4,5 MB (#2876).
-- Điểm yếu: ở hồ sơ Thấp, bậc 1 và 2 nhìn gần như nhau (6 so với 8 hạt, không quầng). Muốn thấy rõ hơn thì cho bậc 2 giữ quầng nhỏ cả ở hồ sơ Thấp; A quyết.
