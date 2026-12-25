@@ -11,144 +11,144 @@
       "ay": 32
     },
     "thien_mon_ha_cay_cay_pha_le_bang_0": {
-      "x": 274,
-      "y": 748,
+      "x": 308,
+      "y": 632,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "thien_mon_ha_cay_cay_pha_le_bang_1": {
-      "x": 308,
-      "y": 748,
+      "x": 342,
+      "y": 632,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "thien_mon_ha_cay_cay_pha_le_bang_2": {
-      "x": 36,
-      "y": 798,
+      "x": 172,
+      "y": 666,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "thien_mon_ha_cay_cay_pha_le_bang_3": {
-      "x": 70,
-      "y": 798,
+      "x": 206,
+      "y": 666,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "thien_mon_ha_cay_cay_pha_le_bang_4": {
-      "x": 104,
-      "y": 798,
+      "x": 240,
+      "y": 666,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "thien_mon_ha_cay_cay_pha_le_bang_5": {
-      "x": 138,
-      "y": 798,
+      "x": 274,
+      "y": 666,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "thien_mon_ha_cay_cay_pha_le_bang_6": {
-      "x": 172,
-      "y": 798,
+      "x": 308,
+      "y": 666,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "thien_mon_ha_cay_cay_pha_le_bang_7": {
-      "x": 206,
-      "y": 798,
+      "x": 342,
+      "y": 666,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "thien_mon_ha_cay_cay_pha_le_bang_8": {
-      "x": 240,
-      "y": 798,
+      "x": 2,
+      "y": 682,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "thien_mon_ha_cay_cay_pha_le_bang_9": {
-      "x": 274,
-      "y": 798,
+      "x": 36,
+      "y": 682,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "thien_mon_ha_cay_cay_pha_le_bang_10": {
-      "x": 342,
-      "y": 748,
+      "x": 104,
+      "y": 666,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "thien_mon_ha_cay_cay_pha_le_bang_11": {
-      "x": 2,
-      "y": 798,
+      "x": 138,
+      "y": 666,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "thien_mon_ha_cay_tung_quan_xich_0": {
-      "x": 240,
-      "y": 698,
+      "x": 138,
+      "y": 320,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "thien_mon_ha_cay_tung_quan_xich_1": {
-      "x": 274,
-      "y": 698,
+      "x": 172,
+      "y": 320,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "thien_mon_ha_cay_tung_quan_xich_2": {
-      "x": 308,
-      "y": 698,
+      "x": 206,
+      "y": 320,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "thien_mon_ha_cay_tung_quan_xich_3": {
-      "x": 342,
-      "y": 698,
+      "x": 2,
+      "y": 632,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "thien_mon_ha_cay_tung_quan_xich_4": {
-      "x": 2,
-      "y": 748,
+      "x": 36,
+      "y": 632,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "thien_mon_ha_cay_tung_quan_xich_5": {
-      "x": 36,
-      "y": 748,
+      "x": 70,
+      "y": 632,
       "w": 32,
       "h": 48,
       "ax": 16,
@@ -156,7 +156,7 @@
     },
     "thien_mon_ha_cay_co_thu_bang_hao_quang_0": {
       "x": 2,
-      "y": 632,
+      "y": 254,
       "w": 64,
       "h": 64,
       "ax": 32,
@@ -164,7 +164,7 @@
     },
     "thien_mon_ha_cay_co_thu_bang_hao_quang_1": {
       "x": 68,
-      "y": 632,
+      "y": 254,
       "w": 64,
       "h": 64,
       "ax": 32,
@@ -172,7 +172,7 @@
     },
     "thien_mon_ha_cay_co_thu_bang_hao_quang_2": {
       "x": 134,
-      "y": 632,
+      "y": 254,
       "w": 64,
       "h": 64,
       "ax": 32,
@@ -180,7 +180,7 @@
     },
     "thien_mon_ha_cay_co_thu_bang_hao_quang_3": {
       "x": 200,
-      "y": 632,
+      "y": 254,
       "w": 64,
       "h": 64,
       "ax": 32,
@@ -188,127 +188,127 @@
     },
     "thien_mon_ha_cay_lieu_bang_ben_cuoi_0": {
       "x": 334,
-      "y": 632,
+      "y": 254,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "thien_mon_ha_cay_lieu_bang_ben_cuoi_1": {
-      "x": 2,
-      "y": 698,
+      "x": 266,
+      "y": 304,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "thien_mon_ha_cay_lieu_bang_ben_cuoi_2": {
-      "x": 36,
-      "y": 698,
+      "x": 300,
+      "y": 304,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "thien_mon_ha_cay_lieu_bang_ben_cuoi_3": {
-      "x": 70,
-      "y": 698,
+      "x": 334,
+      "y": 304,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "thien_mon_ha_cay_mam_bang_ven_loi_0": {
-      "x": 70,
-      "y": 832,
+      "x": 206,
+      "y": 700,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "thien_mon_ha_cay_mam_bang_ven_loi_1": {
-      "x": 104,
-      "y": 832,
+      "x": 240,
+      "y": 700,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "thien_mon_ha_cay_mam_bang_ven_loi_2": {
-      "x": 138,
-      "y": 832,
+      "x": 274,
+      "y": 700,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "thien_mon_ha_cay_mam_bang_ven_loi_3": {
-      "x": 172,
-      "y": 832,
+      "x": 308,
+      "y": 700,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "thien_mon_ha_cay_mai_hao_quang_no_muon_0": {
-      "x": 308,
-      "y": 798,
+      "x": 70,
+      "y": 682,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "thien_mon_ha_cay_mai_hao_quang_no_muon_1": {
-      "x": 342,
-      "y": 798,
+      "x": 104,
+      "y": 700,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "thien_mon_ha_cay_mai_hao_quang_no_muon_2": {
-      "x": 2,
-      "y": 832,
+      "x": 138,
+      "y": 700,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "thien_mon_ha_cay_mai_hao_quang_no_muon_3": {
-      "x": 36,
-      "y": 832,
+      "x": 172,
+      "y": 700,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "thien_mon_ha_cay_linh_moc_cua_troi_0": {
-      "x": 104,
-      "y": 698,
+      "x": 2,
+      "y": 320,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "thien_mon_ha_cay_linh_moc_cua_troi_1": {
-      "x": 138,
-      "y": 698,
+      "x": 36,
+      "y": 320,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "thien_mon_ha_cay_linh_moc_cua_troi_2": {
-      "x": 172,
-      "y": 698,
+      "x": 70,
+      "y": 320,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "thien_mon_ha_cay_linh_moc_cua_troi_3": {
-      "x": 206,
-      "y": 698,
+      "x": 104,
+      "y": 320,
       "w": 32,
       "h": 48,
       "ax": 16,
@@ -979,8 +979,8 @@
       "ay": 16
     },
     "thien_mon_ha_canh_da_tang_quan_xich_0": {
-      "x": 138,
-      "y": 748,
+      "x": 172,
+      "y": 632,
       "w": 32,
       "h": 32,
       "ax": 16,
@@ -993,8 +993,8 @@
       ]
     },
     "thien_mon_ha_canh_da_tang_quan_xich_1": {
-      "x": 172,
-      "y": 748,
+      "x": 206,
+      "y": 632,
       "w": 32,
       "h": 32,
       "ax": 16,
@@ -1007,8 +1007,8 @@
       ]
     },
     "thien_mon_ha_canh_da_tang_quan_xich_2": {
-      "x": 206,
-      "y": 748,
+      "x": 240,
+      "y": 632,
       "w": 32,
       "h": 32,
       "ax": 16,
@@ -1021,8 +1021,8 @@
       ]
     },
     "thien_mon_ha_canh_da_dai_mat_xich_0": {
-      "x": 2,
-      "y": 866,
+      "x": 274,
+      "y": 354,
       "w": 32,
       "h": 16,
       "ax": 16,
@@ -1033,8 +1033,8 @@
       ]
     },
     "thien_mon_ha_canh_da_dai_mat_xich_1": {
-      "x": 36,
-      "y": 866,
+      "x": 308,
+      "y": 354,
       "w": 32,
       "h": 16,
       "ax": 16,
@@ -1045,8 +1045,8 @@
       ]
     },
     "thien_mon_ha_canh_da_dai_mat_xich_2": {
-      "x": 70,
-      "y": 866,
+      "x": 342,
+      "y": 356,
       "w": 32,
       "h": 16,
       "ax": 16,
@@ -1057,8 +1057,8 @@
       ]
     },
     "thien_mon_ha_canh_da_dung_deo_khoen_0": {
-      "x": 224,
-      "y": 832,
+      "x": 368,
+      "y": 288,
       "w": 16,
       "h": 32,
       "ax": 8,
@@ -1069,8 +1069,8 @@
       ]
     },
     "thien_mon_ha_canh_da_dung_deo_khoen_1": {
-      "x": 242,
-      "y": 832,
+      "x": 240,
+      "y": 320,
       "w": 16,
       "h": 32,
       "ax": 8,
@@ -1082,7 +1082,7 @@
     },
     "thien_mon_ha_canh_vach_ngoc_lam_0": {
       "x": 266,
-      "y": 632,
+      "y": 254,
       "w": 32,
       "h": 48,
       "ax": 16,
@@ -1098,7 +1098,7 @@
     },
     "thien_mon_ha_canh_vach_ngoc_lam_1": {
       "x": 300,
-      "y": 632,
+      "y": 254,
       "w": 32,
       "h": 48,
       "ax": 16,
@@ -1113,80 +1113,80 @@
       ]
     },
     "thien_mon_ha_canh_tru_xich_phong_an_0": {
-      "x": 296,
-      "y": 832,
+      "x": 376,
+      "y": 666,
       "w": 16,
       "h": 32,
       "ax": 8,
       "ay": 32
     },
     "thien_mon_ha_canh_tru_xich_phong_an_1": {
-      "x": 314,
-      "y": 832,
+      "x": 342,
+      "y": 700,
       "w": 16,
       "h": 32,
       "ax": 8,
       "ay": 32
     },
     "thien_mon_ha_canh_be_da_nut_cua_troi_0": {
-      "x": 70,
-      "y": 748,
+      "x": 104,
+      "y": 632,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "thien_mon_ha_canh_bia_lao_do_0": {
-      "x": 206,
-      "y": 832,
+      "x": 368,
+      "y": 254,
       "w": 16,
       "h": 32,
       "ax": 8,
       "ay": 32
     },
     "thien_mon_ha_canh_tuong_nguoi_cheo_do_0": {
-      "x": 332,
-      "y": 832,
+      "x": 360,
+      "y": 700,
       "w": 16,
       "h": 32,
       "ax": 8,
       "ay": 32
     },
     "thien_mon_ha_canh_cong_bang_cuoi_0": {
-      "x": 104,
-      "y": 748,
+      "x": 138,
+      "y": 632,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "thien_mon_ha_canh_lan_do_ben_cuoi_0": {
-      "x": 240,
-      "y": 748,
+      "x": 274,
+      "y": 632,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "thien_mon_ha_canh_den_long_bang_ngoc_0": {
-      "x": 260,
-      "y": 832,
+      "x": 368,
+      "y": 322,
       "w": 16,
       "h": 32,
       "ax": 8,
       "ay": 32
     },
     "thien_mon_ha_canh_den_long_bang_ngoc_1": {
-      "x": 278,
-      "y": 832,
+      "x": 376,
+      "y": 632,
       "w": 16,
       "h": 32,
       "ax": 8,
       "ay": 32
     },
     "thien_mon_ha_canh_cau_ngoc_bang_ben_0": {
-      "x": 350,
-      "y": 832,
+      "x": 240,
+      "y": 354,
       "w": 32,
       "h": 16,
       "ax": 16,

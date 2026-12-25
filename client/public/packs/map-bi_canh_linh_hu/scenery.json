@@ -11,128 +11,128 @@
       "ay": 32
     },
     "bi_canh_linh_hu_cay_ngoc_truc_linh_hu_0": {
-      "x": 138,
-      "y": 730,
+      "x": 172,
+      "y": 614,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "bi_canh_linh_hu_cay_ngoc_truc_linh_hu_1": {
-      "x": 172,
-      "y": 730,
+      "x": 206,
+      "y": 614,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "bi_canh_linh_hu_cay_ngoc_truc_linh_hu_2": {
-      "x": 274,
-      "y": 730,
+      "x": 308,
+      "y": 614,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "bi_canh_linh_hu_cay_ngoc_truc_linh_hu_3": {
-      "x": 308,
-      "y": 730,
+      "x": 342,
+      "y": 614,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "bi_canh_linh_hu_cay_ngoc_truc_linh_hu_4": {
-      "x": 342,
-      "y": 730,
+      "x": 2,
+      "y": 648,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "bi_canh_linh_hu_cay_ngoc_truc_linh_hu_5": {
-      "x": 2,
-      "y": 764,
+      "x": 36,
+      "y": 648,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "bi_canh_linh_hu_cay_ngoc_truc_linh_hu_6": {
-      "x": 36,
-      "y": 764,
+      "x": 70,
+      "y": 648,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "bi_canh_linh_hu_cay_ngoc_truc_linh_hu_7": {
-      "x": 70,
-      "y": 764,
+      "x": 104,
+      "y": 648,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "bi_canh_linh_hu_cay_ngoc_truc_linh_hu_8": {
-      "x": 104,
-      "y": 764,
+      "x": 138,
+      "y": 648,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "bi_canh_linh_hu_cay_ngoc_truc_linh_hu_9": {
-      "x": 138,
-      "y": 764,
+      "x": 172,
+      "y": 648,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "bi_canh_linh_hu_cay_ngoc_truc_linh_hu_10": {
-      "x": 206,
-      "y": 730,
+      "x": 240,
+      "y": 614,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "bi_canh_linh_hu_cay_ngoc_truc_linh_hu_11": {
-      "x": 240,
-      "y": 730,
+      "x": 274,
+      "y": 614,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "bi_canh_linh_hu_cay_linh_moc_luu_ly_0": {
-      "x": 104,
-      "y": 680,
+      "x": 2,
+      "y": 320,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "bi_canh_linh_hu_cay_linh_moc_luu_ly_1": {
-      "x": 138,
-      "y": 680,
+      "x": 36,
+      "y": 320,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "bi_canh_linh_hu_cay_linh_moc_luu_ly_2": {
-      "x": 172,
-      "y": 680,
+      "x": 70,
+      "y": 320,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "bi_canh_linh_hu_cay_linh_moc_luu_ly_3": {
-      "x": 206,
-      "y": 680,
+      "x": 104,
+      "y": 320,
       "w": 32,
       "h": 48,
       "ax": 16,
@@ -140,7 +140,7 @@
     },
     "bi_canh_linh_hu_cay_co_thu_ngoc_hoa_0": {
       "x": 2,
-      "y": 614,
+      "y": 254,
       "w": 64,
       "h": 64,
       "ax": 32,
@@ -148,7 +148,7 @@
     },
     "bi_canh_linh_hu_cay_co_thu_ngoc_hoa_1": {
       "x": 68,
-      "y": 614,
+      "y": 254,
       "w": 64,
       "h": 64,
       "ax": 32,
@@ -156,7 +156,7 @@
     },
     "bi_canh_linh_hu_cay_co_thu_ngoc_hoa_2": {
       "x": 134,
-      "y": 614,
+      "y": 254,
       "w": 64,
       "h": 64,
       "ax": 32,
@@ -164,7 +164,7 @@
     },
     "bi_canh_linh_hu_cay_co_thu_ngoc_hoa_3": {
       "x": 200,
-      "y": 614,
+      "y": 254,
       "w": 64,
       "h": 64,
       "ax": 32,
@@ -172,63 +172,63 @@
     },
     "bi_canh_linh_hu_cay_lieu_ben_ho_ngoc_0": {
       "x": 334,
-      "y": 614,
+      "y": 254,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "bi_canh_linh_hu_cay_lieu_ben_ho_ngoc_1": {
-      "x": 2,
-      "y": 680,
+      "x": 266,
+      "y": 304,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "bi_canh_linh_hu_cay_lieu_ben_ho_ngoc_2": {
-      "x": 36,
-      "y": 680,
+      "x": 300,
+      "y": 304,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "bi_canh_linh_hu_cay_lieu_ben_ho_ngoc_3": {
-      "x": 70,
-      "y": 680,
+      "x": 334,
+      "y": 304,
       "w": 32,
       "h": 48,
       "ax": 16,
       "ay": 48
     },
     "bi_canh_linh_hu_cay_goc_kho_ket_tinh_0": {
-      "x": 2,
-      "y": 730,
+      "x": 36,
+      "y": 614,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "bi_canh_linh_hu_cay_goc_kho_ket_tinh_1": {
-      "x": 36,
-      "y": 730,
+      "x": 70,
+      "y": 614,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "bi_canh_linh_hu_cay_goc_kho_ket_tinh_2": {
-      "x": 70,
-      "y": 730,
+      "x": 104,
+      "y": 614,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "bi_canh_linh_hu_cay_goc_kho_ket_tinh_3": {
-      "x": 104,
-      "y": 730,
+      "x": 138,
+      "y": 614,
       "w": 32,
       "h": 32,
       "ax": 16,
@@ -843,8 +843,8 @@
       "ay": 16
     },
     "bi_canh_linh_hu_canh_da_tang_ngoc_lam_0": {
-      "x": 274,
-      "y": 680,
+      "x": 172,
+      "y": 320,
       "w": 32,
       "h": 32,
       "ax": 16,
@@ -857,8 +857,8 @@
       ]
     },
     "bi_canh_linh_hu_canh_da_tang_ngoc_lam_1": {
-      "x": 308,
-      "y": 680,
+      "x": 206,
+      "y": 320,
       "w": 32,
       "h": 32,
       "ax": 16,
@@ -871,8 +871,8 @@
       ]
     },
     "bi_canh_linh_hu_canh_da_tang_ngoc_lam_2": {
-      "x": 342,
-      "y": 680,
+      "x": 2,
+      "y": 614,
       "w": 32,
       "h": 32,
       "ax": 16,
@@ -885,8 +885,8 @@
       ]
     },
     "bi_canh_linh_hu_canh_da_dai_linh_van_0": {
-      "x": 332,
-      "y": 764,
+      "x": 172,
+      "y": 354,
       "w": 32,
       "h": 16,
       "ax": 16,
@@ -897,8 +897,8 @@
       ]
     },
     "bi_canh_linh_hu_canh_da_dai_linh_van_1": {
-      "x": 2,
-      "y": 798,
+      "x": 206,
+      "y": 354,
       "w": 32,
       "h": 16,
       "ax": 16,
@@ -909,8 +909,8 @@
       ]
     },
     "bi_canh_linh_hu_canh_da_dung_mang_ngoc_0": {
-      "x": 190,
-      "y": 764,
+      "x": 368,
+      "y": 288,
       "w": 16,
       "h": 32,
       "ax": 8,
@@ -921,8 +921,8 @@
       ]
     },
     "bi_canh_linh_hu_canh_da_dung_mang_ngoc_1": {
-      "x": 208,
-      "y": 764,
+      "x": 240,
+      "y": 320,
       "w": 16,
       "h": 32,
       "ax": 8,
@@ -934,7 +934,7 @@
     },
     "bi_canh_linh_hu_canh_vach_ngoc_nut_hang_0": {
       "x": 266,
-      "y": 614,
+      "y": 254,
       "w": 32,
       "h": 48,
       "ax": 16,
@@ -950,7 +950,7 @@
     },
     "bi_canh_linh_hu_canh_vach_ngoc_nut_hang_1": {
       "x": 300,
-      "y": 614,
+      "y": 254,
       "w": 32,
       "h": 48,
       "ax": 16,
@@ -965,56 +965,56 @@
       ]
     },
     "bi_canh_linh_hu_canh_tru_da_linh_van_0": {
-      "x": 262,
-      "y": 764,
+      "x": 206,
+      "y": 648,
       "w": 16,
       "h": 32,
       "ax": 8,
       "ay": 32
     },
     "bi_canh_linh_hu_canh_tru_da_linh_van_1": {
-      "x": 280,
-      "y": 764,
+      "x": 224,
+      "y": 648,
       "w": 16,
       "h": 32,
       "ax": 8,
       "ay": 32
     },
     "bi_canh_linh_hu_canh_bia_da_cong_vao_0": {
-      "x": 172,
-      "y": 764,
+      "x": 368,
+      "y": 254,
       "w": 16,
       "h": 32,
       "ax": 8,
       "ay": 32
     },
     "bi_canh_linh_hu_canh_cong_da_ngoc_vao_0": {
-      "x": 240,
-      "y": 680,
+      "x": 138,
+      "y": 320,
       "w": 32,
       "h": 32,
       "ax": 16,
       "ay": 32
     },
     "bi_canh_linh_hu_canh_cau_da_ngoc_ho_0": {
-      "x": 298,
-      "y": 764,
+      "x": 138,
+      "y": 354,
       "w": 32,
       "h": 16,
       "ax": 16,
       "ay": 16
     },
     "bi_canh_linh_hu_canh_den_da_luu_ly_0": {
-      "x": 226,
-      "y": 764,
+      "x": 368,
+      "y": 322,
       "w": 16,
       "h": 32,
       "ax": 8,
       "ay": 32
     },
     "bi_canh_linh_hu_canh_den_da_luu_ly_1": {
-      "x": 244,
-      "y": 764,
+      "x": 376,
+      "y": 614,
       "w": 16,
       "h": 32,
       "ax": 8,

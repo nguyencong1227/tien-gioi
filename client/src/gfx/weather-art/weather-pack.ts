@@ -1,4 +1,4 @@
-/** Chunk hạt thời tiết tự làm: hình mới cho năm loại hạt đang có (giữ nguyên số hạt, tuổi thọ, hướng bay) và mưa. */
+/** Chunk hạt thời tiết tự làm: hình mới cho năm loại hạt đang có (giữ nguyên hướng bay, tốc độ) và mưa. */
 import type Phaser from "phaser";
 import type { FxSkin, FxSystem } from "../fx/fx";
 import { getRecipe, type FxParticles, type FxRecipe } from "../fx/recipes";
@@ -12,12 +12,18 @@ export const RIPPLE = "weather-ripple";
 /** Các dáng của một loại hạt trong tờ hình. */
 const poses = (kind: string): string[] => WEATHER_FRAMES.filter((f) => f.startsWith(`${kind}-`));
 
-/** Công thức gốc -> loại hạt mới, tỉ lệ vẽ (hạt cũ rộng ~10-13 px, dáng mới vẽ ở 3-10 px) và góc xoay khi bay (độ). */
-export const REPAINT: Readonly<Record<string, { kind: string; size: number; spin?: number }>> = {
-  "weather-snow": { kind: "tuyet", size: 2 },
+/** Công thức gốc -> loại hạt mới, tỉ lệ vẽ (hạt cũ rộng ~10-13 px, dáng mới vẽ ở 3-10 px) và góc xoay khi bay (độ).
+ * `dense` = nhân số hạt mỗi đợt: tuyết và cỏ khô gần màu nền nên cần dày hơn mới thấy; `alpha` = độ đậm thay cho bản gốc; `life` = nhân tuổi thọ để hai đợt ở bậc Vừa gối nhau, không chớp tắt. */
+export const REPAINT: Readonly<
+  Record<
+    string,
+    { kind: string; size: number; spin?: number; dense?: number; alpha?: number; life?: number }
+  >
+> = {
+  "weather-snow": { kind: "tuyet", size: 2, dense: 2 },
   "weather-blizzard": { kind: "gio_tuyet", size: 2 },
   "weather-razor": { kind: "la", size: 1.5, spin: 200 },
-  "weather-dust": { kind: "co_kho", size: 2, spin: 260 },
+  "weather-dust": { kind: "co_kho", size: 2, spin: 260, dense: 2, alpha: 0.9, life: 1.25 },
   "weather-petals": { kind: "hoa", size: 2, spin: 160 },
 };
 
@@ -29,7 +35,7 @@ const rain = (id: string, p: Omit<FxParticles, "frames" | "blend" | "tint">): Fx
 
 /** Nhiều đợt nhỏ gối nhau (mỗi vệt sống gần gấp đôi khoảng cách hai đợt ở bậc Vừa): mưa đều, không chớp tắt theo nhịp. */
 export const RAIN_RECIPE = rain(RAIN, {
-  count: 26,
+  count: 36,
   lifespan: { min: 380, max: 490 },
   speed: { min: 460, max: 560 },
   angle: { min: 99, max: 101 },
@@ -51,10 +57,11 @@ export const RAIN_STEP_MS = 125;
 /** Trên nền và trang trí đất, dưới mọi thực thể (độ sâu = y >= 0). */
 export const RIPPLE_DEPTH = -1;
 
-/** Hình mới của một công thức đang có; chỉ đổi hình, tỉ lệ và màu, nên chi phí ngân sách y như cũ. */
+/** Hình mới của một công thức đang có; đổi hình, tỉ lệ, màu và (nếu có `dense`) số hạt; vẫn chịu đúng trần của `FxBudget`. */
 export function skinOf(id: string): FxSkin {
   const base = getRecipe(id)!;
-  const { kind, size, spin } = REPAINT[id]!;
+  const { kind, size, spin, dense = 1, alpha, life = 1 } = REPAINT[id]!;
+  const p = base.particles!;
   return {
     texture: WEATHER_TEX,
     frames: poses(kind),
@@ -63,7 +70,14 @@ export function skinOf(id: string): FxSkin {
     recipe: {
       ...base,
       id: `${id}-art`,
-      particles: { ...base.particles!, scale: { start: size, end: size }, tint: 0xffffff },
+      particles: {
+        ...p,
+        count: p.count * dense,
+        lifespan: { min: p.lifespan.min * life, max: p.lifespan.max * life },
+        alpha: { ...p.alpha, start: alpha ?? p.alpha.start },
+        scale: { start: size, end: size },
+        tint: 0xffffff,
+      },
     },
   };
 }

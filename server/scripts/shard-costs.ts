@@ -152,6 +152,8 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:snap-sheet": 66, // cùng 5 lượt: 57,7-66,9 s
   "e2e:leak-test": 35, // cùng 5 lượt: 24,2-36,9 s
   "e2e:quai-khung": 102, // #2744 phần 2: trung vị 5 lượt CI only=quai-khung no_retry (51656274410 / 51656807681 / 51657308116 / 51657972573 / 51658643422): 79,1-129,3 s (79,1 / 84,5 / 102,1 / 122,0 / 129,3)
+  "e2e:hu-fx": 41, // #2953: trung vị 5 lượt CI only=hu-fx,quai-cay no_retry (51763628433 / 51764171957 / 51764501723 / 51764932221 / 51765227050): 34,5-57,9 s
+  "e2e:quai-cay": 8, // cùng 5 lượt: 2,7-13,4 s
   "e2e:canvas2d": 7, // 18/12 đo CI nightly 50182878933 (6,5 s)
 };
 

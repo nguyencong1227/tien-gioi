@@ -104,6 +104,8 @@
     "e2e:snap-sheet": "node ../client/scripts/snap-sheet.mjs --dist --no-shot",
     "e2e:leak-test": "node ../client/scripts/leak-test.mjs",
     "e2e:quai-khung": "node ../client/scripts/check-quai-khung.mjs",
+    "e2e:hu-fx": "node ../client/scripts/check-hu-fx.mjs",
+    "e2e:quai-cay": "node ../client/scripts/check-quai-cay.mjs",
     "e2e:bag-names": "node ../client/scripts/check-bag-names.mjs",
     "e2e:rarity": "node ../client/scripts/check-rarity.mjs",
     "e2e:chuot-thap": "node ../client/scripts/check-chuot-thap.mjs",

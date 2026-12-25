@@ -2,28 +2,29 @@
 // Hiện nay các loại này dùng chung chấm tròn. Mỗi hạt là bản đồ điểm: mỗi chữ một màu `[rgb, độ đục]`. Tất định.
 
 /** Hạt: tên -> { mau, hinh: [bản đồ, ...] }. Mỗi bản đồ là một dáng, hạt bốc ngẫu nhiên một dáng. */
-const TUYET = { w: [0xffffff, 255], b: [0x7ca4d8, 255], c: [0xa8c8ec, 200] };
+/** `d` = nửa dưới bông tuyết: lam đậm hơn, làm bóng để bông nổi trên nền gần trắng. */
+const TUYET = { w: [0xffffff, 255], b: [0x7ca4d8, 255], c: [0x8cb4e0, 225], d: [0x3c68b0, 255] };
 const LA = { a: [0xf0b048, 255], b: [0xc87828, 255], c: [0x7c4818, 255] };
 const RA = { a: [0xfff0b0, 255], b: [0x906428, 255], c: [0x543810, 255] };
 const HOA = { a: [0xffd8e4, 255], b: [0xf49cb8, 255], c: [0xc86488, 235] };
-const MUA = { a: [0xf0f8ff, 255], b: [0xd0e4f4, 215], c: [0xb4d0e8, 130] };
+const MUA = { a: [0xf0f8ff, 255], b: [0xd0e4f4, 215], c: [0xb4d0e8, 170] };
 
 export const HAT = {
   tuyet: {
     mau: TUYET,
     hinh: [
-      [".b.", "bwb", ".b."],
-      ["..b..", ".bwb.", "bwwwb", ".bwb.", "..b.."],
-      ["b..b..b", ".b.w.b.", "..www..", "bwwwwwb", "..www..", ".b.w.b.", "b..b..b"],
-      [".bb.", "bwwb", "bwwb", ".bb."],
+      [".b.", "bwd", ".d."],
+      ["..b..", ".bwb.", "bwwwd", ".dwd.", "..d.."],
+      ["b..b..b", ".b.w.b.", "..www..", "bwwwwwd", "..www..", ".d.w.d.", "d..d..d"],
+      [".bb.", "bwwd", "bwwd", ".dd."],
     ],
   },
   gio_tuyet: {
     mau: TUYET,
     hinh: [
-      ["cc.......", "..cbb....", "....bwwb.", ".....bwwb", "......bb."],
-      ["cb....", ".cbww.", "...bwb"],
-      [".b.", "bwb", ".b."],
+      ["bc.......", ".dbbb....", "..ddbwwb.", "....dwwwd", ".....ddd."],
+      ["bc....", ".dbww.", "..dwwd", "...dd."],
+      [".b.", "bwd", ".d."],
     ],
   },
   la: {
@@ -37,10 +38,10 @@ export const HAT = {
   co_kho: {
     mau: RA,
     hinh: [
-      ["a......", ".ba....", "...bab.", "......c"],
-      ["abba..", "...bbc"],
-      ["..a", ".b.", "ab.", "c.."],
-      [".bb.", "bacb", "cbab", ".cc."],
+      ["aa......", "caab....", ".ccaaa..", "...ccaab", ".....ccc"],
+      ["aaab...", "cccaaab", "...cccc"],
+      ["...aa", "..aac", ".aac.", "aac..", "cc..."],
+      [".aab.", "aacba", "acabc", "bbacc", ".ccc."],
     ],
   },
   hoa: {
@@ -54,8 +55,26 @@ export const HAT = {
   mua: {
     mau: MUA,
     hinh: [
-      ["..c", "..c", "..c", "..c", "..b", ".b.", ".b.", ".b.", ".b.", ".a.", "a..", "a..", "a.."],
-      [".c", ".c", ".c", ".b", "b.", "b.", "a.", "a."],
+      [
+        "...c",
+        "...c",
+        "...c",
+        "...b",
+        "...b",
+        "..b.",
+        "..b.",
+        "..b.",
+        "..b.",
+        ".ba.",
+        ".ba.",
+        ".a..",
+        ".a..",
+        "ba..",
+        "ba..",
+        "a...",
+        "a...",
+      ],
+      ["..c", "..c", "..c", "..b", ".b.", ".b.", ".b.", ".a.", "ba.", "a..", "a.."],
     ],
   },
   gon: {
@@ -64,8 +83,8 @@ export const HAT = {
   },
 };
 
-/** Ô trong tờ hình: hạt lớn nhất 13 px, chừa 1 px trống mỗi phía. */
-export const O = 15;
+/** Ô trong tờ hình: hạt lớn nhất 17 px, chừa 1 px trống mỗi phía. */
+export const O = 19;
 
 /** Vẽ dáng `R` của bảng màu `mau` lên `s` (có w, data RGBA), tâm (x, y), chồng theo độ đục, `mo` nhân thêm. */
 export function veHat(s, R, mau, x, y, mo = 1, vong = false) {
