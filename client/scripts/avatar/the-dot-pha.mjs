@@ -104,6 +104,11 @@ export function writeDotPha(dir) {
       ],
     };
   }
+  // thẻ mới đặt ngay sau NV-26 chứ không ở cuối: mọi dev đều thêm vào cuối tệp nên hay xung đột khi ghép
+  const muc = Object.entries(manifest.ma).filter(([ma]) => !THE_DP[ma]);
+  const sau = muc.findIndex(([ma]) => ma === "NV-26") + 1 || muc.length;
+  muc.splice(sau, 0, ...Object.keys(THE_DP).map((ma) => [ma, manifest.ma[ma]]));
+  manifest.ma = Object.fromEntries(muc);
   fs.writeFileSync(
     file,
     `${JSON.stringify(manifest, null, 2).replace(/\[\n\s+(\d+),\n\s+(\d+)\n\s+\]/g, "[$1, $2]")}\n`,

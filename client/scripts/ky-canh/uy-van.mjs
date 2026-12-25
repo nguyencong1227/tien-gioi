@@ -247,22 +247,25 @@ function phuVan(k) {
   return t;
 }
 
-/** Tâm trận: xoáy tím vàng quay chậm. */
+/** Tâm trận: ấn khắc tám cánh trên đất, thở sáng rồi dịu tại chỗ. KHÔNG xoáy, không lõi sáng: cổng thật của vùng là xoáy vàng, tâm trận lại nằm ngay trên đường (#3107). */
 function tamTran(pha) {
   const t = new Tranh(92, 62);
   const T2 = Math.PI * 2;
+  const s = 0.5 - 0.5 * Math.cos((pha / TAM.length) * T2);
   for (let y = 0; y < 62; y++)
     for (let x = 0; x < 92; x++) {
       const dx = (x + 0.5 - 46) / 45;
       const dy = (y + 0.5 - 31) / 30;
       const r = Math.hypot(dx, dy);
-      if (r > 1) continue;
-      const a = Math.atan2(dy, dx) / T2 + r * 0.55 - pha / 18;
-      const v = (((a * 3) % 1) + 1) % 1;
-      if (Math.abs(r - 0.96) < 0.03) t.px(x, y, VANG[3], 200);
-      else if (v < 0.16) t.px(x, y, r < 0.35 ? VANG[4] : VANG[3], Math.round(200 * (1 - r * 0.5)));
-      else if (v < 0.4) t.px(x, y, TIM[2], Math.round(110 * (1 - r * 0.6)));
-      if (r < 0.1) t.px(x, y, 0xffffff, 230);
+      if (r > 1 || bam(x >> 1, y >> 1, 29) > 0.88) continue; // nét mòn như vành ngoài
+      // cánh thoi: nửa góc hẹp dần về hai đầu cánh
+      const g = Math.abs((((Math.atan2(dy, dx) / T2) * 8 + 8.5) % 1) - 0.5) / 8;
+      const lech = g * T2 * r * 45;
+      const rong = r > 0.3 && r < 0.86 ? 6.5 * Math.min((r - 0.3) / 0.3, (0.86 - r) / 0.26, 1) : -9;
+      if (Math.abs(r - 0.96) < 0.025) t.px(x, y, VANG[2], 180);
+      else if (Math.abs(r - 0.24) < 0.03) t.px(x, y, VANG[1], 170);
+      else if (Math.abs(lech - rong) < 0.9) t.px(x, y, tron(VANG[1], VANG[3], s), 185);
+      else if (lech < rong) t.px(x, y, TIM[2], Math.round(45 + 60 * s));
     }
   return t;
 }

@@ -195,16 +195,16 @@ export const MU_TP9 = {
     id: "hat_thuyen_giay",
     cho: "chung",
     ve({ L, R, T, cx, ngang, Y, nho }) {
-      const [y0, y1] = [Y(-2.15), Y(-0.72)];
+      const [y0, y1] = [Y(-2.45), Y(-0.72)];
       const k = ngang ? 0.86 : 1;
       const cao = y1 - y0;
       for (let y = y0; y <= y1; y++)
         for (let x = 1; x < T.w - 1; x++) {
           const u = (x + 0.5 - cx) / (R * k);
           const t = (y - y0) / cao;
-          // mũi buồm tam giác giữa, thân thuyền hai đầu nhọn vểnh
-          const buom = Math.abs(u) < t * 0.95;
-          const than = t > 0.5 && Math.abs(u) < 1.62 - (t - 0.5) * 0.9 && t > 0.98 - Math.abs(u) * 0.36 - (Math.abs(u) < 1 ? 0.12 : 0); // prettier-ignore
+          // buồm tam giác gấp đôi ở giữa, thân thuyền hình thang mép phẳng (hai mút vểnh nhọn trông như vương miện)
+          const buom = Math.abs(u) < t * 1.25;
+          const than = t > 0.52 && Math.abs(u) < 1.72 - (t - 0.52) * 1.5;
           if (than) L.put(x, y, MAIN, u < -0.3 ? 0 : u > 0.5 ? 2 : 1, 51, 6);
           else if (buom) L.put(x, y, MAIN, u < -0.04 ? 0 : 2, 50, 5);
         }
@@ -254,7 +254,7 @@ export const MU_TP9_MAU = {
 };
 
 export const CHOANG_TP9 = {
-  // trăng máu lớn, sói tru trên mỏm đá, rừng thông đen ở gấu
+  // trăng máu lớn, sói đứng tru trên mỏm đá, rừng thông đen ở gấu; đầu sói lệch trái để tóc dài không che
   19: {
     ten: "Huyết nguyệt lang phi phong",
     id: "cloak_huyet_nguyet",
@@ -267,16 +267,16 @@ export const CHOANG_TP9 = {
       const cx = Math.round(vai.x) - (J.dir === "right" ? 5 : 0);
       const y0 = Math.round(vai.y) + 3;
       const cao = day - y0;
-      const [mx, my, r] = [cx, y0 + cao * 0.46, Math.min(9.5, cao * 0.35)];
-      const SOI = ["..k......", ".kk......", ".kkk.....", "kkkkk....", "..kkk....", "..kkkk...", "..kkkkk..", "..kkkkk.k", "..k.kkkkk", "..k.kkkk."]; // prettier-ignore
-      const [sx, sy] = [cx - 5, Math.round(my + r - 11)];
+      const [mx, my, r] = [cx, y0 + cao * 0.55, Math.min(10.5, cao * 0.4)];
+      const SOI = ["..k..........", ".kk..........", ".kkkk........", "..kkkk.....kk", "...kkkkkkkkk.", "...kkkkkkkk..", "...kkkkkkkk..", "...kk....kk..", "...k......k.."]; // prettier-ignore
+      const [sx, sy] = [cx - 7, Math.round(my + r - 11)];
       for (const [y, lo, hi] of rows)
         for (let x = lo; x <= hi; x++) {
           if (y < y0) continue;
           const [a, b] = [x + 0.5 - mx, y + 0.5 - my];
           const e = Math.hypot(a, b);
           let [m, t] = [MAIN, e < r + 3 ? 0 : 1];
-          if (e < r) [m, t] = [SUB, Math.hypot(a + 2.4, b + 1.6) < 1.5 || Math.hypot(a - 2.8, b + 3) < 1.1 ? 1 : a + b > r * 1.05 ? 1 : 0]; // prettier-ignore
+          if (e < r) [m, t] = [SUB, a + b > r * 1.05 ? 1 : 0]; // prettier-ignore
           const soi = SOI[y - sy]?.[x - sx] === "k";
           // mỏm đá dưới chân sói rồi tới ngọn thông răng cưa
           const thong = day - y < 1 + Math.abs(du(x - cx + 60, 6) - 3) * 1.7;

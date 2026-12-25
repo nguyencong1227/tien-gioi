@@ -91,11 +91,11 @@ export const TOC_LO_9 = {
 function tieuKiem(k, u, d, s) {
   const n = Math.round(k.R * 1.45);
   const dat = (t, j, r, tone, dd = 0) => cham(k, u, -1.3, r, tone, d + dd, s > 0 ? t : -1 - t, j - Math.round(t / 3)); // prettier-ignore
-  const chan = Math.round(k.R * 0.75);
-  for (let t = -n; t <= n - 2; t++) {
+  const chan = Math.round(k.R * 0.62);
+  for (let t = -n; t <= n; t++) {
     const luoi = t < chan;
     // bản dày ba điểm cho viền mực không nuốt màu, vát nhọn ở mũi
-    for (const j of t === -n ? [0] : t === 1 - n ? [0, 1] : [-1, 0, 1]) dat(t, j, luoi ? WHITE : SUB, j < 0 ? 0 : 1); // prettier-ignore
+    for (const j of t === -n ? [0] : t === 1 - n ? [0, 1] : [-1, 0, 1]) dat(t, j, luoi ? WHITE : t === n ? GOLD : SUB, j < 0 ? 0 : 1); // prettier-ignore
   }
   for (const t of [chan, chan + 1])
     for (let j = -3; j <= 3; j++) dat(t, j, GOLD, j < 0 ? 0 : 1, 0.1);
@@ -344,6 +344,7 @@ export const KIEM_LO_9 = {
     chan: "khong",
     mau_chan: GOLD,
     tua: SUB,
+    can: 4.5,
     hinh({ s, v }) {
       const a = Math.abs(s);
       if (v > 0.55) {
