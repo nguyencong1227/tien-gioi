@@ -7,6 +7,7 @@
 //   - chiêu hình tức thời KHÔNG có tờ (`thanh_minh_phong_kinh`): không sprite nào, hạt vẫn phát;
 //   - đông người: 14 người khác cùng tung chiêu chỉ phát tối đa `HU_OTHERS_MAX[bậc]` hình (Thấp 2, Cao 10), phần còn lại tính `limited` và vẫn có hạt; chiêu của MÌNH sau đó vẫn phát;
 //   - bậc Thấp: kho giữ tối đa 2 tờ dù xin 3 tờ khác nhau, và tờ của người khác KHÔNG gỡ / không đòi nạp khi kho đã đầy tờ ưu tiên của mình;
+//   - vùng (`fx zone`, L2b-3a): MỘT sprite ở tâm vùng đúng tờ, khung vào -> vòng 2..5, `fxEnd gone` mờ tắt rồi trả pool; bẫy chưa có hình HU nên không sprite;
 //   - giảm chuyển động (`tg_reduced_motion=1`): không sprite, KHÔNG tải tờ, `limited` tăng, hạt vẫn phát;
 //   - không lỗi JS trên trang. Có thể chụp ảnh: `--shots <thư mục>`.
 // Phục vụ `client/dist` bằng máy chủ tĩnh của script: chạy `npm run build -w client` trước.
@@ -80,6 +81,11 @@ const CHUA_NAP = [
 ];
 /** Chiêu hình tức thời KHÔNG có tờ HU (đối chứng: chỉ hạt). */
 const NO_SHEET = "thanh_minh_phong_kinh";
+/** Vùng (vật bền `zone`) có tờ HU: 8 khung, vào 0-1, vòng 2-5, ra 6-7 (L2b-3a). Bẫy đối chứng: chưa có hình HU nên chỉ Graphics. */
+const ZONE = ["am_hoa_thieu_cot", "zone"];
+const TRAP_SKILL = "doc_dang_phuc";
+/** Khớp `HU_PERSIST_DEPTH` (hu-layer.ts = `PERSIST_GROUND_DEPTH` của persist-layer.ts; test đơn vị canh). */
+const HU_PERSIST_DEPTH = -3;
 /** Khớp `HU_OTHERS_MAX` (hu-fx.ts) và `HU_STORE_CAP_BY_TIER` (hu-store.ts); test đơn vị của hai tệp đó canh số gốc. */
 const OTHERS_MAX = { low: 2, high: 10 };
 const STORE_CAP = { low: 2, high: 24 };
@@ -396,6 +402,67 @@ try {
         `bậc Thấp: xin 3 tờ khác nhau, kho vẫn giữ tối đa ${STORE_CAP[q]} (resident ${st.resident}, nạp ${st.loads}, bỏ ${st.evictions})`,
       );
     }
+  }
+
+  for (const q of ["high", "low"]) {
+    console.log(`--- vùng (zone) bậc ${q === "high" ? "Cao" : "Thấp"} ---`);
+    await open(q, false);
+    await settle();
+    check(await preload([ZONE]), `tờ HU của vùng nạp lười thật: ${ZONE[0]}`);
+    // MỘT lượt chạy trong trang: dựng vùng qua đúng đường tin `fx`, đọc sprite lúc dựng, chờ bằng đồng hồ của CHÍNH cảnh (không `sleep` ngoài trang) rồi `fxEnd gone`, đọc lại
+    const z = JSON.parse(
+      await evalJs(`(async () => {
+        const sc = window.__scene;
+        const wait = (ms) => new Promise((r) => sc.time.delayedCall(ms, r));
+        const sprs = () => sc.children.list
+          .filter((o) => o.type === "Sprite" && o.visible && typeof o.texture?.key === "string" && o.texture.key.startsWith("hu-") && o.depth === ${HU_PERSIST_DEPTH})
+          .map((o) => ({ key: o.texture.key, scale: o.scaleX, dx: o.x - sc.predX, dy: o.y - sc.predY, frame: Number(o.frame.name), alpha: o.alpha }));
+        sc.cameras.main.centerOn(sc.predX, sc.predY);
+        window.__fx.clear();
+        const id = 900001, tid = 900002, x = sc.predX + 120, y = sc.predY;
+        sc.room.emit("fx", { kind: "zone", by: sc.sid, skill: ${JSON.stringify(ZONE[0])}, id, x, y, r: 110, ms: 4000 });
+        sc.room.emit("fx", { kind: "trap", by: sc.sid, skill: ${JSON.stringify(TRAP_SKILL)}, id: tid, x: sc.predX - 120, y, r: 80, ms: 4000 });
+        const t0 = { on: sc.hu.persistActive(id), trapOn: sc.hu.persistActive(tid), sprites: sprs(), alive: sc.persists.stats().alive };
+        await wait(900);
+        const t1 = { on: sc.hu.persistActive(id), sprites: sprs() };
+        sc.room.emit("fx", { kind: "fxEnd", id, x, y, why: "gone" });
+        await wait(900);
+        const t2 = { on: sc.hu.persistActive(id), sprites: sprs(), pooled: sc.hu.stats().pooled, active: sc.hu.stats().active };
+        return JSON.stringify({ t0, t1, t2 });
+      })()`),
+    );
+    const key0 = z.t0.sprites[0]?.key ?? "";
+    check(
+      z.t0.on && z.t0.sprites.length === 1 && key0.startsWith(`hu-${ZONE[0]}`),
+      `vùng dựng: ĐÚNG 1 sprite HU đúng tờ (khoá ${key0}), \`persistActive\` true, PersistLayer giữ ${z.t0.alive} vật`,
+    );
+    const s0 = z.t0.sprites[0];
+    check(
+      s0 && Math.abs(s0.dx - 120) <= 2 && Math.abs(s0.dy) <= 2 && s0.scale > 0,
+      `sprite ở TÂM vùng (lệch ${Math.round(s0?.dx ?? 0)}, ${Math.round(s0?.dy ?? 0)} so với người dùng; mong đợi 120, 0), tỉ lệ ${s0?.scale?.toFixed(2)}`,
+    );
+    if (q === "low") check(/-h-\d+$/.test(key0), `bậc Thấp nạp NỬA độ phân giải (khoá ${key0})`);
+    check(!z.t0.trapOn, "bẫy (chưa có hình HU) KHÔNG nhận sprite: giữ hình Graphics hiện có");
+    const s1 = z.t1.sprites[0];
+    check(
+      z.t1.on && z.t1.sprites.length === 1 && s1.frame >= 2 && s1.frame <= 5 && s1.alpha > 0.9,
+      `đang ở vòng lặp (khung ${s1?.frame} trong 2..5, độ đục ${s1?.alpha?.toFixed(2)})`,
+    );
+    check(
+      !z.t2.on && z.t2.sprites.length === 0 && z.t2.active === 0 && z.t2.pooled >= 1,
+      `sau \`fxEnd gone\` + mờ tắt: sprite trả về pool (persistActive ${z.t2.on}, ${z.t2.sprites.length} sprite, pool ${z.t2.pooled})`,
+    );
+    if (SHOTS) {
+      // ảnh xem bằng mắt (chỉ khi `--shots`): vùng đứng ở giữa màn, chụp lúc đang vòng lặp
+      await evalJs(`(() => { const sc = window.__scene; sc.cameras.main.centerOn(sc.predX, sc.predY);
+        sc.room.emit("fx", { kind: "zone", by: sc.sid, skill: ${JSON.stringify(ZONE[0])}, id: 900003, x: sc.predX + 60, y: sc.predY, r: 110, ms: 6000 }); return 1; })()`);
+      await frames(25);
+      await shot(`${q}-vung`);
+      await evalJs(
+        `(() => { const sc = window.__scene; sc.room.emit("fx", { kind: "fxEnd", id: 900003, x: sc.predX + 60, y: sc.predY, why: "gone" }); return 1; })()`,
+      );
+    }
+    await settle();
   }
 
   console.log("--- giảm chuyển động (bậc Cao) ---");

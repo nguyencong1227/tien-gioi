@@ -37,8 +37,12 @@ export const PERSIST_TOTEM_DEPTH_OFFSET = 1;
 const VIEW_PAD = 120;
 const TAU = Math.PI * 2;
 
-/** Độ đậm của vòng biên (nét 1,5) khi hình vùng do sprite HU vẽ: chỉ để người chơi biết bán kính thật (tờ vẽ không khớp tròn đúng bán kính). */
-export const PERSIST_HU_RING_ALPHA = 0.4;
+/**
+ * Vòng biên khi hình vùng do sprite HU vẽ: chỉ để người chơi biết BÁN KÍNH THẬT (tờ vẽ bầu dục / nhỏ hơn tầm nên không khớp tròn đúng bán kính). Nét 2 / độ đậm 0,5 như vòng tầm của tượng
+ * (`PERSIST_TOTEM_RING_*`): vòng mảnh hơn gần như vô hình trên nền sáng (rà giao diện điện thoại 25/11).
+ */
+export const PERSIST_HU_RING_WIDTH = 2;
+export const PERSIST_HU_RING_ALPHA = 0.5;
 
 /** Vị trí người dùng hào quang và cờ chết; `null` = không còn trong state. */
 export interface PersistAnchor {
@@ -290,7 +294,7 @@ export class PersistLayer {
     r: number,
     a: number,
   ): void {
-    g.lineStyle(1.5, plan.tint, PERSIST_HU_RING_ALPHA * a);
+    g.lineStyle(PERSIST_HU_RING_WIDTH, plan.tint, PERSIST_HU_RING_ALPHA * a);
     g.strokeCircle(0, 0, r);
   }
 

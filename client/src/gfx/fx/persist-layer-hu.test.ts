@@ -2,7 +2,7 @@
 // bẫy / tượng / hào quang không bị ảnh hưởng; vùng bị thay chỗ (vượt trần) hoặc hết hạn thì báo thả sprite. Cảnh / Graphics là đối tượng giả ghi lại lệnh vẽ.
 import { describe, expect, it } from "vitest";
 import { persistPlan, type PersistMsgClean } from "./persist-fx";
-import { PERSIST_HU_RING_ALPHA, PersistLayer } from "./persist-layer";
+import { PERSIST_HU_RING_ALPHA, PERSIST_HU_RING_WIDTH, PersistLayer } from "./persist-layer";
 
 interface Rec {
   lines: Array<{ width: number; alpha: number }>;
@@ -97,6 +97,11 @@ describe("PersistLayer: vùng có sprite HU", () => {
     expect(r.paths).toBeGreaterThan(0); // hoa văn trận (bản tự làm đang bật ở dựng này)
   });
 
+  it("vòng biên đủ thấy trên nền sáng: nét >= 2, độ đậm >= 0,4 (ngang vòng tầm của tượng)", () => {
+    expect(PERSIST_HU_RING_WIDTH).toBeGreaterThanOrEqual(2);
+    expect(PERSIST_HU_RING_ALPHA).toBeGreaterThanOrEqual(0.4);
+  });
+
   it("vùng CÓ sprite: Graphics chỉ vẽ MỘT vòng biên mảnh đúng bán kính thật, mờ theo độ đục; không nền, không cung, không hoa văn", () => {
     const { layer, made } = dung({ huOn: (id) => id === 1 });
     layer.add(plan(), 0);
@@ -106,7 +111,7 @@ describe("PersistLayer: vùng có sprite HU", () => {
     expect(r.arcs).toBe(0);
     expect(r.paths).toBe(0);
     expect(r.strokes).toBe(1);
-    expect(r.lines).toEqual([{ width: 1.5, alpha: PERSIST_HU_RING_ALPHA }]);
+    expect(r.lines).toEqual([{ width: PERSIST_HU_RING_WIDTH, alpha: PERSIST_HU_RING_ALPHA }]);
     layer.update(5000 - 175); // đang mờ dần (nửa PERSIST_FADE_OUT_MS)
     expect(made[0]!.rec.lines[0]!.alpha).toBeCloseTo(PERSIST_HU_RING_ALPHA * 0.5, 5);
   });
