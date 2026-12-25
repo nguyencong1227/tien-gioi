@@ -246,3 +246,31 @@ Bộ sinh `client/scripts/avatar/goi-v2.mjs`; gói thử `docs/art/ngoai-hinh/th
 | Đạo bào | 0,309 | 0,085 | 0,108 | 0,177 | 0,154 |
 
 "Cắt lề" tính theo khung bao điểm đặc của từng ô, một byte mỗi điểm; chưa cộng bảng màu và chỉ mục của kho. Cả gói thử nặng 396 KB, riêng `anchors.json` 125 KB (nén gzip 14 KB).
+
+### 11.1 Gói đủ mọi món (đo 25/12, chưa vào game)
+
+`node client/scripts/avatar/goi-v2-du.mjs` vẽ bản v2 của mọi tờ đang có trong gói game và in số đo; thêm một thư mục làm tham số thì ghi gói ra đó. Khoảng 30 giây. Tờ ghi bằng PNG bảng màu 8 bit (`toPNGBang`), không mất nét, nhẹ hơn RGBA 28 %.
+
+| Nhóm tờ | Tải cả gói | Một ngoại hình nặng nhất trong kho (cắt lề) |
+| --- | --- | --- |
+| Gói đang chạy (3 hướng, 375 tờ) | 3,1 MB | không đo lại |
+| `co_ban` (kèm tóc, mặt, mũ, kiếm) | 3,1 MB | 0,68 MiB |
+| `chieu` | 5,0 MB | 0,91 MiB |
+| `chieu_cao` | 4,6 MB | 0,79 MiB |
+| **Cả ba nhóm (743 tờ)** | **12,7 MB** | **2,38 MiB** |
+
+- Tệp tải lười theo món và theo nhóm, nên người chơi không tải cả gói. Kho 24 MiB chứa khoảng 10 ngoại hình khác nhau hoàn toàn nếu ai cũng nạp đủ ba nhóm, khoảng 35 nếu chỉ nạp `co_ban`.
+- **Đưa vào game theo lô (B chốt ở #2987, #3067):** gói v2 ở thư mục riêng, gói cũ giữ nguyên; client chỉ dùng v2 khi MỌI lớp của ngoại hình có trong `manifest.json` (`mon[lớp]` = các mã đủ hai giới và đủ nhóm tờ). Lệnh: `goi-v2-du.mjs <thư mục> --lo 2 --nhom co_ban,chieu`.
+
+| Tới hết lô (`--lo`) | Món thêm vào | `co_ban` + `chieu` |
+| --- | --- | --- |
+| 1 | thân, hài 1, sáu y phục theo bậc, tóc 1, mặt 1, kiếm 1 | 0,8 MB |
+| 2 | tóc 2-8, mặt 2-6, mũ 1-4, phụ kiện 1-6, áo choàng 2-4 | 1,1 MB |
+| 3 | y phục và hài còn lại | 6,6 MB |
+| 4 | mọi món còn lại | 8,1 MB |
+
+- Lô 3 vượt mức 3-4 MB mỗi PR của B nên khi sinh phải chia tiếp theo thứ tự bán ở cửa hàng.
+- **Hình chưa duyệt không vào gói:** bộ sinh so mã vẽ với tờ đang trong game và không ghi món bị lệch. Hiện mọi món đều khớp: bản vẽ lại chờ duyệt của tóc 42, mũ 18, kiếm 30 nằm ở mã riêng `42u`, `18u`, `30u` (#3070).
+- Chưa đo: trang ghép trên GPU, phải đo trên Chrome khi nối.
+- **Đã sinh vào game (26/12, client CHƯA đọc):** lô 1 + 2, nhóm `co_ban` + `chieu`: `client/public/assets/avatar-v2/40x52/`, 95 tờ, 1,3 MB kèm bảng neo. Sinh lại: `node client/scripts/avatar/goi-v2-du.mjs client/public/assets/avatar-v2/40x52 --lo 2 --nhom co_ban,chieu --vet` (tự cập nhật danh sách tệp ở `CREDITS.md`).
+- **Tờ vệt mới** (sáu tờ `-len` / `-cheo`) ở `client/public/assets/avatar-v2-fx/40x52/`: texture GPU, 1,38 MB nếu nạp hết, `check:budget` đã tính vào phần tĩnh. Bậc Thấp sau khi thêm: 41,2 / 48 MB.

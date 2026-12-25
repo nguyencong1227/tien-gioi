@@ -811,16 +811,18 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
       };
       png("avatar/40x52/body.png", 1024, 512); // 2 MB
       png("avatar-fx/trail.png", 256, 256); // 0,25 MB
+      png("avatar-v2/40x52/hat-1.png", 512, 256); // 0,5 MB: gói phiên bản 2 cũng vào trần RAM
       const names = calculateStaticTextureMemory(tmpDir).items.map((i) => i.name);
       expect(names).toContain(path.join("avatar-fx", "trail.png"));
       expect(names.some((n) => n.startsWith(`avatar${path.sep}`))).toBe(false);
+      expect(names.some((n) => n.startsWith("avatar-v2"))).toBe(false);
 
-      const limits = { decodedMaxMb: 2, pageW: 512, pageH: 512, pagesByTier: { low: 2, mid: 4 } };
+      const limits = { decodedMaxMb: 2.5, pageW: 512, pageH: 512, pagesByTier: { low: 2, mid: 4 } };
       const ok = checkAvatarMemory(tmpDir, limits);
-      expect(ok.decodedMb).toBe(2);
+      expect(ok.decodedMb).toBe(2.5);
       expect(ok.ok).toBe(true);
       expect(ok.pageBytesByTier).toEqual({ low: 2 * 1024 * 1024, mid: 4 * 1024 * 1024 });
-      expect(checkAvatarMemory(tmpDir, { ...limits, decodedMaxMb: 1.9 }).ok).toBe(false);
+      expect(checkAvatarMemory(tmpDir, { ...limits, decodedMaxMb: 2.4 }).ok).toBe(false);
 
       // Trang ghép cộng đúng theo bậc vào ca xấu nhất
       const worst = checkWorstCaseTextureMemoryByTier({

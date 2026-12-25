@@ -472,6 +472,7 @@ export function calculateStaticTextureMemory(assetsDir) {
         if (
           ![
             "avatar",
+            "avatar-v2",
             "fx-hu",
             "fx-tr",
             "cong",
@@ -842,7 +843,11 @@ export function avatarSheetCell(file) {
   return cell.w >= 1 && cell.h >= 1 ? cell : null;
 }
 
-export function checkAvatarMemory(assetsDir, limits = DEFAULT_AVATAR_LIMITS) {
+export function checkAvatarMemory(
+  assetsDir,
+  limits = DEFAULT_AVATAR_LIMITS,
+  goi = ["avatar", "avatar-v2"], // các gói cùng nằm trong game; gói phiên bản 2 (#2985) chỉ được chứa tờ lớp (`goi-avatar-v2-game.test.ts` canh)
+) {
   let bytes = 0;
   let maxSheetBytes = 0;
   const maxBySlot = new Map();
@@ -876,7 +881,7 @@ export function checkAvatarMemory(assetsDir, limits = DEFAULT_AVATAR_LIMITS) {
       }
     }
   };
-  walk(path.join(assetsDir, "avatar"));
+  for (const g of goi) walk(path.join(assetsDir, g));
   for (const { slot, bytes } of byVariant.values())
     maxBySlot.set(slot, Math.max(maxBySlot.get(slot) ?? 0, bytes));
   const MB = 1024 * 1024;

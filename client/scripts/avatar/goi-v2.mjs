@@ -49,7 +49,7 @@ const pt = (p) => [Math.round(p.x), Math.round(p.y)];
 
 /** Tâm đầu mà tờ vệt vòng quanh đầu (`<đòn>-len.png`) vẽ sẵn; khung thật chỉ cộng độ lệch tới đó. */
 const DAU_VET = { x: S.cx, y: 14 };
-const DON_LEN = ["slash", "cast_sweep"];
+export const DON_LEN = ["slash", "cast_sweep"];
 /** Vệt của một khung: `[tờ, cột, dx, dy]` (lề ô tính theo tờ), `null` = không vệt. */
 function vetCua(anim, f, dir, J) {
   const dau = J.headAnchor;
@@ -151,7 +151,7 @@ export const TO_DAU = {
   "hair-1-front": () => toTocTruoc(1),
   "face-1": () => toMat(1),
 };
-function toKiem(ma) {
+export function toKiem(ma) {
   const n = weaponTile(S, 0).w;
   const to = new Surface(8 * n, n);
   for (let a = 0; a < 8; a++) to.blit(kiemTile(S, a, ma).paint(), a * n, 0);
