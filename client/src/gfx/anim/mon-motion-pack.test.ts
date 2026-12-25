@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { MONSTERS, getMap } from "@tien-gioi/shared";
 import {
   MOTION_PACKS,
   defMotionPack,
@@ -52,8 +53,20 @@ describe("gói chuyển động: khai báo", () => {
     expect(motionJsonKey(PACK)).toBe("atlas-mot-lac_ha_thu-motion");
   });
 
-  it("MOTION_PACKS rỗng cho tới khi người dùng tick hình và I đóng gói (client y như cũ)", () => {
-    expect(MOTION_PACKS).toHaveLength(0);
+  it("MOTION_PACKS thật (#2824): bản đồ và loài đều có trong game, gói nào cũng tra được theo loài", () => {
+    expect(MOTION_PACKS.length).toBeGreaterThan(0);
+    const reg = motionRegistry(MOTION_PACKS);
+    for (const p of MOTION_PACKS) {
+      expect(p.maps.length, p.name).toBeGreaterThan(0);
+      for (const m of p.maps) expect(getMap(m), `${p.name}: ${m}`).toBeDefined();
+      for (const k of p.kinds) {
+        expect(
+          MONSTERS.some((d) => d.id === k),
+          k,
+        ).toBe(true);
+        expect(reg.packOfKind(k), k).toBe(p);
+      }
+    }
   });
 
   it("tra theo loài / bản đồ bằng Map: id lạ ('constructor', '__proto__') không trùng thuộc tính Object", () => {
