@@ -3,6 +3,9 @@ import type { Tier } from "../quality";
 
 /** Bản đồ đã có kỳ cảnh. */
 export const KY_CANH_MAPS: readonly string[] = [
+  "am_suong",
+  "hac_phong",
+  "han_van",
   "kiem_trach",
   "lac_ha",
   "lang_hoang",

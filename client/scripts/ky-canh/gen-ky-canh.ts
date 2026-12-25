@@ -17,6 +17,9 @@ import {
 import type { KyCanhData, KyCanhVat } from "../../src/gfx/ky-canh/ky-canh-layer";
 import { decodePNG, Surface } from "../avatar/surface.mjs";
 import { O_CHU, type Cau, type Dao, type Vat } from "./bo-cuc";
+import * as amSuong from "./bo-cuc-am-suong";
+import * as hacPhong from "./bo-cuc-hac-phong";
+import * as hanVan from "./bo-cuc-han-van";
 import * as kiemTrach from "./bo-cuc-kiem-trach";
 import * as lacHa from "./bo-cuc-lac-ha";
 import * as langHoang from "./bo-cuc-lang-hoang";
@@ -24,6 +27,9 @@ import * as thienMonHa from "./bo-cuc-thien-mon-ha";
 import * as trieuKhu from "./bo-cuc-trieu-khu";
 import * as uHonDien from "./bo-cuc-u-hon-dien";
 import * as uyVan from "./bo-cuc-uy-van";
+import { VAT as VAT_AM_SUONG } from "./am-suong.mjs";
+import { VAT as VAT_HAC_PHONG } from "./hac-phong.mjs";
+import { VAT as VAT_HAN_VAN } from "./han-van.mjs";
 import { VAT as VAT_KIEM_TRACH } from "./kiem-trach.mjs";
 import { VAT as VAT_LAC_HA } from "./lac-ha.mjs";
 import { VAT as VAT_LANG_HOANG } from "./lang-hoang.mjs";
@@ -52,6 +58,9 @@ export const BAN_DO: Readonly<Record<string, BanDo>> = {
   u_hon_dien: { ...uHonDien, VAT: VAT_U_HON_DIEN },
   uy_van: { ...uyVan, VAT: VAT_UY_VAN },
   lac_ha: { ...lacHa, VAT: VAT_LAC_HA },
+  hac_phong: { ...hacPhong, VAT: VAT_HAC_PHONG },
+  am_suong: { ...amSuong, VAT: VAT_AM_SUONG },
+  han_van: { ...hanVan, VAT: VAT_HAN_VAN },
   lang_hoang: { ...langHoang, VAT: VAT_LANG_HOANG },
 };
 const RONG = 512;
