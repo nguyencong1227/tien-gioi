@@ -125,6 +125,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:tao-nv": 22, // đo CI trung vị 17/12 (ước 90 -> 22; trung vị CI 21,7 s (5 lượt `no_retry` XANH: 14,5 / 20,1 / 21,7 / 26,9 / 30,0 s))
   "e2e:ngoai-hinh-lop": 26, // đo CI trung vị 17/12 (ước 25 -> 26; trung vị CI 25,7 s (5 lượt `no_retry` XANH trên đầu 3b274844: 7,4 / 25,3 / 25,7 / 31,6 / 42,6 s; 5 lượt trước trên đầu b07d1c71, trước khi đổi tên mô-đun: 15,8 / 17,7 / 25,2 / 40,4 / 50,6 s); 3 x lớn nhất = 152 s < 300 nên không cần hạn riêng))
   "e2e:salon": 44, // đo CI trung vị 17/12 (ước 15 -> 44; trung vị CI 44,4 s (5 lượt `no_retry` XANH: 17,2 / 43,9 / 44,4 / 45,3 / 49,1 s; 3 x lớn nhất = 147 s < 300 nên không cần hạn riêng))
+  "e2e:phuc-suc": 60, // #2658 d: ƯỚC BAN ĐẦU (chạy tay 1 lõi ~40-50 s gồm khởi động Chrome); thay bằng trung vị >= 5 lượt CI only=phuc-suc no_retry khi đo xong
   "e2e:tu-do": 125, // đo CI trung vị 17/12 (ước 60 -> 125; trung vị CI 125,0 s (5 lượt `no_retry` XANH: 68,8 / 109,9 / 125,0 / 137,5 / 182,2 s))
   "e2e:hide-ghost-click-a": 120, // 18/12 trung vị 5 lượt nightly: 143 -> 120 (119,1 s)
   "e2e:hide-ghost-click-b": 144, // trung vị CI 144,0 s (cùng 5 lượt: 119,4 / 132,5 / 144,0 / 156,5 / 164,6 s; 3 x lớn nhất = 494 s > 300 nên có sàn 540)

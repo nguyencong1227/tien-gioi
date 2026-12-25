@@ -360,17 +360,25 @@ try {
     "bấm lại món đang mặc thử: bỏ mặc thử",
   );
 
-  // mua: đúng một lookBuy, hộp vẫn mở; bấm đúp nhanh vẫn một tin
-  await click(buyBtn("s_hat_re"));
+  // mua: bấm đúp ĐỒNG BỘ (hai `click()` cùng một lượt chạy trong trang: không phụ thuộc tốc độ khung / độ trễ bộ hẹn giờ của runner chậm, AGENTS.md bài học (2)) vẫn chỉ một tin;
+  // rồi một cú bấm CHUỘT thật vào món khác gửi đúng một tin; hộp vẫn mở
+  await evalJs(
+    `(() => { const b = document.querySelector('${buyBtn("s_acc_a")}'); b.click(); b.click(); return 0; })()`,
+  );
   await click(buyBtn("s_hat_re"));
   p = await probe();
   check(
-    p.sent.length === 1 && p.sentOther === 0,
-    `bấm Mua (rồi bấm đúp ngay): gửi ĐÚNG một lookBuy (${p.sent.length})`,
+    p.sent.length === 2 && p.sentOther === 0,
+    `bấm đúp đồng bộ một món + bấm chuột một món khác: gửi ĐÚNG hai lookBuy (${p.sent.length})`,
   );
   check(
-    p.sent[0] && p.sent[0].npcId === NPC && p.sent[0].id === "s_hat_re",
-    `tin có npcId người bán và id món (${JSON.stringify(p.sent[0])})`,
+    p.sent.filter((m) => m.id === "s_acc_a").length === 1 &&
+      p.sent.filter((m) => m.id === "s_hat_re").length === 1,
+    `mỗi món đúng một tin, kể cả món bị bấm đúp (${JSON.stringify(p.sent)})`,
+  );
+  check(
+    p.sent.every((m) => m.npcId === NPC),
+    `mọi tin có npcId người bán (${JSON.stringify(p.sent[0])})`,
   );
   check(p.open && p.uiOpen, "mua xong hộp vẫn MỞ (chờ máy chủ đáp)");
 
@@ -425,7 +433,7 @@ try {
   await click(pickBtn("s_acc_a"));
   await key("Escape");
   p = await probe();
-  check(!p.open && !p.uiOpen && p.sent.length === 1, "Esc: đóng hộp, KHÔNG gửi thêm gì");
+  check(!p.open && !p.uiOpen && p.sent.length === 2, "Esc: đóng hộp, KHÔNG gửi thêm gì");
   check(p.onCanvas, `Esc: focus trả về canvas game, không rơi về BODY (${p.activeTag})`);
   await evalJs("window.__sent.length = 0; 0");
   await openShop({ owned: ["s_hat_re"], coin: 5000 });
