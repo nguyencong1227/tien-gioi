@@ -700,31 +700,44 @@ function hoaKho(m, d) {
   }
   return v;
 }
-/** Bụi lang: cầu cành khô rối, thấy ruột rỗng. */
+/** Bụi lang: búi cành khô cuộn vào nhau, ruột tối, đầu cành tua tủa. */
 function buiLang(m, d) {
   const v = o16();
   const R = m === 0 ? OLIVE : [0x24281c, 0x3a4028, 0x545a38, 0x70744a, 0x92925e, 0xb8b684];
-  const [cx, cy, r] = [
-    [8, 9, 6.4],
-    [7.4, 9.4, 5.8],
-    [8.6, 8.6, 6.8],
+  const [cx, cy, rx, ry] = [
+    [8, 9.6, 6.2, 4.8],
+    [7.2, 10.4, 5.6, 4],
+    [8.4, 9.2, 6.6, 5.4],
   ][d];
   lop(v, (t) => {
     for (let y = 1; y < 16; y++)
       for (let x = 0; x < 16; x++) {
-        const q = Math.hypot((x + 0.5 - cx) / r, (y + 0.5 - cy) / (r * 0.84));
-        if (q > 1 - bam(x, y, 91 + d) * 0.1) continue;
-        const soi = Math.sin(x * 1.3 + y * 0.9 + d) + Math.sin(y * 1.5 - x * 0.7 + d * 2);
-        const l = 0.44 - (y + 0.5 - cy) * 0.05 - (x + 0.5 - cx) * 0.03 + soi * 0.16;
-        t.px(x, y, tong(R, l));
+        const [a, b] = [(x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry];
+        if (Math.hypot(a, b) > 0.94 - bam(x, y, 91 + d) * 0.22) continue;
+        t.px(x, y, R[b > 0.35 || bam(x, y, 17 + d) < 0.3 ? 1 : 2]);
       }
+    // cành cong lồng nhau, giữa các cành còn khe tối; sáng dần về phía trên trái
+    for (let i = 0; i < 6; i++) {
+      const goc = i * 2.1 + d * 1.3;
+      const k = [0.92, 0.9, 0.62, 0.58, 0.3, 0.76][i];
+      const [ox, oy] = [Math.cos(goc * 1.7) * 0.9, Math.sin(goc * 1.7) * 0.7];
+      for (let g = 0; g < 2.3; g += 0.08) {
+        const [ca, sa] = [Math.cos(goc + g), Math.sin(goc + g)];
+        const [x, y] = [cx + ox + ca * rx * k, cy + oy + sa * ry * k];
+        if (x < 1 || y < 1 || x >= 15 || y >= 15) continue;
+        t.px(x, y, R[Math.max(3, Math.min(5, Math.round(3.5 - sa * 0.9 - ca * 0.5)))]);
+      }
+    }
   });
-  for (const [x, y] of [
-    [13, 2],
-    [15, 6],
-    [2, 3],
-  ])
-    if (!v.dac(x, y)) v.px(x, y, R[3]);
+  // đầu cành tua tủa quanh búi: ngắn, dài ngắn không đều
+  for (let i = 0; i < 11; i++) {
+    const g = -0.35 - i * 0.25 + (bam(i, d, 3) - 0.5) * 0.3;
+    const n = 1 + Math.floor(bam(i, d, 4) * 2.4);
+    for (let j = 0; j <= n; j++) {
+      const [x, y] = [cx + Math.cos(g) * (rx + j - 0.4), cy + Math.sin(g) * (ry + j - 0.4)];
+      if (x >= 0 && y >= 0 && x < 16 && !v.dac(x, y)) v.px(x, y, R[j === n ? 3 : 2]);
+    }
+  }
   dun(v, 11, 15, 5, 2);
   return v;
 }
