@@ -3430,6 +3430,144 @@
         }
       ]
     },
+    "KT-25": {
+      "doi_tuong": "Họ Huyết Ma: xuất hiện",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-25/T.png",
+          "chu_thich": "Ao máu loang, cỗ quan tài sơn đen dựng lên, bùa dán cháy, nắp nứt sáng rồi toác đôi để lộ trùm. Hiện nay lúc này không có hiệu ứng nào.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-26": {
+      "doi_tuong": "Họ Huyết Ma: chuyển pha",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-26/T.png",
+          "chu_thich": "Đôi cánh máu xương nhọn bung ra, vỗ mạnh, lông máu cắm thành vòng gai. Vẽ SAU LƯNG trùm. Hiện nay chỉ có rung khung hình và thanh máu chớp.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-27": {
+      "doi_tuong": "Họ Huyết Ma: gục",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-27/T.png",
+          "chu_thich": "Thân tan thành ao máu, chín oan hồn bị giam bay về trời, ao co lại thành viên huyết châu rồi vỡ. Hiện nay là 20 hạt tròn đổi màu theo loài.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-28": {
+      "doi_tuong": "Họ Chiến Hồn: xuất hiện",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-28/T.png",
+          "chu_thich": "Bảy cổ kiếm gỉ từ trời cắm xuống kín chỗ trùm, lửa ma bén dọc lưỡi, rừng kiếm vỡ thành mảnh sáng. Hiện nay lúc này không có hiệu ứng nào.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-29": {
+      "doi_tuong": "Họ Chiến Hồn: chuyển pha",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-29/T.png",
+          "chu_thich": "Tám âm binh trồi từ sương đứng hộ quanh trùm, cùng giơ thương rồi cùng đâm ra, sóng thương quét vòng. Hiện nay chỉ có rung khung hình và thanh máu chớp.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-30": {
+      "doi_tuong": "Họ Chiến Hồn: gục",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-30/T.png",
+          "chu_thich": "Cờ trận rách dựng từ xác, bén lửa ma cháy ngược về cán, cán gãy, thanh kiếm mộ cắm lại. Hiện nay là 20 hạt tròn đổi màu theo loài.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "NEN-01": {
       "phuong_an": [
         {
