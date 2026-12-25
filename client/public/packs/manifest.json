@@ -1154,11 +1154,11 @@
         },
         {
           "path": "map-thien_mon_ha/visual.json",
-          "bytes": 125325,
-          "sha256": "b1966996e8a3b8fd14c1851ddc69728e759a3702bae49b89efffa9c345d9ac20"
+          "bytes": 125337,
+          "sha256": "6bbe0a3e822b3f8959088a95cddf227ba05b9e6291ca6a6ebee5c0ffb482e1d9"
         }
       ],
-      "bytes": 208579
+      "bytes": 208591
     },
     {
       "id": "map:trieu_khu",
