@@ -9,6 +9,7 @@
  */
 import type { PlacedScenery, SceneryFrame, SceneryKind, ScenerySet } from "./scenery-types";
 import type { Occluder } from "./occlusion";
+import { hash01 } from "../map-decor";
 import { VISUAL_TREE_BASE_INSET } from "../map-visual";
 import { TEMP_FRAME_ID, type TempLook } from "./scenery-temp";
 
@@ -131,4 +132,13 @@ export class TreeSpriteCache {
       this.looks.get(p.kind.id),
     ));
   }
+}
+
+/** Xê dịch hình (px thế giới) của cây 1x1: ngang -6..6, lên 0..8, luôn chẵn, tất định theo ô. Vật khác và cây nhiều ô: `[0, 0]`. */
+export function treeJitter(p: PlacedScenery): readonly [number, number] {
+  if (p.kind.group !== "cay" || p.kind.w !== 1 || p.kind.d !== 1) return [0, 0];
+  return [
+    (Math.floor(hash01(p.x, p.y, 1, 0x73) * 7) - 3) * 2,
+    0 - Math.floor(hash01(p.x, p.y, 2, 0x73) * 5) * 2,
+  ];
 }

@@ -479,7 +479,12 @@ describe("BẢNG THẬT của Dev I trong repo (nếu có) qua đúng bộ kiể
     const j = JSON.parse(sceneryJsonFor(id)) as Built;
     const cat = catalogOf(id, j);
     const sheet = sheetFor(id) as FixtureSheet;
+    // khóm cỏ cao (bản đồ vẽ riêng, mục 96) không phải loại rải: nằm ở `tall`
+    const tall = (sheet as { tall?: string }).tall;
+    if (tall !== undefined)
+      expect((j as unknown as { tall: string[] }).tall).toHaveLength(sheet.kinds[tall]!.length);
     for (const kid of Object.keys(sheet.kinds)) {
+      if (kid === tall) continue;
       expect(j.kinds.find((k) => k.id === kid)!.frames, kid).not.toContain(TEMP_FRAME_NAME);
       expect(j.looks[kid], kid).toBeUndefined();
     }

@@ -1,9 +1,10 @@
 // Lớp hình từ `visual.json` (client/src/gfx/map-visual.ts, Tiled S3b #1206): kiểm tệp KHÔNG TIN, kích thước ảnh, bộ nạp ảnh, tải JSON. Hàm thuần: không cần Phaser / trình duyệt.
 import fs from "node:fs";
 import path from "node:path";
-import zlib from "node:zlib";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
+// @ts-expect-error mô-đun .mjs không có kiểu
+import { decodePNG } from "../../scripts/avatar/surface.mjs";
 import {
   VISUAL_GID_TREE_CANOPY,
   VISUAL_GID_TREE_TRUNK,
@@ -495,46 +496,10 @@ describe("setMapVisualPref / onMapVisualPref (ô Cài đặt)", () => {
 const hereDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(hereDir, "../../..");
 
-/** Giải mã PNG RGBA 8 bit mọi bộ lọc (Pillow lưu `optimize=True` dùng bộ lọc thích ứng, khác bộ mã hoá bộ lọc None của `gen-assets.mjs`). */
+/** Ảnh ô của gói (RGBA hoặc bảng màu) qua bộ giải mã chung của bộ vẽ. */
 function decodePng(b: Buffer) {
-  const idat: Buffer[] = [];
-  for (let off = 8; off < b.length;) {
-    const len = b.readUInt32BE(off);
-    if (b.toString("ascii", off + 4, off + 8) === "IDAT")
-      idat.push(b.subarray(off + 8, off + 8 + len));
-    off += 12 + len;
-  }
-  const w = b.readUInt32BE(16);
-  const h = b.readUInt32BE(20);
-  expect(b[24]).toBe(8); // độ sâu bit
-  expect(b[25]).toBe(6); // RGBA
-  const raw = zlib.inflateSync(Buffer.concat(idat));
-  const bpp = 4;
-  const stride = w * bpp;
-  const px = new Uint8Array(h * stride);
-  for (let y = 0; y < h; y++) {
-    const ft = raw[y * (stride + 1)];
-    const src = y * (stride + 1) + 1;
-    for (let i = 0; i < stride; i++) {
-      const x = raw[src + i];
-      const a = i >= bpp ? px[y * stride + i - bpp] : 0;
-      const up = y > 0 ? px[(y - 1) * stride + i] : 0;
-      const c = y > 0 && i >= bpp ? px[(y - 1) * stride + i - bpp] : 0;
-      let v = x;
-      if (ft === 1) v = x + a;
-      else if (ft === 2) v = x + up;
-      else if (ft === 3) v = x + ((a + up) >> 1);
-      else if (ft === 4) {
-        const pp = a + up - c;
-        const pa = Math.abs(pp - a);
-        const pb = Math.abs(pp - up);
-        const pc = Math.abs(pp - c);
-        v = x + (pa <= pb && pa <= pc ? a : pb <= pc ? up : c);
-      }
-      px[y * stride + i] = v & 255;
-    }
-  }
-  return { w, h, alpha: (x: number, y: number) => px[y * stride + x * bpp + 3] };
+  const s = decodePNG(b) as { w: number; h: number; alpha(x: number, y: number): number };
+  return { w: s.w, h: s.h, alpha: (x: number, y: number) => s.alpha(x, y) };
 }
 
 describe("cây nguyên khối: vị trí và bỏ ô thân / tán", () => {
