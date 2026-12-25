@@ -391,7 +391,7 @@ describe("ngoại hình vũ khí 52-55", () => {
     expect(cum(dau)).toBe(2);
     expect(rong(trang)).toBeGreaterThanOrEqual(10);
     // 54: cờ chỉ bay một bên cán, đuôi nheo: giữa cờ khuyết vào so với hai góc
-    const co = [...cua(luoi("54"), "MAIN"), ...cua(luoi("54"), "SUB")];
+    const co = cua(luoi("54"), "MAIN", "SUB", "WHITE");
     expect(min(co, 1)).toBeGreaterThanOrEqual(1);
     const nheo = [...new Set(co.map((q) => q[1]))].some((y) => {
       const x = co.filter((q) => q[1] === y).map((q) => q[0]).sort((u, v) => u - v); // prettier-ignore
