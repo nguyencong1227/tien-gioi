@@ -870,7 +870,7 @@ function maTraoPheHuyet(k) {
 }
 
 /** HU-84 Phật Hỏa Hàng Ma: BÀN TAY dựng trên toà sen, giữa lòng bàn tay cháy ngọn đèn vàng; đốm lửa bắn sang tà vật, bám da thiêu DẦN TỪ NGOÀI VÀO. */
-function phatHoaHangMa(k) {
+function phatHoaHangMa(k, nguoi = true) {
   const m = new Man(116, 144);
   const mo = [0.8, 1, 1, 1, 1, 1, 0.8, 0.32][k];
   const [hx, hy] = [36, 78];
@@ -1082,15 +1082,17 @@ function phatHoaHangMa(k) {
           if (!co(a + cos(i * 0.5236) * r, b + sin(i * 0.5236) * r)) return r;
       return 14;
     };
-    m.to((a, b) => {
-      if (!co(a, b)) return null;
-      const i = (floor(b) * m.w + floor(a)) * 4;
-      const d = sau(a, b) / 13 + (nhieu(a / 4, b / 4, 9) - 0.5) * 0.14;
-      if (an && d < an - 0.12) return null;
-      if (an && d < an) return [d < an - 0.05 ? 0xf0a020 : 0xffe070, 255];
-      return [(n.data[i] << 16) | (n.data[i + 1] << 8) | n.data[i + 2], 255];
-    });
-    if (k < 6) for (const s of [-4, 4]) m.sao(x + s, y - 26, 1, 0xf43c3c, 0xffd4c4);
+    // bản cho game không vẽ tà vật: lửa liếm quanh quái thật
+    if (nguoi)
+      m.to((a, b) => {
+        if (!co(a, b)) return null;
+        const i = (floor(b) * m.w + floor(a)) * 4;
+        const d = sau(a, b) / 13 + (nhieu(a / 4, b / 4, 9) - 0.5) * 0.14;
+        if (an && d < an - 0.12) return null;
+        if (an && d < an) return [d < an - 0.05 ? 0xf0a020 : 0xffe070, 255];
+        return [(n.data[i] << 16) | (n.data[i + 1] << 8) | n.data[i + 2], 255];
+      });
+    if (nguoi && k < 6) for (const s of [-4, 4]) m.sao(x + s, y - 26, 1, 0xf43c3c, 0xffd4c4);
     // lửa nhỏ liếm quanh
     if (k >= 3) {
       const T = new Truong(m.w, m.h);
@@ -1115,7 +1117,7 @@ function phatHoaHangMa(k) {
 }
 
 /** HU-85 Huyết Mang Phá Giáp: SỢI MANG ĐỎ từ đầu ngón đâm xuyên GIÁP TRỤ như kim qua lụa, khâu qua khâu lại; sợi rút một cái giáp bung vảy. */
-function huyetMangPhaGiap(k) {
+function huyetMangPhaGiap(k, nguoi = true) {
   const m = new Man(116, 132);
   const [nx, ny] = [6, 66];
   const mo = [1, 1, 1, 1, 1, 1, 0.8, 0.32][k];
@@ -1133,7 +1135,13 @@ function huyetMangPhaGiap(k) {
   for (const s of [-1, 1])
     for (let j = 0; j < 4; j++)
       for (let i = 0; i < 3; i++)
-        vay.push([gx + s * (8 + i * 7.2 + j * 3.6), gy + 26 + j * 7.4, i + (s > 0 ? 3 : 0), j + 5]);
+        // không có người mặc thì hai tà khép lại thành vạt áo, không xoè như đôi chân
+        vay.push([
+          gx + s * (nguoi ? 8 + i * 7.2 + j * 3.6 : 4 + i * 7.6 + j * 0.9),
+          gy + 26 + j * 7.4,
+          i + (s > 0 ? 3 : 0),
+          j + 5,
+        ]);
   const LO = [
     [gx - 12, gy - 18],
     [gx + 12, gy - 8],
@@ -1143,7 +1151,8 @@ function huyetMangPhaGiap(k) {
   ];
   const roi = k >= 6 ? k - 5 : 0;
   const nua = k === 5 ? 1.5 : 0;
-  if (!roi) {
+  // bản cho game chỉ giữ TẤM GIÁP vảy (thứ bị phá): không mũ, không mặt, không cánh tay
+  if (nguoi && !roi) {
     // mũ trụ có chòm lông đỏ
     net(m, cong([gx, gy - 54], [gx + 4, gy - 66], [gx + 16, gy - 56]), (t) => 3.4 * (1 - t) + 0.8, [
       [0.4, 0xf4584c, 255],
@@ -1174,22 +1183,25 @@ function huyetMangPhaGiap(k) {
       ],
       0x10141c,
     );
+  }
+  if (!roi) {
     // vai hổ, bao tay
     for (const s of [-1, 1]) {
-      net(
-        m,
-        [
-          [gx + s * 27, gy - 18],
-          [gx + s * 38, gy],
-        ],
-        (t) => 5.6 - t * 1.2,
-        [
-          [0.45, 0x647890, 255],
-          [0.2, 0x4c5c78, 255],
-          [0, 0x141c2c, 255],
-        ],
-      );
-      for (const t of [0.35, 0.65, 0.95])
+      if (nguoi)
+        net(
+          m,
+          [
+            [gx + s * 27, gy - 18],
+            [gx + s * 38, gy],
+          ],
+          (t) => 5.6 - t * 1.2,
+          [
+            [0.45, 0x647890, 255],
+            [0.2, 0x4c5c78, 255],
+            [0, 0x141c2c, 255],
+          ],
+        );
+      for (const t of nguoi ? [0.35, 0.65, 0.95] : [])
         net(
           m,
           [
@@ -1385,6 +1397,12 @@ export const HU_HOA_2 = {
     so_khung: 8,
     neo: [6, 72],
     ve: phatHoaHangMa,
+    u: {
+      ten: "bản cho game: bỏ người mẫu",
+      ve: (k) => phatHoaHangMa(k, false),
+      chu_thich:
+        "Như bản T nhưng KHÔNG vẽ sẵn tà vật (trong game quái thật đứng ở đó): bàn tay trên toà sen bắn đốm lửa, lửa liếm quanh rồi khép dần vào trong",
+    },
     chu_thich:
       "Phật Hỏa Hàng Ma (Hỏa, cone): VẼ RIÊNG: bàn tay dựng trên toà sen, lòng tay cháy ngọn đèn vàng; lửa bắn sang tà vật, thiêu dần từ ngoài vào trong",
   },
@@ -1394,6 +1412,12 @@ export const HU_HOA_2 = {
     so_khung: 8,
     neo: [6, 66],
     ve: huyetMangPhaGiap,
+    u: {
+      ten: "bản cho game: bỏ người mẫu",
+      ve: (k) => huyetMangPhaGiap(k, false),
+      chu_thich:
+        "Như bản T nhưng KHÔNG vẽ sẵn người mặc giáp: chỉ còn tấm giáp vảy hiện lên trước quái thật, sợi mang đỏ khâu xuyên rồi giáp bung từng lá",
+    },
     chu_thich:
       "Huyết Mang Phá Giáp (Hỏa, cone): VẼ RIÊNG: sợi mang đỏ từ đầu ngón tay khâu xuyên qua giáp vảy như kim qua lụa; rút chỉ thì giáp bung từng lá",
   },
