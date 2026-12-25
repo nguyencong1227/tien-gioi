@@ -22,6 +22,7 @@
 - **Gửi tầng chiêu khi dùng chiêu (K, #2887; người chơi chưa thấy đổi):** tin `fx` `cast` thêm `lv` (1..6, trường tuỳ chọn, không tăng `PROTOCOL_VERSION`), chỉ tới người trong vùng nhìn, để client vẽ chiêu tầng cao hào nhoáng hơn (`docs/THANG_HAO_NHOANG.md`).
 
 ### Client
+- **Tám NPC nữa có hình mới kèm động tác, chờ duyệt (N, `Refs #2902`, mục 100.3; người chơi CHƯA thấy đổi):** thẻ NPC-29..36 (sáu ẩn giả, Úy Trì Hàn, Diêu Không) và NPC-29-DT..36-DT; mỗi người đứng thở và một động tác theo chuyện của họ (khắc vạch đếm ngày, nghe đàn, giơ lửa hiệu, vuốt bình tro, dựng thuẫn mai rùa, ngắm thành ảo, dò mạch nước, thắp đèn tháp con).
 - **Hiệu ứng riêng cho chiêu trùm, lô 1, chờ duyệt (N, `Refs #2894`, mục 100.4; người chơi CHƯA thấy đổi):** thẻ CT-01..06, bốn chiêu của Xích Mãng (quất đuôi, phun độc, cuộn mình, gọi rắn con) và hai chiêu của Thanh Xà (quật đuôi, xà xung); vẽ đúng tầm đòn thật. Ảnh: `docs/screenshots/tu-lam/CT-01-06-trum-ran.webp`.
 - **Hiệu ứng riêng cho chiêu trùm, lô 2, chờ duyệt (N, `Refs #2894`, mục 100.4; người chơi CHƯA thấy đổi):** thẻ CT-07..12, ba chiêu của Hắc Giao (sóng nước, vực xoáy, vảy giáp) và ba chiêu của Linh Hư Yêu Vương (vòng nổ yêu khí, truy kích, dịch chuyển chớp). Ảnh: `docs/screenshots/tu-lam/CT-07-12-giao-yeu.webp`.
 - **Hiệu ứng riêng cho chiêu trùm, lô 3, chờ duyệt (N, `Refs #2894`, mục 100.4; người chơi CHƯA thấy đổi):** thẻ CT-13..18, đủ sáu chiêu của Thiên Hàn Vương (đập đất, hàn long, mưa băng, vùng băng giá, hàn khí, triệu Hàn Lang). Ảnh: `docs/screenshots/tu-lam/CT-13-18-thien-han-vuong.webp`.
