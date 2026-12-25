@@ -1,0 +1,572 @@
+{
+  "version": 1,
+  "sheets": {
+    "ct_01": {
+      "ma": "CT-01",
+      "w": 156,
+      "h": 262,
+      "frames": 6,
+      "shape": "chieu_trum",
+      "element": "mang",
+      "boss": "mang",
+      "chieu": "quat_duoi",
+      "neo": [4, 131]
+    },
+    "ct_02": {
+      "ma": "CT-02",
+      "w": 144,
+      "h": 144,
+      "frames": 8,
+      "shape": "chieu_trum",
+      "element": "mang",
+      "boss": "mang",
+      "chieu": "phun_doc",
+      "neo": [72, 72],
+      "pha": {
+        "lap": [2, 5]
+      }
+    },
+    "ct_03": {
+      "ma": "CT-03",
+      "w": 158,
+      "h": 92,
+      "frames": 8,
+      "shape": "chieu_trum",
+      "element": "mang",
+      "boss": "mang",
+      "chieu": "cuon_minh",
+      "neo": [112, 46],
+      "bam": true
+    },
+    "ct_04": {
+      "ma": "CT-04",
+      "w": 84,
+      "h": 84,
+      "frames": 8,
+      "shape": "chieu_trum",
+      "element": "mang",
+      "boss": "mang",
+      "chieu": "goi_ran_con",
+      "neo": [42, 58]
+    },
+    "ct_05": {
+      "ma": "CT-05",
+      "w": 146,
+      "h": 246,
+      "frames": 6,
+      "shape": "chieu_trum",
+      "element": "thanh_xa",
+      "boss": "thanh_xa",
+      "chieu": "quat_duoi",
+      "neo": [4, 123]
+    },
+    "ct_08": {
+      "ma": "CT-08",
+      "w": 204,
+      "h": 204,
+      "frames": 8,
+      "shape": "chieu_trum",
+      "element": "hac_giao",
+      "boss": "hac_giao",
+      "chieu": "vuc_xoay",
+      "neo": [102, 102],
+      "ti_le": 2
+    },
+    "ct_09": {
+      "ma": "CT-09",
+      "w": 116,
+      "h": 114,
+      "frames": 8,
+      "shape": "chieu_trum",
+      "element": "hac_giao",
+      "boss": "hac_giao",
+      "chieu": "vay_giap",
+      "neo": [58, 88],
+      "pha": {
+        "lap": [3, 6]
+      },
+      "bam": true
+    },
+    "ct_10": {
+      "ma": "CT-10",
+      "w": 234,
+      "h": 234,
+      "frames": 6,
+      "shape": "chieu_trum",
+      "element": "yeu_vuong",
+      "boss": "yeu_vuong",
+      "chieu": "vong_no",
+      "neo": [117, 117],
+      "ti_le": 2
+    },
+    "ct_11": {
+      "ma": "CT-11",
+      "w": 144,
+      "h": 144,
+      "frames": 8,
+      "shape": "chieu_trum",
+      "element": "yeu_vuong",
+      "boss": "yeu_vuong",
+      "chieu": "truy_kich",
+      "neo": [72, 72]
+    },
+    "ct_12": {
+      "ma": "CT-12",
+      "w": 194,
+      "h": 194,
+      "frames": 6,
+      "shape": "chieu_trum",
+      "element": "yeu_vuong",
+      "boss": "yeu_vuong",
+      "chieu": "chop_den",
+      "neo": [97, 97]
+    },
+    "ct_13": {
+      "ma": "CT-13",
+      "w": 204,
+      "h": 204,
+      "frames": 6,
+      "shape": "chieu_trum",
+      "element": "thien_han_vuong",
+      "boss": "thien_han_vuong",
+      "chieu": "dap_dat",
+      "neo": [102, 102]
+    },
+    "ct_15": {
+      "ma": "CT-15",
+      "w": 114,
+      "h": 114,
+      "frames": 8,
+      "shape": "chieu_trum",
+      "element": "thien_han_vuong",
+      "boss": "thien_han_vuong",
+      "chieu": "mua_bang",
+      "neo": [57, 57]
+    },
+    "ct_16": {
+      "ma": "CT-16",
+      "w": 144,
+      "h": 144,
+      "frames": 8,
+      "shape": "chieu_trum",
+      "element": "thien_han_vuong",
+      "boss": "thien_han_vuong",
+      "chieu": "vung_bang",
+      "neo": [72, 72],
+      "pha": {
+        "lap": [2, 5]
+      }
+    },
+    "ct_17": {
+      "ma": "CT-17",
+      "w": 234,
+      "h": 234,
+      "frames": 6,
+      "shape": "chieu_trum",
+      "element": "thien_han_vuong",
+      "boss": "thien_han_vuong",
+      "chieu": "han_khi",
+      "neo": [117, 117],
+      "ti_le": 2
+    },
+    "ct_18": {
+      "ma": "CT-18",
+      "w": 96,
+      "h": 96,
+      "frames": 8,
+      "shape": "chieu_trum",
+      "element": "thien_han_vuong",
+      "boss": "thien_han_vuong",
+      "chieu": "goi_han_lang",
+      "neo": [48, 70]
+    },
+    "ct_19": {
+      "ma": "CT-19",
+      "w": 110,
+      "h": 100,
+      "frames": 8,
+      "shape": "chieu_trum",
+      "element": "yeu_vuong",
+      "boss": "yeu_vuong",
+      "chieu": "phan_than",
+      "neo": [55, 76]
+    },
+    "ct_20": {
+      "ma": "CT-20",
+      "w": 170,
+      "h": 100,
+      "frames": 8,
+      "shape": "chieu_trum",
+      "element": "u_hung_vuong",
+      "boss": "u_hung_vuong",
+      "chieu": "ham_son_trong_chuong",
+      "neo": [120, 50],
+      "bam": true
+    },
+    "ct_21": {
+      "ma": "CT-21",
+      "w": 204,
+      "h": 204,
+      "frames": 6,
+      "shape": "chieu_trum",
+      "element": "u_hung_vuong",
+      "boss": "u_hung_vuong",
+      "chieu": "dap_dat_trung",
+      "neo": [102, 102]
+    },
+    "ct_22": {
+      "ma": "CT-22",
+      "w": 118,
+      "h": 114,
+      "frames": 8,
+      "shape": "chieu_trum",
+      "element": "u_hung_vuong",
+      "boss": "u_hung_vuong",
+      "chieu": "thiet_bi_ho_the",
+      "neo": [59, 87],
+      "pha": {
+        "lap": [3, 6]
+      },
+      "bam": true
+    },
+    "ct_23": {
+      "ma": "CT-23",
+      "w": 120,
+      "h": 116,
+      "frames": 8,
+      "shape": "chieu_trum",
+      "element": "u_hung_vuong",
+      "boss": "u_hung_vuong",
+      "chieu": "yeu_huyet_tai_sinh",
+      "neo": [60, 62],
+      "pha": {
+        "lap": [2, 5]
+      }
+    },
+    "ct_24": {
+      "ma": "CT-24",
+      "w": 104,
+      "h": 92,
+      "frames": 8,
+      "shape": "chieu_trum",
+      "element": "u_hung_vuong",
+      "boss": "u_hung_vuong",
+      "chieu": "goi_hung",
+      "neo": [52, 66]
+    },
+    "ct_25": {
+      "ma": "CT-25",
+      "w": 154,
+      "h": 262,
+      "frames": 6,
+      "shape": "chieu_trum",
+      "element": "lang_vuong",
+      "boss": "lang_vuong",
+      "chieu": "xe_nat",
+      "neo": [3, 131]
+    },
+    "ct_26": {
+      "ma": "CT-26",
+      "w": 170,
+      "h": 92,
+      "frames": 8,
+      "shape": "chieu_trum",
+      "element": "lang_vuong",
+      "boss": "lang_vuong",
+      "chieu": "lao_toi",
+      "neo": [122, 46],
+      "bam": true
+    },
+    "ct_27": {
+      "ma": "CT-27",
+      "w": 224,
+      "h": 224,
+      "frames": 6,
+      "shape": "chieu_trum",
+      "element": "lang_vuong",
+      "boss": "lang_vuong",
+      "chieu": "tieng_hu",
+      "neo": [112, 112],
+      "ti_le": 2
+    },
+    "ct_28": {
+      "ma": "CT-28",
+      "w": 154,
+      "h": 262,
+      "frames": 6,
+      "shape": "chieu_trum",
+      "element": "thien_lang_vuong",
+      "boss": "thien_lang_vuong",
+      "chieu": "xe_nat",
+      "neo": [3, 131]
+    },
+    "ct_29": {
+      "ma": "CT-29",
+      "w": 170,
+      "h": 94,
+      "frames": 8,
+      "shape": "chieu_trum",
+      "element": "thien_lang_vuong",
+      "boss": "thien_lang_vuong",
+      "chieu": "phe_nguyet",
+      "neo": [122, 47],
+      "bam": true
+    },
+    "ct_30": {
+      "ma": "CT-30",
+      "w": 254,
+      "h": 254,
+      "frames": 5,
+      "shape": "chieu_trum",
+      "element": "thien_lang_vuong",
+      "boss": "thien_lang_vuong",
+      "chieu": "lang_khieu",
+      "neo": [127, 127],
+      "ti_le": 2
+    },
+    "ct_31": {
+      "ma": "CT-31",
+      "w": 144,
+      "h": 144,
+      "frames": 8,
+      "shape": "chieu_trum",
+      "element": "thien_lang_vuong",
+      "boss": "thien_lang_vuong",
+      "chieu": "vung_huyet",
+      "neo": [72, 72],
+      "pha": {
+        "lap": [2, 5]
+      }
+    },
+    "ct_32": {
+      "ma": "CT-32",
+      "w": 114,
+      "h": 114,
+      "frames": 8,
+      "shape": "chieu_trum",
+      "element": "thien_lang_vuong",
+      "boss": "thien_lang_vuong",
+      "chieu": "mua_vuot",
+      "neo": [57, 57]
+    },
+    "ct_33": {
+      "ma": "CT-33",
+      "w": 104,
+      "h": 96,
+      "frames": 8,
+      "shape": "chieu_trum",
+      "element": "thien_lang_vuong",
+      "boss": "thien_lang_vuong",
+      "chieu": "goi_ngan_nguyet",
+      "neo": [52, 74]
+    },
+    "ct_34": {
+      "ma": "CT-34",
+      "w": 116,
+      "h": 120,
+      "frames": 8,
+      "shape": "chieu_trum",
+      "element": "thien_lang_vuong",
+      "boss": "thien_lang_vuong",
+      "chieu": "yeu_huyet_tai_sinh",
+      "neo": [58, 66],
+      "pha": {
+        "lap": [2, 5]
+      }
+    },
+    "ct_35": {
+      "ma": "CT-35",
+      "w": 170,
+      "h": 88,
+      "frames": 8,
+      "shape": "chieu_trum",
+      "element": "huyet_hai_lao_ma",
+      "boss": "huyet_hai_lao_ma",
+      "chieu": "doat_menh",
+      "neo": [122, 44],
+      "bam": true
+    },
+    "ct_36": {
+      "ma": "CT-36",
+      "w": 234,
+      "h": 234,
+      "frames": 6,
+      "shape": "chieu_trum",
+      "element": "huyet_hai_lao_ma",
+      "boss": "huyet_hai_lao_ma",
+      "chieu": "than_thuc",
+      "neo": [117, 117],
+      "ti_le": 2
+    },
+    "ct_37": {
+      "ma": "CT-37",
+      "w": 144,
+      "h": 144,
+      "frames": 8,
+      "shape": "chieu_trum",
+      "element": "huyet_hai_lao_ma",
+      "boss": "huyet_hai_lao_ma",
+      "chieu": "huyet_te",
+      "neo": [72, 72],
+      "pha": {
+        "lap": [2, 5]
+      }
+    },
+    "ct_38": {
+      "ma": "CT-38",
+      "w": 120,
+      "h": 116,
+      "frames": 8,
+      "shape": "chieu_trum",
+      "element": "huyet_hai_lao_ma",
+      "boss": "huyet_hai_lao_ma",
+      "chieu": "huyet_te_hoi",
+      "neo": [60, 74],
+      "pha": {
+        "lap": [2, 5]
+      }
+    },
+    "ct_39": {
+      "ma": "CT-39",
+      "w": 154,
+      "h": 262,
+      "frames": 6,
+      "shape": "chieu_trum",
+      "element": "huyet_ma_ho_phap",
+      "boss": "huyet_ma_ho_phap",
+      "chieu": "phe_huyet_trao",
+      "neo": [3, 131]
+    },
+    "ct_40": {
+      "ma": "CT-40",
+      "w": 170,
+      "h": 92,
+      "frames": 8,
+      "shape": "chieu_trum",
+      "element": "huyet_ma_ho_phap",
+      "boss": "huyet_ma_ho_phap",
+      "chieu": "lao_toi",
+      "neo": [122, 46],
+      "bam": true
+    },
+    "ct_41": {
+      "ma": "CT-41",
+      "w": 254,
+      "h": 254,
+      "frames": 5,
+      "shape": "chieu_trum",
+      "element": "huyet_ma_ho_phap",
+      "boss": "huyet_ma_ho_phap",
+      "chieu": "doat_menh",
+      "neo": [127, 127],
+      "ti_le": 2
+    },
+    "ct_42": {
+      "ma": "CT-42",
+      "w": 144,
+      "h": 144,
+      "frames": 8,
+      "shape": "chieu_trum",
+      "element": "huyet_ma_ho_phap",
+      "boss": "huyet_ma_ho_phap",
+      "chieu": "huyet_tri",
+      "neo": [72, 72],
+      "pha": {
+        "lap": [2, 5]
+      }
+    },
+    "ct_43": {
+      "ma": "CT-43",
+      "w": 114,
+      "h": 114,
+      "frames": 8,
+      "shape": "chieu_trum",
+      "element": "huyet_ma_ho_phap",
+      "boss": "huyet_ma_ho_phap",
+      "chieu": "huyet_vu",
+      "neo": [57, 57]
+    },
+    "ct_44": {
+      "ma": "CT-44",
+      "w": 104,
+      "h": 96,
+      "frames": 8,
+      "shape": "chieu_trum",
+      "element": "huyet_ma_ho_phap",
+      "boss": "huyet_ma_ho_phap",
+      "chieu": "goi_nga_quy",
+      "neo": [52, 74]
+    },
+    "ct_45": {
+      "ma": "CT-45",
+      "w": 170,
+      "h": 92,
+      "frames": 8,
+      "shape": "chieu_trum",
+      "element": "tram_uyen_lao_giao",
+      "boss": "tram_uyen_lao_giao",
+      "chieu": "manh_phac",
+      "neo": [122, 46],
+      "bam": true
+    },
+    "ct_46": {
+      "ma": "CT-46",
+      "w": 154,
+      "h": 262,
+      "frames": 6,
+      "shape": "chieu_trum",
+      "element": "tram_uyen_lao_giao",
+      "boss": "tram_uyen_lao_giao",
+      "chieu": "tho_tuc",
+      "neo": [3, 131]
+    },
+    "ct_47": {
+      "ma": "CT-47",
+      "w": 250,
+      "h": 60,
+      "frames": 8,
+      "shape": "chieu_trum",
+      "element": "tram_uyen_lao_giao",
+      "boss": "tram_uyen_lao_giao",
+      "chieu": "han_trieu",
+      "neo": [2, 30],
+      "ti_le": 2
+    },
+    "ct_48": {
+      "ma": "CT-48",
+      "w": 204,
+      "h": 204,
+      "frames": 6,
+      "shape": "chieu_trum",
+      "element": "tram_uyen_lao_giao",
+      "boss": "tram_uyen_lao_giao",
+      "chieu": "long_ngam",
+      "neo": [102, 102]
+    },
+    "ct_51": {
+      "ma": "CT-51",
+      "w": 204,
+      "h": 204,
+      "frames": 6,
+      "shape": "chieu_trum",
+      "element": "long_huyet_giao_vuong",
+      "boss": "long_huyet_giao_vuong",
+      "chieu": "long_ngam",
+      "neo": [102, 102]
+    },
+    "ct_52": {
+      "ma": "CT-52",
+      "w": 120,
+      "h": 120,
+      "frames": 8,
+      "shape": "chieu_trum",
+      "element": "long_huyet_giao_vuong",
+      "boss": "long_huyet_giao_vuong",
+      "chieu": "yeu_huyet_tai_sinh",
+      "neo": [60, 66],
+      "pha": {
+        "lap": [2, 5]
+      }
+    }
+  }
+}

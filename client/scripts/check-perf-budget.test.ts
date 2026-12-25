@@ -11,7 +11,9 @@ import {
   validatePackFilePath,
   checkWorstCaseTextureMemoryByTier,
   checkAvatarMemory,
+  checkCtFxMemory,
   checkTrFxMemory,
+  DEFAULT_CT_FX_LIMITS,
   DEFAULT_TR_FX_LIMITS,
   checkHuFxMemory,
   DEFAULT_HU_FX_LIMITS,
@@ -2238,6 +2240,77 @@ describe("checkTrFxMemory: kho dấu hiệu trạng thái TR (#2987)", () => {
       png(dir, "icons/x.png", 16, 16);
       const names = calculateStaticTextureMemory(dir).items.map((i) => i.name);
       expect(names.some((n) => n.startsWith("fx-tr"))).toBe(false);
+      expect(names).toContain(path.join("icons", "x.png"));
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("checkCtFxMemory: kho hình chiêu trùm CT (#2987)", () => {
+  const mk = () => fs.mkdtempSync(path.join(os.tmpdir(), "tg-ctfx-"));
+  const png = (dir: string, rel: string, w: number, h: number) => {
+    const b = Buffer.alloc(24);
+    b.write("\x89PNG\r\n\x1a\n", "latin1");
+    b.writeUInt32BE(13, 8);
+    b.write("IHDR", 12, "latin1");
+    b.writeUInt32BE(w, 16);
+    b.writeUInt32BE(h, 20);
+    fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
+    fs.writeFileSync(path.join(dir, rel), b);
+  };
+
+  it("ca xấu nhất = `capByTier[bậc]` tờ LỚN NHẤT cộng lại (không hạ độ phân giải); bậc Thấp 0 tờ = 0 byte; trần mặc định khớp `static.ctFx` của perf-budget.json", () => {
+    const dir = mk();
+    try {
+      // năm tờ cỡ khác nhau: 100x80x6, 200x100x8, 50x50x4, 120x90x5, 10x10x1
+      const sheets: Record<string, unknown> = {};
+      const dims = [
+        [100, 80, 6],
+        [200, 100, 8],
+        [50, 50, 4],
+        [120, 90, 5],
+        [10, 10, 1],
+      ] as const;
+      dims.forEach(([w, h, f], i) => (sheets[`ct_0${i + 1}`] = { w, h, frames: f }));
+      fs.mkdirSync(path.join(dir, "fx-ct"), { recursive: true });
+      fs.writeFileSync(
+        path.join(dir, "fx-ct", "manifest.json"),
+        JSON.stringify({ version: 1, sheets }),
+      );
+      const bytes = dims.map(([w, h, f]) => w * f * h * 4).sort((a, b) => b - a);
+      const r = checkCtFxMemory(dir);
+      expect(r.sheetCount).toBe(5);
+      expect(r.bytesByTier).toEqual({
+        low: 0,
+        mid: bytes.slice(0, 4).reduce((a, b) => a + b, 0),
+        high: bytes.reduce((a, b) => a + b, 0),
+        ultra: bytes.reduce((a, b) => a + b, 0),
+      });
+      expect(checkCtFxMemory(dir, { capByTier: { low: 1, mid: 2 } }).bytesByTier).toEqual({
+        low: bytes[0],
+        mid: bytes[0]! + bytes[1]!,
+      });
+      expect(DEFAULT_CT_FX_LIMITS.capByTier).toEqual({ low: 0, mid: 4, high: 12, ultra: 12 });
+      const budget = JSON.parse(
+        fs.readFileSync(path.resolve(__dirname, "../perf-budget.json"), "utf8"),
+      );
+      expect(budget.static.ctFx.capByTier).toEqual(DEFAULT_CT_FX_LIMITS.capByTier);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("thiếu manifest: 0 tờ, 0 byte mọi bậc; tờ trong `fx-ct/` KHÔNG tính vào texture tĩnh (tính ở ca xấu nhất theo bậc)", () => {
+    const dir = mk();
+    try {
+      const none = checkCtFxMemory(dir);
+      expect(none.sheetCount).toBe(0);
+      expect(Object.values(none.bytesByTier).every((b) => b === 0)).toBe(true);
+      png(dir, "fx-ct/ct_01.png", 600, 262);
+      png(dir, "icons/x.png", 16, 16);
+      const names = calculateStaticTextureMemory(dir).items.map((i) => i.name);
+      expect(names.some((n) => n.startsWith("fx-ct"))).toBe(false);
       expect(names).toContain(path.join("icons", "x.png"));
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
