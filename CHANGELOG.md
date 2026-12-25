@@ -5,6 +5,7 @@
 ## [Chưa phát hành] — sau v0.7.3
 
 ### Người chơi
+- **Thêm bốn màu da (I, `Refs #2830`; người dùng duyệt 25/12):** hồng đào, ô liu, hàn ngọc, tử yên; chọn được lúc tạo nhân vật và ở Thợ Tóc. Tám màu cũ giữ nguyên.
 - **Sinh vật nền và hạt thời tiết mới bật mặc định (M, #2901; người dùng duyệt 25/12, mục 106):** bướm, chim sẻ, quạ, thỏ tuyết, cua, thằn lằn, chuồn chuồn, cá, hạc, sóc sống theo vùng, tới gần thì giật mình. Tuyết, gió tuyết, lá sắc, cỏ khô, cánh đào có hình riêng. Chỉ là cảnh, không đánh được. Bậc Thấp và giảm chuyển động không có. Tắt: `?sinhvat=0`, `?thoitiet=0`. Mưa chưa bật ở vùng nào.
 - **Trùm có màn xuất hiện, chuyển pha và gục riêng (M, #2900; người dùng duyệt 25/12, mục 106):** mỗi họ trùm một cảnh, ví dụ họ Giao trồi lên từ vực xoáy, họ Viên phá tảng đá trời giáng, chiến hồn gục thì cờ rách bên thanh kiếm cắm đất. Màn xuất hiện chỉ hiện khi trùm vừa sinh ra gần bạn. Họ Xà và lúc họ Giao gục giữ hiệu ứng cũ, chờ vẽ lại đầu rồng, đầu rắn. Bậc đồ hoạ Thấp và chế độ giảm chuyển động giữ như cũ.
 - **Đòn của quái thường có hình riêng (M, #2942; người dùng duyệt 25/12, mục 106):** đạn mỗi hệ một dáng (phi luân, gai lá, giọt nước, cầu lửa, tảng đá, lưỡi gió, tinh thể, khối khí), vỡ ra khi trúng người hoặc chạm tường. Đòn gần theo loài: vuốt, cắn, nanh, chém, chích, giáng, trảo, màu theo hệ. Vùng trúng không đổi. Bậc đồ hoạ Thấp giữ hình cũ.
