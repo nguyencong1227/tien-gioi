@@ -13,8 +13,16 @@ import { HuPlayLimiter, isHuImmediate, planHuCast } from "./hu-fx";
 import { huBoltAt, planHuBolt, type HuBoltPlan, type HuBoltState } from "./hu-bolt";
 import { isHuChain, planHuChain } from "./hu-chain";
 import type { ChainPt } from "./ct2-fx";
-import { huPersistFrame, isHuPersist, planHuPersist, type HuPersistPlan } from "./hu-persist";
-import { persistAlpha, persistLifeEnd, type PersistEnd, type PersistWhy } from "./persist-fx";
+import {
+  HU_TOTEM_DEPTH_OFFSET,
+  huPersistAlpha,
+  huPersistFrame,
+  huPersistLifeEnd,
+  isHuPersist,
+  planHuPersist,
+  type HuPersistPlan,
+} from "./hu-persist";
+import type { PersistEnd, PersistWhy } from "./persist-fx";
 import { PBOLT_Y_OFFSET, type PBoltMsgClean } from "./pbolt-fx";
 import { HU_PRIO_OTHER, HU_PRIO_OWN, HU_STORE_CAP_BY_TIER, type HuTier } from "./hu-store";
 import type { HuTextures } from "./hu-textures";
@@ -71,7 +79,7 @@ interface Item {
   bolt?: HuBoltPlan;
   /** Đoạn của CHUỖI trễ: ẩn tới `start` (`playChain`), tới giờ thì hiện và phát khung 0 */
   pending?: boolean;
-  /** Có = sprite của VẬT BỀN (vùng): khung theo `pha.lap`, sống tới hết `ms` hoặc `fxEnd` (`hu-persist.ts`) */
+  /** Có = sprite của VẬT BỀN (vùng / bẫy / tượng): khung theo `pha.lap`, sống tới hết `ms` hoặc `fxEnd` (`hu-persist.ts`) */
   persist?: { id: number; plan: HuPersistPlan; ms: number; end: PersistEnd | null };
 }
 
@@ -85,7 +93,7 @@ export interface HuChainArgs {
 
 export interface HuPersistArgs {
   skill: string;
-  /** `PersistKind` của tin (lát 3a: `zone`) */
+  /** `PersistKind` của tin (`zone` / `trap` / `totem`) */
   kind: string;
   /** `id` máy chủ cấp: khoá để `endPersist` / `dropPersist` tìm đúng sprite */
   id: number;
@@ -319,7 +327,7 @@ export class HuLayer {
   }
 
   /**
-   * Phát hình cho MỘT vùng (vật bền `zone`) vừa dựng: sprite đứng yên ở tâm vùng, khung theo `pha.lap` (vào, lặp, ra), tồn tại như vùng (`ms`, hoặc sớm hơn nếu `endPersist`).
+   * Phát hình cho MỘT vật bền (`zone` / `trap` / `totem`) vừa dựng: sprite đứng yên ở tâm / chân vật, khung theo `pha.lap` (vào, lặp, ra; bẫy: chờ rồi cảnh nổ lúc `endPersist` `pop`), tồn tại như vật (`ms`, hoặc sớm hơn nếu `endPersist`).
    * Cùng `id` đã có sprite (tin gửi lại) thì thay. `true` = đã phát: `PersistLayer` chỉ còn vẽ vòng biên đúng bán kính thật (hỏi `persistActive`). `false` (tờ chưa sẵn / không phải hình có tờ /
    * giảm chuyển động / đủ hình của người khác) thì mã gọi giữ hình Graphics đầy đủ hiện có. Tờ chưa nạp được xin nạp (lần dựng SAU mới có hình).
    */
@@ -360,7 +368,7 @@ export class HuLayer {
       .setOrigin(plan.originX, plan.originY)
       .setRotation(0)
       .setScale(plan.scale)
-      .setDepth(HU_PERSIST_DEPTH)
+      .setDepth(a.kind === "totem" ? a.y + HU_TOTEM_DEPTH_OFFSET : HU_PERSIST_DEPTH)
       .setAlpha(0)
       .setVisible(true)
       .setActive(true);
@@ -378,7 +386,7 @@ export class HuLayer {
     return true;
   }
 
-  /** `fxEnd` `gone`: vùng `id` kết thúc SỚM, sprite chuyển sang khung RA rồi mờ tắt như `persistAlpha`. Không có sprite mang `id` (không có hình HU) thì bỏ qua. */
+  /** `fxEnd`: vật `id` kết thúc SỚM: `gone` thì sprite sang khung RA rồi mờ tắt như `persistAlpha`; `pop` (bẫy nổ) thì phát cảnh nổ. Không có sprite mang `id` (không có hình HU) thì bỏ qua. */
   endPersist(id: number, why: PersistWhy, now: number): void {
     for (const it of this.active) {
       const p = it.persist;
@@ -427,12 +435,12 @@ export class HuLayer {
         // vùng: sống tới hết `ms` / mốc kết thúc sớm (cùng công thức với `PersistLayer`), khung theo `pha.lap`, độ đục hiện dần / mờ dần như Graphics
         const p = it.persist;
         const elapsed = now - it.start;
-        if (elapsed >= persistLifeEnd(p, p.end) || !this.d.alive(it.key)) {
+        if (elapsed >= huPersistLifeEnd(p.plan, p.ms, p.end) || !this.d.alive(it.key)) {
           this.release(i);
           continue;
         }
-        it.s.setAlpha(persistAlpha(p, elapsed, p.end));
-        const f = huPersistFrame(p.plan, elapsed, p.ms, p.end?.at ?? null);
+        it.s.setAlpha(huPersistAlpha(p.plan, p.ms, elapsed, p.end));
+        const f = huPersistFrame(p.plan, elapsed, p.ms, p.end);
         if (f !== it.frame) {
           it.frame = f;
           it.s.setFrame(f);
