@@ -72,7 +72,7 @@ function dung(
   const alive = new Set<string>();
   const anchors = new Map<string, { x: number; y: number }>([["b1", { x: 500, y: 600 }]]);
   const textures: CtTexApi = {
-    idOf: (b, c) => MAN.byKey.get(`${b}/${c}`),
+    idOf: (b, c) => (st.manifest ? MAN.byKey.get(`${b}/${c}`) : undefined),
     info: (id) => MAN.sheets[id],
     get: (id) => {
       if (!st.ready || !MAN.sheets[id]) return undefined;
@@ -194,6 +194,16 @@ describe("CtLayer: rơi tại chỗ / vũng / dịch chuyển cần tâm của `
     h.layer.onCast(cast(B, C));
     h.layer.update(1000 + CT_WARN_WINDOW_MS + 1);
     expect(h.sprites).toHaveLength(0);
+    expect(h.layer.stats()).toMatchObject({ pending: 0, dropped: 1 });
+  });
+
+  it("manifest chưa về mà chiêu cần tâm đã quá cửa sổ `warn`: bỏ ngay, không giữ chờ mãi", () => {
+    const h = dung();
+    h.st.manifest = false;
+    h.layer.onCast(cast(B, C));
+    h.layer.update(1000);
+    expect(h.layer.stats().pending).toBe(1); // còn trong cửa sổ: chờ manifest
+    h.layer.update(1000 + CT_WARN_WINDOW_MS + 1);
     expect(h.layer.stats()).toMatchObject({ pending: 0, dropped: 1 });
   });
 
