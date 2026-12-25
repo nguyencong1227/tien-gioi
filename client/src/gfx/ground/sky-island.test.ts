@@ -73,6 +73,33 @@ describe("đảo bay: hình không nói dối về chỗ đứng (mục 105)", (
       expect(alpha(a, a.ox + (i % TILE), a.oy + Math.floor(i / TILE))).toBe(255);
   });
 
+  it.each(["thien_mon_ha", "kiem_trach"])(
+    "%s: mép là gờ dày hai tông, tách khỏi mặt đảo cùng màu nền",
+    (id) => {
+      const p = GROUND_PALETTES[id]!;
+      const a = paintIsland(def(), p);
+      const lum = (x: number, y: number) => px(a, x, y).reduce((q, r) => q + r, 0) / 3;
+      const of = (c: number) => ((c >> 16) + ((c >> 8) & 255) + (c & 255)) / 3;
+      const [light, dark] = [of(p.stone.light), of(p.stone.dark)];
+      let thick = 0;
+      let n = 0;
+      // dọc mép trên của hai ô "gg" hàng đầu: từ ngoài vào là mực tối, cạnh sáng, rồi chân gờ tối
+      for (let x = a.ox + 2 * TILE + 8; x < a.ox + 4 * TILE - 8; x += 4) {
+        let y = 0;
+        while (!alpha(a, x, y)) y++;
+        const y0 = y;
+        expect(lum(x, y)).toBeLessThan(dark);
+        while (y < a.oy && lum(x, y) < light - 1) y++;
+        expect(y, "cạnh sáng").toBeLessThan(a.oy);
+        while (y < a.oy && lum(x, y) >= dark - 1) y++;
+        expect(y, "chân gờ tối").toBeLessThan(a.oy);
+        thick += y + 2 - y0;
+        n++;
+      }
+      expect(thick / n).toBeGreaterThan(7);
+    },
+  );
+
   it("chỗ lên xuống mở gờ: đường chạy thông ra mép; không khai thì gờ đá chặn ngang", () => {
     const shut = paintIsland(def(), pal);
     const open = paintIsland(def({ gates: [{ x: 3, y: 4, dx: 0, dy: 1 }] }), pal);

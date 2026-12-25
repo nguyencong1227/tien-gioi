@@ -18,8 +18,8 @@ export const LIP_MAX = 22;
 const PAD = 32;
 /** Trường mặt đảo từ mức này trở lên là mặt đảo; góc lồi của một ô đơn có trường 0,25 nên mọi ô đứng được đều phủ kín. */
 const EDGE = 0.2;
-/** Trường dưới mức này là gờ đá, trên là nền bình thường. */
-const LIP = 0.36;
+/** Trường dưới mức này (và ngoài ô đứng được) là gờ đá: đủ dày để đọc được ở cỡ điện thoại, chưa chạm lưới ô nên vẫn uốn theo đảo. */
+const LIP = 0.44;
 
 export interface IslandDef {
   /** Cỡ đảo (ô). */
@@ -131,6 +131,7 @@ export function paintIsland(d: IslandDef, pal: GroundPalette): IslandArt {
   const ground = new Uint8ClampedArray(size * size * 4);
   new GroundPainter(tiles, gw, gh, d.seed, pal).paint(m * TILE - PAD, m * TILE - PAD, size, ground);
   const S = [rgb(pal.stone.light), rgb(pal.stone.base), rgb(pal.stone.dark)] as const;
+  const foot = lerp(S[2], [14, 12, 30], 0.25);
   const ink = lerp(S[2], [14, 12, 30], 0.55);
   // --- mặt đảo + gờ
   const top = new Uint8Array(W * topH);
@@ -164,10 +165,12 @@ export function paintIsland(d: IslandDef, pal: GroundPalette): IslandArt {
         put(x, y, out ? S[0] : [ground[q]!, ground[q + 1]!, ground[q + 2]!]);
       } else if (out) put(x, y, ink);
       else {
-        // đá xếp rời: kẽ tối giữa các viên dài ngắn khác nhau
+        // gờ hai tông: cạnh ngoài sáng 2 px, chân gờ giáp mặt đảo tối 2 px, giữa là đá xếp có kẽ
+        const rimOut = !at(x - 4, y) || !at(x + 4, y) || !at(x, y - 4) || !at(x, y + 4);
+        const rimIn =
+          at(x - 2, y) === 1 || at(x + 2, y) === 1 || at(x, y - 2) === 1 || at(x, y + 2) === 1;
         const cell = noise(bx / 3.2, by / 2.4, d.seed + 21);
-        const lit = at(x, y - 6) !== 0 ? 0 : 0.25;
-        put(x, y, cell < 0.3 ? S[2] : cell + lit > 0.62 ? S[0] : S[1]);
+        put(x, y, rimOut ? S[0] : rimIn ? foot : cell < 0.3 ? S[2] : S[1]);
       }
     }
   // --- vách: từ mép dưới của mặt đảo, thuôn hai bên, chia mặt đá đứng
