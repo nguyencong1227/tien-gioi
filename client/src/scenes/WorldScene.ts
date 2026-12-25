@@ -1786,7 +1786,20 @@ export class WorldScene extends Phaser.Scene {
       if (!this.kyCanh) return;
       this.kyCanh = undefined;
       this.redrawSkyIsland(); // gỡ ảnh đảo thì vẽ phẳng lại ngay, kẻo ô đứng được thành vô hình
+      this.tiaCayKyCanh();
     } else if (!this.kyCanh) this.startKyCanh(id);
+  }
+
+  /** Kỳ cảnh vừa hiện / vừa gỡ, hoặc cảnh quan vừa rải xong: ẩn / hiện lại cây trong vùng kỳ cảnh xin tỉa (mục 108.1). Chỉ đụng gốc ở ô CÂY, va chạm không đổi. */
+  private tiaCayKyCanh() {
+    const w = this.map.def.w;
+    for (const im of this.visualTrees) {
+      // gốc ở giữa đáy khuôn chân; lùi nửa ô để rơi vào trong ô gốc dù cây có xê dịch
+      const x = Math.floor(im.x / TILE);
+      const y = Math.floor((im.y - TILE / 2) / TILE);
+      if (this.map.tiles[y * w + x] !== T.Tree) continue;
+      im.setVisible(!this.kyCanh?.tiaCay(x, y));
+    }
   }
 
   /** Kỳ cảnh (#2964): nạp lười chunk + ảnh khi bản đồ có và được xem; lỗi thì bản đồ như cũ. */
@@ -1806,6 +1819,7 @@ export class WorldScene extends Phaser.Scene {
         this.kyCanh = l ?? undefined;
         if (!l) return;
         this.redrawSkyIsland(); // ảnh đảo đã hiện: ô đảo dưới nó vẽ thành nước (đảo bay #2989)
+        this.tiaCayKyCanh();
       })
       .catch(() => {});
   }
@@ -2125,6 +2139,7 @@ export class WorldScene extends Phaser.Scene {
     st.thamUndrawable = tham.undrawable;
     const t2 = performance.now();
     this.visualTrees = fresh; // gồm cả sprite cảnh chặn (cùng độ sâu theo `y`, không vào bộ mờ vì thấp hơn 3 ô)
+    this.tiaCayKyCanh();
     this.buildOccluders(); // cổ thụ cao >= 3 ô vào bộ mờ che người (L3)
     st.state = "done";
     const t3 = performance.now();

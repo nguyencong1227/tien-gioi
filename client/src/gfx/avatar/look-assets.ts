@@ -11,6 +11,7 @@ import {
   type Look,
 } from "@tien-gioi/shared";
 import type { LayerName } from "./anchors";
+import { FRAME_GRID_LAYERS } from "./indexed";
 import type { LayerPalettes } from "./compose";
 import { rampOf, type Rgb } from "./dye";
 import { dyePaletteOf } from "./palettes";
@@ -452,7 +453,34 @@ export type LayerFiles = Record<Exclude<LayerName, "cloak" | "hat" | "accessory"
 };
 
 /** Tên tệp PNG của từng lớp trong gói của `manifest.size` (đường dẫn tương đối trong thư mục cỡ). `weapon` / `hairBack` / `hairFront` / `face` dùng chung hai giới. */
-export function layerFilesOf(spec: AvatarLookSpec, m: AvatarArtManifest): LayerFiles {
+/** Nhóm tờ GỐC (`co_ban`, anchors v2): tờ lưới khung của nhóm này giữ tên `<tờ>.png`; nhóm khác thêm đuôi `-<nhóm>` (`<tờ>-chieu.png`, `<tờ>-chieu_cao.png`). */
+export const BASE_SHEET_GROUP = "co_ban";
+
+/** Đuôi tên tệp của tờ lưới khung thuộc nhóm `group`: rỗng cho nhóm gốc / không nhóm (gói bản 1). */
+export function groupFileSuffix(group: string | null | undefined): string {
+  return group && group !== BASE_SHEET_GROUP ? `-${group}` : "";
+}
+
+/**
+ * Tên tệp PNG của từng lớp. `group` (anchors v2, `nhom`): CHỈ tờ lưới khung (thân, hài, y phục, áo choàng, phụ kiện) tách theo nhóm động tác (`<tờ>-<nhóm>.png`); tờ ô đầu và tờ kiếm không tách.
+ * Thiếu `group` / nhóm gốc thì ra đúng tên cũ.
+ */
+export function layerFilesOf(
+  spec: AvatarLookSpec,
+  m: AvatarArtManifest,
+  group?: string | null,
+): LayerFiles {
+  const files = layerBaseFilesOf(spec, m);
+  const sfx = groupFileSuffix(group);
+  if (!sfx) return files;
+  const out: Record<string, string> = { ...files };
+  for (const layer of Object.keys(out))
+    if (FRAME_GRID_LAYERS.has(layer as LayerName))
+      out[layer] = out[layer]!.replace(/\.png$/, `${sfx}.png`);
+  return out as LayerFiles;
+}
+
+function layerBaseFilesOf(spec: AvatarLookSpec, m: AvatarArtManifest): LayerFiles {
   const g = spec.gender;
   const hair = artCode(spec.look.hair, m.hair);
   const face = artCode(spec.look.face, m.face);
