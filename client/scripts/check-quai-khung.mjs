@@ -428,9 +428,9 @@ try {
   console.log("\n--- 7. đổi bậc lúc chạy: xuống Thấp về đường cũ, lên lại thì gắn lại ---");
   await setup("");
   /** Đổi ô Chất lượng; trả về khung đang vẽ của quái `m-mot` NGAY sau khi đổi (chưa có khung hình nào chạy) hoặc null nếu không có ô. */
-  const setTier = (t) =>
+  const setTier = (t, id = "m-mot") =>
     J(
-      `(() => { const s = document.getElementById('set-quality'); if (!s) return null; s.value = ${JSON.stringify(t)}; s.dispatchEvent(new Event('change')); const sp = window.__scene.monsters.get('m-mot').sprite; return { tex: sp.texture.key, fr: sp.frame.name }; })()`,
+      `(() => { const s = document.getElementById('set-quality'); if (!s) return null; s.value = ${JSON.stringify(t)}; s.dispatchEvent(new Event('change')); const sp = window.__scene.monsters.get(${JSON.stringify(id)}).sprite; return { tex: sp.texture.key, fr: sp.frame.name }; })()`,
     );
   const hi0 = await info();
   check(hi0?.motion === true, `bậc Cao: quái có gói đi đường nhiều khung (motion ${hi0?.motion})`);
@@ -683,6 +683,33 @@ try {
     `${kinds[0]}: tin mslash ra khung attack của gói thật (${danh.join(", ")})`,
   );
   check(pageErrors === 0, `0 lỗi trang với gói thật (${pageErrors})`);
+  // quái MƯỢN HÌNH (`art.tint`): đường cũ thì nhuộm màu, lên hình riêng của gói thật thì phải bỏ nhuộm (không thì hình mới bị tối / lệch màu)
+  await evalJs(`(() => { const sc = window.__scene; sc.state.monsters.clear(); sc.changeMap(sc.room, window.__getMap("u_hung_linh"));
+    const me = sc.me(), t = sc.map.townPx; me.x = t.x; me.y = t.y; sc.predX = t.x; sc.predY = t.y;
+    sc.state.monsters.set('r-mau', { kind: 'hung_non', x: t.x + 60, y: t.y, hp: 40, maxHp: 40, angle: 0 }); return 1; })()`);
+  const mau = () =>
+    J(
+      `(() => { const e = window.__scene.monsters.get('r-mau'); return { motion: Boolean(e?.motion), tint: e ? e.sprite.tintTopLeft : null }; })()`,
+    );
+  await waitUntilTrue(async () => (await mau()).motion, 30000, 100);
+  let m = await mau();
+  check(
+    m.motion && m.tint === 0xffffff,
+    `quái mượn hình lên hình riêng: không nhuộm màu (motion ${m.motion}, tint ${m.tint?.toString(16)})`,
+  );
+  await setTier("low", "r-mau");
+  m = await mau();
+  check(
+    !m.motion && m.tint === 0x2a2a2a,
+    `hạ bậc Thấp: về hình mượn, nhuộm lại (motion ${m.motion}, tint ${m.tint?.toString(16)})`,
+  );
+  await setTier("high", "r-mau");
+  m = await mau();
+  check(
+    m.motion && m.tint === 0xffffff,
+    `lên lại Cao: lại bỏ nhuộm (motion ${m.motion}, tint ${m.tint?.toString(16)})`,
+  );
+  check(pageErrors === 0, `0 lỗi trang khi đổi màu theo đường vẽ (${pageErrors})`);
   await send("Page.navigate", { url: "about:blank" });
   xinGoiThat = 0;
   await openReal("&q=low");
