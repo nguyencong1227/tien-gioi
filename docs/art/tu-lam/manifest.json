@@ -30630,6 +30630,466 @@
           "ngay": "2026-12-25"
         }
       ]
+    },
+    "NV-23": {
+      "doi_tuong": "Di chuyển 8 hướng: nam (mẫu một bộ)",
+      "nhom": "NV",
+      "hien_tai": {
+        "anh": "NV-23/hien-tai.png",
+        "chu_thich": "đang có: chỉ bốn hướng, đi chéo thì quay ngang",
+        "dong_tac": [
+          {
+            "ten": "Nam, đi, xuống",
+            "khung": 6,
+            "ms": 100,
+            "lap": true
+          },
+          {
+            "ten": "Nam, đi, chéo xuống phải",
+            "khung": 6,
+            "ms": 100,
+            "lap": true
+          },
+          {
+            "ten": "Nam, đi, phải",
+            "khung": 6,
+            "ms": 100,
+            "lap": true
+          },
+          {
+            "ten": "Nam, đi, chéo lên phải",
+            "khung": 6,
+            "ms": 100,
+            "lap": true
+          },
+          {
+            "ten": "Nam, đi, lên",
+            "khung": 6,
+            "ms": 100,
+            "lap": true
+          },
+          {
+            "ten": "Nam, đi, chéo lên trái",
+            "khung": 6,
+            "ms": 100,
+            "lap": true
+          },
+          {
+            "ten": "Nam, đi, trái",
+            "khung": 6,
+            "ms": 100,
+            "lap": true
+          },
+          {
+            "ten": "Nam, đi, chéo xuống trái",
+            "khung": 6,
+            "ms": 100,
+            "lap": true
+          }
+        ],
+        "co_goc": [48, 60],
+        "so_khung": 48
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tám hướng",
+          "anh": "NV-23/T.png",
+          "chu_thich": "đi đủ tám hướng, bốn hướng chéo vẽ riêng góc 3/4 (trái lật từ phải); mẫu đạo bào + tóc 1",
+          "dong_tac": [
+            {
+              "ten": "Nam, đi, xuống",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Nam, đi, chéo xuống phải",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Nam, đi, phải",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Nam, đi, chéo lên phải",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Nam, đi, lên",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Nam, đi, chéo lên trái",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Nam, đi, trái",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Nam, đi, chéo xuống trái",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            }
+          ],
+          "co_goc": [48, 60],
+          "so_khung": 64,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NV-24": {
+      "doi_tuong": "Di chuyển 8 hướng: nữ (mẫu một bộ)",
+      "nhom": "NV",
+      "hien_tai": {
+        "anh": "NV-24/hien-tai.png",
+        "chu_thich": "đang có: chỉ bốn hướng, đi chéo thì quay ngang",
+        "dong_tac": [
+          {
+            "ten": "Nữ, đi, xuống",
+            "khung": 6,
+            "ms": 100,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, đi, chéo xuống phải",
+            "khung": 6,
+            "ms": 100,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, đi, phải",
+            "khung": 6,
+            "ms": 100,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, đi, chéo lên phải",
+            "khung": 6,
+            "ms": 100,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, đi, lên",
+            "khung": 6,
+            "ms": 100,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, đi, chéo lên trái",
+            "khung": 6,
+            "ms": 100,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, đi, trái",
+            "khung": 6,
+            "ms": 100,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, đi, chéo xuống trái",
+            "khung": 6,
+            "ms": 100,
+            "lap": true
+          }
+        ],
+        "co_goc": [48, 60],
+        "so_khung": 48
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tám hướng",
+          "anh": "NV-24/T.png",
+          "chu_thich": "đi đủ tám hướng, bốn hướng chéo vẽ riêng góc 3/4 (trái lật từ phải); mẫu đạo bào + tóc 1",
+          "dong_tac": [
+            {
+              "ten": "Nữ, đi, xuống",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Nữ, đi, chéo xuống phải",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Nữ, đi, phải",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Nữ, đi, chéo lên phải",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Nữ, đi, lên",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Nữ, đi, chéo lên trái",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Nữ, đi, trái",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Nữ, đi, chéo xuống trái",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            }
+          ],
+          "co_goc": [48, 60],
+          "so_khung": 64,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NV-25": {
+      "doi_tuong": "Góc chéo: đứng thở và chạy (mẫu một bộ)",
+      "nhom": "NV",
+      "hien_tai": {
+        "anh": "NV-25/hien-tai.png",
+        "chu_thich": "đang có: chỉ bốn hướng, đi chéo thì quay ngang",
+        "dong_tac": [
+          {
+            "ten": "Nam, đứng thở, chéo xuống phải",
+            "khung": 4,
+            "ms": 167,
+            "lap": true
+          },
+          {
+            "ten": "Nam, đứng thở, chéo lên phải",
+            "khung": 4,
+            "ms": 167,
+            "lap": true
+          },
+          {
+            "ten": "Nam, chạy, chéo xuống phải",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          },
+          {
+            "ten": "Nam, chạy, chéo lên phải",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, đứng thở, chéo xuống phải",
+            "khung": 4,
+            "ms": 167,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, đứng thở, chéo lên phải",
+            "khung": 4,
+            "ms": 167,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, chạy, chéo xuống phải",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, chạy, chéo lên phải",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          }
+        ],
+        "co_goc": [48, 60],
+        "so_khung": 40
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tám hướng",
+          "anh": "NV-25/T.png",
+          "chu_thich": "hai góc chéo vẽ riêng: đứng thở rồi chạy, nam và nữ",
+          "dong_tac": [
+            {
+              "ten": "Nam, đứng thở, chéo xuống phải",
+              "khung": 8,
+              "ms": 170,
+              "lap": true
+            },
+            {
+              "ten": "Nam, đứng thở, chéo lên phải",
+              "khung": 8,
+              "ms": 170,
+              "lap": true
+            },
+            {
+              "ten": "Nam, chạy, chéo xuống phải",
+              "khung": 8,
+              "ms": 52,
+              "lap": true
+            },
+            {
+              "ten": "Nam, chạy, chéo lên phải",
+              "khung": 8,
+              "ms": 52,
+              "lap": true
+            },
+            {
+              "ten": "Nữ, đứng thở, chéo xuống phải",
+              "khung": 8,
+              "ms": 170,
+              "lap": true
+            },
+            {
+              "ten": "Nữ, đứng thở, chéo lên phải",
+              "khung": 8,
+              "ms": 170,
+              "lap": true
+            },
+            {
+              "ten": "Nữ, chạy, chéo xuống phải",
+              "khung": 8,
+              "ms": 52,
+              "lap": true
+            },
+            {
+              "ten": "Nữ, chạy, chéo lên phải",
+              "khung": 8,
+              "ms": 52,
+              "lap": true
+            }
+          ],
+          "co_goc": [48, 60],
+          "so_khung": 64,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NV-26": {
+      "doi_tuong": "Góc chéo: đánh và quét (mẫu một bộ)",
+      "nhom": "NV",
+      "hien_tai": {
+        "anh": "NV-26/hien-tai.png",
+        "chu_thich": "đang có: chỉ bốn hướng, đi chéo thì quay ngang",
+        "dong_tac": [
+          {
+            "ten": "Nam, đánh, chéo xuống phải",
+            "khung": 5,
+            "ms": 50,
+            "lap": false
+          },
+          {
+            "ten": "Nam, đánh, chéo lên phải",
+            "khung": 5,
+            "ms": 50,
+            "lap": false
+          },
+          {
+            "ten": "Nữ, đánh, chéo xuống phải",
+            "khung": 5,
+            "ms": 50,
+            "lap": false
+          },
+          {
+            "ten": "Nữ, đánh, chéo lên phải",
+            "khung": 5,
+            "ms": 50,
+            "lap": false
+          },
+          {
+            "ten": "Nam, quét ngang, chéo xuống phải",
+            "khung": 4,
+            "ms": 83,
+            "lap": false
+          },
+          {
+            "ten": "Nam, quét ngang, chéo lên phải",
+            "khung": 4,
+            "ms": 83,
+            "lap": false
+          }
+        ],
+        "co_goc": [104, 120],
+        "so_khung": 28
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tám hướng",
+          "anh": "NV-26/T.png",
+          "chu_thich": "đánh thường và quét ở góc chéo: vệt nằm trước mặt; chéo lên thì vệt vòng ngoài đầu, không khuất sau tóc",
+          "dong_tac": [
+            {
+              "ten": "Nam, đánh, chéo xuống phải",
+              "khung": 7,
+              "ms": 40,
+              "lap": false
+            },
+            {
+              "ten": "Nam, đánh, chéo lên phải",
+              "khung": 7,
+              "ms": 40,
+              "lap": false
+            },
+            {
+              "ten": "Nữ, đánh, chéo xuống phải",
+              "khung": 7,
+              "ms": 40,
+              "lap": false
+            },
+            {
+              "ten": "Nữ, đánh, chéo lên phải",
+              "khung": 7,
+              "ms": 40,
+              "lap": false
+            },
+            {
+              "ten": "Nam, quét ngang, chéo xuống phải",
+              "khung": 10,
+              "ms": 45,
+              "lap": false
+            },
+            {
+              "ten": "Nam, quét ngang, chéo lên phải",
+              "khung": 10,
+              "ms": 45,
+              "lap": false
+            }
+          ],
+          "co_goc": [104, 120],
+          "so_khung": 48,
+          "ngay": "2026-12-25"
+        }
+      ]
     }
   }
 }

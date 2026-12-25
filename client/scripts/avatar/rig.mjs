@@ -592,10 +592,24 @@ export function lerpPose(a, b, t) {
   return out;
 }
 
+const C45 = Math.SQRT1_2;
 /** Chiếu một điểm 3D ra màn hình theo hướng nhìn: trả `{x, y, d}` (`d` lớn = gần người xem). */
 function project(S, dir, p) {
   if (dir === "down") return { x: S.cx - p.x, y: p.y + p.z * 0.34, d: p.z };
   if (dir === "up") return { x: S.cx + p.x, y: p.y - p.z * 0.34, d: -p.z };
+  // góc chéo 45 độ (mục 106 điểm 2): bên phải nhân vật luôn là bên GẦN người xem
+  if (dir === "down_right")
+    return {
+      x: S.cx + (p.z - p.x) * C45,
+      y: p.y + (p.z * 0.34 + p.x * 0.14) * C45,
+      d: (p.z + p.x) * C45,
+    };
+  if (dir === "up_right")
+    return {
+      x: S.cx + (p.z + p.x) * C45,
+      y: p.y + (p.x * 0.14 - p.z * 0.34) * C45,
+      d: (p.x - p.z) * C45,
+    };
   return { x: S.cx + p.z + p.x * 0.1, y: p.y, d: p.x };
 }
 
