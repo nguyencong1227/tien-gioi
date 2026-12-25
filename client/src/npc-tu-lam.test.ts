@@ -1723,7 +1723,7 @@ describe("NPC nhiều khung (#2864)", () => {
       expect(
         vung("NPC-59-DT", NGHE0 + f, [0xd89a3c, 0xffe8a0]).n,
         `dòng trà khung ${f}`,
-      ).toBeGreaterThan(8);
+      ).toBeGreaterThan(12)
   });
 
   it("NPC-60 đè rắn: rắn bò tới, chạc hạ từ trên cao xuống đúng con rắn, nhấc nó khỏi đất rồi hất đi", () => {
