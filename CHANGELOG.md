@@ -86,6 +86,7 @@
 - **Trang phục đợt mười, chờ duyệt (I, #2831; người chơi CHƯA thấy đổi):** bốn y phục (tổ ong mật chảy, hướng dương, giáp đồng mặt thú, rừng đêm đom đóm), ba mũ (đầu lân, vỏ ốc biển, lồng đèn), hai áo choàng (ba phi kiếm, kính lưu ly); có sẵn góc chéo. Thẻ `YP-55..58`, `MU-34..36`, `AC-21..22`.
 - **Sửa tám món chờ duyệt theo góp ý (I, #2830, #2831; người chơi CHƯA thấy đổi):** mũ thuyền giấy hết giống vương miện, sói trên áo choàng trăng máu to và không bị tóc che, búi trái tim rõ hình, quầng mắt đậm hơn, chuôi kiếm cài tóc lộ rõ, thương dài thêm phần cán sau tay, mũ đầu lân ra mặt lân, áo choàng kiếm trận thấy đủ ba kiếm (`MU-32`, `AC-19`, `TOC-60`, `MAT-55`, `TOC-53`, `VK-41`, `MU-34`, `AC-21`).
 - **Ngoại hình lô mười một, chờ duyệt (I, #2830; người chơi CHƯA thấy đổi):** bốn kiểu tóc (lông trĩ cài quan, búi hồ lô, búi tai mèo, trâm quạt xoè), bốn khuôn mặt (vằn hổ, mắt sao, phồng má dỗi, băng dán mũi), bốn phụ kiện (vòng trống sấm, đôi cá chép lượn, cuộn thư mở sau lưng, sáu tay vàng), bốn ngoại hình vũ khí (chổi tre, chong chóng, mái chèo, chìa khoá); có sẵn góc chéo. Thẻ `TOC-61..64`, `MAT-59..62`, `PK-43..46`, `VK-48..51`.
+- **Trang phục đợt mười một, chờ duyệt (I, #2831; người chơi CHƯA thấy đổi):** bốn y phục (đáy biển san hô, mặt trống đồng, rừng tùng phủ tuyết, nấm đỏ), ba mũ (gà trống, ấm trà sứ, cá mập), hai áo choàng (rồng vàng, đầm sen); có sẵn góc chéo. Thẻ `YP-59..62`, `MU-37..39`, `AC-23..24`.
 
 ## [0.7.3] — 25/12/2026: cảnh quan và địa hình tự nhiên cho mọi bản đồ, hình chiêu vẽ riêng, Tiệm Phục Sức
 
