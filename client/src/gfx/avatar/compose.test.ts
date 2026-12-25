@@ -1289,6 +1289,9 @@ describe("tóc dưới mũ (#2830): mũ phủ đỉnh đầu giấu búi / quai 
     for (let x = 0; x < T.w; x++) dai.data[((T.hairCut + 1) * T.w + x) * 4 + 3] = 255;
     expect(tren(ve(a, { ...toc, hat: dai }))).toBe(tren(khong));
     expect(tren(ve(a, idx({ ...toc, hat: dai })))).toBe(tren(khong));
+    // có điểm phủ đỉnh đầu nhưng ở hàng của hướng KHÁC: hướng này vẫn không cắt
+    dai.data[((T.h + 1) * T.w + T.cx) * 4 + 3] = 255;
+    expect(tren(ve(a, { ...toc, hat: dai }))).toBe(tren(khong));
     const raw = rawAnchors(size);
     delete raw.o_dau.cat_toc;
     const cu = parseAnchors(raw);
