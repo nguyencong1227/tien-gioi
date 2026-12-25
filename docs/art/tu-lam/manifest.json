@@ -17254,6 +17254,66 @@
           "ngay": "2026-12-25"
         }
       ]
+    },
+    "MDA-01": {
+      "doi_tuong": "Tông da hồng đào (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MDA-01/T.png",
+          "chu_thich": "da ửng hồng khoẻ khoắn, ấm hơn tông hồng nhạt. Khung 40x52, nam rồi nữ: đứng 4, đi phải 6; đổi màu mặt, cổ, tay",
+          "co_goc": [40, 52],
+          "so_khung": 20,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MDA-02": {
+      "doi_tuong": "Tông da ô liu (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MDA-02/T.png",
+          "chu_thich": "da ngả vàng xanh, giữa lúa chín và đồng nhạt. Khung 40x52, nam rồi nữ: đứng 4, đi phải 6; đổi màu mặt, cổ, tay",
+          "co_goc": [40, 52],
+          "so_khung": 20,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MDA-03": {
+      "doi_tuong": "Tông da hàn ngọc (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MDA-03/T.png",
+          "chu_thich": "da trắng xanh lạnh như ngọc, hợp người tu băng. Khung 40x52, nam rồi nữ: đứng 4, đi phải 6; đổi màu mặt, cổ, tay",
+          "co_goc": [40, 52],
+          "so_khung": 20,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MDA-04": {
+      "doi_tuong": "Tông da tử yên (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MDA-04/T.png",
+          "chu_thich": "da tím khói, hợp ma tu, yêu tu. Khung 40x52, nam rồi nữ: đứng 4, đi phải 6; đổi màu mặt, cổ, tay",
+          "co_goc": [40, 52],
+          "so_khung": 20,
+          "ngay": "2026-12-25"
+        }
+      ]
     }
   }
 }
