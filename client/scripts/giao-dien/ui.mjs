@@ -1,5 +1,5 @@
 // HÌNH GIAO DIỆN TỰ LÀM (lô 4 của 137 mã GIU, mục 89, #2381): phần `?gd=tulam` (CSS) CHƯA phủ. UI-05 con trỏ chuột, UI-09 huy hiệu trạng thái.
-// CHỜ DUYỆT: chỉ ra trang duyệt qua `gen-ui.mjs`; game vẫn dùng con trỏ hệ thống và ô chữ "tên + số giây" cho tới khi người dùng tick T.
+// ĐÃ DUYỆT (người dùng tick T 25/12, mục 102.2, #2840): `gen-ui.mjs` vẫn chỉ ghi ra trang duyệt; `gen-assets.mjs` gọi `veDaiHuyHieu` để sinh dải huy hiệu của game.
 import { mix, Ve } from "../so-sanh-opus/ve.mjs";
 
 export const UI_NGAY = "2026-12-23";
@@ -406,8 +406,119 @@ function de(v, hai) {
   v.px(10, y0, vien[1]);
 }
 
+// ----- Tám hệ còn lại của phù (`amp_*`) và dấu (`mark_*`): cùng khuôn với mẫu Hỏa ở trên, chỉ đổi hình + màu hệ -----
+/** Chín hệ của phù / dấu, ĐÚNG thứ tự `AMP_ELEMENTS` ở `shared/src/skills.ts` (test `huy-hieu-vao-game.test.ts` canh). */
+export const HE_PHU_DAU = ["kim", "moc", "thuy", "hoa", "tho", "bang", "phong", "loi", "am"];
+
+/** Bốn bậc màu của từng hệ: tối (nét viền) / gốc / vừa / sáng. Hỏa không dùng bảng này (mẫu đã duyệt giữ nguyên). */
+const MAU_HE = {
+  kim: [0x4a5058, 0x9aa4b0, 0xd8dee6, 0xffffff],
+  moc: [0x1c4a22, 0x3c9a3c, 0x8ad45a, 0xe4ffb4],
+  thuy: [0x1c3a78, 0x2c78d0, 0x68b8f4, 0xdcf4ff],
+  tho: [0x5a3c1c, 0xa87a38, 0xdcb060, 0xfff0b8],
+  bang: [0x2c5878, 0x68b8dc, 0xb4ecf8, 0xffffff],
+  phong: [0x2c6a68, 0x58bcae, 0xa8ecd8, 0xf4fff8],
+  loi: [0x6a4a00, 0xe0b000, 0xffe040, 0xffffd0],
+  am: [0x2c1848, 0x6c42a8, 0xa87ae0, 0xe8d4ff],
+};
+
+/**
+ * Hình 6x6 của từng hệ: `d` nét tối, `o` thân, `h` điểm sáng, `.` trống. Mỗi hình có SILHOUETTE khác nhau (kiếm, lá, giọt, núi, tuyết, gió, sét, trăng)
+ * để người mù màu vẫn tách được, không chỉ dựa vào màu.
+ */
+const HINH_HE = {
+  kim: ["....hd", "...hod", "..hod.", ".dod..", "dddd..", "d.d..."],
+  moc: [".....d", "...ddo", "..dhoo", ".dhood", "dood..", "dd...."],
+  thuy: ["..dd..", "..hd..", ".dhod.", "dhoood", "dooood", ".dddd."],
+  tho: ["..hd..", ".hood.", ".hoood", "hooood", "dooood", "dddddd"],
+  bang: [".o..o.", "..oo..", "oohhoo", "oohhoo", "..oo..", ".o..o."],
+  phong: [".hhhd.", "h....d", ".hhood", "...d.o", "hhhd.o", ".dd.d."],
+  loi: ["...hhd", "..hhd.", ".hhhhd", "..ood.", ".od...", "od...."],
+  am: ["..hhd.", ".hood.", "ho....", "ho....", ".hood.", "..ood."],
+};
+
+/** Khung 12x12 của phù một hệ: lá phù (viền vàng, giấy ngà) + hình hệ ở giữa. Chữ số: 1 tối, 2 viền lá, 3 giấy, 4 gốc, 5 vừa. */
+function phuHe(he) {
+  const [toi, goc, vua] = MAU_HE[he];
+  const giay = "..23333332..";
+  const chuyen = { ".": "3", d: "1", o: "4", h: "5" };
+  return {
+    id: `amp_${he}`,
+    hai: false,
+    m: [toi, 0xe8c878, 0xfff0c0, goc, vua],
+    v: [
+      "..22222222..",
+      giay,
+      giay,
+      ...HINH_HE[he].map((h) => `..2${[...h].map((c) => chuyen[c]).join("")}2..`),
+      giay,
+      giay,
+      "..22222222..",
+    ],
+  };
+}
+
+/** Khung 12x12 của dấu một hệ: vòng ấn bốn mấu + hình hệ ở giữa. Chữ số: 1 tối, 2 vòng, 3 thân, 4 sáng. */
+function dauHe(he) {
+  const [toi, goc, vua, sang] = MAU_HE[he];
+  const chuyen = { ".": ".", d: "2", o: "3", h: "4" };
+  const hinh = HINH_HE[he].map((h) => [...h].map((c) => chuyen[c]));
+  const ngoai = [
+    ".....33.....",
+    "...222222...",
+    "..2......2..",
+    ".2........2.",
+    ".2........2.",
+    "32........23",
+    "32........23",
+    ".2........2.",
+    ".2........2.",
+    "..2......2..",
+    "...222222...",
+    ".....33.....",
+  ].map((h) => [...h]);
+  hinh.forEach((hang, y) => hang.forEach((c, x) => (ngoai[y + 3][x + 3] = c)));
+  return { id: `mark_${he}`, hai: true, m: [toi, goc, vua, sang], v: ngoai.map((h) => h.join("")) };
+}
+
+/** 16 khung của tám hệ ngoài Hỏa (phù + dấu). Hỏa dùng mẫu đã duyệt trong `TRANG_THAI`. */
+export const TRANG_THAI_HE = HE_PHU_DAU.filter((he) => he !== "hoa").flatMap((he) => [
+  phuHe(he),
+  dauHe(he),
+]);
+
+/**
+ * THỨ TỰ các khung trên dải huy hiệu của game (`assets/status/huy-hieu.png` của game, 20 px một khung, xếp ngang): ĐÚNG thứ tự mảng `STATUSES`
+ * ở `shared/src/skills.ts`, nên client tra chỉ số bằng chính `STATUSES` (test `huy-hieu-vao-game.test.ts` canh khớp).
+ */
+export const HUY_HIEU_THU_TU = [
+  "burn",
+  "poison",
+  "bleed",
+  "chill",
+  "sunder",
+  "stun",
+  "shield",
+  "haste",
+  "regen",
+  "dao_ho",
+  ...HE_PHU_DAU.map((he) => `amp_${he}`),
+  "cdr_phu",
+  "empower",
+  "weaken",
+  ...HE_PHU_DAU.map((he) => `mark_${he}`),
+  "windup",
+];
+
+/** Dải ngang mọi huy hiệu của game (`HUY_HIEU_THU_TU.length` khung 20x20). */
+export function veDaiHuyHieu() {
+  const dai = new Ve(HUY_HIEU.w * HUY_HIEU_THU_TU.length, HUY_HIEU.h);
+  HUY_HIEU_THU_TU.forEach((id, i) => dai.s.blit(veHuyHieu(id), i * HUY_HIEU.w, 0));
+  return dai.s;
+}
+
 export function veHuyHieu(id) {
-  const t = TRANG_THAI.find((x) => x.id === id);
+  const t = TRANG_THAI.find((x) => x.id === id) ?? TRANG_THAI_HE.find((x) => x.id === id);
   if (!t) throw new Error(`veHuyHieu: không có trạng thái '${id}'`);
   const v = new Ve(HUY_HIEU.w, HUY_HIEU.h);
   de(v, t.hai);

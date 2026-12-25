@@ -1,6 +1,8 @@
 // Huy hiệu trạng thái của CHÍNH MÌNH ở HUD (M7.7 bước 3a, #508): mỗi trạng thái đang có (kể cả buff) là một ô nhỏ "tên + số giây còn lại", màu theo có hại / có lợi,
 // dưới hàng Linh thạch / số đạo hữu. Dữ liệu từ `StatusTracker.active(now)` (server gửi `status`, client tự đếm lùi). Lớp THUẦN (mô hình + vẽ vào đối tượng DOM tối thiểu)
 // nên test được không cần jsdom. Chỉ GHI DOM khi dấu hiệu đổi (id, số giây làm tròn lên, cường độ): gọi mỗi khung vẫn rẻ và trình đọc màn hình không bị đọc lại liên tục.
+// Hình huy hiệu (UI-09, người dùng duyệt 25/12): MỖI ô có thêm hình 20x20 đứng TRƯỚC chữ, cắt từ dải `assets/status/huy-hieu.png` bằng CSS (`.st-badge::before`, chỉ số `--st-i`).
+// Hình thuần trang trí (phần tử giả không vào cây trợ năng): tên, số giây, câu cho trình đọc màn hình giữ nguyên.
 // Huy hiệu trên đầu quái / người khác cần `Monster.fx` công khai (hợp đồng đã có `STATUS_BIT`, schema ở M7.3 #504) nên làm ở bước sau.
 import {
   ELEMENT_BY_ID,
@@ -10,6 +12,18 @@ import {
   type StatusDef,
   type StatusEntry,
 } from "@tien-gioi/shared";
+
+/** Cạnh một khung trên dải huy hiệu (px). CSS `.st-badge::before` dùng đúng số này. */
+export const BADGE_ICON_SIZE = 20;
+
+/**
+ * Chỉ số khung của từng trạng thái trên dải `huy-hieu.png`: ĐÚNG chỉ số trong `STATUSES` (dải vẽ theo thứ tự đó; test `huy-hieu-vao-game.test.ts` canh).
+ * Trạng thái thêm CUỐI `STATUSES` thì phải vẽ thêm khung ở cuối dải: test đỏ nếu quên.
+ */
+const ICON_INDEX = new Map<string, number>(STATUSES.map((d, i) => [d.id, i]));
+export function badgeIconIndex(id: string): number {
+  return ICON_INDEX.get(id) ?? 0;
+}
 
 /** Còn từng này giây trở xuống thì ô nhấp nháy (trừ khi giảm chuyển động): sắp hết, người chơi cần biết. */
 export const BADGE_URGENT_SECS = 2;
@@ -33,6 +47,8 @@ export interface BadgeView {
   aria: string;
   /** Sắp hết: nhấp nháy */
   urgent: boolean;
+  /** Chỉ số khung hình trên dải huy hiệu (xem `badgeIconIndex`) */
+  icon: number;
 }
 
 /**
@@ -125,6 +141,7 @@ export function badgeViews(active: readonly StatusEntry[]): BadgeView[] {
       label: `${def.name}${ratioTag(def, ratio)} ${formatRemain(secs)}`,
       aria: `${def.name}: ${effectText(def, ratio)}, còn ${remainWords(secs)}`,
       urgent: secs <= BADGE_URGENT_SECS,
+      icon: badgeIconIndex(def.id),
     });
   }
   out.sort((a, b) => (ORDER.get(a.id) ?? 99) - (ORDER.get(b.id) ?? 99));
@@ -202,6 +219,7 @@ export class StatusBadgesDom<T extends BadgeChild = BadgeChild> {
       el.style.setProperty("--st-fg", c.fg);
       el.style.setProperty("--st-bg", c.bg);
       el.style.setProperty("--st-border", c.border);
+      el.style.setProperty("--st-i", String(v.icon));
       return el;
     });
     this.box.replaceChildren(...nodes);

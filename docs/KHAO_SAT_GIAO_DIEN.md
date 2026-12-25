@@ -97,7 +97,7 @@ Mục 89 giao vẽ bản tự làm cho 9 mã; mục 90 đã bật `gd-tulam` là
 | UI-06 | Đường kẻ + góc trang trí | ĐÃ PHỦ: vạch nét bút dưới tiêu đề và góc ke (G2) | ảnh chụp thật đã lên trang duyệt (`docs/art/tu-lam/UI-06`) |
 | UI-07 | Ô tích + thanh trượt | Ô TÍCH ĐÃ PHỦ: ấn vàng, dấu tích pixel trên chính `input` gốc; chế độ ép màu dùng ô hệ thống | ảnh chụp thật đã lên trang duyệt (`docs/art/tu-lam/UI-07`); thanh trượt giữ hình gốc (đã vàng theo `accent-color`) |
 | UI-08 | Nút hành động tròn | ĐÃ PHỦ: G5 | ảnh chụp thật đã lên trang duyệt (`docs/art/tu-lam/UI-08`) |
-| UI-09 | Huy hiệu trạng thái | CHƯA: ô chữ "tên + số giây" | bản T đã vẽ (`docs/art/tu-lam/UI-09`), 14 trạng thái + mẫu phù hệ / dấu hệ |
+| UI-09 | Huy hiệu trạng thái | ĐÃ PHỦ (người dùng duyệt 25/12, #2840): hình 20x20 đứng TRƯỚC chữ "tên + số giây", dải 32 khung `assets/status/huy-hieu.png` theo thứ tự `STATUSES` (14 trạng thái + 9 phù hệ + 9 dấu hệ), CSS `.st-badge::before` cắt theo `--st-i`; chữ và nhãn đọc màn hình giữ nguyên | bản T đã vẽ (`docs/art/tu-lam/UI-09`: 14 trạng thái + mẫu Hỏa); tám hệ còn lại vẽ cùng khuôn (kiếm, lá, giọt, núi, tuyết, gió, sét, trăng: hình khác nhau, không chỉ khác màu) |
 
 Ảnh của bảy mã đã phủ do `client/scripts/giao-dien/chup-ui.mjs` chụp trong Chrome thật (máy tính 1280x720, cắt đúng cỡ cột "Hiện tại"). Đổi `gd-tulam.css` ở các phần này thì build client rồi chạy lại script để ảnh trên trang duyệt không cũ.
 

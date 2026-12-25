@@ -1,5 +1,5 @@
 // HÌNH GIAO DIỆN TỰ LÀM CHỜ DUYỆT (lô 4 của 137 mã GIU, mục 89, #2381): `client/scripts/giao-dien/ui.mjs` + `gen-ui.mjs` chỉ ghi ra
-// TRANG DUYỆT. UI-05 con trỏ kiếm, UI-09 huy hiệu trạng thái. Game vẫn dùng con trỏ hệ thống và ô chữ tới khi người dùng tick T.
+// TRANG DUYỆT. UI-05 con trỏ kiếm, UI-09 huy hiệu trạng thái (cả hai ĐÃ vào game ở #2840 sau khi người dùng duyệt 25/12: xem `huy-hieu-vao-game.test.ts`).
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -34,7 +34,6 @@ function decode(b: Buffer): Img {
 const SCRIPT = fileURLToPath(new URL("../scripts/giao-dien/gen-ui.mjs", import.meta.url));
 const UI = fileURLToPath(new URL("../scripts/giao-dien/ui.mjs", import.meta.url));
 const REPO_TU_LAM = fileURLToPath(new URL("../../docs/art/tu-lam/", import.meta.url));
-const SRC = fileURLToPath(new URL(".", import.meta.url));
 
 /** Mã -> [cỡ khung, số khung]. */
 const CASES = [
@@ -93,11 +92,9 @@ describe("giao diện tự làm: khung chung (UI-05 / UI-09)", () => {
       expect(manifest(REPO_TU_LAM).ma[ma]).toEqual(e);
     },
   );
-  it("CHƯA vào game: CSS / mã client không trỏ tới hình này, script không ghi vào tài sản của game, giữ mã khác của manifest", () => {
+  it("script TRANG DUYỆT không ghi vào tài sản của game (chỉ `gen-assets.mjs` ghi), giữ mã khác của manifest", () => {
     for (const f of [SCRIPT, UI])
       expect(fs.readFileSync(f, "utf-8")).not.toMatch(/client\/public|public\/assets/);
-    for (const f of ["style.css", "gd-tulam.css", "ui.ts", "status-badges.ts"])
-      expect(fs.readFileSync(path.join(SRC, f), "utf-8")).not.toMatch(/UI-0[59]|cursor:\s*url/);
     const d = fs.mkdtempSync(path.join(os.tmpdir(), "tg-ui-c-"));
     try {
       fs.writeFileSync(

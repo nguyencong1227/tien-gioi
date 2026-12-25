@@ -216,6 +216,36 @@ try {
       ),
       `mỗi ô có role=img và nhãn đọc "tên: tác dụng, còn N giây" (${c0[0].aria})`,
     );
+    // Hình huy hiệu (UI-09, #2840): phần tử giả `::before` là khung 20x20 cắt từ dải `assets/status/huy-hieu.png` theo `--st-i`; dải tải được và đủ 32 khung; hình KHÔNG làm đổi chữ
+    const hinh = JSON.parse(
+      await evalJs(`(async () => {
+        const out = [...document.querySelectorAll('#hud-status .st-badge')].map((c) => {
+          const b = getComputedStyle(c, '::before');
+          return { id: c.dataset.status, w: b.width, h: b.height, img: b.backgroundImage, x: b.backgroundPositionX, rep: b.backgroundRepeat, i: c.style.getPropertyValue('--st-i') };
+        });
+        const url = ((out[0] && out[0].img.match(/url\\("?([^")]+)"?\\)/)) || [])[1] || '';
+        const dim = await new Promise((ok) => { const im = new Image(); im.onload = () => ok([im.naturalWidth, im.naturalHeight]); im.onerror = () => ok([0, 0]); im.src = url; });
+        return JSON.stringify({ out, url, dim });
+      })()`),
+    );
+    const CHI_SO = { burn: 0, stun: 5, haste: 7 }; // chỉ số trong STATUSES
+    check(
+      hinh.out.length === 3 &&
+        hinh.out.every(
+          (o) =>
+            o.w === "20px" &&
+            o.h === "20px" &&
+            o.rep === "no-repeat" &&
+            o.i === String(CHI_SO[o.id]) &&
+            o.x === `${-20 * CHI_SO[o.id]}px` &&
+            /\/assets\/status\/huy-hieu\.png/.test(o.img),
+        ),
+      `mỗi ô có hình 20x20 cắt đúng khung của trạng thái (${hinh.out.map((o) => `${o.id}: --st-i ${o.i}, x ${o.x}`).join(" | ")})`,
+    );
+    check(
+      hinh.dim[0] === 32 * 20 && hinh.dim[1] === 20,
+      `dải huy hiệu tải được, đủ 32 khung 20x20 (${hinh.dim.join("x")})`,
+    );
     check(
       b0.hudH > base.hudH,
       `HUD cao thêm ${(b0.hudH - base.hudH).toFixed(0)} px để chứa hàng ô`,

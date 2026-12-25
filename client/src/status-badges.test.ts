@@ -185,6 +185,9 @@ describe("status-badges: StatusBadgesDom", () => {
     expect(burn.vars["--st-fg"]).toBe(BADGE_COLORS.harmful.fg);
     expect(haste.className).toBe("st-badge helpful");
     expect(haste.vars["--st-bg"]).toBe(BADGE_COLORS.helpful.bg);
+    // chỉ số khung hình (UI-09): CSS cắt dải huy hiệu theo `--st-i` = chỉ số trong STATUSES (bỏng 0, tăng tốc 7)
+    expect(burn.vars["--st-i"]).toBe("0");
+    expect(haste.vars["--st-i"]).toBe("7");
   });
 
   it("chỉ dựng lại khi dấu hiệu đổi: gọi mỗi khung với cùng danh sách không đụng DOM", () => {

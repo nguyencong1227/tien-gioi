@@ -822,14 +822,28 @@ body:has(#login:not([hidden])) {
 }
 .st-badge {
   flex: none;
-  padding: 1px 7px;
-  border-radius: 10px;
+  /* hình huy hiệu 20x20 đứng trước chữ (UI-09, người dùng duyệt 25/12/2026, mục 102.2): inline-flex để hình và chữ canh giữa nhau */
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 7px 0 1px;
+  border-radius: 11px;
   border: 1px solid var(--st-border, #888);
   background: var(--st-bg, #222);
   color: var(--st-fg, #fff);
   font-size: var(--fs-11);
   line-height: 1.5;
   white-space: nowrap;
+}
+/* Hình cắt từ dải ngang 32 khung (`--st-i` = chỉ số trong STATUSES); thiếu tệp thì ô vẫn đủ chữ. Phần tử giả nên không vào cây trợ năng. */
+.st-badge::before {
+  content: "";
+  flex: none;
+  width: 20px;
+  height: 20px;
+  background: url("/assets/status/huy-hieu.png") calc(var(--st-i, 0) * -20px) 0 / auto 20px
+    no-repeat;
+  image-rendering: pixelated;
 }
 .st-badge.urgent {
   animation: st-badge-blink 0.7s steps(2, jump-none) infinite;
