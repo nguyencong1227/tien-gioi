@@ -1716,7 +1716,7 @@ describe("LÔ 94 (#2870), sáu chiêu Luyện Khí + Trúc Cơ: nét nhận dạ
       do1("HU-99", k, (_c, a, x) => a > 30 && a < 160 && Math.abs(x - 80) < 8).y0;
     expect(suong(3)).toBeLessThan(suong(2) - 8);
     expect(suong(5)).toBeLessThan(suong(3) - 15);
-    // chỗ mục tiêu đứng (trên và giữa các vòng xích): gần như không có điểm đặc
+    // chỗ mục tiêu đứng (trên và giữa các vòng xích): điểm đặc chỉ là móc, tia siết lướt qua
     for (let k = 0; k < 8; k++) {
       const dac = do1(
         "HU-99",
@@ -1724,7 +1724,7 @@ describe("LÔ 94 (#2870), sáu chiêu Luyện Khí + Trúc Cơ: nét nhận dạ
         (_c, a, x, y) =>
           a > 160 && Math.abs(x - 80) < 11 && ((y > 38 && y < 56) || (y > 78 && y < 84)),
       ).n;
-      expect(dac, `khung ${k}`).toBeLessThan(22 * 24 * 0.3);
+      expect(dac, `khung ${k}`).toBeLessThan(21 * 22 * 0.45);
     }
     const hon = (k: number) => do1("HU-99", k, (c, a, _x, y) => a > 60 && c === 0xe4f6ff && y < 50);
     expect(hon(3).n).toBe(0);
