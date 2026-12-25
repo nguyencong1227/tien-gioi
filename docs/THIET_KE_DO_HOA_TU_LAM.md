@@ -76,6 +76,13 @@ Từ mục 82 (Dev I tắt) quái mới do D / E / G thêm KHÔNG có hình riê
 - Chưa làm: bảng cáo thị (đồ vật) và các NPC chưa có hình tự làm được duyệt (vd `an_gia_van_mong`, `an_gia_ho_dan`, `vo_nhai`).
 - Dự kiến nếu đưa vào game (bỏ khung lặp): đợt một 78 khung = 0,50 MiB RGBA; cả hai đợt 240 khung = 1,60 MiB, khoảng 410 hàng ở atlas rộng 1024 (đang cao 1328, trần 2048). Bậc Vừa 51,4 -> khoảng 53,0 / 80 MB. Tổng mười chín dải PNG khoảng 42 KB. Đây là số tính từ dải, chưa đóng gói thử.
 
+### Hiệu ứng riêng cho chiêu TRÙM (#2894, mục 100.4): mã `CT-xx`
+
+- Mỗi chiêu một hàm vẽ ở `client/scripts/hieu-ung/ct-<nhóm trùm>.mjs`, gom ở `ct.mjs`, sinh thẻ bằng `node client/scripts/hieu-ung/gen-ct.mjs --tu-lam`; test `client/src/ct-rieng.test.ts`. Chỉ lên trang duyệt, game chưa đọc.
+- Vẽ 1:1 với tầm thật của `shape` (`shared/src/bosses.ts`), không điểm nào ra ngoài vùng trúng; hình là lúc đòn NỔ, vẽ sau khi vùng báo trước đầy nên không che báo đòn. Trần mỗi chiêu 1,0 MB giải nén (chiêu người chơi 0,8 MB).
+- `neo`: chỗ trùm đứng (nón, lao), tâm vùng (vũng) hoặc chỗ quái con chui ra (gọi quái). `bam: true` = hình đi theo trùm lúc lao. `pha.lap` = đoạn khung lặp suốt thời gian vũng tồn tại.
+- Lô 1: CT-01..04 Xích Mãng, CT-05..06 Thanh Xà.
+
 ## 6. Gợi ý cách vẽ bằng mã (I tự chọn, đây không phải bắt buộc)
 
 - Pixel art định nghĩa bằng **lưới ký tự + bảng màu** (một ký tự = một màu trong bảng) rồi script dựng thành PNG / khung atlas: dễ sửa, tất định, diff đọc được.

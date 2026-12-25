@@ -361,6 +361,96 @@
         }
       ]
     },
+    "CT-01": {
+      "doi_tuong": "Xích Mãng: Quất đuôi (cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-01/T.png",
+          "chu_thich": "Xích Mãng: Quất đuôi (cone): VẼ RIÊNG: đuôi vảy đỏ khổng lồ quật nửa vòng, chót đuôi cày đất thành rãnh nứt, vảy vàng bắn tung",
+          "co_goc": [156, 262],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-02": {
+      "doi_tuong": "Xích Mãng: Phun độc bủa vũng (pool)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-02/T.png",
+          "chu_thich": "Xích Mãng: Phun độc bủa vũng (pool): VẼ RIÊNG: hai giọt nọc hình nanh cắm xuống, vũng độc trào từ hai lỗ nanh, sủi bọt, hơi độc uốn như rắn",
+          "co_goc": [144, 144],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-03": {
+      "doi_tuong": "Xích Mãng: Cuộn mình lao tới (charge)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-03/T.png",
+          "chu_thich": "Xích Mãng: Cuộn mình lao tới (charge): VẼ RIÊNG: thân cuộn thành bánh xe vảy lăn ầm ầm, ủi đất thành hai luống, cuối đường vảy vàng nổ tung",
+          "co_goc": [158, 92],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-04": {
+      "doi_tuong": "Xích Mãng: Gọi rắn con (summon)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-04/T.png",
+          "chu_thich": "Xích Mãng: Gọi rắn con (summon): VẼ RIÊNG: đất nứt thành ổ, trứng rắn đội đất trồi lên, nứt sáng rồi bật vỏ (hiện ở chỗ từng rắn con chui ra)",
+          "co_goc": [84, 84],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-05": {
+      "doi_tuong": "Thanh Xà: Quật đuôi (cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-05/T.png",
+          "chu_thich": "Thanh Xà: Quật đuôi (cone): VẼ RIÊNG: đuôi mảnh như roi trúc vụt ngược từ dưới lên, ba vầng lưỡi liềm lục so le, lá trúc và cỏ đứt bay",
+          "co_goc": [146, 246],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-06": {
+      "doi_tuong": "Thanh Xà: Xà xung lao tới (charge)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-06/T.png",
+          "chu_thich": "Thanh Xà: Xà xung lao tới (charge): VẼ RIÊNG: đầu rắn lục bằng khí há nanh phóng thẳng, thân uốn sóng phía sau, cuối đường hai nanh cắn phập",
+          "co_goc": [156, 84],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "DA-01": {
       "doi_tuong": "Tảng đá — Lạc Hà Trấn",
       "hien_tai": {
