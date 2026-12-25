@@ -674,18 +674,15 @@ try {
   await waitUntilTrue(async () => (await real()).every(dung), 30000, 100);
   for (const r of await real()) check(dung(r), `${r.k}: vẽ bằng gói thật (${r.tex} / ${r.fr})`);
   await startLog(`r-${kinds[0]}`);
-  // Đòn đánh dài `số khung x ms` THEO GIỜ GAME (~0,5 s), mà giờ game của Phaser chạy theo delta ĐÃ KẸP của khung: khung chậm thì 10 s TƯỜNG chưa chắc đủ. Nên chờ THEO GIỜ GAME: đã thấy khung attack,
-  // hoặc giờ game đã trôi quá 2 s (gấp ~4 lần đòn) mà vẫn không thấy thì mới kết luận hỏng; hạn tường 120 s chỉ để không treo. (Nguyên nhân gốc của lần đỏ ngẫu nhiên 25/12 là điều kiện sẵn sàng của
-  // `openReal`, xem chú thích ở đó, không phải thời gian.)
-  const t0 = await evalJs(
-    `(() => { const sc = window.__scene, e = sc.monsters.get('r-${kinds[0]}'); const t = sc.time.now; sc.onFx({ kind: 'mslash', by: 'r-${kinds[0]}', x: e.root.x, y: e.root.y, angle: 0 }); return t; })()`,
-  );
-  await waitUntilTrue(
-    async () => (await seen("attack")) || (await evalJs("window.__scene.time.now")) - t0 >= 2000,
-    120000,
-    50,
-  );
-  check(await seen("attack"), `${kinds[0]}: tin mslash ra khung attack của gói thật`);
+  // đòn thật chỉ 450 ms: trang đứng hình lâu hơn thế thì lỡ cả đòn, nên đánh lại tối đa 4 lần
+  let danh = false;
+  for (let k = 0; k < 4 && !danh; k++) {
+    await evalJs(
+      `(() => { const sc = window.__scene, e = sc.monsters.get('r-${kinds[0]}'); sc.onFx({ kind: 'mslash', by: 'r-${kinds[0]}', x: e.root.x, y: e.root.y, angle: 0 }); return 1; })()`,
+    );
+    danh = await waitUntilTrue(() => seen("attack"), 3000, 20);
+  }
+  check(danh, `${kinds[0]}: tin mslash ra khung attack của gói thật`);
   check(pageErrors === 0, `0 lỗi trang với gói thật (${pageErrors})`);
   await send("Page.navigate", { url: "about:blank" });
   xinGoiThat = 0;
