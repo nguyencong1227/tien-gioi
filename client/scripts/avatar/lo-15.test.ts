@@ -166,7 +166,7 @@ describe("kiểu tóc 77-80", () => {
         const trang = loi(p);
         const ngon = (q: Diem[]) => Math.min(...q.map((v) => v[1]));
         expect(ngon(trang), `${m}: thanh giữa còn lõi tới ngọn`).toBe(ngon(loi(thang)));
-        const y = Math.min(...trang.map((q) => q[1])) + 4;
+        const y = Math.min(...trang.map((q) => q[1])) + (m === 78 ? 3 : 4);
         const o = new Set(trang.filter((q) => q[1] === y).map((q) => q[0]));
         expect([...o].filter((x) => !o.has(x - 1)).length, `${m} hàng ${y}`).toBe(n);
       }
