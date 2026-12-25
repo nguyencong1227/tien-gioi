@@ -351,7 +351,12 @@ async function main() {
       `lớp vật thể bền giữ MỘT bẫy của mình ngay khi nhận tin (${JSON.stringify(trap.persist)})`,
     );
     must(trapPersist!.armed === false, "bẫy mới đặt CHƯA kích hoạt (armMs 600 ms)");
-    await sleep(900);
+    // Chờ THEO ĐIỀU KIỆN (không sleep cố định — chờ cố định làm đỏ nightly #2822): poll tới khi vật thể bẫy `armed`
+    await T.waitFor(
+      `window.__scene.persists.snapshot(window.__scene.time.now).some((p) => p.kind === "trap" && p.mine && p.armed === true)`,
+      "qua armMs thì bẫy KÍCH HOẠT (armed)",
+      6000,
+    );
     const armed = (await persistsNow())[0];
     must(
       !!armed && armed.armed === true,

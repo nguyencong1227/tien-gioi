@@ -595,7 +595,7 @@ export const SKILLS_KHAC: readonly SkillDef[] = [
   {
     // CT9 lát 2 (G, #1054): Băng DẠNG MỚI. Nguồn Vạn Kiếp `han_thi_chuong` (cg3 pc5, dang cong, chill 2 lượt, nap4) — chiêu "Hàn Thi Tỏa Mạch":
     // kinh mạch đông lại, hàn khí lan dần → vai TRỌNG TÂM VÙNG băng (zone) làm chậm, khác biệt với các chiêu Băng bắn/trap đã có.
-    // Chuyển nguồn (mục 8): cg3 -> reqRealm 4 (Kim Đan); pc5 -> grade 2 / rarity 3; uy 0,99 -> mult khởi điểm; hoi 1 -> cd; chill giữ.
+    // Chuyển nguồn (mục 8): cg3 -> reqRealm 4 (Nguyên Anh); pc5 -> grade 2 / rarity 3; uy 0,99 -> mult khởi điểm; hoi 1 -> cd; chill giữ.
     // Số là SỐ KHỞI ĐIỂM, chốt bằng `skills-dps.test.ts` + `can-bang` (vùng: single trúng ~1 nhịp, DPS đo thật).
     id: "han_thi_chuong",
     name: "Hàn Thi Tỏa Mạch",
