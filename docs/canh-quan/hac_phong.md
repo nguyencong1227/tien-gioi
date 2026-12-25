@@ -47,7 +47,7 @@
 | `hac_phong.tham.co_bai_cat` | Cỏ thưa bãi cát | co | 2: vàng xám, xám bạc | vua | cat | 2 | Túm cỏ thưa mọc rải trên bãi cát quanh hồ: khác hẳn cỏ gió rạp trên đất, màu nhạt hơn. |
 | `hac_phong.tham.xuong_thu_cu` | Xương thú cũ | khac | 2: trắng ngà, xám ố | hiem | ngoai_tran | 3 | Sọ sói và lồng sườn nửa vùi trong cỏ: nhắc quanh đây có sói và mãng, chỉ ở ngoài trấn và rất hiếm. |
 | `hac_phong.tham.cuc_chuong_gio` | Cúc tro chuông gió | hoa | 4: cúc trắng, cúc tím, chuông tím, chuông lam | vua | co | 2 | Cúc nhỏ và cành hoa chuông màu lạnh mọc từng đám ở bãi trống: giữ cốc xám nhưng không trơ. |
-| `hac_phong.tham.co_bong_tro` | Cỏ bông hoa li ti | co | 3: cỏ bông vàng, hoa trắng, hoa đỏ | vua | co | 2 | Khóm cỏ khô trổ bông bạc xen hoa li ti sát đất như tàn tro rơi: lấp chỗ thưa giữa các đám cúc. |
+| `hac_phong.tham.co_bong_tro` | Cỏ bông hoa li ti | co | 3: cỏ bông vàng, hoa trắng, hoa đỏ | hiem | co | 2 | Khóm cỏ khô trổ bông bạc xen hoa li ti sát đất như tàn tro rơi: lấp chỗ thưa giữa các đám cúc. |
 
 ## Cảnh
 | id | Tên | Loại | Chân | Cao | Chặn | Mật độ | Mọc ở | Ưu tiên | Ghi chú |
@@ -55,8 +55,8 @@
 | `hac_phong.canh.da_den_nut` | Đá đen nứt | da_tang | 1x1 | 1 | co | day | co | 1 | Tảng đá đen thấp nứt dọc, mặt thô: loại đá nền của cả cốc, màu sẫm hơn đá Lạc Hà. |
 | `hac_phong.canh.da_gio_mon` | Đá gió mòn | da_tang | 1x1 | 1 | co | vua | co | 1 | Tảng đá xám tròn cạnh vì gió mài, mặt nhẵn có vệt trắng: dễ phân biệt với đá nứt. |
 | `hac_phong.canh.da_cuoi_sam` | Đá cuội sẫm | da_tang | 1x1 | 1 | co | vua | co | 1 | Cụm đá nhỏ xếp dày, màu sẫm đồng đều: chữ ký thứ ba để đá không lặp quá hai tảng liền. |
-| `hac_phong.canh.da_tang_lon` | Đá tảng lớn | da_tang | 2x2 | 2 | co | hiem | co | 1 | Khối đá đen cao ngang người gồm hai tảng chồng lên nhau: điểm nhấn hiếm ở chỗ có đám đá bốn ô liền nhau. |
-| `hac_phong.canh.da_dai_chan_coc` | Đá dài chân cốc | da_tang | 2x1 | 1 | co | day | co | 1 | Mấy tảng đá đen nằm nối nhau, có tảng bị gió mài thành lằn ngang: nối các ô đá thành dải thay vì hàng tảng rời. |
+| `hac_phong.canh.da_tang_lon` | Đá tảng lớn | da_tang | 2x2 | 2 | co | day | co | 1 | Khối đá đen cao ngang người gồm hai tảng chồng lên nhau: điểm nhấn hiếm ở chỗ có đám đá bốn ô liền nhau. |
+| `hac_phong.canh.da_dai_chan_coc` | Đá dài chân cốc | da_tang | 2x1 | 1 | co | hiem | co | 1 | Mấy tảng đá đen nằm nối nhau, có tảng bị gió mài thành lằn ngang: xen thưa giữa các tảng tròn, nhiều quá thì bãi đá thành bậc thang. |
 | `hac_phong.canh.da_dung_don_gio` | Đá dựng đón gió | da_tang | 1x2 | 2 | co | vua | co | 1 | Phiến đá đen dựng đứng nứt dọc, chân có hai hòn nhỏ: điểm cao giữa bãi đá thấp. |
 | `hac_phong.canh.bia_mon_gio` | Bia đá mòn gió | bia | 1x1 | 2 | khong | vua | bo_duong | 2 | Bia đá thấp mòn lõm vì gió, mặt không còn nhìn ra nét chữ: đứng lẻ ven đường đất. Lòng Thanh Lộ Trạm chỉ có 80 ô đá lát và đã kín chỗ NPC nên không đặt ở đó. |
 | `hac_phong.canh.den_da_tram` | Đèn đá trạm | den_da | 1x1 | 2 | khong | day | moi_noi, trong_tran | 2 | Cột đèn đá thấp, ánh vàng ấm duy nhất giữa cảnh xám: đặt dọc lối lát đá trong Thanh Lộ Trạm. |

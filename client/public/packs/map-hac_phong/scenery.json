@@ -1725,7 +1725,7 @@
         "hac_phong_tham_co_bong_tro_7",
         "hac_phong_tham_co_bong_tro_8"
       ],
-      "density": "vua",
+      "density": "hiem",
       "grows": [
         "co"
       ],
@@ -1800,7 +1800,7 @@
         "hac_phong_canh_da_tang_lon_1",
         "hac_phong_canh_da_tang_lon_2"
       ],
-      "density": "hiem",
+      "density": "day",
       "grows": [
         "co"
       ],
@@ -1818,7 +1818,7 @@
         "hac_phong_canh_da_dai_chan_coc_1",
         "hac_phong_canh_da_dai_chan_coc_2"
       ],
-      "density": "day",
+      "density": "hiem",
       "grows": [
         "co"
       ],
