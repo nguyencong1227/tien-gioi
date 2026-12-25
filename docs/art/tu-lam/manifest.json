@@ -1246,6 +1246,516 @@
         }
       ]
     },
+    "CT-60": {
+      "doi_tuong": "Hạt Hoàng Thủ Lăng: Độc Vĩ Châm (cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-60/T.png",
+          "chu_thich": "Hạt Hoàng Thủ Lăng: Độc Vĩ Châm (cone): VẼ RIÊNG: chín kim hắc diệu thạch bắn xoè như nan quạt, cắm thành vành cung, chỉ nọc giăng nối rồi cùng vỡ",
+          "co_goc": [154, 262],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-61": {
+      "doi_tuong": "Hạt Hoàng Thủ Lăng: Phong Lăng Độc Vực (ring)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-61/T.png",
+          "chu_thich": "Hạt Hoàng Thủ Lăng: Phong Lăng Độc Vực (ring): VẼ RIÊNG: mười tám bia mộ trồi thành hai vòng, gió cát trộn nọc xoáy len giữa hai hàng bia (vẽ nửa cỡ)",
+          "co_goc": [258, 258],
+          "so_khung": 5,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-62": {
+      "doi_tuong": "Hạt Hoàng Thủ Lăng: Hoàng Sa Phong Bạo (pull)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-62/T.png",
+          "chu_thich": "Hạt Hoàng Thủ Lăng: Hoàng Sa Phong Bạo (pull): VẼ RIÊNG: áo quan vàng bật nắp, năm cánh bão cát cuốn vàng tuỳ táng vào lòng rồi nọc phụt lên (vẽ nửa cỡ)",
+          "co_goc": [222, 222],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-63": {
+      "doi_tuong": "Hạt Hoàng Thủ Lăng: Sa Giáp Hộ Thân (buff)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-63/T.png",
+          "chu_thich": "Hạt Hoàng Thủ Lăng: Sa Giáp Hộ Thân (buff): VẼ RIÊNG: hai dải đốt giáp cát mọc từ đất hai bên thân, chụm ngọn trên đầu thành vòm nhọn, đốt trôi dần lên, mép đốt viền vàng",
+          "co_goc": [116, 116],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-64": {
+      "doi_tuong": "Cổ Chiến Khôi Tướng: Cổ Chiến Trảm (cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-64/T.png",
+          "chu_thich": "Cổ Chiến Khôi Tướng: Cổ Chiến Trảm (cone): VẼ RIÊNG: một thanh đại đao đồng cán dài quét từ trên xuống, vệt lửa rèn theo lưỡi, đất bị xẻ rãnh cong",
+          "co_goc": [154, 262],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-65": {
+      "doi_tuong": "Cổ Chiến Khôi Tướng: Phá Quân Kích (charge)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-65/T.png",
+          "chu_thich": "Cổ Chiến Khôi Tướng: Phá Quân Kích (charge): VẼ RIÊNG: phương thiên kích đồng khổng lồ lao trước, hai dải lửa rèn kéo sau hai lưỡi nguyệt, sóng xung kích gấp thành mũi tên",
+          "co_goc": [212, 92],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-66": {
+      "doi_tuong": "Cổ Chiến Khôi Tướng: Liên Quân Trận (line)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-66/T.png",
+          "chu_thich": "Cổ Chiến Khôi Tướng: Liên Quân Trận (line): VẼ RIÊNG: hai hàng khiên đồng dựng dọc hai mép đường, từng đợt giáo từ khe khiên đâm chéo rồi rút, chạy dần tới cuối (vẽ nửa cỡ)",
+          "co_goc": [232, 60],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-67": {
+      "doi_tuong": "Đoạn Thiên Chiến Hồn: Âm Sát Trảm (cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-67/T.png",
+          "chu_thich": "Đoạn Thiên Chiến Hồn: Âm Sát Trảm (cone): VẼ RIÊNG: ba lưỡi trăng khuyết đen viền tím phóng nối nhau, càng xa càng rộng, hồn hoả cháy ngược sau lưỡi",
+          "co_goc": [154, 262],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-68": {
+      "doi_tuong": "Đoạn Thiên Chiến Hồn: Chiến Kỳ Quyển Vân (ring)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-68/T.png",
+          "chu_thich": "Đoạn Thiên Chiến Hồn: Chiến Kỳ Quyển Vân (ring): VẼ RIÊNG: sáu cờ trận rách cắm thành vòng, sét chạy từ ngọn cờ này sang ngọn kia, mây giông cuộn (vẽ nửa cỡ)",
+          "co_goc": [232, 232],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-69": {
+      "doi_tuong": "Đoạn Thiên Chiến Hồn: Đoạn Thiên Nhất Kích (charge)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-69/T.png",
+          "chu_thich": "Đoạn Thiên Chiến Hồn: Đoạn Thiên Nhất Kích (charge): VẼ RIÊNG: cự kiếm gãy nằm ngang ủi thẳng tới trước, sau lưng là năm rãnh đất và hồn hoả",
+          "co_goc": [206, 92],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-70": {
+      "doi_tuong": "Đoạn Thiên Chiến Hồn: U Minh Trấn Hồn (circleAt)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-70/T.png",
+          "chu_thich": "Đoạn Thiên Chiến Hồn: U Minh Trấn Hồn (circleAt): VẼ RIÊNG: chuông âm mờ bóng úp xuống quanh trùm rồi ngân, mỗi tiếng một vành sóng nhấc hồn hoả lên",
+          "co_goc": [204, 204],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-71": {
+      "doi_tuong": "Vạn Kiếm Oán Hồn: Kiếm Khí Tung Hoành (line)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-71/T.png",
+          "chu_thich": "Vạn Kiếm Oán Hồn: Kiếm Khí Tung Hoành (line): VẼ RIÊNG: hai vệt kiếm khí dọc chạy hết đường, rồi các nhát ngang chém nối tiếp cắt đường thành bàn cờ (vẽ nửa cỡ)",
+          "co_goc": [250, 56],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-72": {
+      "doi_tuong": "Vạn Kiếm Oán Hồn: Vạn Kiếm Quy Tông (ring)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-72/T.png",
+          "chu_thich": "Vạn Kiếm Oán Hồn: Vạn Kiếm Quy Tông (ring): VẼ RIÊNG: hai vòng kiếm cổ chĩa mũi vào trong cùng lao về cắm sát nhau, kiếm khí dội ngược ra (vẽ nửa cỡ)",
+          "co_goc": [232, 232],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-73": {
+      "doi_tuong": "Vạn Kiếm Oán Hồn: Oán Niệm Triền Thân (pool)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-73/T.png",
+          "chu_thich": "Vạn Kiếm Oán Hồn: Oán Niệm Triền Thân (pool): VẼ RIÊNG: vũng sương lạnh, gương mặt oán hờn há miệng giữa vũng, tóc oán niệm toả ra quấn lượn",
+          "co_goc": [140, 140],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-74": {
+      "doi_tuong": "Vạn Kiếm Oán Hồn: Vạn Kiếm Tàng Hồn (buff)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-74/T.png",
+          "chu_thich": "Vạn Kiếm Oán Hồn: Vạn Kiếm Tàng Hồn (buff): VẼ RIÊNG: bảy kiếm cổ dựng mũi xuống đất vây thân, nhấp nhô so le, tơ hồn nối chuôi kiếm thành vòng",
+          "co_goc": [116, 116],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-75": {
+      "doi_tuong": "Ngũ Tổ Tàn Trận: Cổ Chiến Trảm (cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-75/T.png",
+          "chu_thich": "Ngũ Tổ Tàn Trận: Cổ Chiến Trảm (cone): VẼ RIÊNG: năm món binh khí tổ sư (côn, đao, chuỳ, kiếm, xoa) lần lượt bổ xuống từ trên xuống dưới, mỗi món một màu",
+          "co_goc": [154, 262],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-76": {
+      "doi_tuong": "Ngũ Tổ Tàn Trận: Liên Quân Trận (line)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-76/T.png",
+          "chu_thich": "Ngũ Tổ Tàn Trận: Liên Quân Trận (line): VẼ RIÊNG: ba hàng tượng binh gốm xông ra chúc giáo chạy hết đường rồi vỡ thành mảnh gốm (vẽ nửa cỡ)",
+          "co_goc": [252, 62],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-77": {
+      "doi_tuong": "Ngũ Tổ Tàn Trận: Ngũ Lôi (rain)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-77/T.png",
+          "chu_thich": "Ngũ Tổ Tàn Trận: Ngũ Lôi (rain): VẼ RIÊNG: năm mặt trống sấm quanh vành, sét nối thành sao năm cánh rồi giáng một cột vào tâm (hình của một vòng)",
+          "co_goc": [114, 114],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-78": {
+      "doi_tuong": "Ngũ Tổ Tàn Trận: Ngũ Hành Phong Ấn (ring)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-78/T.png",
+          "chu_thich": "Ngũ Tổ Tàn Trận: Ngũ Hành Phong Ấn (ring): VẼ RIÊNG: vành ấn vàng khắc vạch, năm ấn ngũ hành sáng lần lượt, dải tương sinh nối vòng rồi khoá (vẽ nửa cỡ)",
+          "co_goc": [258, 258],
+          "so_khung": 5,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-79": {
+      "doi_tuong": "Ngũ Tổ Tàn Trận: Thần Giáp Ngũ Tổ (buff)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-79/T.png",
+          "chu_thich": "Ngũ Tổ Tàn Trận: Thần Giáp Ngũ Tổ (buff): VẼ RIÊNG: năm mảnh cổ giáp vàng (mũ trụ, hai vai, hai chân) bay vào quanh thân, tia vàng nối các mảnh",
+          "co_goc": [120, 120],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-80": {
+      "doi_tuong": "Tàn Bằng Lão Tổ: Phủ Điểu (charge)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-80/T.png",
+          "chu_thich": "Tàn Bằng Lão Tổ: Phủ Điểu (charge): VẼ RIÊNG: ba móng băng bổ tới trước, hai cánh lông vũ xếp chéo quét sau lưng như chim bằng bổ nhào",
+          "co_goc": [216, 102],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-81": {
+      "doi_tuong": "Tàn Bằng Lão Tổ: Băng Tuyết Vũ (rain)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-81/T.png",
+          "chu_thich": "Tàn Bằng Lão Tổ: Băng Tuyết Vũ (rain): VẼ RIÊNG: một chiếc lông vũ băng xoay rơi cắm thẳng xuống tâm, băng nở tám cánh dưới chân lông (hình của một vòng)",
+          "co_goc": [114, 114],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-82": {
+      "doi_tuong": "Tàn Bằng Lão Tổ: Băng Phong Nhận (line)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-82/T.png",
+          "chu_thich": "Tàn Bằng Lão Tổ: Băng Phong Nhận (line): VẼ RIÊNG: ba luân đao gió băng xoay tít lăn nối nhau dọc đường, hai mép mọc răng băng (vẽ nửa cỡ)",
+          "co_goc": [252, 56],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-83": {
+      "doi_tuong": "Tàn Bằng Lão Tổ: Hàn Vũ Tiễn (line)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-83/T.png",
+          "chu_thich": "Tàn Bằng Lão Tổ: Hàn Vũ Tiễn (line): VẼ RIÊNG: một mũi tên lông vũ khổng lồ bay hết đường, lông nhỏ cắm so le hai bên sau lưng nó (vẽ nửa cỡ)",
+          "co_goc": [284, 38],
+          "so_khung": 7,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-84": {
+      "doi_tuong": "Tàn Bằng Lão Tổ: Yêu Huyết Tái Sinh (heal)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-84/T.png",
+          "chu_thich": "Tàn Bằng Lão Tổ: Yêu Huyết Tái Sinh (heal): VẼ RIÊNG: lông vũ băng khép quanh thân thành quả trứng mờ, mạch yêu huyết đập trên vỏ rồi vỏ bung",
+          "co_goc": [116, 120],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-85": {
+      "doi_tuong": "Hổ Hoàng Tàn Hồn: Bạch Hổ Liệt Sát (cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-85/T.png",
+          "chu_thich": "Hổ Hoàng Tàn Hồn: Bạch Hổ Liệt Sát (cone): VẼ RIÊNG: vằn hổ trắng viền đen xé ra từng cặp đối xứng hai bên trục, lan từ gần tới xa, tàn lửa hồn bật theo",
+          "co_goc": [154, 262],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-86": {
+      "doi_tuong": "Hổ Hoàng Tàn Hồn: Minh Hỏa Phần Hồn (pool)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-86/T.png",
+          "chu_thich": "Hổ Hoàng Tàn Hồn: Minh Hỏa Phần Hồn (pool): VẼ RIÊNG: đất cháy đen nứt than hồng, sáu ngọn minh hoả xanh, trong mỗi ngọn một hồn hai hốc mắt",
+          "co_goc": [142, 142],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-87": {
+      "doi_tuong": "Hổ Hoàng Tàn Hồn: Hổ Uy Áp (circleAt)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-87/T.png",
+          "chu_thich": "Hổ Hoàng Tàn Hồn: Hổ Uy Áp (circleAt): VẼ RIÊNG: hai mắt hổ phách mở bừng hai bên trùm, vân mày vân má hiện ra, vành uy áp lan tới mép",
+          "co_goc": [202, 202],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-88": {
+      "doi_tuong": "Hổ Hoàng Tàn Hồn: Thôn Hồn Bổ Thân (heal)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-88/T.png",
+          "chu_thich": "Hổ Hoàng Tàn Hồn: Thôn Hồn Bổ Thân (heal): VẼ RIÊNG: sáu hồn hoả bị hút xoáy vào thân qua vành tám nanh, đuôi lửa kéo sau",
+          "co_goc": [120, 120],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-89": {
+      "doi_tuong": "Tàn hồn Yêu Hoàng: Yêu Hoàng Lâm Thế (cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-89/T.png",
+          "chu_thich": "Tàn hồn Yêu Hoàng: Yêu Hoàng Lâm Thế (cone): VẼ RIÊNG: thanh miện vàng cong quét ra xa, sau nó mười một chuỗi ngọc rủ lắc về phía trùm",
+          "co_goc": [170, 294],
+          "so_khung": 5,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-90": {
+      "doi_tuong": "Tàn hồn Yêu Hoàng: Thiên Môn Áp Đỉnh (ring)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-90/T.png",
+          "chu_thich": "Tàn hồn Yêu Hoàng: Thiên Môn Áp Đỉnh (ring): VẼ RIÊNG: bốn cổng trời từ trên cao ập xuống bốn phía, chạm đất thì dải sáng khoá bốn cổng (vẽ nửa cỡ)",
+          "co_goc": [290, 290],
+          "so_khung": 4,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-91": {
+      "doi_tuong": "Tàn hồn Yêu Hoàng: Hồn Hổ Hoàng (charge)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-91/T.png",
+          "chu_thich": "Tàn hồn Yêu Hoàng: Hồn Hổ Hoàng (charge): VẼ RIÊNG: hai vuốt hồn hổ chồm tới trước, hai sườn lửa vằn đen hai bên trùm, đuôi vằn quất phía sau",
+          "co_goc": [216, 102],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-92": {
+      "doi_tuong": "Tàn hồn Yêu Hoàng: Hồn Bằng Lão Tổ (rain)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-92/T.png",
+          "chu_thich": "Tàn hồn Yêu Hoàng: Hồn Bằng Lão Tổ (rain): VẼ RIÊNG: hồn chim bằng băng bổ xuống to dần, mỏ chạm tâm thì vỡ thành vành lông băng (hình của một vòng)",
+          "co_goc": [114, 114],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-93": {
+      "doi_tuong": "Tàn hồn Yêu Hoàng: Yêu Hoàng Tụ Hồn (heal)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-93/T.png",
+          "chu_thich": "Tàn hồn Yêu Hoàng: Yêu Hoàng Tụ Hồn (heal): VẼ RIÊNG: vương miện vàng treo trên đỉnh, các dải hồn từ vành đất uốn bay lên nạp vào miện",
+          "co_goc": [118, 120],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "DA-01": {
       "doi_tuong": "Tảng đá — Lạc Hà Trấn",
       "hien_tai": {
@@ -2758,6 +3268,15 @@
           "co_goc": [128, 132],
           "so_khung": 8,
           "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "bản cho game: bỏ người mẫu",
+          "anh": "HU-57/U.png",
+          "chu_thich": "Như bản T nhưng KHÔNG vẽ sẵn tay địch: cánh tay vảy sắt vươn ra, năm ngón khép như gọng kìm chụp vào quái thật, chốt khoá sập rồi giật về",
+          "co_goc": [128, 132],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
         }
       ]
     },
@@ -2836,6 +3355,15 @@
           "co_goc": [112, 164],
           "so_khung": 8,
           "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "bản cho game: bỏ người mẫu",
+          "anh": "HU-63/U.png",
+          "chu_thich": "Như bản T nhưng KHÔNG vẽ sẵn người bị trói (trong game quái thật đứng ở đó): tơ máu căng khắp quạt rồi cuốn thành kén, kén siết, tơ đứt",
+          "co_goc": [112, 164],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
         }
       ]
     },
@@ -2910,6 +3438,15 @@
           "co_goc": [112, 172],
           "so_khung": 8,
           "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "bản cho game: bỏ người mẫu",
+          "anh": "HU-68/U.png",
+          "chu_thich": "Như bản T nhưng KHÔNG vẽ sẵn cương thi và đống tro: chưởng đẩy ra, ba đường sấm mở quạt, lửa chạy theo đúng đường sấm, tàn tro bay",
+          "co_goc": [112, 172],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
         }
       ]
     },
@@ -3001,6 +3538,15 @@
           "co_goc": [112, 152],
           "so_khung": 8,
           "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "bản cho game: bỏ người mẫu",
+          "anh": "HU-75/U.png",
+          "chu_thich": "Như bản T nhưng KHÔNG vẽ sẵn thân người: chỉ còn mạng kinh mạch hiện lên trên quái thật, một chỉ điểm trúng, mạch đen dần từ ngực ra",
+          "co_goc": [112, 152],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
         }
       ]
     },
@@ -3040,6 +3586,15 @@
           "co_goc": [120, 156],
           "so_khung": 8,
           "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "bản cho game: bỏ người mẫu",
+          "anh": "HU-78/U.png",
+          "chu_thich": "Như bản T nhưng KHÔNG vẽ sẵn thân địch: đôi mắt mở, vòng thôi miên chụp tới, hồn bị rút từ chỗ quái thật đứng kéo dài vào mắt",
+          "co_goc": [120, 156],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
         }
       ]
     },
@@ -3118,6 +3673,15 @@
           "co_goc": [116, 144],
           "so_khung": 8,
           "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "bản cho game: bỏ người mẫu",
+          "anh": "HU-84/U.png",
+          "chu_thich": "Như bản T nhưng KHÔNG vẽ sẵn tà vật (trong game quái thật đứng ở đó): bàn tay trên toà sen bắn đốm lửa, lửa liếm quanh rồi khép dần vào trong",
+          "co_goc": [116, 144],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
         }
       ]
     },
@@ -3131,6 +3695,15 @@
           "co_goc": [116, 132],
           "so_khung": 8,
           "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "bản cho game: bỏ người mẫu",
+          "anh": "HU-85/U.png",
+          "chu_thich": "Như bản T nhưng KHÔNG vẽ sẵn người mặc giáp: chỉ còn tấm giáp vảy hiện lên trước quái thật, sợi mang đỏ khâu xuyên rồi giáp bung từng lá",
+          "co_goc": [116, 132],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
         }
       ]
     },
@@ -3823,6 +4396,282 @@
           "co_goc": [48, 16],
           "so_khung": 1,
           "ngay": "2026-12-06"
+        }
+      ]
+    },
+    "KN-01": {
+      "doi_tuong": "Khoảnh khắc: lên tầng",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KN-01/T.png",
+          "chu_thich": "Khoảnh khắc: lên tầng: hai dải chân khí xoắn ốc từ chân lên đỉnh đầu, vòng sáng đi lên cùng rồi nở thành bảy tia",
+          "co_goc": [72, 108],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 80,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KN-02": {
+      "doi_tuong": "Khoảnh khắc: đột phá thành công",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KN-02/T.png",
+          "chu_thich": "Khoảnh khắc: đột phá thành công: linh khí tụ về đan điền rồi bừng nổ, đài sen vàng nở dưới chân, vầng đạo sau đầu, hai cột sáng kẹp hai bên",
+          "co_goc": [120, 148],
+          "so_khung": 9,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 9,
+              "ms": 110,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KN-03": {
+      "doi_tuong": "Khoảnh khắc: đột phá thất bại",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KN-03/T.png",
+          "chu_thich": "Khoảnh khắc: đột phá thất bại: vầng đạo và đài sen vừa chớm thì ngả tím, nghịch khí đánh vào, vầng đạo vỡ sáu mảnh rơi, cánh sen rụng",
+          "co_goc": [104, 120],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 100,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KN-04": {
+      "doi_tuong": "Khoảnh khắc: hồn lìa xác",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KN-04/T.png",
+          "chu_thich": "Khoảnh khắc: hồn lìa xác: từ người nằm, bóng hồn áo dài tách ra bay lên, sợi hồn nối với xác căng ra rồi đứt",
+          "co_goc": [80, 116],
+          "so_khung": 9,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 9,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KN-05": {
+      "doi_tuong": "Khoảnh khắc: hồi sinh",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KN-05/T.png",
+          "chu_thich": "Khoảnh khắc: hồi sinh: giọt sinh khí ngọc bích rơi xuống chân, gợn ba vòng nước, tám chồi non mọc hai bên rồi hoá đốm sáng",
+          "co_goc": [92, 116],
+          "so_khung": 9,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 9,
+              "ms": 100,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KN-06": {
+      "doi_tuong": "Khoảnh khắc: đầu thai",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KN-06/T.png",
+          "chu_thich": "Khoảnh khắc: đầu thai: bánh xe luân hồi sáu nan sáu màu quay sau lưng rồi vỡ thành cánh hoa, người bước ra từ giữa",
+          "co_goc": [116, 124],
+          "so_khung": 9,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 9,
+              "ms": 110,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KN-07": {
+      "doi_tuong": "Khoảnh khắc: đi vào cổng",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KN-07/T.png",
+          "chu_thich": "Khoảnh khắc: đi vào cổng: tơ sáng dệt thành kén quanh người, kén khép dần thành một khe sáng đứng rồi chụm lại một điểm và tắt",
+          "co_goc": [84, 112],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 90,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KN-08": {
+      "doi_tuong": "Khoảnh khắc: bước ra khỏi cổng",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KN-08/T.png",
+          "chu_thich": "Khoảnh khắc: bước ra khỏi cổng: một khe sáng hé ra, hai vạt màn sáng vén sang hai bên, người bước ra, gợn sáng lan trước mũi chân",
+          "co_goc": [100, 114],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 90,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KN-09": {
+      "doi_tuong": "Khoảnh khắc: nhặt đồ hiếm (tím)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KN-09/T.png",
+          "chu_thich": "Khoảnh khắc: nhặt đồ hiếm (tím): viên tinh thạch tím bật khỏi mặt đất, lượn lên trên đầu, loé bốn cánh sao rồi rã thành bụi sáng",
+          "co_goc": [72, 104],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 80,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KN-10": {
+      "doi_tuong": "Khoảnh khắc: nhặt đồ hiếm (cam)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KN-10/T.png",
+          "chu_thich": "Khoảnh khắc: nhặt đồ hiếm (cam): bảo châu cam bay lên đỉnh đầu, sau lưng xoè quạt hào quang mười một tia, hai dải lụa vàng tung sang hai bên",
+          "co_goc": [108, 128],
+          "so_khung": 9,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 9,
+              "ms": 100,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KN-11": {
+      "doi_tuong": "Khoảnh khắc: nhận nhiệm vụ",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KN-11/T.png",
+          "chu_thich": "Khoảnh khắc: nhận nhiệm vụ: cuộn trục rơi xuống trên đầu, mở ngang, nét mực hiện dần, cuộn lại rồi bay vào ngực áo",
+          "co_goc": [64, 100],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 90,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KN-12": {
+      "doi_tuong": "Khoảnh khắc: trả nhiệm vụ",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KN-12/T.png",
+          "chu_thich": "Khoảnh khắc: trả nhiệm vụ: tờ trục treo đứng, ấn son đóng xuống để lại dấu đỏ có nét đánh dấu xong, tờ trục hoá sao vàng",
+          "co_goc": [64, 120],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 90,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
         }
       ]
     },
@@ -29782,47 +30631,462 @@
         }
       ]
     },
-    "TOC-45": {
-      "doi_tuong": "Kiểu tóc ưng dực phát (nam)",
+    "NV-23": {
+      "doi_tuong": "Di chuyển 8 hướng: nam (mẫu một bộ)",
       "nhom": "NV",
+      "hien_tai": {
+        "anh": "NV-23/hien-tai.png",
+        "chu_thich": "đang có: chỉ bốn hướng, đi chéo thì quay ngang",
+        "dong_tac": [
+          {
+            "ten": "Nam, đi, xuống",
+            "khung": 6,
+            "ms": 100,
+            "lap": true
+          },
+          {
+            "ten": "Nam, đi, chéo xuống phải",
+            "khung": 6,
+            "ms": 100,
+            "lap": true
+          },
+          {
+            "ten": "Nam, đi, phải",
+            "khung": 6,
+            "ms": 100,
+            "lap": true
+          },
+          {
+            "ten": "Nam, đi, chéo lên phải",
+            "khung": 6,
+            "ms": 100,
+            "lap": true
+          },
+          {
+            "ten": "Nam, đi, lên",
+            "khung": 6,
+            "ms": 100,
+            "lap": true
+          },
+          {
+            "ten": "Nam, đi, chéo lên trái",
+            "khung": 6,
+            "ms": 100,
+            "lap": true
+          },
+          {
+            "ten": "Nam, đi, trái",
+            "khung": 6,
+            "ms": 100,
+            "lap": true
+          },
+          {
+            "ten": "Nam, đi, chéo xuống trái",
+            "khung": 6,
+            "ms": 100,
+            "lap": true
+          }
+        ],
+        "co_goc": [48, 60],
+        "so_khung": 48
+      },
       "phuong_an": [
         {
           "chu": "T",
-          "ten": "tự làm v1",
-          "anh": "TOC-45/T.png",
-          "chu_thich": "tóc vuốt ngược, mỗi bên bốn lọn xếp tầng như lông cánh ưng chót vàng, đai trán vàng. Khung 40x52: đứng 4, đi phải 6, đi lên 6; màu tóc và dây đổi theo người chơi",
-          "co_goc": [40, 52],
-          "so_khung": 16,
+          "ten": "tám hướng",
+          "anh": "NV-23/T.png",
+          "chu_thich": "đi đủ tám hướng, bốn hướng chéo vẽ riêng góc 3/4 (trái lật từ phải); mẫu đạo bào + tóc 1",
+          "dong_tac": [
+            {
+              "ten": "Nam, đi, xuống",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Nam, đi, chéo xuống phải",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Nam, đi, phải",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Nam, đi, chéo lên phải",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Nam, đi, lên",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Nam, đi, chéo lên trái",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Nam, đi, trái",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Nam, đi, chéo xuống trái",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            }
+          ],
+          "co_goc": [48, 60],
+          "so_khung": 64,
           "ngay": "2026-12-25"
         }
       ]
     },
-    "TOC-46": {
-      "doi_tuong": "Kiểu tóc bình thiên miện (nam)",
+    "NV-24": {
+      "doi_tuong": "Di chuyển 8 hướng: nữ (mẫu một bộ)",
       "nhom": "NV",
+      "hien_tai": {
+        "anh": "NV-24/hien-tai.png",
+        "chu_thich": "đang có: chỉ bốn hướng, đi chéo thì quay ngang",
+        "dong_tac": [
+          {
+            "ten": "Nữ, đi, xuống",
+            "khung": 6,
+            "ms": 100,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, đi, chéo xuống phải",
+            "khung": 6,
+            "ms": 100,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, đi, phải",
+            "khung": 6,
+            "ms": 100,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, đi, chéo lên phải",
+            "khung": 6,
+            "ms": 100,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, đi, lên",
+            "khung": 6,
+            "ms": 100,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, đi, chéo lên trái",
+            "khung": 6,
+            "ms": 100,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, đi, trái",
+            "khung": 6,
+            "ms": 100,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, đi, chéo xuống trái",
+            "khung": 6,
+            "ms": 100,
+            "lap": true
+          }
+        ],
+        "co_goc": [48, 60],
+        "so_khung": 48
+      },
       "phuong_an": [
         {
           "chu": "T",
-          "ten": "tự làm v1",
-          "anh": "TOC-46/T.png",
-          "chu_thich": "miện ván phẳng trên quan thấp, chuỗi ngọc rủ trước và sau. Khung 40x52: đứng 4, đi phải 6, đi lên 6; màu tóc và dây đổi theo người chơi",
-          "co_goc": [40, 52],
-          "so_khung": 16,
+          "ten": "tám hướng",
+          "anh": "NV-24/T.png",
+          "chu_thich": "đi đủ tám hướng, bốn hướng chéo vẽ riêng góc 3/4 (trái lật từ phải); mẫu đạo bào + tóc 1",
+          "dong_tac": [
+            {
+              "ten": "Nữ, đi, xuống",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Nữ, đi, chéo xuống phải",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Nữ, đi, phải",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Nữ, đi, chéo lên phải",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Nữ, đi, lên",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Nữ, đi, chéo lên trái",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Nữ, đi, trái",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Nữ, đi, chéo xuống trái",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            }
+          ],
+          "co_goc": [48, 60],
+          "so_khung": 64,
           "ngay": "2026-12-25"
         }
       ]
     },
-    "TOC-47": {
-      "doi_tuong": "Kiểu tóc song loa kế (nữ)",
+    "NV-25": {
+      "doi_tuong": "Góc chéo: đứng thở và chạy (mẫu một bộ)",
       "nhom": "NV",
+      "hien_tai": {
+        "anh": "NV-25/hien-tai.png",
+        "chu_thich": "đang có: chỉ bốn hướng, đi chéo thì quay ngang",
+        "dong_tac": [
+          {
+            "ten": "Nam, đứng thở, chéo xuống phải",
+            "khung": 4,
+            "ms": 167,
+            "lap": true
+          },
+          {
+            "ten": "Nam, đứng thở, chéo lên phải",
+            "khung": 4,
+            "ms": 167,
+            "lap": true
+          },
+          {
+            "ten": "Nam, chạy, chéo xuống phải",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          },
+          {
+            "ten": "Nam, chạy, chéo lên phải",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, đứng thở, chéo xuống phải",
+            "khung": 4,
+            "ms": 167,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, đứng thở, chéo lên phải",
+            "khung": 4,
+            "ms": 167,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, chạy, chéo xuống phải",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, chạy, chéo lên phải",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          }
+        ],
+        "co_goc": [48, 60],
+        "so_khung": 40
+      },
       "phuong_an": [
         {
           "chu": "T",
-          "ten": "tự làm v1",
-          "anh": "TOC-47/T.png",
-          "chu_thich": "hai búi ốc hình nón vươn chéo hai bên, quấn vòng vàng. Khung 40x52: đứng 4, đi phải 6, đi lên 6; màu tóc và dây đổi theo người chơi",
-          "co_goc": [40, 52],
-          "so_khung": 16,
+          "ten": "tám hướng",
+          "anh": "NV-25/T.png",
+          "chu_thich": "hai góc chéo vẽ riêng: đứng thở rồi chạy, nam và nữ",
+          "dong_tac": [
+            {
+              "ten": "Nam, đứng thở, chéo xuống phải",
+              "khung": 8,
+              "ms": 170,
+              "lap": true
+            },
+            {
+              "ten": "Nam, đứng thở, chéo lên phải",
+              "khung": 8,
+              "ms": 170,
+              "lap": true
+            },
+            {
+              "ten": "Nam, chạy, chéo xuống phải",
+              "khung": 8,
+              "ms": 52,
+              "lap": true
+            },
+            {
+              "ten": "Nam, chạy, chéo lên phải",
+              "khung": 8,
+              "ms": 52,
+              "lap": true
+            },
+            {
+              "ten": "Nữ, đứng thở, chéo xuống phải",
+              "khung": 8,
+              "ms": 170,
+              "lap": true
+            },
+            {
+              "ten": "Nữ, đứng thở, chéo lên phải",
+              "khung": 8,
+              "ms": 170,
+              "lap": true
+            },
+            {
+              "ten": "Nữ, chạy, chéo xuống phải",
+              "khung": 8,
+              "ms": 52,
+              "lap": true
+            },
+            {
+              "ten": "Nữ, chạy, chéo lên phải",
+              "khung": 8,
+              "ms": 52,
+              "lap": true
+            }
+          ],
+          "co_goc": [48, 60],
+          "so_khung": 64,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "NV-26": {
+      "doi_tuong": "Góc chéo: đánh và quét (mẫu một bộ)",
+      "nhom": "NV",
+      "hien_tai": {
+        "anh": "NV-26/hien-tai.png",
+        "chu_thich": "đang có: chỉ bốn hướng, đi chéo thì quay ngang",
+        "dong_tac": [
+          {
+            "ten": "Nam, đánh, chéo xuống phải",
+            "khung": 5,
+            "ms": 50,
+            "lap": false
+          },
+          {
+            "ten": "Nam, đánh, chéo lên phải",
+            "khung": 5,
+            "ms": 50,
+            "lap": false
+          },
+          {
+            "ten": "Nữ, đánh, chéo xuống phải",
+            "khung": 5,
+            "ms": 50,
+            "lap": false
+          },
+          {
+            "ten": "Nữ, đánh, chéo lên phải",
+            "khung": 5,
+            "ms": 50,
+            "lap": false
+          },
+          {
+            "ten": "Nam, quét ngang, chéo xuống phải",
+            "khung": 4,
+            "ms": 83,
+            "lap": false
+          },
+          {
+            "ten": "Nam, quét ngang, chéo lên phải",
+            "khung": 4,
+            "ms": 83,
+            "lap": false
+          }
+        ],
+        "co_goc": [104, 120],
+        "so_khung": 28
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tám hướng",
+          "anh": "NV-26/T.png",
+          "chu_thich": "đánh thường và quét ở góc chéo: vệt nằm trước mặt; chéo lên thì vệt vòng ngoài đầu, không khuất sau tóc",
+          "dong_tac": [
+            {
+              "ten": "Nam, đánh, chéo xuống phải",
+              "khung": 7,
+              "ms": 40,
+              "lap": false
+            },
+            {
+              "ten": "Nam, đánh, chéo lên phải",
+              "khung": 7,
+              "ms": 40,
+              "lap": false
+            },
+            {
+              "ten": "Nữ, đánh, chéo xuống phải",
+              "khung": 7,
+              "ms": 40,
+              "lap": false
+            },
+            {
+              "ten": "Nữ, đánh, chéo lên phải",
+              "khung": 7,
+              "ms": 40,
+              "lap": false
+            },
+            {
+              "ten": "Nam, quét ngang, chéo xuống phải",
+              "khung": 10,
+              "ms": 45,
+              "lap": false
+            },
+            {
+              "ten": "Nam, quét ngang, chéo lên phải",
+              "khung": 10,
+              "ms": 45,
+              "lap": false
+            }
+          ],
+          "co_goc": [104, 120],
+          "so_khung": 48,
           "ngay": "2026-12-25"
         }
       ]
@@ -29842,36 +31106,6 @@
         }
       ]
     },
-    "MAT-43": {
-      "doi_tuong": "Khuôn mặt sương hoa ấn (nam và nữ)",
-      "nhom": "NV",
-      "phuong_an": [
-        {
-          "chu": "T",
-          "ten": "tự làm v1",
-          "anh": "MAT-43/T.png",
-          "chu_thich": "bông tuyết trắng giữa trán, hạt sương dưới đuôi mắt. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
-          "co_goc": [24, 26],
-          "so_khung": 6,
-          "ngay": "2026-12-25"
-        }
-      ]
-    },
-    "MAT-44": {
-      "doi_tuong": "Khuôn mặt thất tinh điểm (nam)",
-      "nhom": "NV",
-      "phuong_an": [
-        {
-          "chu": "T",
-          "ten": "tự làm v1",
-          "anh": "MAT-44/T.png",
-          "chu_thich": "bảy chấm sao vàng: cán gáo giữa trán, lòng gáo trên một má. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
-          "co_goc": [24, 26],
-          "so_khung": 6,
-          "ngay": "2026-12-25"
-        }
-      ]
-    },
     "MAT-45": {
       "doi_tuong": "Khuôn mặt hồ điệp trang (nữ)",
       "nhom": "NV",
@@ -29881,21 +31115,6 @@
           "ten": "tự làm v1",
           "anh": "MAT-45/T.png",
           "chu_thich": "bướm đỏ thân vàng đậu giữa trán, má hồng vểnh như đuôi cánh. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
-          "co_goc": [24, 26],
-          "so_khung": 6,
-          "ngay": "2026-12-25"
-        }
-      ]
-    },
-    "MAT-46": {
-      "doi_tuong": "Khuôn mặt bạch lăng che nhãn (nam và nữ)",
-      "nhom": "NV",
-      "phuong_an": [
-        {
-          "chu": "T",
-          "ten": "tự làm v1",
-          "anh": "MAT-46/T.png",
-          "chu_thich": "dải lụa trắng quấn kín hai mắt, giữa thêu chấm vàng. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
           "co_goc": [24, 26],
           "so_khung": 6,
           "ngay": "2026-12-25"
@@ -29917,21 +31136,6 @@
         }
       ]
     },
-    "PK-28": {
-      "doi_tuong": "Phụ kiện Linh phù hộ thể (nam và nữ)",
-      "nhom": "NV",
-      "phuong_an": [
-        {
-          "chu": "T",
-          "ten": "tự làm v1",
-          "anh": "PK-28/T.png",
-          "chu_thich": "bốn lá bùa giấy bay quanh người, vạch chu sa (không có chữ). Khung 40x52, nam rồi nữ: đứng 4, đi phải 6, đi lên 6",
-          "co_goc": [40, 52],
-          "so_khung": 32,
-          "ngay": "2026-12-25"
-        }
-      ]
-    },
     "PK-29": {
       "doi_tuong": "Phụ kiện Tiên hạc tuỳ thân (nam và nữ)",
       "nhom": "NV",
@@ -29947,30 +31151,15 @@
         }
       ]
     },
-    "PK-30": {
-      "doi_tuong": "Phụ kiện Tàn nguyệt sau vai (nam và nữ)",
+    "VK-35": {
+      "doi_tuong": "Ngoại hình vũ khí: Thanh nguyệt kích (nam và nữ)",
       "nhom": "NV",
       "phuong_an": [
         {
           "chu": "T",
           "ten": "tự làm v1",
-          "anh": "PK-30/T.png",
-          "chu_thich": "vầng trăng khuyết ngửa dựng sau vai. Khung 40x52, nam rồi nữ: đứng 4, đi phải 6, đi lên 6",
-          "co_goc": [40, 52],
-          "so_khung": 32,
-          "ngay": "2026-12-25"
-        }
-      ]
-    },
-    "VK-32": {
-      "doi_tuong": "Ngoại hình vũ khí: Liên hoa đăng trượng (nam và nữ)",
-      "nhom": "NV",
-      "phuong_an": [
-        {
-          "chu": "T",
-          "ten": "tự làm v1",
-          "anh": "VK-32/T.png",
-          "chu_thich": "trượng đầu đèn hoa sen, lửa vàng trong lòng hoa. Khung 40x52: đứng 4, chém phải 5, quét ngang 4, giơ tay niệm 4",
+          "anh": "VK-35/T.png",
+          "chu_thich": "kích mũi giáo thẳng, một bên lưỡi trăng lớn mép bạc. Khung 40x52: đứng 4, chém phải 5, quét ngang 4, giơ tay niệm 4",
           "co_goc": [40, 52],
           "so_khung": 17,
           "ngay": "2026-12-25"
@@ -29992,6 +31181,81 @@
         }
       ]
     },
+    "TOC-46": {
+      "doi_tuong": "Kiểu tóc bình thiên miện (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TOC-46/T.png",
+          "chu_thich": "miện ván phẳng trên quan thấp, chuỗi ngọc rủ trước và sau. Khung 40x52: đứng 4, đi phải 6, đi lên 6; màu tóc và dây đổi theo người chơi",
+          "co_goc": [40, 52],
+          "so_khung": 16,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VK-32": {
+      "doi_tuong": "Ngoại hình vũ khí: Liên hoa đăng trượng (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VK-32/T.png",
+          "chu_thich": "trượng đầu đèn hoa sen, lửa vàng trong lòng hoa. Khung 40x52: đứng 4, chém phải 5, quét ngang 4, giơ tay niệm 4",
+          "co_goc": [40, 52],
+          "so_khung": 17,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "PK-30": {
+      "doi_tuong": "Phụ kiện Tàn nguyệt sau vai (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "PK-30/T.png",
+          "chu_thich": "vầng trăng khuyết ngửa dựng sau vai. Khung 40x52, nam rồi nữ: đứng 4, đi phải 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 32,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "PK-28": {
+      "doi_tuong": "Phụ kiện Linh phù hộ thể (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "PK-28/T.png",
+          "chu_thich": "bốn lá bùa giấy bay quanh người, vạch chu sa (không có chữ). Khung 40x52, nam rồi nữ: đứng 4, đi phải 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 32,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TOC-47": {
+      "doi_tuong": "Kiểu tóc song loa kế (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TOC-47/T.png",
+          "chu_thich": "hai búi ốc hình nón vươn chéo hai bên, quấn vòng vàng. Khung 40x52: đứng 4, đi phải 6, đi lên 6; màu tóc và dây đổi theo người chơi",
+          "co_goc": [40, 52],
+          "so_khung": 16,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "VK-34": {
       "doi_tuong": "Ngoại hình vũ khí: Phượng linh nhận (nam và nữ)",
       "nhom": "NV",
@@ -30007,17 +31271,62 @@
         }
       ]
     },
-    "VK-35": {
-      "doi_tuong": "Ngoại hình vũ khí: Thanh nguyệt kích (nam và nữ)",
+    "MAT-44": {
+      "doi_tuong": "Khuôn mặt thất tinh điểm (nam)",
       "nhom": "NV",
       "phuong_an": [
         {
           "chu": "T",
           "ten": "tự làm v1",
-          "anh": "VK-35/T.png",
-          "chu_thich": "kích mũi giáo thẳng, một bên lưỡi trăng lớn mép bạc. Khung 40x52: đứng 4, chém phải 5, quét ngang 4, giơ tay niệm 4",
+          "anh": "MAT-44/T.png",
+          "chu_thich": "bảy chấm sao vàng: cán gáo giữa trán, lòng gáo trên một má. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
+          "co_goc": [24, 26],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "TOC-45": {
+      "doi_tuong": "Kiểu tóc ưng dực phát (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TOC-45/T.png",
+          "chu_thich": "tóc vuốt ngược, mỗi bên bốn lọn xếp tầng như lông cánh ưng chót vàng, đai trán vàng. Khung 40x52: đứng 4, đi phải 6, đi lên 6; màu tóc và dây đổi theo người chơi",
           "co_goc": [40, 52],
-          "so_khung": 17,
+          "so_khung": 16,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MAT-46": {
+      "doi_tuong": "Khuôn mặt bạch lăng che nhãn (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MAT-46/T.png",
+          "chu_thich": "dải lụa trắng quấn kín hai mắt, giữa thêu chấm vàng. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
+          "co_goc": [24, 26],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MAT-43": {
+      "doi_tuong": "Khuôn mặt sương hoa ấn (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MAT-43/T.png",
+          "chu_thich": "bông tuyết trắng giữa trán, hạt sương dưới đuôi mắt. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
+          "co_goc": [24, 26],
+          "so_khung": 6,
           "ngay": "2026-12-25"
         }
       ]

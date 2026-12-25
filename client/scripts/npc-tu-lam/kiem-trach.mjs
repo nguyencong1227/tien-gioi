@@ -1,5 +1,5 @@
-// NPC-47..57 (#2902 lô 3: ải Tiểu Phong ở Kiếm Trạch, ải Vọng Quan ở U Hồn Điện), CHỜ DUYỆT, chưa vào game: được trải vào `NPC_CHO_DUYET` (`an-gia.mjs`),
-// KHÔNG trải vào `NPC_TU_LAM`. Khuôn vẽ, ý nghĩa `ve` / `K` / `P` như `an-gia.mjs`; động tác ở `dong-tac-kiem-trach.mjs`. Khung 36x42, nét đặc trong x 2..33, y 2..39.
+// NPC-47..57 (#2902 lô 3: ải Tiểu Phong ở Kiếm Trạch, ải Vọng Quan ở U Hồn Điện), ĐÃ DUYỆT và ĐÃ VÀO GAME (mục 106.1): được trải vào `NPC_CHO_DUYET` (`an-gia.mjs`),
+// bảng mà `gen-assets.mjs` dùng dựng khung atlas. Khuôn vẽ, ý nghĩa `ve` / `K` / `P` như `an-gia.mjs`; động tác ở `dong-tac-kiem-trach.mjs`. Khung 36x42, nét đặc trong x 2..33, y 2..39.
 import { cham, dauTroc } from "./ben-do.mjs";
 import { canhTay, diem, lech } from "./dong-tac-npc.mjs";
 import { tayPhai, theo } from "./uy-van.mjs";
