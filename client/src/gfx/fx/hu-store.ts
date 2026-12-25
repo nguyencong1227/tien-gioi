@@ -10,8 +10,8 @@
  *  - Nạp lỗi thì nhớ `retryMs` (không gõ cửa liên tục); tối đa `maxConcurrent` lần nạp cùng lúc, hàng đợi theo ưu tiên rồi thứ tự xin (của mình trước người khác).
  */
 
-/** Số tờ giữ tối đa theo bậc đồ hoạ (A chốt ở #2869). Khớp `static.huFx.capByTier` của `perf-budget.json`. */
-export const HU_STORE_CAP_BY_TIER = { low: 6, mid: 16, high: 24, ultra: 24 } as const;
+/** Số tờ giữ tối đa theo bậc đồ hoạ (A chốt ở #2869; bậc Vừa hạ 16 -> 12 tờ ngày 25/12 vì VRAM Vừa sát trần 80 MB; bậc Thấp hạ 6 -> 2 tờ sau khi nền tự nhiên 6,5 MB của M vào: Thấp 49,55 -> 47,75 / 48 MB, 3 tờ vẫn 48,24 > 48). Khớp `static.huFx.capByTier` của `perf-budget.json`. */
+export const HU_STORE_CAP_BY_TIER = { low: 2, mid: 12, high: 24, ultra: 24 } as const;
 /** Bậc Thấp nạp nửa độ phân giải (mỗi chiều 1/2) = 1/4 số điểm ảnh. Khớp `static.huFx.lowScale`. */
 export const HU_LOW_SCALE = 0.25;
 export type HuTier = keyof typeof HU_STORE_CAP_BY_TIER;

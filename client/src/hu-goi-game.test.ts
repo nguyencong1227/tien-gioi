@@ -2,6 +2,7 @@
 // + `manifest.json`. Test này canh: từng byte khớp bản đã duyệt, manifest khớp công cụ, ánh xạ theo TÊN khớp `LEARNABLE_SKILLS` (hệ + hình cùng khớp), cỡ ảnh = cỡ khung x số khung,
 // mọi chiêu có tờ, CREDITS liệt kê đủ; và bộ lập kế hoạch từ chối từng kiểu ánh xạ sai (tên không có / trùng, hệ hoặc hình lệch, hai tờ một chiêu, chú thích hỏng).
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { ELEMENT_BY_ID, LEARNABLE_SKILLS, type SkillDef } from "@tien-gioi/shared";
@@ -9,6 +10,7 @@ import { describe, expect, it } from "vitest";
 import {
   CREDITS_BAT_DAU,
   CREDITS_KET_THUC,
+  HU_DA_DUYET_DEN,
   docNguon,
   khoiCredits,
   lapKeHoach,
@@ -30,6 +32,30 @@ const kichCo = (f: string) => {
   const b = fs.readFileSync(f);
   return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
 };
+
+describe("hình chiêu HU vào game: chỉ tờ ĐÃ TICK", () => {
+  it("`docNguon` bỏ thẻ HU sau `HU_DA_DUYET_DEN` (còn chờ người dùng tick ở trang duyệt), giữ đủ các thẻ tới đó", () => {
+    expect(HU_DA_DUYET_DEN).toBe(93);
+    const that = JSON.parse(fs.readFileSync(path.join(NGUON, "manifest.json"), "utf8")) as {
+      ma: Record<string, unknown>;
+    };
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "hu-duyet-"));
+    try {
+      const cuoi = `HU-${String(HU_DA_DUYET_DEN).padStart(2, "0")}`;
+      // thẻ "chưa tick": bản sao của thẻ cuối nhưng mã vượt `HU_DA_DUYET_DEN` (không có trong mã vẽ nên không bị kiểm cỡ)
+      const gia = { [cuoi]: that.ma[cuoi], "HU-94": that.ma[cuoi], "HU-128": that.ma[cuoi] };
+      fs.writeFileSync(path.join(dir, "manifest.json"), JSON.stringify({ phien_ban: 1, ma: gia }));
+      expect(docNguon(dir).map((n) => n.ma)).toEqual([cuoi]);
+    } finally {
+      fs.rmSync(path.join(dir, "manifest.json"), { force: true });
+      fs.rmdirSync(dir);
+    }
+  });
+  it("trang duyệt thật: mọi thẻ HU được đóng gói đều <= HU_DA_DUYET_DEN và đủ HU-01..HU_DA_DUYET_DEN", () => {
+    const ma = docNguon().map((n) => Number(n.ma.slice(3)));
+    expect(ma).toEqual(Array.from({ length: HU_DA_DUYET_DEN }, (_, i) => i + 1));
+  });
+});
 
 describe("hình chiêu HU vào game: gói thật", () => {
   it("ánh xạ theo tên KHÔNG có lỗi: 93 tờ, mỗi tờ một chiêu học được, hệ + hình khớp `SkillDef`", () => {

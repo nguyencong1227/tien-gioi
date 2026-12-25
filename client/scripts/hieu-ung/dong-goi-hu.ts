@@ -157,7 +157,13 @@ export function manifestHu(sheets: readonly HuTo[]) {
   };
 }
 
-/** Đọc các mục HU của `manifest.json` trang duyệt (chỉ phương án T, như người dùng đã tick). */
+/**
+ * Mã HU cuối cùng NGƯỜI DÙNG ĐÃ TICK (25/12/2026: HU-01..93, mục 102.2). Trang duyệt còn thẻ HU-94..128 của N (#2870, lô 1-6, "chỉ lên trang duyệt") CHƯA được tick: KHÔNG đóng gói vào game.
+ * Người dùng tick thêm thì nâng số này cùng PR đưa các tờ đó vào game (test `hu-goi-game.test.ts` canh số tờ).
+ */
+export const HU_DA_DUYET_DEN = 93;
+
+/** Đọc các mục HU của `manifest.json` trang duyệt (chỉ phương án T, như người dùng đã tick; chỉ tới `HU_DA_DUYET_DEN`). */
 export function docNguon(dir: string = NGUON): HuNguon[] {
   const m = JSON.parse(fs.readFileSync(path.join(dir, "manifest.json"), "utf8")) as {
     ma: Record<
@@ -167,7 +173,7 @@ export function docNguon(dir: string = NGUON): HuNguon[] {
   };
   const out: HuNguon[] = [];
   for (const ma of Object.keys(m.ma)
-    .filter((k) => /^HU-\d+$/.test(k))
+    .filter((k) => /^HU-\d+$/.test(k) && Number(k.slice(3)) <= HU_DA_DUYET_DEN)
     .sort()) {
     const t = m.ma[ma]!.phuong_an.find((p) => p.chu === "T");
     if (!t) continue;
