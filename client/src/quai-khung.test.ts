@@ -47,7 +47,8 @@ const { xuong } = (await nap("bon-chan.mjs")) as unknown as {
 };
 const { QUAI_KHUNG, dai, ghiTuLam, manifestGame } = (await nap("gen-quai.mjs")) as unknown as {
   QUAI_KHUNG: Record<string, Loai>;
-  ghiTuLam(dir: string): void;
+  ghiTuLam(dir: string, o?: { anh?: boolean }): void;
+  dai(v: Loai, khung?: Mat[]): { toPNG(): Buffer };
   manifestGame(v: Loai): {
     v: number;
     w: number;
