@@ -2,7 +2,7 @@
 
 Quy tắc của người dùng: chiêu ở cấp càng cao, hoặc học được ở tu vi càng cao, thì càng hào nhoáng. Tài liệu này là hợp đồng giữa A (dữ liệu, tin nhắn), B (lớp hiệu ứng, #2840) và I (hình). Số dưới đây là **số khởi điểm**: đo rồi chỉnh, giữ nguyên thứ tự tăng dần.
 
-Làm SAU khi 93 hình HU đã vào game (#2840). **Tiến độ (25/12):** lát 1 `spectacleOf` (#2928) và lát 2 nối vào đường dùng chiêu (#2945: cỡ hạt theo bậc + tầng, rung màn bậc 4 trở lên, chỉ chiêu của mình) ĐÃ vào `main`. Còn lát 3: các lớp hình (quầng, vành, dư ảnh, trận, chớp, đáp đòn), chờ người dùng duyệt thẻ `BC-01..10`.
+Làm SAU khi 93 hình HU đã vào game (#2840). **Tiến độ (25/12):** lát 1 `spectacleOf` (#2928) và lát 2 nối vào đường dùng chiêu (#2945: cỡ hạt theo bậc + tầng, rung màn bậc 4 trở lên, chỉ chiêu của mình) ĐÃ vào `main`. Người dùng đã duyệt `BC-01..16`. Lát 3a: quầng chân + vành + vành tầng (`client/src/gfx/fx/aura.ts`). Còn dư ảnh, trận, chớp, đáp đòn.
 
 ## 1. Bậc theo cảnh giới học
 
@@ -38,7 +38,7 @@ Tin `fx` `cast` mang tầng ở trường TUỲ CHỌN `lv?: number` (1..`SKILL_
 
 - **Hình không được nói dối về tầm đánh:** vùng tô / vành đánh dấu đòn không vượt `range` / `radius` máy chủ tính. Hệ số cỡ chỉ áp lên hạt, quầng và trang trí.
 - **Không che báo trước đòn** (`warn`): mọi lớp mới vẽ dưới lớp cảnh báo, độ đục của lớp phủ diện rộng <= 0,45.
-- **Ngân sách:** mọi lớp đi qua `FxBudget` (`gfx/fx/budget.ts`), không nâng `particleBudget` / `emitterBudget` / trần gói JS. Khi thiếu ngân sách, bỏ lớp phụ trước (dư ảnh, hoa văn, quầng), giữ hạt chính.
+- **Ngân sách:** mọi lớp CÓ HẠT / EMITTER đi qua `FxBudget` (`gfx/fx/budget.ts`); quầng và vành vẽ bằng `Graphics` nên có trần riêng theo bậc chất lượng (`AURA_CAP`, A chốt ở lát 3a), không nâng `particleBudget` / `emitterBudget` / trần gói JS. Khi thiếu ngân sách, bỏ lớp phụ trước (dư ảnh, hoa văn, quầng), giữ hạt chính.
 - **Máy yếu (bậc Thấp):** bớt hạt và lớp, nhưng cỡ vẫn tăng theo bậc và bậc 2 trở lên còn ít nhất một quầng (A chốt 25/12), để vẫn thấy hơn kém.
 - **Giảm chuyển động / tắt chớp:** theo `getQuality().shake`, `.flashes`, `.reducedMotion`.
 - **Đông người:** chiêu của người khác không rung, không chớp, hạt nhân 0,7.

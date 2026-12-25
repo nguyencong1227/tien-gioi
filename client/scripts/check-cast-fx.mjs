@@ -359,6 +359,24 @@ try {
   const rk = await rung("van_kiem_quy_phong", "mock-bot-1");
   check(rk.length === 0, `chiêu bậc 5 của NGƯỜI KHÁC: không rung (${JSON.stringify(rk)})`);
 
+  // --- QUẦNG CHÂN + VÀNH (#2842 lát 3a): đếm trong CÙNG lượt chạy với tin, rồi chờ vòng cập nhật thật của cảnh tự tắt (dây nối `auras.update`) ---
+  console.log("--- thang hào nhoáng: quầng chân + vành ---");
+  const quang = async (skill) => {
+    await settle();
+    await until(async () => (await evalJs("window.__scene.auras.alive")) === 0);
+    return evalJs(`(() => { const sc = window.__scene;
+      sc.room.emit("fx", { kind: "cast", by: sc.sid, skill: ${JSON.stringify(skill)}, x: sc.predX, y: sc.predY, angle: 0, range: 150, lv: 1 });
+      return sc.auras.alive; })()`);
+  };
+  check((await quang("hoa_van_kiem")) === 0, "chiêu bậc 1: không có quầng");
+  check((await quang("van_kiem_quy_phong")) === 1, "chiêu bậc 5 của mình: có quầng dưới chân");
+  if (process.env.AURA_SHOT) {
+    const png = await send("Page.captureScreenshot", { format: "png" });
+    fs.writeFileSync(process.env.AURA_SHOT, Buffer.from(png.result.data, "base64"));
+  }
+  await until(async () => (await evalJs("window.__scene.auras.alive")) === 0);
+  check(true, "vòng cập nhật của cảnh tự tắt quầng khi hết giờ");
+
   check(pageErrors === 0, `không có lỗi JS trên trang (${pageErrors})`);
   ws.close();
 } catch (err) {

@@ -4,6 +4,7 @@ import { createFxSystem, type FxSystem } from "../gfx/fx/fx";
 import { fxLayerDepth } from "../gfx/fx/fx-depth";
 import { planCastFx } from "../gfx/fx/cast-fx";
 import { spectacleOf } from "../gfx/fx/spectacle";
+import { AuraLayer } from "../gfx/fx/aura";
 import { shakeCamera } from "../gfx/fx/shake";
 import { fxTuLam } from "../gfx/fx/fx-variant";
 import { veVetChemGoc, veVetChemTuLam } from "../gfx/fx/vet-chem";
@@ -799,6 +800,8 @@ export class WorldScene extends Phaser.Scene {
   /** Hình chiêu vẽ riêng (HU, #2869 L2a): kho tờ + lớp phát sprite; chiêu chưa có tờ vẫn chỉ phát hạt */
   private huTex!: HuTextures;
   private hu!: HuLayer;
+  /** Quầng chân + vành của thang hào nhoáng (#2842 lát 3a). */
+  private auras!: AuraLayer;
   /** Số tiếng báo "đang trong vùng nguy hiểm" đã phát (script kiểm `?debug`) */
   dangerCues = 0;
   /**
@@ -1096,6 +1099,10 @@ export class WorldScene extends Phaser.Scene {
       tier: () => getQuality().tier,
       reduced: () => getQuality().reducedMotion,
       alive: (key) => this.textures.exists(key),
+    });
+    this.auras = new AuraLayer(this, {
+      tier: () => getQuality().tier,
+      anchor: (by, mine) => this.persistAnchor(by, mine),
     });
     ensureShadowTexture(this);
     this.weatherPaused =
@@ -6059,6 +6066,7 @@ export class WorldScene extends Phaser.Scene {
     this.windups.update(now);
     this.persists.update(now);
     this.hu.update(now);
+    this.auras.update(now);
 
     // 1. Vệt chém (180ms)
     for (let i = this.activeSlashes.length - 1; i >= 0; i--) {
@@ -6416,8 +6424,8 @@ export class WorldScene extends Phaser.Scene {
       mine,
       now: this.time.now,
     });
-    // Thang hào nhoáng (#2842 lát 2): cỡ hạt theo cảnh giới học của chiêu + tầng `lv` của tin (thiếu / hỏng = 1), rung màn (chỉ của mình, bậc 4 trở lên). Chưa áp trần hạt
-    // (`hat`) và các lớp hình: lát sau (hạt hiện có nhiều hơn bảng gốc nên cần A chốt cách áp)
+    // Thang hào nhoáng (#2842): cỡ hạt theo cảnh giới học của chiêu + tầng `lv` của tin (thiếu / hỏng = 1), rung màn (chỉ của mình, bậc 4 trở lên), quầng chân + vành.
+    // Trần `hat` chỉ dành cho lớp mới có hạt (dư ảnh, trận, chớp, đáp đòn: lát sau)
     const q = getQuality();
     const spec = spectacleOf(def, lv, {
       tier: q.tier,
@@ -6427,6 +6435,14 @@ export class WorldScene extends Phaser.Scene {
       mine,
     });
     if (spec.rung) shakeCamera(this.cameras.main, spec.rung.ms, spec.rung.bien);
+    this.auras.play({
+      spec,
+      element: def.element,
+      by,
+      mine,
+      reducedMotion: q.reducedMotion,
+      now: this.time.now,
+    });
     return this.playFxPoints(
       planCastFx({
         skill: def,
