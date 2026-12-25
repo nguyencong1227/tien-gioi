@@ -7,6 +7,7 @@ import { HAI_TP2 } from "./trang-phuc-2.mjs";
 import { HAI_TP3 } from "./trang-phuc-3.mjs";
 import { HAI_TP4 } from "./trang-phuc-4.mjs";
 import { HAI_TP5 } from "./trang-phuc-5.mjs";
+import { HAI_TP6 } from "./trang-phuc-6.mjs";
 
 /**
  * - `co`: ống hài bắt đầu ở đâu trên chân (1 = gối, 2 = cổ chân; hài mẫu 1,45; hài không cao quá khoảng 1,35 để không thành ủng kéo lên gối: QUYET_DINH_M3 mục 102.3)
@@ -73,7 +74,8 @@ export function haiLayer(S, J, ma = "1") {
     HAI_TP2[ma] ??
     HAI_TP3[ma] ??
     HAI_TP4[ma] ??
-    HAI_TP5[ma];
+    HAI_TP5[ma] ??
+    HAI_TP6[ma];
   const L = new Layer(S.W, S.H);
   for (const side of [1, -1]) {
     const G = side > 0 ? J.legR : J.legL;
