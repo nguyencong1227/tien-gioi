@@ -3244,6 +3244,144 @@
         }
       ]
     },
+    "KT-13": {
+      "doi_tuong": "Họ Hồ: xuất hiện",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-13/T.png",
+          "chu_thich": "Chín đốm hồ hoả thắp thành vòng, hai dải lụa hồng xoắn quanh chỗ trùm rồi bung ra, hoa rơi. Hiện nay lúc này không có hiệu ứng nào.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-14": {
+      "doi_tuong": "Họ Hồ: chuyển pha",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-14/T.png",
+          "chu_thich": "Cửu vĩ: chín đuôi lớn xoè như quạt sau lưng, chót đuôi bén lửa, rồi quật xuống. Vẽ SAU LƯNG trùm. Hiện nay chỉ có rung khung hình và thanh máu chớp.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-15": {
+      "doi_tuong": "Họ Hồ: gục",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-15/T.png",
+          "chu_thich": "Mặt nạ hồ trắng bay lên, nứt đôi rồi rơi, thân trùm tan thành luồng hoa đào. Hiện nay là 20 hạt tròn đổi màu theo loài.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-16": {
+      "doi_tuong": "Họ Viên: xuất hiện",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-16/T.png",
+          "chu_thich": "Tảng đá rêu từ trời giáng xuống lún đất, vết nứt vàng lan khắp rồi nổ tung để lộ trùm. Hiện nay lúc này không có hiệu ứng nào.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-17": {
+      "doi_tuong": "Họ Viên: chuyển pha",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-17/T.png",
+          "chu_thich": "Hai cánh tay vượn vàng khổng lồ dựng hai bên, giáng nắm đấm xuống đất, măng đá trồi vòng quanh. Hiện nay chỉ có rung khung hình và thanh máu chớp.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-18": {
+      "doi_tuong": "Họ Viên: gục",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-18/T.png",
+          "chu_thich": "Chuỗi hạt đứt lăn ra, từ xác trùm mọc lên cây bồ đề, tán xanh hoá vàng rồi rụng lá. Hiện nay là 20 hạt tròn đổi màu theo loài.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "NEN-01": {
       "phuong_an": [
         {

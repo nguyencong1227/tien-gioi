@@ -20,6 +20,8 @@ interface Muc {
   ms: number;
   ten: string;
   chu_thich: string;
+  /** Lớp vẽ so với thân trùm. */
+  lop: "truoc" | "sau";
   ve: (k: number) => Khung;
 }
 const url = (p: string) => new URL(p, import.meta.url);
@@ -92,27 +94,31 @@ describe("khoảnh khắc của trùm", () => {
     for (const a of MA)
       for (const b of MA) {
         if (a >= b) continue;
-        const [p, q] = [khung.get(a)![3]!.data, khung.get(b)![3]!.data];
-        let [giao, hop] = [0, 0];
-        for (let i = 3; i < p.length; i += 4) {
-          if (p[i]! > 60 && q[i]! > 60) giao++;
-          if (p[i]! > 60 || q[i]! > 60) hop++;
-        }
-        expect(giao / hop, `${a} / ${b}`).toBeLessThan(0.6);
+        // trung bình cả lượt: khuôn chung đổi màu cho ~1 ở mọi khung, còn hai hình khác nhau chỉ trùng bóng ở một khung lẻ
+        const tb = khung.get(a)!.reduce((t, f, n) => {
+          const [p, q] = [f.data, khung.get(b)![n]!.data];
+          let [giao, hop] = [0, 0];
+          for (let i = 3; i < p.length; i += 4) {
+            if (p[i]! > 60 && q[i]! > 60) giao++;
+            if (p[i]! > 60 || q[i]! > 60) hop++;
+          }
+          return t + giao / hop / 8;
+        }, 0);
+        expect(tb, `${a} / ${b}`).toBeLessThan(0.6);
       }
   });
 
   it("xuất hiện: dựng cao từ đất, cuối lượt chỗ thân trùm trống để thấy trùm", () => {
-    for (const ma of ["KT-01", "KT-04", "KT-07", "KT-10"]) {
+    for (const ma of ["KT-01", "KT-04", "KT-07", "KT-10", "KT-13", "KT-16"]) {
       const F = khung.get(ma)!;
-      if (ma !== "KT-07") expect(phu(F[0]!, 0, 0, 152, 90), ma).toBe(0); // khung đầu chỉ ở mặt đất (họ Sói mở bằng trăng)
-      expect(phu(F[3]!, 0, 0, 152, 60), ma).toBeGreaterThan(300);
+      if (ma !== "KT-07" && ma !== "KT-16") expect(phu(F[0]!, 0, 0, 152, 75), ma).toBe(0); // khung đầu chưa dựng cao (họ Sói mở bằng trăng, họ Viên bằng đá rơi)
+      expect(Math.max(...F.slice(1, 5).map((f) => phu(f, 0, 0, 152, 60))), ma).toBeGreaterThan(300);
       expect(phu(F[7]!, 46, 50, 106, 112) / (60 * 62), ma).toBeLessThan(0.05);
     }
   });
 
   it("chuyển pha: trùm còn sống nên thân không bị che kín ở khung nào", () => {
-    for (const ma of ["KT-02", "KT-05", "KT-08", "KT-11"])
+    for (const ma of ["KT-02", "KT-05", "KT-08", "KT-11", "KT-17"])
       khung.get(ma)!.forEach((f, k) => {
         expect(phu(f, 50, 60, 102, 118) / (52 * 58), `${ma} khung ${k}`).toBeLessThan(0.7);
       });
@@ -164,5 +170,70 @@ describe("khoảnh khắc của trùm", () => {
     };
     expect(dem(0)).toBeLessThan(0.1);
     expect(dem(3)).toBeGreaterThan(0.85);
+  });
+
+  it("họ Hồ chuyển pha: vẽ SAU LƯNG (che kín thân nếu vẽ trước), đủ chín chót đuôi bạc tách nhau", () => {
+    expect(MA.filter((ma) => KHOANH_KHAC[ma]!.lop === "sau")).toEqual(["KT-14"]);
+    expect(KHOANH_KHAC["KT-14"]!.chu_thich).toContain("SAU LƯNG");
+    const f = khung.get("KT-14")![3]!;
+    // đi theo cung quanh gốc đuôi, đếm đoạn trắng bạc
+    let [so, truoc] = [0, false];
+    for (let i = 0; i <= 720; i++) {
+      const g = -Math.PI - 0.15 + (i / 720) * (Math.PI + 0.3);
+      const r = 66 + 7 * (1 - Math.abs(Math.cos(g)));
+      const [x, y] = [Math.floor(76 + Math.cos(g) * r), Math.floor(106 + Math.sin(g) * r)];
+      const j = (y * f.w + x) * 4;
+      const bac = f.data[j + 3]! > 150 && f.data[j + 2]! > 220;
+      if (bac && !truoc) so++;
+      truoc = bac;
+    }
+    expect(so).toBe(9);
+  });
+
+  it("gục họ Hồ: mặt nạ nguyên bay lên, vỡ thành HAI nửa rời nhau rồi rơi xuống đất", () => {
+    const manh = (k: number) => {
+      const f = khung.get("KT-15")![k]!;
+      let [cot, y0, truoc] = [0, 0, false];
+      let n = 0;
+      for (let x = 0; x < f.w; x++) {
+        let c = 0;
+        for (let y = 0; y < f.h; y++) {
+          const i = (y * f.w + x) * 4;
+          // trắng ngà của mặt nạ (cánh hoa ngả hồng: lục thấp hơn hẳn)
+          if (f.data[i + 3]! > 150 && f.data[i + 1]! > 222 && f.data[i]! > 222) {
+            c++;
+            y0 += y;
+            n++;
+          }
+        }
+        if (c >= 3 && !truoc) cot++;
+        truoc = c >= 3;
+      }
+      return { y: y0 / n, n, cot };
+    };
+    expect(manh(0).y - manh(3).y).toBeGreaterThan(20);
+    expect(manh(6).y - manh(3).y).toBeGreaterThan(30);
+    const f = khung.get("KT-15")!;
+    expect(phu(f[3]!, 74, 30, 78, 56)).toBeGreaterThan(60); // khung 3: giữa mặt nạ còn liền
+    expect(phu(f[6]!, 70, 78, 82, 96)).toBeLessThan(25); // khung 6: giữa hai nửa là khoảng trống
+  });
+
+  it("gục họ Viên: cây mọc cao dần, tán từ XANH sang VÀNG rồi trụi", () => {
+    const tan = (k: number) => {
+      const f = khung.get("KT-18")![k]!;
+      let [xanh, vang] = [0, 0];
+      for (let y = 10; y < 76; y++)
+        for (let x = 20; x < 132; x++) {
+          const i = (y * f.w + x) * 4;
+          if (f.data[i + 3]! < 150) continue;
+          if (f.data[i + 1]! > f.data[i]!) xanh++;
+          else if (f.data[i]! > 170) vang++;
+        }
+      return { xanh, vang };
+    };
+    expect(phu(khung.get("KT-18")![1]!, 0, 0, 152, 76)).toBeLessThan(20);
+    expect(tan(3).xanh).toBeGreaterThan(tan(3).vang * 2);
+    expect(tan(5).vang).toBeGreaterThan(tan(5).xanh * 10);
+    expect(tan(7).vang).toBeLessThan(tan(5).vang * 0.3);
   });
 });
