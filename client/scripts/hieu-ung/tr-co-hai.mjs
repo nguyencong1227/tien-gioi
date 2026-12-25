@@ -217,7 +217,7 @@ const SAO = [
 function choang(k) {
   const m = new Man(W, H);
   const t = k / KHUNG;
-  const [cx, cy, rx, ry] = [28, 9.4, 15, 3];
+  const [cx, cy, rx, ry] = [28, 10.4, 15, 3];
   m.to((x, y) => {
     const d = hypot((x - cx) / rx, (y - cy) / ry);
     return abs(d - 1) < 0.13 ? [0xfff6c8, y < cy ? 70 : 135] : null;
@@ -305,7 +305,7 @@ export const TR_CO_HAI = {
     "Choáng",
     choang,
     "bốn ngôi sao vàng quay trên vành nghiêng trước trán",
-    [7, 3, 49, 17],
+    [7, 4, 49, 18],
   ),
   "TR-07": the(
     "weaken",
