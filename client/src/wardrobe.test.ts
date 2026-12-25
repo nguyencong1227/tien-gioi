@@ -302,10 +302,10 @@ describe("wardrobeView", () => {
     expect(cloak.items).toEqual([]);
   });
 
-  it("cờ art theo gói hình: hài 1 có hình, y phục / mũ chưa", () => {
+  it("cờ art theo gói hình: hài 1 và mũ 1 có hình, y phục 1 (mã không có tờ) chưa", () => {
     const v = wardrobeView(base(), "nam", NONE, T);
     expect(v.find((s) => s.slot === "boots")!.items[0].art).toBe(true);
-    expect(v.find((s) => s.slot === "hat")!.items[0].art).toBe(false);
+    expect(v.find((s) => s.slot === "hat")!.items[0].art).toBe(true);
     expect(v.find((s) => s.slot === "outfit")!.items[0].art).toBe(false);
   });
 
