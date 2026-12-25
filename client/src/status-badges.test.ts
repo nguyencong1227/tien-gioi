@@ -177,14 +177,25 @@ describe("status-badges: StatusBadgesDom", () => {
     expect(box.children).toHaveLength(2);
     const [burn, haste] = box.children;
     expect(burn.textContent).toBe("Bỏng 2");
-    expect(burn.className).toBe("st-badge harmful urgent");
+    expect(burn.className).toBe("st-badge harmful co-hinh urgent");
     expect(burn.attrs["data-status"]).toBe("burn");
     expect(burn.attrs["aria-label"]).toContain("Bỏng");
     expect(burn.attrs.role).toBe("img"); // ô là chữ trang trí có nhãn đọc riêng: không để trình đọc đọc cả chữ lẫn nhãn
     expect(burn.attrs.title).toBe(burn.attrs["aria-label"]);
     expect(burn.vars["--st-fg"]).toBe(BADGE_COLORS.harmful.fg);
-    expect(haste.className).toBe("st-badge helpful");
+    expect(haste.className).toBe("st-badge helpful co-hinh");
     expect(haste.vars["--st-bg"]).toBe(BADGE_COLORS.helpful.bg);
+    // chỉ số khung hình (UI-09): CSS cắt dải huy hiệu theo `--st-i` = chỉ số trong `BADGE_FRAME_ORDER` (bỏng 0, tăng tốc 8)
+    expect(burn.vars["--st-i"]).toBe("0");
+    expect(haste.vars["--st-i"]).toBe("8");
+  });
+
+  it("ô của trạng thái CHƯA có hình (phù hệ Lôi: tám hệ ngoài Hỏa) giữ dạng chữ: không lớp `co-hinh`, không `--st-i`", () => {
+    const { box, dom } = setup();
+    dom.render(badgeViews([["amp_loi", 5000, 0.2]]));
+    const [el] = box.children;
+    expect(el.className).toBe("st-badge helpful");
+    expect(el.vars["--st-i"]).toBeUndefined();
   });
 
   it("chỉ dựng lại khi dấu hiệu đổi: gọi mỗi khung với cùng danh sách không đụng DOM", () => {

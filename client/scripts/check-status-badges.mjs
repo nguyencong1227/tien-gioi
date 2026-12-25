@@ -216,6 +216,62 @@ try {
       ),
       `mỗi ô có role=img và nhãn đọc "tên: tác dụng, còn N giây" (${c0[0].aria})`,
     );
+    // Hình huy hiệu (UI-09, #2840): phần tử giả `::before` là khung 20x20 cắt từ dải `assets/status/huy-hieu.png` theo `--st-i` (chỉ số trong BADGE_FRAME_ORDER); dải tải được, đủ 16 khung; hình KHÔNG làm đổi chữ
+    const hinh = JSON.parse(
+      await evalJs(`(async () => {
+        const out = [...document.querySelectorAll('#hud-status .st-badge')].map((c) => {
+          const b = getComputedStyle(c, '::before');
+          return { id: c.dataset.status, cls: c.className, w: b.width, h: b.height, img: b.backgroundImage, x: b.backgroundPositionX, rep: b.backgroundRepeat, i: c.style.getPropertyValue('--st-i') };
+        });
+        const url = ((out[0] && out[0].img.match(/url\\("?([^")]+)"?\\)/)) || [])[1] || '';
+        const dim = await new Promise((ok) => { const im = new Image(); im.onload = () => ok([im.naturalWidth, im.naturalHeight]); im.onerror = () => ok([0, 0]); im.src = url; });
+        return JSON.stringify({ out, url, dim });
+      })()`),
+    );
+    const CHI_SO = { burn: 0, stun: 5, haste: 8 }; // chỉ số trong BADGE_FRAME_ORDER
+    check(
+      hinh.out.length === 3 &&
+        hinh.out.every(
+          (o) =>
+            /\bco-hinh\b/.test(o.cls) &&
+            o.w === "20px" &&
+            o.h === "20px" &&
+            o.rep === "no-repeat" &&
+            o.i === String(CHI_SO[o.id]) &&
+            o.x === `${-20 * CHI_SO[o.id]}px` &&
+            /\/assets\/status\/huy-hieu\.png/.test(o.img),
+        ),
+      `mỗi ô có hình 20x20 cắt đúng khung của trạng thái (${hinh.out.map((o) => `${o.id}: --st-i ${o.i}, x ${o.x}`).join(" | ")})`,
+    );
+    check(
+      hinh.dim[0] === 16 * 20 && hinh.dim[1] === 20,
+      `dải huy hiệu tải được, đủ 16 khung 20x20 (${hinh.dim.join("x")})`,
+    );
+    // Trạng thái CHƯA có hình (phù hệ Lôi, tám hệ ngoài Hỏa: I vẽ ở #3151) giữ ô chữ như cũ; phù hệ Hỏa đã duyệt thì có hình (khung 14)
+    await open(W, H, { status: "amp_hoa:5:0.2,amp_loi:5:0.2" });
+    await until(async () => (await chips()).length === 2);
+    const mix = JSON.parse(
+      await evalJs(`JSON.stringify([...document.querySelectorAll('#hud-status .st-badge')].map((c) => {
+        const b = getComputedStyle(c, '::before');
+        return { id: c.dataset.status, cls: c.className, disp: getComputedStyle(c).display, content: b.content, i: c.style.getPropertyValue('--st-i') };
+      }))`),
+    );
+    const hoa = mix.find((o) => o.id === "amp_hoa");
+    const loi = mix.find((o) => o.id === "amp_loi");
+    check(
+      hoa && /\bco-hinh\b/.test(hoa.cls) && hoa.i === "14" && /flex/.test(hoa.disp), // `inline-flex` con của hàng flex được tính thành `flex`
+      `phù hệ Hỏa (đã duyệt) có hình: khung 14, flex (${JSON.stringify(hoa)})`,
+    );
+    check(
+      loi &&
+        !/\bco-hinh\b/.test(loi.cls) &&
+        loi.i === "" &&
+        !/flex/.test(loi.disp) &&
+        (loi.content === "none" || loi.content === "normal"),
+      `phù hệ Lôi (chưa có hình) giữ ô chữ như cũ: không lớp co-hinh, không --st-i, không ::before (${JSON.stringify(loi)})`,
+    );
+    await open(W, H, { status: "burn:6,haste:8:0.3,stun:1.2" });
+    await until(async () => (await chips()).length === 3);
     check(
       b0.hudH > base.hudH,
       `HUD cao thêm ${(b0.hudH - base.hudH).toFixed(0)} px để chứa hàng ô`,

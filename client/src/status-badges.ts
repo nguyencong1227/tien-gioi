@@ -1,6 +1,9 @@
 // Huy hiệu trạng thái của CHÍNH MÌNH ở HUD (M7.7 bước 3a, #508): mỗi trạng thái đang có (kể cả buff) là một ô nhỏ "tên + số giây còn lại", màu theo có hại / có lợi,
 // dưới hàng Linh thạch / số đạo hữu. Dữ liệu từ `StatusTracker.active(now)` (server gửi `status`, client tự đếm lùi). Lớp THUẦN (mô hình + vẽ vào đối tượng DOM tối thiểu)
 // nên test được không cần jsdom. Chỉ GHI DOM khi dấu hiệu đổi (id, số giây làm tròn lên, cường độ): gọi mỗi khung vẫn rẻ và trình đọc màn hình không bị đọc lại liên tục.
+// Hình huy hiệu (UI-09, người dùng duyệt 25/12, mẫu 16 khung): ô của trạng thái CÓ khung duyệt thì thêm hình 20x20 đứng TRƯỚC chữ, cắt từ dải `assets/status/huy-hieu.png` bằng CSS
+// (`.st-badge.co-hinh::before`, chỉ số `--st-i`); trạng thái chưa có khung (tám hệ ngoài Hỏa của phù / dấu: I vẽ ở #3151) giữ ô chữ như cũ. Hình thuần trang trí (phần tử giả không vào
+// cây trợ năng): tên, số giây, câu cho trình đọc màn hình giữ nguyên.
 // Huy hiệu trên đầu quái / người khác cần `Monster.fx` công khai (hợp đồng đã có `STATUS_BIT`, schema ở M7.3 #504) nên làm ở bước sau.
 import {
   ELEMENT_BY_ID,
@@ -10,6 +13,38 @@ import {
   type StatusDef,
   type StatusEntry,
 } from "@tien-gioi/shared";
+
+/** Cạnh một khung trên dải huy hiệu (px). CSS `.st-badge.co-hinh::before` dùng đúng số này. */
+export const BADGE_ICON_SIZE = 20;
+
+/**
+ * THỨ TỰ khung trên dải `huy-hieu.png`: 16 khung của mẫu đã duyệt (UI-09/T.png), ĐÚNG thứ tự `HUY_HIEU_THU_TU` ở `client/scripts/giao-dien/ui.mjs` (test `huy-hieu-vao-game.test.ts` canh khớp).
+ * Trạng thái KHÔNG có trong danh sách này (phù / dấu của tám hệ ngoài Hỏa) chưa có hình: ô giữ cách hiển thị chữ như cũ, không để ô trống. Khi I vẽ thêm khung (#3151) và người dùng duyệt thì
+ * thêm vào CUỐI danh sách này và cuối dải (không đổi chỉ số khung đã có).
+ */
+export const BADGE_FRAME_ORDER: readonly string[] = [
+  "burn",
+  "poison",
+  "bleed",
+  "chill",
+  "sunder",
+  "stun",
+  "weaken",
+  "shield",
+  "haste",
+  "regen",
+  "dao_ho",
+  "empower",
+  "cdr_phu",
+  "windup",
+  "amp_hoa",
+  "mark_hoa",
+];
+const ICON_INDEX = new Map<string, number>(BADGE_FRAME_ORDER.map((id, i) => [id, i]));
+/** Chỉ số khung hình của trạng thái `id` trên dải, hoặc `null` khi chưa có khung duyệt (ô chữ như cũ). */
+export function badgeIconIndex(id: string): number | null {
+  return ICON_INDEX.get(id) ?? null;
+}
 
 /** Còn từng này giây trở xuống thì ô nhấp nháy (trừ khi giảm chuyển động): sắp hết, người chơi cần biết. */
 export const BADGE_URGENT_SECS = 2;
@@ -33,6 +68,8 @@ export interface BadgeView {
   aria: string;
   /** Sắp hết: nhấp nháy */
   urgent: boolean;
+  /** Chỉ số khung hình trên dải huy hiệu (xem `badgeIconIndex`); `null` = chưa có hình, ô chữ như cũ */
+  icon: number | null;
 }
 
 /**
@@ -125,6 +162,7 @@ export function badgeViews(active: readonly StatusEntry[]): BadgeView[] {
       label: `${def.name}${ratioTag(def, ratio)} ${formatRemain(secs)}`,
       aria: `${def.name}: ${effectText(def, ratio)}, còn ${remainWords(secs)}`,
       urgent: secs <= BADGE_URGENT_SECS,
+      icon: badgeIconIndex(def.id),
     });
   }
   out.sort((a, b) => (ORDER.get(a.id) ?? 99) - (ORDER.get(b.id) ?? 99));
@@ -193,7 +231,7 @@ export class StatusBadgesDom<T extends BadgeChild = BadgeChild> {
     const nodes = views.map((v) => {
       const el = this.doc.createElement("span");
       const c = v.harmful ? BADGE_COLORS.harmful : BADGE_COLORS.helpful;
-      el.className = `st-badge ${v.harmful ? "harmful" : "helpful"}${v.urgent ? " urgent" : ""}`;
+      el.className = `st-badge ${v.harmful ? "harmful" : "helpful"}${v.icon === null ? "" : " co-hinh"}${v.urgent ? " urgent" : ""}`;
       el.textContent = v.label;
       el.setAttribute("role", "img");
       el.setAttribute("aria-label", v.aria);
@@ -202,6 +240,7 @@ export class StatusBadgesDom<T extends BadgeChild = BadgeChild> {
       el.style.setProperty("--st-fg", c.fg);
       el.style.setProperty("--st-bg", c.bg);
       el.style.setProperty("--st-border", c.border);
+      if (v.icon !== null) el.style.setProperty("--st-i", String(v.icon));
       return el;
     });
     this.box.replaceChildren(...nodes);

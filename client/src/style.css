@@ -852,6 +852,24 @@ body:has(#login:not([hidden])) {
   line-height: 1.5;
   white-space: nowrap;
 }
+/* Ô CÓ hình huy hiệu (UI-09, người dùng duyệt 25/12/2026, mục 102.2; lớp `co-hinh` do `status-badges.ts` gắn khi trạng thái có khung): hình 20x20 đứng trước chữ, cắt từ dải ngang
+   (`--st-i` = chỉ số khung). Ô chưa có khung giữ nguyên dạng chữ. Thiếu tệp dải thì ô vẫn đủ chữ. Phần tử giả nên không vào cây trợ năng. */
+.st-badge.co-hinh {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 7px 0 1px;
+  border-radius: 11px;
+}
+.st-badge.co-hinh::before {
+  content: "";
+  flex: none;
+  width: 20px;
+  height: 20px;
+  background: url("/assets/status/huy-hieu.png") calc(var(--st-i, 0) * -20px) 0 / auto 20px
+    no-repeat;
+  image-rendering: pixelated;
+}
 .st-badge.urgent {
   animation: st-badge-blink 0.7s steps(2, jump-none) infinite;
 }
