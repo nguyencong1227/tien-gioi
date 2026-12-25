@@ -2,13 +2,13 @@
 // `lookKey` (bảng neo + ảnh + bảng nhuộm). Thiếu tệp / sai bảng neo / lỗi mạng thì `assets` trả `null` (cảnh giữ bản dựng sẵn, người vẫn hiện) và thử lại sau `retryMs`;
 // KHÔNG ném lỗi. Việc tải / giải mã đi qua hàm TIÊM VÀO (`fetchJson`, `decode`) nên phần logic test được bằng Node; bản chạy trình duyệt là `fetchJsonUrl` / `decodePngUrl`.
 //
-// TRẦN RAM (#2542, mục 81): mỗi tờ lớp đã giải mã chiếm `w * h * 4` byte (tờ thân / áo / hài 2080 x 156 = 1,24 MiB) và gói có thể lớn hơn trần 32 MB của `static.avatar`,
+// TRẦN RAM (#2542, mục 81): mỗi tờ lớp đã giải mã chiếm `w * h * 4` byte (tờ thân / áo / hài 2080 x 156 = 1,24 MiB; kho giữ dạng chỉ số màu rồi cắt lề trống từng ô: `indexed.ts`) và gói có thể lớn hơn trần 32 MB của `static.avatar`,
 // nên kho chỉ GIỮ tối đa `capBytes` (mặc định `AVATAR_STORE_CAP_MB`): vượt trần thì bỏ tờ dùng LÂU NHẤT (đếm lượt chạm `register` / `assets` theo thứ tự, không theo giờ),
 // kèm các bản dựng `LookAssets` đang tham chiếu tờ đó; ngoại hình cần lại thì `assets` trả `null` trong lúc nạp lại (hàng ghép chờ như lúc chưa tải xong). Tờ của ngoại hình
 // vừa chạm là mới nhất nên bị bỏ SAU CÙNG: bộ ghép dùng `LookAssets` đồng bộ ngay trong cuộc gọi `assets`, không ai giữ tờ đã bỏ. `check:budget` (mục 3b) đo đúng trần này.
 import { parseAnchors, type AvatarAnchors, type LayerName } from "./anchors";
 import type { LayerImages, RawImage } from "./compose";
-import { imageBytes, toIndexed, type LayerImage } from "./indexed";
+import { cellOfSize, FRAME_GRID_LAYERS, imageBytes, toStored, type LayerImage } from "./indexed";
 import {
   avatarLookKey,
   layerFilesOf,
@@ -177,12 +177,19 @@ export class AvatarLayerStore {
         });
     }
     const drawn = this.drawnSpec(spec);
-    const files = new Set(Object.values(layerFilesOf(spec, this.o.manifest))); // kể cả tờ đang lỗi: hết `retryMs` thì thử lại
+    const byLayer = layerFilesOf(spec, this.o.manifest);
+    const files = new Set(Object.values(byLayer)); // kể cả tờ đang lỗi: hết `retryMs` thì thử lại
+    const grid = new Set<string>(); // tờ LƯỚI KHUNG (thân / hài / y phục...) của ngoại hình này: cắt lề theo ô khi giữ (#3007)
+    for (const [layer, file] of Object.entries(byLayer) as [LayerName, string][])
+      if (FRAME_GRID_LAYERS.has(layer)) grid.add(file);
     if (drawn !== spec) {
-      files.add(layerFilesOf(drawn, this.o.manifest).outfit);
+      const cu = layerFilesOf(drawn, this.o.manifest).outfit;
+      files.add(cu);
+      grid.add(cu);
       this.filesOf.set(lookKey, [...files]); // chạm / bỏ tờ phải tính cả tờ ĐANG vẽ, không thì tờ thay thế bị bỏ ngay khi kho đầy
       this.touch(lookKey);
     }
+    const cell = cellOfSize(this.o.manifest.size);
     for (const file of files) {
       if (!this.stale(this.images.get(file) ?? null, now)) continue;
       const slot: Slot<LayerImage> = { state: "loading" };
@@ -195,8 +202,8 @@ export class AvatarLayerStore {
             this.fail(file);
             return;
           }
-          // dạng chỉ số màu khi đổi được (một byte / điểm thay vì bốn, #2580); không đổi được thì giữ RGBA
-          const kept = toIndexed(img) ?? img;
+          // dạng chỉ số màu khi đổi được (một byte / điểm thay vì bốn, #2580), tờ lưới khung còn cắt lề trống từng ô (#3007); không đổi được thì giữ RGBA
+          const kept = toStored(img, grid.has(file) ? cell : null);
           this.images.set(file, { state: "ready", value: kept });
           if (this.missing.delete(file)) this.recover(file);
           this.heldBytes += imageBytes(kept);

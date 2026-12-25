@@ -669,11 +669,12 @@ function avatarSheetSlot(fileName) {
  * - VRAM: chỉ các trang ghép hàng được tải lên GPU, tối đa `pagesByTier` trang theo bậc.
  */
 /**
- * Byte RAM thực giữ của MỘT tờ lớp đã giải mã, đúng cách kho tính (`client/src/gfx/avatar/indexed.ts`, `imageBytes`, #2580): đổi được sang dạng CHỈ SỐ MÀU (mọi điểm alpha 0 hoặc 255,
- * <= 255 màu đặc) thì `w * h` byte chỉ số + 4 byte mỗi mục bảng màu (kể cả mục 0 không dùng); không đổi được (hoặc PNG không giải mã được ở đây) thì RGBA `w * h * 4`.
- * `client/src/goi-avatar-game.test.ts` canh số này khớp `imageBytes(toIndexed(...))` trên gói thật.
+ * Byte RAM thực giữ của MỘT tờ lớp đã giải mã, đúng cách kho tính (`client/src/gfx/avatar/indexed.ts`, `imageBytes` của `toStored`, #2580 / #3007): đổi được sang dạng CHỈ SỐ MÀU (mọi điểm
+ * alpha 0 hoặc 255, <= 255 màu đặc) thì `w * h` byte chỉ số + 4 byte mỗi mục bảng màu (kể cả mục 0 không dùng); không đổi được (hoặc PNG không giải mã được ở đây) thì RGBA `w * h * 4`.
+ * `cell` (`{ w, h }`, chỉ truyền cho tờ LƯỚI KHUNG: thân / hài / y phục / áo choàng / phụ kiện) thì kho còn cắt lề trống từng ô: mỗi ô chỉ giữ hộp bao phần đặc (`rộng x cao` byte) cộng
+ * thư mục 12 byte mỗi ô (`toCropped`). `client/src/goi-avatar-game.test.ts` canh số này khớp `imageBytes(toStored(...))` trên gói thật.
  */
-export function decodedSheetBytes(buf, dim) {
+export function decodedSheetBytes(buf, dim, cell = null) {
   const rgba = dim.width * dim.height * 4;
   try {
     const { data } = decodePNG(buf);
@@ -685,10 +686,49 @@ export function decodedSheetBytes(buf, dim) {
       seen.add((data[i] << 16) | (data[i + 1] << 8) | data[i + 2]);
       if (seen.size > 255) return rgba;
     }
-    return dim.width * dim.height + (seen.size + 1) * 4;
+    const pal = (seen.size + 1) * 4;
+    const okCell = (n) => Number.isInteger(n) && n >= 1 && n <= 65535;
+    if (!cell || !okCell(cell.w) || !okCell(cell.h)) return dim.width * dim.height + pal;
+    const { width: w, height: h } = dim;
+    const cols = Math.ceil(w / cell.w);
+    const rows = Math.ceil(h / cell.h);
+    let boxes = 0;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const x0 = c * cell.w;
+        const y0 = r * cell.h;
+        const x1 = Math.min(w, x0 + cell.w);
+        const y1 = Math.min(h, y0 + cell.h);
+        let minX = x1;
+        let maxX = -1;
+        let minY = y1;
+        let maxY = -1;
+        for (let y = y0; y < y1; y++) {
+          for (let x = x0; x < x1; x++) {
+            if (data[(y * w + x) * 4 + 3] === 0) continue;
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            maxY = y;
+          }
+        }
+        if (maxX >= 0) boxes += (maxX - minX + 1) * (maxY - minY + 1);
+      }
+    }
+    return boxes + pal + cols * rows * 12;
   } catch {
     return rgba;
   }
+}
+
+/** Ô khung của tờ lớp ở `file` (trong `.../avatar/<rộng>x<cao>/<tên>.png`) nếu là tờ LƯỚI KHUNG, không thì `null`: khớp `FRAME_GRID_LAYERS` + `cellOfSize` ở `indexed.ts` (`goi-avatar-game.test.ts` canh). */
+export function avatarSheetCell(file) {
+  const slot = avatarSheetSlot(file);
+  if (!["body", "boots", "outfit", "cloak", "accessory"].includes(slot)) return null;
+  const m = /^(\d{1,4})x(\d{1,4})$/.exec(path.basename(path.dirname(file)));
+  if (!m) return null;
+  const cell = { w: Number(m[1]), h: Number(m[2]) };
+  return cell.w >= 1 && cell.h >= 1 ? cell : null;
 }
 
 export function checkAvatarMemory(assetsDir, limits = DEFAULT_AVATAR_LIMITS) {
@@ -706,7 +746,10 @@ export function checkAvatarMemory(assetsDir, limits = DEFAULT_AVATAR_LIMITS) {
         const buf = fs.readFileSync(full);
         const dim = readImageDimensions(buf, ext);
         if (!dim) continue;
-        const n = ext === ".png" ? decodedSheetBytes(buf, dim) : dim.width * dim.height * 4;
+        const n =
+          ext === ".png"
+            ? decodedSheetBytes(buf, dim, avatarSheetCell(full))
+            : dim.width * dim.height * 4;
         bytes += n;
         maxSheetBytes = Math.max(maxSheetBytes, n);
         const slot = avatarSheetSlot(e.name);
