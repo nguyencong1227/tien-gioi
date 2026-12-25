@@ -1,7 +1,9 @@
 /* global console, setTimeout, Buffer */
 // Chụp và đo kỳ cảnh (#2964) trên client đang chạy: node client/scripts/chup-ky-canh.mjs --url <client> --out <thư mục> [--size 1366x768] [--o 36,18] [--khung 1] [--do] [--doi-bac]
+// Vùng có tờ đồ trấn riêng (`<bản đồ>-tran`) thì chờ, lái và đếm cả hai lớp.
 import fs from "node:fs";
 import process from "node:process";
+import { URL } from "node:url";
 import WebSocket from "ws";
 import { launchChrome } from "./chrome-launch.mjs";
 import { waitUntilTrue } from "./chrome-wait.mjs";
@@ -17,6 +19,7 @@ const [OX, OY] = arg("--o", "36,18").split(",").map(Number);
 const KHUNG = Number(arg("--khung", "1"));
 const MAP = arg("--map", "thien_mon_ha");
 const DO = process.argv.includes("--do");
+const TRAN = fs.existsSync(new URL(`../public/assets/ky-canh/${MAP}-tran.json`, import.meta.url));
 fs.mkdirSync(OUT, { recursive: true });
 const l = await launchChrome({ name: "ky-canh" });
 let loi = 0;
@@ -62,7 +65,7 @@ try {
       async () =>
         Boolean(
           await ev(
-            `(()=>{const s=window.__scene;return !!s&&s.map?.def.id==="${MAP}"&&s.scenery?.state==="done"&&!s.pendingGridTiles.length&&(${bat}?!!s.kyCanh:true)})()`,
+            `(()=>{const s=window.__scene;return !!s&&s.map?.def.id==="${MAP}"&&s.scenery?.state==="done"&&!s.pendingGridTiles.length&&(${bat}?!!s.kyCanh&&(!${TRAN}||!!s.doTran):true)})()`,
           ),
         ),
       40000,
@@ -91,7 +94,7 @@ try {
     // nhiều khung: lái đồng hồ của lớp kỳ cảnh (8 khung / giây) để bản chạy động đều nhịp dù máy chậm
     if (KHUNG > 1)
       await ev(
-        `(()=>{const k=window.__scene.kyCanh,f=k.step.bind(k);window.__kc=0;k.step=(n,r)=>f(window.__kc,r);return 1})()`,
+        `(()=>{const s=window.__scene;window.__kc=0;for(const k of [s.kyCanh,s.doTran])if(k){const f=k.step.bind(k);k.step=(n,r)=>f(window.__kc,r)}return 1})()`,
       );
     for (let i = 0; i < KHUNG; i++) {
       if (KHUNG > 1) {
@@ -102,7 +105,9 @@ try {
       const ten = `${OUT}/ky-canh-${MAP}-${W}x${H}${KHUNG > 1 ? `-${String(i).padStart(3, "0")}` : ""}.png`;
       fs.writeFileSync(ten, Buffer.from(s.result.data, "base64"));
     }
-    console.log(`${KHUNG} ảnh, ${await ev("window.__scene.kyCanh.count")} vật`);
+    console.log(
+      `${KHUNG} ảnh, ${await ev("window.__scene.kyCanh.count+(window.__scene.doTran?.count??0)")} vật`,
+    );
     if (process.argv.includes("--doi-bac")) {
       // hạ xuống bậc Thấp giữa chừng: lớp và texture phải biến mất; lên lại thì dựng lại đúng một lớp
       const dat = (b) =>
@@ -111,11 +116,11 @@ try {
         );
       const xem = () =>
         ev(
-          `(()=>{const s=window.__scene,k="ky-canh:${MAP}";return [!!s.kyCanh,s.textures.exists(k),s.children.list.filter(o=>o.texture?.key===k).length].join()})()`,
+          `(()=>{const s=window.__scene,k=["ky-canh:${MAP}","ky-canh:${MAP}-tran"];return [!!s.kyCanh||!!s.doTran,k.filter(x=>s.textures.exists(x)).length,s.children.list.filter(o=>k.includes(o.texture?.key)).length].join()})()`,
         );
       const dau = await xem();
       await dat("low");
-      const thap = await waitUntilTrue(async () => (await xem()) === "false,false,0", 5000, 100);
+      const thap = await waitUntilTrue(async () => (await xem()) === "false,0,0", 5000, 100);
       await dat("high");
       await dat("low");
       await dat("high");
