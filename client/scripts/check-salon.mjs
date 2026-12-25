@@ -6,7 +6,8 @@
 //   mặt bán chưa có KHÔNG nằm trong vòng chọn, tin `wardrobe` mới (đã mua) thì hộp đang mở vẽ lại và mặt đó vào vòng; hết lần miễn phí + thiếu Linh thạch thì nút khoá kèm lý do và bấm (kể cả gỡ `disabled`) KHÔNG gửi gì,
 //   đủ ví thì nút ghi giá; bấm Đổi gửi ĐÚNG một `lookSalon { npcId, look }` (ô ngoài Thợ Tóc giữ nguyên, ô chọn đúng) rồi hộp đóng; Esc / ✕ đóng mà không gửi gì.
 //   Điện thoại (390x844, 320x568, chạm thật): hộp nằm gọn trong màn, mọi nút >= 40 px, chạm › đổi, chạm Đổi gửi tin.
-//   npm run e2e:salon -w server   (hoặc: node client/scripts/check-salon.mjs [--url <client đang chạy sẵn>] [--shots <thư mục ảnh>] [--slow-frame <ms>])
+//   npm run e2e:salon -w server   (hoặc: node client/scripts/check-salon.mjs [--url <client đang chạy sẵn>] [--shots <thư mục ảnh>] [--slow-frame <ms>] [--slow-network <ms>])
+//   `--slow-network <ms>`: thêm độ trễ <ms> cho MỌI yêu cầu mạng (kéo dài `preload` của cảnh như runner CI chậm) để tái hiện lỗi "mở hộp trước khi cảnh chạy xong" (xem `load`).
 //   Phục vụ `client/dist` bằng máy chủ tĩnh của chính script (`dist-url.mjs`): chạy `npm run build -w client` trước (hoặc truyền --url). Đã nối nightly (`e2e:all`).
 import fs from "node:fs";
 import path from "node:path";
@@ -23,6 +24,7 @@ const argOf = (name, dflt) => {
 };
 const BASE_URL = await resolveDistUrl(argOf("--url", ""));
 const SHOTS = argOf("--shots", "");
+const SLOW_NETWORK_MS = Number(argOf("--slow-network", "0")) || 0;
 const MOUSE_FLAGS = [
   "--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4",
 ];
@@ -100,12 +102,21 @@ try {
       slowFrameSource(slowFrameMs()),
   });
   const load = async () => {
+    if (SLOW_NETWORK_MS > 0)
+      await send("Network.emulateNetworkConditions", {
+        offline: false,
+        latency: SLOW_NETWORK_MS,
+        downloadThroughput: 4 * 1024 * 1024,
+        uploadThroughput: 4 * 1024 * 1024,
+      });
     await evalJs("window.__isOldPage = true; 0");
     await send("Page.navigate", { url: `${BASE_URL}/?skills=mock&n=4&realm=4&debug=1&avatar=lop` });
     const ready = await waitUntilTrue(
       () =>
         evalJs(
-          "Boolean(!window.__isOldPage && window.__ui && window.__scene && window.__scene.me && window.__scene.me() && window.__mockSalon)",
+          // `__scene.me()` đúng ngay lúc cảnh còn `preload()` (phòng giả có sẵn state), TRƯỚC `create()` nơi `ui.init` chạy: mở hộp lúc đó thì `salon.init` bị bỏ qua (`panelBindTap` còn null),
+          // hộp hiện mà KHÔNG có hàng nào và không bao giờ vẽ lại (nightly 25/12 đỏ cả hai lần ở runner chậm). Nên chờ cảnh đang chạy (`sys.isActive()`: sau `create`).
+          "Boolean(!window.__isOldPage && window.__ui && window.__scene && window.__scene.sys && window.__scene.sys.isActive() && window.__scene.me && window.__scene.me() && window.__mockSalon)",
         ),
       60000,
       300,

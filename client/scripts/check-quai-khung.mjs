@@ -1,5 +1,5 @@
 /* global console, process */
-// Kiểm QUÁI NHIỀU KHUNG (#2659 lát 2) trong Chrome THẬT (`?skills=mock&debug=1`, không cần máy chủ): gói chuyển động THẬT chưa có (hình chờ người dùng tick), nên kịch bản dựng một atlas TỔNG HỢP trong trang
+// Kiểm QUÁI NHIỀU KHUNG (#2659 lát 2) trong Chrome THẬT (`?skills=mock&debug=1`, không cần máy chủ): các phần 1-9 máy chủ tĩnh trả 404 cho gói THẬT (`atlas-mot_*`) để không giẫm lên gói giả, rồi kịch bản dựng một atlas TỔNG HỢP trong trang
 // (canvas nhiều ô màu, mỗi ô một khung tên `mon-tho-<động tác>-<số>`) rồi cài cho loài `tho` bằng `window.__scene.installMotion(...)`: đúng đường mà `applyMotionPack` dùng sau khi nạp gói.
 //  1. Quái `tho` có `motion`, sprite dùng texture của gói, khung đứng `idle`; quái loài khác (`lang`, không cài) KHÔNG đổi: không `motion`, hoạt ảnh Phaser cũ vẫn chạy.
 //  2. Đứng yên: thở (>= 3 khung `idle` khác nhau). Đi 40 px/s: khung `walk`; chạy 160 px/s (ngưỡng `runFrom` 100): khung `run`; dừng lại: về `idle`.
@@ -7,6 +7,7 @@
 //  4. Tin `mslash` của quái -> khung `attack` rồi về; tin `dmg` trúng quái -> khung `hurt`; quái biến khỏi state (gục) -> chuỗi `die` đủ tới khung cuối rồi xác bị dọn.
 //  5. Giảm chuyển động (`tg_reduced_motion`): quái đứng khung `idle-0`, không thở / đi / đánh; đánh (mslash) không đổi khung.
 //  6. 0 lỗi JS trên trang.
+//  10. Gói THẬT (#2824): mở lại trang, cho tải gói; mọi loài của bản đồ mặc định gắn chuyển động, vẽ bằng texture gói thật, tin `mslash` ra khung `attack`; bậc Thấp không xin gói nào.
 // Ca THEO TỐC ĐỘ (đi / chạy / chân không trượt) phụ thuộc số khung hình: khung quá thấp (< 4 khung/s, vd một lõi ép chậm) thì mỗi khung quái nhảy quá xa nên bộ đo coi là dịch chuyển tức thời; kịch bản ĐO số khung/s trước và
 // nói rõ khi bỏ các ca đó (không tính đỏ). Ca trạng thái ngắn (đánh / trúng / gục) đọc nhật ký ghi MỖI khung trong trang chứ không hỏi qua từng lệnh CDP.
 //   node client/scripts/check-quai-khung.mjs [--slow-frame <ms>]     (chạy `npm run build -w client` trước; phục vụ `client/dist` bằng máy chủ tĩnh của chính script)
@@ -23,6 +24,7 @@ import { slowFrameMs, slowFrameSource } from "./slow-frame.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const DIST = path.join(path.resolve(path.dirname(__filename), "../.."), "client/dist");
+const PACK_LIST = path.join(path.dirname(__filename), "../src/gfx/anim/mon-motion-packs.json");
 if (!fs.existsSync(path.join(DIST, "index.html")))
   throw new Error("Chưa có client/dist: chạy `npm run build -w client` trước.");
 const MIMES = {
@@ -34,8 +36,21 @@ const MIMES = {
   ".webp": "image/webp",
   ".svg": "image/svg+xml",
 };
+/** Bật ở phần 10: cho tải gói chuyển động thật. Tắt thì trả 404 (loài rơi về đường cũ, chỉ còn gói giả của kịch bản). */
+let goiThat = false;
+/** Số lần trang xin tệp của gói thật. */
+let xinGoiThat = 0;
 const server = http.createServer((req, res) => {
   const urlPath = req.url.split("?")[0];
+  if (urlPath.startsWith("/packs/atlas-mot_")) {
+    xinGoiThat++;
+    if (!goiThat) {
+      // no-store: `packs.ts` tải bằng `force-cache`, 404 bị nhớ lại thì phần 10 không tải được gói thật
+      res.writeHead(404, { "Cache-Control": "no-store" });
+      res.end();
+      return;
+    }
+  }
   let filePath = path.join(DIST, urlPath === "/" ? "index.html" : urlPath);
   if (!fs.existsSync(filePath)) filePath = path.join(DIST, "index.html");
   try {
@@ -196,6 +211,26 @@ try {
     return { adv, dist };
   };
 
+  /**
+   * Đo MỘT cửa sổ đi / chạy. Cửa sổ rơi đúng lúc trang đứng hình (máy tải: dừng 1-5 s giữa hai khung, #2744) chỉ có vài mẫu và quái gần như không nhích
+   * nên KHÔNG kết luận được (CI đỏ oan ở lượt 5 / 5: "tiến 0 khung qua 0 px"): đo lại, chờ quái còn đang ở đúng động tác, tối đa 4 lần; lấy cửa sổ đầu tiên đủ mẫu và đủ quãng đi.
+   * Quái KHÔNG đi thật hoặc chân trượt thật vẫn ĐỎ: thiếu quãng đi cả bốn lần, hoặc đủ quãng mà số khung lệch.
+   */
+  const measureWindow = async (ms, action, n, minDist) => {
+    let r;
+    for (let tries = 1; tries <= 4; tries++) {
+      const w = await sample(ms);
+      r = { s: w, tries, ...advance(w, action, n) };
+      if (w.length >= 12 && r.dist >= minDist) break;
+      console.log(
+        `  (cửa sổ đo ${action} lần ${tries}/4 không kết luận được: ${w.length} mẫu, ${r.dist.toFixed(0)} px; đo lại)`,
+      );
+      if (tries < 4)
+        await waitUntilTrue(async () => kindOf((await info()).frame) === action, 15000, 100);
+    }
+    return r;
+  };
+
   /** Nhật ký ghi MỖI khung rAF trong trang: mỗi lần tên khung của quái đổi thì thêm một dòng (đọc trạng thái ngắn mà không bị lệnh CDP chen giữa làm lỡ). */
   const startLog = (id = "m-mot") =>
     evalJs(
@@ -251,12 +286,16 @@ try {
       await waitUntilTrue(async () => kindOf((await info()).frame) === "walk", 15000, 100),
       "đi 40 px/s (dưới ngưỡng chạy 100): khung walk",
     );
-    s = await sample(Math.max(2500, (25 / fps) * 1000)); // >= 25 mẫu kể cả khi khung hình thấp
+    ({ s, adv, dist } = await measureWindow(
+      Math.max(2500, (25 / fps) * 1000),
+      "walk",
+      DEF.walk.n,
+      20,
+    )); // >= 25 mẫu kể cả khi khung hình thấp
     check(
       s.every((x) => x.sx === 1 && x.sy === 1 && x.y === 0),
       "khi đi: KHÔNG nhún / co dãn thủ tục (tỉ lệ sprite 1x1, không nhấc gốc)",
     );
-    ({ adv, dist } = advance(s, "walk", DEF.walk.n));
     want = (DEF.walk.n * dist) / DEF.walk.stride;
     check(
       dist > 20 && Math.abs(adv - want) <= Math.max(3, want * 0.12),
@@ -267,8 +306,12 @@ try {
       await waitUntilTrue(async () => kindOf((await info()).frame) === "run", 15000, 100),
       "chạy 160 px/s (từ ngưỡng 100): khung run",
     );
-    s = await sample(Math.max(1500, (25 / fps) * 1000));
-    ({ adv, dist } = advance(s, "run", DEF.run.n));
+    ({ s, adv, dist } = await measureWindow(
+      Math.max(1500, (25 / fps) * 1000),
+      "run",
+      DEF.run.n,
+      40,
+    ));
     want = (DEF.run.n * dist) / DEF.run.stride;
     check(
       dist > 40 && Math.abs(adv - want) <= Math.max(3, want * 0.12),
@@ -429,6 +472,232 @@ try {
     `cài lại từ texture + bộ nhớ đệm, không xin gói (motion ${re?.motion}, texture ${re?.tex})`,
   );
   check(pageErrors === 0, `0 lỗi trang khi cài lại (${pageErrors})`);
+  // ---------------- Phase 6: đổi bản đồ GỠ gói chuyển động của bản đồ cũ (A chốt #2744: bộ nhớ ca xấu nhất THEO BẢN ĐỒ) ----------------
+  console.log("\n--- 9. đổi bản đồ: gỡ gói bản đồ cũ, giữ gói còn cần ---");
+  await setup("");
+  /** Gói giả cho `tho` khai các bản đồ `maps` (kịch bản kiểm; gói thật bị máy chủ tĩnh chặn). */
+  const FAKE = (maps) =>
+    `({ name: 'thu', packId: 'atlas:thu', key: 'atlas-mot-thu', image: 'a.png', json: 'a.json', motionJson: 'm.json', maps: ${JSON.stringify(maps)}, kinds: ['tho'] })`;
+  const state = () =>
+    J(`(() => { const sc = window.__scene; return {
+      tex: sc.textures.exists('atlas-mot-thu'), json: sc.cache.json.exists('atlas-mot-thu-motion'),
+      tho: sc.motionOf.has('tho'), mapId: sc.map.def.id }; })()`);
+  await evalJs(
+    `window.__scene.cache.json.add('atlas-mot-thu-motion', { tho: ${JSON.stringify(DEF)} }); 0`,
+  );
+  const s0 = await state();
+  check(
+    s0.tex && s0.json && s0.tho,
+    `trước khi đổi: texture, manifest và loài đều có (${JSON.stringify(s0)})`,
+  );
+  // (a) bản đồ hiện tại KHAI gói: giữ
+  await evalJs(
+    `(() => { const sc = window.__scene; sc.releaseMotionPacks([${FAKE([])}].map((p) => ({ ...p, maps: [sc.map.def.id] }))); return 1; })()`,
+  );
+  const sa = await state();
+  check(sa.tex && sa.json && sa.tho, `gói bản đồ HIỆN TẠI khai: giữ (${JSON.stringify(sa)})`);
+  // (b) gói của bản đồ KHÁC nhưng còn quái SỐNG thuộc gói (vd trùm thế giới tới): giữ
+  await evalJs(`window.__scene.releaseMotionPacks([${FAKE(["bien_gioi_khac"])}]); 0`);
+  const sb = await state();
+  check(
+    sb.tex && sb.json && sb.tho,
+    `gói bản đồ khác nhưng còn quái sống thuộc gói: giữ (${JSON.stringify(sb)})`,
+  );
+  // (c) quái bản đồ cũ đã huỷ (như `clearEntities` của changeMap) rồi gỡ: texture, manifest, loài đều mất
+  await evalJs(
+    `(() => { const sc = window.__scene; sc.clearEntities(); sc.releaseMotionPacks([${FAKE(["bien_gioi_khac"])}]); return 1; })()`,
+  );
+  const sc1 = await state();
+  check(
+    !sc1.tex && !sc1.json && !sc1.tho,
+    `đổi bản đồ (không còn quái, gói không khai bản đồ này): gỡ texture, manifest, loài (${JSON.stringify(sc1)})`,
+  );
+  check(pageErrors === 0, `0 lỗi trang khi gỡ (${pageErrors})`);
+  // (d) gỡ rồi vẽ vài khung không lỗi; quái mới cùng loài đi đường cũ (không có gói)
+  await evalJs(`(() => { const sc = window.__scene, t = sc.map.townPx;
+    sc.state.monsters.set('m-moi', { kind: 'tho', x: t.x + 90, y: t.y, hp: 40, maxHp: 40, angle: 0 }); return 1; })()`);
+  await waitUntilTrue(
+    async () => Boolean(await evalJs("window.__scene.monsters.has('m-moi')")),
+    10000,
+    100,
+  );
+  await frames(6);
+  const neu = await info("m-moi");
+  check(
+    neu?.motion === false && neu.tex !== "atlas-mot-thu",
+    `quái mới sau khi gỡ gói: đường cũ (motion ${neu?.motion}, texture ${neu?.tex})`,
+  );
+  check(pageErrors === 0, `0 lỗi trang sau khi gỡ và vẽ (${pageErrors})`);
+  // (e) gói về MUỘN khi đã sang bản đồ khác (không còn quái sống thuộc gói): không cài, gỡ ngay
+  await evalJs(`(() => { const sc = window.__scene;
+    sc.clearEntities();
+    const c = document.createElement('canvas'); c.width = 64; c.height = 64;
+    sc.textures.addCanvas('atlas-mot-thu', c);
+    sc.cache.json.add('atlas-mot-thu-motion', {});
+    const defs = new Map([['tho', ${JSON.stringify(DEF)}]]);
+    sc.installMotionDefs(${FAKE(["bien_gioi_khac"])}, defs); return 1; })()`);
+  const sd = await state();
+  check(
+    !sd.tex && !sd.json && !sd.tho,
+    `gói về muộn khi đã sang bản đồ khác: không cài, gỡ ngay (${JSON.stringify(sd)})`,
+  );
+  check(pageErrors === 0, `0 lỗi trang cuối phần gỡ gói (${pageErrors})`);
+  // (f) quay lại bản đồ cần gói (đi qua cổng rồi trở lại): gói nạp lại được, loài cài lại, quái mới đi đường nhiều khung
+  await evalJs(`(() => { const sc = window.__scene, t = sc.map.townPx;
+    const def = ${JSON.stringify(DEF)};
+    const names = [];
+    for (const a of ['idle','walk','run','attack','hurt','die','special']) for (let i = 0; i < def[a].n; i++) names.push('mon-tho-' + a + '-' + i);
+    const c = document.createElement('canvas'); c.width = 8 * def.w; c.height = Math.ceil(names.length / 8) * def.h;
+    const tex = sc.textures.addCanvas('atlas-mot-thu', c);
+    names.forEach((n, i) => tex.add(n, 0, (i % 8) * def.w, Math.floor(i / 8) * def.h, def.w, def.h));
+    sc.cache.json.add('atlas-mot-thu-motion', { tho: def });
+    sc.wantMotionPack({ ...${FAKE([])}, maps: [sc.map.def.id] });
+    sc.state.monsters.set('m-lai', { kind: 'tho', x: t.x + 60, y: t.y + 40, hp: 40, maxHp: 40, angle: 0 });
+    return 1; })()`);
+  await waitUntilTrue(
+    async () => Boolean(await evalJs("window.__scene.monsters.has('m-lai')")),
+    10000,
+    100,
+  );
+  await frames(6);
+  const lai = await info("m-lai");
+  check(
+    lai?.motion === true && lai.tex === "atlas-mot-thu",
+    `quay lại bản đồ cần gói: nạp lại được, quái đi đường nhiều khung (motion ${lai?.motion}, texture ${lai?.tex})`,
+  );
+  check(pageErrors === 0, `0 lỗi trang khi quay lại (${pageErrors})`);
+  // (g) A (review #2757): quái VỪA gục còn chơi hoạt ảnh chết (đã ra khỏi `monsters`, `root` sống nhờ tween) lúc qua cổng: `clearEntities` phải huỷ xác TRƯỚC khi gỡ texture, nếu không sprite xác vẽ bằng
+  // texture đã gỡ (`Cannot read properties of null (reading 'glTexture')`) và vòng lặp game đứng hẳn
+  const g0 = await J(`(() => { const sc = window.__scene;
+    for (const id of [...sc.state.monsters.keys()]) sc.state.monsters.delete(id); // KHÔNG còn quái sống: chỉ còn xác đang gục
+    return { dying: sc.dying.size }; })()`);
+  await frames(2);
+  const g1 = await J(
+    "({ dying: window.__scene.dying.size, kinds: [...window.__scene.dying].map((e) => e.monKind) })",
+  );
+  check(
+    g1.dying >= 1 && g1.kinds.every((k) => k === "tho" || k === "lang"),
+    `quái vừa gục đang chơi hoạt ảnh chết (có xác theo dõi: ${g1.dying}; trước đó ${g0.dying})`,
+  );
+  // xác còn đang gục dùng texture của gói: chưa được gỡ (kể cả khi bản đồ hiện tại không khai gói)
+  await evalJs(`window.__scene.releaseMotionPacks([${FAKE(["bien_gioi_khac"])}]); 0`);
+  const gk = await J("({ tex: window.__scene.textures.exists('atlas-mot-thu') })");
+  check(gk.tex, "còn xác đang gục dùng gói: giữ texture (chưa gỡ)");
+  await evalJs(
+    `(() => { const sc = window.__scene; sc.clearEntities(); sc.releaseMotionPacks([${FAKE(["bien_gioi_khac"])}]); return 1; })()`,
+  );
+  const g2 = await J(
+    "({ dying: window.__scene.dying.size, frame: window.__scene.game.loop.frame })",
+  );
+  await frames(30); // 30 khung rAF của trình duyệt: vòng lặp Phaser còn sống thì `loop.frame` tăng cùng nhịp
+  const g3 = await J(
+    "({ frame: window.__scene.game.loop.frame, tex: window.__scene.textures.exists('atlas-mot-thu') })",
+  );
+  check(g2.dying === 0, `qua cổng: xác đang gục bị huỷ (còn ${g2.dying})`);
+  check(!g3.tex, "gói của bản đồ cũ đã gỡ");
+  check(
+    g3.frame - g2.frame >= 5,
+    `vòng lặp game VẪN chạy sau khi gỡ (${g3.frame - g2.frame} khung Phaser trong 30 khung trình duyệt)`,
+  );
+  check(pageErrors === 0, `0 lỗi trang khi gỡ gói lúc có xác đang gục (${pageErrors})`);
+  // (h) gói ĐƯỢC GIỮ (bản đồ hiện tại khai) mà xác đang gục bị `clearEntities` (nối lại / quay lại cùng bản đồ): tween phải DỪNG, không để bộ đếm vẽ khung trên sprite đã huỷ
+  await evalJs(`(() => { const sc = window.__scene, t = sc.map.townPx;
+    const def = ${JSON.stringify(DEF)};
+    const names = [];
+    for (const a of ['idle','walk','run','attack','hurt','die','special']) for (let i = 0; i < def[a].n; i++) names.push('mon-tho-' + a + '-' + i);
+    const c = document.createElement('canvas'); c.width = 8 * def.w; c.height = Math.ceil(names.length / 8) * def.h;
+    const tex = sc.textures.addCanvas('atlas-mot-thu', c);
+    names.forEach((n, i) => tex.add(n, 0, (i % 8) * def.w, Math.floor(i / 8) * def.h, def.w, def.h));
+    sc.cache.json.add('atlas-mot-thu-motion', { tho: def });
+    sc.wantMotionPack({ ...${FAKE([])}, maps: [sc.map.def.id] });
+    sc.state.monsters.set('m-h', { kind: 'tho', x: t.x + 70, y: t.y + 30, hp: 40, maxHp: 40, angle: 0 });
+    return 1; })()`);
+  await waitUntilTrue(
+    async () => Boolean(await evalJs("window.__scene.monsters.get('m-h')?.motion")),
+    10000,
+    100,
+  );
+  await evalJs("window.__scene.state.monsters.delete('m-h'); 0");
+  await frames(2);
+  const h1 = await J(
+    "({ dying: window.__scene.dying.size, tweens: window.__scene.tweens.getTweens().length })",
+  );
+  await evalJs("window.__scene.clearEntities(); 0");
+  const h2 = await J(
+    "({ dying: window.__scene.dying.size, tweens: window.__scene.tweens.getTweens().length, tex: window.__scene.textures.exists('atlas-mot-thu') })",
+  );
+  check(h1.dying >= 1, `(h) quái gục đang chơi chuỗi chết (xác ${h1.dying})`);
+  check(
+    h2.dying === 0 && h1.tweens - h2.tweens >= 2,
+    `(h) clearEntities DỪNG tween của xác (bộ đếm + mờ dần): ${h1.tweens} -> ${h2.tweens}`,
+  );
+  check(h2.tex, "(h) gói bản đồ hiện tại vẫn được giữ");
+  await frames(90); // quá thời gian chuỗi chết: bộ đếm cũ (nếu còn chạy) sẽ vẽ khung trên sprite đã huỷ
+  check(pageErrors === 0, `(h) 0 lỗi trang sau thời gian chuỗi chết (${pageErrors})`);
+  // ---------------- Phase 7: gói THẬT (#2824) ----------------
+  console.log("\n--- 10. gói thật của bản đồ mặc định ---");
+  goiThat = true;
+  const openReal = async (query) => {
+    await send("Page.navigate", { url: `${BASE_URL}/?skills=mock&n=2&debug=1${query}` });
+    const ok = await waitUntilTrue(
+      async () => Boolean(await evalJs("Boolean(window.__scene?.me?.())")),
+      60000,
+      100,
+    );
+    if (!ok) throw new Error("cảnh mock chưa sẵn sàng sau 60 s (gói thật)");
+  };
+  await openReal("");
+  const mapId = await evalJs("window.__scene.map.def.id");
+  const packs = JSON.parse(fs.readFileSync(PACK_LIST, "utf8")).filter((p) =>
+    p.maps.includes(mapId),
+  );
+  const packOf = Object.fromEntries(packs.flatMap((p) => p.kinds.map((k) => [k, p.name])));
+  const kinds = Object.keys(packOf);
+  check(
+    kinds.length > 0,
+    `bản đồ ${mapId} có gói thật (${packs.length} gói, ${kinds.length} loài)`,
+  );
+  await evalJs(`(() => { const sc = window.__scene, me = sc.me();
+    sc.cameras.main.stopFollow(); sc.cameras.main.centerOn(me.x, me.y); // quái ngoài khung nhìn không đổi khung hình
+    sc.state.monsters.clear();
+    ${JSON.stringify(kinds)}.forEach((kind, i) => sc.state.monsters.set('r-' + kind, { kind, x: me.x - 120 + i * 80, y: me.y + 60, hp: 40, maxHp: 40, angle: 0 }));
+    return 1; })()`);
+  const real = () =>
+    J(
+      `${JSON.stringify(kinds)}.map((k) => { const e = window.__scene.monsters.get('r-' + k); return { k, motion: Boolean(e?.motion), tex: e?.sprite.texture.key ?? null, fr: e?.sprite.frame.name ?? null }; })`,
+    );
+  const dung = (r) =>
+    r.motion && r.tex === `atlas-mot-${packOf[r.k]}` && r.fr.startsWith(`mon-${r.k}-`);
+  await waitUntilTrue(async () => (await real()).every(dung), 30000, 100);
+  for (const r of await real()) check(dung(r), `${r.k}: vẽ bằng gói thật (${r.tex} / ${r.fr})`);
+  await startLog(`r-${kinds[0]}`);
+  // đòn thật chỉ 450 ms: trang đứng hình lâu hơn thế thì lỡ cả đòn, nên đánh lại tối đa 4 lần
+  let danh = false;
+  for (let k = 0; k < 4 && !danh; k++) {
+    await evalJs(
+      `(() => { const sc = window.__scene, e = sc.monsters.get('r-${kinds[0]}'); sc.onFx({ kind: 'mslash', by: 'r-${kinds[0]}', x: e.root.x, y: e.root.y, angle: 0 }); return 1; })()`,
+    );
+    danh = await waitUntilTrue(() => seen("attack"), 3000, 20);
+  }
+  check(danh, `${kinds[0]}: tin mslash ra khung attack của gói thật`);
+  check(pageErrors === 0, `0 lỗi trang với gói thật (${pageErrors})`);
+  await send("Page.navigate", { url: "about:blank" });
+  xinGoiThat = 0;
+  await openReal("&q=low");
+  await evalJs(`(() => { const sc = window.__scene, me = sc.me();
+    sc.state.monsters.set('r-low', { kind: ${JSON.stringify(kinds[0])}, x: me.x + 80, y: me.y, hp: 40, maxHp: 40, angle: 0 }); return 1; })()`);
+  await waitUntilTrue(
+    async () => Boolean(await evalJs("window.__scene.monsters.has('r-low')")),
+    20000,
+    100,
+  );
+  await frames(20);
+  const lowReal = await info("r-low");
+  check(
+    lowReal?.motion === false && xinGoiThat === 0,
+    `bậc Thấp: không xin gói thật nào (${xinGoiThat} lần xin, motion ${lowReal?.motion})`,
+  );
+  check(pageErrors === 0, `0 lỗi trang ở bậc Thấp với gói thật (${pageErrors})`);
   console.log(failures === 0 ? "\nXANH" : `\nĐỎ: ${failures} ca`);
 } catch (err) {
   console.error("LỖI:", err?.message ?? err);

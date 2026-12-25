@@ -9,6 +9,8 @@
  * (xem `map-decor.ts`); không đổi `shared/src/map.ts`, không đổi giao thức.
  */
 
+import { hiddenMapArt } from "./hidden-map-art";
+
 /** Loại trang trí (mục 9: cỏ cao, hoa, đá, nấm, bụi cây). Thứ tự này cũng là thứ tự khung trong tileset trang trí. */
 export const DECOR_KINDS = ["tuft", "flower", "pebble", "mushroom", "bush"] as const;
 export type DecorKind = (typeof DECOR_KINDS)[number];
@@ -441,7 +443,8 @@ export const DEFAULT_MAP_STYLE: MapStyle = DEFAULT_STYLE;
  * rơi về kiểu mặc định như mọi vùng. Chỉ mượn khi bản đồ gốc CÓ kiểu riêng; `arenaFor` lạ (kể cả "constructor") thì giữ `def.id`. Thuần dữ liệu: 0 byte gói tải.
  */
 export function styleKeyOf(def: { readonly id: string; readonly arenaFor?: string }): string {
-  return def.arenaFor !== undefined && hasOwnStyle(def.arenaFor) ? def.arenaFor : def.id;
+  const art = def.arenaFor ?? hiddenMapArt(def.id); // vùng ẩn cũng mượn kiểu (#2663)
+  return art !== undefined && hasOwnStyle(art) ? art : def.id;
 }
 
 /**
