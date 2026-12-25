@@ -144,5 +144,9 @@ describe("ct-store: đường dẫn và trần", () => {
 
   it("byte tờ nạp = w x frames x h x 4", () => {
     expect(ctLoadedBytes({ w: 156, h: 262, frames: 6 })).toBe(156 * 6 * 262 * 4);
+    // tờ có bảng cắt khoảng trống: chỉ phần có hình lên GPU
+    expect(ctLoadedBytes({ w: 156, h: 262, frames: 6, cat: { w: 100, h: 200, o: [] } })).toBe(
+      100 * 200 * 4,
+    );
   });
 });

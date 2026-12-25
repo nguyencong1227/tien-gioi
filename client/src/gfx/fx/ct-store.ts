@@ -6,7 +6,7 @@
  *  - Trần số tờ theo bậc (`CT_STORE_CAP_BY_TIER`) khớp `static.ctFx.capByTier` của `client/perf-budget.json` (`check:budget` cộng ca xấu nhất vào VRAM; `ct-store.test.ts` canh hai nơi khớp nhau).
  *  - `manifest.json` KHÔNG tin (tệp tĩnh nhưng có thể hỏng / cũ): mục sai bị bỏ, client giữ hình báo trước cũ cho chiêu đó (CT chỉ là phần hình lúc đòn nổ, vùng báo `warn` của máy chủ giữ nguyên).
  */
-import { HU_ID_RE, parseHuManifest, type HuSheetInfo } from "./hu-store";
+import { HU_ID_RE, parseHuManifest, type HuCat, type HuSheetInfo } from "./hu-store";
 
 /** Số tờ giữ tối đa theo bậc đồ hoạ. Tờ ~1,0-1,3 MB RGBA (lớn nhất 1,27 MB, bốn tờ lớn nhất 5,0 MB): Thấp 0 (giữ vẽ cũ, VRAM Thấp sát trần 48 MB), Vừa 4 (dư VRAM Vừa chỉ ~6 MB), Cao / Rất cao 12 (đủ trùm nhiều chiêu nhất: 7). */
 export const CT_STORE_CAP_BY_TIER = { low: 0, mid: 4, high: 12, ultra: 12 } as const;
@@ -77,5 +77,6 @@ export function parseCtManifest(raw: unknown): CtManifest | undefined {
 }
 
 /** Số byte RGBA của một tờ đã nạp (đối chiếu ngân sách VRAM). */
-export const ctLoadedBytes = (info: Pick<CtSheetInfo, "w" | "h" | "frames">): number =>
-  info.w * info.frames * info.h * 4;
+export const ctLoadedBytes = (
+  info: Pick<CtSheetInfo, "w" | "h" | "frames"> & { cat?: HuCat },
+): number => (info.cat ? info.cat.w * info.cat.h * 4 : info.w * info.frames * info.h * 4);

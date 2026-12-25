@@ -7,6 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
+import { catKhung } from "./hieu-ung/cat-khung.mjs";
 import { CT_RIENG } from "./hieu-ung/ct.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -48,6 +49,8 @@ export function dungGoi() {
     if (w !== t.w * t.so_khung || h !== t.h)
       throw new Error(`${ma}: tờ ${w}x${h}, bảng CT_RIENG đòi ${t.w * t.so_khung}x${t.h}`);
     const id = idCua(ma);
+    // Bảng cắt khoảng trống (#3112 của M): lúc nạp chỉ đưa phần có hình của từng khung lên GPU, tệp ảnh giữ nguyên byte; `undefined` khi cắt không lợi
+    const cat = catKhung(buf, t.w, t.h, t.so_khung);
     sheets[id] = {
       ma,
       w: t.w,
@@ -61,15 +64,19 @@ export function dungGoi() {
       ...(t.pha?.lap ? { pha: { lap: [t.pha.lap[0], t.pha.lap[1]] } } : {}),
       ...(t.bam ? { bam: true } : {}),
       ...(t.ti_le && t.ti_le !== 1 ? { ti_le: t.ti_le } : {}),
+      ...(cat ? { cat: { w: cat.w, h: cat.h, o: cat.o } } : {}),
     };
     tep.push({ ten: `${id}.png`, nguon });
   }
   return { manifest: { version: 1, sheets }, tep };
 }
 
-/** JSON thụt 2 ô nhưng mảng hai số (`neo`, khoảng khung) viết trên MỘT dòng cho gọn (đúng dạng Prettier giữ, như `tr-dong-goi.mjs`). */
+/** JSON thụt 2 ô nhưng mảng số (`neo`, khoảng khung, hộp cắt) viết trên MỘT dòng cho gọn (đúng dạng Prettier giữ, như `dong-goi-hu.ts`). */
 const jsonGon = (v) =>
-  JSON.stringify(v, null, 2).replace(/\[\n\s+(-?\d+),\n\s+(-?\d+)\n\s+\]/g, "[$1, $2]");
+  JSON.stringify(v, null, 2).replace(
+    /\[\s+(-?\d+(?:,\s+-?\d+)*)\s+\]/g,
+    (_, so) => `[${so.replace(/\s+/g, " ")}]`,
+  );
 const json = (m) => `${jsonGon(m)}\n`;
 
 const CREDITS = path.join(ROOT, "CREDITS.md");
