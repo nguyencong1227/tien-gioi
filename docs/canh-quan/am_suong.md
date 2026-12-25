@@ -47,7 +47,7 @@
 | `am_suong.tham.thao_duoc_suong_dem` | Thảo dược sương đêm | linh_thao | 2: bạc hà, lam nhạt | hiem | ngoai_tran, co_cao | 3 | Bụi thảo lá mỏng đẫm sương, đầu lá có điểm sáng bạc hà: loại dân hái thuốc tìm quanh đầm, hiếm và chỉ ngoài trạm. |
 | `am_suong.tham.beo_xanh_bo_nuoc` | Bèo xanh bờ nước | khac | 2: xanh non, vàng xanh | vua | ven_nuoc, cat | 3 | Mảng bèo tấm xanh non phủ bãi bùn sát nước: điểm màu tươi duy nhất trong đầm, chỉ ở ô cát kề nước. |
 | `am_suong.tham.cuc_chuong_dam` | Cúc đầm chuông tím | hoa | 4: cúc trắng, cúc tím, chuông tím, chuông lam | vua | co | 2 | Cúc nhỏ và cành hoa chuông màu tím, bạc hà mọc từng đám ở bãi trống: mảng sáng dịu giữa đầm tối. |
-| `am_suong.tham.co_bong_dam` | Cỏ bông hoa li ti | co | 3: cỏ bông vàng, hoa trắng, hoa vàng | vua | co | 2 | Khóm cỏ ẩm trổ bông bạc xen hoa li ti sát đất, đốm vàng lục như ma trơi đậu: lấp chỗ thưa giữa các đám cúc. |
+| `am_suong.tham.co_bong_dam` | Cỏ bông hoa li ti | co | 3: cỏ bông vàng, hoa trắng, hoa vàng | hiem | co | 2 | Khóm cỏ ẩm trổ bông bạc xen hoa li ti sát đất, đốm vàng lục như ma trơi đậu: lấp chỗ thưa giữa các đám cúc. |
 
 ## Cảnh
 | id | Tên | Loại | Chân | Cao | Chặn | Mật độ | Mọc ở | Ưu tiên | Ghi chú |
@@ -55,7 +55,7 @@
 | `am_suong.canh.da_phu_reu_am` | Đá phủ rêu ẩm | da_tang | 1x1 | 1 | co | day | co | 1 | Tảng đá thấp phủ rêu xanh dày, mặt luôn bóng nước: loại đá nền của đầm, nhìn là biết ẩm. |
 | `am_suong.canh.da_xanh_nhot` | Đá xanh nhớt | da_tang | 1x1 | 1 | co | vua | co | 1 | Tảng đá xanh đen bám nhớt và bèo, sát mặt đất: khác đá phủ rêu ở màu tối và bóng ướt. |
 | `am_suong.canh.da_soi_dam` | Đá sỏi đầm | da_tang | 1x1 | 1 | co | vua | co | 1 | Cụm đá cuội nhỏ xám lục xếp sát nhau: chữ ký thứ ba để đá không lặp quá hai tảng liền. |
-| `am_suong.canh.da_tang_ngap_nua` | Đá tảng ngập nửa | da_tang | 2x2 | 2 | co | day | co | 1 | Khối đá lớn gồm hai tảng, nửa dưới sẫm vì nước, rêu phủ nửa trên: điểm nhấn hiếm ở chỗ có đám đá bốn ô liền nhau. |
+| `am_suong.canh.da_tang_ngap_nua` | Đá tảng ngập nửa | da_tang | 2x2 | 2 | co | day | co | 1 | Khối đá lớn gồm hai tảng, nửa dưới sẫm vì nước, rêu phủ nửa trên: đặt dày để bãi đá có khối to nhỏ. |
 | `am_suong.canh.da_dai_bo_dam` | Đá dài bờ đầm | da_tang | 2x1 | 1 | co | hiem | co | 1 | Mấy tảng đá rêu nằm nối nhau, chân sẫm ngấn nước: xen thưa giữa các tảng tròn, nhiều quá thì bãi đá thành bậc thang. |
 | `am_suong.canh.da_dung_dam_lay` | Đá dựng đầm lầy | da_tang | 1x2 | 2 | co | vua | co | 1 | Phiến đá dựng đứng phủ rêu buông, chân ngấn nước: điểm cao giữa bãi đá thấp. |
 | `am_suong.canh.ben_thuyen_dan_chai` | Bến thuyền dân chài | cau | 2x1 | 1 | khong | hiem | ven_nuoc, cat | 2 | Sàn gỗ ngắn mục rêu nhô ra mặt nước, một chiếc cọc buộc thuyền cắm bên: dấu hiệu dân chài từng sống ở đầm. |
