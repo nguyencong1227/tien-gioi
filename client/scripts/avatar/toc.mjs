@@ -10,6 +10,7 @@ import {
   lerp,
   RAMP,
 } from "./layers.mjs";
+import { butToc, TOC_MOI } from "./dau-moi.mjs";
 
 /**
  * `dai`: đuôi tóc sau dài mấy lần bán kính đầu (tính từ tâm đầu); `rong`: nửa bề rộng ở cuối đuôi (theo bán kính); `mai`: kiểu mái trước trán;
@@ -73,7 +74,7 @@ function bac(L, x, y0, y1, d) {
 /** Phần SAU của kiểu `ma`. */
 export function tocSau(S, dir, sway = 0, ma = 1) {
   if (ma === 1) return hairBackTile(S, dir, sway);
-  const D = TOC[ma];
+  const D = TOC[ma] ?? TOC_MOI[ma];
   const R = S.headR;
   const T = headTileSize(S);
   const L = new Layer(T.w, T.h);
@@ -118,6 +119,7 @@ export function tocSau(S, dir, sway = 0, ma = 1) {
           -R * 0.7 - sway * 2,
           1.3,
         );
+    D.sau?.(butToc(L, T, R, { bau, lon, lua }), dir, sway);
     return L.finish();
   }
   const up = dir === "up";
@@ -193,6 +195,7 @@ export function tocSau(S, dir, sway = 0, ma = 1) {
         s * (R * 0.45 + sway),
         1,
       );
+  D.sau?.(butToc(L, T, R, { bau, lon, lua }), dir, sway);
   return L.finish();
 }
 
@@ -259,7 +262,7 @@ function duongMai(kieu, R, u) {
 /** Phần TRƯỚC của kiểu `ma`. */
 export function tocTruoc(S, dir, ma = 1) {
   if (ma === 1) return hairFrontTile(S, dir);
-  const D = TOC[ma];
+  const D = TOC[ma] ?? TOC_MOI[ma];
   const R = S.headR;
   const T = headTileSize(S);
   const L = new Layer(T.w, T.h);
@@ -299,5 +302,6 @@ export function tocTruoc(S, dir, ma = 1) {
     if (dir === "down") bac(L, T.ox + R * 0.45, T.oy - R, T.oy, 2.1);
   }
   dinh(L, T, R, dir, D);
+  D.truoc?.(butToc(L, T, R, { bau, lon, lua }), dir);
   return L.finish();
 }

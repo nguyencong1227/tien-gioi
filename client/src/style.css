@@ -8639,6 +8639,14 @@ html[data-input="touch"]:not([data-touch-scheme="dpad"])
 }
 /* Cả HÀNG NÚT MENU (#hud-menu / #hud-menu-items, cột phải) cũng vậy (#2715): từ khi nút Xã hội bật mặc định (M9) hàng 8 nút rộng ~386 px, ở điện thoại ngang 844x390 mép trái của nó (x 448)
    nằm TRONG vùng joystick (55vw = 464 px); lề 3 px quanh các nút (và khe 4 px giữa chúng) nuốt chạm thay vì bắt đầu joystick. Chỉ các nút bắt chạm; lề / khe trong suốt với chạm. */
+/* NGOẠI LỆ cho hộp THẢ XUỐNG của hàng nút ở màn hẹp (#2811, nit của L ở #2739; ĐO ở Chrome thật: chạm vào viền / khe 4 px của hộp đang mở lọt xuống `canvas` rồi menu tự đóng,
+   và cú chạm còn tác động lên thế giới bên dưới): hộp này nền đặc (`rgba(24, 21, 18, 0.97)`) phủ lên cảnh nên PHẢI bắt chạm trọn hộp. Chỉ khi hộp đang MỞ (`.open`) ở bề rộng dùng nút ☰
+   (<= 669 px, cùng mốc với `.hud-menu-items { position: absolute }` ở trên): hàng nút NẰM NGANG (>= 670 px, mép trái x 448 nằm trong vùng joystick) vẫn trong suốt với chạm theo #2715. */
+@media (max-width: 669px) {
+  html[data-input="touch"]:not([data-touch-scheme="dpad"]) #hud-menu.open #hud-menu-items {
+    pointer-events: auto;
+  }
+}
 /* Nút điều khiển: không bôi sáng khi chạm, không trình đơn / chọn chữ khi nhấn giữ (iOS), vuốt không cuộn / phóng to */
 #joyzone,
 #skills,

@@ -21,7 +21,13 @@ import {
 } from "./compose";
 import { MARKER_RAMPS, rampOf, recolor } from "./dye";
 import { toIndexed } from "./indexed";
-import { AVATAR_ART_L0, layerFilesOf, layerPalettesOf, robeDefaults } from "./look-assets";
+import {
+  AVATAR_ART_L0,
+  layerFilesOf,
+  layerPalettesOf,
+  OUTFIT_ITEM_COLORS,
+  robeDefaults,
+} from "./look-assets";
 
 const repo = (rel: string) => fileURLToPath(new URL(`../../../../${rel}`, import.meta.url));
 const script = (name: string) => repo(`client/scripts/avatar/${name}`);
@@ -1203,6 +1209,46 @@ describe("mũ (lớp `hat`) == khung của bản tham chiếu (từng byte), t�
       // thiếu tờ mũ (gói chưa tải): bằng đúng khung không đội
       const thieu = composeFrame(a, layersOf(size, "nam"), pals, dir, "idle", 0)!;
       expect(thieu.data.some((v) => v !== 0)).toBe(true);
+    }
+  });
+});
+
+describe("áo bào theo TÊN MÓN == khung của bản tham chiếu (từng byte): tờ của `dong-goi-ao.ts` + màu `OUTFIT_ITEM_COLORS` (#2378)", () => {
+  const size = "40x52";
+  const AO = Object.keys(OUTFIT_ITEM_COLORS);
+  const m = { ...AVATAR_ART_L0, outfitItems: AO };
+  let toAo: (id: string, g: "nam" | "nu") => Buffer;
+  let png: (b: Buffer) => RawImage;
+  beforeAll(async () => {
+    toAo = (await import(script("dong-goi-ao.ts"))).toAo;
+    png = (await import(script("surface.mjs"))).decodePNG;
+  });
+
+  it.each(AO)("%s: mọi hoạt ảnh x mọi khung x 4 hướng, cả hai giới", (id) => {
+    const S = (Object.values(rig.SIZES) as any[]).find((x) => x.id === size);
+    const r = parseAnchors(rawAnchors(size));
+    if (!r.ok) throw new Error(r.error);
+    const a = r.anchors;
+    for (const g of ["nam", "nu"] as const) {
+      const s = { gender: g, look: defaultLook(g), defaults: robeDefaults(id), bac: 1, robe: id };
+      expect(layerFilesOf(s, m).outfit).toBe(`outfit-${id}-${g}.png`);
+      const images = Object.fromEntries(
+        Object.entries({ ...layersOf(size, g), outfit: png(toAo(id, g)) }).map(([k, v]) => [
+          k,
+          toIndexed(v)!,
+        ]),
+      ) as LayerImages;
+      const [main, sub] = OUTFIT_ITEM_COLORS[id]!.map((c) => ref.rampOf(c));
+      const chuan = { ...ref.LOOKS[g], outfit: id, main, sub };
+      const pals: LayerPalettes = { ...palettesOf(chuan), outfit: layerPalettesOf(s, m).outfit };
+      for (const dir of DIRS)
+        for (const [anim, info] of a.anims)
+          for (let f = 0; f < info.count; f++) {
+            const want = Buffer.from(ref.composeFrame(S, chuan, dir, anim, f).data);
+            const got = composeFrame(a, images, pals, dir, anim, f)!;
+            if (!Buffer.from(got.data.buffer).equals(want))
+              expect.fail(`khác byte ở ${g} ${dir} ${anim} ${f}`);
+          }
     }
   });
 });

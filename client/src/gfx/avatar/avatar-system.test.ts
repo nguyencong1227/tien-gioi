@@ -78,6 +78,7 @@ function make(tier: "low" | "mid" | "high" | "ultra" = "mid") {
   const sys = new AvatarSystem({
     scene: f.scene,
     tier,
+    manifest: { ...AVATAR_ART_L0, outfitItems: [] }, // áo theo tên món (#2378) bật theo tick: các ca ở đây xét bộ theo BẬC
     baseUrl: "/assets/avatar/",
     fetchJson: async (url) => {
       urls.push(url);
@@ -133,6 +134,72 @@ describe("AvatarSystem", () => {
     expect(sys.lookKeyFor(view("nam"))).toBe(key);
     await flush();
     expect(urls).toHaveLength(loaded);
+  });
+
+  it("áo bào theo tên món (#2378): món đã bật thì xin đúng tờ của món, gói chưa bật món nào thì xin tờ theo bậc", () => {
+    for (const [bat, tep] of [
+      [["suong_ho_bao"], "outfit-suong_ho_bao-nu.png"],
+      [[], "outfit-kim_van-nu.png"],
+    ] as const) {
+      const urls: string[] = [];
+      const manifest = { ...AVATAR_ART_L0, outfitItems: bat };
+      const sys = new AvatarSystem({
+        scene: fakeScene().scene,
+        tier: "mid",
+        manifest,
+        fetchJson: async () => ({}),
+        decode: async (url) => {
+          urls.push(url.slice(url.lastIndexOf("/") + 1));
+          return null;
+        },
+      });
+      sys.lookKeyFor(view("nu", "suong_ho_bao"));
+      expect(urls.filter((u) => u.startsWith("outfit-"))).toEqual([tep]);
+    }
+  });
+
+  it("tờ áo theo tên món lỗi rồi tải lại được: người đang đứng đó đổi sang áo mới mà KHÔNG cần đổi đồ, trong lúc chờ vẫn hiện hình cũ (#2378)", async () => {
+    const MON = "outfit-suong_ho_bao-nam.png";
+    let hong = true;
+    let gio = 0;
+    const store = new AvatarLayerStore({
+      manifest: { ...AVATAR_ART_L0, outfitItems: ["suong_ho_bao"] },
+      baseUrl: "/assets/avatar/",
+      retryMs: 1000,
+      clock: () => gio,
+      fetchJson: async () => JSON.parse(fs.readFileSync(dir + "anchors.json", "utf-8")),
+      decode: async (url) => {
+        const f = url.slice(url.lastIndexOf("/") + 1);
+        if (f !== MON) return decodePNG(fs.readFileSync(pathOf(f)));
+        return hong ? null : decodePNG(fs.readFileSync(pathOf("outfit-tien_bao-nam.png")));
+      },
+    });
+    const sys = new AvatarSystem({ scene: fakeScene().scene, tier: "mid", store });
+    const k = sys.lookKeyFor(view("nam", "suong_ho_bao"));
+    const user: AvatarUser = {};
+    const khung = (t: number) => {
+      const f = sys.frame(user, k, "idle", "down", user.shown !== undefined, t);
+      sys.tick(t);
+      return f;
+    };
+    for (let i = 0; i < 8; i++) {
+      khung(i * 50);
+      await flush();
+    }
+    const cu = khung(450);
+    expect(cu.step).toBe("use");
+    hong = false;
+    gio = 1001;
+    const buoc: string[] = [];
+    let moi = cu;
+    for (let i = 10; i < 20; i++) {
+      moi = khung(i * 50);
+      buoc.push(moi.step);
+      await flush();
+    }
+    expect(buoc).not.toContain("fallback"); // không nháy về bản dựng sẵn
+    expect(moi.step).toBe("use");
+    expect(moi.anim!.key).not.toBe(cu.anim!.key);
   });
 
   it("bậc chất lượng: số trang 2 / 4 / 8 / 16 tăng dần, ngân sách ghép không giảm; trang nhỏ hơn 1 MB cỡ 1024x1024", () => {

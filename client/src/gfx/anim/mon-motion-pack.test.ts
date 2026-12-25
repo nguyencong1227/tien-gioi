@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { MONSTERS, getMap } from "@tien-gioi/shared";
 import {
   MOTION_PACKS,
   defMotionPack,
@@ -7,11 +8,14 @@ import {
   motionFrameCount,
   motionFramesComplete,
   motionJsonKey,
+  motionPacksToRelease,
   motionRegistry,
   motionTierAllowed,
   motionTextureBytes,
   readMotionJson,
+  releaseMotionTextures,
   type MotionLoaderScene,
+  type MotionReleaseScene,
 } from "./mon-motion-pack";
 import { monFrameName, parseMonMotion, type MonMotionDef } from "./mon-motion";
 
@@ -49,8 +53,20 @@ describe("gói chuyển động: khai báo", () => {
     expect(motionJsonKey(PACK)).toBe("atlas-mot-lac_ha_thu-motion");
   });
 
-  it("MOTION_PACKS rỗng cho tới khi người dùng tick hình và I đóng gói (client y như cũ)", () => {
-    expect(MOTION_PACKS).toHaveLength(0);
+  it("MOTION_PACKS thật (#2824): bản đồ và loài đều có trong game, gói nào cũng tra được theo loài", () => {
+    expect(MOTION_PACKS.length).toBeGreaterThan(0);
+    const reg = motionRegistry(MOTION_PACKS);
+    for (const p of MOTION_PACKS) {
+      expect(p.maps.length, p.name).toBeGreaterThan(0);
+      for (const m of p.maps) expect(getMap(m), `${p.name}: ${m}`).toBeDefined();
+      for (const k of p.kinds) {
+        expect(
+          MONSTERS.some((d) => d.id === k),
+          k,
+        ).toBe(true);
+        expect(reg.packOfKind(k), k).toBe(p);
+      }
+    }
   });
 
   it("tra theo loài / bản đồ bằng Map: id lạ ('constructor', '__proto__') không trùng thuộc tính Object", () => {
@@ -234,5 +250,88 @@ describe("loadMotionPack", () => {
     loadMotionPack(f.scene, PACK, URLS, (d) => (got = d));
     expect([...got!.keys()]).toEqual(["lang"]);
     expect(f.calls.length).toBe(before); // không gọi thêm atlas / json / start
+  });
+});
+
+describe("gỡ gói khi đổi bản đồ (A chốt #2744: bộ nhớ ca xấu nhất THEO BẢN ĐỒ)", () => {
+  const P1 = defMotionPack("han_van_thu", ["han_van"], ["han_lang"]);
+  const P2 = defMotionPack("lac_ha_thu", ["lac_ha", "hac_phong"], ["lang", "tho"]);
+  const P3 = defMotionPack("trum_tuyet", ["han_van"], ["thien_han_vuong"]);
+  const ALL = [P1, P2, P3];
+  const live = (...k: string[]) => new Set(k);
+
+  it("registry.all() trả đủ mọi gói đã khai", () => {
+    expect(motionRegistry(ALL).all()).toEqual(ALL);
+    expect(motionRegistry([]).all()).toEqual([]);
+  });
+
+  it("vào bản đồ X: gói khai X được GIỮ, gói khai bản đồ khác bị gỡ (cả gói, không theo loài)", () => {
+    expect(motionPacksToRelease(ALL, "han_van", live()).map((p) => p.name)).toEqual(["lac_ha_thu"]);
+    expect(motionPacksToRelease(ALL, "lac_ha", live()).map((p) => p.name)).toEqual([
+      "han_van_thu",
+      "trum_tuyet",
+    ]);
+    // gói khai NHIỀU bản đồ: giữ ở mọi bản đồ nó khai
+    expect(motionPacksToRelease(ALL, "hac_phong", live()).map((p) => p.name)).not.toContain(
+      "lac_ha_thu",
+    );
+  });
+
+  it("quái SỐNG thuộc gói (trùm thế giới từ bản đồ khác tới) thì giữ gói dù bản đồ hiện tại không khai", () => {
+    expect(motionPacksToRelease(ALL, "lac_ha", live("thien_han_vuong")).map((p) => p.name)).toEqual(
+      ["han_van_thu"],
+    );
+    expect(motionPacksToRelease(ALL, "lac_ha", live("han_lang", "thien_han_vuong"))).toEqual([]);
+  });
+
+  it("bản đồ lạ / không có gói: không ném; danh sách rỗng -> rỗng; bản đồ không khai gói nào gỡ HẾT gói không có quái sống", () => {
+    expect(motionPacksToRelease([], "lac_ha", live())).toEqual([]);
+    expect(motionPacksToRelease(ALL, "khong_co", live())).toEqual(ALL);
+    expect(motionPacksToRelease(ALL, "__proto__", live())).toEqual(ALL);
+  });
+
+  const fakeScene = (tex: string[], json: string[]) => {
+    const t = new Set(tex);
+    const j = new Set(json);
+    const removed: string[] = [];
+    const scene: MotionReleaseScene = {
+      textures: {
+        exists: (k) => t.has(k),
+        remove: (k) => {
+          t.delete(k);
+          removed.push(`tex:${k}`);
+        },
+      },
+      cache: {
+        json: {
+          exists: (k) => j.has(k),
+          remove: (k) => {
+            j.delete(k);
+            removed.push(`json:${k}`);
+          },
+        },
+      },
+    };
+    return { scene, removed, t, j };
+  };
+
+  it("releaseMotionTextures gỡ texture VÀ manifest trong bộ nhớ đệm JSON, trả true; gọi lại không còn gì thì false", () => {
+    const { scene, removed, t, j } = fakeScene([P2.key], [motionJsonKey(P2)]);
+    expect(releaseMotionTextures(scene, P2)).toBe(true);
+    expect(removed).toEqual([`tex:${P2.key}`, `json:${motionJsonKey(P2)}`]);
+    expect(t.size + j.size).toBe(0);
+    expect(releaseMotionTextures(scene, P2)).toBe(false);
+  });
+
+  it("chỉ gỡ đúng khoá của gói đó; chỉ có một trong hai thì gỡ phần đó", () => {
+    const f1 = fakeScene([P1.key, P2.key], [motionJsonKey(P1), motionJsonKey(P2)]);
+    releaseMotionTextures(f1.scene, P1);
+    expect([...f1.t]).toEqual([P2.key]);
+    expect([...f1.j]).toEqual([motionJsonKey(P2)]);
+    const f2 = fakeScene([P3.key], []);
+    expect(releaseMotionTextures(f2.scene, P3)).toBe(true);
+    const f3 = fakeScene([], [motionJsonKey(P3)]);
+    expect(releaseMotionTextures(f3.scene, P3)).toBe(true);
+    expect(f3.removed).toEqual([`json:${motionJsonKey(P3)}`]);
   });
 });

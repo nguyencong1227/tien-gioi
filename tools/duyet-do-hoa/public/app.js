@@ -2,6 +2,7 @@
 // Giao diện trang duyệt đồ hoạ (QUYET_DINH_M3 mục 74 / 77). Mọi chữ lấy từ dữ liệu (tên, ghi chú, chú thích) đều đặt bằng `textContent` / thuộc tính, KHÔNG dùng innerHTML.
 // Tick là duyệt: bấm một phương án (hoặc "Giữ hình hiện tại") là máy chủ ghi ngay vào tệp quyết định và gửi thư cho Dev I và Dev A; bấm "Bỏ duyệt" để rút lại.
 // Bản "tự làm" của Dev I (phương án T-Z, #1831) hiện NGAY CẠNH hình hiện tại; nhiều khung thì có bản xem chạy; nền ô caro / tối / sáng để thấy viền và nền trong suốt.
+import { banDangHien, banMoi, conHieuLuc, daDuyetThe, khoaBan, laTuLam } from "./trang-thai.js";
 
 const PAGE = 12;
 const $ = (id) => document.getElementById(id);
@@ -30,13 +31,9 @@ function h(tag, props = {}, ...children) {
 }
 
 const coQuyetDinh = (ma) => Object.hasOwn(state.duyet, ma);
-/** Đã duyệt = có quyết định CÒN hiệu lực: giữ hình hiện tại, hoặc một phương án còn trên trang (quyết định cũ chọn gói ngoài đã gỡ thì hiện lại là chưa duyệt). */
-const daDuyet = (ma) => {
-  if (!coQuyetDinh(ma)) return false;
-  const chu = state.duyet[ma].phuong_an;
-  return chu === "GIU" || state.catalog.the[ma].phuong_an.some((p) => p.chu === chu);
-};
-const laTuLam = (p) => !!p && p.nguon === "tu-lam";
+/** Đã duyệt = có quyết định CÒN hiệu lực và không có bản tự làm nào mới hơn lần duyệt (`trang-thai.js`). */
+const daDuyet = (ma) =>
+  coQuyetDinh(ma) && daDuyetThe(state.duyet[ma], state.catalog.the[ma].phuong_an);
 /** Ảnh của bản tự làm nằm ở /tulam/ (docs/art/tu-lam trong repo), hình hiện tại ở /anh/ (docs/art/huong-moi). */
 const imgUrl = (muc) =>
   (muc.kho === "tulam" ? "/tulam/" : "/anh/") +
@@ -149,6 +146,7 @@ function figureHinh({ nhan, muc, chonDuoc, dangChon, onChon, chonText }) {
     khung.append(h("div", { class: "khong-hinh", text: "Không có hình" }));
   }
   const nhanTuLam = laTuLam(muc) ? h("span", { class: "nhan tu-lam", text: "tự làm" }) : null;
+  const nhanBanMoi = muc && muc.__moi ? h("span", { class: "nhan moi", text: "bản mới" }) : null;
   const meta = [];
   if (muc) {
     if (muc.ten_nguon) meta.push(muc.ten_nguon);
@@ -168,6 +166,8 @@ function figureHinh({ nhan, muc, chonDuoc, dangChon, onChon, chonText }) {
       { class: "hinh-ten", text: nhan },
       nhanTuLam ? document.createTextNode(" ") : null,
       nhanTuLam,
+      nhanBanMoi ? document.createTextNode(" ") : null,
+      nhanBanMoi,
     ),
     khung,
     h("div", { class: "chu-thich", text: meta.join(" · ") }),
@@ -179,7 +179,11 @@ function figureHinh({ nhan, muc, chonDuoc, dangChon, onChon, chonText }) {
         class: "chon-nut",
         "aria-pressed": dangChon ? "true" : "false",
         disabled: !chonDuoc || state.ghi.has(muc ? muc.__ma : ""),
-        text: dangChon ? `Đã chọn ${chonText}` : `Chọn ${chonText}`,
+        text: !dangChon
+          ? `Chọn ${chonText}`
+          : muc.__coBanMoi
+            ? `Vẫn chọn ${chonText}`
+            : `Đã chọn ${chonText}`,
         on: { click: onChon },
       }),
     );
@@ -189,7 +193,11 @@ function figureHinh({ nhan, muc, chonDuoc, dangChon, onChon, chonText }) {
 
 function theMa(ma) {
   const the = state.catalog.the[ma];
-  const qd = daDuyet(ma) ? state.duyet[ma] : null;
+  // `qd` = quyết định đang lưu còn hiệu lực (vẫn hiện dù đã có bản mới); `daXong` = đã duyệt thật (không có bản mới hơn)
+  const qd = coQuyetDinh(ma) && conHieuLuc(state.duyet[ma], the.phuong_an) ? state.duyet[ma] : null;
+  const moiHon = new Set(banMoi(qd, the.phuong_an).map(khoaBan));
+  const coBanMoi = moiHon.size > 0;
+  const daXong = !!qd && !coBanMoi;
   const dangGhi = state.ghi.has(ma);
   const note = h("textarea", {
     class: "ghi-chu",
@@ -201,7 +209,7 @@ function theMa(ma) {
   const chon = (phuongAn) => () => tick(ma, phuongAn, note.value);
 
   const hang = h("div", { class: "hinh-hang" });
-  const hien = the.hien_tai ? { ...the.hien_tai, __ma: ma } : null;
+  const hien = the.hien_tai ? { ...the.hien_tai, __ma: ma, __coBanMoi: coBanMoi } : null;
   hang.append(
     figureHinh({
       nhan: "Hiện tại",
@@ -226,7 +234,7 @@ function theMa(ma) {
     hang.append(
       figureHinh({
         nhan: `Tự làm ${p.chu}`,
-        muc: { ...p, __ma: ma },
+        muc: { ...p, __ma: ma, __coBanMoi: coBanMoi, __moi: moiHon.has(khoaBan(p)) },
         chonDuoc: p.co_hinh && !dangGhi,
         dangChon: !!qd && qd.phuong_an === p.chu,
         onChon: chon(p.chu),
@@ -237,16 +245,16 @@ function theMa(ma) {
   // nút "Giữ hình hiện tại" nằm ngay ở hình hiện tại; nút khoá khi đang ghi
   for (const b of hang.querySelectorAll("button")) if (dangGhi) b.disabled = true;
 
-  const trangThai = qd
-    ? h("span", {
-        class: "nhan duyet",
-        text: `Đã duyệt: ${qd.phuong_an === "GIU" ? "giữ hình hiện tại" : qd.phuong_an}`,
-      })
+  const tenChon = qd && (qd.phuong_an === "GIU" ? "giữ hình hiện tại" : qd.phuong_an);
+  const trangThai = daXong
+    ? h("span", { class: "nhan duyet", text: `Đã duyệt: ${tenChon}` })
     : h("span", {
-        class: "nhan",
-        text: coQuyetDinh(ma)
-          ? `Chưa duyệt (phương án ${state.duyet[ma].phuong_an} đã chọn trước đây không còn)`
-          : "Chưa duyệt",
+        class: coBanMoi ? "nhan moi" : "nhan",
+        text: coBanMoi
+          ? `Có bản mới sau lần duyệt (trước đó: ${tenChon})`
+          : coQuyetDinh(ma)
+            ? `Chưa duyệt (phương án ${state.duyet[ma].phuong_an} đã chọn trước đây không còn)`
+            : "Chưa duyệt",
       });
   const dau = h(
     "div",
@@ -262,7 +270,8 @@ function theMa(ma) {
     h("button", {
       type: "button",
       text: "Lưu ghi chú",
-      disabled: !qd || dangGhi,
+      // có bản mới thì phải bấm chọn lại (ghi chú đi kèm): lưu ghi chú không được lặng lẽ coi là đã xem
+      disabled: !daXong || dangGhi,
       on: { click: () => tick(ma, qd.phuong_an, note.value) },
     }),
     h("button", {
@@ -275,7 +284,7 @@ function theMa(ma) {
   );
   return h(
     "article",
-    { class: "the" + (qd ? " da-duyet" : ""), "data-ma": ma },
+    { class: "the" + (daXong ? " da-duyet" : ""), "data-ma": ma },
     dau,
     hang,
     note,
@@ -299,7 +308,12 @@ async function tick(ma, phuongAn, ghiChu) {
     const r = await fetch("/api/tick", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ma, phuong_an: phuongAn, ghi_chu: ghiChu }),
+      body: JSON.stringify({
+        ma,
+        phuong_an: phuongAn,
+        ghi_chu: ghiChu,
+        da_xem: banDangHien(state.catalog.the[ma].phuong_an),
+      }),
     });
     let j = null;
     try {

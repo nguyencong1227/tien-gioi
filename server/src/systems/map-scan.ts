@@ -16,6 +16,7 @@ import {
   type TiledMap,
 } from "@tien-gioi/shared";
 import { HAND_EDITED_PROPERTY } from "./map-hand-edited";
+import { reachableFromTown as walkReaches } from "./walk-reach";
 
 /** Khuôn chung của bản đồ thường mới (như #1662): 128 x 112 ô, trạm an toàn phía nam r = 5; đường bắc / nam là hai con đường đất tỏa ra từ trạm. */
 export const SCAN_TEMPLATE = {
@@ -81,6 +82,16 @@ export function templateDef(seed: number, extra: Partial<MapDef> = {}): MapDef {
 export function reachableFromTown(map: GameMap): Uint8Array {
   const { w, h, town } = map.def;
   const seen = new Uint8Array(w * h);
+  // Vật đặt tay (#2663) nhỏ hơn / lệch ô nên loang theo ô không thấy: hỏi mặt nạ đi bộ (đúng phép va chạm của người chơi). Không có vật thì giữ loang theo ô (rẻ, quét hàng nghìn seed).
+  if (map.props.length) {
+    for (let i = 0; i < seen.length; i++) {
+      const x = i % w;
+      const y = (i - x) / w;
+      if (!BLOCKING.has(map.tiles[i]! as T) && walkReaches(map, (x + 0.5) * TILE, (y + 0.5) * TILE))
+        seen[i] = 1;
+    }
+    return seen;
+  }
   const stack = [town.cy * w + town.cx];
   seen[stack[0]!] = 1;
   while (stack.length) {

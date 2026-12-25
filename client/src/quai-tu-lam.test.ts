@@ -970,6 +970,14 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
       "NPC-18",
       "NPC-19",
       "NPC-20",
+      "NPC-21",
+      "NPC-22",
+      "NPC-23",
+      "NPC-24",
+      "NPC-25",
+      "NPC-26",
+      "NPC-27",
+      "NPC-28",
       "NT-01",
       "NT-02",
       "NV-01",
@@ -1323,6 +1331,10 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
       // Đợt 9 (#2039): 2 kinh quyển lấp ô vô sắc r5-r6 (VP-269/270) thêm vào manifest khi chạy `--tu-lam`
       "VP-269",
       "VP-270",
+      // Đợt 10 (#2039): 3 kinh quyển vô sắc GỐC r7-r9 (VP-271/272/273) thêm vào manifest khi chạy `--tu-lam`
+      "VP-271",
+      "VP-272",
+      "VP-273",
       "X-99",
     ]);
   });

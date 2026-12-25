@@ -1,4 +1,5 @@
 import fs from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
@@ -278,5 +279,33 @@ describe("kho quyết định (đọc tệp tươi, ghi nguyên tử, hàng đ�
 
   it("isoLocal có múi giờ địa phương dạng ±hh:mm", () => {
     expect(isoLocal(new Date(2026, 0, 2, 3, 4, 5))).toMatch(/^2026-01-02T03:04:05[+-]\d\d:\d\d$/);
+  });
+});
+
+describe("da_xem: bản đã xem lúc tick (#2801)", () => {
+  it("nhận danh sách đúng dạng; từ chối kiểu sai, dạng lạ, quá dài", () => {
+    const tick = (da_xem: unknown) =>
+      validateTick(catalog, { ma: "NV-01", phuong_an: "GIU", da_xem });
+    expect(tick(["T@2026-12-24", "U@"]).tick.da_xem).toEqual(["T@2026-12-24", "U@"]);
+    for (const bad of [
+      "T@",
+      null,
+      [1],
+      ["A@2026-12-24"],
+      ["T@hôm nay"],
+      Array.from({ length: 17 }, () => "T@"),
+    ])
+      expect(tick(bad).ok, String(bad)).toBe(false);
+  });
+
+  it("kho ghi da_xem vào mục; tick sau không gửi thì KHÔNG giữ danh sách cũ", async () => {
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "duyet-xem-"));
+    const store = createDecisionStore({ file: path.join(dir, "d.json") });
+    const a = await store.apply({ ma: "NV-01", phuong_an: "GIU", ghi_chu: "", da_xem: ["T@"] });
+    expect(a.moi.da_xem).toEqual(["T@"]);
+    expect((await store.snapshot()).duyet["NV-01"].da_xem).toEqual(["T@"]);
+    const b = await store.apply({ ma: "NV-01", phuong_an: "GIU", ghi_chu: "" });
+    expect(b.moi).not.toHaveProperty("da_xem");
+    await fs.rm(dir, { recursive: true, force: true });
   });
 });

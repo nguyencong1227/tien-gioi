@@ -1379,6 +1379,51 @@ try {
     "bản đồ thường vẫn ghi 'Khu an toàn' và bí cảnh vẫn là 'Hang Yêu Vương' (nhãn đấu trường không lan sang)",
   );
 
+  // #1136 phần cuối: đấu trường vẽ bằng địa hình + cây / đá / bụi của vùng gốc. Đi vùng gốc -> đấu trường -> vùng gốc bằng `changeMap` thật, chờ TRẠNG THÁI CUỐI của lớp hình + bộ rải ở từng chặng.
+  // `?debug` tắt lớp hình mặc định: bật bằng khoá người chơi (`tg.mapVisual`).
+  await J(`(() => { localStorage.setItem("tg.mapVisual", "1"); return 1; })()`);
+  const visit = async (id) => {
+    await J(
+      `(() => { const sc = window.__scene; sc.changeMap(sc.room, window.__getMap("${id}")); return 1; })()`,
+    );
+    const probeArt = () =>
+      J(`(() => {
+        const sc = window.__scene, s = sc.scenery;
+        return { map: sc.visualMapId, w: sc.visualMap?.width ?? 0, state: s?.state ?? "", source: s?.source ?? "", rock: s?.rockState ?? "",
+          key: sc.visualTrees[0]?.texture.key ?? "", legacy: !!sc.mapLayer?.active, tex: sc.textures.exists("map-visual:ho_lam_hai") };
+      })()`);
+    await waitUntilTrue(async () => {
+      const r = await probeArt();
+      return r.map === id && r.state !== "running" && r.state !== "";
+    }, 20000);
+    return probeArt();
+  };
+  const goc = await visit("ho_lam_hai");
+  // đọc NGAY trong cùng một lượt đổi bản đồ: texture chung không bị xoá rồi nạp lại
+  const giu = await J(
+    `(() => { const sc = window.__scene; sc.changeMap(sc.room, window.__getMap("arena_ho_lam_hai")); return sc.textures.exists("map-visual:ho_lam_hai"); })()`,
+  );
+  const dau = await visit("arena_ho_lam_hai");
+  const ve = await visit("ho_lam_hai");
+  check(
+    dau.map === "arena_ho_lam_hai" &&
+      dau.w === 32 &&
+      dau.key === "map-visual:ho_lam_hai" &&
+      !dau.legacy,
+    `đấu trường Hồ Lâm Hải vẽ bằng tileset của Hồ Lâm Hải (${JSON.stringify(dau)})`,
+  );
+  check(
+    dau.state === "done" && dau.source === "pack" && dau.rock === "done",
+    `đấu trường: cây + đá lấy từ gói vùng gốc (cây '${dau.state}', đá '${dau.rock}', nguồn '${dau.source}')`,
+  );
+  check(giu === true, "vào đấu trường giữ nguyên texture của vùng gốc (không xoá rồi tải lại)");
+  check(
+    goc.state === "done" && ve.state === "done" && ve.w === goc.w && ve.map === "ho_lam_hai",
+    `về lại vùng gốc: cảnh dựng đủ như trước (${goc.state} -> ${ve.state})`,
+  );
+  const la = await visit("han_van");
+  check(la.state === "done" && !la.tex, "sang vùng khác thì texture vùng cũ được xoá");
+
   check(pageErrors === 0, `không có lỗi JS trên trang (${pageErrors})`);
 } finally {
   server.close();
