@@ -25,6 +25,8 @@ export class CritterLayer {
     private readonly scene: Phaser.Scene,
     private readonly map: GameMap,
     private readonly rows: readonly number[],
+    /** Chạy sau khi gỡ hết hình (chỗ dựng lớp gỡ texture). */
+    private readonly onDestroy?: () => void,
   ) {}
 
   get count(): number {
@@ -100,5 +102,6 @@ export class CritterLayer {
     }
     this.shown.clear();
     this.empty.clear();
+    this.onDestroy?.();
   }
 }
