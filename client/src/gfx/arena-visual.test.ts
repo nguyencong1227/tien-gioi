@@ -29,7 +29,7 @@ describe("visualFromTiles", () => {
 });
 
 /** Vùng mà mọi loài cây nền đều cao 3 ô (chưa có loài thấp hơn phủ được mọi ô cây). */
-const CAO_3 = new Set(["u_hon_dien", "thien_mon_ha", "ho_lam_hai"]);
+const CAO_3 = new Set(["u_hon_dien", "thien_mon_ha", "ho_lam_hai", "lac_ha"]);
 
 describe("đấu trường dùng hình vùng gốc", () => {
   it("mapArtId / mapPackId: đấu trường trỏ về vùng gốc, bản đồ khác và id lạ giữ nguyên", () => {
@@ -64,13 +64,13 @@ describe("đấu trường dùng hình vùng gốc", () => {
 describe("arenaSceneryCatalog", () => {
   it("bỏ ĐÚNG vật cảnh không chặn (đình, tượng...) và vật cao hơn 2 ô, giữ cây, đá thấp, thảm và phần còn lại của catalog", () => {
     const c = sceneryFromPackJson(
-      json("client/public/packs/map-lac_ha/scenery.json"),
-      "lac_ha",
+      json("client/public/packs/map-hac_phong/scenery.json"),
+      "hac_phong",
     )!.catalog;
     const low = c.kinds.filter((k) => k.height <= 2);
-    expect(low.length).toBeLessThan(c.kinds.length); // Lạc Hà có cây cao, ca này không rỗng
+    expect(low.length).toBeLessThan(c.kinds.length); // Hắc Phong có cây cao lẫn cây nền thấp, ca này không rỗng
     const rock = low.find((k) => k.group === "canh" && k.blocks)!;
-    const kinds = [...c.kinds, { ...rock, id: "lac_ha.canh.dinh_thu", blocks: false }];
+    const kinds = [...c.kinds, { ...rock, id: "hac_phong.canh.dinh_thu", blocks: false }];
     const out = arenaSceneryCatalog({ ...c, kinds });
     expect(out).toEqual({ ...c, kinds: low });
     expect(new Set(out.kinds.map((k) => k.group))).toEqual(new Set(["cay", "tham", "canh"]));
