@@ -137,6 +137,13 @@ describe("mũ góc chéo", () => {
     const no = (p: number[]) => p[2] === RAMP.SUB && p[1] > -R * 0.85 && p[1] < 0;
     expect(x("24", "down_right", no)).toBeLessThan(-0.12);
     expect(x("24", "up_right", no)).toBeGreaterThan(0.12);
+    // tai gập (chìa xa hơn tai dựng) cũng ở bên gần, cùng phía với nơ
+    const tai = (d: string) =>
+      diem(mu(d, "24"))
+        .filter((p) => p[1] < -R * 1.4)
+        .map((p) => p[0]);
+    expect(Math.min(...tai("down_right"))).toBeLessThan(-Math.max(...tai("down_right")) - 1);
+    expect(Math.max(...tai("up_right"))).toBeGreaterThan(-Math.min(...tai("up_right")) + 1);
     // so với chính hình nhìn thẳng (ở giữa): cụm mặt phải dời sang phải rõ rệt
     const den = (p: number[]) => p[2] === RAMP.SUB && p[1] > -R * 1.45 && p[1] < -R * 0.7;
     const nanh = (p: number[]) => trang(p) && p[1] < -R * 0.6 && p[1] > -R * 1.3;
