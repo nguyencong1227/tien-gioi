@@ -86,6 +86,7 @@
 - **Trang phục đợt mười hai, chờ duyệt (I, #2831; người chơi CHƯA thấy đổi):** bốn y phục (thuyền buồm, đào tiên, ô giấy trong mưa, mèo đen dưới trăng), ba mũ (bánh bao, bạch tuộc, người tuyết), hai áo choàng (đại bàng vàng, cầu vồng); có sẵn góc chéo. Thẻ `YP-63..66`, `MU-40..42`, `AC-25..26`.
 - **Sáu phụ kiện chờ duyệt không còn bị xén ở mép ô khi ra chiêu (I, #2830; người chơi CHƯA thấy đổi):** `PK-27`, `PK-30`, `PK-37`, `PK-40`, `PK-48`, `PK-50` khép lại hoặc dịch vào khi nhân vật dạt sát mép ô.
 - **Vẽ lại bốn món chờ duyệt cho rõ hơn (I, #2830, #2831; người chơi CHƯA thấy đổi):** `TOC-65` tóc lửa liền mái tóc, `MAT-65` bông hồng ngậm giữa miệng, `YP-64` quả đào không chìm vào tay áo, `AC-26` thấy dải cầu vồng cả khi nhìn từ trước.
+- **Ngoại hình lô mười ba, chờ duyệt (I, #2830; người chơi CHƯA thấy đổi):** bốn kiểu tóc (gạc hươu, trúc diệp, phượng quan, tai thỏ), bốn mặt (mặt nạ thép, ngủ gật, âm dương, kiếm ấn), bốn phụ kiện (tiền bay, chó con, diều én, mây mưa), bốn vũ khí (cần câu, chảo sắt, nhân sâm, cưa cá mập). Thẻ `TOC-69..72`, `MAT-67..70`, `PK-51..54`, `VK-56..59`.
 
 ## [0.7.3] — 25/12/2026: cảnh quan và địa hình tự nhiên cho mọi bản đồ, hình chiêu vẽ riêng, Tiệm Phục Sức
 
