@@ -141,6 +141,7 @@ import {
   privateTilesetUrl,
   tilesetKeyFor,
 } from "../gfx/private-tileset";
+import { GroundLayer, groundPaletteFor } from "../gfx/ground/ground-layer";
 import { arenaSceneryCatalog, buildsVisualInPlace, visualFromTiles } from "../gfx/arena-visual";
 import { planTileTint, styleIdFor, styleKeyOf, styleOf } from "../gfx/map-style";
 import { lairLabel, townSubLabel } from "../gfx/map-labels";
@@ -805,6 +806,8 @@ export class WorldScene extends Phaser.Scene {
   private visualMapId = "";
   visualLayers: Phaser.Tilemaps.TilemapLayer[] = [];
   private visualTilemaps: Phaser.Tilemaps.Tilemap[] = [];
+  /** Nền tự nhiên (mục 100, `?diahinh=1` tới khi được duyệt): các mảnh vẽ bằng mã phủ trên lớp ô nền; công khai cho script chụp. */
+  ground?: GroundLayer;
   /** Cây nguyên khối của lớp hình Tiled (mục 73): mỗi ô thân cây là một sprite neo ở gốc, xếp lớp theo y */
   private visualTrees: Phaser.GameObjects.Image[] = [];
   /** Hình vật đặt tay (`MapDef.props`, #2663): sống tới khi đổi bản đồ, không dựng lại cùng nền. */
@@ -1471,6 +1474,8 @@ export class WorldScene extends Phaser.Scene {
 
   /** Huỷ ba lớp hình Tiled (nếu có). */
   private destroyTiledVisual() {
+    this.ground?.destroy();
+    this.ground = undefined;
     for (const l of this.visualLayers) l.destroy();
     for (const t of this.visualTilemaps) t.destroy();
     for (const tr of this.visualTrees) tr.destroy();
@@ -1666,6 +1671,8 @@ export class WorldScene extends Phaser.Scene {
           .setDepth(s.y),
       );
     }
+    const groundPal = groundPaletteFor(window.location.search, mapArtId(id));
+    if (groundPal) this.ground = new GroundLayer(this, this.map, groundPal);
     this.buildOccluders();
     this.startScenery();
     return true;
@@ -4062,6 +4069,7 @@ export class WorldScene extends Phaser.Scene {
     this.syncMonsters(k);
     this.stepOcclusion(deltaMs);
     this.stepScenery();
+    this.ground?.step();
     this.syncBossBar(this.time.now);
     this.tickAutoTarget();
     this.syncShield();
