@@ -28876,6 +28876,60 @@
           "ngay": "2026-12-25"
         }
       ]
+    },
+    "DM-01": {
+      "doi_tuong": "MẪU đầu rồng (cho mọi chiêu có rồng, giao long)",
+      "nhom": "T",
+      "hien_tai": {
+        "anh": "DM-01/hien-tai.png",
+        "chu_thich": "Đầu rồng cũ ở Long Tượng Hộ Thể và Hàn Triều Phúc Hải"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "mẫu mới",
+          "anh": "DM-01/T.png",
+          "chu_thich": "MẪU xem trước: sừng nhánh, bờm uốn, râu dài, mõm có răng nanh, thân vảy có khối. Bên phải là cỡ trong game, đổi màu băng. Ưng mẫu thì mới dựng từng chiêu, mỗi chiêu một dáng.",
+          "co_goc": [276, 176],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Há miệng",
+              "khung": 8,
+              "ms": 120,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "DM-02": {
+      "doi_tuong": "MẪU đầu rắn (cho mọi chiêu có rắn, mãng xà)",
+      "nhom": "T",
+      "hien_tai": {
+        "anh": "DM-02/hien-tai.png",
+        "chu_thich": "Đầu rắn cũ ở Xà xung lao tới và Triền Xà Tỏa Hầu"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "mẫu mới",
+          "anh": "DM-02/T.png",
+          "chu_thich": "MẪU xem trước: hàm há rộng, nanh cong nhỏ nọc, mắt khe, lưỡi chẻ, hoa văn thoi từ cổ xuống lưng. Bên phải là cỡ trong game, đổi màu lửa. Ưng mẫu thì mới dựng từng chiêu.",
+          "co_goc": [276, 176],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Há miệng",
+              "khung": 8,
+              "ms": 120,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
     }
   }
 }
