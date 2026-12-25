@@ -17704,6 +17704,156 @@
           "ngay": "2026-12-25"
         }
       ]
+    },
+    "MAT-19": {
+      "doi_tuong": "Khuôn mặt bạch mi chân nhân (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MAT-19/T.png",
+          "chu_thich": "mày trắng dài rủ qua đuôi mắt, mắt lim dim, ria và râu bạc. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
+          "co_goc": [24, 26],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MAT-20": {
+      "doi_tuong": "Khuôn mặt lệ châu (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MAT-20/T.png",
+          "chu_thich": "mày xuôi buồn, giọt lệ lăn trên má, má ửng. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
+          "co_goc": [24, 26],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MAT-21": {
+      "doi_tuong": "Khuôn mặt dị đồng (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MAT-21/T.png",
+          "chu_thich": "một mắt vàng kim, mắt kia theo màu người chơi chọn, cười nhẹ. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
+          "co_goc": [24, 26],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MAT-22": {
+      "doi_tuong": "Khuôn mặt tàn nhang tinh nghịch (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MAT-22/T.png",
+          "chu_thich": "mắt to, tàn nhang trên má, miệng cười hé lưỡi. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
+          "co_goc": [24, 26],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MAT-23": {
+      "doi_tuong": "Khuôn mặt đao ngân phong trần (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MAT-23/T.png",
+          "chu_thich": "sẹo chữ thập trên má, râu lún phún, mày rậm. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
+          "co_goc": [24, 26],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "MAT-24": {
+      "doi_tuong": "Khuôn mặt khinh sa che diện (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MAT-24/T.png",
+          "chu_thich": "mạng lụa trắng viền vàng che từ sống mũi xuống cằm, ấn đỏ giữa mày. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
+          "co_goc": [24, 26],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "PK-11": {
+      "doi_tuong": "Phụ kiện Hộ thân phi kiếm (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "PK-11/T.png",
+          "chu_thich": "bốn phi kiếm nhỏ xoè sau lưng, nhấp nhô theo nhịp. Khung 40x52, nam rồi nữ: đứng 4, đi phải 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 32,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "PK-12": {
+      "doi_tuong": "Phụ kiện Pháp luân hào quang (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "PK-12/T.png",
+          "chu_thich": "vầng sáng vàng tròn sau đầu, tám hạt trắng. Khung 40x52, nam rồi nữ: đứng 4, đi phải 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 32,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "PK-13": {
+      "doi_tuong": "Phụ kiện Long giác long vĩ (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "PK-13/T.png",
+          "chu_thich": "sừng rồng vàng hai nhánh, đuôi rồng xanh có chùm lông chót. Khung 40x52, nam rồi nữ: đứng 4, đi phải 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 32,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "PK-14": {
+      "doi_tuong": "Phụ kiện Cổ cầm đeo lưng (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "PK-14/T.png",
+          "chu_thich": "cây đàn gỗ đeo chéo sau lưng, dây buộc vắt ngực. Khung 40x52, nam rồi nữ: đứng 4, đi phải 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 32,
+          "ngay": "2026-12-25"
+        }
+      ]
     }
   }
 }

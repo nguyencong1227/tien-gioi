@@ -3,7 +3,7 @@
 import { hai, hoa, tua } from "./dau-moi.mjs";
 import { RAMP } from "./layers.mjs";
 
-const { MAIN, SUB, GOLD, WHITE, GRIP } = RAMP;
+const { SKIN, LIP, MAIN, SUB, GOLD, WHITE, GRIP } = RAMP;
 const du = (n, m) => ((n % m) + m) % m;
 
 /** Một điểm ảnh ở toạ độ theo bán kính đầu, lệch thêm (i, j) điểm. */
@@ -194,6 +194,132 @@ function bangDo(k, d, ngang = false) {
   }
 }
 export const MA_TOC_LO_3 = Object.keys(TOC_LO_3).map(Number);
+
+/** Khuôn mặt 19-24: trường bảng như `MAT_MOI_2`; `them` có thêm `nham`, `ngang`, `ox`, `nua(hàng)`. */
+export const MAT_LO_3 = {
+  19: {
+    ten: "bạch mi chân nhân",
+    cho: "nam",
+    may: [null, null, null],
+    duoi: null,
+    mo: 0,
+    moi: [[0, 0, 2]],
+    // mày trắng dài rủ qua đuôi mắt, râu bạc nhọn dưới cằm
+    them(c) {
+      for (const [x, s] of c.trong)
+        for (const [i, y, t] of [[-1, -2, 0], [0, -2, 0], [1, -2, 0], [2, -1, 0], [2, 0, 1], [2, 1, 1]]) c.cham(x + s * i, y, WHITE, t); // prettier-ignore
+      for (const [i, y, t] of [
+        [1, -1, 0],
+        [2, 0, 1],
+      ]) {
+        c.cham(c.giua[0] - i, c.my + y, WHITE, t);
+        if (!c.ngang) c.cham(c.giua.at(-1) + i, c.my + y, WHITE, t);
+      }
+      for (const x of c.giua) for (const j of [1, 2]) c.cham(x, c.my + j, WHITE, j - 1);
+    },
+  },
+  20: {
+    ten: "lệ châu",
+    cho: "nu",
+    may: [[-3, 2], [-2, 1], null],
+    duoi: 0,
+    mo: 1,
+    mi_day: true,
+    moi: [[0, 0, 1]],
+    ma_hong: true,
+    // mày buồn xuôi, giọt lệ long lanh lăn trên má
+    them(c) {
+      for (const [x] of c.trong) {
+        c.cham(x, c.day + 1, WHITE, 0);
+        c.cham(x, c.day + 2, WHITE, 1);
+      }
+    },
+  },
+  21: {
+    ten: "dị đồng",
+    cho: "chung",
+    may: [
+      [-2, 3],
+      [-3, 3],
+      [-3, 2],
+    ],
+    duoi: -1,
+    mo: 1,
+    moi: [
+      [0, 0, 1],
+      [1, -1, 2],
+    ],
+    // một mắt vàng kim (mắt kia theo màu người chơi chọn), chấm vàng dưới mắt đó
+    them(c) {
+      const [x, s] = c.trong.at(-1);
+      c.cham(x + s, c.day + 1, GOLD, 1);
+      if (c.nham) return;
+      if (c.ngang) return c.cham(x, 1, GOLD, 0);
+      for (let y = 1; y <= c.day; y++) for (const i of [0, 1]) c.cham(x + s * i, y, GOLD, y > 1 ? 2 : i ? 1 : 0); // prettier-ignore
+    },
+  },
+  22: {
+    ten: "tàn nhang tinh nghịch",
+    cho: "nu",
+    may: [null, [-3, 2], [-3, 1]],
+    duoi: null,
+    mo: 2,
+    moi: [
+      [0, 0, 1],
+      [1, -1, 2],
+    ],
+    // tàn nhang trên má và sống mũi, lưỡi hồng thè một bên
+    them(c) {
+      for (const [x, s] of c.trong)
+        for (const [i, y] of [[0, 1], [2, 1], [1, 2]]) c.cham(x + s * i, c.day + y, SKIN, 2); // prettier-ignore
+      c.cham(c.giua.at(-1), c.my + 1, LIP, 0);
+    },
+  },
+  23: {
+    ten: "đao ngân phong trần",
+    cho: "nam",
+    may: [
+      [-1, 3],
+      [-2, 3],
+      [-2, 3],
+    ],
+    duoi: null,
+    mo: 1,
+    moi: [
+      [0, 0, 3],
+      [1, 0, 2],
+    ],
+    // sẹo chữ thập trên má, râu lún phún quanh cằm
+    them(c) {
+      const [x, s] = c.trong.at(-1);
+      const y = c.day + 2;
+      for (const [i, j] of [[0, 0], [-1, -1], [1, 1], [1, -1], [-1, 1]]) c.cham(x + s * i, y + j, LIP, i || j ? 2 : 3); // prettier-ignore
+      const g = c.giua[0];
+      for (const [i, j] of [[-3, 0], [-2, 1], [0, 1], [-1, 2], [1, 2]]) c.cham(g + i, c.my + j, SKIN, 2); // prettier-ignore
+    },
+  },
+  24: {
+    ten: "khinh sa che diện",
+    cho: "nu",
+    may: [null, [-3, 2], [-3, 2]],
+    duoi: -1,
+    mo: 1,
+    mi_day: true,
+    moi: [],
+    // mạng lụa trắng che từ sống mũi xuống cằm, viền vàng, nếp gấp; ấn đỏ giữa mày
+    them(c) {
+      for (const x of c.giua) c.cham(x, -2, LIP, 1);
+      const y0 = c.day + 1;
+      for (let y = y0; c.nua(y) > 1.5; y++) {
+        const n = c.nua(y) - 0.6;
+        const [a, b] = c.ngang ? [0, n / 1.12] : [-n, n];
+        for (let i = Math.ceil(a - 0.5); i + 0.5 <= b; i++)
+          c.cham(c.ox + i, y, y === y0 ? GOLD : WHITE, y === y0 ? (i < 0 ? 0 : 1) : du(i + y, 3) === 0 ? 1 : 0); // prettier-ignore
+      }
+    },
+  },
+};
+export const MA_MAT_LO_3 = Object.keys(MAT_LO_3).map(Number);
 
 /**
  * Ngoại hình vũ khí 8-13. `hinh(p)` nhận một điểm trong hệ trục kiếm: `t` dọc trục (0 = gốc lưỡi), `s` ngang, `v` = t / chiều dài (0..1), `dai` = chiều dài lưỡi;
