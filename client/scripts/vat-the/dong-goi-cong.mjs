@@ -13,6 +13,14 @@ export const MON_FX_MA = [
   ...Array.from({ length: 8 }, (_, i) => `DQ-0${i + 1}`),
   ...Array.from({ length: 7 }, (_, i) => `VQ-0${i + 1}`),
 ];
+export const BOSS_MOMENT_DIR = fileURLToPath(
+  new URL("../../public/assets/boss-moment/", import.meta.url),
+);
+/** KT-01, 02, 03, 06 chờ vẽ lại đầu rồng / đầu rắn (mục 106 điểm 5). */
+export const BOSS_MOMENT_MA = Array.from(
+  { length: 36 },
+  (_, i) => `KT-${String(i + 1).padStart(2, "0")}`,
+).filter((ma) => !["KT-01", "KT-02", "KT-03", "KT-06"].includes(ma));
 export const CONG_MA = ["VT-01", "VT-02", "VT-03", "VT-04", "VT-05", "VT-06"];
 export const DAU_MA = ["VT-08", "VT-09", "VT-10", "VT-11", "VT-12", "VT-13", "VT-14"];
 
@@ -22,12 +30,13 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     [CUA_DIR, ["VT-07"]],
     [DAU_DIR, DAU_MA],
     [MON_FX_DIR, MON_FX_MA],
+    [BOSS_MOMENT_DIR, BOSS_MOMENT_MA],
   ]) {
     fs.mkdirSync(dir, { recursive: true });
     for (const ma of cac)
       fs.copyFileSync(path.join(TU, ma, "T.png"), path.join(dir, `${ma.toLowerCase()}.png`));
   }
   console.log(
-    `đã chép ${CONG_MA.length} tờ cổng, 1 cửa bí cảnh, ${DAU_MA.length} tờ dấu và quầng, ${MON_FX_MA.length} tờ đòn của quái`,
+    `đã chép ${CONG_MA.length} tờ cổng, 1 cửa bí cảnh, ${DAU_MA.length} tờ dấu và quầng, ${MON_FX_MA.length} tờ đòn của quái, ${BOSS_MOMENT_MA.length} tờ khoảnh khắc trùm`,
   );
 }

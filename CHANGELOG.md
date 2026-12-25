@@ -5,6 +5,7 @@
 ## [Chưa phát hành] — sau v0.7.2
 
 ### Người chơi
+- **Trùm có màn xuất hiện, chuyển pha và gục riêng (M, #2900; người dùng duyệt 25/12, mục 106):** mỗi họ trùm một cảnh, ví dụ họ Giao trồi lên từ vực xoáy, họ Viên phá tảng đá trời giáng, chiến hồn gục thì cờ rách bên thanh kiếm cắm đất. Màn xuất hiện chỉ hiện khi trùm vừa sinh ra gần bạn. Họ Xà và lúc họ Giao gục giữ hiệu ứng cũ, chờ vẽ lại đầu rồng, đầu rắn. Bậc đồ hoạ Thấp và chế độ giảm chuyển động giữ như cũ.
 - **Đòn của quái thường có hình riêng (M, #2942; người dùng duyệt 25/12, mục 106):** đạn mỗi hệ một dáng (phi luân, gai lá, giọt nước, cầu lửa, tảng đá, lưỡi gió, tinh thể, khối khí), vỡ ra khi trúng người hoặc chạm tường. Đòn gần theo loài: vuốt, cắn, nanh, chém, chích, giáng, trảo, màu theo hệ. Vùng trúng không đổi. Bậc đồ hoạ Thấp giữ hình cũ.
 - **Cửa bí cảnh ở Lạc Hà (M, #2941; người dùng duyệt 25/12, mục 106):** vách núi có đôi cánh cửa đá sau lưng Thủ môn Huyền Cơ. Tới gần thì cửa mở, đi xa thì khép. Chỉ là cảnh: vào bí cảnh vẫn nói chuyện với Huyền Cơ.
 - **Dấu nhiệm vụ và đồ rơi có hình mới (M, #2941; người dùng duyệt 25/12, mục 106):** dấu "!" và "?" vàng trên đầu NPC có vệt sáng quét qua, dấu "?" (về trả) to hơn và có tia quay. Đồ rơi nằm trên quầng sáng khác hẳn nhau theo độ hiếm: vành xám, vành lá, pha lê lam, sao tím, đài sen vàng có cột sáng. Bậc đồ hoạ Thấp không vẽ quầng, như trước.

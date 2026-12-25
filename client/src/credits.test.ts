@@ -196,6 +196,9 @@ describe("Tài liệu rà soát khớp số tệp thật (M6, #411)", () => {
     // `assets/mon-fx/` = đạn và vệt đòn gần của quái (DQ-01..08, VQ-01..07, #2942), test `gfx/mon-fx/mon-fx.test.ts` canh từng byte
     const monFx = under("assets/mon-fx");
     expect(monFx).toHaveLength(15);
+    // `assets/boss-moment/` = xuất hiện / chuyển pha / gục của trùm (KT, #2900), test `scripts/boss-moment.test.ts` canh từng byte
+    const bossMoment = under("assets/boss-moment");
+    expect(bossMoment).toHaveLength(32);
     // `assets/cua/` = cửa bí cảnh (VT-07, #2941), test `gfx/dungeon-gate/gate.test.ts` canh từng byte
     const cua = under("assets/cua");
     expect(cua).toHaveLength(1);
@@ -213,6 +216,7 @@ describe("Tài liệu rà soát khớp số tệp thật (M6, #411)", () => {
         vet.length +
         hu.length +
         cursor.length +
+        bossMoment.length +
         cong.length +
         cua.length +
         monFx.length +

@@ -464,7 +464,11 @@ export function calculateStaticTextureMemory(assetsDir) {
         // Cổng theo vùng (`cong/`, #2941): mỗi lúc chỉ một tờ, bậc Thấp nửa số khung: tính ở `portalBytesByTier`.
         // Kỳ cảnh (`ky-canh/`, #2964) chỉ nạp ở bản đồ của nó, bậc Thấp không nạp: tính theo bản đồ ở `mapOnlyBytes`.
         // Dấu nhiệm vụ + quầng đồ rơi (`dau/`, #2941): bậc Thấp chỉ nạp dấu, nửa số khung: tính ở `markBytesByTier`.
-        if (!["avatar", "fx-hu", "cong", "cua", "dau", "ky-canh", "mon-fx"].includes(rel))
+        if (
+          !["avatar", "fx-hu", "cong", "cua", "dau", "ky-canh", "mon-fx", "boss-moment"].includes(
+            rel,
+          )
+        )
           scanTextures(fullPath);
       } else if (entry.isFile()) {
         const ext = path.extname(entry.name).toLowerCase();
@@ -558,19 +562,37 @@ export function checkHuFxMemory(assetsDir, limits = DEFAULT_HU_FX_LIMITS) {
   };
 }
 
+/** Byte texture của tờ PNG lớn nhất trong `dir` (0 khi không có thư mục). */
+function maxSheetBytes(dir) {
+  let max = 0;
+  for (const f of fs.existsSync(dir) ? fs.readdirSync(dir) : []) {
+    const d = f.endsWith(".png") ? readPngDimensions(fs.readFileSync(path.join(dir, f))) : null;
+    if (d) max = Math.max(max, d.width * d.height * 4);
+  }
+  return max;
+}
+
 /**
  * Bộ nhớ texture của cổng theo vùng (`assets/cong/`, #2941): mỗi bản đồ một tờ nên lấy tờ LỚN NHẤT; bậc Thấp giữ nửa số khung (`portalFrames`).
  * @param {string} assetsDir
  * @returns {Record<string, number>}
  */
 export function portalBytesByTier(assetsDir) {
-  const dir = path.join(assetsDir, "cong");
-  let max = 0;
-  for (const f of fs.existsSync(dir) ? fs.readdirSync(dir) : []) {
-    const d = f.endsWith(".png") ? readPngDimensions(fs.readFileSync(path.join(dir, f))) : null;
-    if (d) max = Math.max(max, d.width * d.height * 4);
-  }
+  const max = maxSheetBytes(path.join(assetsDir, "cong"));
   return { low: max / 2, mid: max, high: max, ultra: max };
+}
+
+/** Số tờ khoảnh khắc trùm phát cùng lúc theo bậc (`MOMENT_LIVE` ở `gfx/boss-moment/moment-art.ts`; test canh). */
+export const BOSS_MOMENT_LIVE = { low: 0, mid: 1, high: 2, ultra: 2 };
+
+/**
+ * Bộ nhớ texture của khoảnh khắc trùm (`assets/boss-moment/`, #2900): texture chỉ sống lúc phát, nên tính tờ LỚN NHẤT nhân số tờ phát cùng lúc; bản đồ nào cũng có thể có trùm.
+ * @param {string} assetsDir
+ * @returns {Record<string, number>}
+ */
+export function bossMomentBytesByTier(assetsDir) {
+  const max = maxSheetBytes(path.join(assetsDir, "boss-moment"));
+  return Object.fromEntries(Object.entries(BOSS_MOMENT_LIVE).map(([t, n]) => [t, max * n]));
 }
 
 /** Byte hình đòn của quái thường (`assets/mon-fx/`, #2942) mà mỗi bản đồ cần; `mon-fx.test.ts` tính lại từ bảng quái và đỏ khi lệch. */
@@ -1351,6 +1373,7 @@ export function checkPerfBudget(opts = {}) {
   const groundMbByTier = budget.static.ground?.maxMbByTier ?? {};
   const portal = portalBytesByTier(assetsDir);
   const mark = markBytesByTier(assetsDir);
+  const moment = bossMomentBytesByTier(assetsDir);
   const worstCaseTexture = checkWorstCaseTextureMemoryByTier({
     staticTextureBytes: texture.totalBytes,
     packs: packs.packs,
@@ -1367,7 +1390,8 @@ export function checkPerfBudget(opts = {}) {
           (avatar.pageBytesByTier[t] ?? 0) +
             (huFx.bytesByTier[t] ?? 0) +
             (portal[t] ?? 0) +
-            (mark[t] ?? 0),
+            (mark[t] ?? 0) +
+            (moment[t] ?? 0),
         ]),
       ),
       groundMbByTier,
