@@ -1,0 +1,155 @@
+// Mũ góc CHÉO cho mọi mã (#2985, #2986, mục 108): dựng lại từ nét của chính mũ đó. Thân mũ tròn quanh trục đầu nên giữ nguyên; đồ GẮN trên mũ (ngọc trán, cánh, tai, trâm, chuỗi)
+// tách theo bộ phận rồi dời theo chỗ của nó khi đầu xoay 45 độ. Mũ có khe mặt, vạt má hay hình chỉ có một bên thì tự vẽ theo tham số `cheo` trong hàm `ve`.
+// Mặt quay về bên PHẢI màn hình ở cả hai góc, nên phía gáy luôn là bên trái. Bên GẦN: chéo trước = trái, chéo sau = phải.
+import { headHalf, Layer, RAMP } from "./layers.mjs";
+
+const C45 = Math.SQRT1_2;
+/**
+ * Cách chiếu từng bộ phận: `p[số bộ phận]` và `nho` (chi tiết đặt sau viền mực). Không khai = giữ nguyên.
+ * "doi" = dời từng mảng theo mặt cầu; "co" = thu bề ngang (cánh, sừng chìa hai bên); số = dời cả cụm bấy nhiêu bán kính; "bo" = không vẽ.
+ * `nho` có thể là hàm `(x, y, dải, { u, v, sau })` trả về một trong các cách trên. `duoi` = nhìn chéo trước còn thấy dải buông sau gáy (lấy từ hướng nhìn ngang).
+ */
+export const CHEO_MU = {
+  1: { p: { 53: "doi" }, nho: "co" },
+  2: { p: { 55: "doi" } },
+  3: { p: { 53: "doi" } },
+  4: { p: { 53: "doi", 57: "co" } },
+  6: { p: { 53: "doi" }, nho: (x, y, r, { v, sau }) => (v < -0.95 ? (sau ? -0.3 : 0.3) : "doi") },
+  9: { nho: (x, y, r, { u }) => (Math.abs(u) > 1.02 ? "co" : "giu") },
+  10: { p: { 50: "co" } },
+  13: { nho: "doi", duoi: true },
+  14: { p: { 52: "doi" }, nho: "doi", duoi: true },
+  15: { p: { 53: "co" }, nho: (x, y, r, { v }) => (v < -0.86 ? "doi" : "giu") },
+  17: { nho: (x, y, r) => (r === RAMP.WHITE ? "doi" : "giu") },
+  18: { p: { 51: "co" }, nho: (x, y, r, { sau }) => (sau ? -0.4 : 0.42) },
+  19: { duoi: true },
+  20: { nho: (x, y, r, { u, sau }) => (Math.abs(u) > 0.72 ? "doi" : sau ? -0.45 : 0.5) },
+  21: { p: { 53: "doi", 55: "co" } },
+  26: { p: { 51: "co" }, nho: 0.3 },
+  27: { nho: (x, y, r, { u }) => (Math.abs(u) < 0.4 ? 0.45 : "giu") },
+};
+
+/** Lớp ghi riêng từng bộ phận, để phần bị che vẫn còn nguyên khi dời. */
+export class LopTach extends Layer {
+  constructor(w, h) {
+    super(w, h);
+    this.bo = new Map();
+  }
+  put(x, y, ramp, tone, part, depth) {
+    if (!this.bo.has(part)) this.bo.set(part, new Layer(this.w, this.h));
+    this.bo.get(part).put(x, y, ramp, tone, part, depth);
+    super.put(x, y, ramp, tone, part, depth);
+  }
+}
+
+const diemCua = (G) => {
+  const ra = [];
+  G.ramp.forEach((r, i) => {
+    if (r >= 0) ra.push([i % G.w, Math.floor(i / G.w), r, G.tone[i], G.part[i], G.depth[i]]);
+  });
+  return ra;
+};
+/** Tách các điểm thành từng mảng liền (tám hướng). */
+function mangLien(ds) {
+  const con = new Map(ds.map((d) => [d[0] + d[1] * 1000, d]));
+  const ra = [];
+  for (const k of [...con.keys()]) {
+    if (!con.has(k)) continue;
+    const q = [con.get(k)];
+    con.delete(k);
+    for (const [x, y] of q)
+      for (const dy of [-1, 0, 1])
+        for (const dx of [-1, 0, 1]) {
+          const n = x + dx + (y + dy) * 1000;
+          if (!con.has(n)) continue;
+          q.push(con.get(n));
+          con.delete(n);
+        }
+    ra.push(q);
+  }
+  return ra;
+}
+
+/** Ghép lại mũ đã vẽ ở `G` (nét nhìn thẳng hoặc sau lưng) và chi tiết `nho` thành góc chéo: trả `[lớp, chi tiết]`. */
+export function chieuMu(G, nho, { R, T, ma, sau, nhoNgang }) {
+  const cach = CHEO_MU[ma] ?? {};
+  const L = new Layer(T.w, T.h);
+  const s = sau ? -1 : 1;
+  const gan = -s;
+  /** Đưa một nhóm điểm sang chỗ mới; `dat(x, y, điểm, xa)`. */
+  const chieu = (ds, kieu, dat) => {
+    if (kieu === "bo") return;
+    if (kieu === undefined || kieu === "giu") {
+      for (const d of ds) dat(d[0], d[1], d, 0);
+      return;
+    }
+    if (typeof kieu === "number") {
+      for (const d of ds) dat(d[0] + Math.round(kieu * R), d[1], d, 0);
+      return;
+    }
+    if (kieu === "co") {
+      const tra = new Map(ds.map((d) => [d[0] + d[1] * 1000, d]));
+      for (const y of new Set(ds.map((d) => d[1])))
+        for (let x = 0; x < T.w; x++) {
+          const u = x + 0.5 - T.ox;
+          const d = tra.get(Math.floor(T.ox + u / 0.78) + y * 1000);
+          if (d) dat(x, y, d, Math.sign(u) === gan ? 1 : -1);
+        }
+      return;
+    }
+    for (const m of mangLien(ds)) {
+      const X = m.map((d) => d[0]);
+      const Y = m.map((d) => d[1]);
+      const nua = (Math.max(...X) + 1 - Math.min(...X)) / 2 / R;
+      const u = (Math.max(...X) + 1 + Math.min(...X) - 2 * T.ox) / 2 / R;
+      const v = (Math.max(...Y) + 1 + Math.min(...Y) - 2 * T.oy) / 2 / R;
+      const ben = Math.abs(u) >= 0.7;
+      let x;
+      if (ben) x = u * (Math.sign(u) === gan ? 0.7 : 0.9);
+      else {
+        x = (u + s * Math.sqrt(1 - u * u)) * C45;
+        // mảng to không chìa khỏi mép mũ
+        const tran = Math.max(0, 1.02 - nua);
+        x = Math.max(-tran, Math.min(tran, x));
+      }
+      const xa = ben ? (Math.sign(u) === gan ? 1 : -1) : 0;
+      const dx = Math.round((x - u) * R);
+      for (const d of m) dat(d[0] + dx, d[1], d, v < -0.9 && xa < 0 ? -0.4 : xa);
+    }
+  };
+  for (const [part, lop] of G.bo)
+    chieu(diemCua(lop), cach.p?.[part], (x, y, [, , r, t, p, d], xa) => {
+      // bên xa của đồ rủ dưới vành mũ nằm khuất sau má
+      const v = y + 0.5 - T.oy;
+      if (xa < 0 && v > -R * 0.6 && Math.abs(x + 0.5 - T.ox) < headHalf(R, v)) return;
+      L.put(x, y, r, t, p, d + (xa > 0 ? 3 : xa < 0 ? -4 : 0));
+    });
+  const ra = [];
+  const dat = (x, y, [, , r, t], xa) => {
+    const v = y + 0.5 - T.oy;
+    if (x < 1 || x > T.w - 2) return;
+    if (xa < 0 && (L.at(x, y) >= 0 || Math.abs(x + 0.5 - T.ox) < headHalf(R, v))) return;
+    ra.push([x, y, r, t]);
+  };
+  const nhom = new Map();
+  for (const d of nho) {
+    const o = { u: (d[0] + 0.5 - T.ox) / R, v: (d[1] + 0.5 - T.oy) / R, sau };
+    const k = typeof cach.nho === "function" ? cach.nho(d[0], d[1], d[2], o) : cach.nho;
+    if (!nhom.has(k)) nhom.set(k, []);
+    nhom.get(k).push(d);
+  }
+  for (const [k, ds] of nhom) {
+    // điểm đặt sau đè điểm đặt trước cùng chỗ
+    const cuoi = new Map(ds.map((d) => [d[0] + d[1] * 1000, d]));
+    chieu([...cuoi.values()], k, dat);
+  }
+  if (cach.duoi && !sau) {
+    // dải buông sau gáy: chỉ phần nằm ngoài đầu, kéo vào gần trục hơn hướng nhìn ngang
+    for (const d of nhoNgang) {
+      const u = d[0] + 0.5 - T.ox;
+      const v = d[1] + 0.5 - T.oy;
+      if (u < -R * 0.7 && v > -R * 0.85) dat(d[0] + 1, d[1], d, -1);
+    }
+  }
+  return [L, ra];
+}

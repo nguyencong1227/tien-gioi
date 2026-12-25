@@ -309,7 +309,7 @@ export const MU_TP5 = {
     ten: "Mũ đầu hổ",
     id: "hat_dau_ho",
     cho: "chung",
-    ve({ L, R, T, cx, ngang, sau, Y, khoi, nho }) {
+    ve({ L, R, T, cx, ngang, sau, cheo, Y, khoi, nho }) {
       khoi(-1.95, -0.62, (t) => R * 1.14 * Math.sqrt(Math.min(1, 0.3 + t * 1.3)), MAIN, 50, 4);
       // vạt má / vạt gáy
       const y1 = Y(sau ? 1.15 : 0.62);
@@ -318,9 +318,9 @@ export const MU_TP5 = {
           const u = (x + 0.5 - cx) / R;
           // nhìn sau là tấm da: thon dần xuống, gấu chia hai chân và đuôi khoang ở giữa
           const v = (y - Y(-0.62)) / (y1 - Y(-0.62));
-          const au = Math.abs(u);
+          const au = Math.abs(cheo && sau ? u + 0.2 : u);
           const da = au < 1.12 - Math.max(0, v - 0.35) * 0.45 && (v < 0.74 || au > 0.34);
-          const co = sau ? da : ngang ? u < -0.12 && u > -1.14 : Math.abs(Math.abs(u) - 1.1) < 0.22; // prettier-ignore
+          const co = cheo && !sau ? (u > -1.14 && u < -0.6) || (u > 0.98 && u < 1.14) : sau ? da : ngang ? u < -0.12 && u > -1.14 : Math.abs(Math.abs(u) - 1.1) < 0.22; // prettier-ignore
           if (co) L.put(x, y, y > y1 - 2 ? WHITE : MAIN, y > y1 - 2 ? 1 : u > 0.5 ? 2 : u < -0.6 ? 0 : 1, 50, 3); // prettier-ignore
         }
       // đuôi khoang rủ giữa gáy
@@ -358,7 +358,7 @@ export const MU_TP5 = {
     ten: "Ngũ Liên bảo quan",
     id: "hat_ngu_lien",
     cho: "nam",
-    ve({ L, R, cx, ngang, sau, Y, vach, nho }) {
+    ve({ L, R, cx, ngang, sau, cheo, Y, vach, nho }) {
       const y1 = Y(-0.66);
       const canh = (x0, rong, cao, d) => {
         const y0 = Y(cao);
@@ -373,14 +373,15 @@ export const MU_TP5 = {
         nho.push([Math.round(x0 - 0.5), Math.round(lerp(y0, y1, 0.55)), SUB, 0], [Math.round(x0 - 0.5), Math.round(lerp(y0, y1, 0.55)) + 1, SUB, 1]); // prettier-ignore
       };
       const w = R * 0.36;
-      const DS = ngang ? [[-0.85, -1.7, 5], [0.75, -1.9, 5], [-0.05, -2.05, 6]] : [[-0.98, -1.65, 4], [0.98, -1.65, 4], [-0.52, -1.9, 5], [0.52, -1.9, 5], [0, -2.15, 6]]; // prettier-ignore
+      const s = sau ? -1 : 1;
+      const DS = cheo ? [[-1.0 * s, -1.65, 4], [-0.38 * s, -1.75, 5], [0.98 * s, -1.75, 4.5], [0.4 * s, -2.15, 6]] : ngang ? [[-0.85, -1.7, 5], [0.75, -1.9, 5], [-0.05, -2.05, 6]] : [[-0.98, -1.65, 4], [0.98, -1.65, 4], [-0.52, -1.9, 5], [0.52, -1.9, 5], [0, -2.15, 6]]; // prettier-ignore
       for (const [k, v, d] of DS) canh(cx + k * R, w, v, d);
       vach(-0.68, R * 1.08, SUB, 8);
       // dải lụa sau gáy
       if (sau || ngang)
         for (const s of sau ? [-1, 1] : [-1])
           for (let i = 0; i < Math.round(R * 1.7); i++) {
-            const x = Math.round(cx + (sau ? s * 1.5 : -R * 0.95) + s * i * 0.18 - 0.5); // prettier-ignore
+            const x = Math.round(cx + (sau ? s * 1.5 - (cheo ? R * 0.45 : 0) : -R * 0.95) + s * i * 0.18 - 0.5); // prettier-ignore
             nho.push([x, y1 + 1 + i, SUB, i & 3 ? 0 : 2], [x + 1, y1 + 1 + i, SUB, 2]);
           }
     },
