@@ -127,6 +127,9 @@ const ORIG_INTROS: Record<string, string> = {
   // Hai ẩn giả kỳ ngộ (#2037 lát 1, mục 83): chốt chặn giữ dòng giới thiệu của NPC mới không đổi khi mở rộng lời thoại
   an_gia_van_mong:
     "Góc tây bắc trấn, trên vách đá Vân Mộng, ta ngồi khắc vạch từ khi tóc đen thành bạc.",
+  // Hai NPC ngoại trang (#2003, mục 81 L6)
+  tong_cam_nhi: "Phục sức ở đây đều do tay ta may, đạo hữu thích mẫu nào cứ nói.",
+  cam_tu_guong: "Gương đồng này soi đủ mọi kiểu tóc, khuôn mặt. Đạo hữu muốn đổi dáng vẻ nào?",
   an_gia_ho_dan:
     "Buổi chiều trên bến hồ lặng lắm. Ngươi có nghe thấy gì không — tiếng đàn từ dưới nước vọng lên?",
   // Hai ẩn giả kỳ ngộ (#2037 lát 2, mục 83): chốt chặn giữ dòng giới thiệu của NPC mới không đổi khi mở rộng lời thoại
