@@ -67,7 +67,7 @@ function dauTra(k) {
   m.to((u, v) => {
     const d = hypot(u - cx, v - cy);
     const g = atan2(v - cy, u - cx) + ((k / N) * TAU) / 8;
-    const tia = d > 14 && d < 19.6 && cos(g * 8) > 0.1 + ((d - 14) / 5.6) * 0.85;
+    const tia = d > 14 && d < 18.7 && cos(g * 8) > 0.1 + ((d - 14) / 4.7) * 0.85;
     if (tia) return [VANG[1], 225];
     if (d > 13 && d < 14.6) return [VANG[0], 235];
     return d <= 13 ? [0xc87818, 120] : null;
@@ -84,8 +84,8 @@ function dauTra(k) {
   return m;
 }
 
-const [QW, QH] = [48, 60];
-const [QX, QY] = [24, 46];
+const [QW, QH] = [48, 68];
+const [QX, QY] = [24, 54];
 const tron = (c, d, t) => {
   const f = (s) => Math.round(((c >> s) & 255) * (1 - t) + ((d >> s) & 255) * t);
   return (f(16) << 16) | (f(8) << 8) | f(0);
@@ -101,12 +101,12 @@ function quang(b, k) {
   const R = [12, 13, 14, 16, 18][b];
   const elip = (x, y) => hypot(x - QX, (y - QY) / 0.46);
   // cột sáng sau lưng món đồ
-  const cao = [0, 0, 20, 30, 42][b];
+  const cao = [0, 0, 28, 38, 50][b];
   if (cao)
     m.to((x, y) => {
       const t = (QY - y) / cao;
       if (t < 0 || t > 1) return null;
-      const r = (5 + b * 0.9) * (1 - t * 0.35);
+      const r = (8 + b * 0.8) * (1 - t * 0.35);
       const e = abs(x - QX) / r;
       if (e > 1) return null;
       const soc = sin(x * 1.1 + pha) * 0.16;
@@ -188,7 +188,7 @@ function quang(b, k) {
       const t = (i / 5 + k / N) % 1;
       m.sao(
         QX + sin(i * 2.4 + t * 2) * 10,
-        QY - 4 - t * 38,
+        QY - 6 - t * 42,
         floor(i % 2) + 1,
         C,
         0xffffff,
