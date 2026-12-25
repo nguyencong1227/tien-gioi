@@ -93,6 +93,14 @@ describe("hu-fx: hình tức thời", () => {
     expect(p.y).toBeCloseTo(200 - HU_ANCHOR_LIFT + 120);
     expect(p.rotation).toBe(0);
     expect(p.scale).toBeCloseTo(1); // bán kính thật 100 / nửa cạnh 100
+    // cả hai trục: góc 0 (chỉ x đổi) và góc chéo (cả hai)
+    const g0 = planHuCast(base({ shape: "ground", info: i, angle: 0, reach: 120, range: 220 }))!;
+    expect([g0.x, g0.y]).toEqual([100 + 120, 200 - HU_ANCHOR_LIFT]);
+    const gc = planHuCast(
+      base({ shape: "ground", info: i, angle: Math.PI / 4, reach: 100, range: 200 }),
+    )!;
+    expect(gc.x).toBeCloseTo(100 + 100 * Math.SQRT1_2);
+    expect(gc.y).toBeCloseTo(200 - HU_ANCHOR_LIFT + 100 * Math.SQRT1_2);
     const to = planHuCast(base({ shape: "ground", info: i, reach: 0, range: 150 }))!;
     expect(to.scale).toBeCloseTo(1.5);
     const nho = planHuCast(base({ shape: "ground", info: i, reach: 100, range: 150 }))!;
