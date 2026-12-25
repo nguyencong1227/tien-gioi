@@ -13,12 +13,15 @@ import { PHU_KIEN, phuKienLayer } from "./phu-kien.mjs";
 import { PHU_KIEN_2, phuKienLayer2 } from "./phu-kien-2.mjs";
 import { PHU_KIEN_3 } from "./phu-kien-3.mjs";
 import { PHU_KIEN_4 } from "./lo-4.mjs";
+import { PHU_KIEN_5 } from "./lo-5.mjs";
 import { skeleton } from "./rig.mjs";
 import { CHOANG_SHOP, OUTFITS_SHOP } from "./shop.mjs";
 import { Surface } from "./surface.mjs";
 import { tocLay, tocTruoc } from "./toc.mjs";
 import { CHOANG_TP2, MU_TP2, OUTFITS_TP2 } from "./trang-phuc-2.mjs";
 import { CHOANG_TP3, MU_TP3, OUTFITS_TP3 } from "./trang-phuc-3.mjs";
+import { CHOANG_TP4, MU_TP4, OUTFITS_TP4 } from "./trang-phuc-4.mjs";
+import { CHOANG_TP5, MU_TP5, OUTFITS_TP5 } from "./trang-phuc-5.mjs";
 
 /** Dải bốn sắc [sáng, gốc, tối, mực] sinh từ MỘT màu gốc (quy ước nhuộm: `docs/art/NGOAI_HINH_LOP.md`). */
 export function rampOf(hex) {
@@ -232,6 +235,8 @@ export function frameLayers(S, look, dir, anim, f, P) {
           OUTFITS_KD[look.outfit] ??
           OUTFITS_TP2[look.outfit] ??
           OUTFITS_TP3[look.outfit] ??
+          OUTFITS_TP4[look.outfit] ??
+          OUTFITS_TP5[look.outfit] ??
           OUTFITS_TB[look.outfit] ??
           OUTFITS_TB2[look.outfit],
       ),
@@ -247,10 +252,12 @@ export function frameLayers(S, look, dir, anim, f, P) {
     CHOANG[look.choang] ??
     CHOANG_SHOP[look.choang] ??
     CHOANG_TP2[look.choang] ??
-    CHOANG_TP3[look.choang]
+    CHOANG_TP3[look.choang] ??
+    CHOANG_TP4[look.choang] ??
+    CHOANG_TP5[look.choang]
   )
     parts.cloak = { layer: choangLayer(S, J, look.choang), x: 0, y: 0 };
-  if (MU[look.mu] ?? MU_TP2[look.mu] ?? MU_TP3[look.mu]) {
+  if (MU[look.mu] ?? MU_TP2[look.mu] ?? MU_TP3[look.mu] ?? MU_TP4[look.mu] ?? MU_TP5[look.mu]) {
     parts.hat = { layer: muTile(S, dir, look.mu), x: hx, y: hy };
     const cat = hangCatToc(S);
     if (phuDinh(parts.hat.layer.paint(), T, cat))
@@ -258,7 +265,12 @@ export function frameLayers(S, look, dir, anim, f, P) {
   }
   if (PHU_KIEN[look.phuKien])
     parts.accessory = { layer: phuKienLayer(S, J, look.phuKien), x: 0, y: 0 };
-  if (PHU_KIEN_2[look.phuKien] ?? PHU_KIEN_3[look.phuKien] ?? PHU_KIEN_4[look.phuKien])
+  if (
+    PHU_KIEN_2[look.phuKien] ??
+    PHU_KIEN_3[look.phuKien] ??
+    PHU_KIEN_4[look.phuKien] ??
+    PHU_KIEN_5[look.phuKien]
+  )
     parts.accessory = { layer: phuKienLayer2(S, J, look.phuKien), x: 0, y: 0 };
   // không mặc áo choàng / không đeo phụ kiện / không đội mũ thì không có lớp đó (client: thiếu tờ thì bỏ qua)
   const order = Z_ORDER[dir].filter((n) => parts[n]);
