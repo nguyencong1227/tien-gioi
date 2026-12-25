@@ -2,7 +2,18 @@
 
 Định dạng theo từng bản phát hành (thẻ `vX.Y.Z`). Số `#` là PR / issue trên GitHub.
 
-## [Chưa phát hành] — sau v0.7.2
+## [Chưa phát hành] — sau v0.7.3
+
+## [0.7.3] — 25/12/2026: cảnh quan và địa hình tự nhiên cho mọi bản đồ, hình chiêu vẽ riêng, Tiệm Phục Sức
+
+Bản phát hành theo QUYET_DINH_M3 mục 105.1 (người dùng đồng ý; giữ nguyên cờ, lỗi thì vá tiến). Giao thức giữ 7; không đổi `Dockerfile` / `docker-compose.yml`.
+
+- **Người chơi THẤY:** cảnh quan vẽ lại và nền tự nhiên bật cho mọi bản đồ (tắt bằng `?diahinh=0`, `?scenery=0`; ghi chú "chờ duyệt, game chưa đổi" ở các mục nền bản đồ bên dưới được thay bằng dòng này); cổng, cửa bí cảnh, dấu nhiệm vụ, đồ rơi hình mới; hình chiêu vẽ riêng; thêm kiểu ngoại hình và Tiệm Phục Sức.
+- **Người chơi KHÔNG thấy (mặc định TẮT / chờ duyệt):** nước động (`?songbo=1`), vùng ẩn, trùm thế giới theo giờ, các mục đồ hoạ ghi "chờ duyệt".
+- **Bản chạy thật GIỮ NGUYÊN mọi cờ** `.env.production`; chỉ đổi `TIEN_GIOI_TAG`.
+- **Bằng chứng (đo ở đầu `1569434c6`; PR phát hành chỉ đổi số bản + CHANGELOG):** @@BANGCHUNG@@
+- **Triển khai:** `prod.sh backup` (kiểm `gzip -t`) TRƯỚC `prod.sh up 0.7.3`; kiểm `/health`, tên miền, log 5 phút.
+- **Quay lui:** ưu tiên VÁ TIẾN; lùi ảnh về `0.7.2` không trả lại dữ liệu đã bị làm sạch, chỉ `prod.sh restore` khi mất dữ liệu nặng, và báo người dùng.
 
 ### Người chơi
 - **Cảnh quan vẽ lại và địa hình tự nhiên bật cho mọi bản đồ (K, #2965, mục 104):** không cần thêm gì vào địa chỉ. Muốn về như cũ: `?diahinh=0` (nền) và `?scenery=0` (cây, đá). Nước động và vùng ẩn chưa gồm trong đợt này.
