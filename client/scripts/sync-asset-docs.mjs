@@ -1,6 +1,6 @@
 /* global process */
 /**
- * Script đồng bộ số đếm tài sản và danh sách icon vào CREDITS.md và docs/RA_SOAT_TAI_SAN.md
+ * Script đồng bộ danh sách icon vật phẩm và số khung atlas vào CREDITS.md và docs/RA_SOAT_TAI_SAN.md
  * giữa các cặp dấu đánh dấu (markers), theo Issue #1368, #1371.
  *
  * Chạy độc lập: node client/scripts/sync-asset-docs.mjs
@@ -18,7 +18,6 @@ const CREDITS_FILE = path.resolve(ROOT_DIR, "CREDITS.md");
 const RA_SOAT_FILE = path.resolve(ROOT_DIR, "docs/RA_SOAT_TAI_SAN.md");
 const ASSETS_DIR = path.resolve(ROOT_DIR, "client/public/assets");
 const ITEMS_DIR = path.resolve(ASSETS_DIR, "items");
-const AI_DIR = path.resolve(ASSETS_DIR, "ai");
 const ICONS_DIR = path.resolve(ROOT_DIR, "client/public/icons");
 const FONTS_DIR = path.resolve(ROOT_DIR, "client/public/fonts");
 const ATLAS_JSON = path.resolve(ASSETS_DIR, "atlas.json");
@@ -152,7 +151,6 @@ export function collectAssetStats(options = {}) {
     }
   }
 
-  const aiFiles = scanFiles(AI_DIR);
   const assetsFiles = scanFiles(ASSETS_DIR);
   const iconsFiles = scanFiles(ICONS_DIR);
   const fontsFiles = scanFiles(FONTS_DIR);
@@ -170,10 +168,6 @@ export function collectAssetStats(options = {}) {
   return {
     itemFiles: orderedItems,
     itemCount: orderedItems.length,
-    aiCount: aiFiles.length,
-    assetsCount: assetsFiles.length,
-    iconsCount: iconsFiles.length,
-    fontsCount: fontsFiles.length,
     totalScanned,
     totalAtlasFrames,
     itemAtlasFrames,
@@ -312,26 +306,11 @@ export function syncAssetDocs(options = {}) {
 
     credits = replaceMarker(credits, "AUTO-CREDITS-ITEM-COUNT", `${stats.itemCount} tệp`);
     credits = replaceMarker(credits, "AUTO-CREDITS-ITEMS", itemFilesList);
-    credits = replaceMarker(
-      credits,
-      "AUTO-CREDITS-TOTAL-STATIC-HEADING",
-      `- **Tổng số tệp tài nguyên tĩnh quét qua script tự động (\`npm run check:credits\`):** ${stats.totalScanned} tệp`,
-    );
-    credits = replaceMarker(
-      credits,
-      "AUTO-CREDITS-ASSETS-DIR",
-      `  - \`client/public/assets/\`: ${stats.assetsCount} tệp (1 tileset, 2 atlas, ${stats.itemCount} biểu tượng vật phẩm, ${stats.aiCount} ảnh AI ở \`assets/ai/\`: \`login_bg.webp\` và 5 thẻ bản đồ, mục 7).`,
-    );
 
     // 3. Cập nhật docs/RA_SOAT_TAI_SAN.md
     const itemRows = generateRaSoatItemRows(stats.itemFiles, raSoat, extraRaSoat);
 
     raSoat = replaceMarker(raSoat, "AUTO-RA-SOAT-ITEM-ROWS", "\n" + itemRows + "\n");
-    raSoat = replaceMarker(
-      raSoat,
-      "AUTO-RA-SOAT-HEADER",
-      `## 2. Bảng thống kê chi tiết tài sản (${stats.totalScanned} tệp tĩnh; các mô-đun vẽ bằng mã ở mục 2c)`,
-    );
     raSoat = replaceMarker(
       raSoat,
       "AUTO-RA-SOAT-ATLAS-HEADER",
@@ -341,11 +320,6 @@ export function syncAssetDocs(options = {}) {
       raSoat,
       "AUTO-RA-SOAT-ATLAS-ITEM-ROW",
       `| \`item-*\` | ${stats.itemAtlasFrames} | Biểu tượng vật phẩm trong thế giới (rơi trên đất), một khung cho mỗi icon ở bảng trên |`,
-    );
-    raSoat = replaceMarker(
-      raSoat,
-      "AUTO-RA-SOAT-SUMMARY-ROW",
-      `| Tệp tĩnh quét (\`client/public/assets\`, \`icons\`, \`fonts\`) | **${stats.totalScanned} tệp** (3 trong \`assets/\` + ${stats.aiCount} ảnh AI \`assets/ai/\` (\`login_bg.webp\` + 5 thẻ bản đồ) + ${stats.itemCount} icon + ${stats.iconsCount} icon PWA + ${stats.fontsCount} phông), **0 tệp thiếu nguồn / tác giả / giấy phép** |`,
     );
   } catch (err) {
     if (options.checkOnly) {

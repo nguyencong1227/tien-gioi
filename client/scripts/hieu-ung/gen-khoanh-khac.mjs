@@ -31,6 +31,8 @@ export function ghiTuLam(dir) {
     }
     fs.mkdirSync(path.join(dir, ma), { recursive: true });
     fs.writeFileSync(path.join(dir, ma, "T.png"), dai(v).toPNG());
+    const dongTac = [{ ten: "Một lượt", khung: v.so_khung, ms: v.ms, lap: false }];
+    if (v.u) fs.writeFileSync(path.join(dir, ma, "U.png"), dai({ ...v, ...v.u }).toPNG());
     manifest.ma[ma] = {
       doi_tuong: v.ten,
       nhom: "T",
@@ -42,9 +44,12 @@ export function ghiTuLam(dir) {
           chu_thich: v.chu_thich,
           co_goc: [v.w, v.h],
           so_khung: v.so_khung,
-          dong_tac: [{ ten: "Một lượt", khung: v.so_khung, ms: v.ms, lap: false }],
+          dong_tac: dongTac,
           ngay: v.ngay,
         },
+        ...(v.u
+          ? [{ chu: "U", ten: v.u.ten, anh: `${ma}/U.png`, chu_thich: v.u.chu_thich, co_goc: [v.w, v.h], so_khung: v.so_khung, dong_tac: dongTac, ngay: "2026-12-25" }] // prettier-ignore
+          : []),
       ],
     };
   }

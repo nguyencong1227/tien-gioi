@@ -1,6 +1,7 @@
 // KHOẢNH KHẮC CỦA TRÙM (#2900): hiệu ứng lúc XUẤT HIỆN, CHUYỂN PHA, GỤC, vẽ riêng theo HỌ trùm (chiêu ra đòn là của `hu-*.mjs`).
 // Mỗi khoảnh khắc một hàm vẽ, dùng bộ bút chung `but.mjs`; đè lên hình trùm nên lòng giữa để thoáng. CHỜ DUYỆT: chỉ ra trang duyệt.
 // Khung 152x156, NEO chân trùm tại (76, 122), vẽ cho trùm cao ~64-80 px; trùm to hơn thì game phóng theo cỡ thân. Tất định.
+import { GIAO_GUC_MOI, XA_GUC_MOI, XA_HIEN_MOI, XA_LOT_MOI } from "./kt-rong-ran.mjs";
 import { bam, cong, cung, dan, doi, em, gay, giot, kep, khuc, mang, net } from "./but.mjs";
 import { CAO, daVun, moi, muc, NEO, nut, RONG, than, vay } from "./kk-but.mjs";
 import { KHOANH_KHAC_HOANG } from "./khoanh-khac-hoang.mjs";
@@ -65,7 +66,8 @@ function dauXa(m, x, y, s, ha, P, a = 255) {
 }
 
 /** KT-01 Họ Xà xuất hiện: đất nứt đỏ, hai con mãng lửa từ miệng hang trồi lên, QUẤN XOẮN quanh chỗ trùm rồi toẽ ra há miệng. */
-function xaHien(k) {
+/** `moiXa(m, k, {len, duoi, mo})`: bản U thay hai con mãng (`kt-rong-ran.mjs`); bỏ trống là bản T. */
+function xaHien(k, moiXa = null) {
   const m = moi();
   const mo = [1, 1, 1, 1, 1, 1, 0.75, 0.35][k];
   const len = [0, 0.12, 0.42, 0.75, 1, 1, 1, 1][k]; // đầu mãng lên tới đâu
@@ -101,7 +103,8 @@ function xaHien(k) {
       const loe = 25 + em(0.75, 1, t) * 14;
       return [CX + cos(g) * loe, CY - 4 - t * 92 + sin(g) * 9, sin(g)];
     });
-  if (k >= 1 && duoi < 1)
+  if (moiXa) moiXa(m, k, { len, duoi, mo });
+  else if (k >= 1 && duoi < 1)
     for (const truoc of [false, true])
       for (const s of [-1, 1]) {
         const D = duong(s);
@@ -176,7 +179,8 @@ const voMang = (s, x0, y0, H) => [
 ];
 
 /** KT-02 Họ Xà chuyển pha: LỘT XÁC. Vỏ cũ trong mờ phồng khỏi thân, rách dọc giữa, hai nửa vỏ đổ sang hai bên; lửa mới bùng từ khe, vảy cũ bắn vòng. */
-function xaLot(k) {
+/** `voMoi(n, k)`: bản U thay hình vỏ (`kt-rong-ran.mjs`), vẽ CẢ con rồi hàm này xé làm hai nửa; bỏ trống là bản T. */
+function xaLot(k, voMoi = null) {
   const m = moi();
   const mo = [1, 1, 1, 1, 1, 0.9, 0.6, 0.28][k];
   const tach = [0, 0, 2, 9, 17, 22, 25, 27][k];
@@ -224,26 +228,30 @@ function xaLot(k) {
   // hai nửa vỏ: da trong mờ có vân vảy, đổ ra ngoài khi tách
   for (const s of [-1, 1]) {
     const n = moi();
-    mang(n, voMang(s, CX, CY, H), (x, y, e) => {
-      if (e < 1.2) return [0xffe9c8, 230];
-      const [u, v] = [abs(x - CX), CY - y];
-      const dm = hypot(u - 12, (v - H * 0.71) * 0.9);
-      if (dm < 5.4 && v > H * 0.5)
-        return dm > 3.6 ? [0xc8583a, 215] : dm > 1.8 ? [0xffe2a0, 215] : [0x8a2a2a, 215]; // hoa văn mắt trên mang
-      if (u < 7 && v > H * 0.28 && v < H * 0.92)
-        return v % 4 < 1 ? [0xd89a68, 175] : [0xffe4bc, 105]; // yếm bụng chia đốt
-      const [a, b] = [(u + v) % 7, (u - v + 700) % 7]; // vảy thoi
-      return a < 1 || b < 1 ? [0xe8b080, 165] : a > 5 && b > 5 ? [0xfff4dc, 170] : [0xe8a878, 84];
-    });
-    const g = s * tach * 0.022;
+    if (voMoi) voMoi(n, k);
+    else
+      mang(n, voMang(s, CX, CY, H), (x, y, e) => {
+        if (e < 1.2) return [0xffe9c8, 230];
+        const [u, v] = [abs(x - CX), CY - y];
+        const dm = hypot(u - 12, (v - H * 0.71) * 0.9);
+        if (dm < 5.4 && v > H * 0.5)
+          return dm > 3.6 ? [0xc8583a, 215] : dm > 1.8 ? [0xffe2a0, 215] : [0x8a2a2a, 215]; // hoa văn mắt trên mang
+        if (u < 7 && v > H * 0.28 && v < H * 0.92)
+          return v % 4 < 1 ? [0xd89a68, 175] : [0xffe4bc, 105]; // yếm bụng chia đốt
+        const [a, b] = [(u + v) % 7, (u - v + 700) % 7]; // vảy thoi
+        return a < 1 || b < 1 ? [0xe8b080, 165] : a > 5 && b > 5 ? [0xfff4dc, 170] : [0xe8a878, 84];
+      });
+    const doi_ = tach * (voMoi ? 0.6 : 1); // vỏ mới rộng hơn nên đổ ra ít hơn, không chạm mép
+    const g = s * doi_ * 0.022;
     m.to((x, y) => {
       // quay quanh gốc chân rồi dời ngang
-      const [dx, dy] = [x - CX - s * tach, y - CY];
+      const [dx, dy] = [x - CX - s * doi_, y - CY];
       const [u, v] = [
         floor(dx * cos(-g) - dy * sin(-g) + CX),
         floor(dx * sin(-g) + dy * cos(-g) + CY),
       ];
       if (u < 0 || v < 0 || u >= RONG || v >= CAO) return null;
+      if (voMoi && u >= CX + sin(v * 0.9) * 1.6 !== s > 0) return null; // đường rách răng cưa
       const i = (v * RONG + u) * 4;
       if (!n.data[i + 3]) return null;
       // rách dần thành mảnh từ khung 5
@@ -276,7 +284,8 @@ function xaLot(k) {
 }
 
 /** KT-03 Họ Xà gục: vảy thân rã bay lên, hồn mãng khói quấn quanh NỘI ĐAN đang nổi, đan nứt rồi vỡ, vảy nguội rơi về đất. */
-function xaGuc(k) {
+/** `honMoi(m, k, dy)`: bản U thay hồn mãng (`kt-rong-ran.mjs`); bỏ trống là bản T. */
+function xaGuc(k, honMoi = null) {
   const m = moi();
   const mo = [1, 1, 1, 1, 1, 1, 0.8, 0.4][k];
   const len = [0.02, 0.2, 0.45, 0.72, 0.92, 1, 1, 1][k];
@@ -289,7 +298,8 @@ function xaGuc(k) {
     return d > 1 ? null : [d > 0.8 ? 0x8a4a3a : 0x3c1c20, 120 * mo * min(1, (8 - k) / 5)];
   });
   // hồn mãng: xoắn theo sau nội đan, tan từ đuôi
-  if (k <= 6) {
+  if (honMoi) honMoi(m, k, dy);
+  else if (k <= 6) {
     const D = Array.from({ length: 200 }, (_, i) => {
       const t = i / 199;
       return [CX + sin(t * 9 + k * 0.7) * (24 - t * 11), CY - 4 - t * (len * 76 + 4)];
@@ -669,7 +679,8 @@ function giaoNghichLan(k) {
 }
 
 /** KT-06 Họ Giao gục: nước trong thân vỡ thành vũng, LONG HỒN tách ra uốn khúc bay lên trời, để lại mưa rơi gợn vũng. */
-function giaoGuc(k) {
+/** `honMoi(m, k)`: bản U thay long hồn (`kt-rong-ran.mjs`); bỏ trống là bản T. */
+function giaoGuc(k, honMoi = null) {
   const m = moi();
   const mo = [1, 1, 1, 1, 1, 1, 0.8, 0.42][k];
   // vũng nước loang có gợn đồng tâm
@@ -701,7 +712,8 @@ function giaoGuc(k) {
       );
     }
   // long hồn bay lên theo đường chữ S, đầu thoát mép trên rồi thân theo sau, mờ dần
-  if (k >= 1) {
+  if (honMoi) honMoi(m, k);
+  else if (k >= 1) {
     const D = Array.from({ length: 320 }, (_, i) => {
       const t = i / 319;
       return [CX + sin(t * 7.4) * (31 - t * 10), CY - 6 - t * 96];
@@ -764,16 +776,22 @@ export const KHOANH_KHAC = {
     "Họ Xà: xuất hiện",
     xaHien,
     "Đất nứt đỏ mở miệng hang, hai con mãng lửa quấn xoắn quanh chỗ trùm trồi lên rồi há miệng toẽ ra. Hiện nay lúc này không có hiệu ứng nào.",
+    "truoc",
+    XA_HIEN_MOI((k, xa) => xaHien(k, xa)),
   ),
   "KT-02": muc(
     "Họ Xà: chuyển pha",
     xaLot,
     "Lột xác: vỏ cũ trong mờ rách dọc, đổ sang hai bên, lửa mới bùng từ khe, vảy bắn vòng. Hiện nay chỉ có rung khung hình và thanh máu chớp.",
+    "truoc",
+    XA_LOT_MOI((k, vo) => xaLot(k, vo)),
   ),
   "KT-03": muc(
     "Họ Xà: gục",
     xaGuc,
     "Vảy rã bay lên, hồn mãng quấn nội đan đang nổi, đan nứt rồi vỡ, vảy nguội rơi. Hiện nay là 20 hạt tròn đổi màu theo loài.",
+    "truoc",
+    XA_GUC_MOI((k, hon) => xaGuc(k, hon)),
   ),
   "KT-04": muc(
     "Họ Giao: xuất hiện",
@@ -789,6 +807,8 @@ export const KHOANH_KHAC = {
     "Họ Giao: gục",
     giaoGuc,
     "Thân vỡ thành vũng nước, long hồn uốn khúc bay lên trời, mưa rơi gợn vũng. Hiện nay là 20 hạt tròn đổi màu theo loài.",
+    "truoc",
+    GIAO_GUC_MOI((k, hon) => giaoGuc(k, hon)),
   ),
   ...KHOANH_KHAC_THU,
   ...KHOANH_KHAC_THU_2,
