@@ -3106,6 +3106,144 @@
         }
       ]
     },
+    "KT-07": {
+      "doi_tuong": "Họ Sói: xuất hiện",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-07/T.png",
+          "chu_thich": "Trăng tròn lên, bầy sói bóng từ hai phía phóng tới nhập làm một chỗ trùm đứng, rồi tiếng hú toả vòng cung. Hiện nay lúc này không có hiệu ứng nào.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-08": {
+      "doi_tuong": "Họ Sói: chuyển pha",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-08/T.png",
+          "chu_thich": "Huyết nguyệt: trăng bạc bị nuốt đỏ, đầu sói lớn hiện sau lưng trùm, ba vệt vuốt xé ngang. Hiện nay chỉ có rung khung hình và thanh máu chớp.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-09": {
+      "doi_tuong": "Họ Sói: gục",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-09/T.png",
+          "chu_thich": "Trăng khuyết nứt vỡ, thân trùm tan thành bầy hồn sói chạy vòng lên trời. Hiện nay là 20 hạt tròn đổi màu theo loài.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-10": {
+      "doi_tuong": "Họ Hổ: xuất hiện",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-10/T.png",
+          "chu_thich": "Cỏ tranh mọc kín, đôi mắt sáng lên trong bóng tối, vuốt chém ngang, ngọn cỏ đứt bay để lộ trùm. Hiện nay lúc này không có hiệu ứng nào.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-11": {
+      "doi_tuong": "Họ Hổ: chuyển pha",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-11/T.png",
+          "chu_thich": "Vằn hổ viền lửa rời thân kết thành lồng xoay, tiếng gầm thổi bung, đá nảy. Hiện nay chỉ có rung khung hình và thanh máu chớp.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "KT-12": {
+      "doi_tuong": "Họ Hổ: gục",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "KT-12/T.png",
+          "chu_thich": "Hồn mặt hổ chìm xuống đất hoá khối hổ phách bọc xác, rồi nứt vỡ thành bụi vàng. Hiện nay là 20 hạt tròn đổi màu theo loài.",
+          "co_goc": [152, 156],
+          "so_khung": 8,
+          "dong_tac": [
+            {
+              "ten": "Một lượt",
+              "khung": 8,
+              "ms": 95,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "NEN-01": {
       "phuong_an": [
         {

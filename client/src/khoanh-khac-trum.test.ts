@@ -103,32 +103,66 @@ describe("khoảnh khắc của trùm", () => {
   });
 
   it("xuất hiện: dựng cao từ đất, cuối lượt chỗ thân trùm trống để thấy trùm", () => {
-    for (const ma of ["KT-01", "KT-04"]) {
+    for (const ma of ["KT-01", "KT-04", "KT-07", "KT-10"]) {
       const F = khung.get(ma)!;
-      expect(phu(F[0]!, 0, 0, 152, 90), ma).toBe(0); // khung đầu chỉ ở mặt đất
+      if (ma !== "KT-07") expect(phu(F[0]!, 0, 0, 152, 90), ma).toBe(0); // khung đầu chỉ ở mặt đất (họ Sói mở bằng trăng)
       expect(phu(F[3]!, 0, 0, 152, 60), ma).toBeGreaterThan(300);
       expect(phu(F[7]!, 46, 50, 106, 112) / (60 * 62), ma).toBeLessThan(0.05);
     }
   });
 
   it("chuyển pha: trùm còn sống nên thân không bị che kín ở khung nào", () => {
-    for (const ma of ["KT-02", "KT-05"])
+    for (const ma of ["KT-02", "KT-05", "KT-08", "KT-11"])
       khung.get(ma)!.forEach((f, k) => {
         expect(phu(f, 50, 60, 102, 118) / (52 * 58), `${ma} khung ${k}`).toBeLessThan(0.7);
       });
   });
 
-  it("gục: hồn / nội đan bay LÊN (đoạn đặc liền >= 9 px: mưa và vảy lẻ không tính)", () => {
+  /** Hàng cao nhất có đoạn đặc liền >= 9 px (mưa, vảy, lông lẻ không tính) của từng khung. */
+  const dinh = (ma: string) =>
+    khung.get(ma)!.map((f) => {
+      for (let y = 0; y < f.h; y++)
+        for (let x = 0, lien = 0; x < f.w; x++) {
+          lien = f.data[(y * f.w + x) * 4 + 3]! > 100 ? lien + 1 : 0;
+          if (lien >= 9) return y;
+        }
+      return f.h;
+    });
+
+  it("gục: hồn / nội đan họ Xà, họ Giao bay LÊN", () => {
     for (const ma of ["KT-03", "KT-06"]) {
-      const dinh = khung.get(ma)!.map((f) => {
-        for (let y = 0; y < f.h; y++)
-          for (let x = 0, lien = 0; x < f.w; x++) {
-            lien = f.data[(y * f.w + x) * 4 + 3]! > 100 ? lien + 1 : 0;
-            if (lien >= 9) return y;
-          }
-        return f.h;
-      });
-      expect(dinh[1]! - dinh[4]!, ma).toBeGreaterThan(40);
+      const d = dinh(ma);
+      expect(d[1]! - d[4]!, ma).toBeGreaterThan(40);
     }
+  });
+
+  it("gục họ Sói: bầy hồn sói leo lên cao dần (dưới vầng trăng, y > 54)", () => {
+    const cao = [1, 2, 3, 4].map((k) => phu(khung.get("KT-09")![k]!, 0, 54, 152, 96));
+    expect(cao[3]!).toBeGreaterThan(cao[0]! + 300);
+  });
+
+  it("gục họ Hổ: mặt hổ CHÌM xuống đất rồi hổ phách mọc lên, vỡ thì hết khối", () => {
+    const d = dinh("KT-12");
+    expect(d[2]! - d[1]!).toBeGreaterThan(12); // hai khung mặt hổ còn đặc: khung 3 đã mờ, so với nó là đo độ mờ
+    const khoi = khung.get("KT-12")!.map((f) => phu(f, 50, 60, 102, 112));
+    expect(khoi[4]!).toBeGreaterThan(1000);
+    expect(khoi[7]!).toBeLessThan(khoi[4]! * 0.15);
+  });
+
+  it("họ Sói chuyển pha: trăng từ BẠC sang ĐỎ", () => {
+    const dem = (k: number) => {
+      const f = khung.get("KT-08")![k]!;
+      let [bac, huyet] = [0, 0];
+      for (let y = 14; y < 72; y++)
+        for (let x = 46; x < 106; x++) {
+          const i = (y * f.w + x) * 4;
+          if (f.data[i + 3]! < 60) continue;
+          if (f.data[i]! > f.data[i + 2]! + 40) huyet++;
+          else bac++;
+        }
+      return huyet / (bac + huyet);
+    };
+    expect(dem(0)).toBeLessThan(0.1);
+    expect(dem(3)).toBeGreaterThan(0.85);
   });
 });
