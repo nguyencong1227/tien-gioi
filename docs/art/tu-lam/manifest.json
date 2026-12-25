@@ -1471,6 +1471,156 @@
         }
       ]
     },
+    "CT-75": {
+      "doi_tuong": "Ngũ Tổ Tàn Trận: Cổ Chiến Trảm (cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-75/T.png",
+          "chu_thich": "Ngũ Tổ Tàn Trận: Cổ Chiến Trảm (cone): VẼ RIÊNG: năm món binh khí tổ sư (côn, đao, chuỳ, kiếm, xoa) lần lượt bổ xuống từ trên xuống dưới, mỗi món một màu",
+          "co_goc": [154, 262],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-76": {
+      "doi_tuong": "Ngũ Tổ Tàn Trận: Liên Quân Trận (line)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-76/T.png",
+          "chu_thich": "Ngũ Tổ Tàn Trận: Liên Quân Trận (line): VẼ RIÊNG: ba hàng tượng binh gốm xông ra chúc giáo chạy hết đường rồi vỡ thành mảnh gốm (vẽ nửa cỡ)",
+          "co_goc": [252, 62],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-77": {
+      "doi_tuong": "Ngũ Tổ Tàn Trận: Ngũ Lôi (rain)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-77/T.png",
+          "chu_thich": "Ngũ Tổ Tàn Trận: Ngũ Lôi (rain): VẼ RIÊNG: năm mặt trống sấm quanh vành, sét nối thành sao năm cánh rồi giáng một cột vào tâm (hình của một vòng)",
+          "co_goc": [114, 114],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-78": {
+      "doi_tuong": "Ngũ Tổ Tàn Trận: Ngũ Hành Phong Ấn (ring)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-78/T.png",
+          "chu_thich": "Ngũ Tổ Tàn Trận: Ngũ Hành Phong Ấn (ring): VẼ RIÊNG: vành ấn vàng khắc vạch, năm ấn ngũ hành sáng lần lượt, dải tương sinh nối vòng rồi khoá (vẽ nửa cỡ)",
+          "co_goc": [258, 258],
+          "so_khung": 5,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-79": {
+      "doi_tuong": "Ngũ Tổ Tàn Trận: Thần Giáp Ngũ Tổ (buff)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-79/T.png",
+          "chu_thich": "Ngũ Tổ Tàn Trận: Thần Giáp Ngũ Tổ (buff): VẼ RIÊNG: năm mảnh cổ giáp vàng (mũ trụ, hai vai, hai chân) bay vào quanh thân, tia vàng nối các mảnh",
+          "co_goc": [120, 120],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-80": {
+      "doi_tuong": "Tàn Bằng Lão Tổ: Phủ Điểu (charge)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-80/T.png",
+          "chu_thich": "Tàn Bằng Lão Tổ: Phủ Điểu (charge): VẼ RIÊNG: ba móng băng bổ tới trước, hai cánh lông vũ xếp chéo quét sau lưng như chim bằng bổ nhào",
+          "co_goc": [216, 102],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-81": {
+      "doi_tuong": "Tàn Bằng Lão Tổ: Băng Tuyết Vũ (rain)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-81/T.png",
+          "chu_thich": "Tàn Bằng Lão Tổ: Băng Tuyết Vũ (rain): VẼ RIÊNG: một chiếc lông vũ băng xoay rơi cắm thẳng xuống tâm, băng nở tám cánh dưới chân lông (hình của một vòng)",
+          "co_goc": [114, 114],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-82": {
+      "doi_tuong": "Tàn Bằng Lão Tổ: Băng Phong Nhận (line)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-82/T.png",
+          "chu_thich": "Tàn Bằng Lão Tổ: Băng Phong Nhận (line): VẼ RIÊNG: ba luân đao gió băng xoay tít lăn nối nhau dọc đường, hai mép mọc răng băng (vẽ nửa cỡ)",
+          "co_goc": [252, 56],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-83": {
+      "doi_tuong": "Tàn Bằng Lão Tổ: Hàn Vũ Tiễn (line)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-83/T.png",
+          "chu_thich": "Tàn Bằng Lão Tổ: Hàn Vũ Tiễn (line): VẼ RIÊNG: một mũi tên lông vũ khổng lồ bay hết đường, lông nhỏ cắm so le hai bên sau lưng nó (vẽ nửa cỡ)",
+          "co_goc": [284, 38],
+          "so_khung": 7,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-84": {
+      "doi_tuong": "Tàn Bằng Lão Tổ: Yêu Huyết Tái Sinh (heal)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-84/T.png",
+          "chu_thich": "Tàn Bằng Lão Tổ: Yêu Huyết Tái Sinh (heal): VẼ RIÊNG: lông vũ băng khép quanh thân thành quả trứng mờ, mạch yêu huyết đập trên vỏ rồi vỏ bung",
+          "co_goc": [116, 120],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "DA-01": {
       "doi_tuong": "Tảng đá — Lạc Hà Trấn",
       "hien_tai": {

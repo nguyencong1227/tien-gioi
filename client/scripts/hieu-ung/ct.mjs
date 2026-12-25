@@ -12,7 +12,9 @@ import { CT_HUNG_VUONG } from "./ct-hung-vuong.mjs";
 import { CT_HUYET } from "./ct-huyet.mjs";
 import { CT_KHOI_TUONG } from "./ct-khoi-tuong.mjs";
 import { CT_LANG } from "./ct-lang.mjs";
+import { CT_NGU_TO } from "./ct-ngu-to.mjs";
 import { CT_RAN } from "./ct-ran.mjs";
+import { CT_TAN_BANG } from "./ct-tan-bang.mjs";
 import { CT_VAN_KIEM } from "./ct-van-kiem.mjs";
 
 export const CT_RIENG = {
@@ -30,4 +32,6 @@ export const CT_RIENG = {
   ...CT_KHOI_TUONG,
   ...CT_DOAN_THIEN,
   ...CT_VAN_KIEM,
+  ...CT_NGU_TO,
+  ...CT_TAN_BANG,
 };
