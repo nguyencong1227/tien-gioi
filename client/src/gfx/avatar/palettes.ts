@@ -15,8 +15,8 @@ export const SKIN_TONES: readonly Rgb[] = [
   0x7a4e34, // 6 nâu trầm
   0x5a3a28, // 7 mun
   // 8..11 CHỜ DUYỆT (thẻ MDA-01..04, #2830): ngoài `SKIN_TONE_COUNT` nên chưa ai chọn / thấy được; duyệt rồi thì tăng hằng đó ở `shared/`
-  0xf4b5a2, // 8 hồng đào
-  0xcfae78, // 9 ô liu
+  0xf2a4a2, // 8 hồng đào
+  0xc2b07c, // 9 ô liu
   0xcfdde8, // 10 hàn ngọc
   0xb49cc6, // 11 tử yên
 ];

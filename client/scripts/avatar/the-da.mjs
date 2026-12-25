@@ -20,8 +20,8 @@ export const DA_CU = [
 ];
 /** Bốn tông mới, chỉ số = 8 + thứ tự. */
 export const DA_MOI = [
-  { ten: "hồng đào", mau: 0xf4b5a2, ta: "da ửng hồng khoẻ khoắn, ấm hơn tông hồng nhạt" },
-  { ten: "ô liu", mau: 0xcfae78, ta: "da ngả vàng xanh, giữa lúa chín và đồng nhạt" },
+  { ten: "hồng đào", mau: 0xf2a4a2, ta: "da ửng hồng khoẻ khoắn, ấm hơn tông hồng nhạt" },
+  { ten: "ô liu", mau: 0xc2b07c, ta: "da ngả vàng xanh, trầm hơn lúa chín" },
   { ten: "hàn ngọc", mau: 0xcfdde8, ta: "da trắng xanh lạnh như ngọc, hợp người tu băng" },
   { ten: "tử yên", mau: 0xb49cc6, ta: "da tím khói, hợp ma tu, yêu tu" },
 ];
