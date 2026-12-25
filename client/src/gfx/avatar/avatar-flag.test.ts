@@ -2,13 +2,17 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   AVATAR_LAYERS_DEFAULT,
+  avatar8On,
   avatarLayersOn,
+  parseAvatar8,
   parseAvatarLayers,
+  resetAvatar8ForTest,
   resetAvatarLayersForTest,
 } from "./avatar-flag";
 
 afterEach(() => {
   resetAvatarLayersForTest();
+  resetAvatar8ForTest();
   vi.unstubAllGlobals();
 });
 
@@ -98,5 +102,35 @@ describe("avatarLayersOn", () => {
     expect(avatarLayersOn()).toBe(true);
     vi.stubGlobal("location", { search: "?avatar=cu" });
     expect(avatarLayersOn()).toBe(true);
+  });
+});
+
+describe("cờ `?avatar8=1` (tám hướng, #2987): MẶC ĐỊNH TẮT, chỉ đúng `1` mới bật", () => {
+  it.each([
+    ["", false],
+    ["?avatar=lop", false],
+    ["?avatar8=", false],
+    ["?avatar8=0", false],
+    ["?avatar8=true", false],
+    ["?avatar8=1", true],
+    ["?x=1&avatar8=1", true],
+    ["?avatar8=1&avatar8=0", true], // `get` lấy giá trị đầu
+    [null, false],
+    [undefined, false],
+    [1, false],
+  ])("parseAvatar8(%j) = %s", (q, want) => {
+    expect(parseAvatar8(q)).toBe(want);
+  });
+
+  it("avatar8On đọc location.search một lần rồi nhớ; ngoài trình duyệt (không có location) là tắt", () => {
+    resetAvatar8ForTest();
+    expect(avatar8On()).toBe(false);
+    resetAvatar8ForTest();
+    vi.stubGlobal("location", { search: "?avatar8=1" });
+    expect(avatar8On()).toBe(true);
+    vi.stubGlobal("location", { search: "" });
+    expect(avatar8On()).toBe(true); // đã nhớ
+    resetAvatar8ForTest();
+    expect(avatar8On()).toBe(false);
   });
 });

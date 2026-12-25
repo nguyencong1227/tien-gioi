@@ -4,6 +4,7 @@ import { createFxSystem, type FxSystem } from "../gfx/fx/fx";
 import { fxLayerDepth } from "../gfx/fx/fx-depth";
 import { planCastFx } from "../gfx/fx/cast-fx";
 import { spectacleOf } from "../gfx/fx/spectacle";
+import { AuraLayer, flashPlanOf } from "../gfx/fx/aura";
 import { shakeCamera } from "../gfx/fx/shake";
 import { fxTuLam } from "../gfx/fx/fx-variant";
 import { veVetChemGoc, veVetChemTuLam } from "../gfx/fx/vet-chem";
@@ -295,7 +296,7 @@ import { mapHint } from "../map-hint";
 import { ui } from "../ui";
 import { playerLabelText } from "../player-label";
 import { genderOfPlayer, playerLook } from "../gender-pick";
-import { avatarLayersOn } from "../gfx/avatar/avatar-flag";
+import { avatar8On, avatarLayersOn } from "../gfx/avatar/avatar-flag";
 import { isCosShopNpc } from "../cosshop-npc";
 import { isSalonNpc } from "../salon-npc";
 import { AvatarSystem } from "../gfx/avatar/avatar-system";
@@ -320,6 +321,7 @@ import {
   type SpeedTrack,
 } from "../gfx/avatar/avatar-state";
 import { castPoseOf } from "../gfx/avatar/cast-pose";
+import { avatarDirFor, type Dir8 } from "../gfx/avatar/dir8";
 import type { AvatarControllerScene, AvatarUser } from "../gfx/avatar/avatar-controller";
 import { PLAYER_LABEL_Y } from "../gfx/avatar/avatar-offsets";
 import {
@@ -512,6 +514,8 @@ interface Entity {
   avatarUser?: AvatarUser;
   avatarLook?: string;
   avatarShown?: boolean;
+  /** Hướng tám phía lần trước của hình ghép (chỉ khi gói có hàng chéo): chỉ để tính độ trễ ở ranh giới hướng (`avatarDirFor`). */
+  dir8?: Dir8;
   /** Vệt chiêu bám neo của thân ghép theo lớp (#2365 PR 3; chỉ khi cờ `?avatar=lop` bật): ảnh con của `root`, ngay trên `sprite`; dựng lười lần đầu có vệt. */
   fxTrail?: Phaser.GameObjects.Image;
   /** Tư thế niệm chiêu đang diễn ra (#2365 PR 4; chỉ khi cờ `?avatar=lop` bật): đặt ở `castVisuals`, hết ở `castUntil`; `castElement` = hệ của chiêu, để nhuộm vệt. */
@@ -814,6 +818,8 @@ export class WorldScene extends Phaser.Scene {
   /** Hình chiêu vẽ riêng (HU, #2869 L2a): kho tờ + lớp phát sprite; chiêu chưa có tờ vẫn chỉ phát hạt */
   private huTex!: HuTextures;
   private hu!: HuLayer;
+  /** Quầng chân + vành của thang hào nhoáng (#2842 lát 3a). */
+  private auras!: AuraLayer;
   /** Dấu hiệu trạng thái TR-01..07 bám thân quái (#2987 lát 2): kho tờ + lớp vẽ; bậc Thấp / tờ chưa nạp giữ chấm cũ */
   private trTex!: TrTextures;
   private trLayer!: TrLayer;
@@ -869,6 +875,8 @@ export class WorldScene extends Phaser.Scene {
   private groundSeq = 0;
   /** Kỳ cảnh (đảo bay... mục 104.3; `?kycanh=1` tới khi được duyệt); công khai cho script chụp. */
   kyCanh?: KyCanhLayer;
+  /** Đồ trấn (#2943) của vùng đã có kỳ cảnh: tờ riêng `<vùng>-tran`. */
+  doTran?: KyCanhLayer;
   /** Sinh vật nền (#2901, `?sinhvat=0` để tắt): tự tải, tự dựng lại khi đổi bản đồ. */
   critters = new CritterHost(window.location.search);
   /** Hạt thời tiết tự làm + mưa (#2901, `?thoitiet=0` về hình cũ, `mua` xem mưa). */
@@ -1059,6 +1067,7 @@ export class WorldScene extends Phaser.Scene {
         scene: this as unknown as AvatarControllerScene,
         tier: getQuality().tier,
         store: sharedLayerStore(), // dùng chung kho ảnh với màn tạo nhân vật: gói hình chỉ giải mã một lần cho cả phiên
+        v2: avatar8On() ? {} : undefined, // `?avatar8=1`: gói tám hướng cho ngoại hình đủ tờ (mặc định tắt)
       });
     // `?fx=goc` (mục 94.4): quay về hiệu ứng cũ thì KHÔNG dựng kho vệt (không tải, không vẽ); hình nhân vật theo lớp vẫn giữ
     if (this.avatar && fxTuLam())
@@ -1131,6 +1140,10 @@ export class WorldScene extends Phaser.Scene {
       reduced: () => getQuality().reducedMotion,
       alive: (key) => this.textures.exists(key),
     });
+    this.auras = new AuraLayer(this, {
+      tier: () => getQuality().tier,
+      anchor: (by, mine) => this.persistAnchor(by, mine),
+    });
     ensureShadowTexture(this);
     this.weatherPaused =
       typeof window !== "undefined" && !weatherEnabledByUrl(window.location.search);
@@ -1145,6 +1158,7 @@ export class WorldScene extends Phaser.Scene {
       this.syncMonFxTier();
       this.ground?.setHalf(groundHalf(getQuality().tier));
       this.syncKyCanh();
+      this.syncDoTran();
       // Đổi bậc lúc đang chơi: gỡ tờ TR dư theo trần mới (về Thấp thì gỡ hết, chấm cũ quay lại). `TrLayer.sync` ở bậc Thấp trả về sớm nên không tới `get()` để tự gỡ (A, review #3066)
       this.trTex?.syncTier();
     });
@@ -1598,6 +1612,8 @@ export class WorldScene extends Phaser.Scene {
     this.ground = undefined;
     this.kyCanh?.destroy();
     this.kyCanh = undefined;
+    this.doTran?.destroy();
+    this.doTran = undefined;
     for (const l of this.visualLayers) l.destroy();
     for (const t of this.visualTilemaps) t.destroy();
     for (const tr of this.visualTrees) tr.destroy();
@@ -1796,6 +1812,7 @@ export class WorldScene extends Phaser.Scene {
     this.paintSkyIsland(false);
     this.startGround(mapArtId(id), id);
     this.startKyCanh(id);
+    this.syncDoTran();
     this.buildOccluders();
     this.startScenery();
     return true;
@@ -1859,6 +1876,28 @@ export class WorldScene extends Phaser.Scene {
         if (!l) return;
         this.redrawSkyIsland(); // ảnh đảo đã hiện: ô đảo dưới nó vẽ thành nước (đảo bay #2989)
         this.tiaCayKyCanh();
+      })
+      .catch(() => {});
+  }
+
+  /** Dựng / gỡ đồ trấn theo công tắc và bậc đồ hoạ; chỉ là hình, không dính tới đảo bay hay tỉa cây. */
+  private syncDoTran() {
+    const to = `${this.map.def.id}-tran`;
+    const muon = () =>
+      this.visualLayers.length > 0 && kyCanhWanted(window.location.search, to, getQuality().tier);
+    if (!muon()) {
+      this.doTran?.destroy();
+      this.doTran = undefined;
+      return;
+    }
+    if (this.doTran) return;
+    const seq = this.groundSeq;
+    const con = () => seq === this.groundSeq && this.sys.isActive() && !this.doTran && muon();
+    void import("../gfx/ky-canh/ky-canh-layer")
+      .then(({ taiKyCanh }) => taiKyCanh(this, to, con))
+      .then((l) => {
+        if (con()) this.doTran = l ?? undefined;
+        else l?.destroy();
       })
       .catch(() => {});
   }
@@ -4374,6 +4413,7 @@ export class WorldScene extends Phaser.Scene {
     this.ground?.stepWaves(this.time.now, wavesWanted(window.location.search, getQuality()));
     this.dungeonGate?.step(this.predX, this.predY, this.time.now, getQuality().reducedMotion);
     this.kyCanh?.step(this.time.now, getQuality().reducedMotion);
+    this.doTran?.step(this.time.now, getQuality().reducedMotion);
     this.critters.step(
       this,
       this.map,
@@ -5175,11 +5215,20 @@ export class WorldScene extends Phaser.Scene {
         meditating: ext?.meditating === true,
         running: tr.running,
       });
+      // Tám phía khi gói có hàng chéo (không phải đòn); bốn phía như cũ khi không (gói bản 1: hành vi KHÔNG đổi)
+      const av = avatarDirFor(
+        angle,
+        dir,
+        avState === "slash" || avState.startsWith("cast_"),
+        this.avatar.diagonals(e.avatarLook),
+        e.dir8,
+      );
+      e.dir8 = av.dir8;
       const f = this.avatar.frame(
         (e.avatarUser ??= {}),
         e.avatarLook,
         avState,
-        dir,
+        av.dir,
         e.avatarShown === true,
         this.time.now,
         -(e.distMe ?? 0),
@@ -6238,6 +6287,7 @@ export class WorldScene extends Phaser.Scene {
     this.windups.update(now);
     this.persists.update(now);
     this.hu.update(now);
+    this.auras.update(now);
 
     // 1. Vệt chém (180ms)
     for (let i = this.activeSlashes.length - 1; i >= 0; i--) {
@@ -6602,8 +6652,8 @@ export class WorldScene extends Phaser.Scene {
       mine,
       now: this.time.now,
     });
-    // Thang hào nhoáng (#2842 lát 2): cỡ hạt theo cảnh giới học của chiêu + tầng `lv` của tin (thiếu / hỏng = 1), rung màn (chỉ của mình, bậc 4 trở lên). Chưa áp trần hạt
-    // (`hat`) và các lớp hình: lát sau (hạt hiện có nhiều hơn bảng gốc nên cần A chốt cách áp)
+    // Thang hào nhoáng (#2842): cỡ hạt theo cảnh giới học của chiêu + tầng `lv` của tin (thiếu / hỏng = 1), rung màn (chỉ của mình, bậc 4 trở lên), quầng chân + vành.
+    // Trần `hat` chỉ dành cho lớp mới có hạt (dư ảnh, trận, chớp, đáp đòn: lát sau)
     const q = getQuality();
     const spec = spectacleOf(def, lv, {
       tier: q.tier,
@@ -6613,6 +6663,16 @@ export class WorldScene extends Phaser.Scene {
       mine,
     });
     if (spec.rung) shakeCamera(this.cameras.main, spec.rung.ms, spec.rung.bien);
+    this.auras.play({
+      spec,
+      element: def.element,
+      by,
+      mine,
+      reducedMotion: q.reducedMotion,
+      now: this.time.now,
+    });
+    const flash = spec.chop ? flashPlanOf(def, x, y, angle, range, spec.co) : null;
+    if (flash) this.auras.flash(flash, def.element, this.time.now);
     return this.playFxPoints(
       planCastFx({
         skill: def,

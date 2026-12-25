@@ -683,7 +683,7 @@ export function mapOnlyBytes(assetsDir) {
   };
   const ky = path.join(assetsDir, "ky-canh");
   for (const f of fs.existsSync(ky) ? fs.readdirSync(ky) : [])
-    if (f.endsWith(".png")) add(f.slice(0, -4), 0, size(path.join(ky, f)));
+    if (f.endsWith(".png")) add(f.slice(0, -4).replace(/-tran$/, ""), 0, size(path.join(ky, f)));
   const gate = path.join(assetsDir, "cua", "vt-07.png");
   if (fs.existsSync(gate)) add(GATE.map, (size(gate) * GATE.lowFrames) / GATE.frames, size(gate));
   if (fs.existsSync(path.join(assetsDir, "mon-fx")))

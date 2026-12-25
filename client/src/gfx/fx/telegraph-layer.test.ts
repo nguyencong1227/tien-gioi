@@ -231,7 +231,7 @@ describe("TelegraphLayer: vùng báo trước", () => {
     layer.update(400);
     expect(made[0].calls).toEqual(["fillCircle", "strokeCircle"]);
     expect(made[1].calls).toEqual(["fillPoints:14", "strokePoints:14"]); // tâm + 13 điểm cung
-    expect(made[2].calls).toEqual(["fillPoints:4", "strokePoints:4"]);
+    expect(made[2].calls).toEqual(["fillPoints:14", "strokePoints:14"]); // hai nửa cung đầu tròn (#3035)
   });
 
   it("circle lúc đáp (ms, ms + WARN_FADE_MS): thêm chớp phủ vòng + vòng sóng hai lớp nở ra ngoài r; trước lúc đáp thì chưa có", () => {
@@ -273,7 +273,7 @@ describe("TelegraphLayer: vùng báo trước", () => {
     layer.warn(warn({ shape: "line", angle: 0, w: 30, ms: 800 }), 0);
     layer.update(800 + 40);
     expect(made[0].calls).toEqual(["fillPoints:14", "strokePoints:14"]);
-    expect(made[1].calls).toEqual(["fillPoints:4", "strokePoints:4"]);
+    expect(made[1].calls).toEqual(["fillPoints:14", "strokePoints:14"]);
   });
 
   it("sóng xung kích dùng CHUNG Graphics của vùng báo (không tạo thêm đối tượng, không đổi số vùng đang sống)", () => {

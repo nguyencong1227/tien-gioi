@@ -52,7 +52,9 @@ describe("mẫu hài làm lại", () => {
     moi((nhan, { chan, ho }) => {
       const y = chan.flat().map((q) => q[1]);
       expect(Math.max(...y), nhan).toBe(dat);
-      expect(Math.min(...y), `${nhan}: chỉ thấy phần bàn chân`).toBeGreaterThanOrEqual(dat - 4);
+      expect(Math.min(...y), `${nhan}: chỉ thấy phần bàn chân`).toBeGreaterThanOrEqual(
+        dat - M.GAU_MAU - 1,
+      );
       expect(ho, `${nhan}: ống chân hở`).toBe(0);
     });
   });
@@ -63,6 +65,16 @@ describe("mẫu hài làm lại", () => {
       const giua = chan.map((c) => c.reduce((t, q) => t + q[0], 0) / c.length);
       for (const c of chan) expect(c.length, nhan).toBeGreaterThanOrEqual(4);
       expect(Math.abs(giua[0]! - giua[1]!), nhan).toBeGreaterThanOrEqual(3);
+    });
+  });
+
+  it("chân trụ thấy đủ bốn hàng bàn chân dưới gấu áo (không còn vệt mỏng hai ba điểm)", () => {
+    moi((nhan, { chan }) => {
+      const cao = chan.map((c) => {
+        const y = c.map((q) => q[1]);
+        return Math.max(...y) === dat ? dat - Math.min(...y) + 1 : 0;
+      });
+      expect(Math.max(...cao), nhan).toBeGreaterThanOrEqual(4);
     });
   });
 

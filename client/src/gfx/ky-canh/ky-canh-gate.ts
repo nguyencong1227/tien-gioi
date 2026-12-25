@@ -1,15 +1,29 @@
 /** Cổng của kỳ cảnh (mục 104.3, #2964): phần DUY NHẤT nằm trong gói cảnh; lớp vẽ là chunk nạp lười. */
 import type { Tier } from "../quality";
 
-/** Bản đồ đã có kỳ cảnh. */
+/** Tờ kỳ cảnh đã có: id bản đồ, hoặc `<id>-tran` = đồ trong trấn (#2943) của vùng đã có kỳ cảnh, duyệt và bật riêng. */
 export const KY_CANH_MAPS: readonly string[] = [
+  "am_suong",
+  "hac_phong",
+  "han_van",
+  "ho_lam_hai",
   "kiem_trach",
+  "kiem_trach-tran",
   "lac_ha",
   "lang_hoang",
+  "lang_hoang-tran",
+  "liet_ho_hoang",
+  "linh_vien_son",
+  "ma_xa_hoang",
   "thien_mon_ha",
+  "thien_mon_ha-tran",
   "trieu_khu",
+  "trieu_khu-tran",
   "u_hon_dien",
+  "u_hon_dien-tran",
+  "u_hung_linh",
   "uy_van",
+  "uy_van-tran",
 ];
 /** Bản đồ người dùng ĐÃ DUYỆT kỳ cảnh: vẽ cho mọi người chơi. */
 export const KY_CANH_APPROVED: readonly string[] = [
