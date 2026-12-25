@@ -5,27 +5,13 @@
 import type Phaser from "phaser";
 import type { GameMap } from "@tien-gioi/shared";
 import { GROUND_CHUNK, GroundPainter, type GroundJob } from "./ground-paint";
-import { GROUND_PALETTES, type GroundPalette } from "./ground-palette";
+import type { GroundPalette } from "./ground-palette";
 
 /** Độ sâu: trên lớp ô nền (-10), dưới lớp trang trí (-9). */
 export const GROUND_DEPTH = -9.95;
 /** Ngân sách mỗi khung khi mọi mảnh trong khung nhìn đã có (chỉ vẽ trước vành ngoài) / khi còn thiếu mảnh đang nhìn thấy. */
 export const GROUND_BUDGET_MS = 2;
 export const GROUND_BUDGET_URGENT_MS = 8;
-
-/** Bản đồ người dùng ĐÃ DUYỆT nền tự nhiên: đường người chơi vẽ nền này. Duyệt bản đồ nào thì thêm id vào đây. */
-export const GROUND_APPROVED_MAPS: readonly string[] = [];
-
-/** Bảng màu nền tự nhiên của vùng nếu được vẽ: `?diahinh=1` xem mọi vùng đã làm, `?diahinh=0` tắt, còn lại chỉ vùng đã duyệt. */
-export function groundPaletteFor(search: string, artId: string): GroundPalette | null {
-  const pal = Object.prototype.hasOwnProperty.call(GROUND_PALETTES, artId)
-    ? GROUND_PALETTES[artId]!
-    : null;
-  if (!pal) return null;
-  const v = new URLSearchParams(search).get("diahinh");
-  if (v === "0") return null;
-  return v === "1" || GROUND_APPROVED_MAPS.includes(artId) ? pal : null;
-}
 
 export interface ChunkRef {
   cx: number;

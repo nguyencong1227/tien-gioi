@@ -141,7 +141,8 @@ import {
   privateTilesetUrl,
   tilesetKeyFor,
 } from "../gfx/private-tileset";
-import { GroundLayer, groundPaletteFor } from "../gfx/ground/ground-layer";
+import { groundWanted } from "../gfx/ground/ground-gate";
+import type { GroundLayer } from "../gfx/ground/ground-layer";
 import { arenaSceneryCatalog, buildsVisualInPlace, visualFromTiles } from "../gfx/arena-visual";
 import { planTileTint, styleIdFor, styleKeyOf, styleOf } from "../gfx/map-style";
 import { lairLabel, townSubLabel } from "../gfx/map-labels";
@@ -808,6 +809,8 @@ export class WorldScene extends Phaser.Scene {
   private visualTilemaps: Phaser.Tilemaps.Tilemap[] = [];
   /** Nền tự nhiên (mục 100, `?diahinh=1` tới khi được duyệt): các mảnh vẽ bằng mã phủ trên lớp ô nền; công khai cho script chụp. */
   ground?: GroundLayer;
+  /** Chống đua: chunk nền về sau khi đã gỡ / đổi bản đồ thì bị bỏ. */
+  private groundSeq = 0;
   /** Cây nguyên khối của lớp hình Tiled (mục 73): mỗi ô thân cây là một sprite neo ở gốc, xếp lớp theo y */
   private visualTrees: Phaser.GameObjects.Image[] = [];
   /** Hình vật đặt tay (`MapDef.props`, #2663): sống tới khi đổi bản đồ, không dựng lại cùng nền. */
@@ -1474,6 +1477,7 @@ export class WorldScene extends Phaser.Scene {
 
   /** Huỷ ba lớp hình Tiled (nếu có). */
   private destroyTiledVisual() {
+    this.groundSeq++;
     this.ground?.destroy();
     this.ground = undefined;
     for (const l of this.visualLayers) l.destroy();
@@ -1671,12 +1675,22 @@ export class WorldScene extends Phaser.Scene {
           .setDepth(s.y),
       );
     }
-    const groundPal = groundPaletteFor(window.location.search, mapArtId(id));
-    if (groundPal)
-      this.ground = new GroundLayer(this, this.map, groundPal, getQuality().tier === "low");
+    this.startGround(mapArtId(id));
     this.buildOccluders();
     this.startScenery();
     return true;
+  }
+
+  /** Nền tự nhiên (mục 100): tải chunk vẽ nền khi vùng này dùng, rồi dựng lớp mảnh. Tải lỗi / vùng chưa có bảng màu thì giữ lớp ô nền như cũ. */
+  private startGround(artId: string) {
+    if (!groundWanted(window.location.search, artId)) return;
+    const seq = ++this.groundSeq;
+    void import("../gfx/ground/ground-pack")
+      .then(({ createGround }) => {
+        if (seq !== this.groundSeq || !this.sys.isActive()) return;
+        this.ground = createGround(this, this.map, artId, getQuality().tier === "low") ?? undefined;
+      })
+      .catch(() => {});
   }
 
   /**
