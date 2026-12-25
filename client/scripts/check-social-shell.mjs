@@ -36,6 +36,16 @@ import { launchChrome } from "./chrome-launch.mjs";
 import { waitUntilTrue } from "./chrome-wait.mjs";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+/**
+ * Chờ nút "Tải lại" của một bảng HIỆN. Bộ hẹn giờ ~6 s nằm TRONG TRANG; `sleep(6300)` cố định lệch khi runner tải nặng (nightly 25/12: ca Thành tựu đỏ "nút Tải lại (0 px)",
+ * trạng thái vẫn là "Đang tải…" vì bộ hẹn giờ của trang chưa kịp nổ), nên chờ THEO ĐIỀU KIỆN. Hạn trên 25 s (bộ hẹn giờ hỏng / quá chậm vẫn ĐỎ); trả số ms đã chờ
+ * để ca kiểm giữ cận dưới (nút không được hiện sớm hơn ~6 s kể từ lúc mở tab).
+ */
+async function waitRetryShown(getState, hiddenOf) {
+  const t0 = Date.now();
+  await waitUntilTrue(async () => !hiddenOf(await getState()), 25000, 150);
+  return Date.now() - t0;
+}
 const __filename = fileURLToPath(import.meta.url);
 const REPO = path.resolve(path.dirname(__filename), "../..");
 const DIST = path.join(REPO, "client/dist");
@@ -434,10 +444,13 @@ async function main() {
         k.status === "Đang tải bảng Thách đấu…" && !k.statusHidden && k.wrapHidden && k.retryHidden,
         `chưa có bảng: "${k.status}", bảng ẩn, chưa có nút Tải lại`,
       );
-      await sleep(6300);
+      const kWaited = await waitRetryShown(rank, (x) => x.retryHidden);
       k = await rank();
       check(
-        !k.retryHidden && k.retryH >= 44 - 0.5 && k.status.startsWith("Chưa nhận được bảng"),
+        !k.retryHidden &&
+          kWaited >= 4500 &&
+          k.retryH >= 44 - 0.5 &&
+          k.status.startsWith("Chưa nhận được bảng"),
         `máy chủ im quá 6 s: nút "Tải lại bảng" hiện (${Math.round(k.retryH)} px), chữ "${k.status}"`,
       );
 
@@ -628,10 +641,13 @@ async function main() {
         w.tab.status === "Đang tải sự kiện…" && w.tab.retryHidden,
         `tab Sự kiện chưa có tin: "${w.tab.status}"`,
       );
-      await sleep(6300);
+      const wWaited = await waitRetryShown(wb, (x) => x.tab.retryHidden);
       w = await wb();
       check(
-        !w.tab.retryHidden && w.tab.retryH >= 44 - 0.5 && w.tab.status.startsWith("Chưa nhận được"),
+        !w.tab.retryHidden &&
+          wWaited >= 4500 &&
+          w.tab.retryH >= 44 - 0.5 &&
+          w.tab.status.startsWith("Chưa nhận được"),
         `máy chủ im quá 6 s: nút Tải lại (${Math.round(w.tab.retryH)} px), "${w.tab.status}"`,
       );
       check(w.hidden, "chưa có tin: banner ẩn");
@@ -905,10 +921,13 @@ async function main() {
         a.sent.some((x) => x.startsWith("achievementsGet:")),
         "mở tab: gửi achievementsGet",
       );
-      await sleep(6300);
+      const aWaited = await waitRetryShown(ach, (x) => x.retryHidden);
       a = await ach();
       check(
-        !a.retryHidden && a.retryH >= 44 - 0.5 && a.status.startsWith("Chưa nhận được sổ"),
+        !a.retryHidden &&
+          aWaited >= 4500 &&
+          a.retryH >= 44 - 0.5 &&
+          a.status.startsWith("Chưa nhận được sổ"),
         `máy chủ im quá 6 s: nút Tải lại (${Math.round(a.retryH)} px), "${a.status}"`,
       );
       await evalJs(`window.__sent.length = 0; document.getElementById("ach-retry").click(); 1`);
