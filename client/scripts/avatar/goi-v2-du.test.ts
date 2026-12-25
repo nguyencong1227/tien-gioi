@@ -2,6 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { COSMETICS } from "../../../shared/src/cosmetics";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
 import * as V from "./goi-v2.mjs";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
@@ -87,14 +88,25 @@ describe("gói phiên bản 2 đủ mọi món", () => {
 
   it("lô 1 + 2 là bộ mặc định và ô đầu cơ bản; mọi tệp thuộc đúng một lô", () => {
     const cua = (n: number) => ds.filter((f) => D.loCua(f) === n);
-    expect([1, 2, 3, 4].reduce((a, n) => a + cua(n).length, 0)).toBe(ds.length);
+    expect([1, 2, 3, 4, 5].reduce((a, n) => a + cua(n).length, 0)).toBe(ds.length);
     // thân 2, hài 2, sáu y phục theo bậc x 2 giới, tóc 2 tờ, mặt, kiếm
     expect(cua(1).length).toBe(2 + 2 + 12 + 2 + 1 + 1);
     expect(cua(1)).toEqual(expect.arrayContaining(["body-nu.png", "outfit-tien_bao-nam.png", "hair-1-back.png", "weapon-1.png"])); // prettier-ignore
     expect(cua(2).filter((f) => f.startsWith("hair")).length).toBe(7 * 2);
-    expect(D.loCua("hair-12-back.png")).toBe(4);
-    expect(D.loCua("outfit-7-nu.png")).toBe(3);
-    expect(D.loCua("boots-3-nam.png")).toBe(3);
+  });
+
+  it("lô 3 là đúng những món mặc được (trang bị + ngoại trang có trong COSMETICS); món chưa bán ra sau", () => {
+    const lop = (s: string) => (s === "weaponSkin" ? "weapon" : s);
+    const ban = new Set(COSMETICS.map((c) => `${lop(c.slot)}-${c.code}`));
+    expect(ban.size).toBe(COSMETICS.length);
+    for (const f of ds) {
+      const ten = f.replace(/\.png$/, "").replace(/-(nam|nu|back|front)$/, "");
+      const mac = /^body$|-[a-z_]+$|-1$/.test(ten) || ban.has(ten);
+      if (mac) expect(D.loCua(f), f).toBeLessThanOrEqual(3);
+      else if (D.loCua(f) !== 2) expect(D.loCua(f), f).toBe(ten.startsWith("outfit-") ? 4 : 5);
+    }
+    expect(D.loCua("outfit-bao_hao_quang-nu.png")).toBe(3);
+    expect(D.loCua("weapon-lang_nha_kiem.png")).toBe(3);
   });
 
   it("bảng kê chỉ nhận món đủ MỌI tờ: thiếu một giới, một nhóm hay một nửa tóc là loại", () => {

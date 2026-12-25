@@ -320,6 +320,7 @@ import {
   type SpeedTrack,
 } from "../gfx/avatar/avatar-state";
 import { castPoseOf } from "../gfx/avatar/cast-pose";
+import { avatarDirFor, type Dir8 } from "../gfx/avatar/dir8";
 import type { AvatarControllerScene, AvatarUser } from "../gfx/avatar/avatar-controller";
 import { PLAYER_LABEL_Y } from "../gfx/avatar/avatar-offsets";
 import {
@@ -512,6 +513,8 @@ interface Entity {
   avatarUser?: AvatarUser;
   avatarLook?: string;
   avatarShown?: boolean;
+  /** Hướng tám phía lần trước của hình ghép (chỉ khi gói có hàng chéo): chỉ để tính độ trễ ở ranh giới hướng (`avatarDirFor`). */
+  dir8?: Dir8;
   /** Vệt chiêu bám neo của thân ghép theo lớp (#2365 PR 3; chỉ khi cờ `?avatar=lop` bật): ảnh con của `root`, ngay trên `sprite`; dựng lười lần đầu có vệt. */
   fxTrail?: Phaser.GameObjects.Image;
   /** Tư thế niệm chiêu đang diễn ra (#2365 PR 4; chỉ khi cờ `?avatar=lop` bật): đặt ở `castVisuals`, hết ở `castUntil`; `castElement` = hệ của chiêu, để nhuộm vệt. */
@@ -5175,11 +5178,20 @@ export class WorldScene extends Phaser.Scene {
         meditating: ext?.meditating === true,
         running: tr.running,
       });
+      // Tám phía khi gói có hàng chéo (không phải đòn); bốn phía như cũ khi không (gói bản 1: hành vi KHÔNG đổi)
+      const av = avatarDirFor(
+        angle,
+        dir,
+        avState === "slash" || avState.startsWith("cast_"),
+        this.avatar.diagonals(),
+        e.dir8,
+      );
+      e.dir8 = av.dir8;
       const f = this.avatar.frame(
         (e.avatarUser ??= {}),
         e.avatarLook,
         avState,
-        dir,
+        av.dir,
         e.avatarShown === true,
         this.time.now,
         -(e.distMe ?? 0),

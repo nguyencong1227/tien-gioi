@@ -1,0 +1,325 @@
+// Trấn Lạc Hà sống động (#2943): cột đèn lồng, cờ phướn, đỉnh hương, lò rèn, lò đan, sạp hàng. Vẽ ở nửa cỡ (1 điểm = 2 px trong game); khung cuối nối liền khung đầu. Bố cục ở `bo-cuc-lac-ha.ts`.
+import { Tranh, bam, tron } from "../canh-quan/net.mjs";
+import { hop, vien } from "./net-chung.mjs";
+
+const GO = [0x3a2018, 0x5c3524, 0x855034, 0xad7446, 0xd3a068];
+const DA = [0x3c4048, 0x5a6068, 0x7f868c, 0xa6acac, 0xced0c8];
+const DO = [0x5e1520, 0x962430, 0xcb3b3a, 0xf0705a];
+const LAM = [0x1c3a52, 0x2c5f7c, 0x4a90a8, 0x8cc8cc];
+const DONG = [0x4a3418, 0x7c5a24, 0xb48a38, 0xe4c468, 0xfff0b0];
+const LUA = [0xb0301c, 0xec6a24, 0xffb23c, 0xfff0a8];
+const KHOI = 0xe8ebe6;
+const MUC = 0x231820;
+const TAU = Math.PI * 2;
+const N = 8;
+const kep = (v, n) => Math.max(0, Math.min(n, Math.round(v)));
+
+/** Khối tròn đứng (trụ, chum): sáng từ trái. */
+const tru = (t, cx, y0, y1, nua, R) =>
+  hop(t, Math.ceil(cx - nua(y0)) - 9, y0, Math.floor(cx + nua(y0)) + 9, y1, (x, y) => {
+    const u = (x + 0.5 - cx) / nua(y);
+    return Math.abs(u) <= 1
+      ? R[kep((1 - u) * 0.5 * (R.length - 1) + (Math.abs(u + 0.45) < 0.15 ? 0.6 : 0), R.length - 1)]
+      : null;
+  });
+/** `hop` không bỏ điểm trống: bọc lại để hàm màu trả `null` là chừa. */
+function bao(t) {
+  const px = t.px.bind(t);
+  t.px = (x, y, c, a) => c != null && px(x, y, c, a);
+  return t;
+}
+const to = (w, h) => bao(new Tranh(w, h));
+
+/** Khói / hơi: ba cuộn bay lên, to dần rồi tan; khép vòng sau `N` khung. */
+function khoi(t, cx, y0, cao, k, mau = KHOI, dam = 1) {
+  for (let i = 0; i < 3; i++) {
+    const v = (k / N + i / 3) % 1;
+    const x = cx + Math.sin(v * 5 + i) * (1 + v * 3);
+    const y = y0 - v * cao;
+    const r = 1.6 + v * 3;
+    for (let b = -5; b <= 5; b++)
+      for (let a = -5; a <= 5; a++)
+        if (Math.hypot(a, b * 1.15) < r && t.s.inside(Math.round(x + a), Math.round(y + b)))
+          t.phu(x + a, y + b, mau, (1 - v) * 0.5 * dam * (a + b < 0 ? 1 : 0.75));
+  }
+}
+
+/** Cột gỗ chân đá, đòn ngang treo một đèn lồng đung đưa. */
+function denLong(k) {
+  const t = to(34, 62);
+  hop(t, 6, 56, 14, 59, (x, y) => DA[y === 56 ? 4 : x < 9 ? 3 : 1]);
+  hop(t, 9, 8, 11, 56, (x) => GO[x === 9 ? 3 : x === 10 ? 2 : 1]);
+  hop(t, 6, 10, 27, 11, (x, y) => GO[y === 10 ? 4 : 2]);
+  t.net(
+    [
+      [12, 18],
+      [18, 12],
+    ],
+    GO[1],
+  );
+  // mái che nhỏ
+  for (let i = 0; i < 4; i++)
+    hop(t, 7 - i, 5 + i, 13 + i, 5 + i, LAM[i === 0 ? 3 : i === 3 ? 0 : 1]);
+  const g = Math.sin((k / N) * TAU) * 0.16;
+  const at = (x, y) => [
+    25 + x * Math.cos(g) - y * Math.sin(g),
+    12 + y * Math.cos(g) + x * Math.sin(g),
+  ];
+  for (let y = 0; y < 27; y += 0.5)
+    for (let x = -7; x <= 7; x += 0.5) {
+      let c = null;
+      const u = x / (6.4 * Math.sqrt(Math.max(0, 1 - ((y - 11) / 8.4) ** 2)) || 1);
+      if (y < 4 && Math.abs(x) < 0.5) c = GO[1];
+      else if ((Math.abs(y - 3.5) < 1 || Math.abs(y - 18.5) < 1) && Math.abs(x) < 3)
+        c = DONG[y < 10 ? 3 : 2];
+      else if (y > 4 && y < 18 && Math.abs(u) < 1) {
+        const s = 1 - Math.hypot(x / 6, (y - 12) / 7);
+        c =
+          Math.abs((Math.abs(u) * 2.4) % 1) < 0.16
+            ? DO[1]
+            : s > 0.62
+              ? LUA[3]
+              : s > 0.38
+                ? LUA[2]
+                : DO[u < 0.1 ? 3 : 2];
+      } else if (y >= 19 && Math.abs(x) < 1.2) c = DO[Math.floor(y) % 3 ? 2 : 1];
+      if (c !== null) t.px(...at(x, y), c);
+    }
+  return vien(t, MUC);
+}
+
+/** Cờ phướn dọc bay nhẹ: vân nước (dấu hiệu của Lạc Hà), không có chữ. */
+function coPhuon(k) {
+  const t = to(30, 74);
+  hop(t, 3, 68, 9, 71, (x, y) => DA[y === 68 ? 4 : 2]);
+  hop(t, 5, 4, 6, 68, (x) => GO[x === 5 ? 3 : 1]);
+  t.khoi([[5.5, 3, 2.4]], (x, y, s) => DONG[kep(1 + s * 3, 4)], { day: 2 });
+  hop(t, 5, 8, 21, 8, GO[3]);
+  for (let y = 0; y < 44; y++) {
+    const bien = (y / 44) ** 1.4;
+    const lech = Math.sin((k / N) * TAU - y * 0.16) * 3.2 * bien + bien * 2;
+    for (let x = 0; x < 13; x++) {
+      if (y > 36 && Math.abs(x - 6) < (y - 36) * 0.75) continue; // đuôi cờ xẻ
+      const nep = Math.cos((k / N) * TAU - y * 0.16 + x * 0.12);
+      const mep = x === 0 || x === 12 || y < 2;
+      const song =
+        [12, 19, 26].some((o) => Math.abs(y - o - Math.sin(x * 0.9) * 1.6) < 0.8) &&
+        x > 1 &&
+        x < 11;
+      t.px(
+        8 + x + lech,
+        9 + y,
+        mep ? DONG[nep > 0 ? 3 : 2] : song ? 0xeaf6ee : LAM[nep > 0.45 ? 2 : nep > -0.5 ? 1 : 0],
+      );
+    }
+  }
+  return vien(t, MUC);
+}
+
+/** Đỉnh hương ba chân: ba nén hương cháy đỏ, khói mảnh. */
+function dinhHuong(k) {
+  const t = to(34, 56);
+  hop(t, 4, 49, 29, 53, (x, y) => DA[y === 49 ? 4 : x < 14 ? 3 : 2]);
+  for (const x of [9, 16, 23]) hop(t, x, 43, x + 2, 49, (a) => DONG[a === x ? 3 : 1]);
+  tru(t, 17, 32, 44, (y) => 11 - ((y - 36) / 8) ** 2 * 3, DONG.slice(0, 4));
+  hop(t, 4, 30, 29, 32, (x, y) => DONG[y === 30 ? 4 : x < 14 ? 3 : 1]);
+  for (const x of [4, 27]) hop(t, x, 25, x + 2, 30, (a, y) => DONG[y === 25 ? 4 : a === x ? 3 : 1]);
+  for (let x = 9; x < 26; x++) if ((x >> 1) % 2) t.px(x, 38 + (x % 4 === 3 ? 1 : 0), DONG[4]);
+  for (const [x, h] of [
+    [12, 21],
+    [17, 18],
+    [22, 21],
+  ]) {
+    hop(t, x, h, x, 30, GO[3]);
+    t.px(x, h, LUA[(k + x) % 3 ? 1 : 2]);
+  }
+  vien(t, MUC);
+  khoi(t, 17, 17, 15, k, KHOI, 0.8);
+  return t;
+}
+
+/** Lò rèn: lò đá có ống khói, miệng lò rực theo nhịp, đe và búa phía trước, tàn lửa bay. */
+function loRen(k) {
+  const t = to(58, 72);
+  const n = 0.5 + 0.5 * Math.sin((k / N) * TAU);
+  const gach = (x, y) => {
+    const h = Math.floor(y / 5);
+    const o = x + (h % 2) * 4;
+    return DA[
+      kep(
+        (y % 5 === 4 || o % 8 === 7 ? 0.6 : 2.6) +
+          (x < 24 ? 0.7 : x > 38 ? -0.8 : 0) +
+          (bam(o >> 3, h, 3) - 0.5) * 1.2,
+        4,
+      )
+    ];
+  };
+  hop(t, 26, 16, 37, 32, gach); // ống khói
+  hop(t, 24, 14, 39, 16, (x, y) => DA[y === 14 ? 4 : 1]);
+  for (let y = 30; y < 64; y++) {
+    const nua = 19 - Math.max(0, 38 - y) * 0.9;
+    hop(t, Math.round(32 - nua), y, Math.round(32 + nua) - 1, y, gach);
+  }
+  // miệng lò
+  for (let y = 42; y < 62; y++)
+    for (let x = 22; x < 42; x++) {
+      const u = Math.abs(x + 0.5 - 32) / 9;
+      if (u > 1.12 || y < 51 - Math.sqrt(Math.max(0, 1.25 - u * u)) * 8) continue;
+      const s =
+        (y - 42) / 20 + (bam(x >> 1, (y + k * 3) >> 1, 7) - 0.5) * 0.5 - u * 0.35 + n * 0.15;
+      t.px(
+        x,
+        y,
+        u > 0.95 || y < 52 - Math.sqrt(Math.max(0, 1 - u * u)) * 8
+          ? DA[0]
+          : s > 0.75
+            ? LUA[3]
+            : s > 0.5
+              ? LUA[2]
+              : s > 0.22
+                ? LUA[1]
+                : LUA[0],
+      );
+    }
+  // đe trên khúc gỗ, thanh sắt nung
+  hop(t, 5, 59, 14, 67, (x, y) => GO[y === 59 ? 4 : x < 8 ? 3 : x < 12 ? 2 : 1]);
+  hop(t, 2, 52, 17, 55, (x, y) => DA[y === 52 ? 4 : 1]);
+  hop(t, 6, 56, 13, 58, DA[1]);
+  hop(t, 8, 51, 18, 51, (x) => LUA[x > 14 ? 1 : n > 0.5 ? 3 : 2]);
+  // chum nước tôi
+  tru(t, 51, 57, 67, (y) => 5 + Math.sin(((y - 57) / 10) * 3) * 1.4, GO);
+  hop(t, 47, 57, 54, 57, LAM[2]);
+  vien(t, MUC);
+  khoi(t, 32, 12, 11, k, 0x9a9490, 1.1);
+  for (let i = 0; i < 4; i++) {
+    const v = (k / N + bam(i, 5)) % 1;
+    t.px(26 + bam(i, 2) * 12 + Math.sin(v * 6 + i) * 2, 48 - v * 20, LUA[v < 0.5 ? 3 : 1], 255);
+  }
+  return t;
+}
+
+/** Lò đan: đỉnh đồng nắp chóp trên bếp lửa, hơi thuốc xanh; giá phơi thuốc bên cạnh. */
+function loDan(k) {
+  const t = to(58, 66);
+  // giá phơi hai tầng
+  for (const x of [38, 54]) hop(t, x, 28, x + 1, 62, (a) => GO[a === x ? 3 : 1]);
+  for (const y of [34, 48]) {
+    hop(t, 35, y, 57, y + 2, (x, b) => GO[b === y ? 4 : 2]);
+    for (let x = 36; x < 57; x++) {
+      const c = (x - 36) / 7;
+      const h = Math.sin((c % 1) * Math.PI) * 4;
+      for (let b = 1; b < h; b++)
+        t.px(
+          x,
+          y - b,
+          [
+            [0x4f7a3a, 0x7fae4e],
+            [0xa0522e, 0xd68a4a],
+            [0x7a5c9a, 0xb094cc],
+          ][(Math.floor(c) + (y > 40 ? 1 : 0)) % 3][bam(x, b, y) > 0.45 ? 1 : 0],
+        );
+    }
+  }
+  // bếp lửa
+  hop(t, 6, 58, 31, 62, (x, y) => DA[y === 58 ? 4 : x < 15 ? 3 : 1]);
+  for (let x = 11; x < 27; x++) {
+    const h = 3 + bam(x >> 1, k, 3) * 5 * (1 - Math.abs(x - 18.5) / 10);
+    for (let y = 0; y < h; y++) t.px(x, 57 - y, LUA[y < 2 ? 3 : y < 4 ? 2 : 1]);
+  }
+  for (const x of [8, 27]) hop(t, x, 48, x + 2, 58, (a) => DONG[a === x ? 3 : 1]);
+  // thân đỉnh
+  tru(t, 18.5, 30, 51, (y) => 12.5 - Math.abs(y - 41) ** 1.6 * 0.09, DONG.slice(0, 4));
+  hop(t, 7, 37, 30, 38, (x, y) => DONG[y === 37 ? 4 : 1]);
+  for (const x of [13, 18, 23]) hop(t, x, 42, x + 1, 45, LUA[(k + x) % 4 < 2 ? 2 : 1]); // khe lửa
+  for (const x of [4, 30]) hop(t, x, 32, x + 2, 36, (a, y) => DONG[y === 32 ? 4 : 2]);
+  // nắp chóp
+  for (let y = 21; y < 31; y++)
+    hop(
+      t,
+      Math.round(18.5 - (y - 19) * 0.95),
+      y,
+      Math.round(17.5 + (y - 19) * 0.95),
+      y,
+      (x) => DONG[x < 16 ? 3 : x < 21 ? 2 : 1],
+    );
+  t.khoi([[18.5, 19, 2.8]], (x, y, s) => DONG[kep(1 + s * 3, 4)], { day: 2 });
+  vien(t, MUC);
+  khoi(t, 18.5, 14, 11, k, 0xb8e8c8, 1.3);
+  return t;
+}
+
+/** Sạp hàng: bốn cột, mái vải sọc phập phồng, quầy bày hàng. */
+function sap(k, R, hang) {
+  const t = to(58, 58);
+  for (const x of [6, 49]) hop(t, x, 14, x + 2, 54, (a) => GO[a === x ? 3 : 1]);
+  hop(t, 8, 20, 49, 34, (x, y) => tron(GO[0], 0x120c10, 0.35 + (y - 20) * 0.01)); // bóng râm dưới mái
+  hang(t);
+  hop(t, 4, 38, 53, 41, (x, y) => GO[y === 38 ? 4 : 3]);
+  hop(t, 6, 42, 51, 53, (x, y) =>
+    x % 9 === 5 ? GO[0] : GO[x % 9 === 6 ? 3 : bam(x >> 2, y >> 2, 4) > 0.75 ? 1 : 2],
+  );
+  for (let x = 0; x < 58; x++) {
+    const p = Math.sin((k / N) * TAU + x * 0.3) * 1;
+    const nep = (x + 1) % 7; // nếp vải rủ theo gân mái
+    const day = 21 + p + Math.sin((((x + 1) % 14) / 14) * Math.PI) * 2;
+    const dau = 6 + Math.max(0, Math.abs(x - 28.5) - 20) * 1.1;
+    for (let y = Math.round(dau); y < day; y++) {
+      const l = y < dau + 2 ? 3 : (nep === 0 ? 0 : nep < 3 ? 2 : 1) + (y < 13 && nep > 0 ? 0.6 : 0);
+      t.px(x, y, y > day - 3 ? DONG[nep === 0 ? 1 : nep < 3 ? 3 : 2] : R[kep(l, 3)]);
+    }
+  }
+  return vien(t, MUC);
+}
+const vai = (t) => {
+  // cuộn vải dựng và súc vải xếp
+  [
+    DO,
+    LAM,
+    DONG,
+    [0x3a5a34, 0x5c8a48, 0x90bc68, 0xc8e09a],
+    [0x5a3a6a, 0x8a5c9c, 0xb88cc8, 0xe4c4ec],
+  ].forEach((R, i) => {
+    const x = 9 + i * 8;
+    hop(
+      t,
+      x,
+      27 + (i % 2) * 3,
+      x + 6,
+      37,
+      (a, y) => R[y === 27 + (i % 2) * 3 ? 3 : a < x + 2 ? 3 : a < x + 5 ? 2 : 1],
+    );
+  });
+};
+const qua = (t) => {
+  [
+    [0xb0301c, 0xf07048],
+    [0xc07818, 0xffc84c],
+    [0x4a7c30, 0x9cc858],
+    [0x8a3a6a, 0xe08cb8],
+  ].forEach((c, i) => {
+    const x = 9 + i * 10;
+    for (const [a, b] of [
+      [2, 35],
+      [5, 35],
+      [8, 35],
+      [3.5, 32],
+      [6.5, 32],
+      [5, 29.5],
+    ])
+      t.khoi([[x + a, b, 1.9]], (u, v, s) => (s > 0.72 ? c[1] : tron(c[0], c[1], s * 0.6)), {
+        day: 2,
+      });
+    hop(t, x, 36, x + 9, 38, (u, y) => GO[y === 36 ? 4 : u % 2 ? 2 : 3]);
+  });
+};
+
+const K = Array.from({ length: N }, (_, i) => i);
+export const VAT = {
+  den_long: { khung: K.map(denLong), neo: [10, 59] },
+  co_phuon: { khung: K.map(coPhuon), neo: [6, 71] },
+  dinh_huong: { khung: K.map(dinhHuong), neo: [17, 53] },
+  lo_ren: { khung: K.map(loRen), neo: [30, 67] },
+  lo_dan: { khung: K.map(loDan), neo: [28, 62] },
+  sap_vai: { khung: K.map((k) => sap(k, DO, vai)), neo: [29, 54] },
+  sap_qua: { khung: K.map((k) => sap(k, LAM, qua)), neo: [29, 54] },
+};

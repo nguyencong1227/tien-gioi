@@ -83,7 +83,7 @@ interface Job {
   seq: number;
 }
 
-const BAKED = new Set<string>(["down", "up", "right"]);
+const BAKED = new Set<string>(["down", "up", "right", "down_right", "up_right"]);
 /** Chờ bao lâu trước khi xin chỗ lại khi trang đầy toàn hàng đang dùng. */
 export const ROW_RETRY_MS = 250;
 
