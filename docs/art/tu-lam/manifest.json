@@ -8157,6 +8157,142 @@
         }
       ]
     },
+    "BD-01": {
+      "doi_tuong": "Báo trước đòn: tròn (đập đất)",
+      "hien_tai": {
+        "anh": "BD-01/H.png",
+        "chu_thich": "Vùng đỏ mờ lớn dần, một nét viền.",
+        "co_goc": [188, 188],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "BD-01/T.png",
+          "chu_thich": "Đất nứt toả từ chân quái, khe rực dần tới viền. Viền sáng là ranh giới thật. Vùng trúng không đổi; trong game co giãn theo đúng cỡ của từng đòn.",
+          "co_goc": [188, 188],
+          "so_khung": 11,
+          "dong_tac": [
+            {
+              "ten": "gồng",
+              "khung": 8,
+              "ms": 140,
+              "lap": false
+            },
+            {
+              "ten": "đòn đáp",
+              "khung": 3,
+              "ms": 60,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "BD-02": {
+      "doi_tuong": "Báo trước đòn: vành khuyên",
+      "hien_tai": {
+        "anh": "BD-02/H.png",
+        "chu_thich": "Vùng đỏ mờ lớn dần, một nét viền.",
+        "co_goc": [208, 208],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "BD-02/T.png",
+          "chu_thich": "Lửa cuốn quanh vành. Mép trong màu ngọc: đứng trong đó là an toàn. Vùng trúng không đổi; trong game co giãn theo đúng cỡ của từng đòn.",
+          "co_goc": [208, 208],
+          "so_khung": 11,
+          "dong_tac": [
+            {
+              "ten": "gồng",
+              "khung": 8,
+              "ms": 140,
+              "lap": false
+            },
+            {
+              "ten": "đòn đáp",
+              "khung": 3,
+              "ms": 60,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "BD-03": {
+      "doi_tuong": "Báo trước đòn: quạt",
+      "hien_tai": {
+        "anh": "BD-03/H.png",
+        "chu_thich": "Vùng đỏ mờ lớn dần, một nét viền.",
+        "co_goc": [108, 146],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "BD-03/T.png",
+          "chu_thich": "Năm vết cào quét ra từ con quái, sáng dần theo phần tô. Vùng trúng không đổi; trong game co giãn theo đúng cỡ của từng đòn.",
+          "co_goc": [108, 146],
+          "so_khung": 11,
+          "dong_tac": [
+            {
+              "ten": "gồng",
+              "khung": 8,
+              "ms": 140,
+              "lap": false
+            },
+            {
+              "ten": "đòn đáp",
+              "khung": 3,
+              "ms": 60,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "BD-04": {
+      "doi_tuong": "Báo trước đòn: đường lao",
+      "hien_tai": {
+        "anh": "BD-04/H.png",
+        "chu_thich": "Vùng đỏ mờ lớn dần, một nét viền.",
+        "co_goc": [268, 68],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "BD-04/T.png",
+          "chu_thich": "Mũi tên chạy theo hướng quái sắp lao tới. Hai đầu tròn vì máy chủ tính trúng cả phần đó. Vùng trúng không đổi; trong game co giãn theo đúng cỡ của từng đòn.",
+          "co_goc": [268, 68],
+          "so_khung": 11,
+          "dong_tac": [
+            {
+              "ten": "gồng",
+              "khung": 8,
+              "ms": 140,
+              "lap": false
+            },
+            {
+              "ten": "đòn đáp",
+              "khung": 3,
+              "ms": 60,
+              "lap": false
+            }
+          ],
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "NV-01": {
       "phuong_an": [
         {

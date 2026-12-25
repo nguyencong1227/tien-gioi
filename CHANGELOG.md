@@ -5,6 +5,7 @@
 ## [Chưa phát hành] — sau v0.7.2
 
 ### Người chơi
+- **Hình báo trước đòn của quái và trùm, chờ duyệt (M, `Refs #2942`, mục 100.4; người chơi CHƯA thấy đổi):** thẻ BD-01..04: vùng tròn có đất nứt, vành khuyên có lửa cuốn và mép ngọc ở chỗ an toàn, quạt có vết cào, đường lao có mũi tên. Vẽ khớp từng điểm với vùng máy chủ tính trúng.
 - **Cảnh quan vẽ lại và địa hình tự nhiên bật cho mọi bản đồ (K, #2965, mục 104):** không cần thêm gì vào địa chỉ. Muốn về như cũ: `?diahinh=0` (nền) và `?scenery=0` (cây, đá). Nước động và vùng ẩn chưa gồm trong đợt này.
 - **Cửa bí cảnh ở Lạc Hà (M, #2941; người dùng duyệt 25/12, mục 106):** vách núi có đôi cánh cửa đá sau lưng Thủ môn Huyền Cơ. Tới gần thì cửa mở, đi xa thì khép. Chỉ là cảnh: vào bí cảnh vẫn nói chuyện với Huyền Cơ.
 - **Dấu nhiệm vụ và đồ rơi có hình mới (M, #2941; người dùng duyệt 25/12, mục 106):** dấu "!" và "?" vàng trên đầu NPC có vệt sáng quét qua, dấu "?" (về trả) to hơn và có tia quay. Đồ rơi nằm trên quầng sáng khác hẳn nhau theo độ hiếm: vành xám, vành lá, pha lê lam, sao tím, đài sen vàng có cột sáng. Bậc đồ hoạ Thấp không vẽ quầng, như trước.
