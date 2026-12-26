@@ -5858,9 +5858,9 @@ export class WorldScene extends Phaser.Scene {
       if (!e) {
         e = this.makeEntity(`mon-${m.kind}`, m.x, m.y, false, monsterShadow(def.radius), m.kind);
         e.monKind = m.kind;
-        sound.prepareMon(m.kind, def.boss);
         this.resetMonTint(e); // quái mượn hình (`MonsterKind.art.tint`): nhuộm màu riêng ngay từ lúc sinh
         this.monFx.want(m.kind);
+        sound.prepareMon(m.kind, def.boss);
         if (def.boss) {
           const dist = Math.hypot(m.x - this.predX, m.y - this.predY);
           const settledMs = this.time.now - this.momentsFrom;
