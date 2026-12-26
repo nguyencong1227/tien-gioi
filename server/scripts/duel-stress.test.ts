@@ -221,8 +221,9 @@ describe("thử tải & stress test PK thách đấu (M3.5, Issue #219)", () => 
 
     // Cả 6 bên A cùng tấn công bên B tới khi KO
     for (let round = 0; round < 10; round++) {
-      for (const [a] of pairs) {
-        a.room.send("attack", { angle: 0 }); // chém sang phải về phía B
+      for (const [a, b] of pairs) {
+        const [pa, pb] = [a, b].map((h) => serverState(h.room).players.get(sidOf(h))!);
+        a.room.send("attack", { angle: Math.atan2(pb!.y - pa!.y, pb!.x - pa!.x) }); // chém về phía B
       }
       await sleep(50);
       if (pairs.every(([_, b]) => b.ends.length > 0)) break;
