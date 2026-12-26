@@ -11,10 +11,10 @@ export const neSauDau = (S, J, x, w) => {
   if (Math.abs(x + w / 2 - J.headAnchor.x) < S.headR * 0.6 + w / 2) J.sauDau = true;
   return x;
 };
-/** Góc trái của món bay cạnh đầu ở phía `s`: sát mép thì dịch vào, chạm mặt thì lui ra sau đầu. Mép chỉ chừa một điểm. Khuất quá nửa món (lấn mặt trên 6 điểm: chỉ một khung giữa vòng xoay của `cast_sweep_cao` ở 40x52) thì mới sang bên kia. */
+/** Góc trái của món bay cạnh đầu ở phía `s`: sát mép thì dịch vào, chạm mặt thì lui ra sau đầu. Mép chỉ chừa một điểm. Chỉ đòn quét xoay vòng (`cast_sweep_cao`) mới được sang bên kia khi khuất quá nửa món: người đang quay nên không thấy nhảy. */
 export const canhDau = (S, J, k, s, w) => {
   const hx = J.headAnchor.x;
   const X = (t) => Math.max(1, Math.min(S.W - w - 1, hx + t * 14.5 * k - w / 2));
-  const khuat = S.headR * 0.6 + w / 2 - Math.abs(X(s) + w / 2 - hx) > 6;
-  return neSauDau(S, J, X(khuat ? -s : s), w);
+  const lan = S.headR * 0.6 + w / 2 - Math.abs(X(s) + w / 2 - hx);
+  return neSauDau(S, J, X(J.anim === "cast_sweep_cao" && lan > 6 ? -s : s), w);
 };

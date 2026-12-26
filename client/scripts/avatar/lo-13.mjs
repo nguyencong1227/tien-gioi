@@ -258,7 +258,7 @@ export const PHU_KIEN_13 = {
         const t = i / 40;
         const x = X + 6 + (tay.x - X - 6) * t * t;
         const y = Y + 6 + (tay.y - Y - 6) * t;
-        if (!chamMat(S, J, x, y, 1)) cham(x, y, WHITE, 2, 60);
+        if (!chamMat(S, J, x, y, 1.8)) cham(x, y, WHITE, 2, 60);
       }
       dong(cham, S, DIEU, B, X, Y, 300);
       return 0;

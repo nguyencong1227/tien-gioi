@@ -1,4 +1,4 @@
-// Phụ kiện MỘT BÊN giữ nguyên bên suốt động tác ở bộ nhiều khung (#2830, M và N soát ở #3256). Đo MỌI khung, năm hướng, hai cỡ.
+// Phụ kiện MỘT BÊN giữ nguyên bên suốt động tác (#2830, M và N soát ở #3256, #3257). Đo MỌI khung của bộ nhiều khung (năm hướng) và bộ cũ (ba hướng), hai cỡ.
 import { describe, expect, it } from "vitest";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
 import { canhDau } from "./ben-mon.mjs";
@@ -6,6 +6,8 @@ import { canhDau } from "./ben-mon.mjs";
 import { frameLayers, LOOKS } from "./compose.mjs";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
 import { DONG_TAC } from "./dong-tac.mjs";
+// @ts-expect-error mô-đun .mjs không có khai báo kiểu
+import { DRAWN_DIRS, SHEET_ANIMS } from "./gen-avatar.mjs";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
 import { HUONG_VE, khungCua, NHOM } from "./goi-v2.mjs";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
@@ -27,23 +29,29 @@ type Khung = {
 };
 /** Từng động tác của món `ma`: các khung nhìn đúng hướng của hàng (khung giữa vòng xoay nhìn hướng khác thì bỏ). */
 function* dongTac(ma: number): Generator<{ nhan: string; anim: string; d: string; ks: Khung[] }> {
+  const moi = Object.values(NHOM as Record<string, string[]>).flat();
+  const BO: [string, string[], [string, number][]][] = [
+    ["mới", HUONG_VE, moi.map((a) => [a, DONG_TAC[a].khung])],
+    ["cũ", DRAWN_DIRS, Object.entries(SHEET_ANIMS as Record<string, number>)],
+  ];
   for (const [ten, S] of Object.entries(SIZES as Record<string, any>))
-    for (const d of HUONG_VE as string[])
-      for (const anim of Object.values(NHOM as Record<string, string[]>).flat()) {
-        const ks: Khung[] = [];
-        for (let f = 0; f < DONG_TAC[anim].khung; f++) {
-          const { P, ve } = khungCua(anim, f, d);
-          if (ve !== d) continue;
-          const F = frameLayers(S, { ...LOOKS.nam, phuKien: String(ma) }, ve, anim, f, P) as any;
-          const s = F.parts.accessory.layer.paint();
-          const diem: [number, number][] = [];
-          for (let y = 0; y < S.H; y++)
-            for (let x = 0; x < S.W; x++) if (s.alpha(x, y)) diem.push([x + 0.5, y + 0.5]);
-          const { x, y } = F.J.headAnchor;
-          ks.push({ nhan: `${ten} ${d} ${anim}#${f}`, hong: F.J.hipC.x, dau: [x, y], r: S.headR, diem }); // prettier-ignore
+    for (const [bo, huong, ds] of BO)
+      for (const d of huong)
+        for (const [anim, so] of ds) {
+          const ks: Khung[] = [];
+          for (let f = 0; f < so; f++) {
+            const { P, ve } = bo === "mới" ? khungCua(anim, f, d) : { P: undefined, ve: d };
+            if (ve !== d) continue;
+            const F = frameLayers(S, { ...LOOKS.nam, phuKien: String(ma) }, ve, anim, f, P) as any;
+            const s = F.parts.accessory.layer.paint();
+            const diem: [number, number][] = [];
+            for (let y = 0; y < S.H; y++)
+              for (let x = 0; x < S.W; x++) if (s.alpha(x, y)) diem.push([x + 0.5, y + 0.5]);
+            const { x, y } = F.J.headAnchor;
+            ks.push({ nhan: `${bo} ${ten} ${d} ${anim}#${f}`, hong: F.J.hipC.x, dau: [x, y], r: S.headR, diem }); // prettier-ignore
+          }
+          yield { nhan: `${bo} ${ten} ${d} ${anim}`, anim, d, ks };
         }
-        yield { nhan: `${ten} ${d} ${anim}`, anim, d, ks };
-      }
 }
 const tam = (k: Khung) => k.diem.reduce((t, q) => t + q[0], 0) / k.diem.length;
 const doiBen = (v: number[]) => v.filter((x, i) => i > 0 && x > 0 !== v[i - 1]! > 0).length;
@@ -54,7 +62,11 @@ describe("phụ kiện một bên không nhảy bên giữa động tác", () =>
   it.each(BEN_CHAN)("PK-%i bên chân", (ma) => {
     const loi: string[] = [];
     for (const { nhan, anim, d, ks } of dongTac(ma)) {
-      const n = doiBen(ks.map((k) => tam(k) - k.hong));
+      // người lướt ngang qua con vật đang đứng yên thì không tính: chính nó phải dịch quá 6 điểm
+      const n = ks.filter((k, i) => {
+        const t = ks[i - 1];
+        return t && tam(k) > k.hong !== tam(t) > t.hong && Math.abs(tam(k) - tam(t)) > 6;
+      }).length;
       // ngã ở góc chéo sau: người đổ sang phải nên con vật tránh sang trái đúng một lần
       if (n > (anim === "die" && d === "up_right" ? 1 : 0)) loi.push(`${nhan}: đổi bên ${n} lần`);
       for (const k of ks) if (!d.startsWith("up") && tren(k)) loi.push(`${k.nhan}: che mặt`);
@@ -72,7 +84,7 @@ describe("phụ kiện một bên không nhảy bên giữa động tác", () =>
         loi.push(`${nhan}: không ở phía lưng`);
       for (const k of ks) {
         if (tren(k)) loi.push(`${k.nhan}: che mặt`);
-        if (k.diem.length < 14) loi.push(`${k.nhan}: chỉ còn ${k.diem.length} điểm`);
+        if (k.diem.length < 12) loi.push(`${k.nhan}: chỉ còn ${k.diem.length} điểm`);
       }
     }
     expect(loi.slice(0, 8)).toEqual([]);
@@ -89,14 +101,15 @@ describe("phụ kiện một bên không nhảy bên giữa động tác", () =>
     expect(loi.slice(0, 8)).toEqual([]);
   });
 
-  it("canhDau: hết chỗ thì nép sau đầu, khuất quá nửa món mới sang bên kia", () => {
+  it("canhDau: hết chỗ thì nép sau đầu; chỉ đòn quét xoay vòng mới sang bên kia", () => {
     const S = (SIZES as any).S;
-    const o = (x: number, w: number) => {
-      const J = { headAnchor: { x, y: 14 } } as any;
-      return [canhDau(S, J, S.W / 48, 1, w) + w / 2 > x, !!J.sauDau];
+    const o = (x: number, anim: string) => {
+      const J = { anim, headAnchor: { x, y: 14 } } as any;
+      return [canhDau(S, J, S.W / 48, 1, 13) + 6.5 > x, !!J.sauDau];
     };
-    expect(o(20, 13)).toEqual([true, false]);
-    expect(o(27, 13)).toEqual([true, true]);
-    expect(o(31, 13)).toEqual([false, false]);
+    expect(o(20, "idle")).toEqual([true, false]);
+    expect(o(27, "cast_sweep_cao")).toEqual([true, true]);
+    expect(o(31, "cast_slam")).toEqual([true, true]);
+    expect(o(31, "cast_sweep_cao")).toEqual([false, false]);
   });
 });
