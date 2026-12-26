@@ -220,6 +220,9 @@ describe("kiểu tóc 137-140", () => {
       const [chau, tan] = [cua(lay(138, true), "GOLD"), cua(lay(138, false), "GOLD")];
       expect(hang(chau).map((y) => doan(chau, y))).toEqual(hang(chau).map(() => 1));
       expect(Math.abs(hang(chau).length - hang(tan).length), "chậu đủ hàng").toBeLessThanOrEqual(1);
+      // góc chéo hẹp lại theo `bop_xa`: chậu không được rộng hơn nhìn thẳng
+      const rongC = (p: Diem[]) => Math.max(...hang(p, 0)) - Math.min(...hang(p, 0));
+      expect(rongC(chau), "chậu không phình").toBeLessThanOrEqual(rongC(tan));
       const cx = lay(139, true);
       const [truc, cua_] = [cua(cx, "GOLD"), cua(cx, "GRIP").filter((q) => q[1] > tb(cua(cx, "GOLD"), 1) + 2)]; // prettier-ignore
       expect(cua_.length, "cửa tháp").toBeGreaterThan(0);
