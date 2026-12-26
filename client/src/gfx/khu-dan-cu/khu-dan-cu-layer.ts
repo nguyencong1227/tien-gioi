@@ -74,6 +74,8 @@ export class KhuDanCuLayer {
     im: Phaser.GameObjects.Image;
     bong?: Phaser.GameObjects.Image;
     m: KhuDanCuVat;
+    /** Hình mà nó gắn vào. */
+    cha?: Phaser.GameObjects.Image;
     khung: number;
     x0: number;
     y0: number;
@@ -102,16 +104,19 @@ export class KhuDanCuLayer {
         c.refresh();
       }
     }
-    for (const m of data.vat) {
+    const theoSo: (Phaser.GameObjects.Image | undefined)[] = [];
+    for (const [i, m] of data.vat.entries()) {
       if (!data.khung[m.v]) continue;
       const im = scene.add
         .image(m.x, m.y, key, `${m.v}:0`)
         .setScale(KHU_DAN_CU_SCALE)
         .setFlipX(m.lat === true)
         .setDepth(m.z === "dat" ? DAT_DEPTH : m.z);
+      theoSo[i] = im;
       this.neo(im, m, data);
       const b = im.getBounds();
-      const o = { im, m, khung: 0, x0: b.x, y0: b.y, x1: b.right, y1: b.bottom };
+      const cha = m.theo === undefined ? undefined : theoSo[m.theo];
+      const o = { im, m, cha, khung: 0, x0: b.x, y0: b.y, x1: b.right, y1: b.bottom };
       const s = m.bong;
       if (s) {
         const bong = scene.add
@@ -128,7 +133,7 @@ export class KhuDanCuLayer {
           y1: Math.max(o.y1, s[1] + s[3]),
         });
       } else this.ims.push(o);
-      const h = hopChe(m, data);
+      const h = m.theo === undefined ? hopChe(m, data) : null;
       if (h) this.che.push({ im, o: h, mo: m.che === true });
     }
   }
@@ -179,7 +184,7 @@ export class KhuDanCuLayer {
     }
   }
 
-  /** Mỗi khung hình. `chay` = được chạy hình (không phải bậc Thấp, không giảm chuyển động). Không đụng alpha: đó là việc của bộ mờ che người. */
+  /** Mỗi khung hình. `chay` = được chạy hình (không phải bậc Thấp, không giảm chuyển động). Alpha là việc của bộ mờ che người: ở đây chỉ chép cho hình gắn trên nhà. */
   step(now: number, chay: boolean): void {
     this.syncDong(chay);
     const v = this.scene.cameras.main.worldView;
@@ -189,6 +194,7 @@ export class KhuDanCuLayer {
         o.im.setVisible(thay);
         o.bong?.setVisible(thay);
       }
+      if (thay && o.cha && o.im.alpha !== o.cha.alpha) o.im.setAlpha(o.cha.alpha);
       if (!thay || !chay || this.dong !== "co" || !o.m.cap) continue;
       const k = khungLuc(o.m, this.data.dong.khung[o.m.v]?.o.length ?? 1, now / 1000);
       if (k === o.khung) continue;

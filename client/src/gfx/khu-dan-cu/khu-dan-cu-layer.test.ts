@@ -102,6 +102,21 @@ function dung(taiDong = () => Promise.resolve(anh(128, 64))) {
   return { ...c, l, tai, cua };
 }
 
+it("hình gắn trên nhà (đèn treo, ống khói): mờ và rõ lại theo nhà, không tự thành vật che", () => {
+  const c = canh();
+  (c.scene as any).textures.addImage("k");
+  const vat = [...data.vat, { v: "cau", x: 480, y: 440, z: 500, theo: 1 }];
+  const l = new KhuDanCuLayer(c.scene, "k", { ...data, vat }, () => Promise.reject());
+  const nha = c.ims.find((i) => i.frame === "nha:0")!;
+  const den = c.ims.filter((i) => i.frame === "cau:0").at(-1)!;
+  expect(l.che.map((o) => o.im)).not.toContain(den);
+  for (const a of [0.35, 1]) {
+    nha.alpha = a;
+    l.step(0, false);
+    expect(den.alpha).toBe(a);
+  }
+});
+
 describe("cổng", () => {
   it("chưa duyệt thì không ai thấy; `?khudancu=1` xem thử, `=0` tắt; bản đồ khác không bao giờ", () => {
     for (const id of KHU_DAN_CU_MAPS) {
