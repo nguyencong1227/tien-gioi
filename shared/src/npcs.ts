@@ -353,8 +353,8 @@ export const NPCS: NpcDef[] = [
     dialog: [
       "Ta Tô Kiếm Thanh, sứ giả Thanh Vân Kiếm Tông. Đại tông sai ta tới Hàn Vân xem biên sự — kiếm của chúng ta là để dùng, không phải để treo, nên ta tìm kẻ dám ra tay.",
       "Thanh Vân Kiếm Tông ở giữa trung nguyên, hệ kim, chính đạo, kiếm khí rạch mây làm đôi. Hòa ước với các môn phái chỉ là giấy nếu không có người cầm kiếm đằng sau.",
-      "Biên ải ngoài kia quy phục trạm, xương dày máu bền. Hạ vài con, mang cốt về trạm, ta nhìn được tay kiếm của ngươi — làm tròn thì có thưởng.",
-      "Đại sư huynh thường nói: kiếm giỏi chưa gì, biết dùng kiếm đúng chỗ mới là giỏi. Ngươi lập uy ở đây, ta sẽ dẫn ngươi gặp bậc cao hơn tông.",
+      "Băng nguyên ngoài trạm có Cốt Tượng, xương dày máu bền. Hạ vài con, mang cốt về trạm, ta nhìn được tay kiếm của ngươi — làm tròn thì có thưởng.",
+      "Đại sư huynh thường nói: kiếm giỏi chưa gì, biết dùng kiếm đúng chỗ mới là giỏi. Ngươi lập uy ở đây, ta sẽ tiến cử ngươi với bậc tiền bối trong tông.",
     ],
     color: 0x7a8ab0,
   },

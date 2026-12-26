@@ -13875,6 +13875,8 @@ function buildAtlas() {
   // Lão Đò Bến Cuối, Thủ Môn Vô Nhai (Diêu Không), Úy Trì Hàn: từng mượn khung của NPC khác; từ mục 106.1 có hình tự làm riêng (NPC-43 / 36 / 33) nên có khung riêng ở danh sách trên.
   // Sứ giả Kim Cương Tự Huệ Nghiêm (#2036 lô ii): trưởng lão tuần biên hộ Ma Xà Hoang, KHÔNG vẽ mới (E không làm đồ hoạ; Dev I vẽ riêng sau) — mượn khung quan uy `quan_uy_vong_quan` (cùng vai "trưởng lão tuần biên" như uy_tri_han; Dev I có thể tách khung riêng sau)
   pushAlias("npc-hue_nghiem", "npc-quan_uy_vong_quan");
+  // Sứ giả Thanh Vân Kiếm Tông Tô Kiếm Thanh (#3132 PR1): đệ tử kiếm tông chính đạo hệ kim được đại tông sai tới Hàn Vân xem biên sự, KHÔNG vẽ mới (E không làm đồ hoạ; Dev I vẽ riêng sau) — mượn khung kiếm nhân giả `kiem_nhan_gia` (cùng vai "thầy kiếm thử tài"; Dev I có thể tách khung riêng sau)
+  pushAlias("npc-to_kiem_thanh", "npc-kiem_nhan_gia");
 
   const itemIds = [
     "hoi_huyet_dan",
