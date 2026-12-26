@@ -170,6 +170,8 @@ import {
 } from "../gfx/private-tileset";
 import { groundHalf, groundWanted, wavesWanted } from "../gfx/ground/ground-gate";
 import type { GroundLayer } from "../gfx/ground/ground-layer";
+import { khuDanCuWanted } from "../gfx/khu-dan-cu/khu-dan-cu-gate";
+import type { KhuDanCuLayer } from "../gfx/khu-dan-cu/khu-dan-cu-layer";
 import { kyCanhWanted } from "../gfx/ky-canh/ky-canh-gate";
 import { skyCells, skyPatches, skyTiles } from "../gfx/ky-canh/sky-flat";
 import type { KyCanhLayer } from "../gfx/ky-canh/ky-canh-layer";
@@ -918,6 +920,8 @@ export class WorldScene extends Phaser.Scene {
   /** Hình vật đặt tay (`MapDef.props`, #2663): sống tới khi đổi bản đồ, không dựng lại cùng nền. */
   private propImages: { im: Phaser.GameObjects.Image; standing: boolean }[] = [];
   private propsSeq = 0;
+  /** Khu dân cư (mục 114; `?khudancu=1` tới khi được duyệt): sống tới khi đổi bản đồ như vật đặt tay, không phụ thuộc cờ cảnh kiểu mới; công khai cho script chụp. */
+  khuDanCu?: KhuDanCuLayer;
   /** Mờ khi che người (L3 của #2146, `gfx/scenery/occlusion.ts`): chỉ có khi có sprite cao >= ngưỡng (mặc định 3 ô; hiện chưa có vật nào, nên không tốn gì). */
   private occ?: { fader: OcclusionFader };
   /** Độ sâu đồ rơi: món nằm sau cây / đá được vẽ trên vật che (#2777). */
@@ -1089,6 +1093,7 @@ export class WorldScene extends Phaser.Scene {
     // Lớp hình Tiled (S3b): gói `map:<id>` có `visual.json` + ảnh tileset thì vẽ thay lớp ô cũ; về muộn thì dựng lại MỘT lần
     this.refreshMapVisual();
     this.refreshMapProps();
+    this.startKhuDanCu();
     // Người chơi bật / tắt "Cảnh bản đồ kiểu mới" ở Cài đặt: dựng lại nền ngay
     const offVisualPref = onMapVisualPref(() => this.applyMapVisualPref());
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, offVisualPref);
@@ -1683,6 +1688,7 @@ export class WorldScene extends Phaser.Scene {
     this.doTran = undefined;
     for (const l of this.visualLayers) l.destroy();
     for (const t of this.visualTilemaps) t.destroy();
+    this.occ?.fader.reset(); // vật đặt tay và nhà sống tiếp: không để kẹt ở mức mờ
     for (const tr of this.visualTrees) tr.destroy();
     this.occ = undefined; // sprite vật che đã bị huỷ cùng `visualTrees`
     this.lootDepth = undefined;
@@ -1808,11 +1814,28 @@ export class WorldScene extends Phaser.Scene {
     });
   }
 
+  /** Khu dân cư (mục 114): nạp lười chunk + tờ hình ở MỌI bậc đồ hoạ, vì nhà chặn đường thì phải thấy được. Đổi bản đồ lúc đang tải thì `con()` sai và lần tải bị bỏ. */
+  private startKhuDanCu() {
+    const { id } = this.map.def;
+    if (!khuDanCuWanted(window.location.search, id)) return;
+    const con = () => this.map.def.id === id && this.sys.isActive() && !this.khuDanCu;
+    void import("../gfx/khu-dan-cu/khu-dan-cu-layer")
+      .then(({ taiKhuDanCu }) => taiKhuDanCu(this, id, con))
+      .then((l) => {
+        if (!l) return;
+        this.khuDanCu = l;
+        this.buildOccluders();
+      })
+      .catch(() => {});
+  }
+
   /** Bỏ hình vật đặt tay của bản đồ vừa rời, kể cả lần tải đang dở. */
   private dropMapProps(keepTexture: boolean) {
     this.propsSeq++;
     for (const p of this.propImages) p.im.destroy();
     this.propImages = [];
+    this.khuDanCu?.destroy();
+    this.khuDanCu = undefined;
     const key = propTextureKey(mapArtId(this.map.def.id));
     if (!keepTexture && this.textures.exists(key)) this.textures.remove(key);
   }
@@ -2397,7 +2420,12 @@ export class WorldScene extends Phaser.Scene {
   private buildOccluders() {
     const standing = [...this.visualTrees];
     for (const p of this.propImages) if (p.standing) standing.push(p.im);
-    this.lootDepth = new LootDepth(standing.map(occluderOfImage), this.map.worldW);
+    const nha = this.khuDanCu?.che ?? [];
+    this.lootDepth = new LootDepth(
+      [...standing.map(occluderOfImage), ...nha.map((c) => c.o)],
+      this.map.worldW,
+    );
+    this.occ?.fader.reset(); // hình còn sống mà đang mờ dở thì trả về rõ, kẻo bộ mới không biết mà mờ mãi
     this.occ = undefined;
     const minTiles = occluderMinTiles(typeof window === "undefined" ? "" : window.location.search);
     if (minTiles === null) return;
@@ -2408,6 +2436,11 @@ export class WorldScene extends Phaser.Scene {
       images.push(im);
       // (x, y) là điểm neo = gốc thân (hình tạm: giữa đáy; khung thật có thể neo lệch giữa); độ sâu = y
       occluders.push(occluderOfImage(im));
+    }
+    for (const c of nha) {
+      if (!c.mo) continue;
+      images.push(c.im);
+      occluders.push(c.o);
     }
     if (images.length === 0) return;
     const grid = new OccluderGrid(occluders, OCCLUDER_CELL_PX, this.map.worldW);
@@ -2505,6 +2538,7 @@ export class WorldScene extends Phaser.Scene {
 
     // 2. Dựng nền: lớp hình Tiled nếu đã sẵn sàng (S3b), ngược lại cách cũ (lớp ô + trang trí + nước)
     if (!tiled) {
+      if (this.khuDanCu) this.buildOccluders(); // nhà vẫn còn khi tắt cảnh kiểu mới
       // 2a. Dựng tilemap mới
       const data: number[][] = [];
       const mw = this.map.def.w;
@@ -3987,6 +4021,7 @@ export class WorldScene extends Phaser.Scene {
     this.refreshPrivateNpcs();
     this.refreshMapVisual();
     this.refreshMapProps();
+    this.startKhuDanCu();
     this.attachRoom(room);
     this.monFx.release(); // sau `clearEntities` như dòng dưới; quái của bản đồ mới tự xin lại
     this.bossMoments?.clear(true);
@@ -4499,6 +4534,10 @@ export class WorldScene extends Phaser.Scene {
     this.dungeonGate?.step(this.predX, this.predY, this.time.now, getQuality().reducedMotion);
     this.kyCanh?.step(this.time.now, getQuality().reducedMotion);
     this.doTran?.step(this.time.now, getQuality().reducedMotion);
+    if (this.khuDanCu) {
+      const q = getQuality();
+      this.khuDanCu.step(this.time.now, q.tier !== "low" && !q.reducedMotion);
+    }
     this.critters.step(
       this,
       this.map,
