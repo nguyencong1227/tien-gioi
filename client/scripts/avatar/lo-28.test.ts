@@ -266,7 +266,10 @@ describe("kiểu tóc 129-132", () => {
       const giuaT = goc.filter((q) => q[1] > day(tan) && q[1] < day(goc) - 1);
       expect(giuaT.length, "thân lộ dưới tán").toBeGreaterThanOrEqual(6);
       expect(rongT(tan), "tán rộng").toBeGreaterThanOrEqual(rongT(giuaT) * 3);
-      expect(new Set(goc.map((q) => q[2])).size, "đốt thân").toBeGreaterThanOrEqual(2);
+      expect(
+        giuaT.filter((q) => q[2] === dai("GOLD")[1]).length,
+        "đốt thân",
+      ).toBeGreaterThanOrEqual(3);
       expect(cao(tan)).toBeLessThan(cao(goc));
     }
   });
@@ -313,6 +316,8 @@ describe("khuôn mặt 127-130", () => {
     expect(thanV[0]![1], "trên môi").toBeLessThan(moiY);
     for (const h of [-1, 1]) expect(thanV.filter((q) => (q[0] + 0.5) * h > 1).length, `vệt ${h}`).toBeGreaterThanOrEqual(3); // prettier-ignore
     expect(doan(thanV, thanV[0]![1]), "chừa giữa mặt").toBe(2);
+    const gan = (p: Diem[]) => Math.min(...p.map((q) => Math.abs(q[0] + 0.5)));
+    expect(gan(thanV), "không lấn vào trong khoé mắt").toBeGreaterThanOrEqual(gan(cua(thuong, "EYE", "WHITE"))); // prettier-ignore
     expect(cua(vt, "EYE"), "mắt giữ nguyên").toEqual(matY);
     // 128: hai mày nối liền thành một vệt dày hai hàng, trên mắt, cân hai bên
     const mi = cua(mat(S, 128), "GRIP").filter((q) => q[1] < min(matY, 1));
@@ -422,6 +427,13 @@ describe("phụ kiện 111-114", () => {
           const p = diem(F.parts.accessory.layer.paint());
           const gan = Math.min(...p.map((q) => Math.hypot(q[0] - T.x, q[1] - T.y)));
           expect(gan, `${m} ${g}`).toBeGreaterThan(6);
+          if (m !== "113") continue;
+          // sang trái thì mũi máy bay cũng quay sang trái, không đâm vào đầu
+          const giay = cua(p, "MAIN");
+          const x0 = Math.min(...giay.map((q) => q[0]));
+          expect(x0, `${g}: bên trái đầu`).toBeLessThan(F.J.headAnchor.x);
+          expect(giay.filter((q) => q[0] === x0).length, `${g}: mũi quay ra`).toBe(1);
+          expect(tb(cua(p, "SUB"), 0), `${g}: gió phía đầu`).toBeGreaterThan(tb(giay, 0));
         }
     },
   );
@@ -435,7 +447,6 @@ describe("phụ kiện 111-114", () => {
         const nhip = (m: string) => [0, 1, 2, 3, 4, 5].map((f) => ve(S, m, g, d, "walk", f));
         for (const m of MA_PHU_KIEN_28)
           expect(new Set(nhip(m).map((p) => JSON.stringify(p))).size, `${m} ${nhan}: động theo nhịp`).toBeGreaterThan(1); // prettier-ignore
-        const lung = d === "up" || d === "up_right";
         const cao = (p: Diem[]) => Math.min(...p.map((q) => q[1]));
         const khac = (m: string, r: string[]) => new Set(nhip(m).map((p) => {
           const [ax, ay] = [Math.min(...p.map((q) => q[0])), cao(p)];
@@ -480,7 +491,7 @@ describe("phụ kiện 111-114", () => {
         expect(bom.length, `${nhan}: bờm đuôi`).toBeGreaterThanOrEqual(13);
         const deD = de.filter((q) => q[1] > thap(ngua));
         expect(deD.length, `${nhan}: đế`).toBeGreaterThanOrEqual(10);
-        expect(hang(ngua).filter((y) => doan(ngua, y) === 2).length, `${nhan}: hai chân`).toBeGreaterThanOrEqual(2); // prettier-ignore
+        expect(hang(ngua).filter((y) => doan(ngua, y) === 2).length, `${nhan}: hai chân`).toBeGreaterThanOrEqual(5); // prettier-ignore
         expect(khac("114", ["SUB"]), `${nhan}: bập bênh`).toBeGreaterThan(1);
       }
   });
