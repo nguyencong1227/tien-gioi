@@ -130,9 +130,13 @@ export const MU_TP26 = {
       const c = Math.round(cx);
       const v = Math.round(R);
       const t0 = Y(-1.8);
-      const GAC = ["g..g.", "gg.gg", ".gggG", "..gG.", "..GG."];
-      if (ngang) gan(L, T, GAC, c - 4, t0 - 4, 53, 4);
-      else for (const s of [-1, 1]) gan(L, T, GAC, s < 0 ? c - v : c + v - 5, t0 - 4, 53, 4, s > 0); // prettier-ignore
+      // cỡ 40x52 bớt một hàng: khung cúi, giơ tay đẩy đầu lên sát mép trên
+      const GAC = ["g..g.", "gg.gg", ".gggG", "..gG.", "..GG."].filter(
+        (_h, i) => i !== 3 || T.h > 38,
+      );
+      const yg = t0 + 1 - GAC.length;
+      if (ngang) gan(L, T, GAC, c - 4, yg, 53, 4);
+      else for (const s of [-1, 1]) gan(L, T, GAC, s < 0 ? c - v : c + v - 5, yg, 53, 4, s > 0); // prettier-ignore
       const TAI = ["mmm.", "mssm", ".mmm"];
       const yt = Y(-1.3);
       if (ngang) gan(L, T, TAI, c - 4, yt, 49, 7);
