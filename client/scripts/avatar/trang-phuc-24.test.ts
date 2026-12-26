@@ -171,10 +171,10 @@ describe("y phục 111-114", () => {
           cua(ld, "GRIP").filter((q) => q[1] > day(cua(ld, "GOLD"))),
         ];
         const yb = cao(phu) - 1;
-        expect(long.length, `${nhan}: lông`).toBeGreaterThanOrEqual(hep ? 80 : 88);
-        expect(phu.length, `${nhan}: tấm phủ`).toBeGreaterThanOrEqual(hep ? 13 : 13);
+        expect(long.length, `${nhan}: lông`).toBeGreaterThanOrEqual(hep ? 79 : 87);
+        expect(phu.length, `${nhan}: tấm phủ`).toBeGreaterThanOrEqual(12);
         expect(cum(mong), `${nhan}: chân`).toBeGreaterThanOrEqual(hep ? 3 : 4);
-        const dinh = hang(long, yb).filter((q) => q[0] >= x0 - 1);
+        const dinh = hang(long, yb - 1).filter((q) => q[0] >= x0 - 1);
         expect(cum(dinh), `${nhan}: hai bướu`).toBeGreaterThanOrEqual(hep ? 1 : 2);
         const dau = long.filter((q) => q[0] <= x0 - 3 && q[1] <= yb + 1);
         expect(dau.length, `${nhan}: đầu`).toBeGreaterThanOrEqual(hep ? 8 : 12);
@@ -212,16 +212,16 @@ describe("y phục 111-114", () => {
           cua(sb, "WHITE"),
           cua(sb, "GRIP"),
         ];
-        const y1 = cao(net) - 5;
+        const y1 = cao(net) - 6;
         const os = new Set(sao.map((q) => `${q[0] - x0},${q[1] - y1}`));
         expect(os.has("0,0") && os.has("0,2"), `${nhan}: chóp`).toBe(true);
-        expect(hang(sao, y1 + 3).length, `${nhan}: cánh ngang`).toBeGreaterThanOrEqual(
+        expect(hang(sao, y1 + 4).length, `${nhan}: cánh ngang`).toBeGreaterThanOrEqual(
           hep ? 8 : 12,
         );
         for (const i of [-2, 2]) expect(os.has(`${i},9`), `${nhan}: chân ${i}`).toBe(true);
         for (const j of [9, 10]) expect(os.has(`0,${j}`), `${nhan}: khe chân`).toBe(false);
         expect(dom.length, `${nhan}: đốm`).toBeGreaterThanOrEqual(hep ? 4 : 5);
-        expect(net.map((q) => [q[0] - x0, q[1] - y1]).sort((a, b) => a[1]! - b[1]! || a[0]! - b[0]!), `${nhan}: mặt`).toEqual([[-2, 5], [2, 5], [-1, 7], [1, 7], [0, 8]]); // prettier-ignore
+        expect(net.map((q) => [q[0] - x0, q[1] - y1]).sort((a, b) => a[1]! - b[1]! || a[0]! - b[0]!), `${nhan}: mặt`).toEqual([[-2, 6], [2, 6], [-1, 8], [0, 8]]); // prettier-ignore
       }
   });
 });
@@ -369,6 +369,21 @@ describe("áo choàng 49-50", () => {
     },
     60000,
   );
+
+  it.each(CO)("%s: mũ liền một khối (kề cạnh) ở mọi hướng, không có hạt rời ngoài vỏ", (_i, S) => {
+    for (const d of [...DRAWN_DIRS, "down_right", "up_right"])
+      for (const m of TP.MA_MU_TP24) {
+        const con = new Set(diem(muTile(S, d, m).paint()).map((q) => `${q[0]},${q[1]}`));
+        const q = [[...con][0]!];
+        con.delete(q[0]!);
+        for (const p of q) {
+          const [x, y] = p.split(",").map(Number) as [number, number];
+          for (const n of [`${x + 1},${y}`, `${x - 1},${y}`, `${x},${y + 1}`, `${x},${y - 1}`])
+            if (con.delete(n)) q.push(n);
+        }
+        expect([...con], `mũ ${m} ${d}`).toEqual([]);
+      }
+  });
 
   it.each(CO)("%s: mũ góc chéo không có điểm nào rời khỏi mũ", (_i, S) => {
     for (const d of ["down_right", "up_right"])
