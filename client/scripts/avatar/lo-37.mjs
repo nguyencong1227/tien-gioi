@@ -76,7 +76,7 @@ const DAU_HEO = [
   "..ssswwkwkwwSSS..",
   "..sssswwwwwSSSS..",
   "...ssssssssSSS...",
-  "...hsssssssSSh...",
+  "..hhsssssssSShh..",
   "..hhhhhhhhhhhhh..",
 ];
 const DAU_HEO_SAU = [
@@ -90,7 +90,7 @@ const DAU_HEO_SAU = [
   "..ssssssssssSSS..",
   "..sssssssssSSSS..",
   "...ssssssssSSS...",
-  "...hsssssssSSh...",
+  "..hhsssssssSShh..",
   "..hhhhhhhhhhhhh..",
 ];
 export const TOC_LO_37 = {
