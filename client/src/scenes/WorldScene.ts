@@ -393,6 +393,7 @@ import { npcMarkerStyle, type NpcMarkerKind } from "../npc-marker";
 import { clientCanChallenge } from "../duel";
 import { replayEarlyMessages } from "../early-messages";
 import { sound } from "../audio";
+import { distanceVolume } from "../am-thanh/chong-don";
 import { joystick, setupJoystick } from "../joystick";
 import { keepLock, pickNextPlayer, pickNextTarget } from "../target-lock";
 import {
@@ -699,6 +700,8 @@ export class WorldScene extends Phaser.Scene {
   /** Trùm (mục 42, T4 #873): trạng thái theo `fx` (`bossCast` / `bossPhase` / `bossEnrage`) + thanh máu trùm (DOM, `boss-bar-ui.ts`), cập nhật ~10 lần / giây */
   private bossFx = new BossFxTracker();
   private bossBar = new BossBarDom(document);
+  /** Có trùm trên thanh trùm: nhạc giao chiến (`syncAudioZone`) */
+  private bossNear = false;
   private nextBossBarAt = 0;
 
   // Đoán trước di chuyển của chính mình
@@ -4057,6 +4060,7 @@ export class WorldScene extends Phaser.Scene {
     }
     this.monsters.clear();
     this.bossFx.clear();
+    this.bossNear = false;
     this.bossBar.update(null);
     this.recentHit.clear();
     this.setLockedTarget(null);
@@ -4644,9 +4648,23 @@ export class WorldScene extends Phaser.Scene {
     });
   }
 
+  /** Âm lượng (0..1) của tiếng phát ra ở (x, y): xa người chơi thì nhỏ dần */
+  private hearing(x: number, y: number): number {
+    return distanceVolume(Math.hypot(x - this.predX, y - this.predY));
+  }
+
   private syncAudioZone() {
     const inTown = this.map.inTown(this.predX, this.predY);
-    sound.setZone(inTown ? "town" : "wild");
+    sound.setScene({
+      mapId: this.map.def.id,
+      kind: this.map.def.kind,
+      inTown,
+      boss: this.bossNear,
+      duel: ui.isDuelActive(),
+      tower: ui.isTowerActive(),
+      limbo: ui.isLimboOpen(),
+      sect: ui.isSectOpen(),
+    });
     ui.setZoneName(inTown ? this.map.townName : this.map.wildName);
   }
 
@@ -5919,6 +5937,7 @@ export class WorldScene extends Phaser.Scene {
           // Trùm nổ lớn hơn, quái Kim Đan đổi màu hạt, quái cũ như trước (gfx/fx/combat-fx.ts `planMonsterDeath`)
           // Trùm có tờ gục riêng (#2900) thì tờ đó thay hạt
           const death = planMonsterDeath(e.monKind);
+          if (MONSTER_BY_ID[e.monKind ?? ""]?.boss) sound.bossDown();
           if (!this.bossMoments?.play(e.monKind, "fall", e.root, this.time.now))
             this.fx.play(death.recipe, e.root.x, e.root.y - 8, {
               priority: death.priority,
@@ -5992,6 +6011,7 @@ export class WorldScene extends Phaser.Scene {
     });
     const me = this.hasMe ? { x: this.predX, y: this.predY } : null;
     const pick = pickBossForBar(cands, me, { always: isDungeonMap(this.map.def.id) });
+    this.bossNear = pick !== null;
     this.bossBar.update(pick ? this.bossFx.modelOf(pick, now) : null);
     // Hình chiêu trùm CT (#2987): trùm gần người chơi thì tải sẵn tờ của nó, để lần vận chiêu đầu tiên đã có hình
     if (pick) this.ctLayer.prefetch(pick.kind);
@@ -6686,7 +6706,8 @@ export class WorldScene extends Phaser.Scene {
           const boss = this.monsters.get(m.by);
           if (boss) this.bossMoments?.play(boss.monKind, "phase", boss.root, this.time.now);
         }
-        if (this.inView(m.x, m.y, BOSS_SFX_VIEW)) sound.boss("phase");
+        if (this.inView(m.x, m.y, BOSS_SFX_VIEW))
+          sound.boss("phase", undefined, this.hearing(m.x, m.y));
         return;
       case "bossEnrage":
         this.bossFx.onEnrage(m.by, this.time.now);
@@ -6697,7 +6718,7 @@ export class WorldScene extends Phaser.Scene {
         this.bossFx.onArmor(m.by, m.ms, m.mult, this.time.now);
         if (this.inView(m.x, m.y, BOSS_SFX_VIEW)) {
           this.fx.play("boss-armor", m.x, m.y - 8, { priority: 1 });
-          sound.boss("armor");
+          sound.boss("armor", undefined, this.hearing(m.x, m.y));
         }
         return;
       case "bossHeal":
@@ -6711,13 +6732,13 @@ export class WorldScene extends Phaser.Scene {
         this.bossFx.onSummon(m.by, m.n, this.time.now);
         if (this.inView(m.x, m.y, BOSS_SFX_VIEW)) {
           this.fx.play("boss-summon", m.x, m.y - 8, { priority: 1 });
-          sound.boss("summon");
+          sound.boss("summon", undefined, this.hearing(m.x, m.y));
         }
         return;
       case "bolt":
         // Đạn tầm xa của quái: client tự bay theo `speed` / `angle` tới hết `range` (đạn không là state)
         this.telegraphs.bolt(m, this.time.now);
-        if (this.inView(m.x, m.y, 160)) sound.bolt(m.element);
+        if (this.inView(m.x, m.y, 160)) sound.bolt(m.element, this.hearing(m.x, m.y));
         return;
       case "levelup":
         return this.fxLevelUp(m.x, m.y, m.major, m.by === this.sid);
@@ -6737,7 +6758,7 @@ export class WorldScene extends Phaser.Scene {
     sound.boss("cast", el);
     const ms = Number.isFinite(m.ms) ? Math.min(Math.max(m.ms, 0), 8000) : 0;
     this.time.delayedCall(ms, () => {
-      if (this.inView(m.x, m.y, BOSS_SFX_VIEW)) sound.boss("strike", el);
+      if (this.inView(m.x, m.y, BOSS_SFX_VIEW)) sound.boss("strike", el, this.hearing(m.x, m.y));
     });
   }
 
@@ -6818,7 +6839,8 @@ export class WorldScene extends Phaser.Scene {
     }
     this.markCast(this.players.get(by), def);
     // Tiếng chiêu (#508 (a), tổng hợp bằng mã): của mình luôn nghe; của người khác chỉ khi trong tầm nhìn (nhỏ hơn)
-    if (mine || this.inView(x, y, range + 96)) sound.cast(def.element, def.shape, mine);
+    if (mine || this.inView(x, y, range + 96))
+      sound.cast(def.element, def.shape, mine, this.hearing(x, y));
     if (!this.inView(x, y, range + 96)) return;
     // Thang hào nhoáng (#2842): cỡ hạt theo cảnh giới học của chiêu + tầng `lv` của tin (thiếu / hỏng = 1), rung màn (chỉ của mình, bậc 4 trở lên), quầng chân + vành.
     // Trần `hat` chỉ dành cho lớp mới có hạt (dư ảnh, trận, chớp, đáp đòn: lát sau)

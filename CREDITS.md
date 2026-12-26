@@ -6,7 +6,7 @@ Tiên Giới chỉ sử dụng các bộ tài nguyên (hình ảnh, hiệu ứng
 
 ## 1. Tài nguyên đang đóng gói trong repo (`client/public/` & `client/src/`)
 
-Tính đến 14/11/2026, toàn bộ các file hình ảnh pixel-art, biểu tượng và âm thanh hiện tại trong repo được tạo riêng cho **Tiên Giới** và phát hành theo giấy phép **CC0 1.0 Public Domain** (câu này phải sửa khi tệp `vktt/` hoặc ảnh AI đầu tiên vào repo, theo `AGENTS.md` mục Asset):
+Tính đến 14/11/2026, toàn bộ các file hình ảnh pixel-art và biểu tượng lúc đó trong repo được tạo riêng cho **Tiên Giới** và phát hành theo giấy phép **CC0 1.0 Public Domain** (câu này phải sửa khi tệp `vktt/` hoặc ảnh AI đầu tiên vào repo, theo `AGENTS.md` mục Asset):
 
 | Tài nguyên | File trong repo | Tác giả & Công cụ tạo | Giấy phép |
 |---|---|---|---|
@@ -179,6 +179,31 @@ Mười bốn tệp của bảy gói tải theo nhu cầu `atlas:than_xianxia` (
 | **Wuxia RTS Pixel Asset Pack, Free Lite Edition v1.0** | **DQYYY** ([dqyyy.itch.io/wuxia-rts-pixel-asset-pack](https://dqyyy.itch.io/wuxia-rts-pixel-asset-pack), bản "Download demo", người dùng tải 23/11/2026) | Dùng được trong game cá nhân / thương mại, sửa / ghép / đổi màu / cắt; **CẤM** bán lại, phân phối lại, đóng gói lại thành gói tài sản khác, và dùng huấn luyện / xây mô hình AI (`docs/GIAY_PHEP_TAI_NGUYEN_RIENG.md` mục F) | **KHÔNG CÒN DÙNG từ QUYET_DINH_M3 mục 81 (14/12/2026, issue #2016):** thân trên bản đồ của ba NPC Hà lão (vai Herbalist), Mạc Thông và Phó Quang (vai Farmer; Phó Quang đổi màu áo), NPC-02 / 05 / 08 phương án A "B cho thân" (người dùng duyệt 1/12/2026) đã được THAY bằng bản tự làm đã duyệt trong atlas chính; client không còn xin gói `wuxia_npc` (`PRIVATE_NPC_IDS` rỗng) | **Tệp chưa bao giờ nằm trong repo**; mã dựng ảnh cũng đã xoá khỏi repo (mục 95, #2642) |
 
 Tên gói, đường dẫn tác giả và giấy phép cũng hiện trong màn Ghi công của game (đọc từ manifest riêng). `npm run check:credits` không đòi băm cho tệp vắng mặt khỏi repo.
+
+---
+
+### 2f. Nhạc nền và tiếng lấy từ Vạn Kiếp Tu Tiên (QUYET_DINH_M3 mục 20, 111)
+
+Tác giả Hải Quân · Bắc Team, dùng với sự cho phép của tác giả (xem `docs/NGUON_NOI_DUNG.md`). KHÔNG phải CC0. Mã từng bản ở `docs/audio/DANH_MUC.md`.
+
+| Tệp | Nguồn trong bản sao | Đã chỉnh | SHA-256 |
+|---|---|---|---|
+| `client/public/packs/nhac/vktt/town.mp3` | `site/audio/bgm/town.mp3` | đưa về khoảng -20 LUFS, MP3 96 kbps | `8113fe47fe40b3cd054a78954142b6999f47f987d8be8b8717ffabbd8e25526d` |
+| `client/public/packs/nhac/vktt/combat.mp3` | `site/audio/bgm/combat.mp3` | cắt 188 giây đầu, đưa về khoảng -20 LUFS, MP3 80 kbps | `b4363742b91a5ea0ff25180d53781e309d45a0561d1130c56ac192c45f46aa0b` |
+| `client/public/packs/nhac/vktt/sect.mp3` | `site/audio/bgm/sect.mp3` | cắt 178 giây đầu, đưa về khoảng -20 LUFS, MP3 80 kbps | `6b80a5ae06036b359df801feebc2bdf0ff660226958c6cf8d937ddd22fa0ae89` |
+| `client/public/packs/nhac/vktt/wild.mp3` | `site/audio/bgm/wild.mp3` | cắt 200 giây đầu, đưa về khoảng -20 LUFS, MP3 80 kbps | `8135f7186839f388caf3461661f68d28016e5f244c3e83106c1e9d32f98ee81f` |
+| `client/public/packs/nhac/vktt/abyss.mp3` | `site/audio/bgm/abyss.mp3` | cắt 200 giây từ giây 0,93, đưa về khoảng -20 LUFS, MP3 80 kbps | `4d01dd69435546fb8b0841b8dc13627fbdc4d704e3dd620e5183f027fce0ecfd` |
+| `client/public/packs/moi-truong/vktt/night.mp3` | `site/audio/amb/night.mp3` | đưa về khoảng -20 LUFS, MP3 80 kbps | `c2f16c6abbed8e46a9eabe063c06b1e2460e70e3439287a5d7d58368bde55b36` |
+| `client/public/packs/tieng/vktt/breakthrough.mp3` | `site/audio/sfx/breakthrough.mp3` | chỉnh đỉnh về -3 dBFS, MP3 64 kbps mono | `526bbb03a03cd08fe2f72cbeee28d8ad0d3000649974bb6638e467c1dec107c1` |
+| `client/public/packs/tieng/vktt/teleport.mp3` | `site/audio/sfx/teleport.mp3` | chỉnh đỉnh về -3 dBFS, MP3 64 kbps mono | `3aefe42454ff068f3621b2aea8c23365ed4eced0c4fb453d19e7908184d4175d` |
+| `client/public/packs/tieng/vktt/combat-win.mp3` | `site/audio/sfx/combat-win.mp3` | chỉnh đỉnh về -3 dBFS, MP3 64 kbps mono | `738a4b0460dd55d95741e121f8874b8950a1d57a628ec53218154cfe9684e86d` |
+| `client/public/packs/tieng/vktt/combat-lose.mp3` | `site/audio/sfx/combat-lose.mp3` | chỉnh đỉnh về -3 dBFS, MP3 64 kbps mono | `395a7db3540e32cfae1454e8218eee68d0eac665018968675ebe3f497c8afea0` |
+| `client/public/packs/tieng/vktt/combat-shield.mp3` | `site/audio/sfx/combat-shield.mp3` | chỉnh đỉnh về -3 dBFS, MP3 64 kbps mono | `d162259148edb0a44e4c6f9be843756f3946bd5bbe248a1a7f8f05b16cc26554` |
+| `client/public/packs/tieng/vktt/combat-control.mp3` | `site/audio/sfx/combat-control.mp3` | chỉnh đỉnh về -3 dBFS, MP3 64 kbps mono | `07670af86383a9ab44661362b3ffba849e12701c9382c3f266970cd763752e4d` |
+| `client/public/packs/tieng/vktt/combat-heal.mp3` | `site/audio/sfx/combat-heal.mp3` | chỉnh đỉnh về -3 dBFS, MP3 64 kbps mono | `c03a4d6d1f62859ab7610a56804a479cf2a96b9f55cccd0ae1639cbf1fa89413` |
+| `client/public/packs/tieng/vktt/combat-kill.mp3` | `site/audio/sfx/combat-kill.wav` | chỉnh đỉnh về -3 dBFS, MP3 64 kbps mono | `2086b27563b1c3903a44633293937250511fd694cf4f23dd5c8651f8ca3c8797` |
+| `client/public/packs/tieng/vktt/equip.mp3` | `site/audio/sfx/equip.wav` | chỉnh đỉnh về -3 dBFS, MP3 64 kbps mono | `469790b028289d43fdd02c11cd29462bbe12ec14e05abcede5886b34a0144307` |
+| `client/public/packs/tieng/vktt/click.wav` | `site/audio/sfx/click.wav` | chỉnh đỉnh về -3 dBFS, WAV mono | `6fbff3004c8658a272217448f57fd215d85dd81a0f1d44b7aaba78c4e99b435a` |
 
 ---
 

@@ -124,6 +124,11 @@
       "maxKb": 256,
       "load": "vao-ban-do-hoa-than"
     },
+    "sound": {
+      "_ghiChu": "Âm thanh dạng tệp (QUYET_DINH_M3 mục 111.6, nới mục 21): `packs/nhac/` + `packs/moi-truong/` tải theo bản đồ, trần MỖI tệp `trackMaxKb`; `packs/tieng/` (giao diện + tiếng chung) tải một lượt sau khi vào game, trần TỔNG `coreMaxKb`. Tắt tiếng / âm lượng 0 thì không tải. Không precache.",
+      "trackMaxKb": 2048,
+      "coreMaxKb": 1024
+    },
     "hdMaxFactor": 3,
     "mapLoadTimeoutMs": 8000,
     "dungeonLoadTimeoutMs": 3000,
