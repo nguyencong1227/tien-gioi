@@ -27,9 +27,9 @@ export const OUTFITS_TP28 = {
         "....w..bggG..",
         "...w.....bgG.",
         "..w......bgG.",
-        ".w........ggG",
-        "sssssssssssgw",
-        ".w........ggG",
+        ".w........gwG",
+        "sssssssssssww",
+        ".w........gwG",
         "..w......bgG.",
         "...w.....bgG.",
         "....w..bggG..",
@@ -47,18 +47,18 @@ export const OUTFITS_TP28 = {
     ...AO,
     ve: hinhVat(
       [
-        "...gg.gg.gg..",
-        "..gggggggggG.",
-        ".ggbgggggbgG.",
-        "gggggbbbgggGG",
-        ".gbgbgggbgbG.",
-        "ggbgbgsgbgbGG",
-        ".gbgbgggbkkkk",
-        "ggggGbbbkksSk",
-        ".ggbgggkbsssk",
-        "gggggggkbssSk",
-        ".GGGGGGkbbbk.",
-        "..GG.GGkkkk..",
+        "..gg.ggg.gg..",
+        ".gggggggggGG.",
+        "gggbgggggbgGG",
+        ".ggggbbbggGG.",
+        "gggbbgggbbgGG",
+        ".ggbggsggbgG.",
+        "gggbbgggbkkkk",
+        ".gggGbbbkksSk",
+        "gggbggGkbsssk",
+        ".ggggggkbssSk",
+        "gGGGGGGkbbbk.",
+        ".GG.GGG.kkk..",
       ],
       2,
     ),
@@ -73,17 +73,17 @@ export const OUTFITS_TP28 = {
     ve: hinhVat(
       [
         "....Sg.gS....",
-        "..SgSS.SSgS..",
-        ".SSSDSSSSDSS.",
-        "SgSDSSdSSDSgS",
-        ".SSDSdMdSDSS.",
-        "gSDSSdwdgSDSg",
-        "SSDSDdMdSDSSS",
-        ".SDDSdMdSDDS.",
-        "SgDSdMMMdSDgS",
-        ".SDSdMMMdSDS.",
-        "..SDdMMMdDS..",
-        "....ddMdd....",
+        "..SgSSSSSgS..",
+        ".SSSSgSgSSSS.",
+        "SgSSSdmdSSSgS",
+        ".SSDdmmmdDSS.",
+        "gSSSdmwmggSSg",
+        "SSDSSdmdSSDSS",
+        ".SSDSdmdSDSS.",
+        "SgSDdmmmdDSgS",
+        ".SSSdmmmdSSS.",
+        "..SDdmmmdDS..",
+        "....dmmmd....",
         ".....g.g.....",
       ],
       1,
@@ -129,13 +129,14 @@ export const MU_TP28 = {
     ten: "Mũ ảo thuật",
     id: "hat_ao_thuat",
     cho: "chung",
-    ve({ cx, R, Y, khoi, L, nho }) {
-      khoi(-2.3, -1.0, (t) => R * (0.86 - 0.12 * t), MAIN, 52, 5, { sac: (u) => (u < -0.55 ? 0 : u > 0.5 ? 2 : 1) }); // prettier-ignore
+    ve({ cx, R, Y, khoi, L, nho, ngang }) {
+      // nhìn ngang ống đều: loe ra thì hàng đỉnh nhô một điểm về sau gáy
+      khoi(-2.3, -1.0, (t) => R * (ngang ? 0.8 : 0.86 - 0.12 * t), MAIN, 52, 5, { sac: (u) => (u < -0.55 ? 0 : u > 0.5 ? 2 : 1) }); // prettier-ignore
       khoi(-1.3, -0.98, () => R * 0.78, SUB, 51, 5.4, { sac: (u) => (u > 0.4 ? 1 : 0) });
       khoi(-1.0, -0.72, (t) => R * (1.42 - 0.2 * t), MAIN, 50, 6, { sac: (u, t) => (t < 0.5 ? 0 : u > 0.5 ? 3 : 2) }); // prettier-ignore
       // mặt trên ống: vành sáng
       const y = Math.max(1, Y(-2.3));
-      for (let x = Math.round(cx - R * 0.6); x < cx + R * 0.6; x++)
+      for (let x = Math.round(cx - R * 0.4); x < cx + R * 0.4; x++)
         if (L.at(x, y) === MAIN) nho.push([x, y, MAIN, 0]);
     },
   },
