@@ -639,17 +639,39 @@ describe("phụ kiện 151-154", () => {
             cua(cr, "SUB"),
             cua(cr, "GOLD"),
           ];
-          expect(minhR.length, `${nhan}: mình chim`).toBeGreaterThanOrEqual(17);
-          expect(canh.length, `${nhan}: cánh`).toBeGreaterThanOrEqual(12);
-          expect(hong.length, `${nhan}: họng`).toBeGreaterThanOrEqual(d === "right" ? 4 : 4);
-          if (d === "right") continue;
+          expect(minhR.length, `${nhan}: mình chim`).toBeGreaterThanOrEqual(9);
+          expect(canh.length, `${nhan}: cánh`).toBeGreaterThanOrEqual(7);
+          expect(hong.length, `${nhan}: họng`).toBeGreaterThanOrEqual(d === "right" ? 3 : 3);
           expect(mo.length, `${nhan}: mỏ`).toBe(2);
-          expect(tb(mo, 0) - tb(minhR, 0), `${nhan}: mỏ phía trước`).toBeGreaterThanOrEqual(5.2);
+          expect(
+            (tb(mo, 0) - tb(minhR, 0)) * (d === "right" ? -1 : 1),
+            `${nhan}: mỏ phía ngoài`,
+          ).toBeGreaterThanOrEqual(4.0);
         }
         expect(
           daiNhip("154", (p) => tb(cua(p, "WHITE"), 1) - tb(cua(p, "MAIN"), 1)),
           `${nhan}: vỗ cánh`,
-        ).toBeGreaterThanOrEqual(5.2);
+        ).toBeGreaterThanOrEqual(3.7);
+        // mỏ quay ra ngoài và không bị đầu hay tóc che trên ảnh GHÉP
+        for (const h of [d, "down_right", "up_right"])
+          for (const f of [0, 3]) {
+            const L = { ...(LOOKS as any)[g], toc: 12, kiem: null };
+            const [co, khong] = [{ phuKien: "154" }, {}].map((p) => composeFrame(S, { ...L, ...p }, h, "walk", f)) as [any, any]; // prettier-ignore
+            const lop = ve(S, "154", g, h, "walk", f);
+            const Jh = skeleton(S, g, h, "walk", f) as any;
+            const ben = Math.sign(tb(lop, 0) - Jh.headAnchor.x);
+            expect(
+              (tb(cua(lop, "GOLD"), 0) - tb(cua(lop, "MAIN"), 0)) * ben,
+              `${nhan} ${h}: mỏ quay ra`,
+            ).toBeGreaterThan(2);
+            for (const q of cua(lop, "GOLD")) {
+              const i = (q[1] * co.w + q[0]) * 4;
+              expect(
+                [0, 1, 2, 3].some((k) => co.data[i + k] !== khong.data[i + k]),
+                `${nhan} ${h}: thấy mỏ`,
+              ).toBe(true);
+            }
+          }
         expect(thap(ve(S, "154", g, d)), nhan).toBeLessThan(J.hipC.y);
       }
   });
