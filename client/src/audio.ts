@@ -3,10 +3,9 @@
 
 import type { SkillDef } from "@tien-gioi/shared";
 import {
-  MUSIC,
-  SAMPLES,
+  Catalog,
+  loadCatalog,
   type AudioFile,
-  type FileId,
   type MusicId,
   type SampleId,
 } from "./am-thanh/danh-muc";
@@ -94,7 +93,7 @@ class SoundEngine {
   private joining = false;
   private paused = false;
   private synthOn = false;
-  private buffers = new Map<FileId, AudioBuffer>();
+  private buffers = new Map<string, AudioBuffer>();
   private samplesAsked: Promise<void> | null = null;
   private voices = new VoiceCap();
   private castVoices = new CastVoices<AudioBuffer>({
@@ -107,6 +106,9 @@ class SoundEngine {
     later: (fn, ms) => void setTimeout(fn, ms),
     now: () => performance.now(),
   });
+  /** Danh mục nhạc và tiếng dạng tệp */
+  catalog = new Catalog(loadCatalog, () => performance.now());
+  private hasTrack = (id: string) => this.catalog.music.has(id);
   /** Tiếng quái / trùm / nghề, lớp môi trường */
   world = new WorldSounds<AudioBuffer>(
     loadWorldData,
@@ -274,7 +276,7 @@ class SoundEngine {
     this.scene = s;
     if (isCombat(s)) {
       this.combatUntil = performance.now() + COMBAT_HOLD_MS;
-      this.combatTrack = pickMusic(s);
+      this.combatTrack = pickMusic(s, this.hasTrack);
     } else if (travelled || s.limbo) this.combatUntil = 0;
     if (travelled) this.sample("teleport");
     this.refreshMusic();
@@ -307,14 +309,10 @@ class SoundEngine {
     const s = early ? null : this.scene;
     const title =
       !s && (this.music.current()?.id === "title" || !(early || this.joining || this.scene));
-    const want = !on
-      ? null
-      : (this.forced ??
-        (s
-          ? MUSIC[pickMusic(s, performance.now() < this.combatUntil ? this.combatTrack : null)]
-          : title
-            ? MUSIC.title
-            : null));
+    const held = performance.now() < this.combatUntil ? this.combatTrack : null;
+    const id = s ? pickMusic(s, this.hasTrack, held) : title ? "title" : null;
+    if ((on && id) || (s && !this.muted && this.sfxVolume > 0)) this.catalog.load();
+    const want = on ? (this.forced ?? this.catalog.music.get(id ?? "") ?? null) : null;
     const amb = on && !this.forced && s ? this.world.amb(s) : null;
     this.music.setTrack(want);
     this.amb.setTrack(amb);
@@ -323,7 +321,8 @@ class SoundEngine {
     this.music.tick();
     this.amb.tick();
     // Nhạc tổng hợp (`tickBgm`) chỉ còn cho lúc không có tệp: màn đăng nhập, tiết kiệm dữ liệu, tải lỗi
-    const synth = on || saveData() ? !want || this.music.failed(want) : false;
+    // (danh mục chưa tải xong thì im, không chen giai điệu này vào)
+    const synth = on ? (want ? this.music.failed(want) : !id) : saveData();
     if (synth !== this.synthOn) {
       this.synthOn = synth;
       this.synthGain?.gain.setTargetAtTime(synth ? 0.22 : 0, this.ctx.currentTime, 0.4);
@@ -334,12 +333,13 @@ class SoundEngine {
     }
   }
 
-  private loadSamples(): Promise<void> {
-    return (this.samplesAsked ??= this.fetchSamples());
+  private async loadSamples(): Promise<void> {
+    // chưa có danh mục thì đừng ghi là đã xin: nhịp sau hỏi lại
+    if (this.catalog.ready) await (this.samplesAsked ??= this.fetchSamples());
   }
 
   private async fetchSamples() {
-    for (const f of Object.values(SAMPLES)) {
+    for (const f of this.catalog.samples.values()) {
       try {
         this.buffers.set(f.id, await this.fetchBuffer(f.url));
       } catch {
@@ -397,7 +397,7 @@ class SoundEngine {
     const buf = this.buffers.get(id);
     if (!buf || !this.ready() || !this.ctx || !this.sfxGain) return false;
     if (!this.voices.take(this.ctx.currentTime, buf.duration)) return true;
-    this.playBuffer(buf, SAMPLES[id].gain * volume);
+    this.playBuffer(buf, (this.catalog.samples.get(id)?.gain ?? 1) * volume);
     return true;
   }
 

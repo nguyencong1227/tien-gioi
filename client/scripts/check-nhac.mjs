@@ -39,12 +39,22 @@ async function main() {
   const port = await freePort();
   /** Đường dẫn âm thanh trang đã xin, theo thứ tự */
   const asked = [];
+  /** Danh mục nhạc (`tep-*.json`): số lần xin, và có đang trả lỗi không */
+  const bang = { xin: 0, hong: true };
   /** Yêu cầu vào phòng đang bị giữ */
   const joins = [];
   const server = http.createServer((req, res) => {
     const p = decodeURIComponent((req.url || "/").split("?")[0]);
     const m = /^\/packs\/((?:nhac|moi-truong|tieng)\/.+)$/.exec(p);
     if (m) asked.push(m[1]);
+    if (/^\/assets\/tep-[^/]+\.json$/.test(p)) {
+      // service worker cũng nạp trước tệp này: chỉ đếm yêu cầu của trang
+      if (!/\/sw\.js$/.test(req.headers.referer || "")) bang.xin++;
+      if (bang.hong) {
+        res.writeHead(503).end();
+        return;
+      }
+    }
     // vào phòng: giữ yêu cầu tới khi ca kiểm cho trả lời (luôn từ chối)
     if (p.startsWith("/matchmake/") && req.method === "POST") {
       joins.push(() =>
@@ -146,7 +156,22 @@ async function main() {
     );
     await key();
     await until("performance.now() - window.__moc > 2500", "chờ 2,5 giây");
-    check(asked.length === 0, `vừa mở tiếng: chưa tải nhạc (${asked})`);
+    check(asked.length + bang.xin === 0, `vừa mở tiếng: chưa tải nhạc (${asked})`);
+    // danh mục tải hỏng: im, trang vẫn chạy; máy chủ sống lại thì tự thử lại sau 30 giây (chờ thật, đồng hồ của trang)
+    check(await waitUntilTrue(() => bang.xin > 0, 15000, 60), "đã xin danh mục (máy chủ trả lỗi)");
+    await until("performance.now() - window.__moc > 8000", "chờ thêm vài giây");
+    check(
+      bang.xin === 1 && asked.length === 0 && pageErrors === 0,
+      `danh mục hỏng: không xin dồn dập, không tải nhạc, không lỗi JS (${bang.xin}, ${asked}, ${pageErrors})`,
+    );
+    check(
+      await evalJs(
+        "!!document.getElementById('login-form').onsubmit && window.__els.every((e) => !e.src.startsWith('blob:'))",
+      ),
+      "danh mục hỏng: im, màn đăng nhập vẫn dùng được",
+    );
+    bang.hong = false;
+    check(await waitUntilTrue(() => bang.xin > 1, 45000, 200), "tự xin lại danh mục");
     await until(ADVANCING, "sau đó nhạc màn đăng nhập chạy");
     check(asked.join() === "nhac/ai/title.mp3", `chỉ tải bản của màn đăng nhập (${asked})`);
 
@@ -185,6 +210,12 @@ async function main() {
       "new Promise((r) => { const t0 = window.__sound.stepIdx, c0 = window.__sound.ctx.currentTime; const f = () => (window.__sound.ctx.currentTime - c0 > 1.2 ? r(1) : requestAnimationFrame(f)); f(); })",
     );
     check(asked.length === 0, `đang tắt tiếng: không tải tệp nào (${asked.length})`);
+    check(
+      await evalJs(
+        "(() => { const s = window.__sound; s.enteredAt = 1; s.refreshMusic(); return s.catalog.nextTry === 0 && !s.catalog.ready; })()",
+      ),
+      "đang tắt tiếng, quá 4 giây: không xin cả danh mục",
+    );
 
     // giả vừa vào thế giới: 4 giây đầu nhường mạng cho hình bản đồ, chưa xin tệp âm thanh nào
     await evalJs(
@@ -389,6 +420,33 @@ async function main() {
       asked.some((f) => /^moi-truong\/ai\/(rung|cho)\.mp3$/.test(f)),
       `có lớp môi trường của chỗ đứng (${asked.filter((f) => f.startsWith("moi-truong/"))})`,
     );
+
+    // danh mục chưa có: im hẳn (không chen giai điệu tổng hợp), chưa ghi là đã xin tiếng; tiết kiệm dữ liệu thì giai điệu tổng hợp thay nhạc tệp. Một lượt đồng bộ
+    const thieu = JSON.parse(
+      await evalJs(`(() => {
+        const s = window.__sound, c = s.catalog, { music } = c, daXin = s.samplesAsked;
+        const r = {};
+        s.refreshMusic();
+        r.coBang = s.synthOn;
+        Object.assign(c, { music: new Map(), ready: false, nextTry: Infinity });
+        s.samplesAsked = null;
+        s.refreshMusic();
+        r.thieuBang = s.synthOn;
+        r.xinTieng = s.samplesAsked !== null;
+        Object.assign(c, { music, ready: true });
+        s.samplesAsked = daXin;
+        Object.defineProperty(navigator, "connection", { value: { saveData: true }, configurable: true });
+        s.refreshMusic();
+        r.tietKiem = s.synthOn;
+        delete navigator.connection;
+        s.refreshMusic();
+        return JSON.stringify(r);
+      })()`),
+    );
+    check(!thieu.coBang && !thieu.thieuBang, "chưa có danh mục: im, không phát giai điệu tổng hợp");
+    check(!thieu.xinTieng, "chưa có danh mục: chưa ghi là đã xin tiếng");
+    check(thieu.tietKiem, "tiết kiệm dữ liệu: giai điệu tổng hợp thay nhạc tệp");
+    await until(veVung, "có lại danh mục: nhạc vùng");
 
     await evalJs("window.__sound.setBgmVolume(0)");
     await until("window.__sound.playingCode() === null", "âm lượng nhạc 0: im");

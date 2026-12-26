@@ -87,15 +87,13 @@ export class WorldSounds<B> {
   }
 }
 
-export const ambFile = (id: string, m: WorldSoundData["mt"][string]): AudioFile =>
-  ({
-    id,
-    code: m.ma,
-    label: m.ten,
-    gain: 1,
-    url: `/packs/${m.path}?v=${m.v}`,
-    dur: m.dur,
-  }) as unknown as AudioFile; // id môi trường không nằm trong `tep.json`
+export const ambFile = (id: string, m: WorldSoundData["mt"][string]): AudioFile => ({
+  id,
+  code: m.ma,
+  gain: 1,
+  url: `/packs/${m.path}?v=${m.v}`,
+  dur: m.dur,
+});
 
 export const loadWorldData = async (): Promise<WorldSoundData> => {
   const r = await fetch(url);
