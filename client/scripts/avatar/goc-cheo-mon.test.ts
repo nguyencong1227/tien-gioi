@@ -23,7 +23,7 @@ const gom = (re: RegExp) =>
   );
 const AO = gom(/^OUTFITS(_[A-Z]+\d*)?$/);
 const CHOANG = gom(/^CHOANG(_[A-Z]+\d*)?$/);
-const PK = gom(/^PHU_KIEN(_\d)?$/);
+const PK = gom(/^PHU_KIEN(_\d+)?$/);
 const KHOA = { outfit: "outfit", choang: "cloak", phuKien: "accessory" } as const;
 const S = SIZES.S;
 type Lop = { ramp: number[]; part: number[]; at: (x: number, y: number) => number };
