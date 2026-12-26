@@ -10,6 +10,8 @@ import type { AudioFile } from "./danh-muc";
 
 export type MonEvent = "danh" | "guc" | "gam";
 export interface WorldSoundData {
+  /** Tên hiển thị theo mã của tiếng khai ở `danh-muc.ts` / `nghe.ts` (chỉ trang nghe thử dùng) */
+  ten: Record<string, string>;
   tep: Record<string, { ma: string; ten: string; v: string }>;
   mt: Record<string, { ma: string; ten: string; path: string; v: string; dur: number }>;
   noi: Record<string, string>;

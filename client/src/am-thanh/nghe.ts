@@ -6,24 +6,24 @@ import { FIRST_CODE, loadCastLib } from "./tieng-chieu";
 import { MUSIC, SAMPLES, type AudioFile, type SampleId } from "./danh-muc";
 
 /** Tiếng tổng hợp bằng mã (không có tệp); tiếng chiêu theo hệ là AT-40 trở đi. */
-export const SYNTH: ReadonlyArray<{ code: string; label: string; play: () => void }> = [
-  { code: "AT-20", label: "Vung kiếm chém", play: () => sound.slash() },
-  { code: "AT-21", label: "Phóng kiếm khí", play: () => sound.sword() },
-  { code: "AT-22", label: "Trúng đòn", play: () => sound.hit() },
-  { code: "AT-23", label: "Trúng đòn chí mạng", play: () => sound.hit(true) },
-  { code: "AT-24", label: "Báo đứng trong vùng nguy hiểm", play: () => sound.warn() },
-  { code: "AT-25", label: "Rèn trang bị", play: () => sound.forge() },
-  { code: "AT-26", label: "Nhặt đồ", play: () => sound.pickup() },
-  { code: "AT-27", label: "Lên tầng", play: () => sound.levelup(false) },
-  { code: "AT-28", label: "Đột phá thất bại", play: () => sound.breakfail() },
-  { code: "AT-29", label: "Xong nhiệm vụ", play: () => sound.questDone() },
-  { code: "AT-30", label: "Trùm gồng chiêu", play: () => sound.boss("cast") },
-  { code: "AT-31", label: "Trùm giáng đòn", play: () => sound.boss("strike") },
-  { code: "AT-32", label: "Trùm đổi giai đoạn", play: () => sound.boss("phase") },
-  { code: "AT-33", label: "Trùm cuồng nộ", play: () => sound.boss("enrage") },
-  { code: "AT-34", label: "Trùm dựng giáp", play: () => sound.boss("armor") },
-  { code: "AT-35", label: "Trùm gọi quái", play: () => sound.boss("summon") },
-  { code: "AT-36", label: "Đạn của quái", play: () => sound.bolt() },
+export const SYNTH: ReadonlyArray<{ code: string; label?: string; play: () => void }> = [
+  { code: "AT-20", play: () => sound.slash() },
+  { code: "AT-21", play: () => sound.sword() },
+  { code: "AT-22", play: () => sound.hit() },
+  { code: "AT-23", play: () => sound.hit(true) },
+  { code: "AT-24", play: () => sound.warn() },
+  { code: "AT-25", play: () => sound.forge() },
+  { code: "AT-26", play: () => sound.pickup() },
+  { code: "AT-27", play: () => sound.levelup(false) },
+  { code: "AT-28", play: () => sound.breakfail() },
+  { code: "AT-29", play: () => sound.questDone() },
+  { code: "AT-30", play: () => sound.boss("cast") },
+  { code: "AT-31", play: () => sound.boss("strike") },
+  { code: "AT-32", play: () => sound.boss("phase") },
+  { code: "AT-33", play: () => sound.boss("enrage") },
+  { code: "AT-34", play: () => sound.boss("armor") },
+  { code: "AT-35", play: () => sound.boss("summon") },
+  { code: "AT-36", play: () => sound.bolt() },
   ...ELEMENTS.map((e, i) => ({
     code: `AT-${40 + i}`,
     label: `Chiêu hệ ${e.name} (bản lùi)`,
@@ -59,8 +59,8 @@ export function openNghe(): void {
   add("h2", "Nghe thử âm thanh");
   add("p", "Bấm để nghe. Báo sửa bằng mã, ví dụ: NH-02 to quá.");
   const group = (title: string, items: Array<{ code: string; label: string; play(): void }>) => {
-    add("h3", title);
-    const row = add("div", "");
+    add("h3", title, main);
+    const row = add("div", "", main);
     row.style.cssText = "display:flex;flex-wrap:wrap;gap:8px";
     for (const it of items) {
       const b = add("button", `${it.code} ${it.label}`, row);
@@ -69,13 +69,16 @@ export function openNghe(): void {
     }
   };
   const track = (t: AudioFile) => ({ ...t, play: () => sound.preview(t) });
-  group("Nhạc nền", Object.values(MUSIC).map(track));
+  const main = add("div", "Đang tải");
   loadWorldData().then(
     (d) => {
+      main.textContent = "";
       sound.world.data = d;
+      const label = <T extends { code: string }>(t: T) => ({ label: d.ten[t.code] ?? "", ...t });
+      group("Nhạc nền", Object.values(MUSIC).map(track).map(label));
       group(
         "Môi trường",
-        Object.entries(d.mt).map(([id, m]) => track(ambFile(id, m))),
+        Object.entries(d.mt).map(([id, m]) => ({ ...track(ambFile(id, m)), label: m.ten })),
       );
       group(
         "Quái, trùm, nghề",
@@ -85,16 +88,16 @@ export function openNghe(): void {
           play: () => void playWhenReady(id),
         })),
       );
+      group(
+        "Tiếng dạng tệp",
+        Object.values(SAMPLES).map((t) =>
+          label({ ...t, play: () => void sound.playFile(t.id as SampleId) }),
+        ),
+      );
+      group("Tiếng tổng hợp", SYNTH.map(label));
     },
-    () => add("p", "Không tải được bảng tiếng quái."),
+    () => (main.textContent = "Không tải được danh mục."),
   );
-  group("Tiếng dạng tệp", [
-    ...Object.values(SAMPLES).map((t) => ({
-      ...t,
-      play: () => void sound.playFile(t.id as SampleId),
-    })),
-  ]);
-  group("Tiếng tổng hợp", [...SYNTH]);
   add("h3", "Tiếng từng chiêu");
   const casts = add("div", "Đang tải");
   loadCastLib().then(
