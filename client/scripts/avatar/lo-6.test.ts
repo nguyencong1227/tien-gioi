@@ -73,16 +73,21 @@ it("mã nối tiếp các lô trước, chưa có trong `COSMETICS`, mỗi giớ
   expect(MA_MAT_LO_6).toEqual([37, 38, 39, 40, 41, 42]);
   expect(MA_PHU_KIEN_6).toEqual(["23", "24", "25", "26"]);
   expect(Object.keys(PHU_KIEN_6_MAU)).toEqual(MA_PHU_KIEN_6);
+  // Phụ kiện lô 6 (#2999) ĐÃ nối `COSMETICS`; chỉ kiểm tóc / vũ khí / mặt CHƯA nối.
   for (const [o, ds] of [
     ["hair", MA_TOC_LO_6],
     ["weaponSkin", MA_KIEM_LO_6.map(Number)],
     ["face", MA_MAT_LO_6],
-    ["accessory", MA_PHU_KIEN_6.map(Number)],
   ] as const)
     for (const c of COSMETICS.filter((k) => k.slot === o)) expect(ds).not.toContain(c.code);
   for (const g of ["nam", "nu"])
     expect(Object.values(TOC_LO_6).filter((d: any) => d.cho === g)).toHaveLength(3);
-  const id = [...Object.values(KIEM_LO_6), ...Object.values(PHU_KIEN_6)].map((d: any) => d.id);
+  // Phụ kiện đã nối nên id art phụ kiện TRÙNG `COSMETICS` (đúng ý đồ); chỉ kiểm id art CHƯA nối
+  // (vũ khí) không trùng `COSMETICS` và không trùng nhau.
+  const cosIds = new Set(COSMETICS.map((c) => c.id));
+  const id = [...Object.values(KIEM_LO_6), ...Object.values(PHU_KIEN_6)]
+    .map((d: any) => d.id)
+    .filter((s: string) => !cosIds.has(s));
   expect(new Set([...id, ...COSMETICS.map((c) => c.id)]).size).toBe(id.length + COSMETICS.length);
 });
 
