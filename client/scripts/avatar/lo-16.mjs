@@ -112,7 +112,7 @@ export const MAT_LO_16 = {
     them(c) {
       const [a, b] = [Math.min(...c.giua), Math.max(...c.giua)];
       const chan = a - (c.ngang ? 2 : 0);
-      const [dau, cuoi] = [chan - 3, b + (c.ngang ? 1 : 4)];
+      const [dau, cuoi] = [chan - 3, b + (c.ngang ? 2 : 5)];
       for (let x = dau; x <= cuoi; x++)
         if (x === chan) for (const j of [-1, 0, 1, 2]) c.cham(x, c.my + j, GOLD, j > 0 ? 1 : 0);
         else {

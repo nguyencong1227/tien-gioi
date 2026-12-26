@@ -8,7 +8,7 @@ import { SIZES } from "./rig.mjs";
 
 const S = (SIZES as any).S;
 /** Mọi món đặt bằng `canhDau`. */
-const MON = ["53", "54", "57", "59", "62", "65", "73", "77", "80", "81"];
+const MON = ["53", "54", "57", "59", "62", "65", "73", "77", "80", "81", "84", "86"];
 
 it.each(MON)("PK-%s: tâm món không dời quá 8 điểm giữa hai khung liền nhau", (m) => {
   const loi: string[] = [];

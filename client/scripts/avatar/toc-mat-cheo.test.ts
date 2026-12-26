@@ -228,8 +228,8 @@ describe("mặt góc chéo", () => {
         }
         return;
       }
-      if (ma === 91) {
-        // mắt nhắm tịt > <: nét sẫm thay con ngươi ở cả hai bên, cả hai cột
+      if (ma === 91 || ma === 102) {
+        // mắt nhắm tịt > <, mắt cười của mặt nạ sứ: nét sẫm thay con ngươi ở cả hai bên, cả hai cột
         for (const n of [0, 1]) {
           const x = diem(mat("down_right", ma, n), (r, _u, v) => r === RAMP.GRIP && v < R * 0.5).map((p) => p[0]); // prettier-ignore
           const g = x.filter((u) => u < R * 0.2).length;
@@ -305,8 +305,8 @@ describe("mặt góc chéo", () => {
       expect(xa.length).toBeGreaterThan(0);
       if (ma !== 16 && ma !== 21) expect(gan.length).toBeGreaterThanOrEqual(xa.length);
       expect(N(1).length).toBe(0);
-      // mắt xa chỉ thấy một cột (19: mày trắng rủ ngang hàng mắt)
-      const hang = diem(mat("down_right", ma), (r, u, v) => v === 1.5 && u > R * 0.35 && (r === RAMP.EYE || r === RAMP.WHITE)); // prettier-ignore
+      // mắt xa chỉ thấy một cột (19: mày trắng rủ ngang hàng mắt; 101: mặt phủ phấn trắng nên chỉ đếm con ngươi)
+      const hang = diem(mat("down_right", ma), (r, u, v) => v === 1.5 && u > R * 0.35 && (r === RAMP.EYE || (ma !== 101 && r === RAMP.WHITE))); // prettier-ignore
       if (ma !== 19) expect(hang.length).toBeLessThanOrEqual(1);
     },
   );

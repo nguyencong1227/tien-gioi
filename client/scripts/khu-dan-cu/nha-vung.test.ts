@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { leuDa, nhaSan, nhaTuyet, nhaVan, O, raoCoc, thuyenQuan } from "./nha-vung.mjs";
 import { leuQuy, nhaAi, nhaKiem, tuongKiem } from "./nha-vung-2.mjs";
+import { nhaBang, nhaCao, nhaGau, nhaHo, nhaRan, nhaVuon } from "./nha-vung-3.mjs";
 
 interface Hinh {
   w: number;
@@ -19,6 +20,12 @@ const NHA: [string, Ve, readonly number[]][] = [
   ["doanh trại đá", (rong) => nhaAi({ rong }), [4, 5, 6]],
   ["vọng lâu đá", (rong) => nhaAi({ rong, tang: 2 }), [3, 4]],
   ["lều quỷ thị", (rong) => leuQuy({ rong }), [3, 4, 5]],
+  ["nhà cáo", (rong) => nhaCao({ rong }), [4, 5, 6]],
+  ["nhà rắn", (rong) => nhaRan({ rong }), [3, 4, 5]],
+  ["nhà gấu", (rong) => nhaGau({ rong }), [4, 5, 6]],
+  ["nhà hổ", (rong) => nhaHo({ rong }), [4, 5, 6]],
+  ["nhà vượn", (rong) => nhaVuon({ rong }), [4, 5, 6]],
+  ["nhà băng", (rong) => nhaBang({ rong }), [4, 5, 6]],
   ["lư xá kiếm tu", (rong) => nhaKiem({ rong }), [4, 5, 6]],
 ];
 const ca = NHA.flatMap(([ten, ve, co]) => co.map((rong) => ({ ten, ve, rong })));
@@ -48,7 +55,9 @@ describe("nhà theo vùng (mục 114)", () => {
     ({ ten, ve, rong }) => {
       const t = ve(rong);
       // hàng ngang tầm ngực: thân nhà (đồ treo, dây ghì, đá chặn được ló ra chút ít)
-      const [a, b] = mep(t, t.h - 14);
+      // gò rắn và gốc cây vượn thon dần lên trên: đo sát chân, nơi hình chạm phần chặn đường
+      const thon = ten === "nhà rắn" || ten === "nhà vượn";
+      const [a, b] = mep(t, t.h - (thon ? 4 : 14));
       const lech = ten === "lều da" ? 10 : 6;
       expect(Math.abs(b - a + 1 - rong * O)).toBeLessThanOrEqual(lech);
       expect(Math.abs((a + b + 1) / 2 - t.w / 2)).toBeLessThanOrEqual(3);
@@ -76,6 +85,12 @@ describe("nhà theo vùng (mục 114)", () => {
       nhaAi({ rong: 4 }),
       leuQuy({}),
       nhaKiem({ rong: 4 }),
+      nhaCao({ rong: 4 }),
+      nhaRan({}),
+      nhaGau({ rong: 4 }),
+      nhaHo({ rong: 4 }),
+      nhaVuon({ rong: 4 }),
+      nhaBang({ rong: 4 }),
     ].map((t) => dang(t as Hinh));
     expect(new Set(ds).size).toBe(ds.length);
   });
