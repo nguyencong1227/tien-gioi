@@ -6,6 +6,7 @@
 
 - `client/scripts/khu-dan-cu/bo-cuc.ts`: bố cục Lạc Hà Trấn và Uy Vân Kinh, toạ độ ô của bản đồ thật.
 - `nha.mjs`: bộ mảnh dùng chung (nhà 1 tới 3 tầng, tường, vọng lâu, cổng, cầu, giếng, đình, vườn thuốc, đài thử linh căn...). Vùng mới thêm một bảng màu trong `KIEU`.
+- `ranh-vung.mjs`: rào / tường ngang, dọc và cổng của tám nơi còn lại (`raoNgang`, `raoDoc`, `congVung`), đi cùng nhà theo vùng của M (`nha-vung*.mjs`). Tờ xem: `docs/screenshots/khu-dan-cu/ranh-vung.png`. Chỉ là bộ mảnh; bố cục các nơi đó làm sau khi hai mẫu được duyệt.
 - `kiem.ts` + `khu-dan-cu.test.ts`: kiểm bố cục trên địa hình thật (mục 4).
 - `npx tsx client/scripts/khu-dan-cu/phoi-canh.ts <thư mục>`: ghép ảnh mẫu. Nền do bộ vẽ nền của game dựng, NPC là hình đang dùng; đây **không phải ảnh chụp trong game**.
 
