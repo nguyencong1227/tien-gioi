@@ -45,6 +45,10 @@ import { MU_TP2 } from "./trang-phuc-2.mjs";
 import { MU_TP3 } from "./trang-phuc-3.mjs";
 import { MU_TP4 } from "./trang-phuc-4.mjs";
 import { MU_TP5 } from "./trang-phuc-5.mjs";
+import { MA_OUTFIT_TP2 } from "./trang-phuc-2.mjs";
+import { MA_OUTFIT_TP3 } from "./trang-phuc-3.mjs";
+import { MA_OUTFIT_TP4 } from "./trang-phuc-4.mjs";
+import { MA_OUTFIT_TP5 } from "./trang-phuc-5.mjs";
 import { MA_MAT_MOI, MA_TOC_MOI } from "./dau-moi.mjs";
 import { MA_AO_TB } from "./ao-trang-bi.mjs";
 import { MA_AO_TB2 } from "./ao-trang-bi-2.mjs";
@@ -1156,7 +1160,17 @@ describe("y phục ngoại trang (L3, #2001)", () => {
 
   it("đủ mọi mã ô `outfit` của shared, mỗi mã một bảng số + một cặp màu; không trùng khoá với y phục theo bậc", () => {
     const ma = COSMETICS.filter((c) => c.slot === "outfit").map((c) => String(c.code));
-    expect(ma.sort()).toEqual([...Y_PHUC_NT, ...MA_SHOP.outfit!, ...MA_OUTFIT_KD].sort());
+    // Đủ mọi mã ô `outfit`: cốt (Y_PHUC_NT) + shop + khởi đầu (MA_OUTFIT_KD) + y phục lô 2-6 (lấy từ OUTFITS_TP2..5, KHÔNG gõ tay).
+    const maHyVong = [
+      ...Y_PHUC_NT,
+      ...MA_SHOP.outfit!,
+      ...MA_OUTFIT_KD,
+      ...MA_OUTFIT_TP2,
+      ...MA_OUTFIT_TP3,
+      ...MA_OUTFIT_TP4,
+      ...MA_OUTFIT_TP5,
+    ];
+    expect(ma.sort()).toEqual([...maHyVong].sort());
     expect(Object.keys(Y_PHUC_MAU)).toEqual(Y_PHUC_NT);
     for (const m of Y_PHUC_NT) expect(Object.keys(OUTFITS)).not.toContain(m);
   });
