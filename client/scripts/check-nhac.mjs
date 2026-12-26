@@ -141,7 +141,7 @@ async function main() {
     const base = await evalJs(
       "(() => { const s = window.__scene; return s.map.inTown(s.predX, s.predY) ? 'town' : 'wild'; })()",
     );
-    const code = base === "town" ? "NH-01" : "NH-02";
+    const code = base === "town" ? "NH-11" : "NH-12";
     await until(`window.__sound.playingCode() === ${JSON.stringify(code)}`, `phát ${code}`);
     await until(ADVANCING, "`<audio>` chạy thật");
     await waitUntilTrue(
@@ -152,7 +152,7 @@ async function main() {
     check(asked.filter((f) => f.startsWith("tieng/")).length === 10, "tải đủ 10 tiếng dạng tệp");
     const tracks = asked.filter((f) => f.startsWith("nhac/"));
     check(
-      tracks.length === 1 && tracks[0] === `nhac/vktt/${base}.mp3`,
+      tracks.length === 1 && tracks[0] === `nhac/ai/${base === "town" ? "town" : "map"}_lac_ha.mp3`,
       `chỉ tải bản của chỗ đứng (${tracks})`,
     );
     await until("window.__sound.sample('win')", "phát được tiếng dạng tệp");
@@ -171,7 +171,7 @@ async function main() {
     await evalJs(
       "(() => { const s = window.__scene; s.syncBossBar = () => {}; s.bossNear = true; })()",
     );
-    await until("window.__sound.playingCode() === 'NH-04'", "có trùm: nhạc giao chiến");
+    await until("window.__sound.playingCode() === 'NH-31'", "có trùm: nhạc giao chiến");
     await evalJs("window.__scene.bossNear = false");
     await until(
       `window.__sound.playingCode() === ${JSON.stringify(code)}`,
@@ -192,7 +192,7 @@ async function main() {
     await until("document.querySelectorAll('#nghe-thu button').length > 30", "hiện danh sách");
     await key();
     await evalJs("(window.__seen = [], 1)");
-    for (const c of ["NH-01", "NH-02", "NH-03", "NH-04", "NH-05"]) {
+    for (const c of ["NH-01", "NH-05", "NH-12", "NH-27", "NH-31"]) {
       await evalJs(
         `[...document.querySelectorAll('#nghe-thu button')].find((b) => b.textContent.startsWith('${c}')).click()`,
       );

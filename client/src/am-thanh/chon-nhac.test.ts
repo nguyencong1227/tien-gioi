@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getMap } from "@tien-gioi/shared";
+import { MUSIC } from "./danh-muc";
 import { pickAmbience, pickMusic, type AudioScene } from "./chon-nhac";
 import { MAX_VOICES, MINOR_VOICES, VoiceCap, distanceVolume } from "./chong-don";
 
@@ -15,22 +16,32 @@ const S: AudioScene = {
 
 describe("chọn nhạc", () => {
   it.each<[string, Partial<AudioScene>, string]>([
-    ["trấn", { inTown: true }, "town"],
-    ["hoang dã", {}, "wild"],
-    ["trùm", { boss: true }, "combat"],
-    ["quyết đấu trong trấn", { duel: true, inTown: true }, "combat"],
-    ["chặn đường", { kind: "arena" }, "combat"],
+    ["trấn", { inTown: true }, "town_lac_ha"],
+    ["hoang dã", {}, "map_lac_ha"],
+    ["trấn chưa có bản riêng", { mapId: "han_van", inTown: true }, "town"],
+    ["bản đồ chưa có bản riêng", { mapId: "chua_co" }, "wild"],
+    ["id lạ", { mapId: "constructor" }, "wild"],
+    ["trùm", { boss: true }, "boss"],
+    ["quyết đấu trong trấn", { duel: true, inTown: true }, "duel"],
+    ["chặn đường", { kind: "arena" }, "duel"],
     ["bí cảnh", { kind: "dungeon", inTown: true }, "abyss"],
-    ["trùm trong bí cảnh", { kind: "dungeon", boss: true }, "combat"],
-    ["tháp", { tower: true }, "abyss"],
-    ["Hoàng Tuyền che mọi thứ", { limbo: true, boss: true }, "abyss"],
+    ["trùm trong bí cảnh", { kind: "dungeon", boss: true }, "boss"],
+    ["tháp", { tower: true }, "tower"],
+    ["Hoàng Tuyền che mọi thứ", { limbo: true, boss: true }, "limbo"],
     ["bảng tông môn", { sect: true, inTown: true }, "sect"],
     ["vùng ẩn", { kind: "hidden" }, "sect"],
   ])("%s", (_n, s, want) => expect(pickMusic({ ...S, ...s })).toBe(want));
 
+  it("mọi bản nhạc riêng của bản đồ đều trỏ tới bản đồ có thật", () => {
+    for (const id of Object.keys(MUSIC)) {
+      const m = /^(?:town|map)_(.+)$/.exec(id);
+      if (m) expect(getMap(m[1]!), id).toBeDefined();
+    }
+  });
+
   it("vừa hết trận thì còn giữ nhạc giao chiến, trừ khi đã xuống Hoàng Tuyền", () => {
-    expect(pickMusic(S, true)).toBe("combat");
-    expect(pickMusic({ ...S, limbo: true }, true)).toBe("abyss");
+    expect(pickMusic(S, "boss")).toBe("boss");
+    expect(pickMusic({ ...S, limbo: true }, "boss")).toBe("limbo");
   });
 
   it("tiếng đêm: chỉ ngoài trấn, bản đồ khai báo phải có thật", () => {

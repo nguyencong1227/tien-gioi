@@ -189,8 +189,6 @@ Tác giả Hải Quân · Bắc Team, dùng với sự cho phép của tác gi�
 | Tệp | Nguồn trong bản sao | Đã chỉnh | SHA-256 |
 |---|---|---|---|
 | `client/public/packs/nhac/vktt/town.mp3` | `site/audio/bgm/town.mp3` | đưa về khoảng -20 LUFS, MP3 96 kbps | `8113fe47fe40b3cd054a78954142b6999f47f987d8be8b8717ffabbd8e25526d` |
-| `client/public/packs/nhac/vktt/combat.mp3` | `site/audio/bgm/combat.mp3` | cắt 188 giây đầu, đưa về khoảng -20 LUFS, MP3 80 kbps | `b4363742b91a5ea0ff25180d53781e309d45a0561d1130c56ac192c45f46aa0b` |
-| `client/public/packs/nhac/vktt/sect.mp3` | `site/audio/bgm/sect.mp3` | cắt 178 giây đầu, đưa về khoảng -20 LUFS, MP3 80 kbps | `6b80a5ae06036b359df801feebc2bdf0ff660226958c6cf8d937ddd22fa0ae89` |
 | `client/public/packs/nhac/vktt/wild.mp3` | `site/audio/bgm/wild.mp3` | cắt 200 giây đầu, đưa về khoảng -20 LUFS, MP3 80 kbps | `8135f7186839f388caf3461661f68d28016e5f244c3e83106c1e9d32f98ee81f` |
 | `client/public/packs/nhac/vktt/abyss.mp3` | `site/audio/bgm/abyss.mp3` | cắt 200 giây từ giây 0,93, đưa về khoảng -20 LUFS, MP3 80 kbps | `4d01dd69435546fb8b0841b8dc13627fbdc4d704e3dd620e5183f027fce0ecfd` |
 | `client/public/packs/moi-truong/vktt/night.mp3` | `site/audio/amb/night.mp3` | đưa về khoảng -20 LUFS, MP3 80 kbps | `c2f16c6abbed8e46a9eabe063c06b1e2460e70e3439287a5d7d58368bde55b36` |
@@ -206,6 +204,28 @@ Tác giả Hải Quân · Bắc Team, dùng với sự cho phép của tác gi�
 | `client/public/packs/tieng/vktt/click.wav` | `site/audio/sfx/click.wav` | chỉnh đỉnh về -3 dBFS, WAV mono | `6fbff3004c8658a272217448f57fd215d85dd81a0f1d44b7aaba78c4e99b435a` |
 
 ---
+
+### 2g. Nhạc nền do nhóm sinh bằng AI (QUYET_DINH_M3 mục 111)
+
+Dev O sinh bằng ACE-Step 1.5 (MIT; bản tách tệp Comfy-Org, Apache-2.0) chạy trên máy của nhóm, không lời, không lấy mẫu từ bản nhạc có thật. Model, lời nhắc, seed, đoạn cắt của từng bản: `docs/audio/nguon/<mã>.json`. Chỉnh: lọc dưới 40 Hz, cắt đúng ô nhịp, đưa về khoảng -20 LUFS, MP3 96 kbps.
+
+| Tệp | Mã | SHA-256 |
+|---|---|---|
+| `client/public/packs/nhac/ai/town_lac_ha.mp3` | NH-11 Lạc Hà Trấn | `2abe02ca1fc2a008014617bc99dff3d09c7efbaf19a8ce78361c118ea897078e` |
+| `client/public/packs/nhac/ai/map_lac_ha.mp3` | NH-12 Lạc Hà, ngoài trấn | `7a1166245ea8fc1a585b3eb4ca8410fa56cf85cc87e08559df43a3d2f2003a4d` |
+| `client/public/packs/nhac/ai/map_am_suong.mp3` | NH-14 Âm Sương Trạch | `3008cdfcdd1e6e58234770e8a1e5974b032620a8a43bda5f8c3f9f62068e055d` |
+| `client/public/packs/nhac/ai/map_han_van.mp3` | NH-15 Hàn Vân Lĩnh | `4a7fd9e7106d163ed65248b8bf89afafaadafbe2687ac6763d68dabe9b14e061` |
+| `client/public/packs/nhac/ai/map_lang_hoang.mp3` | NH-16 Lang Hoang | `cb18877c64699f8ebcafc06af51323493170ff2302ad13891aaa6de26a4b7862` |
+| `client/public/packs/nhac/ai/map_kiem_trach.mp3` | NH-20 Kiếm Trạch | `e85be6584a49ea23e8cc95d3783824b321a89f1e65429f14b3eafa2e718abfcb` |
+| `client/public/packs/nhac/ai/map_thien_mon_ha.mp3` | NH-21 Thiên Môn Hạ | `e57f0429633d5ed10e261032d90207fa6e474b0b10f424fb2d53adcb32a45a19` |
+| `client/public/packs/nhac/ai/map_u_hung_linh.mp3` | NH-24 U Hùng Lĩnh | `258adbdcbadf1081c81e0c81867e7de8bc22e7c787fa76aafbe4ed747e967986` |
+| `client/public/packs/nhac/ai/map_liet_ho_hoang.mp3` | NH-25 Liệt Hổ Hoang | `e58ec93cff8ff7a87384074b817f39af6e6c90945e56638cd909667143163db9` |
+| `client/public/packs/nhac/ai/map_linh_vien_son.mp3` | NH-26 Linh Viên Sơn | `4e07c4b65adde01d91577812239395da548b9eca3ee43327f556b252ed3848ed` |
+| `client/public/packs/nhac/ai/sect.mp3` | NH-27 Tông môn | `9febead651bac5aac41cde86c9cab1666ed7e8a744f5b1a24cbf699e7c3f48b6` |
+| `client/public/packs/nhac/ai/tower.mp3` | NH-28 Vô Nhai Uyên | `b4badc487f41ef40b580c14fe9e39e258ae93ef03b8c7398329e890deef956c0` |
+| `client/public/packs/nhac/ai/duel.mp3` | NH-30 Quyết đấu | `bf8572c47efcde367983432104c1960ebb11acdbe3114bcba0612e9b6990b887` |
+| `client/public/packs/nhac/ai/boss.mp3` | NH-31 Trùm | `069445734d4ce9b96ec67112863ba799c2d06c7e7d5b1d33017811772aa82e43` |
+| `client/public/packs/nhac/ai/limbo.mp3` | NH-33 Hoàng Tuyền | `d816b05754c10a8aa1f24edde8ed7f7a31610c515c248f08806cf02558ff872d` |
 
 ## 3. Tuyên bố tuân thủ bản quyền
 

@@ -1,0 +1,145 @@
+{
+  "town": {
+    "bytes": 926949,
+    "lufs": -20.5,
+    "dinh": -4.1
+  },
+  "wild": {
+    "bytes": 2000738,
+    "lufs": -20.4,
+    "dinh": -6.8
+  },
+  "abyss": {
+    "bytes": 2000738,
+    "lufs": -20.4,
+    "dinh": -4.3
+  },
+  "night": {
+    "bytes": 229898,
+    "lufs": -20.7,
+    "dinh": -10.2
+  },
+  "breakthrough": {
+    "bytes": 61668,
+    "lufs": -17.8,
+    "dinh": -3.6
+  },
+  "teleport": {
+    "bytes": 13602,
+    "lufs": -18.8,
+    "dinh": -3.3
+  },
+  "win": {
+    "bytes": 14856,
+    "lufs": -14.1,
+    "dinh": -3.2
+  },
+  "lose": {
+    "bytes": 10050,
+    "lufs": -22.9,
+    "dinh": -3.3
+  },
+  "shield": {
+    "bytes": 12348,
+    "lufs": -29.9,
+    "dinh": -3.4
+  },
+  "control": {
+    "bytes": 12557,
+    "lufs": -22,
+    "dinh": -3.8
+  },
+  "heal": {
+    "bytes": 9423,
+    "lufs": -15.3,
+    "dinh": -3.4
+  },
+  "kill": {
+    "bytes": 5452,
+    "lufs": -18.3,
+    "dinh": -3.4
+  },
+  "equip": {
+    "bytes": 2735,
+    "dinh": -2.9
+  },
+  "click": {
+    "bytes": 556,
+    "dinh": -3
+  },
+  "town_lac_ha": {
+    "bytes": 859553,
+    "lufs": -20.4,
+    "dinh": -4.4
+  },
+  "map_lac_ha": {
+    "bytes": 794664,
+    "lufs": -20.4,
+    "dinh": -6.1
+  },
+  "map_am_suong": {
+    "bytes": 804695,
+    "lufs": -21.2,
+    "dinh": -2.1
+  },
+  "map_han_van": {
+    "bytes": 1137913,
+    "lufs": -20.4,
+    "dinh": -4
+  },
+  "map_lang_hoang": {
+    "bytes": 1226312,
+    "lufs": -20.5,
+    "dinh": -4.5
+  },
+  "map_kiem_trach": {
+    "bytes": 822250,
+    "lufs": -20.4,
+    "dinh": -5.9
+  },
+  "map_thien_mon_ha": {
+    "bytes": 659559,
+    "lufs": -20.4,
+    "dinh": -5.7
+  },
+  "map_u_hung_linh": {
+    "bytes": 1296842,
+    "lufs": -20.6,
+    "dinh": -6.2
+  },
+  "map_liet_ho_hoang": {
+    "bytes": 742002,
+    "lufs": -20.5,
+    "dinh": -6.4
+  },
+  "map_linh_vien_son": {
+    "bytes": 728209,
+    "lufs": -20.4,
+    "dinh": -6.1
+  },
+  "tower": {
+    "bytes": 779931,
+    "lufs": -20.4,
+    "dinh": -4.6
+  },
+  "duel": {
+    "bytes": 576803,
+    "lufs": -20.5,
+    "dinh": -6.5
+  },
+  "boss": {
+    "bytes": 564891,
+    "lufs": -20.3,
+    "dinh": -6.8
+  },
+  "limbo": {
+    "bytes": 612852,
+    "lufs": -21,
+    "dinh": -2
+  },
+  "sect": {
+    "bytes": 859553,
+    "lufs": -20.5,
+    "dinh": -2.5
+  }
+}

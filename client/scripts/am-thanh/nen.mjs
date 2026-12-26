@@ -1,7 +1,8 @@
 /* global console, process */
 /**
- * Nén âm thanh vào `client/public/packs/{nhac,moi-truong,tieng}/` và ghi danh mục `client/src/am-thanh/tep.json` (mã băm, dung lượng, độ dài, độ to).
- * Chạy: `node client/scripts/am-thanh/nen.mjs [id ...]` (không id = tất cả). Cần `ffmpeg` / `ffprobe` trong PATH. Bảng nguồn ở `NGUON` bên dưới.
+ * Nén âm thanh vào `client/public/packs/{nhac,moi-truong,tieng}/` và ghi danh mục `client/src/am-thanh/tep.json` (đường dẫn, mã băm, độ dài; số đo ở `tep-do.json`).
+ * Chạy: `node client/scripts/am-thanh/nen.mjs [id ...]` (không id = tất cả của Vạn Kiếp). Cần `ffmpeg` / `ffprobe` trong PATH. Bảng nguồn ở `NGUON` bên dưới.
+ * Nhạc AI: `node client/scripts/am-thanh/nen.mjs --ai NH-11 ...`: chọn bản gốc tốt nhất (`cat-nhac.mjs`), chỉ nhận khi đạt `DAT`, ghi nguồn vào `docs/audio/nguon/<mã>.json` rồi nén.
  *
  * - Nhạc: đưa về -20 LUFS bằng MỘT hệ số (không nén động), đỉnh thật giữ <= -1,5 dBTP, cắt bằng `ss` / `t`, MP3 vì là định dạng chắc chắn giải mã được ở mọi Chrome Android và Safari iOS.
  *   Vòng lặp do client nối chéo (`loop-player.ts`) nên không cần tệp cắt khít.
@@ -13,10 +14,13 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { GOC, xepHang } from "./cat-nhac.mjs";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const PACKS = path.join(REPO, "client/public/packs");
 const TEP = path.join(REPO, "client/src/am-thanh/tep.json");
+/** Số đo chỉ cho test và tài liệu, không vào gói client */
+const SO_DO = path.join(REPO, "client/src/am-thanh/tep-do.json");
 const VKTT = path.join(os.homedir(), "TT/van-kiep-tu-tien-clone/site/audio");
 
 export const LUFS_DICH = -20;
@@ -26,8 +30,6 @@ export const DINH_TIENG_DB = -3;
 /** id -> { src, out (dưới `packs/`), loai, ss, t, kbps } */
 const NGUON = {
   town: { src: "bgm/town.mp3", out: "nhac/vktt/town.mp3", loai: "nhac", kbps: 96 },
-  combat: { src: "bgm/combat.mp3", out: "nhac/vktt/combat.mp3", loai: "nhac", t: 188, kbps: 80 },
-  sect: { src: "bgm/sect.mp3", out: "nhac/vktt/sect.mp3", loai: "nhac", t: 178, kbps: 80 },
   wild: { src: "bgm/wild.mp3", out: "nhac/vktt/wild.mp3", loai: "nhac", t: 200, kbps: 80 },
   abyss: {
     src: "bgm/abyss.mp3",
@@ -51,6 +53,37 @@ const NGUON = {
   click: { src: "sfx/click.wav", out: "tieng/vktt/click.wav", loai: "tieng" },
 };
 
+/** Mã nhạc AI -> id. `map_<bản đồ>` là nhạc ngoài trấn của bản đồ đó (`chon-nhac.ts`). */
+const AI = {
+  "NH-10": "title",
+  "NH-11": "town_lac_ha",
+  "NH-12": "map_lac_ha",
+  "NH-13": "map_hac_phong",
+  "NH-14": "map_am_suong",
+  "NH-15": "map_han_van",
+  "NH-16": "map_lang_hoang",
+  "NH-17": "map_uy_van",
+  "NH-18": "map_trieu_khu",
+  "NH-19": "map_u_hon_dien",
+  "NH-20": "map_kiem_trach",
+  "NH-21": "map_thien_mon_ha",
+  "NH-22": "map_ho_lam_hai",
+  "NH-23": "map_ma_xa_hoang",
+  "NH-24": "map_u_hung_linh",
+  "NH-25": "map_liet_ho_hoang",
+  "NH-26": "map_linh_vien_son",
+  "NH-27": "sect",
+  "NH-28": "tower",
+  "NH-29": "dungeon",
+  "NH-30": "duel",
+  "NH-31": "boss",
+  "NH-32": "boss_late",
+  "NH-33": "limbo",
+};
+const NGUON_AI = path.join(REPO, "docs/audio/nguon");
+/** Ngưỡng nhận một bản AI: điểm chọn, tổng số giây tụt sâu */
+export const DAT = { chon: 0.9, hut: 0.6 };
+
 const ff = (args) => {
   const r = spawnSync("ffmpeg", ["-hide_banner", "-nostdin", "-nostats", "-y", ...args], {
     encoding: "utf8",
@@ -62,8 +95,8 @@ const ff = (args) => {
 };
 
 /** Đo độ to tích hợp (LUFS) và đỉnh thật (dBTP) của một đoạn. */
-export function doTo(file, cut = []) {
-  const err = ff([...cut, "-i", file, "-af", "ebur128=peak=true", "-f", "null", "-"]);
+export function doTo(file, cut = [], loc = "") {
+  const err = ff([...cut, "-i", file, "-af", `${loc}ebur128=peak=true`, "-f", "null", "-"]);
   const tail = err.slice(err.lastIndexOf("Summary:"));
   const lufs = Number(/I:\s+(-?[\d.]+) LUFS/.exec(tail)?.[1]);
   const dinh = Number(/Peak:\s+(-?[\d.]+) dBFS/.exec(tail)?.[1]);
@@ -72,11 +105,13 @@ export function doTo(file, cut = []) {
 
 function nen(id) {
   const n = NGUON[id];
-  const src = path.join(VKTT, n.src);
+  const src = path.resolve(VKTT, n.src);
   const out = path.join(PACKS, n.out);
   fs.mkdirSync(path.dirname(out), { recursive: true });
   const cut = [...(n.ss ? ["-ss", String(n.ss)] : []), ...(n.t ? ["-t", String(n.t)] : [])];
-  const m = doTo(src, cut);
+  // nhạc AI có rung dưới 40 Hz và lệch DC
+  const loc = n.loc ? `${n.loc},` : "";
+  const m = doTo(src, cut, loc);
   const gain =
     n.loai === "tieng"
       ? DINH_TIENG_DB - m.dinh
@@ -96,7 +131,7 @@ function nen(id) {
     "-map_metadata",
     "-1",
     "-af",
-    `volume=${gain.toFixed(2)}dB`,
+    `${loc}volume=${gain.toFixed(2)}dB`,
     ...codec,
     "-fflags",
     "+bitexact",
@@ -124,13 +159,50 @@ function nen(id) {
   };
 }
 
+/** Chọn bản gốc cho một mã, ghi nguồn; null nếu chưa bản nào đạt. */
+function chonAi(ma) {
+  const r = xepHang(ma)[0];
+  if (!r || r.chon < DAT.chon || r.hut > DAT.hut) return null;
+  const goc = JSON.parse(fs.readFileSync(path.join(GOC, r.tep.replace(/flac$/, "json")), "utf8"));
+  const so = (x) => Number(x.toFixed(2));
+  const cat = { tu_giay: so(r.ss), dai_giay: so(r.t), o_nhip: r.oNhip, diem: so(r.chon) };
+  fs.mkdirSync(NGUON_AI, { recursive: true });
+  fs.writeFileSync(
+    path.join(NGUON_AI, `${ma}.json`),
+    JSON.stringify({ ma, id: AI[ma], ...goc, cat }, null, 2) + "\n",
+  );
+  NGUON[AI[ma]] = {
+    src: path.join(GOC, r.tep),
+    out: `nhac/ai/${AI[ma]}.mp3`,
+    loai: "nhac",
+    ss: cat.tu_giay,
+    t: cat.dai_giay,
+    kbps: 96,
+    loc: "highpass=f=40",
+  };
+  return AI[ma];
+}
+
+const doc = (f) => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : {});
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const ids = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(NGUON);
-  const tep = fs.existsSync(TEP) ? JSON.parse(fs.readFileSync(TEP, "utf8")) : {};
+  let ids = process.argv.slice(2);
+  if (ids[0] === "--ai") {
+    ids = (ids.length > 1 ? ids.slice(1) : Object.keys(AI)).flatMap((ma) => {
+      const id = chonAi(ma);
+      if (!id) console.log(`${ma}: chưa có bản đạt`);
+      return id ?? [];
+    });
+  } else if (!ids.length) ids = Object.keys(NGUON);
+  const tep = doc(TEP);
+  const sodo = doc(SO_DO);
   for (const id of ids) {
     if (!NGUON[id]) throw new Error(`không có nguồn '${id}'`);
-    tep[id] = nen(id);
-    console.log(id, JSON.stringify(tep[id]));
+    const { path: p, v, dur, ...rest } = nen(id);
+    tep[id] = { path: p, v, dur };
+    sodo[id] = rest;
+    console.log(id, JSON.stringify({ ...tep[id], ...rest }));
   }
   fs.writeFileSync(TEP, JSON.stringify(tep, null, 2) + "\n");
+  fs.writeFileSync(SO_DO, JSON.stringify(sodo, null, 2) + "\n");
 }

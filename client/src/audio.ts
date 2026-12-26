@@ -8,6 +8,7 @@ import {
   SAMPLES,
   type AudioFile,
   type FileId,
+  type MusicId,
   type SampleId,
 } from "./am-thanh/danh-muc";
 import {
@@ -97,6 +98,7 @@ class SoundEngine {
   private scene: AudioScene | null = null;
   private forced: AudioFile | null = null;
   private combatUntil = 0;
+  private combatTrack: MusicId | null = null;
   private enteredAt = 0;
   private paused = false;
   private synthZone = "";
@@ -286,8 +288,10 @@ class SoundEngine {
     const travelled = this.scene !== null && this.scene.mapId !== s.mapId;
     if (!this.scene) this.enteredAt = performance.now();
     this.scene = s;
-    if (isCombat(s)) this.combatUntil = performance.now() + COMBAT_HOLD_MS;
-    else if (travelled || s.limbo) this.combatUntil = 0;
+    if (isCombat(s)) {
+      this.combatUntil = performance.now() + COMBAT_HOLD_MS;
+      this.combatTrack = pickMusic(s);
+    } else if (travelled || s.limbo) this.combatUntil = 0;
     if (travelled) this.sample("teleport");
     this.refreshMusic();
   }
@@ -311,7 +315,10 @@ class SoundEngine {
     const s = performance.now() - this.enteredAt < START_DELAY_MS ? null : this.scene;
     const want = !on
       ? null
-      : (this.forced ?? (s ? MUSIC[pickMusic(s, performance.now() < this.combatUntil)] : null));
+      : (this.forced ??
+        (s
+          ? MUSIC[pickMusic(s, performance.now() < this.combatUntil ? this.combatTrack : null)]
+          : null));
     const amb = on && !this.forced && s ? pickAmbience(s) : null;
     this.music.setTrack(want);
     this.amb.setTrack(amb ? AMBIENCE[amb] : null);

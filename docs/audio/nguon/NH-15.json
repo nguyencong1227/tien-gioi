@@ -1,0 +1,32 @@
+{
+  "ma": "NH-15",
+  "id": "map_han_van",
+  "tep": "NH-15-101.flac",
+  "loai": "nhac",
+  "model": [
+    "diffusion_models/acestep_v1.5_turbo.safetensors",
+    "text_encoders/qwen_0.6b_ace15.safetensors",
+    "text_encoders/qwen_1.7b_ace15.safetensors",
+    "vae/ace_1.5_vae.safetensors"
+  ],
+  "giay_phep": "ACE-Step 1.5 (MIT; bản tách tệp Comfy-Org/ACE-Step-1.5, Apache-2.0) - được dùng thương mại",
+  "loi_nhac": "Chinese traditional, xianxia, erhu lead, icy bell chimes, slow strings, snowbound mountain pass, austere beauty, soft sustained strings, continuous, game soundtrack",
+  "giay": 120,
+  "seed": 101,
+  "buoc": 8,
+  "cong_cu": "ComfyUI trên nguyencong, ~/TT/ops/bin/tao-am-thanh",
+  "ngay": "2026-12-26 12:21",
+  "giay_tep": 120,
+  "giay_bat_dau_co_tieng": 0,
+  "giay_het_tieng": 111.61,
+  "loi": "[Instrumental]",
+  "bpm": 68,
+  "khoa": "D minor",
+  "nhip": "4",
+  "cat": {
+    "tu_giay": 5.6,
+    "dai_giay": 94.77,
+    "o_nhip": 26,
+    "diem": 1.17
+  }
+}

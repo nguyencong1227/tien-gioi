@@ -2,127 +2,146 @@
   "town": {
     "path": "nhac/vktt/town.mp3",
     "v": "8113fe47fe40",
-    "bytes": 926949,
-    "dur": 77.19,
-    "lufs": -20.5,
-    "dinh": -4.1
-  },
-  "combat": {
-    "path": "nhac/vktt/combat.mp3",
-    "v": "b4363742b91a",
-    "bytes": 1880575,
-    "dur": 188,
-    "lufs": -20.4,
-    "dinh": -2.7
-  },
-  "sect": {
-    "path": "nhac/vktt/sect.mp3",
-    "v": "6b80a5ae0603",
-    "bytes": 1780787,
-    "dur": 178,
-    "lufs": -20.4,
-    "dinh": -6.2
+    "dur": 77.19
   },
   "wild": {
     "path": "nhac/vktt/wild.mp3",
     "v": "8135f7186839",
-    "bytes": 2000738,
-    "dur": 200,
-    "lufs": -20.4,
-    "dinh": -6.8
+    "dur": 200
   },
   "abyss": {
     "path": "nhac/vktt/abyss.mp3",
     "v": "4d01dd694355",
-    "bytes": 2000738,
-    "dur": 200,
-    "lufs": -20.4,
-    "dinh": -4.3
+    "dur": 200
   },
   "night": {
     "path": "moi-truong/vktt/night.mp3",
     "v": "c2f16c6abbed",
-    "bytes": 229898,
-    "dur": 22.94,
-    "lufs": -20.7,
-    "dinh": -10.2
+    "dur": 22.94
   },
   "breakthrough": {
     "path": "tieng/vktt/breakthrough.mp3",
     "v": "526bbb03a03c",
-    "bytes": 61668,
-    "dur": 7.63,
-    "lufs": -17.8,
-    "dinh": -3.6
+    "dur": 7.63
   },
   "teleport": {
     "path": "tieng/vktt/teleport.mp3",
     "v": "3aefe42454ff",
-    "bytes": 13602,
-    "dur": 1.62,
-    "lufs": -18.8,
-    "dinh": -3.3
+    "dur": 1.62
   },
   "win": {
     "path": "tieng/vktt/combat-win.mp3",
     "v": "738a4b0460dd",
-    "bytes": 14856,
-    "dur": 1.78,
-    "lufs": -14.1,
-    "dinh": -3.2
+    "dur": 1.78
   },
   "lose": {
     "path": "tieng/vktt/combat-lose.mp3",
     "v": "395a7db3540e",
-    "bytes": 10050,
-    "dur": 1.19,
-    "lufs": -22.9,
-    "dinh": -3.3
+    "dur": 1.19
   },
   "shield": {
     "path": "tieng/vktt/combat-shield.mp3",
     "v": "d162259148ed",
-    "bytes": 12348,
-    "dur": 1.48,
-    "lufs": -29.9,
-    "dinh": -3.4
+    "dur": 1.48
   },
   "control": {
     "path": "tieng/vktt/combat-control.mp3",
     "v": "07670af86383",
-    "bytes": 12557,
-    "dur": 1.5,
-    "lufs": -22,
-    "dinh": -3.8
+    "dur": 1.5
   },
   "heal": {
     "path": "tieng/vktt/combat-heal.mp3",
     "v": "c03a4d6d1f62",
-    "bytes": 9423,
-    "dur": 1.11,
-    "lufs": -15.3,
-    "dinh": -3.4
+    "dur": 1.11
   },
   "kill": {
     "path": "tieng/vktt/combat-kill.mp3",
     "v": "2086b27563b1",
-    "bytes": 5452,
-    "dur": 0.62,
-    "lufs": -18.3,
-    "dinh": -3.4
+    "dur": 0.62
   },
   "equip": {
     "path": "tieng/vktt/equip.mp3",
     "v": "469790b02828",
-    "bytes": 2735,
-    "dur": 0.26,
-    "dinh": -2.9
+    "dur": 0.26
   },
   "click": {
     "path": "tieng/vktt/click.wav",
     "v": "6fbff3004c86",
-    "bytes": 556,
-    "dur": 0.01,
-    "dinh": -3
+    "dur": 0.01
+  },
+  "town_lac_ha": {
+    "path": "nhac/ai/town_lac_ha.mp3",
+    "v": "2abe02ca1fc2",
+    "dur": 71.57
+  },
+  "map_lac_ha": {
+    "path": "nhac/ai/map_lac_ha.mp3",
+    "v": "7a1166245ea8",
+    "dur": 66.16
+  },
+  "map_am_suong": {
+    "path": "nhac/ai/map_am_suong.mp3",
+    "v": "3008cdfcdd1e",
+    "dur": 66.99
+  },
+  "map_han_van": {
+    "path": "nhac/ai/map_han_van.mp3",
+    "v": "4a7fd9e7106d",
+    "dur": 94.77
+  },
+  "map_lang_hoang": {
+    "path": "nhac/ai/map_lang_hoang.mp3",
+    "v": "cb18877c6469",
+    "dur": 102.13
+  },
+  "map_kiem_trach": {
+    "path": "nhac/ai/map_kiem_trach.mp3",
+    "v": "e85be6584a49",
+    "dur": 68.46
+  },
+  "map_thien_mon_ha": {
+    "path": "nhac/ai/map_thien_mon_ha.mp3",
+    "v": "e57f0429633d",
+    "dur": 54.9
+  },
+  "map_u_hung_linh": {
+    "path": "nhac/ai/map_u_hung_linh.mp3",
+    "v": "258adbdcbadf",
+    "dur": 108
+  },
+  "map_liet_ho_hoang": {
+    "path": "nhac/ai/map_liet_ho_hoang.mp3",
+    "v": "e58ec93cff8f",
+    "dur": 61.77
+  },
+  "map_linh_vien_son": {
+    "path": "nhac/ai/map_linh_vien_son.mp3",
+    "v": "4e07c4b65add",
+    "dur": 60.61
+  },
+  "tower": {
+    "path": "nhac/ai/tower.mp3",
+    "v": "b4badc487f41",
+    "dur": 64.93
+  },
+  "duel": {
+    "path": "nhac/ai/duel.mp3",
+    "v": "bf8572c47efc",
+    "dur": 48
+  },
+  "boss": {
+    "path": "nhac/ai/boss.mp3",
+    "v": "069445734d4c",
+    "dur": 47
+  },
+  "limbo": {
+    "path": "nhac/ai/limbo.mp3",
+    "v": "d816b05754c1",
+    "dur": 51
+  },
+  "sect": {
+    "path": "nhac/ai/sect.mp3",
+    "v": "9febead651ba",
+    "dur": 71.57
   }
 }
