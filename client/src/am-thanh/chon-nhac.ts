@@ -17,10 +17,15 @@ export interface AudioScene {
   limbo: boolean;
   /** Bảng tông môn đang mở */
   sect: boolean;
+  /** Đang hỏi đột phá, chờ kết quả, hoặc vừa đột phá xong */
+  tribulation?: boolean;
 }
 
 /** Hết trùm / hết trận thì giữ nhạc giao chiến thêm chừng này (ms): chạy ra vào tầm trùm không làm nhạc nhảy qua lại. */
 export const COMBAT_HOLD_MS = 6000;
+
+/** Đột phá thành công thì giữ nhạc chừng này (ms). */
+export const TRIBULATION_HOLD_MS = 45_000;
 
 export const isCombat = (s: AudioScene): boolean =>
   !s.limbo && (s.duel || s.boss || s.kind === "arena");
@@ -36,6 +41,7 @@ export function pickMusic(s: AudioScene, held: MusicId | null = null): MusicId {
   if (s.limbo) return "limbo";
   if (s.duel || s.kind === "arena") return "duel";
   if (s.boss) return s.bossLate ? "boss_late" : "boss";
+  if (s.tribulation) return "tribulation";
   if (held) return held;
   if (s.tower) return "tower";
   if (s.kind === "dungeon") return "dungeon";

@@ -392,10 +392,10 @@ prefetchColyseus();
 
 initAuthUi({
   onTokenAuth: async (token, charName) => {
-    sound.setJoining(true);
     const { Client: ColyseusClient } = await loadColyseus();
     const client = new ColyseusClient(serverUrl());
     activeClient = client;
+    sound.setJoining(true); // sau khi có thư viện: tải nó hỏng thì ném lỗi ra ngoài `try`, nhạc đăng nhập không được im luôn
     try {
       const { room, mapId } = await joinWithRedirect({
         client,
@@ -425,10 +425,10 @@ initAuthUi({
     }
   },
   onLegacyAuth: async (name) => {
-    sound.setJoining(true);
     const { Client: ColyseusClient } = await loadColyseus();
     const client = new ColyseusClient(serverUrl());
     activeClient = client;
+    sound.setJoining(true); // sau khi có thư viện: tải nó hỏng thì ném lỗi ra ngoài `try`, nhạc đăng nhập không được im luôn
     try {
       const { room, mapId } = await joinWithRedirect({
         client,

@@ -451,5 +451,10 @@
     "bytes": 232613,
     "lufs": -27.5,
     "dinh": -16.7
+  },
+  "tribulation": {
+    "bytes": 769900,
+    "lufs": -20.5,
+    "dinh": -6.5
   }
 }

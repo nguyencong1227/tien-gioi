@@ -71,6 +71,7 @@ const AI = {
   "NH-31": "boss",
   "NH-32": "boss_late",
   "NH-33": "limbo",
+  "NH-34": "tribulation",
 };
 const NGUON_AI = path.join(REPO, "docs/audio/nguon");
 /** Ngưỡng nhận một bản AI: điểm chọn, tổng số giây tụt sâu */

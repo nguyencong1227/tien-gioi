@@ -378,10 +378,10 @@ class SoundEngine {
   }
 
   /** Một tiếng trong `tieng-quai.json` theo id (tiếng nghề...); false khi chưa tải xong. */
-  playWorld(id: string): boolean {
+  playWorld(id: string, volume = 1): boolean {
     const b = this.ready() && this.world.get(id);
     if (!b) return false;
-    this.playBuffer(b, 0.8);
+    this.playBuffer(b, 0.8 * volume);
     return true;
   }
 
@@ -744,13 +744,13 @@ class SoundEngine {
     });
   }
 
-  /** Tiếng đột phá thất bại */
-  breakfail() {
-    if (this.playWorld("lo_no")) return;
+  /** Tiếng đột phá thất bại (`volume`: của người khác thì nhỏ dần theo khoảng cách) */
+  breakfail(volume = 1) {
+    if (this.playWorld("lo_no", volume)) return;
     if (!this.ready() || !this.ctx || !this.sfxGain) return;
     const now = this.ctx.currentTime;
-    this.playPluck(180, now, 0.35, "sawtooth", this.sfxGain, 0.28);
-    this.playPluck(130, now + 0.14, 0.45, "sawtooth", this.sfxGain, 0.3);
+    this.playPluck(180, now, 0.35, "sawtooth", this.sfxGain, 0.28 * volume);
+    this.playPluck(130, now + 0.14, 0.45, "sawtooth", this.sfxGain, 0.3 * volume);
   }
 
   /** Tiếng mở hộp thoại / hoàn thành nhiệm vụ */
