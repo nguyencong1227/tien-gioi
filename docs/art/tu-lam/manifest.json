@@ -43411,6 +43411,141 @@
           "ngay": "2026-12-27"
         }
       ]
+    },
+    "YP-155": {
+      "doi_tuong": "Y phục: Hoành hành bào (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-155/T.png",
+          "chu_thich": "cua đỏ hai càng giơ cao, mắt cuống. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "YP-156": {
+      "doi_tuong": "Y phục: Bát trảo bào (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-156/T.png",
+          "chu_thich": "bạch tuộc đầu tròn mắt to, tua cuộn. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "YP-157": {
+      "doi_tuong": "Y phục: Linh khuẩn quần (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-157/T.png",
+          "chu_thich": "cây nấm chấm trắng có mắt. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "YP-158": {
+      "doi_tuong": "Y phục: Kình ngư bào (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-158/T.png",
+          "chu_thich": "cá voi phun nước, bụng trắng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "MU-109": {
+      "doi_tuong": "Mũ: Ba la mạo (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-109/T.png",
+          "chu_thich": "quả dứa mắt chéo, chùm lá nhọn. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "MU-110": {
+      "doi_tuong": "Mũ: Linh khuẩn mạo (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-110/T.png",
+          "chu_thich": "tán nấm tròn chấm trắng, phiến nấm sáng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "MU-111": {
+      "doi_tuong": "Mũ: Phong sào mạo (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-111/T.png",
+          "chu_thich": "tổ ong bốn vành, cửa tổ tối, mật chảy từ chóp. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "AC-71": {
+      "doi_tuong": "Áo choàng: Viễn phàm phi phong (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-71/T.png",
+          "chu_thich": "thuyền buồm trắng trên sóng, cờ đuôi nheo. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "AC-72": {
+      "doi_tuong": "Áo choàng: Quỳ hoa phi phong (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-72/T.png",
+          "chu_thich": "hoa hướng dương cánh vàng nhị nâu, hai lá. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
     }
   }
 }

@@ -363,7 +363,10 @@ describe("mũ 103-105", () => {
       // 104: củ có hai gân dọc nhạt hơn viền một bậc (cùng sắc viền thì thành măng cụt), chóp hẹp hơn thân, hai mầm lá tách nhau trên đỉnh, vệt sáng
       const hanh = mu(S, "104", d);
       const [cu_, mam] = [cua(hanh, "MAIN"), cua(hanh, "SUB")];
-      expect(cu_.length, `${d}: củ hành`).toBeGreaterThanOrEqual(78);
+      expect(cu_.length, `${d}: củ hành`).toBeGreaterThanOrEqual(74);
+      // thân nở dần tới đáy: phình rồi thắt lại thì nhìn ngang có hàng thò ra hai bên (N góp ý ở #3269)
+      const yDay = Math.max(...hanh.map((q) => q[1]));
+      expect(rong(hangX(hanh, yDay)), `${d}: củ rộng nhất ở đáy`).toBe(rong(cu_));
       expect(mam.length, `${d}: mầm`).toBeGreaterThanOrEqual(d === "right" ? 11 : 14);
       expect(cao(mam), `${d}: mầm trên cùng`).toBe(cao(hanh));
       const dinhM = hangX(mam, cao(mam))

@@ -161,7 +161,8 @@ export const MU_TP33 = {
           R *
           (t < 0.2
             ? 0.24
-            : 0.24 + 0.98 * Math.sin(Math.PI * Math.min(0.62, (t - 0.2) * 0.95 + 0.06))),
+            : 0.24 +
+              0.98 * Math.min(0.93, Math.sin(Math.PI * Math.min(0.62, (t - 0.2) * 0.95 + 0.06)))),
         MAIN,
         50,
         5,

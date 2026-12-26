@@ -72,6 +72,7 @@
 // - `--trang-phuc-32` (mặc định `docs/art/ngoai-hinh/trang-phuc-32`): y phục 143-146 + mũ 100-102 + áo choàng 65-66 (`trang-phuc-32.mjs`, #2831), chưa vào gói game.
 // - `--trang-phuc-33` (mặc định `docs/art/ngoai-hinh/trang-phuc-33`): y phục 147-150 + mũ 103-105 + áo choàng 67-68 (`trang-phuc-33.mjs`, #2831), chưa vào gói game.
 // - `--trang-phuc-34` (mặc định `docs/art/ngoai-hinh/trang-phuc-34`): y phục 151-154 + mũ 106-108 + áo choàng 69-70 (`trang-phuc-34.mjs`, #2831), chưa vào gói game.
+// - `--trang-phuc-35` (mặc định `docs/art/ngoai-hinh/trang-phuc-35`): y phục 155-158 + mũ 109-111 + áo choàng 71-72 (`trang-phuc-35.mjs`, #2831), chưa vào gói game.
 // - `--tu-lam` (mặc định `docs/art/tu-lam`): thẻ `NV-05` ở trang duyệt: T = 48x64, U = 40x52 (người dùng chọn CỠ KHUNG), giữ mọi mã khác của manifest; kèm thẻ `FX-01` (vệt chém bám mũi kiếm, `fx-slash.mjs`).
 // - `--anh` (mặc định `docs/screenshots/tu-lam`): ảnh mẫu trên nền 360x640 và 1366x768 (x1 + x4).
 // - `--fx` (mặc định `docs/art/ngoai-hinh/fx`): lớp HIỆU ỨNG bám neo (#1829 M6: vệt chém bám mũi kiếm, `fx-slash.mjs`; vệt đâm `cast_thrust`, `fx-thrust.mjs`; vệt bổ xuống `cast_slam`, `fx-slam.mjs`; vệt quét ngang `cast_sweep`, `fx-sweep.mjs`; quầng ở tay `cast_raise` + `cast_channel`, `fx-glow.mjs`); thư mục RIÊNG, không thêm tệp vào `l0/<cỡ>/` (hợp đồng lớp của bộ ghép).
@@ -176,6 +177,7 @@ import { MA_CHOANG_TP31, MA_MU_TP31, MA_OUTFIT_TP31 } from "./trang-phuc-31.mjs"
 import { MA_CHOANG_TP32, MA_MU_TP32, MA_OUTFIT_TP32 } from "./trang-phuc-32.mjs";
 import { MA_CHOANG_TP33, MA_MU_TP33, MA_OUTFIT_TP33 } from "./trang-phuc-33.mjs";
 import { MA_CHOANG_TP34, MA_MU_TP34, MA_OUTFIT_TP34 } from "./trang-phuc-34.mjs";
+import { MA_CHOANG_TP35, MA_MU_TP35, MA_OUTFIT_TP35 } from "./trang-phuc-35.mjs";
 import { MA_CHOANG_TP9, MA_MU_TP9, MA_OUTFIT_TP9 } from "./trang-phuc-9.mjs";
 
 /** Mã ở trang duyệt + ngày vẽ. */
@@ -1526,6 +1528,24 @@ export function writeTrangPhuc34(dir) {
     }
   }
 }
+
+/** Trang phục đợt ba mươi lăm (#2831, `trang-phuc-35.mjs`): cùng dạng tờ với các ô đang có; thư mục RIÊNG `trang-phuc-35/<cỡ>/`, CHƯA vào gói game. */
+export function writeTrangPhuc35(dir) {
+  for (const S of Object.values(SIZES)) {
+    const d = path.join(dir, S.id);
+    for (const m of MA_MU_TP35)
+      write(path.join(d, `hat-${m}.png`), tileSheet(S, 1, (dr) => muTile(S, dr, m)).toPNG());
+    for (const g of GENDERS) {
+      const ghi = (ten, lop, look) =>
+        write(
+          path.join(d, `${ten}-${g}.png`),
+          bodySheet(S, g, lop, { ...LOOKS[g], ...look }).toPNG(),
+        );
+      for (const m of MA_OUTFIT_TP35) ghi(`outfit-${m}`, "outfit", { outfit: m });
+      for (const m of MA_CHOANG_TP35) ghi(`cloak-${m}`, "cloak", { choang: m });
+    }
+  }
+}
 function ghiToc(d, S, m) {
   write(
     path.join(d, `hair-${m}-back.png`),
@@ -1786,6 +1806,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   writeTrangPhuc32(arg("--trang-phuc-32", "docs/art/ngoai-hinh/trang-phuc-32"));
   writeTrangPhuc33(arg("--trang-phuc-33", "docs/art/ngoai-hinh/trang-phuc-33"));
   writeTrangPhuc34(arg("--trang-phuc-34", "docs/art/ngoai-hinh/trang-phuc-34"));
+  writeTrangPhuc35(arg("--trang-phuc-35", "docs/art/ngoai-hinh/trang-phuc-35"));
   writePhuKien(arg("--phu-kien", "docs/art/ngoai-hinh/phu-kien"));
   writeTuLam(arg("--tu-lam", "docs/art/tu-lam"));
   writeFxTuLam(arg("--tu-lam", "docs/art/tu-lam"));
