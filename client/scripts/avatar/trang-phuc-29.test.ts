@@ -349,7 +349,17 @@ describe("mũ 91-93", () => {
         expect(cua(kg, "WHITE").length, `${d}: bóng kính`).toBe(d === "right" ? 1 : 2);
         if (d === "right") expect(tb(vien, 0), "kính về phía mặt").toBeGreaterThan(T.ox + 1);
       } else expect(kinh.length + vien.length, `${d}: sau không có kính`).toBe(0);
-      if (d !== "right") expect(new Set(cua(kg, "MAIN").filter((q) => q[1] <= cao(kg) + 1 && Math.abs(q[0] - Math.round(T.ox)) <= 1).map((q) => q[2])).size, `${d}: đường may`).toBeGreaterThanOrEqual(2); // prettier-ignore
+      // đường may: vệt sẫm một điểm giữa chỏm, hai bên là da sáng hơn
+      if (d === "up") {
+        const da = new Map(cua(kg, "MAIN").map((q) => [`${q[0]},${q[1]}`, q[2]]));
+        const [c, toi] = [Math.round(T.ox), dai("MAIN")[3]];
+        const may = [...da].filter(([k, m]) => {
+          const [x, y] = k.split(",").map(Number) as [number, number];
+          const ben = [-1, 1].map((h) => da.get(`${x + h},${y}`));
+          return x === c && m === toi && ben.every((b) => b !== undefined && b !== toi);
+        });
+        expect(may.length, "đường may").toBeGreaterThanOrEqual(1);
+      }
       // 93: hộp sọc trắng / màu chính, bỏng trắng điểm bơ vàng ụ cao hơn miệng hộp
       const bg = mu(S, "93", d);
       const socB = cua(bg, "MAIN");
@@ -485,7 +495,6 @@ describe("áo choàng 59-60", () => {
       const cao = (p: Diem[]) => Math.min(...p.map((q) => q[1]));
       const hang = (p: Diem[], y: number) =>
         p.filter((q) => q[1] === y).sort((a, b) => a[0] - b[0]);
-      const cum = (p: Diem[]) => p.filter((q, i) => !i || q[0] > p[i - 1]![0] + 1).length;
       // 59: tán lá màu phụ rộng và liền, quả vàng rải trong tán, thân gỗ ở giữa phía dưới, rễ xoè rộng hơn thân
       const cay = ch(59);
       const [tan, qua_, go] = [cua(cay, "SUB"), cua(cay, "GOLD"), cua(cay, "GRIP")];

@@ -7,7 +7,7 @@ import { B, hinhVat } from "./trang-phuc-15.mjs";
 import { gan } from "./trang-phuc-17.mjs";
 import { vat, vatNu } from "./trang-phuc-2.mjs";
 
-const { MAIN, SUB, WHITE, GOLD, GRIP } = RAMP;
+const { MAIN, WHITE, GOLD, GRIP } = RAMP;
 const TAY = {
   nam: { sleeve: { len: 0.92, flare: 2 }, skirt: vat(2.2) },
   nu: { sleeve: { len: 0.94, flare: 2.6 }, skirt: vatNu(3) },
@@ -129,7 +129,7 @@ export const MU_TP29 = {
     ten: "Mũ cử nhân",
     id: "hat_cu_nhan",
     cho: "chung",
-    ve({ cx, R, Y, khoi, L, T, nho, ngang, sau }) {
+    ve({ cx, R, Y, khoi, nho, ngang, sau }) {
       khoi(-1.5, -0.74, () => R * 1.04, MAIN, 50, 5, { sac: (u, t) => (t > 0.7 ? 3 : u > 0.5 ? 2 : 1) }); // prettier-ignore
       // tấm vuông nhìn chếch: hình thoi dẹt
       khoi(-2.06, -1.36, (t) => R * (t < 0.5 ? 0.35 + 2.1 * t : 1.4 - 2.1 * (t - 0.5)), MAIN, 52, 6.4, { sac: (u, t) => (t > 0.62 ? 2 : 0) }); // prettier-ignore
