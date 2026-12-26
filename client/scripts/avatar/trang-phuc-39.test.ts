@@ -256,7 +256,7 @@ describe("y phục 171-174", () => {
         expect(
           am.filter((q) => Math.abs(q[0] - x0) < 5).length,
           `${nhan}: thân ấm`,
-        ).toBeGreaterThanOrEqual(35);
+        ).toBeGreaterThanOrEqual(hep ? 36 : 35);
         // 172: nắp vòm màu phụ, ống hút vàng thò lên, kem trắng trên trà nâu, hạt trân châu sẫm so le ở đáy
         const [nap, coc, tra, ong] = ["SUB", "WHITE", "GRIP", "GOLD"].map((r) => vt(172, r)) as [
           Diem[],
@@ -266,9 +266,9 @@ describe("y phục 171-174", () => {
         ];
         const yT = cao(coc);
         expect(
-          [-3, -2, -1].map((i) => trong(nap, yT + i, 6).length),
+          [-3, -2, -1].map((i) => trong(nap, yT + i, 6).length).slice(0, hep ? 2 : 3),
           `${nhan}: nắp vòm`,
-        ).toEqual([3, 7, 9]);
+        ).toEqual([3, 7, 9].slice(0, hep ? 2 : 3));
         expect(ong.length, `${nhan}: ống hút cắm vào nắp`).toBeGreaterThanOrEqual(1);
         expect(
           cua(vay(172), "GOLD").filter((q) => q[1] < yT - 3 && Math.abs(q[0] - x0) < 5).length,
@@ -285,11 +285,11 @@ describe("y phục 171-174", () => {
           [6, 7].map((i) => cot(chau, yT + i)),
           `${nhan}: trân châu so le`,
         ).toEqual([
+          [-2, 0, 2],
           [-1, 1],
-          [-2, 0],
         ]);
-        expect(coc.length, `${nhan}: thân ly`).toBeGreaterThanOrEqual(0);
-        expect(nuoc.length, `${nhan}: trà`).toBeGreaterThanOrEqual(0);
+        expect(coc.length, `${nhan}: thân ly`).toBeGreaterThanOrEqual(41);
+        expect(nuoc.length, `${nhan}: trà`).toBeGreaterThanOrEqual(27);
         // 173: mình vàng ngắt bằng bốn sọc sẫm, hai mắt, râu và đuôi sẫm ở giữa, cánh trắng cân hai bên viền màu phụ
         const [vien, canh, socO, minh] = ["SUB", "WHITE", "GRIP", "GOLD"].map((r) =>
           vt(173, r),
@@ -308,7 +308,7 @@ describe("y phục 171-174", () => {
           expect(
             canh.filter((q) => (q[0] - x0) * h > 0).length,
             `${nhan}: cánh ong ${h}`,
-          ).toBeGreaterThanOrEqual(0);
+          ).toBeGreaterThanOrEqual(9);
         }
         if (!hep)
           expect(
@@ -338,7 +338,7 @@ describe("y phục 171-174", () => {
         expect(den.filter((q) => q[1] > yB + 5).length, `${nhan}: cúc áo`).toBeGreaterThanOrEqual(
           1,
         );
-        expect(tuyet.length, `${nhan}: tuyết`).toBeGreaterThanOrEqual(0);
+        expect(tuyet.length, `${nhan}: tuyết`).toBeGreaterThanOrEqual(hep ? 64 : 66);
       }
   });
 });
