@@ -139,10 +139,10 @@ export const MU_TP31 = {
         },
       });
       if (sau) {
-        // mép khăn gài chéo sau gáy
+        // mép khăn gài chéo sau gáy, chừa hàng viền trên đỉnh
         const [x, y] = [Math.round(cx), Y(-1.2)];
         for (const i of [-2, -1, 0, 1])
-          nho.push([x + i, y + i, MAIN, 3], [x + i + 1, y + i, MAIN, 0]);
+          if (y + i > Y(-1.72)) nho.push([x + i, y + i, MAIN, 3], [x + i + 1, y + i, MAIN, 0]);
         return;
       }
       const c = Math.round(cx + (ngang ? R * 0.58 : 0));
@@ -157,9 +157,9 @@ export const MU_TP31 = {
     cho: "nu",
     ve({ L, R, T, cx, ngang, sau, Y, khoi, nho }) {
       const [y0, y1] = [Y(-2.15), Y(-0.9)];
-      const nua = (t) => R * (ngang ? 0.62 : 1.42) * Math.sin(Math.PI * (0.2 + 0.42 * t));
+      const nua = (t) => R * (ngang ? 0.92 : 1.42) * Math.sin(Math.PI * (0.2 + 0.42 * t));
       khoi(-2.15, -0.9, nua, MAIN, 52, 5, { sac: (u, _t, x, y) => ((x + y) % 4 === 0 ? 0 : u > 0.3 ? 2 : 1) }); // prettier-ignore
-      khoi(-0.98, -0.74, () => R * 1.12, GOLD, 50, 6);
+      khoi(-0.98, -0.74, () => R * (ngang ? 1.02 : 1.12), GOLD, 50, 6);
       // ngọc trai cách hàng dọc hai mép và cách điểm trên đỉnh, chừa mép vành cho viền mực
       for (let y = y0 + 1; y < y1; y++) {
         const hw = nua((y - y0) / (y1 - y0));

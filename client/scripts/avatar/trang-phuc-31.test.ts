@@ -333,8 +333,12 @@ describe("mũ 97-99", () => {
       expect(hoa!.length, `${d}: hoa`).toBeGreaterThanOrEqual(7);
       expect(bang!.filter((q) => q[1] < day(hoa!)).length, `${d}: nhuỵ`).toBe(4);
       expect(tb(bang!), `${d}: băng dưới vành`).toBeGreaterThan(tb(vanhM!) + 2);
-      if (d === "right") expect(rong(vanhM!), "ngang: vành hẹp").toBeLessThan(rong(bang!));
-      else {
+      if (d === "right") {
+        expect(rong(vanhM!), "ngang: vành hẹp").toBeLessThan(rong(bang!));
+        expect(rong(vanhM!), "ngang: băng không xoè như mũ rộng vành").toBeGreaterThan(
+          rong(bang!) - 5,
+        );
+      } else {
         expect(rong(mn), `${d}: vành loe`).toBeGreaterThan(rong(hangX(mn, day(mn))) + 3);
         expect((tb(hoa!, 0) + 0.5 - T.ox) * (truoc ? -1 : 1), `${d}: hoa lệch`).toBeGreaterThan(2);
       }
@@ -469,6 +473,11 @@ describe("áo choàng 63-64", () => {
       for (const m of ["97", "98", "99"])
         for (const d of [...DRAWN_DIRS, "down_right", "up_right"]) {
           const p = o(m, d);
+          // viền đỉnh liền: điểm trên cùng mỗi cột cũng là sắc viền (mép khăn gài không đè lên)
+          for (const x of new Set(p.map((q) => q[0]))) {
+            const tren = p.filter((q) => q[0] === x).sort((a, b) => a[1] - b[1])[0]!;
+            expect(vien.has(tren[2]), `${m} ${d} cột ${x}: viền trên`).toBe(true);
+          }
           for (const y of new Set(p.map((q) => q[1]))) {
             const h = p.filter((q) => q[1] === y).sort((a, b) => a[0] - b[0]);
             for (const q of [h[0]!, h.at(-1)!])
