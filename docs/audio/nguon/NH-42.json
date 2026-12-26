@@ -1,0 +1,32 @@
+{
+  "ma": "NH-42",
+  "id": "town_kiem_trach",
+  "tep": "NH-42-105.flac",
+  "loai": "nhac",
+  "model": [
+    "diffusion_models/acestep_v1.5_turbo.safetensors",
+    "text_encoders/qwen_0.6b_ace15.safetensors",
+    "text_encoders/qwen_1.7b_ace15.safetensors",
+    "vae/ace_1.5_vae.safetensors"
+  ],
+  "giay_phep": "ACE-Step 1.5 (MIT; bản tách tệp Comfy-Org/ACE-Step-1.5, Apache-2.0) - được dùng thương mại",
+  "loi_nhac": "Chinese traditional, xianxia, clear dizi melody, steady guzheng pattern, light frame drum, mountain pass fortress in morning light, dignified and hopeful, soft sustained strings, continuous, game soundtrack",
+  "giay": 120,
+  "seed": 105,
+  "buoc": 8,
+  "cong_cu": "ComfyUI trên nguyencong, ~/TT/ops/bin/tao-am-thanh",
+  "ngay": "2026-12-26 15:42",
+  "giay_tep": 120,
+  "giay_bat_dau_co_tieng": 0,
+  "giay_het_tieng": 112.55,
+  "loi": "[Instrumental]",
+  "bpm": 76,
+  "khoa": "G major",
+  "nhip": "4",
+  "cat": {
+    "tu_giay": 29.93,
+    "dai_giay": 66.16,
+    "o_nhip": 20,
+    "diem": 1.03
+  }
+}

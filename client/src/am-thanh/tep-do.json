@@ -476,5 +476,25 @@
     "bytes": 1108447,
     "lufs": -20.4,
     "dinh": -5.4
+  },
+  "town_uy_van": {
+    "bytes": 777424,
+    "lufs": -20.4,
+    "dinh": -4.2
+  },
+  "town_trieu_khu": {
+    "bytes": 576803,
+    "lufs": -20.4,
+    "dinh": -5.6
+  },
+  "town_u_hon_dien": {
+    "bytes": 1020049,
+    "lufs": -20.4,
+    "dinh": -3.7
+  },
+  "town_kiem_trach": {
+    "bytes": 794664,
+    "lufs": -20.5,
+    "dinh": -2.4
   }
 }

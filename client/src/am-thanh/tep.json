@@ -203,5 +203,25 @@
     "path": "nhac/ai/town_lang_hoang.mp3",
     "v": "1f661e266be5",
     "dur": 92.3
+  },
+  "town_uy_van": {
+    "path": "nhac/ai/town_uy_van.mp3",
+    "v": "9fe97c457691",
+    "dur": 64.72
+  },
+  "town_trieu_khu": {
+    "path": "nhac/ai/town_trieu_khu.mp3",
+    "v": "3fe49458cc30",
+    "dur": 48
+  },
+  "town_u_hon_dien": {
+    "path": "nhac/ai/town_u_hon_dien.mp3",
+    "v": "64e0d82759a9",
+    "dur": 84.94
+  },
+  "town_kiem_trach": {
+    "path": "nhac/ai/town_kiem_trach.mp3",
+    "v": "4ac65f83333e",
+    "dur": 66.16
   }
 }
