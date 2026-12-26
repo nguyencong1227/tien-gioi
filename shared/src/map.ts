@@ -2,6 +2,7 @@
 // nên không phải gửi dữ liệu bản đồ qua mạng.
 import { MONSTER_BY_ID, MONSTER_CAP, PLAYER_RADIUS } from "./game";
 import { HAN_VAN_DA_KHE, hanMaiLuDef } from "./han-mai-lu";
+import { KHU_DAN_CU } from "./khu-dan-cu";
 import { propBlocks, propErrors, type PropDef, type PropRect } from "./props";
 import { mapDefFromTiled } from "./tiled";
 
@@ -1384,7 +1385,11 @@ export const PROCEDURAL_MAPS: readonly MapDef[] = [
  * `defineRooms` (xem `shared/src/map-files.ts`); CLIENT cũng nhận tệp (S3a): `client/src/game-modules.ts` gọi `adoptTiledMapFiles()` khi chunk game tải xong, TRƯỚC khi dựng `WorldScene`, nên hai bên dựng bản đồ từ CÙNG tệp (từ S6 tệp sửa tay khác `seed`); 4 tệp ~16 KB gzip KHÔNG nằm trong gói KHỞI ĐỘNG.
  * Mảng này được SỬA TẠI CHỖ bởi `adoptTiledMaps`: giữ tham chiếu `MAPS` thì thấy bản mới.
  */
-const worldDefs: MapDef[] = [...PROCEDURAL_MAPS];
+const worldDefs: MapDef[] = PROCEDURAL_MAPS.map((d) => {
+  // khu dân cư (mục 114): vùng trấn và chỗ chặn khai ở tệp sinh, chỉ có ở bản đồ đã áp
+  const khu = KHU_DAN_CU[d.id];
+  return khu ? { ...d, town: { ...d.town, zone: khu.zone }, walls: khu.walls } : d;
+});
 export const MAPS: readonly MapDef[] = worldDefs;
 
 /** Id bản đồ bí cảnh đầu tiên (docs/THIET_KE_BI_CANH.md). */

@@ -18,6 +18,7 @@ import {
   UY_VAN_ID,
 } from "./map";
 import type { CraftStation } from "./craft-station";
+import { KHU_DAN_CU } from "./khu-dan-cu";
 
 export interface NpcDef {
   id: string;
@@ -1246,6 +1247,12 @@ export const NPCS: NpcDef[] = [
     color: 0x6b8e9c,
   },
 ];
+
+// Khu dân cư đã áp (mục 114): NPC đứng theo bố cục mới
+for (const n of NPCS) {
+  const cho = KHU_DAN_CU[n.mapId ?? DEFAULT_MAP_ID]?.npcs[n.id];
+  if (cho) Object.assign(n, cho);
+}
 
 export const NPC_BY_ID: Record<string, NpcDef> = Object.fromEntries(NPCS.map((n) => [n.id, n]));
 
