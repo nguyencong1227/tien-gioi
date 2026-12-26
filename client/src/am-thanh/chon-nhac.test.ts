@@ -24,7 +24,7 @@ describe("chọn nhạc", () => {
     ["trùm", { boss: true }, "boss"],
     ["quyết đấu trong trấn", { duel: true, inTown: true }, "duel"],
     ["chặn đường", { kind: "arena" }, "duel"],
-    ["bí cảnh", { kind: "dungeon", inTown: true }, "abyss"],
+    ["bí cảnh", { kind: "dungeon", inTown: true }, "dungeon"],
     ["trùm trong bí cảnh", { kind: "dungeon", boss: true }, "boss"],
     ["tháp", { tower: true }, "tower"],
     ["trùm giai đoạn cuối", { boss: true, bossLate: true }, "boss_late"],

@@ -9,11 +9,6 @@
     "lufs": -20.4,
     "dinh": -6.8
   },
-  "abyss": {
-    "bytes": 2000738,
-    "lufs": -20.4,
-    "dinh": -4.3
-  },
   "night": {
     "bytes": 229898,
     "lufs": -20.7,
@@ -99,8 +94,8 @@
   },
   "map_u_hung_linh": {
     "bytes": 1296842,
-    "lufs": -20.6,
-    "dinh": -6.2
+    "lufs": -20.4,
+    "dinh": -5.2
   },
   "map_liet_ho_hoang": {
     "bytes": 742002,
@@ -123,9 +118,9 @@
     "dinh": -6.8
   },
   "boss": {
-    "bytes": 948891,
-    "lufs": -20.5,
-    "dinh": -3.1
+    "bytes": 1212833,
+    "lufs": -20.4,
+    "dinh": -5.5
   },
   "limbo": {
     "bytes": 612852,
@@ -143,9 +138,9 @@
     "dinh": -2.4
   },
   "map_ma_xa_hoang": {
-    "bytes": 809398,
+    "bytes": 598746,
     "lufs": -20.4,
-    "dinh": -10.1
+    "dinh": -6.6
   },
   "boss_late": {
     "bytes": 612852,
@@ -156,5 +151,35 @@
     "bytes": 859553,
     "lufs": -20.4,
     "dinh": -4.3
+  },
+  "map_hac_phong": {
+    "bytes": 900931,
+    "lufs": -20.4,
+    "dinh": -3.4
+  },
+  "map_uy_van": {
+    "bytes": 556741,
+    "lufs": -20.4,
+    "dinh": -4.4
+  },
+  "map_u_hon_dien": {
+    "bytes": 653917,
+    "lufs": -20.4,
+    "dinh": -4.4
+  },
+  "map_thien_mon_ha": {
+    "bytes": 659559,
+    "lufs": -20.4,
+    "dinh": -6.2
+  },
+  "map_ho_lam_hai": {
+    "bytes": 775229,
+    "lufs": -20.5,
+    "dinh": -5.8
+  },
+  "dungeon": {
+    "bytes": 946384,
+    "lufs": -20.5,
+    "dinh": -1.6
   }
 }

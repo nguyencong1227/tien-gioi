@@ -47,7 +47,7 @@ export function pickMusic(s: AudioScene, held: MusicId | null = null): MusicId {
   if (s.boss) return s.bossLate ? "boss_late" : "boss";
   if (held) return held;
   if (s.tower) return "tower";
-  if (s.kind === "dungeon") return "abyss";
+  if (s.kind === "dungeon") return "dungeon";
   if (s.sect || s.kind === "hidden") return "sect";
   return s.inTown ? ofMap("town", s.mapId, "town") : ofMap("map", s.mapId, "wild");
 }

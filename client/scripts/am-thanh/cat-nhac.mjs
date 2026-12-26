@@ -129,6 +129,7 @@ export function timVong(khung, bpm, nhip = 4) {
     t,
     oNhip,
     muc,
+    doi: doDoi(khung, best.i, best.j),
     bien: trong[Math.floor(trong.length * 0.9)] - trong[Math.floor(trong.length * 0.1)],
   };
 }
@@ -157,6 +158,24 @@ export function docPcm(file) {
   return new Float32Array(
     r.stdout.buffer.slice(r.stdout.byteOffset, r.stdout.byteOffset + r.stdout.length),
   );
+}
+
+/** Giai điệu thay đổi nhiều ít: 1 - độ giống trung bình giữa các nốt (chroma) của từng nửa giây trong đoạn. Tiếng rền đứng yên gần 0. */
+export function doDoi(khung, i, j) {
+  const w = Math.round(0.5 / DT);
+  const v = [];
+  for (let s = i; s + w <= j; s += w) {
+    const c = new Array(12).fill(0);
+    for (let k = s; k < s + w; k++) for (let n = 0; n < 12; n++) c[n] += khung[k].c[n];
+    const m = Math.hypot(...c) || 1;
+    v.push(c.map((x) => x / m));
+  }
+  let tong = 0;
+  let dem = 0;
+  for (let a = 0; a < v.length; a++)
+    for (let b = a + 1; b < v.length; b++, dem++)
+      for (let n = 0; n < 12; n++) tong += v[a][n] * v[b][n];
+  return dem ? 1 - tong / dem : 0;
 }
 
 const doTB = (cut, file, loc) => {
@@ -209,7 +228,12 @@ export function xepHang(ma) {
       if (!v || v.muc < -50) return [];
       const q = chatLuong(path.join(GOC, f), v.ss, v.t);
       const chon =
-        v.diem - 0.02 * Math.max(0, v.bien - 8) - 0.001 * q.vo - 0.1 * Math.max(0, q.rit + 16);
+        v.diem -
+        0.02 * Math.max(0, v.bien - 8) -
+        0.001 * q.vo -
+        0.1 * Math.max(0, q.rit + 16) -
+        // tiếng rền đứng yên khớp vòng hoàn hảo nhưng không phải nhạc
+        3 * Math.max(0, 0.15 - v.doi);
       return [{ ma, seed: src.seed, tep: f, ...v, ...q, chon }];
     })
     .sort((x, y) => y.chon - x.chon);
@@ -219,5 +243,5 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   for (const ma of process.argv.slice(2))
     for (const r of xepHang(ma))
       console.log(
-        `${r.tep} chọn ${r.chon.toFixed(3)} khớp ${r.khop.toFixed(3)} từ ${r.ss.toFixed(2)} dài ${r.t.toFixed(2)} (${r.oNhip} ô nhịp) tụt ${r.hut.toFixed(1)} s, biên ${r.bien.toFixed(1)} dB, rít ${r.rit.toFixed(0)} dB, vỡ ${r.vo.toFixed(0)}/s`,
+        `${r.tep} chọn ${r.chon.toFixed(3)} khớp ${r.khop.toFixed(3)} từ ${r.ss.toFixed(2)} dài ${r.t.toFixed(2)} (${r.oNhip} ô nhịp) tụt ${r.hut.toFixed(1)} s, biên ${r.bien.toFixed(1)} dB, rít ${r.rit.toFixed(0)} dB, vỡ ${r.vo.toFixed(0)}/s, đổi ${r.doi.toFixed(2)}`,
       );

@@ -226,7 +226,7 @@ async function main() {
     await until("document.querySelectorAll('#nghe-thu button').length > 30", "hiện danh sách");
     await key();
     await evalJs("(window.__seen = [], 1)");
-    for (const c of ["NH-01", "NH-05", "NH-12", "NH-27", "NH-31"]) {
+    for (const c of ["NH-01", "NH-29", "NH-12", "NH-27", "NH-31"]) {
       await evalJs(
         `[...document.querySelectorAll('#nghe-thu button')].find((b) => b.textContent.startsWith('${c}')).click()`,
       );

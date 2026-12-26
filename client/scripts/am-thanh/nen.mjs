@@ -31,14 +31,6 @@ export const DINH_TIENG_DB = -3;
 const NGUON = {
   town: { src: "bgm/town.mp3", out: "nhac/vktt/town.mp3", loai: "nhac", kbps: 96 },
   wild: { src: "bgm/wild.mp3", out: "nhac/vktt/wild.mp3", loai: "nhac", t: 200, kbps: 80 },
-  abyss: {
-    src: "bgm/abyss.mp3",
-    out: "nhac/vktt/abyss.mp3",
-    loai: "nhac",
-    ss: 0.93,
-    t: 200,
-    kbps: 80,
-  },
   night: { src: "amb/night.mp3", out: "moi-truong/vktt/night.mp3", loai: "moi-truong", kbps: 80 },
   breakthrough: { src: "sfx/breakthrough.mp3", out: "tieng/vktt/breakthrough.mp3", loai: "tieng" },
   teleport: { src: "sfx/teleport.mp3", out: "tieng/vktt/teleport.mp3", loai: "tieng" },
