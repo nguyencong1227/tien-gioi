@@ -45,10 +45,10 @@ const KIM_TU = [
   ".....ggggGGG.....",
   "....gggGggGGG....",
   "....GGgggGGGG....",
-  "...ggggggGGkGG...",
+  "...ggggggGGgGG...",
   "...gggsssgGGGG...",
   "..gGGgskssGGGGG..",
-  "..gggsskksgGGkG..",
+  "..gggsskksgGGgG..",
   ".ggggskkksgGGGGG.",
   "..hhhhhhhhhhhhh..",
 ];
@@ -83,8 +83,8 @@ export const TOC_LO_40 = {
   177: { ten: "tiểu thố kế", lien_khoi: true, bop_xa: 0.86, cho: "nu", dai: 2.2, rong: 1.0, mai: "ngoi", mai_ben: 1.4, ...kieu(THO, -0.72, THO_SAU) }, // prettier-ignore
   // kim tự tháp vàng xếp tầng gạch, cửa màu dây, một mặt trong bóng
   178: { ten: "kim tháp kế", lien_khoi: true, bop_xa: 0.86, cho: "nam", dai: 1.6, rong: 1.0, mai: "vuot", mai_ben: 1.0, ...kieu(KIM_TU, -0.72) }, // prettier-ignore
-  // trăng khuyết vàng nằm trên mây trắng, ngôi sao màu dây trong lòng trăng
-  179: { ten: "vân nguyệt kế", lien_khoi: true, bop_xa: 0.86, cho: "nu", dai: 2.4, rong: 1.0, mai: "thua", mai_ben: 1.5, ...kieu(TRANG_MAY, -0.72) }, // prettier-ignore
+  // trăng khuyết vàng nằm trên mây trắng, ngôi sao màu dây trong lòng trăng; `giu_ben`: góc chéo không lật sao sang lưng trăng
+  179: { ten: "vân nguyệt kế", lien_khoi: true, bop_xa: 0.86, cho: "nu", dai: 2.4, rong: 1.0, mai: "thua", mai_ben: 1.5, giu_ben: true, ...kieu(TRANG_MAY, -0.72) }, // prettier-ignore
   // hộp ảnh: thân sẫm hai dải trắng, ống kính vành màu dây, nút bấm vàng
   180: { ten: "lưu ảnh kế", lien_khoi: true, bop_xa: 0.86, cho: "nam", dai: 1.7, rong: 1.0, mai: "lech", mai_ben: 1.0, ...kieu(MAY_ANH, -0.72) }, // prettier-ignore
 };
@@ -352,7 +352,7 @@ export const KIEM_LO_40 = {
       return a < w ? [MAIN, u < 0.25 ? 2 : s < 0 ? 0 : 1] : null;
     },
   },
-  // bánh răng gắn cán: vành màu chính có răng, lỗ giữa rỗng
+  // bánh răng gắn cán: vành màu chính có răng, lỗ giữa tô sẫm (để rỗng thì viền ăn vành còn một nét)
   167: {
     ten: "Xỉ luân trượng",
     id: "ws_banh_rang",
@@ -362,7 +362,7 @@ export const KIEM_LO_40 = {
       const u = t - (dai - 4.8);
       const r = Math.hypot(u, s);
       const rang = Math.cos(Math.atan2(s, u) * 8) > -0.1;
-      if (r < (rang ? 5.2 : 4)) return r > 1.7 ? [MAIN, s < 0 ? 0 : 1] : null;
+      if (r < (rang ? 5.2 : 4)) return r > 1.7 ? [MAIN, s < 0 ? 0 : 1] : [GRIP, 3];
       return u < 0 && Math.abs(s) < 1.5 ? [SUB, s < 0 ? 0 : 1] : null;
     },
   },

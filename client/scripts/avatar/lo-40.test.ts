@@ -264,6 +264,18 @@ describe("kiểu tóc 177-180", () => {
     }
   });
 
+  it.each(CO)("%s: góc chéo: TOC-179 sao rời trăng, nằm phía hở như nhìn thẳng", (_i, S) => {
+    for (const [p, h] of [
+      [truoc(S, 179, "down_right"), 1],
+      [dau(S, tocLay(S, "up_right", 0, 179)), -1],
+    ] as const) {
+      const [trang, sao] = [cua(p, "GOLD"), cua(p, "SUB")] as [Diem[], Diem[]];
+      expect(sao.length, "còn sao").toBeGreaterThanOrEqual(9);
+      expect(cum([...trang, ...sao]), "sao rời trăng").toBe(2);
+      expect((tb(sao, 0) - tb(trang, 0)) * h, "sao phía hở").toBeGreaterThan(3);
+    }
+  });
+
   it.each(CO)("%s: góc chéo: bảo toàn khối đầu thỏ, kim tự tháp, trăng mây, hộp ảnh", (_i, S) => {
     const rongC = (p: Diem[]) => Math.max(...hang(p, 0)) - Math.min(...hang(p, 0));
     for (const lay of [
@@ -323,14 +335,14 @@ describe("kiểu tóc 177-180", () => {
           expect(b, `hàng ${i + 1} không hẹp lại`).toBeGreaterThanOrEqual(beK[i]!),
         );
       expect(Math.max(...beK), "đáy rộng").toBeGreaterThanOrEqual(15);
-      expect(vaK.length, "khối vàng").toBeGreaterThanOrEqual(83);
+      expect(vaK.length, "khối vàng").toBeGreaterThanOrEqual(85);
       const xK = giuaX(vaK);
       const sang = (h: number) =>
         vaK.filter((q) => (q[0] - xK) * h > 1 && q[2] === dai("GOLD")[0]).length;
       expect(
         sang(truocMat ? -1 : 1) - sang(truocMat ? 1 : -1),
         "một mặt trong bóng",
-      ).toBeGreaterThanOrEqual(13);
+      ).toBeGreaterThanOrEqual(11);
       expect(cuaK.length, "khung cửa").toBeGreaterThanOrEqual(11);
       // 179: trăng khuyết vàng hở một phía, sao màu phụ rời trăng, mây trắng đỡ bên dưới rộng hơn trăng
       const tm = lay(179);
@@ -805,9 +817,13 @@ describe("ngoại hình vũ khí 164-167", () => {
       "bóng dưới tầng",
     ).toBeGreaterThanOrEqual(8);
     canV(laT, "tán thông");
-    // 167: vành thép có lỗ rỗng ở giữa, mép lồi lõm thành răng, cán màu phụ phía tay
+    // 167: vành thép có lỗ sẫm ở giữa, mép lồi lõm thành răng, cán màu phụ phía tay
     const br = o0("167");
     const [vanhB, canB] = [cua(br, "MAIN"), cua(br, "SUB")];
+    const loB = cua(br, "GRIP").filter(
+      (q) => q[1] >= -2 && q[1] <= 1 && q[0] > min(vanhB, 0) + 2 && q[0] < max(vanhB, 0) - 2,
+    );
+    expect(loB.length, "lỗ tô sẫm").toBeGreaterThanOrEqual(8);
     expect(canB.length, "cán").toBeGreaterThanOrEqual(4);
     expect(max(canB, 0), "cán phía tay").toBeLessThan(tb(vanhB, 0));
     expect(vanhB.length, "vành răng").toBeGreaterThanOrEqual(60);
