@@ -145,7 +145,7 @@ export const OUTFITS_TP17_MAU = {
 };
 
 /** Hình ký tự gắn lên mũ: `lat` lật gương. */
-const gan = (L, T, h, x, y, phan, sau, lat) =>
+export const gan = (L, T, h, x, y, phan, sau, lat) =>
   h.forEach((r, j) =>
     [...(lat ? [...r].reverse().join("") : r)].forEach((q, i) => {
       if (B[q] && y + j > 0 && x + i > 0 && x + i < T.w - 1) L.put(x + i, y + j, ...B[q], phan, sau); // prettier-ignore
