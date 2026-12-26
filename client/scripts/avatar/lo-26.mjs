@@ -194,18 +194,19 @@ export const PHU_KIEN_26 = {
   104: {
     ten: "Hoạt bản đạp vân",
     id: "acc_van_truot",
-    ve({ S, J, k, hong, ngang, phat, cham }) {
+    ve({ S, J, k, ngang, phat, cham }) {
       const B = { m: [MAIN, 0], n: [MAIN, 1], s: [SUB, 0], w: [WHITE, 0], k: [GRIP, 3] };
       // ván dài theo hướng, đặt giữa hai bàn chân để bước rộng vẫn đứng trên ván
       const chan = [J.legL, J.legR].flatMap((G) => [G.ankle.x, G.toe.x]);
       const giuaC = (Math.min(...chan) + Math.max(...chan)) / 2;
-      const nam = Math.abs(J.headAnchor.x - hong.x) > 8 * k;
+      // đầu xuống thấp (gục, ngồi thiền): không còn đứng trên ván. Đo theo độ cao: đổ về phía người xem thì đầu không lệch ngang
+      if (S.ground - J.headAnchor.y < (33.3 * S.W) / 48) return 0;
       const n = Math.max(16, Math.round((ngang || J.cheo ? 25 : 18) * k));
       const ruot = "m".repeat(n - 2);
       const banh = phat > 0 ? "ksswk" : "kwssk";
       const giua = ".".repeat(n - 14);
       const h = [`m${".".repeat(n - 2)}m`, `m${ruot}m`, `.${"n".repeat(n - 2)}.`, `..${banh}${giua}${banh}..`, `...kkk.${giua}.kkk...`]; // prettier-ignore
-      const X = Math.max(2, Math.min(S.W - n - 3, Math.round((nam ? hong.x : giuaC) - n / 2)));
+      const X = Math.max(2, Math.min(S.W - n - 3, Math.round(giuaC - n / 2)));
       dong(cham, S, h, B, X, S.ground - h.length + 1, 305);
       return 0;
     },

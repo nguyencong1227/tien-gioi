@@ -99,8 +99,8 @@ function phu(L, G, m, d0) {
     if (L.at(x, y) >= 0) L.put(x, y, G.ramp[i], G.tone[i], G.part[i], d0 + G.depth[i]);
 }
 
-/** Chiếu mọi mảng của `G` (vẽ kiểu nhìn thẳng / sau lưng) sang góc chéo, đặt lên `L`. `lop`: "truoc" | "sau" (sau gáy khi nhìn chéo trước) | "lung" (chéo sau). */
-function chieu(L, G, T, R, lop, d0 = 0, ti = BOP_XA) {
+/** Chiếu mọi mảng của `G` (vẽ kiểu nhìn thẳng / sau lưng) sang góc chéo, đặt lên `L`. `lop`: "truoc" | "sau" (sau gáy khi nhìn chéo trước) | "lung" (chéo sau). `giuBen` (`giu_ben` của kiểu): đồ một bên giữ nguyên bên như nhìn thẳng, không lật sang bên gần. */
+function chieu(L, G, T, R, lop, d0 = 0, ti = BOP_XA, giuBen = false) {
   const truoc = lop !== "lung";
   const gan = truoc ? -1 : 1;
   let mang = tachMang(G);
@@ -139,7 +139,7 @@ function chieu(L, G, T, R, lop, d0 = 0, ti = BOP_XA) {
     }
     // đồ chỉ có MỘT bên thì sang bên gần, như hướng nhìn ngang
     const le = Math.abs(u) > 0.3 && !O.some((p) => p !== o && Math.abs(p.u + u) < 0.25 && Math.abs(p.v - v) < 0.4); // prettier-ignore
-    const lat = le && Math.sign(u) !== gan;
+    const lat = !giuBen && le && Math.sign(u) !== gan;
     const w = lat ? -u : u;
     const xa = Math.sign(w) === -gan && Math.abs(w) >= 0.75;
     let x;
@@ -206,7 +206,7 @@ export function tocSauCheoMa(S, dir, ma = 1) {
   const goc = len ? "up" : "down";
   if (!D.troc) phuSau(G, T, R, goc, D, 0);
   D.sau?.(butToc(G, T, R, { bau, lon, lua }), goc, 0);
-  chieu(L, G, T, R, len ? "lung" : "sau", 0.05, D.bop_xa);
+  chieu(L, G, T, R, len ? "lung" : "sau", 0.05, D.bop_xa, D.giu_ben);
   if (D.nhuom) nhuomDuoi(L, T, R, D.nhuom);
   return D.troc ? L : L.finish();
 }
@@ -262,7 +262,7 @@ export function tocTruocCheoMa(S, dir, ma = 1) {
   const G = new Layer(T.w, T.h);
   if (!D.troc) dinh(G, T, R, "down", D);
   D.truoc?.(butToc(G, T, R, { bau, lon, lua }), "down");
-  chieu(L, G, T, R, "truoc", 0.05, D.bop_xa);
+  chieu(L, G, T, R, "truoc", 0.05, D.bop_xa, D.giu_ben);
   if (D.nhuom) nhuomDuoi(L, T, R, D.nhuom);
   return D.troc ? L : L.finish();
 }
