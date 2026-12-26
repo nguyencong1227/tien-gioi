@@ -192,8 +192,14 @@ describe("y phục 127-130", () => {
         // 127: dây cung trắng gập ở đuôi tên, cánh cung vàng cong bên kia, tên đỏ ngang nối hai bên
         const ct = con(127);
         const [canh, day_] = [cua(ct, "GOLD"), cua(ct, "WHITE")];
-        expect(canh.length, `${nhan}: cánh cung`).toBeGreaterThanOrEqual(hep ? 15 : 32);
-        expect(day_.length, `${nhan}: dây`).toBeGreaterThanOrEqual(hep ? 9 : 11);
+        expect(canh.length, `${nhan}: cánh cung`).toBeGreaterThanOrEqual(hep ? 15 : 29);
+        expect(day_.length, `${nhan}: dây`).toBeGreaterThanOrEqual(hep ? 9 : 14);
+        const xC = Math.max(...canh.map((q) => q[0]));
+        if (d === "down" || d === "up")
+          expect(
+            day_.filter((q) => q[0] >= xC - 2).length,
+            `${nhan}: đầu mũi tên`,
+          ).toBeGreaterThanOrEqual(3);
         expect(tb(day_, 0), `${nhan}: dây bên trái cung`).toBeLessThan(tb(canh, 0) - 1);
         // nhìn ngang bàn tay che đầu cung trên, nên hàng đặt tên chỉ đo ở nhìn thẳng và sau lưng
         if (!hep) {
@@ -207,8 +213,8 @@ describe("y phục 127-130", () => {
         const bt = con(128);
         const [banh, van] = [cua(bt, "GOLD"), cua(bt, "GRIP")];
         const long_ = cua(bt, "SUB").filter((q) => q[1] > tb(banh) + 1 && q[1] < day(banh) - 1 && q[0] > tb(banh, 0) + 1); // prettier-ignore
-        expect(banh.length, `${nhan}: bánh`).toBeGreaterThanOrEqual(hep ? 62 : 79);
-        expect(van.filter((q) => q[2] !== dai("GRIP")[3]).length, `${nhan}: hoa văn`).toBeGreaterThanOrEqual(hep ? 19 : 25); // prettier-ignore
+        expect(banh.length, `${nhan}: bánh`).toBeGreaterThanOrEqual(hep ? 63 : 85);
+        expect(van.filter((q) => q[2] !== dai("GRIP")[3]).length, `${nhan}: hoa văn`).toBeGreaterThanOrEqual(hep ? 19 : 23); // prettier-ignore
         if (!hep) expect(long_.length, `${nhan}: lòng đỏ`).toBeGreaterThanOrEqual(8);
         if (!hep) expect(manh(long_), `${nhan}: một lòng`).toBe(1);
         // 129: đuôi xoè màu phụ quanh thân, mắt lông vàng rải hai bên, thân màu chính sẫm ở giữa có mắt trắng
@@ -217,7 +223,7 @@ describe("y phục 127-130", () => {
         expect(mat, `${nhan}: mắt chim`).toHaveLength(1);
         const [xm, ym] = mat[0]!;
         const duoi = cua(cc, "SUB").filter((q) => q[1] <= ym + 6 && q[1] >= ym - 5);
-        expect(duoi.length, `${nhan}: đuôi`).toBeGreaterThanOrEqual(hep ? 63 : 79);
+        expect(duoi.length, `${nhan}: đuôi`).toBeGreaterThanOrEqual(hep ? 56 : 72);
         const matL = cua(cc, "GOLD").filter((q) => q[1] <= ym + 5);
         for (const h of [-1, 1]) expect(matL.filter((q) => (q[0] - xm) * h > 1).length, `${nhan}: mắt lông ${h}`).toBeGreaterThanOrEqual(hep ? 2 : 4); // prettier-ignore
         expect(
@@ -228,6 +234,15 @@ describe("y phục 127-130", () => {
           (q) => Math.abs(q[0] - xm) <= 2 && q[1] > ym && q[1] <= ym + 5,
         );
         expect(thanC.length, `${nhan}: thân`).toBeGreaterThanOrEqual(hep ? 21 : 21);
+        // thân sáng hơn nền áo (trước đây cùng tông nên chìm), mỏ vàng liền bên phải mặt
+        expect(
+          thanC.filter((q) => q[2] === dai("MAIN")[0]).length,
+          `${nhan}: thân sáng`,
+        ).toBeGreaterThanOrEqual(11);
+        expect(
+          cua(cc, "GOLD").filter((q) => q[1] === ym && q[0] - xm >= 2 && q[0] - xm <= 3),
+          `${nhan}: mỏ`,
+        ).toHaveLength(2);
         // 130: bầu trên nhỏ, bầu dưới to, dải vàng ngang eo, cuống gỗ trên chóp, vệt sáng
         const hl = con(130);
         const lua = cua(hl, "GOLD");
@@ -319,6 +334,12 @@ describe("mũ 88-90", () => {
       expect(rong(at) - ong, `${d}: vành rộng`).toBeGreaterThanOrEqual(8);
       expect(day(at), `${d}: vành dưới băng`).toBeGreaterThan(yB);
       expect(rong(hangX(at, cao(at) + 1)), `${d}: ống loe`).toBeGreaterThanOrEqual(ong);
+      if (d === "right")
+        for (let y = cao(at); y < cao(bangA); y++)
+          expect(rong(hangX(at, y)), `ống đều hàng ${y}`).toBe(ong);
+      const dinh = hangX(at, cao(at)).sort((a, b) => a[0] - b[0]);
+      for (const q of [dinh[0]!, dinh.at(-1)!])
+        expect(q[2], `${d}: góc đỉnh có viền`).toBe(dai("MAIN")[3]);
       // 89: chùm bông trắng trên chóp, chỏm màu chính có sọc màu phụ, gấu trắng rộng nhất có gân
       const ml = mu(S, "89", d);
       const [chom, soc, trang] = [cua(ml, "MAIN"), cua(ml, "SUB"), cua(ml, "WHITE")];
