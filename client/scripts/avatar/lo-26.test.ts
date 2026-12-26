@@ -207,7 +207,6 @@ describe("kiểu tóc 121-124", () => {
     const LAY = [(m: number) => truoc(S, m), (m: number) => sau(S, m)];
     for (const lay of LAY) {
       const rongT = (p: Diem[]) => Math.max(...p.map((q) => q[0])) - Math.min(...p.map((q) => q[0])) + 1; // prettier-ignore
-      const hangT = (p: Diem[], y: number) => p.filter((q) => q[1] === y).length;
       // 121: thân sẫm bụng trắng, mỏ và hai chân vàng, khăn màu dây ngang cổ
       const cc = lay(121);
       const [long, bung, vang, khan] = [cua(cc, "GRIP"), cua(cc, "WHITE"), cua(cc, "GOLD"), cua(cc, "SUB")]; // prettier-ignore
