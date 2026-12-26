@@ -34,7 +34,7 @@ const TA = {
   },
   AC: {
     37: "ba chùm pháo hoa vàng, đỏ, trắng nở trên trời đêm",
-    38: "rắn hổ mang bành mang ngóc đầu, bụng khoanh trắng, thân cuộn ở gấu",
+    38: "rắn hổ mang nhìn nghiêng: ngóc đầu bành mang, lưỡi vàng chẻ đôi, thân cuộn ở gấu",
   },
 };
 
