@@ -316,6 +316,13 @@ describe("khuôn mặt 111-114", () => {
       expect(ben.length, `bọt ${h}`).toBeGreaterThanOrEqual(2);
     }
     expect(bot.filter((q) => Math.abs(q[0] + 0.5) < 1 && q[2] === dai("WHITE")[0]), "giữa môi").toEqual([]); // prettier-ignore
+    // hai chùm không nối nhau dưới mũi, không chạm mắt
+    const thapMat = max(cua(mat(S, 1), "EYE"), 1);
+    expect(
+      cua(sua, "WHITE").filter((q) => Math.abs(q[0] + 0.5) < 1),
+      "vệt nối",
+    ).toEqual([]);
+    expect(min(bot, 1), "chạm mắt").toBeGreaterThan(thapMat);
     const moi = cua(sua, "LIP");
     expect(moi).toHaveLength(2);
     for (const q of moi) expect(q[1]).toBe(my);

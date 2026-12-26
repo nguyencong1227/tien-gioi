@@ -50,6 +50,11 @@ const NGUOI_TUYET = [
   "...wwwwkwwwvvv...",
   "....hhhhhhhhh....",
 ];
+// nhìn từ sau: không mắt, mũi, cúc áo; nút khăn thắt sau gáy
+const NGUOI_TUYET_SAU = NGUOI_TUYET.map(
+  (h, j) =>
+    ({ 4: ".....wwwwwwv.....", 5: ".....wwwwwwv.....", 8: "....wwwwssswv....", 9: "...wwwwwsswvvv...", 11: "...wwwwwwwwvvv..." })[j] ?? h, // prettier-ignore
+);
 const DIA_BAY = [
   "........g........",
   "........k........",
@@ -69,7 +74,7 @@ export const TOC_LO_25 = {
   // tách trà bốc khói
   118: { ten: "nhiệt trà kế", bop_xa: 0.86, cho: "nu", dai: 2.0, rong: 1.0, mai: "ngoi", mai_ben: 1.4, ...kieu(TACH_TRA, -0.66) }, // prettier-ignore
   // người tuyết nhỏ
-  119: { ten: "tuyết nhân kế", bop_xa: 0.86, cho: "nu", dai: 2.4, rong: 1.0, mai: "thua", mai_ben: 1.5, ...kieu(NGUOI_TUYET, -0.72) }, // prettier-ignore
+  119: { ten: "tuyết nhân kế", bop_xa: 0.86, cho: "nu", dai: 2.4, rong: 1.0, mai: "thua", mai_ben: 1.5, ...kieu(NGUOI_TUYET, -0.72, NGUOI_TUYET_SAU) }, // prettier-ignore
   // đĩa bay có đèn
   120: { ten: "phi điệp kế", bop_xa: 0.86, cho: "nam", dai: 1.8, rong: 1.0, mai: "vuot", mai_ben: 1.0, ...kieu(DIA_BAY, -0.66) }, // prettier-ignore
 };
@@ -101,8 +106,11 @@ export const MAT_LO_25 = {
     them(c) {
       for (const [x, s] of c.trong) {
         for (const i of [2, 3]) c.cham(x + s * i, 0, HAIR, 3);
-        c.cham(x + s, c.day + 1, HAIR, 3);
-        c.cham(x + s * 2, c.day + 2, HAIR, 3);
+        // nhìn ngang má hẹp: đuôi nhỏ xuống rời thành chấm như vết bẩn, bỏ
+        if (!c.ngang) {
+          c.cham(x + s, c.day + 1, HAIR, 3);
+          c.cham(x + s * 2, c.day + 2, HAIR, 3);
+        }
         for (const i of [0, 1, 2]) c.cham(x + s * i, -1, GOLD, i === 2 ? 1 : 0);
       }
       for (const x of c.giua) for (const v of [-4, -3]) c.cham(x, v, GOLD, v < -3 ? 0 : 2);
@@ -124,7 +132,10 @@ export const MAT_LO_25 = {
       const B = { g: [GOLD, 0], k: [GRIP, 3] };
       for (const [x, s] of c.trong)
         SAO.forEach((h, j) =>
-          [...h].forEach((q, i) => B[q] && c.cham(x + s + i - 2, j - 1, ...B[q])),
+          // góc chéo: kính bên xa kéo về sống mũi để còn thấy tròng
+          [...h].forEach(
+            (q, i) => B[q] && c.cham(x + (c.cheo && s > 0 ? 0 : s) + i - 2, j - 1, ...B[q]),
+          ),
         );
     },
   },
@@ -169,14 +180,16 @@ export const PHU_KIEN_25 = {
   100: {
     ten: "Song đồng phún hoả",
     id: "acc_phan_luc",
-    ve({ L, S, k, vai, hong, ngang, sau, phat, khoetThan }) {
+    ve({ L, S, k, vai, hong, ngang, sau, cheo, phat, khoetThan }) {
       const d = sau ? 80 : 40;
-      const y0 = Math.round(vai.y - (sau || ngang ? 2.5 : 6) * k);
-      const cao = Math.round((sau || ngang ? 13.5 : 17) * k);
+      const y0 = Math.round(vai.y - 2.5 * k);
+      const cao = Math.round(13.5 * k);
       const w = 3 * k;
       // nhìn trước: lửa khuất sau hông, để dài thì ló ra một điểm rời ở góc chéo
       const lua = Math.round((sau || ngang ? (phat > 0 ? 8 : 6) : 2) * k);
-      const tam = ngang ? [vai.x - 5.5 * k] : [-1, 1].map((s) => hong.x + s * (sau ? 5 : 7) * k);
+      const tam = ngang
+        ? [vai.x - 5.5 * k]
+        : [-1, 1].map((s) => hong.x + s * (sau ? 5 : cheo && s > 0 ? 7 : 9.5) * k);
       for (const cx of tam)
         for (let j = 0; j < cao + lua; j++)
           for (let x = Math.floor(cx - w - 1); x <= cx + w + 1; x++) {
@@ -329,8 +342,8 @@ export const KIEM_LO_25 = {
       // ngọn lửa hình giọt: gốc hẹp ở đầu diêm, phình rồi vuốt nhọn
       const v = (u - 0.42) / 0.58;
       if (v > 0) {
-        const w = v < 0.36 ? 3.7 * Math.sqrt(v / 0.36) : 3.7 * (1 - ((v - 0.36) / 0.64) ** 1.3);
-        if (Math.abs(s) <= w) return v > 0.18 && v < 0.5 && Math.abs(s) < w * 0.36 ? [WHITE, 0] : [GOLD, Math.abs(s) > w * 0.72 ? 2 : 0]; // prettier-ignore
+        const w = dai * 0.235 * (v < 0.36 ? Math.sqrt(v / 0.36) : 1 - (v - 0.36) / 0.64);
+        if (Math.abs(s) <= w) return v > 0.18 && v < 0.5 && Math.abs(s) < w * 0.36 ? [WHITE, 0] : [GOLD, Math.abs(s) > w * 0.72 ? 1 : 0]; // prettier-ignore
       }
       if (u > 0.3 && u < 0.5 && Math.abs(s) < 1.8) return [SUB, s < 0 ? 0 : 1];
       return u < 0.32 && Math.abs(s) < 1.2 ? [MAIN, s < 0 ? 0 : 1] : null;

@@ -1,0 +1,32 @@
+{
+  "ma": "NH-35",
+  "id": "town_hac_phong",
+  "tep": "NH-35-103.flac",
+  "loai": "nhac",
+  "model": [
+    "diffusion_models/acestep_v1.5_turbo.safetensors",
+    "text_encoders/qwen_0.6b_ace15.safetensors",
+    "text_encoders/qwen_1.7b_ace15.safetensors",
+    "vae/ace_1.5_vae.safetensors"
+  ],
+  "giay_phep": "ACE-Step 1.5 (MIT; bản tách tệp Comfy-Org/ACE-Step-1.5, Apache-2.0) - được dùng thương mại",
+  "loi_nhac": "Chinese traditional, xianxia, soft dizi, plucked liuqin, light wooden clappers, small waystation sheltered from the wind, warm lantern light, weary travellers resting, soft sustained strings, continuous, game soundtrack",
+  "giay": 120,
+  "seed": 103,
+  "buoc": 8,
+  "cong_cu": "ComfyUI trên nguyencong, ~/TT/ops/bin/tao-am-thanh",
+  "ngay": "2026-12-26 15:32",
+  "giay_tep": 120,
+  "giay_bat_dau_co_tieng": 0,
+  "giay_het_tieng": 111.18,
+  "loi": "[Instrumental]",
+  "bpm": 78,
+  "khoa": "G major",
+  "nhip": "4",
+  "cat": {
+    "tu_giay": 43.03,
+    "dai_giay": 58.38,
+    "o_nhip": 18,
+    "diem": 0.98
+  }
+}
