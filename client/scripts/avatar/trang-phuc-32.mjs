@@ -147,25 +147,25 @@ export const MU_TP32 = {
       dongNho(nho, [".gg.", "gggG", ".GG."], B, c - 2, y - 1);
     },
   },
-  // chuông đồng úp đầu: quai trên đỉnh, thân loe, một hàng đai màu phụ, miệng loe sáng
+  // chuông đồng úp đầu: quai trên đỉnh, vai tròn, gân dọc, núm gõ màu phụ, miệng loe sáng
   101: {
     ten: "Kim chung",
     id: "hat_chuong",
     cho: "nam",
     ve({ R, cx, Y, khoi, nho, sau }) {
-      khoi(-2.3, -2.06, () => R * 0.34, SUB, 53, 6);
-      // thân đứng, chỉ loe ở miệng; một hàng đai mảnh và hàng núm chuông
-      const [y0, y1] = [Y(-2.06), Y(-0.74)];
-      khoi(-2.06, -0.74, (t) => R * (0.66 + 0.28 * Math.sqrt(t) + 0.24 * t ** 5), MAIN, 50, 5, {
+      khoi(-2.46, -2.18, () => R * 0.36, SUB, 53, 6);
+      // vai tròn, thân gần đứng, miệng loe một chút; gân dọc sẫm, không có sọc ngang
+      const y1 = Y(-0.74);
+      const nua = (t) => R * (0.98 * Math.min(1, t * 3.2 + 0.45) + 0.2 * t ** 4);
+      khoi(-2.2, -0.74, nua, MAIN, 50, 5, {
         sac: (u, _t, _x, y) =>
-          y >= y1 - 1 ? (u > 0.5 ? 1 : 0) : y === y1 - 2 ? 3 : u > 0.42 ? 2 : u < -0.35 ? 0 : 1,
+          y >= y1 - 1 ? 0 : Math.abs(Math.abs(u) - 0.42) < 0.1 ? 3 : u > 0.5 ? 2 : u < -0.5 ? 0 : 1,
       });
-      const yD = Math.round(y0 + (y1 - y0) * 0.42);
-      for (let x = Math.round(cx - R * 0.7); x < cx + R * 0.7; x++)
-        nho.push([x, yD, SUB, x > cx + R * 0.3 ? 2 : 1]);
-      // vệt sáng dọc thân chuông
-      const x = Math.round(cx + (sau ? 0.4 : -0.5) * R);
-      for (const j of [1, 2]) nho.push([x, yD + j, WHITE, 0]);
+      // núm gõ tròn màu phụ giữa thân, vệt sáng cạnh vai
+      const c = Math.round(cx);
+      dongNho(nho, ["ss", "sS"], B, c - 1, Y(-1.36));
+      const x = Math.round(cx + (sau ? 0.62 : -0.68) * R);
+      for (const j of [0, 1]) nho.push([x, Y(-1.8) + j, WHITE, 0]);
     },
   },
   // quả táo úp đầu: vai phồng, cuống sẫm, một lá màu phụ, vệt sáng
@@ -187,7 +187,7 @@ export const MU_TP32 = {
 };
 export const MU_TP32_MAU = {
   100: [0x3c64b0, 0xe04848],
-  101: [0xe8b040, 0xb04038],
+  101: [0xb8803c, 0xc84038],
   102: [0xe04440, 0x5cb04c],
 };
 
