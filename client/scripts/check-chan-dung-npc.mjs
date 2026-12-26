@@ -1,13 +1,13 @@
 /* global console */
 /**
- * Kiểm CHÂN DUNG NPC thật của Xianxia (NPC-01 / 02 / 03 / 05 / 06 / 07 / 08 phương án A; `client/src/npc-portrait.ts` `NPC_PORTRAITS_XIANXIA`, gói `atlas:chan_dung_xianxia`) trong Chrome THẬT, chế độ mock
+ * Kiểm CHÂN DUNG NPC thật (27 ảnh FLUX.3 Klein, QUYET_DINH_M3 mục 109; `client/src/npc-portrait.ts` `NPC_PORTRAITS`, gói `art:npc`) trong Chrome THẬT, chế độ mock
  * (?dungeon=mock&debug=1) trên dist tĩnh, KHÔNG ghi đè và KHÔNG gói giả: manifest + tệp ảnh là của bản dựng thật.
  *
- *   npm run build -w client && node client/scripts/check-chan-dung-xianxia.mjs [--shots <thư mục>]
+ *   npm run build -w client && node client/scripts/check-chan-dung-npc.mjs [--shots <thư mục>]
  *
- *   bảy NPC có chân dung: hộp thoại mở, ảnh HIỆN sau khi gói tải xong, URL có băm trỏ ĐÚNG tệp trong atlas-chan_dung_xianxia/, giải mã 128x128, hiển thị vuông, nằm TRỌN trong đầu hộp thoại,
- *   tên NPC không bị đè, nút Đóng vẫn hiện; NPC KHÔNG có chân dung (cao_thi) thì ảnh ẩn ngay; manifest tải MỘT lần; chặn gói => ảnh ẩn, hộp thoại vẫn đủ chữ.
- * Chạy ở hai khung (1280x720 và 360x640 mật độ 2, nơi 64 px CSS = 128 px thật, 1:1).
+ *   mọi NPC có chân dung: hộp thoại mở, ảnh HIỆN sau khi gói tải xong, URL có băm trỏ ĐÚNG tệp trong art-npc/, giải mã 256x256, hiển thị vuông ĐÚNG CỠ của khung (96 px máy tính, 64 px điện thoại),
+ *   nằm TRỌN trong đầu hộp thoại, hộp thoại không tràn khung nhìn, tên NPC không bị đè, nút Đóng vẫn hiện; NPC KHÔNG có chân dung (cao_thi) thì ảnh ẩn ngay; manifest tải MỘT lần; chặn gói => ảnh ẩn, hộp thoại vẫn đủ chữ.
+ * Ba khung: 1280x720, 360x640 và điện thoại nằm ngang 740x360.
  */
 import http from "node:http";
 import { Buffer } from "node:buffer";
@@ -26,19 +26,19 @@ const SHOTS = process.argv.includes("--shots")
   ? process.argv[process.argv.indexOf("--shots") + 1]
   : null;
 const VIEWPORTS = [
-  { name: "1280x720", w: 1280, h: 720, dpr: 1, mobile: false },
-  { name: "360x640", w: 360, h: 640, dpr: 2, mobile: true },
+  { name: "1280x720", w: 1280, h: 720, dpr: 1, mobile: false, co: 96 },
+  { name: "360x640", w: 360, h: 640, dpr: 2, mobile: true, co: 64 },
+  { name: "740x360", w: 740, h: 360, dpr: 2, mobile: true, co: 64 },
 ];
-/** NPC -> tệp (khớp `NPC_PORTRAITS_XIANXIA`; test `npc-portrait.test.ts` giữ khớp bảng và tên NPC). */
-const EXPECT = {
-  truong_tran: "elder.png",
-  duoc_su: "herbalist.png",
-  tho_ren: "blacksmith.png",
-  lai_buon: "peddler.png",
-  tran_uy: "constable.png",
-  tram_truong: "general.png",
-  lai_buon_suong: "peddler.png",
-};
+/** NPC -> tệp, đọc từ bảng `NPC_PORTRAITS` trong mã nguồn (tên tệp theo id: `npc-portrait.test.ts` giữ khớp NPC thật và ghim mã thẻ). */
+const SRC = fs.readFileSync(path.join(REPO, "client/src/npc-portrait.ts"), "utf8");
+const BANG = SRC.slice(SRC.indexOf("export const NPC_PORTRAITS:"));
+const EXPECT = Object.fromEntries(
+  [...BANG.slice(0, BANG.indexOf("};")).matchAll(/^ {2}(\w+): "(npc_\w+\.webp)"/gm)].map((m) => [
+    m[1],
+    m[2],
+  ]),
+);
 
 async function main() {
   if (!fs.existsSync(path.join(DIST, "index.html")))
@@ -57,7 +57,7 @@ async function main() {
   const server = http.createServer((req, res) => {
     const urlPath = req.url.split("?")[0];
     if (urlPath === "/packs/manifest.json") hits.manifest++;
-    if (urlPath.startsWith("/packs/atlas-chan_dung_xianxia/")) {
+    if (urlPath.startsWith("/packs/art-npc/")) {
       hits.portraitFiles.push(req.url);
       if (block) {
         res.writeHead(404);
@@ -88,7 +88,7 @@ async function main() {
     if (!ok) failures++;
   };
   try {
-    launched = await launchChrome({ name: "chan-dung-xianxia", extraArgs: [] });
+    launched = await launchChrome({ name: "chan-dung-npc", extraArgs: [] });
     const ws = new WebSocket(launched.page.webSocketDebuggerUrl);
     await new Promise((res, rej) => {
       ws.onopen = res;
@@ -172,7 +172,7 @@ async function main() {
         const head = document.querySelector("#dialog-modal .dlg-head");
         const name = document.getElementById("dlg-npc-name");
         const close = document.getElementById("dlg-close");
-        return JSON.stringify({ hidden: art.hidden, src: art.getAttribute("src"), nw: art.naturalWidth, nh: art.naturalHeight, art: R(art), head: R(head), name: R(name), close: R(close), nameText: name.textContent, closeShown: close.getClientRects().length > 0 });
+        return JSON.stringify({ hidden: art.hidden, src: art.getAttribute("src"), nw: art.naturalWidth, nh: art.naturalHeight, art: R(art), head: R(head), modal: R(document.getElementById("dialog-modal")), name: R(name), close: R(close), nameText: name.textContent, closeShown: close.getClientRects().length > 0 });
       })()`).then((v) => JSON.parse(v));
     const shot = async (name) => {
       if (!SHOTS) return;
@@ -202,7 +202,7 @@ async function main() {
         const ok = await waitUntilTrue(
           async () => {
             const m = await measure();
-            return !m.hidden && m.nw === 128;
+            return !m.hidden && m.nw === 256;
           },
           15000,
           100,
@@ -210,13 +210,20 @@ async function main() {
         const m = await measure();
         check(ok, `${npcId}: chân dung HIỆN sau khi gói tải xong (${m.nameText})`);
         check(
-          typeof m.src === "string" && m.src.includes(`/packs/atlas-chan_dung_xianxia/${file}?v=`),
+          typeof m.src === "string" && m.src.includes(`/packs/art-npc/${file}?v=`),
           `${npcId}: URL có băm trỏ ${file} (${m.src})`,
         );
-        check(m.nw === 128 && m.nh === 128, `${npcId}: giải mã 128x128 (${m.nw}x${m.nh})`);
+        check(m.nw === 256 && m.nh === 256, `${npcId}: giải mã 256x256 (${m.nw}x${m.nh})`);
         check(
-          Math.abs(m.art.w - m.art.h) < 0.5 && m.art.w >= 40,
-          `${npcId}: hiển thị vuông ${m.art.w}x${m.art.h}`,
+          Math.abs(m.art.w - vp.co) < 0.5 && Math.abs(m.art.h - vp.co) < 0.5,
+          `${npcId}: hiển thị vuông ${vp.co} px (${m.art.w}x${m.art.h})`,
+        );
+        check(
+          m.modal.t >= -0.5 &&
+            m.modal.b <= vp.h + 0.5 &&
+            m.modal.l >= -0.5 &&
+            m.modal.r <= vp.w + 0.5,
+          `${npcId}: hộp thoại nằm gọn khung nhìn`,
         );
         check(
           m.art.l >= m.head.l - 0.5 &&
@@ -230,14 +237,14 @@ async function main() {
           m.closeShown && m.close.l >= m.art.r - 0.5,
           `${npcId}: nút Đóng vẫn hiện, không đè ảnh`,
         );
-        if (npcId === "truong_tran" || npcId === "lai_buon" || npcId === "tram_truong")
+        if (["truong_tran", "lao_phu", "do_thap_tam_nuong", "phong_chu"].includes(npcId))
           await shot(`${vp.name}-${npcId}.png`);
       }
       check(hits.manifest === 1, `manifest tải đúng MỘT lần (${hits.manifest})`);
       const files = new Set(hits.portraitFiles.map((u) => u.split("?")[0]));
       check(
-        files.size === new Set(Object.values(EXPECT)).size,
-        `mỗi ảnh tải MỘT lần, ảnh lái buôn dùng chung (${files.size} tệp)`,
+        files.size === Object.keys(EXPECT).length && files.size === 27,
+        `đủ 27 ảnh, mỗi NPC một tệp riêng (${files.size} tệp)`,
       );
 
       // NPC KHÔNG có chân dung (bảng cáo thị NPC-04 GIỮ; Cao thị chưa có): ảnh ẩn NGAY, hộp thoại vẫn đủ chữ

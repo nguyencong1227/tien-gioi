@@ -95,6 +95,62 @@ describe("NPC_PORTRAITS: mỗi chân dung đã khai là của NPC CÓ THẬT, đ
   });
 });
 
+describe("27 chân dung FLUX (QUYET_DINH_M3 mục 109)", () => {
+  it("GHIM bảng thẻ duyệt -> NPC -> tên người: đổi ảnh của ai hoặc đổi tên NPC thì phải xem lại hình", () => {
+    const bang: Record<string, [string, string]> = {
+      truong_tran: ["CD-01", "Lâm Thanh Tùng"],
+      duoc_su: ["CD-02", "Hà lão"],
+      tho_ren: ["CD-03", "Thiết Ngưu"],
+      lai_buon: ["CD-04", "Mạc Thông"],
+      tran_uy: ["CD-05", "Lôi Báo"],
+      tram_truong: ["CD-06", "Tống Vân Hạc"],
+      lai_buon_suong: ["CD-07", "Phó Quang"],
+      tho_ren_suong: ["CD-08", "Hồ Thiết"],
+      tram_truong_han: ["CD-09", "Thôi Tuyết Phong"],
+      lai_buon_han: ["CD-10", "Kỳ Thiên Lộc"],
+      tho_ren_han: ["CD-11", "Lô Băng Thiết"],
+      thu_mon: ["CD-12", "Huyền Cơ"],
+      lao_dan: ["CD-13", "Mộc Diên"],
+      lao_phu: ["CD-14", "Tô Linh Ấn"],
+      tho_ren_tuyet_dao: ["CD-15", "Đồng Lão Thiết"],
+      quan_uy_tuyet_dao: ["CD-16", "Ngô Cự"],
+      lai_buon_tuyet_dao: ["CD-17", "Chu Bách Lượng"],
+      do_thap_tam_nuong: ["CD-18", "Đỗ Thập Tam Nương"],
+      doan_moc_thu: ["CD-19", "Đoan Mộc Thu"],
+      lac_thanh_son: ["CD-20", "Lạc Thanh Sơn"],
+      do_uy_uy_van: ["CD-21", "Lỗ Trọng"],
+      dam_ba: ["CD-22", "Đàm bà"],
+      co_tan: ["CD-23", "Cố Tẫn"],
+      dao_co_do_tin: ["CD-24", "Thanh Tố"],
+      phong_chu: ["CD-25", "Tạ Hoài Chu"],
+      tho_ren_uy_van: ["CD-26", "Mặc Lão Thiết"],
+      tho_ren_ben_vong_xuyen: ["CD-27", "Hải Lão Thiết"],
+    };
+    expect(Object.keys(NPC_PORTRAITS)).toEqual(Object.keys(bang));
+    const maCua = new Map(
+      (NPC_PORTRAIT_BATCH.items as Array<{ npcId: string; ma: string }>).map((i) => [
+        i.npcId,
+        i.ma,
+      ]),
+    );
+    for (const [id, [ma, ten]] of Object.entries(bang)) {
+      expect(maCua.get(id), id).toBe(ma);
+      expect(NPC_BY_ID[id].name, id).toBe(ten);
+      expect(npcPortraitTarget(id)).toEqual({ packId: "art:npc", file: `art-npc/npc_${id}.webp` });
+    }
+  });
+
+  it("CSS: 64 px mặc định (điện thoại), 96 px ở màn máy tính, có nền sau ảnh nền trong", () => {
+    const css = read("client/src/style.css");
+    const goc = /\.dlg-head\s*>\s*\.dlg-npc-art\s*\{([^}]*)\}/.exec(css)![1];
+    expect(goc).toMatch(/width:\s*64px/);
+    expect(goc).toMatch(/background:/);
+    expect(css).toMatch(
+      /@media \(min-width: 900px\) and \(min-height: 600px\) \{\s*\.dlg-head > \.dlg-npc-art \{\s*width: 96px;\s*height: 96px;/,
+    );
+  });
+});
+
 describe("NpcPortraitSlot: cùng NPC không chớp, đổi NPC dọn yêu cầu cũ", () => {
   function fakeImg() {
     const log: string[] = [];
@@ -159,7 +215,7 @@ describe("NpcPortraitSlot: cùng NPC không chớp, đổi NPC dọn yêu cầu 
     slot.show("duoc_su");
     await tick();
     img.onload?.(new Event("load"));
-    slot.show("tho_ren"); // không có mục
+    slot.show("cao_thi"); // không có chân dung
     expect(img.hidden).toBe(true);
     expect(img.srcNow).toBe("");
     slot.show("duoc_su");
