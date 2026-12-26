@@ -9,6 +9,8 @@ import {
   applyMapCard,
   MAP_CARD_DIR,
   MAP_CARDS,
+  MAP_PACK_CARDS,
+  mapCardTarget,
   mapCardUrl,
   setMapCardOverride,
   type CardImg,
@@ -75,40 +77,89 @@ describe("MAP_CARDS: mỗi ảnh đã khai là ảnh CÓ THẬT, có nguồn, c�
   });
 });
 
+describe("thẻ ở gói tải theo nhu cầu (#3222)", () => {
+  const cards = { lang_hoang: "the_lang_hoang.webp", rong: "" };
+
+  it("mapCardTarget: mỗi bản đồ một gói; id lạ, tên tệp rỗng, đang ghi đè thì null", () => {
+    expect(mapCardTarget("lang_hoang", cards)).toEqual({
+      packId: "art:map_lang_hoang",
+      file: "art-map_lang_hoang/the_lang_hoang.webp",
+    });
+    for (const id of [
+      "uy_van",
+      "rong",
+      "constructor",
+      "__proto__",
+      null,
+      undefined,
+      1,
+      ["lang_hoang"],
+    ])
+      expect(mapCardTarget(id, cards), String(id)).toBeNull();
+    setMapCardOverride("lang_hoang", "/x.webp");
+    expect(mapCardTarget("lang_hoang", cards)).toBeNull();
+    setMapCardOverride("lang_hoang", null);
+    expect(mapCardTarget("lang_hoang", cards)).not.toBeNull();
+  });
+
+  it("mỗi mục đã khai: bản đồ có thật, không có thẻ tĩnh, tệp + gói trong manifest + JSON nguồn đều có", () => {
+    const manifest = JSON.parse(read("client/public/packs/manifest.json")) as {
+      packs: { id: string; files: { path: string }[] }[];
+    };
+    for (const [mapId, file] of Object.entries(MAP_PACK_CARDS)) {
+      expect(getMap(mapId), `bản đồ ${mapId}`).toBeDefined();
+      expect(MAP_CARDS[mapId], `${mapId}: hai thẻ`).toBeUndefined();
+      const t = mapCardTarget(mapId)!;
+      const pack = manifest.packs.find((p) => p.id === t.packId);
+      expect(
+        pack?.files.map((f) => f.path),
+        t.packId,
+      ).toEqual([t.file]);
+      expect(fs.existsSync(path.join(root, "client/public/packs", t.file)), t.file).toBe(true);
+      expect(
+        fs.existsSync(path.join(root, "docs/art/nguon", file.replace(/\.webp$/, ".json"))),
+        file,
+      ).toBe(true);
+    }
+  });
+});
+
 describe("MAP_CARDS phủ MỌI bản đồ có kiểu riêng (bản đồ mới phải có thẻ, hoặc được miễn kèm lý do)", () => {
   /** Bản đồ KHÔNG có thẻ minh hoạ, kèm lý do. Năm bản đồ của lô 1 đều có; bản đồ mới của mục 75 chờ quy trình ảnh AI (bỏ khỏi đây CÙNG PR với ảnh + dòng ở `MAP_CARDS`). */
   const EXEMPT: Record<string, string> = {
     lang_hoang:
-      "bản đồ thứ năm (mục 75, #1467): thẻ minh hoạ AI (ComfyUI SDXL, docs/KE_HOACH_DO_HOA_AI.md) chờ quy trình ảnh AI (mục 16 / G3, người dùng chưa đồng ý); chưa có ảnh thì client không hiện thẻ (mapCardUrl trả null)",
+      "bản đồ thứ năm (mục 75, #1467): lời nhắc đã có ở `lo-flux.mjs`, chờ điều phối sinh ảnh (#3222)",
     uy_van:
-      "bản đồ thứ sáu (mục 75, #1467): như Lang Hoang, thẻ minh hoạ AI chờ quy trình ảnh AI (mục 16 / G3)",
+      "bản đồ thứ sáu (mục 75, #1467): lời nhắc đã có ở `lo-flux.mjs`, chờ điều phối sinh ảnh (#3222)",
     trieu_khu:
-      "bản đồ thứ bảy (mục 75 đợt 2, #1663 lát 7-D): như Lang Hoang, thẻ minh hoạ AI chờ quy trình ảnh AI (mục 16 / G3)",
+      "bản đồ thứ bảy (mục 75 đợt 2, #1663 lát 7-D): lời nhắc đã có ở `lo-flux.mjs`, chờ điều phối sinh ảnh (#3222)",
     u_hon_dien:
-      "bản đồ thứ tám (mục 75 đợt 2, #1663 lát 7-D): như Lang Hoang, thẻ minh hoạ AI chờ quy trình ảnh AI (mục 16 / G3)",
+      "bản đồ thứ tám (mục 75 đợt 2, #1663 lát 7-D): lời nhắc đã có ở `lo-flux.mjs`, chờ điều phối sinh ảnh (#3222)",
     kiem_trach:
-      "bản đồ thứ chín (mục 75 đợt 3, #1703): như Lang Hoang, thẻ minh hoạ AI chờ quy trình ảnh AI (mục 16 / G3)",
+      "bản đồ thứ chín (mục 75 đợt 3, #1703): lời nhắc đã có ở `lo-flux.mjs`, chờ điều phối sinh ảnh (#3222)",
     thien_mon_ha:
-      "bản đồ thứ mười (mục 75 đợt 3, #1703): như Lang Hoang, thẻ minh hoạ AI chờ quy trình ảnh AI (mục 16 / G3)",
+      "bản đồ thứ mười (mục 75 đợt 3, #1703): lời nhắc đã có ở `lo-flux.mjs`, chờ điều phối sinh ảnh (#3222)",
     ho_lam_hai:
-      "bản đồ yêu tộc đầu tiên (mục 83 đợt 4, A5): như Lang Hoang, thẻ minh hoạ AI chờ quy trình ảnh AI (mục 16 / G3)",
+      "bản đồ yêu tộc đầu tiên (mục 83 đợt 4, A5): lời nhắc đã có ở `lo-flux.mjs`, chờ điều phối sinh ảnh (#3222)",
     ma_xa_hoang:
-      "bản đồ yêu tộc thứ hai (mục 83 đợt 4, A5-2): như Lang Hoang, thẻ minh hoạ AI chờ quy trình ảnh AI (mục 16 / G3)",
+      "bản đồ yêu tộc thứ hai (mục 83 đợt 4, A5-2): lời nhắc đã có ở `lo-flux.mjs`, chờ điều phối sinh ảnh (#3222)",
     u_hung_linh:
-      "bản đồ yêu tộc thứ ba (mục 83 đợt 4, A5-3): như Lang Hoang, thẻ minh hoạ AI chờ quy trình ảnh AI (mục 16 / G3)",
+      "bản đồ yêu tộc thứ ba (mục 83 đợt 4, A5-3): lời nhắc đã có ở `lo-flux.mjs`, chờ điều phối sinh ảnh (#3222)",
     liet_ho_hoang:
-      "bản đồ yêu tộc thứ tư (mục 83 đợt 4, A5-4): như Lang Hoang, thẻ minh hoạ AI chờ quy trình ảnh AI (mục 16 / G3)",
+      "bản đồ yêu tộc thứ tư (mục 83 đợt 4, A5-4): lời nhắc đã có ở `lo-flux.mjs`, chờ điều phối sinh ảnh (#3222)",
     linh_vien_son:
-      "bản đồ yêu tộc thứ năm (mục 83 đợt 4, A5-5): như Lang Hoang, thẻ minh hoạ AI chờ quy trình ảnh AI (mục 16 / G3)",
+      "bản đồ yêu tộc thứ năm (mục 83 đợt 4, A5-5): lời nhắc đã có ở `lo-flux.mjs`, chờ điều phối sinh ảnh (#3222)",
   };
 
   it("mỗi mapId trong MAP_STYLES có dòng ở MAP_CARDS (trừ danh sách miễn)", () => {
     for (const id of Object.keys(MAP_STYLES)) {
+      const cards = [...Object.keys(MAP_CARDS), ...Object.keys(MAP_PACK_CARDS)];
       if (id in EXEMPT) {
+        expect(cards, `${id}: đã có thẻ thì bỏ khỏi danh sách miễn`).not.toContain(id);
         expect(EXEMPT[id], `${id}: miễn thì phải có lý do`).not.toBe("");
         continue;
       }
-      expect(Object.keys(MAP_CARDS), `thiếu thẻ cho bản đồ ${id}`).toContain(id);
+      expect(cards, `thiếu thẻ cho bản đồ ${id}`).toContain(id);
     }
   });
 
@@ -198,13 +249,16 @@ describe("applyMapCard", () => {
 });
 
 describe("canh nối mã: màn chuyển cảnh nhận mapId đích", () => {
-  it("main.ts truyền msg.mapId cho showTransition; ui.ts tra thẻ bằng mapCardUrl rồi applyMapCard", () => {
+  it("main.ts truyền msg.mapId cho showTransition; ui.ts áp thẻ bằng showMapCard, gỡ thẻ khi màn mở ra", () => {
     expect(read("client/src/main.ts")).toMatch(
       /ui\.showTransition\(targetMap\.def\.name,\s*msg\.mapId\)/,
     );
     const ui = read("client/src/ui.ts");
     expect(ui).toMatch(/showTransition\(mapName: string,\s*mapId\?: string\)/);
-    expect(ui).toMatch(/applyMapCard\(cardEl,\s*mapCardUrl\(mapId\)\)/);
+    expect(ui).toMatch(
+      /showTransition\(mapName[^]*?getElementById\("transition-card"\)[^;]*;\s*if \([^)]*\) showMapCard\(cardEl, mapId\)/,
+    );
+    expect(ui).toMatch(/hideTransition\(\)[^]*?showMapCard\(card, null\)/);
   });
 
   it("HTML: thẻ là ảnh trang trí, ẩn sẵn, nằm TRƯỚC tên; CSS: [hidden] thắng display của thẻ, 3:2", () => {
@@ -234,14 +288,14 @@ describe("canh nối mã: màn chuyển cảnh nhận mapId đích", () => {
 });
 
 describe("canh nối mã: thẻ ở đầu bảng Sơn Hà Đồ theo bản đồ ĐANG XEM", () => {
-  it("setMapView gọi ui.setMapPanelCard với bản đồ đang xem (không phải bản đồ mình đứng khi đang xem bản đồ khác); ui tra bằng mapCardUrl", () => {
+  it("setMapView gọi ui.setMapPanelCard với bản đồ đang xem (không phải bản đồ mình đứng khi đang xem bản đồ khác); ui áp bằng showMapCard", () => {
     const scene = read("client/src/scenes/WorldScene.ts");
     expect(scene).toMatch(/ui\.setMapPanelCard\(viewId \?\? this\.map\.def\.id\)/);
     const ui = read("client/src/ui.ts");
     expect(ui).toMatch(/setMapPanelCard\(mapId: string\)/);
     // CHỈ trong thân hàm `setMapPanelCard` (`[^}]*`: không lấn sang `showTransition` có dòng giống hệt phía sau)
     expect(ui).toMatch(
-      /setMapPanelCard\(mapId: string\) \{[^}]*getElementById\("map-card"\)[^}]*applyMapCard\(cardEl,\s*mapCardUrl\(mapId\)\)/,
+      /setMapPanelCard\(mapId: string\) \{[^}]*getElementById\("map-card"\)[^}]*showMapCard\(cardEl, mapId\)/,
     );
   });
 
