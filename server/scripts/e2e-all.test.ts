@@ -115,6 +115,7 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
         "transition",
         "aim-mode",
         "sfx",
+        "nhac",
         "lod",
         "tween",
         "sheet-swipe",
