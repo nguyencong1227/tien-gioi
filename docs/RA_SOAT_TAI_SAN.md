@@ -376,11 +376,12 @@ Tư thế đánh / bị đánh / gục của yêu thú và nhân vật suy từ 
 
 ---
 
-### 2e. Tài sản có AI sinh nháp (SDXL base)
+### 2e. Tài sản có AI sinh nháp (SDXL base, FLUX.3 Klein)
 
 - Số tệp ảnh AI trong `client/public/assets/ai/`: **6 tệp** (`login_bg.webp`, nền màn đăng nhập, ảnh AI đầu tiên của game; và 5 thẻ minh hoạ bản đồ của lô 1: `the_lac_ha`, `the_hac_phong`, `the_linh_hu`, `the_am_suong`, `the_han_van`; đường kiểm tự động có từ TRƯỚC khi ảnh đầu tiên vào).
 - **Gói tải theo nhu cầu `art:trum`** (`client/public/packs/art-trum/`, KHÔNG đếm vào con số trên): **4 tệp** thẻ trùm của lô 2 (`the_xich_mang`, `the_hac_giao`, `the_thien_han_vuong`, `the_yeu_vuong`, 384x384, <= 30 KB mỗi ảnh), cùng luật nguồn như `assets/ai` (`check:credits` `aiAssetDirs`); bảng dưới liệt kê chung.
-- Mỗi ảnh vào đây phải có: tệp nguồn `docs/art/nguon/<tên>.json` (đủ trường mục 9.3 của `docs/KE_HOACH_DO_HOA_AI.md`, `finalSha256` khớp), một dòng ở `CREDITS.md` mục 7, không siêu dữ liệu (PNG không `tEXt` / `iTXt` / `zTXt` / `eXIf`, WebP không `EXIF` / `XMP `), chỉ model SDXL base và không LoRA, người duyệt xác nhận không chữ và không giống game khác, dung lượng <= trần `static.aiAssets` (mỗi ảnh 150 KB, tổng 300 KB).
+- **Gói tải theo nhu cầu `art:npc`** (`client/public/packs/art-npc/`, KHÔNG đếm vào con số trên): **27 tệp** chân dung NPC vẽ bằng FLUX.3 Klein (256x256, nền trong, <= 20 KB mỗi ảnh; QUYET_DINH_M3 mục 109, 113), cùng luật nguồn như `assets/ai`.
+- Mỗi ảnh vào đây phải có: tệp nguồn `docs/art/nguon/<tên>.json` (đủ trường mục 9.3 của `docs/KE_HOACH_DO_HOA_AI.md`, `finalSha256` khớp), một dòng ở `CREDITS.md` mục 7, không siêu dữ liệu (PNG không `tEXt` / `iTXt` / `zTXt` / `eXIf`, WebP không `EXIF` / `XMP `), chỉ model SDXL base hoặc FLUX.3 Klein và không LoRA, người duyệt xác nhận không chữ và không giống game khác, dung lượng <= trần `static.aiAssets` (mỗi ảnh 150 KB, tổng 300 KB).
 - Bảng ảnh (thêm hàng khi có ảnh; `credits.test.ts` đếm số tệp thật và so với con số "N tệp" ở trên):
 
 | Ảnh | Tệp nguồn | Ngày | Người duyệt |
@@ -395,6 +396,33 @@ Tư thế đánh / bị đánh / gục của yêu thú và nhân vật suy từ 
 | `client/public/packs/art-trum/the_hac_giao.webp` | `docs/art/nguon/the_hac_giao.json` | 2026-11-17 (sinh 2026-11-17) | Dev B (xem cả 16 ảnh thô của lô 2, hai ứng viên cuối ở 640 px, ảnh cuối ở cỡ thật và thu nhỏ 64 px: không chữ / ký tự giả / chữ ký, không người, không logo) |
 | `client/public/packs/art-trum/the_thien_han_vuong.webp` | `docs/art/nguon/the_thien_han_vuong.json` | 2026-11-17 (sinh 2026-11-17) | Dev B (xem cả 16 ảnh thô của lô 2, hai ứng viên cuối ở 640 px, ảnh cuối ở cỡ thật và thu nhỏ 64 px: không chữ / ký tự giả / chữ ký, không người, không logo) |
 | `client/public/packs/art-trum/the_yeu_vuong.webp` | `docs/art/nguon/the_yeu_vuong.json` | 2026-11-17 (sinh 2026-11-17) | Dev B (xem cả 16 ảnh thô của lô 2, hai ứng viên cuối ở 640 px, ảnh cuối ở cỡ thật và thu nhỏ 64 px: không chữ / ký tự giả / chữ ký, không người, không logo) |
+| `client/public/packs/art-npc/npc_truong_tran.webp` | `docs/art/nguon/npc_truong_tran.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-npc/npc_duoc_su.webp` | `docs/art/nguon/npc_duoc_su.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-npc/npc_tho_ren.webp` | `docs/art/nguon/npc_tho_ren.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-npc/npc_lai_buon.webp` | `docs/art/nguon/npc_lai_buon.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-npc/npc_tran_uy.webp` | `docs/art/nguon/npc_tran_uy.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-npc/npc_tram_truong.webp` | `docs/art/nguon/npc_tram_truong.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-npc/npc_lai_buon_suong.webp` | `docs/art/nguon/npc_lai_buon_suong.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-npc/npc_tho_ren_suong.webp` | `docs/art/nguon/npc_tho_ren_suong.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-npc/npc_tram_truong_han.webp` | `docs/art/nguon/npc_tram_truong_han.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-npc/npc_lai_buon_han.webp` | `docs/art/nguon/npc_lai_buon_han.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-npc/npc_tho_ren_han.webp` | `docs/art/nguon/npc_tho_ren_han.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-npc/npc_thu_mon.webp` | `docs/art/nguon/npc_thu_mon.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-npc/npc_lao_dan.webp` | `docs/art/nguon/npc_lao_dan.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-npc/npc_lao_phu.webp` | `docs/art/nguon/npc_lao_phu.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-npc/npc_tho_ren_tuyet_dao.webp` | `docs/art/nguon/npc_tho_ren_tuyet_dao.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-npc/npc_quan_uy_tuyet_dao.webp` | `docs/art/nguon/npc_quan_uy_tuyet_dao.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-npc/npc_lai_buon_tuyet_dao.webp` | `docs/art/nguon/npc_lai_buon_tuyet_dao.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-npc/npc_do_thap_tam_nuong.webp` | `docs/art/nguon/npc_do_thap_tam_nuong.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-npc/npc_doan_moc_thu.webp` | `docs/art/nguon/npc_doan_moc_thu.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-npc/npc_lac_thanh_son.webp` | `docs/art/nguon/npc_lac_thanh_son.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-npc/npc_do_uy_uy_van.webp` | `docs/art/nguon/npc_do_uy_uy_van.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-npc/npc_dam_ba.webp` | `docs/art/nguon/npc_dam_ba.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-npc/npc_co_tan.webp` | `docs/art/nguon/npc_co_tan.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-npc/npc_dao_co_do_tin.webp` | `docs/art/nguon/npc_dao_co_do_tin.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-npc/npc_phong_chu.webp` | `docs/art/nguon/npc_phong_chu.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-npc/npc_tho_ren_uy_van.webp` | `docs/art/nguon/npc_tho_ren_uy_van.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-npc/npc_tho_ren_ben_vong_xuyen.webp` | `docs/art/nguon/npc_tho_ren_ben_vong_xuyen.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
 
 ---
 

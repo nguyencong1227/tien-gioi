@@ -1390,7 +1390,7 @@ html[data-input="touch"] .mm-foot small {
   border-bottom: 1px solid var(--line);
   padding-bottom: 6px;
 }
-/* Chân dung NPC (ảnh vuông 1:1: ảnh AI hoặc chân dung Xianxia CC0 128 px, 64 px CSS = 1:1 ở màn mật độ 2; npc-portrait.ts): chỉ hiện khi ảnh đã tải xong; nhỏ hơn ở điện thoại ngang thấp để hộp thoại không cao thêm nhiều */
+/* Chân dung NPC (ảnh vuông 256 px nền trong; npc-portrait.ts): 64 px ở điện thoại, 96 px ở máy tính (QUYET_DINH_M3 mục 109); chỉ hiện khi ảnh đã tải xong. Nền xám lam phía sau để tóc và áo đen không chìm vào hộp thoại */
 .dlg-head > .dlg-npc-art {
   display: block;
   flex: none;
@@ -1400,6 +1400,7 @@ html[data-input="touch"] .mm-foot small {
   object-fit: cover;
   border-radius: 8px;
   border: 1px solid var(--line);
+  background: radial-gradient(circle at 50% 35%, #5c6672, #2f363f);
   pointer-events: none;
   user-select: none;
 }
@@ -1410,11 +1411,11 @@ html[data-input="touch"] .mm-foot small {
   flex: 1 1 auto;
   min-width: 0;
 }
-@media (max-height: 420px) {
+@media (min-width: 900px) and (min-height: 600px) {
   .dlg-head > .dlg-npc-art {
-    width: 40px;
-    height: 40px;
-    margin-right: 8px;
+    width: 96px;
+    height: 96px;
+    margin-right: 14px;
   }
 }
 #dlg-npc-name {

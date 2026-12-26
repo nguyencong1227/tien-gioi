@@ -228,6 +228,10 @@ export const REQUIRED_NEGATIVE_TERMS = [
 export const NEGATIVE_PROMPT =
   "text, letters, words, calligraphy, watermark, signature, logo, cjk, chinese characters, frame, border, blurry, lowres, distorted, modern, futuristic, photorealistic, human face, western fantasy, anime, 3d render";
 
+/** Riêng FLUX.3 Klein (QUYET_DINH_M3 mục 109): neo phong cách thêm và cụm từ được phép dù chứa từ cấm của SDXL. */
+export const FLUX_STYLE_ANCHORS = ["pixel art"];
+export const FLUX_ALLOWED_PHRASES = ["ancient chinese fantasy setting", "calligraphy brush"];
+
 /** Chuẩn hoá để so khớp: chữ thường, gộp khoảng trắng. */
 const norm = (s) => String(s).toLowerCase().replace(/\s+/g, " ").trim();
 
@@ -256,23 +260,33 @@ function hasTerm(clause, term) {
 
 /**
  * Kiểm một cặp prompt (dương, âm). Trả danh sách vấn đề tiếng Việt (rỗng = hợp lệ).
+ * `kieu: "flux"`: FLUX.3 Klein chạy cfg 1 nên KHÔNG có prompt âm (phải rỗng); được nêu bối cảnh "Ancient Chinese fantasy", cây "calligraphy brush" và neo "pixel art". Các từ cấm khác giữ nguyên.
  * @param {unknown} prompt
  * @param {unknown} negativePrompt
+ * @param {"sdxl" | "flux"} [kieu]
  * @returns {string[]}
  */
-export function promptViolations(prompt, negativePrompt) {
+export function promptViolations(prompt, negativePrompt, kieu = "sdxl") {
   const bad = [];
   if (typeof prompt !== "string" || prompt.trim() === "") return ["prompt trống"];
-  const pos = clauses(prompt).filter((c) => !isNegation(c));
+  const flux = kieu === "flux";
+  const pos = clauses(prompt)
+    .filter((c) => !isNegation(c))
+    .map((c) => (flux ? FLUX_ALLOWED_PHRASES.reduce((s, p) => s.replaceAll(p, " "), c) : c));
+  const anchors = flux ? [...STYLE_ANCHORS, ...FLUX_STYLE_ANCHORS] : STYLE_ANCHORS;
   for (const [group, terms] of Object.entries(BANNED_PROMPT_TERMS)) {
     for (const t of terms) {
       if (pos.some((c) => hasTerm(c, t))) bad.push(`prompt có từ cấm "${t}" (${group})`);
     }
   }
-  if (!pos.some((c) => STYLE_ANCHORS.some((a) => hasTerm(c, a))))
-    bad.push(`prompt thiếu neo phong cách tranh (một trong: ${STYLE_ANCHORS.join(", ")})`);
+  if (!pos.some((c) => anchors.some((a) => hasTerm(c, a))))
+    bad.push(`prompt thiếu neo phong cách tranh (một trong: ${anchors.join(", ")})`);
   if (!clauses(prompt).includes(REQUIRED_POSITIVE_CLAUSE))
     bad.push(`prompt thiếu mệnh đề "${REQUIRED_POSITIVE_CLAUSE}"`);
+  if (flux) {
+    if (negativePrompt !== "") bad.push("FLUX chạy cfg 1: `negativePrompt` phải là chuỗi rỗng");
+    return bad;
+  }
   const neg = clauses(typeof negativePrompt === "string" ? negativePrompt : "");
   for (const t of REQUIRED_NEGATIVE_TERMS) {
     if (!neg.some((c) => c === t || hasTerm(c, t))) bad.push(`negativePrompt thiếu "${t}"`);
@@ -402,19 +416,10 @@ export const BOSS_CARD_BATCH = {
   ],
 };
 
-/** Mệnh đề BẮT BUỘC trong prompt chân dung NPC: mặt khuất bóng (nón / mũ trùm / sương), KHÔNG vẽ nét mặt người (khỏi giống nhân vật game khác). */
-export const NPC_FACE_CLAUSE = "face hidden in shadow";
-
-/** Dựng prompt dương chuẩn cho CHÂN DUNG NPC (một dáng người nửa thân ở giữa khung, nhìn nghiêng / từ sau, mặt khuất bóng). */
-function buildNpcPrompt(subject, mood) {
-  return `${subject}, ${NPC_FACE_CLAUSE}, ${mood}, painterly soft ink wash and gouache half-length figure study, single figure centered, muted colors, misty depth, eastern mountain cultivation fantasy, no text`;
-}
-
 /**
- * Lô 3: CHÂN DUNG NPC (mười hai NPC có hội thoại, trừ `cao_thi` là bảng cáo thị; vào gói tải theo nhu cầu `art:npc`, `client/public/packs/art-npc/`).
- * Thô 1024x1024, cuối 256x256 WebP <= 20 KB. Ba hạt giống mỗi NPC; tên tệp thô `<id>_raw_<n>_00001_.png`. NPC là NGƯỜI nên: dáng nhìn nghiêng /
- * từ sau, mặt khuất bóng nón / mũ trùm (`NPC_FACE_CLAUSE`, test bắt thiếu), không người nổi tiếng, không trang phục đặc trưng của nhân vật game khác;
- * màu theo bản đồ của NPC (bảng màu mục 2). `npcId` là id trong `NPCS` của `shared/` (test bắt id sai).
+ * Lô 3: CHÂN DUNG NPC vẽ bằng FLUX.3 Klein (QUYET_DINH_M3 mục 109, 113; vào gói tải theo nhu cầu `art:npc`, `client/public/packs/art-npc/`).
+ * Mặt người vẽ TỰ NHIÊN: luật cũ "mặt khuất bóng" đã bỏ (mục 109 điểm 7), lô 12 ảnh SDXL cũ chưa từng sinh. Thô 1024x1024, cuối 256x256 nền trong, WebP <= 20 KB.
+ * Prompt và hạt giống của từng ảnh nằm ở `docs/art/nguon/<id>.json`. `npcId` là id trong `NPCS` của `shared/`, `ma` là mã thẻ duyệt.
  */
 export const NPC_PORTRAIT_BATCH = {
   class: "chan-dung-npc",
@@ -424,113 +429,32 @@ export const NPC_PORTRAIT_BATCH = {
   raw: { w: 1024, h: 1024 },
   final: { w: 256, h: 256, maxKb: 20 },
   items: [
-    {
-      id: "npc_truong_tran",
-      npcId: "truong_tran",
-      seeds: [2026111911, 2026111912, 2026111913],
-      prompt: buildNpcPrompt(
-        "middle-aged village headman in a long dark blue robe seen from the side, wide-brimmed straw hat, hands folded, timber houses behind him",
-        "warm peach and amber light, soft rose haze",
-      ),
-    },
-    {
-      id: "npc_duoc_su",
-      npcId: "duoc_su",
-      seeds: [2026111921, 2026111922, 2026111923],
-      prompt: buildNpcPrompt(
-        "stooped old herbalist in a green robe seen from behind, cloth headwrap, carrying a basket of drying herbs",
-        "warm amber and sage light, soft cream haze",
-      ),
-    },
-    {
-      id: "npc_tho_ren",
-      npcId: "tho_ren",
-      seeds: [2026111931, 2026111932, 2026111933],
-      prompt: buildNpcPrompt(
-        "broad-shouldered blacksmith in a leather apron seen in profile, holding a hammer, a glowing forge behind him, hooded",
-        "warm amber with ember glow, soft rose haze",
-      ),
-    },
-    {
-      id: "npc_lai_buon",
-      npcId: "lai_buon",
-      seeds: [2026111941, 2026111942, 2026111943],
-      prompt: buildNpcPrompt(
-        "travelling merchant with a heavy pack and a long windblown coat seen from the side, hat brim pulled low",
-        "slate grey and cold blue shadows, pale grey haze",
-      ),
-    },
-    {
-      id: "npc_tram_truong",
-      npcId: "tram_truong",
-      seeds: [2026111951, 2026111952, 2026111953],
-      prompt: buildNpcPrompt(
-        "station master in a long coat holding a hooded lantern, standing on a stone platform, brimmed hat",
-        "moss green and grey-green mist, faint pale lantern light",
-      ),
-    },
-    {
-      id: "npc_lai_buon_suong",
-      npcId: "lai_buon_suong",
-      seeds: [2026111961, 2026111962, 2026111963],
-      prompt: buildNpcPrompt(
-        "merchant poling a small cargo boat through a foggy swamp, conical hat, sacks piled behind him",
-        "moss green and grey-green mist, dim sickly glow",
-      ),
-    },
-    {
-      id: "npc_tho_ren_suong",
-      npcId: "tho_ren_suong",
-      seeds: [2026111971, 2026111972, 2026111973],
-      prompt: buildNpcPrompt(
-        "swamp blacksmith in a heavy damp apron seen in profile, hooded, a forge glowing red in the fog",
-        "moss green mist with a warm ember glow",
-      ),
-    },
-    {
-      id: "npc_tram_truong_han",
-      npcId: "tram_truong_han",
-      seeds: [2026111981, 2026111982, 2026111983],
-      prompt: buildNpcPrompt(
-        "station master in a thick fur-trimmed coat and deep hood standing in drifting snow, one hand raised against the wind",
-        "pale ice blue and white haze, cold silver light",
-      ),
-    },
-    {
-      id: "npc_lai_buon_han",
-      npcId: "lai_buon_han",
-      seeds: [2026111991, 2026111992, 2026111993],
-      prompt: buildNpcPrompt(
-        "merchant in a fur hood leading a loaded pack animal through deep snow, seen from the side",
-        "pale ice blue and white haze, cold silver light",
-      ),
-    },
-    {
-      id: "npc_tho_ren_han",
-      npcId: "tho_ren_han",
-      seeds: [2026112001, 2026112002, 2026112003],
-      prompt: buildNpcPrompt(
-        "blacksmith at an outdoor forge in falling snow, fur-lined hood, raising a hammer, seen in profile",
-        "pale ice blue haze with a warm ember glow",
-      ),
-    },
-    {
-      id: "npc_thu_mon",
-      npcId: "thu_mon",
-      seeds: [2026112011, 2026112012, 2026112013],
-      prompt: buildNpcPrompt(
-        "gatekeeper in layered robes seen from behind, holding a long staff, standing before a glowing jade cavern gate",
-        "jade teal and cyan glow against deep blue-black shadows",
-      ),
-    },
-    {
-      id: "npc_lao_dan",
-      npcId: "lao_dan",
-      seeds: [2026112021, 2026112022, 2026112023],
-      prompt: buildNpcPrompt(
-        "old alchemist in a long robe bending over a clay furnace, wisps of pale smoke rising, hooded",
-        "warm amber and sage light, soft cream haze",
-      ),
-    },
+    { id: "npc_truong_tran", npcId: "truong_tran", ma: "CD-01" }, // Lâm Thanh Tùng
+    { id: "npc_duoc_su", npcId: "duoc_su", ma: "CD-02" }, // Hà lão
+    { id: "npc_tho_ren", npcId: "tho_ren", ma: "CD-03" }, // Thiết Ngưu
+    { id: "npc_lai_buon", npcId: "lai_buon", ma: "CD-04" }, // Mạc Thông
+    { id: "npc_tran_uy", npcId: "tran_uy", ma: "CD-05" }, // Lôi Báo
+    { id: "npc_tram_truong", npcId: "tram_truong", ma: "CD-06" }, // Tống Vân Hạc
+    { id: "npc_lai_buon_suong", npcId: "lai_buon_suong", ma: "CD-07" }, // Phó Quang
+    { id: "npc_tho_ren_suong", npcId: "tho_ren_suong", ma: "CD-08" }, // Hồ Thiết
+    { id: "npc_tram_truong_han", npcId: "tram_truong_han", ma: "CD-09" }, // Thôi Tuyết Phong
+    { id: "npc_lai_buon_han", npcId: "lai_buon_han", ma: "CD-10" }, // Kỳ Thiên Lộc
+    { id: "npc_tho_ren_han", npcId: "tho_ren_han", ma: "CD-11" }, // Lô Băng Thiết
+    { id: "npc_thu_mon", npcId: "thu_mon", ma: "CD-12" }, // Huyền Cơ
+    { id: "npc_lao_dan", npcId: "lao_dan", ma: "CD-13" }, // Mộc Diên
+    { id: "npc_lao_phu", npcId: "lao_phu", ma: "CD-14" }, // Tô Linh Ấn
+    { id: "npc_tho_ren_tuyet_dao", npcId: "tho_ren_tuyet_dao", ma: "CD-15" }, // Đồng Lão Thiết
+    { id: "npc_quan_uy_tuyet_dao", npcId: "quan_uy_tuyet_dao", ma: "CD-16" }, // Ngô Cự
+    { id: "npc_lai_buon_tuyet_dao", npcId: "lai_buon_tuyet_dao", ma: "CD-17" }, // Chu Bách Lượng
+    { id: "npc_do_thap_tam_nuong", npcId: "do_thap_tam_nuong", ma: "CD-18" }, // Đỗ Thập Tam Nương
+    { id: "npc_doan_moc_thu", npcId: "doan_moc_thu", ma: "CD-19" }, // Đoan Mộc Thu
+    { id: "npc_lac_thanh_son", npcId: "lac_thanh_son", ma: "CD-20" }, // Lạc Thanh Sơn
+    { id: "npc_do_uy_uy_van", npcId: "do_uy_uy_van", ma: "CD-21" }, // Lỗ Trọng
+    { id: "npc_dam_ba", npcId: "dam_ba", ma: "CD-22" }, // Đàm bà
+    { id: "npc_co_tan", npcId: "co_tan", ma: "CD-23" }, // Cố Tẫn
+    { id: "npc_dao_co_do_tin", npcId: "dao_co_do_tin", ma: "CD-24" }, // Thanh Tố
+    { id: "npc_phong_chu", npcId: "phong_chu", ma: "CD-25" }, // Tạ Hoài Chu
+    { id: "npc_tho_ren_uy_van", npcId: "tho_ren_uy_van", ma: "CD-26" }, // Mặc Lão Thiết
+    { id: "npc_tho_ren_ben_vong_xuyen", npcId: "tho_ren_ben_vong_xuyen", ma: "CD-27" }, // Hải Lão Thiết
   ],
 };

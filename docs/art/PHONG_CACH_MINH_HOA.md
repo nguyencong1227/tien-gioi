@@ -57,7 +57,7 @@ Lý do từng nhóm: tên game / truyện / nghệ sĩ khác vi phạm quy tắc
 | nền đăng nhập | `section#login` | 1:1 | 1024x1024 | 1024x1024 | 150 KB | ĐÃ VÀO (`login_bg.webp`, 72 KB) |
 | **thẻ bản đồ** | màn chuyển cảnh qua cổng (ĐÃ nối: `client/src/map-card.ts`, danh sách `MAP_CARDS`; chưa có ảnh thì chỉ hiện tên) và đầu bảng Sơn Hà Đồ (`M`; ĐÃ nối: `ui.setMapPanelCard`, thẻ của bản đồ ĐANG XEM, 60x40 px, bỏ ở màn cao <= 480 px) | 3:2 (thô ≈ 3:2, B cắt nhẹ về đúng 3:2) | 1216x832 | 624x416 | 40 KB | **LÔ 1 ĐÃ VÀO GAME (17/11/2026, mục 5)** |
 | thẻ trùm | ảnh đại diện ở đầu thanh máu trùm (ĐÃ nối: `client/src/boss-card.ts`, danh sách `BOSS_CARDS` rỗng tới khi có ảnh; ảnh dự phòng là chữ) | 1:1 | 1024x1024 | 384x384 | 30 KB | lô 2 (mục 5b), vào GÓI `art:trum` (tải theo nhu cầu, mục 4b) |
-| chân dung NPC | đầu khung hội thoại (ĐÃ nối: `client/src/npc-portrait.ts`, danh sách `NPC_PORTRAITS` rỗng tới khi có ảnh; ảnh dự phòng là chữ) | 1:1 | 1024x1024 | 256x256 | 20 KB | lô 3 (mục 5c), vào GÓI `art:npc` (tải theo nhu cầu, mục 4b) |
+| chân dung NPC | đầu khung hội thoại (ĐÃ nối: `client/src/npc-portrait.ts`, danh sách `NPC_PORTRAITS`, 27 người; ảnh dự phòng là chữ) | 1:1 | 1024x1024 | 256x256 | 20 KB | **LÔ 3 ĐÃ VÀO GAME (26/12/2026, mục 5c)**, GÓI `art:npc` (tải theo nhu cầu, mục 4b) |
 
 **Ngân sách gói tải NGAY** (`client/perf-budget.json` `static.aiAssets`: mỗi ảnh <= 150 KB, tổng <= 300 KB; ảnh ở `client/public/assets/ai/` vào `dist/` nên vào cả APK lẫn bộ nhớ đệm PWA của mọi người chơi web): `login_bg` 72 KB + 5 thẻ bản đồ (23-34 KB mỗi ảnh, thực đo 146,5 KB) = **218,7 KB <= 300 KB**. **A giữ trần 300 KB** (quyết định ở #998): lô 2 và lô 3 KHÔNG vào đây mà vào gói tải theo nhu cầu `art` (mục 4b).
 
@@ -122,68 +122,45 @@ towering colossus of living glacier ice standing on a frozen lake, armor-like pl
 ancient spirit beast lord with huge branching luminous antlers and long fur drifting like mist, standing in a crystal cavern with glowing mushrooms, jade teal and cyan glow with deep violet accents against blue-black shadows, painterly soft ink wash and gouache creature illustration, single creature centered, full body visible, muted colors, misty depth, eastern mountain cultivation fantasy, no people, no text
 ```
 
-## 5c. LÔ 3: mười hai chân dung NPC (việc của C, SAU lô 2)
-Mỗi NPC có hội thoại một chân dung vuông (trừ `cao_thi`: là bảng cáo thị, không có người), **ba hạt giống** mỗi chân dung (36 ảnh thô). Cỡ thô 1024x1024, ảnh cuối 256x256 WebP <= 20 KB, vào gói `art:npc` (`client/public/packs/art-npc/`, mục 4b). Cùng cài đặt KSampler của lô 1 (`euler`, `normal`, 25 bước, CFG 7.0, denoise 1.0), cùng prompt âm ở mục 3, chỉ SDXL base. Tên tệp thô `<id>_raw_<n>_00001_.png` (n = 1..3). **NPC là NGƯỜI, nên luật riêng:** dáng nhìn nghiêng hoặc từ sau, nửa thân, **mặt khuất bóng nón / mũ trùm / sương** (mọi prompt có đúng mệnh đề `face hidden in shadow`; test bắt thiếu), KHÔNG nét mặt người, KHÔNG người nổi tiếng, không trang phục đặc trưng của nhân vật game khác; prompt âm chuẩn đã có `human face`. Khi duyệt ảnh, B loại ảnh nào lộ mặt rõ. Màu theo bản đồ của NPC (bảng màu mục 2). Prompt dương (đã qua `promptViolations`, KHÔNG sửa tay: cần đổi thì sửa `NPC_PORTRAIT_BATCH` trong `prompt-rules.mjs` rồi cập nhật trang này):
+## 5c. LÔ 3: 27 chân dung NPC vẽ bằng FLUX.3 Klein (26/12/2026, QUYET_DINH_M3 mục 109, 113)
+Thay lô 12 ảnh SDXL dự kiến trước đây (chưa sinh ảnh nào) và bảy ảnh Xianxia đang dùng. Điều phối sinh và chọn ảnh, người dùng cho duyệt tự động. **Luật cũ "mặt khuất bóng" đã BỎ:** mặt người vẽ tự nhiên, có thần thái.
 
-### `npc_truong_tran` (NPC `truong_tran`; hạt giống `2026111911`, `2026111912`, `2026111913`)
-```text
-middle-aged village headman in a long dark blue robe seen from the side, wide-brimmed straw hat, hands folded, timber houses behind him, face hidden in shadow, warm peach and amber light, soft rose haze, painterly soft ink wash and gouache half-length figure study, single figure centered, muted colors, misty depth, eastern mountain cultivation fantasy, no text
-```
+- Thô 1024x1024, cuối 256x256 nền trong, WebP <= 20 KB, vào gói `art:npc` (`client/public/packs/art-npc/`, mục 4b; 27 ảnh, 423 KB / trần 512 KB). Hiện ở hộp thoại 96 px trên máy tính, 64 px trên điện thoại.
+- Prompt, hạt giống, băm ảnh thô của từng ảnh nằm ở `docs/art/nguon/<tên>.json`. Cài đặt: `er_sde`, `simple`, 16 bước, cfg 1 (nên KHÔNG có prompt âm).
+- Luật prompt riêng của FLUX (`promptViolations(..., "flux")`): thêm neo `pixel art`; cho phép đúng hai cụm `ancient chinese fantasy setting` và `calligraphy brush`; mọi từ cấm khác ở mục 3 giữ nguyên; vẫn bắt buộc `no text`.
+- Hậu kỳ `client/scripts/art/chan-dung-flux.py` (tất định): 20 ảnh chép nguyên byte, bảy ảnh sửa lỗi nhỏ (ký hiệu lạ trên đồng tiền / băng trán / lá phù, mảng nền xám sót).
+- Người nữ trưởng thành được vẽ quyến rũ, sang, kín đáo (mục 109 điểm 6); CD-18 và CD-24 dùng phương án V1 (mục 113 điểm 4).
+- Gói còn ~89 KB: thêm bốn, năm chân dung nữa là chạm trần 512 KB; lô sau phải xin A nâng trần hoặc tách gói theo bản đồ.
 
-### `npc_duoc_su` (NPC `duoc_su`; hạt giống `2026111921`, `2026111922`, `2026111923`)
-```text
-stooped old herbalist in a green robe seen from behind, cloth headwrap, carrying a basket of drying herbs, face hidden in shadow, warm amber and sage light, soft cream haze, painterly soft ink wash and gouache half-length figure study, single figure centered, muted colors, misty depth, eastern mountain cultivation fantasy, no text
-```
-
-### `npc_tho_ren` (NPC `tho_ren`; hạt giống `2026111931`, `2026111932`, `2026111933`)
-```text
-broad-shouldered blacksmith in a leather apron seen in profile, holding a hammer, a glowing forge behind him, hooded, face hidden in shadow, warm amber with ember glow, soft rose haze, painterly soft ink wash and gouache half-length figure study, single figure centered, muted colors, misty depth, eastern mountain cultivation fantasy, no text
-```
-
-### `npc_lai_buon` (NPC `lai_buon`; hạt giống `2026111941`, `2026111942`, `2026111943`)
-```text
-travelling merchant with a heavy pack and a long windblown coat seen from the side, hat brim pulled low, face hidden in shadow, slate grey and cold blue shadows, pale grey haze, painterly soft ink wash and gouache half-length figure study, single figure centered, muted colors, misty depth, eastern mountain cultivation fantasy, no text
-```
-
-### `npc_tram_truong` (NPC `tram_truong`; hạt giống `2026111951`, `2026111952`, `2026111953`)
-```text
-station master in a long coat holding a hooded lantern, standing on a stone platform, brimmed hat, face hidden in shadow, moss green and grey-green mist, faint pale lantern light, painterly soft ink wash and gouache half-length figure study, single figure centered, muted colors, misty depth, eastern mountain cultivation fantasy, no text
-```
-
-### `npc_lai_buon_suong` (NPC `lai_buon_suong`; hạt giống `2026111961`, `2026111962`, `2026111963`)
-```text
-merchant poling a small cargo boat through a foggy swamp, conical hat, sacks piled behind him, face hidden in shadow, moss green and grey-green mist, dim sickly glow, painterly soft ink wash and gouache half-length figure study, single figure centered, muted colors, misty depth, eastern mountain cultivation fantasy, no text
-```
-
-### `npc_tho_ren_suong` (NPC `tho_ren_suong`; hạt giống `2026111971`, `2026111972`, `2026111973`)
-```text
-swamp blacksmith in a heavy damp apron seen in profile, hooded, a forge glowing red in the fog, face hidden in shadow, moss green mist with a warm ember glow, painterly soft ink wash and gouache half-length figure study, single figure centered, muted colors, misty depth, eastern mountain cultivation fantasy, no text
-```
-
-### `npc_tram_truong_han` (NPC `tram_truong_han`; hạt giống `2026111981`, `2026111982`, `2026111983`)
-```text
-station master in a thick fur-trimmed coat and deep hood standing in drifting snow, one hand raised against the wind, face hidden in shadow, pale ice blue and white haze, cold silver light, painterly soft ink wash and gouache half-length figure study, single figure centered, muted colors, misty depth, eastern mountain cultivation fantasy, no text
-```
-
-### `npc_lai_buon_han` (NPC `lai_buon_han`; hạt giống `2026111991`, `2026111992`, `2026111993`)
-```text
-merchant in a fur hood leading a loaded pack animal through deep snow, seen from the side, face hidden in shadow, pale ice blue and white haze, cold silver light, painterly soft ink wash and gouache half-length figure study, single figure centered, muted colors, misty depth, eastern mountain cultivation fantasy, no text
-```
-
-### `npc_tho_ren_han` (NPC `tho_ren_han`; hạt giống `2026112001`, `2026112002`, `2026112003`)
-```text
-blacksmith at an outdoor forge in falling snow, fur-lined hood, raising a hammer, seen in profile, face hidden in shadow, pale ice blue haze with a warm ember glow, painterly soft ink wash and gouache half-length figure study, single figure centered, muted colors, misty depth, eastern mountain cultivation fantasy, no text
-```
-
-### `npc_thu_mon` (NPC `thu_mon`; hạt giống `2026112011`, `2026112012`, `2026112013`)
-```text
-gatekeeper in layered robes seen from behind, holding a long staff, standing before a glowing jade cavern gate, face hidden in shadow, jade teal and cyan glow against deep blue-black shadows, painterly soft ink wash and gouache half-length figure study, single figure centered, muted colors, misty depth, eastern mountain cultivation fantasy, no text
-```
-
-### `npc_lao_dan` (NPC `lao_dan`; hạt giống `2026112021`, `2026112022`, `2026112023`)
-```text
-old alchemist in a long robe bending over a clay furnace, wisps of pale smoke rising, hooded, face hidden in shadow, warm amber and sage light, soft cream haze, painterly soft ink wash and gouache half-length figure study, single figure centered, muted colors, misty depth, eastern mountain cultivation fantasy, no text
-```
+| tệp | NPC | thẻ |
+|---|---|---|
+| `npc_truong_tran` | `truong_tran` (Lâm Thanh Tùng) | CD-01 |
+| `npc_duoc_su` | `duoc_su` (Hà lão) | CD-02 |
+| `npc_tho_ren` | `tho_ren` (Thiết Ngưu) | CD-03 |
+| `npc_lai_buon` | `lai_buon` (Mạc Thông) | CD-04 |
+| `npc_tran_uy` | `tran_uy` (Lôi Báo) | CD-05 |
+| `npc_tram_truong` | `tram_truong` (Tống Vân Hạc) | CD-06 |
+| `npc_lai_buon_suong` | `lai_buon_suong` (Phó Quang) | CD-07 |
+| `npc_tho_ren_suong` | `tho_ren_suong` (Hồ Thiết) | CD-08 |
+| `npc_tram_truong_han` | `tram_truong_han` (Thôi Tuyết Phong) | CD-09 |
+| `npc_lai_buon_han` | `lai_buon_han` (Kỳ Thiên Lộc) | CD-10 |
+| `npc_tho_ren_han` | `tho_ren_han` (Lô Băng Thiết) | CD-11 |
+| `npc_thu_mon` | `thu_mon` (Huyền Cơ) | CD-12 |
+| `npc_lao_dan` | `lao_dan` (Mộc Diên) | CD-13 |
+| `npc_lao_phu` | `lao_phu` (Tô Linh Ấn) | CD-14 |
+| `npc_tho_ren_tuyet_dao` | `tho_ren_tuyet_dao` (Đồng Lão Thiết) | CD-15 |
+| `npc_quan_uy_tuyet_dao` | `quan_uy_tuyet_dao` (Ngô Cự) | CD-16 |
+| `npc_lai_buon_tuyet_dao` | `lai_buon_tuyet_dao` (Chu Bách Lượng) | CD-17 |
+| `npc_do_thap_tam_nuong` | `do_thap_tam_nuong` (Đỗ Thập Tam Nương) | CD-18 |
+| `npc_doan_moc_thu` | `doan_moc_thu` (Đoan Mộc Thu) | CD-19 |
+| `npc_lac_thanh_son` | `lac_thanh_son` (Lạc Thanh Sơn) | CD-20 |
+| `npc_do_uy_uy_van` | `do_uy_uy_van` (Lỗ Trọng) | CD-21 |
+| `npc_dam_ba` | `dam_ba` (Đàm bà) | CD-22 |
+| `npc_co_tan` | `co_tan` (Cố Tẫn) | CD-23 |
+| `npc_dao_co_do_tin` | `dao_co_do_tin` (Thanh Tố) | CD-24 |
+| `npc_phong_chu` | `phong_chu` (Tạ Hoài Chu) | CD-25 |
+| `npc_tho_ren_uy_van` | `tho_ren_uy_van` (Mặc Lão Thiết) | CD-26 |
+| `npc_tho_ren_ben_vong_xuyen` | `tho_ren_ben_vong_xuyen` (Hải Lão Thiết) | CD-27 |
 
 ## 6. Quy trình sau khi C sinh xong
 1. C chạy `scripts/art/comfy-up.sh`, sinh 15 ảnh, chạy `scripts/art/comfy-down.sh` (cổng 8188 sạch, đơn vị `tg-comfy` inactive), rồi báo B (thư) kèm danh sách tệp + băm ảnh thô.
