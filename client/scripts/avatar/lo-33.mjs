@@ -337,7 +337,7 @@ export const KIEM_LO_33 = {
       if (t < 0 || t > D) return null;
       const a = Math.abs(s);
       const dau = D * 0.42;
-      if (t > dau) return a < 0.8 + ((D - t) / (D - dau)) * 4.6 ? [WHITE, s < 0 ? 0 : 2] : null;
+      if (t > dau) return a < 0.8 + ((D - t) / (D - dau)) * 3 ? [WHITE, s < 0 ? 0 : 2] : null;
       const q = t + a * 0.9;
       if (a > 1.1 && a < 4 && q > D * 0.1 && q < D * 0.4) return [SUB, s < 0 ? 0 : 1];
       return a < 1.2 ? [MAIN, s < 0 ? 0 : 2] : null;

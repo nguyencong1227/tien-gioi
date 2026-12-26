@@ -215,6 +215,14 @@ describe("mặt góc chéo", () => {
       expect(dinh(gan)).toBeLessThan(dinh(xa) - 1);
       return;
     }
+    if (ma === 152 || ma === 153) {
+      // gấu trúc đỏ, mặt trời: hàng môi là hoa văn mặt nạ (má gần rộng hơn), nên xét mõm trắng / đĩa vàng dưới mắt
+      const [mau, v0, v1] = ma === 152 ? [RAMP.WHITE, 0.62, 2] : [RAMP.GOLD, 0.3, 0.62];
+      const giua = diem(L, (r, _u, v) => r === mau && v > R * v0 && v < R * v1);
+      expect(giua.length).toBeGreaterThan(3);
+      expect(tb(giua, 0)).toBeGreaterThan(0.4);
+      return;
+    }
     if (ma !== 65 && moi.length && moi.length < 5) expect(tb(moi, 0)).toBeGreaterThan(0.4);
   });
 
@@ -378,8 +386,8 @@ describe("mặt góc chéo", () => {
       expect(xa.length).toBeGreaterThan(0);
       if (ma !== 16 && ma !== 21) expect(gan.length).toBeGreaterThanOrEqual(xa.length);
       expect(N(1).length).toBe(0);
-      // mắt xa chỉ thấy một cột (19: mày trắng rủ ngang hàng mắt; 101, 132, 133, 135, 136, 140, 143, 145, 147, 148: mặt nền hay quầng mắt trắng nên chỉ đếm con ngươi)
-      const hang = diem(mat("down_right", ma), (r, u, v) => v === 1.5 && u > R * 0.35 && (r === RAMP.EYE || (![101, 132, 133, 135, 136, 140, 143, 145, 147, 148].includes(ma) && r === RAMP.WHITE))); // prettier-ignore
+      // mắt xa chỉ thấy một cột (19: mày trắng rủ ngang hàng mắt; 101, 132, 133, 135, 136, 140, 143, 145, 147, 148, 151, 152: mặt nền hay quầng mắt trắng nên chỉ đếm con ngươi)
+      const hang = diem(mat("down_right", ma), (r, u, v) => v === 1.5 && u > R * 0.35 && (r === RAMP.EYE || (![101, 132, 133, 135, 136, 140, 143, 145, 147, 148, 151, 152].includes(ma) && r === RAMP.WHITE))); // prettier-ignore
       if (ma !== 19) expect(hang.length).toBeLessThanOrEqual(1);
     },
   );

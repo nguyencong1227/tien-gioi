@@ -355,7 +355,9 @@ export const KIEM_LO_32 = {
       const a = Math.abs(s);
       if (u < 0.3) return a < 1.8 ? [SUB, s < 0 ? 0 : 1] : null;
       const p = (u - 0.3) / 0.7;
-      const w = 5.6 * Math.sqrt(Math.max(0, 1 - ((p - 0.54) / (p < 0.54 ? 0.62 : 0.47)) ** 2));
+      // cỡ nhỏ: nửa ngoài thu nhanh hơn để chót lồng tròn, không phẳng
+      const x = Math.max(0, (p - 0.54) / (p < 0.54 ? -0.62 : 0.47));
+      const w = 5.6 * Math.sqrt(Math.max(0, 1 - x ** (p > 0.54 && dai < 12 ? 1.15 : 2)));
       if (a > w) return null;
       if (a > w - 1.6 || a < 0.8 || t > D - 1.4) return [MAIN, s < 0 ? 0 : 1];
       return [MAIN, a > w - 2.6 ? 3 : 2];

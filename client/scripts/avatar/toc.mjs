@@ -44,6 +44,7 @@ import { TOC_LO_30 } from "./lo-30.mjs";
 import { TOC_LO_31 } from "./lo-31.mjs";
 import { TOC_LO_32 } from "./lo-32.mjs";
 import { TOC_LO_33 } from "./lo-33.mjs";
+import { TOC_LO_34 } from "./lo-34.mjs";
 import { TOC_LO_9 } from "./lo-9.mjs";
 
 /**
@@ -98,6 +99,7 @@ export const traToc = (ma) =>
   TOC_LO_31[ma] ??
   TOC_LO_32[ma] ??
   TOC_LO_33[ma] ??
+  TOC_LO_34[ma] ??
   TOC_LO_6_U[ma];
 
 /** Khối bầu dục có sáng từ trên-trái (búi tóc). */
