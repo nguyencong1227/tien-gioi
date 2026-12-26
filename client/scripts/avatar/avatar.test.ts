@@ -1655,7 +1655,24 @@ describe("mũ (ô `hat`, L3, #2001)", () => {
     const tl = fs.readFileSync(repo("docs/NGOAI_TRANG_DE_XUAT.md"), "utf-8");
     for (const m of MA_MU) expect(tl).toContain(`| \`${MU[m].id}\` | ${MU[m].ten} |`);
     // Mũ lô 2-6 (#2999) nối `COSMETICS`: id + tên phải khớp `id` + `ten` của bảng hình `MU_TP2..5` (canh lỗi đặt tên).
-    const hatArt = { 5: MU_TP2, 6: MU_TP2, 7: MU_TP2, 8: MU_TP2, 9: MU_TP3, 10: MU_TP3, 11: MU_TP3, 12: MU_TP3, 13: MU_TP4, 14: MU_TP4, 15: MU_TP4, 16: MU_TP4, 17: MU_TP5, 18: MU_TP5, 19: MU_TP5, 20: MU_TP5 };
+    const hatArt = {
+      5: MU_TP2,
+      6: MU_TP2,
+      7: MU_TP2,
+      8: MU_TP2,
+      9: MU_TP3,
+      10: MU_TP3,
+      11: MU_TP3,
+      12: MU_TP3,
+      13: MU_TP4,
+      14: MU_TP4,
+      15: MU_TP4,
+      16: MU_TP4,
+      17: MU_TP5,
+      18: MU_TP5,
+      19: MU_TP5,
+      20: MU_TP5,
+    };
     for (const c of COSMETICS.filter((x) => x.slot === "hat")) {
       if (c.code <= 4) expect(MU[c.code]?.id, c.id).toBe(c.id);
       else {
