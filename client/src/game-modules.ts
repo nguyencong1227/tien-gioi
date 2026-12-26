@@ -106,7 +106,6 @@ const loader = createGameLoader({
   mapFiles: () => import("@tien-gioi/shared/src/map-files"),
 });
 export const loadGameModules = loader.load;
-export const prefetchGameModules = loader.prefetch;
 
 /** Phần của môi trường trình duyệt mà việc hẹn tải sẵn cần (test truyền giả). */
 export interface PrefetchEnv {
@@ -130,12 +129,21 @@ export function schedulePrefetch(prefetch: () => void, env: PrefetchEnv): boolea
   return true;
 }
 
-export function prefetchGameModulesWhenIdle(): void {
+/**
+ * Hẹn tải sẵn gói trò chơi, rồi chạy `then` ĐÚNG MỘT lần khi gói đã về hoặc tải lỗi: chỗ cho các tải nền kém gấp hơn (ảnh xem trước ở màn đăng nhập), để chúng không giành băng thông với gói
+ * trò chơi (#3165). "Tiết kiệm dữ liệu" thì không có lượt tải sẵn nào để chờ: chạy `then` ngay.
+ */
+export function prefetchThen(load: () => Promise<unknown>, then: () => void, env: PrefetchEnv) {
+  const scheduled = schedulePrefetch(() => void load().then(then, then), env);
+  if (!scheduled) then();
+}
+
+export function prefetchGameModulesWhenIdle(then: () => void): void {
   const g = globalThis as {
     navigator?: { connection?: { saveData?: boolean } };
     requestIdleCallback?: PrefetchEnv["requestIdleCallback"];
   };
-  schedulePrefetch(prefetchGameModules, {
+  prefetchThen(loadGameModules, then, {
     saveData: g.navigator?.connection?.saveData === true,
     requestIdleCallback: g.requestIdleCallback?.bind(globalThis),
     setTimeout: (cb, ms) => setTimeout(cb, ms),
