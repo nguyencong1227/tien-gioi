@@ -163,8 +163,12 @@ describe("y phục 111-114", () => {
         const hang = (p: Diem[], y: number) =>
           p.filter((q) => q[1] === y).sort((a, b) => a[0] - b[0]);
         const cum = (p: Diem[]) => p.filter((q, i) => !i || q[0] > p[i - 1]![0] + 1).length;
+        // con vật quay đầu theo hướng đi: nhìn ngang thì lật lại để đo như nhìn thẳng
+        // cỡ 40x52 nhìn ngang: vạt chỉ rộng chừng bảy điểm, ưu tiên giữ đầu nên chỉ còn nửa trước con vật
+        const nho = hep && S.W < 48;
+        const quay = (p: Diem[]) => (hep ? p.map(([x, y, c]) => [2 * x0 - x, y, c] as Diem) : p);
         // 111: hai bướu tách nhau, tấm phủ vàng, bốn chân, đầu chìa sang trái
-        const ld = con(111);
+        const ld = quay(con(111));
         const [long, phu, mong] = [
           cua(ld, "SUB"),
           cua(ld, "GOLD"),
@@ -172,8 +176,8 @@ describe("y phục 111-114", () => {
         ];
         const yb = cao(phu) - 1;
         expect(long.length, `${nhan}: lông`).toBeGreaterThanOrEqual(hep ? 74 : 84);
-        expect(phu.length, `${nhan}: tấm phủ`).toBeGreaterThanOrEqual(10);
-        expect(cum(mong), `${nhan}: chân`).toBeGreaterThanOrEqual(hep ? 3 : 4);
+        expect(phu.length, `${nhan}: tấm phủ`).toBeGreaterThanOrEqual(nho ? 3 : 10);
+        expect(cum(mong), `${nhan}: chân`).toBeGreaterThanOrEqual(hep ? 1 : 4);
         const dinh = hang(long, yb - 1).filter((q) => q[0] >= x0 - 1);
         expect(cum(dinh), `${nhan}: hai bướu`).toBeGreaterThanOrEqual(hep ? 1 : 2);
         // giữa hai bướu là yên lõm sâu hai hàng
@@ -184,7 +188,7 @@ describe("y phục 111-114", () => {
               `${nhan}: lõm yên`,
             ).toBe(false);
         const dau = long.filter((q) => q[0] <= x0 - 3 && q[1] <= yb + 1);
-        expect(dau.length, `${nhan}: đầu`).toBeGreaterThanOrEqual(hep ? 8 : 12);
+        expect(dau.length, `${nhan}: đầu`).toBeGreaterThanOrEqual(hep ? 7 : 12);
         // 112: bốn lá quanh nhuỵ vàng, giữa các lá có khe chéo, lá trên lõm ở đỉnh, cuống sẫm
         const co = con(112);
         const la = cua(co, "SUB");

@@ -11,6 +11,7 @@ Bản thay dần 5 nhạc Vạn Kiếp đang dùng tạm (QUYET_DINH_M3 mục 11
 Lời nhắc đầy đủ: `Chinese traditional, xianxia, <lời nhắc riêng>, soft sustained strings, continuous, game soundtrack`, 120 giây. Rút ra từ các bản thử 26/12:
 
 - Viết dạng nhãn ngắn cách nhau dấu phẩy thì bài liền mạch; viết thành câu văn dài thì bài bị ngắt quãng.
+- Tránh `sparse`, `lone`, `quiet` ở bài nền lặp: bản ra ngắt quãng (NH-39, 40, 42 lượt đầu). Nêu phần đệm chạy liên tục (`steady guzheng pattern`, `rippling arpeggios`).
 - Không viết câu phủ định (`no vocals`, `no ending`...): bản thử có câu phủ định bị ngắt khúc, có bản gần như im lặng.
 
 Chọn bản và điểm cắt: `node client/scripts/am-thanh/cat-nhac.mjs NH-11` (điểm nối vòng đúng số ô nhịp, ít khoảng tụt).
@@ -48,5 +49,9 @@ Chọn bản và điểm cắt: `node client/scripts/am-thanh/cat-nhac.mjs NH-11
 | NH-36 | Vọng Sương Trạm (Âm Sương Trạch) | 66, vũ | mellow xiao, gentle guzheng, small bronze wind chimes, stilt house refuge above the marsh, morning dew, quiet comfort |
 | NH-37 | Hàn Vân Trạm (Hàn Vân Lĩnh) | 72, thương | warm erhu, soft yangqin, muffled hand drum, mountain inn by the fire while snow falls outside, cosy and nostalgic |
 | NH-38 | Tuyết Đao Quan (Lang Hoang) | 86, chủy | steady frame drums, low suona far away, plucked sanxian, frontier fortress at dusk, banners in the wind, steadfast soldiers |
+| NH-39 | Uy Vân Kinh (trạm, Huyết Trận Uy Vân) | 70, vũ | sombre erhu melody, steady plucked pipa pattern, flowing guzheng accompaniment, low cello pulse, faded imperial capital, uneasy calm |
+| NH-40 | Bến Vong Xuyên (Triều Khư) | 64, thương | xiao melody over constantly rippling guzheng arpeggios, gentle hand drum, old ferry landing at night, wistful and flowing |
+| NH-41 | Vọng Quan (U Hồn Điện) | 82, giốc | plucked ruan, desert flute, light frame drum, border gate at the edge of the sands, sunset caravan, warm and distant |
+| NH-42 | Tiểu Phong Quan (Kiếm Trạch) | 76, cung | clear dizi melody, steady guzheng pattern, light frame drum, mountain pass fortress in morning light, dignified and hopeful |
 
 NH-31 và NH-32 phải cùng điệu và cùng bộ nhạc cụ để nối chéo lúc trùm đổi giai đoạn. NH-35 trở đi là nhạc riêng của các trạm ngoài Lạc Hà, thêm dần vài bản mỗi đợt; trạm chưa có bản thì dùng NH-01. Khi đưa từng bản vào game: thêm dòng ở `danh-muc.ts`, mở rộng `pickMusic` theo `mapId`, bổ sung `DANH_MUC.md`.
