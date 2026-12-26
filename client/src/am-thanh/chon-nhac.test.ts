@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { getMap } from "@tien-gioi/shared";
+import { GameMap, TILE, getMap } from "@tien-gioi/shared";
 import tep from "./tep.json";
-import { pickMusic, type AudioScene } from "./chon-nhac";
+import { TOWN_LEAVE_PX, heardTown, pickMusic, type AudioScene } from "./chon-nhac";
 import { MAX_VOICES, MINOR_VOICES, VoiceCap, distanceVolume } from "./chong-don";
 
 const has = (id: string) => Object.hasOwn(tep.nhac, id);
@@ -49,6 +49,44 @@ describe("chọn nhạc", () => {
     expect(pickMusic(S, has, "boss")).toBe("boss");
     expect(pickMusic({ ...S, limbo: true }, has, "boss")).toBe("limbo");
     expect(pickMusic({ ...S, tribulation: true }, has, "boss")).toBe("tribulation");
+  });
+});
+
+describe("mép trấn", () => {
+  // ba khối so le như dãy nhà: mép trên gấp khúc 2 ô
+  const lacHa = getMap("lac_ha")!.def;
+  const zone = [
+    { x: 20, y: 20, w: 10, h: 12 },
+    { x: 30, y: 22, w: 10, h: 10 },
+    { x: 40, y: 20, w: 10, h: 12 },
+  ];
+  const map = new GameMap({ ...lacHa, town: { cx: 35, cy: 28, r: 7, zone } });
+
+  it("đi dọc mép gấp khúc: vào trấn một lần rồi thôi, không đổi qua đổi lại", () => {
+    let was = "";
+    let raw = false;
+    let doi = 0;
+    let doiThat = 0;
+    for (let x = 18 * TILE; x < 49 * TILE; x += 8) {
+      const y = 21 * TILE + Math.sin(x / 40) * 1.5 * TILE;
+      const now = heardTown(map, x, y, was);
+      if (now !== was) doi++;
+      if (map.inTown(x, y) !== raw) doiThat++;
+      was = now;
+      raw = map.inTown(x, y);
+    }
+    expect(doiThat).toBeGreaterThan(3);
+    expect(doi).toBe(1);
+  });
+
+  it("vào đổi ngay ở mép, ra khỏi mép TOWN_LEAVE_PX thì đổi; trấn của bản đồ trước không tính", () => {
+    const x = 25 * TILE;
+    const y = 20 * TILE;
+    expect(heardTown(map, x, y - 1, "")).toBe("");
+    expect(heardTown(map, x, y + 1, "")).toBe("lac_ha");
+    expect(heardTown(map, x, y - TOWN_LEAVE_PX + 1, "lac_ha")).toBe("lac_ha");
+    expect(heardTown(map, x, y - TOWN_LEAVE_PX - 1, "lac_ha")).toBe("");
+    expect(heardTown(map, x, y - 1, "han_van")).toBe("");
   });
 });
 
