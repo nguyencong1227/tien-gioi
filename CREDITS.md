@@ -226,6 +226,7 @@ Dev O sinh bằng ACE-Step 1.5 (MIT; bản tách tệp Comfy-Org, Apache-2.0) ch
 | `client/public/packs/nhac/ai/boss.mp3` | NH-31 Trùm | `edf3b7d3dc4f2b032a25a05bc602fcbc1ed387a686825fc045a831ba01e1bcbe` |
 | `client/public/packs/nhac/ai/boss_late.mp3` | NH-32 Trùm, giai đoạn cuối | `928b15a70bc0e6864671a368978b27f65df8f9b37a608a3a8a32dd80c1281b7e` |
 | `client/public/packs/nhac/ai/limbo.mp3` | NH-33 Hoàng Tuyền | `d816b05754c10a8aa1f24edde8ed7f7a31610c515c248f08806cf02558ff872d` |
+| `client/public/packs/nhac/ai/tribulation.mp3` | NH-34 Đột phá, lôi kiếp | `07f0ccc7feae8bbf4d9f708afd3636b5f036af39a8e62dd1d7d04c99d0d2859b` |
 
 ### 2h. Tiếng quái, nghề và môi trường do nhóm sinh bằng AI (QUYET_DINH_M3 mục 111)
 
