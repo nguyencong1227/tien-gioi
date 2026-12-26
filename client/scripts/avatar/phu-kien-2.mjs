@@ -56,7 +56,7 @@ const SAU_LUNG = new Set([
 ]);
 
 export function phuKienLayer2(S, J0, ma) {
-  const J = khungNet(J0, SAU_LUNG.has(+ma));
+  const J = { ...khungNet(J0, SAU_LUNG.has(+ma)), sauDau: false };
   const cheo = !!J.cheo;
   // bên phải màn hình là cánh / cờ ở phía XA khi nhìn chéo: ngắn lại; bên trái chĩa về sau nên giữ nguyên
   const be = (s) => (cheo && s > 0 ? 0.62 : 1);
@@ -137,7 +137,13 @@ export function phuKienLayer2(S, J0, ma) {
     }
   };
   const nho = [];
-  const cham = (x, y, ramp, tone, d) => nho.push([Math.round(x), Math.round(y), ramp, tone, d]);
+  const cham = (x, y, ramp, tone, d) => {
+    [x, y] = [Math.round(x), Math.round(y)];
+    // món một bên hết chỗ thì nép sau đầu (`neSauDau`)
+    if (J.sauDau && Math.hypot(x + 0.5 - J.headAnchor.x, y + 0.5 - J.headAnchor.y) < S.headR + 1)
+      return;
+    nho.push([x, y, ramp, tone, d]);
+  };
   let dauCao = 0;
   const moi =
     PHU_KIEN_3[ma] ??

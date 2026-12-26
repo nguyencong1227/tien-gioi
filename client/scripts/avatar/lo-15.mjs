@@ -1,7 +1,8 @@
 // Lô ngoại hình mười lăm (QUYET_DINH_M3 mục 100.4 + 102.4, #2830): kiểu tóc 77-80, mặt 75-78, phụ kiện 59-62, ngoại hình vũ khí 64-67. CHỜ DUYỆT, CHƯA vào gói game.
 // Cùng dạng bảng và bút vẽ với `lo-14.mjs`; món nào người dùng tick thì mới nối vào gói.
+import { benBay, canhDau, dangNam } from "./ben-mon.mjs";
 import { lerp, RAMP } from "./layers.mjs";
-import { canhDau, chamMat, dong } from "./lo-13.mjs";
+import { chamMat, dong } from "./lo-13.mjs";
 import { kieu } from "./lo-14.mjs";
 
 const { LIP, MAIN, SUB, GOLD, WHITE, GRIP } = RAMP;
@@ -157,13 +158,13 @@ export const PHU_KIEN_15 = {
   59: {
     ten: "Ấu long tuỳ thân",
     id: "acc_au_long",
-    ve({ S, J, k, ngang, sau, phat, cham }) {
+    ve({ S, J, k, sau, phat, cham }) {
       const B = { m: [MAIN, 0], n: [MAIN, 1], s: [SUB, 0], S: [SUB, 1], w: [WHITE, 0], g: [GOLD, 0], k: [GRIP, 3] }; // prettier-ignore
       // cánh nâng / cánh hạ
       const THAN = ["..g.g........", "..kgkgk......", ".kmmmmmk.....", "kmmkmmmk.....", "kmmmmmmmk...k", ".kkkwwmmmk.kg", "...kwwmmmnkmk", "...kwwmmnnmk.", "....kwwnnkk..", "....kmkmk...."]; // prettier-ignore
       const LEN = [".....k...", "....ksk..", "..kksSk..", "..ksSSk..", "..ksSk...", "...kk...."]; // prettier-ignore
       const XUONG = ["..kkkkkk.", "..ksssSSk", "...ksSSk.", "....kkk.."];
-      const X = canhDau(S, J, k, ngang || sau ? -1 : 1, 13);
+      const X = canhDau(S, J, k, benBay(J, sau ? -1 : 1), 13);
       const Y = Math.max(5, J.headAnchor.y - 6 * k + (phat > 0.5 ? -1 : 0));
       // mặt rồng luôn quay về phía người
       const lat = X + 6 < J.headAnchor.x;
@@ -208,7 +209,7 @@ export const PHU_KIEN_15 = {
       const VANG = ["kgwgggwggggGk"];
       const THUNG = ["kkkkkkkkkkkkk", "kmmgmgggmgnnk", "kmmgmgkgmgnnk", "kmmgmmgmmgnNk", "knngnnnnngNNk", ".kkkkkkkkkkk."]; // prettier-ignore
       const THUNG_SAU = THUNG.map((h, i) => (i ? h.replace(/gggm|gkgm|mgmm/, "mmmm") : h));
-      const nam = Math.abs(J.headAnchor.x - hong.x) > 8 * k;
+      const nam = dangNam(J, hong, k);
       const x = ngang || nam ? hong.x - 14 * k - 6.5 : hong.x + (sau ? 1 : -1) * 15 * k - 6.5;
       const X = Math.max(2, Math.min(S.W - 15, x));
       const mo = phat > 0;
@@ -226,11 +227,11 @@ export const PHU_KIEN_15 = {
   62: {
     ten: "Khí cầu tam sắc",
     id: "acc_khi_cau",
-    ve({ S, J, k, vai, hong, ngang, sau, phat, cham }) {
+    ve({ S, J, k, vai, hong, sau, phat, cham }) {
       const B = { k: [GRIP, 3], m: [MAIN, 0], n: [MAIN, 1], s: [SUB, 0], S: [SUB, 1], g: [GOLD, 0], G: [GOLD, 1], w: [WHITE, 0], b: [GRIP, 1] }; // prettier-ignore
       const BONG = ["..kkk..", ".kmmmk.", "kmwmmnk", "kmwmmnk", "kmmmmnk", ".kmnnk.", "..knk.."];
       const mau = (h, a, b) => h.map((r) => r.replaceAll("m", a).replaceAll("n", b));
-      const X = canhDau(S, J, k, ngang || sau ? -1 : 1, 13);
+      const X = canhDau(S, J, k, benBay(J, sau ? -1 : 1), 13);
       const s = X + 6.5 < J.headAnchor.x ? -1 : 1;
       const Y = Math.max(3, J.headAnchor.y - 14 * k + (phat > 0 ? -1 : 0));
       const [gx, gy] = [lerp(vai.x, hong.x, 0.4) + s * 5 * k, lerp(vai.y, hong.y, 0.4)];

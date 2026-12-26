@@ -1,7 +1,8 @@
 // Lô ngoại hình hai mươi tám (QUYET_DINH_M3 mục 100.4 + 102.4, #2830): kiểu tóc 129-132, mặt 127-130, phụ kiện 111-114, ngoại hình vũ khí 116-119. CHỜ DUYỆT, CHƯA vào gói game.
 // Cùng dạng bảng và bút vẽ với `lo-27.mjs`; món nào người dùng tick thì mới nối vào gói.
+import { benBay, canhDau, dangNam } from "./ben-mon.mjs";
 import { RAMP } from "./layers.mjs";
-import { canhDau, dong } from "./lo-13.mjs";
+import { dong } from "./lo-13.mjs";
 import { kieu } from "./lo-14.mjs";
 
 const { MAIN, SUB, GOLD, WHITE, GRIP, STEEL } = RAMP;
@@ -162,12 +163,10 @@ export const MA_MAT_LO_28 = Object.keys(MAT_LO_28).map(Number);
 
 /** Chỗ đứng của món bên chân (như gấu bông PK-107). */
 const benChan = ({ S, J, k, hong, ngang, sau }, w) => {
-  const nam = Math.abs(J.headAnchor.x - hong.x) > 8 * k;
+  const nam = dangNam(J, hong, k);
   const x = ngang || nam ? hong.x - 14 * k - w / 2 : hong.x + (sau ? 1 : -1) * 15 * k - w / 2;
   return Math.max(2, Math.min(S.W - w - 3, x));
 };
-/** Bên bay cạnh đầu: chéo sau thì sang trái, vì tay phải giơ lên khi bổ. */
-const benDau = (J) => ((J.cheo ?? J.dir) === "up_right" ? -1 : 1);
 /** Phụ kiện 111-114: `ve(c)` như `PHU_KIEN_4`. */
 export const PHU_KIEN_28 = {
   // ốc sên bò bên chân, hai mắt cuống thò thụt
@@ -211,7 +210,7 @@ export const PHU_KIEN_28 = {
         p ? "..kmmmmmk.." : ".vkmmmmmkv.",
         "..kkkkkkk..",
       ];
-      dong(cham, S, h, B, canhDau(S, J, k, benDau(J), 11), Math.max(2, J.headAnchor.y - 6 * k), 300); // prettier-ignore
+      dong(cham, S, h, B, canhDau(S, J, k, benBay(J, 1), 11), Math.max(2, J.headAnchor.y - 6 * k), 300); // prettier-ignore
       return 0;
     },
   },
@@ -231,7 +230,7 @@ export const PHU_KIEN_28 = {
         "...kk......",
         phat > 0 ? "s.s........" : ".s.s.......",
       ];
-      const X = canhDau(S, J, k, benDau(J), 11);
+      const X = canhDau(S, J, k, benBay(J, 1), 11);
       // mũi bay ra xa đầu
       const xa = X + 5 > J.headAnchor.x;
       dong(cham, S, xa ? h : h.map((r) => [...r].reverse().join("")), B, X, Math.max(2, J.headAnchor.y - 6 * k - (phat > 0 ? 1 : 0)), 300); // prettier-ignore

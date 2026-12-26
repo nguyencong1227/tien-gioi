@@ -1,7 +1,8 @@
 // Lô ngoại hình mười tám (QUYET_DINH_M3 mục 100.4 + 102.4, #2830): kiểu tóc 89-92, mặt 87-90, phụ kiện 71-74, ngoại hình vũ khí 76-79. CHỜ DUYỆT, CHƯA vào gói game.
 // Cùng dạng bảng và bút vẽ với `lo-17.mjs`; món nào người dùng tick thì mới nối vào gói.
+import { benBay, canhDau, dangNam } from "./ben-mon.mjs";
 import { lerp, RAMP } from "./layers.mjs";
-import { canhDau, dong, dungTrenDau } from "./lo-13.mjs";
+import { dong, dungTrenDau } from "./lo-13.mjs";
 import { kieu } from "./lo-14.mjs";
 
 const { HAIR, LIP, MAIN, SUB, GOLD, WHITE, GRIP, SKIN } = RAMP;
@@ -185,7 +186,7 @@ export const PHU_KIEN_18 = {
       const SAU = ["...kkkkk...", "..kwwwwwk..", ".kwwwwwwwk.", "kmkwwwwwkmk", "kmkwwwwwkmk", ".kwwwwwwwk.", ".kwvwwwvwk.", "kwwwkkkwwwk", "kwvkwwwkvwk", "kwwkwwwkwwk", ".kvwkkkwvk.", "..kmk.kmk..", "..kkk.kkk.."]; // prettier-ignore
       const h = sau ? SAU : ngang ? NGANG : TRUOC;
       const w = h[0].length;
-      const nam = Math.abs(J.headAnchor.x - hong.x) > 8 * k;
+      const nam = dangNam(J, hong, k);
       const x = ngang || nam ? hong.x - 14 * k - w / 2 : hong.x + (sau ? 1 : -1) * 15 * k - w / 2;
       const X = Math.max(2, Math.min(S.W - w - 2, x));
       const Y = S.ground - h.length;
@@ -234,12 +235,12 @@ export const PHU_KIEN_18 = {
   73: {
     ten: "Tiểu phù đảo",
     id: "acc_dao_bay",
-    ve({ S, J, k, ngang, sau, phat, cham }) {
+    ve({ S, J, k, sau, phat, cham }) {
       const B = { m: [MAIN, 0], n: [MAIN, 1], s: [SUB, 0], S: [SUB, 1], w: [WHITE, 0], v: [WHITE, 1], r: [GOLD, 1], g: [GOLD, 0], k: [GRIP, 3] }; // prettier-ignore
       const DAO = ["..kkkk........", ".kmmmmk....k..", "kmmnmmmk..krk.", "kmmmmnnk.krrrk", ".knnnnkkkrrrrr", "..kksk...kggk.", ".kkkskkkkkgkkk", "kmmmmmmmmmmmmk", "knmmmmmmmwwmnk", ".kSssSsssvwSk.", "..kSsssSkwvk..", "...kSssk.vw...", "....kSk..wv...", ".....k........"]; // prettier-ignore
       // thác chảy: đảo hai sắc trắng theo nhịp
       const h = phat > 0 ? DAO.map((r) => r.replace(/[wv]/g, (c) => (c === "w" ? "v" : "w"))) : DAO;
-      const X = canhDau(S, J, k, ngang || sau ? -1 : 1, 14);
+      const X = canhDau(S, J, k, benBay(J, sau ? -1 : 1), 14);
       const Y = Math.max(2, J.headAnchor.y - 9 * k - phat);
       // thác luôn ở phía ngoài, xa đầu
       dong(cham, S, X < J.headAnchor.x ? h.map((r) => [...r].reverse().join("")) : h, B, X, Y, 300); // prettier-ignore
@@ -255,7 +256,7 @@ export const PHU_KIEN_18 = {
       const w = Math.round(32 * k);
       const X = Math.max(2, Math.min(S.W - w - 2, Math.round(hong.x - w / 2)));
       const than = (ngang ? 5 : 6.5) * k;
-      const nam = Math.abs(J.headAnchor.x - hong.x) > 8 * k;
+      const nam = dangNam(J, hong, k);
       const HOA = ["nnngnnnn", "nngGgnnn", "nnngnnnn"];
       for (let i = 0; i < w; i++) {
         const e = Math.min(i, w - 1 - i);
