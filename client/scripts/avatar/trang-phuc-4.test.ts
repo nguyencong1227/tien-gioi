@@ -61,8 +61,8 @@ describe("mã", () => {
       for (const m of ma) {
         expect(cu, o).not.toContain(String(m));
         const hit = COSMETICS.find((c) => c.slot === o && c.code === m);
-        if (o === "cloak") {
-          // Áo choàng lô 2-6 đã nối `COSMETICS`: đã có thì id + tên phải khớp `id` + `ten` của bảng hình (canh lỗi đặt tên, mục 1).
+        if (o === "cloak" || o === "hat") {
+          // Áo choàng + mũ lô 2-6 đã nối `COSMETICS`: đã có thì id + tên phải khớp `id` + `ten` của bảng hình (canh lỗi đặt tên, mục 1).
           if (hit) {
             const art = (bang as Record<string, { id: string; ten: string }>)[String(m)];
             expect(hit.id, `${o} ${m} id`).toBe(art.id);
