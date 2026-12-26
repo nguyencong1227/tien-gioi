@@ -228,6 +228,27 @@ describe("mặt góc chéo", () => {
         }
         return;
       }
+      if (ma === 91) {
+        // mắt nhắm tịt > <: nét sẫm thay con ngươi ở cả hai bên, cả hai cột
+        for (const n of [0, 1]) {
+          const x = diem(mat("down_right", ma, n), (r, _u, v) => r === RAMP.GRIP && v < R * 0.5).map((p) => p[0]); // prettier-ignore
+          const g = x.filter((u) => u < R * 0.2).length;
+          expect(N(n).length).toBe(0);
+          expect(x.length - g).toBeGreaterThanOrEqual(2);
+          expect(g).toBeGreaterThanOrEqual(x.length - g);
+        }
+        return;
+      }
+      if (ma === 93) {
+        // kính lặn: một mặt kính phủ liền từ mắt gần sang mắt xa, cả hai cột
+        for (const n of [0, 1]) {
+          const x = diem(mat("down_right", ma, n), (r) => r === RAMP.STEEL).map((p) => p[0]);
+          expect(N(n).length).toBe(0);
+          expect(Math.min(...x)).toBeLessThan(-R * 0.1);
+          expect(Math.max(...x)).toBeGreaterThan(R * 0.4);
+        }
+        return;
+      }
       if (ma === 88 || ma === 89 || ma === 90) {
         // kính loá / mắt lửa / mắt khuy thay con ngươi, cả hai cột; bên gần rõ hơn bên xa nhưng bên xa vẫn còn hình
         for (const n of [0, 1]) {
