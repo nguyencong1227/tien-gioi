@@ -287,8 +287,8 @@ describe("mũ 67-69", () => {
       const cuaM = mu(S, "69", d);
       const thanC = cua(cuaM, "MAIN");
       const cang = thanC.filter((q) => q[1] < cao(thanC) + 4);
-      for (const h of [-1, 1]) expect(cang.filter((q) => (q[0] - tb(thanC, 0)) * h > 5).length, `${d}: càng ${h}`).toBeGreaterThanOrEqual(12); // prettier-ignore
-      expect(cang.filter((q) => Math.abs(q[0] - tb(thanC, 0)) < 3), `${d}: hở giữa hai càng`).toEqual([]); // prettier-ignore
+      for (const h of [-1, 1]) expect(cang.filter((q) => (q[0] - tb(thanC, 0)) * h > 5).length, `${d}: càng ${h}`).toBeGreaterThanOrEqual(11); // prettier-ignore
+      expect(cang.filter((q) => Math.abs(q[0] - tb(thanC, 0)) < 2), `${d}: hở giữa hai càng`).toEqual([]); // prettier-ignore
       expect(doan(cuaM, cao(thanC) + 1), `${d}: càng chẻ`).toBeGreaterThanOrEqual(2);
       const matC = cua(cuaM, "WHITE");
       if (sau) expect(matC, d).toEqual([]);

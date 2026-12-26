@@ -199,8 +199,8 @@ export const MU_TP21 = {
       const v = Math.round(R * 1.24);
       const y0 = Y(-1.66);
       // càng hai bên
-      gan(L, T, [".MM...", "MMM.MM", "MMMMMM", "MMMMMM", ".MMMM.", "..MM.."], c - v - 2, y0 - 4, 53, 5); // prettier-ignore
-      gan(L, T, ["...MM.", "MM.MMM", "MMMMMM", "MMMMMM", ".MMMM.", "..MM.."], c + v - 4, y0 - 4, 53, 5); // prettier-ignore
+      gan(L, T, [".MM...", "MMM.MM", "MMMMMM", "MMMMMM", ".MMMM.", "..MM.."], c - v - 2, y0 - 5, 53, 5); // prettier-ignore
+      gan(L, T, ["...MM.", "MM.MMM", "MMMMMM", "MMMMMM", ".MMMM.", "..MM.."], c + v - 4, y0 - 5, 53, 5); // prettier-ignore
       if (sau) return;
       // mắt to nằm trên mai
       const m = ngang ? c : c - 4;
