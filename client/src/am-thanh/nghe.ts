@@ -1,8 +1,9 @@
 /** Trang nghe thử `?nghe=1` (mục 111.5): liệt kê mọi bản nhạc / tiếng kèm MÃ để người dùng nghe lại rồi báo sửa theo mã. Chunk nạp riêng, người chơi thường không tải. */
+import { ambFile, loadWorldData } from "./tieng-quai";
 import { ELEMENTS, SKILL_BY_ID } from "@tien-gioi/shared";
 import { sound } from "../audio";
 import { FIRST_CODE, loadCastLib } from "./tieng-chieu";
-import { AMBIENCE, MUSIC, SAMPLES, type AudioFile, type SampleId } from "./danh-muc";
+import { MUSIC, SAMPLES, type AudioFile, type SampleId } from "./danh-muc";
 
 /** Tiếng tổng hợp bằng mã (không có tệp); tiếng chiêu theo hệ là AT-40 trở đi. */
 export const SYNTH: ReadonlyArray<{ code: string; label: string; play: () => void }> = [
@@ -37,6 +38,12 @@ export const castEntries = (ids: readonly string[]) =>
     return def ? [{ code: `AT-${FIRST_CODE + i}`, label: def.name, def }] : [];
   });
 
+/** Lần bấm đầu phải tải tệp: thử lại tối đa 3 giây. */
+async function playWhenReady(id: string) {
+  sound.preview(null);
+  for (let i = 0; i < 60 && !sound.playWorld(id); i++) await new Promise((r) => setTimeout(r, 50));
+}
+
 export function openNghe(): void {
   const box = document.createElement("section");
   box.id = "nghe-thu";
@@ -63,7 +70,24 @@ export function openNghe(): void {
   };
   const track = (t: AudioFile) => ({ ...t, play: () => sound.preview(t) });
   group("Nhạc nền", Object.values(MUSIC).map(track));
-  group("Môi trường", Object.values(AMBIENCE).map(track));
+  loadWorldData().then(
+    (d) => {
+      sound.world.data = d;
+      group(
+        "Môi trường",
+        Object.entries(d.mt).map(([id, m]) => track(ambFile(id, m))),
+      );
+      group(
+        "Quái, trùm, nghề",
+        Object.entries(d.tep).map(([id, t]) => ({
+          code: t.ma,
+          label: t.ten,
+          play: () => void playWhenReady(id),
+        })),
+      );
+    },
+    () => add("p", "Không tải được bảng tiếng quái."),
+  );
   group("Tiếng dạng tệp", [
     ...Object.values(SAMPLES).map((t) => ({
       ...t,

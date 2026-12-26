@@ -32,8 +32,7 @@ export type MusicId =
   | "boss"
   | "boss_late"
   | "limbo";
-export type AmbId = "night";
-export type SampleId = Exclude<FileId, MusicId | AmbId>;
+export type SampleId = Exclude<FileId, MusicId>;
 
 export interface AudioFile {
   id: FileId;
@@ -83,10 +82,6 @@ export const MUSIC: Readonly<Record<MusicId, AudioFile>> = {
   boss: f("boss", "NH-31", "Trùm", 0.85),
   boss_late: f("boss_late", "NH-32", "Trùm, giai đoạn cuối", 0.85),
   limbo: f("limbo", "NH-33", "Hoàng Tuyền", 0.85),
-};
-
-export const AMBIENCE: Readonly<Record<AmbId, AudioFile>> = {
-  night: f("night", "MT-01", "Đêm, côn trùng", 0.45),
 };
 
 export const SAMPLES: Readonly<Record<SampleId, AudioFile>> = {

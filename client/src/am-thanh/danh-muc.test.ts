@@ -4,12 +4,13 @@ import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import tep from "./tep.json";
 import tepDo from "./tep-do.json";
-import { AMBIENCE, MUSIC, SAMPLES, type FileId } from "./danh-muc";
+import world from "./tieng-quai.json";
+import { MUSIC, SAMPLES, type FileId } from "./danh-muc";
 
 vi.stubGlobal("navigator", {});
 const { SYNTH } = await import("./nghe");
 const REPO = path.resolve(__dirname, "../../..");
-const FILES = [...Object.values(MUSIC), ...Object.values(AMBIENCE), ...Object.values(SAMPLES)];
+const FILES = [...Object.values(MUSIC), ...Object.values(SAMPLES)];
 
 describe("danh mục âm thanh", () => {
   it("tep.json khớp từng tệp trên đĩa (băm, dung lượng) và mọi tệp đều được khai báo", () => {
@@ -27,7 +28,9 @@ describe("danh mục âm thanh", () => {
         })
         .filter((e) => e.isFile()),
     );
-    expect(onDisk).toHaveLength(FILES.length);
+    expect(onDisk).toHaveLength(
+      FILES.length + Object.keys(world.tep).length + Object.keys(world.mt).length,
+    );
   });
 
   it("độ to nhạc đồng đều, không tệp nào vỡ đỉnh", () => {
@@ -43,6 +46,7 @@ describe("danh mục âm thanh", () => {
     const dir = path.join(REPO, "docs/audio/nguon");
     const src = fs
       .readdirSync(dir)
+      .filter((f) => f.startsWith("NH-"))
       .map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")));
     const ai = Object.values(MUSIC).filter((m) => m.url.includes("/nhac/ai/"));
     expect(src.map((j) => `${j.ma} ${j.id}`).sort()).toEqual(

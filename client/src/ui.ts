@@ -4023,9 +4023,12 @@ export const ui = {
     }
     if (m.gained) {
       let forgedEquip = false;
+      let crafted = "";
       for (const g of m.gained) {
         showGainFeed(g.itemId, g.qty);
         const gDef = ITEM_BY_ID[g.itemId];
+        if (gDef?.type === "consumable" && forgeModalOpen)
+          crafted = g.itemId.startsWith("phu_") ? "phu_xong" : "dan_xong";
         if (gDef?.type === "equip" && forgeModalOpen) {
           forgedEquip = true;
           lastForgedItemId = g.itemId;
@@ -4038,7 +4041,7 @@ export const ui = {
         }
       }
       if (forgedEquip) sound.forge();
-      else sound.pickup();
+      else if (!crafted || !sound.playWorld(crafted)) sound.pickup();
     }
     renderInventory();
     renderQuestTracker();

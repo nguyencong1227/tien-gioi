@@ -226,6 +226,71 @@ Dev O sinh bằng ACE-Step 1.5 (MIT; bản tách tệp Comfy-Org, Apache-2.0) ch
 | `client/public/packs/nhac/ai/boss_late.mp3` | NH-32 Trùm, giai đoạn cuối | `928b15a70bc0e6864671a368978b27f65df8f9b37a608a3a8a32dd80c1281b7e` |
 | `client/public/packs/nhac/ai/limbo.mp3` | NH-33 Hoàng Tuyền | `d816b05754c10a8aa1f24edde8ed7f7a31610c515c248f08806cf02558ff872d` |
 
+### 2h. Tiếng quái, nghề và môi trường do nhóm sinh bằng AI (QUYET_DINH_M3 mục 111)
+
+Dev O sinh bằng Stable Audio 3 Small SFX (Stability AI Community License: dùng thương mại được khi doanh thu dưới 1 triệu USD / năm) chạy trên máy của nhóm. Model, lời nhắc, seed, đoạn cắt: `docs/audio/nguon/<mã>.json`. Chỉnh: cắt lặng, lọc tiếng trầm, đưa về cùng độ to, MP3 64 kbps.
+
+<!-- tieng-ai:dau -->
+
+| Tệp | Mã | SHA-256 |
+|---|---|---|
+| `client/public/packs/tieng/ai/tho_danh.mp3` | AT-301 Thỏ: ra đòn | `712cde84ee80f2680ebe2e575a89c2d2a6600a9dc6344cea3b13c5c469cede3d` |
+| `client/public/packs/tieng/ai/tho_guc.mp3` | AT-302 Thỏ: gục | `be43d404574abe1036dbd31b9825870362a0d7fcb87c426ba6eac3dd7bb47451` |
+| `client/public/packs/tieng/ai/lang_danh.mp3` | AT-303 Sói: ra đòn | `3641a8942869fcf4a6fe44f4607a325573f1c0fd781dbb86c4151566d89372f2` |
+| `client/public/packs/tieng/ai/lang_guc.mp3` | AT-304 Sói: gục | `6230a838eadd4015e758acce6106a2ce86ef13152ccdd4367f53c2af397bd508` |
+| `client/public/packs/tieng/ai/ho_danh.mp3` | AT-305 Hổ: ra đòn | `8f1a1d677f0cbbe583c57d37c0d25aa0d97ba664baecb215a1d4757afe62f602` |
+| `client/public/packs/tieng/ai/ho_guc.mp3` | AT-306 Hổ: gục | `b8bd74068b688fc8e660f68ed3361cba4820a14f8f3d1f469eb378d73d1c2610` |
+| `client/public/packs/tieng/ai/xa_danh.mp3` | AT-307 Rắn: ra đòn | `361d04c6b01454faa3027b3ac14cc75c6572348a5278c79f60dedb359bfe6218` |
+| `client/public/packs/tieng/ai/xa_guc.mp3` | AT-308 Rắn: gục | `42a07da7f2c8088237fd5c4317181ec974bdb81fd881fa650ba1c7fe0bc12f28` |
+| `client/public/packs/tieng/ai/cao_danh.mp3` | AT-309 Cáo: ra đòn | `c5f22cbc226a1cec72c84ad515d41b6ecc87ed0148819be602ca165bac8bc372` |
+| `client/public/packs/tieng/ai/cao_guc.mp3` | AT-310 Cáo: gục | `8ea7462d2d0588b14b9e7afba98755d596d408646fbfe614629f0233dbe4b0bf` |
+| `client/public/packs/tieng/ai/da_danh.mp3` | AT-311 Đá, khôi lỗi: ra đòn | `ee68232a73f2e6378bb99ed20e9630a7b0cde98aaa2d8e2b6f64cb0bc99514da` |
+| `client/public/packs/tieng/ai/da_guc.mp3` | AT-312 Đá, khôi lỗi: gục | `ce643b58e3ab06c5eead0e170fa281365450575a2e8175a1b5e5d0ff70076af7` |
+| `client/public/packs/tieng/ai/coc_danh.mp3` | AT-313 Cóc: ra đòn | `6d24089f017e04147fc6dc24005593f2a583e9f42a29b1902e1c980cf6768fdb` |
+| `client/public/packs/tieng/ai/coc_guc.mp3` | AT-314 Cóc: gục | `b7a238e0b4744653b348a794f7d2fedf28f71351ad601f0772380ceec20f4196` |
+| `client/public/packs/tieng/ai/giao_danh.mp3` | AT-315 Giao long: ra đòn | `141ae73f97f471cd399ea18d35ac05e1cf5bc40347b130865332a9fedbb49918` |
+| `client/public/packs/tieng/ai/giao_guc.mp3` | AT-316 Giao long: gục | `1c4623ee36e7a09c9a40d9bbe3a18820b031cd37eabca77005b5dba8b724dd79` |
+| `client/public/packs/tieng/ai/hon_danh.mp3` | AT-317 Hồn, linh thể: ra đòn | `69e5be651c324f420d264b4d42298a1d5e67824e09fb87700245f8f9700c7d14` |
+| `client/public/packs/tieng/ai/hon_guc.mp3` | AT-318 Hồn, linh thể: gục | `f539b290c9185ba8e6865493b3fca6f83ffd43666d7964531a856dfea67221b4` |
+| `client/public/packs/tieng/ai/thi_danh.mp3` | AT-319 Cương thi: ra đòn | `056541e2ad6fee475c29b6529755cbde2965a306b0f87a76516e1962825366b9` |
+| `client/public/packs/tieng/ai/thi_guc.mp3` | AT-320 Cương thi: gục | `8d17b4f887215d50370bd1f0c88f80162d3c17436de90ea5e0d3a0e754edc72b` |
+| `client/public/packs/tieng/ai/nguoi_danh.mp3` | AT-321 Người, binh lính: ra đòn | `137de7feaec8a6d732fbe73109b7fdfbd2d551dfc554e3fb58cc17ee6e9947ae` |
+| `client/public/packs/tieng/ai/nguoi_guc.mp3` | AT-322 Người, binh lính: gục | `a0d727c33f99f391766ab99c603cd51756f6897a2a057b7cac12538084b67274` |
+| `client/public/packs/tieng/ai/hat_danh.mp3` | AT-323 Hạt (bọ cạp): ra đòn | `2a57e0d3f5225fabe397d7e964abb7e6cae395e6753061ed263b8199449b2f7c` |
+| `client/public/packs/tieng/ai/hat_guc.mp3` | AT-324 Hạt (bọ cạp): gục | `0eae5906329b5fab14e8b0d21d000e934e27c79384e38ee96466c9dba16c80d1` |
+| `client/public/packs/tieng/ai/hung_danh.mp3` | AT-325 Gấu: ra đòn | `4d03e7cd0e7e8a94ecb1c9f987f913e4d105e4a6c5eca762d71912ecc56449f0` |
+| `client/public/packs/tieng/ai/hung_guc.mp3` | AT-326 Gấu: gục | `9ffa4603a0b2ac69534accf30a0741b18e285fa75795b8b607401f59b0b877a2` |
+| `client/public/packs/tieng/ai/vien_danh.mp3` | AT-327 Vượn: ra đòn | `5929725e5801a9055d34c3ede91c3779b6bb52c12a92a66711c82d879610a227` |
+| `client/public/packs/tieng/ai/vien_guc.mp3` | AT-328 Vượn: gục | `10a4f57903a24f569c732e03dfe547f5d0e3471cc7f0153476776d84d66b3c3e` |
+| `client/public/packs/tieng/ai/chim_danh.mp3` | AT-329 Chim: ra đòn | `10c2c62f526815e8673639e495e38c99cf7bd580421909fea3698b24e3b0ca6d` |
+| `client/public/packs/tieng/ai/chim_guc.mp3` | AT-330 Chim: gục | `49f475b17ee1f207a26c4ec3d6576045af989c5d39e6556c3673f8baf58faccc` |
+| `client/public/packs/tieng/ai/lang_gam.mp3` | AT-341 Trùm sói: gầm | `3f41a830cab7f2ed33644affb8016b0397959d666d348ab32898345a8b652d63` |
+| `client/public/packs/tieng/ai/ho_gam.mp3` | AT-342 Trùm hổ: gầm | `cedd4fbae5603a22fc84d189d1efd27b0c1588f356645c0f5b5c0304c59828be` |
+| `client/public/packs/tieng/ai/xa_gam.mp3` | AT-343 Trùm rắn: gầm | `22cf5307e7517153fece8008f61cb8f33596b16267ddb8a93721c8fcfe92be85` |
+| `client/public/packs/tieng/ai/cao_gam.mp3` | AT-344 Trùm cáo: gầm | `46c36dfc28e28634ee052bb24198a35fdf8cea5d7358ef1793759c2d9fb56ae9` |
+| `client/public/packs/tieng/ai/da_gam.mp3` | AT-345 Trùm đá: gầm | `98e6d046c322a9e8702a6fc0d7dd91187a7a8718115bce03bc33afb49096cffb` |
+| `client/public/packs/tieng/ai/giao_gam.mp3` | AT-346 Trùm giao long: gầm | `03c7554118c2667443235879aee79af1473c085f285a000c6de5e10df498fddb` |
+| `client/public/packs/tieng/ai/hon_gam.mp3` | AT-347 Trùm hồn: gầm | `40e00867bb283c89887dd84c282b81cc3013e62a9cb42a19bba4a7dc1890a985` |
+| `client/public/packs/tieng/ai/nguoi_gam.mp3` | AT-348 Trùm người: gầm | `896a751f94d70328e88e6671feef1d4f21c3dc67641e2318b9adce2c3419c43e` |
+| `client/public/packs/tieng/ai/hat_gam.mp3` | AT-349 Trùm hạt (bọ cạp): gầm | `8cf110c3479ded019c6498d1bcf3a660f39cdbcdd8bce2db6c68421c58d37560` |
+| `client/public/packs/tieng/ai/hung_gam.mp3` | AT-350 Trùm gấu: gầm | `587572eb26f49d400dc8a251b9b51b69065eec9c7c0caa04c1d5ae8aefa0d0bd` |
+| `client/public/packs/tieng/ai/vien_gam.mp3` | AT-351 Trùm vượn: gầm | `72a88781ac397b50b97f1e0c78bb8b7c54fe7a87c36afda8d492e6ee472327b4` |
+| `client/public/packs/tieng/ai/chim_gam.mp3` | AT-352 Trùm chim: gầm | `9c7664df02137c560c9988ff27d54030acd9673f0f584f1b0994f617cc471bc5` |
+| `client/public/packs/tieng/ai/dan_xong.mp3` | AT-361 Luyện đan xong | `4bdf00e41551a7b6b23c641487199d15d34e391a78b9a76ad4a606708e2299c9` |
+| `client/public/packs/tieng/ai/phu_xong.mp3` | AT-362 Chế phù xong | `04b67d07fcb7ae86dcdc9ae4a01460166b2eff26c0a021f31924d5dac8e03a00` |
+| `client/public/packs/tieng/ai/lo_no.mp3` | AT-364 Đột phá thất bại, sấm | `79b62a3a173481d3b7af79be1098a363491ffbac8cd367c67a94e18b126df4b5` |
+| `client/public/packs/moi-truong/ai/rung.mp3` | MT-02 Rừng ngày | `066945f0696c4d5e810cf9fc70ed949f6b8d6ae59a2af5cb709e8f4785f5445e` |
+| `client/public/packs/moi-truong/ai/tuyet.mp3` | MT-03 Gió tuyết | `1e01ac7b102442be23d6dbf4aa64253fbb87aece00504cb99c289a72481cd1b1` |
+| `client/public/packs/moi-truong/ai/cat.mp3` | MT-04 Gió cát | `697be4117d5e5466535d4968497a5303e21f27699034335758221c91438594e6` |
+| `client/public/packs/moi-truong/ai/dam.mp3` | MT-05 Đầm lầy | `8085bfb865d98621896866c4d8abb973b23fb1687759179a0ee632e7e38cef6f` |
+| `client/public/packs/moi-truong/ai/u_hon.mp3` | MT-06 Gió u hồn | `6248d6005429dfc9c0e99cbbc2ff5ff9804c979a2e422b9bb797f347b300c0bc` |
+| `client/public/packs/moi-truong/ai/ben.mp3` | MT-07 Bến nước | `c4457a5f00d83a54a6d9d3ebbb087c62e198758fd50301fa9f374235de888cf7` |
+| `client/public/packs/moi-truong/ai/cho.mp3` | MT-08 Phố chợ | `1670537ac39c606de852c6ebe62637597555493e286944dac1fea528ee7aaec3` |
+| `client/public/packs/moi-truong/ai/hang.mp3` | MT-09 Hang động | `f5d9b12e34f164e44647405eda7a8b67c6a4fb5dc28d0c0d8b7722135ea1aab3` |
+| `client/public/packs/moi-truong/ai/nui.mp3` | MT-10 Gió núi | `af9f1fdf42a8cd477d3b3623534ab3745528d9630b6500c6f0f4fccc992b94ca` |
+
+<!-- tieng-ai:cuoi -->
+
 ## 3. Tuyên bố tuân thủ bản quyền
 
 1. **Không sử dụng tài nguyên độc quyền hoặc thương mại chưa cấp phép.**

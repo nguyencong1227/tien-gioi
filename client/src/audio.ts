@@ -3,7 +3,6 @@
 
 import type { SkillDef } from "@tien-gioi/shared";
 import {
-  AMBIENCE,
   MUSIC,
   SAMPLES,
   type AudioFile,
@@ -11,16 +10,11 @@ import {
   type MusicId,
   type SampleId,
 } from "./am-thanh/danh-muc";
-import {
-  COMBAT_HOLD_MS,
-  isCombat,
-  pickAmbience,
-  pickMusic,
-  type AudioScene,
-} from "./am-thanh/chon-nhac";
+import { COMBAT_HOLD_MS, isCombat, pickMusic, type AudioScene } from "./am-thanh/chon-nhac";
 import { LoopPlayer, type LoopEnv } from "./am-thanh/loop-player";
 import { VoiceCap } from "./am-thanh/chong-don";
 import { CastVoices, loadCastLib } from "./am-thanh/tieng-chieu";
+import { WorldSounds, loadWorldData, type MonEvent } from "./am-thanh/tieng-quai";
 import {
   SFX_MAX_S,
   SFX_MIN_GAP_S,
@@ -117,6 +111,12 @@ class SoundEngine {
     later: (fn, ms) => void setTimeout(fn, ms),
     now: () => performance.now(),
   });
+  /** Tiếng quái / trùm / nghề, lớp môi trường */
+  world = new WorldSounds<AudioBuffer>(
+    loadWorldData,
+    (u) => this.fetchBuffer(u),
+    () => performance.now(),
+  );
   private stepIdx = 0;
   private bgmTimer: number | null = null;
   private lastBlipAt = 0;
@@ -333,9 +333,9 @@ class SoundEngine {
           : title
             ? MUSIC.title
             : null));
-    const amb = on && !this.forced && s ? pickAmbience(s) : null;
+    const amb = on && !this.forced && s ? this.world.amb(s) : null;
     this.music.setTrack(want);
-    this.amb.setTrack(amb ? AMBIENCE[amb] : null);
+    this.amb.setTrack(amb);
     this.music.hold(this.muted);
     this.amb.hold(this.muted);
     this.music.tick();
@@ -349,7 +349,10 @@ class SoundEngine {
       this.townGain?.gain.setTargetAtTime(zone === "town" ? 0.22 : 0, now, 0.4);
       this.wildGain?.gain.setTargetAtTime(zone === "wild" ? 0.22 : 0, now, 0.4);
     }
-    if (s && !this.muted && this.sfxVolume > 0) void this.loadSamples();
+    if (s && !this.muted) {
+      this.world.load();
+      if (this.sfxVolume > 0) void this.loadSamples();
+    }
   }
 
   private loadSamples(): Promise<void> {
@@ -359,13 +362,48 @@ class SoundEngine {
   private async fetchSamples() {
     for (const f of Object.values(SAMPLES)) {
       try {
-        const r = await fetch(f.url);
-        if (r.ok && this.ctx)
-          this.buffers.set(f.id, await this.ctx.decodeAudioData(await r.arrayBuffer()));
+        this.buffers.set(f.id, await this.fetchBuffer(f.url));
       } catch {
         // thiếu tệp nào thì tiếng đó dùng bản tổng hợp
       }
     }
+  }
+
+  private async fetchBuffer(url: string): Promise<AudioBuffer> {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return this.ctx!.decodeAudioData(await r.arrayBuffer());
+  }
+
+  /** Quái vào tầm nhìn: tải sẵn tiếng của loài. */
+  prepareMon(kind: string, boss = false) {
+    if (!this.muted && this.sfxVolume > 0 && this.ctx)
+      for (const e of ["danh", "guc", ...(boss ? (["gam"] as const) : [])] as const)
+        this.world.mon(kind, e);
+  }
+
+  /** Quái ra đòn / gục, trùm gầm; `far` 0..1 theo khoảng cách. Trả false khi chưa có tiếng. */
+  mon(kind: unknown, ev: MonEvent, far = 1): boolean {
+    if (typeof kind !== "string" || !this.ready()) return false;
+    const h = this.world.mon(kind, ev);
+    if (!h) return false;
+    const now = this.ctx!.currentTime;
+    // bầy quái cùng cắn: mỗi loại sự kiện tối đa ~7 tiếng / giây
+    if (now - (this.lastSfxAt[ev] ?? -1) < 0.14) return true;
+    const minor = ev !== "gam";
+    if (!this.voices.take(now, h.buf.duration / h.rate, minor)) return true;
+    this.lastSfxAt[ev] = now;
+    if (!minor) this.duck(1.5, 0.5);
+    this.playBuffer(h.buf, far * (minor ? 0.5 : 0.9), h.rate);
+    return true;
+  }
+
+  /** Một tiếng trong `tieng-quai.json` theo id (tiếng nghề...); false khi chưa tải xong. */
+  playWorld(id: string): boolean {
+    const b = this.ready() && this.world.get(id);
+    if (!b) return false;
+    this.playBuffer(b, 0.8);
+    return true;
   }
 
   /** Trang nghe thử: tải các tiếng nếu chưa có rồi phát. */
@@ -384,10 +422,11 @@ class SoundEngine {
     return true;
   }
 
-  private playBuffer(buf: AudioBuffer, volume: number) {
+  private playBuffer(buf: AudioBuffer, volume: number, rate = 1) {
     const src = this.ctx!.createBufferSource();
     const g = this.ctx!.createGain();
     src.buffer = buf;
+    src.playbackRate.value = rate;
     g.gain.value = volume;
     src.connect(g);
     g.connect(this.sfxGain!);
@@ -728,6 +767,7 @@ class SoundEngine {
 
   /** Tiếng đột phá thất bại */
   breakfail() {
+    if (this.playWorld("lo_no")) return;
     if (!this.ready() || !this.ctx || !this.sfxGain) return;
     const now = this.ctx.currentTime;
     this.playPluck(180, now, 0.35, "sawtooth", this.sfxGain, 0.28);
