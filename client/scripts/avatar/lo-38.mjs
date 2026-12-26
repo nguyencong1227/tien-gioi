@@ -1,6 +1,6 @@
 // Lô ngoại hình ba mươi tám (QUYET_DINH_M3 mục 100.4 + 102.4, #2830): kiểu tóc 169-172, mặt 167-170, phụ kiện 151-154, ngoại hình vũ khí 156-159. CHỜ DUYỆT, CHƯA vào gói game.
 // Cùng dạng bảng và bút vẽ với `lo-37.mjs`; món nào người dùng tick thì mới nối vào gói.
-import { benBay, canhDau } from "./ben-mon.mjs";
+import { benBay, canhDau, moRaNgoai } from "./ben-mon.mjs";
 import { RAMP } from "./layers.mjs";
 import { dong } from "./lo-13.mjs";
 import { kieu } from "./lo-14.mjs";
@@ -274,7 +274,7 @@ export const PHU_KIEN_38 = {
     id: "acc_chim_ruoi",
     ve(c) {
       const { S, J, k, phat, cham } = c;
-      // chim nhỏ vừa khoảng trống sau lưng, để mỏ không bị đầu che khi quay sang phải
+      // mỏ luôn quay ra ngoài: nhìn ngang và nhìn chéo, chim ở sau lưng nên quay về phía sau
       const h =
         phat > 0
           ? [
@@ -298,7 +298,7 @@ export const PHU_KIEN_38 = {
               "..kkk......",
             ];
       const x = canhDau(S, J, k, benBay(J, 1), 11);
-      dong(cham, S, h, MAU_PK, x, Math.max(2, J.headAnchor.y - 5 * k), 300);
+      dong(cham, S, moRaNgoai(J, h, x), MAU_PK, x, Math.max(2, J.headAnchor.y - 5 * k), 300);
       return 0;
     },
   },

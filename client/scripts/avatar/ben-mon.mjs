@@ -18,3 +18,6 @@ export const canhDau = (S, J, k, s, w) => {
   const lan = S.headR * 0.6 + w / 2 - Math.abs(X(s) + w / 2 - hx);
   return neSauDau(S, J, X(J.anim === "cast_sweep_cao" && lan > 6 ? -s : s), w);
 };
+/** Lưới `h` của con chim cạnh đầu (vẽ mỏ ở bên phải), đặt ở cột `x`: đứng bên trái đầu thì lật lại, để mỏ luôn quay ra ngoài, không khuất sau đầu và tóc. */
+export const moRaNgoai = (J, h, x) =>
+  x + h[0].length / 2 < J.headAnchor.x ? h.map((r) => [...r].reverse().join("")) : h;
