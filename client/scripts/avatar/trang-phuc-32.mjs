@@ -133,8 +133,8 @@ export const MU_TP32 = {
       khoi(-2, -0.8, (t) => R * 1.16 * Math.sqrt(1 - (1 - t) ** 2 * 0.8), MAIN, 50, 5, {
         sac: (u) => (Math.abs(Math.abs(u) - 0.45) < 0.09 ? 3 : u > 0.45 ? 2 : u < -0.45 ? 0 : 1),
       });
-      khoi(-2.16, -2, () => 1.6, SUB, 51, 6);
-      // nút đỉnh ở 40x52 chỉ cao hai hàng, viền nuốt hết màu: chấm lại hai điểm sáng ở hàng dưới
+      khoi(R < 7 ? -2.3 : -2.16, -2, () => 1.6, SUB, 51, 6);
+      // nút đỉnh ở 40x52 quá thấp, viền nuốt hết màu: cao thêm một hàng và chấm lại hai điểm sáng dưới viền đỉnh
       if (R < 7) for (const i of [-1, 0]) nho.push([Math.round(cx) + i, Y(-2), SUB, i + 1]);
       const y = Y(-1.3);
       if (sau) {
@@ -144,8 +144,8 @@ export const MU_TP32 = {
         return;
       }
       if (ngang) {
-        khoi(-0.96, -0.74, () => R * 0.86, SUB, 52, 7, { lech: () => R * 0.66 });
-        // chót lưỡi trai: giữ màu ở hàng giữa, không để toàn sắc viền
+        khoi(R < 7 ? -1.1 : -0.96, -0.74, () => R * 0.86, SUB, 52, 7, { lech: () => R * 0.66 });
+        // lưỡi trai ở 40x52 dày ba hàng: chót giữ màu ở hàng giữa mà vẫn đủ viền trên, dưới
         if (R < 7)
           for (const i of [2, 3]) nho.push([Math.floor(cx + R * 1.52) - i + 1, Y(-0.85), SUB, 1]);
       }

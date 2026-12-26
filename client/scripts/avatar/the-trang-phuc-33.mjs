@@ -16,7 +16,7 @@ import {
   OUTFITS_TP33_MAU,
 } from "./trang-phuc-33.mjs";
 
-export const TP33_NGAY = "2026-12-26";
+export const TP33_NGAY = "2026-12-27";
 const NEN = 0x6f8f5a;
 const repo = (rel) => fileURLToPath(new URL(`../../../${rel}`, import.meta.url));
 const CHO = { nam: "nam", nu: "nữ", chung: "nam và nữ" };

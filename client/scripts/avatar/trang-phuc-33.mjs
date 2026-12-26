@@ -173,7 +173,7 @@ export const MU_TP33 = {
         R * r * Math.sqrt(Math.max(0.2, 1 - (1 - Math.min(1, t * 1.6)) ** 2));
       khoi(-1.86, -0.74, tron(0.56), MAIN, 50, 5, { lech: () => -R * 0.84 });
       khoi(-1.7, -0.74, tron(0.52), MAIN, 51, 5, { lech: () => R * 0.88 });
-      khoi(-2.4, -0.8, tron(0.68), MAIN, 52, 6, { lech: () => -R * 0.02 });
+      khoi(-2.4, -0.74, tron(0.68), MAIN, 52, 6, { lech: () => -R * 0.02 });
       if (sau) return;
       const c = Math.round(cx + (ngang ? R * 0.4 : 0));
       dongNho(
@@ -204,20 +204,20 @@ export const CHOANG_TP33 = {
     khoet: () => 0,
     ve: tranh(
       [
-        "...s..ss.SS.S...",
-        ".s.ssssssSSSS.S.",
-        ".sssssssssSSSSS.",
-        "ssssgggggGGSSSSS",
-        ".sssggggggGGSSS.",
-        "sssgkkgggkkGSSSS",
-        ".ssgkwgggkwGSSS.",
-        "ssssggwwwwGGSSSS",
-        ".sssgwwkkwwGSSS.",
-        "ssssggwkkwGGSSSS",
-        ".sssswwwwWWSSSS.",
-        "..ssssskkSSSSS..",
-        "...ssssssSSSS...",
-        ".....s.sS.S.....",
+        "...s..ss.SD.D...",
+        ".s.sssssssSSD.D.",
+        ".ssssssssssSSDD.",
+        "ssssgggggGGsSSDD",
+        ".sssggggggGGSDD.",
+        "sssgkkgggkkGSSDD",
+        ".ssgkwgggkwGSDD.",
+        "ssssggwwwwGGSSDD",
+        ".sssgwwkkwwGSDD.",
+        "ssssggwkkwGGSSDD",
+        ".sssswwwwWWSSDD.",
+        "..ssssskksSSDD..",
+        "...ssssssSSDD...",
+        ".....s.sD.D.....",
       ],
       8,
       (_y0, _cao, day) => day - 15,
@@ -235,20 +235,20 @@ export const CHOANG_TP33 = {
     khoet: () => 0,
     ve: tranh(
       [
-        "...s........S...",
-        "...sss....SSS...",
-        "...sssssSSSSS...",
-        "..swwwwsSwwwwS..",
-        "..swkkwsSwkkwS..",
-        "..swkkwggwkkwS..",
-        "..sswwwgGwwwSS..",
-        "..ssssssSSSSSS..",
-        ".sssDsDsDsDSSSS.",
-        ".ssssDsDsDSSSSS.",
-        ".sssDsDsDsDSSSS.",
-        "..sssssSSSSSSS..",
+        "...s........s...",
+        "...sss....sss...",
+        "...ssssssssss...",
+        "..swwwwsswwwwD..",
+        "..swkkwsswkkwD..",
+        "..swkkwggwkkwD..",
+        "..sswwwgGwwwsD..",
+        "..ssssssssssDD..",
+        ".ssDsDsDsDsssDD.",
+        ".DssDsDsDssssDD.",
+        ".ssDsDsDsDsssDD.",
+        "..DssssssssSDD..",
         "bbbggbbbbbbggbbb",
-        ".....sssSSS.....",
+        ".....sssDDD.....",
       ],
       8,
       (_y0, _cao, day) => day - 15,

@@ -129,9 +129,9 @@ export const CHEO_MU = {
   100: { p: { 52: "doi" }, nho: (x, y, r, { sau }) => (y < 6 ? "giu" : sau ? -0.3 : 0.4) },
   101: { nho: (x, y, r, { sau }) => (sau ? -0.2 : 0.2) },
   102: { nho: (x, y, r, { sau }) => (r === RAMP.SUB ? "giu" : sau ? -0.2 : 0.2) },
-  103: { nho: (x, y, r, { sau }) => (sau ? "giu" : 0.35) },
+  103: { p: { 53: "co" }, nho: (x, y, r, { sau }) => (sau ? "giu" : 0.35) },
   104: { nho: (x, y, r, { sau }) => (sau ? -0.2 : 0.2) },
-  105: { nho: (x, y, r, { sau }) => (sau ? "giu" : 0.3) },
+  105: { p: { 50: 0.15 }, nho: (x, y, r, { sau }) => (sau ? "giu" : 0.3) },
 };
 
 /** Lớp ghi riêng từng bộ phận, để phần bị che vẫn còn nguyên khi dời. */

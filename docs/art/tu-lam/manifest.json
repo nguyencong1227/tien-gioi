@@ -42370,7 +42370,7 @@
           "chu": "T",
           "ten": "tự làm v1",
           "anh": "MU-101/T.png",
-          "chu_thich": "chuông đồng úp đầu, gân dọc, quai và núm gõ đỏ, miệng loe. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "chu_thich": "chuông đồng úp đầu, đai ngang, quai và núm gõ đỏ, miệng loe. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
           "co_goc": [40, 52],
           "so_khung": 22,
           "ngay": "2026-12-26"
@@ -42659,6 +42659,141 @@
           "co_goc": [40, 52],
           "so_khung": 17,
           "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-147": {
+      "doi_tuong": "Y phục: Tiểu tượng bào (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-147/T.png",
+          "chu_thich": "voi con nhìn thẳng, tai rộng, vòi cuộn, ngà trắng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "YP-148": {
+      "doi_tuong": "Y phục: Câu hoả bào (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-148/T.png",
+          "chu_thich": "lửa trại ruột vàng, hai khúc củi gác chéo. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "YP-149": {
+      "doi_tuong": "Y phục: Điểu lung quần (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-149/T.png",
+          "chu_thich": "lồng chim vàng mái vòm, chim xanh đậu bên trong. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "YP-150": {
+      "doi_tuong": "Y phục: Thích vị bào (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-150/T.png",
+          "chu_thich": "nhím con lưng gai nâu, mặt bụng trắng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "MU-103": {
+      "doi_tuong": "Mũ: Tiểu ốc mạo (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-103/T.png",
+          "chu_thich": "nhà nhỏ mái ngói đỏ, ống khói, cửa sổ vàng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "MU-104": {
+      "doi_tuong": "Mũ: Dương thông mạo (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-104/T.png",
+          "chu_thich": "củ hành tím sọc dọc, mầm lá xanh. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "MU-105": {
+      "doi_tuong": "Mũ: Vân đoá mạo (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-105/T.png",
+          "chu_thich": "đám mây ba cụm có mặt cười, má hồng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "AC-67": {
+      "doi_tuong": "Áo choàng: Hùng sư phi phong (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-67/T.png",
+          "chu_thich": "đầu sư tử mặt vàng, bờm nâu lởm chởm. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "AC-68": {
+      "doi_tuong": "Áo choàng: Dạ hào phi phong (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-68/T.png",
+          "chu_thich": "cú mèo tím đậu cành, mắt tròn viền trắng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
         }
       ]
     }

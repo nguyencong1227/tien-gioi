@@ -315,7 +315,7 @@ describe("mũ 100-102", () => {
       // 100: chỏm chia múi, nút đỉnh màu phụ; nhìn trước có huy hiệu vàng và lưỡi trai, nhìn ngang lưỡi chìa về phía mặt
       const lt = mu(S, "100", d);
       const [chom, luoi, huy] = ["MAIN", "SUB", "GOLD"].map((r) => cua(lt, r));
-      expect(chom!.length, `${d}: chỏm`).toBeGreaterThanOrEqual(d === "right" ? 60 : 52);
+      expect(chom!.length, `${d}: chỏm`).toBeGreaterThanOrEqual(d === "right" ? 54 : 52);
       const trongC = chom!.filter(
         (q) =>
           q[1] > cao(chom!) + 1 && q[1] < day(chom!) && Math.abs(q[0] + 0.5 - T.ox) < S.headR * 0.8,
@@ -323,16 +323,21 @@ describe("mũ 100-102", () => {
       expect(
         trongC.filter((q) => q[2] === dai("MAIN")[3]).length,
         `${d}: múi`,
-      ).toBeGreaterThanOrEqual(d === "right" ? 11 : 12);
+      ).toBeGreaterThanOrEqual(d === "right" ? 10 : 12);
       expect(
         luoi!.filter((q) => q[1] <= cao(lt) + 1).length,
         `${d}: nút đỉnh`,
-      ).toBeGreaterThanOrEqual(d === "right" ? 3 : 4);
+      ).toBeGreaterThanOrEqual(d === "right" ? 6 : 8);
       expect(huy!.length, `${d}: huy hiệu`).toBeGreaterThanOrEqual(d === "right" ? 8 : 1);
+      const sang = luoi!.filter((q) => q[2] !== dai("SUB")[3]);
+      expect(
+        sang.filter((q) => q[1] <= cao(lt) + 1).length,
+        `${d}: nút đỉnh lộ màu`,
+      ).toBeGreaterThanOrEqual(2);
       const vanh = luoi!.filter((q) => q[1] >= day(chom!) - 1);
       if (!truoc) expect(huy!.length, `${d}: sau lưng chỉ có khoá`).toBe(1);
       if (truoc) {
-        expect(vanh.length, `${d}: lưỡi trai`).toBeGreaterThanOrEqual(d === "right" ? 22 : 26);
+        expect(vanh.length, `${d}: lưỡi trai`).toBeGreaterThanOrEqual(d === "right" ? 24 : 26);
         expect(tb(vanh), `${d}: lưỡi dưới huy hiệu`).toBeGreaterThan(day(huy!));
       }
       if (d === "right")
@@ -340,35 +345,33 @@ describe("mũ 100-102", () => {
           Math.max(...vanh.map((q) => q[0])) - Math.max(...chom!.map((q) => q[0])),
           "lưỡi chìa trước",
         ).toBeGreaterThanOrEqual(2);
+      if (d === "right" && S.headR < 7)
+        expect(Math.max(...sang.map((q) => q[0])), "chót lưỡi lộ màu").toBe(
+          Math.max(...vanh.map((q) => q[0])) - 1,
+        );
       if (d === "right")
         expect(Math.min(...vanh.map((q) => q[0])), "sau gáy không có lưỡi").toBeGreaterThan(
           T.ox - S.headR * 0.6,
         );
-      // 101: quai màu phụ trên cùng, thân có gân dọc sẫm, miệng loe sáng rộng nhất, núm gõ giữa thân
+      // 101: quai màu phụ trên cùng, vai có một đai ngang sẫm hơn một bậc, miệng loe sáng rộng nhất, núm gõ to giữa thân
       const ch = mu(S, "101", d);
       const [than, phu] = [cua(ch, "MAIN"), cua(ch, "SUB")];
-      expect(than.length, `${d}: thân chuông`).toBeGreaterThanOrEqual(d === "right" ? 86 : 90);
+      expect(than.length, `${d}: thân chuông`).toBeGreaterThanOrEqual(d === "right" ? 75 : 76);
       const quai = phu.filter((q) => q[1] < cao(than) + 1);
       expect(quai.length, `${d}: quai`).toBeGreaterThanOrEqual(d === "right" ? 15 : 8);
       expect(cao(quai), `${d}: quai trên cùng`).toBe(cao(ch));
-      const num = phu.filter((q) => q[1] > cao(than) + 2);
-      expect(num.length, `${d}: núm gõ`).toBe(4);
+      const num = phu.filter((q) => q[1] > cao(than) + 1);
+      expect(num.length, `${d}: núm gõ`).toBe(8);
       expect(cua(ch, "WHITE").length, `${d}: vệt sáng`).toBe(2);
-      const yNum = cao(num);
-      for (const h of [-1, 1])
-        expect(
-          than.some(
-            (q) =>
-              q[1] === yNum &&
-              (q[0] + 0.5 - T.ox) * h > 1 &&
-              (q[0] + 0.5 - T.ox) * h < S.headR * 0.8 &&
-              q[2] === dai("MAIN")[3],
-          ),
-          `${d}: gân ${h}`,
-        ).toBe(true);
+      const dai_ = [...new Set(than.map((q) => q[1]))].filter((y) => {
+        const h = hangX(than, y).filter((q) => Math.abs(q[0] + 0.5 - T.ox) < S.headR * 0.4);
+        return h.length >= 4 && h.every((q) => q[2] === dai("MAIN")[2]);
+      });
+      expect(dai_.length, `${d}: đai ngang`).toBeGreaterThanOrEqual(1);
+      expect(Math.max(...dai_), `${d}: đai trên núm`).toBeLessThan(cao(num));
       const sangM = than.filter((q) => q[1] >= day(than) - 2 && q[2] === dai("MAIN")[0]);
-      expect(sangM.length, `${d}: miệng sáng`).toBeGreaterThanOrEqual(d === "right" ? 13 : 14);
-      expect(rong(hangX(than, day(than) - 1)), `${d}: miệng loe`).toBeGreaterThan(
+      expect(sangM.length, `${d}: miệng sáng`).toBeGreaterThanOrEqual(d === "right" ? 13 : 12);
+      expect(rong(hangX(than, day(than))), `${d}: miệng loe`).toBeGreaterThan(
         rong(hangX(than, cao(than) + 3)),
       );
       // 102: quả tròn phình giữa, cuống sẫm trên cùng, lá màu phụ có viền ở một bên cuống, vệt sáng bên kia
