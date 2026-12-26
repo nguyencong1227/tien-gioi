@@ -230,7 +230,11 @@ export const NEGATIVE_PROMPT =
 
 /** Riêng FLUX.3 Klein (QUYET_DINH_M3 mục 109): neo phong cách thêm và cụm từ được phép dù chứa từ cấm của SDXL. */
 export const FLUX_STYLE_ANCHORS = ["pixel art"];
-export const FLUX_ALLOWED_PHRASES = ["ancient chinese fantasy setting", "calligraphy brush"];
+export const FLUX_ALLOWED_PHRASES = [
+  "ancient chinese fantasy setting",
+  "calligraphy brush",
+  "cultivation fantasy game",
+];
 
 /** Chuẩn hoá để so khớp: chữ thường, gộp khoảng trắng. */
 const norm = (s) => String(s).toLowerCase().replace(/\s+/g, " ").trim();
@@ -301,7 +305,7 @@ function buildPrompt(subject, mood) {
 
 /**
  * Lô 1: THẺ BẢN ĐỒ (mỗi bản đồ một ảnh minh hoạ, tỉ lệ 3:2). Thô 1216x832 (cỡ gốc gần 3:2 nhất của SDXL, tỉ lệ 1,46: B cắt nhẹ), cuối 624x416 (đúng 3:2) WebP <= 40 KB.
- * Ngân sách: `login_bg.webp` 72 KB + 5 x 40 KB = 272 KB <= trần 300 KB (`client/perf-budget.json` `static.aiAssets.totalKb`).
+ * Ngân sách: `login_bg.webp` 114 KB + 5 thẻ 28-39 KB = 291 KB <= trần 300 KB (`client/perf-budget.json` `static.aiAssets.totalKb`).
  * `seeds`: ba hạt giống mỗi bản đồ để B chọn một; tên tệp thô `<id>_raw_<n>_00001_.png`.
  */
 export const MAP_CARD_BATCH = {

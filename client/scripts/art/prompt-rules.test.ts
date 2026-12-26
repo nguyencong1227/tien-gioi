@@ -35,7 +35,11 @@ describe("promptViolations: luật từ khoá cấm / bắt buộc", () => {
     const j = JSON.parse(
       fs.readFileSync(path.join(REPO, "docs/art/nguon/login_bg.json"), "utf8"),
     ) as { prompt: string; negativePrompt: string };
-    expect(promptViolations(j.prompt, j.negativePrompt)).toEqual([]);
+    expect(promptViolations(j.prompt, j.negativePrompt, "flux")).toEqual([]);
+    // Chỉ cụm "cultivation fantasy game" được phép; "game" đứng chỗ khác vẫn bị bắt
+    expect(promptViolations(`${j.prompt} Like a mobile game.`, "", "flux").join()).toContain(
+      "game",
+    );
   });
 
   it("MỌI từ cấm bị bắt khi đứng riêng trong một mệnh đề (đối chứng: không từ nào bị bỏ sót vì lỗi so khớp)", () => {
@@ -202,13 +206,16 @@ describe("lô 1 (thẻ bản đồ) và tài liệu khớp mã", () => {
     expect(raw.w % 64).toBe(0);
     expect(raw.h % 64).toBe(0);
     expect(final.w).toBeLessThan(raw.w);
-    // login_bg thật + 5 thẻ ở trần của chúng <= tổng; mỗi thẻ <= trần mỗi ảnh
-    const loginKb =
-      fs.statSync(path.join(REPO, "client/public/assets/ai/login_bg.webp")).size / 1024;
+    // Cỡ THẬT của login_bg + 5 thẻ <= tổng; mỗi thẻ <= trần của lô, trần của lô <= trần mỗi ảnh
+    const kb = (id: string) =>
+      fs.statSync(path.join(REPO, `client/public/assets/ai/${id}.webp`)).size / 1024;
     expect(final.maxKb).toBeLessThanOrEqual(budget.static.aiAssets.maxFileKb);
-    expect(loginKb + items.length * final.maxKb).toBeLessThanOrEqual(
-      budget.static.aiAssets.totalKb,
-    );
+    let total = kb("login_bg");
+    for (const it of items as Array<{ id: string }>) {
+      expect(kb(it.id), it.id).toBeLessThanOrEqual(final.maxKb);
+      total += kb(it.id);
+    }
+    expect(total).toBeLessThanOrEqual(budget.static.aiAssets.totalKb);
   });
 
   it("tài liệu liệt kê ĐỦ: mọi màu, mọi từ cấm, mọi từ bắt buộc, prompt âm, prompt + hạt giống của từng thẻ", () => {

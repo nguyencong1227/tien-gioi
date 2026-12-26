@@ -1,64 +1,62 @@
 {
   "asset": "client/public/assets/ai/the_han_van.webp",
-  "finalSha256": "7d05a48abac0ee326e6354870b0df97edaaea709dd445e0897a3a7e2b810f398",
-  "rawSha256": "53b991044f05c4e098b7f2eb22c2c2d52c05e45be99c6d282ce547c3d4207b54",
-  "rawFile": "/mnt/data/comfyui/output/chosen/the_han_van_raw_1_00001_.png (ngoài repo; ảnh thô được chọn nằm ở thư mục chosen/ của /mnt/data, repo chỉ giữ băm)",
+  "finalSha256": "3af43375e2ea610abb4f0d3cf99b5ec8cdb4e615143af40cea4c64792181ff07",
+  "rawSha256": "803417dffb1d34d7ba9416dff738aaa6667080d1e4d1acfe05a12faa968ea3a0",
+  "rawFile": "/mnt/data/comfyui/ComfyUI/output/nen-the_han_van-11_00001_.png (ngoài repo; repo chỉ giữ băm)",
   "model": {
-    "name": "sd_xl_base_1.0.safetensors",
-    "sha256": "31e35c80fc4829d14f90153f4c74cd59c90b779f6afe05a74cd6120b893f7e5b"
+    "name": "flux3-image-klein-int8-convrot.safetensors",
+    "sha256": "847d8933548afd93df4af2cac2498e70891bf28d9dae06d695f536992e168fe2",
+    "license": "FLUX Kommunity License"
   },
   "lora": [],
   "comfyui": {
-    "comfyui": "0.43.2",
-    "python": "3.12.16",
-    "pytorch": "2.14.1+cu130",
-    "driver": "615.71.09",
+    "comfyui": "0.48.2",
     "gpu": "NVIDIA GeForce RTX 5060 8 GB"
   },
   "workflow": {
-    "path": "scripts/art/gen-raw-lo1.mjs",
-    "sha256": "5856141854947969dcd275dc3bd9f72c949e1cc168ea1e790cb00daed3bb4a6e",
-    "note": "Script được dựng lại ngày 17/11 sau khi sinh ảnh, cùng tham số: tệp đã chạy thật là gen-batch1-map-cards.mjs (ngoài repo); Dev C so bằng máy prompt, hạt giống và prompt âm của hai bên trùng từng ký tự (MAP_CARD_BATCH / NEGATIVE_PROMPT ở client/scripts/art/prompt-rules.mjs), KHÔNG trùng từng byte. rawSha256 là bằng chứng ảnh thô; băm script này chỉ chứng tỏ tham số.",
+    "path": "~/TT/ops/chan-dung/tao-nen.py",
+    "sha256": "09beaa83c9434e7300e8221b05db0b9c44aac3fe0473f4202a32664133a53388",
+    "note": "Script gửi đồ thị ComfyUI, nằm ngoài repo ở máy chủ của nhóm (điều phối chạy ngày 26/12/2026).",
     "params": {
-      "sampler": "euler",
-      "scheduler": "normal",
-      "steps": 25,
-      "cfg": 7,
+      "sampler": "er_sde",
+      "scheduler": "simple",
+      "steps": 16,
+      "cfg": 1,
       "denoise": 1,
       "width": 1216,
       "height": 832
     }
   },
-  "prompt": "icy highland with drifting snow, frozen lake and sheer ice cliffs under a pale dawn, thin clouds on the ridges, pale ice blue and white haze, cold silver light, painterly soft ink wash and gouache landscape, muted colors, misty depth, wide panoramic composition, eastern mountain cultivation fantasy, no people, no text",
-  "negativePrompt": "text, letters, words, calligraphy, watermark, signature, logo, cjk, chinese characters, frame, border, blurry, lowres, distorted, modern, futuristic, photorealistic, human face, western fantasy, anime, 3d render",
-  "seed": 2026111751,
+  "prompt": "Painterly soft ink wash and gouache landscape illustration for an eastern mountain cultivation fantasy game, rich atmospheric depth, luminous mist, refined brushwork, harmonious muted colours, highly detailed, cinematic composition. High snowy mountains above cold clouds, a stone stairway leading to a lonely wooden pass gate with prayer flags, snow-laden pines, drifting snow, pale blue and silver light with a soft pink dawn. No people, no text, no letters, no frame.",
+  "negativePrompt": "",
+  "seed": 11,
   "postProcess": [
     {
       "script": "client/scripts/art/hau-ky-webp.py",
       "params": {
-        "crop": [38, 18, 1140, 760],
+        "crop": [50, 0, 1110, 740],
         "size": [624, 416],
-        "quality": 86,
+        "quality": 68,
         "method": 6
       },
       "result": {
         "width": 624,
         "height": 416,
-        "bytes": 23288,
+        "bytes": 39798,
         "chunks": ["VP8 "],
         "pillow": "10.2.0",
         "libwebp": "1.3.2"
       },
-      "note": "Cắt 38,18,1140,760 (bỏ viền giấy và mép ảnh, đúng 3:2) rồi đổi cỡ 624x416 (Lanczos) và mã hoá WebP sạch (không EXIF / XMP / ICC). Tất định: cùng ảnh thô + tham số + Pillow / libwebp cho cùng finalSha256."
+      "note": "Cắt 50,0,1110,740 (đúng 3:2, bỏ mép giấy trắng ở góc dưới) rồi đổi cỡ 624x416 (Lanczos) và mã hoá WebP sạch."
     }
   ],
   "reviewed": {
-    "by": "Dev B (Claude Code, chạy đêm)",
-    "date": "2026-11-17",
+    "by": "Dev N (Claude Code, chạy đêm)",
+    "date": "2026-12-26",
     "noText": true,
     "noOtherGameLikeness": true,
-    "note": "Xem cả 15 ảnh thô của lô 1 (ba hạt giống mỗi bản đồ), ảnh cuối ở cỡ thật và bốn góc phóng 200 %: không chữ, không ký tự giả, không chữ ký, không logo, không người. băng nguyên có đỉnh băng nhọn và hồ đóng băng; chọn số 1; loại số 2 vì có nét giống chữ ký ở góc dưới trái."
+    "note": "Hình do điều phối chọn, người dùng đã duyệt (QUYET_DINH_M3 mục 109). Dev N xem cả ảnh ở cỡ dùng thật và phóng các chỗ nghi có chữ: không thấy chữ, ký tự giả, chữ ký hay người trong ảnh cuối."
   },
-  "date": "2026-11-17",
+  "date": "2026-12-26",
   "use": "Thẻ minh hoạ bản đồ `han_van` ở màn chuyển cảnh qua cổng (client/src/map-card.ts, MAP_CARDS)"
 }
