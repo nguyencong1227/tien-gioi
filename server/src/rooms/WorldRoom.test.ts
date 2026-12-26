@@ -79,6 +79,7 @@ import type { WorldState } from "../schema";
 
 const dataDir = mkdtempSync(path.join(tmpdir(), "tien-gioi-test-"));
 import { listenWithRetry } from "../test-port";
+import { choHoang } from "../test-wild";
 
 // cổng do hệ điều hành cấp ở beforeAll (`listenWithRetry`): tự động thử lại nếu gặp EADDRINUSE giữa các tệp chạy song song
 let PORT = 0;
@@ -460,16 +461,7 @@ describe("rớt mạng và nối lại (#116)", () => {
     const map = sr.world.map;
     const p = serverState(a.room).players.get(sid)!;
     // Ra khỏi trấn tới chỗ đi được, đặt Hắc Hổ sát bên (đánh ~42 mỗi 1.3 s, người chơi mới 100 khí huyết)
-    for (let k = 0; k < 40; k++) {
-      const ang = (k / 40) * Math.PI * 2;
-      const x = map.townPx.x + Math.cos(ang) * (map.townPx.r + 400);
-      const y = map.townPx.y + Math.sin(ang) * (map.townPx.r + 400);
-      if (!map.circleBlocked(x, y, 16) && !map.circleBlocked(x + 30, y, 16)) {
-        p.x = x;
-        p.y = y;
-        break;
-      }
-    }
+    Object.assign(p, choHoang(map, 48));
     const hoId = [...serverState(a.room).monsters].find(([, m]) => m.kind === "ho")![0];
     const ho = serverState(a.room).monsters.get(hoId)!;
     ho.x = p.x + 30;
@@ -741,8 +733,7 @@ describe("chiến đấu và tu luyện", () => {
     const st = serverState(room);
     const p = st.players.get(room.sessionId)!;
     // Đưa người chơi ra ngoài trấn, đặt Hôi Lang sát bên
-    p.x = TOWN_PX.x + TOWN_PX.r + 300;
-    p.y = TOWN_PX.y;
+    Object.assign(p, choHoang((serverRoom(room) as any).world.map, 48));
     p.exp = 30;
     p.hp = 1;
     for (const m of st.monsters.values()) {
