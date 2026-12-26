@@ -44,5 +44,9 @@ Chọn bản và điểm cắt: `node client/scripts/am-thanh/cat-nhac.mjs NH-11
 | NH-32 | Trùm, giai đoạn sau | 140, vũ | same instruments as the first stage, faster drums, full strings, suona calls, desperate climax |
 | NH-33 | Hoàng Tuyền, luân hồi | 50, vũ | solo xiao, faint water, very slow bells, ferry across the river of forgetting, grief turning to peace |
 | NH-34 | Đột phá, lôi kiếp | 110, chủy | rolling drums, rising strings and guzheng glissandi, thunder like percussion, heaven tests the cultivator, triumphant end |
+| NH-35 | Thanh Lộ Trạm (Hắc Phong Cốc) | 78, cung | soft dizi, plucked liuqin, light wooden clappers, small waystation sheltered from the wind, warm lantern light, weary travellers resting |
+| NH-36 | Vọng Sương Trạm (Âm Sương Trạch) | 66, vũ | mellow xiao, gentle guzheng, small bronze wind chimes, stilt house refuge above the marsh, morning dew, quiet comfort |
+| NH-37 | Hàn Vân Trạm (Hàn Vân Lĩnh) | 72, thương | warm erhu, soft yangqin, muffled hand drum, mountain inn by the fire while snow falls outside, cosy and nostalgic |
+| NH-38 | Tuyết Đao Quan (Lang Hoang) | 86, chủy | steady frame drums, low suona far away, plucked sanxian, frontier fortress at dusk, banners in the wind, steadfast soldiers |
 
-NH-31 và NH-32 phải cùng điệu và cùng bộ nhạc cụ để nối chéo lúc trùm đổi giai đoạn. Khi đưa từng bản vào game: thêm dòng ở `danh-muc.ts`, mở rộng `pickMusic` theo `mapId`, bổ sung `DANH_MUC.md`.
+NH-31 và NH-32 phải cùng điệu và cùng bộ nhạc cụ để nối chéo lúc trùm đổi giai đoạn. NH-35 trở đi là nhạc riêng của các trạm ngoài Lạc Hà, thêm dần vài bản mỗi đợt; trạm chưa có bản thì dùng NH-01. Khi đưa từng bản vào game: thêm dòng ở `danh-muc.ts`, mở rộng `pickMusic` theo `mapId`, bổ sung `DANH_MUC.md`.
