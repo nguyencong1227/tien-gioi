@@ -231,6 +231,10 @@ Dev O sinh bằng ACE-Step 1.5 (MIT; bản tách tệp Comfy-Org, Apache-2.0) ch
 | `client/public/packs/nhac/ai/town_am_suong.mp3` | NH-36 Vọng Sương Trạm | `c658d3ce99f121055885243213d5a0f91f60804b56ec89bf3534fe55be932a1d` |
 | `client/public/packs/nhac/ai/town_han_van.mp3` | NH-37 Hàn Vân Trạm | `47bf43df7116b9b0ba90907c2ac7f0e7defcbf86fb228c50f71b0da3f192e9fe` |
 | `client/public/packs/nhac/ai/town_lang_hoang.mp3` | NH-38 Tuyết Đao Quan | `1f661e266be5e30daaac1b1aad55f4a7950f2b3aea1e6f30cc8a447399e22244` |
+| `client/public/packs/nhac/ai/town_uy_van.mp3` | NH-39 Uy Vân Kinh, trạm | `9fe97c457691ca5a9480cbdbfffd30105f0651b8f2126f850b08e11bc882b3b8` |
+| `client/public/packs/nhac/ai/town_trieu_khu.mp3` | NH-40 Bến Vong Xuyên | `3fe49458cc306aebe3a3e2a6cd33518a6aec90710d19163fa94aac0275334b42` |
+| `client/public/packs/nhac/ai/town_u_hon_dien.mp3` | NH-41 Vọng Quan | `64e0d82759a9bce49954b3d3edc105ebf160ffdead6f3e535432b65ccd46bdaa` |
+| `client/public/packs/nhac/ai/town_kiem_trach.mp3` | NH-42 Tiểu Phong Quan | `4ac65f83333e7fcd6c1c562fa2b464399d52f6624b785c942285012927eefadb` |
 
 ### 2h. Tiếng quái, nghề và môi trường do nhóm sinh bằng AI (QUYET_DINH_M3 mục 111)
 
