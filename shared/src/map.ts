@@ -1511,7 +1511,13 @@ export function adoptTiledMaps(sources: Readonly<Record<string, unknown>>): stri
     if (idx < 0) throw new Error(`adoptTiledMaps: '${id}' không phải bản đồ thường`);
     const file = mapDefFromTiled(src, TILE);
     if (file.id !== id) throw new Error(`adoptTiledMaps: tệp của '${id}' khai id '${file.id}'`);
-    // vật đặt tay khai ở sổ đăng ký, tệp Tiled không có; vùng trấn và tường (mục 114) thì chỉ tệp có
+    // vùng trấn và tường (mục 114) chỉ khai ở tệp: khai ở sổ thì báo ngay, đừng bỏ lặng lẽ (nhà vẽ ra mà đi xuyên được)
+    const goc = PROCEDURAL_MAPS.find((d) => d.id === id);
+    if (goc?.town.zone || goc?.walls)
+      throw new Error(
+        `adoptTiledMaps: '${id}' khai town.zone / walls ở sổ đăng ký; khai trong tệp Tiled`,
+      );
+    // vật đặt tay khai ở sổ đăng ký, tệp Tiled không có
     const { props } = worldDefs[idx]!;
     const def = { ...file, ...(props ? { props } : {}) };
     worldDefs[idx] = def;

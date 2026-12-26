@@ -1,6 +1,15 @@
 // Khu dân cư trong tệp Tiled (mục 114, #3175): thuộc tính bản đồ `townZone` và `walls`.
 import { describe, expect, it } from "vitest";
-import { GameMap, MAPS, T, TILE, adoptTiledMaps, getMap, type MapDef } from "./map";
+import {
+  GameMap,
+  MAPS,
+  PROCEDURAL_MAPS,
+  T,
+  TILE,
+  adoptTiledMaps,
+  getMap,
+  type MapDef,
+} from "./map";
 import { bakeTiledMap } from "./tiled-bake";
 import { mapDefFromTiled, tiledViolations, type TiledMap } from "./tiled";
 
@@ -92,5 +101,17 @@ describe("khu dân cư trong tệp Tiled", () => {
     }
     expect(getMap(id)!.def.town.zone).toBeUndefined();
     expect(getMap(id)!.def.walls).toBeUndefined();
+  });
+
+  it("khai vùng trấn / tường ở sổ đăng ký thì báo lỗi, không bỏ lặng lẽ", () => {
+    const goc = PROCEDURAL_MAPS[0]! as { walls?: unknown };
+    const tepCu = { [PROCEDURAL_MAPS[0]!.id]: bakeTiledMap(getMap(PROCEDURAL_MAPS[0]!.id)!) };
+    try {
+      goc.walls = [{ x: 1, y: 1, w: 1, h: 1 }];
+      expect(() => adoptTiledMaps(tepCu)).toThrow("sổ đăng ký");
+    } finally {
+      delete goc.walls;
+    }
+    expect(() => adoptTiledMaps(tepCu)).not.toThrow();
   });
 });
