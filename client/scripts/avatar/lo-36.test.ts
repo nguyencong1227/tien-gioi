@@ -304,6 +304,9 @@ describe("kiểu tóc 161-164", () => {
       expect(doan(cua(cup, "GOLD", "WHITE", "SUB"), cao(vangC) + 2), "hai quai").toBe(3);
       expect(beY(vangC, cao(vangC) + 2), "quai rộng").toBeGreaterThanOrEqual(15);
       expect(Math.min(...hang(vangC).map((y) => beY(vangC, y))), "cổ thắt").toBeLessThanOrEqual(3);
+      expect(hang(vangC).filter((y) => beY(vangC, y) <= 5).length, "cổ dài").toBeGreaterThanOrEqual(
+        2,
+      );
       expect(saoC.length, "ngôi sao").toBe(5);
       expect(deC.length, "đế cúp").toBeGreaterThanOrEqual(20);
       expect(cua(cup, "WHITE").length, "vệt sáng cúp").toBeGreaterThanOrEqual(3);
@@ -396,9 +399,10 @@ describe("khuôn mặt 159-162", () => {
     const mucM = cua(thuong, "EYE");
     // ngay cạnh mắt là một sắc phẳng của mặt nạ, hoa văn không dính tròng mắt
     for (const [m, van] of [[159, ["GRIP"]], [160, ["GRIP", "GOLD"]], [161, ["GRIP"]], [162, ["GRIP", "GOLD"]]] as const) // prettier-ignore
-      for (const [x, y] of mucM)
-        for (const i of [-1, 1])
-          expect(cua(mat(S, m), ...van).some((q) => q[0] === x + i && q[1] === y), `${m} (${x + i},${y})`).toBe(false); // prettier-ignore
+      for (const d of ["down", "right", "down_right"])
+        for (const [x, y] of cua(mat(S, 1, d), "EYE"))
+          for (const i of [-1, 1])
+            expect(cua(mat(S, m, d), ...van).some((q) => q[0] === x + i && q[1] === y), `${m} ${d} (${x + i},${y})`).toBe(false); // prettier-ignore
     const ngoaiMat = (p: Diem[]) => p.filter((q) => q[1] < min(mucM, 1) - 1 || q[1] > max(mucM, 1));
     // 159: vành trăng vàng bên trái, trời đêm sẫm bên phải điểm sao trắng rời
     const tr = mat(S, 159);
