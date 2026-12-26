@@ -54,12 +54,12 @@ Lý do từng nhóm: tên game / truyện / nghệ sĩ khác vi phạm quy tắc
 ## 4. Các lớp ảnh, tỉ lệ khung, dung lượng
 | lớp | dùng ở | tỉ lệ | thô (SDXL) | cuối (WebP) | trần mỗi ảnh | trạng thái |
 |---|---|---|---|---|---|---|
-| nền đăng nhập | `section#login` | 1:1 | 1024x1024 | 1024x1024 | 150 KB | ĐÃ VÀO (`login_bg.webp`, 72 KB) |
-| **thẻ bản đồ** | màn chuyển cảnh qua cổng (ĐÃ nối: `client/src/map-card.ts`, danh sách `MAP_CARDS`; chưa có ảnh thì chỉ hiện tên) và đầu bảng Sơn Hà Đồ (`M`; ĐÃ nối: `ui.setMapPanelCard`, thẻ của bản đồ ĐANG XEM, 60x40 px, bỏ ở màn cao <= 480 px) | 3:2 (thô ≈ 3:2, B cắt nhẹ về đúng 3:2) | 1216x832 | 624x416 | 40 KB | **LÔ 1 ĐÃ VÀO GAME (17/11/2026, mục 5)** |
+| nền đăng nhập | `section#login` | 1:1 | 1024x1024 | 1024x1024 | 150 KB | ĐÃ VÀO (`login_bg.webp`, 114 KB, FLUX từ 26/12/2026, mục 5) |
+| **thẻ bản đồ** | màn chuyển cảnh qua cổng (ĐÃ nối: `client/src/map-card.ts`, danh sách `MAP_CARDS`; chưa có ảnh thì chỉ hiện tên) và đầu bảng Sơn Hà Đồ (`M`; ĐÃ nối: `ui.setMapPanelCard`, thẻ của bản đồ ĐANG XEM, 60x40 px, bỏ ở màn cao <= 480 px) | 3:2 (thô ≈ 3:2, B cắt nhẹ về đúng 3:2) | 1216x832 | 624x416 | 40 KB | **LÔ 1 ĐÃ VÀO GAME (17/11/2026), thay bằng ảnh FLUX 26/12/2026 (mục 5)** |
 | thẻ trùm | ảnh đại diện ở đầu thanh máu trùm (ĐÃ nối: `client/src/boss-card.ts`, danh sách `BOSS_CARDS` rỗng tới khi có ảnh; ảnh dự phòng là chữ) | 1:1 | 1024x1024 | 384x384 | 30 KB | lô 2 (mục 5b), vào GÓI `art:trum` (tải theo nhu cầu, mục 4b) |
 | chân dung NPC | đầu khung hội thoại (ĐÃ nối: `client/src/npc-portrait.ts`, danh sách `NPC_PORTRAITS`, 27 người; ảnh dự phòng là chữ) | 1:1 | 1024x1024 | 256x256 | 20 KB | **LÔ 3 ĐÃ VÀO GAME (26/12/2026, mục 5c)**, GÓI `art:npc` (tải theo nhu cầu, mục 4b) |
 
-**Ngân sách gói tải NGAY** (`client/perf-budget.json` `static.aiAssets`: mỗi ảnh <= 150 KB, tổng <= 300 KB; ảnh ở `client/public/assets/ai/` vào `dist/` nên vào cả APK lẫn bộ nhớ đệm PWA của mọi người chơi web): `login_bg` 72 KB + 5 thẻ bản đồ (23-34 KB mỗi ảnh, thực đo 146,5 KB) = **218,7 KB <= 300 KB**. **A giữ trần 300 KB** (quyết định ở #998): lô 2 và lô 3 KHÔNG vào đây mà vào gói tải theo nhu cầu `art` (mục 4b).
+**Ngân sách gói tải NGAY** (`client/perf-budget.json` `static.aiAssets`: mỗi ảnh <= 150 KB, tổng <= 300 KB; ảnh ở `client/public/assets/ai/` vào `dist/` nên vào cả APK lẫn bộ nhớ đệm PWA của mọi người chơi web): `login_bg` 114,2 KB + 5 thẻ bản đồ (28-39 KB mỗi ảnh, thực đo 176,6 KB) = **290,8 KB <= 300 KB** (ảnh FLUX nhiều chi tiết hơn nên nén WebP 66-70 thay vì 86; thêm một thẻ nữa thì phải hạ mức nén hoặc chuyển sang gói theo nhu cầu). **A giữ trần 300 KB** (quyết định ở #998): lô 2 và lô 3 KHÔNG vào đây mà vào gói tải theo nhu cầu `art` (mục 4b).
 
 ### 4b. Gói tải theo nhu cầu `art` (lô 2 thẻ trùm, lô 3 chân dung NPC)
 - **Id và thư mục:** `art:trum` = `client/public/packs/art-trum/`, `art:npc` = `client/public/packs/art-npc/` (thư mục lồng `art/<tên>/` cũng được). `npm run build:packs` sinh `client/public/packs/manifest.json` (loại `art`), `check:packs` kiểm manifest khớp đĩa. Tên tệp ảnh = tên của JSON nguồn (vd `the_xich_mang.webp` <-> `docs/art/nguon/the_xich_mang.json`).
@@ -72,6 +72,9 @@ Lý do từng nhóm: tên game / truyện / nghệ sĩ khác vi phạm quy tắc
 - **Việc sau gói này:** (1) B đưa prompt lô 2 (4 trùm: Xích Mãng, Hắc Giao, Thiên Hàn Vương, Linh Hư Yêu Vương) cho C sau khi PR gói được duyệt; (2) Thẻ trùm ĐÃ nối vào thanh máu trùm bằng `showArtImage` (`boss-card.ts`; thêm một thẻ = một dòng `BOSS_CARDS` cùng PR với ảnh + nguồn + CREDITS + `npm run build:packs`; `check-boss-card.mjs` kiểm qua gói giả); chân dung NPC ở hội thoại sẽ nối ở PR riêng sau lô 3.
 
 ## 5. LÔ 1: năm thẻ bản đồ (việc của C)
+
+> **Từ 26/12/2026 (QUYET_DINH_M3 mục 109) nền đăng nhập và cả năm thẻ dùng ảnh FLUX.3 Klein** do điều phối sinh và chọn (`/mnt/data/comfyui/ban-giao/nen/`, prompt thật ở `docs/art/nguon/<tên>.json`). Hậu kỳ vẫn là `hau-ky-webp.py`: cắt 3:2 bỏ mép giấy trắng ở góc dưới, riêng Âm Sương Trạch cắt thêm mép phải để bỏ một nét giống chữ ký. Các prompt SDXL dưới đây giữ làm hồ sơ của lô cũ và cho `gen-raw-lo1.mjs`.
+
 Mỗi bản đồ một thẻ, **ba hạt giống** mỗi thẻ để B chọn một (15 ảnh thô). Cỡ thô 1216x832; cùng cài đặt KSampler của lô pilot (`euler`, `normal`, 25 bước, CFG 7.0, denoise 1.0) và cùng prompt âm ở mục 3. Tên tệp thô `<id>_raw_<n>_00001_.png` (n = 1..3 theo thứ tự hạt giống) vào `/mnt/data/comfyui/output/`. Prompt dương của từng thẻ (đã qua `promptViolations`, KHÔNG sửa tay: cần đổi thì sửa `MAP_CARD_BATCH` trong `prompt-rules.mjs` rồi cập nhật trang này):
 
 ### `the_lac_ha` (bản đồ `lac_ha`; hạt giống `2026111711`, `2026111712`, `2026111713`)
