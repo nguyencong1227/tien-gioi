@@ -278,6 +278,11 @@ describe("khuôn mặt 103-106", () => {
     const duoiCa = cua(ca, "LIP").filter((q) => q[0] < min(than103, 0));
     expect(duoiCa.length, "đuôi").toBeGreaterThanOrEqual(3);
     expect(max(duoiCa, 1) - min(duoiCa, 1), "đuôi").toBeGreaterThanOrEqual(1);
+    // nhìn ngang vẫn còn thân vàng ở phía miệng, đuôi đỏ phía má
+    const caN = mat(S, 103, "right");
+    const [thanN, duoiN] = [cua(caN, "GOLD"), cua(caN, "LIP")];
+    expect(thanN.length, "thân nhìn ngang").toBeGreaterThanOrEqual(3);
+    expect(tb(thanN, 0), "đầu cá quay ra trước").toBeGreaterThan(tb(duoiN, 0) + 1);
     // 104: mỗi má một đoá hoa: nhuỵ vàng, cánh hồng vây quanh; thêm nhuỵ vàng ở trán
     const hoa = mat(S, 104);
     for (const h of [-1, 1]) {

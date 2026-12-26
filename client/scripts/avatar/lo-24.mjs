@@ -138,11 +138,10 @@ export const MAT_LO_24 = {
     // ria bọt sữa trắng trên môi, miệng cười
     them(c) {
       const [a, b] = [Math.min(...c.giua), Math.max(...c.giua)];
-      const y = c.my - (c.day > 1 ? 2 : 1);
-      // ria một hàng, hai chót rủ xuống; miệng hồng chừa một khe da để không thành hàm răng
+      const y = c.my - 1;
+      // ria một hàng sát trên môi, không nối nhau dưới mũi, hai chót rủ xuống; miệng hồng chừa một khe da để không thành hàm răng
       for (let x = a - 2; x <= b + (c.ngang ? 0 : 2); x++)
         if (x < a || x > b) c.cham(x, y, WHITE, 0);
-      if (c.day > 1) for (const x of c.giua) c.cham(x, y, WHITE, 2);
       const ru = c.day > 1 ? 3 : 2;
       c.cham(a - ru, y + 1, WHITE, 1);
       if (!c.ngang) c.cham(b + ru, y + 1, WHITE, 1);
