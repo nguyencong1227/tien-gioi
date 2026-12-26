@@ -545,7 +545,14 @@ async function main() {
       [
         dai,
         (t) =>
-          `window.__els.some((e) => !e.paused && window.__blob[e.src] === ${JSON.stringify(t.path)} && e.currentTime > 0.05 && Math.abs(e.duration - ${t.dur}) < 0.5)`,
+          // độ dài đọc từ đầu tệp MP3 nên tệp cụt vẫn báo đủ: phải tua tới gần cuối và chạy tiếp được ở đó
+          `(() => {
+            const e = window.__els.find((x) => window.__blob[x.src] === ${JSON.stringify(t.path)} && !x.paused && x.currentTime > 0.05);
+            if (!e || Math.abs(e.duration - ${t.dur}) > 0.5) return false;
+            if (e.currentTime > ${t.dur} - 1.95) return true;
+            if (!e.seeking && e.__tua !== e.src) { e.__tua = e.src; e.currentTime = ${t.dur} - 2; }
+            return false;
+          })()`,
       ],
       [
         ngan,
@@ -562,7 +569,7 @@ async function main() {
       }
       check(
         tepHong.length === 0,
-        `${nhom.length} tệp ${nhom === dai ? "nhạc, môi trường phát được, đúng độ dài" : "tiếng giải mã được, không im lặng"} (hỏng: ${tepHong.splice(0).join(", ") || "không"})`,
+        `${nhom.length} tệp ${nhom === dai ? "nhạc, môi trường phát được tới cuối, đúng độ dài" : "tiếng giải mã được, không im lặng"} (hỏng: ${tepHong.splice(0).join(", ") || "không"})`,
       );
     }
     check(pageErrors === 0, `không có lỗi JS trên trang (${pageErrors})`);
