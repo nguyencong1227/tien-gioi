@@ -333,8 +333,13 @@ import {
   type VetFrame,
   type VetReady,
 } from "../gfx/avatar/vet-v2";
-import type { AvatarControllerScene, AvatarUser } from "../gfx/avatar/avatar-controller";
-import { PLAYER_LABEL_Y } from "../gfx/avatar/avatar-offsets";
+import {
+  AVATAR_PAGE_KEY_PREFIX,
+  type AvatarControllerScene,
+  type AvatarUser,
+} from "../gfx/avatar/avatar-controller";
+import { NO_PAD } from "../gfx/avatar/compose";
+import { PLAYER_LABEL_Y, occlusionSize } from "../gfx/avatar/avatar-offsets";
 import {
   bodyOffsets,
   bodyPacksWanted,
@@ -2420,8 +2425,14 @@ export class WorldScene extends Phaser.Scene {
       // hình của thực thể phủ phía trên chân: sprite đặt ở y = -12 so với gốc, nên cao hiệu dụng = 12 + nửa chiều cao sprite
       s.x = e.root.x;
       s.y = e.root.y;
-      s.w = e.sprite.displayWidth;
-      s.h = 12 + e.sprite.displayHeight / 2;
+      // hình ghép của gói v2 nằm trong ô có LỀ trong suốt: bù lề để cây không mờ sớm hơn thân thật (hình dựng sẵn / bản 1: không lề, kết quả như cũ)
+      const sp = e.sprite;
+      const pad = sp.texture.key.startsWith(AVATAR_PAGE_KEY_PREFIX)
+        ? (this.avatar?.cellPad() ?? NO_PAD)
+        : NO_PAD;
+      const t = occlusionSize(sp.displayWidth, sp.displayHeight, sp.scaleX, sp.scaleY, pad);
+      s.w = t.w;
+      s.h = 12 + t.halfH;
       n++;
     };
     add(this.players.get(this.sid));

@@ -220,12 +220,17 @@ describe("kiểu tóc 77-80", () => {
       const bang = cua(lay(79), "WHITE");
       expect(doan(bang, cao(bang) + 3)).toBe(5);
       expect(doan(bang, cao(bang) + 2)).toBe(3);
+      expect(cua(lay(79), "SUB")).toEqual([]); // chân băng xám nhạt, không lấy màu dây (B: ra gai hồng)
       expect(tb(cua(lay(79), "GOLD"), 1)).toBeGreaterThan(tb(bang, 1) + 2);
       // 80: ba viên khác màu xếp chéo: vàng thấp nhất, trắng giữa, màu dây cao nhất; nhìn sau lật gương
       const xien = lay(80).filter((q) => q[1] < -R * 0.6);
       const [vang, trang, hong] = ["GOLD", "WHITE", "SUB"].map((r) => cua(xien, r)) as [Diem[], Diem[], Diem[]]; // prettier-ignore
       for (const v of [vang, trang, hong]) expect(v.length).toBeGreaterThanOrEqual(9);
       expect(Math.abs(trang.length - vang.length)).toBeLessThanOrEqual(5); // ba viên cỡ bằng nhau
+      // giữa hai viên kề nhau luôn có khe sẫm, không viên nào dính viên nào
+      const sat = (a: Diem[], b: Diem[]) => a.filter((q) => b.some((v) => Math.abs(v[0] - q[0]) + Math.abs(v[1] - q[1]) === 1)).length; // prettier-ignore
+      const vien = trang.filter((q) => sat([q], trang) > 0); // bỏ đốm sáng đứng lẻ trên hai viên kia
+      expect(sat(vang, vien) + sat(vien, hong)).toBe(0);
       expect((tb(trang, 0) - tb(vang, 0)) * huong).toBeGreaterThan(3);
       expect((tb(hong, 0) - tb(trang, 0)) * huong).toBeGreaterThan(2);
       expect(tb(vang, 1)).toBeGreaterThan(tb(trang, 1));
@@ -284,6 +289,14 @@ describe("khuôn mặt 75-78", () => {
     expect(Math.min(...ben(le))).toBeGreaterThanOrEqual(3);
     expect(duoi(le)).toBeGreaterThanOrEqual(my - 1);
     expect(new Set(le.map((q) => q[2])).size).toBe(2);
+    for (const s of [-1, 1]) {
+      const dong = le.filter((q) => (q[0] + 0.5) * s > 0);
+      const dauLe = dong.filter((q) => q[1] === Math.min(...dong.map((v) => v[1])));
+      expect(
+        dauLe.every((q) => q[2] === dai("WHITE")[2]),
+        "đầu dòng lệ xanh nhạt",
+      ).toBe(true);
+    }
     // 78: tấm trắng liền phủ trán, má và cằm; sắc mắt và môi vẫn lộ qua lỗ
     const na = cua(mat(S, 78, "down", 1), "WHITE");
     expect(cum(na)).toBeLessThanOrEqual(2); // cỡ nhỏ: lỗ mắt có thể cắt rời một mẩu ở đuôi mắt
@@ -459,12 +472,13 @@ describe("ngoại hình vũ khí 64-67", () => {
     expect(max(vien, 0)).toBeGreaterThan(max(mat, 0));
     const hat = cua(luoi("66"), "GOLD");
     expect([min(hat, 1) < min(vien, 1), max(hat, 1) > max(vien, 1)]).toEqual([true, true]);
-    // 67: cuộn kẹo to ở nửa xa, que trắng mảnh phía tay
+    // 67: cuộn kẹo to ở nửa xa, que tre nâu (không trắng: trông như khe hở) phía tay
     const keo = cua(luoi("67"), "MAIN", "SUB");
     expect(cum(keo)).toBe(1);
     expect(rong(keo)).toBeGreaterThanOrEqual(10);
-    const que = cua(o(S, "67"), "WHITE");
-    expect(que.length).toBeGreaterThanOrEqual(2);
+    expect(cua(o(S, "67"), "WHITE")).toEqual([]);
+    const que = cua(o(S, "67"), "GRIP").filter((q) => q[2] !== dai("GRIP")[3]);
+    expect(que.length).toBeGreaterThanOrEqual(1);
     expect(max(que, 0)).toBeLessThanOrEqual(min(keo, 0) + 1);
   });
 });

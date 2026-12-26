@@ -22,7 +22,7 @@ const hinhVat = (hinh, cach, a = 1, b = 2) =>
   };
 
 export const OUTFITS_TP15 = {
-  // đầu sư tử vàng, bờm màu phụ xoè tròn
+  // đầu sư tử vàng, bờm nâu viền răng cưa, vòng sẫm tách bờm khỏi mặt (N: bờm tròn trơn cùng màu cổ tay trông như gấu)
   75: {
     ten: "Kim sư bào",
     id: "outfit_kim_su",
@@ -36,18 +36,19 @@ export const OUTFITS_TP15 = {
     nu: { sleeve: { len: 0.94, flare: 2.6 }, skirt: vatNu(2.8) },
     ve: hinhVat(
       [
-        "...ssssssSS...",
-        ".sssgsssSgSSS.",
-        ".ssgggggggGSS.",
-        "sssgggggggGSSD",
-        "ssgkkggggkkGSD",
-        "ssggkggggkgGSD",
-        "ssgggwkkwggGSD",
-        "sssgwwkkwwGSSD",
-        ".ssgwkwwkwGSD.",
-        ".SSSwwkkwwSSD.",
-        "..SSSwwwwSDD..",
-        "....SSSDDD....",
+        "..b..b.b..b..",
+        ".bggbb.bbggb.",
+        ".bbgbbbbbgbb.",
+        "bbbkkkkkkkbbb",
+        ".bkgggggggkb.",
+        "bbkgkgggkgkbb",
+        ".bkggGkGggkb.",
+        "bbkgwwkwwgkbb",
+        ".bkkwkwkwkkb.",
+        "bbbbkwwwkbbbb",
+        "..bbbkkkbbb..",
+        ".b..bbbbb..b.",
+        "....b.b.b....",
       ],
       2,
     ),
@@ -145,7 +146,7 @@ export const OUTFITS_TP15 = {
 };
 /** Màu gốc (chính, phụ) khi chưa nhuộm. */
 export const OUTFITS_TP15_MAU = {
-  75: [0x2c5870, 0xb0522c],
+  75: [0x2c5870, 0x78b8c8],
   76: [0xe85060, 0x3c9850],
   77: [0x3c5090, 0x68c058],
   78: [0x2c5048, 0xf08438],
@@ -289,13 +290,13 @@ export const CHOANG_TP15 = {
     khoet: () => 0,
     ve: tranh(
       [
-        "......k..k...gg.",
-        "......kkkk....gg",
-        "......kwkw....gg",
-        "..w...kkkk.....g",
-        "g......kkk.....g",
+        "......w...w..gg.",
+        ".....wkw.wkw..gg",
+        ".....wkkkkkw..gg",
+        "..w..wkgkgkw...g",
+        "g....wkkkkkw...g",
+        "gg....wkkkw...gg",
         "gg....kkkkk...gg",
-        "gg...kkkkkk...gg",
         "ggg..kkkkkkk.ggG",
         "gggg.kkkkkkkgggG",
         ".ggggkkkkkkggGG.",
@@ -305,7 +306,7 @@ export const CHOANG_TP15 = {
         ".....gkGGGG.....",
       ],
       8,
-      (_y0, _cao, day) => day - 17,
+      (_y0, _cao, day) => day - 15,
       (a, b, cao) => (du(a * 7 + b * 5, 43) === 0 ? [WHITE, 0] : [MAIN, b < cao * 0.35 ? 2 : 1]),
     ),
   },
