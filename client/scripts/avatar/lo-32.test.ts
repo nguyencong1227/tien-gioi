@@ -372,6 +372,16 @@ describe("khuôn mặt 143-146", () => {
                 `${m} ${d} (${x + i},${y}) sát mắt`,
               ).toBe(false);
       }
+    // 143, 144: hàng mí mắt cũng không dính sọc hay vữa trắng
+    for (const m of [143, 144])
+      for (const d of ["down", "down_right"]) {
+        const p = mat(S, m, d).filter((q) => q[1] === 0);
+        const mi = p.filter((q) => ![...dai("WHITE"), ...dai("LIP")].includes(q[2]));
+        expect(mi.length, `${m} ${d} mí`).toBeGreaterThanOrEqual(3);
+        for (const [x] of mi)
+          for (const i of [-1, 1])
+            expect(o(cua(p, "WHITE"), x + i, 0), `${m} ${d} mí ${x + i}`).toBe(false);
+      }
     // 143: sọc đỏ sọc trắng, đi xuống một hàng thì lệch sang trái một điểm
     const keo = mat(S, 143);
     const [soc, nen] = [cua(keo, "LIP"), cua(keo, "WHITE")];
