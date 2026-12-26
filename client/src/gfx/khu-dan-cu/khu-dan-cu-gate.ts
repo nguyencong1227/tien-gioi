@@ -20,3 +20,26 @@ export function khuDanCuThayTo(search: string, to: string): boolean {
   const map = Object.hasOwn(TO_CU, to) ? TO_CU[to] : undefined;
   return map !== undefined && khuDanCuWanted(search, map);
 }
+
+/** Chờ bao lâu (ms) trước mỗi lần tải lại: mạng chập chờn thì vài giây là có, mất hẳn thì thôi sau hơn một phút. */
+export const KHU_DAN_CU_CHO: readonly number[] = [2000, 4000, 8000, 16000, 30000];
+
+/** Tải khu dân cư, hỏng (ném lỗi hoặc `null`) thì thử lại theo `KHU_DAN_CU_CHO`. `hong` gọi một lần, ở lần hỏng đầu. Hết `con()` (đã rời bản đồ) thì dừng ngay, không báo hỏng. */
+export async function taiLai<T>(
+  tai: () => Promise<T | null>,
+  con: () => boolean,
+  hong: () => void,
+): Promise<T | null> {
+  // lần đầu không hỏi `con()`: cảnh gọi hàm này lúc còn đang dựng, `sys.isActive()` chưa đúng
+  for (let i = 0; ; i++) {
+    const l = await tai().catch(() => null);
+    if (l) return l;
+    if (!con()) break;
+    if (i === 0) hong();
+    const cho = KHU_DAN_CU_CHO[i];
+    if (cho === undefined) break;
+    await new Promise((r) => setTimeout(r, cho));
+    if (!con()) break;
+  }
+  return null;
+}
