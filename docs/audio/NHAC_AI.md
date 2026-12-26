@@ -1,6 +1,6 @@
 # Nhạc nền AI: danh sách bản và lời nhắc
 
-Bản thay dần 5 nhạc Vạn Kiếp đang dùng tạm (QUYET_DINH_M3 mục 111.4). Model: ACE-Step 1.5, gọi bằng `~/TT/ops/bin/tao-am-thanh` . Thứ tự trong bảng là thứ tự làm.
+Bản thay dần 5 nhạc Vạn Kiếp đang dùng tạm (QUYET_DINH_M3 mục 111.4). Model: ACE-Step 1.5, gọi bằng `~/TT/ops/bin/tao-am-thanh`. Thứ tự trong bảng là thứ tự làm.
 
 ## Luật chung
 

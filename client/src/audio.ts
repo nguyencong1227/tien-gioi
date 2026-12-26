@@ -30,6 +30,9 @@ import {
   type SfxRecipe,
 } from "./sfx-recipes";
 
+/** Vừa vào thế giới thì chờ chừng này (ms) mới tải nhạc / tiếng: nhường mạng yếu cho hình bản đồ; trong lúc chờ nghe nhạc tổng hợp. */
+const START_DELAY_MS = 4000;
+
 const MUTE_KEY = "tg_muted";
 const BGM_VOL_KEY = "tg_bgm_vol";
 const SFX_VOL_KEY = "tg_sfx_vol";
@@ -94,6 +97,7 @@ class SoundEngine {
   private scene: AudioScene | null = null;
   private forced: AudioFile | null = null;
   private combatUntil = 0;
+  private enteredAt = 0;
   private paused = false;
   private synthZone = "";
   private buffers = new Map<FileId, AudioBuffer>();
@@ -280,6 +284,7 @@ class SoundEngine {
   /** Cảnh chơi báo bản đồ + tình huống (~7 lần / giây): đổi bản đồ thì có tiếng dịch chuyển, nhạc và lớp môi trường tự chọn lại. */
   setScene(s: AudioScene) {
     const travelled = this.scene !== null && this.scene.mapId !== s.mapId;
+    if (!this.scene) this.enteredAt = performance.now();
     this.scene = s;
     if (isCombat(s)) this.combatUntil = performance.now() + COMBAT_HOLD_MS;
     else if (travelled || s.limbo) this.combatUntil = 0;
@@ -303,7 +308,7 @@ class SoundEngine {
   private refreshMusic() {
     if (!this.music || !this.amb || this.ctx?.state !== "running" || this.paused) return;
     const on = !this.muted && this.bgmVolume > 0 && (this.forced !== null || !saveData());
-    const s = this.scene;
+    const s = performance.now() - this.enteredAt < START_DELAY_MS ? null : this.scene;
     const want = !on
       ? null
       : (this.forced ?? (s ? MUSIC[pickMusic(s, performance.now() < this.combatUntil)] : null));
