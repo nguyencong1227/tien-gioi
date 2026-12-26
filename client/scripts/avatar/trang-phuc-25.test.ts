@@ -165,26 +165,31 @@ describe("y phục 115-118", () => {
         const hang = (p: Diem[], y: number) =>
           p.filter((q) => q[1] === y).sort((a, b) => a[0] - b[0]);
         const cum = (p: Diem[]) => p.filter((q, i) => !i || q[0] > p[i - 1]![0] + 1).length;
+        // con vật quay đầu theo hướng đi: nhìn ngang thì lật lại để đo như nhìn thẳng
+        // cỡ 40x52 nhìn ngang: vạt chỉ rộng chừng bảy điểm, ưu tiên giữ đầu nên chỉ còn nửa trước con vật
+        const nho = hep && S.W < 48;
+        const quay = (p: Diem[]) => (hep ? p.map(([x, y, c]) => [2 * x0 - x, y, c] as Diem) : p);
         // 115: mõm chìa sang trái, bờm sẫm bên phải, hai tai tách nhau, mắt sẫm, đế vàng
-        const ng = con(115);
+        const ng = quay(con(115));
         const [da, bom, de] = [cua(ng, "SUB"), cua(ng, "GRIP"), cua(ng, "GOLD")];
-        expect(da.length, `${nhan}: da`).toBeGreaterThanOrEqual(hep ? 79 : 73);
+        expect(da.length, `${nhan}: da`).toBeGreaterThanOrEqual(hep ? 78 : 73);
         const bomP = bom.filter((q) => q[0] > x0 + 1);
-        expect(bomP.length, `${nhan}: bờm`).toBeGreaterThanOrEqual(hep ? 11 : 19);
-        expect(
-          bom.filter((q) => q[0] < x0),
-          `${nhan}: mắt`,
-        ).toHaveLength(2);
+        expect(bomP.length, `${nhan}: bờm`).toBeGreaterThanOrEqual(nho ? 0 : hep ? 11 : 19);
+        const matN = bom.filter((q) => q[0] < x0).length;
+        if (nho) expect(matN, `${nhan}: mắt`).toBeGreaterThanOrEqual(1);
+        else expect(matN, `${nhan}: mắt`).toBe(2);
         // nữ nhìn ngang: tay áo cùng màu che mất hai tai
         if (!hep) expect(hang(da, cao(de) - 10).filter((q) => Math.abs(q[0] - x0) <= 1).map((q) => q[0] - x0), `${nhan}: hai tai`).toEqual([-1, 1]); // prettier-ignore
-        expect(da.filter((q) => q[0] <= x0 - 4 && q[1] >= cao(de) - 7).length, `${nhan}: mõm`).toBeGreaterThanOrEqual(hep ? 10 : 13); // prettier-ignore
-        expect(de.length, `${nhan}: đế`).toBeGreaterThanOrEqual(hep ? 15 : 18);
-        expect(cao(de), nhan).toBeGreaterThan(day(bomP));
+        expect(da.filter((q) => q[0] <= x0 - 4 && q[1] >= cao(de) - 7).length, `${nhan}: mõm`).toBeGreaterThanOrEqual(nho ? 2 : hep ? 9 : 13); // prettier-ignore
+        expect(de.length, `${nhan}: đế`).toBeGreaterThanOrEqual(nho ? 11 : hep ? 15 : 18);
+        if (bomP.length) expect(cao(de), nhan).toBeGreaterThan(day(bomP));
         // 116: tán ô rộng dần, múi trắng ở giữa hai múi màu, cán vàng thẳng có móc cong
         const oo = con(116);
         const [mui, tr, can] = [cua(oo, "SUB"), cua(oo, "WHITE"), cua(oo, "GOLD")];
         expect(tr.length, `${nhan}: múi trắng`).toBeGreaterThanOrEqual(19);
         for (const h of [-1, 1]) expect(mui.filter((q) => (q[0] - tb(tr, 0)) * h > 1).length, `${nhan}: múi màu ${h}`).toBeGreaterThanOrEqual(hep ? 20 : 24); // prettier-ignore
+        const gan6 = mui.filter((q) => q[2] === dai("SUB")[2]);
+        for (const h of [-1, 1]) expect(gan6.filter((q) => (q[0] - tb(tr, 0)) * h > 0 && tr.some((r) => r[1] === q[1] && r[0] === q[0] - h)).length, `${nhan}: gân ${h}`).toBeGreaterThanOrEqual(hep ? 2 : 4); // prettier-ignore
         const canD = can.filter((q) => q[1] > day(tr));
         expect(new Set(canD.map((q) => q[1])).size, `${nhan}: cán`).toBeGreaterThanOrEqual(6);
         expect(new Set(canD.map((q) => q[0])).size, `${nhan}: móc`).toBe(3);
@@ -193,13 +198,13 @@ describe("y phục 115-118", () => {
         const tan = [...mui, ...tr];
         expect(hang(tan, day(tr) - 2).length, `${nhan}: tán xoè`).toBeGreaterThanOrEqual(hep ? 8 : 12); // prettier-ignore
         // 117: thân trắng to, mặt sẫm bên trái có mắt trắng, hai chân tách nhau, lục lạc vàng
-        const cu = con(117);
+        const cu = quay(con(117));
         const [len, sam, lac] = [cua(cu, "WHITE"), cua(cu, "GRIP"), cua(cu, "GOLD")];
-        expect(len.length, `${nhan}: lông`).toBeGreaterThanOrEqual(hep ? 61 : 79);
+        expect(len.length, `${nhan}: lông`).toBeGreaterThanOrEqual(nho ? 46 : hep ? 61 : 79);
         const matC = sam.filter((q) => q[1] <= day(lac));
         expect(matC.length, `${nhan}: mặt`).toBeGreaterThanOrEqual(hep ? 8 : 12);
         expect(tb(matC, 0), nhan).toBeLessThan(tb(len, 0) - 3);
-        expect(cum(hang(sam, day(sam))), `${nhan}: chân`).toBe(2);
+        expect(cum(hang(sam, day(sam))), `${nhan}: chân`).toBeGreaterThanOrEqual(nho ? 1 : 2);
         expect(lac.length, `${nhan}: lục lạc`).toBeGreaterThanOrEqual(3);
         expect(cum(hang(len, cao(len))), `${nhan}: lông xoăn`).toBeGreaterThanOrEqual(hep ? 2 : 3);
         // 118: lửa vàng nhọn lõi trắng, bấc sẫm, thân nến đứng, đĩa vàng rộng hơn thân
@@ -217,6 +222,50 @@ describe("y phục 115-118", () => {
         expect(dia.length, `${nhan}: đĩa`).toBeGreaterThanOrEqual(hep ? 17 : 20);
         expect(cao(dia), nhan).toBeGreaterThan(ybac + 4);
       }
+  });
+});
+
+describe("con vật trên vạt áo quay theo hướng đi", () => {
+  // mốc đầu so với mốc thân của từng con
+  const TAM = (o: string, p: Diem[]) => {
+    const n = (r: string) => tb(cua(p, r), 0);
+    // ngựa: lấy MẮT làm mốc (điểm sẫm đứng riêng), vì vạt hẹp có lúc che hết bờm
+    const sam = cua(p, "GRIP");
+    const mat = sam.filter((q) => !sam.some((r) => r !== q && Math.abs(r[0] - q[0]) <= 1 && Math.abs(r[1] - q[1]) <= 1)); // prettier-ignore
+    return o === "115" ? tb(mat, 0) - n("SUB") : o === "117" ? n("GRIP") - n("WHITE") : n("SUB") - n("GOLD"); // prettier-ignore
+  };
+  const MAU: Record<string, string[]> = { 111: ["SUB", "GOLD"], 115: ["SUB", "GRIP"], 117: ["GRIP", "WHITE"] }; // prettier-ignore
+  const vay = (S: any, o: string, g: string, d: string, a: string, f: number) => {
+    const K = skeleton(S, g, d, a, f) as any;
+    return lop(S, { outfit: o }, g, d, a, f).filter((q) => q[1] > S.ground - 14 && Math.abs(q[0] - K.hipC.x) < 12); // prettier-ignore
+  };
+  it.each(CO)("%s: ngang và chéo nhìn sang phải, thẳng và sau lưng giữ bên trái", (_i, S) => {
+    for (const o of ["111", "115", "117"])
+      for (const g of GIOI)
+        for (const d of ["down", "down_right", "right", "up_right", "up"]) {
+          const p = vay(S, o, g, d, "idle", 0).filter((q) =>
+            MAU[o]!.some((r) => cua([q], r).length),
+          );
+          const lech = TAM(o, p) * (d.endsWith("right") ? 1 : -1);
+          expect(lech, `${o} ${g} ${d}`).toBeGreaterThan(d === "right" && S.W < 48 ? 0 : 0.5);
+        }
+  });
+  it.each(CO)("%s: YP-117 vạt hẹp vẫn còn mặt cừu có mắt", (_i, S) => {
+    for (const g of GIOI)
+      for (const d of ["down", "down_right", "right"])
+        for (const [a, n] of [
+          ["idle", 4],
+          ["walk", 6],
+          ["cast_sweep", 4],
+        ] as const)
+          for (let f = 0; f < n; f++) {
+            const p = vay(S, "117", g, d, a, f);
+            const h = Math.sign(tb(cua(p, "GRIP"), 0) - tb(cua(p, "WHITE"), 0));
+            const day0 = Math.max(...cua(p, "WHITE").map((q) => q[1]));
+            const mat = cua(p, "GRIP").filter((q) => q[1] < day0 - 1);
+            expect(mat.length, `${g} ${d} ${a} ${f}: mặt`).toBeGreaterThanOrEqual(8);
+            expect(h, `${g} ${d} ${a} ${f}: quay`).toBe(d === "down" ? -1 : 1);
+          }
   });
 });
 
@@ -289,6 +338,10 @@ describe("mũ 79-81", () => {
         expect(cua(vo, "WHITE").length, `${d}: ngà`).toBeGreaterThanOrEqual(3);
         expect(cua(vo, "GRIP").length, `${d}: mắt`).toBe(d === "right" ? 1 : 2);
         const voi = hangX(vo, day(vo));
+        if (d !== "right") {
+          const giuaV = Math.round(tb(voi, 0));
+          expect(cua(vo.filter((q) => q[0] === giuaV && q[1] < day(vo)), "MAIN").filter((q) => q[2] === dai("MAIN")[0]).length, `${d}: vòi sáng`).toBeGreaterThanOrEqual(6); // prettier-ignore
+        }
         expect(voi.length, `${d}: vòi thò xuống`).toBeLessThanOrEqual(3);
         expect(tb(voi, 0) + 0.5 - T.ox, `${d}: vòi`).toBeGreaterThanOrEqual(d === "right" ? 6 : -1); // prettier-ignore
       } else expect(cua(vo, "SUB").length, `${d}: chóp đuôi`).toBe(3);
@@ -397,6 +450,23 @@ describe("áo choàng 51-52", () => {
       }
   });
 
+  it.each(CO)("%s: MU-79 góc chéo trước: hai mắt nằm trong mặt, không đè viền tai", (_i, S) => {
+    for (const d of ["down", "down_right"]) {
+      const p = diem(muTile(S, d, "79").paint());
+      const mat = cua(p, "GRIP");
+      expect(mat, d).toHaveLength(2);
+      // hai ô kề ngang mỗi mắt đều là da sáng của mặt hoặc vòi, không phải viền sẫm hay lòng tai
+      for (const [x, y] of mat)
+        for (const i of [-1, 1]) {
+          // 40x52: mặt chỉ rộng bảy điểm nên phía ngoài mắt xa được là viền mặt, nhưng không được là tai
+          const xaNho = S.W < 48 && i > 0 && x === Math.max(...mat.map((q) => q[0]));
+          const ke = p.find((q) => q[0] === x + i && q[1] === y);
+          const ok = dai("MAIN").slice(0, xaNho ? 4 : 3);
+          expect(ke && ok.includes(ke[2]), `${d} mắt (${x},${y}) ${i}`).toBe(true);
+        }
+    }
+  });
+
   it.each(CO)("%s: góc chéo trước: vòi voi, mũi sư tử dời về phía quay", (_i, S) => {
     const tbx = (m: string, d: string, r: string) => tb(cua(diem(muTile(S, d, m).paint()), r), 0);
     // ngà kẹp hai bên vòi, mõm trắng dưới mũi sư tử
@@ -415,11 +485,11 @@ describe("áo choàng 51-52", () => {
       const ho = ch(51);
       const [long, ma, net] = [cua(ho, "SUB"), cua(ho, "WHITE"), cua(ho, "GRIP")];
       const xh = tb(ma, 0);
-      expect(long.length, `${g} lông`).toBeGreaterThanOrEqual(68);
-      expect(hang(long, day(ma) - 10).filter((q) => Math.abs(q[0] - xh) < 2), `${g} hai tai`).toHaveLength(0); // prettier-ignore
+      expect(long.length, `${g} lông`).toBeGreaterThanOrEqual(66);
+      expect(hang(long, day(ma) - 9).filter((q) => Math.abs(q[0] - xh) < 2), `${g} hai tai`).toHaveLength(0); // prettier-ignore
       for (const h of [-1, 1]) {
         const ben = (p: Diem[]) => p.filter((q) => (q[0] - xh) * h > 0);
-        expect(ben(ma).length, `${g} má ${h}`).toBeGreaterThanOrEqual(27);
+        expect(ben(ma).length, `${g} má ${h}`).toBeGreaterThanOrEqual(21);
         expect(ben(net).filter((q) => q[1] < cao(ma)).length, `${g} lòng tai ${h}`).toBeGreaterThanOrEqual(6); // prettier-ignore
         expect(ben(net).filter((q) => Math.abs(q[1] - cao(ma)) <= 1 && Math.abs(q[0] - xh) < 6).length, `${g} mắt ${h}`).toBeGreaterThanOrEqual(3); // prettier-ignore
       }

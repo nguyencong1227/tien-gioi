@@ -3,7 +3,7 @@
 import { RAMP } from "./layers.mjs";
 import { dongNho } from "./trang-phuc-13.mjs";
 import { tranh } from "./trang-phuc-14.mjs";
-import { B, hinhVat } from "./trang-phuc-15.mjs";
+import { B, hinhThu, hinhVat } from "./trang-phuc-15.mjs";
 import { gan } from "./trang-phuc-17.mjs";
 import { du, vat, vatNu } from "./trang-phuc-2.mjs";
 
@@ -25,7 +25,7 @@ export const OUTFITS_TP25 = {
     hem: true,
     cuff: true,
     ...TAY,
-    ve: hinhVat(
+    ve: hinhThu(
       [
         ".....s.s.....",
         "....sssskk...",
@@ -57,12 +57,12 @@ export const OUTFITS_TP25 = {
     ve: hinhVat(
       [
         "......g......",
-        "....sswSS....",
-        "..ssswwwSSS..",
-        ".sssswwwSSSS.",
-        "sssswwwwwSSSS",
-        "sssswwwwwSSSS",
-        "s.ss.www.SS.S",
+        "....sDwDS....",
+        "..ssDwvwDSS..",
+        ".sssDwvwDSSS.",
+        "sssDwwvwwDSSS",
+        "sssDwwvwwDSSS",
+        "s.sD.wvw.DS.S",
         "......g......",
         "......g......",
         "......G......",
@@ -84,7 +84,7 @@ export const OUTFITS_TP25 = {
     hem: true,
     cuff: true,
     ...TAY,
-    ve: hinhVat(
+    ve: hinhThu(
       [
         "...ww.ww.ww..",
         "..wwwwwwwwww.",
@@ -156,7 +156,7 @@ export const MU_TP25 = {
       else for (const s of [-1, 1]) gan(L, T, sau ? lung : TAI, s < 0 ? c - v - 4 : c + v - 1, yt, 49, 4, s > 0); // prettier-ignore
       if (sau) dongNho(nho, [".d.", ".d.", ".d.", "sSs"], B, c - 2, Y(-1.3));
       else if (ngang) dongNho(nho, ["k......", "..dddd.", "..mmmMd", "..wwdmd", "...wdmd", "....dmd", "....ddd"], B, c + v - 3, yt + 1); // prettier-ignore
-      else dongNho(nho, ["k..mm..k", "..dmMd..", ".wdmMdw.", ".wdMMdw.", "..dmMd..", "..dmMd..", "...dd..."], B, c - 4, yt + 1); // prettier-ignore
+      else dongNho(nho, [".k.mm.k.", "..dmmd..", ".wdmmdw.", ".wddddw.", "..dmmd..", "..dmmd..", "..dmmd..", "...dd..."], B, c - 4, yt + 1); // prettier-ignore
     },
   },
   // sứa biển: chuông tròn đốm trắng, viền lượn sóng, tua rủ hai bên má
@@ -229,7 +229,6 @@ export const CHOANG_TP25 = {
         "sssssssssssssssS",
         "ssskksssssskkssS",
         "wwwwksssssskwwww",
-        "wwwwwwsssswwwwww",
         ".wwwwwwsswwwwww.",
         "..wwwwwwwwwwww..",
         "....wwwwwwww....",
@@ -237,7 +236,7 @@ export const CHOANG_TP25 = {
         ".......kk.......",
       ],
       8,
-      (_y0, _cao, day) => day - 14,
+      (_y0, _cao, day) => day - 13,
       (_a, b, cao) => [MAIN, b < cao * 0.35 ? 3 : 2],
     ),
   },
