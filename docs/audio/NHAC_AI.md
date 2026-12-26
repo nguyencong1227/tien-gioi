@@ -1,6 +1,6 @@
 # Nhạc nền AI: danh sách bản và lời nhắc
 
-Bản thay dần 5 nhạc Vạn Kiếp đang dùng tạm (QUYET_DINH_M3 mục 111.4). Model: ACE-Step 1.5, gọi bằng `~/TT/ops/bin/tao-am-thanh` (chờ điều phối báo sẵn sàng). Thứ tự trong bảng là thứ tự làm.
+Bản thay dần 5 nhạc Vạn Kiếp đang dùng tạm (QUYET_DINH_M3 mục 111.4). Model: ACE-Step 1.5, gọi bằng `~/TT/ops/bin/tao-am-thanh` . Thứ tự trong bảng là thứ tự làm.
 
 ## Luật chung
 
@@ -8,7 +8,12 @@ Bản thay dần 5 nhạc Vạn Kiếp đang dùng tạm (QUYET_DINH_M3 mục 11
 - Mỗi bản 90-180 giây, tải về ≤ 2 MB, độ to khoảng -20 LUFS, đỉnh ≤ -1 dBTP. Client tự nối chéo 3 giây ở cuối bài, nên đoạn đầu và đoạn cuối phải cùng nhịp độ và không tắt hẳn.
 - Tạo 3 seed mỗi bản, đo (LUFS, đỉnh, khoảng lặng, chênh lệch đầu / cuối) rồi chọn một. Ghi `docs/audio/nguon/<tên>.json` (model, lời nhắc, seed, thời lượng) và một dòng ở `CREDITS.md`.
 
-Phần đuôi dùng chung cho mọi lời nhắc: `instrumental, traditional East Asian xianxia ensemble, acoustic, warm natural reverb, no vocals, no drums kit, seamless loop, steady tempo`. Bản nào cần trống thì bỏ `no drums kit`.
+Lời nhắc đầy đủ: `Chinese traditional, xianxia, <lời nhắc riêng>, soft sustained strings, continuous, game soundtrack`, 120 giây. Rút ra từ các bản thử 26/12:
+
+- Viết dạng nhãn ngắn cách nhau dấu phẩy thì bài liền mạch; viết thành câu văn dài thì bài bị ngắt quãng.
+- Không viết câu phủ định (`no vocals`, `no ending`...): bản thử có câu phủ định bị ngắt khúc, có bản gần như im lặng.
+
+Chọn bản và điểm cắt: `node client/scripts/am-thanh/cat-nhac.mjs NH-11` (điểm nối vòng đúng số ô nhịp, ít khoảng tụt).
 
 ## Danh sách
 
