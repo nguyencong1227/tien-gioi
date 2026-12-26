@@ -13,7 +13,7 @@ const TAY = {
 const AO = { collar: "cheo", belt: true, chua_mep: true, hem: true, cuff: true, ...TAY };
 
 export const OUTFITS_TP37 = {
-  // mặt chuột con: tai tròn rất to lòng sẫm, mõm trắng, ria trắng hai bên
+  // mặt chuột con: tai tròn rất to lòng vàng nhạt, mõm nhọn trắng, ria trắng hai bên
   163: {
     ten: "Linh thử bào",
     id: "outfit_chuot_con",
@@ -21,19 +21,18 @@ export const OUTFITS_TP37 = {
     ...AO,
     ve: hinhVat(
       [
-        ".sss.....SSS.",
-        "swwws...SwwwS",
-        "swwws...SwwwS",
-        "swwssssssSwwS",
-        ".sssssssssSS.",
-        "..sskssskSS..",
-        "..sskssskSS..",
-        "w.sssssssSS.w",
-        ".wwswwkwwSww.",
-        "...wwwkwwW...",
-        "ww.wkwkwkW.ww",
-        "...wwkwkwW...",
-        "....wwwWW....",
+        "..sss...SSS..",
+        ".sggGs.SggGS.",
+        ".sgggs.SgggS.",
+        ".sggGsssggGS.",
+        "..sssssssSS..",
+        "...sksssks...",
+        "...sksssks...",
+        ".w.sssssSS.w.",
+        "w.wsswkwSSw.w",
+        "....wwkww....",
+        ".....wkw.....",
+        "......w......",
       ],
       1,
     ),
@@ -144,7 +143,7 @@ export const MU_TP37 = {
       // dây chằng: bốn đoạn chéo nối hai vành thành chữ W
       for (const i of [-1.5, -0.5, 0.5, 1.5])
         khoi(-1.64, -1.04, () => 1, GOLD, 54, 7, {
-          lech: (t) => R * 0.52 * (i + (Math.abs(i) > 1 === i < 0 ? t - 0.5 : 0.5 - t)),
+          lech: (t) => R * 0.47 * (i + (Math.abs(i) > 1 === i < 0 ? t - 0.5 : 0.5 - t)),
           sac: () => 0,
         });
     },
@@ -163,7 +162,7 @@ export const MU_TP37 = {
         50,
         5,
       );
-      khoi(-1.86, -1.76, () => R * 1.1, SUB, 52, 6);
+      khoi(-1.9, -1.72, () => R * 1.12, SUB, 52, 6);
       khoi(
         -2.34,
         -2,
@@ -174,10 +173,10 @@ export const MU_TP37 = {
         { sac: (u) => (u < 0 ? 0 : 1) },
       );
       for (const [x, v] of [
-        [-0.6, -1.2],
-        [0.62, -1.5],
+        [-0.56, -1.24],
+        [0.6, -1.5],
       ])
-        khoi(-2, v, () => 2, GOLD, 51, 6.5, { lech: () => R * x, sac: (u) => (u < 0 ? 0 : 1) });
+        khoi(-2, v, () => 1.5, GOLD, 51, 6.5, { lech: () => R * x, sac: (u) => (u < 0 ? 0 : 1) });
     },
   },
   // bánh flan: thân thang màu chính, nước đường màu phụ phủ đỉnh chảy xuống, chóp kem, đĩa trắng
@@ -202,7 +201,7 @@ export const MU_TP37 = {
 };
 export const MU_TP37_MAU = {
   115: [0xc04838, 0x5c3c28],
-  116: [0xa86838, 0xf0d8a8],
+  116: [0xa86838, 0x3c78a8],
   117: [0xf8d878, 0xa85020],
 };
 
