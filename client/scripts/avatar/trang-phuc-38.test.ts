@@ -209,8 +209,6 @@ describe("y phục 167-170", () => {
           vay(m).filter((q) => q[1] < S.ground - 1 && Math.abs(q[0] - x0) <= 6);
         const hang = (p: Diem[], y: number) =>
           p.filter((q) => q[1] === y).sort((a, b) => a[0] - b[0]);
-
-        const sac = (p: Diem[], r: string, i: number) => p.filter((q) => q[2] === dai(r)[i]);
         const vt = (m: number, r: string) =>
           cua(
             con(m).filter((q) => q[1] > S.ground - 15),
