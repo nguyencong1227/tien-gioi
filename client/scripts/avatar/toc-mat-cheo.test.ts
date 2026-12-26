@@ -199,6 +199,13 @@ describe("mặt góc chéo", () => {
       expect(soc.filter((u) => u > R * 0.2).length).toBeGreaterThan(5);
       return;
     }
+    if (ma === 148) {
+      // mặt nạ lửa: hàng môi là chân các lưỡi lửa, xét lõi vàng ở cằm nằm lệch về phía quay
+      const loi = diem(L, (r) => r === RAMP.GOLD);
+      expect(loi.length).toBeGreaterThanOrEqual(4);
+      expect(tb(loi, 0)).toBeGreaterThan(0.4);
+      return;
+    }
     if (ma !== 65 && moi.length && moi.length < 5) expect(tb(moi, 0)).toBeGreaterThan(0.4);
   });
 
@@ -362,8 +369,8 @@ describe("mặt góc chéo", () => {
       expect(xa.length).toBeGreaterThan(0);
       if (ma !== 16 && ma !== 21) expect(gan.length).toBeGreaterThanOrEqual(xa.length);
       expect(N(1).length).toBe(0);
-      // mắt xa chỉ thấy một cột (19: mày trắng rủ ngang hàng mắt; 101, 132, 133, 135, 136, 140, 143, 145: mặt nền hay quầng mắt trắng nên chỉ đếm con ngươi)
-      const hang = diem(mat("down_right", ma), (r, u, v) => v === 1.5 && u > R * 0.35 && (r === RAMP.EYE || (![101, 132, 133, 135, 136, 140, 143, 145].includes(ma) && r === RAMP.WHITE))); // prettier-ignore
+      // mắt xa chỉ thấy một cột (19: mày trắng rủ ngang hàng mắt; 101, 132, 133, 135, 136, 140, 143, 145, 147, 148: mặt nền hay quầng mắt trắng nên chỉ đếm con ngươi)
+      const hang = diem(mat("down_right", ma), (r, u, v) => v === 1.5 && u > R * 0.35 && (r === RAMP.EYE || (![101, 132, 133, 135, 136, 140, 143, 145, 147, 148].includes(ma) && r === RAMP.WHITE))); // prettier-ignore
       if (ma !== 19) expect(hang.length).toBeLessThanOrEqual(1);
     },
   );
