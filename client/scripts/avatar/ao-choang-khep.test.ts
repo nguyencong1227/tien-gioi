@@ -63,6 +63,37 @@ describe("áo choàng chưa vào game", () => {
     120000,
   );
 
+  it.each(CO)(
+    "%s: nhìn trước và chéo trước chỉ có nền và viền gấu, không mảnh hình sau lưng",
+    (_i, S) => {
+      const nen = (MARKER as any)[RAMP.MAIN] as number[];
+      // hình một con vật / một vật ở giữa lưng, nền trơn: ngoài hai hàng viền gấu và cổ áo thì mặt trước không có màu nào khác nền
+      for (const m of [29, 45, 50, 52, 53, 54])
+        for (const d of ["down", "down_right"])
+          for (const [a, f] of [
+            ["idle", 0],
+            ["walk", 4],
+            ["cast_slam", 3],
+          ] as const) {
+            const F = frameLayers(S, { ...LOOKS.nam, choang: m }, d, a, f) as any;
+            const L = F.parts.cloak.layer;
+            const s = L.paint();
+            const lech: string[] = [];
+            let [day, gau] = [0, 0];
+            for (let y = 0; y < s.h; y++)
+              for (let x = 0; x < s.w; x++) if (s.alpha(x, y)) day = Math.max(day, y);
+            for (let y = Math.round(F.J.hipC.y); y <= day; y++)
+              for (let x = 0; x < s.w; x++) {
+                if (!s.alpha(x, y) || nen.includes(s.rgb(x, y))) continue;
+                if (y >= day - 4) gau++;
+                else lech.push(`${x},${y}`);
+              }
+            expect(lech, `${m} ${d} ${a}${f}`).toEqual([]);
+            expect(gau, `${m} ${d} ${a}${f}: viền gấu`).toBeGreaterThanOrEqual(6);
+          }
+    },
+  );
+
   it("40x52 chéo sau, tung chiêu bổ: mặt thỏ (53), sừng trâu (50), sừng quỷ (29) không bị mép vạt xén", () => {
     const dem = (m: number, r: string) => {
       const look = { ...LOOKS.nu, choang: m };
