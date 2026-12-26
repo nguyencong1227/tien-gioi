@@ -183,13 +183,13 @@ describe("y phục 91-94", () => {
         const huou = trong(94);
         const mat = cua(huou, "GRIP");
         const gac = cua(huou, "GOLD").filter((q) => q[1] < cao(mat));
-        for (const h of [-1, 1]) expect(gac.filter((q) => (q[0] - tb(mat, 0)) * h > 0).length, `${nhan}: gạc ${h}`).toBeGreaterThanOrEqual(hep ? 4 : 5); // prettier-ignore
+        for (const h of [-1, 1]) expect(gac.filter((q) => (q[0] - tb(mat, 0)) * h > 0).length, `${nhan}: gạc ${h}`).toBeGreaterThanOrEqual(hep ? 5 : 7); // prettier-ignore
         expect(mat.filter((q) => q[1] === cao(mat)).length, `${nhan}: mắt`).toBe(2);
         expect(mat.filter((q) => q[1] > cao(mat) + 2).length, `${nhan}: mũi`).toBe(3);
         const mat2 = cua(huou, "SUB", "WHITE");
         if (!hep)
           expect(be(mat2, cao(mat) - 2), `${nhan}: má`).toBeGreaterThan(be(mat2, cao(mat) + 2) + 2);
-        expect(cua(huou, "WHITE").length, `${nhan}: mõm`).toBeGreaterThanOrEqual(4);
+        expect(cua(huou, "WHITE").length, `${nhan}: mõm`).toBeGreaterThanOrEqual(8);
       }
   });
 });
