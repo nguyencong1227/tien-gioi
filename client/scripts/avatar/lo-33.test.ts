@@ -657,8 +657,10 @@ describe("ngoại hình vũ khí 136-139", () => {
     expect(canM.length, "cán tên").toBeGreaterThanOrEqual(6);
     expect(long_.length, "lông").toBeGreaterThanOrEqual(6);
     for (const h of [-1, 1]) expect(long_.filter((q) => (q[1] + 0.5) * h > 1).length, `lông ${h}`).toBeGreaterThanOrEqual(3); // prettier-ignore
-    expect(thep.length, "đầu thép").toBeGreaterThanOrEqual(28);
-    expect(rong(thep), "đầu rộng").toBeGreaterThanOrEqual(10);
+    const be = S.id === "40x52";
+    expect(thep.length, "đầu thép").toBeGreaterThanOrEqual(be ? 20 : 30);
+    // đầu thon: đủ rộng để ra ngạnh nhưng không bè như lưỡi xẻng (M, N góp ý ở #3262)
+    expect(rong(thep), "đầu rộng").toBe(8);
     expect(beX(thep, max(thep, 0)), "mũi nhọn").toBeLessThan(rong(thep) - 1);
     expect(tb(thep, 0), "lông phía tay").toBeGreaterThan(tb(long_, 0) + 3);
     // 136: đâm và bổ sát mép ô ở bộ động tác mới vẫn còn đầu thép: tô đầu thép sang màu vàng rồi đếm điểm đổi màu

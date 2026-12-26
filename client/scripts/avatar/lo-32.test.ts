@@ -674,6 +674,11 @@ describe("ngoại hình vũ khí 132-135", () => {
     expect(tb(long_, 0), "lồng ở đầu").toBeGreaterThan(tb(can, 0) + 4);
     expect(rong(long_), "lồng phình").toBeGreaterThanOrEqual(12);
     expect(beX(long_, max(long_, 0)), "đầu tròn").toBeLessThan(rong(long_) - 1);
+    expect(
+      [0, 1, 2, 3].map((i) => beX(long_, max(long_, 0) - i)),
+      "chót lồng tròn dần, không phẳng",
+    ).toEqual([6, 8, 10, 12]);
+    expect(beX(long_, min(long_, 0) + 1), "lồng thuôn về phía cán").toBeLessThan(rong(long_) - 1);
     const xL = Math.round(tb(long_, 0) - 0.5);
     const sang = long_.filter(
       (q) => q[0] === xL && [dai("MAIN")[0], dai("MAIN")[1]].includes(q[2]),
