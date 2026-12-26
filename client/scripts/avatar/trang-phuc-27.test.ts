@@ -244,7 +244,7 @@ describe("y phục 123-126", () => {
             vanh.filter((q) => q[0] === xt && q[1] <= yt - 5).length,
             `${nhan}: tay cầm trên`,
           ).toBe(2);
-        expect(hang(vanh, yt - 3).filter((q) => Math.abs(q[0] - xt) === 1), `${nhan}: khoảng hở`).toHaveLength(0); // prettier-ignore
+        for (const h of [-2, 2]) expect([...vanh, ...nan].filter((q) => q[0] === xt && q[1] === yt + h), `${nhan}: khoảng hở ${h}`).toHaveLength(0); // prettier-ignore
       }
   });
 });
@@ -436,7 +436,11 @@ describe("áo choàng 55-56", () => {
         ["up_right", 2],
       ] as const) {
         const p = o("85", d);
-        const [k, c] = [cua(p, "MAIN"), cua(p, "GRIP")];
+        const [k, c] = [cua(o("85", d.split("_")[0]!), "MAIN"), cua(p, "GRIP")]; // khối đo ở nhìn thẳng
+        expect(
+          cua(p, "MAIN").every((q) => k.some((r) => r[0] === q[0])),
+          `${d}: khối đứng yên`,
+        ).toBe(true);
         expect(manh(c), d).toBe(n);
         for (const i of [0, 1] as const) {
           expect(Math.min(...c.map((q) => q[i])), d).toBeGreaterThan(
