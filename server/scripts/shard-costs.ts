@@ -104,6 +104,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:sfx": 30, // 09/12 trung vị 5 lượt: 40 -> 30
   "e2e:nhac": 20, // 26/12 đo cục bộ 14 s, chờ số đo CI
   "e2e:lod": 36, // 11/12 trung vị 3 lượt 7 shard: 50 -> 36
+  "e2e:khu-dan-cu": 30, // ước từ ~15 s trên máy; đo lại bằng shard-costs-suggest khi có 3 lượt CI
   "e2e:tween": 19, // đo CI trung vị 08/12 (46 -> 30; trung vị CI 29.9 s (3 lượt)); 11/12 trung vị 3 lượt 7 shard: 30 -> 19
   "e2e:windup-fx": 58, // trung vị CI 75,6 s (4 lượt); 11/12 trung vị 3 lượt 7 shard: 76 -> 58
   "e2e:world-fx": 132, // 21/12 runner Chrome 159, trung vị 3 lượt CI: 90 -> 132 (131,8 s; 50772654192 đo 145,2 s)
