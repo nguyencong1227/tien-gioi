@@ -332,14 +332,12 @@ export const KIEM_LO_33 = {
     id: "ws_mui_ten",
     ...DO,
     hinh({ t, s, dai }) {
-      // ngắn hơn mẫu, đầu thép dài hơn nửa thân để đâm / bổ sát mép ô vẫn còn đầu
-      const D = dai - 4.2;
-      if (t < 0 || t > D) return null;
+      if (t < 0 || t > dai) return null;
       const a = Math.abs(s);
-      const dau = D * 0.42;
-      if (t > dau) return a < 0.8 + ((D - t) / (D - dau)) * 3 ? [WHITE, s < 0 ? 0 : 2] : null;
+      const dau = dai * 0.5;
+      if (t > dau) return a < 0.8 + ((dai - t) / (dai - dau)) * 3.5 ? [WHITE, s < 0 ? 0 : 2] : null;
       const q = t + a * 0.9;
-      if (a > 1.1 && a < 4 && q > D * 0.1 && q < D * 0.4) return [SUB, s < 0 ? 0 : 1];
+      if (a > 1.1 && a < 4 && q > dai * 0.08 && q < dai * 0.42) return [SUB, s < 0 ? 0 : 1];
       return a < 1.2 ? [MAIN, s < 0 ? 0 : 2] : null;
     },
   },
