@@ -266,10 +266,19 @@ export const MU_TP14_MAU = {
 /** Đóng hình ký tự giữa nền áo choàng: `nen(x, y)` trả [dải màu, sắc] của nền. */
 export const tranh = (hinh, dx, tren, nen) =>
   function ve(L, S, J, { rows, vai, day }) {
-    const cx = Math.round(vai.x) - (J.dir === "right" ? 5 : 0);
+    let cx = Math.round(vai.x) - (J.dir === "right" ? 5 : 0);
     const y0 = Math.round(vai.y) + 3;
     const cao = day - y0;
     const yh = Math.round(tren(y0, cao, day));
+    // chéo sau: người nghiêng làm mép trái hình lọt ra ngoài vạt (mất tai, mất sừng) thì nhích vào, tối đa hai điểm
+    if ((J.cheo ?? J.dir) === "up_right") {
+      let hut = 0;
+      for (const [y, lo] of rows) {
+        const i = hinh[y - yh]?.search(/[^.]/) ?? -1;
+        if (y >= y0 && i >= 0) hut = Math.max(hut, lo + 1 - (cx - dx + i));
+      }
+      cx += Math.min(2, hut);
+    }
     for (const [y, lo, hi] of rows)
       for (let x = lo; x <= hi; x++) {
         if (y < y0) continue;

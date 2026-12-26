@@ -160,6 +160,11 @@ Stable Audio 3 Small SFX; lời nhắc ở `docs/audio/TIENG_AI.md`, bảng loà
 | AT-34 | Trùm dựng giáp |
 | AT-35 | Trùm gọi quái |
 | AT-36 | Đạn của quái |
+| AT-371 | Bước chân: cỏ |
+| AT-372 | Bước chân: cỏ rậm |
+| AT-373 | Bước chân: đất |
+| AT-374 | Bước chân: đá lát |
+| AT-375 | Bước chân: cát |
 | AT-40 | Chiêu hệ Kim (bản lùi) |
 | AT-41 | Chiêu hệ Mộc (bản lùi) |
 | AT-42 | Chiêu hệ Thủy (bản lùi) |
