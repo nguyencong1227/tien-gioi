@@ -263,12 +263,12 @@ export const PHU_KIEN_39 = {
         phat > 0
           ? [
               "..kk........",
-              ".kmmk.......",
-              ".kmmmk.kkk..",
-              "..kmmmkmmmk.",
-              "kkkmmmmmwmgg",
-              "kmmmmmmmmmg.",
-              ".kkkmmmmmk..",
+              ".knnk.......",
+              ".knnnk.kkk..",
+              "..knnnkmmmk.",
+              "kkknnnmmwmgg",
+              "kmmnnnnmmmg.",
+              ".kkknnnnmk..",
               "....kkkkk...",
               "............",
             ]
@@ -300,7 +300,7 @@ export const MA_PHU_KIEN_39 = Object.keys(PHU_KIEN_39);
 const DO = { chan: "khong", mau_chan: SUB, tua: SUB };
 /** Ngoại hình vũ khí 160-163: `hinh(p)` như `KIEM_LO_3`. */
 export const KIEM_LO_39 = {
-  // chìa khoá: vòng tròn rỗng phía tay, thân thẳng, hai răng ở đầu một bên
+  // chìa khoá: vòng tròn rỗng phía tay, thân thẳng, hai răng ở đầu một bên (thân ngắn thì chỉ còn răng ngoài, răng trong dính vào vòng)
   160: {
     ten: "Kim thược",
     id: "ws_chia_khoa",
@@ -311,7 +311,7 @@ export const KIEM_LO_39 = {
       if (r < 3.7 && t < 6) return r > 1.3 ? [MAIN, s < 0 ? 0 : 1] : null;
       if (Math.abs(s) < 1.5) return [MAIN, s < 0 ? 0 : 1];
       const g = dai - t;
-      return s > 0 && s < 5.2 && (g < 2.6 || (g > 4.4 && g < 7)) ? [MAIN, 0] : null;
+      return s > 0 && s < 5.2 && (g < 2.6 || (dai > 13 && g > 4.4 && g < 7)) ? [MAIN, 0] : null;
     },
   },
   // mái chèo: cán màu phụ, bản chèo dẹt bo tròn có sống giữa

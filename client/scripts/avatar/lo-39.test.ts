@@ -656,6 +656,11 @@ describe("phụ kiện 155-158", () => {
           const [minhQ, matQ, moQ] = [cua(cr, "MAIN"), cua(cr, "WHITE"), cua(cr, "GOLD")];
           expect(minhQ.length, `${nhan}: mình quạ`).toBeGreaterThanOrEqual(25);
           expect(matQ.length, `${nhan}: mắt quạ`).toBe(1);
+          // hai khung cùng sắc: mình và cánh luôn là sắc sẫm, không nháy nhạt theo nhịp vỗ
+          expect(
+            minhQ.filter((q) => q[2] === dai("MAIN")[2]).length / minhQ.length,
+            `${nhan}: quạ sẫm màu`,
+          ).toBeGreaterThanOrEqual(0.4);
           expect(moQ.length, `${nhan}: mỏ quạ`).toBeGreaterThanOrEqual(3);
           expect(
             (tb(moQ, 0) - tb(minhQ, 0)) * (d === "right" ? -1 : 1),
@@ -776,10 +781,15 @@ describe("ngoại hình vũ khí 160-163", () => {
     const rangK = kM.filter((q) => q[0] > Math.max(...lo_) + 3 && (q[1] > 1 || q[1] < -2));
     expect(rangK.length, "răng chìa").toBeGreaterThanOrEqual(9);
     expect(new Set(rangK.map((q) => Math.sign(q[1] + 0.5))).size, "răng một bên").toBe(1);
+    // thân ngắn (40x52) chỉ còn răng ngoài, không dính vào vòng
+    expect(cum(rangK), "số răng").toBe(S.W > 40 ? 2 : 1);
+    expect(min(rangK, 0) - Math.max(...lo_), "răng rời vòng").toBeGreaterThanOrEqual(4);
     expect(thanK.length, "thân chìa").toBeGreaterThanOrEqual(20);
-    expect(kM.length, "chìa vàng").toBeGreaterThanOrEqual(66);
+    expect(kM.length, "chìa vàng").toBeGreaterThanOrEqual(60);
+    // thân ngắn thì từ vòng tới răng ngoài đều cân: không còn răng trong
+    const cuoiV = S.W > 40 ? Math.max(...lo_) + 1 : min(rangK, 0);
     canV(
-      kM.filter((q) => q[0] <= Math.max(...lo_)),
+      kM.filter((q) => q[0] < cuoiV),
       "vòng chìa",
     );
     // 161: cán màu phụ mảnh, bản chèo dài gấp rưỡi bề ngang, phình dần rồi bo đầu
