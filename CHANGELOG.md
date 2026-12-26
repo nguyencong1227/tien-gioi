@@ -5,6 +5,7 @@
 ## [Chưa phát hành] — sau v0.7.3
 
 ### Người chơi
+- **Huy hiệu trạng thái có hình (B, UI-09, #2840):** ô trạng thái ở HUD của 14 trạng thái (Bỏng, Độc, Choáng, Hộ thể, Tăng tốc...) cùng phù / dấu hệ Hỏa có thêm hình 20x20 đứng trước chữ; có hại: đế vát màu son, mũi nhọn chỉ xuống; có lợi: đế tròn ngọc, mũi nhọn chỉ lên. Phù / dấu của tám hệ còn lại giữ ô chữ như cũ cho tới khi có hình được duyệt. Tên, số giây, câu cho trình đọc màn hình không đổi.
 - **Gói nhân vật tám hướng: đòn đánh và niệm chiêu cũng quay chéo, vệt chém đi đúng khung (B, #2987 mục 4):** khi bật `?avatar8=1`, nhân vật ra đòn theo cả tám hướng thay vì ép về bốn; vệt chém / đâm / bổ / giơ tay lấy theo từng khung của gói mới, gồm tờ vệt chéo và vệt chém lên. Mặc định vẫn tắt, gói hiện tại không đổi.
 - **Gói nhân vật tám hướng: người lao tới / nhảy lên theo từng khung của đòn (B, #2987 mục 4):** khi bật `?avatar8=1`, chém lao tới trước vài điểm, đâm phóng người, chiêu bậc cao nhảy lên (bóng ở lại mặt đất), vệt chiêu bám theo thân. Mặc định vẫn tắt, gói hiện tại không đổi.
 - **Chiêu cao bậc có hoa văn trận dưới chân (A, #2842):** chiêu học từ Hóa Thần trở lên hiện trận pháp theo hệ quanh người dùng; chỉ ở mức đồ hoạ Cao trở lên.
