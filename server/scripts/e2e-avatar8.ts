@@ -1,5 +1,8 @@
-// E2E THẬT nhân vật TÁM HƯỚNG `?avatar8=1` (#2987, gói v2 của N + ô có lề #3119): server Colyseus thật + Chrome headless + client đã build, vào game thật với cờ bật. Kiểm đúng cách người chơi thấy:
-//   1. Cờ bật: bảng kê v2 tải về, kho ảnh v2 có tờ đã giải mã (nhân vật của mình được nâng lên v2), KHÔNG tờ nào lỗi (404).
+// E2E THẬT nhân vật TÁM HƯỚNG (#2987, gói v2 của N + ô có lề #3119): server Colyseus thật + Chrome headless + client đã build. Từ khi tám hướng BẬT MẶC ĐỊNH (`AVATAR8_DEFAULT`), có BA chế độ qua tham số `--avatar8=`:
+//   `none` (mặc định): vào game KHÔNG cờ, đúng điều người chơi gặp: phải ra tám hướng (chạy đủ ca 1-6 dưới đây);
+//   `1`: cờ bật tường minh (cùng các ca như `none`); `0`: `?avatar8=0` tắt: ở lại bản 1 (không tải gói v2, trang ghép 1000x416, không lỗi console).
+// Kiểm đúng cách người chơi thấy:
+//   1. Cờ bật (chế độ `none` / `1`): bảng kê v2 tải về, kho ảnh v2 có tờ đã giải mã (nhân vật của mình được nâng lên v2), KHÔNG tờ nào lỗi (404).
 //   2. Trang ghép dùng ô CÓ LỀ: canvas trang 992x544 (16 cột x 8 dòng ô 62x68), không phải 1000x416.
 //   3. Đi chéo (giữ hai phím): tờ nhóm `co_ban` của v2 được xin; ra đòn (J): tờ nhóm `chieu` được xin, hàng ghép của đòn lên được trang (số hàng đã ghép tăng).
 //   4. Đòn đánh theo TÁM hướng (#2987 mục 4): ra đòn chéo / lên / ngang / sang trái; hình ghép nhận hướng tám phía (`e.dir8`) và vệt lấy ĐÚNG tờ theo `vet` của khung (`slash-len` cho
@@ -7,7 +10,7 @@
 //   5. Dời hình theo khung (`doi`: chém lao tới, bóng ở lại, vệt bám sprite, về chỗ cũ sau đòn) và giảm chuyển động tắt độ dời + vệt kể cả giữa đòn.
 //   6. Không có lỗi console / exception; ảnh chụp lúc đi chéo và lúc ra đòn (E2E_SHOTS) để đọc bằng mắt.
 // Thoát 0 khi đạt, 1 khi sai.
-// Chạy: `npm run build -w client && cd server && npx tsx scripts/e2e-avatar8.ts` (cần google-chrome). CHƯA có lệnh `e2e:avatar8` trong package.json vì `e2e-all.test.ts` đòi dòng chi phí đo từ >= 5 lượt CI.
+// Chạy: `npm run build -w client && npm run e2e:avatar8 -w server [-- --avatar8=none|1|0] [--slow-frame <ms>]` (cần google-chrome; hoặc `cd server && npx tsx scripts/e2e-avatar8.ts ...`). `--slow-frame <ms>` (hoặc `TG_SLOW_FRAME_MS`) giả khung chậm của runner.
 import { execSync, type ChildProcess } from "node:child_process";
 import { existsSync, mkdtempSync } from "node:fs";
 import http from "node:http";
@@ -20,6 +23,7 @@ import { WebSocketTransport } from "@colyseus/ws-transport";
 import { DEFAULT_MAP_ID } from "@tien-gioi/shared";
 import { Tab, sleep, listenWithRetry, removeTmpDirs, killChrome } from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
+import { slowFrameMs, slowFrameSource } from "./chrome-slow-frame";
 import { freePort } from "../src/test-port.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -36,10 +40,27 @@ const KEY = {
 } as const;
 type K = keyof typeof KEY;
 
+/** Chế độ cờ: `none` = không cờ (mặc định mới), `1` = bật tường minh, `0` = tắt. */
+const MODES = ["none", "1", "0"] as const;
+type Mode = (typeof MODES)[number];
+const MODE: Mode = (() => {
+  const a = process.argv.find((x) => x.startsWith("--avatar8="));
+  const v = a ? a.slice("--avatar8=".length) : "none";
+  if (!(MODES as readonly string[]).includes(v))
+    throw new Error(`--avatar8= chỉ nhận ${MODES.join(" | ")}, nhận được "${v}"`);
+  return v as Mode;
+})();
+/** Chuỗi truy vấn cờ nối sau `?debug=1`. */
+const FLAG_QUERY = MODE === "none" ? "" : `&avatar8=${MODE}`;
+/** Ném khi chế độ `0` đã kiểm xong phần của mình (các ca 1-6 chỉ áp dụng khi tám hướng bật). */
+class OffCaseDone extends Error {}
+
 async function main() {
   const CDP = await freePort();
   let PORT = await freePort();
-  out("=== E2E THẬT nhân vật tám hướng ?avatar8=1: server Colyseus thật + Chrome headless ===");
+  out(
+    `=== E2E THẬT nhân vật tám hướng (chế độ cờ: ${MODE}): server Colyseus thật + Chrome headless ===`,
+  );
   if (!existsSync(path.join(clientDist, "index.html"))) {
     execSync("npm run build -w client", { cwd: repoRoot, stdio: "inherit" });
   }
@@ -114,9 +135,9 @@ async function main() {
       for (const k of ks) await key(k, "keyUp");
     };
     await T.send("Page.addScriptToEvaluateOnNewDocument", {
-      source: `localStorage.setItem("tg_newbie_guide_dismissed", "1"); localStorage.setItem("tg_quality", "high"); localStorage.setItem("tien-gioi:name", ${JSON.stringify(NAME)}); localStorage.setItem("tien-gioi:secret", ${JSON.stringify(SECRET)});`,
+      source: `localStorage.setItem("tg_newbie_guide_dismissed", "1"); localStorage.setItem("tg_quality", "high"); localStorage.setItem("tien-gioi:name", ${JSON.stringify(NAME)}); localStorage.setItem("tien-gioi:secret", ${JSON.stringify(SECRET)});${slowFrameSource(slowFrameMs())}`,
     });
-    await T.send("Page.navigate", { url: `http://127.0.0.1:${PORT}/?debug=1&avatar8=1` });
+    await T.send("Page.navigate", { url: `http://127.0.0.1:${PORT}/?debug=1${FLAG_QUERY}` });
     await T.waitFor(
       `typeof window.__switchAuthView === 'function' && !!document.getElementById('login-form')`,
       "form đăng nhập",
@@ -133,6 +154,40 @@ async function main() {
       (await ev(
         `performance.getEntriesByType('resource').map((r) => r.name).filter((n) => n.includes('/assets/avatar-v2/'))`,
       )) as string[];
+
+    // ---------------- Chế độ 0 (`?avatar8=0`): ở lại bản 1 ----------------
+    if (MODE === "0") {
+      out(
+        "\n--- Chế độ 0 (?avatar8=0): ở lại bản 1: không tải gói v2, trang ghép 1000x416, không lỗi ---",
+      );
+      await T.waitFor(
+        `window.__scene.textures.getTextureKeys().some((k) => k.startsWith('avatar-page-'))`,
+        "bản 1 dựng trang ghép đầu tiên",
+        30000,
+      );
+      await sleep(1500); // chờ yên: nếu mã vẫn xin gói v2 thì lúc này đã có yêu cầu tải
+      const r0 = await resources();
+      must(
+        r0.length === 0,
+        `cờ tắt: không được tải gì từ avatar-v2: ${JSON.stringify(r0.slice(0, 5))}`,
+      );
+      must(
+        (await ev(`window.__scene.avatar.v2Stats()`)) === null,
+        "cờ tắt: kho ảnh v2 phải là null (v2Stats)",
+      );
+      const pages0 = (await ev(
+        `window.__scene.textures.getTextureKeys().filter((k) => k.startsWith('avatar-page-')).map((k) => { const s = window.__scene.textures.get(k).getSourceImage(); return [k, s.width, s.height]; })`,
+      )) as [string, number, number][];
+      must(
+        pages0.length > 0 && pages0.every(([, w, h]) => w === 1000 && h === 416),
+        `cờ tắt: mọi trang ghép phải là 1000x416 (bản 1): ${JSON.stringify(pages0)}`,
+      );
+      must(T.errors.length === 0, `lỗi console: ${JSON.stringify(T.errors)}`);
+      ok(
+        `cờ tắt: 0 tải avatar-v2, v2Stats null, ${pages0.length} trang ghép 1000x416, 0 lỗi console`,
+      );
+      throw new OffCaseDone();
+    }
 
     // ---------------- Ca 1: gói v2 nạp ----------------
     out(
@@ -181,8 +236,15 @@ async function main() {
     await hold(["a", "w"], 900);
     await T.shot("av8-2-di-cheo-nguoc");
     const rows0 = (await ev(`window.__scene.avatar.controller.stats().composed`)) as number;
+    // Tư thế đòn đánh chỉ giữ SLASH_MS = 220 ms: máy chậm (một khung > 220 ms) thì hết hạn trước lần cập nhật kế và không hàng đòn nào được ghép. Chờ tới khi phím J THẬT đã ra đòn
+    // (`lastAttack` đổi), rồi giữ tư thế trong CÙNG lượt đó.
+    const atk0 = (await ev(`window.__scene.lastAttack?.at ?? -1`)) as number;
     await key("j", "keyDown");
-    await sleep(60);
+    await T.waitFor(
+      `(() => { const sc = window.__scene; if (!((sc.lastAttack?.at ?? -1) > ${atk0})) return false; sc.players.get(sc.sid).slashUntil = sc.time.now + 5000; return true; })()`,
+      "phím J ra đòn",
+      15000,
+    );
     await key("j", "keyUp");
     await sleep(120);
     await T.shot("av8-3-ra-don");
@@ -192,6 +254,7 @@ async function main() {
       15000,
     );
     await sleep(600);
+    await ev(`(() => { const sc = window.__scene; sc.players.get(sc.sid).slashUntil = 0; })(); 1`); // bỏ tư thế đang giữ
     const r3 = await resources();
     must(
       r3.some((n) => /-chieu\.png/.test(n)),
@@ -227,11 +290,18 @@ async function main() {
       (await ev(`(async () => {
         const sc = window.__scene; const out = [];
         const t00 = performance.now();
+        // vệt của hướng TRƯỚC còn đứng trên màn hình (tư thế đang được giữ): bỏ tư thế rồi chờ vệt tắt, để mẫu đầu không phải của ca cũ
+        const hero = sc.players.get(sc.sid); hero.slashUntil = 0;
+        while (hero.fxTrail && hero.fxTrail.visible && performance.now() - t00 < 12000) await new Promise((res) => requestAnimationFrame(res));
         while (performance.now() - t00 < 12000) {
           sc.slash(${angle});
+          // giữ tư thế đòn (xem ca 3): hoạt ảnh đánh chạy một lượt rồi đứng ở khung cuối (khung cuối có vệt), nên không phụ thuộc tốc độ khung. \`slash()\` còn hồi chiêu thì không đổi gì.
+          const me = sc.players.get(sc.sid); if (me && sc.facing === ${angle}) me.slashUntil = sc.time.now + 5000;
           const t0 = performance.now();
           await new Promise((res) => { const f = () => {
             const e = sc.players.get(sc.sid); const tr = e && e.fxTrail;
+            // đòn chạy xong thì đứng ở khung cuối, mà khung cuối của vài hướng (lên) không khai vệt: phát lại để vệt lặp lại, không phụ thuộc tốc độ khung
+            if (e && e.playerAnimState === 'slash' && !e.sprite.anims.isPlaying) e.sprite.anims.restart();
             out.push({ dir8: (e && e.dir8) || null, vis: !!(tr && tr.visible), key: tr && tr.texture ? tr.texture.key : null, flip: tr ? tr.flipX : null, dx: (e && e.doiX) || 0, dy: (e && e.doiY) || 0, sx: e ? e.sprite.x : null, sy: e ? e.sprite.y : null, shx: e && e.shadow ? e.shadow.x : null, tx: tr ? tr.x : null });
             // freeze: ngừng vòng lặp Phaser ngay khi đã thấy vệt để chụp ảnh đọc bằng mắt (khung vẽ cuối giữ nguyên trên canvas); người gọi bật lại bằng wake()
             if (${freeze} && out.filter((x) => x.vis).length >= 3) { sc.game.loop.sleep(); res(); }
@@ -239,6 +309,7 @@ async function main() {
           }; requestAnimationFrame(f); });
           if (out.filter((x) => x.vis).length >= 3) break;
         }
+        hero.slashUntil = 0; // bỏ tư thế đang giữ: phần sau kiểm độ dời về 0 khi hết đòn
         return out;
       })()`)) as Sample[];
     const cases: {
@@ -299,6 +370,13 @@ async function main() {
         lunge: { x: -6, y: 0 },
       },
     ];
+    /** Đứng yên thật: hết tư thế đòn, hết độ dời, rồi qua thêm 12 khung cho tween co giãn trả về chỗ cũ (đếm khung, không đếm giờ). */
+    const settled = (when: string) =>
+      T.waitFor(
+        `(() => { const sc = window.__scene; const e = sc.players.get(sc.sid); if (e.playerAnimState === 'slash' || e.doiX || e.doiY) { window.__calm = null; return false; } window.__calm ??= sc.game.loop.frame; if (sc.game.loop.frame - window.__calm < 12) return false; window.__calm = null; return true; })()`,
+        `nhân vật đứng yên ${when}`,
+        15000,
+      );
     const isDiag = (d: string) => d.includes("_");
     for (const c of cases) {
       const shotName =
@@ -318,10 +396,11 @@ async function main() {
           dx: number;
           dy: number;
         };
-      await sleep(900); // đòn trước đã xong, tween co giãn đã trả về chỗ cũ
+      await settled("trước đòn");
       const rest = await restAt();
       const seen = await strike(c.angle, shotName !== null);
       const vis = seen.filter((x) => x.vis);
+      if (vis.length < 3) out(`  [chẩn đoán] ${JSON.stringify(seen.slice(0, 16))}`);
       must(
         vis.length >= 3,
         `đòn ${c.name}: chỉ ${vis.length} mẫu có vệt / ${seen.length} mẫu (hàng ghép của đòn chưa lên?)`,
@@ -392,7 +471,7 @@ async function main() {
         `đòn ${c.name}: độ dời về 0 sau khi hết đòn`,
         8000,
       );
-      await sleep(700);
+      await settled("sau đòn");
       const after = await restAt();
       must(
         after.sx === rest.sx && after.shx === rest.shx && after.shy === rest.shy,
@@ -423,21 +502,28 @@ async function main() {
       const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
       const nap = (ms) => new Promise((r) => setTimeout(r, ms));
       const read = () => { const e = me(); const tr = e.fxTrail; return { dx: e.doiX || 0, dy: e.doiY || 0, sx: e.sprite.x, shx: e.shadow ? e.shadow.x : 0, vis: !!(tr && tr.visible) }; };
+      // giữ tư thế đòn và phát lại (như Ca 4): tư thế thật chỉ 220 ms, máy chậm thì không thấy độ dời, và "đòn mới không dời" thành xanh rỗng
+      const hold = () => { if (sc.facing === 0) me().slashUntil = sc.time.now + 5000; };
+      const replay = () => { const e = me(); if (e.playerAnimState === 'slash' && !e.sprite.anims.isPlaying) e.sprite.anims.restart(); };
       const t00 = performance.now(); let peaked = false;
       while (performance.now() - t00 < 12000 && !peaked) {
         sc.slash(0);
+        hold();
         const t0 = performance.now();
-        while (performance.now() - t0 < 700) { await frame(); if (read().dx >= 6) { peaked = true; break; } }
+        while (performance.now() - t0 < 700) { await frame(); replay(); if (read().dx >= 6) { peaked = true; break; } }
         if (!peaked) await nap(400);
       }
       if (!peaked) { return { peaked: false }; }
       setRm(true); // ĐỒNG BỘ ngay lúc đang lao tới
       const mid = [];
-      for (let i = 0; i < 12; i++) { await frame(); mid.push(read()); }
+      for (let i = 0; i < 12; i++) { await frame(); replay(); mid.push(read()); }
       await nap(900); // hết hồi chiêu
+      me().slashUntil = 0; sc.nextSlash = 0;
       sc.slash(0);
-      const fresh = []; const t1 = performance.now();
-      while (performance.now() - t1 < 700) { await frame(); fresh.push(read()); }
+      hold();
+      const fresh = [];
+      for (let i = 0; i < 20; i++) { await frame(); replay(); fresh.push(read()); }
+      me().slashUntil = 0;
       setRm(false);
       return { peaked: true, mid, fresh };
     })()`)) as {
@@ -453,7 +539,7 @@ async function main() {
       `Ca 5: bật giảm chuyển động giữa đòn: từ khung thứ 2 độ dời phải về 0, sprite / bóng về chỗ cũ, vệt tắt: ${JSON.stringify(r5.mid!.slice(0, 5))}`,
     );
     must(
-      r5.fresh!.length > 10 && r5.fresh!.every(zero),
+      r5.fresh!.length === 20 && r5.fresh!.every(zero),
       `Ca 5: đòn mới khi đang giảm chuyển động KHÔNG dời hình / không vệt: ${JSON.stringify(r5.fresh!.filter((x) => !zero(x)).slice(0, 3))}`,
     );
     ok("giảm chuyển động: độ dời và vệt tắt ngay giữa đòn, đòn sau đứng yên tại chỗ");
@@ -461,17 +547,19 @@ async function main() {
     must(T.errors.length === 0, `lỗi console: ${JSON.stringify(T.errors)}`);
     ok("0 lỗi console / exception");
   } catch (err) {
-    failed = err instanceof Error ? err.message : String(err);
-    console.error(`\n✗ THẤT BẠI: ${failed}`);
-    if (tab?.errors.length) console.error(`  lỗi console: ${JSON.stringify(tab.errors)}`);
-    try {
-      console.error(
-        `  chẩn đoán: ${await tab?.ev(`JSON.stringify({ v2: window.__scene.avatar?.v2Stats?.(), ctl: window.__scene.avatar?.controller?.stats?.() })`)}`,
-      );
-    } catch {
-      /* tab đã đóng */
+    if (!(err instanceof OffCaseDone)) {
+      failed = err instanceof Error ? err.message : String(err);
+      console.error(`\n✗ THẤT BẠI: ${failed}`);
+      if (tab?.errors.length) console.error(`  lỗi console: ${JSON.stringify(tab.errors)}`);
+      try {
+        console.error(
+          `  chẩn đoán: ${await tab?.ev(`JSON.stringify({ v2: window.__scene.avatar?.v2Stats?.(), ctl: window.__scene.avatar?.controller?.stats?.() })`)}`,
+        );
+      } catch {
+        /* tab đã đóng */
+      }
+      await tab?.shot("av8-that-bai", { onFailure: true });
     }
-    await tab?.shot("av8-that-bai", { onFailure: true });
   } finally {
     tab?.close();
     killChrome(chrome);

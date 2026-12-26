@@ -32,21 +32,31 @@ export function resetAvatarLayersForTest(): void {
 }
 
 /**
- * Cờ `?avatar8=1` (#2987, mục 108): dùng gói hình TÁM HƯỚNG (v2, `v2-pack.ts`) cho ngoại hình có đủ tờ ở v2. MẶC ĐỊNH TẮT: gói v2 còn thiếu món và chưa được người dùng duyệt đưa vào chơi thật; bật bằng URL để thử.
- * Chỉ có tác dụng khi ngoại hình theo lớp đang bật (`avatarLayersOn`). Thiếu / lạ / hỏng -> tắt.
+ * Tám hướng (gói v2, `v2-pack.ts`) có BẬT khi URL không nói gì không. MẶC ĐỊNH BẬT từ mục 108 điểm 4 (người dùng duyệt mẫu tám hướng NV-23..26, 26/12) vì gói v2 đã phủ MỌI món đang có trong game
+ * (mọi tệp gói bản 1 đều có tờ v2 cùng tên, đủ ba nhóm tờ; `goi-avatar-v2-game.test.ts` canh) và ngoại hình nào thiếu một tờ v2 thì CẢ ngoại hình ở lại bản 1 (`eligibleForV2`), người chơi không bao giờ mất hình.
+ * Đổi mặc định = đổi ĐÚNG hằng này.
  */
-export function parseAvatar8(search: unknown): boolean {
-  if (typeof search !== "string") return false;
+export const AVATAR8_DEFAULT: boolean = true;
+
+/**
+ * Cờ `?avatar8=1` / `?avatar8=0` (#2987, mục 108): URL ghi đè hằng `AVATAR8_DEFAULT` (`1` bật, `0` tắt = quay lại bốn hướng bản 1); thiếu / lạ / hỏng -> theo hằng.
+ * Chỉ có tác dụng khi ngoại hình theo lớp đang bật (`avatarLayersOn`).
+ */
+export function parseAvatar8(search: unknown, def: boolean = AVATAR8_DEFAULT): boolean {
+  if (typeof search !== "string") return def;
   try {
-    return new URLSearchParams(search).get("avatar8") === "1";
+    const value = new URLSearchParams(search).get("avatar8");
+    if (value === "1") return true;
+    if (value === "0") return false;
+    return def;
   } catch {
-    return false;
+    return def;
   }
 }
 
 let cached8: boolean | null = null;
 
-/** Tám hướng có bật trong phiên này không (đọc `location.search` một lần rồi nhớ; ngoài trình duyệt -> tắt). */
+/** Tám hướng có bật trong phiên này không (đọc `location.search` một lần rồi nhớ; ngoài trình duyệt -> theo hằng). */
 export function avatar8On(): boolean {
   cached8 ??= parseAvatar8(typeof location === "undefined" ? "" : location.search);
   return cached8;

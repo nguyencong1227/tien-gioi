@@ -55,11 +55,11 @@ export const OUTFITS_TP18 = {
     nu: { sleeve: { len: 0.94, flare: 2.8 }, skirt: vatNu(3) },
     ve: hinhVat(
       [
-        "......mmmm...",
-        ".....mmmmmm..",
-        "....mm.mm....",
-        "...m...m.....",
-        "..m.....m....",
+        "......kmmmk..",
+        ".....kmmmmmk.",
+        "....kk.kkkk..",
+        "...k...k.....",
+        "..k.....k....",
         ".sss....sss..",
         "swsss..swsss.",
         "swsSS..swsSS.",
@@ -78,7 +78,7 @@ export const OUTFITS_TP18 = {
     belt: true,
     chua_mep: true,
     hem: false,
-    cuff: true,
+    cuff: false,
     nam: { sleeve: { len: 0.92, flare: 2 }, skirt: vat(2.2) },
     nu: { sleeve: { len: 0.94, flare: 2.5 }, skirt: vatNu(2.8) },
     ve: hinhVat(
@@ -252,7 +252,7 @@ export const CHOANG_TP18 = {
       (a, b, cao) => (du(a * 5 + b * 7, 43) === 0 ? [WHITE, 2] : [MAIN, b < cao * 0.35 ? 3 : 2]), // prettier-ignore
     ),
   },
-  // hổ mang bành mang ngóc đầu, thân cuộn dưới gấu
+  // hổ mang nhìn nghiêng: ngóc đầu bành mang, lưỡi chẻ, thân cuộn (hình gói trong 13 hàng dưới, trên nữa là tóc dài che)
   38: {
     ten: "Mãng xà phi phong",
     id: "cloak_mang_xa",
@@ -263,23 +263,22 @@ export const CHOANG_TP18 = {
     khoet: () => 0,
     ve: tranh(
       [
-        "......ssss......",
-        ".....sgssgS.....",
-        ".....skSSkS.....",
-        "....ssswwSSS....",
-        "...ssssSSSSSS...",
-        "..sssswwwwSSSS..",
-        ".ssgsSWWWWSsgSS.",
-        ".sgksSwwwwSskgS.",
-        ".ssgsSWWWWSsgSS.",
-        "..sssSwwwwSSSS..",
-        "....sSwwwwSS....",
-        ".....SWWWWS.....",
-        "..sssSWWWWSsss..",
-        "ssssssSSSSsssSSS",
+        ".....kkkkk......",
+        "....ksssssk.....",
+        "g..ksskssssk....",
+        ".ggssssswssSk...",
+        "g..kkkkWwssSk...",
+        "......kwWssSk...",
+        ".....ksWwsSk....",
+        "....kssWssSk....",
+        "...ksswsSSk.....",
+        "..kkkkkkkkkkkk..",
+        ".ksssssssssssSk.",
+        "ksSkkkkkkkkkkSsk",
+        ".kkSSSSSSSSSSkk.",
       ],
       8,
-      (_y0, _cao, day) => day - 15,
+      (_y0, _cao, day) => day - 14,
       (a, b, cao) => (du(b, 7) === 0 && du(a + b, 11) < 3 ? [MAIN, 1] : [MAIN, b < cao * 0.35 ? 3 : 2]), // prettier-ignore
     ),
   },

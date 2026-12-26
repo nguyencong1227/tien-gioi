@@ -76,7 +76,7 @@ export const TOC_LO_18 = {
   // chong chóng tre hai cánh
   89: { ten: "trúc tinh đình kế", cho: "nam", dai: 1.4, rong: 1.0, mai: "lech", mai_ben: 1.0, ...kieu(CHONG_CHONG, -0.62) }, // prettier-ignore
   // nến cháy trên đĩa vàng
-  90: { ten: "chúc quang kế", cho: "nam", dai: 1.8, rong: 1.0, mai: "vuot", mai_ben: 1.0, ...kieu(NEN, -0.62) }, // prettier-ignore
+  90: { ten: "chúc quang kế", bop_xa: 0.86, cho: "nam", dai: 1.8, rong: 1.0, mai: "vuot", mai_ben: 1.0, ...kieu(NEN, -0.62) }, // prettier-ignore
   // thiên nga cổ cong
   91: { ten: "thiên nga kế", bop_xa: 0.86, cho: "nu", dai: 2.6, rong: 1.0, mai: "ngoi", mai_ben: 1.6, ...kieuGiu(THIEN_NGA, -0.6) }, // prettier-ignore
   // chuông vàng dưới nơ
@@ -146,7 +146,7 @@ export const MAT_LO_18 = {
     moi: [[0, 0, 3], [1, 0, 2]], // prettier-ignore
     // hai mắt rực sáng, ngọn lửa liếm lên chếch ra ngoài
     them(c) {
-      const h = ["...r", "..r.", "..rr", ".rGr", ".kkk", ".gwg"];
+      const h = ["...r.", "..r.r", "..rrr", ".rGr.", ".kkk", ".gwg"];
       if (c.day > 1) h.push(".GgG");
       thayMat(c, h, -4, { r: [LIP, 1], g: [GOLD, 0], G: [GOLD, 1], w: [WHITE, 0], k: [GRIP, 3] });
     },

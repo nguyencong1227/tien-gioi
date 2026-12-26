@@ -101,7 +101,12 @@ function generate(def: MapDef): Uint8Array {
   }
 
   // Lạc Hà Trấn + bốn con đường đất tỏa ra
-  for (let y = 0; y < h; y++) {
+  // Trấn có vùng riêng: chỉ dọn địa hình trong vùng thành cỏ (không còn sân đá tròn); lát đường, dựng nhà là việc của bố cục từng bản đồ
+  for (const q of town.zone ?? [])
+    for (let y = q.y; y < q.y + q.h; y++)
+      for (let x = q.x; x < q.x + q.w; x++)
+        if (x >= 1 && y >= 1 && x < w - 1 && y < h - 1) tiles[y * w + x] = T.Grass;
+  for (let y = 0; !town.zone && y < h; y++) {
     for (let x = 0; x < w; x++) {
       const d = Math.hypot(x + 0.5 - town.cx, y + 0.5 - town.cy);
       if (d <= town.r) tiles[y * w + x] = T.Stone;
@@ -190,6 +195,9 @@ export function inSpawnZone(z: SpawnZoneDef, x: number, y: number): boolean {
   return dx * dx + dy * dy <= 1;
 }
 
+/** Hình chữ nhật của vùng trấn, tính bằng ô: góc trên trái `(x, y)`, rộng `w`, cao `h` (đều là số nguyên). */
+export type TownRect = Readonly<{ x: number; y: number; w: number; h: number }>;
+
 /** Mô tả một bản đồ: client và server cùng sinh ô từ `seed`, không gửi dữ liệu bản đồ qua mạng. */
 export interface MapDef {
   readonly id: string;
@@ -210,8 +218,12 @@ export interface MapDef {
   /** Kích thước tính bằng ô */
   readonly w: number;
   readonly h: number;
-  /** Khu an toàn (ô): tâm (số nguyên, ô chứa tâm) và bán kính */
-  readonly town: Readonly<{ cx: number; cy: number; r: number }>;
+  /**
+   * Khu an toàn (ô): tâm (số nguyên, điểm vào / hồi sinh) và bán kính.
+   * Có `zone` (mục 114, #3174) thì trấn là HỢP các hình chữ nhật đó, không còn là hình tròn; `r` khi ấy chỉ còn dùng cho độ nguy hiểm (`dangerAt`)
+   * và bán kính rải người quanh tâm.
+   */
+  readonly town: Readonly<{ cx: number; cy: number; r: number; zone?: readonly TownRect[] }>;
   /** Tên khu an toàn hiện ở HUD khi đứng trong đó; bỏ trống thì dùng `name` */
   readonly townName?: string;
   /** Tên vùng hoang hiện ở HUD khi ra ngoài khu an toàn; bỏ trống thì dùng `name` */
@@ -300,6 +312,7 @@ export class GameMap {
     this.worldW = def.w * TILE;
     this.worldH = def.h * TILE;
     this.townPx = { x: def.town.cx * TILE, y: def.town.cy * TILE, r: def.town.r * TILE };
+    this.checkTownZone();
     this.dangerSpanPx = Math.min(this.worldW, this.worldH) * 0.5 - this.townPx.r;
     // Trấn phủ kín nửa bản đồ thì dangerAt chia cho 0 hoặc số âm
     if (!(this.dangerSpanPx > 0))
@@ -361,8 +374,15 @@ export class GameMap {
       l.cy + l.r > this.def.h - 2
     )
       throw new Error(`${at}: không nằm gọn trong bản đồ`);
-    const d = Math.hypot(l.cx - this.def.town.cx, l.cy - this.def.town.cy);
-    if (d <= l.r + this.def.town.r + 2) throw new Error(`${at}: quá gần khu an toàn`);
+    const { zone, cx, cy, r } = this.def.town;
+    const near = zone
+      ? zone.some((q) => {
+          const dx = Math.max(q.x - l.cx, 0, l.cx - (q.x + q.w));
+          const dy = Math.max(q.y - l.cy, 0, l.cy - (q.y + q.h));
+          return Math.hypot(dx, dy) <= l.r + 2;
+        })
+      : Math.hypot(l.cx - cx, l.cy - cy) <= l.r + r + 2;
+    if (near) throw new Error(`${at}: quá gần khu an toàn`);
   }
 
   /** Cổng sai chỗ (ngoài bản đồ, nằm trên ô chặn) làm người chơi kẹt hoặc không đi được: báo ngay khi dựng bản đồ. */
@@ -462,6 +482,21 @@ export class GameMap {
     return this.portals.find((p) => Math.hypot(x - p.x, y - p.y) <= p.r);
   }
 
+  /** Vùng trấn sai (lẻ, rỗng, lọt ra viền núi, không chứa điểm vào) thì báo ngay khi dựng bản đồ. */
+  private checkTownZone() {
+    const { zone, cx, cy } = this.def.town;
+    if (!zone) return;
+    const at = `MapDef ${this.def.id}: vùng trấn`;
+    for (const q of zone) {
+      if (![q.x, q.y, q.w, q.h].every(Number.isInteger) || q.w < 1 || q.h < 1)
+        throw new Error(`${at}: hình chữ nhật phải có toạ độ nguyên, w và h >= 1`);
+      if (q.x < 1 || q.y < 1 || q.x + q.w > this.def.w - 1 || q.y + q.h > this.def.h - 1)
+        throw new Error(`${at}: không nằm gọn trong bản đồ`);
+    }
+    if (!zone.some((q) => cx >= q.x && cx < q.x + q.w && cy >= q.y && cy < q.y + q.h))
+      throw new Error(`${at}: không chứa tâm trấn (${cx}, ${cy})`);
+  }
+
   /**
    * Khu an toàn: trong trấn (cộng `pad`) hoặc trong `safeR` của một cổng (cộng `pad`).
    * Quái không sinh ra, không đuổi vào, không tấn công người đứng trong khu an toàn: nơi nào đang dùng `inTown`
@@ -511,24 +546,45 @@ export class GameMap {
 
   inTown(x: number, y: number, pad = 0): boolean {
     if (this.def.kind === "arena") return false; // không hồi nhanh / không tính là trấn
-    return Math.hypot(x - this.townPx.x, y - this.townPx.y) <= this.townPx.r + pad;
+    const zone = this.def.town.zone;
+    if (!zone) return Math.hypot(x - this.townPx.x, y - this.townPx.y) <= this.townPx.r + pad;
+    return this.zoneDist(x, y) <= pad;
+  }
+
+  /** Khoảng cách (px) từ điểm tới vùng trấn `town.zone` (0 nếu ở trong). Chỉ gọi khi bản đồ có `zone`. */
+  private zoneDist(x: number, y: number): number {
+    let best = Infinity;
+    for (const q of this.def.town.zone!) {
+      const dx = Math.max(q.x * TILE - x, 0, x - (q.x + q.w) * TILE);
+      const dy = Math.max(q.y * TILE - y, 0, y - (q.y + q.h) * TILE);
+      best = Math.min(best, Math.hypot(dx, dy));
+    }
+    return best;
   }
 
   /**
    * Độ nguy hiểm theo khoảng cách tới trấn: 0..1. Đạt 1 ở khoảng cách bằng nửa cạnh NGẮN của bản đồ
    * (bản đồ vuông thì là nửa cạnh, như trước); bản đồ chữ nhật không bị "dài" làm loãng.
+   * Trấn theo vùng (`town.zone`) đo từ MÉP vùng: trấn rộng ra thì dải ít nguy hiểm lùi theo, bãi săn cấp thấp không bị vùng nuốt mất (mục 114.7).
    */
   dangerAt(x: number, y: number): number {
-    const d = Math.hypot(x - this.townPx.x, y - this.townPx.y);
-    return Math.min(1, Math.max(0, (d - this.townPx.r) / this.dangerSpanPx));
+    const past = this.def.town.zone
+      ? this.zoneDist(x, y)
+      : Math.hypot(x - this.townPx.x, y - this.townPx.y) - this.townPx.r;
+    return Math.min(1, Math.max(0, past / this.dangerSpanPx));
   }
 
   /**
    * Bán kính (px) quanh tâm trấn mà ở đó `dangerAt = danger`: nghịch đảo của `dangerAt` theo khoảng cách.
    * Nơi vẽ vòng nguy hiểm (bản đồ nhỏ / lớn, mũi tên chỉ đường) gọi hàm này, không tự chép công thức.
+   * Trấn theo vùng thì chỉ XẤP XỈ (vòng quanh tâm, bắt đầu từ bán kính hình tròn cùng diện tích với vùng).
    */
   dangerRadius(danger: number): number {
-    return this.townPx.r + danger * this.dangerSpanPx;
+    const zone = this.def.town.zone;
+    const base = zone
+      ? Math.sqrt(zone.reduce((sum, q) => sum + q.w * q.h, 0) / Math.PI) * TILE
+      : this.townPx.r;
+    return base + danger * this.dangerSpanPx;
   }
 }
 
@@ -1415,9 +1471,13 @@ export function adoptTiledMaps(sources: Readonly<Record<string, unknown>>): stri
     if (idx < 0) throw new Error(`adoptTiledMaps: '${id}' không phải bản đồ thường`);
     const file = mapDefFromTiled(src, TILE);
     if (file.id !== id) throw new Error(`adoptTiledMaps: tệp của '${id}' khai id '${file.id}'`);
-    // vật đặt tay khai ở sổ đăng ký, tệp Tiled không có
-    const { props } = worldDefs[idx]!;
-    const def = props ? { ...file, props } : file;
+    // vật đặt tay và vùng trấn khai ở sổ đăng ký, tệp Tiled không có
+    const { props, town } = worldDefs[idx]!;
+    const def = {
+      ...file,
+      ...(props ? { props } : {}),
+      ...(town.zone ? { town: { ...file.town, zone: town.zone } } : {}),
+    };
     worldDefs[idx] = def;
     mapById[id] = def;
     mapCache.delete(id);
