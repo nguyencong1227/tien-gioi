@@ -121,7 +121,7 @@ export const LAC_HA: BoCuc = {
   ],
   nha: [
     // cổng và tường
-    vat("Cổng bắc", "cong", [45, 31, 6, 1], { rong: 4 }, [
+    vat("Cổng bắc", "cong_phuong", [45, 31, 6, 1], { rong: 4 }, [
       [45, 31, 1, 1],
       [50, 31, 1, 1],
     ]),
@@ -130,7 +130,7 @@ export const LAC_HA: BoCuc = {
     tuong(60, 31, 6),
     tuongDoc(39, 31, 7),
     tuongDoc(66, 31, 15),
-    vat("Cổng nam", "cong", [45, 59, 6, 1], { rong: 4 }, [
+    vat("Cổng nam", "cong_phuong", [45, 59, 6, 1], { rong: 4 }, [
       [45, 59, 1, 1],
       [50, 59, 1, 1],
     ]),

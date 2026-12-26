@@ -19,6 +19,7 @@ import { veBanDo } from "../canh-quan/to-canh-quan.mjs";
 import { VAT } from "../ky-canh/lac-ha.mjs";
 import { VAT_TRAN } from "../ky-canh/tran-co-ky-canh.mjs";
 import { BO_CUC, nenMoi, trong, type BoCuc } from "./bo-cuc";
+import { congPhuong } from "./cong-phuong.mjs";
 import * as N from "./nha.mjs";
 
 const GOC = fileURLToPath(new URL("../../..", import.meta.url));
@@ -30,6 +31,7 @@ const ve: Record<string, (K: any, p: any) => { s: Surface }> = {
   tuong_ngang: (K, p) => N.tuongNgang(K, p.n, { thanh: p.thanh, cao: p.thanh ? 36 : 20 }),
   tuong_doc: (K, p) => N.tuongDoc(K, p.n, { thanh: p.thanh, cao: p.thanh ? 36 : 20 }),
   cong: (K, p) => N.cong(K, p),
+  cong_phuong: (_, p) => congPhuong(undefined, p.rong),
   tru_cong: (K) => N.truCong(K),
   vong_lau: (K, p) => N.vongLau(K, p),
   gieng: (K) => N.gieng(K),
@@ -97,7 +99,7 @@ export function phoiCanh(bc: BoCuc, veNen = true) {
     const day = (y + b) * TILE;
     if (c.dat) dat2(s, cx, c.v === "tran" ? day : c.v === "cau" ? day + 20 : day + 16, -1);
     else {
-      if (c.chan?.length && c.v !== "cong") bong(cx + 6, day - 4, (a * TILE) / 2 + 8, 12);
+      if (c.chan?.length && !c.v.startsWith("cong")) bong(cx + 6, day - 4, (a * TILE) / 2 + 8, 12);
       dat2(s, cx, day + 2, day);
     }
   }
