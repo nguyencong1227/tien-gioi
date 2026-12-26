@@ -4665,6 +4665,7 @@ export class WorldScene extends Phaser.Scene {
       limbo: ui.isLimboOpen(),
       sect: ui.isSectOpen(),
     });
+    sound.prepareCasts(this.skills.equipped());
     ui.setZoneName(inTown ? this.map.townName : this.map.wildName);
   }
 
@@ -6839,8 +6840,7 @@ export class WorldScene extends Phaser.Scene {
     }
     this.markCast(this.players.get(by), def);
     // Tiếng chiêu (#508 (a), tổng hợp bằng mã): của mình luôn nghe; của người khác chỉ khi trong tầm nhìn (nhỏ hơn)
-    if (mine || this.inView(x, y, range + 96))
-      sound.cast(def.element, def.shape, mine, this.hearing(x, y));
+    if (mine || this.inView(x, y, range + 96)) sound.cast(def, mine, this.hearing(x, y));
     if (!this.inView(x, y, range + 96)) return;
     // Thang hào nhoáng (#2842): cỡ hạt theo cảnh giới học của chiêu + tầng `lv` của tin (thiếu / hỏng = 1), rung màn (chỉ của mình, bậc 4 trở lên), quầng chân + vành.
     // Trần `hat` chỉ dành cho lớp mới có hạt (dư ảnh, trận, chớp, đáp đòn: lát sau)

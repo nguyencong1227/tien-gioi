@@ -57,13 +57,154 @@ Không dùng của Vạn Kiếp: ba tiếng trúng đòn và tiếng đỡ (ti�
 | AT-34 | Trùm dựng giáp |
 | AT-35 | Trùm gọi quái |
 | AT-36 | Đạn của quái |
-| AT-40 | Chiêu hệ Kim |
-| AT-41 | Chiêu hệ Mộc |
-| AT-42 | Chiêu hệ Thủy |
-| AT-43 | Chiêu hệ Hỏa |
-| AT-44 | Chiêu hệ Thổ |
-| AT-45 | Chiêu hệ Băng |
-| AT-46 | Chiêu hệ Phong |
-| AT-47 | Chiêu hệ Lôi |
-| AT-48 | Chiêu hệ Âm |
-| AT-49 | Chiêu hệ Vô sắc |
+| AT-40 | Chiêu hệ Kim (bản lùi) |
+| AT-41 | Chiêu hệ Mộc (bản lùi) |
+| AT-42 | Chiêu hệ Thủy (bản lùi) |
+| AT-43 | Chiêu hệ Hỏa (bản lùi) |
+| AT-44 | Chiêu hệ Thổ (bản lùi) |
+| AT-45 | Chiêu hệ Băng (bản lùi) |
+| AT-46 | Chiêu hệ Phong (bản lùi) |
+| AT-47 | Chiêu hệ Lôi (bản lùi) |
+| AT-48 | Chiêu hệ Âm (bản lùi) |
+| AT-49 | Chiêu hệ Vô sắc (bản lùi) |
+
+## Tiếng riêng từng chiêu
+
+Công thức viết tay ở `client/src/am-thanh/tieng-chieu.json`, dựng thành tiếng ngay trên máy người chơi (`dung-tieng.ts`). Cảnh giới học càng cao thì tiếng càng dài, nhiều lớp, trầm và vang hơn. Trong lúc chưa dựng xong thì dùng tiếng theo hệ (AT-40 đến AT-49). Chiêu mới: thêm dòng vào CUỐI bảng công thức và cuối bảng này.
+
+| Mã | Tên | Cảnh giới |
+|---|---|---|
+| AT-101 | Liệt Diễm Chưởng | Luyện Khí |
+| AT-102 | Xích Viêm | Luyện Khí |
+| AT-103 | Chúc Ảnh Dao Hồng | Luyện Khí |
+| AT-104 | Hỏa Dược Nổ | Luyện Khí |
+| AT-105 | Quỷ Hỏa Phệ Hồn | Luyện Khí |
+| AT-106 | Hỏa Vân Kiếm | Luyện Khí |
+| AT-107 | Huyết Ảnh Xuyên Tâm | Luyện Khí |
+| AT-108 | Hủ Thủy Kình | Luyện Khí |
+| AT-109 | Triền Xà Tỏa Hầu | Luyện Khí |
+| AT-110 | Phiêu Phong Bộ | Luyện Khí |
+| AT-111 | Kim Thoa Xuyên Tâm | Luyện Khí |
+| AT-112 | Thiết Sa Chưởng | Luyện Khí |
+| AT-113 | Âm Hàn Quyết | Luyện Khí |
+| AT-114 | Ngự Phong Quyết | Luyện Khí |
+| AT-115 | Phong Nguyệt Quyết | Luyện Khí |
+| AT-116 | Bôn Thạch Quyền | Luyện Khí |
+| AT-117 | Ưng Trảo | Luyện Khí |
+| AT-118 | Trọng Nhạc Trảm | Luyện Khí |
+| AT-119 | Huyền Băng Chỉ | Luyện Khí |
+| AT-120 | Kim Chung Tráo | Luyện Khí |
+| AT-121 | Hồi Xuân | Luyện Khí |
+| AT-122 | Thực Hồn Nhất Chỉ | Luyện Khí |
+| AT-123 | Quỷ Ảnh Mê Tung | Luyện Khí |
+| AT-124 | Băng Cơ Hộ Thể | Trúc Cơ |
+| AT-125 | Hàn Phách Tỏa Âm | Trúc Cơ |
+| AT-126 | Hàn Tỏa Câu Hồn | Trúc Cơ |
+| AT-127 | Độc Đằng Phục | Trúc Cơ |
+| AT-128 | Hàn Băng Nhất Chưởng | Trúc Cơ |
+| AT-129 | Minh Ảnh Phúc Chưởng | Trúc Cơ |
+| AT-130 | Sư Tử Hống | Trúc Cơ |
+| AT-131 | Cầm Long Khấu | Trúc Cơ |
+| AT-132 | Lôi Hỏa Chưởng | Trúc Cơ |
+| AT-133 | Tịch Dạ Phân Ảnh | Trúc Cơ |
+| AT-134 | Ma Trảo Phệ Huyết | Trúc Cơ |
+| AT-135 | Hàn Giao Tiễn | Trúc Cơ |
+| AT-136 | Lôi Âm | Trúc Cơ |
+| AT-137 | Hàn Tiêm Phục | Trúc Cơ |
+| AT-138 | Phong Lâm Phục | Trúc Cơ |
+| AT-139 | Thanh Vân Kiếm Khí | Trúc Cơ |
+| AT-140 | Bàn Thạch Hộ Thể | Trúc Cơ |
+| AT-141 | Thực Giáp Phi Tán | Trúc Cơ |
+| AT-142 | Hắc Sa Chưởng | Trúc Cơ |
+| AT-143 | Âm Thi Độc Chưởng | Trúc Cơ |
+| AT-144 | Thiềm Tô Liệu Thương | Trúc Cơ |
+| AT-145 | Mê Hồn Hương | Trúc Cơ |
+| AT-146 | Thái Hoa Bổ Nguyên | Trúc Cơ |
+| AT-147 | Thanh Tùng Phi Châm | Trúc Cơ |
+| AT-148 | Lạc Tuyết Phân Phi | Trúc Cơ |
+| AT-149 | Cửu Cung Khốn Sát | Trúc Cơ |
+| AT-150 | Mê Tung Bộ | Trúc Cơ |
+| AT-151 | Xích Tước Phù | Kim Đan |
+| AT-152 | Huyết Trảo Phá Mạch | Kim Đan |
+| AT-153 | Phi Kiếm Tam Liên | Kim Đan |
+| AT-154 | Liệt Diễm Trận | Kim Đan |
+| AT-155 | Liên Châu Lôi | Kim Đan |
+| AT-156 | Phật Hỏa Hàng Ma | Kim Đan |
+| AT-157 | Lôi Đình Nhất Miết | Kim Đan |
+| AT-158 | Hồi Phong Liên Chưởng | Kim Đan |
+| AT-159 | Hóa Huyết Phệ Nguyên | Kim Đan |
+| AT-160 | Thực Phách Âm Trảo | Kim Đan |
+| AT-161 | Âm Phong Quyển Hồn | Kim Đan |
+| AT-162 | Hàn Sương Phong Mạch | Kim Đan |
+| AT-163 | Tử Điện Xuyên Vân | Kim Đan |
+| AT-164 | Băng Tiễn Vũ | Kim Đan |
+| AT-165 | Cuồng Phong Vũ | Kim Đan |
+| AT-166 | Thu Thủy Kiếm Ảnh | Kim Đan |
+| AT-167 | Liệt Địa Nhất Quyền | Kim Đan |
+| AT-168 | Phân Nhạc Trảm | Kim Đan |
+| AT-169 | Đoạn Trường Chỉ | Kim Đan |
+| AT-170 | Khô Mộc Phùng Xuân | Kim Đan |
+| AT-171 | Cổ Nhập Huyết Mạch | Kim Đan |
+| AT-172 | Tỏa Long Cầm Nã | Kim Đan |
+| AT-173 | Phượng Minh Cầu Hoàng | Nguyên Anh |
+| AT-174 | Bạch Cốt Hồng Nhan | Nguyên Anh |
+| AT-175 | Nhiếp Hồn Đoạt Phách | Nguyên Anh |
+| AT-176 | Huyết Mang Phá Giáp | Nguyên Anh |
+| AT-177 | Thiên La Lôi Cấm | Nguyên Anh |
+| AT-178 | Chưởng Tâm Lôi Bạo | Nguyên Anh |
+| AT-179 | Bách Thú Khiếu Phong | Nguyên Anh |
+| AT-180 | Minh Vũ Lạc Hồn | Nguyên Anh |
+| AT-181 | Long Tượng Hộ Thể | Nguyên Anh |
+| AT-182 | Âm Lôi Chấn Hồn | Nguyên Anh |
+| AT-183 | Khô Mạch Đoạn Lưu | Nguyên Anh |
+| AT-184 | Hồn Phiên Tượng | Nguyên Anh |
+| AT-185 | Phá Sơn Nhất Kích | Nguyên Anh |
+| AT-186 | Băng Phách Xuyên Tâm | Nguyên Anh |
+| AT-187 | Hàn Thi Tỏa Mạch | Nguyên Anh |
+| AT-188 | Phong Huyền Hào | Nguyên Anh |
+| AT-189 | Vạn Kiếm Quy Tông | Nguyên Anh |
+| AT-190 | Chướng Vụ Phong Lâm | Nguyên Anh |
+| AT-191 | Mạn Đà Hoa Vũ | Nguyên Anh |
+| AT-192 | Huyết Ti Phược Thân | Nguyên Anh |
+| AT-193 | Nộ Đào Bài Không | Nguyên Anh |
+| AT-194 | Hàn Quang Tiễn | Nguyên Anh |
+| AT-195 | Bạch Kim Trảo | Nguyên Anh |
+| AT-196 | Vân Thạch Trận | Nguyên Anh |
+| AT-197 | Băng Hoa Loạn | Nguyên Anh |
+| AT-198 | Liệt Hỏa Kiếm | Nguyên Anh |
+| AT-199 | Vân Hành Bộ | Nguyên Anh |
+| AT-200 | Xích Luyện Đoạn Hồn | Hóa Thần |
+| AT-201 | Tâm Kiếm Vô Hình | Hóa Thần |
+| AT-202 | Thái Sơn Áp Đỉnh | Hóa Thần |
+| AT-203 | Huyết Ma Thôn Thiên | Hóa Thần |
+| AT-204 | Âm Hỏa Thiêu Cốt | Hóa Thần |
+| AT-205 | Huyết Lao Khốn Thiên | Hóa Thần |
+| AT-206 | Cửu U Hàn Ma Vực | Hóa Thần |
+| AT-207 | Thanh Minh Phong Vũ | Hóa Thần |
+| AT-208 | Khô Hồn Ấn Thân | Hóa Thần |
+| AT-209 | Cửu Tiêu Thần Lôi | Hóa Thần |
+| AT-210 | Oán Hồn Xuy Phong | Hóa Thần |
+| AT-211 | Tử Trúc Phi Diệp | Hóa Thần |
+| AT-212 | Phần Thiên Liệt Diễm | Luyện Hư |
+| AT-213 | Huyết Sơn Bất Động | Luyện Hư |
+| AT-214 | Thi Hống Chấn Hồn | Luyện Hư |
+| AT-215 | Khô Vinh Nhất Niệm | Luyện Hư |
+| AT-216 | Thiên Lôi Cửu Giáng | Luyện Hư |
+| AT-217 | Thái Âm Hàn Vực | Luyện Hư |
+| AT-218 | Cửu Minh Truy Hồn | Luyện Hư |
+| AT-219 | Quy Xà Hộ Thể | Luyện Hư |
+| AT-220 | Ám Nguyệt Phược Hồn | Luyện Hư |
+| AT-221 | Khai Thiên Nhất Quyền | Luyện Hư |
+| AT-222 | Cương Phong Liệt Không | Luyện Hư |
+| AT-223 | Độc Hoa Khai Nở | Hợp Thể |
+| AT-224 | Bão Cát Phong Tỏa | Hợp Thể |
+| AT-225 | Giáp Cát Hộ Thể | Hợp Thể |
+| AT-226 | Huyền Hồn Trú Mộ | Hợp Thể |
+| AT-227 | Vạn Kiếm Quy Phong | Đại Thừa |
+| AT-228 | Khôi Lỗi Hộ Pháp | Đại Thừa |
+| AT-229 | Âm Binh Khóa Trận | Đại Thừa |
+| AT-230 | Vọng Xuyên Hư Mộ | Đại Thừa |
+| AT-231 | Xích Phong Ấn Tỏa | Độ Kiếp |
+| AT-232 | Hào Quang Chiếu Thế | Độ Kiếp |
+| AT-233 | Lôi Kiếp Giáng Thế | Độ Kiếp |
+| AT-234 | Minh Không Diệt Hồn | Độ Kiếp |
