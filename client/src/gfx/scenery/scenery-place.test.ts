@@ -268,9 +268,12 @@ describe("vùng trống, trấn, hành lang đường chính", () => {
 
   it("khu dân cư (mục 114): không rải gì trong vùng trấn và trên ô tường; cùng chỗ đó, trấn tròn thì có", () => {
     const m = getMap("lac_ha")!;
-    const cat = sampleCatalog("lac_ha");
+    // danh mục THẬT: có bia đá, đèn đá mọc trong trấn (danh mục mẫu không có loài nào như vậy)
+    const tep = new URL("../../../public/packs/map-lac_ha/scenery.json", import.meta.url);
+    const raw = JSON.parse(fs.readFileSync(fileURLToPath(tep), "utf8"));
+    const cat = sanitizeScenery(raw, "lac_ha", DEFAULT_SCENERY_LIMITS).catalog!;
     const { cx, cy } = m.def.town;
-    const vung = { x: cx - 8, y: cy - 6, w: 16, h: 12 };
+    const vung = { x: cx - 4, y: cy - 4, w: 8, h: 8 }; // trọn trong trấn tròn
     const tuong = { x: cx - 30, y: cy + 8, w: 60, h: 2 };
     const khu = Object.create(m, {
       def: { value: { ...m.def, town: { ...m.def.town, zone: [vung] }, walls: [tuong] } },
