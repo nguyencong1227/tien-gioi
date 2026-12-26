@@ -146,7 +146,6 @@ export const CHEO_MU = {
   116: { nho: (x, y, r, { sau }) => (sau ? -0.16 : 0.16) },
   117: { nho: (x, y, r, { sau }) => (sau ? -0.16 : 0.16) },
   118: { nho: (x, y, r, { sau }) => (sau ? -0.16 : 0.16) },
-  119: { nho: (x, y, r, { sau }) => (sau ? -0.16 : 0.16) },
   120: { nho: (x, y, r, { sau }) => (sau ? -0.16 : 0.16) },
 };
 

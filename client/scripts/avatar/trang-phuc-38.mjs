@@ -130,32 +130,31 @@ export const MU_TP38 = {
     ve({ R, cx, Y, khoi, nho }) {
       const y0 = Y(-1.96);
       khoi(-1.96, -1.06, (t) => R * (0.7 + 0.2 * Math.sin(Math.PI * t)), MAIN, 50, 5, {
-        sac: (u, _t, _x, y) => ((y - y0) % 2 ? 2 : u > 0.4 ? 1 : 0),
+        sac: (u, _t, _x, y) => ((y - y0) % 2 ? (u > 0.4 ? 1 : 0) : 2),
       });
       khoi(-2.42, -2.02, () => R * 1.16, SUB, 51, 6);
       khoi(-1.0, -0.66, () => R * 1.26, SUB, 52, 6);
       // đầu chỉ vàng thả qua đĩa dưới
-      for (let y = Y(-1.3); y <= Y(-0.72); y++) nho.push([Math.round(cx + R * 0.5), y, GOLD, 0]);
+      for (let y = Y(-1.3); y <= Y(-0.72); y++) nho.push([Math.round(cx + R * 0.24), y, GOLD, 0]);
     },
   },
-  // cuộn len: quả cầu màu chính vân sợi chéo hai chiều, hai que đan trắng đầu vàng cắm chéo
+  // cuộn len: quả cầu màu chính vân sợi chéo hai chiều, hai que đan vàng cắm chéo phía sau
   119: {
     ten: "Nhung cầu mạo",
     id: "hat_cuon_len",
     cho: "chung",
-    ve({ R, cx, Y, khoi, nho }) {
-      khoi(-2.1, -0.72, (t) => R * 1.26 * Math.sqrt(1 - ((t - 0.58) / 0.72) ** 2), MAIN, 50, 5, {
+    ve({ R, khoi, cheo }) {
+      khoi(-1.9, -0.72, (t) => R * 1.26 * Math.sqrt(1 - ((t - 0.58) / 0.72) ** 2), MAIN, 50, 5, {
         sac: (u, t, x, y) => ((u + t < 0.8 ? x + y : x - y + 400) % 4 < 1 ? 3 : u < -0.1 ? 0 : 1),
       });
-      // que đan cắm từ trong cuộn, đầu vàng chìa lên hai bên
-      for (const b of [-1, 1])
-        for (let i = 0; i < 6; i++)
-          nho.push([
-            Math.round(cx - 0.5 + b * (R * 0.2 + i)),
-            Y(-1.5) - i,
-            i > 4 ? GOLD : WHITE,
-            0,
-          ]);
+      // hai que đan cắm phía sau cuộn, ló đầu vàng nghiêng ra hai bên; góc chéo thì hai que chụm lại một điểm
+      for (const b of [-1, 1]) {
+        const x = R * (cheo ? 0.32 : 0.46);
+        khoi(-2.42, -1.7, () => 1.5, GOLD, b < 0 ? 51 : 52, 4, {
+          lech: (t) => b * (x + 3 * (1 - t)),
+          sac: () => 0,
+        });
+      }
     },
   },
   // tổ chim: vành rơm vàng đan que, quả trứng trắng đốm giữa hai quả màu phụ ló lên
@@ -183,8 +182,8 @@ export const MU_TP38 = {
           (x + 2 * y) % 5 === 0 ? 3 : (x - y + 400) % 4 === 0 ? 0 : u > 0.4 ? 2 : 1,
       });
       for (const [i, v] of [
-        [-0.2, -1.6],
-        [0.14, -1.96],
+        [-0.12, -1.66],
+        [0.02, -1.9],
       ])
         nho.push([Math.round(cx + R * i), Y(v), SUB, 1]);
     },
