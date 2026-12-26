@@ -79,7 +79,7 @@ export const OUTFITS_TP16 = {
     belt: true,
     chua_mep: true,
     hem: false,
-    cuff: true,
+    cuff: false,
     nam: { sleeve: { len: 0.9, flare: 2 }, skirt: vat(2.2) },
     nu: { sleeve: { len: 0.94, flare: 2.8 }, skirt: vatNu(3) },
     ve: hinhVat(
@@ -154,7 +154,7 @@ export const MU_TP16 = {
       const v = Math.round(R);
       const t0 = Y(-1.92);
       // tai rủ: gốc ở đỉnh, chót tròn chùng xuống ngang thái dương
-      const TAI = [".ss.", "sssS", "sssS", "sssS", "sssS", "ssSS", ".SS."];
+      const TAI = [".SS.", "sSSS", "sSSS", "sSSS", "sSSS", "sSSS", "sSSS", "SSSS", ".SS."];
       for (const s of [-1, 1]) {
         if (ngang && s > 0) continue;
         TAI.forEach((h, j) =>
