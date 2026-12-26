@@ -1,0 +1,32 @@
+{
+  "ma": "NH-32",
+  "id": "boss_late",
+  "tep": "NH-32-103.flac",
+  "loai": "nhac",
+  "model": [
+    "diffusion_models/acestep_v1.5_turbo.safetensors",
+    "text_encoders/qwen_0.6b_ace15.safetensors",
+    "text_encoders/qwen_1.7b_ace15.safetensors",
+    "vae/ace_1.5_vae.safetensors"
+  ],
+  "giay_phep": "ACE-Step 1.5 (MIT; bản tách tệp Comfy-Org/ACE-Step-1.5, Apache-2.0) - được dùng thương mại",
+  "loi_nhac": "Chinese traditional, xianxia, same instruments as the first stage, faster drums, full strings, suona calls, desperate climax, soft sustained strings, continuous, game soundtrack",
+  "giay": 120,
+  "seed": 103,
+  "buoc": 8,
+  "cong_cu": "ComfyUI trên nguyencong, ~/TT/ops/bin/tao-am-thanh",
+  "ngay": "2026-12-26 12:44",
+  "giay_tep": 120,
+  "giay_bat_dau_co_tieng": 1.57,
+  "giay_het_tieng": 104.05,
+  "loi": "[Instrumental]",
+  "bpm": 140,
+  "khoa": "A minor",
+  "nhip": "4",
+  "cat": {
+    "tu_giay": 16.9,
+    "dai_giay": 51,
+    "o_nhip": 28,
+    "diem": 1
+  }
+}

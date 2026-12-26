@@ -1,5 +1,5 @@
 /** Chọn nhạc nền + lớp môi trường theo bản đồ và tình huống (QUYET_DINH_M3 mục 111.3). Lớp THUẦN. */
-import type { AmbId, MusicId } from "./danh-muc";
+import { MUSIC, type AmbId, type MusicId } from "./danh-muc";
 
 export interface AudioScene {
   mapId: string;
@@ -8,6 +8,8 @@ export interface AudioScene {
   inTown: boolean;
   /** Có trùm trong tầm thanh trùm */
   boss: boolean;
+  /** Trùm đó đã sang giai đoạn cuối */
+  bossLate?: boolean;
   duel: boolean;
   /** Đang ở Vô Nhai Uyên */
   tower: boolean;
@@ -32,12 +34,22 @@ const NIGHT_MAPS: ReadonlySet<string> = new Set([
 export const isCombat = (s: AudioScene): boolean =>
   !s.limbo && (s.duel || s.boss || s.kind === "arena");
 
-export function pickMusic(s: AudioScene, combatHeld = false): MusicId {
-  if (s.limbo) return "abyss";
-  if (isCombat(s) || combatHeld) return "combat";
-  if (s.tower || s.kind === "dungeon") return "abyss";
+/** Bản riêng của bản đồ nếu đã có, không thì bản chung. */
+const ofMap = (kind: "town" | "map", mapId: string, common: MusicId): MusicId => {
+  const id = `${kind}_${mapId}`;
+  return Object.hasOwn(MUSIC, id) ? (id as MusicId) : common;
+};
+
+/** `held`: nhạc giao chiến vừa phát, còn trong thời gian giữ sau trận. */
+export function pickMusic(s: AudioScene, held: MusicId | null = null): MusicId {
+  if (s.limbo) return "limbo";
+  if (s.duel || s.kind === "arena") return "duel";
+  if (s.boss) return s.bossLate ? "boss_late" : "boss";
+  if (held) return held;
+  if (s.tower) return "tower";
+  if (s.kind === "dungeon") return "dungeon";
   if (s.sect || s.kind === "hidden") return "sect";
-  return s.inTown ? "town" : "wild";
+  return s.inTown ? ofMap("town", s.mapId, "town") : ofMap("map", s.mapId, "wild");
 }
 
 export function pickAmbience(s: AudioScene): AmbId | null {

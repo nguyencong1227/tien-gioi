@@ -3,7 +3,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import tep from "./tep.json";
-import { AMBIENCE, MUSIC, SAMPLES } from "./danh-muc";
+import tepDo from "./tep-do.json";
+import { AMBIENCE, MUSIC, SAMPLES, type FileId } from "./danh-muc";
 
 vi.stubGlobal("navigator", {});
 const { SYNTH } = await import("./nghe");
@@ -14,7 +15,7 @@ describe("danh mục âm thanh", () => {
   it("tep.json khớp từng tệp trên đĩa (băm, dung lượng) và mọi tệp đều được khai báo", () => {
     for (const [id, t] of Object.entries(tep)) {
       const buf = fs.readFileSync(path.join(REPO, "client/public/packs", t.path));
-      expect(buf.length, id).toBe(t.bytes);
+      expect(buf.length, id).toBe(tepDo[id as FileId].bytes);
       expect(createHash("sha256").update(buf).digest("hex").slice(0, 12), id).toBe(t.v);
     }
     expect(FILES.map((f) => f.id).sort()).toEqual(Object.keys(tep).sort());
@@ -31,11 +32,29 @@ describe("danh mục âm thanh", () => {
 
   it("độ to nhạc đồng đều, không tệp nào vỡ đỉnh", () => {
     for (const t of Object.values(MUSIC)) {
-      const m = tep[t.id] as { lufs: number };
+      const m = tepDo[t.id] as { lufs: number };
       expect(m.lufs, t.code).toBeGreaterThan(-22);
       expect(m.lufs, t.code).toBeLessThan(-18.5);
     }
-    for (const [id, t] of Object.entries(tep)) expect(t.dinh, id).toBeLessThanOrEqual(-1);
+    for (const [id, t] of Object.entries(tepDo)) expect(t.dinh, id).toBeLessThanOrEqual(-1);
+  });
+
+  it("mỗi bản nhạc AI có tệp nguồn (model, lời nhắc, seed, đoạn cắt) khớp danh mục", () => {
+    const dir = path.join(REPO, "docs/audio/nguon");
+    const src = fs
+      .readdirSync(dir)
+      .map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")));
+    const ai = Object.values(MUSIC).filter((m) => m.url.includes("/nhac/ai/"));
+    expect(src.map((j) => `${j.ma} ${j.id}`).sort()).toEqual(
+      ai.map((m) => `${m.code} ${m.id}`).sort(),
+    );
+    for (const j of src) {
+      expect(j.model.join(), j.ma).toContain("acestep");
+      expect(j.loi, j.ma).toBe("[Instrumental]");
+      expect(j.loi_nhac.length, j.ma).toBeGreaterThan(20);
+      expect(Number.isInteger(j.seed), j.ma).toBe(true);
+      expect(Math.abs(j.cat.dai_giay - tep[j.id as FileId].dur), j.ma).toBeLessThan(0.2);
+    }
   });
 
   it("mã không trùng và đều có trong docs/audio/DANH_MUC.md", () => {

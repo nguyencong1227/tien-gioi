@@ -267,12 +267,12 @@ describe("khuôn mặt 103-106", () => {
     const my = Math.round(S.headR * 0.62);
     const max = (p: Diem[], i: 0 | 1) => Math.max(...p.map((q) => q[i]));
     const min = (p: Diem[], i: 0 | 1) => Math.min(...p.map((q) => q[i]));
-    // 103: con cá đỏ nằm ngang miệng, một mắt sáng bên phải, đuôi vàng xoè cao thấp bên trái
+    // 103: con cá bạc nằm ngang miệng, một mắt sẫm bên phải, đuôi vàng xoè cao thấp bên trái
     const ca = mat(S, 103);
-    const than103 = cua(ca, "LIP");
+    const than103 = cua(ca, "WHITE").filter((q) => q[1] >= my - 1);
     expect(than103.length).toBeGreaterThanOrEqual(8);
     expect(cum(than103)).toBe(1);
-    const matCa = cua(ca, "WHITE").filter((q) => q[1] >= my - 1);
+    const matCa = ca.filter((q) => q[2] === dai("GRIP")[3] && q[1] >= my - 1);
     expect(matCa).toHaveLength(1);
     expect(matCa[0]![0]).toBeGreaterThan(tb(than103, 0));
     const duoiCa = cua(ca, "GOLD").filter((q) => q[0] < min(than103, 0));
