@@ -29,7 +29,7 @@ const TA = {
   },
   MU: {
     118: "ống chỉ, hai đĩa gỗ kẹp cuộn chỉ",
-    119: "cuộn len cắm hai que đan",
+    119: "cuộn len xuyên một que đan",
     120: "tổ chim ba quả trứng",
   },
   AC: {
