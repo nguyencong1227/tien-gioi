@@ -161,13 +161,12 @@ export const MU_TP31 = {
       khoi(-2.15, -0.9, nua, MAIN, 52, 5, { sac: (u, _t, x, y) => ((x + y) % 4 === 0 ? 0 : u > 0.3 ? 2 : 1) }); // prettier-ignore
       khoi(-0.98, -0.74, () => R * 1.12, GOLD, 50, 6);
       // ngọc trai cách hàng dọc hai mép và cách điểm trên đỉnh, chừa mép vành cho viền mực
-      const chau = (x, y) =>
-        L.at(x - 1, y) >= 0 && L.at(x + 1, y) >= 0 && nho.push([x, y, WHITE, 0]);
       for (let y = y0 + 1; y < y1; y++) {
         const hw = nua((y - y0) / (y1 - y0));
         const [a, b] = [Math.floor(cx - hw) + 1, Math.ceil(cx + hw) - 2];
-        if (y === y0 + 1) for (let x = a + 1; x < b; x += 2) chau(x, y);
-        else if ((y - y0) % 2) for (const x of ngang ? [b - 1] : [a + 1, b - 1]) chau(x, y);
+        if (y === y0 + 1) for (let x = a + 1; x < b; x += 2) nho.push([x, y, WHITE, 0]);
+        else if ((y - y0) % 2)
+          for (const x of ngang ? [b - 1] : [a + 1, b - 1]) nho.push([x, y, WHITE, 0]);
       }
       const hoa = [".ss.", "sgGS", "sGgS", ".SS."];
       const x = ngang ? Math.round(cx) - 2 : Math.round(cx + (sau ? 0.75 : -0.75) * R) - 2;

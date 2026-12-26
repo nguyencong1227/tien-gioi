@@ -331,6 +331,7 @@ describe("mũ 97-99", () => {
       expect(vanhM!.length, `${d}: vành mấn`).toBeGreaterThanOrEqual(d === "right" ? 23 : 67);
       expect(ngoc!.length, `${d}: ngọc trai`).toBeGreaterThanOrEqual(d === "right" ? 4 : 9);
       expect(hoa!.length, `${d}: hoa`).toBeGreaterThanOrEqual(7);
+      expect(bang!.filter((q) => q[1] < day(hoa!)).length, `${d}: nhuỵ`).toBe(4);
       expect(tb(bang!), `${d}: băng dưới vành`).toBeGreaterThan(tb(vanhM!) + 2);
       if (d === "right") expect(rong(vanhM!), "ngang: vành hẹp").toBeLessThan(rong(bang!));
       else {
@@ -460,7 +461,6 @@ describe("áo choàng 63-64", () => {
       // hoa mấn và cá không mất ở góc chéo
       for (const d of ["down_right", "up_right"]) {
         expect(cua(o("98", d), "SUB").length, `${d} hoa`).toBeGreaterThanOrEqual(8);
-        expect(cua(o("98", d), "GOLD").length, `${d} nhuỵ`).toBeGreaterThan(12);
         expect(cua(o("99", d), "SUB").length, `${d} cá`).toBeGreaterThanOrEqual(16);
         expect(cua(o("99", d), "GRIP"), `${d} mắt cá`).toHaveLength(1);
       }
