@@ -1,7 +1,7 @@
 {
   "ma": "NH-30",
   "id": "duel",
-  "tep": "NH-30-102.flac",
+  "tep": "NH-30-103.flac",
   "loai": "nhac",
   "model": [
     "diffusion_models/acestep_v1.5_turbo.safetensors",
@@ -12,21 +12,21 @@
   "giay_phep": "ACE-Step 1.5 (MIT; bản tách tệp Comfy-Org/ACE-Step-1.5, Apache-2.0) - được dùng thương mại",
   "loi_nhac": "Chinese traditional, xianxia, fast pipa, tight war drums, dizi flourishes, two swordsmen face to face, sharp and fair, soft sustained strings, continuous, game soundtrack",
   "giay": 120,
-  "seed": 102,
+  "seed": 103,
   "buoc": 8,
   "cong_cu": "ComfyUI trên nguyencong, ~/TT/ops/bin/tao-am-thanh",
-  "ngay": "2026-12-26 12:35",
+  "ngay": "2026-12-26 12:43",
   "giay_tep": 120,
   "giay_bat_dau_co_tieng": 0,
-  "giay_het_tieng": 116.83,
+  "giay_het_tieng": 112.72,
   "loi": "[Instrumental]",
   "bpm": 128,
   "khoa": "D minor",
   "nhip": "4",
   "cat": {
-    "tu_giay": 64.32,
-    "dai_giay": 48,
-    "o_nhip": 24,
-    "diem": 1.06
+    "tu_giay": 31.93,
+    "dai_giay": 78,
+    "o_nhip": 40,
+    "diem": 1.07
   }
 }

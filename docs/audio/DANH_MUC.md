@@ -13,26 +13,29 @@ Mỗi bản nhạc / tiếng có một MÃ (QUYET_DINH_M3 mục 111.5). Nghe l�
 | NH-01 | Thành trấn | trong trấn của bản đồ chưa có bản riêng | Vạn Kiếp Tu Tiên | 77 s | 905 |
 | NH-02 | Hoang dã | ngoài trấn ở bản đồ chưa có bản riêng | Vạn Kiếp Tu Tiên | 200 s | 1953 |
 | NH-05 | Vực sâu | bí cảnh | Vạn Kiếp Tu Tiên | 200 s | 1953 |
+| NH-10 | Màn đăng nhập | màn đăng nhập (sau 4 giây) | AI (ACE-Step 1.5) | 61 s | 718 |
 | NH-11 | Lạc Hà Trấn | trong Lạc Hà Trấn | AI (ACE-Step 1.5) | 72 s | 839 |
-| NH-12 | Lạc Hà, ngoài trấn | ngoài trấn ở Lạc Hà | AI (ACE-Step 1.5) | 66 s | 776 |
+| NH-12 | Lạc Hà, ngoài trấn | ngoài trấn ở Lạc Hà | AI (ACE-Step 1.5) | 79 s | 924 |
 | NH-14 | Âm Sương Trạch | ngoài trấn ở Âm Sương Trạch | AI (ACE-Step 1.5) | 67 s | 786 |
 | NH-15 | Hàn Vân Lĩnh | ngoài trấn ở Hàn Vân Lĩnh | AI (ACE-Step 1.5) | 95 s | 1111 |
 | NH-16 | Lang Hoang | ngoài trấn ở Lang Hoang | AI (ACE-Step 1.5) | 102 s | 1198 |
+| NH-18 | Triều Khư | ngoài trấn ở Triều Khư | AI (ACE-Step 1.5) | 72 s | 839 |
 | NH-20 | Kiếm Trạch | ngoài trấn ở Kiếm Trạch | AI (ACE-Step 1.5) | 68 s | 803 |
-| NH-21 | Thiên Môn Hạ | ngoài trấn ở Thiên Môn Hạ | AI (ACE-Step 1.5) | 55 s | 644 |
+| NH-23 | Ma Xà Hoang | ngoài trấn ở Ma Xà Hoang | AI (ACE-Step 1.5) | 67 s | 790 |
 | NH-24 | U Hùng Lĩnh | ngoài trấn ở U Hùng Lĩnh | AI (ACE-Step 1.5) | 108 s | 1266 |
 | NH-25 | Liệt Hổ Hoang | ngoài trấn ở Liệt Hổ Hoang | AI (ACE-Step 1.5) | 62 s | 725 |
-| NH-26 | Linh Viên Sơn | ngoài trấn ở Linh Viên Sơn | AI (ACE-Step 1.5) | 61 s | 711 |
+| NH-26 | Linh Viên Sơn | ngoài trấn ở Linh Viên Sơn | AI (ACE-Step 1.5) | 51 s | 598 |
 | NH-27 | Tông môn | đang mở bảng Tông môn; vùng ẩn truyền thừa | AI (ACE-Step 1.5) | 72 s | 839 |
 | NH-28 | Vô Nhai Uyên | trong tháp Vô Nhai Uyên | AI (ACE-Step 1.5) | 65 s | 762 |
-| NH-30 | Quyết đấu | quyết đấu, chặn đường (giữ thêm 6 giây sau trận) | AI (ACE-Step 1.5) | 48 s | 563 |
-| NH-31 | Trùm | có trùm trong tầm (giữ thêm 6 giây sau trận) | AI (ACE-Step 1.5) | 47 s | 552 |
+| NH-30 | Quyết đấu | quyết đấu, chặn đường (giữ thêm 6 giây sau trận) | AI (ACE-Step 1.5) | 78 s | 915 |
+| NH-31 | Trùm | có trùm trong tầm (giữ thêm 6 giây sau trận) | AI (ACE-Step 1.5) | 79 s | 927 |
+| NH-32 | Trùm, giai đoạn cuối | trùm trong tầm đã sang giai đoạn cuối | AI (ACE-Step 1.5) | 51 s | 598 |
 | NH-33 | Hoàng Tuyền | màn Hoàng Tuyền | AI (ACE-Step 1.5) | 51 s | 598 |
 | MT-01 | Đêm, côn trùng | ngoài trấn ở Âm Sương Trạch, U Hồn Điện, Hồ Lâm Hải, Ma Xà Hoang, U Hùng Lĩnh | Vạn Kiếp Tu Tiên | 23 s | 224 |
 
 NH-03, NH-04 (Vạn Kiếp: tông môn, giao chiến) đã bỏ, thay bằng NH-27, NH-30, NH-31.
 
-Màn đăng nhập chưa có tệp: dùng nhạc tổng hợp bằng mã tới khi có bản AI.
+Bản đồ chưa có bản riêng (Hắc Phong Cốc, Triều Khư...) dùng NH-01 / NH-02 tới khi có bản AI đạt số đo.
 
 ## Tiếng dạng tệp
 

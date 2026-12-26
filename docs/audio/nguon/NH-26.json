@@ -1,7 +1,7 @@
 {
   "ma": "NH-26",
   "id": "map_linh_vien_son",
-  "tep": "NH-26-102.flac",
+  "tep": "NH-26-103.flac",
   "loai": "nhac",
   "model": [
     "diffusion_models/acestep_v1.5_turbo.safetensors",
@@ -12,21 +12,21 @@
   "giay_phep": "ACE-Step 1.5 (MIT; bản tách tệp Comfy-Org/ACE-Step-1.5, Apache-2.0) - được dùng thương mại",
   "loi_nhac": "Chinese traditional, xianxia, bouncing dizi, woodblocks, quick pipa, mountain of clever apes, mischievous and bright, soft sustained strings, continuous, game soundtrack",
   "giay": 120,
-  "seed": 102,
+  "seed": 103,
   "buoc": 8,
   "cong_cu": "ComfyUI trên nguyencong, ~/TT/ops/bin/tao-am-thanh",
-  "ngay": "2026-12-26 12:33",
+  "ngay": "2026-12-26 12:42",
   "giay_tep": 120,
-  "giay_bat_dau_co_tieng": 1.43,
-  "giay_het_tieng": 118.31,
+  "giay_bat_dau_co_tieng": 7.86,
+  "giay_het_tieng": 118.73,
   "loi": "[Instrumental]",
   "bpm": 100,
   "khoa": "E minor",
   "nhip": "4",
   "cat": {
-    "tu_giay": 17.21,
-    "dai_giay": 60.61,
-    "o_nhip": 24,
-    "diem": 1.03
+    "tu_giay": 62.21,
+    "dai_giay": 51,
+    "o_nhip": 20,
+    "diem": 1.07
   }
 }

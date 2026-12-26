@@ -76,8 +76,8 @@
   },
   "map_lac_ha": {
     "path": "nhac/ai/map_lac_ha.mp3",
-    "v": "7a1166245ea8",
-    "dur": 66.16
+    "v": "4c7d25d99f4e",
+    "dur": 78.79
   },
   "map_am_suong": {
     "path": "nhac/ai/map_am_suong.mp3",
@@ -99,11 +99,6 @@
     "v": "e85be6584a49",
     "dur": 68.46
   },
-  "map_thien_mon_ha": {
-    "path": "nhac/ai/map_thien_mon_ha.mp3",
-    "v": "e57f0429633d",
-    "dur": 54.9
-  },
   "map_u_hung_linh": {
     "path": "nhac/ai/map_u_hung_linh.mp3",
     "v": "258adbdcbadf",
@@ -116,8 +111,8 @@
   },
   "map_linh_vien_son": {
     "path": "nhac/ai/map_linh_vien_son.mp3",
-    "v": "4e07c4b65add",
-    "dur": 60.61
+    "v": "970624b15b96",
+    "dur": 51
   },
   "tower": {
     "path": "nhac/ai/tower.mp3",
@@ -126,13 +121,13 @@
   },
   "duel": {
     "path": "nhac/ai/duel.mp3",
-    "v": "bf8572c47efc",
-    "dur": 48
+    "v": "94cb879ead6b",
+    "dur": 78
   },
   "boss": {
     "path": "nhac/ai/boss.mp3",
-    "v": "069445734d4c",
-    "dur": 47
+    "v": "50d8557d53cb",
+    "dur": 79
   },
   "limbo": {
     "path": "nhac/ai/limbo.mp3",
@@ -142,6 +137,26 @@
   "sect": {
     "path": "nhac/ai/sect.mp3",
     "v": "9febead651ba",
+    "dur": 71.57
+  },
+  "title": {
+    "path": "nhac/ai/title.mp3",
+    "v": "cc346b9e0b93",
+    "dur": 61.19
+  },
+  "map_ma_xa_hoang": {
+    "path": "nhac/ai/map_ma_xa_hoang.mp3",
+    "v": "17417974b2e0",
+    "dur": 67.39
+  },
+  "boss_late": {
+    "path": "nhac/ai/boss_late.mp3",
+    "v": "928b15a70bc0",
+    "dur": 51
+  },
+  "map_trieu_khu": {
+    "path": "nhac/ai/map_trieu_khu.mp3",
+    "v": "677e60f1c974",
     "dur": 71.57
   }
 }

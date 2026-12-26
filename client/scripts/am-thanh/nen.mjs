@@ -161,8 +161,8 @@ function nen(id) {
 
 /** Chọn bản gốc cho một mã, ghi nguồn; null nếu chưa bản nào đạt. */
 function chonAi(ma) {
-  const r = xepHang(ma)[0];
-  if (!r || r.chon < DAT.chon || r.hut > DAT.hut) return null;
+  const r = xepHang(ma).find((x) => x.chon >= DAT.chon && x.hut <= DAT.hut);
+  if (!r) return null;
   const goc = JSON.parse(fs.readFileSync(path.join(GOC, r.tep.replace(/flac$/, "json")), "utf8"));
   const so = (x) => Number(x.toFixed(2));
   const cat = { tu_giay: so(r.ss), dai_giay: so(r.t), o_nhip: r.oNhip, diem: so(r.chon) };

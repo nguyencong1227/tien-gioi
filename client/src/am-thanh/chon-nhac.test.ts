@@ -27,6 +27,7 @@ describe("chọn nhạc", () => {
     ["bí cảnh", { kind: "dungeon", inTown: true }, "abyss"],
     ["trùm trong bí cảnh", { kind: "dungeon", boss: true }, "boss"],
     ["tháp", { tower: true }, "tower"],
+    ["trùm giai đoạn cuối", { boss: true, bossLate: true }, "boss_late"],
     ["Hoàng Tuyền che mọi thứ", { limbo: true, boss: true }, "limbo"],
     ["bảng tông môn", { sect: true, inTown: true }, "sect"],
     ["vùng ẩn", { kind: "hidden" }, "sect"],

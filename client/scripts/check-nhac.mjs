@@ -116,6 +116,26 @@ async function main() {
       } catch (e) {}${slowFrameSource(slowFrameMs())}`,
     });
 
+    console.log("\n=== Màn đăng nhập ===");
+    await send("Page.navigate", { url: `http://127.0.0.1:${port}/` });
+    await until("document.getElementById('login') && !window.__scene", "ở màn đăng nhập");
+    await evalJs("localStorage.setItem('tg_muted', '0')");
+    await send("Page.reload");
+    await until(
+      "window.__els && document.querySelector('#login .auth-view:not([hidden])')",
+      "dựng xong",
+    );
+    await evalJs(
+      "(window.addEventListener('keydown', () => (window.__moc ??= performance.now())), 1)",
+    );
+    await key();
+    await until("performance.now() - window.__moc > 2500", "chờ 2,5 giây");
+    check(asked.length === 0, `vừa mở tiếng: chưa tải nhạc (${asked})`);
+    await until(ADVANCING, "sau đó nhạc màn đăng nhập chạy");
+    check(asked.join() === "nhac/ai/title.mp3", `chỉ tải bản của màn đăng nhập (${asked})`);
+    asked.length = 0;
+    await evalJs("localStorage.setItem('tg_muted', '1')");
+
     console.log("\n=== Trong thế giới ===");
     await send("Page.navigate", {
       url: `http://127.0.0.1:${port}/?skills=mock&n=4&realm=4&debug=1`,
@@ -167,11 +187,25 @@ async function main() {
     );
     await until("window.__old.paused", "bàn cũ dừng sau khi nối chéo");
 
+    // giai đoạn cuối tính từ máu trùm, chạy đúng `syncBossBar` của cảnh trong MỘT lượt
+    const late = (hp) =>
+      evalJs(
+        `(() => { const s = window.__scene; const m = { kind: "hac_giao", x: s.predX, y: s.predY, hp: ${hp}, maxHp: 100 }; Object.defineProperty(s, "state", { value: { monsters: new Map([["b", m]]) }, configurable: true }); s.nextBossBarAt = 0; try { s.syncBossBar(s.time.now); } finally { delete s.state; } return [s.bossNear, s.bossLate].join(); })()`,
+      );
+    const full = await late(100);
+    const low = await late(1);
+    check(
+      full === "true,false" && low === "true,true",
+      `giai đoạn cuối theo máu (${full} | ${low})`,
+    );
+
     // nối dây với cảnh: cờ trùm của cảnh -> nhạc giao chiến
     await evalJs(
-      "(() => { const s = window.__scene; s.syncBossBar = () => {}; s.bossNear = true; })()",
+      "(() => { const s = window.__scene; s.syncBossBar = () => {}; s.bossLate = false; s.bossNear = true; })()",
     );
     await until("window.__sound.playingCode() === 'NH-31'", "có trùm: nhạc giao chiến");
+    await evalJs("window.__scene.bossLate = true");
+    await until("window.__sound.playingCode() === 'NH-32'", "trùm sang giai đoạn cuối: đổi nhạc");
     await evalJs("window.__scene.bossNear = false");
     await until(
       `window.__sound.playingCode() === ${JSON.stringify(code)}`,

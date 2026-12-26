@@ -703,6 +703,7 @@ export class WorldScene extends Phaser.Scene {
   private bossBar = new BossBarDom(document);
   /** Có trùm trên thanh trùm: nhạc giao chiến (`syncAudioZone`) */
   private bossNear = false;
+  private bossLate = false;
   private nextBossBarAt = 0;
 
   // Đoán trước di chuyển của chính mình
@@ -4662,6 +4663,7 @@ export class WorldScene extends Phaser.Scene {
       kind: this.map.def.kind,
       inTown,
       boss: this.bossNear,
+      bossLate: this.bossLate,
       duel: ui.isDuelActive(),
       tower: ui.isTowerActive(),
       limbo: ui.isLimboOpen(),
@@ -5997,7 +5999,9 @@ export class WorldScene extends Phaser.Scene {
     const me = this.hasMe ? { x: this.predX, y: this.predY } : null;
     const pick = pickBossForBar(cands, me, { always: isDungeonMap(this.map.def.id) });
     this.bossNear = pick !== null;
-    this.bossBar.update(pick ? this.bossFx.modelOf(pick, now) : null);
+    const model = pick ? this.bossFx.modelOf(pick, now) : null;
+    this.bossLate = model !== null && model.phase > 0 && model.phase === model.phaseCount - 1;
+    this.bossBar.update(model);
     // Hình chiêu trùm CT (#2987): trùm gần người chơi thì tải sẵn tờ của nó, để lần vận chiêu đầu tiên đã có hình
     if (pick) this.ctLayer.prefetch(pick.kind);
   }

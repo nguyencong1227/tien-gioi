@@ -211,20 +211,23 @@ Dev O sinh bằng ACE-Step 1.5 (MIT; bản tách tệp Comfy-Org, Apache-2.0) ch
 
 | Tệp | Mã | SHA-256 |
 |---|---|---|
+| `client/public/packs/nhac/ai/title.mp3` | NH-10 Màn đăng nhập | `cc346b9e0b93a67469034a1a684e94ddc93f2ba923f7e30fd3c8e1a20e9565c3` |
 | `client/public/packs/nhac/ai/town_lac_ha.mp3` | NH-11 Lạc Hà Trấn | `2abe02ca1fc2a008014617bc99dff3d09c7efbaf19a8ce78361c118ea897078e` |
-| `client/public/packs/nhac/ai/map_lac_ha.mp3` | NH-12 Lạc Hà, ngoài trấn | `7a1166245ea8fc1a585b3eb4ca8410fa56cf85cc87e08559df43a3d2f2003a4d` |
+| `client/public/packs/nhac/ai/map_lac_ha.mp3` | NH-12 Lạc Hà, ngoài trấn | `4c7d25d99f4ed168960f699be068ead4156f9279cd57bc53aeb9b827da7c460e` |
 | `client/public/packs/nhac/ai/map_am_suong.mp3` | NH-14 Âm Sương Trạch | `3008cdfcdd1e6e58234770e8a1e5974b032620a8a43bda5f8c3f9f62068e055d` |
 | `client/public/packs/nhac/ai/map_han_van.mp3` | NH-15 Hàn Vân Lĩnh | `4a7fd9e7106d163ed65248b8bf89afafaadafbe2687ac6763d68dabe9b14e061` |
 | `client/public/packs/nhac/ai/map_lang_hoang.mp3` | NH-16 Lang Hoang | `cb18877c64699f8ebcafc06af51323493170ff2302ad13891aaa6de26a4b7862` |
+| `client/public/packs/nhac/ai/map_trieu_khu.mp3` | NH-18 Triều Khư | `677e60f1c974c9aead12a909cb8df7fc5c4b004e7ba77e74d51defa7fd4087af` |
 | `client/public/packs/nhac/ai/map_kiem_trach.mp3` | NH-20 Kiếm Trạch | `e85be6584a49ea23e8cc95d3783824b321a89f1e65429f14b3eafa2e718abfcb` |
-| `client/public/packs/nhac/ai/map_thien_mon_ha.mp3` | NH-21 Thiên Môn Hạ | `e57f0429633d5ed10e261032d90207fa6e474b0b10f424fb2d53adcb32a45a19` |
+| `client/public/packs/nhac/ai/map_ma_xa_hoang.mp3` | NH-23 Ma Xà Hoang | `17417974b2e02ef699601f58b301eeebe0d1482a93e2684ce781b5534ce6b7f1` |
 | `client/public/packs/nhac/ai/map_u_hung_linh.mp3` | NH-24 U Hùng Lĩnh | `258adbdcbadf1081c81e0c81867e7de8bc22e7c787fa76aafbe4ed747e967986` |
 | `client/public/packs/nhac/ai/map_liet_ho_hoang.mp3` | NH-25 Liệt Hổ Hoang | `e58ec93cff8ff7a87384074b817f39af6e6c90945e56638cd909667143163db9` |
-| `client/public/packs/nhac/ai/map_linh_vien_son.mp3` | NH-26 Linh Viên Sơn | `4e07c4b65adde01d91577812239395da548b9eca3ee43327f556b252ed3848ed` |
+| `client/public/packs/nhac/ai/map_linh_vien_son.mp3` | NH-26 Linh Viên Sơn | `970624b15b968470c09053804e81fff6c761425a1bb47bc978af4ed640b4e7dd` |
 | `client/public/packs/nhac/ai/sect.mp3` | NH-27 Tông môn | `9febead651bac5aac41cde86c9cab1666ed7e8a744f5b1a24cbf699e7c3f48b6` |
 | `client/public/packs/nhac/ai/tower.mp3` | NH-28 Vô Nhai Uyên | `b4badc487f41ef40b580c14fe9e39e258ae93ef03b8c7398329e890deef956c0` |
-| `client/public/packs/nhac/ai/duel.mp3` | NH-30 Quyết đấu | `bf8572c47efcde367983432104c1960ebb11acdbe3114bcba0612e9b6990b887` |
-| `client/public/packs/nhac/ai/boss.mp3` | NH-31 Trùm | `069445734d4ce9b96ec67112863ba799c2d06c7e7d5b1d33017811772aa82e43` |
+| `client/public/packs/nhac/ai/duel.mp3` | NH-30 Quyết đấu | `94cb879ead6b1d4522a0fa1c8b40132190f0e78b4fad1f87d16446354c72a82e` |
+| `client/public/packs/nhac/ai/boss.mp3` | NH-31 Trùm | `50d8557d53cbe0de9221f5b95a14e0fe36fa8e3a3eb353596340dbb2a55df3bc` |
+| `client/public/packs/nhac/ai/boss_late.mp3` | NH-32 Trùm, giai đoạn cuối | `928b15a70bc0e6864671a368978b27f65df8f9b37a608a3a8a32dd80c1281b7e` |
 | `client/public/packs/nhac/ai/limbo.mp3` | NH-33 Hoàng Tuyền | `d816b05754c10a8aa1f24edde8ed7f7a31610c515c248f08806cf02558ff872d` |
 
 ## 3. Tuyên bố tuân thủ bản quyền

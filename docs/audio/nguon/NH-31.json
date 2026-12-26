@@ -1,7 +1,7 @@
 {
   "ma": "NH-31",
   "id": "boss",
-  "tep": "NH-31-101.flac",
+  "tep": "NH-31-105.flac",
   "loai": "nhac",
   "model": [
     "diffusion_models/acestep_v1.5_turbo.safetensors",
@@ -12,21 +12,21 @@
   "giay_phep": "ACE-Step 1.5 (MIT; bản tách tệp Comfy-Org/ACE-Step-1.5, Apache-2.0) - được dùng thương mại",
   "loi_nhac": "Chinese traditional, xianxia, large war drums, low strings ostinato, erhu cries, ancient beast awakens, threatening, soft sustained strings, continuous, game soundtrack",
   "giay": 120,
-  "seed": 101,
+  "seed": 105,
   "buoc": 8,
   "cong_cu": "ComfyUI trên nguyencong, ~/TT/ops/bin/tao-am-thanh",
-  "ngay": "2026-12-26 12:26",
+  "ngay": "2026-12-26 12:49",
   "giay_tep": 120,
   "giay_bat_dau_co_tieng": 0,
-  "giay_het_tieng": 112.15,
+  "giay_het_tieng": 111.95,
   "loi": "[Instrumental]",
   "bpm": 120,
   "khoa": "A minor",
   "nhip": "4",
   "cat": {
-    "tu_giay": 64.11,
-    "dai_giay": 47,
-    "o_nhip": 22,
-    "diem": 0.97
+    "tu_giay": 32.18,
+    "dai_giay": 79,
+    "o_nhip": 38,
+    "diem": 1.12
   }
 }

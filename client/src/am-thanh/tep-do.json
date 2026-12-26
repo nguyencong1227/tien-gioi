@@ -73,9 +73,9 @@
     "dinh": -4.4
   },
   "map_lac_ha": {
-    "bytes": 794664,
+    "bytes": 946384,
     "lufs": -20.4,
-    "dinh": -6.1
+    "dinh": -4.8
   },
   "map_am_suong": {
     "bytes": 804695,
@@ -97,11 +97,6 @@
     "lufs": -20.4,
     "dinh": -5.9
   },
-  "map_thien_mon_ha": {
-    "bytes": 659559,
-    "lufs": -20.4,
-    "dinh": -5.7
-  },
   "map_u_hung_linh": {
     "bytes": 1296842,
     "lufs": -20.6,
@@ -113,9 +108,9 @@
     "dinh": -6.4
   },
   "map_linh_vien_son": {
-    "bytes": 728209,
+    "bytes": 612852,
     "lufs": -20.4,
-    "dinh": -6.1
+    "dinh": -5.4
   },
   "tower": {
     "bytes": 779931,
@@ -123,14 +118,14 @@
     "dinh": -4.6
   },
   "duel": {
-    "bytes": 576803,
-    "lufs": -20.5,
-    "dinh": -6.5
+    "bytes": 936666,
+    "lufs": -20.6,
+    "dinh": -6.8
   },
   "boss": {
-    "bytes": 564891,
-    "lufs": -20.3,
-    "dinh": -6.8
+    "bytes": 948891,
+    "lufs": -20.5,
+    "dinh": -3.1
   },
   "limbo": {
     "bytes": 612852,
@@ -141,5 +136,25 @@
     "bytes": 859553,
     "lufs": -20.5,
     "dinh": -2.5
+  },
+  "title": {
+    "bytes": 735105,
+    "lufs": -20.4,
+    "dinh": -2.4
+  },
+  "map_ma_xa_hoang": {
+    "bytes": 809398,
+    "lufs": -20.4,
+    "dinh": -10.1
+  },
+  "boss_late": {
+    "bytes": 612852,
+    "lufs": -20.4,
+    "dinh": -6
+  },
+  "map_trieu_khu": {
+    "bytes": 859553,
+    "lufs": -20.4,
+    "dinh": -4.3
   }
 }

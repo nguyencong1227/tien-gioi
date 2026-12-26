@@ -1,0 +1,32 @@
+{
+  "ma": "NH-23",
+  "id": "map_ma_xa_hoang",
+  "tep": "NH-23-105.flac",
+  "loai": "nhac",
+  "model": [
+    "diffusion_models/acestep_v1.5_turbo.safetensors",
+    "text_encoders/qwen_0.6b_ace15.safetensors",
+    "text_encoders/qwen_1.7b_ace15.safetensors",
+    "vae/ace_1.5_vae.safetensors"
+  ],
+  "giay_phep": "ACE-Step 1.5 (MIT; bản tách tệp Comfy-Org/ACE-Step-1.5, Apache-2.0) - được dùng thương mại",
+  "loi_nhac": "Chinese traditional, xianxia, slithering erhu slides, rattling percussion, low drone, desert of demon serpents, hypnotic, soft sustained strings, continuous, game soundtrack",
+  "giay": 120,
+  "seed": 105,
+  "buoc": 8,
+  "cong_cu": "ComfyUI trên nguyencong, ~/TT/ops/bin/tao-am-thanh",
+  "ngay": "2026-12-26 12:49",
+  "giay_tep": 120,
+  "giay_bat_dau_co_tieng": 1.69,
+  "giay_het_tieng": 113.77,
+  "loi": "[Instrumental]",
+  "bpm": 82,
+  "khoa": "A minor",
+  "nhip": "4",
+  "cat": {
+    "tu_giay": 39.15,
+    "dai_giay": 67.39,
+    "o_nhip": 22,
+    "diem": 1.11
+  }
+}

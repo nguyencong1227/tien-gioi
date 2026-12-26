@@ -8,6 +8,8 @@ export interface AudioScene {
   inTown: boolean;
   /** Có trùm trong tầm thanh trùm */
   boss: boolean;
+  /** Trùm đó đã sang giai đoạn cuối */
+  bossLate?: boolean;
   duel: boolean;
   /** Đang ở Vô Nhai Uyên */
   tower: boolean;
@@ -42,7 +44,7 @@ const ofMap = (kind: "town" | "map", mapId: string, common: MusicId): MusicId =>
 export function pickMusic(s: AudioScene, held: MusicId | null = null): MusicId {
   if (s.limbo) return "limbo";
   if (s.duel || s.kind === "arena") return "duel";
-  if (s.boss) return "boss";
+  if (s.boss) return s.bossLate ? "boss_late" : "boss";
   if (held) return held;
   if (s.tower) return "tower";
   if (s.kind === "dungeon") return "abyss";
