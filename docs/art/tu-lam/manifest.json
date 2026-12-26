@@ -39046,6 +39046,141 @@
           "ngay": "2026-12-26"
         }
       ]
+    },
+    "YP-111": {
+      "doi_tuong": "Y phục: Lạc đà bào (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-111/T.png",
+          "chu_thich": "lạc đà hai bướu nhìn nghiêng, cổ cong, tấm phủ lưng vàng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-112": {
+      "doi_tuong": "Y phục: Tứ diệp quần (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-112/T.png",
+          "chu_thich": "cỏ bốn lá: bốn lá hình tim xanh chụm vào nhuỵ vàng, cuống cong. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-113": {
+      "doi_tuong": "Y phục: Kim thược bào (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-113/T.png",
+          "chu_thich": "chìa khoá vàng lớn, đầu tròn nạm ngọc, răng khoá một bên. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-114": {
+      "doi_tuong": "Y phục: Hải tinh bào (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-114/T.png",
+          "chu_thich": "sao biển năm cánh đốm trắng, hai mắt và miệng cười. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-76": {
+      "doi_tuong": "Mũ: Mũ bánh mì kẹp (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-76/T.png",
+          "chu_thich": "bánh mì kẹp: vỏ rắc vừng, rau xanh, phô mai chảy, lớp thịt sẫm. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-77": {
+      "doi_tuong": "Mũ: Mũ hộp quà (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-77/T.png",
+          "chu_thich": "hộp quà thắt dải lụa, nơ lớn trên nắp. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-78": {
+      "doi_tuong": "Mũ: Mũ chuột con (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-78/T.png",
+          "chu_thich": "chuột con: hai tai tròn to lòng hồng, mũi hồng, đuôi hồng sau gáy. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "AC-49": {
+      "doi_tuong": "Áo choàng: Đại điệp phi phong (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-49/T.png",
+          "chu_thich": "bướm lớn xoè bốn cánh, mắt cánh vàng và trắng, hai râu. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "AC-50": {
+      "doi_tuong": "Áo choàng: Ngưu đầu phi phong (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-50/T.png",
+          "chu_thich": "đầu trâu: cặp sừng vàng cong lớn, mõm trắng đeo khoen vàng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
     }
   }
 }

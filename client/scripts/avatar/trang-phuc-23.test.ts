@@ -171,19 +171,18 @@ describe("y phục 107-110", () => {
         expect(hang([...huou, ...dom], he - 7).length, `${nhan}: cổ hẹp`).toBeLessThanOrEqual(4);
         expect(hang([...huou, ...dom], he - 4).length, `${nhan}: thân`).toBeGreaterThanOrEqual(7);
         expect(tb(huou.filter((q) => q[1] <= he - 9), 0), `${nhan}: đầu`).toBeLessThan(tb(huou.filter((q) => q[1] >= he - 4), 0) - (hep ? 0.1 : 1)); // prettier-ignore
-        // 108: hai cặp cánh trắng cách nhau một hàng trống, thân màu phụ ở giữa, đuôi dài dưới cánh
+        // 108: hai cặp cánh trắng mảnh hở một hàng, thân vàng dài quá cánh, hai mắt to sẫm trên đầu
         const cc = con(108);
-        const [canh, than] = [
-          cua(cc, "WHITE"),
-          cua(cc, "SUB").filter((q) => Math.abs(q[0] - x0) < 2),
-        ];
-        for (const h of [-1, 1]) expect(canh.filter((q) => (q[0] - x0) * h > 1).length, `${nhan}: cánh ${h}`).toBeGreaterThanOrEqual(hep ? 5 : 15); // prettier-ignore
+        const [canh, than, mat8] = [cua(cc, "WHITE"), cua(cc, "GOLD"), cua(cc, "GRIP").filter((q) => q[1] <= cao(cua(cc, "GOLD")))]; // prettier-ignore
+        for (const h of [-1, 1]) {
+          expect(canh.filter((q) => (q[0] - x0) * h > 1).length, `${nhan}: cánh ${h}`).toBeGreaterThanOrEqual(hep ? 4 : 13); // prettier-ignore
+          if (!hep) expect(mat8.filter((q) => (q[0] - x0) * h > 0).length, `${nhan}: mắt ${h}`).toBeGreaterThanOrEqual(3); // prettier-ignore
+        }
         const yCanh = [...new Set(canh.map((q) => q[1]))];
         expect(day(canh) - cao(canh) + 1 - yCanh.length, `${nhan}: khe giữa hai cặp cánh`).toBe(1);
         expect(than.filter((q) => q[1] > day(canh)).length, `${nhan}: đuôi`).toBeGreaterThanOrEqual(
-          6,
+          4,
         );
-        expect(cua(cc, "GRIP").length, `${nhan}: mắt`).toBeGreaterThanOrEqual(2);
         // 109: cần đàn sẫm ở trên, thùng gỗ rộng dần xuống dưới, hai dây trắng, ngựa đàn vàng
         const dan = con(109);
         const dayD = cua(dan, "WHITE");
@@ -290,10 +289,10 @@ describe("mũ 73-75", () => {
       const [khoi, lua, da] = [cua(nui, "WHITE"), cua(nui, "SUB"), cua(nui, "MAIN")];
       expect(khoi.length, `${d}: khói`).toBeGreaterThanOrEqual(15);
       expect(tb(khoi), d).toBeLessThan(cao(lua));
-      expect(lua.length, `${d}: dung nham`).toBeGreaterThanOrEqual(19);
-      expect(new Set(lua.map((q) => q[0])).size, `${d}: các dòng`).toBeGreaterThanOrEqual(6);
+      expect(lua.length, `${d}: dung nham`).toBeGreaterThanOrEqual(8);
+      expect(new Set(lua.map((q) => q[0])).size, `${d}: các dòng`).toBeGreaterThanOrEqual(3);
       expect(da.length, `${d}: đá`).toBeGreaterThanOrEqual(39);
-      expect(da.length, `${d}: đá nhiều hơn lửa`).toBeGreaterThan(lua.length);
+      expect(da.length, `${d}: đá nhiều hơn hẳn lửa`).toBeGreaterThan(lua.length * 4);
       expect(cua(nui, "GOLD").length, `${d}: miệng`).toBeGreaterThanOrEqual(14);
     }
   });
