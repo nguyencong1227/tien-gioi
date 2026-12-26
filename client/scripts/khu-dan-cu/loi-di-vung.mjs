@@ -79,8 +79,9 @@ export function bacThem(vung, n, m) {
     const [x, y] = [X - LE, Y - LE];
     const bac = y >> 3;
     const p = y % 8;
-    if (p > 5) return R[p === 6 ? 1 : 0]; // cổ bậc
-    if (p === 5) return R[4]; // mép bậc bắt sáng
+    if (p > 4) return R[p === 5 ? 1 : 0]; // cổ bậc: mặt đứng tối hẳn
+    if (p === 4) return R[4]; // mép bậc bắt sáng
+    if (p === 0) return R[2]; // bóng của bậc trên
     if ((x + (bac % 2) * 12) % 24 === 0) return R[1];
     // tuyết đọng hai đầu bậc, giữa bị giẫm sạch
     if (tuyet) {
@@ -132,7 +133,7 @@ export function sanDai(vung, n, m) {
     if (vung === "lang_hoang") {
       // cát nện, dấu chân xéo
       const s = bam(x >> 1, y >> 1, 11);
-      return s > 0.94 ? 0x8c7450 : s < 0.08 ? 0xd4bc8c : s < 0.5 ? 0xb89c6c : 0xc0a474;
+      return s > 0.94 ? 0xa68a5e : s < 0.08 ? 0xcab080 : s < 0.5 ? 0xba9f6f : 0xc0a474;
     }
     if (vung === "han_van") {
       // tuyết dồn từ mép vào, giữa sân quét sạch; bờ tuyết lượn theo sóng chậm
