@@ -561,6 +561,8 @@ describe("áo choàng 69-70", () => {
           // viền đỉnh liền: điểm trên cùng mỗi cột cũng là sắc viền
           for (const x of new Set(p.map((q) => q[0]))) {
             const tren = p.filter((q) => q[0] === x).sort((a, b) => a[1] - b[1])[0]!;
+            // cột ngay dưới chân cờ 106: phần trên là cờ, không phải viền
+            if (m === "106" && o(m, d).some((q) => q[0] === x && q[1] === tren[1] - 1)) continue;
             expect(vien.has(tren[2]), `${m} ${d} cột ${x}: viền trên`).toBe(true);
           }
           for (const y of new Set(p.map((q) => q[1]))) {
