@@ -113,6 +113,7 @@
 - **Ngoại hình lô mười sáu, chờ duyệt (I, #2830; người chơi CHƯA thấy đổi):** bốn kiểu tóc (kiếm cắm búi, nấm, ngôi sao, mèo ngủ), bốn mặt (choáng váng, ngậm dao, cười toe, hoa che mắt), bốn phụ kiện (đàn gà con, cánh dơi, mặt trời nhỏ, ngự kiếm), bốn vũ khí (bắp ngô, gương đồng, hướng dương, dao phay). Thẻ `TOC-81..84`, `MAT-79..82`, `PK-63..66`, `VK-68..71`.
 - Trang phục đợt mười sáu **chờ duyệt**, chưa vào gói game (#2831): y phục YP-79..82 (gấu trúc, bò sữa, cá voi, xương rồng), mũ MU-52..54 (cún con, dứa, khủng long), áo choàng AC-33..34 (cặp cá chép, cây phong).
 - **Sáu thẻ đợt mười ba vẽ lại cho rõ hơn, chờ duyệt (I, #2830; người chơi CHƯA thấy đổi):** `TOC-71` thành chim phượng có đầu, mào và đuôi lông dài; `MAT-67` mặt nạ thép viền vàng, không còn giống râu; `VK-59` cưa cá mập ba răng to ở một mép. Cùng lượt: `AC-27` núi lửa nổi rõ trên trời chiều (trước giống đống lửa trại), `YP-68` nâng con én lên cao, `MU-43` thêm mõm rùa.
+- E2E hằng đêm: nối `e2e:avatar8`, `e2e:ct`, `e2e:npc-dt` và sửa các chỗ ba kịch bản phụ thuộc tốc độ khung; cả ba nhận `--slow-frame` (#3147).
 
 ## [0.7.3] — 25/12/2026: cảnh quan và địa hình tự nhiên cho mọi bản đồ, hình chiêu vẽ riêng, Tiệm Phục Sức
 

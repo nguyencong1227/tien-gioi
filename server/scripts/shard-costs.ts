@@ -156,6 +156,9 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:hu-fx": 41, // #2953: trung vị 5 lượt CI only=hu-fx,quai-cay no_retry (51763628433 / 51764171957 / 51764501723 / 51764932221 / 51765227050): 34,5-57,9 s
   "e2e:quai-cay": 8, // cùng 5 lượt: 2,7-13,4 s
   "e2e:canvas2d": 7, // 18/12 đo CI nightly 50182878933 (6,5 s)
+  "e2e:avatar8": 68, // #3147: trung vị 5 lượt CI only=avatar8,ct,npc-dt no_retry (51871761029 / 51872173509 / 51872537241 / 51872905251 / 51873266841): 67,3 s
+  "e2e:ct": 34, // cùng 5 lượt: 33,8 s
+  "e2e:npc-dt": 30, // cùng 5 lượt: 29,4 s
 };
 
 /** Chi phí giả định (giây) cho kịch bản chưa có dòng trong `SCRIPT_COST_SEC`. */
