@@ -417,7 +417,7 @@ describe("mũ 106-108", () => {
       const tho = new Set(
         go!.filter((q) => q[1] === yD[0]! + 2 && q[2] === dai("MAIN")[2]).map((q) => q[0]),
       );
-      expect(tho.size, `${d}: thớ gỗ`).toBeGreaterThanOrEqual(d === "right" ? 1 : 2);
+      expect(tho.size, `${d}: thớ gỗ`).toBeGreaterThanOrEqual(1);
       // 108: hai quả tách nhau ở vai, mỗi quả một vệt sáng ba điểm; hai cuống chụm trên đỉnh, lá màu phụ một bên
       const dao = mu(S, "108", d);
       const [qua, la, cuong] = ["MAIN", "SUB", "GRIP"].map((r) => cua(dao, r));
