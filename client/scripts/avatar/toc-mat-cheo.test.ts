@@ -355,8 +355,8 @@ describe("mặt góc chéo", () => {
       expect(xa.length).toBeGreaterThan(0);
       if (ma !== 16 && ma !== 21) expect(gan.length).toBeGreaterThanOrEqual(xa.length);
       expect(N(1).length).toBe(0);
-      // mắt xa chỉ thấy một cột (19: mày trắng rủ ngang hàng mắt; 101, 132, 133, 135, 136: mặt nền trắng nên chỉ đếm con ngươi)
-      const hang = diem(mat("down_right", ma), (r, u, v) => v === 1.5 && u > R * 0.35 && (r === RAMP.EYE || (![101, 132, 133, 135, 136].includes(ma) && r === RAMP.WHITE))); // prettier-ignore
+      // mắt xa chỉ thấy một cột (19: mày trắng rủ ngang hàng mắt; 101, 132, 133, 135, 136, 140: mặt nền trắng nên chỉ đếm con ngươi)
+      const hang = diem(mat("down_right", ma), (r, u, v) => v === 1.5 && u > R * 0.35 && (r === RAMP.EYE || (![101, 132, 133, 135, 136, 140].includes(ma) && r === RAMP.WHITE))); // prettier-ignore
       if (ma !== 19) expect(hang.length).toBeLessThanOrEqual(1);
     },
   );
