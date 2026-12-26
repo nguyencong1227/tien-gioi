@@ -92,8 +92,14 @@ export const CHEO_MU = {
     p: { 49: "co" },
     nho: (x, y, r, { u, sau }) => (sau ? -0.2 : r === RAMP.GRIP && u > 0 ? 0.2 : 0.3),
   },
-  83: { nho: (x, y, r) => (r === RAMP.GOLD ? 0.35 : "giu") },
-  84: { nho: "giu" },
+  83: {
+    nho: (x, y, r, { sau }) => (r === RAMP.GOLD ? 0.35 : sau && r === RAMP.MAIN ? -0.2 : "giu"),
+  },
+  84: {
+    // hạt vàng một nhóm riêng (0.35) để vẽ sau vành trắng
+    nho: (x, y, r, { sau }) =>
+      r === RAMP.WHITE ? "giu" : r === RAMP.GOLD ? 0.35 : sau ? -0.2 : 0.3,
+  },
 };
 
 /** Lớp ghi riêng từng bộ phận, để phần bị che vẫn còn nguyên khi dời. */

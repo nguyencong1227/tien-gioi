@@ -302,7 +302,6 @@ describe("mũ 82-84", () => {
       const hangX = (p: Diem[], y: number) => p.filter((q) => q[1] === y);
       const rong = (p: Diem[]) => Math.max(...p.map((q) => q[0])) - Math.min(...p.map((q) => q[0]));
       const truoc = !d.startsWith("up");
-      const tc = ["down_right", "right"].includes(d) ? 1 : 0;
       // 82: hai gạc vàng tách nhau nhô trên đỉnh, tai lòng màu chìa hai bên, mõm trắng, mũi đỏ, mắt sẫm
       const tl = mu(S, "82", d);
       const [long, gac] = [cua(tl, "MAIN"), cua(tl, "GOLD")];
@@ -334,7 +333,7 @@ describe("mũ 82-84", () => {
       }
       if (truoc) expect(cua(cb, "GOLD").length, `${d}: sao`).toBeGreaterThanOrEqual(6);
       else expect(cua(cb, "GOLD"), `${d}: sao`).toHaveLength(0);
-      if (d !== "right") expect(da.filter((q) => q[2] === dai("MAIN")[2] && q[1] <= cao(da) + 3 && Math.abs(q[0] + 0.5 - T.ox) < 3).length, `${d}: nếp lõm`).toBeGreaterThanOrEqual(2); // prettier-ignore
+      if (d !== "right") expect(da.filter((q) => q[2] === dai("MAIN")[3] && q[1] > cao(da) && q[1] <= cao(da) + 3 && Math.abs(q[0] + 0.5 - T.ox) < 3).length, `${d}: nếp lõm`).toBeGreaterThanOrEqual(3); // prettier-ignore
       // 84: múi hai màu, vành trắng, cánh trái màu phụ và cánh phải trắng vượt trên chóp, trục vàng
       const cc = mu(S, "84", d);
       const vom = cao(cua(cc, "MAIN"));
@@ -431,10 +430,17 @@ describe("áo choàng 53-54", () => {
       }
   });
 
-  it.each(CO)("%s: góc chéo trước: mũi tuần lộc, sao mũ cao bồi dời về phía quay", (_i, S) => {
-    const tbx = (m: string, d: string, r: string) => tb(cua(diem(muTile(S, d, m).paint()), r), 0);
-    for (const [m, r] of [["82", "WHITE"], ["83", "GOLD"]] as const) expect(tbx(m, "down_right", r), m).toBeGreaterThan(tbx(m, "down", r) + 0.9); // prettier-ignore
-  });
+  it.each(CO)(
+    "%s: góc chéo trước: mũi tuần lộc, sao mũ cao bồi, hạt mũ chong chóng dời về phía quay",
+    (_i, S) => {
+      // mũ 84 chỉ xét hạt vàng trên vành: trục quạt cũng vàng nhưng đứng giữa đỉnh, không dời
+      const tbx = (m: string, d: string, r: string) => {
+        const p = cua(diem(muTile(S, d, m).paint()), r);
+        return tb(m === "84" ? p.filter((q) => q[1] === day(p)) : p, 0);
+      };
+      for (const [m, r] of [["82", "WHITE"], ["83", "GOLD"], ["84", "GOLD"]] as const) expect(tbx(m, "down_right", r), m).toBeGreaterThan(tbx(m, "down", r) + 0.9); // prettier-ignore
+    },
+  );
 
   it.each(CO)("%s: nét riêng: mặt thỏ / mặt trời cười", (_i, S) => {
     for (const g of GIOI) {
