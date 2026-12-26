@@ -138,8 +138,7 @@ export const MU_TP34 = {
       khoi(-1.04, -0.74, () => R * 1.24, SUB, 51, 6);
       const x = Math.round(cx);
       for (let j = 0; j < 2; j++)
-        for (let i = 0; i < 4 - j; i++)
-          nho.push([x + (sau ? -i - 1 : i), Y(-2.08) - 2 + j, SUB, j]);
+        for (let i = 0; i < 4 - j; i++) nho.push([x + (sau ? -i : i), Y(-2.08) - 2 + j, SUB, j]);
       nho.push([x, Y(-2.08), SUB, 2]);
       if (sau) return;
       khoi(-1.4, -0.74, (t) => R * (0.12 + 0.2 * t), GRIP, 53, 7, {
