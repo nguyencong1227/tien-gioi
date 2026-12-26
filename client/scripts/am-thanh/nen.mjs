@@ -83,6 +83,9 @@ const AI = {
   "NH-43": "town_thien_mon_ha",
   "NH-44": "town_ho_lam_hai",
   "NH-45": "town_ma_xa_hoang",
+  "NH-46": "town_u_hung_linh",
+  "NH-47": "town_liet_ho_hoang",
+  "NH-48": "town_linh_vien_son",
 };
 const NGUON_AI = path.join(REPO, "docs/audio/nguon");
 /** Ngưỡng nhận một bản AI: điểm chọn, tổng số giây tụt sâu */
@@ -198,14 +201,17 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       return id ?? [];
     });
   } else if (!ids.length) ids = Object.keys(NGUON);
-  const tep = doc(TEP);
+  const tep = doc(TEP); // { nhac, tieng }: mã và hệ số âm lượng (`ma`, `gain`) giữ nguyên, bản AI mới thì tự điền
   const sodo = doc(SO_DO);
   for (const id of ids) {
     if (!NGUON[id]) throw new Error(`không có nguồn '${id}'`);
     const { path: p, v, dur, ...rest } = nen(id);
-    tep[id] = { path: p, v, dur };
+    const bang = tep[NGUON[id].loai];
+    const ma = Object.keys(AI).find((k) => AI[k] === id);
+    bang[id] = { ma, gain: 0.8, ...bang[id], path: p, v, dur };
+    if (!bang[id].ma) throw new Error(`'${id}' chưa có mã: thêm dòng vào tep.json trước`);
     sodo[id] = rest;
-    console.log(id, JSON.stringify({ ...tep[id], ...rest }));
+    console.log(id, JSON.stringify({ ...bang[id], ...rest }));
   }
   fs.writeFileSync(TEP, JSON.stringify(tep, null, 2) + "\n");
   fs.writeFileSync(SO_DO, JSON.stringify(sodo, null, 2) + "\n");

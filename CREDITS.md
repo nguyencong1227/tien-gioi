@@ -238,6 +238,9 @@ Dev O sinh bằng ACE-Step 1.5 (MIT; bản tách tệp Comfy-Org, Apache-2.0) ch
 | `client/public/packs/nhac/ai/town_thien_mon_ha.mp3` | NH-43 Bến Cuối | `e74dea532686e14db8d62efbbb581ec7d7f858e9feb6fc238e77a00a794d4754` |
 | `client/public/packs/nhac/ai/town_ho_lam_hai.mp3` | NH-44 Mị Ảnh Trạm | `2e987510f653b560c5881da0beedbe8b3e48e2479dd67eec2430bd9536118245` |
 | `client/public/packs/nhac/ai/town_ma_xa_hoang.mp3` | NH-45 Hương Hỏa Trạm | `534ab72e734ff9917d618af2fef349fac46911576610281cea95e48e3d753cd2` |
+| `client/public/packs/nhac/ai/town_u_hung_linh.mp3` | NH-46 Thệ Ấn Trạm | `1d6fffcd0a46ae108cbeb389a61247b23337ed79b92da20c718085a535d1f249` |
+| `client/public/packs/nhac/ai/town_liet_ho_hoang.mp3` | NH-47 Tranh Cường Trạm | `20720d8478714675089682a1e43bcd7e64813fad3cc6beeb8052dc4c60c0d3ba` |
+| `client/public/packs/nhac/ai/town_linh_vien_son.mp3` | NH-48 Thính Kinh Trạm | `72c7c9855483639ba5819ceae370c3e58445f5bf9e4bca7d8dcdf3e24a2f745f` |
 
 ### 2h. Tiếng quái, nghề và môi trường do nhóm sinh bằng AI (QUYET_DINH_M3 mục 111)
 
