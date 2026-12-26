@@ -81,9 +81,25 @@ export const CHEO_MU = {
   76: { nho: (x, y, r) => (r === RAMP.WHITE ? 0.25 : "giu") },
   77: { p: { 49: 0.12 }, nho: (x, y, r) => (r === RAMP.SUB ? 0.25 : "giu") },
   78: { p: { 49: "co" }, nho: (x, y, r, { sau }) => (sau ? -0.2 : 0.3) },
-  79: { p: { 49: "co" }, nho: (x, y, r, { sau }) => (sau ? -0.2 : 0.3) },
+  // mắt bên xa dời ít hơn vòi: dời bằng nhau thì đè lên viền tai
+  79: {
+    p: { 49: "co" },
+    nho: (x, y, r, { u, sau }) => (sau ? -0.2 : r === RAMP.GRIP && u > 0 ? 0.12 : 0.3),
+  },
   80: { p: { 49: "co" }, nho: (x, y, r) => (r === RAMP.WHITE ? 0.25 : "giu") },
   81: { nho: (x, y, r, { sau }) => (sau ? -0.2 : 0.3) },
+  82: {
+    p: { 49: "co" },
+    nho: (x, y, r, { u, sau }) => (sau ? -0.2 : r === RAMP.GRIP && u > 0 ? 0.2 : 0.3),
+  },
+  83: {
+    nho: (x, y, r, { sau }) => (r === RAMP.GOLD ? 0.35 : sau && r === RAMP.MAIN ? -0.2 : "giu"),
+  },
+  84: {
+    // hạt vàng một nhóm riêng (0.35) để vẽ sau vành trắng
+    nho: (x, y, r, { sau }) =>
+      r === RAMP.WHITE ? "giu" : r === RAMP.GOLD ? 0.35 : sau ? -0.2 : 0.3,
+  },
 };
 
 /** Lớp ghi riêng từng bộ phận, để phần bị che vẫn còn nguyên khi dời. */
