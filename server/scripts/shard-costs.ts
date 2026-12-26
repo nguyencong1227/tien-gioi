@@ -102,6 +102,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:keycap": 5, // 23/12 trung vị 5 lượt CI only=keycap no_retry (51353451093 / 51354221258 / 51354737161 / 51355248652 / 51355761295: 10,2 / 3,1 / 4,2 / 5,0 / 3,3 s): 15 (ước) -> 5 (4,2 s)
   "e2e:chat-luong": 22, // 11/12 trung vị 3 lượt 7 shard: 11 -> 22
   "e2e:sfx": 30, // 09/12 trung vị 5 lượt: 40 -> 30
+  "e2e:nhac": 20, // 26/12 đo cục bộ 14 s, chờ số đo CI
   "e2e:lod": 36, // 11/12 trung vị 3 lượt 7 shard: 50 -> 36
   "e2e:tween": 19, // đo CI trung vị 08/12 (46 -> 30; trung vị CI 29.9 s (3 lượt)); 11/12 trung vị 3 lượt 7 shard: 30 -> 19
   "e2e:windup-fx": 58, // trung vị CI 75,6 s (4 lượt); 11/12 trung vị 3 lượt 7 shard: 76 -> 58

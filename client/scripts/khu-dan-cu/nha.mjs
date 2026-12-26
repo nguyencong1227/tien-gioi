@@ -625,7 +625,8 @@ export function linhThu(lat = false) {
   return t;
 }
 /** Thuỷ tạ: lầu trên nước nối bờ bằng nhà sàn. */
-export function sanGo(n, m) {
+/** Sàn gỗ `n` x `m` ô trên cọc; `bac` = đầu tây có hai bậc đá nối xuống đất. */
+export function sanGo(n, m, { bac = false } = {}) {
   const t = to(n * O, m * O + 8);
   hop(
     t,
@@ -636,6 +637,13 @@ export function sanGo(n, m) {
     (x, y) => GO[y % 6 === 0 ? 1 : bam(x >> 4, Math.floor(y / 6), 3) > 0.6 ? 3 : 2],
   );
   hop(t, 0, m * O, t.w - 1, m * O + 1, GO[0]);
-  for (let x = 2; x < t.w; x += 14) hop(t, x, m * O, x + 2, m * O + 7, (a) => GO[a === x ? 2 : 0]);
+  for (let x = bac ? 16 : 2; x < t.w; x += 14)
+    hop(t, x, m * O, x + 2, m * O + 7, (a) => GO[a === x ? 2 : 0]);
+  if (bac)
+    for (const i of [0, 1])
+      hop(t, i * 6, 2 - i * 2, i * 6 + 5, m * O + 3 - i * 2, (x, y) => {
+        if (y > m * O + 1 - i * 2) return DA[0];
+        return DA[x === i * 6 ? 4 : x === i * 6 + 5 ? 1 : y % 11 === 0 ? 2 : 3];
+      });
   return t;
 }

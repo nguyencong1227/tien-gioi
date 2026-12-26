@@ -820,14 +820,14 @@ export function markBytesByTier(assetsDir) {
 }
 
 /**
- * Mặc định khi `perf-budget.json` không khai `static.avatar`. Cỡ trang, số trang và trần kho phải khớp `AVATAR_PAGE_COLS` / `AVATAR_PAGE_LINES` /
+ * Mặc định khi `perf-budget.json` không khai `static.avatar`. Cỡ trang là trang của gói v2 (tám hướng, bật mặc định), số trang và trần kho phải khớp `AVATAR_V2_PAGE_COLS` / `AVATAR_V2_PAD` / `AVATAR_PAGE_LINES` /
  * `AVATAR_TIER_BUDGET` ở `gfx/avatar/avatar-system.ts` và `AVATAR_STORE_CAP_MB` ở `gfx/avatar/layer-store.ts` (`scripts/avatar-budget.test.ts` canh).
  */
 export const DEFAULT_AVATAR_LIMITS = {
   decodedMaxMb: 32,
   storeCapMb: 24,
-  pageW: 1000,
-  pageH: 416,
+  pageW: 992,
+  pageH: 544,
   pagesByTier: { low: 2, mid: 4, high: 8, ultra: 16 },
 };
 
@@ -1148,9 +1148,9 @@ export function checkPacksBudget(opts = {}) {
       }
     }
 
-    // Mọi tệp trên đĩa phải có trong manifest
+    // Mọi tệp trên đĩa phải có trong manifest (trừ âm thanh dạng tệp: danh mục riêng `tep.json`, `danh-muc.test.ts` đối chiếu từng tệp)
     for (const [rel] of diskMap) {
-      if (!manifestMap.has(rel)) {
+      if (!manifestMap.has(rel) && !AUDIO_DIRS.includes(rel.split("/")[0])) {
         errors.push(`Tệp trên đĩa '${rel}' không được khai báo trong manifest.json!`);
       }
     }
@@ -1323,6 +1323,44 @@ export function checkPacksBudget(opts = {}) {
     packs: evaluatedPacks,
     errors,
   };
+}
+
+/** Thư mục âm thanh dưới `packs/`: nhạc, môi trường, tiếng ngắn. */
+export const AUDIO_DIRS = ["nhac", "moi-truong", "tieng"];
+
+/**
+ * Ngân sách ÂM THANH (QUYET_DINH_M3 mục 111.6): nhạc / môi trường tải theo bản đồ nên trần tính trên MỖI tệp, tiếng ngắn (`tieng/`) tải chung một lượt nên trần tính trên TỔNG.
+ * Ba thư mục này không phải gói (`parsePackDir` trả null): client tải thẳng theo `client/src/am-thanh/tep.json`.
+ * @returns {{ ok: boolean, coreKb: number, files: Array<{ file: string, kb: number }>, errors: string[] }}
+ */
+export function checkAudioBudget({
+  packsDir = path.join(CLIENT_DIR, "public/packs"),
+  limits = {},
+} = {}) {
+  const { trackMaxKb = 2048, coreMaxKb = 1024 } = limits;
+  const scan = (dir) => {
+    const root = path.join(packsDir, dir);
+    if (!fs.existsSync(root)) return [];
+    return fs
+      .readdirSync(root, { recursive: true, withFileTypes: true })
+      .filter((e) => e.isFile())
+      .map((e) => {
+        const p = path.join(e.parentPath, e.name);
+        return {
+          file: path.relative(packsDir, p),
+          kb: Number((fs.statSync(p).size / 1024).toFixed(1)),
+        };
+      });
+  };
+  const tracks = [...scan("nhac"), ...scan("moi-truong")];
+  const core = scan("tieng");
+  const coreKb = Number(core.reduce((a, f) => a + f.kb, 0).toFixed(1));
+  const errors = tracks
+    .filter((f) => f.kb > trackMaxKb)
+    .map((f) => `Bản nhạc '${f.file}' (${f.kb} KB) vượt trần mỗi bản ${trackMaxKb} KB!`);
+  if (coreKb > coreMaxKb)
+    errors.push(`Gói tiếng 'tieng/' (${coreKb} KB) vượt ngân sách ${coreMaxKb} KB!`);
+  return { ok: errors.length === 0, coreKb, files: [...tracks, ...core], errors };
 }
 
 /** Danh sách gói quái nhiều khung (tệp sinh bởi `quai-khung/dong-goi.ts`, client đọc cùng tệp này qua `MOTION_PACKS`). */
@@ -1600,6 +1638,10 @@ export function checkPerfBudget(opts = {}) {
   if (!packs.ok) {
     errors.push(...packs.errors);
   }
+
+  // 4b. Âm thanh dạng tệp (mục 111.6)
+  const audio = checkAudioBudget({ packsDir, limits: budget.packs?.sound });
+  errors.push(...audio.errors);
 
   // 5. Kiểm tra Bộ nhớ texture ca xấu nhất theo từng bậc (M7.15, N3)
   const staticLimits = budget.static?.textureMemoryMb || {};

@@ -297,6 +297,7 @@ export function raoDoc(vung, n) {
       if (x < 5 || x > w - 6) return y % 8 < 5 ? R[y % 8 === 4 ? 0 : x < 5 ? 4 : 3] : R[1];
       return R[(y + (x > cx ? 4 : 0)) % 9 === 0 || x === 5 ? 1 : 2];
     }
+    if (x > w - 6) return R[(y + x) % 7 === 0 ? 0 : 1]; // mặt đông khuất sáng cho ra khối
     if (vung === "han_van") {
       const mep = x < 4 || x > w - 5;
       return mep

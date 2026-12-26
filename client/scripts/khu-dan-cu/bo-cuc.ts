@@ -159,16 +159,15 @@ export const LAC_HA: BoCuc = {
     nha("Tiệm phục sức", 35, 54, 4, { dau: "vai", den: true, hat: 1 }),
     nha("Lò rèn", 40, 54, 4, { dau: "bua", hat: 9 }),
     // bến hồ
-    vat("Đình nghe đàn", "dinh", [50, 54, 4, 3], {}, [
-      [50, 54, 1, 1],
-      [53, 54, 1, 1],
+    vat("Đình nghe đàn", "dinh", [52, 54, 4, 3], {}, [
+      [52, 54, 1, 1],
+      [55, 54, 1, 1],
     ]),
     { ten: "Cầu đá", v: "cau", o: [57, 46, 3, 4], p: { n: 3, sau: 4 }, dat: true },
     { ten: "Cầu gỗ", v: "cau", o: [57, 37, 3, 3], p: { n: 3, sau: 3, go: true }, dat: true },
   ],
   do: [
     ["co_phuon", 45.4, 41.6],
-    ["co_phuon", 50.2, 57.6, true],
     ["dinh_huong", 44.2, 46],
     ["lo_dan", 41.4, 44.6],
     ["lo_ren", 44.9, 53.6],
@@ -273,8 +272,8 @@ export const UY_VAN: BoCuc = {
     vat("Trụ cổng tây", "tru_cong", [44, 98, 1, 1]),
     vat("Trụ cổng đông", "tru_cong", [84, 93, 1, 1]),
     vat("Trụ cổng đông", "tru_cong", [84, 98, 1, 1]),
-    { ten: "Trận hộ thành", v: "tran", o: [59.875, 91.6, 8.25, 8.25], dat: true },
-    { ten: "Sàn thuỷ tạ", v: "san", o: [73, 82, 8, 2], p: { n: 8, m: 2 }, dat: true },
+    { ten: "Trận hộ thành", v: "tran", o: [59.875, 90.6, 8.25, 8.25], dat: true },
+    { ten: "Sàn thuỷ tạ", v: "san", o: [74, 82, 7, 2], p: { n: 7, m: 2, bac: true }, dat: true },
     {
       ten: "Trấn thủ điện",
       v: "nha",

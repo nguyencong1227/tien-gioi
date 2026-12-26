@@ -21,8 +21,8 @@
       "_ghiChu": "Ngoại hình theo lớp (mục 81), A chốt 23/12/2026 theo báo cáo của I ở #2528: tờ lớp `assets/avatar/` giải mã ra RAM (`getImageData`), KHÔNG tính vào textureMemoryMb; VRAM của nó là các trang ghép hàng (pageW x pageH, số trang theo bậc), cộng vào ca xấu nhất. `decodedMaxMb` = trần RAM THỰC GIỮ của kho lớp (KHÔNG nâng, #2542): kho giữ tối đa `storeCapMb` (= `AVATAR_STORE_CAP_MB` ở layer-store.ts), vượt thì bỏ tờ dùng lâu nhất và nạp lại khi cần; ca xấu nhất đo = min(cả gói, storeCapMb) + một tờ đang giải mã, và một ngoại hình (tờ lớn nhất mỗi ô cộng lại) phải vừa storeCapMb. Cả gói được phép vượt decodedMaxMb.",
       "decodedMaxMb": 32,
       "storeCapMb": 24,
-      "pageW": 1000,
-      "pageH": 416,
+      "pageW": 992,
+      "pageH": 544,
       "pagesByTier": { "low": 2, "mid": 4, "high": 8, "ultra": 16 }
     },
     "huFx": {
@@ -123,6 +123,11 @@
       "_ghiChu": "Atlas hình TẢI THEO NHU CẦU (atlas:hoa_than = quái Hóa Thần vẽ riêng: Lang Hoang + Uy Vân Kinh; atlas:luyen_hu = quái Luyện Hư: Triều Khư; atlas:hop_the = Hạt tộc Hợp Thể: U Hồn Điện; atlas:dai_thua = quái Đại Thừa: Kiếm Trạch; atlas:do_kiep = quái Độ Kiếp: Thiên Môn Hạ; mỗi chương một gói; QUYET_DINH_M3 mục 18.3, A chốt 29/11/2026). Atlas CHÍNH (`static.atlasTilesetKb`) giữ <= 2048 px cao và KHÔNG thêm khung quái nữa (khung chưa vẽ dùng BÍ DANH tới khung có sẵn, không tốn điểm ảnh); gói này chỉ nạp khi vào bản đồ Hóa Thần hoặc khi state có quái thuộc gói, KHÔNG precache. `maxKb` mỗi GÓI (byte đĩa của png + json).",
       "maxKb": 256,
       "load": "vao-ban-do-hoa-than"
+    },
+    "sound": {
+      "_ghiChu": "Âm thanh dạng tệp (QUYET_DINH_M3 mục 111.6, nới mục 21): `packs/nhac/` + `packs/moi-truong/` tải theo bản đồ, trần MỖI tệp `trackMaxKb`; `packs/tieng/` (giao diện + tiếng chung) tải một lượt sau khi vào game, trần TỔNG `coreMaxKb`. Tắt tiếng / âm lượng 0 thì không tải. Không precache.",
+      "trackMaxKb": 2048,
+      "coreMaxKb": 1024
     },
     "hdMaxFactor": 3,
     "mapLoadTimeoutMs": 8000,
