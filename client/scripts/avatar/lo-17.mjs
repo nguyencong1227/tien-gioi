@@ -352,7 +352,7 @@ export const KIEM_LO_17 = {
       const w = 0.8 + e * 0.85;
       if (b > w) return null;
       // bầu trên còn ít cát sát eo, bầu dưới cát đọng ở đáy, phần còn lại lộ thuỷ tinh
-      if ((a < 0 && a > -2.2) || a > h - 2.8 || b < 0.6) return [GOLD, s < 0 ? 0 : 1];
+      if ((a < 0 && a > -2.2) || a > h - 2.2 || b < 0.6) return [GOLD, s < 0 ? 0 : 1];
       return s < -w * 0.3 ? [WHITE, 0] : [MAIN, s < w * 0.4 ? 0 : 1];
     },
   },
