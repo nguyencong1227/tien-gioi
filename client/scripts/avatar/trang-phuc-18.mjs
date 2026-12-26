@@ -169,21 +169,21 @@ export const MU_TP18 = {
     id: "hat_banh_vong",
     cho: "nu",
     ve({ L, R, cx, Y, khoi, nho }) {
-      khoi(-1.72, -0.74, (t) => R * 1.24 * Math.sqrt(Math.min(1, 0.4 + t * 2.2, 0.5 + (1 - t) * 2)), SUB, 50, 5); // prettier-ignore
+      khoi(-2.1, -0.74, (t) => R * 1.24 * Math.sqrt(Math.min(1, 0.4 + t * 2.2, 0.5 + (1 - t) * 2)), SUB, 50, 5); // prettier-ignore
       const c = Math.round(cx);
-      const [t0, day] = [Y(-1.72), Y(-0.74)];
+      const [t0, day] = [Y(-2.1), Y(-0.74)];
       for (let y = t0 - 1; y <= day; y++)
         for (let x = 1; x < L.w - 1; x++) {
           if (L.at(x, y) !== SUB) continue;
           const i = x - c;
           // mép kem chảy lượn sóng
-          const chay = t0 + 3 + [0, 1, 1, 0, -1][du(i, 5)];
+          const chay = t0 + 6 + [0, 1, 1, 0, -1][du(i, 5)];
           if (y > chay) continue;
-          const hat = du(i * 3 + (y - t0) * 5, 13);
+          const hat = du(i * 3 + (y - t0) * 5, 17);
           nho.push([x, y, ...(hat === 0 ? [WHITE, 0] : hat === 6 ? [GOLD, 0] : [MAIN, i > R * 0.7 ? 1 : 0])]); // prettier-ignore
         }
-      // lỗ giữa nhìn chếch từ trên
-      dongNho(nho, [".dddd.", "dSSSSd"], B, c - 3, t0);
+      // lỗ giữa nhìn chếch từ trên, kem bao kín quanh lỗ
+      dongNho(nho, [".dddddd.", "dddddddd", ".DDDDDD."], B, c - 4, t0 + 1);
     },
   },
   // gấu mèo: tai nhọn, mặt nạ sẫm quanh mắt, mõm trắng
