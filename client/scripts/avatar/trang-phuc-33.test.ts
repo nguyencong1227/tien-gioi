@@ -232,7 +232,13 @@ describe("y phục 147-150", () => {
         expect(khung.length, `${nhan}: khung lồng`).toBeGreaterThanOrEqual(hep ? 38 : 45);
         expect(chim.length, `${nhan}: chim`).toBeGreaterThanOrEqual(20);
         expect(sac(sam, "GRIP", 3).length, `${nhan}: mắt chim`).toBe(1);
-        expect(cua(lg, "WHITE").length, `${nhan}: mỏ chim`).toBe(1);
+        const mo = cua(lg, "WHITE");
+        expect(mo.length, `${nhan}: mỏ chim`).toBe(1);
+        // mỏ quay theo hướng đi: ngang và chéo quay phải, nhìn thẳng và sau lưng giữ quay trái
+        const huongMo = mo[0]![0] - sac(sam, "GRIP", 3)[0]![0];
+        expect(Math.sign(huongMo), `${nhan}: chim quay theo hướng đi`).toBe(
+          d.endsWith("right") ? 1 : -1,
+        );
         expect(canh.length, `${nhan}: cành`).toBeGreaterThanOrEqual(5);
         expect(day(chim), `${nhan}: chim đậu sát cành`).toBe(cao(canh) - 1);
         if (!hep) expect(hang(khung, cao(khung)).length, `${nhan}: móc treo`).toBe(1);
@@ -354,10 +360,10 @@ describe("mũ 103-105", () => {
         `${d}: ống khói một bên`,
       ).toBeGreaterThan(2);
       expect(vang!.length, `${d}: cửa sổ`).toBe(truoc ? 4 : 0);
-      // 104: củ có hai sọc dọc sẫm, chóp hẹp hơn thân, hai mầm lá tách nhau trên đỉnh, vệt sáng
+      // 104: củ có hai gân dọc nhạt hơn viền một bậc (cùng sắc viền thì thành măng cụt), chóp hẹp hơn thân, hai mầm lá tách nhau trên đỉnh, vệt sáng
       const hanh = mu(S, "104", d);
       const [cu_, mam] = [cua(hanh, "MAIN"), cua(hanh, "SUB")];
-      expect(cu_.length, `${d}: củ hành`).toBeGreaterThanOrEqual(d === "right" ? 88 : 86);
+      expect(cu_.length, `${d}: củ hành`).toBeGreaterThanOrEqual(78);
       expect(mam.length, `${d}: mầm`).toBeGreaterThanOrEqual(d === "right" ? 11 : 14);
       expect(cao(mam), `${d}: mầm trên cùng`).toBe(cao(hanh));
       const dinhM = hangX(mam, cao(mam))
@@ -373,8 +379,13 @@ describe("mũ 103-105", () => {
       ).toBe(true);
       const yS = day(cu_) - 1;
       const soc = hangX(cu_, yS).filter(
-        (q) => q[2] === dai("MAIN")[3] && Math.abs(q[0] + 0.5 - T.ox) < S.headR * 0.85,
+        (q) => q[2] === dai("MAIN")[2] && Math.abs(q[0] + 0.5 - T.ox) < S.headR * 0.45,
       );
+      const trongCu = hangX(cu_, yS).filter((q) => Math.abs(q[0] + 0.5 - T.ox) < S.headR * 0.85);
+      expect(
+        trongCu.every((q) => q[2] !== dai("MAIN")[3]),
+        `${d}: thân không có gân sắc viền`,
+      ).toBe(true);
       for (const h of [-1, 1])
         expect(
           soc.some((q) => (q[0] + 0.5 - T.ox) * h > 1),
