@@ -37,7 +37,7 @@ import {
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
 import { LEN_LE, vetLen } from "./fx-len.mjs";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
-import { MU } from "./mu.mjs";
+import { MU, muTile } from "./mu.mjs";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
 import { MA_TOC_MOI } from "./dau-moi.mjs";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
@@ -287,6 +287,31 @@ describe("ra chiêu cử động cả người (QUYET_DINH_M3 mục 106 điểm 
       expect(new Set(h).size).toBe(4);
       expect([h[0], h[3], h[4], h[9]]).toEqual([d, d, d, d]);
     }
+  });
+  it("phi thân đâm nhìn lưng: mép trên ô không cắt đầu trần hay mũ, tổng độ cao vẫn bằng hướng khác", () => {
+    const a = "cast_thrust_cao";
+    const cao = (d: string, f: number) => {
+      const p = tuThe(a, f, d);
+      return p.doi.cao + (p.lift * SIZES.S.W) / 48;
+    };
+    for (const d of ["up", "up_right"])
+      for (const f of KHUNG) {
+        expect(cao(d, f), `${d} ${f}`).toBeCloseTo(cao("down", f), 0);
+        for (const S of [SIZES.S, SIZES.L])
+          for (const mu of [null, ...Object.keys(MU)]) {
+            const im = ghep(S, { ...LOOKS.nam, kiem: null, mu }, d, a, f, tuThe(a, f, d));
+            let n = 0;
+            for (let x = 0; x < S.W; x++) if (im.alpha(x, 0)) n++;
+            // hàng trên cùng chỉ được chứa hàng đỉnh của mũ, không phải thân mũ bị xén
+            let dinh = 0;
+            if (mu) {
+              const o = muTile(S, d, mu).paint();
+              for (let y = 0; y < o.h && !dinh; y++)
+                for (let x = 0; x < o.w; x++) if (o.alpha(x, y)) dinh++;
+            }
+            expect(n, `${S.W} ${d} ${f} mũ ${mu}`).toBeLessThanOrEqual(dinh);
+          }
+      }
   });
   it("khung cuối về sát chỗ đứng và thế đứng, nối lại đứng yên không giật", () => {
     for (const a of CHIEU)

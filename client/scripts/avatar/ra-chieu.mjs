@@ -1335,6 +1335,12 @@ export function tuTheChieu(anim, f, dir, nacToc, B = RA_CHIEU[anim]) {
     if (ang === 0 && gocCua(anim) === "cast_thrust")
       p.kiem = { ang: ve === "down_right" ? 1 : 7, z };
   }
+  // phi thân đâm nhìn lưng: đỉnh đầu, mũ sát mép trên ô nên không nâng trong khung, chuyển hết sang độ dời `doi.cao` (tổng độ cao giữ nguyên)
+  let nang = 0;
+  if (gocCua(anim) === "cast_thrust" && ve.startsWith("up")) {
+    nang = (p.lift * S.W) / 48;
+    p.lift = 0;
+  }
   // căn cho mọi khớp (kèm bề dày) lọt khung, rồi mới tới mũi kiếm
   const J = skeleton(S, "nam", ve, anim, f, p);
   const than = [J.head.x - 7, J.head.x + 7];
@@ -1360,7 +1366,7 @@ export function tuTheChieu(anim, f, dir, nacToc, B = RA_CHIEU[anim]) {
   p.doi = {
     x: Math.round(goc[0]) - (lat ? -p.can : p.can),
     y: Math.round(goc[1]),
-    cao: Math.round(d.cao),
+    cao: Math.round(d.cao + nang),
   };
   return p;
 }

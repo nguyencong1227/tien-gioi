@@ -302,7 +302,7 @@ describe("vet-v2: vetFrameV2 chọn ô vệt theo `vet` của khung", () => {
     const u = vetFrameV2(stores, a, "up_right", "cast_thrust_cao", 3)!;
     expect(u.sheet).toBe("cast_thrust-cheo");
     expect(u.draw.sy).toBe(72);
-    expect([u.dx, u.dy]).toEqual([24, -12]);
+    expect([u.dx, u.dy]).toEqual([24, -6]);
   });
 
   it("hướng trái chéo = hàng PHẢI lật: cùng ô cắt, flipX, `dx` đổi dấu (dx = 0 vẫn ra 0, không -0)", async () => {
