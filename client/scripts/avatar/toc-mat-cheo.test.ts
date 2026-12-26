@@ -320,6 +320,17 @@ describe("mặt góc chéo", () => {
         }
         return;
       }
+      if (ma === 131) {
+        // mặt nạ thép: hai đèn vàng thay con ngươi, cả hai cột; đèn bên gần không hẹp hơn đèn bên xa
+        for (const n of [0, 1]) {
+          const x = diem(mat("down_right", ma, n), (r) => r === RAMP.GOLD).map((p) => p[0]);
+          const g = x.filter((u) => u < R * 0.2).length;
+          expect(N(n).length).toBe(0);
+          expect(x.length - g).toBeGreaterThanOrEqual(1);
+          expect(g).toBeGreaterThanOrEqual(x.length - g);
+        }
+        return;
+      }
       if (ma === 82) {
         // hoa che trọn mắt GẦN, mắt xa vẫn mở
         const nhuy = diem(mat("down_right", ma), (r) => r === RAMP.GOLD).map((p) => p[0]);
@@ -344,8 +355,8 @@ describe("mặt góc chéo", () => {
       expect(xa.length).toBeGreaterThan(0);
       if (ma !== 16 && ma !== 21) expect(gan.length).toBeGreaterThanOrEqual(xa.length);
       expect(N(1).length).toBe(0);
-      // mắt xa chỉ thấy một cột (19: mày trắng rủ ngang hàng mắt; 101: mặt phủ phấn trắng nên chỉ đếm con ngươi)
-      const hang = diem(mat("down_right", ma), (r, u, v) => v === 1.5 && u > R * 0.35 && (r === RAMP.EYE || (ma !== 101 && r === RAMP.WHITE))); // prettier-ignore
+      // mắt xa chỉ thấy một cột (19: mày trắng rủ ngang hàng mắt; 101, 132, 133: mặt nền trắng nên chỉ đếm con ngươi)
+      const hang = diem(mat("down_right", ma), (r, u, v) => v === 1.5 && u > R * 0.35 && (r === RAMP.EYE || (![101, 132, 133].includes(ma) && r === RAMP.WHITE))); // prettier-ignore
       if (ma !== 19) expect(hang.length).toBeLessThanOrEqual(1);
     },
   );
