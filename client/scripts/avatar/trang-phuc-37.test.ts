@@ -214,9 +214,6 @@ describe("y phục 163-166", () => {
             con(m).filter((q) => q[1] > S.ground - 15),
             r,
           );
-        const doan = (p: Diem[], y: number) =>
-          hang(p, y).filter((q, i, a) => !i || q[0] - a[i - 1]![0] > 1).length;
-        const co = (p: Diem[], x: number, y: number) => p.some((q) => q[0] === x && q[1] === y);
         const cot = (p: Diem[], y: number) => hang(p, y).map((q) => q[0] - x0);
         // 163: tai tròn to lòng vàng viền màu phụ, mắt cao hai điểm, mõm trắng thuôn nhọn xuống dưới mũi, ria trắng hai bên
         const [cs, csT, csN, csV] = ["SUB", "WHITE", "GRIP", "GOLD"].map((r) => vt(163, r)) as [
@@ -414,7 +411,6 @@ describe("mũ 115-117", () => {
       }
       const hangX = (p: Diem[], y: number) => p.filter((q) => q[1] === y);
       const rong = (p: Diem[]) => Math.max(...p.map((q) => q[0])) - Math.min(...p.map((q) => q[0]));
-      const sac = (p: Diem[], r: string, i: number) => p.filter((q) => q[2] === dai(r)[i]);
       const lay = (m: string, ...r: string[]) => r.map((k) => cua(mu(S, m, d), k));
       const doan = (p: Diem[], y: number) =>
         hangX(p, y)
