@@ -180,7 +180,7 @@ export const MU_TP36 = {
           lech: (t) => (s * R * (ngoai + trong(t))) / 2,
           sac: (u, t) => (u * s < -0.1 && Math.abs(t - 0.5) < 0.3 ? 2 : t < 0.4 ? 0 : 1),
         });
-      khoi(-2.06, -1.34, () => R * 0.34, SUB, 53, 7);
+      khoi(-2.06, -1.34, () => R * 0.34, SUB, 53, 9);
     },
   },
 };
@@ -202,15 +202,15 @@ export const CHOANG_TP36 = {
     khoet: () => 0,
     ve: tranh(
       [
-        "W......gg......W",
-        "WWw...gggg...wWW",
-        "..WwwwgwwgwwwW..",
+        "................",
+        ".......gg.......",
+        "WW....gggg....WW",
+        "..WWwwgwwgwwWW..",
         "......gggg......",
-        "WWw...bbbb...wWW",
-        "W.....wwWW.....W",
+        "..WW..bbbb..WW..",
+        "WW....wwWW....WW",
         "......ssSS......",
         "......ssSS......",
-        ".....wwwWWW.....",
         ".....wwwWWW.....",
         ".....sssSSS.....",
         "....ssssSSSS....",

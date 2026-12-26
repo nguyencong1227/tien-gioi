@@ -138,7 +138,9 @@ export const CHEO_MU = {
   108: { nho: (x, y, r, { sau }) => (sau ? -0.14 : 0.14) },
   109: { p: { 53: 0.14 } },
   110: { nho: (x, y, r, { sau }) => (sau ? -0.16 : 0.16) },
-  111: { nho: (x, y, r, { sau }) => (sau ? -0.2 : 0.2) },
+  111: { nho: 0.2 },
+  112: { p: { 54: "co" } },
+  114: { p: { 51: "co", 52: "co", 53: 0.14 } },
 };
 
 /** Lớp ghi riêng từng bộ phận, để phần bị che vẫn còn nguyên khi dời. */
