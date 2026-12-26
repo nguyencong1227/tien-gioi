@@ -288,6 +288,7 @@ describe("y phục 151-154", () => {
           expect(xa(day(nua)), `${nhan}: quầng xếch ${h}`).toBeGreaterThan(xa(cao(nua)));
           const mt = net.filter((q) => (q[0] - xM) * h > 1.5);
           expect(mt.length, `${nhan}: một mắt ${h}`).toBe(1);
+          expect(day(nua), `${nhan}: quầng kéo xuống dưới mắt ${h}`).toBe(mt[0]![1] + 1);
           for (const n of [-1, 1]) expect(co(nua, mt[0]![0] + n, mt[0]![1]), `${nhan}: mắt trong quầng ${h} ${n}`).toBe(true); // prettier-ignore
         }
         for (const h of hep ? [-1] : [-1, 1])

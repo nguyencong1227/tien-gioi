@@ -364,11 +364,9 @@ describe("mũ 103-105", () => {
       const hanh = mu(S, "104", d);
       const [cu_, mam] = [cua(hanh, "MAIN"), cua(hanh, "SUB")];
       expect(cu_.length, `${d}: củ hành`).toBeGreaterThanOrEqual(74);
-      const beX = [...new Set(hanh.map((q) => q[1]))].map((y) => rong(hangX(hanh, y)));
-      expect(
-        beX.filter((n) => n === Math.max(...beX)).length,
-        `${d}: củ không có hàng lẻ thò ra`,
-      ).toBeGreaterThanOrEqual(2);
+      // thân nở dần tới đáy: phình rồi thắt lại thì nhìn ngang có hàng thò ra hai bên (N góp ý ở #3269)
+      const yDay = Math.max(...hanh.map((q) => q[1]));
+      expect(rong(hangX(hanh, yDay)), `${d}: củ rộng nhất ở đáy`).toBe(rong(cu_));
       expect(mam.length, `${d}: mầm`).toBeGreaterThanOrEqual(d === "right" ? 11 : 14);
       expect(cao(mam), `${d}: mầm trên cùng`).toBe(cao(hanh));
       const dinhM = hangX(mam, cao(mam))

@@ -125,7 +125,7 @@ export const MU_TP35 = {
     ten: "Ba la mạo",
     id: "hat_qua_dua",
     cho: "chung",
-    ve({ R, Y, khoi }) {
+    ve({ R, khoi }) {
       khoi(
         -1.86,
         -0.74,
