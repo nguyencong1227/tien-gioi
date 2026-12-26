@@ -276,7 +276,6 @@ describe("khuôn mặt 115-118", () => {
   );
 
   it.each(CO)("%s: nét riêng: mắt bầm / kẻ mắt / kính sao / vết cào", (_i, S) => {
-    const my = Math.round(S.headR * 0.62);
     const max = (p: Diem[], i: 0 | 1) => Math.max(...p.map((q) => q[i]));
     const min = (p: Diem[], i: 0 | 1) => Math.min(...p.map((q) => q[i]));
     const thuong = mat(S, 1);
@@ -289,6 +288,7 @@ describe("khuôn mặt 115-118", () => {
     const toiM = (p: Diem[]) => cua(p, "HAIR").filter((q) => q[1] >= 0);
     for (const h of [-1, 1]) {
       const ben = (p: Diem[]) => p.filter((q) => (q[0] + 0.5) * h > 0);
+      expect(ben(toiM(ke)).filter((q) => q[1] === 0).length, `đuôi mắt kéo dài ${h}`).toBe(ben(toiM(thuong)).filter((q) => q[1] === 0).length + 2); // prettier-ignore
       expect(ben(toiM(ke)).length, `kẻ mắt ${h}`).toBeGreaterThanOrEqual(ben(toiM(thuong)).length + 2); // prettier-ignore
       expect(ben(cua(ke, "GOLD")).filter((q) => q[1] === -1).length, `phấn ${h}`).toBeGreaterThanOrEqual(3); // prettier-ignore
     }
@@ -372,7 +372,6 @@ describe("phụ kiện 99-102", () => {
   );
 
   it.each(CO)("%s: nét riêng: ếch con / ống phản lực / nốt nhạc / phao vịt", (_i, S) => {
-    const cao = (p: Diem[]) => Math.min(...p.map((q) => q[1]));
     const thap = (p: Diem[]) => Math.max(...p.map((q) => q[1]));
     for (const g of GENDERS)
       for (const d of DRAWN_DIRS) {

@@ -178,6 +178,13 @@ describe("mặt góc chéo", () => {
       expect(tb(rang, 0)).toBeGreaterThan(0.4);
       return;
     }
+    if (ma === 103) {
+      // cá vàng ngậm ngang miệng: đuôi đỏ nằm bên gần, thân vàng chìa sang bên xa
+      const [duoi, than] = [RAMP.LIP, RAMP.GOLD].map((q) => diem(L, (r) => r === q));
+      expect(tb(than, 0)).toBeGreaterThan(tb(duoi, 0) + 2);
+      expect(Math.max(...than.map((q) => q[0]))).toBeGreaterThan(R * 0.4);
+      return;
+    }
     if (ma !== 65 && moi.length && moi.length < 5) expect(tb(moi, 0)).toBeGreaterThan(0.4);
   });
 
@@ -202,6 +209,20 @@ describe("mặt góc chéo", () => {
         expect([N(0).length, N(1).length]).toEqual([0, 0]);
         expect(xaKinh).toBeGreaterThan(0);
         expect(den.length - xaKinh).toBeGreaterThan(xaKinh);
+        return;
+      }
+      if (ma === 117) {
+        // kính sao: tròng sẫm che kín con ngươi hai bên ở cả hai cột, tròng gần rộng hơn, gọng vàng ở cả hai bên
+        for (const n of [0, 1]) {
+          const kinh = (q: number) => diem(mat("down_right", ma, n), (r) => r === q);
+          const [den, gong] = [kinh(RAMP.GRIP), kinh(RAMP.GOLD)];
+          const xaKinh = den.filter((p) => p[0] > R * 0.2).length;
+          expect(N(n).length).toBe(0);
+          expect(xaKinh).toBeGreaterThan(0);
+          expect(den.length - xaKinh).toBeGreaterThan(xaKinh);
+          expect(gong.filter((p) => p[0] > R * 0.2).length).toBeGreaterThan(0);
+          expect(gong.filter((p) => p[0] < R * 0.2).length).toBeGreaterThanOrEqual(4);
+        }
         return;
       }
       const [gan, xa] = [N(0).filter((p) => p[0] < R * 0.2), N(0).filter((p) => p[0] > R * 0.2)];

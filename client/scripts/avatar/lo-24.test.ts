@@ -214,11 +214,13 @@ describe("kiểu tóc 113-116", () => {
       expect(nep.length, "nếp").toBeGreaterThanOrEqual(14);
       expect(rongT(nep), "nếp chéo").toBeGreaterThanOrEqual(6);
       const muiB = canh.filter((q) => q[1] < cao(canh) + 2);
+      expect(cao(canh), "mũi vượt quá nếp").toBeLessThan(cao(nep) - 1);
       expect(rongT(muiB), "mũi nhọn").toBeLessThan(7);
       expect(Math.abs(tb(muiB, 0) - tb(canh, 0)), "mũi lệch").toBeGreaterThan(4);
       const sang = canh.filter((q) => q[2] === dai("WHITE")[0]);
       expect(sang.length, "cánh sáng").toBeGreaterThanOrEqual(24);
-      expect(canh.length - sang.length, "cánh khuất").toBeGreaterThanOrEqual(12);
+      const khuat = canh.filter((q) => q[2] === dai("WHITE")[2]); // không đếm viền sẫm quanh cánh
+      expect(khuat.length, "cánh khuất").toBeGreaterThanOrEqual(12);
       expect(
         (tb(sang, 0) - tb(nep, 0)) * (tb(muiB, 0) - tb(canh, 0)),
         "cánh sáng phía đuôi",
