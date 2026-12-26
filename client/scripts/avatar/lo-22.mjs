@@ -88,10 +88,11 @@ export const MAT_LO_22 = {
     moi: [],
     // con cá vàng đuôi đỏ ngậm ngang miệng, đầu bên phải, đuôi xoè bên trái
     them(c) {
-      const a = Math.min(...c.giua);
+      // nhìn ngang: đầu cá dừng ngay ở môi, đuôi vắt qua má
+      const a = Math.min(...c.giua) - (c.ngang ? (c.day > 1 ? 1 : 2) : 0);
       // cỡ nhỏ mặt hẹp nên cá ngắn hơn một điểm, không thì đuôi lọt ra ngoài má
       const CA =
-        c.day > 1 ? ["d..sss.", "ddsssks", "d..SSS.", "...ll.."] : ["d.sss.", "ddssks", "d.SSS."];
+        c.ngang ? ["d.sss", "ddssk", "d.SSS"] : c.day > 1 ? ["d..sss.", "ddsssks", "d..SSS.", "...ll.."] : ["d.sss.", "ddssks", "d.SSS."]; // prettier-ignore
       const B = { s: [GOLD, 0], S: [GOLD, 1], d: [LIP, 1], k: [GRIP, 3], l: [LIP, 2] };
       CA.forEach((h, j) =>
         [...h].forEach((q, i) => {
