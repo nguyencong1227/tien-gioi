@@ -20,11 +20,11 @@ const LY_KEM = [
   "....hhhhhhhhh....",
 ];
 const HAI_DANG = [
-  ".gg....sss....gg.",
-  ".gggg.sssss.gggg.",
-  ".gggggkwwwkggggg.",
-  ".gggg.kwwwk.gggg.",
-  ".gg...sssss...gg.",
+  ".......sss....gg.",
+  "......sssss.gggg.",
+  "......kwwwkggggg.",
+  "......kwwwk.gggg.",
+  "......sssss...gg.",
   "......wwwww......",
   ".....sssssss.....",
   ".....wwwwwww.....",
@@ -81,16 +81,16 @@ export const MAT_LO_27 = {
     duoi: -1,
     mo: 1,
     moi: [],
-    // khẩu trang hồng che nửa mặt dưới, mũi đỏ thẫm, miệng mèo sẫm
+    // khẩu trang trắng che nửa mặt dưới, mũi hồng, miệng mèo xám nhạt (nền đỏ nhìn như miệng dính máu, miệng sẫm trên nền trắng nhìn như răng)
     them(c) {
       const a = Math.min(...c.giua);
       for (let v = c.my - 1; v <= c.my + 3; v++)
         for (let x = a - 9; x <= a + 9; x++)
-          if (Math.abs(x + 0.5 - c.ox) <= c.nua(v) - 0.5) c.cham(x, v, LIP, v > c.my + 1 ? 1 : 0);
+          if (Math.abs(x + 0.5 - c.ox) <= c.nua(v) - 0.5) c.cham(x, v, WHITE, v > c.my + 2 ? 1 : 0);
       const b = c.ngang ? a : a + 1;
-      for (const x of [a, b]) c.cham(x, c.my - 1, LIP, 2);
-      for (const x of c.ngang ? [a - 2, a] : [a - 2, a, b, b + 2]) c.cham(x, c.my, GRIP, 3);
-      for (const x of c.ngang ? [a - 1] : [a - 1, b + 1]) c.cham(x, c.my + 1, GRIP, 3);
+      for (const x of [a, b]) c.cham(x, c.my - 1, LIP, 0);
+      for (const x of c.ngang ? [a - 2, a] : [a - 2, a, b, b + 2]) c.cham(x, c.my, WHITE, 2);
+      for (const x of c.ngang ? [a - 1] : [a - 1, b + 1]) c.cham(x, c.my + 1, WHITE, 2);
     },
   },
   124: {
@@ -141,13 +141,13 @@ export const MAT_LO_27 = {
     duoi: null,
     mo: 1,
     moi: [],
-    // mặt nạ phòng độc sẫm, hai hộp lọc tròn viền vàng hai bên
+    // mặt nạ phòng độc sẫm, hai hộp lọc tròn viền vàng hai bên; cỡ nhỏ hộp xám chấm vàng (viền vàng dính mảng nâu thành râu)
     them(c) {
       const a = Math.min(...c.giua);
       for (let v = c.my - 2; v <= c.my + 2; v++)
         for (let x = a - 3; x <= a + 4; x++)
           if (Math.abs(x - a - 0.5) < 2.6 + (v - c.my) * 0.5) c.cham(x, v, GRIP, v < c.my ? 1 : 3);
-      const LOC = c.day > 1 ? [".gg.", "gwwg", "gwwg", ".gg."] : ["ggg", "gwg", "ggg"];
+      const LOC = c.day > 1 ? [".gg.", "gwwg", "gwwg", ".gg."] : ["www", "wgw", "www"];
       const w = LOC.length;
       const B = { g: [GOLD, 1], w: [WHITE, 2] };
       const cot = c.ngang || c.cheo ? [a - w] : [a - w, a + 2];
@@ -166,6 +166,8 @@ const benChan = ({ S, J, k, hong, ngang, sau }, w) => {
   const x = ngang || nam ? hong.x - 14 * k - w / 2 : hong.x + (sau ? 1 : -1) * 15 * k - w / 2;
   return Math.max(2, Math.min(S.W - w - 3, x));
 };
+/** Bên bay cạnh đầu: chéo sau thì sang trái, vì tay phải giơ lên khi bổ. */
+const benDau = (J) => ((J.cheo ?? J.dir) === "up_right" ? -1 : 1);
 /** Phụ kiện 107-110: `ve(c)` như `PHU_KIEN_4`. */
 export const PHU_KIEN_27 = {
   // gấu bông ngồi bên chân, vẫy tay
@@ -210,7 +212,7 @@ export const PHU_KIEN_27 = {
         ".ggggggg.",
         "gGGGGGGGg",
       ];
-      dong(cham, S, h, B, canhDau(S, J, k, 1, 9), Math.max(2, J.headAnchor.y - 7 * k), 300);
+      dong(cham, S, h, B, canhDau(S, J, k, benDau(J), 9), Math.max(2, J.headAnchor.y - 7 * k), 300);
       return 0;
     },
   },
@@ -236,7 +238,7 @@ export const PHU_KIEN_27 = {
         p ? "..sss...." : "....sss..",
         p ? "..sss...." : ".....sss.",
       ];
-      dong(cham, S, h, B, canhDau(S, J, k, 1, 9), Math.max(2, J.headAnchor.y - 9 * k), 300);
+      dong(cham, S, h, B, canhDau(S, J, k, benDau(J), 9), Math.max(2, J.headAnchor.y - 9 * k), 300);
       return 0;
     },
   },
@@ -307,8 +309,8 @@ export const KIEM_LO_27 = {
       if (u < 0.4) return b < 1.4 ? [SUB, 1] : null;
       if (u < 0.52) return b < 1.6 ? [GOLD, s < 0 ? 0 : 1] : null;
       // hai lưỡi tách dần, mỗi lưỡi thuôn về mũi
-      const giua = 0.7 + (u - 0.52) * 4.6;
-      return Math.abs(b - giua) < 1.5 - (u - 0.52) * 1.6 ? [WHITE, s < 0 ? 0 : 2] : null;
+      const giua = 1.2 + (u - 0.52) * 5;
+      return Math.abs(b - giua) < 2.1 - (u - 0.52) * 1.8 ? [WHITE, s < 0 ? 0 : 2] : null;
     },
   },
   // kèn đồng: ống thon, ba phím bấm, loa loe rộng

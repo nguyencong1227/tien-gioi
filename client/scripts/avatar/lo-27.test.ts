@@ -222,11 +222,16 @@ describe("kiểu tóc 125-128", () => {
       expect(tb(banh, 1)).toBeGreaterThan(day(sua) - 1);
       expect(rongT(banh), "vỏ rộng hơn kem").toBeGreaterThan(rongT(sua));
       expect(new Set(banh.map((q) => q[2])).size, "vân quế").toBeGreaterThanOrEqual(3);
-      // 126: thân khoang trắng xen màu dây, hai chùm sáng vàng loe ra hai bên ngang khoang đèn
+      // 126: thân khoang trắng xen màu dây, MỘT chùm sáng vàng loe ra một bên ngang khoang đèn (hai bên thì nhìn như cái nơ)
       const hd = lay(126);
       const [chum, vach, trang] = [cua(hd, "GOLD"), cua(hd, "SUB"), cua(hd, "WHITE")];
       const xh = tb(trang, 0);
-      for (const h of [-1, 1]) {
+      const hs = tb(chum, 0) > xh ? 1 : -1;
+      expect(
+        chum.filter((q) => (q[0] + 0.5 - xh) * hs < 0),
+        "bên kia tối",
+      ).toEqual([]);
+      for (const h of [hs]) {
         const ben = chum.filter((q) => (q[0] + 0.5 - xh) * h > 0);
         const cot = (x: number) => ben.filter((q) => q[0] === x).length;
         const X = ben.map((q) => q[0]);
@@ -298,10 +303,14 @@ describe("khuôn mặt 123-126", () => {
     const min = (p: Diem[], i: 0 | 1) => Math.min(...p.map((q) => q[i]));
     const thuong = mat(S, 1);
     const moiY = min(cua(thuong, "LIP"), 1);
-    // 123: khẩu trang hồng phủ kín nửa mặt dưới, miệng mèo sẫm hai bên trục, không lên tới mắt
+    // 123: khẩu trang trắng phủ kín nửa mặt dưới, mũi hồng nhỏ, miệng mèo xám hai bên trục (không nét sẫm: nhìn ra răng), không lên tới mắt
     const kt = mat(S, 123);
-    const [vai, meo] = [cua(kt, "LIP"), cua(kt, "GRIP")];
-    expect(vai.length, "khẩu trang").toBeGreaterThanOrEqual(12);
+    const vai = cua(kt, "WHITE").filter((q) => q[1] >= moiY - 1);
+    const meo = vai.filter((q) => q[2] === dai("WHITE")[2]);
+    expect(cua(kt, "LIP").length, "mũi hồng").toBeLessThanOrEqual(2);
+    expect(cua(kt, "LIP").length, "mũi hồng").toBeGreaterThanOrEqual(1);
+    expect(cua(kt, "GRIP"), "không nét sẫm").toEqual([]);
+    expect(vai.length, "khẩu trang").toBeGreaterThanOrEqual(S.W < 48 ? 15 : 24);
     expect(min(vai, 1), "dưới mắt").toBeGreaterThan(max(cua(thuong, "EYE"), 1));
     for (const h of [-1, 1]) expect(meo.filter((q) => (q[0] + 0.5) * h > 1).length, `miệng mèo ${h}`).toBeGreaterThanOrEqual(2); // prettier-ignore
     expect(
@@ -332,7 +341,10 @@ describe("khuôn mặt 123-126", () => {
     const pd = mat(S, 126);
     expect(cua(pd, "GRIP").length, "mặt nạ").toBeGreaterThanOrEqual(10);
     for (const h of [-1, 1]) {
-      expect(cua(pd, "GOLD").filter((q) => (q[0] + 0.5) * h > 1).length, `hộp lọc ${h}`).toBeGreaterThanOrEqual(5); // prettier-ignore
+      // cỡ nhỏ hộp xám chấm vàng, cỡ lớn viền vàng lõi bạc
+      const hop = cua(pd, "GOLD", "WHITE").filter((q) => (q[0] + 0.5) * h > 1 && q[1] >= moiY - 1);
+      expect(hop.length, `hộp lọc ${h}`).toBeGreaterThanOrEqual(6);
+      if (S.W < 48) expect(cua(hop, "GOLD").length, `chấm vàng ${h}`).toBeLessThanOrEqual(2);
       expect(cua(pd, "WHITE").filter((q) => (q[0] + 0.5) * h > 1 && q[1] >= moiY - 1).length, `lõi lọc ${h}`).toBeGreaterThanOrEqual(1); // prettier-ignore
     }
   });
@@ -432,6 +444,14 @@ describe("phụ kiện 107-110", () => {
         expect(cao(de), nhan).toBeGreaterThan(thap(cay));
         expect(khac("108", ["WHITE"]), `${nhan}: tuyết rơi`).toBeGreaterThan(1);
         expect(thap(ct), nhan).toBeLessThan(J.hipC.y);
+        // cầu tuyết và chuông gió không che bàn tay phải giơ lên khi bổ chéo sau
+        if (d === "up_right")
+          for (const m of ["108", "109"])
+            for (const f of [0, 1]) {
+              const T = (skeleton(S, g, d, "cast_slam", f) as any).armR.hand;
+              const gan = ve(S, m, g, d, "cast_slam", f).filter((q) => Math.hypot(q[0] - T.x, q[1] - T.y) < 4); // prettier-ignore
+              expect(gan, `${m} ${nhan} ${f}: che tay`).toEqual([]);
+            }
         // 109: chén ở trên, ba ống vàng rời nhau, mảnh giấy màu phụ dưới cùng đung đưa
         const cg = ve(S, "109", g, d);
         const [chen, ong, giay] = [cua(cg, "MAIN"), cua(cg, "GOLD"), cua(cg, "SUB")];

@@ -186,8 +186,10 @@ describe("mặt góc chéo", () => {
       return;
     }
     if (ma === 123) {
-      // khẩu trang mèo phủ kín hàng môi: xét nét miệng mèo vẽ trên khẩu trang
-      expect(tb(diem(L, (r) => r === RAMP.GRIP), 0)).toBeGreaterThan(0.4); // prettier-ignore
+      // khẩu trang mèo phủ kín hàng môi: xét mũi hồng vẽ trên khẩu trang
+      const nua = diem(L, (r, _u, v) => r === RAMP.LIP && v < R * 0.62);
+      expect(nua.length).toBeGreaterThan(0);
+      expect(tb(nua, 0)).toBeGreaterThan(0.4);
       return;
     }
     if (ma !== 65 && moi.length && moi.length < 5) expect(tb(moi, 0)).toBeGreaterThan(0.4);

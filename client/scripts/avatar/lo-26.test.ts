@@ -402,7 +402,10 @@ describe("phụ kiện 103-106", () => {
               expect(new Set(het).size).toBe(f ? 4 : 100);
               moi.forEach((p, i) => {
                 const nhan = `${MA_PHU_KIEN_26[i]} ${g} ${d} ${a} ${f}`;
-                if (p.length < 9) loi.push(`${nhan}: còn ${p.length} điểm`);
+                // nằm gục thì hết đứng trên ván: 104 ẩn hẳn
+                const nam = Math.abs(ax - (skeleton(S, g, d, a, f) as any).hipC.x) > (8 * S.W) / 48;
+                if (i === 1 && nam) expect(p, nhan).toEqual([]);
+                else if (p.length < 9) loi.push(`${nhan}: còn ${p.length} điểm`);
                 for (const [x, y, c] of p) {
                   if (!ok.has(c)) loi.push(`${nhan}: màu ${c.toString(16)}`);
                   if (x === 0 || x === S.W - 1 || y === 0 || y === S.H - 1) loi.push(`${nhan}: mép ${x},${y}`); // prettier-ignore
