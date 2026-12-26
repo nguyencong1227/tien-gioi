@@ -29,7 +29,7 @@ const TA = {
   },
   MU: {
     100: "mũ lưỡi trai chia múi, huy hiệu vàng",
-    101: "chuông đồng úp đầu, gân dọc, quai và núm gõ đỏ, miệng loe",
+    101: "chuông đồng úp đầu, đai ngang, quai và núm gõ đỏ, miệng loe",
     102: "quả táo đỏ úp đầu, cuống nâu, lá xanh",
   },
   AC: {
