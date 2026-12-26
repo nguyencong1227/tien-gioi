@@ -5,7 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { COSMETICS } from "../../../shared/src/cosmetics";
-import { composeFrame, LOOKS } from "./compose.mjs";
+import { composeFrame, frameLayers, LOOKS } from "./compose.mjs";
 import { MA_MAT_MOI, MA_TOC_MOI } from "./dau-moi.mjs";
 import { MA_MAT_MOI_2, MA_TOC_MOI_2 } from "./dau-moi-2.mjs";
 import { DRAWN_DIRS, GENDERS, SHEET_ANIMS, writeLo27 } from "./gen-avatar.mjs";
@@ -409,6 +409,17 @@ describe("phụ kiện 107-110", () => {
     },
   );
 
+  it.each(CO)("%s: chéo sau: cầu tuyết, chuông gió không che bàn tay giơ lên khi bổ", (_i, S) => {
+    for (const g of GENDERS)
+      for (const m of ["108", "109"]) {
+        const F = frameLayers(S, { ...LOOKS[g], phuKien: m }, "up_right", "cast_slam", 0) as any;
+        const T = F.J.armR.hand;
+        const p = diem(F.parts.accessory.layer.paint());
+        const gan = Math.min(...p.map((q) => Math.hypot(q[0] - T.x, q[1] - T.y)));
+        expect(gan, `${m} ${g}`).toBeGreaterThan(6);
+      }
+  });
+
   it.each(CO)("%s: nét riêng: gấu bông / cầu tuyết / chuông gió / khủng long con", (_i, S) => {
     const thap = (p: Diem[]) => Math.max(...p.map((q) => q[1]));
     for (const g of GENDERS)
@@ -444,14 +455,6 @@ describe("phụ kiện 107-110", () => {
         expect(cao(de), nhan).toBeGreaterThan(thap(cay));
         expect(khac("108", ["WHITE"]), `${nhan}: tuyết rơi`).toBeGreaterThan(1);
         expect(thap(ct), nhan).toBeLessThan(J.hipC.y);
-        // cầu tuyết và chuông gió không che bàn tay phải giơ lên khi bổ chéo sau
-        if (d === "up_right")
-          for (const m of ["108", "109"])
-            for (const f of [0, 1]) {
-              const T = (skeleton(S, g, d, "cast_slam", f) as any).armR.hand;
-              const gan = ve(S, m, g, d, "cast_slam", f).filter((q) => Math.hypot(q[0] - T.x, q[1] - T.y) < 4); // prettier-ignore
-              expect(gan, `${m} ${nhan} ${f}: che tay`).toEqual([]);
-            }
         // 109: chén ở trên, ba ống vàng rời nhau, mảnh giấy màu phụ dưới cùng đung đưa
         const cg = ve(S, "109", g, d);
         const [chen, ong, giay] = [cua(cg, "MAIN"), cua(cg, "GOLD"), cua(cg, "SUB")];
