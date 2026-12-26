@@ -104,7 +104,7 @@ Stable Audio 3 Small SFX; lời nhắc ở `docs/audio/TIENG_AI.md`, bảng loà
 | AT-320 | Cương thi: gục | 6.5 |
 | AT-321 | Người, binh lính: ra đòn | 4.3 |
 | AT-322 | Người, binh lính: gục | 5.5 |
-| AT-323 | Hạt (bọ cạp): ra đòn | 10.8 |
+| AT-323 | Hạt (bọ cạp): ra đòn | 8.0 |
 | AT-324 | Hạt (bọ cạp): gục | 10.2 |
 | AT-325 | Gấu: ra đòn | 10.6 |
 | AT-326 | Gấu: gục | 7.2 |

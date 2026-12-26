@@ -26,7 +26,7 @@ Bảng lời nhắc cho quái, trùm, nghề, môi trường (QUYET_DINH_M3 mụ
 | AT-320 | thi_guc | Cương thi: gục | 3 | zombie groan, body collapse, bones |
 | AT-321 | nguoi_danh | Người, binh lính: ra đòn | 2 | male warrior attack shout, short, sword swing |
 | AT-322 | nguoi_guc | Người, binh lính: gục | 3 | man death groan, armor falling |
-| AT-323 | hat_danh | Hạt (bọ cạp): ra đòn | 2 | giant scorpion clicking chitin, sting snap, short |
+| AT-323 | hat_danh | Hạt (bọ cạp): ra đòn | 2 | giant insect monster hissing screech, attack, short |
 | AT-324 | hat_guc | Hạt (bọ cạp): gục | 3 | giant insect screech, shell cracking |
 | AT-325 | hung_danh | Gấu: ra đòn | 2 | bear growl swipe, short, deep |
 | AT-326 | hung_guc | Gấu: gục | 3 | bear moan, heavy body fall |

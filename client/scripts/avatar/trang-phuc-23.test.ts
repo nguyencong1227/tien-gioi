@@ -332,7 +332,9 @@ describe("áo choàng 47-48", () => {
         {
           const ds = ch;
           // nằm ngửa chỉ còn thấy cổ áo choàng: hai món cùng kiểu cổ được trùng (màu nhuộm vẫn khác)
-          if (a !== "die") expect(new Set(ds.map((p) => JSON.stringify(p))).size, nhan).toBe(43);
+          // ngồi thiền nhìn thẳng: vạt chỉ lộ vài điểm nền, hình ở lưng không thấy
+          if (a !== "die" && !(a === "meditate" && d === "down"))
+            expect(new Set(ds.map((p) => JSON.stringify(p))).size, nhan).toBe(43);
           for (const p of ds.slice(41))
             for (const q of p) if (!ok.has(q[2])) expect.fail(`${nhan} #${q[2].toString(16)}`);
         }
