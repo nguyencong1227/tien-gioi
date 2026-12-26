@@ -47,6 +47,7 @@ import { PHU_KIEN_35 } from "./lo-35.mjs";
 import { PHU_KIEN_36 } from "./lo-36.mjs";
 import { PHU_KIEN_37 } from "./lo-37.mjs";
 import { PHU_KIEN_38 } from "./lo-38.mjs";
+import { PHU_KIEN_39 } from "./lo-39.mjs";
 import { PHU_KIEN_9 } from "./lo-9.mjs";
 import { skeleton } from "./rig.mjs";
 import { CHOANG_SHOP, OUTFITS_SHOP } from "./shop.mjs";
@@ -473,7 +474,8 @@ export function frameLayers(S, look, dir, anim, f, P) {
     PHU_KIEN_35[look.phuKien] ??
     PHU_KIEN_36[look.phuKien] ??
     PHU_KIEN_37[look.phuKien] ??
-    PHU_KIEN_38[look.phuKien]
+    PHU_KIEN_38[look.phuKien] ??
+    PHU_KIEN_39[look.phuKien]
   )
     parts.accessory = { layer: phuKienLayer2(S, J, look.phuKien), x: 0, y: 0 };
   // không mặc áo choàng / không đeo phụ kiện / không đội mũ thì không có lớp đó (client: thiếu tờ thì bỏ qua)

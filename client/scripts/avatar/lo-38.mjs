@@ -274,31 +274,30 @@ export const PHU_KIEN_38 = {
     id: "acc_chim_ruoi",
     ve(c) {
       const { S, J, k, phat, cham } = c;
+      // chim nhỏ vừa khoảng trống sau lưng, để mỏ không bị đầu che khi quay sang phải
       const h =
         phat > 0
           ? [
-              "..kk..kk......",
-              ".kwwkkwwk.....",
-              ".kwwwwwwk.kk..",
-              "..kwwwwkkmmmk.",
-              "...kwwkmmmkmkg",
-              ".kkmmmmmmmmmkg",
-              "kmmmmmmmmssk..",
-              ".kkknmmsssk...",
-              "...kkkkkkk....",
+              "..kk.......",
+              ".kwwk.kkk..",
+              ".kwwwkmkmk.",
+              "..kwwkmmmgg",
+              ".kkmmmmssk.",
+              "kmmmmmssk..",
+              ".kkkkkkk...",
+              "...........",
             ]
           : [
-              "..............",
-              "..........kk..",
-              "........kmmmk.",
-              ".......kmmkmkg",
-              ".kkkkmmmmmmmkg",
-              "kmmkwwwmmssk..",
-              ".kkwwwwwssk...",
-              "..kwwwwkkk....",
-              "..kkkkk.......",
+              "...........",
+              "......kkk..",
+              ".....kmkmk.",
+              ".kkkkmmmmgg",
+              "kmmwwwmssk.",
+              ".kwwwwwsk..",
+              ".kwwwkkk...",
+              "..kkk......",
             ];
-      const x = canhDau(S, J, k, benBay(J, 1), 14);
+      const x = canhDau(S, J, k, benBay(J, 1), 11);
       dong(cham, S, h, MAU_PK, x, Math.max(2, J.headAnchor.y - 5 * k), 300);
       return 0;
     },
