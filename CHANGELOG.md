@@ -120,6 +120,7 @@
 - **Ngoại hình lô mười chín, chờ duyệt (I, #2830; người chơi CHƯA thấy đổi):** bốn kiểu tóc (thuyền buồm, cây tùng tuyết, cá vàng, hộp quà), bốn mặt (nhăn nhó, chữ X son bịt miệng, kính lặn, rèm ngọc trai), bốn phụ kiện (cáo con, xúc tu, đèn trời, phong hoả luân), bốn vũ khí (quả chuối, càng cua, bó hoa, đầu lâu). Thẻ `TOC-93..96`, `MAT-91..94`, `PK-75..78`, `VK-80..83`.
 - Trang phục đợt mười chín **chờ duyệt**, chưa vào gói game (#2831): y phục YP-91..94 (ốc sên, nho, cối xay gió, hươu), mũ MU-61..63 (trứng ốp la, dưa hấu, nhím), áo choàng AC-39..40 (sao băng, mỏ neo); vẽ lại rắn hổ mang AC-38, cuống lá anh đào YP-88.
 - **Sáu thẻ đợt mười ba vẽ lại cho rõ hơn, chờ duyệt (I, #2830; người chơi CHƯA thấy đổi):** `TOC-71` thành chim phượng có đầu, mào và đuôi lông dài; `MAT-67` mặt nạ thép viền vàng, không còn giống râu; `VK-59` cưa cá mập ba răng to ở một mép. Cùng lượt: `AC-27` núi lửa nổi rõ trên trời chiều (trước giống đống lửa trại), `YP-68` nâng con én lên cao, `MU-43` thêm mõm rùa.
+- Bản đồ có thể khai vùng trấn theo hình riêng (`town.zone`) thay cho sân tròn; chưa bản đồ nào đổi.
 
 ## [0.7.3] — 25/12/2026: cảnh quan và địa hình tự nhiên cho mọi bản đồ, hình chiêu vẽ riêng, Tiệm Phục Sức
 
