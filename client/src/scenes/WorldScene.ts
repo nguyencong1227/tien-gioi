@@ -394,6 +394,7 @@ import { npcMarkerStyle, type NpcMarkerKind } from "../npc-marker";
 import { clientCanChallenge } from "../duel";
 import { replayEarlyMessages } from "../early-messages";
 import { sound } from "../audio";
+import { TRIBULATION_HOLD_MS } from "../am-thanh/chon-nhac";
 import { distanceVolume } from "../am-thanh/chong-don";
 import { joystick, setupJoystick } from "../joystick";
 import { keepLock, pickNextPlayer, pickNextTarget } from "../target-lock";
@@ -705,6 +706,9 @@ export class WorldScene extends Phaser.Scene {
   /** Có trùm trên thanh trùm: nhạc giao chiến (`syncAudioZone`) */
   private bossNear = false;
   private bossLate = false;
+  /** Nhạc đột phá: hộp hỏi đột phá đang mở, hoặc còn trong hạn (`performance.now()`) */
+  private breakAsk = false;
+  private breakMusicUntil = 0;
   private nextBossBarAt = 0;
 
   // Đoán trước di chuyển của chính mình
@@ -3743,6 +3747,7 @@ export class WorldScene extends Phaser.Scene {
       this.room.send("breakthrough");
       return;
     }
+    this.breakAsk = true;
     ui.askConfirm(
       plan.spec,
       () => {
@@ -3751,6 +3756,7 @@ export class WorldScene extends Phaser.Scene {
           ui.toast({ text: "Điều kiện đột phá vừa đổi, chưa đột phá. Hãy thử lại.", tone: "info" });
           return;
         }
+        this.breakMusicUntil = performance.now() + 3000; // chờ kết quả: nhạc không nhảy về nhạc vùng rồi quay lại
         this.room.send("breakthrough");
       },
       opener,
@@ -4722,6 +4728,7 @@ export class WorldScene extends Phaser.Scene {
 
   private syncAudioZone() {
     const inTown = this.map.inTown(this.predX, this.predY);
+    this.breakAsk &&= ui.isActConfirmOpen();
     sound.setScene({
       mapId: this.map.def.id,
       kind: this.map.def.kind,
@@ -4732,6 +4739,7 @@ export class WorldScene extends Phaser.Scene {
       tower: ui.isTowerActive(),
       limbo: ui.isLimboOpen(),
       sect: ui.isSectOpen(),
+      tribulation: this.breakAsk || performance.now() < this.breakMusicUntil,
     });
     sound.prepareCasts(this.skills.equipped());
     ui.setZoneName(inTown ? this.map.townName : this.map.wildName);
@@ -7026,6 +7034,7 @@ export class WorldScene extends Phaser.Scene {
 
   private fxLevelUp(x: number, y: number, major: boolean, mine: boolean) {
     if (mine) sound.levelup(major);
+    if (mine && major) this.breakMusicUntil = performance.now() + TRIBULATION_HOLD_MS;
     if (mine || this.inView(x, y, 160)) {
       // Công thức dữ liệu (gfx/fx/recipes-cultivation.ts): vòng sóng + hạt sáng; đột phá thêm cột sáng + chớp nhẹ (chỉ của mình)
       const plan = planLevelUp(major, mine);
@@ -7044,6 +7053,7 @@ export class WorldScene extends Phaser.Scene {
 
   private fxBreakFail(x: number, y: number, mine: boolean) {
     sound.breakfail();
+    if (mine) this.breakMusicUntil = 0;
     const plan = planBreakFail(mine);
     for (const id of plan.recipes) this.fx.play(id, x, y - 10, { priority: plan.priority });
   }

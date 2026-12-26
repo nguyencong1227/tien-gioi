@@ -31,7 +31,8 @@ export type MusicId =
   | "duel"
   | "boss"
   | "boss_late"
-  | "limbo";
+  | "limbo"
+  | "tribulation";
 export type SampleId = Exclude<FileId, MusicId>;
 
 export interface AudioFile {
@@ -80,6 +81,7 @@ export const MUSIC: Readonly<Record<MusicId, AudioFile>> = {
   boss: f("boss", "NH-31", 0.85),
   boss_late: f("boss_late", "NH-32", 0.85),
   limbo: f("limbo", "NH-33", 0.85),
+  tribulation: f("tribulation", "NH-34", 0.85),
 };
 
 export const SAMPLES: Readonly<Record<SampleId, AudioFile>> = {

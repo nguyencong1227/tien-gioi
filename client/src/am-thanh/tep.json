@@ -178,5 +178,10 @@
     "path": "nhac/ai/dungeon.mp3",
     "v": "36386038fb32",
     "dur": 78.79
+  },
+  "tribulation": {
+    "path": "nhac/ai/tribulation.mp3",
+    "v": "07f0ccc7feae",
+    "dur": 64.09
   }
 }

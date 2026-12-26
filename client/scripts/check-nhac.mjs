@@ -215,6 +215,34 @@ async function main() {
       "hết trùm: về nhạc vùng",
     );
 
+    // đột phá (NH-34): đi đúng đường thật của cảnh: nút hỏi -> hộp mở -> nhạc; giữ lại thì về nhạc vùng; xác nhận + thành công thì giữ nhạc; thất bại thì thôi
+    await evalJs(`(() => {
+      const s = window.__scene, me = s.me();
+      s.__me = s.me;
+      s.me = () => new Proxy(me, { get: (o, k) => (k === "realm" ? 1 : k === "tier" ? 9 : k === "exp" || k === "expMax" ? 100 : Reflect.get(o, k)) });
+    })()`);
+    const nhacDotPha = "window.__sound.playingCode() === 'NH-34'";
+    const veVung = `window.__sound.playingCode() === ${JSON.stringify(code)}`;
+    const hopMo = "!document.getElementById('act-confirm').hidden";
+    await evalJs("window.__scene.requestBreakthrough(null)");
+    await until(hopMo, "hộp hỏi đột phá mở");
+    await until(nhacDotPha, "đang hỏi đột phá: nhạc đột phá");
+    // hộp bỏ qua cú bấm quá sớm sau khi mở: bấm lại tới khi đóng
+    await until(
+      "(document.getElementById('act-btn-no').click(), document.getElementById('act-confirm').hidden)",
+      "bấm Chưa: hộp đóng",
+    );
+    await until(veVung, "giữ lại: về nhạc vùng");
+    const ketQua = (kind) =>
+      evalJs(
+        `window.__scene.room.emit("fx", { kind: ${JSON.stringify(kind)}, by: window.__scene.sid, x: window.__scene.predX, y: window.__scene.predY, major: true })`,
+      );
+    await ketQua("levelup");
+    await until(nhacDotPha, "đột phá thành công: nhạc đột phá");
+    await ketQua("breakfail");
+    await until(veVung, "đột phá thất bại: về nhạc vùng");
+    await evalJs("window.__scene.me = window.__scene.__me");
+
     // tiếng quái (#3173): dựng một con quái THẬT của cảnh không có trong state, cảnh sẽ coi là vừa gục ở khung kế tiếp
     await evalJs(`(() => {
       const c0 = window.__sound.ctx, make = c0.createBufferSource;

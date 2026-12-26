@@ -30,6 +30,8 @@ describe("chọn nhạc", () => {
     ["trùm giai đoạn cuối", { boss: true, bossLate: true }, "boss_late"],
     ["Hoàng Tuyền che mọi thứ", { limbo: true, boss: true }, "limbo"],
     ["bảng tông môn", { sect: true, inTown: true }, "sect"],
+    ["đột phá", { tribulation: true, inTown: true, sect: true }, "tribulation"],
+    ["đột phá lúc có trùm", { tribulation: true, boss: true }, "boss"],
     ["vùng ẩn", { kind: "hidden" }, "sect"],
   ])("%s", (_n, s, want) => expect(pickMusic({ ...S, ...s })).toBe(want));
 
@@ -43,6 +45,7 @@ describe("chọn nhạc", () => {
   it("vừa hết trận thì còn giữ nhạc giao chiến, trừ khi đã xuống Hoàng Tuyền", () => {
     expect(pickMusic(S, "boss")).toBe("boss");
     expect(pickMusic({ ...S, limbo: true }, "boss")).toBe("limbo");
+    expect(pickMusic({ ...S, tribulation: true }, "boss")).toBe("tribulation");
   });
 });
 

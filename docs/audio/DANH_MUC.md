@@ -36,6 +36,7 @@ Mỗi bản nhạc / tiếng có một MÃ (QUYET_DINH_M3 mục 111.5). Nghe l�
 | NH-31 | Trùm | có trùm trong tầm (giữ thêm 6 giây sau trận) | AI (ACE-Step 1.5) | 101 s | 1184 |
 | NH-32 | Trùm, giai đoạn cuối | trùm trong tầm đã sang giai đoạn cuối | AI (ACE-Step 1.5) | 51 s | 598 |
 | NH-33 | Hoàng Tuyền | màn Hoàng Tuyền | AI (ACE-Step 1.5) | 51 s | 598 |
+| NH-34 | Đột phá, lôi kiếp | đang hỏi đột phá, và 45 giây sau khi đột phá thành công | AI (ACE-Step 1.5) | 64 s | 752 |
 | MT-01 | Đêm, côn trùng | ngoài trấn ở Âm Sương Trạch, U Hồn Điện, Hồ Lâm Hải, Ma Xà Hoang, U Hùng Lĩnh | Vạn Kiếp Tu Tiên | 23 s | 224 |
 
 NH-03, NH-04, NH-05 (Vạn Kiếp: tông môn, giao chiến, vực sâu) đã bỏ, thay bằng NH-27, NH-30, NH-31, NH-29.
