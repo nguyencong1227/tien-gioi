@@ -264,9 +264,15 @@ export const MU_TP14_MAU = {
 };
 
 /** Đóng hình ký tự giữa nền áo choàng: `nen(x, y)` trả [dải màu, sắc] của nền. */
-export const tranh = (hinh, dx, tren, nen) =>
-  function ve(L, S, J, { rows, vai, day }) {
+export const tranh = (hinh, dx, tren, nen) => {
+  // ba màu nhiều nhất của hình (trừ nét sẫm): dải viền gấu ở mặt trước, để nhìn trước vẫn nhận ra món
+  const dem = {};
+  for (const q of hinh.join("")) if (B[q] && q !== "k") dem[q] = (dem[q] ?? 0) + 1;
+  const vien = Object.keys(dem).sort((a, b) => dem[b] - dem[a] || (a < b ? -1 : 1)).slice(0, 3); // prettier-ignore
+  return function ve(L, S, J, { rows, vai, day }) {
     let cx = Math.round(vai.x) - (J.dir === "right" ? 5 : 0);
+    // hình nằm ở lưng: nhìn trước và chéo trước chỉ thấy nền và dải viền gấu, không in mảnh vụn lên hai vạt
+    const truoc = J.dir === "down"; // khung nét đã quy chéo trước về `down`
     const y0 = Math.round(vai.y) + 3;
     const cao = day - y0;
     const yh = Math.round(tren(y0, cao, day));
@@ -282,10 +288,15 @@ export const tranh = (hinh, dx, tren, nen) =>
     for (const [y, lo, hi] of rows)
       for (let x = lo; x <= hi; x++) {
         if (y < y0) continue;
-        const [m, tone] = B[hinh[y - yh]?.[x - cx + dx]] ?? nen(x - cx, y - y0, cao);
+        const gau = y >= day - 3 && y < day - 1;
+        const net = truoc
+          ? gau && B[vien[Math.floor((x - cx + 48) / 2) % vien.length]]
+          : B[hinh[y - yh]?.[x - cx + dx]];
+        const [m, tone] = net || nen(x - cx, y - y0, cao);
         L.decal(x, y, m, PART.CHOANG, tone);
       }
   };
+};
 export const CHOANG_TP14 = {
   // mặt quỷ đỏ có sừng vàng, mày rậm, nanh trắng
   29: {
