@@ -112,7 +112,7 @@ describe("mockLookOf", () => {
     expect(dyeA.size).toBeGreaterThanOrEqual(4); // và nhuộm A đổi qua nhiều giá trị chứ không đứng yên
   });
 
-  it("xoay đủ tóc, mặt, hài, 6 bậc pháp bào + mọi y phục, áo choàng ngoại trang đúng giới, kiếm mẫu + 12 kiếm trang bị + mọi kiếm ngoại trang (phủ trọn 100% PNG trong gói) ngay trong 50 bot đầu", () => {
+  it("xoay đủ tóc, mặt, hài, 6 bậc pháp bào + mọi y phục, áo choàng ngoại trang đúng giới, kiếm mẫu + 12 kiếm trang bị + mọi kiếm ngoại trang (phủ trọn 100% PNG trong gói) ngay trong vòng xoay đầu tiên", () => {
     expect(MOCK_BOOTS_CODES.map((c) => artCode(c, AVATAR_ART_L0.boots))).toEqual([
       ...AVATAR_ART_L0.boots,
     ]);
@@ -183,8 +183,11 @@ describe("mockLookOf", () => {
     const bootsByGender = [new Set<number>(), new Set<number>()];
     const outfitsByGender = [new Set<string>(), new Set<string>()];
     const cloaksByGender = [new Set<number>(), new Set<number>()];
+    // Đủ bot để vong xoay dau tien cham du moi tờ lớp: số bot = 2 × (chu kỳ lớn nhất của mọi ô theo
+    // giới). Phụ kiện (#2999) có 27 mã / giới (lớn nhất) → 54 bot; ít hơn thì mã phụ kiện cuối không ai chạm.
+    const BOT_COVER = 54;
     const touchedFiles = new Set<string>();
-    for (let i = 0; i < 50; i++) {
+    for (let i = 0; i < BOT_COVER; i++) {
       const m = mockLookOf(i);
       const gender = genderOfCode(m.gender);
       const l = decodeLook(m.look, gender);
