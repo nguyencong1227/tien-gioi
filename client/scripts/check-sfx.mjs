@@ -137,7 +137,9 @@ async function main() {
           };
           C.prototype.createBufferSource = function () {
             window.__audioCtx = this;
-            if (new Error().stack.includes('playSfx')) window.__sfx.noise++;
+            const st = new Error().stack;
+            if (st.includes('playSfx')) window.__sfx.noise++;
+            else if (/\\bsample\\b/.test(st)) window.__sfx.osc++; // tiếng dạng tệp (mục 111): choáng, khiên
             return cb.apply(this, arguments);
           };
         }

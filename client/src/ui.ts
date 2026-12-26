@@ -2933,6 +2933,11 @@ export const ui = {
       this.updateMuteIcon(isMuted);
     });
     sound.onChange((m) => this.updateMuteIcon(m));
+    // Bấm nút giao diện: một tiếng chạm nhỏ (nút hành động trong trận đã có tiếng của đòn)
+    document.addEventListener("click", (e) => {
+      const b = e.target instanceof Element ? e.target.closest("button") : null;
+      if (b && !b.closest("#skills, #nghe-thu")) sound.click();
+    });
     this.updateMuteIcon(sound.isMuted());
     // Nhãn phím trên nút HUD (máy tính): đọc từ bảng phím nên đổi phím thì nhãn đổi theo (#463)
     initKeyLabels();
@@ -5284,11 +5289,11 @@ export const ui = {
     }
 
     modal.hidden = false;
-    if (msg.result === "won") {
-      sound.questDone?.();
-    } else if (msg.result === "lost") {
-      sound.hit?.();
-    }
+    if (msg.result === "won" || msg.result === "lost") sound.duelEnd?.(msg.result === "won");
+  },
+
+  isSectOpen(): boolean {
+    return !$("sect-modal").hidden;
   },
 
   isDuelActive(): boolean {

@@ -28,6 +28,7 @@ import {
   type GameMap,
   type MonsterKind,
   type PortalDef,
+  type TownRect,
 } from "@tien-gioi/shared";
 
 /** Ô quanh cổng / trấn mà quái không sinh ra (khớp `spawnMonster`: `inSafe(x, y, 160)`). */
@@ -103,7 +104,14 @@ export interface MapOverview {
   readonly portals: readonly PortalInfo[];
   readonly npcs: readonly NpcInfo[];
   /** Khu an toàn (trấn / trạm) hoặc `null` nếu bán kính 0 */
-  readonly town: Readonly<{ x: number; y: number; r: number; name: string }> | null;
+  /** `zone` (ô) khi trấn có hình riêng: khi đó vẽ theo vùng, `r` không dùng. */
+  readonly town: Readonly<{
+    x: number;
+    y: number;
+    r: number;
+    name: string;
+    zone?: readonly TownRect[];
+  }> | null;
   readonly lair: Readonly<{ x: number; y: number; r: number }> | null;
 }
 
@@ -273,7 +281,16 @@ export function buildMapOverview(map: GameMap): MapOverview {
       x: n.x,
       y: n.y,
     })),
-    town: t.r > 0 ? { x: t.x, y: t.y, r: t.r, name: map.townName } : null,
+    town:
+      t.r > 0
+        ? {
+            x: t.x,
+            y: t.y,
+            r: t.r,
+            name: map.townName,
+            ...(map.def.town.zone ? { zone: map.def.town.zone } : {}),
+          }
+        : null,
     lair: lair ? { x: lair.x, y: lair.y, r: lair.r } : null,
   };
 }

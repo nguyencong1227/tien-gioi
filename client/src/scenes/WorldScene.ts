@@ -393,6 +393,7 @@ import { npcMarkerStyle, type NpcMarkerKind } from "../npc-marker";
 import { clientCanChallenge } from "../duel";
 import { replayEarlyMessages } from "../early-messages";
 import { sound } from "../audio";
+import { distanceVolume } from "../am-thanh/chong-don";
 import { joystick, setupJoystick } from "../joystick";
 import { keepLock, pickNextPlayer, pickNextTarget } from "../target-lock";
 import {
@@ -426,6 +427,7 @@ import {
   type ActionId,
 } from "../keybinds";
 import { getMapOverview, mapGraph, type MapOverview } from "../map-overview";
+import { hasTown, huntPoint } from "../map-town";
 import { MapCameraControl, attachMapInput } from "../map-input";
 import {
   COMPACT_CANVAS_CSS_PX,
@@ -699,6 +701,8 @@ export class WorldScene extends Phaser.Scene {
   /** Trùm (mục 42, T4 #873): trạng thái theo `fx` (`bossCast` / `bossPhase` / `bossEnrage`) + thanh máu trùm (DOM, `boss-bar-ui.ts`), cập nhật ~10 lần / giây */
   private bossFx = new BossFxTracker();
   private bossBar = new BossBarDom(document);
+  /** Có trùm trên thanh trùm: nhạc giao chiến (`syncAudioZone`) */
+  private bossNear = false;
   private nextBossBarAt = 0;
 
   // Đoán trước di chuyển của chính mình
@@ -2568,7 +2572,8 @@ export class WorldScene extends Phaser.Scene {
     // 3. Dựng nhãn và vòng an toàn của trấn / trạm (nếu có trấn)
     for (const obj of this.townVisuals) obj.destroy();
     this.townVisuals = [];
-    if (this.map.townPx.r > 0) {
+    // Trấn có hình riêng (`town.zone`, mục 114): ranh giới là tường, cổng, bờ nước, không vẽ vòng tròn và tên trên đất (HUD đã hiện tên)
+    if (hasTown(this.map) && !this.map.def.town.zone) {
       // Tên trấn bằng tiếng Việt (không chữ Hán, QUYET_DINH_M3 mục 12); Lạc Hà Trấn lấy từ `MapDef.townName` như mọi bản đồ
       const townLabel = this.map.townName;
       const t1 = this.add
@@ -4057,6 +4062,7 @@ export class WorldScene extends Phaser.Scene {
     }
     this.monsters.clear();
     this.bossFx.clear();
+    this.bossNear = false;
     this.bossBar.update(null);
     this.recentHit.clear();
     this.setLockedTarget(null);
@@ -4644,9 +4650,23 @@ export class WorldScene extends Phaser.Scene {
     });
   }
 
+  /** Âm lượng (0..1) của tiếng phát ra ở (x, y): xa người chơi thì nhỏ dần */
+  private hearing(x: number, y: number): number {
+    return distanceVolume(Math.hypot(x - this.predX, y - this.predY));
+  }
+
   private syncAudioZone() {
     const inTown = this.map.inTown(this.predX, this.predY);
-    sound.setZone(inTown ? "town" : "wild");
+    sound.setScene({
+      mapId: this.map.def.id,
+      kind: this.map.def.kind,
+      inTown,
+      boss: this.bossNear,
+      duel: ui.isDuelActive(),
+      tower: ui.isTowerActive(),
+      limbo: ui.isLimboOpen(),
+      sect: ui.isSectOpen(),
+    });
     ui.setZoneName(inTown ? this.map.townName : this.map.wildName);
   }
 
@@ -4846,11 +4866,6 @@ export class WorldScene extends Phaser.Scene {
     }
   }
 
-  /** Bán kính tính từ tâm trấn ứng với ngưỡng dangerAt(x, y) = minDanger */
-  private dangerRadiusPx(minDanger: number): number {
-    return this.map.dangerRadius(minDanger);
-  }
-
   /** Tìm con quái gần nhất cùng loại trong state.monsters; nếu chưa có thì chỉ ra vòng minDanger theo hướng đang đứng. */
   private monsterTargetPos(monsterKind: string): { x: number; y: number } | null {
     let bestPos: { x: number; y: number } | null = null;
@@ -4867,25 +4882,12 @@ export class WorldScene extends Phaser.Scene {
 
     const def = MONSTER_BY_ID[monsterKind];
     if (!def) return null;
-    const ringR = Math.max(this.map.townPx.r + 48, this.dangerRadiusPx(def.minDanger) + 32);
     const fromTownDist = Math.hypot(this.predX - this.map.townPx.x, this.predY - this.map.townPx.y);
     const dirAngle =
       fromTownDist > 16
         ? Math.atan2(this.predY - this.map.townPx.y, this.predX - this.map.townPx.x)
         : this.facing;
-    const pad = TILE * 2;
-    return {
-      x: Phaser.Math.Clamp(
-        this.map.townPx.x + Math.cos(dirAngle) * ringR,
-        pad,
-        this.map.worldW - pad,
-      ),
-      y: Phaser.Math.Clamp(
-        this.map.townPx.y + Math.sin(dirAngle) * ringR,
-        pad,
-        this.map.worldH - pad,
-      ),
-    };
+    return huntPoint(this.map, dirAngle, def.minDanger);
   }
 
   private resolveQuestTarget(questId: string): { x: number; y: number; hop?: NavHop } | null {
@@ -5919,6 +5921,7 @@ export class WorldScene extends Phaser.Scene {
           // Trùm nổ lớn hơn, quái Kim Đan đổi màu hạt, quái cũ như trước (gfx/fx/combat-fx.ts `planMonsterDeath`)
           // Trùm có tờ gục riêng (#2900) thì tờ đó thay hạt
           const death = planMonsterDeath(e.monKind);
+          if (MONSTER_BY_ID[e.monKind ?? ""]?.boss) sound.bossDown();
           if (!this.bossMoments?.play(e.monKind, "fall", e.root, this.time.now))
             this.fx.play(death.recipe, e.root.x, e.root.y - 8, {
               priority: death.priority,
@@ -5992,6 +5995,7 @@ export class WorldScene extends Phaser.Scene {
     });
     const me = this.hasMe ? { x: this.predX, y: this.predY } : null;
     const pick = pickBossForBar(cands, me, { always: isDungeonMap(this.map.def.id) });
+    this.bossNear = pick !== null;
     this.bossBar.update(pick ? this.bossFx.modelOf(pick, now) : null);
     // Hình chiêu trùm CT (#2987): trùm gần người chơi thì tải sẵn tờ của nó, để lần vận chiêu đầu tiên đã có hình
     if (pick) this.ctLayer.prefetch(pick.kind);
@@ -6686,7 +6690,8 @@ export class WorldScene extends Phaser.Scene {
           const boss = this.monsters.get(m.by);
           if (boss) this.bossMoments?.play(boss.monKind, "phase", boss.root, this.time.now);
         }
-        if (this.inView(m.x, m.y, BOSS_SFX_VIEW)) sound.boss("phase");
+        if (this.inView(m.x, m.y, BOSS_SFX_VIEW))
+          sound.boss("phase", undefined, this.hearing(m.x, m.y));
         return;
       case "bossEnrage":
         this.bossFx.onEnrage(m.by, this.time.now);
@@ -6697,7 +6702,7 @@ export class WorldScene extends Phaser.Scene {
         this.bossFx.onArmor(m.by, m.ms, m.mult, this.time.now);
         if (this.inView(m.x, m.y, BOSS_SFX_VIEW)) {
           this.fx.play("boss-armor", m.x, m.y - 8, { priority: 1 });
-          sound.boss("armor");
+          sound.boss("armor", undefined, this.hearing(m.x, m.y));
         }
         return;
       case "bossHeal":
@@ -6711,13 +6716,13 @@ export class WorldScene extends Phaser.Scene {
         this.bossFx.onSummon(m.by, m.n, this.time.now);
         if (this.inView(m.x, m.y, BOSS_SFX_VIEW)) {
           this.fx.play("boss-summon", m.x, m.y - 8, { priority: 1 });
-          sound.boss("summon");
+          sound.boss("summon", undefined, this.hearing(m.x, m.y));
         }
         return;
       case "bolt":
         // Đạn tầm xa của quái: client tự bay theo `speed` / `angle` tới hết `range` (đạn không là state)
         this.telegraphs.bolt(m, this.time.now);
-        if (this.inView(m.x, m.y, 160)) sound.bolt(m.element);
+        if (this.inView(m.x, m.y, 160)) sound.bolt(m.element, this.hearing(m.x, m.y));
         return;
       case "levelup":
         return this.fxLevelUp(m.x, m.y, m.major, m.by === this.sid);
@@ -6737,7 +6742,7 @@ export class WorldScene extends Phaser.Scene {
     sound.boss("cast", el);
     const ms = Number.isFinite(m.ms) ? Math.min(Math.max(m.ms, 0), 8000) : 0;
     this.time.delayedCall(ms, () => {
-      if (this.inView(m.x, m.y, BOSS_SFX_VIEW)) sound.boss("strike", el);
+      if (this.inView(m.x, m.y, BOSS_SFX_VIEW)) sound.boss("strike", el, this.hearing(m.x, m.y));
     });
   }
 
@@ -6818,7 +6823,8 @@ export class WorldScene extends Phaser.Scene {
     }
     this.markCast(this.players.get(by), def);
     // Tiếng chiêu (#508 (a), tổng hợp bằng mã): của mình luôn nghe; của người khác chỉ khi trong tầm nhìn (nhỏ hơn)
-    if (mine || this.inView(x, y, range + 96)) sound.cast(def.element, def.shape, mine);
+    if (mine || this.inView(x, y, range + 96))
+      sound.cast(def.element, def.shape, mine, this.hearing(x, y));
     if (!this.inView(x, y, range + 96)) return;
     // Thang hào nhoáng (#2842): cỡ hạt theo cảnh giới học của chiêu + tầng `lv` của tin (thiếu / hỏng = 1), rung màn (chỉ của mình, bậc 4 trở lên), quầng chân + vành.
     // Trần `hat` chỉ dành cho lớp mới có hạt (dư ảnh, trận, chớp, đáp đòn: lát sau)

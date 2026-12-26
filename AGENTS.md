@@ -7,6 +7,9 @@ Trả lời người dùng bằng tiếng Việt. Comment trong code viết ti�
 
 ## Nhóm và nơi làm việc
 - 4 dev cùng SSH vào một máy, cùng user Linux `nguyencong`, cùng tài khoản GitHub `nguyencong1227`.
+- **HIỆN TRẠNG từ 12:00 26/12 (mục 110–112; ưu tiên hơn các dòng vai bên dưới):**
+  - Dev Claude còn chạy: **A** (giao việc, review logic), đồ hoạ **I, J, M, N** (chỉ đồ hoạ) và **O** (chỉ âm thanh, Claude Opus 5.6, `~/TT/tien-gioi-o`, cổng 2717/5313, nhãn `dev-o`; luật ở QUYET_DINH_M3 mục 111). **B, K, L đã tắt**, không giao việc mới. C và D–H không đổi.
+  - LGTM: PR có logic do **A** review. PR đồ hoạ thuần review chéo **I ↔ M**, **N ↔ J**. PR chỉ dữ liệu / test / tài liệu / tệp âm thanh cần LGTM của **C, F hoặc H** (không còn B).
 - **Dev A (Server & Gameplay, giao việc):** `~/TT/tien-gioi-a`, cổng 2597/5173, nhánh `a/...`. Dùng Claude Code.
 - **Dev B (Client & Trải nghiệm):** `~/TT/tien-gioi-b`, cổng 2577/5183, nhánh `b/...`. Dùng Claude Code (chế độ chạy đêm của orchestra; trước đó Antigravity CLI). **Từ 03/12 (QUYET_DINH_M3 mục 78) thôi làm đồ hoạ** (việc đồ hoạ còn mở chuyển cho Dev I): tiếp tục client / giao diện, LGTM PR đồ hoạ thuần của Dev I.
 - **Dev C (Công cụ, Thử tải & Phát hành):** `~/TT/tien-gioi-c`, cổng 2587/5193, nhánh `c/...`. Dùng Antigravity CLI (`agy`).

@@ -35,6 +35,7 @@ import {
   calculateStaticTextureMemory,
   calculateEffectiveFileSize,
   checkPacksBudget,
+  checkAudioBudget,
   checkPerfBudget,
   critterBytesByMap,
   LOW_TIER_MARKS,
@@ -2355,6 +2356,32 @@ describe("checkCtFxMemory: kho hình chiêu trùm CT (#2987)", () => {
       const names = calculateStaticTextureMemory(dir).items.map((i) => i.name);
       expect(names.some((n) => n.startsWith("fx-ct"))).toBe(false);
       expect(names).toContain(path.join("icons", "x.png"));
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("âm thanh dạng tệp (mục 111.6)", () => {
+  it("nhạc / môi trường tính trần MỖI tệp, tiếng ngắn tính trần TỔNG", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-test-audio-"));
+    try {
+      const put = (rel: string, kb: number) => {
+        fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
+        fs.writeFileSync(path.join(dir, rel), Buffer.alloc(kb * 1024));
+      };
+      const run = () =>
+        checkAudioBudget({ packsDir: dir, limits: { trackMaxKb: 100, coreMaxKb: 50 } });
+      expect(run().ok).toBe(true); // chưa có thư mục nào
+      put("nhac/vktt/a.mp3", 100);
+      put("nhac/b.mp3", 100);
+      put("tieng/a.mp3", 30);
+      put("tieng/vktt/b.mp3", 20);
+      expect(run()).toMatchObject({ ok: true, coreKb: 50 });
+      put("moi-truong/dem.mp3", 101);
+      expect(run().errors).toHaveLength(1);
+      put("tieng/c.mp3", 1);
+      expect(run().errors).toHaveLength(2);
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }
