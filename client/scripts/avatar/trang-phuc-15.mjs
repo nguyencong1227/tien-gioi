@@ -11,15 +11,35 @@ const { MAIN, SUB, WHITE, GOLD, GRIP } = RAMP;
 export const B = { m: [MAIN, 0], M: [MAIN, 1], d: [MAIN, 3], s: [SUB, 0], S: [SUB, 1], D: [SUB, 2], w: [WHITE, 0], W: [WHITE, 1], v: [WHITE, 2], g: [GOLD, 0], G: [GOLD, 1], k: [GRIP, 3], b: [GRIP, 1] }; // prettier-ignore
 
 /** Vạt áo nền phẳng (nửa trên sắc `a`, nửa dưới sắc `b`) có một hình ký tự giữa vạt, đáy hình cách gấu `cach` điểm. */
-export const hinhVat = (hinh, cach, a = 1, b = 2) =>
+export const hinhVat = (hinh, cach, a = 1, b = 2, thu = false) =>
   function ve(L, S, J, { yW, bottom }) {
     const giua = yW + (bottom - yW) * 0.45;
     qua(L, [PART.SKIRT], (x, y, p, r) => {
       if (r === MAIN) L.decal(x, y, MAIN, p, y < giua ? a : b);
     });
+    const y0 = Math.round(bottom - cach) - hinh.length + 1;
     const x0 = Math.round(J.hipC.x) - Math.floor(hinh[0].length / 2);
-    dong(L, [PART.SKIRT], hinh, B, x0, Math.round(bottom - cach) - hinh.length + 1);
+    if (!thu) return dong(L, [PART.SKIRT], hinh, B, x0, y0);
+    const lat = (J.cheo ?? J.dir).endsWith("right");
+    const h = lat ? hinh.map((r) => [...r].reverse().join("")) : hinh;
+    dong(L, [PART.SKIRT], h, B, x0 + lui(L, h, x0, y0, lat ? 1 : -1), y0);
   };
+/** Con vật nhìn nghiêng (hình vẽ đầu quay TRÁI): hướng ngang và chéo thì lật cho đầu quay theo hướng đi; vạt hẹp thì lùi vào để không mất đầu. */
+export const hinhThu = (hinh, cach) => hinhVat(hinh, cach, 1, 2, true);
+/** Số cột phải lùi để đầu con vật (bốn cột ngoài phía `s`) nằm trong vạt áo, tối đa năm. */
+const lui = (L, h, x0, y0, s) => {
+  const mep = {};
+  qua(L, [PART.SKIRT], (x, y) => {
+    mep[y] = mep[y] === undefined ? x : s > 0 ? Math.max(mep[y], x) : Math.min(mep[y], x);
+  });
+  let n = 0;
+  h.forEach((r, j) => {
+    const i = s > 0 ? r.trimEnd().replace(/\.+$/, "").length - 1 : r.search(/[^.]/);
+    if (mep[y0 + j] === undefined || (s > 0 ? i < r.length - 4 : i > 3)) return;
+    n = Math.max(n, (x0 + i - mep[y0 + j]) * s);
+  });
+  return -s * Math.min(5, n);
+};
 
 export const OUTFITS_TP15 = {
   // đầu sư tử vàng, bờm nâu viền răng cưa, vòng sẫm tách bờm khỏi mặt (N: bờm tròn trơn cùng màu cổ tay trông như gấu)

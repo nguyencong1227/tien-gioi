@@ -3,7 +3,7 @@
 import { RAMP } from "./layers.mjs";
 import { dongNho } from "./trang-phuc-13.mjs";
 import { tranh } from "./trang-phuc-14.mjs";
-import { B, hinhVat } from "./trang-phuc-15.mjs";
+import { B, hinhThu, hinhVat } from "./trang-phuc-15.mjs";
 import { gan } from "./trang-phuc-17.mjs";
 import { du, vat, vatNu } from "./trang-phuc-2.mjs";
 
@@ -25,7 +25,7 @@ export const OUTFITS_TP24 = {
     hem: true,
     cuff: true,
     ...TAY,
-    ve: hinhVat(
+    ve: hinhThu(
       [
         ".sss.........",
         "sksS..s....s.",
