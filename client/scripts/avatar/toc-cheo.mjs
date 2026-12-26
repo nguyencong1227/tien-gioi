@@ -99,8 +99,8 @@ function phu(L, G, m, d0) {
     if (L.at(x, y) >= 0) L.put(x, y, G.ramp[i], G.tone[i], G.part[i], d0 + G.depth[i]);
 }
 
-/** Chiếu mọi mảng của `G` (vẽ kiểu nhìn thẳng / sau lưng) sang góc chéo, đặt lên `L`. `lop`: "truoc" | "sau" (sau gáy khi nhìn chéo trước) | "lung" (chéo sau). `giuBen` (`giu_ben` của kiểu): đồ một bên giữ nguyên bên như nhìn thẳng, không lật sang bên gần. */
-function chieu(L, G, T, R, lop, d0 = 0, ti = BOP_XA, giuBen = false) {
+/** Chiếu mọi mảng của `G` (vẽ kiểu nhìn thẳng / sau lưng) sang góc chéo, đặt lên `L`. `lop`: "truoc" | "sau" (sau gáy khi nhìn chéo trước) | "lung" (chéo sau). `giuBen` (`giu_ben` của kiểu): đồ một bên giữ nguyên bên như nhìn thẳng, không lật sang bên gần. `lienKhoi` (`lien_khoi`): khối dựng trên đầu xuống sát trán, không tách hàng dưới ra làm băng trán. */
+function chieu(L, G, T, R, lop, d0 = 0, ti = BOP_XA, giuBen = false, lienKhoi = false) {
   const truoc = lop !== "lung";
   const gan = truoc ? -1 : 1;
   let mang = tachMang(G);
@@ -110,7 +110,7 @@ function chieu(L, G, T, R, lop, d0 = 0, ti = BOP_XA, giuBen = false) {
     mang = mang.filter((m) => m.length > 2);
     quan(L, G, T, R, cham.flat(), truoc, d0);
   }
-  if (lop !== "sau") mang = mang.flatMap((m) => tachBang(G, T, R, m));
+  if (lop !== "sau" && !lienKhoi) mang = mang.flatMap((m) => tachBang(G, T, R, m));
   const O = mang.map((m) => {
     const X = m.map((p) => p[0]);
     const Y = m.map((p) => p[1]);
@@ -206,7 +206,7 @@ export function tocSauCheoMa(S, dir, ma = 1) {
   const goc = len ? "up" : "down";
   if (!D.troc) phuSau(G, T, R, goc, D, 0);
   D.sau?.(butToc(G, T, R, { bau, lon, lua }), goc, 0);
-  chieu(L, G, T, R, len ? "lung" : "sau", 0.05, D.bop_xa, D.giu_ben);
+  chieu(L, G, T, R, len ? "lung" : "sau", 0.05, D.bop_xa, D.giu_ben, D.lien_khoi);
   if (D.nhuom) nhuomDuoi(L, T, R, D.nhuom);
   return D.troc ? L : L.finish();
 }
@@ -262,7 +262,7 @@ export function tocTruocCheoMa(S, dir, ma = 1) {
   const G = new Layer(T.w, T.h);
   if (!D.troc) dinh(G, T, R, "down", D);
   D.truoc?.(butToc(G, T, R, { bau, lon, lua }), "down");
-  chieu(L, G, T, R, "truoc", 0.05, D.bop_xa, D.giu_ben);
+  chieu(L, G, T, R, "truoc", 0.05, D.bop_xa, D.giu_ben, D.lien_khoi);
   if (D.nhuom) nhuomDuoi(L, T, R, D.nhuom);
   return D.troc ? L : L.finish();
 }
