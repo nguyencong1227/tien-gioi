@@ -1148,9 +1148,9 @@ export function checkPacksBudget(opts = {}) {
       }
     }
 
-    // Mọi tệp trên đĩa phải có trong manifest
+    // Mọi tệp trên đĩa phải có trong manifest (trừ âm thanh dạng tệp: danh mục riêng `tep.json`, `danh-muc.test.ts` đối chiếu từng tệp)
     for (const [rel] of diskMap) {
-      if (!manifestMap.has(rel)) {
+      if (!manifestMap.has(rel) && !AUDIO_DIRS.includes(rel.split("/")[0])) {
         errors.push(`Tệp trên đĩa '${rel}' không được khai báo trong manifest.json!`);
       }
     }
@@ -1324,6 +1324,9 @@ export function checkPacksBudget(opts = {}) {
     errors,
   };
 }
+
+/** Thư mục âm thanh dưới `packs/`: nhạc, môi trường, tiếng ngắn. */
+export const AUDIO_DIRS = ["nhac", "moi-truong", "tieng"];
 
 /**
  * Ngân sách ÂM THANH (QUYET_DINH_M3 mục 111.6): nhạc / môi trường tải theo bản đồ nên trần tính trên MỖI tệp, tiếng ngắn (`tieng/`) tải chung một lượt nên trần tính trên TỔNG.

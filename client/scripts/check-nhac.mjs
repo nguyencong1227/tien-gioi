@@ -1,0 +1,219 @@
+/* global console, process */
+/**
+ * Kiểm HỆ THỐNG PHÁT NHẠC (QUYET_DINH_M3 mục 111) trong Chrome THẬT trên `client/dist`, máy chủ giả `?skills=mock`: đang tắt tiếng thì không tải tệp nào; bật tiếng thì tải ĐÚNG bản của chỗ đứng và
+ * `<audio>` chạy thật; có trùm thì sang nhạc giao chiến; kéo gần hết bài thì vòng lại; âm lượng nhạc 0 thì im; xuống nền thì dừng; trang `?nghe=1` phát được mọi bản.
+ * Chờ theo trạng thái, không ngưỡng thời gian. Cờ `--slow-frame <ms>`.
+ */
+import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import WebSocket from "ws";
+import { freePort } from "./free-port.mjs";
+import { launchChrome } from "./chrome-launch.mjs";
+import { waitUntilTrue } from "./chrome-wait.mjs";
+import { slowFrameMs, slowFrameSource } from "./slow-frame.mjs";
+
+const DIST = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../dist");
+const MIMES = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "application/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json",
+  ".png": "image/png",
+  ".webp": "image/webp",
+  ".svg": "image/svg+xml",
+  ".mp3": "audio/mpeg",
+  ".wav": "audio/wav",
+};
+
+let failures = 0;
+const check = (ok, name) => {
+  console.log(`${ok ? "  ✓" : "  ✗"} ${name}`);
+  if (!ok) failures++;
+};
+
+async function main() {
+  if (!fs.existsSync(path.join(DIST, "index.html")))
+    throw new Error("Chưa có client/dist: chạy `npm run build -w client` trước.");
+  const port = await freePort();
+  /** Đường dẫn âm thanh trang đã xin, theo thứ tự */
+  const asked = [];
+  const server = http.createServer((req, res) => {
+    const p = decodeURIComponent((req.url || "/").split("?")[0]);
+    const m = /^\/packs\/((?:nhac|moi-truong|tieng)\/.+)$/.exec(p);
+    if (m) asked.push(m[1]);
+    let file = path.join(DIST, p);
+    if (!file.startsWith(DIST) || !fs.existsSync(file) || fs.statSync(file).isDirectory())
+      file = path.join(DIST, "index.html");
+    res.writeHead(200, {
+      "Content-Type": MIMES[path.extname(file)] || "application/octet-stream",
+    });
+    fs.createReadStream(file).pipe(res);
+  });
+  await new Promise((r) => server.listen(port, "127.0.0.1", r));
+
+  let launched;
+  try {
+    launched = await launchChrome({
+      name: "nhac",
+      extraArgs: ["--autoplay-policy=no-user-gesture-required"],
+    });
+    const ws = new WebSocket(launched.page.webSocketDebuggerUrl);
+    await new Promise((res, rej) => {
+      ws.onopen = res;
+      ws.onerror = rej;
+    });
+    let nextId = 1;
+    let pageErrors = 0;
+    const pending = new Map();
+    ws.onmessage = (e) => {
+      const msg = JSON.parse(e.data);
+      if (msg.method === "Runtime.exceptionThrown") pageErrors++;
+      pending.get(msg.id)?.(msg);
+      pending.delete(msg.id);
+    };
+    const send = (method, params = {}) =>
+      new Promise((resolve) => {
+        const id = nextId++;
+        pending.set(id, resolve);
+        ws.send(JSON.stringify({ id, method, params }));
+      });
+    const evalJs = async (expression) => {
+      const r = await send("Runtime.evaluate", {
+        expression,
+        returnByValue: true,
+        awaitPromise: true,
+      });
+      if (r.result?.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails));
+      return r.result?.result?.value;
+    };
+    const until = async (expr, what) => {
+      let ok = true;
+      await waitUntilTrue(async () => Boolean(await evalJs(expr)), 20000, 60).catch(
+        () => (ok = false),
+      );
+      check(ok, what);
+    };
+    const key = async () => {
+      for (const type of ["keyDown", "keyUp"])
+        await send("Input.dispatchKeyEvent", {
+          type,
+          key: "Shift",
+          code: "ShiftLeft",
+          windowsVirtualKeyCode: 16,
+        });
+    };
+    /** Có `<audio>` đang chạy thật (vị trí nhích) */
+    const ADVANCING = `(() => { const n = window.__els.filter((e) => !e.paused && e.src.startsWith("blob:") && e.currentTime > 0.2); return n.length > 0; })()`;
+
+    await send("Runtime.enable");
+    await send("Page.enable");
+    await send("Page.addScriptToEvaluateOnNewDocument", {
+      source: `try {
+        localStorage.setItem("tg_newbie_guide_dismissed", "1");
+        if (!sessionStorage.getItem("daDat")) { sessionStorage.setItem("daDat", "1"); localStorage.setItem("tg_muted", "1"); }
+        window.__els = [];
+        const A = window.Audio;
+        window.Audio = function (...a) { const e = new A(...a); window.__els.push(e); return e; };
+      } catch (e) {}${slowFrameSource(slowFrameMs())}`,
+    });
+
+    console.log("\n=== Trong thế giới ===");
+    await send("Page.navigate", {
+      url: `http://127.0.0.1:${port}/?skills=mock&n=4&realm=4&debug=1`,
+    });
+    await until(
+      "window.__scene && window.__scene.me && window.__scene.me() && window.__sound",
+      "vào được cảnh",
+    );
+    await key();
+    await until("window.__sound.ctx && window.__sound.ctx.state === 'running'", "âm thanh đã mở");
+    // qua vài nhịp chọn nhạc mà vẫn không xin tệp nào
+    await evalJs(
+      "new Promise((r) => { const t0 = window.__sound.stepIdx, c0 = window.__sound.ctx.currentTime; const f = () => (window.__sound.ctx.currentTime - c0 > 1.2 ? r(1) : requestAnimationFrame(f)); f(); })",
+    );
+    check(asked.length === 0, `đang tắt tiếng: không tải tệp nào (${asked.length})`);
+
+    await evalJs("window.__sound.setMuted(false)");
+    const base = await evalJs(
+      "(() => { const s = window.__scene; return s.map.inTown(s.predX, s.predY) ? 'town' : 'wild'; })()",
+    );
+    const code = base === "town" ? "NH-01" : "NH-02";
+    await until(`window.__sound.playingCode() === ${JSON.stringify(code)}`, `phát ${code}`);
+    await until(ADVANCING, "`<audio>` chạy thật");
+    await waitUntilTrue(
+      async () => asked.filter((f) => f.startsWith("tieng/")).length >= 10,
+      20000,
+      60,
+    ).catch(() => {});
+    check(asked.filter((f) => f.startsWith("tieng/")).length === 10, "tải đủ 10 tiếng dạng tệp");
+    const tracks = asked.filter((f) => f.startsWith("nhac/"));
+    check(
+      tracks.length === 1 && tracks[0] === `nhac/vktt/${base}.mp3`,
+      `chỉ tải bản của chỗ đứng (${tracks})`,
+    );
+    await until("window.__sound.sample('win')", "phát được tiếng dạng tệp");
+
+    // vòng lặp: kéo tới gần hết bài, bàn kia phải phát từ đầu
+    await evalJs(
+      `(() => { const e = window.__els.find((x) => !x.paused && x.src.startsWith("blob:")); window.__old = e; e.currentTime = e.duration - 2; })()`,
+    );
+    await until(
+      `window.__els.some((e) => e !== window.__old && e.src === window.__old.src && !e.paused && e.currentTime > 0.2 && e.currentTime < 60)`,
+      "gần hết bài: bàn kia phát lại từ đầu",
+    );
+    await until("window.__old.paused", "bàn cũ dừng sau khi nối chéo");
+
+    // nối dây với cảnh: cờ trùm của cảnh -> nhạc giao chiến
+    await evalJs(
+      "(() => { const s = window.__scene; s.syncBossBar = () => {}; s.bossNear = true; })()",
+    );
+    await until("window.__sound.playingCode() === 'NH-04'", "có trùm: nhạc giao chiến");
+    await evalJs("window.__scene.bossNear = false");
+    await until(
+      `window.__sound.playingCode() === ${JSON.stringify(code)}`,
+      "hết trùm: về nhạc vùng",
+    );
+
+    await evalJs("window.__sound.setBgmVolume(0)");
+    await until("window.__sound.playingCode() === null", "âm lượng nhạc 0: im");
+    await evalJs("window.__sound.setBgmVolume(0.7)");
+    await until(`window.__sound.playingCode() === ${JSON.stringify(code)}`, "kéo lên: phát lại");
+    await evalJs("window.__sound.suspend()");
+    await until("window.__els.every((e) => e.paused)", "xuống nền: mọi `<audio>` dừng");
+    await evalJs("window.__sound.resume()");
+    await until(ADVANCING, "về tiền cảnh: phát tiếp");
+
+    console.log("\n=== Trang nghe thử ===");
+    await send("Page.navigate", { url: `http://127.0.0.1:${port}/?nghe=1` });
+    await until("document.querySelectorAll('#nghe-thu button').length > 30", "hiện danh sách");
+    await key();
+    await evalJs("(window.__seen = [], 1)");
+    for (const c of ["NH-01", "NH-02", "NH-03", "NH-04", "NH-05"]) {
+      await evalJs(
+        `[...document.querySelectorAll('#nghe-thu button')].find((b) => b.textContent.startsWith('${c}')).click()`,
+      );
+      // blob CHƯA từng thấy đang chạy: không nhầm với bản trước còn đang nhỏ dần
+      await until(
+        `(() => { const e = window.__els.find((x) => !x.paused && x.src.startsWith("blob:") && x.currentTime > 0.05 && !window.__seen.includes(x.src)); if (e) window.__seen.push(e.src); return !!e; })()`,
+        `${c} phát được`,
+      );
+    }
+    check(pageErrors === 0, `không có lỗi JS trên trang (${pageErrors})`);
+    ws.close();
+  } catch (err) {
+    console.error(err);
+    failures++;
+  } finally {
+    await launched?.close?.();
+    server.close();
+  }
+  console.log(failures === 0 ? "\nTẤT CẢ ĐẠT" : `\n${failures} LỖI`);
+  process.exit(failures === 0 ? 0 : 1);
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
