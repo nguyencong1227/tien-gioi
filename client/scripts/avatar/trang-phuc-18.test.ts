@@ -256,13 +256,16 @@ describe("mũ 58-60", () => {
         expect(cua(tui, "GRIP").length, `${d}: mũi`).toBeGreaterThanOrEqual(6);
       }
       if (d !== "right") expect(rongNhat(tui) - rongNhat(tui.filter((q) => q[1] === day(tui))), `${d}: tai`).toBeGreaterThanOrEqual(6); // prettier-ignore
-      // 59: kem màu ở trên, cốt bánh ở dưới, có hạt đường hai màu và lỗ sẫm gần đỉnh
+      // 59: kem màu ở trên, cốt bánh ở dưới, có hạt đường hai màu; lỗ sẫm to, kem bao cả phía trên lỗ
       const vong = mu(S, "59", d);
       const [kem, cot] = [cua(vong, "MAIN"), cua(vong, "SUB")];
       expect(tb(kem), d).toBeLessThan(tb(cot) - 1);
-      expect(Math.min(kem.length, cot.length), d).toBeGreaterThanOrEqual(26);
+      expect(kem.length, d).toBeGreaterThanOrEqual(26);
+      expect(cot.length, d).toBeGreaterThanOrEqual(12);
       for (const c of ["WHITE", "GOLD"]) expect(cua(vong, c).length, `${d}: hạt ${c}`).toBeGreaterThanOrEqual(4); // prettier-ignore
-      expect(kem.filter((q) => q[2] === dai("MAIN")[3] && q[1] <= cao(vong) + 3 && Math.abs(q[0] + 0.5 - T.ox) < 4).length, `${d}: lỗ`).toBeGreaterThanOrEqual(6); // prettier-ignore
+      const lo = kem.filter((q) => q[2] === dai("MAIN")[3] && Math.abs(q[0] + 0.5 - T.ox) < 7 && q[1] <= cao(vong) + 3); // prettier-ignore
+      expect(lo.length, `${d}: lỗ`).toBeGreaterThanOrEqual(12);
+      expect(cao(lo), `${d}: kem trên lỗ`).toBeGreaterThan(cao(kem));
       // 60: hai tai nhọn vượt đỉnh đầu; mặt nạ sẫm và mõm trắng ở phía trước, sọc ngang sau gáy
       const meo = mu(S, "60", d);
       const nho = meo
