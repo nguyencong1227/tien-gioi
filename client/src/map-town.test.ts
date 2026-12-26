@@ -104,7 +104,7 @@ describe("hình dạng trấn cho phần vẽ (mục 114)", () => {
     const log: string[] = [];
     const ghi =
       (ten: string) =>
-      (...a: number[]) =>
+      (...a: unknown[]) =>
         void log.push([ten, ...a].join(" "));
     const ctx = {
       beginPath: ghi("begin"),
