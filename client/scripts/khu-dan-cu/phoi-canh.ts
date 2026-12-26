@@ -39,7 +39,7 @@ const ve: Record<string, (K: any, p: any) => { s: Surface }> = {
   vuon: (_, p) => N.vuonThuoc(p.n, p.m),
   tran: () => N.tranHoThanh(),
   linh_thu: (_, p) => N.linhThu(p.lat),
-  san: (_, p) => N.sanGo(p.n, p.m),
+  san: (_, p) => N.sanGo(p.n, p.m, p),
 };
 
 export function phoiCanh(bc: BoCuc, veNen = true) {
@@ -155,9 +155,14 @@ export function phoiCanh(bc: BoCuc, veNen = true) {
         [1, w, w + 1].every((d) => o[y * w + x + d] === T.Rock && !daXong.has(y * w + x + d))
       ) {
         for (const d of [0, 1, w, w + 1]) daXong.add(y * w + x + d);
-        dat2(chon(daLon, x, y, 6), (x + 1) * TILE + lx * 0.6, (y + 2) * TILE + ly * 0.5);
+        // lệch nhiều và so le để bãi đá không thành hàng như gạch lát
+        dat2(chon(daLon, x, y, 6), (x + 1) * TILE + lx * 2, (y + 2) * TILE + ly * 1.8);
       } else if (t === T.Rock && daNho.length)
-        dat2(chon(daNho, x, y, 6), (x + 0.5) * TILE, (y + 1) * TILE);
+        dat2(
+          chon(bam(x, y, 9) < 0.45 ? co : daNho, x, y, 6),
+          (x + 0.5) * TILE + lx,
+          (y + 1) * TILE + ly,
+        );
       else if (
         (t === T.Grass || t === T.TallGrass) &&
         !chiem(x, y) &&
