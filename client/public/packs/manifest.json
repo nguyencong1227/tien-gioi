@@ -1351,11 +1351,11 @@
         },
         {
           "path": "map-uy_van/visual.json",
-          "bytes": 128308,
-          "sha256": "6d5b9e434855e6ee1c23eea0384638fe33c3023a5f2e1d9f40cd2430233c0eed"
+          "bytes": 127790,
+          "sha256": "ca51f89da28b399c29a555b9bb8d8c24b949df56686f936531943b677e3604f0"
         }
       ],
-      "bytes": 208195
+      "bytes": 207677
     }
   ]
 }

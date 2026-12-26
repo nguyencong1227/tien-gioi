@@ -18,4 +18,12 @@ export const KHU_DAN_CU_NPC: Readonly<
     cam_tu_guong: { x: 1120, y: 1754 },
     an_gia_ho_dan: { x: 1670, y: 1843 },
   },
+  uy_van: {
+    do_uy_uy_van: { x: 1933, y: 3411 },
+    dam_ba: { x: 1696, y: 3264 },
+    co_tan: { x: 1875, y: 3053 },
+    dao_co_do_tin: { x: 1744, y: 2720 },
+    phong_chu: { x: 2432, y: 3264 },
+    tho_ren_uy_van: { x: 1536, y: 3040 },
+  },
 };
