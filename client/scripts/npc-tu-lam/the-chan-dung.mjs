@@ -1,5 +1,6 @@
 // Thẻ CD-01..27 (chân dung hộp thoại NPC) ở trang duyệt. `node client/scripts/npc-tu-lam/the-chan-dung.mjs [thư mục tu-lam] [thư mục ảnh xem]`.
-// Hình CHỈ vào game sau khi người dùng tick: gói `atlas-chan_dung_xianxia` không bị đụng tới, ở đây chỉ chép ảnh đang dùng sang cột "đang dùng".
+// Bản vẽ bằng mã này KHÔNG dùng trong game: từ 26/12/2026 hộp thoại dùng chân dung FLUX (QUYET_DINH_M3 mục 109), gói Xianxia cũ đã gỡ.
+// Cột so sánh của bảy người đầu lấy ảnh Xianxia (CC0) đã lưu ở `docs/art/tu-lam/CD-xx/hien-tai.png`.
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
@@ -25,18 +26,17 @@ export function writeChanDung(dir, ds = TAT_CA) {
     fs.mkdirSync(path.join(dir, c.ma), { recursive: true });
     fs.writeFileSync(path.join(dir, c.ma, "T.png"), c.ve().toPNG());
     // từ lô hai: chưa có chân dung nào trong game: không có cột "đang dùng"
-    if (c.cu)
-      fs.copyFileSync(
-        repo(`client/public/packs/atlas-chan_dung_xianxia/${c.cu}.png`),
-        path.join(dir, c.ma, "hien-tai.png"),
-      );
+    if (c.cu) {
+      const [tu, den] = [repo(`docs/art/tu-lam/${c.ma}/hien-tai.png`), path.join(dir, c.ma, "hien-tai.png")]; // prettier-ignore
+      if (tu !== path.resolve(den)) fs.copyFileSync(tu, den);
+    }
     manifest.ma[c.ma] = {
       doi_tuong: `Chân dung hộp thoại: ${c.ten}`,
       nhom: "NPC",
       ...(c.cu && {
         hien_tai: {
           anh: `${c.ma}/hien-tai.png`,
-          chu_thich: "đang dùng ở hộp thoại (Xianxia Pixel Pack, CC0)",
+          chu_thich: "dùng ở hộp thoại tới 26/12/2026 (Xianxia Pixel Pack, CC0)",
         },
       }),
       phuong_an: [
