@@ -169,7 +169,7 @@ export const MU_TP16 = {
       if (ngang) {
         ["ww", "wk", "ww"].forEach((h, j) => [...h].forEach((q, i) => L.put(c + v + i, Y(-1.3) + j, ...B[q], 54, 6))); // prettier-ignore
         dongNho(nho, ["k", "k"], B, c + v - 4, Y(-1.5));
-      } else dongNho(nho, ["k......k", "k.wwww.k", "..wkkw..", "..wwww.."], B, c - 4, Y(-1.5));
+      } else dongNho(nho, ["k......k", "k..kk..k", "..wkkw..", "...ww..."], B, c - 4, Y(-1.5));
     },
   },
   // quả dứa khía ô chéo, chỏm lá dựng
