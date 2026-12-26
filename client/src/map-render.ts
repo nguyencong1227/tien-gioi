@@ -12,6 +12,7 @@
  * luôn >= `MIN_FONT_CSS_PX` điểm ảnh CSS thực, không bị co giãn mờ như canvas 120 / 384 cố định trước đây.
  */
 import { TILE } from "@tien-gioi/shared";
+import { zoneOutline } from "./map-town";
 import { terrainRGBA, type MapOverview, type Rgb } from "./map-overview";
 import { npcMarkerStyle } from "./npc-marker";
 
@@ -574,13 +575,29 @@ export function drawMapBase(
   if (ov.town) {
     const tx = v.ox + ov.town.x * v.scale;
     const ty = v.oy + ov.town.y * v.scale;
-    const tr = ov.town.r * v.scale;
+    let tr = ov.town.r * v.scale;
+    const { zone } = ov.town;
     ctx.fillStyle = "rgba(217, 74, 74, 0.2)";
-    circle(ctx, tx, ty, tr);
-    ctx.fill();
     ctx.strokeStyle = MAP_COLORS.town;
     ctx.lineWidth = (big ? 2 : 1.2) * u;
-    ctx.stroke();
+    if (zone) {
+      const k = TILE * v.scale;
+      // một đường dẫn chung nên chỗ các hình chồng nhau không bị tô đậm hai lần
+      ctx.beginPath();
+      for (const q of zone) ctx.rect(v.ox + q.x * k, v.oy + q.y * k, q.w * k, q.h * k);
+      ctx.fill();
+      ctx.beginPath();
+      for (const [x0, y0, x1, y1] of zoneOutline(zone)) {
+        ctx.moveTo(v.ox + x0 * k, v.oy + y0 * k);
+        ctx.lineTo(v.ox + x1 * k, v.oy + y1 * k);
+      }
+      ctx.stroke();
+      tr = ty - (v.oy + Math.min(...zone.map((q) => q.y)) * k); // tên nằm trên mép bắc
+    } else {
+      circle(ctx, tx, ty, tr);
+      ctx.fill();
+      ctx.stroke();
+    }
     if (big) label("town", ov.town.name, tx, ty - tr, 0, 90, MAP_COLORS.text);
   }
 

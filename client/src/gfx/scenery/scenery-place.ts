@@ -10,6 +10,7 @@
  * Vật không chặn tính bằng catalog đầy đủ rồi LỌC theo ưu tiên và làm THƯA bằng cùng giá trị băm (không gieo lại: vị trí vật còn lại không đổi).
  */
 import { DEFAULT_MAP_ID, NPCS, T, TILE } from "@tien-gioi/shared";
+import { townDist } from "../../map-town";
 import type { Tier } from "../quality";
 import { hash01, hashId } from "../map-decor";
 import {
@@ -559,9 +560,8 @@ function whereOk(
     d2 >= lo * lo * TILE * TILE && d2 <= hi * hi * TILE * TILE;
   switch (where) {
     case "quanh_tran": {
-      if (map.townPx.r <= 0) return false;
-      const r = map.townPx.r / TILE;
-      return between(cellDist2(x, y, map.townPx.x, map.townPx.y), r + 3, r + 10);
+      const d = townDist(map, (x + 0.5) * TILE, (y + 0.5) * TILE);
+      return d >= 3 * TILE && d <= 10 * TILE; // không có trấn thì d vô hạn
     }
     case "doc_duong":
       return (z & ZONE_ROAD) === 0 && roadAdjacent(zones, w, h, x, y);

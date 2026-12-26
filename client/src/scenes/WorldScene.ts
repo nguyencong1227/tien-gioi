@@ -426,6 +426,7 @@ import {
   type ActionId,
 } from "../keybinds";
 import { getMapOverview, mapGraph, type MapOverview } from "../map-overview";
+import { hasTown, huntPoint } from "../map-town";
 import { MapCameraControl, attachMapInput } from "../map-input";
 import {
   COMPACT_CANVAS_CSS_PX,
@@ -2568,7 +2569,8 @@ export class WorldScene extends Phaser.Scene {
     // 3. Dựng nhãn và vòng an toàn của trấn / trạm (nếu có trấn)
     for (const obj of this.townVisuals) obj.destroy();
     this.townVisuals = [];
-    if (this.map.townPx.r > 0) {
+    // Trấn có hình riêng (`town.zone`, mục 114): ranh giới là tường, cổng, bờ nước, không vẽ vòng tròn và tên trên đất (HUD đã hiện tên)
+    if (hasTown(this.map) && !this.map.def.town.zone) {
       // Tên trấn bằng tiếng Việt (không chữ Hán, QUYET_DINH_M3 mục 12); Lạc Hà Trấn lấy từ `MapDef.townName` như mọi bản đồ
       const townLabel = this.map.townName;
       const t1 = this.add
@@ -4846,11 +4848,6 @@ export class WorldScene extends Phaser.Scene {
     }
   }
 
-  /** Bán kính tính từ tâm trấn ứng với ngưỡng dangerAt(x, y) = minDanger */
-  private dangerRadiusPx(minDanger: number): number {
-    return this.map.dangerRadius(minDanger);
-  }
-
   /** Tìm con quái gần nhất cùng loại trong state.monsters; nếu chưa có thì chỉ ra vòng minDanger theo hướng đang đứng. */
   private monsterTargetPos(monsterKind: string): { x: number; y: number } | null {
     let bestPos: { x: number; y: number } | null = null;
@@ -4867,25 +4864,12 @@ export class WorldScene extends Phaser.Scene {
 
     const def = MONSTER_BY_ID[monsterKind];
     if (!def) return null;
-    const ringR = Math.max(this.map.townPx.r + 48, this.dangerRadiusPx(def.minDanger) + 32);
     const fromTownDist = Math.hypot(this.predX - this.map.townPx.x, this.predY - this.map.townPx.y);
     const dirAngle =
       fromTownDist > 16
         ? Math.atan2(this.predY - this.map.townPx.y, this.predX - this.map.townPx.x)
         : this.facing;
-    const pad = TILE * 2;
-    return {
-      x: Phaser.Math.Clamp(
-        this.map.townPx.x + Math.cos(dirAngle) * ringR,
-        pad,
-        this.map.worldW - pad,
-      ),
-      y: Phaser.Math.Clamp(
-        this.map.townPx.y + Math.sin(dirAngle) * ringR,
-        pad,
-        this.map.worldH - pad,
-      ),
-    };
+    return huntPoint(this.map, dirAngle, def.minDanger);
   }
 
   private resolveQuestTarget(questId: string): { x: number; y: number; hop?: NavHop } | null {
