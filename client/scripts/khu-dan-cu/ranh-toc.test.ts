@@ -78,14 +78,16 @@ describe.each(TOC as string[])("rào tộc %s (mục 114)", (k) => {
   });
 });
 
-it.each(["ran", "vuon"])(
-  "tường liền mặt %s: hai đoạn ghép cạnh nhau không gãy bậc ở chỗ nối",
-  (k) => {
-    const t: Hinh = raoTocNgang(k, 2);
+it.each([
+  ["ran", 1],
+  ["vuon", 2],
+])("tường liền mặt %s: hai đoạn ghép cạnh nhau không gãy bậc ở chỗ nối", (k, lech) => {
+  for (const n of [1, 2, 3]) {
+    const t: Hinh = raoTocNgang(k, n);
     const dinh = (x: number) => Array.from({ length: t.h }, (_, y) => t.dac(x, y)).indexOf(true);
-    expect(Math.abs(dinh(0) - dinh(t.w - 1))).toBeLessThanOrEqual(2);
-  },
-);
+    expect(Math.abs(dinh(0) - dinh(t.w - 1)), `${n} ô`).toBeLessThanOrEqual(lech as number);
+  }
+});
 
 it("năm tộc năm bộ hình khác nhau, vẽ lại ra đúng hình cũ", () => {
   for (const ve of [congToc, raoTocNgang, raoTocDoc]) {

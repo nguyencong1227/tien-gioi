@@ -1,4 +1,5 @@
 // Tờ xem rào, tường, cổng năm tộc yêu và cổng bài phường (mục 114): `node client/scripts/khu-dan-cu/xem-ranh-toc.mjs [đường dẫn ra]`.
+/* global process, URL */
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { composeFrame, LOOKS } from "../avatar/compose.mjs";

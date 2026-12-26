@@ -127,7 +127,7 @@ export function raoTocDoc(toc, n = 1) {
   if (toc === "ran") {
     hop(t, 2, 14, w - 3, y, (x, q) => (q > y - 3 ? DAT[0] : q > y - 8 && q < y - 5 ? (x % 8 < 4 ? RAN[2] : DAT[1]) : DAT[x < 5 ? 3 : x > w - 6 ? 1 : 2])); // prettier-ignore
     const ong = [];
-    const tam = (k) => cx + Math.sin((k / O) * 2 * Math.PI) * 2;
+    const tam = (k) => cx + Math.sin((k / O) * 2 * Math.PI) * 1.2;
     for (let k = 0; k < y - 26; k += 4) ong.push([tam(k), 8 + k, 5, tam(k + 4), 12 + k, 5]);
     t.khoi(ong, vay((x) => x > cx + 3, (x, q) => Math.abs((q % O) - 8) + Math.abs(x - cx + 1) * 1.4 < 3.4), { day: 4 }); // prettier-ignore
   } else if (toc === "vuon") {
