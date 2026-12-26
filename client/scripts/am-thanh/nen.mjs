@@ -80,6 +80,9 @@ const AI = {
   "NH-40": "town_trieu_khu",
   "NH-41": "town_u_hon_dien",
   "NH-42": "town_kiem_trach",
+  "NH-43": "town_thien_mon_ha",
+  "NH-44": "town_ho_lam_hai",
+  "NH-45": "town_ma_xa_hoang",
 };
 const NGUON_AI = path.join(REPO, "docs/audio/nguon");
 /** Ngưỡng nhận một bản AI: điểm chọn, tổng số giây tụt sâu */

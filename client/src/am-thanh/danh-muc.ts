@@ -40,7 +40,10 @@ export type MusicId =
   | "town_uy_van"
   | "town_trieu_khu"
   | "town_u_hon_dien"
-  | "town_kiem_trach";
+  | "town_kiem_trach"
+  | "town_thien_mon_ha"
+  | "town_ho_lam_hai"
+  | "town_ma_xa_hoang";
 export type SampleId = Exclude<FileId, MusicId>;
 
 export interface AudioFile {
@@ -98,6 +101,9 @@ export const MUSIC: Readonly<Record<MusicId, AudioFile>> = {
   town_trieu_khu: f("town_trieu_khu", "NH-40", 0.8),
   town_u_hon_dien: f("town_u_hon_dien", "NH-41", 0.8),
   town_kiem_trach: f("town_kiem_trach", "NH-42", 0.8),
+  town_thien_mon_ha: f("town_thien_mon_ha", "NH-43", 0.8),
+  town_ho_lam_hai: f("town_ho_lam_hai", "NH-44", 0.8),
+  town_ma_xa_hoang: f("town_ma_xa_hoang", "NH-45", 0.8),
 };
 
 export const SAMPLES: Readonly<Record<SampleId, AudioFile>> = {
