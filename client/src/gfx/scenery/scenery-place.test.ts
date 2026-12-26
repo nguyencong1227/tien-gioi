@@ -271,7 +271,9 @@ describe("vùng trống, trấn, hành lang đường chính", () => {
     // danh mục THẬT: có bia đá, đèn đá mọc trong trấn (danh mục mẫu không có loài nào như vậy)
     const tep = new URL("../../../public/packs/map-lac_ha/scenery.json", import.meta.url);
     const raw = JSON.parse(fs.readFileSync(fileURLToPath(tep), "utf8"));
-    const cat = sanitizeScenery(raw, "lac_ha", DEFAULT_SCENERY_LIMITS).catalog!;
+    const doc = sanitizeScenery(raw, "lac_ha", DEFAULT_SCENERY_LIMITS);
+    if (!doc.ok) throw new Error(doc.error);
+    const cat = doc.catalog;
     const { cx, cy } = m.def.town;
     const vung = { x: cx - 4, y: cy - 4, w: 8, h: 8 }; // trọn trong trấn tròn
     const tuong = { x: cx - 30, y: cy + 8, w: 60, h: 2 };
