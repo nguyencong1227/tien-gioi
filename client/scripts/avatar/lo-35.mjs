@@ -12,15 +12,14 @@ const { LIP, MAIN, SUB, GOLD, WHITE, GRIP } = RAMP;
 const SA_LAU = [
   "...ggggggggGGG...",
   "....GGGGGGGGG....",
-  "....wwwwwwwwW....",
-  "....wsssssssW....",
-  ".....wsssssW.....",
-  "......wssSW......",
-  ".......wsW.......",
-  "......wwsWW......",
-  ".....wwwsWWW.....",
-  "....wwsssssWW....",
-  "....wsssssSSW....",
+  "....wwwwwwwwv....",
+  "....wsssssssv....",
+  "......wssSv......",
+  ".......wsv.......",
+  "......wwsvv......",
+  ".....wwwsvvv.....",
+  "....wwsssssvv....",
+  "....wsssssSSv....",
   "...ggggggggGGG...",
   "....GGGGGGGGG....",
   "....hhhhhhhhh....",
@@ -36,8 +35,8 @@ const DAU_NGUA = [
   "..ggsssssSSswwww.",
   "..gggssssS..www..",
   "..ggsssssSS......",
-  "..ggsssssssS.....",
-  "..hhhhhhhhhhh....",
+  "..ggsssssssShhh..",
+  "..hhhhhhhhhhhhh..",
 ];
 // nhìn sau lưng: không thấy mắt (bút vẽ tự lật ngang)
 const DAU_NGUA_SAU = [
@@ -51,8 +50,8 @@ const DAU_NGUA_SAU = [
   "..ggsssssSSswwww.",
   "..gggssssS..www..",
   "..ggsssssSS......",
-  "..ggsssssssS.....",
-  "..hhhhhhhhhhh....",
+  "..ggsssssssShhh..",
+  "..hhhhhhhhhhhhh..",
 ];
 const SOC = [
   "..........ssss...",
@@ -65,8 +64,8 @@ const SOC = [
   "..ssggs...sssSS..",
   ".sswggwsssssSS...",
   ".ssswwsssssSS....",
-  "..ssssssssSS.....",
-  "..hhhhhhhhhhh....",
+  "..ssssssssSShhh..",
+  "..hhhhhhhhhhhhh..",
 ];
 // nhìn sau lưng: chỉ còn gáy, lưng và đuôi cuộn
 const SOC_SAU = [
@@ -85,29 +84,29 @@ const SOC_SAU = [
 ];
 const DAU_CUU = [
   "....www.ww.ww....",
-  "...wwwwwwwwwwW...",
-  "..wwwwwwwwwwwWW..",
-  "..wwwwsssswwwWW..",
+  "...wwwwwwwwwwv...",
+  "..wwwwwwwwwwwvv..",
+  "..wwwwsssswwwvv..",
   ".ssswssssssswSSS.",
   "..ssskssssskSSS..",
-  "..wwwssssssSwWW..",
-  "..wwwwskskSwwWW..",
-  "...wwwwsssSwwW...",
-  "....wwwwwwwWW....",
+  "..wwwssssssSwvv..",
+  "..wwwwskskSwwvv..",
+  "...wwwwsssSwwv...",
+  "....wwwwwwwvv....",
   "....hhhhhhhhh....",
 ];
 // nhìn sau lưng: cả khối lông xoăn, còn hai chót tai
 const DAU_CUU_SAU = [
   "....www.ww.ww....",
-  "...wwwwwwwwwwW...",
-  "..wwwwwwwwwwwWW..",
-  "..wwwwwwWwwwwWW..",
-  ".sswwWwwwwwWwwSS.",
-  "..swwwwwwwwwwWS..",
-  "..wwwwwWwwwwwWW..",
-  "..wwwwwwwwWwwWW..",
-  "...wwWwwwwwwwW...",
-  "....wwwwwwwWW....",
+  "...wwwwwwwwwwv...",
+  "..wwwwwwwwwwwvv..",
+  "..wwwwwwvwwwwvv..",
+  ".sswwvwwwwwvwwSS.",
+  "..swwwwwwwwwwvS..",
+  "..wwwwwvwwwwwvv..",
+  "..wwwwwwwwvwwvv..",
+  "...wwvwwwwwwwv...",
+  "....wwwwwwwvv....",
   "....hhhhhhhhh....",
 ];
 export const TOC_LO_35 = {
