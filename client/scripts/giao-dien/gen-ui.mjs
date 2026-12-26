@@ -24,8 +24,12 @@ export function ghiManifest(dir, moi) {
   const manifest = fs.existsSync(file)
     ? JSON.parse(fs.readFileSync(file, "utf-8"))
     : { phien_ban: 1, ma: {} };
-  for (const [ma, { ten, ...con }] of Object.entries(moi))
-    manifest.ma[ma] = { phuong_an: [{ chu: "T", ten, anh: `${ma}/T.png`, ...con }] };
+  for (const [ma, { ten, doi_tuong, nhom, ...con }] of Object.entries(moi))
+    // mã chưa có ở trang duyệt cần tên đối tượng và nhóm (README của `docs/art/tu-lam`)
+    manifest.ma[ma] = {
+      ...(doi_tuong && { doi_tuong, nhom }),
+      phuong_an: [{ chu: "T", ten, anh: `${ma}/T.png`, ...con }],
+    };
   manifest.ma = Object.fromEntries(
     Object.entries(manifest.ma).sort(([a], [b]) => (a < b ? -1 : 1)),
   );
@@ -47,7 +51,8 @@ export function ghiTuLam(dir) {
       chu_thich: u.chu_thich,
       co_goc: [khung[0].w, khung[0].h],
       so_khung: khung.length,
-      ngay: UI_NGAY,
+      ngay: u.ngay ?? UI_NGAY,
+      ...(u.doi_tuong && { doi_tuong: u.doi_tuong, nhom: u.nhom }),
     };
   }
   ghiManifest(dir, moi);
