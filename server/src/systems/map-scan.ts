@@ -6,7 +6,6 @@
 //   4. `bakeNewMapFile`: dựng tệp soạn `<id>.logic.json` (có `handEdited` + `monsterCap` rỗng) để `npm run map:build -w server -- <id>` sinh lớp hình.
 // Nguyên tắc: tệp sinh ra luôn chạy được ngay (`GameMap` dựng lại từ tệp giống ô / cổng / trấn với bản dựng trong bộ nhớ: test giữ).
 import {
-  BLOCKING,
   GameMap,
   T,
   TILE,
@@ -87,7 +86,7 @@ export function reachableFromTown(map: GameMap): Uint8Array {
     for (let i = 0; i < seen.length; i++) {
       const x = i % w;
       const y = (i - x) / w;
-      if (!BLOCKING.has(map.tiles[i]! as T) && walkReaches(map, (x + 0.5) * TILE, (y + 0.5) * TILE))
+      if (!map.tileBlocked(x, y) && walkReaches(map, (x + 0.5) * TILE, (y + 0.5) * TILE))
         seen[i] = 1;
     }
     return seen;
@@ -108,7 +107,7 @@ export function reachableFromTown(map: GameMap): Uint8Array {
       const ny = y + dy;
       if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
       const j = ny * w + nx;
-      if (seen[j] || BLOCKING.has(map.tiles[j]! as T)) continue;
+      if (seen[j] || map.tileBlocked(nx, ny)) continue;
       seen[j] = 1;
       stack.push(j);
     }
@@ -130,8 +129,9 @@ export function scanSeed(seed: number): SeedStats {
     else if (t === T.Sand) sand++;
     else if (t === T.Rock) rock++;
     else if (t === T.Tree) tree++;
-    if (!BLOCKING.has(t as T)) walkable++;
   }
+  for (let i = 0; i < n; i++)
+    if (!map.tileBlocked(i % map.def.w, Math.floor(i / map.def.w))) walkable++;
   const seen = reachableFromTown(map);
   let reached = 0;
   for (const s of seen) reached += s;
