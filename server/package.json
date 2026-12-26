@@ -147,6 +147,7 @@
     "e2e:sfx": "node ../client/scripts/check-sfx.mjs",
     "e2e:nhac": "node ../client/scripts/check-nhac.mjs",
     "e2e:lod": "node ../client/scripts/check-lod.mjs",
+    "e2e:khu-dan-cu": "node ../client/scripts/check-khu-dan-cu.mjs",
     "e2e:tween": "node ../client/scripts/check-tween.mjs",
     "e2e:sheet-swipe": "node ../client/scripts/check-sheet-swipe.mjs",
     "e2e:windup-fx": "node ../client/scripts/check-windup-fx.mjs",

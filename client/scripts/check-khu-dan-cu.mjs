@@ -139,7 +139,10 @@ async function main() {
     // rải cảnh quan xong thì bộ mờ che người được dựng lại một lần: đo trước lúc đó là đo nửa chừng
     const raiXong = () =>
       until(
-        'window.__scene.scenery?.state === "done" && !window.__scene.pendingGridTiles.length',
+        // máy một lõi chỉ được vài khung mỗi giây, mà mỗi khung rải một lát: chạy luôn 100 lát mỗi lần hỏi cho khỏi chờ quá hạn
+        `(() => { const s = window.__scene, xong = () => s.scenery?.state === "done" && !s.pendingGridTiles.length;
+          for (let i = 0; i < 100 && !xong(); i++) s.stepScenery();
+          return xong(); })()`,
         "rải cảnh quan",
       );
     const chup = async (ten) => {
