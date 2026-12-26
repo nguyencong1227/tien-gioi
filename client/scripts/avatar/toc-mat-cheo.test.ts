@@ -224,9 +224,9 @@ describe("mặt góc chéo", () => {
       return;
     }
     if (ma === 156) {
-      // dưa hấu: ruột đỏ phủ kín hàng môi, nên xét hạt sẫm: phần lớn hạt phải dời đúng một cột theo trục mặt
+      // dưa hấu: ruột đỏ phủ kín hàng môi, nên xét hạt sẫm: phần lớn hạt phải dời hai cột theo cột giữa mặt
       const hat = (P: Lop) => diem(P, (r) => r === RAMP.GRIP).map((q) => q.join());
-      const thang = new Set(diem(D, (r) => r === RAMP.GRIP).map(([u, v]) => `${u + 1},${v}`));
+      const thang = new Set(diem(D, (r) => r === RAMP.GRIP).map(([u, v]) => `${u + 2},${v}`));
       const cheo = hat(L);
       expect(cheo.length).toBeGreaterThanOrEqual(8);
       expect(cheo.filter((q) => thang.has(q)).length).toBeGreaterThanOrEqual(cheo.length * 0.8);
