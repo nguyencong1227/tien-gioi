@@ -52,9 +52,9 @@ const HUONG_DUONG_SAU = [
 ];
 const LEU = [
   ".......ggggg.....",
-  ".......gggG......",
-  ".......ggggg.....",
-  ".......g.........",
+  ".......gggggg....",
+  ".......gggggg....",
+  ".......ggggG.....",
   ".......sws.......",
   "......sswSS......",
   ".....sswkwSS.....",
@@ -67,9 +67,9 @@ const LEU = [
 // nhìn sau lưng: vách lều kín, không có cửa
 const LEU_SAU = [
   ".......ggggg.....",
-  ".......gggG......",
-  ".......ggggg.....",
-  ".......g.........",
+  ".......gggggg....",
+  ".......gggggg....",
+  ".......ggggG.....",
   ".......sws.......",
   "......sswSS......",
   ".....ssswSSS.....",
@@ -88,8 +88,8 @@ const BANH_KEP = [
   "...ggsggsgggGG...",
   "..GGGGGGsGGGGGG..",
   "...gggggggggGG...",
-  "..GGGGGGGGGGGGG..",
-  ".wwwwwwwwwwwwwww.",
+  "...GGGGGGGGGGG...",
+  "..wwwwwwwwwwwww..",
   "....hhhhhhhhh....",
 ];
 export const TOC_LO_33 = {
@@ -114,8 +114,8 @@ export const MAT_LO_33 = {
     them(c) {
       const g = (Math.min(...c.giua) + Math.max(...c.giua) + 1) / 2;
       phu(c, -4, c.my + 4, (x, v) => {
-        const vong = Math.floor(Math.hypot(x + 0.5 - g, v - c.my + 1) / 1.9);
-        const do_ = !satMat(c, x, v) && vong % 2 === 0;
+        const r = Math.hypot(x + 0.5 - g, v - c.my + 1);
+        const do_ = !satMat(c, x, v) && (r < 1 || (r > 2.8 && r < 4.4));
         c.cham(x, v, do_ ? LIP : WHITE, do_ ? 1 : 0);
       });
     },
@@ -123,17 +123,17 @@ export const MAT_LO_33 = {
   148: {
     ten: "liệt diễm diện",
     ...KIN,
-    // mặt nạ lửa: nền trắng, ba lưỡi lửa đỏ lõi vàng bốc từ cằm lên
+    // mặt nạ lửa: nền đỏ trán sẫm, lưỡi lửa vàng nhọn bốc từ cằm lên hai má
     them(c) {
       const a = Math.min(...c.giua);
       const b = c.ngang ? a : a + 1;
       phu(c, -4, c.my + 4, (x, v) => {
-        // lưỡi giữa cao tới sống mũi, hai lưỡi bên cao tới dưới mắt
+        // chân lửa ở cằm, lưỡi giữa thấp, hai lưỡi bên nhọn cao tới dưới mắt
         const xa = Math.max(a - x, x - b, 0);
-        const cao = xa < 3 ? xa * 2 : c.day + 1 + Math.abs(xa - 4) * 2;
-        if (v < cao || satMat(c, x, v)) c.cham(x, v, WHITE, 0);
-        else if (v > cao + 2) c.cham(x, v, GOLD, 0);
-        else c.cham(x, v, LIP, 1);
+        const cao = c.my + 1 - ([1, 0, 1, 3, 2][xa] ?? 0);
+        if (satMat(c, x, v)) c.cham(x, v, WHITE, 0);
+        else if (v < cao) c.cham(x, v, LIP, v < -1 ? 2 : 1);
+        else c.cham(x, v, GOLD, v > c.my ? 0 : 1);
       });
     },
   },
@@ -215,28 +215,28 @@ export const PHU_KIEN_33 = {
     id: "acc_ca_sau_con",
     ve: conBenChan(
       [
-        "......kk......",
-        ".....kwmkkkkk.",
-        "..s.skmmmmmmmk",
-        "k.mmmmmmkwkwk.",
-        "kmmmmmmmksssk.",
-        "kmmmmmmmkwkwk.",
-        ".kmmmmmmmmmmmk",
-        "..kwwwwwwkkkk.",
-        "..kmkkkkmk....",
-        "..kkk..kkk....",
+        "...............",
+        "......kkk.kkkkk",
+        ".s.s.skwkkmmmmk",
+        "s.s.s.mmmmmkwkw",
+        "kmmmmmmmkwkwk..",
+        "kkmmmmmmssssss.",
+        ".kkmmmmmmkwkwk.",
+        "..kwwwwwmmmmmmk",
+        "..kmkkkkmkkkkk.",
+        "..kkk..kkk.....",
       ],
       [
-        "..............",
-        "......kk......",
-        ".....kwmkkkkk.",
-        "k.s.skmmmmmmmk",
-        "kkmmmmmmkwkwkk",
-        "kmmmmmmmmmmmmk",
-        ".kmmmmmmmkkkk.",
-        "..kwwwwwwk....",
-        "...kmkkkmk....",
-        "...kkk.kkk....",
+        "...............",
+        "...............",
+        "......kkk......",
+        ".s.s.skwkkkkkkk",
+        "s.s.s.mmmmmmmmk",
+        "kmmmmmmmkwkwkwk",
+        "kkmmmmmmmmmmmmk",
+        ".kwwwwwwkkkkkk.",
+        "...kmkkkmk.....",
+        "...kkk.kkk.....",
       ],
     ),
   },
@@ -317,7 +317,7 @@ export const PHU_KIEN_33 = {
 };
 export const PHU_KIEN_33_MAU = {
   131: [0xb87848, 0x5c3c30],
-  132: [0x58a850, 0xe07848],
+  132: [0x2f7a4a, 0xf08a48],
   133: [0xf0a848, 0xd83c3c],
   134: [0xe03c34, 0xb8dcf0],
 };
@@ -332,13 +332,14 @@ export const KIEM_LO_33 = {
     id: "ws_mui_ten",
     ...DO,
     hinh({ t, s, dai }) {
-      const u = t / dai;
-      if (t < 0 || u > 1) return null;
+      // ngắn hơn mẫu, đầu thép dài hơn nửa thân để đâm / bổ sát mép ô vẫn còn đầu
+      const D = dai - 4.2;
+      if (t < 0 || t > D) return null;
       const a = Math.abs(s);
-      const dau = dai * 0.66;
-      if (t > dau) return a < 0.8 + ((dai - t) / (dai - dau)) * 4 ? [WHITE, s < 0 ? 0 : 2] : null;
+      const dau = D * 0.42;
+      if (t > dau) return a < 0.8 + ((D - t) / (D - dau)) * 4.6 ? [WHITE, s < 0 ? 0 : 2] : null;
       const q = t + a * 0.9;
-      if (a > 1.1 && a < 4 && q > dai * 0.12 && q < dai * 0.44) return [SUB, s < 0 ? 0 : 1];
+      if (a > 1.1 && a < 4 && q > D * 0.1 && q < D * 0.4) return [SUB, s < 0 ? 0 : 1];
       return a < 1.2 ? [MAIN, s < 0 ? 0 : 2] : null;
     },
   },

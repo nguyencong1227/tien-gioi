@@ -199,11 +199,20 @@ describe("mặt góc chéo", () => {
       expect(soc.filter((u) => u > R * 0.2).length).toBeGreaterThan(5);
       return;
     }
+    if (ma === 147) {
+      // bia bắn: hàng môi có cả vòng ngoài ở má gần, nên xét đoạn vòng đỏ trên trán lệch về phía quay
+      const vong = diem(L, (r, _u, v) => r === RAMP.LIP && v < 0);
+      expect(vong.length).toBeGreaterThan(2);
+      expect(tb(vong, 0)).toBeGreaterThan(0.4);
+      return;
+    }
     if (ma === 148) {
-      // mặt nạ lửa: hàng môi là chân các lưỡi lửa, xét lõi vàng ở cằm nằm lệch về phía quay
-      const loi = diem(L, (r) => r === RAMP.GOLD);
-      expect(loi.length).toBeGreaterThanOrEqual(4);
-      expect(tb(loi, 0)).toBeGreaterThan(0.4);
+      // mặt nạ lửa: chân lửa phủ kín hàng môi, xét lưỡi lửa ở má gần cao hơn hẳn phía xa, chân lửa vẫn sang bên xa
+      const lua = diem(L, (r) => r === RAMP.GOLD);
+      const [gan, xa] = [lua.filter((q) => q[0] < 0), lua.filter((q) => q[0] > 0)];
+      const dinh = (p: typeof lua) => Math.min(...p.map((q) => q[1]));
+      expect(xa.length).toBeGreaterThan(2);
+      expect(dinh(gan)).toBeLessThan(dinh(xa) - 1);
       return;
     }
     if (ma !== 65 && moi.length && moi.length < 5) expect(tb(moi, 0)).toBeGreaterThan(0.4);
