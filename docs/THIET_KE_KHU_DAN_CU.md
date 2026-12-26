@@ -37,7 +37,7 @@
 
 - Nhà, cổng xếp lớp theo chân. Người của mình đứng sau mái hoặc sau cổng thì hình đó mờ đi.
 - Tờ hình riêng từng nơi, nạp theo bản đồ như kỳ cảnh. Khác kỳ cảnh ở một điểm: nhà và tường chặn đường nên **bậc máy Thấp cũng phải vẽ**.
-- Bộ nhớ hình (`dong-to.ts`, hình giống nhau chỉ giữ một bản): Lạc Hà 0,58 MB, Uy Vân 1,01 MB, trần 1,2 MB mỗi nơi (test canh). Bậc Thấp đo 26/12 ở ca nặng nhất là 41,2 / 48 MB nên còn chỗ. Chưa đo khung hình trên điện thoại.
+- Bộ nhớ hình (`dong-to.ts`, hình giống nhau chỉ giữ một bản): Lạc Hà 0,58 MB, Uy Vân 1,01 MB, trần 1,2 MB mỗi nơi (test canh). Bậc Thấp đo 26/12 ở ca nặng nhất là 42,1 / 48 MB nên còn chỗ. Chưa đo khung hình trên điện thoại.
 - Có sẵn, chỉ cần nối: làm mờ vật cao từ 3 ô khi che người (`gfx/scenery/occlusion.ts`), dời người chơi kẹt trong tường khi đăng nhập (`nearestFreeSpot`, `server/src/systems/movement.ts`).
 - Đồ KC-07 và KC-17 dùng lại phần lớn trong bố cục mới. Kỳ cảnh KC-05 ở phía bắc, không đụng.
 

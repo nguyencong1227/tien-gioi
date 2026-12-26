@@ -159,9 +159,9 @@ export const LAC_HA: BoCuc = {
     nha("Tiệm phục sức", 35, 54, 4, { dau: "vai", den: true, hat: 1 }),
     nha("Lò rèn", 40, 54, 4, { dau: "bua", hat: 9 }),
     // bến hồ
-    vat("Đình nghe đàn", "dinh", [52, 54, 4, 3], {}, [
-      [52, 54, 1, 1],
-      [55, 54, 1, 1],
+    vat("Đình nghe đàn", "dinh", [53, 54, 4, 3], {}, [
+      [53, 54, 1, 1],
+      [56, 54, 1, 1],
     ]),
     { ten: "Cầu đá", v: "cau", o: [57, 46, 3, 4], p: { n: 3, sau: 4 }, dat: true },
     { ten: "Cầu gỗ", v: "cau", o: [57, 37, 3, 3], p: { n: 3, sau: 3, go: true }, dat: true },

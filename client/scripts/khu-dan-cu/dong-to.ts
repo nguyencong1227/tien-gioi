@@ -8,7 +8,7 @@ import type { BoCuc } from "./bo-cuc";
 import * as N from "./nha.mjs";
 import { ve } from "./phoi-canh";
 
-/** Trần bộ nhớ hình một khu, MB: bậc Thấp còn dư 6,8 / 48 MB (đo 26/12), chừa phần lớn cho việc khác. */
+/** Trần bộ nhớ hình một khu, MB: bậc Thấp còn dư 5,9 / 48 MB (đo 26/12), chừa phần lớn cho việc khác. */
 export const TRAN_MB = 1.2;
 const DIEM_MB = (1024 * 1024) / 4;
 
