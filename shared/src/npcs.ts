@@ -339,6 +339,25 @@ export const NPCS: NpcDef[] = [
     ],
     color: 0x3a6a7a,
   },
+  // Sứ giả Thanh Vân Kiếm Tông (Đại Ung, điểm đến tông môn mục 83 #3132): đệ tử Thanh Vân được đại tông sai tới Hàn Vân trạm xem biên sự.
+  // Đại Ung (nhà Thanh Vân) CHƯA dựng bản đồ → mượn trạm bắc như sứ giả Huyền Vũ `uy_tri_han`; hợp cảnh giới thưởng Nguyên Anh (việc phụ `tv_kiem_han_van`).
+  // Nguồn thoại: viết lại `docs/SO_LORE_DOT_4.md` mục 2 (kiếm để dùng không để treo; hệ kim chính đạo; hòa ước chỉ là giấy nếu không có người cầm kiếm) — KHÔNG chữ Hán, KHÔNG tên riêng truyện/game khác.
+  // Sứ giả + việc phụ là MỘT đơn vị (dòng 3 hứa thưởng) — dựng cùng lúc với `tv_kiem_han_van`. Đứng NW tâm trạm (1975, 3585): trong trấn r160, cách 4 NPC hiện >64px (data-integrity giữ).
+  {
+    id: "to_kiem_thanh",
+    mapId: HAN_VAN_ID,
+    name: "Tô Kiếm Thanh",
+    title: "Sứ giả Thanh Vân",
+    x: 1975,
+    y: 3585,
+    dialog: [
+      "Ta Tô Kiếm Thanh, sứ giả Thanh Vân Kiếm Tông. Đại tông sai ta tới Hàn Vân xem biên sự — kiếm của chúng ta là để dùng, không phải để treo, nên ta tìm kẻ dám ra tay.",
+      "Thanh Vân Kiếm Tông ở giữa trung nguyên, hệ kim, chính đạo, kiếm khí rạch mây làm đôi. Hòa ước với các môn phái chỉ là giấy nếu không có người cầm kiếm đằng sau.",
+      "Biên ải ngoài kia quy phục trạm, xương dày máu bền. Hạ vài con, mang cốt về trạm, ta nhìn được tay kiếm của ngươi — làm tròn thì có thưởng.",
+      "Đại sư huynh thường nói: kiếm giỏi chưa gì, biết dùng kiếm đúng chỗ mới là giỏi. Ngươi lập uy ở đây, ta sẽ dẫn ngươi gặp bậc cao hơn tông.",
+    ],
+    color: 0x7a8ab0,
+  },
   // Tuyết Đao Quan (Lang Hoang, D1 #1466 lát A2): thợ rèn bộ V. Tâm trạm (2048, 3136), r 160 px; đứng bên phải tâm (+130, +30) như thợ rèn Lạc Hà (ô đi lại được, trong trạm: `data-integrity.test.ts` giữ).
   // Nhân vật GỐC Tiên Giới (`docs/KICH_BAN_CHUONG_5_6.md` mục 3.1); đã có tranh RIÊNG (mũ lông trắng, búa nhỏ + kìm kẹp sắt nung; #1465, rà soát #1806).
   {

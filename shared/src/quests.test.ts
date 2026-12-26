@@ -221,6 +221,7 @@ describe("nội dung nhiệm vụ (#19)", () => {
         "huyen_vu_tu_luyen_lap_uy",
         "huyen_vu_ve_tram_bang_nguyen",
         "hx_tay_ue_xa_mieu", // Việc phụ sứ giả Kim Cương Tự #2036 lô ii: Huệ Nghiêm (Ma Xà Hoang); việc phụ thứ hai để lô sau (#2820)
+        "tv_kiem_han_van", // Việc phụ sứ giả Thanh Vân Kiếm Tông #3132: Tô Kiếm Thanh (Hàn Vân); điểm đến tông môn nguồn
         "kt_kiem_lanh_giua_dam",
         "kt_linh_tuan_khong_nghi",
         "kt_quan_dem_thieu",
@@ -338,6 +339,7 @@ describe("nội dung nhiệm vụ (#19)", () => {
       "tmh_khach_ao_xam",
       "tmh_ngon_den_hao_quang",
       "tranh_cuong_da_ho",
+      "tv_kiem_han_van",
       "uv_chuong_thu_hon",
       "uv_dan_huyet_te",
     ]);
