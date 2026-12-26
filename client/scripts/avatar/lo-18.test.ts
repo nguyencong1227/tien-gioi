@@ -216,7 +216,9 @@ describe("kiểu tóc 89-92", () => {
       expect(mo.length).toBeGreaterThanOrEqual(3);
       expect(Math.max(...mo.map((q) => q[0]))).toBeLessThan(Math.min(...dau.map((q) => q[0])) + 2);
       expect(be(minh, cao(minh) + 7)).toBeGreaterThan(be(minh, cao(minh) + 4));
-      expect(cao(cua(nga, "SUB"))).toBeGreaterThan(cao(minh) + 7);
+      const nuoc = cua(nga, "SUB");
+      expect(nuoc.length).toBeGreaterThanOrEqual(12);
+      expect(cao(nuoc)).toBeGreaterThan(cao(minh) + 7);
       // 92: nơ hai cánh trên cùng, chuông vàng loe dần xuống, quả lắc sẫm dưới miệng chuông
       const linh = lay(92);
       const [no, chuong] = [cua(linh, "SUB"), cua(linh, "GOLD")];
