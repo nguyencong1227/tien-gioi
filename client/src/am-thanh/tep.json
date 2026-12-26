@@ -9,11 +9,6 @@
     "v": "8135f7186839",
     "dur": 200
   },
-  "night": {
-    "path": "moi-truong/vktt/night.mp3",
-    "v": "c2f16c6abbed",
-    "dur": 22.94
-  },
   "breakthrough": {
     "path": "tieng/vktt/breakthrough.mp3",
     "v": "526bbb03a03c",
@@ -183,5 +178,10 @@
     "path": "nhac/ai/dungeon.mp3",
     "v": "36386038fb32",
     "dur": 78.79
+  },
+  "tribulation": {
+    "path": "nhac/ai/tribulation.mp3",
+    "v": "07f0ccc7feae",
+    "dur": 64.09
   }
 }

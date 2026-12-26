@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getMap } from "@tien-gioi/shared";
 import { MUSIC } from "./danh-muc";
-import { pickAmbience, pickMusic, type AudioScene } from "./chon-nhac";
+import { pickMusic, type AudioScene } from "./chon-nhac";
 import { MAX_VOICES, MINOR_VOICES, VoiceCap, distanceVolume } from "./chong-don";
 
 const S: AudioScene = {
@@ -30,6 +30,8 @@ describe("chọn nhạc", () => {
     ["trùm giai đoạn cuối", { boss: true, bossLate: true }, "boss_late"],
     ["Hoàng Tuyền che mọi thứ", { limbo: true, boss: true }, "limbo"],
     ["bảng tông môn", { sect: true, inTown: true }, "sect"],
+    ["đột phá", { tribulation: true, inTown: true, sect: true }, "tribulation"],
+    ["đột phá lúc có trùm", { tribulation: true, boss: true }, "boss"],
     ["vùng ẩn", { kind: "hidden" }, "sect"],
   ])("%s", (_n, s, want) => expect(pickMusic({ ...S, ...s })).toBe(want));
 
@@ -43,15 +45,7 @@ describe("chọn nhạc", () => {
   it("vừa hết trận thì còn giữ nhạc giao chiến, trừ khi đã xuống Hoàng Tuyền", () => {
     expect(pickMusic(S, "boss")).toBe("boss");
     expect(pickMusic({ ...S, limbo: true }, "boss")).toBe("limbo");
-  });
-
-  it("tiếng đêm: chỉ ngoài trấn, bản đồ khai báo phải có thật", () => {
-    for (const mapId of ["am_suong", "u_hon_dien", "ho_lam_hai", "ma_xa_hoang", "u_hung_linh"]) {
-      expect(getMap(mapId), mapId).toBeDefined();
-      expect(pickAmbience({ ...S, mapId })).toBe("night");
-      expect(pickAmbience({ ...S, mapId, inTown: true })).toBeNull();
-    }
-    expect(pickAmbience(S)).toBeNull();
+    expect(pickMusic({ ...S, tribulation: true }, "boss")).toBe("tribulation");
   });
 });
 

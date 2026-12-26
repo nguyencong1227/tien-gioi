@@ -39421,6 +39421,141 @@
           "ngay": "2026-12-26"
         }
       ]
+    },
+    "YP-115": {
+      "doi_tuong": "Y phục: Tuấn mã bào (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-115/T.png",
+          "chu_thich": "đầu tuấn mã nhìn nghiêng kiểu quân cờ, bờm sẫm, đế vàng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-116": {
+      "doi_tuong": "Y phục: Du tán quần (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-116/T.png",
+          "chu_thich": "ô giấy dầu xoè, múi trắng xen màu, cán vàng cong. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-117": {
+      "doi_tuong": "Y phục: Miên dương bào (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-117/T.png",
+          "chu_thich": "cừu bông trắng, mặt và chân sẫm, đeo lục lạc vàng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-118": {
+      "doi_tuong": "Y phục: Lạp chúc bào (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-118/T.png",
+          "chu_thich": "ngọn nến cháy trên đĩa vàng có quai. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-79": {
+      "doi_tuong": "Mũ: Mũ voi con (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-79/T.png",
+          "chu_thich": "voi con: hai tai lớn lòng hồng, vòi buông, ngà trắng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-80": {
+      "doi_tuong": "Mũ: Mũ sứa biển (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-80/T.png",
+          "chu_thich": "sứa biển: chuông tròn đốm trắng, viền lượn, tua rủ hai bên. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-81": {
+      "doi_tuong": "Mũ: Mũ sư tử con (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-81/T.png",
+          "chu_thich": "sư tử con: bờm nâu xù quanh mặt vàng, mũi sẫm. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "AC-51": {
+      "doi_tuong": "Áo choàng: Hồ diện phi phong (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-51/T.png",
+          "chu_thich": "mặt cáo lớn: tai nhọn, má trắng, mũi đen. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "AC-52": {
+      "doi_tuong": "Áo choàng: Sa ngư phi phong (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-52/T.png",
+          "chu_thich": "cá mập há miệng, hai hàm răng trắng nhọn. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
     }
   }
 }

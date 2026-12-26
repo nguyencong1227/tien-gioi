@@ -81,8 +81,11 @@ const METAL = [
   [3.39, 0.15, 3],
 ] as const;
 
-/** Trộn MỘT lớp vào `buf`. */
-function mix(buf: Float32Array, l: Layer, seed: number) {
+/** Số mẫu tính trong một bước: một lớp dài tính liền một mạch mất tới 25 ms trên máy bàn, điện thoại thì khựng thấy rõ. */
+export const CHUNK = 1024;
+
+/** Trộn MỘT lớp vào `buf`, nghỉ sau mỗi `CHUNK` mẫu. */
+function* mix(buf: Float32Array, l: Layer, seed: number): Generator<undefined, void> {
   const start = Math.floor(l.at * RATE);
   const n = Math.min(buf.length - start, Math.floor(l.dur * RATE));
   if (n <= 0) return;
@@ -209,11 +212,12 @@ function mix(buf: Float32Array, l: Layer, seed: number) {
     if (i > n - release) env *= (n - i) / release;
     buf[start + i]! += v * env * l.vol;
     f *= slide;
+    if (i % CHUNK === CHUNK - 1) yield undefined;
   }
 }
 
-/** Vang: bốn đường trễ hồi tiếp + hai đường tán; `wet` 0..1. */
-function reverb(buf: Float32Array, wet: number) {
+/** Vang: bốn đường trễ hồi tiếp + hai đường tán; `wet` 0..1. Nghỉ sau mỗi đường. */
+function* reverb(buf: Float32Array, wet: number): Generator<undefined, void> {
   if (wet <= 0) return;
   const out = new Float32Array(buf.length);
   for (const ms of [29.7, 37.1, 41.1, 43.7]) {
@@ -226,6 +230,7 @@ function reverb(buf: Float32Array, wet: number) {
       out[i]! += y * 0.25;
       if (++j === line.length) j = 0;
     }
+    yield undefined;
   }
   for (const ms of [5, 1.7]) {
     const line = new Float32Array(Math.floor((ms / 1000) * RATE));
@@ -236,6 +241,7 @@ function reverb(buf: Float32Array, wet: number) {
       out[i] = y - 0.6 * x;
       if (++j === line.length) j = 0;
     }
+    yield undefined;
   }
   for (let i = 0; i < buf.length; i++) buf[i]! += out[i]! * wet;
 }
@@ -253,7 +259,7 @@ export const grandeur = (realm: number) => {
 export const PEAK = 0.8;
 
 /**
- * Dựng từng bước: mỗi lần `next()` trộn một lớp (vài ms), để điện thoại không khựng khung hình khi dựng tiếng dài; bước cuối trả mảng mẫu.
+ * Dựng từng bước: mỗi lần `next()` tính không quá `CHUNK` mẫu của một lớp hoặc một lượt vang, để điện thoại không khựng khung hình khi dựng tiếng dài; bước cuối trả mảng mẫu.
  * Bỏ rung dưới 35 Hz và lệch DC, chuẩn độ to theo cảnh giới, nén mềm để đỉnh không quá `PEAK`.
  */
 export function* renderSteps(src: string, realm: number): Generator<undefined, Float32Array> {
@@ -262,11 +268,10 @@ export function* renderSteps(src: string, realm: number): Generator<undefined, F
   const len = Math.max(...layers.map((l) => l.at + l.dur)) + g.tail;
   const buf = new Float32Array(Math.ceil(len * RATE));
   for (const [i, l] of layers.entries()) {
-    mix(buf, l, 7919 * (i + 1) + Math.round(l.f0));
+    yield* mix(buf, l, 7919 * (i + 1) + Math.round(l.f0));
     yield undefined;
   }
-  reverb(buf, g.wet);
-  yield undefined;
+  yield* reverb(buf, g.wet);
   const a = Math.exp((-TAU * 35) / RATE);
   let px = 0;
   let py = 0;
@@ -278,6 +283,7 @@ export function* renderSteps(src: string, realm: number): Generator<undefined, F
     buf[i] = py;
     sum += py * py;
   }
+  yield undefined;
   // độ to tính trên đoạn có tiếng (bỏ đuôi vang), kẻo tiếng dài bị đẩy to lên
   const rms = Math.sqrt(sum / Math.max(1, buf.length - g.tail * RATE));
   const k = g.rms / Math.max(1e-6, rms) / PEAK;

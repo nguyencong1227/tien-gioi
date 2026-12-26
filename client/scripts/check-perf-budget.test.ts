@@ -664,13 +664,13 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
     const ref = new RegExp(
       `assets/ai\\b|login_bg|\\bMAP_CARD(_DIR|S)\\b|\\bmapCardUrl\\b|${cards.join("|")}`,
     );
-    // chỉ hai tệp DOM được nhắc tới: `map-card.ts` (bảng ảnh) và `ui.ts` (gắn vào <img>); không tệp nào trong scenes/ hay gfx/
+    // chỉ hai tệp DOM được nhắc tới: `map-card.ts` (bảng ảnh) và `art-image.ts` (gắn vào <img>); không tệp nào trong scenes/ hay gfx/
     const users = src
       .filter((f) => ref.test(fs.readFileSync(f, "utf8").replace(/^\s*(\*|\/\/|\/\*).*$/gm, "")))
       .map((f) => path.relative(path.join(root, "src"), f))
       .sort();
-    expect(users.filter((f) => !["map-card.ts", "ui.ts"].includes(f))).toEqual([]);
-    for (const f of ["map-card.ts", "ui.ts"])
+    expect(users.filter((f) => !["map-card.ts", "art-image.ts"].includes(f))).toEqual([]);
+    for (const f of ["map-card.ts", "art-image.ts", "ui.ts"])
       expect(fs.readFileSync(path.join(root, "src", f), "utf8")).not.toMatch(
         /load\.(image|spritesheet|atlas)|textures\.add/,
       );

@@ -165,6 +165,11 @@ Thay lô 12 ảnh SDXL dự kiến trước đây (chưa sinh ảnh nào) và b�
 | `npc_tho_ren_uy_van` | `tho_ren_uy_van` (Mặc Lão Thiết) | CD-26 |
 | `npc_tho_ren_ben_vong_xuyen` | `tho_ren_ben_vong_xuyen` (Hải Lão Thiết) | CD-27 |
 
+## 5d. LÔ 4: thẻ của 11 bản đồ và 25 trùm còn thiếu (FLUX.3 Klein, #3222): CHỜ SINH
+- **Lời nhắc và hạt giống:** `client/scripts/art/lo-flux.mjs`; `node client/scripts/art/lo-flux.mjs` in cả hai lô dưới dạng JSON (`banDo`, `trum`). Dev không tự bật ComfyUI: điều phối sinh, chọn ảnh rồi giao như đợt trước (ảnh thô PNG + `nguon.json`).
+- **Thẻ bản đồ:** thô 1216x832, cuối 624x416 WebP <= 40 KB. Mỗi bản đồ một gói `art:map_<mapId>` (`client/public/packs/art-map_<mapId>/`) để qua cổng chỉ tải một ảnh. Khai ở `MAP_PACK_CARDS` (`client/src/map-card.ts`) CÙNG PR với ảnh.
+- **Thẻ trùm:** thô 1024x1024, cuối 192x192 WebP <= 12 KB (ô hiện chỉ 40 px), thêm vào gói `art:trum`: tối đa ~384 KB / trần 512 KB. Khai ở `BOSS_CARDS`.
+
 ## 6. Quy trình sau khi C sinh xong
 1. C chạy `scripts/art/comfy-up.sh`, sinh 15 ảnh, chạy `scripts/art/comfy-down.sh` (cổng 8188 sạch, đơn vị `tg-comfy` inactive), rồi báo B (thư) kèm danh sách tệp + băm ảnh thô.
 2. B xem từng ảnh (và 4 góc phóng 200 %), chọn MỘT ảnh mỗi bản đồ: ưu tiên ít chi tiết, màu gần bảng màu mục 2, KHÔNG chữ / ký tự giả / người / logo. Ảnh nào có chữ giả thì loại, sinh lại với hạt giống khác (C), không sửa tay.

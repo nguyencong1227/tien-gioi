@@ -7,6 +7,8 @@
  * (`npm run check:credits` bắt thiếu; `map-card.test.ts` bắt dòng trỏ tới tệp không có / bản đồ không có).
  */
 
+import { artPackId } from "./gfx/packs";
+
 /** Đường dẫn gốc của ảnh AI (cùng chỗ với nền màn đăng nhập, `style.css`). */
 export const MAP_CARD_DIR = "/assets/ai/";
 
@@ -18,6 +20,22 @@ export const MAP_CARDS: Readonly<Record<string, string>> = {
   am_suong: "the_am_suong.webp",
   han_van: "the_han_van.webp",
 };
+
+/**
+ * Bản đồ có thẻ ở GÓI TẢI THEO NHU CẦU (#3222; `static.aiAssets` đã đầy nên thẻ mới không vào `MAP_CARD_DIR`): `mapId` -> tên tệp trong
+ * `client/public/packs/art-map_<mapId>/`. Mỗi bản đồ một gói: qua cổng chỉ tải đúng một ảnh. Thêm dòng CÙNG PR với ảnh.
+ */
+export const MAP_PACK_CARDS: Readonly<Record<string, string>> = {};
+
+/** Gói + tệp của thẻ bản đồ tải theo nhu cầu, hoặc `null` (id lạ, chưa có thẻ, hoặc đang ghi đè để thử). */
+export function mapCardTarget(
+  mapId: unknown,
+  cards: Readonly<Record<string, string>> = MAP_PACK_CARDS,
+): { packId: string; file: string } | null {
+  if (typeof mapId !== "string" || overrides.has(mapId)) return null;
+  if (!Object.prototype.hasOwnProperty.call(cards, mapId) || !cards[mapId]) return null;
+  return { packId: artPackId(`map_${mapId}`), file: `art-map_${mapId}/${cards[mapId]}` };
+}
 
 /** Ghi đè khi thử trong trình duyệt thật (`?debug` / DEV, `check-map-card.mjs`); bản chạy thật không bao giờ có mục. */
 const overrides = new Map<string, string>();

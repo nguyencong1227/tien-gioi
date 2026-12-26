@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { LEARNABLE_SKILLS, SKILL_BY_ID } from "@tien-gioi/shared";
 import table from "./tieng-chieu.json";
-import { PEAK, RATE, parseRecipe, render, renderSteps } from "./dung-tieng";
+import { CHUNK, PEAK, RATE, parseRecipe, render, renderSteps } from "./dung-tieng";
 import { CastVoices, KEEP } from "./tieng-chieu";
 
 const T = table as Record<string, string>;
@@ -86,6 +86,29 @@ describe("tiếng riêng từng chiêu (#3171)", () => {
     ] as const)
       expect(avg(hi, "layers")).toBeGreaterThan(avg(lo, "layers"));
     for (const s of sounds) expect(s.sec, s.id).toBeLessThan(4.5);
+  });
+
+  it("mỗi bước dựng chỉ tính một mẩu ngắn, không trộn trọn một lớp dài trong một nhịp", () => {
+    const sine = vi.spyOn(Math, "sin");
+    try {
+      // lớp sin gọi Math.sin đúng một lần mỗi mẫu: đếm được số mẫu tính trong từng bước
+      const it = renderSteps("s200~3000", 5);
+      let most = 0;
+      let total = 0;
+      let steps = 0;
+      for (let done = false; !done; steps++) {
+        sine.mockClear();
+        done = it.next().done === true;
+        most = Math.max(most, sine.mock.calls.length);
+        total += sine.mock.calls.length;
+      }
+      expect(total).toBe(3 * RATE);
+      expect(most).toBeLessThanOrEqual(CHUNK);
+      // phần dư của lớp + sáu đường vang + khử DC + chuẩn độ to: mỗi lượt quét cả tiếng một bước riêng
+      expect(steps).toBe(Math.floor((3 * RATE) / CHUNK) + 9);
+    } finally {
+      sine.mockRestore();
+    }
   });
 
   it("công thức sai cú pháp thì ném lỗi", () => {

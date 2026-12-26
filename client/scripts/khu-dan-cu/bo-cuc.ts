@@ -144,18 +144,18 @@ export const LAC_HA: BoCuc = {
     tuongDoc(66, 51, 2),
     // bắc trấn
     nha("Phủ trưởng trấn", 40, 36, 5, { lon: true, den: true, hat: 2 }),
-    nha("Nhà dân", 52, 36, 4, { hat: 5 }),
-    nha("Nhà dân bờ đông", 61, 36, 4, { hat: 8, sang: false }),
+    nha("Nhà dân", 52, 36, 4, { bep: 1, hat: 5 }),
+    nha("Nhà dân bờ đông", 61, 36, 4, { bep: 1, hat: 8, sang: false }),
     // quanh quảng trường
-    nha("Đan phòng", 40, 43, 5, { dau: "dan", hat: 3 }),
+    nha("Đan phòng", 40, 43, 5, { bep: -1, dau: "dan", hat: 3 }),
     nha("Phù lâu", 50, 43, 4, { dau: "phu", hat: 6, tang: 2 }),
     vat("Đài thử linh căn", "dai", [50, 50, 3, 2]),
     vat("Giếng", "gieng", [54, 44, 2, 1]),
     // bờ đông: dược đường, vườn linh thảo
-    nha("Dược đường", 63, 42, 3, { dau: "thuoc", hat: 4 }),
+    nha("Dược đường", 63, 42, 3, { bep: 1, dau: "thuoc", hat: 4 }),
     vat("Vườn linh thảo", "vuon", [63, 43, 3, 2], { n: 3, m: 2 }),
     // phố chợ
-    nha("Tửu lâu", 29, 54, 5, { tang: 2, dau: "ruou", den: true, hat: 7 }),
+    nha("Tửu lâu", 29, 54, 5, { bep: 1, tang: 2, dau: "ruou", den: true, hat: 7 }),
     nha("Tiệm phục sức", 35, 54, 4, { dau: "vai", den: true, hat: 1 }),
     nha("Lò rèn", 40, 54, 4, { dau: "bua", hat: 9 }),
     // bến hồ
@@ -284,18 +284,18 @@ export const UY_VAN: BoCuc = {
     vat("Linh thú", "linh_thu", [59, 84, 1, 1]),
     vat("Linh thú", "linh_thu", [68, 84, 1, 1], { lat: true }),
     // phố điện
-    nha("Nhà quan", 46, 84, 5, { dan: true, hat: 5 }),
+    nha("Nhà quan", 46, 84, 5, { bep: -1, dan: true, hat: 5 }),
     nha("Đạo quán", 52, 84, 5, { dau: "dan", hat: 8 }),
     nha("Thuỷ tạ", 77, 82, 4, { tang: 2, hat: 4, den: true }),
     // phố chính
-    nha("Lò rèn hoàng gia", 46, 94, 4, { dan: true, dau: "bua", hat: 9 }),
+    nha("Lò rèn hoàng gia", 46, 94, 4, { bep: -1, dan: true, dau: "bua", hat: 9 }),
     nha("Binh khí các", 52, 94, 4, { dan: true, dau: "kiem", hat: 6, tang: 2 }),
     nha("Lầu đấu giá", 74, 94, 7, { dau: "bao", tang: 3, lon: true, den: true, hat: 3 }),
     // phố nam
-    nha("Nhà dân", 46, 101, 4, { dan: true, hat: 7 }),
+    nha("Nhà dân", 46, 101, 4, { bep: 1, dan: true, hat: 7 }),
     nha("Tiệm đèn đỏ", 51, 101, 4, { dan: true, dau: "den", den: true, hat: 1 }),
     nha("Văn các", 73, 101, 4, { dau: "so", hat: 4 }),
-    nha("Nhà dân", 78, 101, 5, { dan: true, hat: 2 }),
+    nha("Nhà dân", 78, 101, 5, { bep: 1, dan: true, hat: 2 }),
     vat("Giếng", "gieng", [70, 91, 2, 1]),
   ],
   do: [

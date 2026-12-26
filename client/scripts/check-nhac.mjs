@@ -39,10 +39,19 @@ async function main() {
   const port = await freePort();
   /** Đường dẫn âm thanh trang đã xin, theo thứ tự */
   const asked = [];
+  /** Yêu cầu vào phòng đang bị giữ */
+  const joins = [];
   const server = http.createServer((req, res) => {
     const p = decodeURIComponent((req.url || "/").split("?")[0]);
     const m = /^\/packs\/((?:nhac|moi-truong|tieng)\/.+)$/.exec(p);
     if (m) asked.push(m[1]);
+    // vào phòng: giữ yêu cầu tới khi ca kiểm cho trả lời (luôn từ chối)
+    if (p.startsWith("/matchmake/") && req.method === "POST") {
+      joins.push(() =>
+        res.writeHead(500, { "Content-Type": "application/json" }).end('{"error":"kiểm"}'),
+      );
+      return;
+    }
     let file = path.join(DIST, p);
     if (!file.startsWith(DIST) || !fs.existsSync(file) || fs.statSync(file).isDirectory())
       file = path.join(DIST, "index.html");
@@ -113,6 +122,8 @@ async function main() {
         window.__els = [];
         const A = window.Audio;
         window.Audio = function (...a) { const e = new A(...a); window.__els.push(e); return e; };
+        const C = window.AudioContext;
+        window.AudioContext = class extends C { constructor(...a) { super(...a); window.__ctx = this; } };
       } catch (e) {}${slowFrameSource(slowFrameMs())}`,
     });
 
@@ -120,11 +131,16 @@ async function main() {
     await send("Page.navigate", { url: `http://127.0.0.1:${port}/` });
     await until("document.getElementById('login') && !window.__scene", "ở màn đăng nhập");
     await evalJs("localStorage.setItem('tg_muted', '0')");
-    await send("Page.reload");
-    await until(
-      "window.__els && document.querySelector('#login .auth-view:not([hidden])')",
-      "dựng xong",
-    );
+    // HTML hiện trước khi mã trang chạy: gõ phím lúc đó thì tiếng chưa có bộ nghe để mở khoá. Chờ biểu mẫu đã nối, ở trang MỚI
+    const napLai = async (what) => {
+      await evalJs("(window.__cu = 1)");
+      await send("Page.reload");
+      await until(
+        "!window.__cu && window.__els && document.getElementById('login-form')?.onsubmit && !window.__scene",
+        what,
+      );
+    };
+    await napLai("dựng xong");
     await evalJs(
       "(window.addEventListener('keydown', () => (window.__moc ??= performance.now())), 1)",
     );
@@ -133,6 +149,24 @@ async function main() {
     check(asked.length === 0, `vừa mở tiếng: chưa tải nhạc (${asked})`);
     await until(ADVANCING, "sau đó nhạc màn đăng nhập chạy");
     check(asked.join() === "nhac/ai/title.mp3", `chỉ tải bản của màn đăng nhập (${asked})`);
+
+    // đang vào thế giới: nhường mạng, quá hạn 4 giây vẫn không tải nhạc; vào hỏng thì nhạc màn đăng nhập trở lại
+    await napLai("nạp lại màn đăng nhập");
+    asked.length = 0;
+    await evalJs(
+      "(document.getElementById('login-name').value = 'Kiem Nhac', document.getElementById('login-form').requestSubmit(), 1)",
+    );
+    check(await waitUntilTrue(() => joins.length > 0, 15000, 30), "đã gửi yêu cầu vào phòng");
+    await key();
+    // theo đồng hồ của chính bộ phát: quá mốc 4 giây mà không nhường mạng thì đã xin tệp rồi
+    await until("window.__ctx && window.__ctx.currentTime > 7", "bộ phát đã chạy 7 giây");
+    // nhìn `<audio>`, không đếm yêu cầu: bản nhạc đã nằm trong bộ nhớ đệm từ lần nạp trước
+    check(
+      await evalJs("window.__els.every((e) => !e.src || e.paused)"),
+      "đang vào thế giới: không phát nhạc màn đăng nhập",
+    );
+    joins.shift()();
+    await until(ADVANCING, "vào hỏng: nhạc màn đăng nhập trở lại");
     asked.length = 0;
     await evalJs("localStorage.setItem('tg_muted', '1')");
 
@@ -165,11 +199,14 @@ async function main() {
     await until(`window.__sound.playingCode() === ${JSON.stringify(code)}`, `phát ${code}`);
     await until(ADVANCING, "`<audio>` chạy thật");
     await waitUntilTrue(
-      async () => asked.filter((f) => f.startsWith("tieng/")).length >= 10,
+      async () => asked.filter((f) => f.startsWith("tieng/vktt/")).length >= 10,
       20000,
       60,
     );
-    check(asked.filter((f) => f.startsWith("tieng/")).length === 10, "tải đủ 10 tiếng dạng tệp");
+    check(
+      asked.filter((f) => f.startsWith("tieng/vktt/")).length === 10,
+      "tải đủ 10 tiếng dạng tệp",
+    );
     const tracks = asked.filter((f) => f.startsWith("nhac/"));
     check(
       tracks.length === 1 && tracks[0] === `nhac/ai/${base === "town" ? "town" : "map"}_lac_ha.mp3`,
@@ -212,6 +249,147 @@ async function main() {
       "hết trùm: về nhạc vùng",
     );
 
+    // đột phá (NH-34): đi đúng đường thật của cảnh: nút hỏi -> hộp mở -> nhạc; giữ lại thì về nhạc vùng; xác nhận + thành công thì giữ nhạc; thất bại thì thôi
+    await evalJs(`(() => {
+      const s = window.__scene, me = s.me();
+      s.__me = s.me;
+      s.me = () => new Proxy(me, { get: (o, k) => (k === "realm" ? 1 : k === "tier" ? 9 : k === "exp" || k === "expMax" ? 100 : Reflect.get(o, k)) });
+    })()`);
+    const nhacDotPha = "window.__sound.playingCode() === 'NH-34'";
+    const veVung = `window.__sound.playingCode() === ${JSON.stringify(code)}`;
+    const hopMo = "!document.getElementById('act-confirm').hidden";
+    await evalJs("window.__scene.requestBreakthrough(null)");
+    await until(hopMo, "hộp hỏi đột phá mở");
+    await until(nhacDotPha, "đang hỏi đột phá: nhạc đột phá");
+    // hộp bỏ qua cú bấm quá sớm sau khi mở: bấm lại tới khi đóng
+    await until(
+      "(document.getElementById('act-btn-no').click(), document.getElementById('act-confirm').hidden)",
+      "bấm Chưa: hộp đóng",
+    );
+    await until(veVung, "giữ lại: về nhạc vùng");
+    const ketQua = (kind) =>
+      evalJs(
+        `window.__scene.room.emit("fx", { kind: ${JSON.stringify(kind)}, by: window.__scene.sid, x: window.__scene.predX, y: window.__scene.predY, major: true })`,
+      );
+    await ketQua("levelup");
+    await until(nhacDotPha, "đột phá thành công: nhạc đột phá");
+    await ketQua("breakfail");
+    await until(veVung, "đột phá thất bại: về nhạc vùng");
+    await evalJs("window.__scene.me = window.__scene.__me");
+
+    // tiếng quái (#3173): dựng một con quái THẬT của cảnh không có trong state, cảnh sẽ coi là vừa gục ở khung kế tiếp
+    await evalJs(`(() => {
+      const c0 = window.__sound.ctx, make = c0.createBufferSource;
+      window.__phat = [];
+      // đọc trên NGUỒN ÂM THẬT lúc phát, không đọc tham số của hàm gọi
+      c0.createBufferSource = function () {
+        const src = make.apply(c0, arguments), start = src.start;
+        const connect = src.connect;
+        let nut;
+        src.connect = function (n) { nut = n; return connect.apply(src, arguments); };
+        src.start = function () {
+          window.__phat.push({ to: nut?.gain ? Math.round(nut.gain.value * 100) / 100 : 1, giay: Math.round(src.buffer.duration * 100), r: Math.round(src.playbackRate.value * 100) / 100 });
+          return start.apply(src, arguments);
+        };
+        return src;
+      };
+      window.__quai = (kind, tin, xa = 0) => {
+        const c = window.__scene;
+        const e = c.makeEntity("mon-" + kind, c.predX + xa, c.predY, false, 1, kind);
+        e.monKind = kind;
+        c.monsters.set("gia", e);
+        if (tin) c.room.emit("fx", { kind: tin, by: "gia", x: c.predX + xa, y: c.predY, angle: 0, range: 60, phase: 1 });
+      };
+    })()`);
+    const phat = () => evalJs("window.__phat.length");
+    /** Lần đầu chỉ tải tệp (có thể nghe tiếng lùi); lặp tới khi MỘT lần bơm cho ra đúng các tiếng cần có */
+    const quai = async (kind, tin, du) => {
+      let got = [];
+      await waitUntilTrue(
+        async () => {
+          await evalJs("window.__phat.length = 0");
+          await evalJs(`window.__quai(${JSON.stringify(kind)}, ${JSON.stringify(tin)})`);
+          await waitUntilTrue(
+            async () => !(await evalJs("window.__scene.monsters.has('gia')")),
+            3000,
+            30,
+          );
+          got = JSON.parse(await evalJs("JSON.stringify(window.__phat)"));
+          return du(got);
+        },
+        15000,
+        200,
+      );
+      return got;
+    };
+    const laLang = (g) => g.length === 2 && g.every((x) => x.r === 1.08) && g[0].giay !== g[1].giay;
+    const lang = await quai("lang", "mslash", laLang);
+    check(
+      laLang(lang),
+      `sói cắn rồi gục: hai tiếng khác nhau, đúng cao độ của loài (${JSON.stringify(lang)})`,
+    );
+    const laGam = (g) => g.some((x) => x.r === 0.78 && x.giay > 200);
+    const vuong = await quai("lang_vuong", "bossPhase", laGam);
+    check(
+      laGam(vuong),
+      `Lang Vương sang giai đoạn mới: tiếng gầm dài, trầm (${JSON.stringify(vuong)})`,
+    );
+    await evalJs("window.__phat.length = 0");
+    await evalJs("window.__quai('lang', 'mslash', 99999)");
+    await until("!window.__scene.monsters.has('gia')", "quái ở xa đã gỡ");
+    check((await phat()) === 0, "quái ở rất xa: im");
+    // gầm: to hơn tiếng cắn / gục (0,9) và mang cao độ của loài; tiếng "kill" đi kèm thì không
+    const laGamCuong = (g) => g.some((x) => x.to === 0.9 && x.r !== 1);
+    const cuong = await quai("hac_giao", "bossEnrage", laGamCuong);
+    check(laGamCuong(cuong), `trùm cuồng nộ: có tiếng gầm (${JSON.stringify(cuong)})`);
+    await until("window.__sound.playWorld('dan_xong')", "tiếng luyện đan phát được");
+
+    // tiếng nghề đi đúng đường thật: tin túi đồ của máy chủ lúc lò đang mở
+    await until("window.__ui && window.__sound.world.get('phu_xong')", "có `__ui` và tiếng nghề");
+    const nhan = async (itemId, moLo) =>
+      JSON.parse(
+        await evalJs(`(() => {
+          window.__ui.toggleForgeModal(${moLo});
+          window.__phat.length = 0;
+          window.__scene.room.emit("inv", { slots: [], gained: [{ itemId: ${JSON.stringify(itemId)}, qty: 1 }] });
+          window.__ui.toggleForgeModal(false);
+          return JSON.stringify(window.__phat);
+        })()`),
+      );
+    const giayCua = (id) =>
+      evalJs(`Math.round(window.__sound.world.get(${JSON.stringify(id)}).duration * 100)`);
+    const [dan, phu, nhat] = [
+      await nhan("hoi_huyet_dan", true),
+      await nhan("phu_hoa_dan", true),
+      await nhan("hoi_huyet_dan", false),
+    ];
+    const [gDan, gPhu] = [await giayCua("dan_xong"), await giayCua("phu_xong")];
+    check(
+      gDan !== gPhu && dan.length === 1 && dan[0].giay === gDan,
+      `luyện đan xong: đúng tiếng (${JSON.stringify(dan)}, cần ${gDan})`,
+    );
+    check(
+      phu.length === 1 && phu[0].giay === gPhu,
+      `chế phù xong: đúng tiếng (${JSON.stringify(phu)}, cần ${gPhu})`,
+    );
+    check(nhat.length === 0, `nhặt đan khi lò đóng: không phải tiếng nghề (${nhat.length})`);
+
+    // đột phá hỏng: của mình nghe đủ to, của người khác ở xa hơn thì nhỏ hơn
+    await until("window.__sound.world.get('lo_no')", "có tiếng đột phá hỏng");
+    const hong = (by, xa) =>
+      evalJs(
+        `(() => { window.__phat.length = 0; const s = window.__scene; s.room.emit("fx", { kind: "breakfail", by: ${by}, x: s.predX + ${xa}, y: s.predY }); return window.__phat[0]?.to ?? null; })()`,
+      );
+    const [cuaMinh, cuaHo] = [await hong("s.sid", 0), await hong("'nguoi-la'", 500)];
+    check(
+      cuaMinh > 0 && cuaHo > 0 && cuaHo < cuaMinh,
+      `đột phá hỏng của người khác nhỏ hơn của mình (${cuaHo} < ${cuaMinh})`,
+    );
+    check(
+      asked.some((f) => /^moi-truong\/ai\/(rung|cho)\.mp3$/.test(f)),
+      `có lớp môi trường của chỗ đứng (${asked.filter((f) => f.startsWith("moi-truong/"))})`,
+    );
+
     await evalJs("window.__sound.setBgmVolume(0)");
     await until("window.__sound.playingCode() === null", "âm lượng nhạc 0: im");
     await evalJs("window.__sound.setBgmVolume(0.7)");
@@ -226,7 +404,7 @@ async function main() {
     await until("document.querySelectorAll('#nghe-thu button').length > 30", "hiện danh sách");
     await key();
     await evalJs("(window.__seen = [], 1)");
-    for (const c of ["NH-01", "NH-29", "NH-12", "NH-27", "NH-31"]) {
+    for (const c of ["NH-01", "MT-03", "NH-29", "NH-12", "NH-27", "NH-31"]) {
       await evalJs(
         `[...document.querySelectorAll('#nghe-thu button')].find((b) => b.textContent.startsWith('${c}')).click()`,
       );

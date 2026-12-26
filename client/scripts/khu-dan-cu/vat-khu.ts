@@ -13,7 +13,10 @@ import type { BoCuc } from "./bo-cuc";
 import { congPhuong } from "./cong-phuong.mjs";
 import * as N from "./nha.mjs";
 
-export const ve: Record<string, (K: any, p: any) => { s: Surface }> = {
+export const ve: Record<
+  string,
+  (K: any, p: any) => { s: Surface; treo?: [string, number, number][] }
+> = {
   nha: (K, p) => N.nha(p.dan ? N.KIEU.uy_van_dan : K, p),
   tuong_ngang: (K, p) => N.tuongNgang(K, p.n, { thanh: p.thanh, cao: p.thanh ? 36 : 20 }),
   tuong_doc: (K, p) => N.tuongDoc(K, p.n, { thanh: p.thanh, cao: p.thanh ? 36 : 20 }),
@@ -43,7 +46,16 @@ export interface VatKhu {
   readonly cap?: number;
   readonly pha?: number;
   readonly bong?: readonly [number, number, number, number];
+  /** Gắn trên hình thứ mấy trong danh sách: mờ theo hình đó. */
+  readonly theo?: number;
 }
+
+/** Hình nhỏ chuyển động gắn trên nhà: [khung, neo, khung mỗi giây]. */
+const vong = (f: (k: number) => { s: Surface }) => Array.from({ length: 8 }, (_, k) => f(k).s);
+const TREO: Record<string, { khung: Surface[]; neo: [number, number]; cap: number }> = {
+  den_treo: { khung: vong(N.denTreo), neo: N.NEO_DEN as [number, number], cap: 4 },
+  khoi_bep: { khung: vong(N.khoiBep), neo: N.NEO_KHOI as [number, number], cap: 5 },
+};
 
 /** Khung dùng khi đứng yên. */
 export const khungYen = (m: VatKhu): Surface => m.khung[1] ?? m.khung[0]!;
@@ -55,9 +67,10 @@ const tron = (...b: [number, number, number, number]) =>
 export function vatKhu(bc: BoCuc): VatKhu[] {
   const K = (N.KIEU as Record<string, unknown>)[bc.kieu];
   const ra: VatKhu[] = [];
+  const treo: VatKhu[] = [];
   for (const c of bc.nha) {
     const [x, y, a, b] = c.o;
-    const { s } = ve[c.v]!(K, c.p ?? {});
+    const { s, treo: cho = [] } = ve[c.v]!(K, c.p ?? {});
     const cx = (x + a / 2) * TILE;
     const day = (y + b) * TILE;
     const doc = c.v === "tuong_doc";
@@ -73,6 +86,16 @@ export function vatKhu(bc: BoCuc): VatKhu[] {
         ? { bong: tron(cx + 6, day - 4, (a * TILE) / 2 + 8, 12) }
         : {}),
     });
+    for (const [v, tx, ty] of cho)
+      treo.push({
+        v,
+        ...TREO[v]!,
+        x: Math.round(cx) + (tx - s.w / 2) * 2,
+        y: Math.round(day + lech) + (ty - s.h) * 2,
+        z: day,
+        pha: ((treo.length * 3) % 8) / 8,
+        theo: ra.length - 1,
+      });
   }
   const kho = { ...VAT, ...((VAT_TRAN as Record<string, object>)[bc.map] ?? {}) } as Record<
     string,
@@ -110,7 +133,7 @@ export function vatKhu(bc: BoCuc): VatKhu[] {
       bong: tron((x + 0.5) * TILE, (y + 0.9) * TILE, 22, 9),
     });
   }
-  return ra;
+  return [...ra, ...treo];
 }
 
 /** Cây cỡ thường trong tờ cảnh quan của vùng. */

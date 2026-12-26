@@ -129,7 +129,10 @@ describe("bố cục khu dân cư (mục 114)", () => {
       const { data } = to;
       const sheet = veTo(to.chinh);
       const goc = vatKhu(bc);
-      expect(data.vat).toHaveLength(bc.nha.length + bc.do.length + bc.cay.length);
+      expect(data.vat).toHaveLength(goc.length);
+      expect(goc.filter((m) => m.theo === undefined)).toHaveLength(
+        bc.nha.length + bc.do.length + bc.cay.length,
+      );
       data.vat.forEach((m, i) => {
         const k = data.khung[m.v]!;
         expect(k.o, m.v).toHaveLength(1);
@@ -154,6 +157,40 @@ describe("bố cục khu dân cư (mục 114)", () => {
         if (c.v === "nha" || c.v.startsWith("cong")) expect(data.vat[i]!.che, c.ten).toBe(true);
         if (c.dat || c.v === "tuong_doc") expect(data.vat[i]!.che, c.ten).toBeUndefined();
       });
+    },
+  );
+  it.each(BO_CUC.map((bc) => [bc.map, bc] as const))(
+    "%s: nhà `den` có đúng hai đèn treo, nhà `bep` có một ống khói; dính vào nhà, đủ 8 khung khác nhau",
+    (_ten, bc) => {
+      const { data } = dongTo(bc);
+      const goc = vatKhu(bc);
+      let n = 0;
+      bc.nha.forEach((c, i) => {
+        const gan = data.vat.filter((m) => m.theo === i);
+        const dem = (v: string) => gan.filter((m) => m.v.startsWith(v)).length;
+        expect([dem("den_treo"), dem("khoi_bep")], c.ten).toEqual([
+          c.p?.den ? 2 : 0,
+          c.p?.bep ? 1 : 0,
+        ]);
+        n += gan.length;
+        const nha = goc[i]!;
+        const s = khungYen(nha);
+        for (const m of gan) {
+          // chỗ móc / chân ống nằm trên một điểm đặc của nhà, vẽ cùng độ sâu, ngay sau nhà
+          const [x, y] = [(m.x - nha.x) / 2 + nha.neo[0], (m.y - nha.y) / 2 + nha.neo[1]];
+          expect(s.alpha(Math.round(x), Math.round(y)), `${c.ten} ${m.v}`).toBe(255);
+          expect([m.z, m.che, m.bong], m.v).toEqual([data.vat[i]!.z, undefined, undefined]);
+        }
+      });
+      expect(n).toBeGreaterThan(5);
+      expect(data.vat.filter((m) => m.theo !== undefined)).toHaveLength(n);
+      for (const v of ["den_treo", "khoi_bep"]) {
+        const k = goc.find((m) => m.v === v)!.khung;
+        expect(k).toHaveLength(8);
+        // đèn lắc qua lại nên khung giữa hai nhịp lặp lại; khói thì khung nào cũng khác
+        const khac = new Set(k.map((s) => Buffer.from(s.data).toString("base64"))).size;
+        expect(khac, v).toBeGreaterThanOrEqual(v === "khoi_bep" ? 8 : 3);
+      }
     },
   );
   it("bộ kiểm có răng: mỗi lỗi cố ý đều bị bắt", () => {
