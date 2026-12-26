@@ -201,20 +201,23 @@ describe("y phục 135-138", () => {
         expect(laS.length, `${nhan}: lá sâm`).toBeGreaterThanOrEqual(hep ? 23 : 24);
         // 137: thân ớt màu phụ có vệt sáng trắng, mũ cuống nâu, cuống vàng lệch một bên, chót lệch bên kia
         const ot = con(137);
-        const cuong = cua(ot, "GOLD");
-        const than = cua(ot, "SUB").filter((q) => q[1] > day(cuong));
-        const muO = cua(ot, "GRIP").filter((q) => q[1] >= day(cuong) - 1 && q[1] <= day(cuong) + 3);
-        expect(than.length, `${nhan}: thân ớt`).toBeGreaterThanOrEqual(hep ? 69 : 78);
-        expect(cuong.length, `${nhan}: cuống`).toBeGreaterThanOrEqual(hep ? 2 : 3);
-        expect(muO.length, `${nhan}: mũ cuống`).toBeGreaterThanOrEqual(hep ? 8 : 10);
-        expect(
-          cua(ot, "WHITE").filter((q) => q[1] > day(cuong)).length,
-          `${nhan}: bóng ớt`,
-        ).toBeGreaterThanOrEqual(4);
-        expect(tb(cuong, 0), `${nhan}: cuống lệch`).toBeGreaterThan(x0 + 1);
-        const duoi = than.filter((q) => q[1] >= day(cuong) + 8 && q[1] <= day(cuong) + 9);
-        expect(tb(duoi, 0), `${nhan}: chót cong`).toBeLessThan(
-          tb(hang(than, day(cuong) + 3), 0) - 1,
+        const bong = cua(ot, "WHITE").filter((q) => q[1] > K.waistC.y + 8);
+        const yB = cao(bong);
+        const than = cua(ot, "SUB").filter((q) => q[1] >= yB - 1 && q[1] <= yB + 7);
+        expect(than.length, `${nhan}: thân ớt`).toBeGreaterThanOrEqual(hep ? 49 : 52);
+        expect(bong.length, `${nhan}: bóng ớt`).toBeGreaterThanOrEqual(4);
+        // nhìn ngang ở cỡ nhỏ tay áo che cuống
+        if (!hep) {
+          const cuong = cua(lop(S, { outfit: 137 }, g, d), "GOLD").filter(
+            (q) => q[1] >= yB - 5 && q[1] <= yB - (S.W < 48 ? 3 : 4) && Math.abs(q[0] - x0) <= 9,
+          );
+          const muO = cua(ot, "GRIP").filter((q) => q[1] >= yB - 4 && q[1] < yB);
+          expect(cuong.length, `${nhan}: cuống`).toBeGreaterThanOrEqual(1);
+          expect(muO.length, `${nhan}: mũ cuống`).toBeGreaterThanOrEqual(6);
+          expect(tb(cuong, 0), `${nhan}: cuống lệch`).toBeGreaterThan(x0);
+        }
+        expect(tb(hang(than, yB + 6), 0), `${nhan}: chót cong`).toBeLessThan(
+          tb(hang(than, yB), 0) - 1.5,
         );
         // 138: lưỡi trắng ở giữa giữa cán vàng ngang và tảng đá màu phụ viền sẫm, có vết nứt
         const tk = con(138);
@@ -341,7 +344,7 @@ describe("mũ 94-96", () => {
         rong(nn) - rong(hangX(nn, day(nn))),
         `${d}: chỏm rộng hơn vành`,
       ).toBeGreaterThanOrEqual(3);
-      expect(no.length, `${d}: nơ`).toBeGreaterThanOrEqual(19);
+      expect(no.length, `${d}: nơ`).toBeGreaterThanOrEqual(d === "right" ? 20 : 19);
       expect(nut.length, `${d}: nút nơ`).toBe(2);
       if (d !== "right")
         expect((tb(no, 0) + 0.5 - T.ox) * (truoc ? 1 : -1), `${d}: nơ lệch`).toBeGreaterThan(1);
@@ -456,15 +459,24 @@ describe("áo choàng 61-62", () => {
           matO.some((x) => x * h > 2),
           `mắt ốc ${h}`,
         ).toBe(true);
-      // sừng: chéo thì khép lại nhưng còn đủ hai bên
-      for (const d of ["down_right", "up_right"]) {
-        const sung = cua(o("95", d), "WHITE");
-        const ox = headTileSize(S).ox;
+      // sừng: mọi hướng thẳng và chéo đều còn ruột trắng ở cả hai bên, không chỉ còn vệt viền
+      const ruot = (d: string, h: number) =>
+        cua(o("95", d), "WHITE").filter(
+          (q) => q[2] !== dai("WHITE")[3] && (q[0] + 0.5 - headTileSize(S).ox) * h > S.headR * 0.6,
+        ).length;
+      for (const d of ["down", "up", "down_right", "up_right"])
         for (const h of [-1, 1])
+          expect(ruot(d, h), `${d} ruột sừng ${h}`).toBeGreaterThanOrEqual(4);
+      // mũ nồi: viền đỉnh chỏm liền, nơ không đè lên
+      for (const d of [...DRAWN_DIRS, "down_right", "up_right"]) {
+        const p = o("96", d);
+        for (const x of new Set(p.map((q) => q[0]))) {
+          const tren = p.filter((q) => q[0] === x).sort((a, b) => a[1] - b[1])[0]!;
           expect(
-            sung.filter((q) => (q[0] + 0.5 - ox) * h > S.headR * 0.8).length,
-            `${d} sừng ${h}`,
-          ).toBeGreaterThanOrEqual(5);
+            ["MAIN", "SUB", "WHITE", "GOLD", "GRIP"].some((r) => dai(r)[3] === tren[2]),
+            `96 ${d} cột ${x}: viền trên`,
+          ).toBe(true);
+        }
       }
       // đường xoắn, nơ không đè lên viền: điểm ngoài cùng mỗi hàng luôn là sắc viền
       const vien = new Set(["MAIN", "SUB", "WHITE", "GOLD", "GRIP"].map((r) => dai(r)[3]));

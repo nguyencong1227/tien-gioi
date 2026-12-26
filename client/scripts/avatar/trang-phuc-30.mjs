@@ -76,19 +76,19 @@ export const OUTFITS_TP30 = {
       [
         ".........gG..",
         "........gG...",
-        "......bgGb...",
-        "....bbbbbbb..",
-        "...ssssSSSDb.",
-        "...swwsSSSDD.",
-        "...swsSSSSDD.",
-        "...swsSSSSD..",
-        "...ssSSSSDD..",
-        "..ssSSSSDD...",
-        ".ssSSSDDD....",
-        "ssSSDDD......",
-        "sSD..........",
+        ".....bbgGbb..",
+        ".....bbbbbb..",
+        ".....ssSSSD..",
+        "....swsSSSD..",
+        "....swsSSDD..",
+        "....swSSSD...",
+        "...sswSSSD...",
+        "...ssSSSD....",
+        "..ssSSSD.....",
+        "sssSSDD......",
+        ".SSDD........",
       ],
-      2,
+      4,
     ),
   },
   // kiếm cắm trong đá: chuôi vàng, lưỡi trắng, tảng đá nứt màu phụ
@@ -180,7 +180,7 @@ export const MU_TP30 = {
       gan(L, T, ["mM", "mM"], c - 1, Y(-1.76) - 2, 52, 5);
       const no = ["ss...ss", "sSsgsSS", "sSSGSSD", "SS...SD"];
       const hinhNo = [];
-      dongNho(hinhNo, no, B, sau ? c - R : ngang ? c - 2 : c + R - 7, Y(-1.0) - 3);
+      dongNho(hinhNo, no, B, sau ? c - R : ngang ? c - 2 : c + R - 7, Y(-1.0) - (T.w < 26 ? 2 : 3));
       // chừa mép chỏm cho viền mực
       nho.push(...hinhNo.filter(([x, y]) => L.at(x - 1, y) >= 0 && L.at(x + 1, y) >= 0));
     },
