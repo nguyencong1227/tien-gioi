@@ -200,6 +200,7 @@ async function main() {
       15000,
     );
     await sleep(600);
+    await ev(`(() => { const sc = window.__scene; sc.players.get(sc.sid).slashUntil = 0; })(); 1`); // bỏ tư thế đang giữ
     const r3 = await resources();
     must(
       r3.some((n) => /-chieu\.png/.test(n)),
@@ -315,6 +316,13 @@ async function main() {
         lunge: { x: -6, y: 0 },
       },
     ];
+    /** Đứng yên thật: hết tư thế đòn, hết độ dời, rồi qua thêm 12 khung cho tween co giãn trả về chỗ cũ (đếm khung, không đếm giờ). */
+    const settled = (when: string) =>
+      T.waitFor(
+        `(() => { const sc = window.__scene; const e = sc.players.get(sc.sid); if (e.playerAnimState === 'slash' || e.doiX || e.doiY) { window.__calm = null; return false; } window.__calm ??= sc.game.loop.frame; if (sc.game.loop.frame - window.__calm < 12) return false; window.__calm = null; return true; })()`,
+        `nhân vật đứng yên ${when}`,
+        15000,
+      );
     const isDiag = (d: string) => d.includes("_");
     for (const c of cases) {
       const shotName =
@@ -334,7 +342,7 @@ async function main() {
           dx: number;
           dy: number;
         };
-      await sleep(900); // đòn trước đã xong, tween co giãn đã trả về chỗ cũ
+      await settled("trước đòn");
       const rest = await restAt();
       const seen = await strike(c.angle, shotName !== null);
       const vis = seen.filter((x) => x.vis);
@@ -409,7 +417,7 @@ async function main() {
         `đòn ${c.name}: độ dời về 0 sau khi hết đòn`,
         8000,
       );
-      await sleep(700);
+      await settled("sau đòn");
       const after = await restAt();
       must(
         after.sx === rest.sx && after.shx === rest.shx && after.shy === rest.shy,
