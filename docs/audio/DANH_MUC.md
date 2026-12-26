@@ -45,6 +45,9 @@ Mỗi bản nhạc / tiếng có một MÃ (QUYET_DINH_M3 mục 111.5). Nghe l�
 | NH-40 | Bến Vong Xuyên | trong Bến Vong Xuyên (Triều Khư) | AI (ACE-Step 1.5) | 48 s | 563 |
 | NH-41 | Vọng Quan | trong Vọng Quan (U Hồn Điện) | AI (ACE-Step 1.5) | 85 s | 996 |
 | NH-42 | Tiểu Phong Quan | trong Tiểu Phong Quan (Kiếm Trạch) | AI (ACE-Step 1.5) | 66 s | 776 |
+| NH-43 | Bến Cuối | trong Bến Cuối (Thiên Môn Hạ) | AI (ACE-Step 1.5) | 83 s | 973 |
+| NH-44 | Mị Ảnh Trạm | trong Mị Ảnh Trạm (Hồ Lâm Hải) | AI (ACE-Step 1.5) | 99 s | 1161 |
+| NH-45 | Hương Hỏa Trạm | trong Hương Hỏa Trạm (Ma Xà Hoang) | AI (ACE-Step 1.5) | 55 s | 644 |
 | MT-01 | Đêm, côn trùng | ngoài trấn ở Âm Sương Trạch, U Hồn Điện, Hồ Lâm Hải, Ma Xà Hoang, U Hùng Lĩnh | Vạn Kiếp Tu Tiên | 23 s | 224 |
 
 NH-03, NH-04, NH-05 (Vạn Kiếp: tông môn, giao chiến, vực sâu) đã bỏ, thay bằng NH-27, NH-30, NH-31, NH-29.

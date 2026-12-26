@@ -496,5 +496,20 @@
     "bytes": 794664,
     "lufs": -20.5,
     "dinh": -2.4
+  },
+  "town_thien_mon_ha": {
+    "bytes": 996539,
+    "lufs": -20.4,
+    "dinh": -1.2
+  },
+  "town_ho_lam_hai": {
+    "bytes": 1188695,
+    "lufs": -20.5,
+    "dinh": -3.9
+  },
+  "town_ma_xa_hoang": {
+    "bytes": 659559,
+    "lufs": -20.5,
+    "dinh": -2
   }
 }
