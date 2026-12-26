@@ -28,13 +28,13 @@ export const OUTFITS_TP24 = {
     ve: hinhVat(
       [
         ".sss.........",
-        "sksS..s...s..",
-        "sssS.sss.sss.",
-        "..sS.sssgsssS",
-        "..sSsssgggssS",
-        "..sssssGgGsSS",
-        "..SssssgggsSS",
-        "...SsssGgGSSs",
+        "sksS...s..s..",
+        "sssS..sssssS.",
+        "..sS..sgggsSS",
+        "..sS.ssgGgsSS",
+        "..sssssgggsSS",
+        "..SsssSgGgsSS",
+        "...SssssssSSs",
         "....sSsssSs.s",
         "....s.S.s.S..",
         "....s.S.s.S..",
@@ -116,16 +116,16 @@ export const OUTFITS_TP24 = {
     ve: hinhVat(
       [
         "......s......",
-        ".....sss.....",
+        "......s......",
         ".....sws.....",
-        "ssssssssssssS",
+        ".....sss.....",
+        "sssssssssssss",
         ".sswsssssswS.",
         "..ssksssksS..",
-        "...sssssssS..",
-        "...ssksksS...",
-        "..ssssksssS..",
+        "...sssssss...",
+        "...sskkssSS..",
         "..swss.sswS..",
-        ".sss.....ssS.",
+        "..ss.....sS..",
         ".ss.......sS.",
       ],
       2,
@@ -150,6 +150,7 @@ export const MU_TP24 = {
       khoi(-2.3, -0.72, (t) => R * 1.2 * Math.sqrt(Math.min(1, 0.3 + t * 1.6)), MAIN, 50, 5);
       const c = Math.round(cx);
       const [t0, day] = [Y(-2.3), Y(-0.72)];
+      const le = Math.round(R * 0.25) + 1;
       for (let y = t0; y <= day; y++)
         for (let x = 1; x < T.w - 1; x++) {
           if (L.at(x, y) !== MAIN) continue;
@@ -160,7 +161,8 @@ export const MU_TP24 = {
           if (j === 2) nho.push([x, y, ...(du(i, 5) === 0 ? [GOLD, 0] : [GRIP, 2])]);
           else if (j === 3) nho.push([x, y, GOLD, 0]);
           else if (j === 4 || (j === 5 && luon)) nho.push([x, y, SUB, luon ? 0 : 1]);
-          else if (j > 6 && y > t0 && du(i + (j >> 1) * 2, 5) === 0 && j % 2) nho.push([x, y, WHITE, 0]); // prettier-ignore
+          // hạt vừng: chừa chỗ hai bên để góc chéo dời hạt đi vẫn nằm trong vỏ
+          else if ((y === t0 + 1 ? i === -1 : y === t0 + 2 && du(i, 6) === 2) && L.at(x - le, y) === MAIN && L.at(x + le, y) === MAIN) nho.push([x, y, WHITE, 0]); // prettier-ignore
         }
     },
   },
@@ -201,7 +203,7 @@ export const MU_TP24 = {
       if (ngang) gan(L, T, TAI, c - 5, yt, 49, 4);
       else for (const s of [-1, 1]) gan(L, T, sau ? lung : TAI, s < 0 ? c - v - 1 : c + v - 5, yt, 49, 4, s > 0); // prettier-ignore
       if (sau)
-        dongNho(nho, ["..s...", "...s..", "...s..", "..s...", ".s....", "..ss.."], B, c - 3, Y(-1.42)); // prettier-ignore
+        dongNho(nho, ["..s...", "...s..", "...s..", "..s...", ".s....", "..ss.."], B, c - 3, Y(-1.52)); // prettier-ignore
       else if (ngang) dongNho(nho, ["k....", "k...s", "....s"], B, c + 2, Y(-1.36));
       else dongNho(nho, ["k....k", "k.ss.k", "..ss.."], B, c - 3, Y(-1.36));
     },
