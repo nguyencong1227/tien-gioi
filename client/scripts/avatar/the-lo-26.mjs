@@ -30,7 +30,7 @@ const TA = {
     124: "chùm nho màu dây, lá vàng, cuống sẫm",
   },
   mat: {
-    119: "ngậm kẹo mút đỏ tròn, que trắng chìa sang bên",
+    119: "ngậm kẹo mút vàng xoáy trắng, que gỗ chéo xuống bên cằm",
     120: "ria mảnh và chòm râu dê dưới cằm",
     121: "kính râm đỏ hình trái tim",
     122: "mặt nạ hàm xương trắng che nửa mặt dưới",

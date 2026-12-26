@@ -24,6 +24,7 @@ import { KIEM_LO_23 } from "./lo-23.mjs";
 import { KIEM_LO_24 } from "./lo-24.mjs";
 import { KIEM_LO_25 } from "./lo-25.mjs";
 import { KIEM_LO_26 } from "./lo-26.mjs";
+import { KIEM_LO_27 } from "./lo-27.mjs";
 import { KIEM_LO_9 } from "./lo-9.mjs";
 import { KIEM_SHOP } from "./shop.mjs";
 
@@ -214,6 +215,7 @@ export function kiemTile(S, ang, ma = "1") {
     KIEM_LO_24[ma] ??
     KIEM_LO_25[ma] ??
     KIEM_LO_26[ma] ??
+    KIEM_LO_27[ma] ??
     KIEM_LO_6_U[ma];
   const n = weaponTile(S, 0).w;
   const L = new Layer(n, n);
@@ -235,7 +237,7 @@ export function kiemTile(S, ang, ma = "1") {
       if (K.hinh) {
         // lưỡi tự định hình trong hệ trục (`lo-3.mjs`: trượng, quạt, cành hoa, tia sét, tiêu)
         const s = -px * dy + py * dx;
-        const q = K.hinh({ t: t - goc, s, v, dai: S.blade + 0.9 });
+        const q = K.hinh({ t: t - goc, s, v, dai: S.blade + 0.9, x, y });
         const m = s < 0 ? -1 : 1;
         if (q) L.put(x, y, q[0], q[1] ?? Layer.lit(-dy * m, dx * m), 42, 0);
         continue;

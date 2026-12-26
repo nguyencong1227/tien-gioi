@@ -4,7 +4,7 @@ import { RAMP } from "./layers.mjs";
 import { canhDau, dong } from "./lo-13.mjs";
 import { kieu } from "./lo-14.mjs";
 
-const { HAIR, LIP, MAIN, SUB, GOLD, WHITE, GRIP } = RAMP;
+const { HAIR, LIP, SKIN, MAIN, SUB, GOLD, WHITE, GRIP } = RAMP;
 
 const CANH_CUT = [
   "......kkkkk......",
@@ -18,7 +18,7 @@ const CANH_CUT = [
   ".....kwwwwwk.....",
   ".....gg...gg.....",
 ];
-// nhìn từ sau: lưng sẫm trơn, khăn thắt nút
+// nhìn từ sau: lưng sẫm liền hai cánh, một đuôi khăn; không vẽ chân (hai chấm vàng dễ nhìn ra cặp kính)
 const CANH_CUT_SAU = [
   "......kkkkk......",
   ".....kkkkkkk.....",
@@ -26,10 +26,10 @@ const CANH_CUT_SAU = [
   ".....kkkkkkk.....",
   ".....kkkkkkk.....",
   "....sssssssss....",
-  "...kkkkssskkkk...",
-  "...k.kskkskk.k...",
+  "...kkkkkssskkk...",
+  "...kkkkkkskkkk...",
   ".....kkkkkkk.....",
-  ".....gg...gg.....",
+  ".....kkkkkkk.....",
 ];
 const GIO_HOA = [
   "......kkkkk......",
@@ -93,19 +93,19 @@ export const MAT_LO_26 = {
     duoi: null,
     mo: 1,
     moi: [],
-    // viên kẹo đỏ xoáy trắng ngậm trước miệng, que trắng chìa ngang ra má
+    // viên kẹo vàng xoáy trắng ngậm trước miệng (vàng để không lẫn với môi), que gỗ chéo xuống cằm
     them(c) {
       const s = c.ngang || c.cheo ? -1 : 1;
       const a = Math.min(...c.giua) - (c.ngang ? 1 : 0);
-      const KEO = c.day > 1 ? [".rr.", "rwrr", "rrrR", ".RR."] : [".r.", "wrR", ".R."];
-      const B = { r: [LIP, 1], R: [LIP, 3], w: [WHITE, 0] };
+      const KEO = c.day > 1 ? [".rr.", "rwrR", "rrwR", ".RR."] : [".r.", "rwR", ".R."];
+      const B = { r: [GOLD, 1], R: [GOLD, 3], w: [WHITE, 0] };
       const w = KEO.length;
       const x0 = s > 0 ? a - 1 : a + 3 - w;
       KEO.forEach((h, j) =>
         [...h].forEach((q, i) => B[q] && c.cham(x0 + i, c.my - 1 + j, ...B[q])),
       );
-      for (const i of [0, 1, 2])
-        c.cham(s > 0 ? x0 + w + i : x0 - 1 - i, c.my, i < 2 ? WHITE : GRIP, i < 2 ? 0 : 2);
+      // que gỗ sẫm (que trắng dễ nhìn ra răng); lớp mặt cắt theo cằm nên que bắt đầu ngang giữa viên kẹo
+      for (const i of [0, 1, 2]) c.cham(s > 0 ? x0 + w + i : x0 - 1 - i, c.my + i, GRIP, i ? 2 : 1);
     },
   },
   120: {
@@ -136,12 +136,12 @@ export const MAT_LO_26 = {
     moi: [[0, 0, 1]],
     // tròng kính đỏ hình trái tim che kín mắt, ánh trắng ở góc
     them(c) {
-      const TIM = c.day > 1 ? ["rr.rr", "rwrrr", "rrrrr", ".rrr.", "..R.."] : ["rr.rr", "rwrrr", ".rrr.", "..R.."]; // prettier-ignore
-      const B = { r: [LIP, 1], R: [LIP, 3], w: [WHITE, 0] };
+      const TIM = c.day > 1 ? ["rr_rr", "rw_rr", "rrrrr", ".rrr.", "..R.."] : ["rr_rr", "rwrrr", ".rrr.", "..R.."]; // prettier-ignore
+      const B = { r: [LIP, 1], R: [LIP, 3], w: [WHITE, 0], _: [SKIN, 1] };
       for (const [x, s] of c.trong)
         TIM.forEach(
           (h, j) =>
-          [...h].forEach((q, i) => B[q] && c.cham(x + (c.cheo && s > 0 ? 0 : s) + i - 2, j - 1, ...B[q])), // prettier-ignore
+          [...h].forEach((q, i) => B[q] && c.cham(x + (c.cheo && s > 0 ? 0 : s) + i - 2, j, ...B[q])), // prettier-ignore
         );
     },
   },
@@ -194,14 +194,18 @@ export const PHU_KIEN_26 = {
   104: {
     ten: "Hoạt bản đạp vân",
     id: "acc_van_truot",
-    ve({ S, k, hong, ngang, phat, cham }) {
+    ve({ S, J, k, hong, ngang, phat, cham }) {
       const B = { m: [MAIN, 0], n: [MAIN, 1], s: [SUB, 0], w: [WHITE, 0], k: [GRIP, 3] };
-      const n = Math.max(16, Math.round((ngang ? 21 : 18) * k));
+      // ván dài theo hướng, đặt giữa hai bàn chân để bước rộng vẫn đứng trên ván
+      const chan = [J.legL, J.legR].flatMap((G) => [G.ankle.x, G.toe.x]);
+      const giuaC = (Math.min(...chan) + Math.max(...chan)) / 2;
+      const nam = Math.abs(J.headAnchor.x - hong.x) > 8 * k;
+      const n = Math.max(16, Math.round((ngang || J.cheo ? 25 : 18) * k));
       const ruot = "m".repeat(n - 2);
       const banh = phat > 0 ? "ksswk" : "kwssk";
       const giua = ".".repeat(n - 14);
       const h = [`m${".".repeat(n - 2)}m`, `m${ruot}m`, `.${"n".repeat(n - 2)}.`, `..${banh}${giua}${banh}..`, `...kkk.${giua}.kkk...`]; // prettier-ignore
-      const X = Math.max(2, Math.min(S.W - n - 3, Math.round(hong.x - n / 2)));
+      const X = Math.max(2, Math.min(S.W - n - 3, Math.round((nam ? hong.x : giuaC) - n / 2)));
       dong(cham, S, h, B, X, S.ground - h.length + 1, 305);
       return 0;
     },
@@ -257,10 +261,10 @@ export const KIEM_LO_26 = {
     chan: "khong",
     mau_chan: SUB,
     tua: SUB,
-    hinh({ t, s, dai }) {
+    hinh({ t, s, dai, x, y }) {
       if (t < 0 || t > dai) return null;
       const r = Math.min(2.7, dai * 0.24);
-      if (Math.hypot(t - (dai - r), s) <= r) return [WHITE, (Math.floor(t) + Math.floor(s + 20)) % 2 ? 2 : 0]; // prettier-ignore
+      if (Math.hypot(t - (dai - r), s) <= r) return [WHITE, (x + y) % 2 ? 2 : 0]; // prettier-ignore
       const u = t / dai;
       if (u > 0.48 && u < 0.62) return Math.abs(s) < 2.6 ? [GOLD, s < 0 ? 0 : 1] : null;
       if (u >= 0.62 || Math.abs(s) > 1.3 + u * 1.4) return null;
@@ -314,10 +318,13 @@ export const KIEM_LO_26 = {
     hinh({ t, s, dai }) {
       const u = t / dai;
       if (t < 0 || u > 1) return null;
-      const w = 1.1 + Math.max(0, Math.min(1, (u - 0.34) / 0.42)) * 1.7;
-      const dau = u > 0.9 ? Math.sqrt(Math.max(0, 1 - ((u - 0.9) / 0.11) ** 2)) : 1;
-      if (Math.abs(s) > w * dau) return null;
-      if (u < 0.42) return [SUB, Math.floor(t) % 2 ? 1 : 0];
+      // phình đều từ sát cán tới gần đầu: phình gấp ở cuối thì cỡ nhỏ nhìn ra cái muỗng
+      const r = 2.7;
+      const w = 1.1 + Math.max(0, Math.min(1, (u - 0.12) / 0.62)) * (r - 1.1);
+      // đầu gậy là nửa hình tròn, góc nào cũng bo
+      const dau = Math.max(0, t - (dai - r));
+      if (Math.abs(s) > Math.min(w, Math.sqrt(r * r - dau * dau))) return null;
+      if (u < 0.28) return [SUB, Math.floor(t) % 2 ? 1 : 0];
       return [MAIN, s < -w * 0.3 ? 0 : s < w * 0.5 ? 1 : 2];
     },
   },

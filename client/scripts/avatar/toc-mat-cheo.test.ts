@@ -185,6 +185,11 @@ describe("mặt góc chéo", () => {
       expect(Math.max(...than.map((q) => q[0]))).toBeGreaterThan(R * 0.4);
       return;
     }
+    if (ma === 123) {
+      // khẩu trang mèo phủ kín hàng môi: xét nét miệng mèo vẽ trên khẩu trang
+      expect(tb(diem(L, (r) => r === RAMP.GRIP), 0)).toBeGreaterThan(0.4); // prettier-ignore
+      return;
+    }
     if (ma !== 65 && moi.length && moi.length < 5) expect(tb(moi, 0)).toBeGreaterThan(0.4);
   });
 
@@ -233,6 +238,17 @@ describe("mặt góc chéo", () => {
           expect(N(n).length).toBe(0);
           expect(x.filter((u) => u < R * 0.2).length).toBe(5);
           expect(x.filter((u) => u > R * 0.2).length).toBeGreaterThanOrEqual(2);
+        }
+        return;
+      }
+      if (ma === 125) {
+        // bịt mắt ngủ: dải hồng che cả hai mắt, mỗi bên còn thấy mí nhắm trắng, bên gần đủ bốn điểm
+        for (const n of [0, 1]) {
+          const x = diem(mat("down_right", ma, n), (r, _u, v) => r === RAMP.WHITE && v < R * 0.4).map((p) => p[0]); // prettier-ignore
+          const g = x.filter((u) => u < R * 0.2).length;
+          expect(N(n).length).toBe(0);
+          expect(g).toBeGreaterThanOrEqual(3);
+          expect(x.length - g).toBeGreaterThanOrEqual(2);
         }
         return;
       }
