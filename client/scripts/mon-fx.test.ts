@@ -1,3 +1,4 @@
+import type { KhuDanCuData } from "../src/gfx/khu-dan-cu/data";
 import fs from "node:fs";
 import path from "node:path";
 import { MONSTER_BY_ID, MONSTERS } from "@tien-gioi/shared";
@@ -95,7 +96,7 @@ describe("đòn quái thường: dữ liệu (#2942)", () => {
       fs.writeFileSync(MON_FX_MAPS_FILE, `${JSON.stringify(want, null, 2)}\n`);
     expect(JSON.parse(fs.readFileSync(MON_FX_MAPS_FILE, "utf8"))).toEqual(want);
     expect(Math.max(...Object.values(want))).toBeLessThanOrEqual(MON_FX_CAP);
-    // `check:budget` có cộng chúng (Uy Vân: đòn quái + tờ kỳ cảnh + tờ đồ trấn), và không đếm lần nữa ở phần tĩnh
+    // `check:budget` có cộng chúng (Uy Vân: đòn quái + tờ kỳ cảnh + tờ đồ trấn + khu dân cư), và không đếm lần nữa ở phần tĩnh
     const assets = path.join(ROOT, "client/public/assets");
     const ky = ["uy_van", "uy_van-tran"].reduce((a, to) => {
       const o = JSON.parse(fs.readFileSync(path.join(assets, `ky-canh/${to}.json`), "utf8")) as {
@@ -105,8 +106,13 @@ describe("đòn quái thường: dữ liệu (#2942)", () => {
       return a + o.w * o.h * 4;
     }, 0);
     const npc = JSON.parse(fs.readFileSync(NPC_DT_MAPS_FILE, "utf8")).uy_van as number; // NPC nhiều khung (#3114)
-    const b = want.uy_van! + ky + npc;
-    expect(mapOnlyBytes(assets).uy_van).toEqual({ low: 0, mid: b, high: b, ultra: b });
+    // khu dân cư (#3175): bậc Thấp cũng nạp tờ chính, từ bậc Vừa thêm tờ chuyển động
+    const khu = JSON.parse(
+      fs.readFileSync(path.join(assets, "khu-dan-cu/uy_van.json"), "utf8"),
+    ) as KhuDanCuData;
+    const nha = khu.w * khu.h * 4;
+    const b = want.uy_van! + ky + npc + nha + khu.dong.w * khu.dong.h * 4;
+    expect(mapOnlyBytes(assets).uy_van).toEqual({ low: nha, mid: b, high: b, ultra: b });
     const names = calculateStaticTextureMemory(assets).items.map((i) => i.name);
     expect(names.some((n) => n.startsWith(`mon-fx${path.sep}`))).toBe(false);
   });

@@ -2,8 +2,11 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { getMap, TILE } from "@tien-gioi/shared";
 import { adoptTiledMapFiles } from "../../../shared/src/map-files";
 import { BO_CUC, LAC_HA, UY_VAN, type BoCuc } from "./bo-cuc";
+import { dongTo, TRAN_MB, veTo } from "./dong-to";
+import { run } from "./gen-khu-dan-cu";
 import { kiemBoCuc } from "./kiem";
 import { phoiCanh } from "./phoi-canh";
+import { khungYen, vatKhu } from "./vat-khu";
 
 beforeAll(() => void adoptTiledMapFiles());
 
@@ -52,6 +55,67 @@ describe("bố cục khu dân cư (mục 114)", () => {
       ).toEqual([]);
     }, 60_000);
   }
+  it("client/public/assets/khu-dan-cu == bản sinh lại", () => {
+    expect(run(true)).toEqual([]);
+  });
+  it.each(BO_CUC.map((bc) => [bc.map, bc] as const))(
+    "%s: hai tờ nhỏ, khung không đè nhau, không ra ngoài tờ, không rỗng",
+    (_ten, bc) => {
+      const { chinh, phu, soVat } = dongTo(bc);
+      expect(chinh.cho.length).toBeLessThan(soVat); // hình trùng chỉ giữ một bản
+      for (const to of [chinh, phu]) {
+        const { rong, cao, cho, mb } = to;
+        expect(mb).toBeLessThanOrEqual(TRAN_MB);
+        expect(Math.max(rong, cao)).toBeLessThanOrEqual(2048);
+        cho.forEach((a, i) => {
+          expect(a.x + a.s.w <= rong && a.y + a.s.h <= cao, a.ten).toBe(true);
+          expect(
+            a.s.data.some((v, k) => k % 4 === 3 && v > 0),
+            a.ten,
+          ).toBe(true);
+          for (const b of cho.slice(i + 1))
+            expect(
+              a.x < b.x + b.s.w && b.x < a.x + a.s.w && a.y < b.y + b.s.h && b.y < a.y + a.s.h,
+              `${a.ten} đè ${b.ten}`,
+            ).toBe(false);
+        });
+      }
+    },
+  );
+  it.each(BO_CUC.map((bc) => [bc.map, bc] as const))(
+    "%s: dữ liệu đủ để vẽ; dựng lại từ tờ ra đúng hình của ảnh mẫu",
+    (_ten, bc) => {
+      const to = dongTo(bc);
+      const { data } = to;
+      const sheet = veTo(to.chinh);
+      const goc = vatKhu(bc);
+      expect(data.vat).toHaveLength(bc.nha.length + bc.do.length + bc.cay.length);
+      data.vat.forEach((m, i) => {
+        const k = data.khung[m.v]!;
+        expect(k.o, m.v).toHaveLength(1);
+        const [x, y, w, h] = k.o[0]!;
+        const s = khungYen(goc[i]!);
+        expect([w, h, ...k.neo], m.v).toEqual([s.w, s.h, ...goc[i]!.neo]);
+        let lech = 0;
+        for (let b = 0; b < h; b++)
+          for (let a = 0; a < w; a++)
+            if (
+              sheet.alpha(x + a, y + b) !== s.alpha(a, b) ||
+              (s.alpha(a, b) && sheet.rgb(x + a, y + b) !== s.rgb(a, b))
+            )
+              lech++;
+        expect(lech, m.v).toBe(0);
+        expect([m.x, m.y, m.z === "dat" ? 0 : m.z].every(Number.isInteger), m.v).toBe(true);
+        // đồ chuyển động có đủ khung ở tờ thứ hai; hình khác thì không nằm ở đó
+        expect(data.dong.khung[m.v]?.o.length ?? 0, m.v).toBe(m.cap ? goc[i]!.khung.length : 0);
+      });
+      // nhà, cổng cao phải được khai để mờ khi che người; đồ sát đất và tường dọc thì không
+      bc.nha.forEach((c, i) => {
+        if (c.v === "nha" || c.v.startsWith("cong")) expect(data.vat[i]!.che, c.ten).toBe(true);
+        if (c.dat || c.v === "tuong_doc") expect(data.vat[i]!.che, c.ten).toBeUndefined();
+      });
+    },
+  );
   it("bộ kiểm có răng: mỗi lỗi cố ý đều bị bắt", () => {
     const thu = (bc: BoCuc, co: string) => expect(kiemBoCuc(bc).join("\n")).toContain(co);
     thu(
@@ -65,6 +129,7 @@ describe("bố cục khu dân cư (mục 114)", () => {
     thu({ ...LAC_HA, nha: LAC_HA.nha.filter((c) => c.v !== "tuong_ngang") }, "ranh giới hở");
     thu({ ...LAC_HA, nha: LAC_HA.nha.filter((c) => c.v !== "cau") }, "bị chặn");
     thu({ ...UY_VAN, hienRa: { uy_van_nam: [64, 90] } }, "chỗ hiện ra");
+    thu({ ...LAC_HA, cay: [["dao_hoa", 56.5, 58]] }, "dao_hoa ở 56.5,58 không đứng trên đất");
     thu({ ...UY_VAN, duong: [[61, 84, 2, 5]] }, "hẹp hơn 3 ô");
   });
 });

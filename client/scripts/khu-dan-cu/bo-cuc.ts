@@ -121,7 +121,7 @@ export const LAC_HA: BoCuc = {
   ],
   nha: [
     // cổng và tường
-    vat("Cổng bắc", "cong", [45, 31, 6, 1], { rong: 4 }, [
+    vat("Cổng bắc", "cong_phuong", [45, 31, 6, 1], { rong: 4 }, [
       [45, 31, 1, 1],
       [50, 31, 1, 1],
     ]),
@@ -130,7 +130,7 @@ export const LAC_HA: BoCuc = {
     tuong(60, 31, 6),
     tuongDoc(39, 31, 7),
     tuongDoc(66, 31, 15),
-    vat("Cổng nam", "cong", [45, 59, 6, 1], { rong: 4 }, [
+    vat("Cổng nam", "cong_phuong", [45, 59, 6, 1], { rong: 4 }, [
       [45, 59, 1, 1],
       [50, 59, 1, 1],
     ]),
@@ -159,9 +159,9 @@ export const LAC_HA: BoCuc = {
     nha("Tiệm phục sức", 35, 54, 4, { dau: "vai", den: true, hat: 1 }),
     nha("Lò rèn", 40, 54, 4, { dau: "bua", hat: 9 }),
     // bến hồ
-    vat("Đình nghe đàn", "dinh", [52, 54, 4, 3], {}, [
-      [52, 54, 1, 1],
-      [55, 54, 1, 1],
+    vat("Đình nghe đàn", "dinh", [53, 54, 4, 3], {}, [
+      [53, 54, 1, 1],
+      [56, 54, 1, 1],
     ]),
     { ten: "Cầu đá", v: "cau", o: [57, 46, 3, 4], p: { n: 3, sau: 4 }, dat: true },
     { ten: "Cầu gỗ", v: "cau", o: [57, 37, 3, 3], p: { n: 3, sau: 3, go: true }, dat: true },
@@ -188,7 +188,6 @@ export const LAC_HA: BoCuc = {
     ["hoe_xanh", 39, 53],
     ["hoe_xanh", 34, 52],
     ["dao_non", 55, 51],
-    ["dao_hoa", 53, 58],
     ["truc_ven_song", 64, 33],
     ["dao_non", 51, 38],
     ["hoe_xanh", 29, 58],

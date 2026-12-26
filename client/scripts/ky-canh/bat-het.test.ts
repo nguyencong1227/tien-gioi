@@ -21,10 +21,16 @@ const MB = 1024 * 1024;
 const to = (id: string, duoi: string) => path.join(ASSETS, "ky-canh", `${id}.${duoi}`);
 const banDo = (id: string) => id.replace(/-tran$/, "");
 const BAN_DO = [...new Set(KY_CANH_MAPS.map(banDo))];
-const byteAnh = (id: string) => {
-  const d = readPngDimensions(fs.readFileSync(to(id, "png")))!;
+const byteTep = (tep: string) => {
+  const d = readPngDimensions(fs.readFileSync(tep))!;
   return d.width * d.height * 4;
 };
+const byteAnh = (id: string) => byteTep(to(id, "png"));
+/** Hai tờ khu dân cư (#3175) của bản đồ, 0 nếu chưa có. */
+const byteKhu = (m: string) =>
+  [`${m}.png`, `${m}-dong.png`]
+    .map((t) => path.join(ASSETS, "khu-dan-cu", t))
+    .reduce((n, t) => n + (fs.existsSync(t) ? byteTep(t) : 0), 0);
 const toCua = (m: string) => KY_CANH_MAPS.filter((id) => banDo(id) === m);
 
 /** VRAM (MB) của từng bản đồ ở `tier` khi mọi tờ đều bật: ca xấu nhất của `check:budget`, đổi phần riêng của bản đồ nặng nhất sang bản đồ đang xét. */
@@ -56,11 +62,8 @@ describe("bật hết kỳ cảnh và đồ trấn (#3117)", () => {
     const npc = JSON.parse(fs.readFileSync(NPC_DT_MAPS_FILE, "utf8")) as Record<string, number>; // NPC nhiều khung (#3114)
     for (const m of BAN_DO) {
       const ky = toCua(m).reduce((n, id) => n + byteAnh(id), 0);
-      const cua =
-        m === "lac_ha"
-          ? readPngDimensions(fs.readFileSync(path.join(ASSETS, "cua/vt-07.png")))!
-          : null;
-      const khac = (donQuai[m] ?? 0) + (npc[m] ?? 0) + (cua ? cua.width * cua.height * 4 : 0);
+      const cua = m === "lac_ha" ? byteTep(path.join(ASSETS, "cua/vt-07.png")) : 0;
+      const khac = (donQuai[m] ?? 0) + (npc[m] ?? 0) + cua + byteKhu(m);
       expect(them[m]!.mid! - khac, m).toBe(ky);
       expect(them[m]!.high! - khac, m).toBe(ky);
     }
