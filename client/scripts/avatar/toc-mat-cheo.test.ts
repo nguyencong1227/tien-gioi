@@ -212,16 +212,16 @@ describe("mặt góc chéo", () => {
         return;
       }
       if (ma === 117) {
-        // kính sao: tròng sẫm che kín con ngươi hai bên ở cả hai cột, tròng gần rộng hơn, gọng vàng ở cả hai bên
+        // kính sao: tròng sẫm che kín con ngươi hai bên ở cả hai cột, gọng gần đủ hơn gọng xa
         for (const n of [0, 1]) {
           const kinh = (q: number) => diem(mat("down_right", ma, n), (r) => r === q);
           const [den, gong] = [kinh(RAMP.GRIP), kinh(RAMP.GOLD)];
-          const xaKinh = den.filter((p) => p[0] > R * 0.2).length;
+          const ben = (p: typeof den, xaKia: boolean) => p.filter((q) => q[0] > R * 0.2 === xaKia).length; // prettier-ignore
           expect(N(n).length).toBe(0);
-          expect(xaKinh).toBeGreaterThan(0);
-          expect(den.length - xaKinh).toBeGreaterThan(xaKinh);
-          expect(gong.filter((p) => p[0] > R * 0.2).length).toBeGreaterThan(0);
-          expect(gong.filter((p) => p[0] < R * 0.2).length).toBeGreaterThanOrEqual(4);
+          expect(ben(den, true)).toBeGreaterThan(2);
+          expect(ben(den, false)).toBeGreaterThanOrEqual(ben(den, true));
+          expect(ben(gong, true)).toBeGreaterThan(2);
+          expect(ben(gong, false)).toBeGreaterThan(ben(gong, true)); // sống mũi che cạnh gọng bên xa
         }
         return;
       }
