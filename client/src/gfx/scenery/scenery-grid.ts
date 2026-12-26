@@ -17,7 +17,7 @@ export interface SceneryNpc {
 }
 
 /** Bit của lưới vùng. */
-export const ZONE_CLEAR = 1; // quanh cổng / hang trùm / chỗ đứng NPC: không vật không chặn, không cụm
+export const ZONE_CLEAR = 1; // quanh cổng / hang trùm / chỗ đứng NPC, trong khu dân cư: không vật không chặn, không cụm
 export const ZONE_TOWN = 2; // trong khu an toàn: chỉ loại có `trong_tran`
 export const ZONE_ROAD = 4; // hành lang đường chính: không vật không chặn cao >= 2
 
@@ -65,6 +65,8 @@ export function* buildZonesGen(
   const { w, h } = map.def;
   const z = new Uint8Array(w * h);
   const lair = map.lairPx;
+  // Khu dân cư (mục 114): đồ trong khu đã đặt tay, không rải thêm bia đá, đèn đá vào sân và chân tường
+  const khu = [...(map.def.town.zone ?? []), ...(map.def.walls ?? [])];
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       let bits = 0;
@@ -79,6 +81,8 @@ export function* buildZonesGen(
       for (const n of npcs)
         if (cellDist2(x, y, n.x, n.y) <= NPC_CLEAR_PX * NPC_CLEAR_PX) bits |= ZONE_CLEAR;
       if (townCell(map, x, y)) bits |= ZONE_TOWN;
+      for (const q of khu)
+        if (x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h) bits |= ZONE_CLEAR;
       z[y * w + x] = bits;
     }
     // chia lát theo hàng: dựng cả lưới một lúc là ~9 ms ở bản đồ lớn (x4 ở CPU 4x), lát đầu của `SceneryJob` thành lát nặng nhất
