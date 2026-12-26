@@ -95,7 +95,7 @@ export const MA_TOC_LO_32 = Object.keys(TOC_LO_32).map(Number);
 
 const du = (a, b) => ((a % b) + b) % b;
 /** Ô sát mắt, `d` = số hàng nới thêm trên dưới: mặt nạ nhiều hoa văn tô phẳng ở đây để không lẫn mất mắt. */
-const satMat = (c, x, v, d = 0) =>
+export const satMat = (c, x, v, d = 0) =>
   v >= -d && v <= c.day + d && c.trong.some(([t, s]) => (x - t) * s >= -1 && (x - t) * s <= 2);
 /** Khuôn mặt 143-146: cùng trường với `MAT_LO_3`. */
 export const MAT_LO_32 = {
