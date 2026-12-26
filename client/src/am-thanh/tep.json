@@ -223,5 +223,20 @@
     "path": "nhac/ai/town_kiem_trach.mp3",
     "v": "4ac65f83333e",
     "dur": 66.16
+  },
+  "town_thien_mon_ha": {
+    "path": "nhac/ai/town_thien_mon_ha.mp3",
+    "v": "e74dea532686",
+    "dur": 82.99
+  },
+  "town_ho_lam_hai": {
+    "path": "nhac/ai/town_ho_lam_hai.mp3",
+    "v": "2e987510f653",
+    "dur": 98.99
+  },
+  "town_ma_xa_hoang": {
+    "path": "nhac/ai/town_ma_xa_hoang.mp3",
+    "v": "534ab72e734f",
+    "dur": 54.9
   }
 }
