@@ -1,6 +1,8 @@
 import {
+  BLOCKING,
   DEFAULT_MAP_ID,
   DUNGEON_MAPS,
+  GameMap,
   MAP_BY_ID,
   MAPS,
   MONSTER_BY_ID,
@@ -8,10 +10,13 @@ import {
   TILE,
   getMap,
   npcsOfMap,
+  type MapDef,
 } from "@tien-gioi/shared";
 import { describe, expect, it } from "vitest";
 import {
   MAP_PALETTE,
+  NHA_TUONG,
+  NHA_TUONG_MAU,
   SPAWN_SAFE_PAD,
   buildMapOverview,
   getMapOverview,
@@ -35,7 +40,12 @@ describe("map-overview: dữ liệu tổng quan", () => {
     expect(ov.w).toBe(map.def.w);
     expect(ov.h).toBe(map.def.h);
     expect(ov.terrain.length).toBe(ov.w * ov.h);
-    expect(Array.from(ov.terrain)).toEqual(Array.from(map.tiles));
+    // ô có nhà / tường mang mã riêng, mọi ô khác y nguyên
+    const w = map.def.w;
+    map.tiles.forEach((t, i) => {
+      const nha = !BLOCKING.has(t as T) && map.tileBlocked(i % w, Math.floor(i / w));
+      if (ov.terrain[i] !== (nha ? NHA_TUONG : t)) expect.fail(`${id}: ô ${i} lệch`);
+    });
     // Bản sao: sửa terrain của overview không làm hỏng bản đồ gốc
     expect(ov.terrain).not.toBe(map.tiles);
     expect(ov.zoneOfCell.length).toBe(ov.w * ov.h);
@@ -219,6 +229,32 @@ describe("map-overview: ảnh địa hình", () => {
     expect(Array.from(terrainRGBA(road, 1, 1).slice(0, 3))).toEqual([...MAP_PALETTE[T.Dirt]]);
     const rock = tiny([T.Tree, T.Rock, T.Tree, T.Tree], 2, 2);
     expect(Array.from(terrainRGBA(rock, 1, 1).slice(0, 3))).toEqual([...MAP_PALETTE[T.Rock]]);
+  });
+
+  it("nhà và tường khu dân cư: hiện màu mái ngói, còn thấy khi thu nhỏ, không đè cây / nước", () => {
+    const goc = getMap(DEFAULT_MAP_ID)!.def;
+    const W = 40;
+    const tiles = new Uint8Array(W * W).fill(T.Grass);
+    tiles[10 * W + 10] = T.Tree;
+    tiles[10 * W + 11] = T.Water;
+    const def = { ...goc, w: W, h: W, tiles, portals: [], props: [], lair: undefined };
+    const town = { cx: 25, cy: 25, r: 4 };
+    const dung = (walls: MapDef["walls"]) =>
+      buildMapOverview(new GameMap({ ...def, town, id: "mau_nha", walls }));
+    const ov = dung([{ x: 10, y: 10, w: 5, h: 3 }]);
+    const o = (x: number, y: number) => ov.terrain[y * W + x];
+    expect([o(10, 10), o(11, 10)]).toEqual([T.Tree, T.Water]);
+    expect([o(12, 10), o(14, 12)]).toEqual([NHA_TUONG, NHA_TUONG]);
+    expect([o(9, 10), o(15, 10), o(12, 13)]).toEqual([T.Grass, T.Grass, T.Grass]);
+    expect(ov.terrain.filter((t) => t === NHA_TUONG)).toHaveLength(13);
+    expect(dung(undefined).terrain).not.toContain(NHA_TUONG);
+    const mau = (n: number, x: number, y: number) =>
+      Array.from(terrainRGBA(ov, n, n).slice((y * n + x) * 4, (y * n + x) * 4 + 3));
+    expect(mau(W, 13, 11)).toEqual([...NHA_TUONG_MAU]);
+    expect(mau(W, 11, 10)).toEqual([...MAP_PALETTE[T.Water]]);
+    expect(mau(8, 2, 2)).toEqual([...NHA_TUONG_MAU]); // khối 5 x 5 ô có cả nước, cây, cỏ
+    for (const t of [T.Stone, T.Dirt, T.Rock, T.Grass, T.Sand])
+      expect(dist(NHA_TUONG_MAU, MAP_PALETTE[t])).toBeGreaterThan(60);
   });
 
   it("thu nhỏ bản đồ thật vẫn còn đường đất và nước (không bị trung bình làm mất)", () => {

@@ -541,7 +541,7 @@ describe("chunk UI nạp lười KHÔNG lọt vào gói khởi động (#1702 P2
     expect(budget.static.lazyOnDemand!["ui-sect-panel"]).toBeGreaterThan(0);
     // hai trần cũ KHÔNG được nâng để nhường chỗ cho chunk mới (#2576)
     expect(budget.static.lazyUiGzipKb).toBe(45);
-    expect(budget.static.totalJsGzipKb).toBe(584);
+    expect(budget.static.totalJsGzipKb).toBe(592); // 584 -> 592 cho lớp vẽ khu dân cư (A, #3207)
   });
 
   it("tên tệp cửa vào quyết định tên chunk: `ui-panels.ts` ra `ui-panels-<băm>.js` (khớp LAZY_UI_CHUNK_RE của check:budget; đổi tên thì chunk rơi lại vào tổng)", () => {
