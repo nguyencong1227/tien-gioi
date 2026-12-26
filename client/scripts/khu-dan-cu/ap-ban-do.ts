@@ -1,7 +1,7 @@
 /* global console */
 /**
  * Đưa bố cục khu dân cư vào bản đồ thật (mục 114, #3175): CHỈ chạy cho nơi người dùng đã duyệt.
- *   npx tsx client/scripts/khu-dan-cu/ap-ban-do.ts lac_ha && npm run map:build -w server -- lac_ha
+ *   npx tsx client/scripts/khu-dan-cu/ap-ban-do.ts lac_ha && npm run map:build -w server -- lac_ha && npm run build:packs -w client
  * Ghi hai chỗ: `shared/maps/<id>.json` (ô nền ở lớp `logic`, thuộc tính `townZone`, `walls`, `handEdited`), và chỗ đứng NPC ở `shared/src/khu-dan-cu.ts`.
  * Chạy lại nhiều lần cho cùng kết quả; sửa bố cục thì sửa `bo-cuc.ts` rồi chạy lại, đừng sửa tay hai tệp kia.
  */
@@ -73,7 +73,9 @@ export const KHU_DAN_CU_NPC: Readonly<
 > = ${JSON.stringify(Object.fromEntries(nhan.map((bc) => [bc.map, khuCua(bc).npcs])))};
 `;
   fs.writeFileSync(ra, await format(ma, { ...(await resolveConfig(ra)), parser: "typescript" }));
-  console.log(`đã áp ${ids.join(", ")}; chạy tiếp: npm run map:build -w server -- <id>`);
+  console.log(
+    `đã áp ${ids.join(", ")}; chạy tiếp: npm run map:build -w server -- <id>, rồi npm run build:packs -w client (thiếu thì client bỏ gói vì sai băm)`,
+  );
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) await chay(process.argv.slice(2));
