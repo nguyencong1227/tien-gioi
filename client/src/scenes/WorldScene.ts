@@ -170,7 +170,7 @@ import {
 } from "../gfx/private-tileset";
 import { groundHalf, groundWanted, wavesWanted } from "../gfx/ground/ground-gate";
 import type { GroundLayer } from "../gfx/ground/ground-layer";
-import { khuDanCuWanted } from "../gfx/khu-dan-cu/khu-dan-cu-gate";
+import { khuDanCuWanted, taiLai } from "../gfx/khu-dan-cu/khu-dan-cu-gate";
 import type { KhuDanCuLayer } from "../gfx/khu-dan-cu/khu-dan-cu-layer";
 import { kyCanhWanted } from "../gfx/ky-canh/ky-canh-gate";
 import { skyCells, skyPatches, skyTiles } from "../gfx/ky-canh/sky-flat";
@@ -922,6 +922,9 @@ export class WorldScene extends Phaser.Scene {
   private propsSeq = 0;
   /** Khu dân cư (mục 114; `?khudancu=1` tới khi được duyệt): sống tới khi đổi bản đồ như vật đặt tay, không phụ thuộc cờ cảnh kiểu mới; công khai cho script chụp. */
   khuDanCu?: KhuDanCuLayer;
+  /** Nền nhà vẽ tạm theo `MapDef.walls` khi tờ khu dân cư tải hỏng: chỗ chặn đường không bao giờ vô hình. */
+  private nenNha?: Phaser.GameObjects.Graphics;
+  private khuSeq = 0;
   /** Mờ khi che người (L3 của #2146, `gfx/scenery/occlusion.ts`): chỉ có khi có sprite cao >= ngưỡng (mặc định 3 ô; hiện chưa có vật nào, nên không tốn gì). */
   private occ?: { fader: OcclusionFader };
   /** Độ sâu đồ rơi: món nằm sau cây / đá được vẽ trên vật che (#2777). */
@@ -1818,15 +1821,35 @@ export class WorldScene extends Phaser.Scene {
   private startKhuDanCu() {
     const { id } = this.map.def;
     if (!khuDanCuWanted(window.location.search, id)) return;
-    const con = () => this.map.def.id === id && this.sys.isActive() && !this.khuDanCu;
-    void import("../gfx/khu-dan-cu/khu-dan-cu-layer")
-      .then(({ taiKhuDanCu }) => taiKhuDanCu(this, id, con))
-      .then((l) => {
-        if (!l) return;
-        this.khuDanCu = l;
-        this.buildOccluders();
-      })
-      .catch(() => {});
+    const seq = ++this.khuSeq;
+    const con = () => seq === this.khuSeq && this.sys.isActive();
+    void taiLai(
+      () =>
+        import("../gfx/khu-dan-cu/khu-dan-cu-layer").then(({ taiKhuDanCu }) =>
+          taiKhuDanCu(this, id, con),
+        ),
+      con,
+      () => this.veNenNha(),
+    ).then((l) => {
+      if (!l) return;
+      this.nenNha?.destroy();
+      this.nenNha = undefined;
+      this.khuDanCu = l;
+      this.buildOccluders();
+    });
+  }
+
+  /** Mỗi căn nhà, đoạn tường là một nền phẳng đúng các ô nó chặn; nằm sát đất, dưới mọi bóng. */
+  private veNenNha() {
+    const { walls } = this.map.def;
+    if (!walls?.length || this.nenNha) return;
+    const g = this.add.graphics().setDepth(-7.5);
+    g.fillStyle(0x6b4a3a).lineStyle(4, 0x3a2620);
+    for (const q of walls) {
+      g.fillRect(q.x * TILE, q.y * TILE, q.w * TILE, q.h * TILE);
+      g.strokeRect(q.x * TILE + 2, q.y * TILE + 2, q.w * TILE - 4, q.h * TILE - 4);
+    }
+    this.nenNha = g;
   }
 
   /** Bỏ hình vật đặt tay của bản đồ vừa rời, kể cả lần tải đang dở. */
@@ -1834,8 +1857,11 @@ export class WorldScene extends Phaser.Scene {
     this.propsSeq++;
     for (const p of this.propImages) p.im.destroy();
     this.propImages = [];
+    this.khuSeq++;
     this.khuDanCu?.destroy();
     this.khuDanCu = undefined;
+    this.nenNha?.destroy();
+    this.nenNha = undefined;
     const key = propTextureKey(mapArtId(this.map.def.id));
     if (!keepTexture && this.textures.exists(key)) this.textures.remove(key);
   }
