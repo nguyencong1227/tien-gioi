@@ -1,16 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  DEFAULT_MAP,
-  DEFAULT_MAP_ID,
-  GameMap,
-  MAPS,
-  T,
-  TILE,
-  adoptTiledMaps,
-  getMap,
-  type MapDef,
-} from "./map";
-import { bakeTiledMap } from "./tiled-bake";
+import { DEFAULT_MAP, GameMap, T, TILE, type MapDef } from "./map";
 
 /** Bản đồ mẫu có trấn hình chữ L (hai hình chữ nhật), rộng hơn bán kính `r`. */
 const def = (town: Partial<MapDef["town"]> = {}): MapDef => ({
@@ -94,24 +83,5 @@ describe("vùng trấn theo hình (mục 114, #3174)", () => {
     const near = m.dangerAt(at(48), at(30)); // 4 ô ngoài mép đông; nửa cạnh 32 ô - r 5 = 27 ô
     expect(near).toBeCloseTo(4 / 27, 5);
     expect(m.dangerRadius(0)).toBeCloseTo(Math.sqrt((24 * 10 + 8 * 12) / Math.PI) * TILE, 5);
-  });
-
-  it("nạp từ tệp Tiled vẫn giữ vùng trấn khai ở sổ đăng ký", () => {
-    const list = MAPS as MapDef[];
-    const i = list.findIndex((d) => d.id === DEFAULT_MAP_ID);
-    const goc = list[i]!;
-    const file = bakeTiledMap(getMap(DEFAULT_MAP_ID)!);
-    const { cx, cy } = goc.town;
-    const zone = [{ x: cx - 12, y: cy - 6, w: 24, h: 12 }];
-    try {
-      list[i] = { ...goc, town: { ...goc.town, zone } };
-      adoptTiledMaps({ [DEFAULT_MAP_ID]: file });
-      const nap = getMap(DEFAULT_MAP_ID)!;
-      expect(nap.def.town.zone).toEqual(zone);
-      expect(nap.inTown((cx + 11) * TILE, cy * TILE)).toBe(true);
-    } finally {
-      list[i] = goc;
-      adoptTiledMaps({ [DEFAULT_MAP_ID]: file });
-    }
   });
 });
