@@ -36421,6 +36421,141 @@
           "ngay": "2026-12-26"
         }
       ]
+    },
+    "YP-83": {
+      "doi_tuong": "Y phục: Hùng kê bào (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-83/T.png",
+          "chu_thich": "gà trống trắng mào đỏ, mỏ vàng, đuôi đỏ cong. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-84": {
+      "doi_tuong": "Y phục: Uất kim hương quần (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-84/T.png",
+          "chu_thich": "bó uất kim hương hồng, trắng, vàng buộc nơ giữa vạt. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-85": {
+      "doi_tuong": "Y phục: Chương ngư dạ y (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-85/T.png",
+          "chu_thich": "bạch tuộc đỏ mắt to, các vòi uốn quanh gấu. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-86": {
+      "doi_tuong": "Y phục: Hà đồn hải phục (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-86/T.png",
+          "chu_thich": "cá nóc vàng phồng tròn bụng trắng, gai tua tủa. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-55": {
+      "doi_tuong": "Mũ: Mũ cừu bông (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-55/T.png",
+          "chu_thich": "cừu bông: lông trắng xoăn thành cụm, mặt nâu sẫm, tai rủ ngang. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-56": {
+      "doi_tuong": "Mũ: Mũ đào tiên (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-56/T.png",
+          "chu_thich": "quả đào tiên hồng chóp nhọn, rãnh cong, hai lá xanh. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-57": {
+      "doi_tuong": "Mũ: Mũ khỉ con (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-57/T.png",
+          "chu_thich": "khỉ con: lông nâu, mặt màu da hình trái tim, hai tai tròn. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "AC-35": {
+      "doi_tuong": "Áo choàng: Ngọc đồn phi phong (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-35/T.png",
+          "chu_thich": "cá heo nhảy qua trăng tròn trên sóng trắng, trời đêm có sao. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "AC-36": {
+      "doi_tuong": "Áo choàng: Thiên hạt phi phong (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-36/T.png",
+          "chu_thich": "bọ cạp vàng giơ hai càng, đuôi cong có ngòi đỏ. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
     }
   }
 }
