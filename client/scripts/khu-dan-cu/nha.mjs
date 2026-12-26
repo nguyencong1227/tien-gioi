@@ -1,7 +1,7 @@
 // Bộ mảnh nhà / tường / cổng dùng chung cho khu dân cư (QUYET_DINH_M3 mục 114). Vẽ ở nửa cỡ: 1 điểm = 2 px trong game, một ô = 16 điểm.
 // Mọi hàm trả `Tranh`, chân hình là GIỮA CẠNH ĐÁY. Kiểu vùng nằm ở `KIEU` (màu ngói, vách, gỗ): vùng mới chỉ thêm một bảng màu.
 import { bam, tron } from "../canh-quan/net.mjs";
-import { DA, DO, DONG, GO, LUA, MUC, to } from "../ky-canh/do-tran.mjs";
+import { DA, DO, DONG, GO, LUA, MUC, N, TAU, khoi, to } from "../ky-canh/do-tran.mjs";
 import { hop, maiVo, vien } from "../ky-canh/net-chung.mjs";
 
 export const O = 16;
@@ -165,9 +165,14 @@ function bac(t, cx, r, y0, n) {
       (x, y) => DA[y === y0 + i * 2 ? 4 : 1],
     );
 }
-const denTreo = (t, x, y) => {
-  t.px(x, y, GO[1]);
-  hop(t, x - 2, y + 1, x + 2, y + 6, (a, b) =>
+/** Đèn lồng nhỏ treo dưới mái, đung đưa quanh móc: hàng càng thấp càng lệch. Móc ở `NEO_DEN`. */
+export const NEO_DEN = [5, 1];
+export function denTreo(k = 0) {
+  const g = to(11, 11);
+  const t = to(11, 11);
+  const [x, y] = NEO_DEN;
+  g.px(x, y, GO[1]);
+  hop(g, x - 2, y + 1, x + 2, y + 6, (a, b) =>
     (a === x - 2 || a === x + 2) && (b === y + 1 || b === y + 6)
       ? null
       : a === x
@@ -178,15 +183,35 @@ const denTreo = (t, x, y) => {
             ? DO[3]
             : DO[2],
   );
-  t.px(x, y + 7, DONG[3]);
-  t.px(x, y + 8, DO[2]);
-};
+  g.px(x, y + 7, DONG[3]);
+  g.px(x, y + 8, DO[2]);
+  const nga = Math.sin((k / N) * TAU);
+  for (let b = 0; b < g.h; b++)
+    for (let a = 0; a < g.w; a++)
+      if (g.dac(a, b)) t.px(a + Math.round((nga * (b - y)) / 6), b, g.s.rgb(a, b));
+  return vien(t, MUC);
+}
+
+/** Ống khói gạch trên mái, khói bếp bay lên rồi tan. Neo ở chân ống. */
+export const NEO_KHOI = [11, 38];
+export function khoiBep(k = 0) {
+  const t = to(22, 38);
+  hop(t, 8, 29, 13, 36, (x, y) => DA[(y - 29) % 3 === 0 ? 1 : x < 10 ? 3 : 2]);
+  hop(t, 7, 27, 14, 28, (x, y) => DA[y === 27 ? 4 : 1]);
+  vien(t, MUC);
+  khoi(t, 10.5, 24, 19, k, undefined, 1.5);
+  return t;
+}
 
 /**
  * Nhà ngói `rong` ô, `tang` 1..3 tầng. `dau` biển nghề, `den` treo đèn lồng, `hien` hiên có cột phía trước.
+ * Đèn lồng và ống khói là hình RIÊNG để chuyển động (`denTreo`, `khoiBep`): hàm chỉ trả chỗ treo ở `treo` = [tên, x, y].
  * Phần chặn đường là `rong` x 3 ô dưới; mái cao hơn thì người đứng sau bị che, lúc đó mái mờ đi.
  */
-export function nha(K, { rong, tang = 1, dau, den = false, hat = 1, sang = true, lon = false }) {
+export function nha(
+  K,
+  { rong, tang = 1, dau, den = false, bep = 0, hat = 1, sang = true, lon = false },
+) {
   const w = rong * O;
   const cao = lon ? 28 : 23;
   const maiCao = Math.min(lon ? 32 : 27, 15 + w * 0.16);
@@ -232,7 +257,19 @@ export function nha(K, { rong, tang = 1, dau, den = false, hat = 1, sang = true,
   bac(t, cx, lon ? 14 : 8, t.h - 2 - bacN * 2 + 1, bacN);
   const g = veTang[0];
   if (dau) bien(t, cx, g.dinh + 5, dau);
-  if (den) for (const h of [-1, 1]) denTreo(t, cx + h * Math.round(lon ? 24 : 12), g.dinh + 6);
+  t.treo = [];
+  if (den)
+    for (const h of [-1, 1])
+      t.treo.push(["den_treo", cx + h * Math.round(lon ? 24 : 12), g.dinh + 6]);
+  if (bep) {
+    // ống khói đứng trên sườn mái, chân ngập dưới mặt ngói
+    const m = veTang.at(-1);
+    t.treo.push([
+      "khoi_bep",
+      Math.round(cx + bep * m.r * 0.55),
+      Math.round(m.dinh + 5 - maiCao * 0.8),
+    ]);
+  }
   return vien(t, MUC);
 }
 

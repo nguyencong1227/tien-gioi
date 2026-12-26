@@ -62,6 +62,7 @@ export function dongTo(bc: BoCuc) {
         ? { che: true as const }
         : {}),
       ...(m.bong ? { bong: m.bong } : {}),
+      ...(m.theo !== undefined ? { theo: m.theo } : {}),
     };
   });
   const chinh = xep(yen, neo);
