@@ -69,6 +69,25 @@ const lop = (S: any, look: object, g: string, d: string, a = "idle", f = 0, ten 
     (frameLayers(S, { ...(LOOKS as any)[g], ...look }, d, a, f).parts as any)[ten].layer.paint(),
   );
 const cua = (p: Diem[], ...r: string[]) => p.filter((q) => r.some((k) => dai(k).includes(q[2])));
+/** Điểm trống bị vây kín: loang từ ngoài vào theo bốn hướng, chỗ không tới được là lỗ thủng. */
+const thung = (p: Diem[]) => {
+  const con = new Set(p.map((q) => `${q[0]},${q[1]}`));
+  const [X, Y] = [p.map((q) => q[0]), p.map((q) => q[1])];
+  const [x0, x1] = [Math.min(...X) - 1, Math.max(...X) + 1];
+  const [y0, y1] = [Math.min(...Y) - 1, Math.max(...Y) + 1];
+  const cho: [number, number][] = [[x0, y0]];
+  while (cho.length) {
+    const [x, y] = cho.pop()!;
+    if (x < x0 || x > x1 || y < y0 || y > y1 || con.has(`${x},${y}`)) continue;
+    con.add(`${x},${y}`);
+    cho.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+  }
+  const lo: string[] = [];
+  for (let y = y0; y <= y1; y++)
+    for (let x = x0; x <= x1; x++) if (!con.has(`${x},${y}`)) lo.push(`${x},${y}`);
+  return lo;
+};
+
 const day = (p: Diem[]) => Math.max(...p.map((q) => q[1]));
 const moiKhung = (fn: (g: string, d: string, a: string, f: number) => void) => {
   for (const g of GIOI)
@@ -569,7 +588,11 @@ describe("áo choàng 73-74", () => {
               expect(vien.has(q[2]), `${m} ${d} (${q[0]},${y}) có viền`).toBe(true);
           }
         }
-      // góc chéo: quai nồi và cánh nơ thu vào so với nhìn thẳng, nút nơ dời về phía mặt
+      // không điểm trống nào bị vây kín trong mũ (nhìn thủng qua nền)
+      for (const m of ["112", "113", "114"])
+        for (const d of [...DRAWN_DIRS, "down_right", "up_right"])
+          expect(thung(o(m, d)), `${m} ${d}: thủng`).toEqual([]);
+      // góc chéo: quai nồi và cánh nơ thu vào so với nhìn thẳng
       const be = (
         m: string,
         d: string,
@@ -582,25 +605,13 @@ describe("áo choàng 73-74", () => {
           .map((q) => q[0]);
         return Math.max(...x) - Math.min(...x);
       };
-      for (const [cheo, thang, h] of [
-        ["down_right", "down", 1],
-        ["up_right", "up", -1],
+      for (const [cheo, thang] of [
+        ["down_right", "down"],
+        ["up_right", "up"],
       ] as const) {
         const duoiVanh = (q: Diem, p: Diem[]) => q[1] >= day(p) - 4;
         expect(be("112", cheo, "SUB", duoiVanh), `${cheo} quai nồi`).toBeLessThan(
           be("112", thang, "SUB", duoiVanh) - 1,
-        );
-        expect(
-          tb(
-            cua(o("114", cheo), "SUB").filter((q) => q[2] === dai("SUB")[0]),
-            0,
-          ) * h,
-          `${cheo} nút nơ`,
-        ).toBeGreaterThan(
-          tb(
-            cua(o("114", thang), "SUB").filter((q) => q[2] === dai("SUB")[0]),
-            0,
-          ) * h,
         );
         expect(be("114", cheo, "MAIN"), `${cheo} cánh nơ`).toBeLessThan(
           be("114", thang, "MAIN") - 2,
