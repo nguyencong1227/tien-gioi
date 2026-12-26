@@ -177,6 +177,9 @@ const benChan = ({ S, J, k, hong, ngang, sau }, w) => {
   const x = ngang || nam ? hong.x - 14 * k - w / 2 : hong.x + (sau ? 1 : -1) * 15 * k - w / 2;
   return Math.max(2, Math.min(S.W - w - 3, x));
 };
+/** Món vẽ quay phải: đứng bên trái người thì lật ra ngoài để vạt áo không che đầu; nhìn ngang giữ chiều đi. */
+const quayRa = ({ hong, ngang }, x, h) =>
+  !ngang && x < hong.x ? h.map((r) => [...r].reverse().join("")) : h;
 /** Bên bay cạnh đầu: chéo sau thì sang trái, vì tay phải giơ lên khi bổ. */
 const benDau = (J) => ((J.cheo ?? J.dir) === "up_right" ? -1 : 1);
 /** Phụ kiện 119-122: `ve(c)` như `PHU_KIEN_4`. */
@@ -218,7 +221,8 @@ export const PHU_KIEN_30 = {
               ".kkkkkkkkk...",
               ".kkkk.kkkk...",
             ];
-      dong(cham, S, h, B, benChan(c, 13), S.ground - h.length + 1, 300);
+      const x = benChan(c, 13);
+      dong(cham, S, quayRa(c, x, h), B, x, S.ground - h.length + 1, 300);
       return 0;
     },
   },
@@ -259,7 +263,8 @@ export const PHU_KIEN_30 = {
               ".kmk....kmk....",
               ".kkk....kkk....",
             ];
-      dong(cham, S, h, B, benChan(c, 15), S.ground - h.length + 1, 300);
+      const x = benChan(c, 15);
+      dong(cham, S, quayRa(c, x, h), B, x, S.ground - h.length + 1, 300);
       return 0;
     },
   },
@@ -384,8 +389,8 @@ export const KIEM_LO_30 = {
       const u = t / dai;
       if (t < 0 || u > 1) return null;
       const a = Math.abs(s);
-      if (u < 0.44) return a < (u < 0.05 || u > 0.38 ? 2.2 : 3.2) ? [MAIN, a < 0.7 ? 0 : a < 1.8 ? 2 : 1] : null; // prettier-ignore
-      if (u < 0.5) return a < 2 ? [SUB, 0] : null;
+      if (u < 0.36) return a < (u < 0.05 || u > 0.3 ? 2.2 : 3.2) ? [MAIN, a < 0.7 ? 0 : a < 1.8 ? 2 : 1] : null; // prettier-ignore
+      if (u < 0.42) return a < 2 ? [SUB, 0] : null;
       if (t < dai - 4) return a < 1.2 ? [STEEL, s < 0 ? 0 : 2] : null;
       return a < 2.4 ? [STEEL, s < 0 ? 0 : 1] : null;
     },

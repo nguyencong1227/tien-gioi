@@ -505,10 +505,12 @@ describe("phụ kiện 119-122", () => {
         expect(den.length, `${nhan}: tai, tay chân đen`).toBeGreaterThanOrEqual(64);
         expect(doan(den, cao(den)), `${nhan}: hai tai`).toBe(2);
         expect(truc.length, `${nhan}: cành trúc`).toBeGreaterThanOrEqual(9);
-        const xTruc = nhip("119").map((p) => Math.min(...cua(p, "SUB").map((q) => q[0])) - Math.min(...p.map((q) => q[0]))); // prettier-ignore
-        expect(Math.max(...xTruc) - Math.min(...xTruc), `${nhan}: gặm trúc`).toBeGreaterThanOrEqual(
-          3,
-        );
+        const xTruc = nhip("119").map((p) => Math.abs(tb(cua(p, "SUB"), 0) - tb(cua(p, "MAIN"), 0))); // prettier-ignore
+        expect(Math.max(...xTruc) - Math.min(...xTruc), `${nhan}: gặm trúc`).toBeGreaterThan(1);
+        // nhìn thẳng và sau lưng: cành trúc, đầu lạc đà ở phía xa người, không bị vạt áo che
+        const xaNg = (p: Diem[]) => Math.abs(tb(p, 0) - J.hipC.x);
+        if (d !== "right")
+          expect(xaNg(truc), `${nhan}: trúc phía ngoài`).toBeGreaterThan(xaNg(trangG));
         // 120: lạc đà hai bướu rời, yên màu phụ viền vàng, đầu cao hơn bướu, đi thì gật
         const ld = ve(S, "120", g, d);
         const [longL, yen] = [cua(ld, "MAIN"), cua(ld, "SUB")];
@@ -516,8 +518,11 @@ describe("phụ kiện 119-122", () => {
         expect(longL.length, `${nhan}: lông lạc đà`).toBeGreaterThanOrEqual(44);
         expect(yen.length, `${nhan}: yên`).toBeGreaterThanOrEqual(18);
         expect(cua(ld, "GOLD").length, `${nhan}: hoa văn yên`).toBeGreaterThanOrEqual(3);
-        const xD = tb(yen, 0) + 5;
-        const buou = longL.filter((q) => q[0] < xD && q[1] < cao(yen));
+        const dauL = longL.filter((q) => q[1] === cao(longL));
+        if (d !== "right")
+          expect(xaNg(dauL), `${nhan}: đầu quay ra`).toBeGreaterThan(xaNg(yen) + 4);
+        else expect(tb(dauL, 0), `${nhan}: đầu theo chiều đi`).toBeGreaterThan(tb(yen, 0) + 4);
+        const buou = longL.filter((q) => Math.abs(q[0] + 0.5 - tb(yen, 0)) < 5 && q[1] < cao(yen));
         expect(doan(buou, cao(buou)), `${nhan}: hai bướu`).toBe(2);
         expect(cao(longL), `${nhan}: đầu cao hơn bướu`).toBeLessThan(cao(buou));
         const caoD = nhip("120").map((p) => thap(p) - cao(cua(p, "MAIN")));
