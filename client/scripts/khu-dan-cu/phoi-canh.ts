@@ -16,33 +16,12 @@ import { fitZoom } from "../../src/gfx/scale";
 import { decodePNG, Surface } from "../avatar/surface.mjs";
 import { bam } from "../canh-quan/net.mjs";
 import { veBanDo } from "../canh-quan/to-canh-quan.mjs";
-import { VAT } from "../ky-canh/lac-ha.mjs";
-import { VAT_TRAN } from "../ky-canh/tran-co-ky-canh.mjs";
 import { BO_CUC, nenMoi, trong, type BoCuc } from "./bo-cuc";
-import { congPhuong } from "./cong-phuong.mjs";
-import * as N from "./nha.mjs";
+import { cayCua, khungYen, vatKhu } from "./vat-khu";
 
 const GOC = fileURLToPath(new URL("../../..", import.meta.url));
 const LE = 5;
 type Hinh = { s: Surface; x: number; y: number; z: number; ai?: string };
-
-export const ve: Record<string, (K: any, p: any) => { s: Surface }> = {
-  nha: (K, p) => N.nha(p.dan ? N.KIEU.uy_van_dan : K, p),
-  tuong_ngang: (K, p) => N.tuongNgang(K, p.n, { thanh: p.thanh, cao: p.thanh ? 36 : 20 }),
-  tuong_doc: (K, p) => N.tuongDoc(K, p.n, { thanh: p.thanh, cao: p.thanh ? 36 : 20 }),
-  cong: (K, p) => N.cong(K, p),
-  cong_phuong: (_, p) => congPhuong(undefined, p.rong),
-  tru_cong: (K) => N.truCong(K),
-  vong_lau: (K, p) => N.vongLau(K, p),
-  gieng: (K) => N.gieng(K),
-  dinh: (K) => N.dinh(K),
-  dai: () => N.daiLinhCan(),
-  cau: (_, p) => N.cauDa(p.n, p.sau, p.go),
-  vuon: (_, p) => N.vuonThuoc(p.n, p.m),
-  tran: () => N.tranHoThanh(),
-  linh_thu: (_, p) => N.linhThu(p.lat),
-  san: (_, p) => N.sanGo(p.n, p.m, p),
-};
 
 export function phoiCanh(bc: BoCuc, veNen = true) {
   const map = getMap(bc.map)!;
@@ -69,7 +48,6 @@ export function phoiCanh(bc: BoCuc, veNen = true) {
         anh.data.set(buf.subarray(b * M * 4, (b * M + n) * 4), ((y + b) * W + x) * 4);
       }
     }
-  const K = (N.KIEU as Record<string, unknown>)[bc.kieu];
   const ds: Hinh[] = [];
   /** `s` nửa cỡ, chân giữa ở (px, py) thế giới. */
   const dat2 = (s: Surface, px: number, py: number, z = py) =>
@@ -83,46 +61,20 @@ export function phoiCanh(bc: BoCuc, veNen = true) {
         for (let c = 0; c < 3; c++) anh.data[i + c] = anh.data[i + c]! * 0.72;
       }
   };
-  for (const c of bc.nha) {
-    const [x, y, a, b] = c.o;
-    const s = ve[c.v]!(K, c.p ?? {}).s;
-    if (c.v === "tuong_doc") {
-      ds.push({
-        s: s.scale(2),
-        x: Math.round((x + a / 2) * TILE - s.w),
-        y: (y + b) * TILE - s.h * 2,
-        z: y * TILE,
-      });
-      continue;
-    }
-    const cx = (x + a / 2) * TILE;
-    const day = (y + b) * TILE;
-    if (c.dat) dat2(s, cx, c.v === "tran" ? day : c.v === "cau" ? day + 20 : day + 16, -1);
-    else {
-      if (c.chan?.length && !c.v.startsWith("cong")) bong(cx + 6, day - 4, (a * TILE) / 2 + 8, 12);
-      dat2(s, cx, day + 2, day);
-    }
-  }
-  const kho = { ...VAT, ...((VAT_TRAN as Record<string, object>)[bc.map] ?? {}) } as Record<
-    string,
-    any
-  >;
-  for (const [v, x, y, lat] of bc.do) {
-    const { khung, neo } = kho[v];
-    const s: Surface = lat ? khung[1].s.flipX() : khung[1].s;
-    const nx = lat ? s.w - neo[0] : neo[0];
-    bong(x * TILE, y * TILE, Math.min(26, s.w * 0.5), 7);
+  for (const m of vatKhu(bc)) {
+    if (m.bong) bong(...m.bong);
+    const s = m.lat ? khungYen(m).flipX() : khungYen(m);
+    const nx = m.lat ? s.w - m.neo[0] : m.neo[0];
     ds.push({
       s: s.scale(2),
-      x: Math.round(x * TILE - nx * 2),
-      y: Math.round(y * TILE - neo[1] * 2),
-      z: y * TILE,
+      x: Math.round(m.x - nx * 2),
+      y: Math.round(m.y - m.neo[1] * 2),
+      z: m.z === "dat" ? -1 : m.z,
     });
   }
   // cây, đá, cỏ của vùng
   const to = veBanDo(bc.map) as { kind: string; variant: number; surf: Surface }[];
-  const slug = (k: string) => k.split(".").pop()!;
-  const cay = to.filter((e) => e.kind.includes(".cay.") && e.surf.w <= 40);
+  const cay = cayCua(bc.map);
   const daNho = to.filter((e) => /\.canh\.da_/.test(e.kind) && e.surf.w === 16 && e.surf.h <= 24);
   const daLon = to.filter((e) => /\.canh\.da_/.test(e.kind) && e.surf.w === 32 && e.surf.h >= 32);
   const daXong = new Set<number>();
@@ -132,12 +84,6 @@ export function phoiCanh(bc: BoCuc, veNen = true) {
   const trongKhu = (x: number, y: number) => bc.vung.some((v) => trong(v, x, y));
   const chon = (l: { surf: Surface }[], x: number, y: number, k: number) =>
     l[Math.floor(bam(x, y, k) * l.length)]!.surf;
-  for (const [ten, x, y] of bc.cay) {
-    const l = ten === "*" ? cay : cay.filter((e) => slug(e.kind) === ten);
-    if (!l.length) throw new Error(`${bc.map}: không có cây ${ten}`);
-    bong((x + 0.5) * TILE, (y + 0.9) * TILE, 22, 9);
-    dat2(chon(l, x, y, 3), (x + 0.5) * TILE, (y + 1) * TILE);
-  }
   const chiem = (x: number, y: number) =>
     bc.nha.some((c) => trong(c.o, x, y)) || bc.duong.some((d) => trong(d, x, y));
   for (let y = Y0; y < Y1; y++)
