@@ -179,7 +179,14 @@ export const MU_TP17 = {
       if (ngang) {
         gan(L, T, ["SSS.", "SSSS", "SSSS", "SSS."], c + v - 3, Y(-1.44), 54, 6);
         dongNho(nho, ["wk", "wk"], B, c + v - 2, Y(-1.36));
-      } else dongNho(nho, [".SSSSSS.", "SwkSSwkD", "SwkSSwkD", ".SSkkSD."], B, c - 4, Y(-1.44));
+      } else
+        dongNho(
+          nho,
+          ["..SSSS..", ".SwSSwS.", ".SkSSkS.", ".SSSSSD.", "..SkkD.."],
+          B,
+          c - 4,
+          Y(-1.44),
+        );
     },
   },
   // quả đào tiên: chóp nhọn, rãnh cong, hai lá xanh
@@ -252,24 +259,23 @@ export const CHOANG_TP17 = {
     khoet: () => 0,
     ve: tranh(
       [
-        ".....ggggg......",
-        "....gggggggs....",
-        "...ggggggsss....",
-        "...ggsssssssss..",
-        "..gsssssssssks..",
-        "..sssssSwwsssSSS",
-        ".sssssSgggwwww..",
-        ".sssS.sSggg.....",
-        "sssS..SS........",
-        "sSS.............",
-        "sss.............",
-        "s.ss............",
+        "......ggggg.....",
+        "....sggggggg....",
+        "....sssgggggg...",
+        "..sssssssssgg...",
+        "..sksssssssssg..",
+        "SSSssswwSsssss..",
+        "..wwwwgggSsssss.",
+        ".....gggSs.Ssss.",
+        "........SS..Ssss",
+        ".............SSs",
+        "............ss.s",
         "S....w....w.....",
         "..wwwwww.wwww.ww",
         "wwwvwwwwwwvwwwvw",
       ],
       8,
-      (_y0, _cao, day) => day - 17,
+      (_y0, _cao, day) => day - 15,
       (a, b, cao) => (du(a * 7 + b * 5, 41) === 0 && b < cao * 0.6 ? [WHITE, 0] : [MAIN, b < cao * 0.35 ? 2 : 1]), // prettier-ignore
     ),
   },

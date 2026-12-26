@@ -254,7 +254,7 @@ describe("mũ 55-57", () => {
       expect(cua(cuu, "GRIP").length >= 1, `${d}: mắt cừu`).toBe(!sau);
       if (d === "down") {
         expect(cua(cuu, "SUB").length, `${d}: mặt cừu`).toBeGreaterThanOrEqual(41);
-        expect(cua(cuu, "WHITE").length, `${d}: lòng trắng mắt`).toBe(4);
+        expect(cua(cuu, "WHITE").length, `${d}: lòng trắng mắt`).toBe(2);
       } // prettier-ignore
       // 56: chóp nhọn, càng xuống càng rộng, rãnh sẫm dọc thân, lá hai bên ở nửa dưới
       const dao = mu(S, "56", d);
@@ -357,14 +357,14 @@ describe("áo choàng 35-36", () => {
       // 35: thân lam nhạt vắt chéo dưới trăng vàng, một mắt, bụng trắng, sóng trắng dưới cùng
       const ao = ch(35);
       const [ca, trang, bac] = [cua(ao, "SUB"), cua(ao, "GOLD"), cua(ao, "WHITE")];
-      expect(ca.length, `${g} cá`).toBeGreaterThanOrEqual(62);
+      expect(ca.length, `${g} cá`).toBeGreaterThanOrEqual(60);
       expect(trang.length, `${g} trăng`).toBeGreaterThanOrEqual(26);
       expect(tb(trang), g).toBeLessThan(tb(ca));
       const mat = cua(ao, "GRIP").filter((q) => q[1] <= day(ca));
       expect(mat, g).toHaveLength(1);
-      expect(mat[0]![0], g).toBeGreaterThan(tb(ca, 0) + 2);
-      // đầu bên phải cao hơn đuôi bên trái
-      const [dau, duoi] = [1, -1].map((h) => ca.filter((q) => (q[0] - gx) * h > 3)) as [Diem[], Diem[]]; // prettier-ignore
+      expect(mat[0]![0], g).toBeLessThan(tb(ca, 0) - 2);
+      // đầu bên trái (tay áo góc chéo sau che bên phải) cao hơn đuôi bên phải
+      const [dau, duoi] = [-1, 1].map((h) => ca.filter((q) => (q[0] - gx) * h > 3)) as [Diem[], Diem[]]; // prettier-ignore
       expect(tb(dau), g).toBeLessThan(tb(duoi) - 1.5);
       expect(bac.filter((q) => q[1] > day(ca)).length, `${g} sóng`).toBeGreaterThanOrEqual(28);
       // 36: hai càng hai bên trên cùng, thân ở giữa, đuôi cong sang phải tới ngòi đỏ
