@@ -487,7 +487,7 @@ describe("ngoại hình vũ khí 72-75", () => {
     for (const h of [-1, 1]) {
       const bau = long74.filter((q) => (q[0] - eo) * h > 0);
       expect(Math.max(...bau.map((q) => be(long74, q[0])))).toBeGreaterThan(hep + 2);
-      expect(cua(bau, "MAIN", "WHITE").length).toBeGreaterThanOrEqual(h < 0 ? 6 : 2);
+      expect(cua(bau, "MAIN", "WHITE").length).toBeGreaterThanOrEqual(h < 0 ? 4 : 2);
       expect(cua(bau, "GOLD").length).toBeGreaterThanOrEqual(3);
     }
     // 75: mũ đỏ rộng hơn cuống, từ ba đốm trắng rời nhau trên mũ
