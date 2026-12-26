@@ -183,7 +183,7 @@ export const MU_TP35 = {
           nho.push([x + i + a, Y(v) + b, WHITE, a && b ? 1 : 0]);
     },
   },
-  // tổ ong: bốn vành mật xếp chồng, cửa tổ tối phía trước, mật chảy từ chóp
+  // tổ ong: bốn vành xếp chồng ngăn bằng ngấn đậm, cửa tổ tối phía trước
   111: {
     ten: "Phong sào mạo",
     id: "hat_to_ong",
@@ -199,7 +199,7 @@ export const MU_TP35 = {
         50,
         5,
         {
-          sac: (u, _t, _x, y) => ((y - y0) % 3 === 2 ? 2 : u < -0.1 ? 0 : 1),
+          sac: (u, _t, _x, y) => ((y - y0) % 3 === 2 ? 3 : u < -0.1 ? 0 : 1),
         },
       );
       const c = Math.round(cx + (ngang ? R * 0.42 : 0));
@@ -217,18 +217,6 @@ export const MU_TP35 = {
           [1, 2],
         ])
           nho.push([c + i, Y(-1.32) + j, GRIP, 3]);
-      // mật màu phụ chảy từ chóp, năm dòng dài ngắn khác nhau; đầu giọt sẫm hơn (con ong nhỏ đậu bên thì đọc thành con mắt)
-      const x = Math.round(cx);
-      const dong = sau ? [2, 5, 3, 6, 2] : [3, 6, 2, 4, 3];
-      dong.forEach((n, i) => {
-        for (let k = 0; k < n; k++)
-          nho.push([
-            x - 3 + i,
-            y0 + 1 + k + (i === 0 || i === 4 ? 1 : 0),
-            SUB,
-            k === n - 1 ? 2 : i < 2 ? 0 : 1,
-          ]);
-      });
     },
   },
 };
