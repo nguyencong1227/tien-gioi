@@ -1511,14 +1511,9 @@ export function adoptTiledMaps(sources: Readonly<Record<string, unknown>>): stri
     if (idx < 0) throw new Error(`adoptTiledMaps: '${id}' không phải bản đồ thường`);
     const file = mapDefFromTiled(src, TILE);
     if (file.id !== id) throw new Error(`adoptTiledMaps: tệp của '${id}' khai id '${file.id}'`);
-    // vật đặt tay, tường và vùng trấn khai ở sổ đăng ký, tệp Tiled không có
-    const { props, walls, town } = worldDefs[idx]!;
-    const def = {
-      ...file,
-      ...(props ? { props } : {}),
-      ...(walls ? { walls } : {}),
-      ...(town.zone ? { town: { ...file.town, zone: town.zone } } : {}),
-    };
+    // vật đặt tay khai ở sổ đăng ký, tệp Tiled không có; vùng trấn và tường (mục 114) thì chỉ tệp có
+    const { props } = worldDefs[idx]!;
+    const def = { ...file, ...(props ? { props } : {}) };
     worldDefs[idx] = def;
     mapById[id] = def;
     mapCache.delete(id);

@@ -392,6 +392,7 @@ prefetchColyseus();
 
 initAuthUi({
   onTokenAuth: async (token, charName) => {
+    sound.setJoining(true);
     const { Client: ColyseusClient } = await loadColyseus();
     const client = new ColyseusClient(serverUrl());
     activeClient = client;
@@ -409,6 +410,7 @@ initAuthUi({
       if (charName) localStorage.setItem(NAME_KEY, charName);
       await start(room, mapId);
     } catch (e: any) {
+      sound.setJoining(false);
       if (isClientOutdatedError(e)) {
         showOutdatedModal(e.minVersion);
         return;
@@ -423,6 +425,7 @@ initAuthUi({
     }
   },
   onLegacyAuth: async (name) => {
+    sound.setJoining(true);
     const { Client: ColyseusClient } = await loadColyseus();
     const client = new ColyseusClient(serverUrl());
     activeClient = client;
@@ -440,6 +443,7 @@ initAuthUi({
       localStorage.setItem(NAME_KEY, name);
       await start(room, mapId);
     } catch (e: any) {
+      sound.setJoining(false);
       if (isClientOutdatedError(e)) {
         showOutdatedModal(e.minVersion);
         return;

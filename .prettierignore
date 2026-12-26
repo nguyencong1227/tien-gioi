@@ -34,3 +34,4 @@ client/public/assets/avatar-fx/**/*.json
 # gói quái nhiều khung: tệp SINH một dòng cho nhẹ (`client/scripts/quai-khung/dong-goi.ts`)
 client/public/packs/atlas-mot_*/
 client/public/assets/ky-canh/
+client/public/assets/khu-dan-cu/

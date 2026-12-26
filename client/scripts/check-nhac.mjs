@@ -116,6 +116,26 @@ async function main() {
       } catch (e) {}${slowFrameSource(slowFrameMs())}`,
     });
 
+    console.log("\n=== Màn đăng nhập ===");
+    await send("Page.navigate", { url: `http://127.0.0.1:${port}/` });
+    await until("document.getElementById('login') && !window.__scene", "ở màn đăng nhập");
+    await evalJs("localStorage.setItem('tg_muted', '0')");
+    await send("Page.reload");
+    await until(
+      "window.__els && document.querySelector('#login .auth-view:not([hidden])')",
+      "dựng xong",
+    );
+    await evalJs(
+      "(window.addEventListener('keydown', () => (window.__moc ??= performance.now())), 1)",
+    );
+    await key();
+    await until("performance.now() - window.__moc > 2500", "chờ 2,5 giây");
+    check(asked.length === 0, `vừa mở tiếng: chưa tải nhạc (${asked})`);
+    await until(ADVANCING, "sau đó nhạc màn đăng nhập chạy");
+    check(asked.join() === "nhac/ai/title.mp3", `chỉ tải bản của màn đăng nhập (${asked})`);
+    asked.length = 0;
+    await evalJs("localStorage.setItem('tg_muted', '1')");
+
     console.log("\n=== Trong thế giới ===");
     await send("Page.navigate", {
       url: `http://127.0.0.1:${port}/?skills=mock&n=4&realm=4&debug=1`,
@@ -141,7 +161,7 @@ async function main() {
     const base = await evalJs(
       "(() => { const s = window.__scene; return s.map.inTown(s.predX, s.predY) ? 'town' : 'wild'; })()",
     );
-    const code = base === "town" ? "NH-01" : "NH-02";
+    const code = base === "town" ? "NH-11" : "NH-12";
     await until(`window.__sound.playingCode() === ${JSON.stringify(code)}`, `phát ${code}`);
     await until(ADVANCING, "`<audio>` chạy thật");
     await waitUntilTrue(
@@ -152,7 +172,7 @@ async function main() {
     check(asked.filter((f) => f.startsWith("tieng/")).length === 10, "tải đủ 10 tiếng dạng tệp");
     const tracks = asked.filter((f) => f.startsWith("nhac/"));
     check(
-      tracks.length === 1 && tracks[0] === `nhac/vktt/${base}.mp3`,
+      tracks.length === 1 && tracks[0] === `nhac/ai/${base === "town" ? "town" : "map"}_lac_ha.mp3`,
       `chỉ tải bản của chỗ đứng (${tracks})`,
     );
     await until("window.__sound.sample('win')", "phát được tiếng dạng tệp");
@@ -167,11 +187,25 @@ async function main() {
     );
     await until("window.__old.paused", "bàn cũ dừng sau khi nối chéo");
 
+    // giai đoạn cuối tính từ máu trùm, chạy đúng `syncBossBar` của cảnh trong MỘT lượt
+    const late = (hp) =>
+      evalJs(
+        `(() => { const s = window.__scene; const m = { kind: "hac_giao", x: s.predX, y: s.predY, hp: ${hp}, maxHp: 100 }; Object.defineProperty(s, "state", { value: { monsters: new Map([["b", m]]) }, configurable: true }); s.nextBossBarAt = 0; try { s.syncBossBar(s.time.now); } finally { delete s.state; } return [s.bossNear, s.bossLate].join(); })()`,
+      );
+    const full = await late(100);
+    const low = await late(1);
+    check(
+      full === "true,false" && low === "true,true",
+      `giai đoạn cuối theo máu (${full} | ${low})`,
+    );
+
     // nối dây với cảnh: cờ trùm của cảnh -> nhạc giao chiến
     await evalJs(
-      "(() => { const s = window.__scene; s.syncBossBar = () => {}; s.bossNear = true; })()",
+      "(() => { const s = window.__scene; s.syncBossBar = () => {}; s.bossLate = false; s.bossNear = true; })()",
     );
-    await until("window.__sound.playingCode() === 'NH-04'", "có trùm: nhạc giao chiến");
+    await until("window.__sound.playingCode() === 'NH-31'", "có trùm: nhạc giao chiến");
+    await evalJs("window.__scene.bossLate = true");
+    await until("window.__sound.playingCode() === 'NH-32'", "trùm sang giai đoạn cuối: đổi nhạc");
     await evalJs("window.__scene.bossNear = false");
     await until(
       `window.__sound.playingCode() === ${JSON.stringify(code)}`,
@@ -192,7 +226,7 @@ async function main() {
     await until("document.querySelectorAll('#nghe-thu button').length > 30", "hiện danh sách");
     await key();
     await evalJs("(window.__seen = [], 1)");
-    for (const c of ["NH-01", "NH-02", "NH-03", "NH-04", "NH-05"]) {
+    for (const c of ["NH-01", "NH-29", "NH-12", "NH-27", "NH-31"]) {
       await evalJs(
         `[...document.querySelectorAll('#nghe-thu button')].find((b) => b.textContent.startsWith('${c}')).click()`,
       );

@@ -4,12 +4,12 @@
 //
 // Định dạng tối thiểu (đọc docs mục 4):
 //  - `orientation: "orthogonal"`, `infinite: false`, `tilewidth == tileheight`, `width` x `height` ô (<= TILED_MAX_SIDE), dữ liệu ô là MẢNG số (không nén).
-//  - thuộc tính bản đồ: `schema` (= TILED_SCHEMA), `id`, `name`, tuỳ chọn `townName`, `wildName`, `monsterCap` (chuỗi JSON `{"id_quai": số}`), `seed` (số nguyên: hạt giống TRANG TRÍ tất định của client, vd bố trí sương mù; không sinh ô), `kind` (chỉ `"world"`).
+//  - thuộc tính bản đồ: `schema` (= TILED_SCHEMA), `id`, `name`, tuỳ chọn `townName`, `wildName`, `monsterCap` (chuỗi JSON `{"id_quai": số}`), `townZone` / `walls` (khu dân cư, mục 114: chuỗi JSON `[[x, y, rộng, cao], ...]` tính bằng ô, vào `town.zone` / `MapDef.walls`), `seed` (số nguyên: hạt giống TRANG TRÍ tất định của client, vd bố trí sương mù; không sinh ô), `kind` (chỉ `"world"`).
 //  - lớp ô `logic`: mỗi ô là `firstgid + T` của tileset tên `logic` (8 ô, theo thứ tự enum `T` của map.ts); 0 (ô trống) và cờ lật KHÔNG hợp lệ. Các lớp hình khác bị bỏ qua ở đây (client dùng, S3).
 //  - lớp đối tượng `objects`: MỘT `town`, tối đa MỘT `lair` (điểm đặt trong ô tâm, thuộc tính `r` tính bằng ô) và các `portal` (điểm đặt ở tâm cổng; `id`, `name`, `toMap`, `toPortal`, `r`, `safeR`, `spawnX`, `spawnY`
 //    tính bằng px CỦA TỆP: nhân `tile / tilewidth` ra px thế giới). Đối tượng loại khác bị bỏ qua.
 //  - `spawnZone` (S5): hình CHỮ NHẬT hoặc ELIP THẲNG (không phải điểm / đa giác, không xoay, không `gid`), thuộc tính `monster` (id quái) và tuỳ chọn `max`; `x, y` là góc trên trái của khung như Tiled ghi; khung >= một ô và nằm trong bản đồ bỏ viền một ô.
-import type { MapDef, PortalDef, SpawnZoneDef } from "./map";
+import type { MapDef, PortalDef, SpawnZoneDef, TownRect } from "./map";
 
 export const TILED_SCHEMA = 1;
 /** Số loại ô logic (= số thành viên của enum `T` trong map.ts; test giữ khớp) */
@@ -80,6 +80,9 @@ export interface ParsedTiled {
   lair?: { cx: number; cy: number; r: number };
   portals: PortalDef[];
   monsterCap?: Record<string, number>;
+  /** Vùng trấn không tròn và phần chặn của nhà, tường (ô); vắng nếu tệp không khai */
+  townZone?: TownRect[];
+  walls?: TownRect[];
   /** Vùng sinh (px THẾ GIỚI, đã nhân `tile / tilewidth`); rỗng nếu tệp không khai */
   spawnZones: SpawnZoneDef[];
 }
@@ -214,6 +217,27 @@ function analyze(json: unknown): Analysis {
       errors.push(`${at}: monsterCap không hợp lệ (${(e as Error).message})`);
     }
   }
+
+  // Danh sách chữ nhật theo ô. Ở đây chỉ kiểm dạng; nằm gọn trong bản đồ, chứa / không bít tâm trấn do `GameMap` kiểm
+  const rects = (name: string): TownRect[] | undefined => {
+    const raw = mapProps.get(name);
+    if (raw === undefined) return undefined;
+    try {
+      const v: unknown = typeof raw === "string" ? JSON.parse(raw) : null;
+      if (!Array.isArray(v) || v.length === 0) throw new Error("phải là mảng khác rỗng");
+      return v.map((q: unknown) => {
+        if (!Array.isArray(q) || q.length !== 4 || !q.every(isInt))
+          throw new Error("mỗi phần tử phải là [x, y, rộng, cao] số nguyên");
+        const [x, y, w, h] = q as [number, number, number, number];
+        return { x, y, w, h };
+      });
+    } catch (e) {
+      errors.push(`${at}: ${name} không hợp lệ (${(e as Error).message})`);
+      return undefined;
+    }
+  };
+  const townZone = rects("townZone");
+  const walls = rects("walls");
 
   const seedRaw = mapProps.get("seed");
   if (seedRaw !== undefined && !isInt(seedRaw))
@@ -387,6 +411,8 @@ function analyze(json: unknown): Analysis {
         town: towns[0]!,
         lair: lairs[0],
         monsterCap,
+        townZone,
+        walls,
         rawPortals,
         rawZones,
       },
@@ -436,7 +462,8 @@ export function mapDefFromTiled(json: unknown, tile: number): MapDef {
     seed: p.seed,
     w: p.w,
     h: p.h,
-    town: p.town,
+    town: p.townZone ? { ...p.town, zone: p.townZone } : p.town,
+    ...(p.walls ? { walls: p.walls } : {}),
     ...(p.townName !== undefined ? { townName: p.townName } : {}),
     ...(p.wildName !== undefined ? { wildName: p.wildName } : {}),
     ...(p.portals.length > 0 ? { portals: p.portals } : {}),

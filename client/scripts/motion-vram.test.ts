@@ -108,26 +108,29 @@ it("checkPerfBudget đọc danh sách gói: cùng gói, cùng bản đồ thì c
         })),
       }),
     );
-    const mid = (b: string[]) => {
+    const mid = (a: string[], b: string[]) => {
       const motionListPath = path.join(tam, "ds.json");
       fs.writeFileSync(
         motionListPath,
         JSON.stringify([
-          { name: "mot_a", maps: ["lac_ha"], kinds: [] },
+          { name: "mot_a", maps: a, kinds: [] },
           { name: "mot_b", maps: b, kinds: [] },
         ]),
       );
       return checkPerfBudget({ packsDir, manifestPath, motionListPath, distDir: tam })
         .worstCaseTexture.tiers;
     };
-    // gói A đặt ở Lạc Hà (có thứ riêng của bản đồ: cửa, đòn quái, đồ trấn) để hai ca cùng cộng phần đó
-    const cung = mid(["lac_ha"]);
-    const khac = mid(["m2"]);
+    // gói A đặt ở bản đồ có thứ riêng nặng nhất (cửa, đòn quái, đồ trấn, khu dân cư) để hai ca cùng
+    // cộng phần đó; hỏi bộ kiểm chứ không ghi cứng tên: thêm hình cho bản đồ khác là đổi (#3203)
+    const nang = mid([], []).low.mapId;
+    expect(nang).toBeTruthy();
+    const cung = mid([nang], [nang]);
+    const khac = mid([nang], ["m2"]);
     const motGoi = (640 * 688 * 4) / MB;
     expect(cung.mid.totalMb - khac.mid.totalMb).toBeCloseTo(motGoi, 1);
     expect(cung.low.totalMb).toBe(khac.low.totalMb);
-    // cửa bí cảnh thật của Lạc Hà có vào phép tính (bậc Thấp không có gói quái nên đây là bản đồ nặng nhất)
-    expect(cung.low).toMatchObject({ mapId: "lac_ha" });
+    // hình riêng của bản đồ có vào phép tính, kể cả bậc Thấp (bậc này không có gói quái)
+    expect(cung.low.mapId).toBe(nang);
     expect(cung.low.mapOnlyMb).toBeGreaterThan(0);
   } finally {
     fs.rmSync(tam, { recursive: true, force: true });

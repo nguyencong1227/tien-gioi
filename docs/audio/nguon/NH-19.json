@@ -1,0 +1,32 @@
+{
+  "ma": "NH-19",
+  "id": "map_u_hon_dien",
+  "tep": "NH-19-106.flac",
+  "loai": "nhac",
+  "model": [
+    "diffusion_models/acestep_v1.5_turbo.safetensors",
+    "text_encoders/qwen_0.6b_ace15.safetensors",
+    "text_encoders/qwen_1.7b_ace15.safetensors",
+    "vae/ace_1.5_vae.safetensors"
+  ],
+  "giay_phep": "ACE-Step 1.5 (MIT; bản tách tệp Comfy-Org/ACE-Step-1.5, Apache-2.0) - được dùng thương mại",
+  "loi_nhac": "Chinese traditional, xianxia, solo guqin, whispering winds, bianzhong bronze bells, hall of wandering souls, sorrowful stillness, soft sustained strings, continuous, game soundtrack",
+  "giay": 120,
+  "seed": 106,
+  "buoc": 8,
+  "cong_cu": "ComfyUI trên nguyencong, ~/TT/ops/bin/tao-am-thanh",
+  "ngay": "2026-12-26 12:54",
+  "giay_tep": 120,
+  "giay_bat_dau_co_tieng": 1.16,
+  "giay_het_tieng": 113.51,
+  "loi": "[Instrumental]",
+  "bpm": 56,
+  "khoa": "A minor",
+  "nhip": "4",
+  "cat": {
+    "tu_giay": 33,
+    "dai_giay": 54.43,
+    "o_nhip": 12,
+    "diem": 1.02
+  }
+}

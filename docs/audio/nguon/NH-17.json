@@ -1,0 +1,32 @@
+{
+  "ma": "NH-17",
+  "id": "map_uy_van",
+  "tep": "NH-17-105.flac",
+  "loai": "nhac",
+  "model": [
+    "diffusion_models/acestep_v1.5_turbo.safetensors",
+    "text_encoders/qwen_0.6b_ace15.safetensors",
+    "text_encoders/qwen_1.7b_ace15.safetensors",
+    "vae/ace_1.5_vae.safetensors"
+  ],
+  "giay_phep": "ACE-Step 1.5 (MIT; bản tách tệp Comfy-Org/ACE-Step-1.5, Apache-2.0) - được dùng thương mại",
+  "loi_nhac": "Chinese traditional, xianxia, dark pipa, bowed low strings, cracked temple gong, ruined capital stained by blood cult, oppressive, soft sustained strings, continuous, game soundtrack",
+  "giay": 120,
+  "seed": 105,
+  "buoc": 8,
+  "cong_cu": "ComfyUI trên nguyencong, ~/TT/ops/bin/tao-am-thanh",
+  "ngay": "2026-12-26 12:50",
+  "giay_tep": 120,
+  "giay_bat_dau_co_tieng": 3.64,
+  "giay_het_tieng": 99.26,
+  "loi": "[Instrumental]",
+  "bpm": 72,
+  "khoa": "A minor",
+  "nhip": "4",
+  "cat": {
+    "tu_giay": 34.46,
+    "dai_giay": 46.33,
+    "o_nhip": 13,
+    "diem": 1.02
+  }
+}
