@@ -168,7 +168,9 @@ describe("y phục 87-90", () => {
         for (const j of [0, 1, 2]) expect(cum([...qua, ...loa], cao(loa) + j), `${nhan}: hai quả, hàng ${j}`).toBe(2); // prettier-ignore
         expect(qua.length, `${nhan}: quả`).toBeGreaterThanOrEqual(hep ? 32 : 38);
         const la = dao.filter((q) => q[2] === dai("MAIN")[0] && q[1] < cao(loa));
-        expect(la.length, `${nhan}: lá`).toBeGreaterThanOrEqual(12);
+        expect(la.length, `${nhan}: lá`).toBeGreaterThanOrEqual(hep ? 3 : 7);
+        // cuống sẫm nối hai quả, không chìm vào màu váy
+        expect(cua(dao, "GRIP").filter((q) => q[1] < cao(loa)).length, `${nhan}: cuống`).toBeGreaterThanOrEqual(11); // prettier-ignore
         // 89: phòng đèn vàng dưới mái đỏ, thân sọc trắng đỏ trắng đỏ, sóng trắng dưới cùng, luồng sáng hai bên
         const hai = vay(89);
         const [vang, trang] = [cua(hai, "GOLD"), cua(hai, "WHITE")];
@@ -340,7 +342,6 @@ describe("áo choàng 37-38", () => {
   it.each(CO)("%s: nét riêng: pháo hoa / hổ mang", (_i, S) => {
     for (const g of GIOI) {
       const J = skeleton(S, g, "up", "idle", 0) as any;
-      const gx = J.shC.x;
       const ch = (m: number) => lop(S, { choang: m }, g, "up", "idle", 0, "cloak").filter((q) => q[1] > J.shC.y + 6); // prettier-ignore
       // 37: ba chùm ba màu ở ba chỗ, mỗi chùm toả thưa quanh tâm (không đặc)
       const yen = ch(37).filter((q) => q[2] !== dai("WHITE")[2]);
@@ -354,17 +355,19 @@ describe("áo choàng 37-38", () => {
         const o = (Math.max(...x) - Math.min(...x) + 1) * (Math.max(...y) - Math.min(...y) + 1);
         expect(o / p.length, g).toBeGreaterThan(1.7);
       }
-      // 38: mang rộng gấp rưỡi cổ, bụng khoanh trắng hai sắc ở giữa, đốm mắt vàng hai bên mang
+      // 38: nhìn nghiêng: lưỡi vàng chìa bên trái đầu, một con mắt, bụng trắng ở phía lưỡi, cổ bành rộng hơn đầu nối, thân cuộn rộng nhất ở dưới
       const xa = ch(38);
-      const [vay, bung] = [cua(xa, "SUB"), cua(xa, "WHITE")];
-      expect(vay.length, `${g} thân`).toBeGreaterThanOrEqual(96);
-      expect(bung.length, `${g} bụng`).toBeGreaterThanOrEqual(34);
-      for (const q of bung) expect(Math.abs(q[0] + 0.5 - gx), g).toBeLessThan(4);
-      for (const c of [0, 1]) expect(bung.filter((q) => q[2] === dai("WHITE")[c]).length, g).toBeGreaterThanOrEqual(16); // prettier-ignore
-      for (const h of [-1, 1]) expect(cua(xa, "GOLD").filter((q) => (q[0] + 0.5 - gx) * h > 3).length, `${g} đốm ${h}`).toBeGreaterThanOrEqual(3); // prettier-ignore
+      const [vay, bung, luoi] = [cua(xa, "SUB"), cua(xa, "WHITE"), cua(xa, "GOLD")];
+      expect(vay.length, `${g} thân`).toBeGreaterThanOrEqual(64);
+      expect(bung.length, `${g} bụng`).toBeGreaterThanOrEqual(9);
+      expect(luoi, `${g} lưỡi`).toHaveLength(4);
+      for (const q of luoi) expect(q[0], g).toBeLessThan(Math.min(...bung.map((v) => v[0])));
+      expect(new Set(luoi.filter((q) => q[0] === Math.min(...luoi.map((v) => v[0]))).map((q) => q[1])).size, g).toBe(2); // prettier-ignore
+      const co = vay.filter((q) => q[1] >= Math.min(...bung.map((v) => v[1])) && q[1] <= day(bung));
+      expect(tb(bung, 0), g).toBeLessThan(tb(co, 0));
       const be = (y: number) => vay.filter((q) => q[1] === y).length;
       const hang = [...new Set(vay.map((q) => q[1]))];
-      expect(Math.max(...hang.map(be)), g).toBeGreaterThanOrEqual(be(Math.min(...hang)) * 2);
+      expect(be(day(vay) - 2), g).toBeGreaterThanOrEqual(Math.max(...hang.filter((y) => y < day(bung)).map(be)) + 4); // prettier-ignore
     }
   });
 });

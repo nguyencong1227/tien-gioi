@@ -9,8 +9,7 @@
 //   6. Bộ nhớ: số texture CT sống <= trần của bậc (Cao 12); hết giờ thì sprite gỡ hết; 0 lỗi console.
 // Ảnh chụp lúc đòn nổ: đặt `E2E_SHOTS=<thư mục>` (mỗi ca một ảnh để đọc bằng mắt). Thoát 0 khi đạt, 1 khi sai. Không ghi vào `server/data/players` thật.
 //
-// Chạy: `npm run build -w client && cd server && npx tsx scripts/e2e-ct.ts` (cần google-chrome; client/dist phải là bản build mới). Mất ~1 phút. CHƯA có lệnh `e2e:ct` trong package.json vì `e2e-all.test.ts` đòi dòng chi phí
-// ở `shard-costs.ts` đo từ >= 5 lượt CI (`only=<tên>`, quy tắc 6 của `docs/VAN_HANH.md` mục 10.3); khi có số đo thì thêm lệnh + dòng chi phí rồi nối nightly.
+// Chạy: `npm run build -w client && cd server && npx tsx scripts/e2e-ct.ts` (cần google-chrome; client/dist phải là bản build mới). Mất ~1 phút. `--slow-frame <ms>` (hoặc `TG_SLOW_FRAME_MS`) giả khung chậm của runner; lệnh: `npm run e2e:ct -w server`.
 import { execSync, type ChildProcess } from "node:child_process";
 import { existsSync, mkdtempSync } from "node:fs";
 import http from "node:http";
@@ -23,6 +22,7 @@ import { WebSocketTransport } from "@colyseus/ws-transport";
 import { BOSS_BY_KIND, DEFAULT_MAP_ID } from "@tien-gioi/shared";
 import { Tab, sleep, listenWithRetry, removeTmpDirs, killChrome } from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
+import { slowFrameMs, slowFrameSource } from "./chrome-slow-frame";
 import { freePort } from "../src/test-port.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -96,7 +96,7 @@ async function main() {
     const ev = (e: string) => T.ev(e);
 
     await T.send("Page.addScriptToEvaluateOnNewDocument", {
-      source: `localStorage.setItem("tg_newbie_guide_dismissed", "1"); localStorage.setItem("tg_quality", "high"); localStorage.setItem("tien-gioi:name", ${JSON.stringify(NAME)}); localStorage.setItem("tien-gioi:secret", ${JSON.stringify(SECRET)});`,
+      source: `localStorage.setItem("tg_newbie_guide_dismissed", "1"); localStorage.setItem("tg_quality", "high"); localStorage.setItem("tien-gioi:name", ${JSON.stringify(NAME)}); localStorage.setItem("tien-gioi:secret", ${JSON.stringify(SECRET)});${slowFrameSource(slowFrameMs())}`,
     });
     await T.send("Page.navigate", { url: `http://127.0.0.1:${PORT}/?debug=1` });
     await T.waitFor(
@@ -206,14 +206,18 @@ async function main() {
         "lớp CT rảnh",
         20000,
       );
-    /** Chờ sprite thứ `n` HIỆN (qua giờ trễ). */
-    const visibleSprites = (n: number) =>
-      T.waitFor(
-        `window.__scene.ctLayer.active.filter((it) => it.s.visible).length >= ${n}`,
-        `có ${n} sprite CT đang hiện`,
-        15000,
-      );
-
+    /**
+     * Chờ đủ `n` sprite HIỆN (qua giờ trễ) rồi NGỪNG vòng lặp Phaser ngay trong khung đó: hình chiêu chỉ sống vài trăm ms, máy chậm (một lõi) thì phát xong trước khi lệnh CDP kế
+     * (đọc trạng thái, chụp ảnh) tới. Đọc xong gọi `wake()`.
+     */
+    const visibleSprites = async (n: number) => {
+      const got = await ev(`new Promise((res) => { const t0 = performance.now(); const f = () => {
+        if (window.__scene.ctLayer.active.filter((it) => it.s.visible).length >= ${n}) { window.__scene.game.loop.sleep(); res(true); }
+        else if (performance.now() - t0 > 15000) res(false); else requestAnimationFrame(f);
+      }; requestAnimationFrame(f); })`);
+      must(got === true, `chờ có ${n} sprite CT đang hiện`);
+    };
+    const wake = () => ev(`window.__scene.game.loop.wake(); 1`);
     // ghi lại mọi lệnh gọi vào lớp CT (chẩn đoán khi đỏ)
     await ev(`(() => { const l = window.__scene.ctLayer; window.__ctlog = [];
       for (const n of ['onCast', 'onWarn']) { const o = l[n].bind(l); l[n] = (a) => { window.__ctlog.push([n, JSON.stringify(a)]); return o(a); }; }
@@ -240,9 +244,14 @@ async function main() {
     must(early.length === 0 || early.every((s) => !s.visible), "chưa tới giờ nổ: sprite chưa hiện");
     await visibleSprites(1);
     const waited = Date.now() - t0;
+    // thời điểm nổ PHÍA CẢNH = `shownMs` (1500 ms trừ bù RTT, đổi theo máy chậm): đọc từ tin đã ghi, chừa 100 ms cho `time.now` cũ một khung
+    const shown = (await ev(
+      `JSON.parse(window.__ctlog.find((l) => l[0] === 'onCast')[1]).shownMs`,
+    )) as number;
+    must(shown >= 1000, `bù RTT không nuốt hết báo trước: nổ sau ${shown} ms`);
     must(
-      waited >= 1300,
-      `sprite chỉ hiện từ lúc đòn nổ (sau ${waited} ms, đòn nổ ở ~1500 ms trừ bù RTT)`,
+      waited >= shown - 100,
+      `sprite chỉ hiện từ lúc đòn nổ (sau ${waited} ms, đòn nổ ở ${shown} ms)`,
     );
     await T.shot("ct-1-non");
     const s1 = (await sprites())[0]!;
@@ -256,6 +265,7 @@ async function main() {
       `độ sâu theo hàng y của trùm: ${s1.depth}`,
     );
     must(s1.key.startsWith("ct-ct_01"), `đúng tờ ct_01: ${s1.key}`);
+    await wake();
     ok(
       `hiện sau ${waited} ms, ở thân trùm, xoay ${s1.rot.toFixed(2)} rad, khung ${s1.frame}, độ sâu ${s1.depth.toFixed(1)}`,
     );
@@ -303,6 +313,7 @@ async function main() {
       s2.depth === -3.5,
       `nằm trên mặt đất (độ sâu ${s2.depth} = -3,5, trên vùng báo -4, dưới mọi thực thể)`,
     );
+    await wake();
     ok(`vẽ ở tâm warn (${Math.round(s2.x)}, ${Math.round(s2.y)}), độ sâu mặt đất`);
     await idle();
     // 2b. KHÔNG có warn (người ở mép tầm chỉ nhận bossCast)
@@ -366,6 +377,7 @@ async function main() {
     must(Math.abs(s3.x - p3.x) < 1.5 && Math.abs(s3.y - p3.y) < 1.5, "tâm vành = thân trùm");
     must(s3.scale === 2, `tờ vẽ nửa cỡ phóng x2: ${s3.scale}`);
     must(s3.depth === -3.5, "vành nằm trên mặt đất");
+    await wake();
     ok(`vành ở thân trùm, phóng x${s3.scale}`);
     await idle();
 
@@ -400,6 +412,7 @@ async function main() {
     );
     must(Math.abs(s4.rot - 0.3) < 1e-6, `lao: xoay theo hướng đòn ${s4.rot}`);
     must(s4.id === "ct_03", `lao: đúng tờ ct_03 (${s4.id})`);
+    await wake();
     ok("lao: hiện ở thân trùm, xoay theo hướng đòn");
     await idle();
 
@@ -419,6 +432,7 @@ async function main() {
     await visibleSprites(1);
     const a4 = (await snap())!;
     must(!!a4, "có sprite giáp đang phát");
+    await wake();
     // dời trùm ở MÁY CHỦ (cảnh nội suy theo máy chủ; sửa root phía cảnh sẽ bị đồng bộ ghi đè) giữa lúc phát: sprite phải theo
     mon.x = home.x + 90;
     mon.y = home.y - 20;
@@ -449,7 +463,7 @@ async function main() {
     await T.waitFor(
       `Math.abs(window.__scene.monsters.get(${ID}).root.x - ${home.x}) < 4`,
       "trùm về chỗ cũ trong cảnh",
-      8000,
+      30000,
     );
 
     // ---------------- Ca 5: mưa ----------------
@@ -493,6 +507,7 @@ async function main() {
         s5.some((s) => Math.abs(s.x - r.x) < 1.5 && Math.abs(s.y - r.y) < 1.5),
         `có vòng ở (${r.x},${r.y})`,
       );
+    await wake();
     ok("ba vòng mưa ở đúng ba tâm; warn sai bán kính bị bỏ");
     await idle();
 
