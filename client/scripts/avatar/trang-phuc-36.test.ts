@@ -377,7 +377,7 @@ describe("mũ 112-114", () => {
       )!;
       expect(yVanh, `${d}: vành nồi`).toBeDefined();
       expect(noi.filter((q) => q[1] < yVanh).length, `${d}: vung nồi`).toBeGreaterThanOrEqual(
-        d === "right" ? 22 : 20,
+        d === "right" ? 19 : 16,
       );
       expect(noi.filter((q) => q[1] > yVanh).length, `${d}: thân nồi`).toBeGreaterThanOrEqual(
         d === "right" ? 67 : 78,

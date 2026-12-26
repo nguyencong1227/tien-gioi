@@ -5,7 +5,7 @@ import { tranh } from "./trang-phuc-14.mjs";
 import { hinhThu, hinhVat } from "./trang-phuc-15.mjs";
 import { vat, vatNu } from "./trang-phuc-2.mjs";
 
-const { MAIN, SUB, WHITE, GRIP } = RAMP;
+const { MAIN, SUB, WHITE } = RAMP;
 const TAY = {
   nam: { sleeve: { len: 0.92, flare: 2 }, skirt: vat(2.2) },
   nu: { sleeve: { len: 0.94, flare: 2.6 }, skirt: vatNu(3) },
@@ -130,7 +130,7 @@ export const MU_TP36 = {
     ve({ R, ngang, khoi }) {
       khoi(-1.74, -0.74, (t) => R * (1.12 + 0.12 * Math.sin(Math.PI * t)), MAIN, 50, 5);
       khoi(
-        -2.36,
+        -2.3,
         -1.86,
         (t) => R * 1.14 * Math.sqrt(1 - (1 - Math.min(1, t * 0.8 + 0.2)) ** 2),
         MAIN,
@@ -139,7 +139,7 @@ export const MU_TP36 = {
         { sac: (u) => (u < -0.2 ? 0 : 1) },
       );
       khoi(-1.8, -1.8, () => R * 1.26, SUB, 52, 6);
-      khoi(-2.62, -2.42, () => 1.6, SUB, 53, 6);
+      khoi(-2.5, -2.36, () => 1.6, SUB, 53, 6);
       // nhìn ngang quai quay ra trước mặt
       for (const s of ngang ? [0] : [-1, 1])
         khoi(-1.44, -1.04, () => 2, SUB, 54, 6, {
