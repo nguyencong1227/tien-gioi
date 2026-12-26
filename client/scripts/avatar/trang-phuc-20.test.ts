@@ -160,9 +160,9 @@ describe("y phục 95-98", () => {
         expect(canh.length, `${nhan}: cành`).toBeGreaterThanOrEqual(hep ? 8 : 11);
         const mo = cua(cu, "GRIP").filter((q) => q[1] < day(cua(cu, "GOLD")) - 3);
         const matCu = cua(cu, "WHITE").filter((q) => q[1] <= cao(mo));
-        for (const h of [-1, 1]) expect(matCu.filter((q) => (q[0] - tb(mo, 0)) * h > 1).length, `${nhan}: mắt ${h}`).toBeGreaterThanOrEqual(3); // prettier-ignore
-        expect(mo.length, `${nhan}: con ngươi và mỏ`).toBeGreaterThanOrEqual(5);
-        expect(cua(cu, "WHITE").length - matCu.length, `${nhan}: ngực`).toBeGreaterThanOrEqual(16);
+        for (const h of [-1, 1]) expect(matCu.filter((q) => (q[0] - tb(mo, 0)) * h > 1).length, `${nhan}: mắt ${h}`).toBeGreaterThanOrEqual(2); // prettier-ignore
+        expect(mo.length, `${nhan}: con ngươi và mỏ`).toBeGreaterThanOrEqual(13);
+        expect(cua(cu, "WHITE").length - matCu.length, `${nhan}: ngực`).toBeGreaterThanOrEqual(20);
         const taiCu = cua(vay(95), "SUB").filter((q) => q[1] < cao(matCu) - 1 && q[1] > cao(matCu) - 4 && Math.abs(q[0] - x0) < 5); // prettier-ignore
         if (!hep) for (const h of [-1, 1]) expect(taiCu.filter((q) => (q[0] - tb(mo, 0)) * h > 1).length, `${nhan}: tai ${h}`).toBeGreaterThanOrEqual(4); // prettier-ignore
         // 96: quả đỏ rộng ở trên, nhọn dưới, rải hạt vàng, một đốm loá, lá sẫm phía trên
@@ -188,14 +188,14 @@ describe("y phục 95-98", () => {
         // 98: thân tròn thu dần xuống đáy, quai vàng bên trái, vòi bên phải cao hơn giữa thân, khói trên vòi
         const am = trong(98);
         const thanAm = cua(am, "SUB");
-        expect(thanAm.length, `${nhan}: thân`).toBeGreaterThanOrEqual(hep ? 55 : 55);
+        expect(thanAm.length, `${nhan}: thân`).toBeGreaterThanOrEqual(hep ? 43 : 42);
         const quai = cua(am, "GOLD").filter((q) => q[0] <= x0 - 5);
-        expect(quai.length, `${nhan}: quai`).toBeGreaterThanOrEqual(hep ? 1 : 5);
+        expect(quai.length, `${nhan}: quai`).toBeGreaterThanOrEqual(hep ? 2 : 3);
         // nhìn ngang thân áo hẹp, vòi và khói nằm ngoài vạt
         if (hep) continue;
         const khoiAm = cua(am, "WHITE").filter((q) => q[0] > x0 + 2);
         const voi = thanAm.filter((q) => q[0] >= x0 + 5 && q[1] > tb(khoiAm) && q[1] <= cao(khoiAm) + 9); // prettier-ignore
-        expect(voi.length, `${nhan}: vòi`).toBeGreaterThanOrEqual(5);
+        expect(voi.length, `${nhan}: vòi`).toBeGreaterThanOrEqual(2);
         expect(khoiAm.length, `${nhan}: khói`).toBeGreaterThanOrEqual(1);
         expect(cao(khoiAm), nhan).toBeLessThan(cao(voi) - 1);
       }

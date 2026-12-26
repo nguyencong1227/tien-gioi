@@ -37921,6 +37921,141 @@
           "ngay": "2026-12-26"
         }
       ]
+    },
+    "YP-99": {
+      "doi_tuong": "Y phục: Xí nga băng bào (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-99/T.png",
+          "chu_thich": "chim cánh cụt bụng trắng quàng khăn, mỏ và chân vàng, đứng trên băng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-100": {
+      "doi_tuong": "Y phục: Lưu sa bào (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-100/T.png",
+          "chu_thich": "đồng hồ cát khung vàng, cát chảy từ bầu trên xuống bầu dưới. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-101": {
+      "doi_tuong": "Y phục: Gia tử hải bào (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-101/T.png",
+          "chu_thich": "cây dừa tán xoè trĩu quả trên cồn cát vàng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-102": {
+      "doi_tuong": "Y phục: Kim linh quần (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-102/T.png",
+          "chu_thich": "chuông vàng sáng bóng thắt nơ lớn, quả lắc dưới miệng chuông. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-67": {
+      "doi_tuong": "Mũ: Mũ đầu bếp (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-67/T.png",
+          "chu_thich": "mũ đầu bếp trắng: chóp phồng có nếp, thân trụ, đai màu. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-68": {
+      "doi_tuong": "Mũ: Mũ phù thuỷ (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-68/T.png",
+          "chu_thich": "mũ phù thuỷ vành rộng, chóp gập một bên đính sao, đai khoá vàng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-69": {
+      "doi_tuong": "Mũ: Mũ cua đỏ (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-69/T.png",
+          "chu_thich": "cua đỏ ngồi trên đầu: hai càng đỏ giơ cao, mắt tròn to. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "AC-43": {
+      "doi_tuong": "Áo choàng: Nguyệt bảo phi phong (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-43/T.png",
+          "chu_thich": "lâu đài ba tháp nhọn trước vầng trăng vàng, trời sao. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "AC-44": {
+      "doi_tuong": "Áo choàng: Bạch lang phi phong (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-44/T.png",
+          "chu_thich": "đầu sói trắng nhìn thẳng, tai dựng, mắt vàng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
     }
   }
 }
