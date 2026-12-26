@@ -195,11 +195,12 @@ describe("kiểu tóc 93-96", () => {
       expect(mauB.filter((q) => q[1] < cao(than)).length).toBeGreaterThanOrEqual(20);
       expect(Math.max(...trangB.map((q) => q[0]))).toBeLessThan(Math.min(...mauB.filter((q) => q[1] < cao(than)).map((q) => q[0]))); // prettier-ignore
       expect(be(than, cao(than))).toBeGreaterThanOrEqual(14);
-      expect(be(than, cao(than) + 2)).toBeLessThan(be(than, cao(than)) - 2);
+      for (const i of [1, 2]) expect(be(than, cao(than) + i)).toBeLessThan(be(than, cao(than)) - i);
       // 94: sao vàng trên ngọn, tán chia tầng (dưới xoè hơn trên, giữa hai tầng thắt lại), tuyết đọng, thân gỗ
       const tung = lay(94);
       const tan = cua(tung, "SUB", "WHITE");
       expect(cao(cua(tung, "GOLD"))).toBeLessThan(cao(tan));
+      expect(be(cua(tung, "GOLD"), cao(tung))).toBe(1);
       const day = Math.max(...tan.map((q) => q[1]));
       const bac = Array.from({ length: day - cao(tan) + 1 }, (_, i) => be(tan, cao(tan) + i));
       expect(bac.filter((n, i) => i && n < bac[i - 1]!).length).toBeGreaterThanOrEqual(1);
@@ -222,8 +223,9 @@ describe("kiểu tóc 93-96", () => {
       const [no, vo] = [cua(hop, "GOLD"), cua(hop, "SUB")];
       expect(cum(no.filter((q) => q[1] === cao(no)))).toBe(2);
       expect(cao(no)).toBeLessThan(cao(vo) - 2);
-      const daiHop = no.filter((q) => q[1] > cao(vo) + 2);
+      const daiHop = no.filter((q) => q[1] > cao(vo) + 1);
       expect(daiHop.length).toBeGreaterThanOrEqual(9);
+      for (let y = cao(vo) + 2; y < Math.max(...vo.map((q) => q[1])); y++) expect(be(daiHop, y), `hàng ${y}`).toBeGreaterThanOrEqual(2); // prettier-ignore
       for (const q of daiHop) expect(Math.abs(q[0] + 0.5)).toBeLessThan(3);
       expect(be(vo, cao(vo))).toBeGreaterThan(be(vo, cao(vo) + 3));
     }
@@ -388,6 +390,13 @@ describe("phụ kiện 75-78", () => {
         expect(thap(den), nhan).toBeLessThan(J.hipC.y);
         const be = (y: number) => den.filter((q) => q[1] === y).length;
         expect(be(cao(den) + 4), nhan).toBeGreaterThan(be(cao(den) + 10) + 2);
+        // nan xoay: có nhịp chữ thập (nan thẳng đứng) và có nhịp chữ X, nhịp nào cũng đủ nan
+        for (const p of nhip("78")) {
+          const [v, l] = [cua(p, "GOLD"), cua(p, "GRIP")].map((k) => k.filter((q) => q[0] + 0.5 < J.hipC.x)) as [Diem[], Diem[]]; // prettier-ignore
+          if (!l.length) continue;
+          const [cx, cy] = [(Math.min(...l.map((q) => q[0])) + Math.max(...l.map((q) => q[0])) + 1) / 2, (cao(l) + thap(l) + 1) / 2]; // prettier-ignore
+          expect(v.filter((q) => Math.hypot(q[0] + 0.5 - cx, q[1] + 0.5 - cy) < 3.2).length, `${nhan} nan theo nhịp`).toBeGreaterThanOrEqual(5); // prettier-ignore
+        }
         // 78: mỗi bên một bánh xe: vành vàng quanh lòng tối có nan, lửa đỏ bốc lên trên, chạm đất
         const luan = ve(S, "78", g, d);
         for (const h of [-1, 1]) {
@@ -469,6 +478,8 @@ describe("ngoại hình vũ khí 80-83", () => {
     const cang = luoi("81");
     const ngon = cua(cang, "MAIN");
     expect(cum(ngon.filter((q) => q[0] > max(ngon, 0) - 4))).toBe(2);
+    const giuaCang = cang.filter((q) => q[0] > max(ngon, 0) - 3).map((q) => q[1]);
+    expect(new Set(giuaCang).size).toBeLessThan(Math.max(...giuaCang) - Math.min(...giuaCang) + 1);
     expect(cum(ngon)).toBe(1);
     expect(rong(ngon)).toBeGreaterThanOrEqual(10);
     expect(cua(cang, "SUB").length).toBeGreaterThanOrEqual(11);
@@ -480,6 +491,9 @@ describe("ngoại hình vũ khí 80-83", () => {
     expect(Math.abs(hong - vang)).toBeGreaterThan(2.5);
     const giay = cua(o(S, "82"), "SUB"); // kể cả phần cuống sát tay
     expect(rong(giay)).toBeGreaterThan(rong(giay.filter((q) => q[0] === 0)) + 2);
+    // đi từ cuống ra: hàng đầu tiên rộng hơn cuống mới chỉ nhỉnh hơn một chút (loe dần, không phải khối vuông)
+    const beGiay = Array.from({ length: max(giay, 0) + 1 }, (_, i) => rong(giay.filter((q) => q[0] === i))); // prettier-ignore
+    expect(beGiay.find((n) => n > 3)).toBeLessThanOrEqual(5);
     // 83: hộp sọ trắng có hai hốc mắt sẫm rời nhau, đối xứng, hàm răng ở phía cán
     const so = luoi("83");
     const xuong = cua(so, "WHITE");
