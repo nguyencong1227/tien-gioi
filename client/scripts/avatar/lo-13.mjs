@@ -1,5 +1,6 @@
 // Lô ngoại hình mười ba (QUYET_DINH_M3 mục 100.4 + 102.4, #2830): kiểu tóc 69-72, mặt 67-70, phụ kiện 51-54, ngoại hình vũ khí 56-59. CHỜ DUYỆT, CHƯA vào gói game.
 // Cùng dạng bảng và bút vẽ với `lo-12.mjs`; món nào người dùng tick thì mới nối vào gói.
+import { benBay, canhDau, dangNam } from "./ben-mon.mjs";
 import { RAMP } from "./layers.mjs";
 
 const { HAIR, LIP, MAIN, SUB, GOLD, WHITE, GRIP } = RAMP;
@@ -194,12 +195,6 @@ export const dong = (cham, S, hang, B, x, y, d) =>
   );
 /** Điểm (x, y) bán kính `r` có đè lên mặt không. */
 export const chamMat = (S, J, x, y, r) => Math.hypot(x - J.headAnchor.x, y - J.headAnchor.y) < S.headR * 0.6 + r; // prettier-ignore
-/** Góc trái của món bay cạnh đầu ở phía `s`: sát mép thì dịch vào, chạm mặt thì sang bên kia. Mép chỉ chừa một điểm: chừa hai thì đầu nhún khi đi làm món rộng nhảy qua nhảy lại. */
-export const canhDau = (S, J, k, s, w) => {
-  const hx = J.headAnchor.x;
-  const X = (t) => Math.max(1, Math.min(S.W - w - 1, hx + t * 14.5 * k - w / 2));
-  return Math.abs(X(s) + w / 2 - hx) < S.headR * 0.6 + w / 2 ? X(-s) : X(s);
-};
 /** Phụ kiện 51-54: `ve(c)` như `PHU_KIEN_4`. */
 export const PHU_KIEN_13 = {
   // sáu đồng tiền lỗ vuông bay vòng quanh người
@@ -234,7 +229,7 @@ export const PHU_KIEN_13 = {
       const SAU = [".kk...kk.", "kmmk.kmmk", "kmmkkkmmk", "kmmmmmmmk", "kmmmmmmmk", "knmmmmmnk", ".krrrrRk.", ".kmkkkmk.", ".kkmmmkk.", ".kkmwmkk.", ".knkkknk.", ".kkkkkkk."]; // prettier-ignore
       const h = sau ? SAU : ngang ? NGANG : TRUOC;
       const w = h[1].length;
-      const nam = Math.abs(J.headAnchor.x - hong.x) > 8 * k;
+      const nam = dangNam(J, hong, k);
       const x = ngang || nam ? hong.x - 14 * k - w / 2 : hong.x + (sau ? 1 : -1) * 15 * k - w / 2;
       const X = Math.max(2, Math.min(S.W - w - 2, x));
       const Y = S.ground - 1 - h.length;
@@ -249,11 +244,11 @@ export const PHU_KIEN_13 = {
   53: {
     ten: "Diều én",
     id: "acc_dieu_en",
-    ve({ S, J, k, ngang, sau, phat, cham }) {
+    ve({ S, J, k, sau, phat, cham }) {
       const B = { m: [MAIN, 1], n: [MAIN, 2], s: [SUB, 0], v: [SUB, 1], w: [WHITE, 0], g: [GOLD, 0], k: [GRIP, 3] }; // prettier-ignore
       const DIEU = ["kk...kkk...kk", "kmkkkwkwkkkmk", "kmmsmwwwmsmmk", ".kmsmmgmmsmk.", "..kknmmmnkk..", "....ksmsk....", "...ksskvvk...", "...kskkkvk...", "...kk...kk..."]; // prettier-ignore
       const s = sau ? 1 : -1;
-      const X = canhDau(S, J, k, ngang ? -1 : s, 13);
+      const X = canhDau(S, J, k, benBay(J, s), 13);
       const Y = Math.max(2, J.headAnchor.y - 8 * k + phat);
       // dây chỉ võng từ bụng diều xuống bàn tay gần hơn
       const gan = (h) => Math.abs(h.x - X - 6);
@@ -263,7 +258,7 @@ export const PHU_KIEN_13 = {
         const t = i / 40;
         const x = X + 6 + (tay.x - X - 6) * t * t;
         const y = Y + 6 + (tay.y - Y - 6) * t;
-        if (sau || !chamMat(S, J, x, y, 1)) cham(x, y, WHITE, 2, 60);
+        if (!chamMat(S, J, x, y, 1.8)) cham(x, y, WHITE, 2, 60);
       }
       dong(cham, S, DIEU, B, X, Y, 300);
       return 0;
@@ -273,10 +268,10 @@ export const PHU_KIEN_13 = {
   54: {
     ten: "Vũ vân tuỳ thân",
     id: "acc_vu_van",
-    ve({ S, J, k, ngang, sau, phat, cham }) {
+    ve({ S, J, k, sau, phat, cham }) {
       const B = { m: [MAIN, 0], n: [MAIN, 1], s: [MAIN, 2], w: [WHITE, 0], k: [GRIP, 3], g: [GOLD, 0] }; // prettier-ignore
       const MAY = ["....kkkk.....", "..kkwwmmkkk..", ".kwwwmmmwwmk.", "kwwmmmmmmmmnk", "kmmmmmnnmmnnk", "knnnnnssnnnsk", ".kkkkkkkkkkk."]; // prettier-ignore
-      const X = canhDau(S, J, k, ngang || sau ? -1 : 1, 13);
+      const X = canhDau(S, J, k, benBay(J, sau ? -1 : 1), 13);
       const Y = Math.max(2, J.headAnchor.y - 9 * k);
       dong(cham, S, MAY, B, X, Y, 300);
       const nhip = phat > 0.5 ? 2 : phat < -0.5 ? 1 : 0;

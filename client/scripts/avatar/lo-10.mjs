@@ -1,5 +1,6 @@
 // Lô ngoại hình mười (QUYET_DINH_M3 mục 100.4 + 102.4, #2830): kiểu tóc 57-60, mặt 55-58, phụ kiện 39-42, ngoại hình vũ khí 44-47. CHỜ DUYỆT, CHƯA vào gói game.
 // Cùng dạng bảng và bút vẽ với `lo-9.mjs`; món nào người dùng tick thì mới nối vào gói.
+import { benBay, dangNam, neSauDau } from "./ben-mon.mjs";
 import { hai } from "./dau-moi.mjs";
 import { RAMP } from "./layers.mjs";
 import { cham } from "./lo-3.mjs";
@@ -293,7 +294,7 @@ export const PHU_KIEN_10 = {
       const SAU = [".kk...kk.", ".kkkkkkk.", "kmmmmmmmk", "kmmmmmmmk", ".knmmmnk.", "kkkkkkkkk", "kkkkkkkkk", ".kmmmmmk.", "kmmmmmmmk", "kmmnsnmmk", "kkkkkkkkk", ".kk...kk."]; // prettier-ignore
       const h = sau ? SAU : ngang ? NGANG : TRUOC;
       const w = h[2].length;
-      const nam = Math.abs(J.headAnchor.x - hong.x) > 8 * k;
+      const nam = dangNam(J, hong, k);
       const x = ngang || nam ? hong.x - 15 * k - w / 2 : hong.x + (sau ? 1 : -1) * 16 * k - w / 2;
       const X = Math.max(2, Math.min(S.W - w - 2, x));
       const Y = S.ground - 1 - h.length;
@@ -313,11 +314,10 @@ export const PHU_KIEN_10 = {
       const CHUP = ["...kkkk...", ".kkmmmnkk.", "kmwwmmmnnk", "kmwmvvmnnk", "kmmvuuvnsk", "kmmmmnnnsk", "kvkvvkvvkk"]; // prettier-ignore
       const TUA = phat > 0.5 ? [".v.mv.vm..", ".vv.m.v.m.", "..v.mv..m.", "..v..v.m..", ".v...m...."] : [".v.vm.vm..", ".v.v.mv.m.", "v..vm..vm.", "v...m..v..", ".v...m...."]; // prettier-ignore
       const { x: hx, y: hy } = J.headAnchor;
-      const s = truoc ? 1 : -1;
-      const nam = Math.abs(hx - J.hipC.x) > 8 * k;
+      const s = benBay(J, truoc ? 1 : -1);
+      const nam = dangNam(J, J.hipC, k);
       const X = (t) => Math.max(2, Math.min(S.W - 12, vai.x + t * 15 * k - 5));
-      // chạm mặt (rướn, ngã) thì sang bên kia
-      const x = Math.abs(X(s) + 5 - hx) < S.headR + 6 && !nam ? X(-s) : X(nam ? -Math.sign(hx - J.hipC.x) : s); // prettier-ignore
+      const x = neSauDau(S, J, X(nam ? -Math.sign(hx - J.hipC.x) : s), 10);
       const y = Math.max(3, hy - 6 * k + (phat > 0.5 ? -1 : 0));
       dong(cham, S, TUA, B, x, y + CHUP.length, 299);
       dong(cham, S, CHUP, B, x, y, 300);

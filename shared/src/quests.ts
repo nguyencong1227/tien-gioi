@@ -1882,6 +1882,36 @@ export const QUESTS: QuestDef[] = [
       ],
     },
   },
+  // Việc phụ sứ giả Thanh Vân Kiếm Tông (Tô Kiếm Thanh, mục 83 #3132): điểm đến tông môn nguồn ở Hàn Vân Trạm. Thanh Vân là kiếm tông hệ kim chính đạo,
+  // nên việc phụ là thử kiếm — hạ Cốt Tượng (máu dày, đánh không đau chỉ mất kiên nhẫn) ở băng nguyên + mang cốt về trạm làm bằng chứng tay kiếm. Thưởng exp + đan có sẵn, KHÔNG kinh quyển / trang bị mới.
+  // Monster / vật phẩm sinh ở Hàn Vân (monsterCapOf > 0: `cot_tuong`/`tuong_cot`, dùng trong chuỗi chính `cot_tuong_cot`); exp 7,200 (dải việc phụ Nguyên Anh 5,760-8,000, trên sàn 2 % bậc nhận). Sau khi cộng việc này: tổng việc phụ Nguyên Anh 40,284 / trần 5 % thanh = 50,004 → còn dư 9,720; tổng thưởng 1-lần (chính+phụ) 13,50 % tổng thanh 3 bậc < trần 16,5 % (đo quest-caps.test.ts / quest-reward.test.ts).
+  // Sứ giả + việc phụ là MỘT đơn vị (npcs.ts `to_kiem_thanh` thoại dòng 3 hứa thưởng) — dựng cùng lúc.
+  {
+    id: "tv_kiem_han_van",
+    title: "Kiếm uy Hàn Vân",
+    giver: "to_kiem_thanh",
+    desc: "Việc phụ (không bắt buộc): sứ giả Thanh Vân thử tay kiếm, sai hạ Cốt Tượng nơi băng nguyên, gom cốt mang về trạm làm bằng chứng.",
+    steps: [
+      { kind: "kill", monster: "cot_tuong", count: 10 },
+      { kind: "collect", itemId: "tuong_cot", count: 8 },
+    ],
+    rewards: {
+      exp: 7200,
+      items: [{ itemId: "thuong_hoi_huyet_dan", qty: 3 }],
+    },
+    minRealm: { realm: 4, tier: 0 },
+    talk: {
+      offer: [
+        "Cốt Tượng máu dày như núi, đánh không đau chỉ mất kiên nhẫn. Kiếm của Thanh Vân là để dùng — ra băng nguyên, hạ mười con, ta nhìn được tay ngươi.",
+        "Mang về tám khúc cốt làm bằng chứng. Làm tròn, ta có thưởng cho kẻ dám dùng kiếm.",
+      ],
+      progress: ["Cốt Tượng chậm, cứ đánh đều tay. Đừng để Phong Nha vây khi đang mải đánh nó."],
+      complete: [
+        "Cốt còn nguyên, đúng tay kiếm khách sống sót. Ngươi xứng với danh kiếm của Thanh Vân.",
+        "Ba viên Thượng Hồi Huyết Đan, phòng thân lúc lâm trận. Cầm lấy — biên ải ngoài kia không nể kiếm ai.",
+      ],
+    },
+  },
   // Việc phụ sứ giả Kim Cương Tự (Huệ Nghiêm, mục 83 #2036 lô ii): điểm đến tông môn nguồn ở Hương Hỏa Trạm (Ma Xà Hoang).
   // Sứ giả dạy đồ đệ trừ ma hộ biên, nên việc phụ là tẩy uế xà miếu — thưởng exp sàn + đan có sẵn, KHÔNG thưởng kinh quyển / trang bị mới (ràng buộc #2036).
   // Monster / vật phẩm sinh ở Ma Xà Hoang; exp ở SÀN 2 % Kim Đan (960 = ceil(2 % thanh bậc nhận)), dưới trần side 8 % (#2641) và tổng 1-lần 16,5 %; đo thật kim-dan-world.test.ts / quest-reward.test.ts.

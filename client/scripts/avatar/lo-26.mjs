@@ -1,7 +1,8 @@
 // Lô ngoại hình hai mươi sáu (QUYET_DINH_M3 mục 100.4 + 102.4, #2830): kiểu tóc 121-124, mặt 119-122, phụ kiện 103-106, ngoại hình vũ khí 108-111. CHỜ DUYỆT, CHƯA vào gói game.
 // Cùng dạng bảng và bút vẽ với `lo-25.mjs`; món nào người dùng tick thì mới nối vào gói.
+import { benBay, canhDau, dangNam } from "./ben-mon.mjs";
 import { RAMP } from "./layers.mjs";
-import { canhDau, dong } from "./lo-13.mjs";
+import { dong } from "./lo-13.mjs";
 import { kieu } from "./lo-14.mjs";
 
 const { HAIR, LIP, SKIN, MAIN, SUB, GOLD, WHITE, GRIP } = RAMP;
@@ -183,7 +184,7 @@ export const PHU_KIEN_26 = {
         !sau ? r : j === 1 ? r.replaceAll("w", ".") : j > 3 && j < 7 ? r.replace(/^(\.*k+).*?(k+\.*)$/, (r0, a, b) => a + "m".repeat(r0.length - a.length - b.length) + b) : r, // prettier-ignore
       );
       const w = 13;
-      const nam = Math.abs(J.headAnchor.x - hong.x) > 8 * k;
+      const nam = dangNam(J, hong, k);
       const x = ngang || nam ? hong.x - 14 * k - w / 2 : hong.x + (sau ? 1 : -1) * 15 * k - w / 2;
       const X = Math.max(2, Math.min(S.W - w - 3, x));
       dong(cham, S, h, B, X, S.ground - h.length, 300);
@@ -240,7 +241,15 @@ export const PHU_KIEN_26 = {
       const DIA = ["...kkk...", "..kwwvk..", ".kkkkkkk.", "kmmmmmmmk", phat > 0 ? "ksmsmsmsk" : "kmsmsmsmk", ".knnnnnk.", "..kkkkk.."]; // prettier-ignore
       const SANG = ["...ggg...", "..ggggg..", "..G.G.G.."].slice(0, phat > 0 ? 3 : 2);
       const hy = J.headAnchor.y;
-      dong(cham, S, [...DIA, ...SANG], B, canhDau(S, J, k, 1, 9), Math.max(2, hy - 10 * k), 300);
+      dong(
+        cham,
+        S,
+        [...DIA, ...SANG],
+        B,
+        canhDau(S, J, k, benBay(J, 1), 9),
+        Math.max(2, hy - 10 * k),
+        300,
+      );
       return 0;
     },
   },

@@ -31,6 +31,8 @@ import { MU_TP26 } from "./trang-phuc-26.mjs";
 import { MU_TP27 } from "./trang-phuc-27.mjs";
 import { MU_TP28 } from "./trang-phuc-28.mjs";
 import { MU_TP29 } from "./trang-phuc-29.mjs";
+import { MU_TP30 } from "./trang-phuc-30.mjs";
+import { MU_TP31 } from "./trang-phuc-31.mjs";
 import { MU_TP9 } from "./trang-phuc-9.mjs";
 
 export const MU = {
@@ -94,6 +96,8 @@ function veMu(S, dir, ma) {
     !MU_TP27[ma] &&
     !MU_TP28[ma] &&
     !MU_TP29[ma] &&
+    !MU_TP30[ma] &&
+    !MU_TP31[ma] &&
     !MU_TP5_U[ma]
   )
     throw new Error(`muTile: không có mũ '${ma}'`);
@@ -270,6 +274,8 @@ function veMu(S, dir, ma) {
     MU_TP27[ma] ??
     MU_TP28[ma] ??
     MU_TP29[ma] ??
+    MU_TP30[ma] ??
+    MU_TP31[ma] ??
     MU_TP5_U[ma]
   )?.ve({
     L,

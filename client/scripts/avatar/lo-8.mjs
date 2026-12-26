@@ -1,5 +1,6 @@
 // Lô ngoại hình tám (QUYET_DINH_M3 mục 100.4 + 102.4, #2830): kiểu tóc 49-52, mặt 47-50, phụ kiện 31-34, ngoại hình vũ khí 36-39. CHỜ DUYỆT, CHƯA vào gói game.
 // Cùng dạng bảng và bút vẽ với `lo-7.mjs`; món nào người dùng tick thì mới nối vào gói.
+import { dangNam } from "./ben-mon.mjs";
 import { hai } from "./dau-moi.mjs";
 import { lerp, RAMP } from "./layers.mjs";
 import { cham, khoen } from "./lo-3.mjs";
@@ -270,7 +271,7 @@ export const PHU_KIEN_8 = {
       const h = sau ? SAU : ngang ? NGANG : TRUOC;
       const w = h[3].length;
       const s = sau ? 1 : -1;
-      const nam = Math.abs(J.headAnchor.x - hong.x) > 8 * k;
+      const nam = dangNam(J, hong, k);
       const x = ngang || nam ? hong.x - 14 * k - w / 2 : hong.x + s * 15 * k - w / 2;
       const X = Math.max(2, Math.min(S.W - w - 2, x));
       const Y = S.ground - 1 - h.length;
