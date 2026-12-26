@@ -1,7 +1,7 @@
 // Lô ngoại hình mười tám (QUYET_DINH_M3 mục 100.4 + 102.4, #2830): kiểu tóc 89-92, mặt 87-90, phụ kiện 71-74, ngoại hình vũ khí 76-79. CHỜ DUYỆT, CHƯA vào gói game.
 // Cùng dạng bảng và bút vẽ với `lo-17.mjs`; món nào người dùng tick thì mới nối vào gói.
 import { lerp, RAMP } from "./layers.mjs";
-import { canhDau, dong } from "./lo-13.mjs";
+import { canhDau, dong, dungTrenDau } from "./lo-13.mjs";
 import { kieu } from "./lo-14.mjs";
 
 const { HAIR, LIP, MAIN, SUB, GOLD, WHITE, GRIP, SKIN } = RAMP;
@@ -35,17 +35,17 @@ const NEN = [
   "..hhhhhhhhhhhhh..",
 ];
 const THIEN_NGA = [
-  "..www............",
-  ".wwwww...........",
-  "ggkwww...........",
-  "g..www.......ww..",
-  "...www....wwwwww.",
-  "..www...wwwwwwww.",
-  ".www..wwwwwwwwwv.",
-  ".wwwwwwwwwvvwww..",
-  ".wwwwwwwvvwwwwv..",
-  "..wwwwwwwwwwwv...",
-  ".sssSSsssSSsssS..",
+  "............www..",
+  "...........wwwww.",
+  "...........wwwkgg",
+  "..ww.......www..g",
+  ".wwwwww....www...",
+  ".wwwwwwww...www..",
+  ".vwwwwwwwww..www.",
+  "..wwwvvwwwwwwwww.",
+  "..vwwwwvvwwwwwww.",
+  "...vwwwwwwwwwww..",
+  "..SsssSSsssSSsss.",
   "..hhhhhhhhhhhhh..",
 ];
 const CHUONG = [
@@ -62,13 +62,23 @@ const CHUONG = [
   ".......kkk.......",
   "..hhhhhhhhhhhhh..",
 ];
+/** Như `kieu` nhưng con vật luôn quay đầu sang phải, cùng phía mặt người khi đi ngang (N: đầu quay trái thì trông như bơi lùi). */
+const kieuGiu = (hinh, v) => ({
+  bui: null,
+  sau(k, dir) {
+    if (dir === "up") dungTrenDau(k, dir, hinh, v, 2, true);
+  },
+  truoc(k, dir) {
+    if (dir !== "up") dungTrenDau(k, dir, hinh, v, 3, true);
+  },
+});
 export const TOC_LO_18 = {
   // chong chóng tre hai cánh
   89: { ten: "trúc tinh đình kế", cho: "nam", dai: 1.4, rong: 1.0, mai: "lech", mai_ben: 1.0, ...kieu(CHONG_CHONG, -0.62) }, // prettier-ignore
   // nến cháy trên đĩa vàng
   90: { ten: "chúc quang kế", cho: "nam", dai: 1.8, rong: 1.0, mai: "vuot", mai_ben: 1.0, ...kieu(NEN, -0.62) }, // prettier-ignore
   // thiên nga cổ cong
-  91: { ten: "thiên nga kế", cho: "nu", dai: 2.6, rong: 1.0, mai: "ngoi", mai_ben: 1.6, ...kieu(THIEN_NGA, -0.6) }, // prettier-ignore
+  91: { ten: "thiên nga kế", bop_xa: 0.86, cho: "nu", dai: 2.6, rong: 1.0, mai: "ngoi", mai_ben: 1.6, ...kieuGiu(THIEN_NGA, -0.6) }, // prettier-ignore
   // chuông vàng dưới nơ
   92: { ten: "linh đang kế", cho: "nu", dai: 1.6, rong: 1.0, mai: "thua", mai_ben: 1.4, ...kieu(CHUONG, -0.6) }, // prettier-ignore
 };

@@ -207,8 +207,8 @@ describe("kiểu tóc 89-92", () => {
       expect(sap.length - than.length).toBeGreaterThanOrEqual(1);
       const dia = vang.filter((q) => q[1] > bac[0]![1]);
       expect(Math.max(...dia.map((q) => be(dia, q[1])))).toBeGreaterThan(be(than, bac[0]![1] + 2) * 1.6); // prettier-ignore
-      // 91: cổ trắng cao mảnh ở một bên, mỏ vàng chìa ra ngoài cổ, thân rộng phía sau, gợn nước dưới cùng
-      const nga = lay(91).map(([a, b, c]) => [(a + 0.5) * huong - 0.5, b, c] as Diem);
+      // 91: cổ trắng cao mảnh ở một bên, mỏ vàng chìa ra ngoài cổ, thân rộng phía sau, gợn nước dưới cùng (hướng nào đầu cũng quay sang phải)
+      const nga = lay(91).map(([a, b, c]) => [-a - 1, b, c] as Diem); // đầu luôn quay phải, lật để đo
       const [minh, mo] = [cua(nga, "WHITE"), cua(nga, "GOLD")];
       const dau = minh.filter((q) => q[1] < cao(minh) + 3);
       expect(minh.length).toBeGreaterThanOrEqual(89);
