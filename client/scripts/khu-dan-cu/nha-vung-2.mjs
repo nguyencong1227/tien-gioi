@@ -160,7 +160,7 @@ const HON = [0x1f6a58, 0x4cd0a0, 0xe4fff0];
 export function leuQuy({ rong = 4, mau = "tim", hang = "lo", hat = 1 } = {}) {
   const R = VAI[mau];
   const w = rong * O;
-  const t = to(w + 14, 66 + rong * 3);
+  const t = to(w + 14, 70 + rong * 3);
   const cx = t.w / 2;
   const day = t.h - 2;
   const nua = w / 2 - 1;
@@ -264,7 +264,7 @@ export function tuongKiem(n = 2) {
       [11, 24, true, -1],
       [16, 36, false, 0],
       [22, 27, true, 1],
-      [27, 33, false, 0],
+      [26, 33, false, 0],
     ])
       // prettier-ignore
       kiem(t, k * 2 * O + dx, day - 6, h, gay, ng);
