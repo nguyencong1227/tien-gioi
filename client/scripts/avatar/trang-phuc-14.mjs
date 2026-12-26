@@ -272,7 +272,7 @@ export const tranh = (hinh, dx, tren, nen) => {
   return function ve(L, S, J, { rows, vai, day }) {
     let cx = Math.round(vai.x) - (J.dir === "right" ? 5 : 0);
     // hình nằm ở lưng: nhìn trước và chéo trước chỉ thấy nền và dải viền gấu, không in mảnh vụn lên hai vạt
-    const truoc = J.dir === "down" || J.dir === "down_right";
+    const truoc = J.dir === "down"; // khung nét đã quy chéo trước về `down`
     const y0 = Math.round(vai.y) + 3;
     const cao = day - y0;
     const yh = Math.round(tren(y0, cao, day));
