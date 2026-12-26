@@ -133,7 +133,9 @@ export const MU_TP32 = {
       khoi(-2, -0.8, (t) => R * 1.16 * Math.sqrt(1 - (1 - t) ** 2 * 0.8), MAIN, 50, 5, {
         sac: (u) => (Math.abs(Math.abs(u) - 0.45) < 0.09 ? 3 : u > 0.45 ? 2 : u < -0.45 ? 0 : 1),
       });
-      khoi(-2.16, -2, () => 1.6, SUB, 51, 6);
+      khoi(R < 7 ? -2.3 : -2.16, -2, () => 1.6, SUB, 51, 6);
+      // nút đỉnh ở 40x52 quá thấp, viền nuốt hết màu: cao thêm một hàng và chấm lại hai điểm sáng dưới viền đỉnh
+      if (R < 7) for (const i of [-1, 0]) nho.push([Math.round(cx) + i, Y(-2), SUB, i + 1]);
       const y = Y(-1.3);
       if (sau) {
         // quai cài phía sau: khe tóc hở hình bán nguyệt, khoá vàng
@@ -141,31 +143,36 @@ export const MU_TP32 = {
           nho.push([Math.round(cx) + i, Y(-0.95), i === -2 ? GOLD : SUB, 1]);
         return;
       }
-      if (ngang) khoi(-0.96, -0.74, () => R * 0.86, SUB, 52, 7, { lech: () => R * 0.66 });
-      else khoi(-0.96, -0.74, (t) => R * (1.0 + 0.16 * t), SUB, 52, 7);
+      if (ngang) {
+        khoi(R < 7 ? -1.1 : -0.96, -0.74, () => R * 0.86, SUB, 52, 7, { lech: () => R * 0.66 });
+        // lưỡi trai ở 40x52 dày ba hàng: chót giữ màu ở hàng giữa mà vẫn đủ viền trên, dưới
+        if (R < 7)
+          for (const i of [2, 3]) nho.push([Math.floor(cx + R * 1.52) - i + 1, Y(-0.85), SUB, 1]);
+      }
+      if (!ngang) khoi(-0.96, -0.74, (t) => R * (1.0 + 0.16 * t), SUB, 52, 7);
       const c = Math.round(cx + (ngang ? R * 0.62 : 0));
       dongNho(nho, [".gg.", "gggG", ".GG."], B, c - 2, y - 1);
     },
   },
-  // chuông đồng úp đầu: quai trên đỉnh, vai tròn, gân dọc, núm gõ màu phụ, miệng loe sáng
+  // chuông đồng úp đầu: quai trên đỉnh, vai dốc tròn, một đai ngang, núm gõ to màu phụ, miệng loe sáng
   101: {
     ten: "Kim chung",
     id: "hat_chuong",
     cho: "nam",
     ve({ R, cx, Y, khoi, nho, sau }) {
       khoi(-2.46, -2.18, () => R * 0.36, SUB, 53, 6);
-      // vai tròn, thân gần đứng, miệng loe một chút; gân dọc sẫm, không có sọc ngang
+      // vai dốc tròn, miệng loe; đai ngang sẫm hơn một bậc (gân dọc cùng sắc viền làm thân trông như mũ trụ)
       const y1 = Y(-0.74);
-      const nua = (t) => R * (0.98 * Math.min(1, t * 3.2 + 0.45) + 0.2 * t ** 4);
+      const nua = (t) => R * (0.94 * Math.sqrt(Math.min(1, t * 1.7 + 0.2)) + 0.24 * t ** 4);
       khoi(-2.2, -0.74, nua, MAIN, 50, 5, {
-        sac: (u, _t, _x, y) =>
-          y >= y1 - 1 ? 0 : Math.abs(Math.abs(u) - 0.42) < 0.1 ? 3 : u > 0.5 ? 2 : u < -0.5 ? 0 : 1,
+        sac: (u, t, _x, y) =>
+          y >= y1 - 1 ? 0 : t > 0.2 && t < 0.36 ? 2 : u > 0.5 ? 2 : u < -0.5 ? 0 : 1,
       });
-      // núm gõ tròn màu phụ giữa thân, vệt sáng cạnh vai
+      // núm gõ tròn màu phụ giữa thân, vệt sáng dưới đai
       const c = Math.round(cx);
-      dongNho(nho, ["ss", "sS"], B, c - 1, Y(-1.36));
-      const x = Math.round(cx + (sau ? 0.62 : -0.68) * R);
-      for (const j of [0, 1]) nho.push([x, Y(-1.8) + j, WHITE, 0]);
+      dongNho(nho, [".ss.", "ssSS", ".SS."], B, c - 2, Y(-1.36) - 1);
+      const x = Math.round(cx + (sau ? 0.5 : -0.56) * R);
+      for (const j of [0, 1]) nho.push([x, Y(-1.5) + j, WHITE, 0]);
     },
   },
   // quả táo úp đầu: vai phồng, cuống sẫm, một lá màu phụ, vệt sáng
