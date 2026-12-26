@@ -403,7 +403,11 @@ describe("phụ kiện 83-86", () => {
         const sach = ve(S, "84", g, d);
         const [giay, bia] = [cua(sach, "WHITE"), cua(sach, "MAIN")];
         const gay = tb(cua(sach, "SUB"), 0);
-        for (const h of [-1, 1]) expect(giay.filter((q) => (q[0] + 0.5 - gay) * h > 0).length, `${nhan}: trang ${h}`).toBeGreaterThanOrEqual(18); // prettier-ignore
+        for (const h of [-1, 1]) expect(giay.filter((q) => (q[0] + 0.5 - gay) * h > 0).length, `${nhan}: trang ${h}`).toBeGreaterThanOrEqual(13); // prettier-ignore
+        // gáy sách: một cột sẫm giữa hai trang, bìa màu ôm hai bên
+        const gaySach = cua(sach, "GRIP").filter((q) => Math.abs(q[0] + 0.5 - gay) < 1 && giay.some((v) => v[1] === q[1])); // prettier-ignore
+        expect(gaySach.length, `${nhan}: gáy`).toBeGreaterThanOrEqual(5);
+        expect(bia.filter((q) => Math.abs(q[0] + 0.5 - gay) < 2 && gaySach.some((v) => v[1] === q[1])).length, `${nhan}: gáy`).toBeGreaterThanOrEqual(8); // prettier-ignore
         expect(tb(giay, 1), nhan).toBeLessThan(tb(bia, 1) - 1);
         expect(thap(sach), nhan).toBeLessThan(J.hipC.y);
         const canhSach = nhip("84").map((p) => {
@@ -417,7 +421,7 @@ describe("phụ kiện 83-86", () => {
           );
         });
         expect(Math.max(...canhSach) - Math.min(...canhSach), `${nhan} vỗ trang`).toBeGreaterThan(
-          0.7,
+          0.5,
         );
         // 85: lá dẹt rộng nằm sát đất dưới chân, mép tối, đoá sen có nhuỵ ở mép phải
         const la = ve(S, "85", g, d);
@@ -544,7 +548,7 @@ describe("ngoại hình vũ khí 88-91", () => {
         ),
     );
     expect(goc.size).toBe(6);
-    expect(cua(bong, "MAIN").length).toBeGreaterThanOrEqual(42);
+    expect(cua(bong, "MAIN").length).toBeGreaterThanOrEqual(16);
     expect(bong.length / (rong(bong) * (max(bong, 0) - min(bong, 0) + 1))).toBeLessThan(0.75);
   });
 });

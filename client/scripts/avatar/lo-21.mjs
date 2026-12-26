@@ -90,7 +90,7 @@ export const MAT_LO_21 = {
       // bầu dục: hàng giữa rộng nhất
       for (let v = y - 1; v <= y + 1; v++)
         for (let x = x0; x <= x1; x++)
-          if (v === y || (x > x0 && x < x1)) c.cham(x, v, LIP, v > y ? 1 : 0);
+          if (v === y || (x > x0 && x < x1)) c.cham(x, v, LIP, v > y ? 2 : 0);
       c.cham(x0 + 1, y, LIP, 3);
       c.cham(x1 - 1, y, LIP, 3);
       for (const [x, s] of c.trong) c.cham(x + s * 3, c.day + 1, LIP, 0);
@@ -212,8 +212,8 @@ export const PHU_KIEN_21 = {
     id: "acc_sach_bay",
     ve({ S, J, k, ngang, sau, phat, cham }) {
       const B = { m: [MAIN, 0], n: [MAIN, 1], w: [WHITE, 0], v: [WHITE, 2], s: [SUB, 0], k: [GRIP, 3] }; // prettier-ignore
-      const LEN = ["kk.........kk", "kwkk.....kkwk", "kwwwkk.kkwwwk", "kwvvwwkwwvvwk", "mkwwwwkwwwwkm", "mmkkvvkvvkkmm", ".nmmkkkkkmmn.", "...nnmsmnn...", "......s......", "......s......"]; // prettier-ignore
-      const XUONG = [".............", "....kk.kk....", "..kkwwkwwkk..", "kkwwvwkwvwwkk", "kwvvwwkwwvvwk", "kwwwvvkvvwwwk", "kkkkwwkwwkkkk", "mmmmkkkkkmmmm", "....nmsmn....", "......s......"]; // prettier-ignore
+      const LEN = ["kk.........kk", "kwkk.....kkwk", "kwvwkk.kkwvwk", "kwwvvnknvvwwk", "mkvvwnknwvvkm", "mmkkwnknwkkmm", ".nmmkkkkkmmn.", "...nnmsmnn...", "......s......", "......s......"]; // prettier-ignore
+      const XUONG = [".............", "....kk.kk....", "..kkwnknwkk..", "kkwvvnknvvwkk", "kwvvwnknwvvwk", "kwwwvnknvwwwk", "kkkkwnknwkkkk", "mmmmkkkkkmmmm", "....nmsmn....", "......s......"]; // prettier-ignore
       const X = canhDau(S, J, k, ngang || sau ? -1 : 1, 13);
       dong(cham, S, phat > 0 ? LEN : XUONG, B, X, Math.max(2, J.headAnchor.y - 7 * k), 300);
       return 0;
@@ -347,9 +347,9 @@ export const KIEM_LO_21 = {
         if (q < 1.6) return [WHITE, 0];
         const g = (((Math.atan2(s, a) / Math.PI) * 3 + 6.5) % 1) - 0.5;
         const [d, n] = [q * Math.cos(g * (Math.PI / 3)), Math.abs(q * Math.sin(g * (Math.PI / 3)))];
-        if (n < 1.25) return n < 0.8 || d > 5 ? [WHITE, 0] : [MAIN, 0];
-        // nhánh xương cá ở hai phần ba cánh
-        if (Math.abs(d - n * 0.7 - 3.6) < 1.05 && n < 3) return [MAIN, 1];
+        if (n < 1) return [WHITE, 0];
+        // một cặp nhánh gần chót mỗi cánh, giữa các cánh hở hẳn
+        if (d > 4.2 && d < 5.6 && n < 2.3) return [MAIN, 0];
       }
       return a < 0 && Math.abs(s) < 1.3 ? [SUB, s < 0 ? 0 : 1] : null;
     },
