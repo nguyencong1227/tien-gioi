@@ -38296,6 +38296,141 @@
           "ngay": "2026-12-26"
         }
       ]
+    },
+    "YP-103": {
+      "doi_tuong": "Y phục: Hải mã bào (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-103/T.png",
+          "chu_thich": "cá ngựa cam mõm dài, bụng khía vàng, đuôi cuộn, có vây lưng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-104": {
+      "doi_tuong": "Y phục: Đường quả quần (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-104/T.png",
+          "chu_thich": "kẹo que xoắn ốc hồng trắng, que gỗ thắt nơ vàng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-105": {
+      "doi_tuong": "Y phục: Ban mã bào (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-105/T.png",
+          "chu_thich": "đầu ngựa vằn nhìn thẳng: vằn đen trắng, tai dựng, mõm sẫm. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-106": {
+      "doi_tuong": "Y phục: Hải quy bào (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-106/T.png",
+          "chu_thich": "rùa biển nhìn từ trên: mai vân ô vàng, bốn vây xoè. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-70": {
+      "doi_tuong": "Mũ: Mũ chậu hoa (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-70/T.png",
+          "chu_thich": "chậu đất nung úp trên đầu, bông cúc trắng nhuỵ vàng mọc lên giữa lá. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-71": {
+      "doi_tuong": "Mũ: Mũ vỏ trứng (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-71/T.png",
+          "chu_thich": "nửa vỏ trứng nứt răng cưa, đốm màu. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-72": {
+      "doi_tuong": "Mũ: Mũ xương rồng (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-72/T.png",
+          "chu_thich": "xương rồng thân khía, hai nhánh cong, hoa hồng trên chóp. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "AC-45": {
+      "doi_tuong": "Áo choàng: Dực tâm phi phong (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-45/T.png",
+          "chu_thich": "trái tim đỏ có đôi cánh trắng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "AC-46": {
+      "doi_tuong": "Áo choàng: Thuẫn kiếm phi phong (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-46/T.png",
+          "chu_thich": "khiên tròn viền vàng, hai thanh kiếm bắt chéo phía sau. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
     }
   }
 }

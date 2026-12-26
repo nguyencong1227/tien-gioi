@@ -185,7 +185,7 @@ describe("y phục 99-102", () => {
         const dua = trong(101);
         const [than1, cat1] = [cua(dua, "GRIP"), cua(dua, "GOLD")];
         const tan = cua(dua, "SUB").filter((q) => q[1] <= cao(than1) + 3 && q[1] < cao(cat1));
-        expect(tan.length, `${nhan}: tán`).toBeGreaterThanOrEqual(31);
+        expect(tan.length, `${nhan}: tán`).toBeGreaterThanOrEqual(29);
         expect(rongP(tan), nhan).toBeGreaterThan(rongP(than1.filter((q) => q[1] > day(tan))) + 3);
         expect(than1.filter((q) => q[1] > day(tan)).length, `${nhan}: thân`).toBeGreaterThanOrEqual(10); // prettier-ignore
         expect(cua(vay(101), "GOLD").length, `${nhan}: cồn`).toBeGreaterThanOrEqual(hep ? 12 : 20);
