@@ -1,5 +1,8 @@
-// E2E THẬT nhân vật TÁM HƯỚNG `?avatar8=1` (#2987, gói v2 của N + ô có lề #3119): server Colyseus thật + Chrome headless + client đã build, vào game thật với cờ bật. Kiểm đúng cách người chơi thấy:
-//   1. Cờ bật: bảng kê v2 tải về, kho ảnh v2 có tờ đã giải mã (nhân vật của mình được nâng lên v2), KHÔNG tờ nào lỗi (404).
+// E2E THẬT nhân vật TÁM HƯỚNG (#2987, gói v2 của N + ô có lề #3119): server Colyseus thật + Chrome headless + client đã build. Từ khi tám hướng BẬT MẶC ĐỊNH (`AVATAR8_DEFAULT`), có BA chế độ qua tham số `--avatar8=`:
+//   `none` (mặc định): vào game KHÔNG cờ, đúng điều người chơi gặp: phải ra tám hướng (chạy đủ ca 1-6 dưới đây);
+//   `1`: cờ bật tường minh (cùng các ca như `none`); `0`: `?avatar8=0` tắt: ở lại bản 1 (không tải gói v2, trang ghép 1000x416, không lỗi console).
+// Kiểm đúng cách người chơi thấy:
+//   1. Cờ bật (chế độ `none` / `1`): bảng kê v2 tải về, kho ảnh v2 có tờ đã giải mã (nhân vật của mình được nâng lên v2), KHÔNG tờ nào lỗi (404).
 //   2. Trang ghép dùng ô CÓ LỀ: canvas trang 992x544 (16 cột x 8 dòng ô 62x68), không phải 1000x416.
 //   3. Đi chéo (giữ hai phím): tờ nhóm `co_ban` của v2 được xin; ra đòn (J): tờ nhóm `chieu` được xin, hàng ghép của đòn lên được trang (số hàng đã ghép tăng).
 //   4. Đòn đánh theo TÁM hướng (#2987 mục 4): ra đòn chéo / lên / ngang / sang trái; hình ghép nhận hướng tám phía (`e.dir8`) và vệt lấy ĐÚNG tờ theo `vet` của khung (`slash-len` cho
@@ -7,7 +10,7 @@
 //   5. Dời hình theo khung (`doi`: chém lao tới, bóng ở lại, vệt bám sprite, về chỗ cũ sau đòn) và giảm chuyển động tắt độ dời + vệt kể cả giữa đòn.
 //   6. Không có lỗi console / exception; ảnh chụp lúc đi chéo và lúc ra đòn (E2E_SHOTS) để đọc bằng mắt.
 // Thoát 0 khi đạt, 1 khi sai.
-// Chạy: `npm run build -w client && cd server && npx tsx scripts/e2e-avatar8.ts` (cần google-chrome). CHƯA có lệnh `e2e:avatar8` trong package.json vì `e2e-all.test.ts` đòi dòng chi phí đo từ >= 5 lượt CI.
+// Chạy: `npm run build -w client && cd server && npx tsx scripts/e2e-avatar8.ts [--avatar8=none|1|0]` (cần google-chrome). CHƯA có lệnh `e2e:avatar8` trong package.json vì `e2e-all.test.ts` đòi dòng chi phí đo từ >= 5 lượt CI.
 import { execSync, type ChildProcess } from "node:child_process";
 import { existsSync, mkdtempSync } from "node:fs";
 import http from "node:http";
@@ -36,10 +39,27 @@ const KEY = {
 } as const;
 type K = keyof typeof KEY;
 
+/** Chế độ cờ: `none` = không cờ (mặc định mới), `1` = bật tường minh, `0` = tắt. */
+const MODES = ["none", "1", "0"] as const;
+type Mode = (typeof MODES)[number];
+const MODE: Mode = (() => {
+  const a = process.argv.find((x) => x.startsWith("--avatar8="));
+  const v = a ? a.slice("--avatar8=".length) : "none";
+  if (!(MODES as readonly string[]).includes(v))
+    throw new Error(`--avatar8= chỉ nhận ${MODES.join(" | ")}, nhận được "${v}"`);
+  return v as Mode;
+})();
+/** Chuỗi truy vấn cờ nối sau `?debug=1`. */
+const FLAG_QUERY = MODE === "none" ? "" : `&avatar8=${MODE}`;
+/** Ném khi chế độ `0` đã kiểm xong phần của mình (các ca 1-6 chỉ áp dụng khi tám hướng bật). */
+class OffCaseDone extends Error {}
+
 async function main() {
   const CDP = await freePort();
   let PORT = await freePort();
-  out("=== E2E THẬT nhân vật tám hướng ?avatar8=1: server Colyseus thật + Chrome headless ===");
+  out(
+    `=== E2E THẬT nhân vật tám hướng (chế độ cờ: ${MODE}): server Colyseus thật + Chrome headless ===`,
+  );
   if (!existsSync(path.join(clientDist, "index.html"))) {
     execSync("npm run build -w client", { cwd: repoRoot, stdio: "inherit" });
   }
@@ -116,7 +136,7 @@ async function main() {
     await T.send("Page.addScriptToEvaluateOnNewDocument", {
       source: `localStorage.setItem("tg_newbie_guide_dismissed", "1"); localStorage.setItem("tg_quality", "high"); localStorage.setItem("tien-gioi:name", ${JSON.stringify(NAME)}); localStorage.setItem("tien-gioi:secret", ${JSON.stringify(SECRET)});`,
     });
-    await T.send("Page.navigate", { url: `http://127.0.0.1:${PORT}/?debug=1&avatar8=1` });
+    await T.send("Page.navigate", { url: `http://127.0.0.1:${PORT}/?debug=1${FLAG_QUERY}` });
     await T.waitFor(
       `typeof window.__switchAuthView === 'function' && !!document.getElementById('login-form')`,
       "form đăng nhập",
@@ -133,6 +153,40 @@ async function main() {
       (await ev(
         `performance.getEntriesByType('resource').map((r) => r.name).filter((n) => n.includes('/assets/avatar-v2/'))`,
       )) as string[];
+
+    // ---------------- Chế độ 0 (`?avatar8=0`): ở lại bản 1 ----------------
+    if (MODE === "0") {
+      out(
+        "\n--- Chế độ 0 (?avatar8=0): ở lại bản 1: không tải gói v2, trang ghép 1000x416, không lỗi ---",
+      );
+      await T.waitFor(
+        `window.__scene.textures.getTextureKeys().some((k) => k.startsWith('avatar-page-'))`,
+        "bản 1 dựng trang ghép đầu tiên",
+        30000,
+      );
+      await sleep(1500); // chờ yên: nếu mã vẫn xin gói v2 thì lúc này đã có yêu cầu tải
+      const r0 = await resources();
+      must(
+        r0.length === 0,
+        `cờ tắt: không được tải gì từ avatar-v2: ${JSON.stringify(r0.slice(0, 5))}`,
+      );
+      must(
+        (await ev(`window.__scene.avatar.v2Stats()`)) === null,
+        "cờ tắt: kho ảnh v2 phải là null (v2Stats)",
+      );
+      const pages0 = (await ev(
+        `window.__scene.textures.getTextureKeys().filter((k) => k.startsWith('avatar-page-')).map((k) => { const s = window.__scene.textures.get(k).getSourceImage(); return [k, s.width, s.height]; })`,
+      )) as [string, number, number][];
+      must(
+        pages0.length > 0 && pages0.every(([, w, h]) => w === 1000 && h === 416),
+        `cờ tắt: mọi trang ghép phải là 1000x416 (bản 1): ${JSON.stringify(pages0)}`,
+      );
+      must(T.errors.length === 0, `lỗi console: ${JSON.stringify(T.errors)}`);
+      ok(
+        `cờ tắt: 0 tải avatar-v2, v2Stats null, ${pages0.length} trang ghép 1000x416, 0 lỗi console`,
+      );
+      throw new OffCaseDone();
+    }
 
     // ---------------- Ca 1: gói v2 nạp ----------------
     out(
@@ -461,17 +515,19 @@ async function main() {
     must(T.errors.length === 0, `lỗi console: ${JSON.stringify(T.errors)}`);
     ok("0 lỗi console / exception");
   } catch (err) {
-    failed = err instanceof Error ? err.message : String(err);
-    console.error(`\n✗ THẤT BẠI: ${failed}`);
-    if (tab?.errors.length) console.error(`  lỗi console: ${JSON.stringify(tab.errors)}`);
-    try {
-      console.error(
-        `  chẩn đoán: ${await tab?.ev(`JSON.stringify({ v2: window.__scene.avatar?.v2Stats?.(), ctl: window.__scene.avatar?.controller?.stats?.() })`)}`,
-      );
-    } catch {
-      /* tab đã đóng */
+    if (!(err instanceof OffCaseDone)) {
+      failed = err instanceof Error ? err.message : String(err);
+      console.error(`\n✗ THẤT BẠI: ${failed}`);
+      if (tab?.errors.length) console.error(`  lỗi console: ${JSON.stringify(tab.errors)}`);
+      try {
+        console.error(
+          `  chẩn đoán: ${await tab?.ev(`JSON.stringify({ v2: window.__scene.avatar?.v2Stats?.(), ctl: window.__scene.avatar?.controller?.stats?.() })`)}`,
+        );
+      } catch {
+        /* tab đã đóng */
+      }
+      await tab?.shot("av8-that-bai", { onFailure: true });
     }
-    await tab?.shot("av8-that-bai", { onFailure: true });
   } finally {
     tab?.close();
     killChrome(chrome);
