@@ -1,6 +1,6 @@
 /** Trang nghe thử `?nghe=1` (mục 111.5): liệt kê mọi bản nhạc / tiếng kèm MÃ để người dùng nghe lại rồi báo sửa theo mã. Chunk nạp riêng, người chơi thường không tải. */
 import { ambFile, loadWorldData } from "./tieng-quai";
-import { SKILL_BY_ID } from "@tien-gioi/shared";
+import { SKILL_BY_ID, T } from "@tien-gioi/shared";
 import { sound } from "../audio";
 import { FIRST_CODE, loadCastLib } from "./tieng-chieu";
 import { loadCatalog, type AudioFile, type SampleId } from "./danh-muc";
@@ -24,6 +24,10 @@ export const SYNTH: ReadonlyArray<{ code: string; play: () => void }> = [
   { code: "AT-34", play: () => sound.boss("armor") },
   { code: "AT-35", play: () => sound.boss("summon") },
   { code: "AT-36", play: () => sound.bolt() },
+  ...[T.Grass, T.TallGrass, T.Dirt, T.Stone, T.Sand].map((t, i) => ({
+    code: `AT-${371 + i}`,
+    play: () => [0, 1, 2, 3].forEach((k) => setTimeout(() => sound.step(t, k % 2 === 0), k * 330)),
+  })),
 ];
 
 /** Tiếng riêng từng chiêu, theo thứ tự bảng `tieng-chieu.json`. */
