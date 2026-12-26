@@ -5,6 +5,7 @@ import { NO_DECOR, decorAtTile } from "./gfx/map-decor";
 import { styleOf } from "./gfx/map-style";
 import { ZONE_TOWN, buildZones } from "./gfx/scenery/scenery-grid";
 import { buildMapOverview } from "./map-overview";
+import { drawTownZone } from "./map-render";
 import { hasTown, huntPoint, townCell, townDist, zoneOutline } from "./map-town";
 
 beforeAll(() => void adoptTiledMapFiles());
@@ -97,6 +98,28 @@ describe("hình dạng trấn cho phần vẽ (mục 114)", () => {
   it("bản đồ lớn / nhỏ mang vùng theo; bản đồ chưa khai thì không có", () => {
     expect(buildMapOverview(lacHa(ZONE)).town?.zone).toEqual(ZONE);
     expect(buildMapOverview(lacHa()).town).not.toHaveProperty("zone");
+  });
+
+  it("bản đồ: tô một lần cho cả vùng rồi viền đúng đường bao, đặt đúng gốc và tỉ lệ", () => {
+    const log: string[] = [];
+    const ghi =
+      (ten: string) =>
+      (...a: number[]) =>
+        void log.push([ten, ...a].join(" "));
+    const ctx = {
+      beginPath: ghi("begin"),
+      rect: ghi("rect"),
+      fill: ghi("fill"),
+      moveTo: ghi("M"),
+      lineTo: ghi("L"),
+      stroke: ghi("stroke"),
+    };
+    drawTownZone(ctx, [{ x: 2, y: 3, w: 4, h: 5 }], 100, 10, 2);
+    expect(log).toEqual([
+      ...["begin", "rect 104 16 8 10", "fill", "begin"],
+      ...["M 104 16", "L 112 16", "M 104 26", "L 112 26"],
+      ...["M 104 16", "L 104 26", "M 112 16", "L 112 26", "stroke"],
+    ]);
   });
 
   it("mũi tên chỉ bãi săn: luôn ngoài trấn và đủ nguy hiểm, theo mọi hướng", () => {

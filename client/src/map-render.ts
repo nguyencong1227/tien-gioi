@@ -11,7 +11,7 @@
  * Mọi kích thước hình vẽ tính theo `u` = điểm ảnh canvas cho mỗi điểm ảnh CSS (`devicePixelRatio`): canvas được tạo ở độ phân giải thật nên chữ
  * luôn >= `MIN_FONT_CSS_PX` điểm ảnh CSS thực, không bị co giãn mờ như canvas 120 / 384 cố định trước đây.
  */
-import { TILE } from "@tien-gioi/shared";
+import { TILE, type TownRect } from "@tien-gioi/shared";
 import { zoneOutline } from "./map-town";
 import { terrainRGBA, type MapOverview, type Rgb } from "./map-overview";
 import { npcMarkerStyle } from "./npc-marker";
@@ -582,16 +582,7 @@ export function drawMapBase(
     ctx.lineWidth = (big ? 2 : 1.2) * u;
     if (zone) {
       const k = TILE * v.scale;
-      // một đường dẫn chung nên chỗ các hình chồng nhau không bị tô đậm hai lần
-      ctx.beginPath();
-      for (const q of zone) ctx.rect(v.ox + q.x * k, v.oy + q.y * k, q.w * k, q.h * k);
-      ctx.fill();
-      ctx.beginPath();
-      for (const [x0, y0, x1, y1] of zoneOutline(zone)) {
-        ctx.moveTo(v.ox + x0 * k, v.oy + y0 * k);
-        ctx.lineTo(v.ox + x1 * k, v.oy + y1 * k);
-      }
-      ctx.stroke();
+      drawTownZone(ctx, zone, v.ox, v.oy, k);
       tr = ty - (v.oy + Math.min(...zone.map((q) => q.y)) * k); // tên nằm trên mép bắc
     } else {
       circle(ctx, tx, ty, tr);
@@ -771,6 +762,29 @@ export function drawDot(
     ctx.strokeStyle = stroke;
     ctx.stroke();
   }
+}
+
+/** Tô và viền khu trấn có hình riêng (hợp các chữ nhật, đơn vị ô); `k` = số điểm ảnh mỗi ô. Màu và độ dày nét đặt sẵn ở `ctx`. */
+export function drawTownZone(
+  ctx: Pick<
+    CanvasRenderingContext2D,
+    "beginPath" | "rect" | "fill" | "moveTo" | "lineTo" | "stroke"
+  >,
+  zone: readonly TownRect[],
+  ox: number,
+  oy: number,
+  k: number,
+): void {
+  // một đường dẫn chung nên chỗ các hình chồng nhau không bị tô đậm hai lần
+  ctx.beginPath();
+  for (const q of zone) ctx.rect(ox + q.x * k, oy + q.y * k, q.w * k, q.h * k);
+  ctx.fill();
+  ctx.beginPath();
+  for (const [x0, y0, x1, y1] of zoneOutline(zone)) {
+    ctx.moveTo(ox + x0 * k, oy + y0 * k);
+    ctx.lineTo(ox + x1 * k, oy + y1 * k);
+  }
+  ctx.stroke();
 }
 
 /** Hình thoi có viền (tinh anh trên bản đồ: nổi hơn chấm vuông của quái thường, không lẫn với chấm tròn của NPC / người chơi). `r` là nửa đường chéo. */
