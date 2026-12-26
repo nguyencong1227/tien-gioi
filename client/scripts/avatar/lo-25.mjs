@@ -4,7 +4,7 @@ import { RAMP } from "./layers.mjs";
 import { canhDau, dong } from "./lo-13.mjs";
 import { kieu } from "./lo-14.mjs";
 
-const { EYE, HAIR, LIP, MAIN, SUB, GOLD, WHITE, GRIP } = RAMP;
+const { HAIR, LIP, MAIN, SUB, GOLD, WHITE, GRIP } = RAMP;
 
 const TEN_LUA = [
   "........s........",
@@ -87,7 +87,7 @@ export const MAT_LO_25 = {
     // quầng bầm sẫm quanh một mắt
     them(c) {
       const [x, s] = c.trong[c.trong.length - 1];
-      for (const [i, j] of [[-1, 0], [-1, 1], [0, 2], [1, 2], [2, 1], [2, 0], [0, -1], [1, -1]]) c.cham(x + s * i, (j > 1 ? c.day - 1 : 0) + j, EYE, 3); // prettier-ignore
+      for (const [i, j] of [[-1, 0], [-1, 1], [0, 2], [1, 2], [2, 1], [2, 0], [0, -1], [1, -1]]) c.cham(x + s * i, (j > 1 ? c.day - 1 : 0) + j, LIP, 3); // prettier-ignore
     },
   },
   116: {
@@ -139,7 +139,7 @@ export const MAT_LO_25 = {
     them(c) {
       const [x, s] = c.trong[c.trong.length - 1];
       for (let n = 0; n < 3; n++)
-        for (let j = 0; j < 2 + (c.day > 1); j++) c.cham(x + s * (n * 2 - (j > 1 ? 2 : 1)), c.day + 1 + j - (n > 1 ? 1 : 0), LIP, j ? 2 : 3); // prettier-ignore
+        for (const j of [0, 1]) c.cham(x + s * (n * 2 - (c.day > 1 ? j - 1 : 1)), c.day + 1 + j - (c.day < 2 && n > 1 ? 1 : 0), LIP, j ? 2 : 3); // prettier-ignore
     },
   },
 };
@@ -171,10 +171,11 @@ export const PHU_KIEN_25 = {
     id: "acc_phan_luc",
     ve({ L, S, k, vai, hong, ngang, sau, phat, khoetThan }) {
       const d = sau ? 80 : 40;
-      const y0 = Math.round(vai.y - (sau || ngang ? 2 : 4.5) * k);
-      const cao = Math.round((sau || ngang ? 13 : 15) * k);
-      const w = ngang ? 3 * k : 2.6 * k;
-      const lua = Math.round((phat > 0 ? 8 : 6) * k);
+      const y0 = Math.round(vai.y - (sau || ngang ? 2.5 : 6) * k);
+      const cao = Math.round((sau || ngang ? 13.5 : 17) * k);
+      const w = 3 * k;
+      // nhìn trước: lửa khuất sau hông, để dài thì ló ra một điểm rời ở góc chéo
+      const lua = Math.round((sau || ngang ? (phat > 0 ? 8 : 6) : 2) * k);
       const tam = ngang ? [vai.x - 5.5 * k] : [-1, 1].map((s) => hong.x + s * (sau ? 5 : 7) * k);
       for (const cx of tam)
         for (let j = 0; j < cao + lua; j++)
@@ -190,7 +191,7 @@ export const PHU_KIEN_25 = {
               else L.put(x, y, MAIN, u < -w * 0.3 ? 0 : u < w * 0.4 ? 1 : 2, 71, d + 1);
             } else {
               const t = (j - cao) / lua;
-              const r = w * 0.9 * (1 - t);
+              const r = w * 0.9 * (1 - t * 0.75);
               if (Math.abs(u) <= r + 0.3) L.put(x, y, Math.abs(u) < r * 0.5 && t < 0.5 ? WHITE : t < 0.65 ? GOLD : SUB, 0, 72, d); // prettier-ignore
             }
           }
@@ -239,11 +240,13 @@ export const PHU_KIEN_25 = {
           const ngoai = Math.hypot(i / (rx + r * 0.7), j / (ry + r * 0.7));
           const trong = Math.hypot(i / (rx - r * 0.7), j / Math.max(0.6, ry - r * 0.7));
           if (ngoai > 1 || trong < 1) continue;
-          // nửa sau vòng bị thân che
+          // nằm gục: vòng không đè lên mặt; nửa sau vòng bị thân che
+          if (Math.hypot(x + 0.5 - J.headAnchor.x, y + 0.5 - J.headAnchor.y) < S.headR + 1)
+            continue;
           if (j < 0 && Math.abs(i) < rx - r) continue;
           cham(x, y, ngoai > 0.88 ? GRIP : MAIN, ngoai > 0.88 ? 2 : j < ry * 0.5 ? 0 : 1, j < 0 ? 299 : 301); // prettier-ignore
         }
-      if (nam) return 0;
+      if (nam || J.headAnchor.y > hong.y - 8 * k) return 0;
       const h = sau ? DUOI : ngang ? NGANG : DAU;
       const x = ngang ? hong.x + rx - 3 : hong.x - h[0].length / 2;
       dong(cham, S, h, B, Math.min(S.W - h[0].length - 2, x), cy + (ngang ? 1 : ry) - h.length + (sau ? 1 : 0), 302); // prettier-ignore
@@ -309,7 +312,7 @@ export const KIEM_LO_25 = {
       if (u < 0.12) return Math.abs(s) < 1.6 ? [SUB, 0] : null;
       const w = u < 0.36 ? 1.5 : u < 0.5 ? 1.5 + ((u - 0.36) / 0.14) * 2.5 : u > 0.94 ? 3.4 : 4;
       if (Math.abs(s) > w) return null;
-      if (u > 0.6 && u < 0.86) return [WHITE, s > 2 ? 2 : 0];
+      if (u > 0.62 && u < 0.82) return [WHITE, s > 2 ? 2 : 0];
       return [MAIN, s < -w * 0.35 ? 0 : s < w * 0.5 ? 1 : 3];
     },
   },
@@ -323,13 +326,14 @@ export const KIEM_LO_25 = {
     hinh({ t, s, dai }) {
       if (t < 0 || t > dai) return null;
       const u = t / dai;
-      if (Math.hypot(t - dai * 0.45, s) < 1.7) return [SUB, s < 0 ? 0 : 1];
-      const v = (u - 0.44) / 0.56;
+      // ngọn lửa hình giọt: gốc hẹp ở đầu diêm, phình rồi vuốt nhọn
+      const v = (u - 0.42) / 0.58;
       if (v > 0) {
-        const w = 3.4 * Math.sin(Math.min(1, v * 1.35 + 0.1) ** 0.8 * Math.PI) ** 0.8 + (v < 0.7 ? 0.5 : 0.8 * (1 - v)); // prettier-ignore
-        if (Math.abs(s) <= w) return v < 0.62 && Math.abs(s) < w * 0.45 ? [WHITE, 0] : [GOLD, Math.abs(s) > w * 0.75 ? 2 : 0]; // prettier-ignore
+        const w = v < 0.36 ? 3.7 * Math.sqrt(v / 0.36) : 3.7 * (1 - ((v - 0.36) / 0.64) ** 1.3);
+        if (Math.abs(s) <= w) return v > 0.18 && v < 0.5 && Math.abs(s) < w * 0.36 ? [WHITE, 0] : [GOLD, Math.abs(s) > w * 0.72 ? 2 : 0]; // prettier-ignore
       }
-      return u < 0.5 && Math.abs(s) < 1.2 ? [MAIN, s < 0 ? 0 : 1] : null;
+      if (u > 0.3 && u < 0.5 && Math.abs(s) < 1.8) return [SUB, s < 0 ? 0 : 1];
+      return u < 0.32 && Math.abs(s) < 1.2 ? [MAIN, s < 0 ? 0 : 1] : null;
     },
   },
 };

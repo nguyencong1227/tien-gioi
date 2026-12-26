@@ -208,16 +208,21 @@ describe("kiểu tóc 113-116", () => {
       expect(cua(bom, "WHITE").length, "vệt sáng").toBeGreaterThanOrEqual(6);
       expect(cao(lua), "tia lửa cao hơn ngòi").toBeLessThan(cao(vo));
       expect(rongT(vo.filter((q) => q[1] < cao(vo) + 2)), "ngòi mảnh").toBeLessThan(5);
-      // 114: máy bay giấy: hai cánh sáng tối hai bên nếp gấp màu dây, mũi nhọn ở trên, càng xuống càng rộng
+      // 114: máy bay giấy chếch: mũi nhọn lệch một bên trên cùng, nếp màu dây chéo xuống, cánh sáng rộng hơn cánh khuất
       const mb = lay(114);
       const [canh, nep] = [cua(mb, "WHITE"), cua(mb, "SUB")];
-      expect(nep.length, "nếp").toBeGreaterThanOrEqual(9);
-      expect(rongT(nep)).toBe(1);
-      const xn = nep[0]![0];
-      for (const h of [-1, 1]) expect(canh.filter((q) => (q[0] - xn) * h > 0).length, `cánh ${h}`).toBeGreaterThanOrEqual(30); // prettier-ignore
-      const sang = (h: number) => canh.filter((q) => (q[0] - xn) * h > 0 && q[2] === dai("WHITE")[0]).length; // prettier-ignore
-      expect(Math.abs(sang(-1) - sang(1)), "một cánh sáng một cánh tối").toBeGreaterThan(10);
-      expect(rongT(canh.filter((q) => q[1] < cao(canh) + 2))).toBeLessThan(rongT(canh) - 8);
+      expect(nep.length, "nếp").toBeGreaterThanOrEqual(14);
+      expect(rongT(nep), "nếp chéo").toBeGreaterThanOrEqual(6);
+      const muiB = canh.filter((q) => q[1] < cao(canh) + 2);
+      expect(rongT(muiB), "mũi nhọn").toBeLessThan(7);
+      expect(Math.abs(tb(muiB, 0) - tb(canh, 0)), "mũi lệch").toBeGreaterThan(4);
+      const sang = canh.filter((q) => q[2] === dai("WHITE")[0]);
+      expect(sang.length, "cánh sáng").toBeGreaterThanOrEqual(24);
+      expect(canh.length - sang.length, "cánh khuất").toBeGreaterThanOrEqual(12);
+      expect(
+        (tb(sang, 0) - tb(nep, 0)) * (tb(muiB, 0) - tb(canh, 0)),
+        "cánh sáng phía đuôi",
+      ).toBeLessThan(0);
       // 115: miếng dưa: ruột màu dây nhọn ở trên, hạt sẫm rời nhau, cùi trắng rồi vỏ vàng ở đáy
       const dua = lay(115);
       const [ruot, hat, cui, voD] = [cua(dua, "SUB"), cua(dua, "GRIP"), cua(dua, "WHITE"), cua(dua, "GOLD")]; // prettier-ignore
@@ -300,13 +305,19 @@ describe("khuôn mặt 111-114", () => {
     expect(
       vit.filter((q) => q[2] === dai("GRIP")[3] && q[1] > 0 && q[1] < max(mo, 1)),
     ).toHaveLength(2);
-    // 114: ria bọt trắng rủ hai chót, miệng hồng ở dưới
+    // 114: hai chùm bọt trắng hai bên, chót ngoài rủ xuống; giữa miệng hồng hở ra, không có dải trắng liền như hàm răng
+    const thuong = new Set(mat(S, 1).map((q) => `${q[0]},${q[1]}`));
     const sua = mat(S, 114);
-    const bot = cua(sua, "WHITE").filter((q) => q[1] >= my - 1);
-    expect(bot.length, "bọt").toBeGreaterThanOrEqual(6);
-    expect(tb(bot.filter((q) => Math.abs(q[0] + 0.5) > 2), 1), "chót rủ").toBeGreaterThan(tb(bot.filter((q) => Math.abs(q[0] + 0.5) < 2), 1)); // prettier-ignore
-    expect(tb(cua(sua, "LIP"), 1)).toBeGreaterThan(min(bot, 1) + 0.9);
-    expect(cua(sua, "LIP")).toHaveLength(2);
+    const bot = cua(sua, "WHITE").filter((q) => q[1] > (S.id === "40x52" ? 1 : 2) || !thuong.has(`${q[0]},${q[1]}`)); // prettier-ignore
+    for (const h of [-1, 1]) {
+      const ben = bot.filter((q) => (q[0] + 0.5) * h > 1);
+      expect(ben.length, `bọt ${h}`).toBeGreaterThanOrEqual(2);
+    }
+    expect(bot.filter((q) => Math.abs(q[0] + 0.5) < 1 && q[2] === dai("WHITE")[0]), "giữa môi").toEqual([]); // prettier-ignore
+    const moi = cua(sua, "LIP");
+    expect(moi).toHaveLength(2);
+    for (const q of moi) expect(q[1]).toBe(my);
+    expect(max(bot, 1), "chót rủ").toBeGreaterThan(min(bot, 1));
   });
 });
 

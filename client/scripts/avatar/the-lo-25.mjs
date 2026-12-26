@@ -30,7 +30,7 @@ const TA = {
     120: "đĩa bay màu dây, buồng kính trắng, hàng đèn vàng",
   },
   mat: {
-    115: "một mắt bầm tím",
+    115: "một mắt bầm sưng",
     116: "kẻ mắt đen kéo dài kiểu sa mạc, phấn vàng trên mí, giọt vàng giữa trán",
     117: "kính râm gọng vàng hình ngôi sao",
     118: "ba vết cào đỏ chéo một bên má",
