@@ -2,7 +2,7 @@
 /**
  * Đưa bố cục khu dân cư vào bản đồ thật (mục 114, #3175): CHỈ chạy cho nơi người dùng đã duyệt.
  *   npx tsx client/scripts/khu-dan-cu/ap-ban-do.ts lac_ha && npm run map:build -w server -- lac_ha
- * Ghi hai chỗ: ô nền ở lớp `logic` của `shared/maps/<id>.json` (kèm cờ `handEdited`), và vùng trấn + phần chặn + chỗ NPC ở `shared/src/khu-dan-cu.ts`.
+ * Ghi hai chỗ: `shared/maps/<id>.json` (ô nền ở lớp `logic`, thuộc tính `townZone`, `walls`, `handEdited`), và chỗ đứng NPC ở `shared/src/khu-dan-cu.ts`.
  * Chạy lại nhiều lần cho cùng kết quả; sửa bố cục thì sửa `bo-cuc.ts` rồi chạy lại, đừng sửa tay hai tệp kia.
  */
 import fs from "node:fs";
@@ -28,14 +28,13 @@ export function nenGame(bc: BoCuc): Uint8Array {
   return o;
 }
 
-/** Phần khai ở sổ đăng ký: vùng trấn, chỗ chặn (nhà, tường, gốc cây), chỗ NPC (px). */
-export function phanDangKy(bc: BoCuc) {
-  const chu = ([x, y, w, h]: readonly [number, number, number, number]) => ({ x, y, w, h });
+/** Vùng trấn, chỗ chặn (nhà, tường, gốc cây) theo ô; chỗ NPC theo px. */
+export function khuCua(bc: BoCuc) {
   return {
-    zone: bc.vung.map(chu),
+    zone: bc.vung.map((o) => [...o]),
     walls: [
-      ...bc.nha.flatMap((c) => c.chan ?? []).map(chu),
-      ...bc.cay.map(([, x, y]) => ({ x, y, w: 1, h: 1 })),
+      ...bc.nha.flatMap((c) => c.chan ?? []).map((o) => [...o]),
+      ...bc.cay.map(([, x, y]) => [x, y, 1, 1]),
     ],
     npcs: Object.fromEntries(
       Object.entries(bc.npc).map(([id, [x, y]]) => [
@@ -52,32 +51,26 @@ async function chay(ids: string[]) {
   if (!nhan.length || nhan.length !== ids.length)
     throw new Error(`cần id trong: ${BO_CUC.map((b) => b.map).join(", ")}`);
   for (const bc of nhan) {
+    const khu = khuCua(bc);
     const tep = `${SHARED}maps/${bc.map}.json`;
     const m = JSON.parse(fs.readFileSync(tep, "utf8")) as TiledMap;
     const lop = m.layers.find((l) => l.name === "logic") as { data: number[] };
     lop.data = Array.from(nenGame(bc), (t) => t + 1);
     m.properties = [
-      ...(m.properties ?? []).filter((p) => p.name !== "handEdited"),
+      ...(m.properties ?? []).filter((p) => !["handEdited", "townZone", "walls"].includes(p.name)),
+      { name: "townZone", type: "string", value: JSON.stringify(khu.zone) },
+      { name: "walls", type: "string", value: JSON.stringify(khu.walls) },
       { name: "handEdited", type: "bool", value: true },
     ];
     fs.writeFileSync(tep, formatTiledJson(m));
   }
   const ra = `${SHARED}src/khu-dan-cu.ts`;
   const ma = `// TỆP SINH bởi \`client/scripts/khu-dan-cu/ap-ban-do.ts\` từ bố cục \`bo-cuc.ts\` (QUYET_DINH_M3 mục 114): đừng sửa tay.
-import type { TownRect } from "./map";
 
-export interface KhuDanCu {
-  /** Vùng an toàn (ô), vào \`MapDef.town.zone\` */
-  readonly zone: readonly TownRect[];
-  /** Nhà, tường, gốc cây (ô), vào \`MapDef.walls\` */
-  readonly walls: readonly TownRect[];
-  /** Chỗ đứng của NPC (px thế giới) */
-  readonly npcs: Readonly<Record<string, { readonly x: number; readonly y: number }>>;
-}
-
-export const KHU_DAN_CU: Readonly<Record<string, KhuDanCu>> = ${JSON.stringify(
-    Object.fromEntries(nhan.map((bc) => [bc.map, phanDangKy(bc)])),
-  )};
+/** Bản đồ đã áp khu dân cư -> id NPC -> chỗ đứng (px thế giới). Vùng trấn và tường nằm trong \`shared/maps/<id>.json\`. */
+export const KHU_DAN_CU_NPC: Readonly<
+  Record<string, Readonly<Record<string, { readonly x: number; readonly y: number }>>>
+> = ${JSON.stringify(Object.fromEntries(nhan.map((bc) => [bc.map, khuCua(bc).npcs])))};
 `;
   fs.writeFileSync(ra, await format(ma, { ...(await resolveConfig(ra)), parser: "typescript" }));
   console.log(`đã áp ${ids.join(", ")}; chạy tiếp: npm run map:build -w server -- <id>`);

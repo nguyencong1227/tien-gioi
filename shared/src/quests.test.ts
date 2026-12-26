@@ -26,6 +26,10 @@ import {
   type QuestsMsg,
   type QuestCtx,
 } from "./index";
+import { adoptTiledMapFiles } from "./map-files";
+
+// NPC đứng theo bản đồ người chơi thấy (tệp Tiled), không phải bản sinh theo seed (mục 114)
+adoptTiledMapFiles();
 
 const ctx = (realm = 0, tier = 0, inv = emptyInventory()): QuestCtx => ({ realm, tier, inv });
 const log = (p: Partial<QuestsMsg> = {}): QuestsMsg => ({

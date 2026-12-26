@@ -26,6 +26,10 @@ import {
   getMap,
   SUMMON_ONLY_KINDS,
 } from "./index";
+import { adoptTiledMapFiles } from "./map-files";
+
+// NPC đứng theo bản đồ người chơi thấy (tệp Tiled), không phải bản sinh theo seed (mục 114)
+adoptTiledMapFiles();
 
 describe("nhất quán dữ liệu game (Issue #112 - data-integrity)", () => {
   it("quái có `boltElement` (màu đạn): hệ hợp lệ, và chỉ quái BẮN ĐẠN (ranged, hoặc poisoner có boltRange) mới khai", () => {
