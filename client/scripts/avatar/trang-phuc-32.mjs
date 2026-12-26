@@ -177,9 +177,10 @@ export const MU_TP32 = {
       khoi(-2.3, -1.9, () => 0.9, GRIP, 53, 6, { sac: () => 1 });
       khoi(-2, -0.74, (t) => R * 1.26 * Math.sin(Math.PI * (0.24 + 0.4 * t)), MAIN, 50, 5);
       const c = Math.round(cx);
-      const la = ["..ss", "sssS", "SSS."];
-      const h = sau ? la.map((r) => [...r].reverse().join("")) : la;
-      dongNho(nho, h, B, sau ? c - 5 : c + 1, Y(-2.1) - 1);
+      // lá có viền riêng (e) để không lẫn vào nền
+      const la = ["..eee", ".essSe", "esSSe.", ".eee.."];
+      const h = sau ? la.map((r) => [...r.padEnd(6, ".")].reverse().join("")) : la;
+      dongNho(nho, h, { ...B, e: [SUB, 3] }, sau ? c - 6 : c + 1, Y(-2.1) - 2);
       const x = c + (sau ? 4 : -5);
       for (const j of [0, 1]) nho.push([x, Y(-1.5) + j, WHITE, 0]);
     },
