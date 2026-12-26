@@ -1,6 +1,6 @@
 // Ảnh minh hoạ AI tải theo nhu cầu (art-image.ts + gói `art:*` của gfx/packs.ts). Môi trường mạng giả: không trình duyệt, không đồng hồ thật.
 import { describe, expect, it } from "vitest";
-import { ART_WAIT_MS, showArtImage } from "./art-image";
+import { ART_WAIT_MS, showArtImage, showMapCard } from "./art-image";
 import type { CardImg } from "./map-card";
 import {
   artPackId,
@@ -251,5 +251,41 @@ describe("gói art trong manifest", () => {
 
   it("artPackId", () => {
     expect(artPackId("npc")).toBe("art:npc");
+  });
+});
+
+describe("showMapCard: thẻ bản đồ, ảnh tĩnh hoặc gói", () => {
+  const TARGET = { packId: "art:trum", file: XICH.path };
+
+  it("có gói: tải gói rồi hiện; bản đồ có ảnh tĩnh: dùng thẳng, không tải gói; không có thẻ: ẩn", async () => {
+    const { ctl, fetched } = setup();
+    const img = fakeImg();
+    showMapCard(img, "lac_ha", undefined, ctl);
+    await tick();
+    expect(img.srcNow).toBe("/assets/ai/the_lac_ha.webp");
+    expect(fetched).toEqual([]);
+    showMapCard(img, "x", TARGET, ctl);
+    await tick();
+    expect(img.srcNow).toBe(packFileUrl(XICH));
+    img.onload?.(new Event("load"));
+    expect(img.hidden).toBe(false);
+    showMapCard(img, "constructor", undefined, ctl);
+    expect(img.srcNow).toBe("");
+    expect(img.hidden).toBe(true);
+  });
+
+  it("gói về MUỘN không đè thẻ tĩnh của bản đồ sau, cũng không hiện lại sau khi gỡ", async () => {
+    for (const next of ["lac_ha", null]) {
+      const { ctl, gate } = setup({ hold: true });
+      const img = fakeImg();
+      showMapCard(img, "x", TARGET, ctl);
+      await tick();
+      showMapCard(img, next, undefined, ctl);
+      gate.hold = false;
+      gate.release.splice(0).forEach((r) => r());
+      await tick(10);
+      expect(ctl.state("art:trum")).toBe("ready");
+      expect(img.srcNow).toBe(next ? "/assets/ai/the_lac_ha.webp" : "");
+    }
   });
 });
