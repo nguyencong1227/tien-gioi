@@ -22,17 +22,17 @@ const BOM = [
   "......hhhhh......",
 ];
 const MAY_BAY = [
-  "........w........",
-  ".......wsw.......",
-  ".......wsv.......",
-  "......wwsvv......",
-  ".....wwwsvvv.....",
-  "....wwwwsvvvv....",
-  "...wwwwwsvvvvv...",
-  "..wwwwwwsvvvvvv..",
-  ".wwwww..s..vvvvv.",
-  ".www....s....vvv.",
-  ".....hhhhhhh.....",
+  "..............ww.",
+  "...........wwwwv.",
+  "........wwwwwsv..",
+  ".....wwwwwwssvv..",
+  "..wwwwwwwwssvv...",
+  ".wwwwwwwwssvvv...",
+  "...wwwwwssvvvv...",
+  ".....wwsssvvv....",
+  "......ws.svvv....",
+  "......s...svv....",
+  "....hhhhhhhhh....",
 ];
 const DUA_HAU = [
   "........s........",
@@ -65,7 +65,7 @@ const NHA = [
 export const TOC_LO_24 = {
   // quả bom tròn, ngòi đang cháy
   113: { ten: "tạc đạn kế", bop_xa: 0.86, cho: "nam", dai: 1.4, rong: 1.0, mai: "lech", mai_ben: 1.0, ...kieu(BOM, -0.74) }, // prettier-ignore
-  // máy bay giấy nhìn từ trên, mũi hướng lên
+  // máy bay giấy chếch mũi sang phải: một cánh sáng rộng, cánh kia khuất bóng
   114: { ten: "chỉ diên kế", bop_xa: 0.86, cho: "nam", dai: 1.8, rong: 1.0, mai: "vuot", mai_ben: 1.0, ...kieu(MAY_BAY, -0.66) }, // prettier-ignore
   // miếng dưa hấu
   115: { ten: "tây qua kế", bop_xa: 0.86, cho: "nu", dai: 2.2, rong: 1.0, mai: "ngoi", mai_ben: 1.5, ...kieu(DUA_HAU, -0.6) }, // prettier-ignore
@@ -86,9 +86,9 @@ export const MAT_LO_24 = {
     // dấu môi son in trên một bên má
     them(c) {
       const [x, s] = c.trong[c.trong.length - 1];
-      const DAU = c.day > 1 ? ["l.l", "lll", ".l."] : ["l.l", ".l."];
+      const DAU = c.day > 1 ? ["l..l", "llll", ".ll."] : ["l.l", "lll", ".l."];
       DAU.forEach((h, j) =>
-        [...h].forEach((q, i) => q !== "." && c.cham(x + s * i, c.day + 1 + j, LIP, 1)),
+        [...h].forEach((q, i) => q !== "." && c.cham(x + s * i, c.day + 1 + j, LIP, j ? 2 : 1)),
       );
     },
   },
@@ -138,12 +138,15 @@ export const MAT_LO_24 = {
     // ria bọt sữa trắng trên môi, miệng cười
     them(c) {
       const [a, b] = [Math.min(...c.giua), Math.max(...c.giua)];
-      const y = c.my - 1;
+      const y = c.my - (c.day > 1 ? 2 : 1);
       // ria một hàng, hai chót rủ xuống; miệng hồng chừa một khe da để không thành hàm răng
-      for (let x = a - 1; x <= b + (c.ngang ? 0 : 1); x++) c.cham(x, y, WHITE, 0);
-      c.cham(a - 2, y + 1, WHITE, 1);
-      if (!c.ngang) c.cham(b + 2, y + 1, WHITE, 1);
-      for (const x of c.giua) c.cham(x, c.my + (c.day > 1 ? 1 : 0), LIP, 1);
+      for (let x = a - 2; x <= b + (c.ngang ? 0 : 2); x++)
+        if (x < a || x > b) c.cham(x, y, WHITE, 0);
+      if (c.day > 1) for (const x of c.giua) c.cham(x, y, WHITE, 2);
+      const ru = c.day > 1 ? 3 : 2;
+      c.cham(a - ru, y + 1, WHITE, 1);
+      if (!c.ngang) c.cham(b + ru, y + 1, WHITE, 1);
+      for (const x of c.giua) c.cham(x, c.my, LIP, 1);
     },
   },
 };
@@ -235,7 +238,7 @@ export const PHU_KIEN_24 = {
           if (u >= 0 && u <= dai && Math.abs(v) < w) {
             const dai_vang = u > dai - 2 || Math.abs(u - dai * 0.3) < 1;
             L.put(x, y, dai_vang ? GOLD : MAIN, dai_vang ? (v > 0 ? 1 : 0) : v < -w * 0.3 ? 0 : v > w * 0.4 ? 2 : 1, 71, d + 1); // prettier-ignore
-          } else if (u > dai && u < dai + 7 * k) {
+          } else if (u > dai && u < dai + 8.6 * k) {
             // ba lông vũ xoè nhẹ khỏi miệng ống
             const e = u - dai;
             for (const [n, c] of [
@@ -243,9 +246,9 @@ export const PHU_KIEN_24 = {
               [0, 1],
               [1, 2],
             ]) {
-              const g = Math.abs(v - n * (2 * k + e * 0.28));
-              if (e < 1.5 * k ? g < 0.6 : g < 1.35 && e < (n ? 5.6 : 7) * k)
-                L.put(x, y, e < 1.5 * k ? GRIP : n ? SUB : WHITE, e < 1.5 * k ? 1 : g < 0.5 ? 0 : 1, 72 + c, d); // prettier-ignore
+              const g = Math.abs(v - n * (2 * k + e * 0.36));
+              if (e < 2 * k ? g < 0.6 : g < 1.45 && e < (n ? 6.6 : 8.2) * k)
+                L.put(x, y, e < 2 * k ? GRIP : n ? SUB : WHITE, e < 2 * k ? 1 : g < 0.5 ? 0 : 1, 72 + c, d); // prettier-ignore
             }
           }
         }
