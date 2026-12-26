@@ -88,7 +88,8 @@ export const MAT_LO_19 = {
       const [a, b] = [Math.min(...c.giua), Math.max(...c.giua)];
       for (let x = a - 1; x <= b + (c.ngang ? 0 : 1); x++) {
         c.cham(x, c.my, GRIP, 3);
-        if (x >= a && x <= b) c.cham(x, c.my + 1, LIP, 1);
+        // góc chéo cằm hẹp: môi dưới sẽ rơi xuống cổ
+        if (!c.cheo && x >= a && x <= b) c.cham(x, c.my + 1, LIP, 1);
       }
     },
   },
@@ -99,14 +100,18 @@ export const MAT_LO_19 = {
     duoi: null,
     mo: 1,
     moi: [],
-    // chữ X son đỏ thay cho miệng (băng sáng màu trên mặt nhỏ dễ thành chòm râu)
+    // khẩu trang vải xám lam che nửa dưới mặt, dấu X đỏ ở chỗ miệng (X trần trên da đọc thành miệng cười, vải đen thành râu)
     them(c) {
       const [a, b] = [Math.min(...c.giua), Math.max(...c.giua)];
+      for (let v = c.day + 1; v <= c.my + 5; v++)
+        for (let x = a - 9; x <= b + 9; x++)
+          if (Math.abs(x + 0.5 - c.ox) <= c.nua(v)) c.cham(x, v, STEEL, v === c.day + 1 ? 1 : 2); // prettier-ignore
       const X = c.ngang ? ["k.k", ".k.", "k.k"] : ["k..k", ".kk.", "k..k"];
       const x0 = c.ngang ? b - 2 : a - 1;
+      const v0 = Math.max(c.day + 1, c.my - 2);
       X.forEach((h, j) =>
         [...h].forEach((q, i) => {
-          if (q === "k") c.cham(x0 + i, c.my - 2 + j, LIP, 2);
+          if (q === "k") c.cham(x0 + i, v0 + j, LIP, 2);
         }),
       );
     },
@@ -146,7 +151,7 @@ export const MAT_LO_19 = {
       for (let x = a - 9; x <= b + 9; x++) {
         if (Math.abs(x + 0.5 - c.ox) > c.nua(v0)) continue;
         c.cham(x, v0, GOLD, (x - a) % 2 ? 1 : 0);
-        if ((x - a) % 2) continue;
+        if ((x - a) % 3) continue; // dây thưa, dày quá thì giống nhe răng
         const dai = 4 - Math.min(2, Math.floor(Math.max(a - x, x - b, 0) / 3));
         for (let j = 1; j <= dai; j++) c.cham(x, v0 + j, ...(j === dai ? [GOLD, 1] : [WHITE, j % 2 ? 0 : 2])); // prettier-ignore
       }
@@ -197,16 +202,16 @@ export const PHU_KIEN_19 = {
             const t = i / 60;
             // vươn ra rồi cuộn chót ngược lên / xuống
             const cuon = t > 0.7 ? ((t - 0.7) / 0.3) * Math.PI : 0;
-            const xa = rong * Math.min(1, t / 0.7) - (t > 0.7 ? (1 - Math.cos(cuon)) * 2.2 * k : 0);
+            const xa = rong * Math.min(1, t / 0.7) - (t > 0.7 ? (1 - Math.cos(cuon)) * 3.2 * k : 0);
             const len = cao * k * Math.sin((Math.min(1, t / 0.7) * Math.PI) / 2);
-            const y = y0 + len + (n ? -1 : 1) * Math.sin(cuon) * 3 * k + Math.sin(t * 6 + phat * 1.5) * 1.1 * k; // prettier-ignore
-            const r = lerp(2.7, 1.1, t) * k;
+            const y = y0 + len + (n ? -1 : 1) * Math.sin(cuon) * 4.4 * k + Math.sin(t * 6 + phat * 1.5) * 1.1 * k; // prettier-ignore
+            const r = lerp(3.4, 1.1, t) * k;
             for (let v = Math.floor(y - r); v <= y + r; v++)
               for (let u = Math.floor(x0 + s * xa - r); u <= x0 + s * xa + r; u++) {
                 const [a, b] = [u + 0.5 - (x0 + s * xa), v + 0.5 - y];
                 if (Math.hypot(a, b) > r || u < 2 || u > S.W - 3 || v < 2 || v >= S.ground - 1) continue; // prettier-ignore
                 // giác hút chấm sáng dọc bụng xúc tu
-                const giac = b > r * 0.25 && i % 12 < 5 && t > 0.2;
+                const giac = i % 11 === 6 && Math.hypot(a, b - r * 0.4) < 0.8;
                 L.put(u, v, giac ? SUB : MAIN, giac ? 0 : b < -r * 0.2 ? 1 : 2, 71 + s * (1 + n), d + (giac ? 0.3 : n * 0.1)); // prettier-ignore
               }
           }
@@ -282,15 +287,16 @@ export const KIEM_LO_19 = {
     mau_chan: SUB,
     tua: SUB,
     hinh({ t, s, dai }) {
-      const p = Math.max(1, dai - 13);
-      const a = (t - p) / (dai - p);
-      if (a > 1) return null;
-      if (a < 0) return Math.abs(s) < 1.3 ? [SUB, 0] : null;
-      const e = s - 4.2 + 7 * Math.sin(a * Math.PI) * 0.8;
-      const w = 0.9 + 2.6 * Math.sin(Math.min(1, a * 1.1 + 0.05) * Math.PI) ** 0.7;
-      if (Math.abs(e) > w || Number.isNaN(w)) return null;
-      if (a > 0.92 || a < 0.1) return [SUB, 1];
-      return [MAIN, e < -w * 0.3 ? 0 : e < w * 0.45 ? 1 : 2];
+      // phần giao của vòng ngoài và phần ngoài vòng trong: lưỡi liềm tròn, hai chót nhọn
+      const f = Math.min(1, dai / 13.6); // khung nhỏ: quả thu lại để cuống còn chạm tay
+      const a = (t - dai) / f + 6.6;
+      if (a > 6.6) return null;
+      const [q, p] = [Math.hypot(a, s / f + 0.6), Math.hypot(a, s / f - 3.8)];
+      if (q <= 7 && p >= 6.7) {
+        if (Math.abs(a) > 5.4) return [SUB, 1];
+        return [MAIN, q > 6 ? 0 : p > 8 ? 1 : 2];
+      }
+      return a < -4.6 && Math.abs(s) < 1.3 ? [SUB, 0] : null;
     },
   },
   // càng cua khổng lồ hé mở
@@ -322,22 +328,23 @@ export const KIEM_LO_19 = {
     mau_chan: SUB,
     tua: SUB,
     hinh({ t, s, dai }) {
-      const a = t - (dai - 12);
+      const a = t - (dai - 13);
       if (a < 0) return Math.abs(s) < 1.2 ? [SUB, 1] : null;
+      // giấy gói hình nón từ cuống tới miệng, nơ thắt
+      if (a < 6.6) {
+        if (Math.abs(s) > 0.9 + a * 0.62) return null;
+        return a > 1.2 && a < 2.4 ? [MAIN, 1] : [SUB, s < 0 ? 0 : 1];
+      }
       for (const [x, y, r] of [
-        [9.6, 0, WHITE],
-        [7.4, -3.8, MAIN],
-        [7.4, 3.8, GOLD],
+        [10.4, 0, WHITE],
+        [8.2, -3.4, MAIN],
+        [8.2, 3.4, GOLD],
       ]) {
         const q = Math.hypot(a - x, s - y);
         if (q < 0.9) return r === GOLD ? [MAIN, 1] : [GOLD, 0];
-        if (q < 2.7) return [r, s > y + 0.8 ? 1 : 0];
+        if (q < 2.6) return [r, s > y + 0.8 ? 1 : 0];
       }
-      // giấy gói loe từ cuống, nơ thắt
-      if (a > 7.6) return null;
-      if (Math.abs(s) > 1 + a * 0.62) return null;
-      if (a > 1.4 && a < 2.8) return [MAIN, 1];
-      return [SUB, s < 0 ? 0 : 1];
+      return null;
     },
   },
   // trượng đầu lâu: hộp sọ trắng, hốc mắt sẫm, hàm răng
@@ -348,7 +355,7 @@ export const KIEM_LO_19 = {
     mau_chan: SUB,
     tua: MAIN,
     hinh({ t, s, dai }) {
-      const a = t - (dai - 10.5);
+      const a = (t - (dai - 9.4)) * 1.12; // sọ gọn lại, chừa cán dài
       const b = Math.abs(s);
       if (a > 10.5) return null;
       if (a < 0) return b < 1.3 ? [MAIN, s < 0 ? 0 : 1] : null;

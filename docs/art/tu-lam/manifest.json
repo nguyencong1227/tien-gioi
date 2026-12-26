@@ -37015,7 +37015,7 @@
           "chu": "T",
           "ten": "tự làm v1",
           "anh": "MAT-92/T.png",
-          "chu_thich": "chữ X son đỏ thay cho miệng. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
+          "chu_thich": "khẩu trang vải xám lam, dấu X đỏ ở chỗ miệng. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
           "co_goc": [24, 26],
           "so_khung": 6,
           "ngay": "2026-12-26"
@@ -37303,6 +37303,246 @@
           "chu_thich": "mỏ neo vàng quấn dây thừng, sóng trắng ở gấu. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
           "co_goc": [40, 52],
           "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "TOC-97": {
+      "doi_tuong": "Kiểu tóc hoành giải kế (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TOC-97/T.png",
+          "chu_thich": "con cua màu dây giơ hai càng, mắt lồi. Khung 40x52: đứng 4, đi phải 6, đi lên 6; màu tóc và dây đổi theo người chơi",
+          "co_goc": [40, 52],
+          "so_khung": 16,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "TOC-98": {
+      "doi_tuong": "Kiểu tóc kim quy kế (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TOC-98/T.png",
+          "chu_thich": "rùa vàng cõng mai màu dây, đầu quay cùng phía mặt. Khung 40x52: đứng 4, đi phải 6, đi lên 6; màu tóc và dây đổi theo người chơi",
+          "co_goc": [40, 52],
+          "so_khung": 16,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "TOC-99": {
+      "doi_tuong": "Kiểu tóc chỉ tán kế (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TOC-99/T.png",
+          "chu_thich": "chiếc ô giấy màu dây xoè tròn, cán vàng. Khung 40x52: đứng 4, đi phải 6, đi lên 6; màu tóc và dây đổi theo người chơi",
+          "co_goc": [40, 52],
+          "so_khung": 16,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "TOC-100": {
+      "doi_tuong": "Kiểu tóc minh châu kế (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "TOC-100/T.png",
+          "chu_thich": "vỏ sò màu dây hé mở, viên ngọc trai trắng ở giữa. Khung 40x52: đứng 4, đi phải 6, đi lên 6; màu tóc và dây đổi theo người chơi",
+          "co_goc": [40, 52],
+          "so_khung": 16,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MAT-95": {
+      "doi_tuong": "Khuôn mặt song sắc kính (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MAT-95/T.png",
+          "chu_thich": "kính một tròng đỏ, một tròng lam, gọng sẫm. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
+          "co_goc": [24, 26],
+          "so_khung": 6,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MAT-96": {
+      "doi_tuong": "Khuôn mặt toát mồ hôi (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MAT-96/T.png",
+          "chu_thich": "toát mồ hôi: giọt mồ hôi lớn bên thái dương, miệng méo. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
+          "co_goc": [24, 26],
+          "so_khung": 6,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MAT-97": {
+      "doi_tuong": "Khuôn mặt hoá thạch (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MAT-97/T.png",
+          "chu_thich": "cả mặt hoá đá xám, vết nứt từ trán xuống má. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
+          "co_goc": [24, 26],
+          "so_khung": 6,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MAT-98": {
+      "doi_tuong": "Khuôn mặt hồng cái đầu (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MAT-98/T.png",
+          "chu_thich": "khăn voan đỏ tân nương phủ mặt, viền tua vàng. Cắt phần đầu 24x26: nhìn thẳng, ngang, nhắm mắt, với hai kiểu tóc",
+          "co_goc": [24, 26],
+          "so_khung": 6,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "PK-79": {
+      "doi_tuong": "Phụ kiện Linh lộc tuỳ thân (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "PK-79/T.png",
+          "chu_thich": "hươu con lông nâu đốm trắng, gạc vàng, đi bên chân. Khung 40x52, nam rồi nữ: đứng 4, đi phải 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 32,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "PK-80": {
+      "doi_tuong": "Phụ kiện Thiên cơ luân (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "PK-80/T.png",
+          "chu_thich": "hai bánh răng đồng và thép ăn khớp, quay cạnh đầu. Khung 40x52, nam rồi nữ: đứng 4, đi phải 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 32,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "PK-81": {
+      "doi_tuong": "Phụ kiện Tinh hoàn cầu (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "PK-81/T.png",
+          "chu_thich": "tinh cầu lam có vành đai vàng, trôi cạnh đầu. Khung 40x52, nam rồi nữ: đứng 4, đi phải 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 32,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "PK-82": {
+      "doi_tuong": "Phụ kiện Bộ bộ sinh hoa (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "PK-82/T.png",
+          "chu_thich": "hoa nở dưới chân theo bước đi. Khung 40x52, nam rồi nữ: đứng 4, đi phải 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 32,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "VK-84": {
+      "doi_tuong": "Ngoại hình vũ khí: Thạch mặc bút (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VK-84/T.png",
+          "chu_thich": "bút chì khổng lồ thân vàng, đầu gọt gỗ, ngòi than. Khung 40x52: đứng 4, chém phải 5, quét ngang 4, giơ tay niệm 4",
+          "co_goc": [40, 52],
+          "so_khung": 17,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "VK-85": {
+      "doi_tuong": "Ngoại hình vũ khí: Đường quải trượng (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VK-85/T.png",
+          "chu_thich": "gậy kẹo sọc đỏ trắng, đầu uốn móc. Khung 40x52: đứng 4, chém phải 5, quét ngang 4, giơ tay niệm 4",
+          "co_goc": [40, 52],
+          "so_khung": 17,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "VK-86": {
+      "doi_tuong": "Ngoại hình vũ khí: Ái tâm trượng (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VK-86/T.png",
+          "chu_thich": "trượng gắn trái tim hồng lớn. Khung 40x52: đứng 4, chém phải 5, quét ngang 4, giơ tay niệm 4",
+          "co_goc": [40, 52],
+          "so_khung": 17,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "VK-87": {
+      "doi_tuong": "Ngoại hình vũ khí: San hô trượng (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VK-87/T.png",
+          "chu_thich": "cành san hô đỏ nhiều nhánh. Khung 40x52: đứng 4, chém phải 5, quét ngang 4, giơ tay niệm 4",
+          "co_goc": [40, 52],
+          "so_khung": 17,
           "ngay": "2026-12-26"
         }
       ]

@@ -239,6 +239,27 @@ describe("mặt góc chéo", () => {
         }
         return;
       }
+      if (ma === 95) {
+        // kính hai màu: tròng đỏ ở mắt gần, tròng lam ở mắt xa, cả hai cột
+        for (const n of [0, 1]) {
+          const x = (r: number) => diem(mat("down_right", ma, n), (q, _u, v) => q === r && v < R * 0.5).map((p) => p[0]); // prettier-ignore
+          expect(N(n).length).toBe(0);
+          expect(x(RAMP.LIP).length).toBeGreaterThanOrEqual(2);
+          expect(x(RAMP.STEEL).length).toBeGreaterThanOrEqual(1);
+          expect(Math.max(...x(RAMP.LIP))).toBeLessThan(Math.min(...x(RAMP.STEEL)));
+        }
+        return;
+      }
+      if (ma === 98) {
+        // khăn voan đỏ: phủ liền từ mắt gần sang mắt xa, cả hai cột
+        for (const n of [0, 1]) {
+          const x = diem(mat("down_right", ma, n), (r) => r === RAMP.LIP).map((p) => p[0]);
+          expect(N(n).length).toBe(0);
+          expect(Math.min(...x)).toBeLessThan(-R * 0.1);
+          expect(Math.max(...x)).toBeGreaterThan(R * 0.4);
+        }
+        return;
+      }
       if (ma === 93) {
         // kính lặn: một mặt kính phủ liền từ mắt gần sang mắt xa, cả hai cột
         for (const n of [0, 1]) {

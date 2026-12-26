@@ -31,7 +31,7 @@ const TA = {
   },
   mat: {
     91: "nhăn nhó: hai mắt nhắm tịt, miệng há, má đỏ",
-    92: "chữ X son đỏ thay cho miệng",
+    92: "khẩu trang vải xám lam, dấu X đỏ ở chỗ miệng",
     93: "kính lặn gọng vàng, mặt kính lam liền hai mắt",
     94: "rèm ngọc trai rủ từ chuỗi vàng, che nửa dưới mặt",
   },
