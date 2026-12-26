@@ -66,6 +66,8 @@ export const OUTFITS_TP19 = {
         ".....ss......",
       ],
       2,
+      0,
+      1,
     ),
   },
   // cối xay gió bốn cánh
@@ -114,18 +116,17 @@ export const OUTFITS_TP19 = {
     ve: hinhVat(
       [
         "g..g.....g..g",
-        "gg.gg...gg.gg",
+        "gg.g.....g.gg",
         ".ggg.....ggg.",
         "...gg...gg...",
-        ".ss.gsssg.ss.",
-        "..sssssssss..",
+        "ss..gs.sg..ss",
+        ".sssssssssss.",
         "...sssssss...",
         "...skssSkS...",
-        "....sssSS....",
-        "....sssSS....",
-        ".....wwW.....",
-        ".....kkk.....",
-        "......W......",
+        "...ssssSSS...",
+        "....swwWS....",
+        "....wkkkW....",
+        ".....wWW.....",
       ],
       2,
     ),
@@ -134,7 +135,7 @@ export const OUTFITS_TP19 = {
 /** Màu gốc (chính, phụ) khi chưa nhuộm. */
 export const OUTFITS_TP19_MAU = {
   91: [0x6c9c5c, 0xb8604c],
-  92: [0xc0cc90, 0x8c4cb8],
+  92: [0xd8f0e0, 0x8c4cb8],
   93: [0x4c88b0, 0xd86848],
   94: [0x3c6854, 0xc08450],
 };

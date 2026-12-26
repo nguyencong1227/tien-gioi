@@ -37546,6 +37546,141 @@
           "ngay": "2026-12-26"
         }
       ]
+    },
+    "YP-95": {
+      "doi_tuong": "Y phục: Miêu ưng dạ bào (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-95/T.png",
+          "chu_thich": "cú mèo mắt vàng tròn xoe, bụng sáng, đậu trên cành. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-96": {
+      "doi_tuong": "Y phục: Thảo môi quần (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-96/T.png",
+          "chu_thich": "quả dâu tây đỏ mọng hạt vàng, cuống lá sẫm. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-97": {
+      "doi_tuong": "Y phục: Khinh khí cầu bào (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-97/T.png",
+          "chu_thich": "khinh khí cầu sọc hai màu treo giỏ, bay giữa mây. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-98": {
+      "doi_tuong": "Y phục: Trà đạo bào (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-98/T.png",
+          "chu_thich": "ấm trà vòi cong bốc khói, thân có vệt sáng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-64": {
+      "doi_tuong": "Mũ: Mũ cơm cá hồi (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-64/T.png",
+          "chu_thich": "miếng cơm nắm phủ lát cá hồi vân trắng, thắt dải rong biển. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-65": {
+      "doi_tuong": "Mũ: Mũ kem ốc quế (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-65/T.png",
+          "chu_thich": "ốc quế úp ngược, chóp nhọn vân ô, kem chảy quanh vành. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-66": {
+      "doi_tuong": "Mũ: Mũ cướp biển (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-66/T.png",
+          "chu_thich": "mũ cướp biển đen viền vàng, đầu lâu trắng giữa trán. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "AC-41": {
+      "doi_tuong": "Áo choàng: Mai côi phi phong (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-41/T.png",
+          "chu_thich": "đoá hồng lớn nhiều lớp cánh, cuống có hai lá. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "AC-42": {
+      "doi_tuong": "Áo choàng: La bàn phi phong (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-42/T.png",
+          "chu_thich": "la bàn vàng, kim hai màu chỉ bắc nam, chạm tám hướng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
     }
   }
 }
