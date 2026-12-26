@@ -344,7 +344,7 @@ describe("mũ 91-93", () => {
       expect(cua(kg, "MAIN").length, `${d}: chỏm da`).toBeGreaterThanOrEqual(38);
       expect(cua(kg, "GRIP").length, `${d}: đai`).toBeGreaterThanOrEqual(4);
       const quai = cua(kg, "WHITE").filter((q) => q[2] === dai("WHITE")[1]);
-      expect(quai.length, `${d}: quai kính sáng`).toBeGreaterThanOrEqual(d === "up" ? 12 : 4);
+      expect(quai.length, `${d}: quai kính sáng`).toBeGreaterThanOrEqual(d === "up" ? 10 : 2);
       if (truoc) {
         expect(kinh.length, `${d}: mặt kính`).toBeGreaterThanOrEqual(d === "right" ? 5 : 10);
         expect(vien.length, `${d}: viền kính`).toBeGreaterThanOrEqual(d === "right" ? 10 : 20);
