@@ -333,6 +333,11 @@ describe("kiểu tóc 161-164", () => {
       expect(vo.filter((q) => q[1] > day(thit)).length, "đế bánh").toBeGreaterThanOrEqual(24);
       // 164: hai tai tròn tách nhau rộng hơn đầu; nhìn trước lòng tai trắng, hai mắt, mõm trắng có mũi; gáy trơn
       const chu = lay(164);
+      // hàng chân tóc không rộng hơn 14 điểm kể cả viền: 16 thì thò hai bên đầu thành vành mũ (M góp ý ở #3270)
+      expect(beY(cua(chu, "HAIR"), day(cua(chu, "SUB")) + 1), "chân tóc chuột").toBeLessThanOrEqual(
+        truocMat ? 14 : 16,
+      );
+
       const [longC, trangC, denC] = [cua(chu, "SUB"), cua(chu, "WHITE"), cua(chu, "GRIP")];
       expect(longC.length, "đầu chuột").toBeGreaterThanOrEqual(111);
       expect(doan(longC, cao(longC)), "hai tai").toBe(2);
@@ -586,14 +591,19 @@ describe("phụ kiện 143-146", () => {
         const xu = ve(S, "143", g, d);
         const [minhX, duoiX] = [cua(xu, "MAIN"), cua(xu, "WHITE")];
         expect(minhX.length, `${nhan}: mình chồn`).toBeGreaterThanOrEqual(33);
-        expect(duoiX.length, `${nhan}: đuôi trắng`).toBeGreaterThanOrEqual(21);
+        expect(duoiX.length, `${nhan}: đuôi trắng`).toBeGreaterThanOrEqual(20);
+        // ở cỡ nhỏ đầu và mình cùng sắc sẫm: mắt và chót mõm trắng tách khỏi sọc mới nhận ra cái đầu (N góp ý ở #3270)
+        const le = duoiX.filter(
+          (q) => !duoiX.some((v) => Math.abs(v[0] - q[0]) + Math.abs(v[1] - q[1]) === 1),
+        );
+        expect(le.length, `${nhan}: mắt chồn`).toBeGreaterThanOrEqual(4);
         expect(
           minhX.every((q) => q[2] === dai("MAIN")[2]),
           `${nhan}: chồn màu sẫm`,
         ).toBe(true);
         expect(cao(duoiX), `${nhan}: đuôi cao nhất`).toBeLessThan(cao(minhX));
-        expect(cum(duoiX), `${nhan}: sọc nối đuôi`).toBeLessThanOrEqual(2);
-        expect(day_(duoiX) - cao(duoiX), `${nhan}: sọc tới lưng`).toBeGreaterThanOrEqual(7);
+        expect(cum(duoiX), `${nhan}: đuôi liền sọc, mắt, chót mõm`).toBe(3);
+        expect(day_(duoiX) - cao(duoiX), `${nhan}: sọc tới lưng`).toBeGreaterThanOrEqual(6);
         huong(duoi(minhX, 4), tren(duoiX, 3), "đầu chồn");
         // 144: đứng thẳng cao hơn rộng, hai tai dài, túi màu phụ có con, đuôi kéo ra sau
         const tui = ve(S, "144", g, d);
@@ -608,7 +618,7 @@ describe("phụ kiện 143-146", () => {
           `${nhan}: túi`,
         ).toBeGreaterThanOrEqual(10);
         huong(tren(minhT, 5), duoi(minhT, 10), "đầu chuột túi");
-        // 145: mình bẹt dài, mỏ và chân màu phụ, đuôi sẫm phía sau
+        // 145: mình bẹt dài, mỏ và chân màu phụ, đuôi dẹt có vân phía sau
         const mv = ve(S, "145", g, d);
         const minhV = cua(mv, "MAIN");
         const moV = cua(mv, "SUB").filter((q) => q[1] < cao(minhV) + 5);
@@ -619,7 +629,12 @@ describe("phụ kiện 143-146", () => {
         expect(minhV.length, `${nhan}: mình thú mỏ vịt`).toBeGreaterThanOrEqual(43);
         expect(moV.length, `${nhan}: mỏ bẹt`).toBeGreaterThanOrEqual(7);
         expect(chanV.length, `${nhan}: chân màng`).toBeGreaterThanOrEqual(2);
-        expect(duoiV.length, `${nhan}: đuôi sẫm`).toBeGreaterThanOrEqual(3);
+        expect(duoiV.length, `${nhan}: đuôi có vân`).toBeGreaterThanOrEqual(6);
+        const van = duoiV.filter((q) =>
+          duoiV.some((v) => Math.abs(v[0] - q[0]) === 1 && Math.abs(v[1] - q[1]) === 1),
+        );
+        expect(van.length, `${nhan}: vân đuôi so le`).toBeGreaterThanOrEqual(5);
+        expect(hang(duoiV).length, `${nhan}: đuôi dẹt to`).toBeGreaterThanOrEqual(4);
         expect(hang(mv, 0).length, `${nhan}: thân dài`).toBeGreaterThan(hang(mv).length + 2);
         huong(moV, minhV, "mỏ thú");
         huong(moV, duoiV, "đuôi phía sau, mỏ");
@@ -726,29 +741,47 @@ describe("ngoại hình vũ khí 148-151", () => {
     expect(rong(kimN), "đầu bè").toBeGreaterThanOrEqual(10);
     expect(khoenN.length, "khoen nĩa").toBeGreaterThanOrEqual(8);
     expect(max(khoenN, 0), "khoen dưới răng").toBeLessThan(max(kimN, 0) - 6);
-    // 149: bầu đàn màu phụ ở cuối bịt mặt vàng, trục vặn một bên cần, dây trắng bên kia
+    // răng nĩa cách nhau ít nhất hai điểm để góc chéo không dính thành bàn tay
+    const coN = new Set(kimN.filter((q) => q[0] === max(kimN, 0) - 1).map((q) => q[1]));
+    const ho = [...Array(rong(kimN)).keys()]
+      .map((i) => min(kimN, 1) + i)
+      .filter((y) => !coN.has(y));
+    expect(ho.length, "răng cách nhau").toBeGreaterThanOrEqual(4);
+    // 149: bầu tròn ở cuối, vành màu phụ ôm mặt da trắng; hai trục vặn vàng cùng một bên cần, cách xa nhau
     const nh = o0("149");
-    const [canN, bauN, dayN] = [cua(nh, "MAIN"), cua(nh, "SUB"), cua(nh, "WHITE")];
-    const [matN, trucN] = [
-      cua(nh, "GOLD").filter((q) => q[0] === min(bauN, 0) - 1),
-      cua(nh, "GOLD").filter((q) => q[0] < min(bauN, 0) - 1),
+    const [canN, bauN, daN, trucN] = [
+      cua(nh, "MAIN"),
+      cua(nh, "SUB"),
+      cua(nh, "WHITE"),
+      cua(nh, "GOLD"),
     ];
-    expect(bauN.length, "bầu đàn").toBeGreaterThanOrEqual(30);
+    expect(canN.length, "cần đàn").toBeGreaterThanOrEqual(7);
+    expect(bauN.length, "bầu đàn").toBeGreaterThanOrEqual(32);
+    expect(daN.length, "mặt da").toBeGreaterThanOrEqual(12);
+    expect(trucN.length, "trục vặn").toBeGreaterThanOrEqual(7);
     expect(max(bauN, 0), "bầu ở cuối").toBe(max(nh, 0));
-    expect(matN.length, "mặt đàn").toBeGreaterThanOrEqual(6);
-    expect(canN.length, "cần đàn").toBeGreaterThanOrEqual(9);
-    expect(trucN.length, "trục vặn").toBeGreaterThanOrEqual(8);
-    expect(dayN.length, "dây đàn").toBeGreaterThanOrEqual(4);
-    expect(max(trucN, 1), "trục một bên").toBeLessThan(min(dayN, 1));
-    // 150: hai miếng thịt to, khoanh rau hẹp ở giữa, chót que gỗ ló ra
+    for (const i of [0, 1] as const)
+      expect(min(daN, i) > min(bauN, i) && max(daN, i) < max(bauN, i), `vành ôm mặt đàn ${i}`).toBe(
+        true,
+      );
+    expect(
+      Math.abs(rong(bauN) - (max(bauN, 0) - min(bauN, 0) + 1)),
+      "bầu tròn",
+    ).toBeLessThanOrEqual(1);
+    expect(beX(bauN, max(bauN, 0)), "bầu bo góc").toBeLessThan(rong(bauN));
+    expect(cum(trucN), "hai trục vặn").toBe(2);
+    expect(max(trucN, 1), "trục một bên").toBeLessThanOrEqual(max(canN, 1));
+    expect(max(trucN, 0) - min(trucN, 0), "trục cách xa").toBeGreaterThanOrEqual(3);
+    // 150: năm miếng thịt / rau xen kẽ bề ngang gần bằng nhau, chót que gỗ ló ra
     const xn = o0("150");
-    const [thitX, rau, que] = [cua(xn, "MAIN"), cua(xn, "SUB"), cua(xn, "GRIP")];
-    expect(cum(thitX), "hai miếng thịt").toBe(2);
-    expect(thitX.length, "thịt").toBeGreaterThanOrEqual(48);
-    expect(rau.length, "rau").toBeGreaterThanOrEqual(12);
-    expect(rong(thitX) - rong(rau), "rau hẹp hơn thịt").toBeGreaterThanOrEqual(4);
+    const [thitX, rau, que] = [cua(xn, "MAIN"), cua(xn, "SUB"), cua(xn, "GOLD")];
+    expect([cum(thitX), cum(rau)], "ba thịt hai rau").toEqual([3, 2]);
+    expect(thitX.length, "thịt").toBeGreaterThanOrEqual(30);
+    expect(rau.length, "rau").toBeGreaterThanOrEqual(16);
+    expect(rong(thitX) - rong(rau), "miếng gần đều nhau").toBeLessThanOrEqual(2);
+    expect(que.length, "đầu que").toBeGreaterThanOrEqual(6);
     expect(min(rau, 0) > min(thitX, 0) && max(rau, 0) < max(thitX, 0), "rau ở giữa").toBe(true);
-    expect(max(que, 0), "chót que").toBeGreaterThan(max(thitX, 0));
+    expect(min(que, 0), "chót que").toBeGreaterThan(max(thitX, 0));
     // 151: đĩa hứng rộng phía tay, thân màu chính, sáp trắng chảy rồi tới ngọn lửa vàng ở cuối
     const nen = o0("151");
     const [dia, than, sap, lua] = [

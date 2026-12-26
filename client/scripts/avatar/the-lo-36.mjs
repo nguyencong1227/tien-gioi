@@ -38,13 +38,13 @@ const TA = {
   pk: {
     143: "chồn hôi con đuôi xù viền trắng đi bên chân",
     144: "chuột túi có con trong túi đi bên chân",
-    145: "thú mỏ vịt đi bên chân",
+    145: "thú mỏ vịt đuôi dẹt có vân đi bên chân",
     146: "đom đóm bay cạnh đầu, bụng sáng chớp",
   },
   vk: {
     148: "nĩa ăn khổng lồ ba răng, khoen màu phụ",
-    149: "đàn nhị cần dài, hai trục vàng, bầu đàn nâu",
-    150: "xiên nướng thịt xen rau",
+    149: "đàn nhị cần dài, hai trục vàng, bầu tròn mặt da trắng",
+    150: "xiên nướng thịt xen rau, đầu que ló ra",
     151: "nến đỏ lớn, sáp trắng chảy, ngọn lửa vàng",
   },
 };

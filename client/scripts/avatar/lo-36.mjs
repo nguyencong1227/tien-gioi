@@ -62,7 +62,7 @@ const DAU_CHUOT = [
   "...sssswwwsssS...",
   "....ssswkwssS....",
   "..hhhsswwwsShhh..",
-  ".hhhhhhhhhhhhhhh.",
+  "..hhhhhhhhhhhhh..",
 ];
 // nhìn sau lưng: hai tai tròn và gáy trơn
 const DAU_CHUOT_SAU = [
@@ -77,7 +77,7 @@ const DAU_CHUOT_SAU = [
   "...sssssssssSS...",
   "....ssssssSSS....",
   "..hhhsssssSShhh..",
-  ".hhhhhhhhhhhhhhh.",
+  "..hhhhhhhhhhhhh..",
 ];
 export const TOC_LO_36 = {
   // hộp bắp rang: hộp sọc màu dây xen trắng, bắp nở trắng vàng trào lên
@@ -172,32 +172,32 @@ export const PHU_KIEN_36 = {
     id: "acc_chon_hoi_con",
     ve: conBenChan(
       [
-        "..kkkk.......",
-        ".kwwwwk......",
-        "kwwnnwwk.....",
-        "kwnnnnwk.....",
-        "kwnkknwk.kk..",
-        ".knk.kwwkwnk.",
-        "..k.knwwwwnnk",
-        "...knnnnnwknk",
-        "...knnnnnnwnk",
-        "...knnnnnkkk.",
-        "...knkkknk...",
-        "...kk..kkk...",
+        "..kkkk........",
+        ".kwwwwk.......",
+        "kwwnnwwk......",
+        "kwnnnnwk..k...",
+        "kwnkknwk.kwkk.",
+        ".knk.kwwkwnnnk",
+        "..k.knwwknwnnk",
+        "...knnnnknnnwk",
+        "...knnnnnkkkk.",
+        "...knnnnnk....",
+        "...knkkknk....",
+        "...kk..kkk....",
       ],
       [
-        ".............",
-        "...kkkk......",
-        "..kwwwwk.....",
-        ".kwwnnwwk....",
-        ".kwnnnnwkkk..",
-        ".kwnkknwkwnk.",
-        "..knkkwwwwnnk",
-        "....knwwwwknk",
-        "...knnnnnnwnk",
-        "...knnnnnkkk.",
-        "...kknkknk...",
-        "....kk..kk...",
+        "..............",
+        "...kkkk.......",
+        "..kwwwwk......",
+        ".kwwnnwwk.....",
+        ".kwnnnnwk.k...",
+        ".kwnkknwkkwkk.",
+        "..knkkwwkwnnnk",
+        "....knwwknwnnk",
+        "...knnnnknnnwk",
+        "...knnnnnkkkk.",
+        "...kknkknk....",
+        "....kk..kk....",
       ],
     ),
   },
@@ -246,36 +246,32 @@ export const PHU_KIEN_36 = {
       ],
     ),
   },
-  // thú mỏ vịt, mỏ và chân màu phụ, đuôi bẹt sẫm
+  // thú mỏ vịt, mỏ và chân màu phụ, đuôi dẹt to có vân ô
   145: {
     ten: "Áp chuỷ thú",
     id: "acc_thu_mo_vit",
     ve: conBenChan(
       [
-        ".......kkkk....",
-        "......kmmmmk...",
-        "......kmmkmkkk.",
-        "......kmmmmsssk",
-        "..kkkkkmmmssssk",
-        ".kmmmmmmmmkkkk.",
-        "knkmmmmmmmk....",
-        "knnkmmnnmmk....",
-        ".kkkmnnnmk.....",
-        "...kskkksk.....",
-        "...sss.sss.....",
+        ".......kkkkk....",
+        ".kkkk.kmmmmmk...",
+        "knmnmkmmmmkmmk..",
+        "kmnmnmmmmmmmsssk",
+        "knmnmmmmmmmssssk",
+        ".kmnmmmmmmmkkkk.",
+        "..kkkmnnnmmk....",
+        "....kskkksk.....",
+        "....sss.sss.....",
       ],
       [
-        "...............",
-        ".......kkkk....",
-        "......kmmmmk...",
-        "......kmmkmkkk.",
-        "..kkkkkmmmmsssk",
-        "kkmmmmmmmmssssk",
-        "knkmmmmmmmkkkk.",
-        "knnkmmnnmmk....",
-        ".kkkmnnnmk.....",
-        "....ksksk......",
-        "....ssssss.....",
+        "................",
+        ".......kkkkk....",
+        ".kkkk.kmmmmmk...",
+        "knmnmkmmmmkmmk..",
+        "kmnmnmmmmmmmsssk",
+        "knmnmmmmmmmssssk",
+        ".kmnmmmmmmmkkkk.",
+        "..kkkmsnnmsk....",
+        "....sss..sss....",
       ],
     ),
   },
@@ -335,11 +331,11 @@ export const KIEM_LO_36 = {
       const g = t - (dai - 8);
       if (t > dai * 0.1 && t < dai * 0.26) return a < 1.8 ? [SUB, s < 0 ? 0 : 1] : null;
       if (g < 0) return a < 1.2 ? [MAIN, s < 0 ? 0 : 2] : null;
-      if (g < 3) return a < Math.min(5.2, 1.6 + g * 2) ? [MAIN, s < 0 ? 0 : 1] : null;
-      return a < 1.5 || (a > 2.6 && a < 5.2) ? [MAIN, s < 0 ? 0 : 1] : null;
+      if (g < 3) return a < Math.min(5.6, 1.6 + g * 2) ? [MAIN, s < 0 ? 0 : 1] : null;
+      return a < 1 || (a > 3.2 && a < 5.6) ? [MAIN, s < 0 ? 0 : 1] : null;
     },
   },
-  // đàn nhị: cần dài, hai trục vặn dây, bầu đàn màu phụ ở cuối, dây trắng
+  // đàn nhị: cần dài, hai trục vặn dây, bầu tròn vành màu phụ, mặt da trắng
   149: {
     ten: "Nhị hồ",
     id: "ws_dan_nhi",
@@ -347,22 +343,16 @@ export const KIEM_LO_36 = {
     hinh({ t, s, dai }) {
       if (t < 0 || t > dai) return null;
       const a = Math.abs(s);
-      const g = t - (dai - 6);
-      if (g >= 0)
-        return a > 3.4
-          ? null
-          : g < 1
-            ? [GOLD, 1]
-            : a > 2.4
-              ? [SUB, s < 0 ? 0 : 2]
-              : [SUB, s < 0 ? 0 : 1];
-      const truc = Math.abs(t - dai * 0.16) < 0.6 || Math.abs(t - dai * 0.3) < 0.6;
-      if (truc && s < 0 && s > -4) return [GOLD, s < -3 ? 0 : 1];
-      if (s > 1.4 && s < 2.4 && t > dai * 0.12) return [WHITE, 0];
+      // bầu tròn: vành màu phụ, mặt da sáng (bầu vuông một màu thì thành cái xẻng)
+      const r = Math.hypot(t - (dai - 3.6), s);
+      if (r < 3.7) return r < 2 ? [WHITE, s < 0 ? 0 : 1] : [SUB, s < 0 ? 0 : 2];
+      // hai trục vặn dây cùng một bên, cách xa nhau
+      if ((Math.abs(t - dai * 0.12) < 0.6 || Math.abs(t - dai * 0.36) < 0.6) && s < 0 && s > -4)
+        return [GOLD, s < -3 ? 0 : 1];
       return a < 1.2 ? [MAIN, s < 0 ? 0 : 1] : null;
     },
   },
-  // xiên nướng: que gỗ nhọn, thịt màu chính xen rau màu phụ
+  // xiên nướng: que gỗ nhọn, thịt màu chính xen rau màu phụ, đầu que ló ra
   150: {
     ten: "Khảo nhục xuyến",
     id: "ws_xien_nuong",
@@ -370,14 +360,13 @@ export const KIEM_LO_36 = {
     hinh({ t, s, dai }) {
       if (t < 0 || t > dai) return null;
       const a = Math.abs(s);
-      const goc = dai * 0.08;
-      const mieng = (dai - 1.4 - goc) / 3;
-      const i = Math.floor((t - goc) / mieng);
-      if (i < 0 || i > 2) return a < 0.8 ? [GRIP, 1] : null;
-      // thịt to hai đầu, khoanh rau hẹp ở giữa
-      const w = i === 1 ? 2.3 : 3.7;
+      // năm miếng bề ngang gần bằng nhau, chừa đầu que nhọn: hai đầu to giữa thắt thì thành cái nơ (M, N góp ý ở #3270)
+      const mieng = (dai - 2.6) / 5;
+      const i = Math.floor(t / mieng);
+      if (i > 4) return a < 0.8 ? [GOLD, 0] : null;
+      const w = i & 1 ? 2.2 : 2.8;
       if (a > w) return null;
-      return [i === 1 ? SUB : MAIN, s < -w * 0.3 ? 0 : s > w * 0.4 ? 2 : 1];
+      return [i & 1 ? SUB : MAIN, s < -w * 0.3 ? 0 : s > w * 0.4 ? 2 : 1];
     },
   },
   // nến lớn: đĩa hứng màu phụ, thân màu chính, sáp trắng chảy, ngọn lửa vàng
