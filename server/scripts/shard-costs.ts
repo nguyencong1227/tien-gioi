@@ -81,7 +81,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:map-zoom": 23,
   "e2e:fx": 21,
   "e2e:npc-portrait": 21,
-  "e2e:chan-dung-xianxia": 9, // đo CI trung vị 08/12 (19 -> 9; trung vị CI 8.2 s (3 lượt))
+  "e2e:chan-dung-npc": 20, // ước từ 9 s của bản 7 NPC / 2 khung; nay 27 NPC / 3 khung, đo lại ở CI
   "e2e:than-nu": 29, // đo CI trung vị 08/12 (47 -> 29; trung vị CI 28.4 s (3 lượt))
   "e2e:quest-reward": 20,
   "e2e:tong-mon": 30, // đo CI trung vị 08/12 (19 -> 30; trung vị CI 29.9 s (3 lượt))

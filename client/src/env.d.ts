@@ -160,12 +160,10 @@ declare module "*prompt-rules.mjs" {
     final: { w: number; h: number; maxKb: number };
     items: BossCardItem[];
   };
-  export const NPC_FACE_CLAUSE: string;
   export interface NpcPortraitItem {
     id: string;
     npcId: string;
-    seeds: number[];
-    prompt: string;
+    ma: string;
   }
   export const NPC_PORTRAIT_BATCH: {
     class: string;
@@ -176,7 +174,13 @@ declare module "*prompt-rules.mjs" {
     final: { w: number; h: number; maxKb: number };
     items: NpcPortraitItem[];
   };
-  export function promptViolations(prompt: unknown, negativePrompt: unknown): string[];
+  export function promptViolations(
+    prompt: unknown,
+    negativePrompt: unknown,
+    kieu?: "sdxl" | "flux",
+  ): string[];
+  export const FLUX_STYLE_ANCHORS: readonly string[];
+  export const FLUX_ALLOWED_PHRASES: readonly string[];
 }
 
 declare module "*sync-asset-docs.mjs" {
