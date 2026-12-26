@@ -62,7 +62,7 @@ export const OUTFITS_TP27 = {
       2,
     ),
   },
-  // bông bồ công anh trắng tròn nhuỵ vàng, hạt bay theo gió, hai lá xanh
+  // bông bồ công anh trắng xốp (nhuỵ vàng thì ra hoa cúc), hạt bay theo gió, hai lá xanh
   125: {
     ten: "Bồ công quần",
     id: "outfit_bo_cong_anh",
@@ -71,16 +71,16 @@ export const OUTFITS_TP27 = {
     collar: "tim",
     ve: hinhVat(
       [
-        "...w.w.w...w.",
-        "..w.www.w....",
-        ".w.wwWww.w..w",
-        "..wwwwwwww...",
-        ".wwWwgGwWww..",
-        "..wwwGgwww.w.",
-        ".w.wwWww.w...",
-        "..w.www.w....",
+        "...w.w.w....w",
+        ".w..w.w..w...",
+        "..w.wWw.w..w.",
+        "w..wWwWw..w..",
+        ".wwWwvwWww...",
+        "w..wvGvw..w..",
+        ".wwWwvwWww..w",
+        "w..wWwWw..w..",
+        "..w.wsw.w....",
         "....wsw......",
-        ".....s.......",
         ".ss..s.ss....",
         "..sSsSsS.....",
         "....SsS......",
@@ -158,7 +158,7 @@ export const MU_TP27 = {
       const c = Math.round(cx);
       const v = Math.round(R);
       gan(L, T, [".ss.", "sssS", ".SS."], c - 2, Y(-1.98) - 2, 53, 6.4);
-      const DAI = ["ss.", "sS.", ".sS", ".sS", "..s", "..s"];
+      const DAI = ["ss.", "ss.", ".ss", ".ss", "..s", "..s"];
       if (ngang) gan(L, T, DAI, c - v - 2, Y(-0.8), 49, 3, true);
       if (sau) for (const s of [-1, 1]) gan(L, T, DAI, c + (s < 0 ? -4 : 1), Y(-0.8), 49, 6, s < 0);
       if (sau) return;
@@ -185,8 +185,9 @@ export const MU_TP27 = {
           // ngòi màu ở chóp
           if (r === GOLD && y < t0 + 3) nho.push([x, y, SUB, x < c ? 0 : 1]);
           if (r !== MAIN) continue;
-          // gỗ khoét vòm vào thân sơn, dưới mỗi vòm là một mặt thân bút, giữa hai mặt là cạnh sẫm
-          if (y === noi && o) nho.push([x, y, GOLD, x > c + 3 ? 1 : 0]);
+          // gỗ khoét vòm vào thân sơn (chừa hai mép: góc chéo dời một điểm thì khỏi lọt ra ngoài), dưới mỗi vòm là một mặt thân bút, giữa hai mặt là cạnh sẫm
+          if (y === noi && o && Math.abs(x + 0.5 - cx) < R * 1.04 - 2.4)
+            nho.push([x, y, GOLD, x > c + 3 ? 1 : 0]);
           else if (y > noi && !o) nho.push([x, y, MAIN, 3]);
         }
     },

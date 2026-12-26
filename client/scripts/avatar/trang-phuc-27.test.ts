@@ -219,13 +219,16 @@ describe("y phục 123-126", () => {
         const bc = con(125);
         const [bong, nhuy] = [cua(bc, "WHITE"), cua(bc, "GOLD")];
         const la = cua(bc, "SUB").filter((q) => q[1] > tb(bong) + 3); // bỏ cổ tay áo cùng màu
-        expect(bong.length, `${nhan}: bông`).toBeGreaterThanOrEqual(hep ? 47 : 52);
+        expect(bong.length, `${nhan}: bông`).toBeGreaterThanOrEqual(hep ? 48 : 58);
         if (!hep)
           expect(
             bong.filter((q) => q[0] - x0 >= 5).length,
             `${nhan}: hạt bay`,
-          ).toBeGreaterThanOrEqual(1);
-        expect(nhuy.length, `${nhan}: nhuỵ`).toBe(4);
+          ).toBeGreaterThanOrEqual(2);
+        expect(nhuy.length, `${nhan}: nhuỵ nhỏ, to thì ra hoa cúc`).toBe(1);
+        const oB = new Set(bong.map((q) => `${q[0]},${q[1]}`));
+        const ho = bong.filter((q) => !oB.has(`${q[0] + 1},${q[1]}`)).length;
+        expect(ho, `${nhan}: bông xốp`).toBeGreaterThanOrEqual(hep ? 21 : 30);
         expect(Math.abs(tb(nhuy, 0) - tb(bong, 0)), `${nhan}: nhuỵ giữa`).toBeLessThan(1);
         expect(la.length, `${nhan}: cuống lá`).toBeGreaterThanOrEqual(hep ? 26 : 27);
         // 126: vành vàng, ngọc ở trục, nan gỗ toả từ trục, tay cầm ló ra ngoài vành trên và dưới
@@ -337,8 +340,8 @@ describe("mũ 85-87", () => {
       expect(day(ngoi), `${d}: ngòi trên gỗ`).toBeLessThanOrEqual(cao(goB));
       expect(rong(hangX(goB, cao(thanB) - 1)) - rong(hangX(goB, cao(goB))), `${d}: loe`).toBeGreaterThanOrEqual(2); // prettier-ignore
       const yn = cao(thanB);
-      expect(hangX(goB, yn).length, `${d}: vòm gỗ`).toBeGreaterThanOrEqual(9);
-      expect(hangX(thanB, yn).length, `${d}: xen vòm`).toBeGreaterThanOrEqual(3);
+      expect(hangX(goB, yn).length, `${d}: vòm gỗ`).toBeGreaterThanOrEqual(5);
+      expect(hangX(thanB, yn).length, `${d}: xen vòm`).toBeGreaterThanOrEqual(6);
       expect(thanB.filter((q) => q[2] === dai("MAIN")[3] && q[1] > yn && q[1] < day(thanB) && Math.abs(q[0] + 0.5 - T.ox) < S.headR * 0.8).length, `${d}: cạnh thân`).toBeGreaterThanOrEqual(6); // prettier-ignore
     }
   });
@@ -423,6 +426,17 @@ describe("áo choàng 55-56", () => {
           expect(ke, `mũ ${m} ${d} (${x},${y})`).toBeGreaterThan(0);
         }
       }
+  });
+
+  it.each(CO)("%s: góc chéo: mỏ bút MU-87 không có điểm gỗ thò ra ngoài thân sơn", (_i, S) => {
+    for (const d of ["down", "down_right", "right", "up_right", "up"]) {
+      const p = diem(muTile(S, d, "87").paint());
+      const X = p.filter((q) => q[1] >= day(p) - 1).map((q) => q[0]);
+      for (const q of p) {
+        expect(q[0], `${d} hàng ${q[1]}`).toBeGreaterThanOrEqual(Math.min(...X));
+        expect(q[0], `${d} hàng ${q[1]}`).toBeLessThanOrEqual(Math.max(...X));
+      }
+    }
   });
 
   it.each(CO)(
