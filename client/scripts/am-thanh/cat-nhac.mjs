@@ -129,6 +129,7 @@ export function timVong(khung, bpm, nhip = 4) {
     t,
     oNhip,
     muc,
+    doi: doDoi(khung, best.i, best.j),
     bien: trong[Math.floor(trong.length * 0.9)] - trong[Math.floor(trong.length * 0.1)],
   };
 }
@@ -159,6 +160,63 @@ export function docPcm(file) {
   );
 }
 
+/** Giai điệu thay đổi nhiều ít: 1 - độ giống trung bình giữa các nốt (chroma) của từng nửa giây trong đoạn. Tiếng rền đứng yên gần 0. */
+export function doDoi(khung, i, j) {
+  const w = Math.round(0.5 / DT);
+  const v = [];
+  for (let s = i; s + w <= j; s += w) {
+    const c = new Array(12).fill(0);
+    for (let k = s; k < s + w; k++) for (let n = 0; n < 12; n++) c[n] += khung[k].c[n];
+    const m = Math.hypot(...c) || 1;
+    v.push(c.map((x) => x / m));
+  }
+  let tong = 0;
+  let dem = 0;
+  for (let a = 0; a < v.length; a++)
+    for (let b = a + 1; b < v.length; b++, dem++)
+      for (let n = 0; n < 12; n++) tong += v[a][n] * v[b][n];
+  return dem ? 1 - tong / dem : 0;
+}
+
+const doTB = (cut, file, loc) => {
+  const r = spawnSync(
+    "ffmpeg",
+    [
+      "-hide_banner",
+      "-nostats",
+      ...cut,
+      "-i",
+      file,
+      "-af",
+      `${loc}volumedetect`,
+      "-f",
+      "null",
+      "-",
+    ],
+    { encoding: "utf8" },
+  );
+  return Number(/mean_volume: (\S+)/.exec(r.stderr)?.[1]);
+};
+
+/**
+ * Hai lỗi mà bước tìm vòng (chỉ nghe tới 5,5 kHz) không thấy:
+ * `rit`: dải trên 10 kHz so với cả bài (dB; nhạc cụ thật khoảng -20 trở xuống, gần 0 là tạp âm rít);
+ * `vo`: số mẫu bị xén đỉnh mỗi giây (hai mẫu liền cùng kênh nằm sát trần).
+ */
+export function chatLuong(file, ss, t) {
+  const cut = ["-ss", String(ss), "-t", String(t)];
+  const rit = doTB(cut, file, "highpass=f=10000,highpass=f=10000,") - doTB(cut, file, "");
+  const r = spawnSync(
+    "ffmpeg",
+    ["-v", "error", ...cut, "-i", file, "-ac", "2", "-ar", "48000", "-f", "s16le", "-"],
+    { maxBuffer: 1 << 28 },
+  );
+  const x = new Int16Array(r.stdout.buffer, r.stdout.byteOffset, r.stdout.length >> 1);
+  let n = 0;
+  for (let i = 2; i < x.length; i++) if (Math.abs(x[i]) >= 32700 && x[i] === x[i - 2]) n++;
+  return { rit, vo: n / t };
+}
+
 export function xepHang(ma) {
   return fs
     .readdirSync(GOC)
@@ -168,7 +226,15 @@ export function xepHang(ma) {
       const v = timVong(phanTich(docPcm(path.join(GOC, f))), src.bpm, Number(src.nhip));
       // gần như im lặng / quá ngắn: bỏ
       if (!v || v.muc < -50) return [];
-      return [{ ma, seed: src.seed, tep: f, ...v, chon: v.diem - 0.02 * Math.max(0, v.bien - 8) }];
+      const q = chatLuong(path.join(GOC, f), v.ss, v.t);
+      const chon =
+        v.diem -
+        0.02 * Math.max(0, v.bien - 8) -
+        0.001 * q.vo -
+        0.1 * Math.max(0, q.rit + 16) -
+        // tiếng rền đứng yên khớp vòng hoàn hảo nhưng không phải nhạc
+        3 * Math.max(0, 0.15 - v.doi);
+      return [{ ma, seed: src.seed, tep: f, ...v, ...q, chon }];
     })
     .sort((x, y) => y.chon - x.chon);
 }
@@ -177,5 +243,5 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   for (const ma of process.argv.slice(2))
     for (const r of xepHang(ma))
       console.log(
-        `${r.tep} chọn ${r.chon.toFixed(3)} khớp ${r.khop.toFixed(3)} từ ${r.ss.toFixed(2)} dài ${r.t.toFixed(2)} (${r.oNhip} ô nhịp) tụt ${r.hut.toFixed(1)} s, biên ${r.bien.toFixed(1)} dB`,
+        `${r.tep} chọn ${r.chon.toFixed(3)} khớp ${r.khop.toFixed(3)} từ ${r.ss.toFixed(2)} dài ${r.t.toFixed(2)} (${r.oNhip} ô nhịp) tụt ${r.hut.toFixed(1)} s, biên ${r.bien.toFixed(1)} dB, rít ${r.rit.toFixed(0)} dB, vỡ ${r.vo.toFixed(0)}/s, đổi ${r.doi.toFixed(2)}`,
       );

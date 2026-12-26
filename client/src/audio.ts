@@ -8,6 +8,7 @@ import {
   SAMPLES,
   type AudioFile,
   type FileId,
+  type MusicId,
   type SampleId,
 } from "./am-thanh/danh-muc";
 import {
@@ -97,7 +98,10 @@ class SoundEngine {
   private scene: AudioScene | null = null;
   private forced: AudioFile | null = null;
   private combatUntil = 0;
+  private combatTrack: MusicId | null = null;
+  /** Mốc tính `START_DELAY_MS`: lúc âm thanh mở ở màn đăng nhập, rồi lúc vào thế giới */
   private enteredAt = 0;
+  private joining = false;
   private paused = false;
   private synthZone = "";
   private buffers = new Map<FileId, AudioBuffer>();
@@ -286,10 +290,18 @@ class SoundEngine {
     const travelled = this.scene !== null && this.scene.mapId !== s.mapId;
     if (!this.scene) this.enteredAt = performance.now();
     this.scene = s;
-    if (isCombat(s)) this.combatUntil = performance.now() + COMBAT_HOLD_MS;
-    else if (travelled || s.limbo) this.combatUntil = 0;
+    if (isCombat(s)) {
+      this.combatUntil = performance.now() + COMBAT_HOLD_MS;
+      this.combatTrack = pickMusic(s);
+    } else if (travelled || s.limbo) this.combatUntil = 0;
     if (travelled) this.sample("teleport");
     this.refreshMusic();
+  }
+
+  /** Đang vào thế giới: nhường mạng, không bắt đầu tải nhạc màn đăng nhập (đang phát rồi thì phát tiếp). */
+  setJoining(on: boolean) {
+    this.joining = on;
+    this.enteredAt = 0;
   }
 
   /** Mã bản nhạc đang phát (trang nghe thử, kiểm thử); null = im / nhạc tổng hợp */
@@ -308,10 +320,19 @@ class SoundEngine {
   private refreshMusic() {
     if (!this.music || !this.amb || this.ctx?.state !== "running" || this.paused) return;
     const on = !this.muted && this.bgmVolume > 0 && (this.forced !== null || !saveData());
-    const s = performance.now() - this.enteredAt < START_DELAY_MS ? null : this.scene;
+    this.enteredAt ||= performance.now();
+    const early = performance.now() - this.enteredAt < START_DELAY_MS;
+    const s = early ? null : this.scene;
+    const title =
+      !s && (this.music.current()?.id === "title" || !(early || this.joining || this.scene));
     const want = !on
       ? null
-      : (this.forced ?? (s ? MUSIC[pickMusic(s, performance.now() < this.combatUntil)] : null));
+      : (this.forced ??
+        (s
+          ? MUSIC[pickMusic(s, performance.now() < this.combatUntil ? this.combatTrack : null)]
+          : title
+            ? MUSIC.title
+            : null));
     const amb = on && !this.forced && s ? pickAmbience(s) : null;
     this.music.setTrack(want);
     this.amb.setTrack(amb ? AMBIENCE[amb] : null);
