@@ -36031,6 +36031,141 @@
           "ngay": "2026-12-26"
         }
       ]
+    },
+    "YP-79": {
+      "doi_tuong": "Y phục: Hùng miêu trúc y (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-79/T.png",
+          "chu_thich": "đầu gấu trúc quầng mắt đen, dưới cằm là khóm trúc xanh. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-80": {
+      "doi_tuong": "Y phục: Nhũ ngưu thường phục (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-80/T.png",
+          "chu_thich": "đầu bò sữa đốm đen, sừng vàng, mõm hồng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-81": {
+      "doi_tuong": "Y phục: Lam kình hải y (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-81/T.png",
+          "chu_thich": "cá voi xanh bụng trắng phun nước trên sóng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-82": {
+      "doi_tuong": "Y phục: Tiên nhân chưởng sa y (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-82/T.png",
+          "chu_thich": "xương rồng xanh nở hoa trắng giữa cát vàng, nền hoàng hôn. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-52": {
+      "doi_tuong": "Mũ: Mũ cún con (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-52/T.png",
+          "chu_thich": "cún con: tai nâu cụp dài hai bên, mõm trắng, mũi đen. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-53": {
+      "doi_tuong": "Mũ: Mũ dứa (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-53/T.png",
+          "chu_thich": "quả dứa: thân vàng khía ô chéo, chỏm lá xanh dựng trên đỉnh. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-54": {
+      "doi_tuong": "Mũ: Mũ khủng long (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-54/T.png",
+          "chu_thich": "khủng long xanh: hàng gai cam dọc sống đầu, mắt tròn, răng trắng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "AC-33": {
+      "doi_tuong": "Áo choàng: Song lý phi phong (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-33/T.png",
+          "chu_thich": "hai cá chép đỏ trắng bơi ngược chiều nhau trên nền nước. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "AC-34": {
+      "doi_tuong": "Áo choàng: Xích phong phi phong (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-34/T.png",
+          "chu_thich": "cây phong lá đỏ xoè tán, lá rơi quanh gốc. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
     }
   }
 }

@@ -106,20 +106,18 @@ export const OUTFITS_TP14 = {
         else L.decal(x, y, MAIN, p, (y - yW) / cao < 0.45 ? 1 : 2);
       });
       const CUA = [
-        "ss.s.....s.ss",
-        "ss.s.....s.ss",
-        "ss.s.....s.ss",
-        "sssS.....sssS",
-        ".sS..w.w..sS.",
-        ".sS..k.k..sS.",
-        "..sSsssssSS..",
+        "ss.........ss",
+        "s.s.......s.s",
+        "sss.w...w.sss",
+        ".sS.k...k.SS.",
+        "..SssssssSS..",
         "..sssssssSS..",
-        ".sswssssswSD.",
-        ".ssssssssSSD.",
-        "s.sSSSSSSDD.D",
-        "s.s.D...D.D.D",
+        "..swssssswSD.",
+        "...sssSSSSD..",
+        "..s.S.S.D.D..",
+        "..s..S..D..D.",
       ];
-      dong(L, [PART.SKIRT], CUA, B, cx - 6, Math.round(bottom - 15));
+      dong(L, [PART.SKIRT], CUA, B, cx - 6, Math.round(bottom - 12));
     },
   },
   // đầu voi trắng nhìn thẳng: hai tai lớn xám viền tối (tay áo che bớt vẫn nhận ra), trán đội khăn thêu, ngà vàng, vòi buông
