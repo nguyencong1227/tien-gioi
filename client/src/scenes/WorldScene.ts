@@ -7052,7 +7052,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private fxBreakFail(x: number, y: number, mine: boolean) {
-    sound.breakfail();
+    sound.breakfail(mine ? 1 : this.hearing(x, y));
     if (mine) this.breakMusicUntil = 0;
     const plan = planBreakFail(mine);
     for (const id of plan.recipes) this.fx.play(id, x, y - 10, { priority: plan.priority });
