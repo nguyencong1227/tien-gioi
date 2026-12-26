@@ -76,13 +76,13 @@ const SO_NGUOI = [
 ];
 const SO_NGUOI_SAU = [
   "....wwwwwwwww....",
-  "...wwwwwwwwwvv...",
-  "..wwwwwwwwwwwvv..",
-  "..wwwwwwwwwwwvv..",
-  "..wwwwwwwwwwwwv..",
-  "..wwwwwwwwwwwwv..",
-  "..wwwwwwwwwwwwv..",
-  "...wwwwwwwwwvv...",
+  "...wwwwvwwwwvv...",
+  "..wwwwwwvwwwwvv..",
+  "..wwwwwvwwwwwvv..",
+  "..wwwwwwvwwwwwv..",
+  "..wwwwwvwwwwwwv..",
+  "..wwwwwwvwwwwwv..",
+  "...wwwwvwwwwvv...",
   "....wwwwwwwwv....",
   "....wwwwwwwvv....",
   "..sssssssssssSS..",
@@ -322,7 +322,9 @@ export const KIEM_LO_38 = {
     ...DO,
     hinh({ t, s, dai }) {
       if (t < 0 || t > dai) return null;
-      const u = Math.abs(s) - 1.7 - (t / dai) * 0.9;
+      // sát tay nối liền hai que, để vung chéo không rời khỏi bàn tay
+      if (t < 1.5 && Math.abs(s) < 2) return [SUB, 1];
+      const u = Math.abs(s) - 2.5 - (t / dai) * 0.4;
       if (Math.abs(u) > 1.5) return null;
       return [t < dai * 0.36 ? SUB : MAIN, u * s < 0 ? 0 : 1];
     },

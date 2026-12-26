@@ -362,7 +362,15 @@ describe("kiểu tóc 169-172", () => {
         expect(mat_.length, "hốc mắt to").toBeGreaterThanOrEqual(18);
         expect(doan(hoc, day(hoc)), "kẽ răng").toBeGreaterThanOrEqual(4);
         expect(hoc.length - mat_.length, "mũi và răng").toBeGreaterThanOrEqual(4);
-      } else expect(hoc, "gáy sọ trơn").toEqual([]);
+      } else {
+        expect(hoc, "gáy sọ trơn").toEqual([]);
+        // đường khớp sọ sắc tối chạy dọc giữa gáy, hai bên vẫn trắng
+        const giua = xuong.filter(
+          (q) => q[2] === dai("WHITE")[2] && Math.abs(q[0] - tb(xuong, 0)) < 2.6,
+        );
+        expect(hang(giua, 1).length, "đường khớp sọ").toBeGreaterThanOrEqual(7);
+        expect(giua.length, "đường khớp mảnh").toBeLessThanOrEqual(hang(giua, 1).length + 2);
+      }
     }
   });
 });
@@ -726,12 +734,18 @@ describe("ngoại hình vũ khí 156-159", () => {
     const dua = o0("156");
     const [queD, camD] = [cua(dua, "MAIN"), cua(dua, "SUB")];
     expect(queD.length, "thân đũa").toBeGreaterThanOrEqual(48);
-    expect(camD.length, "đầu cầm").toBeGreaterThanOrEqual(24);
+    expect(camD.length, "đầu cầm").toBeGreaterThanOrEqual(28);
     expect(max(camD, 0), "đầu cầm phía tay").toBeLessThan(min(queD, 0));
     expect(cum(queD), "hai que rời").toBe(2);
     for (const x of hang(queD, 0)) expect(doan(queD, x, 0), `hai que ở cột ${x}`).toBe(2);
     expect(rong(queD), "que gần nhau").toBeLessThanOrEqual(9);
     canV(queD, "đũa");
+    canV(camD, "đầu cầm");
+    expect(doan(camD, min(camD, 0), 0), "hai que nối liền ở tay").toBe(1);
+    expect(
+      hang(camD, 0).filter((x) => doan(camD, x, 0) === 2).length,
+      "đầu cầm tách hai que",
+    ).toBeGreaterThanOrEqual(2);
     // 157: gốc trắng phía tay phình hơn thân, lá màu phụ tách ba nhánh rồi hai chót dài
     const hanh = o0("157");
     const [gocH, laH] = [cua(hanh, "MAIN"), cua(hanh, "SUB")];
@@ -773,6 +787,57 @@ describe("ngoại hình vũ khí 156-159", () => {
     expect(rong(tan) - beX(tan, max(tan, 0)), "tán bo tròn").toBeGreaterThanOrEqual(8);
     expect(cum(tan.filter((q) => q[2] === dai("SUB")[0])), "múi bông").toBeGreaterThanOrEqual(5);
   });
+
+  it.each(CO)(
+    "%s: vung liền tay: không khung nào của hai bộ động tác có mảnh vũ khí rời khỏi người",
+    (_i, S) => {
+      // số mảng liền KHÔNG chạm mép ô (mép ô cắt vũ khí thành mảnh, trong game có lề nên không thấy)
+      const mang = (s: any) => {
+        const co = new Set<number>();
+        for (let y = 0; y < s.h; y++)
+          for (let x = 0; x < s.w; x++) if (s.alpha(x, y)) co.add(y * s.w + x);
+        let n = 0;
+        for (const goc of co) {
+          const cho = [goc];
+          co.delete(goc);
+          let mep = false;
+          for (const c of cho) {
+            const [x, y] = [c % s.w, Math.floor(c / s.w)];
+            if (!x || !y || x === s.w - 1 || y === s.h - 1) mep = true;
+            for (const i of [-1, 0, 1])
+              for (const j of [-1, 0, 1])
+                if (x + i >= 0 && x + i < s.w && co.delete(c + i + j * s.w))
+                  cho.push(c + i + j * s.w);
+          }
+          if (!mep) n++;
+        }
+        return n;
+      };
+      const khung: [string, string, number, any?][] = [];
+      for (const d of [...DRAWN_DIRS, "down_right", "up_right"]) {
+        for (const [a, n] of Object.entries(SHEET_ANIMS as Record<string, number>))
+          for (let f = 0; f < n; f++) khung.push([d, a, f]);
+        for (const a of Object.values(NHOM as Record<string, string[]>).flat())
+          for (let f = 0; f < DONG_TAC[a].khung; f++) {
+            const { P, ve: v } = khungCua(a, f, d);
+            khung.push([v, a, f, P]);
+          }
+      }
+      const loi: string[] = [];
+      for (const [d, a, f, P] of khung) {
+        const nen = mang(composeFrame(S, { ...LOOKS.nam, kiem: null }, d, a, f, P));
+        for (const m of MA_KIEM_LO_38)
+          if (
+            mang(
+              composeFrame(S, { ...LOOKS.nam, kiem: m, kiemMau: KIEM_LO_38_MAU[m] }, d, a, f, P),
+            ) > nen
+          )
+            loi.push(`${m} ${d} ${a}${f} ${P ? "mới" : "cũ"}`);
+      }
+      expect(khung.length).toBeGreaterThan(900);
+      expect(loi.slice(0, 12)).toEqual([]);
+    },
+  );
 });
 
 it("tờ lớp và thẻ đã commit đúng bằng đầu ra của mã; gói game chưa có tệp nào của lô", () => {
