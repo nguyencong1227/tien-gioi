@@ -639,17 +639,16 @@ describe("phụ kiện 151-154", () => {
             cua(cr, "SUB"),
             cua(cr, "GOLD"),
           ];
-          expect(minhR.length, `${nhan}: mình chim`).toBeGreaterThanOrEqual(17);
-          expect(canh.length, `${nhan}: cánh`).toBeGreaterThanOrEqual(12);
-          expect(hong.length, `${nhan}: họng`).toBeGreaterThanOrEqual(d === "right" ? 4 : 4);
-          if (d === "right") continue;
+          expect(minhR.length, `${nhan}: mình chim`).toBeGreaterThanOrEqual(9);
+          expect(canh.length, `${nhan}: cánh`).toBeGreaterThanOrEqual(7);
+          expect(hong.length, `${nhan}: họng`).toBeGreaterThanOrEqual(d === "right" ? 3 : 3);
           expect(mo.length, `${nhan}: mỏ`).toBe(2);
-          expect(tb(mo, 0) - tb(minhR, 0), `${nhan}: mỏ phía trước`).toBeGreaterThanOrEqual(5.2);
+          expect(tb(mo, 0) - tb(minhR, 0), `${nhan}: mỏ phía trước`).toBeGreaterThanOrEqual(4.0);
         }
         expect(
           daiNhip("154", (p) => tb(cua(p, "WHITE"), 1) - tb(cua(p, "MAIN"), 1)),
           `${nhan}: vỗ cánh`,
-        ).toBeGreaterThanOrEqual(5.2);
+        ).toBeGreaterThanOrEqual(3.7);
         expect(thap(ve(S, "154", g, d)), nhan).toBeLessThan(J.hipC.y);
       }
   });

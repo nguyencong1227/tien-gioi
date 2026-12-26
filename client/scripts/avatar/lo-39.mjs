@@ -92,6 +92,8 @@ export const TOC_LO_39 = {
 };
 export const MA_TOC_LO_39 = Object.keys(TOC_LO_39).map(Number);
 
+// hàng dưới cùng còn thấy của mặt nạ: mặt 40x52 ngắn hơn một hàng
+const cam = (c) => c.my + (c.nua(c.my + 2) > 1 ? 2 : 1);
 const du = (a, b) => ((a % b) + b) % b;
 /** Khuôn mặt 171-174: cùng trường với `MAT_LO_3`. */
 export const MAT_LO_39 = {
@@ -120,8 +122,8 @@ export const MAT_LO_39 = {
       phu(c, -4, c.my + 4, (x, v) => {
         const r = Math.hypot(x - b, v - o);
         if (r < 3.1)
-          return c.cham(x, v, r < 2.2 && x < b && v < o ? WHITE : GOLD, x > b + 1 ? 1 : 0);
-        const mep = v >= c.my + 2 + (du(x, 3) ? 0 : 1);
+          return c.cham(x, v, v === -1 && x < b && x > b - 2 ? WHITE : GOLD, x > b + 1 ? 1 : 0);
+        const mep = v >= cam(c) + (du(x, 3) ? 0 : 1);
         c.cham(x, v, mep ? GOLD : WHITE, mep ? 2 : x > a + 3 ? 1 : 0);
       });
     },
@@ -147,8 +149,8 @@ export const MAT_LO_39 = {
       phu(c, -4, c.my + 4, (x, v) => {
         const i = Math.abs(x - a);
         const to = (i < 0.8 && v >= -4 && v <= -1) || (i < 2 && v >= -3 && v <= -2);
-        const nho = (i > 3 && i < 4 && v === c.my - 1) || (i < 0.8 && v === c.my + 2);
-        const cham = i > 1.9 && i < 3 && v === c.my + 1;
+        const nho = (i > 3 && i < 4 && v === c.my - 1) || (i < 0.8 && v === cam(c));
+        const cham = i > 1.9 && i < 3 && v === cam(c) - 1;
         c.cham(x, v, to || nho ? GOLD : cham ? WHITE : GRIP, to || nho || cham ? 0 : 2);
       });
     },
@@ -231,18 +233,18 @@ export const PHU_KIEN_39 = {
     ve: conBenChan(
       [
         "......kkkkk.....",
-        "....kkmsmsmkk...",
+        "....kksmsmskk...",
         "...kmsmsmsmsmk..",
         "..kmsmsmsmsmmmkk",
         ".kmsmsmsmsmmkmmk",
         "kmsmskknkkknkkk.",
-        "kmskk.knk.knk...",
+        "ksmkk.knk.knk...",
         ".kkk..kkk.kkk...",
       ],
       [
         "................",
         "......kkkkk.....",
-        "....kkmsmsmkk...",
+        "....kksmsmskk...",
         "...kmsmsmsmsmk..",
         "..kmsmsmsmsmmmkk",
         "kkmsmsmsmsmmkmmk",
