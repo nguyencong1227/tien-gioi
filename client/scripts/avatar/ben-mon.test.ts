@@ -69,6 +69,10 @@ describe("phụ kiện một bên không nhảy bên giữa động tác", () =>
       }).length;
       // ngã ở góc chéo sau: người đổ sang phải nên con vật tránh sang trái đúng một lần
       if (n > (anim === "die" && d === "up_right" ? 1 : 0)) loi.push(`${nhan}: đổi bên ${n} lần`);
+      // ngã xong thì con vật ở phía chân, không bị đầu và thân đè lên
+      const cuoi = ks.at(-1)!;
+      const lech = cuoi.dau[0] - cuoi.hong;
+      if (anim === "die" && Math.abs(lech) > 8 && (tam(cuoi) - cuoi.hong) * lech > 0) loi.push(`${nhan}: nằm đè lên món`); // prettier-ignore
       for (const k of ks) if (!d.startsWith("up") && tren(k)) loi.push(`${k.nhan}: che mặt`);
     }
     expect(loi.slice(0, 8)).toEqual([]);
