@@ -913,15 +913,13 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
         // Thám hướng thoát D TRƯỚC khi thả sói => `fleeAngle` cơ sở chỉ về +D (xa sói) và vì +D thông nên bot CHẠY THẲNG thoát — deterministik
         // dù path săn phân kỳ theo scheduling (#2031: ca cũ thả sói ĐÔNG + bắt bot rút TÂY cố định → bot rơi điểm tây chặn thì fleeAngle xoay
         // đông → dx=+81 đỏ oan; nay thả sói về phía đối diện hướng thoát thông nên luôn flee vào khoảng trống).
+        // Bot đang đi qua lối hẹp thì KHÔNG hướng nào thông: chờ nhịp sau, bot đi tiếp sẽ ra chỗ thoáng. Trước đây báo lỗi ngay nên đỏ oan ~1/8 lượt; không bao giờ có chỗ thoáng thì
+        // `injected` vẫn false và ca đỏ ở dưới.
+        const fleeDir = findOpenDirection(w.map, p.x, p.y);
+        if (!fleeDir) return;
         injected = true;
         p.maxHp = FLEE_TEST_MAX_HP;
         p.hp = Math.floor(FLEE_TEST_MAX_HP * 0.65);
-        const fleeDir = findOpenDirection(w.map, p.x, p.y);
-        // KHÔNG có hướng thoát nào thông: KHÔNG âm thầm dựng ca trên địa hình bị chặn (sẽ đỏ oan theo scheduling) — báo sai đúng nguyên nhân.
-        expect(
-          fleeDir,
-          `không có hướng thoát nào thông từ bot (${Math.round(p.x)}, ${Math.round(p.y)}) — ca KHÔNG nên dựng trên địa hình bị chặn; kiểm tra map / patrol points`,
-        ).toBeDefined();
         const fleeDirXy = fleeDir!;
         fleeDirX = fleeDirXy.dx;
         fleeDirY = fleeDirXy.dy;
