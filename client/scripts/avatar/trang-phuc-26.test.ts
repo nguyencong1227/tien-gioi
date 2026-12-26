@@ -183,7 +183,8 @@ describe("y phục 119-122", () => {
         expect(tho.filter((q) => q[1] < yc).length, `${nhan}: thân vẹt`).toBeGreaterThanOrEqual(hep ? 53 : 55); // prettier-ignore
         expect(vg9.filter((q) => q[0] < xm && Math.abs(q[1] - ym) <= 2).length, `${nhan}: mỏ`).toBeGreaterThanOrEqual(nho ? 6 : 6); // prettier-ignore
         expect(vg9.filter((q) => q[0] > xm && q[1] > ym).length, `${nhan}: cánh`).toBeGreaterThanOrEqual(hep ? 9 : 15); // prettier-ignore
-        expect(tho.filter((q) => q[1] > yc && q[0] > x0).length, `${nhan}: đuôi`).toBeGreaterThanOrEqual(nho ? 8 : 10); // prettier-ignore
+        // đuôi vàng để không lẫn với viền gấu đỏ
+        expect(vg9.filter((q) => q[1] > yc && q[0] > x0).length, `${nhan}: đuôi`).toBeGreaterThanOrEqual(nho ? 2 : hep ? 6 : 10); // prettier-ignore
         expect(cua(vet, "WHITE").length, `${nhan}: má trắng`).toBeGreaterThanOrEqual(nho ? 6 : 6); // prettier-ignore
         // 120: cuống sẫm ở trên bên phải, ba quả ngăn bằng kẽ sẫm, thân cong về bên trái phía dưới
         const nc = con(120);

@@ -150,7 +150,9 @@ export function choangLayer(S, J, ma) {
   const kin = !CHOANG_GAME.has(String(ma));
   const khep = (dx, y) => {
     if (cheo && dx <= 0) return 0; // nhìn chéo: vạt sau lưng vốn đã sát người
-    return (cheo ? 3 : 2) * k * Math.max(0, Math.min(1, (y - vai.y) / Math.max(1, hong.y - vai.y)));
+    return (
+      (cheo ? 1.8 : 2) * k * Math.max(0, Math.min(1, (y - vai.y) / Math.max(1, hong.y - vai.y)))
+    );
   };
   for (const [y, lo, hi, t] of rows)
     for (let x = lo; x <= hi; x++) {
