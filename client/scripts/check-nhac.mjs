@@ -217,9 +217,17 @@ async function main() {
 
     // tiếng quái (#3173): dựng một con quái THẬT của cảnh không có trong state, cảnh sẽ coi là vừa gục ở khung kế tiếp
     await evalJs(`(() => {
-      const s = window.__sound, p = s.playBuffer;
+      const c0 = window.__sound.ctx, make = c0.createBufferSource;
       window.__phat = [];
-      s.playBuffer = function (b, v, r) { window.__phat.push({ giay: Math.round(b.duration * 100), v, r: r ?? 1 }); return p.apply(s, arguments); };
+      // đọc trên NGUỒN ÂM THẬT lúc phát, không đọc tham số của hàm gọi
+      c0.createBufferSource = function () {
+        const src = make.apply(c0, arguments), start = src.start;
+        src.start = function () {
+          window.__phat.push({ giay: Math.round(src.buffer.duration * 100), r: Math.round(src.playbackRate.value * 100) / 100 });
+          return start.apply(src, arguments);
+        };
+        return src;
+      };
       window.__quai = (kind, tin, xa = 0) => {
         const c = window.__scene;
         const e = c.makeEntity("mon-" + kind, c.predX + xa, c.predY, false, 1, kind);
@@ -229,8 +237,8 @@ async function main() {
       };
     })()`);
     const phat = () => evalJs("window.__phat.length");
-    /** Lần đầu chỉ tải tệp; lặp tới khi có đủ `n` tiếng trong MỘT lần bơm */
-    const quai = async (kind, tin, n) => {
+    /** Lần đầu chỉ tải tệp (có thể nghe tiếng lùi); lặp tới khi MỘT lần bơm cho ra đúng các tiếng cần có */
+    const quai = async (kind, tin, du) => {
       let got = [];
       await waitUntilTrue(
         async () => {
@@ -242,21 +250,23 @@ async function main() {
             30,
           );
           got = JSON.parse(await evalJs("JSON.stringify(window.__phat)"));
-          return got.length >= n;
+          return du(got);
         },
         15000,
         200,
       );
       return got;
     };
-    const lang = await quai("lang", "mslash", 2);
+    const laLang = (g) => g.length === 2 && g.every((x) => x.r === 1.08) && g[0].giay !== g[1].giay;
+    const lang = await quai("lang", "mslash", laLang);
     check(
-      lang.length === 2 && lang.every((x) => x.r === 1.08) && lang[0].giay !== lang[1].giay,
+      laLang(lang),
       `sói cắn rồi gục: hai tiếng khác nhau, đúng cao độ của loài (${JSON.stringify(lang)})`,
     );
-    const vuong = await quai("lang_vuong", "bossPhase", 3);
+    const laGam = (g) => g.some((x) => x.r === 0.78 && x.giay > 200);
+    const vuong = await quai("lang_vuong", "bossPhase", laGam);
     check(
-      vuong.some((x) => x.r === 0.78 && x.giay > 200),
+      laGam(vuong),
       `Lang Vương sang giai đoạn mới: tiếng gầm dài, trầm (${JSON.stringify(vuong)})`,
     );
     await evalJs("window.__phat.length = 0");
