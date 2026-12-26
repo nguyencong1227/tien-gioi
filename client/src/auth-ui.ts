@@ -288,7 +288,13 @@ function initGenderPicks(): void {
       },
     );
   }
-  // Ảnh xem trước (nit A ở #1786): tải nền, lỗi / thiếu gói thì ô giữ chữ Nam / Nữ (hàm không ném lỗi)
+}
+
+/**
+ * Điền ảnh xem trước Nam / Nữ (nit A ở #1786): lỗi / thiếu gói thì ô giữ chữ Nam / Nữ (hàm không ném lỗi). `main.ts` gọi SAU khi gói trò chơi về: ảnh lấy từ `atlas.png` và gói thân nữ
+ * (~230 KB), tải cùng lúc thì giành băng thông với Phaser + cảnh thế giới và làm chậm lúc vào game ở mạng yếu (#3165).
+ */
+export function loadGenderPreviews(): void {
   void fillGenderPreviews(
     [...document.querySelectorAll<HTMLElement>(".gender-preview")],
     xianxiaMaleEnabled(location.search),

@@ -146,7 +146,7 @@ export const MAT_LO_18 = {
     moi: [[0, 0, 3], [1, 0, 2]], // prettier-ignore
     // hai mắt rực sáng, ngọn lửa liếm lên chếch ra ngoài
     them(c) {
-      const h = ["...r", "..r.", "..rr", ".rGr", ".kkk", ".gwg"];
+      const h = ["...r.", "..r.r", "..rrr", ".rGr.", ".kkk", ".gwg"];
       if (c.day > 1) h.push(".GgG");
       thayMat(c, h, -4, { r: [LIP, 1], g: [GOLD, 0], G: [GOLD, 1], w: [WHITE, 0], k: [GRIP, 3] });
     },

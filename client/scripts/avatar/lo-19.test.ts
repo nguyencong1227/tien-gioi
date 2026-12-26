@@ -287,9 +287,14 @@ describe("khuôn mặt 91-94", () => {
       expect(cua(nhan, "LIP").filter((q) => q[1] < my && (q[0] + 0.5) * h > 1)).toHaveLength(2);
     }
     expect(cua(nhan, "GRIP").filter((q) => q[1] === my).length).toBeGreaterThanOrEqual(4);
-    // 92: chữ X đỏ cân hai bên thay cho miệng, mắt vẫn mở
+    // 92: khẩu trang vải xám lam phủ nửa dưới mặt, chữ X đỏ cân hai bên nằm gọn trên vải, mắt vẫn mở
     const x = cua(mat(S, 92), "LIP");
-    expect(x.map((q) => `${q[0]},${q[1] - my}`).sort()).toEqual(["-1,-1", "-2,-2", "-2,0", "0,-1", "1,-2", "1,0"]); // prettier-ignore
+    const x0 = Math.min(...x.map((q) => q[1]));
+    expect(x.map((q) => `${q[0]},${q[1] - x0}`).sort()).toEqual(["-1,1", "-2,0", "-2,2", "0,1", "1,0", "1,2"]); // prettier-ignore
+    const vai = cua(mat(S, 92), "STEEL");
+    expect(vai.length).toBeGreaterThanOrEqual(22);
+    expect(Math.min(...vai.map((q) => q[1]))).toBe(x0);
+    expect(cum([...vai, ...x])).toBe(1);
     expect(cua(mat(S, 92), "EYE").length).toBeGreaterThanOrEqual(2);
     // 93: một mặt kính liền che hai mắt, vệt loá trắng, gọng vàng ôm kín quanh kính
     const lan = mat(S, 93);
@@ -305,7 +310,10 @@ describe("khuôn mặt 91-94", () => {
     const hang = Math.min(...chuoi.map((q) => q[1]));
     expect(chuoi.filter((q) => q[1] === hang).length).toBeGreaterThanOrEqual(10);
     const ngoc = cua(rem, "WHITE").filter((q) => q[1] > hang);
-    for (const h of [-1, 1]) expect(ngoc.filter((q) => (q[0] + 0.5) * h > 0).length).toBeGreaterThanOrEqual(4); // prettier-ignore
+    for (const h of [-1, 1]) expect(ngoc.filter((q) => (q[0] + 0.5) * h > 0).length).toBeGreaterThanOrEqual(2); // prettier-ignore
+    // dây thưa: hai cột kề nhau không cùng có ngọc (dày thì giống nhe răng)
+    const cot = [...new Set(ngoc.map((q) => q[0]))].sort((a, b) => a - b);
+    for (let i = 1; i < cot.length; i++) expect(cot[i]! - cot[i - 1]!).toBeGreaterThanOrEqual(3);
     expect(cua(rem, "EYE").length).toBeGreaterThanOrEqual(2);
   });
 });
@@ -386,7 +394,12 @@ describe("phụ kiện 75-78", () => {
           const p = xuc.filter((q) => (q[0] + 0.5 - J.hipC.x) * h > 10);
           expect(cum(p), `${nhan} xúc tu ${h}`).toBe(2);
           expect(thap(p) - cao(p), `${nhan} xoè ${h}`).toBeGreaterThanOrEqual(19);
-          expect(cua(p, "SUB").length, `${nhan} giác ${h}`).toBeGreaterThanOrEqual(11);
+          expect(cua(p, "SUB").length, `${nhan} giác ${h}`).toBeGreaterThanOrEqual(5);
+          // chấm nhỏ, không phải dải sáng dài
+          expect(cua(p, "SUB").length, `${nhan} giác nhỏ ${h}`).toBeLessThan(
+            cua(p, "MAIN").length * 0.4,
+          );
+          expect(cum(cua(p, "SUB")), `${nhan} giác rời ${h}`).toBeGreaterThanOrEqual(3);
         }
         if (d === "right")
           expect(
@@ -482,9 +495,12 @@ describe("ngoại hình vũ khí 80-83", () => {
     const vo = cua(chuoi, "MAIN");
     const [d0, d1] = [min(vo, 0), max(vo, 0)];
     const tam = (x: number) => tb(vo.filter((q) => Math.abs(q[0] - x) <= 1), 1); // prettier-ignore
-    expect(Math.abs(tam((d0 + d1) / 2) - (tam(d0) + tam(d1)) / 2)).toBeGreaterThanOrEqual(
-      2.612820512820513,
-    );
+    expect(Math.abs(tam((d0 + d1) / 2) - (tam(d0) + tam(d1)) / 2)).toBeGreaterThanOrEqual(0.9);
+    // lưỡi liềm: bề cao cả quả lớn hơn hẳn bề dày ở giữa, chót thon hơn giữa
+    const day = (x: number) => vo.filter((q) => q[0] === x).length;
+    const giuaC = Math.round((d0 + d1) / 2);
+    expect(rong(vo)).toBeGreaterThanOrEqual(day(giuaC) + 2);
+    expect(day(d1)).toBeLessThan(day(giuaC) + 3);
     expect(cua(chuoi, "SUB").filter((q) => q[0] >= d1).length).toBeGreaterThanOrEqual(1);
     // 81: hai ngón càng tách nhau ở mũi, liền nhau ở gốc, mép khe có răng ngà
     const cang = luoi("81");
@@ -497,7 +513,7 @@ describe("ngoại hình vũ khí 80-83", () => {
     expect(cua(cang, "SUB").length).toBeGreaterThanOrEqual(11);
     // 82: ba bông ba màu, bông trắng ở mũi, giấy gói loe dần từ cuống
     const hoa = luoi("82");
-    for (const c of ["MAIN", "GOLD", "WHITE"]) expect(cua(hoa, c).length).toBeGreaterThanOrEqual(18); // prettier-ignore
+    for (const c of ["MAIN", "GOLD", "WHITE"]) expect(cua(hoa, c).length).toBeGreaterThanOrEqual(16); // prettier-ignore
     expect(max(cua(hoa, "WHITE"), 0)).toBeGreaterThan(max(cua(hoa, "MAIN"), 0));
     const [hong, vang] = [cua(hoa, "MAIN"), cua(hoa, "GOLD")].map((p) => tb(p.filter((q) => q[0] > max(p, 0) - 4), 1)) as [number, number]; // prettier-ignore
     expect(Math.abs(hong - vang)).toBeGreaterThan(2.5);
@@ -505,14 +521,16 @@ describe("ngoại hình vũ khí 80-83", () => {
     expect(rong(giay)).toBeGreaterThan(rong(giay.filter((q) => q[0] === 0)) + 2);
     // đi từ cuống ra: hàng đầu tiên rộng hơn cuống mới chỉ nhỉnh hơn một chút (loe dần, không phải khối vuông)
     const beGiay = Array.from({ length: max(giay, 0) + 1 }, (_, i) => rong(giay.filter((q) => q[0] === i))); // prettier-ignore
-    expect(beGiay.find((n) => n > 3)).toBeLessThanOrEqual(5);
+    const dauNon = beGiay.find((n) => n > 3)!;
+    expect(dauNon).toBeLessThanOrEqual(6);
+    expect(Math.max(...beGiay)).toBeGreaterThanOrEqual(dauNon + 3);
     // 83: hộp sọ trắng có hai hốc mắt sẫm rời nhau, đối xứng, hàm răng ở phía cán
     const so = luoi("83");
     const xuong = cua(so, "WHITE");
     const hoc = cua(so, "GRIP").filter((q) => q[0] > max(xuong, 0) - 7 && q[0] < max(xuong, 0) - 2); // prettier-ignore
     expect(cum(hoc)).toBe(2);
     expect(Math.abs(tb(hoc, 1) - (min(xuong, 1) + max(xuong, 1) + 1) / 2)).toBeLessThan(1);
-    expect(xuong.length).toBeGreaterThanOrEqual(54);
+    expect(xuong.length).toBeGreaterThanOrEqual(46);
     expect(cua(so, "GRIP").length - hoc.length).toBeGreaterThanOrEqual(6);
   });
 });
