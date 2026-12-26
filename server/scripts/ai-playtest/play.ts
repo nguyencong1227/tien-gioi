@@ -33,6 +33,7 @@ import {
   type SeedPlayer,
 } from "./server-spawn";
 import { chapterRoute } from "./chuong-map";
+import { diemKeTiep } from "./duong-di";
 import { selectSteps, splitList } from "./select";
 import { scaleTimeout, slowFrameMs, slowFrameSource } from "./slow-frame";
 import {
@@ -575,7 +576,7 @@ function npcStand(npc: NpcDef, offset = 20): { x: number; y: number } {
 }
 
 /**
- * Đi bộ (WASD thật) từ vị trí hiện tại tới gần điểm `target` (cách < `nearPx`), hoặc tới khi `until()` đúng (nếu có). Ném nếu hết thời gian
+ * Đi bộ (WASD thật, vòng qua nhà / cây chắn đường: `diemKeTiep`) từ vị trí hiện tại tới gần điểm `target` (cách < `nearPx`), hoặc tới khi `until()` đúng (nếu có). Ném nếu hết thời gian
  * (không tới nơi) — bước đỏ kèm lý do, không im lặng bỏ qua. NHẢ MỌI phím trước khi trả / khi lỗi. Dùng chung cho đi tới NPC / cổng / trạm.
  */
 async function walkToPoint(
@@ -592,6 +593,7 @@ async function walkToPoint(
     for (const k of held) await tab.up(k);
     held = [];
   };
+  const map = getMap(String(await tab.ev(`window.__scene?.map?.def?.id ?? ""`)));
   try {
     let arrived = false;
     while (Date.now() < deadline) {
@@ -602,7 +604,8 @@ async function walkToPoint(
         arrived = true;
         break;
       }
-      const want = walkKeysToward(dx, dy);
+      const next = map ? diemKeTiep(map, pos, target) : target;
+      const want = walkKeysToward(next.x - pos.x, next.y - pos.y);
       // chỉ bấm / nhả các phím THAY ĐỔI (giữ ổn định, tránh gõ lặp làm lệch hướng)
       for (const k of held) if (!want.some((w) => w.code === k.code)) await tab.up(k);
       for (const k of want) if (!held.some((x) => x.code === k.code)) await tab.down(k);
