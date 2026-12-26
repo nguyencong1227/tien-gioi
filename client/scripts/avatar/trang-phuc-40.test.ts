@@ -283,13 +283,13 @@ describe("y phục 175-178", () => {
         ) as [Diem[], Diem[], Diem[], Diem[]];
         const yH = cao(longT);
         expect(
-          [0, 1, 2].map((i) => trong(longT, yH + i, w5).filter((x) => Math.abs(x) < 2).length),
+          [0, 1, 2, 3].map((i) => trong(longT, yH + i, w5).filter((x) => Math.abs(x) < 2).length),
           `${nhan}: hai tai rời`,
-        ).toEqual([0, 0, 0]);
+        ).toEqual([0, 0, 0, 0]);
         expect(
-          [1, 2].map((i) => trong(hongT, yH + i, w5)),
+          [1, 2, 3].map((i) => trong(hongT, yH + i, w5)),
           `${nhan}: lòng tai`,
-        ).toEqual(Array(2).fill([-3, 3]));
+        ).toEqual(Array(3).fill([-3, 3]));
         expect(
           [5, 6].map((i) => trong(samT, yH + i, w5)),
           `${nhan}: mắt thỏ`,
@@ -305,7 +305,7 @@ describe("y phục 175-178", () => {
         expect(trong(samT, yH + 11, w5), `${nhan}: nút nơ`).toEqual([0]);
         expect(cao(noT), `${nhan}: nơ dưới cằm`).toBe(yH + 10);
         expect(noT.length, `${nhan}: nơ thỏ`).toBeGreaterThanOrEqual(12);
-        expect(longT.length, `${nhan}: lông thỏ`).toBeGreaterThanOrEqual(hep ? 58 : 68);
+        expect(longT.length, `${nhan}: lông thỏ`).toBeGreaterThanOrEqual(hep ? 53 : 61);
         // 178: đầu vịt ở bên trái có mắt sẫm, mỏ màu phụ chìa ra, cánh trắng trên mình vàng, sóng trắng bên dưới
         const [vit, moV, matV, nuocV] = ["GOLD", "SUB", "GRIP", "WHITE"].map((r) => vt(178, r)) as [
           Diem[],
