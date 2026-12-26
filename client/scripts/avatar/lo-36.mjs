@@ -61,8 +61,8 @@ const DAU_CHUOT = [
   "...ssksssssksS...",
   "...sssswwwsssS...",
   "....ssswkwssS....",
-  "...hhsswwwsShh...",
-  "..hhhhhhhhhhhhh..",
+  "..hhhsswwwsShhh..",
+  ".hhhhhhhhhhhhhhh.",
 ];
 // nhìn sau lưng: hai tai tròn và gáy trơn
 const DAU_CHUOT_SAU = [
@@ -76,8 +76,8 @@ const DAU_CHUOT_SAU = [
   "...ssssssssssS...",
   "...sssssssssSS...",
   "....ssssssSSS....",
-  "...hhsssssSShh...",
-  "..hhhhhhhhhhhhh..",
+  "..hhhsssssSShhh..",
+  ".hhhhhhhhhhhhhhh.",
 ];
 export const TOC_LO_36 = {
   // hộp bắp rang: hộp sọc màu dây xen trắng, bắp nở trắng vàng trào lên
