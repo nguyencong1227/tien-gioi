@@ -132,6 +132,10 @@ export const CHEO_MU = {
   103: { p: { 53: "co" }, nho: (x, y, r, { sau }) => (sau ? "giu" : 0.35) },
   104: { nho: (x, y, r, { sau }) => (sau ? -0.2 : 0.2) },
   105: { p: { 50: 0.15 }, nho: (x, y, r, { sau }) => (sau ? "giu" : 0.3) },
+  // cửa lều dời theo mặt; cờ cắm trên chóp chỉ nhích một điểm về phía quay
+  106: { p: { 53: 0.3 }, nho: (x, y, r, { sau }) => (sau ? -0.14 : 0.14) },
+  107: { nho: (x, y, r, { sau }) => (sau ? -0.3 : 0.35) },
+  108: { nho: (x, y, r, { sau }) => (sau ? -0.14 : 0.14) },
 };
 
 /** Lớp ghi riêng từng bộ phận, để phần bị che vẫn còn nguyên khi dời. */

@@ -13,6 +13,13 @@ const TAY = {
 };
 const AO = { collar: "cheo", belt: true, chua_mep: true, hem: true, cuff: true, ...TAY };
 
+/** Lồng đứng yên, riêng con chim (tám cột trong lồng, vẽ mỏ quay trái) lật theo hướng đi (N góp ý ở #3267). */
+const longChim = (hinh, cach) => {
+  const lat = hinh.map((r) => r.slice(0, 2) + [...r.slice(2, 10)].reverse().join("") + r.slice(10));
+  const [trai, phai] = [hinhVat(hinh, cach), hinhVat(lat, cach)];
+  return (L, S, J, o) => ((J.cheo ?? J.dir).endsWith("right") ? phai : trai)(L, S, J, o);
+};
+
 export const OUTFITS_TP33 = {
   // voi con nhìn thẳng: hai tai rộng lòng sẫm, vòi cuộn, đôi ngà trắng
   147: {
@@ -70,7 +77,7 @@ export const OUTFITS_TP33 = {
     id: "outfit_long_chim",
     cho: "nu",
     ...AO,
-    ve: hinhVat(
+    ve: longChim(
       [
         "......g......",
         ".....g.G.....",
@@ -146,20 +153,25 @@ export const MU_TP33 = {
     cho: "nam",
     ve({ R, cx, sau, Y, khoi, nho }) {
       for (const s of [-1, 1])
-        khoi(-2.46, -2, () => 1.4, SUB, 53, 4, { lech: (t) => s * (2.6 - 2 * t) });
+        khoi(-2.5, -1.9, () => 1.9, SUB, 53, 4, { lech: (t) => s * (3 - 2 * t) });
       khoi(
         -2.16,
         -0.74,
-        (t) => R * (0.14 + 1.08 * Math.sin(Math.PI * Math.min(0.62, t * 0.8 + 0.02))),
+        (t) =>
+          R *
+          (t < 0.2
+            ? 0.24
+            : 0.24 + 0.98 * Math.sin(Math.PI * Math.min(0.62, (t - 0.2) * 0.95 + 0.06))),
         MAIN,
         50,
         5,
         {
-          sac: (u) => (Math.abs(Math.abs(u) - 0.5) < 0.08 ? 3 : u > 0.5 ? 2 : u < -0.5 ? 0 : 1),
+          // gân nhạt hơn viền một bậc: cùng sắc viền thì củ bị chia ba như măng cụt (M góp ý ở #3267)
+          sac: (u) => (Math.abs(Math.abs(u) - 0.3) < 0.1 ? 2 : u > 0.62 ? 2 : u < -0.55 ? 0 : 1),
         },
       );
       const x = Math.round(cx + (sau ? 0.7 : -0.8) * R);
-      for (const j of [0, 1]) nho.push([x, Y(-1.4) + j, WHITE, 0]);
+      for (const j of [0, 1]) nho.push([x, Y(-1.3) + j, WHITE, 0]);
     },
   },
   // mây cười: ba cụm mây phồng, mắt nhắm cười, má màu phụ, sao vàng trên chóp
