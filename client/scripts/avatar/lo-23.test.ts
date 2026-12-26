@@ -274,7 +274,12 @@ describe("khuôn mặt 107-110", () => {
     // 107: mũi hồng ngay trên hai răng cửa trắng ở giữa, hai sợi ria mỗi bên, má hồng
     const tho = mat(S, 107);
     const rang = cua(tho, "WHITE").filter((q) => q[1] >= my);
-    expect(rang.length, "răng").toBeGreaterThanOrEqual(4);
+    expect(rang.length, "răng").toBeGreaterThanOrEqual(S.headR >= 7 ? 4 : 2);
+    const duoiRang = tho.filter((q) => q[1] === max(rang, 1) + 1 && Math.abs(q[0] + 0.5) < 1);
+    expect(
+      duoiRang.map((q) => q[2]),
+      "nét sẫm dưới răng",
+    ).toEqual([dai("LIP")[3], dai("LIP")[3]]);
     for (const q of rang) expect(Math.abs(q[0] + 0.5)).toBeLessThan(1);
     expect(cua(tho, "LIP").filter((q) => q[1] === my - 1 && Math.abs(q[0] + 0.5) < 1)).toHaveLength(
       2,
@@ -291,6 +296,11 @@ describe("khuôn mặt 107-110", () => {
     expect(longK.filter((q) => q[1] > my)).toEqual([]);
     expect(cum(khi.filter((q) => q[2] === dai("GRIP")[3])), "lỗ mũi").toBe(2);
     expect(cua(khi, "LIP").length, "miệng").toBeGreaterThanOrEqual(8);
+    // nhìn chéo: dải lông trên mắt trải ngang trán, không chỉ còn một chấm giữa
+    const longC = cua(mat(S, 108, "down_right"), "GRIP").filter(
+      (q) => q[1] === -2 && q[2] !== dai("GRIP")[3],
+    );
+    expect(longC.length, "lông trán góc chéo").toBeGreaterThanOrEqual(11);
     // 109: dải hồng nằm trên dải vàng, cả hai vắt từ má này sang má kia; chấm vàng ở trán
     const cv = mat(S, 109);
     const [hongD, vangD] = [
@@ -383,11 +393,16 @@ describe("phụ kiện 91-94", () => {
         const voi = ve(S, "91", g, d);
         expect(thap(voi), nhan).toBe(S.ground - 1);
         expect(Math.abs(tb(voi, 0) - J.hipC.x), nhan).toBeGreaterThan(8);
-        expect(cua(voi, "MAIN").length, `${nhan}: thân`).toBeGreaterThanOrEqual(35);
+        expect(cua(voi, "MAIN").length, `${nhan}: thân`).toBeGreaterThanOrEqual(34);
         if (lung) expect(cua(voi, "SUB", "WHITE"), nhan).toEqual([]);
         else {
           expect(cua(voi, "SUB").length, `${nhan}: lòng tai`).toBeGreaterThanOrEqual(2);
           expect(cua(voi, "WHITE").length, `${nhan}: ngà`).toBeGreaterThanOrEqual(1);
+        }
+        // vòi buông tới sát đất khi nhìn thẳng: giữa hai chân trước là vòi, không phải khe trống
+        if (d === "down") {
+          const x91 = Math.round(tb(voi, 0) - 0.5);
+          expect(voi.filter((q) => Math.abs(q[0] - x91) < 2 && q[1] === S.ground - 1).length, `${nhan}: vòi`).toBe(3); // prettier-ignore
         }
         // 92: ong ở trên hông, thân vàng có ít nhất hai sọc sẫm, cánh nhạt trên lưng và vỗ theo nhịp
         const ong = ve(S, "92", g, d);

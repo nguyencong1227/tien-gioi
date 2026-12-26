@@ -86,13 +86,13 @@ export const MAT_LO_22 = {
     duoi: null,
     mo: 1,
     moi: [],
-    // con cá đỏ đuôi vàng ngậm ngang miệng, đầu bên phải, đuôi xoè bên trái
+    // con cá bạc đuôi vàng ngậm ngang miệng, đầu bên phải, đuôi xoè bên trái
     them(c) {
       const a = Math.min(...c.giua);
       // cỡ nhỏ mặt hẹp nên cá ngắn hơn một điểm, không thì đuôi lọt ra ngoài má
       const CA =
-        c.day > 1 ? ["d..sss.", "ddsssks", "d..sss.", "....d.."] : ["d.sss.", "ddssks", "d.sss."];
-      const B = { s: [LIP, 1], d: [GOLD, 0], k: [WHITE, 0] };
+        c.day > 1 ? ["d..sss.", "ddsssks", "d..SSS.", "...ll.."] : ["d.sss.", "ddssks", "d.SSS."];
+      const B = { s: [WHITE, 0], S: [WHITE, 2], d: [GOLD, 0], k: [GRIP, 3], l: [LIP, 2] };
       CA.forEach((h, j) =>
         [...h].forEach((q, i) => {
           if (q !== ".")
