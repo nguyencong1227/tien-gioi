@@ -140,7 +140,13 @@ function mkMap(
   });
   return {
     tiles,
-    def: { id: "synthetic", w, h, seed: o.seed ?? 7 } as unknown as SceneryMap["def"],
+    def: {
+      id: "synthetic",
+      w,
+      h,
+      seed: o.seed ?? 7,
+      town: { cx: 0, cy: 0, r: 0 }, // vẽ theo `townPx`; ở đây chỉ để biết trấn không có vùng riêng
+    } as unknown as SceneryMap["def"],
     portals: (o.portals ?? []).map(
       (p, i) =>
         ({ id: `p${i}`, name: "c", ...p, toMap: "x", toX: 0, toY: 0 }) as unknown as PortalDef,
