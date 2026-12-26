@@ -145,10 +145,11 @@ export const MAT_LO_28 = {
       for (let v = -4; v <= c.my + 4; v++)
         for (let x = a - 9; x <= a + 10; x++) {
           if (Math.abs(x + 0.5 - c.ox) > c.nua(v)) continue;
-          if (v >= 0 && v <= c.day - 1 && c.trong.some(([t, s]) => (x - t) * s >= 0 && (x - t) * s <= 2)) continue; // prettier-ignore
+          if (v >= 0 && v <= c.day && c.trong.some(([t, s]) => (x - t) * s >= 0 && (x - t) * s <= 2)) continue; // prettier-ignore
           c.cham(x, v, GOLD, (x - a + 12) % 4 === 0 ? 1 : 0);
         }
-      for (const x of [a, b]) c.cham(x, c.day, GRIP, 3);
+      // cỡ nhỏ nhìn ngang mũi trùng cột mắt thì bỏ mũi, giữ mắt
+      for (const x of [a, b]) if (!c.trong.some(([t]) => t === x)) c.cham(x, c.day, GRIP, 3);
       const n = c.ngang ? 0 : c.cheo ? 2 : 3;
       for (let x = a - 3; x <= b + n; x++) c.cham(x, c.my + ((x - a + 8) % 2), GRIP, 3);
       for (let x = a - 2; x <= b + Math.max(0, n - 1); x++) c.cham(x, c.my + 1, GRIP, 3);
@@ -340,7 +341,7 @@ export const KIEM_LO_28 = {
       const u = t / dai;
       if (t < 0 || u > 1) return null;
       const d = u < 0.34 ? 0 : u < 0.66 ? 1 : 2;
-      const w = [1.5, 2.4, 3.4][d];
+      const w = [1.2, 2.6, 3.6][d];
       const khoen = [0.34, 0.66].some((m) => u >= m && t - m * dai < 1.3) || u < 0.07;
       if (Math.abs(s) > w + (khoen ? 0.5 : 0)) return null;
       if (khoen) return [GOLD, s < 0 ? 0 : 1];
