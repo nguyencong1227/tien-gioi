@@ -423,6 +423,26 @@ async function main() {
     );
     check(nhat.length === 0, `nhặt đan khi lò đóng: không phải tiếng nghề (${nhat.length})`);
 
+    // bước chân (#3243): chạy đúng `fixedStep` của cảnh trong MỘT lượt, 30 nhịp mỗi ca; xoá mốc chống dồn vì đồng hồ âm thanh đứng yên trong lượt
+    const buoc = await evalJs(`(() => {
+      const s = window.__scene, m = s.map, a = window.__sound, { moveDir, predX, predY } = s;
+      const di = (chan, tat, dx = 1) => {
+        s.moveDir = () => ({ dx, dy: 0 });
+        m.moveWithCollision = (x, y, vx, vy) => (chan ? { x, y } : { x: x + vx, y: y + vy });
+        m.tileAt = () => 0;
+        a.muted = tat;
+        window.__phat.length = 0;
+        for (let i = 0; i < 30; i++) { a.lastSfxAt = {}; a.voices.ends = []; s.fixedStep(); }
+        return window.__phat.length;
+      };
+      try { return [di(false, false), di(true, false), di(false, true, -1), di(false, false, 0)].join(); }
+      finally { delete m.moveWithCollision; delete m.tileAt; a.muted = false; Object.assign(s, { moveDir, predX, predY, moving: false }); delete s.moveDir; }
+    })()`);
+    check(
+      /^[3-6],0,0,0$/.test(buoc),
+      `bước chân: đi thì có, bị chặn / tắt tiếng / đứng yên thì im (${buoc})`,
+    );
+
     // đột phá hỏng: của mình nghe đủ to, của người khác ở xa hơn thì nhỏ hơn
     await until("window.__sound.world.get('lo_no')", "có tiếng đột phá hỏng");
     const hong = (by, xa) =>

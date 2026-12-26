@@ -1,7 +1,7 @@
 // Hệ thống âm thanh (mục 111): nhạc nền + lớp môi trường dạng tệp theo bản đồ / tình huống (`am-thanh/`), tiếng dạng tệp, và tiếng tổng hợp bằng Web Audio.
 // Tệp tải dần sau khi vào game, thiếu tệp thì lùi về bản tổng hợp. Tuân thủ chính sách autoplay của trình duyệt và lưu trạng thái tắt tiếng vào localStorage.
 
-import type { SkillDef } from "@tien-gioi/shared";
+import type { SkillDef, T } from "@tien-gioi/shared";
 import {
   Catalog,
   loadCatalog,
@@ -12,6 +12,7 @@ import {
 import { COMBAT_HOLD_MS, isCombat, pickMusic, type AudioScene } from "./am-thanh/chon-nhac";
 import { LoopPlayer, type LoopEnv } from "./am-thanh/loop-player";
 import { VoiceCap } from "./am-thanh/chong-don";
+import { stepSfx } from "./am-thanh/buoc-chan";
 import { CastVoices, loadCastLib } from "./am-thanh/tieng-chieu";
 import { WorldSounds, loadWorldData, type MonEvent } from "./am-thanh/tieng-quai";
 import {
@@ -612,7 +613,9 @@ class SoundEngine {
     const now = ctx.currentTime;
     const last = this.lastSfxAt[kind];
     if (last !== undefined && now - last < SFX_MIN_GAP_S) return;
-    if (!this.voices.take(now, SFX_MAX_S, kind === "cast-other" || kind === "bolt")) return;
+    const step = kind === "step";
+    const minor = step || kind === "cast-other" || kind === "bolt";
+    if (!this.voices.take(now, step ? 0.2 : SFX_MAX_S, minor)) return;
     this.lastSfxAt[kind] = now;
     const vol = Math.max(0, Math.min(1, volume));
     for (const q of r.partials) {
@@ -694,6 +697,12 @@ class SoundEngine {
   prepareCasts(defs: ReadonlyArray<Pick<SkillDef, "id" | "reqRealm">>) {
     if (this.muted || this.sfxVolume <= 0 || !this.ctx) return;
     for (const d of defs) this.castVoices.want(d.id, d.reqRealm);
+  }
+
+  /** Một bước chân của mình trên ô `tile` */
+  step(tile: T, left: boolean) {
+    const r = this.sfxVolume > 0 && stepSfx(tile, left);
+    if (r) this.playSfx(r, "step", 1);
   }
 
   /** Tiếng đạn tầm xa của quái bắn ra (`boltSfx`, hệ của đạn nếu có). */
