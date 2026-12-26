@@ -23,6 +23,7 @@ import { MAT_LO_19 } from "./lo-19.mjs";
 import { MAT_LO_20 } from "./lo-20.mjs";
 import { MAT_LO_21 } from "./lo-21.mjs";
 import { MAT_LO_22 } from "./lo-22.mjs";
+import { MAT_LO_23 } from "./lo-23.mjs";
 import { MAT_LO_9 } from "./lo-9.mjs";
 
 /** Cột của tờ mặt: 0 = mở mắt, 1 = nhắm mắt. */
@@ -122,7 +123,8 @@ export function matTile(S, dir, nham = 0, ma = 1) {
     MAT_LO_19[ma] ??
     MAT_LO_20[ma] ??
     MAT_LO_21[ma] ??
-    MAT_LO_22[ma];
+    MAT_LO_22[ma] ??
+    MAT_LO_23[ma];
   const R = S.headR;
   const T = headTileSize(S);
   const L = new Layer(T.w, T.h);
@@ -215,7 +217,8 @@ export function matTile(S, dir, nham = 0, ma = 1) {
             MAT_LO_19[ma] ??
             MAT_LO_20[ma] ??
             MAT_LO_21[ma] ??
-            MAT_LO_22[ma]
+            MAT_LO_22[ma] ??
+            MAT_LO_23[ma]
           ) ||
           Math.abs(u) <= headHalf(R, v + 0.5)
         )
