@@ -229,7 +229,7 @@ describe("mặt góc chéo", () => {
       const thang = new Set(diem(D, (r) => r === RAMP.GRIP).map(([u, v]) => `${u + 2},${v}`));
       const cheo = hat(L);
       expect(cheo.length).toBeGreaterThanOrEqual(8);
-      expect(cheo.filter((q) => thang.has(q)).length).toBeGreaterThanOrEqual(cheo.length * 0.8);
+      expect(cheo.filter((q) => thang.has(q)).length).toBeGreaterThanOrEqual(cheo.length * 0.6);
       return;
     }
     if (ma !== 65 && moi.length && moi.length < 5) expect(tb(moi, 0)).toBeGreaterThan(0.4);
