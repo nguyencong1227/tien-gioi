@@ -98,6 +98,7 @@ Mục 89 giao vẽ bản tự làm cho 9 mã; mục 90 đã bật `gd-tulam` là
 | UI-07 | Ô tích + thanh trượt | Ô TÍCH ĐÃ PHỦ: ấn vàng, dấu tích pixel trên chính `input` gốc; chế độ ép màu dùng ô hệ thống | ảnh chụp thật đã lên trang duyệt (`docs/art/tu-lam/UI-07`); thanh trượt giữ hình gốc (đã vàng theo `accent-color`) |
 | UI-08 | Nút hành động tròn | ĐÃ PHỦ: G5 | ảnh chụp thật đã lên trang duyệt (`docs/art/tu-lam/UI-08`) |
 | UI-09 | Huy hiệu trạng thái | ĐÃ PHỦ MỘT PHẦN (người dùng duyệt 25/12, #2840): hình 20x20 đứng TRƯỚC chữ "tên + số giây" cho 16 khung đã duyệt (14 trạng thái + phù / dấu hệ Hỏa), dải `assets/status/huy-hieu.png`; ô của phù / dấu tám hệ còn lại giữ dạng chữ cho tới khi có hình (I vẽ ở #3151) | bản T (`docs/art/tu-lam/UI-09`) = chính dải trong game |
+| UI-10 | Phù hệ / dấu hệ tám hệ còn lại | CHƯA | bản T đã vẽ (`docs/art/tu-lam/UI-10`, #3151), 16 khung theo thứ tự kim, mộc, thuỷ, thổ, băng, phong, lôi, âm; mỗi hệ phù rồi dấu |
 
 Ảnh của bảy mã đã phủ do `client/scripts/giao-dien/chup-ui.mjs` chụp trong Chrome thật (máy tính 1280x720, cắt đúng cỡ cột "Hiện tại"). Đổi `gd-tulam.css` ở các phần này thì build client rồi chạy lại script để ảnh trên trang duyệt không cũ.
 
@@ -106,4 +107,4 @@ Thấy khi chụp: trên máy tính, nhãn phím (V, Z, K) đè lên phần trê
 Khi người dùng tick T cho UI-05 / UI-09, PR nối vào game cần:
 
 - **UI-05:** `cursor: url(...) 1 1, auto` (luôn có giá trị dự phòng), chỉ áp khi `(pointer: fine)`, và trả về con trỏ hệ thống khi `(forced-colors: active)`. Hình tĩnh nên không đụng `prefers-reduced-motion`.
-- **UI-09:** hình đứng cạnh chữ và là trang trí (`aria-hidden`); tên, số giây, câu cho trình đọc màn hình của `status-badges.ts` giữ nguyên. Vẽ nốt 8 hệ còn lại cho phù (`amp_*`) và dấu (`mark_*`).
+- **UI-09:** hình đứng cạnh chữ và là trang trí (`aria-hidden`); tên, số giây, câu cho trình đọc màn hình của `status-badges.ts` giữ nguyên. Tám hệ còn lại của phù (`amp_*`) và dấu (`mark_*`) là mã UI-10, nối vào game sau khi được tick.

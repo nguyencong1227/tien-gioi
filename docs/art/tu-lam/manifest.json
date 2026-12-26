@@ -18365,6 +18365,21 @@
         }
       ]
     },
+    "UI-10": {
+      "doi_tuong": "Huy hiệu phù hệ / dấu hệ (tám hệ còn thiếu của UI-09)",
+      "nhom": "UI",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "UI-10/T.png",
+          "chu_thich": "cùng khuôn mẫu Hỏa đã duyệt; mỗi hệ một cặp phù + dấu: kim kiếm, mộc lá, thuỷ hai giọt nước, thổ núi, băng tuyết, phong gió, lôi sét, âm trăng khuyết",
+          "co_goc": [20, 20],
+          "so_khung": 16,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
     "VP-001": {
       "phuong_an": [
         {
