@@ -5,7 +5,13 @@ import { DAT_DEPTH } from "../ky-canh/ky-canh-layer";
 import { KY_CANH_MAPS, kyCanhWanted } from "../ky-canh/ky-canh-gate";
 import { occludes } from "../scenery/occlusion";
 import type { KhuDanCuData } from "./data";
-import { KHU_DAN_CU_APPROVED, KHU_DAN_CU_MAPS, khuDanCuWanted } from "./khu-dan-cu-gate";
+import {
+  KHU_DAN_CU_APPROVED,
+  KHU_DAN_CU_CHO,
+  KHU_DAN_CU_MAPS,
+  khuDanCuWanted,
+  taiLai,
+} from "./khu-dan-cu-gate";
 import { hopChe, khungLuc, KhuDanCuLayer, taiKhuDanCu } from "./khu-dan-cu-layer";
 
 const data: KhuDanCuData = {
@@ -261,6 +267,47 @@ describe("tải", () => {
   });
 });
 
+describe("tải lại khi hỏng", () => {
+  async function chay(ketQua: (string | null | Error)[], roi = Infinity) {
+    vi.useFakeTimers();
+    try {
+      const luc: number[] = [];
+      const t0 = Date.now();
+      const hong = vi.fn();
+      const p = taiLai(
+        async () => {
+          luc.push(Date.now() - t0);
+          const k = ketQua[luc.length - 1] ?? null;
+          if (k instanceof Error) throw k;
+          return k;
+        },
+        () => Date.now() - t0 < roi,
+        hong,
+      );
+      await vi.runAllTimersAsync();
+      return { l: await p, luc, hong: hong.mock.calls.length };
+    } finally {
+      vi.useRealTimers();
+    }
+  }
+  it("tải được ngay thì không báo hỏng; hỏng thì báo đúng một lần rồi thử lại cho tới khi được", async () => {
+    expect(await chay(["a"])).toEqual({ l: "a", luc: [0], hong: 0 });
+    expect(await chay([null, new Error("mạng"), "a"])).toEqual({
+      l: "a",
+      luc: [0, 2000, 6000],
+      hong: 1,
+    });
+  });
+  it("hỏng mãi thì thôi; rời bản đồ giữa chừng thì không tải nữa", async () => {
+    const r = await chay([]);
+    expect([r.l, r.luc.length, r.hong]).toEqual([null, KHU_DAN_CU_CHO.length + 1, 1]);
+    expect(await chay([], 3000)).toEqual({ l: null, luc: [0, 2000], hong: 1 });
+    // cảnh đang dựng thì `con()` còn sai: lần đầu vẫn phải tải
+    expect(await chay(["a"], 0)).toEqual({ l: "a", luc: [0], hong: 0 });
+    expect(await chay([], 0)).toEqual({ l: null, luc: [0], hong: 0 });
+  });
+});
+
 describe("nối ở WorldScene", () => {
   const src = fs.readFileSync(new URL("../../scenes/WorldScene.ts", import.meta.url), "utf8");
   const than = (ten: string) => {
@@ -271,7 +318,7 @@ describe("nối ở WorldScene", () => {
   it("dựng lúc vào cảnh và lúc đổi bản đồ, gỡ khi rời bản đồ, chunk nạp lười", () => {
     expect(src.match(/this\.refreshMapProps\(\);\s+this\.startKhuDanCu\(\);/g)).toHaveLength(2);
     expect(than("dropMapProps")).toMatch(
-      /this\.khuDanCu\?\.destroy\(\);\s+this\.khuDanCu = undefined;/,
+      /this\.khuSeq\+\+;\s+this\.khuDanCu\?\.destroy\(\);\s+this\.khuDanCu = undefined;\s+this\.nenNha\?\.destroy\(\);\s+this\.nenNha = undefined;/,
     );
     expect(src).toContain('import("../gfx/khu-dan-cu/khu-dan-cu-layer")');
     expect(src).not.toMatch(/import \{[^}]*\} from "\.\.\/gfx\/khu-dan-cu\/khu-dan-cu-layer"/);
