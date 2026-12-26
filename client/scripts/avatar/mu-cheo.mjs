@@ -88,6 +88,12 @@ export const CHEO_MU = {
   },
   80: { p: { 49: "co" }, nho: (x, y, r) => (r === RAMP.WHITE ? 0.25 : "giu") },
   81: { nho: (x, y, r, { sau }) => (sau ? -0.2 : 0.3) },
+  82: {
+    p: { 49: "co" },
+    nho: (x, y, r, { u, sau }) => (sau ? -0.2 : r === RAMP.GRIP && u > 0 ? 0.2 : 0.3),
+  },
+  83: { nho: (x, y, r) => (r === RAMP.GOLD ? 0.35 : "giu") },
+  84: { nho: "giu" },
 };
 
 /** Lớp ghi riêng từng bộ phận, để phần bị che vẫn còn nguyên khi dời. */
