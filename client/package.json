@@ -17,6 +17,7 @@
     "cong": "node scripts/vat-the/dong-goi-cong.mjs",
     "check:hu-fx": "node scripts/check-hu-fx.mjs",
     "check:quai-cay": "node scripts/check-quai-cay.mjs",
+    "check:nhac": "node scripts/check-nhac.mjs",
     "perf:mobile": "node scripts/measure-mobile-perf.mjs",
     "perf:4g": "node scripts/measure-4g.mjs",
     "preview": "vite preview --host",

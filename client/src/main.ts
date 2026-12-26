@@ -454,6 +454,10 @@ prefetchGameModulesWhenIdle(loadGenderPreviews);
 // Chunk các bảng UI nạp lười (`ui-panels-*.js`, #1702 P2): tải sẵn lúc rảnh để lần mở đầu của bảng không phải chờ
 prefetchUiPanelsWhenIdle();
 
+// Trang nghe thử âm thanh theo mã (mục 111.5)
+if (new URLSearchParams(location.search).has("nghe"))
+  void import("./am-thanh/nghe").then((m) => m.openNghe());
+
 // Giả lập hiển thị modal phiên bản quá cũ khi có cờ ?outdated=N (phục vụ kiểm thử và nghiệm thu giao diện, M4 2.5)
 if (
   typeof window !== "undefined" &&
