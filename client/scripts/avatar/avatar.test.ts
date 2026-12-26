@@ -41,6 +41,10 @@ import { MA_CHOANG_TP2 } from "./trang-phuc-2.mjs";
 import { MA_CHOANG_TP3 } from "./trang-phuc-3.mjs";
 import { MA_CHOANG_TP4 } from "./trang-phuc-4.mjs";
 import { MA_CHOANG_TP5 } from "./trang-phuc-5.mjs";
+import { MU_TP2 } from "./trang-phuc-2.mjs";
+import { MU_TP3 } from "./trang-phuc-3.mjs";
+import { MU_TP4 } from "./trang-phuc-4.mjs";
+import { MU_TP5 } from "./trang-phuc-5.mjs";
 import { MA_MAT_MOI, MA_TOC_MOI } from "./dau-moi.mjs";
 import { MA_AO_TB } from "./ao-trang-bi.mjs";
 import { MA_AO_TB2 } from "./ao-trang-bi-2.mjs";
@@ -1645,13 +1649,21 @@ describe("mũ (ô `hat`, L3, #2001)", () => {
   const muc = (im: Img, x: number, y: number) =>
     x >= 0 && y >= 0 && x < im.w && y < im.h && im.data[(y * im.w + x) * 4 + 3]! > 0;
 
-  it("bốn mũ theo đề xuất ngoại trang (id có trong tài liệu), mỗi mã một cặp màu; mã trong `shared` (khi có) phải có hình", () => {
+  it("bốn mũ cơ bản theo đề xuất ngoại trang (id có trong tài liệu), mỗi mã một cặp màu; mã lô 2-6 khớp bảng hình; mọi mũ trong `shared` phải có hình", () => {
     expect(MA_MU).toEqual(["1", "2", "3", "4"]);
     expect(Object.keys(MU_MAU)).toEqual(MA_MU);
     const tl = fs.readFileSync(repo("docs/NGOAI_TRANG_DE_XUAT.md"), "utf-8");
     for (const m of MA_MU) expect(tl).toContain(`| \`${MU[m].id}\` | ${MU[m].ten} |`);
-    for (const c of COSMETICS.filter((x) => x.slot === "hat"))
-      expect(MU[c.code]?.id, c.id).toBe(c.id);
+    // Mũ lô 2-6 (#2999) nối `COSMETICS`: id + tên phải khớp `id` + `ten` của bảng hình `MU_TP2..5` (canh lỗi đặt tên).
+    const hatArt = { 5: MU_TP2, 6: MU_TP2, 7: MU_TP2, 8: MU_TP2, 9: MU_TP3, 10: MU_TP3, 11: MU_TP3, 12: MU_TP3, 13: MU_TP4, 14: MU_TP4, 15: MU_TP4, 16: MU_TP4, 17: MU_TP5, 18: MU_TP5, 19: MU_TP5, 20: MU_TP5 };
+    for (const c of COSMETICS.filter((x) => x.slot === "hat")) {
+      if (c.code <= 4) expect(MU[c.code]?.id, c.id).toBe(c.id);
+      else {
+        const art = hatArt[c.code];
+        expect(art, `${c.id} mã mũ ${c.code} không có trong bảng hình`).toBeDefined();
+        expect(art![c.code].id, c.id).toBe(c.id);
+      }
+    }
   });
 
   it("nằm trên mọi lớp đầu ở cả ba hướng, chỉ có khi đội; `anchors.json` khai `hat` ở CUỐI mỗi hướng", () => {
