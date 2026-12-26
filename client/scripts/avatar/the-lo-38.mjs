@@ -32,8 +32,8 @@ const TA = {
   mat: {
     167: "mặt nạ chong chóng đỏ trắng, trục vàng",
     168: "mặt nạ thợ rèn bằng sắt, ô kính vàng",
-    169: "mặt nạ khỉ lông sẫm, mặt vàng nhạt",
-    170: "mặt nạ trứng ốp la, lòng đỏ tròn giữa mặt",
+    169: "mặt nạ khỉ lông sẫm, quầng mắt và mõm vàng nhạt",
+    170: "mặt nạ cầu vồng, dải đỏ vàng xanh trắng cong vồng",
   },
   pk: {
     151: "sư tử con bờm nâu đi bên chân",

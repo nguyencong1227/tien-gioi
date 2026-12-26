@@ -6,7 +6,7 @@ import { dong } from "./lo-13.mjs";
 import { kieu } from "./lo-14.mjs";
 import { conBenChan, KIN, MAU_PK, phu } from "./lo-31.mjs";
 
-const { LIP, MAIN, SUB, GOLD, WHITE, GRIP } = RAMP;
+const { LIP, MAIN, SUB, GOLD, WHITE, GRIP, STEEL } = RAMP;
 
 const TRA_SUA = [
   ".........sssS....",
@@ -121,47 +121,48 @@ export const MAT_LO_38 = {
   168: {
     ten: "đoạn thiết diện",
     ...KIN,
-    // mặt nạ thợ rèn: tấm sắt sẫm, ô kính vàng ngang mắt, đinh trắng hai góc cằm
+    // mặt nạ thợ rèn: tấm thép xám, ô kính vàng ngang mắt viền sẫm trên dưới, hai lỗ thở ở cằm
     them(c) {
       const a = Math.min(...c.giua) + (c.ngang ? 0 : 0.5);
       phu(c, -4, c.my + 4, (x, v) => {
         const i = Math.abs(x - a);
-        if (v >= -1 && v <= c.day + 1 && i < 5) return c.cham(x, v, GOLD, v < 0 ? 0 : 1);
-        if (v === c.my + 1 && i > 2 && i < 4) return c.cham(x, v, WHITE, 0);
-        c.cham(x, v, GRIP, v < -1 ? 1 : v > c.my ? 3 : 2);
+        if (v >= 0 && v <= c.day && i < 5) return c.cham(x, v, GOLD, v ? 1 : 0);
+        const khung = (v === -1 || v === c.day + 1) && i < 5;
+        const lo = v === c.my + 1 && i >= 1 && i < 2;
+        c.cham(
+          x,
+          v,
+          khung || lo ? GRIP : STEEL,
+          khung || lo ? 3 : x < a - 2 ? 0 : x > a + 2 ? 2 : 1,
+        );
       });
     },
   },
   169: {
     ten: "linh hầu diện",
     ...KIN,
-    // mặt nạ khỉ: lông nâu sẫm, mảng mặt vàng nhạt hình tim, mõm rộng
+    // mặt nạ khỉ: lông nâu sẫm, hai quầng mắt và mõm vàng nhạt, má lõm, miệng cười
     them(c) {
       const a = Math.min(...c.giua) + (c.ngang ? 0 : 0.5);
       phu(c, -4, c.my + 4, (x, v) => {
         const i = Math.abs(x - a);
-        const mat =
-          v < c.day + 1
-            ? v > -3 && i > (v < 0 ? 1.6 : 0) && i < 3.8
-            : i < 4.2 - Math.max(0, v - c.my) * 1.2 && v < c.my + 3;
-        const mui = v === c.my - 1 && i > 0.4 && i < 1.6;
-        const mieng = v === c.my + 1 && i < 2.6;
-        c.cham(x, v, mat && !mui && !mieng ? GOLD : GRIP, mui || mieng ? 3 : mat ? 0 : 1);
+        const quang = v >= -1 && v <= c.day && i > (v < 0 ? 1.6 : 0) && i < (v < 0 ? 3.8 : 4.8);
+        const mom = v > c.day && v <= c.my + 2 && i < 3;
+        const mieng = (v === c.my - 1 && i > 1.6 && i < 3) || (v === c.my && i < 1.6);
+        const sang = (quang || mom) && !mieng;
+        c.cham(x, v, sang ? GOLD : GRIP, mieng ? 3 : sang ? 0 : 1);
       });
     },
   },
   170: {
-    ten: "hà bao đản diện",
+    ten: "thải hồng diện",
     ...KIN,
-    // mặt nạ trứng ốp la: lòng trắng viền xém, lòng đỏ vàng tròn giữa mặt có đốm sáng
+    // mặt nạ cầu vồng: các dải đỏ, vàng, xanh thép, trắng cong vồng, mỗi dải hai hàng
     them(c) {
       const a = Math.min(...c.giua) + (c.ngang ? 0 : 0.5);
-      const o = c.my - 1;
       phu(c, -4, c.my + 4, (x, v) => {
-        const r = Math.hypot(x - a, v - o);
-        if (r < 2.9)
-          return c.cham(x, v, r < 1.2 && x < a ? WHITE : GOLD, x - a + v - o > 1.4 ? 2 : 1);
-        c.cham(x, v, WHITE, r < 3.8 ? 1 : 0);
+        const k = du(Math.floor((v + 4 - Math.floor(Math.abs(x - a) / 2.5)) / 2), 4);
+        c.cham(x, v, [LIP, GOLD, STEEL, WHITE][k], [1, 0, 2, 0][k]);
       });
     },
   },
@@ -335,7 +336,7 @@ export const KIEM_LO_38 = {
       if (t < 0 || t > dai) return null;
       const a = Math.abs(s);
       const g = t - dai * 0.36;
-      if (g < 0) return a < (t < dai * 0.2 ? 2.5 : 1.8) ? [MAIN, s < 0 ? 0 : 1] : null;
+      if (g < 0) return a < (t < dai * 0.26 ? 3 : 1.8) ? [MAIN, s < 0 ? 0 : 1] : null;
       if (a < 1.4 && g < dai * 0.5) return [SUB, s < 0 ? 0 : 1];
       return Math.abs(a - 0.6 - g * 0.42) < 1.5 ? [SUB, s < 0 ? 0 : 2] : null;
     },
@@ -350,7 +351,7 @@ export const KIEM_LO_38 = {
       const a = Math.abs(s);
       if (t < dai * 0.34) return a < (t < dai * 0.22 ? 3 : 1.6) ? [GOLD, s < 0 ? 0 : 1] : null;
       if (a > 4.4) return null;
-      return t > dai * 0.8 ? [SUB, s < 0 ? 0 : 1] : [MAIN, a > 2.6 ? (s < 0 ? 0 : 2) : 1];
+      return t > dai * 0.8 ? [SUB, s < 0 ? 0 : 1] : [MAIN, s < -1.4 ? 0 : s > 1.4 ? 2 : 1];
     },
   },
   // súp lơ xanh: cuống nhạt chẻ nhánh, tán bông màu phụ tròn nhiều múi
@@ -364,7 +365,7 @@ export const KIEM_LO_38 = {
       const g = t - (dai - 4);
       if (Math.hypot(g - 0.4, s) < 3.6 || Math.hypot(g + 0.4, a - 3.2) < 2.8)
         return [SUB, Math.hypot(du(t + 0.4, 3) - 1, du(s + 1, 3) - 1) < 1 ? 0 : s < 0 ? 1 : 2];
-      return a < 1.7 ? [MAIN, s < 0 ? 0 : 1] : null;
+      return a < 1.7 && g < 0 ? [MAIN, s < 0 ? 0 : 1] : null;
     },
   },
 };
