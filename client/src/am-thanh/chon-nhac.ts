@@ -1,5 +1,5 @@
 /** Chọn nhạc nền theo bản đồ và tình huống (QUYET_DINH_M3 mục 111.3). Lớp THUẦN. */
-import { MUSIC, type MusicId } from "./danh-muc";
+import type { MusicId } from "./danh-muc";
 
 export interface AudioScene {
   mapId: string;
@@ -30,14 +30,17 @@ export const TRIBULATION_HOLD_MS = 45_000;
 export const isCombat = (s: AudioScene): boolean =>
   !s.limbo && (s.duel || s.boss || s.kind === "arena");
 
+/** Danh mục có bản nhạc này không */
+type Has = (id: string) => boolean;
+
 /** Bản riêng của bản đồ nếu đã có, không thì bản chung. */
-const ofMap = (kind: "town" | "map", mapId: string, common: MusicId): MusicId => {
+const ofMap = (has: Has, kind: "town" | "map", mapId: string, common: MusicId): MusicId => {
   const id = `${kind}_${mapId}`;
-  return Object.hasOwn(MUSIC, id) ? (id as MusicId) : common;
+  return has(id) ? (id as MusicId) : common;
 };
 
 /** `held`: nhạc giao chiến vừa phát, còn trong thời gian giữ sau trận. */
-export function pickMusic(s: AudioScene, held: MusicId | null = null): MusicId {
+export function pickMusic(s: AudioScene, has: Has, held: MusicId | null = null): MusicId {
   if (s.limbo) return "limbo";
   if (s.duel || s.kind === "arena") return "duel";
   if (s.boss) return s.bossLate ? "boss_late" : "boss";
@@ -46,5 +49,5 @@ export function pickMusic(s: AudioScene, held: MusicId | null = null): MusicId {
   if (s.tower) return "tower";
   if (s.kind === "dungeon") return "dungeon";
   if (s.sect || s.kind === "hidden") return "sect";
-  return s.inTown ? ofMap("town", s.mapId, "town") : ofMap("map", s.mapId, "wild");
+  return s.inTown ? ofMap(has, "town", s.mapId, "town") : ofMap(has, "map", s.mapId, "wild");
 }

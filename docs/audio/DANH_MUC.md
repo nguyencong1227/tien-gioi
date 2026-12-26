@@ -3,7 +3,7 @@
 Mỗi bản nhạc / tiếng có một MÃ (QUYET_DINH_M3 mục 111.5). Nghe lại trong game: thêm `?nghe=1` vào địa chỉ, bấm từng mục; báo sửa thì ghi mã (vd "NH-02 to quá").
 
 - `NH-xx` nhạc nền, `MT-xx` tiếng môi trường, `AT-xx` tiếng hiệu ứng. Mã đã dùng thì không cấp lại cho tiếng khác.
-- Tệp và số đo: `client/src/am-thanh/tep.json` (sinh bằng `node client/scripts/am-thanh/nen.mjs`); khai báo mã: `client/src/am-thanh/danh-muc.ts`; tiếng tổng hợp: `client/src/am-thanh/nghe.ts`. Test `client/src/am-thanh/danh-muc.test.ts` đỏ khi bảng này thiếu mã.
+- Tệp và số đo: `client/src/am-thanh/tep.json` (sinh bằng `node client/scripts/am-thanh/nen.mjs`); mã (`ma`) và hệ số âm lượng (`gain`) cũng nằm trong đó, client tải nó lúc cần (`danh-muc.ts`), không vào gói JS; tiếng tổng hợp: `client/src/am-thanh/nghe.ts`. Test `client/src/am-thanh/danh-muc.test.ts` đỏ khi bảng này thiếu mã.
 - Chọn bản nào lúc nào: `client/src/am-thanh/chon-nhac.ts`.
 
 ## Nhạc nền và môi trường

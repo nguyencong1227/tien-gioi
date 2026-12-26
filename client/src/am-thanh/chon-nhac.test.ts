@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { getMap } from "@tien-gioi/shared";
-import { MUSIC } from "./danh-muc";
+import tep from "./tep.json";
 import { pickMusic, type AudioScene } from "./chon-nhac";
 import { MAX_VOICES, MINOR_VOICES, VoiceCap, distanceVolume } from "./chong-don";
+
+const has = (id: string) => Object.hasOwn(tep.nhac, id);
 
 const S: AudioScene = {
   mapId: "lac_ha",
@@ -34,19 +36,19 @@ describe("chọn nhạc", () => {
     ["đột phá", { tribulation: true, inTown: true, sect: true }, "tribulation"],
     ["đột phá lúc có trùm", { tribulation: true, boss: true }, "boss"],
     ["vùng ẩn", { kind: "hidden" }, "sect"],
-  ])("%s", (_n, s, want) => expect(pickMusic({ ...S, ...s })).toBe(want));
+  ])("%s", (_n, s, want) => expect(pickMusic({ ...S, ...s }, has)).toBe(want));
 
   it("mọi bản nhạc riêng của bản đồ đều trỏ tới bản đồ có thật", () => {
-    for (const id of Object.keys(MUSIC)) {
+    for (const id of Object.keys(tep.nhac)) {
       const m = /^(?:town|map)_(.+)$/.exec(id);
       if (m) expect(getMap(m[1]!), id).toBeDefined();
     }
   });
 
   it("vừa hết trận thì còn giữ nhạc giao chiến, trừ khi đã xuống Hoàng Tuyền", () => {
-    expect(pickMusic(S, "boss")).toBe("boss");
-    expect(pickMusic({ ...S, limbo: true }, "boss")).toBe("limbo");
-    expect(pickMusic({ ...S, tribulation: true }, "boss")).toBe("tribulation");
+    expect(pickMusic(S, has, "boss")).toBe("boss");
+    expect(pickMusic({ ...S, limbo: true }, has, "boss")).toBe("limbo");
+    expect(pickMusic({ ...S, tribulation: true }, has, "boss")).toBe("tribulation");
   });
 });
 

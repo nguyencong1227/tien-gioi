@@ -60,4 +60,4 @@ Chọn bản và điểm cắt: `node client/scripts/am-thanh/cat-nhac.mjs NH-11
 | NH-47 | Tranh Cường Trạm (Liệt Hổ Hoang) | 92, chủy | bold dizi melody, steady hand drums, strummed ruan pattern, frontier market of proud warriors, lively and confident |
 | NH-48 | Thính Kinh Trạm (Linh Viên Sơn) | 76, giốc | playful dizi melody, flowing guzheng accompaniment, light woodblock pattern, temple waystation on a green mountain, bright and studious |
 
-NH-31 và NH-32 phải cùng điệu và cùng bộ nhạc cụ để nối chéo lúc trùm đổi giai đoạn. NH-35 trở đi là nhạc riêng của các trạm ngoài Lạc Hà, thêm dần vài bản mỗi đợt; trạm chưa có bản thì dùng NH-01. Khi đưa từng bản vào game: thêm dòng ở `danh-muc.ts`, mở rộng `pickMusic` theo `mapId`, bổ sung `DANH_MUC.md`.
+NH-31 và NH-32 phải cùng điệu và cùng bộ nhạc cụ để nối chéo lúc trùm đổi giai đoạn. NH-35 trở đi là nhạc riêng của các trạm ngoài Lạc Hà, thêm dần vài bản mỗi đợt; trạm chưa có bản thì dùng NH-01. Khi đưa từng bản vào game: thêm vào bảng `AI` của `client/scripts/am-thanh/nen.mjs` rồi chạy nó (ghi `tep.json`), mở rộng `pickMusic` theo `mapId`, bổ sung `DANH_MUC.md`.

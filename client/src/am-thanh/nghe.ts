@@ -3,7 +3,7 @@ import { ambFile, loadWorldData } from "./tieng-quai";
 import { SKILL_BY_ID } from "@tien-gioi/shared";
 import { sound } from "../audio";
 import { FIRST_CODE, loadCastLib } from "./tieng-chieu";
-import { MUSIC, SAMPLES, type AudioFile, type SampleId } from "./danh-muc";
+import { loadCatalog, type AudioFile, type SampleId } from "./danh-muc";
 
 /** Tiếng tổng hợp bằng mã (không có tệp); tiếng chung theo hệ (AT-40..49) chỉ là bản lùi nên không liệt kê. */
 export const SYNTH: ReadonlyArray<{ code: string; play: () => void }> = [
@@ -68,12 +68,13 @@ export function openNghe(): void {
   };
   const track = (t: AudioFile) => ({ ...t, play: () => sound.preview(t) });
   const main = add("div", "Đang tải");
-  loadWorldData().then(
-    (d) => {
+  Promise.all([loadWorldData(), loadCatalog()]).then(
+    ([d, c]) => {
       main.textContent = "";
       sound.world.data = d;
+      sound.catalog.set(c);
       const label = <T extends { code: string }>(t: T) => ({ label: d.ten[t.code] ?? "", ...t });
-      group("Nhạc nền", Object.values(MUSIC).map(track).map(label));
+      group("Nhạc nền", [...sound.catalog.music.values()].map(track).map(label));
       group(
         "Môi trường",
         Object.entries(d.mt).map(([id, m]) => ({ ...track(ambFile(id, m)), label: m.ten })),
@@ -88,7 +89,7 @@ export function openNghe(): void {
       );
       group(
         "Tiếng dạng tệp",
-        Object.values(SAMPLES).map((t) =>
+        [...sound.catalog.samples.values()].map((t) =>
           label({ ...t, play: () => void sound.playFile(t.id as SampleId) }),
         ),
       );

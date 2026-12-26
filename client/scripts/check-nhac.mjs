@@ -39,12 +39,21 @@ async function main() {
   const port = await freePort();
   /** Đường dẫn âm thanh trang đã xin, theo thứ tự */
   const asked = [];
+  /** Danh mục nhạc (`tep-*.json`): số lần xin, và có đang trả lỗi không */
+  const bang = { xin: 0, hong: true };
   /** Yêu cầu vào phòng đang bị giữ */
   const joins = [];
   const server = http.createServer((req, res) => {
     const p = decodeURIComponent((req.url || "/").split("?")[0]);
     const m = /^\/packs\/((?:nhac|moi-truong|tieng)\/.+)$/.exec(p);
     if (m) asked.push(m[1]);
+    if (/^\/assets\/tep-[^/]+\.json$/.test(p)) {
+      bang.xin++;
+      if (bang.hong) {
+        res.writeHead(503).end();
+        return;
+      }
+    }
     // vào phòng: giữ yêu cầu tới khi ca kiểm cho trả lời (luôn từ chối)
     if (p.startsWith("/matchmake/") && req.method === "POST") {
       joins.push(() =>
@@ -146,7 +155,22 @@ async function main() {
     );
     await key();
     await until("performance.now() - window.__moc > 2500", "chờ 2,5 giây");
-    check(asked.length === 0, `vừa mở tiếng: chưa tải nhạc (${asked})`);
+    check(asked.length + bang.xin === 0, `vừa mở tiếng: chưa tải nhạc (${asked})`);
+    // danh mục tải hỏng: im, trang vẫn chạy; máy chủ sống lại thì tự thử lại sau 30 giây (chờ thật, đồng hồ của trang)
+    check(await waitUntilTrue(() => bang.xin > 0, 15000, 60), "đã xin danh mục (máy chủ trả lỗi)");
+    await until("performance.now() - window.__moc > 8000", "chờ thêm vài giây");
+    check(
+      bang.xin === 1 && asked.length === 0 && pageErrors === 0,
+      `danh mục hỏng: không xin dồn dập, không tải nhạc, không lỗi JS (${bang.xin}, ${asked}, ${pageErrors})`,
+    );
+    check(
+      await evalJs(
+        "!!document.getElementById('login-form').onsubmit && window.__els.every((e) => !e.src)",
+      ),
+      "danh mục hỏng: im, màn đăng nhập vẫn dùng được",
+    );
+    bang.hong = false;
+    check(await waitUntilTrue(() => bang.xin > 1, 45000, 200), "tự xin lại danh mục");
     await until(ADVANCING, "sau đó nhạc màn đăng nhập chạy");
     check(asked.join() === "nhac/ai/title.mp3", `chỉ tải bản của màn đăng nhập (${asked})`);
 
