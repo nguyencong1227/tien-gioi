@@ -56,5 +56,8 @@ Chọn bản và điểm cắt: `node client/scripts/am-thanh/cat-nhac.mjs NH-11
 | NH-43 | Bến Cuối (Thiên Môn Hạ) | 72, cung | xiao melody, steady guzheng arpeggios, warm sheng chords, soft hand bells, last ferry landing beneath the gate of heaven, serene and hopeful |
 | NH-44 | Mị Ảnh Trạm (Hồ Lâm Hải) | 80, giốc | graceful pipa melody, flowing guzheng accompaniment, light hand drum, forest waystation with paper lanterns, charming and gentle |
 | NH-45 | Hương Hỏa Trạm (Ma Xà Hoang) | 74, vũ | mellow erhu melody, steady plucked ruan pattern, soft temple bells, incense shrine at a desert waystation, devout and warm |
+| NH-46 | Thệ Ấn Trạm (U Hùng Lĩnh) | 70, chủy | warm erhu melody, steady deep frame drum, plucked sanxian pattern, sturdy mountain waystation where oaths are sworn, solemn and loyal |
+| NH-47 | Tranh Cường Trạm (Liệt Hổ Hoang) | 92, chủy | bold dizi melody, steady hand drums, strummed ruan pattern, frontier market of proud warriors, lively and confident |
+| NH-48 | Thính Kinh Trạm (Linh Viên Sơn) | 76, giốc | playful dizi melody, flowing guzheng accompaniment, light woodblock pattern, temple waystation on a green mountain, bright and studious |
 
 NH-31 và NH-32 phải cùng điệu và cùng bộ nhạc cụ để nối chéo lúc trùm đổi giai đoạn. NH-35 trở đi là nhạc riêng của các trạm ngoài Lạc Hà, thêm dần vài bản mỗi đợt; trạm chưa có bản thì dùng NH-01. Khi đưa từng bản vào game: thêm dòng ở `danh-muc.ts`, mở rộng `pickMusic` theo `mapId`, bổ sung `DANH_MUC.md`.
