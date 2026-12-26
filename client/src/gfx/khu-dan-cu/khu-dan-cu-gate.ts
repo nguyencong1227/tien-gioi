@@ -11,3 +11,12 @@ export function khuDanCuWanted(search: string, mapId: string): boolean {
   const v = new URLSearchParams(search).get("khudancu");
   return v === "1" || (v !== "0" && KHU_DAN_CU_APPROVED.includes(mapId));
 }
+
+/** Tờ kỳ cảnh / đồ trấn cũ mà khu dân cư của bản đồ đã gồm: hiện khu thì không vẽ tờ này nữa. */
+const TO_CU: Readonly<Record<string, string>> = { lac_ha: "lac_ha", "uy_van-tran": "uy_van" };
+
+/** Tờ kỳ cảnh `to` có bị khu dân cư đang hiện thay chỗ không. */
+export function khuDanCuThayTo(search: string, to: string): boolean {
+  const map = Object.hasOwn(TO_CU, to) ? TO_CU[to] : undefined;
+  return map !== undefined && khuDanCuWanted(search, map);
+}

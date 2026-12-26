@@ -128,7 +128,7 @@ async function main() {
         source: `try{localStorage.setItem("tg_quality","${tier}");localStorage.setItem("tg_newbie_guide_dismissed","1")}catch{}${slowFrameSource(slowFrameMs())}`,
       });
       await send("Page.navigate", {
-        url: `http://127.0.0.1:${port}/?duel=mock&debug=1&visual=1&map=${map}${co ? "&khudancu=1" : ""}`,
+        url: `http://127.0.0.1:${port}/?duel=mock&debug=1&visual=1&kycanh=1&map=${map}${co ? "&khudancu=1" : ""}`,
       });
       await until(
         `location.search.includes("map=${map}") && location.search.includes("khudancu") === ${co} && window.__scene?.me?.() && window.__scene.visualTrees.length > 0`,
@@ -136,6 +136,12 @@ async function main() {
       );
       await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: result.identifier });
     };
+    // rải cảnh quan xong thì bộ mờ che người được dựng lại một lần: đo trước lúc đó là đo nửa chừng
+    const raiXong = () =>
+      until(
+        'window.__scene.scenery?.state === "done" && !window.__scene.pendingGridTiles.length',
+        "rải cảnh quan",
+      );
     const chup = async (ten) => {
       if (!shots) return;
       fs.mkdirSync(shots, { recursive: true });
@@ -164,10 +170,18 @@ async function main() {
           .join("|");
         const dem = await ev(DEM);
         check(dem === `${soHinh},${to}`, `đủ ${soHinh} hình, texture ${to} (${dem})`);
+        await raiXong();
         const [dau, sau, ra] = (await ev(CHE)).split(",").map(Number);
         check(
           dau === 1 && sau < 0.6 && ra === 1,
           `nhà mờ khi che người, rõ lại khi ra trước (${dau} -> ${sau} -> ${ra})`,
+        );
+        const cu = map === "lac_ha" ? "kyCanh" : "doTran";
+        check(
+          await ev(
+            `!window.__scene.${cu} && !window.__scene.textures.exists("ky-canh:${map}${cu === "doTran" ? "-tran" : ""}")`,
+          ),
+          "tờ đồ trấn cũ không vẽ chồng",
         );
         if (tier === "low")
           check(!xin.includes(`${map}-dong.png`), "bậc Thấp không tải tờ chuyển động");
@@ -187,6 +201,7 @@ async function main() {
         // dựng lại nền rồi rời bản đồ, đúng hàm mà lúc qua cổng gọi
         await ev("(() => { window.__scene.buildMapVisuals(); return 1; })()");
         check((await ev(DEM)) === dem, "dựng lại nền: nhà vẫn còn nguyên");
+        await raiXong();
         const lai = (await ev(CHE)).split(",").map(Number);
         check(lai[1] < 0.6, `dựng lại nền: nhà vẫn mờ khi che người (${lai.join(" -> ")})`);
         await ev("(() => { window.__scene.dropMapVisual(false); return 1; })()");

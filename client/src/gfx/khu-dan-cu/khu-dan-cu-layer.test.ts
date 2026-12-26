@@ -2,6 +2,7 @@ import fs from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { ISLAND_SHADOW_DEPTH } from "../ground/sky-island";
 import { DAT_DEPTH } from "../ky-canh/ky-canh-layer";
+import { KY_CANH_MAPS, kyCanhWanted } from "../ky-canh/ky-canh-gate";
 import { occludes } from "../scenery/occlusion";
 import type { KhuDanCuData } from "./data";
 import { KHU_DAN_CU_APPROVED, KHU_DAN_CU_MAPS, khuDanCuWanted } from "./khu-dan-cu-gate";
@@ -104,6 +105,11 @@ describe("cổng", () => {
     }
     expect(khuDanCuWanted("?khudancu=1", "han_van")).toBe(false);
     for (const id of KHU_DAN_CU_APPROVED) expect(KHU_DAN_CU_MAPS).toContain(id);
+  });
+  it("khu hiện thì tờ đồ trấn cũ của đúng bản đồ đó nhường chỗ, kỳ cảnh khác giữ nguyên", () => {
+    const mat = (q: string) => KY_CANH_MAPS.filter((id) => !kyCanhWanted(q, id, "high"));
+    expect(mat("?kycanh=1")).toEqual([]);
+    expect(mat("?kycanh=1&khudancu=1")).toEqual(["lac_ha", "uy_van-tran"]);
   });
   it("bản đồ trong danh sách có đủ ba tệp hình", () => {
     for (const id of KHU_DAN_CU_MAPS)
