@@ -83,14 +83,14 @@ export const TOC_LO_29 = {
   // bóng đèn tròn sáng, dây tóc sẫm, đui xám
   135: { ten: "linh quang đăng kế", bop_xa: 0.86, cho: "nam", dai: 1.7, rong: 1.0, mai: "vuot", mai_ben: 1.0, ...kieu(BONG_DEN, -0.72) }, // prettier-ignore
   // bảo tháp ba tầng mái cong, chỏm vàng
-  136: { ten: "bảo tháp kế", bop_xa: 0.86, cho: "nam", dai: 1.4, rong: 1.0, mai: "lech", mai_ben: 1.0, ...kieu(THAP, -0.74) }, // prettier-ignore
+  136: { ten: "bảo tháp kế", lien_khoi: true, bop_xa: 0.86, cho: "nam", dai: 1.4, rong: 1.0, mai: "lech", mai_ben: 1.0, ...kieu(THAP, -0.74) }, // prettier-ignore
 };
 export const MA_TOC_LO_29 = Object.keys(TOC_LO_29).map(Number);
 
 /** Phủ cả mặt từ hàng `v0` tới `v1`, chừa hai mắt. */
 const phu = (c, v0, v1, ve) => {
   const a = Math.min(...c.giua);
-  const mat = (x, v) => v >= 0 && v <= c.day && c.trong.some(([t, s]) => (x - t) * s >= 0 && (x - t) * s <= 2); // prettier-ignore
+  const mat = (x, v) => v >= 0 && v <= c.day && c.trong.some(([t, s]) => (x - t) * s >= 0 && (x - t) * s <= 1); // prettier-ignore
   for (let v = v0; v <= v1; v++)
     for (let x = a - 9; x <= a + 10; x++)
       if (Math.abs(x + 0.5 - c.ox) <= c.nua(v) && !mat(x, v)) ve(x, v);
@@ -163,7 +163,8 @@ export const MAT_LO_29 = {
     them(c) {
       const a = Math.min(...c.giua);
       const b = c.ngang ? a : a + 1;
-      phu(c, -4, c.my + 4, (x, v) => c.cham(x, v, STEEL, 3));
+      // vài sợi lông xám xanh ở trán, má để tách khỏi màu tóc
+      phu(c, -4, c.my + 4, (x, v) => c.cham(x, v, STEEL, (x - a + v * 2 + 40) % 5 === 0 ? 2 : 3));
       const y = c.day + 1;
       const cao = c.my - y + 2;
       for (let j = 0; j <= cao; j++) {
@@ -321,10 +322,10 @@ export const KIEM_LO_29 = {
     tua: SUB,
     hinh({ t, s, dai }) {
       if (t < 0 || t > dai) return null;
-      const r = Math.hypot(t - (dai - 4), s);
+      const r = Math.hypot(t - (dai - 3.4), s);
       // cột đỏ chạy liền vào bầu
       if (Math.abs(s) < 1.1 && t > dai * 0.14 && t < dai - 5) return [MAIN, 1];
-      if (r < 4) return r < 3 ? [MAIN, s < -0.6 ? 0 : 1] : [WHITE, 1];
+      if (r < 3.4) return r < 2.6 ? [MAIN, s < -0.6 ? 0 : 1] : [WHITE, 1];
       if (Math.abs(s) > 2.3) return null;
       return s > 1.1 && Math.floor(t) % 3 === 1 ? [GRIP, 3] : [WHITE, s < 0 ? 0 : 1];
     },

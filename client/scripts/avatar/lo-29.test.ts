@@ -208,6 +208,20 @@ describe("kiểu tóc 133-136", () => {
     }
   });
 
+  it.each(CO)("%s: góc chéo: bảo tháp giữ nguyên khối, tường không thò quá mái", (_i, S) => {
+    const be = (p: Diem[], y: number) => p.filter((q) => q[1] === y).map((q) => q[0]);
+    for (const p of [truoc(S, 136, "down_right"), dau(S, tocLay(S, "up_right", 0, 136))]) {
+      const [mai, tuong] = [cua(p, "SUB"), cua(p, "WHITE").filter((q) => q[1] < -S.headR * 0.5)];
+      const duoi = be(tuong, Math.max(...tuong.map((q) => q[1])));
+      const yM = Math.max(...mai.filter((q) => q[1] < 0).map((q) => q[1]));
+      expect(Math.min(...duoi), "mép trái").toBeGreaterThan(Math.min(...be(mai, yM)));
+      expect(Math.max(...duoi), "mép phải").toBeLessThan(Math.max(...be(mai, yM)));
+      const hai = be(mai, yM - 1);
+      expect(doan(cua(p, "SUB"), yM), "mái dưới liền").toBe(1);
+      expect(Math.abs(Math.min(...hai) + Math.max(...hai) - Math.min(...be(mai, yM)) - Math.max(...be(mai, yM))), "mái cân").toBeLessThanOrEqual(2); // prettier-ignore
+    }
+  });
+
   it.each(CO)("%s: không kiểu nào che mắt của mặt nào", (_i, S) => {
     for (const d of ["down", "right"])
       for (const t of MA_TOC_LO_29) {
@@ -323,7 +337,7 @@ describe("khuôn mặt 131-134", () => {
     // 132: nền trắng, mũi cà rốt nằm ngang chỉa một bên, miệng là các hòn than
     const tn = mat(S, 132);
     const [tuyet, carot, thanM] = [cua(tn, "WHITE"), cua(tn, "GOLD"), cua(tn, "GRIP").filter((q) => q[1] >= moiY)]; // prettier-ignore
-    expect(tuyet.length, "tuyết").toBeGreaterThanOrEqual(78);
+    expect(tuyet.length, "tuyết").toBeGreaterThanOrEqual(82);
     expect(hang(carot).length, "mũi một hàng").toBe(1);
     expect(carot.length, "mũi dài").toBeGreaterThanOrEqual(4);
     expect(tb(carot, 0), "mũi chỉa một bên").toBeGreaterThan(0.5);
@@ -343,8 +357,10 @@ describe("khuôn mặt 131-134", () => {
     // 134: lông sẫm trùm mặt, mỏ vàng thon xuống qua miệng
     const qa = mat(S, 134);
     const [longQ, moQ] = [cua(qa, "STEEL"), cua(qa, "GOLD")];
-    expect(longQ.length, "lông quạ").toBeGreaterThanOrEqual(72);
-    expect(new Set(longQ.map((q) => q[2])), "lông sẫm").toEqual(new Set([dai("STEEL")[3]]));
+    expect(longQ.length, "lông quạ").toBeGreaterThanOrEqual(76);
+    const sang = longQ.filter((q) => q[2] === dai("STEEL")[2]).length;
+    expect(sang, "sợi lông sáng").toBeGreaterThanOrEqual(14);
+    expect(sang, "vẫn là quạ đen").toBeLessThan(longQ.length / 3);
     const beM = (y: number) => moQ.filter((q) => q[1] === y).length;
     expect(beM(min(moQ, 1)), "gốc mỏ").toBe(4);
     expect(beM(max(moQ, 1)), "chóp mỏ").toBe(2);
@@ -570,7 +586,7 @@ describe("ngoại hình vũ khí 120-123", () => {
     expect(beX(do__, bauX), "bầu đỏ").toBeGreaterThanOrEqual(6);
     expect(beX(do__, min(do__, 0)), "cột mảnh").toBeLessThanOrEqual(beX(do__, bauX) / 2);
     expect(hang(do__, 0).length, "cột dài").toBeGreaterThanOrEqual(9);
-    expect(kinhN.length, "ống trắng").toBeGreaterThanOrEqual(34);
+    expect(kinhN.length, "ống trắng").toBeGreaterThanOrEqual(26);
     expect(vach.length, "vạch chia").toBeGreaterThanOrEqual(1);
     // 122: cán mảnh, kẹp màu phụ, chùm sợi trắng xoè dần ra mũi, đầu sợi so le
     const ln = o(S, "122").filter((q) => q[0] > 0);
