@@ -977,7 +977,7 @@ export const COSMETICS: readonly CosmeticDef[] = [
     slot: "outfit",
     code: 20,
     name: "Thú bì chiến y",
-    desc: "Chiến y may từ da thú đốm, lông trắng ở vai và eo, chuỗi nanh trước ngực, dữ dãi của thợ săn.",
+    desc: "Chiến y may từ da thú đốm, lông trắng ở vai và eo, chuỗi nanh trước ngực, dữ dội của thợ săn.",
     for: "nam",
     source: { kind: "shop", price: 4950 },
   },
