@@ -20,13 +20,13 @@ const BANH_VONG = [
   "....hhhhhhhhh....",
 ];
 const BON_CANH = [
-  ".....ssss........",
-  "...ssswssss......",
-  "....SSSkS...sss..",
-  ".......kk..swsss.",
-  "..ssss..kkSsssSS.",
-  ".sswssskkk.SSSS..",
-  "..SSSSSkk........",
+  "......ss.........",
+  "....sswsss.......",
+  "...sSsSkSs...s...",
+  ".......kk..sws...",
+  "...ss...kksssssS.",
+  "..swsss.kksSsSsS.",
+  ".sSsSsSkkk.......",
   ".......kkk.......",
   "...ggggggggggg...",
   "....ggggggGGG....",
@@ -79,9 +79,9 @@ export const TOC_LO_30 = {
   // chậu tùng ba tầng tán, thân cong, chậu vàng
   138: { ten: "bồn cảnh kế", lien_khoi: true, bop_xa: 0.86, cho: "nam", dai: 1.6, rong: 1.0, mai: "lech", mai_ben: 1.0, ...kieu(BON_CANH, -0.72) }, // prettier-ignore
   // cối xay gió: tháp trắng, bốn cánh chéo chữ thập, trục vàng
-  139: { ten: "phong ma kế", lien_khoi: true, bop_xa: 0.86, cho: "nam", dai: 1.5, rong: 1.0, mai: "vuot", mai_ben: 1.0, ...kieu(COI_XAY, -0.72) }, // prettier-ignore
+  139: { ten: "phong ma kế", lien_khoi: true, bop_xa: 1, cho: "nam", dai: 1.5, rong: 1.0, mai: "vuot", mai_ben: 1.0, ...kieu(COI_XAY, -0.72) }, // prettier-ignore
   // sừng xoắn vàng trắng, hai tai nhọn; nhìn từ sau tai không thấy lòng trong
-  140: { ten: "độc giác kế", bop_xa: 0.86, cho: "nu", dai: 2.3, rong: 1.0, mai: "ngoi", mai_ben: 1.4, ...kieu(DOC_GIAC, -0.72, DOC_GIAC_SAU) }, // prettier-ignore
+  140: { ten: "độc giác kế", lien_khoi: true, bop_xa: 0.86, cho: "nu", dai: 2.3, rong: 1.0, mai: "ngoi", mai_ben: 1.4, ...kieu(DOC_GIAC, -0.72, DOC_GIAC_SAU) }, // prettier-ignore
 };
 export const MA_TOC_LO_30 = Object.keys(TOC_LO_30).map(Number);
 
@@ -129,7 +129,8 @@ export const MAT_LO_30 = {
       const a = Math.min(...c.giua);
       phu(c, -4, c.my + 4, (x, v) => {
         const u = c.ngang ? a + 1 - x : Math.abs(x + 0.5 - c.ox) - 1;
-        const van = u > 0.6 && v % (c.ngang ? 3 : 2) === 0;
+        // giữa trán: một vằn lệch hàng với hai bên thành hình chữ V; góc chéo ở 40x52 chỉ còn thấy phần giữa mặt
+        const van = u > 0.6 ? v % (c.ngang ? 3 : 2) === 0 : !c.ngang && (v === 1 || v === -1);
         c.cham(x, v, van || v > c.my ? GRIP : WHITE, van || v > c.my ? 3 : 0);
       });
       if (!c.ngang) for (const x of [a - 1, a + 2]) c.cham(x, c.my + 1, WHITE, 1);
@@ -339,15 +340,9 @@ export const PHU_KIEN_30 = {
               "kk..kmmmk..kk",
               "k....k.k....k",
             ];
-      dong(
-        cham,
-        S,
-        h,
-        B,
-        canhDau(S, J, k, benDau(J), 13),
-        Math.max(2, J.headAnchor.y - 6 * k),
-        300,
-      );
+      // chéo sau luôn ở bên trái: đổi bên giữa đòn bổ thì che bàn tay đang giơ
+      const x = benDau(J) < 0 ? Math.max(1, J.headAnchor.x - 14.5 * k - 6.5) : canhDau(S, J, k, 1, 13); // prettier-ignore
+      dong(cham, S, h, B, x, Math.max(2, J.headAnchor.y - 6 * k), 300);
       return 0;
     },
   },

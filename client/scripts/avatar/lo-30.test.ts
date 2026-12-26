@@ -10,6 +10,8 @@ import { MA_MAT_MOI, MA_TOC_MOI } from "./dau-moi.mjs";
 import { MA_MAT_MOI_2, MA_TOC_MOI_2 } from "./dau-moi-2.mjs";
 import { DRAWN_DIRS, GENDERS, SHEET_ANIMS, writeLo30 } from "./gen-avatar.mjs";
 import { kiemTile, MA_KIEM } from "./kiem.mjs";
+import { DONG_TAC } from "./dong-tac.mjs";
+import { khungCua, NHOM } from "./goi-v2.mjs";
 import { headTileSize, MARKER, RAMP, weaponTile } from "./layers.mjs";
 import { MA_KIEM_LO_3, MA_MAT_LO_3, MA_TOC_LO_3 } from "./lo-3.mjs";
 import { MA_KIEM_LO_4, MA_MAT_LO_4, MA_PHU_KIEN_4, MA_TOC_LO_4 } from "./lo-4.mjs";
@@ -211,7 +213,7 @@ describe("kiểu tóc 137-140", () => {
     }
   });
 
-  it.each(CO)("%s: góc chéo: bảo toàn khối chậu tùng và cối xay gió", (_i, S) => {
+  it.each(CO)("%s: góc chéo: bảo toàn khối chậu tùng, cối xay gió, tai và sừng", (_i, S) => {
     for (const lay of [
       (m: number, d: boolean) => truoc(S, m, d ? "down_right" : "down"),
       (m: number, d: boolean) => dau(S, tocLay(S, d ? "up_right" : "up", 0, m)),
@@ -227,6 +229,17 @@ describe("kiểu tóc 137-140", () => {
       const [truc, cua_] = [cua(cx, "GOLD"), cua(cx, "GRIP").filter((q) => q[1] > tb(cua(cx, "GOLD"), 1) + 2)]; // prettier-ignore
       expect(cua_.length, "cửa tháp").toBeGreaterThan(0);
       expect(Math.abs(tb(cua_, 0) - tb(truc, 0)), "cửa thẳng dưới trục").toBeLessThanOrEqual(1);
+      // hai cánh trên ở 40x52 từng bị bóp còn hai điểm nên viền ăn hết ruột: đếm điểm không phải viền
+      const tren = cua(cx, "SUB").filter((q) => q[1] < tb(truc, 1) && q[2] !== dai("SUB")[3]);
+      for (const h of [-1, 1]) expect(tren.filter((q) => (q[0] + 0.5 - tb(truc, 0)) * h > 2).length, `ruột cánh trên ${h}`).toBeGreaterThanOrEqual(3); // prettier-ignore
+      // hai tai còn đủ hai bên sừng, không điểm nào trôi vào dưới sừng
+      const [dg, dt] = [lay(140, true), lay(140, false)];
+      const tai = (p: Diem[], h: number) => {
+        const xS = tb(cua(p, "GOLD"), 0);
+        return cua(p, "WHITE").filter((q) => q[2] !== dai("WHITE")[3] && (q[0] + 0.5 - xS) * h > 2).length; // prettier-ignore
+      };
+      for (const h of [-1, 1])
+        expect(tai(dg, h), `tai ${h}`).toBeGreaterThanOrEqual(tai(dt, h) - 2);
     }
   });
 
@@ -272,7 +285,7 @@ describe("kiểu tóc 137-140", () => {
       const bc = lay(138);
       const [tan, chau, than] = [cua(bc, "SUB"), cua(bc, "GOLD"), cua(bc, "GRIP")];
       expect(cum(tan), "ba tán").toBeGreaterThanOrEqual(3);
-      expect(tan.length, "tán").toBeGreaterThanOrEqual(46);
+      expect(tan.length, "tán").toBeGreaterThanOrEqual(40);
       expect(cua(bc, "WHITE").length, "vệt sáng").toBeGreaterThanOrEqual(3);
       const thanT = than.filter((q) => q[1] < cao(chau));
       expect(hang(thanT).length, "thân cao").toBeGreaterThanOrEqual(6);
@@ -373,14 +386,21 @@ describe("khuôn mặt 135-138", () => {
     // 136: vằn ngang đối xứng hai bên, sống mũi trắng, mõm sẫm
     const nv = mat(S, 136);
     const vanN = cua(nv, "GRIP");
-    const song = nv.filter((q) => Math.abs(q[0] + 0.5) < 1 && q[1] >= min(matY, 1) && q[1] < moiY);
+    const song = nv.filter((q) => Math.abs(q[0] + 0.5) < 1 && q[1] > max(matY, 1) && q[1] < moiY);
     expect(cua(song, "WHITE").length, "sống mũi trắng").toBe(song.length);
+    for (const d of ["down", "down_right"]) {
+      const giuaTran = cua(mat(S, 136, d), "GRIP").filter((q) => q[1] >= min(matY, 1) - 1 && q[1] <= max(matY, 1) && Math.abs(q[0] + 0.5) < 2.5); // prettier-ignore
+      expect(giuaTran.length, `${d}: vằn giữa hai mắt`).toBeGreaterThanOrEqual(2);
+    }
     const vanB = vanN.filter((q) => q[1] < moiY);
-    for (const h of [-1, 1]) expect(hang(traiPhai(vanB, h)).length, `vằn ${h}`).toBeGreaterThanOrEqual(4); // prettier-ignore
-    expect(
-      hang(vanB).some((y) => hang(vanB).includes(y + 1)),
-      "vằn cách nhau",
-    ).toBe(false);
+    for (const h of [-1, 1]) expect(hang(traiPhai(vanB, h)).length, `vằn ${h}`).toBeGreaterThanOrEqual(6); // prettier-ignore
+    for (const h of [-1, 1]) {
+      const y = hang(vanB.filter((q) => (q[0] + 0.5) * h > 2));
+      expect(
+        y.some((v) => y.includes(v + 1)),
+        `vằn cách nhau ${h}`,
+      ).toBe(false);
+    }
     expect(vanN.filter((q) => q[1] > moiY).length, "mõm sẫm").toBeGreaterThanOrEqual(2);
     // 137: nền vàng, vằn sẫm chạy liền ngang mặt ở dưới mắt
     const mp = mat(S, 137);
@@ -477,12 +497,19 @@ describe("phụ kiện 119-122", () => {
   it.each(CO)("%s: chéo sau: dơi con không che bàn tay giơ lên khi bổ", (_i, S) => {
     for (const g of GENDERS)
       for (const m of ["122"]) {
-        const F = frameLayers(S, { ...LOOKS[g], phuKien: m }, "up_right", "cast_slam", 0) as any;
-        const T = F.J.armR.hand;
-        const p = diem(F.parts.accessory.layer.paint());
-        const gan = Math.min(...p.map((q) => Math.hypot(q[0] - T.x, q[1] - T.y)));
-        expect(gan, `${m} ${g}`).toBeGreaterThan(6);
-        expect(tb(p, 0), `${g}: bên trái đầu`).toBeLessThan(F.J.headAnchor.x);
+        // mọi khung động tác: dơi ở nguyên bên trái, đổi bên giữa đòn thì che bàn tay đang giơ
+        for (const a of Object.values(NHOM as Record<string, string[]>).flat())
+          for (let f = 0; f < DONG_TAC[a].khung; f++) {
+            const { P, ve: v } = khungCua(a, f, "up_right");
+            if (v !== "up_right") continue;
+            const F = frameLayers(S, { ...LOOKS[g], phuKien: m }, v, a, f, P) as any;
+            const p = diem(F.parts.accessory.layer.paint());
+            expect(tb(p, 0), `${g} ${a} ${f}: bên trái đầu`).toBeLessThan(F.J.headAnchor.x);
+            if (a !== "cast_slam") continue;
+            const T = F.J.armR.hand;
+            const gan = Math.min(...p.map((q) => Math.hypot(q[0] - T.x, q[1] - T.y)));
+            expect(gan, `${m} ${g} ${f}`).toBeGreaterThan(4);
+          }
       }
   });
 

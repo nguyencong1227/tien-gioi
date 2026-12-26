@@ -31,7 +31,7 @@ const TA = {
   },
   mat: {
     135: "mặt nạ bò sữa đốm đen, mõm hồng",
-    136: "mặt nạ ngựa vằn, vằn ngang hai bên, mõm sẫm",
+    136: "mặt nạ ngựa vằn, vằn ngang hai bên và giữa trán, mõm sẫm",
     137: "mặt nạ ong, vằn ngang trên nền vàng",
     138: "mặt nạ nửa vàng nửa bạc",
   },
