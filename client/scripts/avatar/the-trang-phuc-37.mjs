@@ -28,7 +28,7 @@ const TA = {
     166: "hộp quà trắng thắt ruy băng chữ thập, nơ hai quai",
   },
   MU: {
-    115: "cái trống mặt da trắng, dây chằng vàng chữ chi",
+    115: "cái trống mặt da trắng, ba đinh vàng trên tang",
     116: "hũ mật ong, mật vàng chảy hai giọt",
     117: "bánh flan phủ nước đường, chóp kem, đĩa trắng",
   },
