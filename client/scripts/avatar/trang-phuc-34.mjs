@@ -1,9 +1,8 @@
 // Trang phục đợt ba mươi tư (QUYET_DINH_M3 mục 100.4 + 102.4, #2831): y phục 151-154, mũ 106-108, áo choàng 69-70. CHỜ DUYỆT, CHƯA vào gói game. Không có hài: khuôn hài mới (HM-01, 02) còn chờ duyệt.
 // Cùng dạng bảng và cùng dải màu quy ước với `trang-phuc-33.mjs`; món nào người dùng tick thì mới nối vào gói.
 import { RAMP } from "./layers.mjs";
-import { dongNho } from "./trang-phuc-13.mjs";
 import { tranh } from "./trang-phuc-14.mjs";
-import { B, hinhThu, hinhVat } from "./trang-phuc-15.mjs";
+import { hinhThu, hinhVat } from "./trang-phuc-15.mjs";
 import { vat, vatNu } from "./trang-phuc-2.mjs";
 
 const { MAIN, SUB, WHITE, GRIP } = RAMP;
