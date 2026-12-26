@@ -182,6 +182,32 @@ function mangLien(ds) {
   return ra;
 }
 
+const KE = [
+  [-1, 0],
+  [1, 0],
+  [0, -1],
+  [0, 1],
+];
+/** Điểm trống lẻ bị vây kín bốn phía bởi thân mũ `L` (chưa viền) cộng chi tiết `nho`: nhìn xuyên ra nền. */
+export function diemHo(L, nho) {
+  const co = new Set(nho.map(([x, y]) => y * L.w + x));
+  const kin = (x, y) => L.at(x, y) >= 0 || (L.in(x, y) && co.has(y * L.w + x));
+  const ra = [];
+  for (let y = 1; y < L.h - 1; y++)
+    for (let x = 1; x < L.w - 1; x++)
+      if (!kin(x, y) && KE.every(([a, b]) => kin(x + a, y + b))) ra.push([x, y]);
+  return ra;
+}
+/** Lấp điểm hở sinh ra khi các bộ phận dời lệch nhau: kéo dài phần thân mũ nằm phía SAU nhất ở kế bên. */
+export function lapHo(L, ho) {
+  for (const [x, y] of ho) {
+    const ke = KE.map(([a, b]) => (y + b) * L.w + x + a).filter((i) => L.ramp[i] >= 0);
+    if (!ke.length) continue; // chỉ kề chi tiết rời, không có thân mũ để kéo
+    const i = ke.reduce((a, b) => (L.depth[b] < L.depth[a] ? b : a));
+    L.put(x, y, L.ramp[i], L.tone[i], L.part[i], L.depth[i]);
+  }
+}
+
 /** Ghép lại mũ đã vẽ ở `G` (nét nhìn thẳng hoặc sau lưng) và chi tiết `nho` thành góc chéo: trả `[lớp, chi tiết]`. */
 export function chieuMu(G, nho, { R, T, ma, sau, nhoNgang }) {
   const cach = CHEO_MU[parseInt(ma, 10)] ?? {};
