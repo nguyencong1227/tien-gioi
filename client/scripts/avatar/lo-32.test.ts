@@ -241,6 +241,17 @@ describe("kiểu tóc 145-148", () => {
       );
       const cao_ = cua(lay(147, true), "SUB");
       expect(doan(cao_, Math.min(...hang(cao_))), "hai tai cáo").toBe(2);
+      // nhìn chéo trước: tai nào cũng còn lòng trắng (sau lưng không có)
+      const tamC = tb(cao_, 0);
+      const longTai = cua(lay(147, true), "WHITE").filter(
+        (q) => q[2] !== dai("WHITE")[3] && q[1] < Math.min(...hang(cao_)) + 4,
+      );
+      if (cua(lay(147, false), "WHITE").length)
+        for (const h of [-1, 1])
+          expect(
+            longTai.filter((q) => (q[0] + 0.5 - tamC) * h > 2).length,
+            `lòng tai ${h}`,
+          ).toBeGreaterThanOrEqual(1);
       const voi = cua(lay(148, true), "SUB");
       const tai = voi.filter((q) => q[2] === dai("SUB")[1]);
       for (const h of [-1, 1]) expect(tai.filter((q) => (q[0] + 0.5 - tb(voi, 0)) * h > 3).length, `tai voi ${h}`).toBeGreaterThanOrEqual(11); // prettier-ignore
@@ -271,10 +282,10 @@ describe("kiểu tóc 145-148", () => {
       expect(nap.filter((q) => q[1] > cao(hoa) && q[1] < day(hoa)).length, "nhuỵ").toBe(2);
       const coLo = hang(thanA).filter((y) => doan(thanA.filter((q) => (q[0] + 0.5 - tb(hoa, 0)) * (truocMat ? 1 : -1) > 3), y) === 2); // prettier-ignore
       expect(coLo.length, "lỗ quai").toBeGreaterThanOrEqual(2);
-      // 146: tổ vàng hai sắc xen từng tầng, cửa tổ sẫm giữa, đôi lá màu phụ trên đỉnh
+      // 146: tổ vàng hai sắc xen từng tầng, cửa tổ sẫm giữa, đai màu phụ quấn chân tổ
       const to = lay(146);
       const [vo, cuaTo, la] = [cua(to, "GOLD"), cua(to, "GRIP"), cua(to, "SUB")];
-      expect(vo.length, "tổ").toBeGreaterThanOrEqual(72);
+      expect(vo.length, "tổ").toBeGreaterThanOrEqual(66);
       expect(cuaTo.length, "cửa tổ").toBeGreaterThanOrEqual(16);
       expect(cum(cuaTo), "một cửa").toBe(1);
       expect(Math.abs(tb(cuaTo, 0) - tb(vo, 0)), "cửa giữa").toBeLessThan(1);
@@ -282,13 +293,11 @@ describe("kiểu tóc 145-148", () => {
       expect(
         tang.filter((v, i) => i > 0 && v !== tang[i - 1]).length,
         "tầng",
-      ).toBeGreaterThanOrEqual(5);
-      expect(cum(la), "hai lá").toBe(2);
-      expect(
-        Math.max(...hang(la, 0)) - Math.min(...hang(la, 0)),
-        "đôi lá gọn trên đỉnh",
-      ).toBeLessThan(10);
-      expect(tb(la, 1), "lá trên đỉnh").toBeLessThan(cao(cuaTo) - 2);
+      ).toBeGreaterThanOrEqual(4);
+      expect(hang(la), "đai một hàng").toHaveLength(1);
+      expect(la.length, "đai").toBeGreaterThanOrEqual(11);
+      expect(cao(la), "đai dưới cửa tổ").toBeGreaterThan(day(cuaTo));
+      expect(cao(vo), "đỉnh tổ trơn").toBeLessThan(cao(la) - 6);
       // 147: hai tai nhọn; nhìn trước có lòng tai và má trắng, mắt và mũi sẫm; sau lưng không có mặt
       const ho = lay(147);
       const [long, trang, net] = [cua(ho, "SUB"), cua(ho, "WHITE"), cua(ho, "GRIP")];
@@ -300,7 +309,7 @@ describe("kiểu tóc 145-148", () => {
       const tai = da.filter((q) => q[2] === dai("SUB")[1]);
       for (const h of [-1, 1]) expect(tai.filter((q) => (q[0] + 0.5 - tb(da, 0)) * h > 4).length, `tai ${h}`).toBeGreaterThanOrEqual(11); // prettier-ignore
       if (truocMat) {
-        for (const h of [-1, 1]) expect(trang.filter((q) => (q[0] + 0.5 - tb(long, 0)) * h > 2).length, `má ${h}`).toBeGreaterThanOrEqual(9); // prettier-ignore
+        for (const h of [-1, 1]) expect(trang.filter((q) => (q[0] + 0.5 - tb(long, 0)) * h > 2).length, `má ${h}`).toBeGreaterThanOrEqual(11); // prettier-ignore
         expect(cum(net), "hai mắt và mũi").toBe(3);
         expect(cum(matV), "hai mắt voi").toBe(2);
         for (const h of [-1, 1]) expect(nga.filter((q) => (q[0] + 0.5 - tb(da, 0)) * h > 1).length, `ngà ${h}`).toBeGreaterThanOrEqual(4); // prettier-ignore
@@ -349,12 +358,29 @@ describe("khuôn mặt 143-146", () => {
       for (const d of ["down", "right", "down_right"])
         expect(cua(mat(S, m, d), "EYE"), `${m} ${d}: tròng mắt`).toEqual(cua(mat(S, 1, d), "EYE"));
     const o = (p: Diem[], x: number, y: number) => p.some((q) => q[0] === x && q[1] === y);
+    // 143, 144: hai bên mắt là nền đỏ, không phải sọc hay vữa trắng
+    for (const m of [143, 144])
+      for (const d of ["down", "down_right"]) {
+        const p = mat(S, m, d);
+        const quanh = cua(mat(S, 1, d), "EYE", "WHITE").filter((q) => q[1] >= 0);
+        const xs = hang(quanh, 0);
+        for (const [x, y] of quanh)
+          for (const i of [-1, 1])
+            if (!xs.includes(x + i))
+              expect(
+                p.some((q) => q[0] === x + i && q[1] === y && dai("WHITE").includes(q[2])),
+                `${m} ${d} (${x + i},${y}) sát mắt`,
+              ).toBe(false);
+      }
     // 143: sọc đỏ sọc trắng, đi xuống một hàng thì lệch sang trái một điểm
     const keo = mat(S, 143);
     const [soc, nen] = [cua(keo, "LIP"), cua(keo, "WHITE")];
-    expect(soc.length, "sọc đỏ").toBeGreaterThanOrEqual(43);
-    expect(nen.length, "sọc trắng").toBeGreaterThanOrEqual(47);
-    const nguoc = soc.filter(([x, y]) => o(nen, x - 1, y + 1) || o(nen, x + 1, y - 1));
+    expect(soc.length, "sọc đỏ").toBeGreaterThanOrEqual(47);
+    expect(nen.length, "sọc trắng").toBeGreaterThanOrEqual(43);
+    const duoiMat = max(cua(thuong, "EYE"), 1) + 1;
+    const nguoc = soc.filter(
+      ([x, y]) => y > duoiMat && (o(nen, x - 1, y + 1) || o(nen, x + 1, y - 1)),
+    );
     expect(nguoc.length, "sọc chéo liền").toBeLessThanOrEqual(2);
     expect(Math.max(...hang(soc).map((y) => doan(soc, y))), "nhiều sọc").toBeGreaterThanOrEqual(3);
     // 144: hàng vữa trắng cách nhau ba điểm, mạch đứng của hai hàng gạch kề nhau so le
@@ -363,7 +389,9 @@ describe("khuôn mặt 143-146", () => {
     expect(gach.length, "gạch").toBeGreaterThanOrEqual(45);
     const mach = hang(vua).filter((y) => !hang(gach).includes(y));
     expect(mach.length, "hàng vữa").toBeGreaterThanOrEqual(2);
-    mach.forEach((y, i) => i && expect(y - mach[i - 1]!, "cách đều").toBe(3));
+    mach.forEach(
+      (y, i) => i && expect((y - mach[i - 1]!) % 3, "cách đều (ô mắt có thể che một hàng)").toBe(0),
+    );
     const dung = (y: number) => vua.filter((q) => q[1] === y).map((q) => q[0]);
     const yM = mach.find((y) => dung(y - 1).length && dung(y + 1).length)!;
     expect(
@@ -388,6 +416,12 @@ describe("khuôn mặt 143-146", () => {
     const cam = bom.filter((q) => Math.abs(q[0]) < 2 && q[1] > max(mom, 1));
     expect(cam.length, "bờm dưới cằm").toBeGreaterThanOrEqual(3);
     expect(mom.length, "mõm").toBe(4);
+    // nhìn ngang: mép trước (sống mũi) từ mắt tới miệng không có bờm, bờm chỉ ở phía tóc
+    const stN = mat(S, 146, "right");
+    for (const y of hang(stN).filter((y) => y >= 0 && y < moiY - 1)) {
+      const truoc_ = stN.filter((q) => q[1] === y).sort((i, j) => j[0] - i[0])[0]!;
+      expect(dai("GRIP").slice(0, 3).includes(truoc_[2]), `sống mũi hàng ${y}`).toBe(false);
+    }
     const muiS = nau.filter((q) => q[2] === dai("GRIP")[3] && q[1] === min(mom, 1) - 1 && Math.abs(q[0] + 0.5) < 2); // prettier-ignore
     expect(muiS.length, "mũi").toBeGreaterThanOrEqual(2);
   });
@@ -622,7 +656,11 @@ describe("ngoại hình vũ khí 132-135", () => {
     // 133: cán màu phụ, lồng thép phình, sợi giữa sáng, khe tối hơn
     const pl = o0("133");
     const [can, long_] = [cua(pl, "SUB"), cua(pl, "MAIN")];
-    expect(can.length, "cán").toBeGreaterThanOrEqual(16);
+    expect(can.length, "cán").toBeGreaterThanOrEqual(12);
+    const muiMau = weaponTile(S, 0);
+    expect(max(pl, 0), "ngắn hơn mẫu").toBeLessThan(
+      max(diem(muiMau.paint(), muiMau.w / 2, muiMau.h / 2), 0),
+    );
     expect(tb(long_, 0), "lồng ở đầu").toBeGreaterThan(tb(can, 0) + 4);
     expect(rong(long_), "lồng phình").toBeGreaterThanOrEqual(12);
     expect(beX(long_, max(long_, 0)), "đầu tròn").toBeLessThan(rong(long_) - 1);
@@ -639,13 +677,17 @@ describe("ngoại hình vũ khí 132-135", () => {
     expect(rong(sot), "sốt ngoằn ngoèo").toBeGreaterThanOrEqual(5);
     expect(hang(sot, 0).length, "sốt chạy dọc").toBeGreaterThanOrEqual(7);
     expect(beX(xx, max(xx, 0)), "đầu tròn").toBeLessThan(rong(ruot));
-    // 135: cán gỗ, mặt vợt màu phụ rộng gấp đôi cán, bóng trắng nằm trên mặt vợt
+    // 135: cán gỗ, mặt vợt màu phụ tô phẳng rộng gấp đôi cán, vạch gỗ ngang chỗ nối
     const vb = o0("135");
-    const [canV, matV, bong] = [cua(vb, "MAIN"), cua(vb, "SUB"), cua(vb, "WHITE")];
-    expect(matV.length, "mặt vợt").toBeGreaterThanOrEqual(42);
+    const [canV, matV] = [cua(vb, "MAIN"), cua(vb, "SUB")];
+    expect(matV.length, "mặt vợt").toBeGreaterThanOrEqual(40);
     expect(rong(matV), "mặt rộng").toBeGreaterThanOrEqual(beX(canV, min(canV, 0) + 1) * 2);
-    expect(bong.length, "bóng").toBeGreaterThanOrEqual(4);
-    expect(max(bong, 0), "bóng trong mặt vợt").toBeLessThan(max(matV, 0));
+    expect(cua(vb, "WHITE"), "không có đốm trắng").toEqual([]);
+    expect(
+      new Set(matV.map((q) => q[2]).filter((c) => c !== dai("SUB")[3])).size,
+      "mặt phẳng một sắc",
+    ).toBe(1);
+    expect(rong(canV), "vạch gỗ ngang").toBeGreaterThanOrEqual(8);
     expect(tb(canV, 0), "cán phía tay").toBeLessThan(tb(matV, 0) - 4);
   });
 });

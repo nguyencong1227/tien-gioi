@@ -25,7 +25,7 @@ const CHO = { nam: "nam", nu: "nữ", chung: "nam và nữ" };
 const TA = {
   toc: {
     145: "ấm trà màu dây vẽ hoa mai trắng, nắp vàng",
-    146: "tổ ong vàng nhiều tầng, cửa tổ sẫm, đôi lá màu dây",
+    146: "tổ ong vàng nhiều tầng, cửa tổ sẫm, đai màu dây",
     147: "đầu cáo màu dây, tai nhọn, má trắng, mũi sẫm",
     148: "đầu voi màu dây, tai to, vòi dài, ngà trắng",
   },
@@ -45,7 +45,7 @@ const TA = {
     132: "ná cao su chạc gỗ, dây đỏ võng giữa hai nhánh",
     133: "phới lồng dây thép, cán màu",
     134: "xúc xích xiên que, sốt vàng ngoằn ngoèo",
-    135: "vợt bóng bàn cán gỗ, bóng trắng trên mặt vợt",
+    135: "vợt bóng bàn cán gỗ, mặt cao su đỏ phẳng",
   },
 };
 export function theLo32() {

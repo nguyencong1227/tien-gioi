@@ -22,21 +22,21 @@ const AM_TRA = [
   "....hhhhhhhhh....",
 ];
 const TO_ONG = [
-  "....sss.g.sSS....",
-  ".....ssggggSS....",
+  ".......ggg.......",
+  ".....gggggGG.....",
   "....GGGGGGGGG....",
   "...gggggggggGG...",
   "..GGGGGkkkGGGGG..",
   "..ggggkkkkkgggG..",
   "..ggggkkkkkgggG..",
   "..GGGGGkkkGGGGG..",
-  "...gggggggggGG...",
+  "...ssssssssSSS...",
   "....hhhhhhhhh....",
 ];
 const CAO = [
   "..s...........S..",
-  "..ss.........SS..",
   "..sws.......SwS..",
+  "..swws.....SwwS..",
   "..swsssssssSSwS..",
   "..sssssssssssSS..",
   ".ssskkssssskkSSS.",
@@ -84,7 +84,7 @@ const VOI_SAU = [
 export const TOC_LO_32 = {
   // ấm trà màu dây vẽ hoa mai trắng, nắp và vành vàng, vòi bên trái, quai bên phải
   145: { ten: "trà hồ kế", lien_khoi: true, bop_xa: 0.86, cho: "nu", dai: 2.0, rong: 1.0, mai: "lech", mai_ben: 1.4, ...kieu(AM_TRA, -0.72) }, // prettier-ignore
-  // tổ ong nhiều tầng, cửa tổ tròn sẫm, đôi lá màu dây trên đỉnh
+  // tổ ong nhiều tầng, cửa tổ tròn sẫm, đai màu dây quấn chân tổ
   146: { ten: "phong sào kế", lien_khoi: true, bop_xa: 0.86, cho: "nam", dai: 1.6, rong: 1.0, mai: "vuot", mai_ben: 1.0, ...kieu(TO_ONG, -0.72) }, // prettier-ignore
   // đầu cáo: tai nhọn lòng trắng, má trắng, mũi sẫm
   147: { ten: "linh hồ kế", lien_khoi: true, bop_xa: 0.86, cho: "nu", dai: 2.4, rong: 1.0, mai: "ngoi", mai_ben: 1.4, ...kieu(CAO, -0.72, CAO_SAU) }, // prettier-ignore
@@ -94,6 +94,9 @@ export const TOC_LO_32 = {
 export const MA_TOC_LO_32 = Object.keys(TOC_LO_32).map(Number);
 
 const du = (a, b) => ((a % b) + b) % b;
+/** Ô sát mắt, `d` = số hàng nới thêm trên dưới: mặt nạ nhiều hoa văn tô phẳng ở đây để không lẫn mất mắt. */
+const satMat = (c, x, v, d = 0) =>
+  v >= -d && v <= c.day + d && c.trong.some(([t, s]) => (x - t) * s >= -1 && (x - t) * s <= 2);
 /** Khuôn mặt 143-146: cùng trường với `MAT_LO_3`. */
 export const MAT_LO_32 = {
   143: {
@@ -103,7 +106,7 @@ export const MAT_LO_32 = {
     them(c) {
       const a = Math.min(...c.giua);
       phu(c, -4, c.my + 4, (x, v) =>
-        du(x - a + v, 4) < 2 ? c.cham(x, v, LIP, 1) : c.cham(x, v, WHITE, 0),
+        satMat(c, x, v) || du(x - a + v, 4) < 2 ? c.cham(x, v, LIP, 1) : c.cham(x, v, WHITE, 0),
       );
     },
   },
@@ -115,7 +118,9 @@ export const MAT_LO_32 = {
       const a = Math.min(...c.giua);
       phu(c, -4, c.my + 4, (x, v) => {
         const h = Math.floor((v - c.day - 1) / 3);
-        const mach = du(v - c.day - 1, 3) === 0 || du(x - a + (du(h, 2) ? 2 : 0), 5) === 0;
+        const mach =
+          !satMat(c, x, v) &&
+          (du(v - c.day - 1, 3) === 0 || du(x - a + (du(h, 2) ? 2 : 0), 5) === 0);
         c.cham(x, v, mach ? WHITE : LIP, mach ? 1 : 1 + du(h, 2));
       });
     },
@@ -128,7 +133,7 @@ export const MAT_LO_32 = {
       const a = Math.min(...c.giua);
       const b = c.ngang ? a : a + 1;
       phu(c, -4, c.my + 4, (x, v) => {
-        const quang = v >= -1 && v <= c.day + 1 && c.trong.some(([t, s]) => (x - t) * s >= -1 && (x - t) * s <= 2); // prettier-ignore
+        const quang = satMat(c, x, v, 1);
         if (quang) c.cham(x, v, WHITE, 0);
         else c.cham(x, v, GRIP, du(v, 2) === 0 && du(x + v / 2, 2) === 0 ? 0 : 1);
       });
@@ -144,7 +149,10 @@ export const MAT_LO_32 = {
       const a = Math.min(...c.giua);
       const b = c.ngang ? a : a + 1;
       phu(c, -4, c.my + 4, (x, v) => {
-        const bom = Math.abs(x + 0.5 - c.ox) > c.nua(v) - 2 || v < -1;
+        // nhìn ngang: mép trước là sống mũi nên chỉ có bờm ở phía tóc
+        const u = x + 0.5 - c.ox;
+        const bom =
+          (c.ngang ? -u : Math.abs(u)) > c.nua(v) - 2 || v < -1 || (c.ngang && v > c.my + 1);
         c.cham(x, v, bom ? GRIP : GOLD, bom ? du(x + v, 2) : 0);
       });
       for (let x = a - 1; x <= b + 1; x++) c.cham(x, c.my, WHITE, 0);
@@ -340,14 +348,16 @@ export const KIEM_LO_32 = {
     id: "ws_phoi_long",
     ...DO,
     hinh({ t, s, dai }) {
-      const u = t / dai;
+      // ngắn hơn mẫu một chút để đầu phới không bị cắt khi đâm ngang
+      const D = dai - 1.2;
+      const u = t / D;
       if (t < 0 || u > 1) return null;
       const a = Math.abs(s);
       if (u < 0.3) return a < 1.8 ? [SUB, s < 0 ? 0 : 1] : null;
       const p = (u - 0.3) / 0.7;
-      const w = 5.6 * Math.sqrt(Math.max(0, 1 - ((p - 0.6) / (p < 0.6 ? 0.66 : 0.4)) ** 2));
+      const w = 5.6 * Math.sqrt(Math.max(0, 1 - ((p - 0.54) / (p < 0.54 ? 0.62 : 0.47)) ** 2));
       if (a > w) return null;
-      if (a > w - 1.6 || a < 0.8 || t > dai - 1.4) return [MAIN, s < 0 ? 0 : 1];
+      if (a > w - 1.6 || a < 0.8 || t > D - 1.4) return [MAIN, s < 0 ? 0 : 1];
       return [MAIN, a > w - 2.6 ? 3 : 2];
     },
   },
@@ -369,7 +379,7 @@ export const KIEM_LO_32 = {
       return [MAIN, s < -1.6 ? 0 : s > 1.6 ? 2 : 1];
     },
   },
-  // vợt bóng bàn: cán gỗ, mặt cao su màu phụ, quả bóng trắng
+  // vợt bóng bàn: cán gỗ, mặt cao su màu phụ tô phẳng, vạch gỗ ngang chỗ nối cán
   135: {
     ten: "Bình bàng phách",
     id: "ws_vot_bong_ban",
@@ -381,8 +391,7 @@ export const KIEM_LO_32 = {
       const r = Math.min(dai * 0.36, 7);
       const x = t - (dai - r);
       if (Math.hypot(x, s) <= r) {
-        if (Math.hypot(x - 1, s + 1) < 1.3) return [WHITE, 0];
-        return x < -r * 0.62 ? [MAIN, 0] : [SUB, s < 0 ? 0 : 1];
+        return x < -r * 0.4 ? [MAIN, x < -r * 0.55 ? 0 : 2] : [SUB, 1];
       }
       return t < dai - r ? (a < 1.9 ? [MAIN, s < 0 ? 0 : 2] : null) : null;
     },
