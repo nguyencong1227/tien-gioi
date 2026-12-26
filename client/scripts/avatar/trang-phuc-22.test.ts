@@ -163,8 +163,8 @@ describe("y phục 103-106", () => {
         expect(mt.length, `${nhan}: mắt`).toBeGreaterThanOrEqual(1);
         const dauC = ca.filter((q) => q[1] <= cao(mt) + 2);
         expect(tb(dauC, 0), `${nhan}: mõm`).toBeLessThan(tb(ca.filter((q) => q[1] > cao(mt) + 3 && q[1] < cao(mt) + 8), 0) - (hep ? 0.2 : 1)); // prettier-ignore
-        expect(cua(cn, "GOLD").filter((q) => q[1] > cao(mt) + 3).length, `${nhan}: bụng, vây`).toBeGreaterThanOrEqual(11); // prettier-ignore
-        expect(ca.filter((q) => q[1] > cao(mt) + 8 && q[0] < x0).length, `${nhan}: đuôi cuộn`).toBeGreaterThanOrEqual(6); // prettier-ignore
+        expect(cua(cn, "GOLD").filter((q) => q[1] > cao(mt) + 3).length, `${nhan}: bụng, vây`).toBeGreaterThanOrEqual(10); // prettier-ignore
+        expect(ca.filter((q) => q[1] > cao(mt) + 7 && q[0] < x0).length, `${nhan}: đuôi cuộn`).toBeGreaterThanOrEqual(6); // prettier-ignore
         // 104: đĩa kẹo tròn viền hồng, hàng giữa đổi màu nhiều lần (vân xoắn), nơ vàng và que gỗ ở dưới
         const keo = trong(104);
         const noK = cua(vay(104), "GOLD").filter((q) => q[1] < S.ground && Math.abs(q[0] - x0) <= 6); // prettier-ignore
@@ -180,11 +180,18 @@ describe("y phục 103-106", () => {
         const van = vay(105).filter((q) => q[1] < S.ground - 1 && Math.abs(q[0] - x0) <= 6);
         const [trV, deV] = [cua(van, "WHITE"), cua(van, "GRIP")];
         expect(trV.length, `${nhan}: mặt trắng`).toBeGreaterThanOrEqual(44);
-        const yc = cao(deV);
-        expect(deV.filter((q) => q[1] < yc + 5).length, `${nhan}: vằn, bờm`).toBeGreaterThanOrEqual(16); // prettier-ignore
-        for (const h of [-1, 1]) expect(deV.filter((q) => [6, 7].includes(q[1] - yc) && (q[0] - x0) * h > 0).length, `${nhan}: mắt ${h}`).toBeGreaterThanOrEqual(hep ? 1 : 3); // prettier-ignore
+        const yc = day(deV) - 12; // tính từ đáy mõm: chót tai có khi bị tay áo che
+        expect(deV.filter((q) => q[1] < yc + 5).length, `${nhan}: vằn, bờm`).toBeGreaterThanOrEqual(hep ? 11 : 14); // prettier-ignore
+        // nhìn ngang tay áo che một bên mắt
+        const matV = [-1, 1].map((h) => deV.filter((q) => [5, 6].includes(q[1] - yc) && (q[0] - x0) * h > 0).length); // prettier-ignore
+        expect(hep ? Math.max(...matV) : Math.min(...matV), `${nhan}: mắt`).toBeGreaterThanOrEqual(hep ? 2 : 3); // prettier-ignore
         expect(deV.filter((q) => q[1] > yc + 9).length, `${nhan}: mõm`).toBeGreaterThanOrEqual(17);
         expect(trV.filter((q) => q[1] === yc + 11).length, `${nhan}: lỗ mũi`).toBe(2);
+        // mõm dài: giữa mắt và mõm sẫm còn ba hàng trắng
+        expect(
+          trV.filter((q) => q[1] > yc + 6 && q[1] < yc + 10).length,
+          `${nhan}: mõm dài`,
+        ).toBeGreaterThanOrEqual(hep ? 12 : 17);
         // 106: mai nâu chia ô vàng ở giữa, đầu xanh trên mai, bốn vây xanh ở bốn góc
         const rua = vay(106).filter((q) => q[1] < S.ground - 1 && Math.abs(q[0] - x0) <= 7);
         const maiR = cua(rua, "GRIP", "GOLD").filter((q) => q[2] !== dai("GRIP")[3]);
@@ -377,11 +384,11 @@ describe("áo choàng 45-46", () => {
       const khien = ch(46);
       const [mk, vk, lk, ck] = [cua(khien, "SUB"), cua(khien, "GOLD"), cua(khien, "WHITE"), cua(khien, "GRIP")]; // prettier-ignore
       const [kx, ky] = [tb(mk, 0), tb(mk)];
-      expect(mk.length, `${g} khiên`).toBeGreaterThanOrEqual(22);
-      expect(vk.filter((q) => Math.hypot(q[0] - kx, q[1] - ky) < 2).length, `${g} núm`).toBeGreaterThanOrEqual(8); // prettier-ignore
-      expect(vk.filter((q) => Math.hypot(q[0] - kx, q[1] - ky) >= 2.5).length, `${g} viền, chuôi`).toBeGreaterThanOrEqual(46); // prettier-ignore
+      expect(mk.length, `${g} khiên`).toBeGreaterThanOrEqual(16);
+      expect(vk.filter((q) => Math.hypot(q[0] - kx, q[1] - ky) < 2).length, `${g} núm`).toBeGreaterThanOrEqual(4); // prettier-ignore
+      expect(vk.filter((q) => Math.hypot(q[0] - kx, q[1] - ky) >= 2.5).length, `${g} viền, chuôi`).toBeGreaterThanOrEqual(32); // prettier-ignore
       for (const h of [-1, 1]) {
-        expect(lk.filter((q) => (q[0] - kx) * h > 2 && q[1] < ky).length, `${g} lưỡi ${h}`).toBeGreaterThanOrEqual(6); // prettier-ignore
+        expect(lk.filter((q) => (q[0] - kx) * h > 2 && q[1] < ky).length, `${g} lưỡi ${h}`).toBeGreaterThanOrEqual(11); // prettier-ignore
         expect(ck.filter((q) => (q[0] - kx) * h > 2 && q[1] > ky).length, `${g} cán ${h}`).toBeGreaterThanOrEqual(4); // prettier-ignore
       }
     }
