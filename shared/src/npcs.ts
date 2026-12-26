@@ -348,8 +348,8 @@ export const NPCS: NpcDef[] = [
     mapId: HAN_VAN_ID,
     name: "Tô Kiếm Thanh",
     title: "Sứ giả Thanh Vân",
-    x: 1975,
-    y: 3585,
+    x: 2005,
+    y: 3625,
     dialog: [
       "Ta Tô Kiếm Thanh, sứ giả Thanh Vân Kiếm Tông. Đại tông sai ta tới Hàn Vân xem biên sự — kiếm của chúng ta là để dùng, không phải để treo, nên ta tìm kẻ dám ra tay.",
       "Thanh Vân Kiếm Tông ở giữa trung nguyên, hệ kim, chính đạo, kiếm khí rạch mây làm đôi. Hòa ước với các môn phái chỉ là giấy nếu không có người cầm kiếm đằng sau.",
