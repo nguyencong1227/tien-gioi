@@ -319,7 +319,7 @@
     },
     "shield": {
       "ma": "AT-05",
-      "gain": 0.8,
+      "gain": 1.9,
       "path": "tieng/vktt/combat-shield.mp3",
       "v": "d162259148ed",
       "dur": 1.48

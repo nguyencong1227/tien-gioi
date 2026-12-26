@@ -182,7 +182,7 @@ Tác giả Hải Quân · Bắc Team, dùng với sự cho phép của tác gi�
 |---|---|---|---|
 | `client/public/packs/nhac/vktt/town.mp3` | `site/audio/bgm/town.mp3` | đưa về khoảng -20 LUFS, MP3 96 kbps | `8113fe47fe40b3cd054a78954142b6999f47f987d8be8b8717ffabbd8e25526d` |
 | `client/public/packs/nhac/vktt/wild.mp3` | `site/audio/bgm/wild.mp3` | cắt 200 giây đầu, đưa về khoảng -20 LUFS, MP3 80 kbps | `8135f7186839f388caf3461661f68d28016e5f244c3e83106c1e9d32f98ee81f` |
-| `client/public/packs/moi-truong/vktt/night.mp3` | `site/audio/amb/night.mp3` | đưa về khoảng -20 LUFS, MP3 80 kbps | `c2f16c6abbed8e46a9eabe063c06b1e2460e70e3439287a5d7d58368bde55b36` |
+| `client/public/packs/moi-truong/vktt/night.mp3` | `site/audio/amb/night.mp3` | đưa về khoảng -27 LUFS, MP3 80 kbps | `856085b0f65039a27075f26894dd1c9b2339cea51f3222a143451802a4554e89` |
 | `client/public/packs/tieng/vktt/breakthrough.mp3` | `site/audio/sfx/breakthrough.mp3` | chỉnh đỉnh về -3 dBFS, MP3 64 kbps mono | `526bbb03a03cd08fe2f72cbeee28d8ad0d3000649974bb6638e467c1dec107c1` |
 | `client/public/packs/tieng/vktt/teleport.mp3` | `site/audio/sfx/teleport.mp3` | chỉnh đỉnh về -3 dBFS, MP3 64 kbps mono | `3aefe42454ff068f3621b2aea8c23365ed4eced0c4fb453d19e7908184d4175d` |
 | `client/public/packs/tieng/vktt/combat-win.mp3` | `site/audio/sfx/combat-win.mp3` | chỉnh đỉnh về -3 dBFS, MP3 64 kbps mono | `738a4b0460dd55d95741e121f8874b8950a1d57a628ec53218154cfe9684e86d` |
@@ -257,11 +257,11 @@ Dev O sinh bằng Stable Audio 3 Small SFX (Stability AI Community License: dùn
 | `client/public/packs/tieng/ai/ho_danh.mp3` | AT-305 Hổ: ra đòn | `8f1a1d677f0cbbe583c57d37c0d25aa0d97ba664baecb215a1d4757afe62f602` |
 | `client/public/packs/tieng/ai/ho_guc.mp3` | AT-306 Hổ: gục | `b8bd74068b688fc8e660f68ed3361cba4820a14f8f3d1f469eb378d73d1c2610` |
 | `client/public/packs/tieng/ai/xa_danh.mp3` | AT-307 Rắn: ra đòn | `361d04c6b01454faa3027b3ac14cc75c6572348a5278c79f60dedb359bfe6218` |
-| `client/public/packs/tieng/ai/xa_guc.mp3` | AT-308 Rắn: gục | `42a07da7f2c8088237fd5c4317181ec974bdb81fd881fa650ba1c7fe0bc12f28` |
+| `client/public/packs/tieng/ai/xa_guc.mp3` | AT-308 Rắn: gục | `7dd097ef0d12c9ffca2e45c8f63462590dab4a6712278fd8fbe65c6ad171181b` |
 | `client/public/packs/tieng/ai/cao_danh.mp3` | AT-309 Cáo: ra đòn | `c5f22cbc226a1cec72c84ad515d41b6ecc87ed0148819be602ca165bac8bc372` |
 | `client/public/packs/tieng/ai/cao_guc.mp3` | AT-310 Cáo: gục | `8ea7462d2d0588b14b9e7afba98755d596d408646fbfe614629f0233dbe4b0bf` |
-| `client/public/packs/tieng/ai/da_danh.mp3` | AT-311 Đá, khôi lỗi: ra đòn | `ee68232a73f2e6378bb99ed20e9630a7b0cde98aaa2d8e2b6f64cb0bc99514da` |
-| `client/public/packs/tieng/ai/da_guc.mp3` | AT-312 Đá, khôi lỗi: gục | `ce643b58e3ab06c5eead0e170fa281365450575a2e8175a1b5e5d0ff70076af7` |
+| `client/public/packs/tieng/ai/da_danh.mp3` | AT-311 Đá, khôi lỗi: ra đòn | `0b9f7d18a35d917421720a3915604f93ba0d6566e52a1d52c25abf4fe10b1c24` |
+| `client/public/packs/tieng/ai/da_guc.mp3` | AT-312 Đá, khôi lỗi: gục | `55c216372a3cd4384ad889167cdd8cd9ec9740731fa04e3ef92f8c76f3283e8b` |
 | `client/public/packs/tieng/ai/coc_danh.mp3` | AT-313 Cóc: ra đòn | `6d24089f017e04147fc6dc24005593f2a583e9f42a29b1902e1c980cf6768fdb` |
 | `client/public/packs/tieng/ai/coc_guc.mp3` | AT-314 Cóc: gục | `b7a238e0b4744653b348a794f7d2fedf28f71351ad601f0772380ceec20f4196` |
 | `client/public/packs/tieng/ai/giao_danh.mp3` | AT-315 Giao long: ra đòn | `141ae73f97f471cd399ea18d35ac05e1cf5bc40347b130865332a9fedbb49918` |
@@ -272,8 +272,8 @@ Dev O sinh bằng Stable Audio 3 Small SFX (Stability AI Community License: dùn
 | `client/public/packs/tieng/ai/thi_guc.mp3` | AT-320 Cương thi: gục | `8d17b4f887215d50370bd1f0c88f80162d3c17436de90ea5e0d3a0e754edc72b` |
 | `client/public/packs/tieng/ai/nguoi_danh.mp3` | AT-321 Người, binh lính: ra đòn | `137de7feaec8a6d732fbe73109b7fdfbd2d551dfc554e3fb58cc17ee6e9947ae` |
 | `client/public/packs/tieng/ai/nguoi_guc.mp3` | AT-322 Người, binh lính: gục | `a0d727c33f99f391766ab99c603cd51756f6897a2a057b7cac12538084b67274` |
-| `client/public/packs/tieng/ai/hat_danh.mp3` | AT-323 Hạt (bọ cạp): ra đòn | `2a57e0d3f5225fabe397d7e964abb7e6cae395e6753061ed263b8199449b2f7c` |
-| `client/public/packs/tieng/ai/hat_guc.mp3` | AT-324 Hạt (bọ cạp): gục | `0eae5906329b5fab14e8b0d21d000e934e27c79384e38ee96466c9dba16c80d1` |
+| `client/public/packs/tieng/ai/hat_danh.mp3` | AT-323 Hạt (bọ cạp): ra đòn | `12b41553840a9bafd278f158949166683578458bd5cb4574874650d3e5e8c27d` |
+| `client/public/packs/tieng/ai/hat_guc.mp3` | AT-324 Hạt (bọ cạp): gục | `c8b44f959377927407eb9b59682c82f046afec1dd539d3218ae52fd357952b00` |
 | `client/public/packs/tieng/ai/hung_danh.mp3` | AT-325 Gấu: ra đòn | `4d03e7cd0e7e8a94ecb1c9f987f913e4d105e4a6c5eca762d71912ecc56449f0` |
 | `client/public/packs/tieng/ai/hung_guc.mp3` | AT-326 Gấu: gục | `9ffa4603a0b2ac69534accf30a0741b18e285fa75795b8b607401f59b0b877a2` |
 | `client/public/packs/tieng/ai/vien_danh.mp3` | AT-327 Vượn: ra đòn | `5929725e5801a9055d34c3ede91c3779b6bb52c12a92a66711c82d879610a227` |
