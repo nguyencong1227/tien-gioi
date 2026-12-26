@@ -548,29 +548,43 @@ export class GameMap {
     if (this.def.kind === "arena") return false; // không hồi nhanh / không tính là trấn
     const zone = this.def.town.zone;
     if (!zone) return Math.hypot(x - this.townPx.x, y - this.townPx.y) <= this.townPx.r + pad;
-    // khoảng cách từ điểm tới hình chữ nhật (0 nếu ở trong) không quá `pad`
-    return zone.some((q) => {
+    return this.zoneDist(x, y) <= pad;
+  }
+
+  /** Khoảng cách (px) từ điểm tới vùng trấn `town.zone` (0 nếu ở trong). Chỉ gọi khi bản đồ có `zone`. */
+  private zoneDist(x: number, y: number): number {
+    let best = Infinity;
+    for (const q of this.def.town.zone!) {
       const dx = Math.max(q.x * TILE - x, 0, x - (q.x + q.w) * TILE);
       const dy = Math.max(q.y * TILE - y, 0, y - (q.y + q.h) * TILE);
-      return Math.hypot(dx, dy) <= pad;
-    });
+      best = Math.min(best, Math.hypot(dx, dy));
+    }
+    return best;
   }
 
   /**
    * Độ nguy hiểm theo khoảng cách tới trấn: 0..1. Đạt 1 ở khoảng cách bằng nửa cạnh NGẮN của bản đồ
    * (bản đồ vuông thì là nửa cạnh, như trước); bản đồ chữ nhật không bị "dài" làm loãng.
+   * Trấn theo vùng (`town.zone`) đo từ MÉP vùng: trấn rộng ra thì dải ít nguy hiểm lùi theo, bãi săn cấp thấp không bị vùng nuốt mất (mục 114.7).
    */
   dangerAt(x: number, y: number): number {
-    const d = Math.hypot(x - this.townPx.x, y - this.townPx.y);
-    return Math.min(1, Math.max(0, (d - this.townPx.r) / this.dangerSpanPx));
+    const past = this.def.town.zone
+      ? this.zoneDist(x, y)
+      : Math.hypot(x - this.townPx.x, y - this.townPx.y) - this.townPx.r;
+    return Math.min(1, Math.max(0, past / this.dangerSpanPx));
   }
 
   /**
    * Bán kính (px) quanh tâm trấn mà ở đó `dangerAt = danger`: nghịch đảo của `dangerAt` theo khoảng cách.
    * Nơi vẽ vòng nguy hiểm (bản đồ nhỏ / lớn, mũi tên chỉ đường) gọi hàm này, không tự chép công thức.
+   * Trấn theo vùng thì chỉ XẤP XỈ (vòng quanh tâm, bắt đầu từ bán kính hình tròn cùng diện tích với vùng).
    */
   dangerRadius(danger: number): number {
-    return this.townPx.r + danger * this.dangerSpanPx;
+    const zone = this.def.town.zone;
+    const base = zone
+      ? Math.sqrt(zone.reduce((sum, q) => sum + q.w * q.h, 0) / Math.PI) * TILE
+      : this.townPx.r;
+    return base + danger * this.dangerSpanPx;
   }
 }
 
@@ -1457,9 +1471,13 @@ export function adoptTiledMaps(sources: Readonly<Record<string, unknown>>): stri
     if (idx < 0) throw new Error(`adoptTiledMaps: '${id}' không phải bản đồ thường`);
     const file = mapDefFromTiled(src, TILE);
     if (file.id !== id) throw new Error(`adoptTiledMaps: tệp của '${id}' khai id '${file.id}'`);
-    // vật đặt tay khai ở sổ đăng ký, tệp Tiled không có
-    const { props } = worldDefs[idx]!;
-    const def = props ? { ...file, props } : file;
+    // vật đặt tay và vùng trấn khai ở sổ đăng ký, tệp Tiled không có
+    const { props, town } = worldDefs[idx]!;
+    const def = {
+      ...file,
+      ...(props ? { props } : {}),
+      ...(town.zone ? { town: { ...file.town, zone: town.zone } } : {}),
+    };
     worldDefs[idx] = def;
     mapById[id] = def;
     mapCache.delete(id);
