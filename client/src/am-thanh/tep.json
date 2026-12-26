@@ -238,5 +238,20 @@
     "path": "nhac/ai/town_ma_xa_hoang.mp3",
     "v": "534ab72e734f",
     "dur": 54.9
+  },
+  "town_u_hung_linh": {
+    "path": "nhac/ai/town_u_hung_linh.mp3",
+    "v": "1d6fffcd0a46",
+    "dur": 71.57
+  },
+  "town_liet_ho_hoang": {
+    "path": "nhac/ai/town_liet_ho_hoang.mp3",
+    "v": "20720d847871",
+    "dur": 86.48
+  },
+  "town_linh_vien_son": {
+    "path": "nhac/ai/town_linh_vien_son.mp3",
+    "v": "72c7c9855483",
+    "dur": 78.79
   }
 }
