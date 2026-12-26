@@ -37,11 +37,15 @@ Mỗi bản nhạc / tiếng có một MÃ (QUYET_DINH_M3 mục 111.5). Nghe l�
 | NH-32 | Trùm, giai đoạn cuối | trùm trong tầm đã sang giai đoạn cuối | AI (ACE-Step 1.5) | 51 s | 598 |
 | NH-33 | Hoàng Tuyền | màn Hoàng Tuyền | AI (ACE-Step 1.5) | 51 s | 598 |
 | NH-34 | Đột phá, lôi kiếp | đang hỏi đột phá, và 45 giây sau khi đột phá thành công | AI (ACE-Step 1.5) | 64 s | 752 |
+| NH-35 | Thanh Lộ Trạm | trong Thanh Lộ Trạm (Hắc Phong Cốc) | AI (ACE-Step 1.5) | 58 s | 685 |
+| NH-36 | Vọng Sương Trạm | trong Vọng Sương Trạm (Âm Sương Trạch) | AI (ACE-Step 1.5) | 47 s | 547 |
+| NH-37 | Hàn Vân Trạm | trong Hàn Vân Trạm (Hàn Vân Lĩnh) | AI (ACE-Step 1.5) | 56 s | 661 |
+| NH-38 | Tuyết Đao Quan | trong Tuyết Đao Quan (Lang Hoang) | AI (ACE-Step 1.5) | 92 s | 1082 |
 | MT-01 | Đêm, côn trùng | ngoài trấn ở Âm Sương Trạch, U Hồn Điện, Hồ Lâm Hải, Ma Xà Hoang, U Hùng Lĩnh | Vạn Kiếp Tu Tiên | 23 s | 224 |
 
 NH-03, NH-04, NH-05 (Vạn Kiếp: tông môn, giao chiến, vực sâu) đã bỏ, thay bằng NH-27, NH-30, NH-31, NH-29.
 
-Bản đồ chưa có bản riêng và trấn ngoài Lạc Hà dùng NH-01 / NH-02.
+Trạm và bản đồ chưa có bản riêng dùng NH-01 / NH-02.
 
 ## Tiếng dạng tệp
 

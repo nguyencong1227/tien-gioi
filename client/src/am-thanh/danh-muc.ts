@@ -32,7 +32,11 @@ export type MusicId =
   | "boss"
   | "boss_late"
   | "limbo"
-  | "tribulation";
+  | "tribulation"
+  | "town_hac_phong"
+  | "town_am_suong"
+  | "town_han_van"
+  | "town_lang_hoang";
 export type SampleId = Exclude<FileId, MusicId>;
 
 export interface AudioFile {
@@ -82,6 +86,10 @@ export const MUSIC: Readonly<Record<MusicId, AudioFile>> = {
   boss_late: f("boss_late", "NH-32", 0.85),
   limbo: f("limbo", "NH-33", 0.85),
   tribulation: f("tribulation", "NH-34", 0.85),
+  town_hac_phong: f("town_hac_phong", "NH-35", 0.8),
+  town_am_suong: f("town_am_suong", "NH-36", 0.8),
+  town_han_van: f("town_han_van", "NH-37", 0.8),
+  town_lang_hoang: f("town_lang_hoang", "NH-38", 0.8),
 };
 
 export const SAMPLES: Readonly<Record<SampleId, AudioFile>> = {
