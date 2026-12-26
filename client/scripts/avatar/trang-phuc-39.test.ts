@@ -219,44 +219,34 @@ describe("y phục 171-174", () => {
           );
         const cot = (p: Diem[], y: number) => hang(p, y).map((q) => q[0] - x0);
         const trong = (p: Diem[], y: number, n: number) => cot(p, y).filter((x) => Math.abs(x) < n);
-        // 171: thân màu phụ bầu, đai trắng ngang có ba điểm vàng, vòi thấp bên trái, quai cong bên phải, hơi trắng trên núm vàng
-        const [am, daiA, vA] = ["SUB", "WHITE", "GOLD"].map((r) => vt(171, r)) as [
-          Diem[],
-          Diem[],
-          Diem[],
-        ];
-        const yA = day(daiA) - 2;
-        expect(trong(daiA, yA, 4), `${nhan}: đai trắng`).toEqual([-3, -2, -1, 0, 1, 2, 3]);
-        expect(trong(vA, yA + 1, 4), `${nhan}: hoa trên đai`).toEqual([-2, 1]);
-        const hoi = daiA.filter((q) => q[1] < yA - 3);
-        expect(
-          hoi.map((q) => [q[0] - x0, q[1] - yA]).sort((a, b) => a[1]! - b[1]!),
-          `${nhan}: làn hơi`,
-        ).toEqual([
-          [0, -7],
-          [-1, -6],
-          [0, -5],
+        // 171: ấm trắng bầu vẽ hoa màu phụ, vòi bên trái, quai hở bên phải, nắp và đế vàng, hơi trắng trên núm
+        const [men, hoaA, vA] = ["WHITE", "SUB", "GOLD"].map((r) => vt(171, r)) as [Diem[], Diem[], Diem[]]; // prettier-ignore
+        const yA = day(vA);
+        expect(trong(vA, yA, 4), `${nhan}: đế vàng`).toEqual([-2, -1, 0, 1, 2]);
+        expect([cot(vA, yA - 8), cot(vA, yA - 7)], `${nhan}: núm và nắp vàng`).toEqual([
+          [0],
+          [-1, 0, 1],
         ]);
-        expect(cot(vA, yA - 4), `${nhan}: núm vàng`).toEqual([0]);
-        expect(trong(vA, yA + 4, 3), `${nhan}: đế vàng`).toEqual([-2, -1, 0, 1, 2]);
-        expect(
-          [-3, -2, -1].map((i) => trong(am, yA + i, 5).length),
-          `${nhan}: vai ấm nở dần`,
-        ).toEqual([5, 7, 9]);
+        expect(trong(hoaA, yA - 3, 4), `${nhan}: hoa trên thân`).toEqual([-2, -1, 1, 2]);
+        const hoi = men.filter((q) => q[1] < yA - 8);
+        expect(hoi.map((q) => [q[0] - x0, q[1] - yA]).sort((a, b) => a[1]! - b[1]!), `${nhan}: làn hơi`).toEqual([[0, -11], [-1, -10], [0, -9]]); // prettier-ignore
+        for (const i of [5, 4])
+          expect(trong(men, yA - i, 4).length, `${nhan}: thân ấm hàng ${i}`).toBe(7);
         if (!hep) {
           expect(
-            am.filter((q) => q[0] - x0 < -4 && q[1] < yA).length,
+            men.filter((q) => q[0] - x0 < -4 && q[1] > yA - 6 && q[1] < yA - 3).length,
             `${nhan}: vòi`,
           ).toBeGreaterThanOrEqual(1);
           expect(
-            am.filter((q) => q[0] - x0 > 4 && q[1] >= yA - 2).length,
+            men.filter((q) => q[0] - x0 > 4 && q[1] > yA - 6 && q[1] < yA - 1).length,
             `${nhan}: quai`,
           ).toBeGreaterThanOrEqual(2);
+          for (const i of [4, 3])
+            expect(
+              men.some((q) => q[0] - x0 === 4 && q[1] === yA - i),
+              `${nhan}: quai hở`,
+            ).toBe(false);
         }
-        expect(
-          am.filter((q) => Math.abs(q[0] - x0) < 5).length,
-          `${nhan}: thân ấm`,
-        ).toBeGreaterThanOrEqual(hep ? 36 : 35);
         // 172: nắp vòm màu phụ, ống hút vàng thò lên, kem trắng trên trà nâu, hạt trân châu sẫm so le ở đáy
         const [nap, coc, tra, ong] = ["SUB", "WHITE", "GRIP", "GOLD"].map((r) => vt(172, r)) as [
           Diem[],
@@ -592,7 +582,7 @@ describe("áo choàng 79-80", () => {
   });
 
   it.each(CO)(
-    "%s: góc chéo: mỏ mép mũ không hàng nào thò ra so với nhìn thẳng, cửa sổ, hạt cườm, quai cốc và giọt bọt dời theo góc",
+    "%s: góc chéo: mỏ mép mũ không hàng nào thò ra so với nhìn thẳng, cửa sổ, hạt cườm và giọt bọt dời theo góc",
     (_i, S) => {
       const o = (m: string, d: string) => diem(muTile(S, d, m).paint());
       for (const m of ["121", "122", "123"])
@@ -630,7 +620,7 @@ describe("áo choàng 79-80", () => {
       for (const m of ["121", "122", "123"])
         for (const d of [...DRAWN_DIRS, "down_right", "up_right"])
           expect(thung(o(m, d)), `${m} ${d}: thủng`).toEqual([]);
-      // góc chéo: cửa sổ và giọt bọt dời một điểm về phía đi, thân đứng yên; quai cốc thu lại
+      // góc chéo: cửa sổ và giọt bọt dời một điểm về phía đi, thân đứng yên; quai cốc đứng yên
       for (const [cheo, thang, s_] of [
         ["down_right", "down", 1],
         ["up_right", "up", -1],
@@ -656,13 +646,11 @@ describe("áo choàng 79-80", () => {
         expect((giot(cheo) - giot(thang)) * s_, `123 ${cheo}: giọt dời theo góc`).toBeGreaterThan(
           0.15,
         );
-        const xa = (h: string) =>
-          Math.max(...cua(o("123", h), "SUB").map((q) => q[0] * s_)) -
-          tb(cua(o("123", h), "MAIN"), 0) * s_;
-        expect(xa(thang) - xa(cheo), `123 ${cheo}: quai thu lại`).toBeGreaterThan(1);
-        expect(cua(o("123", cheo), "SUB").length, `123 ${cheo}: còn quai`).toBeGreaterThanOrEqual(
-          4,
-        );
+        // quai giữ nguyên màu và lỗ (thu lại thì chỉ còn một vạch sẫm)
+        for (const k of ["SUB", "GRIP"])
+          expect(cua(o("123", cheo), k), `123 ${cheo}: quai còn đủ ${k}`).toEqual(
+            cua(o("123", thang), k),
+          );
       }
     },
   );

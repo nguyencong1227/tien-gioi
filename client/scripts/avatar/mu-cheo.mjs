@@ -149,10 +149,11 @@ export const CHEO_MU = {
   120: { nho: (x, y, r, { sau }) => (sau ? -0.16 : 0.16) },
   121: { nho: (x, y, r, { sau }) => (sau ? -0.16 : 0.16) },
   122: { nho: (x, y, r, { u, sau }) => (Math.abs(u) > 0.9 ? "giu" : sau ? -0.16 : 0.16) },
-  123: {
-    p: { 53: "co" },
-    nho: (x, y, r, { sau }) => (r === RAMP.GRIP ? "co" : sau ? -0.16 : 0.16),
-  },
+  // quai cốc giữ nguyên: thu lại thì chỉ còn một vạch sẫm
+  123: { nho: (x, y, r, { sau }) => (r === RAMP.GRIP ? "giu" : sau ? -0.16 : 0.16) },
+  124: { nho: (x, y, r, { sau }) => (sau ? -0.16 : 0.16) },
+  125: { nho: (x, y, r, { u, sau }) => (Math.abs(u) > 0.9 ? "giu" : sau ? -0.16 : 0.16) },
+  126: { nho: (x, y, r, { sau }) => (sau ? -0.16 : 0.16) },
 };
 
 /** Lớp ghi riêng từng bộ phận, để phần bị che vẫn còn nguyên khi dời. */

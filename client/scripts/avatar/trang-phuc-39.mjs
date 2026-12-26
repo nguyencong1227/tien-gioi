@@ -13,7 +13,7 @@ const TAY = {
 const AO = { collar: "cheo", belt: true, chua_mep: true, hem: true, cuff: true, ...TAY };
 
 export const OUTFITS_TP39 = {
-  // ấm trà màu phụ: vòi trái, quai phải, đai trắng điểm vàng, núm và đế vàng, làn hơi trắng
+  // ấm trà trắng vẽ hoa màu phụ: vòi trái, quai phải, nắp và đế vàng, làn hơi trắng
   171: {
     ten: "Trà hồ bào",
     id: "outfit_am_tra",
@@ -21,18 +21,18 @@ export const OUTFITS_TP39 = {
     ...AO,
     ve: hinhVat(
       [
-        "......w......",
-        ".....w.......",
-        "......w......",
+        "......v......",
+        ".....v.......",
+        "......v......",
         "......g......",
+        ".....ggG.....",
         "....sssSS....",
-        "s..sssssSS.SS",
-        "ssssssssSSS.S",
-        ".sswwwwwwwW.S",
-        "..swgwwgwwWSS",
-        "..sswwwwwWSS.",
-        "...sssssSS...",
-        "...GgggggG...",
+        ".w.wwwwwWWWW.",
+        ".wwwwwwwwW.W.",
+        "..wwsswssW.W.",
+        "...wwwwwWWWW.",
+        "....sssSS....",
+        "....gggGG....",
       ],
       1,
     ),
