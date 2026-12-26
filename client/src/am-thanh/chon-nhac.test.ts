@@ -18,7 +18,8 @@ describe("chọn nhạc", () => {
   it.each<[string, Partial<AudioScene>, string]>([
     ["trấn", { inTown: true }, "town_lac_ha"],
     ["hoang dã", {}, "map_lac_ha"],
-    ["trấn chưa có bản riêng", { mapId: "han_van", inTown: true }, "town"],
+    ["trạm có bản riêng", { mapId: "han_van", inTown: true }, "town_han_van"],
+    ["trấn chưa có bản riêng", { mapId: "chua_co", inTown: true }, "town"],
     ["bản đồ chưa có bản riêng", { mapId: "chua_co" }, "wild"],
     ["id lạ", { mapId: "constructor" }, "wild"],
     ["trùm", { boss: true }, "boss"],

@@ -456,5 +456,25 @@
     "bytes": 769900,
     "lufs": -20.5,
     "dinh": -6.5
+  },
+  "town_hac_phong": {
+    "bytes": 701251,
+    "lufs": -20.4,
+    "dinh": -2.8
+  },
+  "town_am_suong": {
+    "bytes": 560503,
+    "lufs": -20.4,
+    "dinh": -2.4
+  },
+  "town_han_van": {
+    "bytes": 676800,
+    "lufs": -20.4,
+    "dinh": -2.9
+  },
+  "town_lang_hoang": {
+    "bytes": 1108447,
+    "lufs": -20.4,
+    "dinh": -5.4
   }
 }

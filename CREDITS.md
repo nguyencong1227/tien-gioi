@@ -227,6 +227,10 @@ Dev O sinh bằng ACE-Step 1.5 (MIT; bản tách tệp Comfy-Org, Apache-2.0) ch
 | `client/public/packs/nhac/ai/boss_late.mp3` | NH-32 Trùm, giai đoạn cuối | `928b15a70bc0e6864671a368978b27f65df8f9b37a608a3a8a32dd80c1281b7e` |
 | `client/public/packs/nhac/ai/limbo.mp3` | NH-33 Hoàng Tuyền | `d816b05754c10a8aa1f24edde8ed7f7a31610c515c248f08806cf02558ff872d` |
 | `client/public/packs/nhac/ai/tribulation.mp3` | NH-34 Đột phá, lôi kiếp | `07f0ccc7feae8bbf4d9f708afd3636b5f036af39a8e62dd1d7d04c99d0d2859b` |
+| `client/public/packs/nhac/ai/town_hac_phong.mp3` | NH-35 Thanh Lộ Trạm | `1851ff42453dbb84576f51506b3ab7980c9cc14862623d2d0fa8e2625fb79411` |
+| `client/public/packs/nhac/ai/town_am_suong.mp3` | NH-36 Vọng Sương Trạm | `c658d3ce99f121055885243213d5a0f91f60804b56ec89bf3534fe55be932a1d` |
+| `client/public/packs/nhac/ai/town_han_van.mp3` | NH-37 Hàn Vân Trạm | `47bf43df7116b9b0ba90907c2ac7f0e7defcbf86fb228c50f71b0da3f192e9fe` |
+| `client/public/packs/nhac/ai/town_lang_hoang.mp3` | NH-38 Tuyết Đao Quan | `1f661e266be5e30daaac1b1aad55f4a7950f2b3aea1e6f30cc8a447399e22244` |
 
 ### 2h. Tiếng quái, nghề và môi trường do nhóm sinh bằng AI (QUYET_DINH_M3 mục 111)
 

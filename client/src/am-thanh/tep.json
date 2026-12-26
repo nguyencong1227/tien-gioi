@@ -183,5 +183,25 @@
     "path": "nhac/ai/tribulation.mp3",
     "v": "07f0ccc7feae",
     "dur": 64.09
+  },
+  "town_hac_phong": {
+    "path": "nhac/ai/town_hac_phong.mp3",
+    "v": "1851ff42453d",
+    "dur": 58.38
+  },
+  "town_am_suong": {
+    "path": "nhac/ai/town_am_suong.mp3",
+    "v": "c658d3ce99f1",
+    "dur": 46.63
+  },
+  "town_han_van": {
+    "path": "nhac/ai/town_han_van.mp3",
+    "v": "47bf43df7116",
+    "dur": 56.34
+  },
+  "town_lang_hoang": {
+    "path": "nhac/ai/town_lang_hoang.mp3",
+    "v": "1f661e266be5",
+    "dur": 92.3
   }
 }
