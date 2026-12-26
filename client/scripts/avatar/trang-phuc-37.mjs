@@ -143,7 +143,7 @@ export const MU_TP37 = {
       // dây chằng: bốn đoạn chéo nối hai vành thành chữ W
       for (const i of [-1.5, -0.5, 0.5, 1.5])
         khoi(-1.64, -1.04, () => 1, GOLD, 54, 7, {
-          lech: (t) => R * 0.47 * (i + (Math.abs(i) > 1 === i < 0 ? t - 0.5 : 0.5 - t)),
+          lech: (t) => R * 0.38 * (i + (Math.abs(i) > 1 === i < 0 ? t - 0.5 : 0.5 - t)),
           sac: () => 0,
         });
     },
@@ -153,7 +153,7 @@ export const MU_TP37 = {
     ten: "Mật quán mạo",
     id: "hat_hu_mat",
     cho: "chung",
-    ve({ R, khoi }) {
+    ve({ R, cx, Y, khoi, nho }) {
       khoi(
         -1.8,
         -0.74,
@@ -162,21 +162,24 @@ export const MU_TP37 = {
         50,
         5,
       );
-      khoi(-1.9, -1.72, () => R * 1.12, SUB, 52, 6);
+      khoi(-1.7, -1.7, () => R * 1.12, SUB, 52, 6);
       khoi(
         -2.34,
-        -2,
+        -1.86,
         (t) => R * 0.98 * Math.sqrt(1 - (1 - Math.min(1, t * 0.7 + 0.3)) ** 2),
         GOLD,
         51,
         6,
         { sac: (u) => (u < 0 ? 0 : 1) },
       );
+      // giọt là chi tiết rời, không viền, dời riêng ở góc chéo
       for (const [x, v] of [
         [-0.56, -1.24],
-        [0.6, -1.5],
+        [0.4, -1.5],
       ])
-        khoi(-2, v, () => 1.5, GOLD, 51, 6.5, { lech: () => R * x, sac: (u) => (u < 0 ? 0 : 1) });
+        for (let y = Y(-1.86); y <= Y(v); y++)
+          for (const i of [0, 1, 2])
+            nho.push([Math.round(cx + R * x) - 1 + i, y, GOLD, i > 1 ? 1 : 0]);
     },
   },
   // bánh flan: thân thang màu chính, nước đường màu phụ phủ đỉnh chảy xuống, chóp kem, đĩa trắng
@@ -184,15 +187,16 @@ export const MU_TP37 = {
     ten: "Bố đinh mạo",
     id: "hat_banh_flan",
     cho: "nu",
-    ve({ R, khoi }) {
+    ve({ R, cx, Y, khoi, nho }) {
       khoi(-1.76, -0.86, (t) => R * (0.96 + 0.26 * t), MAIN, 50, 5);
       khoi(-0.84, -0.74, () => R * 1.38, WHITE, 52, 6);
       khoi(-1.94, -1.62, (t) => R * (0.86 + 0.1 * t), SUB, 51, 6);
       for (const [x, v] of [
         [-0.56, -1.14],
-        [0.5, -1.3],
+        [0.56, -1.34],
       ])
-        khoi(-1.7, v, () => 2, SUB, 51, 6.5, { lech: () => R * x });
+        for (let y = Y(-1.66); y <= Y(v); y++)
+          for (const i of [0, 1]) nho.push([Math.round(cx + R * x) - 1 + i, y, SUB, i]);
       khoi(-2.42, -1.98, (t) => R * (0.24 + 0.3 * t), WHITE, 53, 7, {
         sac: (u) => (u < 0.2 ? 0 : 1),
       });
@@ -251,11 +255,11 @@ export const CHOANG_TP37 = {
       [
         "..s......s......",
         ".sgs....sgs.....",
-        "..sb....bs...s..",
-        "...bb...b...sgs.",
-        ".s..bb.bb..bbs..",
-        "sgs..bbbb.bb....",
-        ".sbbb.bbbbb.....",
+        "..sb....bs..s...",
+        "...bb...b..sgs..",
+        "..s.bb.bb..bs...",
+        ".sgs.bbbb.bb....",
+        "..sbb.bbbbb.....",
         ".....wwwwWW.....",
         "......wwWW......",
         ".....wwwwWW.....",
