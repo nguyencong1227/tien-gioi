@@ -7,7 +7,7 @@ export const KHU_DAN_CU_NPC: Readonly<
   lac_ha: {
     truong_tran: { x: 1376, y: 1190 },
     an_gia_van_mong: { x: 1744, y: 1203 },
-    thu_mon: { x: 1590, y: 1053 },
+    thu_mon: { x: 1101, y: 1539 },
     vo_nhai: { x: 1482, y: 1053 },
     lao_dan: { x: 1376, y: 1427 },
     lao_phu: { x: 1664, y: 1421 },
