@@ -183,9 +183,23 @@ describe("mockLookOf", () => {
     const bootsByGender = [new Set<number>(), new Set<number>()];
     const outfitsByGender = [new Set<string>(), new Set<string>()];
     const cloaksByGender = [new Set<number>(), new Set<number>()];
-    // Đủ bot để vong xoay dau tien cham du moi tờ lớp: số bot = 2 × (chu kỳ lớn nhất của mọi ô theo
-    // giới). Phụ kiện (#2999) có 27 mã / giới (lớn nhất) → 54 bot; ít hơn thì mã phụ kiện cuối không ai chạm.
-    const BOT_COVER = 54;
+    // Chu kỳ xoay của mỗi ô theo giới = số mã của ô (rồi `k % chu_ky`); y phục / kiếm có thêm offset pháp bào /
+    // vũ khí (`MOCK_ROBE_IDS` / `MOCK_WEAPON_IDS`). Tự tính để khỏi ghi cứng con số — thêm mã ô nào cũng đủ phủ.
+    const periodOfGioi = (gc: 0 | 1): number => {
+      const gioi = genderOfCode(gc);
+      return Math.max(
+        codesOf("hair", gioi).length,
+        codesOf("face", gioi).length,
+        MOCK_ROBE_IDS.length + codesOf("outfit", gioi).length,
+        1 + codesOf("cloak", gioi).length,
+        1 + codesOf("hat", gioi).length,
+        1 + codesOf("accessory", gioi).length,
+        MOCK_WEAPON_IDS.length + codesOf("weaponSkin", gioi).length,
+      );
+    };
+    // Đủ bot để vòng xoay đầu tiên chạm đủ mọi tờ lớp: số bot = 2 × (chu kỳ lớn nhất của mọi ô theo giới).
+    // Hai giới xen kẽ nên cần >= 2 × chu kỳ lớn nhất để mọi mã mọi giới đều có bot chạm; ít hơn thì mã cuối không ai gặp.
+    const BOT_COVER = 2 * Math.max(periodOfGioi(0), periodOfGioi(1));
     const touchedFiles = new Set<string>();
     for (let i = 0; i < BOT_COVER; i++) {
       const m = mockLookOf(i);
