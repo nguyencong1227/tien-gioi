@@ -449,6 +449,13 @@ describe("áo choàng 61-62", () => {
             expect(Math.max(...a!), `${m} ${d} hàng ${y}`).toBeLessThanOrEqual(Math.max(...b!));
           }
         }
+      // ốc sên: nhìn chéo trước còn mắt ở cả hai bên vỏ
+      const matO = cua(o("94", "down_right"), "WHITE").map((q) => q[0] + 0.5 - headTileSize(S).ox);
+      for (const h of [-1, 1])
+        expect(
+          matO.some((x) => x * h > 2),
+          `mắt ốc ${h}`,
+        ).toBe(true);
       // sừng: chéo thì khép lại nhưng còn đủ hai bên
       for (const d of ["down_right", "up_right"]) {
         const sung = cua(o("95", d), "WHITE");
