@@ -262,7 +262,7 @@ import {
   markNewbieGuideDismissed,
 } from "./a11y";
 import { $, buttonShown, fmt, hexColor, onPress, readPref, writePref } from "./ui-util";
-import { applyMapCard, mapCardUrl } from "./map-card";
+import { showMapCard } from "./art-image";
 import { NpcPortraitSlot } from "./npc-portrait";
 import { packs } from "./gfx/packs";
 import { renderPrivateCredits } from "./private-credits";
@@ -3560,8 +3560,7 @@ export const ui = {
     $("map-modal").hidden = !mapModalOpen;
     $("minimap-wrap").setAttribute("aria-expanded", String(mapModalOpen));
     const card = document.getElementById("map-card");
-    if (card instanceof HTMLImageElement)
-      applyMapCard(card, mapModalOpen ? mapCardUrl(panelCardMapId) : null);
+    if (card instanceof HTMLImageElement) showMapCard(card, mapModalOpen ? panelCardMapId : null);
     if (mapModalOpen) {
       modalStack.push("map-modal", $("minimap-wrap"));
       focusModal($("map-modal"));
@@ -4023,9 +4022,12 @@ export const ui = {
     }
     if (m.gained) {
       let forgedEquip = false;
+      let crafted = "";
       for (const g of m.gained) {
         showGainFeed(g.itemId, g.qty);
         const gDef = ITEM_BY_ID[g.itemId];
+        if (gDef?.type === "consumable" && forgeModalOpen)
+          crafted = g.itemId.startsWith("phu_") ? "phu_xong" : "dan_xong";
         if (gDef?.type === "equip" && forgeModalOpen) {
           forgedEquip = true;
           lastForgedItemId = g.itemId;
@@ -4038,7 +4040,7 @@ export const ui = {
         }
       }
       if (forgedEquip) sound.forge();
-      else sound.pickup();
+      else if (!crafted || !sound.playWorld(crafted)) sound.pickup();
     }
     renderInventory();
     renderQuestTracker();
@@ -4254,12 +4256,12 @@ export const ui = {
 
   /**
    * Thẻ minh hoạ ở đầu bảng Sơn Hà Đồ cho bản đồ ĐANG XEM (không nhất thiết bản đồ mình đứng). Chưa có ảnh / ảnh lỗi / bí cảnh thì thẻ ẩn,
-   * đầu bảng giữ nguyên như cũ (map-card.ts `applyMapCard`).
+   * đầu bảng giữ nguyên như cũ (art-image.ts `showMapCard`).
    */
   setMapPanelCard(mapId: string) {
     panelCardMapId = mapId;
     const cardEl = document.getElementById("map-card");
-    if (cardEl instanceof HTMLImageElement && mapModalOpen) applyMapCard(cardEl, mapCardUrl(mapId));
+    if (cardEl instanceof HTMLImageElement && mapModalOpen) showMapCard(cardEl, mapId);
   },
 
   showTransition(mapName: string, mapId?: string) {
@@ -4268,7 +4270,7 @@ export const ui = {
     if (nameEl) nameEl.textContent = mapName;
     // Thẻ minh hoạ của bản đồ đích (ảnh AI, map-card.ts): chưa có ảnh / ảnh lỗi thì chỉ còn tên như cũ
     const cardEl = document.getElementById("transition-card");
-    if (cardEl instanceof HTMLImageElement) applyMapCard(cardEl, mapCardUrl(mapId));
+    if (cardEl instanceof HTMLImageElement) showMapCard(cardEl, mapId);
     overlay.hidden = false;
     // Ép tính kiểu (reflow) để trình duyệt GHI NHẬN kiểu "trước khi đổi" (mở) rồi mới thêm `active`: phần tử vừa bỏ `hidden`
     // (display: none) mà thêm lớp ngay trong cùng khung thì chuyển động CSS không chạy, màn đổi tức thì.
@@ -4285,7 +4287,7 @@ export const ui = {
         if (overlay.classList.contains("active")) return;
         overlay.hidden = true;
         const card = document.getElementById("transition-card");
-        if (card instanceof HTMLImageElement) applyMapCard(card, null); // gỡ ảnh: không giữ trong trận (#3030)
+        if (card instanceof HTMLImageElement) showMapCard(card, null); // gỡ ảnh: không giữ trong trận (#3030)
       },
       transitionMs(getQuality().fadeOnly) + 50,
     );

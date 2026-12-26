@@ -59,6 +59,71 @@ Bản đồ chưa có bản riêng và trấn ngoài Lạc Hà dùng NH-01 / NH-
 
 Không dùng của Vạn Kiếp: ba tiếng trúng đòn và tiếng đỡ (tiếng đòn sẽ làm riêng cho từng chiêu), `notify`, `close`, `toggle` (quá ngắn, trùng vai với tiếng bấm).
 
+## Tiếng quái, trùm, nghề và môi trường (AI)
+
+Stable Audio 3 Small SFX; lời nhắc ở `docs/audio/TIENG_AI.md`, bảng loài / bản đồ ở `client/src/am-thanh/tieng-quai.json`. Mỗi họ loài có tiếng ra đòn và tiếng gục, mỗi loài phát ở một cao độ riêng; trùm có thêm tiếng gầm khi sang giai đoạn mới hoặc cuồng nộ.
+
+<!-- tieng-ai:dau -->
+
+| Mã | Tên | KB |
+|---|---|---|
+| AT-301 | Thỏ: ra đòn | 9.6 |
+| AT-302 | Thỏ: gục | 11.4 |
+| AT-303 | Sói: ra đòn | 8.4 |
+| AT-304 | Sói: gục | 9.4 |
+| AT-305 | Hổ: ra đòn | 8.8 |
+| AT-306 | Hổ: gục | 6.5 |
+| AT-307 | Rắn: ra đòn | 6.5 |
+| AT-308 | Rắn: gục | 8.4 |
+| AT-309 | Cáo: ra đòn | 3.5 |
+| AT-310 | Cáo: gục | 4.3 |
+| AT-311 | Đá, khôi lỗi: ra đòn | 13.9 |
+| AT-312 | Đá, khôi lỗi: gục | 11.0 |
+| AT-313 | Cóc: ra đòn | 6.1 |
+| AT-314 | Cóc: gục | 6.1 |
+| AT-315 | Giao long: ra đòn | 10.2 |
+| AT-316 | Giao long: gục | 10.0 |
+| AT-317 | Hồn, linh thể: ra đòn | 8.8 |
+| AT-318 | Hồn, linh thể: gục | 14.5 |
+| AT-319 | Cương thi: ra đòn | 9.0 |
+| AT-320 | Cương thi: gục | 6.5 |
+| AT-321 | Người, binh lính: ra đòn | 4.3 |
+| AT-322 | Người, binh lính: gục | 5.5 |
+| AT-323 | Hạt (bọ cạp): ra đòn | 10.8 |
+| AT-324 | Hạt (bọ cạp): gục | 10.2 |
+| AT-325 | Gấu: ra đòn | 10.6 |
+| AT-326 | Gấu: gục | 7.2 |
+| AT-327 | Vượn: ra đòn | 6.3 |
+| AT-328 | Vượn: gục | 12.9 |
+| AT-329 | Chim: ra đòn | 7.4 |
+| AT-330 | Chim: gục | 11.7 |
+| AT-341 | Trùm sói: gầm | 19.0 |
+| AT-342 | Trùm hổ: gầm | 17.4 |
+| AT-343 | Trùm rắn: gầm | 15.3 |
+| AT-344 | Trùm cáo: gầm | 14.7 |
+| AT-345 | Trùm đá: gầm | 19.8 |
+| AT-346 | Trùm giao long: gầm | 11.2 |
+| AT-347 | Trùm hồn: gầm | 18.8 |
+| AT-348 | Trùm người: gầm | 10.2 |
+| AT-349 | Trùm hạt (bọ cạp): gầm | 12.9 |
+| AT-350 | Trùm gấu: gầm | 17.0 |
+| AT-351 | Trùm vượn: gầm | 8.6 |
+| AT-352 | Trùm chim: gầm | 16.3 |
+| AT-361 | Luyện đan xong | 10.0 |
+| AT-362 | Chế phù xong | 8.6 |
+| AT-364 | Đột phá thất bại, sấm | 24.1 |
+| MT-02 | Rừng ngày | 227.2 |
+| MT-03 | Gió tuyết | 219.2 |
+| MT-04 | Gió cát | 227.2 |
+| MT-05 | Đầm lầy | 234.9 |
+| MT-06 | Gió u hồn | 188.0 |
+| MT-07 | Bến nước | 227.2 |
+| MT-08 | Phố chợ | 227.2 |
+| MT-09 | Hang động | 219.2 |
+| MT-10 | Gió núi | 227.2 |
+
+<!-- tieng-ai:cuoi -->
+
 ## Tiếng tổng hợp bằng mã
 
 | Mã | Tên |

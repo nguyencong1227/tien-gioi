@@ -1,0 +1,488 @@
+{
+  "ten": {
+    "NH-01": "Thành trấn",
+    "NH-02": "Hoang dã",
+    "NH-10": "Màn đăng nhập",
+    "NH-11": "Lạc Hà Trấn",
+    "NH-12": "Lạc Hà, ngoài trấn",
+    "NH-13": "Hắc Phong Cốc",
+    "NH-14": "Âm Sương Trạch",
+    "NH-15": "Hàn Vân Lĩnh",
+    "NH-16": "Lang Hoang",
+    "NH-17": "Huyết Trận Uy Vân",
+    "NH-18": "Triều Khư",
+    "NH-19": "U Hồn Điện",
+    "NH-20": "Kiếm Trạch",
+    "NH-21": "Thiên Môn Hạ",
+    "NH-22": "Hồ Lâm Hải",
+    "NH-23": "Ma Xà Hoang",
+    "NH-24": "U Hùng Lĩnh",
+    "NH-25": "Liệt Hổ Hoang",
+    "NH-26": "Linh Viên Sơn",
+    "NH-27": "Tông môn",
+    "NH-28": "Vô Nhai Uyên",
+    "NH-29": "Bí cảnh",
+    "NH-30": "Quyết đấu",
+    "NH-31": "Trùm",
+    "NH-32": "Trùm, giai đoạn cuối",
+    "NH-33": "Hoàng Tuyền",
+    "AT-01": "Đột phá đại cảnh giới",
+    "AT-02": "Dịch chuyển qua cổng",
+    "AT-03": "Thắng quyết đấu",
+    "AT-04": "Thua quyết đấu",
+    "AT-05": "Khiên hộ thể",
+    "AT-06": "Bị choáng",
+    "AT-07": "Hồi phục",
+    "AT-08": "Trùm gục",
+    "AT-09": "Mặc / tháo trang bị",
+    "AT-10": "Bấm nút",
+    "AT-20": "Vung kiếm chém",
+    "AT-21": "Phóng kiếm khí",
+    "AT-22": "Trúng đòn",
+    "AT-23": "Trúng đòn chí mạng",
+    "AT-24": "Báo đứng trong vùng nguy hiểm",
+    "AT-25": "Rèn trang bị",
+    "AT-26": "Nhặt đồ",
+    "AT-27": "Lên tầng",
+    "AT-28": "Đột phá thất bại",
+    "AT-29": "Xong nhiệm vụ",
+    "AT-30": "Trùm gồng chiêu",
+    "AT-31": "Trùm giáng đòn",
+    "AT-32": "Trùm đổi giai đoạn",
+    "AT-33": "Trùm cuồng nộ",
+    "AT-34": "Trùm dựng giáp",
+    "AT-35": "Trùm gọi quái",
+    "AT-36": "Đạn của quái"
+  },
+  "tep": {
+    "tho_danh": {
+      "ma": "AT-301",
+      "ten": "Thỏ: ra đòn",
+      "v": "712cde84ee80"
+    },
+    "tho_guc": {
+      "ma": "AT-302",
+      "ten": "Thỏ: gục",
+      "v": "be43d404574a"
+    },
+    "lang_danh": {
+      "ma": "AT-303",
+      "ten": "Sói: ra đòn",
+      "v": "3641a8942869"
+    },
+    "lang_guc": {
+      "ma": "AT-304",
+      "ten": "Sói: gục",
+      "v": "6230a838eadd"
+    },
+    "ho_danh": {
+      "ma": "AT-305",
+      "ten": "Hổ: ra đòn",
+      "v": "8f1a1d677f0c"
+    },
+    "ho_guc": {
+      "ma": "AT-306",
+      "ten": "Hổ: gục",
+      "v": "b8bd74068b68"
+    },
+    "xa_danh": {
+      "ma": "AT-307",
+      "ten": "Rắn: ra đòn",
+      "v": "361d04c6b014"
+    },
+    "xa_guc": {
+      "ma": "AT-308",
+      "ten": "Rắn: gục",
+      "v": "42a07da7f2c8"
+    },
+    "cao_danh": {
+      "ma": "AT-309",
+      "ten": "Cáo: ra đòn",
+      "v": "c5f22cbc226a"
+    },
+    "cao_guc": {
+      "ma": "AT-310",
+      "ten": "Cáo: gục",
+      "v": "8ea7462d2d05"
+    },
+    "da_danh": {
+      "ma": "AT-311",
+      "ten": "Đá, khôi lỗi: ra đòn",
+      "v": "ee68232a73f2"
+    },
+    "da_guc": {
+      "ma": "AT-312",
+      "ten": "Đá, khôi lỗi: gục",
+      "v": "ce643b58e3ab"
+    },
+    "coc_danh": {
+      "ma": "AT-313",
+      "ten": "Cóc: ra đòn",
+      "v": "6d24089f017e"
+    },
+    "coc_guc": {
+      "ma": "AT-314",
+      "ten": "Cóc: gục",
+      "v": "b7a238e0b474"
+    },
+    "giao_danh": {
+      "ma": "AT-315",
+      "ten": "Giao long: ra đòn",
+      "v": "141ae73f97f4"
+    },
+    "giao_guc": {
+      "ma": "AT-316",
+      "ten": "Giao long: gục",
+      "v": "1c4623ee36e7"
+    },
+    "hon_danh": {
+      "ma": "AT-317",
+      "ten": "Hồn, linh thể: ra đòn",
+      "v": "69e5be651c32"
+    },
+    "hon_guc": {
+      "ma": "AT-318",
+      "ten": "Hồn, linh thể: gục",
+      "v": "f539b290c918"
+    },
+    "thi_danh": {
+      "ma": "AT-319",
+      "ten": "Cương thi: ra đòn",
+      "v": "056541e2ad6f"
+    },
+    "thi_guc": {
+      "ma": "AT-320",
+      "ten": "Cương thi: gục",
+      "v": "8d17b4f88721"
+    },
+    "nguoi_danh": {
+      "ma": "AT-321",
+      "ten": "Người, binh lính: ra đòn",
+      "v": "137de7feaec8"
+    },
+    "nguoi_guc": {
+      "ma": "AT-322",
+      "ten": "Người, binh lính: gục",
+      "v": "a0d727c33f99"
+    },
+    "hat_danh": {
+      "ma": "AT-323",
+      "ten": "Hạt (bọ cạp): ra đòn",
+      "v": "2a57e0d3f522"
+    },
+    "hat_guc": {
+      "ma": "AT-324",
+      "ten": "Hạt (bọ cạp): gục",
+      "v": "0eae5906329b"
+    },
+    "hung_danh": {
+      "ma": "AT-325",
+      "ten": "Gấu: ra đòn",
+      "v": "4d03e7cd0e7e"
+    },
+    "hung_guc": {
+      "ma": "AT-326",
+      "ten": "Gấu: gục",
+      "v": "9ffa4603a0b2"
+    },
+    "vien_danh": {
+      "ma": "AT-327",
+      "ten": "Vượn: ra đòn",
+      "v": "5929725e5801"
+    },
+    "vien_guc": {
+      "ma": "AT-328",
+      "ten": "Vượn: gục",
+      "v": "10a4f57903a2"
+    },
+    "chim_danh": {
+      "ma": "AT-329",
+      "ten": "Chim: ra đòn",
+      "v": "10c2c62f5268"
+    },
+    "chim_guc": {
+      "ma": "AT-330",
+      "ten": "Chim: gục",
+      "v": "49f475b17ee1"
+    },
+    "lang_gam": {
+      "ma": "AT-341",
+      "ten": "Trùm sói: gầm",
+      "v": "3f41a830cab7"
+    },
+    "ho_gam": {
+      "ma": "AT-342",
+      "ten": "Trùm hổ: gầm",
+      "v": "cedd4fbae560"
+    },
+    "xa_gam": {
+      "ma": "AT-343",
+      "ten": "Trùm rắn: gầm",
+      "v": "22cf5307e751"
+    },
+    "cao_gam": {
+      "ma": "AT-344",
+      "ten": "Trùm cáo: gầm",
+      "v": "46c36dfc28e2"
+    },
+    "da_gam": {
+      "ma": "AT-345",
+      "ten": "Trùm đá: gầm",
+      "v": "98e6d046c322"
+    },
+    "giao_gam": {
+      "ma": "AT-346",
+      "ten": "Trùm giao long: gầm",
+      "v": "03c7554118c2"
+    },
+    "hon_gam": {
+      "ma": "AT-347",
+      "ten": "Trùm hồn: gầm",
+      "v": "40e00867bb28"
+    },
+    "nguoi_gam": {
+      "ma": "AT-348",
+      "ten": "Trùm người: gầm",
+      "v": "896a751f94d7"
+    },
+    "hat_gam": {
+      "ma": "AT-349",
+      "ten": "Trùm hạt (bọ cạp): gầm",
+      "v": "8cf110c3479d"
+    },
+    "hung_gam": {
+      "ma": "AT-350",
+      "ten": "Trùm gấu: gầm",
+      "v": "587572eb26f4"
+    },
+    "vien_gam": {
+      "ma": "AT-351",
+      "ten": "Trùm vượn: gầm",
+      "v": "72a88781ac39"
+    },
+    "chim_gam": {
+      "ma": "AT-352",
+      "ten": "Trùm chim: gầm",
+      "v": "9c7664df0213"
+    },
+    "dan_xong": {
+      "ma": "AT-361",
+      "ten": "Luyện đan xong",
+      "v": "4bdf00e41551"
+    },
+    "phu_xong": {
+      "ma": "AT-362",
+      "ten": "Chế phù xong",
+      "v": "04b67d07fcb7"
+    },
+    "lo_no": {
+      "ma": "AT-364",
+      "ten": "Đột phá thất bại, sấm",
+      "v": "79b62a3a1734"
+    }
+  },
+  "mt": {
+    "night": {
+      "ma": "MT-01",
+      "ten": "Đêm, côn trùng",
+      "path": "moi-truong/vktt/night.mp3",
+      "v": "c2f16c6abbed",
+      "dur": 22.94
+    },
+    "rung": {
+      "ma": "MT-02",
+      "ten": "Rừng ngày",
+      "path": "moi-truong/ai/rung.mp3",
+      "v": "066945f0696c",
+      "dur": 29
+    },
+    "tuyet": {
+      "ma": "MT-03",
+      "ten": "Gió tuyết",
+      "path": "moi-truong/ai/tuyet.mp3",
+      "v": "1e01ac7b1024",
+      "dur": 28
+    },
+    "cat": {
+      "ma": "MT-04",
+      "ten": "Gió cát",
+      "path": "moi-truong/ai/cat.mp3",
+      "v": "697be4117d5e",
+      "dur": 29
+    },
+    "dam": {
+      "ma": "MT-05",
+      "ten": "Đầm lầy",
+      "path": "moi-truong/ai/dam.mp3",
+      "v": "8085bfb865d9",
+      "dur": 30
+    },
+    "u_hon": {
+      "ma": "MT-06",
+      "ten": "Gió u hồn",
+      "path": "moi-truong/ai/u_hon.mp3",
+      "v": "6248d6005429",
+      "dur": 24
+    },
+    "ben": {
+      "ma": "MT-07",
+      "ten": "Bến nước",
+      "path": "moi-truong/ai/ben.mp3",
+      "v": "c4457a5f00d8",
+      "dur": 29
+    },
+    "cho": {
+      "ma": "MT-08",
+      "ten": "Phố chợ",
+      "path": "moi-truong/ai/cho.mp3",
+      "v": "1670537ac39c",
+      "dur": 29
+    },
+    "hang": {
+      "ma": "MT-09",
+      "ten": "Hang động",
+      "path": "moi-truong/ai/hang.mp3",
+      "v": "f5d9b12e34f1",
+      "dur": 28
+    },
+    "nui": {
+      "ma": "MT-10",
+      "ten": "Gió núi",
+      "path": "moi-truong/ai/nui.mp3",
+      "v": "af9f1fdf42a8",
+      "dur": 29
+    }
+  },
+  "noi": {
+    "lac_ha": "rung",
+    "hac_phong": "nui",
+    "am_suong": "dam",
+    "han_van": "tuyet",
+    "lang_hoang": "tuyet",
+    "uy_van": "u_hon",
+    "trieu_khu": "ben",
+    "u_hon_dien": "cat",
+    "kiem_trach": "nui",
+    "thien_mon_ha": "tuyet",
+    "ho_lam_hai": "rung",
+    "ma_xa_hoang": "dam",
+    "u_hung_linh": "night",
+    "liet_ho_hoang": "cat",
+    "linh_vien_son": "rung",
+    "@tran": "cho",
+    "@hang": "hang",
+    "@limbo": "u_hon"
+  },
+  "quai": {
+    "tho": ["tho", 1],
+    "lang": ["lang", 1.08],
+    "han_lang": ["lang", 0.96],
+    "phong_nha": ["lang", 1.15],
+    "da_lang": ["lang", 1.04],
+    "hac_phong_lang": ["lang", 0.94],
+    "huyet_nguyet_lang": ["lang", 0.9],
+    "xich_diem_lang": ["lang", 0.98],
+    "thuong_nguyet_lang": ["lang", 1],
+    "ngan_nguyet_lang": ["lang", 1.1],
+    "lang_vuong": ["lang", 0.78],
+    "thien_lang_vuong": ["lang", 0.7],
+    "tan_anh_lang": ["lang", 0.88],
+    "ho": ["ho", 1],
+    "ho_au": ["ho", 1.3],
+    "bach_van_thieu_ho": ["ho", 1.18],
+    "ho_van": ["ho", 1.06],
+    "ho_kim_cuong": ["ho", 0.97],
+    "bach_van_manh_ho": ["ho", 0.93],
+    "ho_liet_vuong": ["ho", 0.88],
+    "bach_ngach_ho": ["ho", 0.9],
+    "bach_sat_ho_vuong": ["ho", 0.74],
+    "ho_hoang_tan_hon": ["ho", 0.7],
+    "xich_anh_thu": ["ho", 1.1],
+    "yeu_vuong": ["ho", 0.76],
+    "phan_than_yeu_vuong": ["ho", 0.84],
+    "mang": ["xa", 0.76],
+    "thanh_xa": ["xa", 0.82],
+    "ran_con": ["xa", 1.35],
+    "thanh_lan_mang": ["xa", 0.96],
+    "xa_tram": ["xa", 1.05],
+    "thanh_lan_xa": ["xa", 1.12],
+    "bich_lan_xa": ["xa", 1.08],
+    "xa_ma_mang": ["xa", 0.9],
+    "kim_lan_mang": ["xa", 0.86],
+    "huyen_lan_xa_quan": ["xa", 0.76],
+    "bach_mieu_xa_vuong": ["xa", 0.7],
+    "suong_ho": ["cao", 1],
+    "ngan_ho": ["cao", 1.16],
+    "nhi_vi_linh_ho": ["cao", 1.1],
+    "hong_diep_ho": ["cao", 1.05],
+    "huyen_ho": ["cao", 0.98],
+    "ngu_vi_yeu_ho": ["cao", 0.92],
+    "cuu_vi_thien_ho": ["cao", 0.86],
+    "ngoc_dien_ho_co": ["cao", 0.8],
+    "van_tuong_ho_vuong": ["cao", 0.72],
+    "thach_quy": ["da", 1],
+    "co_chien_khoi_binh": ["da", 1.12],
+    "co_chien_khoi_loi": ["da", 0.98],
+    "co_chien_khoi_tuong": ["da", 0.8],
+    "ngu_to_tan_tran": ["da", 0.7],
+    "kiem_linh": ["da", 1.3],
+    "cot_tuong": ["da", 1.18],
+    "doc_thiem": ["coc", 1],
+    "hac_giao": ["giao", 0.86],
+    "han_giao_au": ["giao", 1.28],
+    "huyen_bang_giao": ["giao", 1],
+    "han_giao_ho_ve": ["giao", 0.94],
+    "tram_uyen_lao_giao": ["giao", 0.78],
+    "long_huyet_giao_vuong": ["giao", 0.74],
+    "giao_hoang": ["giao", 0.68],
+    "tan_anh_giao": ["giao", 1.08],
+    "huyet_mi": ["hon", 1.14],
+    "huyet_anh": ["hon", 1.05],
+    "nich_hon": ["hon", 0.96],
+    "hai_u_linh": ["hon", 1],
+    "van_kiem_oan_hon": ["hon", 0.78],
+    "hao_quang_linh": ["hon", 1.25],
+    "tan_hon_yeu_hoang": ["hon", 0.7],
+    "thien_han_vuong": ["hon", 0.84],
+    "nga_quy": ["thi", 1.12],
+    "cuong_thi": ["thi", 0.95],
+    "thuy_thi": ["thi", 1.02],
+    "luyen_huyet_de_tu": ["nguoi", 1.05],
+    "huyet_sat_chan_truyen": ["nguoi", 0.97],
+    "huyet_hai_lao_ma": ["nguoi", 0.82],
+    "huyet_ma_ho_phap": ["nguoi", 0.76],
+    "am_binh": ["nguoi", 1.02],
+    "thiet_giap_am_binh": ["nguoi", 0.92],
+    "am_tuong": ["nguoi", 0.85],
+    "doan_thien_chien_hon": ["nguoi", 0.76],
+    "tan_anh_am_binh": ["nguoi", 1.08],
+    "sa_hat": ["hat", 1.12],
+    "me_hat_ve": ["hat", 1.04],
+    "thiet_giap_hat": ["hat", 0.92],
+    "huyet_vi_hat": ["hat", 1],
+    "cuu_tiet_hat": ["hat", 1.08],
+    "thien_doc_hat": ["hat", 0.96],
+    "tu_sa_hat_vuong": ["hat", 0.78],
+    "hat_hoang_thu_lang": ["hat", 0.7],
+    "tan_anh_hat": ["hat", 0.88],
+    "hung_au": ["hung", 1.32],
+    "hung_non": ["hung", 1.16],
+    "thiet_bi_hung": ["hung", 1.02],
+    "ban_son_hung": ["hung", 0.95],
+    "kim_boi_hung": ["hung", 0.98],
+    "thai_nhac_hung": ["hung", 0.88],
+    "hung_u_lanh": ["hung", 1.06],
+    "u_hung_vuong": ["hung", 0.74],
+    "da_vien": ["vien", 1.12],
+    "vien_con": ["vien", 1.2],
+    "vien_linh": ["vien", 1.06],
+    "thong_ty_vien": ["vien", 1],
+    "vien_tinh_anh": ["vien", 0.94],
+    "thinh_kinh_bach_vien": ["vien", 0.97],
+    "bach_mi_vien_ton": ["vien", 0.88],
+    "vien_lao_to": ["vien", 0.78],
+    "thinh_phap_vien_vuong": ["vien", 0.72],
+    "doc_tuoc": ["chim", 1.1],
+    "tan_bang_lao_to": ["chim", 0.72]
+  }
+}

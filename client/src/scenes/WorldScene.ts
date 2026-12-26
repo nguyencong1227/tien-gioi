@@ -5886,6 +5886,7 @@ export class WorldScene extends Phaser.Scene {
         e.monKind = m.kind;
         this.resetMonTint(e); // quái mượn hình (`MonsterKind.art.tint`): nhuộm màu riêng ngay từ lúc sinh
         this.monFx.want(m.kind);
+        sound.prepareMon(m.kind, def.boss);
         if (def.boss) {
           const dist = Math.hypot(m.x - this.predX, m.y - this.predY);
           const settledMs = this.time.now - this.momentsFrom;
@@ -5988,6 +5989,7 @@ export class WorldScene extends Phaser.Scene {
           // Trùm nổ lớn hơn, quái Kim Đan đổi màu hạt, quái cũ như trước (gfx/fx/combat-fx.ts `planMonsterDeath`)
           // Trùm có tờ gục riêng (#2900) thì tờ đó thay hạt
           const death = planMonsterDeath(e.monKind);
+          sound.mon(e.monKind, "guc", this.hearing(e.root.x, e.root.y));
           if (MONSTER_BY_ID[e.monKind ?? ""]?.boss) sound.bossDown();
           if (!this.bossMoments?.play(e.monKind, "fall", e.root, this.time.now))
             this.fx.play(death.recipe, e.root.x, e.root.y - 8, {
@@ -6618,6 +6620,7 @@ export class WorldScene extends Phaser.Scene {
         if (mon?.monAnim && !animReducedMotion()) markMonAttack(mon.monAnim, this.time.now);
         if (mon?.motion && !animReducedMotion()) mon.motion.markAttack(this.time.now);
         if (!this.inView(m.x, m.y, 96)) return;
+        sound.mon(mon?.monKind, "danh", this.hearing(m.x, m.y));
         const art = this.monFx.ready(meleePart(mon?.monKind));
         if (art) return this.melee.play(art, m.x, m.y, m.angle, this.time.now);
         return this.fxSlash(m.x, m.y, m.angle, 0xff6050, 0.6);
@@ -6760,10 +6763,12 @@ export class WorldScene extends Phaser.Scene {
           if (boss) this.bossMoments?.play(boss.monKind, "phase", boss.root, this.time.now);
         }
         if (this.inView(m.x, m.y, BOSS_SFX_VIEW))
-          sound.boss("phase", undefined, this.hearing(m.x, m.y));
+          if (!sound.mon(this.monsters.get(m.by)?.monKind, "gam", this.hearing(m.x, m.y)))
+            sound.boss("phase", undefined, this.hearing(m.x, m.y));
         return;
       case "bossEnrage":
         this.bossFx.onEnrage(m.by, this.time.now);
+        sound.mon(this.monsters.get(m.by)?.monKind, "gam");
         sound.boss("enrage"); // một lần duy nhất (bí cảnh), cả đội cần nghe dù đang đứng xa
         return;
       case "bossArmor":

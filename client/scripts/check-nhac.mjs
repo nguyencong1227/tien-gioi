@@ -165,11 +165,14 @@ async function main() {
     await until(`window.__sound.playingCode() === ${JSON.stringify(code)}`, `phát ${code}`);
     await until(ADVANCING, "`<audio>` chạy thật");
     await waitUntilTrue(
-      async () => asked.filter((f) => f.startsWith("tieng/")).length >= 10,
+      async () => asked.filter((f) => f.startsWith("tieng/vktt/")).length >= 10,
       20000,
       60,
     );
-    check(asked.filter((f) => f.startsWith("tieng/")).length === 10, "tải đủ 10 tiếng dạng tệp");
+    check(
+      asked.filter((f) => f.startsWith("tieng/vktt/")).length === 10,
+      "tải đủ 10 tiếng dạng tệp",
+    );
     const tracks = asked.filter((f) => f.startsWith("nhac/"));
     check(
       tracks.length === 1 && tracks[0] === `nhac/ai/${base === "town" ? "town" : "map"}_lac_ha.mp3`,
@@ -212,6 +215,70 @@ async function main() {
       "hết trùm: về nhạc vùng",
     );
 
+    // tiếng quái (#3173): dựng một con quái THẬT của cảnh không có trong state, cảnh sẽ coi là vừa gục ở khung kế tiếp
+    await evalJs(`(() => {
+      const c0 = window.__sound.ctx, make = c0.createBufferSource;
+      window.__phat = [];
+      // đọc trên NGUỒN ÂM THẬT lúc phát, không đọc tham số của hàm gọi
+      c0.createBufferSource = function () {
+        const src = make.apply(c0, arguments), start = src.start;
+        src.start = function () {
+          window.__phat.push({ giay: Math.round(src.buffer.duration * 100), r: Math.round(src.playbackRate.value * 100) / 100 });
+          return start.apply(src, arguments);
+        };
+        return src;
+      };
+      window.__quai = (kind, tin, xa = 0) => {
+        const c = window.__scene;
+        const e = c.makeEntity("mon-" + kind, c.predX + xa, c.predY, false, 1, kind);
+        e.monKind = kind;
+        c.monsters.set("gia", e);
+        if (tin) c.room.emit("fx", { kind: tin, by: "gia", x: c.predX + xa, y: c.predY, angle: 0, range: 60, phase: 1 });
+      };
+    })()`);
+    const phat = () => evalJs("window.__phat.length");
+    /** Lần đầu chỉ tải tệp (có thể nghe tiếng lùi); lặp tới khi MỘT lần bơm cho ra đúng các tiếng cần có */
+    const quai = async (kind, tin, du) => {
+      let got = [];
+      await waitUntilTrue(
+        async () => {
+          await evalJs("window.__phat.length = 0");
+          await evalJs(`window.__quai(${JSON.stringify(kind)}, ${JSON.stringify(tin)})`);
+          await waitUntilTrue(
+            async () => !(await evalJs("window.__scene.monsters.has('gia')")),
+            3000,
+            30,
+          );
+          got = JSON.parse(await evalJs("JSON.stringify(window.__phat)"));
+          return du(got);
+        },
+        15000,
+        200,
+      );
+      return got;
+    };
+    const laLang = (g) => g.length === 2 && g.every((x) => x.r === 1.08) && g[0].giay !== g[1].giay;
+    const lang = await quai("lang", "mslash", laLang);
+    check(
+      laLang(lang),
+      `sói cắn rồi gục: hai tiếng khác nhau, đúng cao độ của loài (${JSON.stringify(lang)})`,
+    );
+    const laGam = (g) => g.some((x) => x.r === 0.78 && x.giay > 200);
+    const vuong = await quai("lang_vuong", "bossPhase", laGam);
+    check(
+      laGam(vuong),
+      `Lang Vương sang giai đoạn mới: tiếng gầm dài, trầm (${JSON.stringify(vuong)})`,
+    );
+    await evalJs("window.__phat.length = 0");
+    await evalJs("window.__quai('lang', 'mslash', 99999)");
+    await until("!window.__scene.monsters.has('gia')", "quái ở xa đã gỡ");
+    check((await phat()) === 0, "quái ở rất xa: im");
+    await until("window.__sound.playWorld('dan_xong')", "tiếng luyện đan phát được");
+    check(
+      asked.some((f) => /^moi-truong\/ai\/(rung|cho)\.mp3$/.test(f)),
+      `có lớp môi trường của chỗ đứng (${asked.filter((f) => f.startsWith("moi-truong/"))})`,
+    );
+
     await evalJs("window.__sound.setBgmVolume(0)");
     await until("window.__sound.playingCode() === null", "âm lượng nhạc 0: im");
     await evalJs("window.__sound.setBgmVolume(0.7)");
@@ -226,7 +293,7 @@ async function main() {
     await until("document.querySelectorAll('#nghe-thu button').length > 30", "hiện danh sách");
     await key();
     await evalJs("(window.__seen = [], 1)");
-    for (const c of ["NH-01", "NH-29", "NH-12", "NH-27", "NH-31"]) {
+    for (const c of ["NH-01", "MT-03", "NH-29", "NH-12", "NH-27", "NH-31"]) {
       await evalJs(
         `[...document.querySelectorAll('#nghe-thu button')].find((b) => b.textContent.startsWith('${c}')).click()`,
       );
