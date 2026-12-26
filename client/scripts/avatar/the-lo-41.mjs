@@ -26,7 +26,7 @@ const TA = {
   toc: {
     181: "đầu tàu hoả màu dây nhả khói trắng",
     182: "bể kính tròn nước màu dây, cá vàng bơi trong",
-    183: "đầu sư tử bờm vàng, mặt màu dây",
+    183: "đầu sư tử bờm vàng, vòng mặt màu dây",
     184: "ong mật sọc vàng, cánh trắng, má màu dây",
   },
   mat: {

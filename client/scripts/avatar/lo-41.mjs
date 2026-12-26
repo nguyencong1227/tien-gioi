@@ -37,17 +37,17 @@ const BE_CA = [
   "..hhhhhhhhhhhhh..",
 ];
 const SU_TU = [
-  "...g..g.g.g..g...",
-  "..gGggGgGgGggGg..",
-  ".gGGssGGGGGssGGg.",
-  "gGGGssssssssSGGGg",
-  ".gGssssssssssSGg.",
-  "gGGsskkssskksSGGg",
-  ".gGsskwwwwwksSGg.",
-  "gGGsswwkkkwwSSGGg",
-  ".gGGswwwkwwwSGGg.",
-  "..gGGwwwwwwwGGg..",
-  "..gGgGgGgGgGgGg..",
+  "...G..G.G.G..G...",
+  "..GGGGGGGGGGGGG..",
+  ".GGGssssssssSGGG.",
+  "GGGsggggggggGSGGG",
+  ".GGsggggggggGSGG.",
+  "GGGsgkkggkkgGSGGG",
+  ".GGsggwwwwggGSGG.",
+  "GGGsgwwkkwwgGSGGG",
+  ".GGGswwwwwwGSGGG.",
+  "..GGGsswwsSSGGG..",
+  "..GGGGGGGGGGGGG..",
   "..hhhhhhhhhhhhh..",
 ];
 // nhìn sau lưng: bờm kín, không có mặt
@@ -66,10 +66,10 @@ const SU_TU_SAU = [
   "..hhhhhhhhhhhhh..",
 ];
 const ONG = [
-  "...k.........k...",
-  "....k...wwww.....",
-  "....k..wwwwwv....",
-  "...kk.wwwvwwv....",
+  "...k..k..........",
+  "....k..kwwww.....",
+  "....k.kwwwwwv....",
+  "....kkwwwvwwv....",
   "..kkkkkwwvwwv....",
   ".kgggkgwwvwkggk..",
   "kggggkgggkkgggkk.",
@@ -333,8 +333,12 @@ export const KIEM_LO_41 = {
       const [a, g] = [Math.abs(s), dai - t];
       if (Math.hypot(g - 6, s) < 1.5) return [GRIP, 3];
       if (g < 1.8 && g > 0.9 && a < 1.7) return [SUB, 2];
-      if (Math.hypot(g - 3.2, s * 0.68) < 3.4 || Math.hypot(g - 7.4, s) < 3.1)
-        return [MAIN, s < 0 ? 0 : 1];
+      // thân ngắn (ô 40x52): tách hai bầu ra cho thấy eo
+      const thung =
+        dai <= 13
+          ? Math.hypot(g - 2.6, s * 0.66) < 2.9 || Math.hypot(g - 7.6, s) < 3
+          : Math.hypot(g - 3.2, s * 0.68) < 3.4 || Math.hypot(g - 7.4, s) < 3.1;
+      if (thung) return [MAIN, s < 0 ? 0 : 1];
       return g > 7 && a < 1.5 ? [SUB, s < 0 ? 0 : 1] : null;
     },
   },

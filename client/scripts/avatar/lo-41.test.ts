@@ -281,6 +281,16 @@ describe("kiểu tóc 181-184", () => {
       }
     }
   });
+  // M báo ở #3283: TOC-184 từng có một chấm sẫm lơ lửng cạnh cánh
+  it.each(CO)("%s: góc chéo và nhìn thẳng: tóc liền một khối, không chấm rời", (_i, S) => {
+    for (const m of MA_TOC_LO_41) {
+      for (const d of ["down", "down_right", "right"])
+        expect(cum(truoc(S, m, d)), `${m} ${d}`).toBe(1);
+      for (const d of ["up_right", "up"])
+        expect(cum(dau(S, tocLay(S, d, 0, m))), `${m} ${d}`).toBe(1);
+    }
+  });
+
   it.each(CO)("%s: không kiểu nào che mắt của mặt nào", (_i, S) => {
     for (const d of ["down", "right"])
       for (const t of MA_TOC_LO_41) {
@@ -352,7 +362,7 @@ describe("kiểu tóc 181-184", () => {
       expect((giuaX(ca) - matCa[0]![0]) * ho, "đầu cá").toBeGreaterThanOrEqual(2.5);
       const soi = caV.filter((q) => q[1] > day(nuoc));
       expect(soi.length && doan(soi, day(soi)), "sỏi rời dưới nước").toBeGreaterThanOrEqual(2);
-      // 183: bờm vàng vây kín mặt màu phụ, hai tai, mõm trắng có mũi sẫm; gáy chỉ có bờm
+      // 183: bờm vàng vây kín mặt vàng, vòng màu phụ tách mặt khỏi bờm, mõm trắng có mũi sẫm; gáy chỉ có bờm
       const st = lay(183);
       const [bom, matS, momS, samS] = [
         cua(st, "GOLD"),
@@ -360,12 +370,16 @@ describe("kiểu tóc 181-184", () => {
         cua(st, "WHITE"),
         cua(st, "GRIP"),
       ];
-      expect(bom.length, "bờm").toBeGreaterThanOrEqual(truocMat ? 82 : 155);
+      expect(bom.length, "bờm").toBeGreaterThanOrEqual(truocMat ? 107 : 155);
       expect(doan(bom, cao(bom)), "chót bờm lởm chởm").toBeGreaterThanOrEqual(5);
       if (truocMat) {
-        expect(matS.length, "mặt sư tử").toBeGreaterThanOrEqual(41);
-        expect(doan(matS, cao(matS)), "hai tai").toBe(2);
-        expect(momS.length, "mõm").toBeGreaterThanOrEqual(22);
+        expect(matS.length, "vòng mặt sư tử").toBeGreaterThanOrEqual(26);
+        const trongV = bom.filter(([bx, y]) => {
+          const v = matS.filter((q) => q[1] === y).map((q) => q[0]);
+          return bx > Math.min(...v) && bx < Math.max(...v);
+        });
+        expect(trongV.length, "mặt vàng trong vòng").toBeGreaterThanOrEqual(32);
+        expect(momS.length, "mõm").toBeGreaterThanOrEqual(16);
         for (const y of hang(matS)) {
           const [b1, m1] = [bom, matS].map((p) => p.filter((q) => q[1] === y).map((q) => q[0])) as [
             number[],
@@ -400,6 +414,7 @@ describe("kiểu tóc 181-184", () => {
       expect(maO.length, "má ong").toBeGreaterThanOrEqual(2);
       expect((giuaX(vangO) - giuaX(maO)) * ho, "đầu ong một bên").toBeGreaterThanOrEqual(4.5);
       expect(doan(samO, cao(samO)), "hai râu").toBe(2);
+      expect(cao(samO), "râu vươn trên cánh").toBeLessThan(cao(canhO));
     }
   });
 });
@@ -815,13 +830,18 @@ describe("ngoại hình vũ khí 168-171", () => {
     const [thungG, canG] = [cua(gt, "MAIN"), cua(gt, "SUB")];
     const loG = cua(gt, "GRIP").filter((q) => q[0] > min(thungG, 0));
     const nguaG = canG.filter((q) => q[0] > tb(thungG, 0));
-    expect(thungG.length, "thùng đàn").toBeGreaterThanOrEqual(64);
-    expect(rong(thungG) - beX(thungG, min(thungG, 0)), "thùng xoè").toBeGreaterThanOrEqual(6);
+    expect(thungG.length, "thùng đàn").toBeGreaterThanOrEqual(58);
+    expect(rong(thungG) - beX(thungG, min(thungG, 0)), "thùng xoè").toBeGreaterThanOrEqual(4);
     expect(canG.length - nguaG.length, "cần đàn").toBeGreaterThanOrEqual(2);
     expect(loG.length, "lỗ thùng").toBeGreaterThanOrEqual(6);
     for (const q of loG)
       expect(q[0] < max(thungG, 0) - 2 && Math.abs(q[1] + 0.5) < 2, "lỗ giữa thùng").toBe(true);
     expect(nguaG.length, "ngựa đàn").toBeGreaterThanOrEqual(4);
+    const beG = hang(thungG, 0).map((x) => beX(thungG, x));
+    const eoG = beG.map(
+      (b, i) => Math.min(Math.max(...beG.slice(0, i + 1)), Math.max(...beG.slice(i))) - b,
+    );
+    if (S.W === 40) expect(Math.max(...eoG), "eo thùng đàn").toBeGreaterThanOrEqual(2);
     for (const p of [thungG, loG, nguaG]) canV(p, "đàn");
     // 170: đui màu phụ hai sắc xen nhau phía tay, bầu tròn, dây tóc sẫm giữa bầu, vệt loá trắng lệch bên
     const bd = o0("170");
