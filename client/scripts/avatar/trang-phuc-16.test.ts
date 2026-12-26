@@ -247,7 +247,12 @@ describe("mũ 52-54", () => {
         expect(ben(tai, s).length, `${d}: tai ${s}`).toBeGreaterThanOrEqual(12);
       expect(day(tai), d).toBeGreaterThan(tb(cun) + 1);
       expect(cua(cun, "WHITE").length > 0, `${d}: mõm`).toBe(!sau);
-      if (d === "down") expect(cua(cun, "WHITE").length, `${d}: mõm`).toBeGreaterThanOrEqual(10);
+      // mõm nhỏ ôm mũi: có trắng nhưng không thành mảng vuông như cái nhãn
+      if (d === "down") {
+        const mom = cua(cun, "WHITE");
+        expect(mom.length, `${d}: mõm`).toBeGreaterThanOrEqual(4);
+        expect(mom.length, `${d}: mõm gọn`).toBeLessThanOrEqual(6);
+      }
       expect(cua(cun, "GRIP").length > 0, `${d}: mắt mũi`).toBe(!sau);
       // 53: chỏm lá màu phụ trên đỉnh có ít nhất ba chót, thân khía ô hai sắc
       const dua = mu(S, "53", d);

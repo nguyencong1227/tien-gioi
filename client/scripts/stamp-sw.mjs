@@ -66,6 +66,7 @@ export function buildPrecacheUrls(distDir, allFiles) {
       !rel.startsWith("/assets/boss-moment/") && // khoảnh khắc trùm (#2900): chỉ tải ở bản đồ có trùm đó
       !rel.startsWith("/assets/dau/") && // dấu nhiệm vụ, quầng đồ rơi (#2941): thiếu thì có hình cũ thay
       !rel.startsWith("/assets/ky-canh/") && // kỳ cảnh: chỉ tải ở bản đồ của nó
+      !rel.startsWith("/assets/khu-dan-cu/") && // khu dân cư (#3175): chỉ tải ở bản đồ của nó
       !/^\/assets\/ui-debug-mock-[\w-]+\.js$/.test(rel),
   );
   const precacheUrls = ["/", ...normalFiles];

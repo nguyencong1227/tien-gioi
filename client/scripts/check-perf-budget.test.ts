@@ -1,3 +1,4 @@
+import type { KhuDanCuData } from "../src/gfx/khu-dan-cu/data";
 import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
@@ -682,7 +683,7 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
 
   it("kỳ cảnh (`ky-canh/`) và cửa bí cảnh (`cua/`) không phải texture tĩnh; tính vào đúng bản đồ của nó, cùng bản đồ thì cộng", () => {
     const names = calculateStaticTextureMemory(ASSETS).items.map((i) => i.name);
-    for (const d of ["cua", "ky-canh"])
+    for (const d of ["cua", "ky-canh", "khu-dan-cu"])
       expect(names.some((n) => n.startsWith(`${d}${path.sep}`))).toBe(false);
     const frame = GATE_SHEET.w * GATE_SHEET.h * 4;
     const cua = { low: frame * GATE_LOW_FRAMES.length, full: frame * GATE_SHEET.count };
@@ -693,8 +694,19 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
     const tran = JSON.parse(
       fs.readFileSync(path.join(ASSETS, `ky-canh/${GATE_MAP}.json`), "utf8"),
     ) as { w: number; h: number };
-    const full = cua.full + monFx[GATE_MAP]! + npcDt[GATE_MAP]! + tran.w * tran.h * 4;
-    expect(b[GATE_MAP]).toEqual({ low: cua.low, mid: full, high: full, ultra: full });
+    // khu dân cư (#3175): bậc Thấp chỉ tờ chính, từ bậc Vừa thêm tờ chuyển động
+    const khu = JSON.parse(
+      fs.readFileSync(path.join(ASSETS, `khu-dan-cu/${GATE_MAP}.json`), "utf8"),
+    ) as KhuDanCuData;
+    const nha = khu.w * khu.h * 4;
+    const full =
+      cua.full +
+      monFx[GATE_MAP]! +
+      npcDt[GATE_MAP]! +
+      tran.w * tran.h * 4 +
+      nha +
+      khu.dong.w * khu.dong.h * 4;
+    expect(b[GATE_MAP]).toEqual({ low: cua.low + nha, mid: full, high: full, ultra: full });
     expect(b.thien_mon_ha!.low).toBe(0);
     expect(b.thien_mon_ha!.mid).toBeGreaterThan(500_000);
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tg-cua-"));

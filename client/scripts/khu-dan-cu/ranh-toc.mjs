@@ -143,9 +143,9 @@ export function raoTocDoc(toc, n = 1) {
     for (let i = 0; i < n; i++)
       t.khoi([[cx + (i % 2 ? 3 : -2), 14 + i * O, 2.4]], (_x, _q, s) => (s > 0.6 ? 0xffb8a8 : 0xe87c70), { day: 2 }); // prettier-ignore
   } else
-    // cọc xếp chồng từ xa tới gần, mỗi ô hai cọc, viền riêng từng cọc
-    for (let i = 0; i < n * 2; i++) {
-      const q = y - (n * 2 - 1 - i) * 8;
+    // cọc xếp chồng từ xa tới gần, viền riêng từng cọc; đuôi cáo thưa hơn để lộ phần cam dưới chót trắng
+    for (let i = 0, m = toc === "cao" ? n : n * 2 - 1; i <= m; i++) {
+      const q = Math.round(y - ((m - i) * (n * 2 - 1) * 8) / m);
       const k = to(w, t.h);
       COC[toc](k, cx, q, i);
       vien(k, MUC);
@@ -327,8 +327,8 @@ const VE_CONG = {
         t.px(x, y, y === 25 ? HO[4] : soc ? VAN : y > d - 2 ? KEM[y === d ? 1 : 2] : chon(HO, 3.2 - (y - 25) * 0.1)); // prettier-ignore
       }
     }
-    // nanh lớn hai bên lòng cổng
-    for (const h of [-1, 1]) t.da([[cx + h * (lo / 2 - 2), 41], [cx + h * (lo / 2 - 9), 41], [cx + h * (lo / 2 - 4), 56]], (x) => (h * (x - cx) > lo / 2 - 5 ? 0xd8c8a0 : 0xfffaea)); // prettier-ignore
+    // nanh lớn mọc sát hai bên mõm
+    for (const h of [-1, 1]) t.da([[cx + h * 11, 36], [cx + h * 5, 36], [cx + h * 7, 54]], (x) => (h * (x - cx) > 8 ? 0xd8c8a0 : 0xfffaea)); // prettier-ignore
     DAU.ho(t, cx, 27);
   },
   // hai cây sống chụm tán, cầu dây treo ngang, quả và đèn

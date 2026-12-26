@@ -469,6 +469,7 @@ export function calculateStaticTextureMemory(assetsDir) {
         const rel = path.relative(assetsDir, fullPath);
         // Cổng theo vùng (`cong/`, #2941): mỗi lúc chỉ một tờ, bậc Thấp nửa số khung: tính ở `portalBytesByTier`.
         // Kỳ cảnh (`ky-canh/`, #2964) chỉ nạp ở bản đồ của nó, bậc Thấp không nạp: tính theo bản đồ ở `mapOnlyBytes`.
+        // Khu dân cư (`khu-dan-cu/`, #3175) chỉ nạp ở bản đồ của nó, bậc Thấp nạp tờ chính: cũng ở `mapOnlyBytes`.
         // Dấu nhiệm vụ + quầng đồ rơi (`dau/`, #2941): bậc Thấp chỉ nạp dấu, nửa số khung: tính ở `markBytesByTier`.
         // Hoa văn trận của thang hào nhoáng (`fx-bac/`, #2842) tải lười, chỉ bậc Cao trở lên: tính ở `tranBytesByTier`.
         if (
@@ -483,6 +484,7 @@ export function calculateStaticTextureMemory(assetsDir) {
             "cua",
             "dau",
             "ky-canh",
+            "khu-dan-cu",
             "mon-fx",
             "npc-dt",
             "boss-moment",
@@ -714,7 +716,7 @@ export const NPC_DT_MAPS_FILE = path.resolve(CLIENT_DIR, "scripts/npc-dt-maps.js
 const GATE = { map: "lac_ha", frames: 16, lowFrames: 2 };
 
 /**
- * Bộ nhớ texture của thứ chỉ nạp ở MỘT bản đồ và được gỡ khi rời đi: kỳ cảnh (`ky-canh/<bản đồ>.png`, #2964, bậc Thấp không nạp) và cửa bí cảnh (`cua/`, #2941).
+ * Bộ nhớ texture của thứ chỉ nạp ở MỘT bản đồ và được gỡ khi rời đi: kỳ cảnh (`ky-canh/<bản đồ>.png`, #2964, bậc Thấp không nạp), khu dân cư (`khu-dan-cu/`, #3175) và cửa bí cảnh (`cua/`, #2941).
  * Cùng bản đồ có nhiều thứ thì CỘNG. Hình đòn của quái (`mon-fx/`, #2942, bậc Thấp không nạp) lấy từ `MON_FX_MAPS_FILE`, NPC nhiều khung (`npc-dt/`, #3114, bậc Thấp không nạp) lấy từ `NPC_DT_MAPS_FILE`.
  * @param {string} assetsDir
  * @returns {Record<string, Record<string, number>>} bản đồ -> bậc -> byte
@@ -733,6 +735,13 @@ export function mapOnlyBytes(assetsDir) {
   const ky = path.join(assetsDir, "ky-canh");
   for (const f of fs.existsSync(ky) ? fs.readdirSync(ky) : [])
     if (f.endsWith(".png")) add(f.slice(0, -4).replace(/-tran$/, ""), 0, size(path.join(ky, f)));
+  // khu dân cư: mọi bậc nạp tờ chính, từ bậc Vừa thêm tờ chuyển động
+  const khu = path.join(assetsDir, "khu-dan-cu");
+  for (const f of fs.existsSync(khu) ? fs.readdirSync(khu) : [])
+    if (f.endsWith(".png")) {
+      const b = size(path.join(khu, f));
+      add(f.slice(0, -4).replace(/-dong$/, ""), f.endsWith("-dong.png") ? 0 : b, b);
+    }
   const gate = path.join(assetsDir, "cua", "vt-07.png");
   if (fs.existsSync(gate)) add(GATE.map, (size(gate) * GATE.lowFrames) / GATE.frames, size(gate));
   for (const [goi, bang] of [

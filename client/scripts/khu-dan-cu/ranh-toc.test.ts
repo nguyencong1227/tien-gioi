@@ -96,3 +96,18 @@ it("năm tộc năm bộ hình khác nhau, vẽ lại ra đúng hình cũ", () =
     expect((TOC as string[]).map((k) => chu(ve(k)))).toEqual(ds);
   }
 });
+
+it("rào dọc cáo: từng đuôi tách nhau, giữa hai chót trắng luôn lộ phần cam", () => {
+  const t: Hinh = raoTocDoc("cao", 4);
+  const trang = (y: number) =>
+    Array.from({ length: t.w }, (_, x) => t.dac(x, y) && (t.mau(x, y) & 255) > 0x98).some(Boolean);
+  let [doan, dai] = [0, 0];
+  for (let y = 0; y < t.h; y++) {
+    if (!trang(y)) dai++;
+    else {
+      if (dai >= 3 && y > 20) doan++;
+      dai = 0;
+    }
+  }
+  expect(doan).toBe(4);
+});
