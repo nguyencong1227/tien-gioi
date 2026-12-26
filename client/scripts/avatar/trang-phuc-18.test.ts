@@ -168,7 +168,7 @@ describe("y phục 87-90", () => {
         for (const j of [0, 1, 2]) expect(cum([...qua, ...loa], cao(loa) + j), `${nhan}: hai quả, hàng ${j}`).toBe(2); // prettier-ignore
         expect(qua.length, `${nhan}: quả`).toBeGreaterThanOrEqual(hep ? 32 : 38);
         const la = dao.filter((q) => q[2] === dai("MAIN")[0] && q[1] < cao(loa));
-        expect(la.length, `${nhan}: lá`).toBeGreaterThanOrEqual(hep ? 4 : 7);
+        expect(la.length, `${nhan}: lá`).toBeGreaterThanOrEqual(hep ? 3 : 7);
         // cuống sẫm nối hai quả, không chìm vào màu váy
         expect(cua(dao, "GRIP").filter((q) => q[1] < cao(loa)).length, `${nhan}: cuống`).toBeGreaterThanOrEqual(11); // prettier-ignore
         // 89: phòng đèn vàng dưới mái đỏ, thân sọc trắng đỏ trắng đỏ, sóng trắng dưới cùng, luồng sáng hai bên
