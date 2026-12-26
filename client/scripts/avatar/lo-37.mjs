@@ -10,9 +10,9 @@ import { satMat } from "./lo-32.mjs";
 const { LIP, MAIN, SUB, GOLD, WHITE, GRIP } = RAMP;
 
 const KHI_CAU = [
-  ".....swssSwS.....",
+  "......wsssw......",
+  "....swwssswwS....",
   "...sswwssswwSS...",
-  "..ssswwssswwSSS..",
   "..ssswwssswwSSS..",
   "..ssswwssswwSSS..",
   "...sswwssswwSS...",
@@ -113,10 +113,12 @@ export const MAT_LO_37 = {
     ...KIN,
     // mặt nạ âm dương: nửa trắng nửa đỏ chia bằng nét lượn chữ S, mỗi nửa một chấm màu nghịch
     them(c) {
-      const a = Math.min(...c.giua) + (c.ngang ? 0 : 0.5);
+      // góc chéo và nhìn ngang mặt hẹp: dời nét sang trái một điểm, lượn nhẹ hơn để bên trắng không mất hẳn (M góp ý ở #3273)
+      const hep = c.ngang || c.cheo;
+      const a = Math.min(...c.giua) + (hep ? (c.ngang ? -1 : -0.5) : 0.5);
       const o = c.my / 2;
       phu(c, -4, c.my + 4, (x, v) => {
-        const nuaDo = x - a > 2.2 * Math.sin(((v - o) * Math.PI) / (c.my + 3));
+        const nuaDo = x - a > (hep ? 1.4 : 2.2) * Math.sin(((v - o) * Math.PI) / (c.my + 3));
         const cham = Math.hypot(x - a, Math.abs(v - o) - (c.my + 3) / 2 + 0.5) < 0.9;
         const trang = nuaDo === cham;
         c.cham(x, v, trang ? WHITE : LIP, trang ? 0 : 1);
@@ -195,6 +197,7 @@ export const PHU_KIEN_37 = {
         "....s.ss....",
         "....s.......",
         "....ss......",
+        "............",
       ],
       [
         "............",
@@ -213,6 +216,7 @@ export const PHU_KIEN_37 = {
         "....s.s.....",
         "....s.s.....",
         "....ss.ss...",
+        "............",
       ],
     ),
   },
@@ -337,19 +341,13 @@ export const KIEM_LO_37 = {
     hinh({ t, s, dai }) {
       if (t < 0 || t > dai) return null;
       const a = Math.abs(s);
-      const lo = t > dai * 0.1 && t < dai * 0.36;
-      // chỉ xỏ qua lỗ rồi buông võng một bên, không lấn thân kim
-      const v = 4.2 + 2 * Math.sin(((t / dai - 0.2) * Math.PI) / 0.5);
-      if (
-        (lo && t > dai * 0.16 && t < dai * 0.32 && s > -0.9 && s < 3.6) ||
-        (t > dai * 0.2 && t < dai * 0.72 && Math.abs(s - v) < 1.5)
-      )
-        return [SUB, s < 2 ? 0 : 1];
-      if (t < dai * 0.42) return a < 2.6 && !(a < 0.9 && lo) ? [MAIN, s < 0 ? 0 : 2] : null;
-      // thân đủ dày để lõi thép sáng còn lại sau viền
-      return a < (t > dai * 0.8 ? 1.9 * (1 - (t / dai - 0.8) * 3.4) : 1.9)
-        ? [MAIN, s < 0 ? 0 : 1]
-        : null;
+      // chỉ xỏ qua lỗ rồi lượn dọc một bên thân kim, thân ba điểm: dày hơn hay chỉ cong thành móc thì khi đâm trông như súng ngắn (N góp ý ở #3273)
+      const lo = t > dai * 0.12 && t < dai * 0.34;
+      if (lo && a < 1) return [SUB, 1];
+      const v = 3 + Math.sin((t / dai - 0.2) * 10) * 0.9;
+      if (t > dai * 0.2 && t < dai * 0.86 && s >= 1.6 && Math.abs(s - v) < 1) return [SUB, 0];
+      if (t < dai * 0.4) return a < 2.4 ? [MAIN, s < 0 ? 0 : 2] : null;
+      return s > -1.6 && s < (t > dai * 0.88 ? 0.4 : 1.4) ? [MAIN, 0] : null;
     },
   },
   // lưỡi câu khổng lồ: khoen màu phụ, thân thẳng, móc cong ngược có ngạnh

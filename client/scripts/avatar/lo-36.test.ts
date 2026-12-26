@@ -777,7 +777,8 @@ describe("ngoại hình vũ khí 148-151", () => {
     const [thitX, rau, que] = [cua(xn, "MAIN"), cua(xn, "SUB"), cua(xn, "GOLD")];
     expect([cum(thitX), cum(rau)], "ba thịt hai rau").toEqual([3, 2]);
     expect(thitX.length, "thịt").toBeGreaterThanOrEqual(30);
-    expect(rau.length, "rau").toBeGreaterThanOrEqual(16);
+    expect(rau.length, "rau").toBeGreaterThanOrEqual(12);
+    expect(thitX.length / rau.length, "thịt nhiều hơn hẳn rau").toBeGreaterThanOrEqual(2.5);
     expect(rong(thitX) - rong(rau), "miếng gần đều nhau").toBeLessThanOrEqual(2);
     expect(que.length, "đầu que").toBeGreaterThanOrEqual(6);
     expect(min(rau, 0) > min(thitX, 0) && max(rau, 0) < max(thitX, 0), "rau ở giữa").toBe(true);

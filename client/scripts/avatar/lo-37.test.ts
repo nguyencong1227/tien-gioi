@@ -297,7 +297,7 @@ describe("kiểu tóc 165-168", () => {
       ];
       const bau = [...socK, ...trangK];
       const rongB = hang(bau).map((y) => beY(bau, y));
-      expect(socK.length, "sọc khí cầu").toBeGreaterThanOrEqual(56);
+      expect(socK.length, "sọc khí cầu").toBeGreaterThanOrEqual(50);
       expect(trangK.length, "dải trắng").toBeGreaterThanOrEqual(28);
       for (const y of hang(bau).slice(1)) expect(doan(trangK, y), `dải trắng hàng ${y}`).toBe(2);
       expect(Math.max(...rongB), "bầu rộng").toBeGreaterThanOrEqual(13);
@@ -310,6 +310,7 @@ describe("kiểu tóc 165-168", () => {
       expect(gioK.length, "giỏ").toBeGreaterThanOrEqual(15);
       expect(cao(gioK), "giỏ dưới dây").toBe(day(dayK) + 1);
       expect(Math.max(...hang(gioK).map((y) => beY(gioK, y))), "giỏ hẹp").toBeLessThanOrEqual(5);
+      expect(beY(bau, cao(bau)), "đỉnh bầu tròn").toBeLessThanOrEqual(beY(bau, cao(bau) + 2) - 6);
       // 166 gấu, 168 heo: nhìn trước có mắt, mõm trắng có mũi; gáy trơn
       const gau = lay(166);
       const [dauG, trangG, denG] = [cua(gau, "SUB"), cua(gau, "WHITE"), cua(gau, "GRIP")];
@@ -451,6 +452,16 @@ describe("khuôn mặt 163-166", () => {
         0,
       );
     expect(bien(max(mucM, 1) + 2) - bien(-2), "nét lượn chữ S").toBeGreaterThanOrEqual(3);
+    // góc chéo và nhìn ngang mặt hẹp: bên trắng vẫn còn đủ, chấm nghịch màu vẫn thấy
+    for (const [d, tr, dd] of [
+      ["down_right", 52, 37],
+      ["right", 69, 19],
+    ] as const) {
+      // prettier-ignore
+      const p = mat(S, 163, d);
+      expect(cua(p, "WHITE").length, `nửa trắng ${d}`).toBeGreaterThanOrEqual(tr);
+      expect(cua(p, "LIP").length, `nửa đỏ ${d}`).toBeGreaterThanOrEqual(dd);
+    }
     // 164: dải vải ba sắc chạy chéo (không ngấn nào thẳng đứng), khe mắt sẫm suốt bề ngang
     const bqn = mat(S, 164);
     const [vai, khe] = [cua(bqn, "WHITE"), cua(bqn, "GRIP")];
@@ -639,6 +650,8 @@ describe("phụ kiện 147-150", () => {
           `${nhan}: cổ mảnh`,
         ).toBeLessThanOrEqual(2);
         expect(chanH(hh).length, `${nhan}: chân`).toBeGreaterThanOrEqual(4);
+        // hàng cuối là bàn chân chìa ra (hai điểm), không phải ống chân: đặt sát đất thì cỡ 40x52 bị mép ô cắt mất
+        for (const p of nhip("147")) expect(cua(p, "SUB").filter((q) => q[1] === thap(cua(p, "SUB"))).length, `${nhan}: bàn chân`).toBeGreaterThanOrEqual(2); // prettier-ignore
         const soChan = nhip("147").map((p) => doan(cua(p, "SUB"), thap(cua(p, "SUB"))));
         expect([...new Set(soChan)].sort(), `${nhan}: co một chân`).toEqual([1, 2]);
         huong(moH, minhH, "mỏ hồng hạc");
@@ -767,33 +780,29 @@ describe("ngoại hình vũ khí 152-155", () => {
     const rong = (p: Diem[]) => max(p, 1) - min(p, 1) + 1;
     const beX = (p: Diem[], x: number) => rong(p.filter((q) => q[0] === x));
     const o0 = (m: string) => o(S, m).filter((q) => q[0] > 0);
-    // 152: thân kim thuôn nhọn, lỗ kim phía tay, chỉ màu phụ xỏ qua lỗ rồi buông một bên
+    // 152: thân kim thẳng, mảnh, lõi sáng; lỗ kim phía tay có chỉ màu phụ xỏ qua rồi lượn dọc một bên thân
     const km = o0("152");
     const [kimK, chi] = [cua(km, "MAIN"), cua(km, "SUB")];
-    expect(kimK.length, "thân kim").toBeGreaterThanOrEqual(44);
-    const loK = hang(kimK, 0).filter(
-      (x) => !kimK.some((q) => q[0] === x && (q[1] === 0 || q[1] === -1)),
-    );
-    expect(loK.length, "lỗ kim").toBeGreaterThanOrEqual(3);
-    expect(max(kimK, 0) - Math.max(...loK), "lỗ phía tay").toBeGreaterThanOrEqual(8);
-    expect(rong(kimK) - beX(kimK, max(kimK, 0)), "kim nhọn").toBeGreaterThanOrEqual(4);
-    const than_ = hang(kimK, 0).filter((x) => x > Math.max(...loK) + 1);
+    expect(kimK.length, "thân kim").toBeGreaterThanOrEqual(35);
+    const xo = chi.filter((q) => q[1] === 0 || q[1] === -1);
+    const quaLo = Math.max(...xo.map((q) => q[0]));
+    expect(xo.length, "chỉ xỏ lỗ").toBeGreaterThanOrEqual(4);
+    expect(max(kimK, 0) - quaLo, "lỗ phía tay").toBeGreaterThanOrEqual(8);
+    const thanK = kimK.filter((q) => q[0] > quaLo + 3);
+    const cotK = hang(thanK, 0);
+    expect(cotK.length, "thân dài").toBeGreaterThanOrEqual(5);
+    for (const x of cotK) expect(beX(thanK, x), `thân mảnh ở cột ${x}`).toBeLessThanOrEqual(3);
+    expect(beX(kimK, quaLo), "đầu lỗ to hơn thân").toBeGreaterThanOrEqual(4);
     expect(
-      than_.filter((x) => beX(kimK, x) <= 4).length,
-      "thân kim mảnh hơn đầu lỗ",
-    ).toBeGreaterThanOrEqual(7);
-    expect(
-      kimK.filter((q) => than_.includes(q[0]) && q[2] === dai("MAIN")[0]).length,
+      thanK.filter((q) => q[2] === dai("MAIN")[0]).length,
       "lõi thép sáng",
-    ).toBeGreaterThanOrEqual(5);
-    expect(chi.length, "chỉ").toBeGreaterThanOrEqual(27);
-    expect(
-      chi.filter((q) => loK.includes(q[0]) && Math.abs(q[1] + 0.5) < 1).length,
-      "chỉ xỏ lỗ",
-    ).toBeGreaterThanOrEqual(4);
-    expect(max(chi, 1) - max(kimK, 1), "chỉ buông ngoài thân").toBeGreaterThanOrEqual(5);
+    ).toBeGreaterThanOrEqual(3);
+    expect(beX(kimK, max(kimK, 0)), "mũi kim").toBeLessThanOrEqual(2);
+    const buong = chi.filter((q) => q[1] > 1);
+    expect(hang(buong, 0).length, "chỉ chạy dọc thân").toBeGreaterThanOrEqual(8);
+    expect(rong(buong), "chỉ không cong thành móc").toBeLessThanOrEqual(3);
+    expect(hang(buong).length, "chỉ lượn").toBeGreaterThanOrEqual(3);
     expect(min(chi, 1), "chỉ một bên").toBeGreaterThanOrEqual(-1);
-    expect(hang(chi, 0).length, "chỉ dài").toBeGreaterThanOrEqual(6);
     // 153: khoen màu phụ phía tay, thân thẳng mảnh, đầu cong ngược về một bên, ngạnh chĩa về tay
     const lc = o0("153");
     const [thep, khoen] = [cua(lc, "MAIN"), cua(lc, "SUB")];
