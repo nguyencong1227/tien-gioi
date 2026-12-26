@@ -139,7 +139,7 @@ export const MU_TP36 = {
         { sac: (u) => (u < -0.2 ? 0 : 1) },
       );
       khoi(-1.8, -1.8, () => R * 1.26, SUB, 52, 6);
-      khoi(-2.5, -2.36, () => 1.6, SUB, 53, 6);
+      khoi(-2.42, -2.3, () => 1.6, SUB, 53, 6);
       // nhìn ngang quai quay ra trước mặt
       for (const s of ngang ? [0] : [-1, 1])
         khoi(-1.44, -1.04, () => 2, SUB, 54, 6, {

@@ -49,9 +49,9 @@ describe("mũ góc chéo", () => {
     const chu = (L: Lop) => `${L.ramp.join()}|${L.tone.join()}`;
     for (const [d, thang] of CHEO) {
       expect(new Set(MU.map((m) => chu(mu(d, m)))).size).toBe(MU.length);
-      // mũ tròn trơn nhìn sau lưng thì hai góc giống nhau là đúng; còn lại phải khác
+      // mũ tròn trơn nhìn sau lưng thì hai góc giống nhau là đúng (2, 3, 5, 25, 29, 30 và tổ ong 111 từ khi bỏ mật); còn lại phải khác
       const giong = MU.filter((m) => chu(mu(d, m)) === chu(mu(thang, m)));
-      expect(giong.length, `${d}: ${giong}`).toBeLessThanOrEqual(d === "down_right" ? 0 : 6);
+      expect(giong.length, `${d}: ${giong}`).toBeLessThanOrEqual(d === "down_right" ? 0 : 7);
     }
   });
 
