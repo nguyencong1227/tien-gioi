@@ -39,7 +39,7 @@ export const OUTFITS_TP38 = {
       1,
     ),
   },
-  // con trai mở vỏ khía rãnh màu phụ, viên ngọc trắng to nằm trên lòng vỏ sẫm
+  // con trai mở vỏ khía rãnh màu phụ, viên ngọc trắng to nằm trên lòng vỏ, một khe sẫm dưới vỏ trên
   168: {
     ten: "Minh châu quần",
     id: "outfit_trai_ngoc",
@@ -52,11 +52,11 @@ export const OUTFITS_TP38 = {
         ".sSssSssSssS.",
         "ssSssSssSssSS",
         "skkkkkkkkkkkS",
-        ".kkkkwwwkkkk.",
-        ".kkkwwwwWkkk.",
-        ".kkkwwwwWkkk.",
-        "sskkkwWWkkkSS",
-        "ssSkkkkkkkSSS",
+        ".SSSSwwwSSSS.",
+        ".SSSwwwwWSSS.",
+        ".SSSwwwwWSSS.",
+        "ssSSSwWWSSSSS",
+        "sssssssssSSSS",
         ".sSssSssSssS.",
         "..ssSssSssS..",
         "....sSsSs....",
@@ -135,26 +135,20 @@ export const MU_TP38 = {
       khoi(-2.42, -2.02, () => R * 1.16, SUB, 51, 6);
       khoi(-1.0, -0.66, () => R * 1.26, SUB, 52, 6);
       // đầu chỉ vàng thả qua đĩa dưới
-      for (let y = Y(-1.3); y <= Y(-0.72); y++) nho.push([Math.round(cx + R * 0.24), y, GOLD, 0]);
+      for (let y = Y(-1.3); y <= Y(-0.84); y++) nho.push([Math.round(cx + R * 0.24), y, GOLD, 0]);
     },
   },
-  // cuộn len: quả cầu màu chính vân sợi chéo hai chiều, hai que đan vàng cắm chéo phía sau
+  // cuộn len: quả cầu màu chính vân sợi chéo hai chiều, một que đan vàng xuyên chéo
   119: {
     ten: "Nhung cầu mạo",
     id: "hat_cuon_len",
     cho: "chung",
-    ve({ R, khoi, cheo }) {
+    ve({ R, khoi }) {
       khoi(-1.9, -0.72, (t) => R * 1.26 * Math.sqrt(1 - ((t - 0.58) / 0.72) ** 2), MAIN, 50, 5, {
         sac: (u, t, x, y) => ((u + t < 0.8 ? x + y : x - y + 400) % 4 < 1 ? 3 : u < -0.1 ? 0 : 1),
       });
-      // hai que đan cắm phía sau cuộn, ló đầu vàng nghiêng ra hai bên; góc chéo thì hai que chụm lại một điểm
-      for (const b of [-1, 1]) {
-        const x = R * (cheo ? 0.32 : 0.46);
-        khoi(-2.42, -1.7, () => 1.5, GOLD, b < 0 ? 51 : 52, 4, {
-          lech: (t) => b * (x + 3 * (1 - t)),
-          sac: () => 0,
-        });
-      }
+      // một que đan vàng xuyên chéo qua cuộn, ló đầu ở phía trên (hai que ló hai bên đọc thành râu côn trùng)
+      khoi(-2.42, -0.95, () => 1, GOLD, 51, 6, { lech: (t) => R * (0.85 - 1.4 * t), sac: () => 0 });
     },
   },
   // tổ chim: vành rơm vàng đan que, quả trứng trắng đốm giữa hai quả màu phụ ló lên
