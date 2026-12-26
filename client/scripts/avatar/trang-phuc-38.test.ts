@@ -650,6 +650,7 @@ describe("áo choàng 77-78", () => {
         for (const d of [...DRAWN_DIRS, "down_right", "up_right"])
           expect(thung(o(m, d)), `${m} ${d}: thủng`).toEqual([]);
       // góc chéo: đầu chỉ và đốm trứng dời một điểm về phía đi, phần thân đứng yên
+      const rong = (p: Diem[]) => Math.max(...p.map((q) => q[0])) - Math.min(...p.map((q) => q[0]));
       for (const [cheo, thang, s_] of [
         ["down_right", "down", 1],
         ["up_right", "up", -1],
@@ -671,6 +672,9 @@ describe("áo choàng 77-78", () => {
           (dom(cheo).at(-1)![0] - dom(thang).at(-1)![0]) * s_,
           `120 ${cheo}: đốm dời theo góc`,
         ).toBeGreaterThan(0.15);
+        expect(rong(cua(o("119", cheo), "GOLD")), `119 ${cheo}: que dựng hơn`).toBeLessThan(
+          rong(cua(o("119", thang), "GOLD")),
+        );
         for (const [m, r, than] of [["118", "GOLD", "SUB"]] as const) {
           expect(
             (x(m, cheo, r) - x(m, thang, r)) * s_,

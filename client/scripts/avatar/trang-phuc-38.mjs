@@ -143,12 +143,15 @@ export const MU_TP38 = {
     ten: "Nhung cầu mạo",
     id: "hat_cuon_len",
     cho: "chung",
-    ve({ R, khoi }) {
+    ve({ R, khoi, cheo }) {
       khoi(-1.9, -0.72, (t) => R * 1.26 * Math.sqrt(1 - ((t - 0.58) / 0.72) ** 2), MAIN, 50, 5, {
         sac: (u, t, x, y) => ((u + t < 0.8 ? x + y : x - y + 400) % 4 < 1 ? 3 : u < -0.1 ? 0 : 1),
       });
-      // một que đan vàng xuyên chéo qua cuộn, ló đầu ở phía trên (hai que ló hai bên đọc thành râu côn trùng)
-      khoi(-2.42, -0.95, () => 1, GOLD, 51, 6, { lech: (t) => R * (0.85 - 1.4 * t), sac: () => 0 });
+      // một que đan vàng xuyên chéo qua cuộn, ló đầu ở phía trên (hai que ló hai bên đọc thành râu côn trùng); góc chéo thì đoạn nằm trong cuộn dựng hơn, đầu que đứng yên
+      khoi(-2.42, -0.95, () => 1, GOLD, 51, 6, {
+        lech: (t) => R * (0.85 - 1.4 * t) + (cheo && t > 0.45 ? 1 : 0),
+        sac: () => 0,
+      });
     },
   },
   // tổ chim: vành rơm vàng đan que, quả trứng trắng đốm giữa hai quả màu phụ ló lên

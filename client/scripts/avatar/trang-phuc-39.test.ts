@@ -592,7 +592,7 @@ describe("áo choàng 79-80", () => {
   });
 
   it.each(CO)(
-    "%s: góc chéo: mỏ mép mũ không hàng nào thò ra so với nhìn thẳng, cửa sổ, quai cốc và giọt bọt dời theo góc",
+    "%s: góc chéo: mỏ mép mũ không hàng nào thò ra so với nhìn thẳng, cửa sổ, hạt cườm, quai cốc và giọt bọt dời theo góc",
     (_i, S) => {
       const o = (m: string, d: string) => diem(muTile(S, d, m).paint());
       for (const m of ["121", "122", "123"])
@@ -636,7 +636,10 @@ describe("áo choàng 79-80", () => {
         ["up_right", "up", -1],
       ] as const) {
         const x = (m: string, h: string, k: string) => tb(cua(o(m, h), k), 0);
-        for (const [m, r, than] of [["121", "GRIP", "SUB"]] as const) {
+        for (const [m, r, than] of [
+          ["121", "GRIP", "SUB"],
+          ["122", "SUB", "GOLD"],
+        ] as const) {
           expect(
             (x(m, cheo, r) - x(m, thang, r)) * s_,
             `${m} ${cheo}: dời theo góc`,
