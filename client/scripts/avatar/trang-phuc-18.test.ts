@@ -164,9 +164,8 @@ describe("y phục 87-90", () => {
         const dao = vay(88).filter((q) => q[1] > duoi && q[1] < S.ground - 3 && Math.abs(q[0] - x0) <= 6); // prettier-ignore
         const loa = cua(dao, "WHITE");
         const qua = cua(dao, "SUB");
-        const giua = Math.round(tb(loa));
         expect(loa.length, `${nhan}: loá`).toBeGreaterThanOrEqual(4);
-        expect(cum([...qua, ...loa], giua), `${nhan}: hai quả`).toBe(2);
+        for (const j of [0, 1, 2]) expect(cum([...qua, ...loa], cao(loa) + j), `${nhan}: hai quả, hàng ${j}`).toBe(2); // prettier-ignore
         expect(qua.length, `${nhan}: quả`).toBeGreaterThanOrEqual(hep ? 32 : 38);
         const la = dao.filter((q) => q[2] === dai("MAIN")[0] && q[1] < cao(loa));
         expect(la.length, `${nhan}: lá`).toBeGreaterThanOrEqual(12);
