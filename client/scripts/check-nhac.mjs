@@ -255,6 +255,24 @@ async function main() {
     );
     await until("window.__old.paused", "bàn cũ dừng sau khi nối chéo");
 
+    // mép trấn: chạy đúng `syncAudioZone` của cảnh ở ba chỗ đứng trong MỘT lượt; tên khu đổi ngay ở mép, nhạc thì ra xa mới đổi
+    const mep = await evalJs(`(() => {
+      const s = window.__scene, m = s.map, { x: ox, y: oy } = { x: s.predX, y: s.predY };
+      const cu = s.townHeard, ra = [];
+      let y = m.townPx.y;
+      while (m.inTown(m.townPx.x, y)) y -= 4;
+      s.predX = m.townPx.x;
+      try {
+        for (const py of [m.townPx.y, y - 8, y - 400]) {
+          s.predY = py;
+          s.syncAudioZone();
+          ra.push(window.__sound.scene.inTown);
+        }
+      } finally { s.predX = ox; s.predY = oy; s.townHeard = cu; s.syncAudioZone(); }
+      return ra.join();
+    })()`);
+    check(mep === "true,true,false", `mép trấn: vừa bước ra vẫn nhạc trấn, ra xa mới đổi (${mep})`);
+
     // giai đoạn cuối tính từ máu trùm, chạy đúng `syncBossBar` của cảnh trong MỘT lượt
     const late = (hp) =>
       evalJs(

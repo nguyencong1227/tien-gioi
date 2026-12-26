@@ -394,7 +394,7 @@ import { npcMarkerStyle, type NpcMarkerKind } from "../npc-marker";
 import { clientCanChallenge } from "../duel";
 import { replayEarlyMessages } from "../early-messages";
 import { sound } from "../audio";
-import { TRIBULATION_HOLD_MS } from "../am-thanh/chon-nhac";
+import { TRIBULATION_HOLD_MS, heardTown } from "../am-thanh/chon-nhac";
 import { distanceVolume } from "../am-thanh/chong-don";
 import { joystick, setupJoystick } from "../joystick";
 import { keepLock, pickNextPlayer, pickNextTarget } from "../target-lock";
@@ -709,6 +709,8 @@ export class WorldScene extends Phaser.Scene {
   /** Nhạc đột phá: hộp hỏi đột phá đang mở, hoặc còn trong hạn (`performance.now()`) */
   private breakAsk = false;
   private breakMusicUntil = 0;
+  /** `heardTown` */
+  private townHeard = "";
   private nextBossBarAt = 0;
 
   // Đoán trước di chuyển của chính mình
@@ -4728,11 +4730,12 @@ export class WorldScene extends Phaser.Scene {
 
   private syncAudioZone() {
     const inTown = this.map.inTown(this.predX, this.predY);
+    this.townHeard = heardTown(this.map, this.predX, this.predY, this.townHeard);
     this.breakAsk &&= ui.isActConfirmOpen();
     sound.setScene({
       mapId: this.map.def.id,
       kind: this.map.def.kind,
-      inTown,
+      inTown: this.townHeard !== "",
       boss: this.bossNear,
       bossLate: this.bossLate,
       duel: ui.isDuelActive(),
