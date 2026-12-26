@@ -87,7 +87,9 @@ export const MAT_LO_20 = {
       const h = c.day > 1 ? ["kkkk", "kwmk", "kmmk", "kmnk", "kkkk"] : ["kkkk", "kwmk", "kmnk", "kkkk"]; // prettier-ignore
       for (const [x, s] of c.trong) {
         const T = s < 0 ? LIP : STEEL;
-        thayMat({ ...c, trong: [[x, s]] }, h, -1, { k: [GRIP, 3], w: [WHITE, 0], m: [T, s < 0 ? 1 : 2], n: [T, s < 0 ? 2 : 3] }); // prettier-ignore
+        // góc chéo: mắt xa chỉ còn một cột tròng, bỏ đốm loá để còn thấy màu
+        const g = c.cheo && s > 0 ? h.map((q) => q.replace("w", "m")) : h;
+        thayMat({ ...c, trong: [[x, s]] }, g, -1, { k: [GRIP, 3], w: [WHITE, 0], m: [T, s < 0 ? 1 : 2], n: [T, s < 0 ? 2 : 3] }); // prettier-ignore
       }
     },
   },
@@ -104,10 +106,10 @@ export const MAT_LO_20 = {
       for (let x = a - 1; x <= b + (c.ngang ? 0 : 1); x++) c.cham(x, c.my - ((x - a) & 1), LIP, 3);
       const [x, s] = c.trong.at(-1);
       const X = x + s * (c.day > 1 ? 3 : 2);
-      const G = [".w.", ".wv", "wwv", "wvv", ".v."];
+      const G = [".v.", ".v.", "vwv", "vvv"];
       G.forEach((h, j) =>
         [...h].forEach((q, i) => {
-          if (q !== ".") c.cham(X - 1 + i - (c.ngang ? 1 : 0), j, ...(q === "w" ? [WHITE, 0] : [STEEL, 1])); // prettier-ignore
+          if (q !== ".") c.cham(X - 1 + i - (c.ngang ? 1 : 0), j - (c.ngang ? 2 : 1), ...(q === "w" ? [WHITE, 0] : [STEEL, j > 2 ? 2 : 1])); // prettier-ignore
         }),
       );
     },
@@ -321,7 +323,7 @@ export const KIEM_LO_20 = {
       const b = Math.abs(s);
       if (a < 0) return b < 1.3 ? (a > -2 ? [GOLD, 0] : [SUB, s < 0 ? 0 : 1]) : null;
       // chót nhọn ở phía cán, hai thuỳ tròn ở mũi
-      const trong = a < 6 ? b < 0.4 + a : Math.hypot(a - 6, b - 3.4) < 3.3;
+      const trong = a < 5.2 ? b < 0.4 + a : Math.hypot(a - 5.9, b - 3.5) < 3.25;
       if (!trong) return null;
       if (Math.hypot(a - 5.8, s + 2.6) < 1) return [WHITE, 0];
       return [MAIN, s < 1.6 ? 0 : 1];

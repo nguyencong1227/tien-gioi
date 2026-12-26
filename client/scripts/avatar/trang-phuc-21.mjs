@@ -86,9 +86,9 @@ export const OUTFITS_TP21 = {
     nu: { sleeve: { len: 0.94, flare: 2.6 }, skirt: vatNu(3) },
     ve: hinhVat(
       [
-        "...sss.sss...",
+        "...wss.ssw...",
         "..sssSsSsss..",
-        ".ssSSssSSsSs.",
+        ".wsSSssSSsSw.",
         ".sS.sbbbs.SS.",
         ".S.sSkbkSs.S.",
         "...S..bb.S...",

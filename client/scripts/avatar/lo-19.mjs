@@ -153,7 +153,7 @@ export const MAT_LO_19 = {
         c.cham(x, v0, GOLD, (x - a) % 2 ? 1 : 0);
         if ((x - a) % 3) continue; // dây thưa, dày quá thì giống nhe răng
         const dai = 4 - Math.min(2, Math.floor(Math.max(a - x, x - b, 0) / 3));
-        for (let j = 1; j <= dai; j++) c.cham(x, v0 + j, ...(j === dai ? [GOLD, 1] : [WHITE, j % 2 ? 0 : 2])); // prettier-ignore
+        for (let j = 1; j <= dai; j++) c.cham(x, v0 + j, GOLD, j % 2 ? 0 : 1); // prettier-ignore
       }
     },
   },

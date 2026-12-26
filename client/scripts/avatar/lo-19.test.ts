@@ -304,14 +304,14 @@ describe("khuôn mặt 91-94", () => {
     expect(kinh.length).toBeGreaterThanOrEqual(30);
     expect(cua(lan, "WHITE").length).toBeGreaterThanOrEqual(5);
     for (const q of kinh) for (const [i, j] of [[0, 1], [0, -1], [1, 0], [-1, 0]] as const) expect([...kinh, ...gong].some((v) => v[0] === q[0] + i && v[1] === q[1] + j)).toBe(true); // prettier-ignore
-    // 94: chuỗi vàng vắt ngang, dây ngọc trai rủ dưới chuỗi ở cả hai bên, mắt vẫn lộ phía trên
+    // 94: chuỗi vàng vắt ngang, dây vàng rủ dưới chuỗi ở cả hai bên, mắt vẫn lộ phía trên
     const rem = mat(S, 94);
     const chuoi = cua(rem, "GOLD");
     const hang = Math.min(...chuoi.map((q) => q[1]));
     expect(chuoi.filter((q) => q[1] === hang).length).toBeGreaterThanOrEqual(10);
-    const ngoc = cua(rem, "WHITE").filter((q) => q[1] > hang);
+    const ngoc = chuoi.filter((q) => q[1] > hang);
     for (const h of [-1, 1]) expect(ngoc.filter((q) => (q[0] + 0.5) * h > 0).length).toBeGreaterThanOrEqual(2); // prettier-ignore
-    // dây thưa: hai cột kề nhau không cùng có ngọc (dày thì giống nhe răng)
+    // dây thưa: hai cột kề nhau không cùng có dây (dày thì giống nhe răng)
     const cot = [...new Set(ngoc.map((q) => q[0]))].sort((a, b) => a - b);
     for (let i = 1; i < cot.length; i++) expect(cot[i]! - cot[i - 1]!).toBeGreaterThanOrEqual(3);
     expect(cua(rem, "EYE").length).toBeGreaterThanOrEqual(2);

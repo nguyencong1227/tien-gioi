@@ -994,6 +994,33 @@ describe("Ảnh do AI sinh: nguồn, băm, siêu dữ liệu, dòng CREDITS (che
     }
   });
 
+  it("FLUX.3 Klein là model thứ hai được phép (mục 109): ghim băm + giấy phép, không prompt âm; tên FLUX với băm khác hoặc bản khác bị từ chối", () => {
+    // Băm viết LẠI ở đây (đối chiếu `sha256sum` của tệp trên máy chủ 26/12), không suy từ tập hằng
+    const FLUX = "847d8933548afd93df4af2cac2498e70891bf28d9dae06d695f536992e168fe2";
+    const model = {
+      name: "flux3-image-klein-int8-convrot.safetensors",
+      sha256: FLUX,
+      license: "FLUX Kommunity License",
+    };
+    const v = (over: Record<string, unknown>) =>
+      validateAiSource(
+        validSource(ASSET, HEX, {
+          model,
+          prompt: "Detailed pixel art character portrait, no text",
+          negativePrompt: "",
+          ...over,
+        }),
+      );
+    expect(v({})).toEqual([]);
+    expect(v({ model: { ...model, sha256: HEX } }).join()).toContain("FLUX_KLEIN_SHA256");
+    expect(v({ model: { ...model, license: undefined } }).join()).toContain("model.license");
+    expect(v({ model: { ...model, name: "flux1-dev.safetensors" } }).join()).toContain(
+      "không phải SDXL base hay FLUX.3 Klein",
+    );
+    expect(v({ negativePrompt: "blurry" }).join()).toContain("cfg 1");
+    expect(v({ lora: ["x.safetensors"] }).join()).toContain("lora");
+  });
+
   it("pngChunks / webpChunks / auditImageMetadata đọc đúng khối và từ chối ảnh hỏng", () => {
     expect(pngChunks(makePng(["tEXt"]))).toEqual(["IHDR", "tEXt", "IDAT", "IEND"]);
     expect(() => pngChunks(Buffer.from("abc"))).toThrow(/không phải PNG/);

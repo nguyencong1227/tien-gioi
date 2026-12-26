@@ -65,7 +65,7 @@ const phuTuyet =
     return chat(dx, v, con, mep, x, y);
   };
 /** Băng nhũ rủ dưới diềm. */
-function bangNhu(t, cx, nua, y, hat) {
+export function bangNhu(t, cx, nua, y, hat) {
   for (let x = Math.ceil(cx - nua + 3); x < cx + nua - 3; x += 3 + Math.floor(bam(x, hat) * 4)) {
     const d = 2 + Math.floor(bam(x, hat, 2) * 4);
     for (let i = 0; i < d; i++) t.px(x, y + i, i < d - 1 ? 0xc4e0f2 : 0xf4fbff);
