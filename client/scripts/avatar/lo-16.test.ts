@@ -224,7 +224,9 @@ describe("khuôn mặt 79-82", () => {
   it.each(CO)(
     "%s: khác nhau, nhắm mắt hết sắc mắt, chỉ màu quy ước, không lọt ra ngoài mặt",
     (_i, S) => {
-      const ok = new Set(["HAIR", "EYE", "WHITE", "LIP", "GOLD", "SKIN", "GRIP"].flatMap(dai));
+      const ok = new Set(
+        ["HAIR", "EYE", "WHITE", "LIP", "GOLD", "SKIN", "GRIP", "STEEL"].flatMap(dai),
+      );
       for (const d of ["down", "right"]) {
         const h = MAT_HET.map((m) => JSON.stringify(mat(S, m, d)));
         expect(new Set(h).size, d).toBe(MAT_HET.length);
@@ -256,17 +258,17 @@ describe("khuôn mặt 79-82", () => {
     expect(tam).toHaveLength(2);
     expect(x.size).toBe(10);
     expect(new Set(cua(chong, "LIP").map((q) => q[1])).size).toBe(2);
-    // 80: chắn tay vàng dựng đứng, chuôi một bên, lưỡi trắng bên kia, sống dao sẫm dưới lưỡi
+    // 80: chắn tay vàng dựng đứng, chuôi một bên, lưỡi thép xanh xám hai sắc bên kia (N: lưỡi trắng giống nhe răng)
     const dao = mat(S, 80, "down", 1);
-    const [chan, luoi] = [cua(dao, "GOLD"), cua(dao, "WHITE")];
+    const [chan, luoi] = [cua(dao, "GOLD"), cua(dao, "STEEL")];
     expect(new Set(chan.map((q) => q[0])).size).toBe(1);
     expect(chan.length).toBeGreaterThanOrEqual(3);
     expect(luoi.length).toBeGreaterThanOrEqual(4);
     expect(Math.min(...luoi.map((q) => q[0]))).toBe(chan[0]![0] + 1);
     expect(cua(dao, "LIP").every((q) => q[0] < chan[0]![0])).toBe(true);
-    expect(cua(dao, "LIP").length).toBeGreaterThanOrEqual(1);
-    const song = khoa(cua(dao, "GRIP"));
-    expect(luoi.filter((q) => song.has(`${q[0]},${q[1] + 1}`)).length).toBeGreaterThanOrEqual(luoi.length - 1); // prettier-ignore
+    expect(cua(dao, "LIP").length).toBeGreaterThanOrEqual(3);
+    expect(cua(dao, "WHITE")).toEqual([]);
+    expect(new Set(luoi.map((q) => q[2])).size).toBeGreaterThanOrEqual(2);
     // 81: hai hàng răng trắng kẹp một vạch sẫm, khoé miệng cao hơn hàm dưới
     const cuoi = cua(mat(S, 81, "down", 1), "WHITE");
     expect([...new Set(cuoi.map((q) => q[1]))].sort((a, b) => a - b)).toEqual([my - 1, my + 1]);

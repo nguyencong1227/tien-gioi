@@ -1,5 +1,5 @@
-// HÌNH GIAO DIỆN TỰ LÀM (lô 4 của 137 mã GIU, mục 89, #2381): phần `?gd=tulam` (CSS) CHƯA phủ. UI-05 con trỏ chuột, UI-09 huy hiệu trạng thái, UI-10 phù / dấu của tám hệ còn lại.
-// CHỜ DUYỆT: chỉ ra trang duyệt qua `gen-ui.mjs`; game vẫn dùng con trỏ hệ thống và ô chữ "tên + số giây" cho tới khi người dùng tick T.
+// HÌNH GIAO DIỆN TỰ LÀM (lô 4 của 137 mã GIU, mục 89, #2381): phần `?gd=tulam` (CSS) CHƯA phủ. UI-05 con trỏ chuột, UI-09 huy hiệu trạng thái, UI-10 phù / dấu của tám hệ còn lại (#3151, CHỜ DUYỆT, chưa vào dải của game).
+// ĐÃ DUYỆT (người dùng tick T 25/12, mục 102.2, #2840): `gen-ui.mjs` vẫn chỉ ghi ra trang duyệt; `gen-assets.mjs` gọi `veDaiHuyHieu` để sinh dải huy hiệu của game (16 khung của mẫu UI-09).
 import { mix, Ve } from "../so-sanh-opus/ve.mjs";
 import { TRANG_THAI_HE } from "./huy-hieu-he.mjs";
 
@@ -418,6 +418,19 @@ export function veHuyHieu(id) {
     }),
   );
   return v.s;
+}
+
+/**
+ * THỨ TỰ các khung trên dải huy hiệu của game (`assets/status/huy-hieu.png`, 20 px một khung, xếp ngang): đúng 16 khung của mẫu đã duyệt `UI-09/T.png` (`TRANG_THAI`).
+ * Client tra chỉ số bằng `BADGE_FRAME_ORDER` ở `status-badges.ts` (test `huy-hieu-vao-game.test.ts` canh khớp). Phù / dấu của tám hệ ngoài Hỏa: I vẽ ở #3151, thêm vào CUỐI sau khi duyệt.
+ */
+export const HUY_HIEU_THU_TU = TRANG_THAI.map((t) => t.id);
+
+/** Dải ngang mọi huy hiệu của game (`HUY_HIEU_THU_TU.length` khung 20x20). */
+export function veDaiHuyHieu() {
+  const dai = new Ve(HUY_HIEU.w * HUY_HIEU_THU_TU.length, HUY_HIEU.h);
+  HUY_HIEU_THU_TU.forEach((id, i) => dai.s.blit(veHuyHieu(id), i * HUY_HIEU.w, 0));
+  return dai.s;
 }
 
 /** Mã trang duyệt -> các khung + chú thích. */

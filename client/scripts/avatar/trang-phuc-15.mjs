@@ -8,10 +8,10 @@ import { du, vat, vatNu } from "./trang-phuc-2.mjs";
 
 const { MAIN, SUB, WHITE, GOLD, GRIP } = RAMP;
 /** Bảng ký tự chung: m M d màu chính, s S D màu phụ sáng dần tối, w W v trắng, g G vàng, k mực. */
-const B = { m: [MAIN, 0], M: [MAIN, 1], d: [MAIN, 3], s: [SUB, 0], S: [SUB, 1], D: [SUB, 2], w: [WHITE, 0], W: [WHITE, 1], v: [WHITE, 2], g: [GOLD, 0], G: [GOLD, 1], k: [GRIP, 3], b: [GRIP, 1] }; // prettier-ignore
+export const B = { m: [MAIN, 0], M: [MAIN, 1], d: [MAIN, 3], s: [SUB, 0], S: [SUB, 1], D: [SUB, 2], w: [WHITE, 0], W: [WHITE, 1], v: [WHITE, 2], g: [GOLD, 0], G: [GOLD, 1], k: [GRIP, 3], b: [GRIP, 1] }; // prettier-ignore
 
 /** Vạt áo nền phẳng (nửa trên sắc `a`, nửa dưới sắc `b`) có một hình ký tự giữa vạt, đáy hình cách gấu `cach` điểm. */
-const hinhVat = (hinh, cach, a = 1, b = 2) =>
+export const hinhVat = (hinh, cach, a = 1, b = 2) =>
   function ve(L, S, J, { yW, bottom }) {
     const giua = yW + (bottom - yW) * 0.45;
     qua(L, [PART.SKIRT], (x, y, p, r) => {

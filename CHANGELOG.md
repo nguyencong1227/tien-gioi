@@ -5,6 +5,7 @@
 ## [Chưa phát hành] — sau v0.7.3
 
 ### Người chơi
+- **Huy hiệu trạng thái có hình (B, UI-09, #2840):** ô trạng thái ở HUD của 14 trạng thái (Bỏng, Độc, Choáng, Hộ thể, Tăng tốc...) cùng phù / dấu hệ Hỏa có thêm hình 20x20 đứng trước chữ; có hại: đế vát màu son, mũi nhọn chỉ xuống; có lợi: đế tròn ngọc, mũi nhọn chỉ lên. Phù / dấu của tám hệ còn lại giữ ô chữ như cũ cho tới khi có hình được duyệt. Tên, số giây, câu cho trình đọc màn hình không đổi.
 - **Gói nhân vật tám hướng: đòn đánh và niệm chiêu cũng quay chéo, vệt chém đi đúng khung (B, #2987 mục 4):** khi bật `?avatar8=1`, nhân vật ra đòn theo cả tám hướng thay vì ép về bốn; vệt chém / đâm / bổ / giơ tay lấy theo từng khung của gói mới, gồm tờ vệt chéo và vệt chém lên. Mặc định vẫn tắt, gói hiện tại không đổi.
 - **Gói nhân vật tám hướng: người lao tới / nhảy lên theo từng khung của đòn (B, #2987 mục 4):** khi bật `?avatar8=1`, chém lao tới trước vài điểm, đâm phóng người, chiêu bậc cao nhảy lên (bóng ở lại mặt đất), vệt chiêu bám theo thân. Mặc định vẫn tắt, gói hiện tại không đổi.
 - **Chiêu cao bậc có hoa văn trận dưới chân (A, #2842):** chiêu học từ Hóa Thần trở lên hiện trận pháp theo hệ quanh người dùng; chỉ ở mức đồ hoạ Cao trở lên.
@@ -111,6 +112,7 @@
 - **Ngoại hình lô mười lăm, chờ duyệt (I, #2830; người chơi CHƯA thấy đổi):** bốn kiểu tóc (sừng trâu, ba kiếm, băng tinh, xiên bánh trôi), bốn mặt (kinh ngạc, râu bạc, khóc ròng, mặt nạ dưỡng da), bốn phụ kiện (rồng con, vòng lửa, rương báu, bong bóng), bốn vũ khí (búa gỗ, cà rốt, trống bỏi, kẹo bông). Thẻ `TOC-77..80`, `MAT-75..78`, `PK-59..62`, `VK-64..67`.
 - Trang phục đợt mười lăm **chờ duyệt**, chưa vào gói game (#2831): y phục YP-75..78 (sư tử, dưa hấu, ếch, cáo), mũ MU-49..51 (vịt vàng, heo hồng, cá sấu), áo choàng AC-31..32 (đầu lâu, mèo trên trăng).
 - **Ngoại hình lô mười sáu, chờ duyệt (I, #2830; người chơi CHƯA thấy đổi):** bốn kiểu tóc (kiếm cắm búi, nấm, ngôi sao, mèo ngủ), bốn mặt (choáng váng, ngậm dao, cười toe, hoa che mắt), bốn phụ kiện (đàn gà con, cánh dơi, mặt trời nhỏ, ngự kiếm), bốn vũ khí (bắp ngô, gương đồng, hướng dương, dao phay). Thẻ `TOC-81..84`, `MAT-79..82`, `PK-63..66`, `VK-68..71`.
+- Trang phục đợt mười sáu **chờ duyệt**, chưa vào gói game (#2831): y phục YP-79..82 (gấu trúc, bò sữa, cá voi, xương rồng), mũ MU-52..54 (cún con, dứa, khủng long), áo choàng AC-33..34 (cặp cá chép, cây phong).
 - **Sáu thẻ đợt mười ba vẽ lại cho rõ hơn, chờ duyệt (I, #2830; người chơi CHƯA thấy đổi):** `TOC-71` thành chim phượng có đầu, mào và đuôi lông dài; `MAT-67` mặt nạ thép viền vàng, không còn giống râu; `VK-59` cưa cá mập ba răng to ở một mép. Cùng lượt: `AC-27` núi lửa nổi rõ trên trời chiều (trước giống đống lửa trại), `YP-68` nâng con én lên cao, `MU-43` thêm mõm rùa.
 
 ## [0.7.3] — 25/12/2026: cảnh quan và địa hình tự nhiên cho mọi bản đồ, hình chiêu vẽ riêng, Tiệm Phục Sức

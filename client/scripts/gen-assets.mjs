@@ -27,6 +27,7 @@ import { HUNG_NGAY, HUNG_TU_LAM, veHung } from "./quai-tu-lam/hung.mjs";
 import { TRUM_NGAY, TRUM_TU_LAM, veTrum } from "./quai-tu-lam/trum.mjs";
 import { VIEN_NGAY, VIEN_TU_LAM, veVien } from "./quai-tu-lam/vien.mjs";
 import { KHUNG_CON_TRO, veConTro } from "./giao-dien/ui.mjs";
+import { veDaiHuyHieu } from "./giao-dien/ui.mjs";
 import { syncAssetDocs } from "./sync-asset-docs.mjs";
 
 const OUT_DIR = fileURLToPath(new URL("../public/assets", import.meta.url));
@@ -15166,12 +15167,23 @@ function buildCursors() {
     fs.writeFileSync(path.join(dir, `${CON_TRO_TEP[kieu]}.png`), veConTro(kieu).toPNG());
 }
 
+/**
+ * Dải huy hiệu trạng thái (UI-09, người dùng tick T 25/12): MỘT tệp `status/huy-hieu.png`, 16 khung 20x20 xếp ngang theo `HUY_HIEU_THU_TU` ở `giao-dien/ui.mjs`
+ * (`BADGE_FRAME_ORDER` ở `status-badges.ts`; test `huy-hieu-vao-game.test.ts` canh). CSS cắt bằng `background-position` (`.st-badge.co-hinh::before`), hình thuần trang trí.
+ */
+function buildStatusStrip() {
+  const dir = path.join(OUT_DIR, "status");
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, "huy-hieu.png"), veDaiHuyHieu().toPNG());
+}
+
 buildTileset();
 buildAtlas();
 buildMonsterPacks();
+buildStatusStrip();
 buildCursors();
 process.stdout.write(
-  "Generated tileset.png, atlas.png, atlas.json, item icons, cursor/*.png and packs/atlas-{hoa_than,luyen_hu}/atlas.{png,json}.\n",
+  "Generated tileset.png, atlas.png, atlas.json, item icons, cursor/*.png, status/huy-hieu.png and packs/atlas-{hoa_than,luyen_hu}/atlas.{png,json}.\n",
 );
 try {
   const { stats } = syncAssetDocs();

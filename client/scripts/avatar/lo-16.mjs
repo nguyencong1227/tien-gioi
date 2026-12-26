@@ -4,7 +4,7 @@ import { lerp, RAMP } from "./layers.mjs";
 import { canhDau, dong } from "./lo-13.mjs";
 import { kieu } from "./lo-14.mjs";
 
-const { LIP, MAIN, SUB, GOLD, WHITE, GRIP, SKIN } = RAMP;
+const { LIP, MAIN, SUB, GOLD, WHITE, GRIP, SKIN, STEEL } = RAMP;
 
 const KIEM = [
   ".......ggg.......",
@@ -111,15 +111,15 @@ export const MAT_LO_16 = {
     // dao găm ngậm ngang miệng: chuôi vàng một bên, lưỡi trắng sang bên kia
     them(c) {
       const [a, b] = [Math.min(...c.giua), Math.max(...c.giua)];
-      const chan = a - (c.ngang ? 3 : 1);
+      const chan = a - (c.ngang ? 2 : 0);
       const [dau, cuoi] = [chan - 3, b + (c.ngang ? 1 : 4)];
       for (let x = dau; x <= cuoi; x++)
         if (x === chan) for (const j of [-1, 0, 1, 2]) c.cham(x, c.my + j, GOLD, j > 0 ? 1 : 0);
         else {
           const chuoi = x < chan;
-          c.cham(x, c.my, ...(chuoi ? [LIP, 2] : [WHITE, 0]));
+          c.cham(x, c.my, ...(chuoi ? [LIP, 1] : [STEEL, x === cuoi ? 0 : 1]));
           // sống dao sẫm bên dưới để lưỡi không giống hàm răng
-          if (x < cuoi) c.cham(x, c.my + 1, ...(chuoi ? [LIP, 3] : [GRIP, 3]));
+          if (x < cuoi) c.cham(x, c.my + 1, ...(chuoi ? [LIP, 3] : [STEEL, 2]));
         }
     },
   },
