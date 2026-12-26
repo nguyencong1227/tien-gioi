@@ -44620,7 +44620,7 @@
           "chu": "T",
           "ten": "tự làm v1",
           "anh": "MU-119/T.png",
-          "chu_thich": "cuộn len cắm hai que đan. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "chu_thich": "cuộn len xuyên một que đan. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
           "co_goc": [40, 52],
           "so_khung": 22,
           "ngay": "2026-12-27"
@@ -44666,6 +44666,141 @@
           "ten": "tự làm v1",
           "anh": "AC-78/T.png",
           "chu_thich": "phong thư dấu sáp trái tim. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "YP-171": {
+      "doi_tuong": "Y phục: Trà hồ bào (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-171/T.png",
+          "chu_thich": "ấm trà đai trắng bốc hơi. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "YP-172": {
+      "doi_tuong": "Y phục: Nãi trà quần (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-172/T.png",
+          "chu_thich": "ly trà sữa nắp vòm, trân châu dưới đáy. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "YP-173": {
+      "doi_tuong": "Y phục: Mật phong bào (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-173/T.png",
+          "chu_thich": "ong mật nhìn từ trên, mình sọc vàng sẫm. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "YP-174": {
+      "doi_tuong": "Y phục: Tuyết nhân bào (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-174/T.png",
+          "chu_thich": "người tuyết đội mũ đen, quàng khăn. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "MU-121": {
+      "doi_tuong": "Mũ: Vọng lâu mạo (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-121/T.png",
+          "chu_thich": "vọng lâu đá ba ụ tường răng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "MU-122": {
+      "doi_tuong": "Mũ: Đăng tráo mạo (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-122/T.png",
+          "chu_thich": "chao đèn xếp nếp viền vàng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "MU-123": {
+      "doi_tuong": "Mũ: Phao mạt bôi mạo (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-123/T.png",
+          "chu_thich": "cốc có quai, bọt trắng trào miệng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "AC-79": {
+      "doi_tuong": "Áo choàng: Cổ tiền phi phong (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-79/T.png",
+          "chu_thich": "đồng tiền vàng lỗ vuông xỏ dây. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "AC-80": {
+      "doi_tuong": "Áo choàng: Hoa lam phi phong (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-80/T.png",
+          "chu_thich": "giỏ mây đầy hoa. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
           "co_goc": [40, 52],
           "so_khung": 22,
           "ngay": "2026-12-27"

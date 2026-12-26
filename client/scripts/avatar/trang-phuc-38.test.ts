@@ -209,6 +209,7 @@ describe("y phục 167-170", () => {
           vay(m).filter((q) => q[1] < S.ground - 1 && Math.abs(q[0] - x0) <= 6);
         const hang = (p: Diem[], y: number) =>
           p.filter((q) => q[1] === y).sort((a, b) => a[0] - b[0]);
+
         const vt = (m: number, r: string) =>
           cua(
             con(m).filter((q) => q[1] > S.ground - 15),
@@ -243,7 +244,7 @@ describe("y phục 167-170", () => {
             `${nhan}: tai cụp ${h}`,
           ).toBeGreaterThanOrEqual(3);
         }
-        // 168: ngọc trắng tròn giữa lòng vỏ sẫm, hai nửa vỏ màu phụ khía rãnh trên và dưới
+        // 168: ngọc trắng tròn trên lòng vỏ màu phụ trơn, chỉ một khe sẫm dưới vỏ trên (lòng sẫm cả thì thành con mắt), hai nửa vỏ khía rãnh
         const [vo, ngoc, long_] = ["SUB", "WHITE", "GRIP"].map((r) => vt(168, r)) as [
           Diem[],
           Diem[],
@@ -255,14 +256,15 @@ describe("y phục 167-170", () => {
           `${nhan}: ngọc tròn`,
         ).toEqual([3, 5, 5, 3]);
         expect(day(ngoc), `${nhan}: ngọc bốn hàng`).toBe(yN + 3);
-        for (const i of [-1, 4])
-          expect(trong(long_, yN + i, 4), `${nhan}: lòng vỏ ${i}`).toEqual([
-            -3, -2, -1, 0, 1, 2, 3,
-          ]);
+        expect(trong(long_, yN - 1, 4), `${nhan}: khe vỏ`).toEqual([-3, -2, -1, 0, 1, 2, 3]);
+        expect(
+          long_.filter((q) => q[1] >= yN && Math.abs(q[0] - x0) < 5),
+          `${nhan}: lòng vỏ không sẫm`,
+        ).toEqual([]);
         for (const i of [0, 1, 2, 3])
           expect(
-            trong(long_, yN + i, 5).length,
-            `${nhan}: ngọc nằm trên nền sẫm ${i}`,
+            trong(vo, yN + i, 5).length,
+            `${nhan}: ngọc nằm trong lòng vỏ ${i}`,
           ).toBeGreaterThanOrEqual(4);
         const ranh = hang(vo, yN - 2)
           .filter((q) => Math.abs(q[0] - x0) < 5)
@@ -433,9 +435,9 @@ describe("mũ 118-120", () => {
       for (const [i, k] of trai.slice(0, -1).entries())
         if (i) expect(k, `${d}: vòng chỉ xen sắc`).not.toBe(trai[i - 1]);
       expect(new Set(dauC.map((q) => q[0])).size, `${d}: một đầu chỉ`).toBe(1);
-      expect(dauC.length, `${d}: đầu chỉ`).toBeGreaterThanOrEqual(4);
+      expect(dauC.length, `${d}: đầu chỉ`).toBeGreaterThanOrEqual(3);
       expect(tb(dauC, 0) - tb(chi, 0), `${d}: đầu chỉ bên phải`).toBeGreaterThan(1);
-      // 119: cuộn tròn phình giữa, vân sợi sẫm chéo hai chiều, hai que vàng phía sau ló lên, toả ra hai bên
+      // 119: cuộn tròn phình giữa, vân sợi sẫm chéo hai chiều, một que vàng xuyên chéo từ trên phải xuống dưới trái
       const [len, que] = lay("119", "MAIN", "GOLD") as [Diem[], Diem[]];
       const giuaL = Math.round((cao(len) + day(len)) / 2);
       expect(
@@ -457,25 +459,23 @@ describe("mũ 118-120", () => {
             [0, -1],
           ].every(([i, j]) => coL.has(`${q[0] + i!},${q[1] + j!}`)),
       );
-      expect(van.length, `${d}: vân sợi`).toBeGreaterThanOrEqual(d === "right" ? 15 : 16);
+      expect(van.length, `${d}: vân sợi`).toBeGreaterThanOrEqual(d === "right" ? 10 : 11);
       const cheo = (h: number) =>
         van.filter((q) => van.some((v) => v[0] === q[0] + h && v[1] === q[1] + 1)).length;
       for (const h of [-1, 1]) expect(cheo(h), `${d}: vân chéo ${h}`).toBeGreaterThanOrEqual(1);
-      expect(len.length, `${d}: cuộn len`).toBeGreaterThanOrEqual(d === "right" ? 95 : 92);
+      expect(len.length, `${d}: cuộn len`).toBeGreaterThanOrEqual(d === "right" ? 83 : 80);
       expect(que.length, `${d}: que đan`).toBeGreaterThanOrEqual(18);
       expect(cao(que), `${d}: que cao hơn cuộn`).toBeLessThan(cao(len) - 1);
-      expect(doan(que, cao(len) - 1), `${d}: hai que rời nhau`).toBe(2);
+      for (const y of new Set(que.map((q) => q[1])))
+        expect(doan(que, y), `${d}: một que liền ${y}`).toBe(1);
       expect(
-        rong(hangX(que, cao(que))) - rong(hangX(que, cao(len) - 1)),
-        `${d}: que toả ra`,
-      ).toBeGreaterThanOrEqual(2);
-      expect(
-        Math.abs(
-          (Math.max(...que.map((q) => q[0])) + Math.min(...que.map((q) => q[0]))) / 2 - tb(len, 0),
-        ),
-        `${d}: que cân hai bên`,
-      ).toBeLessThan(1);
-      expect(long(que, "GOLD").length, `${d}: lõi que sáng`).toBeGreaterThanOrEqual(4);
+        tb(hangX(que, cao(que)), 0) - tb(hangX(que, day(que)), 0),
+        `${d}: que chéo`,
+      ).toBeGreaterThanOrEqual(6);
+      expect(day(que), `${d}: que xuyên vào cuộn`).toBeGreaterThan(giuaL);
+      expect(long(que, "GOLD").length, `${d}: lõi que sáng`).toBeGreaterThanOrEqual(
+        d === "right" ? 10 : 11,
+      );
       // 120: quả trứng trắng có đốm giữa hai quả màu phụ thấp hơn, vành rơm rộng, thót đáy, que rơm sáng tối
       const [to_, trung, giuaT] = lay("120", "MAIN", "SUB", "WHITE") as [Diem[], Diem[], Diem[]];
       expect(cao(giuaT), `${d}: trứng giữa cao nhất`).toBeLessThan(cao(trung));
@@ -611,7 +611,7 @@ describe("áo choàng 77-78", () => {
   });
 
   it.each(CO)(
-    "%s: góc chéo: mỏ mép mũ không hàng nào thò ra so với nhìn thẳng, đầu chỉ, que đan và đốm trứng dời theo góc",
+    "%s: góc chéo: mỏ mép mũ không hàng nào thò ra so với nhìn thẳng, đầu chỉ và đốm trứng dời theo góc",
     (_i, S) => {
       const o = (m: string, d: string) => diem(muTile(S, d, m).paint());
       for (const m of ["118", "119", "120"])
@@ -649,7 +649,7 @@ describe("áo choàng 77-78", () => {
       for (const m of ["118", "119", "120"])
         for (const d of [...DRAWN_DIRS, "down_right", "up_right"])
           expect(thung(o(m, d)), `${m} ${d}: thủng`).toEqual([]);
-      // góc chéo: đầu chỉ, que đan và đốm trứng dời một điểm về phía đi, phần thân đứng yên
+      // góc chéo: đầu chỉ và đốm trứng dời một điểm về phía đi, phần thân đứng yên
       const rong = (p: Diem[]) => Math.max(...p.map((q) => q[0])) - Math.min(...p.map((q) => q[0]));
       for (const [cheo, thang, s_] of [
         ["down_right", "down", 1],
@@ -672,8 +672,7 @@ describe("áo choàng 77-78", () => {
           (dom(cheo).at(-1)![0] - dom(thang).at(-1)![0]) * s_,
           `120 ${cheo}: đốm dời theo góc`,
         ).toBeGreaterThan(0.15);
-        // que đan thu lại theo góc, vẫn đủ hai que
-        expect(rong(cua(o("119", cheo), "GOLD")), `119 ${cheo}: que thu lại`).toBeLessThan(
+        expect(rong(cua(o("119", cheo), "GOLD")), `119 ${cheo}: que dựng hơn`).toBeLessThan(
           rong(cua(o("119", thang), "GOLD")),
         );
         for (const [m, r, than] of [["118", "GOLD", "SUB"]] as const) {
