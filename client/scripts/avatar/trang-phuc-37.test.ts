@@ -419,7 +419,7 @@ describe("mũ 115-117", () => {
           .filter((x, i, a) => !i || x - a[i - 1]! > 1).length;
       // điểm lòng, bỏ sắc viền
       const long = (p: Diem[], r: string) => p.filter((q) => q[2] !== dai(r)[3]);
-      // 115: mặt da trắng trên cùng, tang giữa hai vành màu phụ, dây vàng chữ chi (trên ba đỉnh, dưới hai đỉnh)
+      // 115: mặt da trắng trên cùng, tang giữa hai vành màu phụ, ba đinh vàng vuông rời nhau trên tang
       const [tang, vanhT, daT, dayV] = lay("115", "MAIN", "SUB", "WHITE", "GOLD") as [
         Diem[],
         Diem[],
@@ -435,9 +435,11 @@ describe("mũ 115-117", () => {
         5,
       );
       expect(rong(tang), `${d}: tang phình`).toBeGreaterThanOrEqual(rong(daT));
-      const dayS = long(dayV, "GOLD");
-      expect([doan(dayS, cao(dayS)), doan(dayS, day(dayS))], `${d}: dây chữ chi`).toEqual([3, 2]);
-      expect(dayS.length, `${d}: dây trống`).toBeGreaterThanOrEqual(d === "right" ? 25 : 24);
+      expect([...new Set(dayV.map((q) => q[1]))].map((y) => doan(dayV, y)), `${d}: ba đinh`).toEqual([3, 3]); // prettier-ignore
+      expect(dayV.length, `${d}: đinh vuông hai điểm`).toBe(12);
+      expect(cao(dayV), `${d}: đinh dưới vành trên`).toBeGreaterThan(Math.min(...yVt));
+      expect(day(dayV), `${d}: đinh trên vành dưới`).toBeLessThan(Math.max(...yVt));
+      expect(Math.abs(tb(dayV, 0) - tb(tang, 0)), `${d}: đinh cân giữa tang`).toBeLessThan(1);
       // 116: mật vàng phủ đỉnh, vành miệng dưới mật, hai giọt dài ngắn, thân hũ phình hơn miệng rồi thót đáy
       const [hu, mieng, mat_] = lay("116", "MAIN", "SUB", "GOLD") as [Diem[], Diem[], Diem[]];
       expect(cao(mat_), `${d}: mật trên miệng hũ`).toBeLessThan(cao(mieng));
@@ -460,6 +462,7 @@ describe("mũ 115-117", () => {
         `${d}: chóp kem nhọn`,
       ).toBeGreaterThanOrEqual(1);
       expect(kemF.length, `${d}: chóp kem`).toBeGreaterThanOrEqual(d === "right" ? 20 : 18);
+      expect(long(dia, "WHITE").length, `${d}: đĩa còn màu trắng`).toBeGreaterThanOrEqual(10);
       expect(cao(kemF), `${d}: kem trên cùng`).toBeLessThan(cao(duong));
       expect(rong(dia) - rong(flan), `${d}: đĩa rộng hơn bánh`).toBeGreaterThanOrEqual(2);
       const soF = [...new Set(duong.map((q) => q[1]))]
@@ -472,7 +475,7 @@ describe("mũ 115-117", () => {
         rong(flan) - rong(hangX(flan, cao(flan))),
         `${d}: bánh loe xuống`,
       ).toBeGreaterThanOrEqual(d === "right" ? 0 : 1);
-      expect(flan.length, `${d}: thân bánh`).toBeGreaterThanOrEqual(d === "right" ? 29 : 30);
+      expect(flan.length, `${d}: thân bánh`).toBeGreaterThanOrEqual(d === "right" ? 27 : 28);
     }
   });
 });
@@ -569,7 +572,7 @@ describe("áo choàng 75-76", () => {
   });
 
   it.each(CO)(
-    "%s: góc chéo: mỏ mép mũ không hàng nào thò ra so với nhìn thẳng, dây trống, mật và nước đường dời theo góc",
+    "%s: góc chéo: mỏ mép mũ không hàng nào thò ra so với nhìn thẳng, đinh trống, mật và nước đường dời theo góc",
     (_i, S) => {
       const o = (m: string, d: string) => diem(muTile(S, d, m).paint());
       for (const m of ["115", "116", "117"])
@@ -607,7 +610,7 @@ describe("áo choàng 75-76", () => {
       for (const m of ["115", "116", "117"])
         for (const d of [...DRAWN_DIRS, "down_right", "up_right"])
           expect(thung(o(m, d)), `${m} ${d}: thủng`).toEqual([]);
-      // góc chéo: dây trống, mật và nước đường dời một điểm về phía đi, phần thân đứng yên
+      // góc chéo: đinh trống, mật và nước đường dời một điểm về phía đi, phần thân đứng yên
       for (const [cheo, thang, s_] of [
         ["down_right", "down", 1],
         ["up_right", "up", -1],
@@ -617,13 +620,12 @@ describe("áo choàng 75-76", () => {
           ["116", "GOLD", "MAIN"],
           ["117", "SUB", "WHITE"],
         ] as const) {
-          const h_ = m === "115" ? 1 : s_;
           const x = (h: string, k: string) =>
             tb(
               cua(o(m, h), k).filter((q) => q[2] !== dai(k)[3]),
               0,
             );
-          expect((x(cheo, r) - x(thang, r)) * h_, `${m} ${cheo}: dời theo góc`).toBeGreaterThan(
+          expect((x(cheo, r) - x(thang, r)) * s_, `${m} ${cheo}: dời theo góc`).toBeGreaterThan(
             0.15,
           );
           expect(

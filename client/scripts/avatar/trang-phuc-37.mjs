@@ -122,12 +122,12 @@ export const OUTFITS_TP37_MAU = {
 };
 
 export const MU_TP37 = {
-  // cái trống: tang phình màu chính, mặt da trắng, hai vành đinh màu phụ, dây chằng vàng chữ chi
+  // cái trống: tang phình màu chính, mặt da trắng, hai vành màu phụ, ba đinh vàng trên tang
   115: {
     ten: "Chiến cổ mạo",
     id: "hat_cai_trong",
     cho: "nam",
-    ve({ R, khoi }) {
+    ve({ R, cx, Y, khoi, nho }) {
       khoi(-1.84, -0.78, (t) => R * (1.12 + 0.12 * Math.sin(Math.PI * t)), MAIN, 50, 5);
       khoi(
         -2.42,
@@ -140,12 +140,11 @@ export const MU_TP37 = {
       );
       khoi(-1.86, -1.86, () => R * 1.24, SUB, 52, 6);
       khoi(-0.82, -0.82, () => R * 1.24, SUB, 53, 6);
-      // dây chằng: bốn đoạn chéo nối hai vành thành chữ W
-      for (const i of [-1.5, -0.5, 0.5, 1.5])
-        khoi(-1.64, -1.04, () => 1, GOLD, 54, 7, {
-          lech: (t) => R * 0.38 * (i + (Math.abs(i) > 1 === i < 0 ? t - 0.5 : 0.5 - t)),
-          sac: () => 0,
-        });
+      // ba đinh vàng vuông trên tang: chi tiết rời, không viền, dời riêng ở góc chéo
+      for (const i of [-0.62, 0, 0.62])
+        for (const a of [0, 1])
+          for (const b of [0, 1])
+            nho.push([Math.round(cx + R * i) - 1 + a, Y(-1.42) + b, GOLD, a && b ? 1 : 0]);
     },
   },
   // hũ mật ong: hũ tròn màu chính, vành miệng màu phụ, mật vàng phủ miệng chảy hai giọt
@@ -189,7 +188,7 @@ export const MU_TP37 = {
     cho: "nu",
     ve({ R, cx, Y, khoi, nho }) {
       khoi(-1.76, -0.86, (t) => R * (0.96 + 0.26 * t), MAIN, 50, 5);
-      khoi(-0.84, -0.74, () => R * 1.38, WHITE, 52, 6);
+      khoi(-0.9, -0.74, () => R * 1.38, WHITE, 52, 6);
       khoi(-1.94, -1.62, (t) => R * (0.86 + 0.1 * t), SUB, 51, 6);
       for (const [x, v] of [
         [-0.56, -1.14],
