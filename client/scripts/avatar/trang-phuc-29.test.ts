@@ -342,11 +342,15 @@ describe("mũ 91-93", () => {
       const kg = mu(S, "92", d);
       const [kinh, vien] = [cua(kg, "SUB"), cua(kg, "GOLD")];
       expect(cua(kg, "MAIN").length, `${d}: chỏm da`).toBeGreaterThanOrEqual(38);
-      expect(cua(kg, "GRIP").length, `${d}: đai`).toBeGreaterThanOrEqual(10);
+      expect(cua(kg, "GRIP").length, `${d}: đai`).toBeGreaterThanOrEqual(4);
+      const quai = cua(kg, "WHITE").filter((q) => q[2] === dai("WHITE")[1]);
+      expect(quai.length, `${d}: quai kính sáng`).toBeGreaterThanOrEqual(d === "up" ? 12 : 4);
       if (truoc) {
         expect(kinh.length, `${d}: mặt kính`).toBeGreaterThanOrEqual(d === "right" ? 5 : 10);
         expect(vien.length, `${d}: viền kính`).toBeGreaterThanOrEqual(d === "right" ? 10 : 20);
-        expect(cua(kg, "WHITE").length, `${d}: bóng kính`).toBe(d === "right" ? 1 : 2);
+        expect(cua(kg, "WHITE").length - quai.length, `${d}: bóng kính`).toBe(
+          d === "right" ? 1 : 2,
+        );
         if (d === "right") expect(tb(vien, 0), "kính về phía mặt").toBeGreaterThan(T.ox + 1);
       } else expect(kinh.length + vien.length, `${d}: sau không có kính`).toBe(0);
       // đường may: vệt sẫm một điểm giữa chỏm, hai bên là da sáng hơn
@@ -481,7 +485,20 @@ describe("áo choàng 59-60", () => {
         }
       const kinh = (d: string) => tb(cua(o("92", d), "SUB"), 0);
       expect(kinh("down_right")).toBeGreaterThan(kinh("down") + 0.9);
-      expect(cua(o("92", "down_right"), "WHITE")).toHaveLength(2);
+      expect(
+        cua(o("92", "down_right"), "WHITE").filter((q) => q[2] === dai("WHITE")[0]),
+      ).toHaveLength(2);
+      // quai kính, sọc hộp không đè lên viền: điểm ngoài cùng mỗi hàng luôn là sắc viền
+      const vien = new Set(["MAIN", "SUB", "WHITE", "GOLD", "GRIP"].map((r) => dai(r)[3]));
+      for (const m of ["92", "93"])
+        for (const d of [...DRAWN_DIRS, "down_right", "up_right"]) {
+          const p = o(m, d);
+          for (const y of new Set(p.map((q) => q[1]))) {
+            const h = p.filter((q) => q[1] === y).sort((a, b) => a[0] - b[0]);
+            for (const q of [h[0]!, h.at(-1)!])
+              expect(vien.has(q[2]), `${m} ${d} (${q[0]},${y}) có viền`).toBe(true);
+          }
+        }
       const tua = (d: string) => tb(cua(o("91", d), "SUB"), 0);
       expect(tua("down_right")).toBeLessThan(tua("down") - 0.9);
       expect(tua("up_right")).toBeGreaterThan(tua("up") + 0.9);

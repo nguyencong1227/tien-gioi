@@ -30,9 +30,9 @@ export const OUTFITS_TP29 = {
         "..ssssSSSSS..",
         "..sS.sS.SSD..",
         ".kkkkkkkkkkk.",
-        ".wsssssssSDk.",
-        ".wssssssSSDk.",
         ".wSSSSSSSDDk.",
+        ".wSSSSSSDDDk.",
+        ".wDDDDDDDDDk.",
         "ggggggggggggG",
         "gGGGGGGGGGGGG",
       ],
@@ -151,15 +151,18 @@ export const MU_TP29 = {
       khoi(-1.95, -0.7, (t) => R * (0.5 + 0.62 * Math.sin((Math.PI / 2) * Math.min(1, t * 1.5))), MAIN, 52, 5); // prettier-ignore
       const c = Math.round(cx);
       const y = Y(-1.3);
-      // kính tròn hai mắt nằm trên đai sẫm vòng quanh chỏm
+      // kính tròn hai mắt; quai sáng viền sẫm vòng quanh chỏm, nhìn sau vẫn thấy
       if (!sau) {
         // cỡ nhỏ: mắt kính bốn điểm, để góc chéo dời một điểm vẫn nằm trong chỏm
         const kinh = T.w < 26 ? [".gg.", "gwsG", "gssG", "gsSG", ".GG."] : [".ggg.", "gwssG", "gsssG", "gssSG", ".GGG."]; // prettier-ignore
         if (ngang) gan(L, T, kinh, c + Math.round(R * 0.25), y - 2, 53, 6.6);
         else gan(L, T, kinh.map((h) => h + h), c - kinh[0].length, y - 2, 53, 6.6); // prettier-ignore
       }
+      // chừa một điểm mỗi mép cho viền mũ
       for (let x = 1; x < T.w - 1; x++)
-        for (const j of [0, 1]) if (L.at(x, y + j) === MAIN) nho.push([x, y + j, GRIP, 2]);
+        for (const j of [0, 1])
+          if (L.at(x, y + j) === MAIN && L.at(x - 1, y + j) >= 0 && L.at(x + 1, y + j) >= 0)
+            nho.push([x, y + j, ...(j ? [GRIP, 2] : [WHITE, 1])]);
       if (!ngang)
         for (let k = Math.max(1, Y(-1.95)); k < y - 1; k++)
           if (L.at(c, k) === MAIN) nho.push([c, k, MAIN, 3]);
