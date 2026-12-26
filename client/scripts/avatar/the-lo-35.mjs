@@ -26,7 +26,7 @@ const TA = {
   toc: {
     157: "đồng hồ cát đế vàng, kính trắng, cát màu dây",
     158: "đầu ngựa nhìn nghiêng màu dây, bờm vàng, mõm trắng",
-    159: "sóc ôm hạt dẻ vàng, đuôi cuộn cao màu dây",
+    159: "sóc ôm hạt dẻ vàng, đuôi dày cuộn đặc màu dây",
     160: "đầu cừu lông trắng xoăn, mặt và tai màu dây",
   },
   mat: {
@@ -42,7 +42,7 @@ const TA = {
     142: "chuồn chuồn bốn cánh trắng bay cạnh đầu",
   },
   vk: {
-    144: "bông lúa mạch vàng, bốn tầng hạt chẻ chữ V",
+    144: "bông lúa mạch vàng, hạt so le, thon về chót",
     145: "muôi gỗ lòng tròn, cán có khoen đỏ",
     146: "quả ớt đỏ cong, cuống xanh, chót nhọn",
     147: "bồ công anh, chùm bông trắng tròn trên cọng xanh",

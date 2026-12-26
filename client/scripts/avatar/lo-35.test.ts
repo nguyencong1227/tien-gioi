@@ -273,6 +273,30 @@ describe("kiểu tóc 157-160", () => {
       }
   });
 
+  it.each(CO)("%s: ngựa 158 và sóc 159 quay mặt theo hướng đi ở ngang và góc chéo", (_i, S) => {
+    const cao = (p: Diem[]) => Math.min(...p.map((q) => q[1]));
+    const chepSau = (s: any, m: number, d: string) => dau(s, tocLay(s, d, 0, m));
+    for (const [d, lay] of [
+      ["right", truoc],
+      ["down_right", truoc],
+      ["up_right", chepSau],
+    ] as const) {
+      const ng = lay(S, 158, d);
+      expect(
+        tb(cua(ng, "WHITE"), 0) - tb(cua(ng, "SUB"), 0),
+        `ngựa ${d}: mõm phía trước`,
+      ).toBeGreaterThan(3);
+      const soc = cua(lay(S, 159, d), "SUB");
+      const chop = soc.filter((q) => q[1] === cao(soc));
+      expect(tb(chop, 0) - tb(soc, 0), `sóc ${d}: đuôi phía sau`).toBeLessThan(-2);
+      if (lay === truoc)
+        expect(
+          tb(cua(lay(S, 159, d), "GOLD"), 0) - tb(soc, 0),
+          `sóc ${d}: hạt phía trước`,
+        ).toBeGreaterThan(1);
+    }
+  });
+
   it.each(CO)("%s: nét riêng của từng kiểu", (_i, S) => {
     const cao = (p: Diem[]) => Math.min(...p.map((q) => q[1]));
     const LAY = [(m: number) => truoc(S, m), (m: number) => sau(S, m)];
@@ -672,14 +696,19 @@ describe("ngoại hình vũ khí 144-147", () => {
     const rong = (p: Diem[]) => max(p, 1) - min(p, 1) + 1;
     const beX = (p: Diem[], x: number) => rong(p.filter((q) => q[0] === x));
     const o0 = (m: string) => o(S, m).filter((q) => q[0] > 0);
-    // 144: cọng màu phụ phía tay, bông vàng chia tầng bằng khe chữ V sẫm, mép răng cưa, chót nhọn
+    // 144: cọng màu phụ phía tay, hạt vàng so le hai bên một sống sẫm, mép răng cưa, chót nhọn
     const lm = o0("144");
     const [cong, hatL] = [cua(lm, "SUB"), cua(lm, "MAIN")];
-    const khe = cua(lm, "GRIP").filter((q) => q[0] > max(cong, 0));
     expect(cong.length, "cọng lúa").toBeGreaterThanOrEqual(4);
     expect(tb(cong, 0), "cọng phía tay").toBeLessThan(min(hatL, 0) + 1);
     expect(hatL.length, "hạt lúa").toBeGreaterThanOrEqual(30);
-    expect(cum(khe), "tầng hạt").toBeGreaterThanOrEqual(4);
+    const hatSang = hatL.filter((q) => dai("MAIN").indexOf(q[2]) < 2);
+    const song = hatL.filter((q) => q[2] === dai("MAIN")[2] && Math.abs(q[1] + 0.5) < 1);
+    expect(hang(song, 0).length, "sống giữa").toBeGreaterThanOrEqual(8);
+    const BEN = [-1, 1].map((b) => hatSang.filter((q) => (q[1] + 0.5) * b > 0));
+    for (const p of BEN)
+      expect(cum(p), "hạt mỗi bên").toBeGreaterThanOrEqual(S.id === "48x64" ? 3 : 2);
+    expect(hang(BEN[0]!, 0), "hạt so le").not.toEqual(hang(BEN[1]!, 0));
     const beL = hang(lm, 0).map((x) => beX(lm, x));
     expect(
       beL.filter((v, i) => i && v < beL[i - 1]!).length,

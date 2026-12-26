@@ -3,7 +3,7 @@
 import { benBay, canhDau } from "./ben-mon.mjs";
 import { RAMP } from "./layers.mjs";
 import { dong } from "./lo-13.mjs";
-import { kieu } from "./lo-14.mjs";
+import { kieu, kieuQuay } from "./lo-14.mjs";
 import { conBenChan, KIN, MAU_PK, phu } from "./lo-31.mjs";
 import { satMat } from "./lo-32.mjs";
 
@@ -54,33 +54,33 @@ const DAU_NGUA_SAU = [
   "..hhhhhhhhhhhhh..",
 ];
 const SOC = [
-  "..........ssss...",
-  "..s...s..ssssss..",
-  "..ss.ss.ssSSSsss.",
-  "..sssss.sS..SSss.",
-  ".sskssks.....Sss.",
-  ".sssssss....sSss.",
-  "..swwws....sssS..",
-  "..ssggs...sssSS..",
-  ".sswggwsssssSS...",
+  "..........sssss..",
+  "..s...s..sssssss.",
+  "..ss.ss.ssssSSss.",
+  "..sssss.sssSssSs.",
+  ".sskssks.SSsssSs.",
+  ".sssssss..sssSSs.",
+  "..swwws..ssssSS..",
+  "..ssggs.ssssSS...",
+  ".sswggwssssSS....",
   ".ssswwsssssSS....",
   "..ssssssssSShhh..",
   "..hhhhhhhhhhhhh..",
 ];
 // nhìn sau lưng: chỉ còn gáy, lưng và đuôi cuộn
 const SOC_SAU = [
-  "..........ssss...",
-  "..s...s..ssssss..",
-  "..ss.ss.ssSSSsss.",
-  "..sssss.sS..SSss.",
-  ".sssssss.....sss.",
-  ".sssssss....Ssss.",
-  "..sssss....sssS..",
-  "..Sssss...sssSS..",
-  ".SSsssssssssSS...",
-  ".SSssssssssSS....",
-  "..SSssssssSS.....",
-  "..hhhhhhhhhhh....",
+  "..........sssss..",
+  "..s...s..sssssss.",
+  "..ss.ss.ssssSSss.",
+  "..sssss.sssSssSs.",
+  ".sssssss.SSsssSs.",
+  ".sssssss..sssSSs.",
+  "..sssss..ssssSS..",
+  "..sssss.ssssSS...",
+  ".ssssssssssSS....",
+  ".ssssssssssSS....",
+  "..ssssssssSShhh..",
+  "..hhhhhhhhhhhhh..",
 ];
 const DAU_CUU = [
   "....www.ww.ww....",
@@ -113,9 +113,9 @@ export const TOC_LO_35 = {
   // đồng hồ cát: hai đế vàng, bầu kính trắng, cát màu dây
   157: { ten: "sa lậu kế", lien_khoi: true, cho: "nu", dai: 2.3, rong: 1.0, mai: "ngoi", mai_ben: 1.4, ...kieu(SA_LAU, -0.72) }, // prettier-ignore
   // đầu ngựa nhìn nghiêng màu dây, bờm vàng, mõm trắng
-  158: { ten: "tuấn mã kế", lien_khoi: true, bop_xa: 0.86, cho: "nam", dai: 1.6, rong: 1.0, mai: "vuot", mai_ben: 1.0, ...kieu(DAU_NGUA, -0.72, DAU_NGUA_SAU) }, // prettier-ignore
-  // sóc ôm hạt dẻ vàng, đuôi cuộn cao màu dây
-  159: { ten: "tùng thử kế", lien_khoi: true, bop_xa: 0.86, cho: "nu", dai: 2.1, rong: 1.0, mai: "lech", mai_ben: 1.4, ...kieu(SOC, -0.72, SOC_SAU) }, // prettier-ignore
+  158: { ten: "tuấn mã kế", lien_khoi: true, bop_xa: 0.86, cho: "nam", dai: 1.6, rong: 1.0, mai: "vuot", mai_ben: 1.0, ...kieuQuay(DAU_NGUA, -0.72, DAU_NGUA_SAU, "phai") }, // prettier-ignore
+  // sóc ôm hạt dẻ vàng, đuôi dày cuộn đặc màu dây
+  159: { ten: "tùng thử kế", lien_khoi: true, bop_xa: 0.86, cho: "nu", dai: 2.1, rong: 1.0, mai: "lech", mai_ben: 1.4, ...kieuQuay(SOC, -0.72, SOC_SAU, "trai") }, // prettier-ignore
   // đầu cừu lông trắng xoăn, mặt và tai màu dây
   160: { ten: "miên dương kế", lien_khoi: true, bop_xa: 0.86, cho: "nam", dai: 1.5, rong: 1.0, mai: "thua", mai_ben: 1.0, ...kieu(DAU_CUU, -0.72, DAU_CUU_SAU) }, // prettier-ignore
 };
@@ -353,21 +353,22 @@ export const MA_PHU_KIEN_35 = Object.keys(PHU_KIEN_35);
 const DO = { chan: "khong", mau_chan: SUB, tua: SUB };
 /** Ngoại hình vũ khí 144-147: `hinh(p)` như `KIEM_LO_3`. */
 export const KIEM_LO_35 = {
-  // bông lúa mạch: cọng màu phụ, bốn tầng hạt vàng chẻ chữ V, chót nhọn
+  // bông lúa mạch: cọng màu phụ, hạt vàng so le hai bên một sống sẫm, thon về chót
   144: {
     ten: "Kim mạch tuệ",
     id: "ws_lua_mach",
     ...DO,
     hinh({ t, s, dai }) {
-      const goc = dai * 0.14;
       if (t < 0 || t > dai) return null;
-      const a = Math.abs(s);
+      const a = Math.abs(s),
+        goc = dai * 0.14;
       if (t < goc) return a < 1.1 ? [SUB, s < 0 ? 0 : 1] : null;
-      const tang = (dai - goc) / 4;
-      const p = (((t - goc - a * 0.6) % tang) + tang) % tang;
-      const w = Math.min(2.9, (dai - t) * 0.7 + 0.5, (t - goc) * 1.2 + 1.2);
-      if (a > w || (a > 1.9 && p > tang * 0.72)) return null;
-      return p < 0.9 ? [GRIP, 2] : [MAIN, s < 0 ? 0 : 1];
+      // hạt so le hai bên sống, thon về chót
+      const w = Math.min(2.6, (dai - t) * 0.6 + 0.4);
+      const p = (((t - goc + (s < 0 ? 0 : 1.5)) % 3) + 3) % 3;
+      return a < (p < 1 ? w - 1 : w) || a < 0.6
+        ? [MAIN, a < 0.6 || p < 1 ? 2 : s < 0 ? 0 : 1]
+        : null;
     },
   },
   // muôi gỗ: cán dài có khoen màu phụ, lòng muôi tròn khoét sẫm

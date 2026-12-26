@@ -16,6 +16,21 @@ export const kieu = (hinh, v, lung = hinh) => ({
     if (dir !== "up") dungTrenDau(k, dir, hinh, v, 3);
   },
 });
+/** Như `kieu` cho con vật nhìn nghiêng: ở hướng ngang và chéo thì đầu con vật quay theo hướng đi (phải). `mat` = "trai" | "phai": lưới `hinh` và `lung` vẽ con vật nhìn về bên nào (nhìn lưng bút vẽ đã tự lật ngang). */
+export const kieuQuay = (hinh, v, lung, mat) => {
+  const lat = (h) => h.map((r) => [...r].reverse().join(""));
+  const [trai, phai] = mat === "trai" ? [hinh, lat(hinh)] : [hinh, hinh];
+  const lungCheo = mat === "phai" ? lat(lung) : lung;
+  return {
+    bui: null,
+    sau(k, dir) {
+      if (dir === "up") dungTrenDau(k, dir, k.cheo ? lungCheo : lung, v, 2);
+    },
+    truoc(k, dir) {
+      if (dir !== "up") dungTrenDau(k, dir, k.cheo || dir === "right" ? phai : trai, v, 3);
+    },
+  };
+};
 const BUT = [
   "..............kk.",
   "....hhh.....wkkk.",
