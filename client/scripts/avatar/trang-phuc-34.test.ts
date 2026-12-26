@@ -270,8 +270,8 @@ describe("y phục 151-154", () => {
         const [lu, mat] = [vt(154, "SUB"), vt(154, "WHITE")];
         const nauD = cua(con(154), "GRIP").filter((q) => q[1] > S.ground - 16);
         const nhanh = sac(nauD, "GRIP", 1).filter((q) => q[1] < cao(mat) - 1);
-        fs.appendFileSync("/tmp/do.txt", "hep ? 50 : 55 " + hep + " " + lu.length + "\n");
-        fs.appendFileSync("/tmp/do.txt", "hep ? 26 : 27 " + hep + " " + mat.length + "\n");
+        expect(lu.length, `${nhan}: lông lười`).toBeGreaterThanOrEqual(hep ? 50 : 55);
+        expect(mat.length, `${nhan}: mặt lười`).toBeGreaterThanOrEqual(hep ? 26 : 27);
         expect(nhanh.length, `${nhan}: cành lười`).toBeGreaterThanOrEqual(hep ? 3 : 9);
         // quầng nâu kéo xếch ra ngoài và xuống dưới, mắt sẫm nằm TRONG quầng: mắt đen trần trên mặt trắng thì thành đầu lâu (M, N góp ý ở #3269)
         const quang = sac(nauD, "GRIP", 1).filter((q) => q[1] >= cao(mat) && q[1] <= day(mat));
@@ -282,7 +282,7 @@ describe("y phục 151-154", () => {
         const xM = tb(net, 0);
         for (const h of [-1, 1]) {
           const nua = quang.filter((q) => (q[0] - xM) * h > 0.5);
-          fs.appendFileSync("/tmp/do.txt", "6 " + hep + " " + nua.length + "\n");
+          expect(nua.length, `${nhan}: quầng mắt ${h}`).toBeGreaterThanOrEqual(hep ? 3 : 6);
           if (hep) continue;
           const xa = (y: number) => Math.max(...hang(nua, y).map((q) => (q[0] - xM) * h));
           expect(xa(day(nua)), `${nhan}: quầng xếch ${h}`).toBeGreaterThan(xa(cao(nua)));

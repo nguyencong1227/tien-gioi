@@ -138,7 +138,7 @@ export const MU_TP35 = {
         },
       );
       for (const s of [-1, 1])
-        khoi(-2.3, -1.8, (t) => 0.6 + 1.6 * t, SUB, 52, 6, {
+        khoi(-2.3, -1.8, (t) => 1.1 + 1.1 * t, SUB, 52, 6, {
           lech: (t) => s * R * (0.72 - 0.5 * t),
           sac: () => (s < 0 ? 0 : 2),
         });
@@ -151,9 +151,7 @@ export const MU_TP35 = {
     id: "hat_cay_nam",
     cho: "nu",
     ve({ R, cx, ngang, sau, Y, khoi, nho }) {
-      khoi(-1.02, -0.74, (t) => R * (1.3 - 0.14 * t), SUB, 51, 5, {
-        sac: (_u, _t, x) => (x % 2 ? 2 : 0),
-      });
+      khoi(-1.02, -0.74, (t) => R * (1.3 - 0.14 * t), SUB, 51, 5, { sac: () => 2 });
       khoi(
         -2.36,
         -1.02,
@@ -185,7 +183,7 @@ export const MU_TP35 = {
           nho.push([x + i + a, Y(v) + b, WHITE, a && b ? 1 : 0]);
     },
   },
-  // tổ ong: bốn vành mật xếp chồng, cửa tổ tối phía trước, một con ong đậu bên
+  // tổ ong: bốn vành mật xếp chồng, cửa tổ tối phía trước, mật chảy từ chóp
   111: {
     ten: "Phong sào mạo",
     id: "hat_to_ong",
@@ -219,18 +217,18 @@ export const MU_TP35 = {
           [1, 2],
         ])
           nho.push([c + i, Y(-1.32) + j, GRIP, 3]);
-      // ong: thân vàng sọc sẫm, hai cánh trắng
-      const x = Math.round(cx) + (sau ? 0 : -6);
-      const y = Y(-1.9) + 1;
-      for (const [i, j, r, s] of [
-        [1, 0, WHITE, 0],
-        [2, 0, WHITE, 0],
-        [0, 1, GRIP, 3],
-        [1, 1, SUB, 0],
-        [2, 1, GRIP, 3],
-        [3, 1, SUB, 0],
-      ])
-        nho.push([x + i, y + j, r, s]);
+      // mật màu phụ chảy từ chóp, năm dòng dài ngắn khác nhau; đầu giọt sẫm hơn (con ong nhỏ đậu bên thì đọc thành con mắt)
+      const x = Math.round(cx);
+      const dong = sau ? [2, 5, 3, 6, 2] : [3, 6, 2, 4, 3];
+      dong.forEach((n, i) => {
+        for (let k = 0; k < n; k++)
+          nho.push([
+            x - 3 + i,
+            y0 + 1 + k + (i === 0 || i === 4 ? 1 : 0),
+            SUB,
+            k === n - 1 ? 2 : i < 2 ? 0 : 1,
+          ]);
+      });
     },
   },
 };
@@ -241,7 +239,7 @@ export const MU_TP35_MAU = {
 };
 
 export const CHOANG_TP35 = {
-  // thuyền buồm: hai cánh buồm trắng, cờ đuôi nheo, thân gỗ có ô cửa vàng, sóng màu phụ
+  // thuyền buồm: hai cánh buồm trắng, cờ đuôi nheo, mạn vàng, thân gỗ có ô cửa vàng, sóng màu phụ
   71: {
     ten: "Viễn phàm phi phong",
     id: "cloak_thuyen_buom",
@@ -252,15 +250,15 @@ export const CHOANG_TP35 = {
     khoet: () => 0,
     ve: tranh(
       [
-        ".......bss......",
-        "......wbwss.....",
+        ".......bSS......",
+        "......wbwSS.....",
         ".....wwbwv......",
         "....wwwbwwv.....",
         "...wwwwbwwwv....",
         "..wwwwwbwwwwv...",
         ".wwwwwwbwwwwwv..",
         ".......b........",
-        "bbbbbbbbbbbbbbb.",
+        "gggggggbggggggg.",
         ".bbgbbgbbgbbgbb.",
         "..bbbbbbbbbbbb..",
         "...bbbbbbbbbb...",

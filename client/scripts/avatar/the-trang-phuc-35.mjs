@@ -30,7 +30,7 @@ const TA = {
   MU: {
     109: "quả dứa mắt chéo, chùm lá nhọn",
     110: "tán nấm tròn chấm trắng, phiến nấm sáng",
-    111: "tổ ong bốn vành, cửa tổ tối, ong đậu bên",
+    111: "tổ ong bốn vành, cửa tổ tối, mật chảy từ chóp",
   },
   AC: {
     71: "thuyền buồm trắng trên sóng, cờ đuôi nheo",
