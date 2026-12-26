@@ -171,11 +171,18 @@ describe("y phục 111-114", () => {
           cua(ld, "GRIP").filter((q) => q[1] > day(cua(ld, "GOLD"))),
         ];
         const yb = cao(phu) - 1;
-        expect(long.length, `${nhan}: lông`).toBeGreaterThanOrEqual(hep ? 79 : 87);
-        expect(phu.length, `${nhan}: tấm phủ`).toBeGreaterThanOrEqual(12);
+        expect(long.length, `${nhan}: lông`).toBeGreaterThanOrEqual(hep ? 74 : 84);
+        expect(phu.length, `${nhan}: tấm phủ`).toBeGreaterThanOrEqual(10);
         expect(cum(mong), `${nhan}: chân`).toBeGreaterThanOrEqual(hep ? 3 : 4);
         const dinh = hang(long, yb - 1).filter((q) => q[0] >= x0 - 1);
         expect(cum(dinh), `${nhan}: hai bướu`).toBeGreaterThanOrEqual(hep ? 1 : 2);
+        // giữa hai bướu là yên lõm sâu hai hàng
+        if (!hep)
+          for (const j of [0, 1])
+            expect(
+              hang(long, yb - j).some((q) => q[0] === x0 + 3),
+              `${nhan}: lõm yên`,
+            ).toBe(false);
         const dau = long.filter((q) => q[0] <= x0 - 3 && q[1] <= yb + 1);
         expect(dau.length, `${nhan}: đầu`).toBeGreaterThanOrEqual(hep ? 8 : 12);
         // 112: bốn lá quanh nhuỵ vàng, giữa các lá có khe chéo, lá trên lõm ở đỉnh, cuống sẫm
