@@ -51,6 +51,16 @@ describe("tieng-quai.json", () => {
     for (const [k, v] of Object.entries(data.noi)) expect(data.mt[v], k).toBeDefined();
   });
 
+  it("độ to đồng đều trong nhóm: môi trường quanh -27 LUFS, tiếng quái / nghề quanh -17", () => {
+    const lufs = (id: string) => (tepDo as Record<string, { lufs?: number }>)[id]!.lufs!;
+    for (const id of Object.keys(data.mt)) expect(Math.abs(lufs(id) + 27.4), id).toBeLessThan(1);
+    // tiếng va chạm ngắn (đá vỡ, rắn quật) bị trần chặn đỉnh giữ lại nên được nhỏ hơn tới 4 dB
+    for (const id of Object.keys(data.tep)) {
+      expect(lufs(id), id).toBeGreaterThan(-21.5);
+      expect(lufs(id), id).toBeLessThan(-16);
+    }
+  });
+
   it("tệp khớp băm, đủ mã trong DANH_MUC.md, không vỡ đỉnh, tổng tiếng ngắn <= 1 MB", () => {
     const doc = fs.readFileSync(path.join(REPO, "docs/audio/DANH_MUC.md"), "utf8");
     let tong = 0;
