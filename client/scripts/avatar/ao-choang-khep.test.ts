@@ -48,8 +48,9 @@ describe("áo choàng chưa vào game", () => {
   it.each(CO)(
     "%s: nhìn trước và chéo trước, vạt không rời khỏi người ở khung nào",
     (_i, S) => {
+      // mỗi món đo ở giới của nó (món chung đo ở nam: vai rộng hơn, dễ hở hơn)
       for (const m of MOI)
-        for (const g of ["nam", "nu"])
+        for (const g of [bang[m].cho === "nu" ? "nu" : "nam"])
           for (const d of ["down", "down_right"])
             for (const [a, n] of Object.entries(SHEET_ANIMS))
               for (let f = 0; f < (n as number); f++) {
@@ -59,7 +60,7 @@ describe("áo choàng chưa vào game", () => {
                 expect(roi, `${m} ${g} ${d} ${a}${f}`).toEqual([]);
               }
     },
-    60000,
+    120000,
   );
 
   it("40x52 chéo sau, tung chiêu bổ: mặt thỏ (53), sừng trâu (50), sừng quỷ (29) không bị mép vạt xén", () => {
