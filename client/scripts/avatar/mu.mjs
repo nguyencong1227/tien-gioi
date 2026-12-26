@@ -3,7 +3,7 @@
 // Mũ vẽ TRÊN CÙNG các lớp đầu và tự phủ búi của kiểu tóc 1-8. Búi đôi, quai tóc, trâm dài của các kiểu sau rộng hơn mũ nên bộ ghép giấu phần tóc trên hàng `o_dau.cat_toc` khi mũ phủ đỉnh đầu (`phuDinh` ở `compose.mjs`); mũ mới phải có điểm đặc ở cột giữa đầu phía trên hàng đó, dải buộc trán thì không.
 import { laCheo } from "./goc-cheo.mjs";
 import { headTileSize, Layer, lerp, RAMP } from "./layers.mjs";
-import { chieuMu, LopTach } from "./mu-cheo.mjs";
+import { chieuMu, diemHo, lapHo, LopTach } from "./mu-cheo.mjs";
 import { MU_TP2 } from "./trang-phuc-2.mjs";
 import { MU_TP3 } from "./trang-phuc-3.mjs";
 import { MU_TP4 } from "./trang-phuc-4.mjs";
@@ -63,6 +63,9 @@ export function muTile(S, dir, ma) {
     const nhoNgang = sau ? [] : veMu(S, "right", ma)[1];
     const T = headTileSize(S);
     [L, nho] = chieuMu(L, nho, { R: S.headR, T, ma, sau, nhoNgang });
+    const ho = diemHo(L, nho);
+    // nét thẳng cũng hở thì là khoảng trống cố ý (quai, chùm lông...): giữ nguyên
+    if (ho.length && !diemHo(...veMu(S, sau ? "up" : "down", ma)).length) lapHo(L, ho);
   }
   L.finish();
   for (const [x, y, ramp, tone] of nho) L.put(x, y, ramp, tone, 60, 99);

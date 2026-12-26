@@ -77,6 +77,26 @@ describe("mũ góc chéo", () => {
         expect(L.ramp[(T.oy + y) * T.w + T.ox + x], `mắt ${x},${y}`).toBeLessThan(0);
   });
 
+  it("dời bộ phận không để lại điểm trống lẻ nhìn xuyên ra nền; khoảng trống cố ý (nhìn thẳng đã có) thì còn", () => {
+    const ho = (L: Lop) => {
+      const n: string[] = [];
+      for (let y = 1; y < L.h - 1; y++)
+        for (let x = 1; x < L.w - 1; x++) {
+          const i = y * L.w + x;
+          if (L.ramp[i]! < 0 && [i - 1, i + 1, i - L.w, i + L.w].every((j) => L.ramp[j]! >= 0)) n.push(`${x},${y}`); // prettier-ignore
+        }
+      return n;
+    };
+    const hong: string[] = [];
+    for (const C of CO)
+      for (const ma of MU)
+        for (const [d, thang] of CHEO)
+          if (!ho(mu(thang, ma, C)).length && ho(mu(d, ma, C)).length)
+            hong.push(`${ma} ${C.headR} ${d}: ${ho(mu(d, ma, C)).join(" ")}`);
+    expect(hong).toEqual([]);
+    for (const [d] of CHEO) expect(ho(mu(d, "84")).length, `84 ${d}`).toBe(2);
+  });
+
   it("phủ đỉnh đầu hay không thì góc chéo giống nhìn thẳng (bộ ghép dựa vào đó để giấu búi tóc)", () => {
     for (const C of CO)
       for (const ma of MU)
