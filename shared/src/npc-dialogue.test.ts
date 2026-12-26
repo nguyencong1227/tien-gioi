@@ -35,6 +35,9 @@ const ORIG_INTROS: Record<string, string> = {
   // Sứ giả Kim Cương Tự (mục 83 #2036 lô ii): NPC mới điểm đến tông môn nguồn Ma Xà Hoang, chốt chặn giữ dòng giới thiệu
   hue_nghiem:
     "Ta Huệ Nghiêm, sứ giả Kim Cương Tự. Đại tự sai ta đóng ở đây quan sát biên sự — thí chủ đến vì Phật hay vì chùa, cứ nói thật.",
+  // Sứ giả Thanh Vân Kiếm Tông (Đại Ung, điểm đến tông môn mục 83 #3132): NPC mới, chốt chặn giữ dòng giới thiệu khi mở rộng lời thoại
+  to_kiem_thanh:
+    "Ta Tô Kiếm Thanh, sứ giả Thanh Vân Kiếm Tông. Đại tông sai ta tới Hàn Vân xem biên sự — kiếm của chúng ta là để dùng, không phải để treo, nên ta tìm kẻ dám ra tay.",
   thu_mon: "Linh Hư Bí Cảnh mở cho đội tu sĩ đồng tâm. Một mình vào đó chỉ là nạp mạng.",
   // Lò đan (nghề nhỏ lát 1, #763): chốt chặn giữ dòng giới thiệu của NPC mới không đổi khi mở rộng lời thoại
   lao_dan:
