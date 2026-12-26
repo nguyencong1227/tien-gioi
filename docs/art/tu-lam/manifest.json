@@ -41536,6 +41536,141 @@
           "ngay": "2026-12-26"
         }
       ]
+    },
+    "YP-135": {
+      "doi_tuong": "Y phục: Chưng bính bào (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-135/T.png",
+          "chu_thich": "bánh chưng gói lá xanh, lạt vàng buộc ô. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-136": {
+      "doi_tuong": "Y phục: Nhân sâm bào (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-136/T.png",
+          "chu_thich": "củ nhân sâm có mắt, tay chân rễ, chùm lá trên đầu. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-137": {
+      "doi_tuong": "Y phục: Hồng tiêu quần (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-137/T.png",
+          "chu_thich": "quả ớt đỏ cong chót nhọn, mũ cuống nâu. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-138": {
+      "doi_tuong": "Y phục: Thạch kiếm bào (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-138/T.png",
+          "chu_thich": "thanh kiếm chuôi vàng cắm trong tảng đá. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-94": {
+      "doi_tuong": "Mũ: Mũ ốc sên (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-94/T.png",
+          "chu_thich": "ốc sên vỏ xoắn, hai cuống mắt. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-95": {
+      "doi_tuong": "Mũ: Mũ trụ sừng bò (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-95/T.png",
+          "chu_thich": "chỏm thép vành vàng, hai sừng trắng cong lên. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-96": {
+      "doi_tuong": "Mũ: Mũ nồi cài nơ (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-96/T.png",
+          "chu_thich": "mũ nồi dẹt phồng, nơ sáng một bên. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "AC-61": {
+      "doi_tuong": "Áo choàng: Vũ dực phi phong (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-61/T.png",
+          "chu_thich": "đôi cánh lông vũ trắng, khoá vàng ở giữa. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "AC-62": {
+      "doi_tuong": "Áo choàng: Thiên môn phi phong (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-62/T.png",
+          "chu_thich": "cổng trời hai tầng mái vàng, mây trắng dưới chân. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
     }
   }
 }

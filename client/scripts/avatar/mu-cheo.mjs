@@ -119,6 +119,9 @@ export const CHEO_MU = {
     nho: (x, y, r, { u, sau }) =>
       r === RAMP.MAIN && Math.abs(u) > 0.35 ? "giu" : sau ? -0.14 : 0.14,
   },
+  94: { p: { 51: "co" }, nho: (x, y, r, { sau }) => (sau ? -0.14 : 0.14) },
+  95: { p: { 51: "doi" }, nho: (x, y, r, { sau }) => (sau ? -0.2 : 0.2) },
+  96: { nho: (x, y, r, { sau }) => (sau ? 0.14 : -0.14) },
 };
 
 /** Lớp ghi riêng từng bộ phận, để phần bị che vẫn còn nguyên khi dời. */
