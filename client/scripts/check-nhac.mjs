@@ -1,7 +1,7 @@
 /* global console, process */
 /**
  * Kiểm HỆ THỐNG PHÁT NHẠC (QUYET_DINH_M3 mục 111) trong Chrome THẬT trên `client/dist`, máy chủ giả `?skills=mock`: đang tắt tiếng thì không tải tệp nào; bật tiếng thì tải ĐÚNG bản của chỗ đứng và
- * `<audio>` chạy thật; có trùm thì sang nhạc giao chiến; kéo gần hết bài thì vòng lại; âm lượng nhạc 0 thì im; xuống nền thì dừng; trang `?nghe=1` phát được mọi bản.
+ * `<audio>` chạy thật; có trùm thì sang nhạc giao chiến; kéo gần hết bài thì vòng lại; âm lượng nhạc 0 thì im; xuống nền thì dừng; trang `?nghe=1` tải và giải mã được MỌI tệp (#3248).
  * Chờ theo trạng thái, không ngưỡng thời gian. Cờ `--slow-frame <ms>`.
  */
 import http from "node:http";
@@ -26,6 +26,9 @@ const MIMES = {
   ".mp3": "audio/mpeg",
   ".wav": "audio/wav",
 };
+
+/** Bảng âm thanh trong mã nguồn: danh sách tệp phải có */
+const docBang = (f) => JSON.parse(fs.readFileSync(path.join(DIST, "../src/am-thanh", f), "utf8"));
 
 let failures = 0;
 const check = (ok, name) => {
@@ -133,7 +136,28 @@ async function main() {
         const A = window.Audio;
         window.Audio = function (...a) { const e = new A(...a); window.__els.push(e); return e; };
         const C = window.AudioContext;
-        window.AudioContext = class extends C { constructor(...a) { super(...a); window.__ctx = this; } };
+        // tệp \`/packs/\` nào đã giải mã được (tiếng ngắn), \`blob:\` nào là của tệp nào (nhạc)
+        window.__giaiMa = {};
+        window.__blob = {};
+        const nguon = new WeakMap(), F = window.fetch, O = URL.createObjectURL;
+        window.fetch = async (...a) => {
+          const r = await F.apply(window, a), p = new URL(r.url, location.href).pathname;
+          if (p.startsWith("/packs/"))
+            for (const k of ["arrayBuffer", "blob"]) {
+              const doc = r[k].bind(r);
+              r[k] = async () => { const b = await doc(); nguon.set(b, p.slice(7)); return b; };
+            }
+          return r;
+        };
+        URL.createObjectURL = (b) => { const u = O.call(URL, b); window.__blob[u] = nguon.get(b); return u; };
+        window.AudioContext = class extends C {
+          constructor(...a) { super(...a); window.__ctx = this; }
+          async decodeAudioData(b) {
+            const p = nguon.get(b), x = await super.decodeAudioData(b);
+            if (p) window.__giaiMa[p] = { giay: x.duration, dinh: x.getChannelData(0).reduce((m, v) => Math.max(m, Math.abs(v)), 0) };
+            return x;
+          }
+        };
       } catch (e) {}${slowFrameSource(slowFrameMs())}`,
     });
 
@@ -499,15 +523,53 @@ async function main() {
     await send("Page.navigate", { url: `http://127.0.0.1:${port}/?nghe=1` });
     await until("document.querySelectorAll('#nghe-thu button').length > 30", "hiện danh sách");
     await key();
-    await evalJs("(window.__seen = [], 1)");
-    for (const c of ["NH-01", "MT-03", "NH-29", "NH-12", "NH-27", "NH-31"]) {
-      await evalJs(
-        `[...document.querySelectorAll('#nghe-thu button')].find((b) => b.textContent.startsWith('${c}')).click()`,
-      );
-      // blob CHƯA từng thấy đang chạy: không nhầm với bản trước còn đang nhỏ dần
-      await until(
-        `(() => { const e = window.__els.find((x) => !x.paused && x.src.startsWith("blob:") && x.currentTime > 0.05 && !window.__seen.includes(x.src)); if (e) window.__seen.push(e.src); return !!e; })()`,
-        `${c} phát được`,
+    // MỌI tệp âm thanh trong gói (#3248): bấm nút theo mã, tệp phải tải được và giải mã được. Nhạc / môi trường nghe trên `<audio>` thật và đúng độ dài, tiếng ngắn qua `decodeAudioData`
+    const { nhac, tieng } = docBang("tep.json");
+    const { mt, tep } = docBang("tieng-quai.json");
+    const dai = [...Object.values(nhac), ...Object.values(mt)];
+    const ngan = [
+      ...Object.values(tieng),
+      ...Object.entries(tep).map(([id, t]) => ({ ...t, path: `tieng/ai/${id}.mp3` })),
+    ];
+    const trenDia = ["nhac", "moi-truong", "tieng"].flatMap((d) =>
+      fs
+        .readdirSync(path.join(DIST, "packs", d), { recursive: true, withFileTypes: true })
+        .filter((e) => e.isFile())
+        .map((e) => path.relative(path.join(DIST, "packs"), path.join(e.parentPath, e.name))),
+    );
+    const coMa = new Set([...dai, ...ngan].map((t) => t.path));
+    const thua = trenDia.filter((f) => !coMa.has(f));
+    check(thua.length === 0, `mọi tệp trên đĩa đều có mã (${trenDia.length} tệp, thiếu: ${thua})`);
+    const tepHong = [];
+    for (const [nhom, xong] of [
+      [
+        dai,
+        (t) =>
+          // độ dài đọc từ đầu tệp MP3 nên tệp cụt vẫn báo đủ: phải tua tới gần cuối và chạy tiếp được ở đó
+          `(() => {
+            const e = window.__els.find((x) => window.__blob[x.src] === ${JSON.stringify(t.path)} && !x.paused && x.currentTime > 0.05);
+            if (!e || Math.abs(e.duration - ${t.dur}) > 0.5) return false;
+            if (e.currentTime > ${t.dur} - 1.95) return true;
+            if (!e.seeking && e.__tua !== e.src) { e.__tua = e.src; e.currentTime = ${t.dur} - 2; }
+            return false;
+          })()`,
+      ],
+      [
+        ngan,
+        (t) =>
+          `(() => { const g = window.__giaiMa[${JSON.stringify(t.path)}]; return !!g && g.giay > 0.005 && g.dinh > 0.05; })()`,
+      ],
+    ]) {
+      for (const t of nhom) {
+        const bam = await evalJs(
+          `(() => { const b = [...document.querySelectorAll('#nghe-thu button')].find((x) => x.textContent.startsWith(${JSON.stringify(`${t.ma} `)})); b?.click(); return !!b; })()`,
+        );
+        if (!bam || !(await waitUntilTrue(() => evalJs(xong(t)), 8000, 30)))
+          tepHong.push(`${t.ma} ${t.path}${bam ? "" : " (không có nút)"}`);
+      }
+      check(
+        tepHong.length === 0,
+        `${nhom.length} tệp ${nhom === dai ? "nhạc, môi trường phát được tới cuối, đúng độ dài" : "tiếng giải mã được, không im lặng"} (hỏng: ${tepHong.splice(0).join(", ") || "không"})`,
       );
     }
     check(pageErrors === 0, `không có lỗi JS trên trang (${pageErrors})`);
