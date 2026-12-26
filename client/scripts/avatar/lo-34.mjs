@@ -112,7 +112,7 @@ export const TOC_LO_34 = {
   // đầu rồng màu dây, sừng và râu vàng, răng trắng
   154: { ten: "long thủ kế", lien_khoi: true, bop_xa: 0.86, cho: "nam", dai: 1.6, rong: 1.0, mai: "vuot", mai_ben: 1.0, ...kieu(DAU_RONG, -0.72, DAU_RONG_SAU) }, // prettier-ignore
   // đèn lồng màu dây, nan và đai vàng
-  155: { ten: "đăng lung kế", lien_khoi: true, bop_xa: 0.86, cho: "nu", dai: 2.4, rong: 1.0, mai: "ngoi", mai_ben: 1.4, ...kieu(DEN_LONG, -0.72) }, // prettier-ignore
+  155: { ten: "đăng lung kế", lien_khoi: true, cho: "nu", dai: 2.4, rong: 1.0, mai: "ngoi", mai_ben: 1.4, ...kieu(DEN_LONG, -0.72) }, // prettier-ignore
   // đầu hổ vàng vằn sẫm, tai màu dây, mõm trắng
   156: { ten: "hổ thủ kế", lien_khoi: true, bop_xa: 0.86, cho: "nam", dai: 1.5, rong: 1.0, mai: "thua", mai_ben: 1.0, ...kieu(DAU_HO, -0.72, DAU_HO_SAU) }, // prettier-ignore
 };
@@ -381,7 +381,7 @@ export const KIEM_LO_34 = {
       return be < 1 ? [SUB, 0] : [MAIN, s < -1 ? 0 : s > 1.2 ? 2 : 1];
     },
   },
-  // nỏ: báng gỗ, cánh nỏ màu phụ cong về phía tay, dây trắng, mũi tên thép ló ra
+  // nỏ: báng gỗ, cánh nỏ màu phụ cong về phía tay, dây trắng, mũi tên thép ló dài phía trước
   142: {
     ten: "Liên châu nỗ",
     id: "ws_no",
@@ -390,23 +390,24 @@ export const KIEM_LO_34 = {
       const D = dai - 1;
       if (t < 0 || t > D) return null;
       const a = Math.abs(s);
-      const canh = D * 0.8 - s * s * 0.11;
-      if (a < 6 && Math.abs(t - canh) < 1.1) return [SUB, s < 0 ? 0 : 1];
-      if (t > D * 0.8) return a < (D - t) * 0.9 + 0.5 ? [WHITE, 0] : null;
-      if (a < 5.4 && Math.abs(t - D * 0.8 + 4.4) < 0.6) return [WHITE, 1];
+      // cánh ở gần giữa thân để đâm / bổ sát mép ô vẫn còn thấy nỏ
+      const c = D * 0.52;
+      if (a < 6 && Math.abs(t - c + s * s * 0.1) < 1.1) return [SUB, s < 0 ? 0 : 1];
+      if (t > c) return a < Math.min(1.2, (D - t) * 0.6 + 0.4) ? [WHITE, s < 0 ? 0 : 1] : null;
+      if (a < 5.4 && Math.abs(t - c + 4) < 0.6) return [WHITE, 1];
       return a < 1.5 ? [MAIN, s < 0 ? 0 : 2] : null;
     },
   },
-  // rìu đá: cán gỗ, phiến đá mài một bên lưỡi, dây màu phụ quấn chỗ nối
+  // rìu đá: cán gỗ ló qua đầu rìu, phiến đá mài một bên lưỡi, dây màu phụ quấn chỗ nối
   143: {
     ten: "Thạch phủ",
     id: "ws_riu_da",
     ...DO,
     hinh({ t, s, dai }) {
-      const u = t / dai;
-      if (t < 0 || u > 1) return null;
+      if (t < 0 || t > dai) return null;
       const a = Math.abs(s);
-      const g = t - dai * 0.72;
+      // đầu rìu ở giữa thân để đâm / bổ sát mép ô vẫn còn thấy phiến đá
+      const g = t - dai * 0.5;
       if (a < 1.8 && Math.abs(g) < 2.6) return [SUB, Math.round(t + s) & 1 ? 0 : 2];
       if (s > -3.4 && s < 5.8 && Math.abs(g) < 1.9 + (s + 3.4) * 0.22)
         return [WHITE, s > 4 ? 0 : g < -0.6 ? 1 : 2];
