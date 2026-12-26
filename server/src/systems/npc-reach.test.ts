@@ -58,7 +58,7 @@ describe("Mọi NPC đều tới được từ tâm trấn (bản đồ thật)"
 });
 
 describe("ĐỘT BIẾN: khoanh NPC bằng đá => không tới được (test có răng, không quá chặt)", () => {
-  // duoc_su (药师) ở Lạc Hà: xa tâm trấn đủ để vòng đá cách 3 ô khoanh kín mà không đè lên nguồn loang (tâm trấn).
+  // duoc_su (Dược sư) ở Lạc Hà: xa tâm trấn đủ để vòng đá cách 3 ô khoanh kín mà không đè lên nguồn loang (tâm trấn).
   const npc = NPC_BY_ID["duoc_su"]!;
   const tx = Math.floor(npc.x / TILE);
   const ty = Math.floor(npc.y / TILE);
