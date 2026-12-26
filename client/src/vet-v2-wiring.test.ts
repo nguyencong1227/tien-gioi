@@ -23,7 +23,7 @@ describe("canh nối mã: vệt gói v2 ở WorldScene.ts", () => {
     expect(scene).toContain("private vetStore?: VetPlainStore;");
   });
 
-  it("kho tờ mới chỉ dựng khi `?avatar8=1` bật VÀ ngoại hình theo lớp + kho vệt cũ có (mặc định không tải gì thêm); huỷ cảnh bỏ kho", () => {
+  it("kho tờ mới chỉ dựng khi tám hướng bật (mặc định BẬT, `?avatar8=0` tắt) VÀ ngoại hình theo lớp + kho vệt cũ có (tắt cờ thì không tải gì thêm); huỷ cảnh bỏ kho", () => {
     const make = body("this.vetStore = new VetPlainStore({", "});");
     expect(make).toContain("baseUrl: VET_V2_BASE_URL");
     expect(make).toContain("size: AVATAR_ART_L0.size");

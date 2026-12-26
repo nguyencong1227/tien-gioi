@@ -66,6 +66,26 @@ describe("gói nhân vật phiên bản 2 trong game", () => {
     });
   });
 
+  it("ĐỦ LỚP (điều kiện của `AVATAR8_DEFAULT`, mục 108 điểm 4): MỌI tờ của gói bản 1 đang chạy đều có món đó trong bảng kê v2 (bảng kê chỉ khai món đủ MỌI nhóm tờ)", () => {
+    // Món thêm vào gói bản 1 mà gói v2 chưa có thì CẢ ngoại hình mặc món đó tụt về bốn hướng (`eligibleForV2`): sau khi tám hướng bật mặc định, người chơi thấy hình đổi.
+    // Đỏ ở đây = chạy `node client/scripts/avatar/goi-v2-du.mjs client/public/assets/avatar-v2/40x52` để sinh thêm tờ v2 (và khai vào bảng kê) rồi mới thêm món vào bản 1.
+    const thieu: string[] = [];
+    for (const f of (D.dsGame() as string[]).filter((t) => t.endsWith(".png"))) {
+      const m =
+        /^(body|boots|outfit|cloak|accessory|hair|face|hat|weapon)(?:-(.+?))?(?:-(nam|nu|front|back))?\.png$/.exec(
+          f,
+        );
+      if (!m) {
+        thieu.push(`${f} (tên lạ)`);
+        continue;
+      }
+      const ma = m[1] === "body" ? (m[3] ?? m[2]) : m[2]; // `body-nam.png`: giới nằm ở nhóm 2 hay 3 tuỳ cách khớp
+      if (!ma || !ke.mon[m[1]!]?.includes(ma)) thieu.push(f);
+    }
+    expect(thieu).toEqual([]);
+    expect(D.GOI_GAME.endsWith(path.join("assets", "avatar", "40x52"))).toBe(true);
+  });
+
   it("nhóm tờ đang đưa dở có tệp nhưng KHÔNG khai trong bảng kê (client chưa được dùng); hết dở thì mọi tệp có nhóm đều đã khai", () => {
     const cho = D.DANG_CHO as { nhom: string; lo: number } | null;
     const chuaKhai = new Set(

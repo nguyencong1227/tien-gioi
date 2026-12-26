@@ -194,10 +194,10 @@ export const dong = (cham, S, hang, B, x, y, d) =>
   );
 /** Điểm (x, y) bán kính `r` có đè lên mặt không. */
 export const chamMat = (S, J, x, y, r) => Math.hypot(x - J.headAnchor.x, y - J.headAnchor.y) < S.headR * 0.6 + r; // prettier-ignore
-/** Góc trái của món bay cạnh đầu ở phía `s`: sát mép thì dịch vào, chạm mặt thì sang bên kia. */
+/** Góc trái của món bay cạnh đầu ở phía `s`: sát mép thì dịch vào, chạm mặt thì sang bên kia. Mép chỉ chừa một điểm: chừa hai thì đầu nhún khi đi làm món rộng nhảy qua nhảy lại. */
 export const canhDau = (S, J, k, s, w) => {
   const hx = J.headAnchor.x;
-  const X = (t) => Math.max(2, Math.min(S.W - w - 2, hx + t * 14.5 * k - w / 2));
+  const X = (t) => Math.max(1, Math.min(S.W - w - 1, hx + t * 14.5 * k - w / 2));
   return Math.abs(X(s) + w / 2 - hx) < S.headR * 0.6 + w / 2 ? X(-s) : X(s);
 };
 /** Phụ kiện 51-54: `ve(c)` như `PHU_KIEN_4`. */

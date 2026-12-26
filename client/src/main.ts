@@ -65,7 +65,7 @@ import { joinWithRedirect, isClientOutdatedError } from "./connection";
 import { clearPendingGender, readPendingGender } from "./gender-pick";
 import { clearPendingLook, readPendingLook } from "./look-pick";
 import { clearToken, getToken } from "./auth";
-import { initAuthUi, switchAuthView } from "./auth-ui";
+import { initAuthUi, loadGenderPreviews, switchAuthView } from "./auth-ui";
 import { setupPwa, canReloadSafely, isNativeApp, type PwaGameState } from "./pwa";
 import { setupNativeApp, getOutdatedUiConfig, getAppUpdateUrl } from "./native-app";
 import { HeartbeatController } from "./heartbeat";
@@ -449,8 +449,8 @@ initAuthUi({
   },
 });
 
-// Màn đăng nhập đã dựng xong: tải sẵn Phaser + cảnh thế giới lúc rảnh để bấm Vào không phải chờ (#1097)
-prefetchGameModulesWhenIdle();
+// Màn đăng nhập đã dựng xong: tải sẵn Phaser + cảnh thế giới lúc rảnh để bấm Vào không phải chờ (#1097); ảnh xem trước Nam / Nữ chỉ tải sau đó (#3165)
+prefetchGameModulesWhenIdle(loadGenderPreviews);
 // Chunk các bảng UI nạp lười (`ui-panels-*.js`, #1702 P2): tải sẵn lúc rảnh để lần mở đầu của bảng không phải chờ
 prefetchUiPanelsWhenIdle();
 

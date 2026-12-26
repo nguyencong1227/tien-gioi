@@ -38,7 +38,7 @@ describe("canh nối mã: hướng tám phía của hình ghép ở WorldScene.t
     expect(fn).toContain("playerAnimKey(prefix, state, dir)");
     expect(fn.match(/\bav\.dir\b(?!8)/g)?.length).toBe(3); // `avatar.frame`, `syncFrameShift` và `syncFxTrail`; `av.dir8` là hướng lưu, không tính
   });
-  it("gói tám hướng chỉ bật bằng cờ `?avatar8=1` (mặc định tắt): cảnh truyền `v2` cho `AvatarSystem` theo `avatar8On()`", () => {
+  it("gói tám hướng theo cờ `avatar8On()` (mặc định BẬT, `?avatar8=0` tắt): cảnh truyền `v2` cho `AvatarSystem` theo `avatar8On()`", () => {
     expect(scene).toContain(
       'import { avatar8On, avatarLayersOn } from "../gfx/avatar/avatar-flag";',
     );
