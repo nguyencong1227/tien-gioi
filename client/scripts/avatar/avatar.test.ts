@@ -53,6 +53,11 @@ import { HAI, HAI_MAU, haiLayer, MA_HAI } from "./hai.mjs";
 import { MA_MU, MU, MU_MAU, muTile } from "./mu.mjs";
 import { CHOANG_SHOP, KIEM_SHOP, MA_SHOP, OUTFITS_SHOP, SHOP, SHOP_MAU } from "./shop.mjs";
 import { MA_PHU_KIEN, PHU_KIEN, PHU_KIEN_MAU, phuKienLayer } from "./phu-kien.mjs";
+import { PHU_KIEN_2 } from "./phu-kien-2.mjs";
+import { PHU_KIEN_3 } from "./phu-kien-3.mjs";
+import { PHU_KIEN_4 } from "./lo-4.mjs";
+import { PHU_KIEN_5 } from "./lo-5.mjs";
+import { PHU_KIEN_6 } from "./lo-6.mjs";
 import {
   composeGlow,
   GL,
@@ -1383,14 +1388,43 @@ describe("phụ kiện (ô `accessory`, L3, #2001)", () => {
   };
   const mau = (o: D[], dai: number[]) => o.filter((p) => dai.includes(p[2]));
 
-  it("sáu món theo đề xuất ngoại trang, mỗi món một cặp màu; mã trong `shared` (khi có) phải có hình", () => {
+  it("sáu món cơ bản theo đề xuất ngoại trang, mỗi món một cặp màu; mã lô 2-6 khớp bảng hình; mọi phụ kiện trong `shared` phải có hình", () => {
     expect(MA_PHU_KIEN).toEqual(["1", "2", "3", "4", "5", "6"]);
     expect(Object.keys(PHU_KIEN_MAU)).toEqual(MA_PHU_KIEN);
     const tl = fs.readFileSync(repo("docs/NGOAI_TRANG_DE_XUAT.md"), "utf-8");
     for (const m of MA_PHU_KIEN)
       expect(tl).toContain(`| \`${PHU_KIEN[m].id}\` | ${PHU_KIEN[m].ten} |`);
-    for (const c of COSMETICS.filter((x) => x.slot === "accessory"))
-      expect(PHU_KIEN[c.code]?.id, c.id).toBe(c.id);
+    // Phụ kiện lô 2-6 (#2999) nối `COSMETICS`: id phải khớp `id` của bảng hình `PHU_KIEN_2..6` (canh lỗi đặt tên).
+    const phuKienArt = {
+      7: PHU_KIEN_2,
+      8: PHU_KIEN_2,
+      9: PHU_KIEN_2,
+      10: PHU_KIEN_2,
+      11: PHU_KIEN_3,
+      12: PHU_KIEN_3,
+      13: PHU_KIEN_3,
+      14: PHU_KIEN_3,
+      15: PHU_KIEN_4,
+      16: PHU_KIEN_4,
+      17: PHU_KIEN_4,
+      18: PHU_KIEN_4,
+      19: PHU_KIEN_5,
+      20: PHU_KIEN_5,
+      21: PHU_KIEN_5,
+      22: PHU_KIEN_5,
+      23: PHU_KIEN_6,
+      24: PHU_KIEN_6,
+      25: PHU_KIEN_6,
+      26: PHU_KIEN_6,
+    };
+    for (const c of COSMETICS.filter((x) => x.slot === "accessory")) {
+      if (c.code <= 6) expect(PHU_KIEN[c.code]?.id, c.id).toBe(c.id);
+      else {
+        const art = phuKienArt[c.code];
+        expect(art, `${c.id} mã phụ kiện ${c.code} không có trong bảng hình`).toBeDefined();
+        expect(art![c.code].id, c.id).toBe(c.id);
+      }
+    }
   });
 
   it("nằm ngay dưới `hairFront` ở cả ba hướng, chỉ có khi đeo, nhuộm bằng bảng riêng; `anchors.json` khai `accessory` ngay trước `hairFront`", () => {
