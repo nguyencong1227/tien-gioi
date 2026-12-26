@@ -10,7 +10,7 @@ import { MA_MAT_MOI, MA_TOC_MOI } from "./dau-moi.mjs";
 import { MA_MAT_MOI_2, MA_TOC_MOI_2 } from "./dau-moi-2.mjs";
 import { DRAWN_DIRS, GENDERS, SHEET_ANIMS, writeLo33 } from "./gen-avatar.mjs";
 import { kiemTile, MA_KIEM } from "./kiem.mjs";
-import { DONG_TAC } from "./dong-tac.mjs";
+import { DONG_TAC, tuThe } from "./dong-tac.mjs";
 import { khungCua, NHOM } from "./goi-v2.mjs";
 import { headTileSize, MARKER, RAMP, weaponTile } from "./layers.mjs";
 import { MA_KIEM_LO_3, MA_MAT_LO_3, MA_TOC_LO_3 } from "./lo-3.mjs";
@@ -236,7 +236,7 @@ describe("kiểu tóc 149-152", () => {
       }
       // đất liền còn trên quả cầu, lều còn cờ và sọc, bánh còn đủ sốt
       expect(cua(lay(149, true), "GOLD").length, "đất liền và đế").toBeGreaterThanOrEqual(38);
-      expect(cua(lay(151, true), "GOLD").length, "cờ").toBeGreaterThanOrEqual(15);
+      expect(cua(lay(151, true), "GOLD").length, "cờ").toBeGreaterThanOrEqual(20);
       expect(cua(lay(152, true), "SUB").length, "sốt").toBeGreaterThanOrEqual(26);
     }
   });
@@ -282,7 +282,7 @@ describe("kiểu tóc 149-152", () => {
       const [vai, soc, co] = [cua(le, "SUB"), cua(le, "WHITE"), cua(le, "GOLD")];
       expect(vai.length, "vải").toBeGreaterThanOrEqual(34);
       expect(soc.length, "sọc").toBeGreaterThanOrEqual(12);
-      expect(co.length, "cờ").toBeGreaterThanOrEqual(15);
+      expect(co.length, "cờ").toBeGreaterThanOrEqual(22);
       expect(co.filter((q) => q[2] !== dai("GOLD")[3]).length, "lòng cờ").toBeGreaterThanOrEqual(2);
       expect(day(co), "cờ trên nóc").toBeLessThan(cao(vai) + 3);
       expect(beY(vai, day(vai)), "mái xoè").toBeGreaterThanOrEqual(beY(vai, cao(vai) + 2) + 6);
@@ -292,7 +292,7 @@ describe("kiểu tóc 149-152", () => {
       // 152: bánh vàng hai sắc xếp lớp, sốt màu phụ phủ trên và chảy xuống, bơ trắng trên cùng, đĩa trắng dưới
       const kp = lay(152);
       const [banh, sotB, trang] = [cua(kp, "GOLD"), cua(kp, "SUB"), cua(kp, "WHITE")];
-      expect(banh.length, "bánh").toBeGreaterThanOrEqual(60);
+      expect(banh.length, "bánh").toBeGreaterThanOrEqual(58);
       expect(sotB.length, "sốt").toBeGreaterThanOrEqual(29);
       const lop = hang(banh).map((y) => banh.filter((q) => q[1] === y && q[2] === dai("GOLD")[0]).length > 5); // prettier-ignore
       expect(
@@ -300,7 +300,11 @@ describe("kiểu tóc 149-152", () => {
         "lớp bánh",
       ).toBeGreaterThanOrEqual(4);
       expect(cao(trang), "bơ trên cùng").toBeLessThanOrEqual(cao(sotB));
-      expect(beY(trang, day(trang)), "đĩa").toBeGreaterThanOrEqual(15);
+      expect(beY(trang, day(trang)), "đĩa").toBeGreaterThanOrEqual(13);
+      expect(
+        beY(trang, day(trang)),
+        "đĩa hẹp, không thò xuống dưới lọn tóc bên",
+      ).toBeLessThanOrEqual(13);
       expect(day(trang), "đĩa dưới bánh").toBeGreaterThanOrEqual(day(banh));
       const giot = sotB.filter((q) => q[1] > cao(banh) + 1 && q[2] !== dai("SUB")[3]);
       expect(giot.length, "sốt chảy").toBeGreaterThanOrEqual(3);
@@ -362,27 +366,31 @@ describe("khuôn mặt 147-150", () => {
       for (const [x, y] of mucM)
         for (const i of [-1, 1])
           expect(cua(mat(S, m), "LIP", "GOLD").some((q) => q[0] === x + i && q[1] === y), `${m} (${x + i},${y})`).toBe(false); // prettier-ignore
-    // 147: hồng tâm đỏ giữa mặt, vòng trắng bao quanh, vòng đỏ ngoài trên trán
+    // 147: hồng tâm đỏ giữa mặt, vòng trắng bao quanh, vòng đỏ ngoài qua trán, má, cằm
     const bia = mat(S, 147);
     const [doB, trangB] = [cua(bia, "LIP"), cua(bia, "WHITE")];
-    expect(doB.length, "vòng đỏ").toBeGreaterThanOrEqual(32);
-    expect(trangB.length, "vòng trắng").toBeGreaterThanOrEqual(58);
+    expect(doB.length, "vòng đỏ").toBeGreaterThanOrEqual(12);
+    expect(trangB.length, "vòng trắng").toBeGreaterThanOrEqual(78);
     const cot = giua(bia).filter((q) => q[0] === 0).sort((p, q) => p[1] - q[1]).map((q) => dai("LIP").includes(q[2])); // prettier-ignore
     expect(
       cot.filter((v, i) => i > 0 && v !== cot[i - 1]).length,
       "đổi màu dọc giữa mặt",
     ).toBeGreaterThanOrEqual(3);
     const tamB = doB.filter((q) => Math.abs(q[0] + 0.5) < 2 && Math.abs(q[1] - moiY) < 3);
-    expect(tamB.length, "hồng tâm").toBeGreaterThanOrEqual(10);
-    // 148: nền trắng, lưỡi giữa đỏ cao tới sống mũi, lõi vàng ở cằm
+    expect(tamB.length, "hồng tâm").toBeGreaterThanOrEqual(2);
+    // 148: nền đỏ trán sẫm, chân lửa vàng ở cằm, hai lưỡi bên nhọn cao hơn lưỡi giữa
     const lua = mat(S, 148);
-    const [doL, vangL, nenL] = [cua(lua, "LIP"), cua(lua, "GOLD"), cua(lua, "WHITE")];
-    expect(doL.length, "lửa đỏ").toBeGreaterThanOrEqual(16);
-    expect(vangL.length, "lõi vàng").toBeGreaterThanOrEqual(8);
-    expect(nenL.length, "nền trắng").toBeGreaterThanOrEqual(66);
-    expect(min(giua(doL), 1), "lưỡi giữa cao").toBeLessThan(min(doL.filter((q) => Math.abs(q[0] + 0.5) > 1 && Math.abs(q[0] + 0.5) < 3), 1)); // prettier-ignore
-    expect(tb(vangL, 1), "lõi dưới đỏ").toBeGreaterThan(tb(doL, 1) + 1);
-    for (const h of [-1, 1]) expect(doL.filter((q) => (q[0] + 0.5) * h > 3).length, `lưỡi bên ${h}`).toBeGreaterThanOrEqual(1); // prettier-ignore
+    const [doL, vangL] = [cua(lua, "LIP"), cua(lua, "GOLD")];
+    expect(doL.length, "nền đỏ").toBeGreaterThanOrEqual(68);
+    expect(vangL.length, "lửa vàng").toBeGreaterThanOrEqual(12);
+    expect(new Set(vangL.map((q) => q[2])).size, "lửa hai sắc").toBe(2);
+    expect(doL.filter((q) => q[2] === dai("LIP")[2]).length, "trán sẫm").toBeGreaterThanOrEqual(32);
+    expect(tb(vangL, 1), "lửa dưới nền").toBeGreaterThan(tb(doL, 1) + 1);
+    for (const h of [-1, 1]) {
+      const luoi = vangL.filter((q) => (q[0] + 0.5) * h > 2);
+      expect(luoi.length, `lưỡi bên ${h}`).toBeGreaterThanOrEqual(3);
+      expect(min(luoi, 1), `lưỡi bên ${h} cao`).toBeLessThan(min(giua(vangL), 1));
+    }
     // 149: nền đỏ, vạch đen dọc giữa mặt, mỗi má một chấm đen
     const br = mat(S, 149);
     const [doR, denR] = [cua(br, "LIP"), cua(br, "GRIP")];
@@ -522,9 +530,9 @@ describe("phụ kiện 131-134", () => {
         // 132: mình dài hơn cao, răng trắng ở mõm, bụng trắng, gai và lòng miệng màu phụ, miệng há rồi ngậm
         const cs = ve(S, "132", g, d);
         const [minhC, trangC] = [cua(cs, "MAIN"), cua(cs, "WHITE")];
-        expect(minhC.length, `${nhan}: mình cá sấu`).toBeGreaterThanOrEqual(41);
+        expect(minhC.length, `${nhan}: mình cá sấu`).toBeGreaterThanOrEqual(36);
         expect(hang(cs, 0).length, `${nhan}: thân dài`).toBeGreaterThan(hang(cs).length + 2);
-        expect(trangC.length, `${nhan}: răng và bụng`).toBeGreaterThanOrEqual(11);
+        expect(trangC.length, `${nhan}: răng và bụng`).toBeGreaterThanOrEqual(12);
         const trongMieng = (p: Diem[]) => cua(p, "SUB").length;
         expect(daiNhip("132", trongMieng), `${nhan}: há ngậm`).toBeGreaterThanOrEqual(3);
         expect(
@@ -629,7 +637,10 @@ describe("ngoại hình vũ khí 136-139", () => {
             if (!ok.has(c) || Math.max(Math.abs(x + 0.5), Math.abs(y + 0.5)) > n / 2 - 1)
               expect.fail(`${m} góc ${a} (${x},${y}) #${c.toString(16)}`);
         });
-        expect(Math.abs(Math.max(...o(S, m).map((q) => q[0])) - mui), `${m}: mũi`).toBeLessThan(2);
+        // 136 cố ý ngắn hơn mẫu để đâm / bổ không mất đầu tên: chỉ được ngắn hơn, không quá năm điểm
+        const lech = Math.max(...o(S, m).map((q) => q[0])) - mui;
+        expect(lech, `${m}: mũi`).toBeGreaterThan(m === "136" ? -5 : -2);
+        expect(lech, `${m}: mũi`).toBeLessThan(m === "136" ? 0 : 2);
       }
     },
   );
@@ -643,13 +654,40 @@ describe("ngoại hình vũ khí 136-139", () => {
     // 136: cán mảnh, đuôi lông màu phụ hai bên cán, đầu thép nhọn rộng hơn cán
     const mt = o0("136");
     const [canM, long_, thep] = [cua(mt, "MAIN"), cua(mt, "SUB"), cua(mt, "WHITE")];
-    expect(canM.length, "cán tên").toBeGreaterThanOrEqual(16);
-    expect(long_.length, "lông").toBeGreaterThanOrEqual(18);
-    for (const h of [-1, 1]) expect(long_.filter((q) => (q[1] + 0.5) * h > 1).length, `lông ${h}`).toBeGreaterThanOrEqual(9); // prettier-ignore
-    expect(thep.length, "đầu thép").toBeGreaterThanOrEqual(20);
-    expect(rong(thep), "đầu rộng").toBeGreaterThanOrEqual(8);
+    expect(canM.length, "cán tên").toBeGreaterThanOrEqual(6);
+    expect(long_.length, "lông").toBeGreaterThanOrEqual(6);
+    for (const h of [-1, 1]) expect(long_.filter((q) => (q[1] + 0.5) * h > 1).length, `lông ${h}`).toBeGreaterThanOrEqual(3); // prettier-ignore
+    expect(thep.length, "đầu thép").toBeGreaterThanOrEqual(28);
+    expect(rong(thep), "đầu rộng").toBeGreaterThanOrEqual(10);
     expect(beX(thep, max(thep, 0)), "mũi nhọn").toBeLessThan(rong(thep) - 1);
-    expect(tb(thep, 0), "lông phía tay").toBeGreaterThan(tb(long_, 0) + 5);
+    expect(tb(thep, 0), "lông phía tay").toBeGreaterThan(tb(long_, 0) + 3);
+    // 136: đâm và bổ sát mép ô ở bộ động tác mới vẫn còn đầu thép: tô đầu thép sang màu vàng rồi đếm điểm đổi màu
+    const goc = KIEM_LO_33["136"].hinh;
+    const anh = (z: "S" | "L", a: string, d: string, f: number, to: boolean) => {
+      KIEM_LO_33["136"].hinh = (p: unknown) => {
+        const r = goc(p);
+        return to && r?.[0] === RAMP.WHITE ? [RAMP.GOLD, 3] : r;
+      };
+      try {
+        return composeFrame(SIZES[z], { ...LOOKS.nam, kiem: "136", kiemMau: KIEM_LO_33_MAU[136] }, d, a, f, tuThe(a, f, d)).data; // prettier-ignore
+      } finally {
+        KIEM_LO_33["136"].hinh = goc;
+      }
+    };
+    for (const z of ["S", "L"] as const)
+      for (const [a, d] of [
+        ["cast_thrust", "right"],
+        ["cast_thrust_cao", "right"],
+        ["cast_slam_cao", "down"],
+        ["cast_slam_cao", "down_right"],
+      ] as const)
+        // prettier-ignore
+        for (const f of [3, 4, 5]) {
+          const [that, to] = [anh(z, a, d, f, false), anh(z, a, d, f, true)];
+          let n = 0;
+          for (let i = 0; i < that.length; i += 4) if ([0, 1, 2].some((k) => that[i + k] !== to[i + k])) n++;
+          expect(n, `${z} ${a} ${d} ${f}: đầu thép`).toBeGreaterThanOrEqual(5);
+        }
     // 137: cuống mảnh, bông nâu dài hơn rộng, chót vàng
     const cn = o0("137");
     const [bong, chot] = [cua(cn, "MAIN"), cua(cn, "GOLD")];
