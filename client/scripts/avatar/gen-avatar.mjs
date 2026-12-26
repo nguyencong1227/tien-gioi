@@ -33,6 +33,7 @@
 // - `--lo-29` (mặc định `docs/art/ngoai-hinh/lo-29`): kiểu tóc 133-136 + mặt 131-134 + phụ kiện 115-118 + ngoại hình vũ khí 120-123 (`lo-29.mjs`, #2830), CHỜ DUYỆT, chưa vào gói game.
 // - `--lo-30` (mặc định `docs/art/ngoai-hinh/lo-30`): kiểu tóc 137-140 + mặt 135-138 + phụ kiện 119-122 + ngoại hình vũ khí 124-127 (`lo-30.mjs`, #2830), CHỜ DUYỆT, chưa vào gói game.
 // - `--lo-31` (mặc định `docs/art/ngoai-hinh/lo-31`): kiểu tóc 141-144 + mặt 139-142 + phụ kiện 123-126 + ngoại hình vũ khí 128-131 (`lo-31.mjs`, #2830), CHỜ DUYỆT, chưa vào gói game.
+// - `--lo-32` (mặc định `docs/art/ngoai-hinh/lo-32`): kiểu tóc 145-148 + mặt 143-146 + phụ kiện 127-130 + ngoại hình vũ khí 132-135 (`lo-32.mjs`, #2830), CHỜ DUYỆT, chưa vào gói game.
 // - `--trang-phuc-2` (mặc định `docs/art/ngoai-hinh/trang-phuc-2`): y phục 13-18 + mũ 5-8 + áo choàng 5-6 + hài 10-11 (`trang-phuc-2.mjs`, #2831), đã vào gói game trừ hài.
 // - `--trang-phuc-3` (mặc định `docs/art/ngoai-hinh/trang-phuc-3`): y phục 19-24 + mũ 9-12 + áo choàng 7-8 + hài 12-13 (`trang-phuc-3.mjs`, #2831), đã vào gói game trừ hài.
 // - `--trang-phuc-4` (mặc định `docs/art/ngoai-hinh/trang-phuc-4`): y phục 25-30 + mũ 13-16 + áo choàng 9-10 + hài 14-15 (`trang-phuc-4.mjs`, #2831), đã vào gói game trừ hài.
@@ -121,6 +122,7 @@ import { MA_KIEM_LO_28, MA_MAT_LO_28, MA_PHU_KIEN_28, MA_TOC_LO_28 } from "./lo-
 import { MA_KIEM_LO_29, MA_MAT_LO_29, MA_PHU_KIEN_29, MA_TOC_LO_29 } from "./lo-29.mjs";
 import { MA_KIEM_LO_30, MA_MAT_LO_30, MA_PHU_KIEN_30, MA_TOC_LO_30 } from "./lo-30.mjs";
 import { MA_KIEM_LO_31, MA_MAT_LO_31, MA_PHU_KIEN_31, MA_TOC_LO_31 } from "./lo-31.mjs";
+import { MA_KIEM_LO_32, MA_MAT_LO_32, MA_PHU_KIEN_32, MA_TOC_LO_32 } from "./lo-32.mjs";
 import { MA_KIEM_LO_10, MA_MAT_LO_10, MA_PHU_KIEN_10, MA_TOC_LO_10 } from "./lo-10.mjs";
 import { MA_KIEM_LO_9, MA_MAT_LO_9, MA_PHU_KIEN_9, MA_TOC_LO_9 } from "./lo-9.mjs";
 import { COT_MAT, MA_MAT, matTile } from "./mat.mjs";
@@ -805,6 +807,22 @@ export function writeLo31(dir) {
           bodySheet(S, g, "accessory", { ...LOOKS[g], phuKien: m }).toPNG(),
         );
     for (const m of MA_KIEM_LO_31) write(path.join(d, `weapon-${m}.png`), kiemSheet(S, m).toPNG());
+  }
+}
+
+/** Lô ngoại hình ba mươi hai (#2830, `lo-32.mjs`): kiểu tóc 145-148, mặt 143-146, phụ kiện 127-130, ngoại hình vũ khí 132-135; thư mục RIÊNG `lo-32/<cỡ>/`, CHƯA vào gói game. */
+export function writeLo32(dir) {
+  for (const S of Object.values(SIZES)) {
+    const d = path.join(dir, S.id);
+    for (const m of MA_TOC_LO_32) ghiToc(d, S, m);
+    for (const m of MA_MAT_LO_32) ghiMat(d, S, m);
+    for (const g of GENDERS)
+      for (const m of MA_PHU_KIEN_32)
+        write(
+          path.join(d, `accessory-${m}-${g}.png`),
+          bodySheet(S, g, "accessory", { ...LOOKS[g], phuKien: m }).toPNG(),
+        );
+    for (const m of MA_KIEM_LO_32) write(path.join(d, `weapon-${m}.png`), kiemSheet(S, m).toPNG());
   }
 }
 /** Y phục 9-12, hài 7-9 (`do-khoi-dau.mjs`): cùng dạng tờ với y phục / hài đang có; thư mục RIÊNG `khoi-dau/<cỡ>/`, đã chép y phục vào gói game (#2845); hài chờ duyệt (HAI-07..09). */
@@ -1558,6 +1576,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   writeLo29(arg("--lo-29", "docs/art/ngoai-hinh/lo-29"));
   writeLo30(arg("--lo-30", "docs/art/ngoai-hinh/lo-30"));
   writeLo31(arg("--lo-31", "docs/art/ngoai-hinh/lo-31"));
+  writeLo32(arg("--lo-32", "docs/art/ngoai-hinh/lo-32"));
   writeKhoiDau(arg("--khoi-dau", "docs/art/ngoai-hinh/khoi-dau"));
   writeTrangPhuc2(arg("--trang-phuc-2", "docs/art/ngoai-hinh/trang-phuc-2"));
   writeTrangPhuc3(arg("--trang-phuc-3", "docs/art/ngoai-hinh/trang-phuc-3"));

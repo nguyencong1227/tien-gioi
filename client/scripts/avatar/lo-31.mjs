@@ -69,14 +69,14 @@ export const TOC_LO_31 = {
 export const MA_TOC_LO_31 = Object.keys(TOC_LO_31).map(Number);
 
 /** Phủ cả mặt từ hàng `v0` tới `v1`, chừa hai mắt. */
-const phu = (c, v0, v1, ve) => {
+export const phu = (c, v0, v1, ve) => {
   const a = Math.min(...c.giua);
   const mat = (x, v) => v >= 0 && v <= c.day && c.trong.some(([t, s]) => (x - t) * s >= 0 && (x - t) * s <= 1); // prettier-ignore
   for (let v = v0; v <= v1; v++)
     for (let x = a - 9; x <= a + 10; x++)
       if (Math.abs(x + 0.5 - c.ox) <= c.nua(v) && !mat(x, v)) ve(x, v);
 };
-const KIN = { cho: "chung", may: [null, null, null], duoi: -1, mo: 1, moi: [] };
+export const KIN = { cho: "chung", may: [null, null, null], duoi: -1, mo: 1, moi: [] };
 /** Khuôn mặt 139-142: cùng trường với `MAT_LO_3`. */
 export const MAT_LO_31 = {
   139: {
@@ -143,9 +143,9 @@ const benChan = ({ S, J, k, hong, ngang, sau }, w) => {
 /** Món vẽ quay phải: đứng bên trái người thì lật ra ngoài để vạt áo không che đầu; nhìn ngang giữ chiều đi. */
 const quayRa = ({ hong, ngang }, x, h) =>
   !ngang && x < hong.x ? h.map((r) => [...r].reverse().join("")) : h;
-const MAU_PK = { m: [MAIN, 0], n: [MAIN, 2], s: [SUB, 0], S: [SUB, 2], w: [WHITE, 0], g: [GOLD, 0], G: [GOLD, 1], k: [GRIP, 3] }; // prettier-ignore
+export const MAU_PK = { m: [MAIN, 0], n: [MAIN, 2], s: [SUB, 0], S: [SUB, 2], w: [WHITE, 0], g: [GOLD, 0], G: [GOLD, 1], k: [GRIP, 3] }; // prettier-ignore
 /** Con vật đứng sát đất bên chân, hai khung đổi theo nhịp. */
-const conBenChan = (A, B) => (c) => {
+export const conBenChan = (A, B) => (c) => {
   const h = c.phat > 0 ? B : A;
   const w = h[0].length;
   const x = benChan(c, w);
