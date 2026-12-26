@@ -26,7 +26,7 @@ const GOC = fileURLToPath(new URL("../../..", import.meta.url));
 const LE = 5;
 type Hinh = { s: Surface; x: number; y: number; z: number; ai?: string };
 
-const ve: Record<string, (K: any, p: any) => { s: Surface }> = {
+export const ve: Record<string, (K: any, p: any) => { s: Surface }> = {
   nha: (K, p) => N.nha(p.dan ? N.KIEU.uy_van_dan : K, p),
   tuong_ngang: (K, p) => N.tuongNgang(K, p.n, { thanh: p.thanh, cao: p.thanh ? 36 : 20 }),
   tuong_doc: (K, p) => N.tuongDoc(K, p.n, { thanh: p.thanh, cao: p.thanh ? 36 : 20 }),

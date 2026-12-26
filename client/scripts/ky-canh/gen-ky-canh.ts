@@ -52,6 +52,7 @@ import { VAT as VAT_THIEN_MON_HA } from "./thien-mon-ha.mjs";
 import { VAT as VAT_TRIEU_KHU } from "./trieu-khu.mjs";
 import { VAT as VAT_U_HON_DIEN } from "./u-hon-dien.mjs";
 import { VAT as VAT_UY_VAN } from "./uy-van.mjs";
+import { xepTo } from "./xep-to";
 
 export const KY_CANH_DIR = fileURLToPath(new URL("../../public/assets/ky-canh/", import.meta.url));
 
@@ -91,7 +92,6 @@ export const BAN_DO: Readonly<Record<string, BanDo>> = {
   ),
 };
 const RONG = 512;
-const KHE = 2;
 /** Trần số điểm của một tờ (1,2 MB bộ nhớ hình). */
 export const TRAN_DIEM = Math.floor((1.2 * 1024 * 1024) / 4);
 
@@ -171,34 +171,11 @@ export function sinh(map: string): {
     hinh.push({ ten, khung: [s], neo: [f.w / 2, f.h] });
   }
 
-  // xếp khít: cao trước, mỗi khung vào chỗ cao nhất còn vừa
-  const o = hinh.flatMap((h) => h.khung.map((s, i) => ({ h, i, s })));
-  o.sort((a, b) => b.s.h - a.s.h || b.s.w - a.s.w);
-  const xep = (rong: number) => {
-    const day = new Array<number>(rong).fill(KHE);
-    let cao = 0;
-    const cho = o.map(({ h, i, s }) => {
-      let x = KHE;
-      let y = Infinity;
-      for (let a = KHE; a + s.w + KHE <= rong; a++) {
-        let b = KHE;
-        for (let k = a; k < a + s.w; k++) b = Math.max(b, day[k]!);
-        if (b < y) [x, y] = [a, b];
-      }
-      for (let k = x - KHE; k < x + s.w + KHE; k++) day[k] = Math.max(day[k]!, y + s.h + KHE);
-      cao = Math.max(cao, y + s.h + KHE);
-      return { h, i, s, x, y };
-    });
-    return { rong, cao, cho };
-  };
-  // bề rộng mặc định; tờ quá trần thì thử các bề rộng khác, lấy tờ ít điểm nhất
-  let tot = xep(RONG);
-  if (tot.rong * tot.cao > TRAN_DIEM)
-    for (let r = RONG + 32; r <= 1024; r += 32) {
-      const x = xep(r);
-      if (x.rong * x.cao < tot.rong * tot.cao) tot = x;
-    }
-  const { rong, cao, cho } = tot;
+  const { rong, cao, cho } = xepTo(
+    hinh.flatMap((h) => h.khung.map((s, i) => ({ h, i, s }))),
+    RONG,
+    TRAN_DIEM,
+  );
   const rect: KyCanhData["khung"] = {};
   for (const h of hinh) rect[h.ten] = { neo: h.neo, o: [] };
   for (const { h, i, s, x, y } of cho) rect[h.ten]!.o[i] = [x, y, s.w, s.h];

@@ -188,7 +188,6 @@ export const LAC_HA: BoCuc = {
     ["hoe_xanh", 39, 53],
     ["hoe_xanh", 34, 52],
     ["dao_non", 55, 51],
-    ["dao_hoa", 53, 58],
     ["truc_ven_song", 64, 33],
     ["dao_non", 51, 38],
     ["hoe_xanh", 29, 58],

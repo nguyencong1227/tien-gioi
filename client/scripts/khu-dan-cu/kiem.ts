@@ -103,6 +103,10 @@ export function kiemBoCuc(bc: BoCuc): string[] {
     for (const [ten2, b] of khoi.slice(i + 1))
       if (ten !== "tường" && ten2 !== "tường" && giao(a, b)) loi.push(`${ten} đè ${ten2}`);
   });
+  // gốc cây, chân đồ đứng trên đất: không dưới nước, không trong nhà hay tường
+  for (const [ten, x, y] of [...bc.cay, ...bc.do])
+    if (oChan[Math.floor(y - 0.1) * w + Math.floor(x)])
+      loi.push(`${ten} ở ${x},${y} không đứng trên đất`);
   // ranh giới kín ngoài các cửa đã khai
   for (const [vx, vy, vw, vh] of bc.vung)
     for (let y = vy; y < vy + vh; y++)
