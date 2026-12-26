@@ -447,7 +447,6 @@ describe("phụ kiện 111-114", () => {
         const nhip = (m: string) => [0, 1, 2, 3, 4, 5].map((f) => ve(S, m, g, d, "walk", f));
         for (const m of MA_PHU_KIEN_28)
           expect(new Set(nhip(m).map((p) => JSON.stringify(p))).size, `${m} ${nhan}: động theo nhịp`).toBeGreaterThan(1); // prettier-ignore
-        const lung = d === "up" || d === "up_right";
         const cao = (p: Diem[]) => Math.min(...p.map((q) => q[1]));
         const khac = (m: string, r: string[]) => new Set(nhip(m).map((p) => {
           const [ax, ay] = [Math.min(...p.map((q) => q[0])), cao(p)];
