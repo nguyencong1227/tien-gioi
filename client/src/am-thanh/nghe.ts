@@ -1,12 +1,12 @@
 /** Trang nghe thử `?nghe=1` (mục 111.5): liệt kê mọi bản nhạc / tiếng kèm MÃ để người dùng nghe lại rồi báo sửa theo mã. Chunk nạp riêng, người chơi thường không tải. */
 import { ambFile, loadWorldData } from "./tieng-quai";
-import { ELEMENTS, SKILL_BY_ID } from "@tien-gioi/shared";
+import { SKILL_BY_ID } from "@tien-gioi/shared";
 import { sound } from "../audio";
 import { FIRST_CODE, loadCastLib } from "./tieng-chieu";
 import { MUSIC, SAMPLES, type AudioFile, type SampleId } from "./danh-muc";
 
-/** Tiếng tổng hợp bằng mã (không có tệp); tiếng chiêu theo hệ là AT-40 trở đi. */
-export const SYNTH: ReadonlyArray<{ code: string; label?: string; play: () => void }> = [
+/** Tiếng tổng hợp bằng mã (không có tệp); tiếng chung theo hệ (AT-40..49) chỉ là bản lùi nên không liệt kê. */
+export const SYNTH: ReadonlyArray<{ code: string; play: () => void }> = [
   { code: "AT-20", play: () => sound.slash() },
   { code: "AT-21", play: () => sound.sword() },
   { code: "AT-22", play: () => sound.hit() },
@@ -24,11 +24,6 @@ export const SYNTH: ReadonlyArray<{ code: string; label?: string; play: () => vo
   { code: "AT-34", play: () => sound.boss("armor") },
   { code: "AT-35", play: () => sound.boss("summon") },
   { code: "AT-36", play: () => sound.bolt() },
-  ...ELEMENTS.map((e, i) => ({
-    code: `AT-${40 + i}`,
-    label: `Chiêu hệ ${e.name} (bản lùi)`,
-    play: () => sound.cast({ id: "", element: e.id, shape: "cone", reqRealm: 1 }, true),
-  })),
 ];
 
 /** Tiếng riêng từng chiêu, theo thứ tự bảng `tieng-chieu.json`. */
@@ -56,6 +51,11 @@ export function openNghe(): void {
     to.append(el);
     return el;
   };
+  const button = (text: string, to: HTMLElement, fn: () => void) => {
+    const b = add("button", text, to);
+    b.style.cssText = "min-height:44px;padding:8px 12px";
+    b.addEventListener("click", fn);
+  };
   add("h2", "Nghe thử âm thanh");
   add("p", "Bấm để nghe. Báo sửa bằng mã, ví dụ: NH-02 to quá.");
   const group = (title: string, items: Array<{ code: string; label: string; play(): void }>) => {
@@ -63,9 +63,7 @@ export function openNghe(): void {
     const row = add("div", "", main);
     row.style.cssText = "display:flex;flex-wrap:wrap;gap:8px";
     for (const it of items) {
-      const b = add("button", `${it.code} ${it.label}`, row);
-      b.style.cssText = "min-height:44px;padding:8px 12px";
-      b.addEventListener("click", it.play);
+      button(`${it.code} ${it.label}`, row, it.play);
     }
   };
   const track = (t: AudioFile) => ({ ...t, play: () => sound.preview(t) });
@@ -105,19 +103,13 @@ export function openNghe(): void {
       casts.textContent = "";
       casts.style.cssText = "display:flex;flex-wrap:wrap;gap:8px";
       for (const c of castEntries(Object.keys(table))) {
-        const b = add("button", `${c.code} ${c.label}`, casts);
-        b.style.cssText = "min-height:44px;padding:8px 12px";
-        b.addEventListener("click", () => void sound.previewCast(c.def));
+        button(`${c.code} ${c.label}`, casts, () => void sound.previewCast(c.def));
       }
     },
     () => (casts.textContent = "Không tải được bảng tiếng chiêu."),
   );
-  const stop = add("button", "Dừng nhạc");
-  const close = add("button", "Đóng");
-  for (const b of [stop, close])
-    b.style.cssText = "margin:16px 8px 0 0;min-height:44px;padding:8px 12px";
-  stop.addEventListener("click", () => sound.preview(null));
-  close.addEventListener("click", () => {
+  button("Dừng nhạc", box, () => sound.preview(null));
+  button("Đóng", box, () => {
     sound.preview(null);
     box.remove();
   });

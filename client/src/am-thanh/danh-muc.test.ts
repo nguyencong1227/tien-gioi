@@ -67,7 +67,7 @@ describe("danh mục âm thanh", () => {
     const doc = fs.readFileSync(path.join(REPO, "docs/audio/DANH_MUC.md"), "utf8");
     const ten = world.ten as Record<string, string>;
     for (const x of [...FILES, ...SYNTH]) {
-      const label = ten[x.code] ?? ("label" in x ? x.label : undefined);
+      const label = ten[x.code];
       expect(label, `${x.code} thiếu tên ở tieng-quai.json`).toBeTruthy();
       expect(doc).toContain(`| ${x.code} | ${label} |`);
     }
