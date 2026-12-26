@@ -36,6 +36,9 @@
   - **Triều Khư:** hai bên đường lên phía bắc có bộ xương rồng mắt còn cháy và phố cổ chìm dưới triều; đông bắc có cột nước treo ngược với đàn cá bơi trên cao.
 - **Thêm bốn màu da (I, `Refs #2830`; người dùng duyệt 25/12):** hồng đào, ô liu, hàn ngọc, tử yên; chọn được lúc tạo nhân vật và ở Thợ Tóc. Tám màu cũ giữ nguyên.
 
+### Máy chủ
+- **Sứ giả Thanh Vân Kiếm Tông + việc phụ "Kiếm uy Hàn Vân" ở Hàn Vân Trạm (E, #3132, mục 83; điểm đến tông môn nguồn; sprite NPC color-only, Dev I vẽ sau):** Tô Kiếm Thanh (`to_kiem_thanh`), sứ giả Thanh Vân được đại tông sai tới Hàn Vân xem biên sự, đứng NW tâm trạm; lời thoại viết lại theo giọng Tiên Giới từ flavor Thanh Vân Kiếm Tông (hệ kim chính đạo, "kiếm để dùng không để treo", "hòa ước chỉ là giấy nếu không có người cầm kiếm"), KHÔNG chữ Hán, KHÔNG tên riêng truyện khác. Việc phụ không bắt buộc: hạ 10 Cốt Tượng + gom 8 khúc cốt (`tv_kiem_han_van`, Nguyên Anh sơ kỳ), thưởng 7.200 tu vi + 3 Thượng Hồi Huyết Đan — trong trần việc phụ Nguyên Anh 5 % (còn dư 9.720) và trần tổng thưởng 1-lần 16,5 % (đạt 13,50 %); KHÔNG kinh quyển / trang bị mới. Quái / vật phẩm sinh ở Hàn Vân (Cốt Tượng rơi cốt). `travel.test.ts` / `quests.test.ts` cập nhật danh sách NPC / việc phụ.
+
 ### Client
 
 - **`check-nhac` trong nightly kiểm mọi tệp âm thanh (O, #3248; chỉ công cụ kiểm, người chơi KHÔNG thấy đổi):** ở trang `?nghe=1`, bấm lần lượt từng mã: nhạc và lớp môi trường phải chạy trên `<audio>` thật, phát được tới cuối, đúng độ dài; tiếng ngắn phải giải mã được, không im lặng; tệp nào trong gói mà không có mã thì đỏ.

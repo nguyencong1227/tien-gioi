@@ -95,6 +95,7 @@ describe("chuyển bản đồ: hợp đồng (M3 bước 1)", () => {
       "lai_buon_han",
       "tho_ren_han",
       "uy_tri_han", // mục 83 #2036: sứ giả Huyền Vũ Môn (điểm đến tông môn nguồn) + 2 việc phụ
+      "to_kiem_thanh", // mục 83 #3132: sứ giả Thanh Vân Kiếm Tông (điểm đến tông môn nguồn) + 1 việc phụ
     ]);
     // Lang Hoang: ẩn giả Sương Canh (kỳ ngộ #2037 lát 2) + thợ rèn Tuyết Đao (bộ V Hóa Thần, D1 #1466 lát A2) + ba NPC giao việc phụ (#1465 giai đoạn 2 lát 1) + hai cao nhân chuỗi chính (lát 2); Uy Vân Kinh chưa có NPC
     expect(npcsOfMap(LANG_HOANG_ID).map((n) => n.id)).toEqual([
