@@ -134,7 +134,7 @@ export const MU_TP27 = {
       const c = Math.round(cx);
       // mép dưới và mép phải sẫm hơn cho ra khối
       for (let x = 1; x < L.w - 1; x++) if (L.at(x, day) === MAIN) nho.push([x, day, MAIN, 2]);
-      const e = Math.round(R * 0.62);
+      const e = Math.round(R * 0.54);
       const [tren, giua, duoi] = [t0 + 1, Math.round((t0 + day - 2) / 2), day - 3];
       const cham = (x, y, q) => dongNho(nho, [q + q, q + q], B, c - 1 + x, y);
       // trước mặt năm chấm, bên cạnh ba chấm, sau lưng hai chấm
@@ -163,7 +163,7 @@ export const MU_TP27 = {
       if (sau) for (const s of [-1, 1]) gan(L, T, DAI, c + (s < 0 ? -4 : 1), Y(-0.8), 49, 6, s < 0);
       if (sau) return;
       // mỏ neo gọn trong băng: lên chỏm trắng thì vàng chìm mất
-      dongNho(nho, ["..g..", "g.g.g", ".ggg."], B, ngang ? c + 1 : c - 3, Y(-1.24) + 1);
+      dongNho(nho, ["..g..", "g.g.g", ".ggg."], B, ngang ? c + 1 : c - 3, Y(-1.2) + 1);
     },
   },
   // bút chì: thân sáu cạnh, đầu gỗ gọt nhọn, ngòi màu
@@ -210,28 +210,28 @@ export const CHOANG_TP27 = {
     khoet: () => 0,
     ve: tranh(
       [
-        ".......ww.......",
-        ".....w.ww.w.....",
-        ".w....wwww....w.",
-        ".ww.w..ww..w.ww.",
-        "...ww..ww..ww...",
-        ".wwwww.ww.wwwww.",
-        "....wwwsswww....",
-        "......wssw......",
-        "....wwwsswww....",
-        ".wwwww.ww.wwwww.",
-        "...ww..ww..ww...",
-        ".ww.w..ww..w.ww.",
-        ".w....wwww....w.",
-        ".....w.ww.w.....",
-        ".......ww.......",
+        ".......wW.......",
+        ".....w.wW.W.....",
+        ".w....wwWW....W.",
+        ".ww.w..wW..W.WW.",
+        "...ww..wW..WW...",
+        ".wwwww.wW.WWWWW.",
+        "....wwwsswWW....",
+        "......wssW......",
+        "....wwwsswWW....",
+        ".wwwww.wW.WWWWW.",
+        "...ww..wW..WW...",
+        ".ww.w..wW..W.WW.",
+        ".w....wwWW....W.",
+        ".....w.wW.W.....",
+        ".......wW.......",
       ],
       8,
       (_y0, _cao, day) => day - 16,
       (_a, b, cao) => [MAIN, b < cao * 0.35 ? 3 : 2],
     ),
   },
-  // đinh ba vàng ba mũi, nạm ngọc giữa, cán có đai màu
+  // đinh ba vàng, ba mũi đầu trắng, nạm ngọc giữa, cán có đai màu
   56: {
     ten: "Tam xoa phi phong",
     id: "cloak_dinh_ba",
@@ -242,14 +242,14 @@ export const CHOANG_TP27 = {
     khoet: () => 0,
     ve: tranh(
       [
-        ".g.....gg.....g.",
-        "ggg....gg....ggg",
-        "ggG...ggGG...ggG",
+        ".w.....ww.....w.",
+        "wgG....wg....wgG",
+        "wgG...wggG...wgG",
         ".gG....gG....gG.",
         ".gG....gG....gG.",
         ".gG....gG....gG.",
-        ".gGg...gG...ggG.",
-        "..ggggssssgggG..",
+        ".gGG...gG...gGG.",
+        "..gGGGssssGGGG..",
         "...GGGssssGGG...",
         "......gssG......",
         ".......gG.......",
