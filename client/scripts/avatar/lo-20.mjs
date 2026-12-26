@@ -206,14 +206,14 @@ export const PHU_KIEN_20 = {
         };
         for (let y = Math.floor(cy - R - 2); y <= cy + R + 2; y++)
           for (let x = Math.floor(cx - R - 2); x <= cx + R + 2; x++) {
-            if (x < 2 || x > S.W - 3 || y < 2) continue;
+            if (x < 1 || x > S.W - 2 || y < 1) continue;
             const b = y + 0.5 - cy;
             if (co(x, y)) cham(x, y, ramp, b < 0 ? 0 : 1, 300);
             else if (co(x - 1, y) || co(x + 1, y) || co(x, y - 1) || co(x, y + 1)) cham(x, y, GRIP, 3, 299); // prettier-ignore
           }
       };
       const r = phat > 0 ? Math.PI : 0;
-      const x0 = Math.floor(X + 7 + ngoai) + 0.5;
+      const x0 = Math.floor(X + 7) + 0.5;
       const y0 = Math.floor(Y + 6) + 0.5;
       luan(x0, y0, 5, 6, r, MAIN);
       luan(x0 + ngoai, y0 + 9, 3.6, 5, r + 1, SUB);
