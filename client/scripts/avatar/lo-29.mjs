@@ -58,9 +58,9 @@ const BONG_DEN = [
   ".....ggGkGGg.....",
   "......ggkGg......",
   "......vvvvv......",
-  "......kkkkk......",
-  "......vvvvv......",
-  "....hhhhhhhhh....",
+  "....hhkkkkkhh....",
+  "...hhhvvvvvhhh...",
+  "...hhhhhhhhhhh...",
 ];
 const THAP = [
   "........g........",

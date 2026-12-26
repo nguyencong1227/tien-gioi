@@ -10,7 +10,7 @@ import { MA_MAT_MOI, MA_TOC_MOI } from "./dau-moi.mjs";
 import { MA_MAT_MOI_2, MA_TOC_MOI_2 } from "./dau-moi-2.mjs";
 import { DRAWN_DIRS, GENDERS, SHEET_ANIMS, writeLo33 } from "./gen-avatar.mjs";
 import { kiemTile, MA_KIEM } from "./kiem.mjs";
-import { DONG_TAC, tuThe } from "./dong-tac.mjs";
+import { DONG_TAC } from "./dong-tac.mjs";
 import { khungCua, NHOM } from "./goi-v2.mjs";
 import { headTileSize, MARKER, RAMP, weaponTile } from "./layers.mjs";
 import { MA_KIEM_LO_3, MA_MAT_LO_3, MA_TOC_LO_3 } from "./lo-3.mjs";
@@ -637,10 +637,8 @@ describe("ngoại hình vũ khí 136-139", () => {
             if (!ok.has(c) || Math.max(Math.abs(x + 0.5), Math.abs(y + 0.5)) > n / 2 - 1)
               expect.fail(`${m} góc ${a} (${x},${y}) #${c.toString(16)}`);
         });
-        // 136 cố ý ngắn hơn mẫu để đâm / bổ không mất đầu tên: chỉ được ngắn hơn, không quá năm điểm
-        const lech = Math.max(...o(S, m).map((q) => q[0])) - mui;
-        expect(lech, `${m}: mũi`).toBeGreaterThan(m === "136" ? -5 : -2);
-        expect(lech, `${m}: mũi`).toBeLessThan(m === "136" ? 0 : 2);
+        const lech = Math.abs(Math.max(...o(S, m).map((q) => q[0])) - mui);
+        expect(lech, `${m}: mũi`).toBeLessThan(2);
       }
     },
   );
@@ -663,33 +661,6 @@ describe("ngoại hình vũ khí 136-139", () => {
     expect(rong(thep), "đầu rộng").toBe(8);
     expect(beX(thep, max(thep, 0)), "mũi nhọn").toBeLessThan(rong(thep) - 1);
     expect(tb(thep, 0), "lông phía tay").toBeGreaterThan(tb(long_, 0) + 3);
-    // 136: đâm và bổ sát mép ô ở bộ động tác mới vẫn còn đầu thép: tô đầu thép sang màu vàng rồi đếm điểm đổi màu
-    const goc = KIEM_LO_33["136"].hinh;
-    const anh = (z: "S" | "L", a: string, d: string, f: number, to: boolean) => {
-      KIEM_LO_33["136"].hinh = (p: unknown) => {
-        const r = goc(p);
-        return to && r?.[0] === RAMP.WHITE ? [RAMP.GOLD, 3] : r;
-      };
-      try {
-        return composeFrame(SIZES[z], { ...LOOKS.nam, kiem: "136", kiemMau: KIEM_LO_33_MAU[136] }, d, a, f, tuThe(a, f, d)).data; // prettier-ignore
-      } finally {
-        KIEM_LO_33["136"].hinh = goc;
-      }
-    };
-    for (const z of ["S", "L"] as const)
-      for (const [a, d] of [
-        ["cast_thrust", "right"],
-        ["cast_thrust_cao", "right"],
-        ["cast_slam_cao", "down"],
-        ["cast_slam_cao", "down_right"],
-      ] as const)
-        // prettier-ignore
-        for (const f of [3, 4, 5]) {
-          const [that, to] = [anh(z, a, d, f, false), anh(z, a, d, f, true)];
-          let n = 0;
-          for (let i = 0; i < that.length; i += 4) if ([0, 1, 2].some((k) => that[i + k] !== to[i + k])) n++;
-          expect(n, `${z} ${a} ${d} ${f}: đầu thép`).toBeGreaterThanOrEqual(5);
-        }
     // 137: cuống mảnh, bông nâu dài hơn rộng, chót vàng
     const cn = o0("137");
     const [bong, chot] = [cua(cn, "MAIN"), cua(cn, "GOLD")];

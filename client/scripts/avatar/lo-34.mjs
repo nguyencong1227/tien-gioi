@@ -19,9 +19,9 @@ const DAO_TIEN = [
   "...sswsssSssSS...",
   "...ssssssSssSS...",
   "....ssssssSSS....",
-  "..gg.sssSSSS.gg..",
-  "..gGGgsssSSgGGg..",
-  "....hhhhhhhhh....",
+  "...ggsssSSSSgg...",
+  "..gGGssssSSSGGg..",
+  "...hhhhhhhhhhh...",
 ];
 // nhìn sau lưng: quả trơn, không có vệt sáng
 const DAO_TIEN_SAU = [
@@ -34,9 +34,9 @@ const DAO_TIEN_SAU = [
   "...sssssssssSS...",
   "...sssssssssSS...",
   "....ssssssSSS....",
-  "..gg.sssSSSS.gg..",
-  "..gGGgsssSSgGGg..",
-  "....hhhhhhhhh....",
+  "...ggsssSSSSgg...",
+  "..gGGssssSSSGGg..",
+  "...hhhhhhhhhhh...",
 ];
 const DAU_RONG = [
   "..g...........g..",
@@ -68,15 +68,16 @@ const DAU_RONG_SAU = [
 const DEN_LONG = [
   ".......ggg.......",
   "........g........",
-  ".....GGGGGGG.....",
+  "......GGGGG......",
   "....ssgsssgSS....",
   "...sssgsssgSSS...",
   "...ssgsssssgSS...",
   "...ssgsssssgSS...",
   "...sssgsssgSSS...",
   "....ssgsssgSS....",
-  ".....GGGGGGG.....",
-  "......GgGgG......",
+  "......GGGGG......",
+  "....hhghghghh....",
+  "....hhGhGhGhh....",
   "....hhhhhhhhh....",
 ];
 const DAU_HO = [
@@ -390,7 +391,7 @@ export const KIEM_LO_34 = {
       const D = dai - 1;
       if (t < 0 || t > D) return null;
       const a = Math.abs(s);
-      // cánh ở gần giữa thân để đâm / bổ sát mép ô vẫn còn thấy nỏ
+      // cánh ở giữa thân, chừa chỗ cho mũi tên ló dài
       const c = D * 0.52;
       if (a < 6 && Math.abs(t - c + s * s * 0.1) < 1.1) return [SUB, s < 0 ? 0 : 1];
       if (t > c) return a < Math.min(1.2, (D - t) * 0.6 + 0.4) ? [WHITE, s < 0 ? 0 : 1] : null;
@@ -406,8 +407,7 @@ export const KIEM_LO_34 = {
     hinh({ t, s, dai }) {
       if (t < 0 || t > dai) return null;
       const a = Math.abs(s);
-      // đầu rìu ở giữa thân để đâm / bổ sát mép ô vẫn còn thấy phiến đá
-      const g = t - dai * 0.5;
+      const g = t - (dai - 5.2);
       if (a < 1.8 && Math.abs(g) < 2.6) return [SUB, Math.round(t + s) & 1 ? 0 : 2];
       if (s > -3.4 && s < 5.8 && Math.abs(g) < 1.9 + (s + 3.4) * 0.22)
         return [WHITE, s > 4 ? 0 : g < -0.6 ? 1 : 2];

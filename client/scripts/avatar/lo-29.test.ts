@@ -198,6 +198,27 @@ describe("kiểu tóc 133-136", () => {
     expect(loi).toEqual([]);
   });
 
+  // N báo ở #3265: đồ cài hẹp không che hết trán nên da lộ ra TRÊN đường chân tóc
+  it.each(CO)("%s: không hở da giữa đồ cài và chân tóc", (_i, S) => {
+    // da một màu riêng để đọc thẳng trên khung ghép; tóc lấy từ lớp tóc trước để không lẫn lông mày
+    const DA = 0xff0001;
+    for (const g of ["nam", "nu"] as const)
+      for (const d of ["down", "down_right", "right"])
+        for (const m of [135]) {
+          const look = { ...LOOKS[g], toc: m, kiem: null, skin: [DA, DA, DA, DA] };
+          const t = (frameLayers(S, look, d, "idle", 0).parts as any).hairFront;
+          const toc = new Set(diem(t.layer.paint(), -t.x, -t.y).map((q) => `${q[0]},${q[1]}`));
+          const da = diem(composeFrame(S, look, d, "idle", 0)).filter((q) => q[2] === DA);
+          // chỉ xét từ chân tóc trở lên: dưới đó là vành tai xen tóc mai
+          const yT = t.y + headTileSize(S).oy - S.headR * 0.4;
+          expect(da.length, `kiểu ${m} ${d}: thấy mặt`).toBeGreaterThan(20);
+          const ho = da.filter(
+            ([x, y]) => y < yT && (toc.has(`${x},${y + 1}`) || toc.has(`${x},${y + 2}`)),
+          );
+          expect(ho, `kiểu ${m} ${g} ${d}`).toEqual([]);
+        }
+  });
+
   it.each(CO)("%s: góc chéo: món trên đầu không bẹp quá nửa so với nhìn thẳng", (_i, S) => {
     const rong = (p: Diem[]) => Math.max(...p.map((q) => q[0])) - Math.min(...p.map((q) => q[0])) + 1; // prettier-ignore
     for (const m of MA_TOC_LO_29) {
