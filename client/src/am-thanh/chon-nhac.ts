@@ -1,4 +1,5 @@
 /** Chọn nhạc nền theo bản đồ và tình huống (QUYET_DINH_M3 mục 111.3). Lớp THUẦN. */
+import { TILE, type GameMap } from "@tien-gioi/shared";
 import type { MusicId } from "./danh-muc";
 
 export interface AudioScene {
@@ -26,6 +27,16 @@ export const COMBAT_HOLD_MS = 6000;
 
 /** Đột phá thành công thì giữ nhạc chừng này (ms). */
 export const TRIBULATION_HOLD_MS = 45_000;
+
+/** Ra khỏi mép trấn chừng này (px) mới coi là rời trấn. */
+export const TOWN_LEAVE_PX = 5 * TILE;
+
+/**
+ * Trấn mà TAI đang nghe (id bản đồ, "" là ngoài trấn). Mép trấn gấp khúc theo tường và nhà: vào thì đổi ngay, ra phải cách mép
+ * `TOWN_LEAVE_PX`, để đi dọc mép không làm nhạc và tiếng môi trường đổi qua đổi lại. `was`: kết quả lần trước.
+ */
+export const heardTown = (map: GameMap, x: number, y: number, was: string): string =>
+  map.inTown(x, y, was === map.def.id ? TOWN_LEAVE_PX : 0) ? map.def.id : "";
 
 export const isCombat = (s: AudioScene): boolean =>
   !s.limbo && (s.duel || s.boss || s.kind === "arena");
