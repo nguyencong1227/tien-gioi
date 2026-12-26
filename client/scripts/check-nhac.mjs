@@ -122,6 +122,8 @@ async function main() {
         window.__els = [];
         const A = window.Audio;
         window.Audio = function (...a) { const e = new A(...a); window.__els.push(e); return e; };
+        const C = window.AudioContext;
+        window.AudioContext = class extends C { constructor(...a) { super(...a); window.__ctx = this; } };
       } catch (e) {}${slowFrameSource(slowFrameMs())}`,
     });
 
@@ -129,11 +131,16 @@ async function main() {
     await send("Page.navigate", { url: `http://127.0.0.1:${port}/` });
     await until("document.getElementById('login') && !window.__scene", "ở màn đăng nhập");
     await evalJs("localStorage.setItem('tg_muted', '0')");
-    await send("Page.reload");
-    await until(
-      "window.__els && document.querySelector('#login .auth-view:not([hidden])')",
-      "dựng xong",
-    );
+    // HTML hiện trước khi mã trang chạy: gõ phím lúc đó thì tiếng chưa có bộ nghe để mở khoá. Chờ biểu mẫu đã nối, ở trang MỚI
+    const napLai = async (what) => {
+      await evalJs("(window.__cu = 1)");
+      await send("Page.reload");
+      await until(
+        "!window.__cu && window.__els && document.getElementById('login-form')?.onsubmit && !window.__scene",
+        what,
+      );
+    };
+    await napLai("dựng xong");
     await evalJs(
       "(window.addEventListener('keydown', () => (window.__moc ??= performance.now())), 1)",
     );
@@ -144,20 +151,20 @@ async function main() {
     check(asked.join() === "nhac/ai/title.mp3", `chỉ tải bản của màn đăng nhập (${asked})`);
 
     // đang vào thế giới: nhường mạng, quá hạn 4 giây vẫn không tải nhạc; vào hỏng thì nhạc màn đăng nhập trở lại
-    await send("Page.reload");
+    await napLai("nạp lại màn đăng nhập");
     asked.length = 0;
-    await until(
-      "window.__els && document.getElementById('login-form').onsubmit && !window.__scene",
-      "nạp lại màn đăng nhập",
-    );
     await evalJs(
       "(document.getElementById('login-name').value = 'Kiem Nhac', document.getElementById('login-form').requestSubmit(), 1)",
     );
     check(await waitUntilTrue(() => joins.length > 0, 15000, 30), "đã gửi yêu cầu vào phòng");
     await key();
-    await evalJs("(window.__moc = performance.now(), 1)");
-    await until("performance.now() - window.__moc > 5500", "chờ 5,5 giây");
-    check(asked.length === 0, `đang vào thế giới: không tải nhạc (${asked})`);
+    // theo đồng hồ của chính bộ phát: quá mốc 4 giây mà không nhường mạng thì đã xin tệp rồi
+    await until("window.__ctx && window.__ctx.currentTime > 7", "bộ phát đã chạy 7 giây");
+    // nhìn `<audio>`, không đếm yêu cầu: bản nhạc đã nằm trong bộ nhớ đệm từ lần nạp trước
+    check(
+      await evalJs("window.__els.every((e) => !e.src || e.paused)"),
+      "đang vào thế giới: không phát nhạc màn đăng nhập",
+    );
     joins.shift()();
     await until(ADVANCING, "vào hỏng: nhạc màn đăng nhập trở lại");
     asked.length = 0;
