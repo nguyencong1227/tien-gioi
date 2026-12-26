@@ -269,18 +269,28 @@ describe("y phục 151-154", () => {
         // 154: cành gỗ vắt ngang phía trên, hai tay vòng qua cành, mặt trắng có hai quầng mắt và mũi, bụng sẫm hơn lông
         const [lu, mat] = [vt(154, "SUB"), vt(154, "WHITE")];
         const nauD = cua(con(154), "GRIP").filter((q) => q[1] > S.ground - 16);
-        const nhanh = sac(nauD, "GRIP", 1);
-        expect(lu.length, `${nhan}: lông lười`).toBeGreaterThanOrEqual(hep ? 71 : 77);
-        expect(mat.length, `${nhan}: mặt lười`).toBeGreaterThanOrEqual(19);
+        const nhanh = sac(nauD, "GRIP", 1).filter((q) => q[1] < cao(mat) - 1);
+        expect(lu.length, `${nhan}: lông lười`).toBeGreaterThanOrEqual(hep ? 50 : 55);
+        expect(mat.length, `${nhan}: mặt lười`).toBeGreaterThanOrEqual(hep ? 26 : 27);
         expect(nhanh.length, `${nhan}: cành lười`).toBeGreaterThanOrEqual(hep ? 3 : 9);
-        expect(day(nhanh), `${nhan}: cành trên mặt`).toBeLessThan(cao(mat) - 1);
-        const net = sac(nauD, "GRIP", 3).filter((q) => q[1] > cao(mat) && q[1] < day(mat));
-        expect(net.length, `${nhan}: quầng mắt và mũi`).toBe(5);
+        // quầng nâu kéo xếch ra ngoài và xuống dưới, mắt sẫm nằm TRONG quầng: mắt đen trần trên mặt trắng thì thành đầu lâu (M, N góp ý ở #3269)
+        const quang = sac(nauD, "GRIP", 1).filter((q) => q[1] >= cao(mat) && q[1] <= day(mat));
+        const net = sac(nauD, "GRIP", 3).filter((q) => q[1] >= cao(mat) && q[1] <= day(mat));
+        // vạt hẹp cắt ngang quầng mắt nên mép có thêm vài điểm viền cùng sắc
+        if (hep) expect(net.length, `${nhan}: mắt, mũi và miệng`).toBeGreaterThanOrEqual(7);
+        else expect(net.length, `${nhan}: mắt, mũi và miệng`).toBe(7);
         const xM = tb(net, 0);
-        for (const h of [-1, 1])
-          expect(net.filter((q) => (q[0] - xM) * h > 0.5).length, `${nhan}: quầng mắt ${h}`).toBe(
-            2,
-          );
+        for (const h of [-1, 1]) {
+          const nua = quang.filter((q) => (q[0] - xM) * h > 0.5);
+          expect(nua.length, `${nhan}: quầng mắt ${h}`).toBeGreaterThanOrEqual(hep ? 3 : 6);
+          if (hep) continue;
+          const xa = (y: number) => Math.max(...hang(nua, y).map((q) => (q[0] - xM) * h));
+          expect(xa(day(nua)), `${nhan}: quầng xếch ${h}`).toBeGreaterThan(xa(cao(nua)));
+          const mt = net.filter((q) => (q[0] - xM) * h > 1.5);
+          expect(mt.length, `${nhan}: một mắt ${h}`).toBe(1);
+          expect(day(nua), `${nhan}: quầng kéo xuống dưới mắt ${h}`).toBe(mt[0]![1] + 1);
+          for (const n of [-1, 1]) expect(co(nua, mt[0]![0] + n, mt[0]![1]), `${nhan}: mắt trong quầng ${h} ${n}`).toBe(true); // prettier-ignore
+        }
         for (const h of hep ? [-1] : [-1, 1])
           expect(
             lu.filter((q) => (q[0] - x0) * h >= 3 && q[1] >= day(nhanh) - 1 && q[1] <= day(nhanh))
@@ -290,7 +300,7 @@ describe("y phục 151-154", () => {
         expect(
           sac(lu, "SUB", 2).filter((q) => q[1] > day(mat)).length,
           `${nhan}: bụng lười`,
-        ).toBeGreaterThanOrEqual(hep ? 10 : 12);
+        ).toBeGreaterThanOrEqual(hep ? 3 : 5);
       }
   });
 });
@@ -397,7 +407,12 @@ describe("mũ 106-108", () => {
       // 107: thân phình giữa, hai đai màu phụ cách xa nhau, thớ gỗ dọc; trước có vòi rót nhỏ giọt, sau chỉ có mắt gỗ
       const thung = mu(S, "107", d);
       const [go, dai_, voi] = ["MAIN", "SUB", "GRIP"].map((r) => cua(thung, r));
-      expect(go!.length, `${d}: thân thùng`).toBeGreaterThanOrEqual(d === "right" ? 85 : 86);
+      expect(go!.length, `${d}: thân thùng`).toBeGreaterThanOrEqual(83);
+      const beX = [...new Set(thung.map((q) => q[1]))].map((y) => rong(hangX(thung, y)));
+      expect(
+        beX.filter((n) => n === Math.max(...beX)).length,
+        `${d}: thùng không có hàng lẻ thò ra`,
+      ).toBeGreaterThanOrEqual(2);
       const yD = [...new Set(dai_!.map((q) => q[1]))]
         .filter((y) => hangX(dai_!, y).length >= 10)
         .sort((a, b) => a - b);

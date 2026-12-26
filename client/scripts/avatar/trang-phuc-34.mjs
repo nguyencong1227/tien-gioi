@@ -46,9 +46,9 @@ export const OUTFITS_TP34 = {
     ...AO,
     ve: hinhVat(
       [
-        "....s...S....",
-        ".....s.S.....",
-        "......s......",
+        "...ss...SS...",
+        "....ss.SS....",
+        ".....sSS.....",
         ".k...ssS...k.",
         "..k.sssSS.k..",
         "...ksssSSk...",
@@ -102,13 +102,13 @@ export const OUTFITS_TP34 = {
         ".bssbbbbbSSb.",
         "..ss.....SS..",
         "..sssssssSS..",
+        "..swwwwwwwS..",
+        "..wbbwwwbbw..",
+        "..bkbwkwbkb..",
+        "..bbwwkwwbb..",
+        "..swwkkkwwS..",
         "..sswwwwwSS..",
-        "..swkkwkkwS..",
-        "..swwwkwwwS..",
-        "..sswwwwwSS..",
-        "..ssssssSSS..",
-        "..ssDDDDDSS..",
-        "...sDDDDDS...",
+        "...ssDDDSS...",
         "...sssssSS...",
         "...kss.SSk...",
       ],
@@ -152,7 +152,7 @@ export const MU_TP34 = {
     id: "hat_thung_go",
     cho: "nam",
     ve({ R, cx, ngang, sau, Y, khoi, nho }) {
-      const be = (v) => R * (0.94 + 0.24 * Math.sin((Math.PI * (v + 2.2)) / 1.46));
+      const be = (v) => R * (0.94 + 0.24 * Math.min(0.88, Math.sin((Math.PI * (v + 2.2)) / 1.46)));
       khoi(-2.2, -0.74, (t) => be(-2.2 + 1.46 * t), MAIN, 50, 5, {
         sac: (u) => (Math.abs(Math.abs(u) - 0.36) < 0.09 ? 2 : u < -0.36 ? 0 : 1),
       });
