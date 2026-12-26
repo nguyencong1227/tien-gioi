@@ -250,6 +250,11 @@ export interface MapDef {
   readonly tiles?: Uint8Array;
   /** Vật đặt tay cố định (lư, cửa thất, trận đồ...: `props.ts`); vùng chặn của chúng cộng thêm vào va chạm ô, không đổi `tiles`. */
   readonly props?: readonly PropDef[];
+  /**
+   * Phần chặn đường của nhà và tường khu dân cư (mục 114, #3175), chữ nhật tính bằng Ô. Chặn y như ô đá nhưng KHÔNG đổi `tiles`: nền dưới chân nhà vẫn là nền, bộ rải cảnh quan không mọc đá ở đó.
+   * Tính theo ô nên tra một lần mỗi điểm, dù trấn có mấy chục nhà (khác `props`: dò từng vật).
+   */
+  readonly walls?: readonly TownRect[];
 }
 
 /**
@@ -282,6 +287,8 @@ export class GameMap {
   readonly props: readonly PropDef[];
   /** Vùng chặn của mọi vật (px thế giới), tính một lần */
   private readonly solids: readonly PropRect[];
+  /** Ô nằm trong `MapDef.walls` (1 = chặn); `undefined` nếu bản đồ không có */
+  private readonly wallTiles: Uint8Array | undefined;
 
   constructor(readonly def: MapDef) {
     // Con đường đất đi từ ô (cx, cy) theo từng ô: số lẻ làm chỉ số mảng lệch và ghi hụt mà không báo lỗi
@@ -327,6 +334,7 @@ export class GameMap {
       : undefined;
     this.props = def.props ?? [];
     this.solids = this.props.flatMap(propBlocks);
+    this.wallTiles = this.buildWalls();
     this.checkProps();
     this.checkLair();
     this.checkPortals();
@@ -337,6 +345,33 @@ export class GameMap {
       if (list) list.push(z);
       else this.zonesByMonster.set(z.monster, [z]);
     }
+  }
+
+  /** Rải `walls` ra lưới ô. Sai (lẻ, rỗng, lọt ra viền núi) hoặc bít tâm trấn / tâm hang thì báo ngay khi dựng bản đồ; cổng do `checkPortals` kiểm. */
+  private buildWalls(): Uint8Array | undefined {
+    const { id, w, h, walls } = this.def;
+    if (!walls?.length) return undefined;
+    const at = `MapDef ${id}: tường`;
+    const out = new Uint8Array(w * h);
+    for (const q of walls) {
+      if (![q.x, q.y, q.w, q.h].every(Number.isInteger) || q.w < 1 || q.h < 1)
+        throw new Error(`${at}: hình chữ nhật phải có toạ độ nguyên, w và h >= 1`);
+      if (q.x < 1 || q.y < 1 || q.x + q.w > w - 1 || q.y + q.h > h - 1)
+        throw new Error(`${at}: không nằm gọn trong bản đồ`);
+      for (let y = q.y; y < q.y + q.h; y++) out.fill(1, y * w + q.x, y * w + q.x + q.w);
+    }
+    for (const [name, c] of [
+      ["tâm trấn", this.townPx],
+      ["tâm hang", this.lairPx],
+    ] as const) {
+      if (!c) continue;
+      // tâm nằm đúng góc ô: xét cả bốn ô mà thân người chạm tới
+      for (const dx of [-PLAYER_RADIUS, PLAYER_RADIUS])
+        for (const dy of [-PLAYER_RADIUS, PLAYER_RADIUS])
+          if (out[Math.floor((c.y + dy) / TILE) * w + Math.floor((c.x + dx) / TILE)])
+            throw new Error(`${at}: chặn ${name}`);
+    }
+    return out;
   }
 
   /** Vật sai (loại lạ, ra ngoài bản đồ) hoặc chặn chỗ đứng ở trấn / tâm hang: báo ngay khi dựng bản đồ. Cổng do `checkPortals` kiểm. */
@@ -513,12 +548,17 @@ export class GameMap {
     return this.tiles[ty * this.def.w + tx] as T;
   }
 
+  /** Ô (tx, ty) chặn đường: nước, cây, đá, nhà, tường; ngoài bản đồ cũng là chặn. Nơi xét theo ô dùng hàm này thay cho `BLOCKING.has(tileAt(...))`. Không gồm `props` (có thể nhỏ hơn ô). */
+  tileBlocked(tx: number, ty: number): boolean {
+    return BLOCKING.has(this.tileAt(tx, ty)) || this.wallTiles?.[ty * this.def.w + tx] === 1;
+  }
+
   isBlockedPx(x: number, y: number): boolean {
     return this.isBlockedTile(x, y) || this.propBlocked(x, y, 0);
   }
 
   private isBlockedTile(x: number, y: number): boolean {
-    return BLOCKING.has(this.tileAt(Math.floor(x / TILE), Math.floor(y / TILE)));
+    return this.tileBlocked(Math.floor(x / TILE), Math.floor(y / TILE));
   }
 
   /** Kiểm tra hình tròn bán kính r có chạm ô chặn hay vật chặn không. */
@@ -1471,11 +1511,12 @@ export function adoptTiledMaps(sources: Readonly<Record<string, unknown>>): stri
     if (idx < 0) throw new Error(`adoptTiledMaps: '${id}' không phải bản đồ thường`);
     const file = mapDefFromTiled(src, TILE);
     if (file.id !== id) throw new Error(`adoptTiledMaps: tệp của '${id}' khai id '${file.id}'`);
-    // vật đặt tay và vùng trấn khai ở sổ đăng ký, tệp Tiled không có
-    const { props, town } = worldDefs[idx]!;
+    // vật đặt tay, tường và vùng trấn khai ở sổ đăng ký, tệp Tiled không có
+    const { props, walls, town } = worldDefs[idx]!;
     const def = {
       ...file,
       ...(props ? { props } : {}),
+      ...(walls ? { walls } : {}),
       ...(town.zone ? { town: { ...file.town, zone: town.zone } } : {}),
     };
     worldDefs[idx] = def;
