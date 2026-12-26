@@ -27,6 +27,7 @@ import { listenWithRetry } from "../src/test-port.js";
 import { ambushOf, rollAmbush } from "../src/systems/ambush.js";
 import { WorldRoom, defineRooms } from "../src/rooms/WorldRoom.js";
 import { hashSecret, savePlayer } from "../src/store.js";
+import { choHoang } from "../src/test-wild";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -266,8 +267,8 @@ export async function runMultiRoomLoadTest(durationSec = 10): Promise<MultiRoomR
         const p = w.state.players.get(sid);
         const c = w.ctrl.get(sid);
         if (p && c) {
-          p.x = w.map.townPx.x + w.map.townPx.r + 60;
-          p.y = w.map.townPx.y;
+          // sát trấn: xa trùm (trùm trong tầm thì không có chặn đường)
+          Object.assign(p, choHoang(w.map, 48));
           p.hp = p.maxHp = 100_000;
           c.coin = 5000;
           c.lastHitAt = 0;

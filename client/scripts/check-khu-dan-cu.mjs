@@ -61,9 +61,11 @@ async function main() {
   const shots = arg("--shots");
   const maps = arg("--map") ? [arg("--map")] : ["lac_ha", "uy_van"];
   const xin = [];
+  let chan = false; // máy chủ giả làm hỏng tệp khu dân cư
   const server = http.createServer((req, res) => {
     const u = (req.url || "/").split("?")[0];
     if (u.startsWith("/assets/khu-dan-cu")) xin.push(path.basename(u));
+    if (chan && u.startsWith("/assets/khu-dan-cu")) return void res.writeHead(503).end();
     let f = path.join(DIST, u === "/" ? "index.html" : u.slice(1));
     if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) f = path.join(DIST, "index.html");
     res.setHeader("Content-Type", MIMES[path.extname(f)] || "application/octet-stream");
@@ -212,6 +214,20 @@ async function main() {
         check(sot === "0,", `rời bản đồ: không sót hình, texture (${sot})`);
       }
     }
+    console.log("tải hỏng:");
+    // gọi lại đúng hàm lúc qua cổng, với một căn nhà 3 x 2 ô (bản đồ thật chưa khai `walls`)
+    chan = true;
+    await ev(
+      `(() => { const s = window.__scene; s.dropMapProps(false); s.map.def.walls = [{ x: 5, y: 6, w: 3, h: 2 }]; s.startKhuDanCu(); return 1; })()`,
+    );
+    await until("Boolean(window.__scene.nenNha)", "nền nhà tạm");
+    check(
+      !(await ev("Boolean(window.__scene.khuDanCu)")),
+      "tệp hỏng: vẽ nền nhà tạm ở chỗ chặn đường",
+    );
+    chan = false;
+    await until("Boolean(window.__scene.khuDanCu)", "tải lại");
+    check(await ev("!window.__scene.nenNha"), "mạng có lại: nhà tự hiện, nền tạm biến mất");
     console.log("không có cờ:");
     xin.length = 0;
     await mo(maps[0], "high", false);

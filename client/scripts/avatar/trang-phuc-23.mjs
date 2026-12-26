@@ -58,18 +58,18 @@ export const OUTFITS_TP23 = {
     ...TAY,
     ve: hinhVat(
       [
-        "....ksssk....",
-        "....kssSk....",
-        ".www.sSs.www.",
-        "wwwwwsSswwwwv",
-        ".vwwwsSswwwv.",
-        "......S......",
-        ".wwwwsSswwwv.",
-        "wwwwwsSswwwwv",
-        ".vww..S..wvv.",
-        "......s......",
-        "......S......",
-        "......s......",
+        "....kk.kk....",
+        "....kkgkk....",
+        "ww...ggg...ww",
+        "wwww.gGg.wwww",
+        ".vwwwgGgwwwv.",
+        "......G......",
+        ".wwwwgGgwwww.",
+        "wwwv..G..vwww",
+        "......g......",
+        "......G......",
+        "......g......",
+        "......G......",
         "......k......",
       ],
       2,
@@ -228,7 +228,7 @@ export const MU_TP23 = {
           const j = y - t0;
           // miệng nóng sáng, ba dòng dung nham mảnh dài ngắn khác nhau chảy loe theo sườn
           const k = Math.floor(i / (1 + j * 0.05));
-          const chay = { 0: 9, "-1": 6, 3: 5, "-4": 7 }[k] ?? 0;
+          const chay = { 0: 8, 4: 4, "-4": 5 }[k] ?? 0;
           if (j < 1) nho.push([x, y, GOLD, 0]);
           else if (j < chay) nho.push([x, y, ...(k === 0 && j < 5 ? [GOLD, 1] : [SUB, 1])]);
           else if (du(i * 5 + j * 3, 7) < 2) nho.push([x, y, MAIN, 3]);

@@ -78,6 +78,9 @@ export const CHEO_MU = {
   73: { p: { 49: "co", 53: 0.3 }, nho: (x, y, r, { sau }) => (sau ? -0.2 : 0.3) },
   74: { p: { 53: 0.12 }, nho: (x, y, r) => (r === RAMP.GOLD || r === RAMP.SUB ? 0.25 : "giu") },
   75: { p: { 49: 0.12 }, nho: (x, y, r) => (r === RAMP.MAIN ? "giu" : 0.2) },
+  76: { nho: (x, y, r) => (r === RAMP.WHITE ? 0.25 : "giu") },
+  77: { p: { 49: 0.12 }, nho: (x, y, r) => (r === RAMP.SUB ? 0.25 : "giu") },
+  78: { p: { 49: "co" }, nho: (x, y, r, { sau }) => (sau ? -0.2 : 0.3) },
 };
 
 /** Lớp ghi riêng từng bộ phận, để phần bị che vẫn còn nguyên khi dời. */

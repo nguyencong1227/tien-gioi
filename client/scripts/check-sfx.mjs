@@ -256,7 +256,7 @@ async function main() {
             seen = JSON.parse(await evalJs("JSON.stringify(window.__sfx.own)"));
             return seen.length > 0;
           },
-          8000,
+          30000, // dựng 4 ms mỗi nhịp: runner khung rất chậm cần nhiều giây cho tiếng dài
           80,
         ).catch(() => {});
         check(seen.length === 1, `${skill}: phát tiếng riêng, một nguồn (${seen.join(", ")} ms)`);
