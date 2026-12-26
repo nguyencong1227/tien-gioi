@@ -4,7 +4,7 @@
 //   3. Giảm chuyển động: giữ hình đứng, không xin tải.
 //   4. Bộ nhớ: số texture NPC sống <= số NPC có dải của bản đồ; 0 lỗi console.
 // Ảnh: đặt `E2E_SHOTS=<thư mục>`. Thoát 0 khi đạt, 1 khi sai.
-// Chạy: `npm run build -w client && cd server && npx tsx scripts/e2e-npc-dt.ts` (cần google-chrome). CHƯA có lệnh `e2e:npc-dt` trong package.json vì `e2e-all.test.ts` đòi dòng chi phí đo từ >= 5 lượt CI.
+// Chạy: `npm run build -w client && cd server && npx tsx scripts/e2e-npc-dt.ts` (cần google-chrome). `--slow-frame <ms>` (hoặc `TG_SLOW_FRAME_MS`) giả khung chậm của runner; lệnh: `npm run e2e:npc-dt -w server`.
 import { execSync, type ChildProcess } from "node:child_process";
 import { existsSync, mkdtempSync } from "node:fs";
 import http from "node:http";
@@ -17,6 +17,7 @@ import { WebSocketTransport } from "@colyseus/ws-transport";
 import { DEFAULT_MAP_ID } from "@tien-gioi/shared";
 import { Tab, sleep, listenWithRetry, removeTmpDirs, killChrome } from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
+import { slowFrameMs, slowFrameSource } from "./chrome-slow-frame";
 import { freePort } from "../src/test-port.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -86,7 +87,7 @@ async function main() {
     const T = tab;
     const ev = (e: string) => T.ev(e);
     await T.send("Page.addScriptToEvaluateOnNewDocument", {
-      source: `localStorage.setItem("tg_newbie_guide_dismissed", "1"); localStorage.setItem("tg_quality", "high"); localStorage.setItem("tien-gioi:name", ${JSON.stringify(NAME)}); localStorage.setItem("tien-gioi:secret", ${JSON.stringify(SECRET)});`,
+      source: `localStorage.setItem("tg_newbie_guide_dismissed", "1"); localStorage.setItem("tg_quality", "high"); localStorage.setItem("tien-gioi:name", ${JSON.stringify(NAME)}); localStorage.setItem("tien-gioi:secret", ${JSON.stringify(SECRET)});${slowFrameSource(slowFrameMs())}`,
     });
     await T.send("Page.navigate", { url: `http://127.0.0.1:${PORT}/?debug=1` });
     await T.waitFor(
