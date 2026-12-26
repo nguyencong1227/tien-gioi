@@ -33,9 +33,9 @@ const CUP = [
   ".......ggG.......",
   "........g........",
   ".......ggG.......",
-  "....ssssssSSS....",
-  "...sssssssSSSS...",
-  "...hhhhhhhhhhh...",
+  "..hhssssssSSShh..",
+  "..hsssssssSSSSh..",
+  "..hhhhhhhhhhhhh..",
 ];
 const BANH_KEP = [
   ".....ggggwgg.....",
@@ -61,8 +61,8 @@ const DAU_CHUOT = [
   "...ssksssssksS...",
   "...sssswwwsssS...",
   "....ssswkwssS....",
-  ".....sswwwsS.....",
-  "....hhhhhhhhh....",
+  "...hhsswwwsShh...",
+  "..hhhhhhhhhhhhh..",
 ];
 // nhìn sau lưng: hai tai tròn và gáy trơn
 const DAU_CHUOT_SAU = [
@@ -76,16 +76,16 @@ const DAU_CHUOT_SAU = [
   "...ssssssssssS...",
   "...sssssssssSS...",
   "....ssssssSSS....",
-  ".....sssssSS.....",
-  "....hhhhhhhhh....",
+  "...hhsssssSShh...",
+  "..hhhhhhhhhhhhh..",
 ];
 export const TOC_LO_36 = {
   // hộp bắp rang: hộp sọc màu dây xen trắng, bắp nở trắng vàng trào lên
-  161: { ten: "bạo mễ kế", lien_khoi: true, cho: "nu", dai: 2.2, rong: 1.0, mai: "thua", mai_ben: 1.3, ...kieu(BAP_RANG, -0.72) }, // prettier-ignore
+  161: { ten: "bạo mễ kế", lien_khoi: true, bop_xa: 0.86, cho: "nu", dai: 2.2, rong: 1.0, mai: "thua", mai_ben: 1.3, ...kieu(BAP_RANG, -0.72) }, // prettier-ignore
   // cúp vàng hai quai, ngôi sao và đế màu dây
   162: { ten: "kim bôi kế", lien_khoi: true, bop_xa: 0.86, cho: "nam", dai: 1.6, rong: 1.0, mai: "vuot", mai_ben: 1.0, ...kieu(CUP, -0.72) }, // prettier-ignore
   // bánh mì kẹp: hai nửa bánh vàng rắc mè, xà lách trắng, lát cà màu dây, thịt sẫm
-  163: { ten: "hán bảo kế", lien_khoi: true, cho: "nu", dai: 2.0, rong: 1.0, mai: "ngoi", mai_ben: 1.4, ...kieu(BANH_KEP, -0.72) }, // prettier-ignore
+  163: { ten: "hán bảo kế", lien_khoi: true, bop_xa: 0.86, cho: "nu", dai: 2.0, rong: 1.0, mai: "ngoi", mai_ben: 1.4, ...kieu(BANH_KEP, -0.72) }, // prettier-ignore
   // đầu chuột tai tròn to màu dây, lòng tai và mõm trắng
   164: { ten: "linh thử kế", lien_khoi: true, bop_xa: 0.86, cho: "nam", dai: 1.5, rong: 1.0, mai: "lech", mai_ben: 1.0, ...kieu(DAU_CHUOT, -0.72, DAU_CHUOT_SAU) }, // prettier-ignore
 };
@@ -122,7 +122,8 @@ export const MAT_LO_36 = {
         c.cham(x, v, vanh ? GOLD : WHITE, vanh ? 1 : 0);
       });
       for (let x = a; x <= b; x++) c.cham(x, -2, GRIP, 3);
-      for (let v = 1; v < c.my; v++) c.cham(a, v, GRIP, 3);
+      // nhìn ngang kim dọc trùng cột tròng mắt nên bắt đầu dưới mắt
+      for (let v = c.ngang ? c.day + 1 : 1; v < c.my; v++) c.cham(a, v, GRIP, 3);
       for (let x = a; x <= b + 2; x++) c.cham(x, c.my - 1, GRIP, 3);
       c.cham(a, c.my - 1, LIP, 1);
       for (let x = a; x <= b; x++) c.cham(x, c.my + 1, GRIP, 3);
