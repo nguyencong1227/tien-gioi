@@ -141,16 +141,7 @@ Mười ảnh tileset của lớp hình bản đồ do nhóm Tiên Giới (Dev B
 
 ### 2c. Tệp DẪN XUẤT từ Xianxia Pixel Pack (CC0) trong gói chân dung NPC (NPC-01 / 02 / 03 / 05 / 06 / 07 / 08 phương án A, QUYET_DINH_M3 mục 77)
 
-Sáu ảnh của gói tải theo nhu cầu `atlas:chan_dung_xianxia` do nhóm Tiên Giới (Dev B) **sinh bằng mã** `client/scripts/art/dung-chan-dung-xianxia.py` (tất định; script kiểm SHA-256 của gói gốc `Xianxia_Pixel_Pack_v2.1.zip` trước khi dựng) từ các khung chân dung `xf_npc_<vai>_neutral` của **Xianxia Pixel Pack 2.1** (willYEE, **CC0 1.0**): chỉ cắt / đệm về vuông 128x128 quanh khuôn mặt, giữ nguyên điểm ảnh. Tệp dẫn xuất cũng là **CC0 1.0**; không dùng tài nguyên của gói riêng nào (nguồn 4 của AGENTS.md). Gói loại `atlas` (không phải `art`: gói `art-*` là ảnh AI của nhóm); hộp thoại giữ nguyên khi thiếu gói.
-
-| Tệp | Nội dung | SHA-256 |
-|---|---|---|
-| `client/public/packs/atlas-chan_dung_xianxia/blacksmith.png` | Chân dung hộp thoại 128x128 (khung `xf_npc_blacksmith_neutral` của gói, cắt vuông quanh mặt, giữ nguyên điểm ảnh): thợ rèn Thiết Ngưu (NPC-03) | `a4804adfb62ecb4de449a406300850cf23a31add2b87934a90a4bc150874fa62` |
-| `client/public/packs/atlas-chan_dung_xianxia/constable.png` | Chân dung hộp thoại 128x128 (khung `xf_npc_constable_neutral` của gói, cắt vuông quanh mặt, giữ nguyên điểm ảnh): trạm úy Lôi Báo (NPC-06) | `969c6a78bebcf31cf4ae90625ecb82ec259f92143f0a8fe443b37731c2d14af7` |
-| `client/public/packs/atlas-chan_dung_xianxia/elder.png` | Chân dung hộp thoại 128x128 (khung `xf_npc_elder_neutral` của gói, cắt vuông quanh mặt, giữ nguyên điểm ảnh): trưởng trấn Lâm Thanh Tùng (NPC-01) | `457b66e93a1c0fbc31184effa8da6802a5bc1a2d68a61c48054e43e03ea87889` |
-| `client/public/packs/atlas-chan_dung_xianxia/general.png` | Chân dung hộp thoại 128x128 (khung `xf_npc_general_neutral` của gói, cắt vuông quanh mặt, giữ nguyên điểm ảnh): trạm trưởng Tống Vân Hạc (NPC-07) | `bc53c7c4cc3de2687f9f1cf05ee68b491d4e511fecd3e34be6888479a13e0ce1` |
-| `client/public/packs/atlas-chan_dung_xianxia/herbalist.png` | Chân dung hộp thoại 128x128 (khung `xf_npc_herbalist_neutral` của gói, cắt vuông quanh mặt, giữ nguyên điểm ảnh): lão dược sư Hà lão (NPC-02) | `8328099ef448c87378904166c08a94f2e49d6525e46531e8718cf54d6bd099b4` |
-| `client/public/packs/atlas-chan_dung_xianxia/peddler.png` | Chân dung hộp thoại 128x128 (khung `xf_npc_peddler_neutral` của gói, cắt vuông quanh mặt, giữ nguyên điểm ảnh): lái buôn Mạc Thông (NPC-05) và Phó Quang (NPC-08), dùng chung | `59bb3d73dcbaccd9c5d943fb9dadda1881bdc179f8cb3829b27bcc708aae71d4` |
+**Đã gỡ khỏi game ngày 26/12/2026** (QUYET_DINH_M3 mục 109: bảy người này dùng chân dung FLUX.3 Klein, mục 7). Sáu ảnh cắt 128x128 từ khung `xf_npc_<vai>_neutral` của **Xianxia Pixel Pack 2.1** (willYEE, **CC0 1.0**) chỉ còn bản lưu để so sánh ở `docs/art/tu-lam/CD-01` … `CD-07/hien-tai.png`.
 
 ### 2d. Tệp DẪN XUẤT từ Xianxia Pixel Pack (CC0) trong gói thân người chơi (NV-01 / NV-02, QUYET_DINH_M3 mục 77, `docs/THIET_KE_THAN_XIANXIA.md`)
 

@@ -5,7 +5,6 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { NPCS } from "../../../shared/src/npcs";
-import { NPC_PORTRAITS_XIANXIA } from "../../src/npc-portrait";
 import { CO } from "./chan-dung-khung.mjs";
 import { CHAN_DUNG_2 } from "./chan-dung-2.mjs";
 import { CHAN_DUNG_3 } from "./chan-dung-3.mjs";
@@ -62,12 +61,19 @@ const CAM = [62, 72, 78, 84]; // cằm
 const TRAN = [58, 31, 74, 36]; // trán
 
 describe("chân dung hộp thoại tự vẽ (CD-01..27)", () => {
-  it("đủ đúng những NPC đang có chân dung trong game, cột 'đang dùng' là đúng tệp", () => {
-    expect(Object.fromEntries(DS.map((c) => [c.id, `${c.cu}.png`]))).toEqual(NPC_PORTRAITS_XIANXIA);
+  it("đủ đúng bảy NPC từng dùng chân dung Xianxia, tên khớp NPC thật", () => {
+    expect(Object.fromEntries(DS.map((c) => [c.id, c.cu]))).toEqual({
+      truong_tran: "elder",
+      duoc_su: "herbalist",
+      tho_ren: "blacksmith",
+      lai_buon: "peddler",
+      tran_uy: "constable",
+      tram_truong: "general",
+      lai_buon_suong: "peddler",
+    });
     for (const c of CA) expect(NPCS.find((n) => n.id === c.id)?.name, c.ma).toBe(c.ten);
-    // từ lô hai: người CHƯA có chân dung nên không khai cột "đang dùng"
+    // từ lô hai: người chưa từng có chân dung cũ nên không khai cột "đang dùng"
     for (const c of [...DS2, ...DS3, ...DS4]) {
-      expect(NPC_PORTRAITS_XIANXIA).not.toHaveProperty(c.id);
       expect(c.cu).toBeUndefined();
     }
     expect(CA.map((c) => c.ma)).toEqual(CA.map((_c, i) => `CD-${String(i + 1).padStart(2, "0")}`));
@@ -372,7 +378,7 @@ describe("chân dung hộp thoại tự vẽ (CD-01..27)", () => {
     expect(vet("tho_ren")).toBeLessThan(8);
   });
 
-  it("thẻ và ảnh đã commit đúng bằng đầu ra của mã; ảnh trong game KHÔNG đổi", () => {
+  it("thẻ và ảnh đã commit đúng bằng đầu ra của mã", () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "chan-dung-"));
     try {
       writeChanDung(dir);
@@ -383,13 +389,14 @@ describe("chân dung hộp thoại tự vẽ (CD-01..27)", () => {
       for (const c of CA) {
         expect(cu.ma[c.ma]).toEqual(moi.ma[c.ma]);
         expect(c.chu_thich.length).toBeLessThanOrEqual(200);
-        for (const f of c.cu ? ["T.png", "hien-tai.png"] : ["T.png"])
-          expect(
-            fs
-              .readFileSync(repo(`docs/art/tu-lam/${c.ma}/${f}`))
-              .equals(fs.readFileSync(path.join(dir, c.ma, f))),
-            `${c.ma}/${f} lệch: chạy node client/scripts/npc-tu-lam/the-chan-dung.mjs`,
-          ).toBe(true);
+        expect(
+          fs
+            .readFileSync(repo(`docs/art/tu-lam/${c.ma}/T.png`))
+            .equals(fs.readFileSync(path.join(dir, c.ma, "T.png"))),
+          `${c.ma}/T.png lệch: chạy node client/scripts/npc-tu-lam/the-chan-dung.mjs`,
+        ).toBe(true);
+        // `hien-tai.png` là bản lưu, chép nguyên từ docs: chỉ cần có mặt
+        expect(fs.existsSync(path.join(dir, c.ma, "hien-tai.png")), c.ma).toBe(!!c.cu);
       }
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });

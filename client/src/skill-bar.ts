@@ -117,6 +117,11 @@ export class SkillTracker {
     return this.book.slots[indexOfSlot(slot)];
   }
 
+  /** Các chiêu đang gắn ở ô 2-5. */
+  equipped(): SkillDef[] {
+    return this.book.slots.map(skillOf).filter((d): d is SkillDef => !!d);
+  }
+
   /** Tầng đã học của chiêu (0 = chưa học). */
   levelOf(skillId: string): number {
     return Object.prototype.hasOwnProperty.call(this.book.learned, skillId)

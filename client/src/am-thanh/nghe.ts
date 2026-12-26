@@ -1,6 +1,7 @@
 /** Trang nghe thử `?nghe=1` (mục 111.5): liệt kê mọi bản nhạc / tiếng kèm MÃ để người dùng nghe lại rồi báo sửa theo mã. Chunk nạp riêng, người chơi thường không tải. */
-import { ELEMENTS } from "@tien-gioi/shared";
+import { ELEMENTS, SKILL_BY_ID } from "@tien-gioi/shared";
 import { sound } from "../audio";
+import { FIRST_CODE, loadCastLib } from "./tieng-chieu";
 import { AMBIENCE, MUSIC, SAMPLES, type AudioFile, type SampleId } from "./danh-muc";
 
 /** Tiếng tổng hợp bằng mã (không có tệp); tiếng chiêu theo hệ là AT-40 trở đi. */
@@ -24,10 +25,17 @@ export const SYNTH: ReadonlyArray<{ code: string; label: string; play: () => voi
   { code: "AT-36", label: "Đạn của quái", play: () => sound.bolt() },
   ...ELEMENTS.map((e, i) => ({
     code: `AT-${40 + i}`,
-    label: `Chiêu hệ ${e.name}`,
-    play: () => sound.cast(e.id, "cone", true),
+    label: `Chiêu hệ ${e.name} (bản lùi)`,
+    play: () => sound.cast({ id: "", element: e.id, shape: "cone", reqRealm: 1 }, true),
   })),
 ];
+
+/** Tiếng riêng từng chiêu, theo thứ tự bảng `tieng-chieu.json`. */
+export const castEntries = (ids: readonly string[]) =>
+  ids.flatMap((id, i) => {
+    const def = SKILL_BY_ID[id];
+    return def ? [{ code: `AT-${FIRST_CODE + i}`, label: def.name, def }] : [];
+  });
 
 export function openNghe(): void {
   const box = document.createElement("section");
@@ -63,6 +71,20 @@ export function openNghe(): void {
     })),
   ]);
   group("Tiếng tổng hợp", [...SYNTH]);
+  add("h3", "Tiếng từng chiêu");
+  const casts = add("div", "Đang tải");
+  loadCastLib().then(
+    ({ table }) => {
+      casts.textContent = "";
+      casts.style.cssText = "display:flex;flex-wrap:wrap;gap:8px";
+      for (const c of castEntries(Object.keys(table))) {
+        const b = add("button", `${c.code} ${c.label}`, casts);
+        b.style.cssText = "min-height:44px;padding:8px 12px";
+        b.addEventListener("click", () => void sound.previewCast(c.def));
+      }
+    },
+    () => (casts.textContent = "Không tải được bảng tiếng chiêu."),
+  );
   const stop = add("button", "Dừng nhạc");
   const close = add("button", "Đóng");
   for (const b of [stop, close])

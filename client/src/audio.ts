@@ -1,6 +1,7 @@
 // Hệ thống âm thanh (mục 111): nhạc nền + lớp môi trường dạng tệp theo bản đồ / tình huống (`am-thanh/`), tiếng dạng tệp, và tiếng tổng hợp bằng Web Audio.
 // Tệp tải dần sau khi vào game, thiếu tệp thì lùi về bản tổng hợp. Tuân thủ chính sách autoplay của trình duyệt và lưu trạng thái tắt tiếng vào localStorage.
 
+import type { SkillDef } from "@tien-gioi/shared";
 import {
   AMBIENCE,
   MUSIC,
@@ -18,6 +19,7 @@ import {
 } from "./am-thanh/chon-nhac";
 import { LoopPlayer, type LoopEnv } from "./am-thanh/loop-player";
 import { VoiceCap } from "./am-thanh/chong-don";
+import { CastVoices, loadCastLib } from "./am-thanh/tieng-chieu";
 import {
   SFX_MAX_S,
   SFX_MIN_GAP_S,
@@ -27,6 +29,9 @@ import {
   statusSfx,
   type SfxRecipe,
 } from "./sfx-recipes";
+
+/** Vừa vào thế giới thì chờ chừng này (ms) mới tải nhạc / tiếng: nhường mạng yếu cho hình bản đồ; trong lúc chờ nghe nhạc tổng hợp. */
+const START_DELAY_MS = 4000;
 
 const MUTE_KEY = "tg_muted";
 const BGM_VOL_KEY = "tg_bgm_vol";
@@ -92,11 +97,22 @@ class SoundEngine {
   private scene: AudioScene | null = null;
   private forced: AudioFile | null = null;
   private combatUntil = 0;
+  private enteredAt = 0;
   private paused = false;
   private synthZone = "";
   private buffers = new Map<FileId, AudioBuffer>();
   private samplesAsked: Promise<void> | null = null;
   private voices = new VoiceCap();
+  private castVoices = new CastVoices<AudioBuffer>({
+    load: loadCastLib,
+    toBuffer: (pcm) => {
+      const b = this.ctx!.createBuffer(1, pcm.length, 32000); // `RATE` của `dung-tieng.ts` (chunk nạp sau)
+      b.getChannelData(0).set(pcm);
+      return b;
+    },
+    later: (fn, ms) => void setTimeout(fn, ms),
+    now: () => performance.now(),
+  });
   private stepIdx = 0;
   private bgmTimer: number | null = null;
   private lastBlipAt = 0;
@@ -268,6 +284,7 @@ class SoundEngine {
   /** Cảnh chơi báo bản đồ + tình huống (~7 lần / giây): đổi bản đồ thì có tiếng dịch chuyển, nhạc và lớp môi trường tự chọn lại. */
   setScene(s: AudioScene) {
     const travelled = this.scene !== null && this.scene.mapId !== s.mapId;
+    if (!this.scene) this.enteredAt = performance.now();
     this.scene = s;
     if (isCombat(s)) this.combatUntil = performance.now() + COMBAT_HOLD_MS;
     else if (travelled || s.limbo) this.combatUntil = 0;
@@ -291,7 +308,7 @@ class SoundEngine {
   private refreshMusic() {
     if (!this.music || !this.amb || this.ctx?.state !== "running" || this.paused) return;
     const on = !this.muted && this.bgmVolume > 0 && (this.forced !== null || !saveData());
-    const s = this.scene;
+    const s = performance.now() - this.enteredAt < START_DELAY_MS ? null : this.scene;
     const want = !on
       ? null
       : (this.forced ?? (s ? MUSIC[pickMusic(s, performance.now() < this.combatUntil)] : null));
@@ -342,14 +359,18 @@ class SoundEngine {
     const buf = this.buffers.get(id);
     if (!buf || !this.ready() || !this.ctx || !this.sfxGain) return false;
     if (!this.voices.take(this.ctx.currentTime, buf.duration)) return true;
-    const src = this.ctx.createBufferSource();
-    const g = this.ctx.createGain();
-    src.buffer = buf;
-    g.gain.value = SAMPLES[id].gain * volume;
-    src.connect(g);
-    g.connect(this.sfxGain);
-    src.start();
+    this.playBuffer(buf, SAMPLES[id].gain * volume);
     return true;
+  }
+
+  private playBuffer(buf: AudioBuffer, volume: number) {
+    const src = this.ctx!.createBufferSource();
+    const g = this.ctx!.createGain();
+    src.buffer = buf;
+    g.gain.value = volume;
+    src.connect(g);
+    g.connect(this.sfxGain!);
+    src.start();
   }
 
   /** Hạ nhạc nền còn `to` trong `s` giây rồi trả lại: tiếng lớn (trùm, đột phá) không bị nhạc che. */
@@ -602,10 +623,38 @@ class SoundEngine {
     }
   }
 
-  /** Tiếng DÙNG CHIÊU theo hệ + hình (`castSfx`); `mine` = chiêu của chính mình (to), người khác trong tầm nhìn nhỏ hơn và nhỏ dần theo khoảng cách (`far` 0..1). */
-  cast(element: unknown, shape: unknown, mine: boolean, far = 1) {
+  /**
+   * Tiếng RIÊNG của chiêu (`am-thanh/tieng-chieu.json`), chưa dựng xong thì dùng tiếng chung theo hệ + hình (`castSfx`); `mine` = chiêu của chính mình (to), người khác trong tầm nhìn nhỏ hơn và nhỏ dần theo khoảng cách (`far` 0..1).
+   * Chiêu từ Hóa Thần trở lên của mình thì nhạc nền lùi xuống.
+   */
+  cast(def: Pick<SkillDef, "id" | "element" | "shape" | "reqRealm">, mine: boolean, far = 1) {
+    if (!this.ready() || !this.ctx || !this.sfxGain) return;
     // khoá chống dồn TÁCH: một người khác ra chiêu trong 50 ms TRƯỚC chiêu của mình không được làm mất tiếng của mình (phản hồi cho chính hành động của mình là tiếng quan trọng nhất; A, review #699)
-    this.playSfx(castSfx(element, shape), mine ? "cast" : "cast-other", mine ? 1 : 0.4 * far);
+    const kind = mine ? "cast" : "cast-other";
+    const volume = mine ? 1 : 0.4 * far;
+    const buf = this.castVoices.get(def.id, def.reqRealm);
+    if (!buf) return this.playSfx(castSfx(def.element, def.shape), kind, volume);
+    const now = this.ctx.currentTime;
+    const last = this.lastSfxAt[kind];
+    if (last !== undefined && now - last < SFX_MIN_GAP_S) return;
+    if (!this.voices.take(now, buf.duration, !mine)) return;
+    this.lastSfxAt[kind] = now;
+    this.playBuffer(buf, volume);
+    if (mine && def.reqRealm >= 5) this.duck(buf.duration * 0.6, 0.45);
+  }
+
+  /** Trang nghe thử: chờ dựng xong (tối đa 3 giây) rồi phát. */
+  async previewCast(def: Parameters<SoundEngine["cast"]>[0]) {
+    this.ensureContext();
+    for (let i = 0; i < 60 && !this.castVoices.get(def.id, def.reqRealm); i++)
+      await new Promise((r) => setTimeout(r, 50));
+    this.cast(def, true);
+  }
+
+  /** Dựng sẵn tiếng các chiêu mình đã học, để lần dùng đầu đã đúng tiếng. */
+  prepareCasts(defs: ReadonlyArray<Pick<SkillDef, "id" | "reqRealm">>) {
+    if (this.muted || this.sfxVolume <= 0 || !this.ctx) return;
+    for (const d of defs) this.castVoices.want(d.id, d.reqRealm);
   }
 
   /** Tiếng đạn tầm xa của quái bắn ra (`boltSfx`, hệ của đạn nếu có). */

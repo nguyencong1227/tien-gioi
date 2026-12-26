@@ -132,7 +132,12 @@ async function main() {
     );
     check(asked.length === 0, `đang tắt tiếng: không tải tệp nào (${asked.length})`);
 
-    await evalJs("window.__sound.setMuted(false)");
+    // giả vừa vào thế giới: 4 giây đầu nhường mạng cho hình bản đồ, chưa xin tệp âm thanh nào
+    await evalJs(
+      "(() => { const s = window.__sound; s.enteredAt = performance.now(); s.setMuted(false); s.__moc = s.enteredAt; })()",
+    );
+    await until("performance.now() - window.__sound.__moc > 2500", "chờ 2,5 giây");
+    check(asked.length === 0, `4 giây đầu chưa tải tệp nào (${asked.length})`);
     const base = await evalJs(
       "(() => { const s = window.__scene; return s.map.inTown(s.predX, s.predY) ? 'town' : 'wild'; })()",
     );

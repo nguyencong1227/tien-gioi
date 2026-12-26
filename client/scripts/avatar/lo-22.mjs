@@ -21,12 +21,12 @@ const SACH = [
   "..hhhhhhhhhhhhh..",
 ];
 const MI = [
-  "......gg.gg......",
-  "....ggGggGwwww...",
-  "...gGggGgwwggww..",
-  "..ggGggGgwwggwwg.",
-  "..gGggGggGwwwwgG.",
-  "kkkkkkkkkkkkkkkkk",
+  "......gg.gg...k.k",
+  "....ggGggGwwwk.k.",
+  "...gGggGgwwgk.k..",
+  "..ggGggGgwwkgkwg.",
+  "..gGggGggGkwkwgG.",
+  "SSSSSSSSSSSSSSSSS",
   ".sssssssssssssss.",
   "sswwsswwsswwsswwS",
   ".sssssssssssssSS.",
@@ -86,12 +86,13 @@ export const MAT_LO_22 = {
     duoi: null,
     mo: 1,
     moi: [],
-    // con cá vàng ngậm ngang miệng, đầu bên phải, đuôi xoè bên trái
+    // con cá đỏ đuôi vàng ngậm ngang miệng, đầu bên phải, đuôi xoè bên trái
     them(c) {
       const a = Math.min(...c.giua);
       // cỡ nhỏ mặt hẹp nên cá ngắn hơn một điểm, không thì đuôi lọt ra ngoài má
-      const CA = c.day > 1 ? ["d..sss.", "ddsssks", "d..ddd."] : ["d.sss.", "ddssks", "d.ddd."];
-      const B = { s: [GOLD, 0], d: [GOLD, 1], k: [GRIP, 3] };
+      const CA =
+        c.day > 1 ? ["d..sss.", "ddsssks", "d..sss.", "....d.."] : ["d.sss.", "ddssks", "d.sss."];
+      const B = { s: [LIP, 1], d: [GOLD, 0], k: [WHITE, 0] };
       CA.forEach((h, j) =>
         [...h].forEach((q, i) => {
           if (q !== ".")
@@ -245,14 +246,14 @@ export const PHU_KIEN_22 = {
     ten: "Thanh diệp dực",
     id: "acc_canh_la",
     ve({ be, khep, L, S, k, vai, hong, ngang, sau, phat, khoetThan }) {
-      const [x0, y0] = [vai.x - (ngang ? 3 * k : 0), lerp(vai.y, hong.y, 0.3)];
+      const [x0, y0] = [vai.x - (ngang ? 3 * k : 0), lerp(vai.y, hong.y, 0.12)];
       const d = sau ? 80 : 40;
       for (const s of ngang ? [-1] : [-1, 1]) {
         const R = 17 * k * be(s) * khep(x0, s, 17 * k * be(s), 0);
         for (const [goc, dai, day, lop] of [
-          [0.42, 0.72, 2.9, 0],
-          [-0.12, 0.96, 3.3, 1],
-          [-0.68, 1, 3.6, 2],
+          [0.3, 0.72, 2.9, 0],
+          [-0.28, 0.96, 3.3, 1],
+          [-0.82, 1, 3.6, 2],
         ]) {
           const t = goc + phat * 0.1;
           const [cx, cy] = [Math.cos(t), Math.sin(t)];

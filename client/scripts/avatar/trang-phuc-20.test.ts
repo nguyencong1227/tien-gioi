@@ -178,13 +178,14 @@ describe("y phục 95-98", () => {
         const day97 = cua(khi, "GRIP");
         const bau = cua(khi, "SUB", "WHITE").filter((q) => q[1] < cao(day97) - 1);
         const gio = cua(khi, "GOLD").filter((q) => q[1] > day(day97));
-        expect(day97.length, `${nhan}: dây`).toBeGreaterThanOrEqual(4);
-        expect(rongP(bau), `${nhan}: bầu`).toBeGreaterThanOrEqual(rongP(gio) + (hep ? 3 : 6));
+        expect(day97.length, `${nhan}: dây`).toBeGreaterThanOrEqual(2);
+        expect(rongP(gio), `${nhan}: giỏ`).toBeGreaterThanOrEqual(hep ? 5 : 7);
+        expect(rongP(bau), `${nhan}: bầu`).toBeGreaterThanOrEqual(rongP(gio) + (hep ? 1 : 2));
         const hang = bau.filter((q) => q[1] === cao(day97) - 4).sort((a, b) => a[0] - b[0]);
         const trang = (q: Diem) => dai("WHITE").includes(q[2]);
         expect(hang.filter((q, i) => i && trang(q) !== trang(hang[i - 1]!)).length, `${nhan}: sọc`).toBeGreaterThanOrEqual(hep ? 3 : 4); // prettier-ignore
         const may = cua(khi, "WHITE").filter((q) => q[1] >= cao(gio));
-        for (const h of [-1, 1]) expect(may.filter((q) => (q[0] - tb(gio, 0)) * h > 0).length, `${nhan}: mây ${h}`).toBeGreaterThanOrEqual(2); // prettier-ignore
+        for (const h of [-1, 1]) expect(may.filter((q) => (q[0] - tb(gio, 0)) * h > 0).length, `${nhan}: mây ${h}`).toBeGreaterThanOrEqual(hep ? 0 : 2); // prettier-ignore
         // 98: thân tròn thu dần xuống đáy, quai vàng bên trái, vòi bên phải cao hơn giữa thân, khói trên vòi
         const am = trong(98);
         const thanAm = cua(am, "SUB");

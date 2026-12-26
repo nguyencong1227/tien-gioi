@@ -8,7 +8,7 @@
  * và `npm run build:packs` (`npc-portrait.test.ts` bắt dòng trỏ tới tệp không có / NPC không có / tên lệch khỏi `NPC_PORTRAIT_BATCH`).
  */
 import { showArtImage } from "./art-image";
-import { artPackId, atlasPackId, type PackController } from "./gfx/packs";
+import { artPackId, type PackController } from "./gfx/packs";
 import { applyMapCard, type CardImg } from "./map-card";
 
 /** Thư mục của gói `art:npc` trong `/packs/` (khớp `NPC_PORTRAIT_BATCH.dir` ở `client/scripts/art/prompt-rules.mjs`, test kiểm). */
@@ -45,23 +45,6 @@ export const NPC_PORTRAITS: Readonly<Record<string, string>> = {
   tho_ren_ben_vong_xuyen: "npc_tho_ren_ben_vong_xuyen.webp", // CD-27 Hải Lão Thiết
 };
 
-/**
- * Chân dung NPC của **Xianxia Pixel Pack (willYEE, CC0)**, người dùng duyệt phương án A cho NPC-01 / 02 / 03 / 05 / 06 / 07 / 08 ngày 1/12/2026 ("A cho chân dung"): id NPC -> tên tệp trong gói
- * `atlas:chan_dung_xianxia` (`client/public/packs/atlas-chan_dung_xianxia/`, dựng bằng `client/scripts/art/dung-chan-dung-xianxia.py`, CREDITS 2c). Loại gói `atlas` chứ không phải `art`: gói `art-*` là ảnh AI
- * của nhóm (`check-credits` đòi JSON nguồn). Hai người lái buôn (Mạc Thông, Phó Quang) dùng chung ảnh "peddler" theo bảng duyệt. ƯU TIÊN THẤP hơn `NPC_PORTRAITS` (ảnh AI): có ảnh AI cho NPC đó thì dùng ảnh AI. Từ mục 109 cả bảy người ĐÃ có ảnh AI nên bảng này chỉ còn là dự phòng.
- */
-export const XIANXIA_PORTRAIT_DIR = "atlas-chan_dung_xianxia";
-export const XIANXIA_PORTRAIT_PACK = "chan_dung_xianxia";
-export const NPC_PORTRAITS_XIANXIA: Readonly<Record<string, string>> = {
-  truong_tran: "elder.png", // NPC-01 Lâm Thanh Tùng
-  duoc_su: "herbalist.png", // NPC-02 Hà lão
-  tho_ren: "blacksmith.png", // NPC-03 Thiết Ngưu
-  lai_buon: "peddler.png", // NPC-05 Mạc Thông
-  tran_uy: "constable.png", // NPC-06 Lôi Báo
-  tram_truong: "general.png", // NPC-07 Tống Vân Hạc
-  lai_buon_suong: "peddler.png", // NPC-08 Phó Quang
-};
-
 /** Ghi đè khi thử trong trình duyệt thật (`?debug` / DEV, `check-npc-portrait.mjs`); bản chạy thật không bao giờ có mục. */
 const overrides = new Map<string, string>();
 
@@ -84,27 +67,17 @@ export interface NpcPortraitTarget {
 export function npcPortraitTarget(
   npcId: unknown,
   portraits: Readonly<Record<string, string>> = NPC_PORTRAITS,
-  xianxia: Readonly<Record<string, string>> = NPC_PORTRAITS_XIANXIA,
 ): NpcPortraitTarget | null {
   if (typeof npcId !== "string") return null;
   const valid = (f: unknown): f is string =>
     typeof f === "string" && f.length > 0 && !f.includes("/");
-  const has = (m: Readonly<Record<string, string>>) =>
-    Object.prototype.hasOwnProperty.call(m, npcId);
   const over = overrides.get(npcId);
   if (over !== undefined) {
     return valid(over) ? { packId: artPackId("npc"), file: `${NPC_PORTRAIT_DIR}/${over}` } : null;
   }
-  // ảnh AI của nhóm (lô 3) trước, rồi tới chân dung Xianxia CC0
-  if (has(portraits)) {
+  if (Object.prototype.hasOwnProperty.call(portraits, npcId)) {
     const f = portraits[npcId];
     return valid(f) ? { packId: artPackId("npc"), file: `${NPC_PORTRAIT_DIR}/${f}` } : null;
-  }
-  if (has(xianxia)) {
-    const f = xianxia[npcId];
-    return valid(f)
-      ? { packId: atlasPackId(XIANXIA_PORTRAIT_PACK), file: `${XIANXIA_PORTRAIT_DIR}/${f}` }
-      : null;
   }
   return null;
 }
