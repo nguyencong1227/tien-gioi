@@ -168,6 +168,15 @@ describe("kiểu tóc 89-92", () => {
     }
   });
 
+  it.each(CO)("%s: góc chéo: ngọn nến còn đủ sắc vàng, không chỉ còn que nâu", (_i, S) => {
+    const chot = (p: Diem[]) => {
+      const day = Math.min(...p.map((q) => q[1]));
+      return p.filter((q) => dai("GOLD").slice(0, 2).includes(q[2]) && q[1] < day + 3).length; // sắc tối là viền
+    };
+    expect(chot(truoc(S, 90, "down_right")), "trước").toBeGreaterThanOrEqual(1);
+    expect(chot(dau(S, tocLay(S, "up_right", 0, 90))), "sau").toBeGreaterThanOrEqual(1);
+  });
+
   it.each(CO)("%s: không kiểu nào che mắt của mặt nào", (_i, S) => {
     for (const d of ["down", "right"])
       for (const t of MA_TOC_LO_18) {

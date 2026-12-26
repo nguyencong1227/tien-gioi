@@ -64,11 +64,11 @@ export const TOC_LO_19 = {
   // thuyền buồm vàng, hai cánh buồm trắng và màu dây
   93: { ten: "phàm chu kế", cho: "nam", dai: 1.6, rong: 1.0, mai: "vuot", mai_ben: 1.0, ...kieu(THUYEN, -0.62) }, // prettier-ignore
   // cây tùng phủ tuyết, sao vàng trên ngọn
-  94: { ten: "tuyết tùng kế", cho: "nam", dai: 1.4, rong: 1.0, mai: "lech", mai_ben: 1.0, ...kieu(THONG, -0.62) }, // prettier-ignore
+  94: { ten: "tuyết tùng kế", bop_xa: 0.86, cho: "nam", dai: 1.4, rong: 1.0, mai: "lech", mai_ben: 1.0, ...kieu(THONG, -0.62) }, // prettier-ignore
   // cá vàng nhảy trên sóng, đầu quay cùng phía mặt
   95: { ten: "kim ngư kế", bop_xa: 0.86, cho: "nu", dai: 2.4, rong: 1.0, mai: "ngoi", mai_ben: 1.5, ...kieuGiu(CA_VANG, -0.6) }, // prettier-ignore
   // hộp quà thắt nơ vàng
-  96: { ten: "lễ hạp kế", cho: "nu", dai: 1.6, rong: 1.0, mai: "thua", mai_ben: 1.4, ...kieu(HOP, -0.6) }, // prettier-ignore
+  96: { ten: "lễ hạp kế", bop_xa: 0.86, cho: "nu", dai: 1.6, rong: 1.0, mai: "thua", mai_ben: 1.4, ...kieu(HOP, -0.6) }, // prettier-ignore
 };
 export const MA_TOC_LO_19 = Object.keys(TOC_LO_19).map(Number);
 

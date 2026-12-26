@@ -76,7 +76,7 @@ export const TOC_LO_18 = {
   // chong chóng tre hai cánh
   89: { ten: "trúc tinh đình kế", cho: "nam", dai: 1.4, rong: 1.0, mai: "lech", mai_ben: 1.0, ...kieu(CHONG_CHONG, -0.62) }, // prettier-ignore
   // nến cháy trên đĩa vàng
-  90: { ten: "chúc quang kế", cho: "nam", dai: 1.8, rong: 1.0, mai: "vuot", mai_ben: 1.0, ...kieu(NEN, -0.62) }, // prettier-ignore
+  90: { ten: "chúc quang kế", bop_xa: 0.86, cho: "nam", dai: 1.8, rong: 1.0, mai: "vuot", mai_ben: 1.0, ...kieu(NEN, -0.62) }, // prettier-ignore
   // thiên nga cổ cong
   91: { ten: "thiên nga kế", bop_xa: 0.86, cho: "nu", dai: 2.6, rong: 1.0, mai: "ngoi", mai_ben: 1.6, ...kieuGiu(THIEN_NGA, -0.6) }, // prettier-ignore
   // chuông vàng dưới nơ
