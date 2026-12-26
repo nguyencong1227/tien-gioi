@@ -7,7 +7,7 @@ import { du, vat, vatNu } from "./trang-phuc-2.mjs";
 
 const { MAIN, SUB, WHITE, GOLD, GRIP } = RAMP;
 /** Bảng ký tự chung: s S D màu phụ sáng dần tối, w W v trắng, g G vàng, k mực. */
-const B = { m: [MAIN, 0], M: [MAIN, 1], d: [MAIN, 3], s: [SUB, 0], S: [SUB, 1], D: [SUB, 2], w: [WHITE, 0], W: [WHITE, 1], v: [WHITE, 2], g: [GOLD, 0], G: [GOLD, 1], k: [GRIP, 3], b: [GRIP, 1] }; // prettier-ignore
+const B = { m: [MAIN, 0], M: [MAIN, 1], d: [MAIN, 3], s: [SUB, 0], S: [SUB, 1], D: [SUB, 2], w: [WHITE, 0], W: [WHITE, 1], v: [WHITE, 2], u: [WHITE, 3], g: [GOLD, 0], G: [GOLD, 1], k: [GRIP, 3], b: [GRIP, 1] }; // prettier-ignore
 
 export const OUTFITS_TP14 = {
   // lầu các ba tầng mái cong, cửa sổ sáng đèn, trời đêm có sao
@@ -106,22 +106,21 @@ export const OUTFITS_TP14 = {
         else L.decal(x, y, MAIN, p, (y - yW) / cao < 0.45 ? 1 : 2);
       });
       const CUA = [
-        "ss.s.....s.ss",
-        "ss.s.....s.ss",
-        "sssS.....sssS",
-        ".sS..w.w..sS.",
-        ".sS..k.k..sS.",
-        "..sSsssssSS..",
+        "ss.........ss",
+        "s.s.......s.s",
+        "sss.w...w.sss",
+        ".sS.k...k.SS.",
+        "..SssssssSS..",
         "..sssssssSS..",
-        ".sswssssswSD.",
-        ".ssssssssSSD.",
-        "s.sSSSSSSDD.D",
-        "s.s.D...D.D.D",
+        "..swssssswSD.",
+        "...sssSSSSD..",
+        "..s.S.S.D.D..",
+        "..s..S..D..D.",
       ];
-      dong(L, [PART.SKIRT], CUA, B, cx - 6, Math.round(bottom - 15));
+      dong(L, [PART.SKIRT], CUA, B, cx - 6, Math.round(bottom - 12));
     },
   },
-  // đầu voi trắng nhìn thẳng: hai tai lớn, trán đội khăn thêu, ngà vàng, vòi buông
+  // đầu voi trắng nhìn thẳng: hai tai lớn xám viền tối (tay áo che bớt vẫn nhận ra), trán đội khăn thêu, ngà vàng, vòi buông
   74: {
     ten: "Bạch tượng cát phục",
     id: "outfit_bach_tuong",
@@ -141,21 +140,20 @@ export const OUTFITS_TP14 = {
       });
       const VOI = [
         ".....gggg.....",
-        ".ww.wssssw.ww.",
-        "wwWwwwggwwwWww",
-        "wvvWwwwwwwWvvw",
-        "wvvWkwwwwkWvvw",
-        "wvvWwwwwwwWvvw",
-        ".wWWwwwwwWWWw.",
-        "..W.gwwwwg.W..",
-        "....gvwwvg....",
+        ".uuuwsssswuuu.",
+        "uvvuwwggwwuvvu",
+        "uvvuwwwwwwuvvu",
+        "uvvukwwwwkuvvu",
+        "uvvuwwwwwwuvvu",
+        ".uuuwwwwwwuuu.",
+        "..u.gwwwwg.u..",
+        "....gvvvvg....",
         "...g.wwWv.g...",
-        ".....vwwv.....",
-        ".....wwWv.....",
-        "......wWWw....",
-        ".......ww.....",
+        ".....vvvv.....",
+        "......wWv.wu..",
+        ".......wwwu...",
       ];
-      dong(L, [PART.SKIRT], VOI, B, cx - 7, Math.round(bottom - 16));
+      dong(L, [PART.SKIRT], VOI, B, cx - 7, Math.round(bottom - 14));
     },
   },
 };
@@ -266,7 +264,7 @@ export const MU_TP14_MAU = {
 };
 
 /** Đóng hình ký tự giữa nền áo choàng: `nen(x, y)` trả [dải màu, sắc] của nền. */
-const tranh = (hinh, dx, tren, nen) =>
+export const tranh = (hinh, dx, tren, nen) =>
   function ve(L, S, J, { rows, vai, day }) {
     const cx = Math.round(vai.x) - (J.dir === "right" ? 5 : 0);
     const y0 = Math.round(vai.y) + 3;

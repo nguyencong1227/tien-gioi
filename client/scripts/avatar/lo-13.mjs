@@ -15,6 +15,7 @@ export function dungTrenDau(k, dir, hinh, v, d, giu) {
     g: [GOLD, 0],
     G: [GOLD, 1],
     w: [WHITE, 0],
+    v: [WHITE, 2],
     k: [GRIP, 3],
   };
   const y0 = Math.max(1, Math.round(k.T.oy + v * k.R) - cao + 1);

@@ -23,6 +23,8 @@ import { PHU_KIEN_11 } from "./lo-11.mjs";
 import { PHU_KIEN_12 } from "./lo-12.mjs";
 import { PHU_KIEN_13 } from "./lo-13.mjs";
 import { PHU_KIEN_14 } from "./lo-14.mjs";
+import { PHU_KIEN_15 } from "./lo-15.mjs";
+import { PHU_KIEN_16 } from "./lo-16.mjs";
 import { PHU_KIEN_9 } from "./lo-9.mjs";
 import { skeleton } from "./rig.mjs";
 import { CHOANG_SHOP, OUTFITS_SHOP } from "./shop.mjs";
@@ -40,6 +42,8 @@ import { CHOANG_TP11, MU_TP11, OUTFITS_TP11 } from "./trang-phuc-11.mjs";
 import { CHOANG_TP12, MU_TP12, OUTFITS_TP12 } from "./trang-phuc-12.mjs";
 import { CHOANG_TP13, MU_TP13, OUTFITS_TP13 } from "./trang-phuc-13.mjs";
 import { CHOANG_TP14, MU_TP14, OUTFITS_TP14 } from "./trang-phuc-14.mjs";
+import { CHOANG_TP15, MU_TP15, OUTFITS_TP15 } from "./trang-phuc-15.mjs";
+import { CHOANG_TP16, MU_TP16, OUTFITS_TP16 } from "./trang-phuc-16.mjs";
 import { CHOANG_TP9, MU_TP9, OUTFITS_TP9 } from "./trang-phuc-9.mjs";
 
 /** Dải bốn sắc [sáng, gốc, tối, mực] sinh từ MỘT màu gốc (quy ước nhuộm: `docs/art/NGOAI_HINH_LOP.md`). */
@@ -271,6 +275,8 @@ export function frameLayers(S, look, dir, anim, f, P) {
           OUTFITS_TP12[look.outfit] ??
           OUTFITS_TP13[look.outfit] ??
           OUTFITS_TP14[look.outfit] ??
+          OUTFITS_TP15[look.outfit] ??
+          OUTFITS_TP16[look.outfit] ??
           OUTFITS_TB[look.outfit] ??
           OUTFITS_TB2[look.outfit],
       ),
@@ -297,7 +303,9 @@ export function frameLayers(S, look, dir, anim, f, P) {
     CHOANG_TP11[look.choang] ??
     CHOANG_TP12[look.choang] ??
     CHOANG_TP13[look.choang] ??
-    CHOANG_TP14[look.choang]
+    CHOANG_TP14[look.choang] ??
+    CHOANG_TP15[look.choang] ??
+    CHOANG_TP16[look.choang]
   )
     parts.cloak = { layer: choangLayer(S, J, look.choang), x: 0, y: 0 };
   if (
@@ -315,6 +323,8 @@ export function frameLayers(S, look, dir, anim, f, P) {
     MU_TP12[look.mu] ??
     MU_TP13[look.mu] ??
     MU_TP14[look.mu] ??
+    MU_TP15[look.mu] ??
+    MU_TP16[look.mu] ??
     MU_TP5_U[look.mu]
   ) {
     parts.hat = { layer: muTile(S, dir, look.mu), x: hx, y: hy };
@@ -337,7 +347,9 @@ export function frameLayers(S, look, dir, anim, f, P) {
     PHU_KIEN_11[look.phuKien] ??
     PHU_KIEN_12[look.phuKien] ??
     PHU_KIEN_13[look.phuKien] ??
-    PHU_KIEN_14[look.phuKien]
+    PHU_KIEN_14[look.phuKien] ??
+    PHU_KIEN_15[look.phuKien] ??
+    PHU_KIEN_16[look.phuKien]
   )
     parts.accessory = { layer: phuKienLayer2(S, J, look.phuKien), x: 0, y: 0 };
   // không mặc áo choàng / không đeo phụ kiện / không đội mũ thì không có lớp đó (client: thiếu tờ thì bỏ qua)

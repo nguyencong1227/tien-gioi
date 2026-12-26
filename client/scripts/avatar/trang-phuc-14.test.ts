@@ -178,6 +178,8 @@ describe("y phục 71-74", () => {
         expect(tb(cat), nhan).toBeGreaterThan(tb(cua73) + 3);
         expect(mat73.length, nhan).toBeGreaterThanOrEqual(1);
         if (!hep) expect(cua73.filter((q) => q[1] < mat73[0]![1]).length, `${nhan}: càng`).toBeGreaterThanOrEqual(6); // prettier-ignore
+        // càng tách khỏi thân, chìa ra hai mép vạt và không cái nào chạm mắt (B: càng cũ chỉ là hai nhú nhỏ)
+        if (!hep) for (const s of [-1, 1]) expect(cua73.filter((q) => q[1] < mat73[0]![1] && (q[0] - Math.round(K.hipC.x)) * s >= 4).length, `${nhan}: càng ${s}`).toBeGreaterThanOrEqual(3); // prettier-ignore
         // 74: đầu voi: hàng tai rộng gấp đôi hàng vòi, hai mắt, ngà vàng dưới mắt
         const voi = vay(74);
         const than = cua(voi, "WHITE");
@@ -186,7 +188,7 @@ describe("y phục 71-74", () => {
         expect(mat74.length, nhan).toBeGreaterThanOrEqual(1);
         const taiVoi = rong.get(mat74[0]![1])!;
         expect(taiVoi, nhan).toBeGreaterThanOrEqual(hep ? 6 : 9);
-        const voiDuoi = rong.get(day(than) - 1)!;
+        const voiDuoi = rong.get(day(than) - 2)!; /* trên khúc vòi cuộn */
         expect(voiDuoi, `${nhan}: vòi`).toBeLessThanOrEqual(hep ? taiVoi - 2 : taiVoi / 2);
         expect(day(than) - mat74[0]![1], nhan).toBeGreaterThanOrEqual(8);
         const nga = cua(voi, "GOLD").filter((q) => q[1] > mat74[0]![1]);

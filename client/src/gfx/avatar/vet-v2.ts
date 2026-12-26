@@ -10,8 +10,8 @@ import type { AvatarAnchors, BakedDir } from "./anchors";
 import type { RawImage } from "./compose";
 import { bakedRowOf8, isDiagonal8, type Dir8 } from "./dir8";
 import type { Rgb } from "./dye";
-import type { FxDraw, FxSheet } from "./fx-sheet";
-import { fxFrameOf, type FxTrailStore } from "./fx-trail";
+import { fxDrawOf, type FxDraw, type FxSheet } from "./fx-sheet";
+import type { FxTrailStore } from "./fx-trail";
 
 /** Thư mục gốc các tờ vệt MỚI của gói v2 (có `/` cuối): tệp ở `<gốc><cỡ>/<tờ>.png` (không có JSON). Không nằm trong gói tải trước (`stamp-sw.mjs` bỏ qua). */
 export const VET_V2_BASE_URL = "/assets/avatar-v2-fx/";
@@ -170,15 +170,16 @@ export function vetFrameV2(
   const { row, flip } = bakedRowOf8(dir);
   const t = a.frames.get(row)?.get(anim)?.[idx]?.trail;
   if (!t || !Number.isInteger(t.col) || t.col < 0) return null;
-  const dx = flip ? 0 - t.dx : t.dx; // `0 - x` (không phải `-x`): dx = 0 thì ra 0, không ra -0
   const family = vetFamilyOf(t.sheet);
   if (family) {
     const ready = stores.plain?.ready(t.sheet) ?? null;
     if (!ready) return null;
+    const hit = memoGet(t, ready, flip);
+    if (hit) return hit;
     const { cell, margin } = ready.sheet;
     const r = family.dirs.indexOf(row);
     if (r < 0 || (t.col + 1) * cell.w > ready.image.w) return null;
-    return {
+    return memoSet(t, ready, flip, {
       sheet: t.sheet,
       draw: {
         sx: t.col * cell.w,
@@ -190,13 +191,45 @@ export function vetFrameV2(
         flipX: flip,
       },
       ready,
-      dx,
+      dx: flip ? 0 - t.dx : t.dx, // `0 - x` (không phải `-x`): dx = 0 thì ra 0, không ra -0
       dy: t.dy,
-    };
+    });
   }
   // tờ cũ (`slash`, `cast_*`): chỉ có hàng `down` / `right` / `up`; hướng chéo mà trỏ vào tờ cũ là gói sai => không vẽ
   if (!stores.old || isDiagonal8(dir)) return null;
-  const f = fxFrameOf(stores.old, t.sheet, dir, t.col);
-  if (!f) return null;
-  return { sheet: f.anim, draw: f.draw, ready: f.ready, dx, dy: t.dy };
+  const ready = stores.old.get(t.sheet); // danh sách trắng tên tờ nằm ở `FxTrailStore.get`; tờ chưa nạp thì bắt đầu nạp và trả null
+  if (!ready) return null;
+  const hit = memoGet(t, ready, flip);
+  if (hit) return hit;
+  const draw = fxDrawOf(ready.sheet, dir, t.col);
+  if (!draw) return null;
+  return memoSet(t, ready, flip, {
+    sheet: t.sheet,
+    draw,
+    ready,
+    dx: flip ? 0 - t.dx : t.dx,
+    dy: t.dy,
+  });
+}
+
+/**
+ * Bộ nhớ đệm VẬT NHẬN DẠNG theo khai `vet` của khung (đối tượng `trail` của bảng neo, sống suốt phiên): cùng một khung, cùng tờ đã nạp (`ready`), cùng chiều lật thì trả lại ĐÚNG đối tượng
+ * đã dựng, nên vòng nóng của cảnh (mỗi khung hình, mỗi người đang ra đòn) không cấp object mới. Tờ nạp lại (`ready` khác) thì dựng lại.
+ */
+const memo = new WeakMap<
+  object,
+  { ready: VetReady; byFlip: [VetFrame | undefined, VetFrame | undefined] }
+>();
+function memoGet(t: object, ready: VetReady, flip: boolean): VetFrame | undefined {
+  const m = memo.get(t);
+  return m && m.ready === ready ? m.byFlip[flip ? 1 : 0] : undefined;
+}
+function memoSet(t: object, ready: VetReady, flip: boolean, v: VetFrame): VetFrame {
+  let m = memo.get(t);
+  if (!m || m.ready !== ready) {
+    m = { ready, byFlip: [undefined, undefined] };
+    memo.set(t, m);
+  }
+  m.byFlip[flip ? 1 : 0] = v;
+  return v;
 }

@@ -9,6 +9,7 @@ import {
   CHIBI_TOP_ABOVE_GROUND,
   figureHeight,
   PLAYER_LABEL_Y,
+  occlusionSize,
 } from "./avatar-offsets";
 
 const load = (size: string, edit?: (raw: any) => void): AvatarAnchors => {
@@ -85,5 +86,33 @@ describe("avatarOffsets", () => {
     });
     expect(figureHeight(a)).toBeGreaterThanOrEqual(0);
     expect(() => avatarOffsets(a)).not.toThrow();
+  });
+});
+
+describe("occlusionSize: cỡ hiệu dụng của hình người để xét che khuất sau cây (ô có lề của gói v2)", () => {
+  const V2 = { x: 11, y: 8 };
+  it("không lề (hình dựng sẵn / bản 1): giữ nguyên displayWidth và nửa displayHeight", () => {
+    expect(occlusionSize(40, 52, 1, 1, { x: 0, y: 0 })).toEqual({ w: 40, halfH: 26 });
+  });
+
+  it("ô gói v2 62x68 lề 11 x 8: trả về thân thật 40 px và nửa cao 26 px (= như ô 40x52)", () => {
+    expect(occlusionSize(62, 68, 1, 1, V2)).toEqual({ w: 40, halfH: 26 });
+  });
+
+  it("theo tỉ lệ phóng hiện tại (cả khi lật ngang: scaleX âm): lề cũng phóng theo", () => {
+    expect(occlusionSize(124, 136, 2, 2, V2)).toEqual({ w: 80, halfH: 52 });
+    expect(occlusionSize(62, 68, -1, 1, V2)).toEqual({ w: 40, halfH: 26 });
+    // tween nén / giãn (sy 0,9): nửa cao = 68 * 0,9 / 2 - 8 * 0,9
+    const t = occlusionSize(62 * 1.1, 68 * 0.9, 1.1, 0.9, V2);
+    expect(t.w).toBeCloseTo(40 * 1.1, 6);
+    expect(t.halfH).toBeCloseTo(26 * 0.9, 6);
+  });
+
+  it("không bao giờ âm hay NaN: cỡ nhỏ hơn lề, tỉ lệ hỏng", () => {
+    expect(occlusionSize(10, 10, 1, 1, V2)).toEqual({ w: 0, halfH: 0 });
+    const r = occlusionSize(62, 68, NaN, Infinity, V2);
+    expect(Number.isFinite(r.w) && Number.isFinite(r.halfH)).toBe(true);
+    expect(r.w).toBeGreaterThanOrEqual(0);
+    expect(r.halfH).toBeGreaterThanOrEqual(0);
   });
 });

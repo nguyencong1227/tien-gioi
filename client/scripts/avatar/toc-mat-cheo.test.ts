@@ -169,6 +169,15 @@ describe("mặt góc chéo", () => {
       (r, _u, v) => r === RAMP.LIP && Math.abs(v - 0.5 - Math.round(R * 0.62)) < 0.1,
     );
     // 65: bông hồng ngậm ở khoé miệng bên GẦN nên tâm màu môi lệch ngược lại
+    // 80, 81: ngậm dao và cười nhe răng: chuôi dao / khoé miệng nằm bên gần, nên xét lưỡi dao và hàm răng
+    if (ma === 80 || ma === 81) {
+      const rang = diem(
+        L,
+        (r, _u, v) => r === (ma === 80 ? RAMP.STEEL : RAMP.WHITE) && v > R * 0.5,
+      );
+      expect(tb(rang, 0)).toBeGreaterThan(0.4);
+      return;
+    }
     if (ma !== 65 && moi.length && moi.length < 5) expect(tb(moi, 0)).toBeGreaterThan(0.4);
   });
 
@@ -196,6 +205,24 @@ describe("mặt góc chéo", () => {
         return;
       }
       const [gan, xa] = [N(0).filter((p) => p[0] < R * 0.2), N(0).filter((p) => p[0] > R * 0.2)];
+      if (ma === 79) {
+        // choáng váng: hai dấu X thay con ngươi, cả hai cột
+        for (const n of [0, 1]) {
+          const x = diem(mat("down_right", ma, n), (r) => r === RAMP.GRIP).map((p) => p[0]);
+          expect(N(n).length).toBe(0);
+          expect(x.filter((u) => u < R * 0.2).length).toBe(5);
+          expect(x.filter((u) => u > R * 0.2).length).toBeGreaterThanOrEqual(2);
+        }
+        return;
+      }
+      if (ma === 82) {
+        // hoa che trọn mắt GẦN, mắt xa vẫn mở
+        const nhuy = diem(mat("down_right", ma), (r) => r === RAMP.GOLD).map((p) => p[0]);
+        expect([gan.length, N(1).length]).toEqual([0, 0]);
+        expect(xa.length).toBeGreaterThan(0);
+        expect(Math.max(...nhuy)).toBeLessThan(R * 0.2);
+        return;
+      }
       if (ma === 57) {
         // nháy mắt GẦN: bên gần chỉ còn vòng mi, mắt xa vẫn mở
         const mi = diem(

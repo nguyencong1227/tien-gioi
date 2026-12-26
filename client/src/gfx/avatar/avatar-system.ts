@@ -158,6 +158,8 @@ export class AvatarSystem {
   /** Cỡ khung / bảng kê bản 1 (để so với v2). */
   private readonly manifest: AvatarArtManifest;
   private readonly v2Enabled: boolean;
+  /** Lề của ô ghép (gói v2: `AVATAR_V2_PAD`; còn lại không lề) */
+  private readonly pad: CellPad;
   /** Gói v2 đã sẵn sàng (đã tải + đọc `manifest.json`); `null` = không bật hoặc chưa tải xong (mọi ngoại hình ở bản 1, sẽ tự nâng cấp khi v2 về). */
   private v2: {
     store: AvatarLayerStore;
@@ -187,6 +189,7 @@ export class AvatarSystem {
       });
     const b = AVATAR_TIER_BUDGET[o.tier];
     const pad = o.v2 ? AVATAR_V2_PAD : NO_PAD;
+    this.pad = pad;
     const cell = paddedCell(AVATAR_FRAME, pad);
     this.controller = new AvatarController({
       scene: o.scene,
@@ -294,6 +297,11 @@ export class AvatarSystem {
     return this.store.latest(lookKey);
   }
 
+  /** Lề trong suốt quanh khung nguồn của ô ghép hiện dùng (để bù khi tính cỡ hiệu dụng của người chơi: che khuất sau cây...). */
+  cellPad(): CellPad {
+    return this.pad;
+  }
+
   /** Số liệu kho ảnh của gói v2 (`null` khi không bật hoặc chưa tải xong bảng kê): cho `?perf=1` và test. */
   v2Stats(): LayerStoreStats | null {
     return this.v2?.store.stats() ?? null;
@@ -365,7 +373,7 @@ export class AvatarSystem {
    * Bảng neo để lấy VỆT theo từng khung (`vet` của gói v2, `vetFrameV2`): chỉ khi ngoại hình `lookKey` đang ở gói v2 VÀ bảng neo đã tải. Gói bản 1 / chưa tải xong thì `null`: cảnh giữ cách tra vệt
    * cũ (theo chỉ số khung thân) y nguyên. Gói v2 đã tải mà khung không khai `vet` nghĩa là khung đó KHÔNG có vệt (không lùi về cách cũ: chỉ số khung v2 không ứng với cột tờ vệt cũ).
    */
-  trailAnchors(lookKey: string): AvatarAnchors | null {
+  v2Anchors(lookKey: string): AvatarAnchors | null {
     const key = this.keyOf(lookKey);
     return isV2Key(key) ? this.anchorsOf(key) : null;
   }

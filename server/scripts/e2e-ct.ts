@@ -9,8 +9,7 @@
 //   6. Bộ nhớ: số texture CT sống <= trần của bậc (Cao 12); hết giờ thì sprite gỡ hết; 0 lỗi console.
 // Ảnh chụp lúc đòn nổ: đặt `E2E_SHOTS=<thư mục>` (mỗi ca một ảnh để đọc bằng mắt). Thoát 0 khi đạt, 1 khi sai. Không ghi vào `server/data/players` thật.
 //
-// Chạy: `npm run build -w client && cd server && npx tsx scripts/e2e-ct.ts` (cần google-chrome; client/dist phải là bản build mới). Mất ~1 phút. CHƯA có lệnh `e2e:ct` trong package.json vì `e2e-all.test.ts` đòi dòng chi phí
-// ở `shard-costs.ts` đo từ >= 5 lượt CI (`only=<tên>`, quy tắc 6 của `docs/VAN_HANH.md` mục 10.3); khi có số đo thì thêm lệnh + dòng chi phí rồi nối nightly.
+// Chạy: `npm run build -w client && cd server && npx tsx scripts/e2e-ct.ts` (cần google-chrome; client/dist phải là bản build mới). Mất ~1 phút. `--slow-frame <ms>` (hoặc `TG_SLOW_FRAME_MS`) giả khung chậm của runner; lệnh: `npm run e2e:ct -w server`.
 import { execSync, type ChildProcess } from "node:child_process";
 import { existsSync, mkdtempSync } from "node:fs";
 import http from "node:http";
@@ -23,6 +22,7 @@ import { WebSocketTransport } from "@colyseus/ws-transport";
 import { BOSS_BY_KIND, DEFAULT_MAP_ID } from "@tien-gioi/shared";
 import { Tab, sleep, listenWithRetry, removeTmpDirs, killChrome } from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
+import { slowFrameMs, slowFrameSource } from "./chrome-slow-frame";
 import { freePort } from "../src/test-port.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -96,7 +96,7 @@ async function main() {
     const ev = (e: string) => T.ev(e);
 
     await T.send("Page.addScriptToEvaluateOnNewDocument", {
-      source: `localStorage.setItem("tg_newbie_guide_dismissed", "1"); localStorage.setItem("tg_quality", "high"); localStorage.setItem("tien-gioi:name", ${JSON.stringify(NAME)}); localStorage.setItem("tien-gioi:secret", ${JSON.stringify(SECRET)});`,
+      source: `localStorage.setItem("tg_newbie_guide_dismissed", "1"); localStorage.setItem("tg_quality", "high"); localStorage.setItem("tien-gioi:name", ${JSON.stringify(NAME)}); localStorage.setItem("tien-gioi:secret", ${JSON.stringify(SECRET)});${slowFrameSource(slowFrameMs())}`,
     });
     await T.send("Page.navigate", { url: `http://127.0.0.1:${PORT}/?debug=1` });
     await T.waitFor(
