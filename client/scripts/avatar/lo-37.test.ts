@@ -770,25 +770,30 @@ describe("ngoại hình vũ khí 152-155", () => {
     // 152: thân kim thuôn nhọn, lỗ kim phía tay, chỉ màu phụ xỏ qua lỗ rồi buông một bên
     const km = o0("152");
     const [kimK, chi] = [cua(km, "MAIN"), cua(km, "SUB")];
-    expect(kimK.length, "thân kim").toBeGreaterThanOrEqual(33);
+    expect(kimK.length, "thân kim").toBeGreaterThanOrEqual(44);
     const loK = hang(kimK, 0).filter(
       (x) => !kimK.some((q) => q[0] === x && (q[1] === 0 || q[1] === -1)),
     );
     expect(loK.length, "lỗ kim").toBeGreaterThanOrEqual(3);
     expect(max(kimK, 0) - Math.max(...loK), "lỗ phía tay").toBeGreaterThanOrEqual(8);
     expect(rong(kimK) - beX(kimK, max(kimK, 0)), "kim nhọn").toBeGreaterThanOrEqual(4);
+    const than_ = hang(kimK, 0).filter((x) => x > Math.max(...loK) + 1);
     expect(
-      hang(kimK, 0).filter((x) => beX(kimK, x) <= 2).length,
-      "mũi kim mảnh",
-    ).toBeGreaterThanOrEqual(9);
-    expect(chi.length, "chỉ").toBeGreaterThanOrEqual(23);
+      than_.filter((x) => beX(kimK, x) <= 4).length,
+      "thân kim mảnh hơn đầu lỗ",
+    ).toBeGreaterThanOrEqual(7);
+    expect(
+      kimK.filter((q) => than_.includes(q[0]) && q[2] === dai("MAIN")[0]).length,
+      "lõi thép sáng",
+    ).toBeGreaterThanOrEqual(5);
+    expect(chi.length, "chỉ").toBeGreaterThanOrEqual(27);
     expect(
       chi.filter((q) => loK.includes(q[0]) && Math.abs(q[1] + 0.5) < 1).length,
       "chỉ xỏ lỗ",
     ).toBeGreaterThanOrEqual(4);
-    expect(max(chi, 1) - max(kimK, 1), "chỉ buông ngoài thân").toBeGreaterThanOrEqual(3);
+    expect(max(chi, 1) - max(kimK, 1), "chỉ buông ngoài thân").toBeGreaterThanOrEqual(5);
     expect(min(chi, 1), "chỉ một bên").toBeGreaterThanOrEqual(-1);
-    expect(hang(chi, 0).length, "chỉ dài").toBeGreaterThanOrEqual(8);
+    expect(hang(chi, 0).length, "chỉ dài").toBeGreaterThanOrEqual(6);
     // 153: khoen màu phụ phía tay, thân thẳng mảnh, đầu cong ngược về một bên, ngạnh chĩa về tay
     const lc = o0("153");
     const [thep, khoen] = [cua(lc, "MAIN"), cua(lc, "SUB")];

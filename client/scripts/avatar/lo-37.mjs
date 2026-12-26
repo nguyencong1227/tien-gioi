@@ -338,14 +338,18 @@ export const KIEM_LO_37 = {
       if (t < 0 || t > dai) return null;
       const a = Math.abs(s);
       const lo = t > dai * 0.1 && t < dai * 0.36;
-      // chỉ xỏ qua lỗ rồi buông lượn dọc một bên thân
+      // chỉ xỏ qua lỗ rồi buông võng một bên, không lấn thân kim
+      const v = 4.2 + 2 * Math.sin(((t / dai - 0.2) * Math.PI) / 0.5);
       if (
-        (lo && t > dai * 0.2 && s > -0.9 && s < 4 && t < dai * 0.32) ||
-        (t > dai * 0.24 && t < dai * 0.86 && Math.abs(s - 3.9 - 0.9 * Math.sin(t)) < 0.9)
+        (lo && t > dai * 0.16 && t < dai * 0.32 && s > -0.9 && s < 3.6) ||
+        (t > dai * 0.2 && t < dai * 0.72 && Math.abs(s - v) < 1.5)
       )
         return [SUB, s < 2 ? 0 : 1];
-      if (t < dai * 0.46) return a < 2.6 && !(a < 0.9 && lo) ? [MAIN, s < 0 ? 0 : 2] : null;
-      return a < 1.9 * (1 - (t / dai) * 0.7) ? [MAIN, s < 0 ? 0 : 1] : null;
+      if (t < dai * 0.42) return a < 2.6 && !(a < 0.9 && lo) ? [MAIN, s < 0 ? 0 : 2] : null;
+      // thân đủ dày để lõi thép sáng còn lại sau viền
+      return a < (t > dai * 0.8 ? 1.9 * (1 - (t / dai - 0.8) * 3.4) : 1.9)
+        ? [MAIN, s < 0 ? 0 : 1]
+        : null;
     },
   },
   // lưỡi câu khổng lồ: khoen màu phụ, thân thẳng, móc cong ngược có ngạnh
