@@ -717,10 +717,10 @@ Bốn mức hiểu biết của thợ săn (đo càng thật thì càng chậm):
 
 | Bản đồ | Loài | Số con | Giả định (s) | Biết hết bản đồ | Máy tính 1280x720 (nhìn 1138x640 px) | Điện thoại ngang 844x390 (nhìn 1125x520 px) | Điện thoại dọc 390x844 (nhìn 508x1100 px) |
 |---|---|---:|---:|---:|---:|---:|---:|
-| Lạc Hà Trấn | Linh Thố | 40 | 6 | 0.8 (0.5) | 0.8 (0.6) | 0.8 (0.6) | 0.9 (0.4) |
-| Lạc Hà Trấn | Hôi Lang | 30 | 8 | 2.6 (2.1) | 2.7 (2.0) | 2.3 (1.6) | 2.9 (2.5) |
-| Lạc Hà Trấn | Hắc Hổ | 16 | 12 | 2.4 (1.5) | 3.2 (1.9) | 3.5 (1.9) | 4.1 (1.7) |
-| Lạc Hà Trấn | Xích Mãng | 2 | 90 | 10.2 (12.0) | 19.1 (14.3) | 20.4 (14.4) | 21.8 (16.9) |
+| Lạc Hà Trấn | Linh Thố | 40 | 6 | 1.1 (0.8) | 1.4 (0.9) | 1.6 (0.8) | 1.5 (0.9) |
+| Lạc Hà Trấn | Hôi Lang | 30 | 8 | 2.6 (1.8) | 2.3 (2.2) | 3.0 (1.9) | 2.6 (1.8) |
+| Lạc Hà Trấn | Hắc Hổ | 16 | 12 | 4.0 (2.3) | 3.7 (2.8) | 3.9 (2.5) | 3.8 (2.6) |
+| Lạc Hà Trấn | Xích Mãng | 2 | 90 | 10.8 (12.9) | 17.4 (14.9) | 17.5 (14.3) | 21.6 (15.7) |
 | Hắc Phong Cốc | Hôi Lang | 20 | 8 | 3.8 (3.7) | 3.7 (2.8) | 5.5 (3.9) | 5.4 (4.1) |
 | Hắc Phong Cốc | Hắc Hổ | 36 | 12 | 1.9 (1.7) | 2.4 (1.6) | 2.8 (2.2) | 3.3 (1.9) |
 | Hắc Phong Cốc | Xích Mãng | 6 | 90 | 2.9 (2.3) | 6.4 (3.7) | 6.7 (3.7) | 6.9 (2.6) |
@@ -736,36 +736,36 @@ Bốn mức hiểu biết của thợ săn (đo càng thật thì càng chậm):
 
 - **Mô hình KHÔNG lạc quan:** thợ săn biết hết bản đồ (cận dưới) đo tối đa **0.48x** giả định (ngưỡng #406: mô hình lạc quan nếu > 1.25x). `search-check.test.ts` giữ điều này: ai hạ `ASSUME.searchSec` xuống dưới cận dưới thì test đỏ.
 - **Loài thường: giả định nằm trên cận dưới và quanh các mức nhìn thật.** Đo / giả định: 0.03x - 0.51x ở máy tính 1280x720; 0.03x - 0.69x ở điện thoại ngang 844x390; 0.03x - 0.69x ở điện thoại dọc 390x844 (quét theo vùng sinh: người thật có thể khéo hơn nhờ nhớ chỗ quái hay đứng, hoặc vụng hơn vì do dự). Không sửa số nào.
-- **Xích Mãng (giả định 90 giây) và Hắc Giao (90 giây) là chỗ nhạy:** Xích Mãng đo 6 - 19 giây ở máy tính 1280x720; 7 - 20 giây ở điện thoại ngang 844x390; 7 - 22 giây ở điện thoại dọc 390x844 (quái thưa: 2 con ở Lạc Hà Trấn, 6 con ở Hắc Phong Cốc); Hắc Giao (6 con) 6 giây ở máy tính 1280x720; 7 giây ở điện thoại ngang 844x390; 8 giây ở điện thoại dọc 390x844.
+- **Xích Mãng (giả định 90 giây) và Hắc Giao (90 giây) là chỗ nhạy:** Xích Mãng đo 6 - 17 giây ở máy tính 1280x720; 7 - 18 giây ở điện thoại ngang 844x390; 7 - 22 giây ở điện thoại dọc 390x844 (quái thưa: 2 con ở Lạc Hà Trấn, 6 con ở Hắc Phong Cốc); Hắc Giao (6 con) 6 giây ở máy tính 1280x720; 7 giây ở điện thoại ngang 844x390; 8 giây ở điện thoại dọc 390x844.
 
 **Nhịp tu luyện nhạy với giả định này.** Cùng `simulate(3)` như mục "Kim Đan sau nội dung" (một người, quái an toàn nhanh nhất mỗi bậc; "tối ưu" kể cả Xích Mãng, "bãi mới" không đụng Xích Mãng), thay `ASSUME.searchSec` bằng số đo từng mức nhìn (loài ở nhiều bản đồ: lấy bản đồ chậm hơn). Phút cộng dồn tới hết Luyện Khí và Trúc Cơ, rồi phút RIÊNG cảnh giới Kim Đan (mục tiêu: 5-7 giờ):
 
 | Giả định tìm quái | Hết Luyện Khí (cộng dồn) | Hết Trúc Cơ (cộng dồn) | Riêng Kim Đan (tối ưu) | Riêng Kim Đan (bãi mới) | Nguồn nhanh nhất ở Kim Đan (tối ưu) | Xích Mãng / bãi mới tốt nhất (Sơ / Trung / Hậu) |
 |---|---:|---:|---:|---:|---|---:|
 | Mô hình (giả định hiện tại) | 51 | 165 | 229 (3.8 giờ) | 229 (3.8 giờ) | Thạch Quy | 0.95 / 0.86 / 0.78 |
-| Biết hết bản đồ | 27 | 70 | 69 (1.1 giờ) | 159 (2.7 giờ) | Xích Mãng | 2.69 / 2.56 / 2.41 |
-| Máy tính 1280x720 (nhìn 1138x640 px) | 28 | 77 | 94 (1.6 giờ) | 160 (2.7 giờ) | Xích Mãng | 2.06 / 1.89 / 1.71 |
-| Điện thoại ngang 844x390 (nhìn 1125x520 px) | 28 | 79 | 98 (1.6 giờ) | 160 (2.7 giờ) | Xích Mãng | 1.99 / 1.81 / 1.64 |
-| Điện thoại dọc 390x844 (nhìn 508x1100 px) | 29 | 84 | 102 (1.7 giờ) | 160 (2.7 giờ) | Xích Mãng | 1.92 / 1.74 / 1.57 |
+| Biết hết bản đồ | 30 | 85 | 71 (1.2 giờ) | 159 (2.7 giờ) | Xích Mãng | 2.63 / 2.50 / 2.34 |
+| Máy tính 1280x720 (nhìn 1138x640 px) | 31 | 84 | 90 (1.5 giờ) | 160 (2.7 giờ) | Xích Mãng | 2.16 / 1.99 / 1.81 |
+| Điện thoại ngang 844x390 (nhìn 1125x520 px) | 33 | 87 | 90 (1.5 giờ) | 160 (2.7 giờ) | Xích Mãng | 2.15 / 1.98 / 1.80 |
+| Điện thoại dọc 390x844 (nhìn 508x1100 px) | 32 | 86 | 102 (1.7 giờ) | 160 (2.7 giờ) | Xích Mãng | 1.93 / 1.76 / 1.58 |
 
-Tiêu chí #406 mục 1 ("không nguồn nào vượt ~1,5x bãi mới tốt nhất cùng bậc", cột cuối): mô hình ĐẠT (tối đa 0.95x); biết hết bản đồ KHÔNG ĐẠT (tối đa 2.69x); máy tính 1280x720 KHÔNG ĐẠT (tối đa 2.06x); điện thoại ngang 844x390 KHÔNG ĐẠT (tối đa 1.99x); điện thoại dọc 390x844 KHÔNG ĐẠT (tối đa 1.92x).
+Tiêu chí #406 mục 1 ("không nguồn nào vượt ~1,5x bãi mới tốt nhất cùng bậc", cột cuối): mô hình ĐẠT (tối đa 0.95x); biết hết bản đồ KHÔNG ĐẠT (tối đa 2.63x); máy tính 1280x720 KHÔNG ĐẠT (tối đa 2.16x); điện thoại ngang 844x390 KHÔNG ĐẠT (tối đa 2.15x); điện thoại dọc 390x844 KHÔNG ĐẠT (tối đa 1.93x).
 
-**So công bằng: hiệu chỉnh theo độ vụng của loài thường.** Thợ săn là thuật toán (biết loài sống ở vùng nào, đường đi hoàn hảo, không bao giờ dừng), nên mọi số đo ở trên đều nhanh hơn giả định của mô hình; mô hình đã chừa cho người chơi thật một khoảng thời gian tìm quái lớn hơn thợ săn (do dự, đả tọa, nhặt đồ, tranh quái). So Xích Mãng / Hắc Giao với số đo THÔ là so không công bằng (mô hình cho chúng 90 giây, không chừa khoảng ấy). Bảng dưới giữ giả định mô hình cho loài thường và đặt Xích Mãng / Hắc Giao = số đo (bản đồ chậm hơn) cộng độ vụng. Độ vụng chỉ ước lượng được từ các loài thường (trung vị trên 36 dòng: 8 loài x 3 cỡ màn hình, 3 hạt giống) và **dạng của nó là giả thuyết chưa kiểm chứng**, nên cho hai dạng: NHÂN (người chậm gấp k lần thợ săn ở mọi nơi) và CỘNG (người mất thêm b giây cố định mỗi lần tìm). Một hệ số CHUNG cho cả ba cỡ màn hình, vì số đo thô của trùm gần y hệt giữa ba cỡ (Xích Mãng Lạc Hà 19.1 / 20.4 / 21.8 giây) nên hệ số riêng từng cỡ chỉ thêm nhiễu của loài thường. Thật nằm đâu đó giữa hai dạng; **số đo của bot / người (#410) mới phân xử được**.
+**So công bằng: hiệu chỉnh theo độ vụng của loài thường.** Thợ săn là thuật toán (biết loài sống ở vùng nào, đường đi hoàn hảo, không bao giờ dừng), nên mọi số đo ở trên đều nhanh hơn giả định của mô hình; mô hình đã chừa cho người chơi thật một khoảng thời gian tìm quái lớn hơn thợ săn (do dự, đả tọa, nhặt đồ, tranh quái). So Xích Mãng / Hắc Giao với số đo THÔ là so không công bằng (mô hình cho chúng 90 giây, không chừa khoảng ấy). Bảng dưới giữ giả định mô hình cho loài thường và đặt Xích Mãng / Hắc Giao = số đo (bản đồ chậm hơn) cộng độ vụng. Độ vụng chỉ ước lượng được từ các loài thường (trung vị trên 36 dòng: 8 loài x 3 cỡ màn hình, 3 hạt giống) và **dạng của nó là giả thuyết chưa kiểm chứng**, nên cho hai dạng: NHÂN (người chậm gấp k lần thợ săn ở mọi nơi) và CỘNG (người mất thêm b giây cố định mỗi lần tìm). Một hệ số CHUNG cho cả ba cỡ màn hình, vì số đo thô của trùm gần y hệt giữa ba cỡ (Xích Mãng Lạc Hà 17.4 / 17.5 / 21.6 giây) nên hệ số riêng từng cỡ chỉ thêm nhiễu của loài thường. Thật nằm đâu đó giữa hai dạng; **số đo của bot / người (#410) mới phân xử được**.
 
 | Giả thuyết độ vụng | Mức nhìn | Xích Mãng (s, giả định 90) | Hắc Giao (s, giả định 90) | Riêng Kim Đan (tối ưu) | Riêng Kim Đan (bãi mới) | Xích Mãng / bãi mới tốt nhất (Sơ / Trung / Hậu) |
 |---|---|---:|---:|---:|---:|---:|
-| Nhân (người chậm gấp 2.9x) | Máy tính 1280x720 (nhìn 1138x640 px) | 56 | 16 | 201 (3.3 giờ) | 229 (3.8 giờ) | 1.38 / 1.27 / 1.16 |
-| Nhân (người chậm gấp 2.9x) | Điện thoại ngang 844x390 (nhìn 1125x520 px) | 60 | 20 | 212 (3.5 giờ) | 229 (3.8 giờ) | 1.31 / 1.20 / 1.10 |
-| Nhân (người chậm gấp 2.9x) | Điện thoại dọc 390x844 (nhìn 508x1100 px) | 64 | 23 | 218 (3.6 giờ) | 229 (3.8 giờ) | 1.25 / 1.14 / 1.04 |
-| Cộng (người mất thêm 6 giây) | Máy tính 1280x720 (nhìn 1138x640 px) | 25 | 11 | 111 (1.9 giờ) | 229 (3.8 giờ) | 2.39 / 2.27 / 2.16 |
-| Cộng (người mất thêm 6 giây) | Điện thoại ngang 844x390 (nhìn 1125x520 px) | 26 | 13 | 115 (1.9 giờ) | 229 (3.8 giờ) | 2.32 / 2.20 / 2.08 |
-| Cộng (người mất thêm 6 giây) | Điện thoại dọc 390x844 (nhìn 508x1100 px) | 28 | 14 | 119 (2.0 giờ) | 229 (3.8 giờ) | 2.25 / 2.13 / 2.01 |
+| Nhân (người chậm gấp 3.1x) | Máy tính 1280x720 (nhìn 1138x640 px) | 53 | 17 | 193 (3.2 giờ) | 229 (3.8 giờ) | 1.44 / 1.32 / 1.21 |
+| Nhân (người chậm gấp 3.1x) | Điện thoại ngang 844x390 (nhìn 1125x520 px) | 54 | 21 | 194 (3.2 giờ) | 229 (3.8 giờ) | 1.43 / 1.31 / 1.21 |
+| Nhân (người chậm gấp 3.1x) | Điện thoại dọc 390x844 (nhìn 508x1100 px) | 66 | 24 | 222 (3.7 giờ) | 229 (3.8 giờ) | 1.22 / 1.11 / 1.01 |
+| Cộng (người mất thêm 6 giây) | Máy tính 1280x720 (nhìn 1138x640 px) | 23 | 11 | 106 (1.8 giờ) | 229 (3.8 giờ) | 2.49 / 2.38 / 2.26 |
+| Cộng (người mất thêm 6 giây) | Điện thoại ngang 844x390 (nhìn 1125x520 px) | 23 | 13 | 107 (1.8 giờ) | 229 (3.8 giờ) | 2.49 / 2.37 / 2.26 |
+| Cộng (người mất thêm 6 giây) | Điện thoại dọc 390x844 (nhìn 508x1100 px) | 28 | 14 | 118 (2.0 giờ) | 229 (3.8 giờ) | 2.26 / 2.14 / 2.02 |
 
-Tiêu chí #406 mục 1 sau hiệu chỉnh (tối đa của ba bậc; ĐẠT khi <= 1,5x), nhân: máy tính 1280x720 1.38x ĐẠT; điện thoại ngang 844x390 1.31x ĐẠT; điện thoại dọc 390x844 1.25x ĐẠT. Cộng: máy tính 1280x720 2.39x KHÔNG ĐẠT; điện thoại ngang 844x390 2.32x KHÔNG ĐẠT; điện thoại dọc 390x844 2.25x KHÔNG ĐẠT. Xích Mãng tìm mỗi 56-64 giây (nhân) hoặc 25-28 giây (cộng) chứ không phải 90; nhịp Kim Đan "tối ưu" ra 3.3-3.6 giờ (nhân) hoặc 1.9-2.0 giờ (cộng), mục tiêu 5-7. Có dòng ĐẠT, có dòng KHÔNG ĐẠT: xem từng dòng ở cột cuối. Lấy bản đồ CHẬM hơn của Xích Mãng (Lạc Hà Trấn, 2 con) là cách nghiêng về phía mô hình: người chơi chọn Hắc Phong Cốc (6 con) sẽ tìm nhanh hơn (số đo thô 6.4-6.9 giây so với 19.1-21.8 giây).
+Tiêu chí #406 mục 1 sau hiệu chỉnh (tối đa của ba bậc; ĐẠT khi <= 1,5x), nhân: máy tính 1280x720 1.44x ĐẠT; điện thoại ngang 844x390 1.43x ĐẠT; điện thoại dọc 390x844 1.22x ĐẠT. Cộng: máy tính 1280x720 2.49x KHÔNG ĐẠT; điện thoại ngang 844x390 2.49x KHÔNG ĐẠT; điện thoại dọc 390x844 2.26x KHÔNG ĐẠT. Xích Mãng tìm mỗi 53-66 giây (nhân) hoặc 23-28 giây (cộng) chứ không phải 90; nhịp Kim Đan "tối ưu" ra 3.2-3.7 giờ (nhân) hoặc 1.8-2.0 giờ (cộng), mục tiêu 5-7. Có dòng ĐẠT, có dòng KHÔNG ĐẠT: xem từng dòng ở cột cuối. Lấy bản đồ CHẬM hơn của Xích Mãng (Lạc Hà Trấn, 2 con) là cách nghiêng về phía mô hình: người chơi chọn Hắc Phong Cốc (6 con) sẽ tìm nhanh hơn (số đo thô 6.4-6.9 giây so với 17.4-21.6 giây).
 
-**Ngưỡng hoà vốn cho #410.** Chạy `simulate` với `ASSUME.searchSec.mang` = T (thời gian TÌM: từ lúc hạ con trước tới lúc chạm con kế, KHÔNG gồm trận và đả tọa hồi sức), tiêu chí #406 mục 1 đạt khi T >= **51 giây** (mô hình hiện tại: 90 giây, tối đa 0.95x). Trận + đả tọa hồi sức của Xích Mãng theo mô hình thêm 17.8 / 14.2 / 11.4 giây mỗi con (Sơ / Trung / Hậu kỳ), nên nếu bot đo từ lúc hạ tới lúc hạ con kế (kill-to-kill) thì phải trừ khoảng đó trước khi so với ngưỡng (khoảng 68 / 65 / 62 giây kill-to-kill ở ba bậc). Bot (#410) là thuật toán như thợ săn ở đây, nên so số đo THỜI GIAN TÌM của bot với ngưỡng đó phải trừ độ vụng: bot đo NGẮN hơn ~17 giây (giả thuyết nhân) hoặc ~45 giây (giả thuyết cộng) thì Xích Mãng nhanh quá mức tiêu chí; dài hơn thì đạt.
+**Ngưỡng hoà vốn cho #410.** Chạy `simulate` với `ASSUME.searchSec.mang` = T (thời gian TÌM: từ lúc hạ con trước tới lúc chạm con kế, KHÔNG gồm trận và đả tọa hồi sức), tiêu chí #406 mục 1 đạt khi T >= **51 giây** (mô hình hiện tại: 90 giây, tối đa 0.95x). Trận + đả tọa hồi sức của Xích Mãng theo mô hình thêm 17.8 / 14.2 / 11.4 giây mỗi con (Sơ / Trung / Hậu kỳ), nên nếu bot đo từ lúc hạ tới lúc hạ con kế (kill-to-kill) thì phải trừ khoảng đó trước khi so với ngưỡng (khoảng 68 / 65 / 62 giây kill-to-kill ở ba bậc). Bot (#410) là thuật toán như thợ săn ở đây, nên so số đo THỜI GIAN TÌM của bot với ngưỡng đó phải trừ độ vụng: bot đo NGẮN hơn ~16 giây (giả thuyết nhân) hoặc ~45 giây (giả thuyết cộng) thì Xích Mãng nhanh quá mức tiêu chí; dài hơn thì đạt.
 
-Đọc bảng: nhịp Kim Đan là hàm của giả định tìm quái. Mô hình ra 3.8 giờ (tối ưu) / 3.8 giờ (bãi mới); thợ săn máy tính 1280x720 1.6 / 2.7 giờ, điện thoại ngang 844x390 1.6 / 2.7 giờ, điện thoại dọc 390x844 1.7 / 2.7 giờ; biết hết bản đồ 1.1 / 2.7 giờ. Phần lớn chênh lệch tới từ Xích Mãng (nguồn nhanh nhất của cả ba bậc ở kịch bản tối ưu: Thạch Quy): giả định 90 giây cho nó là một con số đoán và là cái quyết định nhịp "tối ưu". **Kết luận (chốt trước phát hành 0.2.0, #406 mục 7): GIỮ NGUYÊN `ASSUME.searchSec`, mật độ và EXP Xích Mãng; chấp nhận đường tắt Xích Mãng và theo dõi bằng số liệu thật.** Lý do: (1) số đo là thợ săn thuật toán, không phải người, nên chỉ là cận dưới (mô hình không lạc quan); người chơi chậm hơn bao nhiêu thì không ai biết: hai giả thuyết hiệu chỉnh ở trên cho thời gian TÌM Xích Mãng 56-64 giây (nhân) và 25-28 giây (cộng), so với ngưỡng hoà vốn 51 giây (đạt / không đạt tiêu chí 1,5x theo từng giả thuyết: xem đoạn sau bảng hiệu chỉnh); nhịp "bãi mới" (người không cày Xích Mãng) là 3.8 giờ, mục tiêu 5-7 giờ. (2) Chỉnh mật độ hay EXP Xích Mãng bây giờ là căn theo MỘT trong hai giả thuyết trái nhau, kéo theo chạy lại mô phỏng luân hồi, nhiệm vụ và trang bị ngay trước phát hành: rủi ro cao hơn lợi ích. Bot (`bots.ts`) cũng không phân xử được vì cũng là thuật toán, nên phần "bot săn Kim Đan" của #410 được thay bằng chính phép đo này (thợ săn trong `World` thật, vùng nhìn chữ nhật như client) cùng `hunt-check` (mục 9). (3) Đường tắt đã biết và đã chặn bớt (Tụ Khí Đan trần 300 tu vi mỗi viên, Xích Mãng rơi ít hơn, #403 / #425; ca "tìm nhanh" 30 giây có trong `kim-dan.ts`). **Sau phát hành:** tệp lưu ghi `life.playMs` cùng cảnh giới / bậc; nếu trung vị người chơi hết Kim Đan trong dưới ~4 giờ thì chỉnh ở bản 0.2.x theo thứ tự (a) giảm mật độ / kéo dài hồi sinh Xích Mãng (`shared/`, PR riêng, B review), (b) chỉnh EXP; KHÔNG sửa `ASSUME.searchSec` cho tới khi có số đo người thật. Số hạt giống nhiều hơn (12 cho trùm) và thợ săn khoá mục tiêu / quét vòng đã loại các lần kẹt hàng nghìn giây mô phỏng của bản đầu (#459).
+Đọc bảng: nhịp Kim Đan là hàm của giả định tìm quái. Mô hình ra 3.8 giờ (tối ưu) / 3.8 giờ (bãi mới); thợ săn máy tính 1280x720 1.5 / 2.7 giờ, điện thoại ngang 844x390 1.5 / 2.7 giờ, điện thoại dọc 390x844 1.7 / 2.7 giờ; biết hết bản đồ 1.2 / 2.7 giờ. Phần lớn chênh lệch tới từ Xích Mãng (nguồn nhanh nhất của cả ba bậc ở kịch bản tối ưu: Thạch Quy): giả định 90 giây cho nó là một con số đoán và là cái quyết định nhịp "tối ưu". **Kết luận (chốt trước phát hành 0.2.0, #406 mục 7): GIỮ NGUYÊN `ASSUME.searchSec`, mật độ và EXP Xích Mãng; chấp nhận đường tắt Xích Mãng và theo dõi bằng số liệu thật.** Lý do: (1) số đo là thợ săn thuật toán, không phải người, nên chỉ là cận dưới (mô hình không lạc quan); người chơi chậm hơn bao nhiêu thì không ai biết: hai giả thuyết hiệu chỉnh ở trên cho thời gian TÌM Xích Mãng 53-66 giây (nhân) và 23-28 giây (cộng), so với ngưỡng hoà vốn 51 giây (đạt / không đạt tiêu chí 1,5x theo từng giả thuyết: xem đoạn sau bảng hiệu chỉnh); nhịp "bãi mới" (người không cày Xích Mãng) là 3.8 giờ, mục tiêu 5-7 giờ. (2) Chỉnh mật độ hay EXP Xích Mãng bây giờ là căn theo MỘT trong hai giả thuyết trái nhau, kéo theo chạy lại mô phỏng luân hồi, nhiệm vụ và trang bị ngay trước phát hành: rủi ro cao hơn lợi ích. Bot (`bots.ts`) cũng không phân xử được vì cũng là thuật toán, nên phần "bot săn Kim Đan" của #410 được thay bằng chính phép đo này (thợ săn trong `World` thật, vùng nhìn chữ nhật như client) cùng `hunt-check` (mục 9). (3) Đường tắt đã biết và đã chặn bớt (Tụ Khí Đan trần 300 tu vi mỗi viên, Xích Mãng rơi ít hơn, #403 / #425; ca "tìm nhanh" 30 giây có trong `kim-dan.ts`). **Sau phát hành:** tệp lưu ghi `life.playMs` cùng cảnh giới / bậc; nếu trung vị người chơi hết Kim Đan trong dưới ~4 giờ thì chỉnh ở bản 0.2.x theo thứ tự (a) giảm mật độ / kéo dài hồi sinh Xích Mãng (`shared/`, PR riêng, B review), (b) chỉnh EXP; KHÔNG sửa `ASSUME.searchSec` cho tới khi có số đo người thật. Số hạt giống nhiều hơn (12 cho trùm) và thợ săn khoá mục tiêu / quét vòng đã loại các lần kẹt hàng nghìn giây mô phỏng của bản đầu (#459).
 
 ## Nguyên Anh sau nội dung (M7.5 / M7.9)
 
@@ -1380,34 +1380,34 @@ Bot né: phản xạ 400 ms rồi chạy 150 px/giây (`boss-dodge-bot.ts`, lờ
 
 | Trùm | đòn đã đáp (bot né) | trúng bot NÉ (phải 0) | đòn đã đáp (bot đứng yên) | trúng bot ĐỨNG YÊN |
 |---|--:|--:|--:|--:|
-| Xích Mãng | 59 | 0 | 59 | 59 (100%) |
+| Xích Mãng | 57 | 0 | 58 | 58 (100%) |
 | Hắc Giao | 46 | 0 | 46 | 46 (100%) |
-| Thiên Hàn Vương | 175 | 0 | 176 | 176 (100%) |
+| Thiên Hàn Vương | 181 | 0 | 181 | 178 (98%) |
 | U Hùng Vương | 49 | 0 | 49 | 49 (100%) |
-| Linh Hư Yêu Vương | 91 | 0 | 92 | 92 (100%) |
+| Linh Hư Yêu Vương | 92 | 0 | 93 | 91 (98%) |
 | Thanh Xà | 19 | 0 | 19 | 19 (100%) |
-| Lang Vương | 27 | 0 | 27 | 27 (100%) |
-| Thiên Lang Vương | 131 | 0 | 131 | 131 (100%) |
-| Huyết Hải Lão Ma | 25 | 0 | 26 | 26 (100%) |
-| Huyết Ma Hộ Pháp | 149 | 0 | 154 | 154 (100%) |
+| Lang Vương | 26 | 0 | 27 | 27 (100%) |
+| Thiên Lang Vương | 131 | 0 | 130 | 128 (98%) |
+| Huyết Hải Lão Ma | 26 | 0 | 26 | 23 (88%) |
+| Huyết Ma Hộ Pháp | 144 | 0 | 145 | 136 (94%) |
 | Trầm Uyên Lão Giao | 34 | 0 | 34 | 34 (100%) |
-| Long Huyết Giao Vương | 28 | 0 | 28 | 28 (100%) |
-| Giao Hoàng | 56 | 0 | 56 | 56 (100%) |
-| Tử Sa Hạt Vương | 54 | 0 | 54 | 54 (100%) |
-| Hạt Hoàng Thủ Lăng | 47 | 0 | 47 | 47 (100%) |
-| Cổ Chiến Khôi Tướng | 31 | 0 | 31 | 31 (100%) |
-| Đoạn Thiên Chiến Hồn | 58 | 0 | 58 | 58 (100%) |
-| Vạn Kiếm Oán Hồn | 57 | 0 | 57 | 57 (100%) |
-| Ngũ Tổ Tàn Trận | 174 | 0 | 174 | 174 (100%) |
-| Tàn Bằng Lão Tổ | 104 | 0 | 104 | 104 (100%) |
-| Hổ Hoàng Tàn Hồn | 64 | 0 | 64 | 64 (100%) |
-| Tàn hồn Yêu Hoàng | 117 | 0 | 118 | 118 (100%) |
+| Long Huyết Giao Vương | 29 | 0 | 28 | 28 (100%) |
+| Giao Hoàng | 58 | 0 | 56 | 56 (100%) |
+| Tử Sa Hạt Vương | 55 | 0 | 54 | 54 (100%) |
+| Hạt Hoàng Thủ Lăng | 48 | 0 | 48 | 48 (100%) |
+| Cổ Chiến Khôi Tướng | 30 | 0 | 30 | 30 (100%) |
+| Đoạn Thiên Chiến Hồn | 60 | 0 | 60 | 59 (98%) |
+| Vạn Kiếm Oán Hồn | 58 | 0 | 57 | 57 (100%) |
+| Ngũ Tổ Tàn Trận | 180 | 0 | 175 | 174 (99%) |
+| Tàn Bằng Lão Tổ | 105 | 0 | 105 | 104 (99%) |
+| Hổ Hoàng Tàn Hồn | 67 | 0 | 67 | 67 (100%) |
+| Tàn hồn Yêu Hoàng | 117 | 0 | 118 | 113 (96%) |
 | Ngọc Diện Hồ Cơ | 27 | 0 | 27 | 27 (100%) |
 | Vạn Tướng Hồ Vương | 79 | 0 | 79 | 79 (100%) |
-| Huyền Lân Xà Quân | 15 | 0 | 15 | 15 (100%) |
-| Bách Miếu Xà Vương | 47 | 0 | 47 | 47 (100%) |
-| Đại Thánh Viên | 56 | 0 | 56 | 56 (100%) |
-| Thính Pháp Viên Vương | 71 | 0 | 71 | 71 (100%) |
+| Huyền Lân Xà Quân | 16 | 0 | 16 | 16 (100%) |
+| Bách Miếu Xà Vương | 48 | 0 | 48 | 48 (100%) |
+| Đại Thánh Viên | 57 | 0 | 57 | 57 (100%) |
+| Thính Pháp Viên Vương | 73 | 0 | 73 | 72 (99%) |
 | Bạch Sát Hổ Vương | 75 | 0 | 75 | 75 (100%) |
 
 ### 4. Hồi máu "cắt được" (chiêu `heal`, #1606)
@@ -1714,187 +1714,187 @@ Cảnh báo (không chặn):
 ### Luyện Khí (23 chiêu)
 | Chiêu | Hệ | Hình | Vai | Hồi chiêu | Linh lực / giây | Tỉ lệ (1 mục tiêu) | Tỉ lệ (3 mục tiêu) |
 |---|---|---|---|---:|---:|---:|---:|
-| **Hỏa Vân Kiếm** | hoa | cone | sát thương | 3.0s | 0.027 | 1.25× | 1.26× |
-| **Bôn Thạch Quyền** | tho | cone | sát thương | 3.5s | 0.023 | 1.23× | 1.24× |
-| **Ưng Trảo** | kim | cone | sát thương | 2.5s | 0.024 | 1.20× | 1.25× |
-| **Trọng Nhạc Trảm** | tho | cone | sát thương | 3.0s | 0.027 | 1.22× | 1.25× |
-| **Huyền Băng Chỉ** | bang | line | sát thương | 2.5s | 0.028 | 1.23× | 1.26× |
-| **Kim Chung Tráo** | kim | self | thủ | 9.0s | 0.013 | 0.96× | 1.04× |
-| **Hồi Xuân** | thuy | self | hồi | 8.0s | 0.022 | 0.96× | 1.04× |
-| **Phiêu Phong Bộ** | phong | dash | thủ | 3.0s | 0.017 | 0.96× | 1.04× |
-| **Kim Thoa Xuyên Tâm** | kim | bolt | sát thương | 3.0s | 0.020 | 1.17× | 1.20× |
-| **Thiết Sa Chưởng** | tho | cone | sát thương | 3.0s | 0.020 | 1.25× | 1.24× |
-| **Hủ Thủy Kình** | thuy | cone | sát thương | 3.0s | 0.020 | 1.25× | 1.27× |
-| **Triền Xà Tỏa Hầu** | moc | cone | sát thương | 3.0s | 0.020 | 1.16× | 1.19× |
-| **Liệt Diễm Chưởng** | hoa | cone | sát thương | 3.0s | 0.020 | 1.25× | 1.22× |
-| **Xích Viêm** | hoa | cone | sát thương | 3.0s | 0.020 | 1.22× | 1.24× |
-| **Chúc Ảnh Dao Hồng** | hoa | cone | khống chế | 4.0s | 0.018 | 1.15× | 1.29× |
-| **Hỏa Dược Nổ** | hoa | cone | sát thương | 3.0s | 0.017 | 1.15× | 1.14× |
-| **Quỷ Hỏa Phệ Hồn** | hoa | cone | sát thương | 3.0s | 0.020 | 1.20× | 1.18× |
-| **Huyết Ảnh Xuyên Tâm** | none | line | sát thương | 3.0s | 0.020 | 1.22× | 1.25× |
-| **Thực Hồn Nhất Chỉ** | am | cone | sát thương | 3.0s | 0.020 | 1.20× | 1.17× |
-| **Quỷ Ảnh Mê Tung** | phong | self | thủ | 3.0s | 0.020 | 0.96× | 1.04× |
-| **Âm Hàn Quyết** | bang | self | thủ | 7.0s | 0.011 | 0.96× | 1.04× |
-| **Ngự Phong Quyết** | phong | self | tăng ích | 6.0s | 0.012 | 0.96× | 1.04× |
-| **Phong Nguyệt Quyết** | phong | self | hồi | 7.0s | 0.011 | 0.96× | 1.04× |
+| **Hỏa Vân Kiếm** | hoa | cone | sát thương | 3.0s | 0.027 | NaN× | NaN× |
+| **Bôn Thạch Quyền** | tho | cone | sát thương | 3.5s | 0.023 | NaN× | NaN× |
+| **Ưng Trảo** | kim | cone | sát thương | 2.5s | 0.024 | NaN× | NaN× |
+| **Trọng Nhạc Trảm** | tho | cone | sát thương | 3.0s | 0.027 | NaN× | NaN× |
+| **Huyền Băng Chỉ** | bang | line | sát thương | 2.5s | 0.028 | NaN× | NaN× |
+| **Kim Chung Tráo** | kim | self | thủ | 9.0s | 0.013 | NaN× | NaN× |
+| **Hồi Xuân** | thuy | self | hồi | 8.0s | 0.022 | NaN× | NaN× |
+| **Phiêu Phong Bộ** | phong | dash | thủ | 3.0s | 0.017 | NaN× | NaN× |
+| **Kim Thoa Xuyên Tâm** | kim | bolt | sát thương | 3.0s | 0.020 | NaN× | NaN× |
+| **Thiết Sa Chưởng** | tho | cone | sát thương | 3.0s | 0.020 | NaN× | NaN× |
+| **Hủ Thủy Kình** | thuy | cone | sát thương | 3.0s | 0.020 | NaN× | NaN× |
+| **Triền Xà Tỏa Hầu** | moc | cone | sát thương | 3.0s | 0.020 | NaN× | NaN× |
+| **Liệt Diễm Chưởng** | hoa | cone | sát thương | 3.0s | 0.020 | NaN× | NaN× |
+| **Xích Viêm** | hoa | cone | sát thương | 3.0s | 0.020 | NaN× | NaN× |
+| **Chúc Ảnh Dao Hồng** | hoa | cone | khống chế | 4.0s | 0.018 | NaN× | NaN× |
+| **Hỏa Dược Nổ** | hoa | cone | sát thương | 3.0s | 0.017 | NaN× | NaN× |
+| **Quỷ Hỏa Phệ Hồn** | hoa | cone | sát thương | 3.0s | 0.020 | NaN× | NaN× |
+| **Huyết Ảnh Xuyên Tâm** | none | line | sát thương | 3.0s | 0.020 | NaN× | NaN× |
+| **Thực Hồn Nhất Chỉ** | am | cone | sát thương | 3.0s | 0.020 | NaN× | NaN× |
+| **Quỷ Ảnh Mê Tung** | phong | self | thủ | 3.0s | 0.020 | NaN× | NaN× |
+| **Âm Hàn Quyết** | bang | self | thủ | 7.0s | 0.011 | NaN× | NaN× |
+| **Ngự Phong Quyết** | phong | self | tăng ích | 6.0s | 0.012 | NaN× | NaN× |
+| **Phong Nguyệt Quyết** | phong | self | hồi | 7.0s | 0.011 | NaN× | NaN× |
 
-Chiêu gây sát thương: trung vị **1.22×**, cao nhất **1.25×** (1 mục tiêu).
+Chiêu gây sát thương: trung vị **NaN×**, cao nhất **NaN×** (1 mục tiêu).
 
 ### Trúc Cơ (27 chiêu)
 | Chiêu | Hệ | Hình | Vai | Hồi chiêu | Linh lực / giây | Tỉ lệ (1 mục tiêu) | Tỉ lệ (3 mục tiêu) |
 |---|---|---|---|---:|---:|---:|---:|
-| **Thanh Tùng Phi Châm** | moc | line | sát thương | 3.0s | 0.033 | 1.26× | 1.24× |
-| **Lạc Tuyết Phân Phi** | bang | fan | khống chế | 3.5s | 0.029 | 1.24× | 1.25× |
-| **Cửu Cung Khốn Sát** | tho | ground | khống chế | 7.0s | 0.020 | 1.11× | 1.28× |
-| **Mê Tung Bộ** | phong | self | thủ | 8.0s | 0.013 | 0.95× | 1.04× |
-| **Thanh Vân Kiếm Khí** | kim | line | sát thương | 3.0s | 0.023 | 1.27× | 1.25× |
-| **Bàn Thạch Hộ Thể** | tho | self | thủ | 9.0s | 0.013 | 0.95× | 1.04× |
-| **Thực Giáp Phi Tán** | kim | cone | sát thương | 3.5s | 0.029 | 1.25× | 1.28× |
-| **Hắc Sa Chưởng** | moc | cone | sát thương | 3.0s | 0.023 | 1.24× | 1.26× |
-| **Âm Thi Độc Chưởng** | thuy | cone | sát thương | 3.0s | 0.023 | 1.31× | 1.30× |
-| **Thiềm Tô Liệu Thương** | moc | self | hồi | 5.0s | 0.014 | 0.95× | 1.04× |
-| **Mê Hồn Hương** | moc | cone | khống chế | 5.0s | 0.020 | 1.14× | 1.14× |
-| **Thái Hoa Bổ Nguyên** | thuy | self | hồi | 7.0s | 0.014 | 0.95× | 1.04× |
-| **Ma Trảo Phệ Huyết** | hoa | cone | sát thương | 3.0s | 0.033 | 1.26× | 1.28× |
-| **Hàn Băng Nhất Chưởng** | bang | cone | khống chế | 3.0s | 0.023 | 1.21× | 1.23× |
-| **Minh Ảnh Phúc Chưởng** | am | cone | khống chế | 3.0s | 0.023 | 1.21× | 1.23× |
-| **Sư Tử Hống** | none | cone | khống chế | 4.5s | 0.018 | 1.14× | 1.35× |
-| **Cầm Long Khấu** | none | cone | khống chế | 5.0s | 0.016 | 1.14× | 1.17× |
-| **Lôi Hỏa Chưởng** | loi | cone | sát thương | 3.0s | 0.020 | 1.26× | 1.28× |
-| **Tịch Dạ Phân Ảnh** | am | fan | sát thương | 3.0s | 0.033 | 1.17× | 1.20× |
-| **Hàn Giao Tiễn** | bang | bolt | khống chế | 3.0s | 0.020 | 1.19× | 1.21× |
-| **Lôi Âm** | loi | ground | sát thương | 5.0s | 0.012 | 1.13× | 1.14× |
-| **Hàn Tiêm Phục** | bang | trap | khống chế | 6.0s | 0.017 | 1.16× | 1.20× |
-| **Phong Lâm Phục** | phong | trap | sát thương | 8.0s | 0.013 | 1.13× | 1.16× |
-| **Độc Đằng Phục** | moc | trap | sát thương | 8.0s | 0.013 | 1.19× | 1.22× |
-| **Băng Cơ Hộ Thể** | bang | self | thủ | 7.0s | 0.023 | 0.95× | 1.04× |
-| **Hàn Phách Tỏa Âm** | bang | cone | khống chế | 3.0s | 0.033 | 1.19× | 1.21× |
-| **Hàn Tỏa Câu Hồn** | bang | cone | khống chế | 4.5s | 0.024 | 1.15× | 1.19× |
+| **Thanh Tùng Phi Châm** | moc | line | sát thương | 3.0s | 0.033 | NaN× | NaN× |
+| **Lạc Tuyết Phân Phi** | bang | fan | khống chế | 3.5s | 0.029 | NaN× | NaN× |
+| **Cửu Cung Khốn Sát** | tho | ground | khống chế | 7.0s | 0.020 | NaN× | NaN× |
+| **Mê Tung Bộ** | phong | self | thủ | 8.0s | 0.013 | NaN× | NaN× |
+| **Thanh Vân Kiếm Khí** | kim | line | sát thương | 3.0s | 0.023 | NaN× | NaN× |
+| **Bàn Thạch Hộ Thể** | tho | self | thủ | 9.0s | 0.013 | NaN× | NaN× |
+| **Thực Giáp Phi Tán** | kim | cone | sát thương | 3.5s | 0.029 | NaN× | NaN× |
+| **Hắc Sa Chưởng** | moc | cone | sát thương | 3.0s | 0.023 | NaN× | NaN× |
+| **Âm Thi Độc Chưởng** | thuy | cone | sát thương | 3.0s | 0.023 | NaN× | NaN× |
+| **Thiềm Tô Liệu Thương** | moc | self | hồi | 5.0s | 0.014 | NaN× | NaN× |
+| **Mê Hồn Hương** | moc | cone | khống chế | 5.0s | 0.020 | NaN× | NaN× |
+| **Thái Hoa Bổ Nguyên** | thuy | self | hồi | 7.0s | 0.014 | NaN× | NaN× |
+| **Ma Trảo Phệ Huyết** | hoa | cone | sát thương | 3.0s | 0.033 | NaN× | NaN× |
+| **Hàn Băng Nhất Chưởng** | bang | cone | khống chế | 3.0s | 0.023 | NaN× | NaN× |
+| **Minh Ảnh Phúc Chưởng** | am | cone | khống chế | 3.0s | 0.023 | NaN× | NaN× |
+| **Sư Tử Hống** | none | cone | khống chế | 4.5s | 0.018 | NaN× | NaN× |
+| **Cầm Long Khấu** | none | cone | khống chế | 5.0s | 0.016 | NaN× | NaN× |
+| **Lôi Hỏa Chưởng** | loi | cone | sát thương | 3.0s | 0.020 | NaN× | NaN× |
+| **Tịch Dạ Phân Ảnh** | am | fan | sát thương | 3.0s | 0.033 | NaN× | NaN× |
+| **Hàn Giao Tiễn** | bang | bolt | khống chế | 3.0s | 0.020 | NaN× | NaN× |
+| **Lôi Âm** | loi | ground | sát thương | 5.0s | 0.012 | NaN× | NaN× |
+| **Hàn Tiêm Phục** | bang | trap | khống chế | 6.0s | 0.017 | NaN× | NaN× |
+| **Phong Lâm Phục** | phong | trap | sát thương | 8.0s | 0.013 | NaN× | NaN× |
+| **Độc Đằng Phục** | moc | trap | sát thương | 8.0s | 0.013 | NaN× | NaN× |
+| **Băng Cơ Hộ Thể** | bang | self | thủ | 7.0s | 0.023 | NaN× | NaN× |
+| **Hàn Phách Tỏa Âm** | bang | cone | khống chế | 3.0s | 0.033 | NaN× | NaN× |
+| **Hàn Tỏa Câu Hồn** | bang | cone | khống chế | 4.5s | 0.024 | NaN× | NaN× |
 
-Chiêu gây sát thương: trung vị **1.19×**, cao nhất **1.31×** (1 mục tiêu).
+Chiêu gây sát thương: trung vị **NaN×**, cao nhất **NaN×** (1 mục tiêu).
 
 ### Kim Đan (22 chiêu)
 | Chiêu | Hệ | Hình | Vai | Hồi chiêu | Linh lực / giây | Tỉ lệ (1 mục tiêu) | Tỉ lệ (3 mục tiêu) |
 |---|---|---|---|---:|---:|---:|---:|
-| **Thu Thủy Kiếm Ảnh** | kim | cone | sát thương | 5.0s | 0.020 | 1.14× | 1.21× |
-| **Liệt Địa Nhất Quyền** | tho | ground | sát thương | 5.0s | 0.020 | 1.15× | 1.13× |
-| **Phân Nhạc Trảm** | tho | cone | sát thương | 5.0s | 0.020 | 1.12× | 1.16× |
-| **Đoạn Trường Chỉ** | moc | line | sát thương | 5.0s | 0.020 | 1.16× | 1.26× |
-| **Khô Mộc Phùng Xuân** | moc | self | hồi | 7.0s | 0.014 | 0.95× | 1.04× |
-| **Cổ Nhập Huyết Mạch** | thuy | line | sát thương | 5.0s | 0.040 | 1.14× | 1.16× |
-| **Tỏa Long Cầm Nã** | thuy | cone | khống chế | 5.0s | 0.020 | 1.10× | 1.16× |
-| **Xích Tước Phù** | hoa | cone | sát thương | 5.0s | 0.020 | 1.11× | 1.19× |
-| **Huyết Trảo Phá Mạch** | none | cone | sát thương | 5.0s | 0.020 | 1.16× | 1.25× |
-| **Phật Hỏa Hàng Ma** | hoa | cone | sát thương | 5.0s | 0.030 | 1.13× | 1.19× |
-| **Lôi Đình Nhất Miết** | loi | line | sát thương | 5.0s | 0.018 | 1.12× | 1.15× |
-| **Hồi Phong Liên Chưởng** | phong | cone | sát thương | 3.0s | 0.033 | 1.20× | 1.18× |
-| **Hóa Huyết Phệ Nguyên** | none | cone | sát thương | 5.0s | 0.020 | 1.16× | 1.27× |
-| **Thực Phách Âm Trảo** | am | cone | sát thương | 5.0s | 0.020 | 1.13× | 1.11× |
-| **Âm Phong Quyển Hồn** | phong | fan | khống chế | 7.0s | 0.017 | 1.11× | 0.95× |
-| **Hàn Sương Phong Mạch** | bang | trap | khống chế | 9.0s | 0.017 | 1.12× | 1.15× |
-| **Tử Điện Xuyên Vân** | loi | bolt | sát thương | 5.0s | 0.036 | 1.11× | 1.15× |
-| **Băng Tiễn Vũ** | bang | bolt | khống chế | 5.5s | 0.024 | 1.13× | 1.20× |
-| **Cuồng Phong Vũ** | phong | bolt | sát thương | 5.5s | 0.024 | 1.16× | 1.23× |
-| **Phi Kiếm Tam Liên** | kim | bolt | sát thương | 5.5s | 0.024 | 1.17× | 1.24× |
-| **Liệt Diễm Trận** | hoa | zone | sát thương | 8.0s | 0.020 | 1.13× | 1.18× |
-| **Liên Châu Lôi** | loi | chain | khống chế | 4.5s | 0.031 | 1.13× | 1.12× |
+| **Thu Thủy Kiếm Ảnh** | kim | cone | sát thương | 5.0s | 0.020 | NaN× | NaN× |
+| **Liệt Địa Nhất Quyền** | tho | ground | sát thương | 5.0s | 0.020 | NaN× | NaN× |
+| **Phân Nhạc Trảm** | tho | cone | sát thương | 5.0s | 0.020 | NaN× | NaN× |
+| **Đoạn Trường Chỉ** | moc | line | sát thương | 5.0s | 0.020 | NaN× | NaN× |
+| **Khô Mộc Phùng Xuân** | moc | self | hồi | 7.0s | 0.014 | NaN× | NaN× |
+| **Cổ Nhập Huyết Mạch** | thuy | line | sát thương | 5.0s | 0.040 | NaN× | NaN× |
+| **Tỏa Long Cầm Nã** | thuy | cone | khống chế | 5.0s | 0.020 | NaN× | NaN× |
+| **Xích Tước Phù** | hoa | cone | sát thương | 5.0s | 0.020 | NaN× | NaN× |
+| **Huyết Trảo Phá Mạch** | none | cone | sát thương | 5.0s | 0.020 | NaN× | NaN× |
+| **Phật Hỏa Hàng Ma** | hoa | cone | sát thương | 5.0s | 0.030 | NaN× | NaN× |
+| **Lôi Đình Nhất Miết** | loi | line | sát thương | 5.0s | 0.018 | NaN× | NaN× |
+| **Hồi Phong Liên Chưởng** | phong | cone | sát thương | 3.0s | 0.033 | NaN× | NaN× |
+| **Hóa Huyết Phệ Nguyên** | none | cone | sát thương | 5.0s | 0.020 | NaN× | NaN× |
+| **Thực Phách Âm Trảo** | am | cone | sát thương | 5.0s | 0.020 | NaN× | NaN× |
+| **Âm Phong Quyển Hồn** | phong | fan | khống chế | 7.0s | 0.017 | NaN× | NaN× |
+| **Hàn Sương Phong Mạch** | bang | trap | khống chế | 9.0s | 0.017 | NaN× | NaN× |
+| **Tử Điện Xuyên Vân** | loi | bolt | sát thương | 5.0s | 0.036 | NaN× | NaN× |
+| **Băng Tiễn Vũ** | bang | bolt | khống chế | 5.5s | 0.024 | NaN× | NaN× |
+| **Cuồng Phong Vũ** | phong | bolt | sát thương | 5.5s | 0.024 | NaN× | NaN× |
+| **Phi Kiếm Tam Liên** | kim | bolt | sát thương | 5.5s | 0.024 | NaN× | NaN× |
+| **Liệt Diễm Trận** | hoa | zone | sát thương | 8.0s | 0.020 | NaN× | NaN× |
+| **Liên Châu Lôi** | loi | chain | khống chế | 4.5s | 0.031 | NaN× | NaN× |
 
-Chiêu gây sát thương: trung vị **1.13×**, cao nhất **1.20×** (1 mục tiêu).
+Chiêu gây sát thương: trung vị **NaN×**, cao nhất **NaN×** (1 mục tiêu).
 
 ### Nguyên Anh (27 chiêu)
 | Chiêu | Hệ | Hình | Vai | Hồi chiêu | Linh lực / giây | Tỉ lệ (1 mục tiêu) | Tỉ lệ (3 mục tiêu) |
 |---|---|---|---|---:|---:|---:|---:|
-| **Hàn Quang Tiễn** | bang | line | khống chế | 3.0s | 0.037 | 1.33× | 1.31× |
-| **Bạch Kim Trảo** | kim | cone | sát thương | 3.2s | 0.037 | 1.40× | 1.43× |
-| **Vân Thạch Trận** | tho | ground | khống chế | 7.0s | 0.023 | 1.16× | 1.34× |
-| **Băng Hoa Loạn** | bang | fan | khống chế | 3.8s | 0.034 | 1.25× | 1.28× |
-| **Liệt Hỏa Kiếm** | hoa | cone | sát thương | 3.5s | 0.040 | 1.37× | 1.51× |
-| **Vân Hành Bộ** | phong | self | tăng ích | 8.0s | 0.015 | 0.95× | 1.04× |
-| **Vạn Kiếm Quy Tông** | kim | fan | sát thương | 5.0s | 0.034 | 1.19× | 1.25× |
-| **Chướng Vụ Phong Lâm** | tho | cone | sát thương | 5.5s | 0.036 | 1.11× | 1.29× |
-| **Mạn Đà Hoa Vũ** | moc | cone | sát thương | 7.0s | 0.029 | 1.18× | 1.19× |
-| **Huyết Ti Phược Thân** | thuy | cone | khống chế | 7.0s | 0.021 | 1.11× | 1.16× |
-| **Nộ Đào Bài Không** | thuy | cone | sát thương | 5.0s | 0.030 | 1.13× | 1.11× |
-| **Phượng Minh Cầu Hoàng** | hoa | cone | khống chế | 7.0s | 0.021 | 1.14× | 1.34× |
-| **Bạch Cốt Hồng Nhan** | none | cone | khống chế | 9.0s | 0.014 | 1.17× | 1.19× |
-| **Nhiếp Hồn Đoạt Phách** | none | cone | khống chế | 9.0s | 0.016 | 1.11× | 1.15× |
-| **Huyết Mang Phá Giáp** | hoa | cone | sát thương | 5.0s | 0.032 | 1.14× | 1.23× |
-| **Thiên La Lôi Cấm** | loi | ground | sát thương | 4.5s | 0.036 | 1.17× | 1.20× |
-| **Chưởng Tâm Lôi Bạo** | loi | cone | sát thương | 5.0s | 0.034 | 1.17× | 1.15× |
-| **Bách Thú Khiếu Phong** | phong | self | hồi | 7.0s | 0.023 | 0.95× | 1.04× |
-| **Minh Vũ Lạc Hồn** | am | fan | sát thương | 5.0s | 0.032 | 1.21× | 1.27× |
-| **Long Tượng Hộ Thể** | none | self | thủ | 7.0s | 0.023 | 0.95× | 1.04× |
-| **Âm Lôi Chấn Hồn** | loi | fan | sát thương | 5.0s | 0.028 | 1.12× | 1.18× |
-| **Khô Mạch Đoạn Lưu** | am | cone | sát thương | 5.0s | 0.030 | 1.11× | 1.22× |
-| **Băng Phách Xuyên Tâm** | bang | bolt | khống chế | 5.0s | 0.040 | 1.12× | 1.16× |
-| **Hàn Thi Tỏa Mạch** | bang | zone | khống chế | 7.0s | 0.026 | 1.19× | 1.34× |
-| **Phong Huyền Hào** | phong | aura | khống chế | 8.0s | 0.022 | 1.16× | 1.29× |
-| **Hồn Phiên Tượng** | am | totem | khống chế | 12.0s | 0.017 | 1.13× | 1.18× |
-| **Phá Sơn Nhất Kích** | tho | ground | khống chế | 9.0s | 0.022 | 1.17× | 1.51× |
+| **Hàn Quang Tiễn** | bang | line | khống chế | 3.0s | 0.037 | NaN× | NaN× |
+| **Bạch Kim Trảo** | kim | cone | sát thương | 3.2s | 0.037 | NaN× | NaN× |
+| **Vân Thạch Trận** | tho | ground | khống chế | 7.0s | 0.023 | NaN× | NaN× |
+| **Băng Hoa Loạn** | bang | fan | khống chế | 3.8s | 0.034 | NaN× | NaN× |
+| **Liệt Hỏa Kiếm** | hoa | cone | sát thương | 3.5s | 0.040 | NaN× | NaN× |
+| **Vân Hành Bộ** | phong | self | tăng ích | 8.0s | 0.015 | NaN× | NaN× |
+| **Vạn Kiếm Quy Tông** | kim | fan | sát thương | 5.0s | 0.034 | NaN× | NaN× |
+| **Chướng Vụ Phong Lâm** | tho | cone | sát thương | 5.5s | 0.036 | NaN× | NaN× |
+| **Mạn Đà Hoa Vũ** | moc | cone | sát thương | 7.0s | 0.029 | NaN× | NaN× |
+| **Huyết Ti Phược Thân** | thuy | cone | khống chế | 7.0s | 0.021 | NaN× | NaN× |
+| **Nộ Đào Bài Không** | thuy | cone | sát thương | 5.0s | 0.030 | NaN× | NaN× |
+| **Phượng Minh Cầu Hoàng** | hoa | cone | khống chế | 7.0s | 0.021 | NaN× | NaN× |
+| **Bạch Cốt Hồng Nhan** | none | cone | khống chế | 9.0s | 0.014 | NaN× | NaN× |
+| **Nhiếp Hồn Đoạt Phách** | none | cone | khống chế | 9.0s | 0.016 | NaN× | NaN× |
+| **Huyết Mang Phá Giáp** | hoa | cone | sát thương | 5.0s | 0.032 | NaN× | NaN× |
+| **Thiên La Lôi Cấm** | loi | ground | sát thương | 4.5s | 0.036 | NaN× | NaN× |
+| **Chưởng Tâm Lôi Bạo** | loi | cone | sát thương | 5.0s | 0.034 | NaN× | NaN× |
+| **Bách Thú Khiếu Phong** | phong | self | hồi | 7.0s | 0.023 | NaN× | NaN× |
+| **Minh Vũ Lạc Hồn** | am | fan | sát thương | 5.0s | 0.032 | NaN× | NaN× |
+| **Long Tượng Hộ Thể** | none | self | thủ | 7.0s | 0.023 | NaN× | NaN× |
+| **Âm Lôi Chấn Hồn** | loi | fan | sát thương | 5.0s | 0.028 | NaN× | NaN× |
+| **Khô Mạch Đoạn Lưu** | am | cone | sát thương | 5.0s | 0.030 | NaN× | NaN× |
+| **Băng Phách Xuyên Tâm** | bang | bolt | khống chế | 5.0s | 0.040 | NaN× | NaN× |
+| **Hàn Thi Tỏa Mạch** | bang | zone | khống chế | 7.0s | 0.026 | NaN× | NaN× |
+| **Phong Huyền Hào** | phong | aura | khống chế | 8.0s | 0.022 | NaN× | NaN× |
+| **Hồn Phiên Tượng** | am | totem | khống chế | 12.0s | 0.017 | NaN× | NaN× |
+| **Phá Sơn Nhất Kích** | tho | ground | khống chế | 9.0s | 0.022 | NaN× | NaN× |
 
-Chiêu gây sát thương: trung vị **1.17×**, cao nhất **1.40×** (1 mục tiêu).
+Chiêu gây sát thương: trung vị **NaN×**, cao nhất **NaN×** (1 mục tiêu).
 
 ### Hóa Thần (12 chiêu)
 | Chiêu | Hệ | Hình | Vai | Hồi chiêu | Linh lực / giây | Tỉ lệ (1 mục tiêu) | Tỉ lệ (3 mục tiêu) |
 |---|---|---|---|---:|---:|---:|---:|
-| **Thanh Minh Phong Vũ** | phong | fan | sát thương | 5.0s | 0.026 | 1.14× | 1.12× |
-| **Cửu U Hàn Ma Vực** | bang | zone | khống chế | 7.5s | 0.021 | 1.13× | 1.23× |
-| **Xích Luyện Đoạn Hồn** | hoa | cone | sát thương | 5.5s | 0.025 | 1.24× | 1.49× |
-| **Tâm Kiếm Vô Hình** | kim | line | sát thương | 4.5s | 0.027 | 1.32× | 1.31× |
-| **Thái Sơn Áp Đỉnh** | tho | ground | khống chế | 7.5s | 0.020 | 1.16× | 1.19× |
-| **Huyết Ma Thôn Thiên** | hoa | cone | sát thương | 6.0s | 0.023 | 1.26× | 1.31× |
-| **Âm Hỏa Thiêu Cốt** | hoa | zone | sát thương | 9.0s | 0.018 | 1.15× | 1.26× |
-| **Huyết Lao Khốn Thiên** | thuy | trap | khống chế | 9.0s | 0.018 | 1.13× | 1.36× |
-| **Khô Hồn Ấn Thân** | am | cone | khống chế | 5.0s | 0.034 | 1.11× | 1.12× |
-| **Cửu Tiêu Thần Lôi** | loi | bolt | sát thương | 5.0s | 0.034 | 1.11× | 1.14× |
-| **Tử Trúc Phi Diệp** | moc | fan | sát thương | 5.5s | 0.029 | 1.40× | 1.36× |
-| **Oán Hồn Xuy Phong** | none | cone | sát thương | 5.5s | 0.025 | 1.30× | 1.52× |
+| **Thanh Minh Phong Vũ** | phong | fan | sát thương | 5.0s | 0.026 | NaN× | NaN× |
+| **Cửu U Hàn Ma Vực** | bang | zone | khống chế | 7.5s | 0.021 | NaN× | NaN× |
+| **Xích Luyện Đoạn Hồn** | hoa | cone | sát thương | 5.5s | 0.025 | NaN× | NaN× |
+| **Tâm Kiếm Vô Hình** | kim | line | sát thương | 4.5s | 0.027 | NaN× | NaN× |
+| **Thái Sơn Áp Đỉnh** | tho | ground | khống chế | 7.5s | 0.020 | NaN× | NaN× |
+| **Huyết Ma Thôn Thiên** | hoa | cone | sát thương | 6.0s | 0.023 | NaN× | NaN× |
+| **Âm Hỏa Thiêu Cốt** | hoa | zone | sát thương | 9.0s | 0.018 | NaN× | NaN× |
+| **Huyết Lao Khốn Thiên** | thuy | trap | khống chế | 9.0s | 0.018 | NaN× | NaN× |
+| **Khô Hồn Ấn Thân** | am | cone | khống chế | 5.0s | 0.034 | NaN× | NaN× |
+| **Cửu Tiêu Thần Lôi** | loi | bolt | sát thương | 5.0s | 0.034 | NaN× | NaN× |
+| **Tử Trúc Phi Diệp** | moc | fan | sát thương | 5.5s | 0.029 | NaN× | NaN× |
+| **Oán Hồn Xuy Phong** | none | cone | sát thương | 5.5s | 0.025 | NaN× | NaN× |
 
-Chiêu gây sát thương: trung vị **1.16×**, cao nhất **1.40×** (1 mục tiêu).
+Chiêu gây sát thương: trung vị **NaN×**, cao nhất **NaN×** (1 mục tiêu).
 
 ### Luyện Hư (11 chiêu)
 | Chiêu | Hệ | Hình | Vai | Hồi chiêu | Linh lực / giây | Tỉ lệ (1 mục tiêu) | Tỉ lệ (3 mục tiêu) |
 |---|---|---|---|---:|---:|---:|---:|
-| **Cương Phong Liệt Không** | phong | fan | sát thương | 5.0s | 0.030 | 1.12× | 1.11× |
-| **Thái Âm Hàn Vực** | bang | zone | khống chế | 9.0s | 0.018 | 1.11× | 1.24× |
-| **Cửu Minh Truy Hồn** | am | bolt | khống chế | 5.8s | 0.024 | 1.14× | 1.16× |
-| **Quy Xà Hộ Thể** | thuy | self | thủ | 14.0s | 0.010 | 0.95× | 1.04× |
-| **Ám Nguyệt Phược Hồn** | am | trap | khống chế | 10.0s | 0.017 | 1.10× | 1.16× |
-| **Phần Thiên Liệt Diễm** | hoa | zone | sát thương | 7.0s | 0.034 | 1.22× | 1.38× |
-| **Huyết Sơn Bất Động** | tho | self | thủ | 12.0s | 0.020 | 0.95× | 1.04× |
-| **Thi Hống Chấn Hồn** | kim | cone | khống chế | 5.5s | 0.029 | 1.21× | 1.34× |
-| **Khô Vinh Nhất Niệm** | moc | line | sát thương | 6.0s | 0.028 | 1.28× | 1.39× |
-| **Thiên Lôi Cửu Giáng** | loi | bolt | sát thương | 5.5s | 0.029 | 1.19× | 1.20× |
-| **Khai Thiên Nhất Quyền** | none | cone | khống chế | 5.5s | 0.027 | 1.23× | 1.27× |
+| **Cương Phong Liệt Không** | phong | fan | sát thương | 5.0s | 0.030 | NaN× | NaN× |
+| **Thái Âm Hàn Vực** | bang | zone | khống chế | 9.0s | 0.018 | NaN× | NaN× |
+| **Cửu Minh Truy Hồn** | am | bolt | khống chế | 5.8s | 0.024 | NaN× | NaN× |
+| **Quy Xà Hộ Thể** | thuy | self | thủ | 14.0s | 0.010 | NaN× | NaN× |
+| **Ám Nguyệt Phược Hồn** | am | trap | khống chế | 10.0s | 0.017 | NaN× | NaN× |
+| **Phần Thiên Liệt Diễm** | hoa | zone | sát thương | 7.0s | 0.034 | NaN× | NaN× |
+| **Huyết Sơn Bất Động** | tho | self | thủ | 12.0s | 0.020 | NaN× | NaN× |
+| **Thi Hống Chấn Hồn** | kim | cone | khống chế | 5.5s | 0.029 | NaN× | NaN× |
+| **Khô Vinh Nhất Niệm** | moc | line | sát thương | 6.0s | 0.028 | NaN× | NaN× |
+| **Thiên Lôi Cửu Giáng** | loi | bolt | sát thương | 5.5s | 0.029 | NaN× | NaN× |
+| **Khai Thiên Nhất Quyền** | none | cone | khống chế | 5.5s | 0.027 | NaN× | NaN× |
 
-Chiêu gây sát thương: trung vị **1.19×**, cao nhất **1.28×** (1 mục tiêu).
+Chiêu gây sát thương: trung vị **NaN×**, cao nhất **NaN×** (1 mục tiêu).
 
 ### Hợp Thể (4 chiêu)
 | Chiêu | Hệ | Hình | Vai | Hồi chiêu | Linh lực / giây | Tỉ lệ (1 mục tiêu) | Tỉ lệ (3 mục tiêu) |
 |---|---|---|---|---:|---:|---:|---:|
-| **Độc Hoa Khai Nở** | moc | zone | sát thương | 9.5s | 0.018 | 1.38× | 1.36× |
-| **Bão Cát Phong Tỏa** | tho | zone | khống chế | 11.0s | 0.016 | 1.19× | 1.22× |
-| **Giáp Cát Hộ Thể** | tho | self | thủ | 15.0s | 0.009 | 0.95× | 1.04× |
-| **Huyền Hồn Trú Mộ** | none | cone | khống chế | 7.5s | 0.020 | 1.19× | 1.13× |
+| **Độc Hoa Khai Nở** | moc | zone | sát thương | 9.5s | 0.018 | NaN× | NaN× |
+| **Bão Cát Phong Tỏa** | tho | zone | khống chế | 11.0s | 0.016 | NaN× | NaN× |
+| **Giáp Cát Hộ Thể** | tho | self | thủ | 15.0s | 0.009 | NaN× | NaN× |
+| **Huyền Hồn Trú Mộ** | none | cone | khống chế | 7.5s | 0.020 | NaN× | NaN× |
 
-Chiêu gây sát thương: trung vị **1.19×**, cao nhất **1.38×** (1 mục tiêu).
+Chiêu gây sát thương: trung vị **NaN×**, cao nhất **NaN×** (1 mục tiêu).
 
 ### Đại Thừa (4 chiêu)
 | Chiêu | Hệ | Hình | Vai | Hồi chiêu | Linh lực / giây | Tỉ lệ (1 mục tiêu) | Tỉ lệ (3 mục tiêu) |
 |---|---|---|---|---:|---:|---:|---:|
-| **Vạn Kiếm Quy Phong** | kim | fan | sát thương | 6.0s | 0.028 | 1.24× | 1.23× |
-| **Khôi Lỗi Hộ Pháp** | tho | self | thủ | 15.0s | 0.010 | 0.95× | 1.04× |
-| **Âm Binh Khóa Trận** | am | zone | khống chế | 11.0s | 0.016 | 1.15× | 1.18× |
-| **Vọng Xuyên Hư Mộ** | none | zone | khống chế | 10.0s | 0.018 | 1.26× | 1.30× |
+| **Vạn Kiếm Quy Phong** | kim | fan | sát thương | 6.0s | 0.028 | NaN× | NaN× |
+| **Khôi Lỗi Hộ Pháp** | tho | self | thủ | 15.0s | 0.010 | NaN× | NaN× |
+| **Âm Binh Khóa Trận** | am | zone | khống chế | 11.0s | 0.016 | NaN× | NaN× |
+| **Vọng Xuyên Hư Mộ** | none | zone | khống chế | 10.0s | 0.018 | NaN× | NaN× |
 
-Chiêu gây sát thương: trung vị **1.24×**, cao nhất **1.26×** (1 mục tiêu).
+Chiêu gây sát thương: trung vị **NaN×**, cao nhất **NaN×** (1 mục tiêu).
 
 ### Độ Kiếp (4 chiêu)
 | Chiêu | Hệ | Hình | Vai | Hồi chiêu | Linh lực / giây | Tỉ lệ (1 mục tiêu) | Tỉ lệ (3 mục tiêu) |
 |---|---|---|---|---:|---:|---:|---:|
-| **Xích Phong Ấn Tỏa** | hoa | cone | khống chế | 8.0s | 0.020 | 1.22× | 1.05× |
-| **Hào Quang Chiếu Thế** | kim | zone | khống chế | 11.0s | 0.017 | 1.27× | 1.31× |
-| **Lôi Kiếp Giáng Thế** | loi | ground | khống chế | 11.0s | 0.018 | 1.17× | 1.13× |
-| **Minh Không Diệt Hồn** | none | ground | khống chế | 10.5s | 0.018 | 1.23× | 1.14× |
+| **Xích Phong Ấn Tỏa** | hoa | cone | khống chế | 8.0s | 0.020 | NaN× | NaN× |
+| **Hào Quang Chiếu Thế** | kim | zone | khống chế | 11.0s | 0.017 | NaN× | NaN× |
+| **Lôi Kiếp Giáng Thế** | loi | ground | khống chế | 11.0s | 0.018 | NaN× | NaN× |
+| **Minh Không Diệt Hồn** | none | ground | khống chế | 10.5s | 0.018 | NaN× | NaN× |
 
-Chiêu gây sát thương: trung vị **1.23×**, cao nhất **1.27×** (1 mục tiêu).
+Chiêu gây sát thương: trung vị **NaN×**, cao nhất **NaN×** (1 mục tiêu).
