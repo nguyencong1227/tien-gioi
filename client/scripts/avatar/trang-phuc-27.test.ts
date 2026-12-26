@@ -497,8 +497,8 @@ describe("áo choàng 55-56", () => {
       expect(ba.length, `${g} ba mũi`).toBeGreaterThanOrEqual(4);
       expect(rongX(hang(vg, ba[0]!)), `${g} xoè`).toBeGreaterThanOrEqual(13);
       const can = vg.filter((q) => q[1] > cao(ng) + 3);
-      expect(rongX([...can].sort((a, b) => a[0] - b[0])), `${g} cán mảnh`).toBeLessThanOrEqual(1);
       expect(new Set(can.map((q) => q[1])).size, `${g} cán dài`).toBeGreaterThanOrEqual(3);
+      expect(rongX([...can].sort((a, b) => a[0] - b[0])), `${g} cán mảnh`).toBeLessThanOrEqual(1);
       expect(hang(ng, cao(ng)).length, `${g} ngọc chạc`).toBe(4);
       expect(ng.filter((q) => q[1] > cao(can)).length, `${g} đai cán`).toBeGreaterThanOrEqual(4);
     }
