@@ -126,7 +126,7 @@ async function main() {
         localStorage.setItem('tg_newbie_guide_dismissed', '1');
         localStorage.setItem('tg_quality', 'high');
         localStorage.removeItem('tg_muted');
-        window.__sfx = { osc: 0, noise: 0 };
+        window.__sfx = { osc: 0, noise: 0, own: [] };
         const C = window.AudioContext || window.webkitAudioContext;
         if (C) {
           const co = C.prototype.createOscillator, cb = C.prototype.createBufferSource;
@@ -138,9 +138,19 @@ async function main() {
           C.prototype.createBufferSource = function () {
             window.__audioCtx = this;
             const st = new Error().stack;
+            const src = cb.apply(this, arguments);
             if (st.includes('playSfx')) window.__sfx.noise++;
             else if (/\\bsample\\b/.test(st)) window.__sfx.osc++; // tiếng dạng tệp (mục 111): choáng, khiên
-            return cb.apply(this, arguments);
+            else if (/\\bcast\\b/.test(st)) {
+              // tiếng RIÊNG của chiêu (#3171): một nguồn, ghi độ dài để phân biệt chiêu
+              window.__sfx.osc++;
+              const start = src.start;
+              src.start = function () {
+                window.__sfx.own.push(Math.round(src.buffer.duration * 1000));
+                return start.apply(src, arguments);
+              };
+            }
+            return src;
           };
         }
       } catch (e) {}${slowFrameSource(slowFrameMs())}`,
@@ -233,28 +243,35 @@ async function main() {
       const base = await count();
       check(typeof base.osc === "number", "đã bọc AudioContext để đếm nguồn âm");
 
-      const hoaCone = await deltaOf(() => fx({ kind: "cast", skill: "hoa_van_kiem" }));
-      check(
-        hoaCone.osc >= 1,
-        `chiêu hệ Hỏa (quạt) của MÌNH có tiếng (${hoaCone.osc} dao động, ${hoaCone.noise} nhiễu)`,
-      );
-      check(hoaCone.noise >= 1, "chiêu Hỏa có thêm đợt nhiễu (tiếng phụt)");
-
-      const nova = await deltaOf(() => fx({ kind: "cast", skill: "kim_chung_trao" }));
-      check(nova.osc >= 1, `chiêu Kim Chung Tráo (hộ thể) có tiếng (${nova.osc} dao động)`);
-
-      const bigger = await deltaOf(() => fx({ kind: "cast", skill: "cuu_cung_khon_sat" }));
-      check(bigger.osc >= 1, `chiêu Cửu Cung Khôn Sát (thổ) có tiếng (${bigger.osc} dao động)`);
-
-      const shapes = new Set([
-        `${hoaCone.osc}/${hoaCone.noise}`,
-        `${nova.osc}/${nova.noise}`,
-        `${bigger.osc}/${bigger.noise}`,
-      ]);
-      check(
-        shapes.size >= 2,
-        `chiêu khác hệ / hình cho số thành phần khác nhau (${[...shapes].join(", ")})`,
-      );
+      // Tiếng RIÊNG từng chiêu (#3171): lần đầu có thể còn là tiếng chung theo hệ, dựng xong thì đúng MỘT nguồn dài bằng công thức của chiêu đó
+      const own = async (skill) => {
+        let seen = [];
+        const first = await deltaOf(() => fx({ kind: "cast", skill }));
+        check(first.osc >= 1, `${skill}: lần đầu có tiếng ngay (${first.osc} nguồn)`);
+        await waitUntilTrue(
+          async () => {
+            await evalJs("window.__sfx.own.length = 0");
+            await fx({ kind: "cast", skill });
+            await frames(2);
+            seen = JSON.parse(await evalJs("JSON.stringify(window.__sfx.own)"));
+            return seen.length > 0;
+          },
+          8000,
+          80,
+        ).catch(() => {});
+        check(seen.length === 1, `${skill}: phát tiếng riêng, một nguồn (${seen.join(", ")} ms)`);
+        return seen[0];
+      };
+      const lens = [];
+      for (const id of [
+        "hoa_van_kiem",
+        "kim_chung_trao",
+        "cuu_cung_khon_sat",
+        "loi_kiep_giang_the",
+      ])
+        lens.push(await own(id));
+      check(new Set(lens).size === 4, `bốn chiêu ra bốn tiếng khác nhau (${lens.join(", ")} ms)`);
+      check(lens[3] > 3 * lens[0], "chiêu Độ Kiếp dài hơn hẳn chiêu Luyện Khí");
 
       const farOther = await deltaOf(() =>
         evalJs(
@@ -294,10 +311,7 @@ async function main() {
           })()`,
         ),
       );
-      check(
-        burst.osc === hoaCone.osc,
-        `hai chiêu liền nhau chỉ kêu MỘT lần (${burst.osc} = ${hoaCone.osc})`,
-      );
+      check(burst.osc === 1, `hai chiêu liền nhau chỉ kêu MỘT lần (${burst.osc})`);
 
       // chiêu của NGƯỜI KHÁC (trong tầm nhìn) rồi chiêu của MÌNH cách nhau < 50 ms (cùng một lần bơm): tiếng của mình KHÔNG được mất vì khoá chống dồn chung (A, review #699)
       const crowd = await deltaOf(() =>
@@ -311,8 +325,8 @@ async function main() {
         ),
       );
       check(
-        crowd.osc >= 2 * hoaCone.osc,
-        `chiêu người khác ngay trước chiêu của MÌNH: cả hai đều kêu, tiếng của mình không bị nuốt (${crowd.osc} dao động >= ${2 * hoaCone.osc})`,
+        crowd.osc >= 2,
+        `chiêu người khác ngay trước chiêu của MÌNH: cả hai đều kêu, tiếng của mình không bị nuốt (${crowd.osc} nguồn)`,
       );
 
       const bolt = await deltaOf(() =>

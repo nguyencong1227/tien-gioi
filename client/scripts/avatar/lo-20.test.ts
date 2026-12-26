@@ -498,12 +498,13 @@ describe("ngoại hình vũ khí 84-87", () => {
     const mong = keoThan.filter((q) => q[0] === max(keoThan, 0) - 5);
     expect(cum(mong)).toBe(2);
     expect(rong(mong)).toBeGreaterThanOrEqual(9);
-    // 86: nhọn ở phía cán, nở rộng, chẻ hai thuỳ ở mũi, có vệt sáng
+    // 86: chẻ hai thuỳ ở phía cán (cổ vàng lọt giữa khe), nở rộng rồi nhọn dần về mũi, có vệt sáng
     const tim = luoi("86").filter((q) => cua([q], "MAIN", "WHITE").length);
     const beTim = (x: number) => tim.filter((q) => q[0] === x).length;
-    expect(beTim(min(tim, 0))).toBeLessThanOrEqual(3);
-    expect(Math.max(...tim.map((q) => beTim(q[0])))).toBeGreaterThanOrEqual(14);
-    expect(cum(tim.filter((q) => q[0] === max(tim, 0)))).toBe(2);
+    expect(beTim(max(tim, 0))).toBeLessThanOrEqual(3);
+    expect(Math.max(...tim.map((q) => beTim(q[0])))).toBeGreaterThanOrEqual(10);
+    expect(cum(tim.filter((q) => q[0] <= min(tim, 0) + 1))).toBe(2);
+    expect(beTim(min(tim, 0)), "thuỳ tròn").toBeLessThan(beTim(min(tim, 0) + 2) - 2);
     expect(cum(tim)).toBe(1);
     expect(cua(tim, "WHITE").length).toBeGreaterThanOrEqual(1);
     // 87: từ một thân chẽ ra ba nhánh ở mũi, nhánh nào cũng nối về thân

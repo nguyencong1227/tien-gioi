@@ -205,14 +205,17 @@ describe("kiểu tóc 105-108", () => {
       const bia = cua(sach, "SUB");
       for (const h of [-1, 1]) expect(bia.filter((q) => (q[1] + 0.5 - tb(vang, 1)) * h > 1).length, `bìa ${h}`).toBeGreaterThanOrEqual(32); // prettier-ignore
       expect(be(sach, hangTrang[2]!)).toBeGreaterThan(be(sach, hangTrang[0]!));
-      // 106: bát màu dây thu dần xuống đáy, mì vàng vun cao trên miệng bát, đôi đũa sẫm nằm ngang ngăn giữa
+      // 106: bát màu dây thu dần xuống đáy, mì vàng vun cao trên miệng bát, đôi đũa sẫm cắm chếch chìa cao bằng ngọn mì
       const mi = lay(106);
       const [bat, soi, dua] = [cua(mi, "SUB"), cua(mi, "GOLD"), cua(mi, "GRIP")];
-      expect(new Set(dua.map((q) => q[1])).size).toBe(1);
-      expect(dua.length).toBeGreaterThanOrEqual(17);
-      expect(Math.max(...soi.map((q) => q[1]))).toBeLessThan(dua[0]![1]);
-      expect(cao(bat)).toBeGreaterThan(dua[0]![1]);
-      expect(soi.length).toBeGreaterThanOrEqual(38);
+      expect(new Set(dua.map((q) => q[1])).size, "đũa chếch").toBeGreaterThanOrEqual(5);
+      expect(
+        dua.filter((q) => q[1] === cao(dua)),
+        "hai chiếc",
+      ).toHaveLength(2);
+      expect(cao(dua)).toBeLessThanOrEqual(cao(soi));
+      expect(Math.max(...soi.map((q) => q[1]))).toBeLessThan(cao(bat));
+      expect(soi.length).toBeGreaterThanOrEqual(30);
       expect(be(bat, Math.max(...bat.map((q) => q[1])))).toBeLessThan(be(mi, cao(bat) + 1) - 3);
       // 107: vịt vàng có con mắt sẫm, mỏ màu dây chìa ở đầu, ngồi trên dải sóng rộng
       const vit = lay(107);
@@ -264,19 +267,16 @@ describe("khuôn mặt 103-106", () => {
     const my = Math.round(S.headR * 0.62);
     const max = (p: Diem[], i: 0 | 1) => Math.max(...p.map((q) => q[i]));
     const min = (p: Diem[], i: 0 | 1) => Math.min(...p.map((q) => q[i]));
-    // 103: con cá vàng liền khối nằm ngang miệng, một mắt sẫm bên phải, đuôi bên trái cao hơn cuống đuôi
+    // 103: con cá đỏ nằm ngang miệng, một mắt sáng bên phải, đuôi vàng xoè cao thấp bên trái
     const ca = mat(S, 103);
-    const than103 = cua(ca, "GOLD");
-    expect(than103.length).toBeGreaterThanOrEqual(12);
+    const than103 = cua(ca, "LIP");
+    expect(than103.length).toBeGreaterThanOrEqual(8);
     expect(cum(than103)).toBe(1);
-    expect(max(than103, 0) - min(than103, 0)).toBeGreaterThan(
-      max(than103, 1) - min(than103, 1) + 2,
-    );
-    const matCa = cua(ca, "GRIP").filter((q) => q[1] >= my - 1);
+    const matCa = cua(ca, "WHITE").filter((q) => q[1] >= my - 1);
     expect(matCa).toHaveLength(1);
     expect(matCa[0]![0]).toBeGreaterThan(tb(than103, 0));
-    const duoiCa = than103.filter((q) => q[2] === dai("GOLD")[1] && q[0] < matCa[0]![0] - 3);
-    expect(duoiCa.length, "đuôi").toBeGreaterThanOrEqual(2);
+    const duoiCa = cua(ca, "GOLD").filter((q) => q[0] < min(than103, 0));
+    expect(duoiCa.length, "đuôi").toBeGreaterThanOrEqual(3);
     expect(max(duoiCa, 1) - min(duoiCa, 1), "đuôi").toBeGreaterThanOrEqual(1);
     // 104: mỗi má một đoá hoa: nhuỵ vàng, cánh hồng vây quanh; thêm nhuỵ vàng ở trán
     const hoa = mat(S, 104);

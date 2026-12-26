@@ -270,10 +270,23 @@ export function nhaGau({ rong = 5, hat = 1 } = {}) {
     );
   }
   t.khoi(
-    [[cx - 4, yMai - 5, 4.6, cx + 4, yMai - 5, 4.6]],
-    (_x, _y, s, f) => (f < 1.2 ? 0x8a6a4c : s > 0.6 ? 0x8c8488 : 0x2a2226),
-    { day: 3 },
+    [
+      [cx - 3, yMai - 6, 4.4, cx + 3, yMai - 6, 4.4],
+      [cx, yMai - 4, 4.4],
+    ],
+    (_x, y, s) => (s > 0.72 && y < yMai - 6 ? 0x8a6a5c : s > 0.4 ? 0x4a3430 : 0x2c1e1e),
+    { day: 4 },
   );
+  // hai lỗ mũi
+  for (const h of [-1, 1])
+    hop(
+      t,
+      cx + h * 3 - (h > 0 ? 1 : 0),
+      yMai - 5,
+      cx + h * 3 + (h > 0 ? 0 : 1),
+      yMai - 4,
+      0x120c0c,
+    );
   return vien(t, MUC);
 }
 

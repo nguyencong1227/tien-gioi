@@ -321,11 +321,13 @@ export const KIEM_LO_20 = {
     hinh({ t, s, dai }) {
       const a = t - (dai - 9.4);
       const b = Math.abs(s);
-      if (a < 0) return b < 1.3 ? (a > -2 ? [GOLD, 0] : [SUB, s < 0 ? 0 : 1]) : null;
-      // chót nhọn ở phía cán, hai thuỳ tròn ở mũi
-      const trong = a < 5.2 ? b < 0.4 + a : Math.hypot(a - 5.9, b - 3.5) < 3.25;
+      if (a < 1.8 && b < 0.9) return a > -2 ? [GOLD, 0] : [SUB, s < 0 ? 0 : 1];
+      if (a < -0.6) return b < 1.3 ? (a > -2 ? [GOLD, 0] : [SUB, s < 0 ? 0 : 1]) : null;
+      // hai thuỳ tròn ở phía cán, chót nhọn ở mũi: chúc xuống thì trái tim đứng đúng chiều
+      const trong =
+        a > 3 ? b < 5.7 * (1 - ((a - 3) / 6.8) ** 1.4) : Math.hypot(a - 2.7, b - 2.9) < 3;
       if (!trong) return null;
-      if (Math.hypot(a - 5.8, s + 2.6) < 1) return [WHITE, 0];
+      if (Math.hypot(a - 2.6, s + 3) < 1) return [WHITE, 0];
       return [MAIN, s < 1.6 ? 0 : 1];
     },
   },
