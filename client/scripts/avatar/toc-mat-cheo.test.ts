@@ -228,6 +228,17 @@ describe("mặt góc chéo", () => {
         }
         return;
       }
+      if (ma === 88 || ma === 89 || ma === 90) {
+        // kính loá / mắt lửa / mắt khuy thay con ngươi, cả hai cột; bên gần rõ hơn bên xa nhưng bên xa vẫn còn hình
+        for (const n of [0, 1]) {
+          const x = diem(mat("down_right", ma, n), (r) => r === RAMP.GRIP || r === RAMP.WHITE).map((p) => p[0]); // prettier-ignore
+          const g = x.filter((u) => u < R * 0.2).length;
+          expect(N(n).length).toBe(0);
+          expect(x.length - g).toBeGreaterThanOrEqual(3);
+          expect(g).toBeGreaterThanOrEqual(x.length - g);
+        }
+        return;
+      }
       if (ma === 82) {
         // hoa che trọn mắt GẦN, mắt xa vẫn mở
         const nhuy = diem(mat("down_right", ma), (r) => r === RAMP.GOLD).map((p) => p[0]);
