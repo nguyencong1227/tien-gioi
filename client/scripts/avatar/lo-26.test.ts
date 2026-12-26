@@ -202,6 +202,23 @@ describe("kiểu tóc 121-124", () => {
       }
   });
 
+  it.each(CO)(
+    "%s: TOC-121: chân chim nằm dưới thân ở mọi hướng, không thò ra ngoài đầu",
+    (_i, S) => {
+      for (const d of [...DRAWN_DIRS, "down_right", "up_right"]) {
+        const p = [...dau(S, tocLay(S, d, 0, 121)), ...truoc(S, 121, d)];
+        const than = cua(p, "GRIP").map((q) => q[0]);
+        const [lo, hi] = [Math.min(...than), Math.max(...than)];
+        const chan = cua(p, "GOLD", "WHITE");
+        expect(chan.length, d).toBeGreaterThanOrEqual(4);
+        for (const [x, y] of chan)
+          if (x < lo || x > hi) expect.fail(`${d} (${x},${y}) ngoài ${lo}..${hi}`);
+        // thân không bị xé: cả con chim nằm trong bề ngang của hình vẽ
+        expect(hi - lo, `${d}: bề ngang chim`).toBeLessThanOrEqual(10);
+      }
+    },
+  );
+
   it.each(CO)("%s: nét riêng của từng kiểu", (_i, S) => {
     const cao = (p: Diem[]) => Math.min(...p.map((q) => q[1]));
     const LAY = [(m: number) => truoc(S, m), (m: number) => sau(S, m)];
@@ -210,14 +227,14 @@ describe("kiểu tóc 121-124", () => {
       // 121: thân sẫm bụng trắng, mỏ và hai chân vàng, khăn màu dây ngang cổ
       const cc = lay(121);
       const [long, bung, vang, khan] = [cua(cc, "GRIP"), cua(cc, "WHITE"), cua(cc, "GOLD"), cua(cc, "SUB")]; // prettier-ignore
-      expect(long.length, "lông").toBeGreaterThanOrEqual(37);
+      expect(long.length, "lông").toBeGreaterThanOrEqual(33);
       expect(khan.length, "khăn").toBeGreaterThanOrEqual(11);
-      expect(vang.filter((q) => q[1] > tb(khan, 1) + 2).length, "chân").toBeGreaterThanOrEqual(6);
+      expect(vang.filter((q) => q[1] > tb(khan, 1) + 2).length, "chân").toBeGreaterThanOrEqual(4);
       const mo = vang.filter((q) => q[1] < cao(khan));
       // nhìn từ sau: lưng trơn, không bụng không mỏ
       if (lay !== LAY[0]) expect([...bung, ...mo], "lưng").toEqual([]);
       else {
-        expect(bung.length, "bụng và mắt").toBeGreaterThanOrEqual(26);
+        expect(bung.length, "bụng và mắt").toBeGreaterThanOrEqual(21);
         expect(mo.length, "mỏ").toBeGreaterThanOrEqual(4);
         expect(cao(long)).toBeLessThan(cao(bung));
       }

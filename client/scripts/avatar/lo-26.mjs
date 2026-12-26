@@ -13,12 +13,10 @@ const CANH_CUT = [
   ".....kwkgkwk.....",
   ".....kwgGgwk.....",
   "....sssssssss....",
-  "....kkwwwsskk....",
-  "...kkkwwwwwkkk...",
+  "...kkkwwwsskkk...",
   "...k.kwwwwwk.k...",
   ".....kwwwwwk.....",
-  "....ggg...ggg....",
-  "....hhhhhhhhh....",
+  ".....gg...gg.....",
 ];
 // nhìn từ sau: lưng sẫm trơn, khăn thắt nút
 const CANH_CUT_SAU = [
@@ -28,12 +26,10 @@ const CANH_CUT_SAU = [
   ".....kkkkkkk.....",
   ".....kkkkkkk.....",
   "....sssssssss....",
-  "....kkkssskkk....",
-  "...kkkkskskkkk...",
-  "...k.kkkkkkk.k...",
+  "...kkkkssskkkk...",
+  "...k.kskkskk.k...",
   ".....kkkkkkk.....",
-  "....ggg...ggg....",
-  "....hhhhhhhhh....",
+  ".....gg...gg.....",
 ];
 const GIO_HOA = [
   "......kkkkk......",
@@ -78,7 +74,7 @@ const NHO = [
 ];
 export const TOC_LO_26 = {
   // chim cánh cụt con quàng khăn
-  121: { ten: "xí nga kế", bop_xa: 0.86, cho: "nam", dai: 1.6, rong: 1.0, mai: "lech", mai_ben: 1.0, ...kieu(CANH_CUT, -0.66, CANH_CUT_SAU) }, // prettier-ignore
+  121: { ten: "xí nga kế", bop_xa: 0.86, cho: "nam", dai: 1.6, rong: 1.0, mai: "lech", mai_ben: 1.0, ...kieu(CANH_CUT, -0.84, CANH_CUT_SAU) }, // prettier-ignore
   // giỏ mây đầy hoa
   122: { ten: "hoa lam kế", bop_xa: 0.86, cho: "nu", dai: 2.5, rong: 1.0, mai: "ngoi", mai_ben: 1.5, ...kieu(GIO_HOA, -0.62) }, // prettier-ignore
   // trống trận, hai dùi gác chéo
