@@ -1,7 +1,8 @@
 // Lô ngoại hình ba mươi (QUYET_DINH_M3 mục 100.4 + 102.4, #2830): kiểu tóc 137-140, mặt 135-138, phụ kiện 119-122, ngoại hình vũ khí 124-127. CHỜ DUYỆT, CHƯA vào gói game.
 // Cùng dạng bảng và bút vẽ với `lo-29.mjs`; món nào người dùng tick thì mới nối vào gói.
+import { benBay, canhDau, dangNam } from "./ben-mon.mjs";
 import { RAMP } from "./layers.mjs";
-import { canhDau, dong } from "./lo-13.mjs";
+import { dong } from "./lo-13.mjs";
 import { kieu } from "./lo-14.mjs";
 
 const { LIP, MAIN, SUB, GOLD, WHITE, GRIP, STEEL } = RAMP;
@@ -174,15 +175,13 @@ export const MA_MAT_LO_30 = Object.keys(MAT_LO_30).map(Number);
 
 /** Chỗ đứng của món bên chân (như gấu bông PK-107). */
 const benChan = ({ S, J, k, hong, ngang, sau }, w) => {
-  const nam = Math.abs(J.headAnchor.x - hong.x) > 8 * k;
+  const nam = dangNam(J, hong, k);
   const x = ngang || nam ? hong.x - 14 * k - w / 2 : hong.x + (sau ? 1 : -1) * 15 * k - w / 2;
   return Math.max(2, Math.min(S.W - w - 3, x));
 };
 /** Món vẽ quay phải: đứng bên trái người thì lật ra ngoài để vạt áo không che đầu; nhìn ngang giữ chiều đi. */
 const quayRa = ({ hong, ngang }, x, h) =>
   !ngang && x < hong.x ? h.map((r) => [...r].reverse().join("")) : h;
-/** Bên bay cạnh đầu: chéo sau thì sang trái, vì tay phải giơ lên khi bổ. */
-const benDau = (J) => ((J.cheo ?? J.dir) === "up_right" ? -1 : 1);
 /** Phụ kiện 119-122: `ve(c)` như `PHU_KIEN_4`. */
 export const PHU_KIEN_30 = {
   // gấu trúc con ngồi bên chân, đưa cành trúc lên miệng gặm
@@ -341,7 +340,7 @@ export const PHU_KIEN_30 = {
               "k....k.k....k",
             ];
       // chéo sau luôn ở bên trái: đổi bên giữa đòn bổ thì che bàn tay đang giơ
-      const x = benDau(J) < 0 ? Math.max(1, J.headAnchor.x - 14.5 * k - 6.5) : canhDau(S, J, k, 1, 13); // prettier-ignore
+      const x = canhDau(S, J, k, benBay(J, 1), 13); // prettier-ignore
       dong(cham, S, h, B, x, Math.max(2, J.headAnchor.y - 6 * k), 300);
       return 0;
     },

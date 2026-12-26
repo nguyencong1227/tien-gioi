@@ -713,6 +713,7 @@ export function skeleton(S, gender, dir, anim, f, P = pose(anim, f)) {
   // điểm neo ĐẦU là số nguyên (ô tóc / mặt / mũ đặt đúng điểm ảnh)
   J.headAnchor = { x: Math.round(J.head.x), y: Math.round(J.head.y) };
   J.pose = P;
+  J.anim = anim;
   J.dir = dir;
   J.G = G;
   // góc vũ khí trên màn hình, lượng tử 8 hướng (0 = chỉ sang phải, tăng theo chiều kim đồng hồ, bước 45 độ)

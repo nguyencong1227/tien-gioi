@@ -1,7 +1,8 @@
 // Lô ngoại hình hai mươi chín (QUYET_DINH_M3 mục 100.4 + 102.4, #2830): kiểu tóc 133-136, mặt 131-134, phụ kiện 115-118, ngoại hình vũ khí 120-123. CHỜ DUYỆT, CHƯA vào gói game.
 // Cùng dạng bảng và bút vẽ với `lo-28.mjs`; món nào người dùng tick thì mới nối vào gói.
+import { benBay, canhDau, dangNam } from "./ben-mon.mjs";
 import { RAMP } from "./layers.mjs";
-import { canhDau, dong } from "./lo-13.mjs";
+import { dong } from "./lo-13.mjs";
 import { kieu } from "./lo-14.mjs";
 
 const { MAIN, SUB, GOLD, WHITE, GRIP, STEEL } = RAMP;
@@ -178,12 +179,10 @@ export const MA_MAT_LO_29 = Object.keys(MAT_LO_29).map(Number);
 
 /** Chỗ đứng của món bên chân (như gấu bông PK-107). */
 const benChan = ({ S, J, k, hong, ngang, sau }, w) => {
-  const nam = Math.abs(J.headAnchor.x - hong.x) > 8 * k;
+  const nam = dangNam(J, hong, k);
   const x = ngang || nam ? hong.x - 14 * k - w / 2 : hong.x + (sau ? 1 : -1) * 15 * k - w / 2;
   return Math.max(2, Math.min(S.W - w - 3, x));
 };
-/** Bên bay cạnh đầu: chéo sau thì sang trái, vì tay phải giơ lên khi bổ. */
-const benDau = (J) => ((J.cheo ?? J.dir) === "up_right" ? -1 : 1);
 /** Phụ kiện 115-118: `ve(c)` như `PHU_KIEN_4`. */
 export const PHU_KIEN_29 = {
   // cừu con lông xoăn đứng bên chân, cúi gặm cỏ
@@ -266,7 +265,7 @@ export const PHU_KIEN_29 = {
         "...kwwwwwk.",
         "....kkkkk..",
       ];
-      const X = canhDau(S, J, k, benDau(J), 11);
+      const X = canhDau(S, J, k, benBay(J, 1), 11);
       const xa = X + 5 > J.headAnchor.x;
       dong(cham, S, xa ? h : h.map((r) => [...r].reverse().join("")), B, X, Math.max(2, J.headAnchor.y - 6 * k), 300); // prettier-ignore
       return 0;

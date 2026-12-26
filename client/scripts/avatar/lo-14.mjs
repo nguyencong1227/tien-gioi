@@ -1,7 +1,8 @@
 // Lô ngoại hình mười bốn (QUYET_DINH_M3 mục 100.4 + 102.4, #2830): kiểu tóc 73-76, mặt 71-74, phụ kiện 55-58, ngoại hình vũ khí 60-63. CHỜ DUYỆT, CHƯA vào gói game.
 // Cùng dạng bảng và bút vẽ với `lo-13.mjs`; món nào người dùng tick thì mới nối vào gói.
+import { benBay, canhDau, dangNam } from "./ben-mon.mjs";
 import { lerp, RAMP } from "./layers.mjs";
-import { canhDau, dong, dungTrenDau } from "./lo-13.mjs";
+import { dong, dungTrenDau } from "./lo-13.mjs";
 
 const { LIP, MAIN, SUB, GOLD, WHITE, GRIP } = RAMP;
 
@@ -168,7 +169,7 @@ export const PHU_KIEN_14 = {
       const SAU = [".kkk...kkk.", ".kmkkkkkmk.", "kmmmmmmmmmk", "kmmmmmmmmnk", "kmmmmmmmmnk", "kmmmkkkmmnk", ".kmmksskmk.", ".kmmmkskmk.", ".knmmmmmnk.", ".kSkmmmkSk.", ".kkkkkkkkk."]; // prettier-ignore
       const h = sau ? SAU : ngang ? NGANG : TRUOC;
       const w = h[2].length;
-      const nam = Math.abs(J.headAnchor.x - hong.x) > 8 * k;
+      const nam = dangNam(J, hong, k);
       const x = ngang || nam ? hong.x - 14 * k - w / 2 : hong.x + (sau ? 1 : -1) * 15 * k - w / 2;
       const X = Math.max(2, Math.min(S.W - w - 2, x));
       const Y = S.ground - 1 - h.length;
@@ -219,10 +220,10 @@ export const PHU_KIEN_14 = {
   57: {
     ten: "Phi kình tuỳ thân",
     id: "acc_phi_kinh",
-    ve({ S, J, k, ngang, sau, phat, cham }) {
+    ve({ S, J, k, sau, phat, cham }) {
       const B = { m: [MAIN, 0], n: [MAIN, 1], s: [MAIN, 2], w: [WHITE, 0], v: [WHITE, 1], b: [SUB, 0], k: [GRIP, 3] }; // prettier-ignore
       const CA = ["..kkkkk..kk.kk", ".kmmmmmk.kmkmk", "kmmmmmmmk.kmk.", "kmkmmmmmmkkmk.", "kmmmmmmmmmmnk.", "kwwwwsnmmmnk..", ".kwvwwssnnk...", "..kkkkkkkk...."]; // prettier-ignore
-      const X = canhDau(S, J, k, ngang || sau ? -1 : 1, 14);
+      const X = canhDau(S, J, k, benBay(J, sau ? -1 : 1), 14);
       const Y = Math.max(5, J.headAnchor.y - 7 * k + (phat > 0.5 ? -1 : 0));
       // mặt cá luôn quay về phía người
       const lat = X + 7 < J.headAnchor.x;

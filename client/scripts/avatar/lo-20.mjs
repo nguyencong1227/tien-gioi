@@ -1,7 +1,8 @@
 // Lô ngoại hình hai mươi (QUYET_DINH_M3 mục 100.4 + 102.4, #2830): kiểu tóc 97-100, mặt 95-98, phụ kiện 79-82, ngoại hình vũ khí 84-87. CHỜ DUYỆT, CHƯA vào gói game.
 // Cùng dạng bảng và bút vẽ với `lo-19.mjs`; món nào người dùng tick thì mới nối vào gói.
+import { benBay, canhDau, dangNam } from "./ben-mon.mjs";
 import { RAMP } from "./layers.mjs";
-import { canhDau, dong } from "./lo-13.mjs";
+import { dong } from "./lo-13.mjs";
 import { kieu } from "./lo-14.mjs";
 import { kieuGiu, thayMat } from "./lo-18.mjs";
 
@@ -182,7 +183,7 @@ export const PHU_KIEN_20 = {
       const SAU = ["g.g...g.g", "gg.....gg", ".gg...gg.", "kk.kkk.kk", "kmkmmmkmk", ".kkmmmkk.", "..kmmmk..", "..kmmmk..", ".kmwmwmk.", ".kmmwmmk.", ".kmkwkmk.", ".kmkwkmk.", ".knmmmnk.", ".kmkkkmk.", ".kk...kk."]; // prettier-ignore
       const h = sau ? SAU : ngang ? NGANG : TRUOC;
       const w = h[0].length;
-      const nam = Math.abs(J.headAnchor.x - hong.x) > 8 * k;
+      const nam = dangNam(J, hong, k);
       const x = ngang || nam ? hong.x - 14 * k - w / 2 : hong.x + (sau ? 1 : -1) * 15 * k - w / 2;
       const X = Math.max(2, Math.min(S.W - w - 2, x));
       // nhún theo nhịp, chân đứng yên
@@ -195,8 +196,8 @@ export const PHU_KIEN_20 = {
   80: {
     ten: "Thiên cơ luân",
     id: "acc_banh_rang",
-    ve({ S, J, k, ngang, sau, phat, cham }) {
-      const X = canhDau(S, J, k, ngang || sau ? -1 : 1, 14);
+    ve({ S, J, k, sau, phat, cham }) {
+      const X = canhDau(S, J, k, benBay(J, sau ? -1 : 1), 14);
       const ngoai = X > J.headAnchor.x ? 1 : -1;
       const Y = Math.max(2, J.headAnchor.y - 9 * k);
       const luan = (cx, cy, R, n, xoay, ramp) => {
@@ -226,10 +227,10 @@ export const PHU_KIEN_20 = {
   81: {
     ten: "Tinh hoàn cầu",
     id: "acc_tinh_cau",
-    ve({ S, J, k, ngang, sau, phat, cham }) {
+    ve({ S, J, k, sau, phat, cham }) {
       const B = { m: [MAIN, 0], n: [MAIN, 1], o: [MAIN, 2], s: [SUB, 0], S: [SUB, 1], w: [WHITE, 0], k: [GRIP, 3] }; // prettier-ignore
       const CAU = ["....kkkkk...ss", "...kmmmmnk.sSs", "..kmwwmmmnkSs.", ".kmwmmmmnnsS..", ".kmmmmnnsSSk..", ".knnmmsSSmnk..", ".kmmsSSmmnok..", ".ssSSmmmnnok..", "sSsknnnnnok...", "ss..knnook....", ".....kkkk....."]; // prettier-ignore
-      const X = canhDau(S, J, k, ngang || sau ? -1 : 1, 14);
+      const X = canhDau(S, J, k, benBay(J, sau ? -1 : 1), 14);
       const Y = Math.max(2, J.headAnchor.y - 7 * k - phat * 1.4);
       dong(cham, S, CAU, B, X, Y, 300);
       // vệ tinh nhỏ đổi chỗ theo nhịp
@@ -245,7 +246,7 @@ export const PHU_KIEN_20 = {
       const B = { m: [MAIN, 0], n: [MAIN, 1], s: [SUB, 0], S: [SUB, 1], w: [WHITE, 0], g: [GOLD, 0] }; // prettier-ignore
       const NO = [".mm.mm.", "mmmgmmm", ".mgggm.", "nmmgmmn", ".nn.nn.", "..sSs.."];
       const BE = [".......", "..m.m..", ".mmmmm.", ".nmmmn.", "..nsn..", ".ss.SS."];
-      const nam = Math.abs(J.headAnchor.x - hong.x) > 8 * k;
+      const nam = dangNam(J, hong, k);
       [-15, -7.5, 7.5, 15].forEach((x, i) => {
         const h = (i % 2 === 0) === phat > 0 ? NO : BE;
         const X = Math.max(2, Math.min(S.W - 9, hong.x + x * k - 3.5));

@@ -1,7 +1,8 @@
 // Lô ngoại hình hai mươi bốn (QUYET_DINH_M3 mục 100.4 + 102.4, #2830): kiểu tóc 113-116, mặt 111-114, phụ kiện 95-98, ngoại hình vũ khí 100-103. CHỜ DUYỆT, CHƯA vào gói game.
 // Cùng dạng bảng và bút vẽ với `lo-23.mjs`; món nào người dùng tick thì mới nối vào gói.
+import { benBay, canhDau, dangNam } from "./ben-mon.mjs";
 import { RAMP } from "./layers.mjs";
-import { canhDau, dong } from "./lo-13.mjs";
+import { dong } from "./lo-13.mjs";
 import { kieu } from "./lo-14.mjs";
 
 const { LIP, MAIN, SUB, GOLD, WHITE, GRIP } = RAMP;
@@ -164,7 +165,7 @@ export const PHU_KIEN_24 = {
       const SAU = [".kk.....kk.", ".kmkkkkkmk.", ".kmmmmmmmk.", "kmmmmmmmmmk", "kmmmmSSmmmk", "kmmmmmSmmmk", ".kmmmmSmmk.", ".knnkkknnk.", ".kkk...kkk."]; // prettier-ignore
       const h = sau ? SAU : ngang ? NGANG : TRUOC;
       const w = 13;
-      const nam = Math.abs(J.headAnchor.x - hong.x) > 8 * k;
+      const nam = dangNam(J, hong, k);
       const x = ngang || nam ? hong.x - 14 * k - w / 2 : hong.x + (sau ? 1 : -1) * 15 * k - w / 2;
       const X = Math.max(2, Math.min(S.W - w - 3, x));
       const Y = S.ground - h.length;
@@ -177,11 +178,11 @@ export const PHU_KIEN_24 = {
   96: {
     ten: "Tiểu vũ vân",
     id: "acc_may_mua",
-    ve({ S, J, k, ngang, sau, phat, cham }) {
+    ve({ S, J, k, sau, phat, cham }) {
       const B = { m: [MAIN, 0], n: [MAIN, 1], o: [MAIN, 2], w: [WHITE, 0], s: [SUB, 0] };
       const MAY = ["....www....", "..wwwmmww..", ".wmmmmmmmm.", "wmmmmmmmmmn", "nnmmnnnmnnn", ".oonooonoo."]; // prettier-ignore
       const MUA = phat > 0 ? [".s...s...s.", ".s...s...s.", "...........", "...s...s...", "...s...s..."] : ["...s...s...", "...s...s...", "...........", ".s...s...s.", ".s...s...s."]; // prettier-ignore
-      const X = canhDau(S, J, k, ngang || sau ? -1 : 1, 11);
+      const X = canhDau(S, J, k, benBay(J, sau ? -1 : 1), 11);
       const Y = Math.max(2, J.headAnchor.y - 9 * k);
       dong(cham, S, MAY, B, X, Y, 300);
       dong(cham, S, MUA, B, X, Y + 7, 299);
@@ -196,7 +197,7 @@ export const PHU_KIEN_24 = {
       const B = { m: [MAIN, 0], n: [MAIN, 1], s: [SUB, 0], S: [SUB, 1], w: [WHITE, 0] };
       const TO = [["..m..", ".mmm.", "mmwmm", ".mmm.", ".n.n."], ["..s..", ".sss.", "sswss", ".sss.", ".S.S."]]; // prettier-ignore
       const BE = [[".m.", "mwm", ".n."], [".s.", "sws", ".S."]]; // prettier-ignore
-      const nam = Math.abs(J.headAnchor.x - hong.x) > 8 * k;
+      const nam = dangNam(J, hong, k);
       for (let i = 0; i < 6; i++) {
         const g = (i / 6) * Math.PI * 2 + 0.35 + phat * 0.22;
         const [x, y] = [Math.cos(g) * 15 * k, Math.sin(g) * 5 * k];
