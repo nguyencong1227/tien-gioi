@@ -1,7 +1,7 @@
 // Bộ mảnh nhà / tường / cổng dùng chung cho khu dân cư (QUYET_DINH_M3 mục 114). Vẽ ở nửa cỡ: 1 điểm = 2 px trong game, một ô = 16 điểm.
 // Mọi hàm trả `Tranh`, chân hình là GIỮA CẠNH ĐÁY. Kiểu vùng nằm ở `KIEU` (màu ngói, vách, gỗ): vùng mới chỉ thêm một bảng màu.
 import { bam, tron } from "../canh-quan/net.mjs";
-import { DA, DO, DONG, GO, LUA, MUC, N, TAU, khoi, to } from "../ky-canh/do-tran.mjs";
+import { DA, DO, DONG, GO, LUA, MUC, N, TAU, to } from "../ky-canh/do-tran.mjs";
 import { hop, maiVo, vien } from "../ky-canh/net-chung.mjs";
 
 export const O = 16;
@@ -199,7 +199,18 @@ export function khoiBep(k = 0) {
   hop(t, 8, 29, 13, 36, (x, y) => DA[(y - 29) % 3 === 0 ? 1 : x < 10 ? 3 : 2]);
   hop(t, 7, 27, 14, 28, (x, y) => DA[y === 27 ? 4 : 1]);
   vien(t, MUC);
-  khoi(t, 10.5, 24, 19, k, undefined, 1.5);
+  // cột khói liền dải, to và nhạt dần; viền dưới phải sẫm để nổi trên cả nền cỏ lẫn gạch đỏ
+  const cuon = Array.from({ length: 6 }, (_, i) => (k / N + i) / 6);
+  for (const v of cuon.reverse()) {
+    const [cx, cy] = [10.5 + Math.sin(v * 5) * (0.5 + v * 3), 25 - v * 20];
+    const r = 2 + v * 2.6;
+    for (let b = -5; b <= 5; b++)
+      for (let a = -5; a <= 5; a++) {
+        const [x, y] = [Math.round(cx + a), Math.round(cy + b)];
+        if (Math.hypot(a, b) >= r || y > 26 || !t.s.inside(x, y)) continue;
+        t.phu(x, y, a + b > r * 0.6 ? 0xa4aab2 : 0xf0f2ee, 0.8 * (1 - v) ** 0.7);
+      }
+  }
   return t;
 }
 
