@@ -215,6 +215,19 @@ describe("mặt góc chéo", () => {
         }
         return;
       }
+      if (ma === 83 || ma === 85) {
+        // mắt tim / mắt đồng tiền thay con ngươi, cả hai cột; bên gần đủ hình, bên xa bị sống mũi che bớt
+        for (const n of [0, 1]) {
+          const r0 = ma === 83 ? RAMP.LIP : RAMP.GOLD;
+          const x = diem(mat("down_right", ma, n), (r, _u, v) => r === r0 && v < R * 0.4).map((p) => p[0]); // prettier-ignore
+          const g = x.filter((u) => u < R * 0.2).length;
+          expect(N(n).length).toBe(0);
+          expect(g).toBeGreaterThanOrEqual(ma === 83 ? 6 : 8);
+          expect(x.length - g).toBeGreaterThanOrEqual(3);
+          expect(g).toBeGreaterThanOrEqual(x.length - g);
+        }
+        return;
+      }
       if (ma === 82) {
         // hoa che trọn mắt GẦN, mắt xa vẫn mở
         const nhuy = diem(mat("down_right", ma), (r) => r === RAMP.GOLD).map((p) => p[0]);

@@ -198,7 +198,9 @@ export const PHU_KIEN_17 = {
     id: "acc_quat_lung",
     ve({ L, S, J, k, vai, hong, ngang, sau, phat, khoetThan }) {
       const [cx, cy] = [lerp(vai.x, hong.x, 0.7) - (ngang ? 3 * k : 0), lerp(vai.y, hong.y, 0.8)];
-      const R = Math.min(18 * k, S.W / 2 - 3) + phat * 0.5;
+      // sát mép ô thì quạt thu nhỏ lại chứ không bị xén phẳng
+      const cho = Math.min(cx, ngang ? cx : S.W - cx) - 2.6;
+      const R = Math.max(12 * k, Math.min(18 * k + phat * 0.5, cho));
       const d = sau ? 80 : 40;
       for (let y = 2; y < S.ground - 1; y++)
         for (let x = 2; x < S.W - 2; x++) {
@@ -256,10 +258,12 @@ export const PHU_KIEN_17 = {
   70: {
     ten: "Toàn phong hộ túc",
     id: "acc_loc_xoay",
-    ve({ S, k, hong, phat, cham }) {
+    ve({ S, J, k, hong, phat, cham }) {
       const cham1 = (x, y, r, s, d) => {
         const [X, Y] = [Math.round(x), Math.round(y)];
-        if (X > 1 && X < S.W - 2 && Y > 1 && Y < S.ground) cham(X, Y, r, s, d);
+        if (X < 2 || X > S.W - 3 || Y < 2 || Y >= S.ground) return;
+        // nằm gục thì vòng gió chừa mặt ra
+        if (!chamMat(S, J, X + 0.5, Y + 0.5, 1)) cham(X, Y, r, s, d);
       };
       for (let i = 0; i < 4; i++) {
         const rx = Math.min((5 + i * 3.6) * k, S.W / 2 - 4);

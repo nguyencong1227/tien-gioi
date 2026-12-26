@@ -210,6 +210,8 @@ describe("kiểu tóc 85-88", () => {
       expect(doc[0]!).toBeLessThan(doc[1]!);
       expect(doc[1]!).toBeLessThan(doc[2]!);
       expect(cua(cau, "SUB", "GOLD", "WHITE").filter((q) => q[1] === day + 6 && Math.abs(q[0]) < 2)).toEqual([]); // prettier-ignore
+      const mep = cau.filter((q) => q[1] === day + 2).sort((a, b) => a[0] - b[0]);
+      expect(cua([mep[0]!, mep.at(-1)!], "SUB")).toHaveLength(2);
       const may = cua(cau, "WHITE").filter((q) => q[1] >= day + 7);
       for (const h of [-1, 1]) expect(may.filter((q) => q[0] * h > 2).length).toBeGreaterThanOrEqual(16); // prettier-ignore
       expect(cum(may)).toBe(2);
@@ -242,7 +244,7 @@ describe("khuôn mặt 83-86", () => {
         new Set(diem(composeFrame(S, { ...LOOKS.nam, toc: 12, mat: m, kiem: null }, d, "idle", 0)).map((q) => `${q[0]},${q[1]}`)); // prettier-ignore
         const goc = co(1);
         for (const m of MA_MAT_LO_17) {
-          expect(cua(mat(S, m, d), "EYE").length + cua(mat(S, m, d), "GRIP", "GOLD").length, `${m} ${d}`).toBeGreaterThan(0); // prettier-ignore
+          expect(cua(mat(S, m, d), "EYE").length + cua(mat(S, m, d), "GRIP", "GOLD", "LIP").length, `${m} ${d}`).toBeGreaterThan(0); // prettier-ignore
           expect(cua(mat(S, m, d, 1), "EYE"), `${m} ${d}`).toEqual([]);
           for (const q of [...mat(S, m, d), ...mat(S, m, d, 1)]) expect(ok.has(q[2])).toBe(true);
           expect(
@@ -284,7 +286,7 @@ describe("khuôn mặt 83-86", () => {
     const rau = cua(mat(S, 84), "HAIR").filter((q) => q[1] >= my - 1);
     expect(rau.length).toBeGreaterThanOrEqual(14);
     for (const h of [-1, 1]) expect(rau.filter((q) => (q[0] + 0.5) * h > 2).length).toBeGreaterThanOrEqual(3); // prettier-ignore
-    expect(rau.filter((q) => q[1] === my && Math.abs(q[0] + 0.5) < 1.5)).toEqual([]);
+    expect(rau.filter((q) => q[1] === my && Math.abs(q[0] + 0.5) <= 2)).toEqual([]);
     expect(cua(mat(S, 84), "LIP").length).toBeGreaterThanOrEqual(1);
     // 86: lát bánh giữa miệng: ruột nhạt nằm trong viền nâu
     const banh = cua(mat(S, 86), "GOLD");
