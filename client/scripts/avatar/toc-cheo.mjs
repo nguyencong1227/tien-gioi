@@ -205,7 +205,7 @@ export function tocSauCheoMa(S, dir, ma = 1) {
   const G = new Layer(T.w, T.h);
   const goc = len ? "up" : "down";
   if (!D.troc) phuSau(G, T, R, goc, D, 0);
-  D.sau?.(butToc(G, T, R, { bau, lon, lua }), goc, 0);
+  D.sau?.({ ...butToc(G, T, R, { bau, lon, lua }), cheo: true }, goc, 0);
   chieu(L, G, T, R, len ? "lung" : "sau", 0.05, D.bop_xa, D.giu_ben, D.lien_khoi);
   if (D.nhuom) nhuomDuoi(L, T, R, D.nhuom);
   return D.troc ? L : L.finish();
@@ -261,7 +261,7 @@ export function tocTruocCheoMa(S, dir, ma = 1) {
   }
   const G = new Layer(T.w, T.h);
   if (!D.troc) dinh(G, T, R, "down", D);
-  D.truoc?.(butToc(G, T, R, { bau, lon, lua }), "down");
+  D.truoc?.({ ...butToc(G, T, R, { bau, lon, lua }), cheo: true }, "down");
   chieu(L, G, T, R, "truoc", 0.05, D.bop_xa, D.giu_ben, D.lien_khoi);
   if (D.nhuom) nhuomDuoi(L, T, R, D.nhuom);
   return D.troc ? L : L.finish();

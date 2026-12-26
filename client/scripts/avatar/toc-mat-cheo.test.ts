@@ -223,6 +223,13 @@ describe("mặt góc chéo", () => {
       expect(tb(giua, 0)).toBeGreaterThan(0.4);
       return;
     }
+    if (ma === 162) {
+      // chim đỏ: nền đỏ phủ kín hàng môi, nên xét mỏ vàng dời về phía quay
+      const mo = diem(L, (r) => r === RAMP.GOLD);
+      expect(mo.length).toBeGreaterThan(3);
+      expect(tb(mo, 0)).toBeGreaterThan(0.4);
+      return;
+    }
     if (ma === 156) {
       // dưa hấu: ruột đỏ phủ kín hàng môi, nên xét hạt sẫm: phần lớn hạt phải dời hai cột theo cột giữa mặt
       const hat = (P: Lop) => diem(P, (r) => r === RAMP.GRIP).map((q) => q.join());
@@ -395,8 +402,8 @@ describe("mặt góc chéo", () => {
       expect(xa.length).toBeGreaterThan(0);
       if (ma !== 16 && ma !== 21) expect(gan.length).toBeGreaterThanOrEqual(xa.length);
       expect(N(1).length).toBe(0);
-      // mắt xa chỉ thấy một cột (19: mày trắng rủ ngang hàng mắt; 101, 132, 133, 135, 136, 140, 143, 145, 147, 148, 151, 152, 155: mặt nền hay quầng mắt trắng nên chỉ đếm con ngươi)
-      const hang = diem(mat("down_right", ma), (r, u, v) => v === 1.5 && u > R * 0.35 && (r === RAMP.EYE || (![101, 132, 133, 135, 136, 140, 143, 145, 147, 148, 151, 152, 155].includes(ma) && r === RAMP.WHITE))); // prettier-ignore
+      // mắt xa chỉ thấy một cột (19: mày trắng rủ ngang hàng mắt; 101, 132, 133, 135, 136, 140, 143, 145, 147, 148, 151, 152, 155, 160: mặt nền hay quầng mắt trắng nên chỉ đếm con ngươi)
+      const hang = diem(mat("down_right", ma), (r, u, v) => v === 1.5 && u > R * 0.35 && (r === RAMP.EYE || (![101, 132, 133, 135, 136, 140, 143, 145, 147, 148, 151, 152, 155, 160].includes(ma) && r === RAMP.WHITE))); // prettier-ignore
       if (ma !== 19) expect(hang.length).toBeLessThanOrEqual(1);
     },
   );
