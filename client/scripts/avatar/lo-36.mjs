@@ -361,10 +361,11 @@ export const KIEM_LO_36 = {
       if (t < 0 || t > dai) return null;
       const a = Math.abs(s);
       // năm miếng bề ngang gần bằng nhau, chừa đầu que nhọn: hai đầu to giữa thắt thì thành cái nơ (M, N góp ý ở #3270)
-      const mieng = (dai - 2.6) / 5;
-      const i = Math.floor(t / mieng);
+      // miếng thịt dài hơn miếng ớt: dài bằng nhau thì xanh lấn thịt, trông như ống tre (N góp ý ở #3273)
+      const u = (t / (dai - 2.6)) * 5.1;
+      const i = u >= 5.1 ? 5 : Math.floor(u / 1.95) * 2 + (u % 1.95 >= 1.2 ? 1 : 0);
       if (i > 4) return a < 0.8 ? [GOLD, 0] : null;
-      const w = i & 1 ? 2.2 : 2.8;
+      const w = i & 1 ? 2.2 : 2.9;
       if (a > w) return null;
       return [i & 1 ? SUB : MAIN, s < -w * 0.3 ? 0 : s > w * 0.4 ? 2 : 1];
     },
