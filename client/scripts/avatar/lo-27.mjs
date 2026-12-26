@@ -64,7 +64,7 @@ export const TOC_LO_27 = {
   // ly kem hai tầng trong vỏ bánh quế, quả anh đào trên đỉnh
   125: { ten: "tuyết cao kế", bop_xa: 0.86, cho: "nu", dai: 2.3, rong: 1.0, mai: "thua", mai_ben: 1.4, ...kieu(LY_KEM, -0.72) }, // prettier-ignore
   // hải đăng rọi hai luồng sáng
-  126: { ten: "hải đăng kế", bop_xa: 0.86, cho: "nam", dai: 1.5, rong: 1.0, mai: "vuot", mai_ben: 1.0, ...kieu(HAI_DANG, -0.8) }, // prettier-ignore
+  126: { ten: "hải đăng kế", bop_xa: 0.86, giu_ben: true, cho: "nam", dai: 1.5, rong: 1.0, mai: "vuot", mai_ben: 1.0, ...kieu(HAI_DANG, -0.8) }, // prettier-ignore
   // đồng hồ báo thức hai chuông
   127: { ten: "báo thời kế", bop_xa: 0.86, cho: "nam", dai: 1.3, rong: 1.0, mai: "lech", mai_ben: 1.0, ...kieu(DONG_HO, -0.8, DONG_HO_SAU) }, // prettier-ignore
   // gà con vừa nở, còn ngồi trong vỏ trứng

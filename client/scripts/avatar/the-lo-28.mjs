@@ -33,13 +33,13 @@ const TA = {
     127: "vệt than đậm dưới mỗi mắt",
     128: "hai mày rậm nối liền một vệt",
     129: "vải sẫm trùm mặt, chừa khe mắt",
-    130: "mặt nạ bí ngô vàng, miệng răng cưa",
+    130: "mặt nạ bí ngô vàng cam có cuống nâu, miệng răng cưa",
   },
   pk: {
     111: "ốc sên bò bên chân, mắt cuống thò thụt",
     112: "phong thư dán xi có đôi cánh vỗ, bay cạnh đầu",
     113: "máy bay giấy lượn cạnh đầu, có vệt gió",
-    114: "ngựa gỗ bập bênh yên đỏ, bờm vàng, bên chân",
+    114: "ngựa gỗ bập bênh yên đỏ, bờm nâu, bên chân",
   },
   vk: {
     116: "chổi lông gà cán ngắn, lông nhiều lớp",

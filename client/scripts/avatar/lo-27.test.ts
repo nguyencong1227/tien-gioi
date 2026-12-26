@@ -195,6 +195,12 @@ describe("kiểu tóc 125-128", () => {
     }
   });
 
+  it.each(CO)("%s: TOC-126: xoay người thì chùm sáng không nhảy bên ở góc chéo", (_i, S) => {
+    const ben = (p: Diem[]) => Math.sign(tb(cua(p, "GOLD"), 0) - tb(cua(p, "WHITE"), 0));
+    for (const d of ["down", "down_right", "right"]) expect(ben(truoc(S, 126, d)), d).toBe(1);
+    for (const p of [sau(S, 126), dau(S, tocLay(S, "up_right", 0, 126))]) expect(ben(p)).toBe(-1);
+  });
+
   it.each(CO)("%s: không kiểu nào che mắt của mặt nào", (_i, S) => {
     for (const d of ["down", "right"])
       for (const t of MA_TOC_LO_27) {
