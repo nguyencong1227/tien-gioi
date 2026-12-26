@@ -367,6 +367,11 @@ describe("phụ kiện 67-70", () => {
         else expect(cua(cut, "WHITE").length, nhan).toBeGreaterThanOrEqual(42);
         expect(cua(cut, "SUB").filter((q) => q[1] < S.ground - 4).length, `${nhan}: mỏ`).toBe(lung ? 0 : 4); // prettier-ignore
         expect(Math.abs(tb(cut, 0) - J.hipC.x), nhan).toBeGreaterThan(8);
+        if (d === "up") {
+          // nhìn sau: đầu hẹp hơn hẳn thân, không thành khối vuông
+          const hang = (y: number) => cut.filter((q) => q[1] === y).length;
+          expect(hang(cao(cut) + 1), nhan).toBeLessThanOrEqual(Math.max(...cut.map((q) => hang(q[1]))) - 4); // prettier-ignore
+        }
         // 68: hai cánh quạt chìa hai bên (nhìn ngang chỉ sau lưng), nan vàng, giấy có hoa trắng, viền ngoài màu phụ
         const quat = ve(S, "68", g, d);
         for (const h of d === "right" ? [-1] : [-1, 1]) {
@@ -467,15 +472,24 @@ describe("ngoại hình vũ khí 72-75", () => {
     const rang = [min(luoc, 1), max(luoc, 1)].map((y) => cum(cua(luoc, "MAIN").filter((q) => Math.abs(q[1] - y) <= 1))); // prettier-ignore
     expect(Math.max(...rang)).toBeGreaterThanOrEqual(3);
     expect(Math.min(...rang)).toBeLessThanOrEqual(1);
-    // 74: eo thắt giữa hai bầu, hai đế gỗ, cát vàng chạy suốt qua eo
-    const cat = luoi("74");
-    const eo = (min(cua(cat, "MAIN", "WHITE", "GOLD"), 0) + max(cua(cat, "MAIN", "WHITE", "GOLD"), 0)) / 2; // prettier-ignore
-    const be = (x: number) => rong(cat.filter((q) => Math.abs(q[0] - x) <= 0.5 && !cua([q], "GRIP").length)); // prettier-ignore
-    expect(be(Math.round(eo) + 4)).toBeGreaterThan(be(Math.round(eo)) + 2);
-    expect(be(Math.round(eo) - 4)).toBeGreaterThan(be(Math.round(eo)) + 2);
-    expect(cua(cat, "SUB").filter((q) => q[0] > eo + 4).length).toBeGreaterThanOrEqual(20);
-    expect(new Set(cua(cat, "GOLD").map((q) => q[0])).size).toBeGreaterThanOrEqual(9);
-    expect(cua(cat, "MAIN", "WHITE").length).toBeGreaterThanOrEqual(20);
+    // 74: hai nắp gỗ cùng bề rộng ở hai đầu, eo thắt ở giữa, hai bầu lộ thuỷ tinh, cát vàng chạy qua eo (N: bầu nhỏ toàn vàng giống cái cúp)
+    const cat = o(S, "74");
+    const be = (p: Diem[], x: number) => p.filter((q) => q[0] === x).length;
+    const go = cua(cat, "SUB");
+    const nap = [...new Set(go.map((q) => q[0]))].filter((x) => be(go, x) >= 9).sort((a, b) => a - b); // prettier-ignore
+    const [gan, xa] = [nap[0]!, nap.at(-1)!];
+    expect(xa - gan).toBeGreaterThanOrEqual(8);
+    expect(be(go, gan)).toBe(be(go, xa));
+    const long74 = cua(cat, "MAIN", "WHITE", "GOLD").filter((q) => q[0] > gan && q[0] < xa);
+    const eo = Math.round((gan + xa) / 2);
+    const hep = Math.min(...[-1, 0, 1].map((i) => be(long74, eo + i)));
+    expect(hep).toBeLessThanOrEqual(4);
+    for (const h of [-1, 1]) {
+      const bau = long74.filter((q) => (q[0] - eo) * h > 0);
+      expect(Math.max(...bau.map((q) => be(long74, q[0])))).toBeGreaterThan(hep + 2);
+      expect(cua(bau, "MAIN", "WHITE").length).toBeGreaterThanOrEqual(h < 0 ? 6 : 2);
+      expect(cua(bau, "GOLD").length).toBeGreaterThanOrEqual(3);
+    }
     // 75: mũ đỏ rộng hơn cuống, từ ba đốm trắng rời nhau trên mũ
     const nam = luoi("75");
     const mu = cua(nam, "MAIN");

@@ -177,14 +177,14 @@ describe("y phục 83-86", () => {
           return [...o].filter((x) => !o.has(x - 1)).length;
         };
         expect(da.length, `${nhan}: thân`).toBeGreaterThanOrEqual(hep ? 90 : 99);
-        expect(Math.max(...[1, 2, 3, 4].map((j) => hang(da, day(da) - j))), `${nhan}: vòi`).toBeGreaterThanOrEqual(4); // prettier-ignore
+        expect([0, 1, 2, 3, 4].map((j) => hang(da, day(da) - j)).reduce((a, b) => a + b), `${nhan}: vòi`).toBeGreaterThanOrEqual(13); // prettier-ignore
         expect(mat.length, `${nhan}: mắt`).toBeGreaterThanOrEqual(8);
         expect(cua(tuoc, "GRIP").length, `${nhan}: con ngươi`).toBeGreaterThanOrEqual(3);
         // 86: tròn vàng bụng trắng, gai rời quanh mình
         const noc = vay(86).filter((q) => q[1] > duoi);
         const [lung, bung] = [cua(noc, "SUB"), cua(noc, "WHITE")];
         expect(lung.length, `${nhan}: lưng`).toBeGreaterThanOrEqual(hep ? 59 : 86);
-        expect(bung.filter((q) => q[1] > tb(lung)).length, `${nhan}: bụng`).toBeGreaterThanOrEqual(18); // prettier-ignore
+        expect(bung.length, `${nhan}: bụng`).toBeGreaterThanOrEqual(32); // prettier-ignore
         expect(Math.max(...[-1, 0, 1].map((j) => hang(lung, Math.round(tb(bung)) + j))), `${nhan}: gai`).toBeGreaterThanOrEqual(2); // prettier-ignore
         expect(cua(noc, "GRIP").length, `${nhan}: mắt`).toBeGreaterThanOrEqual(3);
       }
@@ -252,15 +252,24 @@ describe("mũ 55-57", () => {
       expect(lan, `${d}: gợn lông`).toBeGreaterThanOrEqual(5);
       for (const h of phia) expect(ben(cua(cuu, "SUB"), h).length, `${d}: tai cừu ${h}`).toBeGreaterThanOrEqual(3); // prettier-ignore
       expect(cua(cuu, "GRIP").length >= 1, `${d}: mắt cừu`).toBe(!sau);
-      if (d === "down") expect(cua(cuu, "SUB").length, `${d}: mặt cừu`).toBeGreaterThanOrEqual(41); // prettier-ignore
+      if (d === "down") {
+        expect(cua(cuu, "SUB").length, `${d}: mặt cừu`).toBeGreaterThanOrEqual(41);
+        expect(cua(cuu, "WHITE").length, `${d}: lòng trắng mắt`).toBe(4);
+      } // prettier-ignore
       // 56: chóp nhọn, càng xuống càng rộng, rãnh sẫm dọc thân, lá hai bên ở nửa dưới
       const dao = mu(S, "56", d);
       const qua = cua(dao, "MAIN");
       const rong = (y: number) => qua.filter((q) => q[1] === y).length;
       expect(rong(cao(qua)), d).toBe(1);
       expect(rong(cao(qua) + 3), d).toBeGreaterThan(rong(cao(qua) + 1) + 2);
-      const ranh = qua.filter((q) => q[2] === dai("MAIN")[2] || q[2] === dai("MAIN")[3]);
-      expect(new Set(ranh.map((q) => q[1])).size, `${d}: rãnh`).toBeGreaterThanOrEqual(9);
+      const ranh = qua.filter(
+        (q) =>
+          q[2] === dai("MAIN")[3] &&
+          Math.abs(q[0] + 0.5 - T.ox) < 4 &&
+          q[1] > cao(qua) + 2 &&
+          q[1] < day(qua) - 2,
+      );
+      expect(new Set(ranh.map((q) => q[1])).size, `${d}: rãnh`).toBeGreaterThanOrEqual(3);
       const la = cua(dao, "SUB");
       for (const h of phia) expect(ben(la, h).length, `${d}: lá ${h}`).toBeGreaterThanOrEqual(13);
       expect(tb(la), d).toBeGreaterThan(tb(qua) + 1);

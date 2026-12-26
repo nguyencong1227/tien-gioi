@@ -175,9 +175,10 @@ export const PHU_KIEN_17 = {
     ten: "Xí nga tuỳ thân",
     id: "acc_canh_cut",
     ve({ S, J, k, hong, ngang, sau, phat, cham }) {
-      const B = { m: [MAIN, 2], n: [MAIN, 3], w: [WHITE, 0], v: [WHITE, 2], s: [SUB, 0], k: [GRIP, 3] }; // prettier-ignore
+      const B = { M: [MAIN, 1], m: [MAIN, 2], n: [MAIN, 3], w: [WHITE, 0], v: [WHITE, 2], s: [SUB, 0], k: [GRIP, 3] }; // prettier-ignore
       const THAN = ["...kkkkkkk...", "..kmmmmmmmk..", "..kmwwmwwmk..", "..kmwkwkwmk..", "..kmwssswnk..", "..kmmwswmnk..", ".kmmwwwwwnnk.", ".kmwwwwwwwnk.", ".kmwwwwwwvnk.", "..kwwwwwwvk..", "..kkwwwvvkk.."]; // prettier-ignore
-      const LUNG = THAN.map((h) => h.replace(/[wvs]|k(?=[wk]*w)/g, "m").replace("mmkmkmm", "mmmmmmm")); // prettier-ignore
+      // nhìn sau: đầu hẹp hơn thân, một vệt sáng dọc lưng, đuôi nhọn giữa đáy
+      const LUNG = ["....kkkkk....", "...kmmmmnk...", "...kmmmmnk...", "...kmmmmnk...", "..kkmmmmnkk..", ".kmmmMMmmnnk.", ".kmmmMMmmnnk.", ".kmmmMMmmnnk.", ".kmmmMMmnnnk.", "..kmmmmmnnk..", "..kkkmmnkkk..", ".....kkk....."]; // prettier-ignore
       // vẫy cánh: cánh khép sát thân / xoè ra hai bên
       const CANH = [[1, 6, ["kk.........kk", "kmk.......knk", ".k.........k."]], [0, 6, []]]; // prettier-ignore
       const nam = Math.abs(J.headAnchor.x - hong.x) > 8 * k;
@@ -341,17 +342,18 @@ export const KIEM_LO_17 = {
     mau_chan: SUB,
     tua: SUB,
     hinh({ t, s, dai }) {
-      const h = 7;
+      const h = Math.min(7, (dai - 2.4) / 2);
       const a = t - (dai - h);
-      const b = Math.abs(s);
+      const [b, e] = [Math.abs(s), Math.abs(a)];
       if (a > h) return null;
-      if (Math.abs(a) > h - 1.8 && a > -h) return b < 5.2 ? [SUB, s < 0 ? 0 : 1] : null;
       if (a <= -h) return b < 1.4 ? [SUB, s < 0 ? 0 : 1] : null;
-      const w = 0.9 + Math.abs(a) * 0.62;
+      // nắp gỗ hai đầu cùng bề rộng
+      if (e > h - 1.2) return b < 5.4 ? [SUB, s < 0 ? 0 : 1] : null;
+      const w = 0.8 + e * 0.85;
       if (b > w) return null;
-      // cát đọng đáy bầu dưới và nửa bầu trên, một sợi chảy ở eo
-      if (a < -3 || (a > 0 && a < 2.6 && b < w - 0.9) || b < 0.6) return [GOLD, s < 0 ? 0 : 1];
-      return s < -w * 0.4 ? [WHITE, 0] : [MAIN, s < w * 0.4 ? 0 : 1];
+      // bầu trên còn ít cát sát eo, bầu dưới cát đọng ở đáy, phần còn lại lộ thuỷ tinh
+      if ((a < 0 && a > -2.2) || a > h - 2.8 || b < 0.6) return [GOLD, s < 0 ? 0 : 1];
+      return s < -w * 0.3 ? [WHITE, 0] : [MAIN, s < w * 0.4 ? 0 : 1];
     },
   },
   // nấm đỏ đốm trắng úp trên cuống ngà
