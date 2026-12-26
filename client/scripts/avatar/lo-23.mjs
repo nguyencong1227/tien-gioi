@@ -94,7 +94,9 @@ export const MAT_LO_23 = {
       for (let x = a; x <= b; x++) {
         c.cham(x, c.my - 1, LIP, 1);
         c.cham(x, c.my, WHITE, 0);
-        c.cham(x, c.my + 1, WHITE, x === a ? 0 : 1);
+        // cỡ nhỏ răng một hàng; dưới răng có nét sẫm cho khỏi dính vào cổ áo trắng
+        if (c.day > 1) c.cham(x, c.my + 1, WHITE, x === a ? 0 : 1);
+        c.cham(x, c.my + (c.day > 1 ? 2 : 1), LIP, 3);
       }
     },
   },
@@ -114,8 +116,9 @@ export const MAT_LO_23 = {
         for (let x = Math.floor(c.ox - w) - 1; x <= c.ox + w + 1; x++) {
           const u = Math.abs(x + 0.5 - c.ox);
           if (u > w) continue;
-          const mep = w - u < 1.7 && !(c.ngang && x > c.ox);
-          if (mep || v < -2 || (v === -2 && u < 1.2)) c.cham(x, v, GRIP, v < -3 ? 0 : 1);
+          const mep = w - u < (c.cheo ? 2.4 : 1.7) && !(c.ngang && x > c.ox);
+          if (mep || v < -2 || (v === -2 && (c.cheo || u < 1.2)))
+            c.cham(x, v, GRIP, v < -3 ? 0 : 1);
         }
       }
       // cỡ nhỏ cằm hẹp nên mũi miệng nhấc lên một hàng
@@ -161,8 +164,8 @@ export const MAT_LO_23 = {
       const [l, r] = [a - 1, b + (c.ngang ? 0 : 1)];
       for (let x = l; x <= r; x++) c.cham(x, c.my, LIP, 3);
       for (let v = c.my + 1; v <= c.my + 4; v++) {
-        c.cham(l, v, GRIP, 0);
-        if (!c.ngang) c.cham(r, v, GRIP, 0);
+        c.cham(l, v, GRIP, 2);
+        if (!c.ngang) c.cham(r, v, GRIP, 2);
       }
     },
   },
@@ -178,7 +181,7 @@ export const PHU_KIEN_23 = {
     ve({ S, J, k, hong, ngang, sau, phat, cham }) {
       const B = { m: [MAIN, 0], n: [MAIN, 1], o: [MAIN, 2], s: [SUB, 0], S: [SUB, 1], w: [WHITE, 0], k: [GRIP, 3] }; // prettier-ignore
       const NGANG = [".......kkkk...", "..kkkkkmmmmk..", ".kmmmmknnmmmk.", "kmmmmmknsnmkmk", "kmmmmmknsnmmmk", "knmmmmmknkmwmk", "knnmmmmmkkkkmk", ".knnknnmk..kmk", ".knkk.knk..kk."]; // prettier-ignore
-      const TRUOC = ["...kkkkk...", ".kkmmmmmkk.", "ksnmmmmmnsk", "ksnkmmmknsk", "ksnmmmmmnsk", ".kkwmnmwkk.", "..kmmnmmk..", "..knknknk..", "..kk.k.kk.."]; // prettier-ignore
+      const TRUOC = ["...kkkkk...", ".kkmmmmmkk.", "ksnmmmmmnsk", "ksnkmmmknsk", "ksnmmmmmnsk", ".kkwmnmwkk.", "..kmknkmk..", "..knknknk..", "..kkknkkk.."]; // prettier-ignore
       const SAU = ["...kkkkk...", ".kkmmmmmkk.", "knnmmmmmnnk", "knnmmmmmnnk", "knnmmkmmnnk", ".kkmmkmmkk.", "..kmmnmmk..", "..knknknk..", "..kk.k.kk.."]; // prettier-ignore
       const h = sau ? SAU : ngang ? NGANG : TRUOC;
       const w = 13;

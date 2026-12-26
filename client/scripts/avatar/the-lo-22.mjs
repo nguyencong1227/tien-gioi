@@ -30,7 +30,7 @@ const TA = {
     108: "quả dứa vàng khía ô, chỏm lá màu dây",
   },
   mat: {
-    103: "ngậm ngang con cá đỏ, đuôi vàng xoè một bên má",
+    103: "ngậm ngang con cá bạc, đuôi vàng xoè một bên má",
     104: "mỗi má dán một đoá hoa đào nhuỵ vàng, giữa trán một đoá nhỏ",
     105: "ria mép dày, hai đầu vểnh cong lên má",
     106: "mặt cún: đốm nâu quanh một mắt, mõm trắng, mũi đen, thè lưỡi",
