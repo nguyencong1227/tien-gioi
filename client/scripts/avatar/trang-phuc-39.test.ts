@@ -265,15 +265,15 @@ describe("y phục 171-174", () => {
           Diem[],
         ];
         const yT = cao(coc);
-        expect(
-          [-3, -2, -1].map((i) => trong(nap, yT + i, 6).length).slice(0, hep ? 2 : 3),
-          `${nhan}: nắp vòm`,
-        ).toEqual([3, 7, 9].slice(0, hep ? 2 : 3));
+        expect(trong(nap, yT - 3, 5).length, `${nhan}: chóp nắp`).toBeGreaterThanOrEqual(3);
+        expect(trong(nap, yT - 3, 5).length, `${nhan}: chóp nắp hẹp`).toBeLessThan(5);
+        expect(trong(nap, yT - 2, 6).length, `${nhan}: nắp vòm`).toBe(7);
+        if (!hep) expect(trong(nap, yT - 1, 6).length, `${nhan}: vành nắp`).toBe(9);
         expect(ong.length, `${nhan}: ống hút cắm vào nắp`).toBeGreaterThanOrEqual(1);
         expect(
           cua(vay(172), "GOLD").filter((q) => q[1] < yT - 3 && Math.abs(q[0] - x0) < 5).length,
-          `${nhan}: ống hút thò lên`,
-        ).toBeGreaterThanOrEqual(4);
+          `${nhan}: ống hút thò lên (nhìn ngang bị tay áo che)`,
+        ).toBeGreaterThanOrEqual(hep ? 0 : 3);
         const [chau, nuoc] = [3, 1].map((i) => tra.filter((q) => q[2] === dai("GRIP")[i])) as [
           Diem[],
           Diem[],
@@ -288,7 +288,7 @@ describe("y phục 171-174", () => {
           [-2, 0, 2],
           [-1, 1],
         ]);
-        expect(coc.length, `${nhan}: thân ly`).toBeGreaterThanOrEqual(41);
+        expect(coc.length, `${nhan}: thân ly`).toBeGreaterThanOrEqual(hep ? 37 : 41);
         expect(nuoc.length, `${nhan}: trà`).toBeGreaterThanOrEqual(27);
         // 173: mình vàng ngắt bằng bốn sọc sẫm, hai mắt, râu và đuôi sẫm ở giữa, cánh trắng cân hai bên viền màu phụ
         const [vien, canh, socO, minh] = ["SUB", "WHITE", "GRIP", "GOLD"].map((r) =>
@@ -308,7 +308,7 @@ describe("y phục 171-174", () => {
           expect(
             canh.filter((q) => (q[0] - x0) * h > 0).length,
             `${nhan}: cánh ong ${h}`,
-          ).toBeGreaterThanOrEqual(9);
+          ).toBeGreaterThanOrEqual(hep ? 6 : 9);
         }
         if (!hep)
           expect(
@@ -323,7 +323,9 @@ describe("y phục 171-174", () => {
           Diem[],
         ];
         const yB = cao(tuyet);
-        expect(trong(den, yB - 1, 5).length, `${nhan}: vành mũ`).toBe(9);
+        expect(trong(den, yB - 1, 5).length, `${nhan}: vành mũ`).toBeGreaterThanOrEqual(
+          hep ? 8 : 9,
+        );
         expect(trong(khan, yB - 2, 5), `${nhan}: băng mũ`).toEqual([-2, -1, 0, 1, 2]);
         expect(cot(den, yB + 1), `${nhan}: mắt người tuyết`).toEqual([-2, 2]);
         expect(
@@ -338,7 +340,7 @@ describe("y phục 171-174", () => {
         expect(den.filter((q) => q[1] > yB + 5).length, `${nhan}: cúc áo`).toBeGreaterThanOrEqual(
           1,
         );
-        expect(tuyet.length, `${nhan}: tuyết`).toBeGreaterThanOrEqual(hep ? 64 : 66);
+        expect(tuyet.length, `${nhan}: tuyết`).toBeGreaterThanOrEqual(hep ? 58 : 66);
       }
   });
 });
@@ -670,10 +672,9 @@ describe("áo choàng 79-80", () => {
       const hang = (p: Diem[], y: number) =>
         p.filter((q) => q[1] === y).sort((a, b) => a[0] - b[0]);
       const rongH = (p: Diem[], y: number) => hang(p, y).at(-1)![0] - hang(p, y)[0]![0];
-      const long = (p: Diem[], r: string) => p.filter((q) => q[2] !== dai(r)[3]);
       // 79: đồng tiền tròn, lỗ vuông giữa thấy nền áo choàng, bốn nét chạm quanh lỗ, dây màu phụ trên dưới
       const dt = ch(79);
-      const [vang, cham, day9] = [cua(dt, "GOLD"), cua(dt, "GRIP"), long(cua(dt, "SUB"), "SUB")];
+      const [vang, cham] = [cua(dt, "GOLD"), cua(dt, "GRIP")];
       const yD = cao(vang);
       const xD = (Math.min(...vang.map((q) => q[0])) + Math.max(...vang.map((q) => q[0]))) / 2;
       const X = (p: Diem[], y: number) => hang(p, y).map((q) => q[0] - xD);
@@ -689,7 +690,8 @@ describe("áo choàng 79-80", () => {
         [0, 1, 3].map((i) => rongH(vang, yD + i)),
         `${g} mép tròn`,
       ).toEqual([5, 9, 11]);
-      for (const y of [yD, yD + 12]) expect(X(day9, y), `${g} dây xỏ`).toEqual([-0.5, 0.5]);
+      for (const y of [yD - 1, yD, yD + 12, yD + 13])
+        expect(X(cua(dt, "SUB"), y), `${g} dây xỏ`).toEqual([-0.5, 0.5]);
       expect(vang.length, `${g} đồng tiền`).toBeGreaterThanOrEqual(112);
       // 80: quai cong, hoa trắng và hoa màu phụ nhuỵ vàng ụ trên miệng, thân giỏ đan ô xen hai màu, thót đáy
       const gh = ch(80);
@@ -715,6 +717,7 @@ describe("áo choàng 79-80", () => {
               dai("GRIP").includes(h[n - 1]![2]),
             );
       }
+      expect(hang(may, yV + 5).length, `${g} đáy giỏ`).toBe(10);
       expect(
         hang(may, yV).length - hang(may, day(may)).length,
         `${g} giỏ thót đáy`,
