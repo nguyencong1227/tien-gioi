@@ -36796,6 +36796,141 @@
           "ngay": "2026-12-26"
         }
       ]
+    },
+    "YP-87": {
+      "doi_tuong": "Y phục: Hồng giáp trùng bào (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-87/T.png",
+          "chu_thich": "bọ rùa đỏ chấm đen, hai râu, đậu giữa vạt áo lục. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-88": {
+      "doi_tuong": "Y phục: Anh đào quần (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-88/T.png",
+          "chu_thich": "hai quả anh đào đỏ chung cuống, lá xanh sáng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-89": {
+      "doi_tuong": "Y phục: Hải đăng dạ bào (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-89/T.png",
+          "chu_thich": "ngọn hải đăng sọc đỏ trắng rọi hai luồng sáng trên sóng đêm. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-90": {
+      "doi_tuong": "Y phục: Hồng hạc thuỷ y (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-90/T.png",
+          "chu_thich": "hồng hạc cổ cong đứng co một chân. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-58": {
+      "doi_tuong": "Mũ: Mũ gấu túi (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-58/T.png",
+          "chu_thich": "gấu túi: tai to xù lòng trắng, mũi đen lớn. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-59": {
+      "doi_tuong": "Mũ: Mũ bánh vòng (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-59/T.png",
+          "chu_thich": "bánh vòng phủ kem hồng, hạt đường rắc, lỗ giữa. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-60": {
+      "doi_tuong": "Mũ: Mũ gấu mèo (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-60/T.png",
+          "chu_thich": "gấu mèo: tai nhọn, quầng mắt sẫm, mõm trắng, gáy sọc. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "AC-37": {
+      "doi_tuong": "Áo choàng: Yên hoa phi phong (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-37/T.png",
+          "chu_thich": "ba chùm pháo hoa vàng, đỏ, trắng nở trên trời đêm. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "AC-38": {
+      "doi_tuong": "Áo choàng: Mãng xà phi phong (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-38/T.png",
+          "chu_thich": "rắn hổ mang bành mang ngóc đầu, bụng khoanh trắng, thân cuộn ở gấu. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
     }
   }
 }
