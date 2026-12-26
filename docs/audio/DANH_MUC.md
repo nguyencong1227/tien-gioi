@@ -3,7 +3,7 @@
 Mỗi bản nhạc / tiếng có một MÃ (QUYET_DINH_M3 mục 111.5). Nghe lại trong game: thêm `?nghe=1` vào địa chỉ, bấm từng mục; báo sửa thì ghi mã (vd "NH-02 to quá").
 
 - `NH-xx` nhạc nền, `MT-xx` tiếng môi trường, `AT-xx` tiếng hiệu ứng. Mã đã dùng thì không cấp lại cho tiếng khác.
-- Tệp và số đo: `client/src/am-thanh/tep.json` (sinh bằng `node client/scripts/am-thanh/nen.mjs`); khai báo mã: `client/src/am-thanh/danh-muc.ts`; tiếng tổng hợp: `client/src/am-thanh/nghe.ts`. Test `client/src/am-thanh/danh-muc.test.ts` đỏ khi bảng này thiếu mã.
+- Tệp và số đo: `client/src/am-thanh/tep.json` (sinh bằng `node client/scripts/am-thanh/nen.mjs`); mã (`ma`) và hệ số âm lượng (`gain`) cũng nằm trong đó, client tải nó lúc cần (`danh-muc.ts`), không vào gói JS; tiếng tổng hợp: `client/src/am-thanh/nghe.ts`. Test `client/src/am-thanh/danh-muc.test.ts` đỏ khi bảng này thiếu mã.
 - Chọn bản nào lúc nào: `client/src/am-thanh/chon-nhac.ts`.
 
 ## Nhạc nền và môi trường
@@ -48,6 +48,9 @@ Mỗi bản nhạc / tiếng có một MÃ (QUYET_DINH_M3 mục 111.5). Nghe l�
 | NH-43 | Bến Cuối | trong Bến Cuối (Thiên Môn Hạ) | AI (ACE-Step 1.5) | 83 s | 973 |
 | NH-44 | Mị Ảnh Trạm | trong Mị Ảnh Trạm (Hồ Lâm Hải) | AI (ACE-Step 1.5) | 99 s | 1161 |
 | NH-45 | Hương Hỏa Trạm | trong Hương Hỏa Trạm (Ma Xà Hoang) | AI (ACE-Step 1.5) | 55 s | 644 |
+| NH-46 | Thệ Ấn Trạm | trong Thệ Ấn Trạm (U Hùng Lĩnh) | AI (ACE-Step 1.5) | 72 s | 839 |
+| NH-47 | Tranh Cường Trạm | trong Tranh Cường Trạm (Liệt Hổ Hoang) | AI (ACE-Step 1.5) | 86 s | 1014 |
+| NH-48 | Thính Kinh Trạm | trong Thính Kinh Trạm (Linh Viên Sơn) | AI (ACE-Step 1.5) | 79 s | 924 |
 | MT-01 | Đêm, côn trùng | ngoài trấn ở Âm Sương Trạch, U Hồn Điện, Hồ Lâm Hải, Ma Xà Hoang, U Hùng Lĩnh | Vạn Kiếp Tu Tiên | 23 s | 224 |
 
 NH-03, NH-04, NH-05 (Vạn Kiếp: tông môn, giao chiến, vực sâu) đã bỏ, thay bằng NH-27, NH-30, NH-31, NH-29.
@@ -101,7 +104,7 @@ Stable Audio 3 Small SFX; lời nhắc ở `docs/audio/TIENG_AI.md`, bảng loà
 | AT-320 | Cương thi: gục | 6.5 |
 | AT-321 | Người, binh lính: ra đòn | 4.3 |
 | AT-322 | Người, binh lính: gục | 5.5 |
-| AT-323 | Hạt (bọ cạp): ra đòn | 10.8 |
+| AT-323 | Hạt (bọ cạp): ra đòn | 8.0 |
 | AT-324 | Hạt (bọ cạp): gục | 10.2 |
 | AT-325 | Gấu: ra đòn | 10.6 |
 | AT-326 | Gấu: gục | 7.2 |
@@ -157,6 +160,11 @@ Stable Audio 3 Small SFX; lời nhắc ở `docs/audio/TIENG_AI.md`, bảng loà
 | AT-34 | Trùm dựng giáp |
 | AT-35 | Trùm gọi quái |
 | AT-36 | Đạn của quái |
+| AT-371 | Bước chân: cỏ |
+| AT-372 | Bước chân: cỏ rậm |
+| AT-373 | Bước chân: đất |
+| AT-374 | Bước chân: đá lát |
+| AT-375 | Bước chân: cát |
 | AT-40 | Chiêu hệ Kim (bản lùi) |
 | AT-41 | Chiêu hệ Mộc (bản lùi) |
 | AT-42 | Chiêu hệ Thủy (bản lùi) |

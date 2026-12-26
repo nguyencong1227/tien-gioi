@@ -129,11 +129,11 @@ function lam(t) {
       `volume=${gain.toFixed(2)}dB`,
       "alimiter=level=0:limit=0.63:attack=1:release=40",
     ].join(",");
-  // bộ chặn đỉnh ăn bớt độ to nên phải chỉnh vài vòng; chặn quá 12 dB thì tiếng bẹp, chịu nhỏ hơn
+  // bộ chặn đỉnh ăn bớt độ to nên phải chỉnh vài vòng; chặn quá 16 dB thì tiếng bẹp, chịu nhỏ hơn
   let gain = 0;
   const goc0 = doTo(src, `${loc(0)},apad=pad_dur=0.6,`);
   for (let k = 0, d = goc0; k < 4; k++) {
-    gain = Math.min(gain + dich - d.lufs, 12 - 4 - goc0.dinh);
+    gain = Math.min(gain + dich - d.lufs, 16 - 4 - goc0.dinh);
     d = doTo(src, `${loc(gain)},apad=pad_dur=0.6,`);
   }
   ff([

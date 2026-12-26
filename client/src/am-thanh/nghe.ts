@@ -1,9 +1,9 @@
 /** Trang nghe thử `?nghe=1` (mục 111.5): liệt kê mọi bản nhạc / tiếng kèm MÃ để người dùng nghe lại rồi báo sửa theo mã. Chunk nạp riêng, người chơi thường không tải. */
 import { ambFile, loadWorldData } from "./tieng-quai";
-import { SKILL_BY_ID } from "@tien-gioi/shared";
+import { SKILL_BY_ID, T } from "@tien-gioi/shared";
 import { sound } from "../audio";
 import { FIRST_CODE, loadCastLib } from "./tieng-chieu";
-import { MUSIC, SAMPLES, type AudioFile, type SampleId } from "./danh-muc";
+import { loadCatalog, type AudioFile, type SampleId } from "./danh-muc";
 
 /** Tiếng tổng hợp bằng mã (không có tệp); tiếng chung theo hệ (AT-40..49) chỉ là bản lùi nên không liệt kê. */
 export const SYNTH: ReadonlyArray<{ code: string; play: () => void }> = [
@@ -24,6 +24,10 @@ export const SYNTH: ReadonlyArray<{ code: string; play: () => void }> = [
   { code: "AT-34", play: () => sound.boss("armor") },
   { code: "AT-35", play: () => sound.boss("summon") },
   { code: "AT-36", play: () => sound.bolt() },
+  ...[T.Grass, T.TallGrass, T.Dirt, T.Stone, T.Sand].map((t, i) => ({
+    code: `AT-${371 + i}`,
+    play: () => [0, 1, 2, 3].forEach((k) => setTimeout(() => sound.step(t, k % 2 === 0), k * 330)),
+  })),
 ];
 
 /** Tiếng riêng từng chiêu, theo thứ tự bảng `tieng-chieu.json`. */
@@ -68,12 +72,13 @@ export function openNghe(): void {
   };
   const track = (t: AudioFile) => ({ ...t, play: () => sound.preview(t) });
   const main = add("div", "Đang tải");
-  loadWorldData().then(
-    (d) => {
+  Promise.all([loadWorldData(), loadCatalog()]).then(
+    ([d, c]) => {
       main.textContent = "";
       sound.world.data = d;
+      sound.catalog.set(c);
       const label = <T extends { code: string }>(t: T) => ({ label: d.ten[t.code] ?? "", ...t });
-      group("Nhạc nền", Object.values(MUSIC).map(track).map(label));
+      group("Nhạc nền", [...sound.catalog.music.values()].map(track).map(label));
       group(
         "Môi trường",
         Object.entries(d.mt).map(([id, m]) => ({ ...track(ambFile(id, m)), label: m.ten })),
@@ -88,7 +93,7 @@ export function openNghe(): void {
       );
       group(
         "Tiếng dạng tệp",
-        Object.values(SAMPLES).map((t) =>
+        [...sound.catalog.samples.values()].map((t) =>
           label({ ...t, play: () => void sound.playFile(t.id as SampleId) }),
         ),
       );

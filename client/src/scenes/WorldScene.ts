@@ -394,7 +394,8 @@ import { npcMarkerStyle, type NpcMarkerKind } from "../npc-marker";
 import { clientCanChallenge } from "../duel";
 import { replayEarlyMessages } from "../early-messages";
 import { sound } from "../audio";
-import { TRIBULATION_HOLD_MS } from "../am-thanh/chon-nhac";
+import { TRIBULATION_HOLD_MS, heardTown } from "../am-thanh/chon-nhac";
+import { Strides } from "../am-thanh/buoc-chan";
 import { distanceVolume } from "../am-thanh/chong-don";
 import { joystick, setupJoystick } from "../joystick";
 import { keepLock, pickNextPlayer, pickNextTarget } from "../target-lock";
@@ -709,6 +710,9 @@ export class WorldScene extends Phaser.Scene {
   /** Nhạc đột phá: hộp hỏi đột phá đang mở, hoặc còn trong hạn (`performance.now()`) */
   private breakAsk = false;
   private breakMusicUntil = 0;
+  /** `heardTown` */
+  private townHeard = "";
+  private strides = new Strides();
   private nextBossBarAt = 0;
 
   // Đoán trước di chuyển của chính mình
@@ -4521,14 +4525,20 @@ export class WorldScene extends Phaser.Scene {
     // Hệ số tăng tốc / tê cóng: CÙNG `moveSpeedMul` với server (`applyInputs`), nên đoán trước khớp
     const speed =
       statsFor(me.realm, me.tier, me).speed * this.status.speedMul(now) * (TICK_MS / 1000);
+    const { predX: x0, predY: y0 } = this;
     ({ x: this.predX, y: this.predY } = this.map.moveWithCollision(
-      this.predX,
-      this.predY,
+      x0,
+      y0,
       dx * speed,
       dy * speed,
       PLAYER_RADIUS,
     ));
     this.facing = Math.atan2(dy, dx);
+    if (this.strides.walk(Math.hypot(this.predX - x0, this.predY - y0)))
+      sound.step(
+        this.map.tileAt(Math.floor(this.predX / TILE), Math.floor(this.predY / TILE)),
+        this.strides.left,
+      );
   }
 
   // ---------------- Vòng lặp vẽ ----------------
@@ -4728,11 +4738,12 @@ export class WorldScene extends Phaser.Scene {
 
   private syncAudioZone() {
     const inTown = this.map.inTown(this.predX, this.predY);
+    this.townHeard = heardTown(this.map, this.predX, this.predY, this.townHeard);
     this.breakAsk &&= ui.isActConfirmOpen();
     sound.setScene({
       mapId: this.map.def.id,
       kind: this.map.def.kind,
-      inTown,
+      inTown: this.townHeard !== "",
       boss: this.bossNear,
       bossLate: this.bossLate,
       duel: ui.isDuelActive(),

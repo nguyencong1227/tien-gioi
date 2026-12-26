@@ -33,9 +33,9 @@ export const OUTFITS_TP26 = {
         "..sssssggGGSS",
         "...sssssgGGSS",
         "bbbbkbkbbbbbb",
-        ".......SSsSS.",
-        "........SsSS.",
-        ".........SS..",
+        ".......gGgGG.",
+        "........gGGG.",
+        ".........GG..",
       ],
       1,
     ),
@@ -107,7 +107,7 @@ export const OUTFITS_TP26 = {
         "wGwGwGwGwGwGw",
         "GGGGGGGGGGGGG",
       ],
-      3,
+      2,
     ),
   },
 };
@@ -186,7 +186,7 @@ export const MU_TP26 = {
           else if (Math.abs(u) > 0.88) continue;
           else if (u < -0.46 || (u > 0 && u < 0.46)) nho.push([x, y, SUB, u < 0 ? 0 : 1]);
         }
-      gan(L, T, ["ssss.wwww", "sSSSgwwWW", ".sS.g.WW.", "....G...."], c - 5, t0 - 3, 53, 4);
+      gan(L, T, ["sssss.wwwww", "sSSSSgwwwWW", ".sSS.g.WWW.", ".....G....."], c - 6, t0 - 3, 53, 4);
       if (!sau && !ngang) dongNho(nho, ["gg"], B, c - 1, day - 2);
     },
   },

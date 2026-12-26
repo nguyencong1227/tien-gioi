@@ -20,6 +20,7 @@ const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../.
 const PACKS = path.join(REPO, "client/public/packs");
 const TEP = path.join(REPO, "client/src/am-thanh/tep.json");
 /** Số đo chỉ cho test và tài liệu, không vào gói client */
+const QUAI = path.join(REPO, "client/src/am-thanh/tieng-quai.json");
 const SO_DO = path.join(REPO, "client/src/am-thanh/tep-do.json");
 const VKTT = path.join(os.homedir(), "TT/van-kiep-tu-tien-clone/site/audio");
 
@@ -31,7 +32,13 @@ export const DINH_TIENG_DB = -3;
 const NGUON = {
   town: { src: "bgm/town.mp3", out: "nhac/vktt/town.mp3", loai: "nhac", kbps: 96 },
   wild: { src: "bgm/wild.mp3", out: "nhac/vktt/wild.mp3", loai: "nhac", t: 200, kbps: 80 },
-  night: { src: "amb/night.mp3", out: "moi-truong/vktt/night.mp3", loai: "moi-truong", kbps: 80 },
+  night: {
+    src: "amb/night.mp3",
+    out: "moi-truong/vktt/night.mp3",
+    loai: "moi-truong",
+    lufs: -27,
+    kbps: 80,
+  },
   breakthrough: { src: "sfx/breakthrough.mp3", out: "tieng/vktt/breakthrough.mp3", loai: "tieng" },
   teleport: { src: "sfx/teleport.mp3", out: "tieng/vktt/teleport.mp3", loai: "tieng" },
   win: { src: "sfx/combat-win.mp3", out: "tieng/vktt/combat-win.mp3", loai: "tieng" },
@@ -83,6 +90,9 @@ const AI = {
   "NH-43": "town_thien_mon_ha",
   "NH-44": "town_ho_lam_hai",
   "NH-45": "town_ma_xa_hoang",
+  "NH-46": "town_u_hung_linh",
+  "NH-47": "town_liet_ho_hoang",
+  "NH-48": "town_linh_vien_son",
 };
 const NGUON_AI = path.join(REPO, "docs/audio/nguon");
 /** Ngưỡng nhận một bản AI: điểm chọn, tổng số giây tụt sâu */
@@ -119,7 +129,7 @@ function nen(id) {
   const gain =
     n.loai === "tieng"
       ? DINH_TIENG_DB - m.dinh
-      : Math.min(LUFS_DICH - m.lufs, DINH_NHAC_DB - m.dinh);
+      : Math.min((n.lufs ?? LUFS_DICH) - m.lufs, DINH_NHAC_DB - m.dinh);
   const codec = out.endsWith(".wav")
     ? ["-c:a", "pcm_s16le", "-ac", "1"]
     : n.loai === "tieng"
@@ -198,14 +208,25 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       return id ?? [];
     });
   } else if (!ids.length) ids = Object.keys(NGUON);
-  const tep = doc(TEP);
+  const tep = doc(TEP); // { nhac, tieng }: mã và hệ số âm lượng (`ma`, `gain`) giữ nguyên, bản AI mới thì tự điền
   const sodo = doc(SO_DO);
   for (const id of ids) {
     if (!NGUON[id]) throw new Error(`không có nguồn '${id}'`);
     const { path: p, v, dur, ...rest } = nen(id);
-    tep[id] = { path: p, v, dur };
     sodo[id] = rest;
-    console.log(id, JSON.stringify({ ...tep[id], ...rest }));
+    if (NGUON[id].loai === "moi-truong") {
+      // lớp môi trường nằm ở bảng của `tieng-quai.json`
+      const q = doc(QUAI);
+      Object.assign(q.mt[id], { path: p, v, dur });
+      fs.writeFileSync(QUAI, JSON.stringify(q, null, 2) + "\n");
+      console.log(id, JSON.stringify({ ...q.mt[id], ...rest }));
+      continue;
+    }
+    const bang = tep[NGUON[id].loai];
+    const ma = Object.keys(AI).find((k) => AI[k] === id);
+    bang[id] = { ma, gain: 0.8, ...bang[id], path: p, v, dur };
+    if (!bang[id].ma) throw new Error(`'${id}' chưa có mã: thêm dòng vào tep.json trước`);
+    console.log(id, JSON.stringify({ ...bang[id], ...rest }));
   }
   fs.writeFileSync(TEP, JSON.stringify(tep, null, 2) + "\n");
   fs.writeFileSync(SO_DO, JSON.stringify(sodo, null, 2) + "\n");

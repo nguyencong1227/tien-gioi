@@ -183,7 +183,8 @@ describe("y phục 119-122", () => {
         expect(tho.filter((q) => q[1] < yc).length, `${nhan}: thân vẹt`).toBeGreaterThanOrEqual(hep ? 53 : 55); // prettier-ignore
         expect(vg9.filter((q) => q[0] < xm && Math.abs(q[1] - ym) <= 2).length, `${nhan}: mỏ`).toBeGreaterThanOrEqual(nho ? 6 : 6); // prettier-ignore
         expect(vg9.filter((q) => q[0] > xm && q[1] > ym).length, `${nhan}: cánh`).toBeGreaterThanOrEqual(hep ? 9 : 15); // prettier-ignore
-        expect(tho.filter((q) => q[1] > yc && q[0] > x0).length, `${nhan}: đuôi`).toBeGreaterThanOrEqual(nho ? 8 : 10); // prettier-ignore
+        // đuôi vàng để không lẫn với viền gấu đỏ
+        expect(vg9.filter((q) => q[1] > yc && q[0] > x0).length, `${nhan}: đuôi`).toBeGreaterThanOrEqual(nho ? 2 : hep ? 6 : 10); // prettier-ignore
         expect(cua(vet, "WHITE").length, `${nhan}: má trắng`).toBeGreaterThanOrEqual(nho ? 6 : 6); // prettier-ignore
         // 120: cuống sẫm ở trên bên phải, ba quả ngăn bằng kẽ sẫm, thân cong về bên trái phía dưới
         const nc = con(120);
@@ -389,7 +390,9 @@ describe("áo choàng 53-54", () => {
         {
           const ds = ch;
           // nằm ngửa chỉ còn thấy cổ áo choàng: hai món cùng kiểu cổ được trùng (màu nhuộm vẫn khác)
-          if (a !== "die") expect(new Set(ds.map((p) => JSON.stringify(p))).size, nhan).toBe(49);
+          // ngồi thiền nhìn thẳng: vạt chỉ lộ vài điểm nền, hình ở lưng không thấy
+          if (a !== "die" && !(a === "meditate" && d === "down"))
+            expect(new Set(ds.map((p) => JSON.stringify(p))).size, nhan).toBe(49);
           for (const p of ds.slice(47))
             for (const q of p) if (!ok.has(q[2])) expect.fail(`${nhan} #${q[2].toString(16)}`);
         }

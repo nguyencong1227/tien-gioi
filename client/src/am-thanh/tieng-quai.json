@@ -53,6 +53,11 @@
     "AT-34": "Trùm dựng giáp",
     "AT-35": "Trùm gọi quái",
     "AT-36": "Đạn của quái",
+    "AT-371": "Bước chân: cỏ",
+    "AT-372": "Bước chân: cỏ rậm",
+    "AT-373": "Bước chân: đất",
+    "AT-374": "Bước chân: đá lát",
+    "AT-375": "Bước chân: cát",
     "NH-34": "Đột phá, lôi kiếp",
     "NH-35": "Thanh Lộ Trạm",
     "NH-36": "Vọng Sương Trạm",
@@ -64,7 +69,10 @@
     "NH-42": "Tiểu Phong Quan",
     "NH-43": "Bến Cuối",
     "NH-44": "Mị Ảnh Trạm",
-    "NH-45": "Hương Hỏa Trạm"
+    "NH-45": "Hương Hỏa Trạm",
+    "NH-46": "Thệ Ấn Trạm",
+    "NH-47": "Tranh Cường Trạm",
+    "NH-48": "Thính Kinh Trạm"
   },
   "tep": {
     "tho_danh": {
@@ -105,7 +113,7 @@
     "xa_guc": {
       "ma": "AT-308",
       "ten": "Rắn: gục",
-      "v": "42a07da7f2c8"
+      "v": "7dd097ef0d12"
     },
     "cao_danh": {
       "ma": "AT-309",
@@ -120,12 +128,12 @@
     "da_danh": {
       "ma": "AT-311",
       "ten": "Đá, khôi lỗi: ra đòn",
-      "v": "ee68232a73f2"
+      "v": "0b9f7d18a35d"
     },
     "da_guc": {
       "ma": "AT-312",
       "ten": "Đá, khôi lỗi: gục",
-      "v": "ce643b58e3ab"
+      "v": "55c216372a3c"
     },
     "coc_danh": {
       "ma": "AT-313",
@@ -180,12 +188,12 @@
     "hat_danh": {
       "ma": "AT-323",
       "ten": "Hạt (bọ cạp): ra đòn",
-      "v": "2a57e0d3f522"
+      "v": "12b41553840a"
     },
     "hat_guc": {
       "ma": "AT-324",
       "ten": "Hạt (bọ cạp): gục",
-      "v": "0eae5906329b"
+      "v": "c8b44f959377"
     },
     "hung_danh": {
       "ma": "AT-325",
@@ -298,7 +306,7 @@
       "ma": "MT-01",
       "ten": "Đêm, côn trùng",
       "path": "moi-truong/vktt/night.mp3",
-      "v": "c2f16c6abbed",
+      "v": "856085b0f650",
       "dur": 22.94
     },
     "rung": {

@@ -52,6 +52,8 @@ export const CHOANG = {
 };
 /** Màu thật (chính, phụ) của từng áo choàng; client nhuộm lớp `cloak` bằng đúng cặp này. */
 export const CHOANG_MAU = { 2: [0x2f3f70, 0xa9c4e6], 3: [0x33262f, 0xa81f30] };
+/** Áo choàng ĐÃ có trong game: giữ nguyên hình đã duyệt, không khép vạt (chờ người dùng quyết). */
+export const CHOANG_GAME = new Set(["2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]);
 export const MA_CHOANG = Object.keys(CHOANG);
 
 /** Lớp áo choàng mã `ma` của một khung. */
@@ -144,12 +146,20 @@ export function choangLayer(S, J, ma) {
   const N = khungNet(J);
   const khe = (y) =>
     lerp(N.shC.x, N.hipC.x, Math.max(0, Math.min(1, (y - vai.y) / Math.max(1, hong.y - vai.y))));
+  // vạt khép: mép trong lấn dần từ vai tới hông vào sát thân áo, để vạt không treo rời bên người
+  const kin = !CHOANG_GAME.has(String(ma));
+  const khep = (dx, y) => {
+    if (cheo && dx <= 0) return 0; // nhìn chéo: vạt sau lưng vốn đã sát người
+    return (
+      (cheo ? 1.8 : 2) * k * Math.max(0, Math.min(1, (y - vai.y) / Math.max(1, hong.y - vai.y)))
+    );
+  };
   for (const [y, lo, hi, t] of rows)
     for (let x = lo; x <= hi; x++) {
       // nhìn trước: hai vạt mở ở giữa, khe hẹp ở cổ rồi rộng dần
-      const giua = Math.abs(x + 0.5 - (cheo ? khe(y) : (lo + hi + 1) / 2));
-      if (truoc && giua < lerp(1.5, nuaVai + (cheo ? -0.6 : 0.6), Math.min(1, t * 1.7) ** 0.7))
-        continue;
+      const dx = x + 0.5 - (cheo ? khe(y) : (lo + hi + 1) / 2);
+      const mo = lerp(1.5, nuaVai + (cheo ? -0.6 : 0.6), Math.min(1, t * 1.7) ** 0.7);
+      if (truoc && Math.abs(dx) < mo - (kin ? khep(dx, y) : 0)) continue;
       const u = (x - lo) / Math.max(1, hi - lo);
       if (C.rach) {
         // gấu rách: răng cưa cao thấp xen nhau, tính theo bề ngang nên không trượt khi đi
