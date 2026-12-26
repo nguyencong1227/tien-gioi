@@ -43510,7 +43510,7 @@
           "chu": "T",
           "ten": "tự làm v1",
           "anh": "MU-111/T.png",
-          "chu_thich": "tổ ong bốn vành, cửa tổ tối, mật chảy từ chóp. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "chu_thich": "tổ ong bốn vành ngăn bằng ngấn đậm, cửa tổ tối. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
           "co_goc": [40, 52],
           "so_khung": 22,
           "ngay": "2026-12-27"
@@ -43783,6 +43783,141 @@
           "chu_thich": "củ cải trắng còn chùm lá xanh. Khung 40x52: đứng 4, chém phải 5, quét ngang 4, giơ tay niệm 4",
           "co_goc": [40, 52],
           "so_khung": 17,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "YP-159": {
+      "doi_tuong": "Y phục: Linh hầu bào (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-159/T.png",
+          "chu_thich": "mặt khỉ con cười, tai tròn, mõm sáng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "YP-160": {
+      "doi_tuong": "Y phục: Chiết phiến quần (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-160/T.png",
+          "chu_thich": "quạt xếp mở viền vàng, nan trắng, tua rủ. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "YP-161": {
+      "doi_tuong": "Y phục: Linh xà bào (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-161/T.png",
+          "chu_thich": "rắn cuộn hai vòng ngóc đầu, bụng trắng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "YP-162": {
+      "doi_tuong": "Y phục: Tiểu khuyển bào (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-162/T.png",
+          "chu_thich": "mặt cún trắng một mắt đốm, tai cụp, chuông vàng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "MU-112": {
+      "doi_tuong": "Mũ: Kim oa mạo (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-112/T.png",
+          "chu_thich": "cái nồi có vung, núm và hai quai. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "MU-113": {
+      "doi_tuong": "Mũ: Thư hương mạo (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-113/T.png",
+          "chu_thich": "hai quyển sách dày xếp lệch, mép giấy trắng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "MU-114": {
+      "doi_tuong": "Mũ: Đại kết mạo (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-114/T.png",
+          "chu_thich": "chiếc nơ lớn hai cánh loe, nút thắt sáng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "AC-73": {
+      "doi_tuong": "Áo choàng: Hải đăng phi phong (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-73/T.png",
+          "chu_thich": "hải đăng toả bốn luồng sáng trên mỏm đá. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "AC-74": {
+      "doi_tuong": "Áo choàng: Tỳ bà phi phong (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-74/T.png",
+          "chu_thich": "đàn tỳ bà dây trắng, dải lụa bay. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
           "ngay": "2026-12-27"
         }
       ]

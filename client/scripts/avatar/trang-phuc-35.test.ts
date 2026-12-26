@@ -417,19 +417,14 @@ describe("mũ 109-111", () => {
         `${d}: chấm nấm`,
       ).toEqual(d === "down" ? [4, 4, 4, 4] : [4, 4, 4]);
       expect(sac(chamN, "WHITE", 1).length, `${d}: chấm có bóng`).toBe(chamN.length / 4);
-      // 111: ngấn sẫm cách nhau ba hàng, cửa tổ tối loe xuống ở phía trước, năm dòng mật dài ngắn khác nhau chảy từ chóp
+      // 111: ngấn đậm bằng sắc viền chạy suốt, cách nhau ba hàng, cửa tổ tối loe xuống ở phía trước; không có mật (M góp ý ở #3271: mật che vành nên giống chồng bánh)
       const to = mu(S, "111", d);
-      const [vach, mat, cuaT] = ["MAIN", "SUB", "GRIP"].map((r) => cua(to, r)) as [
-        Diem[],
-        Diem[],
-        Diem[],
-      ];
+      const [vach, cuaT] = ["MAIN", "GRIP"].map((r) => cua(to, r)) as [Diem[], Diem[]];
       expect(vach.length, `${d}: vách tổ`).toBeGreaterThanOrEqual(d === "right" ? 75 : 77);
       const ngan = [...new Set(vach.map((q) => q[1]))]
-        .filter((y) => {
-          const h = hangX(vach, y).filter((q) => q[2] !== dai("MAIN")[3]);
-          return h.length > 1 && h.every((q) => q[2] === dai("MAIN")[2]);
-        })
+        .filter(
+          (y) => y > cao(to) && y < day(to) && hangX(vach, y).every((q) => q[2] === dai("MAIN")[3]),
+        )
         .sort((a, b) => a - b);
       expect(ngan.length, `${d}: ngấn tổ`).toBeGreaterThanOrEqual(2);
       for (let i = 1; i < ngan.length; i++)
@@ -443,14 +438,7 @@ describe("mũ 109-111", () => {
         if (d === "right")
           expect(tb(cuaT, 0), `${d}: cửa tổ phía trước mặt`).toBeGreaterThan(tb(vach, 0) + 1);
       }
-      expect(cao(mat), `${d}: mật từ chóp`).toBe(cao(to) + 1);
-      const dong = [...new Set(mat.map((q) => q[0]))].map((x) => mat.filter((q) => q[0] === x));
-      expect(dong.length, `${d}: năm dòng mật`).toBe(5);
-      expect(new Set(dong.map(day)).size, `${d}: mật dài ngắn`).toBeGreaterThanOrEqual(3);
-      for (const p of dong)
-        expect(p.find((q) => q[1] === day(p))![2], `${d}: giọt mật ${p[0]![0]}`).toBe(
-          dai("SUB")[2],
-        );
+      expect(vach.length + cuaT.length, `${d}: tổ ong không có mật`).toBe(to.length);
     }
   });
 });
@@ -545,7 +533,7 @@ describe("áo choàng 71-72", () => {
   });
 
   it.each(CO)(
-    "%s: góc chéo: mỏ mép mũ không hàng nào thò ra so với nhìn thẳng, chấm nấm, cửa tổ và dòng mật dời theo góc",
+    "%s: góc chéo: mỏ mép mũ không hàng nào thò ra so với nhìn thẳng, chấm nấm và cửa tổ dời theo góc",
     (_i, S) => {
       const o = (m: string, d: string) => diem(muTile(S, d, m).paint());
       for (const m of ["109", "110", "111"])
@@ -563,7 +551,7 @@ describe("áo choàng 71-72", () => {
             expect(Math.max(...a!), `${m} ${d} hàng ${y}`).toBeLessThanOrEqual(Math.max(...b!));
           }
         }
-      // chấm, cửa tổ, mật không đè lên viền: điểm ngoài cùng mỗi hàng luôn là sắc viền
+      // chấm, cửa tổ không đè lên viền: điểm ngoài cùng mỗi hàng luôn là sắc viền
       const vien = new Set(["MAIN", "SUB", "WHITE", "GOLD", "GRIP"].map((r) => dai(r)[3]));
       for (const m of ["109", "110", "111"])
         for (const d of [...DRAWN_DIRS, "down_right", "up_right"]) {
@@ -594,12 +582,8 @@ describe("áo choàng 71-72", () => {
       expect(lech("110", "up_right", "WHITE"), "chấm nấm chéo sau").toBeLessThan(
         lech("110", "up", "WHITE") - 0.5,
       );
-      for (const r of ["GRIP", "SUB"])
-        expect(lech("111", "down_right", r), `tổ ong chéo trước ${r}`).toBeGreaterThan(
-          lech("111", "down", r) + 0.5,
-        );
-      expect(lech("111", "up_right", "SUB"), "mật chéo sau").toBeLessThan(
-        lech("111", "up", "SUB") - 0.5,
+      expect(lech("111", "down_right", "GRIP"), "tổ ong chéo trước").toBeGreaterThan(
+        lech("111", "down", "GRIP") + 0.5,
       );
       expect(cua(o("111", "up_right"), "GRIP").length, "tổ ong chéo sau không có cửa").toBe(0);
     },
