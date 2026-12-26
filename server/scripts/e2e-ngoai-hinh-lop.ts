@@ -1,6 +1,7 @@
 // E2E THẬT ngoại hình nhân vật THEO LỚP (mục 81, L2 / #1999): máy chủ Colyseus thật + Chrome headless + client đã build, điều khiển bằng PHÍM THẬT (mũi tên, J).
 // Gói hình L0 của Dev I (`docs/art/ngoai-hinh/l0/`) CHƯA nằm trong `client/public/` (cỡ khung đã chốt 40x52, mục 86 + 89; gói vào `client/public` là lát sau của #2365), nên kịch bản phục vụ nó tạm qua một route
 // `/assets/avatar/` của CHÍNH máy chủ thử (không ghi gì vào repo). Kiểm:
+//   (Từ khi tám hướng BẬT MẶC ĐỊNH, #2987: kịch bản này kiểm hệ BẢN 1 (khung 40x52, gói `/assets/avatar/` do route thử phục vụ) nên ca A / C ghim `avatar8=0`; tám hướng có kịch bản riêng `e2e-avatar8.ts`.)
 //   A. Cờ `?avatar=lop` BẬT: người chơi hiện bằng hàng ghép (texture `avatar-page-*`, hoạt ảnh `av|...`), chân khớp mặt đất theo bảng neo (sprite.y = baseY khi đứng yên,
 //      nhãn tên dời lên `labelY`); đi trái = LẬT hàng `right`; đi phải không lật; đánh phát `slash-*` rồi về `idle`; người thứ hai mặc pháp bào khác có khoá ngoại hình KHÁC;
 //      gục (chưa có hình `die`) lùi về bản dựng sẵn và trả nhãn / độ lệch về cũ.
@@ -190,7 +191,7 @@ async function main() {
 
     // ============ A. Cờ BẬT ============
     out("A. Cờ ?avatar=lop BẬT");
-    await login(NAME_A, "avatar=lop");
+    await login(NAME_A, "avatar=lop&avatar8=0");
     await T.waitFor(`!!window.__scene.avatar`, "hệ ngoại hình được dựng khi cờ bật");
     ok("cờ bật: cảnh dựng hệ ngoại hình");
     // Đếm lời gọi `texSubImage2D` của ngữ cảnh GL (tải TỪNG HÌNH CHỮ NHẬT của hàng vừa ghép, #2004) và `texImage2D` (cả trang): ca đọc ngược GPU bên dưới cần biết đường tải từng phần ĐÃ chạy thật
@@ -758,7 +759,7 @@ async function main() {
     // ============ C. Ngoại hình theo lớp BẬT, hiệu ứng cũ (`?fx=goc`, mục 94.4) ============
     out("C. ?avatar=lop&fx=goc");
     const fxBeforeGoc = fxHits;
-    await login(NAME_GOC, "avatar=lop&fx=goc");
+    await login(NAME_GOC, "avatar=lop&avatar8=0&fx=goc");
     await whenEnt(`s.shown`, "fx=goc: người chơi vẫn hiện bằng hàng ghép");
     // ép một đòn chém (đúng đường `slashUntil` của cảnh), chờ tới khi thân phát hàng `slash` rồi mới kiểm là không có vệt
     await T.waitFor(
