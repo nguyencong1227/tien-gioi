@@ -81,7 +81,11 @@ export const CHEO_MU = {
   76: { nho: (x, y, r) => (r === RAMP.WHITE ? 0.25 : "giu") },
   77: { p: { 49: 0.12 }, nho: (x, y, r) => (r === RAMP.SUB ? 0.25 : "giu") },
   78: { p: { 49: "co" }, nho: (x, y, r, { sau }) => (sau ? -0.2 : 0.3) },
-  79: { p: { 49: "co" }, nho: (x, y, r, { sau }) => (sau ? -0.2 : 0.3) },
+  // mắt bên xa dời ít hơn vòi: dời bằng nhau thì đè lên viền tai
+  79: {
+    p: { 49: "co" },
+    nho: (x, y, r, { u, sau }) => (sau ? -0.2 : r === RAMP.GRIP && u > 0 ? 0.12 : 0.3),
+  },
   80: { p: { 49: "co" }, nho: (x, y, r) => (r === RAMP.WHITE ? 0.25 : "giu") },
   81: { nho: (x, y, r, { sau }) => (sau ? -0.2 : 0.3) },
 };

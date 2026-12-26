@@ -26,7 +26,7 @@ export const hinhVat = (hinh, cach, a = 1, b = 2, thu = false) =>
   };
 /** Con vật nhìn nghiêng (hình vẽ đầu quay TRÁI): hướng ngang và chéo thì lật cho đầu quay theo hướng đi; vạt hẹp thì lùi vào để không mất đầu. */
 export const hinhThu = (hinh, cach) => hinhVat(hinh, cach, 1, 2, true);
-/** Số cột phải lùi để đầu con vật (bốn cột ngoài phía `s`) nằm trong vạt áo, tối đa năm. */
+/** Số cột phải lùi để đầu con vật (bốn cột ngoài phía `s`) nằm trong vạt áo, tối đa ba (hơn nữa thì mất phần thân). */
 const lui = (L, h, x0, y0, s) => {
   const mep = {};
   qua(L, [PART.SKIRT], (x, y) => {
@@ -38,7 +38,7 @@ const lui = (L, h, x0, y0, s) => {
     if (mep[y0 + j] === undefined || (s > 0 ? i < r.length - 4 : i > 3)) return;
     n = Math.max(n, (x0 + i - mep[y0 + j]) * s);
   });
-  return -s * Math.min(5, n);
+  return -s * Math.min(3, n);
 };
 
 export const OUTFITS_TP15 = {
