@@ -144,7 +144,7 @@ export const MAT_LO_32 = {
       const a = Math.min(...c.giua);
       const b = c.ngang ? a : a + 1;
       phu(c, -4, c.my + 4, (x, v) => {
-        const bom = Math.abs(x + 0.5 - c.ox) > c.nua(v) - 2 || v < -1 || v > c.my + 1;
+        const bom = Math.abs(x + 0.5 - c.ox) > c.nua(v) - 2 || v < -1;
         c.cham(x, v, bom ? GRIP : GOLD, bom ? du(x + v, 2) : 0);
       });
       for (let x = a - 1; x <= b + 1; x++) c.cham(x, c.my, WHITE, 0);

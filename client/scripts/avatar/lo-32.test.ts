@@ -284,6 +284,10 @@ describe("kiểu tóc 145-148", () => {
         "tầng",
       ).toBeGreaterThanOrEqual(5);
       expect(cum(la), "hai lá").toBe(2);
+      expect(
+        Math.max(...hang(la, 0)) - Math.min(...hang(la, 0)),
+        "đôi lá gọn trên đỉnh",
+      ).toBeLessThan(10);
       expect(tb(la, 1), "lá trên đỉnh").toBeLessThan(cao(cuaTo) - 2);
       // 147: hai tai nhọn; nhìn trước có lòng tai và má trắng, mắt và mũi sẫm; sau lưng không có mặt
       const ho = lay(147);
@@ -381,7 +385,8 @@ describe("khuôn mặt 143-146", () => {
     expect(vang.length, "mặt vàng").toBeGreaterThanOrEqual(24);
     const bom = nau.filter((q) => q[2] !== dai("GRIP")[3]);
     for (const h of [-1, 1]) expect(bom.filter((q) => (q[0] + 0.5) * h > 3).length, `bờm ${h}`).toBeGreaterThanOrEqual(16); // prettier-ignore
-    expect(max(bom, 1), "bờm dưới cằm").toBeGreaterThan(max(vang, 1));
+    const cam = bom.filter((q) => Math.abs(q[0]) < 2 && q[1] > max(mom, 1));
+    expect(cam.length, "bờm dưới cằm").toBeGreaterThanOrEqual(3);
     expect(mom.length, "mõm").toBe(4);
     const muiS = nau.filter((q) => q[2] === dai("GRIP")[3] && q[1] === min(mom, 1) - 1 && Math.abs(q[0] + 0.5) < 2); // prettier-ignore
     expect(muiS.length, "mũi").toBeGreaterThanOrEqual(2);
@@ -608,7 +613,8 @@ describe("ngoại hình vũ khí 132-135", () => {
     const [go, day_] = [cua(na, "MAIN"), cua(na, "SUB")];
     expect(beX(go, min(go, 0) + 1), "cán mảnh").toBeLessThanOrEqual(4);
     expect(rong(na), "chạc rộng").toBeGreaterThanOrEqual(12);
-    expect(doan(go, max(go, 0), 0), "hai nhánh").toBe(2);
+    const che = hang(go, 0).filter((x) => doan(go, x, 0) === 2);
+    expect(che.length, "chạc xẻ sâu").toBeGreaterThanOrEqual(3);
     expect(day_.length, "dây").toBeGreaterThanOrEqual(24);
     const giuaD = day_.filter((q) => Math.abs(q[1] + 0.5 - tb(na, 1)) < 1.5);
     expect(giuaD.length, "dây giữa").toBeGreaterThanOrEqual(1);
