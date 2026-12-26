@@ -1141,10 +1141,10 @@ const AMBUSH_STEPS: StepDef[] = [
     viewports: ["412x915"],
     forceAmbush: true, // BUỘC chạy với cờ --ambush (server AMBUSH=on); guard test play-ambush canh
     seed: (() => {
-      // Toạ độ hoang Lạc Hà ngay rìa trấn (kiểm bằng script: dangerAt ~0,17 > 0, KHÔNG inSafe, KHÔNG chặn đường): vừa đủ danger để
+      // Toạ độ hoang Lạc Hà ngay rìa trấn (kiểm bằng script: dangerAt > 0, KHÔNG inSafe, KHÔNG chặn đường): vừa đủ danger để
       // lần tung cưỡng bức trúng (random=0 < ambushRollP(danger>0)), vừa ít trùm gần — dù sao `forceAmbush` cũng đẩy trùm trong tầm
       // 900px ra (vị trí trùm sinh ngẫu nhiên mỗi phòng, KHÔNG phải điều kiện thử). coin gieo ví đủ cho nút Bỏ chạy trả Linh thạch.
-      return { realm: 1, tier: 8, mapId: DEFAULT_MAP_ID, x: 1986, y: 1536, coin: 20000 };
+      return { realm: 1, tier: 8, mapId: DEFAULT_MAP_ID, x: 1516, y: 1996, coin: 20000 };
     })(),
     action: async (tab) => {
       // 1. Chờ hộp thoại chặn đường hiện (forceAmbush đã ném trúng + bỏ hồi vào phòng).
@@ -1192,7 +1192,7 @@ const REBIRTH_STEPS: StepDef[] = [
     seed: (() => {
       // Cùng toạ độ hoang Lạc Hà như ambush-wild (dangerAt > 0, KHÔNG inSafe, KHÔNG chặn vòng tròn): CHẾT Ở HOANG = mất kiếp thật (chết ở trấn KHÔNG mất kiếp,
       // không vào Hoàng Tuyền). KHÔNG gieo Linh thạch: kiếp mới giữ tối đa coinCarryCap, không cần ví để kiểm luồng đầu thai thuần.
-      return { realm: 1, tier: 8, mapId: DEFAULT_MAP_ID, x: 1986, y: 1536 };
+      return { realm: 1, tier: 8, mapId: DEFAULT_MAP_ID, x: 1516, y: 1996 };
     })(),
     action: async (tab) => {
       // BỌC showReborn thành cờ bền TRƯỚC khi bấm Đầu thai (KHÔNG thay thế): khi tin `reborn` thật tới, handler `reg("reborn")` gọi ui.showReborn → hàm THẬT chạy
