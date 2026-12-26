@@ -181,5 +181,275 @@
     "bytes": 946384,
     "lufs": -20.5,
     "dinh": -1.6
+  },
+  "tho_danh": {
+    "bytes": 9841,
+    "lufs": -17.7,
+    "dinh": -3.5
+  },
+  "tho_guc": {
+    "bytes": 11721,
+    "lufs": -17.4,
+    "dinh": -4.1
+  },
+  "lang_danh": {
+    "bytes": 8587,
+    "lufs": -17.3,
+    "dinh": -4.1
+  },
+  "lang_guc": {
+    "bytes": 9632,
+    "lufs": -17.4,
+    "dinh": -5.1
+  },
+  "ho_danh": {
+    "bytes": 9005,
+    "lufs": -17.5,
+    "dinh": -4.1
+  },
+  "ho_guc": {
+    "bytes": 6706,
+    "lufs": -17.4,
+    "dinh": -4.4
+  },
+  "xa_danh": {
+    "bytes": 6706,
+    "lufs": -17,
+    "dinh": -5.4
+  },
+  "xa_guc": {
+    "bytes": 8587,
+    "lufs": -20.4,
+    "dinh": -4.2
+  },
+  "cao_danh": {
+    "bytes": 3571,
+    "lufs": -17.8,
+    "dinh": -2.6
+  },
+  "cao_guc": {
+    "bytes": 4407,
+    "lufs": -17.5,
+    "dinh": -4.2
+  },
+  "da_danh": {
+    "bytes": 14229,
+    "lufs": -20,
+    "dinh": -3.9
+  },
+  "da_guc": {
+    "bytes": 11303,
+    "lufs": -22.2,
+    "dinh": -4.1
+  },
+  "coc_danh": {
+    "bytes": 6288,
+    "lufs": -17.5,
+    "dinh": -4.1
+  },
+  "coc_guc": {
+    "bytes": 6288,
+    "lufs": -18,
+    "dinh": -2.5
+  },
+  "giao_danh": {
+    "bytes": 10468,
+    "lufs": -17.4,
+    "dinh": -4.1
+  },
+  "giao_guc": {
+    "bytes": 10259,
+    "lufs": -17.5,
+    "dinh": -5.4
+  },
+  "hon_danh": {
+    "bytes": 9005,
+    "lufs": -17.3,
+    "dinh": -6.3
+  },
+  "hon_guc": {
+    "bytes": 14856,
+    "lufs": -17.4,
+    "dinh": -4
+  },
+  "thi_danh": {
+    "bytes": 9214,
+    "lufs": -17,
+    "dinh": -4.5
+  },
+  "thi_guc": {
+    "bytes": 6706,
+    "lufs": -17.6,
+    "dinh": -3.9
+  },
+  "nguoi_danh": {
+    "bytes": 4407,
+    "lufs": -17.4,
+    "dinh": -4
+  },
+  "nguoi_guc": {
+    "bytes": 5661,
+    "lufs": -18.7,
+    "dinh": -4.1
+  },
+  "hat_danh": {
+    "bytes": 11094,
+    "lufs": -26.6,
+    "dinh": -3.2
+  },
+  "hat_guc": {
+    "bytes": 10468,
+    "lufs": -19.9,
+    "dinh": -2.6
+  },
+  "hung_danh": {
+    "bytes": 10885,
+    "lufs": -17.4,
+    "dinh": -4.5
+  },
+  "hung_guc": {
+    "bytes": 7333,
+    "lufs": -17.4,
+    "dinh": -4.4
+  },
+  "vien_danh": {
+    "bytes": 6497,
+    "lufs": -17.6,
+    "dinh": -2.9
+  },
+  "vien_guc": {
+    "bytes": 13184,
+    "lufs": -17.5,
+    "dinh": -4.1
+  },
+  "chim_danh": {
+    "bytes": 7542,
+    "lufs": -17.7,
+    "dinh": -3.2
+  },
+  "chim_guc": {
+    "bytes": 11930,
+    "lufs": -17.4,
+    "dinh": -4.2
+  },
+  "lang_gam": {
+    "bytes": 19454,
+    "lufs": -17.4,
+    "dinh": -4.4
+  },
+  "ho_gam": {
+    "bytes": 17782,
+    "lufs": -17.4,
+    "dinh": -4.3
+  },
+  "xa_gam": {
+    "bytes": 15692,
+    "lufs": -17.4,
+    "dinh": -3.9
+  },
+  "cao_gam": {
+    "bytes": 15065,
+    "lufs": -17.5,
+    "dinh": -5.8
+  },
+  "da_gam": {
+    "bytes": 20290,
+    "lufs": -17.4,
+    "dinh": -4.2
+  },
+  "giao_gam": {
+    "bytes": 11512,
+    "lufs": -17.4,
+    "dinh": -4.1
+  },
+  "hon_gam": {
+    "bytes": 19245,
+    "lufs": -17.5,
+    "dinh": -4.4
+  },
+  "nguoi_gam": {
+    "bytes": 10468,
+    "lufs": -17.9,
+    "dinh": -4.2
+  },
+  "hat_gam": {
+    "bytes": 13184,
+    "lufs": -17.3,
+    "dinh": -4.4
+  },
+  "hung_gam": {
+    "bytes": 17364,
+    "lufs": -17.4,
+    "dinh": -4.4
+  },
+  "vien_gam": {
+    "bytes": 8796,
+    "lufs": -17.5,
+    "dinh": -4.2
+  },
+  "chim_gam": {
+    "bytes": 16737,
+    "lufs": -17.4,
+    "dinh": -5
+  },
+  "dan_xong": {
+    "bytes": 10259,
+    "lufs": -17.4,
+    "dinh": -4.2
+  },
+  "phu_xong": {
+    "bytes": 8796,
+    "lufs": -17,
+    "dinh": -2.2
+  },
+  "lo_no": {
+    "bytes": 24678,
+    "lufs": -17.5,
+    "dinh": -4.1
+  },
+  "rung": {
+    "bytes": 232613,
+    "lufs": -27.3,
+    "dinh": -14.8
+  },
+  "tuyet": {
+    "bytes": 224463,
+    "lufs": -27.4,
+    "dinh": -8
+  },
+  "cat": {
+    "bytes": 232613,
+    "lufs": -27.5,
+    "dinh": -11.4
+  },
+  "dam": {
+    "bytes": 240554,
+    "lufs": -27.3,
+    "dinh": -13
+  },
+  "u_hon": {
+    "bytes": 192489,
+    "lufs": -27.4,
+    "dinh": -16.1
+  },
+  "ben": {
+    "bytes": 232613,
+    "lufs": -27.3,
+    "dinh": -4.5
+  },
+  "cho": {
+    "bytes": 232613,
+    "lufs": -27.4,
+    "dinh": -13.5
+  },
+  "hang": {
+    "bytes": 224463,
+    "lufs": -27.4,
+    "dinh": -12
+  },
+  "nui": {
+    "bytes": 232613,
+    "lufs": -27.5,
+    "dinh": -16.7
   }
 }

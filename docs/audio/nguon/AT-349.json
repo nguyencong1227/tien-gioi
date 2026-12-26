@@ -1,0 +1,26 @@
+{
+  "ma": "AT-349",
+  "id": "hat_gam",
+  "tep": "AT-349-3.flac",
+  "loai": "tieng",
+  "model": [
+    "checkpoints/stable_audio_3_small_sfx.safetensors",
+    "text_encoders/t5gemma_b_b_ul2.safetensors"
+  ],
+  "giay_phep": "Stable Audio 3 Small SFX (Stability AI Community License) - được dùng thương mại khi doanh thu dưới 1 triệu USD / năm",
+  "loi_nhac": "giant scorpion king screech, chitin rattle, epic, reverb",
+  "giay": 4,
+  "seed": 3,
+  "buoc": 8,
+  "cong_cu": "ComfyUI trên nguyencong, ~/TT/ops/bin/tao-am-thanh",
+  "ngay": "2026-12-26 13:25",
+  "giay_tep": 4.09,
+  "giay_bat_dau_co_tieng": 0,
+  "giay_het_tieng": 2,
+  "loi_nhac_tranh": "music, melody, speech, voice, distortion, clipping, low quality",
+  "cat": {
+    "tu_giay": 0.15,
+    "dai_giay": 1.57,
+    "diem": 0.94
+  }
+}
