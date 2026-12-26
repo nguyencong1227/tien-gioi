@@ -113,10 +113,13 @@ describe("nhà và tường khu dân cư: `MapDef.walls` (mục 114, #3175)", ()
     const i = list.findIndex((d) => d.id === DEFAULT_MAP_ID);
     const cu = list[i]!;
     const tep = bakeTiledMap(DEFAULT_MAP);
+    // ô vốn đi được: ô chặn sẵn thì mất tường cũng không lộ
+    const o = { x: cu.town.cx + 3, y: cu.town.cy + 3 };
+    expect(getMap(DEFAULT_MAP_ID)!.tileBlocked(o.x, o.y)).toBe(false);
     try {
-      list[i] = { ...cu, walls: [NHA] };
+      list[i] = { ...cu, walls: [{ ...o, w: 1, h: 1 }] };
       adoptTiledMaps({ [DEFAULT_MAP_ID]: tep });
-      expect(getMap(DEFAULT_MAP_ID)!.tileBlocked(12, 11)).toBe(true);
+      expect(getMap(DEFAULT_MAP_ID)!.tileBlocked(o.x, o.y)).toBe(true);
     } finally {
       list[i] = cu;
       adoptTiledMaps({ [DEFAULT_MAP_ID]: tep });
