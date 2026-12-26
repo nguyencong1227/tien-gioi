@@ -124,6 +124,7 @@
 - **Ngoại hình lô hai mươi, chờ duyệt (I, #2830; người chơi CHƯA thấy đổi):** bốn kiểu tóc (con cua, rùa vàng, ô giấy, vỏ sò ngọc trai), bốn mặt (kính hai màu, toát mồ hôi, mặt hoá đá, khăn voan đỏ), bốn phụ kiện (hươu con, bánh răng, tinh cầu, hoa nở dưới chân), bốn vũ khí (bút chì, gậy kẹo, trái tim, san hô). Thẻ `TOC-97..100`, `MAT-95..98`, `PK-79..82`, `VK-84..87`. Sửa MAT-89, MAT-91, MAT-92, MAT-94, PK-76, VK-80, VK-82, VK-83.
 - Trang phục đợt hai mươi **chờ duyệt**, chưa vào gói game (#2831): y phục YP-95..98 (cú mèo, dâu tây, khinh khí cầu, ấm trà), mũ MU-64..66 (cơm cá hồi, kem ốc quế, cướp biển), áo choàng AC-41..42 (hoa hồng, la bàn); sửa YP-92 (đổi màu váy cho nổi trên cỏ), YP-94 (gạc hươu xoè rộng).
 - **Sáu thẻ đợt mười ba vẽ lại cho rõ hơn, chờ duyệt (I, #2830; người chơi CHƯA thấy đổi):** `TOC-71` thành chim phượng có đầu, mào và đuôi lông dài; `MAT-67` mặt nạ thép viền vàng, không còn giống râu; `VK-59` cưa cá mập ba răng to ở một mép. Cùng lượt: `AC-27` núi lửa nổi rõ trên trời chiều (trước giống đống lửa trại), `YP-68` nâng con én lên cao, `MU-43` thêm mõm rùa.
+- Bản đồ có thể khai vùng trấn theo hình riêng (`town.zone`) thay cho sân tròn; chưa bản đồ nào đổi.
 - E2E hằng đêm: nối `e2e:avatar8`, `e2e:ct`, `e2e:npc-dt` và sửa các chỗ ba kịch bản phụ thuộc tốc độ khung; cả ba nhận `--slow-frame` (#3147).
 
 ## [0.7.3] — 25/12/2026: cảnh quan và địa hình tự nhiên cho mọi bản đồ, hình chiêu vẽ riêng, Tiệm Phục Sức
