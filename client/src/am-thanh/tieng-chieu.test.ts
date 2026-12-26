@@ -104,8 +104,8 @@ describe("tiếng riêng từng chiêu (#3171)", () => {
       }
       expect(total).toBe(3 * RATE);
       expect(most).toBeLessThanOrEqual(CHUNK);
-      // sáu đường vang + khử DC + chuẩn độ to: mỗi lượt quét cả tiếng một bước riêng
-      expect(steps).toBeGreaterThanOrEqual(Math.floor((3 * RATE) / CHUNK) + 8);
+      // phần dư của lớp + sáu đường vang + khử DC + chuẩn độ to: mỗi lượt quét cả tiếng một bước riêng
+      expect(steps).toBe(Math.floor((3 * RATE) / CHUNK) + 9);
     } finally {
       sine.mockRestore();
     }
