@@ -40786,6 +40786,141 @@
           "ngay": "2026-12-26"
         }
       ]
+    },
+    "YP-127": {
+      "doi_tuong": "Y phục: Cung tiễn bào (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-127/T.png",
+          "chu_thich": "cây cung gỗ giương dây, mũi tên vàng lắp ngang. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-128": {
+      "doi_tuong": "Y phục: Nguyệt bính bào (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-128/T.png",
+          "chu_thich": "bánh trung thu vàng nướng, mép răng cua, cắt một miếng lộ lòng đỏ trứng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-129": {
+      "doi_tuong": "Y phục: Khai bình quần (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-129/T.png",
+          "chu_thich": "chim công xoè đuôi, mỗi lông một mắt vàng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "YP-130": {
+      "doi_tuong": "Y phục: Hồ lô bào (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-130/T.png",
+          "chu_thich": "hồ lô đỏ thắt dải lụa vàng ngang eo. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-88": {
+      "doi_tuong": "Mũ: Mũ ảo thuật (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-88/T.png",
+          "chu_thich": "mũ ảo thuật cao, băng màu, vành rộng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-89": {
+      "doi_tuong": "Mũ: Mũ len chóp bông (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-89/T.png",
+          "chu_thich": "mũ len kẻ sọc, gấu trắng gập, chóp bông. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "MU-90": {
+      "doi_tuong": "Mũ: Mũ thợ mỏ (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-90/T.png",
+          "chu_thich": "mũ thợ mỏ vàng có gờ giữa và đèn sáng trước trán. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "AC-57": {
+      "doi_tuong": "Áo choàng: Không hầu phi phong (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-57/T.png",
+          "chu_thich": "đàn hạc vàng, dây trắng, nạm ngọc. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "AC-58": {
+      "doi_tuong": "Áo choàng: Thiên nhãn phi phong (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-58/T.png",
+          "chu_thich": "con mắt thần lớn, tròng màu, tia vàng toả quanh. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-26"
+        }
+      ]
     }
   }
 }
