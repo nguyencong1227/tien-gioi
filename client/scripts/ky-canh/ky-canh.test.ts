@@ -74,6 +74,9 @@ describe("tệp kỳ cảnh", () => {
   );
 });
 
+/** Bản đồ của một tờ. */
+const banDo = (to: string) => to.replace(/-tran$/, "");
+
 /** Vật được phép vươn ra ô đi được: cầu / kiếm làm lối lên từ bờ, và mây, sương, xích, vầng sáng. */
 const NOI_BO = new Set([
   "den_hon",
@@ -100,11 +103,11 @@ const TRAN = [
   "linh_vien_son",
   ...Object.keys(TRAN_DAT).map((id) => `${id}-tran`),
 ];
-/** Bản đồ của một tờ. */
-const banDo = (to: string) => to.replace(/-tran$/, "");
+/** Tờ trấn còn vẽ: nơi đã thành khu dân cư (mục 114) thì thôi. */
+const TRAN_CON = TRAN.filter((to) => !getMap(banDo(to))!.def.town.zone);
 
 describe("đồ trong trấn (#2943)", () => {
-  it.each(TRAN)("%s: chừa đường ra vào, không đứng trước NPC nào, nằm quanh sân trấn", (id) => {
+  it.each(TRAN_CON)("%s: chừa đường ra vào, không đứng trước NPC nào, nằm quanh sân trấn", (id) => {
     const map = getMap(banDo(id))!;
     const { town, w } = map.def;
     const npc = NPCS.filter((n) => (n.mapId ?? "lac_ha") === banDo(id));
@@ -157,31 +160,34 @@ describe("nhãn NPC đọc được giữa đồ trấn (góp ý của B ở #30
     for (const c of ["0, -42, npc.name", "0, -30, npc.title", '0, -56, "!"'])
       expect(f).toContain(c);
   });
-  it.each(TRAN)("%s: không vật nào đè lên chữ, vật đứng sau chiếm dưới 12%% khung chữ", (id) => {
-    const { data, sheet } = SINH.get(id)!;
-    for (const n of NPCS.filter((n) => (n.mapId ?? "lac_ha") === banDo(id)))
-      for (const m of data.vat) {
-        if (SAP_CUA_NPC.has(m.v)) continue;
-        const { neo, o } = data.khung[m.v]!;
-        for (const [ten, nua, tren, duoi] of khung(n)) {
-          let max = 0;
-          for (const [fx, fy, fw, fh] of o) {
-            let phu = 0;
-            for (let j = 0; j < fh; j++)
-              for (let i = 0; i < fw; i++) {
-                const x = m.x + (i - (m.lat ? fw - neo[0] : neo[0])) * 2 - n.x;
-                const y = m.y + (j - neo[1]) * 2 - n.y;
-                if (Math.abs(x) < nua && y > tren && y < duoi)
-                  if (sheet.alpha(fx + (m.lat ? fw - 1 - i : i), fy + j) > 127) phu++;
-              }
-            max = Math.max(max, (phu * 4) / (nua * 2 * (duoi - tren)));
+  it.each(TRAN_CON)(
+    "%s: không vật nào đè lên chữ, vật đứng sau chiếm dưới 12%% khung chữ",
+    (id) => {
+      const { data, sheet } = SINH.get(id)!;
+      for (const n of NPCS.filter((n) => (n.mapId ?? "lac_ha") === banDo(id)))
+        for (const m of data.vat) {
+          if (SAP_CUA_NPC.has(m.v)) continue;
+          const { neo, o } = data.khung[m.v]!;
+          for (const [ten, nua, tren, duoi] of khung(n)) {
+            let max = 0;
+            for (const [fx, fy, fw, fh] of o) {
+              let phu = 0;
+              for (let j = 0; j < fh; j++)
+                for (let i = 0; i < fw; i++) {
+                  const x = m.x + (i - (m.lat ? fw - neo[0] : neo[0])) * 2 - n.x;
+                  const y = m.y + (j - neo[1]) * 2 - n.y;
+                  if (Math.abs(x) < nua && y > tren && y < duoi)
+                    if (sheet.alpha(fx + (m.lat ? fw - 1 - i : i), fy + j) > 127) phu++;
+                }
+              max = Math.max(max, (phu * 4) / (nua * 2 * (duoi - tren)));
+            }
+            const noi = `${m.v} ở ${m.x / TILE},${m.y / TILE} với ${ten} của ${n.name}`;
+            if (typeof m.z === "number" && m.z > n.y) expect(max, `đè lên: ${noi}`).toBe(0);
+            else expect(max, `nằm sau: ${noi}`).toBeLessThan(0.12);
           }
-          const noi = `${m.v} ở ${m.x / TILE},${m.y / TILE} với ${ten} của ${n.name}`;
-          if (typeof m.z === "number" && m.z > n.y) expect(max, `đè lên: ${noi}`).toBe(0);
-          else expect(max, `nằm sau: ${noi}`).toBeLessThan(0.12);
         }
-      }
-  });
+    },
+  );
 });
 
 describe("chỗ đặt", () => {

@@ -3,7 +3,15 @@
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { DUNGEON_MAPS, MAPS, T, TILE, getMap, type PortalDef } from "@tien-gioi/shared";
+import {
+  DEFAULT_MAP,
+  DUNGEON_MAPS,
+  MAPS,
+  T,
+  TILE,
+  getMap,
+  type PortalDef,
+} from "@tien-gioi/shared";
 import { adoptTiledMapFiles } from "@tien-gioi/shared/src/map-files";
 import type { Tier } from "../quality";
 import { blockerFootprints, sceneryViolations } from "./scenery-check";
@@ -96,7 +104,7 @@ describe("16 bản đồ THẬT x 4 bậc: sceneryViolations rỗng", () => {
   it("khoá kết quả (đổi quy tắc / bản đồ là đổi băm CÓ CHỦ Ý, không trôi im lặng; D3 của A, #2155)", () => {
     const fp = (id: string, tier: Tier) =>
       placeScenery(getMap(id)!, sampleCatalog(id), tier, npcSpotsOf(id)).fingerprint;
-    expect(fp("lac_ha", "high")).toBe("e66cfccc"); // đổi CÓ CHỦ Ý (#2037 lát 1: thêm 2 ẩn giả NPC ở Lạc Hà → cảnh tránh vị trí NPC, E 20/12)
+    expect(fp("lac_ha", "high")).toBe("862ba689"); // đổi CÓ CHỦ Ý: Lạc Hà thành khu dân cư (mục 114): ô nền, vùng trấn, tường, chỗ NPC
     expect(fp("kiem_trach", "high")).toBe("8bcc27dc");
     expect(fp("bi_canh_linh_hu", "low")).toBe("3c1a183f");
   });
@@ -267,7 +275,7 @@ describe("vùng trống, trấn, hành lang đường chính", () => {
   });
 
   it("khu dân cư (mục 114): không rải gì trong vùng trấn và trên ô tường; cùng chỗ đó, trấn tròn thì có", () => {
-    const m = getMap("lac_ha")!;
+    const m = DEFAULT_MAP; // Lạc Hà sinh theo seed: trấn tròn, không tường
     // danh mục THẬT: có bia đá, đèn đá mọc trong trấn (danh mục mẫu không có loài nào như vậy)
     const tep = new URL("../../../public/packs/map-lac_ha/scenery.json", import.meta.url);
     const raw = JSON.parse(fs.readFileSync(fileURLToPath(tep), "utf8"));

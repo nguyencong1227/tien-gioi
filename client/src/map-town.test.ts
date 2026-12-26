@@ -21,14 +21,15 @@ const lacHa = (zone?: TownRect[]) => {
   return new GameMap({
     ...goc,
     props: [],
-    town: { ...goc.town, ...(zone ? { zone } : {}) },
+    town: { cx: goc.town.cx, cy: goc.town.cy, r: goc.town.r, ...(zone ? { zone } : {}) },
   } as MapDef);
 };
 
 describe("hình dạng trấn cho phần vẽ (mục 114)", () => {
-  it("mọi bản đồ hiện có (chưa khai vùng): giống hệt công thức hình tròn cũ", () => {
+  it("mọi bản đồ chưa khai vùng: giống hệt công thức hình tròn cũ", () => {
     for (const { id } of MAPS) {
       const m = getMap(id)!;
+      if (m.def.town.zone) continue;
       const t = m.townPx;
       expect(hasTown(m)).toBe(t.r > 0);
       for (let y = 0; y < m.def.h; y += 3)
