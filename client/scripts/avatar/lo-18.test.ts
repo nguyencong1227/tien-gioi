@@ -168,6 +168,15 @@ describe("kiểu tóc 89-92", () => {
     }
   });
 
+  it.each(CO)("%s: góc chéo: ngọn nến còn đủ sắc vàng, không chỉ còn que nâu", (_i, S) => {
+    const chot = (p: Diem[]) => {
+      const day = Math.min(...p.map((q) => q[1]));
+      return p.filter((q) => dai("GOLD").slice(0, 2).includes(q[2]) && q[1] < day + 3).length; // sắc tối là viền
+    };
+    expect(chot(truoc(S, 90, "down_right")), "trước").toBeGreaterThanOrEqual(1);
+    expect(chot(dau(S, tocLay(S, "up_right", 0, 90))), "sau").toBeGreaterThanOrEqual(1);
+  });
+
   it.each(CO)("%s: không kiểu nào che mắt của mặt nào", (_i, S) => {
     for (const d of ["down", "right"])
       for (const t of MA_TOC_LO_18) {
@@ -195,7 +204,7 @@ describe("kiểu tóc 89-92", () => {
       const de = Math.max(...truc.map((q) => q[1]));
       expect(be(truc, de)).toBeGreaterThanOrEqual(7);
       expect(be(truc, de - 3)).toBeLessThanOrEqual(1);
-      // 90: thân nến trắng hẹp trên đĩa vàng rộng, lửa vàng có lõi trắng cao hơn bấc
+      // 90: thân nến trắng to thẳng đứng (trên dưới bằng nhau) trên đĩa vàng rộng hơn, lửa vàng cao hơn bấc
       const nen = lay(90);
       const bac = cua(nen, "GRIP");
       const [sap, vang] = [cua(nen, "WHITE"), cua(nen, "GOLD")];
@@ -203,10 +212,12 @@ describe("kiểu tóc 89-92", () => {
       const than = sap.filter((q) => q[1] > bac[0]![1]);
       const lua = vang.filter((q) => q[1] < bac[0]![1]);
       expect(than.length).toBeGreaterThanOrEqual(20);
-      expect(lua.length).toBeGreaterThanOrEqual(9);
-      expect(sap.length - than.length).toBeGreaterThanOrEqual(1);
+      expect(lua.length).toBeGreaterThanOrEqual(7);
+      const [tren, duoi] = [Math.min, Math.max].map((f) => f(...than.map((q) => q[1])));
+      expect(be(than, tren!)).toBeGreaterThanOrEqual(5);
+      expect(be(than, duoi!)).toBe(be(than, tren!));
       const dia = vang.filter((q) => q[1] > bac[0]![1]);
-      expect(Math.max(...dia.map((q) => be(dia, q[1])))).toBeGreaterThan(be(than, bac[0]![1] + 2) * 1.6); // prettier-ignore
+      expect(Math.max(...dia.map((q) => be(dia, q[1])))).toBeGreaterThan(be(than, tren!)); // prettier-ignore
       // 91: cổ trắng cao mảnh ở một bên, mỏ vàng chìa ra ngoài cổ, thân rộng phía sau, gợn nước dưới cùng (hướng nào đầu cũng quay sang phải)
       const nga = lay(91).map(([a, b, c]) => [-a - 1, b, c] as Diem); // đầu luôn quay phải, lật để đo
       const [minh, mo] = [cua(nga, "WHITE"), cua(nga, "GOLD")];

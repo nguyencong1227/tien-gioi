@@ -23,15 +23,15 @@ const CHONG_CHONG = [
 const NEN = [
   "........g........",
   ".......ggg.......",
-  ".......gwgg......",
-  ".......gwwg......",
+  ".......ggg.......",
   "........k........",
-  "......wwwww......",
-  "......wwwwv......",
-  "......wvwwv......",
-  "......wwwwv......",
-  "...gggggggggGG...",
-  "....SssssssSS....",
+  ".....wwwwwww.....",
+  ".....wwwwwvv.....",
+  ".....wvwwwvv.....",
+  ".....wvwwwvv.....",
+  ".....wwwwwvv.....",
+  "....ggggggggG....",
+  ".....SsssssS.....",
   "..hhhhhhhhhhhhh..",
 ];
 const THIEN_NGA = [
@@ -63,7 +63,7 @@ const CHUONG = [
   "..hhhhhhhhhhhhh..",
 ];
 /** Như `kieu` nhưng con vật luôn quay đầu sang phải, cùng phía mặt người khi đi ngang (N: đầu quay trái thì trông như bơi lùi). */
-const kieuGiu = (hinh, v) => ({
+export const kieuGiu = (hinh, v) => ({
   bui: null,
   sau(k, dir) {
     if (dir === "up") dungTrenDau(k, dir, hinh, v, 2, true);
@@ -76,7 +76,7 @@ export const TOC_LO_18 = {
   // chong chóng tre hai cánh
   89: { ten: "trúc tinh đình kế", cho: "nam", dai: 1.4, rong: 1.0, mai: "lech", mai_ben: 1.0, ...kieu(CHONG_CHONG, -0.62) }, // prettier-ignore
   // nến cháy trên đĩa vàng
-  90: { ten: "chúc quang kế", cho: "nam", dai: 1.8, rong: 1.0, mai: "vuot", mai_ben: 1.0, ...kieu(NEN, -0.62) }, // prettier-ignore
+  90: { ten: "chúc quang kế", bop_xa: 0.86, cho: "nam", dai: 1.8, rong: 1.0, mai: "vuot", mai_ben: 1.0, ...kieu(NEN, -0.62) }, // prettier-ignore
   // thiên nga cổ cong
   91: { ten: "thiên nga kế", bop_xa: 0.86, cho: "nu", dai: 2.6, rong: 1.0, mai: "ngoi", mai_ben: 1.6, ...kieuGiu(THIEN_NGA, -0.6) }, // prettier-ignore
   // chuông vàng dưới nơ
@@ -85,7 +85,7 @@ export const TOC_LO_18 = {
 export const MA_TOC_LO_18 = Object.keys(TOC_LO_18).map(Number);
 
 /** Vẽ hình thay cho mỗi con mắt: hàng đầu ở `v0`, cột đầu lệch vào trong một cột; ký tự `.` bỏ qua, `d` là da. */
-const thayMat = (c, hinh, v0, B) => {
+export const thayMat = (c, hinh, v0, B) => {
   for (const [x, s] of c.trong)
     hinh.forEach((h, j) =>
       [...h].forEach((q, i) => {
@@ -146,9 +146,9 @@ export const MAT_LO_18 = {
     moi: [[0, 0, 3], [1, 0, 2]], // prettier-ignore
     // hai mắt rực sáng, ngọn lửa liếm lên chếch ra ngoài
     them(c) {
-      const h = ["...r", "..rG", ".rGr", ".kkk", ".gwg"];
+      const h = ["...r", "..r.", "..rr", ".rGr", ".kkk", ".gwg"];
       if (c.day > 1) h.push(".GgG");
-      thayMat(c, h, -3, { r: [LIP, 1], g: [GOLD, 0], G: [GOLD, 1], w: [WHITE, 0], k: [GRIP, 3] });
+      thayMat(c, h, -4, { r: [LIP, 1], g: [GOLD, 0], G: [GOLD, 1], w: [WHITE, 0], k: [GRIP, 3] });
     },
   },
   90: {
@@ -165,7 +165,7 @@ export const MAT_LO_18 = {
       const [a, b] = [Math.min(...c.giua), Math.max(...c.giua)];
       // đường khâu dài, chỉ hai mũi chỉ dọc để không thành hàm răng
       for (let x = a - 2; x <= b + (c.ngang ? 1 : 2); x++) c.cham(x, c.my, LIP, 3);
-      for (const x of c.ngang ? [a - 1] : [a - 1, b + 1])
+      for (const x of c.ngang || c.cheo ? [a - 1] : [a - 1, b + 1])
         for (const j of [-1, 1]) c.cham(x, c.my + j, LIP, 3);
     },
   },

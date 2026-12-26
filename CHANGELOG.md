@@ -118,7 +118,10 @@
 - Trang phục đợt mười bảy **chờ duyệt**, chưa vào gói game (#2831): y phục YP-83..86 (gà trống, uất kim hương, bạch tuộc, cá nóc), mũ MU-55..57 (cừu bông, đào tiên, khỉ con), áo choàng AC-35..36 (cá heo, bọ cạp).
 - **Ngoại hình lô mười tám, chờ duyệt (I, #2830; người chơi CHƯA thấy đổi):** bốn kiểu tóc (chong chóng tre, cây nến, thiên nga, chuông vàng), bốn mặt (mặt đỏ, kính loá, mắt lửa, búp bê vải), bốn phụ kiện (cừu con, cánh chuồn chuồn, đảo bay nhỏ, thảm bay), bốn vũ khí (lồng đèn, vợt bướm, xương cá, que kem). Thẻ `TOC-89..92`, `MAT-87..90`, `PK-71..74`, `VK-76..79`.
 - Trang phục đợt mười tám **chờ duyệt**, chưa vào gói game (#2831): y phục YP-87..90 (bọ rùa, anh đào, hải đăng, hồng hạc), mũ MU-58..60 (gấu túi, bánh vòng, gấu mèo), áo choàng AC-37..38 (pháo hoa, hổ mang).
+- **Ngoại hình lô mười chín, chờ duyệt (I, #2830; người chơi CHƯA thấy đổi):** bốn kiểu tóc (thuyền buồm, cây tùng tuyết, cá vàng, hộp quà), bốn mặt (nhăn nhó, chữ X son bịt miệng, kính lặn, rèm ngọc trai), bốn phụ kiện (cáo con, xúc tu, đèn trời, phong hoả luân), bốn vũ khí (quả chuối, càng cua, bó hoa, đầu lâu). Thẻ `TOC-93..96`, `MAT-91..94`, `PK-75..78`, `VK-80..83`.
+- Trang phục đợt mười chín **chờ duyệt**, chưa vào gói game (#2831): y phục YP-91..94 (ốc sên, nho, cối xay gió, hươu), mũ MU-61..63 (trứng ốp la, dưa hấu, nhím), áo choàng AC-39..40 (sao băng, mỏ neo); vẽ lại rắn hổ mang AC-38, cuống lá anh đào YP-88.
 - **Sáu thẻ đợt mười ba vẽ lại cho rõ hơn, chờ duyệt (I, #2830; người chơi CHƯA thấy đổi):** `TOC-71` thành chim phượng có đầu, mào và đuôi lông dài; `MAT-67` mặt nạ thép viền vàng, không còn giống râu; `VK-59` cưa cá mập ba răng to ở một mép. Cùng lượt: `AC-27` núi lửa nổi rõ trên trời chiều (trước giống đống lửa trại), `YP-68` nâng con én lên cao, `MU-43` thêm mõm rùa.
+- E2E hằng đêm: nối `e2e:avatar8`, `e2e:ct`, `e2e:npc-dt` và sửa các chỗ ba kịch bản phụ thuộc tốc độ khung; cả ba nhận `--slow-frame` (#3147).
 
 ## [0.7.3] — 25/12/2026: cảnh quan và địa hình tự nhiên cho mọi bản đồ, hình chiêu vẽ riêng, Tiệm Phục Sức
 
