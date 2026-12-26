@@ -4,6 +4,9 @@ import { TILE, type GameMap, type TownRect } from "@tien-gioi/shared";
 
 type TownMap = Pick<GameMap, "def" | "townPx">;
 
+/** Không dùng `Math.hypot`: nó làm tròn không đúng (hypot(320, 1584) = 1615,9999...), ô nằm đúng trên biên có thể lật; rải cảnh vật phải tất định (#2155). */
+const dist = (dx: number, dy: number): number => Math.sqrt(dx * dx + dy * dy);
+
 /** Bản đồ có trấn / trạm để vẽ không. */
 export const hasTown = (map: TownMap): boolean => map.townPx.r > 0;
 
@@ -12,12 +15,12 @@ export function townDist(map: TownMap, x: number, y: number): number {
   const t = map.townPx;
   if (t.r <= 0) return Infinity;
   const zone = map.def.town.zone;
-  if (!zone) return Math.max(0, Math.hypot(x - t.x, y - t.y) - t.r);
+  if (!zone) return Math.max(0, dist(x - t.x, y - t.y) - t.r);
   let best = Infinity;
   for (const q of zone) {
     const dx = Math.max(q.x * TILE - x, 0, x - (q.x + q.w) * TILE);
     const dy = Math.max(q.y * TILE - y, 0, y - (q.y + q.h) * TILE);
-    best = Math.min(best, Math.hypot(dx, dy));
+    best = Math.min(best, dist(dx, dy));
   }
   return best;
 }
