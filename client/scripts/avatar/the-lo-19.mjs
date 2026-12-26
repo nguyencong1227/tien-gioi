@@ -33,7 +33,7 @@ const TA = {
     91: "nhăn nhó: hai mắt nhắm tịt, miệng há, má đỏ",
     92: "khẩu trang vải xám lam, dấu X đỏ ở chỗ miệng",
     93: "kính lặn gọng vàng, mặt kính lam liền hai mắt",
-    94: "rèm ngọc trai rủ từ chuỗi vàng, che nửa dưới mặt",
+    94: "rèm chuỗi vàng rủ ngang mũi, che nửa dưới mặt",
   },
   pk: {
     75: "cáo con lông cam, đuôi to chót trắng, đi bên chân",
