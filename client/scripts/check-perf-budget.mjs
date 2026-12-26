@@ -820,14 +820,14 @@ export function markBytesByTier(assetsDir) {
 }
 
 /**
- * Mặc định khi `perf-budget.json` không khai `static.avatar`. Cỡ trang, số trang và trần kho phải khớp `AVATAR_PAGE_COLS` / `AVATAR_PAGE_LINES` /
+ * Mặc định khi `perf-budget.json` không khai `static.avatar`. Cỡ trang là trang của gói v2 (tám hướng, bật mặc định), số trang và trần kho phải khớp `AVATAR_V2_PAGE_COLS` / `AVATAR_V2_PAD` / `AVATAR_PAGE_LINES` /
  * `AVATAR_TIER_BUDGET` ở `gfx/avatar/avatar-system.ts` và `AVATAR_STORE_CAP_MB` ở `gfx/avatar/layer-store.ts` (`scripts/avatar-budget.test.ts` canh).
  */
 export const DEFAULT_AVATAR_LIMITS = {
   decodedMaxMb: 32,
   storeCapMb: 24,
-  pageW: 1000,
-  pageH: 416,
+  pageW: 992,
+  pageH: 544,
   pagesByTier: { low: 2, mid: 4, high: 8, ultra: 16 },
 };
 
