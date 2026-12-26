@@ -290,7 +290,6 @@ import {
   type SectPresenceMsg,
   type SectInvitedMsg,
   T,
-  BLOCKING,
   type AvatarDir,
   type Element as SkillElement, // tên khác để không che kiểu `Element` của DOM dùng ở nơi khác trong tệp
   avatarAnimOf,
@@ -2219,7 +2218,7 @@ export class WorldScene extends Phaser.Scene {
     // Đá 1x1 có khung trên lưới tileset, và đá nhiều ô (đá tảng 2x2) có `cells` mà MỌI ô che là ô chặn, vẽ bằng Ô của lớp `decor` (cùng một lô với nền, không vỡ lô như sprite xen theo `y`); khung ngoài lưới / thiếu `cells` / ô che không chặn vẫn là `Image`
     const grid = this.tileGrid(key);
     const plan = planRocks(rocksOk ? rocks : [], frames, grid, (x, y) =>
-      BLOCKING.has(this.map.tiles[y * this.map.def.w + x] as T),
+      this.map.tileBlocked(x, y),
     );
     // Thảm 16x16 (lát 3b-2) cũng là Ô của lớp `decor`, CHỈ ở ô nguồn TRỐNG của `visual.json` (không đè cỏ cao / đá / thân cây): sát đất nên không vi phạm quy tắc "Ô hay Image"
     const vm = this.visualMap!;
