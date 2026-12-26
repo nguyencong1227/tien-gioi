@@ -89,11 +89,8 @@ async function main() {
       return r.result?.result?.value;
     };
     const until = async (expr, what) => {
-      let ok = true;
-      await waitUntilTrue(async () => Boolean(await evalJs(expr)), 20000, 60).catch(
-        () => (ok = false),
-      );
-      check(ok, what);
+      // `waitUntilTrue` hết giờ thì TRẢ false, không ném lỗi
+      check(await waitUntilTrue(async () => Boolean(await evalJs(expr)), 15000, 60), what);
     };
     const key = async () => {
       for (const type of ["keyDown", "keyUp"])
@@ -146,7 +143,7 @@ async function main() {
       async () => asked.filter((f) => f.startsWith("tieng/")).length >= 10,
       20000,
       60,
-    ).catch(() => {});
+    );
     check(asked.filter((f) => f.startsWith("tieng/")).length === 10, "tải đủ 10 tiếng dạng tệp");
     const tracks = asked.filter((f) => f.startsWith("nhac/"));
     check(
