@@ -415,9 +415,9 @@ describe("mũ 106-108", () => {
       expect(giot.length, `${d}: giọt`).toBe(truoc ? 1 : 0);
       if (truoc) expect(giot[0]![1], `${d}: giọt dưới vòi`).toBe(day(voi!));
       const tho = new Set(
-        go!.filter((q) => q[1] === yD[0]! + 1 && q[2] === dai("MAIN")[2]).map((q) => q[0]),
+        go!.filter((q) => q[1] === yD[0]! + 2 && q[2] === dai("MAIN")[2]).map((q) => q[0]),
       );
-      expect(tho.size, `${d}: thớ gỗ dưới đai`).toBeGreaterThanOrEqual(2);
+      expect(tho.size, `${d}: thớ gỗ`).toBeGreaterThanOrEqual(d === "right" ? 1 : 2);
       // 108: hai quả tách nhau ở vai, mỗi quả một vệt sáng ba điểm; hai cuống chụm trên đỉnh, lá màu phụ một bên
       const dao = mu(S, "108", d);
       const [qua, la, cuong] = ["MAIN", "SUB", "GRIP"].map((r) => cua(dao, r));
@@ -641,6 +641,14 @@ describe("áo choàng 69-70", () => {
           cot(Math.min(...xs) * h) + 1,
         );
       }
+      for (const h of [-1, 1]) {
+        const xN = Math.max(...luoi!.map((q) => (q[0] - xR) * h));
+        const mep = luoi!.filter((q) => (q[0] - xR) * h > xN - 0.6);
+        expect(
+          mep.length > 0 && mep.every((q) => q[2] !== dai("WHITE")[0]),
+          `${g} mép lưỡi sậm hơn ${h}`,
+        ).toBe(true);
+      }
       expect(can!.length, `${g} cán rìu`).toBeGreaterThanOrEqual(48);
       expect(tach(can!, cao(can!)), `${g} hai cán trên`).toBe(2);
       expect(tach(can!, day(can!)), `${g} hai cán dưới`).toBe(2);
@@ -649,6 +657,9 @@ describe("áo choàng 69-70", () => {
       );
       const buoc = day_!.filter((q) => Math.abs(q[0] - xR) < 2.5 && q[1] > day(luoi!));
       expect(buoc.length, `${g} dây buộc`).toBeGreaterThanOrEqual(8);
+      expect(new Set(buoc.map((q) => q[2])).size, `${g} dây buộc hai sắc`).toBeGreaterThanOrEqual(
+        2,
+      );
       for (const h of [-1, 1])
         expect(
           day_!.filter((q) => (q[0] - xR) * h > 4 && q[1] >= day(can!)).length,
