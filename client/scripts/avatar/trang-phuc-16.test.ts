@@ -148,17 +148,19 @@ describe("y phục 79-82", () => {
         const [mat, den, la] = [cua(truc, "WHITE"), cua(truc, "GRIP"), cua(truc, "SUB")];
         expect(mat.length, nhan).toBeGreaterThanOrEqual(hep ? 36 : 50);
         const quang = den.filter((q) => q[1] > cao(mat) + 2 && q[1] < day(mat) - 2 && q[0] !== x0);
-        expect(Math.min(ben(quang, -1).length, ben(quang, 1).length), `${nhan}: quầng mắt`).toBeGreaterThanOrEqual(hep ? 4 : 7); // prettier-ignore
+        expect(Math.min(ben(quang, -1).length, ben(quang, 1).length), `${nhan}: quầng mắt`).toBeGreaterThanOrEqual(hep ? 7 : 12); // prettier-ignore
         expect(Math.abs(ben(quang, -1).length - ben(quang, 1).length), nhan).toBeLessThanOrEqual(hep ? 4 : 2); // prettier-ignore
         expect(la.filter((q) => q[1] >= day(mat)).length, `${nhan}: trúc`).toBeGreaterThanOrEqual(hep ? 8 : 12); // prettier-ignore
+        const taiGau = den.filter((q) => q[1] <= cao(mat));
+        if (!hep) for (const s of [-1, 1]) expect(ben(taiGau, s).length, `${nhan}: tai ${s}`).toBeGreaterThanOrEqual(2); // prettier-ignore
         // 80: nửa mặt trái đen, nửa phải trắng; mõm hồng ở dưới có hai lỗ mũi; sừng vàng cao nhất
         const bo = vay(80);
         const [trang, mang, mom] = [cua(bo, "WHITE"), cua(bo, "GRIP"), cua(bo, "SUB").filter((q) => q[1] < K.waistC.y + 40 && q[1] > cao(cua(bo, "WHITE")) + 5)]; // prettier-ignore
         const tren = cao(trang);
-        expect(ben(mang, -1).length, `${nhan}: mảng đen`).toBeGreaterThanOrEqual(hep ? 10 : 16);
+        expect(ben(mang, -1).length, `${nhan}: mảng đen`).toBeGreaterThanOrEqual(hep ? 24 : 27);
         expect(ben(mang, 1).length, nhan).toBeLessThanOrEqual(5);
         expect(ben(trang, 1).length, nhan).toBeGreaterThan(ben(trang, -1).length + 6);
-        expect(mom.length, nhan).toBeGreaterThanOrEqual(hep ? 16 : 22);
+        expect(mom.length, nhan).toBeGreaterThanOrEqual(hep ? 41 : 58);
         expect(mang.filter((q) => q[1] > tren + 7).length, `${nhan}: lỗ mũi`).toBe(2);
         if (!hep) expect(cao(cua(bo, "GOLD")), `${nhan}: sừng`).toBeLessThanOrEqual(tren);
         // 81: lưng lam trên bụng trắng, một mắt đen, tia nước tách khỏi lưng, sóng trắng ở gấu
@@ -167,7 +169,9 @@ describe("y phục 79-82", () => {
         const [lung, bac] = [cua(voi, "SUB"), cua(voi, "WHITE")];
         expect(lung.length, nhan).toBeGreaterThanOrEqual(hep ? 34 : 50);
         expect(cua(voi, "GRIP").length, `${nhan}: mắt`).toBeLessThanOrEqual(1);
-        expect(bac.filter((q) => q[1] < matVoi - 3).length, `${nhan}: tia nước`).toBeGreaterThanOrEqual(3); // prettier-ignore
+        expect(bac.filter((q) => q[1] < matVoi - 3).length, `${nhan}: tia nước`).toBeGreaterThanOrEqual(hep ? 5 : 6); // prettier-ignore
+        const bung = bac.filter((q) => q[1] >= matVoi && q[1] < day(lung));
+        expect(bung.length, `${nhan}: bụng`).toBeGreaterThanOrEqual(hep ? 6 : 7);
         const song = bac.filter((q) => q[1] >= day(lung) + 2);
         expect(song.length, `${nhan}: sóng`).toBeGreaterThanOrEqual(hep ? 8 : 12);
         // 82: thân đứng giữa, nhánh ở hai bên, hoa trắng trên cùng, cát vàng dưới cùng
@@ -175,7 +179,7 @@ describe("y phục 79-82", () => {
         const cay = cua(sa, "SUB");
         const cat = cua(sa, "GOLD").filter((q) => q[1] > tb(cay));
         expect(cay.filter((q) => Math.abs(q[0] - x0) <= 1).length, `${nhan}: thân`).toBeGreaterThanOrEqual(22); // prettier-ignore
-        for (const s of hep ? [-1] : [-1, 1]) expect(cay.filter((q) => (q[0] - x0) * s >= 3).length, `${nhan}: nhánh ${s}`).toBeGreaterThanOrEqual(hep ? 2 : 6); // prettier-ignore
+        for (const s of hep ? [-1] : [-1, 1]) expect(cay.filter((q) => (q[0] - x0) * s >= 3).length, `${nhan}: nhánh ${s}`).toBeGreaterThanOrEqual(hep ? 9 : 15); // prettier-ignore
         const hoa = cua(sa, "WHITE", "GOLD").filter((q) => q[1] < day(sa) - 9);
         expect(hoa.filter((q) => Math.abs(q[0] - x0) <= 3).length, `${nhan}: hoa`).toBeGreaterThanOrEqual(hep ? 3 : 5); // prettier-ignore
         expect(cat.length, `${nhan}: cát`).toBeGreaterThanOrEqual(hep ? 12 : 20);
@@ -222,7 +226,7 @@ describe("mũ 52-54", () => {
     }
   });
 
-  it.each(CO)("%s: nét riêng: vịt vàng / heo hồng / cá sấu", (_i, S) => {
+  it.each(CO)("%s: nét riêng: cún con / dứa / khủng long", (_i, S) => {
     const cao = (p: Diem[]) => Math.min(...p.map((q) => q[1]));
     for (const d of DRAWN_DIRS) {
       for (const m of TP.MA_MU_TP16) {
@@ -231,7 +235,6 @@ describe("mũ 52-54", () => {
       }
       const sau = d === "up";
       const T = headTileSize(S);
-      const phai = (p: Diem[]) => Math.max(...p.map((q) => q[0])) + 1 - T.ox;
       const doan = (p: Diem[], y: number) => {
         const o = new Set(p.filter((q) => q[1] === y).map((q) => q[0]));
         return [...o].filter((x) => !o.has(x - 1)).length;
@@ -244,6 +247,7 @@ describe("mũ 52-54", () => {
         expect(ben(tai, s).length, `${d}: tai ${s}`).toBeGreaterThanOrEqual(12);
       expect(day(tai), d).toBeGreaterThan(tb(cun) + 1);
       expect(cua(cun, "WHITE").length > 0, `${d}: mõm`).toBe(!sau);
+      if (d === "down") expect(cua(cun, "WHITE").length, `${d}: mõm`).toBeGreaterThanOrEqual(10);
       expect(cua(cun, "GRIP").length > 0, `${d}: mắt mũi`).toBe(!sau);
       // 53: chỏm lá màu phụ trên đỉnh có ít nhất ba chót, thân khía ô hai sắc
       const dua = mu(S, "53", d);
@@ -251,13 +255,14 @@ describe("mũ 52-54", () => {
       expect(day(chom), d).toBeLessThanOrEqual(cao(than) + 2);
       expect(Math.max(doan(chom, cao(chom)), doan(chom, cao(chom) + 1)), `${d}: chót lá`).toBeGreaterThanOrEqual(3); // prettier-ignore
       const khia = than.filter((q) => q[2] === dai("MAIN")[2]).length / than.length;
-      expect(khia, `${d}: khía`).toBeGreaterThan(0.25);
+      expect(khia, `${d}: khía`).toBeGreaterThan(0.4);
       expect(khia, `${d}: khía`).toBeLessThan(0.75);
       // 54: gai cam cao hơn thân; nhìn ngang ba gai nối ra sau gáy, sau lưng gai chạy xuống giữa gáy; răng chỉ ở phía trước
       const long = mu(S, "54", d);
       const gai = cua(long, "SUB");
       expect(cao(gai), d).toBeLessThan(cao(cua(long, "MAIN")));
       if (d === "right") expect(ben(gai, -1).length, `${d}: gai gáy`).toBeGreaterThanOrEqual(8);
+      if (d === "right") expect(day(gai) - cao(gai), `${d}: gai thứ ba`).toBeGreaterThanOrEqual(10); // prettier-ignore
       if (sau) expect(day(gai) - cao(gai), `${d}: gai gáy`).toBeGreaterThanOrEqual(8);
       const rang = cua(long, "WHITE").filter((q) => q[1] > tb(long) + 1);
       expect(rang.length >= 3, `${d}: răng`).toBe(!sau);
@@ -348,7 +353,7 @@ describe("áo choàng 33-34", () => {
       const tan = la.filter((q) => q[1] <= y0 + 1);
       const be = (p: Diem[]) => Math.max(...p.map((q) => q[0])) - Math.min(...p.map((q) => q[0])) + 1; // prettier-ignore
       expect(tan.length, `${g} tán`).toBeGreaterThanOrEqual(50);
-      expect(than.length, `${g} thân`).toBeGreaterThanOrEqual(24);
+      expect(than.length, `${g} thân`).toBeGreaterThanOrEqual(30);
       expect(be(tan), g).toBeGreaterThan(be(than) + 4);
       expect(la.filter((q) => q[1] >= day(than)).length, `${g} thảm lá`).toBeGreaterThanOrEqual(8);
     }
