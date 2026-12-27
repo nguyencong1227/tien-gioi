@@ -166,7 +166,7 @@ async function main() {
     // trên main: đối chứng 0 ... 506, ca thời tiết đỏ 1 / 4 lần vì ngưỡng 300). `update()` của cảnh bật lại `root.setVisible(true)` MỖI khung nên ẩn rời không giữ được:
     // gắn vào `prerender` (sau update, ngay trước khi vẽ) của đúng khung sắp chụp; khung kế tiếp cảnh tự hiện lại.
     await ev(
-      `window.__e2eHide = () => { const s = window.__scene; for (const m of [s.monsters, s.players, s.npcs, s.loots]) m?.forEach((e) => e.root.setVisible(false)); }; 1`,
+      `window.__e2eHide = () => { const s = window.__scene; for (const m of [s.monsters, s.players, s.npcs, s.loots]) m?.forEach((e) => { e.root.setVisible(false); e.nhan?.setVisible(false); }); }; 1`,
     );
     // Đếm điểm ảnh KHÁC nhau giữa hai ảnh chụp liên tiếp ngay trong trang (không chuyển dữ liệu ảnh lớn qua CDP)
     const diffBetween = async (visA: boolean, visB: boolean) =>

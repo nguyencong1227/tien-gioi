@@ -97,6 +97,7 @@ export interface VatKhu {
   readonly cap?: number;
   readonly pha?: number;
   readonly bong?: readonly [number, number, number, number];
+  readonly bong2?: readonly [number, number, number, number];
   /** Gắn trên hình thứ mấy trong danh sách: mờ theo hình đó. */
   readonly theo?: number;
 }
@@ -124,6 +125,40 @@ const DO_VUNG: Record<string, { vat: object; dat: readonly Vat[] }> = {
 
 const tron = (...b: [number, number, number, number]) =>
   b.map(Math.round) as [number, number, number, number];
+
+/** Hai chân cách nhau từ chừng này (điểm ảnh) thì mỗi chân một bóng, kẻo bóng nằm trơ ở khoảng trống giữa hai chân. */
+const HAI_CHAN = 24;
+
+/** Bóng của đồ đặt ở (`x`, `y`). Đồ một khối, hay thân đặc ở giữa (lò rèn): một bóng ở giữa. */
+export function bongDo(
+  s: Surface,
+  neo: readonly [number, number],
+  x: number,
+  y: number,
+  lat = false,
+): Pick<VatKhu, "bong" | "bong2"> {
+  /** Cột `i` có điểm nào trong `n` hàng phía trên mặt đất không. */
+  const dac = (i: number, n: number) => {
+    for (let j = neo[1] - n; j <= neo[1]; j++) if (s.alpha(i, j) > 0) return true;
+    return false;
+  };
+  const chan: [number, number][] = [];
+  for (let i = 0; i < s.w; i++) {
+    if (!dac(i, 1)) continue;
+    const c = chan.at(-1);
+    if (c && i - c[1] <= HAI_CHAN) c[1] = i;
+    else chan.push([i, i]);
+  }
+  const mot = { bong: tron(x, y, Math.min(26, s.w * 0.5), 7) };
+  if (chan.length !== 2) return mot;
+  let giua = 0;
+  for (let i = chan[0]![1] + 1; i < chan[1]![0]; i++) giua += dac(i, 4) ? 1 : 0;
+  if (giua * 2 > chan[1]![0] - chan[0]![1]) return mot;
+  const [bong, bong2] = chan.map(([a, b]) =>
+    tron(x + ((a + b + 1) / 2 - neo[0]) * (lat ? -2 : 2), y, b - a + 7, 6),
+  );
+  return { bong, bong2 };
+}
 
 export function vatKhu(bc: BoCuc): VatKhu[] {
   const K = (N.KIEU as Record<string, unknown>)[bc.kieu];
@@ -174,7 +209,7 @@ export function vatKhu(bc: BoCuc): VatKhu[] {
       lat,
       cap: nhip.get(v),
       pha: Math.round(((i * 0.37) % 1) * 100) / 100,
-      bong: tron(x * TILE, y * TILE, Math.min(26, ds[0]!.w * 0.5), 7),
+      ...bongDo(ds[0]!, neo, x * TILE, y * TILE, lat),
     });
   });
   const cay = cayCua(bc.map);
