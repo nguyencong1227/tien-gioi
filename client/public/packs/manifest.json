@@ -1539,11 +1539,11 @@
         },
         {
           "path": "map-trieu_khu/visual.json",
-          "bytes": 126473,
-          "sha256": "8ce323b21bddb87ba45f2d244f5952df5aaf844c41b59217cd4c21ecb0999fd5"
+          "bytes": 126385,
+          "sha256": "68508457e287fcb4d29fba0cad69dc80d0149f7ce61925d7dd335d84fec172b6"
         }
       ],
-      "bytes": 222213
+      "bytes": 222125
     },
     {
       "id": "map:u_hon_dien",
