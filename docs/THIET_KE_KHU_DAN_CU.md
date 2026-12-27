@@ -4,7 +4,7 @@
 
 ## 1. Có gì trong bản phác
 
-- `client/scripts/khu-dan-cu/bo-cuc.ts`: bố cục Lạc Hà Trấn và Uy Vân Kinh, toạ độ ô của bản đồ thật.
+- `client/scripts/khu-dan-cu/bo-cuc.ts`: bố cục Lạc Hà Trấn và Uy Vân Kinh, toạ độ ô của bản đồ thật. Năm trạm yêu tộc ở `bo-cuc-tram.ts`: rào tự quây theo mép vùng, đồ trấn lấy của chính trạm (KC).
 - `nha.mjs`: bộ mảnh dùng chung (nhà 1 tới 3 tầng, tường, vọng lâu, cổng, cầu, giếng, đình, vườn thuốc, đài thử linh căn...). Vùng mới thêm một bảng màu trong `KIEU`.
 - `ranh-vung.mjs`: rào / tường ngang, dọc và cổng của tám nơi còn lại (`raoNgang`, `raoDoc`, `congVung`), đi cùng nhà theo vùng của M (`nha-vung*.mjs`). Tờ xem: `docs/screenshots/khu-dan-cu/ranh-vung.png`. Chỉ là bộ mảnh; bố cục các nơi đó làm sau khi hai mẫu được duyệt.
 - `loi-di-vung.mjs`: lối đi nằm sát đất: cầu ván (`cauVan`), bậc thềm (`bacThem`), sân đài (`sanDai`: võ trường Lang Hoang, đài luận kiếm Kiếm Trạch, sân băng Thiên Môn Hạ, sân tuyết Hàn Vân). Ô dưới cầu, thềm, sân phải đi được. Tờ xem: `docs/screenshots/khu-dan-cu/loi-di-vung.png`.
@@ -14,6 +14,11 @@
 | Nơi | Vùng | Ý tưởng |
 | --- | --- | --- |
 | Lạc Hà Trấn | 39 x 29 ô, khuyết góc tây bắc vì là núi đá | Suối chảy qua trấn xuống hồ, cầu đá và cầu gỗ, phố chợ ba sạp, quảng trường có đài thử linh căn, dược đường và vườn thuốc ở bờ đông |
+| Mị Ảnh, Hồ Lâm Hải (phác, game chưa dùng) | 30 x 17 ô bát giác, thêm sân trước cổng nam | Rào đuôi cáo, Điện Cửu Vĩ, giá mặt nạ, ao trăng góc đông nam, quán trà ở phố tây |
+| Hương Hỏa, Ma Xà Hoang (phác, game chưa dùng) | Chữ S 30 x 17 ô, thêm sân trước cổng nam | Tường đất rắn bò uốn hai khúc, tháp rắn, sân hương ở khúc giữa, miếu nhỏ cạnh cửa tây |
+| Thệ Ấn, U Hùng Lĩnh (phác, game chưa dùng) | 20 x 16 ô tựa hồ băng, cầu gỗ 6 ô ra cửa đông | Rào gỗ chẻ, sảnh gấu dưới gò cỏ, cọc thẻ thề và bàn sổ cạnh sảnh |
+| Tranh Cường, Liệt Hổ Hoang (phác, game chưa dùng) | 31 x 18 ô vuông vức, cổng nam lệch đông theo cổng dịch chuyển | Rào cọc vằn, lầu trống trận kề võ đài cát có mộc nhân, sân rèn góc đông nam |
+| Thính Kinh, Linh Viên Sơn (phác, game chưa dùng) | 31 x 18 ô khuyết góc, suối chảy qua | Giậu hoa quả, nhà hồ lô ở bờ tây, nhà cây hai bờ, cầu gỗ, chuông và bàn chép kinh |
 | Tiểu Phong Quan, Kiếm Trạch (phác, game chưa dùng) | 32 x 21 ô khuyết góc tây nam vì có hồ, thêm sân trước cổng nam | Quan ải của kiếm tu: tường kiếm gãy, cổng hai cự kiếm nối xích; kiếm đường và sân luyện phía tây, đình bia trơn, kiếm lư và lư xá phía đông |
 | Vọng Quan, U Hồn Điện (phác, game chưa dùng) | 31 x 15 ô hình thoi khuyết góc, thêm sân trước cổng nam | Quỷ thị họp đêm dưới hai hồ có tháp hồn: rào cọc xương treo đèn xanh, bảy quầy lều chụm quanh sân bia bọ cạp, lửa ở hai cửa đông tây |
 | Triều Khư (phác, game chưa dùng) | 32 x 18 ô, hơn một phần ba là nước, thêm sân trước cổng nam | Vịnh nước mở về phía tây: cầu ván nối đường tây vào bến, nhà sàn, hai thuyền neo làm quán, tháp đèn; lò rèn và quán trọ trên bờ đông |
