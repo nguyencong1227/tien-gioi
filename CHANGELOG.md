@@ -6,6 +6,7 @@
 
 ### Người chơi
 
+- **Nối lại không còn kẹt khi mạng đổi (A, #3161):** yêu cầu nối lại rơi vào kết nối đã chết nay bị bỏ sau 8 giây, trước đây sáu yêu cầu như vậy làm việc nối lại đứng tới hết thời gian giữ chỗ.
 - **Chiêu trùm có vật đứng không còn nằm ngang (I, #3337):** đội tượng binh của Ngũ Tổ Tàn Trận, hàng vây của Giao Hoàng và rừng tre của Bạch Sát Hổ Vương giữ dáng đứng khi trùm đánh lên hoặc xuống; đánh chéo thì nghiêng nhẹ hơn trước.
 - **Hiệu ứng vật đứng không còn nằm ngang (N, dữ liệu của I, #3332):** mười ba chiêu vẽ một vật có trên có dưới (nến, chuông, sóng, núi, rắn...) giữ hình đứng thẳng khi đánh lên, xuống hoặc chéo; đánh sang trái thì lật ngang.
 - **Trạng thái có lợi hiện trên người, dấu hệ có hình riêng (N, #2944, QUYET_DINH_M3 mục 116):** hộ thể, tăng tốc, hồi phục, hộ đạo, cường lực, vận khí, phù tốc chiêu và phù chín hệ có hình động quanh nhân vật của mình; dấu hệ trên đầu quái là đĩa màu có hình của hệ. Ô chữ ở góc màn hình giữ nguyên; bậc Thấp như cũ.

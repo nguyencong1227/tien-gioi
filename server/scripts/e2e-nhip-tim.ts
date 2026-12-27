@@ -724,14 +724,15 @@ async function main() {
     );
     // Lần nối lại ĐẦU bị nuốt (socket keep-alive chết): trên runner CI Chrome dùng lại socket rảnh đã bị blackhole và `client.reconnect()`
     // treo mãi; vòng nối lại phải mở lần thử song song thay vì kẹt (`client/src/reconnect.ts`). Ép xảy ra để cục bộ cũng đỏ khi hỏng.
-    proxy.swallowReconnectPosts(1);
+    // Nuốt SÁU yêu cầu: đủ chiếm hết socket Chrome cho một máy chủ, chỉ thoát được khi yêu cầu nối lại có hạn chờ (#3161)
+    proxy.swallowReconnectPosts(6);
     proxy.holeExisting();
     // Nối lại qua kết nối mới xong rất nhanh (banner chỉ lóe vài chục ms), nên chờ TOKEN phòng đổi thay vì thăm dò banner
     try {
       await tab.waitFor(
         `window.__scene?.room?.reconnectionToken && window.__scene.room.reconnectionToken !== ${JSON.stringify(token4)}`,
         "nhịp tim phát hiện chết và nối lại qua kết nối mới (token phòng đổi)",
-        25000,
+        45000,
       );
     } catch (e: any) {
       const diag = (await tab.ev(`(() => {
