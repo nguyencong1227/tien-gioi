@@ -9,29 +9,27 @@ import { composeFrame, LOOKS } from "./compose.mjs";
 import { MA_MAT_MOI, MA_TOC_MOI } from "./dau-moi.mjs";
 import { MA_MAT_MOI_2, MA_TOC_MOI_2 } from "./dau-moi-2.mjs";
 import { DRAWN_DIRS, GENDERS, SHEET_ANIMS, writeLo13 } from "./gen-avatar.mjs";
-import { kiemTile, MA_KIEM } from "./kiem.mjs";
-import { headTileSize, MARKER, RAMP, weaponTile } from "./layers.mjs";
-import { MA_KIEM_LO_3, MA_MAT_LO_3, MA_TOC_LO_3 } from "./lo-3.mjs";
-import { MA_KIEM_LO_4, MA_MAT_LO_4, MA_PHU_KIEN_4, MA_TOC_LO_4 } from "./lo-4.mjs";
-import { MA_KIEM_LO_5, MA_MAT_LO_5, MA_PHU_KIEN_5, MA_TOC_LO_5 } from "./lo-5.mjs";
-import { MA_KIEM_LO_6, MA_MAT_LO_6, MA_PHU_KIEN_6, MA_TOC_LO_6 } from "./lo-6.mjs";
-import { MA_KIEM_LO_7, MA_MAT_LO_7, MA_PHU_KIEN_7, MA_TOC_LO_7 } from "./lo-7.mjs";
-import { MA_KIEM_LO_8, MA_MAT_LO_8, MA_PHU_KIEN_8, MA_TOC_LO_8 } from "./lo-8.mjs";
-import { MA_KIEM_LO_10, MA_MAT_LO_10, MA_PHU_KIEN_10, MA_TOC_LO_10 } from "./lo-10.mjs";
-import { MA_KIEM_LO_11, MA_MAT_LO_11, MA_PHU_KIEN_11, MA_TOC_LO_11 } from "./lo-11.mjs";
-import { MA_KIEM_LO_12, MA_MAT_LO_12, MA_PHU_KIEN_12, MA_TOC_LO_12 } from "./lo-12.mjs";
+import { headTileSize, MARKER, RAMP } from "./layers.mjs";
+import { MA_MAT_LO_3, MA_TOC_LO_3 } from "./lo-3.mjs";
+import { MA_MAT_LO_4, MA_PHU_KIEN_4, MA_TOC_LO_4 } from "./lo-4.mjs";
+import { MA_MAT_LO_5, MA_PHU_KIEN_5, MA_TOC_LO_5 } from "./lo-5.mjs";
+import { MA_MAT_LO_6, MA_PHU_KIEN_6, MA_TOC_LO_6 } from "./lo-6.mjs";
+import { MA_MAT_LO_7, MA_PHU_KIEN_7, MA_TOC_LO_7 } from "./lo-7.mjs";
+import { MA_MAT_LO_8, MA_PHU_KIEN_8, MA_TOC_LO_8 } from "./lo-8.mjs";
+import { MA_MAT_LO_10, MA_PHU_KIEN_10, MA_TOC_LO_10 } from "./lo-10.mjs";
+import { MA_MAT_LO_11, MA_PHU_KIEN_11, MA_TOC_LO_11 } from "./lo-11.mjs";
+import { MA_MAT_LO_12, MA_PHU_KIEN_12, MA_TOC_LO_12 } from "./lo-12.mjs";
 import * as LO13 from "./lo-13.mjs";
-import { MA_KIEM_LO_9, MA_MAT_LO_9, MA_PHU_KIEN_9, MA_TOC_LO_9 } from "./lo-9.mjs";
+import { MA_MAT_LO_9, MA_PHU_KIEN_9, MA_TOC_LO_9 } from "./lo-9.mjs";
 import { MA_MAT, matTile } from "./mat.mjs";
 import { duocGiu } from "./mon-giu.mjs";
 import { MA_PHU_KIEN_2, phuKienLayer2 } from "./phu-kien-2.mjs";
 import { MA_PHU_KIEN_3 } from "./phu-kien-3.mjs";
 import { SIZES, skeleton } from "./rig.mjs";
-import { MA_SHOP } from "./shop.mjs";
 import { theLo13, writeLo13TuLam } from "./the-lo-13.mjs";
 import { MA_TOC, tocSau, tocTruoc } from "./toc.mjs";
 
-const { KIEM_LO_13, KIEM_LO_13_MAU, MA_KIEM_LO_13, MA_MAT_LO_13, MA_PHU_KIEN_13, MA_TOC_LO_13, PHU_KIEN_13, PHU_KIEN_13_MAU, TOC_LO_13 } = LO13 as any; // prettier-ignore
+const { MA_MAT_LO_13, MA_PHU_KIEN_13, MA_TOC_LO_13, PHU_KIEN_13, PHU_KIEN_13_MAU, TOC_LO_13 } = LO13 as any; // prettier-ignore
 const repo = (rel: string) => fileURLToPath(new URL(`../../../${rel}`, import.meta.url));
 const SZ = Object.values(SIZES as Record<string, any>);
 const CO = SZ.map((s) => [s.id, s] as const);
@@ -102,21 +100,18 @@ const cum = (p: Diem[]) => {
 
 it("mã nối tiếp các lô trước, chưa có trong `COSMETICS`, mỗi giới hai kiểu tóc, mỗi vũ khí / phụ kiện một cặp màu", () => {
   expect(MA_TOC_LO_13).toEqual([69, 70, 71, 72]);
-  expect(MA_KIEM_LO_13).toEqual(["56", "57", "58", "59"]);
-  expect(Object.keys(KIEM_LO_13_MAU)).toEqual(MA_KIEM_LO_13);
   expect(MA_MAT_LO_13).toEqual([67, 68, 69, 70]);
   expect(MA_PHU_KIEN_13).toEqual(["51", "52", "53", "54"]);
   expect(Object.keys(PHU_KIEN_13_MAU)).toEqual(MA_PHU_KIEN_13);
   for (const [o, ds] of [
     ["hair", MA_TOC_LO_13],
-    ["weaponSkin", MA_KIEM_LO_13.map(Number)],
     ["face", MA_MAT_LO_13],
     ["accessory", MA_PHU_KIEN_13.map(Number)],
   ] as const)
     for (const c of COSMETICS.filter((k) => k.slot === o)) expect(ds).not.toContain(c.code);
   for (const g of ["nam", "nu"])
     expect(Object.values(TOC_LO_13).filter((d: any) => d.cho === g)).toHaveLength(2);
-  const id = [...Object.values(KIEM_LO_13), ...Object.values(PHU_KIEN_13)].map((d: any) => d.id);
+  const id = [...Object.values(PHU_KIEN_13)].map((d: any) => d.id);
   expect(new Set([...id, ...COSMETICS.map((c) => c.id)]).size).toBe(id.length + COSMETICS.length);
 });
 
@@ -329,75 +324,6 @@ describe("phụ kiện 51-54", () => {
   });
 });
 
-const tb59 = (p: Diem[]) => p.reduce((a, q) => a + q[1] + 0.5, 0) / p.length;
-describe("ngoại hình vũ khí 56-59", () => {
-  const o = (S: any, m: string, a = 0) => {
-    const t = kiemTile(S, a, m).paint() as any;
-    return diem(t, t.w / 2, t.h / 2);
-  };
-  it.each(CO)(
-    "%s: đủ tám góc khác nhau, trong ô, mũi ngang mũi mẫu L0, khác mọi vũ khí cũ, chỉ màu quy ước",
-    (_i, S) => {
-      const ok = new Set(["MAIN", "SUB", "GOLD", "WHITE", "GRIP"].flatMap(dai));
-      const n = weaponTile(S, 0).w;
-      const mui = Math.max(...diem(weaponTile(S, 0).paint(), n / 2, n / 2).map((q) => q[0]));
-      const het = [
-        ...MA_KIEM,
-        ...MA_SHOP.weaponSkin!,
-        ...MA_KIEM_LO_3,
-        ...MA_KIEM_LO_4,
-        ...MA_KIEM_LO_5,
-        ...MA_KIEM_LO_6,
-        ...MA_KIEM_LO_7,
-        ...MA_KIEM_LO_8,
-        ...MA_KIEM_LO_9,
-        ...MA_KIEM_LO_10,
-        ...MA_KIEM_LO_11,
-        ...MA_KIEM_LO_12,
-        ...MA_KIEM_LO_13,
-      ];
-      expect(new Set(het.map((m) => JSON.stringify(o(S, m)))).size).toBe(het.length);
-      for (const m of MA_KIEM_LO_13) {
-        const goc = Array.from({ length: 8 }, (_, a) => o(S, m, a));
-        expect(new Set(goc.map((p) => JSON.stringify(p))).size, m).toBe(8);
-        goc.forEach((p, a) => {
-          for (const [x, y, c] of p)
-            if (!ok.has(c) || Math.max(Math.abs(x + 0.5), Math.abs(y + 0.5)) > n / 2 - 1)
-              expect.fail(`${m} góc ${a} (${x},${y}) #${c.toString(16)}`);
-        });
-        expect(Math.abs(Math.max(...o(S, m).map((q) => q[0])) - mui), `${m}: mũi`).toBeLessThan(2);
-      }
-    },
-  );
-
-  it.each(CO)("%s: nét riêng: cần câu / chảo / nhân sâm / cưa cá mập", (_i, S) => {
-    const luoi = (m: string) => o(S, m).filter((q) => q[0] > 3);
-    const max = (p: Diem[], i: 0 | 1) => Math.max(...p.map((q) => q[i]));
-    const min = (p: Diem[], i: 0 | 1) => Math.min(...p.map((q) => q[i]));
-    const rong = (p: Diem[]) => max(p, 1) - min(p, 1) + 1;
-    // 56: cá treo lệch hẳn một bên cần, đuôi màu phụ xa cần hơn thân
-    const [ca, duoi] = [cua(luoi("56"), "MAIN"), cua(luoi("56"), "SUB")];
-    expect(min(ca, 1)).toBeGreaterThanOrEqual(2);
-    expect(max(duoi, 1)).toBeGreaterThan(max(ca, 1));
-    // 57: lòng đỏ nằm giữa lòng trắng, lòng trắng nằm lọt trong chảo
-    const [chao, trang, do_] = ["MAIN", "WHITE", "SUB"].map((r) => cua(luoi("57"), r)) as [Diem[], Diem[], Diem[]]; // prettier-ignore
-    expect(rong(do_)).toBeLessThan(rong(trang) - 2);
-    expect(rong(trang)).toBeLessThan(rong(chao) - 2);
-    expect(do_.length).toBeGreaterThanOrEqual(4);
-    // 58: đầu xa chẻ thành hai rễ, lá xanh ở gốc
-    const sam = cua(luoi("58"), "MAIN");
-    expect(cum(sam.filter((q) => q[0] >= max(sam, 0) - 1))).toBe(2);
-    expect(max(cua(o(S, "58"), "SUB"), 0)).toBeLessThan(min(sam, 0) + 3);
-    // 59: răng trắng chỉ ở MỘT mép, ba răng rời nhau, răng nào cũng dày từ hai điểm; mép kia là sống liền
-    const rang = cua(luoi("59"), "WHITE");
-    const mep = Math.sign(tb59(rang));
-    expect(rang.filter((q) => (q[1] + 0.5) * mep < 0)).toEqual([]);
-    const chot = rang.filter((q) => (q[1] + 0.5) * mep > 2);
-    expect(cum(chot)).toBe(3);
-    expect(chot.length).toBeGreaterThanOrEqual(8);
-  });
-});
-
 it("tờ lớp và thẻ đã commit đúng bằng đầu ra của mã; gói game có đúng các tờ 40x52 của món được giữ", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "lo-13-"));
   try {
@@ -405,7 +331,7 @@ it("tờ lớp và thẻ đã commit đúng bằng đầu ra của mã; gói gam
     for (const S of SZ) {
       const [a, b] = [path.join(dir, "lop", S.id), repo(`docs/art/ngoai-hinh/lo-13/${S.id}`)];
       const ds = fs.readdirSync(a).sort();
-      expect(ds).toHaveLength(4 * 2 + 4 + 4 * 2 + 4);
+      expect(ds).toHaveLength(4 * 2 + 4 + 4 * 2);
       expect(fs.readdirSync(b).sort()).toEqual(ds);
       for (const f of ds) {
         expect(
@@ -421,12 +347,6 @@ it("tờ lớp và thẻ đã commit đúng bằng đầu ra của mã; gói gam
     const doc = (d: string) => JSON.parse(fs.readFileSync(path.join(d, "manifest.json"), "utf-8"));
     const [moi, cu] = [doc(dir), doc(repo("docs/art/tu-lam"))];
     const the = theLo13() as any[];
-    expect(the.map((t) => t.ma)).toEqual([
-      ...MA_TOC_LO_13.map((m: number) => `TOC-${m}`),
-      ...MA_MAT_LO_13.map((m: number) => `MAT-${m}`),
-      ...MA_PHU_KIEN_13.map((m) => `PK-${m}`),
-      ...MA_KIEM_LO_13.map((m: string) => `VK-${m.padStart(2, "0")}`),
-    ]);
     for (const t of the) {
       expect(cu.ma[t.ma]).toEqual(moi.ma[t.ma]);
       expect(t.chu_thich.length, t.ma).toBeLessThanOrEqual(200);

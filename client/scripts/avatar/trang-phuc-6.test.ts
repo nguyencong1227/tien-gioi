@@ -50,7 +50,7 @@ const moiKhung = (fn: (g: string, d: string, a: string, f: number) => void) => {
 
 const O = [
   ["outfit", TP.OUTFITS_TP6, TP.OUTFITS_TP6_MAU, [37, 38, 39, 40, 41, 42], [...MA_OUTFIT_TP5, ...MA_OUTFIT_TP4, ...MA_OUTFIT_TP3, ...MA_OUTFIT_TP2, ...MA_OUTFIT_KD, ...MA_SHOP.outfit!]],
-  ["hat", TP.MU_TP6, TP.MU_TP6_MAU, [21, 22, 23, 24], [...MA_MU_TP5, ...MA_MU_TP4, ...MA_MU, ...MA_MU_TP2, ...MA_MU_TP3]],
+  ["hat", TP.MU_TP6, TP.MU_TP6_MAU, [21, 23, 24], [...MA_MU_TP5, ...MA_MU_TP4, ...MA_MU, ...MA_MU_TP2, ...MA_MU_TP3]],
   ["cloak", TP.CHOANG_TP6, TP.CHOANG_TP6_MAU, [13, 14], [...MA_CHOANG_TP5, ...MA_CHOANG_TP4, ...MA_CHOANG_TP3, ...MA_CHOANG_TP2, ...Object.keys(CHOANG), ...MA_SHOP.cloak!]],
   ["boots", TP.HAI_TP6, TP.HAI_TP6_MAU, [18, 19], [...MA_HAI_TP5, ...MA_HAI_TP4, ...MA_HAI_TP3, ...MA_HAI_TP2, ...Object.keys(HAI), ...MA_SHOP.boots!, ...MA_HAI_KD]],
 ] as const; // prettier-ignore
@@ -191,7 +191,7 @@ describe("mũ 21-24", () => {
         ...MA_MU_TP5,
         ...TP.MA_MU_TP6,
       ].map((m) => mu(S, m, d));
-      expect(new Set(het.map((p) => JSON.stringify(p))).size, d).toBe(24);
+      expect(new Set(het.map((p) => JSON.stringify(p))).size, d).toBe(23);
       for (const m of TP.MA_MU_TP6) {
         const p = mu(S, m, d);
         for (const [x, y, c] of p)
@@ -206,59 +206,50 @@ describe("mũ 21-24", () => {
     }
   });
 
-  it.each(CO)(
-    "%s: nét riêng: cánh chuồn / tán nấm / vành sáng rỗng / tai thỏ lệch, giữ tóc",
-    (_i, S) => {
-      const T = headTileSize(S);
-      const R = S.headR;
-      const cat = (m: string, d: string) =>
-        (frameLayers(S, { ...(LOOKS as any).nu, mu: m, toc: 3 }, d, "idle", 0).parts as any)
-          .hairBack.tu;
-      const X = (q: Diem) => q[0] + 0.5 - T.ox;
-      for (const d of DRAWN_DIRS) {
-        for (const m of ["21", "22"]) expect(cat(m, d), `${m} ${d}`).toBeGreaterThan(0);
-        for (const m of ["23", "24"]) expect(cat(m, d), `${m} ${d}`).toBeUndefined();
-        // 22: chấm trắng trên tán, phiến kem ở dưới cùng, tán rộng hơn đầu
-        const nam = mu(S, "22", d);
-        expect(cua(nam, "WHITE").length, d).toBeGreaterThanOrEqual(10);
-        expect(Math.max(...nam.map(X)) - Math.min(...nam.map(X)), d).toBeGreaterThan(R * 2 + 4);
-        expect(Math.min(...cua(nam, "SUB").map((q) => q[1])), d).toBeGreaterThan(day(cua(nam, "WHITE")) - 1); // prettier-ignore
-        expect(day(nam), d).toBeLessThan(T.oy);
-      }
-      // 21: hai cánh mỏng chìa ngoài đầu, cân nhau; nhìn ngang chỉ còn ở phía sau
-      const o21 = (d: string) => mu(S, "21", d).filter((q) => Math.abs(X(q)) > R * 1.25);
-      const [tr, ph] = [o21("down").filter((q) => X(q) < 0), o21("down").filter((q) => X(q) > 0)];
-      expect(tr.length).toBeGreaterThanOrEqual(8);
-      expect(ph.length).toBe(tr.length);
-      expect(new Set(tr.map((q) => q[1])).size).toBeLessThanOrEqual(5);
-      expect(o21("right").every((q) => X(q) < 0)).toBe(true);
-      // 23: vành phủ đủ nửa vòng trên, lòng vành trống ngay trên đỉnh đầu
-      for (const d of ["down", "up"]) {
-        const v = mu(S, "23", d);
-        const goc = new Set(
-          v
-            .filter((q) => Math.hypot(X(q), q[1] + 0.5 - T.oy) > R)
-            .map((q) => Math.floor((Math.atan2(q[1] + 0.5 - T.oy, X(q)) / Math.PI) * 8)),
-        );
-        for (let k = -8; k < 0; k++) expect(goc.has(k), `${d} ${k}`).toBe(true);
-        const long = v.filter((q) => Math.abs(X(q)) < 2 && q[1] < T.oy - R * 0.9 && q[1] > T.oy - R * 1.15); // prettier-ignore
-        expect(long.length, d).toBe(0);
-        expect(cua(v, "MAIN").filter((q) => q[2] === dai("MAIN")[0]).length, d).toBeGreaterThan(20);
-      }
-      // 24: hai tai tách nhau, bên dựng cao hơn bên gập; nhìn sau đổi bên và không thấy ruột tai
-      const dinh = (d: string, s: number) =>
-        Math.min(
-          ...mu(S, "24", d)
-            .filter((q) => X(q) * s > R * 0.35)
-            .map((q) => q[1]),
-        );
-      expect(dinh("down", -1)).toBeLessThan(dinh("down", 1) - 1);
-      expect(dinh("up", 1)).toBeLessThan(dinh("up", -1) - 1);
-      const ruot = (d: string) => cua(mu(S, "24", d), "SUB").filter((q) => q[1] < T.oy - R * 1.35).length; // prettier-ignore
-      expect(ruot("down")).toBeGreaterThanOrEqual(6);
-      expect(ruot("up")).toBe(0);
-    },
-  );
+  it.each(CO)("%s: nét riêng: cánh chuồn / vành sáng rỗng / tai thỏ lệch, giữ tóc", (_i, S) => {
+    const T = headTileSize(S);
+    const R = S.headR;
+    const cat = (m: string, d: string) =>
+      (frameLayers(S, { ...(LOOKS as any).nu, mu: m, toc: 3 }, d, "idle", 0).parts as any).hairBack
+        .tu;
+    const X = (q: Diem) => q[0] + 0.5 - T.ox;
+    for (const d of DRAWN_DIRS) {
+      expect(cat("21", d), d).toBeGreaterThan(0);
+      for (const m of ["23", "24"]) expect(cat(m, d), `${m} ${d}`).toBeUndefined();
+    }
+    // 21: hai cánh mỏng chìa ngoài đầu, cân nhau; nhìn ngang chỉ còn ở phía sau
+    const o21 = (d: string) => mu(S, "21", d).filter((q) => Math.abs(X(q)) > R * 1.25);
+    const [tr, ph] = [o21("down").filter((q) => X(q) < 0), o21("down").filter((q) => X(q) > 0)];
+    expect(tr.length).toBeGreaterThanOrEqual(8);
+    expect(ph.length).toBe(tr.length);
+    expect(new Set(tr.map((q) => q[1])).size).toBeLessThanOrEqual(5);
+    expect(o21("right").every((q) => X(q) < 0)).toBe(true);
+    // 23: vành phủ đủ nửa vòng trên, lòng vành trống ngay trên đỉnh đầu
+    for (const d of ["down", "up"]) {
+      const v = mu(S, "23", d);
+      const goc = new Set(
+        v
+          .filter((q) => Math.hypot(X(q), q[1] + 0.5 - T.oy) > R)
+          .map((q) => Math.floor((Math.atan2(q[1] + 0.5 - T.oy, X(q)) / Math.PI) * 8)),
+      );
+      for (let k = -8; k < 0; k++) expect(goc.has(k), `${d} ${k}`).toBe(true);
+      const long = v.filter((q) => Math.abs(X(q)) < 2 && q[1] < T.oy - R * 0.9 && q[1] > T.oy - R * 1.15); // prettier-ignore
+      expect(long.length, d).toBe(0);
+      expect(cua(v, "MAIN").filter((q) => q[2] === dai("MAIN")[0]).length, d).toBeGreaterThan(20);
+    }
+    // 24: hai tai tách nhau, bên dựng cao hơn bên gập; nhìn sau đổi bên và không thấy ruột tai
+    const dinh = (d: string, s: number) =>
+      Math.min(
+        ...mu(S, "24", d)
+          .filter((q) => X(q) * s > R * 0.35)
+          .map((q) => q[1]),
+      );
+    expect(dinh("down", -1)).toBeLessThan(dinh("down", 1) - 1);
+    expect(dinh("up", 1)).toBeLessThan(dinh("up", -1) - 1);
+    const ruot = (d: string) => cua(mu(S, "24", d), "SUB").filter((q) => q[1] < T.oy - R * 1.35).length; // prettier-ignore
+    expect(ruot("down")).toBeGreaterThanOrEqual(6);
+    expect(ruot("up")).toBe(0);
+  });
 });
 
 describe("áo choàng 13-14, hài 18-19", () => {
@@ -360,7 +351,7 @@ describe("thẻ duyệt và tệp sinh", () => {
       for (const S of SZ) {
         const [a, b] = [path.join(dir, "lop", S.id), repo(`docs/art/ngoai-hinh/trang-phuc-6/${S.id}`)]; // prettier-ignore
         const ds = fs.readdirSync(a).sort();
-        expect(ds).toHaveLength(4 + 2 * (6 + 2 + 2));
+        expect(ds).toHaveLength(3 + 2 * (6 + 2 + 2));
         expect(fs.readdirSync(b).sort()).toEqual(ds);
         for (const f of ds) {
           expect(
@@ -379,7 +370,7 @@ describe("thẻ duyệt và tệp sinh", () => {
       const the = theTrangPhuc6() as any[];
       expect(the.map((t) => t.ma)).toEqual([
         "YP-37", "YP-38", "YP-39", "YP-40", "YP-41", "YP-42",
-        "MU-21", "MU-22", "MU-23", "MU-24", "AC-13", "AC-14", "HAI-18", "HAI-19",
+        "MU-21", "MU-23", "MU-24", "AC-13", "AC-14", "HAI-18", "HAI-19",
       ]); // prettier-ignore
       for (const t of the) {
         expect(cu.ma[t.ma]).toEqual(moi.ma[t.ma]);

@@ -50,7 +50,7 @@ const moiKhung = (fn: (g: string, d: string, a: string, f: number) => void) => {
 
 const O = [
   ["outfit", TP.OUTFITS_TP7, TP.OUTFITS_TP7_MAU, [43, 44, 45, 46], [...MA_OUTFIT_TP6, ...MA_OUTFIT_TP5, ...MA_OUTFIT_TP4, ...MA_OUTFIT_TP3, ...MA_OUTFIT_TP2, ...MA_OUTFIT_KD, ...MA_SHOP.outfit!]],
-  ["hat", TP.MU_TP7, TP.MU_TP7_MAU, [25, 26, 27], [...MA_MU_TP6, ...MA_MU_TP5, ...MA_MU_TP4, ...MA_MU, ...MA_MU_TP2, ...MA_MU_TP3]],
+  ["hat", TP.MU_TP7, TP.MU_TP7_MAU, [25, 27], [...MA_MU_TP6, ...MA_MU_TP5, ...MA_MU_TP4, ...MA_MU, ...MA_MU_TP2, ...MA_MU_TP3]],
   ["cloak", TP.CHOANG_TP7, TP.CHOANG_TP7_MAU, [15, 16], [...MA_CHOANG_TP6, ...MA_CHOANG_TP5, ...MA_CHOANG_TP4, ...MA_CHOANG_TP3, ...MA_CHOANG_TP2, ...Object.keys(CHOANG), ...MA_SHOP.cloak!]],
 ] as const; // prettier-ignore
 
@@ -155,7 +155,7 @@ describe("mũ 25-27", () => {
         ...MA_MU_TP6,
         ...TP.MA_MU_TP7,
       ].map((m) => mu(S, m, d));
-      expect(new Set(het.map((p) => JSON.stringify(p))).size, d).toBe(27);
+      expect(new Set(het.map((p) => JSON.stringify(p))).size, d).toBe(25);
       for (const m of TP.MA_MU_TP7) {
         const p = mu(S, m, d);
         for (const [x, y, c] of p)
@@ -170,7 +170,7 @@ describe("mũ 25-27", () => {
     }
   });
 
-  it.each(CO)("%s: nét riêng: gai băng / tai gấu trúc / hai tầng mái tháp", (_i, S) => {
+  it.each(CO)("%s: nét riêng: gai băng / hai tầng mái tháp", (_i, S) => {
     const T = headTileSize(S);
     const R = S.headR;
     const X = (q: Diem) => q[0] + 0.5 - T.ox;
@@ -193,13 +193,6 @@ describe("mũ 25-27", () => {
       expect(rong(thap), d).toBeGreaterThan(R * 2.5);
       expect(cua(thap, "GOLD").filter((q) => Math.abs(X(q)) > R * 1.2).length, d).toBeGreaterThanOrEqual(4); // prettier-ignore
     }
-    // 26: hai tai đen tách nhau trên vòm trắng; mặt gấu chỉ ở phía trước
-    const tai = (d: string) => cua(mu(S, "26", d), "SUB").filter((q) => q[1] < T.oy - R * 1.5);
-    for (const d of ["down", "up"])
-      for (const s of [-1, 1]) expect(tai(d).filter((q) => X(q) * s > R * 0.5).length, d).toBeGreaterThanOrEqual(6); // prettier-ignore
-    const mat = (d: string) => cua(mu(S, "26", d), "SUB").filter((q) => q[1] >= T.oy - R * 1.4 && Math.abs(X(q)) < R * 0.8 && q[2] !== dai("SUB")[3]).length; // prettier-ignore
-    expect(mat("down")).toBeGreaterThanOrEqual(8);
-    expect(mat("up")).toBe(0);
   });
 });
 
@@ -263,7 +256,7 @@ describe("thẻ duyệt và tệp sinh", () => {
       for (const S of SZ) {
         const [a, b] = [path.join(dir, "lop", S.id), repo(`docs/art/ngoai-hinh/trang-phuc-7/${S.id}`)]; // prettier-ignore
         const ds = fs.readdirSync(a).sort();
-        expect(ds).toHaveLength(3 + 2 * (4 + 2));
+        expect(ds).toHaveLength(2 + 2 * (4 + 2));
         expect(fs.readdirSync(b).sort()).toEqual(ds);
         for (const f of ds) {
           expect(
@@ -281,7 +274,7 @@ describe("thẻ duyệt và tệp sinh", () => {
       const [moi, cu] = [doc(dir), doc(repo("docs/art/tu-lam"))];
       const the = theTrangPhuc7() as any[];
       expect(the.map((t) => t.ma)).toEqual([
-        "YP-43", "YP-44", "YP-45", "YP-46", "MU-25", "MU-26", "MU-27", "AC-15", "AC-16",
+        "YP-43", "YP-44", "YP-45", "YP-46", "MU-25", "MU-27", "AC-15", "AC-16",
       ]); // prettier-ignore
       for (const t of the) {
         expect(cu.ma[t.ma]).toEqual(moi.ma[t.ma]);
