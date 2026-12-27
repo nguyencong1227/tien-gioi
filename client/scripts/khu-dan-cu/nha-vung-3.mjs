@@ -7,7 +7,7 @@ import { bangNhu, chon, cuaVao, den, DEN, mai, O, van } from "./nha-vung.mjs";
 
 const GO = [0x2e211e, 0x50392e, 0x755642, 0x9c775a, 0xc9a37e];
 /** Bậc thềm đá trước cửa. */
-const them = (t, cx, y, r, n, R = DA) => {
+export const them = (t, cx, y, r, n, R = DA) => {
   for (let i = 0; i < n; i++)
     hop(
       t,
@@ -19,7 +19,7 @@ const them = (t, cx, y, r, n, R = DA) => {
     );
 };
 /** Cửa tròn (nguyệt môn) sáng đèn. */
-function cuaTron(t, cx, cy, r, R, day) {
+export function cuaTron(t, cx, cy, r, R, day) {
   for (let y = Math.floor(cy - r - 3); y <= day; y++)
     for (let x = Math.floor(cx - r - 3); x <= cx + r + 3; x++) {
       const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy);
