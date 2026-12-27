@@ -46,7 +46,6 @@ async function main() {
   const { defineRooms } = await import("../src/rooms/WorldRoom.js");
   const { savePlayer, hashSecret } = await import("../src/store.js");
   const { syncPublicPos } = await import("../src/systems/movement.js");
-  const { applyMonsterStatus } = await import("../src/systems/status.js");
 
   const app = express();
   app.get("/health", (_req, res) => res.json({ ok: true }));
@@ -140,7 +139,9 @@ async function main() {
       m.x = world.map.worldW - 150;
       m.y = world.map.worldH - 150;
     });
-    applyMonsterStatus(world, monId, { status: "stun", ms: 120_000, ratio: 0, chance: 1 }, 0, "");
+    // Giữ quái đứng yên suốt kịch bản bằng tốc độ 0. KHÔNG dùng choáng: luật kẹp thời gian choáng ở `maxMs`, quái tỉnh lại rồi đi tiếp giữa lúc đo.
+    const mc = world.mctrl.get(monId)!;
+    mc.def = { ...mc.def, speed: 0 };
     mon.hp = 1_000_000;
     me.x = home.x - 200;
     me.y = home.y;
@@ -225,6 +226,12 @@ async function main() {
     // Quái chọn ngẫu nhiên có thể đứng sau cây: cảnh nâng độ sâu theo bề rộng thân đang co giãn, số đo nhảy vài px. Ở đây giữ đúng hàng y;
     // phần nâng độ sâu có `ct-layer.test.ts` canh.
     await ev(`window.__scene.monsterDepth = (e) => e.root.y; 1`);
+    // Quái vừa bị choáng nhưng hình trên cảnh còn trượt nốt tới chỗ máy chủ (tới hơn chục px, máy chậm thì lâu hơn): chờ hình đứng yên rồi mới đọc vị trí để so
+    await T.waitFor(
+      `(() => { const r = window.__scene.monsters.get(${ID}).root; return Math.hypot(r.x - ${mon.x}, r.y - ${mon.y}) < 0.3; })()`,
+      "hình trùm đứng yên ở chỗ máy chủ",
+      20000,
+    );
     // ---------------- Ca 1: nón ----------------
     out("\n--- Ca 1: nón (mang / quat_duoi): đúng giờ, đúng chỗ, xoay theo hướng ---");
     await asBoss("mang");
