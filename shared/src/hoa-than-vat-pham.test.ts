@@ -12,11 +12,13 @@ import {
   LANG_HOANG_ID,
   NPC_BY_ID,
   NPCS,
+  PLAYER_RADIUS,
   RECIPES,
   getMap,
   sellPrice,
   statsFor,
 } from "./index";
+import { adoptTiledMapFiles } from "./map-files";
 
 const NGUON_DOC = readFileSync(
   resolve(dirname(fileURLToPath(import.meta.url)), "../../docs/NGUON_NOI_DUNG.md"),
@@ -121,8 +123,10 @@ describe("Hóa Thần Lang Hoang: nguyên liệu và bộ V (D1 #1466 lát A2)",
     const n = NPC_BY_ID.tho_ren_tuyet_dao;
     expect(n).toBeDefined();
     expect(n.mapId).toBe(LANG_HOANG_ID);
+    adoptTiledMapFiles(); // vùng trấn thật nằm ở tệp Tiled
     const map = getMap(LANG_HOANG_ID)!;
     expect(map.inTown(n.x, n.y)).toBe(true);
+    expect(map.circleBlocked(n.x, n.y, PLAYER_RADIUS)).toBe(false);
     expect(NPCS.filter((x) => x.mapId === LANG_HOANG_ID).map((x) => x.id)).toContain(
       "tho_ren_tuyet_dao",
     );

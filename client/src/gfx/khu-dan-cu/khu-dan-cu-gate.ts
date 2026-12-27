@@ -1,7 +1,7 @@
 /** Cổng của khu dân cư (mục 114, #3175): phần DUY NHẤT nằm trong gói cảnh; lớp vẽ là chunk nạp lười. */
 
 /** Bản đồ đã có tờ hình khu dân cư. */
-export const KHU_DAN_CU_MAPS: readonly string[] = ["lac_ha", "uy_van"];
+export const KHU_DAN_CU_MAPS: readonly string[] = ["lac_ha", "uy_van", "lang_hoang"];
 /** Bản đồ người dùng ĐÃ DUYỆT: vẽ cho mọi người chơi. Chỉ thêm cùng lúc với va chạm và ô nền mới của nó. */
 export const KHU_DAN_CU_APPROVED: readonly string[] = ["lac_ha", "uy_van"];
 
@@ -13,7 +13,11 @@ export function khuDanCuWanted(search: string, mapId: string): boolean {
 }
 
 /** Tờ kỳ cảnh / đồ trấn cũ mà khu dân cư của bản đồ đã gồm: hiện khu thì không vẽ tờ này nữa. */
-const TO_CU: Readonly<Record<string, string>> = { lac_ha: "lac_ha", "uy_van-tran": "uy_van" };
+const TO_CU: Readonly<Record<string, string>> = {
+  lac_ha: "lac_ha",
+  "uy_van-tran": "uy_van",
+  "lang_hoang-tran": "lang_hoang",
+};
 
 /** Tờ kỳ cảnh `to` có bị khu dân cư đang hiện thay chỗ không. */
 export function khuDanCuThayTo(search: string, to: string): boolean {
