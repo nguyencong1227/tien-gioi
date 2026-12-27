@@ -424,7 +424,8 @@ describe("công tắc", () => {
     for (const id of MAPS) {
       expect(kyCanhWanted("", id, "mid"), id).toBe(KY_CANH_APPROVED.includes(id));
       expect(kyCanhWanted("?kycanh=0", id, "high"), id).toBe(false);
-      expect(kyCanhWanted("?kycanh=1", id, "high"), id).toBe(true);
+      // khu dân cư đang hiện thì thay chỗ tờ đồ trấn cũ (`khu-dan-cu-layer.test.ts` canh), nên tắt nó để xét riêng công tắc này
+      expect(kyCanhWanted("?kycanh=1&khudancu=0", id, "high"), id).toBe(true);
       expect(kyCanhWanted("?kycanh=1", id, "low"), id).toBe(false);
     }
     for (const id of ["han_mai_lu", "constructor", ""])
