@@ -154,6 +154,9 @@ export const CHEO_MU = {
   124: { nho: (x, y, r, { sau }) => (sau ? -0.16 : 0.16) },
   125: { nho: (x, y, r, { u, sau }) => (Math.abs(u) > 0.9 ? "giu" : sau ? -0.16 : 0.16) },
   126: { nho: (x, y, r, { sau }) => (sau ? -0.16 : 0.16) },
+  127: { nho: (x, y, r, { sau }) => (sau ? -0.16 : 0.16) },
+  128: { nho: (x, y, r, { sau }) => (sau ? -0.16 : 0.16) },
+  129: { nho: (x, y, r, { sau }) => (sau ? -0.16 : 0.16) },
 };
 
 /** Lớp ghi riêng từng bộ phận, để phần bị che vẫn còn nguyên khi dời. */
