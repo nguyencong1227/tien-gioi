@@ -14,7 +14,7 @@
 | Nơi | Vùng | Ý tưởng |
 | --- | --- | --- |
 | Lạc Hà Trấn | 39 x 29 ô, khuyết góc tây bắc vì là núi đá | Suối chảy qua trấn xuống hồ, cầu đá và cầu gỗ, phố chợ ba sạp, quảng trường có đài thử linh căn, dược đường và vườn thuốc ở bờ đông |
-| Tuyết Đao Quan (phác, game chưa dùng) | 37 x 32 ô kể cả sân trước cổng nam | Ải quan tường đá tựa vách đá phía tây: soái phủ, sân ải, doanh trại, hai vọng lâu, võ trường; giữ ao băng và khối đá có tượng sói (KC-06); góc đông để dành cho lều lính |
+| Tuyết Đao Quan (phác, game chưa dùng) | 37 x 32 ô kể cả sân trước cổng nam | Ải quan tường đá tựa vách đá phía tây: soái phủ hai tầng mái, sân ải, lều lính, hai vọng lâu, võ trường; cổng bắc có lầu, cổng nam để thấp vì lầu cao che điểm hồi sinh; giữ ao băng và khối đá có tượng sói (KC-06) |
 | Uy Vân Kinh | 41 x 31 ô kể cả sân trước cổng | Tường đỏ bốn mặt, cổng thành có lầu, đại lộ 6 ô lên Trấn thủ điện, trận hộ thành khắc trên quảng trường, lầu đấu giá ba tầng, thuỷ tạ |
 
 ## 2. Việc cần làm trong `shared/` (A)

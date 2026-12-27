@@ -333,11 +333,15 @@ export const UY_VAN: BoCuc = {
   },
 };
 
-/** Doanh trại đá `rong` x 3 ô, chân ở hàng `yChan`. */
-const trai = (ten: string, x: number, yChan: number, rong: number, p = {}): Cong => ({
-  ...nha(ten, x, yChan, rong, p),
-  v: "nha_vung",
-});
+/** Nhà của vùng `rong` x 3 ô, chân ở hàng `yChan`: nhà đá, lều lính (3 hoặc 4 ô) hay soái phủ. */
+const trai = (
+  ten: string,
+  x: number,
+  yChan: number,
+  rong: number,
+  p = {},
+  v: "nha_vung" | "leu" | "phu" = "nha_vung",
+): Cong => ({ ...nha(ten, x, yChan, rong, p), v });
 
 /** Tuyết Đao Quan: ải quan tựa vách đá phía tây, giữ nguyên ao băng và khối đá có tượng sói (kỳ cảnh KC-06). */
 export const LANG_HOANG: BoCuc = {
@@ -391,7 +395,8 @@ export const LANG_HOANG: BoCuc = {
     [80, 94, 1, 3],
   ],
   nha: [
-    vat("Bắc quan", "cong", [61, 72, 7, 1], { rong: 5 }, [
+    // lầu chỉ ở cổng bắc: cổng nam mà cao thì che điểm hồi sinh giữa sân ải
+    vat("Bắc quan", "cong", [61, 72, 7, 1], { rong: 5, lau: true }, [
       [61, 72, 1, 1],
       [67, 72, 1, 1],
     ]),
@@ -412,14 +417,17 @@ export const LANG_HOANG: BoCuc = {
     trai("Vọng lâu tây", 45, 76, 3, { tang: 2, hat: 2 }),
     trai("Vọng lâu đông", 77, 76, 3, { tang: 2, hat: 5 }),
     // trại lính phía bắc
-    trai("Doanh trại", 50, 76, 4, { hat: 3 }),
-    trai("Doanh trại", 56, 76, 4, { hat: 6 }),
+    trai("Lều lính", 50, 76, 4, { hat: 3, mau: "lam" }, "leu"),
+    trai("Lều lính", 56, 76, 4, { hat: 6, mo: false }, "leu"),
     trai("Kho lương", 69, 76, 5, { hat: 8 }),
     { ten: "Võ trường", v: "san_dai", o: [45, 81, 8, 6], p: { n: 8, m: 6 }, dat: true },
+    // trại nhỏ ở góc đông
+    trai("Lều lính", 73, 84, 3, { hat: 1, mau: "xam" }, "leu"),
+    trai("Lều lính", 77, 84, 3, { hat: 2 }, "leu"),
     trai("Nhà quân y", 46, 91, 4, { hat: 7 }),
     // quanh sân ải
     trai("Quán trọ Gió Bấc", 52, 94, 5, { hat: 4 }),
-    trai("Soái phủ", 72, 93, 7, { hat: 1 }),
+    trai("Soái phủ", 72, 93, 7, {}, "phu"),
     trai("Lò rèn", 74, 100, 5, { hat: 9 }),
   ],
   do: [
@@ -442,10 +450,7 @@ export const LANG_HOANG: BoCuc = {
     ["*", 52, 80],
     ["*", 51, 88],
     ["*", 66, 82],
-    ["*", 74, 82],
-    ["*", 78, 84],
-    ["*", 75, 86],
-    ["*", 78, 88],
+    ["*", 79, 88],
     ["*", 58, 91],
   ],
   npc: {

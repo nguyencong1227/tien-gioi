@@ -30,7 +30,7 @@ export function phoiCanh(bc: BoCuc, veNen = true) {
   const xs = bc.vung.flatMap(([x, , a]) => [x, x + a]);
   const ys = bc.vung.flatMap(([, y, , b]) => [y, y + b]);
   const X0 = Math.min(...xs) - LE;
-  const Y0 = Math.min(...ys) - LE;
+  const Y0 = Math.max(0, Math.min(...ys) - LE - 4); // thêm chỗ cho lầu trên cổng bắc
   const X1 = Math.max(...xs) + LE;
   const Y1 = Math.min(h, Math.max(...ys) + LE);
   const W = (X1 - X0) * TILE;

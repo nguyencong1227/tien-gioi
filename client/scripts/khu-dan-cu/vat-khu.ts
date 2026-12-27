@@ -12,6 +12,7 @@ import { VAT_TRAN } from "../ky-canh/tran-co-ky-canh.mjs";
 import type { BoCuc } from "./bo-cuc";
 import { congPhuong } from "./cong-phuong.mjs";
 import { sanDai } from "./loi-di-vung.mjs";
+import { congAi, leuLinh, soaiPhu } from "./nha-ai.mjs";
 import { nhaAi } from "./nha-vung-2.mjs";
 import * as N from "./nha.mjs";
 import { congVung, raoDoc, raoNgang } from "./ranh-vung.mjs";
@@ -46,7 +47,9 @@ const veVung = (map: string): typeof ve => ({
   nha_vung: (_, p) => NHA_VUNG[map]!(p),
   tuong_ngang: (_, p) => raoNgang(map, p.n),
   tuong_doc: (_, p) => raoDoc(map, p.n),
-  cong: (_, p) => congVung(map, p.rong),
+  cong: (_, p) => (p.lau ? congAi(p) : congVung(map, p.rong)),
+  leu: (_, p) => leuLinh(p),
+  phu: (_, p) => soaiPhu(p),
   san_dai: (_, p) => sanDai(map, p.n, p.m),
 });
 
