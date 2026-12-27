@@ -332,7 +332,133 @@ export const UY_VAN: BoCuc = {
     tho_ren_uy_van: [48, 95],
   },
 };
-export const BO_CUC = [LAC_HA, UY_VAN] as const;
+
+/** Doanh trại đá `rong` x 3 ô, chân ở hàng `yChan`. */
+const trai = (ten: string, x: number, yChan: number, rong: number, p = {}): Cong => ({
+  ...nha(ten, x, yChan, rong, p),
+  v: "nha_vung",
+});
+
+/** Tuyết Đao Quan: ải quan tựa vách đá phía tây, giữ nguyên ao băng và khối đá có tượng sói (kỳ cảnh KC-06). */
+export const LANG_HOANG: BoCuc = {
+  map: "lang_hoang",
+  kieu: "lang_hoang",
+  vung: [
+    [44, 72, 37, 22],
+    [48, 94, 33, 4],
+    [57, 98, 24, 6],
+    [61, 104, 7, 3], // sân trước cổng nam, nối ra cổng dịch chuyển
+  ],
+  nen: [
+    // dọn cây trong ải, chừa ao (cột 53-59) và khối đá tượng sói (cột 67-72)
+    [T.Grass, [44, 72, 37, 7]],
+    [T.Grass, [44, 79, 9, 15]],
+    [T.Grass, [60, 79, 8, 10]],
+    [T.Grass, [65, 79, 16, 3]],
+    [T.Grass, [73, 82, 8, 12]],
+    [T.Grass, [53, 89, 14, 5]],
+    [T.Grass, [67, 92, 6, 2]],
+    [T.Grass, [70, 89, 3, 3]],
+    [T.Grass, [48, 94, 33, 4]],
+    [T.Grass, [57, 98, 24, 6]],
+    [T.Grass, [60, 104, 9, 3]],
+    // đường nối ra ngoài: bắc, tây, đông
+    [T.Dirt, [62, 69, 8, 3]],
+    [T.Dirt, [38, 97, 10, 3]],
+    [T.Dirt, [44, 95, 4, 5]],
+    [T.Dirt, [81, 94, 5, 3]],
+    // đại lộ, phố ngang, sân ải
+    [T.Stone, [62, 72, 5, 35]],
+    [T.Stone, [48, 95, 15, 3]],
+    [T.Stone, [66, 94, 15, 3]],
+    [T.Stone, [58, 93, 14, 10]],
+    // lối trong trại
+    [T.Dirt, [45, 77, 35, 3]],
+    [T.Dirt, [51, 80, 1, 1]],
+    [T.Dirt, [72, 100, 8, 2]],
+  ],
+  duong: [
+    [62, 72, 5, 35],
+    [48, 95, 15, 3],
+    [66, 94, 15, 3],
+    [58, 95, 14, 6],
+    [45, 77, 35, 3],
+  ],
+  cua: [
+    [62, 72, 5, 1],
+    [61, 104, 7, 3],
+    [48, 95, 1, 3],
+    [80, 94, 1, 3],
+  ],
+  nha: [
+    vat("Bắc quan", "cong", [61, 72, 7, 1], { rong: 5 }, [
+      [61, 72, 1, 1],
+      [67, 72, 1, 1],
+    ]),
+    vat("Nam quan", "cong", [61, 103, 7, 1], { rong: 5 }, [
+      [61, 103, 1, 1],
+      [67, 103, 1, 1],
+    ]),
+    tuong(44, 72, 17),
+    tuong(68, 72, 13),
+    tuong(57, 103, 4),
+    tuong(68, 103, 13),
+    tuong(44, 93, 4),
+    tuongDoc(44, 73, 20),
+    tuongDoc(80, 73, 21),
+    tuongDoc(80, 97, 6),
+    tuongDoc(57, 102, 1),
+    tuongDoc(48, 93, 2),
+    trai("Vọng lâu tây", 45, 76, 3, { tang: 2, hat: 2 }),
+    trai("Vọng lâu đông", 77, 76, 3, { tang: 2, hat: 5 }),
+    // trại lính phía bắc
+    trai("Doanh trại", 50, 76, 4, { hat: 3 }),
+    trai("Doanh trại", 56, 76, 4, { hat: 6 }),
+    trai("Kho lương", 69, 76, 5, { hat: 8 }),
+    { ten: "Võ trường", v: "san_dai", o: [45, 81, 8, 6], p: { n: 8, m: 6 }, dat: true },
+    trai("Nhà quân y", 46, 91, 4, { hat: 7 }),
+    // quanh sân ải
+    trai("Quán trọ Gió Bấc", 52, 94, 5, { hat: 4 }),
+    trai("Soái phủ", 72, 93, 7, { hat: 1 }),
+    trai("Lò rèn", 74, 100, 5, { hat: 9 }),
+  ],
+  do: [
+    ["den_long", 61.4, 92.8],
+    ["den_long", 67.6, 92.8, true],
+    ["ban_co", 69.9, 94.8],
+    ["bia_ban", 46.6, 82.6],
+    ["bia_ban", 49, 82.6],
+    ["bia_ban", 51.4, 82.6],
+    ["hoa_dan", 49.6, 94.7],
+    ["hoa_dan", 79.2, 97.7],
+    ["sap_da", 59.6, 99.6],
+    ["lo_ren", 72.8, 100],
+    ["co_phuon", 60.6, 94.2],
+    ["co_phuon", 71.6, 93.4, true],
+  ],
+  cay: [
+    ["*", 60, 82],
+    ["*", 60, 90],
+    ["*", 52, 80],
+    ["*", 51, 88],
+    ["*", 66, 82],
+    ["*", 74, 82],
+    ["*", 78, 84],
+    ["*", 75, 86],
+    ["*", 78, 88],
+    ["*", 58, 91],
+  ],
+  npc: {
+    quan_uy_tuyet_dao: [75.5, 94.2],
+    do_thap_tam_nuong: [54.5, 94.8],
+    lai_buon_tuyet_dao: [59.8, 100.4],
+    tho_ren_tuyet_dao: [74.6, 100.6],
+    doan_moc_thu: [69.4, 96.3],
+    lac_thanh_son: [69.6, 99.4],
+    an_gia_suong_canh: [59.5, 85.6],
+  },
+};
+export const BO_CUC = [LAC_HA, UY_VAN, LANG_HOANG] as const;
 
 export const trong = ([x, y, w, h]: Hop, a: number, b: number) =>
   a >= x && a < x + w && b >= y && b < y + h;
