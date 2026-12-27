@@ -50,6 +50,9 @@ export const BREAK_WAIT_MS = 1200;
 export const newBreakAnim = (now: number): BreakAnim => ({ waitUntil: now + BREAK_WAIT_MS });
 export const breakAnimActive = (b: BreakAnim | undefined, now: number): boolean =>
   b !== undefined && now < (b.until ?? b.waitUntil);
+/** Quá hạn từ lâu: người đó ở ngoài màn hình (không được cập nhật) suốt lượt, hiện lại thì đừng phát hiệu ứng muộn. */
+export const breakFxStale = (b: BreakAnim, now: number): boolean =>
+  now > (b.until ?? b.waitUntil) + 1000;
 /** Gọi khi cảnh vừa phát hàng `dot_pha`: lần đầu thì bắt đầu tính đủ một lượt, các lần sau không đổi. */
 export function markBreakShown(b: BreakAnim, now: number): void {
   if (b.until !== undefined) return;

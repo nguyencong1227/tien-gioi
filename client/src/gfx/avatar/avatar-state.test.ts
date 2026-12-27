@@ -15,6 +15,7 @@ import {
   BREAK_FX_AT_MS,
   breakAnimActive,
   breakFxDue,
+  breakFxStale,
   markBreakShown,
   newBreakAnim,
   avatarStep,
@@ -263,5 +264,17 @@ describe("đột phá (`dot_pha`)", () => {
     expect(breakFxDue(b, 1500 + BREAK_FX_AT_MS)).toBe(true);
     b.fx = undefined; // đã phát
     expect(breakFxDue(b, 1500 + BREAK_FX_AT_MS)).toBe(false);
+  });
+});
+
+describe("hiệu ứng đột phá của người ở ngoài màn hình", () => {
+  it("vừa quá hạn thì còn phát, trễ hơn một giây thì bỏ; tính theo mốc hết lượt khi động tác đã lên hình", () => {
+    const b = newBreakAnim(1000);
+    expect(breakFxStale(b, b.waitUntil + 1000)).toBe(false);
+    expect(breakFxStale(b, b.waitUntil + 1001)).toBe(true);
+    markBreakShown(b, 1500);
+    expect(b.until!).toBeGreaterThan(b.waitUntil);
+    expect(breakFxStale(b, b.waitUntil + 1001)).toBe(false);
+    expect(breakFxStale(b, b.until! + 1001)).toBe(true);
   });
 });

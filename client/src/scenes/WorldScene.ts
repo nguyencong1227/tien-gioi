@@ -331,6 +331,7 @@ import {
   avatarWantedState,
   breakAnimActive,
   breakFxDue,
+  breakFxStale,
   markBreakShown,
   newBreakAnim,
   type BreakAnim,
@@ -6663,11 +6664,17 @@ export class WorldScene extends Phaser.Scene {
   private stepTransientFx(now: number) {
     // 0. Báo trước đòn + đạn của quái: vẽ lại theo đồng hồ cảnh (vị trí đạn tính từ lúc bắn, không từ khung)
     this.bossMoments?.update(now);
-    const mine = this.players.get(this.sid)?.root;
-    const busy = !mine || this.playerMoments?.busy(mine) === true; // trả rồi nhận nhiệm vụ kế: phát lần lượt
-    const waiting = this.momentQueue.take(now, busy || this.isReconnecting || ui.isWorldCovered());
-    if (waiting === "portalOut") this.aimTransition();
-    if (waiting) this.playPlayerMoment(waiting, this.sid);
+    // hàng chờ thường trống: khỏi đọc DOM (`isWorldCovered`) mỗi khung
+    if (!this.momentQueue.empty) {
+      const mine = this.players.get(this.sid)?.root;
+      const busy = !mine || this.playerMoments?.busy(mine) === true; // trả rồi nhận nhiệm vụ kế: phát lần lượt
+      const waiting = this.momentQueue.take(
+        now,
+        busy || this.isReconnecting || ui.isWorldCovered(),
+      );
+      if (waiting === "portalOut") this.aimTransition();
+      if (waiting) this.playPlayerMoment(waiting, this.sid);
+    }
     this.playerMoments?.update(now);
     this.melee.update(now);
     this.telegraphs.update(now);
@@ -7191,11 +7198,11 @@ export class WorldScene extends Phaser.Scene {
       e.breakAnim = newBreakAnim(this.time.now);
   }
 
-  /** Thôi động tác đột phá; hiệu ứng đi kèm chưa phát thì phát ngay. */
+  /** Thôi động tác đột phá; hiệu ứng đi kèm chưa phát thì phát ngay (trừ khi đã trễ quá: người đó ở ngoài màn hình suốt lượt). */
   private dropBreakAnim(e: Entity) {
-    const fx = e.breakAnim?.fx;
+    const b = e.breakAnim;
     e.breakAnim = undefined;
-    fx?.();
+    if (b && !breakFxStale(b, this.time.now)) b.fx?.();
   }
 
   private fxLevelUp(x: number, y: number, major: boolean, by: string) {
