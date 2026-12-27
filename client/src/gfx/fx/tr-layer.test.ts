@@ -2,8 +2,21 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { STATUS_BIT } from "@tien-gioi/shared";
 import type { HuTextureIo } from "./hu-textures";
-import { TrLayer, type TrContainerLike, type TrImageLike, type TrSceneLike } from "./tr-layer";
-import { TR_DRAW_ORDER, TR_STORE_CAP_BY_TIER, trScaleFor, type TrTier } from "./tr-store";
+import {
+  TR_HARM_LIFT,
+  TR_OWN_LIFT,
+  TrLayer,
+  type TrContainerLike,
+  type TrImageLike,
+  type TrSceneLike,
+} from "./tr-layer";
+import {
+  TR_DRAW_ORDER,
+  TR_SHEETS,
+  TR_STORE_CAP_BY_TIER,
+  trScaleFor,
+  type TrTier,
+} from "./tr-store";
 import { TrTextures, resetTrLoadSeqForTest } from "./tr-textures";
 
 const ent = (id: string, over: Record<string, unknown> = {}) => ({
@@ -20,7 +33,12 @@ const ent = (id: string, over: Record<string, unknown> = {}) => ({
 });
 const MANIFEST = {
   version: 1,
-  sheets: Object.fromEntries(TR_DRAW_ORDER.map((id) => [id, ent(id)])),
+  sheets: {
+    ...Object.fromEntries(TR_DRAW_ORDER.map((id) => [id, ent(id)])),
+    shield: ent("shield", { neo: [28, 30] }),
+    amp: ent("amp", { frames: 54, neo: [28, 30], pha: { lap: [0, 5] } }),
+    mark: ent("mark", { w: 18, h: 18, frames: 36, neo: [9, 9], pha: { lap: [0, 3] } }),
+  },
 };
 
 class FakeImg implements TrImageLike {
@@ -29,9 +47,18 @@ class FakeImg implements TrImageLike {
   scale = 1;
   trIdx?: number;
   destroyed = false;
-  constructor(key: string, frame: string) {
+  constructor(
+    key: string,
+    frame: string,
+    public x = 0,
+    public y = 0,
+  ) {
     this.texture = { key };
     this.frame = frame;
+  }
+  setPosition(x: number, y: number) {
+    this.x = x;
+    this.y = y;
   }
   setFrame(f: string) {
     this.frame = f;
@@ -66,6 +93,12 @@ class FakeHost {
   add(c: unknown) {
     this.kids.push(c);
   }
+  addAt(c: unknown, i: number) {
+    this.kids.splice(i, 0, c);
+  }
+  getIndex(c: unknown) {
+    return this.kids.indexOf(c);
+  }
 }
 
 function dung(tier: TrTier = "high", reduced = false) {
@@ -90,8 +123,8 @@ function dung(tier: TrTier = "high", reduced = false) {
         containers.push(c);
         return c;
       },
-      image: (_x, _y, key, frame) => {
-        const i = new FakeImg(key, frame);
+      image: (x, y, key, frame) => {
+        const i = new FakeImg(key, frame, x, y);
         imgs.push(i);
         return i;
       },
@@ -237,17 +270,126 @@ describe("TrLayer.sync", () => {
     const t = dung("mid");
     const host = new FakeHost();
     const cap = TR_STORE_CAP_BY_TIER.mid;
-    const ids = TR_DRAW_ORDER.slice(0, cap + 2);
-    const mask = ids.reduce((m, id) => m | STATUS_BIT[id]!, 0);
+    // đủ 7 trạng thái có hại + 7 có lợi của nhân vật mình: nhiều hơn trần của bậc Vừa
+    const ids = TR_DRAW_ORDER.filter((id) => id !== "amp");
+    expect(ids.length).toBeGreaterThan(cap);
+    const own = { ids, sprite: {} };
+    const mask = 127;
     for (let i = 0; i < 5; i++) {
-      t.layer.sync(host, mask, 16);
+      t.layer.sync(host, mask, 16, own);
       await t.tick();
       await t.xong();
     }
-    const ready = t.layer.sync(host, mask, 16);
-    const bits = ids.filter((id) => ready & STATUS_BIT[id]!).length;
-    expect(bits).toBe(cap); // đúng trần: trạng thái thừa giữ chấm
-    expect(t.layer.alive).toBe(cap);
+    const ready = t.layer.sync(host, mask, 16, own);
+    expect(t.layer.alive).toBe(cap); // đúng trần
+    const veHai = ids.filter(
+      (id) => STATUS_BIT[id] && t.imgs.some((i) => i.texture.key.startsWith(`tr-${id}-`)),
+    );
+    expect(ready).toBe(M(...(veHai as (keyof typeof STATUS_BIT)[]))); // trạng thái thừa giữ chấm
+    expect(ready).not.toBe(mask);
     expect(t.tex.stats().evictions).toBe(0); // và không nạp xoay vòng
+  });
+});
+
+describe("nhân vật của mình: hình có lợi (TR-08..15)", () => {
+  beforeEach(() => resetTrLoadSeqForTest());
+  const nap = async (t: ReturnType<typeof dung>, f: () => unknown) => {
+    f();
+    await t.tick();
+    await t.xong();
+    return f();
+  };
+  const key = (c: FakeContainer) => c.children.map((i) => i.texture.key.split("-")[1]);
+
+  it("hình sau lưng vào Container riêng NGAY DƯỚI sprite, có lợi rồi có hại ở Container trên cùng; mặt nạ trả về chỉ gồm trạng thái có hại", async () => {
+    const t = dung();
+    const host = new FakeHost();
+    const [bong, sprite, nhan] = [{}, {}, {}];
+    host.kids = [bong, sprite, nhan];
+    const own = { ids: ["burn", "haste", "shield", "dao_ho"], sprite };
+    expect(await nap(t, () => t.layer.sync(host, M("burn"), 16, own))).toBe(M("burn"));
+    const back = host.kids[1] as FakeContainer;
+    expect(host.kids[2]).toBe(sprite);
+    expect(key(back)).toEqual(["dao_ho", "haste"]);
+    expect(key(host.kids.at(-1) as FakeContainer)).toEqual(["shield", "burn"]);
+    // hết trạng thái: cả hai Container bị huỷ
+    t.layer.sync(host, 0, 16);
+    expect(t.containers.every((c) => c.destroyed)).toBe(true);
+    expect(t.layer.alive).toBe(0);
+  });
+
+  it("đặt theo neo của tờ; hình có hại trên người chơi nâng lên, trên quái thì không", async () => {
+    const t = dung();
+    const me = new FakeHost();
+    const own = { ids: ["burn", "shield"], sprite: {} };
+    await nap(t, () => t.layer.sync(me, M("burn"), 16, own));
+    const y = (id: string) => t.imgs.filter((i) => i.texture.key.startsWith(`tr-${id}-`)).at(-1)!.y;
+    expect(y("shield")).toBe(-8 - TR_OWN_LIFT.shield!); // neo (28, 30) của ô cao 44
+    expect(y("burn")).toBe(-TR_HARM_LIFT);
+    t.layer.sync(new FakeHost(), M("burn"), 34);
+    expect(Math.abs(y("burn"))).toBe(0);
+  });
+
+  it("phù: đúng đoạn khung của hệ, chạy vòng TRONG đoạn; nhiều phù cùng lúc vẫn một lá", async () => {
+    const t = dung();
+    const host = new FakeHost();
+    const ve = (ids: string[]) => t.layer.sync(host, 0, 16, { ids, sprite: {} });
+    await nap(t, () => ve(["amp_hoa", "amp_am"]));
+    const fr = new Set<number>();
+    for (let i = 0; i < 12; i++) {
+      ve(["amp_hoa", "amp_am"]);
+      fr.add(Number(t.imgs[0]!.frame));
+      t.advance(100);
+    }
+    expect([...fr].sort((a, b) => a - b)).toEqual([18, 19, 20, 21, 22, 23]); // hoa = hệ thứ 4
+    expect(t.layer.alive).toBe(1);
+    ve(["amp_am"]);
+    expect(Number(t.imgs[0]!.frame)).toBeGreaterThanOrEqual(48);
+  });
+
+  it("quái (không có `own`) không bao giờ xin tờ có lợi", async () => {
+    const t = dung();
+    await nap(t, () => t.layer.sync(new FakeHost(), 127, 16));
+    expect(t.imgs).toHaveLength(7);
+    for (const id of TR_SHEETS) expect(t.tex.get(id) !== undefined, id).toBe(id in STATUS_BIT);
+  });
+});
+
+describe("dấu hệ của quái (TR-16)", () => {
+  beforeEach(() => resetTrLoadSeqForTest());
+
+  it("chưa nạp: `undefined` (cảnh giữ vòng màu); nạp xong: đúng đoạn của hệ, đổi hệ dùng lại Image; hết dấu thì huỷ", async () => {
+    const t = dung();
+    const host = new FakeHost();
+    expect(t.layer.syncMark(host, 1)).toBeUndefined();
+    await t.tick();
+    await t.xong();
+    const img = t.layer.syncMark(host, 1) as FakeImg;
+    expect(Number(img.frame)).toBeLessThan(4);
+    expect(t.layer.syncMark(host, 9)).toBe(img);
+    expect(Math.floor(Number(img.frame) / 4)).toBe(8);
+    // hình trên thân hết không kéo dấu đi theo
+    t.layer.sync(host, 0, 16);
+    expect(img.destroyed).toBe(false);
+    expect(t.layer.syncMark(host, 0)).toBeUndefined();
+    expect(img.destroyed).toBe(true);
+    expect(t.layer.alive).toBe(0);
+  });
+
+  it("bậc Thấp không vẽ; giảm chuyển động đứng ở khung đầu của hệ; `release` huỷ cả dấu", async () => {
+    const low = dung("low");
+    expect(low.layer.syncMark(new FakeHost(), 3)).toBeUndefined();
+    expect(low.tex.stats().loading + low.tex.stats().queued).toBe(0);
+    const t = dung("high", true);
+    const host = new FakeHost();
+    t.layer.syncMark(host, 3);
+    await t.tick();
+    await t.xong();
+    t.advance(450);
+    const img = t.layer.syncMark(host, 3) as FakeImg;
+    expect(img.frame).toBe("8");
+    t.layer.release(host);
+    expect(img.destroyed).toBe(true);
+    expect(t.layer.alive).toBe(0);
   });
 });

@@ -14,7 +14,9 @@ const body = (start: string, end: string) => {
 
 describe("canh nối mã: dấu hiệu trạng thái TR ở WorldScene.ts", () => {
   it("dựng kho + lớp cùng bậc / giảm chuyển động / đồng hồ của cảnh; kho gỡ texture thì lớp huỷ NGAY Image dùng nó (không vẽ texture đã gỡ); đóng cảnh thì kho được dọn", () => {
-    expect(scene).toContain('import { TrLayer, type TrSceneLike } from "../gfx/fx/tr-layer";');
+    expect(scene).toContain(
+      'import { TrLayer, type TrOwn, type TrSceneLike } from "../gfx/fx/tr-layer";',
+    );
     expect(scene).toContain('import { TrTextures } from "../gfx/fx/tr-textures";');
     const make = body("this.trTex = new TrTextures({", "this.hu = new HuLayer(");
     expect(make).toContain("browserHuIoDeps(this.textures, (key) => this.trLayer?.dropKey(key))");
@@ -39,8 +41,14 @@ describe("canh nối mã: dấu hiệu trạng thái TR ở WorldScene.ts", () =
     const fn = body("private syncMonsterStatus(", "e.pipDraws = ");
     expect(fn).toContain("trReady = 0");
     expect(fn).toContain("const ready = trReady & mask;");
-    expect(fn).toContain("const key = (mask * 16 + mk) * 128 + ready;");
+    expect(fn).toContain("const key = ((mask * 16 + mk) * 128 + ready) * 2 + (markImg ? 1 : 0);");
     expect(fn).toContain("pipsOf(mask & ~ready, mk)");
+    // dấu hệ: hình thay vòng màu (bỏ chấm cuối), đồng bộ MỖI khung (trước chỗ thoát sớm theo khoá) để hình chạy
+    const i = fn.indexOf("const markImg = this.trLayer.syncMark(e.root, mk);");
+    expect(i).toBeGreaterThan(0);
+    expect(fn.indexOf("if (key === (e.lastFx ?? 0)) return;")).toBeGreaterThan(i);
+    expect(fn).toContain("const pips = markImg ? all.slice(0, -1) : all;");
+    expect(fn).toContain("markImg?.setPosition(row.markX, rowY);");
   });
 
   it("quái biến mất / đổi cảnh: hình TR của nó được huỷ và trả sổ trước khi huỷ `root`", () => {
@@ -54,12 +62,13 @@ describe("canh nối mã: dấu hiệu trạng thái TR ở WorldScene.ts", () =
     expect(k).toBeGreaterThan(0);
     expect(clear.indexOf("e.root.destroy();", k)).toBeGreaterThan(k);
   });
-  it("nhân vật của MÌNH: mặt nạ lấy từ `StatusTracker` (chỉ khi còn trạng thái, qua `statusMask`), đưa cho `trLayer.sync` với `PLAYER_RADIUS`; người khác KHÔNG gọi (không có `fx` công khai)", () => {
-    const me = body("if (isMe) {\n        e.root.setAlpha(p.dead", "const showAura");
+  it("nhân vật của MÌNH: mặt nạ lấy từ `StatusTracker` (chỉ khi còn trạng thái, qua `statusMask`), đưa cho `trLayer.sync` với `PLAYER_RADIUS` kèm danh sách id + sprite (hình có lợi); người khác KHÔNG gọi (không có `fx` công khai)", () => {
+    const me = body("if (isMe) {\n        e.root.setAlpha(veil?.body", "const showAura");
     expect(me).toContain("if (!this.status.empty)");
     expect(me).toContain("this.status.active(performance.now())");
     expect(me).toContain("mask = statusMask(ids);");
-    expect(me).toContain("this.trLayer.sync(e.root, mask, PLAYER_RADIUS);");
+    expect(me).toContain("own = { ids, sprite: e.sprite };");
+    expect(me).toContain("this.trLayer.sync(e.root, mask, PLAYER_RADIUS, own);");
     // chỉ MỘT chỗ gọi `trLayer.sync` cho người chơi (trong nhánh isMe), một chỗ cho quái
     expect(scene.split("this.trLayer.sync(").length - 1).toBe(2);
   });

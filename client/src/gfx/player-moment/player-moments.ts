@@ -14,14 +14,25 @@ export interface KnSheet {
   ay: number;
   count: number;
   ms: number;
+  /** Các khung `[từ, tới)` không vẽ người: đã vào trong kén / chưa bước ra khỏi khe. */
+  hide?: readonly [number, number];
+  /** Hình nằm trên đầu: tạm ẩn bảng tên. */
+  noLabel?: boolean;
 }
-/** Khớp bảng `KHOANH_KHAC_NHAN_VAT` của bộ vẽ (test canh). */
+/** Khớp bảng `KHOANH_KHAC_NHAN_VAT` của bộ vẽ (test canh), trừ nhịp của `portalIn`: phát trong 400 ms màn chuyển cảnh khép lại. */
 export const KN = {
   tier: { file: "kn-01", w: 72, h: 108, ax: 36, ay: 92, count: 8, ms: 80 },
   breakthrough: { file: "kn-02", w: 120, h: 148, ax: 60, ay: 128, count: 9, ms: 110 },
   breakFail: { file: "kn-03", w: 104, h: 120, ax: 52, ay: 102, count: 8, ms: 100 },
   death: { file: "kn-04", w: 80, h: 116, ax: 40, ay: 96, count: 9, ms: 130 },
   revive: { file: "kn-05", w: 92, h: 116, ax: 46, ay: 96, count: 9, ms: 100 },
+  rebirth: { file: "kn-06", w: 116, h: 124, ax: 58, ay: 108, count: 9, ms: 110 },
+  portalIn: { file: "kn-07", w: 84, h: 112, ax: 42, ay: 94, count: 8, ms: 55, hide: [5, 8] },
+  portalOut: { file: "kn-08", w: 100, h: 114, ax: 50, ay: 94, count: 8, ms: 90, hide: [0, 1] },
+  lootPurple: { file: "kn-09", w: 72, h: 104, ax: 36, ay: 88, count: 8, ms: 80 },
+  lootOrange: { file: "kn-10", w: 108, h: 128, ax: 54, ay: 106, count: 9, ms: 100 },
+  questTake: { file: "kn-11", w: 64, h: 100, ax: 32, ay: 86, count: 8, ms: 90, noLabel: true },
+  questDone: { file: "kn-12", w: 64, h: 120, ax: 32, ay: 106, count: 8, ms: 90, noLabel: true },
 } as const satisfies Record<string, KnSheet>;
 export type PlayerMoment = keyof typeof KN;
 
@@ -77,7 +88,7 @@ export class PlayerMoments {
     return q.reducedMotion ? 0 : KN_LIVE[q.tier];
   }
 
-  /** Tải sẵn cả bộ (~60 KB). Gọi nhiều lần không sao; tệp hỏng thì lần gọi sau tải lại. */
+  /** Tải sẵn cả bộ (~110 KB). Gọi nhiều lần không sao; tệp hỏng thì lần gọi sau tải lại. */
   want(): void {
     if (this.limit() <= 0) return;
     for (const { file } of Object.values(KN)) {
@@ -131,6 +142,20 @@ export class PlayerMoments {
 
   get count(): number {
     return this.live.length;
+  }
+
+  busy(body: object): boolean {
+    return this.live.some((l) => l.body === body);
+  }
+
+  /** Lúc này có phải giấu người / bảng tên của `body` không (đọc mỗi khung). */
+  veil(body: object): { body: boolean; label: boolean } {
+    const it = this.live.find((l) => l.body === body);
+    const h = it?.sheet.hide;
+    return {
+      body: !!it && !!h && it.frame >= h[0] && it.frame < h[1],
+      label: it?.sheet.noLabel === true,
+    };
   }
 
   /** Dừng hết và gỡ texture; giữ tệp đã tải (bộ dùng ở mọi bản đồ). */

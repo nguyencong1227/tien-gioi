@@ -1,12 +1,14 @@
 // Đóng gói DẤU HIỆU TRẠNG THÁI TR-xx đã duyệt vào game (#2987 mục 106.1; `docs/THIET_KE_DO_HOA_TU_LAM.md`): chép NGUYÊN BYTE `docs/art/tu-lam/TR-xx/T.png`
 // sang `client/public/assets/fx-tr/<trạng thái>.png` (tên theo `StatusId`: `burn`, `poison`...) và ghi `manifest.json` (dạng `HuManifest` của `gfx/fx/hu-store.ts`, thêm `ms` mỗi
 // khung) từ bảng `TR` của `hieu-ung/tr.mjs`. Chạy: `npm run tr:dong-goi -w client` (ghi), `... -- --kiem` (chỉ kiểm, đỏ nếu tệp trong game lệch nguồn).
-// CHỈ mã có trong `TR_DA_DUYET` (người dùng tick ở `~/TT/orchestra/DUYET_DO_HOA.json`; dev chỉ đọc): TR-01..07 tick 25/12/2026 19:15; TR-08..16 CHƯA tick nên chưa vào gói.
+// CHỈ mã có trong `TR_DA_DUYET` (người dùng tick ở `~/TT/orchestra/DUYET_DO_HOA.json`; dev chỉ đọc): TR-01..07 tick 25/12/2026 19:15, TR-08..16 tick 27/12/2026 10:03 (mục 116).
+// Tờ còn nhiều khoảng trống (phù chín hệ 54 khung, lá bùa chỉ chiếm góc) có thêm bảng cắt `cat` (#3112): tệp giữ nguyên byte, lúc nạp chỉ phần có hình lên GPU.
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { TR } from "./hieu-ung/tr.mjs";
+import { catKhung } from "./hieu-ung/cat-khung.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "../..");
@@ -14,7 +16,10 @@ export const NGUON = path.join(ROOT, "docs/art/tu-lam");
 export const DICH = path.join(ROOT, "client/public/assets/fx-tr");
 
 /** Mã TR người dùng đã tick (phương án T). Thêm mã khi `DUYET_DO_HOA.json` có tick; test `tr-goi-game.test.ts` canh bản này khớp thư mục game. */
-export const TR_DA_DUYET = ["TR-01", "TR-02", "TR-03", "TR-04", "TR-05", "TR-06", "TR-07"];
+export const TR_DA_DUYET = Array.from(
+  { length: 16 },
+  (_, i) => `TR-${String(i + 1).padStart(2, "0")}`,
+);
 
 /** Dựng nội dung gói (không ghi đĩa): `{ manifest, tep: [{ten, nguon}] }`. Ném lỗi nếu mã duyệt thiếu ở bảng `TR` / thiếu tờ / sai cỡ. */
 export function dungGoi() {
@@ -32,9 +37,15 @@ export function dungGoi() {
     const h = buf.readUInt32BE(20);
     if (w !== t.w * t.so_khung || h !== t.h)
       throw new Error(`${ma}: tờ ${w}x${h}, bảng TR đòi ${t.w * t.so_khung}x${t.h}`);
+    // tờ chín hệ: mỗi hệ một động tác cùng số khung, cùng nhịp; tờ thường: đúng một động tác
     const dt = t.dong_tac?.[0];
-    if (!dt || dt.khung !== t.so_khung || !dt.lap)
-      throw new Error(`${ma}: thiếu động tác lặp ${t.so_khung} khung`);
+    if (
+      !dt?.lap ||
+      dt.khung * t.dong_tac.length !== t.so_khung ||
+      t.dong_tac.some((d) => d.khung !== dt.khung || d.ms !== dt.ms || !d.lap)
+    )
+      throw new Error(`${ma}: động tác lặp không phủ đều ${t.so_khung} khung`);
+    const cat = catKhung(buf, t.w, t.h, t.so_khung);
     sheets[id] = {
       ma,
       w: t.w,
@@ -43,17 +54,21 @@ export function dungGoi() {
       shape: "dau",
       element: id,
       neo: [t.neo[0], t.neo[1]],
-      pha: { lap: [0, t.so_khung - 1] },
+      pha: { lap: [0, dt.khung - 1] },
       ms: dt.ms,
+      ...(cat && cat.w * cat.h * 4 < w * h ? { cat } : {}),
     };
     tep.push({ ten: `${id}.png`, nguon });
   }
   return { manifest: { version: 1, sheets }, tep };
 }
 
-/** JSON thụt 2 ô nhưng mảng hai số (`neo`, khoảng khung) viết trên MỘT dòng cho gọn (đúng dạng Prettier giữ, như `jsonGon` của `dong-goi-hu.ts`). */
+/** JSON thụt 2 ô nhưng mảng số (`neo`, khoảng khung, hộp cắt) viết trên MỘT dòng cho gọn (đúng dạng Prettier giữ, như `jsonGon` của `dong-goi-hu.ts`). */
 const jsonGon = (v) =>
-  JSON.stringify(v, null, 2).replace(/\[\n\s+(-?\d+),\n\s+(-?\d+)\n\s+\]/g, "[$1, $2]");
+  JSON.stringify(v, null, 2).replace(
+    /\[\s+(-?\d+(?:,\s+-?\d+)*)\s+\]/g,
+    (_, s) => `[${s.replace(/\s+/g, " ")}]`,
+  );
 const json = (m) => `${jsonGon(m)}\n`;
 
 const CREDITS = path.join(ROOT, "CREDITS.md");

@@ -1,22 +1,21 @@
 # Đối chiếu mã đồ hoạ đã duyệt với game (27/12/2026)
 
-Mỗi mã người dùng đã tick trong `DUYET_DO_HOA.json` (1372 mã) đang hiện ở đâu trong game, mã nào chưa và vì sao. Đo trên `main` ở `be8cb227c`. Bảng ghi hiện trạng ngày đo, không tự cập nhật.
+Mỗi mã người dùng đã tick trong `DUYET_DO_HOA.json` (1372 mã) đang hiện ở đâu trong game, mã nào chưa và vì sao. Đo trên `main` ở `e4e997223`. Bảng ghi hiện trạng ngày đo, không tự cập nhật.
 
 ## Kết quả
 
 | Tình trạng | Số mã |
 | --- | --- |
-| Đang hiện trong game | 962 |
+| Đang hiện trong game | 978 |
 | Ngoại hình người chơi mặc được | 91 |
 | Ngoại hình đã có hình trong gói, **chưa mặc được**: thiếu dữ liệu `COSMETICS` | 253 |
-| Đang chờ merge (#3321, #3324 của N) | 16 |
 | **Chưa nối**, chờ người dùng tick bản U (HU-09) | 1 |
 | Đã được bộ hình duyệt sau thay (NV-01, 02; CAY, DA, BUI) | 32 |
 | Thẻ mẫu, không phải hình dùng trong game (DM, HM) | 4 |
 | Người dùng chọn giữ hình cũ (NEN) | 13 |
 
 - **Không có mã nào chỉ thiếu phần hình.**
-- **Không có mã nào cần thêm mã client** ngoài hai PR của N. HU-09 có tick thì đóng gói lại tờ và sửa một ca kiểm.
+- **Không có mã nào cần thêm mã client** để hiện hình. HU-09 có tick thì đóng gói lại tờ và sửa một ca kiểm.
 - Việc còn lớn nhất là dữ liệu: 253 món ở bảng dưới, cùng 16 đôi hài HAI-04..19 (duyệt chung ở mục 115 nên không có tick riêng). Theo dõi ở #2999 và #3314; #3316 đang nối MAT-13..42.
 
 ## Ngoại hình người chơi
@@ -49,10 +48,8 @@ Mọi mã đều có hình đủ năm hướng vẽ ở gói bản 1 và bản 2
 | BC-01..16 | 16 | Trận dưới chân và vòng đáp đòn theo bậc chiêu: `assets/fx-bac/` (10 hệ) + `gfx/fx/spectacle.ts`, từ bậc Cao. BC-11..16 là cách phối, không có tờ riêng | Hiện |
 | KK-01, HAT-01 | 2 | Kiếm khí của Ngự Kiếm; bốn khung hạt chung (atlas) | Hiện |
 | FX-01..06 | 6 | Vệt chém, đâm, bổ, quét và quầng tay: `assets/avatar-fx/`, `avatar-v2-fx/` | Hiện |
-| TR-01..07 | 7 | Dấu trạng thái có hại: `assets/fx-tr/`, từ bậc Vừa | Hiện |
-| TR-08..16 | 9 | Dấu trạng thái có lợi, phù và dấu hệ | Chờ merge #3324 (N) |
-| KN-01..05 | 5 | Lên tầng, đột phá, thất bại, gục, hồi sinh: `assets/kn/`, từ bậc Vừa | Hiện |
-| KN-06..12 | 7 | Đầu thai, qua cổng, nhặt đồ hiếm, nhận / trả nhiệm vụ | Chờ merge #3321 (N) |
+| TR-01..16 | 16 | Dấu trạng thái có hại, có lợi, phù và dấu hệ: `assets/fx-tr/`, từ bậc Vừa | Hiện |
+| KN-01..12 | 12 | Lên tầng, đột phá, thất bại, gục, hồi sinh, đầu thai, qua cổng, nhặt đồ hiếm, nhận / trả nhiệm vụ: `assets/kn/`, từ bậc Vừa | Hiện |
 | NV-05, 09..29 | 22 | Nhân vật theo lớp, động tác, tám hướng, đột phá: `assets/avatar/`, `avatar-v2/` | Hiện |
 | NV-04 | 1 | Chém năm khung, ở gói bản 1 | Hiện khi ngoại hình còn ở bản 1; bản 2 dùng NV-09 duyệt sau |
 | NV-03, AO-04..12 | 10 | Mười hai áo bào vẽ theo tên món: tờ `outfit-*` của món trong `robe-items.json` | Hiện |
