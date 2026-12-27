@@ -106,7 +106,7 @@ Từ mục 82 (Dev I tắt) quái mới do D / E / G thêm KHÔNG có hình riê
 
 ### Khoảnh khắc của nhân vật (#2895, mục 100.4): mã `KN-xx`
 
-- Mỗi khoảnh khắc một hàm vẽ ở `client/scripts/hieu-ung/kn.mjs`, sinh thẻ bằng `node client/scripts/hieu-ung/gen-kn.mjs --tu-lam`; test `client/src/kn-nhan-vat.test.ts`. Chỉ lên trang duyệt, game chưa đọc. Khoảnh khắc của TRÙM là `KT-xx` (#2900).
+- Mỗi khoảnh khắc một hàm vẽ ở `client/scripts/hieu-ung/kn.mjs`, sinh thẻ bằng `node client/scripts/hieu-ung/gen-kn.mjs --tu-lam`; test `client/src/kn-nhan-vat.test.ts`. **KN-01..05 đã vào game** (`client/src/gfx/player-moment/`, tờ ở `client/public/assets/kn/`, chép bằng `npm run cong -w client`): từ bậc Vừa, mỗi người một khoảnh khắc, chưa có hình thì giữ hạt cũ; bị hạ trong thách đấu thì không phát KN-04, KN-05. KN-06..12 chưa nối. Khoảnh khắc của TRÙM là `KT-xx` (#2900).
 - `neo` = chỗ hai chân; thân người cao ~46 px đứng ngay trên neo. Phần nằm sau lưng (cánh sen sau, vầng đạo, bánh xe) được khoét theo bóng người (`sauLung`), nên tờ hình vẽ ĐÈ lên người mà vẫn ra trước / sau. Người đang cưỡi, ngồi hay cao khác thì phải xem lại chỗ khoét.
 - Lô 1: KN-01 lên tầng, KN-02 đột phá thành, KN-03 đột phá bại (cùng vầng đạo và đài sen với KN-02 nhưng vỡ), KN-04 hồn lìa xác (người đang NẰM), KN-05 hồi sinh, KN-06 đầu thai.
 - Mỗi tờ không quá 0,65 MB RGBA; bậc Thấp nạp nửa cỡ như kho HU, test giữ hình còn rõ ở nửa cỡ. Cả lượt 0,6-1,2 giây.
