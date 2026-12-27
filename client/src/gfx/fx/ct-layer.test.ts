@@ -31,6 +31,7 @@ class FakeSprite {
   y = NaN;
   rot = NaN;
   scale = NaN;
+  scaleY = NaN;
   frame = -1;
   originX = NaN;
   originY = NaN;
@@ -45,7 +46,7 @@ class FakeSprite {
   setPosition(x: number, y: number) { this.x = x; this.y = y; return this.rec("pos", x, y); } // prettier-ignore
   setOrigin(x: number, y: number) { this.originX = x; this.originY = y; return this.rec("origin", x, y); } // prettier-ignore
   setRotation(r: number) { this.rot = r; return this.rec("rot", r); } // prettier-ignore
-  setScale(s: number) { this.scale = s; return this.rec("scale", s); } // prettier-ignore
+  setScale(s: number, y = s) { this.scale = s; this.scaleY = y; return this.rec("scale", s, y); } // prettier-ignore
   setDepth(d: number) { this.depth = d; return this.rec("depth", d); } // prettier-ignore
   setAlpha(a: number) { return this.rec("alpha", a); } // prettier-ignore
   setVisible(v: boolean) { this.visible = v; return this.rec("visible", v); } // prettier-ignore
@@ -280,6 +281,18 @@ describe("CtLayer: nón / đường / lao (không cần `warn`)", () => {
     h.layer.update(1000 + delay + info.frames * CT_FRAME_MS);
     expect(s.visible).toBe(false);
     expect(h.layer.stats()).toMatchObject({ active: 0, pooled: 1, played: 1 });
+  });
+
+  it("đánh sang TRÁI: soi gương qua neo để đầu rồng / rắn không nằm ngửa; sang phải và vành không xoay thì giữ nguyên", () => {
+    const y = (boss: string, chieu: string, angle: number) => {
+      const h = dung();
+      h.layer.onCast(cast(boss, chieu, { angle }));
+      h.layer.update(1000);
+      return h.sprites[0]!.scaleY;
+    };
+    expect(y("mang", "quat_duoi", Math.PI)).toBe(-1);
+    expect(y("mang", "quat_duoi", 0.75)).toBe(1);
+    expect(y("yeu_vuong", "vong_no", Math.PI)).toBe(2);
   });
 
   it("ghim tờ suốt thời gian phát + lề", () => {
