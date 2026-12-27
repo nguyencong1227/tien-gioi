@@ -36,7 +36,10 @@ export async function pollUntil(
   ev: () => Promise<boolean>,
   timeoutMs: number,
   sleepMs: number,
-  deps: { now: () => number; sleep: (ms: number) => Promise<unknown>; hardCapMs?: number } = { now: Date.now, sleep },
+  deps: { now: () => number; sleep: (ms: number) => Promise<unknown>; hardCapMs?: number } = {
+    now: Date.now,
+    sleep,
+  },
 ): Promise<void> {
   const { now, sleep: slp } = deps;
   const start = now();
@@ -45,9 +48,10 @@ export async function pollUntil(
   for (;;) {
     const elapsed = now() - start;
     if (elapsed >= hardCapMs)
-      throw new Error(`pollUntil vượt trần giờ tường (${hardCapMs}ms): ev bloque thật, KHÔNG phải jank (#3161, A.1 #3330)`);
-    if (elapsed - blockedMs >= timeoutMs)
-      throw new Error(`Hết thời gian chờ (${timeoutMs}ms)`);
+      throw new Error(
+        `pollUntil vượt trần giờ tường (${hardCapMs}ms): ev bloque thật, KHÔNG phải jank (#3161, A.1 #3330)`,
+      );
+    if (elapsed - blockedMs >= timeoutMs) throw new Error(`Hết thời gian chờ (${timeoutMs}ms)`);
     const t0 = now();
     let ok = false;
     try {
@@ -244,8 +248,13 @@ export class Tab {
     try {
       // `ev` bloque khi trang jank; pollUntil bù thời gian bloque vào hạn nên jank KHÔNG làm hết hạn oan (#3161).
       await pollUntil(() => this.ev(expr), timeout, 100);
-    } catch {
-      throw new Error(`Hết thời gian chờ (${timeout}ms) ở ${this.label}: ${label}`);
+    } catch (e) {
+      // Giữ lại thông báo GỐC của pollUntil — đặc biệt "vượt trần giờ tường" khi ev bloque thật (CDP treo), cần chẩn đoán
+      // đúng lúc (#3161 A.2): KHÔNG bọc mù vào message chung làm MẤT nguyên nhân. Đính kèm message + `cause` (cả hai cách A gợi ý).
+      const detail = e instanceof Error ? e.message : String(e);
+      throw new Error(`Hết thời gian chờ (${timeout}ms) ở ${this.label}: ${label} — ${detail}`, {
+        cause: e,
+      });
     }
   }
 
