@@ -111,6 +111,41 @@ describe("luồng thật: chế → dùng → đột phá (dữ liệu thật)",
     expect(daoHo(t)).toBeUndefined(); // đan tiêu dù thất bại
     expect(t.p.exp).toBe(Math.floor(expBefore * (1 - BREAK_FAIL_EXP_LOSS)));
   });
+
+  it("đột phá thành công ghi life.realm (số đo thọ nguyên mục 3): cảnh giới VỪA hoàn tất, ms ngoài trấn, thời gian chơi, tuổi", () => {
+    const t = setup();
+    // ageMy = 30_000 (phần nghìn năm) → tuổi = START_AGE(16) + floor(30000/1000) = 46; outMs[1] = 3 phút ngoài trấn ở cảnh giới 1
+    t.c.life = {
+      playMs: 30 * 60_000,
+      kills: 0,
+      bossKills: 0,
+      ageMy: 30_000,
+      outMs: [0, 3 * 60_000, 0, 0, 0, 0],
+    };
+    const log: { ev: string; f: Record<string, unknown> }[] = [];
+    t.w.audit = (ev, f) => void log.push({ ev, f: f ?? {} });
+    vi.spyOn(Math, "random").mockReturnValue(0.1); // dưới ngưỡng gốc 0,77 → thành công
+    breakthrough(t.w, "a");
+    expect(t.p.realm).toBe(2); // LK → TC
+    const rec = log.find((x) => x.ev === "life.realm");
+    expect(rec).toBeDefined();
+    expect(rec!.f).toMatchObject({
+      realm: 1, // cảnh giới VỪA hoàn tất (LK), KHÔNG phải TC mới vừa bước vào
+      outMs: 3 * 60_000,
+      playMs: 30 * 60_000,
+      age: 46,
+    });
+  });
+
+  it("đột phá THẤT BẠI KHÔNG ghi life.realm (chỉ ghi khi thành công)", () => {
+    const t = setup();
+    const log: { ev: string }[] = [];
+    t.w.audit = (ev) => void log.push({ ev });
+    vi.spyOn(Math, "random").mockReturnValue(0.9); // trên ngưỡng → thất bại
+    breakthrough(t.w, "a");
+    expect(t.p.realm).toBe(1); // vẫn LK
+    expect(log.some((x) => x.ev === "life.realm")).toBe(false);
+  });
 });
 
 describe("forRealm sai: dùng đan sai cảnh giới bị từ chối, KHÔNG trừ đan", () => {

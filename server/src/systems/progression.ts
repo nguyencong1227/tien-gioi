@@ -13,6 +13,7 @@ import {
   isPeak,
   stepOf,
   breakthroughChanceWith,
+  ageFromMy,
   type StatMult,
   expMultOf,
 } from "@tien-gioi/shared";
@@ -103,6 +104,7 @@ export function breakthrough(w: World, sid: string) {
   // Đan hộ đạo (#514): đọc cộng thêm rồi GỠ (tiêu hao dù thành công hay thất bại); chỉ tới đây khi đã đủ điều kiện thử, nên không mất oan
   const aid = consumeBreakAid(w, sid);
   if (Math.random() < breakthroughChanceWith(p.realm, aid)) {
+    const fromRealm = p.realm; // cảnh giới VỪA hoàn tất (đo thời gian ngoài trấn + tuổi ở đây, mục 3 Số đo)
     p.realm += 1;
     p.tier = 0;
     p.exp = 0;
@@ -111,6 +113,14 @@ export function breakthrough(w: World, sid: string) {
     w.events.fx({ kind: "levelup", by: sid, x: p.x, y: p.y, major: true });
     refreshQuests(w, sid);
     w.events.sys(`⚡ ${p.name} đột phá thành công, bước vào ${REALMS[p.realm].name}!`);
+    // Số đo thọ nguyên (mục 3): đột phá thành công — ghi cảnh giới vừa hoàn tất, ms ngoài trấn của cảnh giới đó, thời gian chơi, tuổi.
+    // Chỉ ghi khi audit bật (null trong test/bench nên an toàn). Không ghi tên mới ngoài những gì audit cho phép.
+    w.audit?.("life.realm", {
+      realm: fromRealm,
+      outMs: c.life.outMs?.[fromRealm] ?? 0,
+      playMs: c.life.playMs,
+      age: ageFromMy(c.life.ageMy ?? 0),
+    });
   } else {
     p.exp = Math.floor(p.exp * (1 - BREAK_FAIL_EXP_LOSS));
     p.hp = Math.max(1, Math.floor(p.hp * 0.5));

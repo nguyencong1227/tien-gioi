@@ -367,7 +367,8 @@ describe("nhật ký kiểm toán: chết thật và đầu thai (M4 2.4, lát 3
     const t = setup();
     const log = withAudit(t);
     kill(t);
-    expect(log).toHaveLength(1);
+    // beginLimbo ghi HAI sự kiện (soul.limbo TRƯỚC, life.realm sau); chỉ kiểm soul.limbo ở đây
+    expect(log.filter((x) => x.ev === "soul.limbo")).toHaveLength(1);
     expect(log[0].ev).toBe("soul.limbo");
     expect(log[0].f).toMatchObject({
       name: "a",
@@ -382,6 +383,30 @@ describe("nhật ký kiểm toán: chết thật và đầu thai (M4 2.4, lát 3
     // bị đánh thêm lúc đã chết: không ghi lần hai
     kill(t);
     expect(log.filter((x) => x.ev === "soul.limbo")).toHaveLength(1);
+  });
+
+  it("chết thật ghi life.realm (số đo thọ nguyên mục 3): cảnh giới đang ở, ms ngoài trấn của cảnh giới đó, thời gian chơi, tuổi", () => {
+    const t = setup();
+    // ageMy = 40_000 (phần nghìn năm) → tuổi = START_AGE(16) + floor(40000/1000) = 56; outMs[1] = 5 phút ngoài trấn ở cảnh giới 1
+    t.c.life = {
+      playMs: 48 * 60_000,
+      kills: 30,
+      bossKills: 0,
+      ageMy: 40_000,
+      outMs: [0, 5 * 60_000, 0, 0, 0, 0],
+    };
+    const log = withAudit(t);
+    kill(t);
+    const rec = log.find((x) => x.ev === "life.realm");
+    expect(rec).toBeDefined();
+    expect(rec!.f).toMatchObject({
+      realm: 1, // cảnh giới đang ở (Luyện Khí), chụp TRƯỚC khi đặt lại về Phàm Nhân
+      outMs: 5 * 60_000,
+      playMs: 48 * 60_000,
+      age: 56,
+    });
+    // tuổi chụp từ kiếp cũ: sau beginLimbo tuổi đã về START_AGE (emptyLife)
+    expect(t.c.life.ageMy).toBe(0);
   });
 
   it("đầu thai ghi soul.rebirth (kiếp mới, xuất thân, Linh thạch mang theo / lúc chết, số món giữ)", () => {

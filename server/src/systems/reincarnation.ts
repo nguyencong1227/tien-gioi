@@ -5,6 +5,7 @@ import {
   HISTORY_MAX,
   ITEM_BY_ID,
   addToInventory,
+  ageFromMy,
   calcDuyen,
   coinCarryCap,
   countsAsKiep,
@@ -96,6 +97,14 @@ export function beginLimbo(w: World, sid: string, p: Player, c: PlayerCtrl) {
     coin: c.coin,
     counts,
     gain: c.limbo.summary.gain,
+  });
+  // Số đo thọ nguyên (mục 3): mất kiếp — ghi cảnh giới đang ở, ms ngoài trấn của cảnh giới đó, thời gian chơi, tuổi. Chụp TRƯỚC khi
+  // `c.life = emptyLife()` đặt lại tuổi về START_AGE. Chỉ ghi khi audit bật (null trong test/bench nên an toàn).
+  w.audit?.("life.realm", {
+    realm: life.realm,
+    outMs: c.life.outMs?.[life.realm] ?? 0,
+    playMs: c.life.playMs,
+    age: ageFromMy(c.life.ageMy ?? 0),
   });
   p.dead = true;
   p.meditating = false;
