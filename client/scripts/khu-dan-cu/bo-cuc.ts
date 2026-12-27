@@ -570,7 +570,7 @@ export const TRIEU_KHU: BoCuc = {
     ong_chai_trieu_khu: [49.4, 97],
     minh_do: [62, 92.6],
     nguoi_giu_den_ben: [61.8, 95.4],
-    quy_tram: [69.8, 97.6],
+    quy_tram: [67.8, 97.8],
     tho_ren_ben_vong_xuyen: [73.6, 94.8],
     an_gia_binh_tro: [75.6, 101.4],
   },
