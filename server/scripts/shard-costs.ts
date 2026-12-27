@@ -148,7 +148,9 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:lua-chon-cuoi": 31, // đo CI trung vị 08/12 (mới; trung vị CI 31 s (3 lượt))
   "e2e:dao-bay": 140, // 25/12 (J, #2964): chưa có trung vị CI; ba lượt ghim một lõi ở máy 139-172 s
   "e2e:lua-chon-cuoi-that": 12, // đo CI trung vị 08/12 (mới; trung vị CI 11.1 s (3 lượt))
-  "e2e:canh-quan": 168, // 19/12 đủ 12 gói thật + ca 6e (#2286 / #2296 / #2300): trung vị 6 lượt CI `only=canh-quan no_retry=true` (runs 50454425114 / 50455335790 / 50455821825 / 50456472271 / 50456897810 / 50466223493): 85 -> 168 (167,9 s; dải 118,3-209,3 s)
+  "e2e:canh-quan": 163, // 27/12 chia ba (bản nguyên > 600 s): trung vị 5 lượt CI `only=<3 phần> no_retry` (runs 52032445827 / 52033230695 / 52033700933 / 52034290848 / 52034691914): 117,1-197,8 s
+  "e2e:canh-quan-goi-1": 101, // cùng 5 lượt: 79,2-172,0 s
+  "e2e:canh-quan-goi-2": 132, // cùng 5 lượt: 108,8-265,1 s
   "e2e:mo-che-nguoi": 16, // 18/12 đo CI nightly 50182878933 (16 s; trước đó dispatch 23-26 s)
   "e2e:ke-phim-dau-ban": 12, // 18/12 trung vị 2 lượt nightly (11,8 s)
   "e2e:snap-touch": 31, // #2740: trung vị 5 lượt CI only=snap-touch,snap-sheet,leak-test no_retry (51638362921 / 51638805215 / 51639300214 / 51640039964 / 51640640887): 28,6-37,0 s
