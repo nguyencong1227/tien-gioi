@@ -3588,6 +3588,16 @@ export const ui = {
     applyMinimap();
   },
 
+  /** Có gì đang che nhân vật không: hộp thoại, Hoàng Tuyền, màn chuyển cảnh, màn báo kiếp mới (khoảnh khắc của nhân vật đợi hết mới phát). */
+  isWorldCovered(): boolean {
+    return (
+      this.isDialogOpen() ||
+      this.isLimboOpen() ||
+      $("transition-overlay").classList.contains("active") ||
+      $("reborn-overlay")?.hidden === false
+    );
+  },
+
   isDialogOpen() {
     return !$("dialog-modal").hidden;
   },
@@ -4087,11 +4097,12 @@ export const ui = {
   },
 
   /** Tin `questReward` của máy chủ (mục 66): bảng thưởng THẬT khi trả nhiệm vụ + tiếng hoàn thành (chỉ khi trả THÀNH CÔNG: máy chủ không gửi khi túi đầy / trả lần hai). */
-  onQuestReward(raw: unknown) {
+  onQuestReward(raw: unknown): boolean {
     const msg = sanitizeQuestRewardMsg(raw);
-    if (!msg) return;
+    if (!msg) return false;
     showQuestReward(questRewardView(msg), msg.questId);
     sound.questDone();
+    return true;
   },
 
   getQuestLog(): QuestsMsg {

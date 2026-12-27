@@ -71,6 +71,7 @@ import { loadPortalSheet } from "../gfx/portal/portal-sheet";
 import { DungeonGate } from "../gfx/dungeon-gate/dungeon-gate";
 import type { BossMoments } from "../gfx/boss-moment/boss-moments";
 import type { PlayerMoment, PlayerMoments } from "../gfx/player-moment/player-moments";
+import { MomentQueue, PICKUP_WINDOW_MS, pickupMoment } from "../gfx/player-moment/moment-queue";
 import { MeleeLayer } from "../gfx/mon-fx/melee-layer";
 import { boltPart, meleePart } from "../gfx/mon-fx/mon-fx-art";
 import { MonFxStore } from "../gfx/mon-fx/mon-fx-store";
@@ -707,6 +708,12 @@ export class WorldScene extends Phaser.Scene {
   private lootFxFrom = 0;
   /** Lần nhặt gần nhất của chính mình: đồ biến mất ngay sau đó thì mới nổ hiệu ứng nhặt. */
   private lastPickup: { id: string; at: number } | null = null;
+  /** Lúc bấm nhặt gần nhất (giờ cảnh): tin túi đồ tới ngay sau đó là đồ nhặt dưới đất. */
+  private pickedAt = -Infinity;
+  /** Nhiệm vụ vừa bấm nhận, chờ sổ của máy chủ xác nhận. */
+  private questAsked: string | null = null;
+  /** Khoảnh khắc của mình đợi lúc không còn gì che (#2895). */
+  private readonly momentQueue = new MomentQueue();
   private portalFxAt = new Map<string, number>();
   private npcs = new Map<string, NpcEntity>();
   /** Phím di chuyển theo `event.code` (không theo `keyCode` của Phaser: bộ gõ tiếng Việt làm `keyCode` = 229, mục 25) */
@@ -1318,8 +1325,10 @@ export class WorldScene extends Phaser.Scene {
       onSkillsOpen: () => this.refreshSkillsPanel(),
       onDialogAction: (action) => {
         if (this.isReconnecting) return;
-        if (action.kind === "accept") this.room.send("questAccept", { questId: action.questId });
-        else if (action.kind === "turnIn")
+        if (action.kind === "accept") {
+          this.questAsked = action.questId;
+          this.room.send("questAccept", { questId: action.questId });
+        } else if (action.kind === "turnIn")
           this.room.send("questTurnIn", { questId: action.questId });
         else if (action.kind === "trade") this.room.send("trade", { tradeId: action.tradeId });
         else if (action.kind === "dungeon") {
@@ -3707,6 +3716,7 @@ export class WorldScene extends Phaser.Scene {
     const me = this.me();
     if (!me || me.dead || !this.nearestLootId) return;
     this.lastPickup = { id: this.nearestLootId, at: this.time.now };
+    this.pickedAt = this.time.now;
     this.room.send("pickup", { lootId: this.nearestLootId });
   }
 
@@ -4063,6 +4073,9 @@ export class WorldScene extends Phaser.Scene {
     // (vào / ra đấu trường là CÙNG gói với vùng gốc: giữ nguyên, không tải lại)
     const samePack = mapPackId(this.map.def.id) === mapPackId(newMap.def.id);
     if (!samePack) packs().release(mapPackId(this.map.def.id));
+    // vào / ra đấu trường không qua cổng; đầu thai có cảnh riêng
+    if (!samePack && !this.momentQueue.has("rebirth"))
+      this.momentQueue.push("portalOut", this.time.now);
     this.dropMapVisual(samePack);
     this.map = newMap;
     // Qua cổng KHÔNG tạo lại scene: dựng lại sơ đồ nối (nút "đang đứng", ẩn trong bí cảnh) và đưa bản đồ lớn về xem bản đồ mình đứng.
@@ -4371,9 +4384,21 @@ export class WorldScene extends Phaser.Scene {
     reg(NET_MSG.shield, (m: unknown) => this.onNetShield(m));
     reg("chat", (m: ChatOut) => ui.chat(m));
     reg("toast", (m: ToastMsg) => ui.toast(m));
-    reg("inv", (m: InvMsg) => ui.onInv(m));
-    reg("quests", (m: QuestsMsg) => ui.onQuests(m));
-    reg("questReward", (m: unknown) => ui.onQuestReward(m));
+    reg("inv", (m: InvMsg) => {
+      ui.onInv(m);
+      if (!m.gained?.length || this.time.now - this.pickedAt > PICKUP_WINDOW_MS) return;
+      const id = pickupMoment(m.gained);
+      if (id) this.playPlayerMoment(id, this.sid);
+    });
+    reg("quests", (m: QuestsMsg) => {
+      ui.onQuests(m);
+      if (!m.active.some((a) => a.id === this.questAsked)) return;
+      this.questAsked = null;
+      this.momentQueue.push("questTake", this.time.now);
+    });
+    reg("questReward", (m: unknown) => {
+      if (ui.onQuestReward(m)) this.momentQueue.push("questDone", this.time.now);
+    });
     reg("dialog", (m: DialogMsg) => ui.onDialog(m));
     reg("party", (m: PartyMsg) => ui.onParty(m));
     reg("partyInvited", (m: PartyInvitedMsg) => ui.onPartyInvited(m));
@@ -4385,7 +4410,10 @@ export class WorldScene extends Phaser.Scene {
       ui.updateSoul(m);
       ui.setKiep(m.kiep);
     });
-    reg("reborn", (m: RebornMsg) => ui.showReborn(m.kiep));
+    reg("reborn", (m: RebornMsg) => {
+      ui.showReborn(m.kiep);
+      this.momentQueue.push("rebirth", this.time.now);
+    });
     // Ba lựa chọn cuối của truyện (#1703 lát 10-E): `ui` tự làm sạch, tự mở hộp đúng MỘT lần mỗi phiên trang (qua cổng máy chủ gửi lại tin này)
     reg(FINAL_CHOICE_MSG.state, (m: unknown) => ui.onFinalChoiceState(m));
     reg(DUNGEON_MSG.invite, (m: DungeonInviteMsg) => ui.onDungeonInvite(m));
@@ -4903,6 +4931,13 @@ export class WorldScene extends Phaser.Scene {
     if (!e?.root.visible) return false;
     const behind = () => e.breakAnim !== undefined;
     return this.playerMoments?.play(id, e.root, by === this.sid, this.time.now, behind) ?? false;
+  }
+
+  /** Sắp sang bản đồ `to`: người khép vào kén sáng trong lúc màn chuyển cảnh khép (`main.ts` `travelTo`). Đấu trường và đầu thai thì không. */
+  public playPortalIn(to: GameMap) {
+    if (mapPackId(this.map.def.id) === mapPackId(to.def.id)) return;
+    if (this.me()?.dead || this.momentQueue.has("rebirth")) return;
+    this.playPlayerMoment("portalIn", this.sid);
   }
 
   /** Gục -> hồn lìa xác, sống lại -> chồi non; bị hạ trong thách đấu thì không. Gọi mỗi khung cho mọi người chơi đang hiện. */
@@ -5868,8 +5903,9 @@ export class WorldScene extends Phaser.Scene {
       }
       e.root.setDepth(e.root.y);
       this.syncLifeMoment(e, id, Boolean(p.dead), Boolean(p.duel));
+      const veil = isMe ? this.playerMoments?.veil(e.root) : undefined;
       if (isMe) {
-        e.root.setAlpha(p.dead ? 0.35 : 1);
+        e.root.setAlpha(veil?.body ? 0 : p.dead ? 0.35 : 1);
         // Dấu hiệu trạng thái CÓ HẠI của chính mình (TR lát 2): máy chủ chỉ gửi danh sách cho chủ (`StatusMsg`), người khác không có `fx` công khai nên chỉ mình thấy hình.
         // Không dính gì thì `sync(..., 0)` chỉ tra một WeakMap (không cấp phát); huy hiệu DOM của mình vẫn là kênh chính, hình chỉ là dấu thêm trên thân.
         let mask = 0;
@@ -5902,7 +5938,8 @@ export class WorldScene extends Phaser.Scene {
         }
       }
       const distToMe = isMe ? 0 : Math.hypot(e.root.x - this.predX, e.root.y - this.predY);
-      const showLabel = labelVisible(isMe, hideNames, distToMe, getQuality().nameLabelRadius);
+      const showLabel =
+        !veil?.label && labelVisible(isMe, hideNames, distToMe, getQuality().nameLabelRadius);
       this.syncShadow(e);
       e.label!.setVisible(showLabel);
       if (showLabel) {
@@ -6602,6 +6639,10 @@ export class WorldScene extends Phaser.Scene {
   private stepTransientFx(now: number) {
     // 0. Báo trước đòn + đạn của quái: vẽ lại theo đồng hồ cảnh (vị trí đạn tính từ lúc bắn, không từ khung)
     this.bossMoments?.update(now);
+    const mine = this.players.get(this.sid)?.root;
+    const busy = !mine || this.playerMoments?.busy(mine) === true; // trả rồi nhận nhiệm vụ kế: phát lần lượt
+    const waiting = this.momentQueue.take(now, busy || this.isReconnecting || ui.isWorldCovered());
+    if (waiting) this.playPlayerMoment(waiting, this.sid);
     this.playerMoments?.update(now);
     this.melee.update(now);
     this.telegraphs.update(now);

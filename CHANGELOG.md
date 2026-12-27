@@ -7,6 +7,7 @@
 ### Người chơi
 
 - **Động tác đột phá cảnh giới (N, #3115, QUYET_DINH_M3 mục 116):** đột phá thành công khi đang đứng yên thì nhân vật ngồi xuống vận khí, nhấc khỏi mặt đất, khí bung ra rồi đáp xuống; đài sen vàng nở đúng lúc khí bung. Đi, đánh hay trúng đòn thì động tác dừng ngay.
+- **Bảy khoảnh khắc nữa của nhân vật có hình (N, #2895, QUYET_DINH_M3 mục 116):** đầu thai có bánh xe luân hồi, qua cổng thì khép vào kén sáng rồi bước ra từ khe sáng, nhặt đồ bậc tím / cam, nhận và trả nhiệm vụ. Đang mở hộp thoại thì đợi đóng rồi mới hiện. Từ mức đồ hoạ Vừa.
 - **Khoảnh khắc của nhân vật có hình riêng (N, #2895, QUYET_DINH_M3 mục 116):** lên tầng có dải chân khí xoắn quanh người; đột phá thành công nở đài sen vàng và vầng đạo sau đầu; thất bại thì vầng đạo vỡ, sen ngả tím; gục thấy hồn rời xác; sống lại thì chồi non mọc quanh chân. Từ bậc Vừa; bậc Thấp và khi giảm chuyển động giữ hiệu ứng cũ.
 - **Mưa ở Âm Sương Trạch (M, #2901, QUYET_DINH_M3 mục 116.6):** đầm lầy có mưa rơi xiên và gợn nước trên đất, thay đốm ma trơi bay. Không có ở đồ hoạ bậc Thấp hoặc khi giảm chuyển động.
 - **Mọi chiêu của mọi trùm có hình riêng (M nối vào game, QUYET_DINH_M3 mục 116.1, `Refs #2987`):** thêm 71 hình (CT-53..123) cho 17 trùm từ Giao Hoàng tới Bạch Sát Hổ Vương; tải theo trùm đang đánh, bậc Thấp giữ hình báo trước như cũ.
