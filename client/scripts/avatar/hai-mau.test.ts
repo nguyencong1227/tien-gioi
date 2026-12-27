@@ -101,8 +101,10 @@ describe("mẫu hài làm lại", () => {
         expect(m[ma]).toEqual(n[ma]);
         const p = m[ma].phuong_an[0];
         expect(p.dong_tac.reduce((t: number, x: any) => t + x.khung, 0)).toBe(p.so_khung);
-        for (const f of ["T.png", "hien-tai.png"])
-          expect(fs.readFileSync(repo(`docs/art/tu-lam/${ma}/${f}`)).equals(fs.readFileSync(path.join(dir, ma, f))), `${ma} ${f}`).toBe(true); // prettier-ignore
+        const doc = (f: string) => fs.readFileSync(repo(`docs/art/tu-lam/${ma}/${f}`));
+        expect(doc("T.png").equals(fs.readFileSync(path.join(dir, ma, "T.png"))), ma).toBe(true);
+        // bản bị trả về là ảnh tĩnh, không sinh lại
+        expect(doc("hien-tai.png").equals(doc("T.png")), ma).toBe(false);
       }
       expect(M.DONG_TAC_MAU).toHaveLength(9);
     } finally {

@@ -82,14 +82,8 @@ const CHUA_NAP = [
   "trong_nhac_tram",
 ];
 /** Chiêu hình tức thời KHÔNG có tờ HU (đối chứng: chỉ hạt). */
-// Chiêu tức thời CHƯA có tờ: chọn lúc chạy (đừng ghim một id: đóng gói thêm tờ thì ca "không tờ" nạp tờ mới và ở bậc Thấp đẩy tờ đang thử khỏi kho)
-const NO_SHEET_CANDIDATES = [
-  "trien_xa_thu",
-  "toa_long_cam_na",
-  "long_tuong_ho_the",
-  "quy_xa_ho_the",
-  "loi_kiep_giang_the",
-];
+// Từ 27/12 mọi chiêu tức thời đều có tờ: bỏ mục này khỏi manifest ĐÃ NẠP của trang để giả một chiêu chưa có hình
+const NO_SHEET = "trien_xa_thu";
 /** Vùng (vật bền `zone`) có tờ HU: 8 khung, vào 0-1, vòng 2-5, ra 6-7 (L2b-3a). Bẫy (L2b-3b): khung 0 chờ, khung sau là cảnh nổ lúc `fxEnd pop`. */
 const ZONE = ["am_hoa_thieu_cot", "zone"];
 const TRAP_SKILL = "doc_dang_phuc";
@@ -241,7 +235,7 @@ try {
       const h1 = sc.hu.stats(), a1 = window.__fx.stats().admitted;
       const sprites = sc.children.list
         .filter((o) => o.type === "Sprite" && o.visible && typeof o.texture?.key === "string" && o.texture.key.startsWith("hu-"))
-        .map((o) => ({ key: o.texture.key, depth: o.depth, scale: o.scaleX, x: o.x, y: o.y, dx: o.x - sc.predX, dy: o.y - sc.predY }));
+        .map((o) => ({ key: o.texture.key, depth: o.depth, scale: o.scaleX, sy: o.scaleY, x: o.x, y: o.y, dx: o.x - sc.predX, dy: o.y - sc.predY }));
       return { played: h1.played - h0.played, limited: h1.limited - h0.limited, notReady: h1.notReady - h0.notReady,
         active: h1.active, admitted: a1 - a0, sprites, px: sc.predX, py: sc.predY };
     })()`);
@@ -343,14 +337,19 @@ try {
       gs.length === 1 && gs[0].depth < 0 && ns.length === 1 && gs[0].depth < ns[0].depth,
       `hình ground nằm DƯỚI (độ sâu ${gs[0]?.depth}, dưới 0) và dưới hình nón (${ns[0]?.depth})`,
     );
+    check(
+      ns[0]?.sy < 0 && gs[0]?.sy > 0 && ns[0].scale > 0,
+      `đánh sang trái: nón soi gương dọc (${ns[0]?.sy?.toFixed(2)}), không lộn ngược; vùng đất giữ nguyên (${gs[0]?.sy?.toFixed(2)})`,
+    );
     await frames(2);
     await shot(`${q}-non-dat`);
 
     await settle();
-    const NO_SHEET = await evalJs(
-      `${JSON.stringify(NO_SHEET_CANDIDATES)}.find((id) => !window.__scene.huTex.hasSheet(id)) ?? ""`,
+    check(
+      await evalJs(`(() => { const t = window.__scene.huTex; const co = t.hasSheet("${NO_SHEET}");
+        delete t.manifest.sheets["${NO_SHEET}"]; return co && !t.hasSheet("${NO_SHEET}"); })()`),
+      `giả chiêu tức thời chưa có tờ (${NO_SHEET})`,
     );
-    check(NO_SHEET !== "", `còn một chiêu tức thời chưa có tờ để thử (${NO_SHEET})`);
     const ns0 = await burst([{ skill: NO_SHEET, by: "me" }]);
     check(
       ns0.played === 0 && ns0.sprites.length === 0 && ns0.admitted >= 1,
