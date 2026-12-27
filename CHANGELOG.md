@@ -6,6 +6,7 @@
 
 ### Người chơi
 
+- **Vùng báo trước đòn của quái và trùm có hình riêng (M, #2942, QUYET_DINH_M3 mục 116.1):** đòn đập đất nứt toả từ chân, vành khuyên cuốn lửa và mép trong màu ngọc là chỗ an toàn, đòn quạt có vết cào, đòn lao có mũi tên chỉ hướng. Vùng trúng không đổi; bậc Thấp và giảm chuyển động giữ hình cũ.
 - **Gỡ gói chân dung Xianxia cũ (N, #2987, mục 109):** bảy NPC đã có chân dung mới nên gói dự phòng không còn dùng; bản cài nhẹ đi 63 KB.
 - **Nền đăng nhập và năm thẻ bản đồ vẽ lại (N, #513, QUYET_DINH_M3 mục 109):** tháp gỗ trên biển mây ở màn đăng nhập; Lạc Hà Trấn, Hắc Phong Cốc, Linh Hư Bí Cảnh, Âm Sương Trạch, Hàn Vân Lĩnh có tranh mới ở màn qua cổng và Sơn Hà Đồ.
 - **Chân dung mới cho 27 NPC ở hộp thoại (N, QUYET_DINH_M3 mục 109, 113):** từ Lâm Thanh Tùng, Hà lão ở Lạc Hà tới Hải Lão Thiết ở Bến Vong Xuyên, mỗi người một chân dung vẽ riêng, thấy rõ mặt; máy tính hiện 96 px, điện thoại 64 px. Bảy người trước đây dùng hình Xianxia đổi sang hình mới; hai lái buôn Mạc Thông và Phó Quang không còn chung một mặt. Tải theo nhu cầu, thiếu gói thì hộp thoại như cũ.

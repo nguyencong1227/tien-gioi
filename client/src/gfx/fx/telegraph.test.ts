@@ -24,6 +24,7 @@ import {
   planWarn,
   telegraphLimits,
   warnAlive,
+  warnArtParams,
   warnCovers,
   warnArcSteps,
   warnBurst,
@@ -506,5 +507,54 @@ describe("telegraph: VÀNH KHUYÊN (r0, mục 42 trùm)", () => {
     expect(warnCovers(solid, 100, 100, 0)).toBe(true);
     expect(warnCovers(solid, 220, 100, 0)).toBe(true);
     expect(warnCovers(solid, 221, 100, 0)).toBe(false);
+  });
+});
+
+describe("warnArtParams (số đo cho shader BD, #2942)", () => {
+  const so = (o: Partial<WarnMsg>, t = 0, d = false) =>
+    warnArtParams([], planWarn(warn({ ms: 1000, ...o } as Partial<WarnMsg>))!, t, d);
+
+  it("bốn dáng: số đo máy chủ gửi, mã dáng, góc; tròn thì bỏ góc", () => {
+    expect(so({ r: 90, angle: 1 }).slice(0, 4)).toEqual([90, 0, 0, 0]);
+    expect(so({ r: 100, r0: 60 } as never).slice(0, 4)).toEqual([100, 60, 0, 1]);
+    expect(so({ shape: "cone", r: 100, arc: 1.5, angle: 0.5 }).slice(0, 4)).toEqual([
+      100, 1.5, 0.5, 2,
+    ]);
+    expect(so({ shape: "line", r: 200, w: 60, angle: 0.5 }).slice(0, 4)).toEqual([200, 60, 0.5, 3]);
+  });
+
+  it("khung chữ nhật bọc trọn vùng (dư 2 px), kể cả quạt rộng hơn nửa vòng", () => {
+    for (const o of [
+      { r: 90 },
+      { shape: "cone", r: 100, arc: 1.5 },
+      { shape: "cone", r: 100, arc: 4 },
+      { shape: "line", r: 200, w: 60 },
+    ] as Partial<WarnMsg>[]) {
+      const plan = planWarn(warn({ x: 0, y: 0, angle: 0, ...o } as Partial<WarnMsg>))!;
+      const [x0, y0, w, h] = warnArtParams([], plan, 0, false).slice(8) as [
+        number,
+        number,
+        number,
+        number,
+      ];
+      let [a, b, c, d] = [0, 0, 0, 0];
+      for (let x = -320; x <= 320; x++)
+        for (let y = -120; y <= 120; y++)
+          if (warnCovers(plan, x, y))
+            [a, b, c, d] = [Math.min(a, x), Math.min(b, y), Math.max(c, x), Math.max(d, y)];
+      const du = [a - x0, b - y0, x0 + w - c, y0 + h - d];
+      for (const v of du) expect(v, JSON.stringify([o, du])).toBeGreaterThanOrEqual(1);
+      for (const v of du) expect(v, JSON.stringify([o, du])).toBeLessThanOrEqual(4);
+    }
+  });
+
+  it("đầy đúng lúc đòn đáp, rồi ba khung đáp trong WARN_FADE_MS; tám khung một vòng", () => {
+    const g = (t: number) => so({}, t).slice(4, 7);
+    expect(g(0)).toEqual([0, 0, 0]);
+    expect(g(999)[2]).toBe(0);
+    expect(g(1000)[0]).toBe(1);
+    expect([1000, 1050, 1100, 1139].map((t) => g(t)[2])).toEqual([1, 2, 3, 3]);
+    expect([140, 980, 1120].map((t) => so({ ms: 3000 }, t)[5])).toEqual([1, 7, 0]);
+    expect(so({}, 0, true)[7]).toBe(1);
   });
 });

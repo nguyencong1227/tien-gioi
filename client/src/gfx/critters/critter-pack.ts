@@ -3,7 +3,7 @@ import type Phaser from "phaser";
 import type { GameMap } from "@tien-gioi/shared";
 import { CRITTER_TEX, CritterLayer } from "./critter-layer";
 import { speciesOf } from "./critter-plan";
-import { CRITTER_PNG, CRITTER_SHEET } from "./critter-sheet";
+import { CRITTER_SHEET } from "./critter-sheet";
 
 /** Ảnh đang giải mã cho lớp hiện tại; lớp bị gỡ giữa chừng thì ảnh về tới cũng bỏ. */
 let pending: HTMLImageElement | undefined;
@@ -26,7 +26,7 @@ export function createCritters(scene: Phaser.Scene, map: GameMap): CritterLayer 
     });
     tex.refresh();
   };
-  img.src = CRITTER_PNG;
+  img.src = "/assets/sinh-vat/sinh-vat.png";
   return new CritterLayer(scene, map, rows, () => {
     pending = undefined;
     if (scene.textures.exists(CRITTER_TEX)) scene.textures.remove(CRITTER_TEX);

@@ -19,6 +19,7 @@ import {
 } from "../monster-status";
 import { parseChainPts, planChainFx, planComboBurst } from "../gfx/fx/ct2-fx";
 import { TelegraphLayer } from "../gfx/fx/telegraph-layer";
+import { loadWarnArt, makeWarnImage } from "../gfx/fx/warn-art";
 import { WARN_MAX_MS } from "../gfx/fx/telegraph";
 import { PBoltLayer } from "../gfx/fx/pbolt-layer";
 import { WindupLayer, type WindupWatchResult } from "../gfx/fx/windup-layer";
@@ -1147,6 +1148,7 @@ export class WorldScene extends Phaser.Scene {
     this.startBossMoments();
     this.telegraphs = new TelegraphLayer(this, {
       boltSkin: (element) => this.monFx.ready(boltPart(element)),
+      warnImage: () => makeWarnImage(this),
       emitterBudget: () => getQuality().emitterBudget,
       reduced: () => getQuality().reducedMotion,
       inView: (x, y, pad) => this.inView(x, y, pad),
@@ -1160,6 +1162,7 @@ export class WorldScene extends Phaser.Scene {
         sound.warn();
       },
     });
+    if (getQuality().tier !== "low") loadWarnArt(this);
     this.pbolts = new PBoltLayer(this, {
       emitterBudget: () => getQuality().emitterBudget,
       reduced: () => getQuality().reducedMotion,
