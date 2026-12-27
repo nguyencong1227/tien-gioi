@@ -226,6 +226,8 @@ describe("áo choàng 5-6, hài 10-11", () => {
         );
         const ha = ["1", ...TP.MA_HAI_TP2].map((m) => lop(S, { hai: m }, g, d, a, f, "boots"));
         for (const ds of [ch, ha]) {
+          // ngồi, ngã sấp nhìn từ trước: thân che hết bàn chân nên hài không vẽ (`hai-gon.test.ts`)
+          if (ds === ha && d === "down" && !ha.at(-1)!.length) continue;
           expect(new Set(ds.map((p) => JSON.stringify(p))).size, nhan).toBe(3);
           for (const p of ds.slice(1))
             for (const q of p) if (!ok.has(q[2])) expect.fail(`${nhan} #${q[2].toString(16)}`);
