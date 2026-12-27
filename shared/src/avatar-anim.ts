@@ -41,7 +41,9 @@ export type AvatarState =
   | "cast_sweep_cao"
   | "cast_raise_cao"
   | "cast_slam_cao"
-  | "cast_channel_cao";
+  | "cast_channel_cao"
+  // ĐỘT PHÁ cảnh giới (NV-27..29, QUYET_DINH_M3 mục 116): ngồi vận khí, nhấc khỏi đất, khí bung, đáp xuống. Chỉ gói bản 2 có hàng này; gói bản 1 thì client phải lùi về `idle`.
+  | "dot_pha";
 
 export interface AvatarAnimDef {
   state: AvatarState;
@@ -79,6 +81,8 @@ export const AVATAR_ANIMS: readonly AvatarAnimDef[] = [
   { state: "cast_raise_cao", directional: true, frames: 10, fps: 20, loop: false },
   { state: "cast_slam_cao", directional: true, frames: 10, fps: 20, loop: false },
   { state: "cast_channel_cao", directional: true, frames: 10, fps: 14, loop: false },
+  // Đột phá (mục 116): 16 khung x 110 ms = 1,76 giây, phát một lần; số chính thức vẫn do `anchors.json` của gói bản 2 khai.
+  { state: "dot_pha", directional: true, frames: 16, fps: 9, loop: false },
 ];
 
 export const AVATAR_STATES: readonly AvatarState[] = AVATAR_ANIMS.map((a) => a.state);
@@ -171,7 +175,7 @@ export function avatarRows(): AvatarRow[] {
 }
 
 /**
- * Tổng số khung của một ngoại hình ĐỦ HƯỚNG (tính cả `left`): 381 với bảng hiện tại (181 của bảy trạng thái cũ + 200 của năm hàng bậc cao). Con số của thiết kế mục 4.1 / 7: một ngoại hình ghép đầy đủ ~181 khung
+ * Tổng số khung của một ngoại hình ĐỦ HƯỚNG (tính cả `left`): 445 với bảng hiện tại (181 của các trạng thái cũ + 200 của năm hàng bậc cao + 64 của đột phá). Con số của thiết kế mục 4.1 / 7: một ngoại hình ghép đầy đủ ~181 khung
  * (~2,1 MB ở 48x64 RGBA) nên CẤM "một texture đầy đủ cho mỗi người", chỉ ghép theo hàng đang cần.
  */
 export function avatarTotalFrames(): number {
