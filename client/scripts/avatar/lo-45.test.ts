@@ -488,7 +488,6 @@ describe("khuôn mặt 195-198", () => {
   it.each(CO)("%s: nét riêng: chấm bi / khoá kéo / bò tót / cá voi sát thủ", (_i, S) => {
     const max = (p: Diem[], i: 0 | 1) => Math.max(...p.map((q) => q[i]));
     const min = (p: Diem[], i: 0 | 1) => Math.min(...p.map((q) => q[i]));
-    const beX = (p: Diem[], x: number) => { const v = p.filter((q) => q[0] === x).map((q) => q[1]); return Math.max(...v) - Math.min(...v) + 1; }; // prettier-ignore
     const thuong = mat(S, 1);
     // bốn mặt nạ kín chừa đúng tròng mắt ở mọi hướng
     for (const m of MA_MAT_LO_45)
