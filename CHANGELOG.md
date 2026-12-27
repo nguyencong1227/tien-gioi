@@ -6,8 +6,8 @@
 
 ### Người chơi
 
-- **Mười một bản đồ và 25 trùm còn lại có tranh riêng (N, #3222, QUYET_DINH_M3 mục 109):** qua cổng tới Lang Hoang, Uy Vân Kinh, Triều Khư, U Hồn Điện, Kiếm Trạch, Thiên Môn Hạ và năm vùng yêu tộc có tranh cảnh, đầu Sơn Hà Đồ cũng vậy; mọi trùm có ảnh ở đầu thanh máu. Tranh chỉ tải khi cần.
 - **Khoảnh khắc của nhân vật có hình riêng (N, #2895, QUYET_DINH_M3 mục 116):** lên tầng có dải chân khí xoắn quanh người; đột phá thành công nở đài sen vàng và vầng đạo sau đầu; thất bại thì vầng đạo vỡ, sen ngả tím; gục thấy hồn rời xác; sống lại thì chồi non mọc quanh chân. Từ bậc Vừa; bậc Thấp và khi giảm chuyển động giữ hiệu ứng cũ.
+- **Mười một bản đồ và 25 trùm còn lại có tranh riêng (N, #3222, QUYET_DINH_M3 mục 109):** qua cổng tới Lang Hoang, Uy Vân Kinh, Triều Khư, U Hồn Điện, Kiếm Trạch, Thiên Môn Hạ và năm vùng yêu tộc có tranh cảnh, đầu Sơn Hà Đồ cũng vậy; mọi trùm có ảnh ở đầu thanh máu. Tranh chỉ tải khi cần.
 - **Ngoại hình lô bốn mươi lăm, chờ duyệt (I, #2830; người chơi CHƯA thấy đổi):** bốn kiểu tóc (tê giác, máy giặt, máy hát, điện thoại quay số), bốn mặt nạ (chấm bi, khoá kéo, bò tót, cá voi sát thủ), bốn phụ kiện (bọ cạp, vượn cáo, heo vòi, cá ngựa), bốn ngoại hình vũ khí (đinh vít, măng tây, vòi sen, kẹp phơi). Sửa PK-178 cá đuối (vây khép hình thoi), VK-178 cành dương xỉ (chót lá sáng) và TOC-191 khủng long (mắt rõ khi nhìn chéo).
 
 ## [0.7.4] — 27/12/2026: chân dung NPC mới, nền đăng nhập và thẻ bản đồ vẽ lại, nhân vật tám hướng, âm thanh mới
