@@ -544,7 +544,9 @@ describe("warnArtParams (số đo cho shader BD, #2942)", () => {
             [a, b, c, d] = [Math.min(a, x), Math.min(b, y), Math.max(c, x), Math.max(d, y)];
       const du = [a - x0, b - y0, x0 + w - c, y0 + h - d];
       for (const v of du) expect(v, JSON.stringify([o, du])).toBeGreaterThanOrEqual(1);
-      for (const v of du) expect(v, JSON.stringify([o, du])).toBeLessThanOrEqual(4);
+      // quạt rộng hơn nửa vòng: khung lấy cả hình tròn, dư bên trái
+      if (!(o.arc! > Math.PI))
+        for (const v of du) expect(v, JSON.stringify([o, du])).toBeLessThanOrEqual(4);
     }
   });
 

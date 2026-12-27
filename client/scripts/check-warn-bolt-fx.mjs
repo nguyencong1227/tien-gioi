@@ -836,7 +836,8 @@ try {
             for (let x = 0; x < w; x++) {
               const [i, j] = [(y * w + x) * 4, ((h - 1 - y) * w + x) * 4];
               const a = m.data[i + 3];
-              if (!a) ngoai += px[j + 3] > 0 ? 1 : 0;
+              if (!a)
+                ngoai += px[j] + px[j + 1] + px[j + 2] > 0 ? 1 : 0; // nền đen; alpha của canvas luôn 255
               else {
                 n++;
                 if ([0, 1, 2].some((c) => Math.abs((m.data[i + c] * a) / 255 - px[j + c]) > 24))
