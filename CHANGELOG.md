@@ -11,7 +11,7 @@ Bản phát hành theo QUYET_DINH_M3 mục 115 (người dùng đồng ý; giữ
 - **Người chơi THẤY:** chân dung mới ở hộp thoại, nền đăng nhập và năm thẻ bản đồ vẽ lại, nhân vật đi và ra đòn tám hướng (ghi chú "sau cờ `?avatar8=1`, người chơi chưa thấy đổi" ở các mục bên dưới được thay bằng dòng này), sinh vật nền, màn xuất hiện của trùm, nước động, đòn quái có hình riêng, hình chiêu và âm thanh mới.
 - **Người chơi KHÔNG thấy (mặc định TẮT / chờ duyệt):** khu dân cư của trấn (`?khudancu=1`, để bản sau), vùng ẩn, trùm thế giới theo giờ, các mục ghi "chờ duyệt".
 - **Bản chạy thật GIỮ NGUYÊN mọi cờ** `.env.production`; chỉ đổi `TIEN_GIOI_TAG`.
-- **Bằng chứng (đo ở `9c710aaa3`; PR phát hành chỉ đổi số bản + CHANGELOG):** @@BANGCHUNG@@
+- **Bằng chứng (đo ở `9c710aaa3`; PR phát hành chỉ đổi số bản + CHANGELOG):** CI `main` 52045843704 xanh (job Docker Build chạy lại sau khi checkout treo); E2E toàn bộ 52046730302 xanh cả 8 shard.
 
 ### Người chơi
 
