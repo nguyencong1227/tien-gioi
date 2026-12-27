@@ -197,7 +197,7 @@ export const MU_TP42 = {
     cho: "chung",
     ve({ R, cx, Y, sau, khoi, nho }) {
       khoi(
-        -2.2,
+        -2.1,
         -0.72,
         (t) =>
           R *
@@ -210,12 +210,12 @@ export const MU_TP42 = {
       );
       const s = sau ? -1 : 1;
       const x = Math.round(cx - 0.5);
-      for (const j of [1, 2]) nho.push([x, Y(-2.2) - j, GRIP, 3]);
+      for (const j of [1, 2]) nho.push([x, Y(-2.1) - j, GRIP, 3]);
       // lá có viền riêng (sắc 3) để không lẫn vào nền
       LA.forEach((h, j) =>
         [...h].forEach((c, i) => {
           if (c !== ".")
-            nho.push([x + s * (i + 2), Y(-2.2) - 1 + j, SUB, c === "e" ? 3 : c === "S" ? 2 : 0]);
+            nho.push([x + s * (i + 2), Y(-2.1) - 1 + j, SUB, c === "e" ? 3 : c === "S" ? 2 : 0]);
         }),
       );
       for (const j of [0, 1, 2]) nho.push([x - s * 3, Y(-1.36) + j, WHITE, 0]);
