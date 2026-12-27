@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { defineConfig, loadEnv } from "vite";
 import { colyseusNoH3 } from "./build/colyseus-no-h3";
+import { compactMapTiles } from "./build/compact-map-tiles";
 import { PHASER_ENTRY, phaserSlim } from "./build/phaser-slim";
 import { stripServerFields } from "./build/strip-server-fields";
 import { stripServerText } from "./build/strip-server-text";
@@ -52,6 +53,8 @@ export default defineConfig(({ mode }) => {
       stripServerFields(),
       // Cờ `typeof` của bản Phaser chọn lọc (#2807), xem `build/phaser-slim.ts`
       phaserSlim(),
+      // Lớp ô của bản đồ thành chuỗi chữ số: chunk `map-files` -5 KiB gzip, xem `build/compact-map-tiles.ts`
+      compactMapTiles(),
     ],
     server: { port: clientPort, strictPort: true, proxy },
     preview: { port: clientPort, strictPort: true, proxy },
