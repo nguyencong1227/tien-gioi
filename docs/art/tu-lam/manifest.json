@@ -46412,6 +46412,141 @@
         }
       ]
     },
+    "YP-187": {
+      "doi_tuong": "Y phục: Lưu ảnh bào (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-187/T.png",
+          "chu_thich": "máy ảnh ống kính tròn, đèn nháy vàng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "YP-188": {
+      "doi_tuong": "Y phục: Thải bàn quần (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-188/T.png",
+          "chu_thich": "bảng pha màu trắng, các vệt màu. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "YP-189": {
+      "doi_tuong": "Y phục: Hoả xa bào (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-189/T.png",
+          "chu_thich": "đầu tàu hoả nhìn thẳng, đèn pha vàng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "YP-190": {
+      "doi_tuong": "Y phục: Thuỷ ngưu bào (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-190/T.png",
+          "chu_thich": "đầu trâu sừng trắng cong, khoen mũi vàng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "MU-133": {
+      "doi_tuong": "Mũ: Náo chung mạo (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-133/T.png",
+          "chu_thich": "đồng hồ báo thức hai chuông vàng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "MU-134": {
+      "doi_tuong": "Mũ: Hoả long quả mạo (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-134/T.png",
+          "chu_thich": "quả thanh long tai xanh. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "MU-135": {
+      "doi_tuong": "Mũ: Cơ giáp mạo (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-135/T.png",
+          "chu_thich": "đầu người máy màn hình tối, ăng-ten vàng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "AC-87": {
+      "doi_tuong": "Áo choàng: Tàng bảo đồ phi phong (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-87/T.png",
+          "chu_thich": "bản đồ kho báu, dấu chéo và la bàn. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "AC-88": {
+      "doi_tuong": "Áo choàng: Bảo kính phi phong (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-88/T.png",
+          "chu_thich": "gương soi cầm tay khung hoa. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
     "TOC-197": {
       "doi_tuong": "Kiểu tóc tê ngưu kế (nam)",
       "nhom": "NV",

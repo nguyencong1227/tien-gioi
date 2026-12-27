@@ -99,6 +99,7 @@ import { CHOANG_TP39, MU_TP39, OUTFITS_TP39 } from "./trang-phuc-39.mjs";
 import { CHOANG_TP40, MU_TP40, OUTFITS_TP40 } from "./trang-phuc-40.mjs";
 import { CHOANG_TP41, MU_TP41, OUTFITS_TP41 } from "./trang-phuc-41.mjs";
 import { CHOANG_TP42, MU_TP42, OUTFITS_TP42 } from "./trang-phuc-42.mjs";
+import { CHOANG_TP43, MU_TP43, OUTFITS_TP43 } from "./trang-phuc-43.mjs";
 import { CHOANG_TP9, MU_TP9, OUTFITS_TP9 } from "./trang-phuc-9.mjs";
 
 /** Dải bốn sắc [sáng, gốc, tối, mực] sinh từ MỘT màu gốc (quy ước nhuộm: `docs/art/NGOAI_HINH_LOP.md`). */
@@ -358,6 +359,7 @@ export function frameLayers(S, look, dir, anim, f, P) {
           OUTFITS_TP40[look.outfit] ??
           OUTFITS_TP41[look.outfit] ??
           OUTFITS_TP42[look.outfit] ??
+          OUTFITS_TP43[look.outfit] ??
           OUTFITS_TB[look.outfit] ??
           OUTFITS_TB2[look.outfit],
       ),
@@ -412,7 +414,8 @@ export function frameLayers(S, look, dir, anim, f, P) {
     CHOANG_TP39[look.choang] ??
     CHOANG_TP40[look.choang] ??
     CHOANG_TP41[look.choang] ??
-    CHOANG_TP42[look.choang]
+    CHOANG_TP42[look.choang] ??
+    CHOANG_TP43[look.choang]
   )
     parts.cloak = { layer: choangLayer(S, J, look.choang), x: 0, y: 0 };
   if (
@@ -458,6 +461,7 @@ export function frameLayers(S, look, dir, anim, f, P) {
     MU_TP40[look.mu] ??
     MU_TP41[look.mu] ??
     MU_TP42[look.mu] ??
+    MU_TP43[look.mu] ??
     MU_TP5_U[look.mu]
   ) {
     parts.hat = { layer: muTile(S, dir, look.mu), x: hx, y: hy };
