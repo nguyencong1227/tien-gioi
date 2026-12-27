@@ -6,6 +6,7 @@
  * triệu hồi, giáp, hồi máu) hoặc TÂM vùng (rơi tại chỗ, vũng, dịch chuyển, kéo).
  *
  *  - Nón / đường / lao (`cone`, `line`, `charge`): đặt ở thân trùm, XOAY theo hướng đòn (`angle` của `bossCast`, thiếu = 0); các hình khác đối xứng tâm nên không xoay.
+ *  - Chiêu có vật ĐỨNG (`info.doc`, #3337) có tờ phụ cho đòn lên / xuống: `ctHuong` chọn tờ gần hướng đòn nhất, kế hoạch chỉ xoay phần LỆCH còn lại (tối đa 45 độ); đánh chếch sang trái thì lật ngang.
  *  - Rơi tại chỗ / vũng / dịch chuyển (`circleAt`, `pool`, `blink`): tâm là điểm của `warn`; KHÔNG có `warn` thì không vẽ (`null`: đặt ở thân trùm là sai chỗ, giữ hình báo trước cũ). Vành / kéo / triệu hồi / giáp /
  *    hồi máu: tâm là thân trùm (máy chủ khoá `cast.x/y` = chỗ trùm đứng, `server/src/systems/boss.ts` `planCast`), có `warn` thì dùng chính nó.
  *  - Giờ: hình nổ lúc đòn đáp (`castMs` = `bossCast.ms` đã rút theo RTT, cùng nguồn với vùng báo); riêng HỒI MÁU chạy NGAY LÚC VẬN công, suốt `castMs`, vì khung lặp là cảnh đang vận.
@@ -48,6 +49,8 @@ export interface CtPlan {
   originX: number;
   originY: number;
   rotation: number;
+  /** Lật ngang (chỉ tờ phụ lên / xuống khi đòn chếch sang trái) */
+  flipX: boolean;
   scale: number;
   /** Đi theo thân trùm mỗi khung (chiêu lao, giáp): chỗ `x`, `y` chỉ là chỗ lúc bắt đầu */
   bam: boolean;
@@ -67,6 +70,15 @@ const XOAY = new Set<string>(["cone", "line", "charge"]);
 /** Hình CẦN tâm của `warn` (tâm khác thân trùm). */
 const CAN_TAM = new Set<string>(["circleAt", "pool", "blink"]);
 
+export type CtHuong = "len" | "xuong";
+/** Đòn hướng `angle` gần trục dọc hơn trục ngang thì là lên / xuống; đúng 45 độ, hỏng, hay hình không xoay: `undefined` (dùng tờ gốc). */
+export function ctHuong(t: string, angle: number | undefined): CtHuong | undefined {
+  if (!XOAY.has(t) || !finite(angle)) return undefined;
+  const s = Math.sin(angle);
+  if (Math.abs(s) - Math.abs(Math.cos(angle)) < 1e-6) return undefined;
+  return s < 0 ? "len" : "xuong";
+}
+
 /** Thời gian hiện của hình có đoạn lặp, theo hình chiêu; `null` khi không tính được (khai báo sai). */
 function lapSpanMs(hinh: CtShapeLike, castMs: number): number | null {
   switch (hinh.t) {
@@ -83,7 +95,7 @@ function lapSpanMs(hinh: CtShapeLike, castMs: number): number | null {
 
 /**
  * Kế hoạch vẽ một lần vận chiêu. `null` khi không vẽ được (dữ liệu hỏng, hình rơi tại chỗ mà thiếu `warn`, chiêu mưa: đi đường `ctRainPlan`, hoặc tờ có đoạn lặp mà hình chiêu không có giờ để lặp):
- * lớp vẽ giữ hình báo trước cũ cho lần này.
+ * lớp vẽ giữ hình báo trước cũ cho lần này. `huong`: `id` / `info` là tờ phụ lên / xuống.
  */
 export function ctPlanOf(
   id: string,
@@ -91,6 +103,7 @@ export function ctPlanOf(
   hinh: CtShapeLike,
   cast: CtCast,
   centre?: CtCentre,
+  huong?: CtHuong,
 ): CtPlan | null {
   if (hinh.t === "rain") return null;
   if (!finite(cast.x) || !finite(cast.y) || !finite(cast.ms) || cast.ms < 0) return null;
@@ -117,7 +130,13 @@ export function ctPlanOf(
     y,
     originX: info.neo[0] / info.w,
     originY: info.neo[1] / info.h,
-    rotation: XOAY.has(hinh.t) ? angle : 0,
+    // tờ phụ đã vẽ sẵn theo trục dọc: chỉ xoay phần lệch; `sin(angle - trục)` gọn về [-45, 45] độ dù `angle` lệch bội của 2 PI
+    rotation: huong
+      ? Math.asin(Math.sin(angle - (huong === "len" ? -Math.PI / 2 : Math.PI / 2)))
+      : XOAY.has(hinh.t)
+        ? angle
+        : 0,
+    flipX: huong !== undefined && Math.cos(angle) < -1e-6,
     scale: info.tiLe,
     bam: info.bam,
     delayMs: hinh.t === "heal" ? 0 : cast.ms,
@@ -146,6 +165,7 @@ export function ctRainPlan(
     originX: info.neo[0] / info.w,
     originY: info.neo[1] / info.h,
     rotation: 0,
+    flipX: false,
     scale: info.tiLe,
     bam: false,
     delayMs: warnMs,

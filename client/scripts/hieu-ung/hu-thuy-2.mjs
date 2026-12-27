@@ -1238,6 +1238,7 @@ export const HU_THUY_2 = {
     h: 172,
     so_khung: 8,
     neo: [6, 86],
+    dung: true,
     ve: noDaoBaiKhong,
     chu_thich:
       "Nộ Đào Bài Không (Thủy, cone): VẼ RIÊNG: ba lớp sóng bạc đầu nối nhau, lớp sau cao và nặng hơn lớp trước; lớp ba đổ sập thành bọt tung",

@@ -34,7 +34,7 @@ export const DEFAULT_MANIFEST_PATH = path.resolve(DEFAULT_PACKS_DIR, "manifest.j
 
 /** Các giới hạn khớp chính xác bộ nạp client (client/src/gfx/packs.ts) */
 export const PACK_ID_RE = /^[a-z0-9_:.-]{1,64}$/i;
-export const MAX_PACKS = 64;
+export const MAX_PACKS = 128;
 export const MAX_FILES_PER_PACK = 512;
 export const MAX_PATH_LENGTH = 200;
 

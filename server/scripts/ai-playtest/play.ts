@@ -627,8 +627,12 @@ async function walkToNpc(
   label: string,
   opts: { timeout?: number; nearPx?: number; offset?: number } = {},
 ): Promise<void> {
-  await walkToPoint(tab, npcStand(npc, opts.offset), label, {
-    timeout: opts.timeout,
+  const dich = npcStand(npc, opts.offset);
+  const tu = await samplePred(tab);
+  // hạn theo quãng đường: khu dân cư đặt NPC xa nhau hơn (Trưởng trấn -> Hà lão ~640 px), máy CI chậm đi hết hơn 20 s
+  const hanDi = Math.max(20000, 8000 + 50 * Math.hypot(dich.x - tu.x, dich.y - tu.y));
+  await walkToPoint(tab, dich, label, {
+    timeout: opts.timeout ?? hanDi,
     nearPx: opts.nearPx,
   });
   await tab.waitFor(

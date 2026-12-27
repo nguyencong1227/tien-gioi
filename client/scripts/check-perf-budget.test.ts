@@ -51,7 +51,7 @@ import { MAP_CARDS } from "../src/map-card";
 import { GATE_LOW_FRAMES, GATE_MAP, GATE_SHEET } from "../src/gfx/dungeon-gate/gate-art";
 import { MARK_FRAMES, marksToLoad, type MarkArt } from "../src/gfx/mark/mark-art";
 import { speciesOf } from "../src/gfx/critters/critter-plan";
-import { CRITTER_PNG, CRITTER_ROWS, CRITTER_SHEET } from "../src/gfx/critters/critter-sheet";
+import { CRITTER_ROWS, CRITTER_SHEET } from "../src/gfx/critters/critter-sheet";
 import { WEATHER_PNG } from "../src/gfx/weather-art/weather-sheet";
 import { writePacksManifest } from "./build-packs.mjs";
 import { Surface } from "./avatar/surface.mjs";
@@ -279,7 +279,7 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
     }
   });
 
-  it("perf-budget.json thật: có HAI trần (khởi động + tổng JS), khởi động nhỏ hơn tổng, tổng giữ 592 KB (mục 114, #3207; trước đó 584; #1088: 540; S3a #1206 nâng +8 cho tệp bản đồ Tiled nhận ở client; 28/11/2026 nâng +12 cho nội dung chương 5-6, #1465 / #1466; 16/12/2026 nâng +12 cho dữ liệu đợt 4: bản đồ yêu tộc, tháp, ngoại trang; 17/12/2026 nâng +12 cho mã bộ rải cảnh quan #2163 khi các hướng cắt rẻ đã dùng hết)", () => {
+  it("perf-budget.json thật: có HAI trần (khởi động + tổng JS), khởi động nhỏ hơn tổng, tổng giữ 600 KB (mục 116; trước đó 592 ở mục 114 / #3207, 584; #1088: 540; S3a #1206 nâng +8 cho tệp bản đồ Tiled nhận ở client; 28/11/2026 nâng +12 cho nội dung chương 5-6, #1465 / #1466; 16/12/2026 nâng +12 cho dữ liệu đợt 4: bản đồ yêu tộc, tháp, ngoại trang; 17/12/2026 nâng +12 cho mã bộ rải cảnh quan #2163 khi các hướng cắt rẻ đã dùng hết)", () => {
     const budget = JSON.parse(
       fs.readFileSync(path.join(__dirname, "../perf-budget.json"), "utf-8"),
     ) as { static: Record<string, number> };
@@ -287,15 +287,15 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
     expect(typeof budget.static.totalJsGzipKb).toBe("number");
     expect(budget.static.startupGzipKb).toBeLessThan(budget.static.totalJsGzipKb!);
     expect(budget.static.startupGzipKb).toBeLessThanOrEqual(500);
-    expect(budget.static.totalJsGzipKb).toBeLessThanOrEqual(592);
+    expect(budget.static.totalJsGzipKb).toBeLessThanOrEqual(600);
     expect(budget.static.bundleGzipKb).toBeUndefined();
   });
 
-  it("perf-budget.json thật: mốc XEM LẠI `totalJsWarnKb` = 584, sát dưới trần tổng (B, #2091; đổi trần thì phải đổi mốc có chủ ý)", () => {
+  it("perf-budget.json thật: mốc XEM LẠI `totalJsWarnKb` = 592, sát dưới trần tổng (B, #2091; đổi trần thì phải đổi mốc có chủ ý)", () => {
     const budget = JSON.parse(
       fs.readFileSync(path.join(__dirname, "../perf-budget.json"), "utf-8"),
     ) as { static: Record<string, number> };
-    expect(budget.static.totalJsWarnKb).toBe(584);
+    expect(budget.static.totalJsWarnKb).toBe(592);
     expect(budget.static.totalJsWarnKb).toBeLessThan(budget.static.totalJsGzipKb!);
     expect(budget.static.totalJsGzipKb! - budget.static.totalJsWarnKb!).toBeLessThanOrEqual(8);
   });
@@ -759,14 +759,11 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
     expect(markBytesByTier(path.join(ASSETS, "khong-co")).mid).toBe(0);
   });
 
-  it("sinh vật nền và hạt thời tiết (#2901) được tính: theo loài của từng bản đồ, theo cỡ ảnh nhúng thật", () => {
-    const co = (uri: string) => {
-      const b = Buffer.from(uri.split(",")[1]!, "base64");
-      return [b.readUInt32BE(16), b.readUInt32BE(20)] as const;
-    };
-    const [tw, th] = co(WEATHER_PNG);
+  it("sinh vật nền và hạt thời tiết (#2901) được tính: theo loài của từng bản đồ, theo cỡ ảnh thật", () => {
+    const co = (b: Buffer) => [b.readUInt32BE(16), b.readUInt32BE(20)] as const;
+    const [tw, th] = co(Buffer.from(WEATHER_PNG.split(",")[1]!, "base64"));
     expect(WEATHER_ART_BYTES).toBe(tw * th * 4);
-    const [w, h] = co(CRITTER_PNG);
+    const [w, h] = co(fs.readFileSync(path.join(ASSETS, "sinh-vat/sinh-vat.png")));
     expect([w, h]).toEqual([
       CRITTER_SHEET.w * CRITTER_SHEET.cols,
       CRITTER_SHEET.h * CRITTER_ROWS.length,
@@ -775,6 +772,8 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
     for (const m of MAPS)
       expect(b[m.id] ?? 0, m.id).toBe(speciesOf(m.id).length * w * CRITTER_SHEET.h * 4);
     expect(b.kiem_trach).toBeGreaterThan(0);
+    const tinh = calculateStaticTextureMemory(ASSETS).items.map((i) => i.name);
+    expect(tinh.some((n) => n.startsWith(`sinh-vat${path.sep}`))).toBe(false);
     // và thật sự nằm trong tổng của ca xấu nhất
     const distDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-sv-")); // CI chạy test khi chưa build
     fs.mkdirSync(path.join(distDir, "assets"));
@@ -2259,7 +2258,7 @@ describe("checkTrFxMemory: kho dấu hiệu trạng thái TR (#2987)", () => {
       expect(r.sheetCount).toBe(7);
       expect(r.bytesByTier).toEqual({
         low: 0,
-        mid: 4 * full,
+        mid: 6 * full + 56 * 4 * 44 * 4,
         high: 6 * full + 56 * 4 * 44 * 4,
         ultra: 6 * full + 56 * 4 * 44 * 4,
       });
@@ -2269,6 +2268,17 @@ describe("checkTrFxMemory: kho dấu hiệu trạng thái TR (#2987)", () => {
         mid: full,
       });
       expect(DEFAULT_TR_FX_LIMITS.capByTier.low).toBe(0);
+      // tờ có bảng cắt: tính phần lên GPU, không tính cả dải
+      fs.writeFileSync(
+        path.join(dir, "fx-tr", "manifest.json"),
+        JSON.stringify({ sheets: { p: { w: 56, h: 44, frames: 54, cat: { w: 100, h: 20 } } } }),
+      );
+      expect(checkTrFxMemory(dir).bytesByTier).toEqual({
+        low: 0,
+        mid: 8000,
+        high: 8000,
+        ultra: 8000,
+      });
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }

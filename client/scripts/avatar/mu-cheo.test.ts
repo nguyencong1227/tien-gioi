@@ -49,9 +49,9 @@ describe("mũ góc chéo", () => {
     const chu = (L: Lop) => `${L.ramp.join()}|${L.tone.join()}`;
     for (const [d, thang] of CHEO) {
       expect(new Set(MU.map((m) => chu(mu(d, m)))).size).toBe(MU.length);
-      // mũ tròn trơn nhìn sau lưng thì hai góc giống nhau là đúng (2, 3, 5, 25, 29, 30 và tổ ong 111 từ khi bỏ mật); còn lại phải khác
+      // mũ tròn trơn nhìn sau lưng thì hai góc giống nhau là đúng (2, 3, 5, 25, 29, 30); còn lại phải khác
       const giong = MU.filter((m) => chu(mu(d, m)) === chu(mu(thang, m)));
-      expect(giong.length, `${d}: ${giong}`).toBeLessThanOrEqual(d === "down_right" ? 0 : 7);
+      expect(giong.length, `${d}: ${giong}`).toBeLessThanOrEqual(d === "down_right" ? 0 : 6);
     }
   });
 
@@ -94,7 +94,8 @@ describe("mũ góc chéo", () => {
           if (!ho(mu(thang, ma, C)).length && ho(mu(d, ma, C)).length)
             hong.push(`${ma} ${C.headR} ${d}: ${ho(mu(d, ma, C)).join(" ")}`);
     expect(hong).toEqual([]);
-    for (const [d] of CHEO) expect(ho(mu(d, "84")).length, `84 ${d}`).toBe(2);
+    // phép đếm có răng: vành mũ 14 nhìn sau lưng vốn hở đúng một điểm
+    expect(ho(mu("up_right", "14")).length).toBe(1);
   });
 
   it("phủ đỉnh đầu hay không thì góc chéo giống nhìn thẳng (bộ ghép dựa vào đó để giấu búi tóc)", () => {
@@ -149,7 +150,7 @@ describe("mũ góc chéo", () => {
     }
   });
 
-  it("mặt nạ cáo và nơ tai thỏ nằm bên GẦN; mặt hổ, mặt gấu quay sang phải", () => {
+  it("mặt nạ cáo và nơ tai thỏ nằm bên GẦN; mặt hổ quay sang phải", () => {
     const x = (ma: string, d: string, f: (p: number[]) => boolean) => tam(diem(mu(d, ma)).filter(f)); // prettier-ignore
     const trang = (p: number[]) => p[2] === RAMP.WHITE;
     expect(x("16", "down_right", trang)).toBeLessThan(-0.3);
@@ -165,9 +166,7 @@ describe("mũ góc chéo", () => {
     expect(Math.min(...tai("down_right"))).toBeLessThan(-Math.max(...tai("down_right")) - 1);
     expect(Math.max(...tai("up_right"))).toBeGreaterThan(-Math.min(...tai("up_right")) + 1);
     // so với chính hình nhìn thẳng (ở giữa): cụm mặt phải dời sang phải rõ rệt
-    const den = (p: number[]) => p[2] === RAMP.SUB && p[1] > -R * 1.45 && p[1] < -R * 0.7;
     const nanh = (p: number[]) => trang(p) && p[1] < -R * 0.6 && p[1] > -R * 1.3;
-    expect(x("26", "down_right", den) - x("26", "down", den)).toBeGreaterThan(0.15);
     expect(x("18", "down_right", nanh) - x("18", "down", nanh)).toBeGreaterThan(0.15);
   });
 

@@ -5,7 +5,8 @@ import path from "node:path";
 import process from "node:process";
 import { fileURLToPath, URL } from "node:url";
 import { composeFrame, LOOKS } from "./compose.mjs";
-import { DOT_PHA, tuTheDotPha } from "./dot-pha.mjs";
+import { tuThe } from "./dong-tac.mjs";
+import { DOT_PHA } from "./dot-pha.mjs";
 import { pose, SIZES } from "./rig.mjs";
 import { Surface } from "./surface.mjs";
 
@@ -40,7 +41,7 @@ const CU = { khung: 4, ms: 167 };
 export function khungDP([g, d], f, cu = false) {
   const [le, tren, duoi] = LE;
   const o = new Surface(S.W + 2 * le, S.H + tren + duoi);
-  const P = cu ? pose("idle", f) : tuTheDotPha(f, d);
+  const P = cu ? pose("idle", f) : tuThe("dot_pha", f, d);
   const { x, y, cao } = P.doi ?? { x: 0, y: 0, cao: 0 };
   const tam = le + S.cx + x + (P.can ?? 0);
   for (let j = -2; j <= 2; j++)

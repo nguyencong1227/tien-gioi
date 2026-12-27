@@ -1,6 +1,5 @@
-// ĐỘT PHÁ / thăng cảnh giới (#3115, CHỜ DUYỆT: thẻ NV-27 .. NV-29): ngồi xuống vận khí, cả người nhấc khỏi mặt đất, khí bung ra tay dang áo tóc tung, rồi đáp xuống đứng dậy.
-// Dùng khung chốt của `ra-chieu.mjs`. CỐ Ý không nằm trong `DONG_TAC`: gói phiên bản 2 trong game không đổi tới khi người dùng tick.
-import { nacToc } from "./dong-tac.mjs";
+// ĐỘT PHÁ / thăng cảnh giới (#3115, thẻ NV-27 .. NV-29, người dùng duyệt ở mục 116): ngồi xuống vận khí, cả người nhấc khỏi mặt đất, khí bung ra tay dang áo tóc tung, rồi đáp xuống đứng dậy.
+// Dùng khung chốt của `ra-chieu.mjs`. `dong-tac.mjs` nhập tệp này nên KHÔNG nhập ngược lại: bảng nấc tóc `nacToc` được truyền vào.
 import { tuTheChieu } from "./ra-chieu.mjs";
 
 const NGOI = { cR: [66, 10, 60], cL: [66, 10, 60] }; // xếp bằng (`chan`: khoá đất theo gối)
@@ -62,8 +61,8 @@ const TAY_NGANG = {
   12: tayNgang(50, -34),
 };
 
-/** Tư thế khung `f` nhìn từ `dir` (cùng dạng với `tuThe` của `dong-tac.mjs`, kèm `doi`, `can`). */
-export function tuTheDotPha(f, dir) {
+/** Tư thế khung `f` nhìn từ `dir` (cùng dạng với `tuThe` của `dong-tac.mjs`, kèm `doi`, `can`). `nacToc` = bảng nấc tóc của `dong-tac.mjs`. */
+export function tuTheDotPha(f, dir, nacToc) {
   const h = dir === "left" ? "right" : dir;
   const p = tuTheChieu("dot_pha", f, h, nacToc, DOT_PHA);
   // khuỵu xuống và chạm đất ở góc nhìn trước: kiếm buông thẳng sẽ chọc ra khỏi khung, nên chếch vào trong

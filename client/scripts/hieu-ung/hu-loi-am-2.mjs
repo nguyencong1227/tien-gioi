@@ -1409,6 +1409,7 @@ export const HU_LOI_AM_2 = {
     h: 236,
     so_khung: 8,
     neo: [6, 118],
+    dung: true,
     ve: amLoiChanHon,
     chu_thich:
       "Âm Lôi Chấn Hồn (Lôi, fan): VẼ RIÊNG: sấm đen không ánh sáng đánh vào quả chuông khói, chuông lắc, bóng chuông rung nhoè hai bên; để lại lửa dấu hồn",

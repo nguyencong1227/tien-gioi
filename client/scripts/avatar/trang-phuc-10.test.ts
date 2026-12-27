@@ -1,4 +1,4 @@
-// Trang phục đợt mười (QUYET_DINH_M3 mục 100.4, #2831): y phục 55-58, mũ 34-36, áo choàng 21-22.
+// Trang phục đợt mười (QUYET_DINH_M3 mục 100.4, #2831): y phục 55, mũ 34, 36, áo choàng 21-22.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -11,6 +11,7 @@ import { MA_OUTFIT_KD } from "./do-khoi-dau.mjs";
 import { DRAWN_DIRS, SHEET_ANIMS, writeTrangPhuc10 } from "./gen-avatar.mjs";
 import { headTileSize, MARKER, RAMP } from "./layers.mjs";
 import { MA_MAT, matTile } from "./mat.mjs";
+import { duocGiu } from "./mon-giu.mjs";
 import { MA_MU, muTile } from "./mu.mjs";
 import { SIZES, skeleton } from "./rig.mjs";
 import { MA_SHOP } from "./shop.mjs";
@@ -51,8 +52,8 @@ const moiKhung = (fn: (g: string, d: string, a: string, f: number) => void) => {
 };
 
 const O = [
-  ["outfit", TP.OUTFITS_TP10, TP.OUTFITS_TP10_MAU, [55, 56, 57, 58], [...MA_OUTFIT_TP9, ...MA_OUTFIT_TP8, ...MA_OUTFIT_TP7, ...MA_OUTFIT_TP6, ...MA_OUTFIT_TP5, ...MA_OUTFIT_TP4, ...MA_OUTFIT_TP3, ...MA_OUTFIT_TP2, ...MA_OUTFIT_KD, ...MA_SHOP.outfit!]],
-  ["hat", TP.MU_TP10, TP.MU_TP10_MAU, [34, 35, 36], [...MA_MU_TP9, ...MA_MU_TP8, ...MA_MU_TP7, ...MA_MU_TP6, ...MA_MU_TP5, ...MA_MU_TP4, ...MA_MU, ...MA_MU_TP2, ...MA_MU_TP3]],
+  ["outfit", TP.OUTFITS_TP10, TP.OUTFITS_TP10_MAU, [55], [...MA_OUTFIT_TP9, ...MA_OUTFIT_TP8, ...MA_OUTFIT_TP7, ...MA_OUTFIT_TP6, ...MA_OUTFIT_TP5, ...MA_OUTFIT_TP4, ...MA_OUTFIT_TP3, ...MA_OUTFIT_TP2, ...MA_OUTFIT_KD, ...MA_SHOP.outfit!]],
+  ["hat", TP.MU_TP10, TP.MU_TP10_MAU, [34, 36], [...MA_MU_TP9, ...MA_MU_TP8, ...MA_MU_TP7, ...MA_MU_TP6, ...MA_MU_TP5, ...MA_MU_TP4, ...MA_MU, ...MA_MU_TP2, ...MA_MU_TP3]],
   ["cloak", TP.CHOANG_TP10, TP.CHOANG_TP10_MAU, [21, 22], [...MA_CHOANG_TP9, ...MA_CHOANG_TP8, ...MA_CHOANG_TP7, ...MA_CHOANG_TP6, ...MA_CHOANG_TP5, ...MA_CHOANG_TP4, ...MA_CHOANG_TP3, ...MA_CHOANG_TP2, ...Object.keys(CHOANG), ...MA_SHOP.cloak!]],
 ] as const; // prettier-ignore
 
@@ -72,7 +73,7 @@ describe("mã", () => {
   });
 });
 
-describe("y phục 55-58", () => {
+describe("y phục 55", () => {
   it.each(CO)(
     "%s: MỌI khung: không chạm mép, chỉ màu quy ước, khác nhau (với áo cũ: khac-nhau-y-phuc)",
     (_i, S) => {
@@ -99,15 +100,13 @@ describe("y phục 55-58", () => {
       return lop(S, {}, g, "down", a, f, "boots").filter((q) => !o.has(q[1] * S.W + q[0])).length;
     };
     for (const g of GIOI) {
-      for (const m of [55, 56, 57, 58]) {
-        expect(lo(m, g, "idle", 0), `${m} ${g}`).toBeLessThanOrEqual(3);
-        const di = Array.from({ length: 6 }, (_, f) => lo(m, g, "walk", f));
-        expect(Math.max(...di), `${m} ${g} đi`).toBeGreaterThanOrEqual(2);
-      }
+      expect(lo(55, g, "idle", 0), g).toBeLessThanOrEqual(3);
+      const di = Array.from({ length: 6 }, (_, f) => lo(55, g, "walk", f));
+      expect(Math.max(...di), `${g} đi`).toBeGreaterThanOrEqual(2);
     }
   });
 
-  it.each(CO)("%s: nét riêng: tổ ong / hướng dương / mặt thú / đom đóm", (_i, S) => {
+  it.each(CO)("%s: nét riêng: tổ ong", (_i, S) => {
     for (const g of GIOI)
       for (const d of DRAWN_DIRS) {
         const K = skeleton(S, g, d, "idle", 0) as any;
@@ -120,30 +119,11 @@ describe("y phục 55-58", () => {
         expect(cua(ong, "GOLD").length, nhan).toBeGreaterThan(cua(ong, "MAIN").length);
         expect(mat.length, nhan).toBeGreaterThanOrEqual(12);
         expect(tb(mat), nhan).toBeLessThan(tb(cua(ong, "GOLD")));
-        // 56: nhuỵ sẫm nằm lọt giữa cánh vàng, cuống lá màu phụ
-        const hoa = vay(56);
-        expect(cua(hoa, "GRIP").length, nhan).toBeGreaterThanOrEqual(d === "right" ? 5 : 12);
-        expect(cua(hoa, "GOLD").length, nhan).toBeGreaterThan(cua(hoa, "GRIP").length);
-        expect(cua(hoa, "SUB").length, nhan).toBeGreaterThanOrEqual(10);
-        // 57: hàng nanh trắng nằm dưới mắt vàng, cùng ở giữa vạt
-        const thu = vay(57);
-        const nanh = cua(thu, "WHITE");
-        expect(new Set(nanh.map((q) => q[0])).size, nhan).toBeGreaterThanOrEqual(2);
-        expect(new Set(nanh.map((q) => q[1])).size, nhan).toBe(1);
-        const vang = cua(thu, "GOLD").filter((q) => Math.abs(q[0] + 0.5 - K.hipC.x) < 6 && q[1] < nanh[0]![1]); // prettier-ignore
-        expect(vang.length, nhan).toBeGreaterThanOrEqual(6);
-        // 58: đốm sáng thưa trên nền tối; lau màu phụ chỉ ở nửa dưới
-        const dom = vay(58);
-        const sao = cua(dom, "WHITE", "GOLD");
-        expect(sao.length, nhan).toBeGreaterThanOrEqual(8); // mỗi con đom đóm bốn điểm
-        expect(sao.length, nhan).toBeLessThan(dom.length * 0.2);
-        const duoi = dom.filter((q) => q[1] > day(dom) - 3);
-        expect(cua(duoi, "SUB").length, nhan).toBeGreaterThan(duoi.length * 0.3);
       }
   });
 });
 
-describe("mũ 34-36", () => {
+describe("mũ 34, 36", () => {
   const mu = (S: any, m: string, d: string) => diem(muTile(S, d, m).paint());
   it.each(CO)("%s: không cắt ở mép ô, chỉ màu quy ước, khác mọi mũ cũ, không che mắt", (_i, S) => {
     const T = headTileSize(S);
@@ -161,7 +141,7 @@ describe("mũ 34-36", () => {
         ...MA_MU_TP9,
         ...TP.MA_MU_TP10,
       ].map((m) => mu(S, m, d));
-      expect(new Set(het.map((p) => JSON.stringify(p))).size, d).toBe(36);
+      expect(new Set(het.map((p) => JSON.stringify(p))).size, d).toBe(31);
       for (const m of TP.MA_MU_TP10) {
         const p = mu(S, m, d);
         for (const [x, y, c] of p)
@@ -176,12 +156,10 @@ describe("mũ 34-36", () => {
     }
   });
 
-  it.each(CO)("%s: nét riêng: đầu lân / ốc biển / lồng đèn", (_i, S) => {
+  it.each(CO)("%s: nét riêng: đầu lân / lồng đèn", (_i, S) => {
     const T = headTileSize(S);
     const R = S.headR;
     const X = (q: Diem) => q[0] + 0.5 - T.ox;
-    const rong = (p: Diem[]) => Math.max(...p.map(X)) - Math.min(...p.map(X));
-    const tb = (p: Diem[]) => p.reduce((a, q) => a + X(q), 0) / p.length;
     for (const d of DRAWN_DIRS) {
       for (const m of TP.MA_MU_TP10) {
         const p = frameLayers(S, { ...(LOOKS as any).nu, mu: m, toc: 3 }, d, "idle", 0).parts as any; // prettier-ignore
@@ -193,14 +171,6 @@ describe("mũ 34-36", () => {
       expect(new Set(long_.map((q) => q[0])).size, d).toBeGreaterThanOrEqual(R * 1.6);
       const cao = (p: Diem[]) => Math.min(...p.map((q) => q[1]));
       expect(cao(cua(lan, "GOLD")), d).toBeLessThan(cao(cua(lan, "MAIN")) + 1);
-      // 35: chóp hẹp lệch một bên (nhìn sau thì đổi bên), miệng rộng, ngọc trai ở mép dưới
-      const oc = mu(S, "35", d);
-      const y0 = cao(oc);
-      const chop = oc.filter((q) => q[1] < y0 + 3);
-      expect(rong(chop), d).toBeLessThan(R * 1.1);
-      expect(rong(oc), d).toBeGreaterThan(R * 1.8);
-      expect(tb(chop) * (d === "up" || d === "up_right" ? -1 : 1), d).toBeGreaterThan(0.5);
-      expect(Math.min(...cua(oc, "WHITE").map((q) => q[1])), d).toBeGreaterThan(day(oc) - 4);
       // 36: thân đèn phình giữa, nan màu phụ, vành vàng ở cả trên lẫn dưới
       const den = mu(S, "36", d).filter((q) => q[1] < T.oy - R * 0.5);
       const than = [...cua(den, "MAIN"), ...cua(den, "SUB")];
@@ -275,21 +245,23 @@ describe("áo choàng 21-22", () => {
 });
 
 describe("thẻ duyệt và tệp sinh", () => {
-  it("tờ lớp và thẻ đã commit đúng bằng đầu ra của mã; gói game chưa có tệp nào của lô", () => {
+  it("tờ lớp và thẻ đã commit đúng bằng đầu ra của mã; gói game có đúng các tờ 40x52 của món được giữ", () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "trang-phuc-10-"));
     try {
       writeTrangPhuc10(path.join(dir, "lop"));
       for (const S of SZ) {
         const [a, b] = [path.join(dir, "lop", S.id), repo(`docs/art/ngoai-hinh/trang-phuc-10/${S.id}`)]; // prettier-ignore
         const ds = fs.readdirSync(a).sort();
-        expect(ds).toHaveLength(3 + 2 * (4 + 2));
+        expect(ds).toHaveLength(2 + 2 * (1 + 2));
         expect(fs.readdirSync(b).sort()).toEqual(ds);
         for (const f of ds) {
           expect(
             fs.readFileSync(path.join(b, f)).equals(fs.readFileSync(path.join(a, f))),
             `${S.id}/${f} lệch: chạy node client/scripts/avatar/gen-avatar.mjs`,
           ).toBe(true);
-          expect(fs.existsSync(repo(`client/public/assets/avatar/${S.id}/${f}`)), f).toBe(false);
+          expect(fs.existsSync(repo(`client/public/assets/avatar/${S.id}/${f}`)), f).toBe(
+            S.id === "40x52" && duocGiu(f),
+          );
         }
       }
       writeTrangPhuc10TuLam(dir);
@@ -298,7 +270,7 @@ describe("thẻ duyệt và tệp sinh", () => {
       const [moi, cu] = [doc(dir), doc(repo("docs/art/tu-lam"))];
       const the = theTrangPhuc10() as any[];
       expect(the.map((t) => t.ma)).toEqual([
-        "YP-55", "YP-56", "YP-57", "YP-58", "MU-34", "MU-35", "MU-36", "AC-21", "AC-22",
+        "YP-55", "MU-34", "MU-36", "AC-21", "AC-22",
       ]); // prettier-ignore
       for (const t of the) {
         expect(cu.ma[t.ma]).toEqual(moi.ma[t.ma]);

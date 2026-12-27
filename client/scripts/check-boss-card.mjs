@@ -16,6 +16,7 @@
  * rồi mới khẳng định ảnh vẫn ẩn; ca gói về muộn GIỮ phản hồi tới khi script thả (thay vì hẹn 4,5 giây) nên không phụ thuộc tốc độ khung.
  */
 import http from "node:http";
+import { BOSS_CARD_FLUX_BATCH } from "./art/lo-flux.mjs";
 import { BOSS_CARD_BATCH } from "./art/prompt-rules.mjs";
 import fs from "node:fs";
 import path from "node:path";
@@ -27,8 +28,10 @@ import { freePort } from "./free-port.mjs";
 import { launchChrome } from "./chrome-launch.mjs";
 import { waitUntilTrue } from "./chrome-wait.mjs";
 import { slowFrameMs, slowFrameSource } from "./slow-frame.mjs";
-/** Mỗi trùm của lô 2 và tên tệp thẻ (`prompt-rules.mjs` là nguồn; `boss-card.test.ts` giữ `BOSS_CARDS` khớp). */
-const REAL_CARDS = BOSS_CARD_BATCH.items.map((i) => [i.bossId, `${i.id}.webp`]);
+/** Mỗi trùm của lô 2 và lô 4 (#3222), tên tệp thẻ, cỡ ảnh (`prompt-rules.mjs` là nguồn; `boss-card.test.ts` giữ `BOSS_CARDS` khớp). */
+const REAL_CARDS = [BOSS_CARD_BATCH, BOSS_CARD_FLUX_BATCH].flatMap((lo) =>
+  lo.items.map((i) => [i.bossId, `${i.id}.webp`, lo.final.w]),
+);
 
 const __filename = fileURLToPath(import.meta.url);
 const REPO = path.resolve(path.dirname(__filename), "../..");
@@ -483,7 +486,7 @@ async function main() {
             "  ? ca gói thật: thẻ đầu không hiện sau 10 giây, xoá hồ sơ và mở lại trang một lần",
           );
         }
-        for (const [kind, file] of REAL_CARDS) {
+        for (const [kind, file, co] of REAL_CARDS) {
           const entry = real?.files.find((f) => f.path === `art-trum/${file}`);
           check(entry !== undefined, `manifest thật có art-trum/${file}`);
           await clearBosses();
@@ -511,8 +514,8 @@ async function main() {
             `${kind}: ảnh HIỆN, URL có băm ĐÚNG của thẻ thật (${m.artSrc})`,
           );
           check(
-            m.nw === 384 && m.nh === 384,
-            `${kind}: thẻ thật giải mã đúng 384x384 (${m.nw}x${m.nh})`,
+            m.nw === co && m.nh === co,
+            `${kind}: thẻ thật giải mã đúng ${co}x${co} (${m.nw}x${m.nh})`,
           );
           check(
             m.art.l >= m.bar.l - 0.5 && m.art.r <= m.bar.r + 0.5 && m.name.l >= m.art.r - 0.5,

@@ -14,7 +14,9 @@ export type CtTier = keyof typeof CT_STORE_CAP_BY_TIER;
 
 export const CT_MANIFEST_URL = "/assets/fx-ct/manifest.json";
 /** id tờ (`CT-01` -> `ct_01`): vừa là tên tệp vừa là khoá kho; `HU_ID_RE` không nhận gạch ngang. */
-export const CT_ID_RE = /^ct_\d{2,3}$/;
+export const CT_ID_RE = /^ct_\d{2,3}(_len|_xuong)?$/;
+/** Tờ phụ `ct_xx_len` / `ct_xx_xuong` (#3337): hình của tờ gốc `ct_xx` vẽ cho đòn đánh lên / xuống, vật đứng không bị nằm ngang. */
+const CT_DOC_RE = /^(ct_\d{2,3})_(len|xuong)$/;
 const KEY_RE = /^[a-z][a-z0-9_]{0,63}$/;
 
 /** Đường dẫn tờ `id`: chỉ id đúng dạng `ct_xx` (không bao giờ ghép đường dẫn từ chuỗi tuỳ ý). */
@@ -87,6 +89,8 @@ export interface CtSheetInfo extends HuSheetInfo {
   tiLe: number;
   /** Hình chiêu thật của máy chủ (`CtHinh`); thiếu / sai thì `CtLayer` không vẽ chiêu này. */
   hinh?: CtHinh;
+  /** Id tờ phụ cho đòn đánh lên / xuống (chỉ chiêu có vật đứng, #3337); thiếu hướng nào thì hướng đó xoay tờ gốc. */
+  doc?: { len?: string; xuong?: string };
 }
 export interface CtManifest {
   sheets: Record<string, CtSheetInfo>;
@@ -130,6 +134,19 @@ export function parseCtManifest(raw: unknown): CtManifest | undefined {
       tiLe,
       ...(hinh ? { hinh } : {}),
     };
+  }
+  // Tờ phụ: chỉ nhận khi `goc` đúng tên, tờ gốc hợp lệ và cùng số khung (giờ phát tính theo tờ gốc); mọi thứ ngoài hình lấy của tờ gốc
+  for (const [id, info] of Object.entries(base.sheets)) {
+    const m = CT_DOC_RE.exec(id);
+    if (!m) continue;
+    const goc = Object.hasOwn(sheets, m[1]!) ? sheets[m[1]!] : undefined;
+    if (!goc || (rs[id] as { goc?: unknown }).goc !== m[1] || info.frames !== goc.frames) continue;
+    const { doc, ...chung } = goc;
+    goc.doc = { ...doc, [m[2]!]: id };
+    // `cat` / `pha` là của riêng từng tờ: không để bảng cắt của tờ gốc lọt sang
+    const { cat: _cat, pha: _pha, ...khac } = chung;
+    sheets[id] = { ...khac, ...info };
+    byBoss.get(goc.boss)!.push(id); // sau mọi tờ gốc: kho chật thì tờ phụ bị bỏ trước
   }
   return { sheets, byKey, byBoss };
 }

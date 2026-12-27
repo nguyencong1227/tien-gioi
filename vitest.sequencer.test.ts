@@ -1,12 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import {
-  TEST_WEIGHTS,
-  WeightedSequencer,
-  normalizeRelPath,
-  partitionFiles,
-} from "./vitest.sequencer";
+import { WeightedSequencer, normalizeRelPath, partitionFiles, weightOf } from "./vitest.sequencer";
 
 function findTestFiles(dir: string, baseDir = dir): string[] {
   const entries = fs.readdirSync(dir, { withFileTypes: true });
@@ -139,9 +134,7 @@ describe("vitest.sequencer: cân bằng shard theo thời lượng (#1380)", () 
     const items = realFiles.map((f) => ({ spec: f, relPath: f }));
     const shards = partitionFiles(items, 3);
 
-    const weights = shards.map((shard) =>
-      shard.reduce((sum, f) => sum + (TEST_WEIGHTS[f] ?? 0.6), 0),
-    );
+    const weights = shards.map((shard) => shard.reduce((sum, f) => sum + weightOf(f), 0));
 
     const minWeight = Math.min(...weights);
     const maxWeight = Math.max(...weights);
@@ -149,6 +142,15 @@ describe("vitest.sequencer: cân bằng shard theo thời lượng (#1380)", () 
 
     // Chênh lệch cực nhỏ (dưới 10s dự kiến)
     expect(diff).toBeLessThanOrEqual(10);
+  });
+
+  it("tệp avatar MỚI chưa có trong bảng được tính 7 s (không phải 0.6 s); tệp khác vẫn 0.6 s; bảng thắng mặc định", () => {
+    expect(weightOf("client/scripts/avatar/trang-phuc-999.test.ts")).toBe(7);
+    expect(weightOf("client/src/tep-moi-khac.test.ts")).toBe(0.6);
+    expect(weightOf("server/src/balance/can-bang-sync.test.ts")).toBeGreaterThan(100);
+    expect(
+      weightOf("client/scripts/avatar/a.test.ts", { "client/scripts/avatar/a.test.ts": 2 }),
+    ).toBe(2);
   });
 
   it("đột biến chứng minh test ĐỎ: bỏ sót 1 tệp hoặc gán trùng 1 tệp", () => {

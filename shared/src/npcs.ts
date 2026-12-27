@@ -927,7 +927,7 @@ const NPC_GOC: NpcDef[] = [
     ],
     color: 0x8a5a3a,
   },
-  // Kỳ ngộ Hồ Lâm Hải (#2106, mục 83; A chốt 25/12): ẩn giả Tịch Yên ngồi bên hồ lặng ở rìa đông-bắc Mị Ảnh Trạm (chỗ vắng, hướng rừng mị).
+  // Kỳ ngộ Hồ Lâm Hải (#2106, mục 83; A chốt 25/12): ẩn giả Tịch Yên ngồi bên hồ lặng ở rìa đông-nam Mị Ảnh Trạm (chỗ vắng, hướng rừng mị).
   // Mượn flavor Hồ tộc dụ người bằng tiếng gọi / mị thuật (docs/SO_LORE_YEU_TOC.md mục 1: Mị Hồ "tiếng cười như nữ nhân gọi tên ngươi từ sau bụi cây"),
   // viết lại Tiên Giới, KHÔNG chữ Hán. Đứng (2128,3216) — trong trấn r 160px, ô đi được, cách 2 NPC trạm > 64px (`ky-ngo` test + `data-integrity` giữ).
   {
@@ -935,7 +935,7 @@ const NPC_GOC: NpcDef[] = [
     name: "Tịch Yên",
     title: "Ẩn giả Hồ Lâm",
     mapId: HO_LAM_HAI_ID,
-    // (2128, 3216): đông-bắc tâm trấn 113 px, góc vắng hướng rừng mị
+    // (2128, 3216): đông-nam tâm trấn 113 px, góc vắng hướng rừng mị
     x: 2128,
     y: 3216,
     dialog: [
