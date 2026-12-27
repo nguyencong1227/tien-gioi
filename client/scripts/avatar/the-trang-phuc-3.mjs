@@ -6,7 +6,8 @@ import process from "node:process";
 import { fileURLToPath, URL } from "node:url";
 import { Surface } from "./surface.mjs";
 import { ghiThe } from "./the-dau.mjs";
-import { KICH_AO, mau, O_CHAN, quay } from "./the-do.mjs";
+import { KICH_AO, mau, quay } from "./the-do.mjs";
+import { DAT_HAI, KIEU_HAI, khungHai, XEM_HAI } from "./the-hai.mjs";
 import {
   CHOANG_TP3,
   CHOANG_TP3_MAU,
@@ -49,13 +50,14 @@ const TA = {
 
 export function theTrangPhuc3() {
   const o = [];
-  const them = (nhom, loai, bang, khung, kieu) => {
+  const them = (nhom, loai, bang, khung, kieu, rieng) => {
     for (const [m, d] of Object.entries(bang))
       o.push({
         ma: `${nhom}-${m.padStart(2, "0")}`,
         doi_tuong: `${loai}: ${d.ten} (${CHO[d.cho]})`,
         khung: khung(m, d),
         chu_thich: `${TA[nhom][m]}. ${kieu}`,
+        ...rieng,
       });
   };
   const DU = "Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6";
@@ -70,12 +72,8 @@ export function theTrangPhuc3() {
     (m) => quay({ choang: m, choangMau: CHOANG_TP3_MAU[m], kiem: null, ...nen }, KICH_AO()),
     DU); // prettier-ignore
   them("HAI", "Hài", HAI_TP3,
-    (m, d) => {
-      const g = d.cho === "nu" ? "nu" : "nam";
-      return quay({ outfit: "vai_tho", hai: m, haiMau: HAI_TP3_MAU[m], kiem: null },
-        [[g, "down", "walk", 6], [g, "right", "walk", 6], ["nu", "right", "run", 6]], O_CHAN);
-    },
-    "Cắt phần chân 28x24: đi xuống 6, đi phải 6, chạy phải 6, mặc áo vải ngắn"); // prettier-ignore
+    (m, d) => khungHai(m, HAI_TP3_MAU[m], d.cho),
+    KIEU_HAI, DAT_HAI); // prettier-ignore
   return o;
 }
 export const writeTrangPhuc3TuLam = (dir) => ghiThe(dir, theTrangPhuc3(), TP3_NGAY);
@@ -96,7 +94,7 @@ export function writeTrangPhuc3Anh(dir) {
   };
   ghi("YP-y-phuc-3.png", ["YP"], [0, 5, 12, 16], 4);
   ghi("MU-mu-ao-choang-3.png", ["MU", "AC"], [0, 5, 12, 16], 4);
-  ghi("HAI-hai-3.png", ["HAI"], [0, 2, 7, 13], 6);
+  ghi("HAI-hai-3.png", ["HAI"], XEM_HAI, 6);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
