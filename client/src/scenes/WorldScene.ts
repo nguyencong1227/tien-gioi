@@ -4901,7 +4901,8 @@ export class WorldScene extends Phaser.Scene {
   private playPlayerMoment(id: PlayerMoment, by: string): boolean {
     const e = this.players.get(by);
     if (!e?.root.visible) return false;
-    return this.playerMoments?.play(id, e.root, by === this.sid, this.time.now) ?? false;
+    const behind = () => e.breakAnim !== undefined;
+    return this.playerMoments?.play(id, e.root, by === this.sid, this.time.now, behind) ?? false;
   }
 
   /** Gục -> hồn lìa xác, sống lại -> chồi non; bị hạ trong thách đấu thì không. Gọi mỗi khung cho mọi người chơi đang hiện. */
