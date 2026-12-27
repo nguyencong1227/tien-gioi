@@ -144,6 +144,11 @@ import { ANIMS, BODY_ANIMS, FX_ANIMS, lerpPose, pose, SIZES, skeleton } from "./
 import { decodePNG } from "./surface.mjs";
 import { COT_MAT, MA_MAT, MAT, matTile } from "./mat.mjs";
 import { MA_TOC_MOI } from "./dau-moi.mjs";
+import { MA_MAT_MOI_2 } from "./dau-moi-2.mjs";
+import { MA_MAT_LO_3 } from "./lo-3.mjs";
+import { MA_MAT_LO_4 } from "./lo-4.mjs";
+import { MA_MAT_LO_5 } from "./lo-5.mjs";
+import { MA_MAT_LO_6 } from "./lo-6.mjs";
 import { MA_TOC, TOC, tocSau, tocTruoc } from "./toc.mjs";
 
 const repo = (rel: string) => fileURLToPath(new URL(`../../../${rel}`, import.meta.url));
@@ -716,7 +721,15 @@ describe("khuôn mặt (L3, #2001) + cột nhắm mắt (#2002)", () => {
 
   it("có hình cho ĐÚNG mọi mã ô `face` của shared; mặt 1 mở mắt giữ nguyên mẫu L0", () => {
     const ma = COSMETICS.filter((c) => c.slot === "face").map((c) => c.code);
-    expect([...MA_MAT, ...MA_MAT_MOI]).toEqual([...ma].sort((a, b) => a - b));
+    expect([
+      ...MA_MAT,
+      ...MA_MAT_MOI,
+      ...MA_MAT_MOI_2,
+      ...MA_MAT_LO_3,
+      ...MA_MAT_LO_4,
+      ...MA_MAT_LO_5,
+      ...MA_MAT_LO_6,
+    ]).toEqual([...ma].sort((a, b) => a - b));
     for (const S of SZ)
       for (const d of DRAWN_DIRS)
         expect(key(matTile(S, d, 0, 1).paint() as Img)).toBe(key(faceTile(S, d).paint() as Img));
