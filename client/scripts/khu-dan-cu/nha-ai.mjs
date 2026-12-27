@@ -320,3 +320,101 @@ export function soaiPhu({ rong = 7 } = {}) {
   }
   return vien(t, MUC);
 }
+
+/**
+ * Vọng lâu của ải: thân đá thuôn dần, chòi gỗ nhô ra trên hàng dầm, mái ngói một chóp, đỉnh có lòng chảo LỬA HIỆU. Cao gần gấp đôi doanh trại.
+ * `chuong` treo chuông báo trong chòi (không thì trống trận da bò, vành son).
+ */
+export function vongLauAi({ rong = 3, chuong = true, hat = 1 } = {}) {
+  const w = rong * O;
+  const t = to(w + 42, 148);
+  const cx = t.w / 2;
+  const c = round(cx);
+  const day = t.h - 2;
+  const nua = w / 2 - 1;
+  const co0 = day - 62; // đỉnh thân đá
+  const rongO = (y) => nua - ((day - y) / 62) * 5; // thân thuôn
+  const da = daXay(DA_AI, hat + 3);
+  for (let y = co0; y <= day; y++) {
+    const r = round(rongO(y));
+    for (let x = c - r; x < c + r; x++) {
+      const u = (x + 0.5 - cx) / r;
+      const m = da(x, y);
+      t.px(x, y, y < co0 + 9 ? tron(m, MUC, 0.48) : u > 0.62 ? tron(m, MUC, 0.26) : u < -0.84 ? tron(m, 0xffffff, 0.18) : m); // prettier-ignore
+    }
+  }
+  go(t, c - nua - 1, c + nua, day - 5, day);
+  // cửa vòm gỗ đai sắt
+  for (let y = day - 24; y <= day; y++)
+    for (let x = c - 11; x < c + 11; x++) {
+      const e =
+        y >= day - 15 ? abs(x + 0.5 - cx) / 11 : hypot((x + 0.5 - cx) / 11, (day - 15 - y) / 10);
+      if (e >= 1) continue;
+      t.px(x, y, e > 0.76 ? DA_AI[x < c ? 4 : 3] : (day - y) % 8 === 5 ? THEP[1] : (x - c + 40) % 4 === 0 ? TUNG[0] : TUNG[x < c ? 3 : 2]); // prettier-ignore
+    }
+  // khe bắn tên hai tầng, sáng đèn
+  for (const [dx, y] of [
+    [-rongO(day - 38) * 0.55, day - 40],
+    [rongO(day - 38) * 0.55, day - 40],
+    [0, day - 45],
+  ]) {
+    // prettier-ignore
+    const x = round(cx + dx);
+    hop(t, x - 2, y - 1, x + 1, y + 9, DA_AI[0]);
+    hop(t, x - 1, y, x, y + 8, (_x, b) => DEN[b < y + 3 ? 1 : 2]);
+  }
+  // dầm chìa đỡ chòi
+  const r = nua + 5;
+  for (let i = 0; i < 5; i++) {
+    const x = round(cx - r + 5 + (i * (2 * r - 12)) / 4);
+    hop(t, x, co0 - 1, x + 2, co0 + 4, (p, y) => TUNG[y > co0 + 2 ? 0 : p === x ? 4 : 2]);
+  }
+  hop(t, c - r, co0 - 4, c + r - 1, co0 - 1, (_x, y) => TUNG[y === co0 - 4 ? 4 : y === co0 - 1 ? 0 : 2]); // prettier-ignore
+  // lòng chòi tối, hắt đèn
+  const san = co0 - 5;
+  hop(t, c - r + 3, san - 27, c + r - 4, san, (x, y) =>
+    tron(0x241a1e, DEN[1], max(0, 0.62 - hypot((x + 0.5 - cx) * 0.7, y - san + 14) / 24)),
+  );
+  if (chuong) {
+    // chuông đồng treo xà
+    hop(t, c - 1, san - 27, c, san - 25, TUNG[0]);
+    t.khoi([[cx, san - 22, 3, cx, san - 17, 5]], (x) => DONG[x < c - 2 ? 4 : x < c + 2 ? 3 : 2], { day: 3 }); // prettier-ignore
+    hop(t, c - 7, san - 14, c + 6, san - 13, (x, y) => DONG[y === san - 14 ? 4 : x < c ? 2 : 1]);
+    hop(t, c - 1, san - 12, c, san - 11, DONG[1]);
+  } else {
+    // trống trận: mặt da, vành son đinh đồng, bệ gỗ
+    for (let y = san - 26; y < san - 10; y++)
+      for (let x = c - 9; x < c + 9; x++) {
+        const e = hypot(x + 0.5 - cx, y + 0.5 - san + 18);
+        if (e >= 8.6) continue;
+        const dinh = floor((Math.atan2(y - san + 18, x + 0.5 - cx) / PI) * 8 + 16) % 2;
+        t.px(x, y, e > 6.2 ? (e > 7 && dinh ? DONG[4] : CO_DO[x < c ? 2 : 1]) : BAT[x + y < c + san - 20 ? 4 : 3]); // prettier-ignore
+      }
+    hop(t, c - 1, san - 19, c, san - 18, BAT[1]);
+  }
+  // vách ván thấp có lỗ, cột góc
+  hop(t, c - r, san - 10, c + r - 1, san, (x, y) => {
+    if (y === san - 10) return TUNG[4];
+    if (y === san) return TUNG[0];
+    return (x - c + 90) % 5 === 0 ? TUNG[0] : TUNG[(x - c + 90) % 5 === 1 ? 3 : 2];
+  });
+  // khiên đỏ treo giữa vách
+  t.khoi([[cx, san - 4, 5, cx, san - 4, 5]], (x, y, s) => (hypot(x + 0.5 - cx, y - san + 4) < 1.7 ? DONG[4] : CO_DO[s > 0.4 ? 2 : s > -0.2 ? 1 : 0]), { day: 3 }); // prettier-ignore
+  for (const h of [-1, 1]) {
+    const x = h < 0 ? c - r + 1 : c + r - 4;
+    hop(t, x, san - 28, x + 2, san, (p) => TUNG[p === x ? 4 : p === x + 1 ? 2 : 1]);
+  }
+  // mái
+  mai(t, { cx, nua: r + 7, noc: 8, yNoc: san - 47, yMai: san - 24, mu: 1.7, venh: 6 }, van(NGOI_AI, 5, 5)); // prettier-ignore
+  // lòng chảo lửa hiệu trên nóc
+  const n = san - 47;
+  hop(t, c - 7, n - 4, c + 6, n, (x, y) => (y === n - 4 ? DONG[4] : x < c - 2 ? DONG[2] : DONG[1]));
+  hop(t, c - 4, n + 1, c + 3, n + 2, DONG[0]);
+  t.khoi(
+    [[cx, n - 6, 5.4, cx + 0.6, n - 14, 1.2], [cx - 4, n - 5, 2.4, cx - 4.6, n - 10, 0.6], [cx + 4, n - 5, 2.4, cx + 5, n - 9, 0.6]], // prettier-ignore
+    (_x, _y, _s, f) => (f > 2.6 ? 0xfff0a8 : f > 1.2 ? 0xffb23c : 0xec6a24),
+    { day: 2 },
+  );
+  for (const h of [-1, 1]) co(t, h < 0 ? c - r + 1 : c + r - 2, san - 41, 16, CO_DO, h);
+  return vien(t, MUC);
+}
