@@ -183,9 +183,8 @@ export const MU_TP43 = {
     ve({ R, cx, Y, sau, khoi, nho }) {
       const s = sau ? -1 : 1;
       const x = Math.round(cx - 0.5);
-      const dinh = R > 6 ? -2.18 : -2.06;
       khoi(
-        dinh,
+        -2.06,
         -0.72,
         (t) => R * 1.12 * Math.sqrt(Math.max(0.3, 1 - ((t - 0.6) / 0.66) ** 2)),
         MAIN,
@@ -195,7 +194,7 @@ export const MU_TP43 = {
       );
       TUM.forEach((r, j) =>
         [...r].forEach((c, i) => {
-          if (c !== ".") nho.push([x - 4 + i, Y(dinh) - 2 + j, SUB, c === "e" ? 3 : 0]);
+          if (c !== ".") nho.push([x - 4 + i, Y(-2.06) - 2 + j, SUB, c === "e" ? 3 : 0]);
         }),
       );
       for (const [i, v] of [

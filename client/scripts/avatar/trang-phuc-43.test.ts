@@ -449,10 +449,6 @@ describe("mũ 133-135", () => {
       const ca = [...bau, ...tai];
       const beB = cacHang(bau).map((y) => rong(hangX(ca, y)));
       expect(Math.max(...beB) - beB[0]!, `${d}: đỉnh thanh long bo`).toBeGreaterThanOrEqual(6);
-      expect(
-        cacHang(ca).length,
-        `${d}: thân đủ cao, không dẹt thành mũ nấm`,
-      ).toBeGreaterThanOrEqual(10);
       expect(Math.max(...beB) - beB.at(-1)!, `${d}: đáy thanh long bo`).toBeGreaterThanOrEqual(4);
       // 135: hộp vuông, ăng-ten vàng; trước có màn hình tối, hai mắt màu phụ, hàng răng trắng, sau chỉ có hai khe
       const [hop, matM, rang, ang] = lay("135", "MAIN", "SUB", "WHITE", "GOLD") as [

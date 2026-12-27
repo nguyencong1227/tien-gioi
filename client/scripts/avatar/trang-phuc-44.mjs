@@ -30,7 +30,7 @@ const NOI = [
 const NOI_NHO = NOI.filter((_h, i) => i !== 3);
 
 export const OUTFITS_TP44 = {
-  // ti vi cổ: thùng màu phụ, hai râu vàng, màn hình trắng có mặt cười, hai núm vàng
+  // ti vi cổ: thùng màu phụ, hai râu vàng, màn hình tối có tam giác phát trắng, hai núm vàng
   191: {
     ten: "Quang ảnh bào",
     id: "outfit_ti_vi",
@@ -42,13 +42,13 @@ export const OUTFITS_TP44 = {
         "...g.....g...",
         "....g...g....",
         ".sssssssssSS.",
-        "sswwwwwwwssSS",
-        "swwwwwwwwwsgS",
-        "swwkwwwkwwssS",
-        "swwwwwwwwwsgS",
-        "swwkwwwkwwssS",
-        "swwwkkkwwwskS",
-        "sswwwwwwwsskS",
+        "sskkkkkkkssSS",
+        "skkwkkkkkksgS",
+        "skkwwwkkkkssS",
+        "skkwwwwwkksgS",
+        "skkwwwkkkkssS",
+        "skkwkkkkkkskS",
+        "sskkkkkkksskS",
         ".sssssssssSS.",
         "..kk.....kk..",
       ],
@@ -140,14 +140,17 @@ export const OUTFITS_TP44_MAU = {
 };
 
 export const MU_TP44 = {
-  // khối lập phương xoay màu: khung sẫm, ba hàng ba cột ô màu; nhìn sau đổi thứ tự ô
+  // khối lập phương xoay màu: khối sẫm, ba hàng ba cột ô màu; nhìn sau đổi thứ tự ô
   136: {
     ten: "Huyền phương mạo",
     id: "hat_ru_bich",
     cho: "nam",
     ve({ R, cx, Y, sau, khoi, nho }) {
       const x = Math.round(cx - 0.5);
-      khoi(R > 6 ? -2.48 : -2.42, -0.72, () => R * 1.1, MAIN, 50, 5, { lech: () => x - cx });
+      khoi(R > 6 ? -2.48 : -2.42, -0.72, () => R * 1.1, GRIP, 50, 5, {
+        lech: () => x - cx,
+        sac: () => 3,
+      });
       const y = Y(-0.72) - 8;
       const o = sau ? O_SAU : O_TRUOC;
       for (let j = 0; j < 8; j++)
@@ -220,7 +223,7 @@ export const MU_TP44 = {
 };
 export const MU_TP44_MAU = {
   136: [0xd84040, 0x3878d0],
-  137: [0xf0a0b8, 0xa86848],
+  137: [0xf0a0b8, 0xf8e8c8],
   138: [0xe08038, 0x3c5080],
 };
 

@@ -22,7 +22,7 @@ const repo = (rel) => fileURLToPath(new URL(`../../../${rel}`, import.meta.url))
 const CHO = { nam: "nam", nu: "nữ", chung: "nam và nữ" };
 const TA = {
   YP: {
-    191: "ti vi cổ hai râu vàng, màn hình cười",
+    191: "ti vi cổ hai râu vàng, màn hình tối có tam giác phát",
     192: "gấu bông mõm trắng, nơ vàng",
     193: "ổ khoá càng trắng, lỗ khoá viền vàng",
     194: "que kem phủ sô-cô-la cắn một góc",

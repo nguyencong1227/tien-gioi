@@ -221,19 +221,19 @@ describe("y phục 191-194", () => {
         const x0 = Math.round(K.hipC.x);
         // mỗi hàng chín cột giữa vạt (ở 40x52 và nhìn ngang bảy cột; bỏ một, hai hàng trên vì tay áo che), rồi ba hàng sát gấu
         const HINH = {
-          // hai râu vàng, màn hình trắng có mặt cười, hai núm vàng
+          // hai râu vàng, màn hình tối có tam giác phát trắng, hai núm vàng
           191: [
             "g.......g",
             ".g.....g.",
             "..g...g..",
             "sssssssss",
-            "wwwwwwwss",
-            "wwwwwwwws",
-            "wkwwwkwws",
-            "wwwwwwwws",
-            "wkwwwkwws",
-            "wwkkkwwws",
-            "wwwwwwwss",
+            "kkkkkkkss",
+            "kwkkkkkks",
+            "kwwwkkkks",
+            "kwwwwwkks",
+            "kwwwkkkks",
+            "kwkkkkkks",
+            "kkkkkkkss",
             "sssssssss",
             "kk.....kk",
           ],
@@ -408,7 +408,8 @@ describe("mũ 136-138", () => {
       const day_ = (p: Diem[]) => Math.max(...p.map((q) => q[1]));
       const giuaX = (p: Diem[]) =>
         (Math.max(...p.map((q) => q[0])) + Math.min(...p.map((q) => q[0])) + 1) / 2;
-      // 136: khối vuông, chín ô hai hàng ngăn bằng khung sẫm; nhìn sau đổi thứ tự ô
+      // 136: khối vuông sẫm, chín ô tách rời nhau; nhìn sau đổi thứ tự ô
+      const caR = mu(S, "136", d);
       const RB = (
         [
           ["m", "MAIN"],
@@ -416,10 +417,21 @@ describe("mũ 136-138", () => {
           ["w", "WHITE"],
           ["g", "GOLD"],
         ] as const
-      ).map(([k, r]) => [k, mu(S, "136", d).filter((q) => dai(r).indexOf(q[2]) === 0)] as const);
-      const khung = cua(mu(S, "136", d), "GRIP");
-      expect(demHang(khung), `${d}: khung ô`).toEqual([2, 2, 11, 2, 2, 11, 2, 2]);
-      const [x0, y0] = [Math.min(...khung.map((q) => q[0])), cao(khung)];
+      ).map(([k, r]) => [k, cua(caR, r)] as const);
+      const oR = RB.flatMap(([, p]) => p);
+      expect(demHang(oR), `${d}: chín ô ba cột`).toEqual([9, 9, 9, 9, 9, 9]);
+      expect(
+        cacHang(oR).map((y) => y - cao(oR)),
+        `${d}: ba hàng ô tách nhau`,
+      ).toEqual([0, 1, 3, 4, 6, 7]);
+      const [x0, y0] = [Math.min(...oR.map((q) => q[0])), cao(oR)];
+      for (const y of cacHang(oR))
+        expect(
+          hangX(oR, y)
+            .map((q) => q[0] - x0)
+            .sort((a, b) => a - b),
+          `${d}: ba cột ô tách nhau`,
+        ).toEqual([0, 1, 2, 4, 5, 6, 8, 9, 10]);
       const o9 = [0, 3, 6].map((j) =>
         [1, 5, 9]
           .map((i) => RB.find(([, p]) => p.some((q) => q[0] === x0 + i && q[1] === y0 + j))?.[0])
@@ -428,13 +440,15 @@ describe("mũ 136-138", () => {
       expect(o9, `${d}: thứ tự ô`).toEqual(
         d === "up" ? ["gsw", "wms", "smg"] : ["mws", "sgm", "wmg"],
       );
-      const caR = mu(S, "136", d);
+      expect(
+        new Set(caR.filter((q) => !oR.includes(q)).map((q) => q[2])).size,
+        `${d}: thân một sắc sẫm`,
+      ).toBe(1);
+      expect(cua(caR, "GRIP").length + oR.length, `${d}: thân sẫm`).toBe(caR.length);
       const beR = cacHang(caR).map((y) => rong(hangX(caR, y)));
       expect(Math.max(...beR) - Math.min(...beR), `${d}: khối vuông`).toBeLessThanOrEqual(1);
-      expect([y0 - cao(caR), day_(caR) - day_(khung)], `${d}: ô nằm lọt trong khối`).toEqual([
-        1, 1,
-      ]);
-      expect(giuaX(khung) - giuaX(caR), `${d}: ô ở giữa khối (lẻ nửa điểm)`).toBe(0.5);
+      expect([y0 - cao(caR), day_(caR) - day_(oR)], `${d}: ô nằm lọt trong khối`).toEqual([1, 1]);
+      expect(giuaX(oR) - giuaX(caR), `${d}: ô ở giữa khối (lẻ nửa điểm)`).toBe(0.5);
       // 137: hai vỏ bo tròn kẹp lớp kem hẹp hơn; trước có trái tim trắng (nhìn ngang dời về phía mặt), sau chỉ có vệt loá
       const [voB, kem, tim] = lay("137", "MAIN", "SUB", "WHITE") as [Diem[], Diem[], Diem[]];
       expect(cacHang(kem).length, `${d}: một lớp kem`).toBe(1);
@@ -633,20 +647,16 @@ describe("áo choàng 89-90", () => {
             net(m, thang, r).length * 0.8,
           );
         }
-        // khối lập phương: ô dời một cột, cột ngoài cùng phía đi hẹp còn hai điểm, vẫn đủ chín ô trong khối
-        const [kc, kt] = [cheo, thang].map((h) => net("136", h, "GRIP")) as [Diem[], Diem[]];
-        const cotDoc = (k: Diem[]) =>
-          [...new Set(k.map((q) => q[1]))]
-            .map((y) =>
-              k
-                .filter((q) => q[1] === y)
-                .map((q) => q[0])
-                .sort((a, b) => a - b),
-            )
-            .find((c) => c.length === 2)!;
-        expect(cotDoc(kc), `136 ${cheo}: vạch dọc dời một cột`).toEqual(
-          cotDoc(kt).map((c) => c + s_),
-        );
+        // khối lập phương: ô dời một cột, cột ngoài cùng phía đi hẹp còn hai điểm nếu chạm mép khối
+        const [cc, ct] = [cheo, thang].map((h) => {
+          const p = ["MAIN", "SUB", "WHITE", "GOLD"].flatMap((r) => net("136", h, r));
+          return [...new Set(p.map((q) => q[0]))].sort((a, b) => a - b);
+        }) as [number[], number[]];
+        const hep = s_ > 0 ? ct.at(-1)! : ct[0]!;
+        // nhìn chéo sau ở 48x64: mép trái khối còn trống một điểm nên cột ngoài dời trọn, không hẹp
+        const tron = S.id === "48x64" && s_ < 0;
+        const mong = ct.map((c) => c + s_).filter((c) => tron || (hep - c) * s_ >= 0);
+        expect(cc, `136 ${cheo}: ô dời một cột, cột ngoài hẹp lại`).toEqual(mong);
       }
     },
   );
