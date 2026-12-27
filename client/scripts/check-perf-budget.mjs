@@ -486,8 +486,10 @@ export function calculateStaticTextureMemory(assetsDir) {
             "ky-canh",
             "khu-dan-cu",
             "mon-fx",
+            "sinh-vat",
             "npc-dt",
             "boss-moment",
+            "kn",
           ].includes(rel)
         )
           scanTextures(fullPath);
@@ -704,6 +706,19 @@ export const BOSS_MOMENT_LIVE = { low: 0, mid: 1, high: 2, ultra: 2 };
 export function bossMomentBytesByTier(assetsDir) {
   const max = maxSheetBytes(path.join(assetsDir, "boss-moment")) / 8;
   return Object.fromEntries(Object.entries(BOSS_MOMENT_LIVE).map(([t, n]) => [t, max * n]));
+}
+
+/** Số khoảnh khắc nhân vật phát cùng lúc theo bậc (`KN_LIVE` ở `gfx/player-moment/player-moments.ts`; test canh). */
+export const PLAYER_MOMENT_LIVE = { low: 0, mid: 3, high: 5, ultra: 5 };
+
+/**
+ * Bộ nhớ texture của khoảnh khắc nhân vật (`assets/kn/`, #2895): như khoảnh khắc trùm, texture rộng MỘT khung; mỗi tờ có 8 hoặc 9 khung, chia 8 là mức cao.
+ * @param {string} assetsDir
+ * @returns {Record<string, number>}
+ */
+export function playerMomentBytesByTier(assetsDir) {
+  const max = maxSheetBytes(path.join(assetsDir, "kn")) / 8;
+  return Object.fromEntries(Object.entries(PLAYER_MOMENT_LIVE).map(([t, n]) => [t, max * n]));
 }
 
 /** Byte hình đòn của quái thường (`assets/mon-fx/`, #2942) mà mỗi bản đồ cần; `mon-fx.test.ts` tính lại từ bảng quái và đỏ khi lệch. */
@@ -1666,6 +1681,7 @@ export function checkPerfBudget(opts = {}) {
   const mark = markBytesByTier(assetsDir);
   const tran = tranBytesByTier(assetsDir);
   const moment = bossMomentBytesByTier(assetsDir);
+  const kn = playerMomentBytesByTier(assetsDir);
   const worstCaseTexture = checkWorstCaseTextureMemoryByTier({
     staticTextureBytes: texture.totalBytes,
     packs: packs.packs,
@@ -1690,6 +1706,7 @@ export function checkPerfBudget(opts = {}) {
             (mark[t] ?? 0) +
             (tran[t] ?? 0) +
             (moment[t] ?? 0) +
+            (kn[t] ?? 0) +
             (t === "low" ? 0 : WEATHER_ART_BYTES),
         ]),
       ),

@@ -19,6 +19,7 @@ import {
 } from "../monster-status";
 import { parseChainPts, planChainFx, planComboBurst } from "../gfx/fx/ct2-fx";
 import { TelegraphLayer } from "../gfx/fx/telegraph-layer";
+import { loadWarnArt, makeWarnImage } from "../gfx/fx/warn-art";
 import { WARN_MAX_MS } from "../gfx/fx/telegraph";
 import { PBoltLayer } from "../gfx/fx/pbolt-layer";
 import { WindupLayer, type WindupWatchResult } from "../gfx/fx/windup-layer";
@@ -70,6 +71,7 @@ import { PORTAL_ANCHOR, PORTAL_FRAME, portalPlace } from "../gfx/portal/portal-a
 import { loadPortalSheet } from "../gfx/portal/portal-sheet";
 import { DungeonGate } from "../gfx/dungeon-gate/dungeon-gate";
 import type { BossMoments } from "../gfx/boss-moment/boss-moments";
+import type { PlayerMoment, PlayerMoments } from "../gfx/player-moment/player-moments";
 import { MeleeLayer } from "../gfx/mon-fx/melee-layer";
 import { boltPart, meleePart } from "../gfx/mon-fx/mon-fx-art";
 import { MonFxStore } from "../gfx/mon-fx/mon-fx-store";
@@ -342,6 +344,7 @@ import {
 import { NO_PAD } from "../gfx/avatar/compose";
 import { PLAYER_LABEL_Y, occlusionSize } from "../gfx/avatar/avatar-offsets";
 import {
+  BODY_FOOT_Y,
   bodyOffsets,
   bodyPacksWanted,
   robePackFor,
@@ -542,6 +545,9 @@ interface Entity {
   /** Tư thế niệm chiêu đang diễn ra (#2365 PR 4; chỉ khi cờ `?avatar=lop` bật): đặt ở `castVisuals`, hết ở `castUntil`; `castElement` = hệ của chiêu, để nhuộm vệt. */
   cast?: CastInfo;
   castElement?: SkillElement;
+  /** Khoảnh khắc gục / sống lại (#2895): lần trước thấy đang gục hay không, và lúc cuối còn trong trận thách đấu. */
+  wasDead?: boolean;
+  duelAt?: number;
   lastEquipKey?: string;
   /** Phần cao thêm trên đầu khi người chơi dùng thân Xianxia cao hơn chibi (`gfx/body-pack.ts`): thanh máu dời lên chừng này. 0 / thiếu = chibi. */
   bodyExtraH?: number;
@@ -846,6 +852,10 @@ export class WorldScene extends Phaser.Scene {
   melee!: MeleeLayer;
   /** Xuất hiện / chuyển pha / gục của trùm (#2900): mô-đun nạp lười ở bản đồ có trùm; chưa có thì giữ hiệu ứng cũ. */
   bossMoments?: BossMoments;
+  /** Khoảnh khắc của nhân vật (#2895), nạp lười; vắng thì giữ hạt cũ. */
+  playerMoments?: PlayerMoments;
+  /** `lifeMoment` của `gfx/player-moment`, có khi mô-đun đã nạp. */
+  private lifeMomentOf?: (typeof import("../gfx/player-moment/player-moments"))["lifeMoment"];
   /** Mốc vào phòng / sống lại gần nhất: ngay sau đó mọi trùm ở gần đều "vừa vào state" nên không coi là vừa sinh ra. */
   private momentsFrom = 0;
   /** Vòng tụ khí của chiêu vận (`SkillDef.windupMs`, CT11b bước 3): hiệu ứng đáp hoãn tới hết `windupMs`, bỏ nếu người vận bị huỷ */
@@ -1145,8 +1155,10 @@ export class WorldScene extends Phaser.Scene {
     this.melee = new MeleeLayer(this, () => getQuality().reducedMotion);
     this.momentsFrom = this.time.now;
     this.startBossMoments();
+    this.startPlayerMoments();
     this.telegraphs = new TelegraphLayer(this, {
       boltSkin: (element) => this.monFx.ready(boltPart(element)),
+      warnImage: () => makeWarnImage(this),
       emitterBudget: () => getQuality().emitterBudget,
       reduced: () => getQuality().reducedMotion,
       inView: (x, y, pad) => this.inView(x, y, pad),
@@ -1160,6 +1172,7 @@ export class WorldScene extends Phaser.Scene {
         sound.warn();
       },
     });
+    if (getQuality().tier !== "low") loadWarnArt(this);
     this.pbolts = new PBoltLayer(this, {
       emitterBudget: () => getQuality().emitterBudget,
       reduced: () => getQuality().reducedMotion,
@@ -1254,6 +1267,8 @@ export class WorldScene extends Phaser.Scene {
       this.fx.destroy();
       this.bossMoments?.clear(true);
       this.bossMoments = undefined;
+      this.playerMoments?.clear();
+      this.playerMoments = undefined;
       this.telegraphs.destroy();
       this.pbolts.destroy();
       this.windups.destroy();
@@ -4150,6 +4165,7 @@ export class WorldScene extends Phaser.Scene {
       this.slashPool.push(it.g);
     }
     this.activeSlashes.length = 0;
+    this.playerMoments?.clear();
     this.bossMoments?.clear();
     this.melee.clear();
     this.telegraphs.clear();
@@ -4844,11 +4860,13 @@ export class WorldScene extends Phaser.Scene {
       this.melee.clear();
       this.telegraphs.dropSkins();
       this.bossMoments?.clear(true);
+      this.playerMoments?.clear();
       this.monFx.release();
       return;
     }
     for (const e of this.monsters.values()) if (e.monKind) this.monFx.want(e.monKind);
     this.startBossMoments();
+    this.startPlayerMoments();
   }
 
   /** Bản đồ có trùm sinh sẵn: tải trước tờ xuất hiện để lần sinh đầu tiên đã có; trùm đang có mặt thì tải đủ. */
@@ -4861,6 +4879,36 @@ export class WorldScene extends Phaser.Scene {
     );
     const here = [...this.monsters.values()].flatMap((e) => e.monKind ?? []);
     this.wantBossMoments(here.filter(isBoss));
+  }
+
+  /** Bộ hình khoảnh khắc của nhân vật (#2895): nhẹ, dùng ở mọi bản đồ nên tải sẵn một lần khi vào cảnh. */
+  private startPlayerMoments() {
+    const q = getQuality();
+    if (q.tier === "low" || q.reducedMotion) return;
+    void import("../gfx/player-moment/player-moments")
+      .then(({ PlayerMoments, lifeMoment }) => {
+        if (!this.sys.isActive()) return;
+        this.lifeMomentOf = lifeMoment;
+        this.playerMoments ??= new PlayerMoments(this, getQuality, BODY_FOOT_Y);
+        this.playerMoments.want();
+      })
+      .catch(() => {}); // mất mạng: giữ hiệu ứng cũ
+  }
+
+  /** Phát khoảnh khắc `id` trên người `by`; `false` (chưa có hình, người ngoài màn hình...) thì chỗ gọi giữ hạt cũ. */
+  private playPlayerMoment(id: PlayerMoment, by: string): boolean {
+    const e = this.players.get(by);
+    if (!e?.root.visible) return false;
+    return this.playerMoments?.play(id, e.root, by === this.sid, this.time.now) ?? false;
+  }
+
+  /** Gục -> hồn lìa xác, sống lại -> chồi non; bị hạ trong thách đấu thì không. Gọi mỗi khung cho mọi người chơi đang hiện. */
+  private syncLifeMoment(e: Entity, id: string, dead: boolean, duel: boolean) {
+    if (duel) e.duelAt = this.time.now;
+    const recentDuel = e.duelAt !== undefined && this.time.now - e.duelAt < DUEL_KO_MS + 1000; // cờ `duel` tắt trước khi trạng thái gục tới
+    const m = this.lifeMomentOf?.(e.wasDead, dead, recentDuel);
+    e.wasDead = dead;
+    if (m) this.playPlayerMoment(m, id);
   }
 
   private wantBossMoments(kinds: readonly string[], appearOnly = false) {
@@ -5754,6 +5802,7 @@ export class WorldScene extends Phaser.Scene {
         e.root.x += (e.tx - e.root.x) * k;
         e.root.y += (e.ty - e.root.y) * k;
         if (!this.inView(e.root.x, e.root.y, 48)) {
+          e.wasDead = undefined; // gục lúc khuất mắt: khi thấy lại không phát muộn
           if (e.root.visible) e.root.setVisible(false);
           if (e.sprite.anims.isPlaying) e.sprite.anims.pause();
           return;
@@ -5796,6 +5845,7 @@ export class WorldScene extends Phaser.Scene {
         }
       }
       e.root.setDepth(e.root.y);
+      this.syncLifeMoment(e, id, Boolean(p.dead), Boolean(p.duel));
       if (isMe) {
         e.root.setAlpha(p.dead ? 0.35 : 1);
         // Dấu hiệu trạng thái CÓ HẠI của chính mình (TR lát 2): máy chủ chỉ gửi danh sách cho chủ (`StatusMsg`), người khác không có `fx` công khai nên chỉ mình thấy hình.
@@ -6531,6 +6581,7 @@ export class WorldScene extends Phaser.Scene {
   private stepTransientFx(now: number) {
     // 0. Báo trước đòn + đạn của quái: vẽ lại theo đồng hồ cảnh (vị trí đạn tính từ lúc bắn, không từ khung)
     this.bossMoments?.update(now);
+    this.playerMoments?.update(now);
     this.melee.update(now);
     this.telegraphs.update(now);
     this.pbolts.update(now);
@@ -6822,10 +6873,10 @@ export class WorldScene extends Phaser.Scene {
         if (this.inView(m.x, m.y, 160)) sound.bolt(m.element, this.hearing(m.x, m.y));
         return;
       case "levelup":
-        return this.fxLevelUp(m.x, m.y, m.major, m.by === this.sid);
+        return this.fxLevelUp(m.x, m.y, m.major, m.by);
       case "breakfail":
         if (!this.inView(m.x, m.y, 120)) return;
-        return this.fxBreakFail(m.x, m.y, m.by === this.sid);
+        return this.fxBreakFail(m.x, m.y, m.by);
     }
   }
 
@@ -7047,10 +7098,13 @@ export class WorldScene extends Phaser.Scene {
     );
   }
 
-  private fxLevelUp(x: number, y: number, major: boolean, mine: boolean) {
+  private fxLevelUp(x: number, y: number, major: boolean, by: string) {
+    const mine = by === this.sid;
     if (mine) sound.levelup(major);
     if (mine && major) this.breakMusicUntil = performance.now() + TRIBULATION_HOLD_MS;
-    if (mine || this.inView(x, y, 160)) {
+    if (this.playPlayerMoment(major ? "breakthrough" : "tier", by)) {
+      // đã có hình riêng (KN-01, KN-02)
+    } else if (mine || this.inView(x, y, 160)) {
       // Công thức dữ liệu (gfx/fx/recipes-cultivation.ts): vòng sóng + hạt sáng; đột phá thêm cột sáng + chớp nhẹ (chỉ của mình)
       const plan = planLevelUp(major, mine);
       for (const id of plan.recipes) this.fx.play(id, x, y - 8, { priority: plan.priority });
@@ -7066,9 +7120,11 @@ export class WorldScene extends Phaser.Scene {
     }
   }
 
-  private fxBreakFail(x: number, y: number, mine: boolean) {
+  private fxBreakFail(x: number, y: number, by: string) {
+    const mine = by === this.sid;
     sound.breakfail(mine ? 1 : this.hearing(x, y));
     if (mine) this.breakMusicUntil = 0;
+    if (this.playPlayerMoment("breakFail", by)) return;
     const plan = planBreakFail(mine);
     for (const id of plan.recipes) this.fx.play(id, x, y - 10, { priority: plan.priority });
   }

@@ -7,6 +7,7 @@
 ### Người chơi
 
 - **Qua cổng không còn báo "Mất kết nối, đang nối lại..." (N):** đổi bản đồ chỉ hiện màn chuyển cảnh; dòng báo đỏ chỉ dành cho lúc rớt mạng thật.
+- **Khoảnh khắc của nhân vật có hình riêng (N, #2895, QUYET_DINH_M3 mục 116):** lên tầng có dải chân khí xoắn quanh người; đột phá thành công nở đài sen vàng và vầng đạo sau đầu; thất bại thì vầng đạo vỡ, sen ngả tím; gục thấy hồn rời xác; sống lại thì chồi non mọc quanh chân. Từ bậc Vừa; bậc Thấp và khi giảm chuyển động giữ hiệu ứng cũ.
 - **Ngoại hình lô bốn mươi lăm, chờ duyệt (I, #2830; người chơi CHƯA thấy đổi):** bốn kiểu tóc (tê giác, máy giặt, máy hát, điện thoại quay số), bốn mặt nạ (chấm bi, khoá kéo, bò tót, cá voi sát thủ), bốn phụ kiện (bọ cạp, vượn cáo, heo vòi, cá ngựa), bốn ngoại hình vũ khí (đinh vít, măng tây, vòi sen, kẹp phơi). Sửa PK-178 cá đuối (vây khép hình thoi), VK-178 cành dương xỉ (chót lá sáng) và TOC-191 khủng long (mắt rõ khi nhìn chéo).
 
 ## [0.7.4] — 27/12/2026: chân dung NPC mới, nền đăng nhập và thẻ bản đồ vẽ lại, nhân vật tám hướng, âm thanh mới
@@ -20,6 +21,7 @@ Bản phát hành theo QUYET_DINH_M3 mục 115 (người dùng đồng ý; giữ
 
 ### Người chơi
 
+- **Vùng báo trước đòn của quái và trùm có hình riêng (M, #2942, QUYET_DINH_M3 mục 116.1):** đòn đập đất nứt toả từ chân, vành khuyên cuốn lửa và mép trong màu ngọc là chỗ an toàn, đòn quạt có vết cào, đòn lao có mũi tên chỉ hướng. Vùng trúng không đổi; bậc Thấp và giảm chuyển động giữ hình cũ.
 - **Mưa ở Âm Sương Trạch (M, #2901, QUYET_DINH_M3 mục 116.6):** đầm lầy có mưa rơi xiên và gợn nước trên đất, thay đốm ma trơi bay. Không có ở đồ hoạ bậc Thấp hoặc khi giảm chuyển động.
 - **Mọi chiêu của mọi trùm có hình riêng (M nối vào game, QUYET_DINH_M3 mục 116.1, `Refs #2987`):** thêm 71 hình (CT-53..123) cho 17 trùm từ Giao Hoàng tới Bạch Sát Hổ Vương; tải theo trùm đang đánh, bậc Thấp giữ hình báo trước như cũ.
 - **Mười lăm chiêu và khoảnh khắc rồng / rắn có hình mới (M nối vào game, I vẽ, QUYET_DINH_M3 mục 115.4, `Refs #2986`, `Refs #2900`):** sáu chiêu người chơi (Triền Xà Tỏa Hầu, Long Tượng Hộ Thể, Tỏa Long Cầm Nã, Hàn Giao Tiễn, Quy Xà Hộ Thể, Lôi Kiếp Giáng Thế) và năm chiêu trùm (Thanh Xà, Hắc Giao, Thiên Hàn Vương, hai chiêu của Long Huyết Giao Vương) hiện rồng / rắn vẽ lại thay cho hạt; trùm họ Xà có hiệu ứng xuất hiện, lột xác, gục riêng; trùm họ Giao gục thì long hồn bay lên. Bậc Thấp vẫn giữ hiệu ứng cũ ở chiêu trùm và khoảnh khắc trùm.
