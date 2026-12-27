@@ -17,7 +17,6 @@ import {
   LOOKS,
   OUTFIT_BAC,
   OUTFITS_NT,
-  rampOf,
 } from "./compose.mjs";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
 import {
@@ -490,12 +489,13 @@ describe("áo dài phủ tự nhiên (QUYET_DINH_M3 mục 102.3)", () => {
     for (const id of ["9", "13", "22", "25"]) expect(vat(id, true), id).toBe(vat(id, false));
     expect(vat("vai_tho", true)).toBeGreaterThan(vat("vai_tho", false) + 15);
   });
-  it("áo ngắn: ống quần nối liền tới hài ở mọi hướng, không trơ ống chân trần", () => {
+  it("áo ngắn: ống quần nối liền tới hài ở mọi hướng, không trơ da chân, không đè lên hài", () => {
     for (const id of ["9", "13", "25"])
       for (const g of ["nam", "nu"])
         for (const d of [...DIRS, "down_right", "up_right"])
-          for (const a of ["idle", "walk", "run", "slash", "cast_thrust"])
+          for (const a of ["idle", "walk", "run", "slash", "cast_thrust", "cast_thrust_cao"])
             for (let f = 0; f < DONG_TAC[a].khung; f++) {
+              const nhan = `${id} ${g} ${a} ${d} ${f}`;
               const { parts } = frameLayers(
                 S,
                 { ...LOOKS[g], outfit: id },
@@ -505,11 +505,26 @@ describe("áo dài phủ tự nhiên (QUYET_DINH_M3 mục 102.3)", () => {
                 tuThe(a, f, d),
               );
               const [ao, hai, than] = ["outfit", "boots", "body"].map((l) => parts[l].layer);
-              let ho = 0;
-              for (let i = 0; i < ao.ramp.length; i++)
-                if (ao.ramp[i] < 0 && hai.ramp[i] < 0 && than.ramp[i] >= 0)
+              let [ho, thay] = [0, 0];
+              // hàng trên cùng của từng chiếc hài
+              const mieng = new Map<number, [number, number[]]>();
+              for (let i = 0; i < ao.ramp.length; i++) {
+                const [x, y] = [i % S.W, Math.floor(i / S.W)];
+                if (hai.ramp[i] >= 0) {
+                  if (ao.ramp[i] < 0) thay++;
+                  const m = mieng.get(hai.part[i]) ?? [y, []];
+                  if (m[0] === y) m[1].push(x);
+                  mieng.set(hai.part[i], m);
+                } else if (ao.ramp[i] < 0 && than.ramp[i] >= 0)
                   if ([PART.LEG_R, PART.LEG_L].includes(than.part[i])) ho++;
-              expect(ho, `${id} ${g} ${a} ${d} ${f}`).toBeLessThanOrEqual(5);
+              }
+              expect(ho, `${nhan}: da chân`).toBe(0);
+              expect(thay, `${nhan}: hài thấy được`).toBeGreaterThanOrEqual(12);
+              for (const [y, xs] of mieng.values())
+                expect(
+                  xs.some((x) => ao.at(x, y - 1) >= 0 || ao.at(x, y) >= 0),
+                  `${nhan}: ống quần rời hài`,
+                ).toBe(true);
             }
   });
 });

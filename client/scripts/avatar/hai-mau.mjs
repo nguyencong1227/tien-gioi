@@ -151,9 +151,13 @@ export function datKhuon(S, J, mau) {
 /** Lớp hài của mẫu. */
 export const haiMauLayer = (S, J) => datKhuon(S, J);
 
-/** Thân trần của mẫu: bỏ bàn chân cũ (đặt theo cổ chân) để không lòi da cạnh hài. Nhân ra thật thì thân trần vẽ bàn chân ở đúng `choDat`. */
-export function giauBanChan(S, L) {
-  for (let i = (S.ground - GAU_MAU - 1) * S.W; i < L.ramp.length; i++)
+/**
+ * Thân trần không vẽ bàn chân (đặt theo cổ chân) để không lòi da cạnh hài. `J` ở bộ động tác mới: bỏ luôn cả hai chân từ gối xuống,
+ * vì vạt áo hoặc ống quần nào cũng che tới miệng hài (`dong-tac.test.ts` canh), để lại thì lòi viền da bên ống quần.
+ */
+export function giauBanChan(S, L, J) {
+  const goi = J?.pose.phu ? Math.round(Math.min(J.legR.knee.y, J.legL.knee.y)) : S.H;
+  for (let i = Math.min(goi, S.ground - GAU_MAU - 1) * S.W; i < L.ramp.length; i++)
     if (L.part[i] === PART.LEG_R || L.part[i] === PART.LEG_L) L.ramp[i] = -1;
   return L;
 }

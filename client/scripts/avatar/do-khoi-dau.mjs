@@ -18,6 +18,7 @@ export function qua(L, parts, fn) {
 }
 /** Quần dài dưới vạt ngắn: ống quần màu phụ, cẳng chân quấn xà cạp trắng. Chỉ lấp chỗ vạt áo để trống, dừng ở miệng hài. */
 export function quan(L, S, J0) {
+  // bộ động tác mới: ống chân nối tới chỗ đặt hài, xà cạp quấn xuống tận miệng hài
   const J = chanTheoHai(S, J0);
   const nen = J.hipC.d - 0.6;
   for (const [side, part, G, K] of [
@@ -26,9 +27,12 @@ export function quan(L, S, J0) {
   ]) {
     const P = new Layer(S.W, S.H);
     drawLeg(P, S, J, side, SUB, 0.8, 0, 1.2);
-    drawLeg(P, S, J, side, WHITE, 0.45, 1.05, 1.5, 0.1);
+    drawLeg(P, S, J, side, WHITE, 0.45, 1.05, J === J0 ? 1.5 : 2, 0.1);
     const xa = G.knee.d < K.knee.d ? 0.4 : 0;
+    // chừa bốn hàng bàn chân cho hài
+    const het = J === J0 ? S.H : Math.round(G.ankle.y - 3.2);
     qua(P, [part], (x, y, p, r, t) => {
+      if (y > het) return;
       if (L.at(x, y) >= 0 && THAN.concat(TAY).includes(L.part[y * L.w + x])) return;
       if (x > 0 && x < S.W - 1) L.put(x, y, r, t, p, nen - xa);
     });

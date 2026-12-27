@@ -308,7 +308,7 @@ export function frameLayers(S, look, dir, anim, f, P) {
     body: {
       layer:
         P?.phu !== undefined || MA_HAI_GON.includes(String(look.hai))
-          ? giauBanChan(S, bodyLayer(S, chanTheoHai(S, J)))
+          ? giauBanChan(S, bodyLayer(S, chanTheoHai(S, J)), J)
           : bodyLayer(S, J),
       x: 0,
       y: 0,
