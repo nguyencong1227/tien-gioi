@@ -27,7 +27,7 @@ import { Server, matchMaker } from "colyseus";
 import { WebSocketTransport } from "@colyseus/ws-transport";
 import WebSocket from "ws";
 import { DEFAULT_MAP_ID, roomNameOf, getMap } from "@tien-gioi/shared";
-import { shown, listenWithRetry, removeTmpDirs, killChrome } from "./e2e-kit";
+import { shown, listenWithRetry, removeTmpDirs, killChrome, pollUntil } from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -126,16 +126,17 @@ class Tab {
   }
 
   async waitFor(expr: string, label: string, timeout = TIMEOUT) {
-    const end = Date.now() + timeout;
-    while (Date.now() < end) {
-      try {
-        if (await this.ev(expr)) return;
-      } catch {
-        /* đang chờ điều kiện thoả mãn */
-      }
-      await sleep(100);
+    try {
+      // `ev` bloque khi trang jank; pollUntil bù thời gian bloque vào hạn nên jank KHÔNG làm hết hạn oan (#3161).
+      await pollUntil(() => this.ev(expr), timeout, 100);
+    } catch (e) {
+      // Giữ lại thông báo GỐC (kể cả "vượt trần giờ tường" khi ev bloque thật — CDP treo) làm cause, KHÔNG bọc mù
+      // mất nguyên nhân chẩn đoán (#3161, giống Tab.waitFor trong e2e-kit).
+      const detail = e instanceof Error ? e.message : String(e);
+      throw new Error(`Hết thời gian chờ (${timeout}ms) ở ${this.label}: ${label} — ${detail}`, {
+        cause: e,
+      });
     }
-    throw new Error(`Hết thời gian chờ (${timeout}ms) ở ${this.label}: ${label}`);
   }
 
   async shot(file: string) {
