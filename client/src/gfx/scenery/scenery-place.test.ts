@@ -105,7 +105,7 @@ describe("16 bản đồ THẬT x 4 bậc: sceneryViolations rỗng", () => {
     const fp = (id: string, tier: Tier) =>
       placeScenery(getMap(id)!, sampleCatalog(id), tier, npcSpotsOf(id)).fingerprint;
     expect(fp("lac_ha", "high")).toBe("862ba689"); // đổi CÓ CHỦ Ý: Lạc Hà thành khu dân cư (mục 114): ô nền, vùng trấn, tường, chỗ NPC
-    expect(fp("kiem_trach", "high")).toBe("83723341"); // đổi CÓ CHỦ Ý: Tiểu Phong Quan thành khu dân cư (mục 114)
+    expect(fp("kiem_trach", "high")).toBe("65df3a98"); // đổi CÓ CHỦ Ý: Tiểu Phong Quan thành khu dân cư (mục 114)
     expect(fp("bi_canh_linh_hu", "low")).toBe("3c1a183f");
   });
 

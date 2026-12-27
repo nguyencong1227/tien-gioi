@@ -61,4 +61,11 @@ export const KHU_DAN_CU_NPC: Readonly<
     doi_truong_tuan_tieu_phong: { x: 1952, y: 3053 },
     tho_ren_tieu_phong_quan: { x: 2419, y: 3078 },
   },
+  thien_mon_ha: {
+    phong_chu_tam_thien: { x: 1744, y: 2963 },
+    ninh_tam_sinh: { x: 1920, y: 3040 },
+    lao_do_ben_cuoi: { x: 2400, y: 2992 },
+    tho_ren_ben_cuoi: { x: 1754, y: 3232 },
+    nguoi_dem_nam: { x: 2195, y: 3213 },
+  },
 };

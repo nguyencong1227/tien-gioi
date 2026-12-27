@@ -25,8 +25,8 @@ import { cauVan, sanDai } from "./loi-di-vung.mjs";
 import { congAi, leuLinh, soaiPhu, vongLauAi } from "./nha-ai.mjs";
 import { nhaSan, thuyenQuan } from "./nha-vung.mjs";
 import { leuQuy, nhaAi, nhaKiem } from "./nha-vung-2.mjs";
-import { nhaCao, nhaGau, nhaHo, nhaRan, nhaVuon } from "./nha-vung-3.mjs";
-import { dinhBia, kiemDuong, kiemLu } from "./nha-vung-4.mjs";
+import { nhaBang, nhaCao, nhaGau, nhaHo, nhaRan, nhaVuon } from "./nha-vung-3.mjs";
+import { congTroi, dinhBang, dinhBia, kiemDuong, kiemLu, nhaDo, vanCac } from "./nha-vung-4.mjs";
 import { dienCao, hoLo, lauTrong, sanhGau, thapRan } from "./nha-vung-6.mjs";
 import * as N from "./nha.mjs";
 import { congToc, raoTocDoc, raoTocNgang } from "./ranh-toc.mjs";
@@ -58,6 +58,7 @@ const NHA_VUNG: Record<string, (p: any) => { s: Surface }> = {
   lang_hoang: nhaAi,
   u_hon_dien: leuQuy,
   kiem_trach: nhaKiem,
+  thien_mon_ha: nhaBang,
   trieu_khu: (p) => nhaSan("trieu_khu", p),
 };
 /** Năm trạm yêu tộc: tên tộc ở `ranh-toc.mjs`, nhà thường, nhà chính. */
@@ -99,6 +100,10 @@ const veVung = (map: string): typeof ve => ({
   kiem_duong: (_, p) => kiemDuong(p),
   kiem_lu: (_, p) => kiemLu(p),
   dinh_bia: (_, p) => dinhBia(p),
+  van_cac: (_, p) => vanCac(p),
+  nha_do: (_, p) => nhaDo(p),
+  dinh_bang: (_, p) => dinhBang(p),
+  cong_troi: (_, p) => congTroi(p),
   cau_van: (_, p) => cauVan(map, p.n, p.m, p),
   thuyen_quan: (_, p) => thuyenQuan(p),
   san_dai: (_, p) => sanDai(map, p.n, p.m),
