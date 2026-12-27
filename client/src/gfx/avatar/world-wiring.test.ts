@@ -113,7 +113,9 @@ describe("tư thế niệm chiêu + nhuộm vệt theo hệ (#2365 PR 4)", () =>
       /if \(f\.state !== "dot_pha"\)\s*this\.dropBreakAnim\(e\);[^\n]*\n\s*else \{\s*markBreakShown\(e\.breakAnim, this\.time\.now\);\s*if \(breakFxDue\(e\.breakAnim, this\.time\.now\)\)/,
     );
     expect(scene).toMatch(/if \(breaking\) breaking\.fx = show;\s*else show\(\);/);
-    expect(scene).toMatch(/e\.breakAnim = undefined;\s*fx\?\.\(\);/);
+    expect(scene).toMatch(
+      /e\.breakAnim = undefined;\s*if \(b && !breakFxStale\(b, this\.time\.now\)\) b\.fx\?\.\(\);/,
+    );
     expect(scene).toMatch(/state !== "idle" \|\| casting \|\| !breakAnimActive\(e\.breakAnim/);
     // hết chờ TRƯỚC khi bộ điều khiển thả hàng cũ: người không chớp về bản dựng sẵn trong lúc tờ đang tải
     expect(BREAK_WAIT_MS).toBeLessThan(AVATAR_HOLD_MS);

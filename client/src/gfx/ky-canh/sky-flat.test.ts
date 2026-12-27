@@ -9,6 +9,9 @@ import { skyCells, skyPatches, skyTiles } from "./sky-flat";
 adoptTiledMapFiles();
 const map = getMap("thien_mon_ha")!;
 const { w, h } = map.def;
+/** Ô có kề (tám hướng) một ô đứng được của đảo / cầu không. */
+const ke = (c: { x: number; y: number }) =>
+  SKY_ISLAND_TILES.thien_mon_ha!.some((s) => Math.abs(s.x - c.x) <= 1 && Math.abs(s.y - c.y) <= 1);
 const at = (t: ArrayLike<number>, c: { x: number; y: number }) => t[c.y * w + c.x];
 
 describe("ô đảo để vẽ", () => {
@@ -19,19 +22,22 @@ describe("ô đảo để vẽ", () => {
     expect(skyCells("constructor")).toEqual([]);
   });
 
-  it("chưa có ảnh: ô đứng được đúng loại; ô bị vật chiếm vẽ đá tảng (nhìn ra là bị chặn, không phải lỗ nước)", () => {
+  it("chưa có ảnh: ô đứng được đúng loại; ô bị vật chiếm vẽ đá tảng nếu kề ô đứng được (nhìn ra là bị chặn), còn lại là nền tuyết, không ô nào là lỗ nước", () => {
     const phang = skyTiles(map.tiles, "thien_mon_ha", w, false);
     for (const s of SKY_ISLAND_TILES.thien_mon_ha!) {
       expect(at(phang, s)).toBe(s.t);
       expect(BLOCKING.has(at(phang, s) as T)).toBe(false);
     }
     for (const c of SKY_ISLAND_BLOCKED.thien_mon_ha!) {
-      expect(at(phang, c)).toBe(T.Rock);
+      expect(at(phang, c)).toBe(ke(c) ? T.Rock : T.Grass);
       expect(at(map.tiles, c)).toBe(T.Water); // dữ liệu va chạm không bị đụng
     }
-    // cả đường lớp Tiled: ô bị chặn có hình trang trí (đá), ô đứng được thì không
+    const da = SKY_ISLAND_BLOCKED.thien_mon_ha!.filter(ke);
+    expect(da.length).toBeGreaterThan(8);
+    expect(SKY_ISLAND_BLOCKED.thien_mon_ha!.length - da.length).toBeGreaterThan(15); // lòng đảo không lấp đá
+    // cả đường lớp Tiled: ô chắn lối có hình trang trí (đá), ô đứng được thì không
     const vm = visualFromTiles(phang, w, h);
-    for (const c of SKY_ISLAND_BLOCKED.thien_mon_ha!) expect(at(vm.decor, c)).toBeGreaterThan(0);
+    for (const c of da) expect(at(vm.decor, c)).toBeGreaterThan(0);
     for (const s of SKY_ISLAND_TILES.thien_mon_ha!) expect(at(vm.decor, s) || 0).toBe(0);
   });
 

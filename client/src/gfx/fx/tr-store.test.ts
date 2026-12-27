@@ -2,10 +2,12 @@
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { STATUS_BIT, type StatusId } from "@tien-gioi/shared";
+import { AMP_ELEMENTS, STATUS_BIT, type StatusId } from "@tien-gioi/shared";
 import { PIP_STYLE } from "../../monster-status";
 import {
+  TR_BEHIND,
   TR_DRAW_ORDER,
+  TR_SHEETS,
   TR_STORE_CAP_BY_TIER,
   isTrId,
   parseTrManifest,
@@ -54,6 +56,16 @@ describe("parseTrManifest", () => {
     expect(Object.keys(m.sheets)).toEqual(["burn"]);
   });
 
+  it("tờ chín hệ: `pha.lap` phải phủ đúng một phần chín tờ (tờ dài hơn 16 khung vẫn nhận)", () => {
+    const doc = (frames: number, lap: [number, number], id = "amp") =>
+      parseTrManifest({ version: 1, sheets: { [id]: ent({ frames, pha: { lap } }) } })!.sheets;
+    expect(doc(54, [0, 5]).amp?.frames).toBe(54);
+    expect(doc(36, [0, 3], "mark").mark?.frames).toBe(36);
+    expect(doc(54, [0, 53]).amp).toBeUndefined();
+    expect(doc(8, [0, 7]).amp).toBeUndefined();
+    expect(doc(54, [0, 5], "burn").burn).toBeUndefined();
+  });
+
   it("không phải đối tượng / sai phiên bản / thiếu sheets: undefined, không ném", () => {
     for (const bad of [null, 3, "x", [], {}, { version: 2, sheets: {} }, { version: 1 }])
       expect(parseTrManifest(bad), JSON.stringify(bad)).toBeUndefined();
@@ -97,10 +109,10 @@ describe("khung, phóng, chia", () => {
     const some = splitStatuses(ids, (id) => id === "burn" || id === "stun");
     expect(some.overlays).toEqual(["burn", "stun"]);
     expect(some.pips).toEqual(["chill", "poison"]);
-    // trạng thái không có hình (vd `shield`, buff) luôn ở phần chấm dù `isReady` đúng
-    expect(splitStatuses(["shield" as StatusId], () => true)).toEqual({
+    // trạng thái không có hình (vd dấu hệ, vẽ riêng ở hàng chấm) luôn ở phần chấm dù `isReady` đúng
+    expect(splitStatuses(["mark_hoa" as StatusId], () => true)).toEqual({
       overlays: [],
-      pips: ["shield"],
+      pips: ["mark_hoa"],
     });
   });
 
@@ -114,11 +126,11 @@ describe("khung, phóng, chia", () => {
 });
 
 describe("khớp nguồn", () => {
-  it("TR_DRAW_ORDER == thứ tự vẽ `THU_TU` của `hieu-ung/tr.mjs` lọc theo mã đã đóng gói, và mỗi mục đều là trạng thái có bit công khai + chấm cũ (để chấm lùi về được)", async () => {
+  it("TR_DRAW_ORDER == thứ tự vẽ `THU_TU` của `hieu-ung/tr.mjs` lọc theo mã đã đóng gói, và trạng thái có bit công khai thì có chấm cũ để lùi về; hình sau lưng và thứ tự chín hệ khớp bảng nguồn", async () => {
     const tr = (await import(
       fileURLToPath(new URL("../../../scripts/hieu-ung/tr.mjs", import.meta.url))
     )) as {
-      TR: Record<string, { trang_thai: string }>;
+      TR: Record<string, { trang_thai: string; lop?: string }>;
       THU_TU: string[];
     };
     const pack = (await import(
@@ -128,22 +140,30 @@ describe("khớp nguồn", () => {
       (ma) => tr.TR[ma]!.trang_thai,
     );
     expect([...TR_DRAW_ORDER]).toEqual(want);
-    for (const id of TR_DRAW_ORDER) {
-      expect(STATUS_BIT[id], `${id} có bit công khai`).toBeDefined();
+    for (const id of Object.keys(STATUS_BIT) as StatusId[]) {
+      expect(isTrId(id), `${id} có hình`).toBe(true);
       expect(PIP_STYLE[id], `${id} có chấm cũ để lùi về`).toBeDefined();
     }
+    const sau = Object.values(tr.TR).filter((t) => t.lop === "sau");
+    expect([...TR_BEHIND].sort()).toEqual(sau.map((t) => t.trang_thai).sort());
+    const he = (await import(
+      fileURLToPath(new URL("../../../scripts/hieu-ung/tr-co-loi.mjs", import.meta.url))
+    )) as { DS_HE: string[] };
+    expect(he.DS_HE).toEqual([...AMP_ELEMENTS]);
   });
 
-  it("manifest trong game đọc được và đủ mọi trạng thái có hình, cỡ ô 56 x 44, neo (28, 22); `static.trFx` ở perf-budget.json khớp trần theo bậc", () => {
+  it("manifest trong game đọc được và đủ mọi tờ, cỡ ô 56 x 44 (dấu hệ 18 x 18), neo (28, 22) cho hình có hại và (28, 30) cho hình có lợi; `static.trFx` ở perf-budget.json khớp trần theo bậc", () => {
     const raw = JSON.parse(
       fs.readFileSync(repo("client/public/assets/fx-tr/manifest.json"), "utf8"),
     );
     const m = parseTrManifest(raw)!;
-    expect(Object.keys(m.sheets).sort()).toEqual([...TR_DRAW_ORDER].sort());
-    for (const info of Object.values(m.sheets)) {
-      expect([info!.w, info!.h]).toEqual([56, 44]);
-      expect(info!.neo).toEqual([28, 22]);
+    expect(Object.keys(m.sheets).sort()).toEqual([...TR_SHEETS].sort());
+    for (const id of TR_SHEETS) {
+      const info = m.sheets[id]!;
+      expect([info.w, info.h], id).toEqual(id === "mark" ? [18, 18] : [56, 44]);
+      expect(info.neo, id).toEqual(id === "mark" ? [9, 9] : id in STATUS_BIT ? [28, 22] : [28, 30]);
     }
+    expect(m.sheets.amp!.cat, "tờ phù phải có bảng cắt").toBeDefined();
     const cfg = JSON.parse(fs.readFileSync(repo("client/perf-budget.json"), "utf8")).static.trFx;
     expect(cfg.capByTier).toEqual(TR_STORE_CAP_BY_TIER);
   });
