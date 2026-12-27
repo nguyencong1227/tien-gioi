@@ -1,7 +1,7 @@
 // Đóng gói HÌNH CHIÊU TRÙM CT-xx đã duyệt vào game (#2987, hạ tầng CT; `docs/THIET_KE_DO_HOA_TU_LAM.md` mục "Hiệu ứng riêng cho chiêu TRÙM"): chép NGUYÊN BYTE `docs/art/tu-lam/CT-xx/T.png` (năm mã rồng / rắn: `U.png`)
 // sang `client/public/assets/fx-ct/ct_xx.png` (tên theo mã, chữ thường, gạch dưới) và ghi `manifest.json` (dạng `HuManifest` của `gfx/fx/hu-store.ts` cộng các trường của chiêu trùm) từ bảng `CT_RIENG`
 // của `hieu-ung/ct.mjs`. Chạy: `npm run ct:dong-goi -w client` (ghi), `... -- --kiem` (chỉ kiểm, đỏ nếu tệp trong game lệch nguồn).
-// CHỈ mã có trong `CT_DA_DUYET` (người dùng tick ở `~/TT/orchestra/DUYET_DO_HOA.json`; dev chỉ đọc): CT-01..52; từ 53 trở đi CHƯA tick nên chưa vào gói.
+// CHỈ mã có trong `CT_DA_DUYET` (người dùng tick ở `~/TT/orchestra/DUYET_DO_HOA.json`; dev chỉ đọc): trọn bộ CT-01..123 (QUYET_DINH_M3 mục 106, 115.4, 116.1).
 // Mỗi cặp (trùm, chiêu) có đúng MỘT tờ: khoá tra của client là `<trùm>/<chiêu>` (id `BossDef.kind` / `BossAbility.id` ở `shared/src/bosses.ts`).
 import fs from "node:fs";
 import path from "node:path";
@@ -18,7 +18,7 @@ export const DICH = path.join(ROOT, "client/public/assets/fx-ct");
 
 /** Mã CT người dùng đã duyệt. Thêm mã khi `DUYET_DO_HOA.json` có tick; test `ct-goi-game.test.ts` canh bản này khớp thư mục game. */
 export const CT_DA_DUYET = Array.from(
-  { length: 52 },
+  { length: 123 },
   (_, i) => `CT-${String(i + 1).padStart(2, "0")}`,
 );
 /** Năm chiêu rồng / rắn vẽ lại, duyệt phương án U ngày 27/12/2026 (QUYET_DINH_M3 mục 115.4); còn lại là T. */
@@ -66,6 +66,12 @@ export function hinhCua(boss, chieu) {
   return h;
 }
 
+/**
+ * Hình có giờ kéo dài nên lặp được một đoạn khung (khớp `lapSpanMs` ở `ct-plan.ts`). Chiêu lao (CT-65, 69, 80, 91) khai đoạn lặp ở mã vẽ nhưng máy chủ không báo lao bao lâu:
+ * bỏ đoạn lặp, phát một lượt như mọi chiêu lao khác; để lại thì client từ chối cả hình.
+ */
+const LAP_DUOC = new Set(["pool", "buff", "heal"]);
+
 /** Dựng nội dung gói (không ghi đĩa): `{ manifest, tep: [{ten, nguon}] }`. Ném lỗi nếu mã duyệt thiếu ở bảng `CT_RIENG` / thiếu tờ / sai cỡ / trùng cặp (trùm, chiêu). */
 export function dungGoi() {
   const sheets = {};
@@ -88,6 +94,7 @@ export function dungGoi() {
     const id = idCua(ma);
     // Bảng cắt khoảng trống (#3112 của M): lúc nạp chỉ đưa phần có hình của từng khung lên GPU, tệp ảnh giữ nguyên byte; `undefined` khi cắt không lợi
     const cat = catKhung(buf, t.w, t.h, t.so_khung);
+    const hinh = hinhCua(t.boss, t.chieu);
     sheets[id] = {
       ma,
       w: t.w,
@@ -98,8 +105,8 @@ export function dungGoi() {
       boss: t.boss,
       chieu: t.chieu,
       neo: [t.neo[0], t.neo[1]],
-      hinh: hinhCua(t.boss, t.chieu),
-      ...(t.pha?.lap ? { pha: { lap: [t.pha.lap[0], t.pha.lap[1]] } } : {}),
+      hinh,
+      ...(t.pha?.lap && LAP_DUOC.has(hinh.t) ? { pha: { lap: [t.pha.lap[0], t.pha.lap[1]] } } : {}),
       ...(t.bam ? { bam: true } : {}),
       ...(t.ti_le && t.ti_le !== 1 ? { ti_le: t.ti_le } : {}),
       ...(cat ? { cat: { w: cat.w, h: cat.h, o: cat.o } } : {}),
