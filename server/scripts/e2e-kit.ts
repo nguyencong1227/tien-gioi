@@ -26,18 +26,27 @@ export const TIMEOUT = 15000;
  * `waitFor` canh trạng thái hẹn giờ: net-slow / khiên / dải Mất kết nối...). `blockedMs` cộng dồn thời gian `ev` bloque; hết hạn tính theo
  * thời gian THẬT TRỪ thời gian bloque, nên vẫn thoát khi jank kéo dài (mỗi lượt `sleep` đóng một phần hạn). Inject `now`/`sleep` để test_unit
  * chạy determinstic không cần Chrome.
+ *
+ * **Trần giờ tường CỨNG** (`hardCapMs`, mặc định `3 × timeoutMs`; A.1 #3330): bù jank chỉ hợp lý cho đứng hình LUỒNG CHÍNH vài giây. Nếu `ev`
+ * bloque THẬT (kết nối CDP treo, KHÔNG phải jank) mỗi lượt vài giây, tổng giờ tường = hạn × số lượt có thể tới ~25 phút (10 s/lượt × 150 lượt
+ * với hạn 15 s), ăn hết timeout job. Nên đặt trần tuyệt đối theo giờ tường THẬT (KHÔNG trừ `blockedMs`): vượt thì ném sớm — đó là lỗi hạ tầng,
+ * KHÔNG phải jank cần bù. Ngưỡng 3× cho dư địa đủ bù jank kéo dài nhưng chặn đứng vòng chạy vô hạn khi `ev` treo.
  */
 export async function pollUntil(
   ev: () => Promise<boolean>,
   timeoutMs: number,
   sleepMs: number,
-  deps: { now: () => number; sleep: (ms: number) => Promise<unknown> } = { now: Date.now, sleep },
+  deps: { now: () => number; sleep: (ms: number) => Promise<unknown>; hardCapMs?: number } = { now: Date.now, sleep },
 ): Promise<void> {
   const { now, sleep: slp } = deps;
   const start = now();
+  const hardCapMs = deps.hardCapMs ?? 3 * timeoutMs;
   let blockedMs = 0;
   for (;;) {
-    if (now() - start - blockedMs >= timeoutMs)
+    const elapsed = now() - start;
+    if (elapsed >= hardCapMs)
+      throw new Error(`pollUntil vượt trần giờ tường (${hardCapMs}ms): ev bloque thật, KHÔNG phải jank (#3161, A.1 #3330)`);
+    if (elapsed - blockedMs >= timeoutMs)
       throw new Error(`Hết thời gian chờ (${timeoutMs}ms)`);
     const t0 = now();
     let ok = false;

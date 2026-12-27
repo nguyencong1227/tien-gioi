@@ -40,4 +40,19 @@ describe("e2e-kit: pollUntil — bù thời gian ev bloque (jank), #3161", () =>
     };
     await expect(pollUntil(ev, 100, 20, { now, sleep })).rejects.toThrow(/Hết thời gian chờ/);
   });
+
+  it("ev bloque THẬT liên tục (kết nối treo, KHÔNG phải jank ngắn): ném TRẦN GIỜ TƯỜNG, KHÔNG ăn hết timeout job (~25 phút, A.1 #3330)", async () => {
+    const { now, sleep } = fakeClock();
+    let calls = 0;
+    // ev bloque 1000ms mỗi lượt (mô phỏng CDP treo, KHÔNG phải jank luồng chính vài giây). Hạn 100ms, trần cứng mặc định 3× = 300ms.
+    // KHÔNG có trần cứng: bù bloque nên hạn mềm KHÔNG bao giờ hết (elapsed - blockedMs ≈ 0) → vòng chạy ~150 lượt ≈ giờ thật vô hạn, ăn hết job timeout.
+    // CÓ trần cứng: sau ~1 lượt bloque (clock 1000 > 300) lượt kế ném "vượt trần giờ tường" — sớm, rõ, là lỗi hạ tầng.
+    const ev = async () => {
+      calls++;
+      sleep(1000); // bloque thật 1000ms
+      return false;
+    };
+    await expect(pollUntil(ev, 100, 20, { now, sleep })).rejects.toThrow(/vượt trần giờ tường/);
+    expect(calls).toBeLessThanOrEqual(3); // KHÔNG chạy hàng trăm lượt
+  });
 });
