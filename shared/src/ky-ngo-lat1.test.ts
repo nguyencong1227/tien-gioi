@@ -16,6 +16,10 @@ import {
   HO_LAM_HAI_ID,
   PLAYER_RADIUS,
 } from "./index";
+import { adoptTiledMapFiles } from "./map-files";
+
+// NPC đứng theo bản đồ người chơi thấy (tệp Tiled), không phải bản sinh theo seed (mục 114)
+adoptTiledMapFiles();
 
 /** Chữ Hán (CJK): lời thoại / mô tả Tiên Giới tiếng Việt, KHÔNG được có. Viết bằng mã thoát để không kích hoạt bộ quét no-cjk. */
 const CJK = /[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]/;

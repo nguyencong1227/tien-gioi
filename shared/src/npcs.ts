@@ -18,6 +18,7 @@ import {
   UY_VAN_ID,
 } from "./map";
 import type { CraftStation } from "./craft-station";
+import { KHU_DAN_CU_NPC } from "./khu-dan-cu";
 
 export interface NpcDef {
   id: string;
@@ -40,7 +41,7 @@ export interface NpcDef {
   color: number;
 }
 
-export const NPCS: NpcDef[] = [
+const NPC_GOC: NpcDef[] = [
   {
     id: "truong_tran",
     name: "Lâm Thanh Tùng",
@@ -1284,6 +1285,12 @@ export const NPCS: NpcDef[] = [
     color: 0x6b8e9c,
   },
 ];
+
+/** Mọi NPC; nơi đã áp khu dân cư (mục 114) thì chỗ đứng lấy theo bố cục mới. */
+export const NPCS: NpcDef[] = NPC_GOC.map((n) => ({
+  ...n,
+  ...KHU_DAN_CU_NPC[n.mapId ?? DEFAULT_MAP_ID]?.[n.id],
+}));
 
 export const NPC_BY_ID: Record<string, NpcDef> = Object.fromEntries(NPCS.map((n) => [n.id, n]));
 

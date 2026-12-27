@@ -25,7 +25,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import express from "express";
 import { Tab, killChrome, listenWithRetry, removeTmpDirs, sleep } from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
-import { SKY_ISLAND_BLOCKED, SKY_ISLAND_TILES } from "@tien-gioi/shared";
+import { getMap, SKY_ISLAND_BLOCKED, SKY_ISLAND_TILES } from "@tien-gioi/shared";
 import { slowFrameMs, slowFrameSource } from "./chrome-slow-frame";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -64,6 +64,9 @@ async function main() {
     (await import(pathToFileURL(path.join(repoRoot, f)).href)) as any;
   const builder = await mod("client/scripts/canh-quan-md.mjs");
   const fixture = await mod("client/scripts/canh-quan-fixture.ts");
+  const { placeScenery, npcSpotsOf } = await mod("client/src/gfx/scenery/scenery-place.ts");
+  const { sceneryFromPackJson } = await mod("client/src/gfx/scenery/scenery-pack.ts");
+  (await mod("shared/src/map-files.ts")).adoptTiledMapFiles();
   let sceneryMode: "none" | "good" | "empty" | "badjson" | "real" | "frames" | "badframes" = "none";
   let sceneryHits = 0;
   /**
@@ -509,9 +512,16 @@ async function main() {
         // mục 96: cảnh ĐIỂM NHẤN không chặn (`free`: miếu, đèn, cầu...) cũng là sprite khung thật, không phải cây
         const freeImages = (st2.free ?? 0) as number;
         const freeKinds = packJson.kinds.filter((k) => k.free === true).length;
+        // so với đúng số bộ rải tính ra ở bậc "mid": khu dân cư (mục 114) không rải gì trong trấn nên Lạc Hà ở bậc này là 0 (loại ngoài trấn chỉ có từ bậc Cao)
+        const freeMong = placeScenery(
+          getMap(mapId)!,
+          sceneryFromPackJson(packJson, mapId).catalog,
+          "mid",
+          npcSpotsOf(mapId),
+        ).floor.filter((p: { kind: { free?: boolean } }) => p.kind.free === true).length as number;
         must(
-          freeKinds > 0 ? freeImages > 0 : freeImages === 0,
-          `${mapId}: gói có ${freeKinds} loại cảnh điểm nhấn mà vẽ ${freeImages} cái`,
+          freeImages === freeMong && (freeKinds > 0 || freeImages === 0),
+          `${mapId}: gói có ${freeKinds} loại cảnh điểm nhấn, bộ rải đặt ${freeMong} mà vẽ ${freeImages} cái`,
         );
         const realTrees = st2.realFrames - rockImages - freeImages;
         must(
