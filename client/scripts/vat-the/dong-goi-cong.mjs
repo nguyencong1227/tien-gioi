@@ -3,12 +3,24 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, URL } from "node:url";
+import { Surface } from "../avatar/surface.mjs";
+import { anhNut } from "./bao-truoc.mjs";
 
 const TU = fileURLToPath(new URL("../../../docs/art/tu-lam/", import.meta.url));
 export const CONG_DIR = fileURLToPath(new URL("../../public/assets/cong/", import.meta.url));
 export const DAU_DIR = fileURLToPath(new URL("../../public/assets/dau/", import.meta.url));
 export const CUA_DIR = fileURLToPath(new URL("../../public/assets/cua/", import.meta.url));
 export const MON_FX_DIR = fileURLToPath(new URL("../../public/assets/mon-fx/", import.meta.url));
+export const BAO_TRUOC_DIR = fileURLToPath(
+  new URL("../../public/assets/bao-truoc/", import.meta.url),
+);
+/** Ảnh khe nứt cho shader vùng báo trước đòn (BD-01). */
+export function nutPNG() {
+  const m = anhNut();
+  const s = new Surface(m.w, m.h);
+  s.data.set(m.data);
+  return s.toPNG();
+}
 export const MON_FX_MA = [
   ...Array.from({ length: 8 }, (_, i) => `DQ-0${i + 1}`),
   ...Array.from({ length: 7 }, (_, i) => `VQ-0${i + 1}`),
@@ -42,6 +54,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     for (const ma of cac)
       fs.copyFileSync(path.join(TU, tepDuyet(ma)), path.join(dir, `${ma.toLowerCase()}.png`));
   }
+  fs.mkdirSync(BAO_TRUOC_DIR, { recursive: true });
+  fs.writeFileSync(path.join(BAO_TRUOC_DIR, "nut.png"), nutPNG());
   console.log(
     `đã chép ${CONG_MA.length} tờ cổng, 1 cửa bí cảnh, ${DAU_MA.length} tờ dấu và quầng, ${MON_FX_MA.length} tờ đòn của quái, ${BOSS_MOMENT_MA.length} tờ khoảnh khắc trùm, ${KN_MA.length} tờ khoảnh khắc nhân vật`,
   );

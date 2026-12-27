@@ -55,11 +55,16 @@ const every = (code: string) =>
       .map((h) => ({ map: getMap(id)!, c: new Critter(getMap(id)!, h, 0) })),
   );
 
-describe("tệp nhúng", () => {
-  it("khớp bản sinh từ hình gốc", async () => {
-    const { tepGame } = (await import(
+describe("tệp sinh", () => {
+  it("bảng loài và tờ hình khớp bản sinh từ hình gốc", async () => {
+    const { tepGame, toGame, TO_GAME } = (await import(
       /* @vite-ignore */ new URL("../../../scripts/sinh-vat/gen-sinh-vat.mjs", import.meta.url).href
-    )) as { tepGame: () => string };
+    )) as {
+      tepGame: () => string;
+      toGame: () => { toPNG: () => Uint8Array };
+      TO_GAME: string;
+    };
+    expect(fs.readFileSync(TO_GAME).equals(toGame().toPNG())).toBe(true);
     const file = fileURLToPath(new URL("./critter-sheet.ts", import.meta.url));
     // Prettier định dạng tệp trong repo: so bỏ khoảng trắng
     const flat = (s: string) => s.replace(/[\s,]+/g, "");

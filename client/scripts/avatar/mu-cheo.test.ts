@@ -49,9 +49,9 @@ describe("mũ góc chéo", () => {
     const chu = (L: Lop) => `${L.ramp.join()}|${L.tone.join()}`;
     for (const [d, thang] of CHEO) {
       expect(new Set(MU.map((m) => chu(mu(d, m)))).size).toBe(MU.length);
-      // mũ tròn trơn nhìn sau lưng thì hai góc giống nhau là đúng (2, 3, 5, 25, 29, 30 và tổ ong 111 từ khi bỏ mật); còn lại phải khác
+      // mũ tròn trơn nhìn sau lưng thì hai góc giống nhau là đúng (2, 3, 5, 25, 29, 30); còn lại phải khác
       const giong = MU.filter((m) => chu(mu(d, m)) === chu(mu(thang, m)));
-      expect(giong.length, `${d}: ${giong}`).toBeLessThanOrEqual(d === "down_right" ? 0 : 7);
+      expect(giong.length, `${d}: ${giong}`).toBeLessThanOrEqual(d === "down_right" ? 0 : 6);
     }
   });
 
@@ -94,7 +94,8 @@ describe("mũ góc chéo", () => {
           if (!ho(mu(thang, ma, C)).length && ho(mu(d, ma, C)).length)
             hong.push(`${ma} ${C.headR} ${d}: ${ho(mu(d, ma, C)).join(" ")}`);
     expect(hong).toEqual([]);
-    for (const [d] of CHEO) expect(ho(mu(d, "84")).length, `84 ${d}`).toBe(2);
+    // phép đếm có răng: vành mũ 14 nhìn sau lưng vốn hở đúng một điểm
+    expect(ho(mu("up_right", "14")).length).toBe(1);
   });
 
   it("phủ đỉnh đầu hay không thì góc chéo giống nhìn thẳng (bộ ghép dựa vào đó để giấu búi tóc)", () => {

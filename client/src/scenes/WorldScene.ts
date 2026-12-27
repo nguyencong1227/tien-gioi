@@ -22,6 +22,7 @@ import {
 } from "../monster-status";
 import { parseChainPts, planChainFx, planComboBurst } from "../gfx/fx/ct2-fx";
 import { TelegraphLayer } from "../gfx/fx/telegraph-layer";
+import { loadWarnArt, makeWarnImage } from "../gfx/fx/warn-art";
 import { WARN_MAX_MS } from "../gfx/fx/telegraph";
 import { PBoltLayer } from "../gfx/fx/pbolt-layer";
 import { WindupLayer, type WindupWatchResult } from "../gfx/fx/windup-layer";
@@ -1180,6 +1181,7 @@ export class WorldScene extends Phaser.Scene {
     this.startPlayerMoments();
     this.telegraphs = new TelegraphLayer(this, {
       boltSkin: (element) => this.monFx.ready(boltPart(element)),
+      warnImage: () => makeWarnImage(this),
       emitterBudget: () => getQuality().emitterBudget,
       reduced: () => getQuality().reducedMotion,
       inView: (x, y, pad) => this.inView(x, y, pad),
@@ -1193,6 +1195,7 @@ export class WorldScene extends Phaser.Scene {
         sound.warn();
       },
     });
+    if (getQuality().tier !== "low") loadWarnArt(this);
     this.pbolts = new PBoltLayer(this, {
       emitterBudget: () => getQuality().emitterBudget,
       reduced: () => getQuality().reducedMotion,
@@ -6045,6 +6048,7 @@ export class WorldScene extends Phaser.Scene {
             e.root,
             { dist, hp: m.hp, maxHp: m.maxHp, settledMs },
             this.time.now,
+            e.shadow?.y, // bóng nằm ngang chân
           );
           this.wantBossMoments([m.kind]);
         }
@@ -6141,7 +6145,7 @@ export class WorldScene extends Phaser.Scene {
           const death = planMonsterDeath(e.monKind);
           sound.mon(e.monKind, "guc", this.hearing(e.root.x, e.root.y));
           if (MONSTER_BY_ID[e.monKind ?? ""]?.boss) sound.bossDown();
-          if (!this.bossMoments?.play(e.monKind, "fall", e.root, this.time.now))
+          if (!this.bossMoments?.play(e.monKind, "fall", e.root, this.time.now, e.shadow?.y))
             this.fx.play(death.recipe, e.root.x, e.root.y - 8, {
               priority: death.priority,
               tint: death.tint,
@@ -6927,7 +6931,8 @@ export class WorldScene extends Phaser.Scene {
           shakeCamera(this.cameras.main, 320, 0.004);
         if (this.inView(m.x, m.y, 240)) {
           const boss = this.monsters.get(m.by);
-          if (boss) this.bossMoments?.play(boss.monKind, "phase", boss.root, this.time.now);
+          if (boss)
+            this.bossMoments?.play(boss.monKind, "phase", boss.root, this.time.now, boss.shadow?.y);
         }
         if (this.inView(m.x, m.y, BOSS_SFX_VIEW))
           if (!sound.mon(this.monsters.get(m.by)?.monKind, "gam", this.hearing(m.x, m.y)))
