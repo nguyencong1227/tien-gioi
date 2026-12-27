@@ -52,9 +52,9 @@ describe("diemKeTiep: bot chơi thử đi vòng qua nhà", () => {
 
   it("Trưởng trấn -> Hà lão: xuất phát lệch chỗ nào, phím tới trễ bao nhiêu cũng không kẹt ở góc nhà", () => {
     const map = getMap("lac_ha")!;
-    const [tu, den] = ["truong_tran", "duoc_su"].map((id) =>
-      npcsOfMap("lac_ha").find((n) => n.id === id)!,
-    ) as [Diem, Diem];
+    const viTri = (id: string): Diem => npcsOfMap("lac_ha").find((n) => n.id === id)!;
+    const tu = viTri("truong_tran");
+    const den = viTri("duoc_su");
     const dich = { x: den.x, y: den.y + 20 };
     const ket: string[] = [];
     let so = 0;
