@@ -11,6 +11,8 @@ import { leuQuy, nhaAi, nhaKiem, tuongKiem } from "./nha-vung-2.mjs";
 import { congAi, leuLinh, soaiPhu, vongLauAi } from "./nha-ai.mjs";
 import { nhaBang, nhaCao, nhaGau, nhaHo, nhaRan, nhaVuon } from "./nha-vung-3.mjs";
 import { congTroi, dinhBang, dinhBia, kiemDuong, kiemLu, nhaDo, vanCac } from "./nha-vung-4.mjs";
+import { dienTrai, hoiChai, tramNui } from "./nha-vung-5.mjs";
+import { dienCao, hoLo, lauTrong, sanhGau, thapRan } from "./nha-vung-6.mjs";
 
 const HANG = [
   [
@@ -56,6 +58,10 @@ const HANG = [
     [nhaCao({ rong: 4 }), nhaCao({ rong: 5, hat: 2 }), nhaRan({ rong: 4 }), nhaRan({ rong: 3 })],
   ],
   [0x9c9a70, [nhaGau({ rong: 4 }), nhaGau({ rong: 5, hat: 2 }), nhaHo({ rong: 5 })]],
+  [0xd5e2ec, [tramNui(), dienTrai()]],
+  [0x7f9a90, [hoiChai(), thapRan()]],
+  [0x86a878, [dienCao(), sanhGau()]],
+  [0x9c9a70, [lauTrong(), hoLo()]],
   [0xb8d0dc, [nhaVuon({ rong: 4 }), nhaVuon({ rong: 5, hat: 2 }), nhaBang({ rong: 5 })]],
 ];
 const [W, H] = [720, 360];
