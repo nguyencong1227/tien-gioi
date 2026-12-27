@@ -25,6 +25,7 @@ import { MA_KIEM_LO_14, MA_MAT_LO_14, MA_PHU_KIEN_14, MA_TOC_LO_14 } from "./lo-
 import * as LO15 from "./lo-15.mjs";
 import { MA_KIEM_LO_9, MA_MAT_LO_9, MA_PHU_KIEN_9, MA_TOC_LO_9 } from "./lo-9.mjs";
 import { MA_MAT, matTile } from "./mat.mjs";
+import { duocGiu } from "./mon-giu.mjs";
 import { MA_PHU_KIEN_2, phuKienLayer2 } from "./phu-kien-2.mjs";
 import { MA_PHU_KIEN_3 } from "./phu-kien-3.mjs";
 import { SIZES, skeleton } from "./rig.mjs";
@@ -483,7 +484,7 @@ describe("ngoại hình vũ khí 64-67", () => {
   });
 });
 
-it("tờ lớp và thẻ đã commit đúng bằng đầu ra của mã; gói game chưa có tệp nào của lô", () => {
+it("tờ lớp và thẻ đã commit đúng bằng đầu ra của mã; gói game có đúng các tờ 40x52 của món được giữ", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "lo-15-"));
   try {
     writeLo15(path.join(dir, "lop"));
@@ -497,7 +498,9 @@ it("tờ lớp và thẻ đã commit đúng bằng đầu ra của mã; gói gam
           fs.readFileSync(path.join(b, f)).equals(fs.readFileSync(path.join(a, f))),
           `${S.id}/${f} lệch: chạy node client/scripts/avatar/gen-avatar.mjs`,
         ).toBe(true);
-        expect(fs.existsSync(repo(`client/public/assets/avatar/${S.id}/${f}`)), f).toBe(false);
+        expect(fs.existsSync(repo(`client/public/assets/avatar/${S.id}/${f}`)), f).toBe(
+          S.id === "40x52" && duocGiu(f),
+        );
       }
     }
     writeLo15TuLam(dir);

@@ -6,6 +6,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { defaultLook, type Gender } from "@tien-gioi/shared";
+// @ts-expect-error mô-đun .mjs không có khai báo kiểu
+import { duocGiu } from "../scripts/avatar/mon-giu.mjs";
 import {
   cellOfSize,
   FRAME_GRID_LAYERS,
@@ -21,7 +23,7 @@ import { AVATAR_ART_L0, layerFilesOf } from "./gfx/avatar/look-assets";
 import { AVATAR_PACK_BASE_URL } from "./gfx/avatar/shared-store";
 
 const repo = (rel: string) => fileURLToPath(new URL(`../../${rel}`, import.meta.url));
-/** Mười tám thư mục nguồn gộp vào MỘT thư mục game: bộ mẫu, y phục theo bậc áo bào, hài ngoại trang, y phục + áo choàng ngoại trang, mũ, phụ kiện, món shop, tóc + mặt thêm, đồ khởi đầu, năm lô ngoại hình, bốn đợt trang phục. */
+/** Mười chín thư mục nguồn gộp vào MỘT thư mục game: bộ mẫu, y phục theo bậc áo bào, hài ngoại trang, y phục + áo choàng ngoại trang, mũ, phụ kiện, món shop, tóc + mặt thêm, đồ khởi đầu, năm lô ngoại hình, năm đợt trang phục. */
 const NGUON = [
   "l0",
   "y-phuc",
@@ -41,12 +43,14 @@ const NGUON = [
   "trang-phuc-3",
   "trang-phuc-4",
   "trang-phuc-5",
+  "trang-phuc-6",
+  // lô 7-15, trang phục đợt 7-16: chỉ món người dùng giữ (`duocGiu`, mục 116)
+  ...Array.from({ length: 9 }, (_, i) => `lo-${i + 7}`),
+  ...Array.from({ length: 10 }, (_, i) => `trang-phuc-${i + 7}`),
 ].map((d) => repo(`docs/art/ngoai-hinh/${d}/${AVATAR_ART_L0.size}`));
-/** Tờ đã vẽ nhưng người dùng CHƯA duyệt: mọi hài từ mã 4 (HAI-04 trở đi, đang vẽ lại theo mục 106). Duyệt rồi thì chép vào game và bỏ khỏi đây. */
-const CHO_DUYET = /^boots-([4-9]|\d{2})-(nam|nu)\.png$/;
 const GAME = repo(`client/public${AVATAR_PACK_BASE_URL}${AVATAR_ART_L0.size}`);
 const list = (d: string) => (fs.existsSync(d) ? fs.readdirSync(d).sort() : []);
-const daDuyet = (d: string) => list(d).filter((f) => !CHO_DUYET.test(f));
+const daDuyet = (d: string) => list(d).filter((f) => duocGiu(f));
 
 describe("gói L0 trong game (client/public/assets/avatar)", () => {
   it("đường phục vụ khớp bộ nạp: /assets/avatar/<cỡ U>/ và cỡ là 40x52", () => {
@@ -147,7 +151,7 @@ describe("gói L0 trong game (client/public/assets/avatar)", () => {
     }
   });
 
-  it("MỌI tờ của gói đổi được sang dạng chỉ số màu (alpha 0 / 255, <= 255 màu); tờ lưới khung cắt lề trống từng ô (#3007) mà KHÔNG mất điểm nào; CẢ gói (kể cả món chưa bán) vừa trọn kho `AVATAR_STORE_CAP_MB`; và số ở `check:budget` (`decodedSheetBytes`) KHỚP số kho tính (`imageBytes`)", async () => {
+  it("MỌI tờ của gói đổi được sang dạng chỉ số màu (alpha 0 / 255, <= 255 màu); tờ lưới khung cắt lề trống từng ô (#3007) mà KHÔNG mất điểm nào; RAM kho giữ không vượt `decodedMaxMb` dù cả gói lớn hơn kho; và số ở `check:budget` (`decodedSheetBytes`) KHỚP số kho tính (`imageBytes`)", async () => {
     const { decodePNG } = (await import(
       fileURLToPath(new URL("../scripts/avatar/surface.mjs", import.meta.url))
     )) as { decodePNG: (b: Buffer) => { w: number; h: number; data: Uint8ClampedArray } };
@@ -159,7 +163,11 @@ describe("gói L0 trong game (client/public/assets/avatar)", () => {
         d: { width: number; height: number },
         cell?: { w: number; h: number } | null,
       ) => number;
-      checkAvatarMemory: (dir: string, limits?: undefined, goi?: string[]) => { decodedMb: number };
+      checkAvatarMemory: (
+        dir: string,
+        limits?: undefined,
+        goi?: string[],
+      ) => { decodedMb: number; ok: boolean; maxLookMb: number };
       avatarSheetCell: (file: string) => { w: number; h: number } | null;
     };
     const cell = cellOfSize(AVATAR_ART_L0.size)!;
@@ -198,11 +206,11 @@ describe("gói L0 trong game (client/public/assets/avatar)", () => {
     expect(frameSheets).toBeGreaterThan(50); // gói có hàng chục tờ lưới khung: ca kiểm không rỗng
     // cắt lề thật sự co tờ lại (gói hiện tại: ~4 lần): nếu ai làm tờ đặc kín ô thì con số này tăng và cần xem lại
     expect(total).toBeLessThan(wholeSheets / 3);
-    // CẢ gói vừa trọn kho: không tờ nào bị bỏ rồi nạp lại dù quanh mình mọi món đều có người mặc (G thêm món vào COSMETICS không làm kho đầy)
-    expect(total).toBeLessThan(AVATAR_STORE_CAP_MB * 1024 * 1024);
-    expect(checkAvatarMemory(repo("client/public/assets"), undefined, ["avatar"]).decodedMb).toBe(
-      Number((total / (1024 * 1024)).toFixed(2)),
-    );
+    // Từ mục 116 (thêm 169 món giữ) CẢ gói lớn hơn kho: kho bỏ tờ dùng lâu nhất và nạp lại khi cần. Phải giữ: RAM thực giữ dưới trần, và hai mươi ngoại hình nặng nhất cùng lúc vẫn vừa kho.
+    const bo = checkAvatarMemory(repo("client/public/assets"), undefined, ["avatar"]);
+    expect(bo.decodedMb).toBe(Number((total / (1024 * 1024)).toFixed(2)));
+    expect(bo.ok).toBe(true);
+    expect(bo.maxLookMb * 20).toBeLessThan(AVATAR_STORE_CAP_MB);
   }, 60_000);
 
   it("ô khung của kho (suy từ tên thư mục cỡ `40x52`) == khung của bảng neo `anchors.json` (`khung`): lệch thì cắt lề theo ô sai chỗ, tờ không co được", () => {

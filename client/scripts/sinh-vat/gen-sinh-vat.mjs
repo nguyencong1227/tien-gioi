@@ -1,4 +1,4 @@
-/* global Buffer, console, process */
+/* global console, process */
 // Sinh vật nền (#2901) ra TRANG DUYỆT: `node client/scripts/sinh-vat/gen-sinh-vat.mjs --tu-lam [thư mục]` ghi `<mã>/T.png` + dòng manifest
 // (giữ nguyên mã khác, đúng thứ tự khoá). Không ghi vào thư mục tài sản của game.
 import fs from "node:fs";
@@ -72,7 +72,12 @@ export function toGame() {
   return s;
 }
 
-/** Tệp TS nhúng tờ hình + bảng loài: chunk nạp lười của `client/src/gfx/critters/`, chỉ tải khi công tắc bật nên hình chưa duyệt không vào `client/public/`. */
+/** Tờ hình trong game: tệp riêng, không nhúng vào mã (base64 tốn ~4 KB gzip của trần JS). */
+export const TO_GAME = fileURLToPath(
+  new URL("../../public/assets/sinh-vat/sinh-vat.png", import.meta.url),
+);
+
+/** Tệp TS: bảng loài + cỡ ô, cho chunk nạp lười của `client/src/gfx/critters/`. */
 export function tepGame() {
   const { w, h, so_khung, neo } = Object.values(SINH_VAT)[0];
   const rows = Object.entries(SINH_VAT).map(
@@ -86,9 +91,6 @@ ${rows.join("\n")}
 ] as const;
 
 export const CRITTER_SHEET = { w: ${w}, h: ${h}, cols: ${so_khung + 1}, shadow: ${so_khung}, ax: ${neo[0]}, ay: ${neo[1]} } as const;
-
-// prettier-ignore
-export const CRITTER_PNG = "data:image/png;base64,${Buffer.from(toGame().toPNG()).toString("base64")}";
 `;
 }
 
@@ -99,12 +101,14 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     console.error("Dùng: gen-sinh-vat.mjs --tu-lam [thư mục] | --game");
     process.exit(2);
   }
-  if (game)
+  if (game) {
     fs.writeFileSync(
       fileURLToPath(new URL("../../src/gfx/critters/critter-sheet.ts", import.meta.url)),
       tepGame(),
     );
-  else
+    fs.mkdirSync(path.dirname(TO_GAME), { recursive: true });
+    fs.writeFileSync(TO_GAME, toGame().toPNG());
+  } else
     ghiTuLam(
       path.resolve(
         process.argv[i + 1] ?? fileURLToPath(new URL("../../../docs/art/tu-lam", import.meta.url)),
