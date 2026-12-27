@@ -31,6 +31,7 @@ class FakeSprite {
   y = NaN;
   rot = NaN;
   scale = NaN;
+  scaleY = NaN;
   frame = -1;
   originX = NaN;
   originY = NaN;
@@ -45,7 +46,7 @@ class FakeSprite {
   setPosition(x: number, y: number) { this.x = x; this.y = y; return this.rec("pos", x, y); } // prettier-ignore
   setOrigin(x: number, y: number) { this.originX = x; this.originY = y; return this.rec("origin", x, y); } // prettier-ignore
   setRotation(r: number) { this.rot = r; return this.rec("rot", r); } // prettier-ignore
-  setScale(s: number) { this.scale = s; return this.rec("scale", s); } // prettier-ignore
+  setScale(s: number, y = s) { this.scale = s; this.scaleY = y; return this.rec("scale", s, y); } // prettier-ignore
   setDepth(d: number) { this.depth = d; return this.rec("depth", d); } // prettier-ignore
   setAlpha(a: number) { return this.rec("alpha", a); } // prettier-ignore
   setVisible(v: boolean) { this.visible = v; return this.rec("visible", v); } // prettier-ignore
@@ -72,7 +73,9 @@ function dung(
     reduced: over.reduced ?? false,
   };
   const alive = new Set<string>();
-  const anchors = new Map<string, { x: number; y: number }>([["b1", { x: 500, y: 600 }]]);
+  const anchors = new Map<string, { x: number; y: number; depth: number }>([
+    ["b1", { x: 500, y: 600, depth: 600 }],
+  ]);
   const textures: CtTexApi = {
     idOf: (b, c) => (st.manifest ? MAN.byKey.get(`${b}/${c}`) : undefined),
     info: (id) => MAN.sheets[id],
@@ -211,7 +214,7 @@ describe("CtLayer.cancel: máy chủ bỏ chiêu đang vận (đổi giai đoạ
 
   it("chỉ huỷ của trùm đó: trùm khác vẫn vẽ; huỷ khi chẳng có gì thì không ném", () => {
     const h = dung();
-    h.anchors.set("b2", { x: 900, y: 900 });
+    h.anchors.set("b2", { x: 900, y: 900, depth: 900 });
     h.layer.cancel("khong_ai");
     h.layer.onCast(cast("mang", "quat_duoi", { by: "b1" }));
     h.layer.onCast(cast("mang", "quat_duoi", { by: "b2", x: 900, y: 900 }));
@@ -282,6 +285,31 @@ describe("CtLayer: nón / đường / lao (không cần `warn`)", () => {
     expect(h.layer.stats()).toMatchObject({ active: 0, pooled: 1, played: 1 });
   });
 
+  it("đánh sang TRÁI: soi gương qua neo để đầu rồng / rắn không nằm ngửa; sang phải và vành không xoay thì giữ nguyên", () => {
+    const y = (boss: string, chieu: string, angle: number) => {
+      const h = dung();
+      h.layer.onCast(cast(boss, chieu, { angle }));
+      h.layer.update(1000);
+      return h.sprites[0]!.scaleY;
+    };
+    expect(y("mang", "quat_duoi", Math.PI)).toBe(-1);
+    expect(y("mang", "quat_duoi", 0.75)).toBe(1);
+    expect(y("yeu_vuong", "vong_no", Math.PI)).toBe(2);
+  });
+
+  it("hộ thể ra ngay (không báo trước, CT-104): hiện từ khung đầu và ở lại đủ thời gian giáp", () => {
+    const h = dung();
+    h.layer.onCast(cast("huyen_lan_xa_quan", "xa_kim_than", { ms: 0, shownMs: 0 }));
+    h.layer.update(1000);
+    h.layer.update(1016);
+    const s = h.sprites[0]!;
+    expect(s.visible).toBe(true);
+    h.layer.update(1000 + 7990);
+    expect(s.visible).toBe(true);
+    h.layer.update(1000 + 8001);
+    expect(h.layer.stats().active).toBe(0);
+  });
+
   it("ghim tờ suốt thời gian phát + lề", () => {
     const h = dung();
     h.layer.onCast(cast("mang", "quat_duoi"));
@@ -308,6 +336,11 @@ describe("CtLayer: nón / đường / lao (không cần `warn`)", () => {
     h.layer.update(1000);
     expect(h.sprites[0]!.depth).toBe(601);
     expect(h.sprites[1]!.depth).toBe(CT_GROUND_DEPTH);
+    const g = dung();
+    g.anchors.set("b1", { x: 500, y: 600, depth: 660 });
+    g.layer.onCast(cast("mang", "quat_duoi"));
+    g.layer.update(1000);
+    expect(g.sprites[0]!.depth, "trùm được nâng lên trên cây").toBe(661);
   });
 
   it("vành (ring): tâm là thân trùm dù không có `warn`", () => {
@@ -433,10 +466,13 @@ describe("CtLayer: bám thân (lao), tờ về muộn, mất texture, hạn ch�
     const s = h.sprites[0]!;
     expect([s.x, s.y]).toEqual([520, 610]);
     const delay = abil("mang", "cuon_minh").telegraphMs - 100;
-    h.anchors.set("b1", { x: 800, y: 900 }); // trùm lao đi
+    h.anchors.set("b1", { x: 800, y: 900, depth: 900 }); // trùm lao đi
     h.layer.update(1000 + delay + 10);
     expect([s.x, s.y]).toEqual([820, 910]);
     expect(s.depth).toBe(911);
+    h.anchors.set("b1", { x: 800, y: 900, depth: 960 }); // trùm đứng sau cây: thân được nâng lên trên cây
+    h.layer.update(1000 + delay + 11);
+    expect(s.depth, "đầu rồng / rắn vẫn nằm trên thân trùm").toBe(961);
     h.anchors.delete("b1");
     h.layer.update(1000 + delay + 20);
     expect(h.layer.stats().active).toBe(0);

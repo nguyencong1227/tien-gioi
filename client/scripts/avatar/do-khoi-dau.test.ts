@@ -95,10 +95,13 @@ describe("bộ khởi đầu: y phục 9-12, hài 7-9", () => {
   it.each(CO)(
     "%s: MỌI khung: hài chỉ màu quy ước, khác nhau và khác hài mẫu",
     (_i, S) => {
-      const ok = new Set(["MAIN", "SUB", "WHITE"].flatMap(dai));
+      // vàng: khoá đai của ủng (9)
+      const ok = new Set(["MAIN", "SUB", "WHITE", "GOLD"].flatMap(dai));
       moiKhung((g, d, a, f) => {
         const nhan = `${g} ${d} ${a} ${f}`;
         const ds = ["1", ...MA_HAI_KD].map((m) => lop(S, { hai: m }, g, d, a, f, "boots"));
+        // ngồi, ngã sấp nhìn từ trước: thân che hết bàn chân nên hài không vẽ (`hai-gon.test.ts`)
+        if (d === "down" && !ds[1]!.length) return;
         expect(new Set(ds.map((p) => JSON.stringify(p))).size, nhan).toBe(ds.length);
         for (const p of ds.slice(1)) {
           for (const q of p) if (!ok.has(q[2])) expect.fail(`${nhan} #${q[2].toString(16)}`);
@@ -170,8 +173,7 @@ describe("bộ khởi đầu: y phục 9-12, hài 7-9", () => {
         expect(cua(cuoi, "WHITE")).toEqual(cuoi);
         expect(cua(hai(8), "WHITE").length).toBeGreaterThan(2);
         expect(cua(hai(8), "MAIN").length).toBeGreaterThan(2);
-        const cao = (m: number) => Math.min(...hai(m).map((q) => q[1]));
-        expect(cao(9)).toBeLessThan(cao(7));
+        expect(cua(hai(9), "GOLD").length, "khoá đai").toBeGreaterThanOrEqual(2);
         const dai9 = new Set(cua(hai(9), "SUB").map((q) => q[1]));
         expect(dai9.size, "hai đai").toBeGreaterThanOrEqual(2);
       }

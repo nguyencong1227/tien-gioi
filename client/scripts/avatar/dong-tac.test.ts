@@ -487,7 +487,7 @@ describe("áo dài phủ tự nhiên (QUYET_DINH_M3 mục 102.3)", () => {
 
 describe("mọi lớp đang có đều mặc được", () => {
   const CO_DINH = new Set<number>(Object.values(MARKER as Record<string, number[]>).flat());
-  const kiem = (look: object, lop: string) => {
+  const kiem = (look: { hai?: string; [k: string]: unknown }, lop: string) => {
     for (const g of ["nam", "nu"])
       moiKhung((a, d, f) => {
         const { parts } = frameLayers(S, { ...LOOKS[g], ...look }, d, a, f, tuThe(a, f, d));
@@ -502,6 +502,8 @@ describe("mọi lớp đang có đều mặc được", () => {
           if (im.data[i + 3] !== 255 || !CO_DINH.has(c))
             throw new Error(`${lop} ${JSON.stringify(look)} ${g} ${a} ${d} ${f}: màu lẻ`);
         }
+        // hài 4 trở lên: ngồi, ngã sấp nhìn từ trước thì thân che hết bàn chân
+        if (!dem && lop === "boots" && +(look.hai ?? 1) > 3 && d.startsWith("down") && tuThe(a, f, d).ngoi) return; // prettier-ignore
         if (dem < 6) throw new Error(`${lop} ${JSON.stringify(look)} ${g} ${a} ${d} ${f}: rỗng`);
       });
   };
