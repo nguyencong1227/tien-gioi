@@ -185,7 +185,7 @@ async function main() {
         window.__frames = []; window.__stepLog = []; (() => { let last = performance.now(); const f = (t) => { window.__frames.push(Math.round(t - last)); last = t; const sc = window.__scene; window.__stepLog.push(sc && sc.scenery ? sc.scenery.steps : -1); requestAnimationFrame(f); }; requestAnimationFrame(f); })();${slowFrameSource(SLOW_MS)}`,
     });
     // Các ca đếm cây ở Kiếm Trạch tắt kỳ cảnh: kỳ cảnh (bật mặc định, mục 108) ẩn vài cây ở chân kiếm khổng lồ nên số cây hiện khác số ô cây. Vòng "gói thật" vẫn chạy với kỳ cảnh.
-    const KHONG_KY_CANH = "&kycanh=0";
+    const KHONG_KY_CANH = "&kycanh=0&khudancu=0";
     const open = async (query: string) => {
       await T.send("Page.navigate", { url: `http://127.0.0.1:${PORT}/?${query}${KHONG_KY_CANH}` });
       await T.waitFor(
