@@ -20,7 +20,7 @@ import {
 } from "@tien-gioi/shared";
 import type { Player } from "../schema";
 import type { World, PlayerCtrl } from "../world";
-import { newLifeId, type LimboRecord } from "../store";
+import { emptyLife, newLifeId, type LimboRecord } from "../store";
 import { applyStats } from "./progression";
 import { equipmentOf, setEquipment } from "./equipment";
 import { safeSpot, syncPublicPos } from "./movement";
@@ -113,7 +113,7 @@ export function beginLimbo(w: World, sid: string, p: Player, c: PlayerCtrl) {
   c.skillCd = [0, 0, 0, 0];
   c.coin = 0;
   c.lifeId = newLifeId();
-  c.life = { playMs: 0, kills: 0, bossKills: 0 };
+  c.life = emptyLife(); // kiếp mới: tuổi về START_AGE (ageMy 0), chưa ngoài trấn
   c.origin = "pham_gia";
   c.mult = originMult("pham_gia");
   c.frac = { hp: 0, mp: 0, exp: 0, expAt: 0 };

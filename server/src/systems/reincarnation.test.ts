@@ -17,7 +17,7 @@ import { applyRebirth, creditSoul, keepableOf } from "./reincarnation";
 import { setEquipment } from "./equipment";
 import { gainExp } from "./progression";
 import { addMonster, addPlayer, makeWorld } from "./test-helpers";
-import type { LimboRecord } from "../store";
+import { emptyLife, type LimboRecord } from "../store";
 
 /** Thế giới bật luân hồi, một người đã chơi tới Luyện Khí tầng 9 sau 48 phút, mang vài món đồ */
 function setup() {
@@ -70,7 +70,7 @@ describe("beginLimbo: chết thật", () => {
     expect(t.c.inv.every((s) => s === null)).toBe(true);
     expect(t.c.coin).toBe(0);
     expect(t.c.quests).toEqual({ active: [], done: [], daily: {} });
-    expect(t.c.life).toEqual({ playMs: 0, kills: 0, bossKills: 0 });
+    expect(t.c.life).toEqual(emptyLife()); // kiếp mới: tuổi về START_AGE (ageMy 0), chưa ngoài trấn
     expect(t.c.lifeId).not.toBe(t.lifeBefore);
     expect(t.toasts.some((x) => x.sid === "a" && /Hoàng Tuyền/.test(x.msg.text))).toBe(true);
   });

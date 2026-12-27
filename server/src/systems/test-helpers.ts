@@ -48,6 +48,7 @@ import {
   emptySkillBook,
   originMult,
 } from "@tien-gioi/shared";
+import { emptyLife } from "../store";
 import { WorldState, Player, Monster } from "../schema";
 import { World, type PlayerCtrl } from "../world";
 import type { Hub } from "../hub";
@@ -216,7 +217,7 @@ export function addPlayer(w: World, sid: string, realm = 0, tier = 0) {
     origin: "pham_gia",
     mult: originMult("pham_gia"),
     lifeId: `life-${sid}`,
-    life: { playMs: 0, kills: 0, bossKills: 0 },
+    life: emptyLife(),
     soul: newSoul(sid.toLowerCase(), "t"),
     coin: 0,
     frac: { hp: 0, mp: 0, exp: 0, expAt: 0 },

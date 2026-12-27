@@ -3,7 +3,15 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { ARENA_MAPS, DEFAULT_MAP_ID, DUNGEON_MAPS, MAPS, REALMS, getMap } from "@tien-gioi/shared";
+import {
+  ARENA_MAPS,
+  DEFAULT_MAP_ID,
+  DUNGEON_MAPS,
+  MAPS,
+  REALMS,
+  THO_NO_MAX_REALM,
+  getMap,
+} from "@tien-gioi/shared";
 import { profileRowOf, sanitizeLimbo, type SavedPlayer } from "./store";
 
 const dir = mkdtempSync(path.join(tmpdir(), "tien-gioi-store-"));
@@ -62,15 +70,20 @@ describe("savePlayer", () => {
 describe("sanitizeLife: không tin bộ đếm trong file", () => {
   it("giá trị hợp lệ giữ nguyên (số lẻ cắt xuống); số rác về 0; trùm không vượt số quái", async () => {
     const { sanitizeLife } = store;
+    const zeroOut = Array.from({ length: THO_NO_MAX_REALM }, () => 0);
     expect(sanitizeLife({ playMs: 123456.9, kills: 40, bossKills: 3 })).toEqual({
       playMs: 123456,
       kills: 40,
       bossKills: 3,
+      ageMy: 0,
+      outMs: zeroOut,
     });
     expect(sanitizeLife({ playMs: 5, kills: 2, bossKills: 9 })).toEqual({
       playMs: 5,
       kills: 2,
       bossKills: 2,
+      ageMy: 0,
+      outMs: zeroOut,
     });
     for (const bad of [
       undefined,
@@ -82,13 +95,39 @@ describe("sanitizeLife: không tin bộ đếm trong file", () => {
       { playMs: Infinity, kills: -Infinity },
     ]) {
       const l = sanitizeLife(bad);
+      // sanitizeLife LUÔN điền đủ: tuổi/thọ nguyên là số nguyên không âm, outMs mảng các số nguyên không âm (đúng độ dài số cảnh giới có thọ tối đa).
+      expect(l.ageMy).toBeDefined();
+      expect(l.outMs).toBeDefined();
+      const out = l.outMs!;
       expect(
-        Object.values(l).every((v) => Number.isInteger(v) && v >= 0),
+        [l.playMs, l.kills, l.bossKills, l.ageMy!].every((v) => Number.isInteger(v) && v >= 0) &&
+          out.length === THO_NO_MAX_REALM &&
+          out.every((v) => Number.isInteger(v) && v >= 0),
         JSON.stringify(bad),
       ).toBe(true);
     }
     expect(sanitizeLife({ playMs: 1e30, kills: 1e30, bossKills: 1e30 }).playMs).toBeLessThanOrEqual(
       1e12,
+    );
+  });
+
+  it("thọ nguyên: ageMy giữ nguyên; outMs đủ độ dài, giữ số hợp lệ từng cảnh giới, rác / thiếu về 0", async () => {
+    const { sanitizeLife } = store;
+    // ageMy số lẻ cắt xuống; outMs giữ từng ô, rác (âm / NaN / chữ) về 0, thiếu ô → 0.
+    expect(sanitizeLife({ playMs: 1, ageMy: 1234.9, outMs: [10.9, -3, Number.NaN, 5] })).toEqual({
+      playMs: 1,
+      kills: 0,
+      bossKills: 0,
+      ageMy: 1234,
+      outMs: [10, 0, 0, 5, 0, 0], // index 3 = 5 hợp lệ được giữ; rác ở 1,2 về 0; thiếu ô 4,5 → 0
+    });
+    // Nhân vật cũ KHÔNG có trường thọ nguyên → ageMy 0, outMs mảng 0 (bắt đầu từ START_AGE, không quy ngược).
+    const old = sanitizeLife({ playMs: 5000, kills: 3, bossKills: 1 });
+    expect(old.ageMy).toBe(0);
+    expect(old.outMs).toEqual(Array.from({ length: THO_NO_MAX_REALM }, () => 0));
+    // outMs không phải mảng → coi trống, đủ độ dài toàn 0.
+    expect(sanitizeLife({ outMs: "x" }).outMs).toEqual(
+      Array.from({ length: THO_NO_MAX_REALM }, () => 0),
     );
   });
 
