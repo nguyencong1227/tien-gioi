@@ -6,7 +6,7 @@ import { frameLayers, LOOKS, OUTFITS } from "./compose.mjs";
 import { HAI_KD_MAU } from "./do-khoi-dau.mjs";
 import { DONG_TAC } from "./dong-tac.mjs";
 import { MA_HAI_GON, haiGonLayer, khuonHai } from "./hai-gon.mjs";
-import { aoMau, choDat, GAU_MAU, tuTheMau } from "./hai-mau.mjs";
+import { aoMau, choDat, tuTheMau } from "./hai-mau.mjs";
 import { PART } from "./layers.mjs";
 import { SIZES, skeleton } from "./rig.mjs";
 import { SHOP_MAU } from "./shop.mjs";
@@ -54,6 +54,12 @@ describe("hài 4-19 theo mẫu", () => {
             expect(k.hang.join("")).toMatch(/^[AabkSszxWwvng.]+$/);
           }
           expect(nam.rong - nu.rong, `${m} ${d}`).toBe(1);
+          // bề rộng bàn chân không kể cánh (11), đuôi lửa (18); cỡ lớn thêm một cột, một hàng
+          const rong = { down: 5, up: 5, right: 7, down_right: 6, up_right: 6 }[d]!;
+          expect(nam.rong, `${m} ${d}`).toBe(rong + (l ? 1 : 0));
+          expect(nam.hang.length, `${m} ${d}`).toBe(
+            (m === "12" || m === "18" ? 6 : 5) + (l ? 1 : 0),
+          );
         }
   });
 
@@ -68,7 +74,7 @@ describe("hài 4-19 theo mẫu", () => {
   it.each(CO)(
     "%s: đứng, đi: đế chạm đất, ống chân không hở, thấy CẢ hai bàn chân cạnh nhau (trừ nhìn ngang)",
     (_i, S) => {
-      const gau = S.ground - 1 - GAU_MAU - (lon(S) ? 2 : 1);
+      const gau = S.ground - 1 - 4 - (lon(S) ? 2 : 1);
       for (const m of MA_HAI_GON)
         for (const g of GIOI)
           for (const d of HUONG)
@@ -131,6 +137,35 @@ describe("hài 4-19 theo mẫu", () => {
       }
   });
 
+  it("nhìn chéo: chân ở xa cao hơn một điểm lúc đứng, khi bước không bao giờ thấp hơn chân gần", () => {
+    const S = (SIZES as any).S;
+    for (const g of GIOI)
+      for (const d of ["down_right", "up_right"])
+        for (const [a, f] of [["idle", 0], ...[0, 1, 2, 3, 4, 5, 6, 7].map((k) => ["walk", k])] as [
+          string,
+          number,
+        ][]) {
+          // prettier-ignore
+          const c = choDat(S, skeleton(S, g, d, a, f, tuTheMau(a, f, d)) as any) as any[];
+          // chân xa: bên phải màn hình khi nhìn chéo xuống, bên trái khi nhìn chéo lên
+          const [trai, phai] = [...c].sort((p, q) => p.x - q.x);
+          const [xa, gan] = d === "down_right" ? [phai, trai] : [trai, phai];
+          const nhan = `${g} ${d} ${a} ${f}`;
+          if (a === "idle") expect([xa.y, gan.y], nhan).toEqual([S.ground - 2, S.ground - 1]);
+          expect(xa.y, nhan).toBeLessThanOrEqual(gan.y);
+        }
+  });
+
+  it.each(CO)("%s: đứng yên: gấu áo cách đất đúng bốn điểm, che cổ hài, cả áo ngắn", (_i, S) => {
+    for (const g of GIOI)
+      for (const ao of ["vai_tho", "dao_bao"])
+        for (const d of HUONG) {
+          const o = lop(S, g, ao, "4", d, "idle", 0).outfit.layer.ramp as number[];
+          const day = Math.floor(o.findLastIndex((r) => r >= 0) / S.W);
+          expect(S.ground - 1 - day, `${g} ${ao} ${d}`).toBe(4);
+        }
+  });
+
   it("ngã sấp, ngồi: nhìn từ trước thì thân che hết, hướng khác bàn chân theo cổ chân, không lọt xuống dưới đất", () => {
     const S = (SIZES as any).S;
     for (const g of GIOI)
@@ -165,9 +200,13 @@ describe("hài 4-19 theo mẫu", () => {
   });
 
   it("thẻ HAI-04..19: đủ năm hướng gồm hai góc chéo, có bản trước cùng dải khung để so", () => {
-    expect(DONG_TAC_HAI.map((x: any) => x.ten)).toEqual(
-      expect.arrayContaining(["Đi xuống", "Đi ngang", "Đi lên", "Chéo xuống", "Chéo lên"]),
-    );
+    expect(DONG_TAC_HAI.slice(0, 5).map((x: any) => x.ten)).toEqual([
+      "Đi xuống",
+      "Đi ngang",
+      "Đi lên",
+      "Chéo xuống",
+      "Chéo lên",
+    ]);
     const so = khungHai("4", (SHOP_MAU as any).boots[4], "chung").length;
     expect(DONG_TAC_HAI.reduce((t: number, x: any) => t + x.khung, 0)).toBe(so);
     expect(so).toBeLessThanOrEqual(64);
