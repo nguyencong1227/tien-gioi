@@ -1,5 +1,5 @@
 // Lề ô khi ghép nhân vật gói v2: mũi kiếm vươn khỏi khung 40x52 ở động tác mới không được bị cắt thẳng ở mép ô (N báo ở #2987). Đo trên GÓI THẬT trong game
-// (41 kiếm x 755 khung x mọi hướng vẽ), bằng chính `composeFrameInto`: số điểm kiếm trong ô có lề phải bằng số điểm khi ghép vào một ô khổng lồ.
+// (65 kiếm x 755 khung x mọi hướng vẽ), bằng chính `composeFrameInto`: số điểm kiếm trong ô có lề phải bằng số điểm khi ghép vào một ô khổng lồ.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -93,8 +93,8 @@ function cuts(pad: CellPad): { cut: number; total: number; worstPct: number } {
 }
 
 describe("lề ô cho kiếm của gói v2 (#2987)", () => {
-  it("gói thật: 41 kiếm, cỡ khung 40x52, tờ kiếm đủ 8 góc", () => {
-    expect(weapons.size).toBe(41);
+  it("gói thật: 65 kiếm, cỡ khung 40x52, tờ kiếm đủ 8 góc", () => {
+    expect(weapons.size).toBe(65);
     expect(A.frame).toEqual({ w: AVATAR_FRAME.w, h: AVATAR_FRAME.h });
   });
 
