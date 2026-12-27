@@ -410,7 +410,8 @@ describe("mũ 130-132", () => {
         expect(demHang(loa), `${d}: loá kính`).toEqual([2, 1]);
         expect(tb(tam, 0) - tb(loa, 0), `${d}: loá lệch bên`).toBeGreaterThan(1.5);
         const lech = tb(tam, 0) - tb(vong, 0);
-        if (d === "right") expect(lech, `${d}: kính về phía mặt`).toBeGreaterThan(0.9);
+        if (d === "right")
+          expect(lech, `${d}: kính về phía mặt`).toBeGreaterThan(S.W > 40 ? 1.5 : 0.9);
         else expect(Math.abs(lech), `${d}: kính ở giữa`).toBeLessThan(1);
       }
       const beM = cacHang([...vo, ...kinh, ...loa]).map((y) =>
@@ -455,6 +456,20 @@ describe("mũ 130-132", () => {
       ];
       const khoiLe = [...le, ...loaL];
       const beL = cacHang(khoiLe).map((y) => rong(hangX(khoiLe, y)));
+      // hai bên cân nhau (bỏ hai hàng đầu vì lá che), kể cả nhìn ngang (N báo bậc vuông ở #3289)
+      const giuaL = cacHang(khoiLe)
+        .slice(2)
+        .map((y) =>
+          tb(
+            hangX(khoiLe, y).filter(
+              (q, _k, v) =>
+                q[0] === Math.min(...v.map((c) => c[0])) ||
+                q[0] === Math.max(...v.map((c) => c[0])),
+            ),
+            0,
+          ),
+        );
+      expect(new Set(giuaL).size, `${d}: quả lê cân hai bên`).toBe(1);
       const toL = Math.max(...beL);
       expect(toL - beL[0]!, `${d}: đáy phình`).toBeGreaterThanOrEqual(6);
       expect(beL.indexOf(toL), `${d}: chỗ phình ở dưới cổ`).toBeGreaterThanOrEqual(

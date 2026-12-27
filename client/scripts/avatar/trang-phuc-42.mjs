@@ -144,7 +144,7 @@ export const MU_TP42 = {
         5,
       );
       khoi(-0.96, -0.72, () => R * 1.16, GOLD, 51, 6, { sac: (u) => (u > 0.4 ? 1 : 0) });
-      const x = Math.round(cx - 0.5 + (ngang ? R * 0.2 : 0));
+      const x = Math.round(cx - 0.5 + (ngang ? R * (R > 6 ? 0.3 : 0.2) : 0));
       const y = Y(-1.98);
       if (sau) {
         for (let j = 0; j < 4; j++)
@@ -196,6 +196,9 @@ export const MU_TP42 = {
     id: "hat_qua_le",
     cho: "chung",
     ve({ R, cx, Y, sau, khoi, nho }) {
+      const s = sau ? -1 : 1;
+      const x = Math.round(cx - 0.5);
+      // tâm thân dóng theo cột của cuống: nhìn ngang tâm mũ lệch lẻ điểm làm một bên có bậc vuông
       khoi(
         -2.1,
         -0.72,
@@ -207,9 +210,8 @@ export const MU_TP42 = {
         MAIN,
         50,
         5,
+        { lech: () => x - cx },
       );
-      const s = sau ? -1 : 1;
-      const x = Math.round(cx - 0.5);
       for (const j of [1, 2]) nho.push([x, Y(-2.1) - j, GRIP, 3]);
       // lá có viền riêng (sắc 3) để không lẫn vào nền
       LA.forEach((h, j) =>
