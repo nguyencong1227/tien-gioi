@@ -579,14 +579,26 @@ describe("renderAmbushBalance", () => {
 });
 
 /** Bảng độ nhạy trên DỮ LIỆU THẬT dựng MỘT lần cho cả tệp (6 kịch bản x mọi bầy x 48 trận: ~4 giây máy rảnh, ~10 giây khi máy bận; hai ca dưới đây cùng dùng, không dựng hai lần). */
-let realSensitivity: ReturnType<typeof sensitivityRows> | undefined;
-const realRows = () => (realSensitivity ??= sensitivityRows());
+// Như `sensitivityRows()` nhưng NHƯỜNG vòng sự kiện sau mỗi kịch bản: chạy liền một mạch mất ~70 giây trên CI chậm (run 52117956073), quá 60 giây thì
+// vitest ném `Timeout calling "onTaskUpdate"` dù mọi ca đều qua (#3104; `vitest.yield.ts` chỉ nhường GIỮA hai ca).
+let realSensitivity: SensitivityRow[] | undefined;
+const realRows = async (): Promise<SensitivityRow[]> => {
+  if (realSensitivity) return realSensitivity;
+  const rows: SensitivityRow[] = [];
+  for (const scenario of sensitivityScenarios()) {
+    const row = sensitivityRow(AMBUSH_FOES, scenario);
+    if (row) rows.push(row);
+    // hai nhịp như `vitest.yield.ts`: nhịp sau chắc chắn đã đi qua pha nhận tin của luồng chính
+    await new Promise<void>((done) => setImmediate(() => setImmediate(done)));
+  }
+  return (realSensitivity = rows);
+};
 
 describe("DỮ LIỆU THẬT: độ nhạy (AMBUSH_FOES)", () => {
-  it("chiều của số đo trên bảng thật: ít đan hơn / không đồ thì chết nhiều hơn; bỏ chạy không chết nhiều hơn tới cùng; xác suất ngày khớp chết / lần", () => {
+  it("chiều của số đo trên bảng thật: ít đan hơn / không đồ thì chết nhiều hơn; bỏ chạy không chết nhiều hơn tới cùng; xác suất ngày khớp chết / lần", async () => {
     if (AMBUSH_FOES.length === 0) return;
     // 6 kịch bản x mọi bầy x 48 trận: ~4 giây trên máy dev, CI chậm hơn 2-3 lần (hạn riêng 60 giây bên dưới)
-    const rows = realRows();
+    const rows = await realRows();
     expect(rows).toHaveLength(6);
     const dead = (potions: number, gear: "best" | "none") =>
       rows.find((r) => r.scenario.potions === potions && r.scenario.gear === gear)!.deadToEnd;
@@ -602,10 +614,10 @@ describe("DỮ LIỆU THẬT: độ nhạy (AMBUSH_FOES)", () => {
 });
 
 describe("DỮ LIỆU THẬT (AMBUSH_FOES)", () => {
-  it("không bầy nào vi phạm mục tiêu tỉ lệ thắng / thắng hơn bỏ chạy (nếu đỏ: chạy `npm run can-bang -w server`, đọc mục 'Chặn đường', chọn bầy yếu hơn hoặc chỉnh hằng số)", () => {
+  it("không bầy nào vi phạm mục tiêu tỉ lệ thắng / thắng hơn bỏ chạy (nếu đỏ: chạy `npm run can-bang -w server`, đọc mục 'Chặn đường', chọn bầy yếu hơn hoặc chỉnh hằng số)", async () => {
     expect(ambushBalanceViolations()).toEqual([]);
     // GIẢ ĐỊNH THẬN TRỌNG là chuẩn bật AMBUSH (A chốt 22/11, CD6c): ít đan (2) + đồ đúng bậc vẫn chết <= 5% và thắng >= mục tiêu ở MỌI bầy (nếu đỏ: bầy nêu tên quá khó với người ít đan: giảm số con / nâng `minStep` / chọn loài nhẹ hơn, đo lại bằng `npm run can-bang -w server`)
-    expect(ambushSensitivityViolations(realRows())).toEqual([]);
+    expect(ambushSensitivityViolations(await realRows())).toEqual([]);
     // không "đạt" chỉ vì bảng rỗng (đã có dữ liệu thật: bảng rỗng là đỏ, không phải xanh âm thầm)
     expect(AMBUSH_FOES.length).toBeGreaterThan(0);
   }, 180_000); // `summarizeAll` + độ nhạy: ~10 giây máy rảnh, ~20 giây khi máy bận (load 25 do nhiều dev chạy test chung), CI chậm 2-3 lần; hạn 60 giây cũ từng hết hạn dưới tải
