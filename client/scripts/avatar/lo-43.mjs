@@ -73,15 +73,15 @@ const HUOU_CAO_SAU = [
 const KHUNG_LONG = [
   ".....ssssss......",
   "...ssssssssS.g...",
-  "..sskwsssssSSgg..",
-  ".sssssssssssSS.g.",
-  ".sssssssssssSSgg.",
-  ".wswswsssssssSSgg",
-  ".lllllsssssssSSg.",
-  ".sssssssssssSSSgg",
-  "....ssssssssSSSg.",
-  "...sssssssssSSSgg",
-  "..sssssssssssSS..",
+  "..sswksssssSSgg..",
+  ".ssskksssssSSS.g.",
+  "sssssssssssSSSgg.",
+  "sssssssssssSSSSgg",
+  "wlwlwlwssssSSSSg.",
+  ".lllllllsssSSSSgg",
+  ".sssssssssSSSSSg.",
+  "...ssssssssSSSSgg",
+  "..sssssssssSSSS..",
   "..hhhhhhhhhhhhh..",
 ];
 // nhìn sau lưng: hàng gai vàng dọc gáy, còn chót mõm
@@ -391,7 +391,7 @@ export const KIEM_LO_43 = {
       return g > r && Math.abs(s) < 1 ? [SUB, s < 0 ? 0 : 1] : null;
     },
   },
-  // cành dương xỉ: cuống màu phụ, từng cặp lá xiên màu chính ngắn dần về chót
+  // cành dương xỉ: cuống màu phụ, phiến lá màu chính mép răng cưa nhọn dần về chót, gân tối xiên
   178: {
     ten: "Quyết diệp",
     id: "ws_duong_xi",
@@ -400,9 +400,12 @@ export const KIEM_LO_43 = {
       if (t < 0 || t > dai) return null;
       const [g, a] = [dai - t, Math.abs(s)];
       if (a < 0.8 && g > 1.5) return [SUB, s < 0 ? 0 : 1];
-      const w = 1 + Math.min(g, dai * 0.72 - g + 3) * 0.8;
-      if (g > dai * 0.72 || a >= Math.min(w, 6.4)) return null;
-      return (g + a * 0.6) % 4 < 2.9 ? [MAIN, s < 0 ? 0 : 1] : null;
+      // phiến lá liền, mép răng cưa, gân là sắc tối: khe hở giữa các lá sẽ bị viền sẫm lấp
+      const n = dai * 0.78;
+      if (g > n) return null;
+      const u = (g + a * 0.7) % 4;
+      const w = Math.min(1.2 + g * 0.62, (n - g) * 1.4 + 1, 5.6) - (u > 2.6 ? 1.8 : 0);
+      return a < w ? [MAIN, u > 2.6 ? 2 : s < 0 ? 0 : 1] : null;
     },
   },
   // thanh sô-cô-la: ô vuông màu chính, giấy bạc răng cưa, vỏ màu phụ có đai trắng
