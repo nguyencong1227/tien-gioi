@@ -1,5 +1,12 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { getMap, TILE } from "@tien-gioi/shared";
+import {
+  GATE_MAP,
+  GATE_NPC,
+  GATE_SHEET,
+  gateHides,
+  gatePlace,
+} from "../../src/gfx/dungeon-gate/gate-art";
 import { adoptTiledMapFiles } from "../../../shared/src/map-files";
 import { BO_CUC, LAC_HA, UY_VAN, type BoCuc } from "./bo-cuc";
 import { dongTo, TRAN_MB, veTo } from "./dong-to";
@@ -55,6 +62,39 @@ describe("bố cục khu dân cư (mục 114)", () => {
       ).toEqual([]);
     }, 60_000);
   }
+  /** Cửa đá vẽ lệch so với Thủ môn nên phải tự kiểm: dời Thủ môn là dời cả cửa. */
+  function loiCua(bc: BoCuc): string[] {
+    const [x, y] = bc.npc[GATE_NPC]!;
+    const at = gatePlace({ x: x * TILE, y: y * TILE });
+    const { w, ax, ay } = GATE_SHEET;
+    const loi: string[] = [];
+    const truoc = phoiCanh(bc, false).ds.filter((d) => !d.ai && d.z > at.y);
+    let n = 0;
+    for (let b = 0; b < ay; b++)
+      for (let a = 0; a < w; a++) {
+        const [px, py] = [at.x - ax + a, at.y - ay + b];
+        if (truoc.some((d) => d.s.alpha(Math.floor(px - d.x), Math.floor(py - d.y)) > 200)) n++;
+      }
+    if (n / (w * ay) > 0.02) loi.push(`cửa bị che ${(n / (w * ay)).toFixed(2)}`);
+    for (const [ten, [a, b]] of Object.entries(bc.npc))
+      if (gateHides(at, a * TILE, b * TILE)) loi.push(`cửa che ${ten}`);
+    for (const c of bc.nha)
+      for (const [a, b, r, d] of c.chan ?? [])
+        if (
+          a * TILE < at.x + ax &&
+          (a + r) * TILE > at.x - ax &&
+          b * TILE < at.y &&
+          (b + d) * TILE > at.y - ay
+        )
+          loi.push(`cửa đè ${c.ten}`);
+    return loi;
+  }
+  it("cửa bí cảnh đứng trọn ngoài nhà, tường, cây; chỗ cũ sau cổng bắc bị bắt lỗi", () => {
+    const bc = BO_CUC.find((b) => b.map === GATE_MAP)!;
+    expect(loiCua(bc)).toEqual([]);
+    const cu = loiCua({ ...bc, npc: { ...bc.npc, [GATE_NPC]: [49.7, 32.9] } });
+    expect(cu.join()).toMatch(/cửa bị che.*cửa đè/);
+  }, 60_000);
   it("client/public/assets/khu-dan-cu == bản sinh lại", () => {
     expect(run(true)).toEqual([]);
   });

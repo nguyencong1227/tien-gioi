@@ -157,7 +157,10 @@ async function main() {
       );
     }
     ok(`${dt.length} NPC trong Lạc Hà đã đổi sang dải; gốc xoay theo \`neo\``);
-    // khung đổi theo giờ: lấy mẫu 6 s, mỗi NPC phải thấy >= 3 khung khác nhau
+    // khung đổi theo giờ: lấy mẫu 6 s, mỗi NPC TRONG TẦM NHÌN phải thấy >= 3 khung khác nhau. Trấn rộng hơn màn hình (mục 114) nên có NPC ở ngoài: chúng đứng yên cho đỡ tốn máy
+    const trongTam = (await ev(
+      `[...window.__scene.npcs.values()].filter((e) => window.__scene.inView(e.x, e.y, 80)).map((e) => e.id)`,
+    )) as string[];
     const seen = new Map<string, Set<string>>();
     const t0 = Date.now();
     while (Date.now() - t0 < 6000) {
@@ -169,12 +172,17 @@ async function main() {
       }
       await sleep(60);
     }
-    for (const [id, set] of seen)
+    const thay = [...seen].filter(([id]) => trongTam.includes(id));
+    must(thay.length >= 3, `có >= 3 NPC nhiều khung trong tầm nhìn từ giữa trấn: ${thay.length}`);
+    for (const [id, set] of thay)
       must(set.size >= 3, `${id}: thấy ${set.size} khung khác nhau trong 6 s`);
+    for (const [id, set] of seen)
+      if (!trongTam.includes(id))
+        must(set.size === 1, `${id} ở ngoài tầm nhìn mà vẫn đổi ${set.size} khung`);
     const s1b = await stats();
     must(s1b.frameSets > 20, `đã đổi khung ${s1b.frameSets} lần`);
     ok(
-      `khung đổi theo giờ: mỗi NPC >= 3 khung khác nhau trong 6 s (tổng ${s1b.frameSets} lần đổi)`,
+      `khung đổi theo giờ: ${thay.length} NPC trong tầm nhìn, mỗi NPC >= 3 khung khác nhau trong 6 s (tổng ${s1b.frameSets} lần đổi)`,
     );
     must(
       a.every((n) => n.label.length > 0),

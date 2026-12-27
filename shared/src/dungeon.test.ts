@@ -62,6 +62,10 @@ import { MONSTERS, MONSTER_BY_ID, MONSTER_CAP, PLAYER_RADIUS, WILD_MONSTERS } fr
 import { NPCS } from "./npcs";
 import { dayKey } from "./quests";
 import { REALMS, stepOf } from "./realms";
+import { adoptTiledMapFiles } from "./map-files";
+
+// NPC đứng theo bản đồ người chơi thấy (tệp Tiled), không phải bản sinh theo seed (mục 114)
+adoptTiledMapFiles();
 
 describe("dữ liệu bí cảnh nhất quán", () => {
   it("id duy nhất; bản đồ bí cảnh và bản đồ cổng vào có thật; trùm là quái `boss` có thật", () => {
@@ -415,8 +419,9 @@ describe("bản đồ và quái của bí cảnh", () => {
     const n = NPCS.find((x) => x.id === "thu_mon")!;
     expect(n).toBeDefined();
     expect(n.mapId).toBeUndefined();
-    expect(DEFAULT_MAP.inTown(n.x, n.y)).toBe(true);
-    expect(DEFAULT_MAP.circleBlocked(n.x, n.y, PLAYER_RADIUS)).toBe(false);
+    const map = getMap(DEFAULT_MAP_ID)!;
+    expect(map.inTown(n.x, n.y)).toBe(true);
+    expect(map.circleBlocked(n.x, n.y, PLAYER_RADIUS)).toBe(false);
     for (const o of NPCS)
       if (o !== n && o.mapId === undefined)
         expect(Math.hypot(o.x - n.x, o.y - n.y), o.id).toBeGreaterThan(60);
