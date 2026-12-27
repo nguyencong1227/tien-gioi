@@ -4,6 +4,8 @@ import { leuQuy, nhaAi, nhaKiem, tuongKiem } from "./nha-vung-2.mjs";
 import { congAi, leuLinh, soaiPhu, vongLauAi } from "./nha-ai.mjs";
 import { nhaBang, nhaCao, nhaGau, nhaHo, nhaRan, nhaVuon } from "./nha-vung-3.mjs";
 import { congTroi, dinhBang, dinhBia, kiemDuong, kiemLu, nhaDo, vanCac } from "./nha-vung-4.mjs";
+import { dienTrai, hoiChai, tramNui } from "./nha-vung-5.mjs";
+import { dienCao, hoLo, lauTrong, sanhGau, thapRan } from "./nha-vung-6.mjs";
 
 interface Hinh {
   w: number;
@@ -32,6 +34,14 @@ const NHA: [string, Ve, readonly number[]][] = [
   ["nhà đò", (rong) => nhaDo({ rong }), [4, 5]],
   ["đình băng", (rong) => dinhBang({ rong }), [3, 4]],
   ["soái phủ", (rong) => soaiPhu({ rong }), [6, 7]],
+  ["trạm núi Hàn Vân", (rong) => tramNui({ rong }), [6, 7]],
+  ["nhà hội chài Âm Sương", (rong) => hoiChai({ rong }), [6, 7]],
+  ["điện trại Hắc Phong", (rong) => dienTrai({ rong }), [6, 7]],
+  ["điện Cửu Vĩ", (rong) => dienCao({ rong }), [6, 7]],
+  ["Xà tháp", (rong) => thapRan({ rong }), [6, 7]],
+  ["sảnh gò gấu", (rong) => sanhGau({ rong }), [6, 7]],
+  ["lầu Trống Trận", (rong) => lauTrong({ rong }), [6, 7]],
+  ["quán hồ lô vượn", (rong) => hoLo({ rong }), [6, 7]],
   ["lều quỷ thị", (rong) => leuQuy({ rong }), [3, 4, 5]],
   ["nhà cáo", (rong) => nhaCao({ rong }), [4, 5, 6]],
   ["nhà rắn", (rong) => nhaRan({ rong }), [3, 4, 5]],
@@ -149,6 +159,35 @@ describe("nhà theo vùng (mục 114)", () => {
     ].map((t) => dang(t as Hinh));
     expect(new Set(ds).size).toBe(ds.length);
   });
+
+  it.each([
+    ["Hàn Vân", tramNui, nhaTuyet],
+    ["Âm Sương", hoiChai, (o) => nhaSan("am_suong", o)],
+    ["Hắc Phong", dienTrai, nhaVan],
+    ["cáo", dienCao, nhaCao],
+    ["rắn", thapRan, nhaRan],
+    ["gấu", sanhGau, nhaGau],
+    ["hổ", lauTrong, nhaHo],
+    ["vượn", hoLo, nhaVuon],
+  ] as [string, (o: { rong: number }) => unknown, (o: { rong: number }) => unknown][])(
+    "%s: nhà chính khác hẳn nhà thường cùng bề ngang (bóng trùng nhau dưới 4 phần 5)",
+    (_ten, chinh, thuong) => {
+      const [a, b] = [chinh({ rong: 6 }) as Hinh, thuong({ rong: 6 }) as Hinh];
+      let [chung, gop] = [0, 0];
+      // khớp chân và trục giữa rồi so hai bóng
+      for (let y = 1; y <= Math.max(a.h, b.h); y++)
+        for (let x = -80; x < 80; x++) {
+          const trong = (t: Hinh) => {
+            const [p, q] = [t.w / 2 + x, t.h - y];
+            return p >= 0 && p < t.w && q >= 0 && t.dac(p, q);
+          };
+          const [i, j] = [trong(a), trong(b)];
+          if (i && j) chung++;
+          if (i || j) gop++;
+        }
+      expect(chung / gop).toBeLessThan(0.8);
+    },
+  );
 
   it.each([
     ["rào cọc", raoCoc(3), O, 12],

@@ -6,7 +6,7 @@ import { hop, vien } from "../ky-canh/net-chung.mjs";
 
 export const O = 16;
 export const DEN = [0xb8641e, 0xf0a83c, 0xffd878, 0xfff2c0];
-const TUYET = [0xa9bfd6, 0xcddcea, 0xe8f1f8, 0xffffff];
+export const TUYET = [0xa9bfd6, 0xcddcea, 0xe8f1f8, 0xffffff];
 export const chon = (R, m) => R[Math.max(0, Math.min(R.length - 1, Math.round(m)))];
 
 /**
@@ -56,7 +56,7 @@ export const van =
     );
   };
 /** Tuyết phủ mái `chat`: dày ở nóc, mép dưới lượn sóng, vài mảng sót và băng nhũ ở diềm. */
-const phuTuyet =
+export const phuTuyet =
   (chat, muc = 0.62) =>
   (dx, v, con, mep, x, y) => {
     const song = muc + Math.sin(x * 0.33) * 0.07 + Math.sin(x * 0.13 + 2) * 0.08;
@@ -72,7 +72,7 @@ export function bangNhu(t, cx, nua, y, hat) {
   }
 }
 
-const VACH = {
+export const VACH = {
   /** Phên tre đan nong mốt. */
   phen: (R) => (x, y) => chon(R, (((x >> 1) + (y >> 1)) % 2 ? 2.2 : 1.2) + ((x + y) % 2 ? 0.6 : 0)),
   /** Ván ghép dọc. */
@@ -90,7 +90,7 @@ const VACH = {
   tron: (R) => (x, y) =>
     chon(R, [2.9, 2.4, 1.6, 0.8, 0][y % 5] + (bam(x >> 3, Math.floor(y / 5), 6) > 0.8 ? -0.6 : 0)),
 };
-function cuaSo(t, x0, y0, w, h, R, sang = true) {
+export function cuaSo(t, x0, y0, w, h, R, sang = true) {
   hop(t, x0 - 1, y0 - 1, x0 + w, y0 + h, (x, y) => (y < y0 || x < x0 ? R[3] : R[0]));
   hop(t, x0, y0, x0 + w - 1, y0 + h - 1, (x, y) =>
     x === x0 + (w >> 1) || y === y0 + (h >> 1)
@@ -127,7 +127,7 @@ export function den(t, x, y, V = [0xb0302c, 0xf0705a, 0xfff0a8]) {
   t.px(x, y + 7, DONG[2]);
 }
 
-const SAN = {
+export const SAN = {
   /** Xóm chài sương: gỗ bạc màu, mái rạ xám rêu, phên tre. */
   am_suong: {
     MAI: [0x3a4440, 0x59655c, 0x7b8674, 0xa0a78e, 0xc6c8ac],
