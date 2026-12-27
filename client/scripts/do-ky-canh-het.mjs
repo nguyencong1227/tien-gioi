@@ -1,8 +1,9 @@
-/* global console, setTimeout */
+/* global console, setTimeout, URL */
 // Đo khi BẬT HẾT kỳ cảnh + đồ trấn, kể cả thẻ chưa duyệt (#3117): node client/scripts/do-ky-canh-het.mjs --url <client> [--map a,b] [--giay 1.5] [--lan 4]
 // `--lop khu`: bật / tắt lớp KHU DÂN CƯ thay cho kỳ cảnh (#3366); mỗi trấn chỉ đo chỗ đứng đầu (giữa trấn).
 // Đo kỳ cảnh thì tắt khu dân cư: khu đang hiện thay luôn tờ kỳ cảnh / đồ trấn của trấn đó.
 // Màn 390x844, CPU chậm 4 lần, 30 người giả. Mỗi chỗ đứng tải trang MỘT lần rồi tắt / bật xen kẽ chính các lớp đang có, nên hai bên cùng cảnh, cùng đám đông.
+import fs from "node:fs";
 import process from "node:process";
 import WebSocket from "ws";
 import { launchChrome } from "./chrome-launch.mjs";
@@ -55,7 +56,15 @@ const CHO = {
   ],
   bi_canh_linh_hu: [[32, 32]],
 };
-const MAPS = arg("--map", Object.keys(CHO).join(",")).split(",");
+/** Trấn có khu dân cư: đúng các bản đồ có tờ hình; bản đồ khác chờ hết hạn rồi báo lỗi oan. */
+const coKhu = (id) =>
+  fs.existsSync(new URL(`../public/assets/khu-dan-cu/${id}.json`, import.meta.url));
+const MAPS = arg(
+  "--map",
+  Object.keys(CHO)
+    .filter((id) => !KHU || coKhu(id))
+    .join(","),
+).split(",");
 
 const l = await launchChrome({ name: "ky-canh-het" });
 let loi = 0;
@@ -94,7 +103,7 @@ try {
     source: `try{localStorage.setItem("tg_quality","${arg("--tier", "mid")}");localStorage.setItem("tg_newbie_guide_dismissed","1")}catch{}`,
   });
   console.log(
-    "| Bản đồ | Chỗ (ô) | Vật thấy | JS giữa tắt / bật (ms) | JS p95 tắt / bật (ms) | Khung/giây tắt / bật | Lệnh vẽ tắt / bật | Texture cả trang (của lớp), MB |",
+    "| Bản đồ | Chỗ (ô) | Vật thấy | JS giữa tắt / bật (ms) | JS p95 tắt / bật (ms) | Khung/giây tắt / bật | Lệnh vẽ cao nhất tắt / bật | Texture cả trang (của lớp), MB |",
   );
   console.log("|---|---|---|---|---|---|---|---|");
   for (const map of MAPS) {
