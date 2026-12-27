@@ -1169,6 +1169,14 @@ export const CHAN_DO: Readonly<Record<string, readonly [trai: number, phai: numb
   gia_ca: [-1.88, 2],
   gia_kiem: [-1.75, 1.75],
   gia_khi: [-1.56, 1.56],
+  quan_tra: [-1.5, 1.5],
+  gia_mat_na: [-1.94, 2.06],
+  vong_huong: [-1.81, 1.94],
+  mieu: [-1.38, 1.5],
+  coc_the: [-0.75, 0.88],
+  moc_nhan: [-0.69, 0.81],
+  ban_chep: [-1.38, 1.38],
+  gia_tranh: [-2.13, 2.25],
 };
 
 /** Hàng ô mà đồ to chặn: hàng chứa phần lớn chân đồ, các cột bị chân phủ từ nửa ô; bỏ ô nhà, tường, cây đã chặn sẵn. */

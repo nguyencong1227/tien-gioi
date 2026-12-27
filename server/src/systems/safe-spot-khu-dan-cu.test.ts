@@ -84,6 +84,8 @@ describe("đồ to trong trấn chặn đường (#3363)", () => {
     ["lac_ha", 33, 58, "sạp vải"],
     ["u_hon_dien", 61, 95, "bia"],
     ["han_van", 69, 112, "chuông"],
+    ["liet_ho_hoang", 76, 100, "lò rèn"],
+    ["ma_xa_hoang", 68, 97, "vòng hương"],
   ])("%s ô %i,%i (%s) nay chặn; hồ sơ lưu ở đó được dời ra ngay cạnh", (id, x, y) => {
     const map = getMap(id)!;
     expect(map.isBlockedPx((x + 0.5) * TILE, (y + 0.5) * TILE)).toBe(true);
