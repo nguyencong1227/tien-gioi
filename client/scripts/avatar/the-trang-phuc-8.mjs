@@ -28,8 +28,6 @@ const TA = {
     50: "lá bùa vàng treo dọc vạt và tay, vạch chu sa (không có chữ)",
   },
   MU: {
-    28: "quả bí vàng nhiều múi úp đầu, cuống cong, một lá xanh",
-    29: "mũ ếch xanh hai mắt lồi trên đỉnh, miệng cười",
     30: "ba ngọn lửa liếm lên từ vòng vàng, lõi sáng, ngọc giữa trán",
   },
   AC: {

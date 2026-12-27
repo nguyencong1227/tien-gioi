@@ -34,7 +34,6 @@ const TA = {
   },
   MU: {
     21: "mũ quan hai tầng, cặp cánh chuồn chìa ngang, ngọc giữa trán",
-    22: "tán nấm đỏ chấm trắng, mép dưới có hàng phiến kem",
     23: "vầng hào quang vàng sau đầu, tia nhọn, hở ở đỉnh, xích ngọc trên trán; giữ nguyên kiểu tóc",
     24: "đôi tai thỏ: một tai dựng, một tai gập, băng đô có nơ; giữ nguyên kiểu tóc",
   },

@@ -7,31 +7,13 @@ import { fileURLToPath, URL } from "node:url";
 import { Surface } from "./surface.mjs";
 import { ghiThe } from "./the-dau.mjs";
 import { KICH_AO, mau, quay } from "./the-do.mjs";
-import {
-  CHOANG_TP14,
-  CHOANG_TP14_MAU,
-  MU_TP14,
-  MU_TP14_MAU,
-  OUTFITS_TP14,
-  OUTFITS_TP14_MAU,
-} from "./trang-phuc-14.mjs";
+import { CHOANG_TP14, CHOANG_TP14_MAU } from "./trang-phuc-14.mjs";
 
 export const TP14_NGAY = "2026-12-26";
 const NEN = 0x6f8f5a;
 const repo = (rel) => fileURLToPath(new URL(`../../../${rel}`, import.meta.url));
 const CHO = { nam: "nam", nu: "nữ", chung: "nam và nữ" };
 const TA = {
-  YP: {
-    71: "lầu các ba tầng mái cong trên nền trời đêm, cửa sổ sáng đèn vàng, sao rải rác",
-    72: "trăng rằm vàng lớn, thỏ ngọc trắng ngồi giữa trăng, mây vắt ngang chân",
-    73: "cua đỏ giơ hai càng trên bãi cát, sóng trắng phía sau",
-    74: "đầu voi trắng nhìn thẳng: tai lớn, khăn trán thêu, ngà vàng, vòi buông",
-  },
-  MU: {
-    46: "ong mật: thân vàng sọc sẫm, hai râu, đôi cánh trắng",
-    47: "bánh kem dâu: cốt bánh hai tầng, kem trắng chảy viền, quả dâu trên đỉnh",
-    48: "cú mèo: hai chỏm tai, mắt tròn to viền trắng, mỏ vàng",
-  },
   AC: {
     29: "mặt quỷ đỏ có sừng và nanh trắng phủ giữa lưng",
     30: "quạt giấy lớn xoè giữa lưng, nan vàng, viền hoa",
@@ -51,12 +33,6 @@ export function theTrangPhuc14() {
   };
   const DU = "Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6";
   const nen = mau([0x4a5a80, 0x2a3350]);
-  them("YP", "Y phục", OUTFITS_TP14,
-    (m, d) => quay({ outfit: m, kiem: null, ...mau(OUTFITS_TP14_MAU[m]) }, d.cho === "nam" ? KICH_AO().map(([, ...k]) => ["nam", ...k]) : KICH_AO(d.cho)),
-    `${DU}; nhuộm được hai màu`); // prettier-ignore
-  them("MU", "Mũ", MU_TP14,
-    (m, d) => quay({ mu: m, muMau: MU_TP14_MAU[m], toc: d.cho === "nu" ? 3 : 1, kiem: null }, KICH_AO(d.cho)),
-    DU); // prettier-ignore
   them("AC", "Áo choàng", CHOANG_TP14,
     (m) => quay({ choang: m, choangMau: CHOANG_TP14_MAU[m], kiem: null, ...nen }, KICH_AO()),
     DU); // prettier-ignore
@@ -78,7 +54,6 @@ export function writeTrangPhuc14Anh(dir) {
     );
     fs.writeFileSync(path.join(dir, ten), to.scale(x).toPNG());
   };
-  ghi("YP-y-phuc-14.png", ["YP"], [0, 5, 12, 16], 4);
   ghi("MU-mu-ao-choang-14.png", ["MU", "AC"], [0, 5, 12, 16], 4);
 }
 

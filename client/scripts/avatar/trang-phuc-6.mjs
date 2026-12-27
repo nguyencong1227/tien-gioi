@@ -318,32 +318,6 @@ export const MU_TP6 = {
       if (!sau) ngoc(Math.round(cx + (ngang ? R * 0.62 : 0)) - 1, Y(-1.25), 8);
     },
   },
-  // tán nấm đỏ chấm trắng, mép dưới có hàng phiến kem
-  22: {
-    ten: "Mũ linh cô",
-    id: "hat_linh_co",
-    cho: "chung",
-    ve({ L, R, T, cx, ngang, sau, cheo, Y }) {
-      const vanh = R + 3.4;
-      const [y0, y1] = [Y(-2.2), Y(-0.74)];
-      const DOM = cheo ? (sau ? [[-0.35, 0.45, 2], [0.45, 0.32, 1.6], [0.72, 0.8, 1.3], [-0.82, 0.84, 1.1], [0.18, 0.84, 1.1]] : [[-0.1, 0.4, 2], [0.55, 0.62, 1.7], [-0.62, 0.7, 1.6], [0.3, 0.1, 1.1], [0.16, 0.88, 1]]) : ngang ? [[-0.45, 0.62, 1.9], [0.35, 0.36, 1.7], [0.78, 0.8, 1.2], [-0.1, 0.12, 1.1]] : sau ? [[0, 0.42, 2], [-0.6, 0.72, 1.6], [0.62, 0.66, 1.7], [0.3, 0.1, 1.1]] : [[-0.42, 0.5, 2], [0.36, 0.3, 1.6], [0.62, 0.78, 1.7], [-0.85, 0.86, 1.1], [0.06, 0.84, 1.1]]; // prettier-ignore
-      for (let y = y0; y <= y1; y++) {
-        const t = (y - y0) / (y1 - y0);
-        const hw = vanh * Math.sqrt(1 - (1 - t) ** 2 * 0.93) * (t > 0.94 ? 0.94 : 1);
-        for (let x = Math.floor(cx - hw); x < Math.ceil(cx + hw); x++) {
-          const u = (x + 0.5 - cx) / vanh;
-          if (Math.abs(x + 0.5 - cx) > hw || x < 1 || x > T.w - 2) continue;
-          const dom = DOM.some(([a, b, r]) => Math.hypot((u - a) * vanh, (t - b) * (y1 - y0)) < r); // prettier-ignore
-          L.put(x, y, dom ? WHITE : MAIN, dom ? (u > 0.5 ? 1 : 0) : u < -0.45 || t < 0.2 ? 0 : u > 0.45 ? 2 : 1, 50, 5); // prettier-ignore
-        }
-      }
-      // phiến nấm dưới tán
-      const hw = R * 1.12;
-      for (let x = Math.floor(cx - hw); x < Math.ceil(cx + hw); x++)
-        for (const j of [1, 2])
-          if (Math.abs(x + 0.5 - cx) <= hw) L.put(x, y1 + j, SUB, du(x - Math.round(cx), 2) ? 0 : 2, 51, 4.5); // prettier-ignore
-    },
-  },
   // vầng hào quang vàng sau đầu, tia nhọn, hở ở đỉnh; giữ nguyên kiểu tóc
   23: {
     ten: "Nhật luân bảo quang",
@@ -432,7 +406,6 @@ export const MU_TP6 = {
 };
 export const MU_TP6_MAU = {
   21: [0x2c3044, 0xc9a24a],
-  22: [0xd2423c, 0xf0dcb4],
   23: [0xf2c04a, 0xe8783a],
   24: [0xf4f0f4, 0xf08aa4],
 };

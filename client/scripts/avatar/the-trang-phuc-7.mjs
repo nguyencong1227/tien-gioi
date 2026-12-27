@@ -29,7 +29,6 @@ const TA = {
   },
   MU: {
     25: "chùm tinh thể băng mọc quanh đầu, cao nhất ở giữa, ngọc giữa trán",
-    26: "mũ gấu trúc tròn: tai đen, quầng mắt đen, mũi nhỏ",
     27: "bảo tháp hai tầng mái cong, chóp và đầu mái vàng, cửa tháp sáng đèn",
   },
   AC: {

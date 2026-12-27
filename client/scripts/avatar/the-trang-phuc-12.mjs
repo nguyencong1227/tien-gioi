@@ -7,31 +7,13 @@ import { fileURLToPath, URL } from "node:url";
 import { Surface } from "./surface.mjs";
 import { ghiThe } from "./the-dau.mjs";
 import { KICH_AO, mau, quay } from "./the-do.mjs";
-import {
-  CHOANG_TP12,
-  CHOANG_TP12_MAU,
-  MU_TP12,
-  MU_TP12_MAU,
-  OUTFITS_TP12,
-  OUTFITS_TP12_MAU,
-} from "./trang-phuc-12.mjs";
+import { CHOANG_TP12, CHOANG_TP12_MAU } from "./trang-phuc-12.mjs";
 
 export const TP12_NGAY = "2026-12-26";
 const NEN = 0x6f8f5a;
 const repo = (rel) => fileURLToPath(new URL(`../../../${rel}`, import.meta.url));
 const CHO = { nam: "nam", nu: "nữ", chung: "nam và nữ" };
 const TA = {
-  YP: {
-    63: "thuyền buồm đỏ rẽ sóng trên vạt, sóng bạc đầu ở gấu",
-    64: "cành đào tiên trĩu hai quả lớn má hồng, lá xanh sẫm",
-    65: "chiếc ô giấy đỏ giữa màn mưa, gợn nước ở gấu",
-    66: "mèo đen ngồi trên mái ngói trước vầng trăng tròn",
-  },
-  MU: {
-    40: "bánh bao trắng nằm trong xửng tre, chóp chấm son",
-    41: "bạch tuộc đỏ ôm đầu: mắt to, xúc tu cuộn hai bên, giác hút trắng",
-    42: "đầu người tuyết: mũ đen con, mũi cà rốt, khăn quàng đỏ",
-  },
   AC: {
     25: "đại bàng vàng đầu trắng dang cánh ở nửa dưới lưng, dãy núi ở gấu",
     26: "cầu vồng bắc qua nền trời, hai chân cầu tì lên mây trắng",
@@ -51,12 +33,6 @@ export function theTrangPhuc12() {
   };
   const DU = "Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6";
   const nen = mau([0x4a5a80, 0x2a3350]);
-  them("YP", "Y phục", OUTFITS_TP12,
-    (m, d) => quay({ outfit: m, kiem: null, ...mau(OUTFITS_TP12_MAU[m]) }, d.cho === "nam" ? KICH_AO().map(([, ...k]) => ["nam", ...k]) : KICH_AO(d.cho)),
-    `${DU}; nhuộm được hai màu`); // prettier-ignore
-  them("MU", "Mũ", MU_TP12,
-    (m, d) => quay({ mu: m, muMau: MU_TP12_MAU[m], toc: d.cho === "nu" ? 3 : 1, kiem: null }, KICH_AO(d.cho)),
-    DU); // prettier-ignore
   them("AC", "Áo choàng", CHOANG_TP12,
     (m) => quay({ choang: m, choangMau: CHOANG_TP12_MAU[m], kiem: null, ...nen }, KICH_AO()),
     DU); // prettier-ignore
@@ -78,7 +54,6 @@ export function writeTrangPhuc12Anh(dir) {
     );
     fs.writeFileSync(path.join(dir, ten), to.scale(x).toPNG());
   };
-  ghi("YP-y-phuc-12.png", ["YP"], [0, 5, 12, 16], 4);
   ghi("MU-mu-ao-choang-12.png", ["MU", "AC"], [0, 5, 12, 16], 4);
 }
 

@@ -5,14 +5,7 @@ import path from "node:path";
 import process from "node:process";
 import { fileURLToPath, URL } from "node:url";
 import { LOOKS } from "./compose.mjs";
-import {
-  KIEM_LO_13,
-  KIEM_LO_13_MAU,
-  MAT_LO_13,
-  PHU_KIEN_13,
-  PHU_KIEN_13_MAU,
-  TOC_LO_13,
-} from "./lo-13.mjs";
+import { MAT_LO_13, PHU_KIEN_13, PHU_KIEN_13_MAU, TOC_LO_13 } from "./lo-13.mjs";
 import { Surface } from "./surface.mjs";
 import { ghiThe } from "./the-dau.mjs";
 import { quay } from "./the-do.mjs";
@@ -40,12 +33,6 @@ const TA = {
     52: "chó con lông vàng bụng trắng đi bên chân, đuôi cuộn, khăn cổ đỏ",
     53: "diều giấy hình én bay cạnh đầu, dây nối xuống tay",
     54: "đám mây nhỏ trôi cạnh đầu, mưa rơi theo nhịp",
-  },
-  vk: {
-    56: "cần trúc có đốt, đầu cần treo một con cá",
-    57: "chảo sắt cán gỗ, trong lòng có quả trứng ốp la",
-    58: "củ nhân sâm có rễ tay rễ chân, lá xanh ở gốc",
-    59: "lưỡi cưa cá mập, sống liền, ba răng trắng to ở một mép",
   },
 };
 export function theLo13() {
@@ -75,17 +62,6 @@ export function theLo13() {
       ),
       chu_thich: `${TA.pk[m]}. Khung 40x52, nam rồi nữ: đứng 4, đi phải 6, đi lên 6`,
     })),
-    ...Object.entries(KIEM_LO_13).map(([m, d]) => ({
-      ma: `VK-${m.padStart(2, "0")}`,
-      doi_tuong: `Ngoại hình vũ khí: ${d.ten} (nam và nữ)`,
-      khung: quay({ kiem: m, kiemMau: KIEM_LO_13_MAU[m] }, [
-        ["nam", "down", "idle", 4],
-        ["nam", "right", "slash", 5],
-        ["nu", "right", "cast_sweep", 4],
-        ["nu", "down", "cast_raise", 4],
-      ]),
-      chu_thich: `${TA.vk[m]}. Khung 40x52: đứng 4, chém phải 5, quét ngang 4, giơ tay niệm 4`,
-    })),
   ];
 }
 export const writeLo13TuLam = (dir) => ghiThe(dir, theLo13(), LO13_NGAY);
@@ -106,7 +82,6 @@ export function writeLo13Anh(dir) {
   ghi("TOC-kieu-toc-13.png", "TOC", [0, 5, 10]);
   ghi("MAT-khuon-mat-13.png", "MAT", [0, 1, 2, 3], 6);
   ghi("PK-phu-kien-13.png", "PK", [0, 5, 10, 16]);
-  ghi("VK-vu-khi-13.png", "VK", [0, 6, 10, 15]);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

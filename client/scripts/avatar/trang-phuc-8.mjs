@@ -150,64 +150,6 @@ export const OUTFITS_TP8_MAU = {
 };
 
 export const MU_TP8 = {
-  // mũ bí: quả bí nhiều múi úp đầu, cuống cong, một lá và tua cuốn
-  28: {
-    ten: "Mũ bí vàng",
-    id: "hat_bi_vang",
-    cho: "chung",
-    ve({ L, R, T, cx, ngang, cheo, Y, nho }) {
-      const [y0, y1] = [Y(-1.78), Y(-0.66)];
-      const vanh = R * 1.36;
-      for (let y = y0; y <= y1; y++) {
-        const t = (y - y0) / (y1 - y0);
-        const hw = vanh * Math.sqrt(1 - Math.abs(t * 1.5 - 0.85) ** 2.4 * 0.55);
-        for (let x = Math.floor(cx - hw); x < Math.ceil(cx + hw); x++) {
-          const e = (x + 0.5 - cx) / hw;
-          if (Math.abs(e) > 1 || x < 1 || x > T.w - 2) continue;
-          // năm múi: khe sẫm hẹp dần về hai bên như quả tròn
-          const m = (Math.asin(e) / Math.PI) * 5 + (cheo ? 0.85 : 0.5);
-          const f = m - Math.floor(m);
-          L.put(x, y, MAIN, f < 0.16 || f > 0.9 ? 3 : f < 0.5 && e < 0.4 ? 0 : e > 0.5 ? 2 : 1, 50, 6); // prettier-ignore
-        }
-      }
-      // cuống dày ba điểm cong sang một bên, lá màu phụ
-      const c = Math.round(cx) - (ngang ? 1 : 0);
-      for (let j = 0; j < 4; j++) for (let i = -1; i <= 1; i++) if (y0 - 1 - j > 0) L.put(c + i + (j > 1 ? 1 : 0), y0 - j, SUB, i < 0 ? 0 : i > 0 ? 2 : 1, 51, 7); // prettier-ignore
-      for (const [i, j, t] of [[2, 0, 0], [3, 0, 0], [4, 0, 1], [2, 1, 1], [3, 1, 1], [4, 1, 1], [5, 1, 2], [3, 2, 2], [4, 2, 2]]) nho.push([c + i, y0 + j, SUB, t]); // prettier-ignore
-    },
-  },
-  // mũ ếch: vòm xanh ôm đầu, hai mắt lồi trên đỉnh, miệng cười rộng
-  29: {
-    ten: "Mũ ếch xanh",
-    id: "hat_ech",
-    cho: "chung",
-    ve({ L, R, T, cx, ngang, sau, Y, nho }) {
-      const [y0, y1] = [Y(-1.72), Y(-0.6)];
-      const vanh = R * 1.24;
-      for (let y = y0; y <= y1; y++) {
-        const t = (y - y0) / (y1 - y0);
-        const hw = vanh * Math.sqrt(1 - (1 - t) ** 2 * 0.8);
-        for (let x = Math.floor(cx - hw); x < Math.ceil(cx + hw); x++) {
-          const e = x + 0.5 - cx;
-          if (Math.abs(e) <= hw && x > 0 && x < T.w - 1) L.put(x, y, t > 0.72 ? SUB : MAIN, e < -hw * 0.35 ? 0 : e > hw * 0.5 ? 2 : 1, 50, 5); // prettier-ignore
-        }
-      }
-      for (const s of ngang ? [0.35] : [-1, 1]) {
-        const [mx, my, r] = [cx + s * R * 0.72, T.oy - R * 1.72, R * 0.46];
-        for (let y = Math.floor(my - r); y <= my + r; y++)
-          for (let x = Math.floor(mx - r); x <= mx + r; x++)
-            if (Math.hypot(x + 0.5 - mx, y + 0.5 - my) <= r && x > 0 && x < T.w - 1 && y > 0) L.put(x, y, MAIN, x + 0.5 < mx ? 0 : 1, 51, 6); // prettier-ignore
-        if (sau) continue;
-        const [x, y] = [Math.round(mx) - 1, Math.round(my) - 1];
-        for (const [i, j] of [[0, 0], [1, 0], [0, 1], [1, 1]]) nho.push([x + i, y + j, i + j ? RAMP.GRIP : WHITE, i + j ? 3 : 0]); // prettier-ignore
-      }
-      if (sau) return;
-      // miệng cong ở ranh giới hai màu, hai má hồng vàng
-      const c = Math.round(cx) + (ngang ? 3 : 0);
-      const ym = Y(-0.94);
-      for (let i = -4; i < 4; i++) nho.push([c + i, ym - (i < -3 || i > 2 ? 1 : 0), RAMP.GRIP, 3]);
-    },
-  },
   // quan lửa: ba ngọn lửa liếm lên từ vòng vàng, lõi sáng
   30: {
     ten: "Liệt diễm quan",
@@ -241,8 +183,6 @@ export const MU_TP8 = {
   },
 };
 export const MU_TP8_MAU = {
-  28: [0xe88a30, 0x5c9440],
-  29: [0x6cb84a, 0xe6eeb0],
   30: [0xe8502c, 0xf8a83c],
 };
 

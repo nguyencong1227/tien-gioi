@@ -23,13 +23,9 @@ const CHO = { nam: "nam", nu: "nữ", chung: "nam và nữ" };
 const TA = {
   YP: {
     55: "ô lục giác mật vàng viền sáp nâu, mật cam chảy từ thắt lưng xuống",
-    56: "ba bông hướng dương lớn trên vạt, cuống và lá xanh",
-    57: "giáp đồng cổ, mặt thú trừng mắt có hàng nanh trên vạt, tay đai gờ vàng",
-    58: "rừng đêm, cỏ lau ở gấu, đom đóm sáng bay lên",
   },
   MU: {
     34: "đầu lân múa hội: mắt lồi mày vàng, mũi cam, miệng rộng, râu trắng, sừng vàng, tai cụp",
-    35: "vỏ ốc xoắn úp trên đầu, đỉnh nghiêng, chuỗi ngọc trai quanh miệng ốc",
     36: "lồng đèn đỏ nan vàng úp đầu, móc treo, hai chùm tua bên tai",
   },
   AC: {
