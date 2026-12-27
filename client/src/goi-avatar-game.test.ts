@@ -21,7 +21,9 @@ import { AVATAR_ART_L0, layerFilesOf } from "./gfx/avatar/look-assets";
 import { AVATAR_PACK_BASE_URL } from "./gfx/avatar/shared-store";
 
 const repo = (rel: string) => fileURLToPath(new URL(`../../${rel}`, import.meta.url));
-/** Mười tám thư mục nguồn gộp vào MỘT thư mục game: bộ mẫu, y phục theo bậc áo bào, hài ngoại trang, y phục + áo choàng ngoại trang, mũ, phụ kiện, món shop, tóc + mặt thêm, đồ khởi đầu, năm lô ngoại hình, bốn đợt trang phục. */
+/** Đợt sáu mới đưa hài (HAI-18, HAI-19, mục 115); món còn lại của đợt vào sau. */
+const CHI_HAI = "trang-phuc-6";
+/** Mười chín thư mục nguồn gộp vào MỘT thư mục game: bộ mẫu, y phục theo bậc áo bào, hài ngoại trang, y phục + áo choàng ngoại trang, mũ, phụ kiện, món shop, tóc + mặt thêm, đồ khởi đầu, năm lô ngoại hình, năm đợt trang phục. */
 const NGUON = [
   "l0",
   "y-phuc",
@@ -41,12 +43,12 @@ const NGUON = [
   "trang-phuc-3",
   "trang-phuc-4",
   "trang-phuc-5",
+  CHI_HAI,
 ].map((d) => repo(`docs/art/ngoai-hinh/${d}/${AVATAR_ART_L0.size}`));
-/** Tờ đã vẽ nhưng người dùng CHƯA duyệt: mọi hài từ mã 4 (HAI-04 trở đi, đang vẽ lại theo mục 106). Duyệt rồi thì chép vào game và bỏ khỏi đây. */
-const CHO_DUYET = /^boots-([4-9]|\d{2})-(nam|nu)\.png$/;
 const GAME = repo(`client/public${AVATAR_PACK_BASE_URL}${AVATAR_ART_L0.size}`);
 const list = (d: string) => (fs.existsSync(d) ? fs.readdirSync(d).sort() : []);
-const daDuyet = (d: string) => list(d).filter((f) => !CHO_DUYET.test(f));
+const daDuyet = (d: string) =>
+  list(d).filter((f) => !d.includes(CHI_HAI) || f.startsWith("boots-"));
 
 describe("gói L0 trong game (client/public/assets/avatar)", () => {
   it("đường phục vụ khớp bộ nạp: /assets/avatar/<cỡ U>/ và cỡ là 40x52", () => {

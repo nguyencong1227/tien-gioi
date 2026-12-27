@@ -84,6 +84,5 @@ export const VAT_DAT: readonly Vat[] = [
   { v: "gon", x: 100.4, y: 27.8, cap: 2, dat: true },
   { v: "gay_a", x: 100.4, y: 27.8 },
   { v: "tran", x: 110.3, y: 27.9, dao: "KD", cap: 3, z: -48 },
-  { v: "kiem_bay", x: 105.6, y: 27.6, troi: [2, 5, 0] },
   { v: "suong", x: 110, y: 32, mo: 0.8, troi: [10, 26, 0.3] },
 ];
