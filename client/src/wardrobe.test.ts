@@ -189,19 +189,19 @@ describe("sourceText", () => {
 
 describe("hasLayerArt", () => {
   it("mỗi ô tra danh sách mã có hình của gói; quần váy chưa có lớp; MỌI món đang có trong `COSMETICS` đều có hình (không ai thấy `NO_ART_NOTE` oan)", () => {
-    for (const c of [1, 7, 13, 42])
+    for (const c of [1, 7, 13, 70])
       expect(hasLayerArt("face", c, AVATAR_ART_L0), `mặt ${c}`).toBe(true);
-    expect(hasLayerArt("face", 43, AVATAR_ART_L0)).toBe(false);
-    for (const c of [1, 9, 15, 44])
+    expect(hasLayerArt("face", 71, AVATAR_ART_L0)).toBe(false);
+    for (const c of [1, 9, 15, 75])
       expect(hasLayerArt("hair", c, AVATAR_ART_L0), `tóc ${c}`).toBe(true);
-    expect(hasLayerArt("hair", 45, AVATAR_ART_L0)).toBe(false);
+    expect(hasLayerArt("hair", 76, AVATAR_ART_L0)).toBe(false);
     expect(hasLayerArt("boots", 1, AVATAR_ART_L0)).toBe(true);
     expect(hasLayerArt("weaponSkin", 1, AVATAR_ART_L0)).toBe(true);
     for (const [s, co, khong] of [
-      ["outfit", 36, 1],
-      ["cloak", 12, 1],
-      ["hat", 20, 21],
-      ["accessory", 26, 27],
+      ["outfit", 55, 56],
+      ["cloak", 34, 35],
+      ["hat", 36, 22],
+      ["accessory", 60, 61],
     ] as const) {
       expect(hasLayerArt(s, co, AVATAR_ART_L0), `${s} ${co}`).toBe(true);
       expect(hasLayerArt(s, khong, AVATAR_ART_L0), `${s} ${khong}`).toBe(false);

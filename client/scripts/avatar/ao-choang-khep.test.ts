@@ -1,4 +1,4 @@
-// Áo choàng chưa vào game (mã 13 trở lên, #2831): vạt trước ôm sát người ở mọi khung, hình sau lưng không bị xén ở góc chéo sau.
+// Áo choàng vẽ theo khuôn mới (mã 13 trở lên, #2831): vạt trước ôm sát người ở mọi khung, hình sau lưng không bị xén ở góc chéo sau.
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -37,11 +37,14 @@ function mangRoi(s: any): number[] {
   return o.sort((a, b) => b - a).slice(1);
 }
 
-describe("áo choàng chưa vào game", () => {
-  it("danh sách giữ nguyên hình đúng bằng các mã có tệp trong gói game", () => {
+describe("áo choàng khuôn mới", () => {
+  it("danh sách giữ hình khuôn cũ là các mã vào gói game trước mục 116 (2..12); món mới không được lọt vào", () => {
     const goi = fileURLToPath(new URL("../../public/assets/avatar/40x52", import.meta.url));
     const ma = fs.readdirSync(goi).flatMap((t) => /^cloak-(\d+)-nam\.png$/.exec(t)?.[1] ?? []);
-    expect([...CHOANG_GAME].sort()).toEqual(ma.sort());
+    expect([...CHOANG_GAME].map(Number).sort((a, b) => a - b)).toEqual(
+      Array.from({ length: 11 }, (_, i) => i + 2),
+    );
+    expect(ma).toEqual(expect.arrayContaining([...CHOANG_GAME]));
     expect(MOI.length).toBeGreaterThanOrEqual(22);
   });
 

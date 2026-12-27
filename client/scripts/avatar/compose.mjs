@@ -38,12 +38,12 @@ import { CHOANG_TP6, MU_TP6, OUTFITS_TP6 } from "./trang-phuc-6.mjs";
 import { CHOANG_TP7, MU_TP7, OUTFITS_TP7 } from "./trang-phuc-7.mjs";
 import { CHOANG_TP8, MU_TP8, OUTFITS_TP8 } from "./trang-phuc-8.mjs";
 import { CHOANG_TP10, MU_TP10, OUTFITS_TP10 } from "./trang-phuc-10.mjs";
-import { CHOANG_TP11, MU_TP11, OUTFITS_TP11 } from "./trang-phuc-11.mjs";
-import { CHOANG_TP12, MU_TP12, OUTFITS_TP12 } from "./trang-phuc-12.mjs";
-import { CHOANG_TP13, MU_TP13, OUTFITS_TP13 } from "./trang-phuc-13.mjs";
-import { CHOANG_TP14, MU_TP14, OUTFITS_TP14 } from "./trang-phuc-14.mjs";
-import { CHOANG_TP15, MU_TP15, OUTFITS_TP15 } from "./trang-phuc-15.mjs";
-import { CHOANG_TP16, MU_TP16, OUTFITS_TP16 } from "./trang-phuc-16.mjs";
+import { CHOANG_TP11 } from "./trang-phuc-11.mjs";
+import { CHOANG_TP12 } from "./trang-phuc-12.mjs";
+import { CHOANG_TP13 } from "./trang-phuc-13.mjs";
+import { CHOANG_TP14 } from "./trang-phuc-14.mjs";
+import { CHOANG_TP15 } from "./trang-phuc-15.mjs";
+import { CHOANG_TP16 } from "./trang-phuc-16.mjs";
 import { CHOANG_TP9, MU_TP9, OUTFITS_TP9 } from "./trang-phuc-9.mjs";
 
 /** Dải bốn sắc [sáng, gốc, tối, mực] sinh từ MỘT màu gốc (quy ước nhuộm: `docs/art/NGOAI_HINH_LOP.md`). */
@@ -274,12 +274,6 @@ export function frameLayers(S, look, dir, anim, f, P) {
           OUTFITS_TP8[look.outfit] ??
           OUTFITS_TP9[look.outfit] ??
           OUTFITS_TP10[look.outfit] ??
-          OUTFITS_TP11[look.outfit] ??
-          OUTFITS_TP12[look.outfit] ??
-          OUTFITS_TP13[look.outfit] ??
-          OUTFITS_TP14[look.outfit] ??
-          OUTFITS_TP15[look.outfit] ??
-          OUTFITS_TP16[look.outfit] ??
           OUTFITS_TB[look.outfit] ??
           OUTFITS_TB2[look.outfit],
       ),
@@ -322,12 +316,6 @@ export function frameLayers(S, look, dir, anim, f, P) {
     MU_TP8[look.mu] ??
     MU_TP9[look.mu] ??
     MU_TP10[look.mu] ??
-    MU_TP11[look.mu] ??
-    MU_TP12[look.mu] ??
-    MU_TP13[look.mu] ??
-    MU_TP14[look.mu] ??
-    MU_TP15[look.mu] ??
-    MU_TP16[look.mu] ??
     MU_TP5_U[look.mu]
   ) {
     parts.hat = { layer: muTile(S, dir, look.mu), x: hx, y: hy };

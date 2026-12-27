@@ -72,9 +72,9 @@ import { MA_KIEM_LO_7, MA_MAT_LO_7, MA_PHU_KIEN_7, MA_TOC_LO_7 } from "./lo-7.mj
 import { MA_KIEM_LO_8, MA_MAT_LO_8, MA_PHU_KIEN_8, MA_TOC_LO_8 } from "./lo-8.mjs";
 import { MA_KIEM_LO_11, MA_MAT_LO_11, MA_PHU_KIEN_11, MA_TOC_LO_11 } from "./lo-11.mjs";
 import { MA_KIEM_LO_12, MA_MAT_LO_12, MA_PHU_KIEN_12, MA_TOC_LO_12 } from "./lo-12.mjs";
-import { MA_KIEM_LO_13, MA_MAT_LO_13, MA_PHU_KIEN_13, MA_TOC_LO_13 } from "./lo-13.mjs";
-import { MA_KIEM_LO_14, MA_MAT_LO_14, MA_PHU_KIEN_14, MA_TOC_LO_14 } from "./lo-14.mjs";
-import { MA_KIEM_LO_15, MA_MAT_LO_15, MA_PHU_KIEN_15, MA_TOC_LO_15 } from "./lo-15.mjs";
+import { MA_MAT_LO_13, MA_PHU_KIEN_13, MA_TOC_LO_13 } from "./lo-13.mjs";
+import { MA_PHU_KIEN_14, MA_TOC_LO_14 } from "./lo-14.mjs";
+import { MA_PHU_KIEN_15 } from "./lo-15.mjs";
 import { MA_KIEM_LO_10, MA_MAT_LO_10, MA_PHU_KIEN_10, MA_TOC_LO_10 } from "./lo-10.mjs";
 import { MA_KIEM_LO_9, MA_MAT_LO_9, MA_PHU_KIEN_9, MA_TOC_LO_9 } from "./lo-9.mjs";
 import { COT_MAT, MA_MAT, matTile } from "./mat.mjs";
@@ -90,12 +90,12 @@ import { MA_CHOANG_TP6, MA_HAI_TP6, MA_MU_TP6, MA_OUTFIT_TP6 } from "./trang-phu
 import { MA_CHOANG_TP7, MA_MU_TP7, MA_OUTFIT_TP7 } from "./trang-phuc-7.mjs";
 import { MA_CHOANG_TP8, MA_MU_TP8, MA_OUTFIT_TP8 } from "./trang-phuc-8.mjs";
 import { MA_CHOANG_TP10, MA_MU_TP10, MA_OUTFIT_TP10 } from "./trang-phuc-10.mjs";
-import { MA_CHOANG_TP11, MA_MU_TP11, MA_OUTFIT_TP11 } from "./trang-phuc-11.mjs";
-import { MA_CHOANG_TP12, MA_MU_TP12, MA_OUTFIT_TP12 } from "./trang-phuc-12.mjs";
-import { MA_CHOANG_TP13, MA_MU_TP13, MA_OUTFIT_TP13 } from "./trang-phuc-13.mjs";
-import { MA_CHOANG_TP14, MA_MU_TP14, MA_OUTFIT_TP14 } from "./trang-phuc-14.mjs";
-import { MA_CHOANG_TP15, MA_MU_TP15, MA_OUTFIT_TP15 } from "./trang-phuc-15.mjs";
-import { MA_CHOANG_TP16, MA_MU_TP16, MA_OUTFIT_TP16 } from "./trang-phuc-16.mjs";
+import { MA_CHOANG_TP11 } from "./trang-phuc-11.mjs";
+import { MA_CHOANG_TP12 } from "./trang-phuc-12.mjs";
+import { MA_CHOANG_TP13 } from "./trang-phuc-13.mjs";
+import { MA_CHOANG_TP14 } from "./trang-phuc-14.mjs";
+import { MA_CHOANG_TP15 } from "./trang-phuc-15.mjs";
+import { MA_CHOANG_TP16 } from "./trang-phuc-16.mjs";
 import { MA_CHOANG_TP9, MA_MU_TP9, MA_OUTFIT_TP9 } from "./trang-phuc-9.mjs";
 
 /** Mã ở trang duyệt + ngày vẽ. */
@@ -456,7 +456,6 @@ export function writeLo13(dir) {
           path.join(d, `accessory-${m}-${g}.png`),
           bodySheet(S, g, "accessory", { ...LOOKS[g], phuKien: m }).toPNG(),
         );
-    for (const m of MA_KIEM_LO_13) write(path.join(d, `weapon-${m}.png`), kiemSheet(S, m).toPNG());
   }
 }
 
@@ -465,14 +464,12 @@ export function writeLo14(dir) {
   for (const S of Object.values(SIZES)) {
     const d = path.join(dir, S.id);
     for (const m of MA_TOC_LO_14) ghiToc(d, S, m);
-    for (const m of MA_MAT_LO_14) ghiMat(d, S, m);
     for (const g of GENDERS)
       for (const m of MA_PHU_KIEN_14)
         write(
           path.join(d, `accessory-${m}-${g}.png`),
           bodySheet(S, g, "accessory", { ...LOOKS[g], phuKien: m }).toPNG(),
         );
-    for (const m of MA_KIEM_LO_14) write(path.join(d, `weapon-${m}.png`), kiemSheet(S, m).toPNG());
   }
 }
 
@@ -480,15 +477,12 @@ export function writeLo14(dir) {
 export function writeLo15(dir) {
   for (const S of Object.values(SIZES)) {
     const d = path.join(dir, S.id);
-    for (const m of MA_TOC_LO_15) ghiToc(d, S, m);
-    for (const m of MA_MAT_LO_15) ghiMat(d, S, m);
     for (const g of GENDERS)
       for (const m of MA_PHU_KIEN_15)
         write(
           path.join(d, `accessory-${m}-${g}.png`),
           bodySheet(S, g, "accessory", { ...LOOKS[g], phuKien: m }).toPNG(),
         );
-    for (const m of MA_KIEM_LO_15) write(path.join(d, `weapon-${m}.png`), kiemSheet(S, m).toPNG());
   }
 }
 
@@ -670,15 +664,12 @@ export function writeTrangPhuc10(dir) {
 export function writeTrangPhuc11(dir) {
   for (const S of Object.values(SIZES)) {
     const d = path.join(dir, S.id);
-    for (const m of MA_MU_TP11)
-      write(path.join(d, `hat-${m}.png`), tileSheet(S, 1, (dr) => muTile(S, dr, m)).toPNG());
     for (const g of GENDERS) {
       const ghi = (ten, lop, look) =>
         write(
           path.join(d, `${ten}-${g}.png`),
           bodySheet(S, g, lop, { ...LOOKS[g], ...look }).toPNG(),
         );
-      for (const m of MA_OUTFIT_TP11) ghi(`outfit-${m}`, "outfit", { outfit: m });
       for (const m of MA_CHOANG_TP11) ghi(`cloak-${m}`, "cloak", { choang: m });
     }
   }
@@ -687,15 +678,12 @@ export function writeTrangPhuc11(dir) {
 export function writeTrangPhuc12(dir) {
   for (const S of Object.values(SIZES)) {
     const d = path.join(dir, S.id);
-    for (const m of MA_MU_TP12)
-      write(path.join(d, `hat-${m}.png`), tileSheet(S, 1, (dr) => muTile(S, dr, m)).toPNG());
     for (const g of GENDERS) {
       const ghi = (ten, lop, look) =>
         write(
           path.join(d, `${ten}-${g}.png`),
           bodySheet(S, g, lop, { ...LOOKS[g], ...look }).toPNG(),
         );
-      for (const m of MA_OUTFIT_TP12) ghi(`outfit-${m}`, "outfit", { outfit: m });
       for (const m of MA_CHOANG_TP12) ghi(`cloak-${m}`, "cloak", { choang: m });
     }
   }
@@ -704,15 +692,12 @@ export function writeTrangPhuc12(dir) {
 export function writeTrangPhuc13(dir) {
   for (const S of Object.values(SIZES)) {
     const d = path.join(dir, S.id);
-    for (const m of MA_MU_TP13)
-      write(path.join(d, `hat-${m}.png`), tileSheet(S, 1, (dr) => muTile(S, dr, m)).toPNG());
     for (const g of GENDERS) {
       const ghi = (ten, lop, look) =>
         write(
           path.join(d, `${ten}-${g}.png`),
           bodySheet(S, g, lop, { ...LOOKS[g], ...look }).toPNG(),
         );
-      for (const m of MA_OUTFIT_TP13) ghi(`outfit-${m}`, "outfit", { outfit: m });
       for (const m of MA_CHOANG_TP13) ghi(`cloak-${m}`, "cloak", { choang: m });
     }
   }
@@ -722,15 +707,12 @@ export function writeTrangPhuc13(dir) {
 export function writeTrangPhuc14(dir) {
   for (const S of Object.values(SIZES)) {
     const d = path.join(dir, S.id);
-    for (const m of MA_MU_TP14)
-      write(path.join(d, `hat-${m}.png`), tileSheet(S, 1, (dr) => muTile(S, dr, m)).toPNG());
     for (const g of GENDERS) {
       const ghi = (ten, lop, look) =>
         write(
           path.join(d, `${ten}-${g}.png`),
           bodySheet(S, g, lop, { ...LOOKS[g], ...look }).toPNG(),
         );
-      for (const m of MA_OUTFIT_TP14) ghi(`outfit-${m}`, "outfit", { outfit: m });
       for (const m of MA_CHOANG_TP14) ghi(`cloak-${m}`, "cloak", { choang: m });
     }
   }
@@ -740,15 +722,12 @@ export function writeTrangPhuc14(dir) {
 export function writeTrangPhuc15(dir) {
   for (const S of Object.values(SIZES)) {
     const d = path.join(dir, S.id);
-    for (const m of MA_MU_TP15)
-      write(path.join(d, `hat-${m}.png`), tileSheet(S, 1, (dr) => muTile(S, dr, m)).toPNG());
     for (const g of GENDERS) {
       const ghi = (ten, lop, look) =>
         write(
           path.join(d, `${ten}-${g}.png`),
           bodySheet(S, g, lop, { ...LOOKS[g], ...look }).toPNG(),
         );
-      for (const m of MA_OUTFIT_TP15) ghi(`outfit-${m}`, "outfit", { outfit: m });
       for (const m of MA_CHOANG_TP15) ghi(`cloak-${m}`, "cloak", { choang: m });
     }
   }
@@ -758,15 +737,12 @@ export function writeTrangPhuc15(dir) {
 export function writeTrangPhuc16(dir) {
   for (const S of Object.values(SIZES)) {
     const d = path.join(dir, S.id);
-    for (const m of MA_MU_TP16)
-      write(path.join(d, `hat-${m}.png`), tileSheet(S, 1, (dr) => muTile(S, dr, m)).toPNG());
     for (const g of GENDERS) {
       const ghi = (ten, lop, look) =>
         write(
           path.join(d, `${ten}-${g}.png`),
           bodySheet(S, g, lop, { ...LOOKS[g], ...look }).toPNG(),
         );
-      for (const m of MA_OUTFIT_TP16) ghi(`outfit-${m}`, "outfit", { outfit: m });
       for (const m of MA_CHOANG_TP16) ghi(`cloak-${m}`, "cloak", { choang: m });
     }
   }
