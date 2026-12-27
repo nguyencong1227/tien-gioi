@@ -513,6 +513,7 @@ export const TRIEU_KHU: BoCuc = {
     [T.Stone, [60, 92, 10, 10]],
     [T.Dirt, [67, 90, 10, 1]],
     [T.Dirt, [70, 100, 7, 2]],
+    [T.Grass, [67, 104, 12, 3]], // dọn cây và san hô che rào nam
   ],
   duong: [
     [62, 86, 5, 7],
