@@ -68,6 +68,7 @@ import {
   parseWrongMap,
   roomNameOf,
   TRAVEL_COOLDOWN_MS,
+  THO_NO_MAX_REALM,
   type TravelToMsg,
 } from "@tien-gioi/shared";
 import { setAuditSink } from "../audit";
@@ -3266,7 +3267,14 @@ describe("chân linh và bộ đếm kiếp (M3 bước 2)", () => {
     await leave(b);
     const after = JSON.parse(readFileSync(pf, "utf8"));
     expect(after.lifeId).toBeTruthy();
-    expect(after.life).toEqual({ playMs: expect.any(Number), kills: 0, bossKills: 0 });
+    // hồ sơ cũ KHÔNG có life → sanitizeLife dựng life mới: tuổi về START_AGE (ageMy 0), outMs mảng 0 (mục 2.1 [CHỐT])
+    expect(after.life).toEqual({
+      playMs: expect.any(Number),
+      kills: 0,
+      bossKills: 0,
+      ageMy: 0,
+      outMs: Array.from({ length: THO_NO_MAX_REALM }, () => 0),
+    });
   });
 
   it("bộ đếm được lưu: thời gian chơi cộng dồn qua các lần vào, quái và trùm đã hạ được tính", async () => {
