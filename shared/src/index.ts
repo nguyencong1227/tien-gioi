@@ -21,6 +21,7 @@ export * from "./party";
 export * from "./currency";
 export * from "./travel";
 export * from "./reincarnation";
+export * from "./tho-nguyen";
 export * from "./final-choice";
 export * from "./limbo-dream";
 export * from "./social";
