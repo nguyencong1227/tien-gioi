@@ -11,7 +11,8 @@ import { VAT } from "../ky-canh/lac-ha.mjs";
 import { VAT_TRAN } from "../ky-canh/tran-co-ky-canh.mjs";
 import type { BoCuc } from "./bo-cuc";
 import { congPhuong } from "./cong-phuong.mjs";
-import { sanDai } from "./loi-di-vung.mjs";
+import { cauVan, sanDai } from "./loi-di-vung.mjs";
+import { nhaSan, thuyenQuan } from "./nha-vung.mjs";
 import { nhaAi } from "./nha-vung-2.mjs";
 import * as N from "./nha.mjs";
 import { congVung, raoDoc, raoNgang } from "./ranh-vung.mjs";
@@ -40,6 +41,7 @@ export const ve: Record<
 /** Nhà của từng vùng (bộ mảnh của M); rào, cổng, sân lấy theo id bản đồ ở `ranh-vung.mjs`, `loi-di-vung.mjs`. */
 const NHA_VUNG: Record<string, (p: any) => { s: Surface }> = {
   lang_hoang: nhaAi,
+  trieu_khu: (p) => nhaSan("trieu_khu", p),
 };
 /** Mảnh theo vùng thay cho mảnh chung cùng tên. */
 const veVung = (map: string): typeof ve => ({
@@ -47,6 +49,8 @@ const veVung = (map: string): typeof ve => ({
   tuong_ngang: (_, p) => raoNgang(map, p.n),
   tuong_doc: (_, p) => raoDoc(map, p.n),
   cong: (_, p) => congVung(map, p.rong),
+  cau_van: (_, p) => cauVan(map, p.n, p.m, p),
+  thuyen_quan: (_, p) => thuyenQuan(p),
   san_dai: (_, p) => sanDai(map, p.n, p.m),
 });
 
