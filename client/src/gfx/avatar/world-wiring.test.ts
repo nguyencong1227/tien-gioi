@@ -3,6 +3,8 @@
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { AVATAR_HOLD_MS } from "./avatar-controller";
+import { BREAK_WAIT_MS } from "./avatar-state";
 
 const scene = fs.readFileSync(
   fileURLToPath(new URL("../../scenes/WorldScene.ts", import.meta.url)),
@@ -86,7 +88,7 @@ describe("tư thế niệm chiêu + nhuộm vệt theo hệ (#2365 PR 4)", () =>
 
   it("đường hình ghép hỏi hàng theo `avatarWantedState(state, e.cast, now)` (không đè gục / bị đánh) và vệt theo trạng thái thân THẬT SỰ phát (`f.state`)", () => {
     expect(scene).toMatch(
-      /avatarWantedState\(state, e\.cast, this\.time\.now, \{\s*meditating: ext\?\.meditating === true,\s*running: tr\.running,\s*\}\)/,
+      /avatarWantedState\(state, e\.cast, this\.time\.now, \{\s*breaking: e\.breakAnim !== undefined,\s*meditating: ext\?\.meditating === true,\s*running: tr\.running,\s*\}\)/,
     );
     // vận tốc đo từ vị trí vẽ, có độ trễ vào / ra; tốc độ cơ bản = `statsFor` (cùng công thức với dự đoán di chuyển), đả tọa = `p.meditating`, ở CẢ hai chỗ gọi (mình + người khác)
     expect(scene).toContain(
@@ -100,6 +102,17 @@ describe("tư thế niệm chiêu + nhuộm vệt theo hệ (#2365 PR 4)", () =>
     expect(scene).toContain('this.syncFxTrail(e, who === "me", f.state ?? avState, dir, av.dir);');
     // bản dựng sẵn vẫn theo trạng thái cũ (`animKey` dùng `state`, không phải `avState`)
     expect(scene).toContain("const animKey = playerAnimKey(prefix, state, dir);");
+  });
+
+  it("đột phá: tin `levelup` có `major` đánh dấu NGƯỜI đột phá; giờ chạy tính khi hàng `dot_pha` lên hình; đi / niệm chiêu thì bỏ hẳn", () => {
+    expect(scene).toContain("if (m.major) this.markBreakthrough(this.players.get(m.by));");
+    expect(scene).toContain("if (this.avatar && e && !getQuality().reducedMotion)");
+    expect(scene).toContain(
+      'if (e.breakAnim && f.state === "dot_pha") markBreakShown(e.breakAnim, this.time.now);',
+    );
+    expect(scene).toMatch(/state !== "idle" \|\| casting \|\| !breakAnimActive\(e\.breakAnim/);
+    // hết chờ TRƯỚC khi bộ điều khiển thả hàng cũ: người không chớp về bản dựng sẵn trong lúc tờ đang tải
+    expect(BREAK_WAIT_MS).toBeLessThan(AVATAR_HOLD_MS);
   });
 
   it("tải sẵn cả sáu tờ vệt (`FX_ANIM_LIST`) khi cờ bật; vệt nhuộm theo hệ trừ đòn đánh thường `slash` (giữ sắc gốc)", () => {

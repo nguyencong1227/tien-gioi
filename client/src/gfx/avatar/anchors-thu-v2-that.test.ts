@@ -27,7 +27,7 @@ describe("gói thử v2 THẬT của N (thu-v2/40x52/anchors.json) qua parseAnch
     expect(A.version).toBe(2);
     expect(A.diagonals).toBe(true);
     expect([...A.dirs]).toEqual(["down", "right", "up", "down_right", "up_right"]);
-    expect([...A.groups.keys()]).toEqual(["co_ban", "chieu", "chieu_cao"]);
+    expect([...A.groups.keys()]).toEqual(["co_ban", "chieu", "chieu_cao", "dot_pha"]);
     expect(A.frame).toEqual({ w: 40, h: 52 });
   });
 

@@ -1,7 +1,13 @@
 // Cầu nối giữa máy trạng thái người chơi cũ (`gfx/anim/player-anim.ts`: idle / walk / slash / hurt / die) và hoạt ảnh theo lớp (mục 81, L2 / #1999). Thuần, không Phaser.
 // Hai quyết định tách ra để test: (1) trạng thái nào xin hàng ghép (gói hình L0 chỉ có idle / walk / slash); (2) khi `bind` chưa trả hàng thì cảnh dùng hàng ghép, GIỮ hàng
 // đang phát, hay lùi về bản dựng sẵn (thiết kế mục 7: người đã hiện bằng hình ghép không được nhảy về bản dựng sẵn giữa đòn chỉ vì hàng mới chưa ghép xong).
-import { castBaseStateOf, castStateOf, type AvatarState, type CastPose } from "@tien-gioi/shared";
+import {
+  avatarAnimOf,
+  castBaseStateOf,
+  castStateOf,
+  type AvatarState,
+  type CastPose,
+} from "@tien-gioi/shared";
 import type { PlayerAnimState } from "../anim/player-anim";
 import type { AvatarAnim } from "./avatar-controller";
 
@@ -17,6 +23,28 @@ export interface AvatarExtra {
   meditating?: boolean;
   /** Đang CHẠY: vận tốc đo được >= `RUN_ENTER_RATIO` x tốc độ cơ bản (xem `nextRunning`); chỉ thay `walk`. */
   running?: boolean;
+  /** Vừa đột phá thành công (`breakAnimActive`): đứng yên thì phát `dot_pha` một lượt. */
+  breaking?: boolean;
+}
+
+/**
+ * Lượt hoạt ảnh ĐỘT PHÁ của một người (đặt khi nhận `fx levelup` có `major`). Tờ hình của nhóm `dot_pha` chỉ tải khi có người đột phá, nên giờ chạy tính từ lúc hàng ghép THẬT SỰ lên hình:
+ * trước đó người vẫn đứng yên như cũ, quá `waitUntil` mà chưa có hình thì bỏ (mạng chậm: đừng phát trễ, lạc khỏi hiệu ứng).
+ */
+export interface BreakAnim {
+  waitUntil: number;
+  /** Mốc hết lượt, có từ lúc hàng `dot_pha` lên hình. */
+  until?: number;
+}
+export const BREAK_WAIT_MS = 1200;
+export const newBreakAnim = (now: number): BreakAnim => ({ waitUntil: now + BREAK_WAIT_MS });
+export const breakAnimActive = (b: BreakAnim | undefined, now: number): boolean =>
+  b !== undefined && now < (b.until ?? b.waitUntil);
+/** Gọi khi cảnh vừa phát hàng `dot_pha`: lần đầu thì bắt đầu tính đủ một lượt, các lần sau không đổi. */
+export function markBreakShown(b: BreakAnim, now: number): void {
+  if (b.until !== undefined) return;
+  const a = avatarAnimOf("dot_pha")!;
+  b.until = now + Math.round((a.frames * 1000) / a.fps);
 }
 
 /**
@@ -32,6 +60,7 @@ export function avatarWantedState(
 ): AvatarState {
   if (cast !== undefined && now < cast.until && state !== "die" && state !== "hurt")
     return castStateOf(cast.pose);
+  if (state === "idle" && extra?.breaking === true) return "dot_pha";
   if (state === "idle" && extra?.meditating === true) return "meditate";
   if (state === "walk" && extra?.running === true) return "run";
   return state;
@@ -103,7 +132,7 @@ export function avatarStateFor(
   // chiêu BẬC CAO (`cast_<tư thế>_cao`, mục 108.3) mà gói không có hàng riêng (gói bản 1): lùi về bậc thường cùng tư thế, không mất hình niệm chiêu
   const thuong = castBaseStateOf(state);
   if (thuong !== state && have.has(thuong)) return thuong;
-  if (state === "hurt" && have.has("idle")) return "idle";
+  if ((state === "hurt" || state === "dot_pha") && have.has("idle")) return "idle"; // `dot_pha` chỉ gói bản 2 có tờ
   // gói cũ chưa có thân niệm chiêu (trước #2430): niệm chiêu lùi về đòn đánh, như trước khi có tư thế riêng
   if (state.startsWith("cast_") && have.has("slash")) return "slash";
   return null;

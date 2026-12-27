@@ -319,6 +319,10 @@ import {
 } from "../gfx/avatar/fx-trail";
 import {
   avatarWantedState,
+  breakAnimActive,
+  markBreakShown,
+  newBreakAnim,
+  type BreakAnim,
   newSpeedTrack,
   nextRunning,
   stepSpeedTrack,
@@ -542,6 +546,8 @@ interface Entity {
   /** Tư thế niệm chiêu đang diễn ra (#2365 PR 4; chỉ khi cờ `?avatar=lop` bật): đặt ở `castVisuals`, hết ở `castUntil`; `castElement` = hệ của chiêu, để nhuộm vệt. */
   cast?: CastInfo;
   castElement?: SkillElement;
+  /** Lượt hoạt ảnh đột phá đang chờ hình / đang phát (chỉ hình ghép theo lớp); đi, đánh, niệm chiêu, trúng đòn thì bỏ. */
+  breakAnim?: BreakAnim;
   lastEquipKey?: string;
   /** Phần cao thêm trên đầu khi người chơi dùng thân Xianxia cao hơn chibi (`gfx/body-pack.ts`): thanh máu dời lên chừng này. 0 / thiếu = chibi. */
   bodyExtraH?: number;
@@ -5379,7 +5385,14 @@ export class WorldScene extends Phaser.Scene {
       const tr = (e.speedTrack ??= newSpeedTrack());
       const v = stepSpeedTrack(tr, e.root.x, e.root.y, this.time.now);
       tr.running = nextRunning(tr.running, isMoving ? v : 0, ext?.base ?? 0);
+      const casting = e.cast !== undefined && this.time.now < e.cast.until;
+      if (
+        e.breakAnim &&
+        (state !== "idle" || casting || !breakAnimActive(e.breakAnim, this.time.now))
+      )
+        e.breakAnim = undefined; // bị ngắt là thôi hẳn, không phát lại từ đầu khi đứng yên
       const avState = avatarWantedState(state, e.cast, this.time.now, {
+        breaking: e.breakAnim !== undefined,
         meditating: ext?.meditating === true,
         running: tr.running,
       });
@@ -5397,6 +5410,7 @@ export class WorldScene extends Phaser.Scene {
       );
       if (f.step === "use" && f.anim) {
         this.setAvatarShown(e, true);
+        if (e.breakAnim && f.state === "dot_pha") markBreakShown(e.breakAnim, this.time.now);
         if (e.sprite.anims.currentAnim?.key !== f.anim.key) e.sprite.play(f.anim.key, true);
         e.sprite.setFlipX(f.anim.flip);
         // vệt theo ĐÚNG hoạt ảnh thân đang phát (gói thiếu thân niệm chiêu thì thân lùi về `slash`, vệt cũng vậy)
@@ -6818,6 +6832,7 @@ export class WorldScene extends Phaser.Scene {
         if (this.inView(m.x, m.y, 160)) sound.bolt(m.element, this.hearing(m.x, m.y));
         return;
       case "levelup":
+        if (m.major) this.markBreakthrough(this.players.get(m.by));
         return this.fxLevelUp(m.x, m.y, m.major, m.by === this.sid);
       case "breakfail":
         if (!this.inView(m.x, m.y, 120)) return;
@@ -7041,6 +7056,11 @@ export class WorldScene extends Phaser.Scene {
     this.playFxPoints(
       planSwordBeam(x, y, angle, range, mine, tint, qiPointsFor(getQuality().emitterBudget)),
     );
+  }
+
+  /** Người `e` vừa đột phá thành công: hình ghép phát động tác `dot_pha` một lượt khi đang đứng yên. Giảm chuyển động thì không. */
+  private markBreakthrough(e: Entity | undefined) {
+    if (this.avatar && e && !getQuality().reducedMotion) e.breakAnim = newBreakAnim(this.time.now);
   }
 
   private fxLevelUp(x: number, y: number, major: boolean, mine: boolean) {

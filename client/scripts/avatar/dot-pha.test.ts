@@ -1,4 +1,4 @@
-// Động tác ĐỘT PHÁ (#3115, chờ duyệt): không cắt mép, rời đất rồi đáp xuống, hai giới chung neo, chưa lọt vào gói game, thẻ NV-27 .. NV-29 khớp bản sinh.
+// Động tác ĐỘT PHÁ (#3115): không cắt mép, rời đất rồi đáp xuống, hai giới chung neo, nằm ở nhóm tờ riêng, thẻ NV-27 .. NV-29 khớp bản sinh.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -7,9 +7,11 @@ import { describe, expect, it } from "vitest";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
 import { frameLayers, LOOKS } from "./compose.mjs";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
-import { DONG_TAC } from "./dong-tac.mjs";
+import { DONG_TAC, tuThe } from "./dong-tac.mjs";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
-import { DOT_PHA, tuTheDotPha } from "./dot-pha.mjs";
+import { DOT_PHA } from "./dot-pha.mjs";
+// @ts-expect-error mô-đun .mjs không có khai báo kiểu
+import { NHOM } from "./goi-v2.mjs";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
 import { SIZES } from "./rig.mjs";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
@@ -21,6 +23,7 @@ const HUONG = ["down", "right", "up", "down_right", "up_right"];
 const GIOI = ["nam", "nu"];
 const KHUNG = Array.from({ length: DOT_PHA.khung }, (_, f) => f);
 const repo = (rel: string) => fileURLToPath(new URL(`../../../${rel}`, import.meta.url));
+const tuTheDotPha = (f: number, d: string) => tuThe("dot_pha", f, d);
 const lop = (g: string, d: string, f: number, P = tuTheDotPha(f, d)) =>
   frameLayers(S, { ...LOOKS[g] }, d, "dot_pha", f, P);
 /** Bề ngang gấu áo: hàng rộng nhất của lớp y phục ở nửa dưới. */
@@ -93,8 +96,11 @@ describe("động tác đột phá", () => {
     for (const f of KHUNG) expect(tuTheDotPha(f, "left")).toEqual(tuTheDotPha(f, "right"));
   });
 
-  it("chưa được duyệt nên chưa nằm trong bảng động tác của gói game", () => {
-    expect(Object.keys(DONG_TAC)).not.toContain("dot_pha");
+  it("nằm trong bảng động tác và có nhóm tờ RIÊNG, để chỉ người đang đột phá mới phải tải", () => {
+    expect(DONG_TAC.dot_pha).toMatchObject({ khung: DOT_PHA.khung, ms: DOT_PHA.ms, lap: false });
+    expect(NHOM.dot_pha).toEqual(["dot_pha"]);
+    for (const [n, ds] of Object.entries(NHOM))
+      if (n !== "dot_pha") expect(ds, n).not.toContain("dot_pha");
   });
 });
 

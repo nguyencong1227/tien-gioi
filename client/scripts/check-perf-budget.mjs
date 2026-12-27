@@ -841,7 +841,7 @@ export const DEFAULT_AVATAR_LIMITS = {
 };
 
 /** Tên nhóm tờ của gói bản 2 (`nhom` ở `anchors.json`; đuôi `-<nhóm>` của tên tệp tờ lưới khung): khớp `look-assets.ts` (`groupFileSuffix`), `goi-avatar-game.test.ts` canh khi gói có anchors bản 2. */
-export const AVATAR_SHEET_GROUPS = ["chieu", "chieu_cao"];
+export const AVATAR_SHEET_GROUPS = ["chieu", "chieu_cao", "dot_pha"];
 
 /** "Ô" của một tờ lớp: mọi biến thể của cùng một lớp (body-nam / body-nu, outfit-<bộ>-<giới>, hair-<mã>-back...) chung một ô; một ngoại hình dùng MỖI ô đúng một tờ. */
 function avatarSheetSlot(fileName) {
