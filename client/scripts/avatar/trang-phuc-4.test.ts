@@ -249,6 +249,8 @@ describe("áo choàng 9-10, hài 14-15", () => {
           lop(S, { hai: m }, g, d, a, f, "boots"),
         );
         for (const ds of [ch, ha]) {
+          // ngồi, ngã sấp nhìn từ trước: thân che hết bàn chân nên hài không vẽ (`hai-gon.test.ts`)
+          if (ds === ha && d === "down" && !ha.at(-1)!.length) continue;
           // nằm ngửa chỉ còn thấy cổ áo choàng: hai món cùng kiểu cổ được trùng (màu nhuộm vẫn khác)
           if (a !== "die") expect(new Set(ds.map((p) => JSON.stringify(p))).size, nhan).toBe(5);
           for (const p of ds.slice(3))

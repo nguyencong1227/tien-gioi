@@ -5,6 +5,7 @@ import { OUTFITS_TB } from "./ao-trang-bi.mjs";
 import { OUTFITS_TB2 } from "./ao-trang-bi-2.mjs";
 import { CHOANG, choangLayer } from "./ao-choang.mjs";
 import { OUTFITS_KD } from "./do-khoi-dau.mjs";
+import { MA_HAI_GON } from "./hai-gon.mjs";
 import { haiLayer } from "./hai.mjs";
 import { giauBanChan } from "./hai-mau.mjs";
 import { kiemTile } from "./kiem.mjs";
@@ -305,7 +306,10 @@ export function frameLayers(S, look, dir, anim, f, P) {
   // `ao` (tuỳ chọn): bảng áo đưa thẳng thay cho mã `outfit` (mẫu hài kéo dài vạt)
   const parts = {
     body: {
-      layer: look.hai === "mau" ? giauBanChan(S, bodyLayer(S, J)) : bodyLayer(S, J),
+      layer:
+        look.hai === "mau" || MA_HAI_GON.includes(String(look.hai))
+          ? giauBanChan(S, bodyLayer(S, J))
+          : bodyLayer(S, J),
       x: 0,
       y: 0,
     },

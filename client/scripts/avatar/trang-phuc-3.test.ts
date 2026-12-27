@@ -257,6 +257,8 @@ describe("áo choàng 7-8, hài 12-13", () => {
         );
         const ha = ["1", ...TP.MA_HAI_TP3].map((m) => lop(S, { hai: m }, g, d, a, f, "boots"));
         for (const ds of [ch, ha]) {
+          // ngồi, ngã sấp nhìn từ trước: thân che hết bàn chân nên hài không vẽ (`hai-gon.test.ts`)
+          if (ds === ha && d === "down" && !ha.at(-1)!.length) continue;
           expect(new Set(ds.map((p) => JSON.stringify(p))).size, nhan).toBe(3);
           for (const p of ds.slice(1))
             for (const q of p) if (!ok.has(q[2])) expect.fail(`${nhan} #${q[2].toString(16)}`);
@@ -288,11 +290,12 @@ describe("áo choàng 7-8, hài 12-13", () => {
         const h = (m: number, d: string) => lop(S, { hai: m }, g, d, "idle", 0, "boots");
         for (const d of DRAWN_DIRS) {
           expect(cua(h(12, d), "WHITE").length, d).toBeGreaterThan(1);
-          expect(cua(h(12, d), "SUB").length, d).toBeGreaterThan(1);
+          // quai đỏ ở mu bàn chân, sau lưng không thấy
+          if (d !== "up") expect(cua(h(12, d), "SUB").length, d).toBeGreaterThan(1);
         }
-        // ống sắt cao hơn guốc
-        const cao = (m: number) => Math.min(...h(m, "right").map((q) => q[1]));
-        expect(cao(13)).toBeLessThan(cao(12));
+        // hài sắt bọc đồng (màu phụ), không có tất trắng
+        expect(cua(h(13, "right"), "SUB").length).toBeGreaterThan(1);
+        expect(cua(h(13, "right"), "WHITE")).toEqual([]);
       }
     },
   );
