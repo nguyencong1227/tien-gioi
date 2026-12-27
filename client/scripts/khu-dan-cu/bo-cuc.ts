@@ -663,20 +663,17 @@ export const U_HON_DIEN: BoCuc = {
     ["co_phuon", 68.6, 92.8, true],
     ["chum_nuoc", 55.8, 96],
     ["hoa_dan", 51.7, 99.4],
-    ["hoa_dan", 79.3, 99.4],
+    ["hoa_dan", 79.5, 99.4],
   ],
-  cay: [
-    ["*", 55, 99],
-    ["*", 76, 99],
-  ],
+  cay: [["*", 55, 99]],
   npc: {
-    quan_uy_vong_quan: [66.8, 91.8],
+    quan_uy_vong_quan: [65.5, 91.8],
     tho_ren_vong_quan: [71.4, 94.5],
     thu_bia_hat: [63.2, 96.2],
     lai_buon_vong_quan: [76.6, 96.8],
     bang_that: [53, 97],
     tho_mo_ho_tam_chi: [54.6, 98.6],
-    an_gia_thanh_xa: [78.3, 98.7],
+    an_gia_thanh_xa: [77.2, 98.8],
     an_gia_tam_thuy: [67.4, 97.4],
   },
 };
@@ -862,7 +859,7 @@ export const THIEN_MON_HA: BoCuc = {
     ninh_tam_sinh: [60, 95],
     lao_do_ben_cuoi: [70, 93],
     tho_ren_ben_cuoi: [54.8, 101],
-    nguoi_dem_nam: [68.6, 100.4],
+    nguoi_dem_nam: [69.3, 99.6],
   },
 };
 /** Hàn Vân: trạm núi ở ngã tư đường tuyết; cổng bắc lệch đông theo đường lên núi, nửa bắc hẹp hơn nửa nam. */
@@ -937,7 +934,7 @@ export const HAN_VAN: BoCuc = {
     ["day_co", 57.6, 111.8],
     ["chuong", 69.6, 113],
     ["sap_long", 54, 117.8],
-    ["hoa_dan", 59, 117.6],
+    ["hoa_dan", 59.3, 117.6],
     ["lo_ren", 72.6, 118],
     ["co_phuon", 70.4, 117.8],
   ],
@@ -953,7 +950,7 @@ export const HAN_VAN: BoCuc = {
     uy_tri_han: [61.4, 111.2],
     to_kiem_thanh: [66.4, 111.4],
     yen_bac_quy: [70.4, 106.4],
-    lai_buon_han: [57.2, 117.4],
+    lai_buon_han: [56.9, 117.4],
     tho_ren_han: [75.6, 117],
   },
 };

@@ -45,13 +45,13 @@ export const KHU_DAN_CU_NPC: Readonly<
     an_gia_binh_tro: { x: 2419, y: 3245 },
   },
   u_hon_dien: {
-    quan_uy_vong_quan: { x: 2138, y: 2938 },
+    quan_uy_vong_quan: { x: 2096, y: 2938 },
     tho_ren_vong_quan: { x: 2285, y: 3024 },
     thu_bia_hat: { x: 2022, y: 3078 },
     lai_buon_vong_quan: { x: 2451, y: 3098 },
     bang_that: { x: 1696, y: 3104 },
     tho_mo_ho_tam_chi: { x: 1747, y: 3155 },
-    an_gia_thanh_xa: { x: 2506, y: 3158 },
+    an_gia_thanh_xa: { x: 2470, y: 3162 },
     an_gia_tam_thuy: { x: 2157, y: 3117 },
   },
   kiem_trach: {
@@ -66,14 +66,14 @@ export const KHU_DAN_CU_NPC: Readonly<
     ninh_tam_sinh: { x: 1920, y: 3040 },
     lao_do_ben_cuoi: { x: 2240, y: 2976 },
     tho_ren_ben_cuoi: { x: 1754, y: 3232 },
-    nguoi_dem_nam: { x: 2195, y: 3213 },
+    nguoi_dem_nam: { x: 2218, y: 3187 },
   },
   han_van: {
     tram_truong_han: { x: 1872, y: 3450 },
     uy_tri_han: { x: 1965, y: 3558 },
     to_kiem_thanh: { x: 2125, y: 3565 },
     yen_bac_quy: { x: 2253, y: 3405 },
-    lai_buon_han: { x: 1830, y: 3757 },
+    lai_buon_han: { x: 1821, y: 3757 },
     tho_ren_han: { x: 2419, y: 3744 },
   },
   am_suong: {
