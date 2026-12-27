@@ -21,6 +21,7 @@ import { tickAmbush, trackAmbushWalk } from "./ambush";
 import { tickArena } from "./arena";
 import { tickWorldBoss } from "./world-boss";
 import { tickHiddenZones } from "./hidden-zone";
+import { thoMinutesPerYear } from "@tien-gioi/shared";
 
 export function tickWorld(w: World, dtMs: number) {
   const dt = dtMs / 1000;
@@ -33,6 +34,16 @@ export function tickWorld(w: World, dtMs: number) {
     if (p.dead) return tickRespawn(w, p, c);
     if (w.ghosts.size > 0 && w.ghosts.has(sid)) return; // hồn lìa xác: đứng yên, không hồi phục, không tu luyện
     c.life.playMs += dtMs; // thời gian chơi thật của kiếp (không tính chết, hồn lìa xác)
+    // Thọ nguyên (mục 118, lát 2): tuổi trôi CHỈ khi cờ bật VÀ ở NGOÀI trấn (không trong trấn / đệm cổng, `inSafe`).
+    // `ageMy` cộng phần nghìn năm theo `thoMinutesPerYear` cảnh giới; `outMs` ghi ms ngoài trấn theo cảnh giới để đo đợt 1 + chỉnh tốc độ (mục 2.3).
+    // Luyện Hư trở lên (`thoMinutesPerYear` undefined): không thọ tối đa → không già, bỏ qua. Cờ `off` thì không tốn gì.
+    if (w.thoNguyen !== "off") {
+      const perYear = thoMinutesPerYear(p.realm);
+      if (perYear !== undefined && perYear > 0 && !w.map.inSafe(p.x, p.y)) {
+        c.life.ageMy = (c.life.ageMy ?? 0) + dtMs / (60 * perYear);
+        if (c.life.outMs) c.life.outMs[p.realm] += dtMs;
+      }
+    }
     w.inputStats.dropped += applyInputs(w.map, p, c, dtMs); // ngân sách bước theo thời gian thật (`dtMs` đồng hồ phòng), không +1 mỗi tick; input cũ vượt backlog bị bỏ (mục 41)
     if (w.ambush !== null) trackAmbushWalk(w, sid, p, c); // chặn đường (mục 52): cộng quãng đi THẬT sau khi áp input; tính năng tắt thì không tốn gì
     if (c.inputs.length >= INPUT_BACKLOG_WARN) w.inputStats.backlogTicks++;

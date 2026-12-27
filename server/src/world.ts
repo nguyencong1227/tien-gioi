@@ -41,6 +41,7 @@ import type {
   WardrobeMsg,
   CosmeticDef,
   CosmeticNpcDef,
+  LifeFlag,
 } from "@tien-gioi/shared";
 import type { WorldState, Player } from "./schema";
 import type { SavedPlayer, QuestSave, LifeCounters, LimboRecord } from "./store";
@@ -381,6 +382,11 @@ export class World {
    * system / bench chạy riêng không cần phòng. Nhánh hồi sinh còn dùng cho chết không mất kiếp (PK thách đấu, bước 5).
    */
   reincarnate = false;
+  /**
+   * Cờ thọ nguyên (mục 118, lát 2 #3349): `off` = KHÔNG đếm tuổi; `show` / `full` = đếm (tuổi trôi khi NGOÀI trấn, `tickWorld`). Mặc định `off`.
+   * `WorldRoom` đặt từ env `THO_NGUYEN`; bench / test đơn vị mặc định `off` nên tick không tốn gì. Lát 2 CHỈ đếm + hiện, KHÔNG hậu quả (chết già là đợt 3).
+   */
+  thoNguyen: LifeFlag = "off";
   /**
    * Trùm nhiều chiêu (mục 42, `systems/boss.ts`): bật thì trùm có bộ chiêu trong `BOSSES` dùng bộ thực thi mới (báo trước, giai đoạn, triệu hồi, cuồng nộ) thay cho đòn thường / đập đất / lao.
    * Mặc định TẮT (bản chạy thật không đổi cho tới khi dữ liệu thật của E và cân bằng của D xong); `WorldRoom` đặt từ `BOSS_MOVES` (`server/src/systems/boss-config.ts`).
