@@ -26,34 +26,6 @@ import { CHOANG_TP13 } from "./trang-phuc-13.mjs";
 import { CHOANG_TP14 } from "./trang-phuc-14.mjs";
 import { CHOANG_TP15 } from "./trang-phuc-15.mjs";
 import { CHOANG_TP16 } from "./trang-phuc-16.mjs";
-import { CHOANG_TP17 } from "./trang-phuc-17.mjs";
-import { CHOANG_TP18 } from "./trang-phuc-18.mjs";
-import { CHOANG_TP19 } from "./trang-phuc-19.mjs";
-import { CHOANG_TP20 } from "./trang-phuc-20.mjs";
-import { CHOANG_TP21 } from "./trang-phuc-21.mjs";
-import { CHOANG_TP22 } from "./trang-phuc-22.mjs";
-import { CHOANG_TP23 } from "./trang-phuc-23.mjs";
-import { CHOANG_TP24 } from "./trang-phuc-24.mjs";
-import { CHOANG_TP25 } from "./trang-phuc-25.mjs";
-import { CHOANG_TP26 } from "./trang-phuc-26.mjs";
-import { CHOANG_TP27 } from "./trang-phuc-27.mjs";
-import { CHOANG_TP28 } from "./trang-phuc-28.mjs";
-import { CHOANG_TP29 } from "./trang-phuc-29.mjs";
-import { CHOANG_TP30 } from "./trang-phuc-30.mjs";
-import { CHOANG_TP31 } from "./trang-phuc-31.mjs";
-import { CHOANG_TP32 } from "./trang-phuc-32.mjs";
-import { CHOANG_TP33 } from "./trang-phuc-33.mjs";
-import { CHOANG_TP34 } from "./trang-phuc-34.mjs";
-import { CHOANG_TP35 } from "./trang-phuc-35.mjs";
-import { CHOANG_TP36 } from "./trang-phuc-36.mjs";
-import { CHOANG_TP37 } from "./trang-phuc-37.mjs";
-import { CHOANG_TP38 } from "./trang-phuc-38.mjs";
-import { CHOANG_TP39 } from "./trang-phuc-39.mjs";
-import { CHOANG_TP40 } from "./trang-phuc-40.mjs";
-import { CHOANG_TP41 } from "./trang-phuc-41.mjs";
-import { CHOANG_TP42 } from "./trang-phuc-42.mjs";
-import { CHOANG_TP43 } from "./trang-phuc-43.mjs";
-import { CHOANG_TP44 } from "./trang-phuc-44.mjs";
 import { CHOANG_TP9 } from "./trang-phuc-9.mjs";
 
 /**
@@ -93,35 +65,7 @@ export function choangLayer(S, J, ma) {
     CHOANG_TP13[ma] ??
     CHOANG_TP14[ma] ??
     CHOANG_TP15[ma] ??
-    CHOANG_TP16[ma] ??
-    CHOANG_TP17[ma] ??
-    CHOANG_TP18[ma] ??
-    CHOANG_TP19[ma] ??
-    CHOANG_TP20[ma] ??
-    CHOANG_TP21[ma] ??
-    CHOANG_TP22[ma] ??
-    CHOANG_TP23[ma] ??
-    CHOANG_TP24[ma] ??
-    CHOANG_TP25[ma] ??
-    CHOANG_TP26[ma] ??
-    CHOANG_TP27[ma] ??
-    CHOANG_TP28[ma] ??
-    CHOANG_TP29[ma] ??
-    CHOANG_TP30[ma] ??
-    CHOANG_TP31[ma] ??
-    CHOANG_TP32[ma] ??
-    CHOANG_TP33[ma] ??
-    CHOANG_TP34[ma] ??
-    CHOANG_TP35[ma] ??
-    CHOANG_TP36[ma] ??
-    CHOANG_TP37[ma] ??
-    CHOANG_TP38[ma] ??
-    CHOANG_TP39[ma] ??
-    CHOANG_TP40[ma] ??
-    CHOANG_TP41[ma] ??
-    CHOANG_TP42[ma] ??
-    CHOANG_TP43[ma] ??
-    CHOANG_TP44[ma];
+    CHOANG_TP16[ma];
   const L = new Layer(S.W, S.H);
   const k = S.W / 48;
   const ngang = J.dir === "right";
