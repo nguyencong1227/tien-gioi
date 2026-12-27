@@ -5,7 +5,7 @@ import { tranh } from "./trang-phuc-14.mjs";
 import { hinhVat } from "./trang-phuc-15.mjs";
 import { vat, vatNu } from "./trang-phuc-2.mjs";
 
-const { GOLD, GRIP, MAIN, SUB, WHITE } = RAMP;
+const { GOLD, MAIN, SUB, WHITE } = RAMP;
 const TAY = {
   nam: { sleeve: { len: 0.92, flare: 2 }, skirt: vat(2.2) },
   nu: { sleeve: { len: 0.94, flare: 2.6 }, skirt: vatNu(3) },

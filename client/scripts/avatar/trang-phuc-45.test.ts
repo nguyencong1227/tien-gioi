@@ -437,8 +437,6 @@ describe("mũ 139-141", () => {
       const cacHang = (p: Diem[]) => [...new Set(p.map((q) => q[1]))].sort((a, b) => a - b);
       const demHang = (p: Diem[]) => cacHang(p).map((y) => hangX(p, y).length);
       const day_ = (p: Diem[]) => Math.max(...p.map((q) => q[1]));
-      const giuaX = (p: Diem[]) =>
-        (Math.max(...p.map((q) => q[0])) + Math.min(...p.map((q) => q[0])) + 1) / 2;
       const lon = S.id === "48x64";
       // 139: ba dải lồng nhau (chính ngoài, vàng, phụ trong) úp trên mây trắng, không khuyết dải nào ở hai chân
       const cv = mu(S, "139", d);
