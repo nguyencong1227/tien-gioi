@@ -222,6 +222,9 @@ async function main() {
     await ev(`(() => { const l = window.__scene.ctLayer; window.__ctlog = [];
       for (const n of ['onCast', 'onWarn']) { const o = l[n].bind(l); l[n] = (a) => { window.__ctlog.push([n, JSON.stringify(a)]); return o(a); }; }
       return 1; })()`);
+    // Quái chọn ngẫu nhiên có thể đứng sau cây: cảnh nâng độ sâu theo bề rộng thân đang co giãn, số đo nhảy vài px. Ở đây giữ đúng hàng y;
+    // phần nâng độ sâu có `ct-layer.test.ts` canh.
+    await ev(`window.__scene.monsterDepth = (e) => e.root.y; 1`);
     // ---------------- Ca 1: nón ----------------
     out("\n--- Ca 1: nón (mang / quat_duoi): đúng giờ, đúng chỗ, xoay theo hướng ---");
     await asBoss("mang");
@@ -261,8 +264,8 @@ async function main() {
     );
     must(Math.abs(s1.rot - ANG) < 1e-6, `xoay theo hướng đòn: ${s1.rot} = ${ANG}`);
     must(
-      s1.depth === Math.round(p1.y) + 1 || Math.abs(s1.depth - (p1.y + 1)) < 1.5,
-      `độ sâu theo hàng y của trùm: ${s1.depth}`,
+      Math.abs(s1.depth - (p1.y + 1)) < 1.5,
+      `độ sâu theo hàng y của trùm: ${s1.depth} (hàng y ${p1.y})`,
     );
     must(s1.key.startsWith("ct-ct_01"), `đúng tờ ct_01: ${s1.key}`);
     await wake();
@@ -440,7 +443,8 @@ async function main() {
     const t4 = Date.now();
     while (Date.now() - t4 < 2000) {
       const c = await snap();
-      if (c && Math.abs(c.rx - a4.rx) > 60) break;
+      // dời xong VÀ đã vào đoạn lặp: máy nhanh dời xong khi giáp còn ở khung mở đầu
+      if (c && Math.abs(c.rx - a4.rx) > 60 && c.f >= 3) break;
       await sleep(100);
     }
     const b4 = await snap();

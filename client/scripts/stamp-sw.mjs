@@ -62,8 +62,11 @@ export function buildPrecacheUrls(distDir, allFiles) {
       !rel.startsWith("/assets/cong/") && // cổng theo vùng (#2941): mỗi bản đồ chỉ tải một tờ
       !rel.startsWith("/assets/cua/") && // cửa bí cảnh (#2941): chỉ Lạc Hà
       !rel.startsWith("/assets/mon-fx/") && // đòn của quái (#2942): nạp theo loài đang có mặt
+      !rel.startsWith("/assets/bao-truoc/") && // khe nứt của vùng báo trước đòn (#2942): từ bậc Vừa, thiếu thì có hình cũ thay
+      !rel.startsWith("/assets/sinh-vat/") && // sinh vật nền (#2901): từ bậc Vừa
       !rel.startsWith("/assets/npc-dt/") && // NPC nhiều khung (#3114): nạp theo bản đồ, từ bậc Vừa
       !rel.startsWith("/assets/boss-moment/") && // khoảnh khắc trùm (#2900): chỉ tải ở bản đồ có trùm đó
+      !rel.startsWith("/assets/kn/") && // khoảnh khắc nhân vật (#2895): thiếu thì có hạt cũ thay
       !rel.startsWith("/assets/dau/") && // dấu nhiệm vụ, quầng đồ rơi (#2941): thiếu thì có hình cũ thay
       !rel.startsWith("/assets/ky-canh/") && // kỳ cảnh: chỉ tải ở bản đồ của nó
       !rel.startsWith("/assets/khu-dan-cu/") && // khu dân cư (#3175): chỉ tải ở bản đồ của nó

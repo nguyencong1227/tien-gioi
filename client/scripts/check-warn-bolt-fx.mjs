@@ -3,6 +3,7 @@
 // nhắn của cảnh (mock room `emit`) rồi đo ĐIỂM ẢNH THẬT của canvas (snapshotArea) chứ không chỉ đọc trạng thái:
 //  - vùng `circle` / `cone` / `line` hiện đúng KÍCH THƯỚC và đúng CHỖ (hộp bao của điểm ảnh đổi màu khớp r, góc mở, chiều dài, bề rộng theo zoom của camera);
 //  - vùng tô đặc lớn dần theo thời gian (nhiều điểm ảnh đỏ hơn lúc gần đáp so với lúc mới báo; MÉP tô đặc ở đúng `r * p` và độ đậm tô tăng đúng `warnFillAlpha`, đo dọc tia từ gốc ở tiến độ ảo 0,3 và 0,9), hết hạn thì biến mất và Graphics về pool;
+//  - hình báo trước BD-01..04 (#2942, từ bậc Vừa, shader `warn-art.ts`): bốn dáng khớp từng điểm ảnh với hình đã duyệt (`veVung`), không điểm nào ngoài vùng trúng; ca sóng xung kích đo hình vẽ bằng nét cũ;
 //  - đạn bay ĐÚNG chỗ theo `speed` / `angle` (vị trí đo cùng khung hình với ảnh chụp) và có đúng màu hệ; hết tầm thì biến mất;
 //  - trần theo bậc chất lượng (Thấp 4 vùng / 8 đạn, Cao 14 / 24): vượt trần thì tái dùng, không tạo thêm Graphics; tin hỏng bị bỏ, không lỗi JS.
 // Có thể chụp ảnh: `--shots <thư mục>`. Phục vụ `client/dist` bằng máy chủ tĩnh của script (nightly #1458, lô 35: không còn dựng Vite): chạy `npm run build -w client` trước.
@@ -26,6 +27,7 @@ import {
   tailLineOfCdpEvent,
 } from "./chrome-diag.mjs";
 import { slowFrameMs, slowFrameSource } from "./slow-frame.mjs";
+import { khungVung, VUNG_MAU, veVung } from "./vat-the/bao-truoc.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const DIST = path.join(path.resolve(path.dirname(__filename), "../.."), "client/dist");
@@ -519,6 +521,8 @@ try {
     for (const reducedMode of [true, false]) {
       const tag = reducedMode ? "giảm chuyển động" : "chuyển động thường";
       await open(q, { reduced: reducedMode });
+      // sóng xung kích là của hình vẽ bằng nét (giảm chuyển động, bậc Thấp, Canvas 2D); hình BD có ca riêng ở dưới
+      await evalJs("window.__scene.telegraphs.deps.warnImage = undefined; 0");
       const calmB = await calmSpot();
       check(!!calmB, `sóng xung kích (${tag}): tìm được chỗ yên tĩnh`);
       if (!calmB) continue;
@@ -791,6 +795,67 @@ try {
       bad.warns === 0 && bad.bolts === 0 && bad.rejected - rej0 === 7,
       `7 tin hỏng: không vẽ gì, đếm bỏ ${bad.rejected - rej0}/7`,
     );
+
+    // ---- Hình báo trước BD (#2942): so điểm ảnh của shader với hình đã duyệt ----
+    if (q === "high") {
+      const co = await waitUntilTrue(
+        () => evalJs('window.__scene.textures.exists("bd-nut")'),
+        10_000,
+        100,
+      );
+      check(co, "ảnh khe nứt của hình báo trước đã nạp (bậc Cao)");
+      await freeze();
+      await clear();
+      for (const [ma, v] of co ? Object.entries(VUNG_MAU) : []) {
+        const { w, h, o } = khungVung(v);
+        const shape = { tron: "circle", quat: "cone", duong: "line" }[v.hinh];
+        const msg = { kind: "warn", shape, x: 0, y: 0, angle: 0, ms: 1000, ...v };
+        // qua ĐÚNG đường tin rồi dựng riêng hình đó lên nền trống, camera 1:1; đọc thẳng bộ đệm của WebGL
+        for (const [dt, p, k, dap] of [
+          [400, 0.4, 2, 0],
+          [900, 0.9, 6, 0],
+          [1010, 1, 7, 1],
+          [1060, 1, 7, 2],
+        ]) {
+          const b64 =
+            await evalJs(`(() => { const sc = window.__scene, T = sc.telegraphs, g = sc.game.renderer;
+            const cu = [T.deps.player, T.deps.inView]; T.deps.player = undefined; T.deps.inView = () => true;
+            window.__T0 = sc.time.now; T.warn(${JSON.stringify(msg)}, window.__T0); ${DRIVE(`window.__T0 + ${dt}`)}
+            [T.deps.player, T.deps.inView] = cu;
+            const { art, g: net } = T.warns[0]; if (!art || net.visible) return "";
+            const cam = new sc.cameras.main.constructor(-${o[0]}, -${o[1]}, 1000, 800); cam.setScene(sc);
+            cam.setPosition(0, 0).setScroll(-${o[0]}, -${o[1]}); cam.preRender();
+            g.preRender(); g.gl.clearColor(0, 0, 0, 0); g.gl.clear(g.gl.COLOR_BUFFER_BIT);
+            art.renderWebGL(g, art, cam); g.pipelines.flush();
+            const px = new Uint8Array(${w * h * 4});
+            g.gl.readPixels(0, g.height - ${h}, ${w}, ${h}, g.gl.RGBA, g.gl.UNSIGNED_BYTE, px); g.postRender();
+            let t = ""; for (let i = 0; i < px.length; i += 8192) t += String.fromCharCode(...px.subarray(i, i + 8192));
+            T.clear(); return btoa(t); })()`);
+          const px = Buffer.from(b64 ?? "", "base64");
+          const m = veVung(v, p, k, dap);
+          let [n, sai, ngoai] = [0, 0, 0];
+          for (let y = 0; y < h && px.length; y++)
+            for (let x = 0; x < w; x++) {
+              const [i, j] = [(y * w + x) * 4, ((h - 1 - y) * w + x) * 4];
+              const a = m.data[i + 3];
+              if (!a)
+                ngoai += px[j] + px[j + 1] + px[j + 2] > 0 ? 1 : 0; // nền đen; alpha của canvas luôn 255
+              else {
+                n++;
+                if ([0, 1, 2].some((c) => Math.abs((m.data[i + c] * a) / 255 - px[j + c]) > 24))
+                  sai++;
+              }
+            }
+          // vết cào của quạt dùng gợn khác (không chép bảng nhiễu vào shader): cho lệch nhiều hơn
+          const tran = ma === "BD-03" ? 0.2 : 0.02;
+          check(
+            n > 5000 && sai / n <= tran && ngoai === 0,
+            `${ma} lúc ${dt} ms: ${n} điểm, lệch ${((100 * sai) / n).toFixed(1)} % (<= ${tran * 100} %), ${ngoai} điểm ngoài vùng trúng`,
+          );
+        }
+      }
+      await thaw();
+    }
 
     if (q === "high" && SHOTS) {
       await clear();

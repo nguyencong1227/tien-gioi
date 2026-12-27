@@ -12,6 +12,11 @@ export const KHU_DAN_CU_MAPS: readonly string[] = [
   "han_van",
   "am_suong",
   "hac_phong",
+  "ho_lam_hai",
+  "ma_xa_hoang",
+  "u_hung_linh",
+  "liet_ho_hoang",
+  "linh_vien_son",
 ];
 /** Bản đồ người dùng ĐÃ DUYỆT: vẽ cho mọi người chơi. Chỉ thêm cùng lúc với va chạm và ô nền mới của nó. */
 export const KHU_DAN_CU_APPROVED: readonly string[] = ["lac_ha", "uy_van"];
@@ -35,6 +40,11 @@ const TO_CU: Readonly<Record<string, string>> = {
   han_van: "han_van",
   am_suong: "am_suong",
   hac_phong: "hac_phong",
+  ho_lam_hai: "ho_lam_hai",
+  ma_xa_hoang: "ma_xa_hoang",
+  u_hung_linh: "u_hung_linh",
+  liet_ho_hoang: "liet_ho_hoang",
+  linh_vien_son: "linh_vien_son",
 };
 
 /** Tờ kỳ cảnh `to` có bị khu dân cư đang hiện thay chỗ không. */

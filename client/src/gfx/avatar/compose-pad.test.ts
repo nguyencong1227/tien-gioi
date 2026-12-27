@@ -1,5 +1,5 @@
 // Lề ô khi ghép nhân vật gói v2: mũi kiếm vươn khỏi khung 40x52 ở động tác mới không được bị cắt thẳng ở mép ô (N báo ở #2987). Đo trên GÓI THẬT trong game
-// (41 kiếm x 755 khung x mọi hướng vẽ), bằng chính `composeFrameInto`: số điểm kiếm trong ô có lề phải bằng số điểm khi ghép vào một ô khổng lồ.
+// (65 kiếm x 755 khung x mọi hướng vẽ), bằng chính `composeFrameInto`: số điểm kiếm trong ô có lề phải bằng số điểm khi ghép vào một ô khổng lồ.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -93,8 +93,8 @@ function cuts(pad: CellPad): { cut: number; total: number; worstPct: number } {
 }
 
 describe("lề ô cho kiếm của gói v2 (#2987)", () => {
-  it("gói thật: 41 kiếm, cỡ khung 40x52, tờ kiếm đủ 8 góc", () => {
-    expect(weapons.size).toBe(41);
+  it("gói thật: 65 kiếm, cỡ khung 40x52, tờ kiếm đủ 8 góc", () => {
+    expect(weapons.size).toBe(65);
     expect(A.frame).toEqual({ w: AVATAR_FRAME.w, h: AVATAR_FRAME.h });
   });
 
@@ -178,10 +178,12 @@ it("vũ khí CHỜ DUYỆT (chưa vào gói) cũng nằm trọn trong lề ô: t
     fileURLToPath(new URL(`../../../scripts/avatar/${f}`, import.meta.url));
   const { toKiem } = (await import(goi("goi-v2.mjs"))) as { toKiem: (m: string) => { toPNG(): Buffer } }; // prettier-ignore
   const cho = new Set<string>();
+  let thay = 0; // số tờ vũ khí quét được
   const goc = path.join(ROOT, "docs/art/ngoai-hinh");
   for (const lo of fs.readdirSync(goc).filter((d) => /^lo-\d+$/.test(d)))
     for (const f of fs.readdirSync(path.join(goc, lo, "40x52"))) {
       const m = /^weapon-(.+)\.png$/.exec(f);
+      if (m) thay++;
       if (m && !weapons.has(m[1]!)) cho.add(m[1]!);
     }
   const loi: string[] = [];
@@ -197,6 +199,7 @@ it("vũ khí CHỜ DUYỆT (chưa vào gói) cũng nằm trọn trong lề ô: t
     weapons.clear();
     for (const [k, v] of cu) weapons.set(k, v);
   }
-  expect(cho.size).toBeGreaterThan(0);
+  // sau mục 116 mọi vũ khí còn lại đã vào gói nên `cho` có thể rỗng; vòng quét thì không được rỗng
+  expect(thay).toBeGreaterThan(0);
   expect(loi).toEqual([]);
 }, 60000);

@@ -421,10 +421,10 @@ export function veHuyHieu(id) {
 }
 
 /**
- * THỨ TỰ các khung trên dải huy hiệu của game (`assets/status/huy-hieu.png`, 20 px một khung, xếp ngang): đúng 16 khung của mẫu đã duyệt `UI-09/T.png` (`TRANG_THAI`).
- * Client tra chỉ số bằng `BADGE_FRAME_ORDER` ở `status-badges.ts` (test `huy-hieu-vao-game.test.ts` canh khớp). Phù / dấu của tám hệ ngoài Hỏa: I vẽ ở #3151, thêm vào CUỐI sau khi duyệt.
+ * THỨ TỰ các khung trên dải huy hiệu của game (`assets/status/huy-hieu.png`, 20 px một khung, xếp ngang): 16 khung của `UI-09/T.png` (`TRANG_THAI`) rồi 16 khung của `UI-10/T.png` (`TRANG_THAI_HE`).
+ * Client tra chỉ số bằng `BADGE_FRAME_ORDER` ở `status-badges.ts` (test `huy-hieu-vao-game.test.ts` canh khớp). Khung mới thêm vào CUỐI sau khi duyệt.
  */
-export const HUY_HIEU_THU_TU = TRANG_THAI.map((t) => t.id);
+export const HUY_HIEU_THU_TU = [...TRANG_THAI, ...TRANG_THAI_HE].map((t) => t.id);
 
 /** Dải ngang mọi huy hiệu của game (`HUY_HIEU_THU_TU.length` khung 20x20). */
 export function veDaiHuyHieu() {

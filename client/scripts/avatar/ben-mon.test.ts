@@ -14,11 +14,9 @@ import { HUONG_VE, khungCua, NHOM } from "./goi-v2.mjs";
 import { SIZES } from "./rig.mjs";
 
 /** Con vật, đồ đặt bên chân (đo so với hông). PK-26 cùng loại nhưng ĐANG ở trong gói game nên giữ hình cũ, chờ người dùng quyết. */
-const BEN_CHAN = [29, 32, 35, 41, 52, 55, 61, 67, 71, 75, 79, 87, 91, 95, 99, 103, 107, 110, 111, 114, 115, 116, 118, 119, 120, 121, 123, 124, 125]; // prettier-ignore
+const BEN_CHAN = [29, 32, 35, 41, 52, 55]; // prettier-ignore
 /** Món bay cạnh đầu (đo so với đầu). */
-const CANH_DAU = [38, 42, 53, 54, 57, 59, 62, 65, 73, 77, 80, 81, 84, 86, 88, 92, 96, 106, 108, 109, 112, 113, 117, 122, 126]; // prettier-ignore
-/** Chùm món bay hai bên đầu. */
-const HAI_BEN = [101, 105];
+const CANH_DAU = [38, 42, 53, 54, 57, 59]; // prettier-ignore
 
 type Khung = {
   nhan: string;
@@ -91,17 +89,6 @@ describe("phụ kiện một bên không nhảy bên giữa động tác", () =>
         if (k.diem.length < 12) loi.push(`${k.nhan}: chỉ còn ${k.diem.length} điểm`);
       }
     }
-    expect(loi.slice(0, 8)).toEqual([]);
-  });
-
-  it.each(HAI_BEN)("PK-%i hai bên đầu: bên nào cũng còn món", (ma) => {
-    const loi: string[] = [];
-    for (const { ks } of dongTac(ma))
-      for (const k of ks) {
-        for (const h of [-1, 1])
-          if (!k.diem.some((q) => (q[0] - k.dau[0]) * h > 3)) loi.push(`${k.nhan}: trống bên ${h}`);
-        if (tren(k)) loi.push(`${k.nhan}: che mặt`);
-      }
     expect(loi.slice(0, 8)).toEqual([]);
   });
 

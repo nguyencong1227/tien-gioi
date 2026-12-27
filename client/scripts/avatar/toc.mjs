@@ -25,37 +25,6 @@ import { TOC_LO_11 } from "./lo-11.mjs";
 import { TOC_LO_12 } from "./lo-12.mjs";
 import { TOC_LO_13 } from "./lo-13.mjs";
 import { TOC_LO_14 } from "./lo-14.mjs";
-import { TOC_LO_15 } from "./lo-15.mjs";
-import { TOC_LO_16 } from "./lo-16.mjs";
-import { TOC_LO_17 } from "./lo-17.mjs";
-import { TOC_LO_18 } from "./lo-18.mjs";
-import { TOC_LO_19 } from "./lo-19.mjs";
-import { TOC_LO_20 } from "./lo-20.mjs";
-import { TOC_LO_21 } from "./lo-21.mjs";
-import { TOC_LO_22 } from "./lo-22.mjs";
-import { TOC_LO_23 } from "./lo-23.mjs";
-import { TOC_LO_24 } from "./lo-24.mjs";
-import { TOC_LO_25 } from "./lo-25.mjs";
-import { TOC_LO_26 } from "./lo-26.mjs";
-import { TOC_LO_27 } from "./lo-27.mjs";
-import { TOC_LO_28 } from "./lo-28.mjs";
-import { TOC_LO_29 } from "./lo-29.mjs";
-import { TOC_LO_30 } from "./lo-30.mjs";
-import { TOC_LO_31 } from "./lo-31.mjs";
-import { TOC_LO_32 } from "./lo-32.mjs";
-import { TOC_LO_33 } from "./lo-33.mjs";
-import { TOC_LO_34 } from "./lo-34.mjs";
-import { TOC_LO_35 } from "./lo-35.mjs";
-import { TOC_LO_36 } from "./lo-36.mjs";
-import { TOC_LO_37 } from "./lo-37.mjs";
-import { TOC_LO_38 } from "./lo-38.mjs";
-import { TOC_LO_39 } from "./lo-39.mjs";
-import { TOC_LO_40 } from "./lo-40.mjs";
-import { TOC_LO_41 } from "./lo-41.mjs";
-import { TOC_LO_42 } from "./lo-42.mjs";
-import { TOC_LO_43 } from "./lo-43.mjs";
-import { TOC_LO_44 } from "./lo-44.mjs";
-import { TOC_LO_45 } from "./lo-45.mjs";
 import { TOC_LO_9 } from "./lo-9.mjs";
 
 /**
@@ -91,37 +60,6 @@ export const traToc = (ma) =>
   TOC_LO_12[ma] ??
   TOC_LO_13[ma] ??
   TOC_LO_14[ma] ??
-  TOC_LO_15[ma] ??
-  TOC_LO_16[ma] ??
-  TOC_LO_17[ma] ??
-  TOC_LO_18[ma] ??
-  TOC_LO_19[ma] ??
-  TOC_LO_20[ma] ??
-  TOC_LO_21[ma] ??
-  TOC_LO_22[ma] ??
-  TOC_LO_23[ma] ??
-  TOC_LO_24[ma] ??
-  TOC_LO_25[ma] ??
-  TOC_LO_26[ma] ??
-  TOC_LO_27[ma] ??
-  TOC_LO_28[ma] ??
-  TOC_LO_29[ma] ??
-  TOC_LO_30[ma] ??
-  TOC_LO_31[ma] ??
-  TOC_LO_32[ma] ??
-  TOC_LO_33[ma] ??
-  TOC_LO_34[ma] ??
-  TOC_LO_35[ma] ??
-  TOC_LO_36[ma] ??
-  TOC_LO_37[ma] ??
-  TOC_LO_38[ma] ??
-  TOC_LO_39[ma] ??
-  TOC_LO_40[ma] ??
-  TOC_LO_41[ma] ??
-  TOC_LO_42[ma] ??
-  TOC_LO_43[ma] ??
-  TOC_LO_44[ma] ??
-  TOC_LO_45[ma] ??
   TOC_LO_6_U[ma];
 
 /** Khối bầu dục có sáng từ trên-trái (búi tóc). */
