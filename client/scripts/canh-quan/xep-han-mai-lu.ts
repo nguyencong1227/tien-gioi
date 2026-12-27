@@ -24,6 +24,7 @@ export interface DressPiece {
 export const DRESS_FRAMES = {
   san_bang: 1,
   vach_bang: 3,
+  tuyet_don: 6,
   tung_ganh_tuyet: 3,
   mai_co: 6,
   da_doi_tuyet: 3,
@@ -39,6 +40,9 @@ const EDGE = 3;
 const SHADE = [undefined, undefined, 0xc4d0e4, 0x98a8c8, 0x7484ac, 0x586894] as const;
 /** Tùng ở mép xê dịch tối đa (px, bội của 2 để giữ lưới điểm ảnh). */
 export const EDGE_JITTER = 10;
+
+/** Tuyết dồn lấn ra khỏi chân vách (px), nhỏ hơn `PLAYER_RADIUS`. */
+export const CHAN_VACH = 8;
 
 export function dressingOf(map: GameMap): DressPiece[] {
   if (map.def.id !== HAN_MAI_LU_ID) return [];
@@ -113,6 +117,19 @@ export function dressingOf(map: GameMap): DressPiece[] {
     if (at(x, y + cd) !== T.Stone || at(x + cw - 1, y + cd) !== T.Stone) continue;
     if (hash01(seed, x, y, 0x33) < 0.55)
       out.push({ slug: "cum_bang", frame: pick("cum_bang", x, y), x: p.x, y: p.y + 1 });
+  }
+  // tuyết / sương băng dồn ở chân vách, gồm cả mặt nhìn ra sân: thấp, lấn ra nền 8 px (chân người đứng sát vách nhất cách 11 px nên luôn vẽ trên nó)
+  for (const p of [...out]) {
+    if (p.slug !== "vach_bang" || !p.cells) continue;
+    const [x, y, cw, cd] = p.cells;
+    if (blocked(x, y + cd) || blocked(x + cw - 1, y + cd)) continue;
+    const mau = y + cd < wall ? 1 : 0;
+    out.push({
+      slug: "tuyet_don",
+      frame: mau * 3 + pick("tuyet_don", x, y, 3),
+      x: p.x,
+      y: p.y + CHAN_VACH,
+    });
   }
   const { cx, cy, r } = map.def.town;
   for (let y = wall; y < h; y++)

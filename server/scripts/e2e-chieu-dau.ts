@@ -203,12 +203,18 @@ async function main() {
     });
     must(monId !== "", "có Linh Thố ở chỗ thoáng trong phòng");
     const mon = world.state.monsters.get(monId)!;
-    // Các quái KHÁC cất vào góc xa bản đồ (ngủ vì không ai ở gần); chúng tự đi về chỗ sinh sau một lúc nên cất lại ở MỖI lần `reset`
+    // Các quái KHÁC cất vào góc xa bản đồ (ngủ vì không ai ở gần); chúng tự đi về chỗ sinh sau một lúc nên cất lại ở MỖI lần `reset`.
+    // Góc phải ĐỐI DIỆN chỗ đứng: Linh Thố sinh ngẫu nhiên, trúng con gần góc cất thì cả bầy kéo tới giết đồng đội (Luyện Khí, 136 máu)
+    // trong lúc chờ hồi chiêu, và ca "đồng đội trong tầm" đỏ oan (E2E 52077997679).
+    const stash = {
+      x: monXY.x > world.map.worldW / 2 ? 150 : world.map.worldW - 150,
+      y: monXY.y > world.map.worldH / 2 ? 150 : world.map.worldH - 150,
+    };
     const stashOthers = () =>
       world.state.monsters.forEach((m, id) => {
         if (id === monId) return;
-        m.x = world.map.worldW - 150;
-        m.y = world.map.worldH - 150;
+        m.x = stash.x;
+        m.y = stash.y;
       });
     stashOthers();
     const stand = { x: monXY.x - STAND_DX, y: monXY.y };
