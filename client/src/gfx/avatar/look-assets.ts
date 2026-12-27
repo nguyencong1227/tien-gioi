@@ -66,12 +66,12 @@ export interface AvatarArtManifest {
 /** Dãy mã liền nhau từ `a` tới `b` (gồm cả hai đầu). */
 const day = (a: number, b: number): number[] => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
-/** Gói hình đang có trong game (thư mục `client/public/assets/avatar/40x52/`; `goi-avatar-game.test.ts` canh đủ tệp). Hình được đi TRƯỚC bảng `COSMETICS`: mã chưa có món thì `displayLook` bỏ, không ai mặc được. Hài 4 trở lên chưa vào (chờ người dùng duyệt lại). */
+/** Gói hình đang có trong game (thư mục `client/public/assets/avatar/40x52/`; `goi-avatar-game.test.ts` canh đủ tệp). Hình được đi TRƯỚC bảng `COSMETICS`: mã chưa có món thì `displayLook` bỏ, không ai mặc được. */
 export const AVATAR_ART_L0: AvatarArtManifest = {
   size: "40x52",
   hair: day(1, 44),
   face: day(1, 42),
-  boots: [1, 3],
+  boots: [1, ...day(3, 19)],
   weapon: [1, ...day(4, 31)],
   weaponItems: [
     "lang_nha_kiem",
@@ -427,6 +427,23 @@ export const BOOTS_SUB: Rgb = 0xd8dce6;
 export const BOOTS_COLORS: Readonly<Record<number, readonly [Rgb, Rgb]>> = {
   1: [BOOTS_MAIN, BOOTS_SUB],
   3: [0xa83a30, 0xe6bc62],
+  // hài shop, khởi đầu, trang phục đợt 2-6 (`SHOP_MAU.boots`, `HAI_KD_MAU`, `HAI_TP*_MAU` của I)
+  4: [0x74563e, 0xa88a62],
+  5: [0x44587a, 0xaeb4bc],
+  6: [0x5c6c84, 0xa8b2c0],
+  7: [0x44566e, 0xb8ae98],
+  8: [0x94804e, 0x6c5634],
+  9: [0x4a382e, 0x94744a],
+  10: [0x96505e, 0xb8a27c],
+  11: [0x466080, 0xb09a5e],
+  12: [0x80603e, 0x8e4440],
+  13: [0x6a7384, 0xa08550],
+  14: [0x8c4a5c, 0xb8949c],
+  15: [0x40363c, 0xb0502e],
+  16: [0xa8788a, 0x8a4c66],
+  17: [0x6c5038, 0x40302a],
+  18: [0x7a3034, 0xc06a38],
+  19: [0xa88a54, 0x6e4c30],
 };
 
 /** Màu mặc định khi không có pháp bào (áo khởi đầu của mẫu L0). */
