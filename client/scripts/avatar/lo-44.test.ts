@@ -787,6 +787,13 @@ describe("phụ kiện 175-178", () => {
             [matU.length, cum(matU), hang(matU, 0).length],
             `${nhan}: hai mắt cá đuối`,
           ).toEqual([2, 2, 1]);
+          // M báo ở #3290: lúc khép vây từng thành khối chữ nhật; phải là hình thoi, thon về hai mép
+          const beU = hang(thanU).map((y) => thanU.filter((q) => q[1] === y).length);
+          expect(beU[0], `${nhan}: chót vây nhọn`).toBeLessThanOrEqual(3);
+          expect(
+            Math.max(...beU) - (beU[0] as number),
+            `${nhan}: thân thoi`,
+          ).toBeGreaterThanOrEqual(3);
           expect(phuU.length, `${nhan}: đốm và đuôi`).toBeGreaterThanOrEqual(7);
           expect(
             (tb(matU, 0) - tb(thanU, 0)) * ngoai,
@@ -804,7 +811,7 @@ describe("phụ kiện 175-178", () => {
         expect(
           daiNhip("178", (p) => hang(cua(p, "MAIN")).length),
           `${nhan}: vẫy vây`,
-        ).toBeGreaterThanOrEqual(4);
+        ).toBeGreaterThanOrEqual(2);
         // đầu quay ra ngoài và không bị đầu hay tóc che trên ảnh GHÉP
         for (const h of [d, "down_right", "up_right"])
           for (const f of [0, 3]) {

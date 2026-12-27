@@ -73,8 +73,8 @@ const HUOU_CAO_SAU = [
 const KHUNG_LONG = [
   ".....ssssss......",
   "...ssssssssS.g...",
-  "..sswksssssSSgg..",
-  ".ssskksssssSSS.g.",
+  ".sswwksssssSSgg..",
+  ".sswkksssssSSS.g.",
   "sssssssssssSSSgg.",
   "sssssssssssSSSSgg",
   "wlwlwlwssssSSSSg.",
@@ -403,9 +403,9 @@ export const KIEM_LO_43 = {
       // phiến lá liền, mép răng cưa, gân là sắc tối: khe hở giữa các lá sẽ bị viền sẫm lấp
       const n = dai * 0.78;
       if (g > n) return null;
-      const u = (g + a * 0.7) % 4;
-      const w = Math.min(1.2 + g * 0.62, (n - g) * 1.4 + 1, 5.6) - (u > 2.6 ? 1.8 : 0);
-      return a < w ? [MAIN, u > 2.6 ? 2 : s < 0 ? 0 : 1] : null;
+      const u = (g + a * 0.3 + 0.2) % 4;
+      const w = Math.min(1.8 + g * 0.62, (n - g) * 1.4 + 1, 5.6) - (u > 2.8 ? 1 : 0);
+      return a < w ? [MAIN, u > 2.8 ? 2 : s < 0 ? 0 : 1] : null;
     },
   },
   // thanh sô-cô-la: ô vuông màu chính, giấy bạc răng cưa, vỏ màu phụ có đai trắng

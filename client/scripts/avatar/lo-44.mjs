@@ -347,13 +347,13 @@ export const PHU_KIEN_44 = {
             ]
           : [
               "............",
-              "............",
-              "..kkkkkkk...",
-              "..kmsmmmwks.",
-              "sskmmsmmmmk.",
-              "..kmsmmmwks.",
-              "..kkkkkkk...",
-              "............",
+              "....kk......",
+              "...kmmkk....",
+              "...kmsmmwks.",
+              "ssskmmsmmmk.",
+              "...kmsmmwks.",
+              "...kmmkk....",
+              "....kk......",
               "............",
             ];
       const x = canhDau(S, J, k, benBay(J, 1), 12);
