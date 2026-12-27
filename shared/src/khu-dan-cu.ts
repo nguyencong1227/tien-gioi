@@ -64,8 +64,22 @@ export const KHU_DAN_CU_NPC: Readonly<
   thien_mon_ha: {
     phong_chu_tam_thien: { x: 1744, y: 2963 },
     ninh_tam_sinh: { x: 1920, y: 3040 },
-    lao_do_ben_cuoi: { x: 2400, y: 2992 },
+    lao_do_ben_cuoi: { x: 2240, y: 2976 },
     tho_ren_ben_cuoi: { x: 1754, y: 3232 },
     nguoi_dem_nam: { x: 2195, y: 3213 },
   },
+  han_van: {
+    tram_truong_han: { x: 1872, y: 3450 },
+    uy_tri_han: { x: 1965, y: 3558 },
+    to_kiem_thanh: { x: 2125, y: 3565 },
+    yen_bac_quy: { x: 2253, y: 3405 },
+    lai_buon_han: { x: 1830, y: 3757 },
+    tho_ren_han: { x: 2419, y: 3744 },
+  },
+  am_suong: {
+    tram_truong: { x: 1808, y: 2982 },
+    lai_buon_suong: { x: 2163, y: 3053 },
+    tho_ren_suong: { x: 2445, y: 3053 },
+  },
+  hac_phong: { tran_uy: { x: 1792, y: 2589 }, lai_buon: { x: 1971, y: 2726 } },
 };

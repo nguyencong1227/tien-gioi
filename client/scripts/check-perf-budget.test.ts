@@ -707,7 +707,13 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
       nha +
       khu.dong.w * khu.dong.h * 4;
     expect(b[GATE_MAP]).toEqual({ low: cua.low + nha, mid: full, high: full, ultra: full });
-    expect(b.thien_mon_ha!.low).toBe(0);
+    // Thiên Môn Hạ cũng có khu dân cư (nhà chặn đường nên bậc Thấp vẫn nạp tờ chính)
+    const khuTmh = JSON.parse(
+      fs.readFileSync(path.join(ASSETS, "khu-dan-cu/thien_mon_ha.json"), "utf8"),
+    ) as KhuDanCuData;
+    const nhaTmh = khuTmh.w * khuTmh.h * 4;
+    const nhaTmhDong = khuTmh.dong.w * khuTmh.dong.h * 4;
+    expect(b.thien_mon_ha!.low).toBe(nhaTmh);
     expect(b.thien_mon_ha!.mid).toBeGreaterThan(500_000);
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tg-cua-"));
     try {
@@ -726,7 +732,13 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
       const c = mapOnlyBytes(tmp);
       expect(c[GATE_MAP]).toMatchObject({
         low: cua.low,
-        mid: cua.full + b.thien_mon_ha!.mid! - monFx.thien_mon_ha! - npcDt.thien_mon_ha!,
+        mid:
+          cua.full +
+          b.thien_mon_ha!.mid! -
+          monFx.thien_mon_ha! -
+          npcDt.thien_mon_ha! -
+          nhaTmh -
+          nhaTmhDong,
       });
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
