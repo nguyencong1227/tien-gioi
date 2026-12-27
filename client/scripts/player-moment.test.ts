@@ -132,6 +132,17 @@ describe("PlayerMoments", () => {
     expect([pm.count, tex.size, imgs[0]!.dead]).toEqual([0, 0, true]);
   });
 
+  it("động tác đột phá còn chạy thì hình nằm sau người, xong thì về trước", () => {
+    const { pm, imgs } = gia();
+    let chay = true;
+    pm.want();
+    pm.play("breakthrough", { x: 0, y: 20 }, true, 0, () => chay);
+    expect(imgs[0]!.Depth).toEqual([19]);
+    chay = false;
+    pm.update(100);
+    expect(imgs[0]!.Depth).toEqual([21]);
+  });
+
   it("mỗi người một cái; hết chỗ thì của mình lấy chỗ người khác, của người khác bị bỏ", () => {
     const { pm, tex, imgs } = gia("mid");
     const [a, b, c, d] = [1, 2, 3, 4].map((x) => ({ x, y: 0 }));

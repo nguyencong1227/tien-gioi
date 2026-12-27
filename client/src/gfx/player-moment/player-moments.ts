@@ -57,6 +57,7 @@ interface Item {
   body: { x: number; y: number };
   mine: boolean;
   start: number;
+  behind?: () => boolean;
 }
 
 export class PlayerMoments {
@@ -88,7 +89,14 @@ export class PlayerMoments {
     }
   }
 
-  play(id: PlayerMoment, body: { x: number; y: number }, mine: boolean, now: number): boolean {
+  /** `behind`: đang đúng thì hình nằm SAU người (người ngồi / bay của động tác đột phá lệch khỏi chỗ khoét thân trong hình). */
+  play(
+    id: PlayerMoment,
+    body: { x: number; y: number },
+    mine: boolean,
+    now: number,
+    behind?: () => boolean,
+  ): boolean {
     const s: KnSheet = KN[id];
     const file = this.files.get(s.file);
     const limit = this.limit();
@@ -106,7 +114,7 @@ export class PlayerMoments {
     const tex = this.scene.textures.createCanvas(key, s.w, s.h);
     if (!tex) return false;
     const img = this.scene.add.image(body.x, body.y, key).setOrigin(s.ax / s.w, s.ay / s.h);
-    const it: Item = { key, sheet: s, file, tex, frame: -1, img, body, mine, start: now };
+    const it: Item = { key, sheet: s, file, tex, frame: -1, img, body, mine, start: now, behind };
     this.live.push(it);
     this.step(it, 0);
     return true;
@@ -131,7 +139,9 @@ export class PlayerMoments {
   }
 
   private step(it: Item, frame: number): void {
-    it.img.setPosition(it.body.x, it.body.y + this.footY).setDepth(it.body.y + 1);
+    it.img
+      .setPosition(it.body.x, it.body.y + this.footY)
+      .setDepth(it.body.y + (it.behind?.() ? -1 : 1));
     if (it.frame === frame) return;
     it.frame = frame;
     const { w, h } = it.sheet;

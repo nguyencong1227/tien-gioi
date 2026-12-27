@@ -3,6 +3,7 @@
 // truyền vào `composeFrame(S, look, dir, anim, f, P)`.
 import { lerpPose, pose } from "./rig.mjs";
 import { lechVet as lech, NIEM, NIEM_CAO, SO_KHUNG, tuTheChieu, VET_NIEM } from "./ra-chieu.mjs";
+import { DOT_PHA, tuTheDotPha } from "./dot-pha.mjs";
 import { laCheo } from "./goc-cheo.mjs";
 import { TOC_LECH } from "./toc.mjs";
 
@@ -27,6 +28,8 @@ export const DONG_TAC = {
   cast_sweep_cao: { ten: "Quét xoay vòng", khung: SO_KHUNG, ms: 50, lap: false },
   cast_raise_cao: { ten: "Lơ lửng phóng", khung: SO_KHUNG, ms: 50, lap: false },
   cast_channel_cao: { ten: "Toạ thiền giữa không trung", khung: SO_KHUNG, ms: 70, lap: false },
+  // đột phá cảnh giới (`dot-pha.mjs`, NV-27 .. NV-29)
+  dot_pha: { ten: DOT_PHA.ten, khung: DOT_PHA.khung, ms: DOT_PHA.ms, lap: false },
 };
 /**
  * Khung vệt kiếm đã có (`fx-slash.mjs`, cột 2-4 của bộ cũ) ứng với từng khung đánh mới. Khung bổ và khung quá đà giữ ĐÚNG tư thế cũ nên vệt vẫn bám mũi kiếm.
@@ -323,6 +326,7 @@ const HAM = {
 /** Tư thế khung `f` của động tác `anim` nhìn từ `dir` (tóc lay khác nhau theo hướng nên cần biết hướng). */
 export function tuThe(anim, f, dir) {
   if (anim.startsWith("cast_")) return tuTheChieu(anim, f, dir === "left" ? "right" : dir, nacToc);
+  if (anim === "dot_pha") return tuTheDotPha(f, dir, nacToc);
   const p = HAM[anim](f, DONG_TAC[anim].khung);
   const h = dir === "left" ? "right" : dir;
   const cheo = laCheo(h);

@@ -298,7 +298,7 @@ Bộ sinh `client/scripts/avatar/goi-v2.mjs`; gói thử `docs/art/ngoai-hinh/th
 - **Đã sinh vào game (26/12, client đọc sau cờ ở #3078):** cả năm lô, đủ ba nhóm: `client/public/assets/avatar-v2/40x52/`, 743 tờ, 13,4 MB kèm bảng neo. Đưa dở một nhóm (có tệp mà chưa cho client dùng) thì đặt `DANG_CHO` ở `goi-v2-du.mjs`. Sinh lại: `node client/scripts/avatar/goi-v2-du.mjs client/public/assets/avatar-v2/40x52 --lo 5 --nhom co_ban,chieu,chieu_cao --vet` (tự cập nhật danh sách tệp ở `CREDITS.md`).
 - **Tờ vệt mới** (sáu tờ `-len` / `-cheo`) ở `client/public/assets/avatar-v2-fx/40x52/`: texture GPU, 1,38 MB nếu nạp hết, `check:budget` đã tính vào phần tĩnh. Bậc Thấp sau khi thêm: 41,2 / 48 MB.
 
-## 12. Động tác đột phá (#3115, CHỜ DUYỆT, chưa vào game)
+## 12. Động tác đột phá (#3115, đã duyệt ở mục 116)
 
 Bộ vẽ `client/scripts/avatar/dot-pha.mjs`, thẻ `the-dot-pha.mjs` (NV-27 nam, NV-28 nữ, NV-29 hai góc chéo). Mẫu một bộ: đạo bào, tóc 1, kiếm 1.
 
@@ -306,7 +306,9 @@ Bộ vẽ `client/scripts/avatar/dot-pha.mjs`, thẻ `the-dot-pha.mjs` (NV-27 na
 - Mốc để nối hiệu ứng: `DOT_PHA.bung` = khung 9 (cột sáng nổ), `DOT_PHA.dap` = khung 13 (bụi chạm đất).
 - Người nhấc lên bằng `doi.cao` như chiêu bậc cao, nên ô vẫn là 40x52. Mọi khung đều chừa đủ chỗ cho kiếm 1; kiếm dài hơn phải đo lại khi nhân ra.
 - `vat.xoe` (mới): gấu áo phồng đều hai bên. Động tác cũ không khai nên hình giữ nguyên.
-- Động tác không nằm trong `DONG_TAC`, nên gói v2 đang có không đổi tờ nào.
+- Trong gói v2 là nhóm tờ riêng `dot_pha` (`NHOM` ở `goi-v2.mjs`). Bảng neo đã khai; client chỉ phát khi `manifest.json` có nhóm này (gói trong game đã có), gói thiếu thì người đứng yên như cũ.
+- Client phát khi nhận tin `levelup` có `major` và người đó đang đứng yên; đi, đánh, niệm chiêu, trúng đòn thì bỏ hẳn. Giờ chạy tính từ lúc hình lên, chờ tải tối đa 1,2 giây (`BREAK_WAIT_MS`). Giảm chuyển động hoặc gói bản 1: không phát.
+- KN-02 phát sau khi hình lên 770 ms (`BREAK_FX_AT_MS`) để bung đúng khung 9, và nằm SAU người khi động tác còn chạy; bị ngắt thì phát ngay. Ảnh trong game: `docs/screenshots/kn/dot-pha-dong-tac.webp`.
 
 **Ước lượng khi nhân ra mọi món (nhóm tờ riêng, chỉ nạp khi có người đột phá):**
 

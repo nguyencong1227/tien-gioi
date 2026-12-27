@@ -11,6 +11,12 @@ import type { PlayerAnimState } from "../anim/player-anim";
 import { AVATAR_ART_L0 } from "./look-assets";
 import {
   avatarStateFor,
+  BREAK_WAIT_MS,
+  BREAK_FX_AT_MS,
+  breakAnimActive,
+  breakFxDue,
+  markBreakShown,
+  newBreakAnim,
   avatarStep,
   avatarWantedState,
   newSpeedTrack,
@@ -213,5 +219,49 @@ describe("đo vận tốc + nextRunning (#2002: run khi >= 1,25 x tốc độ c�
     expect(stepSpeedTrack(tr, 30, 10, 900)).toBe(0); // thời gian lùi
     expect(stepSpeedTrack(tr, NaN, 0, 1100)).toBe(0);
     expect(stepSpeedTrack(tr, 40, 10, 1200)).toBe(0); // sau toạ độ hỏng, mẫu kế đặt lại
+  });
+});
+
+describe("đột phá (`dot_pha`)", () => {
+  it("chỉ thay lúc đứng yên và thắng đả tọa; đi, đánh, trúng đòn, gục, niệm chiêu thì không", () => {
+    const x = { breaking: true, meditating: true, running: true };
+    expect(avatarWantedState("idle", undefined, 0, x)).toBe("dot_pha");
+    expect(avatarWantedState("walk", undefined, 0, x)).toBe("run");
+    for (const s of ["slash", "hurt", "die"] as const)
+      expect(avatarWantedState(s, undefined, 0, x)).toBe(s);
+    expect(avatarWantedState("idle", { pose: "raise", until: 9 }, 0, x)).toBe("cast_raise");
+    expect(avatarWantedState("idle", undefined, 0, { breaking: false })).toBe("idle");
+  });
+
+  it("gói không có tờ `dot_pha` (bản 1) thì vẫn là hình ghép đang đứng, không về bản dựng sẵn", () => {
+    expect(avatarStateFor("dot_pha", ALL)).toBe("dot_pha");
+    expect(avatarStateFor("dot_pha", L0)).toBe("idle");
+    expect(avatarStateFor("dot_pha", new Set<AvatarState>(["walk"]))).toBeNull();
+  });
+
+  it("tính giờ từ lúc hình lên: tải xong muộn vẫn phát đủ một lượt; quá hạn chờ thì bỏ", () => {
+    const b = newBreakAnim(1000);
+    expect(breakAnimActive(undefined, 0)).toBe(false);
+    expect(breakAnimActive(b, 1000 + BREAK_WAIT_MS - 1)).toBe(true);
+    expect(breakAnimActive(b, 1000 + BREAK_WAIT_MS)).toBe(false);
+    markBreakShown(b, 2000);
+    const het = b.until!;
+    expect(het - 2000).toBeGreaterThanOrEqual(16 * 110); // nhịp của bảng neo: đủ tới khung đứng dậy
+    expect(het - 2000).toBeLessThan(16 * 110 + 60);
+    markBreakShown(b, 3000); // các khung sau không kéo dài thêm
+    expect(b.until).toBe(het);
+    expect(breakAnimActive(b, het - 1)).toBe(true);
+    expect(breakAnimActive(b, het)).toBe(false);
+  });
+
+  it("đột phá: hiệu ứng đi kèm chờ hình lên rồi mới tính giờ, phát đúng lúc bung khí", () => {
+    const b = newBreakAnim(1000);
+    b.fx = () => {};
+    expect(breakFxDue(b, 1900)).toBe(false); // hình chưa tải xong
+    markBreakShown(b, 1500);
+    expect(breakFxDue(b, 1500 + BREAK_FX_AT_MS - 5)).toBe(false);
+    expect(breakFxDue(b, 1500 + BREAK_FX_AT_MS)).toBe(true);
+    b.fx = undefined; // đã phát
+    expect(breakFxDue(b, 1500 + BREAK_FX_AT_MS)).toBe(false);
   });
 });

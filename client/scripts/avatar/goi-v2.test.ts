@@ -112,7 +112,7 @@ describe("gói hình phiên bản 2", () => {
       so++;
       if (!Buffer.from(ghep(a, f, d).data).equals(Buffer.from(goc(a, f, d).data))) lech.push(`${a} ${f} ${d}`); // prettier-ignore
     });
-    expect(so).toBe(5 * 151);
+    expect(so).toBe(5 * 167);
     expect(lech).toEqual([]);
   });
 
