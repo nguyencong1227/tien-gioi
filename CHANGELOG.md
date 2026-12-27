@@ -6,6 +6,7 @@
 
 ### Người chơi
 
+- **Mười một bản đồ và 25 trùm còn lại có tranh riêng (N, #3222, QUYET_DINH_M3 mục 109):** qua cổng tới Lang Hoang, Uy Vân Kinh, Triều Khư, U Hồn Điện, Kiếm Trạch, Thiên Môn Hạ và năm vùng yêu tộc có tranh cảnh, đầu Sơn Hà Đồ cũng vậy; mọi trùm có ảnh ở đầu thanh máu. Tranh chỉ tải khi cần.
 - **Gỡ gói chân dung Xianxia cũ (N, #2987, mục 109):** bảy NPC đã có chân dung mới nên gói dự phòng không còn dùng; bản cài nhẹ đi 63 KB.
 - **Nền đăng nhập và năm thẻ bản đồ vẽ lại (N, #513, QUYET_DINH_M3 mục 109):** tháp gỗ trên biển mây ở màn đăng nhập; Lạc Hà Trấn, Hắc Phong Cốc, Linh Hư Bí Cảnh, Âm Sương Trạch, Hàn Vân Lĩnh có tranh mới ở màn qua cổng và Sơn Hà Đồ.
 - **Chân dung mới cho 27 NPC ở hộp thoại (N, QUYET_DINH_M3 mục 109, 113):** từ Lâm Thanh Tùng, Hà lão ở Lạc Hà tới Hải Lão Thiết ở Bến Vong Xuyên, mỗi người một chân dung vẽ riêng, thấy rõ mặt; máy tính hiện 96 px, điện thoại 64 px. Bảy người trước đây dùng hình Xianxia đổi sang hình mới; hai lái buôn Mạc Thông và Phó Quang không còn chung một mặt. Tải theo nhu cầu, thiếu gói thì hộp thoại như cũ.

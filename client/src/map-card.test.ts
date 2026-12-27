@@ -125,31 +125,8 @@ describe("thẻ ở gói tải theo nhu cầu (#3222)", () => {
 });
 
 describe("MAP_CARDS phủ MỌI bản đồ có kiểu riêng (bản đồ mới phải có thẻ, hoặc được miễn kèm lý do)", () => {
-  /** Bản đồ KHÔNG có thẻ minh hoạ, kèm lý do. Năm bản đồ của lô 1 đều có; bản đồ mới của mục 75 chờ quy trình ảnh AI (bỏ khỏi đây CÙNG PR với ảnh + dòng ở `MAP_CARDS`). */
-  const EXEMPT: Record<string, string> = {
-    lang_hoang:
-      "bản đồ thứ năm (mục 75, #1467): lời nhắc đã có ở `lo-flux.mjs`, chờ điều phối sinh ảnh (#3222)",
-    uy_van:
-      "bản đồ thứ sáu (mục 75, #1467): lời nhắc đã có ở `lo-flux.mjs`, chờ điều phối sinh ảnh (#3222)",
-    trieu_khu:
-      "bản đồ thứ bảy (mục 75 đợt 2, #1663 lát 7-D): lời nhắc đã có ở `lo-flux.mjs`, chờ điều phối sinh ảnh (#3222)",
-    u_hon_dien:
-      "bản đồ thứ tám (mục 75 đợt 2, #1663 lát 7-D): lời nhắc đã có ở `lo-flux.mjs`, chờ điều phối sinh ảnh (#3222)",
-    kiem_trach:
-      "bản đồ thứ chín (mục 75 đợt 3, #1703): lời nhắc đã có ở `lo-flux.mjs`, chờ điều phối sinh ảnh (#3222)",
-    thien_mon_ha:
-      "bản đồ thứ mười (mục 75 đợt 3, #1703): lời nhắc đã có ở `lo-flux.mjs`, chờ điều phối sinh ảnh (#3222)",
-    ho_lam_hai:
-      "bản đồ yêu tộc đầu tiên (mục 83 đợt 4, A5): lời nhắc đã có ở `lo-flux.mjs`, chờ điều phối sinh ảnh (#3222)",
-    ma_xa_hoang:
-      "bản đồ yêu tộc thứ hai (mục 83 đợt 4, A5-2): lời nhắc đã có ở `lo-flux.mjs`, chờ điều phối sinh ảnh (#3222)",
-    u_hung_linh:
-      "bản đồ yêu tộc thứ ba (mục 83 đợt 4, A5-3): lời nhắc đã có ở `lo-flux.mjs`, chờ điều phối sinh ảnh (#3222)",
-    liet_ho_hoang:
-      "bản đồ yêu tộc thứ tư (mục 83 đợt 4, A5-4): lời nhắc đã có ở `lo-flux.mjs`, chờ điều phối sinh ảnh (#3222)",
-    linh_vien_son:
-      "bản đồ yêu tộc thứ năm (mục 83 đợt 4, A5-5): lời nhắc đã có ở `lo-flux.mjs`, chờ điều phối sinh ảnh (#3222)",
-  };
+  /** Bản đồ KHÔNG có thẻ minh hoạ, kèm lý do (bỏ khỏi đây CÙNG PR với ảnh). Từ 27/12/2026 (#3222) không còn bản đồ nào. */
+  const EXEMPT: Record<string, string> = {};
 
   it("mỗi mapId trong MAP_STYLES có dòng ở MAP_CARDS (trừ danh sách miễn)", () => {
     for (const id of Object.keys(MAP_STYLES)) {

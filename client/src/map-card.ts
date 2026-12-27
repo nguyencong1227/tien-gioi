@@ -25,7 +25,19 @@ export const MAP_CARDS: Readonly<Record<string, string>> = {
  * Bản đồ có thẻ ở GÓI TẢI THEO NHU CẦU (#3222; `static.aiAssets` đã đầy nên thẻ mới không vào `MAP_CARD_DIR`): `mapId` -> tên tệp trong
  * `client/public/packs/art-map_<mapId>/`. Mỗi bản đồ một gói: qua cổng chỉ tải đúng một ảnh. Thêm dòng CÙNG PR với ảnh.
  */
-export const MAP_PACK_CARDS: Readonly<Record<string, string>> = {};
+export const MAP_PACK_CARDS: Readonly<Record<string, string>> = {
+  ho_lam_hai: "the_ho_lam_hai.webp",
+  kiem_trach: "the_kiem_trach.webp",
+  lang_hoang: "the_lang_hoang.webp",
+  liet_ho_hoang: "the_liet_ho_hoang.webp",
+  linh_vien_son: "the_linh_vien_son.webp",
+  ma_xa_hoang: "the_ma_xa_hoang.webp",
+  thien_mon_ha: "the_thien_mon_ha.webp",
+  trieu_khu: "the_trieu_khu.webp",
+  u_hon_dien: "the_u_hon_dien.webp",
+  u_hung_linh: "the_u_hung_linh.webp",
+  uy_van: "the_uy_van.webp",
+};
 
 /** Gói + tệp của thẻ bản đồ tải theo nhu cầu, hoặc `null` (id lạ, chưa có thẻ, hoặc đang ghi đè để thử). */
 export function mapCardTarget(
