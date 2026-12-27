@@ -1360,11 +1360,11 @@
         },
         {
           "path": "map-han_van/visual.json",
-          "bytes": 145690,
-          "sha256": "4ae00865bf7dd29d6651a64484be9d7b5b72e4f3a2cab72731dd5f1d33203e91"
+          "bytes": 145689,
+          "sha256": "3a07c33911b762067877fdd4176ae9e4044bc706633b598981ba7bf0d37642f1"
         }
       ],
-      "bytes": 223726
+      "bytes": 223725
     },
     {
       "id": "map:ho_lam_hai",

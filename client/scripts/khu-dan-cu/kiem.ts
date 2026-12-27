@@ -1,6 +1,6 @@
 /** Kiểm bố cục khu dân cư trên địa hình THẬT của bản đồ (mục 114 điểm 7). Trả danh sách lỗi, rỗng là đạt. */
 import { getMap, NPCS, PLAYER_RADIUS, T, TILE } from "@tien-gioi/shared";
-import { BAC_NUOC, nenMoi, trong, type BoCuc, type Hop } from "./bo-cuc";
+import { BAC_NUOC, chanDo, nenMoi, trong, type BoCuc, type Hop } from "./bo-cuc";
 
 /** Lưới dò (px) và khung tên NPC (px), cùng số với ca "nhãn NPC" của `ky-canh.test.ts`. */
 const L = 8;
@@ -13,6 +13,7 @@ export function luoiDi(bc: BoCuc, cu = false) {
   const o = cu ? map.tiles : nenMoi(bc, map);
   const cau = cu ? [] : bc.nha.filter((c) => BAC_NUOC.includes(c.v)).map((c) => c.o);
   const chan = cu ? [] : bc.nha.flatMap((c) => c.chan ?? []);
+  const doTo = cu ? [] : chanDo(bc);
   const oChan = new Uint8Array(w * h);
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
@@ -27,6 +28,7 @@ export function luoiDi(bc: BoCuc, cu = false) {
         const x = Math.floor((px + a) / TILE);
         const y = Math.floor((py + b) / TILE);
         if (x < 0 || y < 0 || x >= w || y >= h || oChan[y * w + x]) return false;
+        if (doTo.some((c) => trong(c, x, y))) return false;
       }
     return true;
   };

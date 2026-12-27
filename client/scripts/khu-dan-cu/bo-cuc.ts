@@ -169,7 +169,7 @@ export const LAC_HA: BoCuc = {
   ],
   do: [
     ["co_phuon", 45.4, 41.6],
-    ["dinh_huong", 44.2, 46],
+    ["dinh_huong", 44.8, 46],
     ["lo_dan", 41.4, 44.6],
     ["lo_ren", 44.9, 53.6],
     ["sap_vai", 33.6, 58.7],
@@ -199,7 +199,7 @@ export const LAC_HA: BoCuc = {
     // cửa đá bí cảnh vẽ chếch sau lưng Thủ môn (`gatePlace`): tựa vào chân núi đá phía bắc phố tây
     thu_mon: [34.4, 48.1],
     vo_nhai: [46.3, 32.9],
-    lao_dan: [43, 44.6],
+    lao_dan: [43.4, 44.6],
     lao_phu: [52, 44.4],
     cao_thi: [51, 46.6],
     duoc_su: [62, 43.4],
@@ -305,7 +305,7 @@ export const UY_VAN: BoCuc = {
     ["den_long", 60.4, 91.8],
     ["den_long", 67.6, 91.8, true],
     ["day_den", 51.5, 89],
-    ["da_mai", 58.2, 94.4],
+    ["da_mai", 57.4, 94.4],
     ["ban_so", 78.4, 102.9],
     ["lo_ren", 51, 94.2],
     ["co_phuon", 69.6, 88.6, true],
@@ -327,7 +327,7 @@ export const UY_VAN: BoCuc = {
   npc: {
     do_uy_uy_van: [60.4, 106.6],
     dam_ba: [53, 102],
-    co_tan: [58.6, 95.4],
+    co_tan: [57.8, 95.4],
     dao_co_do_tin: [54.5, 85],
     phong_chu: [76, 102],
     tho_ren_uy_van: [48, 95],
@@ -673,7 +673,7 @@ export const U_HON_DIEN: BoCuc = {
   npc: {
     quan_uy_vong_quan: [65.5, 91.8],
     tho_ren_vong_quan: [71.4, 94.5],
-    thu_bia_hat: [63.2, 96.2],
+    thu_bia_hat: [63.5, 96.2],
     lai_buon_vong_quan: [76.6, 96.8],
     bang_that: [53, 97],
     tho_mo_ho_tam_chi: [54.6, 98.6],
@@ -862,7 +862,7 @@ export const THIEN_MON_HA: BoCuc = {
     phong_chu_tam_thien: [54.5, 92.6],
     ninh_tam_sinh: [60, 95],
     lao_do_ben_cuoi: [70, 93],
-    tho_ren_ben_cuoi: [54.8, 101],
+    tho_ren_ben_cuoi: [55.2, 101],
     nguoi_dem_nam: [69.3, 99.6],
   },
 };
@@ -879,6 +879,7 @@ export const HAN_VAN: BoCuc = {
     [T.Grass, [54, 100, 22, 7]],
     [T.Grass, [50, 107, 29, 13]],
     [T.Grass, [60, 120, 7, 3]],
+    [T.Sand, [59, 97, 1, 1]], // vũng nước một ô lẫn vào tuyết: không thấy mà vẫn chặn đường (#3363)
     // đường nối ra ngoài
     [T.Dirt, [63, 97, 5, 3]],
     [T.Dirt, [45, 114, 5, 3]],
@@ -1139,6 +1140,60 @@ export const BO_CUC = [
 export const BAC_NUOC: readonly string[] = ["cau", "san", "cau_van"];
 export const trong = ([x, y, w, h]: Hop, a: number, b: number) =>
   a >= x && a < x + w && b >= y && b < y + h;
+
+/**
+ * Đồ to chặn đường (#3363): chân hình trải từ `x + trái` tới `x + phải` (ô). Loại không có ở đây (cột đèn, cờ, dây đèn, chong chóng, bia ngắm) thì đi qua được.
+ * `khu-dan-cu.test.ts` so bảng này với hình thật.
+ */
+export const CHAN_DO: Readonly<Record<string, readonly [trai: number, phai: number]>> = {
+  lo_ren: [-1.63, 1.75],
+  lo_dan: [-1.44, 1.81],
+  dinh_huong: [-0.88, 0.88],
+  hoa_dan: [-0.81, 0.88],
+  den_bien: [-0.88, 1],
+  noi_canh: [-1.25, 1.31],
+  chum_nuoc: [-1.31, 1.31],
+  sap_vai: [-1.5, 1.5],
+  sap_qua: [-1.5, 1.5],
+  sap_da: [-1.5, 1.5],
+  sap_long: [-1.5, 1.5],
+  sap_ca: [-1.5, 1.5],
+  sap_thuoc: [-1.5, 1.5],
+  ban_so: [-1.38, 1.38],
+  ban_co: [-1.75, 1.75],
+  da_mai: [-1.25, 1.38],
+  bia: [-1.13, 1.13],
+  trong_tran: [-1.63, 1.69],
+  chuong: [-1.31, 1.44],
+  thuyen: [-1.31, 1.31],
+  gia_ca: [-1.88, 2],
+  gia_kiem: [-1.75, 1.75],
+  gia_khi: [-1.56, 1.56],
+};
+
+/** Hàng ô mà đồ to chặn: hàng chứa phần lớn chân đồ, các cột bị chân phủ từ nửa ô; bỏ ô nhà, tường, cây đã chặn sẵn. */
+export function chanDo(bc: BoCuc): Hop[] {
+  const san: Hop[] = [
+    ...bc.nha.flatMap((c) => c.chan ?? []),
+    ...bc.cay.map(([, x, y]) => [x, y, 1, 1] as const),
+  ];
+  const ra: Hop[] = [];
+  for (const [v, x, y, lat] of bc.do) {
+    const c = CHAN_DO[v];
+    if (!c) continue;
+    const [a, b] = lat ? [x - c[1], x - c[0]] : [x + c[0], x + c[1]];
+    const hang = Math.floor(y - 0.5);
+    for (let o = Math.floor(a); o < b; o++) {
+      if (Math.min(b, o + 1) - Math.max(a, o) < 0.5) continue;
+      if ([...san, ...ra].some((h) => trong(h, o, hang))) continue;
+      const truoc = ra.at(-1);
+      if (truoc && truoc[1] === hang && truoc[0] + truoc[2] === o)
+        ra[ra.length - 1] = [truoc[0], hang, truoc[2] + 1, 1];
+      else ra.push([o, hang, 1, 1]);
+    }
+  }
+  return ra;
+}
 
 /** Ô nền sau khi đổi bố cục (bản sao, không đụng bản đồ thật). */
 export function nenMoi(bc: BoCuc, map: GameMap = getMap(bc.map)!): Uint8Array {

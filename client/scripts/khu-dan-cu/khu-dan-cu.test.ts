@@ -8,7 +8,7 @@ import {
   gatePlace,
 } from "../../src/gfx/dungeon-gate/gate-art";
 import { adoptTiledMapFiles } from "../../../shared/src/map-files";
-import { BO_CUC, LAC_HA, UY_VAN, type BoCuc } from "./bo-cuc";
+import { BO_CUC, CHAN_DO, chanDo, LAC_HA, UY_VAN, type BoCuc } from "./bo-cuc";
 import { dongTo, TRAN_MB, veTo } from "./dong-to";
 import { run } from "./gen-khu-dan-cu";
 import { kiemBoCuc } from "./kiem";
@@ -72,6 +72,51 @@ describe("bóng của đồ trấn (#3363)", () => {
     for (const v of ["day_den", "day_co", "gia_ca", "gia_kiem", "gia_khi", "chuong", "trong_tran"])
       expect(hai, v).toContain(v);
     expect(hai).not.toContain("lo_ren");
+  });
+});
+
+describe("đồ to chặn đường (#3363)", () => {
+  /** Đồ mảnh hoặc treo cao, cố ý đi qua được. */
+  const DI_QUA = ["co_phuon", "den_long", "den_chai", "day_den", "day_co", "chong_gio", "bia_ban"];
+
+  it("mọi loại đồ hoặc chặn đúng bề rộng chân hình, hoặc nằm trong danh sách đi qua được", () => {
+    for (const bc of BO_CUC)
+      for (const m of vatKhu(bc).slice(bc.nha.length, bc.nha.length + bc.do.length)) {
+        if (DI_QUA.includes(m.v)) {
+          expect(CHAN_DO[m.v], m.v).toBeUndefined();
+          continue;
+        }
+        const s = m.khung[0]!;
+        const cot = Array.from({ length: s.w }, (_, i) => i).filter((i) =>
+          [0, 1, 2, 3, 4].some((j) => s.alpha(i, m.neo[1] - j) > 0),
+        );
+        const c = CHAN_DO[m.v];
+        expect(c, `${bc.map} ${m.v}`).toBeDefined();
+        expect(c![0], m.v).toBeCloseTo((cot[0]! - m.neo[0]) / 16, 1);
+        expect(c![1], m.v).toBeCloseTo((cot.at(-1)! + 1 - m.neo[0]) / 16, 1);
+      }
+  });
+
+  it("chỉ chặn ô bị chân phủ từ nửa ô, lật ngang thì lật theo, bỏ ô nhà đã chặn", () => {
+    const nho = (d: BoCuc["do"], nha: BoCuc["nha"] = []) =>
+      chanDo({ ...LAC_HA, nha, cay: [], do: d });
+    expect(nho([["lo_ren", 45.2, 53.6]])).toEqual([[44, 53, 3, 1]]); // chân 43,57..46,95
+    expect(nho([["lo_ren", 45.2, 53.6, true]])).toEqual([[43, 53, 4, 1]]); // chân 43,45..46,83
+    expect(nho([["sap_vai", 33.6, 59]])).toEqual([[32, 58, 3, 1]]); // chân chạm mép dưới ô: vẫn hàng 58
+    expect(nho([["den_long", 33.6, 58.7]])).toEqual([]);
+    const nha = [{ ten: "x", v: "nha", o: [45, 53, 1, 1], chan: [[45, 53, 1, 1]] }] as const;
+    expect(nho([["lo_ren", 45.2, 53.6]], nha)).toEqual([
+      [44, 53, 1, 1],
+      [46, 53, 1, 1],
+    ]);
+  });
+
+  it("đồ vây kín một NPC thì bộ kiểm bố cục báo lỗi", () => {
+    const [x, y] = LAC_HA.npc.tho_ren!;
+    const vay = [-1.5, 0, 1.5].flatMap((a) =>
+      [-1, 0, 1, 2].filter((b) => a || b).map((b) => ["dinh_huong", x + a, y + b] as const),
+    );
+    expect(kiemBoCuc({ ...LAC_HA, do: [...LAC_HA.do, ...vay] }).join()).toContain("tho_ren");
   });
 });
 

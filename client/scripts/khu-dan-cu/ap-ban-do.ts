@@ -12,7 +12,7 @@ import { format, resolveConfig } from "prettier";
 import { formatTiledJson, getMap, T, TILE, type TiledMap } from "@tien-gioi/shared";
 import { KHU_DAN_CU_NPC } from "../../../shared/src/khu-dan-cu";
 import { adoptTiledMapFiles } from "../../../shared/src/map-files";
-import { BAC_NUOC, BO_CUC, nenMoi, type BoCuc } from "./bo-cuc";
+import { BAC_NUOC, BO_CUC, chanDo, nenMoi, type BoCuc } from "./bo-cuc";
 
 const SHARED = fileURLToPath(new URL("../../../shared/", import.meta.url));
 
@@ -29,13 +29,14 @@ export function nenGame(bc: BoCuc): Uint8Array {
   return o;
 }
 
-/** Vùng trấn, chỗ chặn (nhà, tường, gốc cây) theo ô; chỗ NPC theo px. */
+/** Vùng trấn, chỗ chặn (nhà, tường, gốc cây, đồ to) theo ô; chỗ NPC theo px. */
 export function khuCua(bc: BoCuc) {
   return {
     zone: bc.vung.map((o) => [...o]),
     walls: [
       ...bc.nha.flatMap((c) => c.chan ?? []).map((o) => [...o]),
       ...bc.cay.map(([, x, y]) => [x, y, 1, 1]),
+      ...chanDo(bc).map((o) => [...o]),
     ],
     npcs: Object.fromEntries(
       Object.entries(bc.npc).map(([id, [x, y]]) => [
