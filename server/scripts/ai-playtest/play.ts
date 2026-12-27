@@ -570,6 +570,14 @@ export function walkKeysToward(dx: number, dy: number, deadzone = 6): readonly K
   return keys;
 }
 
+/**
+ * Lệch bỏ qua khi ĐI ĐƯỜNG (px), nhỏ hơn mặc định 6 của `walkKeysToward`: ở góc nhà, còn lệch 5-6 px theo trục kia mà không bấm phím trục đó
+ * là đẩy mãi vào góc tường tới hết giờ (`quest-nhap-the` đỏ chập chờn trên CI, 27/12). Test `duong-di.test.ts` canh.
+ */
+export const LECH_BO_QUA = 2;
+/** Nhịp đổi phím (ms), cố ý không đều: nhịp đều cộng độ trễ phím thì bot có thể qua lại mãi quanh một góc nhà. */
+export const NHIP_DI = [80, 130, 100, 160] as const;
+
 /** Điểm dừng sát NPC (cách `offset` px về phía nam) để btn-talk hiện (trong NPC_RANGE 80px). */
 function npcStand(npc: NpcDef, offset = 20): { x: number; y: number } {
   return { x: npc.x, y: npc.y + offset };
@@ -588,6 +596,7 @@ async function walkToPoint(
   const nearPx = opts.nearPx ?? 26;
   const timeout = scaleTimeout(opts.timeout ?? 20000, CPU_THROTTLE); // như waitFor: giả CPU chậm thì nhân hạn
   const deadline = Date.now() + timeout;
+  let luot = 0;
   let held: readonly KeySpec[] = [];
   const releaseAll = async () => {
     for (const k of held) await tab.up(k);
@@ -605,12 +614,12 @@ async function walkToPoint(
         break;
       }
       const next = map ? diemKeTiep(map, pos, target) : target;
-      const want = walkKeysToward(next.x - pos.x, next.y - pos.y);
+      const want = walkKeysToward(next.x - pos.x, next.y - pos.y, LECH_BO_QUA);
       // chỉ bấm / nhả các phím THAY ĐỔI (giữ ổn định, tránh gõ lặp làm lệch hướng)
       for (const k of held) if (!want.some((w) => w.code === k.code)) await tab.up(k);
       for (const k of want) if (!held.some((x) => x.code === k.code)) await tab.down(k);
       held = want;
-      await sleep(80);
+      await sleep(NHIP_DI[luot++ % NHIP_DI.length]!);
     }
     await releaseAll();
     if (!arrived) throw new Error(`không đi tới được ${label} trong ${timeout}ms`);
