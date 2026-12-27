@@ -674,7 +674,7 @@ describe("phụ kiện 167-170", () => {
             expect(xaNg(truoc_), `${nhan}: ${ten} quay ra`).toBeGreaterThan(xaNg(sau_));
           else expect(tb(truoc_, 0), `${nhan}: ${ten} theo chiều đi`).toBeGreaterThan(tb(sau_, 0));
         };
-        // 167: vỏ màu phụ hai sắc chót nhọn vươn cao phía sau, mình màu chính thấp phía trước, hai mắt trắng trên cuống
+        // 167: vỏ tròn màu phụ hai sắc cuộn xoáy vươn cao phía sau, mình màu chính thấp phía trước, hai mắt trắng trên cuống
         const oc = ve(S, "167", g, d);
         const [voO, minhO, matO] = [cua(oc, "SUB"), cua(oc, "MAIN"), cua(oc, "WHITE")];
         expect(voO.length, `${nhan}: vỏ ốc`).toBeGreaterThanOrEqual(34);
@@ -684,14 +684,17 @@ describe("phụ kiện 167-170", () => {
             `${nhan}: vân vỏ ${k}`,
           ).toBeGreaterThanOrEqual(8);
         expect(
-          hang(
-            voO.filter((q) => q[1] === cao(voO)),
-            0,
-          ).length,
-          `${nhan}: chót vỏ`,
+          Math.abs(hang(voO, 0).length - hang(voO).length),
+          `${nhan}: vỏ tròn`,
         ).toBeLessThanOrEqual(2);
-        expect(minhO.length, `${nhan}: mình ốc`).toBeGreaterThanOrEqual(10);
-        expect(cao(minhO) - cao(voO), `${nhan}: vỏ cao hơn mình`).toBeGreaterThanOrEqual(5);
+        const xoay = cua(oc, "GRIP").filter((q) =>
+          [0, 1].every((i) =>
+            [-1, 1].every((h) => voO.some((v) => v[1 - i] === q[1 - i] && (v[i]! - q[i]!) * h > 0)),
+          ),
+        );
+        expect(xoay.length, `${nhan}: đường xoáy`).toBeGreaterThanOrEqual(11);
+        expect(minhO.length, `${nhan}: mình ốc`).toBeGreaterThanOrEqual(16);
+        expect(cao(minhO) - cao(voO), `${nhan}: vỏ cao hơn mình`).toBeGreaterThanOrEqual(3);
         expect(matO.length, `${nhan}: hai mắt`).toBe(2);
         expect(Math.abs(matO[0]![0] - matO[1]![0]), `${nhan}: mắt rời`).toBeGreaterThan(1);
         expect(cao(minhO), `${nhan}: mắt trên cuống`).toBeGreaterThan(cao(matO));
@@ -861,13 +864,18 @@ describe("ngoại hình vũ khí 172-175", () => {
     // 173: cán mảnh, đầu gậy ở chót chìa hẳn về một bên, mép ngoài trắng
     const ga = o0("173");
     const [dauG, canG, mepG] = [cua(ga, "MAIN"), cua(ga, "SUB"), cua(ga, "WHITE")];
-    expect(dauG.length, "đầu gậy").toBeGreaterThanOrEqual(15);
+    expect(dauG.length, "đầu gậy").toBeGreaterThanOrEqual(11);
     const caG = [...dauG, ...mepG];
     expect(Math.abs(max(caG, 1) + min(caG, 1) + 1), "chìa một bên").toBeGreaterThanOrEqual(5);
     expect(rong(canG), "cán gậy mảnh").toBeLessThanOrEqual(2);
     expect(canG.length, "cán gậy").toBeGreaterThanOrEqual(14);
     expect(min(mepG, 0), "mép trắng ngoài cùng").toBeGreaterThan(max(dauG, 0));
     expect(rong(mepG), "mép trắng dài").toBeGreaterThanOrEqual(7);
+    // vạch phải còn sắc trắng sau khi đi viền (M, N báo ở #3285: cỡ lớn từng mất)
+    expect(
+      mepG.filter((q) => q[2] === dai("WHITE")[0]).length,
+      "vạch trắng thấy được",
+    ).toBeGreaterThanOrEqual(5);
     // 174: sừng cong, loe dần ra miệng, hai đai màu phụ trên thân, lòng loa sẫm ở chót
     const tu = o0("174");
     const [sungT, daiT] = [cua(tu, "MAIN"), cua(tu, "SUB")];

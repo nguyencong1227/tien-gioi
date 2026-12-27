@@ -209,36 +209,36 @@ export const MA_MAT_LO_42 = Object.keys(MAT_LO_42).map(Number);
 
 /** Phụ kiện 167-170: `ve(c)` như `PHU_KIEN_4`. */
 export const PHU_KIEN_42 = {
-  // ốc mượn hồn: vỏ xoắn màu phụ, mình và càng màu chính, mắt cuống trắng
+  // ốc mượn hồn: vỏ tròn cuộn xoáy màu phụ, mình và càng màu chính, mắt cuống trắng
   167: {
     ten: "Tiểu ký cư",
     id: "acc_oc_muon_hon",
     ve: conBenChan(
       [
-        "..kk............",
-        ".kssk...........",
-        ".kSSskk.........",
-        "..kssSSkk..k..k.",
-        "..kSSsssSk.w..w.",
-        "...kssSSsskkk.k.",
-        "...kSSsssSSkmmkk",
-        "....kssSSsskmmmk",
-        ".....kkkkkkmmkmk",
-        "........kmkmk.kk",
-        "........kk.kk...",
+        "................",
+        "...kkkkk........",
+        "..ksssssk..k..k.",
+        ".ksskkkssk.w..w.",
+        ".kskssSksk.k..k.",
+        ".ksksksSskkmkkmk",
+        ".kskSkkSskmmmmmk",
+        ".kSskSSSskmmkmk.",
+        "..kSSSSSkkmmkkmk",
+        "...kkkkkkmkmkkmk",
+        "........kk.kk.k.",
       ],
       [
         "................",
-        "..kk............",
-        ".kssk...........",
-        ".kSSskk....k..k.",
-        "..kssSSkk..w..w.",
-        "..kSSsssSk.k..k.",
-        "...kssSSsskkmkk.",
-        "...kSSsssSkmmmmk",
-        "....kkkkkkkmmkmk",
-        ".........kmkmkmk",
-        ".........kk.kk.k",
+        "................",
+        "...kkkkk........",
+        "..ksssssk..k..k.",
+        ".ksskkkssk.w..w.",
+        ".kskssSksk.k..k.",
+        ".ksksksSskkmkkmk",
+        ".kskSkkSskmmmmmk",
+        ".kSskSSSskmmkmk.",
+        "..kSSSSSkkmkmkmk",
+        "...kkkkkkkk.kkk.",
       ],
     ),
   },
@@ -378,7 +378,8 @@ export const KIEM_LO_42 = {
       if (t < 0 || t > dai) return null;
       const g = dai - t;
       const w = s > 0 ? 6 - Math.max(0, g - 1.5) * 1.1 : 1.4;
-      if (g < 4.4 && Math.abs(s) < w) return g < 1.2 ? [WHITE, 0] : [MAIN, s > 3 ? 1 : 0];
+      if (g < 4.4 && Math.abs(s) < w)
+        return g < (dai > 13 ? 2.2 : 1.2) ? [WHITE, 0] : [MAIN, s > 3 ? 1 : 0];
       return Math.abs(s) < 1 ? [SUB, s < 0 ? 0 : 1] : null;
     },
   },
