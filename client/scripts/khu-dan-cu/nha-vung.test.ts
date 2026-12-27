@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { leuDa, nhaSan, nhaTuyet, nhaVan, O, raoCoc, thuyenQuan } from "./nha-vung.mjs";
 import { leuQuy, nhaAi, nhaKiem, tuongKiem } from "./nha-vung-2.mjs";
+import { congAi, leuLinh, soaiPhu } from "./nha-ai.mjs";
 import { nhaBang, nhaCao, nhaGau, nhaHo, nhaRan, nhaVuon } from "./nha-vung-3.mjs";
 
 interface Hinh {
@@ -19,6 +20,9 @@ const NHA: [string, Ve, readonly number[]][] = [
   ["nhà ván", (rong) => nhaVan({ rong }), [4, 5, 6]],
   ["doanh trại đá", (rong) => nhaAi({ rong }), [4, 5, 6]],
   ["vọng lâu đá", (rong) => nhaAi({ rong, tang: 2 }), [3, 4]],
+  ["lều lính cửa vén", (rong) => leuLinh({ rong }), [3, 4]],
+  ["lều lính cửa khép", (rong) => leuLinh({ rong, mo: false, mau: "xam", hat: 2 }), [3, 4]],
+  ["soái phủ", (rong) => soaiPhu({ rong }), [6, 7]],
   ["lều quỷ thị", (rong) => leuQuy({ rong }), [3, 4, 5]],
   ["nhà cáo", (rong) => nhaCao({ rong }), [4, 5, 6]],
   ["nhà rắn", (rong) => nhaRan({ rong }), [3, 4, 5]],
@@ -74,6 +78,28 @@ describe("nhà theo vùng (mục 114)", () => {
     },
   );
 
+  it.each([3, 5])(
+    "cổng ải lòng %i ô: chân đúng 1 ô mỗi bên, lòng trống cho người đi qua",
+    (rong) => {
+      const t = congAi({ rong }) as Hinh;
+      const cx = t.w / 2;
+      const lo = (rong * O) / 2;
+      for (let i = 14; i <= 40; i++) {
+        const y = t.h - i;
+        const [a, b] = mep(t, y);
+        expect(Math.abs(cx - a - (lo + O))).toBeLessThanOrEqual(3);
+        expect(Math.abs(b + 1 - cx - (lo + O))).toBeLessThanOrEqual(3);
+        const vuong: number[] = [];
+        for (let x = Math.ceil(cx - lo) + 3; x < cx + lo - 3; x++) if (t.dac(x, y)) vuong.push(x);
+        expect(vuong).toEqual([]);
+      }
+      let cat = 0;
+      for (let y = 0; y < t.h; y++) if (t.dac(0, y) || t.dac(t.w - 1, y)) cat++;
+      for (let x = 0; x < t.w; x++) if (t.dac(x, 0)) cat++;
+      expect(cat).toBe(0);
+    },
+  );
+
   it("cùng cỡ, mỗi vùng một dáng nhà khác nhau (không chỉ đổi màu)", () => {
     const dang = (t: Hinh) =>
       Array.from({ length: 40 }, (_, i) => mep(t, t.h - 1 - i).join()).join(";");
@@ -83,6 +109,7 @@ describe("nhà theo vùng (mục 114)", () => {
       leuDa({}),
       nhaVan({ rong: 4 }),
       nhaAi({ rong: 4 }),
+      leuLinh({ rong: 4 }),
       leuQuy({}),
       nhaKiem({ rong: 4 }),
       nhaCao({ rong: 4 }),

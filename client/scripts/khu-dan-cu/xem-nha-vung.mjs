@@ -8,6 +8,7 @@ import { SIZES } from "../avatar/rig.mjs";
 import { Surface } from "../avatar/surface.mjs";
 import { leuDa, nhaSan, nhaTuyet, nhaVan, raoCoc, thuyenQuan } from "./nha-vung.mjs";
 import { leuQuy, nhaAi, nhaKiem, tuongKiem } from "./nha-vung-2.mjs";
+import { congAi, leuLinh, soaiPhu } from "./nha-ai.mjs";
 import { nhaBang, nhaCao, nhaGau, nhaHo, nhaRan, nhaVuon } from "./nha-vung-3.mjs";
 
 const HANG = [
@@ -27,6 +28,16 @@ const HANG = [
   [0x9a9468, [leuDa({ rong: 4 }), leuDa({ rong: 5, hat: 3 }), nhaVan(), raoCoc(3)]],
   [0xb8b8a0, [nhaAi({ rong: 4 }), nhaAi({ rong: 5, hat: 3 }), nhaAi({ rong: 4, tang: 2 })]],
   [
+    0xb8b8a0,
+    [
+      leuLinh(),
+      leuLinh({ mau: "lam", hat: 2 }),
+      leuLinh({ rong: 4 }),
+      leuLinh({ rong: 4, mau: "xam", mo: false, hat: 3 }),
+    ],
+  ],
+  [0xb8b8a0, [soaiPhu(), congAi()]],
+  [
     0x4a4a60,
     [
       leuQuy({ rong: 3 }),
@@ -42,7 +53,7 @@ const HANG = [
   [0x9c9a70, [nhaGau({ rong: 4 }), nhaGau({ rong: 5, hat: 2 }), nhaHo({ rong: 5 })]],
   [0xb8d0dc, [nhaVuon({ rong: 4 }), nhaVuon({ rong: 5, hat: 2 }), nhaBang({ rong: 5 })]],
 ];
-const [W, H] = [720, 290];
+const [W, H] = [720, 330];
 const to = new Surface(W, H * HANG.length);
 HANG.forEach(([nen, ds], j) => {
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) to.set(x, j * H + y, nen);
