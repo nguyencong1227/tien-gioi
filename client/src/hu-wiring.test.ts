@@ -45,7 +45,8 @@ describe("canh nối mã: hình chiêu HU ở WorldScene.ts", () => {
     expect(iView).toBeGreaterThan(0);
     expect(iHu).toBeGreaterThan(iView);
     expect(iFx).toBeGreaterThan(iHu);
-    const call = fn.slice(iHu, iFx);
+    // chỉ trong lời gọi `hu.play` (lời gọi `auras.play` ngay sau cũng có `by,` `mine,`)
+    const call = fn.slice(iHu, fn.indexOf("});", iHu));
     for (const k of [
       "skill: def.id,",
       "shape: def.shape,",
@@ -107,7 +108,8 @@ describe("canh nối mã: hình chiêu HU ở WorldScene.ts", () => {
     const iFx = fn.indexOf("return this.playFxPoints(");
     expect(iHu).toBeGreaterThan(0);
     expect(iFx).toBeGreaterThan(iHu);
-    const call = fn.slice(iHu, iFx);
+    // chỉ trong lời gọi `hu.play` (lời gọi `auras.play` ngay sau cũng có `by,` `mine,`)
+    const call = fn.slice(iHu, fn.indexOf("});", iHu));
     for (const k of ["skill: def.id,", "pts,", "mine: m.by === this.sid,", "now: this.time.now"])
       expect(call, k).toContain(k);
   });
