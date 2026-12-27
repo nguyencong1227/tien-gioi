@@ -1424,11 +1424,11 @@
         },
         {
           "path": "map-lang_hoang/visual.json",
-          "bytes": 125516,
-          "sha256": "253b433a66e108c33031085e2f51f9cf6a02159127393a3ad1d6de98ca7891bd"
+          "bytes": 125446,
+          "sha256": "a8f6d89f432e66aca1afe1d818150c7a6c0cb17347fc47774c8945d7a4c17a0c"
         }
       ],
-      "bytes": 203135
+      "bytes": 203065
     },
     {
       "id": "map:liet_ho_hoang",

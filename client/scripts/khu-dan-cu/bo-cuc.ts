@@ -349,8 +349,7 @@ export const LANG_HOANG: BoCuc = {
   kieu: "lang_hoang",
   vung: [
     [44, 72, 37, 22],
-    [48, 94, 33, 4],
-    [57, 98, 24, 6],
+    [48, 94, 33, 10],
     [61, 104, 7, 3], // sân trước cổng nam, nối ra cổng dịch chuyển
   ],
   nen: [
@@ -363,8 +362,7 @@ export const LANG_HOANG: BoCuc = {
     [T.Grass, [53, 89, 14, 5]],
     [T.Grass, [67, 92, 6, 2]],
     [T.Grass, [70, 89, 3, 3]],
-    [T.Grass, [48, 94, 33, 4]],
-    [T.Grass, [57, 98, 24, 6]],
+    [T.Grass, [48, 94, 33, 10]], // gồm bãi đá góc tây nam (mục 117); hai cột đá treo ở đó đã dời ra đồng
     [T.Grass, [60, 104, 9, 3]],
     [T.Rock, [67, 85, 1, 2]], // chân tượng sói: vẫn phải chặn
     // đường nối ra ngoài: bắc, tây, đông
@@ -409,14 +407,14 @@ export const LANG_HOANG: BoCuc = {
     ]),
     tuong(44, 72, 17),
     tuong(68, 72, 13),
-    tuong(57, 103, 4),
+    tuong(48, 103, 13),
     tuong(68, 103, 13),
     tuong(44, 93, 4),
     tuongDoc(44, 73, 20),
     tuongDoc(80, 73, 21),
     tuongDoc(80, 97, 6),
-    tuongDoc(57, 102, 1),
     tuongDoc(48, 93, 2),
+    tuongDoc(48, 98, 5),
     trai("Vọng lâu tây", 45, 76, 3, { chuong: true, hat: 2 }, "vong_lau_ai"),
     trai("Vọng lâu đông", 77, 76, 3, { chuong: false, hat: 5 }, "vong_lau_ai"),
     // trại lính phía bắc
@@ -431,6 +429,7 @@ export const LANG_HOANG: BoCuc = {
     // quanh sân ải
     trai("Quán trọ Gió Bấc", 52, 94, 5, { hat: 4 }),
     trai("Soái phủ", 72, 93, 7, {}, "phu"),
+    trai("Lều lính", 51, 101, 4, { hat: 5, mau: "lam" }, "leu"),
     trai("Lò rèn", 74, 100, 5, { hat: 9 }),
   ],
   do: [
@@ -455,11 +454,12 @@ export const LANG_HOANG: BoCuc = {
     ["*", 66, 82],
     ["*", 79, 88],
     ["*", 58, 91],
+    ["*", 50, 100],
   ],
   npc: {
     quan_uy_tuyet_dao: [75.5, 94.2],
     do_thap_tam_nuong: [54.5, 94.8],
-    lai_buon_tuyet_dao: [59.8, 100.4],
+    lai_buon_tuyet_dao: [59.3, 100.4],
     tho_ren_tuyet_dao: [74.6, 100.6],
     doan_moc_thu: [69.4, 96.3],
     lac_thanh_son: [69.6, 99.4],

@@ -14,7 +14,18 @@ export const KHU_DAN_CU_MAPS: readonly string[] = [
   "hac_phong",
 ];
 /** Bản đồ người dùng ĐÃ DUYỆT: vẽ cho mọi người chơi. Chỉ thêm cùng lúc với va chạm và ô nền mới của nó. */
-export const KHU_DAN_CU_APPROVED: readonly string[] = ["lac_ha", "uy_van"];
+export const KHU_DAN_CU_APPROVED: readonly string[] = [
+  "lac_ha",
+  "uy_van",
+  "lang_hoang",
+  "trieu_khu",
+  "u_hon_dien",
+  "kiem_trach",
+  "thien_mon_ha",
+  "han_van",
+  "am_suong",
+  "hac_phong",
+];
 
 /** Có vẽ khu dân cư không: `?khudancu=1` xem trước, `?khudancu=0` tắt. KHÔNG xét bậc đồ hoạ: nhà chặn đường nên bậc Thấp cũng phải thấy. */
 export function khuDanCuWanted(search: string, mapId: string): boolean {

@@ -130,10 +130,8 @@ describe("cổng", () => {
   it("khu hiện thì tờ đồ trấn cũ của đúng bản đồ đó nhường chỗ, kỳ cảnh khác giữ nguyên", () => {
     const mat = (q: string) => KY_CANH_MAPS.filter((id) => !kyCanhWanted(q, id, "high"));
     expect(mat("?kycanh=1&khudancu=0")).toEqual([]);
-    // hai nơi này đã duyệt (mục 115): mặc định là khu dân cư
-    expect(mat("?kycanh=1")).toEqual(["lac_ha", "uy_van-tran"]);
-    // Tuyết Đao Quan, Triều Khư, U Hồn Điện, Kiếm Trạch, Thiên Môn Hạ, Hàn Vân, Âm Sương, Hắc Phong chờ duyệt: xem trước mới đổi; tượng sói (tờ `lang_hoang`) vẫn vẽ
-    expect(mat("?kycanh=1&khudancu=1")).toEqual([
+    // mười nơi đã duyệt (mục 115, 117): mặc định là khu dân cư; kỳ cảnh ngoài trấn (vd tượng sói ở tờ `lang_hoang`) vẫn vẽ
+    expect(mat("?kycanh=1")).toEqual([
       "am_suong",
       "hac_phong",
       "han_van",

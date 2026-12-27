@@ -23,9 +23,9 @@ export const VAT_DAT: readonly Vat[] = [
   { v: "soi", x: 70, y: 88.9, cap: 1 },
   // trên hồ, hai bên trăng
   ...cot("cot_nho", 88.6, 90.7, 0.4),
-  // khối đá tây trấn, sát đường ngang
-  ...cot("cot_nho", 50.4, 101.9, 0.2),
-  ...cot("cot_nho", 53.6, 101.9, 0.7, true),
+  // hai khối đá giữa đồng, tây và đông đường bắc (dời khỏi góc tây nam ải, mục 117)
+  ...cot("cot_nho", 43.5, 57.4, 0.2),
+  ...cot("cot_nho", 95.4, 57.4, 0.7, true),
   // hai khối đá đông đường bắc
   ...cot("cot_nho", 76.7, 46.9, 0.3),
   ...cot("cot_lon", 85.4, 44, 0.8, true),

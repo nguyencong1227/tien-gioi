@@ -29,7 +29,7 @@ export const KHU_DAN_CU_NPC: Readonly<
   lang_hoang: {
     quan_uy_tuyet_dao: { x: 2416, y: 3014 },
     do_thap_tam_nuong: { x: 1744, y: 3034 },
-    lai_buon_tuyet_dao: { x: 1914, y: 3213 },
+    lai_buon_tuyet_dao: { x: 1898, y: 3213 },
     tho_ren_tuyet_dao: { x: 2387, y: 3219 },
     doan_moc_thu: { x: 2221, y: 3082 },
     lac_thanh_son: { x: 2227, y: 3181 },

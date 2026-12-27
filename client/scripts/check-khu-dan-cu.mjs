@@ -59,7 +59,9 @@ async function main() {
   if (!fs.existsSync(path.join(DIST, "index.html")))
     throw new Error("Chưa có client/dist: chạy `npm run build -w client` trước.");
   const shots = arg("--shots");
-  const maps = arg("--map") ? [arg("--map")] : ["lac_ha", "uy_van"];
+  const maps = arg("--map")
+    ? [arg("--map")]
+    : ["lac_ha", "uy_van", "lang_hoang", "han_van", "trieu_khu"];
   const xin = [];
   let chan = false; // máy chủ giả làm hỏng tệp khu dân cư
   const server = http.createServer((req, res) => {
