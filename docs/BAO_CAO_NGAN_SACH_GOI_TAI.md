@@ -213,3 +213,7 @@ Dữ liệu `shared/` đi vào gói khởi động nên mỗi bản đồ / bả
 | `GetTilesWithinShape` chỉ nạp bốn hình / bốn phép giao thay vì cả `src/geom` | **564,13** |
 
 Canh: `client/build/phaser-slim.test.ts` đỏ khi `client/src` dùng `input.keyboard` / `input.gamepad`, hoặc khi Phaser đổi cách viết `require` (build cũng dừng). Cần bàn phím / tay cầm của Phaser thì thêm lại vào `phaser-entry.js`.
+
+## 11. 28/12/2026 (M, #3176): lớp ô bản đồ gọn hơn, dữ liệu bản đồ 47,68 -> 42,5 KiB
+
+Áp luật chặn đồ to cho năm trạm làm chunk `map-files` lên 48,14 / 48 KiB. Không nâng trần: `client/build/compact-map-tiles.ts` ghi lớp ô thành chuỗi chữ số (`"666111"`) thay cho mảng `[6,6,6,1,1,1]`, lúc chạy giải ra đúng mảng cũ. Chỉ `vite build`; tệp trong `shared/maps`, máy chủ, dev và test không đổi. Ô có số từ 10 trở lên thì lớp đó giữ nguyên mảng.

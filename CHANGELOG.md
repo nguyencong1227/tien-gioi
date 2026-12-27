@@ -6,6 +6,7 @@
 
 ### Người chơi
 
+- **Nối lại không còn kẹt khi mạng đổi (A, #3161):** yêu cầu nối lại rơi vào kết nối đã chết nay bị bỏ sau 8 giây, trước đây sáu yêu cầu như vậy làm việc nối lại đứng tới hết thời gian giữ chỗ.
 - **Chiêu trùm có vật đứng không còn nằm ngang (I, #3337):** đội tượng binh của Ngũ Tổ Tàn Trận, hàng vây của Giao Hoàng và rừng tre của Bạch Sát Hổ Vương giữ dáng đứng khi trùm đánh lên hoặc xuống; đánh chéo thì nghiêng nhẹ hơn trước.
 - **Hiệu ứng vật đứng không còn nằm ngang (N, dữ liệu của I, #3332):** mười ba chiêu vẽ một vật có trên có dưới (nến, chuông, sóng, núi, rắn...) giữ hình đứng thẳng khi đánh lên, xuống hoặc chéo; đánh sang trái thì lật ngang.
 - **Trạng thái có lợi hiện trên người, dấu hệ có hình riêng (N, #2944, QUYET_DINH_M3 mục 116):** hộ thể, tăng tốc, hồi phục, hộ đạo, cường lực, vận khí, phù tốc chiêu và phù chín hệ có hình động quanh nhân vật của mình; dấu hệ trên đầu quái là đĩa màu có hình của hệ. Ô chữ ở góc màn hình giữ nguyên; bậc Thấp như cũ.
@@ -18,6 +19,9 @@
 - **Lạc Hà Trấn và Uy Vân Kinh thành khu dân cư thật (J, M, N, A; #3175, QUYET_DINH_M3 mục 114, 115):** bỏ sân tròn. Lạc Hà là trấn ven suối có cầu, phố chợ, quảng trường với đài thử linh căn, dược đường và vườn thuốc; Uy Vân là hoàng thành tường đỏ, đại lộ dẫn lên Trấn thủ điện, lầu đấu giá ba tầng. Nhà và tường chặn đường, che người thì mờ đi; NPC đứng đúng chỗ làm việc của mình. Ai thoát game ở chỗ nay là nhà hay tường thì được dời ra chỗ trống gần nhất. Giao thức 8 -> 9 (`MIN_PROTOCOL_VERSION` giữ nguyên): cập nhật máy chủ và client cùng lúc.
 - **Vùng ẩn Hàn Mai Lư có hình riêng (J, #2655, #2663; người dùng duyệt 27/12, QUYET_DINH_M3 mục 117):** lư tranh giữa rừng mai cổ và tùng phủ tuyết, thạch thất sàn băng có trận đồ và đài truyền thừa; năm khe đá ở Hàn Vân Lĩnh trông giống hệt nhau. Chân vách băng có tuyết và băng vụn dồn lại. Chết trong vùng ẩn là mất kiếp (mục 98). Vùng chỉ mở khi máy chủ có `HIDDEN_ZONE_SECRET`.
 - **Tám trấn nữa thành khu dân cư (J, M, A; #3175, QUYET_DINH_M3 mục 117):** Tuyết Đao Quan, Triều Khư, Vọng Quan (U Hồn Điện), Tiểu Phong Quan (Kiếm Trạch), Thiên Môn Hạ, Hàn Vân, Âm Sương và Hắc Phong bỏ sân tròn, mỗi nơi có tường rào, nhà cửa và chỗ làm việc riêng của NPC. Nhà và tường chặn đường như ở Lạc Hà. Giao thức vẫn là 9 (bản 9 chưa phát hành).
+- **Tên NPC trong trấn luôn đọc được (J, #3363):** tên, chức danh và dấu nhiệm vụ không còn bị mái cổng, quầy hàng, bia đá đứng trước che mất chữ. Dây đèn, dây cờ, giàn phơi, giá binh khí có bóng ở từng chân thay vì một vệt bóng trơ giữa khoảng trống.
+- **Không còn đi xuyên đồ to trong trấn (J, #3363):** lò rèn, lò đan, sạp hàng, bàn, bia, trống, chuông, hoả đàn, giá binh khí... ở mười trấn nay chặn đường; cột đèn, cờ và dây treo vẫn đi qua được. Ai đang lưu vị trí trên chỗ mới chặn thì được dời ra ô trống gần đó. Vũng nước một ô khó thấy ở Hàn Vân thành nền thường.
+- **Lối ra vào năm trấn liền mạch hơn (J, #3366):** cổng bắc U Hồn Điện không còn cây chắn nửa lối đi; đường đất ở cổng Lang Hoang, Lạc Hà nối khớp với cổng; bỏ mảng đất thừa cạnh cổng Uy Vân và cây che cổng dịch chuyển Triều Khư.
 - **Đảo bay Thiên Môn Hạ ở bậc đồ hoạ Thấp nhìn gọn hơn (J, #2964):** chỉ còn một hàng đá quanh sân đứng được, phía sau là nền tuyết, không còn cả mảng đá giống hệt nhau xếp lưới trên hồ.
 - **Qua cổng không còn báo "Mất kết nối, đang nối lại..." (N):** đổi bản đồ chỉ hiện màn chuyển cảnh; dòng báo đỏ chỉ dành cho lúc rớt mạng thật.
 

@@ -1,5 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { runReconnect, type ReconnectOptions } from "./reconnect";
+import {
+  limitReconnectPost,
+  RECONNECT_POST_TIMEOUT_MS,
+  runReconnect,
+  type ReconnectOptions,
+} from "./reconnect";
 
 /** Một lần thử mà ta tự quyết lúc nào xong (hoặc không bao giờ xong: socket keep-alive chết nuốt yêu cầu). */
 function deferred<T>() {
@@ -233,5 +238,25 @@ describe("runReconnect: lần thử THUA lỗi dứt khoát không được phá
     expect(done).toBe(false);
     first.reject(new Error("token expired")); // lần 1 cũng dứt khoát: hết lần thử đang chạy
     await expect(r).resolves.toBeNull();
+  });
+});
+
+describe("limitReconnectPost (#3161)", () => {
+  it("chỉ yêu cầu nối lại có hạn chờ, yêu cầu vào phòng giữ nguyên", async () => {
+    const calls: Array<[string, unknown]> = [];
+    const http = {
+      seen: calls,
+      post(path: string, options?: unknown) {
+        this.seen.push([path, options]);
+        return Promise.resolve(null);
+      },
+    };
+    const client = limitReconnectPost({ http });
+    await client.http.post("matchmake/reconnect/abc", { body: "x" });
+    await client.http.post("matchmake/joinOrCreate/world", { body: "y" });
+    expect(calls).toEqual([
+      ["matchmake/reconnect/abc", { body: "x", timeout: RECONNECT_POST_TIMEOUT_MS }],
+      ["matchmake/joinOrCreate/world", { body: "y" }],
+    ]);
   });
 });

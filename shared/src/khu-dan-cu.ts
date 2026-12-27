@@ -9,7 +9,7 @@ export const KHU_DAN_CU_NPC: Readonly<
     an_gia_van_mong: { x: 1744, y: 1203 },
     thu_mon: { x: 1101, y: 1539 },
     vo_nhai: { x: 1482, y: 1053 },
-    lao_dan: { x: 1376, y: 1427 },
+    lao_dan: { x: 1389, y: 1427 },
     lao_phu: { x: 1664, y: 1421 },
     cao_thi: { x: 1632, y: 1491 },
     duoc_su: { x: 1984, y: 1389 },
@@ -21,7 +21,7 @@ export const KHU_DAN_CU_NPC: Readonly<
   uy_van: {
     do_uy_uy_van: { x: 1933, y: 3411 },
     dam_ba: { x: 1696, y: 3264 },
-    co_tan: { x: 1875, y: 3053 },
+    co_tan: { x: 1850, y: 3053 },
     dao_co_do_tin: { x: 1744, y: 2720 },
     phong_chu: { x: 2432, y: 3264 },
     tho_ren_uy_van: { x: 1536, y: 3040 },
@@ -47,7 +47,7 @@ export const KHU_DAN_CU_NPC: Readonly<
   u_hon_dien: {
     quan_uy_vong_quan: { x: 2096, y: 2938 },
     tho_ren_vong_quan: { x: 2285, y: 3024 },
-    thu_bia_hat: { x: 2022, y: 3078 },
+    thu_bia_hat: { x: 2032, y: 3078 },
     lai_buon_vong_quan: { x: 2451, y: 3098 },
     bang_that: { x: 1696, y: 3104 },
     tho_mo_ho_tam_chi: { x: 1747, y: 3155 },
@@ -65,7 +65,7 @@ export const KHU_DAN_CU_NPC: Readonly<
     phong_chu_tam_thien: { x: 1744, y: 2963 },
     ninh_tam_sinh: { x: 1920, y: 3040 },
     lao_do_ben_cuoi: { x: 2240, y: 2976 },
-    tho_ren_ben_cuoi: { x: 1754, y: 3232 },
+    tho_ren_ben_cuoi: { x: 1766, y: 3232 },
     nguoi_dem_nam: { x: 2218, y: 3187 },
   },
   han_van: {

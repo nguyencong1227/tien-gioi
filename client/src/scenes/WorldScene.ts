@@ -682,6 +682,8 @@ interface LootEntity {
 interface NpcEntity {
   id: string;
   root: Phaser.GameObjects.Container;
+  /** Tên, chức danh và dấu nhiệm vụ: tách khỏi thân để nổi lên trên mái cổng, quầy hàng đứng trước (#3363). */
+  nhan: Phaser.GameObjects.Container;
   sprite: Phaser.GameObjects.Sprite;
   nameLabel: Phaser.GameObjects.Text;
   titleLabel: Phaser.GameObjects.Text;
@@ -2546,6 +2548,7 @@ export class WorldScene extends Phaser.Scene {
       [...standing.map(occluderOfImage), ...nha.map((c) => c.o)],
       this.map.worldW,
     );
+    this.xepNhanNpc();
     this.occ?.fader.reset(); // hình còn sống mà đang mờ dở thì trả về rõ, kẻo bộ mới không biết mà mờ mãi
     this.occ = undefined;
     const minTiles = occluderMinTiles(typeof window === "undefined" ? "" : window.location.search);
@@ -2856,6 +2859,7 @@ export class WorldScene extends Phaser.Scene {
   private spawnNpcs() {
     for (const [, ne] of this.npcs) {
       ne.root.destroy();
+      ne.nhan.destroy();
     }
     this.npcs.clear();
     this.closestNpcId = null;
@@ -2908,7 +2912,10 @@ export class WorldScene extends Phaser.Scene {
         .setOrigin(0.5)
         .setVisible(false);
 
-      root.add([sprite, nameLabel, titleLabel, markerAura, markerText]);
+      root.add(sprite);
+      const nhan = this.add
+        .container(npc.x, npc.y, [nameLabel, titleLabel, markerAura, markerText])
+        .setDepth(npc.y);
 
       if (!isReducedMotion()) {
         this.tweens.add({
@@ -2924,6 +2931,7 @@ export class WorldScene extends Phaser.Scene {
       this.npcs.set(npc.id, {
         id: npc.id,
         root,
+        nhan,
         sprite,
         nameLabel,
         titleLabel,
@@ -2933,6 +2941,7 @@ export class WorldScene extends Phaser.Scene {
         y: npc.y,
       });
     }
+    this.xepNhanNpc();
     // NPC nhiều khung (#3114): chỉ NPC đang dùng hình đứng `npc-<id>` của atlas chính (thân riêng / chấm màu thì giữ nguyên)
     this.npcDt.bind(
       mapNpcs.flatMap((n) => {
@@ -2942,6 +2951,15 @@ export class WorldScene extends Phaser.Scene {
           : [];
       }),
     );
+  }
+
+  /** Đưa nhãn NPC lên trên cảnh đứng trước nó. Cảnh tải sau NPC nên gọi lại mỗi lần dựng lại danh sách vật che. */
+  private xepNhanNpc() {
+    for (const ne of this.npcs.values())
+      ne.nhan.setDepth(
+        this.lootDepth?.nhan(ne.x, ne.y, Math.max(ne.nameLabel.width, ne.titleLabel.width) / 2) ??
+          ne.y,
+      );
   }
 
   private createNavArrow() {
@@ -4908,7 +4926,7 @@ export class WorldScene extends Phaser.Scene {
     if (!key) return false;
     if (!ne.mark) {
       ne.mark = this.add.sprite(0, QUEST_MARK_Y, key);
-      ne.root.add(ne.mark);
+      ne.nhan.add(ne.mark);
       wearMark(ne.mark, art, key, isReducedMotion());
     } else if (ne.mark.texture.key !== key) wearMark(ne.mark, art, key, isReducedMotion());
     ne.mark.setVisible(true);
