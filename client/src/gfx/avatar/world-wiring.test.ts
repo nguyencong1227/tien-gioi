@@ -110,7 +110,7 @@ describe("tư thế niệm chiêu + nhuộm vệt theo hệ (#2365 PR 4)", () =>
       "if (this.avatar && e?.avatarShown && e.root.visible && !getQuality().reducedMotion)",
     );
     expect(scene).toMatch(
-      /if \(f\.state !== "dot_pha"\) this\.dropBreakAnim\(e\);[^\n]*\n\s*else \{\s*markBreakShown\(e\.breakAnim, this\.time\.now\);\s*if \(breakFxDue\(e\.breakAnim, this\.time\.now\)\)/,
+      /if \(f\.state !== "dot_pha"\)\s*this\.dropBreakAnim\(e\);[^\n]*\n\s*else \{\s*markBreakShown\(e\.breakAnim, this\.time\.now\);\s*if \(breakFxDue\(e\.breakAnim, this\.time\.now\)\)/,
     );
     expect(scene).toMatch(/if \(breaking\) breaking\.fx = show;\s*else show\(\);/);
     expect(scene).toMatch(/e\.breakAnim = undefined;\s*fx\?\.\(\);/);
