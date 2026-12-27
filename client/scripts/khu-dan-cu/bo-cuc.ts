@@ -105,6 +105,7 @@ export const LAC_HA: BoCuc = {
     [T.Dirt, [54, 40, 3, 6]],
     [T.Dirt, [28, 50, 1, 4]],
     [T.Dirt, [50, 55, 2, 3]],
+    [T.Dirt, [46, 60, 4, 2]], // ngoài cổng nam: đường lát nối liền vào lộ nam lệch đông (#3366)
   ],
   duong: [
     [46, 31, 4, 29],
@@ -221,7 +222,8 @@ export const UY_VAN: BoCuc = {
     [T.Water, [75, 79, 8, 7]],
     [T.Water, [76, 79, 6, 8]],
     // đường nối ra ngoài
-    [T.Dirt, [66, 72, 7, 3]],
+    [T.Dirt, [69, 72, 4, 3]],
+    [T.Grass, [66, 72, 3, 3]], // đất thừa bên trái cổng bắc (#3366)
     [T.Stone, [70, 74, 4, 4]],
     [T.Stone, [70, 77, 4, 11]],
     [T.Stone, [42, 94, 45, 4]],
@@ -369,6 +371,7 @@ export const LANG_HOANG: BoCuc = {
     [T.Grass, [56, 68, 6, 4]], // dọn cây sát tường bắc: quái thân to đi được từ góc tây bắc ra lộ bắc
     [T.Grass, [87, 78, 6, 3]], // ngoài tường đông, giữa hai hồ: mở lối ra phía bắc
     [T.Dirt, [62, 69, 8, 3]],
+    [T.Grass, [67, 70, 3, 2]], // lộ bắc rẽ vào sau cổng, không đâm vào tường (#3366)
     [T.Dirt, [38, 97, 10, 3]],
     [T.Dirt, [44, 95, 4, 5]],
     [T.Dirt, [81, 94, 5, 3]],
@@ -514,6 +517,7 @@ export const TRIEU_KHU: BoCuc = {
     [T.Dirt, [67, 90, 10, 1]],
     [T.Dirt, [70, 100, 7, 2]],
     [T.Grass, [67, 104, 12, 3]], // dọn cây và san hô che rào nam
+    [T.Grass, [64, 107, 2, 2]], // cây che cổng dịch chuyển nam (#3366)
   ],
   duong: [
     [62, 86, 5, 7],
@@ -601,6 +605,9 @@ export const U_HON_DIEN: BoCuc = {
     [T.Grass, [60, 104, 7, 3]],
     // đường nối ra ngoài
     [T.Dirt, [63, 88, 4, 1]],
+    // cây đứng trong lòng cổng bắc và ngay sau cổng (#3366)
+    [T.Grass, [65, 85, 3, 3]],
+    [T.Grass, [67, 88, 1, 1]],
     [T.Dirt, [46, 96, 4, 4]],
     [T.Dirt, [81, 96, 4, 3]],
     // đường bắc nam, phố ngang, sân bia
