@@ -77,9 +77,9 @@ export const OUTFITS_TP40 = {
         "..wwwwwwwWW..",
         ".wwkwwwwwkWW.",
         ".wwkwwwwwkWW.",
-        ".wsswwkwwssW.",
-        "..wwwkwkwWW..",
-        "...wwwwwWW...",
+        ".wsswwswwssW.",
+        "..wwkwwwkWW..",
+        "...wwkkkWW...",
         "....gg.gG....",
         "....ggkgG....",
         "....gg.gG....",
@@ -139,8 +139,8 @@ export const MU_TP40 = {
           lech: (t) => i * R * (0.5 + 0.72 * t * t),
           sac: (u, t) => (t > 0.7 || u * i < -0.3 ? 2 : 1),
         });
-        khoi(-1.5, -1.12, () => R * 0.4, GOLD, 56 + i, 7, {
-          lech: () => i * R * 1.18,
+        khoi(-1.5, -1.12, () => R * 0.26, GOLD, 56 + i, 7, {
+          lech: () => i * R * 1.14,
           sac: (u) => (u > 0.2 ? 1 : 0),
         });
       }
@@ -261,8 +261,8 @@ export const CHOANG_TP40 = {
         ".wwkwkwwwwkwkwW.",
         ".wwkkwwwwwwkkwW.",
         ".wsswwwkkwwwssW.",
-        "..wwwwkwwkwwwW..",
-        "..WwwwwwwwwwWW..",
+        "..wwwkwwwwkwwW..",
+        "..WwwwkkkkwwWW..",
         "....WWWWWWWW....",
         "...ggg.gg.ggg...",
         "...ggg....ggg...",

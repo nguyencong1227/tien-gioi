@@ -297,15 +297,15 @@ describe("y phục 175-178", () => {
           [-3, 3],
           [-3, 3],
         ]);
-        expect(trong(hongT, yH + 7, w5), `${nhan}: má thỏ`).toEqual(tm([-4, -3, 3, 4]));
+        expect(trong(hongT, yH + 7, w5), `${nhan}: má và mũi thỏ`).toEqual(tm([-4, -3, 0, 3, 4]));
         expect(
-          [7, 8].map((i) => trong(samT, yH + i, w5)),
-          `${nhan}: mũi miệng`,
-        ).toEqual([[0], [-1, 1]]);
+          [7, 8, 9].map((i) => trong(samT, yH + i, w5)),
+          `${nhan}: miệng cười`,
+        ).toEqual([[], [-2, 2], [-1, 0, 1]]);
         expect(trong(samT, yH + 11, w5), `${nhan}: nút nơ`).toEqual([0]);
         expect(cao(noT), `${nhan}: nơ dưới cằm`).toBe(yH + 10);
         expect(noT.length, `${nhan}: nơ thỏ`).toBeGreaterThanOrEqual(12);
-        expect(longT.length, `${nhan}: lông thỏ`).toBeGreaterThanOrEqual(hep ? 53 : 61);
+        expect(longT.length, `${nhan}: lông thỏ`).toBeGreaterThanOrEqual(hep ? 50 : 58);
         // 178: đầu vịt ở bên trái có mắt sẫm, mỏ màu phụ chìa ra, cánh trắng trên mình vàng, sóng trắng bên dưới
         const [vit, moV, matV, nuocV] = ["GOLD", "SUB", "GRIP", "WHITE"].map((r) => vt(178, r)) as [
           Diem[],
@@ -426,14 +426,15 @@ describe("mũ 124-126", () => {
       expect((tb(tren(nuaB), 0) - tb(tren(nuaA), 0)) * s_, `${d}: hai nửa hai màu`).toBeGreaterThan(
         S.headR * 0.9,
       );
-      expect(tren(nuaA).length, `${d}: nửa chính`).toBeGreaterThanOrEqual(d === "right" ? 36 : 32);
-      expect(tren(nuaB).length, `${d}: nửa phụ`).toBeGreaterThanOrEqual(d === "right" ? 31 : 32);
+      expect(tren(nuaA).length, `${d}: nửa chính`).toBeGreaterThanOrEqual(d === "right" ? 39 : 33);
+      expect(tren(nuaB).length, `${d}: nửa phụ`).toBeGreaterThanOrEqual(d === "right" ? 34 : 33);
       const gM = (tb(tren(nuaA), 0) + tb(tren(nuaB), 0)) / 2;
       for (const h of [-1, 1]) {
         const c_ = chuong.filter((q) => (q[0] + 0.5 - gM) * h > 0);
         expect(long(c_, "GOLD").length, `${d}: chuông ${h}`).toBeGreaterThanOrEqual(
-          d === "right" ? 9 : 7,
+          d === "right" ? 5 : 6,
         );
+        expect(rong(long(c_, "GOLD")), `${d}: chuông gọn ${h}`).toBeLessThanOrEqual(4);
         expect((tb(c_, 0) - gM) * h, `${d}: chuông ở chót ${h}`).toBeGreaterThan(S.headR);
       }
       expect(cao(chuong) - cao(tren(nuaA)), `${d}: tai rủ xuống`).toBeGreaterThanOrEqual(3);
@@ -724,11 +725,12 @@ describe("áo choàng 81-82", () => {
         `${g} con ngươi`,
       ).toEqual([-3.5, 3.5]);
       expect(
-        [9, 10].map((i) => Xg(samG, i)),
-        `${g} mũi miệng`,
+        [9, 10, 11].map((i) => Xg(samG, i)),
+        `${g} mũi, miệng cười`,
       ).toEqual([
         [-0.5, 0.5],
-        [-1.5, 1.5],
+        [-2.5, 2.5],
+        [-1.5, -0.5, 0.5, 1.5],
       ]);
       expect(Xg(maG, 9), `${g} má`).toEqual([-5.5, -4.5, 4.5, 5.5]);
       expect(cao(noG), `${g} nơ dưới cằm`).toBe(yG + 13);
@@ -736,7 +738,7 @@ describe("áo choàng 81-82", () => {
         [13, 14].map((i) => Xg(noG, i).length),
         `${g} nơ`,
       ).toEqual([8, 6]);
-      expect(longG.length, `${g} mặt gấu trúc`).toBeGreaterThanOrEqual(106);
+      expect(longG.length, `${g} mặt gấu trúc`).toBeGreaterThanOrEqual(102);
     }
   });
 });
