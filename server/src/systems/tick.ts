@@ -22,7 +22,7 @@ import { tickArena } from "./arena";
 import { tickWorldBoss } from "./world-boss";
 import { tickHiddenZones } from "./hidden-zone";
 import { sendLifeIfChanged } from "./tho-nguyen-msg";
-import { thoMinutesPerYear } from "@tien-gioi/shared";
+import { ageFromMy, greyLevelOf, thoMinutesPerYear } from "@tien-gioi/shared";
 
 export function tickWorld(w: World, dtMs: number) {
   const dt = dtMs / 1000;
@@ -46,6 +46,12 @@ export function tickWorld(w: World, dtMs: number) {
       }
     }
     sendLifeIfChanged(w, sid, p, c); // thọ nguyên: gửi tuổi / thọ / tóc cho CHỦ khi đổi (cờ off thì thoát ngay, không tốn gì)
+    // Thọ nguyên: mức tóc bạc CÔNG KHAI (Player.grey uint8 0..3) — người khác nhận qua state chung. Ghi CHỈ khi ĐỔI (hiếm: tuổi trôi qua
+    // ngưỡng 60/75/90% thọ, hoặc lên cảnh giới làm tỉ số giảm → tóc đen lại). Cờ off → luôn 0. Không phụ thuộc inSafe: lên cảnh giới trong trấn cũng cập nhật.
+    if (w.thoNguyen !== "off") {
+      const stage = greyLevelOf(ageFromMy(c.life.ageMy ?? 0), p.realm);
+      if (p.grey !== stage) p.grey = stage;
+    }
     w.inputStats.dropped += applyInputs(w.map, p, c, dtMs); // ngân sách bước theo thời gian thật (`dtMs` đồng hồ phòng), không +1 mỗi tick; input cũ vượt backlog bị bỏ (mục 41)
     if (w.ambush !== null) trackAmbushWalk(w, sid, p, c); // chặn đường (mục 52): cộng quãng đi THẬT sau khi áp input; tính năng tắt thì không tốn gì
     if (c.inputs.length >= INPUT_BACKLOG_WARN) w.inputStats.backlogTicks++;

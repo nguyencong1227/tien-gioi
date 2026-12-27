@@ -2,13 +2,7 @@
 // (`inSafe`); `ageMy` cộng phần nghìn năm theo `thoMinutesPerYear` cảnh giới, `outMs` ghi ms ngoài trấn theo cảnh giới.
 // Cờ `off` (mặc định) thì không tốn gì; Luyện Hư trở lên (`thoMinutesPerYear` undefined) không già. World giả, không server.
 import { describe, expect, it } from "vitest";
-import {
-  DEFAULT_MAP_ID,
-  START_AGE,
-  ageFromMy,
-  getMap,
-  thoMinutesPerYear,
-} from "@tien-gioi/shared";
+import { DEFAULT_MAP_ID, START_AGE, ageFromMy, getMap, thoMinutesPerYear } from "@tien-gioi/shared";
 import { tickWorld } from "./tick";
 import { addPlayer, makeWorld } from "./test-helpers";
 
@@ -79,5 +73,32 @@ describe("thọ nguyên: đếm tuổi trong tickWorld", () => {
     expect(c.life.ageMy).toBeCloseTo(DT / (60 * perYear), 6);
     expect(c.life.outMs?.[2]).toBe(DT);
     expect(c.life.outMs?.[0]).toBe(0); // không ghi nhầm sang cảnh giới khác
+  });
+});
+
+// Thọ nguyên lát 2 — `Player.grey` (mức tóc bạc công khai, uint8 0..3) cập nhật trong tickWorld khi cờ bật.
+describe("thọ nguyên: mức tóc bạc Player.grey trong tickWorld", () => {
+  it("khởi đầu KHÔNG bạc; qua ngưỡng 60% / 90% thọ thì lên stage 1 / 3; lên cảnh giới thì tóc đen lại", () => {
+    const { w } = makeWorld(getMap(DEFAULT_MAP_ID)!);
+    w.thoNguyen = "show";
+    const { p, c } = addPlayer(w, "A"); // realm 0, tuổi 16 < 60% thọ 70
+    expect(p.grey).toBe(0);
+    c.life.ageMy = 26_000; // tuổi hiển thị = 16 + 26 = 42 = 60% thọ → stage 1
+    step(w, TICK);
+    expect(p.grey).toBe(1);
+    c.life.ageMy = 47_000; // tuổi = 63 = 90% thọ → stage 3
+    step(w, TICK);
+    expect(p.grey).toBe(3);
+    p.realm = 2; // lên Trúc Cơ: thọ 280, 63/280 = 0,225 < 0,6 → tóc đen lại
+    step(w, TICK);
+    expect(p.grey).toBe(0);
+  });
+
+  it("cờ off (mặc định): Player.grey LUÔN 0 dù tuổi rất cao", () => {
+    const { w } = makeWorld(getMap(DEFAULT_MAP_ID)!); // cờ mặc định off
+    const { p, c } = addPlayer(w, "A");
+    c.life.ageMy = 999_000; // tuổi hiển thị khổng lồ
+    step(w, TICK * 10);
+    expect(p.grey).toBe(0); // cờ off → KHÔNG tính tóc bạc
   });
 });
