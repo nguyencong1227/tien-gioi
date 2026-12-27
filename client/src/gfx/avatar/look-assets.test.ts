@@ -5,6 +5,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { COSMETICS, defaultLook, ITEMS, RARITY_COLORS, type Look } from "@tien-gioi/shared";
 import { LAYER_NAMES } from "./anchors";
 import { rampOf } from "./dye";
+import { greyHairRamp } from "./grey-hair";
 import {
   artCode,
   AVATAR_ART_L0,
@@ -251,6 +252,36 @@ describe("áo choàng (lớp `cloak`, ô ngoại trang `cloak`; B, 23/12)", () =
     for (const v of [0, 1, 4, 99, -1, 2.5, NaN])
       expect(cloakCodeOf(spec({ cloak: v }), withCloak), String(v)).toBe(0);
     expect(cloakCodeOf(spec({ cloak: 2 }), noCloak)).toBe(0);
+  });
+});
+
+describe("mức tóc bạc (AvatarLookSpec.grey, #3351)", () => {
+  const m = AVATAR_ART_L0;
+  const bac = (grey?: number): AvatarLookSpec => ({ ...spec(), grey });
+
+  it("bốn mức cho bốn khoá khác nhau; thiếu / 0 / số lạ trùng khoá người chưa bạc", () => {
+    expect(new Set([0, 1, 2, 3].map((g) => avatarLookKey(bac(g), m))).size).toBe(4);
+    for (const g of [undefined, 0, -1, 4, 1.5, NaN])
+      expect(avatarLookKey(bac(g), m), String(g)).toBe(avatarLookKey(spec(), m));
+  });
+
+  it("chỉ dải tóc đổi, và đổi ở MỌI lớp dùng dải tóc (tóc sau, tóc trước, mặt có râu mày)", () => {
+    const goc = layerPalettesOf(spec(), m);
+    for (const g of [1, 2, 3]) {
+      const p = layerPalettesOf(bac(g), m);
+      for (const lop of LAYER_NAMES) {
+        expect(p[lop]!.hair, `${lop} mức ${g}`).toEqual(greyHairRamp(goc[lop]!.hair!, g));
+        expect({ ...p[lop], hair: 0 }, `${lop} mức ${g}`).toEqual({ ...goc[lop], hair: 0 });
+      }
+      expect(p.hairFront!.hair).not.toEqual(goc.hairFront!.hair);
+    }
+    expect(layerPalettesOf(bac(4), m)).toEqual(goc);
+  });
+
+  it("áo theo tên món tải lỗi, lùi về áo theo bậc: vẫn giữ mức bạc", () => {
+    const co = { ...m, outfitItems: ["xich_lan_bao"] };
+    const lui = outfitFallbackOf({ ...bac(2), robe: "xich_lan_bao" }, co);
+    expect(lui?.grey).toBe(2);
   });
 });
 

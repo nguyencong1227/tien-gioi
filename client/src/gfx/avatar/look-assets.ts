@@ -14,6 +14,7 @@ import type { LayerName } from "./anchors";
 import { FRAME_GRID_LAYERS } from "./indexed";
 import type { LayerPalettes } from "./compose";
 import { rampOf, type Rgb } from "./dye";
+import { greyHairRamp, greyStageOf } from "./grey-hair";
 import { dyePaletteOf } from "./palettes";
 import robeItems from "./robe-items.json";
 
@@ -117,6 +118,8 @@ export interface AvatarLookSpec {
   robe?: string;
   /** id vũ khí đang trang bị (`Player.weapon`, "" = tay không). THIẾU = chưa biết (bản xem trước cũ): kiếm mẫu. */
   weapon?: string;
+  /** Mức tóc bạc theo tuổi 0..3 (mục 118). THIẾU / số lạ = 0, không bạc: tủ đồ, cửa hàng, thợ tóc luôn xem màu tóc gốc. */
+  grey?: number;
 }
 
 const hasOwn = (o: object, k: string): boolean => Object.prototype.hasOwnProperty.call(o, k);
@@ -633,14 +636,15 @@ function layerBaseFilesOf(spec: AvatarLookSpec, m: AvatarArtManifest): LayerFile
 
 /**
  * Khoá nhận dạng: người có cùng khoá dùng CHUNG hàng ghép. Gồm cỡ khung, giới, MÃ CÓ HÌNH của từng ô (mã chưa có hình đã quy về mặc định, nên hai người khác mã
- * nhưng cùng hình trùng khoá) và mọi thứ ảnh hưởng MÀU (da, mắt, màu tóc, hai màu nhuộm, màu mặc định của y phục).
+ * nhưng cùng hình trùng khoá) và mọi thứ ảnh hưởng MÀU (da, mắt, màu tóc, hai màu nhuộm, màu mặc định của y phục, mức tóc bạc; mức 0 không thêm gì vào khoá).
  */
 export function avatarLookKey(spec: AvatarLookSpec, m: AvatarArtManifest): string {
   const f = layerFilesOf(spec, m);
   const l = spec.look;
   const col = [l.skin, l.eyeColor, l.hairColor, l.dyeA, l.dyeB].join(".");
   const d = outfitDefaultsOf(spec, m);
-  return `${m.size}|${spec.gender}|${f.hairBack}|${f.face}|${f.outfit}|${f.cloak ?? ""}|${f.accessory ?? ""}|${f.hat ?? ""}|${f.boots}|${f.weapon}|${col}|${d.main.toString(16)}.${d.sub.toString(16)}`;
+  const grey = greyStageOf(spec.grey);
+  return `${m.size}|${spec.gender}|${f.hairBack}|${f.face}|${f.outfit}|${f.cloak ?? ""}|${f.accessory ?? ""}|${f.hat ?? ""}|${f.boots}|${f.weapon}|${col}|${d.main.toString(16)}.${d.sub.toString(16)}${grey > 0 ? `|bac${grey}` : ""}`;
 }
 
 /**
@@ -651,7 +655,8 @@ export function layerPalettesOf(
   spec: AvatarLookSpec,
   m: AvatarArtManifest = AVATAR_ART_L0,
 ): LayerPalettes {
-  const pal = dyePaletteOf(spec.look, outfitDefaultsOf(spec, m));
+  const base = dyePaletteOf(spec.look, outfitDefaultsOf(spec, m));
+  const pal = { ...base, hair: greyHairRamp(base.hair, greyStageOf(spec.grey)) }; // râu, mày ở lớp mặt dùng chung dải tóc nên bạc theo
   const [bootsMain, bootsSub] = BOOTS_COLORS[artCode(spec.look.boots, m.boots)] ?? [
     BOOTS_MAIN,
     BOOTS_SUB,
