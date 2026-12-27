@@ -3,7 +3,7 @@ import { AMBUSH_FOES, arenaMapIdOf } from "@tien-gioi/shared";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { MOTION_PACKS } from "../src/gfx/anim/mon-motion-pack";
 import {
   checkPerfBudget,
@@ -12,6 +12,9 @@ import {
   readMotionPackList,
 } from "./check-perf-budget.mjs";
 import { mapKinds } from "./motion-budget";
+
+// Lần gọi `checkPerfBudget` đầu tiên giải mã cả gói ngoại hình (hàng trăm tờ): runner CI chậm vượt hạn chung 15 giây.
+vi.setConfig({ testTimeout: 60_000 });
 
 const MB = 1024 * 1024;
 const goi = (name: string, mb: number) => ({

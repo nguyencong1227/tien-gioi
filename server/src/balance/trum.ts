@@ -367,6 +367,18 @@ const pct = (n: number) => `${(n * 100).toFixed(0)}%`;
 
 /** Mục "Trùm nhiều chiêu" của `docs/CAN_BANG.md` (sinh từ `BOSSES` thật). */
 export function renderBossBalance(): string {
+  const steps = renderBossBalanceSteps();
+  for (;;) {
+    const r = steps.next();
+    if (r.done) return r.value;
+  }
+}
+
+/**
+ * Như `renderBossBalance` nhưng DỪNG sau mỗi trùm để nơi gọi nhường vòng sự kiện: chạy một mạch mất hơn 40 giây trên CI, quá 60 giây thì vitest
+ * ném `Timeout calling "onTaskUpdate"` dù mọi ca đều qua (#3104).
+ */
+export function* renderBossBalanceSteps(): Generator<void, string> {
   const rows: string[] = [];
   const hitRows: string[] = [];
   const dodgeRows: string[] = [];
@@ -396,6 +408,7 @@ export function renderBossBalance(): string {
     dodgeRows.push(
       `| ${boss.name} | ${d.casts} | ${d.dodgeHits} | ${d.standCasts} | ${d.standHits} (${d.standCasts > 0 ? pct(d.standHits / d.standCasts) : "-"}) |`,
     );
+    yield;
   }
   // Hồi máu "cắt được" (#1606): chỉ trùm có chiêu `heal`; trận đánh thường không né, nên số "cắt" là cận trên của đội thật (đội thật né nên dồn sát thương chậm hơn)
   const healRows: string[] = [];
@@ -405,6 +418,7 @@ export function renderBossBalance(): string {
     healRows.push(
       `| ${MONSTER_BY_ID[def.kind]!.name} | ${cells.map((c) => `${f1(c.healsDonePerRun)} / ${f1(c.healsCutPerRun)}`).join(" | ")} |`,
     );
+    yield;
   }
   const violations = bossBalanceViolations();
   const head = ASSUME_BOSS.parties.map((n) => (n === 1 ? "1 người" : `${n} người`)).join(" | ");

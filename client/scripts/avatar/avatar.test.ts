@@ -54,6 +54,7 @@ import { MA_AO_TB } from "./ao-trang-bi.mjs";
 import { MA_AO_TB2 } from "./ao-trang-bi-2.mjs";
 import { MA_HAI_KD, MA_OUTFIT_KD } from "./do-khoi-dau.mjs";
 import { HAI, HAI_MAU, haiLayer, MA_HAI } from "./hai.mjs";
+import { MA_HAI_GON } from "./hai-gon.mjs";
 import { MA_MU, MU, MU_MAU, muTile } from "./mu.mjs";
 import { CHOANG_SHOP, KIEM_SHOP, MA_SHOP, OUTFITS_SHOP, SHOP, SHOP_MAU } from "./shop.mjs";
 import { MA_PHU_KIEN, PHU_KIEN, PHU_KIEN_MAU, phuKienLayer } from "./phu-kien.mjs";
@@ -1909,7 +1910,9 @@ describe("hài ngoại trang (L3, #2001)", () => {
 
   it("đủ mọi mã ô `boots` của shared, mỗi mã có màu riêng; mã 1 giữ nguyên mẫu L0", () => {
     const ma = COSMETICS.filter((c) => c.slot === "boots").map((c) => String(c.code));
-    expect([...new Set(["1", ...ma])].sort()).toEqual([...MA_HAI].sort());
+    // Hài art gồm mẫu L0 (1), hài cũ trong `HAI` (3) và hài khuôn gọn `MA_HAI_GON` (4-19); mọi mã phải có trong COSMETICS.
+    const haiMa = [...new Set([...MA_HAI, ...MA_HAI_GON])];
+    expect([...new Set(["1", ...ma])].sort()).toEqual([...haiMa].sort());
     expect(Object.keys(HAI_MAU)).toEqual(Object.keys(HAI));
     for (const S of SZ)
       expect(key(haiLayer(S, skeleton(S, "nam", "right", "walk", 1), "1").paint())).toBe(

@@ -31,6 +31,9 @@ const arg = (n) => {
   return i > 0 ? process.argv[i + 1] : undefined;
 };
 
+/** Trấn có NPC đứng ngay sau cổng, quầy hàng hay cột đèn: nhãn phải được nâng (#3363). */
+const NHAN_NOI = ["lac_ha", "uy_van", "trieu_khu"];
+
 /** Mọi hình và texture của lớp đang có trong cảnh. */
 const DEM = `(() => { const s = window.__scene, la = (k) => String(k).startsWith("khu-dan-cu:");
   return s.children.list.filter((o) => la(o.texture?.key)).length + "," + s.textures.getTextureKeys().filter(la).sort().join("|"); })()`;
@@ -163,7 +166,10 @@ async function main() {
       const data = JSON.parse(
         fs.readFileSync(path.join(DIST, `assets/khu-dan-cu/${map}.json`), "utf8"),
       );
-      const soHinh = data.vat.length + data.vat.filter((v) => v.bong).length;
+      const soHinh =
+        data.vat.length +
+        data.vat.filter((v) => v.bong).length +
+        data.vat.filter((v) => v.bong2).length;
       const chinh = `khu-dan-cu:${map}`;
       for (const tier of ["high", "low"]) {
         console.log(`${map}, bậc ${tier}:`);
@@ -183,6 +189,11 @@ async function main() {
           dau === 1 && sau < 0.6 && ra === 1,
           `nhà mờ khi che người, rõ lại khi ra trước (${dau} -> ${sau} -> ${ra})`,
         );
+        if (NHAN_NOI.includes(map))
+          check(
+            await ev("[...window.__scene.npcs.values()].some((n) => n.nhan.depth > n.root.depth)"),
+            "tên NPC nổi lên trên mái, quầy hàng đứng trước",
+          );
         const cu = map === "lac_ha" ? "kyCanh" : "doTran";
         check(
           await ev(

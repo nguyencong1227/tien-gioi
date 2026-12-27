@@ -102,6 +102,23 @@ function dung(taiDong = () => Promise.resolve(anh(128, 64))) {
   return { ...c, l, tai, cua };
 }
 
+it("đồ hai chân (#3363): hai bóng cùng ẩn khi ra khỏi khung nhìn, cùng bị huỷ khi gỡ", () => {
+  const c = canh();
+  (c.scene as any).textures.addImage("k");
+  const vat = [{ ...data.vat[1]!, bong: [440, 500, 15, 6], bong2: [580, 500, 15, 6] } as const];
+  const l = new KhuDanCuLayer(c.scene, "k", { ...data, vat }, () => Promise.reject());
+  const bong = c.ims.filter((i) => i.depth === ISLAND_SHADOW_DEPTH);
+  expect(bong.map((b) => [b.x, b.sx * 128])).toEqual([
+    [440, 30],
+    [580, 30],
+  ]);
+  c.cam.worldView = { x: 2000, y: 0, right: 2100, bottom: 100 };
+  l.step(0, false);
+  expect(bong.map((b) => b.visible)).toEqual([false, false]);
+  l.destroy();
+  expect(bong.every((b) => b.huy)).toBe(true);
+});
+
 it("hình gắn trên nhà (đèn treo, ống khói): mờ và rõ lại theo nhà, không tự thành vật che", () => {
   const c = canh();
   (c.scene as any).textures.addImage("k");

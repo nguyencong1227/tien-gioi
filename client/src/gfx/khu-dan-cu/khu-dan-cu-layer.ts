@@ -72,7 +72,7 @@ async function taiAnh(url: string): Promise<HTMLImageElement> {
 export class KhuDanCuLayer {
   private readonly ims: {
     im: Phaser.GameObjects.Image;
-    bong?: Phaser.GameObjects.Image;
+    bong: Phaser.GameObjects.Image[];
     m: KhuDanCuVat;
     /** Hình mà nó gắn vào. */
     cha?: Phaser.GameObjects.Image;
@@ -116,23 +116,23 @@ export class KhuDanCuLayer {
       this.neo(im, m, data);
       const b = im.getBounds();
       const cha = m.theo === undefined ? undefined : theoSo[m.theo];
-      const o = { im, m, cha, khung: 0, x0: b.x, y0: b.y, x1: b.right, y1: b.bottom };
-      const s = m.bong;
-      if (s) {
-        const bong = scene.add
-          .image(s[0], s[1], BONG_KEY)
-          .setScale((s[2] * 2) / BONG_W, (s[3] * 2) / BONG_H)
-          .setDepth(ISLAND_SHADOW_DEPTH)
-          .setAlpha(KHU_DAN_CU_BONG);
-        this.ims.push({
-          ...o,
-          bong,
-          x0: Math.min(o.x0, s[0] - s[2]),
-          y0: Math.min(o.y0, s[1] - s[3]),
-          x1: Math.max(o.x1, s[0] + s[2]),
-          y1: Math.max(o.y1, s[1] + s[3]),
-        });
-      } else this.ims.push(o);
+      const bong: Phaser.GameObjects.Image[] = [];
+      const o = { im, m, cha, bong, khung: 0, x0: b.x, y0: b.y, x1: b.right, y1: b.bottom };
+      for (const s of [m.bong, m.bong2]) {
+        if (!s) continue;
+        bong.push(
+          scene.add
+            .image(s[0], s[1], BONG_KEY)
+            .setScale((s[2] * 2) / BONG_W, (s[3] * 2) / BONG_H)
+            .setDepth(ISLAND_SHADOW_DEPTH)
+            .setAlpha(KHU_DAN_CU_BONG),
+        );
+        o.x0 = Math.min(o.x0, s[0] - s[2]);
+        o.y0 = Math.min(o.y0, s[1] - s[3]);
+        o.x1 = Math.max(o.x1, s[0] + s[2]);
+        o.y1 = Math.max(o.y1, s[1] + s[3]);
+      }
+      this.ims.push(o);
       const h = m.theo === undefined ? hopChe(m, data) : null;
       if (h) this.che.push({ im, o: h, mo: m.che === true });
     }
@@ -192,7 +192,7 @@ export class KhuDanCuLayer {
       const thay = v.right > o.x0 && v.x < o.x1 && v.bottom > o.y0 && v.y < o.y1;
       if (o.im.visible !== thay) {
         o.im.setVisible(thay);
-        o.bong?.setVisible(thay);
+        for (const g of o.bong) g.setVisible(thay);
       }
       if (thay && o.cha && o.im.alpha !== o.cha.alpha) o.im.setAlpha(o.cha.alpha);
       if (!thay || !chay || this.dong !== "co" || !o.m.cap) continue;
@@ -207,7 +207,7 @@ export class KhuDanCuLayer {
     this.huy = true;
     for (const o of this.ims) {
       o.im.destroy();
-      o.bong?.destroy();
+      for (const g of o.bong) g.destroy();
     }
     this.ims.length = 0;
     this.che.length = 0;
