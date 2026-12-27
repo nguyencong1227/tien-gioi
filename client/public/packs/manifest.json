@@ -1493,11 +1493,11 @@
         },
         {
           "path": "map-ma_xa_hoang/visual.json",
-          "bytes": 126868,
-          "sha256": "17b819418719d72ac087ae93064b22144fc5e34006d56e24d07f5213b8e31c2e"
+          "bytes": 126800,
+          "sha256": "64a2f01e4b9c29447e0a1ee6fc358b58cd1419564762ef02bbd11efd99b5c46c"
         }
       ],
-      "bytes": 205219
+      "bytes": 205151
     },
     {
       "id": "map:thien_mon_ha",

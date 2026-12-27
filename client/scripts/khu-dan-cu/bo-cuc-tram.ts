@@ -122,7 +122,7 @@ export const HO_LAM_HAI: BoCuc = {
   npc: {
     tram_truong_mi_anh: [70.4, 95.6],
     ba_tra_mi_anh: [56, 94.4],
-    an_gia_tich_yen: [68.6, 100.6],
+    an_gia_tich_yen: [72.6, 99.3],
   },
 };
 
@@ -153,6 +153,7 @@ export const MA_XA_HOANG: BoCuc = {
     [T.Dirt, [50, 94, 10, 3]],
     [T.Dirt, [54, 93, 4, 1]], // chân bậc thang tháp rắn
     [T.Dirt, [66, 100, 14, 3]],
+    [T.Grass, [68, 104, 12, 3]], // dọn rừng ngoài tường nam: tán cây che mất tường
   ],
   duong: [
     [63, 87, 4, 12],
@@ -389,8 +390,8 @@ export const LINH_VIEN_SON: BoCuc = {
     ["*", 60, 90],
   ],
   npc: {
-    thinh_kinh_tram_truong: [58, 95.4],
-    thinh_kinh_chep_kinh: [61.8, 95.8],
+    thinh_kinh_tram_truong: [59, 95.4],
+    thinh_kinh_chep_kinh: [62.2, 95.8],
   },
 };
 

@@ -85,7 +85,7 @@ export const KHU_DAN_CU_NPC: Readonly<
   ho_lam_hai: {
     tram_truong_mi_anh: { x: 2253, y: 3059 },
     ba_tra_mi_anh: { x: 1792, y: 3021 },
-    an_gia_tich_yen: { x: 2195, y: 3219 },
+    an_gia_tich_yen: { x: 2323, y: 3178 },
   },
   ma_xa_hoang: {
     huong_hoa_tram_truong: { x: 1824, y: 3021 },
@@ -98,7 +98,7 @@ export const KHU_DAN_CU_NPC: Readonly<
     tho_san_tranh_cuong: { x: 2317, y: 3130 },
   },
   linh_vien_son: {
-    thinh_kinh_tram_truong: { x: 1856, y: 3053 },
-    thinh_kinh_chep_kinh: { x: 1978, y: 3066 },
+    thinh_kinh_tram_truong: { x: 1888, y: 3053 },
+    thinh_kinh_chep_kinh: { x: 1990, y: 3066 },
   },
 };
