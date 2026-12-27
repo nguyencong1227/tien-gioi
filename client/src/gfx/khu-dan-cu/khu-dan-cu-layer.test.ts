@@ -132,17 +132,22 @@ describe("cổng", () => {
     expect(mat("?kycanh=1&khudancu=0")).toEqual([]);
     // hai nơi này đã duyệt (mục 115): mặc định là khu dân cư
     expect(mat("?kycanh=1")).toEqual(["lac_ha", "uy_van-tran"]);
-    // Tuyết Đao Quan, Triều Khư, U Hồn Điện, Kiếm Trạch, Thiên Môn Hạ, Hàn Vân, Âm Sương, Hắc Phong chờ duyệt: xem trước mới đổi; tượng sói (tờ `lang_hoang`) vẫn vẽ
+    // Tuyết Đao Quan, Triều Khư, U Hồn Điện, Kiếm Trạch, Thiên Môn Hạ, Hàn Vân, Âm Sương, Hắc Phong, năm trạm yêu tộc chờ duyệt: xem trước mới đổi; tượng sói (tờ `lang_hoang`) vẫn vẽ
     expect(mat("?kycanh=1&khudancu=1")).toEqual([
       "am_suong",
       "hac_phong",
       "han_van",
+      "ho_lam_hai",
       "kiem_trach-tran",
       "lac_ha",
       "lang_hoang-tran",
+      "liet_ho_hoang",
+      "linh_vien_son",
+      "ma_xa_hoang",
       "thien_mon_ha-tran",
       "trieu_khu-tran",
       "u_hon_dien-tran",
+      "u_hung_linh",
       "uy_van-tran",
     ]);
   });

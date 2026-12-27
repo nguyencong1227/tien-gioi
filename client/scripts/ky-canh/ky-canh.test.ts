@@ -106,7 +106,8 @@ const TRAN = [
 /** Tờ trấn còn vẽ: nơi đã thành khu dân cư (mục 114) thì thôi. */
 const TRAN_CON = TRAN.filter((to) => !getMap(banDo(to))!.def.town.zone);
 
-describe("đồ trong trấn (#2943)", () => {
+// mọi trấn đã có khu dân cư thì danh sách rỗng, bỏ qua
+describe.skipIf(TRAN_CON.length === 0)("đồ trong trấn (#2943)", () => {
   it.each(TRAN_CON)("%s: chừa đường ra vào, không đứng trước NPC nào, nằm quanh sân trấn", (id) => {
     const map = getMap(banDo(id))!;
     const { town, w } = map.def;
