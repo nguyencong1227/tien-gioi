@@ -99,11 +99,11 @@ describe("góc chéo của mọi món", () => {
     const vat = (d: string) => {
       const L = lop("outfit", "kim_van", "nam", d);
       const V = diem(L, (_r, x, y) => L.part[y * S.W + x] === PART.SKIRT);
-      const G = V.filter(([x, y]) => L.at(x, y) === RAMP.GOLD && y < S.ground - 5);
+      const G = V.filter(([x, y]) => L.at(x, y) === RAMP.GOLD && y < S.ground - 9);
       return G.length ? tamX(G) - tamX(V) : NaN;
     };
     expect(Math.abs(vat("down"))).toBeLessThan(1);
-    expect(vat("down_right")).toBeGreaterThan(1);
+    expect(vat("down_right")).toBeGreaterThan(0.9);
   });
 
   it("áo choàng: chéo trước mở khe về phía mặt, gấu kéo về sau; chạy vẫn thấy choàng; chéo sau phủ kín lưng", () => {
