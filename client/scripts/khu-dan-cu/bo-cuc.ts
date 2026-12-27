@@ -561,7 +561,7 @@ export const TRIEU_KHU: BoCuc = {
     ["gia_ca", 59.4, 101.6],
     ["lo_ren", 71, 94],
     ["den_chai", 57.4, 96.5],
-    ["den_chai", 52.4, 102.6],
+    ["den_chai", 52.4, 102.6, true],
     ["den_chai", 69.4, 100.6, true],
   ],
   cay: [

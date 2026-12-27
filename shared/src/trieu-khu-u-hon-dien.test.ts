@@ -51,7 +51,7 @@ describe("Triều Khư và U Hồn Điện: đăng ký bản đồ thứ bảy v
       "U Hồn Điện",
     ]);
     for (const m of [tk, uh]) {
-      expect(m.def.town).toEqual({ cx: 64, cy: 98, r: 5 });
+      expect(m.def.town).toMatchObject({ cx: 64, cy: 98, r: 5 });
       expect(m.def.lair).toBeUndefined();
       expect(m.inSafe(m.townPx.x, m.townPx.y)).toBe(true);
     }

@@ -35,4 +35,13 @@ export const KHU_DAN_CU_NPC: Readonly<
     lac_thanh_son: { x: 2227, y: 3181 },
     an_gia_suong_canh: { x: 1904, y: 2739 },
   },
+  trieu_khu: {
+    lao_do: { x: 1722, y: 3251 },
+    ong_chai_trieu_khu: { x: 1581, y: 3104 },
+    minh_do: { x: 1984, y: 2963 },
+    nguoi_giu_den_ben: { x: 1978, y: 3053 },
+    quy_tram: { x: 2170, y: 3130 },
+    tho_ren_ben_vong_xuyen: { x: 2355, y: 3034 },
+    an_gia_binh_tro: { x: 2419, y: 3245 },
+  },
 };

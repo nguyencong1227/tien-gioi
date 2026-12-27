@@ -132,8 +132,13 @@ describe("cổng", () => {
     expect(mat("?kycanh=1&khudancu=0")).toEqual([]);
     // hai nơi này đã duyệt (mục 115): mặc định là khu dân cư
     expect(mat("?kycanh=1")).toEqual(["lac_ha", "uy_van-tran"]);
-    // Tuyết Đao Quan chờ duyệt: xem trước mới đổi; tượng sói (tờ `lang_hoang`) vẫn vẽ
-    expect(mat("?kycanh=1&khudancu=1")).toEqual(["lac_ha", "lang_hoang-tran", "uy_van-tran"]);
+    // Tuyết Đao Quan, Triều Khư chờ duyệt: xem trước mới đổi; tượng sói (tờ `lang_hoang`) vẫn vẽ
+    expect(mat("?kycanh=1&khudancu=1")).toEqual([
+      "lac_ha",
+      "lang_hoang-tran",
+      "trieu_khu-tran",
+      "uy_van-tran",
+    ]);
   });
   it("bản đồ trong danh sách có đủ ba tệp hình", () => {
     for (const id of KHU_DAN_CU_MAPS)
