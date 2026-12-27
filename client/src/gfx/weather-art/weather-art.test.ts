@@ -10,6 +10,7 @@ import { getRecipe, recipeCost, validateRecipe } from "../fx/recipes";
 import { MAP_STYLES } from "../map-style";
 import { weatherIntervalMs, weatherRate } from "../map-weather";
 import { buildProfile } from "../quality";
+import { getMap } from "@tien-gioi/shared";
 import { RAIN_MAPS, WEATHER_ART_APPROVED, WeatherArt, weatherArtMode } from "./weather-gate";
 import {
   installWeatherArt,
@@ -176,14 +177,18 @@ describe("cổng", () => {
     const load = vi.fn(() => Promise.resolve(pack));
     const w = new WeatherArt(search, load);
     const { fx } = fakeFx();
-    const step = (q: { weather: "off" | "light" | "full"; reducedMotion: boolean } = Q, f = fx) =>
-      w.step({} as never, f, "lac_ha", q, VIEW, 0);
+    const step = (
+      q: { weather: "off" | "light" | "full"; reducedMotion: boolean } = Q,
+      f = fx,
+      map = "lac_ha",
+    ) => w.step({} as never, f, map, q, VIEW, 0);
     return { pack, load, step };
   };
 
-  it("đã duyệt (mục 106): mặc định dùng hình mới; mưa chưa có bản đồ nào vì người dùng chưa chọn vùng", () => {
+  it("đã duyệt (mục 106): mặc định dùng hình mới; mưa chỉ ở vùng người dùng chọn (mục 116.6)", () => {
     expect(WEATHER_ART_APPROVED).toBe(true);
-    expect(RAIN_MAPS).toEqual([]);
+    expect(RAIN_MAPS).toEqual(["am_suong"]);
+    for (const id of RAIN_MAPS) expect(getMap(id), id).toBeDefined();
     expect(["", "?thoitiet=0", "?thoitiet=1", "?thoitiet=mua"].map(weatherArtMode)).toEqual([
       "art",
       "off",
@@ -204,6 +209,18 @@ describe("cổng", () => {
     await flush();
     expect(step({ weather: "full", reducedMotion: true })).toBe(false);
     expect(pack.playRain).not.toHaveBeenCalled();
+  });
+
+  it("mặc định: Âm Sương Trạch mưa thay thời tiết gốc, bản đồ khác không mưa; bậc Thấp không mưa", async () => {
+    const { step, pack } = setup("");
+    step(Q, undefined, "am_suong");
+    await flush();
+    expect(step(Q, undefined, "lac_ha")).toBe(false);
+    expect(pack.playRain).not.toHaveBeenCalled();
+    expect(step(Q, undefined, "am_suong")).toBe(true);
+    expect(pack.playRain).toHaveBeenCalledTimes(1);
+    expect(step({ weather: "off", reducedMotion: false }, undefined, "am_suong")).toBe(false);
+    expect(pack.playRain).toHaveBeenCalledTimes(1);
   });
 
   it("`1`: gắn hình một lần cho mỗi hệ hiệu ứng, KHÔNG thay thời tiết gốc; `mua`: thay", async () => {
