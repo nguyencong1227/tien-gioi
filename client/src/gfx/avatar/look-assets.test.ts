@@ -48,6 +48,8 @@ const spec = (
 
 /** Dãy mã liền nhau `a`..`b`. */
 const dai = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+/** Mã mũ có hình (mục 116 bỏ 22, 26, 28, 29, 35). */
+const MU_CO = [...dai(1, 21), 23, 24, 25, 27, ...dai(30, 34), 36];
 
 describe("artCode / layerFilesOf", () => {
   it("mã có hình giữ nguyên; mã chưa có hình / rác / ngoài danh sách quy về MỤC ĐẦU; danh sách rỗng không ném", () => {
@@ -57,7 +59,7 @@ describe("artCode / layerFilesOf", () => {
     expect(artCode(7, [])).toBe(1);
   });
 
-  it("mẫu L0: đủ bảy lớp, tên tệp đúng quy ước của I (thân / hài / y phục riêng giới; tóc, mặt, kiếm dùng chung); tóc 1..44 và mặt 1..42 CÓ hình (#2001, #2845, #2986), mã ngoài danh sách về mục đầu", () => {
+  it("mẫu L0: đủ bảy lớp, tên tệp đúng quy ước của I (thân / hài / y phục riêng giới; tóc, mặt, kiếm dùng chung); tóc 1..75 và mặt 1..70 CÓ hình (#2001, #2845, #2986), mã ngoài danh sách về mục đầu", () => {
     const m = AVATAR_ART_L0;
     expect(layerFilesOf(spec({ hair: 5, face: 4 }, "nu"), m)).toEqual({
       body: "body-nu.png",
@@ -68,9 +70,9 @@ describe("artCode / layerFilesOf", () => {
       face: "face-4.png",
       weapon: "weapon-1.png",
     });
-    expect(m.hair).toEqual(Array.from({ length: 44 }, (_, i) => i + 1));
-    expect(m.face).toEqual(Array.from({ length: 42 }, (_, i) => i + 1));
-    const out = layerFilesOf(spec({ hair: 45, face: 43 }, "nam"), m);
+    expect(m.hair).toEqual(Array.from({ length: 75 }, (_, i) => i + 1));
+    expect(m.face).toEqual(Array.from({ length: 70 }, (_, i) => i + 1));
+    const out = layerFilesOf(spec({ hair: 76, face: 71 }, "nam"), m);
     expect([out.hairBack, out.hairFront, out.face]).toEqual([
       "hair-1-back.png",
       "hair-1-front.png",
@@ -103,7 +105,7 @@ describe("artCode / layerFilesOf", () => {
 describe("avatarLookKey", () => {
   it("cùng hình + cùng màu -> CÙNG khoá, kể cả khi mã tóc / mặt khác nhau nhưng đều chưa có hình; mã CÓ hình khác nhau -> khoá KHÁC", () => {
     expect(avatarLookKey(spec({ hair: 1, face: 1 }), AVATAR_ART_L0)).toBe(
-      avatarLookKey(spec({ hair: 45, face: 43 }), AVATAR_ART_L0),
+      avatarLookKey(spec({ hair: 76, face: 71 }), AVATAR_ART_L0),
     );
     expect(avatarLookKey(spec({ hair: 1, face: 1 }), AVATAR_ART_L0)).toBe(
       avatarLookKey(spec({ hair: 99, face: 99 }), AVATAR_ART_L0),
@@ -180,7 +182,7 @@ describe("hài theo mã ngoại trang `boots` (#2001: mã 3 = hài Xích Mãng, 
 
 describe("áo choàng (lớp `cloak`, ô ngoại trang `cloak`; B, 23/12)", () => {
   const withCloak: AvatarArtManifest = { ...AVATAR_ART_L0, cloak: [2, 3] };
-  /** Gói CHƯA có áo choàng nào (gói L0 thật khai áo choàng 2..12). */
+  /** Gói CHƯA có áo choàng nào (gói L0 thật khai áo choàng 2..34). */
   const noCloak: AvatarArtManifest = { ...AVATAR_ART_L0, cloak: undefined };
 
   it("mặc áo choàng CÓ hình: thêm lớp `cloak` = `cloak-<mã>-<giới>.png` (riêng giới); mọi lớp khác giữ nguyên", () => {
@@ -235,8 +237,8 @@ describe("áo choàng (lớp `cloak`, ô ngoại trang `cloak`; B, 23/12)", () =
     );
   });
 
-  it("gói L0 thật khai áo choàng 2..12 (đủ tờ ở game: `goi-avatar-game.test.ts`): mặc áo choàng 2 / 3 / 4 thì có lớp `cloak` + bảng nhuộm riêng", () => {
-    expect([...(AVATAR_ART_L0.cloak ?? [])]).toEqual(dai(2, 12));
+  it("gói L0 thật khai áo choàng 2..34 (đủ tờ ở game: `goi-avatar-game.test.ts`): mặc áo choàng 2 / 3 / 4 thì có lớp `cloak` + bảng nhuộm riêng", () => {
+    expect([...(AVATAR_ART_L0.cloak ?? [])]).toEqual(dai(2, 34));
     expect(layerFilesOf(spec({ cloak: 4 }), AVATAR_ART_L0).cloak).toBe("cloak-4-nam.png");
     expect(layerFilesOf(spec({ cloak: 3 }, "nu"), AVATAR_ART_L0).cloak).toBe("cloak-3-nu.png");
     expect(layerPalettesOf(spec({ cloak: 2 }), AVATAR_ART_L0).cloak!.main).toEqual(
@@ -291,11 +293,11 @@ describe("layerPalettesOf / robeDefaults", () => {
   });
 });
 
-/** Hình đã duyệt vào gói TRƯỚC bảng `COSMETICS` (lô 2-6, #2986; G thêm món ở #2999): mã chưa có món thì `displayLook` bỏ, không ai mặc được. Thêm món rồi thì xoá mã khỏi đây cũng được, không bắt buộc. */
+/** Hình đã duyệt vào gói TRƯỚC bảng `COSMETICS` (lô 2-15, trang phục đợt 2-16, #2986; G thêm món ở #2999): mã chưa có món thì `displayLook` bỏ, không ai mặc được. Thêm món rồi thì xoá mã khỏi đây cũng được, không bắt buộc. */
 const CHO_MON: Record<string, readonly number[]> = {
-  outfit: dai(13, 36),
-  cloak: dai(5, 12),
-  weaponSkin: dai(8, 31),
+  outfit: dai(13, 55),
+  cloak: dai(5, 34),
+  weaponSkin: dai(8, 55),
 };
 const coMon = (slot: string, code: string) =>
   COSMETICS.some((c) => c.slot === slot && c.code === Number(code)) ||
@@ -316,7 +318,7 @@ describe("bảng y phục khớp công cụ sinh hình của I", () => {
   let aoChoang: { CHOANG_MAU: Record<number, number[]> };
   let kiem: { KIEM: Record<string, unknown>; KIEM_MAU: Record<number, number[]> };
   let mu: { MU: Record<string, { id: string }>; MU_MAU: Record<number, number[]> };
-  /** Bảng màu của lô ngoại hình 2-6 và trang phục đợt 2-5, gộp theo loại. */
+  /** Bảng màu của lô ngoại hình 2-15 và trang phục đợt 2-16, gộp theo loại, chỉ món được giữ (`duocGiu`, mục 116). */
   let lo: Record<"outfit" | "cloak" | "hat" | "accessory" | "weaponSkin", Record<number, number[]>>;
   let phuKien: {
     PHU_KIEN: Record<string, { id: string }>;
@@ -344,27 +346,30 @@ describe("bảng y phục khớp công cụ sinh hình của I", () => {
     phuKien = (await import(
       fileURLToPath(new URL("../../../scripts/avatar/phu-kien.mjs", import.meta.url))
     )) as typeof phuKien;
-    const tep = ["lo-3", "lo-4", "lo-5", "lo-6", "phu-kien-2", "phu-kien-3"];
-    for (const n of [2, 3, 4, 5]) tep.push(`trang-phuc-${n}`);
+    const tep = ["phu-kien-2", "phu-kien-3", ...dai(3, 15).map((n) => `lo-${n}`)];
+    for (const n of dai(2, 16)) tep.push(`trang-phuc-${n}`);
     const bang: Record<string, Record<number, number[]>> = {};
     for (const t of tep)
       Object.assign(
         bang,
         await import(fileURLToPath(new URL(`../../../scripts/avatar/${t}.mjs`, import.meta.url))),
       );
-    const gom = (ten: RegExp): Record<number, number[]> =>
-      Object.assign(
-        {},
-        ...Object.keys(bang)
+    const { duocGiu } = (await import(
+      fileURLToPath(new URL("../../../scripts/avatar/mon-giu.mjs", import.meta.url))
+    )) as { duocGiu: (tep: string) => boolean };
+    const gom = (lop: string, ten: RegExp): Record<number, number[]> =>
+      Object.fromEntries(
+        Object.keys(bang)
           .filter((k) => ten.test(k))
-          .map((k) => bang[k]),
+          .flatMap((k) => Object.entries(bang[k]!))
+          .filter(([ma]) => duocGiu(`${lop}-${ma}.png`)),
       );
     lo = {
-      outfit: gom(/^OUTFITS_TP\d_MAU$/),
-      cloak: gom(/^CHOANG_TP\d_MAU$/),
-      hat: gom(/^MU_TP\d_MAU$/),
-      accessory: gom(/^PHU_KIEN_\d_MAU$/),
-      weaponSkin: gom(/^KIEM_LO_\d_MAU$/),
+      outfit: gom("outfit", /^OUTFITS_TP\d+_MAU$/),
+      cloak: gom("cloak", /^CHOANG_TP\d+_MAU$/),
+      hat: gom("hat", /^MU_TP\d+_MAU$/),
+      accessory: gom("accessory", /^PHU_KIEN_\d+_MAU$/),
+      weaponSkin: gom("weapon", /^KIEM_LO_\d+_MAU$/),
     };
   });
 
@@ -516,10 +521,10 @@ describe("layerFilesOf: ô y phục theo bậc áo bào và theo mã ngoại tra
           );
   });
 
-  it("mã ngoại trang CHƯA có hình (0, 1, 2, 6, rác) hoặc bộ hình không khai `outfitCodes` -> bộ theo bậc; gói L0 khai đủ mã 3..36 có tờ", () => {
+  it("mã ngoại trang CHƯA có hình (0, 1, 2, 6, rác) hoặc bộ hình không khai `outfitCodes` -> bộ theo bậc; gói L0 khai đủ mã 3..55 có tờ", () => {
     for (const v of [0, 1, 2, 6, 99, -3, 2.5, NaN])
       expect(outfitOf(withBac(2, { outfit: v })), String(v)).toBe("outfit-phap_y-nam.png");
-    expect(AVATAR_ART_L0.outfitCodes).toEqual(dai(3, 36));
+    expect(AVATAR_ART_L0.outfitCodes).toEqual(dai(3, 55));
     expect(outfitOf(withBac(2, { outfit: 12 }, "nu"), AVATAR_ART_L0)).toBe("outfit-12-nu.png");
     expect(outfitOf(withBac(2, { outfit: 3 }), AVATAR_ART_L0)).toBe("outfit-3-nam.png");
     expect(outfitOf(withBac(2, { outfit: 3 }), { ...AVATAR_ART_L0, outfitCodes: undefined })).toBe(
@@ -640,18 +645,18 @@ describe("weaponArtOf / layerFilesOf / layerPalettesOf: kiếm", () => {
       expect(weaponArtOf(withW(id), m), id).toEqual({ key: "1" });
   });
 
-  it("ngoại trang `weaponSkin` CÓ hình (mã 4..31) THẮNG vũ khí trang bị, màu theo `WEAPON_SKIN_COLORS`; mã chưa có hình / rác thì theo vũ khí", () => {
+  it("ngoại trang `weaponSkin` CÓ hình (mã 4..55) THẮNG vũ khí trang bị, màu theo `WEAPON_SKIN_COLORS`; mã chưa có hình / rác thì theo vũ khí", () => {
     const a = weaponArtOf(withW("han_vu_kiem", { weaponSkin: 4 }), AVATAR_ART_L0);
     expect(a.key).toBe("4");
     expect([...a.colors!]).toEqual([...WEAPON_SKIN_COLORS[4]!]);
     expect(layerFilesOf(withW(undefined, { weaponSkin: 4 }), AVATAR_ART_L0).weapon).toBe(
       "weapon-4.png",
     );
-    for (const ma of dai(5, 31)) {
+    for (const ma of dai(5, 55)) {
       const b = weaponArtOf(withW("han_vu_kiem", { weaponSkin: ma }), AVATAR_ART_L0);
       expect([b.key, ...b.colors!]).toEqual([String(ma), ...WEAPON_SKIN_COLORS[ma]!]);
     }
-    for (const v of [0, 1, 2, 3, 32, 99, -4, 4.5, NaN])
+    for (const v of [0, 1, 2, 3, 56, 99, -4, 4.5, NaN])
       expect(
         weaponArtOf(withW("han_vu_kiem", { weaponSkin: v }), AVATAR_ART_L0).key,
         String(v),
@@ -713,10 +718,10 @@ describe("mũ (lớp `hat`)", () => {
     );
   });
 
-  it("không có mũ khi: mã 0, mã chưa có hình, mã rác, bộ hình không khai `hat`, danh sách rỗng; gói L0 khai đủ hai mươi mũ có tờ", () => {
-    for (const v of [0, 21, 99, -1, 2.5, NaN])
+  it("không có mũ khi: mã 0, mã chưa có hình, mã rác, bộ hình không khai `hat`, danh sách rỗng; gói L0 khai đủ các mũ có tờ (mã 22, 26, 28, 29, 35 không được giữ)", () => {
+    for (const v of [0, 22, 35, 37, 99, -1, 2.5, NaN])
       expect(layerFilesOf(spec({ hat: v }), withHat), String(v)).not.toHaveProperty("hat");
-    expect(AVATAR_ART_L0.hat).toEqual(dai(1, 20));
+    expect(AVATAR_ART_L0.hat).toEqual(MU_CO);
     expect(layerFilesOf(spec({ hat: 2 }), AVATAR_ART_L0).hat).toBe("hat-2.png");
     expect(layerFilesOf(spec({ hat: 2 }), noHat)).not.toHaveProperty("hat");
     expect(layerFilesOf(spec({ hat: 2 }), { ...AVATAR_ART_L0, hat: [] })).not.toHaveProperty("hat");
@@ -728,12 +733,12 @@ describe("mũ (lớp `hat`)", () => {
     const k = (hat: number, m = withHat) => avatarLookKey(spec({ hat }), m);
     expect(k(1)).not.toBe(k(2));
     expect(k(1)).not.toBe(k(0));
-    expect(k(21)).toBe(k(0)); // mã 21 chưa có hình: coi như không đội
+    expect(k(22)).toBe(k(0)); // mã 22 không có hình: coi như không đội
     expect(avatarLookKey(spec({ hat: 2 }), noHat)).toBe(avatarLookKey(spec({}), noHat));
   });
 
   it("bảng nhuộm mũ: RIÊNG theo mã (`HAT_COLORS`), KHÔNG theo màu pháp bào, KHÔNG theo `dyeA` / `dyeB`; không đội mũ có hình thì dùng bảng chung", () => {
-    for (const code of dai(1, 20)) {
+    for (const code of MU_CO) {
       const dyed = { ...spec({ dyeA: 4, dyeB: 6, hat: code }), defaults: { main: 1, sub: 2 } };
       const p = layerPalettesOf(dyed, withHat);
       const q = layerPalettesOf(spec({ hat: code }), withHat);
@@ -765,12 +770,12 @@ describe("phụ kiện (lớp `accessory`)", () => {
     }
   });
 
-  it("không có phụ kiện khi: mã 0, mã chưa có hình, mã rác, bộ hình không khai `accessory`, danh sách rỗng; gói L0 khai đủ hai mươi sáu món có tờ; đeo cùng mũ và áo choàng thì đủ cả ba lớp tùy chọn", () => {
-    for (const v of [0, 27, 99, -1, 2.5, NaN])
+  it("không có phụ kiện khi: mã 0, mã chưa có hình, mã rác, bộ hình không khai `accessory`, danh sách rỗng; gói L0 khai đủ sáu mươi món có tờ; đeo cùng mũ và áo choàng thì đủ cả ba lớp tùy chọn", () => {
+    for (const v of [0, 61, 99, -1, 2.5, NaN])
       expect(layerFilesOf(spec({ accessory: v }), withAcc), String(v)).not.toHaveProperty(
         "accessory",
       );
-    expect(AVATAR_ART_L0.accessory).toEqual(dai(1, 26));
+    expect(AVATAR_ART_L0.accessory).toEqual(dai(1, 60));
     expect(layerFilesOf(spec({ accessory: 2 }), noAcc)).not.toHaveProperty("accessory");
     expect(
       layerFilesOf(spec({ accessory: 2 }), { ...AVATAR_ART_L0, accessory: [] }),
@@ -789,12 +794,12 @@ describe("phụ kiện (lớp `accessory`)", () => {
     const k = (accessory: number, m = withAcc) => avatarLookKey(spec({ accessory }), m);
     expect(k(1)).not.toBe(k(2));
     expect(k(1)).not.toBe(k(0));
-    expect(k(27)).toBe(k(0));
+    expect(k(61)).toBe(k(0));
     expect(avatarLookKey(spec({ accessory: 2 }), noAcc)).toBe(avatarLookKey(spec({}), noAcc));
   });
 
   it("bảng nhuộm phụ kiện: RIÊNG theo mã (`ACCESSORY_COLORS`), KHÔNG theo màu pháp bào, KHÔNG theo `dyeA` / `dyeB`; không đeo phụ kiện có hình thì dùng bảng chung", () => {
-    for (const code of dai(1, 26)) {
+    for (const code of dai(1, 60)) {
       const dyed = {
         ...spec({ dyeA: 4, dyeB: 6, accessory: code }),
         defaults: { main: 1, sub: 2 },
