@@ -1322,16 +1322,16 @@
       "files": [
         {
           "path": "map-han_mai_lu/props.json",
-          "bytes": 20811,
-          "sha256": "bc3bf02f4e957830c0d9541b730e88e085b084939c71f3e6582ca441c9bdfc4a"
+          "bytes": 22143,
+          "sha256": "4474ec33643c508d9a5b38b9d9d1bb762676c423c44509da464d0328b7ab99af"
         },
         {
           "path": "map-han_mai_lu/props.png",
-          "bytes": 24119,
-          "sha256": "d4f04f9cca185deaa5efb96b0ab874495f557f9b7bba36e0f90fb86001236ce9"
+          "bytes": 24948,
+          "sha256": "3b166397d25c20c890bae1917006726a7ac5f8fd705a5784b89fc6ebfaf11131"
         }
       ],
-      "bytes": 44930
+      "bytes": 47091
     },
     {
       "id": "map:han_van",

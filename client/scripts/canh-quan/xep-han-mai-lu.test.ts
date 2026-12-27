@@ -1,9 +1,15 @@
-import { T, TILE, getMap, propBlocks } from "@tien-gioi/shared";
+import { PLAYER_RADIUS, T, TILE, getMap, propBlocks } from "@tien-gioi/shared";
 import { HAN_MAI_LU_ID } from "@tien-gioi/shared/src/han-mai-lu";
 import { describe, expect, it } from "vitest";
 // @ts-expect-error mô-đun .mjs của công cụ dựng hình, không có kiểu
 import { HINH } from "./vung/han-mai-lu.mjs";
-import { DRESS_FRAMES, EDGE_JITTER, dressingOf, type DressPiece } from "./xep-han-mai-lu";
+import {
+  CHAN_VACH,
+  DRESS_FRAMES,
+  EDGE_JITTER,
+  dressingOf,
+  type DressPiece,
+} from "./xep-han-mai-lu";
 
 const map = getMap(HAN_MAI_LU_ID)!;
 const { w, h, town } = map.def;
@@ -49,7 +55,7 @@ describe("Xếp cảnh Hàn Mai Lư (#2663)", () => {
       if (p.slug === "vach_bang") expect(p.y).toBeLessThanOrEqual(cua.y);
       if (["mai_co", "tung_ganh_tuyet", "da_doi_tuyet"].includes(p.slug))
         expect(p.y).toBeGreaterThan(cua.y);
-      if (!p.cells && !["cum_bang", "san_bang"].includes(p.slug))
+      if (!p.cells && !["cum_bang", "san_bang", "tuyet_don"].includes(p.slug))
         expect(Math.abs(p.x - town.cx * TILE)).toBeGreaterThan(TILE);
     }
   });
@@ -63,6 +69,23 @@ describe("Xếp cảnh Hàn Mai Lư (#2663)", () => {
     expect(sat.length).toBeGreaterThan(5);
     for (const p of sat) expect(p.tint).toBeUndefined();
     expect(vach.find((p) => p.cells![0] === 0 && p.cells![1] === 0)!.tint).toBeLessThan(0x808080);
+  });
+
+  it("chân vách nào có chỗ đi được ngay dưới cũng có tuyết / băng dồn, thấp và không che người đứng sát vách", () => {
+    const cho = ds
+      .filter((p) => p.slug === "vach_bang")
+      .filter((p) => {
+        const [x, y, cw, cd] = p.cells!;
+        return [x, x + cw - 1].every(
+          (i) => ![T.Rock, T.Tree].includes(map.tiles[(y + cd) * w + i]!),
+        );
+      });
+    const don = ds.filter((p) => p.slug === "tuyet_don");
+    expect(cho.length).toBeGreaterThan(15);
+    expect(don.map((p) => [p.x, p.y])).toEqual(cho.map((p) => [p.x, p.y + CHAN_VACH]));
+    expect(CHAN_VACH).toBeLessThan(PLAYER_RADIUS);
+    // hai màu: tuyết phía sân, sương băng trong phòng
+    expect(new Set(don.map((p) => Math.floor(p.frame / 3)))).toEqual(new Set([0, 1]));
   });
 
   it("sàn băng: đúng một tấm, phủ vừa khít mọi ô sàn của thạch thất", () => {
