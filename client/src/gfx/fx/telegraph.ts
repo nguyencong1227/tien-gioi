@@ -193,6 +193,40 @@ export function warnCovers(plan: WarnPlan, px: number, py: number, pad = 0): boo
   return angleDiff(Math.atan2(py - plan.y, px - plan.x), plan.angle) <= plan.arc / 2 + slack;
 }
 
+/** Một nhịp hoạt hình của hình báo trước BD (ms): 8 khung một vòng (`NB_GONG` ở `bao-truoc.mjs`). */
+export const WARN_ART_FRAME_MS = 140;
+
+/**
+ * Số đo cho shader BD (`warn-art.ts`), ghi vào `out` (12 số, không cấp phát): r, [r0 | góc mở | bề rộng], góc, dáng (0 tròn, 1 vành khuyên, 2 quạt, 3 đường); tiến độ, khung,
+ * khung đáp (0 = chưa đáp, 1..3), đang đứng trong; góc trên trái và cỡ khung chữ nhật bọc vùng (hướng sang phải, dư 2 px).
+ */
+export function warnArtParams(
+  out: number[],
+  plan: WarnPlan,
+  elapsed: number,
+  danger: boolean,
+): number[] {
+  const { shape, r, r0, arc, w } = plan;
+  const line = shape === "line";
+  const cone = shape === "cone";
+  const half = line ? w / 2 : cone && arc < Math.PI ? r * Math.sin(arc / 2) : r;
+  const x0 = (line ? -half : cone && arc < Math.PI ? 0 : -r) - 2;
+  out[0] = r;
+  out[1] = line ? w : cone ? arc : r0;
+  out[2] = shape === "circle" ? 0 : plan.angle;
+  out[3] = line ? 3 : cone ? 2 : r0 > 0 ? 1 : 0;
+  out[4] = warnProgress(elapsed, plan.ms);
+  out[5] = Math.floor(elapsed / WARN_ART_FRAME_MS) % 8;
+  out[6] =
+    elapsed < plan.ms ? 0 : Math.min(3, 1 + Math.floor(((elapsed - plan.ms) / WARN_FADE_MS) * 3));
+  out[7] = danger ? 1 : 0;
+  out[8] = x0;
+  out[9] = -half - 2;
+  out[10] = (line ? r + half : r) + 2 - x0;
+  out[11] = half * 2 + 4;
+  return out;
+}
+
 export interface Pt {
   x: number;
   y: number;

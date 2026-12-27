@@ -71,6 +71,26 @@ const KHE = (() => {
   return ra;
 })();
 
+/**
+ * Khe nứt cho shader trong game (`client/src/gfx/fx/warn-art.ts`): ảnh `n` x `n` phủ [-r, r], R = khoảng cách tới khe đậm nhất (0,06 r = 255), G = nửa bề rộng khe tại đó (4 px = 255).
+ * Khe nào đậm nhất tuỳ cỡ vùng (bề rộng tính bằng px, khoảng cách theo r): chọn ở r = 150, cỡ hay gặp nhất.
+ */
+export function anhNut(n = 256) {
+  const m = moi(n, n);
+  return m.to((u, t) => {
+    const [x, y] = [(u / n) * 2 - 1, (t / n) * 2 - 1];
+    let [b, xa, rong] = [-1e9, 1, 1];
+    for (const [ax, ay, bx, by, ra, rb] of KHE) {
+      const [px, py, dx, dy] = [x - ax, y - ay, bx - ax, by - ay];
+      const s = max(0, min(1, (px * dx + py * dy) / (dx * dx + dy * dy)));
+      const [d, w] = [hypot(px - s * dx, py - s * dy), ra + (rb - ra) * s];
+      if (1 - (d * 150) / w > b) [b, xa, rong] = [1 - (d * 150) / w, d, w];
+    }
+    const g = Math.round((rong / 4) * 255);
+    return [(Math.round(min(1, xa / 0.06) * 255) << 16) | (g << 8), 255];
+  });
+}
+
 /** Khe nứt đứng yên giữa các khung: tính một lần cho mỗi vùng. */
 const NHO = new WeakMap();
 

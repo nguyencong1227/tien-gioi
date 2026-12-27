@@ -19,6 +19,7 @@ Bản phát hành theo QUYET_DINH_M3 mục 115 (người dùng đồng ý; giữ
 
 ### Người chơi
 
+- **Vùng báo trước đòn của quái và trùm có hình riêng (M, #2942, QUYET_DINH_M3 mục 116.1):** đòn đập đất nứt toả từ chân, vành khuyên cuốn lửa và mép trong màu ngọc là chỗ an toàn, đòn quạt có vết cào, đòn lao có mũi tên chỉ hướng. Vùng trúng không đổi; bậc Thấp và giảm chuyển động giữ hình cũ.
 - **Mưa ở Âm Sương Trạch (M, #2901, QUYET_DINH_M3 mục 116.6):** đầm lầy có mưa rơi xiên và gợn nước trên đất, thay đốm ma trơi bay. Không có ở đồ hoạ bậc Thấp hoặc khi giảm chuyển động.
 - **Mọi chiêu của mọi trùm có hình riêng (M nối vào game, QUYET_DINH_M3 mục 116.1, `Refs #2987`):** thêm 71 hình (CT-53..123) cho 17 trùm từ Giao Hoàng tới Bạch Sát Hổ Vương; tải theo trùm đang đánh, bậc Thấp giữ hình báo trước như cũ.
 - **Mười lăm chiêu và khoảnh khắc rồng / rắn có hình mới (M nối vào game, I vẽ, QUYET_DINH_M3 mục 115.4, `Refs #2986`, `Refs #2900`):** sáu chiêu người chơi (Triền Xà Tỏa Hầu, Long Tượng Hộ Thể, Tỏa Long Cầm Nã, Hàn Giao Tiễn, Quy Xà Hộ Thể, Lôi Kiếp Giáng Thế) và năm chiêu trùm (Thanh Xà, Hắc Giao, Thiên Hàn Vương, hai chiêu của Long Huyết Giao Vương) hiện rồng / rắn vẽ lại thay cho hạt; trùm họ Xà có hiệu ứng xuất hiện, lột xác, gục riêng; trùm họ Giao gục thì long hồn bay lên. Bậc Thấp vẫn giữ hiệu ứng cũ ở chiêu trùm và khoảnh khắc trùm.
