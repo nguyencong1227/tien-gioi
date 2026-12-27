@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { COSMETICS } from "../../../shared/src/cosmetics";
 import { CHOANG } from "./ao-choang.mjs";
-import { frameLayers, LOOKS, OUTFIT_BAC } from "./compose.mjs";
+import { frameLayers, LOOKS } from "./compose.mjs";
 import { MA_HAI_KD, MA_OUTFIT_KD } from "./do-khoi-dau.mjs";
 import { DRAWN_DIRS, SHEET_ANIMS, writeTrangPhuc6 } from "./gen-avatar.mjs";
 import { HAI } from "./hai.mjs";
@@ -72,20 +72,12 @@ describe("mã", () => {
 
 describe("y phục 37-42", () => {
   it.each(CO)(
-    "%s: MỌI khung: không chạm mép, chỉ màu quy ước, khác nhau và khác áo cũ",
+    "%s: MỌI khung: không chạm mép, chỉ màu quy ước, khác nhau (với áo cũ: khac-nhau-y-phuc)",
     (_i, S) => {
       const ok = new Set(["MAIN", "SUB", "WHITE", "GOLD"].flatMap(dai));
       moiKhung((g, d, a, f) => {
         const nhan = `${g} ${d} ${a} ${f}`;
-        const ma = [
-          ...OUTFIT_BAC,
-          ...MA_OUTFIT_KD,
-          ...MA_OUTFIT_TP2,
-          ...MA_OUTFIT_TP3,
-          ...MA_OUTFIT_TP4,
-          ...MA_OUTFIT_TP5,
-          ...TP.MA_OUTFIT_TP6,
-        ];
+        const ma = TP.MA_OUTFIT_TP6;
         const hinh = ma.map((o: string) => lop(S, { outfit: o }, g, d, a, f));
         expect(new Set(hinh.map((p) => JSON.stringify(p))).size, nhan).toBe(ma.length);
         const ngoi = a === "meditate" || a === "die";

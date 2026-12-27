@@ -281,7 +281,7 @@ describe("Nguyên Anh: vật phẩm, rèn, cửa hàng (M7.5c)", () => {
     }
   });
 
-  it("năm NPC Hàn Vân đứng trong trạm, trên ô đi lại được, cách nhau > 64 px, có lời thoại; thợ rèn và lái buôn dùng được (sứ giả Huyền Vũ #2036 + sứ giả Thanh Vân #3132)", () => {
+  it("sáu NPC Hàn Vân đứng trong trạm, trên ô đi lại được, cách nhau > 64 px, có lời thoại; thợ rèn và lái buôn dùng được (sứ giả Huyền Vũ #2036 + sứ giả Thanh Vân & kiếm khách Ngân Hạc #3132)", () => {
     const hv = getMap(HAN_VAN_ID)!;
     const npcs = npcsOfMap(HAN_VAN_ID);
     expect(npcs.map((n) => n.id)).toEqual([
@@ -290,6 +290,7 @@ describe("Nguyên Anh: vật phẩm, rèn, cửa hàng (M7.5c)", () => {
       "tho_ren_han",
       "uy_tri_han", // mục 83 #2036: sứ giả Huyền Vũ Môn (điểm đến tông môn nguồn) + 2 việc phụ
       "to_kiem_thanh", // mục 83 #3132 PR1: sứ giả Thanh Vân Kiếm Tông + việc phụ Kiếm uy Hàn Vân
+      "yen_bac_quy", // mục 83 #3132 PR2: kiếm khách Ngân Hạc Kiếm Tông + việc phụ "Tin gửi Huyền Vũ"
     ]);
     for (const n of npcs) {
       expect(hv.inTown(n.x, n.y), n.id).toBe(true);
