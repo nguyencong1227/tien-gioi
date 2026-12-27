@@ -1,9 +1,8 @@
 // Huy hiệu trạng thái TRONG GAME (UI-09; người dùng duyệt 25/12/2026, mục 102.2, #2840). Hình do `giao-dien/ui.mjs` vẽ (cùng mã với bản ở trang duyệt, test `ui-tu-lam.test.ts`);
-// `gen-assets.mjs` ghi MỘT dải ngang 16 khung 20x20 vào `public/assets/status/huy-hieu.png` = ĐÚNG mẫu đã duyệt `docs/art/tu-lam/UI-09/T.png` (14 trạng thái + phù / dấu của Hỏa), `style.css`
-// cắt bằng `.st-badge.co-hinh::before` theo `--st-i`, `status-badges.ts` đặt lớp `co-hinh` và `--st-i` = chỉ số trong `BADGE_FRAME_ORDER`. Phù / dấu của TÁM hệ ngoài Hỏa chưa có khung duyệt (I vẽ
-// ở #3151, A chọn 26/12): ô của chúng giữ dạng chữ như cũ, không để ô trống.
-// Test này canh phần NỐI: dải khớp mẫu đã duyệt và mã vẽ, thứ tự khung khớp client, tập trạng thái chưa có hình là ĐÚNG tám hệ đó (trạng thái mới thêm vào `STATUSES` làm test đỏ để quyết
-// định: vẽ hay khai chưa có hình), hình có hại / có lợi khác HÌNH đế (không chỉ màu), ô không hình KHÔNG dính lớp / biến của hình, và CSS cắt đúng khung.
+// `gen-assets.mjs` ghi MỘT dải ngang 32 khung 20x20 vào `public/assets/status/huy-hieu.png` = ĐÚNG hai mẫu đã duyệt `docs/art/tu-lam/UI-09/T.png` (14 trạng thái + phù / dấu của Hỏa) rồi
+// `UI-10/T.png` (phù / dấu tám hệ còn lại, duyệt 27/12, #3151); `style.css` cắt bằng `.st-badge.co-hinh::before` theo `--st-i`, `status-badges.ts` đặt lớp `co-hinh` và `--st-i` = chỉ số trong
+// `BADGE_FRAME_ORDER`. Test này canh phần NỐI: dải khớp mẫu đã duyệt và mã vẽ, thứ tự khung khớp client, MỌI trạng thái có hình (trạng thái mới thêm vào `STATUSES` làm test đỏ để quyết định: vẽ
+// hay khai chưa có hình), hình có hại / có lợi khác HÌNH đế (không chỉ màu), và CSS cắt đúng khung.
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import zlib from "node:zlib";
@@ -13,7 +12,9 @@ import { BADGE_FRAME_ORDER, BADGE_ICON_SIZE, badgeIconIndex, badgeViews } from "
 
 const SRC = fileURLToPath(new URL(".", import.meta.url));
 const DAI = fileURLToPath(new URL("../public/assets/status/huy-hieu.png", import.meta.url));
-const MAU_DUYET = fileURLToPath(new URL("../../docs/art/tu-lam/UI-09/T.png", import.meta.url));
+const MAU_DUYET = ["UI-09", "UI-10"].map((ma) =>
+  fileURLToPath(new URL(`../../docs/art/tu-lam/${ma}/T.png`, import.meta.url)),
+);
 /** CSS bỏ chú thích (lời giải thích có nhắc chữ "content", "url"...). */
 const code = (f: string) => fs.readFileSync(`${SRC}${f}`, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
 
@@ -49,16 +50,15 @@ const N = BADGE_ICON_SIZE;
 const alphaAt = (d: { w: number; data: Uint8Array }, i: number, x: number, y: number) =>
   d.data[(y * d.w + i * N + x) * 4 + 3];
 
-/** Phù / dấu của tám hệ ngoài Hỏa: CHƯA có khung duyệt (I vẽ ở #3151), ô giữ dạng chữ. */
-const HE_NGOAI_HOA = ["kim", "moc", "thuy", "tho", "bang", "phong", "loi", "am"];
-const CHUA_CO_HINH = HE_NGOAI_HOA.flatMap((he) => [`amp_${he}`, `mark_${he}`]);
+/** Trạng thái khai là CHƯA có khung duyệt (ô giữ dạng chữ). */
+const CHUA_CO_HINH: string[] = [];
 
 describe("huy hiệu trạng thái trong game (UI-09, #2840)", () => {
   it("thứ tự khung ở client (`BADGE_FRAME_ORDER`) khớp ĐÚNG thứ tự dải của mã vẽ (`HUY_HIEU_THU_TU`), mỗi id có thật trong STATUSES và không trùng", async () => {
     const m = await ui();
     expect(BADGE_FRAME_ORDER).toEqual(m.HUY_HIEU_THU_TU);
     expect(new Set(BADGE_FRAME_ORDER).size).toBe(BADGE_FRAME_ORDER.length);
-    expect(BADGE_FRAME_ORDER).toHaveLength(16);
+    expect(BADGE_FRAME_ORDER).toHaveLength(32);
     const ids = new Set(STATUSES.map((s) => s.id));
     for (const id of BADGE_FRAME_ORDER) expect(ids.has(id as never), id).toBe(true);
     BADGE_FRAME_ORDER.forEach((id, i) => expect(badgeIconIndex(id), id).toBe(i));
@@ -67,13 +67,13 @@ describe("huy hiệu trạng thái trong game (UI-09, #2840)", () => {
     expect(m.HUY_HIEU.h).toBe(N);
   });
 
-  it("trạng thái CHƯA có hình đúng là phù / dấu của tám hệ ngoài Hỏa: thêm trạng thái mới vào STATUSES thì test đỏ để quyết (vẽ khung hay khai chưa có hình)", () => {
+  it("mọi trạng thái trong STATUSES có hình (trừ cái khai ở `CHUA_CO_HINH`): thêm trạng thái mới vào STATUSES thì test đỏ để quyết (vẽ khung hay khai chưa có hình)", () => {
     const thieu = STATUSES.map((s) => s.id as string).filter((id) => badgeIconIndex(id) === null);
     expect(thieu.sort()).toEqual([...CHUA_CO_HINH].sort());
     for (const id of CHUA_CO_HINH) expect(BADGE_FRAME_ORDER, id).not.toContain(id);
   });
 
-  it("assets/status/huy-hieu.png: một dải 16 x 20 x 20, KHỚP TỪNG ĐIỂM với mã vẽ VÀ với mẫu đã duyệt `UI-09/T.png`", async () => {
+  it("assets/status/huy-hieu.png: một dải 32 x 20 x 20, KHỚP TỪNG ĐIỂM với mã vẽ VÀ với hai mẫu đã duyệt nối liền", async () => {
     const m = await ui();
     const f = decode(fs.readFileSync(DAI));
     expect([f.w, f.h]).toEqual([BADGE_FRAME_ORDER.length * N, N]);
@@ -82,12 +82,21 @@ describe("huy hiệu trạng thái trong game (UI-09, #2840)", () => {
       Buffer.from(f.data).equals(Buffer.from(ve.data)),
       "lệch điểm ảnh: chạy `npm run assets -w client`",
     ).toBe(true);
-    const duyet = decode(fs.readFileSync(MAU_DUYET));
-    expect([duyet.w, duyet.h]).toEqual([f.w, f.h]);
-    expect(
-      Buffer.from(f.data).equals(Buffer.from(duyet.data)),
-      "dải trong game KHÁC mẫu người dùng đã duyệt (docs/art/tu-lam/UI-09/T.png)",
-    ).toBe(true);
+    let x0 = 0;
+    for (const tep of MAU_DUYET) {
+      const duyet = decode(fs.readFileSync(tep));
+      expect(duyet.h, tep).toBe(N);
+      for (let y = 0; y < N; y++) {
+        const hang = f.data.subarray((y * f.w + x0) * 4, (y * f.w + x0 + duyet.w) * 4);
+        const goc = duyet.data.subarray(y * duyet.w * 4, (y + 1) * duyet.w * 4);
+        expect(
+          Buffer.from(hang).equals(Buffer.from(goc)),
+          `hàng ${y} KHÁC mẫu đã duyệt ${tep}`,
+        ).toBe(true);
+      }
+      x0 += duyet.w;
+    }
+    expect(x0).toBe(f.w);
   });
 
   it("mỗi khung có hình thật và KHÔNG khung nào trùng khung khác", () => {
@@ -118,7 +127,7 @@ describe("huy hiệu trạng thái trong game (UI-09, #2840)", () => {
     });
   });
 
-  it("mỗi ô có hình mang chỉ số khung của đúng trạng thái đó; ô chưa có hình (hệ ngoài Hỏa) có `icon` null", () => {
+  it("mỗi ô có hình mang chỉ số khung của đúng trạng thái đó, kể cả phù / dấu các hệ", () => {
     const views = badgeViews([
       ["burn", 3000],
       ["amp_hoa", 5000, 0.2],
@@ -128,16 +137,9 @@ describe("huy hiệu trạng thái trong game (UI-09, #2840)", () => {
     ]);
     // `badgeViews` xếp có hại trước có lợi sau: so theo id, không theo thứ tự đầu vào
     expect(views).toHaveLength(5);
-    for (const v of views)
-      expect(v.icon, v.id).toBe(
-        CHUA_CO_HINH.includes(v.id) ? null : BADGE_FRAME_ORDER.indexOf(v.id),
-      );
-    expect(
-      views
-        .filter((v) => v.icon !== null)
-        .map((v) => v.id)
-        .sort(),
-    ).toEqual(["amp_hoa", "burn", "mark_hoa"]);
+    for (const v of views) expect(v.icon, v.id).toBe(BADGE_FRAME_ORDER.indexOf(v.id));
+    expect(views.find((v) => v.id === "amp_loi")!.icon).toBe(28);
+    expect(views.find((v) => v.id === "mark_am")!.icon).toBe(31);
   });
 
   it("CSS: `.st-badge.co-hinh::before` cắt đúng khung 20x20 từ dải, hình đứng cạnh chữ và KHÔNG có chữ (trang trí); ô thường không có `::before`", () => {

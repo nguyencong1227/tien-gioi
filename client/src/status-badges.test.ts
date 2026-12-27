@@ -190,9 +190,9 @@ describe("status-badges: StatusBadgesDom", () => {
     expect(haste.vars["--st-i"]).toBe("8");
   });
 
-  it("ô của trạng thái CHƯA có hình (phù hệ Lôi: tám hệ ngoài Hỏa) giữ dạng chữ: không lớp `co-hinh`, không `--st-i`", () => {
+  it("ô của trạng thái CHƯA có hình (`icon` null, vd trạng thái mới chưa vẽ) giữ dạng chữ: không lớp `co-hinh`, không `--st-i`", () => {
     const { box, dom } = setup();
-    dom.render(badgeViews([["amp_loi", 5000, 0.2]]));
+    dom.render(badgeViews([["amp_loi", 5000, 0.2]]).map((v) => ({ ...v, icon: null })));
     const [el] = box.children;
     expect(el.className).toBe("st-badge helpful");
     expect(el.vars["--st-i"]).toBeUndefined();
