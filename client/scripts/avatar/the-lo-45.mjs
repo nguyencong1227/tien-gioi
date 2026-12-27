@@ -45,7 +45,7 @@ const TA = {
     184: "đinh vít ren xoắn chót thép",
     185: "măng tây búp xếp vảy",
     186: "vòi sen phun tia nước",
-    187: "kẹp phơi lò xo vàng",
+    187: "kẹp phơi lò xo màu phụ",
   },
 };
 export function theLo45() {

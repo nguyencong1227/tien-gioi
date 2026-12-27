@@ -388,12 +388,14 @@ export const KIEM_LO_45 = {
       if (t < 0 || t > dai) return null;
       const [g, a] = [dai - t, Math.abs(s)];
       if (t < 2.4) return a < 3 ? [SUB, s < 0 ? 0 : 1] : null;
-      if (g < 3) return a < 0.5 + g * 0.55 ? [STEEL, s < 0 ? 0 : 1] : null;
+      // chót nhọn dài hơn ở cỡ lớn, không thì nhìn chéo thành đầu vuông
+      const chot = dai > 13 ? 4.5 : 3;
+      if (g < chot) return a < 0.5 + (g * 1.65) / chot ? [STEEL, s < 0 ? 0 : 1] : null;
       const ren = (g + s * 0.5 + 20) % 3 < 1.5;
       return a < (ren ? 3 : 2) ? [MAIN, ren ? 0 : 2] : null;
     },
   },
-  // măng tây: cọng màu chính, tai lá màu phụ so le, búp nhọn xếp vảy
+  // măng tây: cọng màu chính, tai lá màu phụ so le, búp dài nhọn xếp vảy chữ V
   185: {
     ten: "Lô duẩn",
     id: "ws_mang_tay",
@@ -401,20 +403,18 @@ export const KIEM_LO_45 = {
     hinh({ t, s, dai }) {
       if (t < 0 || t > dai) return null;
       const [g, a] = [dai - t, Math.abs(s)];
-      const n = dai * 0.46;
-      if (g < n)
-        return a < Math.min(0.9 + g * 0.8, 3.1, (n - g) * 0.8 + 2.1)
-          ? (g + a + 20) % 2.6 < 1.2
-            ? [SUB, s < 0 ? 0 : 1]
-            : [MAIN, s < 0 ? 0 : 1]
-          : null;
+      const n = dai * 0.6;
+      if (g < n) {
+        const w = Math.min(0.5 + g * 0.5, 3.4, (n - g) * 0.6 + 1.9);
+        return a < w ? [(g - a * 1.2 + 20) % 4 < 1.4 ? SUB : MAIN, s < 0 ? 0 : 1] : null;
+      }
       if (a >= 2) return null;
       return (g - n) % 4 < 2 && s * (Math.floor((g - n) / 4) % 2 ? 1 : -1) > 0
         ? [SUB, 1]
         : [MAIN, s < 0 ? 0 : 1];
     },
   },
-  // vòi sen: tay cầm màu chính, bát sen loe, mặt thép đục lỗ, tia nước màu phụ xen trắng
+  // vòi sen: tay cầm màu chính, bát sen loe, mặt thép đục lỗ, ba tia nước màu phụ ngả trắng ở chót
   186: {
     ten: "Liên bồng đầu",
     id: "ws_voi_sen",
@@ -422,13 +422,15 @@ export const KIEM_LO_45 = {
     hinh({ t, s, dai }) {
       if (t < 0 || t > dai) return null;
       const [g, a] = [dai - t, Math.abs(s)];
-      if (g < 3) return a < 4.8 - g * 0.3 ? (Math.floor(s + 20) % 2 ? [SUB, 0] : [WHITE, 0]) : null;
-      if (g < 4) return a < 5 ? [STEEL, Math.floor(s + 20) % 2 ? 1 : 2] : null;
-      if (g < 7) return a < 5 - (g - 4) * 1.2 ? [MAIN, s < 0 ? 0 : 1] : null;
+      // ba tia nước tách rời: phủ kín cả hàng thì đọc ra lông bàn chải
+      if (g < 3.6)
+        return a < 5 && Math.abs(((s + 5) % 3.4) - 1.6) < 1.2 ? [g < 1.6 ? WHITE : SUB, 0] : null;
+      if (g < 4.8) return a < 5 ? [STEEL, Math.floor(s + 20) % 2 ? 1 : 2] : null;
+      if (g < 8) return a < 5 - (g - 4.8) * 1.2 ? [MAIN, s < 0 ? 0 : 1] : null;
       return a < 1.4 ? [MAIN, s < 0 ? 0 : 1] : null;
     },
   },
-  // kẹp phơi: hai má kẹp màu chính hở khe ở mũi, lò xo vàng siết ngang, đuôi màu phụ
+  // kẹp phơi: cả thân màu chính, hai má dài hở khe ở mũi, lò xo màu phụ siết ngang, đuôi có khe dọc
   187: {
     ten: "Y giáp",
     id: "ws_kep_phoi",
@@ -436,10 +438,15 @@ export const KIEM_LO_45 = {
     hinh({ t, s, dai }) {
       if (t < 0 || t > dai) return null;
       const [g, a] = [dai - t, Math.abs(s)];
-      if (g > 5 && g < 7) return a < 6 ? [GOLD, Math.floor(s + 20) % 2 ? 0 : 1] : null;
-      if (g <= 5)
-        return a < 4.6 - (g < 1 ? 1 : 0) && (g > 4 || a >= 1) ? [MAIN, s < 0 ? 0 : 1] : null;
-      return a < 3.4 ? [SUB, s < 0 ? 0 : 1] : null;
+      const n = dai * 0.5;
+      if (g > n && g < n + 2) return a < 4.4 ? [SUB, s < 0 ? 0 : 1] : null;
+      if (g <= n)
+        return a >= 0.9 && a < Math.min(3.6, 2.2 + g * 0.5)
+          ? [MAIN, s < 0 ? 0 : 1]
+          : g > n - 1 && a < 1
+            ? [MAIN, 2]
+            : null;
+      return a < 3.4 ? [MAIN, a < 0.9 ? 3 : s < 0 ? 0 : 1] : null;
     },
   },
 };

@@ -961,11 +961,10 @@ describe("ngoại hình vũ khí 184-187", () => {
     const beM = (x: number) =>
       mt.filter((q) => q[0] === x && (coM.includes(q) || vaT.includes(q))).length;
     const xaM = max([...coM, ...vaT], 0);
-    const [bupM, canM] = [
-      vaT.filter((q) => q[0] > xaM * 0.6),
-      vaT.filter((q) => q[0] <= xaM * 0.6),
-    ];
-    expect(coM.length, "cọng").toBeGreaterThanOrEqual(34);
+    // búp chiếm ba phần năm chót, phần còn lại là cọng mang tai lá
+    const chiaM = min([...coM, ...vaT], 0) + (xaM - min([...coM, ...vaT], 0)) * 0.38;
+    const [bupM, canM] = [vaT.filter((q) => q[0] > chiaM), vaT.filter((q) => q[0] <= chiaM)];
+    expect(coM.length, "cọng").toBeGreaterThanOrEqual(30);
     expect(bupM.length, "vảy búp").toBeGreaterThanOrEqual(10);
     expect(canM.length, "tai lá").toBeGreaterThanOrEqual(6);
     expect(
@@ -980,7 +979,7 @@ describe("ngoại hình vũ khí 184-187", () => {
     ).toBe(true);
     expect(Math.max(...hang(bupM, 0).map(beM)) - beM(1), "búp phình").toBeGreaterThanOrEqual(6);
     expect(Math.max(...hang(bupM, 0).map(beM)) - beM(xaM), "búp nhọn").toBeGreaterThanOrEqual(4);
-    // 186: tay cầm mảnh, bát loe, mặt thép, tia nước sọc màu phụ xen trắng ở chót
+    // 186: tay cầm mảnh, bát loe, mặt thép, ba tia nước TÁCH RỜI ngả trắng ở chót
     const vs = o0("186");
     const [baV, thV, nuV, traV] = [
       cua(vs, "MAIN"),
@@ -991,42 +990,35 @@ describe("ngoại hình vũ khí 184-187", () => {
     expect(rong(baV), "bát loe").toBeGreaterThanOrEqual(8);
     expect(baV.filter((q) => q[0] === min(baV, 0)).length, "tay cầm mảnh").toBeLessThanOrEqual(2);
     expect([hang(thV, 0).length, rong(thV)], "mặt sen").toEqual([1, 10]);
-    expect(nuV.length, "tia nước").toBeGreaterThanOrEqual(13);
-    expect(traV.length, "bọt trắng").toBeGreaterThanOrEqual(13);
-    expect(
-      nuV.every((q) => traV.every((v) => v[1] !== q[1])),
-      "tia sọc dọc",
-    ).toBe(true);
-    expect(hang(nuV).length, "nhiều tia").toBeGreaterThanOrEqual(5);
+    expect(cum([...nuV, ...traV]), "ba tia rời").toBe(3);
+    expect(hang([...nuV, ...traV]).length, "hở giữa các tia").toBeLessThanOrEqual(8);
+    expect(Math.min(nuV.length, traV.length), "nước và bọt").toBeGreaterThanOrEqual(8);
+    expect(min(traV, 0) > max(nuV, 0), "bọt ở chót").toBe(true);
     expect(
       min([...nuV, ...traV], 0) > max(thV, 0) && min(thV, 0) > max(baV, 0),
       "thứ tự nước, mặt sen, bát",
     ).toBe(true);
-    // 187: hai má kẹp màu chính hở khe ở mũi, lò xo vàng ngang rộng nhất, đuôi màu phụ
+    // 187: một màu gỗ từ đuôi tới mũi, hai má dài hở khe, lò xo màu phụ ôm ngang
     const kp = o0("187");
-    const [maP, xoP, duP] = [cua(kp, "MAIN"), cua(kp, "GOLD"), cua(kp, "SUB")];
-    expect(maP.length, "má kẹp").toBeGreaterThanOrEqual(40);
+    const [goP, xoP] = [cua(kp, "MAIN"), cua(kp, "SUB")];
+    const maP = goP.filter((q) => q[0] > max(xoP, 0));
+    const duP = goP.filter((q) => q[0] < min(xoP, 0));
     const kheP = hang(maP, 0).filter(
       (x) => !maP.some((q) => q[0] === x && (q[1] === 0 || q[1] === -1)),
     );
-    expect(kheP.length, "khe hở").toBeGreaterThanOrEqual(4);
+    expect(kheP.length, "khe hở").toBeGreaterThanOrEqual(S.R > 6 ? 7 : 5);
     expect(kheP, "khe tới mũi").toContain(max(maP, 0));
     expect(cum(maP), "hai má liền gốc").toBe(1);
-    expect(
-      [
-        hang(xoP, 0).length,
-        new Set(xoP.filter((q) => q[2] !== dai("GOLD")[3]).map((q) => q[2])).size,
-      ],
-      "lò xo",
-    ).toEqual([2, 2]);
-    expect(rong(xoP) - Math.max(rong(maP), rong(duP)), "lò xo nhô hai bên").toBeGreaterThanOrEqual(
-      1,
-    );
-    expect(duP.length, "đuôi kẹp").toBeGreaterThanOrEqual(30);
+    expect(hang(xoP, 0).length, "lò xo").toBe(2);
+    expect(rong(xoP) - rong(maP), "lò xo ôm hết má").toBeGreaterThanOrEqual(0);
+    expect(rong(xoP) - rong(duP), "lò xo nhô hơn đuôi").toBeGreaterThanOrEqual(1);
     expect(rong(duP), "đuôi bè").toBeGreaterThanOrEqual(6);
-    expect(min(maP, 0) > max(xoP, 0) && min(xoP, 0) > max(duP, 0), "thứ tự má, lò xo, đuôi").toBe(
-      true,
-    );
+    expect(
+      hang(duP, 0).every((x) =>
+        duP.some((q) => q[0] === x && q[1] === 0 && q[2] === dai("MAIN")[3]),
+      ),
+      "khe dọc ở đuôi",
+    ).toBe(true);
   });
 
   it.each(CO)(
