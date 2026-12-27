@@ -460,7 +460,7 @@ export const LANG_HOANG: BoCuc = {
   npc: {
     quan_uy_tuyet_dao: [75.5, 94.2],
     do_thap_tam_nuong: [54.5, 94.8],
-    lai_buon_tuyet_dao: [59.8, 100.4],
+    lai_buon_tuyet_dao: [59.3, 100.4],
     tho_ren_tuyet_dao: [74.6, 100.6],
     doan_moc_thu: [69.4, 96.3],
     lac_thanh_son: [69.6, 99.4],

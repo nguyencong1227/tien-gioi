@@ -47,8 +47,9 @@
  * 8 (đảo bay, #2989): vài ô hồ ở Thiên Môn Hạ thành đảo / cầu đi được; client cũ còn đoán là nước nên bị giật về. `MIN_PROTOCOL_VERSION` KHÔNG đổi.
  * 9 (khu dân cư, mục 114 / 115, #3175): Lạc Hà Trấn và Uy Vân Kinh có vùng trấn, nhà, tường, suối, chỗ đứng NPC mới; client cũ đoán theo địa hình cũ
  * nên bị giật về ở nhà / tường và thấy NPC chỗ cũ. `MIN_PROTOCOL_VERSION` KHÔNG đổi.
+ * 10 (khu dân cư đợt hai, #3175): 13 nơi còn lại đổi địa hình trấn và chỗ đứng NPC như trên; client cũ bị giật về ở nhà / tường. `MIN_PROTOCOL_VERSION` KHÔNG đổi.
  */
-export const PROTOCOL_VERSION = 9;
+export const PROTOCOL_VERSION = 10;
 
 /** Phiên bản thấp nhất server còn nhận. 0 = nhận cả client chưa biết tới `v`. */
 export const MIN_PROTOCOL_VERSION = 0;
