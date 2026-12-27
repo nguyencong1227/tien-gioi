@@ -39,6 +39,7 @@ const KHUON = {
     up_right: ["kzzk.", "kabk.", "kaabk", "kabbk", ".kkk."],
   },
 };
+export { GAU_MAU };
 /** Cả hai cổ chân nhấc quá chừng này điểm (khung 40x52) thì là đang bay, không phải bước hay chạy. */
 const BAY = 5;
 const guongKhuon = (K) => K.map((h) => [...h].reverse().join(""));

@@ -2,6 +2,7 @@
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { BOOTS_COLORS } from "../../src/gfx/avatar/look-assets";
 import { frameLayers, LOOKS, OUTFITS } from "./compose.mjs";
 import { HAI_KD_MAU } from "./do-khoi-dau.mjs";
 import { DONG_TAC } from "./dong-tac.mjs";
@@ -190,6 +191,8 @@ describe("hài 4-19 theo mẫu", () => {
     } as Record<string, number[]>); // prettier-ignore
     expect(mau.map(([m]) => m).sort((a, b) => +a - +b)).toEqual(MA_HAI_GON);
     expect(new Set(mau.map(([, c]) => JSON.stringify(c))).size).toBe(16);
+    // client nhuộm hài trong game bằng đúng màu của thẻ duyệt
+    for (const [m, c] of mau) expect(BOOTS_COLORS[+m], m).toEqual(c);
     for (const [m, cap] of mau)
       for (const c of cap) {
         const k = [c >> 16, (c >> 8) & 255, c & 255];
