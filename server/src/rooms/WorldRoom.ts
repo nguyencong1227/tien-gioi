@@ -53,6 +53,7 @@ import {
   wrongMapMessage,
   addCoin,
   LOOK_MSG,
+  LIFE_MSG,
   cosmeticOf,
   defaultLook,
   encodeLook,
@@ -245,6 +246,7 @@ import {
 } from "../systems/hidden-zone";
 import { audit, auditCoinThreshold } from "../audit";
 import { bossMovesOf } from "../systems/boss-config";
+import { lifeFlagFromEnv } from "../systems/tho-nguyen-msg";
 import { ambushBotsOn, ambushMinPotions, ambushOn } from "../systems/ambush-config";
 import {
   ambushDropOffer,
@@ -430,12 +432,15 @@ export class WorldRoom extends Room<WorldState> {
         worldBoss: (sid, msg) => this.sendTo(sid, SOCIAL_MSG.worldBoss, msg),
         finalChoiceState: (sid, msg) => this.sendTo(sid, FINAL_CHOICE_MSG.state, msg),
         wardrobe: (sid, msg) => this.sendTo(sid, LOOK_MSG.wardrobe, msg),
+        life: (sid, msg) => this.sendTo(sid, LIFE_MSG, msg), // thọ nguyên: tin riêng cho chủ (mục 2.5)
       },
       map,
       this.hub,
     );
     // Chết do quái = luân hồi: lưu hồ sơ ở trạng thái Hoàng Tuyền, cộng Duyên, gửi màn hình Hoàng Tuyền
     w.reincarnate = true;
+    // Thọ nguyên (mục 118, lát 2): mặc định `off` (không đếm); `THO_NGUYEN=show|full` để bật. Bật ở bản thật cần người dùng đồng ý riêng.
+    w.thoNguyen = lifeFlagFromEnv(process.env);
     w.bossMoves = bossMovesOf(process.env); // bộ chiêu trùm (mục 42): mặc định tắt, `BOSS_MOVES=on` để bật
     // Gặp chặn đường (mục 52): mặc định TẮT (`w.ambush` null), `AMBUSH=on` để bật; ngẫu nhiên do phòng tiêm vào (system không gọi `Math.random` trong tick)
     if (ambushOn(process.env)) {

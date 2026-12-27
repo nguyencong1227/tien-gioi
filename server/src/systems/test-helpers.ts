@@ -36,6 +36,7 @@ import {
   type WorldBossMsg,
   type FinalChoiceStateMsg,
   type WardrobeMsg,
+  type LifeInfo,
   defaultLook,
   encodeLook,
   type SectMsg,
@@ -93,6 +94,7 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
   const worldBosses: { sid: string; msg: WorldBossMsg }[] = [];
   const finalChoiceStates: { sid: string; msg: FinalChoiceStateMsg }[] = [];
   const wardrobes: { sid: string; msg: WardrobeMsg }[] = [];
+  const lifes: { sid: string; msg: LifeInfo }[] = [];
   const dmgs: DmgMsg[] = [];
   /** Số sát thương gửi RIÊNG cho chủ (sát thương theo giây): tách khỏi `dmgs` (gửi gần). */
   const dmgsTo: { sid: string; msg: DmgMsg }[] = [];
@@ -139,6 +141,7 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
       worldBoss: (sid, msg) => worldBosses.push({ sid, msg }),
       finalChoiceState: (sid, msg) => finalChoiceStates.push({ sid, msg }),
       wardrobe: (sid, msg) => wardrobes.push({ sid, msg }),
+      life: (sid, msg) => lifes.push({ sid, msg }), // thọ nguyên: tin riêng cho chủ (mục 2.5)
     },
     map,
     hub,
@@ -182,6 +185,7 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
     worldBosses,
     finalChoiceStates,
     wardrobes,
+    lifes,
     dmgs,
     dmgsTo,
   };

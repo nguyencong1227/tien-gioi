@@ -42,6 +42,7 @@ import type {
   CosmeticDef,
   CosmeticNpcDef,
   LifeFlag,
+  LifeInfo,
 } from "@tien-gioi/shared";
 import type { WorldState, Player } from "./schema";
 import type { SavedPlayer, QuestSave, LifeCounters, LimboRecord } from "./store";
@@ -155,6 +156,11 @@ export interface PlayerCtrl {
   /** Định danh kiếp hiện tại và bộ đếm thành tựu của kiếp (lưu cùng nhân vật; không vào state chung) */
   lifeId: string;
   life: LifeCounters;
+  /**
+   * Thọ nguyên (mục 118, lát 2 #3349): tin `{age,max,stage}` đã gửi gần nhất cho CHỦ qua `events.life`; so với tin mới để chỉ gửi khi một trong ba số đổi
+   * (không gửi mỗi tick). Chỉ phía máy chủ, không lưu. Cờ `off` thì luôn trống, không tốn gì.
+   */
+  lifeSent?: LifeInfo;
   /** Đang ở Hoàng Tuyền (đã chết thật, chờ đầu thai): mọi hành động gameplay bị bỏ qua. Xem systems/reincarnation.ts. */
   limbo?: LimboRecord;
   /** Xuất thân của kiếp này và hệ số chỉ số tương ứng (`originMult`) */
@@ -332,6 +338,11 @@ export interface WorldEvents {
   finalChoiceState(sessionId: string, msg: FinalChoiceStateMsg): void;
   /** Kho ngoại trang + trạng thái Thợ Tóc, CHỈ gửi cho chủ (mục 81, `LOOK_MSG.wardrobe`). */
   wardrobe(sessionId: string, msg: WardrobeMsg): void;
+  /**
+   * Thọ nguyên (mục 118, lát 2 #3349): tuổi / thọ tối đa / mức tóc bạc gửi RIÊNG cho CHỦ nhân vật khi một trong ba số đổi (`systems/tho-nguyen-msg.ts`);
+   * người khác chỉ nhận `Player.grey`. `max` = `null` khi Luyện Hư trở lên (không chết già). Không gửi mỗi tick.
+   */
+  life(sessionId: string, msg: LifeInfo): void;
 }
 
 export class World {

@@ -21,6 +21,7 @@ import { tickAmbush, trackAmbushWalk } from "./ambush";
 import { tickArena } from "./arena";
 import { tickWorldBoss } from "./world-boss";
 import { tickHiddenZones } from "./hidden-zone";
+import { sendLifeIfChanged } from "./tho-nguyen-msg";
 import { thoMinutesPerYear } from "@tien-gioi/shared";
 
 export function tickWorld(w: World, dtMs: number) {
@@ -44,6 +45,7 @@ export function tickWorld(w: World, dtMs: number) {
         if (c.life.outMs) c.life.outMs[p.realm] += dtMs;
       }
     }
+    sendLifeIfChanged(w, sid, p, c); // thọ nguyên: gửi tuổi / thọ / tóc cho CHỦ khi đổi (cờ off thì thoát ngay, không tốn gì)
     w.inputStats.dropped += applyInputs(w.map, p, c, dtMs); // ngân sách bước theo thời gian thật (`dtMs` đồng hồ phòng), không +1 mỗi tick; input cũ vượt backlog bị bỏ (mục 41)
     if (w.ambush !== null) trackAmbushWalk(w, sid, p, c); // chặn đường (mục 52): cộng quãng đi THẬT sau khi áp input; tính năng tắt thì không tốn gì
     if (c.inputs.length >= INPUT_BACKLOG_WARN) w.inputStats.backlogTicks++;
