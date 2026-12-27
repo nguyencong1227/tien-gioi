@@ -1214,7 +1214,7 @@ export class WorldScene extends Phaser.Scene {
       alive: (key) => this.textures.exists(key),
       anchor: (by) => {
         const r = this.monsters.get(by)?.root;
-        return r ? { x: r.x, y: r.y } : undefined;
+        return r ? { x: r.x, y: r.y, depth: r.depth } : undefined;
       },
     });
     this.auras = new AuraLayer(this, {
