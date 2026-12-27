@@ -5,7 +5,7 @@
  *   npm run build -w client && node client/scripts/check-khu-dan-cu.mjs [--map <id>] [--shots <thư mục>] [--slow-frame <ms>]
  *
  * Mỗi bản đồ mở ở bậc Cao rồi bậc Thấp: đủ hình, bậc Thấp không tải tờ chuyển động, đứng sau nhà thì nhà mờ (chạy ĐÚNG `sc.update` với giờ ảo), ra ngoài thì rõ lại,
- * tắt cảnh kiểu mới nhà vẫn còn, rời bản đồ thì không sót hình hay texture nào. Không có `?khudancu=1` thì không tải gì.
+ * tắt cảnh kiểu mới nhà vẫn còn, rời bản đồ thì không sót hình hay texture nào. Khu đã duyệt nên mở không cần cờ; `?khudancu=0` thì không tải gì.
  */
 import fs from "node:fs";
 import http from "node:http";
@@ -130,10 +130,10 @@ async function main() {
         source: `try{localStorage.setItem("tg_quality","${tier}");localStorage.setItem("tg_newbie_guide_dismissed","1")}catch{}${slowFrameSource(slowFrameMs())}`,
       });
       await send("Page.navigate", {
-        url: `http://127.0.0.1:${port}/?duel=mock&debug=1&visual=1&kycanh=1&map=${map}${co ? "&khudancu=1" : ""}`,
+        url: `http://127.0.0.1:${port}/?duel=mock&debug=1&visual=1&kycanh=1&map=${map}${co ? "" : "&khudancu=0"}`,
       });
       await until(
-        `location.search.includes("map=${map}") && location.search.includes("khudancu") === ${co} && window.__scene?.me?.() && window.__scene.visualTrees.length > 0`,
+        `location.search.includes("map=${map}") && location.search.includes("khudancu") === ${!co} && window.__scene?.me?.() && window.__scene.visualTrees.length > 0`,
         `cảnh ${map}`,
       );
       await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: result.identifier });
@@ -215,7 +215,7 @@ async function main() {
       }
     }
     console.log("tải hỏng:");
-    // gọi lại đúng hàm lúc qua cổng, với một căn nhà 3 x 2 ô (bản đồ thật chưa khai `walls`)
+    // gọi lại đúng hàm lúc qua cổng, với một căn nhà 3 x 2 ô (thay `walls` thật cho dễ đếm)
     chan = true;
     await ev(
       `(() => { const s = window.__scene; s.dropMapProps(false); s.map.def.walls = [{ x: 5, y: 6, w: 3, h: 2 }]; s.startKhuDanCu(); return 1; })()`,
@@ -228,7 +228,7 @@ async function main() {
     chan = false;
     await until("Boolean(window.__scene.khuDanCu)", "tải lại");
     check(await ev("!window.__scene.nenNha"), "mạng có lại: nhà tự hiện, nền tạm biến mất");
-    console.log("không có cờ:");
+    console.log("tắt bằng ?khudancu=0:");
     xin.length = 0;
     await mo(maps[0], "high", false);
     await ev("new Promise((r) => setTimeout(r, 1500))");

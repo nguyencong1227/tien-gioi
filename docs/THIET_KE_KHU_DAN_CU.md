@@ -1,6 +1,6 @@
 # Khu dân cư thay sân trấn hình tròn (QUYET_DINH_M3 mục 114)
 
-> Dùng cho: J (bố cục, hình), M (hình nhà / tường / cổng), A (vùng an toàn, review logic), D–H (dữ liệu, chạy kiểm). **Trạng thái: bản phác hai nơi mẫu, game chưa đổi gì; chờ người dùng duyệt.**
+> Dùng cho: J (bố cục, hình), M (hình nhà / tường / cổng), A (vùng an toàn, review logic), D–H (dữ liệu, chạy kiểm). **Trạng thái: Lạc Hà và Uy Vân đã được duyệt (mục 115, 27/12) và bật mặc định; 13 nơi còn lại làm tiếp theo mục 114 điểm 4, có ảnh trong game cho người dùng xem trước khi bật.**
 
 ## 1. Có gì trong bản phác
 

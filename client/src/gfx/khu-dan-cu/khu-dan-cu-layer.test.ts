@@ -118,7 +118,7 @@ it("hình gắn trên nhà (đèn treo, ống khói): mờ và rõ lại theo nh
 });
 
 describe("cổng", () => {
-  it("chưa duyệt thì không ai thấy; `?khudancu=1` xem thử, `=0` tắt; bản đồ khác không bao giờ", () => {
+  it("đã duyệt thì ai cũng thấy, chưa thì không; `?khudancu=1` xem thử, `=0` tắt; bản đồ khác không bao giờ", () => {
     for (const id of KHU_DAN_CU_MAPS) {
       expect(khuDanCuWanted("", id), id).toBe(KHU_DAN_CU_APPROVED.includes(id));
       expect(khuDanCuWanted("?khudancu=1", id)).toBe(true);
@@ -129,7 +129,9 @@ describe("cổng", () => {
   });
   it("khu hiện thì tờ đồ trấn cũ của đúng bản đồ đó nhường chỗ, kỳ cảnh khác giữ nguyên", () => {
     const mat = (q: string) => KY_CANH_MAPS.filter((id) => !kyCanhWanted(q, id, "high"));
-    expect(mat("?kycanh=1")).toEqual([]);
+    expect(mat("?kycanh=1&khudancu=0")).toEqual([]);
+    // hai nơi này đã duyệt (mục 115): mặc định là khu dân cư
+    expect(mat("?kycanh=1")).toEqual(["lac_ha", "uy_van-tran"]);
     expect(mat("?kycanh=1&khudancu=1")).toEqual(["lac_ha", "uy_van-tran"]);
   });
   it("bản đồ trong danh sách có đủ ba tệp hình", () => {

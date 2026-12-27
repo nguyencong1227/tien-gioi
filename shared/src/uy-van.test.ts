@@ -31,7 +31,7 @@ describe("Uy Vân Kinh: đăng ký bản đồ thứ sáu (mục 75 / A2 lát 2)
     expect(uv.def.tiles).toBeDefined();
   });
 
-  it("cặp cổng Lang Hoang <-> Uy Vân Kinh: `lang_hoang_bac` và `uy_van_nam` trỏ ngược nhau, tâm cổng nằm trên ô đường đất, ở rìa bắc / rìa nam", () => {
+  it("cặp cổng Lang Hoang <-> Uy Vân Kinh: `lang_hoang_bac` và `uy_van_nam` trỏ ngược nhau, tâm cổng nằm trên đường, ở rìa bắc / rìa nam", () => {
     const up = lh.portal("lang_hoang_bac")!;
     const down = uv.portal("uy_van_nam")!;
     expect(up.toMap).toBe(UY_VAN_ID);
@@ -39,7 +39,9 @@ describe("Uy Vân Kinh: đăng ký bản đồ thứ sáu (mục 75 / A2 lát 2)
     expect(down.toMap).toBe(LANG_HOANG_ID);
     expect(down.toPortal).toBe("lang_hoang_bac");
     expect(lh.tileAt(Math.floor(up.x / TILE), Math.floor(up.y / TILE))).toBe(T.Dirt);
-    expect(uv.tileAt(Math.floor(down.x / TILE), Math.floor(down.y / TILE))).toBe(T.Dirt);
+    expect([T.Dirt, T.Stone]).toContain(
+      uv.tileAt(Math.floor(down.x / TILE), Math.floor(down.y / TILE)),
+    ); // khu dân cư (mục 114): đại lộ lát đá chạy ra tận cổng
     expect(up.y).toBeLessThan(4 * TILE); // rìa bắc Lang Hoang (hàng 3)
     expect(down.y).toBeGreaterThan((uv.def.h - 5) * TILE); // rìa nam Uy Vân Kinh (hàng 108 / 112)
     expect(portalLinkViolations(MAPS)).toEqual([]);

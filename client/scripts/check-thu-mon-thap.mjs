@@ -350,8 +350,28 @@ try {
       100,
     );
   };
-  // Diêu Không đứng ở (1624, 1360); đứng cách 40 px phía dưới thì xa Thủ Môn bí cảnh `thu_mon` (1686, 1436) tới ~72 px
-  check(await standAt(1624, 1400, "vo_nhai"), "đứng gần Diêu Không: NPC gần nhất là vo_nhai");
+  // Chỗ đứng của NPC đọc từ CẢNH (khu dân cư dời NPC, không viết cứng toạ độ)
+  await waitUntilTrue(
+    () => evalJs("['vo_nhai', 'thu_mon'].every((id) => window.__scene.npcs.has(id))"),
+    15000,
+    100,
+  );
+  const choNpc = JSON.parse(
+    await evalJs(
+      "JSON.stringify([...window.__scene.npcs.values()].map((n) => ({ id: n.id, x: n.x, y: n.y })))",
+    ),
+  );
+  const cho = (id) => choNpc.find((n) => n.id === id);
+  /** Điểm cách mọi NPC ít nhất 300 px: dò ngang từ Diêu Không sang đông. */
+  const xaMoiNpc = () => {
+    const { x, y } = cho("vo_nhai");
+    for (let dx = 300; ; dx += 50)
+      if (choNpc.every((n) => Math.hypot(n.x - x - dx, n.y - y) >= 300)) return [x + dx, y];
+  };
+  check(
+    await standAt(cho("vo_nhai").x, cho("vo_nhai").y + 40, "vo_nhai"),
+    "đứng gần Diêu Không: NPC gần nhất là vo_nhai",
+  );
   await evalJs("window.__sent.length = 0; 0");
   await key("f", "KeyF");
   check(
@@ -372,13 +392,16 @@ try {
   );
   await shot("thu-mon-3-that.png");
   // đi xa khỏi tầm: hộp mở cho Thủ Môn THẬT thì tự đóng
-  check(await standAt(2100, 1400, null), "đi xa khỏi mọi NPC: closestNpcId = null");
+  check(await standAt(...xaMoiNpc(), null), "đi xa khỏi mọi NPC: closestNpcId = null");
   check(
     await waitUntilTrue(() => evalJs("!window.__ui.isTowerGateOpen()"), 15000, 100),
     "rời tầm Diêu Không: hộp chọn tầng tự đóng",
   );
   // Thủ Môn bí cảnh (không thuộc TOWER_NPCS): bấm F vẫn là hộp thoại thường (gửi talk), KHÔNG mở hộp chọn tầng
-  check(await standAt(1686, 1480, "thu_mon"), "đứng gần Thủ Môn bí cảnh: NPC gần nhất là thu_mon");
+  check(
+    await standAt(cho("thu_mon").x, cho("thu_mon").y + 44, "thu_mon"),
+    "đứng gần Thủ Môn bí cảnh: NPC gần nhất là thu_mon",
+  );
   await evalJs("window.__sent.length = 0; 0");
   await key("f", "KeyF");
   await waitUntilTrue(() => evalJs("window.__sent.some((x) => x[0] === 'talk')"), 15000, 100);
