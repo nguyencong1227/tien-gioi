@@ -4474,6 +4474,8 @@ export class WorldScene extends Phaser.Scene {
       ui.updateSoul(m);
       ui.setKiep(m.kiep);
     });
+    // Thọ nguyên (#3350 lát 3): tin riêng `{age, max, stage}` gửi chủ (lát 2, `#3349`); tên tin `"life"` là hợp đồng — máy chủ gửi đúng tên này.
+    reg("life", (m: unknown) => ui.onLife(m));
     reg("reborn", (m: RebornMsg) => {
       ui.showReborn(m.kiep);
       this.momentQueue.push("rebirth", this.time.now);

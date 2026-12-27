@@ -13,6 +13,7 @@ import {
   type EquipSlot,
   type InvSlot,
   type ItemDef,
+  type LifeInfo,
 } from "@tien-gioi/shared";
 import { sound } from "../audio";
 import { tapVerb } from "../dialog-opt";
@@ -29,6 +30,7 @@ import {
 import { withFocusKept } from "../panel-nav";
 import { applyRarityBadge, applyRarityText, rarityStyle } from "../rarity";
 import { lockIconSvg } from "../skill-icon";
+import { lifeLines } from "../tho-nguyen-view";
 import { $, onPress } from "../ui-util";
 
 export interface CharPanelDeps {
@@ -36,6 +38,8 @@ export interface CharPanelDeps {
   realm: () => number;
   tier: () => number;
   name: () => string;
+  /** Thọ nguyên (#3350 lát 3): tuổi / thọ tối đa đã dọn sẵn, hoặc `null` khi cờ off / chưa có tin → panel không hiện gì. */
+  life: () => LifeInfo | null;
   invSlots: () => readonly (InvSlot | null)[];
   previewId: () => string | null;
   setPreviewId: (id: string | null) => void;
@@ -252,6 +256,23 @@ function renderCharModalImpl() {
     }
     row.append(lbl, valWrap);
     statsBox.append(row);
+  }
+
+  // Thọ nguyên (#3350 lát 3): tuổi / thọ tối đa + ghi chú mechanic, hiện dưới bảng chỉ số.
+  // Chỉ hiện khi có tin (cờ `show` / `full`, `deps.life()` ≠ null); cờ off / chưa có tin → ẩn (`lifeLines` về mảng rỗng).
+  const lifeBox = $("char-life");
+  const lifeTexts = lifeLines(deps.life());
+  lifeBox.replaceChildren();
+  if (lifeTexts.length === 0) {
+    lifeBox.hidden = true;
+  } else {
+    lifeBox.hidden = false;
+    for (const text of lifeTexts) {
+      const p = document.createElement("p");
+      p.className = "char-life-line";
+      p.textContent = text;
+      lifeBox.append(p);
+    }
   }
 
   // Danh sách trang bị trong túi để so sánh & mặc một chạm
