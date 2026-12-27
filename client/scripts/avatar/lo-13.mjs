@@ -6,7 +6,7 @@ import { RAMP } from "./layers.mjs";
 const { HAIR, LIP, MAIN, SUB, GOLD, WHITE, GRIP } = RAMP;
 const du = (n, m) => ((n % m) + m) % m;
 
-/** Hình ký tự 17 cột dựng trên đỉnh đầu (h tóc, s màu dây, S màu dây tối, g vàng, G vàng tối, w trắng, k mắt sẫm); hàng cuối nằm ở `v` bán kính đầu, nhìn sau lưng thì lật gương. */
+/** Hình ký tự 17 cột dựng trên đỉnh đầu (h tóc, s màu dây, S màu dây tối, g vàng, G vàng tối, w trắng, l đỏ môi, k mắt sẫm); hàng cuối nằm ở `v` bán kính đầu, nhìn sau lưng thì lật gương. */
 export function dungTrenDau(k, dir, hinh, v, d, giu) {
   const cao = hinh.length;
   const B = {
@@ -17,6 +17,7 @@ export function dungTrenDau(k, dir, hinh, v, d, giu) {
     G: [GOLD, 1],
     w: [WHITE, 0],
     v: [WHITE, 2],
+    l: [LIP, 1],
     k: [GRIP, 3],
   };
   const y0 = Math.max(1, Math.round(k.T.oy + v * k.R) - cao + 1);
