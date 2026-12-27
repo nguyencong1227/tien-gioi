@@ -32,6 +32,7 @@ interface Item {
   frame: number;
   img: Phaser.GameObjects.Image;
   body: MomentBody;
+  foot: number;
   start: number;
   back: boolean;
   hiding: boolean;
@@ -72,11 +73,15 @@ export class BossMoments {
     body: MomentBody,
     m: { dist: number; hp: number; maxHp: number; settledMs: number },
     now: number,
+    foot = 0,
   ): boolean {
-    return justSpawned(m.dist, m.hp, m.maxHp, m.settledMs) && this.play(kind, "appear", body, now);
+    return (
+      justSpawned(m.dist, m.hp, m.maxHp, m.settledMs) && this.play(kind, "appear", body, now, foot)
+    );
   }
 
-  play(kind: string | undefined, moment: Moment, body: MomentBody, now: number): boolean {
+  /** `foot`: chân trùm nằm dưới gốc của thân bao nhiêu px (gốc của thân là GIỮA hình trùm, còn neo của tờ là chân). */
+  play(kind: string | undefined, moment: Moment, body: MomentBody, now: number, foot = 0): boolean {
     const limit = this.limit();
     const art = momentArt(kind, moment);
     const file = art && this.files.get(art.sheet);
@@ -87,13 +92,13 @@ export class BossMoments {
     const tex = this.scene.textures.createCanvas(key, w, h);
     if (!tex) return false;
     const img = this.scene.add
-      .image(body.x, body.y, key)
+      .image(body.x, body.y + foot, key)
       .setOrigin(ax / w, ay / h)
       .setScale(art.zoom);
     const hiding = moment === "appear";
     if (hiding) body.setAlpha(0);
     const revealMs = revealFrame(art.sheet) * MOMENT_FRAME.ms;
-    const it: Item = { key, file, tex, frame: -1, img, body, start: now, back: art.back, hiding, revealMs }; // prettier-ignore
+    const it: Item = { key, file, tex, frame: -1, img, body, foot, start: now, back: art.back, hiding, revealMs }; // prettier-ignore
     this.live.push(it);
     this.draw(it, 0);
     this.place(it);
@@ -134,7 +139,7 @@ export class BossMoments {
   }
 
   private place(it: Item): void {
-    it.img.setPosition(it.body.x, it.body.y).setDepth(it.body.depth + (it.back ? -1 : 1));
+    it.img.setPosition(it.body.x, it.body.y + it.foot).setDepth(it.body.depth + (it.back ? -1 : 1));
   }
 
   private reveal(it: Item): void {

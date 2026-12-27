@@ -509,6 +509,14 @@ const { VUNG_MAU, NB_GONG, NB_DAP, NGOC, khungVung, veVung } = (await import(
 };
 
 describe("hình báo trước đòn (#2942)", () => {
+  it("ảnh khe nứt trong game (`bao-truoc/nut.png`, shader `warn-art.ts`) là bản sinh từ mã vẽ", async () => {
+    const { nutPNG, BAO_TRUOC_DIR } = (await import(
+      /* @vite-ignore */ url("../scripts/vat-the/dong-goi-cong.mjs").href
+    )) as { nutPNG: () => Uint8Array; BAO_TRUOC_DIR: string };
+    expect(fs.readdirSync(BAO_TRUOC_DIR)).toEqual(["nut.png"]);
+    expect(fs.readFileSync(path.join(BAO_TRUOC_DIR, "nut.png")).equals(nutPNG())).toBe(true);
+  });
+
   const BD = Object.keys(VUNG_MAU);
   const plan = (v: Vung) =>
     planWarn({
