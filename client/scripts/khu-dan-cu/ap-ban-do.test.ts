@@ -1,9 +1,9 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { getMap, MAPS, NPCS } from "@tien-gioi/shared";
+import { getMap, MAPS, NPCS, TILE } from "@tien-gioi/shared";
 import { KHU_DAN_CU_NPC } from "../../../shared/src/khu-dan-cu";
 import { adoptTiledMapFiles } from "../../../shared/src/map-files";
-import { bangNpc, khuCua } from "./ap-ban-do";
-import { BO_CUC } from "./bo-cuc";
+import { bangNpc, khuCua, nenGame } from "./ap-ban-do";
+import { BO_CUC, chanDo } from "./bo-cuc";
 
 describe("đưa bố cục khu dân cư vào bản đồ (#3175)", () => {
   beforeAll(() => {
@@ -25,6 +25,32 @@ describe("đưa bố cục khu dân cư vào bản đồ (#3175)", () => {
 
   it("áp lẻ từng nơi đang có ra đúng bảng đã commit", () => {
     for (const id of Object.keys(KHU_DAN_CU_NPC)) expect(bangNpc([id])).toEqual(KHU_DAN_CU_NPC);
+  });
+
+  it("chỗ chặn và ô nền trong bản đồ đã commit đúng bố cục, gồm cả đồ to (#3363)", () => {
+    for (const bc of BO_CUC) {
+      const m = getMap(bc.map)!;
+      expect(
+        m.def.walls!.map((o) => [o.x, o.y, o.w, o.h]),
+        bc.map,
+      ).toEqual(khuCua(bc).walls);
+      const doTo = chanDo(bc);
+      expect(doTo.length, bc.map).toBeGreaterThan(0);
+      for (const [x, y, w, h] of doTo)
+        for (let j = y; j < y + h; j++)
+          for (let i = x; i < x + w; i++)
+            expect(m.isBlockedPx((i + 0.5) * TILE, (j + 0.5) * TILE), `${bc.map} ${i},${j}`).toBe(
+              true,
+            );
+      const nen = nenGame(bc);
+      const lech: string[] = [];
+      for (let i = 0; i < nen.length; i++) {
+        const x = i % m.def.w;
+        const y = Math.floor(i / m.def.w);
+        if (m.tileAt(x, y) !== nen[i]) lech.push(`${x},${y}`);
+      }
+      expect(lech, bc.map).toEqual([]);
+    }
   });
 
   it("mọi bản đồ có `walls` đều có mục NPC, đủ mọi NPC của bản đồ đó, và ngược lại", () => {
