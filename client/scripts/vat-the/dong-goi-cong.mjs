@@ -35,6 +35,9 @@ export const BOSS_MOMENT_MA = Array.from(
 /** Bốn tờ rồng / rắn vẽ lại, duyệt phương án U ngày 27/12/2026 (QUYET_DINH_M3 mục 115.4); mọi tờ khác là T. */
 export const DUNG_U = new Set(["KT-01", "KT-02", "KT-03", "KT-06"]);
 export const tepDuyet = (ma) => path.join(ma, DUNG_U.has(ma) ? "U.png" : "T.png");
+/** Khoảnh khắc nhân vật đã nối vào game (`gfx/player-moment`); KN-06..12 thêm dần. */
+export const KN_DIR = fileURLToPath(new URL("../../public/assets/kn/", import.meta.url));
+export const KN_MA = ["KN-01", "KN-02", "KN-03", "KN-04", "KN-05"];
 export const CONG_MA = ["VT-01", "VT-02", "VT-03", "VT-04", "VT-05", "VT-06"];
 export const DAU_MA = ["VT-08", "VT-09", "VT-10", "VT-11", "VT-12", "VT-13", "VT-14"];
 
@@ -45,6 +48,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     [DAU_DIR, DAU_MA],
     [MON_FX_DIR, MON_FX_MA],
     [BOSS_MOMENT_DIR, BOSS_MOMENT_MA],
+    [KN_DIR, KN_MA],
   ]) {
     fs.mkdirSync(dir, { recursive: true });
     for (const ma of cac)
@@ -53,6 +57,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   fs.mkdirSync(BAO_TRUOC_DIR, { recursive: true });
   fs.writeFileSync(path.join(BAO_TRUOC_DIR, "nut.png"), nutPNG());
   console.log(
-    `đã chép ${CONG_MA.length} tờ cổng, 1 cửa bí cảnh, ${DAU_MA.length} tờ dấu và quầng, ${MON_FX_MA.length} tờ đòn của quái, ${BOSS_MOMENT_MA.length} tờ khoảnh khắc trùm`,
+    `đã chép ${CONG_MA.length} tờ cổng, 1 cửa bí cảnh, ${DAU_MA.length} tờ dấu và quầng, ${MON_FX_MA.length} tờ đòn của quái, ${BOSS_MOMENT_MA.length} tờ khoảnh khắc trùm, ${KN_MA.length} tờ khoảnh khắc nhân vật`,
   );
 }
