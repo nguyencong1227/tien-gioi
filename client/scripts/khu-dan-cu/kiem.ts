@@ -1,6 +1,6 @@
 /** Kiểm bố cục khu dân cư trên địa hình THẬT của bản đồ (mục 114 điểm 7). Trả danh sách lỗi, rỗng là đạt. */
 import { getMap, NPCS, PLAYER_RADIUS, T, TILE } from "@tien-gioi/shared";
-import { nenMoi, trong, type BoCuc, type Hop } from "./bo-cuc";
+import { BAC_NUOC, nenMoi, trong, type BoCuc, type Hop } from "./bo-cuc";
 
 /** Lưới dò (px) và khung tên NPC (px), cùng số với ca "nhãn NPC" của `ky-canh.test.ts`. */
 const L = 8;
@@ -11,7 +11,7 @@ export function luoiDi(bc: BoCuc, cu = false) {
   const map = getMap(bc.map)!;
   const { w, h } = map.def;
   const o = cu ? map.tiles : nenMoi(bc, map);
-  const cau = cu ? [] : bc.nha.filter((c) => c.v === "cau" || c.v === "san").map((c) => c.o);
+  const cau = cu ? [] : bc.nha.filter((c) => BAC_NUOC.includes(c.v)).map((c) => c.o);
   const chan = cu ? [] : bc.nha.flatMap((c) => c.chan ?? []);
   const oChan = new Uint8Array(w * h);
   for (let y = 0; y < h; y++)
@@ -93,9 +93,12 @@ export function kiemBoCuc(bc: BoCuc): string[] {
       loi.push(`NPC ${id} đứng chỗ không tới được`);
     if (Math.hypot(x * TILE - map.townPx.x, y * TILE - map.townPx.y) < 48)
       loi.push(`NPC ${id} đứng trên điểm hồi sinh`);
-    for (const [id2, [a, b]] of ds.slice(i + 1))
+    for (const [id2, [a, b]] of ds.slice(i + 1)) {
+      // cùng ngưỡng với `data-integrity.test.ts`: bấm nói chuyện không nhầm người
+      if (Math.hypot(x - a, y - b) * TILE <= 64) loi.push(`${id} đứng sát ${id2}`);
       if (Math.abs(x - a) * TILE < NHAN.w && Math.abs(y - b) * TILE < NHAN.h)
         loi.push(`tên ${id} chồng tên ${id2}`);
+    }
   });
   // nhà không đè nhau
   const khoi = bc.nha.flatMap((c) => (c.chan ?? []).map((r) => [c.ten, r] as const));

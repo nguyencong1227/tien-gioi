@@ -1,6 +1,6 @@
 # Khu dân cư thay sân trấn hình tròn (QUYET_DINH_M3 mục 114)
 
-> Dùng cho: J (bố cục, hình), M (hình nhà / tường / cổng), A (vùng an toàn, review logic), D–H (dữ liệu, chạy kiểm). **Trạng thái: Lạc Hà và Uy Vân đã được duyệt (mục 115, 27/12) và bật mặc định; 13 nơi còn lại làm tiếp theo mục 114 điểm 4, có ảnh trong game cho người dùng xem trước khi bật.**
+> Dùng cho: J (bố cục, hình), M (hình nhà / tường / cổng), A (vùng an toàn, review logic), D–H (dữ liệu, chạy kiểm). **Trạng thái: Lạc Hà, Uy Vân (mục 115) và tám nơi Tuyết Đao Quan, Triều Khư, U Hồn Điện, Kiếm Trạch, Thiên Môn Hạ, Hàn Vân, Âm Sương, Hắc Phong (mục 117, 27/12) đã được duyệt và bật mặc định; năm trạm yêu tộc làm ở PR riêng, chờ người dùng xem ảnh.**
 
 ## 1. Có gì trong bản phác
 
@@ -14,6 +14,14 @@
 | Nơi | Vùng | Ý tưởng |
 | --- | --- | --- |
 | Lạc Hà Trấn | 39 x 29 ô, khuyết góc tây bắc vì là núi đá | Suối chảy qua trấn xuống hồ, cầu đá và cầu gỗ, phố chợ ba sạp, quảng trường có đài thử linh căn, dược đường và vườn thuốc ở bờ đông |
+| Hàn Vân | 29 x 20 ô, nửa bắc hẹp hơn, thêm sân trước cổng nam | Trạm núi ở ngã tư đường tuyết: trạm mái nhọn gắn sừng hươu, quán trọ, chuồng ngựa, chuông đồng, dây cờ; cổng bắc lệch đông theo đường lên núi |
+| Âm Sương | 26 x 16 ô sát đầm phía bắc, thêm sân trước cổng nam | Làng chài bên đầm: nhà hội chài mái là con thuyền úp, sàn phơi cá, bốn nhà sàn mái cỏ; vào từ bắc bằng con đường giữa hai hồ |
+| Hắc Phong | 27 x 14 ô, thêm sân trước cửa nam | Trại cản gió sau miệng hẻm đá: điện trại đầu trâu, nhà ván đè đá, lều da, hai chong chóng gió; cửa nam không có xà vì điểm hồi sinh ở sát đó |
+| Thiên Môn Hạ | 30 x 21 ô khuyết góc đông nam vì có hồ băng, thêm sân trước cổng nam | Bến cuối dưới chân cổng trời: cổng trời hai tầng mái ở đầu trục bắc nam, vân các hai tầng phía tây, nhà đò và thuyền kê đà sát hồ phía đông, đình băng cạnh lò rèn ngoài trời; ra cửa đông bằng dải đất giữa hồ |
+| Tiểu Phong Quan, Kiếm Trạch | 32 x 21 ô khuyết góc tây nam vì có hồ, thêm sân trước cổng nam | Quan ải của kiếm tu: tường kiếm gãy, cổng hai cự kiếm nối xích; kiếm đường và sân luyện phía tây, đình bia trơn, kiếm lư và lư xá phía đông |
+| Vọng Quan, U Hồn Điện | 31 x 15 ô hình thoi khuyết góc, thêm sân trước cổng nam | Quỷ thị họp đêm dưới hai hồ có tháp hồn: rào cọc xương treo đèn xanh, bảy quầy lều chụm quanh sân bia bọ cạp, lửa ở hai cửa đông tây |
+| Triều Khư | 32 x 18 ô, hơn một phần ba là nước, thêm sân trước cổng nam | Vịnh nước mở về phía tây: cầu ván nối đường tây vào bến, nhà sàn, hai thuyền neo làm quán, tháp đèn; lò rèn và quán trọ trên bờ đông |
+| Tuyết Đao Quan | 37 x 32 ô kể cả sân trước cổng nam | Ải quan tường đá tựa vách đá phía tây: soái phủ hai tầng mái, sân ải, lều lính, hai vọng lâu, võ trường; cổng bắc có lầu, cổng nam để thấp vì lầu cao che điểm hồi sinh; giữ ao băng, khối đá có tượng sói (KC-06); bãi đá góc tây nam đã dọn (mục 117), hai cột đá treo ở đó dời ra hai khối đá ngoài đồng |
 | Uy Vân Kinh | 41 x 31 ô kể cả sân trước cổng | Tường đỏ bốn mặt, cổng thành có lầu, đại lộ 6 ô lên Trấn thủ điện, trận hộ thành khắc trên quảng trường, lầu đấu giá ba tầng, thuỷ tạ |
 
 ## 2. Việc cần làm trong `shared/` (A)

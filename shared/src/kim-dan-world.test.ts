@@ -1,5 +1,6 @@
 // Thế giới Kim Đan (M6, #404): ba bản đồ nối nhau, quái chỉ sinh ở Âm Sương Trạch, nhiệm vụ làm được từ đầu tới cuối.
 import { describe, expect, it } from "vitest";
+import { adoptTiledMapFiles } from "./map-files";
 import {
   AM_SUONG_ID,
   BLOCKING,
@@ -107,6 +108,8 @@ describe("Âm Sương Trạch: bản đồ thứ ba", () => {
   });
 
   it("ba NPC Vọng Sương đứng trong trạm, trên ô đi lại được; có thợ rèn và lái buôn dùng được", () => {
+    adoptTiledMapFiles(); // vùng trạm thật nằm ở tệp Tiled
+    const m = getMap(AM_SUONG_ID)!;
     expect(npcsOfMap(AM_SUONG_ID).map((n) => n.id)).toEqual([
       "tram_truong",
       "lai_buon_suong",

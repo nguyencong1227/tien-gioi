@@ -182,6 +182,8 @@ describe("bố cục khu dân cư (mục 114)", () => {
           expect([m.z, m.che, m.bong], m.v).toEqual([data.vat[i]!.z, undefined, undefined]);
         }
       });
+      // doanh trại đá của ải quan không có đèn treo, ống khói
+      if (!bc.nha.some((c) => c.p?.den || c.p?.bep)) return expect(n).toBe(0);
       expect(n).toBeGreaterThan(5);
       expect(data.vat.filter((m) => m.theo !== undefined)).toHaveLength(n);
       for (const v of ["den_treo", "khoi_bep"]) {

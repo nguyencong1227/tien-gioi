@@ -1263,11 +1263,11 @@
         },
         {
           "path": "map-am_suong/visual.json",
-          "bytes": 125896,
-          "sha256": "5ba1cb52022615b3fba01814c3076f8cb498256b27c7142711ba4d6af5032465"
+          "bytes": 125584,
+          "sha256": "d53e85222966bd6dcb51249d10a96b034e17f0649b407c26cf54d500ea45beac"
         }
       ],
-      "bytes": 210430
+      "bytes": 210118
     },
     {
       "id": "map:bi_canh_linh_hu",
@@ -1309,11 +1309,11 @@
         },
         {
           "path": "map-hac_phong/visual.json",
-          "bytes": 110023,
-          "sha256": "215fdc7a6866a11e259a07da16654479c5bb0de195ce92d27b138ff961ecbb0a"
+          "bytes": 109861,
+          "sha256": "779bf2bd6f979ef9b94d32dd9d672884493738c5349ec2928ef8cfdf6913cbb6"
         }
       ],
-      "bytes": 189304
+      "bytes": 189142
     },
     {
       "id": "map:han_van",
@@ -1332,11 +1332,11 @@
         },
         {
           "path": "map-han_van/visual.json",
-          "bytes": 146054,
-          "sha256": "d1975aec884f726b18b1ad6fd4e8f858eb612073bfb24e88f9539531908892dd"
+          "bytes": 145690,
+          "sha256": "4ae00865bf7dd29d6651a64484be9d7b5b72e4f3a2cab72731dd5f1d33203e91"
         }
       ],
-      "bytes": 222674
+      "bytes": 222310
     },
     {
       "id": "map:ho_lam_hai",
@@ -1378,11 +1378,11 @@
         },
         {
           "path": "map-kiem_trach/visual.json",
-          "bytes": 129588,
-          "sha256": "62804ad774d35f897e3eded4901822e4a2ddfd5824387984b7bc2d1e54e10128"
+          "bytes": 129232,
+          "sha256": "252e77f9e0d9e5f8b7f7a63adb1deeb902a2b36de5cf95919a8bdc6995a49036"
         }
       ],
-      "bytes": 218411
+      "bytes": 218055
     },
     {
       "id": "map:lac_ha",
@@ -1424,11 +1424,11 @@
         },
         {
           "path": "map-lang_hoang/visual.json",
-          "bytes": 126263,
-          "sha256": "d74dcb175ede6cc8791da76aafc70ab788b04e04346d00bbdfee515dca92fd57"
+          "bytes": 125446,
+          "sha256": "a8f6d89f432e66aca1afe1d818150c7a6c0cb17347fc47774c8945d7a4c17a0c"
         }
       ],
-      "bytes": 203882
+      "bytes": 203065
     },
     {
       "id": "map:liet_ho_hoang",
@@ -1516,11 +1516,11 @@
         },
         {
           "path": "map-thien_mon_ha/visual.json",
-          "bytes": 125334,
-          "sha256": "ebd31aaf356f58662b414c12c4c8ac2cf5732927f874c4910a31ae271e54f290"
+          "bytes": 125022,
+          "sha256": "a0743aa965e1cdd8de66424a46e94a01e6274d6df9f1a89335a13401e657c4c9"
         }
       ],
-      "bytes": 208588
+      "bytes": 208276
     },
     {
       "id": "map:trieu_khu",
@@ -1539,11 +1539,11 @@
         },
         {
           "path": "map-trieu_khu/visual.json",
-          "bytes": 126741,
-          "sha256": "3507825499d6ee14ac7ca4e0fbf8d0213971560818df7391b744ca04c427c10c"
+          "bytes": 126385,
+          "sha256": "68508457e287fcb4d29fba0cad69dc80d0149f7ce61925d7dd335d84fec172b6"
         }
       ],
-      "bytes": 222481
+      "bytes": 222125
     },
     {
       "id": "map:u_hon_dien",
@@ -1562,11 +1562,11 @@
         },
         {
           "path": "map-u_hon_dien/visual.json",
-          "bytes": 128030,
-          "sha256": "e0f596f5633e17889a80da2de715164b226ac12a4019362a24eb76f060ad2e4e"
+          "bytes": 127833,
+          "sha256": "b6e45eb0983432cdee5d43033f557fdd89e16cbe1427c99d23ddb882bfe826a4"
         }
       ],
-      "bytes": 207027
+      "bytes": 206830
     },
     {
       "id": "map:u_hung_linh",

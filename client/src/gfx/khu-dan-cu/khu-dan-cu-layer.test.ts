@@ -124,15 +124,25 @@ describe("cổng", () => {
       expect(khuDanCuWanted("?khudancu=1", id)).toBe(true);
       expect(khuDanCuWanted("?khudancu=0", id)).toBe(false);
     }
-    expect(khuDanCuWanted("?khudancu=1", "han_van")).toBe(false);
+    expect(khuDanCuWanted("?khudancu=1", "linh_hu")).toBe(false);
     for (const id of KHU_DAN_CU_APPROVED) expect(KHU_DAN_CU_MAPS).toContain(id);
   });
   it("khu hiện thì tờ đồ trấn cũ của đúng bản đồ đó nhường chỗ, kỳ cảnh khác giữ nguyên", () => {
     const mat = (q: string) => KY_CANH_MAPS.filter((id) => !kyCanhWanted(q, id, "high"));
     expect(mat("?kycanh=1&khudancu=0")).toEqual([]);
-    // hai nơi này đã duyệt (mục 115): mặc định là khu dân cư
-    expect(mat("?kycanh=1")).toEqual(["lac_ha", "uy_van-tran"]);
-    expect(mat("?kycanh=1&khudancu=1")).toEqual(["lac_ha", "uy_van-tran"]);
+    // mười nơi đã duyệt (mục 115, 117): mặc định là khu dân cư; kỳ cảnh ngoài trấn (vd tượng sói ở tờ `lang_hoang`) vẫn vẽ
+    expect(mat("?kycanh=1")).toEqual([
+      "am_suong",
+      "hac_phong",
+      "han_van",
+      "kiem_trach-tran",
+      "lac_ha",
+      "lang_hoang-tran",
+      "thien_mon_ha-tran",
+      "trieu_khu-tran",
+      "u_hon_dien-tran",
+      "uy_van-tran",
+    ]);
   });
   it("bản đồ trong danh sách có đủ ba tệp hình", () => {
     for (const id of KHU_DAN_CU_MAPS)

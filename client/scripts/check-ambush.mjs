@@ -51,10 +51,11 @@ const server = http.createServer((req, res) => {
   let filePath = path.join(DIST, urlPath === "/" ? "index.html" : urlPath);
   if (!fs.existsSync(filePath)) filePath = path.join(DIST, "index.html");
   try {
+    const body = fs.readFileSync(filePath); // đọc TRƯỚC khi gửi đầu: đọc hỏng sau writeHead thì nhánh catch gửi đầu lần hai và sập cả kịch bản
     res.writeHead(200, {
       "Content-Type": MIMES[path.extname(filePath)] || "application/octet-stream",
     });
-    res.end(fs.readFileSync(filePath));
+    res.end(body);
   } catch {
     res.writeHead(404);
     res.end();
@@ -1358,7 +1359,7 @@ try {
       const m = window.__getMap(id);
       if (!m) throw new Error('không tra được bản đồ ' + id);
       sc.changeMap(sc.room, m);
-      out[id] = { style: sc.styleId(), texts: (sc.townVisuals || []).filter((o) => typeof o.text === 'string').map((o) => o.text) };
+      out[id] = { style: sc.styleId(), zone: !!m.def.town?.zone, texts: (sc.townVisuals || []).filter((o) => typeof o.text === 'string').map((o) => o.text) };
     }
     sc.changeMap(sc.room, window.__getMap('lac_ha'));
     return out;
@@ -1374,9 +1375,10 @@ try {
     `đấu trường: không ghi 'Khu an toàn' / 'Hang Yêu Vương', hang địch ghi 'Chỗ kẻ chặn đường' (${JSON.stringify(probe.arena_han_van.texts)})`,
   );
   check(
-    probe.han_van.texts.some((t) => /Khu an toàn/.test(t)) &&
+    probe.han_van.zone &&
+      probe.han_van.texts.length === 0 &&
       probe.bi_canh_linh_hu.texts.includes("Hang Yêu Vương"),
-    "bản đồ thường vẫn ghi 'Khu an toàn' và bí cảnh vẫn là 'Hang Yêu Vương' (nhãn đấu trường không lan sang)",
+    `trấn có khu dân cư (Hàn Vân) không ghi chữ nào trên đất, bí cảnh vẫn là 'Hang Yêu Vương' (nhãn đấu trường không lan sang; ${JSON.stringify(probe.han_van)})`,
   );
 
   // #1136 phần cuối: đấu trường vẽ bằng địa hình + cây / đá / bụi của vùng gốc. Đi vùng gốc -> đấu trường -> vùng gốc bằng `changeMap` thật, chờ TRẠNG THÁI CUỐI của lớp hình + bộ rải ở từng chặng.
