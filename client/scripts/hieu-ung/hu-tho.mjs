@@ -1492,6 +1492,7 @@ export const HU_THO = {
     h: 212,
     so_khung: 9,
     neo: [6, 106],
+    dung: true,
     ve: phanNhacTram,
     chu_thich:
       "Phân Nhạc Trảm (Thổ, cone): VẼ RIÊNG: ngọn đồi có tùng bị một vệt kiếm chẻ dọc từ đỉnh, hai nửa trượt rời rồi sụp thành đá lở",
@@ -1501,6 +1502,7 @@ export const HU_THO = {
     h: 128,
     so_khung: 8,
     neo: [4, 64],
+    dung: true,
     ve: thietSaChuong,
     chu_thich:
       "Thiết Sa Chưởng (Thổ, cone): VẼ RIÊNG: chảo cát sắt nung đỏ hắt thành luồng hạt, tấm giáp lõm hình bàn tay rồi gãy, cát nguội thành đen",
@@ -1510,6 +1512,7 @@ export const HU_THO = {
     h: 232,
     so_khung: 9,
     neo: [8, 116],
+    dung: true,
     ve: chuongVuPhongLam,
     chu_thich:
       "Chướng Vụ Phong Lâm (Thổ, cone): VẼ RIÊNG: năm luồng chướng khí năm màu gom vào tay, vung thành sương vàng nuốt rừng khô, rồi dội ngược",

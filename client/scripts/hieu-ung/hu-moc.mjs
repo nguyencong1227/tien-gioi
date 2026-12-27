@@ -1102,6 +1102,7 @@ export const HU_MOC = {
     h: 144,
     so_khung: 8,
     neo: [4, 72],
+    dung: true,
     ve: trienXaToaHau,
     u: TRIEN_XA_MOI,
     chu_thich:

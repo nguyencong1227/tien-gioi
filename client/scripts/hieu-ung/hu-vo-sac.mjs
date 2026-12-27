@@ -2056,6 +2056,7 @@ export const HU_VO_SAC = {
     h: 156,
     so_khung: 8,
     neo: [6, 78],
+    dung: true,
     ve: bachCotHongNhan,
     chu_thich:
       "Bạch Cốt Hồng Nhan (Vô sắc, cone): VẼ RIÊNG: giai nhân hiện ra giữa phấn hồng, phấn nứt lộ nửa mặt xương, rồi đầu lâu cài trâm lao tới cắn, tan thành phấn",
