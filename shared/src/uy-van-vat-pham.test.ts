@@ -18,6 +18,10 @@ import {
   getMap,
   sellPrice,
 } from "./index";
+import { adoptTiledMapFiles } from "./map-files";
+
+// NPC đứng theo bản đồ người chơi thấy (tệp Tiled), không phải bản sinh theo seed (mục 114)
+adoptTiledMapFiles();
 
 const NGUON_DOC = readFileSync(
   resolve(dirname(fileURLToPath(import.meta.url)), "../../docs/NGUON_NOI_DUNG.md"),

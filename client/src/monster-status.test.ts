@@ -21,6 +21,8 @@ import {
   type PipShape,
   pipRowTop,
   targetLabelRise,
+  MARK_ICON_R,
+  markRow,
 } from "./monster-status";
 
 describe("monster-status: pipsOf (mặt nạ -> chấm)", () => {
@@ -213,5 +215,31 @@ describe("chấm DẤU hệ (Monster.mark, mục 51 CT2)", () => {
     // quầng tối, đĩa màu (PIP_R), đĩa lõi tối (0,45 PIP_R): ba hình tròn và không đa giác
     expect(calls.filter((c) => c.startsWith("circle:"))).toHaveLength(3);
     expect(calls).not.toContain("poly");
+  });
+});
+
+describe("hình dấu hệ ở cuối hàng chấm (TR-16)", () => {
+  it("cả hàng (chấm + hình) cân giữa và không chấm nào đè lên hình", () => {
+    expect(markRow(0)).toEqual({ pipDx: 0, markX: 0 });
+    for (const n of [1, 2, 3, 6]) {
+      const { pipDx, markX } = markRow(n);
+      const xs = pipOffsets(n).map((x) => x + pipDx);
+      expect(markX - MARK_ICON_R - (xs.at(-1)! + PIP_R), String(n)).toBeGreaterThanOrEqual(0);
+      const trai = xs[0]! - PIP_STEP / 2;
+      expect(Math.abs(trai + markX + MARK_ICON_R), String(n)).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it("`drawPips` dời cả hàng theo `dx`", () => {
+    const xs: number[] = [];
+    const g = {
+      clear() {},
+      fillStyle() {},
+      fillCircle: (x: number) => xs.push(x),
+      fillPoints() {},
+    };
+    drawPips(g, pipsOf(2), -30, -9);
+    expect(xs.length).toBeGreaterThan(0);
+    expect(xs.every((x) => x === -9)).toBe(true);
   });
 });

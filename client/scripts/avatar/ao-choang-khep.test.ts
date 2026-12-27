@@ -1,4 +1,4 @@
-// Áo choàng chưa vào game (mã 13 trở lên, #2831): vạt trước ôm sát người ở mọi khung, hình sau lưng không bị xén ở góc chéo sau.
+// Áo choàng vẽ theo khuôn mới (mã 13 trở lên, #2831): vạt trước ôm sát người ở mọi khung, hình sau lưng không bị xén ở góc chéo sau.
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -37,12 +37,15 @@ function mangRoi(s: any): number[] {
   return o.sort((a, b) => b - a).slice(1);
 }
 
-describe("áo choàng chưa vào game", () => {
-  it("danh sách giữ nguyên hình đúng bằng các mã có tệp trong gói game", () => {
+describe("áo choàng khuôn mới", () => {
+  it("danh sách giữ hình khuôn cũ là các mã vào gói game trước mục 116 (2..12); món mới không được lọt vào", () => {
     const goi = fileURLToPath(new URL("../../public/assets/avatar/40x52", import.meta.url));
     const ma = fs.readdirSync(goi).flatMap((t) => /^cloak-(\d+)-nam\.png$/.exec(t)?.[1] ?? []);
-    expect([...CHOANG_GAME].sort()).toEqual(ma.sort());
-    expect(MOI.length).toBeGreaterThan(40);
+    expect([...CHOANG_GAME].map(Number).sort((a, b) => a - b)).toEqual(
+      Array.from({ length: 11 }, (_, i) => i + 2),
+    );
+    expect(ma).toEqual(expect.arrayContaining([...CHOANG_GAME]));
+    expect(MOI.length).toBeGreaterThanOrEqual(22);
   });
 
   it.each(CO)(
@@ -68,7 +71,7 @@ describe("áo choàng chưa vào game", () => {
     (_i, S) => {
       const nen = (MARKER as any)[RAMP.MAIN] as number[];
       // hình một con vật / một vật ở giữa lưng, nền trơn: ngoài hai hàng viền gấu và cổ áo thì mặt trước không có màu nào khác nền
-      for (const m of [29, 45, 50, 52, 53, 54])
+      for (const m of [29])
         for (const d of ["down", "down_right"])
           for (const [a, f] of [
             ["idle", 0],
@@ -94,7 +97,7 @@ describe("áo choàng chưa vào game", () => {
     },
   );
 
-  it("40x52 chéo sau, tung chiêu bổ: mặt thỏ (53), sừng trâu (50), sừng quỷ (29) không bị mép vạt xén", () => {
+  it("40x52 chéo sau, tung chiêu bổ: sừng quỷ (29) không bị mép vạt xén", () => {
     const dem = (m: number, r: string) => {
       const look = { ...LOOKS.nu, choang: m };
       const lop = (frameLayers((SIZES as any).S, look, "up_right", "cast_slam", 0).parts as any)
@@ -106,9 +109,7 @@ describe("áo choàng chưa vào game", () => {
         for (let x = 0; x < s.w; x++) if (s.alpha(x, y) && mau.includes(s.rgb(x, y))) n++;
       return n;
     };
-    // bị xén thì còn 98 / 30 / 16 điểm
-    expect(dem(53, "WHITE")).toBeGreaterThanOrEqual(104);
-    expect(dem(50, "GOLD")).toBeGreaterThanOrEqual(33);
+    // bị xén thì còn 16 điểm
     expect(dem(29, "GOLD")).toBeGreaterThanOrEqual(20);
   });
 });

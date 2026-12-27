@@ -25,7 +25,10 @@ const ent = (id: string, over: Record<string, unknown> = {}) => ({
 });
 const MANIFEST = {
   version: 1,
-  sheets: Object.fromEntries(TR_DRAW_ORDER.map((id) => [id, ent(id)])),
+  sheets: {
+    ...Object.fromEntries(TR_DRAW_ORDER.map((id) => [id, ent(id)])),
+    amp: ent("amp", { frames: 54, pha: { lap: [0, 5] } }),
+  },
 };
 
 function dung(over: { tier?: TrTier; manifest?: unknown; manifestFail?: boolean } = {}) {
@@ -111,7 +114,7 @@ describe("tr-textures", () => {
     expect(t.added).toHaveLength(1);
   });
 
-  it(`trần theo bậc: Vừa giữ tối đa ${TR_STORE_CAP_BY_TIER.mid} tờ (bỏ tờ dùng lâu nhất, gỡ đúng texture của nó); Cao giữ đủ bảy`, async () => {
+  it(`trần theo bậc: Vừa giữ tối đa ${TR_STORE_CAP_BY_TIER.mid} tờ (bỏ tờ dùng lâu nhất, gỡ đúng texture của nó); Cao giữ đủ`, async () => {
     const mid = dung({ tier: "mid" });
     for (const id of TR_DRAW_ORDER) {
       mid.tr.request(id);
@@ -123,7 +126,7 @@ describe("tr-textures", () => {
     expect(st.resident).toBeLessThanOrEqual(TR_STORE_CAP_BY_TIER.mid);
     expect(st.peak).toBeLessThanOrEqual(TR_STORE_CAP_BY_TIER.mid);
     expect(mid.removed.length).toBeGreaterThan(0);
-    for (const k of mid.removed) expect(k).toMatch(/^tr-[a-z]+-\d+$/);
+    for (const k of mid.removed) expect(k).toMatch(/^tr-[a-z_]+-\d+$/);
 
     const high = dung({ tier: "high" });
     for (const id of TR_DRAW_ORDER) high.tr.request(id, HU_PRIO_OWN);
@@ -147,7 +150,7 @@ describe("tr-textures", () => {
 
   it("id lạ / không có hình bị bỏ (không gọi mạng, không nạp); manifest hỏng hoặc lỗi mạng thì không nạp gì và thử lại sau 30 s", async () => {
     const a = dung();
-    for (const bad of ["constructor", "../x", "shield", "", "BURN"]) a.tr.request(bad);
+    for (const bad of ["constructor", "../x", "mark_hoa", "", "BURN"]) a.tr.request(bad);
     await a.tick();
     expect(a.fetched).toEqual([]);
     expect(a.tr.get("constructor")).toBeUndefined();
@@ -197,7 +200,7 @@ describe("tr-textures", () => {
 describe("tr-textures: KHÔNG nạp xoay vòng khi nhiều trạng thái hơn trần của bậc (A, #3033)", () => {
   beforeEach(() => resetTrLoadSeqForTest());
   const CAP = TR_STORE_CAP_BY_TIER.mid;
-  const NAM = ["burn", "poison", "bleed", "chill", "sunder", "stun"] as const; // 6 trạng thái, bậc Vừa giữ 4
+  const NAM = TR_DRAW_ORDER.slice(-(CAP + 2)); // nhiều hơn trần của bậc Vừa hai trạng thái
 
   /** Mô phỏng nhiều khung: mỗi khung `get` các tờ ĐANG vẽ rồi xin các trạng thái chưa có hình. */
   async function chay(t: ReturnType<typeof dung>, khung: number, dang: readonly string[]) {
@@ -211,7 +214,7 @@ describe("tr-textures: KHÔNG nạp xoay vòng khi nhiều trạng thái hơn tr
     }
   }
 
-  it(`năm / sáu trạng thái cùng lúc ở bậc Vừa (trần ${CAP}): chỉ nạp ${CAP} tờ, KHÔNG gỡ tờ nào, số lượt nạp không tăng qua nhiều khung; trạng thái thừa giữ chấm`, async () => {
+  it(`nhiều trạng thái hơn trần cùng lúc ở bậc Vừa (trần ${CAP}): chỉ nạp ${CAP} tờ, KHÔNG gỡ tờ nào, số lượt nạp không tăng qua nhiều khung; trạng thái thừa giữ chấm`, async () => {
     const t = dung({ tier: "mid" });
     await chay(t, 400, NAM);
     const st = t.tr.stats();
@@ -231,7 +234,7 @@ describe("tr-textures: KHÔNG nạp xoay vòng khi nhiều trạng thái hơn tr
     const dangCo = NAM.filter((id) => t.tr.get(id));
     const cho = NAM.filter((id) => !t.tr.get(id));
     expect(cho).toHaveLength(2);
-    // tờ `vang` không còn được vẽ nữa: chỉ vẽ ba tờ còn lại + hai trạng thái đang chờ
+    // tờ `vang` không còn được vẽ nữa: chỉ vẽ các tờ còn lại + hai trạng thái đang chờ
     const vang = dangCo[0]!;
     const con = [...dangCo.slice(1), ...cho];
     await chay(t, 100, con); // chưa tới hạn vắng: không đổi gì
@@ -248,18 +251,18 @@ describe("tr-textures: KHÔNG nạp xoay vòng khi nhiều trạng thái hơn tr
 
   it("hai trạng thái chờ cùng lúc mà chỉ có MỘT tờ vắng thì chỉ một được nạp (không đuổi tờ đang vẽ)", async () => {
     const t = dung({ tier: "mid" });
-    await chay(t, 20, ["burn", "poison", "bleed", "chill"]);
+    await chay(t, 20, NAM.slice(0, CAP));
     expect(t.tr.stats().loads).toBe(CAP);
     t.advance(TR_IDLE_MS + 1);
-    // `chill` vắng; ba tờ kia vẫn được vẽ; hai trạng thái mới xin cùng lúc
-    await chay(t, 100, ["burn", "poison", "bleed", "sunder", "stun"]);
+    // tờ đầu vắng; các tờ kia vẫn được vẽ; hai trạng thái mới xin cùng lúc
+    await chay(t, 100, NAM.slice(1));
     expect(t.tr.stats().loads).toBe(CAP + 1);
-    expect(["burn", "poison", "bleed"].every((id) => t.tr.get(id))).toBe(true);
-    expect(t.tr.get("chill")).toBeUndefined();
-    expect(["sunder", "stun"].filter((id) => t.tr.get(id))).toHaveLength(1);
+    expect(NAM.slice(1, CAP).every((id) => t.tr.get(id))).toBe(true);
+    expect(t.tr.get(NAM[0]!)).toBeUndefined();
+    expect(NAM.slice(CAP).filter((id) => t.tr.get(id))).toHaveLength(1);
   });
 
-  it("bậc Cao (trần 7) đủ chỗ cho cả sáu: nạp hết, không gỡ tờ nào; manifest về muộn với 6 lời xin chờ ở bậc Vừa chỉ nạp đúng trần", async () => {
+  it("bậc Cao đủ chỗ cho tất cả: nạp hết, không gỡ tờ nào; manifest về muộn với lời xin chờ nhiều hơn trần ở bậc Vừa chỉ nạp đúng trần", async () => {
     const hi = dung({ tier: "high" });
     await chay(hi, 30, NAM);
     expect(hi.tr.stats().loads).toBe(NAM.length);

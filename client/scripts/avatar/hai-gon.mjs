@@ -1,97 +1,200 @@
-// HÀI GỌN 4-19 (QUYET_DINH_M3 mục 106 điểm 6, #2986): vẽ bằng KHUÔN ĐIỂM ẢNH đặt vào cổ chân (`datBanChan`), thay cho khối bàn chân bo tròn cũ.
-// Mỗi món = khuôn nhìn ngang (`ngang`), nhìn thẳng (`thang`), sau lưng (`sau`), hàng cuối là đế; `truc` = cột nào của khuôn nằm giữa cổ chân.
-// Nhìn ngang mũi về bên PHẢI; nhìn thẳng / sau lưng cột tăng dần vào phía TRONG hai chân. Hài thấp thì trên cổ chân là tất trắng chìm trong bóng gấu áo.
-import { Layer, PART, RAMP, datBanChan, drawLeg } from "./layers.mjs";
+// HÀI 4-19 (QUYET_DINH_M3 mục 115 điểm 3, #2986): nhân từ mẫu HM-01, HM-02 đã duyệt (`hai-mau.mjs`): hai bàn chân cạnh nhau dưới gấu áo, đủ năm hướng vẽ.
+// Mỗi món = khuôn điểm ảnh khung 40x52 cho năm hướng, hàng CUỐI là đế; nhìn thẳng / sau lưng vẽ cho chân bên PHẢI màn hình (chân kia là gương), nhìn ngang và chéo mũi về bên PHẢI.
+// Khuôn viết cho nam (rộng 5 / 7 / 6 cột); nữ bỏ cột giữa (`giua`) trừ hướng có khuôn riêng ở `nu`; cỡ 48x64 nhân đôi cột giữa và hàng thứ hai.
+import { datKhuon } from "./hai-mau.mjs";
 
-const { MAIN, SUB, WHITE, GOLD } = RAMP;
-/** Ký hiệu khuôn -> [dải màu, sắc độ 0 sáng .. 3 mực]. */
-const MAU_KHUON = {
-  A: [MAIN, 0], a: [MAIN, 1], b: [MAIN, 2], k: [MAIN, 3],
-  S: [SUB, 0], s: [SUB, 1], z: [SUB, 2], x: [SUB, 3],
-  W: [WHITE, 0], w: [WHITE, 1], v: [WHITE, 2], n: [WHITE, 3],
-  g: [GOLD, 1],
-}; // prettier-ignore
-
-/** `co`: miệng ống trên chân (1 = gối, 2 = cổ chân); `ong(i)`: màu trong lòng ống ở hàng thứ `i` trên khuôn (không khai = tất trắng). */
+/** `le`: số cột nằm NGOÀI bàn chân ở bên trái khuôn (cánh, đuôi lửa); nhìn thẳng / sau lưng phần thừa luôn ở mép ngoài (bên phải khuôn). */
 const KHUON = {
-  // hài da nhẹ: cổ gập màu sáng, mũi tù
-  4: { co: 1.6, ngang: ["zsz..", "kAabk", "kkkkk"], thang: ["zsz.", "kAak", "kkkk"], sau: ["zsz", "kbk", "kkk"] },
-  // hài phi vân: vân mây ở mu, mũi vểnh một điểm
-  5: { co: 1.5, ong: () => "b", ngang: ["ksk.k", "kasak", "kkkk."], thang: ["ksk.", "kask", "kkkk"], sau: ["ksk", "ksk", "kkk"] },
-  // hài tuyết lí: cổ lông
-  6: { co: 1.5, ong: () => "w", ngang: ["vWv..", "kAabk", "kkkkk"], thang: ["vWv.", "kAak", "kkkk"], sau: ["vWv", "kbk", "kkk"] },
+  // hài xích mãng: vảy đan so le
+  3: {
+    down: ["kssk.", "kasak", "ksask", "kasak", "kkkkk"],
+    up: ["kzzk.", "kazak", "kzazk", "kazbk", ".kkk."],
+    right: ["kssk...", "kasak..", "ksasakk", "kasasak", "kkkkkkk"],
+    down_right: ["kssk..", "kasak.", "ksasak", "kasabk", ".kkkkk"],
+    up_right: ["kzzk..", "kazak.", "kzazbk", "kazabk", ".kkkk."],
+    nu: {
+      down: ["kssk", "kask", "ksak", "kask", ".kk."],
+      up: ["kzzk", "kazk", "kzak", "kazk", ".kk."],
+      right: ["kssk..", "kask..", "ksaskk", "kasask", ".kkkk."],
+      down_right: ["kssk.", "kask.", "ksask", "kasak", ".kkk."],
+      up_right: ["kzzk.", "kazk.", "kzazk", "kazbk", ".kkk."],
+    },
+  },
+  // hài da nhẹ: cổ gập màu sáng
+  4: {
+    down: ["kssk.", "kSssk", "kAaak", "kaabk", "kkkkk"],
+    up: ["kzzk.", "kzzzk", "kaabk", "kabbk", ".kkk."],
+    right: ["kssk...", "kSssk..", "kAaaakk", "kaaaabk", "kkkkkkk"],
+    down_right: ["kssk..", "kSssk.", "kAaaak", "kaaabk", ".kkkkk"],
+    up_right: ["kzzk..", "kzzzk.", "kaabbk", "kabbbk", ".kkkk."],
+  },
+  // hài phi vân: vân mây ở mu, mũi vểnh
+  5: {
+    down: ["kaak.", "kAaak", "ksSsk", "kasak", "kkkkk"],
+    up: ["kaak.", "kaabk", "kaabk", "kszbk", ".kkk."],
+    right: ["kaak...", "kAaak.k", "kAsSskk", "kassaak", "kkkkkk."],
+    down_right: ["kaak..", "kAaak.", "kasSsk", "kaasak", ".kkkkk"],
+    up_right: ["kaak..", "kaabk.", "kaabbk", "kszbbk", ".kkkk."],
+  },
+  // hài tuyết lí: cổ lông trắng
+  6: {
+    down: ["vWwv.", "nWwwn", "kAaak", "kaabk", "kkkkk"],
+    up: ["vwwv.", "nwwvn", "kaabk", "kabbk", ".kkk."],
+    right: ["vWwv...", "nWwwn..", "kAaaakk", "kaaaabk", "kkkkkkk"],
+    down_right: ["vWwv..", "nWwwn.", "kAaaak", "kaaabk", ".kkkkk"],
+    up_right: ["vwwv..", "nwwvn.", "kaabbk", "kabbbk", ".kkkk."],
+  },
   // hài vải: đế vải trắng ngà
-  7: { co: 1.6, ngang: ["kak..", "kaabk", "vwvvn"], thang: ["kak.", "kaak", "vwvn"], sau: ["kak", "kbk", "nvn"] },
+  7: {
+    down: ["nwvn.", "kAaak", "kAaak", "kaabk", "nwwvn"],
+    up: ["nvvn.", "kaabk", "kaabk", "kabbk", "nvvvn"],
+    right: ["nwvn...", "kAaak..", "kAaaakk", "kaaaabk", "nwwwwvn"],
+    down_right: ["nwvn..", "kAaak.", "kAaaak", "kaaabk", "nwwwvn"],
+    up_right: ["nvvn..", "kaabk.", "kaabbk", "kabbbk", "nvvvvn"],
+  },
   // giày cỏ: tất lộ giữa quai, đế bện xen sợi
-  8: { co: 1.6, ngang: ["nvn..", "zvsvz", "babab"], thang: ["nvn.", "zsvz", "baba"], sau: ["nvn", "zsz", "bab"] },
-  // ủng da: ống cao, hai đai
-  9: { co: 1.36, ong: (i) => (i === 1 ? "s" : "a"), ngang: ["zsz..", "kAabk", "kkkkk"], thang: ["zsz.", "kAak", "kkkk"], sau: ["zsz", "kbk", "kkk"] },
+  8: {
+    down: ["nwvn.", "nWwvn", "zwsvz", "zsSsz", "babab"],
+    up: ["nvvn.", "nwvvn", "zvsvz", "zsssz", "babab"],
+    right: ["nwvn...", "nWwvn..", "zwswvzz", "zsSsszz", "bababab"],
+    down_right: ["nwvn..", "nWwvn.", "zwswvz", "zsSssz", "bababa"],
+    up_right: ["nvvn..", "nvvvn.", "zvsvvz", "zssssz", "bababa"],
+  },
+  // ủng da: hai đai khoá đồng
+  9: {
+    down: ["kaak.", "kszgk", "kAaak", "kszgk", "kkkkk"],
+    up: ["kaak.", "kzzzk", "kaabk", "kzzzk", ".kkk."],
+    right: ["kaak...", "kszgk..", "kAaaakk", "kszgabk", "kkkkkkk"],
+    down_right: ["kaak..", "kszgk.", "kAaaak", "kszgbk", ".kkkkk"],
+    up_right: ["kaak..", "kzzzk.", "kaabbk", "kzzzbk", ".kkkk."],
+  },
   // hài thêu hoa: một bông ở mu, mũi cong
-  10: { co: 1.6, ngang: ["nvn.k", "kaSvk", "kkkk."], thang: ["nvn.", "kvSk", "kkkk"], sau: ["nvn", "kak", "kkk"] },
-  // hài phi vũ: cánh nhỏ sau cổ chân
-  11: { co: 1.45, ong: () => "a", truc: 3, ngang: ["v......", "wwksk..", ".vkaabk", "..kkkkk"], thang: ["v.....", "wwksk.", ".vkaak", "..kkkk"], sau: ["v....", "wwksk", ".vkbk", "..kkk"] },
-  // guốc mộc: tất, quai chéo, đế gỗ có răng
-  12: { co: 1.6, ngang: ["nvn..", "vsvsv", "abkab"], thang: ["nvn.", "vssv", "akka"], sau: ["nvn", "nsn", "aka"] },
+  10: {
+    down: ["nwvn.", "kAaak", "kaSak", "kSgSk", "kkkkk"],
+    up: ["nvvn.", "kaabk", "kaabk", "kabbk", ".kkk."],
+    right: ["nwvn...", "kAaak.k", "kAaSakk", "kaaSgSk", "kkkkkk."],
+    down_right: ["nwvn..", "kAaak.", "kAaSak", "kaSgSk", ".kkkkk"],
+    up_right: ["nvvn..", "kaabk.", "kaabbk", "kabbbk", ".kkkk."],
+    nu: { down: ["nwvn", "kAak", "kaSk", "kSgk", ".kk."] },
+  },
+  // hài phi vũ: đôi cánh trắng sau cổ chân
+  11: {
+    le: 2,
+    down: ["kaak..W", "kAaakwW", "kAaakwv", "kaabkv.", "kkkkk.."],
+    up: ["kaak..W", "kaabkwW", "kaabkwv", "kabbkv.", ".kkk..."],
+    right: ["W.kaak...", "WwkAaak..", "vwkAaaakk", ".vkaaaabk", "..kkkkkkk"],
+    down_right: ["W.kaak..", "WwkAaak.", "vwkAaaak", ".vkaaabk", "...kkkkk"],
+    up_right: ["W.kaak..", "Wwkaabk.", "vwkaabbk", ".vkabbbk", "...kkkk."],
+  },
+  // guốc mộc: tất trắng, quai đỏ, đế gỗ hai răng
+  12: {
+    down: ["nwvn.", "nWwvn", "swwvs", "nswsn", "aAaab", "kk.kk"],
+    up: ["nvvn.", "nwvvn", "nvvvn", "nvvvn", "aabbb", "kk.kk"],
+    right: ["nwvn...", "nWwvn..", "swwwvnn", "nswswwn", "aAaaaab", ".kk.kk."],
+    down_right: ["nwvn..", "nWwvn.", "swwwvn", "nswswn", "aAaaab", ".kk.kk"],
+    up_right: ["nvvn..", "nvvvn.", "nvvvvn", "nvvvvn", "aabbbb", ".kk.kk"],
+    nu: {
+      down: ["nwvn", "nWvn", "swvs", "nssn", "aAab", "k..k"],
+      up: ["nvvn", "nwvn", "nvvn", "nvvn", "aabb", "k..k"],
+      right: ["nwvn..", "nWvn..", "swwvnn", "nswswn", "aAaaab", ".k..k."],
+      down_right: ["nwvn.", "nWvn.", "swwvn", "nswsn", "aAaab", ".k..k"],
+      up_right: ["nvvn.", "nvvn.", "nvvvn", "nvvvn", "aabbb", ".k..k"],
+    },
+  },
   // chiến ngoa: ống sắt từng đốt, mũi bọc đồng
-  13: { co: 1.36, ong: (i) => (i % 2 ? "b" : "A"), ngang: ["zsz..", "kAbsz", "kkkkx"], thang: ["zsz.", "kszk", "kkkk"], sau: ["zsz", "kAk", "kkk"] },
-  // hài tua cầu: bông tua ở mũi
-  14: { co: 1.6, ngang: ["nvn.w", "kaawv", "kkkkn"], thang: ["nvn.", "kwvk", "kkkk"], sau: ["nvn", "kbk", "kkk"] },
-  // liệt diễm: ủng sẫm, than hồng ở đế
-  15: { co: 1.36, ong: () => "a", ngang: ["kbk..", "kszsk", "zgsgz"], thang: ["kbk.", "kszk", "zgsz"], sau: ["kbk", "ksk", "zgz"] },
-  // liên đài: cánh sen ôm đế
-  16: { co: 1.6, ngang: ["nvn..", "wavaw", "vwvwv"], thang: ["nvn.", "vaav", "wvwv"], sau: ["nvn", "vav", "vwv"] },
-  // thú trảo: cổ lông, vuốt ngà
-  17: { co: 1.4, ong: (i) => (i ? "w" : "b"), ngang: ["kbk..", "kabak", "kkvkv"], thang: ["kbk.", "kabk", "vkvk"], sau: ["kbk", "kbk", "kkk"] },
-  // phong hoả luân: vành đồng dưới đế, đuôi lửa sau gót
-  18: { co: 1.5, ong: () => "b", truc: 3, ngang: ["S.....", ".sksk..", "z.kaabk", "..gkgkg"], thang: ["..ksk.", "..kask", "..gkkg"], sau: ["..ksk", "..ksk", "..gkg"] },
-  // thảo hài hành cước: chân quấn vải lên quá cổ chân, dây cỏ buộc từng vòng, đế rơm
-  19: { co: 1.34, ong: (i) => (i % 3 === 1 ? "z" : "w"), ngang: ["nsn..", "swzwn", "babab"], thang: ["nsn.", "swzn", "baba"], sau: ["nsn", "wzw", "bab"] },
-}; // prettier-ignore
-export const MA_HAI_GON = Object.keys(KHUON);
+  13: {
+    down: ["kssk.", "kAAak", "kbbbk", "kszsk", "kkkkk"],
+    up: ["kzzk.", "kAabk", "kbbbk", "kabbk", ".kkk."],
+    right: ["kssk...", "kAAak..", "kbbbakk", "kAaasSx", "kkkkkxx"],
+    down_right: ["kssk..", "kAAak.", "kbbbbk", "kAasSx", ".kkkxx"],
+    up_right: ["kzzk..", "kAabk.", "kbbbbk", "kaabbk", ".kkkk."],
+  },
+  // hài tua cầu: bông tua trắng hồng ở mũi
+  14: {
+    down: ["nwvn.", "kAaak", "kaaak", "kWWSk", "ksSsk"],
+    up: ["nvvn.", "kaabk", "kzszk", "kabbk", ".kkk."],
+    right: ["nwvn...", "kAaak..", "kAaaaWS", "kaaaaSs", "kkkkkkz"],
+    down_right: ["nwvn..", "kAaak.", "kAaaak", "kaaaWS", ".kkkSs"],
+    up_right: ["nvvn..", "kaabk.", "kzszbk", "kabbbk", ".kkkk."],
+    nu: { down: ["nwvn", "kAak", "kaak", "kWSk", ".Ss."] },
+  },
+  // liệt diễm: ủng sẫm, lưỡi lửa ở mu, than hồng ở đế
+  15: {
+    down: ["kaak.", "kaabk", "kasbk", "kszsk", "zgSgz"],
+    up: ["kaak.", "kaabk", "kabbk", "kszbk", "zgzgz"],
+    right: ["kaak...", "kaabk..", "kaabbkk", "kszsabk", "zgSgzgz"],
+    down_right: ["kaak..", "kaabk.", "kasabk", "kszsbk", "zgSgsz"],
+    up_right: ["kaak..", "kaabk.", "kaabbk", "kszbbk", "zgzgzz"],
+    nu: { down: ["kaak", "kabk", "ksbk", "kzsk", "zgSz"] },
+  },
+  // liên đài: cánh sen trắng ôm quanh đế
+  16: {
+    down: ["nwvn.", "kAaak", "kaaak", "WaWaW", "nwnwn"],
+    up: ["nvvn.", "kaabk", "kaabk", "wbwbw", "nvnvn"],
+    right: ["nwvn...", "kAaak..", "kAaaakk", "WaWaWaW", "nwnwnwn"],
+    down_right: ["nwvn..", "kAaak.", "kAaaak", "WaWaWk", "nwnwnn"],
+    up_right: ["nvvn..", "kaabk.", "kaabbk", "wbwbwk", "nvnvnn"],
+    nu: {
+      down: ["nwvn", "kAak", "kaak", "WaaW", "nWwn"],
+      up: ["nvvn", "kabk", "kabk", "wbbw", "nwvn"],
+      right: ["nwvn..", "kAak..", "kAaakk", "WaWaWk", "nwnwnn"],
+      down_right: ["nwvn.", "kAak.", "kAaak", "WaWaW", "nwnwn"],
+      up_right: ["nvvn.", "kabk.", "kaabk", "wbwbw", "nvnvn"],
+    },
+  },
+  // thú trảo: cổ lông, vuốt ngà ở mũi
+  17: {
+    down: ["vwwv.", "vWwwv", "kabak", "kaabk", "wkwkw"],
+    up: ["vwvv.", "vwwvv", "kabbk", "kbabk", ".kkk."],
+    right: ["vwwv...", "vWwwv..", "kabaakk", "kaababk", "kkkkwkw"],
+    down_right: ["vwwv..", "vWwwv.", "kabaak", "kaabak", "kkkwkw"],
+    up_right: ["vwvv..", "vwwvv.", "kabbbk", "kababk", ".kkkk."],
+    nu: {
+      right: ["vwwv..", "vWwv..", "kabakk", "kaabbk", "kkkwkw"],
+      down_right: ["vwwv.", "vWwv.", "kabak", "kaabk", "kkwkw"],
+    },
+  },
+  // phong hoả luân: vành lửa xoay dưới đế, đuôi lửa sau gót
+  18: {
+    le: 2,
+    down: ["kaak...", "kAaak..", "kaabk..", "kkkkk..", "sgSgs..", ".zgz..."],
+    up: ["kaak...", "kaabk..", "kabbk..", "kkkkk..", "sgsgs..", ".zgz..."],
+    right: ["..kaak...", "..kAaak..", "..kAaaakk", "S.kkkkkkk", "zSsgSgSgs", ".z.zgzgz."],
+    down_right: ["..kaak..", "..kAaak.", "..kAaaak", "S.kkkkkk", "zSsgSgSs", ".z.zgzz."],
+    up_right: ["..kaak..", "..kaabk.", "..kaabbk", "S.kkkkkk", "zSsgsgss", ".z.zgzz."],
+  },
+  // thảo hài hành cước: chân quấn vải, dây cỏ buộc vòng, đế rơm
+  19: {
+    down: ["nwvn.", "nWwwn", "zszsz", "nwzwn", "babab"],
+    up: ["nvvn.", "nwwvn", "zszsz", "nvvvn", "babab"],
+    right: ["nwvn...", "nWwwn..", "zszsznn", "nwzwwvn", "bababab"],
+    down_right: ["nwvn..", "nWwwn.", "zszszn", "nwzwvn", "bababa"],
+    up_right: ["nvvn..", "nvwvn.", "zszszn", "nvvvvn", "bababa"],
+  },
+};
+/** Hài đã có dạng cũ trong gói bản 1 (mã 1 = mẫu, 3 = xích mãng) thì chỉ bộ động tác mới dùng khuôn: xem `haiLayer`. */
+export const MA_HAI_GON = Object.keys(KHUON).filter((m) => +m > 3);
 
-/** Cỡ 48x64: cổ chân rộng hơn một điểm mỗi bên nên nhân đôi cột giữa và cột sát mũi của khuôn. */
-const rong = (h, t) => h.slice(0, t + 1) + h[t] + h.slice(t + 1);
+const boCot = (h, c) => h.slice(0, c) + h.slice(c + 1);
+const doiCot = (h, c) => h.slice(0, c + 1) + h[c] + h.slice(c + 1);
+const doc = (dir) => dir === "down" || dir === "up";
 
-/** Lớp hài gọn mã `ma` của một khung: chân xa vẽ trước, chân gần đè lên, mỗi chân viền riêng nên không dính vào nhau. */
-export function haiGonLayer(S, J, ma) {
+/** Khuôn của mã `ma` theo giới, hướng và cỡ khung: `{ hang, le, rong }`, `rong` = bề rộng bàn chân không kể phần thừa. */
+export function khuonHai(ma, gioi, dir, lon) {
   const K = KHUON[ma];
-  const L = new Layer(S.W, S.H);
-  const t = K.truc ?? 1;
-  const kieu = J.dir === "right" ? "ngang" : J.dir === "up" ? "sau" : "thang";
-  const lon = S.W >= 48;
-  const khuon = lon ? K[kieu].map((h) => rong(h, t)) : K[kieu];
-  const xa = (side) => (side > 0 ? J.legR : J.legL).ankle.d;
-  for (const side of [1, -1].sort((a, b) => xa(a) - xa(b))) {
-    const G = side > 0 ? J.legR : J.legL;
-    const part = side > 0 ? PART.LEG_R : PART.LEG_L;
-    const toi = J.dir === "right" && side < 0 ? 1 : 0;
-    const dat = datBanChan(S, J, side);
-    const M = new Layer(S.W, S.H);
-    drawLeg(M, S, J, side, K.ong ? MAIN : WHITE, 0.05, K.co, 2, 0.05);
-    M.finish();
-    // lòng ống: tính hàng từ cổ chân lên nên không trôi khi chân đi
-    const dinh = dat(0, khuon.length - 1)[1];
-    for (let i = 0; i < M.ramp.length; i++) {
-      if (M.ramp[i] < 0 || M.tone[i] === 3) continue;
-      const c = MAU_KHUON[K.ong ? K.ong(Math.max(0, dinh - 1 - Math.floor(i / S.W))) : "v"];
-      [M.ramp[i], M.tone[i]] = [c[0], c[1]];
-    }
-    khuon.forEach((h, j) =>
-      [...h].forEach((c, i) => {
-        if (c === ".") return;
-        const [x, y] = dat(i - t, khuon.length - 1 - j);
-        const [r, s] = MAU_KHUON[c];
-        if (x < 1 || x > S.W - 2) return;
-        M.put(x, y, r, s, part, G.ankle.d + 9);
-      }),
-    );
-    for (let i = 0; i < M.ramp.length; i++)
-      if (M.ramp[i] >= 0) {
-        L.ramp[i] = M.ramp[i];
-        L.tone[i] = Math.min(3, M.tone[i] + toi);
-        L.part[i] = part;
-        L.depth[i] = G.ankle.d;
-      }
+  const thua = K.le ?? 0;
+  // nhìn thẳng / sau lưng: phần thừa ở mép ngoài nên bàn chân bắt đầu từ cột 0
+  const le = doc(dir) ? 0 : thua;
+  const rieng = gioi === "nu" && K.nu?.[dir];
+  let hang = rieng || K[dir];
+  if (gioi === "nu" && !rieng) hang = hang.map((h) => boCot(h, le + 2));
+  if (lon) {
+    hang = hang.map((h) => doiCot(h, le + 2));
+    hang = [hang[0], hang[1], ...hang.slice(1)];
   }
-  return L;
+  return { hang, le, rong: hang[0].length - thua };
 }
+
+/** Lớp hài mã `ma` của một khung. */
+export const haiGonLayer = (S, J, ma) =>
+  datKhuon(S, J, khuonHai(String(ma), J.G.bust > 0 ? "nu" : "nam", J.dir, S.W >= 48));

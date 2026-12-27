@@ -5087,7 +5087,7 @@ body.reconnecting #btn-pickup {
   inset: 0;
   z-index: 9999;
   background: radial-gradient(
-    circle at 50% 50%,
+    circle at var(--iris-x, 50%) var(--iris-y, 50%),
     transparent calc(var(--iris-r) - 2px),
     #000000 var(--iris-r)
   );

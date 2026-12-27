@@ -32,6 +32,13 @@ describe("LootDepth: đồ rơi sau vật cảnh (#2777)", () => {
     expect(new LootDepth(a).at(100, 200)).toBe(250.5);
     expect(new LootDepth([...a].reverse()).at(100, 200)).toBe(250.5);
   });
+  it("nhãn NPC (#3363): mái, quầy hàng đứng trước chạm vào chữ thì nhãn nổi lên trên; vật sau lưng, vật chỉ chạm thân dưới hay ở ngoài bề rộng chữ thì giữ `y`", () => {
+    const quay = [{ x: 180, baseY: 210, w: 100, h: 50 }]; // hộp: x 130..230, y 160..210; chữ: y 122..178
+    expect(new LootDepth(quay).nhan(100, 200, 40)).toBe(210.5);
+    expect(new LootDepth(quay).nhan(100, 200, 30)).toBe(200);
+    expect(new LootDepth([{ ...quay[0]!, baseY: 199 }]).nhan(100, 200, 40)).toBe(200);
+    expect(new LootDepth([{ ...quay[0]!, h: 32 }]).nhan(100, 200, 40)).toBe(200);
+  });
   it("`phu`: vùng bán kính r có chạm hộp cây không, đúng ở cả bốn mép", () => {
     const d = new LootDepth([cay(100, 270)]); // hộp: x 68..132, y 206..270
     for (const [x, y, co] of [

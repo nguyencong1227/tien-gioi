@@ -1063,6 +1063,7 @@ export const HU_THUY_HOA = {
     h: 156,
     so_khung: 8,
     neo: [4, 78],
+    dung: true,
     ve: huThuyKinh,
     chu_thich:
       "Hủ Thủy Kình (Thủy, cone): VẼ RIÊNG: sóng đầm thối dựng lên cuộn đầu rồi đổ sập, để lại vũng rêu loang như vết bầm và bong bóng khí",
@@ -1072,6 +1073,7 @@ export const HU_THUY_HOA = {
     h: 164,
     so_khung: 8,
     neo: [4, 82],
+    dung: true,
     ve: amThiDocChuong,
     chu_thich:
       "Âm Thi Độc Chưởng (Thủy, cone): VẼ RIÊNG: ba cánh tay xác tím trồi lên từ vũng nước đen, vồ lại, thịt thối từ trong ra lộ xương rồi rã",

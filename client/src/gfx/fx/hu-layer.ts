@@ -8,8 +8,9 @@
  *
  * Tờ chưa sẵn (chưa nạp xong / chiêu chưa có hình / lỗi) thì `play` trả `false` và xin nạp; mã gọi giữ hạt hiện có. Texture bị gỡ giữa chừng (đổi bậc) thì sprite dùng nó được thả TRƯỚC (`dropKey`).
  */
+import { uprightScale } from "../mon-fx/mon-fx-art";
 import type Phaser from "phaser";
-import { HuPlayLimiter, isHuImmediate, planHuCast } from "./hu-fx";
+import { castFacesLeft, HuPlayLimiter, isHuImmediate, planHuCast } from "./hu-fx";
 import { huBoltAt, planHuBolt, type HuBoltPlan, type HuBoltState } from "./hu-bolt";
 import { isHuChain, planHuChain } from "./hu-chain";
 import type { ChainPt } from "./ct2-fx";
@@ -68,6 +69,8 @@ export interface HuPlayArgs {
   /** Tầm THẬT máy chủ gửi */
   range: number;
   mine: boolean;
+  /** `sid` người dùng chiêu: nhớ bên đang quay để đánh thẳng lên / xuống không lật hình (tờ `dung`) */
+  by?: string;
   now: number;
   /** Số dư ảnh của thang hào nhoáng (`spectacleOf(...).duAnh`, #2842): bản mờ phát TRỄ 1..n khung; thiếu = 0 */
   ghosts?: number;
@@ -141,6 +144,8 @@ export class HuLayer {
   /** Chiêu đã xin tải sẵn ở bậc `prefetchTier` (đổi bậc thì xin lại: kho đã bị dọn) */
   private readonly prefetched = new Set<string>();
   private prefetchTier: HuTier | null = null;
+  /** Người đang quay TRÁI theo lần dùng chiêu gần nhất (chỉ giữ người quay trái; dọn ở `clear`) */
+  private readonly left = new Set<string>();
   private readonly boltState: HuBoltState = { phase: "fly", x: 0, y: 0, frame: 0 };
 
   constructor(
@@ -151,6 +156,10 @@ export class HuLayer {
   /** Phát hình của một lần dùng chiêu. `true` = đã phát sprite (hạt hiện có vẫn do mã gọi quyết định). */
   play(a: HuPlayArgs): boolean {
     if (!isHuImmediate(a.shape)) return false;
+    const by = a.by ?? "";
+    const left = castFacesLeft(a.angle, this.left.has(by));
+    if (left) this.left.add(by);
+    else this.left.delete(by);
     // giảm chuyển động: KHÔNG phát và KHÔNG xin tải tờ (tải một tờ không bao giờ được phát chỉ tốn băng thông và chỗ trong kho), như `prefetch` (A góp ý ở #2918)
     if (this.d.reduced()) {
       this.limited++;
@@ -176,6 +185,7 @@ export class HuLayer {
       range: a.range,
       reach: a.reach,
       half: tex.half,
+      left,
     });
     if (!plan) return false;
     if (
@@ -199,7 +209,7 @@ export class HuLayer {
       s.setPosition(plan.x, plan.y)
         .setOrigin(plan.originX, plan.originY)
         .setRotation(plan.rotation)
-        .setScale(plan.scale)
+        .setScale(plan.flipX ? -plan.scale : plan.scale, uprightScale(plan.rotation, plan.scale))
         .setDepth(i ? depth - 0.01 * i : depth)
         .setAlpha(i ? HU_GHOST_ALPHA[i - 1]! : 1)
         .setVisible(i === 0)
@@ -258,7 +268,7 @@ export class HuLayer {
     s.setPosition(st.x, st.y)
       .setOrigin(plan.originX, plan.originY)
       .setRotation(plan.rotation)
-      .setScale(plan.scale)
+      .setScale(plan.scale, uprightScale(plan.rotation, plan.scale))
       .setDepth(st.y - PBOLT_Y_OFFSET + HU_BOLT_DEPTH_OFFSET)
       .setAlpha(1)
       .setVisible(true)
@@ -500,6 +510,7 @@ export class HuLayer {
   clear(): void {
     for (let i = this.active.length - 1; i >= 0; i--) this.release(i);
     this.limiter.clear();
+    this.left.clear();
   }
 
   destroy(): void {

@@ -223,8 +223,8 @@ describe("mặt góc chéo", () => {
       expect(tb(giua, 0)).toBeGreaterThan(0.4);
       return;
     }
-    if (ma === 162) {
-      // chim đỏ: nền đỏ phủ kín hàng môi, nên xét mỏ vàng dời về phía quay
+    if (ma === 162 || ma === 191 || ma === 196) {
+      // chim đỏ, đô vật, khoá kéo: nền đỏ phủ kín hàng môi, nên xét mỏ / dải vàng / tay kéo dời về phía quay
       const mo = diem(L, (r) => r === RAMP.GOLD);
       expect(mo.length).toBeGreaterThan(3);
       expect(tb(mo, 0)).toBeGreaterThan(0.4);
@@ -243,6 +243,15 @@ describe("mặt góc chéo", () => {
       const thang = new Set(diem(D, (r) => r === RAMP.GRIP).map(([u, v]) => `${u + 2},${v}`));
       const cheo = hat(L);
       expect(cheo.length).toBeGreaterThanOrEqual(8);
+      expect(cheo.filter((q) => thang.has(q)).length).toBeGreaterThanOrEqual(cheo.length * 0.6);
+      return;
+    }
+    if (ma === 187 || ma === 188) {
+      // rạp xiếc, chữ V: hoa văn phủ kín hàng môi, chu kỳ bốn cột, nên phần lớn hoa văn phải dời đúng hai cột theo cột giữa mặt
+      const net = ma === 187 ? RAMP.LIP : RAMP.GOLD;
+      const thang = new Set(diem(D, (r) => r === net).map(([u, v]) => `${u + 2},${v}`));
+      const cheo = diem(L, (r) => r === net).map((q) => q.join());
+      expect(cheo.length).toBeGreaterThanOrEqual(20);
       expect(cheo.filter((q) => thang.has(q)).length).toBeGreaterThanOrEqual(cheo.length * 0.6);
       return;
     }
@@ -409,8 +418,8 @@ describe("mặt góc chéo", () => {
       expect(xa.length).toBeGreaterThan(0);
       if (ma !== 16 && ma !== 21) expect(gan.length).toBeGreaterThanOrEqual(xa.length);
       expect(N(1).length).toBe(0);
-      // mắt xa chỉ thấy một cột (19: mày trắng rủ ngang hàng mắt; 101, 132, 133, 135, 136, 140, 143, 145, 147, 148, 151, 152, 155, 160, 167, 172, 173: mặt nền hay quầng mắt trắng nên chỉ đếm con ngươi)
-      const hang = diem(mat("down_right", ma), (r, u, v) => v === 1.5 && u > R * 0.35 && (r === RAMP.EYE || (![101, 132, 133, 135, 136, 140, 143, 145, 147, 148, 151, 152, 155, 160, 167, 172, 173].includes(ma) && r === RAMP.WHITE))); // prettier-ignore
+      // mắt xa chỉ thấy một cột (19: mày trắng rủ ngang hàng mắt; 101, 132, 133, 135, 136, 140, 143, 145, 147, 148, 151, 152, 155, 160, 167, 172, 173, 175, 176, 177, 181, 183, 187, 191, 193, 198: mặt nền hay quầng mắt trắng nên chỉ đếm con ngươi)
+      const hang = diem(mat("down_right", ma), (r, u, v) => v === 1.5 && u > R * 0.35 && (r === RAMP.EYE || (![101, 132, 133, 135, 136, 140, 143, 145, 147, 148, 151, 152, 155, 160, 167, 172, 173, 175, 176, 177, 181, 183, 187, 191, 193, 198].includes(ma) && r === RAMP.WHITE))); // prettier-ignore
       if (ma !== 19) expect(hang.length).toBeLessThanOrEqual(1);
     },
   );

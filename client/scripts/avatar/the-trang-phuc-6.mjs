@@ -1,4 +1,4 @@
-// Thẻ YP-37..42, MU-21..24, AC-13..14, HAI-18..19 ở trang duyệt (QUYET_DINH_M3 mục 100.4, #2831), trên nhân vật lớp khung 40x52.
+// Thẻ YP-37..42, MU-21, MU-23..24, AC-13..14, HAI-18..19 ở trang duyệt (QUYET_DINH_M3 mục 100.4, #2831), trên nhân vật lớp khung 40x52.
 // `node client/scripts/avatar/the-trang-phuc-6.mjs [thư mục tu-lam] [thư mục ảnh xem]`. Tờ lớp do `gen-avatar.mjs --trang-phuc-6` sinh.
 import fs from "node:fs";
 import path from "node:path";
@@ -6,7 +6,8 @@ import process from "node:process";
 import { fileURLToPath, URL } from "node:url";
 import { Surface } from "./surface.mjs";
 import { ghiThe } from "./the-dau.mjs";
-import { KICH_AO, mau, O_CHAN, quay } from "./the-do.mjs";
+import { KICH_AO, mau, quay } from "./the-do.mjs";
+import { DAT_HAI, KIEU_HAI, khungHai, XEM_HAI } from "./the-hai.mjs";
 import {
   CHOANG_TP6,
   CHOANG_TP6_MAU,
@@ -33,7 +34,6 @@ const TA = {
   },
   MU: {
     21: "mũ quan hai tầng, cặp cánh chuồn chìa ngang, ngọc giữa trán",
-    22: "tán nấm đỏ chấm trắng, mép dưới có hàng phiến kem",
     23: "vầng hào quang vàng sau đầu, tia nhọn, hở ở đỉnh, xích ngọc trên trán; giữ nguyên kiểu tóc",
     24: "đôi tai thỏ: một tai dựng, một tai gập, băng đô có nơ; giữ nguyên kiểu tóc",
   },
@@ -49,13 +49,14 @@ const TA = {
 
 export function theTrangPhuc6() {
   const o = [];
-  const them = (nhom, loai, bang, khung, kieu) => {
+  const them = (nhom, loai, bang, khung, kieu, rieng) => {
     for (const [m, d] of Object.entries(bang))
       o.push({
         ma: `${nhom}-${m.padStart(2, "0")}`,
         doi_tuong: `${loai}: ${d.ten} (${CHO[d.cho]})`,
         khung: khung(m, d),
         chu_thich: `${TA[nhom][m]}. ${kieu}`,
+        ...rieng,
       });
   };
   const DU = "Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6";
@@ -70,12 +71,8 @@ export function theTrangPhuc6() {
     (m) => quay({ choang: m, choangMau: CHOANG_TP6_MAU[m], kiem: null, ...nen }, KICH_AO()),
     DU); // prettier-ignore
   them("HAI", "Hài", HAI_TP6,
-    (m, d) => {
-      const g = d.cho === "nu" ? "nu" : "nam";
-      return quay({ outfit: "vai_tho", hai: m, haiMau: HAI_TP6_MAU[m], kiem: null },
-        [[g, "down", "walk", 6], [g, "right", "walk", 6], ["nu", "right", "run", 6]], O_CHAN);
-    },
-    "Cắt phần chân 28x24: đi xuống 6, đi phải 6, chạy phải 6, mặc áo vải ngắn"); // prettier-ignore
+    (m, d) => khungHai(m, HAI_TP6_MAU[m], d.cho),
+    KIEU_HAI, DAT_HAI); // prettier-ignore
   return o;
 }
 export const writeTrangPhuc6TuLam = (dir) => ghiThe(dir, theTrangPhuc6(), TP6_NGAY);
@@ -96,7 +93,7 @@ export function writeTrangPhuc6Anh(dir) {
   };
   ghi("YP-y-phuc-6.png", ["YP"], [0, 5, 12, 16], 4);
   ghi("MU-mu-ao-choang-6.png", ["MU", "AC"], [0, 5, 12, 16], 4);
-  ghi("HAI-hai-6.png", ["HAI"], [0, 2, 7, 13], 6);
+  ghi("HAI-hai-6.png", ["HAI"], XEM_HAI, 6);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

@@ -33,8 +33,9 @@ const byteKhu = (m: string) =>
     .reduce((n, t) => n + (fs.existsSync(t) ? byteTep(t) : 0), 0);
 const toCua = (m: string) => KY_CANH_MAPS.filter((id) => banDo(id) === m);
 
-/** VRAM (MB) của từng bản đồ ở `tier` khi mọi tờ đều bật: ca xấu nhất của `check:budget`, đổi phần riêng của bản đồ nặng nhất sang bản đồ đang xét. */
-function vramTungBanDo(tier: "mid" | "high"): Record<string, number> {
+/** VRAM (MB) của từng bản đồ ở hai bậc khi mọi tờ đều bật: ca xấu nhất của `check:budget`, đổi phần riêng của bản đồ nặng nhất sang bản đồ đang xét.
+ * Đọc mọi tệp hình một lần rồi tính cả hai bậc: đọc lại cho từng bậc từng làm ca kiểm quá 15 giây trên CI. */
+function vramTungBanDo(): Record<"mid" | "high", Record<string, number>> {
   const distDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-bat-het-")); // CI chạy test khi chưa build
   fs.mkdirSync(path.join(distDir, "assets"));
   fs.writeFileSync(path.join(distDir, "assets/index-a.js"), "1");
@@ -44,14 +45,19 @@ function vramTungBanDo(tier: "mid" | "high"): Record<string, number> {
   const dong = motionVramByMap(goi, readMotionPackList());
   const them = mapOnlyBytes(ASSETS);
   const sinhVat = critterBytesByMap();
-  const rieng = (m: string) =>
+  const rieng = (m: string, tier: "mid" | "high") =>
     (goi.find((p) => p.id === `map:${m}`)?.vramBytes ??
       Math.max(...goi.filter((p) => p.kind === "map").map((p) => p.vramBytes ?? 0))) +
     (dong.byMap.get(m) ?? 0) +
     (them[m]?.[tier] ?? 0) +
     (sinhVat[m] ?? 0);
-  const w = res.worstCaseTexture.tiers[tier]!;
-  return Object.fromEntries(BAN_DO.map((m) => [m, w.totalMb + (rieng(m) - rieng(w.mapId!)) / MB]));
+  const tinh = (tier: "mid" | "high") => {
+    const w = res.worstCaseTexture.tiers[tier]!;
+    return Object.fromEntries(
+      BAN_DO.map((m) => [m, w.totalMb + (rieng(m, tier) - rieng(w.mapId!, tier)) / MB]),
+    );
+  };
+  return { mid: tinh("mid"), high: tinh("high") };
 }
 
 describe("bật hết kỳ cảnh và đồ trấn (#3117)", () => {
@@ -70,14 +76,14 @@ describe("bật hết kỳ cảnh và đồ trấn (#3117)", () => {
   });
 
   it("từng bản đồ: bậc Vừa <= 80 MB, bậc Cao <= 256 MB", () => {
+    const vram = vramTungBanDo();
     for (const [tier, tran] of [
       ["mid", 80],
       ["high", 256],
     ] as const) {
-      const v = vramTungBanDo(tier);
-      for (const m of BAN_DO) expect(v[m], `${m} ${tier}`).toBeLessThanOrEqual(tran);
+      for (const m of BAN_DO) expect(vram[tier][m], `${m} ${tier}`).toBeLessThanOrEqual(tran);
     }
-  });
+  }, 60_000); // lần gọi `checkPerfBudget` đầu tiên giải mã cả gói ngoại hình (hàng trăm tờ): runner CI chậm vượt hạn chung 15 giây
 
   it("vào một bản đồ tải thêm <= 160 KB và <= 2 MB bộ nhớ hình cho cả kỳ cảnh lẫn đồ trấn", () => {
     for (const m of BAN_DO) {

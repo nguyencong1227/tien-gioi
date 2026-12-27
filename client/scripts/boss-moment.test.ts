@@ -11,7 +11,7 @@ import {
   MOMENT_LIVE,
   momentArt,
   momentFrame,
-  REVEAL_FRAME,
+  revealFrame,
 } from "../src/gfx/boss-moment/moment-art";
 import scene from "../src/scenes/WorldScene.ts?raw";
 import {
@@ -25,19 +25,25 @@ import { KHOANH_KHAC } from "./hieu-ung/khoanh-khac.mjs";
 const ROOT = path.resolve(import.meta.dirname, "../..");
 const ASSETS = path.join(ROOT, "client/public/assets");
 const DIR = path.join(ASSETS, "boss-moment");
-/** Chờ vẽ lại đầu rồng / đầu rắn (QUYET_DINH_M3 mục 106 điểm 5). */
-const CHO = ["KT-01", "KT-02", "KT-03", "KT-06"];
+/** Rồng / rắn vẽ lại, duyệt phương án U (QUYET_DINH_M3 mục 115.4). */
+const BAN_U = ["KT-01", "KT-02", "KT-03", "KT-06"];
 const { w, h, ax, ay, count, ms } = MOMENT_FRAME;
 
 describe("khoảnh khắc trùm: dữ liệu (#2900)", () => {
-  it("tệp trong game giống từng byte tờ đã duyệt; không có tờ đang chờ vẽ lại, không thừa tệp", () => {
-    const ma = Object.keys(KHOANH_KHAC).filter((m) => !CHO.includes(m));
+  it("tệp trong game giống từng byte tờ đã duyệt (rồng / rắn là bản U), không thiếu, không thừa tệp", () => {
+    const ma = Object.keys(KHOANH_KHAC);
+    expect(ma).toHaveLength(36);
     expect(fs.readdirSync(DIR).sort()).toEqual(ma.map((m) => `${m.toLowerCase()}.png`).sort());
     for (const m of ma) {
       const a = fs.readFileSync(path.join(DIR, `${m.toLowerCase()}.png`));
-      expect(a.equals(fs.readFileSync(path.join(ROOT, "docs/art/tu-lam", m, "T.png"))), m).toBe(
-        true,
-      );
+      expect(
+        a.equals(
+          fs.readFileSync(
+            path.join(ROOT, "docs/art/tu-lam", m, BAN_U.includes(m) ? "U.png" : "T.png"),
+          ),
+        ),
+        m,
+      ).toBe(true);
       expect([a.readUInt32BE(16), a.readUInt32BE(20)], m).toEqual([w * count, h]);
       const v = KHOANH_KHAC[m]!;
       expect([v.w, v.h, ...v.neo, v.so_khung, v.ms], m).toEqual([w, h, ax, ay, count, ms]);
@@ -45,16 +51,15 @@ describe("khoảnh khắc trùm: dữ liệu (#2900)", () => {
     }
   });
 
-  it("bảng trùm khớp bảng họ của bộ vẽ; mọi trùm có đủ ba lúc trừ các tờ đang chờ", () => {
+  it("bảng trùm khớp bảng họ của bộ vẽ; mọi trùm có đủ ba lúc", () => {
     for (const v of Object.values(HO_TRUM))
       for (const [kind, t] of Object.entries(v.trum))
         (["appear", "phase", "fall"] as const).forEach((m, i) => {
           const ma = v.the[i]!;
-          const want = CHO.includes(ma)
-            ? null
-            : { sheet: ma.toLowerCase(), zoom: t.phong, back: KHOANH_KHAC[ma]!.lop === "sau" };
+          const sheet = ma.toLowerCase();
+          const want = { sheet, zoom: t.phong, back: KHOANH_KHAC[ma]!.lop === "sau" };
           expect(momentArt(kind, m), `${kind} ${m}`).toEqual(want);
-          if (want && m === "appear") expect(v.lo_dien).toBe(REVEAL_FRAME);
+          if (m === "appear") expect(revealFrame(sheet), sheet).toBe(v.lo_dien);
         });
     const co = Object.values(HO_TRUM).flatMap((v) => Object.keys(v.trum));
     for (const f of FAMILIES) for (const k of Object.keys(f.bosses)) expect(co).toContain(k);
@@ -135,7 +140,7 @@ describe("BossMoments", () => {
       },
     };
     const body = (x = 10, y = 20) => {
-      const b = { x, y, alpha: 1, setAlpha: (a: number) => (b.alpha = a) };
+      const b = { x, y, depth: y, alpha: 1, setAlpha: (a: number) => (b.alpha = a) };
       return b;
     };
     return { bm: new BossMoments(sc as never, () => q), files, tex, imgs, q, body, ve };
@@ -160,6 +165,17 @@ describe("BossMoments", () => {
     expect([bm.count, tex.size, imgs[0]!.dead]).toEqual([0, 0, true]);
   });
 
+  it("họ Xà hiện sớm hơn một khung: đôi mãng đã rời miệng hang", () => {
+    const { bm, body } = gia();
+    const b = body();
+    bm.want("mang");
+    bm.play("mang", "appear", b, 0);
+    bm.update(284);
+    expect(b.alpha).toBe(0);
+    bm.update(285);
+    expect(b.alpha).toBe(1);
+  });
+
   it("chuyển pha bám theo trùm đang đi; tờ sau lưng nằm dưới thân; trùm to thì phóng", () => {
     const { bm, imgs, body } = gia();
     const b = body(100, 200);
@@ -167,11 +183,27 @@ describe("BossMoments", () => {
     bm.want("van_kiem_oan_hon");
     bm.play("tan_hon_yeu_hoang", "phase", b, 0);
     b.x = 130;
+    b.depth = 260; // trùm đứng sau cây: thân được nâng lên trên cây, hình đi theo
     bm.update(100);
-    expect(imgs[0]).toMatchObject({ Position: [130, 200], Depth: [199], Scale: [1] });
+    expect(imgs[0]).toMatchObject({ Position: [130, 200], Depth: [259], Scale: [1] });
     expect(b.alpha).toBe(1);
     bm.play("van_kiem_oan_hon", "fall", b, 0);
-    expect(imgs[1]).toMatchObject({ Depth: [201], Scale: [1.5] });
+    expect(imgs[1]).toMatchObject({ Depth: [261], Scale: [1.5] });
+  });
+
+  it("neo của tờ đặt đúng CHÂN trùm (gốc của thân là giữa hình), cả lúc đi lẫn khi gục", () => {
+    const { bm, imgs, body } = gia("high");
+    const b = body(100, 200);
+    bm.want("yeu_vuong");
+    const m = { dist: 300, hp: 9, maxHp: 9, settledMs: 9999 };
+    expect(bm.appear("yeu_vuong", b, m, 0, 21)).toBe(true);
+    expect(imgs[0]).toMatchObject({ Position: [100, 221], Depth: [201] });
+    b.y = 240;
+    bm.update(100);
+    expect(imgs[0]).toMatchObject({ Position: [100, 261] });
+    // cảnh đưa vị trí chân (bóng) vào cả ba khoảnh khắc
+    const goi = scene.match(/bossMoments\?\.(?:play|appear)\([^;]*?shadow\?\.y/g) ?? [];
+    expect(goi).toHaveLength(3);
   });
 
   it("quá số tờ cùng lúc thì bỏ tờ cũ nhất, và trùm đang ẩn của nó hiện lại ngay", () => {
@@ -183,7 +215,7 @@ describe("BossMoments", () => {
     expect([bm.count, tex.size, a.alpha]).toEqual([1, 1, 1]);
   });
 
-  it("trả false để giữ hiệu ứng cũ: tệp chưa về / hỏng, bậc Thấp, giảm chuyển động, tờ đang chờ vẽ lại", () => {
+  it("trả false để giữ hiệu ứng cũ: tệp chưa về / hỏng, bậc Thấp, giảm chuyển động, loài không phải trùm", () => {
     const { bm, files, q, body, tex } = gia();
     const go = () => bm.play("yeu_vuong", "fall", body(), 0);
     expect(go()).toBe(false); // chưa xin
@@ -200,8 +232,8 @@ describe("BossMoments", () => {
     Object.assign(q, { tier: "high", reducedMotion: true });
     expect(go()).toBe(false);
     q.reducedMotion = false;
-    bm.want("mang");
-    expect(bm.play("mang", "fall", body(), 0)).toBe(false);
+    bm.want("soi");
+    expect(bm.play("soi", "fall", body(), 0)).toBe(false);
     expect(tex.size).toBe(0);
     expect(go()).toBe(true);
   });
@@ -226,8 +258,8 @@ describe("canh nối mã ở WorldScene.ts", () => {
   it("ba lúc đều gọi, gục không có tờ thì giữ hạt cũ", () => {
     co(
       /if \(def\.boss\) \{[^}]*const settledMs = this\.time\.now - this\.momentsFrom;\s*this\.bossMoments\?\.appear\(/,
-      /if \(!this\.bossMoments\?\.play\(e\.monKind, "fall", e\.root, this\.time\.now\)\)\s*this\.fx\.play\(death\.recipe/,
-      /this\.bossMoments\?\.play\(boss\.monKind, "phase", boss\.root, this\.time\.now\)/,
+      /if \(!this\.bossMoments\?\.play\(e\.monKind, "fall", e\.root, this\.time\.now, e\.shadow\?\.y\)\)\s*this\.fx\.play\(death\.recipe/,
+      /this\.bossMoments\?\.play\(boss\.monKind, "phase", boss\.root, this\.time\.now, boss\.shadow\?\.y\)/,
       /\n {4}this\.bossMoments\?\.update\(now\);/,
     );
   });

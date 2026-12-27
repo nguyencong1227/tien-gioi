@@ -955,6 +955,7 @@ export const HU_BANG_PHONG_2 = {
     h: 200,
     so_khung: 8,
     neo: [6, 100],
+    dung: true,
     ve: amPhongQuyenHon,
     chu_thich:
       "Âm Phong Quyển Hồn (Phong, fan): VẼ RIÊNG: đất nứt, gió âm cuốn lên thành cột xoáy nhiều tầng, năm hồn oan há miệng rên trôi theo từng vòng",

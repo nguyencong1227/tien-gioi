@@ -1,4 +1,4 @@
-// Gói hình chiêu trùm CT trong game (#2987, hạ tầng CT): `client/public/assets/fx-ct/` khớp TỪNG BYTE nguồn `docs/art/tu-lam/CT-xx/T.png` và bảng `CT_RIENG`, đúng danh sách đã tick, mỗi cặp (trùm, chiêu) có thật
+// Gói hình chiêu trùm CT trong game (#2987, hạ tầng CT): `client/public/assets/fx-ct/` khớp TỪNG BYTE nguồn đã duyệt ở `docs/art/tu-lam/CT-xx/` và bảng `CT_RIENG`, đúng danh sách đã tick, mỗi cặp (trùm, chiêu) có thật
 // ở `shared/src/bosses.ts`, CREDITS.md liệt kê đủ tệp. Sinh bằng `npm run ct:dong-goi -w client`.
 import fs from "node:fs";
 import path from "node:path";
@@ -12,6 +12,8 @@ const repo = (rel: string) => fileURLToPath(new URL(`../../${rel}`, import.meta.
 const GAME = repo("client/public/assets/fx-ct");
 type Goi = {
   CT_DA_DUYET: string[];
+  CT_DUNG_U: Set<string>;
+  nguonCua: (ma: string) => string;
   NGUON: string;
   CREDITS_BAT_DAU: string;
   CREDITS_KET_THUC: string;
@@ -19,40 +21,73 @@ type Goi = {
   khoiCredits: (tep: string[]) => string;
   kiemGoi: (dich?: string) => string[];
   dungGoi: () => {
-    manifest: { sheets: Record<string, { ma: string; boss: string; chieu: string }> };
+    manifest: {
+      sheets: Record<string, { ma: string; boss: string; chieu: string; goc?: string }>;
+    };
     tep: { ten: string }[];
   };
 };
 const goi = () =>
   import(fileURLToPath(new URL("../scripts/ct-dong-goi.mjs", import.meta.url))) as Promise<Goi>;
 
+/** Chiêu có vật đứng: thêm tờ vẽ cho đòn lên / xuống (#3337). */
+const CO_DOC = ["ct_53", "ct_76", "ct_120"];
+const TO_PHU = CO_DOC.flatMap((id) => [`${id}_len`, `${id}_xuong`]);
+
 describe("gói CT trong game", () => {
+  it("ba chiêu có vật đứng có đủ tờ lên / xuống, trỏ đúng tờ gốc; cỡ và neo là của tờ gốc quay theo hướng đòn", async () => {
+    const g = await goi();
+    const sheets = g.dungGoi().manifest.sheets as unknown as Record<
+      string,
+      { w: number; h: number; neo: number[]; frames: number; goc?: string }
+    >;
+    expect(Object.keys(sheets).filter((id) => sheets[id]!.goc)).toEqual(TO_PHU);
+    for (const id of CO_DOC) {
+      const { w, h, neo, frames } = sheets[id]!;
+      const chung = { w: h, h: w, frames, goc: id };
+      expect(sheets[`${id}_len`]).toMatchObject({ ...chung, neo: [neo[1], w - neo[0]!] });
+      expect(sheets[`${id}_xuong`]).toMatchObject({ ...chung, neo: [h - neo[1]!, neo[0]] });
+    }
+  });
+
   it("khớp nguồn từng byte (không thừa, không thiếu tệp) và manifest khớp bảng CT_RIENG", async () => {
     const g = await goi();
     expect(g.kiemGoi()).toEqual([]);
   });
 
-  it("đúng 47 mã đã tick (CT-01..05, 08..13, 15..48, 51, 52); chưa tick (06, 07, 14, 49, 50, 53+) thì KHÔNG vào gói; mỗi tờ có nguồn T.png và tệp trong game", async () => {
+  it("đúng 123 mã đã tick (CT-01..123); năm chiêu rồng / rắn lấy bản U (mục 115.4), còn lại bản T", async () => {
     const g = await goi();
-    expect(g.CT_DA_DUYET).toHaveLength(47);
-    expect(new Set(g.CT_DA_DUYET).size).toBe(47);
-    for (const ma of ["CT-06", "CT-07", "CT-14", "CT-49", "CT-50", "CT-53", "CT-123"])
-      expect(g.CT_DA_DUYET, ma).not.toContain(ma);
+    expect(g.CT_DA_DUYET).toHaveLength(123);
+    expect(new Set(g.CT_DA_DUYET).size).toBe(123);
+    expect([...g.CT_DUNG_U]).toEqual(["CT-06", "CT-07", "CT-14", "CT-49", "CT-50"]);
     for (const ma of g.CT_DA_DUYET) {
-      expect(fs.existsSync(path.join(g.NGUON, ma, "T.png")), ma).toBe(true);
+      const pa = g.CT_DUNG_U.has(ma) ? "U.png" : "T.png";
+      expect(g.nguonCua(ma), ma).toBe(path.join(g.NGUON, ma, pa));
       expect(fs.existsSync(path.join(GAME, `${g.idCua(ma)}.png`)), ma).toBe(true);
     }
-    expect(fs.readdirSync(GAME)).toHaveLength(48); // 47 tờ + manifest.json
+    expect(fs.readdirSync(GAME)).toHaveLength(130); // 123 tờ + 6 tờ lên / xuống + manifest.json
   });
 
   it("mỗi cặp (trùm, chiêu) của gói là trùm và chiêu CÓ THẬT trong `shared/src/bosses.ts` (gói không trỏ vào chiêu không tồn tại)", async () => {
     const g = await goi();
     const thieu: string[] = [];
     for (const [id, s] of Object.entries(g.dungGoi().manifest.sheets)) {
+      if (s.goc) continue; // tờ phụ lấy trùm / chiêu của tờ gốc
       const def = BOSS_BY_KIND[s.boss];
       if (!def || !def.abilities.some((a) => a.id === s.chieu))
         thieu.push(`${id} ${s.boss}/${s.chieu}`);
     }
+    expect(thieu).toEqual([]);
+  });
+
+  it("MỌI chiêu của MỌI trùm đều có tờ: thêm trùm hay chiêu mới mà quên hình thì đỏ", async () => {
+    const g = await goi();
+    const co = new Set(
+      Object.values(g.dungGoi().manifest.sheets).map((s) => `${s.boss}/${s.chieu}`),
+    );
+    const thieu = Object.entries(BOSS_BY_KIND).flatMap(([b, d]) =>
+      d!.abilities.map((a) => `${b}/${a.id}`).filter((k) => !co.has(k)),
+    );
     expect(thieu).toEqual([]);
   });
 
@@ -66,19 +101,25 @@ describe("gói CT trong game", () => {
       const b = fs.readFileSync(path.join(GAME, `${id}.png`));
       expect(b.readUInt32BE(16), id).toBe(s.w * s.frames);
       expect(b.readUInt32BE(20), id).toBe(s.h);
-      expect(b.equals(fs.readFileSync(path.join(g.NGUON, s.ma, "T.png"))), id).toBe(true);
+      const huong = /_(len|xuong)$/.exec(id)?.[1];
+      const nguon = huong ? path.join(g.NGUON, s.ma, `T-${huong}.png`) : g.nguonCua(s.ma);
+      expect(b.equals(fs.readFileSync(nguon)), id).toBe(true);
     }
   });
 
-  it("CREDITS.md liệt kê đủ 48 tệp (47 tờ + manifest) trong khối tự động, khớp công cụ", async () => {
+  it("CREDITS.md liệt kê đủ 130 tệp (123 tờ + 6 tờ lên / xuống + manifest) trong khối tự động, khớp công cụ", async () => {
     const g = await goi();
     const c = fs.readFileSync(repo("CREDITS.md"), "utf8");
     const i = c.indexOf(g.CREDITS_BAT_DAU);
     const j = c.indexOf(g.CREDITS_KET_THUC);
     expect(i).toBeGreaterThan(-1);
     expect(j).toBeGreaterThan(i);
-    const ten = [...g.CT_DA_DUYET.map((m) => `${g.idCua(m)}.png`), "manifest.json"];
-    expect(c.slice(i, j + g.CREDITS_KET_THUC.length)).toBe(g.khoiCredits(ten));
+    const ten = g.CT_DA_DUYET.map((m) => g.idCua(m)).flatMap((id) =>
+      CO_DOC.includes(id) ? [id, `${id}_len`, `${id}_xuong`] : [id],
+    );
+    expect(c.slice(i, j + g.CREDITS_KET_THUC.length)).toBe(
+      g.khoiCredits([...ten.map((id) => `${id}.png`), "manifest.json"]),
+    );
   });
   it("bảng cắt khoảng trống (`cat`, #3112 của M): mọi tờ đều có; dựng lại từng khung từ các hộp ra ĐÚNG tờ gốc từng điểm; hộp không chồng / không dính nhau, mép hộp trong suốt; texture nhỏ hơn tờ nguyên", () => {
     const m = JSON.parse(fs.readFileSync(path.join(GAME, "manifest.json"), "utf8")) as {
@@ -126,6 +167,6 @@ describe("gói CT trong game", () => {
       for (let i = 0; i < goc.length; i++) if (goc[i]! >>> 24 && goc[i] !== dung[i]) lech++;
       expect({ id, lech, de, mep }).toEqual({ id, lech: 0, de: 0, mep: 0 });
     }
-    expect(co).toBe(47);
+    expect(co).toBe(129);
   });
 });

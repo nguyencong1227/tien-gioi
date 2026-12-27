@@ -193,6 +193,23 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
       );
       expect(src.match(/slowFrameMs\(\)/g)?.length ?? 0).toBe(1);
     });
+
+    it("ba phần của canh-quan đều nằm trong `e2e-all`, mỗi phần sàn 600 s còn được thử lại (bản nguyên bị cắt ở nightly 27/12)", () => {
+      const realPkg = JSON.parse(readFileSync(path.resolve(__dirname, "../package.json"), "utf-8"));
+      for (const [name, phan] of [
+        ["e2e:canh-quan-goi-1", "goi1"],
+        ["e2e:canh-quan-goi-2", "goi2"],
+      ] as const) {
+        expect(getE2eScripts(realPkg)).toContain(name);
+        expect(realPkg.scripts[name]).toBe(`tsx scripts/e2e-canh-quan.ts --phan ${phan}`);
+        expect(timeoutSecFor(name, 300)).toBe(600);
+        expect(retryAllowed(name, 300)).toBe(true);
+      }
+      // hai nửa phải bù nhau: chia theo vị trí chẵn / lẻ của cùng một danh sách
+      const src = readFileSync(path.resolve(__dirname, "e2e-canh-quan.ts"), "utf-8");
+      expect(src).toContain('const nua = PHAN === "goi1" ? 0 : 1;');
+      expect(src).toContain("realPackMaps.filter((_, i) => i % 2 === nua)");
+    });
   });
 
   describe("timeoutSecFor (hạn chờ riêng cho kịch bản chậm, #1458)", () => {

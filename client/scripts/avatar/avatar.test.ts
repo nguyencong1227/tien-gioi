@@ -54,6 +54,7 @@ import { MA_AO_TB } from "./ao-trang-bi.mjs";
 import { MA_AO_TB2 } from "./ao-trang-bi-2.mjs";
 import { MA_HAI_KD, MA_OUTFIT_KD } from "./do-khoi-dau.mjs";
 import { HAI, HAI_MAU, haiLayer, MA_HAI } from "./hai.mjs";
+import { MA_HAI_GON } from "./hai-gon.mjs";
 import { MA_MU, MU, MU_MAU, muTile } from "./mu.mjs";
 import { CHOANG_SHOP, KIEM_SHOP, MA_SHOP, OUTFITS_SHOP, SHOP, SHOP_MAU } from "./shop.mjs";
 import { MA_PHU_KIEN, PHU_KIEN, PHU_KIEN_MAU, phuKienLayer } from "./phu-kien.mjs";
@@ -144,6 +145,11 @@ import { ANIMS, BODY_ANIMS, FX_ANIMS, lerpPose, pose, SIZES, skeleton } from "./
 import { decodePNG } from "./surface.mjs";
 import { COT_MAT, MA_MAT, MAT, matTile } from "./mat.mjs";
 import { MA_TOC_MOI } from "./dau-moi.mjs";
+import { MA_MAT_MOI_2 } from "./dau-moi-2.mjs";
+import { MA_MAT_LO_3 } from "./lo-3.mjs";
+import { MA_MAT_LO_4 } from "./lo-4.mjs";
+import { MA_MAT_LO_5 } from "./lo-5.mjs";
+import { MA_MAT_LO_6 } from "./lo-6.mjs";
 import { MA_TOC, TOC, tocSau, tocTruoc } from "./toc.mjs";
 
 const repo = (rel: string) => fileURLToPath(new URL(`../../../${rel}`, import.meta.url));
@@ -716,7 +722,15 @@ describe("khuôn mặt (L3, #2001) + cột nhắm mắt (#2002)", () => {
 
   it("có hình cho ĐÚNG mọi mã ô `face` của shared; mặt 1 mở mắt giữ nguyên mẫu L0", () => {
     const ma = COSMETICS.filter((c) => c.slot === "face").map((c) => c.code);
-    expect([...MA_MAT, ...MA_MAT_MOI]).toEqual([...ma].sort((a, b) => a - b));
+    expect([
+      ...MA_MAT,
+      ...MA_MAT_MOI,
+      ...MA_MAT_MOI_2,
+      ...MA_MAT_LO_3,
+      ...MA_MAT_LO_4,
+      ...MA_MAT_LO_5,
+      ...MA_MAT_LO_6,
+    ]).toEqual([...ma].sort((a, b) => a - b));
     for (const S of SZ)
       for (const d of DRAWN_DIRS)
         expect(key(matTile(S, d, 0, 1).paint() as Img)).toBe(key(faceTile(S, d).paint() as Img));
@@ -1656,7 +1670,10 @@ describe("mười món shop (L3, #2001)", () => {
         expect(long.length, "cổ lông").toBeGreaterThan(5);
         // lông nằm ngay dưới nét viền của miệng ống
         expect(dinh(long)).toBeLessThanOrEqual(dinh(hai("6", "down")) + 1);
-        expect(mau(hai("4", "down"), M.trang).length, "da nhẹ lộ tất").toBeGreaterThan(0);
+        const coGap = mau(hai("4", "down"), M.phu).filter(
+          ([, y]) => y <= dinh(hai("4", "down")) + 2,
+        );
+        expect(coGap.length, "da nhẹ cổ gập sáng").toBeGreaterThanOrEqual(6);
         expect(mau(hai("5", "down"), M.trang), "phi vân kín cổ").toEqual([]);
         // vân mây ở cổ chân: nhìn từ sau (không thấy mũi bọc) vẫn có màu phụ dưới viền cổ
         const van = mau(hai("5", "up"), M.phu).filter(([, y]) => y > dinh(hai("5", "up")) + 1);
@@ -1893,7 +1910,9 @@ describe("hài ngoại trang (L3, #2001)", () => {
 
   it("đủ mọi mã ô `boots` của shared, mỗi mã có màu riêng; mã 1 giữ nguyên mẫu L0", () => {
     const ma = COSMETICS.filter((c) => c.slot === "boots").map((c) => String(c.code));
-    expect([...new Set(["1", ...ma])].sort()).toEqual([...MA_HAI].sort());
+    // Hài art gồm mẫu L0 (1), hài cũ trong `HAI` (3) và hài khuôn gọn `MA_HAI_GON` (4-19); mọi mã phải có trong COSMETICS.
+    const haiMa = [...new Set([...MA_HAI, ...MA_HAI_GON])];
+    expect([...new Set(["1", ...ma])].sort()).toEqual([...haiMa].sort());
     expect(Object.keys(HAI_MAU)).toEqual(Object.keys(HAI));
     for (const S of SZ)
       expect(key(haiLayer(S, skeleton(S, "nam", "right", "walk", 1), "1").paint())).toBe(

@@ -1,4 +1,4 @@
-// Đóng gói HÌNH CHIÊU HU đã duyệt vào game (#2869 L1, mục 102.2 + 106.1; người dùng đã tick T HU-01..128 trừ sáu mã đầu rồng / rắn, ngày 25/12/2026): sao BYTE-GIỐNG tờ `docs/art/tu-lam/HU-xx/T.png` sang
+// Đóng gói HÌNH CHIÊU HU đã duyệt vào game (#2869 L1, mục 102.2 + 106.1; người dùng đã tick T HU-01..128 ngày 25/12/2026; sáu mã rồng / rắn bản U ngày 27/12/2026): sao BYTE-GIỐNG tờ `docs/art/tu-lam/HU-xx/T.png` sang
 // `client/public/assets/fx-hu/<idChiêu>.png` + `manifest.json` (chiêu -> mã HU, cỡ một khung, số khung, hình, hệ, NEO = chỗ người dùng đứng trong khung, `pha` của chiêu bay / lặp). Client tải LƯỜI từng tờ theo chiêu (kho LRU theo bậc đồ hoạ), KHÔNG precache.
 //
 // Ánh xạ HU -> chiêu theo TÊN trong chú thích ("Ưng Trảo (Kim, cone): ..." -> chiêu tên "Ưng Trảo"), rồi KIỂM CHÉO hệ và hình với `SkillDef` (tên trùng nhưng hệ / hình khác là lỗi, không đoán).
@@ -43,6 +43,8 @@ export interface HuNguon {
   /** Neo người dùng trong khung (mã vẽ `hieu-ung/hu*.mjs` khai); thiếu thì `lapKeHoach` báo lỗi. */
   neo?: [number, number];
   pha?: HuPha;
+  /** Hình là một VẬT ĐỨNG có trên có dưới (nến, chuông, núi...): client không xoay theo hướng đánh mà dời hình về phía đó (#3332). Chỉ cho hình có hướng (`HINH_CO_HUONG`). */
+  dung?: true;
 }
 export interface HuTo {
   skillId: string;
@@ -58,11 +60,16 @@ export interface HuTo {
   /** Chỗ người dùng đứng trong khung (px, gốc góc trên-trái khung); hình hướng PHẢI. */
   neo: [number, number];
   pha?: HuPha;
+  /** Vật đứng, xem `HuNguon.dung`. */
+  dung?: true;
 }
 export interface HuKeHoach {
   sheets: HuTo[];
   loi: string[];
 }
+
+/** Hình chiêu mà client xoay theo hướng đánh: chỉ ở đây cờ `dung` mới có nghĩa. */
+const HINH_CO_HUONG: ReadonlySet<string> = new Set(["cone", "line", "fan", "dash"]);
 
 /** Tách "Tên (Hệ, hình): mô tả" -> tên, hệ, hình; không đúng dạng thì `null`. */
 export function tachChuThich(ct: string): { name: string; element: string; shape: string } | null {
@@ -125,6 +132,10 @@ export function lapKeHoach(
     }
     if (!(n.neo[0] >= 0 && n.neo[0] <= n.w && n.neo[1] >= 0 && n.neo[1] <= n.h))
       loi.push(`${n.ma}: neo (${n.neo.join(", ")}) nằm ngoài khung ${n.w}x${n.h}`);
+    if (n.dung && !HINH_CO_HUONG.has(sk.shape))
+      loi.push(
+        `${n.ma}: cờ \`dung\` không dùng cho hình "${sk.shape}" (client không xoay hình này)`,
+      );
     sheets.push({
       skillId: sk.id,
       ma: n.ma,
@@ -136,6 +147,7 @@ export function lapKeHoach(
       element: sk.element,
       neo: n.neo,
       ...(n.pha ? { pha: n.pha } : {}),
+      ...(n.dung ? { dung: true as const } : {}),
     });
   }
   sheets.sort((a, b) => (a.skillId < b.skillId ? -1 : 1));
@@ -170,6 +182,7 @@ export function manifestHu(sheets: readonly HuTo[], nguonDir: string = NGUON) {
             element: s.element,
             neo: s.neo,
             ...(s.pha ? { pha: s.pha } : {}),
+            ...(s.dung ? { dung: true } : {}),
             ...(cat ? { cat } : {}),
           },
         ];
@@ -185,16 +198,17 @@ export function manifestHu(sheets: readonly HuTo[], nguonDir: string = NGUON) {
 export const HU_DA_DUYET_DEN = 128;
 
 /**
- * Mã HU người dùng KHÔNG tick hoặc RÚT LẠI ở mục 106.1 (25/12/2026 19:16): chiêu có đầu rồng / đầu rắn "bị thô, không giống và xấu" (điểm 5): HU-11, 59, 62, 65 (đã tick ở mục 102.2, nay rút lại: tờ BỊ GỠ
- * khỏi game, chiêu về hạt như trước) và HU-109, 127 (chưa tick). I vẽ lại rồi người dùng tick thì BỎ mã khỏi bảng này cùng PR đưa tờ mới vào.
+ * Mã HU người dùng KHÔNG tick hoặc RÚT LẠI: tờ không vào game, chiêu giữ hạt. Sáu mã đầu rồng / rắn (11, 59, 62, 65, 109, 127) từng nằm ở đây (mục 106.1), bản vẽ lại đã DUYỆT 27/12/2026 (mục 115.4).
  */
-export const HU_RUT_LAI: ReadonlySet<number> = new Set([11, 59, 62, 65, 109, 127]);
+export const HU_RUT_LAI: ReadonlySet<number> = new Set();
 
 /**
- * Chín chiêu dùng phương án **U** (bỏ "nạn nhân" / tà vật vẽ sẵn, nét hiệu ứng giữ như bản T đã duyệt; cỡ khung, số khung, neo, pha KHÔNG đổi): QUYET_DINH_M3 mục 108.6: HU-66, HU-91 người dùng
- * tick U (21:45); bảy mã còn lại (57, 63, 68, 75, 78, 84, 85) "I làm nốt, giữ nguyên nét hiệu ứng đã duyệt, không cần duyệt lại" (bản U ở #3031). HU-62 vẽ lại theo mẫu đầu rồng / rắn, chưa vào game.
+ * Mười lăm chiêu dùng phương án **U**: chín chiêu bỏ "nạn nhân" / tà vật vẽ sẵn (QUYET_DINH_M3 mục 108.6: 57, 63, 66, 68, 75, 78, 84, 85, 91) và sáu chiêu rồng / rắn vẽ lại
+ * (mục 115.4, 27/12/2026: 11, 59, 62, 65, 109, 127). Số khung và pha như bản T; cỡ khung và neo lấy của bản U khi bản U khai riêng (HU-59, 62, 109).
  */
-export const HU_DUNG_U: ReadonlySet<number> = new Set([57, 63, 66, 68, 75, 78, 84, 85, 91]);
+export const HU_DUNG_U: ReadonlySet<number> = new Set([
+  11, 57, 59, 62, 63, 65, 66, 68, 75, 78, 84, 85, 91, 109, 127,
+]);
 
 /** Phương án (tệp `<mã>/<phương án>.png` ở trang duyệt) của mã HU `n` được đưa vào game. */
 export const phuongAnHu = (n: number): "T" | "U" => (HU_DUNG_U.has(n) ? "U" : "T");
@@ -221,20 +235,18 @@ export function docNguon(dir: string = NGUON): HuNguon[] {
     if (!goc) continue;
     const t = pa === "T" ? goc : m.ma[ma]!.phuong_an.find((p) => p.chu === pa);
     if (!t) throw new Error(`${ma}: thiếu phương án ${pa} ở trang duyệt`);
-    if (
-      t.co_goc[0] !== goc.co_goc[0] ||
-      t.co_goc[1] !== goc.co_goc[1] ||
-      t.so_khung !== goc.so_khung
-    )
-      throw new Error(
-        `${ma}: phương án ${pa} khác cỡ / số khung bản T (neo và pha dùng chung với T)`,
-      );
-    const code = (
-      HU_TAT_CA as Record<
-        string,
-        { w: number; h: number; so_khung: number; neo?: [number, number]; pha?: HuPha }
-      >
-    )[ma];
+    if (t.so_khung !== goc.so_khung)
+      throw new Error(`${ma}: phương án ${pa} khác số khung bản T (pha dùng chung với T)`);
+    type Ve = {
+      w: number;
+      h: number;
+      so_khung: number;
+      neo?: [number, number];
+      pha?: HuPha;
+      dung?: true;
+    };
+    const veT = (HU_TAT_CA as unknown as Record<string, Ve & { u?: Partial<Ve> }>)[ma];
+    const code: Ve | undefined = pa === "U" && veT ? { ...veT, ...veT.u } : veT;
     // cỡ + số khung của mã vẽ PHẢI khớp tờ đã duyệt (lệch = tờ đã duyệt không còn là sản phẩm của mã này)
     if (code && (code.w !== t.co_goc[0] || code.h !== t.co_goc[1] || code.so_khung !== t.so_khung))
       throw new Error(
@@ -249,6 +261,7 @@ export function docNguon(dir: string = NGUON): HuNguon[] {
       chuThich: goc.chu_thich,
       ...(code?.neo ? { neo: code.neo } : {}),
       ...(code?.pha ? { pha: code.pha } : {}),
+      ...(code?.dung ? { dung: true as const } : {}),
     });
   }
   return out;

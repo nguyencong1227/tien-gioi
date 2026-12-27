@@ -5,7 +5,7 @@
  *   npm run build -w client && node client/scripts/check-khu-dan-cu.mjs [--map <id>] [--shots <thư mục>] [--slow-frame <ms>]
  *
  * Mỗi bản đồ mở ở bậc Cao rồi bậc Thấp: đủ hình, bậc Thấp không tải tờ chuyển động, đứng sau nhà thì nhà mờ (chạy ĐÚNG `sc.update` với giờ ảo), ra ngoài thì rõ lại,
- * tắt cảnh kiểu mới nhà vẫn còn, rời bản đồ thì không sót hình hay texture nào. Không có `?khudancu=1` thì không tải gì.
+ * tắt cảnh kiểu mới nhà vẫn còn, rời bản đồ thì không sót hình hay texture nào. Khu đã duyệt nên mở không cần cờ; `?khudancu=0` thì không tải gì.
  */
 import fs from "node:fs";
 import http from "node:http";
@@ -30,6 +30,9 @@ const arg = (n) => {
   const i = process.argv.indexOf(n);
   return i > 0 ? process.argv[i + 1] : undefined;
 };
+
+/** Trấn có NPC đứng ngay sau cổng, quầy hàng hay cột đèn: nhãn phải được nâng (#3363). */
+const NHAN_NOI = ["lac_ha", "uy_van", "trieu_khu"];
 
 /** Mọi hình và texture của lớp đang có trong cảnh. */
 const DEM = `(() => { const s = window.__scene, la = (k) => String(k).startsWith("khu-dan-cu:");
@@ -59,7 +62,9 @@ async function main() {
   if (!fs.existsSync(path.join(DIST, "index.html")))
     throw new Error("Chưa có client/dist: chạy `npm run build -w client` trước.");
   const shots = arg("--shots");
-  const maps = arg("--map") ? [arg("--map")] : ["lac_ha", "uy_van"];
+  const maps = arg("--map")
+    ? [arg("--map")]
+    : ["lac_ha", "uy_van", "lang_hoang", "han_van", "trieu_khu"];
   const xin = [];
   let chan = false; // máy chủ giả làm hỏng tệp khu dân cư
   const server = http.createServer((req, res) => {
@@ -130,10 +135,10 @@ async function main() {
         source: `try{localStorage.setItem("tg_quality","${tier}");localStorage.setItem("tg_newbie_guide_dismissed","1")}catch{}${slowFrameSource(slowFrameMs())}`,
       });
       await send("Page.navigate", {
-        url: `http://127.0.0.1:${port}/?duel=mock&debug=1&visual=1&kycanh=1&map=${map}${co ? "&khudancu=1" : ""}`,
+        url: `http://127.0.0.1:${port}/?duel=mock&debug=1&visual=1&kycanh=1&map=${map}${co ? "" : "&khudancu=0"}`,
       });
       await until(
-        `location.search.includes("map=${map}") && location.search.includes("khudancu") === ${co} && window.__scene?.me?.() && window.__scene.visualTrees.length > 0`,
+        `location.search.includes("map=${map}") && location.search.includes("khudancu") === ${!co} && window.__scene?.me?.() && window.__scene.visualTrees.length > 0`,
         `cảnh ${map}`,
       );
       await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: result.identifier });
@@ -161,7 +166,10 @@ async function main() {
       const data = JSON.parse(
         fs.readFileSync(path.join(DIST, `assets/khu-dan-cu/${map}.json`), "utf8"),
       );
-      const soHinh = data.vat.length + data.vat.filter((v) => v.bong).length;
+      const soHinh =
+        data.vat.length +
+        data.vat.filter((v) => v.bong).length +
+        data.vat.filter((v) => v.bong2).length;
       const chinh = `khu-dan-cu:${map}`;
       for (const tier of ["high", "low"]) {
         console.log(`${map}, bậc ${tier}:`);
@@ -181,6 +189,11 @@ async function main() {
           dau === 1 && sau < 0.6 && ra === 1,
           `nhà mờ khi che người, rõ lại khi ra trước (${dau} -> ${sau} -> ${ra})`,
         );
+        if (NHAN_NOI.includes(map))
+          check(
+            await ev("[...window.__scene.npcs.values()].some((n) => n.nhan.depth > n.root.depth)"),
+            "tên NPC nổi lên trên mái, quầy hàng đứng trước",
+          );
         const cu = map === "lac_ha" ? "kyCanh" : "doTran";
         check(
           await ev(
@@ -215,7 +228,7 @@ async function main() {
       }
     }
     console.log("tải hỏng:");
-    // gọi lại đúng hàm lúc qua cổng, với một căn nhà 3 x 2 ô (bản đồ thật chưa khai `walls`)
+    // gọi lại đúng hàm lúc qua cổng, với một căn nhà 3 x 2 ô (thay `walls` thật cho dễ đếm)
     chan = true;
     await ev(
       `(() => { const s = window.__scene; s.dropMapProps(false); s.map.def.walls = [{ x: 5, y: 6, w: 3, h: 2 }]; s.startKhuDanCu(); return 1; })()`,
@@ -228,7 +241,7 @@ async function main() {
     chan = false;
     await until("Boolean(window.__scene.khuDanCu)", "tải lại");
     check(await ev("!window.__scene.nenNha"), "mạng có lại: nhà tự hiện, nền tạm biến mất");
-    console.log("không có cờ:");
+    console.log("tắt bằng ?khudancu=0:");
     xin.length = 0;
     await mo(maps[0], "high", false);
     await ev("new Promise((r) => setTimeout(r, 1500))");

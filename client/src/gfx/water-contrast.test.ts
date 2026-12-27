@@ -46,9 +46,13 @@ const dangDung = [...PY.matchAll(/^ {4}"(\w+)": \{\n([\s\S]*?)^ {4}\},/gm)].flat
 
 describe("nước chặn đường tách khỏi nền cỏ", () => {
   it("đọc đủ bảng màu mọi bản đồ có gói tileset", () => {
+    const packs = new URL("../../public/packs/", import.meta.url);
+    // gói vùng ẩn chỉ có tờ vật, ô nền mượn của vùng khác
     const goi = fs
-      .readdirSync(new URL("../../public/packs/", import.meta.url))
-      .filter((d) => d.startsWith("map-"))
+      .readdirSync(packs)
+      .filter(
+        (d) => d.startsWith("map-") && fs.existsSync(new URL(`${d}/tileset_world.png`, packs)),
+      )
       .map((d) => d.slice(4));
     expect(goi.length).toBeGreaterThanOrEqual(15);
     expect(dangDung.map((d) => d[0]).sort()).toEqual(goi.sort());

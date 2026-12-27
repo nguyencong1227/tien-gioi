@@ -103,9 +103,9 @@ export function theDau() {
   ];
 }
 
-/** Hài vẽ lại theo mục 106 điểm 6: thẻ kèm bản v1 (`hien-tai.png`, ảnh tĩnh, không sinh lại) để so trước | sau. */
-const HAI_TRUOC = "bản v1 bị chê: bàn chân to, mũi sáng chìa hai bên";
-const HAI_CU = /^HAI-(0[4-9]|1[0-7])$/;
+/** Hài nhân theo mẫu HM đã duyệt (mục 115 điểm 3): thẻ kèm bản trước (`hien-tai.png`, ảnh TĨNH cùng dải khung, không sinh lại) để so trước | sau. */
+const HAI_TRUOC = "bản trước bị trả về: ống chân trơ ra, hai bàn chân chập nhau, chưa có góc chéo";
+const HAI_CU = /^HAI-(0[4-9]|1\d)$/;
 /**
  * Món đã được tick T rồi mới vẽ lại theo góp ý: `T.png` là ảnh TĨNH của bản đã duyệt (không sinh lại), bản mới (mã vẽ `<mã>u` ở bảng `*_U`) vào phương án U; mã trần vẫn vẽ bản đã duyệt nên gói game và gói 8 hướng sinh lại được.
  * Trang duyệt so theo NGÀY nên sửa đè T trong cùng ngày thì vẫn hiện "đã duyệt", người dùng không được hỏi lại. Giá trị: chú thích của bản T.
@@ -131,10 +131,15 @@ export function ghiThe(dir, ds, ngay) {
   for (const t of ds) {
     fs.mkdirSync(path.join(dir, t.ma), { recursive: true });
     fs.writeFileSync(path.join(dir, t.ma, anhSinh(t.ma)), ghep(t.khung).toPNG());
-    const chung = { co_goc: [t.khung[0].w, t.khung[0].h], so_khung: t.khung.length, ngay };
+    const chung = {
+      co_goc: [t.khung[0].w, t.khung[0].h],
+      so_khung: t.khung.length,
+      ...(t.dong_tac && { dong_tac: t.dong_tac }),
+      ngay: t.ngay ?? ngay,
+    };
     const T = {
       chu: "T",
-      ten: HAI_CU.test(t.ma) ? "vẽ lại, gọn" : "tự làm v1",
+      ten: HAI_CU.test(t.ma) ? "theo mẫu HM" : "tự làm v1",
       anh: `${t.ma}/T.png`,
     };
     const cu = VE_LAI_SAU_DUYET[t.ma];

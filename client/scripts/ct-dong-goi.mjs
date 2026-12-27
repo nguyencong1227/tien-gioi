@@ -1,14 +1,15 @@
-// Đóng gói HÌNH CHIÊU TRÙM CT-xx đã duyệt vào game (#2987, hạ tầng CT; `docs/THIET_KE_DO_HOA_TU_LAM.md` mục "Hiệu ứng riêng cho chiêu TRÙM"): chép NGUYÊN BYTE `docs/art/tu-lam/CT-xx/T.png`
+// Đóng gói HÌNH CHIÊU TRÙM CT-xx đã duyệt vào game (#2987, hạ tầng CT; `docs/THIET_KE_DO_HOA_TU_LAM.md` mục "Hiệu ứng riêng cho chiêu TRÙM"): chép NGUYÊN BYTE `docs/art/tu-lam/CT-xx/T.png` (năm mã rồng / rắn: `U.png`)
 // sang `client/public/assets/fx-ct/ct_xx.png` (tên theo mã, chữ thường, gạch dưới) và ghi `manifest.json` (dạng `HuManifest` của `gfx/fx/hu-store.ts` cộng các trường của chiêu trùm) từ bảng `CT_RIENG`
 // của `hieu-ung/ct.mjs`. Chạy: `npm run ct:dong-goi -w client` (ghi), `... -- --kiem` (chỉ kiểm, đỏ nếu tệp trong game lệch nguồn).
-// CHỈ mã có trong `CT_DA_DUYET` (người dùng tick ở `~/TT/orchestra/DUYET_DO_HOA.json`, phương án T; dev chỉ đọc): CT-01..05, 08..13, 15..48, 51, 52 tick 25/12/2026 19:12; các mã còn lại
-// (06, 07, 14, 49, 50 và từ 53 trở đi) CHƯA tick nên chưa vào gói. Mỗi cặp (trùm, chiêu) có đúng MỘT tờ: khoá tra của client là `<trùm>/<chiêu>` (id `BossDef.kind` / `BossAbility.id` ở `shared/src/bosses.ts`).
+// CHỈ mã có trong `CT_DA_DUYET` (người dùng tick ở `~/TT/orchestra/DUYET_DO_HOA.json`; dev chỉ đọc): trọn bộ CT-01..123 (QUYET_DINH_M3 mục 106, 115.4, 116.1).
+// Mỗi cặp (trùm, chiêu) có đúng MỘT tờ: khoá tra của client là `<trùm>/<chiêu>` (id `BossDef.kind` / `BossAbility.id` ở `shared/src/bosses.ts`).
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { BOSS_BY_KIND } from "@tien-gioi/shared";
 import { catKhung } from "./hieu-ung/cat-khung.mjs";
+import { khungHuong } from "./hieu-ung/ct-but.mjs";
 import { CT_RIENG } from "./hieu-ung/ct.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -16,14 +17,15 @@ const ROOT = path.resolve(HERE, "../..");
 export const NGUON = path.join(ROOT, "docs/art/tu-lam");
 export const DICH = path.join(ROOT, "client/public/assets/fx-ct");
 
-/** Mã CT người dùng đã tick (phương án T). Thêm mã khi `DUYET_DO_HOA.json` có tick; test `ct-goi-game.test.ts` canh bản này khớp thư mục game. */
-export const CT_DA_DUYET = [
-  ...Array.from({ length: 5 }, (_, i) => i + 1), // 01..05
-  ...Array.from({ length: 6 }, (_, i) => i + 8), // 08..13
-  ...Array.from({ length: 34 }, (_, i) => i + 15), // 15..48
-  51,
-  52,
-].map((n) => `CT-${String(n).padStart(2, "0")}`);
+/** Mã CT người dùng đã duyệt. Thêm mã khi `DUYET_DO_HOA.json` có tick; test `ct-goi-game.test.ts` canh bản này khớp thư mục game. */
+export const CT_DA_DUYET = Array.from(
+  { length: 123 },
+  (_, i) => `CT-${String(i + 1).padStart(2, "0")}`,
+);
+/** Năm chiêu rồng / rắn vẽ lại, duyệt phương án U ngày 27/12/2026 (QUYET_DINH_M3 mục 115.4); còn lại là T. */
+export const CT_DUNG_U = new Set(["CT-06", "CT-07", "CT-14", "CT-49", "CT-50"]);
+/** Tờ đã duyệt của mã `ma` ở trang duyệt. */
+export const nguonCua = (ma) => path.join(NGUON, ma, CT_DUNG_U.has(ma) ? "U.png" : "T.png");
 
 /** `CT-01` -> `ct_01` (id kho / tên tệp: `HU_ID_RE` không nhận gạch ngang). */
 export const idCua = (ma) => ma.toLowerCase().replace("-", "_");
@@ -65,6 +67,12 @@ export function hinhCua(boss, chieu) {
   return h;
 }
 
+/**
+ * Hình có giờ kéo dài nên lặp được một đoạn khung (khớp `lapSpanMs` ở `ct-plan.ts`). Chiêu lao (CT-65, 69, 80, 91) khai đoạn lặp ở mã vẽ nhưng máy chủ không báo lao bao lâu:
+ * bỏ đoạn lặp, phát một lượt như mọi chiêu lao khác; để lại thì client từ chối cả hình.
+ */
+const LAP_DUOC = new Set(["pool", "buff", "heal"]);
+
 /** Dựng nội dung gói (không ghi đĩa): `{ manifest, tep: [{ten, nguon}] }`. Ném lỗi nếu mã duyệt thiếu ở bảng `CT_RIENG` / thiếu tờ / sai cỡ / trùng cặp (trùm, chiêu). */
 export function dungGoi() {
   const sheets = {};
@@ -78,7 +86,7 @@ export function dungGoi() {
     const khoa = `${t.boss}/${t.chieu}`;
     if (cap.has(khoa)) throw new Error(`${ma}: trùng cặp ${khoa} với ${cap.get(khoa)}`);
     cap.set(khoa, ma);
-    const nguon = path.join(NGUON, ma, "T.png");
+    const nguon = nguonCua(ma);
     const buf = fs.readFileSync(nguon);
     const w = buf.readUInt32BE(16);
     const h = buf.readUInt32BE(20);
@@ -87,6 +95,7 @@ export function dungGoi() {
     const id = idCua(ma);
     // Bảng cắt khoảng trống (#3112 của M): lúc nạp chỉ đưa phần có hình của từng khung lên GPU, tệp ảnh giữ nguyên byte; `undefined` khi cắt không lợi
     const cat = catKhung(buf, t.w, t.h, t.so_khung);
+    const hinh = hinhCua(t.boss, t.chieu);
     sheets[id] = {
       ma,
       w: t.w,
@@ -97,13 +106,34 @@ export function dungGoi() {
       boss: t.boss,
       chieu: t.chieu,
       neo: [t.neo[0], t.neo[1]],
-      hinh: hinhCua(t.boss, t.chieu),
-      ...(t.pha?.lap ? { pha: { lap: [t.pha.lap[0], t.pha.lap[1]] } } : {}),
+      hinh,
+      ...(t.pha?.lap && LAP_DUOC.has(hinh.t) ? { pha: { lap: [t.pha.lap[0], t.pha.lap[1]] } } : {}),
       ...(t.bam ? { bam: true } : {}),
       ...(t.ti_le && t.ti_le !== 1 ? { ti_le: t.ti_le } : {}),
       ...(cat ? { cat: { w: cat.w, h: cat.h, o: cat.o } } : {}),
     };
     tep.push({ ten: `${id}.png`, nguon });
+    // Chiêu có vật đứng (#3337): thêm tờ vẽ cho đòn lên / xuống. Mục riêng trong manifest, trỏ về tờ gốc bằng `goc`; giờ, hình chiêu, tỉ lệ lấy của tờ gốc
+    for (const huong of t.doc ? ["len", "xuong"] : []) {
+      const k = khungHuong(huong, t.w, t.h, t.neo);
+      const f = path.join(NGUON, ma, `T-${huong}.png`);
+      const b = fs.readFileSync(f);
+      if (b.readUInt32BE(16) !== k.w * t.so_khung || b.readUInt32BE(20) !== k.h)
+        throw new Error(`${ma} ${huong}: tờ sai cỡ, bảng đòi ${k.w * t.so_khung}x${k.h}`);
+      const c = catKhung(b, k.w, k.h, t.so_khung);
+      sheets[`${id}_${huong}`] = {
+        ma,
+        w: k.w,
+        h: k.h,
+        frames: t.so_khung,
+        shape: "chieu_trum",
+        element: t.boss,
+        goc: id,
+        neo: k.neo,
+        ...(c ? { cat: { w: c.w, h: c.h, o: c.o } } : {}),
+      };
+      tep.push({ ten: `${id}_${huong}.png`, nguon: f });
+    }
   }
   return { manifest: { version: 1, sheets }, tep };
 }

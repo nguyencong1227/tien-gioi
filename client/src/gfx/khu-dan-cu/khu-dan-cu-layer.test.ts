@@ -102,6 +102,23 @@ function dung(taiDong = () => Promise.resolve(anh(128, 64))) {
   return { ...c, l, tai, cua };
 }
 
+it("đồ hai chân (#3363): hai bóng cùng ẩn khi ra khỏi khung nhìn, cùng bị huỷ khi gỡ", () => {
+  const c = canh();
+  (c.scene as any).textures.addImage("k");
+  const vat = [{ ...data.vat[1]!, bong: [440, 500, 15, 6], bong2: [580, 500, 15, 6] } as const];
+  const l = new KhuDanCuLayer(c.scene, "k", { ...data, vat }, () => Promise.reject());
+  const bong = c.ims.filter((i) => i.depth === ISLAND_SHADOW_DEPTH);
+  expect(bong.map((b) => [b.x, b.sx * 128])).toEqual([
+    [440, 30],
+    [580, 30],
+  ]);
+  c.cam.worldView = { x: 2000, y: 0, right: 2100, bottom: 100 };
+  l.step(0, false);
+  expect(bong.map((b) => b.visible)).toEqual([false, false]);
+  l.destroy();
+  expect(bong.every((b) => b.huy)).toBe(true);
+});
+
 it("hình gắn trên nhà (đèn treo, ống khói): mờ và rõ lại theo nhà, không tự thành vật che", () => {
   const c = canh();
   (c.scene as any).textures.addImage("k");
@@ -118,19 +135,31 @@ it("hình gắn trên nhà (đèn treo, ống khói): mờ và rõ lại theo nh
 });
 
 describe("cổng", () => {
-  it("chưa duyệt thì không ai thấy; `?khudancu=1` xem thử, `=0` tắt; bản đồ khác không bao giờ", () => {
+  it("đã duyệt thì ai cũng thấy, chưa thì không; `?khudancu=1` xem thử, `=0` tắt; bản đồ khác không bao giờ", () => {
     for (const id of KHU_DAN_CU_MAPS) {
       expect(khuDanCuWanted("", id), id).toBe(KHU_DAN_CU_APPROVED.includes(id));
       expect(khuDanCuWanted("?khudancu=1", id)).toBe(true);
       expect(khuDanCuWanted("?khudancu=0", id)).toBe(false);
     }
-    expect(khuDanCuWanted("?khudancu=1", "han_van")).toBe(false);
+    expect(khuDanCuWanted("?khudancu=1", "linh_hu")).toBe(false);
     for (const id of KHU_DAN_CU_APPROVED) expect(KHU_DAN_CU_MAPS).toContain(id);
   });
   it("khu hiện thì tờ đồ trấn cũ của đúng bản đồ đó nhường chỗ, kỳ cảnh khác giữ nguyên", () => {
     const mat = (q: string) => KY_CANH_MAPS.filter((id) => !kyCanhWanted(q, id, "high"));
-    expect(mat("?kycanh=1")).toEqual([]);
-    expect(mat("?kycanh=1&khudancu=1")).toEqual(["lac_ha", "uy_van-tran"]);
+    expect(mat("?kycanh=1&khudancu=0")).toEqual([]);
+    // mười nơi đã duyệt (mục 115, 117): mặc định là khu dân cư; kỳ cảnh ngoài trấn (vd tượng sói ở tờ `lang_hoang`) vẫn vẽ
+    expect(mat("?kycanh=1")).toEqual([
+      "am_suong",
+      "hac_phong",
+      "han_van",
+      "kiem_trach-tran",
+      "lac_ha",
+      "lang_hoang-tran",
+      "thien_mon_ha-tran",
+      "trieu_khu-tran",
+      "u_hon_dien-tran",
+      "uy_van-tran",
+    ]);
   });
   it("bản đồ trong danh sách có đủ ba tệp hình", () => {
     for (const id of KHU_DAN_CU_MAPS)

@@ -486,8 +486,10 @@ export function calculateStaticTextureMemory(assetsDir) {
             "ky-canh",
             "khu-dan-cu",
             "mon-fx",
+            "sinh-vat",
             "npc-dt",
             "boss-moment",
+            "kn",
           ].includes(rel)
         )
           scanTextures(fullPath);
@@ -616,10 +618,10 @@ function maxSheetBytes(dir) {
 }
 
 /**
- * Mặc định khi `perf-budget.json` không khai `static.trFx` (A / B, #2987): kho tờ dấu hiệu trạng thái TR-01..07 theo bậc. Khớp `TR_STORE_CAP_BY_TIER` ở `client/src/gfx/fx/tr-store.ts`
+ * Mặc định khi `perf-budget.json` không khai `static.trFx` (A / B, #2987): kho tờ dấu hiệu trạng thái TR-01..16 theo bậc. Khớp `TR_STORE_CAP_BY_TIER` ở `client/src/gfx/fx/tr-store.ts`
  * (`tr-store.test.ts` canh). Bậc Thấp 0 tờ (giữ chấm cũ): VRAM Thấp sát trần 48 MB.
  */
-export const DEFAULT_TR_FX_LIMITS = { capByTier: { low: 0, mid: 4, high: 7, ultra: 7 } };
+export const DEFAULT_TR_FX_LIMITS = { capByTier: { low: 0, mid: 10, high: 16, ultra: 16 } };
 
 /**
  * Bộ nhớ texture CA XẤU NHẤT của kho tờ dấu hiệu trạng thái (`assets/fx-tr/`) theo bậc: kho giữ tối đa `capByTier[bậc]` tờ, ca xấu nhất là các tờ LỚN NHẤT nằm cùng lúc (không hạ độ
@@ -631,7 +633,8 @@ export function checkTrFxMemory(assetsDir, limits = DEFAULT_TR_FX_LIMITS) {
   const sizes = [];
   if (fs.existsSync(file)) {
     const m = JSON.parse(fs.readFileSync(file, "utf8"));
-    for (const e of Object.values(m.sheets ?? {})) sizes.push(e.w * e.frames * e.h * 4);
+    for (const e of Object.values(m.sheets ?? {}))
+      sizes.push((e.cat ? e.cat.w * e.cat.h : e.w * e.frames * e.h) * 4); // tờ có bảng cắt: chỉ phần có hình lên GPU
   }
   const MB = 1024 * 1024;
   sizes.sort((a, b) => b - a);
@@ -704,6 +707,19 @@ export const BOSS_MOMENT_LIVE = { low: 0, mid: 1, high: 2, ultra: 2 };
 export function bossMomentBytesByTier(assetsDir) {
   const max = maxSheetBytes(path.join(assetsDir, "boss-moment")) / 8;
   return Object.fromEntries(Object.entries(BOSS_MOMENT_LIVE).map(([t, n]) => [t, max * n]));
+}
+
+/** Số khoảnh khắc nhân vật phát cùng lúc theo bậc (`KN_LIVE` ở `gfx/player-moment/player-moments.ts`; test canh). */
+export const PLAYER_MOMENT_LIVE = { low: 0, mid: 3, high: 5, ultra: 5 };
+
+/**
+ * Bộ nhớ texture của khoảnh khắc nhân vật (`assets/kn/`, #2895): như khoảnh khắc trùm, texture rộng MỘT khung; mỗi tờ có 8 hoặc 9 khung, chia 8 là mức cao.
+ * @param {string} assetsDir
+ * @returns {Record<string, number>}
+ */
+export function playerMomentBytesByTier(assetsDir) {
+  const max = maxSheetBytes(path.join(assetsDir, "kn")) / 8;
+  return Object.fromEntries(Object.entries(PLAYER_MOMENT_LIVE).map(([t, n]) => [t, max * n]));
 }
 
 /** Byte hình đòn của quái thường (`assets/mon-fx/`, #2942) mà mỗi bản đồ cần; `mon-fx.test.ts` tính lại từ bảng quái và đỏ khi lệch. */
@@ -841,7 +857,7 @@ export const DEFAULT_AVATAR_LIMITS = {
 };
 
 /** Tên nhóm tờ của gói bản 2 (`nhom` ở `anchors.json`; đuôi `-<nhóm>` của tên tệp tờ lưới khung): khớp `look-assets.ts` (`groupFileSuffix`), `goi-avatar-game.test.ts` canh khi gói có anchors bản 2. */
-export const AVATAR_SHEET_GROUPS = ["chieu", "chieu_cao"];
+export const AVATAR_SHEET_GROUPS = ["chieu", "chieu_cao", "dot_pha"];
 
 /** "Ô" của một tờ lớp: mọi biến thể của cùng một lớp (body-nam / body-nu, outfit-<bộ>-<giới>, hair-<mã>-back...) chung một ô; một ngoại hình dùng MỖI ô đúng một tờ. */
 function avatarSheetSlot(fileName) {
@@ -1031,7 +1047,7 @@ export function calculateEffectiveFileSize(filePath) {
 
 /** Các giới hạn khớp bộ nạp client (client/src/gfx/packs.ts) */
 export const PACK_ID_RE = /^[a-z0-9_:.-]{1,64}$/i;
-export const MAX_PACKS = 64;
+export const MAX_PACKS = 128;
 export const MAX_FILES_PER_PACK = 512;
 /** Trần mặc định của gói ảnh minh hoạ AI `art:*` (mỗi gói) và của MỖI ảnh trong đó, khi `perf-budget.json` thiếu `packs.art`. */
 export const DEFAULT_ART_PACK_KB = 512;
@@ -1666,6 +1682,7 @@ export function checkPerfBudget(opts = {}) {
   const mark = markBytesByTier(assetsDir);
   const tran = tranBytesByTier(assetsDir);
   const moment = bossMomentBytesByTier(assetsDir);
+  const kn = playerMomentBytesByTier(assetsDir);
   const worstCaseTexture = checkWorstCaseTextureMemoryByTier({
     staticTextureBytes: texture.totalBytes,
     packs: packs.packs,
@@ -1690,6 +1707,7 @@ export function checkPerfBudget(opts = {}) {
             (mark[t] ?? 0) +
             (tran[t] ?? 0) +
             (moment[t] ?? 0) +
+            (kn[t] ?? 0) +
             (t === "low" ? 0 : WEATHER_ART_BYTES),
         ]),
       ),

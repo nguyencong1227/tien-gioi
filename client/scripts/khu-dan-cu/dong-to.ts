@@ -62,6 +62,7 @@ export function dongTo(bc: BoCuc) {
         ? { che: true as const }
         : {}),
       ...(m.bong ? { bong: m.bong } : {}),
+      ...(m.bong2 ? { bong2: m.bong2 } : {}),
       ...(m.theo !== undefined ? { theo: m.theo } : {}),
     };
   });

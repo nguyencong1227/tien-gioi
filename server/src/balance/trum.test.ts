@@ -15,7 +15,7 @@ import {
   dodgeSummary,
   fightBossMoves,
   hitFractions,
-  renderBossBalance,
+  renderBossBalanceSteps,
   summarizeBossFights,
 } from "./trum";
 
@@ -69,6 +69,18 @@ function fakeBoss(over: {
  */
 const DATA_TEST_TIMEOUT_MS = 120_000;
 
+/** Báo cáo trùm: sinh MỘT lần cho mọi ca, nhường vòng sự kiện sau mỗi trùm (#3104, hai nhịp như `vitest.yield.ts`). */
+let report: Promise<string> | undefined;
+const bossReport = () =>
+  (report ??= (async () => {
+    const steps = renderBossBalanceSteps();
+    for (;;) {
+      const r = steps.next();
+      if (r.done) return r.value;
+      await new Promise<void>((done) => setImmediate(() => setImmediate(done)));
+    }
+  })());
+
 describe("cân bằng trùm trên dữ liệu THẬT (BOSSES, T5 #874)", () => {
   it(
     "dữ liệu qua `bossViolations` (tiền đề) và qua `bossBalanceViolations` (mọi đòn <= 55% khí huyết, bot né hoàn hảo không bị trúng)",
@@ -99,8 +111,8 @@ describe("cân bằng trùm trên dữ liệu THẬT (BOSSES, T5 #874)", () => {
 
   it(
     "báo cáo sinh từ dữ liệu thật: nêu từng trùm, đủ cỡ đội, không NaN / Infinity / undefined, không dòng VI PHẠM",
-    () => {
-      const md = renderBossBalance();
+    async () => {
+      const md = await bossReport();
       for (const def of BOSSES) expect(md).toContain(MONSTER_BY_ID[def.kind]!.name);
       for (const n of ASSUME_BOSS.parties) expect(md).toContain(n === 1 ? "1 người" : `${n} người`);
       expect(md).not.toMatch(/NaN|Infinity|undefined/);
@@ -205,14 +217,14 @@ describe("đo hồi máu cắt được (#1606)", () => {
     expect(cut).toBeGreaterThan(0); // ca có nghĩa: mẫu số sai sẽ lệch
   });
 
-  // `renderBossBalance()` chạy lại cả mô phỏng trùm (như hai ca dùng `DATA_TEST_TIMEOUT_MS` ở trên): ~4,6 s một mình nhưng ~16 s trên ca CI tải nặng (run 46386142974 ở main, đỏ vì hạn
+  // Chạy RIÊNG ca này thì `bossReport()` phải mô phỏng cả bảng trùm (như hai ca dùng `DATA_TEST_TIMEOUT_MS` ở trên): ~4,6 s một mình nhưng ~16 s trên ca CI tải nặng (run 46386142974 ở main, đỏ vì hạn
   // mặc định 15 s), nên cùng hạn dữ liệu 60 s.
   it(
     "trùm không có chiêu hồi: số đo hồi máu 0; báo cáo có mục 4 liệt kê ĐÚNG ba trùm có chiêu hồi",
-    () => {
+    async () => {
       const s = summarizeBossFights(MANG, 3, 2);
       expect([s.healsDonePerRun, s.healsCutPerRun]).toEqual([0, 0]);
-      const doc = renderBossBalance();
+      const doc = await bossReport();
       expect(doc).toContain('### 4. Hồi máu "cắt được"');
       const section = doc.slice(doc.indexOf('### 4. Hồi máu "cắt được"'));
       expect(section).toContain("| Thiên Lang Vương |");

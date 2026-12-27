@@ -10,8 +10,9 @@
  * Độ sâu: hình rải trên MẶT ĐẤT (vành, vũng, rơi tại chỗ, dịch chuyển, kéo) nằm trên vùng báo trước đòn nhưng dưới mọi thực thể (`CT_GROUND_DEPTH`); hình quanh thân (nón, đường, lao, triệu hồi, giáp, hồi máu)
  * sắp theo hàng y của trùm như hình chiêu HU (`y + 1`). Chiêu `bam` đi theo thân trùm: giữ nguyên độ lệch lúc bắt đầu so với chỗ neo của trùm.
  */
+import { uprightScale } from "../mon-fx/mon-fx-art";
 import type Phaser from "phaser";
-import { ctFrameAt, ctPlanOf, ctRainPlan, type CtPlan } from "./ct-plan";
+import { ctFrameAt, ctHuong, ctPlanOf, ctRainPlan, type CtHuong, type CtPlan } from "./ct-plan";
 import { CT_STORE_CAP_BY_TIER, type CtHinh, type CtSheetInfo, type CtTier } from "./ct-store";
 import type { CtTex } from "./ct-textures";
 import { HU_PRIO_OWN } from "./hu-store";
@@ -33,6 +34,9 @@ export const CT_POOL_MAX = 12;
 export const CT_RAIN_TAIL_MS = 400;
 
 const CAN_TAM = new Set<string>(["circleAt", "pool", "blink"]);
+/** Độ sâu của hình quanh thân: trên hàng y của nó VÀ trên thân trùm (trùm đứng sau cây được nâng độ sâu, `monsterDepth` ở WorldScene, nên `y + 1` có lúc nằm dưới thân). */
+const overBoss = (y: number, boss: { depth: number } | undefined): number =>
+  Math.max(y, boss?.depth ?? y) + 1;
 const MAT_DAT = new Set<string>(["circleAt", "pool", "blink", "ring", "pull", "rain"]);
 
 /** Phần của `CtTextures` mà lớp này dùng (để test bằng đối tượng giả). */
@@ -41,7 +45,7 @@ export interface CtTexApi {
   info(id: string): CtSheetInfo | undefined;
   get(id: string): CtTex | undefined;
   pin(id: string, ms: number): void;
-  requestAbility(boss: string, chieu: string, prio?: number): void;
+  requestAbility(boss: string, chieu: string, prio?: number, huong?: CtHuong): void;
   prefetchBoss(boss: string): void;
 }
 
@@ -51,7 +55,7 @@ export interface CtLayerDeps {
   reduced: () => boolean;
   alive: (key: string) => boolean;
   /** Chỗ neo của thân trùm `by` (cùng hệ toạ độ với `x`, `y` của `bossCast`) hoặc `undefined` khi không còn. */
-  anchor: (by: string) => { x: number; y: number } | undefined;
+  anchor: (by: string) => { x: number; y: number; depth: number } | undefined;
 }
 
 export interface CtCastArgs {
@@ -174,7 +178,8 @@ export class CtLayer {
   onCast(a: CtCastArgs): void {
     if (!this.enabled()) return;
     if (!Number.isFinite(a.x + a.y + a.ms + a.shownMs)) return;
-    this.d.textures.requestAbility(a.boss, a.ability, HU_PRIO_OWN);
+    // hướng lên / xuống tính như đòn nón / đường / lao; chiêu không có tờ phụ thì kho tự dùng tờ gốc
+    this.d.textures.requestAbility(a.boss, a.ability, HU_PRIO_OWN, ctHuong("line", a.angle));
     this.prefetch(a.boss); // các chiêu còn lại của trùm này: lần vận sau đã có hình
     // hình chiêu thật nằm ở manifest: chưa về (lần đầu thấy trùm trên máy rất chậm) thì chiêu này không có hình CT, các lần sau có
     const id = this.d.textures.idOf(a.boss, a.ability);
@@ -261,7 +266,7 @@ export class CtLayer {
           continue;
         }
         it.s.setPosition(a.x + it.dx, a.y + it.dy);
-        if (!it.ground) it.s.setDepth(a.y + it.dy + 1);
+        if (!it.ground) it.s.setDepth(overBoss(a.y + it.dy, a));
       }
       const f = ctFrameAt(it.plan, el);
       if (f < 0) {
@@ -294,16 +299,24 @@ export class CtLayer {
         keep.push(p); // manifest chưa về: chờ; về rồi mà chiêu không có tờ thì `idOf` vẫn `undefined` tới hết hạn
         continue;
       }
+      // chiêu có vật đứng, đòn lên / xuống: dùng tờ phụ; tới lúc nổ mà tờ phụ chưa về thì đành xoay tờ gốc nếu tờ gốc đã có
+      const huong = ctHuong(p.hinh.t, p.cast.angle);
+      const phu = huong && info.doc?.[huong];
+      const infoPhu = phu ? this.d.textures.info(phu) : undefined;
+      const dungPhu =
+        !!phu && !!infoPhu && (now - p.castAt < p.cast.ms || !!this.d.textures.get(phu));
       const plan = p.rain
         ? ctRainPlan(id, info, p.rain.x, p.rain.y, p.rain.ms)
-        : ctPlanOf(id, info, p.hinh, p.cast, p.centre);
+        : dungPhu
+          ? ctPlanOf(phu, infoPhu, p.hinh, p.cast, p.centre, huong)
+          : ctPlanOf(id, info, p.hinh, p.cast, p.centre);
       if (!plan) {
         this.drop("khongKeHoach");
         continue;
       }
-      const tex = this.d.textures.get(id);
+      const tex = this.d.textures.get(plan.id);
       if (!tex || !this.d.alive(tex.key)) {
-        this.d.textures.requestAbility(p.boss, p.ability, HU_PRIO_OWN);
+        this.d.textures.requestAbility(p.boss, p.ability, HU_PRIO_OWN, huong);
         keep.push(p);
         continue;
       }
@@ -326,16 +339,17 @@ export class CtLayer {
     this.d.textures.pin(plan.id, plan.delayMs + plan.durationMs + CT_PIN_MARGIN_MS);
     const s = this.take(tex.key);
     const ground = MAT_DAT.has(p.hinh.t);
+    const boss = this.d.anchor(p.by);
     s.setPosition(plan.x, plan.y)
       .setOrigin(plan.originX, plan.originY)
       .setRotation(plan.rotation)
-      .setScale(plan.scale)
-      .setDepth(ground ? CT_GROUND_DEPTH : plan.y + 1)
+      .setScale(plan.flipX ? -plan.scale : plan.scale, uprightScale(plan.rotation, plan.scale))
+      .setDepth(ground ? CT_GROUND_DEPTH : overBoss(plan.y, boss))
       .setAlpha(1)
       .setVisible(false)
       .setActive(true);
     s.setFrame(0);
-    const a = plan.bam ? this.d.anchor(p.by) : undefined;
+    const a = plan.bam ? boss : undefined;
     this.active.push({
       s,
       key: tex.key,

@@ -13878,6 +13878,8 @@ function buildAtlas() {
   pushAlias("npc-hue_nghiem", "npc-quan_uy_vong_quan");
   // Sứ giả Thanh Vân Kiếm Tông Tô Kiếm Thanh (#3132 PR1): đệ tử kiếm tông chính đạo hệ kim được đại tông sai tới Hàn Vân xem biên sự, KHÔNG vẽ mới (E không làm đồ hoạ; Dev I vẽ riêng sau) — mượn khung kiếm nhân giả `kiem_nhan_gia` (cùng vai "thầy kiếm thử tài"; Dev I có thể tách khung riêng sau)
   pushAlias("npc-to_kiem_thanh", "npc-kiem_nhan_gia");
+  // Kiếm khách Yến Bắc Quy (#3132 PR2): thanh niên tuấn tú phe quạt hệ hỏa của Ngân Hạc Kiếm Tông, KHÔNG vẽ mới (E không làm đồ hoạ; Dev I vẽ riêng sau — nên tách khung phe quạt riêng) — mượn khung kiếm nhân giả `kiem_nhan_gia` (cùng vai kiếm khách); Dev I có thể tách khung riêng sau
+  pushAlias("npc-yen_bac_quy", "npc-kiem_nhan_gia");
 
   const itemIds = [
     "hoi_huyet_dan",
@@ -15170,7 +15172,7 @@ function buildCursors() {
 }
 
 /**
- * Dải huy hiệu trạng thái (UI-09, người dùng tick T 25/12): MỘT tệp `status/huy-hieu.png`, 16 khung 20x20 xếp ngang theo `HUY_HIEU_THU_TU` ở `giao-dien/ui.mjs`
+ * Dải huy hiệu trạng thái (UI-09 tick 25/12, UI-10 tick 27/12): MỘT tệp `status/huy-hieu.png`, 32 khung 20x20 xếp ngang theo `HUY_HIEU_THU_TU` ở `giao-dien/ui.mjs`
  * (`BADGE_FRAME_ORDER` ở `status-badges.ts`; test `huy-hieu-vao-game.test.ts` canh). CSS cắt bằng `background-position` (`.st-badge.co-hinh::before`), hình thuần trang trí.
  */
 function buildStatusStrip() {

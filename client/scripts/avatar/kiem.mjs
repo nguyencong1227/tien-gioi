@@ -10,33 +10,6 @@ import { KIEM_LO_8 } from "./lo-8.mjs";
 import { KIEM_LO_10 } from "./lo-10.mjs";
 import { KIEM_LO_11 } from "./lo-11.mjs";
 import { KIEM_LO_12 } from "./lo-12.mjs";
-import { KIEM_LO_13 } from "./lo-13.mjs";
-import { KIEM_LO_14 } from "./lo-14.mjs";
-import { KIEM_LO_15 } from "./lo-15.mjs";
-import { KIEM_LO_16 } from "./lo-16.mjs";
-import { KIEM_LO_17 } from "./lo-17.mjs";
-import { KIEM_LO_18 } from "./lo-18.mjs";
-import { KIEM_LO_19 } from "./lo-19.mjs";
-import { KIEM_LO_20 } from "./lo-20.mjs";
-import { KIEM_LO_21 } from "./lo-21.mjs";
-import { KIEM_LO_22 } from "./lo-22.mjs";
-import { KIEM_LO_23 } from "./lo-23.mjs";
-import { KIEM_LO_24 } from "./lo-24.mjs";
-import { KIEM_LO_25 } from "./lo-25.mjs";
-import { KIEM_LO_26 } from "./lo-26.mjs";
-import { KIEM_LO_27 } from "./lo-27.mjs";
-import { KIEM_LO_28 } from "./lo-28.mjs";
-import { KIEM_LO_29 } from "./lo-29.mjs";
-import { KIEM_LO_30 } from "./lo-30.mjs";
-import { KIEM_LO_31 } from "./lo-31.mjs";
-import { KIEM_LO_32 } from "./lo-32.mjs";
-import { KIEM_LO_33 } from "./lo-33.mjs";
-import { KIEM_LO_34 } from "./lo-34.mjs";
-import { KIEM_LO_35 } from "./lo-35.mjs";
-import { KIEM_LO_36 } from "./lo-36.mjs";
-import { KIEM_LO_37 } from "./lo-37.mjs";
-import { KIEM_LO_38 } from "./lo-38.mjs";
-import { KIEM_LO_39 } from "./lo-39.mjs";
 import { KIEM_LO_9 } from "./lo-9.mjs";
 import { KIEM_SHOP } from "./shop.mjs";
 
@@ -213,33 +186,6 @@ export function kiemTile(S, ang, ma = "1") {
     KIEM_LO_10[ma] ??
     KIEM_LO_11[ma] ??
     KIEM_LO_12[ma] ??
-    KIEM_LO_13[ma] ??
-    KIEM_LO_14[ma] ??
-    KIEM_LO_15[ma] ??
-    KIEM_LO_16[ma] ??
-    KIEM_LO_17[ma] ??
-    KIEM_LO_18[ma] ??
-    KIEM_LO_19[ma] ??
-    KIEM_LO_20[ma] ??
-    KIEM_LO_21[ma] ??
-    KIEM_LO_22[ma] ??
-    KIEM_LO_23[ma] ??
-    KIEM_LO_24[ma] ??
-    KIEM_LO_25[ma] ??
-    KIEM_LO_26[ma] ??
-    KIEM_LO_27[ma] ??
-    KIEM_LO_28[ma] ??
-    KIEM_LO_29[ma] ??
-    KIEM_LO_30[ma] ??
-    KIEM_LO_31[ma] ??
-    KIEM_LO_32[ma] ??
-    KIEM_LO_33[ma] ??
-    KIEM_LO_34[ma] ??
-    KIEM_LO_35[ma] ??
-    KIEM_LO_36[ma] ??
-    KIEM_LO_37[ma] ??
-    KIEM_LO_38[ma] ??
-    KIEM_LO_39[ma] ??
     KIEM_LO_6_U[ma];
   const n = weaponTile(S, 0).w;
   const L = new Layer(n, n);

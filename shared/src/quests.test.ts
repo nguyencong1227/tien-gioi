@@ -26,6 +26,10 @@ import {
   type QuestsMsg,
   type QuestCtx,
 } from "./index";
+import { adoptTiledMapFiles } from "./map-files";
+
+// NPC đứng theo bản đồ người chơi thấy (tệp Tiled), không phải bản sinh theo seed (mục 114)
+adoptTiledMapFiles();
 
 const ctx = (realm = 0, tier = 0, inv = emptyInventory()): QuestCtx => ({ realm, tier, inv });
 const log = (p: Partial<QuestsMsg> = {}): QuestsMsg => ({
@@ -222,6 +226,7 @@ describe("nội dung nhiệm vụ (#19)", () => {
         "huyen_vu_ve_tram_bang_nguyen",
         "hx_tay_ue_xa_mieu", // Việc phụ sứ giả Kim Cương Tự #2036 lô ii: Huệ Nghiêm (Ma Xà Hoang); việc phụ thứ hai để lô sau (#2820)
         "tv_kiem_han_van", // Việc phụ sứ giả Thanh Vân Kiếm Tông #3132: Tô Kiếm Thanh (Hàn Vân); điểm đến tông môn nguồn
+        "ybq_tin_huyen_vu", // Việc phụ kiếm khách Yến Bắc Quy #3132 PR2: Ngân Hạc Kiếm Tông (Hàn Vân); liên lạc Ngân Hạc ↔ Huyền Vũ
         "kt_kiem_lanh_giua_dam",
         "kt_linh_tuan_khong_nghi",
         "kt_quan_dem_thieu",
@@ -342,6 +347,7 @@ describe("nội dung nhiệm vụ (#19)", () => {
       "tv_kiem_han_van",
       "uv_chuong_thu_hon",
       "uv_dan_huyet_te",
+      "ybq_tin_huyen_vu",
     ]);
     for (const q of side) expect(q.desc.startsWith("Việc phụ (không bắt buộc)"), q.id).toBe(true);
     for (const q of QUESTS)

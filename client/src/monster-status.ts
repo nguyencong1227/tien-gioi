@@ -89,6 +89,16 @@ export function pipOffsets(n: number): number[] {
   return out;
 }
 
+/** Nửa cạnh hình dấu hệ (TR-16, ô 18x18) khi đứng cuối hàng chấm thay cho vòng màu. */
+export const MARK_ICON_R = 9;
+/** Xếp `n` chấm + hình dấu hệ thành một hàng cân giữa: chấm dời sang trái `pipDx`, tâm hình dấu ở `markX`. */
+export function markRow(n: number): { pipDx: number; markX: number } {
+  const k = Math.min(6, Math.max(0, n));
+  return k
+    ? { pipDx: -MARK_ICON_R, markX: Math.round((k * PIP_STEP) / 2) }
+    : { pipDx: 0, markX: 0 };
+}
+
 export interface PipPoint {
   x: number;
   y: number;
@@ -161,13 +171,13 @@ export interface PipGraphics {
 /** Quầng tối sau mỗi chấm (tăng tương phản trên nền sáng) */
 const HALO_ALPHA = 0.7;
 
-/** Vẽ hàng chấm (xoá trước). `y` là tâm hàng tương đối gốc của quái. Trả số chấm đã vẽ. */
-export function drawPips(g: PipGraphics, pips: readonly PipSpec[], y: number): number {
+/** Vẽ hàng chấm (xoá trước). `y` là tâm hàng tương đối gốc của quái, `dx` dời cả hàng theo ngang. Trả số chấm đã vẽ. */
+export function drawPips(g: PipGraphics, pips: readonly PipSpec[], y: number, dx = 0): number {
   g.clear();
   const xs = pipOffsets(pips.length);
   for (let i = 0; i < xs.length; i++) {
     const p = pips[i];
-    const x = xs[i];
+    const x = xs[i] + dx;
     g.fillStyle(0x000000, HALO_ALPHA);
     g.fillCircle(x, y, PIP_R + 2);
     g.fillStyle(p.color, 1);

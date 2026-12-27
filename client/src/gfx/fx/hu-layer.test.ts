@@ -42,7 +42,7 @@ class FakeSprite {
   setPosition(x: number, y: number) { return this.rec("pos", x, y); } // prettier-ignore
   setOrigin(x: number, y: number) { return this.rec("origin", x, y); } // prettier-ignore
   setRotation(r: number) { return this.rec("rot", r); } // prettier-ignore
-  setScale(s: number) { return this.rec("scale", s); } // prettier-ignore
+  setScale(x: number, y = x) { return this.rec("scale", x, y); } // prettier-ignore
   setDepth(d: number) { this.depth = d; return this.rec("depth", d); } // prettier-ignore
   setAlpha(a: number) { return this.rec("alpha", a); } // prettier-ignore
   setVisible(v: boolean) { this.visible = v; return this.rec("visible", v); } // prettier-ignore
@@ -143,11 +143,69 @@ describe("HuLayer.play", () => {
     expect(s.last("pos")).toEqual([plan.x, plan.y]);
     expect(s.last("origin")).toEqual([plan.originX, plan.originY]);
     expect(s.last("rot")).toEqual([0.5]);
-    expect(s.last("scale")).toEqual([plan.scale]);
+    expect(s.last("scale")).toEqual([plan.scale, plan.scale]);
     expect(s.last("frame")).toEqual([0]);
     expect(s.depth).toBe(201);
     expect(s.visible && s.active).toBe(true);
     expect(pinned).toEqual([["a", DUR + HU_PIN_MARGIN_MS]]);
+  });
+
+  it("đánh sang TRÁI: soi gương qua neo để đầu rồng / rắn không nằm ngửa; hình không xoay và thẳng đứng thì giữ nguyên", () => {
+    const dau = (over: Record<string, unknown>) => {
+      const { layer, sprites } = dung();
+      expect(layer.play(cast(over))).toBe(true);
+      const [x, y] = sprites[0]!.last("scale") as [number, number];
+      expect(x).toBeGreaterThan(0);
+      expect(Math.abs(y)).toBe(x);
+      return Math.sign(y);
+    };
+    for (const angle of [Math.PI, 2.4, -2.4]) expect(dau({ angle }), `${angle}`).toBe(-1);
+    for (const angle of [0, 0.7, -0.7, Math.PI / 2, -Math.PI / 2])
+      expect(dau({ angle }), `${angle}`).toBe(1);
+    expect(dau({ shape: "self", angle: Math.PI })).toBe(1);
+    expect(dau({ shape: "ground", reach: 60, angle: Math.PI })).toBe(1);
+    const d = dung({ info: BOLT_INFO });
+    d.layer.playBolt(bolt({ seg: { ...seg, angle: Math.PI } }));
+    expect(d.sprites[0]!.last("scale")).toEqual([1, -1]);
+  });
+
+  it("tờ `dung` (#3332): không xoay, đánh sang trái thì lật ngang, dư ảnh đặt y như hình chính", () => {
+    const info = { ...INFO, dung: true as const };
+    for (const angle of [0, 2.4, Math.PI, -Math.PI / 2, Math.PI / 2, -0.7]) {
+      const { layer, sprites } = dung({ info });
+      layer.play(cast({ angle, ghosts: 2 }));
+      const p = planHuCast({ info, shape: "cone", x: 300, y: 200, angle, range: 90, half: false })!;
+      expect(sprites).toHaveLength(3);
+      for (const s of sprites) {
+        expect(s.last("rot"), `${angle}`).toEqual([0]);
+        expect(s.last("pos"), `${angle}`).toEqual([p.x, p.y]);
+        expect(s.last("origin")).toEqual([0.5, 0.5]);
+        expect(s.last("scale"), `${angle}`).toEqual([
+          Math.cos(angle) < -0.1 ? -p.scale : p.scale,
+          p.scale,
+        ]);
+      }
+    }
+  });
+
+  it("tờ `dung` đánh thẳng lên / xuống: giữ bên của lần dùng trước CỦA NGƯỜI ĐÓ; đổi bản đồ thì quên", () => {
+    const { layer, sprites } = dung({ info: { ...INFO, dung: true } });
+    const lat = (by: string, angle: number, over = {}) => {
+      layer.play(cast({ by, angle, ...over }));
+      const s = sprites.filter((x) => x.visible).at(-1)!;
+      const x = s.last("scale")![0] as number;
+      layer.update(1000 + DUR);
+      return x < 0;
+    };
+    expect(lat("a", -Math.PI / 2)).toBe(false); // chưa biết: quay phải
+    expect(lat("a", Math.PI)).toBe(true);
+    expect(lat("b", -Math.PI / 2)).toBe(false); // người khác không bị lây
+    for (const d of [-0.04, 0, 0.04]) expect(lat("a", -Math.PI / 2 + d), `${d}`).toBe(true);
+    expect(lat("a", 0.3)).toBe(false);
+    expect(lat("a", Math.PI / 2)).toBe(false);
+    expect(lat("a", Math.PI)).toBe(true);
+    layer.clear();
+    expect(lat("a", Math.PI / 2)).toBe(false);
   });
 
   it("`ground` nằm DƯỚI vùng báo trước đòn của quái; mọi hình khác sắp theo hàng y", () => {
@@ -257,7 +315,7 @@ describe("HuLayer.playBolt", () => {
     expect(s.last("pos")).toEqual([st.x, st.y]);
     expect(s.last("origin")).toEqual([plan.originX, plan.originY]);
     expect(s.last("rot")).toEqual([0.7]);
-    expect(s.last("scale")).toEqual([1]);
+    expect(s.last("scale")).toEqual([1, 1]);
     expect(s.last("frame")).toEqual([0]);
     expect(s.depth).toBe(st.y - PBOLT_Y_OFFSET + HU_BOLT_DEPTH_OFFSET);
     expect(pinned).toEqual([["a", plan.totalMs + HU_PIN_MARGIN_MS]]);
@@ -318,7 +376,7 @@ describe("HuLayer.playBolt", () => {
   it("bậc Thấp (tờ nửa độ phân giải): phóng gấp đôi", () => {
     const { layer, sprites } = dung({ info: BOLT_INFO, half: true });
     layer.playBolt(bolt());
-    expect(sprites[0]!.last("scale")).toEqual([2]);
+    expect(sprites[0]!.last("scale")).toEqual([2, 2]);
   });
 
   it("mất texture giữa chừng: thả sprite đạn ở lần cập nhật kế", () => {

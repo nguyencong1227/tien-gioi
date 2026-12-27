@@ -60,8 +60,8 @@ describe("mã", () => {
       for (const m of ma) {
         expect(cu, o).not.toContain(String(m));
         const hit = COSMETICS.find((c) => c.slot === o && c.code === m);
-        if (o === "cloak" || o === "hat" || o === "outfit") {
-          // Áo choàng + mũ + y phục lô 2-6 đã nối `COSMETICS`: đã có thì id + tên phải khớp `id` + `ten` của bảng hình (canh lỗi đặt tên, mục 1).
+        if (o === "cloak" || o === "hat" || o === "outfit" || o === "boots") {
+          // Áo choàng + mũ + y phục + hài lô 2-6 đã nối `COSMETICS` (#3314): đã có thì id + tên phải khớp `id` + `ten` của bảng hình (canh lỗi đặt tên, mục 1).
           if (hit) {
             const art = (bang as Record<string, { id: string; ten: string }>)[String(m)];
             expect(hit.id, `${o} ${m} id`).toBe(art.id);
@@ -73,7 +73,7 @@ describe("mã", () => {
       }
       id.push(...Object.values(bang).map((d: any) => d.id));
     }
-    // Các id art CHƯA nối `COSMETICS` (hài) phải rời `COSMETICS` và không trùng nhau; id đã nối (áo choàng / mũ / y phục) đã khớp ở trên.
+    // Các id art chưa nối `COSMETICS` phải rời `COSMETICS` và không trùng nhau; id đã nối (áo choàng / mũ / y phục / hài) đã khớp ở trên.
     const chuaNoi = id.filter((x) => !COSMETICS.some((c) => c.id === x));
     expect(new Set([...chuaNoi, ...COSMETICS.map((c) => c.id)]).size).toBe(
       chuaNoi.length + COSMETICS.length,
@@ -257,6 +257,8 @@ describe("áo choàng 7-8, hài 12-13", () => {
         );
         const ha = ["1", ...TP.MA_HAI_TP3].map((m) => lop(S, { hai: m }, g, d, a, f, "boots"));
         for (const ds of [ch, ha]) {
+          // ngồi, ngã sấp nhìn từ trước: thân che hết bàn chân nên hài không vẽ (`hai-gon.test.ts`)
+          if (ds === ha && d === "down" && !ha.at(-1)!.length) continue;
           expect(new Set(ds.map((p) => JSON.stringify(p))).size, nhan).toBe(3);
           for (const p of ds.slice(1))
             for (const q of p) if (!ok.has(q[2])) expect.fail(`${nhan} #${q[2].toString(16)}`);
@@ -288,18 +290,19 @@ describe("áo choàng 7-8, hài 12-13", () => {
         const h = (m: number, d: string) => lop(S, { hai: m }, g, d, "idle", 0, "boots");
         for (const d of DRAWN_DIRS) {
           expect(cua(h(12, d), "WHITE").length, d).toBeGreaterThan(1);
-          expect(cua(h(12, d), "SUB").length, d).toBeGreaterThan(1);
+          // quai đỏ ở mu bàn chân, sau lưng không thấy
+          if (d !== "up") expect(cua(h(12, d), "SUB").length, d).toBeGreaterThan(1);
         }
-        // ống sắt cao hơn guốc
-        const cao = (m: number) => Math.min(...h(m, "right").map((q) => q[1]));
-        expect(cao(13)).toBeLessThan(cao(12));
+        // hài sắt bọc đồng (màu phụ), không có tất trắng
+        expect(cua(h(13, "right"), "SUB").length).toBeGreaterThan(1);
+        expect(cua(h(13, "right"), "WHITE")).toEqual([]);
       }
     },
   );
 });
 
 describe("thẻ duyệt và tệp sinh", () => {
-  it("tờ lớp và thẻ đã commit đúng bằng đầu ra của mã; gói game chưa có tệp nào của lô", () => {
+  it("tờ lớp và thẻ đã commit đúng bằng đầu ra của mã; gói game có đủ tờ 40x52, không có cỡ 48x64", () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "trang-phuc-3-"));
     try {
       writeTrangPhuc3(path.join(dir, "lop"));
@@ -314,7 +317,7 @@ describe("thẻ duyệt và tệp sinh", () => {
             `${S.id}/${f} lệch: chạy node client/scripts/avatar/gen-avatar.mjs`,
           ).toBe(true);
           expect(fs.existsSync(repo(`client/public/assets/avatar/${S.id}/${f}`)), f).toBe(
-            S.id === "40x52" && !f.startsWith("boots-"),
+            S.id === "40x52",
           );
         }
       }

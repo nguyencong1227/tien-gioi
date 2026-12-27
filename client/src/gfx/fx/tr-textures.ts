@@ -6,8 +6,8 @@
 import { HuStore, HU_PRIO_OTHER } from "./hu-store";
 import type { HuTextureIo } from "./hu-textures";
 import {
-  TR_DRAW_ORDER,
   TR_MANIFEST_URL,
+  TR_SHEETS,
   TR_STORE_CAP_BY_TIER,
   isTrId,
   parseTrManifest,
@@ -79,7 +79,7 @@ export class TrTextures {
   private idleCount(): number {
     const now = this.o.now();
     let n = 0;
-    for (const id of TR_DRAW_ORDER)
+    for (const id of TR_SHEETS)
       if (this.store.has(id) && now - (this.lastDrawn.get(id) ?? -Infinity) >= TR_IDLE_MS) n++;
     return n;
   }

@@ -20,6 +20,8 @@ export interface KhuDanCuVat {
   readonly che?: true;
   /** Bóng dưới chân: elip tâm (x, y), bán kính rx, ry, px thế giới. */
   readonly bong?: readonly [x: number, y: number, rx: number, ry: number];
+  /** Bóng của chân thứ hai, cho đồ đứng trên hai chân cách xa nhau (dây đèn, giàn phơi). */
+  readonly bong2?: readonly [x: number, y: number, rx: number, ry: number];
   /** Hình nhỏ gắn trên vật thứ mấy của `vat` (đèn treo, ống khói): mờ theo vật đó, không tự che người. */
   readonly theo?: number;
 }

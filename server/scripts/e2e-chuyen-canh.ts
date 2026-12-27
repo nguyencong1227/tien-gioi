@@ -366,6 +366,11 @@ async function main() {
         const tick = () => { if (!on) return; if (o.classList.contains('active')) R.frames.push(parseFloat(getComputedStyle(o).getPropertyValue('--iris-r')) || 0); requestAnimationFrame(tick); };
         requestAnimationFrame(tick); return 1; })()`);
 
+      // Qua cổng là chủ động: banner "Mất kết nối" không được hiện dù chỉ thoáng qua, nhưng điều khiển phải bị chặn (`body.reconnecting`). Ghi mọi lần đổi bằng MutationObserver
+      await ev(`(() => { const b = document.getElementById('reconnect-banner'); const R = (window.__bao = { banner: 0, chan: 0 });
+        window.__baoMo?.disconnect(); window.__baoMo = new MutationObserver(() => {
+          if (!b.hidden) R.banner++; if (document.body.classList.contains('reconnecting')) R.chan++; });
+        window.__baoMo.observe(b, { attributes: true }); window.__baoMo.observe(document.body, { attributes: true, attributeFilter: ['class'] }); return 1; })()`);
       await ev(`window.__scene.travelPortal(${JSON.stringify(id)}); 1`);
       await T.waitFor(
         `document.getElementById('transition-overlay').classList.contains('active') && !document.getElementById('transition-overlay').hidden`,
@@ -408,6 +413,12 @@ async function main() {
         8000,
       );
       ok("màn chuyển cảnh ẩn lại sau khi tới nơi");
+      const bao = (await ev(
+        `({ ...window.__bao, con: document.body.classList.contains('reconnecting') })`,
+      )) as { banner: number; chan: number; con: boolean };
+      must(bao.banner === 0, `qua cổng không báo mất kết nối (banner hiện ${bao.banner} lần)`);
+      must(bao.chan > 0 && !bao.con, "điều khiển bị chặn trong lúc qua cổng và mở lại khi tới nơi");
+      ok("qua cổng không báo mất kết nối; điều khiển chặn rồi mở lại");
       await checkDest(destMapId);
     };
 

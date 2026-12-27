@@ -1,4 +1,4 @@
-// Thẻ YP-47..50, MU-28..30, AC-17..18 ở trang duyệt (QUYET_DINH_M3 mục 100.4, #2831), trên nhân vật lớp khung 40x52.
+// Thẻ YP-47..50, MU-30, AC-17..18 ở trang duyệt (QUYET_DINH_M3 mục 100.4, #2831), trên nhân vật lớp khung 40x52.
 // `node client/scripts/avatar/the-trang-phuc-8.mjs [thư mục tu-lam] [thư mục ảnh xem]`. Tờ lớp do `gen-avatar.mjs --trang-phuc-8` sinh.
 import fs from "node:fs";
 import path from "node:path";
@@ -28,8 +28,6 @@ const TA = {
     50: "lá bùa vàng treo dọc vạt và tay, vạch chu sa (không có chữ)",
   },
   MU: {
-    28: "quả bí vàng nhiều múi úp đầu, cuống cong, một lá xanh",
-    29: "mũ ếch xanh hai mắt lồi trên đỉnh, miệng cười",
     30: "ba ngọn lửa liếm lên từ vòng vàng, lõi sáng, ngọc giữa trán",
   },
   AC: {

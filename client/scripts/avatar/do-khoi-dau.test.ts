@@ -47,7 +47,7 @@ const moiKhung = (fn: (g: string, d: string, a: string, f: number) => void) => {
 };
 
 describe("bộ khởi đầu: y phục 9-12, hài 7-9", () => {
-  it("mã nối tiếp mười món shop, mỗi món một cặp màu; `COSMETICS` có đủ y phục đúng id + giới, CHƯA có hài (chờ duyệt)", () => {
+  it("mã nối tiếp mười món shop, mỗi món một cặp màu; `COSMETICS` có đủ y phục + hài đúng id + giới (#3314)", () => {
     expect(MA_OUTFIT_KD).toEqual(["9", "10", "11", "12"].sort((a, b) => +a - +b));
     expect(MA_HAI_KD).toEqual(["7", "8", "9"]);
     expect(Object.keys(OUTFITS_KD_MAU)).toEqual(MA_OUTFIT_KD);
@@ -59,12 +59,16 @@ describe("bộ khởi đầu: y phục 9-12, hài 7-9", () => {
       for (const m of ma) {
         expect(cu).not.toContain(m);
         const c = COSMETICS.find((k) => k.slot === o && String(k.code) === m);
-        const d = (OUTFITS_KD as any)[m];
-        expect(c && [c.id, c.for], `${o} ${m}`).toEqual(o === "outfit" ? [d.id, d.cho] : undefined);
+        // Y phục + hài bộ khởi đầu đã nối `COSMETICS` (#3314): đều phải khớp id + giới của bảng hình.
+        const d = (o === "outfit" ? (OUTFITS_KD as any) : (HAI_KD as any))[m];
+        expect(c && [c.id, c.for], `${o} ${m}`).toEqual([d.id, d.cho]);
       }
-    const hai = Object.values(HAI_KD).map((d: any) => d.id);
-    expect(new Set([...hai, ...COSMETICS.map((c) => c.id)]).size).toBe(
-      hai.length + COSMETICS.length,
+    // Hài bộ khởi đầu đã nối `COSMETICS` (#3314): chỉ những mã hài art CHƯA nối mới phải rời `COSMETICS`.
+    const chuaNoi = Object.values(HAI_KD)
+      .map((d: any) => d.id)
+      .filter((x: string) => !COSMETICS.some((c) => c.id === x));
+    expect(new Set([...chuaNoi, ...COSMETICS.map((c) => c.id)]).size).toBe(
+      chuaNoi.length + COSMETICS.length,
     );
   });
 
@@ -95,10 +99,13 @@ describe("bộ khởi đầu: y phục 9-12, hài 7-9", () => {
   it.each(CO)(
     "%s: MỌI khung: hài chỉ màu quy ước, khác nhau và khác hài mẫu",
     (_i, S) => {
-      const ok = new Set(["MAIN", "SUB", "WHITE"].flatMap(dai));
+      // vàng: khoá đai của ủng (9)
+      const ok = new Set(["MAIN", "SUB", "WHITE", "GOLD"].flatMap(dai));
       moiKhung((g, d, a, f) => {
         const nhan = `${g} ${d} ${a} ${f}`;
         const ds = ["1", ...MA_HAI_KD].map((m) => lop(S, { hai: m }, g, d, a, f, "boots"));
+        // ngồi, ngã sấp nhìn từ trước: thân che hết bàn chân nên hài không vẽ (`hai-gon.test.ts`)
+        if (d === "down" && !ds[1]!.length) return;
         expect(new Set(ds.map((p) => JSON.stringify(p))).size, nhan).toBe(ds.length);
         for (const p of ds.slice(1)) {
           for (const q of p) if (!ok.has(q[2])) expect.fail(`${nhan} #${q[2].toString(16)}`);
@@ -170,8 +177,7 @@ describe("bộ khởi đầu: y phục 9-12, hài 7-9", () => {
         expect(cua(cuoi, "WHITE")).toEqual(cuoi);
         expect(cua(hai(8), "WHITE").length).toBeGreaterThan(2);
         expect(cua(hai(8), "MAIN").length).toBeGreaterThan(2);
-        const cao = (m: number) => Math.min(...hai(m).map((q) => q[1]));
-        expect(cao(9)).toBeLessThan(cao(7));
+        expect(cua(hai(9), "GOLD").length, "khoá đai").toBeGreaterThanOrEqual(2);
         const dai9 = new Set(cua(hai(9), "SUB").map((q) => q[1]));
         expect(dai9.size, "hai đai").toBeGreaterThanOrEqual(2);
       }
@@ -215,7 +221,7 @@ describe("thẻ duyệt và tệp sinh", () => {
     }
   });
 
-  it("tờ lớp và thẻ đã commit đúng bằng đầu ra của mã; gói game có đúng y phục đã duyệt, chưa có hài (#2845)", () => {
+  it("tờ lớp và thẻ đã commit đúng bằng đầu ra của mã; gói game có đúng y phục đã duyệt và hài (#2845, #2986)", () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "khoi-dau-"));
     try {
       writeKhoiDau(path.join(dir, "lop"));
@@ -230,7 +236,7 @@ describe("thẻ duyệt và tệp sinh", () => {
             `${S.id}/${f} lệch: chạy node client/scripts/avatar/gen-avatar.mjs`,
           ).toBe(true);
           expect(fs.existsSync(repo(`client/public/assets/avatar/${S.id}/${f}`)), f).toBe(
-            S.id === "40x52" && !f.startsWith("boots-"),
+            S.id === "40x52",
           );
         }
       }

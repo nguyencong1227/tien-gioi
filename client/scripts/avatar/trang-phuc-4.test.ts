@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { COSMETICS } from "../../../shared/src/cosmetics";
 import { CHOANG } from "./ao-choang.mjs";
-import { frameLayers, LOOKS, OUTFIT_BAC } from "./compose.mjs";
+import { frameLayers, LOOKS } from "./compose.mjs";
 import { MA_HAI_KD, MA_OUTFIT_KD } from "./do-khoi-dau.mjs";
 import { DRAWN_DIRS, SHEET_ANIMS, writeTrangPhuc4 } from "./gen-avatar.mjs";
 import { HAI } from "./hai.mjs";
@@ -61,8 +61,8 @@ describe("mã", () => {
       for (const m of ma) {
         expect(cu, o).not.toContain(String(m));
         const hit = COSMETICS.find((c) => c.slot === o && c.code === m);
-        if (o === "cloak" || o === "hat" || o === "outfit") {
-          // Áo choàng + mũ + y phục lô 2-6 đã nối `COSMETICS`: đã có thì id + tên phải khớp `id` + `ten` của bảng hình (canh lỗi đặt tên, mục 1).
+        if (o === "cloak" || o === "hat" || o === "outfit" || o === "boots") {
+          // Áo choàng + mũ + y phục + hài lô 2-6 đã nối `COSMETICS` (#3314): đã có thì id + tên phải khớp `id` + `ten` của bảng hình (canh lỗi đặt tên, mục 1).
           if (hit) {
             const art = (bang as Record<string, { id: string; ten: string }>)[String(m)];
             expect(hit.id, `${o} ${m} id`).toBe(art.id);
@@ -74,7 +74,7 @@ describe("mã", () => {
       }
       id.push(...Object.values(bang).map((d: any) => d.id));
     }
-    // Các id art CHƯA nối `COSMETICS` (hài) phải rời `COSMETICS` và không trùng nhau; id đã nối (áo choàng / mũ / y phục) đã khớp ở trên.
+    // Các id art chưa nối `COSMETICS` phải rời `COSMETICS` và không trùng nhau; id đã nối (áo choàng / mũ / y phục / hài) đã khớp ở trên.
     const chuaNoi = id.filter((x) => !COSMETICS.some((c) => c.id === x));
     expect(new Set([...chuaNoi, ...COSMETICS.map((c) => c.id)]).size).toBe(
       chuaNoi.length + COSMETICS.length,
@@ -84,18 +84,12 @@ describe("mã", () => {
 
 describe("y phục 25-30", () => {
   it.each(CO)(
-    "%s: MỌI khung: không chạm mép, chỉ màu quy ước, khác nhau và khác áo cũ",
+    "%s: MỌI khung: không chạm mép, chỉ màu quy ước, khác nhau (với áo cũ: khac-nhau-y-phuc)",
     (_i, S) => {
       const ok = new Set(["MAIN", "SUB", "WHITE", "GOLD"].flatMap(dai));
       moiKhung((g, d, a, f) => {
         const nhan = `${g} ${d} ${a} ${f}`;
-        const ma = [
-          ...OUTFIT_BAC,
-          ...MA_OUTFIT_KD,
-          ...MA_OUTFIT_TP2,
-          ...MA_OUTFIT_TP3,
-          ...TP.MA_OUTFIT_TP4,
-        ];
+        const ma = TP.MA_OUTFIT_TP4;
         const hinh = ma.map((o: string) => lop(S, { outfit: o }, g, d, a, f));
         expect(new Set(hinh.map((p) => JSON.stringify(p))).size, nhan).toBe(ma.length);
         const ngoi = a === "meditate" || a === "die";
@@ -255,6 +249,8 @@ describe("áo choàng 9-10, hài 14-15", () => {
           lop(S, { hai: m }, g, d, a, f, "boots"),
         );
         for (const ds of [ch, ha]) {
+          // ngồi, ngã sấp nhìn từ trước: thân che hết bàn chân nên hài không vẽ (`hai-gon.test.ts`)
+          if (ds === ha && d === "down" && !ha.at(-1)!.length) continue;
           // nằm ngửa chỉ còn thấy cổ áo choàng: hai món cùng kiểu cổ được trùng (màu nhuộm vẫn khác)
           if (a !== "die") expect(new Set(ds.map((p) => JSON.stringify(p))).size, nhan).toBe(5);
           for (const p of ds.slice(3))
@@ -303,7 +299,7 @@ describe("áo choàng 9-10, hài 14-15", () => {
 });
 
 describe("thẻ duyệt và tệp sinh", () => {
-  it("tờ lớp và thẻ đã commit đúng bằng đầu ra của mã; gói game chưa có tệp nào của lô", () => {
+  it("tờ lớp và thẻ đã commit đúng bằng đầu ra của mã; gói game có đủ tờ 40x52, không có cỡ 48x64", () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "trang-phuc-4-"));
     try {
       writeTrangPhuc4(path.join(dir, "lop"));
@@ -318,7 +314,7 @@ describe("thẻ duyệt và tệp sinh", () => {
             `${S.id}/${f} lệch: chạy node client/scripts/avatar/gen-avatar.mjs`,
           ).toBe(true);
           expect(fs.existsSync(repo(`client/public/assets/avatar/${S.id}/${f}`)), f).toBe(
-            S.id === "40x52" && !f.startsWith("boots-"),
+            S.id === "40x52",
           );
         }
       }

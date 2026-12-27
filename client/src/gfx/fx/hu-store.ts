@@ -54,6 +54,8 @@ export interface HuSheetInfo {
   element: string;
   /** Chỗ người dùng đứng trong khung (px, gốc góc trên-trái khung, trong 0..w x 0..h); hình vẽ hướng PHẢI, 1 px = 1 px thế giới. */
   neo: [number, number];
+  /** Tờ vẽ VẬT ĐỨNG (nến, chuông, núi..., #3332): không xoay theo hướng đánh, đánh sang trái thì lật ngang (`planHuCast`). */
+  dung?: true;
   pha?: HuPha;
   /** Có thì bậc nguyên độ phân giải nạp tờ ĐÃ CẮT (ít VRAM, hình y như cũ); bậc Thấp vẫn nạp nửa cỡ cả khung. */
   cat?: HuCat;
@@ -113,9 +115,9 @@ function parseCat(raw: unknown, w: number, h: number, frames: number): HuCat | u
 
 /**
  * Đọc `manifest.json` (KHÔNG tin: tệp tĩnh nhưng có thể hỏng / cũ): bản không đúng dạng -> `undefined` (client giữ hạt hiện có); từng mục sai thì BỎ mục đó, mục đúng vẫn dùng.
- * Khung 1..400 px, 1..16 khung, id đúng `HU_ID_RE` (dùng làm tên tệp / khoá texture).
+ * Khung 1..400 px, 1..16 khung (`maxFrames`: tờ gộp chín hệ của TR dài hơn), id đúng `HU_ID_RE` (dùng làm tên tệp / khoá texture).
  */
-export function parseHuManifest(raw: unknown): HuManifest | undefined {
+export function parseHuManifest(raw: unknown, maxFrames = 16): HuManifest | undefined {
   if (raw === null || typeof raw !== "object" || Array.isArray(raw)) return undefined;
   const r = raw as Record<string, unknown>;
   if (
@@ -135,7 +137,7 @@ export function parseHuManifest(raw: unknown): HuManifest | undefined {
       typeof e.element !== "string" ||
       !isInt(e.w, 1, 400) ||
       !isInt(e.h, 1, 400) ||
-      !isInt(e.frames, 1, 16)
+      !isInt(e.frames, 1, maxFrames)
     )
       continue;
     const neo = e.neo;
@@ -152,6 +154,7 @@ export function parseHuManifest(raw: unknown): HuManifest | undefined {
       shape: e.shape,
       element: e.element,
       neo: [neo[0], neo[1]],
+      ...(e.dung === true ? { dung: true as const } : {}),
       ...(pha ? { pha } : {}),
       ...(cat ? { cat } : {}),
     };

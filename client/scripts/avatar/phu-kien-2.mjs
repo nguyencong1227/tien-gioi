@@ -13,30 +13,6 @@ import { PHU_KIEN_12 } from "./lo-12.mjs";
 import { PHU_KIEN_13 } from "./lo-13.mjs";
 import { PHU_KIEN_14 } from "./lo-14.mjs";
 import { PHU_KIEN_15 } from "./lo-15.mjs";
-import { PHU_KIEN_16 } from "./lo-16.mjs";
-import { PHU_KIEN_17 } from "./lo-17.mjs";
-import { PHU_KIEN_18 } from "./lo-18.mjs";
-import { PHU_KIEN_19 } from "./lo-19.mjs";
-import { PHU_KIEN_20 } from "./lo-20.mjs";
-import { PHU_KIEN_21 } from "./lo-21.mjs";
-import { PHU_KIEN_22 } from "./lo-22.mjs";
-import { PHU_KIEN_23 } from "./lo-23.mjs";
-import { PHU_KIEN_24 } from "./lo-24.mjs";
-import { PHU_KIEN_25 } from "./lo-25.mjs";
-import { PHU_KIEN_26 } from "./lo-26.mjs";
-import { PHU_KIEN_27 } from "./lo-27.mjs";
-import { PHU_KIEN_28 } from "./lo-28.mjs";
-import { PHU_KIEN_29 } from "./lo-29.mjs";
-import { PHU_KIEN_30 } from "./lo-30.mjs";
-import { PHU_KIEN_31 } from "./lo-31.mjs";
-import { PHU_KIEN_32 } from "./lo-32.mjs";
-import { PHU_KIEN_33 } from "./lo-33.mjs";
-import { PHU_KIEN_34 } from "./lo-34.mjs";
-import { PHU_KIEN_35 } from "./lo-35.mjs";
-import { PHU_KIEN_36 } from "./lo-36.mjs";
-import { PHU_KIEN_37 } from "./lo-37.mjs";
-import { PHU_KIEN_38 } from "./lo-38.mjs";
-import { PHU_KIEN_39 } from "./lo-39.mjs";
 import { PHU_KIEN_9 } from "./lo-9.mjs";
 
 const { MAIN, SUB, WHITE, GOLD, LIP } = RAMP;
@@ -83,31 +59,7 @@ export function phuKienLayer2(S, J0, ma) {
     !PHU_KIEN_12[ma] &&
     !PHU_KIEN_13[ma] &&
     !PHU_KIEN_14[ma] &&
-    !PHU_KIEN_15[ma] &&
-    !PHU_KIEN_16[ma] &&
-    !PHU_KIEN_17[ma] &&
-    !PHU_KIEN_18[ma] &&
-    !PHU_KIEN_19[ma] &&
-    !PHU_KIEN_20[ma] &&
-    !PHU_KIEN_21[ma] &&
-    !PHU_KIEN_22[ma] &&
-    !PHU_KIEN_23[ma] &&
-    !PHU_KIEN_24[ma] &&
-    !PHU_KIEN_25[ma] &&
-    !PHU_KIEN_26[ma] &&
-    !PHU_KIEN_27[ma] &&
-    !PHU_KIEN_28[ma] &&
-    !PHU_KIEN_29[ma] &&
-    !PHU_KIEN_30[ma] &&
-    !PHU_KIEN_31[ma] &&
-    !PHU_KIEN_32[ma] &&
-    !PHU_KIEN_33[ma] &&
-    !PHU_KIEN_34[ma] &&
-    !PHU_KIEN_35[ma] &&
-    !PHU_KIEN_36[ma] &&
-    !PHU_KIEN_37[ma] &&
-    !PHU_KIEN_38[ma] &&
-    !PHU_KIEN_39[ma]
+    !PHU_KIEN_15[ma]
   )
     throw new Error(`phuKienLayer2: không có phụ kiện '${ma}'`);
   const L = new Layer(S.W, S.H);
@@ -174,31 +126,7 @@ export function phuKienLayer2(S, J0, ma) {
     PHU_KIEN_12[ma] ??
     PHU_KIEN_13[ma] ??
     PHU_KIEN_14[ma] ??
-    PHU_KIEN_15[ma] ??
-    PHU_KIEN_16[ma] ??
-    PHU_KIEN_17[ma] ??
-    PHU_KIEN_18[ma] ??
-    PHU_KIEN_19[ma] ??
-    PHU_KIEN_20[ma] ??
-    PHU_KIEN_21[ma] ??
-    PHU_KIEN_22[ma] ??
-    PHU_KIEN_23[ma] ??
-    PHU_KIEN_24[ma] ??
-    PHU_KIEN_25[ma] ??
-    PHU_KIEN_26[ma] ??
-    PHU_KIEN_27[ma] ??
-    PHU_KIEN_28[ma] ??
-    PHU_KIEN_29[ma] ??
-    PHU_KIEN_30[ma] ??
-    PHU_KIEN_31[ma] ??
-    PHU_KIEN_32[ma] ??
-    PHU_KIEN_33[ma] ??
-    PHU_KIEN_34[ma] ??
-    PHU_KIEN_35[ma] ??
-    PHU_KIEN_36[ma] ??
-    PHU_KIEN_37[ma] ??
-    PHU_KIEN_38[ma] ??
-    PHU_KIEN_39[ma];
+    PHU_KIEN_15[ma];
   if (moi)
     dauCao = moi.ve({ cheo, be, nguc, L, S, J, k, G, vai, hong, ngang, sau, truoc, phat, buoc, kep, khep, uon, khoetThan, khoetTay, cham }); // prettier-ignore
 

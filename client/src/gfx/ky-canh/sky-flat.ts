@@ -1,6 +1,6 @@
 /**
  * Đảo bay đi lên được, phần HÌNH NỀN (#2989, `docs/THIET_KE_DAO_BAY.md` mục 3): KHÔNG bao giờ có ô đứng được mà vô hình.
- *  - Chưa có ảnh đảo (bậc Thấp, `?kycanh=0`, tải lỗi, chưa duyệt): vẽ phẳng đúng loại ô; ô bị vật chiếm (`x` / `X`, là NƯỚC trong dữ liệu) vẽ là ĐÁ TẢNG: giữa đảo không có lỗ nước, mà cũng không là "tường vô hình".
+ *  - Chưa có ảnh đảo (bậc Thấp, `?kycanh=0`, tải lỗi, chưa duyệt): vẽ phẳng đúng loại ô; ô bị vật chiếm (`x` / `X`, là NƯỚC trong dữ liệu) KỀ ô đứng được vẽ là ĐÁ TẢNG (không là "tường vô hình"), ô chiếm còn lại vẽ nền tuyết: không ai chạm tới, mà lấp đá hết thì thành lưới đá giống hệt nhau trên hồ.
  *  - Ảnh đảo đã hiện: mọi ô đảo / cầu vẽ là NƯỚC, để khe cầu và quanh mép đảo thấy hồ.
  * Chỉ đổi HÌNH: va chạm và đoán trước di chuyển vẫn đọc `map.tiles`.
  */
@@ -35,7 +35,15 @@ export function skyCells(mapId: string): SkyCell[] {
           out.set(`${x},${y}`, { x, y, phang: PHANG[c]! });
       }),
     );
-  return [...out.values()];
+  const dung = (x: number, y: number) => {
+    const c = out.get(`${x},${y}`);
+    return c !== undefined && c.phang !== T.Rock;
+  };
+  const ke = (c: SkyCell) =>
+    [-1, 0, 1].some((dy) => [-1, 0, 1].some((dx) => dung(c.x + dx, c.y + dy)));
+  return [...out.values()].map((c) =>
+    c.phang === T.Rock && !ke(c) ? { ...c, phang: T.Grass } : c,
+  );
 }
 
 /** Lưới ô để VẼ (không phải để va chạm). Bản đồ không có đảo trả CHÍNH `tiles` (không cấp phát). */

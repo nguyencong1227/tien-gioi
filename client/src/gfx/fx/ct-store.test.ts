@@ -33,14 +33,14 @@ const ent = (over: Record<string, unknown> = {}) => ({
 const man = (sheets: Record<string, unknown>) => ({ version: 1, sheets });
 
 describe("ct-store: manifest THẬT của gói fx-ct", () => {
-  it("đọc đủ 47 tờ, mỗi cặp (trùm, chiêu) một tờ, id đúng `ct_xx`, byBoss khớp byKey", () => {
+  it("đọc đủ 123 tờ, mỗi cặp (trùm, chiêu) một tờ, id đúng `ct_xx`, byBoss khớp byKey", () => {
     const m = parseCtManifest(real())!;
     expect(m).toBeDefined();
     const raw = Object.keys(real().sheets);
-    expect(raw).toHaveLength(47);
-    expect(Object.keys(m.sheets)).toEqual(raw); // không mục nào bị bỏ
-    expect(m.byKey.size).toBe(47);
-    expect([...m.byBoss.values()].reduce((n, a) => n + a.length, 0)).toBe(47);
+    expect(raw).toHaveLength(129); // 123 tờ + 6 tờ lên / xuống (#3337)
+    expect(Object.keys(m.sheets).sort()).toEqual(raw.sort()); // không mục nào bị bỏ
+    expect(m.byKey.size).toBe(123);
+    expect([...m.byBoss.values()].reduce((n, a) => n + a.length, 0)).toBe(129);
     for (const id of Object.keys(m.sheets)) expect(CT_ID_RE.test(id), id).toBe(true);
     for (const [k, id] of m.byKey) expect(k).toBe(ctKey(m.sheets[id]!.boss, m.sheets[id]!.chieu));
   });
@@ -118,6 +118,54 @@ describe("ct-store: đọc manifest KHÔNG tin", () => {
   });
 });
 
+describe("ct-store: tờ phụ lên / xuống (#3337)", () => {
+  const phu = (over: Record<string, unknown> = {}) => {
+    const { boss: _b, chieu: _c, ...e } = ent({ w: 80, h: 100, neo: [40, 96], goc: "ct_01" });
+    return { ...e, ...over };
+  };
+
+  it("nối vào tờ gốc, lấy trùm / chiêu / tỉ lệ / bám / hình chiêu của tờ gốc, giữ cỡ và neo riêng; không chiếm khoá tra; tải sẵn sau mọi tờ gốc", () => {
+    const hinh = { t: "line", tele: 1100 };
+    const m = parseCtManifest(
+      man({
+        ct_01_len: phu(),
+        ct_01: ent({ ti_le: 2, bam: true, hinh }),
+        ct_01_xuong: phu({ neo: [40, 4] }),
+        ct_02: ent({ ma: "CT-02", chieu: "khac" }),
+      }),
+    )!;
+    expect(m.sheets.ct_01!.doc).toEqual({ len: "ct_01_len", xuong: "ct_01_xuong" });
+    expect(m.sheets.ct_01_len).toMatchObject({
+      boss: "mang", chieu: "quat_duoi", tiLe: 2, bam: true, hinh, w: 80, h: 100, neo: [40, 96],
+    }); // prettier-ignore
+    expect(m.sheets.ct_01_xuong!.neo).toEqual([40, 4]);
+    expect(m.byKey.get("mang/quat_duoi")).toBe("ct_01");
+    expect(m.byKey.size).toBe(2);
+    expect(m.byBoss.get("mang")).toEqual(["ct_01", "ct_02", "ct_01_len", "ct_01_xuong"]);
+  });
+
+  it("không để bảng cắt / đoạn lặp của tờ gốc lọt sang tờ phụ", () => {
+    const m = parseCtManifest(man({ ct_01: ent({ pha: { lap: [2, 4] } }), ct_01_len: phu() }))!;
+    expect(m.sheets.ct_01!.pha).toBeDefined();
+    expect(m.sheets.ct_01_len!.pha).toBeUndefined();
+    const that = parseCtManifest(real())!.sheets;
+    expect(that.ct_76_len!.cat).toEqual(real().sheets.ct_76_len.cat);
+  });
+
+  it("bỏ tờ phụ sai: `goc` không khớp tên, tờ gốc không có, khác số khung; tờ gốc vẫn dùng được", () => {
+    const m = parseCtManifest(
+      man({
+        ct_01: ent(),
+        ct_01_len: phu({ goc: "ct_02" }),
+        ct_01_xuong: phu({ frames: 5 }),
+        ct_03_len: phu({ goc: "ct_03" }),
+      }),
+    )!;
+    expect(Object.keys(m.sheets)).toEqual(["ct_01"]);
+    expect(m.sheets.ct_01!.doc).toBeUndefined();
+  });
+});
+
 describe("ct-store: đường dẫn và trần", () => {
   it("chỉ id đúng dạng `ct_xx` mới có đường dẫn (không ghép đường dẫn từ chuỗi tuỳ ý)", () => {
     expect(ctSheetUrl("ct_01")).toBe("/assets/fx-ct/ct_01.png");
@@ -161,6 +209,7 @@ describe("ct-store: `hinh` (hình chiêu thật ghi trong manifest)", () => {
       r: 68,
       ttlMs: 5000,
     });
+    expect(parseCtHinh({ t: "buff", tele: 0, ms: 8000 })).toEqual({ t: "buff", tele: 0, ms: 8000 });
     expect(parseCtHinh({ t: "rain", tele: 900, r: 55, count: 5, gapMs: 900 })?.count).toBe(5);
     for (const bad of [
       null,
@@ -170,7 +219,8 @@ describe("ct-store: `hinh` (hình chiêu thật ghi trong manifest)", () => {
       { t: "cone" },
       { tele: 1000 },
       { t: "la", tele: 1000 },
-      { t: "cone", tele: 0 },
+      { t: "cone", tele: -1 },
+      { t: "cone", tele: "0" },
       { t: "cone", tele: NaN },
       { t: "cone", tele: 2_000_000 },
       { t: "pool", tele: 1000, r: -1 },

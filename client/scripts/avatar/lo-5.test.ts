@@ -67,11 +67,10 @@ it("mã nối tiếp các lô trước, chưa có trong `COSMETICS`, mỗi giớ
   expect(MA_MAT_LO_5).toEqual([31, 32, 33, 34, 35, 36]);
   expect(MA_PHU_KIEN_5).toEqual(["19", "20", "21", "22"]);
   expect(Object.keys(PHU_KIEN_5_MAU)).toEqual(MA_PHU_KIEN_5);
-  // Phụ kiện lô 5 (#2999) ĐÃ nối `COSMETICS`; chỉ kiểm tóc / vũ khí / mặt CHƯA nối.
+  // Phụ kiện lô 5 + mặt lô 13-42 (#2999) ĐÃ nối `COSMETICS`; chỉ kiểm tóc / vũ khí CHƯA nối.
   for (const [o, ds] of [
     ["hair", MA_TOC_LO_5],
     ["weaponSkin", MA_KIEM_LO_5.map(Number)],
-    ["face", MA_MAT_LO_5],
   ] as const)
     for (const c of COSMETICS.filter((k) => k.slot === o)) expect(ds).not.toContain(c.code);
   for (const g of ["nam", "nu"])

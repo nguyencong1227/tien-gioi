@@ -3588,6 +3588,16 @@ export const ui = {
     applyMinimap();
   },
 
+  /** Có gì đang che nhân vật không: hộp thoại, Hoàng Tuyền, màn chuyển cảnh, màn báo kiếp mới (khoảnh khắc của nhân vật đợi hết mới phát). */
+  isWorldCovered(): boolean {
+    return (
+      this.isDialogOpen() ||
+      this.isLimboOpen() ||
+      $("transition-overlay").classList.contains("active") ||
+      $("reborn-overlay")?.hidden === false
+    );
+  },
+
   isDialogOpen() {
     return !$("dialog-modal").hidden;
   },
@@ -4087,11 +4097,12 @@ export const ui = {
   },
 
   /** Tin `questReward` của máy chủ (mục 66): bảng thưởng THẬT khi trả nhiệm vụ + tiếng hoàn thành (chỉ khi trả THÀNH CÔNG: máy chủ không gửi khi túi đầy / trả lần hai). */
-  onQuestReward(raw: unknown) {
+  onQuestReward(raw: unknown): boolean {
     const msg = sanitizeQuestRewardMsg(raw);
-    if (!msg) return;
+    if (!msg) return false;
     showQuestReward(questRewardView(msg), msg.questId);
     sound.questDone();
+    return true;
   },
 
   getQuestLog(): QuestsMsg {
@@ -4262,6 +4273,14 @@ export const ui = {
     panelCardMapId = mapId;
     const cardEl = document.getElementById("map-card");
     if (cardEl instanceof HTMLImageElement && mapModalOpen) showMapCard(cardEl, mapId);
+  },
+
+  /** Tâm mống mắt theo phần màn hình (0..1): cổng thường ở mép bản đồ nên nhân vật không đứng giữa màn hình. */
+  aimTransition(x: number, y: number) {
+    const pc = (v: number) => `${Math.round(Math.min(1, Math.max(0, v)) * 1000) / 10}%`;
+    const { style } = $("transition-overlay");
+    style.setProperty("--iris-x", pc(x));
+    style.setProperty("--iris-y", pc(y));
   },
 
   showTransition(mapName: string, mapId?: string) {
@@ -4646,7 +4665,11 @@ export const ui = {
     banner.classList.remove("failed");
     $("reconnect-reload").hidden = true;
     $("reconnect-banner-text").textContent = text;
+    this.holdControls();
+  },
 
+  /** Không có phòng để gửi lệnh (đang nối lại, đang qua cổng): ẩn nút điều khiển, đóng mọi bảng. `hideReconnectNotice` mở lại. */
+  holdControls() {
     document.body.classList.add("reconnecting");
     this.closeAllModals();
     this.closeDuelEndModal();
