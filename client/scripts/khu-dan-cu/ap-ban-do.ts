@@ -10,6 +10,7 @@ import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { format, resolveConfig } from "prettier";
 import { formatTiledJson, getMap, T, TILE, type TiledMap } from "@tien-gioi/shared";
+import { KHU_DAN_CU_NPC } from "../../../shared/src/khu-dan-cu";
 import { adoptTiledMapFiles } from "../../../shared/src/map-files";
 import { BO_CUC, nenMoi, type BoCuc } from "./bo-cuc";
 
@@ -45,6 +46,21 @@ export function khuCua(bc: BoCuc) {
   };
 }
 
+/**
+ * Bảng chỗ đứng NPC sau khi áp `ids`: nơi đã áp trước đó GIỮ NGUYÊN (chỉ áp một nơi mà ghi đè cả bảng thì NPC nơi kia về toạ độ cũ, có thể nằm trong nhà).
+ * Thứ tự theo `BO_CUC` nên áp gộp hay áp lẻ đều ra cùng một tệp.
+ */
+export function bangNpc(ids: readonly string[], cu: typeof KHU_DAN_CU_NPC = KHU_DAN_CU_NPC) {
+  const la = Object.keys(cu).filter((id) => !BO_CUC.some((bc) => bc.map === id));
+  if (la.length) throw new Error(`bảng NPC có nơi không còn bố cục: ${la.join(", ")}`);
+  return Object.fromEntries(
+    BO_CUC.filter((bc) => ids.includes(bc.map) || Object.hasOwn(cu, bc.map)).map((bc) => [
+      bc.map,
+      ids.includes(bc.map) ? khuCua(bc).npcs : cu[bc.map]!,
+    ]),
+  );
+}
+
 async function chay(ids: string[]) {
   adoptTiledMapFiles();
   const nhan = BO_CUC.filter((bc) => ids.includes(bc.map));
@@ -70,7 +86,7 @@ async function chay(ids: string[]) {
 /** Bản đồ đã áp khu dân cư -> id NPC -> chỗ đứng (px thế giới). Vùng trấn và tường nằm trong \`shared/maps/<id>.json\`. */
 export const KHU_DAN_CU_NPC: Readonly<
   Record<string, Readonly<Record<string, { readonly x: number; readonly y: number }>>>
-> = ${JSON.stringify(Object.fromEntries(nhan.map((bc) => [bc.map, khuCua(bc).npcs])))};
+> = ${JSON.stringify(bangNpc(ids))};
 `;
   fs.writeFileSync(ra, await format(ma, { ...(await resolveConfig(ra)), parser: "typescript" }));
   console.log(

@@ -297,6 +297,19 @@ describe("CtLayer: nón / đường / lao (không cần `warn`)", () => {
     expect(y("yeu_vuong", "vong_no", Math.PI)).toBe(2);
   });
 
+  it("hộ thể ra ngay (không báo trước, CT-104): hiện từ khung đầu và ở lại đủ thời gian giáp", () => {
+    const h = dung();
+    h.layer.onCast(cast("huyen_lan_xa_quan", "xa_kim_than", { ms: 0, shownMs: 0 }));
+    h.layer.update(1000);
+    h.layer.update(1016);
+    const s = h.sprites[0]!;
+    expect(s.visible).toBe(true);
+    h.layer.update(1000 + 7990);
+    expect(s.visible).toBe(true);
+    h.layer.update(1000 + 8001);
+    expect(h.layer.stats().active).toBe(0);
+  });
+
   it("ghim tờ suốt thời gian phát + lề", () => {
     const h = dung();
     h.layer.onCast(cast("mang", "quat_duoi"));
