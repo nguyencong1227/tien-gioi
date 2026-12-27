@@ -46681,6 +46681,141 @@
           "ngay": "2026-12-27"
         }
       ]
+    },
+    "YP-195": {
+      "doi_tuong": "Y phục: Đường cầu bào (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-195/T.png",
+          "chu_thich": "máy kẹo viên, bầu kính đầy kẹo nhiều màu. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "YP-196": {
+      "doi_tuong": "Y phục: Đường quả quần (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-196/T.png",
+          "chu_thich": "viên kẹo gói giấy xoắn hai đầu, sọc chéo. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "YP-197": {
+      "doi_tuong": "Y phục: Công xa bào (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-197/T.png",
+          "chu_thich": "xe buýt nhìn thẳng, đèn vàng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "YP-198": {
+      "doi_tuong": "Y phục: Khảo miến bào (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-198/T.png",
+          "chu_thich": "lát bánh mì nướng mặt cười. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "MU-139": {
+      "doi_tuong": "Mũ: Hồng kiều mạo (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-139/T.png",
+          "chu_thich": "cầu vồng ba dải trên mây trắng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "MU-140": {
+      "doi_tuong": "Mũ: Nhũ lạc mạo (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-140/T.png",
+          "chu_thich": "miếng pho mát lỗ, vỏ sáp. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "MU-141": {
+      "doi_tuong": "Mũ: Hồ la bặc mạo (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-141/T.png",
+          "chu_thich": "củ cà rốt úp ngược, vành lá răng cưa. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "AC-91": {
+      "doi_tuong": "Áo choàng: Vũ tán phi phong (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-91/T.png",
+          "chu_thich": "chiếc ô cán vàng, giọt mưa trắng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "AC-92": {
+      "doi_tuong": "Áo choàng: Kim tháp phi phong (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-92/T.png",
+          "chu_thich": "kim tự tháp dưới mặt trời vàng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
     }
   }
 }

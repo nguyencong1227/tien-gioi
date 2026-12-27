@@ -13,11 +13,13 @@ const TAY = {
 const AO = { collar: "cheo", belt: true, chua_mep: true, hem: true, cuff: true, ...TAY };
 
 // lỗ pho mát trước / sau (MU-140), ngấn cà rốt [cột, hàng tính từ vành lá, bề rộng] (MU-141)
-const LO = [".........", "...kk....", "...kk..w.", ".......w.", ".kk...k..", ".kk......"];
-const LO_SAU = [".........", ".....kk..", ".w...kk..", ".w.......", "...k.....", "......kk."];
+const LO = [".........", "...kk....", "...kk.w..", "......w..", ".kk...k..", ".kk......"];
+const LO_SAU = [".........", ".....kk..", "..w..kk..", "..w......", "...k.....", "......kk."];
+// độ dẹt của cầu vồng (MU-139): thấp hơn nửa vòng tròn để không chạm mép trên ô đầu
+const DET = 1.3;
 const NGAN = [
   [-4, 3, 3],
-  [1, 5, 3],
+  [0, 5, 3],
   [-2, 7, 2],
 ];
 
@@ -144,11 +146,18 @@ export const MU_TP45 = {
       khoi(-1.12, -0.72, (t) => R * (1.08 + 0.08 * Math.sin(t * Math.PI)), WHITE, 51, 6, o);
       khoi(-1.4, -1.1, () => R * 1.0, WHITE, 49, 4, o);
       const day = Y(-1.12) - 1;
+      const sau = (i, j) => r0 + 0.4 - Math.hypot(i, j * DET);
       for (let j = 0; j <= r0; j++)
         for (let i = -r0; i <= r0; i++) {
-          const d = r0 + 0.4 - Math.hypot(i, j * 1.12);
-          if (d >= 0)
-            nho.push([x + i, day - j, d < 2 ? MAIN : d < 3.6 ? GOLD : d < 5 ? SUB : WHITE, 0]);
+          const d = sau(i, j);
+          if (d < 0) continue;
+          const vien = Math.min(sau(Math.abs(i) + 1, j), sau(i, j + 1)) < 0;
+          nho.push([
+            x + i,
+            day - j,
+            d < 2.4 ? MAIN : d < 4 ? GOLD : d < 5.4 ? SUB : WHITE,
+            vien ? 3 : 0,
+          ]);
         }
     },
   },
@@ -208,7 +217,7 @@ export const CHOANG_TP45 = {
     id: "cloak_o_mua",
     cho: "nu",
     dai: 0.04,
-    xoe: 5.6,
+    xoe: 5.9,
     co: "dung",
     khoet: () => 0,
     ve: tranh(
@@ -234,7 +243,7 @@ export const CHOANG_TP45 = {
       (_a, b, cao) => [MAIN, b < cao * 0.35 ? 3 : 2],
     ),
   },
-  // kim tự tháp màu phụ một bên khuất nắng, cửa sẫm, mặt trời vàng, nền cát vàng
+  // kim tự tháp màu phụ một bên khuất nắng màu nâu, cửa sẫm, mặt trời vàng, nền cát vàng
   92: {
     ten: "Kim tháp phi phong",
     id: "cloak_kim_tu_thap",
@@ -245,20 +254,20 @@ export const CHOANG_TP45 = {
     khoet: () => 0,
     ve: tranh(
       [
-        "...........gg...",
-        "..........gwwg..",
-        ".......s..gwwg..",
-        "......ssS..gg...",
-        "......ssS.......",
-        ".....sssSS......",
-        ".....ssssSS.....",
-        "....sssssSS.....",
-        "....ssssssSS....",
-        "...sssssssSSS...",
-        "...ssssssssSS...",
-        "..ssssskkssSSS..",
-        "..sssskkkksSSSS.",
-        ".ssssskkkkssSSS.",
+        "..........gg....",
+        ".........gggG...",
+        ".......s.gggG...",
+        "......ssb.gg....",
+        "......ssb.......",
+        ".....sssbb......",
+        ".....ssssbb.....",
+        "....sssssbb.....",
+        "....ssssssbb....",
+        "...sssssssbbb...",
+        "...ssssssssbb...",
+        "..ssssskkssbbb..",
+        "..sssskkkksbbbb.",
+        ".ssssskkkkssbbb.",
         "gggggggggggggggG",
       ],
       8,

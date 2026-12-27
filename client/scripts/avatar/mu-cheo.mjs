@@ -173,6 +173,11 @@ export const CHEO_MU = {
   137: { nho: (x, y, r, { sau }) => (sau ? -0.16 : 0.16) },
   // đầu đường ngang phía đi giữ nguyên, không thò khỏi quả bóng
   138: { nho: (x, y, r, { u, sau }) => ((sau ? -u : u) > 0.74 ? "giu" : sau ? -0.16 : 0.16) },
+  // cầu vồng thu bề ngang theo góc, hai chân vẫn đứng trên mây
+  139: { nho: (x, y, r, { u }) => (Math.abs(u) < 0.2 ? 0 : -0.16 * Math.sign(u)) },
+  140: { nho: (x, y, r, { sau }) => (sau ? -0.16 : 0.16) },
+  // vành lá răng cưa đứng yên, chỉ ngấn dời
+  141: { nho: (x, y, r, { v, sau }) => (r === RAMP.SUB || v < -1.7 ? "giu" : sau ? -0.16 : 0.16) },
 };
 
 /** Lớp ghi riêng từng bộ phận, để phần bị che vẫn còn nguyên khi dời. */
