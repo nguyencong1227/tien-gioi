@@ -23,8 +23,8 @@ export const codesOf = (slot: CosmeticSlot, gender?: Gender): number[] =>
     .sort((a, b) => a - b);
 export const MOCK_HAIR_CODES: readonly number[] = codesOf("hair");
 export const MOCK_FACE_CODES: readonly number[] = codesOf("face");
-/** Mã hài hợp lệ theo `COSMETICS`: `0` = mặc định (vẽ `boots-1`), `3` = Hài Xích Mãng (vẽ `boots-3`). */
-export const MOCK_BOOTS_CODES = [0, 3] as const;
+/** Mã hài hợp lệ theo `COSMETICS`: `0` = mặc định (vẽ `boots-1`) + mọi món ô `boots`. */
+export const MOCK_BOOTS_CODES: readonly number[] = [0, ...codesOf("boots")];
 /** Sáu pháp bào thật phủ đủ bậc 0..5 (`vai_tho`, `dao_bao`, `phap_y`, `kim_van`, `vu_y`, `tien_bao`). */
 export const MOCK_ROBE_IDS = [
   "",
@@ -70,6 +70,7 @@ const theoGioi = (g: Gender) => ({
   hat: [0, ...codesOf("hat", g)],
   accessory: [0, ...codesOf("accessory", g)],
   weaponSkin: [0, ...codesOf("weaponSkin", g)],
+  boots: [0, ...codesOf("boots", g)],
 });
 const MOCK_THEO_GIOI: Record<Gender, ReturnType<typeof theoGioi>> = {
   nam: theoGioi("nam"),
@@ -109,7 +110,7 @@ export function mockLookOf(i: number): {
   const faceLen = M.face.length;
   value.hair = M.hair[k % hairLen]!;
   value.face = M.face[(k + Math.floor(k / faceLen)) % faceLen]!;
-  value.boots = MOCK_BOOTS_CODES[k % MOCK_BOOTS_CODES.length]!;
+  value.boots = M.boots[k % M.boots.length]!;
   // Phủ trọn 6 bậc pháp bào (`outfit = 0`) + mọi y phục ngoại trang trong một vòng mỗi giới
   const outfitSlot = k % (MOCK_ROBE_IDS.length + M.outfit.length - 1);
   let robe = "";
