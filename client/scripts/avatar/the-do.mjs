@@ -11,6 +11,7 @@ import { SIZES } from "./rig.mjs";
 import { SHOP, SHOP_MAU } from "./shop.mjs";
 import { Surface } from "./surface.mjs";
 import { ghiThe } from "./the-dau.mjs";
+import { DAT_HAI, KIEU_HAI, khungHai, XEM_HAI } from "./the-hai.mjs";
 
 export const DO_NGAY = "2026-12-25";
 const NEN = 0x6f8f5a;
@@ -20,21 +21,12 @@ const so = (m) => String(m).padStart(2, "0");
 const CHO = { nam: "nam", nu: "nữ", chung: "nam và nữ" };
 
 /** Khung của một món: `kich` = các đoạn [giới, hướng, trạng thái, số khung]. Sau lưng dùng tóc ngắn (mã 12) cho khỏi che áo. */
-export const quay = (look, kich, cat) =>
+export const quay = (look, kich) =>
   kich.flatMap(([g, d, a, n]) =>
-    Array.from({ length: n }, (_, f) => {
-      const im = composeFrame(S, { ...LOOKS[g], ...(d === "up" ? { toc: 12 } : {}), ...look }, d, a, f); // prettier-ignore
-      return cat ? catKhung(im, cat) : im;
-    }),
+    Array.from({ length: n }, (_, f) =>
+      composeFrame(S, { ...LOOKS[g], ...(d === "up" ? { toc: 12 } : {}), ...look }, d, a, f),
+    ),
   );
-/** Phần chân cắt riêng để thấy hài: [x, y, rộng, cao] trong khung thân. */
-export const O_CHAN = [6, 28, 28, 24];
-function catKhung(im, [x0, y0, w, h]) {
-  const o = new Surface(w, h);
-  for (let y = 0; y < h; y++)
-    for (let x = 0; x < w; x++) if (im.alpha(x + x0, y + y0)) o.set(x, y, im.rgb(x + x0, y + y0));
-  return o;
-}
 export const mau = (c) => ({ main: rampOf(c[0]), sub: rampOf(c[1]) });
 
 export const KICH_AO = (cho) => {
@@ -74,12 +66,13 @@ const TA = {
 /** Mọi thẻ của lô. */
 export function theDo() {
   const o = [];
-  const them = (nhom, loai, m, d, khung, kieu) =>
+  const them = (nhom, loai, m, d, khung, kieu, rieng) =>
     o.push({
       ma: `${nhom}-${so(m)}`,
       doi_tuong: `${loai}: ${d.ten} (${CHO[d.cho ?? "chung"]})`,
       khung,
       chu_thich: `${TA[nhom][m]}. ${kieu}`,
+      ...rieng,
     });
   const moi = (a, b) => [...Object.entries(a), ...Object.entries(b)];
   const mauAo = { ...SHOP_MAU.outfit, ...OUTFITS_KD_MAU };
@@ -88,10 +81,7 @@ export function theDo() {
       "Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu"); // prettier-ignore
   const mauHai = { ...SHOP_MAU.boots, ...HAI_KD_MAU };
   for (const [m, d] of moi(SHOP.boots, HAI_KD))
-    them("HAI", "Hài", m, d,
-      quay({ outfit: "vai_tho", hai: m, haiMau: mauHai[m], kiem: null },
-        [["nam", "down", "walk", 6], ["nam", "right", "walk", 6], ["nu", "right", "run", 6]], O_CHAN),
-      "Cắt phần chân 28x24: đi xuống 6, đi phải 6, chạy phải 6 (nữ), mặc áo vải ngắn"); // prettier-ignore
+    them("HAI", "Hài", m, d, khungHai(m, mauHai[m], d.cho), KIEU_HAI, DAT_HAI);
   for (const [m, d] of Object.entries(SHOP.cloak))
     them("AC", "Áo choàng", m, d,
       quay({ choang: m, choangMau: SHOP_MAU.cloak[m], kiem: null, ...mau([0x4a5a80, 0x2a3350]) }, KICH_AO()),
@@ -122,7 +112,7 @@ export function writeDoAnh(dir) {
   fs.mkdirSync(dir, { recursive: true });
   const ghi = (ten, ...a) => fs.writeFileSync(path.join(dir, ten), to(...a));
   ghi("YP-y-phuc.png", loc("YP", "AC"), 2, [0, 6, 12, 18], 4, 4);
-  ghi("HAI-hai.png", loc("HAI"), 2, [0, 2, 7, 13], 3, 6);
+  ghi("HAI-hai.png", loc("HAI"), 2, XEM_HAI, 3, 6);
   ghi("VK-vu-khi.png", loc("VK"), 1, [0, 5, 7, 10, 15], 3, 4);
 }
 

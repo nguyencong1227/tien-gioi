@@ -5,15 +5,22 @@ import { Layer, PART, RAMP } from "./layers.mjs";
 import { tuThe } from "./dong-tac.mjs";
 import { SIZES } from "./rig.mjs";
 
-const { MAIN, SUB } = RAMP;
+const { GOLD, MAIN, SUB, WHITE } = RAMP;
 /** Ký hiệu khuôn -> [dải màu, sắc độ 0 sáng .. 3 mực]. */
 const MAU_KHUON = {
   A: [MAIN, 0],
   a: [MAIN, 1],
   b: [MAIN, 2],
   k: [MAIN, 3],
+  S: [SUB, 0],
   s: [SUB, 1],
   z: [SUB, 2],
+  x: [SUB, 3],
+  W: [WHITE, 0],
+  w: [WHITE, 1],
+  v: [WHITE, 2],
+  n: [WHITE, 3],
+  g: [GOLD, 1],
 };
 /** Khuôn một bàn chân (khung 40x52), hàng cuối là đế. Nhìn thẳng / chéo vẽ cho chân bên PHẢI màn hình, chân kia là gương (chéo thì không). */
 const KHUON = {
@@ -37,13 +44,19 @@ export const GAU_MAU = 4;
 /** Áo ngắn tới đâu thì mẫu cũng kéo vạt xuống che cổ chân. */
 export const VAT_MAU = 1.6;
 
+/** Cả hai cổ chân nhấc quá chừng này điểm (khung 40x52) thì là đang bay, không phải bước hay chạy. */
+const BAY = 5;
+const guongKhuon = (K) => K.map((h) => [...h].reverse().join(""));
 const nua = (J) => (J.G.bust > 0 ? "nu" : "nam");
 
-/** Chỗ đặt hai bàn chân: `[{ x, y, sau, part, khuon }]`, `x` = cột trái, `y` = hàng đế, chân ở SAU đứng trước trong mảng để chân trước đè lên. */
-export function choDat(S, J) {
-  const g = nua(J);
-  const K = KHUON[g][J.dir];
-  const w = K[0].length;
+/**
+ * Chỗ đặt hai bàn chân: `[{ x, y, sau, part, khuon }]`, `x` = cột trái, `y` = hàng đế, chân ở SAU đứng trước trong mảng để chân trước đè lên.
+ * `mau`: `hang` = khuôn, `rong` = bề rộng bàn chân, `le` = số cột thừa bên trái bàn chân (cánh, đuôi lửa); mặc định là khuôn của mẫu HM.
+ */
+export function choDat(S, J, mau = { hang: KHUON[nua(J)][J.dir] }) {
+  const K = mau.hang;
+  const w = mau.rong ?? K[0].length;
+  const le = mau.le ?? 0;
   const dat = S.ground - 1;
   const cx = Math.round(J.hipC.x);
   const chan = [
@@ -53,32 +66,55 @@ export function choDat(S, J) {
   const truoc = Math.max(...chan.map((c) => c.d));
   // chân trụ luôn chạm đất: độ nhấc tính so với chân thấp hơn
   const it = Math.min(...chan.map((c) => c.nhac));
+  // quỳ, ngồi, nằm sấp: hai chân gập dưới vạt áo, bàn chân theo đúng cổ chân từng bên
+  // (nhìn từ phía trước thì thân và vạt áo che hết)
+  if (J.pose.ngoi && (J.dir === "down" || J.dir === "down_right")) return [];
+  if (J.pose.ngoi)
+    return chan
+      .map((c) => {
+        const phai = c.G.ankle.x > J.hipC.x || (c.G.ankle.x === J.hipC.x && c.ben < 0);
+        const guong = (J.dir === "down" || J.dir === "up") && !phai;
+        const x = Math.round(c.G.ankle.x) - (w >> 1) - (guong ? K[0].length - w : le);
+        const y = Math.min(dat, Math.round(c.G.ankle.y + S.footH - 1));
+        return { ...c, x, y, sau: false, khuon: guong ? guongKhuon(K) : K };
+      })
+      .sort((a, b) => a.d - b.d);
+  // nhảy lên khỏi mặt đất: cả hai bàn chân lên theo người
+  const bay = it > (BAY * S.W) / 40 ? Math.round(it) : 0;
   const ra = chan.map((c) => {
     const lui = truoc - c.d;
     if (J.dir === "right") {
       // nhìn ngang: theo cổ chân; chân bên kia lệch tới trước hai điểm khi hai chân chập nhau
       const chap = Math.abs(J.legR.ankle.x - J.legL.ankle.x) < 3;
       const x = Math.floor(c.G.ankle.x) - 1 + (chap ? (c.ben > 0 ? -1 : 2) : 0);
-      return { ...c, x, y: dat - Math.min(2, Math.round(c.nhac - it)), sau: c.ben < 0, khuon: K };
+      return {
+        ...c,
+        x: x - le,
+        y: dat - Math.min(2, Math.round(c.nhac - it)),
+        sau: c.ben < 0,
+        khuon: K,
+      };
     }
     const phai = J.dir === "up" || J.dir === "up_right" ? c.ben > 0 : c.ben < 0;
     const cheo = J.dir.endsWith("_right");
     // hai bàn chân kề nhau quanh trục người, nhìn chéo thì chân xa nhích lên một điểm
-    const x = phai ? cx : cx - w + (cheo ? 1 : 0);
+    // khuôn gương: cột thừa ở mép ngoài thành bên trái
+    const thua = phai || cheo ? le : K[0].length - w;
+    const x = (phai ? cx : cx - w + (cheo ? 1 : 0)) - thua;
     const xa = cheo && (J.dir === "down_right" ? phai : !phai) ? 1 : 0;
     const y = dat - Math.min(1, Math.max(xa, Math.round((c.nhac - it) * 0.7), lui > 3 ? 1 : 0));
-    const khuon = phai || cheo ? K : K.map((h) => [...h].reverse().join(""));
+    const khuon = phai || cheo ? K : guongKhuon(K);
     return { ...c, x, y, sau: y < dat, khuon };
   });
   const ho = dat - Math.max(...ra.map((c) => c.y));
-  for (const c of ra) c.y += ho;
+  for (const c of ra) c.y += ho - bay;
   return ra.sort((a, b) => b.sau - a.sau || a.d - b.d);
 }
 
-/** Lớp hài của mẫu. */
-export function haiMauLayer(S, J) {
+/** Vẽ khuôn vào hai bàn chân: mỗi chân một bộ phận, chân ở sau tối hơn một bậc. */
+export function datKhuon(S, J, mau) {
   const L = new Layer(S.W, S.H);
-  for (const { x, y, sau, part, khuon, d } of choDat(S, J))
+  for (const { x, y, sau, part, khuon, d } of choDat(S, J, mau))
     khuon.forEach((h, j) =>
       [...h].forEach((c, i) => {
         const [X, Y] = [x + i, y - khuon.length + 1 + j];
@@ -90,6 +126,8 @@ export function haiMauLayer(S, J) {
     );
   return L;
 }
+/** Lớp hài của mẫu. */
+export const haiMauLayer = (S, J) => datKhuon(S, J);
 
 /** Thân trần của mẫu: bỏ bàn chân cũ (đặt theo cổ chân) để không lòi da cạnh hài. Nhân ra thật thì thân trần vẽ bàn chân ở đúng `choDat`. */
 export function giauBanChan(S, L) {
@@ -126,10 +164,10 @@ const BO = [
   ["vai_tho", "áo ngắn", XEM],
   ["dao_bao", "áo dài", XEM.filter((x) => x[1] !== "up")],
 ];
-/** Mọi khung của một thẻ: áo vải ngắn rồi áo dài. `cu` = hài và áo như trước (để so). */
-export const khungMau = (g, ve, cu = false) =>
+/** Mọi khung của một thẻ: áo vải ngắn rồi áo dài. */
+export const khungMau = (g, ve) =>
   BO.flatMap(([ao, , ds]) =>
-    ds.flatMap(([, d, a, n]) => Array.from({ length: n }, (_, f) => ve(S, g, ao, d, a, f, cu))),
+    ds.flatMap(([, d, a, n]) => Array.from({ length: n }, (_, f) => ve(S, g, ao, d, a, f))),
   );
 export const DONG_TAC_MAU = BO.flatMap(([, ao, ds]) =>
   ds.map(([ten, , , khung]) => ({
