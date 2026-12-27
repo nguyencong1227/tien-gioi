@@ -1,5 +1,5 @@
 // Gói hình nhân vật PHIÊN BẢN 2 trong game (#2985, mục 108): `client/public/assets/avatar-v2/40x52/`, đứng CẠNH gói phiên bản 1. Client chỉ dùng gói này cho ngoại hình có ĐỦ MỌI LỚP trong
-// `manifest.json`, nên bảng kê phải đúng với tệp thật. Ca "mỗi tờ đúng là hình mã vẽ sinh ra" vẽ lại cả gói nên ở ba tệp riêng `goi-avatar-v2-sinh-*.test.ts` (chạy song song).
+// `manifest.json`, nên bảng kê phải đúng với tệp thật. Ca "mỗi tờ đúng là hình mã vẽ sinh ra" vẽ lại cả gói nên ở các tệp riêng `goi-avatar-v2-sinh-*.test.ts` (chạy song song).
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
