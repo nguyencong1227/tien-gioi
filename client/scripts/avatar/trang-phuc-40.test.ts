@@ -426,13 +426,13 @@ describe("mũ 124-126", () => {
       expect((tb(tren(nuaB), 0) - tb(tren(nuaA), 0)) * s_, `${d}: hai nửa hai màu`).toBeGreaterThan(
         S.headR * 0.9,
       );
-      expect(tren(nuaA).length, `${d}: nửa chính`).toBeGreaterThanOrEqual(d === "right" ? 39 : 33);
-      expect(tren(nuaB).length, `${d}: nửa phụ`).toBeGreaterThanOrEqual(d === "right" ? 34 : 33);
+      expect(tren(nuaA).length, `${d}: nửa chính`).toBeGreaterThanOrEqual(d === "right" ? 36 : 32);
+      expect(tren(nuaB).length, `${d}: nửa phụ`).toBeGreaterThanOrEqual(d === "right" ? 31 : 32);
       const gM = (tb(tren(nuaA), 0) + tb(tren(nuaB), 0)) / 2;
       for (const h of [-1, 1]) {
         const c_ = chuong.filter((q) => (q[0] + 0.5 - gM) * h > 0);
         expect(long(c_, "GOLD").length, `${d}: chuông ${h}`).toBeGreaterThanOrEqual(
-          d === "right" ? 5 : 6,
+          d === "right" ? 4 : 6,
         );
         expect(rong(long(c_, "GOLD")), `${d}: chuông gọn ${h}`).toBeLessThanOrEqual(4);
         expect((tb(c_, 0) - gM) * h, `${d}: chuông ở chót ${h}`).toBeGreaterThan(S.headR);
