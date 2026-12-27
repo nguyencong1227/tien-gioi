@@ -246,7 +246,7 @@ import {
 } from "../systems/hidden-zone";
 import { audit, auditCoinThreshold } from "../audit";
 import { bossMovesOf } from "../systems/boss-config";
-import { lifeFlagFromEnv } from "../systems/tho-nguyen-msg";
+import { lifeFlagFromEnv, sendLifeNow } from "../systems/tho-nguyen-msg";
 import { ambushBotsOn, ambushMinPotions, ambushOn } from "../systems/ambush-config";
 import {
   ambushDropOffer,
@@ -1001,6 +1001,7 @@ export class WorldRoom extends Room<WorldState> {
     sendSkills(this.world, client.sessionId, true); // ÉP kèm `mastery` (`{}` nếu chưa có): client hiện thanh luyện 0 / N ngay, không đợi điểm đầu tiên (B, #1112)
     sendWallet(this.world, client.sessionId);
     sendWardrobe(this.world, client.sessionId); // kho ngoại trang + Thợ Tóc (mục 81), chỉ chủ
+    sendLifeNow(this.world, client.sessionId, p, this.world.ctrl.get(client.sessionId)!); // thọ nguyên: gửi tuổi/thọ/tóc HIỆN TẠI mỗi lần vào phòng (kể cả qua cổng / nối lại — client mới cần giá trị, A #3349)
     this.world.events.soul(client.sessionId, soulView(soul)); // HUD ghi "Kiếp N" ngay từ lúc vào (không chỉ sau khi mua)
     // Thành tựu (M9.5): ghi nhận MỘT lần cho cả nhóm (bản đồ đã tới, kiếp, cảnh giới cao nhất); chân linh cũ được cấp thành tựu đến hạn ngay lần vào đầu tiên
     if (WorldRoom.achievements)
