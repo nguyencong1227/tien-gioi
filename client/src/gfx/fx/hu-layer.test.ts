@@ -169,6 +169,45 @@ describe("HuLayer.play", () => {
     expect(d.sprites[0]!.last("scale")).toEqual([1, -1]);
   });
 
+  it("tờ `dung` (#3332): không xoay, đánh sang trái thì lật ngang, dư ảnh đặt y như hình chính", () => {
+    const info = { ...INFO, dung: true as const };
+    for (const angle of [0, 2.4, Math.PI, -Math.PI / 2, Math.PI / 2, -0.7]) {
+      const { layer, sprites } = dung({ info });
+      layer.play(cast({ angle, ghosts: 2 }));
+      const p = planHuCast({ info, shape: "cone", x: 300, y: 200, angle, range: 90, half: false })!;
+      expect(sprites).toHaveLength(3);
+      for (const s of sprites) {
+        expect(s.last("rot"), `${angle}`).toEqual([0]);
+        expect(s.last("pos"), `${angle}`).toEqual([p.x, p.y]);
+        expect(s.last("origin")).toEqual([0.5, 0.5]);
+        expect(s.last("scale"), `${angle}`).toEqual([
+          Math.cos(angle) < -0.1 ? -p.scale : p.scale,
+          p.scale,
+        ]);
+      }
+    }
+  });
+
+  it("tờ `dung` đánh thẳng lên / xuống: giữ bên của lần dùng trước CỦA NGƯỜI ĐÓ; đổi bản đồ thì quên", () => {
+    const { layer, sprites } = dung({ info: { ...INFO, dung: true } });
+    const lat = (by: string, angle: number, over = {}) => {
+      layer.play(cast({ by, angle, ...over }));
+      const s = sprites.filter((x) => x.visible).at(-1)!;
+      const x = s.last("scale")![0] as number;
+      layer.update(1000 + DUR);
+      return x < 0;
+    };
+    expect(lat("a", -Math.PI / 2)).toBe(false); // chưa biết: quay phải
+    expect(lat("a", Math.PI)).toBe(true);
+    expect(lat("b", -Math.PI / 2)).toBe(false); // người khác không bị lây
+    for (const d of [-0.04, 0, 0.04]) expect(lat("a", -Math.PI / 2 + d), `${d}`).toBe(true);
+    expect(lat("a", 0.3)).toBe(false);
+    expect(lat("a", Math.PI / 2)).toBe(false);
+    expect(lat("a", Math.PI)).toBe(true);
+    layer.clear();
+    expect(lat("a", Math.PI / 2)).toBe(false);
+  });
+
   it("`ground` nằm DƯỚI vùng báo trước đòn của quái; mọi hình khác sắp theo hàng y", () => {
     expect(HU_GROUND_DEPTH).toBeLessThan(WARN_DEPTH);
     const g = dung();

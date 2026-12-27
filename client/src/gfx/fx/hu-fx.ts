@@ -6,6 +6,7 @@
  * Quy ước của tờ (mã vẽ `client/scripts/hieu-ung/hu*.mjs`, `manifest.json` ghi `neo`):
  *  - 1 điểm ảnh = 1 px thế giới ở cỡ TẦM THẬT của chiêu; hình vẽ hướng PHẢI; `neo` = chỗ người dùng đứng TRONG khung (gốc góc trên-trái).
  *  - cone / line / fan / dash: neo ở người dùng, xoay theo hướng đánh. `ground`: neo ở TÂM vùng (cách người dùng `reach` theo hướng đánh). `self`: neo ở CHÂN người dùng, không xoay.
+ *  - Tờ có cờ `dung` (vật đứng: nến, chuông, núi..., #3332) thuộc nhóm có hướng thì KHÔNG xoay: đẩy tâm khung về phía đánh, đánh sang trái thì lật ngang. Đánh ngang ra y như tờ thường.
  *  - Tỉ lệ KHỚP BỀ RỘNG THỰC của tờ với tầm THẬT máy chủ tính: tỉ lệ = tầm thật / bề rộng tờ kể từ neo (kẹp `HU_SCALE_MIN..MAX`), nên hình không vượt tầm máy chủ gửi
  *    (đo trên 93 tờ: bề rộng / tầm danh nghĩa lệch từ 0,47 tới 1,32; cone vẽ thừa ~20 %). Nhờ kẹp, tờ ngắn hơn tầm quá 1,5 lần chỉ phủ tới đâu hay tới đó, không phóng quá.
  *    Bậc Thấp nạp nửa độ phân giải nên phóng thêm gấp đôi để cỡ trên màn không đổi.
@@ -49,6 +50,8 @@ export interface HuCastInput {
   reach?: number;
   /** Bậc Thấp: tờ nạp nửa độ phân giải */
   half: boolean;
+  /** Người này đang quay TRÁI không (`castFacesLeft`); chỉ dùng cho tờ `dung`, thiếu thì suy từ `angle` */
+  left?: boolean;
 }
 
 export interface HuPlacement {
@@ -60,6 +63,8 @@ export interface HuPlacement {
   originY: number;
   /** Góc xoay (rad): hình vẽ hướng PHẢI; `self` không xoay (0) */
   rotation: number;
+  /** Tờ `dung` đánh sang trái: lật ngang quanh gốc (tờ thường luôn `false`, đã soi gương qua góc xoay) */
+  flipX: boolean;
   /** Tỉ lệ hiển thị so với tờ ĐÃ NẠP (bậc Thấp đã nhân thêm 1 / `HU_LOW_LINEAR`) */
   scale: number;
   frames: number;
@@ -69,6 +74,14 @@ export interface HuPlacement {
 
 /** Cạnh của tờ nạp ở bậc Thấp so với nguyên (nửa độ phân giải = 1/2 mỗi chiều). */
 export const HU_LOW_LINEAR = 0.5;
+
+/** Đánh gần thẳng đứng (|cos| dưới ngưỡng, ~6 độ quanh trục dọc) thì không đổi bên: góc rung quanh trục dọc sẽ làm vật đứng lật qua lật lại. */
+export const HU_SIDE_DEADZONE = 0.1;
+/** Đánh theo `angle` thì quay TRÁI không; gần thẳng đứng thì giữ bên trước (`prev`). */
+export function castFacesLeft(angle: number, prev = false): boolean {
+  const c = Math.cos(angle);
+  return Math.abs(c) < HU_SIDE_DEADZONE || !Number.isFinite(c) ? prev : c < 0;
+}
 
 const fin = (...v: number[]): boolean => v.every((n) => Number.isFinite(n));
 
@@ -99,18 +112,39 @@ export function planHuCast(input: HuCastInput): HuPlacement | undefined {
   const originX = info.neo[0] / info.w;
   const originY = info.neo[1] / info.h;
   // nhìn LÊN thì gốc hình có hướng nâng thêm `headClear` để hình nằm trước mặt, trên đầu, không bị đầu / tóc che (mục 106.4); vùng đặt đất và quanh người không nâng
-  const nang =
-    shape === "cone" || shape === "line" || shape === "fan" || shape === "dash"
-      ? headClear(angle)
-      : 0;
+  const coHuong = shape === "cone" || shape === "line" || shape === "fan" || shape === "dash";
+  const nang = coHuong ? headClear(angle) : 0;
   const gy = shape === "self" ? y : y - HU_ANCHOR_LIFT - nang;
   const cx = shape === "ground" ? x + Math.cos(angle) * reach : x;
   const cy = shape === "ground" ? gy + Math.sin(angle) * reach : gy;
+  if (info.dung === true && coHuong) {
+    // vật đứng: đặt theo TÂM khung. Theo phương ngang tâm nằm đúng chỗ tờ thường (nửa khung trước neo), theo phương dọc đẩy nửa chiều cao để mép khung chạm người dùng;
+    // tổng quãng đẩy không quá nửa tầm thật (tờ cao HU-69, HU-87), trừ khi chính cách đặt ngang đã xa hơn (tầm ngắn bị kẹp `HU_SCALE_MIN`)
+    const cos = Math.cos(angle);
+    const ngang = (info.w / 2 - info.neo[0]) * ratio;
+    const day = Math.min(
+      ngang * Math.abs(cos) + (info.h / 2) * ratio * Math.abs(Math.sin(angle)),
+      Math.max(range / 2, ngang),
+    );
+    return {
+      x: cx + cos * day,
+      y: cy + Math.sin(angle) * day + (info.h / 2 - info.neo[1]) * ratio * Math.abs(cos),
+      originX: 0.5,
+      originY: 0.5,
+      rotation: 0,
+      flipX: input.left ?? castFacesLeft(angle),
+      scale,
+      frames: info.frames,
+      frameMs: HU_FRAME_MS,
+      durationMs: info.frames * HU_FRAME_MS,
+    };
+  }
   return {
     x: cx,
     y: cy,
     originX,
     originY,
+    flipX: false,
     rotation: shape === "self" || shape === "ground" ? 0 : angle,
     scale,
     frames: info.frames,

@@ -52,6 +52,7 @@ describe("canh nối mã: hình chiêu HU ở WorldScene.ts", () => {
       "reach: def.reach,",
       "range,",
       "mine,",
+      "by,",
       "now: this.time.now,",
     ])
       expect(call, k).toContain(k);
