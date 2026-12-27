@@ -222,6 +222,10 @@ export const U_HUNG_LINH: BoCuc = {
     [T.Stone, [61, 101, 5, 6]],
     [T.Dirt, [50, 96, 9, 3]],
     [T.Dirt, [67, 97, 3, 3]],
+    // thông che hai mép cổng dịch chuyển nam (như Triều Khư, #3366)
+    [T.Grass, [60, 107, 2, 3]],
+    [T.Grass, [64, 107, 1, 3]],
+    [T.Grass, [65, 108, 2, 2]],
   ],
   duong: [
     [63, 88, 3, 9],

@@ -1613,11 +1613,11 @@
         },
         {
           "path": "map-u_hung_linh/visual.json",
-          "bytes": 126063,
-          "sha256": "9244b353164c0f64b9a1bf2b70182eba41026c002502844a80a181d49fd4db2a"
+          "bytes": 126033,
+          "sha256": "779c716c2d9bf4fc1401aa8d6c50b607f5791eeb9d2ba546a9465439cf59e5b9"
         }
       ],
-      "bytes": 225489
+      "bytes": 225459
     },
     {
       "id": "map:uy_van",
