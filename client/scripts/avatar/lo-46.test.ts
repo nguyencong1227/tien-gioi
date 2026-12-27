@@ -741,10 +741,18 @@ describe("phụ kiện 183-186", () => {
         // 185: bướu và bờm màu phụ ở nửa trước cao hơn mông màu chính, sừng trắng, viền kín cả hai khung
         for (const br of [ve(S, "185", g, d), ...nhip("185")]) {
           const [moR, boR, suR] = [cua(br, "MAIN"), cua(br, "SUB"), cua(br, "WHITE")];
-          expect(moR.length, `${nhan}: mình bò rừng`).toBeGreaterThanOrEqual(26);
-          expect(boR.length, `${nhan}: bờm`).toBeGreaterThanOrEqual(43);
-          expect(cao(moR) - cao(boR), `${nhan}: bướu cao`).toBeGreaterThanOrEqual(1);
-          expect([suR.length, cum(suR)], `${nhan}: sừng`).toEqual([2, 1]);
+          expect(moR.length, `${nhan}: mình bò rừng`).toBeGreaterThanOrEqual(33);
+          expect(boR.length, `${nhan}: bờm`).toBeGreaterThanOrEqual(54);
+          expect(cao(moR) - cao(boR), `${nhan}: bướu cao`).toBeGreaterThanOrEqual(2);
+          const sung = suR.filter((q) => q[1] < cao(suR) + 3);
+          expect([sung.length, cum(sung), suR.length], `${nhan}: sừng vểnh, một mắt`).toEqual([
+            3, 1, 4,
+          ]);
+          expect(hang(sung, 0).length < hang(sung).length, `${nhan}: sừng dựng`).toBe(true);
+          expect(
+            Math.abs(tb(sung, 0) - tb(moR, 0)),
+            `${nhan}: sừng ở đầu xa`,
+          ).toBeGreaterThanOrEqual(10.3);
           for (const q of [...moR, ...boR])
             for (const h of [-1, 1])
               expect(
