@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { LEARNABLE_SKILLS } from "@tien-gioi/shared";
 import { describe, expect, it } from "vitest";
 import {
+  castFacesLeft,
   HU_ANCHOR_LIFT,
   HU_FRAME_MS,
   HU_IMMEDIATE_SHAPES,
@@ -241,5 +242,98 @@ describe("hu-fx: cổng phát (HuPlayLimiter)", () => {
     expect(l.active(0)).toBe(0);
     expect(go(l, { durationMs: -5 })).toBe(true);
     expect(l.active(0)).toBe(0); // kết thúc ngay
+  });
+});
+
+describe("tờ `dung` (vật đứng, #3332): không xoay theo hướng đánh", () => {
+  const TAM = 190;
+  const dung = info({ neo: [10, 40], dung: true });
+  const thuong = info({ neo: [10, 40] });
+  const plan = (i: HuSheetInfo, angle: number, over: Partial<HuCastInput> = {}) =>
+    planHuCast(base({ info: i, angle, range: TAM, ...over }))!;
+  /** Chỗ trên thế giới của điểm (u, v) trong khung, theo đúng cách `HuLayer.play` đặt sprite (tờ thường đánh sang trái thì soi gương dọc). */
+  const cho = (
+    p: NonNullable<ReturnType<typeof planHuCast>>,
+    i: HuSheetInfo,
+    u: number,
+    v: number,
+  ) => {
+    const sx = p.flipX ? -p.scale : p.scale;
+    const sy = Math.cos(p.rotation) < 0 ? -p.scale : p.scale;
+    const a = (u - p.originX * i.w) * sx;
+    const b = (v - p.originY * i.h) * sy;
+    const [c, s] = [Math.cos(p.rotation), Math.sin(p.rotation)];
+    return [p.x + a * c - b * s, p.y + a * s + b * c] as const;
+  };
+
+  it("đánh ngang (trái, phải) ra ĐÚNG hình cũ ở mọi góc khung", () => {
+    for (const angle of [0, Math.PI, -Math.PI])
+      for (const [u, v] of [
+        [0, 0],
+        [200, 0],
+        [0, 100],
+        [200, 100],
+        [10, 40],
+      ] as const) {
+        const m = cho(plan(dung, angle), dung, u, v);
+        const c = cho(plan(thuong, angle), thuong, u, v);
+        expect(m[0], `${angle} ${u},${v}`).toBeCloseTo(c[0], 6);
+        expect(m[1], `${angle} ${u},${v}`).toBeCloseTo(c[1], 6);
+      }
+  });
+
+  it("tám hướng: góc xoay luôn 0, tâm khung nằm về phía đánh, đánh sang trái thì lật", () => {
+    for (let k = 0; k < 8; k++) {
+      const angle = (k * Math.PI) / 4;
+      const p = plan(dung, angle);
+      const goc = plan(thuong, angle);
+      expect(p.rotation, `hướng ${k}`).toBe(0);
+      expect(p.flipX, `hướng ${k}`).toBe(k >= 3 && k <= 5);
+      const [dx, dy] = [p.x - goc.x, p.y - goc.y];
+      expect(dx * Math.cos(angle) + dy * Math.sin(angle), `hướng ${k}`).toBeGreaterThan(0);
+    }
+    // thẳng lên: mép dưới khung chạm neo; thẳng xuống: mép trên khung chạm neo
+    const len = plan(dung, -Math.PI / 2);
+    const goc = plan(thuong, -Math.PI / 2);
+    expect(cho(len, dung, 100, 100)[1]).toBeCloseTo(goc.y);
+    expect(cho(plan(dung, Math.PI / 2), dung, 100, 0)[1]).toBeCloseTo(plan(thuong, Math.PI / 2).y);
+  });
+
+  it("tờ cao (HU-69: 164x236): tâm không bị đẩy quá nửa tầm thật ở mọi hướng", () => {
+    const cao = info({ w: 164, h: 236, neo: [6, 118], dung: true });
+    let cham = 0;
+    for (let k = 0; k < 64; k++) {
+      const angle = (k * Math.PI) / 32;
+      const p = plan(cao, angle, { range: 158 });
+      const goc = plan({ ...cao, dung: undefined }, angle, { range: 158 });
+      const xa = Math.hypot(p.x - goc.x, p.y - goc.y);
+      expect(xa, `góc ${k}`).toBeLessThanOrEqual(79 + 1e-6);
+      if (xa > 78.9) cham++;
+    }
+    expect(cham).toBeGreaterThan(0); // trần có tác dụng thật
+  });
+
+  it("bậc Thấp chỉ đổi tỉ lệ; cờ khác `true` hoặc hình không có hướng thì giữ cách cũ", () => {
+    const [a, b] = [plan(dung, 1), plan(dung, 1, { half: true })];
+    expect(b).toEqual({ ...a, scale: a.scale / HU_LOW_LINEAR });
+    for (const la of [undefined, false, 1, "true"])
+      expect(plan({ ...thuong, dung: la as never }, 1)).toEqual(plan(thuong, 1));
+    expect(plan(thuong, Math.PI).flipX).toBe(false);
+    for (const shape of ["self", "ground"])
+      expect(plan(dung, 2, { shape, reach: 90 })).toEqual(plan(thuong, 2, { shape, reach: 90 }));
+  });
+
+  it("đánh gần thẳng đứng giữ bên đang quay, không lật qua lại; `left` truyền vào được dùng", () => {
+    for (const d of [-0.05, 0, 0.05])
+      for (const truc of [-Math.PI / 2, Math.PI / 2]) {
+        expect(castFacesLeft(truc + d, true)).toBe(true);
+        expect(castFacesLeft(truc + d, false)).toBe(false);
+      }
+    expect(castFacesLeft(0, true)).toBe(false);
+    expect(castFacesLeft(Math.PI, false)).toBe(true);
+    expect(castFacesLeft((3 * Math.PI) / 4, false)).toBe(true);
+    expect(castFacesLeft(Number.NaN, true)).toBe(true);
+    expect(plan(dung, -Math.PI / 2, { left: true }).flipX).toBe(true);
+    expect(plan(dung, -Math.PI / 2, { left: false }).flipX).toBe(false);
   });
 });

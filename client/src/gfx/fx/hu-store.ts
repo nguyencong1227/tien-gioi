@@ -54,6 +54,8 @@ export interface HuSheetInfo {
   element: string;
   /** Chỗ người dùng đứng trong khung (px, gốc góc trên-trái khung, trong 0..w x 0..h); hình vẽ hướng PHẢI, 1 px = 1 px thế giới. */
   neo: [number, number];
+  /** Tờ vẽ VẬT ĐỨNG (nến, chuông, núi..., #3332): không xoay theo hướng đánh, đánh sang trái thì lật ngang (`planHuCast`). */
+  dung?: true;
   pha?: HuPha;
   /** Có thì bậc nguyên độ phân giải nạp tờ ĐÃ CẮT (ít VRAM, hình y như cũ); bậc Thấp vẫn nạp nửa cỡ cả khung. */
   cat?: HuCat;
@@ -152,6 +154,7 @@ export function parseHuManifest(raw: unknown, maxFrames = 16): HuManifest | unde
       shape: e.shape,
       element: e.element,
       neo: [neo[0], neo[1]],
+      ...(e.dung === true ? { dung: true as const } : {}),
       ...(pha ? { pha } : {}),
       ...(cat ? { cat } : {}),
     };

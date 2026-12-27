@@ -43,7 +43,7 @@ export const ctTextureKey = (id: string, n: number): string => `ct-${id}-${n}`;
 
 /** Lời xin nạp đang chờ manifest về: theo (trùm, chiêu) hoặc cả trùm. */
 type Waiting =
-  | { kind: "ability"; boss: string; chieu: string; prio: number }
+  | { kind: "ability"; boss: string; chieu: string; prio: number; huong?: "len" | "xuong" }
   | { kind: "boss"; boss: string; prio: number };
 
 export class CtTextures {
@@ -84,15 +84,21 @@ export class CtTextures {
     if (CT_ID_RE.test(id)) this.store.pin(id, ms);
   }
 
-  /** Xin nạp tờ của chiêu `chieu` của trùm `boss` (lúc `bossCast` tới: ưu tiên cao). Bậc Thấp (trần 0) và chiêu chưa có hình thì bỏ qua; manifest chưa về thì nhớ lời xin. */
-  requestAbility(boss: string, chieu: string, prio: number = HU_PRIO_OWN): void {
+  /** Xin nạp tờ của chiêu `chieu` của trùm `boss` (lúc `bossCast` tới: ưu tiên cao). Bậc Thấp (trần 0) và chiêu chưa có hình thì bỏ qua; manifest chưa về thì nhớ lời xin. `huong`: chiêu có tờ phụ lên / xuống thì xin tờ đó thay tờ gốc. */
+  requestAbility(
+    boss: string,
+    chieu: string,
+    prio: number = HU_PRIO_OWN,
+    huong?: "len" | "xuong",
+  ): void {
     if (CT_STORE_CAP_BY_TIER[this.o.tier()] <= 0) return;
     if (!this.manifest) {
-      this.waiting.push({ kind: "ability", boss, chieu, prio });
+      this.waiting.push({ kind: "ability", boss, chieu, prio, huong });
       this.loadManifest();
       return;
     }
-    const id = this.idOf(boss, chieu);
+    const goc = this.idOf(boss, chieu);
+    const id = (goc && huong && this.info(goc)?.doc?.[huong]) || goc;
     if (id) this.store.request(id, prio);
   }
 
@@ -145,7 +151,7 @@ export class CtTextures {
         const w = this.waiting;
         this.waiting = [];
         for (const x of w) {
-          if (x.kind === "ability") this.requestAbility(x.boss, x.chieu, x.prio);
+          if (x.kind === "ability") this.requestAbility(x.boss, x.chieu, x.prio, x.huong);
           else this.prefetchBoss(x.boss, x.prio);
         }
       })

@@ -1360,6 +1360,7 @@ export const HU_HOA_2 = {
     h: 164,
     so_khung: 8,
     neo: [6, 82],
+    dung: true,
     ve: chucAnhDaoHong,
     chu_thich:
       "Chúc Ảnh Dao Hồng (Hỏa, cone): VẼ RIÊNG: cặp nến đỏ đắp rồng phượng vàng, lụa kết nơ giăng như hỷ đường; lửa lay lắt rồi tắt, hai làn khói quấn nhau",
@@ -1378,6 +1379,7 @@ export const HU_HOA_2 = {
     h: 132,
     so_khung: 8,
     neo: [6, 66],
+    dung: true,
     ve: quyHoaPheHon,
     chu_thich:
       "Quỷ Hỏa Phệ Hồn (Hỏa, cone): VẼ RIÊNG: bãi tha ma bia nghiêng, năm đốm ma trơi xanh mặt quỷ lượn tới ngoạm hồn, để lại vệt băng lạnh trên đường bay",
@@ -1396,6 +1398,7 @@ export const HU_HOA_2 = {
     h: 144,
     so_khung: 8,
     neo: [6, 72],
+    dung: true,
     ve: phatHoaHangMa,
     u: {
       ten: "bản cho game: bỏ người mẫu",

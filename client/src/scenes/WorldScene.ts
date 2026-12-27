@@ -7094,6 +7094,7 @@ export class WorldScene extends Phaser.Scene {
       angle,
       range,
       mine,
+      by,
       now: this.time.now,
       ghosts: spec.duAnh,
     });

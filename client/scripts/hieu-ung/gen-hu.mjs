@@ -17,7 +17,7 @@ function khungSurface(f) {
   return s;
 }
 
-function dai({ w, h, so_khung, khung }) {
+export function dai({ w, h, so_khung, khung }) {
   const s = new Surface(w * so_khung, h);
   for (let k = 0; k < so_khung; k++) {
     const f = khung(k);

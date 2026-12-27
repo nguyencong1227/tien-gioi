@@ -1,7 +1,7 @@
 // Hiệu ứng CHIÊU TRÙM lô 17 (#2894, mục 100.4): sáu chiêu của Bạch Sát Hổ Vương (nanh thép, lông trắng chót đen, tre rừng, trăng máu). Không vẽ thân trùm, không vẽ chữ.
 // Cố ý khác Hổ Hoàng Tàn Hồn (CT-85..88: vằn hổ, mắt hổ): ở đây là hàm nanh, chong chóng vết cào, rừng tre rạp, bờm lông dựng.
 import { Man, bam, cong, doi, net } from "./but.mjs";
-import { DO, bui, manh, the, xenLan, xenNon, xenTron } from "./ct-but.mjs";
+import { DO, bui, khungHuong, manh, the, xenLan, xenNon, xenTron } from "./ct-but.mjs";
 
 const { PI, abs, atan2, cos, floor, hypot, max, min, sin } = Math;
 const TAU = PI * 2;
@@ -80,9 +80,11 @@ function chongChong(k) {
 }
 
 /** CT-120 Hổ Khiếu Sơn Lâm: RỪNG TRE mọc ba hàng trong nón, tiếng gầm quét qua thì từng hàng rạp ra xa, lá tre bay như mưa ngang. */
-function rungTre(k) {
-  const m = new Man(166, 284);
-  const [nx, ny] = [3, 142];
+function rungTre(k, huong = "phai") {
+  const K = khungHuong(huong, 166, 284, [3, 142]); // đánh lên / xuống: nón theo hướng đòn, tre vẫn mọc thẳng
+  const m = new Man(K.w, K.h);
+  const [nx, ny] = K.neo;
+  const len = huong === "len";
   const mo = [0.9, 1, 1, 0.75, 0.28][k];
   const song = [36, 84, 132, 158, 158][k]; // mép sóng gầm
   m.to((x, y) => {
@@ -96,16 +98,16 @@ function rungTre(k) {
   for (const [r, n] of [
     [52, 4],
     [92, 6],
-    [132, 8],
+    [len ? 122 : 132, 8], // đánh lên: hàng ngoài lùi vào để ngọn tre không lấn khỏi nón
   ])
     // prettier-ignore
-    for (let i = 0; i < n; i++) C.push([...doi(nx, ny, ((i + 0.5) / n - 0.5) * 104 * DO, r), r]);
+    for (let i = 0; i < n; i++) C.push([...doi(nx, ny, K.g + ((i + 0.5) / n - 0.5) * 104 * DO, r), r]);
   C.sort((a, b) => a[1] - b[1]);
   for (const [x, y, r] of C) {
     const rap = min(1, max(0, (song - r + 14) / 40)); // 0 đứng thẳng .. 1 rạp hẳn
     const g = atan2(y - ny, x - nx);
     const dai = 34;
-    const ngon = [x + cos(g) * dai * 0.8 * rap, y + sin(g) * dai * 0.8 * rap - dai * (1 - rap * 0.78)]; // prettier-ignore
+    const ngon = [x + cos(g) * dai * 0.8 * rap, y + sin(g) * dai * (len ? 0.4 : 0.8) * rap - dai * (1 - rap * 0.78)]; // prettier-ignore
     const gua = [x + cos(g) * dai * 0.2 * rap, y - dai * 0.55 * (1 - rap * 0.5)];
     const D = cong([x, y], gua, ngon, undefined, 24);
     net(m, D, (t) => 2.9 - t * 1.2, [[0, T.vien, 235]], mo);
@@ -120,12 +122,12 @@ function rungTre(k) {
   }
   if (k >= 1)
     for (let i = 0; i < 16; i++) {
-      const g = (((i * 0.618) % 1) - 0.5) * 108 * DO;
+      const g = K.g + (((i * 0.618) % 1) - 0.5) * 108 * DO;
       const r = 30 + ((bam(i, 3) * 110 + k * 26) % 118);
       const [x, y] = doi(nx, ny, g, r);
       net(m, [doi(x, y, g + PI, 4), doi(x, y, g + 0.3, 4)], (t) => 1.6 * sin(PI * t) + 0.2, [[0.3, T.trang, 255], [0, T.vua, 245]], mo); // prettier-ignore
     }
-  return xenNon(m, [nx, ny], 158.5, PI / 3);
+  return xenNon(m, [nx, ny], 158.5, PI / 3, K.g);
 }
 
 /** CT-121 Hổ uy trấn sơn: BỜM LÔNG trắng chót đen dựng sau lưng và hai bên như cổ áo lông, hở phía trước, sóng dựng chạy ngang. */
@@ -279,7 +281,7 @@ const TEN = "Bạch Sát Hổ Vương";
 export const CT_BACH_HO = {
   "CT-118": the(HV, "phac_sat", 210, 92, 8, [164, 46], hamNanh, `${TEN}: Mãnh Hổ Phác Sát (charge)`, "bộ hàm khổng lồ hai bên đường lao, hai hàng nanh thép há ra rồi ngoạm lại trước mũi trùm", { bam: true }), // prettier-ignore
   "CT-119": the(HV, "liet_sat", 242, 242, 5, [121, 121], chongChong, `${TEN}: Bạch Hổ Liệt Sát (ring)`, "chong chóng bảy vết cào ba rạch xoay một nhịp, trắng thép rồi đỏ và rỉ máu (vẽ nửa cỡ)", { ti_le: 2 }), // prettier-ignore
-  "CT-120": the(HV, "ho_khieu", 166, 284, 5, [3, 142], rungTre, `${TEN}: Hổ Khiếu Sơn Lâm (cone)`, "rừng tre ba hàng trong nón, sóng gầm quét tới đâu tre rạp tới đó, lá bay ngang"), // prettier-ignore
+  "CT-120": the(HV, "ho_khieu", 166, 284, 5, [3, 142], rungTre, `${TEN}: Hổ Khiếu Sơn Lâm (cone)`, "rừng tre ba hàng trong nón, sóng gầm quét tới đâu tre rạp tới đó, lá bay ngang", { doc: true }), // prettier-ignore
   "CT-121": the(HV, "ho_uy", 118, 116, 8, [59, 72], bomLong, `${TEN}: Hổ uy trấn sơn (buff)`, "bờm lông trắng chót đen dựng sau lưng và hai bên như cổ áo lông, sóng dựng chạy ngang", { bam: true, pha: { lap: [2, 5] } }), // prettier-ignore
   "CT-122": the(HV, "yeu_huyet_tai_sinh", 116, 118, 8, [58, 58], trangMau, `${TEN}: Yêu huyết tái sinh (heal)`, "vầng trăng khuyết, máu rỉ vào làm đầy lòng trăng, mặt máu sóng sánh, đầy thì loé đỏ", { pha: { lap: [2, 5] } }), // prettier-ignore
   "CT-123": the(HV, "goi_bay_ho", 120, 74, 8, [60, 50], bayHo, `${TEN}: Gọi bầy Bạch Ngạch (summon)`, "bụi cỏ lau rung, hai đuôi vằn ve vẩy, rồi hai bạch hổ rẽ cỏ bước ra hai phía"), // prettier-ignore

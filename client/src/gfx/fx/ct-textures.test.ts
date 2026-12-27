@@ -78,6 +78,24 @@ function dung(over: { tier?: CtTier; manifest?: unknown; manifestFail?: boolean 
 describe("ct-textures", () => {
   beforeEach(() => resetCtLoadSeqForTest());
 
+  it("đòn lên / xuống (#3337): nạp tờ phụ của hướng đó THAY tờ gốc, kể cả khi xin lúc manifest chưa về; chiêu không có tờ phụ thì nạp tờ gốc", async () => {
+    const { boss: _b, chieu: _c, ...e } = ent("b1", "a", { goc: "ct_01", w: 80, h: 100 });
+    const t = dung({
+      manifest: { ...MANIFEST, sheets: { ...MANIFEST.sheets, ct_01_len: e } },
+    });
+    t.ct.requestAbility("b1", "a", HU_PRIO_OWN, "len"); // manifest chưa về
+    await t.tick();
+    t.ct.requestAbility("b1", "b", HU_PRIO_OWN, "len"); // không có tờ phụ nào
+    await t.tick();
+    expect(t.added.map((a) => a.url).sort()).toEqual([
+      "/assets/fx-ct/ct_01_len.png",
+      "/assets/fx-ct/ct_02.png",
+    ]);
+    t.ct.requestAbility("b1", "a", HU_PRIO_OWN, "xuong"); // có lên, không có xuống
+    await t.tick();
+    expect(t.added.at(-1)!.url).toBe("/assets/fx-ct/ct_01.png");
+  });
+
   it("manifest nạp LƯỜI: dựng chưa gọi mạng; xin chiêu lần đầu mới tải manifest MỘT lần rồi nạp tờ đã xin, nguyên độ phân giải, đúng cỡ khung", async () => {
     const t = dung();
     expect(t.fetched).toEqual([]);

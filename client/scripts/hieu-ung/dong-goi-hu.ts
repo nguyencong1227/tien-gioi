@@ -43,6 +43,8 @@ export interface HuNguon {
   /** Neo người dùng trong khung (mã vẽ `hieu-ung/hu*.mjs` khai); thiếu thì `lapKeHoach` báo lỗi. */
   neo?: [number, number];
   pha?: HuPha;
+  /** Hình là một VẬT ĐỨNG có trên có dưới (nến, chuông, núi...): client không xoay theo hướng đánh mà dời hình về phía đó (#3332). Chỉ cho hình có hướng (`HINH_CO_HUONG`). */
+  dung?: true;
 }
 export interface HuTo {
   skillId: string;
@@ -58,11 +60,16 @@ export interface HuTo {
   /** Chỗ người dùng đứng trong khung (px, gốc góc trên-trái khung); hình hướng PHẢI. */
   neo: [number, number];
   pha?: HuPha;
+  /** Vật đứng, xem `HuNguon.dung`. */
+  dung?: true;
 }
 export interface HuKeHoach {
   sheets: HuTo[];
   loi: string[];
 }
+
+/** Hình chiêu mà client xoay theo hướng đánh: chỉ ở đây cờ `dung` mới có nghĩa. */
+const HINH_CO_HUONG: ReadonlySet<string> = new Set(["cone", "line", "fan", "dash"]);
 
 /** Tách "Tên (Hệ, hình): mô tả" -> tên, hệ, hình; không đúng dạng thì `null`. */
 export function tachChuThich(ct: string): { name: string; element: string; shape: string } | null {
@@ -125,6 +132,10 @@ export function lapKeHoach(
     }
     if (!(n.neo[0] >= 0 && n.neo[0] <= n.w && n.neo[1] >= 0 && n.neo[1] <= n.h))
       loi.push(`${n.ma}: neo (${n.neo.join(", ")}) nằm ngoài khung ${n.w}x${n.h}`);
+    if (n.dung && !HINH_CO_HUONG.has(sk.shape))
+      loi.push(
+        `${n.ma}: cờ \`dung\` không dùng cho hình "${sk.shape}" (client không xoay hình này)`,
+      );
     sheets.push({
       skillId: sk.id,
       ma: n.ma,
@@ -136,6 +147,7 @@ export function lapKeHoach(
       element: sk.element,
       neo: n.neo,
       ...(n.pha ? { pha: n.pha } : {}),
+      ...(n.dung ? { dung: true as const } : {}),
     });
   }
   sheets.sort((a, b) => (a.skillId < b.skillId ? -1 : 1));
@@ -170,6 +182,7 @@ export function manifestHu(sheets: readonly HuTo[], nguonDir: string = NGUON) {
             element: s.element,
             neo: s.neo,
             ...(s.pha ? { pha: s.pha } : {}),
+            ...(s.dung ? { dung: true } : {}),
             ...(cat ? { cat } : {}),
           },
         ];
@@ -224,7 +237,14 @@ export function docNguon(dir: string = NGUON): HuNguon[] {
     if (!t) throw new Error(`${ma}: thiếu phương án ${pa} ở trang duyệt`);
     if (t.so_khung !== goc.so_khung)
       throw new Error(`${ma}: phương án ${pa} khác số khung bản T (pha dùng chung với T)`);
-    type Ve = { w: number; h: number; so_khung: number; neo?: [number, number]; pha?: HuPha };
+    type Ve = {
+      w: number;
+      h: number;
+      so_khung: number;
+      neo?: [number, number];
+      pha?: HuPha;
+      dung?: true;
+    };
     const veT = (HU_TAT_CA as unknown as Record<string, Ve & { u?: Partial<Ve> }>)[ma];
     const code: Ve | undefined = pa === "U" && veT ? { ...veT, ...veT.u } : veT;
     // cỡ + số khung của mã vẽ PHẢI khớp tờ đã duyệt (lệch = tờ đã duyệt không còn là sản phẩm của mã này)
@@ -241,6 +261,7 @@ export function docNguon(dir: string = NGUON): HuNguon[] {
       chuThich: goc.chu_thich,
       ...(code?.neo ? { neo: code.neo } : {}),
       ...(code?.pha ? { pha: code.pha } : {}),
+      ...(code?.dung ? { dung: true as const } : {}),
     });
   }
   return out;
