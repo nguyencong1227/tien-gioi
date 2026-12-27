@@ -304,7 +304,7 @@ export const UY_VAN: BoCuc = {
     ["den_long", 60.4, 91.8],
     ["den_long", 67.6, 91.8, true],
     ["day_den", 51.5, 89],
-    ["da_mai", 58.2, 94.4],
+    ["da_mai", 57.4, 94.4],
     ["ban_so", 78.4, 102.9],
     ["lo_ren", 51, 94.2],
     ["co_phuon", 69.6, 88.6, true],
@@ -326,7 +326,7 @@ export const UY_VAN: BoCuc = {
   npc: {
     do_uy_uy_van: [60.4, 106.6],
     dam_ba: [53, 102],
-    co_tan: [58.6, 95.4],
+    co_tan: [57.8, 95.4],
     dao_co_do_tin: [54.5, 85],
     phong_chu: [76, 102],
     tho_ren_uy_van: [48, 95],
@@ -861,7 +861,7 @@ export const THIEN_MON_HA: BoCuc = {
     phong_chu_tam_thien: [54.5, 92.6],
     ninh_tam_sinh: [60, 95],
     lao_do_ben_cuoi: [70, 93],
-    tho_ren_ben_cuoi: [54.8, 101],
+    tho_ren_ben_cuoi: [55.2, 101],
     nguoi_dem_nam: [69.3, 99.6],
   },
 };
