@@ -8,7 +8,7 @@ import { SIZES } from "../avatar/rig.mjs";
 import { Surface } from "../avatar/surface.mjs";
 import { leuDa, nhaSan, nhaTuyet, nhaVan, raoCoc, thuyenQuan } from "./nha-vung.mjs";
 import { leuQuy, nhaAi, nhaKiem, tuongKiem } from "./nha-vung-2.mjs";
-import { congAi, leuLinh, soaiPhu } from "./nha-ai.mjs";
+import { congAi, leuLinh, soaiPhu, vongLauAi } from "./nha-ai.mjs";
 import { nhaBang, nhaCao, nhaGau, nhaHo, nhaRan, nhaVuon } from "./nha-vung-3.mjs";
 
 const HANG = [
@@ -37,6 +37,7 @@ const HANG = [
     ],
   ],
   [0xb8b8a0, [soaiPhu(), congAi()]],
+  [0xb8b8a0, [vongLauAi(), vongLauAi({ chuong: false, hat: 2 }), nhaAi({ rong: 5 })]],
   [
     0x4a4a60,
     [

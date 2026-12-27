@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { leuDa, nhaSan, nhaTuyet, nhaVan, O, raoCoc, thuyenQuan } from "./nha-vung.mjs";
 import { leuQuy, nhaAi, nhaKiem, tuongKiem } from "./nha-vung-2.mjs";
-import { congAi, leuLinh, soaiPhu } from "./nha-ai.mjs";
+import { congAi, leuLinh, soaiPhu, vongLauAi } from "./nha-ai.mjs";
 import { nhaBang, nhaCao, nhaGau, nhaHo, nhaRan, nhaVuon } from "./nha-vung-3.mjs";
 
 interface Hinh {
@@ -22,6 +22,8 @@ const NHA: [string, Ve, readonly number[]][] = [
   ["vọng lâu đá", (rong) => nhaAi({ rong, tang: 2 }), [3, 4]],
   ["lều lính cửa vén", (rong) => leuLinh({ rong }), [3, 4]],
   ["lều lính cửa khép", (rong) => leuLinh({ rong, mo: false, mau: "xam", hat: 2 }), [3, 4]],
+  ["vọng lâu lửa hiệu", (rong) => vongLauAi({ rong }), [3, 4]],
+  ["vọng lâu trống trận", (rong) => vongLauAi({ rong, chuong: false }), [3, 4]],
   ["soái phủ", (rong) => soaiPhu({ rong }), [6, 7]],
   ["lều quỷ thị", (rong) => leuQuy({ rong }), [3, 4, 5]],
   ["nhà cáo", (rong) => nhaCao({ rong }), [4, 5, 6]],
@@ -77,6 +79,17 @@ describe("nhà theo vùng (mục 114)", () => {
       expect(ho).toEqual([]);
     },
   );
+
+  it("vọng lâu lửa hiệu cao hơn hẳn mọi nhà khác trong ải (trừ cổng)", () => {
+    const cao = (t: Hinh) => {
+      let y = 0;
+      while (mep(t, y)[0] >= t.w) y++;
+      return t.h - y;
+    };
+    const lau = cao(vongLauAi() as Hinh);
+    for (const t of [nhaAi({ rong: 6 }), nhaAi({ rong: 4, tang: 2 }), soaiPhu(), leuLinh()])
+      expect(lau).toBeGreaterThan(cao(t as Hinh) + 12);
+  });
 
   it.each([3, 5])(
     "cổng ải lòng %i ô: chân đúng 1 ô mỗi bên, lòng trống cho người đi qua",

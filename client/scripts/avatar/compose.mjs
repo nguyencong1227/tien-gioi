@@ -7,7 +7,7 @@ import { CHOANG, choangLayer } from "./ao-choang.mjs";
 import { OUTFITS_KD } from "./do-khoi-dau.mjs";
 import { MA_HAI_GON } from "./hai-gon.mjs";
 import { haiLayer } from "./hai.mjs";
-import { giauBanChan } from "./hai-mau.mjs";
+import { chanTheoHai, giauBanChan } from "./hai-mau.mjs";
 import { kiemTile } from "./kiem.mjs";
 import { matTile } from "./mat.mjs";
 import { MU, muTile } from "./mu.mjs";
@@ -307,8 +307,8 @@ export function frameLayers(S, look, dir, anim, f, P) {
   const parts = {
     body: {
       layer:
-        look.hai === "mau" || MA_HAI_GON.includes(String(look.hai))
-          ? giauBanChan(S, bodyLayer(S, J))
+        P?.phu !== undefined || MA_HAI_GON.includes(String(look.hai))
+          ? giauBanChan(S, bodyLayer(S, chanTheoHai(S, J)), J)
           : bodyLayer(S, J),
       x: 0,
       y: 0,
