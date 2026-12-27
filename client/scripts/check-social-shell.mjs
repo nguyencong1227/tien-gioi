@@ -162,11 +162,14 @@ async function main() {
       await send("Page.navigate", {
         url: `http://127.0.0.1:${HTTP_PORT}/?dungeon=mock&debug=1${query}`,
       });
+      // Chờ `window.__scene` (đặt trong WorldScene.create() SAU `ui.init()`): `window.__ui` được gán ở main.ts TRƯỚC khi scene tạo,
+      // nên chỉ chờ `__ui` thì trả về sớm — nút HUD Xã hội (un-hide trong `ui.init`) chưa kịp hiện → ca "HUD HIỆN" đỏ oan khi runner tải nặng.
+      // `__scene` luôn có vì openPage luôn navigate `?debug=1`.
       const ready = Boolean(
         await waitUntilTrue(async () =>
           Boolean(
             await evalJs(
-              `Boolean(!window.__isOldPage && window.__ui && !document.getElementById("ui")?.hidden)`,
+              `Boolean(!window.__isOldPage && window.__ui && window.__scene && !document.getElementById("ui")?.hidden)`,
             ),
           ),
         ),
