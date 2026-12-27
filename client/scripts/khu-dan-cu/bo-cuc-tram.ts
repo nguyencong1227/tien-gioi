@@ -49,13 +49,13 @@ const cong = (ten: string, x: number, y: number, rong: number): Cong => ({
     [x + rong + 1, y, 1, 1],
   ],
 });
-/** Nhà, chân ở mép trên hàng `yChan`, chặn 3 ô sâu. */
-const nha = (ten: string, x: number, yChan: number, rong: number, hat = 1, v = "nha_vung"): Cong => ({
+/** Nhà, chân ở mép trên hàng `yChan`, chặn `sau` ô sâu (2 ô khi lưng nhà sát đường). */
+const nha = (ten: string, x: number, yChan: number, rong: number, hat = 1, v = "nha_vung", sau = 3): Cong => ({
   ten,
   v,
-  o: [x, yChan - 3, rong, 3],
+  o: [x, yChan - sau, rong, sau],
   p: { rong, hat },
-  chan: [[x, yChan - 3, rong, 3]],
+  chan: [[x, yChan - sau, rong, sau]],
 }); // prettier-ignore
 
 const VUNG_CAO: Hop[] = [
@@ -103,13 +103,13 @@ export const HO_LAM_HAI: BoCuc = {
     nha("Điện Cửu Vĩ", 69, 94, 7, 1, "nha_chinh"),
     nha("Quán trà", 51, 93, 5, 2),
     nha("Nhà cáo", 56, 93, 4, 5),
-    nha("Nhà cáo", 54, 102, 5, 8),
+    nha("Nhà cáo", 54, 101, 5, 8),
   ],
   do: [
     ["den_long", 67.6, 95.6],
-    ["den_long", 77.4, 95.6, true],
+    ["den_long", 78, 95.2, true],
     ["quan_tra", 52.4, 99.8],
-    ["gia_mat_na", 74.4, 96.8],
+    ["gia_mat_na", 75.5, 96.9],
     ["co_phuon", 60.4, 91.4],
     ["den_long", 69.4, 101.4],
   ],
@@ -151,6 +151,7 @@ export const MA_XA_HOANG: BoCuc = {
     [T.Stone, [59, 93, 11, 8]],
     [T.Stone, [61, 100, 5, 7]],
     [T.Dirt, [50, 94, 10, 3]],
+    [T.Dirt, [54, 93, 4, 1]], // chân bậc thang tháp rắn
     [T.Dirt, [66, 100, 14, 3]],
   ],
   duong: [
@@ -235,13 +236,13 @@ export const U_HUNG_LINH: BoCuc = {
     { ten: "Cầu gỗ", v: "cau", o: [70, 97, 6, 3], p: { n: 6, sau: 3, go: true }, dat: true },
     nha("Sảnh gấu", 53, 95, 7, 1, "nha_chinh"),
     nha("Nhà gấu", 66, 94, 4, 3),
-    nha("Nhà gấu", 51, 102, 5, 6),
-    nha("Nhà gấu", 56, 102, 4, 2),
+    nha("Nhà gấu", 51, 101, 5, 6, "nha_vung", 2),
+    nha("Nhà gấu", 56, 101, 4, 2, "nha_vung", 2),
   ],
   do: [
     ["coc_the", 61.2, 92.4],
     ["ban_so", 61.7, 95.2],
-    ["hoa_dan", 69, 96.4],
+    ["hoa_dan", 69.3, 96.9],
     ["hoa_dan", 51.8, 95.6],
     ["co_phuon", 67.4, 102.6],
   ],
@@ -250,7 +251,7 @@ export const U_HUNG_LINH: BoCuc = {
     ["*", 60, 90],
   ],
   npc: {
-    the_an_tram_truong: [57, 96.4],
+    the_an_tram_truong: [57, 95.6],
     the_an_giu_so: [61.6, 96.6],
   },
 };
@@ -297,8 +298,8 @@ export const LIET_HO_HOANG: BoCuc = {
     { ten: "Võ đài", v: "san_dai", o: [52, 91, 8, 5], p: { n: 8, m: 5, vung: "lang_hoang" }, dat: true }, // prettier-ignore
     nha("Nhà hổ", 69, 93, 5, 4),
     nha("Nhà hổ", 74, 93, 5, 7),
-    nha("Nhà hổ", 51, 102, 5, 2),
-    nha("Nhà hổ", 57, 102, 5, 9),
+    nha("Nhà hổ", 51, 101, 5, 2, "nha_vung", 2),
+    nha("Nhà hổ", 57, 101, 5, 9, "nha_vung", 2),
   ],
   do: [
     ["moc_nhan", 50.9, 95.4],
@@ -372,8 +373,8 @@ export const LINH_VIEN_SON: BoCuc = {
     { ten: "Cầu gỗ", v: "cau", o: [71, 93, 3, 3], p: { n: 3, sau: 3, go: true }, dat: true },
     nha("Nhà hồ lô", 53, 94, 6, 1, "nha_chinh"),
     nha("Nhà cây", 75, 92, 4, 4),
-    nha("Nhà cây", 53, 102, 4, 2),
-    nha("Nhà cây", 74, 102, 4, 7),
+    nha("Nhà cây", 53, 101, 4, 2),
+    nha("Nhà cây", 74, 101, 4, 7),
   ],
   do: [
     ["ban_chep", 61.8, 94.6],
