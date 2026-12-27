@@ -1656,7 +1656,10 @@ describe("mười món shop (L3, #2001)", () => {
         expect(long.length, "cổ lông").toBeGreaterThan(5);
         // lông nằm ngay dưới nét viền của miệng ống
         expect(dinh(long)).toBeLessThanOrEqual(dinh(hai("6", "down")) + 1);
-        expect(mau(hai("4", "down"), M.trang).length, "da nhẹ lộ tất").toBeGreaterThan(0);
+        const coGap = mau(hai("4", "down"), M.phu).filter(
+          ([, y]) => y <= dinh(hai("4", "down")) + 2,
+        );
+        expect(coGap.length, "da nhẹ cổ gập sáng").toBeGreaterThanOrEqual(6);
         expect(mau(hai("5", "down"), M.trang), "phi vân kín cổ").toEqual([]);
         // vân mây ở cổ chân: nhìn từ sau (không thấy mũi bọc) vẫn có màu phụ dưới viền cổ
         const van = mau(hai("5", "up"), M.phu).filter(([, y]) => y > dinh(hai("5", "up")) + 1);

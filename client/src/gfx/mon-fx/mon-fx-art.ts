@@ -169,6 +169,9 @@ export const partBytes = (p: MonFxPart): number => p.w * p.h * p.count * 4;
 
 /** Hình vẽ hướng sang phải; hướng sang trái thì lật dọc để mặt sáng vẫn ở trên. */
 export const facesLeft = (angle: number): boolean => Math.cos(angle) < 0;
+/** Tỉ lệ dọc của tờ vẽ hướng PHẢI khi xoay theo `rotation`: âm (soi gương qua neo) khi đánh sang trái, không thì đầu thú nằm ngửa. */
+export const uprightScale = (rotation: number, scale: number): number =>
+  facesLeft(rotation) ? -scale : scale;
 
 /** Khung bay của đạn sau `elapsed` ms. */
 export const flyFrame = (elapsed: number): number =>

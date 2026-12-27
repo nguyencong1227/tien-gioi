@@ -5,6 +5,7 @@ import { OUTFITS_TB } from "./ao-trang-bi.mjs";
 import { OUTFITS_TB2 } from "./ao-trang-bi-2.mjs";
 import { CHOANG, choangLayer } from "./ao-choang.mjs";
 import { OUTFITS_KD } from "./do-khoi-dau.mjs";
+import { MA_HAI_GON } from "./hai-gon.mjs";
 import { haiLayer } from "./hai.mjs";
 import { giauBanChan } from "./hai-mau.mjs";
 import { kiemTile } from "./kiem.mjs";
@@ -53,6 +54,7 @@ import { PHU_KIEN_41 } from "./lo-41.mjs";
 import { PHU_KIEN_42 } from "./lo-42.mjs";
 import { PHU_KIEN_43 } from "./lo-43.mjs";
 import { PHU_KIEN_44 } from "./lo-44.mjs";
+import { PHU_KIEN_45 } from "./lo-45.mjs";
 import { PHU_KIEN_9 } from "./lo-9.mjs";
 import { skeleton } from "./rig.mjs";
 import { CHOANG_SHOP, OUTFITS_SHOP } from "./shop.mjs";
@@ -304,7 +306,10 @@ export function frameLayers(S, look, dir, anim, f, P) {
   // `ao` (tuỳ chọn): bảng áo đưa thẳng thay cho mã `outfit` (mẫu hài kéo dài vạt)
   const parts = {
     body: {
-      layer: look.hai === "mau" ? giauBanChan(S, bodyLayer(S, J)) : bodyLayer(S, J),
+      layer:
+        look.hai === "mau" || MA_HAI_GON.includes(String(look.hai))
+          ? giauBanChan(S, bodyLayer(S, J))
+          : bodyLayer(S, J),
       x: 0,
       y: 0,
     },
@@ -517,7 +522,8 @@ export function frameLayers(S, look, dir, anim, f, P) {
     PHU_KIEN_41[look.phuKien] ??
     PHU_KIEN_42[look.phuKien] ??
     PHU_KIEN_43[look.phuKien] ??
-    PHU_KIEN_44[look.phuKien]
+    PHU_KIEN_44[look.phuKien] ??
+    PHU_KIEN_45[look.phuKien]
   )
     parts.accessory = { layer: phuKienLayer2(S, J, look.phuKien), x: 0, y: 0 };
   // không mặc áo choàng / không đeo phụ kiện / không đội mũ thì không có lớp đó (client: thiếu tờ thì bỏ qua)

@@ -33,14 +33,14 @@ const ent = (over: Record<string, unknown> = {}) => ({
 const man = (sheets: Record<string, unknown>) => ({ version: 1, sheets });
 
 describe("ct-store: manifest THẬT của gói fx-ct", () => {
-  it("đọc đủ 47 tờ, mỗi cặp (trùm, chiêu) một tờ, id đúng `ct_xx`, byBoss khớp byKey", () => {
+  it("đọc đủ 52 tờ, mỗi cặp (trùm, chiêu) một tờ, id đúng `ct_xx`, byBoss khớp byKey", () => {
     const m = parseCtManifest(real())!;
     expect(m).toBeDefined();
     const raw = Object.keys(real().sheets);
-    expect(raw).toHaveLength(47);
+    expect(raw).toHaveLength(52);
     expect(Object.keys(m.sheets)).toEqual(raw); // không mục nào bị bỏ
-    expect(m.byKey.size).toBe(47);
-    expect([...m.byBoss.values()].reduce((n, a) => n + a.length, 0)).toBe(47);
+    expect(m.byKey.size).toBe(52);
+    expect([...m.byBoss.values()].reduce((n, a) => n + a.length, 0)).toBe(52);
     for (const id of Object.keys(m.sheets)) expect(CT_ID_RE.test(id), id).toBe(true);
     for (const [k, id] of m.byKey) expect(k).toBe(ctKey(m.sheets[id]!.boss, m.sheets[id]!.chieu));
   });

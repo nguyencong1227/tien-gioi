@@ -1,7 +1,7 @@
 /**
  * Ba khoảnh khắc của trùm (#2900; người dùng duyệt 25/12, mục 106): XUẤT HIỆN, CHUYỂN PHA, GỤC. Phần THUẦN: trùm nào dùng tờ nào, khung nào, lúc nào.
  * Tờ ở `assets/boss-moment/` là bản sao byte-giống `docs/art/tu-lam/<mã>/T.png` (`npm run cong -w client`); bảng khớp `scripts/hieu-ung/khoanh-khac-ho.mjs` (test canh).
- * KT-01, 02, 03, 06 (họ Xà, họ Giao gục) chờ vẽ lại đầu rồng / đầu rắn (mục 106 điểm 5): các lúc đó giữ hiệu ứng cũ.
+ * KT-01, 02, 03, 06 (rồng / rắn vẽ lại) là bản `U.png`, duyệt 27/12 (mục 115.4).
  */
 
 export type Moment = "appear" | "phase" | "fall";
@@ -13,19 +13,25 @@ export const MOMENT_FRAME = { w: 152, h: 156, ax: 76, ay: 122, count: 8, ms: 95 
 export const MOMENT_LIVE = { low: 0, mid: 1, high: 2, ultra: 2 } as const;
 
 interface Family {
-  sheets: Readonly<Record<Moment, string | null>>;
+  sheets: Readonly<Record<Moment, string>>;
   /** kind -> hệ số phóng quanh neo */
   bosses: Readonly<Record<string, number>>;
 }
 const family = (
-  appear: string | null,
-  phase: string | null,
-  fall: string | null,
+  appear: string,
+  phase: string,
+  fall: string,
   bosses: Readonly<Record<string, number>>,
 ): Family => ({ sheets: { appear, phase, fall }, bosses });
 
 export const FAMILIES: readonly Family[] = [
-  family("kt-04", "kt-05", null, {
+  family("kt-01", "kt-02", "kt-03", {
+    mang: 1,
+    thanh_xa: 1,
+    huyen_lan_xa_quan: 1,
+    bach_mieu_xa_vuong: 1,
+  }),
+  family("kt-04", "kt-05", "kt-06", {
     hac_giao: 1,
     tram_uyen_lao_giao: 1,
     long_huyet_giao_vuong: 1,
@@ -51,9 +57,8 @@ export const FAMILIES: readonly Family[] = [
 /** Tờ vẽ SAU lưng trùm; còn lại vẽ phía trước. */
 export const BACK_SHEETS: ReadonlySet<string> = new Set(["kt-14", "kt-26", "kt-35"]);
 
-/** Khung của tờ xuất hiện mà trùm bắt đầu hiện: lúc hiệu ứng che dày nhất, ngay sau đó màn mở ra. */
-export const REVEAL_FRAME = 4;
-export const REVEAL_MS = REVEAL_FRAME * MOMENT_FRAME.ms;
+/** Khung của tờ xuất hiện mà trùm bắt đầu hiện: lúc hiệu ứng che dày nhất, ngay sau đó màn mở ra (đôi mãng rời miệng hang sớm hơn các tờ khác). */
+export const revealFrame = (sheet: string): number => (sheet === "kt-01" ? 3 : 4);
 
 export interface MomentArt {
   sheet: string;
@@ -65,7 +70,7 @@ export function momentArt(kind: string | undefined, moment: Moment): MomentArt |
   for (const f of FAMILIES) {
     if (kind === undefined || !Object.hasOwn(f.bosses, kind)) continue;
     const sheet = f.sheets[moment];
-    return sheet ? { sheet, zoom: f.bosses[kind]!, back: BACK_SHEETS.has(sheet) } : null;
+    return { sheet, zoom: f.bosses[kind]!, back: BACK_SHEETS.has(sheet) };
   }
   return null;
 }

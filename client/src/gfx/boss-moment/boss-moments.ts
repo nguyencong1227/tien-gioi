@@ -10,7 +10,7 @@ import {
   MOMENT_FRAME,
   MOMENT_LIVE,
   momentFrame,
-  REVEAL_MS,
+  revealFrame,
   type Moment,
 } from "./moment-art";
 
@@ -20,6 +20,8 @@ const MOMENTS: readonly Moment[] = ["appear", "phase", "fall"];
 export interface MomentBody {
   x: number;
   y: number;
+  /** Trùm đứng sau cây được nâng độ sâu nên khác `y` */
+  depth: number;
   setAlpha(a: number): unknown;
 }
 
@@ -33,6 +35,8 @@ interface Item {
   start: number;
   back: boolean;
   hiding: boolean;
+  /** Trùm hiện lại sau chừng này (ms) */
+  revealMs: number;
 }
 
 export class BossMoments {
@@ -88,7 +92,8 @@ export class BossMoments {
       .setScale(art.zoom);
     const hiding = moment === "appear";
     if (hiding) body.setAlpha(0);
-    const it: Item = { key, file, tex, frame: -1, img, body, start: now, back: art.back, hiding };
+    const revealMs = revealFrame(art.sheet) * MOMENT_FRAME.ms;
+    const it: Item = { key, file, tex, frame: -1, img, body, start: now, back: art.back, hiding, revealMs }; // prettier-ignore
     this.live.push(it);
     this.draw(it, 0);
     this.place(it);
@@ -99,7 +104,7 @@ export class BossMoments {
     for (let i = this.live.length - 1; i >= 0; i--) {
       const it = this.live[i]!;
       const since = now - it.start;
-      if (it.hiding && since >= REVEAL_MS) this.reveal(it);
+      if (it.hiding && since >= it.revealMs) this.reveal(it);
       const f = momentFrame(since);
       if (f === null) this.end(i);
       else {
@@ -129,7 +134,7 @@ export class BossMoments {
   }
 
   private place(it: Item): void {
-    it.img.setPosition(it.body.x, it.body.y).setDepth(it.body.y + (it.back ? -1 : 1));
+    it.img.setPosition(it.body.x, it.body.y).setDepth(it.body.depth + (it.back ? -1 : 1));
   }
 
   private reveal(it: Item): void {

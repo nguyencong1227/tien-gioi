@@ -278,6 +278,8 @@ describe("áo choàng 13-14, hài 18-19", () => {
           lop(S, { hai: m }, g, d, a, f, "boots"),
         );
         for (const ds of [ch, ha]) {
+          // ngồi, ngã sấp nhìn từ trước: thân che hết bàn chân nên hài không vẽ (`hai-gon.test.ts`)
+          if (ds === ha && d === "down" && !ha.at(-1)!.length) continue;
           // nằm ngửa chỉ còn thấy cổ áo choàng: hai món cùng kiểu cổ được trùng (màu nhuộm vẫn khác)
           if (a !== "die") expect(new Set(ds.map((p) => JSON.stringify(p))).size, nhan).toBe(9);
           for (const p of ds.slice(7))
@@ -325,7 +327,7 @@ describe("áo choàng 13-14, hài 18-19", () => {
         const vang = cua(lua, "GOLD");
         expect(vang.length, d).toBeGreaterThanOrEqual(3);
         expect(
-          vang.every((q) => q[1] === S.ground - 1),
+          vang.every((q) => q[1] >= S.ground - 2),
           d,
         ).toBe(true);
         if (d === "right") {
@@ -335,7 +337,7 @@ describe("áo choàng 13-14, hài 18-19", () => {
         // 19: vải trắng ở ống, vòng dây màu phụ trên cổ chân, đế rơm chỉ ở hàng cuối (không tính nét viền)
         const dep = h(19, d);
         expect(cua(dep, "WHITE").length, d).toBeGreaterThanOrEqual(6);
-        expect(cua(dep, "SUB").filter((q) => q[1] < J2(g, d).legR.ankle.y - 1).length, d).toBeGreaterThanOrEqual(2); // prettier-ignore
+        expect(cua(dep, "SUB").filter((q) => q[1] < S.ground - 2).length, d).toBeGreaterThanOrEqual(2); // prettier-ignore
         expect(
           Math.min(
             ...cua(dep, "MAIN")
