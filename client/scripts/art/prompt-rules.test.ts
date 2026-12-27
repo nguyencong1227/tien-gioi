@@ -398,7 +398,7 @@ describe("lô 3 (chân dung NPC, FLUX.3 Klein) khớp trò chơi, luật prompt,
   });
 });
 
-describe("hai lô FLUX chờ sinh (#3222): thẻ bản đồ và thẻ trùm còn thiếu", () => {
+describe("hai lô FLUX (#3222): 11 thẻ bản đồ và 25 thẻ trùm", () => {
   type Item = { id: string; mapId?: string; bossId?: string; prompt: string; seeds: number[] };
   const maps = MAP_CARD_FLUX_BATCH.items as Item[];
   const bosses = BOSS_CARD_FLUX_BATCH.items as Item[];
@@ -439,6 +439,24 @@ describe("hai lô FLUX chờ sinh (#3222): thẻ bản đồ và thẻ trùm cò
     );
     expect(new Set(ids).size).toBe(ids.length);
     for (const it of maps) expect(it.prompt, it.id).toContain("No people");
+  });
+
+  it("ảnh đã vào game: lời nhắc, hạt giống ở tệp nguồn khớp lô; đúng cỡ, trong trần mỗi ảnh", () => {
+    for (const [lo, list] of [
+      [MAP_CARD_FLUX_BATCH, maps],
+      [BOSS_CARD_FLUX_BATCH, bosses],
+    ] as const)
+      for (const it of list) {
+        const j = JSON.parse(
+          fs.readFileSync(path.join(REPO, `docs/art/nguon/${it.id}.json`), "utf8"),
+        );
+        expect(validateAiSource(j), it.id).toEqual([]);
+        expect(j.prompt, it.id).toBe(it.prompt);
+        expect(it.seeds, it.id).toContain(j.seed);
+        expect(j.postProcess[0].params.size, it.id).toEqual([lo.final.w, lo.final.h]);
+        const kb = fs.statSync(path.join(REPO, j.asset)).size / 1024;
+        expect(kb, it.id).toBeLessThanOrEqual(lo.final.maxKb);
+      }
   });
 
   it("vừa trần gói `art` mà không nâng; mã gói bản đồ khớp `mapCardTarget` và tên thư mục", () => {

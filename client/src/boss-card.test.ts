@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { MONSTER_BY_ID } from "@tien-gioi/shared";
+import { BOSS_CARD_FLUX_BATCH } from "../scripts/art/lo-flux.mjs";
 import { BOSS_CARD_BATCH } from "../scripts/art/prompt-rules.mjs";
 import { BOSS_CARD_DIR, BOSS_CARDS, bossCardTarget, setBossCardOverride } from "./boss-card";
 
@@ -42,11 +43,16 @@ describe("bossCardTarget", () => {
   });
 });
 
-describe("BOSS_CARDS: mỗi thẻ đã khai là thẻ CÓ THẬT của trùm CÓ THẬT, đúng tên trong lô 2", () => {
-  it("thư mục khớp lô 2; mỗi mục: trùm có boss: true, tên tệp = id của lô 2, tệp + JSON nguồn + manifest có thật", () => {
+describe("BOSS_CARDS: mỗi thẻ đã khai là thẻ CÓ THẬT của trùm CÓ THẬT, đúng tên trong hai lô", () => {
+  it("thư mục khớp lô 2; mỗi mục: trùm có boss: true, tên tệp = id của lô 2 / lô 4, tệp + JSON nguồn + manifest có thật", () => {
     expect(BOSS_CARD_DIR).toBe(path.basename(BOSS_CARD_BATCH.dir));
     const byBoss = new Map(
-      (BOSS_CARD_BATCH.items as Array<{ id: string; bossId: string }>).map((i) => [i.bossId, i.id]),
+      (
+        [...BOSS_CARD_BATCH.items, ...BOSS_CARD_FLUX_BATCH.items] as Array<{
+          id: string;
+          bossId: string;
+        }>
+      ).map((i) => [i.bossId, i.id]),
     );
     const manifestPath = path.join(root, "client/public/packs/manifest.json");
     const manifest = fs.existsSync(manifestPath)

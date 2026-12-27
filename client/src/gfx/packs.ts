@@ -86,7 +86,7 @@ export const HD_STABLE_MS = 60_000;
 const KINDS: ReadonlySet<string> = new Set(["core", "map", "icons", "audio", "art", "atlas", "hd"]);
 const ID_RE = /^[a-z0-9_:.-]{1,64}$/i;
 const SHA_RE = /^[0-9a-f]{64}$/i;
-const MAX_PACKS = 64;
+const MAX_PACKS = 128;
 const MAX_FILES = 512;
 
 /** Bản đồ mà `mapId` LẤY HÌNH: đấu trường chặn đường dùng hình của vùng gốc (`MapDef.arenaFor`, #1136), vùng ẩn mượn theo `hiddenMapArt` (#2663), bản đồ khác (kể cả id lạ) là chính nó. */
