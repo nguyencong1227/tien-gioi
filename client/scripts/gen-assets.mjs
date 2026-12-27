@@ -15172,7 +15172,7 @@ function buildCursors() {
 }
 
 /**
- * Dải huy hiệu trạng thái (UI-09, người dùng tick T 25/12): MỘT tệp `status/huy-hieu.png`, 16 khung 20x20 xếp ngang theo `HUY_HIEU_THU_TU` ở `giao-dien/ui.mjs`
+ * Dải huy hiệu trạng thái (UI-09 tick 25/12, UI-10 tick 27/12): MỘT tệp `status/huy-hieu.png`, 32 khung 20x20 xếp ngang theo `HUY_HIEU_THU_TU` ở `giao-dien/ui.mjs`
  * (`BADGE_FRAME_ORDER` ở `status-badges.ts`; test `huy-hieu-vao-game.test.ts` canh). CSS cắt bằng `background-position` (`.st-badge.co-hinh::before`), hình thuần trang trí.
  */
 function buildStatusStrip() {
