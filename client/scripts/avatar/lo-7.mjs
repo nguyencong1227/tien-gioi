@@ -1,5 +1,6 @@
 // Lô ngoại hình bảy (QUYET_DINH_M3 mục 100.4 + 102.4, #2830): kiểu tóc 45-48, mặt 43-46, phụ kiện 27-30, ngoại hình vũ khí 32-35. CHỜ DUYỆT, CHƯA vào gói game.
 // Cùng dạng bảng và bút vẽ với `lo-6.mjs`; món nào người dùng tick thì mới nối vào gói.
+import { dangNam } from "./ben-mon.mjs";
 import { hai } from "./dau-moi.mjs";
 import { lerp, RAMP } from "./layers.mjs";
 import { cham, khoen } from "./lo-3.mjs";
@@ -321,7 +322,7 @@ export const PHU_KIEN_7 = {
       const h = sau ? SAU : ngang ? NGANG : TRUOC;
       const w = h[1].length;
       const s = sau ? 1 : -1;
-      const nam = Math.abs(J.headAnchor.x - hong.x) > 8 * k;
+      const nam = dangNam(J, hong, k);
       const x = ngang || nam ? hong.x - 14.5 * k - w / 2 : hong.x + s * 15 * k - w / 2;
       // cúi cổ nhấp một điểm theo nhịp: đầu + cổ hạ, thân và chân đứng yên
       const cui = phat > 0.5 ? 1 : 0;

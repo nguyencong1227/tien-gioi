@@ -5,7 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { COSMETICS } from "../../../shared/src/cosmetics";
-import { composeFrame, LOOKS } from "./compose.mjs";
+import { composeFrame, frameLayers, LOOKS } from "./compose.mjs";
 import { MA_MAT_MOI, MA_TOC_MOI } from "./dau-moi.mjs";
 import { MA_MAT_MOI_2, MA_TOC_MOI_2 } from "./dau-moi-2.mjs";
 import { DRAWN_DIRS, GENDERS, SHEET_ANIMS, writeLo27 } from "./gen-avatar.mjs";
@@ -195,6 +195,12 @@ describe("kiểu tóc 125-128", () => {
     }
   });
 
+  it.each(CO)("%s: TOC-126: xoay người thì chùm sáng không nhảy bên ở góc chéo", (_i, S) => {
+    const ben = (p: Diem[]) => Math.sign(tb(cua(p, "GOLD"), 0) - tb(cua(p, "WHITE"), 0));
+    for (const d of ["down", "down_right", "right"]) expect(ben(truoc(S, 126, d)), d).toBe(1);
+    for (const p of [sau(S, 126), dau(S, tocLay(S, "up_right", 0, 126))]) expect(ben(p)).toBe(-1);
+  });
+
   it.each(CO)("%s: không kiểu nào che mắt của mặt nào", (_i, S) => {
     for (const d of ["down", "right"])
       for (const t of MA_TOC_LO_27) {
@@ -222,11 +228,16 @@ describe("kiểu tóc 125-128", () => {
       expect(tb(banh, 1)).toBeGreaterThan(day(sua) - 1);
       expect(rongT(banh), "vỏ rộng hơn kem").toBeGreaterThan(rongT(sua));
       expect(new Set(banh.map((q) => q[2])).size, "vân quế").toBeGreaterThanOrEqual(3);
-      // 126: thân khoang trắng xen màu dây, hai chùm sáng vàng loe ra hai bên ngang khoang đèn
+      // 126: thân khoang trắng xen màu dây, MỘT chùm sáng vàng loe ra một bên ngang khoang đèn (hai bên thì nhìn như cái nơ)
       const hd = lay(126);
       const [chum, vach, trang] = [cua(hd, "GOLD"), cua(hd, "SUB"), cua(hd, "WHITE")];
       const xh = tb(trang, 0);
-      for (const h of [-1, 1]) {
+      const hs = tb(chum, 0) > xh ? 1 : -1;
+      expect(
+        chum.filter((q) => (q[0] + 0.5 - xh) * hs < 0),
+        "bên kia tối",
+      ).toEqual([]);
+      for (const h of [hs]) {
         const ben = chum.filter((q) => (q[0] + 0.5 - xh) * h > 0);
         const cot = (x: number) => ben.filter((q) => q[0] === x).length;
         const X = ben.map((q) => q[0]);
@@ -298,10 +309,14 @@ describe("khuôn mặt 123-126", () => {
     const min = (p: Diem[], i: 0 | 1) => Math.min(...p.map((q) => q[i]));
     const thuong = mat(S, 1);
     const moiY = min(cua(thuong, "LIP"), 1);
-    // 123: khẩu trang hồng phủ kín nửa mặt dưới, miệng mèo sẫm hai bên trục, không lên tới mắt
+    // 123: khẩu trang trắng phủ kín nửa mặt dưới, mũi hồng nhỏ, miệng mèo xám hai bên trục (không nét sẫm: nhìn ra răng), không lên tới mắt
     const kt = mat(S, 123);
-    const [vai, meo] = [cua(kt, "LIP"), cua(kt, "GRIP")];
-    expect(vai.length, "khẩu trang").toBeGreaterThanOrEqual(12);
+    const vai = cua(kt, "WHITE").filter((q) => q[1] >= moiY - 1);
+    const meo = vai.filter((q) => q[2] === dai("WHITE")[2]);
+    expect(cua(kt, "LIP").length, "mũi hồng").toBeLessThanOrEqual(2);
+    expect(cua(kt, "LIP").length, "mũi hồng").toBeGreaterThanOrEqual(1);
+    expect(cua(kt, "GRIP"), "không nét sẫm").toEqual([]);
+    expect(vai.length, "khẩu trang").toBeGreaterThanOrEqual(S.W < 48 ? 15 : 24);
     expect(min(vai, 1), "dưới mắt").toBeGreaterThan(max(cua(thuong, "EYE"), 1));
     for (const h of [-1, 1]) expect(meo.filter((q) => (q[0] + 0.5) * h > 1).length, `miệng mèo ${h}`).toBeGreaterThanOrEqual(2); // prettier-ignore
     expect(
@@ -332,7 +347,10 @@ describe("khuôn mặt 123-126", () => {
     const pd = mat(S, 126);
     expect(cua(pd, "GRIP").length, "mặt nạ").toBeGreaterThanOrEqual(10);
     for (const h of [-1, 1]) {
-      expect(cua(pd, "GOLD").filter((q) => (q[0] + 0.5) * h > 1).length, `hộp lọc ${h}`).toBeGreaterThanOrEqual(5); // prettier-ignore
+      // cỡ nhỏ hộp xám chấm vàng, cỡ lớn viền vàng lõi bạc
+      const hop = cua(pd, "GOLD", "WHITE").filter((q) => (q[0] + 0.5) * h > 1 && q[1] >= moiY - 1);
+      expect(hop.length, `hộp lọc ${h}`).toBeGreaterThanOrEqual(6);
+      if (S.W < 48) expect(cua(hop, "GOLD").length, `chấm vàng ${h}`).toBeLessThanOrEqual(2);
       expect(cua(pd, "WHITE").filter((q) => (q[0] + 0.5) * h > 1 && q[1] >= moiY - 1).length, `lõi lọc ${h}`).toBeGreaterThanOrEqual(1); // prettier-ignore
     }
   });
@@ -396,6 +414,17 @@ describe("phụ kiện 107-110", () => {
       expect(loi.slice(0, 12)).toEqual([]);
     },
   );
+
+  it.each(CO)("%s: chéo sau: cầu tuyết, chuông gió không che bàn tay giơ lên khi bổ", (_i, S) => {
+    for (const g of GENDERS)
+      for (const m of ["108", "109"]) {
+        const F = frameLayers(S, { ...LOOKS[g], phuKien: m }, "up_right", "cast_slam", 0) as any;
+        const T = F.J.armR.hand;
+        const p = diem(F.parts.accessory.layer.paint());
+        const gan = Math.min(...p.map((q) => Math.hypot(q[0] - T.x, q[1] - T.y)));
+        expect(gan, `${m} ${g}`).toBeGreaterThan(6);
+      }
+  });
 
   it.each(CO)("%s: nét riêng: gấu bông / cầu tuyết / chuông gió / khủng long con", (_i, S) => {
     const thap = (p: Diem[]) => Math.max(...p.map((q) => q[1]));

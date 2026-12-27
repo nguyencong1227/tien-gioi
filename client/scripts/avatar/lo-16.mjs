@@ -1,7 +1,8 @@
 // Lô ngoại hình mười sáu (QUYET_DINH_M3 mục 100.4 + 102.4, #2830): kiểu tóc 81-84, mặt 79-82, phụ kiện 63-66, ngoại hình vũ khí 68-71. CHỜ DUYỆT, CHƯA vào gói game.
 // Cùng dạng bảng và bút vẽ với `lo-15.mjs`; món nào người dùng tick thì mới nối vào gói.
+import { benBay, canhDau, dangNam } from "./ben-mon.mjs";
 import { lerp, RAMP } from "./layers.mjs";
-import { canhDau, dong } from "./lo-13.mjs";
+import { dong } from "./lo-13.mjs";
 import { kieu } from "./lo-14.mjs";
 
 const { LIP, MAIN, SUB, GOLD, WHITE, GRIP, SKIN, STEEL } = RAMP;
@@ -222,12 +223,12 @@ export const PHU_KIEN_16 = {
   65: {
     ten: "Tiểu thái dương",
     id: "acc_mat_troi",
-    ve({ S, J, k, ngang, sau, phat, cham }) {
+    ve({ S, J, k, sau, phat, cham }) {
       const B = { m: [MAIN, 0], n: [MAIN, 1], s: [SUB, 0], w: [WHITE, 0], k: [GRIP, 3] };
       const THANG = ["......s......", ".....sss.....", ".............", "....mmmmm....", "...mmmmmmm...", ".s.mkmmmkm.s.", "ss.mmmmmmm.ss", ".s.mkmmmkn.s.", "...mmkkkmn...", "....mmnnn....", ".............", ".....sss.....", "......s......"]; // prettier-ignore
       const CHEO = [".............", ".sss.....sss.", ".ss.......ss.", ".s..mmmmm..s.", "...mmmmmmm...", "...mkmmmkm...", "...mmmmmmm...", "...mkmmmkn...", "...mmkkkmn...", ".s..mmnnn..s.", ".ss.......ss.", ".sss.....sss.", "............."]; // prettier-ignore
       const h = phat > 0 ? THANG : CHEO;
-      const X = canhDau(S, J, k, ngang || sau ? -1 : 1, 13);
+      const X = canhDau(S, J, k, benBay(J, sau ? -1 : 1), 13);
       const Y = Math.max(2, J.headAnchor.y - 9 * k);
       dong(cham, S, sau ? h.map((r, j) => (j > 3 && j < 9 ? r.replaceAll("k", "m") : r)) : h, B, X, Y, 300); // prettier-ignore
       return 0;
@@ -255,7 +256,7 @@ export const PHU_KIEN_16 = {
       const Y = S.ground - 5;
       // gấu áo và giày đứng TRÊN lưỡi: trong bề ngang của thân chỉ vẽ mép gần
       const than = (ngang ? 5 : 6.5) * k;
-      const nam = Math.abs(J.headAnchor.x - hong.x) > 8 * k;
+      const nam = dangNam(J, hong, k);
       // ánh loá chạy dọc lưỡi theo nhịp
       const loa = Math.round(w * (0.5 + phat * 0.3));
       const ve = h.map((r, y) =>

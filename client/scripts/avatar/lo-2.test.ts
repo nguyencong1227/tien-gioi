@@ -45,10 +45,10 @@ describe("mã", () => {
     expect(MA_MAT_MOI_2).toEqual([13, 14, 15, 16, 17, 18]);
     expect(MA_PHU_KIEN_2).toEqual(["7", "8", "9", "10"]);
     expect(Object.keys(PHU_KIEN_2_MAU)).toEqual(MA_PHU_KIEN_2);
+    // Phụ kiện lô 2 (#2999) ĐÃ nối `COSMETICS`; chỉ kiểm tóc / mặt CHƯA nối.
     for (const [o, ds] of [
       ["hair", MA_TOC_MOI_2],
       ["face", MA_MAT_MOI_2],
-      ["accessory", MA_PHU_KIEN_2.map(Number)],
     ] as const)
       for (const c of COSMETICS.filter((k) => k.slot === o)) expect(ds).not.toContain(c.code);
     for (const bang of [TOC_MOI_2, MAT_MOI_2])

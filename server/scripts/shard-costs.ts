@@ -102,7 +102,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:keycap": 5, // 23/12 trung vị 5 lượt CI only=keycap no_retry (51353451093 / 51354221258 / 51354737161 / 51355248652 / 51355761295: 10,2 / 3,1 / 4,2 / 5,0 / 3,3 s): 15 (ước) -> 5 (4,2 s)
   "e2e:chat-luong": 22, // 11/12 trung vị 3 lượt 7 shard: 11 -> 22
   "e2e:sfx": 80, // 26/12: 30 -> 80 sau khi thêm ca tiếng riêng từng chiêu (#3171); hai lượt CI 80,5 / 77,2 s (51908645488 / 51910731062)
-  "e2e:nhac": 28, // 26/12 trung vị 5 lượt CI 22,9 s (51901165437 / 51902236981 / 51903511606 / 51908121210 / 51908645488: 13,3 / 20,8 / 23,2 / 29,9 / 22,9), cộng ~5 s cho ca tiếng quái (#3173)
+  "e2e:nhac": 80, // 26/12 (#3248: thêm ca bấm đủ 106 tệp): 28 -> 80, ba lượt CI 79 / 78 / 78 s (51933913957); trước đó trung vị 5 lượt CI 22,9 s (51901165437 / 51902236981 / 51903511606 / 51908121210 / 51908645488: 13,3 / 20,8 / 23,2 / 29,9 / 22,9), cộng ~5 s cho ca tiếng quái (#3173)
   "e2e:lod": 36, // 11/12 trung vị 3 lượt 7 shard: 50 -> 36
   "e2e:khu-dan-cu": 30, // ước từ ~15 s trên máy; đo lại bằng shard-costs-suggest khi có 3 lượt CI
   "e2e:tween": 19, // đo CI trung vị 08/12 (46 -> 30; trung vị CI 29.9 s (3 lượt)); 11/12 trung vị 3 lượt 7 shard: 30 -> 19
@@ -148,7 +148,9 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:lua-chon-cuoi": 31, // đo CI trung vị 08/12 (mới; trung vị CI 31 s (3 lượt))
   "e2e:dao-bay": 140, // 25/12 (J, #2964): chưa có trung vị CI; ba lượt ghim một lõi ở máy 139-172 s
   "e2e:lua-chon-cuoi-that": 12, // đo CI trung vị 08/12 (mới; trung vị CI 11.1 s (3 lượt))
-  "e2e:canh-quan": 168, // 19/12 đủ 12 gói thật + ca 6e (#2286 / #2296 / #2300): trung vị 6 lượt CI `only=canh-quan no_retry=true` (runs 50454425114 / 50455335790 / 50455821825 / 50456472271 / 50456897810 / 50466223493): 85 -> 168 (167,9 s; dải 118,3-209,3 s)
+  "e2e:canh-quan": 163, // 27/12 chia ba (bản nguyên > 600 s): trung vị 5 lượt CI `only=<3 phần> no_retry` (runs 52032445827 / 52033230695 / 52033700933 / 52034290848 / 52034691914): 117,1-197,8 s
+  "e2e:canh-quan-goi-1": 101, // cùng 5 lượt: 79,2-172,0 s
+  "e2e:canh-quan-goi-2": 132, // cùng 5 lượt: 108,8-265,1 s
   "e2e:mo-che-nguoi": 16, // 18/12 đo CI nightly 50182878933 (16 s; trước đó dispatch 23-26 s)
   "e2e:ke-phim-dau-ban": 12, // 18/12 trung vị 2 lượt nightly (11,8 s)
   "e2e:snap-touch": 31, // #2740: trung vị 5 lượt CI only=snap-touch,snap-sheet,leak-test no_retry (51638362921 / 51638805215 / 51639300214 / 51640039964 / 51640640887): 28,6-37,0 s

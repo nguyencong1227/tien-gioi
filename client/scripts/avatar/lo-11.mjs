@@ -1,5 +1,6 @@
 // Lô ngoại hình mười một (QUYET_DINH_M3 mục 100.4 + 102.4, #2830): kiểu tóc 61-64, mặt 59-62, phụ kiện 43-46, ngoại hình vũ khí 48-51. CHỜ DUYỆT, CHƯA vào gói game.
 // Cùng dạng bảng và bút vẽ với `lo-10.mjs`; món nào người dùng tick thì mới nối vào gói.
+import { dangNam } from "./ben-mon.mjs";
 import { hai } from "./dau-moi.mjs";
 import { RAMP } from "./layers.mjs";
 import { cham } from "./lo-3.mjs";
@@ -261,7 +262,7 @@ export const PHU_KIEN_11 = {
     ve({ L, S, J, k, hong, ngang, phat, cham, khoetThan }) {
       const CA = ["....kkkkk....", "kk.kommoookk.", "kokoommooeook", ".koooomoooook", "kokooommooook", "kk.kowwowwkk.", "....kkkkk...."]; // prettier-ignore
       const B = { m: [WHITE, 0], w: [WHITE, 1], o: [MAIN, 1], e: [GRIP, 3], k: [MAIN, 3] }; // prettier-ignore
-      const nam = Math.abs(J.headAnchor.x - hong.x) > 8 * k;
+      const nam = dangNam(J, hong, k);
       const rx = Math.min(17 * k, S.W / 2 - 3);
       const cx = Math.max(rx + 2, Math.min(S.W - rx - 2, hong.x));
       const cy = Math.min(hong.y + 5 * k, S.ground - 9 * k);

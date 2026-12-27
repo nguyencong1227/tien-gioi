@@ -1,7 +1,8 @@
 // Lô ngoại hình hai mươi lăm (QUYET_DINH_M3 mục 100.4 + 102.4, #2830): kiểu tóc 117-120, mặt 115-118, phụ kiện 99-102, ngoại hình vũ khí 104-107. CHỜ DUYỆT, CHƯA vào gói game.
 // Cùng dạng bảng và bút vẽ với `lo-24.mjs`; món nào người dùng tick thì mới nối vào gói.
+import { canhDau, dangNam } from "./ben-mon.mjs";
 import { RAMP } from "./layers.mjs";
-import { canhDau, dong } from "./lo-13.mjs";
+import { dong } from "./lo-13.mjs";
 import { kieu } from "./lo-14.mjs";
 
 const { HAIR, LIP, MAIN, SUB, GOLD, WHITE, GRIP } = RAMP;
@@ -169,7 +170,7 @@ export const PHU_KIEN_25 = {
       const SAU = [".kkk...kkk.", "kmmkkkkkmmk", "kmmmmmmmmmk", "kmnmmmmmnmk", "kmmnmmmnmmk", "kmmmnnnmmmk", ".kmmmmmmmk.", "kmmkmmmkmmk", ".kkkkkkkkk."]; // prettier-ignore
       const h = sau ? SAU : ngang ? NGANG : TRUOC;
       const w = 11;
-      const nam = Math.abs(J.headAnchor.x - hong.x) > 8 * k;
+      const nam = dangNam(J, hong, k);
       const x = ngang || nam ? hong.x - 14 * k - w / 2 : hong.x + (sau ? 1 : -1) * 15 * k - w / 2;
       const X = Math.max(2, Math.min(S.W - w - 3, x));
       dong(cham, S, h, B, X, S.ground - h.length - (phat > 0 ? 2 : 0), 300);
@@ -242,7 +243,7 @@ export const PHU_KIEN_25 = {
       const DAU = [".kkkkk.", "kmmmmmk", "kmkmkmk", "kmsssmk", "kmSSSmk", ".kmmmk."];
       const NGANG = [".kkkk..", "kmmmmk.", "kmmkmkk", "kmmmsss", "kmmmSSk", ".kmmmk.", ".kmmmk."];
       const DUOI = ["..k..", ".kmk.", "kmmmk", ".kkk."];
-      const nam = Math.abs(J.headAnchor.x - hong.x) > 8 * k;
+      const nam = dangNam(J, hong, k);
       const [rx, ry] = [(ngang ? 8.5 : 10.5) * k, 3.2 * k];
       const cy = hong.y + 2.5 * k + (phat > 0 ? 0.5 : 0);
       const r = 2.5 * k;

@@ -28,6 +28,23 @@ import { MAT_LO_24 } from "./lo-24.mjs";
 import { MAT_LO_25 } from "./lo-25.mjs";
 import { MAT_LO_26 } from "./lo-26.mjs";
 import { MAT_LO_27 } from "./lo-27.mjs";
+import { MAT_LO_28 } from "./lo-28.mjs";
+import { MAT_LO_29 } from "./lo-29.mjs";
+import { MAT_LO_30 } from "./lo-30.mjs";
+import { MAT_LO_31 } from "./lo-31.mjs";
+import { MAT_LO_32 } from "./lo-32.mjs";
+import { MAT_LO_33 } from "./lo-33.mjs";
+import { MAT_LO_34 } from "./lo-34.mjs";
+import { MAT_LO_35 } from "./lo-35.mjs";
+import { MAT_LO_36 } from "./lo-36.mjs";
+import { MAT_LO_37 } from "./lo-37.mjs";
+import { MAT_LO_38 } from "./lo-38.mjs";
+import { MAT_LO_39 } from "./lo-39.mjs";
+import { MAT_LO_40 } from "./lo-40.mjs";
+import { MAT_LO_41 } from "./lo-41.mjs";
+import { MAT_LO_42 } from "./lo-42.mjs";
+import { MAT_LO_43 } from "./lo-43.mjs";
+import { MAT_LO_44 } from "./lo-44.mjs";
 import { MAT_LO_9 } from "./lo-9.mjs";
 
 /** Cột của tờ mặt: 0 = mở mắt, 1 = nhắm mắt. */
@@ -132,7 +149,24 @@ export function matTile(S, dir, nham = 0, ma = 1) {
     MAT_LO_24[ma] ??
     MAT_LO_25[ma] ??
     MAT_LO_26[ma] ??
-    MAT_LO_27[ma];
+    MAT_LO_27[ma] ??
+    MAT_LO_28[ma] ??
+    MAT_LO_29[ma] ??
+    MAT_LO_30[ma] ??
+    MAT_LO_31[ma] ??
+    MAT_LO_32[ma] ??
+    MAT_LO_33[ma] ??
+    MAT_LO_34[ma] ??
+    MAT_LO_35[ma] ??
+    MAT_LO_36[ma] ??
+    MAT_LO_37[ma] ??
+    MAT_LO_38[ma] ??
+    MAT_LO_39[ma] ??
+    MAT_LO_40[ma] ??
+    MAT_LO_41[ma] ??
+    MAT_LO_42[ma] ??
+    MAT_LO_43[ma] ??
+    MAT_LO_44[ma];
   const R = S.headR;
   const T = headTileSize(S);
   const L = new Layer(T.w, T.h);
@@ -230,7 +264,24 @@ export function matTile(S, dir, nham = 0, ma = 1) {
             MAT_LO_24[ma] ??
             MAT_LO_25[ma] ??
             MAT_LO_26[ma] ??
-            MAT_LO_27[ma]
+            MAT_LO_27[ma] ??
+            MAT_LO_28[ma] ??
+            MAT_LO_29[ma] ??
+            MAT_LO_30[ma] ??
+            MAT_LO_31[ma] ??
+            MAT_LO_32[ma] ??
+            MAT_LO_33[ma] ??
+            MAT_LO_34[ma] ??
+            MAT_LO_35[ma] ??
+            MAT_LO_36[ma] ??
+            MAT_LO_37[ma] ??
+            MAT_LO_38[ma] ??
+            MAT_LO_39[ma] ??
+            MAT_LO_40[ma] ??
+            MAT_LO_41[ma] ??
+            MAT_LO_42[ma] ??
+            MAT_LO_43[ma] ??
+            MAT_LO_44[ma]
           ) ||
           Math.abs(u) <= headHalf(R, v + 0.5)
         )

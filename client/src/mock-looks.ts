@@ -89,7 +89,7 @@ export const MOCK_LOOK_COUNT = RADIX[0] * RADIX[1] * RADIX[2];
 /**
  * Ngoại hình thứ `i` (>= 0): giới tính xen kẽ (`i` chẵn nam, lẻ nữ), xoay đủ mọi kiểu tóc (`MOCK_HAIR_CODES`), khuôn mặt (`MOCK_FACE_CODES`), hài (`MOCK_BOOTS_CODES`),
  * 6 bậc pháp bào + mọi áo ngoại trang (`MOCK_ROBE_IDS` + `MOCK_OUTFIT_CODES`), mọi áo choàng (`MOCK_CLOAK_CODES`), kiếm mẫu + 12 kiếm trang bị + mọi kiếm ngoại trang (`MOCK_WEAPON_IDS`
- * + `MOCK_WEAPON_SKIN_CODES`) ngay trong 50 bot đầu cho CẢ hai giới (ép `LayerStore` nạp đủ mọi tệp PNG của gói mà `COSMETICS` cho phép mặc và kiểm áp lực LRU > 24 MB), đồng thời ba ô màu đi theo hệ đếm hỗn
+ * + `MOCK_WEAPON_SKIN_CODES`) + mọi phụ kiện (`MOCK_ACCESSORY_CODES`) ngay trong vòng xoay đầu tiên cho CẢ hai giới (đủ bot để chạm mọi ô kể cả ô nhiều mã nhất — ép `LayerStore` nạp đủ mọi tệp PNG của gói mà `COSMETICS` cho phép mặc và kiểm áp lực LRU > 24 MB), đồng thời ba ô màu đi theo hệ đếm hỗn
  * hợp nên hai chỉ số khác nhau (trong `MOCK_LOOK_COUNT`) KHÔNG BAO GIỜ trùng ngoại hình. `gender` theo mã của state công khai (0 nam, 1 nữ).
  */
 export function mockLookOf(i: number): {

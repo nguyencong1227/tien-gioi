@@ -36,6 +36,23 @@ import { PHU_KIEN_24 } from "./lo-24.mjs";
 import { PHU_KIEN_25 } from "./lo-25.mjs";
 import { PHU_KIEN_26 } from "./lo-26.mjs";
 import { PHU_KIEN_27 } from "./lo-27.mjs";
+import { PHU_KIEN_28 } from "./lo-28.mjs";
+import { PHU_KIEN_29 } from "./lo-29.mjs";
+import { PHU_KIEN_30 } from "./lo-30.mjs";
+import { PHU_KIEN_31 } from "./lo-31.mjs";
+import { PHU_KIEN_32 } from "./lo-32.mjs";
+import { PHU_KIEN_33 } from "./lo-33.mjs";
+import { PHU_KIEN_34 } from "./lo-34.mjs";
+import { PHU_KIEN_35 } from "./lo-35.mjs";
+import { PHU_KIEN_36 } from "./lo-36.mjs";
+import { PHU_KIEN_37 } from "./lo-37.mjs";
+import { PHU_KIEN_38 } from "./lo-38.mjs";
+import { PHU_KIEN_39 } from "./lo-39.mjs";
+import { PHU_KIEN_40 } from "./lo-40.mjs";
+import { PHU_KIEN_41 } from "./lo-41.mjs";
+import { PHU_KIEN_42 } from "./lo-42.mjs";
+import { PHU_KIEN_43 } from "./lo-43.mjs";
+import { PHU_KIEN_44 } from "./lo-44.mjs";
 import { PHU_KIEN_9 } from "./lo-9.mjs";
 import { skeleton } from "./rig.mjs";
 import { CHOANG_SHOP, OUTFITS_SHOP } from "./shop.mjs";
@@ -65,6 +82,24 @@ import { CHOANG_TP23, MU_TP23, OUTFITS_TP23 } from "./trang-phuc-23.mjs";
 import { CHOANG_TP24, MU_TP24, OUTFITS_TP24 } from "./trang-phuc-24.mjs";
 import { CHOANG_TP25, MU_TP25, OUTFITS_TP25 } from "./trang-phuc-25.mjs";
 import { CHOANG_TP26, MU_TP26, OUTFITS_TP26 } from "./trang-phuc-26.mjs";
+import { CHOANG_TP27, MU_TP27, OUTFITS_TP27 } from "./trang-phuc-27.mjs";
+import { CHOANG_TP28, MU_TP28, OUTFITS_TP28 } from "./trang-phuc-28.mjs";
+import { CHOANG_TP29, MU_TP29, OUTFITS_TP29 } from "./trang-phuc-29.mjs";
+import { CHOANG_TP30, MU_TP30, OUTFITS_TP30 } from "./trang-phuc-30.mjs";
+import { CHOANG_TP31, MU_TP31, OUTFITS_TP31 } from "./trang-phuc-31.mjs";
+import { CHOANG_TP32, MU_TP32, OUTFITS_TP32 } from "./trang-phuc-32.mjs";
+import { CHOANG_TP33, MU_TP33, OUTFITS_TP33 } from "./trang-phuc-33.mjs";
+import { CHOANG_TP34, MU_TP34, OUTFITS_TP34 } from "./trang-phuc-34.mjs";
+import { CHOANG_TP35, MU_TP35, OUTFITS_TP35 } from "./trang-phuc-35.mjs";
+import { CHOANG_TP36, MU_TP36, OUTFITS_TP36 } from "./trang-phuc-36.mjs";
+import { CHOANG_TP37, MU_TP37, OUTFITS_TP37 } from "./trang-phuc-37.mjs";
+import { CHOANG_TP38, MU_TP38, OUTFITS_TP38 } from "./trang-phuc-38.mjs";
+import { CHOANG_TP39, MU_TP39, OUTFITS_TP39 } from "./trang-phuc-39.mjs";
+import { CHOANG_TP40, MU_TP40, OUTFITS_TP40 } from "./trang-phuc-40.mjs";
+import { CHOANG_TP41, MU_TP41, OUTFITS_TP41 } from "./trang-phuc-41.mjs";
+import { CHOANG_TP42, MU_TP42, OUTFITS_TP42 } from "./trang-phuc-42.mjs";
+import { CHOANG_TP43, MU_TP43, OUTFITS_TP43 } from "./trang-phuc-43.mjs";
+import { CHOANG_TP44, MU_TP44, OUTFITS_TP44 } from "./trang-phuc-44.mjs";
 import { CHOANG_TP9, MU_TP9, OUTFITS_TP9 } from "./trang-phuc-9.mjs";
 
 /** Dải bốn sắc [sáng, gốc, tối, mực] sinh từ MỘT màu gốc (quy ước nhuộm: `docs/art/NGOAI_HINH_LOP.md`). */
@@ -308,6 +343,24 @@ export function frameLayers(S, look, dir, anim, f, P) {
           OUTFITS_TP24[look.outfit] ??
           OUTFITS_TP25[look.outfit] ??
           OUTFITS_TP26[look.outfit] ??
+          OUTFITS_TP27[look.outfit] ??
+          OUTFITS_TP28[look.outfit] ??
+          OUTFITS_TP29[look.outfit] ??
+          OUTFITS_TP30[look.outfit] ??
+          OUTFITS_TP31[look.outfit] ??
+          OUTFITS_TP32[look.outfit] ??
+          OUTFITS_TP33[look.outfit] ??
+          OUTFITS_TP34[look.outfit] ??
+          OUTFITS_TP35[look.outfit] ??
+          OUTFITS_TP36[look.outfit] ??
+          OUTFITS_TP37[look.outfit] ??
+          OUTFITS_TP38[look.outfit] ??
+          OUTFITS_TP39[look.outfit] ??
+          OUTFITS_TP40[look.outfit] ??
+          OUTFITS_TP41[look.outfit] ??
+          OUTFITS_TP42[look.outfit] ??
+          OUTFITS_TP43[look.outfit] ??
+          OUTFITS_TP44[look.outfit] ??
           OUTFITS_TB[look.outfit] ??
           OUTFITS_TB2[look.outfit],
       ),
@@ -346,7 +399,25 @@ export function frameLayers(S, look, dir, anim, f, P) {
     CHOANG_TP23[look.choang] ??
     CHOANG_TP24[look.choang] ??
     CHOANG_TP25[look.choang] ??
-    CHOANG_TP26[look.choang]
+    CHOANG_TP26[look.choang] ??
+    CHOANG_TP27[look.choang] ??
+    CHOANG_TP28[look.choang] ??
+    CHOANG_TP29[look.choang] ??
+    CHOANG_TP30[look.choang] ??
+    CHOANG_TP31[look.choang] ??
+    CHOANG_TP32[look.choang] ??
+    CHOANG_TP33[look.choang] ??
+    CHOANG_TP34[look.choang] ??
+    CHOANG_TP35[look.choang] ??
+    CHOANG_TP36[look.choang] ??
+    CHOANG_TP37[look.choang] ??
+    CHOANG_TP38[look.choang] ??
+    CHOANG_TP39[look.choang] ??
+    CHOANG_TP40[look.choang] ??
+    CHOANG_TP41[look.choang] ??
+    CHOANG_TP42[look.choang] ??
+    CHOANG_TP43[look.choang] ??
+    CHOANG_TP44[look.choang]
   )
     parts.cloak = { layer: choangLayer(S, J, look.choang), x: 0, y: 0 };
   if (
@@ -376,6 +447,24 @@ export function frameLayers(S, look, dir, anim, f, P) {
     MU_TP24[look.mu] ??
     MU_TP25[look.mu] ??
     MU_TP26[look.mu] ??
+    MU_TP27[look.mu] ??
+    MU_TP28[look.mu] ??
+    MU_TP29[look.mu] ??
+    MU_TP30[look.mu] ??
+    MU_TP31[look.mu] ??
+    MU_TP32[look.mu] ??
+    MU_TP33[look.mu] ??
+    MU_TP34[look.mu] ??
+    MU_TP35[look.mu] ??
+    MU_TP36[look.mu] ??
+    MU_TP37[look.mu] ??
+    MU_TP38[look.mu] ??
+    MU_TP39[look.mu] ??
+    MU_TP40[look.mu] ??
+    MU_TP41[look.mu] ??
+    MU_TP42[look.mu] ??
+    MU_TP43[look.mu] ??
+    MU_TP44[look.mu] ??
     MU_TP5_U[look.mu]
   ) {
     parts.hat = { layer: muTile(S, dir, look.mu), x: hx, y: hy };
@@ -411,7 +500,24 @@ export function frameLayers(S, look, dir, anim, f, P) {
     PHU_KIEN_24[look.phuKien] ??
     PHU_KIEN_25[look.phuKien] ??
     PHU_KIEN_26[look.phuKien] ??
-    PHU_KIEN_27[look.phuKien]
+    PHU_KIEN_27[look.phuKien] ??
+    PHU_KIEN_28[look.phuKien] ??
+    PHU_KIEN_29[look.phuKien] ??
+    PHU_KIEN_30[look.phuKien] ??
+    PHU_KIEN_31[look.phuKien] ??
+    PHU_KIEN_32[look.phuKien] ??
+    PHU_KIEN_33[look.phuKien] ??
+    PHU_KIEN_34[look.phuKien] ??
+    PHU_KIEN_35[look.phuKien] ??
+    PHU_KIEN_36[look.phuKien] ??
+    PHU_KIEN_37[look.phuKien] ??
+    PHU_KIEN_38[look.phuKien] ??
+    PHU_KIEN_39[look.phuKien] ??
+    PHU_KIEN_40[look.phuKien] ??
+    PHU_KIEN_41[look.phuKien] ??
+    PHU_KIEN_42[look.phuKien] ??
+    PHU_KIEN_43[look.phuKien] ??
+    PHU_KIEN_44[look.phuKien]
   )
     parts.accessory = { layer: phuKienLayer2(S, J, look.phuKien), x: 0, y: 0 };
   // không mặc áo choàng / không đeo phụ kiện / không đội mũ thì không có lớp đó (client: thiếu tờ thì bỏ qua)

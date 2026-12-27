@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { COSMETICS } from "../../../shared/src/cosmetics";
 import { CHOANG } from "./ao-choang.mjs";
-import { frameLayers, LOOKS, OUTFIT_BAC } from "./compose.mjs";
+import { frameLayers, LOOKS } from "./compose.mjs";
 import { MA_HAI_KD, MA_OUTFIT_KD } from "./do-khoi-dau.mjs";
 import { DRAWN_DIRS, SHEET_ANIMS, writeTrangPhuc4 } from "./gen-avatar.mjs";
 import { HAI } from "./hai.mjs";
@@ -53,7 +53,7 @@ const O = [
 ] as const; // prettier-ignore
 
 describe("mã", () => {
-  it("nối tiếp các lô trước; áo choàng đã nối `COSMETICS` thì id + tên khớp bảng hình, ô khác chưa nối; mỗi món một cặp màu và một id riêng", () => {
+  it("nối tiếp các lô trước; áo choàng / mũ / y phục đã nối `COSMETICS` thì id + tên khớp bảng hình, ô khác chưa nối; mỗi món một cặp màu và một id riêng", () => {
     const id: string[] = [];
     for (const [o, bang, mau, ma, cu] of O) {
       expect(Object.keys(bang).map(Number), o).toEqual(ma);
@@ -61,8 +61,8 @@ describe("mã", () => {
       for (const m of ma) {
         expect(cu, o).not.toContain(String(m));
         const hit = COSMETICS.find((c) => c.slot === o && c.code === m);
-        if (o === "cloak" || o === "hat") {
-          // Áo choàng + mũ lô 2-6 đã nối `COSMETICS`: đã có thì id + tên phải khớp `id` + `ten` của bảng hình (canh lỗi đặt tên, mục 1).
+        if (o === "cloak" || o === "hat" || o === "outfit") {
+          // Áo choàng + mũ + y phục lô 2-6 đã nối `COSMETICS`: đã có thì id + tên phải khớp `id` + `ten` của bảng hình (canh lỗi đặt tên, mục 1).
           if (hit) {
             const art = (bang as Record<string, { id: string; ten: string }>)[String(m)];
             expect(hit.id, `${o} ${m} id`).toBe(art.id);
@@ -74,7 +74,7 @@ describe("mã", () => {
       }
       id.push(...Object.values(bang).map((d: any) => d.id));
     }
-    // Các id art CHƯA nối `COSMETICS` (y phục / mũ / hài) phải rời `COSMETICS` và không trùng nhau; id đã nối (áo choàng) đã khớp ở trên.
+    // Các id art CHƯA nối `COSMETICS` (hài) phải rời `COSMETICS` và không trùng nhau; id đã nối (áo choàng / mũ / y phục) đã khớp ở trên.
     const chuaNoi = id.filter((x) => !COSMETICS.some((c) => c.id === x));
     expect(new Set([...chuaNoi, ...COSMETICS.map((c) => c.id)]).size).toBe(
       chuaNoi.length + COSMETICS.length,
@@ -84,18 +84,12 @@ describe("mã", () => {
 
 describe("y phục 25-30", () => {
   it.each(CO)(
-    "%s: MỌI khung: không chạm mép, chỉ màu quy ước, khác nhau và khác áo cũ",
+    "%s: MỌI khung: không chạm mép, chỉ màu quy ước, khác nhau (với áo cũ: khac-nhau-y-phuc)",
     (_i, S) => {
       const ok = new Set(["MAIN", "SUB", "WHITE", "GOLD"].flatMap(dai));
       moiKhung((g, d, a, f) => {
         const nhan = `${g} ${d} ${a} ${f}`;
-        const ma = [
-          ...OUTFIT_BAC,
-          ...MA_OUTFIT_KD,
-          ...MA_OUTFIT_TP2,
-          ...MA_OUTFIT_TP3,
-          ...TP.MA_OUTFIT_TP4,
-        ];
+        const ma = TP.MA_OUTFIT_TP4;
         const hinh = ma.map((o: string) => lop(S, { outfit: o }, g, d, a, f));
         expect(new Set(hinh.map((p) => JSON.stringify(p))).size, nhan).toBe(ma.length);
         const ngoi = a === "meditate" || a === "die";

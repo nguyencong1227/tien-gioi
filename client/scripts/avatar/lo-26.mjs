@@ -1,7 +1,8 @@
 // Lô ngoại hình hai mươi sáu (QUYET_DINH_M3 mục 100.4 + 102.4, #2830): kiểu tóc 121-124, mặt 119-122, phụ kiện 103-106, ngoại hình vũ khí 108-111. CHỜ DUYỆT, CHƯA vào gói game.
 // Cùng dạng bảng và bút vẽ với `lo-25.mjs`; món nào người dùng tick thì mới nối vào gói.
+import { benBay, canhDau, dangNam } from "./ben-mon.mjs";
 import { RAMP } from "./layers.mjs";
-import { canhDau, dong } from "./lo-13.mjs";
+import { dong } from "./lo-13.mjs";
 import { kieu } from "./lo-14.mjs";
 
 const { HAIR, LIP, SKIN, MAIN, SUB, GOLD, WHITE, GRIP } = RAMP;
@@ -183,7 +184,7 @@ export const PHU_KIEN_26 = {
         !sau ? r : j === 1 ? r.replaceAll("w", ".") : j > 3 && j < 7 ? r.replace(/^(\.*k+).*?(k+\.*)$/, (r0, a, b) => a + "m".repeat(r0.length - a.length - b.length) + b) : r, // prettier-ignore
       );
       const w = 13;
-      const nam = Math.abs(J.headAnchor.x - hong.x) > 8 * k;
+      const nam = dangNam(J, hong, k);
       const x = ngang || nam ? hong.x - 14 * k - w / 2 : hong.x + (sau ? 1 : -1) * 15 * k - w / 2;
       const X = Math.max(2, Math.min(S.W - w - 3, x));
       dong(cham, S, h, B, X, S.ground - h.length, 300);
@@ -194,18 +195,19 @@ export const PHU_KIEN_26 = {
   104: {
     ten: "Hoạt bản đạp vân",
     id: "acc_van_truot",
-    ve({ S, J, k, hong, ngang, phat, cham }) {
+    ve({ S, J, k, ngang, phat, cham }) {
       const B = { m: [MAIN, 0], n: [MAIN, 1], s: [SUB, 0], w: [WHITE, 0], k: [GRIP, 3] };
       // ván dài theo hướng, đặt giữa hai bàn chân để bước rộng vẫn đứng trên ván
       const chan = [J.legL, J.legR].flatMap((G) => [G.ankle.x, G.toe.x]);
       const giuaC = (Math.min(...chan) + Math.max(...chan)) / 2;
-      const nam = Math.abs(J.headAnchor.x - hong.x) > 8 * k;
+      // đầu xuống thấp (gục, ngồi thiền): không còn đứng trên ván. Đo theo độ cao: đổ về phía người xem thì đầu không lệch ngang
+      if (S.ground - J.headAnchor.y < (33.3 * S.W) / 48) return 0;
       const n = Math.max(16, Math.round((ngang || J.cheo ? 25 : 18) * k));
       const ruot = "m".repeat(n - 2);
       const banh = phat > 0 ? "ksswk" : "kwssk";
       const giua = ".".repeat(n - 14);
       const h = [`m${".".repeat(n - 2)}m`, `m${ruot}m`, `.${"n".repeat(n - 2)}.`, `..${banh}${giua}${banh}..`, `...kkk.${giua}.kkk...`]; // prettier-ignore
-      const X = Math.max(2, Math.min(S.W - n - 3, Math.round((nam ? hong.x : giuaC) - n / 2)));
+      const X = Math.max(2, Math.min(S.W - n - 3, Math.round(giuaC - n / 2)));
       dong(cham, S, h, B, X, S.ground - h.length + 1, 305);
       return 0;
     },
@@ -239,7 +241,15 @@ export const PHU_KIEN_26 = {
       const DIA = ["...kkk...", "..kwwvk..", ".kkkkkkk.", "kmmmmmmmk", phat > 0 ? "ksmsmsmsk" : "kmsmsmsmk", ".knnnnnk.", "..kkkkk.."]; // prettier-ignore
       const SANG = ["...ggg...", "..ggggg..", "..G.G.G.."].slice(0, phat > 0 ? 3 : 2);
       const hy = J.headAnchor.y;
-      dong(cham, S, [...DIA, ...SANG], B, canhDau(S, J, k, 1, 9), Math.max(2, hy - 10 * k), 300);
+      dong(
+        cham,
+        S,
+        [...DIA, ...SANG],
+        B,
+        canhDau(S, J, k, benBay(J, 1), 9),
+        Math.max(2, hy - 10 * k),
+        300,
+      );
       return 0;
     },
   },

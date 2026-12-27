@@ -1,7 +1,8 @@
 // Lô ngoại hình hai mươi mốt (QUYET_DINH_M3 mục 100.4 + 102.4, #2830): kiểu tóc 101-104, mặt 99-102, phụ kiện 83-86, ngoại hình vũ khí 88-91. CHỜ DUYỆT, CHƯA vào gói game.
 // Cùng dạng bảng và bút vẽ với `lo-20.mjs`; món nào người dùng tick thì mới nối vào gói.
+import { benBay, canhDau, dangNam } from "./ben-mon.mjs";
 import { RAMP } from "./layers.mjs";
-import { canhDau, dong } from "./lo-13.mjs";
+import { dong } from "./lo-13.mjs";
 import { kieu } from "./lo-14.mjs";
 import { thayMat } from "./lo-18.mjs";
 
@@ -199,7 +200,7 @@ export const PHU_KIEN_21 = {
       const SAU = ["...kkkk......", "..kmmmmk.....", ".kmmnnmmk....", ".kmnkknmk....", ".kmmk.kk.k...", "..kmmkkmkmk..", "..kmmmkmmmk..", ".kmmnmkmmmk..", ".kmmnmkmmk...", ".kmnnmkmmmk..", "..kmmkmmmmk..", "...kkkkkkk..."]; // prettier-ignore
       const h = sau ? SAU : ngang ? NGANG : TRUOC;
       const w = h[0].length;
-      const nam = Math.abs(J.headAnchor.x - hong.x) > 8 * k;
+      const nam = dangNam(J, hong, k);
       const x = ngang || nam ? hong.x - 14 * k - w / 2 : hong.x + (sau ? -1 : 1) * 15 * k - w / 2;
       const X = Math.max(2, Math.min(S.W - w - 2, x));
       dong(cham, S, h, B, X, S.ground - h.length - (phat > 0.5 ? 1 : 0), 300);
@@ -210,11 +211,11 @@ export const PHU_KIEN_21 = {
   84: {
     ten: "Phi thiên thư",
     id: "acc_sach_bay",
-    ve({ S, J, k, ngang, sau, phat, cham }) {
+    ve({ S, J, k, sau, phat, cham }) {
       const B = { m: [MAIN, 0], n: [MAIN, 1], w: [WHITE, 0], v: [WHITE, 2], s: [SUB, 0], k: [GRIP, 3] }; // prettier-ignore
       const LEN = ["kk.........kk", "kwkk.....kkwk", "kwvwkk.kkwvwk", "kwwvvnknvvwwk", "mkvvwnknwvvkm", "mmkkwnknwkkmm", ".nmmkkkkkmmn.", "...nnmsmnn...", "......s......", "......s......"]; // prettier-ignore
       const XUONG = [".............", "....kk.kk....", "..kkwnknwkk..", "kkwvvnknvvwkk", "kwvvwnknwvvwk", "kwwwvnknvwwwk", "kkkkwnknwkkkk", "mmmmkkkkkmmmm", "....nmsmn....", "......s......"]; // prettier-ignore
-      const X = canhDau(S, J, k, ngang || sau ? -1 : 1, 13);
+      const X = canhDau(S, J, k, benBay(J, sau ? -1 : 1), 13);
       dong(cham, S, phat > 0 ? LEN : XUONG, B, X, Math.max(2, J.headAnchor.y - 7 * k), 300);
       return 0;
     },
@@ -250,12 +251,12 @@ export const PHU_KIEN_21 = {
   86: {
     ten: "Tiểu u linh",
     id: "acc_ma_nho",
-    ve({ S, J, k, ngang, sau, phat, cham }) {
+    ve({ S, J, k, sau, phat, cham }) {
       const B = { m: [MAIN, 0], n: [MAIN, 1], o: [MAIN, 2], s: [SUB, 0], k: [GRIP, 3] };
       const TRUOC = ["...kkkkk...", "..kmmmmmk..", ".kmmmmmmnk.", ".kmkmmkmnk.", "kkmkmmkmnkk", "kmsmmmmsnmk", ".kmmkkmmnk.", ".kmmkkmmnk.", ".kmmmmmnnk."]; // prettier-ignore
       const SAU = TRUOC.map((h, i) => (i > 2 && i < 8 ? h.replace(/k(?=.*k)/g, (q, j) => (j < 2 || j > 8 ? q : "m")).replace(/s/g, "m") : h)); // prettier-ignore
       const DUOI = phat > 0 ? [".kmnkmnkok.", ".kk.kk.kk.."] : [".kmkmnkmnk.", "..k.kk.kk.."];
-      const X = canhDau(S, J, k, ngang || sau ? -1 : 1, 11);
+      const X = canhDau(S, J, k, benBay(J, sau ? -1 : 1), 11);
       const Y = Math.max(2, J.headAnchor.y - 6 * k - (phat > 0 ? 1 : 0));
       dong(cham, S, [...(sau ? SAU : TRUOC), ...DUOI], B, X, Y, 300);
       return 0;

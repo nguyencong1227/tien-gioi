@@ -1,7 +1,8 @@
 // Lô ngoại hình hai mươi hai (QUYET_DINH_M3 mục 100.4 + 102.4, #2830): kiểu tóc 105-108, mặt 103-106, phụ kiện 87-90, ngoại hình vũ khí 92-95. CHỜ DUYỆT, CHƯA vào gói game.
 // Cùng dạng bảng và bút vẽ với `lo-21.mjs`; món nào người dùng tick thì mới nối vào gói.
+import { benBay, canhDau, dangNam } from "./ben-mon.mjs";
 import { lerp, RAMP } from "./layers.mjs";
-import { canhDau, dong } from "./lo-13.mjs";
+import { dong } from "./lo-13.mjs";
 import { kieu } from "./lo-14.mjs";
 import { kieuGiu } from "./lo-18.mjs";
 
@@ -197,7 +198,7 @@ export const PHU_KIEN_22 = {
       const SAU = ["...k.k.k...", ".k.kmkmk.k.", ".kmkmnmkmk.", "kmnmnmnmnmk", ".kmnmnmnmk.", "kmnmnmnmnmk", ".kmnmnmnmk.", "kmnmnmnmnmk", ".kmnmnmnmk.", "..kk.k.kk.."]; // prettier-ignore
       const h = sau ? SAU : ngang ? NGANG : TRUOC;
       const w = 13;
-      const nam = Math.abs(J.headAnchor.x - hong.x) > 8 * k;
+      const nam = dangNam(J, hong, k);
       const x = ngang || nam ? hong.x - 14 * k - w / 2 : hong.x + (sau ? 1 : -1) * 15 * k - w / 2;
       const X = Math.max(2, Math.min(S.W - w - 3, x));
       const Y = S.ground - h.length;
@@ -210,11 +211,11 @@ export const PHU_KIEN_22 = {
   88: {
     ten: "Thuỷ cầu kim ngư",
     id: "acc_cau_ca",
-    ve({ S, J, k, ngang, sau, phat, cham }) {
+    ve({ S, J, k, sau, phat, cham }) {
       const B = { m: [MAIN, 0], n: [MAIN, 1], o: [MAIN, 2], s: [SUB, 0], S: [SUB, 1], w: [WHITE, 0], k: [GRIP, 3] }; // prettier-ignore
       const A = ["...ooooo...", "..owwmmmo..", ".owwmmmmmo.", "omwmmssmmmo", "omSmsssksmo", "omSSsssssmo", "omSmsssSmmo", "onmmmSSmmno", ".onmmmmmno.", "..onnnnno..", "...ooooo..."]; // prettier-ignore
       const C = ["...ooooo...", "..owwmmmo..", ".owwmmmmmo.", "omwmmmmmmmo", "omSmmssmmmo", "omSSsssksmo", "omSmssssSmo", "onmmmSSmmno", ".onmmmmmno.", "..onnnnno..", "...ooooo..."]; // prettier-ignore
-      const X = canhDau(S, J, k, ngang || sau ? -1 : 1, 11);
+      const X = canhDau(S, J, k, benBay(J, sau ? -1 : 1), 11);
       const Y = Math.max(2, J.headAnchor.y - 6 * k - (phat > 0 ? 1 : 0));
       dong(cham, S, phat > 0 ? A : C, B, X, Y, 300);
       return 0;
@@ -228,7 +229,7 @@ export const PHU_KIEN_22 = {
       const B = { m: [MAIN, 0], n: [MAIN, 1], w: [WHITE, 0], s: [SUB, 0], S: [SUB, 1], k: [GRIP, 3] }; // prettier-ignore
       const TO = ["..kkk..", ".kmwmk.", "kwmmmnk", "kmmwmnk", ".kkkkk.", "..ksk..", "..ksk.."];
       const BE = [".kkk.", "kmwnk", "kwmnk", ".ksk.", ".ksk."];
-      const nam = Math.abs(J.headAnchor.x - hong.x) > 8 * k;
+      const nam = dangNam(J, hong, k);
       [-15.5, -8.5, 8.5, 15.5].forEach((x, i) => {
         const h = i === 0 || i === 2 ? TO : BE;
         const w = h[0].length;

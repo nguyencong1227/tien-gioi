@@ -1,7 +1,8 @@
 // Lô ngoại hình hai mươi ba (QUYET_DINH_M3 mục 100.4 + 102.4, #2830): kiểu tóc 109-112, mặt 107-110, phụ kiện 91-94, ngoại hình vũ khí 96-99. CHỜ DUYỆT, CHƯA vào gói game.
 // Cùng dạng bảng và bút vẽ với `lo-22.mjs`; món nào người dùng tick thì mới nối vào gói.
+import { benBay, canhDau, dangNam } from "./ben-mon.mjs";
 import { lerp, RAMP } from "./layers.mjs";
-import { canhDau, dong } from "./lo-13.mjs";
+import { dong } from "./lo-13.mjs";
 import { kieu } from "./lo-14.mjs";
 import { kieuGiu } from "./lo-18.mjs";
 
@@ -185,7 +186,7 @@ export const PHU_KIEN_23 = {
       const SAU = ["...kkkkk...", ".kkmmmmmkk.", "knnmmmmmnnk", "knnmmmmmnnk", "knnmmkmmnnk", ".kkmmkmmkk.", "..kmmnmmk..", "..knknknk..", "..kk.k.kk.."]; // prettier-ignore
       const h = sau ? SAU : ngang ? NGANG : TRUOC;
       const w = 13;
-      const nam = Math.abs(J.headAnchor.x - hong.x) > 8 * k;
+      const nam = dangNam(J, hong, k);
       const x = ngang || nam ? hong.x - 14 * k - w / 2 : hong.x + (sau ? 1 : -1) * 15 * k - w / 2;
       const X = Math.max(2, Math.min(S.W - w - 3, x));
       const Y = S.ground - h.length;
@@ -198,12 +199,12 @@ export const PHU_KIEN_23 = {
   92: {
     ten: "Mật phong tuỳ thân",
     id: "acc_ong_mat",
-    ve({ S, J, k, ngang, sau, phat, cham }) {
+    ve({ S, J, k, sau, phat, cham }) {
       const B = { m: [MAIN, 0], n: [MAIN, 1], s: [SUB, 0], S: [SUB, 1], w: [WHITE, 0], k: [GRIP, 3] }; // prettier-ignore
       const THAN = ["..kkkkkkk..", ".kmkmmkmmk.", "kkmkmmkmkmk", ".kmknnkmmmk", "..kkkkkkk.."];
       const CANH = ["..sss.sss..", ".sswssswss.", ".sswssswss.", "..sssssss.."];
       const CUP = ["...........", "...........", "sss.....sss", ".sswssswss."];
-      const X = canhDau(S, J, k, ngang || sau ? -1 : 1, 11);
+      const X = canhDau(S, J, k, benBay(J, sau ? -1 : 1), 11);
       const Y = Math.max(2, J.headAnchor.y - 6 * k - (phat > 0 ? 1 : 0));
       dong(cham, S, phat > 0 ? CANH : CUP, B, X, Y, 299);
       dong(cham, S, THAN, B, X, Y + 4, 300);
@@ -225,7 +226,7 @@ export const PHU_KIEN_23 = {
       };
       const TO = ["...o...", "..owo..", ".owmno.", ".owmno.", ".owmnoo", "sowmnsS", "ssomnSS"];
       const BE = ["..o..", ".owo.", "owmno", "owmno", "somnS"];
-      const nam = Math.abs(J.headAnchor.x - hong.x) > 8 * k;
+      const nam = dangNam(J, hong, k);
       [-15.5, -8.5, 8.5, 15.5].forEach((x, i) => {
         const h = i === 0 || i === 2 ? TO : BE;
         const w = h[0].length;

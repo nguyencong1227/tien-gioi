@@ -25,12 +25,12 @@ const CHO = { nam: "nam", nu: "nữ", chung: "nam và nữ" };
 const TA = {
   toc: {
     125: "ly kem trắng trong vỏ bánh quế vàng, quả anh đào màu dây",
-    126: "hải đăng khoang trắng xen màu dây, rọi sáng hai bên",
+    126: "hải đăng khoang trắng xen màu dây, rọi sáng một bên",
     127: "đồng hồ báo thức hai chuông vàng, vỏ màu dây",
     128: "gà con vàng ngồi trong vỏ trứng trắng",
   },
   mat: {
-    123: "khẩu trang hồng vẽ mũi và miệng mèo",
+    123: "khẩu trang trắng vẽ mũi hồng và miệng mèo xám",
     124: "hai má hồng tròn to như búp bê",
     125: "bịt mắt ngủ hồng, vẽ hai mí nhắm trắng",
     126: "mặt nạ phòng độc sẫm, hộp lọc viền vàng",

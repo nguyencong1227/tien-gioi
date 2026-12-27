@@ -340,6 +340,44 @@ const NPC_GOC: NpcDef[] = [
     ],
     color: 0x3a6a7a,
   },
+  // Sứ giả Thanh Vân Kiếm Tông (Đại Ung, điểm đến tông môn mục 83 #3132): đệ tử Thanh Vân được đại tông sai tới Hàn Vân trạm xem biên sự.
+  // Đại Ung (nhà Thanh Vân) CHƯA dựng bản đồ → mượn trạm bắc như sứ giả Huyền Vũ `uy_tri_han`; hợp cảnh giới thưởng Nguyên Anh (việc phụ `tv_kiem_han_van`).
+  // Nguồn thoại: viết lại `docs/SO_LORE_DOT_4.md` mục 2 (kiếm để dùng không để treo; hệ kim chính đạo; hòa ước chỉ là giấy nếu không có người cầm kiếm) — KHÔNG chữ Hán, KHÔNG tên riêng truyện/game khác.
+  // Sứ giả + việc phụ là MỘT đơn vị (dòng 3 hứa thưởng) — dựng cùng lúc với `tv_kiem_han_van`. Đứng NW tâm trạm (1975, 3585): trong trấn r160, cách 4 NPC hiện >64px (data-integrity giữ).
+  {
+    id: "to_kiem_thanh",
+    mapId: HAN_VAN_ID,
+    name: "Tô Kiếm Thanh",
+    title: "Sứ giả Thanh Vân",
+    x: 2005,
+    y: 3625,
+    dialog: [
+      "Ta Tô Kiếm Thanh, sứ giả Thanh Vân Kiếm Tông. Đại tông sai ta tới Hàn Vân xem biên sự — kiếm của chúng ta là để dùng, không phải để treo, nên ta tìm kẻ dám ra tay.",
+      "Thanh Vân Kiếm Tông ở giữa trung nguyên, hệ kim, chính đạo, kiếm khí rạch mây làm đôi. Hòa ước với các môn phái chỉ là giấy nếu không có người cầm kiếm đằng sau.",
+      "Băng nguyên ngoài trạm có Cốt Tượng, xương dày máu bền. Hạ vài con, mang cốt về trạm, ta nhìn được tay kiếm của ngươi — làm tròn thì có thưởng.",
+      "Đại sư huynh thường nói: kiếm giỏi chưa gì, biết dùng kiếm đúng chỗ mới là giỏi. Ngươi lập uy ở đây, ta sẽ tiến cử ngươi với bậc tiền bối trong tông.",
+    ],
+    color: 0x7a8ab0,
+  },
+  // Kiếm khách Yến Bắc Quy (Ngân Hạc Kiếm Tông, điểm đến nhánh bắc phụ thuộc Huyền Vũ, mục 83 #3132 PR2): tông nhỏ hệ hỏa, tham lam, đệ tử xuống núi phải thắng đủ trăm trận.
+  // Đặt ở Hàn Vân Trạm — nối việc liên lạc Ngân Hạc ↔ Huyền Vũ (issue gợi ý "nối việc liên lạc với uy_tri_han"); trạm là khu an toàn, mốc cảnh giới chỉ chặn *nhận* việc (minRealm Trúc Cơ), KHÔNG chặn di chuyển vào trấn.
+  // Nguồn thoại: viết lại `docs/SO_LORE_DOT_4.md` mục 3 (Yến Bắc Quy tự quảng cáo "người có mắt tốt… cần một tri kỷ"; giọng buôn bán quan hệ) — KHÔNG chữ Hán, KHÔNG xưng "bạn", KHÔNG tên riêng truyện/game khác.
+  // Chưa vẽ mới (E không làm đồ hoạ; Dev I vẽ riêng sau): mượn khung kiếm nhân giả `kiem_nhan_gia` như sứ giả Thanh Vân (pushAlias trong gen-assets.mjs). Đứng SE tâm trạm (2110, 3600): trong trấn, không cản, cách 5 NPC hiện >64px (data-integrity giữ).
+  {
+    id: "yen_bac_quy",
+    mapId: HAN_VAN_ID,
+    name: "Yến Bắc Quy",
+    title: "Kiếm khách Ngân Hạc",
+    x: 2110,
+    y: 3600,
+    dialog: [
+      "Ta Yến Bắc Quy, kiếm khách Ngân Hạc Kiếm Tông. Đạo hữu có đôi mắt tốt — người có mắt tốt, sớm muộn cũng cần một tri kỷ như ta.",
+      "Ngân Hạc ta là tông nhỏ dưới trướng Huyền Vũ Môn, hệ hỏa. Đệ tử xuống núi phải thắng đủ trăm trận mới được về — ta đã thắng chín mươi chín, đang gác kiếm chờ trận cuối.",
+      "Đạo hữu muốn bước vào cửa này, ta dẫn được. Chỉ là chuyện buôn bán mà thôi — ta thích đầu tư vào người có tương lai, chứ không phải lòng.",
+      "Ta có tin cần gửi về Huyền Vũ Môn nhưng thân khách xứ, vào cửa đại tông thì mất công. Chịu mang tới cho Úy Trì Hàn ở trạm thì ta nhớ ơn — làm xong có quà cho đạo hữu.",
+    ],
+    color: 0xb07a5a,
+  },
   // Tuyết Đao Quan (Lang Hoang, D1 #1466 lát A2): thợ rèn bộ V. Tâm trạm (2048, 3136), r 160 px; đứng bên phải tâm (+130, +30) như thợ rèn Lạc Hà (ô đi lại được, trong trạm: `data-integrity.test.ts` giữ).
   // Nhân vật GỐC Tiên Giới (`docs/KICH_BAN_CHUONG_5_6.md` mục 3.1); đã có tranh RIÊNG (mũ lông trắng, búa nhỏ + kìm kẹp sắt nung; #1465, rà soát #1806).
   {

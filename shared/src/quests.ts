@@ -1882,6 +1882,59 @@ export const QUESTS: QuestDef[] = [
       ],
     },
   },
+  // Việc phụ sứ giả Thanh Vân Kiếm Tông (Tô Kiếm Thanh, mục 83 #3132): điểm đến tông môn nguồn ở Hàn Vân Trạm. Thanh Vân là kiếm tông hệ kim chính đạo,
+  // nên việc phụ là thử kiếm — hạ Cốt Tượng (máu dày, đánh không đau chỉ mất kiên nhẫn) ở băng nguyên + mang cốt về trạm làm bằng chứng tay kiếm. Thưởng exp + đan có sẵn, KHÔNG kinh quyển / trang bị mới.
+  // Monster / vật phẩm sinh ở Hàn Vân (monsterCapOf > 0: `cot_tuong`/`tuong_cot`, dùng trong chuỗi chính `cot_tuong_cot`); exp 7,200 (dải việc phụ Nguyên Anh 5,760-8,000, trên sàn 2 % bậc nhận). Sau khi cộng việc này: tổng việc phụ Nguyên Anh 40,284 / trần 5 % thanh = 50,004 → còn dư 9,720; tổng thưởng 1-lần (chính+phụ) 13,50 % tổng thanh 3 bậc < trần 16,5 % (đo quest-caps.test.ts / quest-reward.test.ts).
+  // Sứ giả + việc phụ là MỘT đơn vị (npcs.ts `to_kiem_thanh` thoại dòng 3 hứa thưởng) — dựng cùng lúc.
+  {
+    id: "tv_kiem_han_van",
+    title: "Kiếm uy Hàn Vân",
+    giver: "to_kiem_thanh",
+    desc: "Việc phụ (không bắt buộc): sứ giả Thanh Vân thử tay kiếm, sai hạ Cốt Tượng nơi băng nguyên, gom cốt mang về trạm làm bằng chứng.",
+    steps: [
+      { kind: "kill", monster: "cot_tuong", count: 10 },
+      { kind: "collect", itemId: "tuong_cot", count: 8 },
+    ],
+    rewards: {
+      exp: 7200,
+      items: [{ itemId: "thuong_hoi_huyet_dan", qty: 3 }],
+    },
+    minRealm: { realm: 4, tier: 0 },
+    talk: {
+      offer: [
+        "Cốt Tượng máu dày như núi, đánh không đau chỉ mất kiên nhẫn. Kiếm của Thanh Vân là để dùng — ra băng nguyên, hạ mười con, ta nhìn được tay ngươi.",
+        "Mang về tám khúc cốt làm bằng chứng. Làm tròn, ta có thưởng cho kẻ dám dùng kiếm.",
+      ],
+      progress: ["Cốt Tượng chậm, cứ đánh đều tay. Đừng để Phong Nha vây khi đang mải đánh nó."],
+      complete: [
+        "Cốt còn nguyên, đúng tay kiếm khách sống sót. Ngươi xứng với danh kiếm của Thanh Vân.",
+        "Ba viên Thượng Hồi Huyết Đan, phòng thân lúc lâm trận. Cầm lấy — biên ải ngoài kia không nể kiếm ai.",
+      ],
+    },
+  },
+  // Việc phụ kiếm khách Yến Bắc Quy (Ngân Hạc Kiếm Tông, mục 83 #3132 PR2): tông nhỏ phụ thuộc Huyền Vũ → việc liên lạc giữa hai tông (issue gợi ý ý tưởng 3 "mang tin về Huyền Vũ").
+  // Kiểu talk-only (nói với Yến Bắc Quy nhận lời gửi → mang tới nói với sứ giả Huyền Vũ uy_tri_han → về báo): KHÔNG kill quái Nguyên Anh ở Hàn Vân nên KHÔNG đụng monster-realm; mốc cảnh giới chỉ chặn *nhận* việc (minRealm Trúc Cơ).
+  // exp 350 = trên sàn 2 % Trúc Cơ (305), trong số dư trần side 413 (809 + 350 = 1159 <= trần 1222, #2641); talk-only nên thưởng nhỏ, KHÔNG kinh quyển / trang bị. Sứ giả + việc phụ là MỘT đơn vị (npcs.ts `yen_bac_quy` thoại dòng 4 hứa quà).
+  {
+    id: "ybq_tin_huyen_vu",
+    title: "Tin gửi Huyền Vũ",
+    giver: "yen_bac_quy",
+    desc: "Việc phụ (không bắt buộc): Yến Bắc Quy nhờ mang một lời gửi về Huyền Vũ Môn cho sứ giả Úy Trì Hàn đang đóng ở Hàn Vân trạm.",
+    steps: [{ kind: "talk", npcId: "uy_tri_han" }],
+    rewards: { exp: 350 },
+    minRealm: { realm: 2, tier: 0 },
+    talk: {
+      offer: [
+        "Ta có một lời cần gửi về Huyền Vũ Môn, nhưng thân là kiếm khách khách xứ, bước vào cửa đại tông thì mất thì giờ. Đạo hữu chịu mang tới cho Úy Trì Hàn ở trạm, ta nhớ ơn.",
+        "Ngân Hạc ta nhỏ, phải dựa Huyền Vũ mà đứng. Lời ta gửi không lớn, nhưng đúng lúc thì giá trị hơn một túi Linh thạch.",
+      ],
+      progress: ["Tìm Úy Trì Hàn — sứ giả Huyền Vũ đứng phía nam tâm Hàn Vân trạm."],
+      complete: [
+        "Úy Trì Hàn đã nhận lời gửi của ta à? Tốt. Đạo hữu là người đáng tin — đáng để ta đầu tư.",
+        "Nắm tay kiếm khách như đạo hữu, sớm muộn cũng có dùng. Cầm lấy chút tu vi này, coi như lời cảm ơn của ta.",
+      ],
+    },
+  },
   // Việc phụ sứ giả Kim Cương Tự (Huệ Nghiêm, mục 83 #2036 lô ii): điểm đến tông môn nguồn ở Hương Hỏa Trạm (Ma Xà Hoang).
   // Sứ giả dạy đồ đệ trừ ma hộ biên, nên việc phụ là tẩy uế xà miếu — thưởng exp sàn + đan có sẵn, KHÔNG thưởng kinh quyển / trang bị mới (ràng buộc #2036).
   // Monster / vật phẩm sinh ở Ma Xà Hoang; exp ở SÀN 2 % Kim Đan (960 = ceil(2 % thanh bậc nhận)), dưới trần side 8 % (#2641) và tổng 1-lần 16,5 %; đo thật kim-dan-world.test.ts / quest-reward.test.ts.

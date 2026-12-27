@@ -25,6 +25,23 @@ import { PHU_KIEN_24 } from "./lo-24.mjs";
 import { PHU_KIEN_25 } from "./lo-25.mjs";
 import { PHU_KIEN_26 } from "./lo-26.mjs";
 import { PHU_KIEN_27 } from "./lo-27.mjs";
+import { PHU_KIEN_28 } from "./lo-28.mjs";
+import { PHU_KIEN_29 } from "./lo-29.mjs";
+import { PHU_KIEN_30 } from "./lo-30.mjs";
+import { PHU_KIEN_31 } from "./lo-31.mjs";
+import { PHU_KIEN_32 } from "./lo-32.mjs";
+import { PHU_KIEN_33 } from "./lo-33.mjs";
+import { PHU_KIEN_34 } from "./lo-34.mjs";
+import { PHU_KIEN_35 } from "./lo-35.mjs";
+import { PHU_KIEN_36 } from "./lo-36.mjs";
+import { PHU_KIEN_37 } from "./lo-37.mjs";
+import { PHU_KIEN_38 } from "./lo-38.mjs";
+import { PHU_KIEN_39 } from "./lo-39.mjs";
+import { PHU_KIEN_40 } from "./lo-40.mjs";
+import { PHU_KIEN_41 } from "./lo-41.mjs";
+import { PHU_KIEN_42 } from "./lo-42.mjs";
+import { PHU_KIEN_43 } from "./lo-43.mjs";
+import { PHU_KIEN_44 } from "./lo-44.mjs";
 import { PHU_KIEN_9 } from "./lo-9.mjs";
 
 const { MAIN, SUB, WHITE, GOLD, LIP } = RAMP;
@@ -52,7 +69,7 @@ const SAU_LUNG = new Set([
 ]);
 
 export function phuKienLayer2(S, J0, ma) {
-  const J = khungNet(J0, SAU_LUNG.has(+ma));
+  const J = { ...khungNet(J0, SAU_LUNG.has(+ma)), sauDau: false };
   const cheo = !!J.cheo;
   // bên phải màn hình là cánh / cờ ở phía XA khi nhìn chéo: ngắn lại; bên trái chĩa về sau nên giữ nguyên
   const be = (s) => (cheo && s > 0 ? 0.62 : 1);
@@ -83,7 +100,24 @@ export function phuKienLayer2(S, J0, ma) {
     !PHU_KIEN_24[ma] &&
     !PHU_KIEN_25[ma] &&
     !PHU_KIEN_26[ma] &&
-    !PHU_KIEN_27[ma]
+    !PHU_KIEN_27[ma] &&
+    !PHU_KIEN_28[ma] &&
+    !PHU_KIEN_29[ma] &&
+    !PHU_KIEN_30[ma] &&
+    !PHU_KIEN_31[ma] &&
+    !PHU_KIEN_32[ma] &&
+    !PHU_KIEN_33[ma] &&
+    !PHU_KIEN_34[ma] &&
+    !PHU_KIEN_35[ma] &&
+    !PHU_KIEN_36[ma] &&
+    !PHU_KIEN_37[ma] &&
+    !PHU_KIEN_38[ma] &&
+    !PHU_KIEN_39[ma] &&
+    !PHU_KIEN_40[ma] &&
+    !PHU_KIEN_41[ma] &&
+    !PHU_KIEN_42[ma] &&
+    !PHU_KIEN_43[ma] &&
+    !PHU_KIEN_44[ma]
   )
     throw new Error(`phuKienLayer2: không có phụ kiện '${ma}'`);
   const L = new Layer(S.W, S.H);
@@ -129,7 +163,13 @@ export function phuKienLayer2(S, J0, ma) {
     }
   };
   const nho = [];
-  const cham = (x, y, ramp, tone, d) => nho.push([Math.round(x), Math.round(y), ramp, tone, d]);
+  const cham = (x, y, ramp, tone, d) => {
+    [x, y] = [Math.round(x), Math.round(y)];
+    // món một bên hết chỗ thì nép sau đầu (`neSauDau`)
+    if (J.sauDau && Math.hypot(x + 0.5 - J.headAnchor.x, y + 0.5 - J.headAnchor.y) < S.headR + 1)
+      return;
+    nho.push([x, y, ramp, tone, d]);
+  };
   let dauCao = 0;
   const moi =
     PHU_KIEN_3[ma] ??
@@ -156,7 +196,24 @@ export function phuKienLayer2(S, J0, ma) {
     PHU_KIEN_24[ma] ??
     PHU_KIEN_25[ma] ??
     PHU_KIEN_26[ma] ??
-    PHU_KIEN_27[ma];
+    PHU_KIEN_27[ma] ??
+    PHU_KIEN_28[ma] ??
+    PHU_KIEN_29[ma] ??
+    PHU_KIEN_30[ma] ??
+    PHU_KIEN_31[ma] ??
+    PHU_KIEN_32[ma] ??
+    PHU_KIEN_33[ma] ??
+    PHU_KIEN_34[ma] ??
+    PHU_KIEN_35[ma] ??
+    PHU_KIEN_36[ma] ??
+    PHU_KIEN_37[ma] ??
+    PHU_KIEN_38[ma] ??
+    PHU_KIEN_39[ma] ??
+    PHU_KIEN_40[ma] ??
+    PHU_KIEN_41[ma] ??
+    PHU_KIEN_42[ma] ??
+    PHU_KIEN_43[ma] ??
+    PHU_KIEN_44[ma];
   if (moi)
     dauCao = moi.ve({ cheo, be, nguc, L, S, J, k, G, vai, hong, ngang, sau, truoc, phat, buoc, kep, khep, uon, khoetThan, khoetTay, cham }); // prettier-ignore
 

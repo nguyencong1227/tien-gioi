@@ -1,5 +1,6 @@
 // Lô ngoại hình mười bảy (QUYET_DINH_M3 mục 100.4 + 102.4, #2830): kiểu tóc 85-88, mặt 83-86, phụ kiện 67-70, ngoại hình vũ khí 72-75. CHỜ DUYỆT, CHƯA vào gói game.
 // Cùng dạng bảng và bút vẽ với `lo-16.mjs`; món nào người dùng tick thì mới nối vào gói.
+import { dangNam } from "./ben-mon.mjs";
 import { lerp, RAMP } from "./layers.mjs";
 import { chamMat, dong } from "./lo-13.mjs";
 import { kieu } from "./lo-14.mjs";
@@ -181,7 +182,7 @@ export const PHU_KIEN_17 = {
       const LUNG = ["....kkkkk....", "...kmmmmnk...", "...kmmmmnk...", "...kmmmmnk...", "..kkmmmmnkk..", ".kmmmMMmmnnk.", ".kmmmMMmmnnk.", ".kmmmMMmmnnk.", ".kmmmMMmnnnk.", "..kmmmmmnnk..", "..kkkmmnkkk..", ".....kkk....."]; // prettier-ignore
       // vẫy cánh: cánh khép sát thân / xoè ra hai bên
       const CANH = [[1, 6, ["kk.........kk", "kmk.......knk", ".k.........k."]], [0, 6, []]]; // prettier-ignore
-      const nam = Math.abs(J.headAnchor.x - hong.x) > 8 * k;
+      const nam = dangNam(J, hong, k);
       const x = ngang || nam ? hong.x - 14 * k - 6.5 : hong.x + (sau ? 1 : -1) * 15 * k - 6.5;
       const X = Math.max(2, Math.min(S.W - 15, x));
       const Y = S.ground - 13;

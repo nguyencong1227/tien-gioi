@@ -49,9 +49,9 @@ describe("mũ góc chéo", () => {
     const chu = (L: Lop) => `${L.ramp.join()}|${L.tone.join()}`;
     for (const [d, thang] of CHEO) {
       expect(new Set(MU.map((m) => chu(mu(d, m)))).size).toBe(MU.length);
-      // mũ tròn trơn nhìn sau lưng thì hai góc giống nhau là đúng; còn lại phải khác
+      // mũ tròn trơn nhìn sau lưng thì hai góc giống nhau là đúng (2, 3, 5, 25, 29, 30 và tổ ong 111 từ khi bỏ mật); còn lại phải khác
       const giong = MU.filter((m) => chu(mu(d, m)) === chu(mu(thang, m)));
-      expect(giong.length, `${d}: ${giong}`).toBeLessThanOrEqual(d === "down_right" ? 0 : 6);
+      expect(giong.length, `${d}: ${giong}`).toBeLessThanOrEqual(d === "down_right" ? 0 : 7);
     }
   });
 
@@ -75,6 +75,26 @@ describe("mũ góc chéo", () => {
     for (const x of [-Math.round(R * 0.3) + 1, Math.round(R * 0.5)])
       for (const y of [0, 1])
         expect(L.ramp[(T.oy + y) * T.w + T.ox + x], `mắt ${x},${y}`).toBeLessThan(0);
+  });
+
+  it("dời bộ phận không để lại điểm trống lẻ nhìn xuyên ra nền; khoảng trống cố ý (nhìn thẳng đã có) thì còn", () => {
+    const ho = (L: Lop) => {
+      const n: string[] = [];
+      for (let y = 1; y < L.h - 1; y++)
+        for (let x = 1; x < L.w - 1; x++) {
+          const i = y * L.w + x;
+          if (L.ramp[i]! < 0 && [i - 1, i + 1, i - L.w, i + L.w].every((j) => L.ramp[j]! >= 0)) n.push(`${x},${y}`); // prettier-ignore
+        }
+      return n;
+    };
+    const hong: string[] = [];
+    for (const C of CO)
+      for (const ma of MU)
+        for (const [d, thang] of CHEO)
+          if (!ho(mu(thang, ma, C)).length && ho(mu(d, ma, C)).length)
+            hong.push(`${ma} ${C.headR} ${d}: ${ho(mu(d, ma, C)).join(" ")}`);
+    expect(hong).toEqual([]);
+    for (const [d] of CHEO) expect(ho(mu(d, "84")).length, `84 ${d}`).toBe(2);
   });
 
   it("phủ đỉnh đầu hay không thì góc chéo giống nhìn thẳng (bộ ghép dựa vào đó để giấu búi tóc)", () => {

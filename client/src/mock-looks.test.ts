@@ -112,7 +112,7 @@ describe("mockLookOf", () => {
     expect(dyeA.size).toBeGreaterThanOrEqual(4); // và nhuộm A đổi qua nhiều giá trị chứ không đứng yên
   });
 
-  it("xoay đủ tóc, mặt, hài, 6 bậc pháp bào + mọi y phục, áo choàng ngoại trang đúng giới, kiếm mẫu + 12 kiếm trang bị + mọi kiếm ngoại trang (phủ trọn 100% PNG trong gói) ngay trong 50 bot đầu", () => {
+  it("xoay đủ tóc, mặt, hài, 6 bậc pháp bào + mọi y phục, áo choàng ngoại trang đúng giới, kiếm mẫu + 12 kiếm trang bị + mọi kiếm ngoại trang (phủ trọn 100% PNG trong gói) ngay trong vòng xoay đầu tiên", () => {
     expect(MOCK_BOOTS_CODES.map((c) => artCode(c, AVATAR_ART_L0.boots))).toEqual([
       ...AVATAR_ART_L0.boots,
     ]);
@@ -183,8 +183,25 @@ describe("mockLookOf", () => {
     const bootsByGender = [new Set<number>(), new Set<number>()];
     const outfitsByGender = [new Set<string>(), new Set<string>()];
     const cloaksByGender = [new Set<number>(), new Set<number>()];
+    // Chu kỳ xoay của mỗi ô theo giới = số mã của ô (rồi `k % chu_ky`); y phục / kiếm có thêm offset pháp bào /
+    // vũ khí (`MOCK_ROBE_IDS` / `MOCK_WEAPON_IDS`). Tự tính để khỏi ghi cứng con số — thêm mã ô nào cũng đủ phủ.
+    const periodOfGioi = (gc: 0 | 1): number => {
+      const gioi = genderOfCode(gc);
+      return Math.max(
+        codesOf("hair", gioi).length,
+        codesOf("face", gioi).length,
+        MOCK_ROBE_IDS.length + codesOf("outfit", gioi).length,
+        1 + codesOf("cloak", gioi).length,
+        1 + codesOf("hat", gioi).length,
+        1 + codesOf("accessory", gioi).length,
+        MOCK_WEAPON_IDS.length + codesOf("weaponSkin", gioi).length,
+      );
+    };
+    // Đủ bot để vòng xoay đầu tiên chạm đủ mọi tờ lớp: số bot = 2 × (chu kỳ lớn nhất của mọi ô theo giới).
+    // Hai giới xen kẽ nên cần >= 2 × chu kỳ lớn nhất để mọi mã mọi giới đều có bot chạm; ít hơn thì mã cuối không ai gặp.
+    const BOT_COVER = 2 * Math.max(periodOfGioi(0), periodOfGioi(1));
     const touchedFiles = new Set<string>();
-    for (let i = 0; i < 50; i++) {
+    for (let i = 0; i < BOT_COVER; i++) {
       const m = mockLookOf(i);
       const gender = genderOfCode(m.gender);
       const l = decodeLook(m.look, gender);

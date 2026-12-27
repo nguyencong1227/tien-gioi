@@ -3,7 +3,7 @@
 // Mũ vẽ TRÊN CÙNG các lớp đầu và tự phủ búi của kiểu tóc 1-8. Búi đôi, quai tóc, trâm dài của các kiểu sau rộng hơn mũ nên bộ ghép giấu phần tóc trên hàng `o_dau.cat_toc` khi mũ phủ đỉnh đầu (`phuDinh` ở `compose.mjs`); mũ mới phải có điểm đặc ở cột giữa đầu phía trên hàng đó, dải buộc trán thì không.
 import { laCheo } from "./goc-cheo.mjs";
 import { headTileSize, Layer, lerp, RAMP } from "./layers.mjs";
-import { chieuMu, LopTach } from "./mu-cheo.mjs";
+import { chieuMu, diemHo, lapHo, LopTach } from "./mu-cheo.mjs";
 import { MU_TP2 } from "./trang-phuc-2.mjs";
 import { MU_TP3 } from "./trang-phuc-3.mjs";
 import { MU_TP4 } from "./trang-phuc-4.mjs";
@@ -28,6 +28,24 @@ import { MU_TP23 } from "./trang-phuc-23.mjs";
 import { MU_TP24 } from "./trang-phuc-24.mjs";
 import { MU_TP25 } from "./trang-phuc-25.mjs";
 import { MU_TP26 } from "./trang-phuc-26.mjs";
+import { MU_TP27 } from "./trang-phuc-27.mjs";
+import { MU_TP28 } from "./trang-phuc-28.mjs";
+import { MU_TP29 } from "./trang-phuc-29.mjs";
+import { MU_TP30 } from "./trang-phuc-30.mjs";
+import { MU_TP31 } from "./trang-phuc-31.mjs";
+import { MU_TP32 } from "./trang-phuc-32.mjs";
+import { MU_TP33 } from "./trang-phuc-33.mjs";
+import { MU_TP34 } from "./trang-phuc-34.mjs";
+import { MU_TP35 } from "./trang-phuc-35.mjs";
+import { MU_TP36 } from "./trang-phuc-36.mjs";
+import { MU_TP37 } from "./trang-phuc-37.mjs";
+import { MU_TP38 } from "./trang-phuc-38.mjs";
+import { MU_TP39 } from "./trang-phuc-39.mjs";
+import { MU_TP40 } from "./trang-phuc-40.mjs";
+import { MU_TP41 } from "./trang-phuc-41.mjs";
+import { MU_TP42 } from "./trang-phuc-42.mjs";
+import { MU_TP43 } from "./trang-phuc-43.mjs";
+import { MU_TP44 } from "./trang-phuc-44.mjs";
 import { MU_TP9 } from "./trang-phuc-9.mjs";
 
 export const MU = {
@@ -53,6 +71,9 @@ export function muTile(S, dir, ma) {
     const nhoNgang = sau ? [] : veMu(S, "right", ma)[1];
     const T = headTileSize(S);
     [L, nho] = chieuMu(L, nho, { R: S.headR, T, ma, sau, nhoNgang });
+    const ho = diemHo(L, nho);
+    // nét thẳng cũng hở thì là khoảng trống cố ý (quai, chùm lông...): giữ nguyên
+    if (ho.length && !diemHo(...veMu(S, sau ? "up" : "down", ma)).length) lapHo(L, ho);
   }
   L.finish();
   for (const [x, y, ramp, tone] of nho) L.put(x, y, ramp, tone, 60, 99);
@@ -88,6 +109,24 @@ function veMu(S, dir, ma) {
     !MU_TP24[ma] &&
     !MU_TP25[ma] &&
     !MU_TP26[ma] &&
+    !MU_TP27[ma] &&
+    !MU_TP28[ma] &&
+    !MU_TP29[ma] &&
+    !MU_TP30[ma] &&
+    !MU_TP31[ma] &&
+    !MU_TP32[ma] &&
+    !MU_TP33[ma] &&
+    !MU_TP34[ma] &&
+    !MU_TP35[ma] &&
+    !MU_TP36[ma] &&
+    !MU_TP37[ma] &&
+    !MU_TP38[ma] &&
+    !MU_TP39[ma] &&
+    !MU_TP40[ma] &&
+    !MU_TP41[ma] &&
+    !MU_TP42[ma] &&
+    !MU_TP43[ma] &&
+    !MU_TP44[ma] &&
     !MU_TP5_U[ma]
   )
     throw new Error(`muTile: không có mũ '${ma}'`);
@@ -261,6 +300,24 @@ function veMu(S, dir, ma) {
     MU_TP24[ma] ??
     MU_TP25[ma] ??
     MU_TP26[ma] ??
+    MU_TP27[ma] ??
+    MU_TP28[ma] ??
+    MU_TP29[ma] ??
+    MU_TP30[ma] ??
+    MU_TP31[ma] ??
+    MU_TP32[ma] ??
+    MU_TP33[ma] ??
+    MU_TP34[ma] ??
+    MU_TP35[ma] ??
+    MU_TP36[ma] ??
+    MU_TP37[ma] ??
+    MU_TP38[ma] ??
+    MU_TP39[ma] ??
+    MU_TP40[ma] ??
+    MU_TP41[ma] ??
+    MU_TP42[ma] ??
+    MU_TP43[ma] ??
+    MU_TP44[ma] ??
     MU_TP5_U[ma]
   )?.ve({
     L,

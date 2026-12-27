@@ -1,5 +1,6 @@
 // Lô ngoại hình chín (QUYET_DINH_M3 mục 100.4 + 102.4, #2830): kiểu tóc 53-56, mặt 51-54, phụ kiện 35-38, ngoại hình vũ khí 40-43. CHỜ DUYỆT, CHƯA vào gói game.
 // Cùng dạng bảng và bút vẽ với `lo-8.mjs`; món nào người dùng tick thì mới nối vào gói.
+import { benBay, dangNam, neSauDau } from "./ben-mon.mjs";
 import { hai } from "./dau-moi.mjs";
 import { RAMP } from "./layers.mjs";
 import { cham } from "./lo-3.mjs";
@@ -228,7 +229,7 @@ export const PHU_KIEN_9 = {
       const SAU = ["kkk.kkk", "kmk.kmk", "kmk.kmk", "kmkkkmk", "kmmmmmk", "kmmmmmk", ".knnnk.", "kmmmmmk", "knmmmnk", ".kkkkk."]; // prettier-ignore
       const h = sau ? SAU : ngang ? NGANG : TRUOC;
       const w = h[4].length;
-      const nam = Math.abs(J.headAnchor.x - hong.x) > 8 * k;
+      const nam = dangNam(J, hong, k);
       const x = ngang || nam ? hong.x - 14 * k - w / 2 : hong.x + (sau ? 1 : -1) * 15 * k - w / 2;
       const X = Math.max(2, Math.min(S.W - w - 2, x));
       // nhún một điểm theo nhịp
@@ -301,11 +302,10 @@ export const PHU_KIEN_9 = {
       const LO = ["...kgk...", "..kmnsk..", ".kkkkkkk.", "kghhhhhhk", "kmkkkkksk", "kmkfgFksk", "kmkFfFksk", ".knnnssk.", "..kkkkk..", ".kgk.khk.", ".kk...kk."]; // prettier-ignore
       const KHOI = phat > 0.5 ? ["...ww....", "..wwwv...", "...vv.ww.", ".....vv.."] : ["....ww...", "...wwwv..", ".ww.vv...", "..vv....."]; // prettier-ignore
       const { x: hx, y: hy } = J.headAnchor;
-      const s = truoc ? 1 : -1;
-      const nam = Math.abs(hx - J.hipC.x) > 8 * k;
+      const s = benBay(J, truoc ? 1 : -1);
+      const nam = dangNam(J, J.hipC, k);
       const X = (t) => Math.max(2, Math.min(S.W - 11, vai.x + t * 15 * k - 4.5));
-      // chạm mặt (rướn, ngã) thì sang bên kia
-      const x = Math.abs(X(s) + 4.5 - hx) < S.headR + 5 && !nam ? X(-s) : X(nam ? -Math.sign(hx - J.hipC.x) : s); // prettier-ignore
+      const x = neSauDau(S, J, X(nam ? -Math.sign(hx - J.hipC.x) : s), 9);
       const y = Math.max(6, hy - 3 * k + (phat > 0.5 ? -1 : 0));
       dong(cham, S, KHOI, B, x, y - 4, 299);
       dong(cham, S, LO, B, x, y, 300);
