@@ -4078,10 +4078,10 @@ export class WorldScene extends Phaser.Scene {
     // (vào / ra đấu trường là CÙNG gói với vùng gốc: giữ nguyên, không tải lại)
     const samePack = mapPackId(this.map.def.id) === mapPackId(newMap.def.id);
     if (!samePack) packs().release(mapPackId(this.map.def.id));
+    this.dropMapVisual(samePack);
     // vào / ra đấu trường không qua cổng; đầu thai có cảnh riêng
     if (!samePack && !this.momentQueue.has("rebirth"))
       this.momentQueue.push("portalOut", this.time.now);
-    this.dropMapVisual(samePack);
     this.map = newMap;
     // Qua cổng KHÔNG tạo lại scene: dựng lại sơ đồ nối (nút "đang đứng", ẩn trong bí cảnh) và đưa bản đồ lớn về xem bản đồ mình đứng.
     // `mapWasOpen = false` để nếu bản đồ lớn đang mở thì khung hình sau đặt lại camera / tiêu đề theo bản đồ mới.
