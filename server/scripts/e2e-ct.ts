@@ -174,7 +174,7 @@ async function main() {
     /** Trạng thái các sprite CT đang sống: toạ độ, xoay, phóng, khung, hiện, độ sâu, khoá texture. */
     const sprites = async () =>
       (await ev(
-        `window.__scene.ctLayer.active.map((it) => ({ x: it.s.x, y: it.s.y, rot: it.s.rotation, scale: it.s.scaleX, frame: it.frame, visible: it.s.visible, depth: it.s.depth, key: it.key, id: it.id }))`,
+        `window.__scene.ctLayer.active.map((it) => ({ x: it.s.x, y: it.s.y, rot: it.s.rotation, scale: it.s.scaleX, frame: it.frame, visible: it.s.visible, depth: it.s.depth, bossDepth: window.__scene.monsters.get(${ID})?.root.depth ?? NaN, key: it.key, id: it.id }))`,
       )) as {
         x: number;
         y: number;
@@ -183,6 +183,7 @@ async function main() {
         frame: number;
         visible: boolean;
         depth: number;
+        bossDepth: number;
         key: string;
         id: string;
       }[];
@@ -263,9 +264,11 @@ async function main() {
       `đặt ở thân trùm (${s1.x},${s1.y}) ~ (${p1.x},${p1.y})`,
     );
     must(Math.abs(s1.rot - ANG) < 1e-6, `xoay theo hướng đòn: ${s1.rot} = ${ANG}`);
+    // đọc trong CÙNG lượt với sprite: máy chậm thì độ sâu của trùm đổi giữa hai lệnh CDP, so với toạ độ đọc từ trước là đỏ oan
+    const over = Math.max(s1.y, s1.bossDepth) + 1;
     must(
-      Math.abs(s1.depth - (p1.y + 1)) < 1.5,
-      `độ sâu theo hàng y của trùm: ${s1.depth} (hàng y ${p1.y})`,
+      Math.abs(s1.depth - over) < 1.5,
+      `nằm ngay trên trùm: độ sâu ${s1.depth} (trùm ${s1.bossDepth}, hàng y ${s1.y})`,
     );
     must(s1.key.startsWith("ct-ct_01"), `đúng tờ ct_01: ${s1.key}`);
     await wake();
