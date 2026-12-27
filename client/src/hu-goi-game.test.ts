@@ -1,4 +1,4 @@
-// Hình chiêu HU TRONG GAME (HU-01..128 trừ sáu mã đầu rồng / rắn rút lại), hạ tầng (#2869 L1): `npm run hu:dong-goi -w server` sao BYTE-GIỐNG tờ đã duyệt (`docs/art/tu-lam/HU-xx/T.png`) sang `client/public/assets/fx-hu/<idChiêu>.png`
+// Hình chiêu HU TRONG GAME (HU-01..128), hạ tầng (#2869 L1): `npm run hu:dong-goi -w server` sao BYTE-GIỐNG tờ đã duyệt (`docs/art/tu-lam/HU-xx/T.png`) sang `client/public/assets/fx-hu/<idChiêu>.png`
 // + `manifest.json`. Test này canh: từng byte khớp bản đã duyệt, manifest khớp công cụ, ánh xạ theo TÊN khớp `LEARNABLE_SKILLS` (hệ + hình cùng khớp), cỡ ảnh = cỡ khung x số khung,
 // mọi chiêu có tờ, CREDITS liệt kê đủ; và bộ lập kế hoạch từ chối từng kiểu ánh xạ sai (tên không có / trùng, hệ hoặc hình lệch, hai tờ một chiêu, chú thích hỏng).
 import fs from "node:fs";
@@ -42,22 +42,20 @@ const kichCo = (f: string) => {
 };
 
 describe("hình chiêu HU vào game: chỉ tờ ĐÃ TICK", () => {
-  it("`docNguon` bỏ thẻ HU sau `HU_DA_DUYET_DEN` (còn chờ người dùng tick) và mọi mã RÚT LẠI (đầu rồng / rắn, mục 106.1), giữ đủ các thẻ còn lại", () => {
+  it("`docNguon` bỏ thẻ HU sau `HU_DA_DUYET_DEN` (còn chờ người dùng tick) (không mã nào còn rút lại từ mục 115.4), giữ đủ các thẻ còn lại", () => {
     expect(HU_DA_DUYET_DEN).toBe(128);
-    expect([...HU_RUT_LAI].sort((a, b) => a - b)).toEqual([11, 59, 62, 65, 109, 127]);
+    expect([...HU_RUT_LAI]).toEqual([]);
     const that = JSON.parse(fs.readFileSync(path.join(NGUON, "manifest.json"), "utf8")) as {
       ma: Record<string, unknown>;
     };
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "hu-duyet-"));
     try {
       const cuoi = `HU-${String(HU_DA_DUYET_DEN).padStart(2, "0")}`;
-      // thẻ "chưa tick" / "rút lại": bản sao của thẻ cuối nhưng mã vượt `HU_DA_DUYET_DEN` hoặc thuộc `HU_RUT_LAI` (không bị kiểm cỡ vì bị lọc trước)
+      // thẻ "chưa tick": bản sao của thẻ cuối nhưng mã vượt `HU_DA_DUYET_DEN` (không bị kiểm cỡ vì bị lọc trước)
       const gia = {
         [cuoi]: that.ma[cuoi],
         "HU-129": that.ma[cuoi],
         "HU-200": that.ma[cuoi],
-        "HU-11": that.ma[cuoi],
-        "HU-127": that.ma[cuoi],
       };
       fs.writeFileSync(path.join(dir, "manifest.json"), JSON.stringify({ phien_ban: 1, ma: gia }));
       expect(docNguon(dir).map((n) => n.ma)).toEqual([cuoi]);
@@ -73,11 +71,6 @@ describe("hình chiêu HU vào game: chỉ tờ ĐÃ TICK", () => {
     expect(ma).toEqual(
       Array.from({ length: HU_DA_DUYET_DEN }, (_, i) => i + 1).filter((n) => !HU_RUT_LAI.has(n)),
     );
-  });
-  it("mã rút lại KHÔNG có tờ trong game (chiêu về hạt cho tới khi I vẽ lại và người dùng tick)", () => {
-    const co = new Set(kh.sheets.map((s) => s.ma));
-    for (const n of HU_RUT_LAI)
-      expect(co.has(`HU-${String(n).padStart(2, "0")}`), `HU-${n}`).toBe(false);
   });
 });
 
@@ -109,8 +102,10 @@ describe("hình chiêu HU vào game: gói thật", () => {
     }
   });
 
-  it("chín chiêu bỏ 'nạn nhân' (mục 108.6) dùng phương án U: tờ trong game == `U.png`, KHÁC `T.png`, cùng cỡ / số khung / neo / pha với T; bảy chiêu còn lại của lô vẫn T", () => {
-    expect([...HU_DUNG_U].sort((a, b) => a - b)).toEqual([57, 63, 66, 68, 75, 78, 84, 85, 91]);
+  it("chín chiêu bỏ 'nạn nhân' (mục 108.6) và sáu chiêu rồng / rắn (mục 115.4) dùng phương án U: tờ trong game == `U.png`, KHÁC `T.png`; cỡ khung và neo theo mã vẽ của bản U", () => {
+    expect([...HU_DUNG_U].sort((a, b) => a - b)).toEqual([
+      11, 57, 59, 62, 63, 65, 66, 68, 75, 78, 84, 85, 91, 109, 127,
+    ]);
     let dem = 0;
     for (const s of kh.sheets) {
       const n = Number(s.ma.slice(3));
@@ -123,14 +118,17 @@ describe("hình chiêu HU vào game: gói thật", () => {
       const t = fs.readFileSync(path.join(NGUON, s.ma, "T.png"));
       expect(game.equals(u), `${s.ma} phải là U`).toBe(true);
       expect(game.equals(t), `${s.ma} không được là T`).toBe(false);
-      // cỡ trong PNG == cỡ khai ở manifest (w x số khung, h): U không đổi hình học so với T
+      // cỡ trong PNG == cỡ khai ở manifest (w x số khung, h); chỉ ba bản U vẽ khung rộng hơn T
       expect([game.readUInt32BE(16), game.readUInt32BE(20)], s.ma).toEqual([s.w * s.frames, s.h]);
-      expect([t.readUInt32BE(16), t.readUInt32BE(20)], s.ma).toEqual([s.w * s.frames, s.h]);
+      const cungCo = t.readUInt32BE(16) === s.w * s.frames && t.readUInt32BE(20) === s.h;
+      expect(cungCo, s.ma).toBe(![59, 62, 109].includes(n));
+      const rieng = { 59: [94, 148], 62: [6, 70], 65: [128, 54] }[n];
+      if (rieng) expect(s.neo, s.ma).toEqual(rieng);
     }
-    expect(dem).toBe(9);
+    expect(dem).toBe(15);
   });
 
-  it("công cụ `ghi` (hu:dong-goi) ghi ra thư mục tạm ĐÚNG như thư mục game từng byte, kể cả chín tờ U (chạy lại không đổi, không đụng CREDITS / game)", () => {
+  it("công cụ `ghi` (hu:dong-goi) ghi ra thư mục tạm ĐÚNG như thư mục game từng byte, kể cả mười lăm tờ U (chạy lại không đổi, không đụng CREDITS / game)", () => {
     const tmp = fs.mkdtempSync(path.join(fs.realpathSync("/dev/shm"), "tg-hu-"));
     try {
       const r = ghi(tmp, NGUON, false);

@@ -291,6 +291,12 @@ describe("kiểu tóc 189-192", () => {
     for (const d of ["down_right", "right"]) {
       const p = truoc(S, 191, d);
       expect(tb(cua(p, "LIP"), 0) - tb(cua(p, "GOLD"), 0), d).toBeGreaterThan(5);
+      // M báo ở #3290: nhìn chéo mắt chỉ còn một vạch tối, mất lòng trắng
+      const trang = cua(p, "WHITE").filter(
+        (q) => q[1] < Math.min(...cua(p, "LIP").map((v) => v[1])) - 1,
+      );
+      expect(trang.length, `${d}: lòng trắng mắt`).toBeGreaterThanOrEqual(2);
+      expect(cua(p, "GRIP").length, `${d}: con ngươi`).toBeGreaterThanOrEqual(2);
     }
     // nhìn chéo sau: chót mõm vẫn thò ra ở phía đi
     const da = cua(dau(S, tocLay(S, "up_right", 0, 191)), "SUB");
@@ -443,7 +449,7 @@ describe("kiểu tóc 189-192", () => {
         expect(
           [matK.length, cum(matK), trK.length - rang.length],
           "một mắt to có đốm sáng",
-        ).toEqual([3, 1, 1]);
+        ).toEqual([3, 1, 3]);
         expect(day(matK), "mắt trên miệng").toBeLessThan(cao(doK) - 1);
       } else {
         expect([...trK, ...doK, ...matK], "gáy trơn").toEqual([]);
@@ -945,7 +951,7 @@ describe("ngoại hình vũ khí 176-179", () => {
     const [laD, cuongD] = [cua(dx, "MAIN"), cua(dx, "SUB")];
     expect(laD.length, "lá").toBeGreaterThanOrEqual(36);
     expect([cum(laD), cum([...laD, ...cuongD])], "hai nửa lá và chót liền vào cuống").toEqual([
-      3, 1,
+      1, 1,
     ]);
     expect(rong(cuongD), "cuống mảnh").toBeLessThanOrEqual(2);
     expect(hang(cuongD, 0).length, "cuống dài").toBeGreaterThanOrEqual(10);
@@ -957,6 +963,14 @@ describe("ngoại hình vũ khí 176-179", () => {
       beD.filter((v, i) => i > 0 && i < beD.length - 1 && v < beD[i - 1] && v < beD[i + 1]).length,
       "mép răng cưa",
     ).toBeGreaterThanOrEqual(1);
+    // M báo ở #3290: chót lá chỉ còn viền sẫm, thành vạch ngang như nắp đậy
+    expect(
+      laD.filter((q) => q[0] === max(laD, 0) && q[2] === dai("MAIN")[2]),
+      "chót lá không gân sẫm",
+    ).toEqual([]);
+    expect(beD.at(-1), "chót lá hẹp").toBeLessThanOrEqual(4);
+    expect(beD.at(-1) as number, "chót lá còn phiến").toBeGreaterThanOrEqual(2);
+    expect(beD.at(-2) as number, "nở dần từ chót").toBeGreaterThanOrEqual(beD.at(-1) as number);
     expect(Math.max(...beD), "phiến rộng").toBeGreaterThanOrEqual(8);
     expect(Math.max(...beD) - (beD.at(-1) as number), "nhọn về chót").toBeGreaterThanOrEqual(4);
     expect(Math.max(...beD) - (beD[0] as number), "thon về cuống").toBeGreaterThanOrEqual(4);
