@@ -9,8 +9,8 @@ import type { WeatherView } from "../map-weather";
 
 /** Người dùng duyệt hình hạt thời tiết TT-01..06 ngày 25/12 (mục 106 điểm 1): bật mặc định. */
 export const WEATHER_ART_APPROVED: boolean = true;
-/** Bản đồ có mưa (thay thời tiết gốc của bản đồ đó). Hình mưa đã duyệt nhưng người dùng CHƯA chọn vùng nào: để trống. */
-export const RAIN_MAPS: readonly string[] = [];
+/** Bản đồ có mưa, thay thời tiết gốc của bản đồ đó. Người dùng chọn Âm Sương Trạch (mục 116.6). */
+export const RAIN_MAPS: readonly string[] = ["am_suong"];
 
 export type WeatherArtMode = "off" | "art" | "rain";
 
