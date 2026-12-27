@@ -4,7 +4,7 @@
 import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { REALMS, WILD_MONSTERS, MONSTER_BY_ID } from "@tien-gioi/shared";
+import { REALMS, WILD_MONSTERS, MONSTER_BY_ID, breakthroughChance } from "@tien-gioi/shared";
 import { simulate, type Row } from "./simulate";
 import { withHoaThan } from "./hoa-than-kinh-te";
 
@@ -12,16 +12,27 @@ import { withHoaThan } from "./hoa-than-kinh-te";
 export const THO_NGUYEN_REALMS = [0, 1, 2, 3, 4, 5] as const;
 
 /**
- * Thọ tối đa (năm) mỗi cảnh giới, theo mục 118 (số Vạn Kiếp). TUỔI TÍCH LŨY qua các cảnh giới: vào cảnh giới mới trần tuổi tăng lên,
- * nên phần thọ DÀNH CHO cảnh giới đó = hiệu với cảnh giới trước (xem `incrementalAge`).
+ * Thọ tối đa (năm) MỖI cảnh giới — trần TÍCH LŨY (mục 118, số Vạn Kiếp). Vào cảnh giới mới trần tăng, nhưng tuổi HIỆN TẠI giữ nguyên:
+ * một người 65 tuổi ở Phàm Nhân đột phá lên Luyện Khí vẫn 65 tuổi, trần 120 → chỉ còn 55 năm. Nên ngân sách cho cảnh giới r =
+ * `incrementalAge(r)` (phần tăng), KHÔNG phải toàn bộ trần — xem `docs/THIET_KE_THO_NGUYEN.md` mục 2.1, 2.3.
  */
 export const THO_NGUYEN_MAX_AGE = [70, 120, 280, 550, 1100, 2200] as const;
+
+/** Tuổi khởi đầu [ĐỀ XUẤT, THIET_KE_THO_NGUYEN mục 2.1]: mốc trước Phàm Nhân. Phần thọ của Phàm Nhân = 70 − 16 = 54 năm (KHÔNG phải 70). */
+export const START_AGE = 16;
 
 /** Hệ số Dư âm tu hành tối đa (mục 4 "Dư âm tu hành", nấc cuối +100%): kịch bản "tối ưu" dùng đúng trần này. */
 export const MAX_EXP_MULT = 2.0;
 
 /** Margins mục 118: người chơi nên có khoảng 3 lần thời gian cần để lên cảnh giới kế trước khi hết thọ. */
 export const AGE_MARGIN = 3;
+
+/**
+ * Sàn giờ ngoài trấn tối thiểu để qua cảnh giới r [ĐỀ XUẤT, THIET_KE_THO_NGUYEN mục 2.3]: Phàm Nhân 30 giờ, Luyện Khí 20 giờ.
+ * Hai cảnh giới đầu qua rất nhanh (`3 × H_r` chỉ vài giờ) sẽ giết người mới nếu tuổi trôi theo đúng `3 × H_r`; sàn đảm bảo người mới
+ * chơi ÍT NHẤT số giờ này ngoài trấn trước khi hết thọ (kết hợp mục 4.4: Phàm Nhân suy lão dừng nấc 3, KHÔNG tọa hóa → KHÔNG mất nhân vật).
+ */
+export const HOUR_FLOOR = [30, 20, 0, 0, 0, 0] as const;
 
 export interface RealmHours {
   realm: number;
@@ -32,7 +43,7 @@ export interface RealmHours {
   averageHours: number;
   /** Nguồn tu vi (loài / đả tọa) đại diện của cảnh giới, kịch bản người thường (xuất hiện nhiều nhất trong các bậc) */
   source: string;
-  /** Xác suất đột phá thành công một lần (cảnh giới này → cảnh giới kế) */
+  /** Xác suất đột phá thành công một lần (cảnh giới này → cảnh giới kế) — lấy thẳng từ `breakthroughChance` của shared, KHÔNG chép */
   breakthrough: number;
 }
 
@@ -74,11 +85,6 @@ function topSource(rows: Row[], realm: number): string {
   return best;
 }
 
-/** Trùng `breakthroughChance` trong `shared/src/realms.ts` (`max(0,15; 0,85 - realm×0,08)`) — nguồn thật ở đó, ghi lại để bảng tự in. */
-function breakthroughOf(realm: number): number {
-  return Math.max(0.15, 0.85 - realm * 0.08);
-}
-
 /**
  * Số giờ ở ngoài trấn mỗi cảnh giới, hai kịch bản:
  * - **Tối ưu**: Dư âm tu hành max (`MAX_EXP_MULT`) + bãi tốt nhất (kể cả đường tắt Xích Mãng). Nhanh nhất có thể.
@@ -95,61 +101,139 @@ export function thoNguyenHours(): RealmHours[] {
     optimalHours: realmHours(optimal, realm),
     averageHours: realmHours(average, realm),
     source: topSource(average, realm),
-    breakthrough: breakthroughOf(realm),
+    breakthrough: breakthroughChance(realm),
   }));
 }
 
-/** Thọ phần tăng thêm khi vào cảnh giới `realm` (tuổi tích luỹ): max_age[realm] - max_age[realm-1], mốc trước Phàm Nhân = 0. */
+/**
+ * Phần thọ TĂNG THÊM khi vào cảnh giới `realm` (tuổi tích luỹ): `Thọ_r − Thọ_{r−1}`, với `Thọ_{−1} = START_AGE`.
+ * Đây là NGÂN SÁCH TUỔI nhỏ nhất dành cho cảnh giới này: người vào cảnh giới r ở tuổi muộn nhất (= `Thọ_{r−1}`, đã cạn thọ cũ)
+ * chỉ còn đúng phần này; vào sớm thì dư thêm. Phàm Nhân = 70 − 16 = 54 (KHÔNG phải 70).
+ */
 export function incrementalAge(realm: number): number {
-  return THO_NGUYEN_MAX_AGE[realm]! - (THO_NGUYEN_MAX_AGE[realm - 1] ?? 0);
+  return THO_NGUYEN_MAX_AGE[realm]! - (THO_NGUYEN_MAX_AGE[realm - 1] ?? START_AGE);
 }
 
 export interface AgeRateRow {
   realm: number;
   name: string;
   maxAge: number;
-  /** Phần thọ tăng thêm so với cảnh giới trước (ngân sách thật dành cho cảnh giới này, vì tuổi tích luỹ) */
+  /** Phần thọ tăng thêm so với cảnh giới trước (ngân sách TUỔI nhỏ nhất cho cảnh giới này, vì tuổi tích luỹ) */
   addedAge: number;
   /** Giờ ngoài trấn cần để đột phá, kịch bản người thường (bãi mới) */
   averageHours: number;
   /** Giờ ngoài trấn cần, kịch bản tối ưu */
   optimalHours: number;
   /**
-   * Năm tuổi trôi mỗi giờ chơi ngoài trấn, coi TOÀN BỘ trần tuổi cảnh giới là ngân sách (KHÔNG tính tuổi tích luỹ).
-   * `maxAge / (3 × giờ cần)`: hệ quả — cảnh giới sớm bị "dư thọ" (tuổi tích luỹ chưa dùng hết), cảnh giới muộn thiếu.
+   * Phút chơi ngoài trấn cho 1 năm tuổi, THEO CÔNG THỨC mục 2.3 (CÓ sàn): `max(3 × H_r, SÀN_r) × 60 / phần tăng`.
+   * Sàn đảm bảo hai cảnh giới đầu KHÔNG giết người mới (vài giờ / vài phút ngoài trấn). Đây là con số A nên dùng.
    */
-  rateByMaxAge: number;
+  minutesPerYearFloored: number;
   /**
-   * Năm tuổi trôi mỗi giờ chơi ngoài trấn, coi PHẦN THỌ TĂNG THÊM là ngân sách (đúng vì tuổi tích luỹ).
-   * `addedAge / (3 × giờ cần)`: nếu dải gần hằng số thì một tốc độ trôi TOÀN CỤC duy nhất cho ~3 lần biên độ ở mọi cảnh giới.
+   * Phút chơi ngoài trấn cho 1 năm tuổi, KHÔNG sàn: `(3 × H_r) × 60 / phần tăng`. Chỉ có nghĩa khi `H_r > 0`;
+   * Phàm Nhân / Luyện Khí ra số rất nhỏ (tuổi trôi nhanh khủng khiếp) — minh hoạ tại sao CẦN sàn.
    */
-  rateByAddedAge: number;
+  minutesPerYearUnfloored: number;
+  /** Năm tuổi trôi mỗi giờ chơi ngoài trấn, CÓ sàn (= 60 / `minutesPerYearFloored`). */
+  yearsPerHourFloored: number;
 }
 
 /**
- * Bảng đề xuất tốc độ trôi (mục 118, điểm 4): "số phút chơi ngoài trấn cho 1 năm tuổi" = 3 × giờ cần / số năm thọ.
- * Ghi cả hai cách tính ngân sách thọ (theo trần cảnh giới và theo phần thọ tăng thêm) vì tuổi tích luỹ qua các cảnh giới.
- * "Phút chơi / năm tuổi" = 180 × giờ cần / năm thọ (= (3 × giờ cần × 60) / năm thọ); con số "3 × giờ cần / năm thọ" của mục là PHÚT nếu quy ra giờ.
+ * Bảng tốc độ trôi theo công thức `docs/THIET_KE_THO_NGUYEN.md` mục 2.3:
+ * `phút_mỗi_năm(r) = max(3 × H_r, SÀN_r) × 60 / (Thọ_r − Thọ_{r−1})`, với `Thọ_{−1} = START_AGE`.
+ * Ghi cả có sàn (cột dùng) và KHÔNG sàn (minh hoạ vì sao cần sàn ở hai cảnh giới đầu).
  */
 export function ageRateRows(): AgeRateRow[] {
   const hours = thoNguyenHours();
   return THO_NGUYEN_REALMS.map((realm) => {
     const h = hours[realm]!;
-    const maxAge = THO_NGUYEN_MAX_AGE[realm]!;
     const addedAge = incrementalAge(realm);
+    const floored = Math.max(AGE_MARGIN * h.averageHours, HOUR_FLOOR[realm]!);
     return {
       realm,
       name: h.name,
-      maxAge,
+      maxAge: THO_NGUYEN_MAX_AGE[realm]!,
       addedAge,
       averageHours: h.averageHours,
       optimalHours: h.optimalHours,
-      // years trôi / giờ chơi (ngân sách = trần cảnh giới)
-      rateByMaxAge: maxAge / (AGE_MARGIN * h.averageHours),
-      // years trôi / giờ chơi (ngân sách = phần thọ tăng thêm)
-      rateByAddedAge: addedAge / (AGE_MARGIN * h.averageHours),
+      minutesPerYearFloored: (floored * 60) / addedAge,
+      minutesPerYearUnfloored: (AGE_MARGIN * h.averageHours * 60) / addedAge,
+      yearsPerHourFloored: addedAge / floored,
     };
   });
+}
+
+export interface CumulativeRow {
+  realm: number;
+  name: string;
+  /** Giờ ngoài trấn tích luỹ đã chơi tới lúc ĐỘT PHÁ thành công cảnh giới r (sum H_0..H_r, bãi mới) */
+  cumHours: number;
+  /** Tuổi lúc ĐỘT PHÁ cảnh giới r = START_AGE + tốc độ × cumHours */
+  ageAtBreakthrough: number;
+  /** Trần tuổi cảnh giới r — tuổi phải KHÔNG vượt quá đây mới không chết già trước khi đột phá */
+  maxAge: number;
+  /** Giờ dự phòng còn lại trong cảnh giới r = (maxAge − tuổi khi VÀO) / tốc độ */
+  bufferHours: number;
+  /** Số lần cần: bufferHours / H_r — phải >= 3 (mục 118) */
+  marginTimes: number;
+}
+
+/**
+ * Tuổi lúc VÀO cảnh giới r (bãi mới, không sàn) = START_AGE + tốc độ × (giờ tích luỹ đã chơi qua các cảnh giới trước r).
+ * Dùng để tính tuổi lúc đột phá và giờ dự phòng ở từng cảnh giới cho MỘT tốc độ chung.
+ */
+function ageEnteringRealm(ratePerHour: number, cumHoursBefore: number): number {
+  return START_AGE + ratePerHour * cumHoursBefore;
+}
+
+/**
+ * Bảng tích luỹ cho MỘT TỐC ĐỘ CHUNG (năm tuổi / giờ chơi ngoài trấn): tuổi lúc đột phá = START_AGE + tốc độ × tổng giờ đã qua.
+ * Cho người dùng so: với tốc độ này, người chơi có bao nhiêu giờ dự phòng ở mỗi cảnh giới, và gấp mấy lần thời gian cần (mục 118: >= 3).
+ * `bestGlobalRate()` trả tốc độ LỚN NHẤT vẫn giữ >= 3 lần ở MỌI cảnh giới (chặt nhất ở Kim Đan); truyền vào để in bảng tại đó.
+ */
+export function cumulativeRows(ratePerHour: number): CumulativeRow[] {
+  const hours = thoNguyenHours();
+  const rows: CumulativeRow[] = [];
+  let cumBefore = 0; // giờ tích luỹ đã chơi qua các cảnh giới trước r
+  for (const realm of THO_NGUYEN_REALMS) {
+    const h = hours[realm]!;
+    const ageIn = ageEnteringRealm(ratePerHour, cumBefore);
+    const bufferHours = (THO_NGUYEN_MAX_AGE[realm]! - ageIn) / ratePerHour;
+    rows.push({
+      realm,
+      name: h.name,
+      cumHours: cumBefore + h.averageHours,
+      ageAtBreakthrough: ageIn + ratePerHour * h.averageHours,
+      maxAge: THO_NGUYEN_MAX_AGE[realm]!,
+      bufferHours,
+      marginTimes: h.averageHours > 0 ? bufferHours / h.averageHours : Infinity,
+    });
+    cumBefore += h.averageHours;
+  }
+  return rows;
+}
+
+/**
+ * Tốc độ chung LỚN NHẤT (năm tuổi / giờ chơi) vẫn giữ ÍT NHẤT `AGE_MARGIN` lần thời gian cần ở MỌI cảnh giới.
+ * R ≤ (Thọ_r − START_AGE) / (giờ tích luỹ trước r + 3 × H_r); chặt nhất là min theo r (thực tế ở Kim Đan).
+ * Cảnh giới có H_r = 0 (Phàm Nhân) KHÔNG ràng buộc (đột phá tức thì). Trả `Infinity` nếu KHÔNG có cảnh giới nào ràng buộc.
+ */
+export function bestGlobalRate(): number {
+  const hours = thoNguyenHours();
+  let cumBefore = 0;
+  let best = Infinity;
+  for (const realm of THO_NGUYEN_REALMS) {
+    const h = hours[realm]!;
+    if (h.averageHours <= 0) {
+      cumBefore += h.averageHours;
+      continue;
+    }
+    const budget = THO_NGUYEN_MAX_AGE[realm]! - START_AGE;
+    const need = cumBefore + AGE_MARGIN * h.averageHours;
+    best = Math.min(best, budget / need);
+    cumBefore += h.averageHours;
+  }
+  return best;
 }
 
 const n0 = (x: number) => Math.round(x).toLocaleString("en-US");
@@ -161,6 +245,9 @@ const nameOf = (id: string) => MONSTER_BY_ID[id]?.name ?? id;
 export function renderThoNguyen(): string {
   const hours = thoNguyenHours();
   const rates = ageRateRows();
+  const rate = bestGlobalRate();
+  const cum = cumulativeRows(rate);
+  const tightest = cum.reduce((a, b) => (b.marginTimes < a.marginTimes ? b : a));
 
   const hoursRows = hours.map(
     (h) =>
@@ -168,12 +255,18 @@ export function renderThoNguyen(): string {
   );
   const rateRows = rates.map(
     (r) =>
-      `| ${r.name} | ${n0(r.maxAge)} | ${n0(r.addedAge)} | ${n1(r.averageHours)} | ${n1(r.optimalHours)} | ${n1(r.rateByMaxAge)} | ${n1(r.rateByAddedAge)} | ${n2((180 * r.averageHours) / r.maxAge)} | ${n2((180 * r.averageHours) / r.addedAge)} |`,
+      `| ${r.name} | ${n0(r.maxAge)} | ${n0(r.addedAge)} | ${n1(r.averageHours)} | ${n1(r.yearsPerHourFloored)} | ${n2(r.minutesPerYearFloored)} | ${n2(r.minutesPerYearUnfloored)} |`,
+  );
+  const cumRows = cum.map(
+    (c) =>
+      `| ${c.name} | ${n1(c.cumHours)} | ${n1(c.ageAtBreakthrough)} | ${n0(c.maxAge)} | ${n1(c.bufferHours)} | ${n2(c.marginTimes)} |`,
   );
 
   return `# Thọ nguyên: số đo giờ ở NGOÀI TRẤN mỗi cảnh giới (mục 118, #3340)
 
 **Mục đích:** người dùng chốt (mục 118) thọ nguyên Phàm Nhân → Hóa Thần (70 / 120 / 280 / 550 / 1.100 / 2.200 năm), tuổi CHỈ trôi khi ở NGOÀI TRẤN, tốc độ trôi sao cho người chơi có khoảng **3 lần** thời gian cần để lên cảnh giới kế. Tài liệu này đo số giờ ngoài trấn mỗi cảnh giới để A chốt tốc độ. **CHỈ đo + tài liệu, KHÔNG đổi mã trò chơi.**
+
+**Khung thiết kế:** \`docs/THIET_KE_THO_NGUYEN.md\` (mục 2.1 đếm tuổi, 2.3 công thức tốc độ). Tuổi là số nguyên tích luỹ: \`tuổi = START_AGE(16) + thời gian đã trôi\`; **đột phá KHÔNG làm tuổi nhảy** — trần tăng nhưng tuổi hiện tại giữ nguyên, phần chưa dùng mang sang cảnh giới sau.
 
 ## 1. Con số đo được (giờ ngoài trấn từ đầu cảnh giới tới đột phá thành công)
 
@@ -188,29 +281,41 @@ ${hoursRows.join("\n")}
 - **Đã kiểm thợ săn thuật toán (\`search-check.ts\`) một phần:** chỉ các loài Luyện Khí / Trúc Cơ / Xích Mãng (Kim Đan) đã đo thật; những bãi mới (Sương Hồ trở đi, Hàn Vân, Lang Hoang) CHƯA đo, thời gian tìm lấy theo giả định \`ASSUME.searchSec\` (cận dưới — người thật do dự, nhìn bản đồ, bị chặn đường). Nên giờ ở Kim Đan / Nguyên Anh / Hóa Thần là **cận lạc quan**, thực tế dài hơn.
 - **KHÔNG đo được (ghi thẳng, KHÔNG bịa):** (a) thời gian TRONG TRẤN (đi lại, mua bán, nói NPC) — mô hình chỉ có một khoản cố định \`ASSUME.questOverheadSec\` (8 phút) cộng vào đầu chuỗi, KHÔNG tách riêng trấn/dã ngoại; tỉ lệ thời gian trong trấn của người thật = **không biết** (cần playtest/bot). (b) Người chơi KHÔNG chỉ cày: đi nhiệm vụ phụ, PvP, bí cảnh, sưu tầm trang bị... làm thời gian thực tế dài hơn mô hình. (c) Nguyên Anh / Hóa Thần chưa có người chơi thật tới đó nên là ngoại suy từ mô hình khung.
 
-## 2. Tốc độ trôi đề xuất (phút chơi ngoài trấn cho 1 năm tuổi)
+## 2. Tốc độ trôi (công thức mục 2.3, CÓ sàn)
 
-Công thức mục 118 điểm 4: **phút chơi / năm tuổi = 3 × giờ cần / số năm thọ** (qui ra phút: ×60). Ghi cả hai cách chọn "số năm thọ" vì **tuổi tích luỹ qua các cảnh giới** (vào cảnh giới mới, trần tuổi tăng, nhưng tuổi hiện tại giữ nguyên).
+Công thức \`docs/THIET_KE_THO_NGUYEN.md\` mục 2.3: **phút chơi / năm tuổi = max(3 × giờ cần, SÀN) × 60 / phần thọ tăng thêm**, với phần thọ tăng thêm = \`Thọ_r − Thọ_{r−1}\` và \`Thọ_{−1} = START_AGE = 16\`. **SÀN** (mục 2.3): Phàm Nhân 30 giờ, Luyện Khí 20 giờ — hai cảnh giới đầu qua rất nhanh, nếu tuổi trôi theo đúng \`3 × giờ cần\` (chỉ vài giờ) sẽ giết người mới.
 
-| Cảnh giới | Thọ tối đa (năm) | Phần thọ tăng thêm (năm) | Giờ cần (bãi mới) | Giờ cần (tối ưu) | Năm tuổi/giờ chơi (theo trần) | Năm tuổi/giờ chơi (theo phần tăng) | Phút chơi/năm (theo trần) | Phút chơi/năm (theo phần tăng) |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Cảnh giới | Thọ tối đa (năm) | Phần thọ tăng thêm (năm) | Giờ cần (bãi mới) | Năm tuổi/giờ chơi (CÓ sàn) | Phút chơi/năm (CÓ sàn) | Phút chơi/năm (KHÔNG sàn) |
+|---|---:|---:|---:|---:|---:|---:|
 ${rateRows.join("\n")}
 
-**Điểm mấu chốt cho A chốt tốc độ.** Cột **"Năm tuổi/giờ chơi (theo phần tăng)"** là tốc độ cho ĐÚNG 3 lần biên độ ở từng cảnh giới (vì tuổi tích luỹ, đây là cách đúng). Dải số đó **không bằng nhau**: Luyện Khí / Trúc Cơ / Kim Đan ~23-28, Nguyên Anh ~46, Hóa Thần ~99 — chênh ~4 lần. Hệ quả:
-- **Một tốc độ trôi TOÀN CỤC duy nhất KHÔNG cho 3 lần biên độ đều ở mọi cảnh giới.** Chọn tốc độ THẤP nhất (~23, ở Kim Đan) thì an toàn (biên độ >= 3× mọi cảnh giới) nhưng cảnh giới cao (Nguyên Anh, Hóa Thần) biên độ rất lớn (~6-12 lần) — gần như KHÔNG chết già ở đó. Chọn tốc độ CAO (~99) thì cảnh giới sớm (Luyện Khí) chỉ còn < 1 lần biên độ — **chết già trước khi đột phá**, sai mục tiêu.
-- **Nếu muốn ~3 lần biên độ đều:** tốc độ trôi phải **theo cảnh giới** (mỗi cảnh giới một hằng số = cột "theo phần tăng"), KHÔNG phải một hằng số toàn cục.
-- **Phàm Nhân là trường hợp suy biến:** ~0 giờ ngoài trấn (hết Phàm Nhân gần như tức thì khi vào game), nên người mới **KHÔNG thể chết già ở Phàm Nhân** — trả lời thẳng câu "người mới còn Phàm Nhân có bị chết già không" của mục 118: KHÔNG.
+**Đọc bảng.** Cột **"Phút chơi/năm (CÓ sàn)"** là con số A nên dùng: đã gồm sàn nên hai cảnh giới đầu KHÔNG giết người mới (Phàm Nhân 33,33 phút/năm → hết 54 năm cần ~30 giờ ngoài trấn, đúng sàn). Cột **"KHÔNG sàn"** minh hoạ tại sao cần sàn: Phàm Nhân chỉ 0,00 phút/năm (giờ cần ≈ 0) nghĩa là tuổi trôi nhanh vô hạn — đứng ngoài trấn vài phút là hết 70 tuổi. **Người mới Phàm Nhân CÓ thể chết già nếu đứng treo máy ngoài trấn** (tuổi trôi theo giờ, KHÔNG theo việc đã đột phá chưa); sàn 30 giờ + mục 4.4 (Phàm Nhân suy lão dừng nấc 3, KHÔNG tọa hóa) đảm bảo người mới KHÔNG mất nhân vật vì già.
 
-**Hệ quả của mỗi cách (đọc kỹ trước khi chốt).**
-- **Theo "thọ tối đa của cảnh giới đó"** (cột "theo trần"): coi toàn bộ 70 / 120 / … năm là ngân sách dành riêng cho cảnh giới đó. SAI vì tuổi tích luỹ — một người hết Phàm Nhân đã ~70 tuổi, vào Luyện Khí trần 120 nên chỉ còn ~50 năm, KHÔNG phải 120. Cách này làm cảnh giới sớm **dư thọ lớn** (biên độ thực tế lớn hơn 3× nhiều) và cảnh giới muộn **thiếu** (vì tuổi tích luỹ đã ăn phần lớn trần). Cột "Phút chơi/năm (theo trần)" ở Phàm Nhân rất lớn rồi tụt-trầm ở cảnh giới cao: KHÔNG thể là một tốc độ cố định.
-- **Theo "phần thọ tăng thêm so với cảnh giới trước"** (cột "theo phần tăng"): đúng mô hình tích luỹ — phần tuổi MỚI nhận khi vào cảnh giới này là ngân sách spend được trong cảnh giới này. Nếu dải cột "Năm tuổi/giờ chơi (theo phần tăng)" gần hằng số thì **một tốc độ trôi toàn cục duy nhất** cho ~3 lần biên độ ở mọi cảnh giới; nếu dải rộng thì tốc độ phải theo cảnh giới (hoặc biên độ sẽ lệch). **Xem hai cột giữa của bảng trên: đó là số A cần so sánh.**
-- **Lưu ý chung:** mọi con số ở trên là cận lạc quan (mô hình, chưa trừ thời gian trong trấn và các hoạt động không cày). Nếu thêm ~30-50% thời gian "không cày" (trấn, nhiệm vụ phụ, chết đi đánh lại) thì giờ cần thực tế lớn hơn, và tốc độ trôi nên CHẬM hơn tỷ lệ (người chơi sống lâu hơn về phía chơi). A nên chốt tốc độ theo kịch bản "người thường – bãi mới" cộng một hệ số dự phòng, KHÔNG theo "tối ưu".
+## 3. Một tốc độ chung cho mọi cảnh giới (bảng tích luỹ)
 
-## 3. Ghi chú mô hình
+Nếu muốn MỘT tốc độ trôi TOÀN CỤC duy nhất (không theo cảnh giới), tính tuổi lúc đột phá = **16 + tốc độ × tổng giờ đã qua** (bãi mới, KHÔNG sàn). Bảng dưới in tại tốc độ LỚN NHẤT vẫn giữ **>= 3 lần** thời gian cần ở MỌI cảnh giới:
 
-- Trùng công thức \`breakthroughChance\` của \`shared/src/realms.ts\` (\`max(0,15; 0,85 - realm×0,08)\`) — nguồn thật ở đó, đây chỉ ghi lại để bảng tự in.
+| Cảnh giới | Giờ tích luỹ đã chơi | Tuổi lúc đột phá | Thọ tối đa | Giờ dự phòng | Gấp mấy lần cần |
+|---|---:|---:|---:|---:|---:|
+${cumRows.join("\n")}
+
+**Kết luận.** Tốc độ chung lớn nhất an toàn ≈ **${n1(rate)} năm/giờ** (in chính xác trong mã), **chặt nhất ở ${tightest.name}** (cột "Gấp mấy lần cần" = ${n2(tightest.marginTimes)} ≈ 3). Ở tốc độ này MỌI cảnh giới đều còn >= 3 lần thời gian cần để lên cảnh giới kế — thoả mục 118 bằng MỘT hằng số, KHÔNG cần tốc độ theo cảnh giới. Chọn chậm hơn (ví dụ làm tròn xuống) thì biên độ lớn hơn 3× ở mọi cảnh giới, an toàn hơn.
+
+## 4. Về hai cách tính ngân sách thọ (đọc kỹ trước khi chốt)
+
+Tuổi tích luỹ: vào cảnh giới mới, trần tuổi tăng nhưng tuổi hiện tại giữ nguyên, phần chưa dùng mang sang. Nên "ngân sách tuổi cho cảnh giới r" phụ thuộc vào tuổi người chơi khi VÀO — đây là lý do có hai cách nhìn:
+
+- **Phần thọ tăng thêm** (\`Thọ_r − Thọ_{r−1}\`, mốc trước Phàm Nhân = START_AGE): là **NGÂN SÁCH NHỎ NHẤT (cận xấu nhất)** — ứng với người vào cảnh giới r ở tuổi muộn nhất (đã cạn hết thọ cũ, tuổi = \`Thọ_{r−1}\`). Đây KHÔNG phải "cách đúng duy nhất": người vào sớm (tuổi < \`Thọ_{r−1}\`) có ngân sách LỚN HƠN. Nhưng vì nó là cận dưới, dùng nó để chốt tốc độ thì **an toàn cho mọi trường hợp** — đó là lý do công thức mục 2.3 chia cho phần tăng.
+- **Toàn bộ trần cảnh giới** (\`Thọ_r\`, KHÔNG trừ tuổi tích luỹ đã có): **dư thừa** — coi người vào cảnh giới r được một ngân sách tươi nguyên \`Thọ_r\`, bỏ qua tuổi đã tích luỹ. Ví dụ hết Phàm Nhân ở 70 tuổi vào Luyện Khí: cách này tưởng có 120 năm, thực tế chỉ còn 50. Cách này làm cảnh giới sớm trông **dư thọ lớn** (biên độ thực tế lớn hơn 3× nhiều), KHÔNG thể là cơ sở chốt tốc độ.
+
+**Tóm lại:** KHÔNG có "cách đúng duy nhất" — ngân sách thật nằm GIỮA phần tăng (cận xấu, người vào muộn) và trần (cận dư, người vào sớm). Chốt tốc độ theo **phần tăng** (cận xấu) thì mọi người đều đủ; bảng ở mục 3 cho thấy một tốc độ chung ≈ ${n1(rate)} năm/giờ đủ 3× cho cả hai cực đó.
+
+## 5. Ghi chú mô hình
+
+- Xác suất đột phá lấy thẳng từ \`breakthroughChance\` của \`shared/src/realms.ts\` (import, KHÔNG chép công thức).
 - Giờ mỗi cảnh giới = tổng \`minutes\` của các bậc trong \`simulate(5, expMult)\` (đã gồm luyện lại sau đột phá thất bại ở bậc cuối, KHÔNG gồm đột phá của cảnh giới kế).
 - Nguồn dữ liệu: \`simulate.ts\` (mô hình tu vi), \`hoa-than-kinh-te.ts\` (\`withHoaThan\` thêm quái tới Hóa Thần), \`ASSUME.searchSec\` (thời gian tìm quái). Không chép công thức.
+- Tốc độ / sàn / START_AGE theo \`docs/THIET_KE_THO_NGUYEN.md\` mục 2.1, 2.3 (số tạm trước khi có playtest; đợt 1 không hậu quả nên sai số tạm không hại ai).
 - Tái sinh tài liệu: \`npm run tho-nguyen -w server\` (ghi \`docs/THO_NGUYEN_SO_DO.md\`).
 `;
 }

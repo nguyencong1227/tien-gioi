@@ -1,5 +1,5 @@
 // Đo số giờ ở NGOÀI TRẤN mỗi cảnh giới cho thọ nguyên (mục 118, #3340) — CHỈ đo + tài liệu, KHÔNG đổi mã trò chơi.
-// Test này (1) khoá các con số đo được (giờ ngoài trấn, tốc độ trôi) trong dải hợp lý để phát hiện hồi quy mô hình,
+// Test này (1) khoá các con số đo được (giờ ngoài trấn, tốc độ trôi, sàn, tuổi tích luỹ) trong dải hợp lý để phát hiện hồi quy mô hình,
 // và (2) buộc `docs/THO_NGUYEN_SO_DO.md` khớp bản sinh (nếu đỏ: chạy `npm run tho-nguyen -w server` rồi commit).
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -7,21 +7,23 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { breakthroughChance } from "@tien-gioi/shared";
 import {
   THO_NGUYEN_MAX_AGE,
   THO_NGUYEN_REALMS,
+  START_AGE,
+  HOUR_FLOOR,
   ageRateRows,
   incrementalAge,
   thoNguyenHours,
+  cumulativeRows,
+  bestGlobalRate,
   renderThoNguyen,
 } from "./tho-nguyen";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const serverDir = path.resolve(here, "../..");
 const doc = path.resolve(here, "../../../docs/THO_NGUYEN_SO_DO.md");
-
-/** Trùng `breakthroughChance` của `shared/src/realms.ts` — dùng trong test để đối chiếu. */
-const breakthroughOf = (realm: number) => Math.max(0.15, 0.85 - realm * 0.08);
 
 describe("tho-nguyen: số giờ ngoài trấn mỗi cảnh giới (mục 118)", () => {
   const hours = thoNguyenHours();
@@ -50,50 +52,78 @@ describe("tho-nguyen: số giờ ngoài trấn mỗi cảnh giới (mục 118)",
     }
   });
 
-  it("Phàm Nhân suy biến: ~0 giờ ngoài trấn → người mới KHÔNG chết già ở Phàm Nhân (trả lời thẳng mục 118)", () => {
-    expect(hours[0]!.averageHours).toBeLessThan(0.05);
-    expect(hours[0]!.optimalHours).toBeLessThan(0.05);
-  });
-
-  it("xác suất đột phá khớp breakthroughChance của shared/src/realms.ts (không bịa)", () => {
-    for (const h of hours) expect(h.breakthrough, h.name).toBeCloseTo(breakthroughOf(h.realm), 10);
+  it("xác suất đột phá lấy thẳng từ breakthroughChance của shared (import, KHÔNG chép công thức)", () => {
+    for (const h of hours)
+      expect(h.breakthrough, h.name).toBeCloseTo(breakthroughChance(h.realm), 10);
     // giảm dần theo cảnh giới, sàn 0,15
     for (let r = 1; r < hours.length; r++)
       expect(hours[r]!.breakthrough).toBeLessThanOrEqual(hours[r - 1]!.breakthrough + 1e-9);
     expect(hours.at(-1)!.breakthrough).toBeGreaterThanOrEqual(0.15);
   });
 
-  it("tuổi tích luỹ: phần thọ tăng thêm cộng lại đúng trần cuối; mốc trước Phàm Nhân = 0", () => {
-    expect(incrementalAge(0)).toBe(THO_NGUYEN_MAX_AGE[0]!);
-    expect(incrementalAge(5)!).toBe(THO_NGUYEN_MAX_AGE[5]! - THO_NGUYEN_MAX_AGE[4]!);
+  it("tuổi tích luỹ: phần thọ tăng thêm = Thọ_r − Thọ_{r−1} (Thọ_{−1} = START_AGE); Phàm Nhân = 54, tổng = Thọ_5 − START_AGE", () => {
+    expect(START_AGE).toBe(16);
+    // Phàm Nhân = 70 − 16 = 54 (KHÔNG phải 70 — tuổi tích luỹ, mốc trước Phàm Nhân = START_AGE)
+    expect(incrementalAge(0)).toBe(THO_NGUYEN_MAX_AGE[0]! - START_AGE);
+    expect(incrementalAge(1)).toBe(THO_NGUYEN_MAX_AGE[1]! - THO_NGUYEN_MAX_AGE[0]!); // 120 − 70 = 50
+    expect(incrementalAge(5)).toBe(THO_NGUYEN_MAX_AGE[5]! - THO_NGUYEN_MAX_AGE[4]!); // 2200 − 1100 = 1100
     const total = THO_NGUYEN_REALMS.reduce<number>((n, r) => n + incrementalAge(r), 0);
-    expect(total).toBe(THO_NGUYEN_MAX_AGE[THO_NGUYEN_MAX_AGE.length - 1]!);
+    // Tổng phần tăng = Thọ_5 − START_AGE = 2200 − 16 = 2184 (KHÔNG phải 2200)
+    expect(total).toBe(THO_NGUYEN_MAX_AGE[THO_NGUYEN_MAX_AGE.length - 1]! - START_AGE);
   });
 
-  it("tốc độ trôi (năm tuổi/giờ chơi theo phần tăng) KHÔNG hằng — dải ~4 lần, nên KHÔNG có một hằng số toàn cục cho 3× biên độ đều", () => {
+  it("sàn giờ (mục 2.3): Phàm Nhân 30h, Luyện Khí 20h; hai cảnh giới đầu phút/năm CÓ sàn > KHÔNG sàn", () => {
+    expect(HOUR_FLOOR).toEqual([30, 20, 0, 0, 0, 0]);
     const rates = ageRateRows();
-    const byAdded = rates.map((r) => r.rateByAddedAge);
-    const min = Math.min(...byAdded);
-    const max = Math.max(...byAdded);
-    // Dải số thật ~23 (Kim Đan) tới ~99 (Hóa Thần): chênh >= 3 lần → khẳng định kết luận tài liệu
-    expect(max / min).toBeGreaterThanOrEqual(3);
-    // Cách theo trần cảnh giới cho số rất khác cách theo phần tăng (tuổi tích luỹ) — không thể là một hằng số cố định
-    const byMax = rates.map((r) => r.rateByMaxAge);
-    expect(Math.max(...byMax) / Math.min(...byMax)).toBeGreaterThan(10);
-    // Mọi hàng đều dương, hữu hạn
     for (const r of rates) {
-      expect(Number.isFinite(r.rateByAddedAge)).toBe(true);
-      expect(r.rateByAddedAge).toBeGreaterThan(0);
+      expect(Number.isFinite(r.minutesPerYearFloored)).toBe(true);
+      expect(Number.isFinite(r.minutesPerYearUnfloored)).toBe(true);
+      // max(3H, sàn) >= 3H luôn → phút/năm CÓ sàn >= KHÔNG sàn
+      expect(r.minutesPerYearFloored, r.name).toBeGreaterThanOrEqual(
+        r.minutesPerYearUnfloored - 1e-9,
+      );
+    }
+    // sàn BIND cho hai cảnh giới đầu: phút/năm CÓ sàn lớn hơn hẳn KHÔNG sàn (tránh giết người mới)
+    for (const r of rates.slice(0, 2))
+      expect(r.minutesPerYearFloored, r.name).toBeGreaterThan(r.minutesPerYearUnfloored + 1e-9);
+    // cảnh giới sau sàn = 0 → hai cột trùng
+    for (const r of rates.slice(2))
+      expect(r.minutesPerYearFloored, r.name).toBeCloseTo(r.minutesPerYearUnfloored, 9);
+    // Phàm Nhân CÓ thể chết già nếu đứng treo máy ngoài trấn: hết phần tăng 54 năm theo giờ chơi
+    // → phút/năm CÓ sàn > 0 (tuổi trôi dù chưa đột phá), KHÔNG phải ~0 như khi KHÔNG sàn
+    const phamNhan = rates[0]!;
+    expect(phamNhan.minutesPerYearFloored).toBeGreaterThan(0);
+    expect(phamNhan.minutesPerYearUnfloored).toBeLessThan(phamNhan.minutesPerYearFloored);
+  });
+
+  it("tốc độ chung lớn nhất ≈ 38 năm/giờ, chặt nhất ở Kim Đan, MỌI cảnh giới còn >= 3 lần cần và KHÔNG chết già trước đột phá", () => {
+    const rate = bestGlobalRate();
+    expect(rate, "bestGlobalRate hữu hạn").toBeGreaterThan(0);
+    expect(rate, "bestGlobalRate ≈ 38").toBeGreaterThan(30);
+    expect(rate).toBeLessThan(45);
+    const cum = cumulativeRows(rate);
+    expect(cum).toHaveLength(6);
+    // chặt nhất (gấp lần cần nhỏ nhất) là Kim Đan — ràng buộc quyết định tốc độ chung
+    const tightest = cum.reduce((a, b) => (b.marginTimes < a.marginTimes ? b : a));
+    expect(tightest.realm, `chặt nhất ở ${tightest.name}`).toBe(3);
+    for (const c of cum) {
+      // mục 118: còn >= 3 lần thời gian cần để lên cảnh giới kế
+      expect(c.marginTimes, c.name).toBeGreaterThanOrEqual(3 - 1e-9);
+      // tuổi lúc đột phá KHÔNG vượt trần cảnh giới → KHÔNG chết già trước khi đột phá
+      expect(Number.isFinite(c.ageAtBreakthrough)).toBe(true);
+      expect(c.ageAtBreakthrough, c.name).toBeLessThanOrEqual(c.maxAge + 1e-9);
     }
   });
 
-  it("renderThoNguyen: đủ hai bảng, không NaN / undefined / ký tự thừa", () => {
+  it("renderThoNguyen: đủ năm mục, không NaN / undefined / ký tự thừa", () => {
     const md = renderThoNguyen();
     for (const marker of [
       "# Thọ nguyên",
       "## 1. Con số đo được",
-      "## 2. Tốc độ trôi đề xuất",
-      "## 3. Ghi chú mô hình",
+      "## 2. Tốc độ trôi (công thức mục 2.3, CÓ sàn)",
+      "## 3. Một tốc độ chung cho mọi cảnh giới (bảng tích luỹ)",
+      "## 4. Về hai cách tính ngân sách thọ",
+      "## 5. Ghi chú mô hình",
       "| Cảnh giới | Nguồn tu vi",
       "| Thọ tối đa (năm)",
     ])
