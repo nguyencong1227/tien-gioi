@@ -6,7 +6,6 @@
 
 ### Người chơi
 
-- **Phù và dấu của mọi hệ có hình trên HUD (N nối, I vẽ, #3151, QUYET_DINH_M3 mục 116):** tám hệ ngoài Hỏa trước đây chỉ có ô chữ, nay có huy hiệu riêng đứng cạnh tên và số giây.
 - **Khoảnh khắc của nhân vật có hình riêng (N, #2895, QUYET_DINH_M3 mục 116):** lên tầng có dải chân khí xoắn quanh người; đột phá thành công nở đài sen vàng và vầng đạo sau đầu; thất bại thì vầng đạo vỡ, sen ngả tím; gục thấy hồn rời xác; sống lại thì chồi non mọc quanh chân. Từ bậc Vừa; bậc Thấp và khi giảm chuyển động giữ hiệu ứng cũ.
 - **Ngoại hình lô bốn mươi lăm, chờ duyệt (I, #2830; người chơi CHƯA thấy đổi):** bốn kiểu tóc (tê giác, máy giặt, máy hát, điện thoại quay số), bốn mặt nạ (chấm bi, khoá kéo, bò tót, cá voi sát thủ), bốn phụ kiện (bọ cạp, vượn cáo, heo vòi, cá ngựa), bốn ngoại hình vũ khí (đinh vít, măng tây, vòi sen, kẹp phơi). Sửa PK-178 cá đuối (vây khép hình thoi), VK-178 cành dương xỉ (chót lá sáng) và TOC-191 khủng long (mắt rõ khi nhìn chéo).
 
